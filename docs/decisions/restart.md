@@ -462,7 +462,7 @@
   - 変えないもの: ハーネスは信頼を書かない。画面を出さなくする設定や許可の規則も足さない。
   - 残り: 承認の後に分類器が `Enter` を通すかは測っていない。次に新しい clone を用意したときの実運用で分かる。この決定の完了の条件にしない。
 - 変更（2026-12-28）: Claude Code 2.1.358 は確認の画面の文面を変えた。見出しを 2 つ照合し、Organizer の確認の手順を画面に合わせる。ハーネスが画面に答えず信頼を書かないことと、Organizer がユーザの承認を得てから答えること（2026-11-08）は変えない。
-  - 症状（実測、2026-12-28、Claude Code 2.1.358）: 見出しは `Trust this folder?` で、以前の版の `Quick safety check` と `Accessing workspace:` の行は出ない。パスは見出しの次に出る。`This folder pre-approves …` の行は、`permissions.allow` が 5 個のディレクトリでも、35 個の clone でも出なかった。選択肢 `No, exit` / `Yes, I trust this folder` と `❯` の初めの位置は変わらない。直す前の `classify` は、この画面の標本に None を返した（`workers add` は 45 秒待って、確認も起動の表示も現れなかったと出す）。
+  - 症状（実測、2026-12-28、Claude Code 2.1.358）: 見出しは `Trust this folder?` で、以前の版の `Quick safety check` と `Accessing workspace:` の行は出ない。パスは見出しの次に出る。`This folder pre-approves …` の行は、`permissions.allow` が 5 個のディレクトリでも、35 個の clone でも出なかった。選択肢 `No, exit` / `Yes, I trust this folder` と `❯` の初めの位置は変わらない。直す前の `classify` は、この画面の標本に None を返した（このとき `workers add` が 45 秒待って、確認も起動の表示も現れなかったと出すことは、コードから読んだ）。
   - 決定:
     - Claude のペインでは、`Trust this folder?` と以前の版の `Quick safety check` のどちらの見出しが見えても、確認で止まったと出す。出力には、見えた方の見出しを書く。
     - Organizer は、見出し・選択肢と `❯` の位置・パスを画面で確認する。許可の数は clone の `.claude/settings.json` の `permissions.allow` から数え、画面に数の行が無いときは、ファイルから数えた値だと添えてユーザに示す。行が出る版では、これまでどおり画面の数と照らす。

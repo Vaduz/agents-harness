@@ -317,7 +317,10 @@ Worker が自分では進められないことは、このセッションが肩�
 ユーザの承認を、答える前に得ておく。
 
 - 画面を読む。`tmux capture-pane -p -t <ペイン id>` で、出力に出た画面の見出しと clone の置き場（画面の 2 行目のパス）が、
-  ハーネスが作った Worker の clone と一致することを確認する。一致しないときは送らず、ユーザに聞く。
+  ハーネスが作った Worker の clone と一致することを確認する。一致しないときは送らず、ユーザに聞く。`Trust this folder?` は
+  Claude Code のフォルダの信頼の確認の見出しでもある（2.1.358 で確認）ので、選択肢に `1. Trust and continue` があることも
+  確認する。選択肢が `No, exit` / `Yes, I trust this folder` の画面は Claude Code のもので、この節の手順は使わず、下の
+  「Claude のフォルダの信頼の確認」に従う（`Enter` だけを送ると Claude Code は終わる）。
 - ユーザの承認を得る。AskUserQuestion で、ペイン id・画面の見出し（`Trust this folder?`・`Hooks need review`）・clone の
   パスを示して聞く。hook の画面では、画面の hook の数と配線（`.agents/hooks.json`）の hook の数も示す。同じ画面で止まった
   ペインが複数あるときは、1 回の質問に、ペインごとにこの 3 つを並べてよい。選択肢は「承認して答える」と「答えない」。

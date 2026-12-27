@@ -340,7 +340,10 @@ consent given on the user's behalf, so the user's approval is obtained before an
 
 - Read the screen. With `tmux capture-pane -p -t <pane id>`, check that the screen heading shown in the output and the
   clone's location (the path on the screen's second line) match a Worker clone that the harness made. If they do not match,
-  do not send; ask the user.
+  do not send; ask the user. `Trust this folder?` is also the heading of the folder trust confirmation of Claude Code (seen in
+  2.1.358), so check as well that the options include `1. Trust and continue`. A screen with the options `No, exit` and
+  `Yes, I trust this folder` is the screen of Claude Code: do not use the steps of this section for it, and follow "Claude
+  folder trust confirmation" below (`Enter` alone ends Claude Code).
 - Get the user's approval. Ask with AskUserQuestion, showing the pane id, the screen heading (`Trust this folder?`,
   `Hooks need review`), and the clone's path. For the hook screen, also show the number of hooks on the screen and the
   number of hooks in the wiring (`.agents/hooks.json`). When several panes are stopped at the same screen, one question may

@@ -808,8 +808,8 @@ en_hash = "e288288bbd0f"
 file = "src/agents_harness/prompts/organizer.md"
 ja = "codex-の信頼の画面"
 en = "codex-trust-screens"
-ja_hash = "18be64b431d6"
-en_hash = "1043c71933b0"
+ja_hash = "04c1b6b17e09"
+en_hash = "000ac50d1e21"
 
 [[section]]
 file = "src/agents_harness/prompts/organizer.md"
