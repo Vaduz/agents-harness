@@ -26,6 +26,6 @@ jobs:
         run: |
           set -euo pipefail
           mise --version
-          mise install github:denoland/deno@v2.9.10 2>&1 | tee "$RUNNER_TEMP/install.log"
+          mise install --verbose github:denoland/deno@v2.9.10 2>&1 | tee "$RUNNER_TEMP/install.log"
           grep -F 'GitHub artifact attestations verified' "$RUNNER_TEMP/install.log"
           mise exec github:denoland/deno@v2.9.10 -- deno --version
