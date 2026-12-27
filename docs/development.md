@@ -574,7 +574,9 @@ Organizer が、実運用の Organizer の clone で、tag を打つ commit か�
 確認に、prerelease のバージョンの commit を作る rc の tag は使わない。`Cargo.toml` のバージョンが prerelease の commit は、init が固定を拒む試験
 （`check_derived`・`crates/agents-harness/tests/init_ignored.rs`・`usage_error_exit`）が落ち、commit 前の検査（`rust/rust-coverage`）を通らない（→ [docs/decisions/release.md / 公開の前の資産と導入の確認は、バージョンを変えない試験用の Release で行う](./decisions/release.md#公開の前の資産と導入の確認はバージョンを変えない試験用の-release-で行う)）。
 
-公開の前に資産と導入を確認するときは、試験用の Release を使う。Organizer の手順は次のとおり。`<probe>` は `probe-<Issue 番号>-<連番>`（`probe-762-1` など。`v` で始めない）、
+このリポジトリは immutable releases を有効にしているので、公開した Release は、試験用のものも含めて、tag を動かせず、資産を差し替えも削除もできない。Release は消せて、tag もその後で消せるが、同じ tag の名前は二度と使えない（→ [docs/decisions/release.md / GitHub の immutable releases を有効にし、公開した Release の tag と資産は変えない](./decisions/release.md#github-の-immutable-releases-を有効にし公開した-release-の-tag-と資産は変えない)）。
+
+公開の前に資産と導入を確認するときは、試験用の Release を使う。Organizer の手順は次のとおり。`<probe>` は `probe-<Issue 番号>-<連番>`（`probe-762-1` など。`v` で始めない。1 度公開した名前は、消した後も使わず、連番を進める）、
 `<sha>` は確認する commit（main の先頭）、`<repo>` は上の `gh repo view` の答え。バージョンの数字は進めず、`Cargo.toml` は今の版のままにする。
 
 1. 確認する commit の clean な clone で、tag を打たずに資産を作る。名前の照合も tag の照合もしない（バージョンの答えは今の版のまま）。
@@ -584,7 +586,7 @@ src/agents_harness/bin/bootstrap release-assets <probe> --no-tag
 ```
 
 2. prerelease の印を付けた Release を作り、3 つの tar.gz を付ける。`--target <sha>` で、Release を作るときに GitHub が tag をその commit に作る（手元で `git tag` は打たない）。
-   Latest にしない。
+   Latest にしない。資産を付けた `gh release create` は、draft を作って資産を上げてから公開する（gh 2.103.0 のソース）。
 
 ```bash
 gh release create <probe> --target <sha> --prerelease --latest=false --title <probe> --notes '' \
@@ -595,6 +597,7 @@ gh release create <probe> --target <sha> --prerelease --latest=false --title <pr
 
 3. 資産の digest を `.sha256` と照らす。公開する版の手順 5 は draft の Release を `.draft` で選ぶので、draft でない試験用の Release には使えない
    （`id` が空になる）。`.draft` の条件を外し、tag の名前だけで選ぶ。draft でない Release の資産には `.digest` が付く。1 つでも「不一致」が出たら、次へ進まない。
+   この時点で Release は公開済みなので、資産は直せない。原因を直して、次の連番の名前で 1 からやり直す。
 
 ```bash
 dir=target/release-assets/<probe>
@@ -607,13 +610,14 @@ gh api "repos/<repo>/releases/$id/assets" --jq '.[] | "\(.name) \(.digest // "")
 ```
 
 4. mise の置き場を `tmp/` の下に閉じて（`MISE_DATA_DIR`・`MISE_CACHE_DIR`・`MISE_STATE_DIR`・`MISE_CONFIG_DIR`）、tag を明示して入れる。入れた実行ファイルの
-   起動（`--version` が今の版を答える）と、選ばれた資産の名前を見る。
+   起動（`--version` が今の版を答える）と、選ばれた資産の名前と、`GitHub artifact attestations verified` の行を見る。
+   Release の attestation は、公開する版の手順 7 のコマンドを、`<tag>` を `<probe>` に読み替えて打って確認する。
 
 ```bash
 mise install -v github:<repo>@<probe>
 ```
 
-5. 確認した後に、Release と tag を消し、消えたことを確認する。
+5. 確認した後に、Release と tag を消し、消えたことを確認する。消した名前は次の試験に使わない。
 
 ```bash
 gh release delete <probe> --yes --cleanup-tag
@@ -648,8 +652,10 @@ git push origin <tag>
 src/agents_harness/bin/bootstrap release-assets <tag>
 ```
 
-4. draft の Release を作り、3 つの tar.gz を付ける（`.sha256` は付けない）。名前に prerelease の識別子が付く tag（`v1.0.0-rc.1` など）には `--prerelease` を付けて
+4. draft の Release を作り、3 つの tar.gz を付ける（`.sha256` は付けない）。公開した後は tag と資産を変えられないので、直せるものは全部 draft の間に確認する。
+   導入の確認は公開の後にしかできないので、資産の形・target・導入の経路を変えたバージョンは、先に上の試験用の Release で確認する。名前に prerelease の識別子が付く tag（`v1.0.0-rc.1` など）には `--prerelease` を付けて
    Latest にしない。付かない名前には付けない。同じ tag の draft が在れば先に `gh release delete <tag> --yes`（`--cleanup-tag` は付けない。tag を消さない）で消す。公開済みの Release が在れば、何も触らずに止める。
+   公開したことのある tag の名前は、Release を消した後も使えない。
 
 ```bash
 gh release create <tag> --verify-tag --draft --title <tag> --notes '' \
@@ -673,6 +679,9 @@ gh api "repos/<repo>/releases/$id/assets" --jq '.[] | "\(.name) \(.id) \(.digest
   done
 ```
 
+公開の前に不具合が見つかったとき、upload した資産だけが原因なら、draft を消して同じ tag のまま 4 からやり直す（公開していないので、tag の名前は使える）。
+tag の commit か build に原因があるなら、直して新しいバージョンを 1 から出す。打って push した tag は消さず、動かさない。
+
 6. draft の Release に notes を付けて公開する。notes は英語で書く（設定 `[language] github`）。「After upgrading」を書き、次のコマンドが集める、前の tag からの
    commit の本文の節を入れる。バージョンアップの前にすることがあるときは、「Before upgrading」にも書く。公開すると、リポジトリが公開になっていれば smoke-macos.yml が起動する（4 の途中の draft の作成と編集では起動しない）。
 
@@ -688,14 +697,29 @@ git log --reverse --format='=== %s%n%b' <前の tag>..<tag> |
 gh release edit <tag> --draft=false --latest --notes-file <notes のファイル>
 ```
 
-7. Linux と macOS のマシンで、mise で入れて、バージョンの答えを確認する。
+7. 公開した Release の attestation と、導入を確認する。まず、Release の attestation を確認し、手順 3 で作った 3 つの資産がその Release の
+   資産と同じであることを照らす。`gh release verify` が終了コード 0 で終わり、「不一致」が 1 つも出ないことを見る（`gh release verify-asset` は資産の中身が違うと、
+   `gh release verify` は attestation の無い Release だと、終了コード 1 で終わる）。
 
 ```bash
-mise install github:Vaduz/agents-harness@<tag>
+gh release verify <tag> -R <repo>
+for f in target/release-assets/<tag>/*.tar.gz; do gh release verify-asset <tag> "$f" -R <repo> || echo "不一致: $f" >&2; done
 ```
 
-入れた実行ファイルの `harness version` の答えが `<tag>` から v を除いたバージョンになることを見る。失敗した原因が一時的なもの（GitHub の API の失敗）なら、
-同じ tag のまま 4 からやり直す（draft が在れば消して作り直す）。資産を作り直す必要があるときは、tag の commit を直して新しい tag を打つ（tag は打ったら消さない）。
+次に、Linux と macOS のマシンで、mise で入れて、バージョンの答えを確認する。
+
+```bash
+mise install -v github:Vaduz/agents-harness@<tag>
+```
+
+出力に `GitHub artifact attestations verified` が在り、入れた実行ファイルの `harness version` の答えが `<tag>` から v を除いたバージョンになることを見る。
+
+公開の後に不具合が見つかったとき（この手順の失敗と、公開で起動する smoke-macos.yml の失敗を含む）は、次のとおりにする。
+
+- 原因が一時的なもの（GitHub の API の失敗、runner の失敗）なら、この手順だけをやり直す。smoke-macos.yml は手動起動（workflow_dispatch）で同じ tag を渡す。
+- 資産か tag の commit に原因があるなら、公開した Release の tag と資産は直さない。原因を直して、パッチ番号を進めた新しいバージョンを手順 1 から公開する。
+  不具合の在る Release は、notes に不具合と代わりのバージョンを書く（`gh release edit <tag> --notes-file <file>`。title と notes は公開の後も直せる）。
+- 不具合の在る Release は、消さないのが既定。消すとそのバージョンを固定したリポジトリが導入できなくなり、同じ tag の名前は使えないので、消すときは先にユーザに確認する。
 
 8. Organizer のマシンの、マシン全体の mise の設定がハーネスのバージョンを固定しているなら、7 が通った後に、その固定を公開したバージョンに書き換える。
    ユーザに聞き直さない（ユーザの決定、2026-11-08）。prerelease の tag では書き換えない。派生リポジトリの固定は、そのリポジトリの Organizer が変える。
@@ -712,8 +736,9 @@ mise install github:Vaduz/agents-harness@<tag>
 （→ [docs/decisions/architecture.md / prerelease の tag のバージョンの数字は tag に揃え、rc の build は資産と導入の確認に限る](./decisions/architecture.md#prerelease-の-tag-のバージョンの数字は-tag-に揃えrc-の-build-は資産と導入の確認に限る)）。prerelease のバージョンは資産と導入の確認
 （`mise install github:Vaduz/agents-harness@<tag>`）に限り、固定には使えない（`sync --to`・init が拒む。→ [docs/decisions/sync.md / prerelease のバージョンは固定に使えず、sync と init が拒む](./decisions/sync.md#prerelease-のバージョンは固定に使えずsync-と-init-が拒む)）。
 
-Release の資産に attestations は付けない（手順に付ける工程は無い）。mise 2026.10.3 は、github の backend が資産を取った後に
-その attestations を GitHub の API で引き、無ければ（404）通る。
+公開した Release には、GitHub が release attestation を付ける（手順に付ける工程は無い）。mise の github の backend は、資産を取った後に
+attestations を GitHub の API で引いて確認し、無ければ（404）通る。immutable releases を有効にする前に公開した Release（v2.56.0 まで）には無い。
+build provenance（資産を作った workflow を示す attestation）は付けない。
 
 release-assets は、作業ツリーが clean で、手元の tag の commit が HEAD と同じで、build の道具（zig と cargo-zigbuild。
 `.config/mise/conf.d/rust-dev.toml` を `mise install` で入れる）を起動できることを確認してから、対象の target を
