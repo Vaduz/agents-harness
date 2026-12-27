@@ -387,6 +387,9 @@ package の同梱データの置き場（[このリポジトリの配置](#こ�
       変えた（ユーザの決定、2026-10-23。advisor は `--advisor` で書く）。派生リポジトリが設定に `organizer_flags` か
       `worker_flags` を書いていなければ、届く既定が変わる。理由・測った条件・却下した案は
       [docs/decisions/restart.md / 起動のフラグの既定のモデルは Organizer を Opus 5.5 に、Worker を Sonnet 5.5 にする](./decisions/restart.md#起動のフラグの既定のモデルは-organizer-を-opus-55-にworker-を-sonnet-55-にする)。
+    - 起動のフラグの既定から、Organizer と Worker の両方の `--advisor` を外した（ユーザの決定、2026-12-24。Claude Code の advisor が
+      止まるため）。モデルと effort は変えていない。理由・測った条件・却下した案は
+      [docs/decisions/restart.md / 起動のフラグの既定は advisor を指定しない](./decisions/restart.md#起動のフラグの既定は-advisor-を指定しない)。
     - Organizer のモデルが Fable のとき、その Organizer のペインは advisor を使わない（ユーザの決定、2026-10-16）。
       Fable の main が受け付ける advisor は Fable だけで、ユーザの settings の `advisorModel` が Fable を指していると
       対になるため。`harness start` と `harness restart` が、Organizer の claude のフラグの末尾に、advisor の道具を止める

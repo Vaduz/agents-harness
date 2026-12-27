@@ -9976,16 +9976,16 @@ source = "a05b51802b24"
 text = "The number of Workers that harness start launches and that harness workers remove does not go below (1 or more, and max_workers or less)"
 
 [configure.meaning.organizer_flags]
-source = "cd0d2c98d9f2"
-text = "The arguments that launch the Organizer's claude (model, effort, advisor, and so on)"
+source = "2f2f211486d7"
+text = "The arguments that launch the Organizer's claude (model, effort, and so on)"
 
 [configure.meaning.restart_worker_on_close]
 source = "a92e53da87ad"
 text = "The key before worker_on_close, read only when worker_on_close is not written. true is restart and false is none"
 
 [configure.meaning.worker_flags]
-source = "f3826be2b097"
-text = "The arguments that launch a Worker's claude (model, effort, advisor, and so on)"
+source = "5f565b2be083"
+text = "The arguments that launch a Worker's claude (model, effort, and so on)"
 
 [configure.meaning.workflows]
 source = "c6c589e77c4e"

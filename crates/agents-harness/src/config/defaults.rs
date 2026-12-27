@@ -383,13 +383,13 @@ fn launch() -> Defaults {
         (
             "ORGANIZER_FLAGS",
             Value::str(
-                "--model opus --effort xhigh --advisor fable --remote-control --remote-control-session-name-prefix ${AGENT_REPO_NAME}-organizer",
+                "--model opus --effort xhigh --remote-control --remote-control-session-name-prefix ${AGENT_REPO_NAME}-organizer",
             ),
         ),
         (
             "WORKER_FLAGS",
             Value::str(
-                "--model sonnet --effort high --advisor opus --remote-control --remote-control-session-name-prefix ${AGENT_REPO_NAME}-worker",
+                "--model sonnet --effort high --remote-control --remote-control-session-name-prefix ${AGENT_REPO_NAME}-worker",
             ),
         ),
         // Arguments added to Codex panes. The flag system differs from claude's, so they are not

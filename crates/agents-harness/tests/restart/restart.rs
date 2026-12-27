@@ -1580,7 +1580,7 @@ fn closed_check_prints_the_same_launch_line_as_new() {
             && out.contains(
                 "[launch] の worker_flags から組む（動いているエージェントの argv のフラグ --model w-model は使わない）"
             )
-            && out.contains("--model sonnet --effort high --advisor opus --remote-control")
+            && out.contains("--model sonnet --effort high --remote-control")
             && !out.contains("claude --model w-model")
             && !out.contains("--resume"),
         "{out}"
