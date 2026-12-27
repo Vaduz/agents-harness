@@ -482,6 +482,7 @@
 
 # 公開の前の資産と導入の確認は、バージョンを変えない試験用の Release で行う
 
+- 後の決定が変えた点: 公開した Release は、試験用のものも tag と資産を変えられない。消した後も同じ tag の名前は使えないので、試験のたびに連番を進める（→ [GitHub の immutable releases を有効にし、公開した Release の tag と資産は変えない](#github-の-immutable-releases-を有効にし公開した-release-の-tag-と資産は変えない)）。
 - 症状（実測）: 2026-12-05、v2.51.0 の公開の前に、`crates/agents-harness/Cargo.toml` と `Cargo.lock` のバージョンを `2.51.0-rc.1` にして commit すると、commit 前の検査の
   `rust/rust-coverage` が落ち、commit は作られなかった（終了コード 1）。落ちたのは、build 自身のバージョンで `init` を動かす試験
   （`crates/agents-harness/tests/check_derived.rs` 11 件のうち 7 件・`crates/agents-harness/tests/init_ignored.rs` 4 件のうち 3 件・`crates/agents-harness/tests/usage_error_exit.rs` 3 件のうち 1 件ほか）で、
@@ -632,3 +633,30 @@
   英語版を対にする）置く形（Release の本文と同じ内容の 2 つ目の写しになり、1 件ごとに対の 2 節と目次の行が要る）。`docs/upgrade.md` の中の
   別の部分に置き続ける形（文書が伸び続ける）。
 - 出どころ: 2026-12-26。Worker の案を Organizer が承認した。
+
+# GitHub の immutable releases を有効にし、公開した Release の tag と資産は変えない
+
+- 症状（実測）: 2026-12-28 の時点で、公開した Release の tag と資産は後から変えられ、資産に attestation は無かった。GitHub の文書
+  （[immutable releases](https://docs.github.com/en/code-security/concepts/supply-chain-security/immutable-releases)。2026-12-28 に読んだ）では、
+  有効にすると、公開した後は tag を動かせず、資産は変更も削除もできず、title と notes は直せる。Release は消せて、tag もその後で消せるが、
+  同じ tag の名前は使えない。公開の手順は、draft を作り、資産を付けてから公開する形を勧めている。
+  - mise の導入（WSL2 x86_64、GitHub の token 無し、mise の置き場を隔離）: release attestation だけを持つ資産
+    （`github:denoland/deno@v2.9.10`。predicate type は `https://in-toto.io/attestation/release/v0.2`）を、mise 2026.8.10・2026.10.3・
+    2026.10.17・2026.12.20 が入れ、4 つとも `GitHub artifact attestations verified` を出した。attestation の無い
+    `github:Vaduz/agents-harness@v2.56.0` は、mise 2026.10.17 で今も入る。
+  - gh 2.103.0: `gh release verify v2.9.10 -R denoland/deno` は通る。取得した資産の `gh release verify-asset` は通り、1 byte を足した
+    ファイルでは終了コード 1 になる。このリポジトリの v2.56.0 は `no attestations for tag v2.56.0` で終了コード 1。
+  - GitHub Actions（2026-12-28、ubuntu-latest、mise 2026.12.19、job の token を `MISE_GITHUB_TOKEN` に渡し、権限は `contents: read`、
+    mise の cache は使わない）: 同じ deno の資産が入り、`GitHub artifact attestations verified` が出た。この行は `mise install --verbose` の
+    出力に在り、付けない出力には無かった。
+- 決定:
+  - このリポジトリの immutable releases は有効のままにする。この後に公開する Release には、GitHub が release attestation を付ける。
+  - 公開した Release の tag と資産は変えない。直すときは新しいバージョンを公開する。試験用の Release の tag の名前は、1 度しか使わない。
+  - 手順は docs/development.md の「バージョンと tag」。公開の後に `gh release verify` と `gh release verify-asset` で確認する。
+  - build provenance（資産を作った workflow を示す attestation）は、この決定に含めない。資産は今までどおり手元で作る。
+- 理由と却下した案: ユーザが有効にすると決めた。得るものは、公開した後に tag と資産が差し替わらないことと、利用者が資産を release attestation と
+  照らせること。失うものは、公開した後の資産の直しで、不具合が見つかるたびにバージョンが進む。却下した案: 無効のままにする（差し替えを
+  GitHub の側で止められず、attestation も付かない）。job の token で導入が失敗すれば無効に戻す、としていたが、上の測定で通った。
+- 確認していないこと: 有効にした後の、このリポジトリの Release（最初の公開で手順 7 が確認する）。2026.8.10 より古い mise。
+  非公開の派生リポジトリの job の token（測定の run は公開のリポジトリのもの）。`gh release delete --cleanup-tag` を immutable の Release に打つ形。
+- 出どころ: 2026-12-28。ユーザが有効にすると決め、Organizer が Issue にし、Worker が Actions の測定と文書を実施した。

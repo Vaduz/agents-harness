@@ -765,7 +765,9 @@ mise の github の backend での導入）は [mise による配布と bootstra
   バージョンアップするたびに再起動するのは、package と役割文が変わるため。輸出元のリポジトリの Worker が、起動し
   直し待ちのまま 3 回のバージョンアップを越えて停止していた。
 - CI で取る形 — github の backend（v1.0.0 以降）は Release の資産を GitHub の API で取り、token の無い呼び出しは IP ごとに 1 時間
-  60 回までなので、ハーネスを入れる工程の env に job の token を `MISE_GITHUB_TOKEN` として渡す（→
+  60 回までなので、ハーネスを入れる工程の env に job の token を `MISE_GITHUB_TOKEN` として渡す。公開した Release には release attestation が付き、
+  mise はそれも同じ API で引いて確認する（→
+  [docs/decisions/release.md / GitHub の immutable releases を有効にし、公開した Release の tag と資産は変えない](./decisions/release.md#github-の-immutable-releases-を有効にし公開した-release-の-tag-と資産は変えない)・
   [docs/decisions/sync.md / CI でハーネスを入れる工程は job の token を渡し、secret を使わない](./decisions/sync.md#ci-でハーネスを入れる工程は-job-の-token-を渡しsecret-を使わない)・
   [設定を埋める / 言語と GitHub と文書](../src/agents_harness/docs/configuration.md#言語と-github-と文書)）。
 
@@ -1745,7 +1747,8 @@ mise の github の backend での導入）は [mise による配布と bootstra
     `release-assets <tag>` を回し（build と tar.gz と .sha256。下の決定）、3 つの tar.gz を draft の Release に付けて API の digest を
     .sha256 と照らす → notes を付けて公開する（`gh release edit <tag> --draft=false --notes-file <file>`。名前に prerelease の識別子が付く
     tag は prerelease のまま Latest にしない。付かない名前の tag は `--latest`）→ Linux と macOS のマシンで
-    `mise install github:Vaduz/agents-harness@<tag>` と `version` を確認する。コマンドは docs/development.md の「バージョンと tag」にある。
+    `mise install github:Vaduz/agents-harness@<tag>` と `version` を確認する。公開した後は tag と資産を変えられず、直すときは新しいバージョンを出す
+    （release attestation の確認を含め、コマンドは docs/development.md の「バージョンと tag」にある）。
   - 決定 — Release の資産の build と Release の作成は、GitHub Actions で行わない。Release の公開で起動する workflow
     （`.github/workflows/smoke-macos.yml`）は、公開した後のリポジトリでだけ、macos-15 で aarch64-apple-darwin の資産を展開して
     `version` と `doctor --json` を確認する。[docs/decisions/release.md / Release の資産は手元で作り、macOS の起動の確認だけを公開リポジトリの GitHub Actions で行う](./decisions/release.md#release-の資産は手元で作りmacos-の起動の確認だけを公開リポジトリの-github-actions-で行う)。
@@ -2098,8 +2101,8 @@ config の defaults（`section_defaults` の `watch`）が正本である（→ 
     doctor を回した人の token を受け取れてしまう。→ [src/agents_harness/docs/configuration.md / dashboard の設定は [watch] の節に書く](../src/agents_harness/docs/configuration.md#dashboard-の設定は-watch-の節に書く)）。
 
 - 公開パッケージ next-watch の扱い（ユーザの決定、2026-10-16） — agents-harness を公開した後に、公開パッケージ next-watch を archive する。
-  それまでは next-watch を並行して保守しない（直しは harness にだけ入れる）。archive の手順（GitHub の archive・npm の deprecate・README の案内）と
-  時期は、公開した後に決める。
+  next-watch を並行して保守しない（直しは harness にだけ入れる）。GitHub のリポジトリは 2026-12-28 に archive した。npm の deprecate と
+  npm の package の README の案内は、まだ行っていない。
 
 # 未決の一覧
 
@@ -2112,9 +2115,5 @@ config の defaults（`section_defaults` の `watch`）が正本である（→ 
   「判断に迷ったもの」）— 意味が 1 方向であることと設計変更の大きさから、今は残した。残る辺と、解くのに要る形は
   その項にある。
 - module の間の依存の向きと共有部品の置き場の見直し（[docs/decisions/architecture.md / module の間の依存は、数え方を決めて測り直し、後続の候補に分ける](./decisions/architecture.md#module-の間の依存は数え方を決めて測り直し後続の候補に分ける)）— 測り直し（2026-11-27）で出た候補（`watch` の共有部品を crate の直下へ・`core` から `watch` の `io`・`cli` を読む 2 本・状態の置き場の規則・セッションの状態の語彙・役割の決め方・生きているセッションの読み）は、後続の Issue を切ってから直す。向きの検査を全 module へひろげるのは、`core` から `watch` を読む 2 本を直した後。
-- agents-harness の Release の資産に attestations を付けるか（[バージョンの固定と導入](#バージョンの固定と導入)の
-  「CI で取る形」）— 今は付けておらず、mise の確認は attestations が無いという結果（404）を返して通る。付けるなら、
-  手元の手順に attestations を付ける工程を足し、job の token で mise の確認が通ることを確認する。
-- 公開パッケージ next-watch を archive する時期と手順（[watch と sessions の設計](#watch-と-sessions-の設計)の
-  「公開パッケージ next-watch の扱い」）— agents-harness を公開した後に archive することは 2026-10-16 に決まった。時期と手順は、
-  公開した後に決める。
+- 公開パッケージ next-watch の npm の deprecate と README の案内（[watch と sessions の設計](#watch-と-sessions-の設計)の
+  「公開パッケージ next-watch の扱い」）— GitHub のリポジトリは 2026-12-28 に archive した。行うかと文面は、ユーザが決める。

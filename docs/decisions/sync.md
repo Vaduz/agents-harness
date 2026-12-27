@@ -218,6 +218,7 @@ tag と Release と資産は release に置く。固定と導入の今の形の�
 
 # CI の PAT には attestations の read も足す
 
+- 後の決定が変えた点: 文中の「Release の資産には attestations が無い」は、当時のもの。immutable releases を有効にした後に公開する Release には release attestation が付く（→ [GitHub の immutable releases を有効にし、公開した Release の tag と資産は変えない](release.md#github-の-immutable-releases-を有効にし公開した-release-の-tag-と資産は変えない)）。
 - 後の決定が変えた点: 届ける workflow と文書は PAT を案内しない。PAT の secret を自分で使い続けるリポジトリには、この記録の権限の条件が今も当たる。（→ [CI でハーネスを入れる工程は job の token を渡し、secret を使わない](#ci-でハーネスを入れる工程は-job-の-token-を渡しsecret-を使わない)）
 - 後の決定が変えた点: 文中の release.yml は外した。Release の資産は手元で作って付けるので、attestations を付ける場所は workflow から手元の手順に変わった（→ [Release の資産は手元で作り、macOS の起動の確認だけを公開リポジトリの GitHub Actions で行う](release.md#release-の資産は手元で作りmacos-の起動の確認だけを公開リポジトリの-github-actions-で行う)）。
 - 症状（実測）: 派生リポジトリの CI（2026-10-07、jdx/mise-action@v4 が入れる mise 2026.10.3）で、contents の read だけを持つ
