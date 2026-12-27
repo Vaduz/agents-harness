@@ -733,8 +733,8 @@ mise install -v github:Vaduz/agents-harness@<tag>
 
 名前に prerelease の識別子が付く tag（`v1.0.0-rc.1` など）の Release は、4 で `--prerelease` を付けて作る。公開するときは 6 の `--latest` を付けず、
 `--prerelease` のまま公開して Latest にしない。付かない名前の tag（`v1.0.0` など）の Release には prerelease の印を付けない
-（→ [docs/decisions/architecture.md / prerelease の tag のバージョンの数字は tag に揃え、rc の build は資産と導入の確認に限る](./decisions/architecture.md#prerelease-の-tag-のバージョンの数字は-tag-に揃えrc-の-build-は資産と導入の確認に限る)）。prerelease のバージョンは資産と導入の確認
-（`mise install github:Vaduz/agents-harness@<tag>`）に限り、固定には使えない（`sync --to`・init が拒む。→ [docs/decisions/sync.md / prerelease のバージョンは固定に使えず、sync と init が拒む](./decisions/sync.md#prerelease-のバージョンは固定に使えずsync-と-init-が拒む)）。
+（→ [docs/decisions/architecture.md / prerelease の tag のバージョンの数字は tag に揃え、rc の build は資産と導入の確認に限る](./decisions/architecture.md#prerelease-の-tag-のバージョンの数字は-tag-に揃えrc-の-build-は資産と導入の確認に限る)）。prerelease のバージョンは、tag を明示すれば
+導入できる（`mise install github:Vaduz/agents-harness@<tag>`）が、固定には使えない（`sync --to`・init が拒む。→ [docs/decisions/sync.md / prerelease のバージョンは固定に使えず、sync と init が拒む](./decisions/sync.md#prerelease-のバージョンは固定に使えずsync-と-init-が拒む)）。
 
 公開した Release には、GitHub が release attestation を付ける（手順に付ける工程は無い）。mise の github の backend は、資産を取った後に
 attestations を GitHub の API で引いて確認し、無ければ（404）通る。immutable releases を有効にする前に公開した Release（v2.56.0 まで）には無い。
