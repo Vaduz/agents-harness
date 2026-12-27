@@ -430,8 +430,8 @@ en_hash = "b9f71f46816c"
 file = "src/agents_harness/docs/multi-agent.md"
 ja = "起動の形"
 en = "how-sessions-are-started"
-ja_hash = "39be29a8fce9"
-en_hash = "80e913cac4c7"
+ja_hash = "50b039771952"
+en_hash = "fbc0017eea5e"
 
 [[section]]
 file = "src/agents_harness/docs/layout.md"
@@ -815,8 +815,8 @@ en_hash = "1043c71933b0"
 file = "src/agents_harness/prompts/organizer.md"
 ja = "claude-のフォルダの信頼の確認"
 en = "claude-folder-trust-confirmation"
-ja_hash = "5eb2bee60dd2"
-en_hash = "bcb4ddc9c3db"
+ja_hash = "1a82950f1f88"
+en_hash = "b0e2e4757f48"
 
 [[section]]
 file = "src/agents_harness/prompts/organizer.md"

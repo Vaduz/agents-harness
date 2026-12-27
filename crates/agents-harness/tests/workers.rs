@@ -1015,8 +1015,12 @@ fn add_says_which_trust_screen_a_new_codex_stopped_at_and_that_it_passed_when_th
 
 #[test]
 fn add_says_that_a_new_claude_stopped_at_the_folder_confirmation_and_that_it_passed_when_the_banner_was_drawn() {
-    // (the screen the mock claude draws, what `add` says) — the confirmation stops the start and is named; the banner (the input prompt) passed.
+    // (the screen the mock claude draws, what `add` says) — the confirmation stops the start and is named, in its newer and its older wording; the banner (the input prompt) passed.
     let rows = [
+        (
+            " Trust this folder?\n /tmp/x\n Files here can run code without asking. Learn more\n ❯ No, exit\n   Yes, I trust this folder\n enter to confirm · esc to cancel\n",
+            "claude が、フォルダの信頼の確認（Trust this folder?）で止まっている",
+        ),
         (
             " Accessing workspace:\n /tmp/x\n Quick safety check: Is this a project you created or one you trust?\n ⚠ This folder pre-approves 32 tool permissions in .claude/settings.json:\n ❯ No, exit\n   Yes, I trust this folder\n Enter to confirm · Esc to cancel\n",
             "claude が、フォルダの信頼の確認（Quick safety check）で止まっている",
@@ -1078,13 +1082,13 @@ fn restart_of_a_claude_worker_says_that_it_stopped_at_the_folder_confirmation() 
     // The restarted claude draws the confirmation this time.
     fs::write(
         scene.scratch.path.join("claude-screen"),
-        " Quick safety check: Is this a project you created or one you trust?\n ❯ No, exit\n   Yes, I trust this folder\n",
+        " Trust this folder?\n ❯ No, exit\n   Yes, I trust this folder\n",
     )
     .unwrap();
     let (code, out) = scene.ask(&format!("{} restart --worker 3 --new", bin().display()));
     assert_eq!(code, 0, "{out}");
     assert!(
-        out.contains("claude が、フォルダの信頼の確認（Quick safety check）で止まっている"),
+        out.contains("claude が、フォルダの信頼の確認（Trust this folder?）で止まっている"),
         "{out}"
     );
 }

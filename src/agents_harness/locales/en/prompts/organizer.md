@@ -374,7 +374,8 @@ consent given on the user's behalf, so the user's approval is obtained before an
 # Claude folder trust confirmation
 
 `workers add` (Claude) and `restart --worker <number> --new` (including `--closed`) print that the Claude Code pane they
-started is stopped at the folder trust confirmation (heading `Quick safety check`). The harness does not answer the screen
+started is stopped at the folder trust confirmation (heading `Trust this folder?`; `Quick safety check` in older versions of
+Claude Code). The harness does not answer the screen
 and does not write the trust (Claude Code itself records it). It does not add a setting or a permission rule that keeps the
 screen from appearing. For a Worker clone that the harness made (the `<name><number>` next to this repository that
 `harness workers add` prepared), this session answers this screen after it has the user's approval first (the user's
@@ -382,13 +383,23 @@ decision, 2026-11-08). This replaces the decision of 2026-11-03 that allowed ans
 classifier stops the confirming `Enter` as consent given on the user's behalf (measured on Claude Code v2.1.319), so the
 user's approval is obtained before answering.
 
-- Read the screen. With `tmux capture-pane -p -t <pane id>`, check that the heading (`Quick safety check`) and the path
-  after `Accessing workspace:` on the screen match a Worker clone that the harness made. If they do not match, do not send;
-  ask the user. The screen shows the line `This folder pre-approves <number> tool permissions in .claude/settings.json:`.
-  When the number does not match the number of `permissions.allow` entries in the clone's `.claude/settings.json`, do not
-  send; ask the user.
-- Get the user's approval. Ask with AskUserQuestion, showing the pane id, the heading (`Quick safety check`), the clone's
-  path, and the number of permissions. When several panes are stopped at the same screen, one question may list these four
+- Read the screen. With `tmux capture-pane -p -t <pane id>`, check these three. If any of them does not hold, do not send;
+  ask the user.
+  - The heading is `Trust this folder?`, or `Quick safety check`, the older heading.
+  - The options are `No, exit` and `Yes, I trust this folder`, and `❯` is on `No, exit`. `Trust this folder?` is also the
+    heading of Codex's folder trust screen, so the options are what shows that this is the screen of Claude Code (`Enter`
+    alone ends Claude Code, and `Enter` alone trusts the folder in Codex).
+  - The path on the screen matches a Worker clone that the harness made. On the `Trust this folder?` screen the path is
+    directly under the heading; on the older screen it follows `Accessing workspace:`. A narrow pane wraps the path over
+    several lines: remove a leading `│` where there is one, and join the lines.
+- Check the number of permissions. Count the `permissions.allow` entries in the clone's `.claude/settings.json` (0 when
+  there is no file). The older screen shows the line
+  `This folder pre-approves <number> tool permissions in .claude/settings.json:`. When that line is shown and its number
+  differs from the number in the file, do not send; ask the user. The `Trust this folder?` screen does not show the line (Claude Code 2.1.358, 2026-12-28). A missing line is not a
+  mismatch.
+- Get the user's approval. Ask with AskUserQuestion, showing the pane id, the heading on the screen, the clone's
+  path, and the number of permissions. When the screen has no line with the number, say that the number was counted from
+  the clone's file and is not on the screen. When several panes are stopped at the same screen, one question may list these four
   for each pane. The options are "Approve and answer" and "Do not answer". On "Do not answer", or when no approval is
   obtained, send nothing. The Worker stays stopped, and assignments wait.
 - With the approval, send `tmux send-keys -t <pane id> Down`, read with `tmux capture-pane` that `❯` moved to
@@ -400,9 +411,10 @@ user's approval is obtained before answering.
   that `❯` is already on `Yes, I trust this folder` (`Down` was sent). Leave that Worker stopped until the user presses it.
 - After sending (including after the user pressed it), read the screen again and check that the input prompt is shown (the
   banner `Claude Code v…` and an empty `❯`). It is done when `harness sessions` lists the session.
-- If the text of the screen differs from what is expected (the heading `Quick safety check`, the options `No, exit` and
-  `Yes, I trust this folder`), do not ask for approval and do not send; ask the user. The text was read on Claude Code
-  v2.1.317 (2026-11-03) and may change with the version.
+- If the text of the screen differs from what is expected (the heading `Trust this folder?` or the older
+  `Quick safety check`, the options `No, exit` and `Yes, I trust this folder`), do not ask for approval and do not send;
+  ask the user. The older text was read on Claude Code v2.1.317 (2026-11-03) and the present one on v2.1.358 (2026-12-28);
+  it may change with the version.
 - No Issue comment is needed after answering. Record it in two places instead: one line in "Confirmation made in place of the user:" of the last report of
   that turn (which pane, what was sent, and the result read with `tmux capture-pane`; say so when the user pressed it), and
   a word about the answer in the first instruction to that Worker. This is an operation that answers a safety-related

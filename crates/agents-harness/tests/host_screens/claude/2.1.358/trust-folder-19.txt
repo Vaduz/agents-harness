@@ -1,0 +1,24 @@
+host: Claude Code 2.1.358
+date: 2026-12-28
+taken: tmux capture-pane -p, in an isolated pane (HOME, CODEX_HOME, TMPDIR and the tmux server apart from the user's), 19 columns
+abridged: the shell lines above are removed; trailing blanks and blank lines at the end are removed
+note: a pane of 19 columns; the path of the work directory wraps behind a bar
+--- screen ---
+───────────────────
+ Trust this
+ folder?
+
+ │ /tmp/isolated/w
+ │ ork
+
+ Files here can
+ run code without
+ asking.
+ Learn more
+
+ ❯ No, exit
+   Yes, I trust
+   this folder
+
+ enter to confirm
+ · esc to cancel
