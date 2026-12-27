@@ -155,11 +155,11 @@ pub fn meaning(spec: &str) -> String {
         ),
         "launch.organizer_flags" => msg!(
             "configure.meaning.organizer_flags",
-            "Organizer の claude を起動する引数（モデル・effort・advisor など）"
+            "Organizer の claude を起動する引数（モデル・effort など）"
         ),
         "launch.worker_flags" => msg!(
             "configure.meaning.worker_flags",
-            "Worker の claude を起動する引数（モデル・effort・advisor など）"
+            "Worker の claude を起動する引数（モデル・effort など）"
         ),
         "launch.codex_organizer_flags" => msg!(
             "configure.meaning.codex_organizer_flags",

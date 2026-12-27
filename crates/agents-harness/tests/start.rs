@@ -533,19 +533,22 @@ fn organizer_and_worker_lines(scratch: &Scratch, launch: &str) -> Lines {
 }
 
 #[test]
-fn the_default_flags_name_the_model_the_effort_and_the_advisor() {
-    // With no `[launch]` in the settings, the lines carry the defaults (→ docs/decisions/restart.md#起動のフラグの既定のモデルは-organizer-を-opus-55-にworker-を-sonnet-55-にする).
+fn the_default_flags_name_the_model_and_the_effort_and_no_advisor() {
+    // With no `[launch]` in the settings, the lines carry the defaults (→ docs/decisions/restart.md#起動のフラグの既定は-advisor-を指定しない).
     let scratch = Scratch::new("start-default-flags");
     let Lines {
         flags,
         organizer,
         worker,
     } = organizer_and_worker_lines(&scratch, "");
-    let organizer_default = "--model opus --effort xhigh --advisor fable --remote-control";
-    let worker_default = "--model sonnet --effort high --advisor opus --remote-control";
+    let organizer_default = "--model opus --effort xhigh --remote-control";
+    let worker_default = "--model sonnet --effort high --remote-control";
     assert!(flags.contains(organizer_default), "{flags}");
     assert!(organizer.contains(organizer_default), "{organizer}");
     assert!(worker.contains(worker_default), "{worker}");
+    for line in [&flags, &organizer, &worker] {
+        assert!(!line.contains("--advisor"), "a default names an advisor: {line}");
+    }
     // The Organizer's default is not Fable, so it carries no pair that turns the advisor tool off.
     assert!(!organizer.contains("--settings"), "{organizer}");
     // Passing example: flags the clone writes replace the defaults as a whole (nothing of the default is mixed in).
@@ -560,7 +563,7 @@ fn the_default_flags_name_the_model_the_effort_and_the_advisor() {
     );
     for line in [&flags, &organizer, &worker] {
         assert!(
-            !line.contains("--advisor") && !line.contains("--effort"),
+            !line.contains("--remote-control") && !line.contains("--effort"),
             "part of the defaults got mixed in: {line}"
         );
     }

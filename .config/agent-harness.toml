@@ -132,8 +132,8 @@ private_names = true
 # ${AGENT_REPO_NAME} in the values is filled in by the launcher (the directory name of the Organizer's clone).
 # To turn off Remote Control, remove --remote-control and what follows from these values.
 [launch]
-# organizer_flags = "--model opus --effort xhigh --advisor fable --remote-control --remote-control-session-name-prefix ${AGENT_REPO_NAME}-organizer"
-# worker_flags = "--model sonnet --effort high --advisor opus --remote-control --remote-control-session-name-prefix ${AGENT_REPO_NAME}-worker"
+# organizer_flags = "--model opus --effort xhigh --remote-control --remote-control-session-name-prefix ${AGENT_REPO_NAME}-organizer"
+# worker_flags = "--model sonnet --effort high --remote-control --remote-control-session-name-prefix ${AGENT_REPO_NAME}-worker"
 # Arguments added to Codex panes (codex update && codex …). Do not mix them with the flags of claude. If empty, the
 # model and the sandbox are left to the user's ~/.codex/config.toml.
 # codex_organizer_flags = ""

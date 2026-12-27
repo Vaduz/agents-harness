@@ -136,8 +136,8 @@
 # 値の中の ${AGENT_REPO_NAME} は起動係が入れる（Organizer の clone のディレクトリ名）。
 # Remote Control を切るなら、この値から --remote-control 以下を外す。
 # [launch]
-# organizer_flags = "--model opus --effort xhigh --advisor fable --remote-control --remote-control-session-name-prefix ${AGENT_REPO_NAME}-organizer"
-# worker_flags = "--model sonnet --effort high --advisor opus --remote-control --remote-control-session-name-prefix ${AGENT_REPO_NAME}-worker"
+# organizer_flags = "--model opus --effort xhigh --remote-control --remote-control-session-name-prefix ${AGENT_REPO_NAME}-organizer"
+# worker_flags = "--model sonnet --effort high --remote-control --remote-control-session-name-prefix ${AGENT_REPO_NAME}-worker"
 # Codex のペイン（codex update && codex …）に足す引数。claude のフラグとは混ぜない。空ならモデルや sandbox は
 # ユーザの ~/.codex/config.toml に任せる。
 # codex_organizer_flags = ""

@@ -190,6 +190,7 @@
 - 理由と却下した案: ユーザの判断で決めた組である。別名で書くのは、別名が CLI のバージョンごとの現行のモデルに解決され、id が古くならないため。却下した案は、記録に残る議論が無い（ユーザの指示でそのまま決まった）。モデルの id で固定する形は、Opus 5.5 と Sonnet 5.5 への解決を上の実測で確認したので、前例の別名から変える理由が無い。
 - 確認: 2026-10-23、設定に `[launch]` を書いていない clone で、`start --check` の Organizer と Worker の行が新しい既定になることを確認した。`restart --worker <番号> --new --check` の起動の行は新しい Worker の既定で、フラグの出どころは `[launch]` の `worker_flags` だった。新しい既定のフラグのまま `claude -p "/advisor"` を回し、Organizer の組が `Advisor: Fable 5.1`、Worker の組が `Advisor: Opus 5.5` になることを確認した。
 - 出どころ: 2026-10-23。ユーザの指示と決定、Organizer の実測と割り当て、Worker の実装。先の 2026-10-05 の決定（Worker のモデルを Sonnet 5.5 にし effort を high にする）はこの記録が引き継ぐ。
+- その後: 2026-12-24 に、両方の既定から `--advisor` を外すと決めた。モデルと effort は変えていない（→ [起動のフラグの既定は advisor を指定しない](#起動のフラグの既定は-advisor-を指定しない)）。
 
 # Fable の Organizer のペインは advisor を使わない
 
@@ -209,9 +210,28 @@
   - `.claude/settings.json` の `env`: 届けるファイルで clone 全部が共有するので、Worker にも効く。
   - `/advisor off`: ユーザの settings を書き換え、Sonnet の Worker からも advisor が消える。
   - ユーザの settings の `model` を見る形: ハーネスが見られるものは、解決した `organizer_flags` と `--resume` で使い回す argv の `--model` だけ。
-  効くのは次の `start` と再起動から。動いている Organizer のペインには効かない。`/proc/<pid>/environ` には出ない（`--settings` を付けた `claude -p` を起動して読むと、environ に `CLAUDE_CODE_DISABLE_ADVISOR_TOOL` は無く、cmdline に `--settings` がある。claude 2.1.301、2026-10-16）ので、起動の形は argv で確認する。未決: Worker を Fable で起動するときに同じ扱いにするか。ユーザの指示は Organizer だけなので、ここでは扱わない。先の決定（[起動のフラグの既定のモデルは Organizer を Opus 5.5 に、Worker を Sonnet 5.5 にする](#起動のフラグの既定のモデルは-organizer-を-opus-55-にworker-を-sonnet-55-にする)）が、この決定の前の既定にあった「advisor は設定しない」を、Organizer と Worker の既定に advisor を書く形に改めた。この決定の規則は、Organizer のモデルが Fable のときに足す対で、`organizer_flags` に Fable を書いた clone に効く。
+  効くのは次の `start` と再起動から。動いている Organizer のペインには効かない。`/proc/<pid>/environ` には出ない（`--settings` を付けた `claude -p` を起動して読むと、environ に `CLAUDE_CODE_DISABLE_ADVISOR_TOOL` は無く、cmdline に `--settings` がある。claude 2.1.301、2026-10-16）ので、起動の形は argv で確認する。未決: Worker を Fable で起動するときに同じ扱いにするか。ユーザの指示は Organizer だけなので、ここでは扱わない。先の決定（[起動のフラグの既定のモデルは Organizer を Opus 5.5 に、Worker を Sonnet 5.5 にする](#起動のフラグの既定のモデルは-organizer-を-opus-55-にworker-を-sonnet-55-にする)）が、この決定の前の既定にあった「advisor は設定しない」を、Organizer と Worker の既定に advisor を書く形に改めた。この決定の規則は、Organizer のモデルが Fable のときに足す対で、`organizer_flags` に Fable を書いた clone に効く。その後、既定の advisor は外した（→ [起動のフラグの既定は advisor を指定しない](#起動のフラグの既定は-advisor-を指定しない)）。
 - 確認: 2026-10-16。判定表は、フラグの組み立て（単体）・`start --check`（一時の clone）・`restart --resume --check`（使い捨ての tmux サーバのペイン）に、足す例（`organizer_flags` を書かない clone・id で書いた Fable・規則より前に起動した Fable の Organizer）と足さない例（Opus・ユーザ自身の `--settings`・すでに対を持つフラグ・Fable の Worker・Codex）を対で置いた。規則を外した形で、単体 2 本と一時の clone・tmux の判定表 2 本の計 4 本が落ちることを確認した。tmuxp と zsh のペインを通して、`claude` の argv に JSON が 1 語のまま届くことを、偽の `claude` で確認した。
 - 出どころ: 2026-10-16。ユーザの指示（「organizer が fable を使っているときは、advisor fable を使わないように変更」）、Organizer の設計、Worker の実装。
+
+# 起動のフラグの既定は advisor を指定しない
+
+- 症状: Claude Code の advisor は、止まる日が公表された。起動のフラグの既定は、Organizer が `--advisor fable`、Worker が `--advisor opus` を持っていた。
+  - 公式の頁（2026-12-24 に Organizer が読んだ）: https://claude.com/changelog/claude-code-advisor-turns-off-by-default と https://code.claude.com/docs/en/advisor 。サブスクリプションと Console のアカウントは 2027-01-05 UTC に、一部の Enterprise のアカウントは 2027-01-20 UTC に止まる。環境変数 `CLAUDE_CODE_ENABLE_DEPRECATED_ADVISOR=1`（v2.1.353 以降）で当面は使い続けられ、いつまで使えるかは書かれていない。止まった後に `--advisor` を付けた起動がどうなるかは書かれていない。
+  - Organizer の実測（claude 2.1.358、WSL2 x86_64、2026-12-24。ログイン情報を渡さない隔離した環境で、代わりの API に向けた `claude -p`）:
+    - advisor が使えない状態で、当時の既定の Worker のフラグを付けると、起動して応答し、終了コード 0、標準エラーは空だった。時計を 13 日進めた形（2027-01-06）でも同じ。
+    - `CLAUDE_CODE_ENABLE_DEPRECATED_ADVISOR=1` では、当時の既定の Worker と Organizer のフラグで advisor が有効だった（debug の記録で確認）。時計を進めた形でも同じ。
+    - 対照に、無いフラグ `--advisorx opus` を付けると、`error: unknown option` で終了コード 1 だった。
+    - `--advisor` を外すと、ユーザの settings の `advisorModel` が効く。`advisorModel` が `fable` のとき、当時の Worker の既定（`--advisor opus`）は Opus 5.6 が advisor で、外した Worker と Organizer は Fable 5.2 が advisor だった。`advisorModel` が無いとき、または advisor が使えない状態では、外した Worker に advisor は無かった。
+  - 測っていないこと: サブスクリプションのアカウントで、止まった後の状態。
+- 決定: `[launch]` の既定の `organizer_flags` と `worker_flags` から `--advisor <モデル>` を外す（ユーザの決定、2026-12-24）。モデル・effort・Remote Control のフラグは変えない。ユーザの settings の `advisorModel` は変えない。設定に自分で `--advisor` を書いているリポジトリの起動の行は変えず、バージョンアップする人がすることは、変更の PR の本文（Release の本文になる）で案内する。
+  - Fable の Organizer のペインで advisor の道具を止めるフラグは、残す（→ [Fable の Organizer のペインは advisor を使わない](#fable-の-organizer-のペインは-advisor-を使わない)）。`CLAUDE_CODE_ENABLE_DEPRECATED_ADVISOR=1` を使う人には、止まる日の後も要るため（Organizer の判断）。
+  - この変更の merge は、ユーザがそれより早く指示しない限り、2027-01-05 00:00 UTC より後にする。止まる前に外すと、`advisorModel` を持つマシンでは Worker の advisor が無くならず、そのモデルに替わるため。
+- 理由と却下した案: 止まる日の後、既定のペインは advisor の助言なしで動く見込みで、フラグは効かない。後の CLI がフラグそのものを無くすと、上の対照と同じく、既定で起動する Worker と Organizer の全部が起動に失敗すると推測される。CLI は自動で上がるので、時期は選べない。却下した案は、ハーネスが全部のペインに advisor を止めるフラグを足す形。止まる日の後は要らなくなり、全部の起動の行が変わる（Organizer の判断）。
+- 確認: 2026-12-28、claude 2.1.358、WSL2 x86_64。ログイン情報を渡さず、代わりの API に向けた隔離した環境（ユーザの settings に `advisorModel` は無い）で、Worker の実測。
+  - 設定に `[launch]` のフラグを書いていない clone で、`start --check`・`restart --worker 2 --new --check`・`workers add --check` の起動の行を変更の前と後の build で比べ、違いは `--advisor <モデル>` が無くなることだけだった。フラグを自分で書いた clone（`--advisor` を含む）では、3 つの出力が依頼の時刻の欄を除いて同じだった。
+  - 新しい既定で `harness start` した Organizer と Worker のペインは、起動して応答した。両方のフラグを付けた `claude -p` は終了コード 0、標準エラーは空で、debug の記録に `AdvisorTool` の行は無かった。
+- 出どころ: 2026-12-24。Organizer の調査と実測、ユーザの決定、Worker の実装。
 
 # Codex の再起動は会話の lock が放れるのを待つ
 
