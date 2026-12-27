@@ -2102,7 +2102,7 @@ config の defaults（`section_defaults` の `watch`）が正本である（→ 
 
 - 公開パッケージ next-watch の扱い（ユーザの決定、2026-10-16） — agents-harness を公開した後に、公開パッケージ next-watch を archive する。
   next-watch を並行して保守しない（直しは harness にだけ入れる）。GitHub のリポジトリは 2026-12-28 に archive した。npm の deprecate と
-  npm の package の README の案内は、まだ行っていない。
+  README の案内は、まだ行っていない。
 
 # 未決の一覧
 
@@ -2115,5 +2115,5 @@ config の defaults（`section_defaults` の `watch`）が正本である（→ 
   「判断に迷ったもの」）— 意味が 1 方向であることと設計変更の大きさから、今は残した。残る辺と、解くのに要る形は
   その項にある。
 - module の間の依存の向きと共有部品の置き場の見直し（[docs/decisions/architecture.md / module の間の依存は、数え方を決めて測り直し、後続の候補に分ける](./decisions/architecture.md#module-の間の依存は数え方を決めて測り直し後続の候補に分ける)）— 測り直し（2026-11-27）で出た候補（`watch` の共有部品を crate の直下へ・`core` から `watch` の `io`・`cli` を読む 2 本・状態の置き場の規則・セッションの状態の語彙・役割の決め方・生きているセッションの読み）は、後続の Issue を切ってから直す。向きの検査を全 module へひろげるのは、`core` から `watch` を読む 2 本を直した後。
-- 公開パッケージ next-watch の npm の deprecate と README の案内（[watch と sessions の設計](#watch-と-sessions-の設計)の
+- 公開パッケージ next-watch の README の案内と、npm の deprecate（[watch と sessions の設計](#watch-と-sessions-の設計)の
   「公開パッケージ next-watch の扱い」）— GitHub のリポジトリは 2026-12-28 に archive した。行うかと文面は、ユーザが決める。

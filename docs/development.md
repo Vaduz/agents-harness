@@ -679,6 +679,9 @@ gh api "repos/<repo>/releases/$id/assets" --jq '.[] | "\(.name) \(.id) \(.digest
   done
 ```
 
+公開の前に不具合が見つかったとき、upload した資産だけが原因なら、draft を消して同じ tag のまま 4 からやり直す（公開していないので、tag の名前は使える）。
+tag の commit か build に原因があるなら、直して新しいバージョンを 1 から出す。打って push した tag は消さず、動かさない。
+
 6. draft の Release に notes を付けて公開する。notes は英語で書く（設定 `[language] github`）。「After upgrading」を書き、次のコマンドが集める、前の tag からの
    commit の本文の節を入れる。バージョンアップの前にすることがあるときは、「Before upgrading」にも書く。公開すると、リポジトリが公開になっていれば smoke-macos.yml が起動する（4 の途中の draft の作成と編集では起動しない）。
 
