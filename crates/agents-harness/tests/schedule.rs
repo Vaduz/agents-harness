@@ -156,18 +156,10 @@ fn an_approval_is_refused_where_the_outputs_are_captured_and_check_writes_nothin
         "a record was written although the approval was refused"
     );
     // A pipe on standard input with the output captured is refused the same way.
-    let mut child = site
-        .command(&bin())
-        .args(["schedule", "approve"])
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()
-        .unwrap();
-    std::io::Write::write_all(child.stdin.as_mut().unwrap(), b"yes\n").unwrap();
-    drop(child.stdin.take());
-    let piped = child.wait_with_output().unwrap();
+    // The refusal does not read standard input, so the command can end before `yes` is written to it.
+    let piped = common::output_with_input(site.command(&bin()).args(["schedule", "approve"]), b"yes\n");
     assert_eq!(piped.status.code(), Some(1), "{}", text(&piped.stdout));
+    assert!(text(&piped.stderr).contains("端末"), "{}", text(&piped.stderr));
     assert!(site.log().is_none(), "approved when yes was passed through a pipe");
     // Passing example: --check shows the full text and the count, and writes nothing, with no terminal.
     let (code, out) = site.run(&["approve", "--check"]);
