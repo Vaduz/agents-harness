@@ -696,7 +696,7 @@ gh release edit <tag> --draft=false --latest --notes-file <notes のファイル
 
 7. 公開した Release の attestation と、導入を確認する。まず、Release の attestation を確認し、手順 3 で作った 3 つの資産がその Release の
    資産と同じであることを照らす。`gh release verify` が終了コード 0 で終わり、「不一致」が 1 つも出ないことを見る（`gh release verify-asset` は資産の中身が違うと、
-`gh release verify` は attestation の無い Release だと、終了コード 1 で終わる）。
+   `gh release verify` は attestation の無い Release だと、終了コード 1 で終わる）。
 
 ```bash
 gh release verify <tag> -R <repo>
