@@ -317,7 +317,10 @@ Worker が自分では進められないことは、このセッションが肩�
 ユーザの承認を、答える前に得ておく。
 
 - 画面を読む。`tmux capture-pane -p -t <ペイン id>` で、出力に出た画面の見出しと clone の置き場（画面の 2 行目のパス）が、
-  ハーネスが作った Worker の clone と一致することを確認する。一致しないときは送らず、ユーザに聞く。
+  ハーネスが作った Worker の clone と一致することを確認する。一致しないときは送らず、ユーザに聞く。`Trust this folder?` は
+  Claude Code のフォルダの信頼の確認の見出しでもある（2.1.358 で確認）ので、選択肢に `1. Trust and continue` があることも
+  確認する。選択肢が `No, exit` / `Yes, I trust this folder` の画面は Claude Code のもので、この節の手順は使わず、下の
+  「Claude のフォルダの信頼の確認」に従う（`Enter` だけを送ると Claude Code は終わる）。
 - ユーザの承認を得る。AskUserQuestion で、ペイン id・画面の見出し（`Trust this folder?`・`Hooks need review`）・clone の
   パスを示して聞く。hook の画面では、画面の hook の数と配線（`.agents/hooks.json`）の hook の数も示す。同じ画面で止まった
   ペインが複数あるときは、1 回の質問に、ペインごとにこの 3 つを並べてよい。選択肢は「承認して答える」と「答えない」。
@@ -345,20 +348,29 @@ Worker が自分では進められないことは、このセッションが肩�
 # Claude のフォルダの信頼の確認
 
 `workers add`（Claude）と `restart --worker <番号> --new`（`--closed` を含む）は、起動した Claude Code のペインが
-フォルダの信頼の確認（見出し `Quick safety check`）で止まったことを出力に出す。ハーネスは画面に答えず、信頼も
+フォルダの信頼の確認（見出し `Trust this folder?`。以前の版の Claude Code では `Quick safety check`）で止まったことを出力に出す。ハーネスは画面に答えず、信頼も
 書かない（信頼は Claude Code 自身が記録する）。画面を出さなくする設定や許可の規則も足さない。
 ハーネスが作った Worker の clone（`harness workers add` が用意した、このリポジトリの隣の `<名前><番号>`）のこの画面には、
 先にユーザの承認を得てから、このセッションが答える（ユーザの決定、2026-11-08）。承認なしに答えてよいとした 2026-11-03 の
 決定を、これに改めた。auto mode の分類器は、確定の `Enter` をユーザの代わりの同意と判定して止める（Claude Code v2.1.319
 の実測）ため、ユーザの承認を、答える前に得ておく。
 
-- 画面を読む。`tmux capture-pane -p -t <ペイン id>` で、見出し（`Quick safety check`）と、画面の
-  `Accessing workspace:` の次のパスが、ハーネスが作った Worker の clone と一致することを確認する。一致しないときは
-  送らず、ユーザに聞く。画面には `This folder pre-approves <数> tool permissions in .claude/settings.json:` の行が出る。
-  数が、clone の `.claude/settings.json` の `permissions.allow` の数と合わないときも、送らずユーザに聞く。
-- ユーザの承認を得る。AskUserQuestion で、ペイン id・見出し（`Quick safety check`）・clone のパス・許可の数を示して
-  聞く。同じ画面で止まったペインが複数あるときは、1 回の質問に、ペインごとにこの 4 つを並べてよい。選択肢は「承認して
-  答える」と「答えない」。「答えない」か、承認が得られないときは、何も送らない。その Worker は止まったままで、割り当ては待つ。
+- 画面を読む。`tmux capture-pane -p -t <ペイン id>` で、次の 3 つを確認する。1 つでも合わないときは送らず、ユーザに聞く。
+  - 見出しが `Trust this folder?` か、以前の版の見出し `Quick safety check` である。
+  - 選択肢が `No, exit` と `Yes, I trust this folder` で、`❯` が `No, exit` に在る。`Trust this folder?` は Codex の
+    フォルダの信頼の画面の見出しでもあるので、選択肢で Claude Code の画面だと確認する（`Enter` だけを送ると、Claude Code は
+    終わり、Codex はフォルダを信頼する）。
+  - 画面のパスが、ハーネスが作った Worker の clone と一致する。パスは、`Trust this folder?` の画面では見出しの次に、
+    以前の版の画面では `Accessing workspace:` の次に在る。幅の狭いペインではパスが複数の行に折り返すので、行の先頭の
+    `│` が在れば除いて、行をつなぐ。
+- 許可の数を確認する。clone の `.claude/settings.json` の `permissions.allow` の数を数える（ファイルが無ければ 0）。
+  以前の版の画面には `This folder pre-approves <数> tool permissions in .claude/settings.json:` の行が出る。行が出ていて、
+  その数がファイルの数と合わないときは、送らずユーザに聞く。`Trust this folder?` の画面にはこの行が出ない
+  （Claude Code 2.1.358、2026-12-28）。行が無いことは不一致に数えない。
+- ユーザの承認を得る。AskUserQuestion で、ペイン id・画面の見出し・clone のパス・許可の数を示して
+  聞く。画面に数の行が無いときは、数は clone のファイルから数えたもので、画面には出ていないと添える。同じ画面で
+  止まったペインが複数あるときは、1 回の質問に、ペインごとにこの 4 つを並べてよい。選択肢は「承認して答える」と
+  「答えない」。「答えない」か、承認が得られないときは、何も送らない。その Worker は止まったままで、割り当ては待つ。
 - 承認を得たら、`tmux send-keys -t <ペイン id> Down` を送り、`tmux capture-pane` で `❯` が `Yes, I trust this folder` に
   移ったことを読んでから、`Enter` を送る。最初に `❯` が居るのは `No, exit` なので、`Enter` だけでは Claude Code が終わる。
   Escape と `No, exit` は送らない。
@@ -368,8 +380,9 @@ Worker が自分では進められないことは、このセッションが肩�
   送ってある）。ユーザが押すまで、その Worker は止まったままにする。
 - 送った後（ユーザが押した後を含む）にもう一度画面を読み、入力欄が出ていること（起動の表示 `Claude Code v…` と空の `❯`）を
   確認する。`harness sessions` に載れば済み。
-- 画面の文面が想定（見出し `Quick safety check`・選択肢 `No, exit` / `Yes, I trust this folder`）と違うときは、承認を
-  求めず、送らずユーザに聞く。文面は Claude Code v2.1.317（2026-11-03）で読んだもので、バージョンで変わりうる。
+- 画面の文面が想定（見出し `Trust this folder?` か以前の版の `Quick safety check`・選択肢 `No, exit` /
+  `Yes, I trust this folder`）と違うときは、承認を求めず、送らずユーザに聞く。以前の版の文面は Claude Code v2.1.317
+  （2026-11-03）で、今の文面は v2.1.358（2026-12-28）で読んだもので、バージョンで変わりうる。
 - 答えたら Issue へのコメントは要らない。代わりに 2 か所に残す: そのターンの最後の報告の「代行した確認:」に 1 行（どのペインの、
   何を送り、`tmux capture-pane` で読んだ結果。ユーザが押したときは、そう書く）と、その Worker への最初の指示の中の、
   答えた一言。ユーザの代わりに安全に関わる確認へ答える操作なので、ユーザへの報告は省かない。

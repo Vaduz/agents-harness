@@ -357,7 +357,7 @@ Organizer の clone のルートで `harness start` を打つと、雛形のま�
     → agents-harness の docs/decisions/restart.md の「全部のセッションが終わった後に担当の途中の Worker を前の会話のまま開き直す」。
   - Codex の Worker は、`harness workers add --agent codex` で足せる。配置に書く従来の形（下の Codex の説明）も、今までどおり動く。
     `min_workers` で開く Worker は claude。
-  - 新しく用意した clone で始める Claude は、最初の入力欄の前にフォルダの信頼の確認（見出し `Quick safety check`）で止まる。
+  - 新しく用意した clone で始める Claude は、最初の入力欄の前にフォルダの信頼の確認（見出し `Trust this folder?`。以前の版の Claude Code では `Quick safety check`）で止まる。
     `harness workers add`（Claude）と、Organizer が打つ `restart --worker <番号>` の `--new`・`--closed` は、起動の後にペインの画面を最大 45 秒読み、
     この確認で止まったことをペイン id つきで出力に出す（起動の表示 `Claude Code v…` が出たときは、通ったと出す。終了コードは変えない）。
     ハーネスは画面に答えず、信頼も書かない（信頼は Claude Code 自身が記録する）。ハーネスが作った Worker の clone では、Organizer が、ユーザの承認を得てから

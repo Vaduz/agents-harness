@@ -444,16 +444,16 @@
 
 # 新しく始める Claude がフォルダの信頼の確認で止まったことを workers add と restart が出力に出す
 
-- 症状（実測）: 2026-11-03、Organizer が `workers add` を 3 回打った（Claude Code v2.1.317）。clone が既に在った Worker 2 つは入力欄まで進んだ。clone を origin から新しく用意した Worker は、フォルダの信頼の確認（`Quick safety check`・`No, exit` / `Yes, I trust this folder`）で止まった。`workers add` の出力は「足した」で終わり、止まったことは出さなかった。`workers list` はその Worker を「エージェントなし」と出した。Organizer は、ペインの画面を読むまで気づかなかった。
+- 症状（実測）: 2026-11-03、Organizer が `workers add` を 3 回打った（Claude Code v2.1.317）。clone が既に在った Worker 2 つは入力欄まで進んだ。clone を origin から新しく用意した Worker は、フォルダの信頼の確認（以前の版の見出し `Quick safety check`・`No, exit` / `Yes, I trust this folder`）で止まった。`workers add` の出力は「足した」で終わり、止まったことは出さなかった。`workers list` はその Worker を「エージェントなし」と出した。Organizer は、ペインの画面を読むまで気づかなかった。
 - 決定（ユーザ、2026-11-03。役割文への記載はユーザ本人が同日、実装の Worker のペインで了承）: ハーネスが作った Worker の clone の、この Claude の確認には、Organizer が常に答えてよい。ハーネスは検出して出力に出すだけで、答えず、信頼も書かない。画面を出さなくする設定や許可の規則は足さない。
-  - `workers add`（Claude）と、Organizer が打つ `restart --worker` の `--new`・`--closed` は、Codex の信頼の画面と同じ形（上の決定）でペインを最大 45 秒読み、見出し（`Quick safety check`）が見えたらペイン id つきで出して終わる。起動の表示（`Claude Code v`）が見えたら、通ったと出して終わる。どちらも見えないまま 45 秒たったら、画面を読むよう出す。終了コードは変えない。`--resume`・自分のペインの再起動・`--check` は見ない（続ける再起動は、確認を通った後の clone で動く）。
-  - 照合するのは見出しの最初の語（`Quick safety check`）だけにする。質問の全文は、狭いペインでは折り返す。選択肢の文面は照合しない。
+  - `workers add`（Claude）と、Organizer が打つ `restart --worker` の `--new`・`--closed` は、Codex の信頼の画面と同じ形（上の決定）でペインを最大 45 秒読み、見出し（以前の版の `Quick safety check`。今の見出しは下の 2026-12-28 の変更）が見えたらペイン id つきで出して終わる。起動の表示（`Claude Code v`）が見えたら、通ったと出して終わる。どちらも見えないまま 45 秒たったら、画面を読むよう出す。終了コードは変えない。`--resume`・自分のペインの再起動・`--check` は見ない（続ける再起動は、確認を通った後の clone で動く）。
+  - 照合するのは見出しの最初の語（以前の版の `Quick safety check`）だけにする。質問の全文は、狭いペインでは折り返す。選択肢の文面は照合しない。
   - Codex と違い、確認の前に入力欄や起動の表示は描かれないので、起動の表示を通った印にしてよい。最初のプロンプトは渡さない（Claude の Worker には最初のプロンプトが無い）。
   - 答え方は Organizer の役割文の「Claude のフォルダの信頼の確認」に書く: 送る前に画面と clone の置き場を読む・`Down` で `❯` が `Yes, I trust this folder` に移ったことを読んでから `Enter`・送った後に入力欄を読む・文面が違えば送らずユーザに聞く。`Enter` だけでは最初の選択肢 `No, exit` が選ばれ、Claude Code が終わる。
 - 理由と却下した案:
   - 画面を出さなくする案（clone の `.claude/settings.json` や許可の規則で信頼を与える・信頼を書く）: 信頼は Claude Code 自身が記録する、という分担を変える。確認はユーザの安全のための画面なので、ハーネスが外さない。
   - 検出して知らせるだけの案（Organizer の答えを決めない）: 毎回、ユーザの確認が要る。
-- 測った条件: 2026-11-03、Claude Code v2.1.317・tmux 3.4・WSL2。使い捨ての tmux サーバ（`-L`）で、信頼していないディレクトリ（`.claude/settings.json` に `permissions.allow` を 1 つ置いた git のディレクトリ）に `claude` を起動すると、幅 100 の画面に `Accessing workspace:`・`Quick safety check: Is this a project you created or one you trust? …`・`⚠ This folder pre-approves 1 tool permission in .claude/settings.json:`・`❯ No, exit`・`Yes, I trust this folder`・`Enter to confirm · Esc to cancel` が出た。質問の文は 3 行に折り返した。0.2 秒ごとに 6 秒読み、起動の表示（`Claude Code v2.1.317`）がこの確認と同じ画面に出たことは無かった。信頼している clone では、約 3 秒で起動の表示・空の入力欄（`❯`）・下の行（`auto mode on …`）が描かれた。どちらも選択肢には答えず、使い捨てのサーバごと終わらせたので、信頼は記録していない。
+- 測った条件: 2026-11-03、Claude Code v2.1.317・tmux 3.4・WSL2。使い捨ての tmux サーバ（`-L`）で、信頼していないディレクトリ（`.claude/settings.json` に `permissions.allow` を 1 つ置いた git のディレクトリ）に `claude` を起動すると、幅 100 の画面に、以前の版の文面の `Accessing workspace:`・`Quick safety check: Is this a project you created or one you trust? …`・`⚠ This folder pre-approves 1 tool permission in .claude/settings.json:`・`❯ No, exit`・`Yes, I trust this folder`・`Enter to confirm · Esc to cancel` が出た。質問の文は 3 行に折り返した。0.2 秒ごとに 6 秒読み、起動の表示（`Claude Code v2.1.317`）がこの確認と同じ画面に出たことは無かった。信頼している clone では、約 3 秒で起動の表示・空の入力欄（`❯`）・下の行（`auto mode on …`）が描かれた。どちらも選択肢には答えず、使い捨てのサーバごと終わらせたので、信頼は記録していない。
 - 確認: 単体の表は `crates/agents-harness/src/workers/trust.rs`（Claude の確認・狭いペインで折り返した確認を見つける例と、通った後の画面・走っているプロンプト・空の画面・Codex の画面を見つけない例を対で持つ。起動の表示が通った印になる例と、確認が出ている間はならない例）。結合の表は 3 つで、模擬の claude が画面を描く。`crates/agents-harness/tests/workers.rs` の 2 つは、`add` が確認と起動の表示で言うことと、`restart --worker N --new` が再起動した後の画面を読むこと。`crates/agents-harness/tests/restart.rs` の 1 つは、同じ確認を描く Worker の claude に対して、`--new` は止まったと言い、`--resume` はペインを読まず何も言わない、の対（`--resume` でも読む形に変えると落ちる）。
 - 残り: dashboard の新規は、Codex の決定と同じく、範囲に含めていない。
 - 変更（ユーザ、2026-11-08）: 2026-11-03 の決定（Organizer が常に答えてよい）を、「Organizer は、ユーザの承認を得てから答える」に改める。上の決定のうち、検出して出力に出すこと・ハーネスが答えず信頼を書かないこと・測った条件は変えない。
@@ -461,7 +461,18 @@
   - 手順: Organizer は、ペイン id・画面の見出し・clone のパス（と `permissions.allow` の数）を示して、AskUserQuestion でユーザの承認を得てから、今の手順で答える。承認の後も分類器が止めたときは、言い換えて送り直さず、ユーザに、ペインで押す操作（打つ `tmux send-keys` のコマンドと、`❯` の位置）を示して頼む。手順は Organizer の役割文（「Claude のフォルダの信頼の確認」）に書く。
   - 変えないもの: ハーネスは信頼を書かない。画面を出さなくする設定や許可の規則も足さない。
   - 残り: 承認の後に分類器が `Enter` を通すかは測っていない。次に新しい clone を用意したときの実運用で分かる。この決定の完了の条件にしない。
-- 出どころ: 2026-11-03、Organizer の実測と、同じ日のユーザの決定。
+- 変更（2026-12-28）: Claude Code 2.1.358 は確認の画面の文面を変えた。見出しを 2 つ照合し、Organizer の確認の手順を画面に合わせる。ハーネスが画面に答えず信頼を書かないことと、Organizer がユーザの承認を得てから答えること（2026-11-08）は変えない。
+  - 症状（実測、2026-12-28、Claude Code 2.1.358）: 見出しは `Trust this folder?` で、以前の版の `Quick safety check` と `Accessing workspace:` の行は出ない。パスは見出しの次に出る。`This folder pre-approves …` の行は、`permissions.allow` が 5 個のディレクトリでも、35 個の clone でも出なかった。選択肢 `No, exit` / `Yes, I trust this folder` と `❯` の初めの位置は変わらない。直す前の `classify` は、この画面の標本に None を返した（このとき `workers add` が 45 秒待って、確認も起動の表示も現れなかったと出すことは、コードから読んだ）。
+  - 決定:
+    - Claude のペインでは、`Trust this folder?` と以前の版の `Quick safety check` のどちらの見出しが見えても、確認で止まったと出す。出力には、見えた方の見出しを書く。
+    - Organizer は、見出し・選択肢と `❯` の位置・パスを画面で確認する。許可の数は clone の `.claude/settings.json` の `permissions.allow` から数え、画面に数の行が無いときは、ファイルから数えた値だと添えてユーザに示す。行が出る版では、これまでどおり画面の数と照らす。
+    - 新しい見出しは、Codex のフォルダの画面の見出しと同じ文字列になった。コードは起動したエージェントで分け、Organizer は選択肢で確認する。`Enter` だけを送ると、Claude Code は終わり、Codex はフォルダを信頼する。
+  - 理由と却下した案:
+    - 選択肢の文面も照合して 2 つの画面を分ける案: コードは、自分が起動したエージェントを知っている。選択肢の文面は版で変わる（上の Codex の決定）。
+    - 数の行が無い画面も文面の不一致として、ユーザに聞くだけにする案: 2.1.358 では毎回不一致になり、ユーザが承認しても Organizer が答えられない。
+  - 測った条件: 2026-12-28、Claude Code 2.1.358・tmux 3.4・WSL2、docs/development.md の隔離した環境（代わりの API）。幅 19・29・82・100 の画面に同じ見出しが出た（19 では `Trust this` / `folder?` に折り返し、パスは `│ ` の後ろで折り返した。29 でも長いパスは折り返した）。起動から 0.2 秒ごとに 40 回読み、起動の表示が確認と同じ画面に出たことは無かった。`Down` で `❯` が `Yes, I trust this folder` に移り、続く `Enter` で起動の表示と入力欄が出た。`Enter` だけでは Claude Code が終わった（`Claude Code didn't start because this folder isn't trusted.`）。
+  - 確認: 単体の表（`crates/agents-harness/src/workers/trust.rs`）は、標本 `crates/agents-harness/tests/host_screens/claude/2.1.358/` の確認（100 桁・19 桁）が確認で起動の表示ではないこと、同じ版の起動の表示が起動の表示で確認ではないこと、見出しを変えた画面が当たらないことと、以前の版の標本を対で持つ。結合の表（`crates/agents-harness/tests/workers.rs`）は、`add` が新旧の画面で、`restart --worker N --new` が新しい画面で止まったと言うことを見る。隔離した環境で、`harness init` したリポジトリの `workers add` と `restart --worker 3 --new` が、どちらも約 1.6 秒でペイン id つきで止まったと出した。
+- 出どころ: 2026-11-03、Organizer の実測と、同じ日のユーザの決定。2026-12-28 の変更は、同じ日の Organizer の実測。
 
 # harness start は init していないリポジトリで端末なら init を聞き端末でなければ止まる
 

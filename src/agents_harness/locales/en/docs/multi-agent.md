@@ -385,8 +385,8 @@ second is the dashboard. The Worker panes are not written in the layout. After b
     → docs/decisions/restart.md of agents-harness, "after every session has ended, a Worker with a task in progress is opened again on its previous conversation".
   - A Codex Worker can be added with `harness workers add --agent codex`. The old form that writes it in the layout (the explanation of
     Codex below) also works as before. The Workers opened by `min_workers` are claude.
-  - A Claude started in a newly prepared clone stops at the folder trust confirmation (heading `Quick safety check`) before its first
-    input prompt. `harness workers add` (Claude) and `--new` and `--closed` of `restart --worker <number>` that an Organizer runs read the pane's
+  - A Claude started in a newly prepared clone stops at the folder trust confirmation (heading `Trust this folder?`; `Quick safety check` in
+    older versions of Claude Code) before its first input prompt. `harness workers add` (Claude) and `--new` and `--closed` of `restart --worker <number>` that an Organizer runs read the pane's
     screen for up to 45 seconds after starting, and print, with the pane id, that it stopped at this confirmation (when the banner
     `Claude Code v…` appears, they print that it passed; the exit code does not change). The harness does not answer the screen and does
     not write the trust (Claude Code itself records it). For a Worker clone that the harness made, the Organizer answers the screen after it has the user's

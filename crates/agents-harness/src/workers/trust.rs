@@ -2,8 +2,9 @@
 //! (→ docs/decisions/restart.md#新しく始める-codex-が信頼の画面で止まったことを-workers-add-と-restart-が出力に出す and
 //! docs/decisions/restart.md#新しく始める-claude-がフォルダの信頼の確認で止まったことを-workers-add-と-restart-が出力に出す).
 //!
-//! A Claude Code in a clone that its owner has not trusted yet asks one question before its input prompt is drawn: the folder (`Quick safety check`). Unlike Codex, nothing is drawn before
-//! it (measured on Claude Code v2.1.317, 2026-11-03: the banner `Claude Code v…` never showed on a screen that also showed the question, sampled every 0.2 seconds), so the banner means the start passed.
+//! A Claude Code in a clone that its owner has not trusted yet asks one question before its input prompt is drawn: the folder (`Trust this folder?`; `Quick safety check` in older versions). Unlike Codex, nothing
+//! is drawn before it (measured on Claude Code v2.1.317, 2026-11-03, and v2.1.358, 2026-12-28: the banner `Claude Code v…` never showed on a screen that also showed the question, sampled every 0.2 seconds),
+//! so the banner means the start passed. The newer heading of Claude is the heading of Codex's folder screen too, and the two screens have different keys: the agent that was started tells them apart, not the text.
 //!
 //! A Codex in a clone that its owner has not trusted yet asks two questions before the first prompt runs: the folder (`Trust this folder?`), and then the hooks of the clone
 //! (`Hooks need review`). The harness neither answers them nor writes the trust (the trust is recorded by Codex itself in the user's Codex settings); it reads the pane's
@@ -20,11 +21,11 @@ use crate::msg;
 use crate::launch::CLAUDE;
 use crate::process::tmux::{Tmux, Unanswered};
 
-/// The heading of the folder trust screen.
+/// The heading of the folder trust screen of Codex, and of Claude Code since its newer wording (seen in 2.1.358).
 const FOLDER_HEADING: &str = "Trust this folder?";
 
-/// The heading of the folder confirmation of Claude Code. The whole question wraps in a narrow pane, so only its first words are matched.
-const CLAUDE_FOLDER_HEADING: &str = "Quick safety check";
+/// The older wording of the folder confirmation of Claude Code (seen up to 2.1.332). The whole question wraps in a narrow pane, so only its first words are matched.
+const CLAUDE_OLD_FOLDER_HEADING: &str = "Quick safety check";
 
 /// The banner that Claude Code draws once the folder confirmation is passed.
 const CLAUDE_BANNER: &str = "Claude Code v";
@@ -58,7 +59,8 @@ fn flatten(screen: &str) -> String {
 /// The trust screen a pane is stopped at.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Screen {
-    Folder,
+    /// The folder screen, with the heading that was matched (Claude Code has had two).
+    Folder(&'static str),
     Hooks,
 }
 
@@ -67,10 +69,13 @@ pub fn classify(agent: &str, screen: &str) -> Option<Screen> {
     let flat = flatten(screen);
     let screen = flat.as_str();
     if agent == CLAUDE {
-        return screen.contains(CLAUDE_FOLDER_HEADING).then_some(Screen::Folder);
+        return [FOLDER_HEADING, CLAUDE_OLD_FOLDER_HEADING]
+            .into_iter()
+            .find(|heading| screen.contains(heading))
+            .map(Screen::Folder);
     }
     if screen.contains(FOLDER_HEADING) {
-        Some(Screen::Folder)
+        Some(Screen::Folder(FOLDER_HEADING))
     } else if screen.contains(HOOKS_HEADING) {
         Some(Screen::Hooks)
     } else {
@@ -144,17 +149,17 @@ pub fn watch(tmux: &Tmux, agent: &str, pane: &str, before: Option<i64>, window: 
 /// The lines to print for what a watch of `pane` saw over `window`.
 pub fn report(agent: &str, pane: &str, seen: Seen, window: Duration) -> String {
     match seen {
-        Seen::Stopped(Screen::Folder) if agent == CLAUDE => msg!(
+        Seen::Stopped(Screen::Folder(heading)) if agent == CLAUDE => msg!(
             "workers.trust_claude_folder",
             "ペイン {pane} の claude が、フォルダの信頼の確認（{heading}）で止まっている。入力欄は出ていない。答え方は Organizer の役割文の「Claude のフォルダの信頼の確認」にある。",
             pane = pane,
-            heading = CLAUDE_FOLDER_HEADING
+            heading = heading
         ),
-        Seen::Stopped(Screen::Folder) => msg!(
+        Seen::Stopped(Screen::Folder(heading)) => msg!(
             "workers.trust_folder",
             "ペイン {pane} の codex が、フォルダの信頼の画面（{heading}）で止まっている。最初のプロンプトは走っていない。この画面に答えると、続けて hook の信頼の画面（{next}）が出る。答え方は Organizer の役割文の「Codex の信頼の画面」にある。",
             pane = pane,
-            heading = FOLDER_HEADING,
+            heading = heading,
             next = HOOKS_HEADING
         ),
         Seen::Stopped(Screen::Hooks) => msg!(
@@ -206,6 +211,8 @@ mod tests {
     use crate::host_screens::screen;
     use crate::launch::CODEX;
 
+    const FOLDER_SCREEN: Screen = Screen::Folder(FOLDER_HEADING);
+    const OLD_CLAUDE: Screen = Screen::Folder(CLAUDE_OLD_FOLDER_HEADING);
     const FOLDER: &str = "  Folder access\n  /tmp/x\n  Trust this folder? Codex can read, edit, and run files here. Your trust decision will be saved.\n› 1. Trust and continue\n  2. Back to Agent Command Center\n  enter continue · esc back\n";
     const FOLDER_OLD: &str = "Trust this folder?\n› 1. Trust and continue\n  2. Quit\n";
     const HOOKS: &str = "  Hooks need review\n  2 hooks are new or changed.\n› 1. Review hooks\n  2. Trust all and continue\n  3. Continue without trusting (hooks won't run)\n  enter confirm · esc skip\n";
@@ -232,10 +239,10 @@ mod tests {
         // (agent, screen, trust screen, started) — passing: the wrapped folder and hooks screens, the wrapped banner of 19 and 29 columns (the logo sits between `Claude Code` and the version at 29), the wrapped running prompt.
         // Failing: the wrapped folder screen is not a started one, the wrapped banner is not a trust screen, and a wrapped Codex splash is neither.
         let rows = [
-            (CLAUDE, claude_folder_19.as_str(), Some(Screen::Folder), false),
+            (CLAUDE, claude_folder_19.as_str(), Some(OLD_CLAUDE), false),
             (CLAUDE, claude_banner_19.as_str(), None, true),
             (CLAUDE, claude_banner_29.as_str(), None, true),
-            (CODEX, codex_folder_19.as_str(), Some(Screen::Folder), false),
+            (CODEX, codex_folder_19.as_str(), Some(FOLDER_SCREEN), false),
             (CODEX, HOOKS_19, Some(Screen::Hooks), false),
             (CODEX, WORKED_19, None, true),
             (CODEX, WORKING_19, None, true),
@@ -255,17 +262,17 @@ mod tests {
         let claude_banner = screen("claude", "2.1.332", "banner-empty");
         let codex_folder = screen("codex", "0.171.0", "trust-folder");
         let codex_banner = screen("codex", "0.171.0", "banner-empty");
-        assert_eq!(classify(CLAUDE, &claude_folder), Some(Screen::Folder));
+        assert_eq!(classify(CLAUDE, &claude_folder), Some(OLD_CLAUDE));
         assert!(!started(CLAUDE, &claude_folder));
         assert_eq!(classify(CLAUDE, &claude_banner), None);
         assert!(started(CLAUDE, &claude_banner));
-        assert_eq!(classify(CODEX, &codex_folder), Some(Screen::Folder));
+        assert_eq!(classify(CODEX, &codex_folder), Some(FOLDER_SCREEN));
         assert!(!started(CODEX, &codex_folder));
         assert_eq!(classify(CODEX, &codex_banner), None);
         assert!(!started(CODEX, &codex_banner));
-        // A host screen is matched with the headings of its own agent only.
+        // The older heading of Claude is Claude's only. `Trust this folder?` is the heading of both hosts, so the agent that was started says which screen it is.
         assert_eq!(classify(CODEX, &claude_folder), None);
-        assert_eq!(classify(CLAUDE, &codex_folder), None);
+        assert_eq!(classify(CLAUDE, &codex_folder), Some(FOLDER_SCREEN));
         // Failing: the heading reworded (`Quick safety check` / `Trust this folder?`) and the banner reworded (`Claude Code v`).
         assert_eq!(
             classify(CLAUDE, &claude_folder.replace("Quick safety check", "Safety check")),
@@ -282,6 +289,25 @@ mod tests {
     }
 
     #[test]
+    fn the_folder_confirmation_of_claude_code_2_1_358_is_a_trust_screen_and_its_banner_a_started_one() {
+        // The screens as Claude Code drew them in isolated panes of 100 and 19 columns (2026-12-28). Passing: the confirmation with its newer heading is the folder screen and not a started one, also when the narrow pane wraps
+        // the heading; the banner of this version is a started one and not a trust screen. Failing: the same confirmation with the heading changed (the option `Yes, I trust this folder` alone does not match).
+        let folder = screen("claude", "2.1.358", "trust-folder");
+        let folder_19 = screen("claude", "2.1.358", "trust-folder-19");
+        let banner = screen("claude", "2.1.358", "banner-empty");
+        for confirmation in [&folder, &folder_19] {
+            assert_eq!(classify(CLAUDE, confirmation), Some(FOLDER_SCREEN), "{confirmation}");
+            assert!(!started(CLAUDE, confirmation), "{confirmation}");
+        }
+        assert_eq!(classify(CLAUDE, &banner), None);
+        assert!(started(CLAUDE, &banner));
+        assert_eq!(
+            classify(CLAUDE, &folder.replace("Trust this folder?", "Trust this directory?")),
+            None
+        );
+    }
+
+    #[test]
     fn a_phrase_split_over_two_unrelated_lines_is_matched_and_that_is_the_known_limit_of_the_flattening() {
         // Pins the limit written in the decision record: the flattening cannot tell a wrapped phrase from two lines that happen to end and begin with its halves. A trust screen is judged before the
         // start, so a screen that shows both reads as the trust screen; a phrase in other text alone passes the start (the single-line match did that too).
@@ -290,15 +316,15 @@ mod tests {
         assert!(started(CODEX, unrelated));
         assert_eq!(classify(CODEX, unrelated), None);
         let both = format!("{unrelated}{codex_folder_19}");
-        assert_eq!(classify(CODEX, &both), Some(Screen::Folder));
+        assert_eq!(classify(CODEX, &both), Some(FOLDER_SCREEN));
     }
 
     #[test]
     fn the_headings_of_the_two_trust_screens_are_told_apart_and_nothing_else_matches() {
         // (screen, trust screen) — passing: the two screens (the option text may differ); failing: the splash, the running prompt, and an empty screen.
         let rows = [
-            (FOLDER, Some(Screen::Folder)),
-            (FOLDER_OLD, Some(Screen::Folder)),
+            (FOLDER, Some(FOLDER_SCREEN)),
+            (FOLDER_OLD, Some(FOLDER_SCREEN)),
             (HOOKS, Some(Screen::Hooks)),
             (SPLASH, None),
             (WORKING, None),
@@ -313,13 +339,12 @@ mod tests {
     #[test]
     fn the_folder_confirmation_of_claude_is_matched_by_its_heading_and_not_by_the_input_prompt() {
         // (screen, trust screen) — passing: the confirmation, also when a narrow pane wraps it; failing: the screen after it (its `❯` is the input prompt, as `❯ No, exit` is the cursor of the option), a running prompt, an empty screen,
-        // and the screens of Codex (an agent is matched with its own headings only).
+        // and the hook screen of Codex.
         let rows = [
-            (CLAUDE_FOLDER, Some(Screen::Folder)),
-            (CLAUDE_FOLDER_NARROW, Some(Screen::Folder)),
+            (CLAUDE_FOLDER, Some(OLD_CLAUDE)),
+            (CLAUDE_FOLDER_NARROW, Some(OLD_CLAUDE)),
             (CLAUDE_IDLE, None),
             (CLAUDE_WORKING, None),
-            (FOLDER, None),
             (HOOKS, None),
             ("", None),
         ];
@@ -364,7 +389,7 @@ mod tests {
     #[test]
     fn the_report_names_the_pane_and_the_screen_it_stopped_at() {
         let window = Duration::from_secs(45);
-        let folder = report(CODEX, "%11", Seen::Stopped(Screen::Folder), window);
+        let folder = report(CODEX, "%11", Seen::Stopped(FOLDER_SCREEN), window);
         let hooks = report(CODEX, "%11", Seen::Stopped(Screen::Hooks), window);
         let passed = report(CODEX, "%11", Seen::Passed, window);
         let nothing = report(CODEX, "%11", Seen::Nothing, window);
@@ -377,11 +402,14 @@ mod tests {
     #[test]
     fn the_report_for_claude_names_the_pane_and_its_own_confirmation() {
         let window = Duration::from_secs(45);
-        let folder = report(CLAUDE, "%11", Seen::Stopped(Screen::Folder), window);
+        let folder = report(CLAUDE, "%11", Seen::Stopped(FOLDER_SCREEN), window);
+        let old = report(CLAUDE, "%11", Seen::Stopped(OLD_CLAUDE), window);
         let passed = report(CLAUDE, "%11", Seen::Passed, window);
         let nothing = report(CLAUDE, "%11", Seen::Nothing, window);
-        assert!(folder.contains("%11") && folder.contains(CLAUDE_FOLDER_HEADING) && folder.contains("claude"));
+        // The report names the heading that is on the screen, so the Organizer finds it in the pane.
+        assert!(folder.contains("%11") && folder.contains(FOLDER_HEADING) && folder.contains("claude"));
         assert!(!folder.contains(HOOKS_HEADING) && !folder.contains("codex"));
+        assert!(old.contains(CLAUDE_OLD_FOLDER_HEADING) && !old.contains(FOLDER_HEADING) && old.contains("claude"));
         assert!(passed.contains("%11") && passed.contains("claude") && !passed.contains("止まっている"));
         assert!(nothing.contains("45 秒") && nothing.contains("claude") && nothing.contains("capture-pane -p -t %11"));
     }
