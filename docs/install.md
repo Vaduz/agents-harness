@@ -145,14 +145,14 @@ hook からは実行しません）。自分で選んだ方法で mise を入れ
 
 # ハーネスの CLI を入れる
 
-マシンごとに 1 回で、下記では v2.55.0 を指定します。バージョンを明示するので、公開から 24 時間以内でもインストールできます。
+マシンごとに 1 回で、下記では v2.56.0 を指定します。バージョンを明示するので、公開から 24 時間以内でもインストールできます。
 資格情報は要りません。先に、mise の設定で集約先（mise-versions.jdx.dev）への問い合わせを止めます。新しい mise は、github の道具を
 入れる前に、そこへリポジトリの名前とバージョンを問い合わせるためです。ハーネスが起動する mise には、ハーネスが同じ設定を
 環境変数で渡します。この設定は、それ以外の mise（`mise use -g`・`mise upgrade`・リポジトリの中で手で打つ mise）に効きます。
 
 ```bash
 mise settings set use_versions_host false
-mise use -g github:Vaduz/agents-harness@2.55.0
+mise use -g github:Vaduz/agents-harness@2.56.0
 ```
 
 token の無い GitHub の API の呼び出しは、IP ごとに 1 時間 60 回までです。同じ IP を使うほかの人やプロセスが上限を使い切っていて、

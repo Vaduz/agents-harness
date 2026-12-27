@@ -145,14 +145,14 @@ install script (`https://mise.run`); the pre-execution guard hook does not run i
 
 # Install the harness CLI
 
-This is done once per machine, and the example below specifies v2.55.0. Because the version is given explicitly, you can install it even within 24 hours of its release.
+This is done once per machine, and the example below specifies v2.56.0. Because the version is given explicitly, you can install it even within 24 hours of its release.
 No credentials are needed. First, turn off mise's query to the aggregator (mise-versions.jdx.dev) in mise's settings. Recent mise versions send the repository name and version
 there before installing a github tool. For the mise that the harness starts, the harness passes the same setting as an environment variable.
 This setting takes effect for any other mise (`mise use -g`, `mise upgrade`, or mise you type by hand in a repository).
 
 ```bash
 mise settings set use_versions_host false
-mise use -g github:Vaduz/agents-harness@2.55.0
+mise use -g github:Vaduz/agents-harness@2.56.0
 ```
 
 GitHub API requests without a token are limited to 60 an hour per IP. When other people or processes on the same IP have used up the limit
