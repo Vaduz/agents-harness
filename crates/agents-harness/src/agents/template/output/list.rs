@@ -1,0 +1,201 @@
+//! The list of the first stage: what will be touched, unit by unit, and the names of the results in it.
+
+use crate::agents::template::list_separator;
+use crate::agents::template::output::report::stage_paths;
+use crate::agents::template::place::{overwritten_rel, seed_merge_rel};
+use crate::agents::template::plan::{Action, Outcome, Plan, UnitPlan, UnitState};
+use crate::delivery::template_ledger::record::RECORD;
+use crate::msg;
+
+/// The name of the result of a unit (`init` also uses it for its own display).
+pub fn unit_label(unit: &UnitPlan) -> String {
+    match (&unit.state, unit.outcome()) {
+        (UnitState::Declining, _) => msg!(
+            "template.unit_declining_label",
+            "断る（--decline。記録の declined に足す）"
+        ),
+        (UnitState::Declined, _) => msg!(
+            "template.unit_declined_label",
+            "断った（記録の declined。置き直さない）"
+        ),
+        (UnitState::Excluded(why), _) => msg!(
+            "template.unit_excluded_label",
+            "対象外（当てる条件に合わない: {why}）",
+            why = why
+        ),
+        (_, Outcome::Apply) => msg!("template.unit_apply", "当てる"),
+        (_, Outcome::Pass) => msg!("template.unit_pass", "パス"),
+        (_, Outcome::Error) => msg!(
+            "template.unit_error",
+            "エラー（当てられないファイルを飛ばし、ほかは当てる）"
+        ),
+        (_, Outcome::Declined | Outcome::Excluded) => unreachable!("decided by the state"),
+    }
+}
+
+/// The name of how a file is handled (`init` also uses it for its own display). Returns None for the kinds of pass
+/// (same, already taken in, a deleted file), which are not printed.
+pub fn file_label(action: &Action) -> Option<String> {
+    Some(match action {
+        Action::Place => msg!("template.action_place", "置く"),
+        Action::Stale => msg!("template.action_stale", "上書き（古いだけ）"),
+        Action::Scaffold => msg!("template.action_scaffold", "置き換える（init の雛形のまま）"),
+        Action::Overwrite => msg!(
+            "template.action_overwrite",
+            "上書き（--overwrite。前の中身は {folder}/ に退避）",
+            folder = overwritten_rel()
+        ),
+        Action::Merge(_) => msg!("template.action_merge", "当てる（3 方向マージ。きれいに当たる）"),
+        Action::Conflict(_, count) => msg!(
+            "template.action_conflict",
+            "衝突（{count} か所。派生リポジトリのファイルは変えず、印つきの結果を {folder}/ に出す）",
+            count = count,
+            folder = seed_merge_rel()
+        ),
+        Action::NoBase => msg!(
+            "template.action_no_base",
+            "基点が無い（テンプレートのどのバージョンとも一致しない。同梱の今のバージョンを {folder}/ に出す）",
+            folder = seed_merge_rel()
+        ),
+        Action::LostBase => msg!(
+            "template.action_lost_base",
+            "取り込んだバージョン（記録）の中身がこの clone の git に無く、基点が無い（同梱の今のバージョンを {folder}/ に出す）",
+            folder = seed_merge_rel()
+        ),
+        Action::Resolved => msg!(
+            "template.action_resolved",
+            "手で整えたと記録する（--resolved。ファイルは変えない）"
+        ),
+        Action::OtherLanguage(lang) => msg!(
+            "template.action_other_language",
+            "前に当てたバージョンが別の言語（{code}）の seed で、手を入れてある（設定の言語を替えた clone。同梱の今のバージョンを {folder}/ に出す）",
+            code = lang.code(),
+            folder = seed_merge_rel()
+        ),
+        Action::Broken(_) => msg!(
+            "template.action_broken",
+            "3 方向マージは当たるが、結果が TOML として読めない（同じ表が 2 つになったなど。当てた結果を {folder}/ に出す）",
+            folder = seed_merge_rel()
+        ),
+        Action::Unmergeable(why) => msg!("template.action_unmergeable", "当てられない（{why}）", why = why),
+        Action::ReplaceKeep(kept) => msg!(
+            "template.action_replace_keep",
+            "上書き（基点が無いファイル。元を {kept} に残す）",
+            kept = kept
+        ),
+        Action::MergeKeep(_, kept) => msg!(
+            "template.action_merge_keep",
+            "当てる（基点が無いファイルのマージ。きれいに当たる。元を {kept} に残す）",
+            kept = kept
+        ),
+        Action::Same | Action::Taken | Action::Deleted => return None,
+    })
+}
+
+/// What becomes of the record of the seeds: rewritten or created when it changes, and left or not created when it does not.
+fn record_state(plan: &Plan) -> String {
+    if !plan.record_changed {
+        if plan.record_existed {
+            msg!("template.record_unchanged", "変わらない")
+        } else {
+            msg!("template.record_not_created", "作らない（当てたものが無い）")
+        }
+    } else if plan.record_existed {
+        msg!("template.record_rewrite", "書き換える")
+    } else {
+        msg!("template.record_create", "作る")
+    }
+}
+
+/// The line about the record before anything is written (`init` also shows it).
+pub fn planned_record_line(plan: &Plan) -> String {
+    msg!(
+        "template.plan_record",
+        "記録（{record_file}）: {record}",
+        record_file = RECORD,
+        record = record_state(plan)
+    )
+}
+
+/// The summary line (`init` also shows it).
+pub fn summary_line(plan: &Plan) -> String {
+    msg!("template.plan_summary", "要約: {summary}", summary = summary(plan))
+}
+
+/// The number of results per unit (after "Summary: " in the summary line).
+pub fn summary(plan: &Plan) -> String {
+    let count = |outcome: Outcome| plan.units.iter().filter(|unit| unit.outcome() == outcome).count();
+    msg!(
+        "template.summary",
+        "当てる {applied}・パス {passed}・エラー {errors}・断った {declined}・対象外 {excluded}（単位 {count}）",
+        applied = count(Outcome::Apply),
+        passed = count(Outcome::Pass),
+        errors = count(Outcome::Error),
+        declined = count(Outcome::Declined),
+        excluded = count(Outcome::Excluded),
+        count = plan.units.len()
+    )
+}
+
+/// Prints the list of the first stage.
+pub fn render(plan: &Plan, checking: bool) {
+    println!(
+        "{}",
+        msg!(
+            "template.plan_head",
+            "これから触るもの（template apply。同梱のテンプレート: {version}）",
+            version = plan.version
+        )
+    );
+    for unit in &plan.units {
+        println!("  {}: {}", unit.name, unit_label(unit));
+        for (rel, action) in &unit.files {
+            if let Some(label) = file_label(action) {
+                println!("    {label}: {rel}");
+            }
+        }
+    }
+    if !plan.gone.is_empty() {
+        println!(
+            "{}",
+            msg!(
+                "template.plan_gone",
+                "  テンプレートから消えたもの（派生リポジトリには残し、記録から外す）: {count} 件",
+                count = plan.gone.len()
+            )
+        );
+        for rel in &plan.gone {
+            println!("    {rel}");
+        }
+    }
+    if !plan.unknown.is_empty() {
+        println!(
+            "{}",
+            msg!(
+                "template.plan_unknown",
+                "  記録が名指す単位のうち、台帳に無いもの（記録には残す）: {units}",
+                units = plan.unknown.join(&list_separator())
+            )
+        );
+    }
+    println!("  {}", planned_record_line(plan));
+    println!("{}", summary_line(plan));
+    if checking {
+        let stage = stage_paths(plan);
+        if !stage.is_empty() {
+            println!();
+            println!(
+                "{}",
+                msg!(
+                    "template.check_stage",
+                    "--check なしで打つと、置いた・上書きした・当てたファイルと記録を、template apply が次のパスで git add してステージする（commit はしない）:"
+                )
+            );
+            for rel in &stage {
+                println!("  {rel}");
+            }
+        }
+        println!();
+        println!("{}", msg!("template.check_only", "--check なので何も書いていない。"));
+    }
+}

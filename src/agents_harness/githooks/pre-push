@@ -1,0 +1,7 @@
+#!/bin/sh
+# push の前に、相手にまだ無い commit と送る ref を確認する（harness publish-check。設定 [guard] private_names）。
+. "$(dirname "$0")/names-list"
+has_names_list || exit 0
+# 先に読み切る: bootstrap が build などで起動するコマンドに、ref の行を読ませない。
+refs=$(cat)
+printf '%s\n' "$refs" | "$(dirname "$0")/../bin/bootstrap" publish-check push "$1" "$2"

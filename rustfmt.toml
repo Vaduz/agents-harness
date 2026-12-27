@@ -1,0 +1,2 @@
+# Rust formatting. The line length is 120.
+max_width = 120

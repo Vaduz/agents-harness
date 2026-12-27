@@ -1,0 +1,143 @@
+//! The record of what the harness no longer delivers: the permissions.allow rules it withdrew by name, the locations it
+//! left, and the files that were inside them in the copy form (v0.1.0).
+
+/// Rules that sync withdraws by name from a derived repository's permissions.allow (→
+/// docs/package.md#rust-の実行ファイルの形).
+///
+/// A merged list is a union, so a rule removed from the wiring remains in the derived repository. A rule whose target
+/// has left the harness's management would pass without confirmation if something else were later placed there, so sync
+/// removes it. Only rules that the current wiring no longer holds are removed (`agents::sync::merge`). The list is a
+/// record of rules delivered earlier, so it is not built from the current `ALLOW_SUBCOMMANDS`.
+///
+/// - The 11 held by the wiring before v1.0.0, under the name `agents-harness`. That name does not point to the pinned
+///   version and could pass, without confirmation, a different CLI in the user's global environment.
+/// - The 12 held by the v1.1.0 and v1.2.0 wiring under the previous version's bootstrap path
+///   (`githooks::PREVIOUS_ENTRIES`) (→ docs/decisions/delivery.md#改名前の-bootstrap-のパスは-1-バージョンだけ転送して取り下げる). From v1.3.0 the forwarding sh at that path is no longer delivered.
+pub const RETIRED_ALLOW: &[&str] = &[
+    "Bash(agents-harness install:*)",
+    "Bash(agents-harness sync:*)",
+    "Bash(agents-harness version:*)",
+    "Bash(agents-harness restart:*)",
+    "Bash(agents-harness doctor:*)",
+    "Bash(agents-harness docs:*)",
+    "Bash(agents-harness markup:*)",
+    "Bash(agents-harness claims:*)",
+    "Bash(agents-harness drift:*)",
+    "Bash(agents-harness lint:*)",
+    "Bash(agents-harness ts-syntax:*)",
+    "Bash(.agents/harness/bin/harness install:*)",
+    "Bash(.agents/harness/bin/harness sync:*)",
+    "Bash(.agents/harness/bin/harness version:*)",
+    "Bash(.agents/harness/bin/harness restart:*)",
+    "Bash(.agents/harness/bin/harness doctor:*)",
+    "Bash(.agents/harness/bin/harness docs:*)",
+    "Bash(.agents/harness/bin/harness markup:*)",
+    "Bash(.agents/harness/bin/harness claims:*)",
+    "Bash(.agents/harness/bin/harness drift:*)",
+    "Bash(.agents/harness/bin/harness lint:*)",
+    "Bash(.agents/harness/bin/harness ts-syntax:*)",
+    "Bash(.agents/harness/bin/harness tmp-owners:*)",
+];
+
+/// Locations the harness no longer delivers to: those from the time of the copy form (v0.1.x) (→ docs/decisions/docs-checks.md#移行で消えた置き場は文書の検査で実在を要求しない), and `.agents/prompts/`, which the role prompts left for `.agents/harness/prompts/` (→ docs/decisions/delivery.md#役割文はハーネスの置き場の下に届ける). The entries up to `.codex` are fixed in the v0.1.0 form.
+pub const RETIRED_PLACES: &[&str] = &[
+    ".agents/hooks/",
+    ".agents/harness/scripts/",
+    ".agents/harness/migrations/",
+    ".agents/harness/harness-checks.toml",
+    ".agents/harness/harness-features.toml",
+    ".agents/harness/harness-manifest.toml",
+    ".agents/harness/HARNESS_VERSION",
+    ".agents/harness-manifest.toml",
+    ".agents/HARNESS_VERSION",
+    ".claude/hooks",
+    ".codex",
+    ".agents/prompts/",
+];
+/// Files that were inside the directories above in v0.1.0 (used only to match references that give just a file name, by
+/// suffix). The names of the .py and .sh files of that form are kept in order to find references that remain in
+/// derived repositories in the copy form, and are not removed
+/// (→ docs/decisions/delivery.md#取り下げる置き場と名前の一覧は-v010-の形で固定して残す).
+pub const RETIRED_FILES: &[&str] = &[
+    ".agents/harness/migrations/harness-dir.py",
+    ".agents/harness/migrations/harness-docs.py",
+    ".agents/harness/migrations/harness-entry.py",
+    ".agents/harness/scripts/README.md",
+    ".agents/harness/scripts/_lib/git.ts",
+    ".agents/harness/scripts/_lib/options.ts",
+    ".agents/harness/scripts/agents/check-derived-cases.py",
+    ".agents/harness/scripts/agents/check-derived.py",
+    ".agents/harness/scripts/agents/check-harness-only.py",
+    ".agents/harness/scripts/agents/doctor-cases.py",
+    ".agents/harness/scripts/agents/doctor.py",
+    ".agents/harness/scripts/agents/git-hooks.py",
+    ".agents/harness/scripts/agents/manifest.py",
+    ".agents/harness/scripts/agents/update-cases.py",
+    ".agents/harness/scripts/agents/update.py",
+    ".agents/harness/scripts/bun.lock",
+    ".agents/harness/scripts/code/check-cycles.ts",
+    ".agents/harness/scripts/code/check-exports.ts",
+    ".agents/harness/scripts/code/check-mocks.ts",
+    ".agents/harness/scripts/code/exportGraph.test.ts",
+    ".agents/harness/scripts/code/exportGraph.ts",
+    ".agents/harness/scripts/code/exportGraph/conventions.ts",
+    ".agents/harness/scripts/code/exportGraph/scan.ts",
+    ".agents/harness/scripts/code/exportGraph/unused.ts",
+    ".agents/harness/scripts/code/mockTargets.test.ts",
+    ".agents/harness/scripts/code/mockTargets.ts",
+    ".agents/harness/scripts/code/moduleCycles.test.ts",
+    ".agents/harness/scripts/code/moduleCycles.ts",
+    ".agents/harness/scripts/code/repoScan.ts",
+    ".agents/harness/scripts/deps/check-deps.ts",
+    ".agents/harness/scripts/deps/phantomDeps.test.ts",
+    ".agents/harness/scripts/deps/phantomDeps.ts",
+    ".agents/harness/scripts/doc/adr-next.py",
+    ".agents/harness/scripts/doc/check-docs-cases.py",
+    ".agents/harness/scripts/doc/check-docs.py",
+    ".agents/harness/scripts/doc/check-markup-cases.py",
+    ".agents/harness/scripts/doc/check-markup.py",
+    ".agents/harness/scripts/doc/common-cases.py",
+    ".agents/harness/scripts/doc/common.py",
+    ".agents/harness/scripts/doc/doc-claims-cases.py",
+    ".agents/harness/scripts/doc/doc-claims.py",
+    ".agents/harness/scripts/doc/doc-drift-cases.py",
+    ".agents/harness/scripts/doc/doc-drift.py",
+    ".agents/harness/scripts/doc/link-inventory-cases.py",
+    ".agents/harness/scripts/doc/link-inventory.py",
+    ".agents/harness/scripts/doc/link-sweep-cases.py",
+    ".agents/harness/scripts/doc/link-sweep.py",
+    ".agents/harness/scripts/lint/check-ts-syntax-cases.py",
+    ".agents/harness/scripts/lint/check-ts-syntax.py",
+    ".agents/harness/scripts/lint/run-linters.py",
+    ".agents/harness/scripts/package.fragment.json",
+    ".agents/harness/scripts/package.json",
+    ".agents/harness/scripts/run-checks-cases.py",
+    ".agents/harness/scripts/run-checks.py",
+    ".agents/harness/scripts/skill/skill-frontmatter-cases.py",
+    ".agents/harness/scripts/skill/skill-frontmatter.py",
+    ".agents/harness/scripts/start-agents-cases.py",
+    ".agents/harness/scripts/start-agents.py",
+    ".agents/hooks/README.md",
+    ".agents/hooks/githooks.py",
+    ".agents/hooks/guard-bash.py",
+    ".agents/hooks/guard-cases.py",
+    ".agents/hooks/guard/__init__.py",
+    ".agents/hooks/guard/common.py",
+    ".agents/hooks/guard/dev_server.py",
+    ".agents/hooks/guard/git.py",
+    ".agents/hooks/guard/memory.py",
+    ".agents/hooks/guard/pipeline.py",
+    ".agents/hooks/harness_config.py",
+    ".agents/hooks/harness_defaults.py",
+    ".agents/hooks/hookutil.py",
+    ".agents/hooks/languages-cases.py",
+    ".agents/hooks/languages.py",
+    ".agents/hooks/post-format.py",
+    ".agents/hooks/session-start-remote.sh",
+    ".agents/hooks/session-start-tools.py",
+    ".agents/hooks/session-start.py",
+    ".agents/hooks/session-stop-cases.py",
+    ".agents/hooks/session-stop.py",
+    ".agents/hooks/session-title-cases.py",
+    ".agents/hooks/session-title.py",
+];

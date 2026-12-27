@@ -1,0 +1,18 @@
+host: Claude Code 2.1.325
+date: 2026-11-16
+taken: tmux capture-pane -p, in an isolated pane
+abridged: the lines below the banner and the options are shortened
+note: a pane of 19 columns
+--- screen ---
+           Claude
+           Code
+           v2.1.325
+ ▐▛███▛█   Haiku
+▝▜██████▀  5.5
+ ▝▝   ▝▝   Claude
+           API
+           /…/isola
+           ted/work
+───────────────────
+❯ Try "fix lint er…
+───────────────────

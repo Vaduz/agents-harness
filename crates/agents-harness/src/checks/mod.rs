@@ -1,0 +1,156 @@
+//! The runner of the checks run before a commit (`harness check`; C12, C13, and C30 of doctor).
+//!
+//! To launch it from outside, go through `harness check …` (in the harness repository,
+//! `src/agents_harness/bin/bootstrap check …`). `hook` is the form launched by the tracked git hook, and is
+//! `pre-commit` in a derived repository (where the version pin file exists) and the same as `--harness` in the harness
+//! repository.
+//!
+//! What to run is `[git.pre_commit] steps` in `.config/agent-harness.toml`. This runner does not know languages. It
+//! launches the command strings written in steps with the shell as they are (→
+//! src/agents_harness/docs/languages.md#言語ガード). It can be written in the same form for `bun run lint` in a Node
+//! repository, `ruff check` in Python, or a tool that is neither.
+//!
+//! Only the following 3 were copied from the exporting source's pre-commit runner. The processing that waits while
+//! watching the CPU and free memory, and the execution marks of other clones, are not brought over because they
+//! presuppose running multiple clones in parallel on the same machine.
+//!
+//! - lane — steps in the same lane run in series in the written order, and different lanes in parallel. If heavy checks
+//!   (tests, builds) and light checks (lint, types) are put in different lanes, the lighter one fails first.
+//! - failFast — when one fails in a lane, the following ones of that lane are not started. Other lanes are not stopped
+//!   (so that other failures can also be seen in one run).
+//! - docs_only — narrows the steps run when the change is documentation-only. A step with `docs_only = true` runs even
+//!   for a documentation-only change. A step without it is skipped.
+//!
+//! There is only one stage that the runner, which does not know languages, holds itself: it checks whether the
+//! harness's wiring JSON can be read from the contents going into the commit (`wiring::WIRING_ID`. It runs even if
+//! steps is empty; →
+//! docs/decisions/checks.md#配線の-json-が読めない状態は-commit-前に止める).
+//!
+//! The elapsed time is appended to `log/test/times-<mode>.jsonl`, one step per line (C30). With `--json`, the result of
+//! that run is output as JSON.
+//!
+//! How to write a step (`[git.pre_commit] steps`):
+//!
+//! ```toml
+//! steps = [
+//!   { id = "lint",     cmd = "bun run lint",      lane = "static" },
+//!   { id = "types",    cmd = "bun run typecheck", lane = "static" },
+//!   { id = "unit",     cmd = "bun test ./src",    lane = "heavy"  },
+//!   { id = "docs",     cmd = "...",               lane = "static", docs_only = true },
+//! ]
+//! ```
+//!
+//! ```toml
+//! steps = [
+//!   { id = "lint",     cmd = "bun run lint",      lane = "static" },
+//!   { id = "types",    cmd = "bun run typecheck", lane = "static" },
+//!   { id = "unit",     cmd = "bun test ./src",    lane = "heavy"  },
+//!   { id = "docs",     cmd = "...",               lane = "static", docs_only = true },
+//! ]
+//! ```
+//!
+//! If `lane` is omitted, it is `"default"`. If `docs_only` is omitted, it is false.
+//!
+//! The `cmd` of `unit` is given the location of the tests. `bun test` with no arguments does not scan directories that
+//! start with a dot, so the tests under `.agents/` are left out. Even when passing the location, `./` is needed if it
+//! starts with a dot (→ src/agents_harness/docs/layout.md#ドットで始まるディレクトリを飛ばす道具がある). That the example of
+//! `[git.pre_commit] steps` in README.md passes in a derived repository is confirmed by `harness check-derived`
+//! (`crates/agents-harness/src/devtools/check_derived.rs`) by actually committing.
+//!
+//! The source of truth for the list of stages of `--harness` (the harness's own checks) is placed in a Rust table
+//! (`crates/agents-harness/src/checks/harness.rs`).
+//!
+//! The runner is split by what changes together: `steps` (what a stage is, and reading the stages from the settings), `plan`
+//! (which stages to run in this execution, and the lanes), `mode` (the mode, and whether the checks are turned off), `launch`
+//! (starting one stage), `excerpt` (what is shown of a long output), `kept` (the file that holds the whole of it), `run` (the lanes in series and in parallel, the wiring stage, the record of the elapsed time), `row`
+//! (the result of a stage and its forms), `progress` (what is shown while the stages run), `report` (what is printed at the
+//! end), and the existing `harness` (the table of `--harness`), `wiring` and `live`. This module keeps the description and the
+//! entry point that put them in order.
+
+mod excerpt;
+mod harness;
+mod kept;
+mod launch;
+mod live;
+mod mode;
+mod plan;
+mod progress;
+pub(crate) mod report;
+mod row;
+mod run;
+mod steps;
+mod wiring;
+
+use crate::config::{self, defaults};
+use crate::msg;
+use report::Format;
+
+pub fn description() -> String {
+    msg!(
+        "check.help",
+        "commit 前に回す検査の runner。
+
+    harness check [pre-commit|all|hook] [--harness] [--plan] [--json] [-q]
+
+何を回すかは .config/agent-harness.toml の [git.pre_commit] steps。この runner は言語を知らず、steps に書かれたコマンドを
+そのまま shell で起動する（→ {ref:src/agents_harness/docs/checks.md#commit-前の検査は言語を知らない}）。同じ lane の工程は書いた順に
+直列、違う lane は並列。同じ lane で 1 つ落ちたら、その lane の後続は始めない。docs_only = true の工程だけが文書だけの変更で
+回る。steps が空でも、commit に入る配線の JSON（.claude/settings.json・.agents/hooks.json）は読めるかを見る。
+`hook` は追跡する git の hook が起動する形で、派生リポジトリなら pre-commit、ハーネスのリポジトリなら --harness と同じ。
+`--plan` は実行せずに計画だけを出す。所要時間は log/test/times-<mode>.jsonl に追記する。
+回している間は、計画・各工程の開始（▶）・各工程の終了（✓ / ✗ / — と所要時間）を 1 行ずつ標準出力に出す。終了の行がそのまま
+結果の行で、最後に同じ行は出さず、落ちた工程の出力だけを続ける。`-q`（`--quiet` も同じ）は進行を出さず、最後に結果の行と落ちた工程の出力だけを出す。
+`--json` は標準出力を結果の JSON だけに保つので、進行は標準エラー出力へ出す（`-q` なら出さない）。
+標準出力が端末で、lane の数に収まる高さのときは、lane ごとに 1 行（回っている工程・経過・終えた数）を 1 秒ごとにその場で書き換え、
+終了の行はその上に確定した行として残す（開始の行は出さない）。端末でないとき（git の hook・pipe）は書き換えず、開始と終了の行だけを出す。
+工程の出力（`--json` の output も）は 6,000 バイトまでそのまま出す。超える分は標準出力と標準エラー出力の先頭と末尾を出し、省いた量と、
+落ちた工程の全文を書いたファイル（log/test/output/）を言う。CI と、そのファイルを書けないときは、全部を出す。"
+    )
+}
+
+/// Runs `harness check` and returns the exit code.
+///
+/// The stages, in order: `refuse_unknown_flag` (an unknown flag stops with the exit code 2 before anything runs), `mode::select` (reads the mode, and refuses `--harness` outside the harness repository);
+/// `mode::is_disabled` (the checks turned off in the settings end the run, except for the `harness` mode); `plan::choose`
+/// (chooses the stages; `--plan` with no stage prints a note and ends); `plan::group_lanes` (`--plan` prints the plan and
+/// ends); `run::run_stages` (runs the wiring stage and the lanes); `report::report` (prints the results; the exit code is 1 if
+/// any stage failed).
+pub fn main(args: &[String]) -> i32 {
+    if let Some(code) = crate::args::refuse_unknown_flag("check", args) {
+        return code;
+    }
+    let root = config::repo_root::root();
+    let mode = match mode::select(root, args) {
+        Ok(mode) => mode,
+        Err(code) => return code,
+    };
+    let format = if args.iter().any(|arg| arg == "--json") {
+        Format::Json
+    } else {
+        Format::Text
+    };
+    let quiet = args.iter().any(|arg| arg == "-q" || arg == "--quiet");
+    let planning = args.iter().any(|arg| arg == "--plan");
+    let values = config::section::values("git", &defaults::defaults("git"));
+    if mode::is_disabled(&mode, &values) {
+        println!("{}", mode::disabled_text());
+        return 0;
+    }
+    let chosen = plan::choose(root, &mode, &values);
+    let idle = chosen.idle();
+    if let Some(why) = idle
+        && planning
+    {
+        println!("{}", report::no_steps(why));
+        return 0;
+    }
+    let lanes = plan::group_lanes(chosen.steps);
+    if planning {
+        println!("{}", report::plan_text(&mode, &lanes, format));
+        return 0;
+    }
+    let progress = progress::Progress::new(progress::Sink::of(format, quiet), &lanes, live::terminal_size());
+    let results = run::run_stages(root, &mode, &lanes, &values, &progress);
+    let failed = report::report(&results, idle, format, progress.sink);
+    i32::from(!failed.is_empty())
+}

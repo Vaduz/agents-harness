@@ -1,0 +1,31 @@
+{
+  "_comment": [
+    "**This file is live** (it does not need to be copied).",
+    "If you do not use Node, you may delete it. Adjust include / exclude to your own repository.",
+    "",
+    "The key point is that exclude contains tmp. If you forget it, the type check fails on throwaway code in the temporary area",
+    "(→ .agents/skills/tmp-workspace/SKILL.md). However, exclude does not stop code flowing in through imports,",
+    "so check separately that the main code does not import from tmp/.",
+    "jsx is there to type-check .tsx files that contain JSX. preserve names no runtime (with noEmit it does not affect any output). Change it if React or another library needs another value."
+  ],
+  "compilerOptions": {
+    "jsx": "preserve",
+    "target": "ES2022",
+    "lib": ["esnext"],
+    "allowJs": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "incremental": true,
+    "paths": {
+      "@/*": ["./*"]
+    }
+  },
+  "include": ["**/*.ts", "**/*.tsx", ".agents/**/*.ts", ".agents/**/*.tsx", ".config/*.ts"],
+  "exclude": ["node_modules", "tmp", "dist", "build"]
+}

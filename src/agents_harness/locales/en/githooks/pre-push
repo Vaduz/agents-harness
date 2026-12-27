@@ -1,0 +1,7 @@
+#!/bin/sh
+# Before a push, checks the commits the other side does not have yet and the refs that are sent (harness publish-check; setting [guard] private_names).
+. "$(dirname "$0")/names-list"
+has_names_list || exit 0
+# Read to the end first, so that a command the bootstrap starts (a build, for example) cannot read the ref lines.
+refs=$(cat)
+printf '%s\n' "$refs" | "$(dirname "$0")/../bin/bootstrap" publish-check push "$1" "$2"

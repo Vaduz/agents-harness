@@ -1,0 +1,54 @@
+# ADR 0002: エージェントの権限の設定はプロジェクトの `.claude/settings.json` に置き、Home の設定は変えない
+
+- ステータス: 採用（2026-09-28）
+- 出典: ユーザの判断（2026-09-28）。別のリポジトリでの、auto mode の分類器による停止の再発防止の作業（許可の規則か permission mode かを決める）と、v0.2.4・v0.2.6 へのバージョンアップで起きた停止の経過
+- 参照元: [docs/adr/README.md / ADR — なぜそうしたか](./README.md#adr--なぜそうしたか)（docs/harness/overview.md の「機械が止めるもの」の節もこの ADR を指すが、seed として派生リポジトリに写るときに派生の同文書の見出しに依らないよう、参照元には挙げない）
+
+# 背景
+
+- Organizer と Worker のセッションは Claude Code の auto mode で動く。許可の規則（`permissions.allow`）に
+  当たらない操作は分類器が判定し、拒否した操作はそのセッションでは打ち直せず、ユーザの判断を求めて
+  停止する。ハーネスの guard（PreToolUse）とは別の層である。
+- 2026-09-27〜28 のバージョンアップ（v0.2.2〜v0.2.6）で、分類器の拒否が繰り返し起き、そのたびに Worker か Organizer が停止した。
+  自分のペインを tmux で調べる操作、設定編集の skill の読み込み、入口の `sync --to` と `install`、
+  権限の設定の commit、hook の配線が変わった作業ツリーでの `git status`、権限に関わるメッセージの送信、
+  他のペインへの tmux、Issue への記録のコメントまでが対象になった。一覧は、別のリポジトリの停止の再発防止の Issue に記録した。
+- 許可の規則に当たる操作は分類器を通らない。`.claude/settings.json` に入口の `sync` と `restart` の規則を
+  足して commit した後（76fc564）、その 2 つは確認なしに通った。未 commit のまま作業ツリーに置いた間は、
+  別の判定（Auto-Mode Bypass）を招いた。
+- 権限の設定を置く場所は 2 つある。ユーザの Home の設定（Home の下の .claude の settings.json。追跡外で、
+  このマシンのすべてのセッションに効く）と、プロジェクトの `.claude/settings.json`（追跡し、clone と派生
+  リポジトリに配られる）。
+
+# 決定
+
+- エージェントに関わる権限の設定は、プロジェクトの `.claude/settings.json` に置いて commit する。
+  ユーザの Home の設定は変えない。設定も記録もプロジェクトディレクトリに閉じる。
+- 分類器による停止の再発防止は、この形で許可の規則を足すことで行う。足したのは、入口（相対パスと、
+  clone の絶対パスの前方一致）・git・gh・tmux の前方一致の規則である。値は `.claude/settings.json` が正本で、
+  ここには写さない。
+- 権限の設定の変更はユーザが行い、commit まで同じ手で入れる。エージェントはこのファイルの `permissions` を
+  書かない。分類器がその編集を Self-Modification として拒否するうえ、他のセッションに肩代わりさせることは
+  Auto-Mode Bypass として拒否される（2026-09-28、Organizer と Worker のセッションで実測）。
+- ハーネスの guard は第 2 層として残る。`git add -A`・pathspec 無しの commit・素の runner・共有資源の
+  持ち主でない clone からの書き込みは、許可の規則に関わらず guard が止める。
+
+# 根拠・却下した案
+
+- 却下した案: ユーザの Home の設定に規則を足す。追跡外で commit が要らず、Worker 5 の実測では
+  live で効いた。採らなかった理由は、ユーザの規則（Home の設定は更新せず、すべてプロジェクトに記録する）
+  に反すること。派生リポジトリや別のマシンでは同じ手順で同じ結果にならず、記録も残らない。
+- 却下した案: `[launch]` のフラグで permission mode を変え、分類器そのものを外す。メッセージの拒否も無くなる
+  が、guard 以外の止める層が無くなる。ユーザは許可の規則の形を選んだ（2026-09-28）。
+- ハーネスが入口の下位コマンドの規則を sync で届ける形（2026-09-27 に導入）は、この決定と重なってよい。
+  届いた規則と手で足した規則が同じ値なら、sync は和集合で混ぜるので二重にならない。git・gh・tmux の規則は
+  ハーネスは届けないので、このリポジトリが持つ。
+- 前提が変わったら見直す。Claude Code の auto mode の分類器の判定の形が変わったとき、またはハーネスが
+  git・gh・tmux の規則も届けるようになったとき。
+
+# 確認方法
+
+- バージョンアップの手順（入口の `sync --to`・`git status`・`git add`・pathspec 付きの commit・push・入口の
+  `restart --resume`）を Worker のセッションで通しても、分類器の拒否が 0 回。
+- `git diff` で `.claude/settings.json` の `permissions` が変わる commit の作者がユーザである。
+- 入口の `guard-cases` と `doctor` が、規則を足す前と同じ結果（0 / fail 0）である。

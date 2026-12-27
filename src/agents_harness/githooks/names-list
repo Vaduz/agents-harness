@@ -1,0 +1,9 @@
+# shellcheck shell=sh
+# ハーネスの git の hook が読み込む（hook ではないので、git は起動しない）。
+# 公開しない名前の一覧がこのマシンに在るときだけ 0。一覧の無いマシンでは、hook は bootstrap を起動せずに通る。
+# 場所の決め方は crates/agents-harness/src/private_names.rs の list_path と同じ。
+has_names_list() {
+  [ -n "${AGENTS_HARNESS_PRIVATE_NAMES:-}" ] && return 0
+  case ${XDG_CONFIG_HOME:-} in /*) config=$XDG_CONFIG_HOME ;; *) config=$HOME/.config ;; esac
+  [ -e "$config/agents-harness/private-names" ]
+}

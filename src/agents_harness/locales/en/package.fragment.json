@@ -1,0 +1,43 @@
+{
+  "_comment": [
+    "A fragment to be copied by hand into package.json at the root of the derived repository (this file itself is not used).",
+    "Merge scripts and devDependencies into your own package.json, then install with the runner.",
+    "This file is delivered by the harness under .agents/harness/; do not edit it (it returns at the next sync).",
+    "When sync shows that it will overwrite this file after a version upgrade, align the same lines in your own package.json.",
+    "",
+    "The pre-commit hook is not written here. The checks before a commit are run by the language-independent runner",
+    "(.agents/harness/bin/bootstrap check), and what to run is in",
+    "[git.pre_commit] steps of .config/agent-harness.toml.",
+    "Only if you want to use simple-git-hooks / husky, write that provider in [git.pre_commit]",
+    "and add it to devDependencies yourself (it is not included in this fragment).",
+    "",
+    "The 4 check:* scripts below call the subcommands with the same names of the harness entry point",
+    "(.agents/harness/bin/bootstrap). The checkers are in the package and the entry point starts them with bun, so this does not change even if the location of the checkers changes.",
+    "lint, format, check:format, and typecheck look at the repository's own sources (the settings are in .config/ and tsconfig.json).",
+    "Only scripts and devDependencies are copied, so the locations of the settings are named in the arguments of the scripts (-c, --config, -p).",
+    "",
+    "devDependencies carry over the declarations from the time when the bundled .ts files and their tests were in the clone of the derived repository (the copy form).",
+    "typescript is also used by the checkers of check:exports, check:cycles, and check:mocks (the checkers in the package load it from node_modules at the root of the clone).",
+    "The checkers work with typescript 5 or 6, and do not work with 7. If it is missing or is 7, the entry point shows how to install it and stops.",
+    "eslint 10 needs Node ^20.19.0, ^22.13.0, or 24 or later. On an older Node, stay on eslint 9 (the .config/eslint.config.mjs template works with both 9 and 10).",
+    "@types/node follows the major of the Node your repository runs; the number here is only a default."
+  ],
+  "scripts": {
+    "lint": "eslint . -c .config/eslint.config.mjs --max-warnings 0",
+    "format": "git ls-files -z '*.ts' '*.tsx' '*.mjs' | xargs -0 prettier --config .config/prettier.json --ignore-path .config/prettierignore --write",
+    "check:format": "git ls-files -z '*.ts' '*.tsx' '*.mjs' | xargs -0 prettier --config .config/prettier.json --ignore-path .config/prettierignore --check",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "check:exports": ".agents/harness/bin/bootstrap exports",
+    "check:cycles": ".agents/harness/bin/bootstrap cycles",
+    "check:mocks": ".agents/harness/bin/bootstrap mocks",
+    "check:deps": ".agents/harness/bin/bootstrap deps"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "eslint": "^10.0.0",
+    "prettier": "^3.0.0",
+    "typescript": "^5.0.0",
+    "typescript-eslint": "^8.0.0",
+    "vitest": "^5.0.1"
+  }
+}

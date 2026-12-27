@@ -1,0 +1,45 @@
+host: Claude Code 2.1.332
+date: 2026-11-27
+taken: tmux capture-pane -p, in an isolated pane (HOME, CODEX_HOME, TMPDIR and the tmux server apart from the user's), 100 columns
+abridged: the work directory is replaced by /tmp/isolated/work; trailing blanks are removed
+note: /clear typed and not sent; the command menu is drawn above the box
+--- screen ---
+ ▐▛███▛█   Claude Code v2.1.332
+▝▜██████▀  Haiku 5.5 · Claude API
+ ▝▝   ▝▝   /…/isolated/work
+
+▎ Auto mode is now Claude Code's default permission mode.
+▎ Auto mode lets Claude handle permission prompts automatically. Claude checks each tool call for
+▎ risky actions and prompt injection before executing, runs the ones it assesses as lower-risk, and
+▎ blocks the rest.
+▎ https://code.claude.com/docs/en/permission-modes
+  1 more notice hidden (ctrl+o to expand)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  ❯ /clear                      Start a new session with empty context; loops carry over, and the
+                                old one stays in /resume
+────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ /clear
+────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏵⏵ auto mode on (shift+tab to cycle)

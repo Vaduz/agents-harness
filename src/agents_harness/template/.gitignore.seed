@@ -1,0 +1,34 @@
+# 実行時に出るログ。編集台帳 log/agent/<session>.paths もここ。
+# `log/` ではなく `log/*` と書く。ディレクトリごと無視すると git が中へ降りないので、
+# 下の `!log/.gitkeep` が効かず、clone 先にディレクトリが作られない。
+log/*
+!log/.gitkeep
+
+# 一時作業領域（→ .agents/skills/tmp-workspace/SKILL.md）。
+# 残したいものだけ `git add -f` で明示的に追跡する。
+tmp/*
+!tmp/.gitkeep
+
+# Python を実行すると、リポジトリ内に bytecode が落ちる。
+__pycache__/
+*.pyc
+
+# 依存の実体。`bun.lock` は**無視しない**（派生リポジトリでは追跡するもの）。
+# 素のパターンなのでどの階層にも当たる（ハーネスの道具の置き場の node_modules/ も含む・実測）。
+node_modules/
+
+# tsc の incremental ビルドの中間ファイル（`tsconfig.json` の `incremental: true`）。
+*.tsbuildinfo
+
+# Claude Code がセッションごとに書くローカル設定（共有しない）。
+.claude/settings.local.json
+
+# 秘密の値を持つファイル。配線の permissions.deny が Read を止めるファイル（.env・.envrc・.env.local・.env.*.local）と揃える。
+# 追跡したい `.env.example` などは当たらない。Worker の clone へ .env を写す機能（[launch] の worker_copy_files）は、写し先を git が無視していないと写さない。
+.env
+.envrc
+.env.local
+.env.*.local
+
+# harness init が、基点の無い seed を上書き・マージするとき、元の中身を隣に残す `<名前>.orig`（要らなくなったら消す。追跡しない）。
+*.orig

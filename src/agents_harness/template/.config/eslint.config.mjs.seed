@@ -1,0 +1,89 @@
+// 規則の「形」だけを持つ雛形。ここに在るのは**どう書くか**の形だけで、層の名前は
+// `<layer-a>` / `<layer-b>` の見本にしてある。自分のリポジトリの層に読み替えて使うこと。
+//
+// **このファイルは live**（写す必要は無い。Node を使わないなら消してよい）。
+//   lint は `eslint . -c .config/eslint.config.mjs --max-warnings 0`。
+//   使う前に `<layer-a>` / `<layer-b>` を自分のリポジトリの層の名前に書き換えること。
+//
+// 閾値の数字は見本の値（関数 49 行・複雑度 14・ファイル 400 行）。自分のリポジトリで決め直すこと。
+// eslint の数値は**許容上限**なので、「50 行で落とす」は 49 と書く。
+
+import path from 'node:path';
+import { defineConfig } from 'eslint/config';
+import tseslint from 'typescript-eslint';
+
+/** 層をまたぐ import を止める見本。
+ *  向きを 1 本に決めて、外側から内側だけを引かせる（内側は外側を知らない）。
+ *  深い経路は `*` に一致しないので `**` も並べる（`@/x/a/b` は `@/x/*` に当たらない）。 */
+const NO_OUTER_FROM_INNER = {
+  group: ['@/<layer-b>/*', '@/<layer-b>/**'],
+  message: '<layer-a> は <layer-b> を import しない（向きは <layer-a> ← <layer-b>）。',
+};
+
+/** 群の中の相対 import は `./` だけにする見本。
+ *  `../` を許すと、境界を跨いだことが import の見た目から分からなくなる。 */
+const NO_PARENT_RELATIVE = {
+  group: ['../*', '../**'],
+  message: '相対 import は ./ だけ。群や層を跨ぐなら @/... で書く。',
+};
+
+export default defineConfig(
+  {
+    // 生成物と一時領域は走査しない。tmp/ を外し忘れると、使い捨てのコードで lint が落ちる
+    // （→ .agents/skills/tmp-workspace/SKILL.md#検査を-tmp-から外す）。
+    ignores: ['node_modules/**', 'tmp/**', 'dist/**', 'build/**'],
+  },
+  ...tseslint.configs.strictTypeChecked.map(c => ({ ...c, files: ['**/*.ts', '**/*.tsx'] })),
+  {
+    files: ['**/*.ts', '**/*.tsx'],
+    languageOptions: {
+      parserOptions: {
+        projectService: true,
+        // この設定は `.config/` に在るが tsconfig.json はルートに在る。
+        tsconfigRootDir: path.resolve(import.meta.dirname, '..'),
+      },
+    },
+  },
+  // ── 全コードに効く基本方針 ─────────────────────
+  {
+    files: ['**/*.ts', '**/*.tsx'],
+    rules: {
+      '@typescript-eslint/no-explicit-any': 'error',
+      '@typescript-eslint/no-unused-vars': ['warn', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
+    },
+  },
+  // ── 関数とファイルの大きさ ──────────────────────
+  // 「切り出しの判断を人に任せる」だと 100 行超の関数が積み上がるので機械で止める。
+  // 空行とコメントは数えない（説明を書くと閾値に近づく、では本末転倒）。
+  {
+    rules: {
+      complexity: ['error', 14],
+      'max-lines-per-function': ['error', { max: 49, skipBlankLines: true, skipComments: true }],
+    },
+  },
+  // テストは describe / it の入れ子そのものが構造なので、関数の長さでは複雑さを測れない。
+  {
+    files: ['**/*.test.ts', '**/*.test.tsx', '**/*.spec.ts', '**/*.spec.tsx'],
+    rules: { 'max-lines-per-function': 'off' },
+  },
+  // 画面まるごと 1 関数が正当なところは、閾値を分けて吸収する。
+  {
+    files: ['**/*.tsx'],
+    rules: {
+      'max-lines-per-function': ['error', { max: 149, skipBlankLines: true, skipComments: true }],
+      // 関数の上限だけでは「149 行未満の関数を 15 個並べる」形を止められないので、
+      // ファイル全体の長さも見る。
+      'max-lines': ['error', { max: 400, skipBlankLines: true, skipComments: true }],
+    },
+  },
+  // ── 層の境界 ────────────────────────────
+  // flat config の `no-restricted-imports` は後勝ちで**ルールごと**置き換わる。
+  // 層ごとにブロックを分けるときは、各ブロックに必要な patterns を全部並べること
+  // （前のブロックのぶんは引き継がれない）。
+  {
+    files: ['<layer-a>/**/*.ts', '<layer-a>/**/*.tsx'],
+    rules: {
+      'no-restricted-imports': ['error', { patterns: [NO_OUTER_FROM_INNER, NO_PARENT_RELATIVE] }],
+    },
+  },
+);

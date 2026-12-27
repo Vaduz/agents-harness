@@ -1,0 +1,5 @@
+#!/bin/sh
+# Checks the commit message and the addresses of the author and the committer (harness publish-check; setting [guard] private_names).
+. "$(dirname "$0")/names-list"
+has_names_list || exit 0
+exec "$(dirname "$0")/../bin/bootstrap" publish-check message "$1"

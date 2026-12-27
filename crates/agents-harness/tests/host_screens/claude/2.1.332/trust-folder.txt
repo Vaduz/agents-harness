@@ -1,0 +1,22 @@
+host: Claude Code 2.1.332
+date: 2026-11-27
+taken: tmux capture-pane -p, in an isolated pane (HOME, CODEX_HOME, TMPDIR and the tmux server apart from the user's), 100 columns
+abridged: the shell line above is removed; the work directory is replaced by /tmp/isolated/work; trailing blanks are removed
+--- screen ---
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ Accessing workspace:
+
+ /tmp/isolated/work
+
+ Quick safety check: Is this a project you created or one you trust? (Like your own code, a
+ well-known open source project, or work from your team). If not, take a moment to review what's in
+ this folder first.
+
+ Claude Code'll be able to read, edit, and execute files here.
+
+ Security guide
+
+ ❯ No, exit
+   Yes, I trust this folder
+
+ Enter to confirm · Esc to cancel

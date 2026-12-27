@@ -1,0 +1,111 @@
+# The list of delivered files. **This is the source of truth; do not copy it into documents.**
+#
+# Read by `crates/agents-harness/src/delivery/list.rs` of agents-harness (both sync and init of the entry point go through it) and by
+# its case tables `crates/agents-harness/tests/lib_delivery.rs` and `crates/agents-harness/tests/agents_sync.rs`.
+# The reason for the boundary is in docs/package.md#派生リポジトリが持つもの (what a host, git, tmuxp or the derived repository's own
+# files read at a fixed path is delivered; what arrives bundled in the executable is not delivered).
+#
+# There are two kinds of paths. `from` is the real file inside the package (relative to src/agents_harness/), `to` is the path in the derived
+# repository's clone (relative to the repository root). A trailing `/` delivers all the files inside to the clone (excluding `__pycache__` and
+# names starting with a dot). Delivered files are made to match the derived repository's clone exactly.
+#
+# The execute permission is decided by `executable` below, not by the mode of the bundled file, because bundling into the executable
+# does not keep file modes. The case table checks that this declaration does not disagree with the git modes of this clone.
+
+# The files to make executable (paths in the derived repository's clone). Delivered files not listed here have the execute permission removed.
+executable = [
+  ".agents/harness/bin/bootstrap",
+  ".agents/harness/githooks/pre-commit",
+  ".agents/harness/githooks/commit-msg",
+  ".agents/harness/githooks/pre-push",
+]
+
+# The entry point (bootstrap. → docs/package.md#mise-による配布と-bootstrap). The git hooks, CI and the derived repository's settings
+# name only this one.
+[[deliver]]
+from = "bin/bootstrap"
+to = ".agents/harness/bin/bootstrap"
+
+# Tracked git hooks. core.hooksPath points here.
+[[deliver]]
+from = "githooks/"
+to = ".agents/harness/githooks/"
+
+# The harness documents. The table of contents in the derived repository's AGENTS.md points here.
+[[deliver]]
+from = "docs/"
+to = ".agents/harness/docs/"
+
+# The harness skills. The skills only for this repository (fix-issue, doc-maintenance) are not delivered.
+[[deliver]]
+from = "skills/_template/"
+to = ".agents/skills/_template/"
+
+[[deliver]]
+from = "skills/doc-link-audit/"
+to = ".agents/skills/doc-link-audit/"
+
+[[deliver]]
+from = "skills/tmp-workspace/"
+to = ".agents/skills/tmp-workspace/"
+
+# The role prompts. The layout (.agents/harness/tmuxp.yaml) reads them by file path.
+[[deliver]]
+from = "prompts/"
+to = ".agents/harness/prompts/"
+
+# The tmux layout of the Organizer and the dashboard. `harness start` reads it. If the repository has its own `.config/tmuxp.yaml`,
+# that one is used (→ docs/decisions/restart.md#tmux-の配置はハーネスの持ち物にする).
+[[deliver]]
+from = "tmuxp.yaml"
+to = ".agents/harness/tmuxp.yaml"
+
+# The Codex wiring. Read through the `.codex/hooks.json` symlink.
+[[deliver]]
+from = "wiring/codex-hooks.json"
+to = ".agents/hooks.json"
+
+# The declaration of the CLI tools the harness needs. mise reads it from this location.
+[[deliver]]
+from = "harness-tools.toml"
+to = ".config/mise/conf.d/harness-tools.toml"
+
+# The fragment of scripts for the Node checkers. The Node procedure in the derived repository's README names this path, and a person copies it
+# into the root package.json. When its content changes on an upgrade, it appears as "rewrite" in the sync list.
+[[deliver]]
+from = "package.fragment.json"
+to = ".agents/harness/package.fragment.json"
+
+# The CI workflow. It is placed at a different path from the seed copy (checks.yml), because a derived repository may have grown checks.yml into
+# its own CI, and overwriting it would break it. By the next [[switch]], it is not delivered to repositories whose setting is `[github] workflows = false`
+# (if it was delivered before, the next sync removes it). → docs/decisions/sync.md#管理下の-workflow-は-github-workflows-で断る
+[[deliver]]
+from = "ci/harness-checks.yml"
+to = ".github/workflows/harness-checks.yml"
+
+# Files whose delivery is decided by a setting switch. `setting` is a boolean setting `<section>.<key>`; clones where it is false do not receive it.
+[[switch]]
+to = ".github/workflows/harness-checks.yml"
+setting = "github.workflows"
+
+# The symlinks of the host entry points. Neither host reads the directory at the root by itself, so they cannot be omitted.
+[[symlink]]
+to = ".claude/skills"
+target = "../.agents/skills"
+
+# The only thing Codex reads as hook wiring is `.codex/hooks.json` (it does not read `.agents/hooks.json` directly). `.codex` is made a
+# real directory with only this one link inside. If `.codex` itself were a symlink, Codex's workspace-write sandbox could not be
+# set up and not a single tool command would run (measured 2026-09-27). Codex reads `.agents/skills`
+# directly for skills, so no `.codex/skills` is placed.
+[[symlink]]
+to = ".codex/hooks.json"
+target = "../.agents/hooks.json"
+
+# Files merged per key. Of the listed keys, only the harness items are replaced (hooks are the wiring items that point to the
+# entry point; for the other keys, only the items present here are overwritten). The other keys belong to the derived repository.
+# `permissions.allow` holds rules that let the entry point's subcommands through, merged as a union like deny. A rule once delivered cannot be
+# withdrawn by a later version (the user's decision, 2026-09-28). The exceptions are rules of former names and former paths withdrawn by name.
+[[merge]]
+from = "wiring/claude-settings.json"
+to = ".claude/settings.json"
+keys = ["hooks", "env", "autoMemoryEnabled", "permissions.allow", "permissions.deny"]

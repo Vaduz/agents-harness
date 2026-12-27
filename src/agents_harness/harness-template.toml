@@ -1,0 +1,892 @@
+# The ledger of bundled template seeds (the decision is in docs/adr/0003-bundle-template-seeds-in-harness.md).
+# **The source of truth for the list of seeds is here; do not copy it into documents.** It replaces the seed list of the former harness-manifest.toml.
+#
+# A seed is something the harness places the first time and the derived repository then grows. The contents are under the bundled location template/, at
+# the path in the derived repository plus .seed (so that nested .gitignore, CLAUDE.md and AGENTS.md do not take effect in this repository, and so that they
+# are excluded from the document checks and linters). Adding and removing the name suffix is held by one place, crates/agents-harness/src/delivery/template_ledger.rs.
+#
+# [[unit]] is a hand-written unit (a meaningful group). name is lowercase alphanumerics joined with -, paths are files or directories ending in /
+# (paths in the derived repository), and every bundled file belongs to exactly one unit. when is the condition for applying it, written as the name of a
+# language guard language (MARKERS in crates/agents-harness/src/languages/node.rs). Without it, it applies to every clone.
+# skip_if_present is a list of prefixes: if the derived repository has an entry directly under its root whose name starts with one of them
+# (case-insensitive), the unit is left alone (neither placed nor recorded differently). Files the record says were applied are not overwritten by a new version either.
+# fill_project_name is the mark that replaces the first-line heading (`# <プロジェクト名>` or `# (Project name)`) of the unit's Markdown files with the
+# project name when placing them (how the name is taken is in crates/agents-harness/src/agents/template/project_name.rs). A placed file no
+# longer matches the seed's blob, so a unit with this mark also has skip_if_present and is not touched after placing.
+#
+# The final [history.<language>] tables are written by the development subcommand template-ledger. Per language, they hold for each path the blob names
+# (git SHA-1 form) of past versions, newest first, with the head being the currently bundled content. The table of the original (ja) holds everything bundled; a
+# translation language's table holds only the paths that have a translation (placed under locales/<language>/template/ with the same name). Units are one set, independent of language.
+# After fixing a seed, git add it and then run template-ledger (forgetting is blocked by template-ledger --check and the case table).
+# template-ledger --check also checks that the seeds' links reach delivered files and seed headings, and that the seed table of contents (AGENTS.md) covers
+# the headings of the delivered documents. The initial values of [history.ja] were
+# taken from the history up to 561adee of main of the export source repository (archived) (after the import, seeds are fixed
+# only in this repository). The reader and the case table are crates/agents-harness/src/delivery/template_ledger.rs and crates/agents-harness/tests/template_ledger.rs.
+
+[[unit]]
+name = "config"
+description = "ハーネスの設定（.config/agent-harness.toml）と、固有の guard の判定表"
+paths = [".config/agent-harness.toml", ".config/agent-harness-cases.toml"]
+
+[[unit]]
+name = "agents-md"
+description = "エージェントの共通指示の入口（AGENTS.md）と、Claude がそれを読むための CLAUDE.md"
+paths = ["AGENTS.md", "CLAUDE.md"]
+
+[[unit]]
+name = "readme"
+description = "人向けの README（プロジェクトの名前の見出しと、ハーネスの説明の文書へのリンクだけ。ルート直下に README が在るリポジトリには置かない）"
+paths = ["README.md"]
+skip_if_present = ["README"]
+fill_project_name = true
+
+[[unit]]
+name = "harness-docs"
+description = "ハーネスの説明の文書（docs/harness/overview.md。README から案内する）"
+paths = ["docs/harness/overview.md"]
+
+[[unit]]
+name = "license"
+description = "ライセンス（ライセンスのファイルが無いリポジトリにだけ、Proprietary の LICENSE を置く）"
+paths = ["LICENSE"]
+skip_if_present = ["LICENSE", "LICENCE", "COPYING", "UNLICENSE"]
+
+[[unit]]
+name = "gitignore"
+description = "git の無視の規則と、log/・tmp/ の置き場を残す .gitkeep"
+paths = [".gitignore", "log/.gitkeep", "tmp/.gitkeep"]
+
+[[unit]]
+name = "node"
+description = "Node の lint と整形の設定・tsconfig.json・bun の設定"
+paths = [
+  ".config/eslint.config.mjs",
+  ".config/prettier.json",
+  ".config/prettierignore",
+  "tsconfig.json",
+  "bunfig.toml",
+]
+when = "node"
+
+[[unit]]
+name = "skill-doc-maintenance"
+description = "文書を書く・直すときの skill（派生リポジトリが自分の検査に合わせて育てる）"
+paths = [".agents/skills/doc-maintenance/"]
+
+[[unit]]
+name = "skill-fix-issue"
+description = "Issue を直すときの skill（派生リポジトリが自分の工程に合わせて育てる）"
+paths = [".agents/skills/fix-issue/"]
+
+[[unit]]
+name = "skill-function-extraction"
+description = "長い関数を分けるときの skill（TypeScript / JSX のリポジトリで意味を持つ）"
+paths = [".agents/skills/function-extraction/"]
+when = "node"
+
+[[unit]]
+name = "adr"
+description = "決定の記録（ADR）の置き場と、初めから置く ADR"
+paths = ["docs/adr/"]
+
+[[unit]]
+name = "directories"
+description = "ディレクトリ構成と役割の地図"
+paths = ["docs/directories.md"]
+
+# Seeds removed from units. sync deletes the copy left in a derived repository if it equals one of blobs (untouched), and if it differs (edited), or if
+# the derived repository declines the unit it belonged to, it reports it without rewriting or deleting (→ docs/decisions/sync.md#外した-seed-の写しは手を入れていなければ消す). blobs are
+# all the lines of [history.<language>] before removal (ja and en, newest first) and do not grow after removal. replaced_by is the file the harness manages instead.
+# To remove a seed, delete the unit and the [history.<language>] lines and move the same path here.
+
+[[retired]]
+path = ".github/dependabot.yml"
+unit = "github-deps"
+blobs = [
+  "099635ab65feda842c2cf1b1579f8d33e4e2dc7c",
+  "26499a99dec9e9499c45508756b36d0da6d76c38",
+  "043375d756115520a51fad3f561b4b3b0fb23806",
+  "ae87930ab3b5fbf6c755c87ff929a2fc365d36bd",
+  "a55333a3dc17aa848a6f4c6a0de0cffccda9ec1a",
+  "72c6f0b33db5d475074c0cb064f38797dd03223d",
+  "0bd8ef3211f8fe1f10112d979aa2a2b3948a6cfc",
+  "eda22409a8de65b6e5e37a9e41b8efc706d62fd9",
+]
+
+[[retired]]
+path = ".github/workflows/checks.yml"
+unit = "github-checks"
+replaced_by = ".github/workflows/harness-checks.yml"
+blobs = [
+  "daea2ed3821fd01cc188a4c9712b1b94166b392f",
+  "3f06b96f70e1c2d2df26185e071a5d1245a44199",
+  "f1597d8e5a78b192c46aabd17eb58d8e4338fe0c",
+  "8ef7572ddf467caae5a9d181494dfb36298555cb",
+  "71c717f3581a21dc10ea28fa181296a9186dd47a",
+  "fe6d3fd49d263bc034bf07fd3efa081d4094baed",
+  "1e6c2b53427e2aadd603dc2f5ebb660c8e25d2c4",
+  "692ad0b3e3517b0742dbb737e8771141678fa064",
+  "892fac19e2292524fdc50b68bf3c590db6129bab",
+  "6f0c5993818dbedd355261ea125b121e795f720a",
+  "72c99058ebd35c248e0189501ca260af201ddac3",
+  "13f5c2a48ba7aec3fd595804dad5ded72f6dcf9f",
+  "c7009c97be75990c71e9eb484b5878d9d22947a3",
+  "542c5830fd026395a70f546ab7a4d8b58a858d25",
+  "55da7edea0fa67800e168b0fa935e811a709e15e",
+  "62b40fd382ef9d3a852f2ba6e6cc272c027d4890",
+  "0540ed722b47f85f9c3ed85935ebc83286786d91",
+  "ea45dd4f416975b9ccb818682c558d8da7ffd3b3",
+  "7ab084f855f046e0d905c90b7b1c312993aac250",
+  "63f8cefa20c74e5fdde7ecc42e2ccb544eab1998",
+  "81926ba5e608ae8d314638b414dd5caae0d348ed",
+  "bfad73114a6c038555f23778ae5540d678205b80",
+  "43abab4007bb642b2c110899c1b211d6b22a5bc6",
+  "7d6c2a4488ecaa2f54f641a3c9845fbb682297f4",
+  "20c11862bcdab2e153dca05db8c573d1d7d8e006",
+  "e93738b0ec2109d72f43aaa5e1819bb0d5fceb50",
+  "17c0510f0e6c1d6528ce6211d671aeef5433dccc",
+  "d001caf5359a6abfaac62280a966f4c9ad287957",
+  "cf0043ae6e60f05fb54de30557acb45046973d56",
+  "c86fea1502847b0a51d81461fc2d6a8efd8c4f1c",
+  "9f36f6365301e8975cda769c7d9061ac252f4812",
+  "450b2bfcb66c5b80bfb441ff6255dfb5da8cdeb3",
+  "105125cd1060ea6cd999ba6583dc6eeb26ffe1e1",
+  "ccc4d08379e49158d3db78f7c54da8f4cf34d2b5",
+  "8078dd74bbc23114bca0ba7e3d9b12bdc1014f9b",
+  "2846b6821e78af6aff2303d4fd1770c42bfc6eaa",
+]
+
+[[retired]]
+path = ".github/workflows/dependency-audit.yml"
+unit = "github-deps"
+blobs = [
+  "a29b35e0f6b70129cf132544c90550c1b68dca38",
+  "05a4ffe3e044149172a3a39ae091f526f39c85f9",
+  "3f5cf82e9b7cd317ffeeca44d829d1f6ebdab4ea",
+  "b5c06bea21dc995216f16e7c83d4ab40fe8e38c6",
+  "44b884406ddd9a83a22ddb105065a9afafba2da6",
+  "01d41a19bd1942f45cbd73806101bf4485243c66",
+  "7fc15f72194a6ad012680d3150c272325fe738c6",
+  "957ef0a96d6f8647fd3de524e9d6be601640f3c9",
+]
+
+[[retired]]
+path = ".config/tmuxp.yaml"
+unit = "tmuxp"
+replaced_by = ".agents/harness/tmuxp.yaml"
+blobs = [
+  "762bfc2d95b69d7c52e63262a87adbce2aa036b5",
+  "ec99597a47828cf0ab60e7e76b1a860fae1b3a7c",
+  "950d9b4db5559b30db1b1fb69feedafdfa176a1a",
+  "344122421c0f70b480861f8fac1f366040f0209c",
+  "87065fcfb239d9ed8b0f1ea02afba62793788dd1",
+  "d2972fc98ff7916275d65a2d433c8cc2b5880aed",
+  "1e9bbf585d981098480aa2a75ee503417d2315f6",
+  "fae002569fafc2091adfe24b03af4dd0f2717775",
+  "8cccbda6cf742de4dc7d4b163ed9d72286504b92",
+  "6f1c51110804f64dbed4c5093d48cd4695d2ccfa",
+  "2ffb076eaab3fe7bcf30a1e53eb8b4d0589dfafc",
+  "ee039e49efac0cd141017a226439cd52e11dda70",
+  "07580907e1bb73fb9e68fb8f46c20b2a66b636af",
+  "ac8f2e6df3632e8350448e9a038f9be0bb2cafa8",
+  "1925426aabfc280d47b4f7a461eed140d666a3c8",
+  "8eacc15c72dcf2b0d1caaaba28e8d4dc9e7ad129",
+  "e7f91670b3406a7a2a00fe597a4405620bf0ece6",
+  "ec410c8aa81ca5368c576ad54ba3a6724ba882bc",
+  "16222cc765f7c659c2a30136626f15913df8087d",
+  "0914e8ab993bc8fcef3f14f28705b7b9233208f7",
+  "e8166c001d15265689121a25d7ba1dd01d7a9f14",
+]
+
+[history.ja]
+".agents/skills/doc-maintenance/SKILL.md" = [
+  "3d3cee71a18771962a8f1e492db1ca4a81bc4d43",
+  "984d206b47bf82174061e712ce2326601d7f4e31",
+  "e7229a9abf9a3e95bfec5fe13dd04db1a104e8ab",
+  "40cff9230ab1c05631d32a4457b47eba9083c61a",
+  "dab5b262fb5d1699d0a085c526955b6a520b62f3",
+  "026e129c218e5e58cb45620b74c2aff83a4664ad",
+  "f2fca63da2536759026743fa27515bced3f25578",
+  "046e2e51eac4ade22a978c9224e4a30aa0db7b0a",
+  "8a286a1785a9216f8f2edb9827b6019167cd8c2f",
+  "1131cd24b379c43063242fa28826529c393d3c9f",
+  "4ca0038d5355f9edb25b9ea3e82fd50b2abdf24c",
+  "ccbd096fdbaa32b93b14b4824c05539053619b19",
+  "129490e086261300bec435e7fb65e54f0c7b9e9e",
+  "1d08ac3fe06c022797ff4134189d4d5494e995e7",
+  "9f62b3d54e685643de895af1cd36ea43b798717b",
+  "6864ed852950e705f1ca237e1e280751408617ee",
+  "cc047f6591465e2fbc2cea654b23977509bfb861",
+  "c76fe4e21dee8b2b7bc575cb99078f738e20fc74",
+  "8dea9f17ea2279966b8e9a4d35b65dbf2f8d886f",
+  "e4061822331b52c9d29d02ab8dbd7caab506b9ce",
+  "bd6f3f4be5b5d1a94fd958a768cda7e5a0440a4b",
+  "3b392391553cacb0ee890880ff2da3401e1a2982",
+  "340bac14493045a5da75db1837a52c24c4dd076f",
+  "fac6a1ab87641952b3539ff51d11cb4fcd32775f",
+  "07a6093ce0bdbdf574d026f1067b232fe42d6cb7",
+  "6b566a8fc42d5d519bac533551e29fa88776f35f",
+]
+".agents/skills/fix-issue/SKILL.md" = [
+  "c312ef91926259355aa1f6111619fc738e8dec59",
+  "0f200b9f408691c3e4c55be451228bbb169782d9",
+  "1868eb9fd04d2b02bd3d1e4d0d54256d16d64c9c",
+  "7a4ff35549f1131140de0697be1f9b67ef2168b5",
+  "d23bc9977b1a95ac2013cecbd9fa214c781b08b0",
+  "932712dfaa8ed3c77e7baebff0baf8a66e58903e",
+  "70cfaad08e149c9ac0e33706fca533753c7ee076",
+  "71e562f98a25b83c81b6990d6f03a8fa1bf9b6e3",
+  "19b6241c3e95b57dee98326cef69be8b706322cf",
+  "e6639c35eabee2a1c79dd1ca483e8cc084d5a86a",
+  "af88ea36747b52702e2eefd8b72bae7d58f813d1",
+  "f754a7c2b3ed681f66609caaac3b501de0e0e33e",
+  "79ffe7f74231358c4b208ca61a75e94e696bcc40",
+  "fadbb25f180a1bb98b07822620bd46bcbdd6308f",
+  "8b3d7d5a701cd2c644bb0b232f40de5197c4235f",
+  "cb82fc57464756308d3e52e4b65fa0fe3e899642",
+  "15bfdcfc3cbabbdeaa2538076d1903fd10b4849c",
+  "c23b0ec3aba4285613fadc18efeb5aff9353ebeb",
+  "8cb97804287123455972deee8b9e68d775d26b5b",
+  "8d21869df168c69b931ae1c1a51ccd3975a2754b",
+  "6afd8e1fa629b62d22660eb8284f65a99df2e041",
+  "04fb1e1f55d27badcdcdcd268de77f0d6533d667",
+  "90797bac9777c1d533b9bc5275ddb1664f869265",
+  "94c4870e2875112c5a6f964c0dbbc4cbe2d6c2a0",
+]
+".agents/skills/function-extraction/SKILL.md" = [
+  "cd16f9e68d7d6eeb777ee718a573fc4bb886802f",
+  "e373bf8bd58658838d28fccc3d098c1df49c9d3e",
+  "ad89f375e19049fe6e91644e5064c866964cc963",
+  "55d961cf0843d9cc7bf455f64069fb067fd602a8",
+]
+".config/agent-harness-cases.toml" = [
+  "c977933829e61c1e607ee7ba9dba3c33fc473ce7",
+  "3f9710151c5a7b23330450cb40d03d381b11db1b",
+  "58259d82a2ef6724eeb0008d892ad294cf7d44c9",
+]
+".config/agent-harness.toml" = [
+  "a41524e2f9ee002e2c20d505ea65e8a26a4aa6d9",
+  "dee91ae694db2dcb819997bb12403096e66ea6d5",
+  "c42a52928d6514a7ba3c1aca99443e3cf278f6cc",
+  "b1df94641974a846592a1ea5a51506e101d8aedf",
+  "7757bc78cb9acdd2bc2faac874a72cb11d88752e",
+  "ca49413a5e68cbac61e39030372fde65384c0079",
+  "6f08ef48a085987d5e8c0739bc3d34611d9428fd",
+  "2c2d663eab926b7a2d979609fbcf11803bf5d712",
+  "80f819e04175f83dd01ca9ab4c6c58e6759cd904",
+  "d49f21f3e42a886ed2ff76d4c41704b936449df4",
+  "30a02629a2111360e44aaecb10cae210ac921b5d",
+  "7f9e28f76429abd832d110730855250500206224",
+  "6258561b37dae7155222e7f447908d4e90743b3a",
+  "811cd7c36be90b3edea917f99d2fd201ab61ea6d",
+  "6e2c1bc2d5460878075239d1e72b84a483006d67",
+  "7162a1f493e389cacdf4867202024bf9ca4a5d4d",
+  "b8b71074ff71b1de864cf8e05519f4a987792502",
+  "3093fadb77f9efa87a977609975ec700b873fd74",
+  "cddc6b200516d41e02243ff57a0e210ee587dc1b",
+  "c8a3db650c8d21b66319b4fe074061ff62014bcb",
+  "1f9ad28e69f245b1fb403bafc30100ea5ac15e89",
+  "4ea12409564869d0d42f830aa03d2d6e35143425",
+  "e9ad84b22fba99665be776848ebac342755e6b6f",
+  "4ac67f618c7b7bb0145f8bba4385cb1dda4d59d0",
+  "bc9c1b94a6169fdadd8523bc350db9149c1e16bf",
+  "f25049f4c66ff92ac80dd31b402c83ea0a27b398",
+  "8689d3be91d36dd6d37626a818a0cd8bd03f3025",
+  "95c0164470077a413adfa18c016fa0e70002c99c",
+  "a44a4f8c063611c850f4577e02f52e1c960344a9",
+  "1d84451fea4680cee8e3b8be6a4922f772b1c31e",
+  "84442f244aefc5a0aa934b1adeec4cf6f5295f80",
+  "14fb5185dd85e556b1b1c5c69ec556ce04c6f9d8",
+  "c83741e5036c2952024edcf11a1440769dc4ee99",
+  "7be73465963103396208404d5876f3342cee8b97",
+  "7830ce8720b9c28fb51ce28febc276efa1423174",
+  "3da27dee9ff1787d5de7c49871ae42f4f4746d5a",
+  "2176e30b2a8291b123f512030c376900e08f6070",
+  "d1ea574627a9eb348e6947a84b724432cfe4e25a",
+  "6b93eb195e5ac149742fabe380a1f17d401508e7",
+  "f0f5067718a6ce95a5296a2aadc5ba3c37471805",
+  "4c1c32c66ceafda2445e885fee78a8701503cdda",
+  "fa45ac5fff6d311b67f639e0ee49f61909349994",
+  "3aa384d068582b57a01c6ad31ae14f492578dc13",
+  "0acea0134a89f27bc1a5bcfcc35a35f03b547adb",
+  "6402d1974e30bf3d44abed1876f8c90a857f8f0b",
+  "0a9350872031956fdaabf4bdd47b0d2b10a83496",
+  "a339d92ca29c3d717128fb016cea184783b7c5cc",
+  "c4d8f498f939e07a07e4b578af4f939a7cd98b32",
+  "7d752109b9527021e2af69906b5718e534107479",
+  "69d28392668227c6d1336a89fe5a5c50f566d970",
+  "89470a6d3bf1f5233ca56d448fed5cea78832929",
+  "2f5558e64d13c66d39b4f60cd8caffd9dedf47aa",
+  "a8eb5100f25c382e161c107ba24d94b222271c1d",
+  "5bc765498029f868f47b518a34bda8ea7d5154ae",
+  "ec5fe0482b899e114552ab007ded2c789d18e2c1",
+  "5a4efcc06615a23f877b33ab9fa1f33d7455825e",
+  "80ab730b8d1ee496d937fc963c9ab5c3a35c077f",
+  "3c90498abaf81dce861f644326702e91f54962aa",
+  "2bf2ec49a82af390629f613f10ffdda734e58aec",
+  "2329affd13eb7240624d48789a405efb99995cf7",
+  "8edd734f7dcbeb8396b24780c79f90f40b1d6ca5",
+  "3087f33e7674cf89e95aed14624cc535a7d1815f",
+  "34aaeba5565e0942c39f890042f9ffdc2e9b450f",
+  "70d4b07f42edcf1821a6c2e2894b6f8dc6166b3a",
+  "9d6885c7749890dbdfb84225df5ad9e4a31db785",
+  "834dc70c323d0806e6cdc7984f4f64c7d73d58d1",
+  "9a8f0915c9970cf573db0b4c2b7c365b327417df",
+  "4e13819cf717e71c9fd3146a00687098fefb2f6d",
+  "ca28d839e4e51183ddb611f8f4e6a22f5c40b97d",
+  "9bfd6bd6a797cc273743a61cc1f20e8510e02e6a",
+  "d7f735d18ba04a814d0a8b9e12c7a027ccfdfb26",
+  "d9f5a5635a4b439b47ce073f9692365834f7fbc8",
+  "d4833bef95717edd91842025679fd123980a4c59",
+  "e9dd506645c0864718863b38c90418a4d2189ff0",
+  "9e3504d2550decdb381fe40ed2a11f709d01c11b",
+  "620e411ece2a7d9333e70a18198ebe3610d1b716",
+  "4c45a3f27dd9a82699b217139619004340a013fc",
+  "f01557019d3e4e7312e54a50f9fa37744713ea20",
+  "ed7db1262e88c1e243ba747ff96d45935ebd38fa",
+  "9720e144074771e3a54d7275a8333f3ecd585b3f",
+  "6bd1c75569c9317ff8e389368e2b40629d9e3ba8",
+  "056f05ba653e82ca70a0107735bf682516c271b6",
+  "42d3e88a3e51afddabad19bfea767e6e9ab0b313",
+  "bab98a85a99820b004914b7c1faeca073ecf337f",
+  "e4f67e07a79bf68caadc389a57c29e5fb17f2902",
+  "b1bb16e68916d17ac7ab668d051933950a83c180",
+  "f265e563d4f76d7bf40968c4e110a31f9f660cb3",
+  "66ecfd0b3ca3ee174b40802e44f4d4f7f2486381",
+  "d7eae7f12c167c8fb77e68845b1151b769a2ed87",
+  "6d8e1998403902331a90d982989efe6d49c7be3d",
+  "7c69b127f59136935360806ad4865b0f2f06f57f",
+  "64021eac740d03f1f627bf2062deae7dee149b37",
+  "79a3fed590c5d3a1484dfcaa0acf295098026deb",
+  "4981c8b47438c9243c20ada1df5b3f99eacc1503",
+  "e52a408fa17c20477c0f0dd3565f6daa5f94b5df",
+  "57ad41440f23b765471305d24f655954b2ab7589",
+  "ce7f6501037b09fb9fd5044bef4450bebc961215",
+  "8fba1f2623008116861e3ef4cef0dce4d427b1e5",
+  "5b22912016d40bb0eb2128c3fc6ced6994d4c2b7",
+  "a6ec5ab21852da8dfb900aade06702f9fe10118b",
+  "76f013ceef325e4e54ace835dd84f74437329c03",
+  "5bfb940667d59c760cbceeef958f04f88d5cadec",
+  "02555cfc9c8699d7093f54ee30cfa863bb919643",
+  "ad7386d89c051a275b0a7e53e033a3fc0fdb6967",
+  "a31dd9308aae2456de255c9906252800c300e402",
+  "b039920a0c7b49f4f731b43e2735ed03526cd2a9",
+  "d7904c5d8c7ff930812208721fb3af86ea424336",
+  "bb1c9b01f51dd6d438de0bad85b6dbaf7054a20b",
+  "4be276954a9a25f62ccc4c0d6bcdc0f7bb54d6e5",
+  "282cd5c01ae5b98dc248d08033cb7425c50f17f4",
+  "6534e491888107e9a44aa7f5f147208dc66d9486",
+  "ade04eaffa0931096db4c02e76b49851d15c338d",
+  "f16c82836471d8a87f49b61337ec4f80f7b9031f",
+  "345347719098bb245608362b6c13b708abaa586f",
+  "5f3644755c9d9ce9af9680eb0adcfaeff2136251",
+  "f0e0b043aaa58ccfdf5d25be883088964f90d60e",
+  "3dc80bebfd31935fe3be19fbbef3f29f55ac7fc1",
+  "d82f4cd27fd42479fbec7a499fdb2ddbbabdf143",
+  "4e6183582d54d6e21ba9d2761780eb070e9e5861",
+  "35ae0003c26d9aa3d4cd0baedf964403cb9b678c",
+  "decd6416dcb645458bbedde64d018d960a6eab3f",
+  "990c4cd67ff5afa7f789b2afabdeee67d858bfcf",
+  "e4be250cdd7facc484e077bb29894683725d4959",
+  "5383eb2b9045253e422546de98dce5f6668102e9",
+  "2a59a0199ee281dd90d3b287fced9bb121498fd2",
+  "584797e91a3cec75511442c75533bb6f94593048",
+  "db149960cf07002c0ed7af54c47f6baf0e94c693",
+]
+".config/eslint.config.mjs" = [
+  "239b49d09e2cd5fa82a3cf14dcced58b44edd60f",
+  "21a4abbf8f97d5b7e089bc9e947e2dbb2811af39",
+  "f7f789ad8e304eed031a4068cdfb2a6fc0d347b6",
+  "5390869d3acaa5e6047e6d4d8bf0fa10b8686a2c",
+  "6f7e98dd94635069d9b0f562fcfa38c5ff64d077",
+]
+".config/prettier.json" = [
+  "1ffd453877d4a5bf25962a80a7c13b23268e4e78",
+]
+".config/prettierignore" = [
+  "16a20e5264e20c0d419f014b57108f17b4fddc6f",
+]
+".gitignore" = [
+  "db1108ec1051abd7c452a01d13874afb58ba0168",
+  "2205aaad02a212cd76a95df547ae7d7def028036",
+  "4961857ca9f5195508f0eaff557534e890fe06eb",
+  "0866dfc5cdd11bb879e806207b1542451643415a",
+  "dc7691cd6e0f6130d445fa420cf2e6b889ed96f8",
+  "1b9b94c54c6ada3c78bd02b2783cc83ad4bd3978",
+  "e239937c9b4f4741628f4efbe89dc4257776bd7b",
+  "d6a39b7af8a078cec71103158ddec6e84061ae19",
+  "de4325aae785c649f787ac2a85b91d4d597f1ebb",
+  "81780d50ab16386bc1b13aa87cb1d49a54cfc10b",
+]
+"AGENTS.md" = [
+  "7794c3bd49a8c6ff03043a57372538cbb4d47fae",
+  "eeb2328143d01561f81ac28a1598932eb61de76b",
+  "d6af267324c5c4e8897e3c1eb8180e02066a403e",
+  "acb6e78f7f6c266fb27eb8aa7c51c906c3560e2a",
+  "788a909d44d453e2545b1838dbbc4615e92024fb",
+  "8291be6e5333246fc989711f0384ae01498be53d",
+  "4e8f177bc4fab9f54b5471c77c47cfc00cf6a61f",
+  "45b21ca26eae1fedf946a78902c0eb03f753e552",
+  "803405aef023b03613830f7583ec83967a091f19",
+  "6218c531c72db8ba8355174380d4037a8b2bc4c2",
+  "75dabf598e76ec1426a725ff9f93f4dea424cb03",
+  "b1582948bac95361eef948bcc1dcf8fce1e95a4e",
+  "431d85245ecb3ff45a2e43cca6b4cfbd0126128a",
+  "dbd13ef6f0c0536c0f84621d0e00ad79d8626d83",
+  "51d4f470e399ddb04903872702e6b71d16207744",
+  "cd2c203b81cdca88e0da747356888cc89eb16fdf",
+  "ab8041ade423b14c88a1539c609d9ba837ba7fba",
+  "7df1a39f5b2fd66036aa5e3fca4f814378d66ee2",
+  "4ac1f33f2a61cacc19a84afdc64ef3876ce07940",
+  "6b81a76ade1552675811e03af565fc45c4d3a933",
+  "36fa0e798096c99a093dfdd36fb36c285183847d",
+  "c11c550726b2eb84889b5ef2eedea50c7738c878",
+  "fd85d19e1bb75f347573a8324d499216b9ac5cc2",
+  "2607cba15d613c365da3ecadad37027d4cbd6983",
+  "5b82f1f5653f5f12c5ce4ba55dd23f4b207ccdda",
+  "e57c9e5ab04095a059943b4c7e2dc0d7ae312164",
+  "259888f847c067ec28f4350c08fb963cca111b2d",
+  "c6261f8e288dc864b8d771c1b46695261fd2119a",
+  "1678d29d3fd207e49a2feb9e9a12ef19c2650b21",
+  "b081b12077a86e3b827d805f538d010a9816282e",
+  "5abbb9fa395992e732803aed5bc7f829b6976d5f",
+  "cdd26d35d38192e09bab1196bf3c1c7242fd5fec",
+  "6a0097f7201ccc18b5ac768de088623cb167dc87",
+  "6a236676dd812b73dfda5c5edbfebe53cd1208c3",
+  "8bcebc78a97fc6f16ef2757d8108f3d2eff594c5",
+  "c9cdd44e5b1424a27c420bdd1c138b361f01805d",
+  "dece3093c8b3c5928536ec612c7253636a9379f7",
+  "d507e7aff97d0b5f2e1b627b433c33ffe8dc81d3",
+  "07ee925a85bd37edb3fdb620942710be46069021",
+  "af14ae8f27918d3a3b67f37ca8f160202fdaa8a6",
+  "1dc814cb9dad5fe621c6677410edc20055ceb28f",
+  "fe0e4c8e39c64e57f00389c1cacbfd78f79f73d3",
+  "c2491c37c25539674abb987ce4c99a5fe6e2437a",
+  "f0dc18ee20b9ce3ae2d694f1ae2c75992c54d33e",
+  "e1274619b321d4db94d7842ef13c5ed5393df721",
+  "a9b38c7c459bf02c5958d4e2ab8edc2f68a587b6",
+  "232664b50b8bbaad386b20dea3c67e6072543ecb",
+  "5c5af76901ac6405a4087d835fd6bbacb40a46cf",
+  "d09549fb8b8cd4697cded6b3171e9a3ff05f581a",
+  "945dd66df78e5e4cb41b7d9aabe8771c4cba9ac4",
+  "b74a00c611c84e6b8e825b9212ea51828bfc534b",
+  "8e49ff2c9417572d37faf3ec0dee27e912a1e62e",
+  "804b5d945c8d52f64d223a6bb236aea9a3587bf8",
+]
+"CLAUDE.md" = [
+  "43c994c2d3617f947bcb5adf1933e21dabe46bb5",
+]
+"LICENSE" = [
+  "93d49e27cd75b7a8695344df90bccf6dcb30d08a",
+  "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+]
+"README.md" = [
+  "33c3ab191235003fd07e1f950199ed3d4b30c66e",
+  "9f6f3f1859a9d4e80e8f1452b2b9437418dc56c2",
+  "a594ad9c2ffe6d30f870fedbea1edd7825349ab6",
+  "679239cacc7148036a1558f95121f6f5bddbe5f8",
+  "9225b2d5c38cf0eb08612f8386251dcc47f54cf1",
+  "c459afda15fae38ef48eff23b309388122002967",
+  "211b6461471bc4d396c3e53be5148df577c0d03a",
+  "0fc3db72fa0eba42b6fb2868b4e1904b8bcdc32e",
+  "7e160087382c796bdbaa0718ebb5e3f09ad8d613",
+  "c0b2121ff4de31858e85a19e3221d31c36715176",
+  "6e241d9c983026aa89cbf2e8843962abf3d37701",
+  "c713e4bc65c2665154886bc14331c77b9b141862",
+  "0dcd56b268700669f656a456b83d3e4e28fa0854",
+  "155011c78c33545075059c8e1b3c77eaaf68d957",
+  "10a7073f226cbcbcb055660a40d27df34cd0353d",
+  "cf4b1066cfe4bfabb4ca14316af71d12ae0dd522",
+  "04243133be1c04f2f7fde74f32529ec609680a64",
+  "680604c6e9794a4dc61af3caff349904bf0c471d",
+  "0b0c442da32e552d377e017c20fb8f64a81e9933",
+  "6a5183b2922db3b252a0d61d3a8e7737760ba94e",
+  "a8b3ce982799fce913203d0e2b98bafc9d475bcc",
+  "1d4c0ede2acd732ff02f3d52c8ba36904a592350",
+  "4b9557849604a958b346ecd11efef99f44967f31",
+  "a9c93f872b2a67f2bfce0af72d071ddd71c04e20",
+  "15fbbd8a83fbba1038f95465773d6f71a923c06d",
+  "1e788547e33823d9ce8e28cc91aafd41a8e08813",
+  "7bf675fe4211ba6087eb1ab584a558926e2d4e59",
+  "cf9384f7fe0697ee0d1b4c11da8d74a69d1aabe5",
+  "56b7fed9362956f39e36bbcb0ed3633f11bde5d8",
+  "1190d7dca04cb7893a71b97ce81459e966b0bb3e",
+  "4dd326f036fc6c500bb97c8b9844247d197d1b7e",
+  "4236dbc1d710bd4d19aec2a0749375d1ddb1e67e",
+  "8b8596a0e4fb44ee100e545ce39ab4d77129890a",
+  "50b0c20e331bb5d0a9521fac24ad451b11d91ed1",
+  "dd71e12c2c6468c02e25951979d796856b18b034",
+  "e2e450dd939b3d96f1166a22c1bb4752a637d8de",
+  "19944e69c0fce288fda57f16473dff20458682e2",
+  "767a439fa8a6fa6d6aac60dbc44c21dbe5405812",
+  "8a86ffcfeeba3947bcba88f9b4cf35ce6871f7ad",
+  "97091f8ff8bd7f13aa71134572ceb4e2c758c68c",
+  "08096dc57226898f248d41c23afd93de8a4a9b02",
+  "ba03e5487726d0be421d4b4c2ef01834eebda420",
+  "242e80e28920b11738259246c964fe2760702f72",
+  "45037c9ba6252e75e7f09d9facbdf6757747fd1c",
+  "1e0d74c22045f86f6ee9e46b6802d065e8b0423b",
+  "954ddcf91c2588d10aa4f19ddb155057548811b5",
+  "7ad43c41da7df3f493506ce0405f98d521aa9e21",
+  "926272755f767927af87938e99c7aa9b00a5229d",
+  "b6bc145fc1b0ccba281da38414f6742677a8ad20",
+  "9ad80004ba567d2e7df3bc5e81e667d053c86843",
+  "0bede7fa34085d70cd92b35042a6532dd8c0bcfc",
+  "683ca2081ea0a369f12246fe194142e29abb9d16",
+  "e7a6e5eb76933d6ba6bd453bb113501eb383e913",
+  "a97fccdf1b80a080444b872ef0488563907c8368",
+  "f0e4937afc31cd24d1a65c2b09a561d1d5c0dd27",
+  "5a879087a24d2a40314a25597c97ded1ddc7d327",
+  "2b647d4d63e88f17fa7cb14ac9d1b4751aa42e76",
+  "83804746e4693f7d0467dc35f525dba9046320c7",
+  "83583c182bf80f7e46b1903d912dfc7c32db2ef0",
+  "4eb55aa676e696d180f9f649bb3f7b9ff30928d8",
+  "46d25cf2a84aa7ecdce46d01cd3536ec2bdbf96b",
+  "5fdaeefb2b0de169e0801b607fd77f1fad1abc2e",
+  "94429e1b28f6387dab95f92e816f5f1289993887",
+  "cdb8c8395d6fa72cc321c15cce868ad1a1464454",
+  "91615b60bf6c13e4c5346107794b21cb1db3223d",
+  "a7dd740554ea9e0a84e106240980ba3aab26dfb3",
+  "6d01559921f792897147f79476aa626839cfda09",
+  "e2d861afc1611ff9581b3cad2ea7dbead7d090f2",
+  "39d8a6be33f4de25db6dd6e6b4b6a73c3c7ff08f",
+  "2c2bf011a81bb0f3d0232a3b1f948b0189fa76c2",
+  "fcd6411ffd732d450874e1632618c1134aae7f4a",
+  "596ae4f9f17566d3a254bdc7b5d4e9c49d73c27b",
+  "c8a917d2e808b53cd4c573cfe90bcbc570e604bf",
+  "9e85cb8ae50ad1f87a37c21a50de4fc120b967e8",
+  "d7f11614c1626f8db7955b800d2ca1f13ef94dc5",
+  "f921229c4aa54f4c71c898b21f54f11b56c5877f",
+  "fa988a379ab7a41da74878e7c09231b08a71304a",
+  "d93a6ac2be82bbc2ce27d59aa0d3819fc32d9517",
+  "2839e16aa097da9cc24b2ee623923378a8981a43",
+  "7761f8d7f9da12e899670d04567ad80cacbab911",
+  "62cde8af673ef3a56ff522387959d0aab7f8318e",
+  "0bb9850ecd722c3eadae6ea29751c111aa2b8bd7",
+  "31851e48641c9e4f5fa153513891b2ade28d718e",
+  "9f694ad810f83c4318d9467e2a890c825033d684",
+  "9649f74b2f49920a9e7ada3791333a894d256243",
+  "95499b8ae14885c22b3eb4c107b3b1fdf81c3d5a",
+  "43a8c24ef5dfa5ee4459d8fc83a0e974a5b90358",
+  "b8114f9105ca038924dfe92871c2f97519d073c1",
+  "e3629737f4903248caeb489b3987273c0b4430a7",
+  "cca32219b121cc543fd0498bd29f3d49b203d3f0",
+  "2667f93ae1b1c53a3766495bba87ae225d5f0bf6",
+  "284be962450747ffc8d559a0baab90cdf297242b",
+  "98f8467469f8d005bb042a20b44f71868c36c046",
+  "1b8b7387054b4aacd0a3db2c9f7d240d6b98d979",
+  "b94fa97e5d588d061f99a6c0d2cfa6930c398b94",
+  "72af2d82ad1935bfdc2f517bfdb50ca39e4f1e59",
+  "efa61bc9697524b3b62587e9a17d7c79dde776c8",
+  "d7dc1a2af6ea8e6e6ebc02c8f6a5bedf5c6d9aff",
+  "0a4c24defe50105da16120960219561795919800",
+  "ff0e07daf53a7190edbb11369aba63af2dd151c6",
+  "d9c349ff7ffe546b37ba4ac2ed518199f51d30c8",
+  "21c4ee5b5ab154fc0fe347fc401592527730a4d3",
+  "94398079a171e6c33c3d3fc01ee72952df823043",
+  "e23a3331739f81d280ba6d572542a82989abee85",
+  "3a98c87e5d62245b061a22eb25de182f4f1ce4ff",
+  "946f3b5824dd88a0ddc23f67f033980f7260f4db",
+  "f2c8aeb3f468fcdb9afc9b41e7d67e79b0f5c948",
+  "c0e8e82a3ccf7351741efb1914964d3c90b8d1bc",
+  "331132d78306e3aae364b1bc1d85c3df01b55e62",
+  "e20d28ca15b8baf026698fe946dcb1031cea036a",
+  "c798bca054c8b77ffec15d8730c340259cf7cd10",
+  "2f4e5899c8105b7bd72ecca1c5d2b8314f949ce6",
+  "40be1c100e62b8c901f76a23c8fa68e70fc331ff",
+  "81ae7e81ae30c975edaa9af2ee9953e4df9b19f0",
+  "a762fb85f49aa5ecefc0ac12af975c727b69b40e",
+  "ba4e820aa78faf0dd791fba7842003b5f4683040",
+]
+"bunfig.toml" = [
+  "1beb071b841f8e9c952cbed47d8883c2d0b2c36f",
+  "e7ce4f85713f32ead4188aa37927101d0ab8705c",
+  "9d5d417efa15ff5edf5fe23a45e7936ba4a005ad",
+  "2b2670831ffb443faaf93347b5ec0eb07535e9a6",
+  "a58f8f411c2d232d07f7d27072a1f795d9e6e2ad",
+]
+"docs/adr/0001-agents-md-points-to-harness-headings.md" = [
+  "2a694662f0236cb41b458a459a11a828882a0bda",
+  "05fa4cf548196b993b4dc3dff02072d8719f478b",
+  "f3246e80e2459f2c11670909d33db088de00b59d",
+  "540f1956118cebe6999e9c202eef1ff04ec70bce",
+  "aaed382581b5102e0ebf8562e11e2ff76181dda8",
+  "2ec254cbd524b19724ce9fab2652b0545bba5a41",
+  "7532622c4fb86e5ffe7ee63f5f0024987db61b15",
+  "06b8e2597de110b303a7ff2f029e6a2edf2552b7",
+]
+"docs/adr/0002-permissions-live-in-the-project.md" = [
+  "287cc16cfbf58b0fcc9d67e6b40403f333d6e6f8",
+  "75cc0093dd1aa386a1f23bafbe0fca3ab6fcf923",
+  "ffae73136bd7208d0325eb25176820abbe7c9631",
+  "7cb90b51a72cae21cfa6f075caa5def3d0e38ae6",
+  "209a23c87bf6243b14ff0b4e9e7e04ce056f4158",
+  "7570943911c2d34c50bd17e13e32dcdd9a8435f2",
+  "45def81e75bb2adb71deaeb035e1de0aa5e11755",
+  "8b420d72c5d8c86bfa4c651281830c8831dfbad9",
+  "ea65e1a98613b58364af1ed30c2e1c9e87ee675a",
+  "4877a38af8ec72e9d363df766b6c4b27bc0e95b1",
+  "f75aef40b76aff2f4772a46f71a0f50a06050b2b",
+]
+"docs/adr/README.md" = [
+  "434eb18269790826038945f3f57d06da31a5ca53",
+  "a5986bd79e455f172bd5683d226e4cd9110f6e04",
+  "29e82440e7b29dbe30b360d6b6bca74a49b4e5ca",
+  "b125805efa1f7d313d284bf8128b41fe6203cd38",
+  "c9b1a3a7721ea1827fbcb8d7cb956e4d2cd43b6a",
+  "461290dca7be8461d2493ecb312ee82a3975d02d",
+  "3b947e38c5bc72125765541c80674519ba37e663",
+  "a3352192e4b25285f0b884bdb4ba15eab6655076",
+  "def2a1de15f326507f1ad73efb2fc4ec2f5f998e",
+  "3441254eea06fdfc7526e252a6d395b18b284bf7",
+  "9d6bb6645437e410f0949af5aa221fb05b681b6e",
+  "0772ede2e0974959f147e2184ff77b94bdd98f5d",
+  "0f3e66ce374033337eacc0ca59e4c2a46a47ddb2",
+  "019e28e7f8cf0704466e115d0fdb474cd1066a13",
+  "2b40ad22a73f77f46efb3718a474b294a7d75c5f",
+  "41c8b7d6c5adf7369fa036485bd695dfc9c49004",
+  "17fbe35a45ba5ac3fdd1daf9cdbf276e300949f3",
+  "bd76afaa8be8191850638e41c022fc33871d640e",
+  "8a7a610a8edb07aa7497e07594d93dda82e2c834",
+  "0e579ab88cd12ffba740599d43313568d61329c4",
+  "2b1308824a7c65a6fb620c7f526deee0b2068645",
+  "4b9c1970777ace717cb761560f37853c997281d6",
+]
+"docs/directories.md" = [
+  "87667f485ba9eac3b66fc2c02d8e9cda090e87e6",
+  "651515a3ba9fc78dbbdd6a9c21db9c6466156c92",
+  "b9f4e84ae36163c86baedb85a05046ddc94f62ec",
+  "dec61dfcfdc9effe5d5c3c87b1d72fd95cb8158b",
+  "7dd928270f637de0f8846df551723707ce84585b",
+  "adbffc6b053491cf6e21c80c5003b0be055a220a",
+  "7f3557066bd15a6aa9c4c70ba2b77a81421d742b",
+  "0014703c06a7e6cb4c3a9a40178e8cef65ab0a7b",
+  "00b913ebb6cccc521f7d78fe2e31db4e507c5d05",
+  "764003d4620ac3a63fc3ffeb73b407ec90e04779",
+  "db21016074162b82247465b30198ff487d57830d",
+  "d0f16d952843eddc70d4528a0de24a0b665bef0b",
+  "a55f214de885c6a76e9213821bd498b1be99d846",
+  "1669b7fc8431027849fa3afd57f251a80b21e31e",
+]
+"docs/harness/overview.md" = [
+  "837c6604a9e76975654fdda3eb4864baa38791c5",
+  "9cb98f081b6c599226b5e93f61738b538990bdc6",
+  "9d90449d805fdbcc17de1e3f0ae06a2c377613c2",
+  "f6887086a63abc317ff388d0fbb83ae1828a340c",
+  "86fbca1d88ce41e7fe220f3d582132c3637d6db3",
+  "ddf9cdbef83cc34d581fa9a08a6c6a7b8526e5f1",
+  "7feeed40b25d3e790bcacefc876fe6fd5107e4fd",
+  "9c3886a2496e035c0fe7b8fcb95c6cfd79abe5d6",
+  "90d0fd7ae63ea06d47d4aa54dba51fdd161ed8ad",
+  "b4a9087c61bb7b6a203f93d7ef68956d0b5bb7e0",
+  "af33362ec762a0f2dad4d98e5e1109b37b2ac5a2",
+  "c1cddb3a8a3d827bd2f9df41039e347364c80c8f",
+  "ddd1171c60475483380d2183a2bb3a73669abf71",
+]
+"log/.gitkeep" = [
+  "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+]
+"tmp/.gitkeep" = [
+  "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+]
+"tsconfig.json" = [
+  "26b1b2aea8000a23b46fcf80cba4757782c0a086",
+  "0d7de36b66e30b82cf030b5a73f76e92a0342d3d",
+  "f26cc67d6edba70e1016a0a684dbd0e87ba78a27",
+  "9057a947ac994d15d3348768768d2f4f3f1ce313",
+]
+
+[history.en]
+".agents/skills/doc-maintenance/SKILL.md" = [
+  "b0e4cd27d9eeba65cc16accb51dc0fcd0b7591a5",
+  "5240c6818c37df3ce7ea7dcbc8f7d549271e5f97",
+  "8de4adb46f050453971c3d31b25b5441e1de97a1",
+]
+".agents/skills/fix-issue/SKILL.md" = [
+  "816185685c72b13cedb9327c6b43f19a3d883ff1",
+  "8e4af958a8dcd6dad81a50f0b33661f1185621eb",
+  "2b4c3b14db4d505fa1d6480035d02374411b6240",
+  "d1fb50c3f2284b004764a52f809bc49984810993",
+  "e4a865dcb1a748e29e77ae5eeb7f57bf31418670",
+  "237d51240ea6887c02fc347215dfce24c2311eba",
+  "df70e401cfa30369baa69ab54a33034d18af63cc",
+  "322de17fa89eaed33c3c3e8f78b71ed47cf38a56",
+  "c03789a6b89d91519c5b935718a77db46518e03d",
+]
+".agents/skills/function-extraction/SKILL.md" = [
+  "509009da2af99ce9ad29977ac37b08a4317b811a",
+]
+".config/agent-harness-cases.toml" = [
+  "24951c807c81b571be090cbf356d876d5120b9ed",
+  "b1aeff0d5f1ac0a4f808de5096f7e0ef4e6453d0",
+  "b7f79b8442f3e627c863282654cd651a3050b5bb",
+]
+".config/agent-harness.toml" = [
+  "3920fbe5c16a9d2d834c610bdc3cd7515bd483a5",
+  "4ed45a229443f45a1c6403ab44566f4b98a0868f",
+  "6f2e0fe2d3f87cd6d3ff7e1fe97e162ed8b437dd",
+  "7042da8e17c7e4deb2248bf95acb099715daaee2",
+  "022645b106905493ee306074b4f26d93d3f4bb0f",
+  "1e49d90cdf8d5f29c069c89d47aef80389cab0d6",
+  "8c5b26024739a53d86ed144eab2f6912f040bd61",
+  "40c43505e6c3d12c2bcd4160f855af8990a7e0ac",
+  "c46a72d4861a42636a1a41b25c8099a0d6b196d0",
+  "758b3b915aba83a73e5ac17b0fedeaf973bc2cd6",
+  "57cb0efd3efd81cfee031d92cfbc589a6c66da4e",
+  "42c9173c2a48f3448596d7ace62d5b07d84e7ed1",
+  "5d7c17a9003bab84cdbfd680936e667d90d15921",
+  "06aa5d7c11fd366d23884e09cd1ff64da0eee3e7",
+  "100e32c7db893ea540b532976fe9e39662ddca03",
+  "fc37387362b7f1f6d350bd65c7e7a21ba0a6daf2",
+  "17399a3e09345f6fac4f363ce9182892fb38399d",
+  "6ddaec473c6faa3be69e828c79a4c8f88dddcfa4",
+  "10dafd76bf305045fbcc5c13ee9ce57a703cf4ba",
+  "039a02ae0d15140ce2c18ab6c44124bbd962d8ce",
+  "a2c86ef5e44e5caafed293c1d6988d4ab7fc7fdb",
+  "c6882860f75ad62a937d64eae21d4b16692a2ed9",
+  "8b4728007abb48d0a5afae00a80e052abb21a4a8",
+  "73b4640c7ce64c399d629909ee8caa834fe2afe2",
+  "c97d77c75bf4decf8c639d9bdaab62c5e8ea4836",
+  "32c8f04e61b63999c537f611529c74843b0acab8",
+  "0de11da36df9839735c61cf4b9fcd126dd63a870",
+  "a8d5b37c3f505812152ff8b2cbd9a591210b94bf",
+  "156693fc64ebae23ce9dc06944f04a39137a7d9a",
+  "909f0913c7c7f28cbb3866d42b94e7d1d6735c3d",
+  "0fbe113ab0fe1ae0ed6811adca9ff7ef66c7571c",
+  "09c477cc822986b6bcf2b2ec55898d10f027f227",
+  "ace53e33e3d2fdbc000e901c9350d476da680ffa",
+  "ffb85ff612973e57392ed9a0fba0bfaa78d4454f",
+  "9621aad0478327602bea233529a1c53252c455b0",
+  "e2a5a911e6e4c60cfef440939f30dbccecb63583",
+  "c9815c09b3858c2a11822c088dd3ebbfdb3a0671",
+  "0123939aac5fb3b39cc4adbc67d38ff63c6c91a3",
+  "cdb117681aedf608c4b5fde5f683c81ecd3fe245",
+  "b03c55a519443bba62850a1eee48677189a45bb8",
+  "c4c8259b3da3d864e70970dbd5d490f242d29ed1",
+  "2689a615471841e40bb62c8bfb6ef56e1135e62b",
+  "6284f31d37a9cb4a8ba261f6704b78951f502e74",
+  "f9432cb74db32521d5cd4ac55d79efa02bce1864",
+  "8bb8ef43f68b886d93062fc26c035f4f2c2d1c1d",
+  "339cbd4000c3b417f7688ab9d34e47c651575007",
+  "0df038ad489ac750edc7764ee74dcf91305a49bd",
+  "4b942fbecdd94dbb1e8d9e452c967f7f0c3e9c4b",
+  "622c9a936ec8c447e1d5202aeed39f63565d058c",
+  "50a676da048a0b2d24b7582d8e7f881f6e1464df",
+  "79c3ee83ba78e9bfe81e173028f11ce7a6e6c0fd",
+  "d76e3958be3afae4478ae45968632912c0ad9f97",
+  "0ec4aac9e070e556d012de6b3edf0457dad8321d",
+  "490c0fe8cf06b60c3bdc5baa0a92f49d9a512c9d",
+  "181e6baf6875ace2112e9b2e3c7a85dce09348ea",
+  "4e60fdfbae0339b0e173acb634cb4fab764d0e44",
+  "9fb20dac114ec19f51c0a5ade01946a8703fe103",
+  "7b51774b56cb799db6f40a502d4a9ade5feff2ef",
+  "40e8b64eb7171fe7bf69485e04ad0612e44c1c2a",
+  "1c7fb92d8222153a58422e99ab901060f0244bec",
+  "801420bec84042676c47b7e9062d2f1ae5de06f9",
+  "7b20f3eb2d9964c5e605611377ca2e6b910c0042",
+  "9a4cdbbec62041859cd270fa6dc45a898bd97ec7",
+  "02efc583b969f9217c25d25cd6d11f5bacaafdd9",
+  "2dbb4c80414d3a6c5996024d1dc5cd630f306993",
+  "88a534a1dc022bb3fa206f5d28a2e55e9f061b0a",
+  "150090e26fe5ef60150bd423e904dc1c8b94e6de",
+  "12924c65eadcdedaccf67fd2d4332e9b8cb0e251",
+]
+".config/eslint.config.mjs" = [
+  "0430054b64a09773ef273bb01e74d0472c0fb6b1",
+  "f73ba5144c1eff06affdd093580c40c49f7bcb03",
+  "6db6d0e6de854ac59277a2f362c58a7d934108c7",
+]
+".config/prettierignore" = [
+  "d50500d90e6d3a78d26da6c0ae43d96eb22fda3e",
+]
+".gitignore" = [
+  "18c9955785b5ccd476bca75ef84ebd332b91b0da",
+  "c6602e046e11961fb0b3b395ebc9338fcce1adf6",
+  "05ee6c00fff838f5720d93edaa5a26fbe2ecd771",
+  "376617b070dc27557e3ebbf5f4d94119a0f0822f",
+]
+"AGENTS.md" = [
+  "bd54a2068d5aba8888b0e8790a899a54791a56b7",
+  "55322d62d91e42b1752299741e5cc7e308a75126",
+  "b6a5439a02490572e56fd4843558c26b1cb6862c",
+  "ddaa58e690de9769b199b8b9fd16bce31ead6b90",
+  "b3bbc1505bd365123937283914dd9ddc63f24626",
+  "4ec42c7f2d24e158ff46e6baf0f90bf67d575bac",
+  "0769ffe30722194096dd4511baba92d0082ae878",
+  "1554624755034da535654a02cf79391ff90ff9ed",
+  "b4d16a574d0942dc54887de8fdcdcd1d988b475f",
+  "6601e378bbed0516f3fe23c6ffc4958d1bd11a19",
+  "2a8c2802dc6bc0bf6e8d301a7bc8bb357c6c3370",
+  "e3b83af1385b4e086b33259435c2ce50f881ea80",
+  "3741be07d8119d982534318aff47f0daa8728cea",
+  "15849cb7409c450a098aabc1f303d3c10eefd7f3",
+  "3c44f863c68b593aab4403338e27d799e5b8b95d",
+  "67bfb1dacb778011e6bd057cba39aed0b3649d7a",
+  "e55ffb49b41bdce3c2f37374498406940a3271c2",
+  "af333a3a42dcdbc57dd25a0dbd80e1ae8c87ca5a",
+  "6e9e83e43bed68ad4eb872065f20875a89426379",
+  "b21b64931eef2f174645675ee0a567634c24a8ae",
+]
+"README.md" = [
+  "8dce08ca189dedb9532c8a535d2df2ecf7427c12",
+  "36bfff71c71e4ad1dec7228bab8b95f1880a5ee5",
+  "10a36b96cad943a8fc8324cc673a80fdd48562b6",
+  "14cc09f603eda22a5fc483692401e6d1b9ad2ffe",
+  "f13776a35f414dfd24e3b43d4f09afe502286b57",
+  "df331ed8d29096fa22805a25208bead41085b4b3",
+  "1469da11da0d7cec638345ab74aefb1d2199999e",
+  "94b42bd1dd0893fd2b5176370eb58a33d964b840",
+  "9da5b0b2a530307fbc5909d8049e821ef70badd9",
+  "b4ee9031e3ddbb8dcf76185abf6cea3e52076aad",
+  "08328f9f0ad5ae0c14ca60d8a35cf96606113f5a",
+  "1a28d2f2fef9322706462a086edeb5b94d043621",
+  "cfa80cf6134c3b76453c8ee3d5c8fee48edccd28",
+  "1dcb87fefa718ff03dd24e802cc4c7851e42ae34",
+  "b2fd866c5dc9de847f2e226f38ce3711eed5b2f4",
+  "90dca962fd204f478b45147c5682b551911253fc",
+  "4f77602ff6cb31c0d161ae10239787a370bcc651",
+  "e63ca6309d0baa6fbea5e7ea6cf45c52afde94dd",
+  "8687e16cacea8f93130babbff79b9d85a49522e5",
+  "55730f568eb031d1010e8ed5ced7769d9aa05e42",
+  "1f8c6fa77e8fc89d49aa0d024960632b7e61494f",
+]
+"bunfig.toml" = [
+  "5bdd5ffed788cd8193250945b15f80defb7bcb92",
+]
+"docs/adr/0001-agents-md-points-to-harness-headings.md" = [
+  "fe895e2dd8f37cbc51774f81596f39a4cd7f71d3",
+  "db180f09062b6d149c1653e7552ff759acaebd3d",
+  "ef51934ba8ac606df71c3088a19321cf5d7cd15a",
+  "984e06ca656ad59cacb2928dc284aa8c7c7be836",
+]
+"docs/adr/0002-permissions-live-in-the-project.md" = [
+  "5955a7e9eca4684c57a51c27cc98794c0227b6c8",
+  "b6d80f8a8fc6f61079f421d7edb38e14d76adc0c",
+  "80cbfc66ef88bac85f31e1999cada2066db5250d",
+  "d276ff3e6b1c9c81c922bbd91b79174d9ce4fd4e",
+]
+"docs/adr/README.md" = [
+  "36f3281fa5f1922d8e950579589398554a858cbc",
+  "00cdd596245f88e5d8d2a4e305dc16a5707aef44",
+]
+"docs/directories.md" = [
+  "f65664069d14145f7f2a50c72e42f844c3091dff",
+]
+"docs/harness/overview.md" = [
+  "a48899667d39f6dceb88d8e31dd60fa012198a4d",
+  "2b9addb9ca39b283d8ddefa002e2d95be7962aff",
+  "023be4efa035c98f243094a80e3255d574fccb9f",
+  "4a918211093f383853e5e3fe21cbda1219e9cb76",
+  "48b930d0dd5c5a582b6b16a0dbd154a386557e84",
+  "e52c6bed993976d5adfbda104e4ce3489fb423ad",
+  "0cef9caaef5545624d8f17e9d741e9a403d2f67d",
+  "09ba487acf56687500d3e9371f10f86f0ad69189",
+  "03b34d535c1b0c21702046e3c55b57c0e7e9902a",
+  "5a35f140e67abbeaf3d92e11ec41a7173977ce9b",
+  "7adcc4ce861afb021666e67db8e9e886b5462063",
+  "7b0c9253f298583b59b3bfc36ae376b5ada7ed2d",
+]
+"tsconfig.json" = [
+  "0ba1de05f1292a0290dd27d5d3296391873e35e0",
+  "af3d3379e09268e959d0e5af82da4219f8a10ef5",
+]

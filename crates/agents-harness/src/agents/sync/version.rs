@@ -1,0 +1,103 @@
+//! The side of the pinned version: handing over to the sync of that version, and refusing to deliver the bundle of another
+//! version.
+
+use std::path::Path;
+
+use crate::agents::{pinned, template};
+use crate::{msg, pin};
+
+/// If the executable in the pinned version's location differs from the executable that is running now, hand over to that
+/// sync (→ docs/decisions/sync.md#sync---to-は固定したバージョンのコードで届け直す). Returns the exit
+/// code of that sync, or None if it did not hand over.
+///
+/// This is so that the files of the pinned version are delivered by the code of that version. Whether they are the same is
+/// decided by comparing the executable in the location with the running executable, not by the version string
+/// (`pin::exe::runs_from`). `version` is the pinned version just written. The hand-over target is launched as a child process
+/// (stdin and stdout are inherited) with PYTHONPATH removed (→
+/// docs/decisions/sync.md#起動する-package-から呼び出し元の-pythonpath-を外す). Called by sync --to and init.
+pub fn handover(root: &Path, version: &str) -> Option<i32> {
+    let place = match pin::mise::where_place(root, version) {
+        Ok(place) => place,
+        Err(why) => {
+            eprintln!(
+                "{}",
+                msg!(
+                    "sync.no_pinned_place",
+                    "固定したバージョンの置き場を引けない（{why}）。いま起動している package のファイルで届ける",
+                    why = why
+                )
+            );
+            return None;
+        }
+    };
+    if pin::exe::runs_from(&place) {
+        return None;
+    }
+    let launched = pinned::launch(root, &place, &["sync"], |name| {
+        msg!(
+            "sync.handover",
+            "固定したバージョン（{name}）の sync で、届けるファイルと配線を合わせる",
+            name = name
+        )
+    });
+    let exe = launched.exe;
+    match launched.status {
+        Ok(status) => Some(status.code().unwrap_or(1)),
+        Err(err) => {
+            eprintln!(
+                "{}",
+                msg!(
+                    "sync.handover_failed",
+                    "固定したバージョンの sync を起動できない: {why}",
+                    why = crate::reasons::os_error(&err, &exe)
+                )
+            );
+            Some(1)
+        }
+    }
+}
+
+/// If the running version differs from the version pinned in conf.d, print the reason and the fix, and stop (→
+/// docs/decisions/sync.md#素の-sync-は固定したバージョンと違う実行ファイルでは何も書かず止める). Returns the exit
+/// code (2) when it stopped. It stops even with `--check`.
+///
+/// Delivering the bundle of a different version makes the next sync --check, run through the pinned version's bootstrap,
+/// report that difference (the form of running an executable newer than the pin directly in a derived clone). Versions are
+/// normalized with `pin::version::tag_form` before comparing. A clone without a pin (no conf.d, or an empty version line) is
+/// not checked.
+///
+/// Even if the version string in conf.d differs, it passes when the executable in the pinned version's location (the one the
+/// bootstrap launches; the location is looked up by giving the conf.d version explicitly, as the bootstrap does) reports the
+/// running version (`pin::exe::place_version`; if the running executable is the one in that location, it passes without
+/// launching). What gets delivered is then the same bundle as when delivering through the bootstrap. In production the
+/// version in the location matches the tag, so the result is the same as the string comparison. The decision table puts one
+/// build in a location of a fake version to test the hand-over of init and `sync --to`, and a build that reports a different
+/// version cannot be made, so a string-only comparison would stop that hand-over. Checking only whether it is the executable
+/// in the location (`pin::exe::runs_from`) is not enough because the harness-only `--package-dir` places in the location an sh
+/// that hands over to the built executable by exec (after the exec, the running executable is no longer the one in the
+/// location). The form is a decision of the Organizer (2026-10-04). mise and the executable in the location are launched
+/// only when the strings differ. The `--to` path is not checked (the sync it hands over to passes through here, and the
+/// route where the executable in the location delivers on the spot needs no check).
+pub(super) fn refuse_other_version(root: &Path) -> Option<i32> {
+    let fixed = pin::version::tag_form(&pin::files::read_version(root).filter(|fixed| !fixed.is_empty())?);
+    let running = template::source::running_version();
+    let placed_running = || {
+        pin::mise::where_place(root, "")
+            .is_ok_and(|place| pin::version::tag_form(&pin::exe::place_version(&place)) == running)
+    };
+    if fixed == running || placed_running() {
+        return None;
+    }
+    eprintln!(
+        "{}",
+        msg!(
+            "sync.version_mismatch",
+            "いま起動しているバージョン（{running}）が固定したバージョン（{fixed}）と違うので、何も書かない（違うバージョンの同梱を届けると、固定したバージョンの \
+             sync --check が差を出す）。固定したバージョンで届けるなら harness sync --to {fixed}、いま起動しているバージョンにバージョンアップするなら \
+             harness sync --to {running} を打つ",
+            running = running,
+            fixed = fixed
+        )
+    );
+    Some(2)
+}

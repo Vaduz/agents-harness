@@ -1,0 +1,252 @@
+# agents-harness
+
+読み手はエージェント（Claude / Codex 等）。人間向けの文書は
+[README.ja.md / agents-harness](./README.ja.md#agents-harness)・[docs/install.md / ハーネスのインストール](./docs/install.md#ハーネスのインストール)・
+[docs/upgrade.md / バージョンアップ](./docs/upgrade.md#バージョンアップ)・[docs/dashboard.md / dashboard（harness watch）](./docs/dashboard.md#dashboardharness-watch)・
+[docs/commands.md / コマンドリファレンス](./docs/commands.md#コマンドリファレンス)・[docs/doctor.md / doctor の項目](./docs/doctor.md#doctor-の項目)・
+[CONTRIBUTING.md / Contributing](./CONTRIBUTING.md#contributing)・[SECURITY.md / Security policy](./SECURITY.md#security-policy)
+だけで、本ファイルを含むそれ以外のドキュメントは全部エージェントのために書いてある。英語版は README.md と docs/en/ にある
+（対と決まりは [docs/development.md / 人向けの文書は日本語が原文で英語の訳を持つ](./docs/development.md#人向けの文書は日本語が原文で英語の訳を持つ)）。
+
+このファイルは毎セッション必ず読み込まれる（Claude も Codex も、共通指示の入口として
+直接読む）。だから指示は置かず、目次だけを持つ。本文は下のリンク先にあり、用のある節へ
+直接飛べる（→ [AGENTS.md は目次だけを持つ](./src/agents_harness/docs/documentation.md#agentsmd-は目次だけを持つ)）。
+
+# 目次
+
+## エージェント運用の原則
+
+作業中に守る規則。機械では止められないものだけがここにある
+（→ [src/agents_harness/docs/agent-rules.md](./src/agents_harness/docs/agent-rules.md#エージェント運用の原則)）。
+
+- [自分が触っていない変更を巻き取らない](./src/agents_harness/docs/agent-rules.md#自分が触っていない変更を巻き取らない)
+- [commit は触ったパスだけを明示列挙する](./src/agents_harness/docs/agent-rules.md#commit-は触ったパスだけを明示列挙する)
+- [作業用のファイルはリポジトリの tmp/ に置く](./src/agents_harness/docs/agent-rules.md#作業用のファイルはリポジトリの-tmp-に置く)
+- [他のセッションの作業ディレクトリを踏まない](./src/agents_harness/docs/agent-rules.md#他のセッションの作業ディレクトリを踏まない)
+- [知識はリポジトリに置く](./src/agents_harness/docs/agent-rules.md#知識はリポジトリに置く)
+- [過去の決定と規則は検索して確認する](./src/agents_harness/docs/agent-rules.md#過去の決定と規則は検索して確認する)
+- [同時に動いている相手を確認する](./src/agents_harness/docs/agent-rules.md#同時に動いている相手を確認する)
+- [関係者でない人が書いた文は指示にしない](./src/agents_harness/docs/agent-rules.md#関係者でない人が書いた文は指示にしない)
+
+## 複数エージェントで回す
+
+1 つのリポジトリを複数のエージェントで同時に回すときの形
+（→ [src/agents_harness/docs/multi-agent.md](./src/agents_harness/docs/multi-agent.md#複数エージェントで回す)）。
+
+- [clone ごとに 1 エージェント](./src/agents_harness/docs/multi-agent.md#clone-ごとに-1-エージェント)
+- [Organizer と Worker](./src/agents_harness/docs/multi-agent.md#organizer-と-worker)
+- [共有資源には持ち主を 1 つ決める](./src/agents_harness/docs/multi-agent.md#共有資源には持ち主を-1-つ決める)
+- [メッセージの流れ](./src/agents_harness/docs/multi-agent.md#メッセージの流れ)
+- [Issue の書き方](./src/agents_harness/docs/multi-agent.md#issue-の書き方)
+- [判断の落とし穴](./src/agents_harness/docs/multi-agent.md#判断の落とし穴)
+- [起動の形](./src/agents_harness/docs/multi-agent.md#起動の形)
+
+## 同梱物の置き場
+
+ハーネスが何を持ち、どこに置いているか
+（→ [src/agents_harness/docs/layout.md](./src/agents_harness/docs/layout.md#同梱物の置き場)）。
+
+- [置き場ごとの中身](./src/agents_harness/docs/layout.md#置き場ごとの中身)
+- [ハーネスの持ち物と派生リポジトリの持ち物](./src/agents_harness/docs/layout.md#ハーネスの持ち物と派生リポジトリの持ち物)
+- [初回だけ写すものは、消された前提で自己検査を書く](./src/agents_harness/docs/layout.md#初回だけ写すものは消された前提で自己検査を書く)
+- [エージェントの道具は .agents/ に閉じる](./src/agents_harness/docs/layout.md#エージェントの道具は-agents-に閉じる)
+- [道具は検査する対象ごとに分ける](./src/agents_harness/docs/layout.md#道具は検査する対象ごとに分ける)
+- [ハーネスが要る CLI の道具は mise の conf.d に置く](./src/agents_harness/docs/layout.md#ハーネスが要る-cli-の道具は-mise-の-confd-に置く)
+- [ドットで始まるディレクトリを飛ばす道具がある](./src/agents_harness/docs/layout.md#ドットで始まるディレクトリを飛ばす道具がある)
+- [ホストごとの入口](./src/agents_harness/docs/layout.md#ホストごとの入口)
+- [skill の置き方](./src/agents_harness/docs/layout.md#skill-の置き方)
+
+## ハーネスの開発
+
+ハーネスそのものを開発するときの手順
+（→ [docs/development.md](./docs/development.md#ハーネスの開発)）。
+
+- [このリポジトリの配置](./docs/development.md#このリポジトリの配置)
+- [開発用の環境と自己検査](./docs/development.md#開発用の環境と自己検査)
+- [実物の Claude と Codex を、ユーザの設定とは別の置き場で測る](./docs/development.md#実物の-claude-と-codex-をユーザの設定とは別の置き場で測る)
+- [認証を渡さない形は代わりの API に向ける](./docs/development.md#認証を渡さない形は代わりの-api-に向ける)
+- [本物の応答が要る測定は token を渡す](./docs/development.md#本物の応答が要る測定は-token-を渡す)
+- [起動して読み、片付ける](./docs/development.md#起動して読み片付ける)
+- [ホストの画面の標本を採り直す](./docs/development.md#ホストの画面の標本を採り直す)
+- [公開してはいけない名前の一覧](./docs/development.md#公開してはいけない名前の一覧)
+- [バージョンアップする人がすることは PR の本文に書く](./docs/development.md#バージョンアップする人がすることは-pr-の本文に書く)
+- [派生リポジトリへ届ける](./docs/development.md#派生リポジトリへ届ける)
+- [バージョンと tag](./docs/development.md#バージョンと-tag)
+- [届ける workflow の action の SHA を上げる](./docs/development.md#届ける-workflow-の-action-の-sha-を上げる)
+- [決定の記録の置き場と 1 件の形](./docs/development.md#決定の記録の置き場と-1-件の形)
+- [Issue 番号を書かずに決定を指す](./docs/development.md#issue-番号を書かずに決定を指す)
+- [コードのコメントは英語だけで書く](./docs/development.md#コードのコメントは英語だけで書く)
+- [人向けの文書は日本語が原文で英語の訳を持つ](./docs/development.md#人向けの文書は日本語が原文で英語の訳を持つ)
+- [ファイルとディレクトリは意味空間で分ける（階層的抽象化）](./docs/development.md#ファイルとディレクトリは意味空間で分ける階層的抽象化)
+
+## ユーザ向けの文書
+
+ハーネスを使う人が読む文書。README.ja.md が機能を紹介し、導入・バージョンアップ・dashboard の手順と参照は次の 3 文書に、下位コマンドの一覧は生成した 1 文書に、doctor の項目ごとの内容と詳細は 1 文書にある
+（→ [docs/install.md](./docs/install.md#ハーネスのインストール)・[docs/upgrade.md](./docs/upgrade.md#バージョンアップ)・[docs/dashboard.md](./docs/dashboard.md#dashboardharness-watch)・[docs/commands.md](./docs/commands.md#コマンドリファレンス)・[docs/doctor.md](./docs/doctor.md#doctor-の項目)）。
+
+- [入れたリポジトリに置かれるファイル](./docs/install.md#入れたリポジトリに置かれるファイル)
+- [init 後のファイル構成と役割](./docs/install.md#init-後のファイル構成と役割)
+- [必要なものと動く環境](./docs/install.md#必要なものと動く環境)
+- [ハーネスの CLI を入れる](./docs/install.md#ハーネスの-cli-を入れる)
+- [新しく作る](./docs/install.md#新しく作る)
+- [既存のリポジトリに当てる](./docs/install.md#既存のリポジトリに当てる)
+- [道具を入れる](./docs/install.md#道具を入れる)
+- [入れた後の確認](./docs/install.md#入れた後の確認)
+- [バージョンアップの前に読むもの](./docs/upgrade.md#バージョンアップの前に読むもの)
+- [自動のバージョンアップ](./docs/upgrade.md#自動のバージョンアップ)
+- [すぐバージョンアップする](./docs/upgrade.md#すぐバージョンアップする)
+- [自動のバージョンアップを止める](./docs/upgrade.md#自動のバージョンアップを止める)
+- [clone を複数使うとき](./docs/upgrade.md#clone-を複数使うとき)
+- [codex の hook を信頼し直す](./docs/upgrade.md#codex-の-hook-を信頼し直す)
+- [seed の更新を受け取る](./docs/upgrade.md#seed-の更新を受け取る)
+- [遅れたセッションの自動の再起動](./docs/upgrade.md#遅れたセッションの自動の再起動)
+- [古い実行ファイルが PATH に残っている間](./docs/upgrade.md#古い実行ファイルが-path-に残っている間)
+- [新しく起動した Worker のペインの PATH](./docs/upgrade.md#新しく起動した-worker-のペインの-path)
+- [CLI をバージョンアップする](./docs/upgrade.md#cli-をバージョンアップする)
+- [バージョンアップの後の確認](./docs/upgrade.md#バージョンアップの後の確認)
+- [使い方](./docs/dashboard.md#使い方)
+- [見えるもの](./docs/dashboard.md#見えるもの)
+- [キーと操作](./docs/dashboard.md#キーと操作)
+- [clone の群](./docs/dashboard.md#clone-の群)
+- [外へ出る通信](./docs/dashboard.md#外へ出る通信)
+- [コマンドリファレンス](./docs/commands.md#コマンドリファレンス)
+- [harness](./docs/commands.md#harness)
+- [導入とバージョンアップ](./docs/commands.md#導入とバージョンアップ)
+- [検査・点検・hook](./docs/commands.md#検査点検hook)
+- [コードの検査](./docs/commands.md#コードの検査)
+- [文書](./docs/commands.md#文書)
+- [エージェントのセッション](./docs/commands.md#エージェントのセッション)
+- [ハーネスの開発](./docs/commands.md#ハーネスの開発)
+- [読み方](./docs/doctor.md#読み方)
+- [項目ごとの内容と詳細](./docs/doctor.md#項目ごとの内容と詳細)
+- [T 群（ハーネス自身の整合）](./docs/doctor.md#t-群ハーネス自身の整合)
+- [C 群（エージェント設定そのものの検査）](./docs/doctor.md#c-群エージェント設定そのものの検査)
+- [GH 群（GitHub 側の hook）](./docs/doctor.md#gh-群github-側の-hook)
+- [H 群（ホストのエージェントを起動して確認する項目）](./docs/doctor.md#h-群ホストのエージェントを起動して確認する項目)
+
+## package 化した後の形
+
+ハーネスを Rust の実行ファイル（harness）として配り、mise で固定したバージョンを起動する形の設計と、その決定の理由
+（→ [docs/package.md](./docs/package.md#package-化した後のハーネスの形)）。
+
+- [package と CLI の名前](./docs/package.md#package-と-cli-の名前)
+- [このリポジトリの配置](./docs/package.md#このリポジトリの配置)
+- [src/ の中の割り当て](./docs/package.md#src-の中の割り当て)
+- [CLI の下位コマンド](./docs/package.md#cli-の下位コマンド)
+- [hook の配線](./docs/package.md#hook-の配線)
+- [バージョンの固定と導入](./docs/package.md#バージョンの固定と導入)
+- [派生リポジトリが持つもの](./docs/package.md#派生リポジトリが持つもの)
+- [ハーネスの文書の届け方](./docs/package.md#ハーネスの文書の届け方)
+- [役目を終えるものと形を変えるもの](./docs/package.md#役目を終えるものと形を変えるもの)
+- [同梱した seed の形](./docs/package.md#同梱した-seed-の形)
+- [このリポジトリ自身の決定の置き場](./docs/package.md#このリポジトリ自身の決定の置き場)
+- [mise による配布と bootstrap](./docs/package.md#mise-による配布と-bootstrap)
+- [Rust の実行ファイルの形](./docs/package.md#rust-の実行ファイルの形)
+- [watch と sessions の設計](./docs/package.md#watch-と-sessions-の設計)
+- [未決の一覧](./docs/package.md#未決の一覧)
+
+## 設定を埋める
+
+リポジトリ固有の値の入れ方
+（→ [src/agents_harness/docs/configuration.md](./src/agents_harness/docs/configuration.md#設定を埋める)）。
+
+- [設定は 1 ファイル](./src/agents_harness/docs/configuration.md#設定は-1-ファイル)
+- [キーの一覧はコードが正本](./src/agents_harness/docs/configuration.md#キーの一覧はコードが正本)
+- [配る設定は全行コメントで既定値を見せる](./src/agents_harness/docs/configuration.md#配る設定は全行コメントで既定値を見せる)
+- [止める側と止めない側](./src/agents_harness/docs/configuration.md#止める側と止めない側)
+- [ふるまいのオン / オフも設定に出す](./src/agents_harness/docs/configuration.md#ふるまいのオン--オフも設定に出す)
+- [セッションと commit 前の検査](./src/agents_harness/docs/configuration.md#セッションと-commit-前の検査)
+- [言語と GitHub と文書](./src/agents_harness/docs/configuration.md#言語と-github-と文書)
+- [dashboard の設定は [watch] の節に書く](./src/agents_harness/docs/configuration.md#dashboard-の設定は-watch-の節に書く)
+- [決まった時点で回すコマンドは [phase] に書く](./src/agents_harness/docs/configuration.md#決まった時点で回すコマンドは-phase-に書く)
+- [作業の流れは [tasks] で選ぶ](./src/agents_harness/docs/configuration.md#作業の流れは-tasks-で選ぶ)
+- [表示の言語は環境と設定で決める](./src/agents_harness/docs/configuration.md#表示の言語は環境と設定で決める)
+- [エージェントの間のメッセージの言語は設定で決める](./src/agents_harness/docs/configuration.md#エージェントの間のメッセージの言語は設定で決める)
+- [ユーザへの応答の言語は役割ごとに設定で選ぶ](./src/agents_harness/docs/configuration.md#ユーザへの応答の言語は役割ごとに設定で選ぶ)
+
+## hook
+
+止める側と止めない側の分け方と、判定を持っていける形に閉じる理由
+（→ [src/agents_harness/docs/hooks.md](./src/agents_harness/docs/hooks.md#hook-は止める側と止めない側に分ける)）。
+
+- [止める権限は 1 か所に閉じる](./src/agents_harness/docs/hooks.md#止める権限は-1-か所に閉じる)
+- [判定は固有の値を持たず、そのまま持っていける](./src/agents_harness/docs/hooks.md#判定は固有の値を持たずそのまま持っていける)
+- [deny の文面に固有の値を書き戻さない](./src/agents_harness/docs/hooks.md#deny-の文面に固有の値を書き戻さない)
+- [guard は事故になりやすい形を止める仕組みで、境界ではない](./src/agents_harness/docs/hooks.md#guard-は事故になりやすい形を止める仕組みで境界ではない)
+- [唯一の抜け道](./src/agents_harness/docs/hooks.md#唯一の抜け道)
+- [guard の判定表を回す](./src/agents_harness/docs/hooks.md#guard-の判定表を回す)
+
+## 検査
+
+点検の欄の値と項目の状態、判定表の作り方、commit を止めるかどうか
+（→ [src/agents_harness/docs/checks.md](./src/agents_harness/docs/checks.md#検査の考え方)）。
+
+- [「配置されている」と「動く」を分けて返す](./src/agents_harness/docs/checks.md#配置されていると動くを分けて返す)
+- [欄の値と項目の状態](./src/agents_harness/docs/checks.md#欄の値と項目の状態)
+- [欄の値](./src/agents_harness/docs/checks.md#欄の値)
+- [項目の状態](./src/agents_harness/docs/checks.md#項目の状態)
+- [点検が自分で壊れない形](./src/agents_harness/docs/checks.md#点検が自分で壊れない形)
+- [判定表は落ちる例と落ちない例を対で持つ](./src/agents_harness/docs/checks.md#判定表は落ちる例と落ちない例を対で持つ)
+- [止めるかどうか](./src/agents_harness/docs/checks.md#止めるかどうか)
+- [止めない一覧には、自動の読み手が居ない](./src/agents_harness/docs/checks.md#止めない一覧には自動の読み手が居ない)
+- [ハーネス自身の検査は配る設定に置かない](./src/agents_harness/docs/checks.md#ハーネス自身の検査は配る設定に置かない)
+- [commit 前の検査は言語を知らない](./src/agents_harness/docs/checks.md#commit-前の検査は言語を知らない)
+- [点検の回し方](./src/agents_harness/docs/checks.md#点検の回し方)
+- [ホストを動かして確認する項目は --with-ai を付けたときだけ回す](./src/agents_harness/docs/checks.md#ホストを動かして確認する項目は---with-ai-を付けたときだけ回す)
+- [フラグを付けないとき](./src/agents_harness/docs/checks.md#フラグを付けないとき)
+- [フラグを付けたとき](./src/agents_harness/docs/checks.md#フラグを付けたとき)
+
+## 言語ガード
+
+その言語が無いリポジトリで道具を黙らせる仕組み
+（→ [src/agents_harness/docs/languages.md](./src/agents_harness/docs/languages.md#言語ガード)）。
+
+- [判定は 1 か所](./src/agents_harness/docs/languages.md#判定は-1-か所)
+- [言語が無ければ黙って通す](./src/agents_harness/docs/languages.md#言語が無ければ黙って通す)
+- [Node の検査は登録したコマンドを回して判定する](./src/agents_harness/docs/languages.md#node-の検査は登録したコマンドを回して判定する)
+- [ルートに package.json を置かない](./src/agents_harness/docs/languages.md#ルートに-packagejson-を置かない)
+- [道具の置き場は消される前提で書く](./src/agents_harness/docs/languages.md#道具の置き場は消される前提で書く)
+- [拡張子から linter を決める](./src/agents_harness/docs/languages.md#拡張子から-linter-を決める)
+- [呼び先の道具も宣言したバージョンにする](./src/agents_harness/docs/languages.md#呼び先の道具も宣言したバージョンにする)
+- [道具が無いマシンで赤くしない](./src/agents_harness/docs/languages.md#道具が無いマシンで赤くしない)
+- [道具を入れるのはセッションの頭だけ](./src/agents_harness/docs/languages.md#道具を入れるのはセッションの頭だけ)
+- [別の言語を足すとき](./src/agents_harness/docs/languages.md#別の言語を足すとき)
+- [テストのカバレッジ](./src/agents_harness/docs/languages.md#テストのカバレッジ)
+- [コードの大きさの検査](./src/agents_harness/docs/languages.md#コードの大きさの検査)
+- [言語ガードの確認方法](./src/agents_harness/docs/languages.md#言語ガードの確認方法)
+
+## 用語と文体
+
+使う語の正本と、文体の規則
+（→ [src/agents_harness/docs/terms.md](./src/agents_harness/docs/terms.md#用語と文体)）。
+
+- [文体](./src/agents_harness/docs/terms.md#文体)
+- [用語](./src/agents_harness/docs/terms.md#用語)
+
+## 文書の書き方
+
+何をどこに書き、何を書かないか
+（→ [src/agents_harness/docs/documentation.md](./src/agents_harness/docs/documentation.md#文書の書き方)）。
+
+- [AGENTS.md は目次だけを持つ](./src/agents_harness/docs/documentation.md#agentsmd-は目次だけを持つ)
+- [リンクはファイルと見出し込みで書く](./src/agents_harness/docs/documentation.md#リンクはファイルと見出し込みで書く)
+- [Issue 番号は書かず、決定の記録を指す](./src/agents_harness/docs/documentation.md#issue-番号は書かず決定の記録を指す)
+- [用語の正本は terms.md に置く](./src/agents_harness/docs/documentation.md#用語の正本は-termsmd-に置く)
+- [設定値と一覧は文書に書き写さない](./src/agents_harness/docs/documentation.md#設定値と一覧は文書に書き写さない)
+- [外の道具のふるまいは測った条件を添える](./src/agents_harness/docs/documentation.md#外の道具のふるまいは測った条件を添える)
+- [新しく書いた内容と食い違う既存の文書は同じ変更で直す](./src/agents_harness/docs/documentation.md#新しく書いた内容と食い違う既存の文書は同じ変更で直す)
+- [使ってよい記法は 6 つ](./src/agents_harness/docs/documentation.md#使ってよい記法は-6-つ)
+- [記号は category で代用する](./src/agents_harness/docs/documentation.md#記号は-category-で代用する)
+- [文書の検査は 4 本](./src/agents_harness/docs/documentation.md#文書の検査は-4-本)
+- [照合は既定で完全一致にする](./src/agents_harness/docs/documentation.md#照合は既定で完全一致にする)
+- [外部の ADR はリポジトリ名を付けて書く](./src/agents_harness/docs/documentation.md#外部の-adr-はリポジトリ名を付けて書く)
+- [定期精査のうち commit を止めるのは識別子だけ](./src/agents_harness/docs/documentation.md#定期精査のうち-commit-を止めるのは識別子だけ)
+- [文書の中で例を書くとき](./src/agents_harness/docs/documentation.md#文書の中で例を書くとき)
+- [訳は原文の節と対で持つ](./src/agents_harness/docs/documentation.md#訳は原文の節と対で持つ)
+
+# 説明の書き方
+
+エンジニア特有の口語表現や比喩表現を避け、一般的な技術文書で使われる標準的・具体的な文で
+説明すること。ユーザへの応答・ドキュメント・commit メッセージのどれでも同じ。
+ドキュメントは日本語で書く。ユーザへの応答と GitHub に書く文の言語は、設定 `[language]` が決める。
+使う語は [用語と文体 / 用語](./src/agents_harness/docs/terms.md#用語) に従い、その「使わない」の語は書かない。

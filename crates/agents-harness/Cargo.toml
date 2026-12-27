@@ -1,0 +1,83 @@
+# The harness binary (→ docs/package.md#rust-の実行ファイルの形).
+#
+# version is the name of the tag to be pushed with the v removed (release-check compares them). The dependencies are only those for bundling and reading TOML, JSON,
+# regular expressions, and the OS calls and HTTPS of watch (→ docs/package.md#watch-と-sessions-の設計); add what
+# becomes necessary.
+[package]
+name = "agents-harness"
+version = "2.55.0"
+edition = "2024"
+publish = false
+description = "Claude Code と Codex のためのエージェントのハーネス"
+license = "Apache-2.0"
+repository = "https://github.com/Vaduz/agents-harness"
+
+# The CLI name is harness (the user's decision, 2026-10-01 → docs/decisions/architecture.md#cli-の名前は-harness-にするpackage-名confd-の名前は-agents-harness-のまま). The crate name, the conf.d tool name and the repository name
+# stay agents-harness.
+[[bin]]
+name = "harness"
+path = "src/main.rs"
+
+[dependencies]
+include_dir = "0.7"
+# TOML tables keep the order written (preserve_order → docs/decisions/config.md#設定の-toml-の表は書いた順で持つ). indexmap is already in the lock.
+toml = { version = "1", features = ["preserve_order"] }
+# JSON (the output of hidden subcommands and the input and output of hooks), because the standard library has no JSON (→ docs/decisions/architecture.md#rust-の依存は-serde_json-と-regex-だけを足す).
+serde_json = "1"
+# Regular expressions (rewriting names in delivered .md files, removing ANSI, document checks), because the standard library has none (the same record).
+regex = "1"
+# OS calls (liveness signals, termios raw mode, terminal size, setsid), because the standard library lacks them
+# (→ docs/decisions/architecture.md#watch-の依存は-libc-と-https-の-crate-を足す).
+libc = "0.2"
+# HTTPS spoken inside the process (so that the quota token is written neither in argv nor in a file). The TLS implementation is rustls, the crypto is ring, and the trusted
+# certificates are those bundled in webpki-roots (not depending on the machine's certificate store). Limited to a combination with which the Release targets
+# (TARGETS in crates/agents-harness/src/devtools/release_assets.rs) can be built with cargo-zigbuild (the same record; the four in the record are the number at the time of measurement). Default features are off, and no layers for gzip or other than plain text are added.
+# The ureq feature `rustls` brings in aws-lc-rs since 3.6.0, so it is not used; `rustls-no-provider`, which has no crypto, is combined with `ring` of the direct rustls dependency.
+# watch/io/http.rs passes the provider per request.
+ureq = { version = "3", default-features = false, features = ["rustls-no-provider", "rustls-webpki-roots"] }
+# A direct dependency only for making the ring provider. ureq adds std, tls12 and logging. 0.23.48 is the version that deprecated this function.
+rustls = { version = "0.23.48", default-features = false, features = ["ring"] }
+# Morphological analysis for document search (used only by clones that choose it in settings; no dictionary is bundled). There is no official crate on crates.io, so it is a git dependency
+# with the rev of v0.7.0 pinned (→ docs/decisions/search.md#sudachi-は公式のリポジトリの-rev-を固定した-git-の依存にする).
+sudachi = { git = "https://github.com/WorksApplications/sudachi.rs", rev = "5de0410b6edfd428fc510cc9763440772e9619d5" }
+
+# The 11 kinds of clippy pedantic lints that can be fixed mechanically and have zero findings across the crate.
+# The level is warn. The rust-clippy step of check --harness runs with -D warnings, so they fail there. The pedantic group as a whole is not
+# enabled (doc_markdown, cast_* (except cast_lossless), needless_pass_by_value, similar_names and case_sensitive_file_extension_comparisons
+# are not fixed, so they stay out). → docs/decisions/checks.md#clippy-の-pedantic-の-11-種類の-lint-は-cargotoml-の-lintsclippy-に置く
+[lints.clippy]
+redundant_closure = "warn"
+redundant_closure_for_method_calls = "warn"
+single_match_else = "warn"
+if_not_else = "warn"
+assigning_clones = "warn"
+stable_sort_primitive = "warn"
+format_push_string = "warn"
+format_collect = "warn"
+unreadable_literal = "warn"
+trivially_copy_pass_by_ref = "warn"
+semicolon_if_nothing_returned = "warn"
+needless_raw_string_hashes = "warn"
+manual_assert_eq = "warn"
+bool_to_int_with_if = "warn"
+explicit_iter_loop = "warn"
+single_char_pattern = "warn"
+implicit_clone = "warn"
+needless_for_each = "warn"
+default_trait_access = "warn"
+needless_continue = "warn"
+duration_suboptimal_units = "warn"
+unnested_or_patterns = "warn"
+ignored_unit_patterns = "warn"
+uninlined_format_args = "warn"
+elidable_lifetime_names = "warn"
+nonminimal_bool = "warn"
+used_underscore_binding = "warn"
+map_unwrap_or = "warn"
+items_after_statements = "warn"
+borrow_as_ptr = "warn"
+ref_option = "warn"
+cast_lossless = "warn"
+# The complexity of a function's branching (nursery). The threshold relies on clippy's default of 25; no clippy.toml is placed. Test functions are counted too (--all-targets).
+# A function over it is split into functions per scene or stage. → docs/decisions/checks.md#clippy-の-cognitive_complexity-は閾値-25-でテストを含めて-cargotoml-の-lintsclippy-に置く
+cognitive_complexity = "warn"

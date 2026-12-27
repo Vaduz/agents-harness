@@ -1,0 +1,18 @@
+host: Claude Code 2.1.332
+date: 2026-11-27
+taken: tmux capture-pane -p -J, in an isolated pane (HOME, CODEX_HOME, TMPDIR and the tmux server apart from the user's), 100 columns
+abridged: the lines above the first line shown (the banner and an earlier turn) are removed; trailing blanks are removed
+note: after Enter on the dialog; the result line of a choice for this session only
+--- screen ---
+❯ /model
+  ⎿  Set model to Opus 5.5 for this session only with high effort
+
+
+
+
+
+                                                                                  ● high · /effort
+────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ 
+────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏵⏵ auto mode on (shift+tab to cycle)

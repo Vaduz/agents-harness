@@ -1,0 +1,171 @@
+{
+  "autoMemoryEnabled": false,
+  "env": {
+    "CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION": "false"
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Write|Edit|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR/.agents/harness/bin/bootstrap\" hook guard",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR/.agents/harness/bin/bootstrap\" hook post-format",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR/.agents/harness/bin/bootstrap\" hook session-title",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "InstructionsLoaded": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR/.agents/harness/bin/bootstrap\" hook instructions-loaded",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "startup|resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR/.agents/harness/bin/bootstrap\" hook session-start",
+            "timeout": 15
+          },
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR/.agents/harness/bin/bootstrap\" hook session-start-tools",
+            "timeout": 600
+          },
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR/.agents/harness/bin/bootstrap\" hook session-start-remote",
+            "timeout": 600
+          }
+        ]
+      },
+      {
+        "matcher": "compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR/.agents/harness/bin/bootstrap\" hook session-start",
+            "timeout": 15
+          }
+        ]
+      },
+      {
+        "matcher": "clear",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR/.agents/harness/bin/bootstrap\" hook session-start",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR/.agents/harness/bin/bootstrap\" hook session-stop",
+            "timeout": 200
+          },
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR/.agents/harness/bin/bootstrap\" hook message-wait",
+            "asyncRewake": true,
+            "timeout": 29100
+          }
+        ]
+      }
+    ],
+    "StopFailure": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR/.agents/harness/bin/bootstrap\" hook message-wait",
+            "asyncRewake": true,
+            "timeout": 29100
+          }
+        ]
+      }
+    ]
+  },
+  "permissions": {
+    "allow": [
+      "Bash(harness install:*)",
+      "Bash(harness sync:*)",
+      "Bash(harness version:*)",
+      "Bash(harness restart:*)",
+      "Bash(harness doctor:*)",
+      "Bash(harness docs:*)",
+      "Bash(harness markup:*)",
+      "Bash(harness terms:*)",
+      "Bash(harness claims:*)",
+      "Bash(harness drift:*)",
+      "Bash(harness lint:*)",
+      "Bash(harness ts-syntax:*)",
+      "Bash(harness tmp-owners:*)",
+      "Bash(harness sessions:*)",
+      "Bash(harness workers:*)",
+      "Bash(harness message:*)",
+      "Bash(harness tasks:*)",
+      "Bash(harness doc-search:*)",
+      "Bash(.agents/harness/bin/bootstrap install:*)",
+      "Bash(.agents/harness/bin/bootstrap sync:*)",
+      "Bash(.agents/harness/bin/bootstrap version:*)",
+      "Bash(.agents/harness/bin/bootstrap restart:*)",
+      "Bash(.agents/harness/bin/bootstrap doctor:*)",
+      "Bash(.agents/harness/bin/bootstrap docs:*)",
+      "Bash(.agents/harness/bin/bootstrap markup:*)",
+      "Bash(.agents/harness/bin/bootstrap terms:*)",
+      "Bash(.agents/harness/bin/bootstrap claims:*)",
+      "Bash(.agents/harness/bin/bootstrap drift:*)",
+      "Bash(.agents/harness/bin/bootstrap lint:*)",
+      "Bash(.agents/harness/bin/bootstrap ts-syntax:*)",
+      "Bash(.agents/harness/bin/bootstrap tmp-owners:*)",
+      "Bash(.agents/harness/bin/bootstrap sessions:*)",
+      "Bash(.agents/harness/bin/bootstrap workers:*)",
+      "Bash(.agents/harness/bin/bootstrap message:*)",
+      "Bash(.agents/harness/bin/bootstrap doc-search:*)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.envrc)",
+      "Read(./.env.local)",
+      "Read(./**/.env.local)",
+      "Read(./**/.env.*.local)"
+    ]
+  }
+}

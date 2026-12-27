@@ -1,0 +1,10 @@
+host: Claude Code 2.1.325
+date: 2026-11-16
+taken: tmux capture-pane -e -p, in an isolated pane
+abridged: the rules and the footer are shortened
+note: a session started with --name … --remote-control in a pane of 29 columns: the upper rule has no run of ─ before the name
+--- screen ---
+ agents-harness3-worker-69… ─
+[39m❯ [2mTry "edit <filepath> to..."[0m
+[38;5;244m─────────────────────────────
+[39m  ⏵⏵ auto mode on      · ←…

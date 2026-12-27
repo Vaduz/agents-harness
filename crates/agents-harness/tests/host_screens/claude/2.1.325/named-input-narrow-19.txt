@@ -1,0 +1,10 @@
+host: Claude Code 2.1.325
+date: 2026-11-16
+taken: tmux capture-pane -e -p, in an isolated pane
+abridged: the rules and the footer are shortened
+note: the same in a pane of 19 columns
+--- screen ---
+ agents-harness3… ─
+[39m❯ [2mTry "how do I lo…[0m
+[38;5;244m───────────────────
+[39m  ⏵⏵ auto mode on

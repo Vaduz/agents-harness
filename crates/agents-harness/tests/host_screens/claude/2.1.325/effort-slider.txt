@@ -1,0 +1,11 @@
+host: Claude Code 2.1.325
+date: 2026-11-15
+taken: tmux capture-pane, in an isolated pane (the flags were not recorded in the measurement)
+abridged: the trailing blank rows are removed
+note: the slider of /effort on high
+--- screen ---
+   Effort
+                                                           Faster                             Smarter
+                                                           ────────────────────▲──────────────────
+                                                           low     medium     high     xhigh      max      Tab to toggle
+   ←/→ to adjust · Enter to confirm · s for this session only · Esc to cancel

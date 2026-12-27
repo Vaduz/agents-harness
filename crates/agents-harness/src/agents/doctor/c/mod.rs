@@ -1,0 +1,31 @@
+//! The C group of doctor (checks of the agent configuration itself).
+
+pub mod c01;
+pub mod c01_record;
+pub mod c02;
+pub mod c03;
+pub mod c04;
+pub mod c05;
+pub mod c06;
+pub mod c07;
+pub mod c08;
+pub mod c09_c10;
+pub mod c11;
+pub mod c12;
+pub mod c13;
+pub mod c21;
+pub mod c23;
+pub mod c24;
+pub mod c25;
+pub mod c30;
+pub mod c31;
+pub mod c32;
+pub mod c33;
+pub mod c34;
+pub mod c35;
+mod files;
+mod language_tools;
+mod launch;
+mod mise;
+mod pre_commit;
+mod tools;

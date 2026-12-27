@@ -1,0 +1,877 @@
+# The registry of harness features. **The source of truth for what exists is here.** Do not copy it into documents (→
+# src/agents_harness/docs/documentation.md#設定値と一覧は文書に書き写さない).
+#
+# **Owned by the harness.** It lives in the package and is not delivered to a derived repository's clone.
+#
+# One entry per feature, in a shape meant to be read by machine. doctor's T12 reads this registry and checks that files exist and that
+# the doctor item ids resolve. Meaning of the columns:
+#   id        short name of the feature (the key used when referring to it from doctor items or documents)
+#   name      feature name
+#   prevents  what it prevents (its use), and explanations of the preconditions. Notes that do not fit requires / optional
+#             (version conditions, names decided by settings) are written at the end of this
+#   requires  preconditions without which it does not work. **Bare tokens only** (vocabulary below)
+#   optional  preconditions used if present. Passes silently if absent. **Bare tokens only**, not used in decisions
+#   network   whether the network is needed
+#   files     the harness-owned files that make up the feature (paths in the harness repository's clone; doctor's T12 checks they exist)
+#   template_files files placed by the template that the feature uses (seeds; the list is the units of src/agents_harness/harness-template.toml).
+#             A derived repository may delete them, and the harness repository has none of them. doctor's T12 does not fail on their
+#             absence but reports it as a fact in absentSeed of the evidence (the ways to check are doctor and cases)
+#   config    keys for enabling and adjusting (sections of .config/agent-harness.toml)
+#   hosts     hosts it works in ("claude" / "codex" / "cloud". Empty means it is not a hook)
+#   doctor    doctor item ids that check it
+#   cases     case tables that check it
+#   manual    ways to check by hand (in neither a case table nor doctor)
+#   gaps      only gaps in the ways to check and properties not yet fixed (empty if none). Do not mix in explanations of preconditions.
+#             Mixing them breaks "whether it is empty tells whether there is a gap"
+#
+# The vocabulary of requires / optional has two kinds.
+#   tool names     the real file is looked up with `resolve` in `crates/agents-harness/src/languages/tools.rs` (mise first, then
+#                  put on PATH). git / bun / bash / tmux / tmuxp / claude / mise /
+#                  gh / shellcheck / ruff / yamllint / taplo / actionlint
+#   non-tools      written with a fixed way of looking them up. package.json is whether it exists at the repository root.
+#                  Whether GitHub Actions is present cannot be decided locally (it appears as a fact in unresolvableRequires of the evidence)
+
+# ---------------------------------------------------------------- blocking side
+
+[[feature]]
+id = "guard"
+name = "PreToolUse guard（止める側）"
+prevents = "過去に事故に繋がったコマンドの形（git の誤操作・force push・全部ステージ・一時 index・pkill の同居・ユーザの tmux のサーバに届きうる kill-server と kill-session・素の runner・DB の持ち主でない clone からの書き込み・工程コマンドの上限抜け・外向きの不可逆操作・メモリ保存先への書き込み）を実行前に deny / ask で止める。deny の文面に固有の値を書き戻さないので、判定をそのまま他リポジトリへ持っていける"
+requires = ["git"]
+optional = []
+network = false
+files = [
+  "crates/agents-harness/src/hooks/guard/",
+  "crates/agents-harness/tests/hook_guard.rs",
+  "crates/agents-harness/tests/guard_table/",
+  "crates/agents-harness/src/agents/guard_cases.rs",
+  "crates/agents-harness/src/agents/guard_cases/",
+  "crates/agents-harness/tests/agents_guard_cases.rs",
+  "crates/agents-harness/src/private_names.rs",
+  "crates/agents-harness/src/private_names/",
+  "crates/agents-harness/src/config/",
+  ".claude/settings.json",
+  ".agents/hooks.json",
+]
+template_files = [".config/agent-harness-cases.toml"]
+config = ["[guard]", "[guard.docs]", "[git]"]
+hosts = ["claude", "codex"]
+doctor = ["C04-claude", "C04-codex", "C05", "C06", "C07", "T08", "H04"]
+cases = ["crates/agents-harness/tests/hook_guard.rs", "crates/agents-harness/tests/agents_guard_cases.rs", "crates/agents-harness/tests/hook_wiring.rs", ".config/agent-harness-cases.toml"]
+manual = []
+gaps = "Codex は PreToolUse で ask を扱えないので agent=codex のとき ask は deny に倒れる。唯一の抜け道は AGENT_GUARD_OK=1（人の許可があるときだけ）"
+
+# ---------------------------------------------------------------- non-blocking hooks
+
+[[feature]]
+id = "post-format"
+name = "編集直後の整形と編集台帳（PostToolUse）"
+prevents = "整形忘れの差分が commit に混ざるのを防ぐ。触ったパスをセッション別の台帳に残し、Stop hook が自分の編集分だけを検査できるようにする。整形器の名前は [advisory.format] のコマンドが決めるので、道具として名指しできない（prettier など）"
+requires = ["git"]
+optional = []
+network = false
+files = ["crates/agents-harness/src/hooks/post_format.rs", "crates/agents-harness/src/hooks/util.rs", ".claude/settings.json"]
+template_files = ["log/.gitkeep"]
+config = ["[advisory.format]", "[advisory] ledger_dir"]
+hosts = ["claude"]
+doctor = ["C08", "C09"]
+cases = ["crates/agents-harness/tests/hook_advisory.rs"]
+manual = []
+gaps = "Codex では整形も台帳も動かない"
+
+[[feature]]
+id = "session-stop"
+name = "終了時に自分の編集分だけを検査（Stop）"
+prevents = "他セッションの編集を巻き取って検査したり、逆に自分の編集の検査漏れを起動したりするのを防ぐ。拡張子から決まる linter もここで編集分に掛ける。検査器の名前は [advisory.lint] のコマンドが決めるので、道具として名指しできない。mise は linter の道具の解決に使う"
+requires = ["git"]
+optional = ["mise"]
+network = false
+files = ["crates/agents-harness/src/hooks/session_stop.rs", "crates/agents-harness/tests/hook_advisory.rs", "crates/agents-harness/src/hooks/util.rs", "crates/agents-harness/src/lint/run.rs", "crates/agents-harness/src/lint/report.rs", ".claude/settings.json"]
+template_files = []
+config = ["[advisory.lint]", "[linters]"]
+hosts = ["claude"]
+doctor = ["C10"]
+cases = ["crates/agents-harness/tests/hook_advisory.rs"]
+manual = []
+gaps = ""
+
+[[feature]]
+id = "session-start"
+name = "開始時の通知（SessionStart）"
+prevents = "同じマシンで動いている他のセッションの数と作業ツリーの汚れを知らずに作業を始めるのを防ぐ（他の clone を踏む事故の予防）。セッションの一覧は $XDG_RUNTIME_DIR/cc-socks から読むので、道具として名指しできない"
+requires = ["git"]
+optional = []
+network = false
+files = ["crates/agents-harness/src/hooks/session_start.rs", "crates/agents-harness/src/hooks/session_role.rs", "crates/agents-harness/src/hooks/util.rs", ".claude/settings.json"]
+template_files = []
+config = ["[advisory] noise_prefixes", "[advisory] tmp_notice", "[advisory] role_notice"]
+hosts = ["claude"]
+doctor = ["C11"]
+cases = ["crates/agents-harness/tests/hook_advisory.rs"]
+manual = []
+gaps = ""
+
+[[feature]]
+id = "session-start-tools"
+name = "linter の道具の導入（SessionStart）"
+prevents = "拡張子から有効になった linter の道具が入っていないまま、検査が黙って飛ばされ続けるのを防ぐ。入れるのは判定に載った道具だけで、プロジェクトの .config/mise.toml の道具には触れない。mise が無ければ何もしない"
+requires = ["git"]
+optional = ["mise"]
+network = true
+files = ["crates/agents-harness/src/hooks/session_start_tools.rs", "crates/agents-harness/src/languages.rs", "crates/agents-harness/src/languages/", ".config/mise/conf.d/harness-tools.toml", ".claude/settings.json"]
+template_files = []
+config = ["[linters] install"]
+hosts = ["claude"]
+doctor = ["C31", "C32"]
+cases = ["crates/agents-harness/tests/lib_languages.rs", "crates/agents-harness/tests/hook_advisory.rs"]
+manual = []
+gaps = "hook が入れるのは次に起動するセッションから。既に動いているセッションには効かず、そのセッションの残りの間は道具が無いまま検査が飛ばされ続ける"
+
+[[feature]]
+id = "session-start-remote"
+name = "クラウドのコンテナの初期化（SessionStart）"
+prevents = "Claude Code on the web の素の clone でツールチェーンが無く最初のコマンドが落ちるのを防ぐ。CLAUDE_CODE_REMOTE のときだけ [node] install を起動する。起動するコマンドは [node] install が決めるので、道具として名指しできない（bun install など）"
+requires = ["bash"]
+optional = []
+network = true
+files = ["crates/agents-harness/src/hooks/session_start_remote.rs", ".claude/settings.json"]
+template_files = []
+config = ["[node] install", "[node] enabled"]
+hosts = ["cloud"]
+doctor = []
+cases = ["crates/agents-harness/tests/hook_advisory.rs"]
+manual = ["クラウドのセッションを開始して最初の検査が通ることを見る"]
+gaps = "doctor の項目が無い。判定表は CLAUDE_CODE_REMOTE を立てて手元で起動するだけで、本物のクラウドのコンテナで通るかは手で見る"
+
+[[feature]]
+id = "session-title"
+name = "セッション名の付与（UserPromptSubmit）"
+prevents = "ListAgents / SendMessage の宛先が clone と役割で見分けられない状態を防ぐ。<作業ツリー名>-<役割>-<session_id 先頭 8 桁> の形にする"
+requires = []
+optional = []
+network = false
+files = ["crates/agents-harness/src/hooks/session_title.rs", "crates/agents-harness/tests/hook_session_title.rs", "crates/agents-harness/tests/title_table/", ".claude/settings.json"]
+template_files = []
+config = ["[session]", "[launch]"]
+hosts = ["claude"]
+doctor = ["C11"]
+cases = ["crates/agents-harness/tests/hook_session_title.rs"]
+manual = []
+gaps = "C11 が見るのは配線だけ。名前の形は判定表が固定する"
+
+[[feature]]
+id = "instructions-record"
+name = "指示のファイルの読み込みの記録（InstructionsLoaded）"
+prevents = "CLAUDE.md が AGENTS.md を取り込んでいるのに、ホストが AGENTS.md を読み込んでいない状態を、見えないままにしない。ホストの読み込みはホストしか知らないので、ホスト自身の hook が、clone の中のファイルの読み込みを log/agent/ にセッションごとに記録し、doctor の C01 が読む。止めない側で、何も出さず必ず 0 で終わる。Claude Code が AGENTS.md を直に読む形（CLAUDE.md が無い）では InstructionsLoaded が発火せず、記録は残らない。Codex は読み込みを記録するイベントが無く、観測しない"
+requires = ["git"]
+optional = []
+network = false
+files = ["crates/agents-harness/src/hooks/instructions_loaded.rs", "crates/agents-harness/src/agents/doctor/c/c01_record.rs", ".claude/settings.json"]
+template_files = []
+config = ["[advisory] ledger_dir"]
+hosts = ["claude"]
+doctor = ["C01"]
+cases = ["crates/agents-harness/tests/hook_advisory.rs"]
+manual = []
+gaps = "Codex の読み込みは観測しない（記録するイベントが無い）。CLAUDE.md が無い形も観測しない"
+
+# ---------------------------------------------------------------- settings and boundaries
+
+[[feature]]
+id = "recall"
+name = "発言の保管と検索（recall）"
+prevents = "Claude が 30 日より古い会話の記録を消した後、過去のセッションで何を話し何を打ったかを、後から探す道が無くなることを防ぐ。hook が発言とコマンドだけを clone の外へ保管し（道具の出力と考えの過程は保管しない）、harness recall が語・期間・役割・clone・Issue で探す"
+requires = []
+optional = ["claude", "codex"]
+network = false
+files = ["crates/agents-harness/src/recall/", "crates/agents-harness/tests/recall.rs"]
+template_files = []
+config = ["[recall] enabled", "[recall] keep_days"]
+hosts = ["claude", "codex"]
+doctor = []
+cases = ["crates/agents-harness/tests/recall.rs"]
+manual = ["隔離した環境（docs/development.md の手順）で実物の Claude と Codex のセッションを動かし、発言とコマンドが保管され、harness recall で出ること・道具の出力が保管されていないこと・kill したセッションの残りが次の recall か SessionStart で回収されることを見る"]
+gaps = "判定表は手で書いたホストの記録（本物と同じ形の行）で回すので、本物の Claude と Codex が出す行の形・再開・分岐・/clear・圧縮の後の識別子と記録のファイルの変わり方は、実物で確かめる。Codex の最初のターンが終わる前に kill したセッションは、保管の頭が無いので回収できない"
+
+[[feature]]
+id = "host-forms"
+name = "ホストの記録の形を読めなくなったことの検出（doctor の T18）"
+prevents = "Claude Code と Codex が内部で書くファイルの形は公開されておらず、ホストの新しいバージョンで変わる。読み手は知らない形の行を黙って飛ばすので、発言の保管・トークンの集計・台帳の読みが、知らせの無いまま欠ける。ホストが最後に書いた実物のファイルを、読み手そのもので読み、取るものが在るのに何も取れなかった記録と、要る項目が無い行を数えて、注で知らせる。"
+requires = []
+optional = ["claude", "codex"]
+network = false
+files = ["crates/agents-harness/src/hostforms/", "crates/agents-harness/src/agents/doctor/t/t18.rs", "crates/agents-harness/tests/doctor/t18.rs"]
+template_files = []
+config = []
+hosts = ["claude", "codex"]
+doctor = ["T18"]
+cases = ["crates/agents-harness/tests/doctor/t18.rs"]
+manual = ["読み手を新しいホストの形に合わせて直したとき、同じ commit で、表（crates/agents-harness/src/hostforms/core/table.rs）の測ったバージョンと行の種類を上げる。リリースの tag を打つ前に、harness doctor の T18 に注が無いことを見る"]
+gaps = "読むのは、このマシンにあるホストの記録の新しい順 8 本と台帳 20 件、watch の記録の末尾だけで、記録に出ない形の変化（quota の応答の形・tmux と ps の出力・記録に書かれない機能）は見ない。quota は、watch の記録に quota の行がまだ届いているか（読み手が取れない行が無いか）だけを見て、応答そのものは読まず、読めなかった理由は記録に残らないので出さない。粗い見方（発言の行が在る）が外れる形の変化は、取るものが在るのに何も取れなかった記録としては挙がらない"
+
+[[feature]]
+id = "phases"
+name = "決まった時点（フェーズ）で回すコマンド（phases）"
+prevents = "Worker の clone の build の置き場が、動いている間に増え続け、誰も消さないことを防ぐ（言語を知らないハーネスが、特定の言語の置き場を決め打ちで消さずに済む）。リポジトリが設定の [[phase.<フェーズ>]] に書いたコマンドを、ハーネスが、決まった時点（harness workers add の clone を用意した後・workers remove のペインを閉じた後・tasks accept の受け入れを記録した後・Claude のセッションの開始）で、対象の clone のルートで、書いた順に 1 つずつ、確認なしで回す。回すのは HEAD に commit した設定の定義だけで、失敗は警告して続け、required = true の行の失敗だけが元の操作を止める。期限を過ぎたコマンドは子ごと止める。その clone に動いているセッションが居るとき（task_accept は idle でないとき）は回さない。harness phases が、回すものを出す"
+requires = []
+optional = []
+network = false
+files = ["crates/agents-harness/src/phases/", "crates/agents-harness/src/workers/phase.rs", "crates/agents-harness/src/tasks/cli/phase.rs", "crates/agents-harness/src/tasks/cli/finish.rs", "crates/agents-harness/src/hooks/session_start_tools.rs", "crates/agents-harness/src/config/other.rs"]
+template_files = []
+config = ["[phase] worker_add", "[phase] worker_remove", "[phase] task_accept", "[phase] session_start"]
+hosts = []
+doctor = []
+cases = ["crates/agents-harness/tests/phases.rs", "crates/agents-harness/tests/tasks/phase.rs", "crates/agents-harness/tests/workers.rs"]
+manual = ["このリポジトリの掃除の行（profraw の削除・cargo clean -p agents-harness・cargo build）を、自分の clone で 1 回回し、消えた量と、その後の check --harness の所要を測る。使い捨ての tmux サーバと一時の clone の並びで、harness workers add・remove・tasks accept が、各フェーズのコマンドを、決めた作業ディレクトリで、HARNESS_PHASE の変数つきで回すことを見る"]
+gaps = "設定に書いたコマンドは確認なしで回る（許可の規則で確認なしに通る下位コマンドから回る道が 1 つ増える。ユーザの決定）。信頼していない由来のリポジトリでは、使う前に [[phase.*]] を読む。Codex には SessionStart の hook の配線が無いので、session_start は Claude だけが回す。session_start の所要の増分は、フェーズにコマンドが無いとき、作業ツリーの設定が phase に触れなければ git を起動しない速い道で測った（決定の記録に数字がある）。cargo clean -p は target/debug/harness も消すので、その間（再 build まで）、その clone の hook が起動できない"
+
+[[feature]]
+id = "schedule"
+name = "決まった時刻の依頼の配信（schedule）"
+prevents = "日々の点検や定期の作業の依頼を、人が毎回頼むか Organizer が覚えているしかないことを防ぐ。watch が、設定の [[schedule.items]] のうち、マシンの持ち主が端末で承認した定義だけを、決まった時刻にリポジトリの Organizer へ、送り主 harness のメッセージで届ける（文だけで、コマンドもスクリプトも実行しない）。承認していない依頼と、直した依頼は届けない。逃した回は最新の 1 回だけを届け、同じ回を 2 回届けない。harness schedule が、依頼と承認と次の回を出す"
+requires = []
+optional = ["tmux"]
+network = false
+files = ["crates/agents-harness/src/schedule/", "crates/agents-harness/src/watch/cli/schedule_delivery.rs", "crates/agents-harness/src/config/other.rs", "crates/agents-harness/tests/schedule.rs"]
+template_files = []
+config = ["[schedule] late_hours", "[schedule] items", "[watch] schedule"]
+hosts = []
+doctor = []
+cases = ["crates/agents-harness/tests/schedule.rs"]
+manual = ["隔離した環境（docs/development.md の手順）で、1〜2 分後の依頼を書いて harness schedule approve を端末で打ち、watch が Organizer の Claude に依頼を届けてターンが始まること・Claude が Bash から approve を打っても承認されないこと・承認していない依頼は届かないこと・2 つ目の watch を動かしても 1 回だけ届くことを、画面の取り込みで見る"]
+gaps = "端末を持たない人の代わり（script で作る擬似端末・tmux send-keys でペインへ送るキー）は、承認のコマンドからは区別できない（判定表は、script で作った端末からの承認が通ることを、人の承認の形として持つ）。夏時間の切り替わりとタイムゾーンの変更は、判定表が偽のタイムゾーンで見たもので、実物のタイムゾーンでは確かめていない"
+
+[[feature]]
+id = "disk-alert"
+name = "ディスクの空きが少ないことの知らせ（watch）"
+prevents = "ディスクの空きが減っても、エージェントは watch の画面を見ないので、検査や build が No space left on device で落ちるまで気付かないことを防ぐ。watch が、動いているリポジトリの clone のファイルシステムの空きが全体の 10% 未満になったとき、そのリポジトリの Organizer へ、送り主 harness のメッセージで 1 回だけ知らせる。事実（空き・全体・割合・線）だけを言い、何も消さない。空きは MACHINE の行が出す値で、10% 未満で行が黄になる"
+requires = []
+optional = ["tmux"]
+network = false
+files = ["crates/agents-harness/src/watch/core/disk_alert.rs", "crates/agents-harness/src/watch/cli/disk_alert.rs", "crates/agents-harness/src/watch/io/sessions/resources.rs", "crates/agents-harness/tests/disk_alert.rs"]
+template_files = []
+config = ["[watch] disk"]
+hosts = []
+doctor = []
+cases = ["crates/agents-harness/tests/disk_alert.rs"]
+manual = ["Worker の clone で、開発用の build の harness watch を使い捨ての端末で短い時間動かし、空きが線以上のマシンでは、送り箱にも画面のイベントにも知らせが出ないことを見る。線を下回る状態は、実物の watch が実際の空きを読むため作れないので、tests/disk_alert.rs が、新しい mount namespace に載せた小さい tmpfs の上で本物の harness watch を動かして確かめる"]
+gaps = "対象は watch を起動した clone のファイルシステム 1 つだけで、TMPDIR や状態の置き場が別のファイルシステムにあって埋まっても知らせない。知らせたかどうかは watch の記憶にだけあり、同じマシンで watch が 2 つ動くと 2 通届き、起動し直すとまだ低ければまた届く。知らせを受けるのは watch を起動した clone のリポジトリの Organizer だけで、同じディスクを使う別のリポジトリの Organizer は、そこで watch を動かしていなければ受けない。WSL2 では仮想ディスクの値で、Windows の側のドライブが先に埋まることがある。権限なしの mount namespace が無い環境では、統合試験は何も確かめずに通る"
+
+[[feature]]
+id = "config"
+name = "設定は 1 ファイル"
+prevents = "リポジトリ固有の値が散らばって片方が腐るのを防ぐ。読む場所を crates/agents-harness/src/config/mod.rs の 1 か所に閉じ、知らないキーは doctor が落とす（綴り間違いが既定値に倒れない）。配る設定は全行コメントで既定値を見せ、コードの既定値とのずれを doctor が見る。同じプロセスの複数のスレッドから同時に読んでも、全員が読み終えた設定を受け取る。設定が読めないときは既定値で動いて 1 行知らせる"
+requires = []
+optional = []
+network = false
+files = ["crates/agents-harness/src/config/", "crates/agents-harness/src/hooks/util.rs", "crates/agents-harness/src/hooks/guard/common.rs"]
+template_files = [".config/agent-harness.toml"]
+config = ["（全節）"]
+hosts = []
+doctor = ["T02", "T09"]
+cases = ["crates/agents-harness/tests/lib_config.rs", "crates/agents-harness/tests/hook_guard.rs"]
+manual = []
+gaps = ""
+
+[[feature]]
+id = "boundary"
+name = "ハーネスと派生リポジトリの境界（seed の一覧の読み手と点検）"
+prevents = "ハーネスの持ち物と派生リポジトリの持ち物の境界が崩れるのを防ぐ。派生リポジトリの clone では、届けたファイルが固定したバージョンと一致するか（T10）と、環境に入ったバージョンが固定したバージョンと合うか（T13）を見る。テンプレートが置くもの（seed）の一覧はテンプレートの台帳（src/agents_harness/harness-template.toml の単位）が持ち、ハーネスのリポジトリの点検と文書の検査は、そこに挙がったパスが無いことを落とさない（読み手は crates/agents-harness/src/delivery/seed.rs）。seed の中身は src/agents_harness/template/ に .seed を付けた名前で同梱し（訳は locales/<言語>/template/ の下）、台帳の [history.<言語>] が言語ごとにパスごとの過去のバージョンを持つ。台帳と同梱の食い違い（seed を直して台帳を更新し忘れる形）は開発用の下位コマンド template-ledger と判定表が止める。seed のリンクが届けるファイルと seed の見出しに着くか（届ける文書の見出しを直して seed の目次が切れる形）も、template-ledger --check が言語ごとに組んだ clone で見て、文書だけの commit でも止める。同じ clone で、seed の目次（AGENTS.md）が届ける文書の見出しを網羅しているかも見る（届ける文書に見出しを足して seed の目次に足し忘れる形）。seed の変更は template が 3 方向マージで当てる"
+requires = ["git"]
+optional = []
+network = false
+files = ["src/agents_harness/harness-template.toml", "crates/agents-harness/src/delivery/seed.rs", "crates/agents-harness/src/delivery/template_ledger.rs", "crates/agents-harness/src/delivery/template_ledger/", "crates/agents-harness/src/devtools/template_ledger.rs", "crates/agents-harness/src/devtools/seed_links.rs"]
+template_files = []
+config = []
+hosts = []
+doctor = ["T10", "T13"]
+cases = ["crates/agents-harness/tests/doctor.rs", "crates/agents-harness/tests/lib_delivery.rs", "crates/agents-harness/tests/template_ledger.rs"]
+manual = ["harness sync --check（派生リポジトリで）", "src/agents_harness/bin/bootstrap template-ledger --check（ハーネスのリポジトリで）"]
+gaps = "seed の変更は、派生リポジトリがテンプレートから取り込んだファイル（そのパスの履歴の blob がテンプレートのどれかのバージョンと一致するもの）にしか届かない。衝突したものは tmp/ の下に出すだけで、直すまで届かない。記録を持たないので、派生リポジトリが採らないと決めた変更も、きれいに当たるものは当て直され、衝突するものは一覧に出続ける"
+
+[[feature]]
+id = "sync"
+name = "届けるファイルの一覧と sync・init"
+prevents = "package の形の派生リポジトリで、届けるファイル（bootstrap・git の hook・ハーネスの文書と skill・役割文・Codex の配線・道具の宣言・ホストの入口の symlink）が導入したバージョンとずれたまま残るのを防ぐ。一覧は package の中の harness-delivery.toml の 1 か所で、中身と実行権限の両方を比べる。前のバージョンで届けて今のバージョンで届けないものは、派生リポジトリの clone に置く記録（前に届けた一覧。名前は仮置き）から引いて消し、届ける置き場に在る届けていないファイルは消さずに並べる。.claude/settings.json は hooks と env だけを項目単位で混ぜる。--check は 1 バイトも書かない。ハーネスのリポジトリ自身では書かずに止める。init は新しい clone にバージョンの固定・届けるファイル・配線・core.hooksPath・環境・設定の雛形を置く。まだ bootstrap の無い clone には、ユーザの環境に入れた agents-harness から --target を付けて外から起動する。init はバージョンの固定（mise の conf.d の 1 行）を書いて mise install を起動し、sync --to は conf.d のバージョンを書き換えて mise install を起動する"
+requires = ["git"]
+optional = []
+network = false
+files = ["src/agents_harness/harness-delivery.toml", "src/agents_harness/wiring/", "crates/agents-harness/src/delivery/", "crates/agents-harness/src/agents/sync/", "crates/agents-harness/src/agents/init/", "crates/agents-harness/src/config/defaults.rs", "crates/agents-harness/tests/agents_sync.rs", "crates/agents-harness/tests/agents_init.rs"]
+template_files = []
+config = []
+hosts = []
+doctor = ["T10"]
+cases = ["crates/agents-harness/tests/agents_sync.rs", "crates/agents-harness/tests/agents_init.rs", "crates/agents-harness/tests/lib_delivery.rs"]
+manual = ["空の git の clone で CLAUDE_PROJECT_DIR を外して、cargo が build した target/debug/harness から sync --check を起動し、何も書かずに届けるファイルが並ぶことを見る"]
+gaps = "doctor の T10 が一致を見るのは、固定したバージョンの package が sync を持つとき"
+
+[[feature]]
+id = "template"
+name = "同梱したテンプレートの seed を単位ごとに当てる template apply"
+prevents = "派生リポジトリが、テンプレートの seed（README・AGENTS.md・設定の雛形・一部の skill・CI の workflow など）の変更を受け取れない状態と、受け取るたびに消した seed が置き直される状態を防ぐ。seed は実行ファイルに同梱し（台帳は harness-template.toml）、テンプレートを取りに行かない。単位ごとに、手元に無ければ置き、同じならパス、古いだけなら上書きし、手を入れたものには 3 方向マージを当て、当てられないファイルは書かずに飛ばして単位をエラーにする。当てた記録（.config/agent-harness-template.toml）で、断った単位と消したファイルを置き直さない。--check は 1 バイトも書かず、書くもの・記録の変化・当てられないファイルが在れば 1。上書きのフラグは届ける allow の規則で通らない。基点が無いか衝突するファイルは、手で整えて --resolved で同梱の今のバージョンを取り込み済みと記録でき、次のバージョンの 3 方向マージの基点にするため、そのバージョンの中身をこの clone の git の object に書く。install もフラグなしで当てる。CI の中（環境変数 CI）と記録の無い clone では当てない（記録の無い clone の 1 回目は無い seed を全部置くので、確認なしに通る install では起動せず、人が template apply を打つ）。いま起動している実行ファイルが固定したバージョンの置き場のものでなければ、置き場の template apply に渡す"
+requires = ["git"]
+optional = []
+network = false
+files = ["crates/agents-harness/src/agents/template/", "crates/agents-harness/src/agents/install.rs", "crates/agents-harness/tests/agents_template.rs", "crates/agents-harness/tests/agents_install.rs"]
+template_files = []
+config = []
+hosts = []
+doctor = []
+cases = ["crates/agents-harness/tests/agents_template.rs", "crates/agents-harness/tests/agents_install.rs"]
+manual = ["init した派生の clone で bootstrap から template apply --check を起動し、何も書かずに単位ごとの結果と要約の行が出ることを見る"]
+gaps = "doctor の項目が無い（seed は派生リポジトリの持ち物で、テンプレートと一致していなくてよい）。3 方向マージのきれいに当たる組と衝突の組は、基点に過去のバージョンの中身が要るので、実行ファイルの判定表ではなく単体の判定表（crates/agents-harness/src/agents/template/plan/）が持つ。--resolved で書く object はどの commit からも辿れないので、git gc が消すことがあり、他の clone には届かない（次のバージョンで「取り込んだバージョンの中身が無い」と出る。clone を問わず当てるには、同梱のバージョンの中身を一度そのパスで commit して履歴に残す）"
+
+[[feature]]
+id = "entry"
+name = "共通指示の入口と hook / skill の実体共有"
+prevents = "AGENTS.md と CLAUDE.md で指示が 2 か所に分かれて片方が腐るのを防ぐ（CLAUDE.md は @AGENTS.md の 1 行）。.claude/skills と .agents/skills は src/agents_harness/skills/ への symlink、.codex は実ディレクトリで中の hooks.json だけが .agents/hooks.json への symlink で、ホストごとに実体を持たない。hook は配線の command が bootstrap を起動するので、hook の置き場への symlink は持たない"
+requires = []
+optional = []
+network = false
+files = [".claude/skills", ".agents/skills", ".codex/hooks.json", "src/agents_harness/prompts/"]
+template_files = ["AGENTS.md", "CLAUDE.md"]
+config = []
+hosts = ["claude", "codex"]
+doctor = ["C01", "C02", "H03"]
+cases = []
+manual = []
+gaps = "CLAUDE.local.md を置くと AGENTS.md が読まれなくなる（docs/harness/overview.md が注意）。doctor はそれを見ない"
+
+[[feature]]
+id = "harness-checks"
+name = "ハーネス自身の検査設定"
+prevents = "配る設定をユーザのものとして全行コメントに保ちつつ、ハーネス自身の文書の検査に要る除外と宣言を持つ。ハーネスのリポジトリでは派生へ届けない自身の .config/agent-harness.toml の [docs] に書く"
+requires = []
+optional = []
+network = false
+files = [".config/agent-harness.toml", "crates/agents-harness/src/doc/common.rs", "crates/agents-harness/tests/doc_common.rs"]
+template_files = []
+config = ["[docs]（ハーネスのリポジトリの .config/agent-harness.toml）"]
+hosts = []
+doctor = ["T02"]
+cases = ["crates/agents-harness/tests/doc_common.rs"]
+manual = []
+gaps = ""
+
+[[feature]]
+id = "language"
+name = "表示の言語（日本語と英語）"
+prevents = "ユーザの環境（AGENTS_HARNESS_LANG → LC_ALL → LC_MESSAGES → LANG）と設定の [language] repository から表示の言語を実行ごとに 1 回だけ決め、訳のある文面を英語で出す。判定・値・終了コードと --json のキーと値は言語で変えない。訳の古さ（訳した後に日本語の文面が変わったこと）と、訳と原文の差し込みの食い違いと、コードが渡す差し込みの名前と原文の差し込みの食い違いは、crate の単体テストの自己検査が commit 前に止める。届ける文書・役割文・skill と package.fragment.json は設定の言語の訳が在ればその訳を届け、出力の中の文書の参照も設定の言語の文書の見出しを指す。訳の節の古さ・見出しの並びのずれ・リンク先の取り違えと、届ける一覧の .md と package.fragment.json に訳が無いことは、開発用の下位コマンド translations --check が文書だけの commit でも止める。テンプレートの seed も設定の言語の訳が在ればその訳を当て、init はリポジトリの言語を --language > 対象の clone の設定 > 既定 の順に決めて雛形・届けるファイル・seed に同じ言語を渡し、雛形に [language] repository の行を書く。言語を替えた clone で前の言語のバージョンのまま残った seed は C33 が数える。seed の訳の古さと構造とリンクの対応も translations --check が見る。[language] repository のキーが無い clone は既定の言語（en）で読み、前に届けた言語に依らず、バージョンアップ（sync --to と自動のバージョンアップ）と届ける操作（sync・template apply・install・init）を止めない。エージェントの間のメッセージ（harness message send の本文・SendMessage・tasks report と reject の本文）を書く言語は、設定の [language] message だけで決め（環境では変えない。既定は en）、ハーネスが組み立てる本文（tasks assign・report・reject が付ける文と、watch の担当・ディスク・予定の知らせ）も、その本文が扱うリポジトリのこの値の言語で書く。hook の出力と CLI の出力は表示の言語のまま（harness message と harness tasks の出力と通知の 1 行を除く）。役割を持つセッションには、セッションの頭と圧縮の後の知らせが値を言う。C33 は値が言語でないときに fail にする。ユーザへの応答（答え・ユーザへの報告・ユーザへの質問）の言語は、役割ごとの [language] organizer_reply と worker_reply（書かない・空・言語でない値はリポジトリの言語）で決め、セッションの頭と圧縮の後の知らせが、自分の役割のキーの値だけ言う（Issue・commit・PR の title と本文と comment・Release の本文は応答でなく [language] github の言語、文書は応答でなくリポジトリの言語）。GitHub に書く文の言語は [language] github で決め（書かない・空・言語でない値はリポジトリの言語）、セッションの頭と圧縮の後の知らせは書いてあるときだけ言い、自動のバージョンアップの commit の文面もこの言語で書く。harness message と harness tasks は出力の前に表示の言語を英語に固定し（--help を除く）、通知の 1 行も英語で作る"
+requires = []
+optional = []
+network = false
+files = ["crates/agents-harness/src/i18n/", "src/agents_harness/locales/", "src/agents_harness/_lib/lang.ts", "crates/agents-harness/src/devtools/translations.rs", "crates/agents-harness/src/devtools/translations/", "crates/agents-harness/tests/i18n.rs", "crates/agents-harness/tests/translations.rs"]
+template_files = []
+config = ["[language] repository", "[language] message", "[language] organizer_reply", "[language] worker_reply", "[language] github"]
+hosts = []
+doctor = ["C33"]
+cases = ["crates/agents-harness/src/i18n/language.rs", "crates/agents-harness/src/i18n/reply.rs", "crates/agents-harness/src/message/core/notify.rs", "crates/agents-harness/tests/message/list.rs", "crates/agents-harness/src/i18n/messages.rs", "crates/agents-harness/src/i18n/audit.rs", "crates/agents-harness/src/i18n/scan.rs", "crates/agents-harness/tests/i18n.rs", "crates/agents-harness/tests/hook_guard.rs", "crates/agents-harness/tests/hook_advisory.rs", "crates/agents-harness/tests/bootstrap.rs", "crates/agents-harness/tests/node_checks.rs", "crates/agents-harness/tests/agents_auto_update.rs", "crates/agents-harness/tests/lib_config.rs", "crates/agents-harness/src/i18n/sections.rs", "crates/agents-harness/src/i18n/refs.rs", "crates/agents-harness/src/delivery/rewrite/", "crates/agents-harness/src/agents/doctor/c/c33.rs", "crates/agents-harness/src/devtools/translations.rs", "crates/agents-harness/src/devtools/translations/", "crates/agents-harness/tests/translations.rs", "crates/agents-harness/src/agents/sync/auto.rs", "crates/agents-harness/src/agents/sync/auto/", "crates/agents-harness/tests/agents_sync.rs", "crates/agents-harness/src/pin.rs", "crates/agents-harness/tests/agents_init.rs", "crates/agents-harness/tests/agents_template.rs", "tests/_lib/lang.test.ts", "crates/agents-harness/src/hooks/message_note.rs", "crates/agents-harness/src/schedule/core/text.rs", "crates/agents-harness/src/watch/core/disk_alert.rs"]
+manual = []
+gaps = "英語に移した文面は、使い方の表・guard と hook の知らせ・restart・start・tmp-owners・bootstrap の知らせと、doctor の枠（項目の説明・見出し・欄の名前・要約）と全部の項目の文と、文書の検査（docs・markup・claims・drift・adr-next・link-inventory・link-sweep）と、commit 前の検査・設定の知らせ・lint・ts-syntax・skill の frontmatter・言語ガード・git の hook の置き場・Node の検査器の口と、下位コマンドの --help の説明（開発用の下位コマンドの説明は訳さない）。届け方の一覧の名前と書き換えの例外の文と、init・install・version・guard-cases・git-hooks の結果も英語になる。guard-cases の 1 行目は件数の部分を言語に依らない形のまま出し（点検の C07 が読む）、判定表の名指しと断りだけを表示の言語で出す。バージョンの固定（pin.rs）の文面（mise を引けない理由・prerelease を固定に使えない理由など）も英語になる。ただし固定と前に届けた一覧のファイルの頭の注釈は、派生リポジトリに残る文面なので、表示の言語ではなく設定の言語で書く。sync の結果とセッションの開始時の自動のバージョンアップの知らせも英語になる。自動のバージョンアップが commit できなかった記録の理由の欄は、知らせと同じ表示の言語で書く（欄の名前と頭の注釈は、自動のバージョンアップの記録の頭の注釈と同じく設定の言語のまま）。テンプレートの適用と台帳の文面も英語になる。ただしテンプレートを当てた記録の頭の注釈は、派生リポジトリに残る文面なので、表示の言語ではなく設定の言語で書く。doctor の refs.overview に出る機能の登録簿の name は訳さない（登録簿はハーネスのリポジトリにだけ在り、その設定は ja。訳すには自己検査が登録簿の name も照らす必要がある）。refs の同梱の印（「harness に同梱」）は、refs を表示の言語で変えないために訳さない。届けるファイルのうちコードと設定の注釈（bootstrap・git の hook・harness-tools.toml・配線）は訳さず、設定が en でも原文で届く。ハーネスのリポジトリの配置と restart は、設定の言語に依らず原文の役割文を読む（start/clones.rs の role_rel）。設定が en の派生リポジトリでは、seed の AGENTS.md の目次などが届けた訳の見出しを日本語の slug で指したままになり、その clone の文書の検査が落ちる（seed の言語は設定の言語）。リポジトリに残る文面のうち設定の言語に従うのは、自動のバージョンアップの commit の文面・設定の雛形の頭の注釈・自動のバージョンアップの記録の頭の注釈と、バージョンの固定・前に届けた一覧のファイル・テンプレートを当てた記録の頭の注釈の 6 つ。ファイルの頭の注釈は書くときの言語で描くので、言語を替えた clone では、在るファイルの注釈が次に書かれるまで前の言語のまま残る。bootstrap の sh は設定の [language] repository を init が書く形の 1 行だけ読むので、ほかの書き方の clone では、環境が言語を示さなければ既定の英語で出る。TypeScript の検査器（exports・cycles・mocks・deps）は src/agents_harness/_lib/lang.ts で日本語と英語を選び、実行ファイルが決めた言語を AGENTS_HARNESS_LANG で受け取る。検査器を直接起動したときは環境だけを見て（設定は読まない）、言語を示さなければ既定の英語。検査器の --help は bun を起動する前に実行ファイルが出すので、lang.ts では分けず、実行ファイルの msg!（crates/agents-harness/src/node_checks/help.rs）を原文に、locales/en/help.toml の <名前>.help を英語の訳にして表示の言語で選ぶ（訳の古さは自己検査が原文の hash で見る）。TypeScript の結果の文面は、対の形（日本語は say() の第 1 引数の中だけ・英語の側に日本語が無い・差し込む式が同じ）を ts-unit の判定表（tests/_lib/lang.test.ts）が見るが、訳の古さの検査は届かない"
+
+# ---------------------------------------------------------------- pre-commit checks
+
+[[feature]]
+id = "pre-commit-runner"
+name = "commit 前の検査 runner"
+prevents = "検査を回さずに commit するのを防ぐ。[git.pre_commit] steps を計画に組み、.md だけの commit では文書の検査だけに縮める。所要時間を JSONL に残し、遅い工程を後から追える。各 step が指す道具は設定が決めるので、道具として名指しできない"
+requires = ["git"]
+optional = []
+network = false
+files = ["crates/agents-harness/src/checks/", "crates/agents-harness/tests/checks.rs"]
+template_files = ["log/.gitkeep"]
+config = ["[git.pre_commit] enabled", "[git.pre_commit] steps"]
+hosts = []
+doctor = ["C12", "C13", "C30"]
+cases = ["crates/agents-harness/tests/checks.rs"]
+manual = ["src/agents_harness/bin/bootstrap check --harness（ハーネスのリポジトリ自身の全工程）"]
+gaps = "派生リポジトリが自前の runner を持つ場合、その runner に配線しない限りここを通らない"
+
+[[feature]]
+id = "harness-entry"
+name = "名前を変えないハーネスの呼び方（agents-harness と bootstrap）"
+prevents = "初回だけ写すもの・CI・git の hook・package.json の断片・派生リポジトリの設定が内部の置き場を名指して、置き場を移すたびに派生リポジトリの持ち物と clone ごとの hook を書き換えることになるのを防ぐ（置き場を移した実績がある）。呼ぶ側は agents-harness の下位コマンドだけを名指し、内部の構成は package の対応表に閉じる。人とセッションは harness を名前で呼び（clone の中では mise が固定したバージョンを起動する）、hook の配線・git の hook・npm の scripts・CI の工程は bootstrap（.agents/harness/bin/bootstrap。POSIX の sh）をパスで呼ぶ。下位コマンドの一覧は harness --help が正本で、<下位コマンド> --help が道具の説明を出す。Node の検査は bun で起動する（宣言したバージョンを先に見る）。bootstrap と git の hook のように直接起動するファイルは、shebang と実行権限を両方持つ（ほかから読まれるだけのファイルはどちらも持たない。食い違いと、届けるファイルの一覧の executable と実体の mode の食い違いは T14 が見る）。bootstrap は、派生リポジトリでは mise where github:Vaduz/agents-harness@<conf.d の固定したバージョン>（バージョンを明示して clone の道具の全部を解かせない。固定の 1 行が読めなければバージョンなし）の置き場の harness を、ハーネスのリポジトリでは cargo が build した harness（target/debug/harness。古いか無ければ CLI と session-start-tools で先に build する）を起動する。固定したバージョンが入っていなければ同じバージョンで mise install を起動し、入れられないときは guard を止め（通すのは導入のコマンドと先頭の AGENT_GUARD_OK=1 だけ）、ほかの hook は 1 行出して抜け、CLI は 1 で抜ける"
+requires = []
+optional = ["bun", "mise"]
+network = false
+files = ["src/agents_harness/bin/bootstrap", "crates/agents-harness/src/cli.rs", "crates/agents-harness/src/pin.rs", "crates/agents-harness/src/pin/", "crates/agents-harness/tests/checks.rs", "crates/agents-harness/tests/bootstrap.rs"]
+template_files = []
+config = []
+hosts = []
+doctor = ["T13", "T14", "T17"]
+cases = ["crates/agents-harness/tests/checks.rs", "crates/agents-harness/tests/doctor.rs", "crates/agents-harness/tests/bootstrap.rs", "crates/agents-harness/tests/cli.rs", "crates/agents-harness/tests/lib_pin.rs", "crates/agents-harness/tests/handover.rs"]
+manual = ["派生リポジトリの形の clone で、mise の conf.d にバージョンを固定し、bootstrap が固定したバージョンを mise で入れて起動し、harness version が固定したバージョンと入っているバージョンを並べることを見る（本物の mise とネットワークを使う）"]
+gaps = "初回だけ写すものに内部の置き場の呼び出しが戻っていないことは、機械では見ていない。shebang と実行権限がそろっているかも、いまは機械で見ていない"
+
+[[feature]]
+id = "git-hooks"
+name = "追跡する git の hook と core.hooksPath"
+prevents = "clone ごとに .git/hooks へ hook を入れ忘れて commit 前の検査が回らないこと、hook が内部の置き場を直接起動して置き場を移すたびに全部の clone で入れ直すことを防ぐ（置き場を移した実績がある）。hook は追跡する置き場に置いて bootstrap を起動するだけにし、init と SessionStart の session-start-tools の hook が core.hooksPath をそこへ向ける（session-start-tools は固定したバージョンの導入を待ってから起きるので、導入が要る最初のセッションでも向く）。セッションの頭で harness を起動できず途中で導入が通った clone では、導入のコマンド（bootstrap の install）が harness の install に渡って向ける。向けてよいかの判定は 1 か所（未設定・provider 無し・.git/hooks にほかの hook が無い）で、向けないときは点検の C12 が理由と手順を出す。core.hooksPath を書くと .git/hooks の hook がどれも動かなくなる（git 2.43.0 で実測）ので、ほかの hook が在る clone では書かない"
+requires = ["git"]
+optional = []
+network = false
+files = ["src/agents_harness/githooks/", "crates/agents-harness/src/publish_check.rs", "crates/agents-harness/src/publish_check/", "crates/agents-harness/src/githooks.rs", "crates/agents-harness/src/hooks/session_start_tools.rs", "crates/agents-harness/src/agents/install.rs", "crates/agents-harness/src/agents/git_hooks.rs", "crates/agents-harness/src/agents/init/", "crates/agents-harness/src/agents/doctor/c/c12.rs", "crates/agents-harness/src/agents/doctor/c/pre_commit.rs"]
+template_files = []
+config = ["[git.pre_commit] provider"]
+hosts = ["claude"]
+doctor = ["C12"]
+cases = ["crates/agents-harness/tests/lib_githooks.rs", "crates/agents-harness/tests/publish_check.rs", "crates/agents-harness/tests/agents_init.rs", "crates/agents-harness/tests/agents_install.rs", "crates/agents-harness/tests/hook_advisory.rs", "crates/agents-harness/tests/bootstrap.rs", "crates/agents-harness/tests/doctor.rs"]
+manual = ["新しい clone で Claude Code のセッションを開始し、git config --get core.hooksPath が .agents/harness/githooks になり、commit で hook が起きることを見る"]
+gaps = ""
+
+[[feature]]
+id = "lint-by-extension"
+name = "拡張子から決まる linter"
+prevents = "追跡ファイルに .sh / .py / .yml / .toml / workflow が在るのに誰も検査していない状態を防ぐ。判定は crates/agents-harness/src/languages/linters.rs の LINTERS の 1 か所。道具が無ければ入れ方を 1 行出して止めない"
+requires = ["git"]
+optional = ["mise", "shellcheck", "ruff", "yamllint", "taplo", "actionlint"]
+network = false
+files = ["crates/agents-harness/src/languages.rs", "crates/agents-harness/src/languages/", "crates/agents-harness/tests/lib_languages.rs", "crates/agents-harness/src/lint/run.rs", "crates/agents-harness/src/lint/launch.rs", "crates/agents-harness/src/lint/probe.rs", "crates/agents-harness/src/lint/report.rs", "crates/agents-harness/src/lint/targets.rs", ".config/mise/conf.d/harness-tools.toml"]
+template_files = []
+config = ["[linters] enabled", "[linters] skip", "[linters] install"]
+hosts = []
+doctor = ["C31", "C32"]
+cases = ["crates/agents-harness/tests/lib_languages.rs", "crates/agents-harness/tests/hook_advisory.rs"]
+manual = ["src/agents_harness/bin/bootstrap lint"]
+gaps = "道具が無いマシンでは「回さなかった」と出して緑になる。設計どおりだが、そのマシンで回した検査の結果は、その拡張子を見ていないという意味になる。派生の自前 runner への配線は派生側の持ち物"
+
+[[feature]]
+id = "test-coverage"
+name = "テストのカバレッジ（commit 前）"
+prevents = "テストが通っていない処理が、commit 前の検査にも点検にも CI にも出ないまま増えるのを防ぐ。commit が変えた行のうちテストが通った割合が下限に満たなければ止める。言語ごとの測り方は crates/agents-harness/src/languages/coverage.rs の COVERAGES の 1 か所。言語が無ければ黙って通し、道具が無ければ「測っていない」と入れ方を 1 行出して止めない"
+requires = ["git"]
+optional = ["mise", "cargo-llvm-cov", "llvm-tools"]
+network = false
+files = ["crates/agents-harness/src/coverage/mod.rs", "crates/agents-harness/src/coverage/run.rs", "crates/agents-harness/src/coverage/language.rs", "crates/agents-harness/src/coverage/launch.rs", "crates/agents-harness/src/coverage/report.rs", "crates/agents-harness/src/coverage/measure.rs", "crates/agents-harness/src/coverage/scope.rs", "crates/agents-harness/src/coverage/judge.rs", "crates/agents-harness/src/coverage/lcov.rs", "crates/agents-harness/src/coverage/diff.rs", "crates/agents-harness/src/agents/doctor/c/c34.rs", "crates/agents-harness/src/checks/harness.rs", "crates/agents-harness/src/languages.rs", "crates/agents-harness/src/languages/", "crates/agents-harness/src/hooks/session_start_tools.rs", ".config/mise/conf.d/harness-tools.toml"]
+template_files = []
+config = ["[coverage] enabled", "[coverage] min_changed", "[coverage] min_lines", "[coverage] exclude", "[coverage] install"]
+hosts = []
+doctor = ["C34"]
+cases = ["crates/agents-harness/tests/coverage_run.rs", "crates/agents-harness/tests/env_clear.rs"]
+manual = ["src/agents_harness/bin/bootstrap coverage --always"]
+gaps = "道具が無いマシンでは「測っていない」と出して緑になる。設計どおりだが、そのマシンで通った commit は変えた行を見られていない。測定は clone ごとに 4.6 GB 前後の build の置き場を作る。測れない行は、bootstrap 越しの経路とハーネス本体が環境を空にして起動する子の中にある"
+
+[[feature]]
+id = "code-size"
+name = "コードの大きさの検査（commit 前）"
+prevents = "ファイル・関数・引数の数が限度を超えたコードが、commit 前の検査にも点検にも CI にも出ないまま増えるのを防ぐ。限度を超えるものを止める（ファイル 300 行・関数 100 行・引数 7 つが既定）。言語ごとの測り方は crates/agents-harness/src/languages/size.rs の SIZES の 1 か所。言語が無ければ黙って通し、道具が無ければ「測っていない」と入れ方を 1 行出して止めない。派生リポジトリは [git.pre_commit] steps に工程を書き、点検が書いたかを見る"
+requires = ["git"]
+optional = ["mise", "cargo-clippy", "bun", "typescript"]
+network = false
+files = ["crates/agents-harness/src/size/", "crates/agents-harness/src/agents/doctor/c/c35.rs", "crates/agents-harness/src/agents/doctor/c/c35/", "crates/agents-harness/src/languages.rs", "crates/agents-harness/src/languages/", "src/agents_harness/code/check-size.ts", "src/agents_harness/code/sizeMeasure.ts"]
+template_files = []
+config = ["[size] enabled", "[size] file_lines", "[size] function_lines", "[size] arguments", "[size.exempt]", "[size.rust] file_lines", "[size.rust] function_lines", "[size.rust] arguments", "[size.rust] args", "[size.typescript] file_lines", "[size.typescript] function_lines", "[size.typescript] arguments", "[size.typescript] args"]
+hosts = []
+doctor = ["C35"]
+cases = ["crates/agents-harness/tests/size.rs", "crates/agents-harness/tests/size_typescript.rs", "crates/agents-harness/tests/doctor/c35.rs"]
+manual = ["src/agents_harness/bin/bootstrap size"]
+gaps = "道具が無いマシンでは「測っていない」と出して緑になる。設計どおりだが、そのマシンで通った commit は、関数の長さと引数（Rust は clippy、TypeScript は bun と typescript が要る）を見られていない"
+
+[[feature]]
+id = "ts-syntax"
+name = "同梱 TS の構文検査（commit 前）"
+prevents = "ルートに package.json が無いテンプレートで、同梱の .ts がコメントの書き方などで壊れたまま commit され、派生の全員の pre-commit が落ちるのを防ぐ。bun が無ければ「回さなかった」で通す"
+requires = []
+optional = ["bun"]
+network = false
+files = ["crates/agents-harness/src/lint/ts_syntax.rs", "crates/agents-harness/tests/lint_ts_syntax.rs", "crates/agents-harness/src/checks/harness.rs"]
+template_files = []
+config = []
+hosts = []
+doctor = []
+cases = ["crates/agents-harness/tests/lint_ts_syntax.rs"]
+manual = []
+gaps = "doctor の項目が無い。bun が無いマシンでは、構文を見ていないことが 1 行出るだけで通る（Worker が指摘した）"
+
+# ---------------------------------------------------------------- document checks
+
+[[feature]]
+id = "check-docs"
+name = "文書の参照の実在"
+prevents = "リンク先のファイル・見出し・バッククォートの中のパス（文書とコードのコメント）・コードから文書への参照・ADR の一覧掲載と印・ラベルと行き先の食い違い・目次の網羅・npm scripts の名指しが腐るのを防ぐ。判定は git ls-files との照合に一本化"
+requires = ["git"]
+optional = []
+network = false
+files = ["crates/agents-harness/src/doc/check_docs/", "crates/agents-harness/tests/doc_docs.rs", "crates/agents-harness/src/doc/common.rs", "crates/agents-harness/src/delivery/tree.rs"]
+template_files = []
+config = ["[docs] enabled", "[docs] index", "[docs] roots", "[docs] require_anchor", "[docs] require_index_coverage", "[docs] allow_suffix_match", "[docs] path_extensions", "[docs] code_extensions", "[docs] adr_dir", "[docs] adr_index", "[docs.exempt]", "[docs.exempt_dirs]", "[docs.path_placeholders]", "[docs.script_placeholders]"]
+hosts = []
+doctor = ["C21"]
+cases = ["crates/agents-harness/tests/doc_docs.rs"]
+manual = []
+gaps = ""
+
+[[feature]]
+id = "check-markup"
+name = "文書の記法"
+prevents = "使ってよい記法を 6 つに絞り、表・AA・強調・記号（絵文字など）が文書に入るのを防ぐ（トークン節約と読み手の統一）"
+requires = ["git"]
+optional = []
+network = false
+files = ["crates/agents-harness/src/doc/check_markup.rs", "crates/agents-harness/src/doc/check_markup/", "crates/agents-harness/tests/doc_markup.rs", "crates/agents-harness/src/doc/common.rs", "crates/agents-harness/src/doc/report.rs", "crates/agents-harness/src/delivery/tree.rs"]
+template_files = []
+config = ["[docs] enabled", "[docs] markup_allow_symbols", "[docs.markup_exempt]", "[docs.markup_exempt_dirs]"]
+hosts = []
+doctor = ["T06"]
+cases = ["crates/agents-harness/tests/doc_markup.rs", "crates/agents-harness/src/doc/check_markup.rs", "crates/agents-harness/src/doc/check_markup/"]
+manual = []
+gaps = ""
+
+[[feature]]
+id = "check-terms"
+name = "文書の旧語"
+prevents = "用語の正本（src/agents_harness/docs/terms.md）で使わないと決めた語が、文書の散文に戻るのを防ぐ。ハーネスのリポジトリは使わない語の全部を、派生リポジトリは「派生でも検査」の語だけを見る。commit 前は --staged で、その commit に入る .md だけを見る"
+requires = ["git"]
+optional = []
+network = false
+files = ["crates/agents-harness/src/doc/check_terms.rs", "crates/agents-harness/src/doc/check_terms/", "crates/agents-harness/tests/doc_terms.rs", "src/agents_harness/docs/terms.md", "crates/agents-harness/src/doc/check_markup.rs", "crates/agents-harness/src/doc/check_markup/", "crates/agents-harness/src/doc/common.rs", "crates/agents-harness/src/doc/report.rs", "crates/agents-harness/src/delivery/tree.rs"]
+template_files = []
+config = ["[docs] enabled", "[docs.terms_exempt]", "[docs.terms_exempt_dirs]"]
+hosts = []
+doctor = []
+cases = ["crates/agents-harness/tests/doc_terms.rs", "crates/agents-harness/src/doc/check_terms/"]
+manual = []
+gaps = "doctor の項目が無い。派生リポジトリで steps に terms が書かれているかは見ない"
+
+[[feature]]
+id = "doc-claims"
+name = "文書の定期精査（識別子と数えられる主張）"
+prevents = "文書に書かれた識別子がソースから消えたまま残る（識別子の残骸）のを commit 前に止める。数えられる主張は一覧に出すだけで止めない"
+requires = ["git"]
+optional = []
+network = false
+files = ["crates/agents-harness/src/doc/doc_claims.rs", "crates/agents-harness/src/doc/doc_claims/", "crates/agents-harness/tests/doc_claims.rs", "crates/agents-harness/src/doc/common.rs", "crates/agents-harness/src/delivery/tree.rs"]
+template_files = []
+config = ["[docs] enabled", "[docs] identifier_source_extensions", "[docs] count_units", "[docs.identifier_placeholders]", "[docs.claims_exempt]", "[docs.claims_exempt_dirs]"]
+hosts = []
+doctor = ["T07"]
+cases = ["crates/agents-harness/tests/doc_claims.rs"]
+manual = []
+gaps = ""
+
+[[feature]]
+id = "doc-drift"
+name = "文書とコードの共変更ずれ（読み直す順の候補）"
+prevents = "コードだけが直り文書が置き去りになった節を、commit 履歴から順位付けして読み直す入口にする。門ではない"
+requires = ["git"]
+optional = []
+network = false
+files = ["crates/agents-harness/src/doc/doc_drift.rs", "crates/agents-harness/tests/doc_drift.rs"]
+template_files = []
+config = ["[docs] drift_extensions", "[docs] drift_exclude"]
+hosts = []
+doctor = []
+cases = ["crates/agents-harness/tests/doc_drift.rs", "crates/agents-harness/src/doc/doc_drift.rs"]
+manual = ["harness drift"]
+gaps = "doctor の項目が無い（門ではないので妥当）。ディレクトリ単位の除外が効くまで、派生リポジトリでは一時領域や原稿の置き場が上位を埋める（実測）"
+
+[[feature]]
+id = "doc-search"
+name = "文書の節の検索（harness doc-search）"
+prevents = "過去の決定や規則を、言い回しを知らないと探せず、同じ議論や食い違う実装を繰り返すのを防ぐ。門ではない"
+requires = ["git"]
+optional = ["mise"]
+network = true
+files = ["crates/agents-harness/src/doc/doc_search.rs", "crates/agents-harness/src/doc/doc_search/", "crates/agents-harness/src/sudachi_dict.rs", "crates/agents-harness/tests/doc_search.rs"]
+template_files = []
+config = ["[docs] search_exclude", "[docs] search_tokenizer"]
+hosts = []
+doctor = []
+cases = ["crates/agents-harness/tests/doc_search.rs", "crates/agents-harness/src/doc/doc_search.rs"]
+manual = ["harness doc-search <語>"]
+gaps = "Sudachi の組み込みの設定と実物の辞書の組は、検査では回さない（テストは小さな辞書と最小の設定で見る）。doctor の項目が無い（門ではない）。かな・漢字などは 1 文字だけでは探せない。英語の文書での順位の品質は測っていない"
+
+[[feature]]
+id = "adr"
+name = "ADR の採番と一覧"
+prevents = "セッションをまたいで ADR の番号が重複するのを防ぐ（origin の既定の branch の番号も避ける）。同じ番号の ADR が 2 本在る・置き場に在って一覧に無い ADR・一覧が読めない clone・取り下げ済みへの参照を check-docs が落とす"
+requires = []
+optional = []
+network = false
+files = ["crates/agents-harness/src/doc/adr_next.rs", "crates/agents-harness/src/doc/adr_next/", "crates/agents-harness/tests/doc_adr_next.rs"]
+template_files = ["docs/adr/"]
+config = ["[docs] adr_dir", "[docs] adr_index", "[docs] require_adr_qualifier"]
+hosts = []
+doctor = ["C23", "C21"]
+cases = ["crates/agents-harness/tests/doc_docs.rs", "crates/agents-harness/tests/doc_adr_next.rs"]
+manual = []
+gaps = "docs/adr/ は seed なので、一覧の書き方（README）の修正が届くのは、派生リポジトリがテンプレートから取り込んでいて衝突しないときだけ（→ boundary）"
+
+[[feature]]
+id = "link-audit"
+name = "文書間リンクの意味監査の道具"
+prevents = "リンク先が参照元の主張と合っているかを 1 本ずつ読む重い作業で、台帳の作成と機械で掃ける分の除去を機械に任せ、手作業の範囲を削る。年に数回で、門ではない"
+requires = []
+optional = []
+network = false
+files = ["crates/agents-harness/src/doc/link_inventory.rs", "crates/agents-harness/src/doc/link_sweep.rs", "crates/agents-harness/src/doc/link_sweep/", "crates/agents-harness/tests/doc_links.rs", "src/agents_harness/skills/doc-link-audit/"]
+template_files = []
+config = []
+hosts = []
+doctor = []
+cases = ["crates/agents-harness/tests/doc_links.rs"]
+manual = ["doc-link-audit の skill の手順"]
+gaps = "doctor の項目が無い（門ではないので妥当）"
+
+# ---------------------------------------------------------------- skill
+
+[[feature]]
+id = "skills"
+name = "skill（発動条件つきの手順書）"
+prevents = "手順が読まれずに事故る（tmp/ の踏み合い・Issue の閉じ方・長い関数の切り出し・文書の書き方）のを防ぐ。frontmatter がホストに読まれる形かを検査する（description に # を含むと落ちる形）。gh は fix-issue の手順が、bun は function-extraction の手順が使う"
+requires = []
+optional = ["gh", "bun"]
+network = false
+files = ["src/agents_harness/skills/_template/", "src/agents_harness/skills/doc-link-audit/", "src/agents_harness/skills/tmp-workspace/", "crates/agents-harness/src/skill/frontmatter.rs"]
+template_files = [".agents/skills/doc-maintenance/", ".agents/skills/fix-issue/", ".agents/skills/function-extraction/"]
+config = []
+hosts = ["claude", "codex"]
+doctor = ["C03"]
+cases = ["crates/agents-harness/src/skill/frontmatter.rs"]
+manual = []
+gaps = "doc-maintenance・fix-issue・function-extraction は seed（派生の持ち物）で、更新が届くのは派生リポジトリがテンプレートから取り込んでいて衝突しないときだけ（→ boundary）"
+
+# ---------------------------------------------------------------- Node checkers
+
+[[feature]]
+id = "node-checks"
+name = "Node / TypeScript の検査器（export・循環・mock・依存）"
+prevents = "使われない値 export・親子の循環 import・無効になった vi.mock・宣言していない依存（phantom dependency）が溜まるのを防ぐ。言語ガードで Node が無ければ skipped。ルートの package.json は src/agents_harness/package.fragment.json から写して作る（テンプレートのルートには置かない）"
+requires = ["bun", "package.json", "git"]
+optional = []
+network = true
+files = ["src/agents_harness/code/", "src/agents_harness/deps/", "src/agents_harness/_lib/", "src/agents_harness/package.fragment.json", "crates/agents-harness/src/node_checks.rs", "crates/agents-harness/src/node_checks/"]
+template_files = ["tsconfig.json", "bunfig.toml", ".config/eslint.config.mjs", ".config/prettier.json", ".config/prettierignore"]
+config = ["[node] enabled", "[node] checks", "[node] runner", "[node] install", "[node.commands]"]
+hosts = []
+doctor = ["T04", "T05", "C16", "C17", "C18", "C19", "C25"]
+cases = ["crates/agents-harness/tests/node_checks.rs", "tests/code/", "tests/deps/"]
+manual = []
+gaps = "判定の本体の判定表は tests/ の下の bun test の単体テストで、crates/agents-harness/tests/node_checks.rs が見るのは bun で起動する口と、起動する前の typescript の確認。本物の bun と typescript で exports・cycles・mocks を回す組は、tests/node_modules に typescript が在る clone でだけ回り、無ければ回さずに通る。単体テストは check --harness の ts-unit の工程が回すが、依存（cd tests && bun install）を入れていない clone ではその工程は回さずに通る。テンプレート自身では lint / typecheck / check:format が走らない（次の check-derived）。T04 は綴り間違いを名指しする項目で、[node] checks に知らない名前が書かれている clone にだけ現れる。正しく書かれた clone では doctor の出力に無い（実測で確認した。package.json を置くだけでは現れない）"
+
+[[feature]]
+id = "check-derived"
+name = "派生リポジトリの形での検査"
+prevents = "ハーネスの変更が、同梱した seed を当てた派生リポジトリで実際に通るかを、派生の 1 回目を組んで確認する。一時ディレクトリの空の git の clone に、閉じた mise のいま起動しているバージョンの置き場に置いたこの実行ファイルで init を --language で選んだ言語（既定は ja）で打って届けるファイルとその言語の seed を当て（新しいリポジトリの作り方と同じ）、sync --check・check hook・doctor（.agents/* を無視する派生の形でも）と、docs/harness/overview.md の手順どおりの Node の 1 回目（断片から package.json・template apply で Node の seed・bun install・typecheck / lint / check:format）を回し、docs/harness/overview.md の commit 前の検査の例を実際に打って commit するところまで見る（例の腐りを止める）"
+requires = ["git", "bun", "mise"]
+optional = []
+network = true
+files = ["crates/agents-harness/src/devtools/check_derived.rs", "crates/agents-harness/src/devtools/check_derived/", "crates/agents-harness/src/devtools/closed_clone.rs", "crates/agents-harness/src/devtools/doctor_json.rs", "crates/agents-harness/tests/check_derived.rs"]
+template_files = ["docs/harness/overview.md", ".config/eslint.config.mjs", "tsconfig.json"]
+config = ["[git.pre_commit] steps（docs/harness/overview.md の例から読む）"]
+hosts = []
+doctor = []
+cases = ["crates/agents-harness/tests/check_derived.rs", "crates/agents-harness/src/devtools/check_derived.rs", "crates/agents-harness/src/devtools/check_derived/build.rs", "crates/agents-harness/src/devtools/check_derived/harness.rs", "crates/agents-harness/src/devtools/check_derived/node.rs", "crates/agents-harness/src/devtools/check_derived/readme.rs"]
+manual = ["src/agents_harness/bin/bootstrap check-derived", "src/agents_harness/bin/bootstrap check-derived --language en"]
+gaps = "doctor の項目が無い。commit 前には回さない（bun・ネットワーク）。偽の bun を mise の解決先にする判定表（crates/agents-harness/tests/check_derived.rs）はネットワークなしで 3 つの工程を回すが、本物の bun の install と scripts は手で回す。手で回す工程が踏まれずに入った実績があるので、seed・init・sync・template を変えた Worker は完了報告の前に、Organizer は tag を打つ前に回す（docs/development.md）。このリポジトリには検査の CI を置かない。Cargo.toml のバージョンが prerelease の間は、init がバージョンの固定を拒むので組めずに落ちる。前のバージョンの bootstrap のパスの clone を移す確認は、check-derived では組まず、tests/agents_sync.rs の判定表が持つ"
+
+[[feature]]
+id = "harness-only"
+name = "ハーネスだけを入れた clone での自己検査"
+prevents = "ハーネスの検査と点検が、派生リポジトリが自分で置くもの（seed に当たる README・AGENTS.md・CI など）を前提にするのを防ぐ。一時ディレクトリに閉じた mise の固定するバージョンの置き場にこの実行ファイルを置き、その実行ファイルで一時ディレクトリの空の git の clone に init し、届けたものを commit して、その clone の bootstrap から check（hook）と doctor が通ることを commit 前に見る。mise の置き場は一時ディレクトリに閉じ、ネットワークに出ない"
+requires = ["git", "mise"]
+optional = []
+network = false
+files = ["crates/agents-harness/src/devtools/harness_only.rs", "crates/agents-harness/src/devtools/harness_only/", "crates/agents-harness/src/devtools/closed_clone.rs", "crates/agents-harness/src/devtools/doctor_json.rs", "crates/agents-harness/tests/harness_only.rs", "crates/agents-harness/src/checks/harness.rs", "crates/agents-harness/src/delivery/required.rs"]
+template_files = []
+config = []
+hosts = []
+doctor = []
+cases = ["crates/agents-harness/tests/harness_only.rs"]
+manual = ["src/agents_harness/bin/bootstrap harness-only"]
+gaps = "doctor の項目は無い。mise が無いマシンでは回さない（1 行出して 0）。届けるファイルの一覧の欠けは、一覧とは別に宣言した必ず含む種類（crates/agents-harness/src/delivery/required.rs）との照合と、core.hooksPath の先の hook の実在、必ず失敗する step を足した commit が止まるかで見る（初めの形は、一覧から githooks・役割文・文書・skill を外しても落ちなかった）。宣言そのものから種類を外すと、それは見えない"
+
+[[feature]]
+id = "release-check"
+name = "tag を打つ前の照合（package の形のバージョン）"
+prevents = "package の形では tag が package のバージョンになる。打とうとしている tag の名前の形（v<メジャー>.<マイナー>.<パッチ>）と、HEAD の crates/agents-harness/Cargo.toml のバージョンの食い違い、既に在る tag の打ち直し、ほかの v の形の tag より古いバージョン、clean でない clone や origin の main に無い commit への tag を、打つ前に見つけて理由つきで 1 で終わる。origin は git ls-remote で問い合わせるだけで、fetch もせず tag も打たない。打つのは人が確認してから"
+requires = ["git"]
+optional = []
+network = true
+files = ["crates/agents-harness/src/devtools/release_check.rs", "crates/agents-harness/src/devtools/release_rows.rs", "crates/agents-harness/tests/release_check.rs", "crates/agents-harness/src/checks/harness.rs"]
+template_files = []
+config = []
+hosts = []
+doctor = []
+cases = ["crates/agents-harness/tests/release_check.rs"]
+manual = ["src/agents_harness/bin/bootstrap release-check v<メジャー>.<マイナー>.<パッチ>"]
+gaps = "doctor の項目は無い。下位コマンドそのものは check --harness の工程に入れていない（打った後は「tag がまだ無い」が偽になり続け、commit 前は clean でないため）ので、回すのは tag を打つ前の人の手だけ。origin を問い合わせられないマシンでは確認できないとして落ちる"
+
+# ---------------------------------------------------------------- doctor and GitHub
+
+[[feature]]
+id = "doctor"
+name = "doctor（配置と動作の点検）"
+prevents = "「配置されている」と「動く」を分けて、欄の値（pass / fail / missing / 確認しない）と項目の状態（implemented / defect / partial / missing / disabled / skipped）で返し、壊れた配線や食い違いを黙って通さない。doctor 自身の報告が次の行動まで届く形かも見る（T03）。mise は C31 / C32 の実体の欄を埋めるのに使う"
+requires = ["git"]
+optional = ["mise"]
+network = false
+files = ["crates/agents-harness/src/agents/doctor/", "crates/agents-harness/src/config/defaults.rs", "crates/agents-harness/tests/doctor.rs", "crates/agents-harness/tests/doctor/", "crates/agents-harness/src/devtools/doctor_cases.rs"]
+template_files = []
+config = ["（各項目が読む節）"]
+hosts = []
+doctor = ["T03"]
+cases = ["crates/agents-harness/tests/doctor.rs"]
+manual = ["harness doctor"]
+gaps = "mise が在る clone ではバージョンの解決がレジストリに触りうる（Worker が指摘した）"
+
+[[feature]]
+id = "features"
+name = "機能の登録簿"
+prevents = "機能が何で、何を防ぎ、何を前提にし、どのファイルで成り立ち、どう確認するかが 1 か所で読めない状態を防ぐ。この登録簿そのものが腐らないように doctor の T12 が読み、挙げたファイルの実在・doctor の項目 id の解決・機能ごとの前提の在否を見る。前提の在否は crates/agents-harness/src/languages/tools.rs の resolve を名前ごとに 1 回引くだけで、doctor は道具を導入しない"
+requires = []
+optional = []
+network = false
+files = ["src/agents_harness/harness-features.toml", "crates/agents-harness/src/agents/doctor/t/t12.rs", "crates/agents-harness/src/delivery/seed.rs"]
+template_files = []
+config = []
+hosts = []
+doctor = ["T12"]
+cases = ["crates/agents-harness/tests/doctor.rs"]
+manual = []
+gaps = "文面（prevents と gaps）の腐りは機械で見ていない。人が読む"
+
+[[feature]]
+id = "github"
+name = "GitHub 側の設定（CI の workflow と Dependabot）"
+prevents = "派生リポジトリの CI で、届けたファイルの一致（sync --check）・lint・検査・doctor が回らない状態と、依存の脆弱性の見逃しを防ぐ。CI の workflow（.github/workflows/harness-checks.yml）はハーネスが管理して届け、sync が中身と action のバージョンを更新する（設定の [github] workflows = false の clone へは届けない）。依存の脆弱性は、リポジトリの Dependabot alerts と security updates が見るので、依存の監査の workflow と dependabot.yml は届けない。GH は、この 2 つの設定が有効かを GitHub の API（gh api）で読み、書かない。派生の 1 回目を組む check-derived は、ハーネスのリポジトリの CI が回す。CI でハーネスを入れる工程に GitHub の token が渡らない workflow（token の無い問い合わせは IP ごとの上限に当たったときだけ落ち、jdx/mise-action の cache が当たる run は token が無くても通るので、CI の結果からは見つけにくい）を、doctor の GH-token が見つける。GitHub Actions が在るかどうかは手元では決められない"
+requires = ["GitHub Actions"]
+optional = ["mise", "gh"]
+network = true
+files = ["src/agents_harness/ci/harness-checks.yml", "crates/agents-harness/src/agents/doctor/gh/alerts.rs"]
+template_files = []
+config = ["[github] workflows"]
+hosts = []
+doctor = ["GH", "GH-token"]
+cases = ["crates/agents-harness/tests/doctor.rs"]
+manual = ["gh run list", "gh api repos/<リポジトリ>/vulnerability-alerts"]
+gaps = "GH は管理者の権限が無いと 2 つの設定を読めず、確認しない欄になる。GH-token は、shim 越しの素の harness・mise exec・mise run・sh -c の中・composite action・再利用の workflow でハーネスを入れる工程を拾わない。secret を job か workflow の env や jdx/mise-action の with.github_token にだけ置く形と、jdx/mise-action が自分で入れる形は、確認していない形は数えず、確認しない旨を注に出す（読める形の工程が 1 つも無ければ skipped）。渡した secret の在否は手元から見えないので、GH-token の実体の欄は常に確認しない欄。動作の欄は、GitHub に尋ねられないときは確認しない欄"
+
+# ---------------------------------------------------------------- scope and launch
+
+[[feature]]
+id = "workspace"
+name = "一時領域と台帳の分離（tmp/ と log/）"
+prevents = "一時ファイルが検査の対象に混ざる・他セッションの作業ディレクトリを踏む・ログが commit に入るのを防ぐ。中身は gitignore で .gitkeep だけ追跡。持ち主の生死判別の道具を持つ"
+requires = ["git"]
+optional = []
+network = false
+files = ["src/agents_harness/skills/tmp-workspace/", "crates/agents-harness/src/skill/tmp_owners.rs"]
+template_files = ["tmp/.gitkeep", "log/.gitkeep", ".gitignore"]
+config = ["[guard] scratch_dirs"]
+hosts = []
+doctor = ["T01", "C24"]
+cases = ["crates/agents-harness/tests/tmp_owners.rs"]
+manual = []
+gaps = ""
+
+[[feature]]
+id = "launch"
+name = "複数エージェントの起動係（Organizer と Worker）"
+prevents = "clone の用意とペインの起動を手で繰り返す手間と、役割文なしで Worker が立ち上がる事故を防ぐ。--check は 1 バイトも書かない。Worker の数は設定の最小と最大の範囲で、起動係が最小の数を開き、Organizer が harness workers で足し引きする（作業が 1 本のときに Worker が余って起動したままになることと、配置を書き換えて start し直さないと数を増やせないことを防ぐ）。remove は、エージェントが作業中・clone に commit していない変更や push していない commit があるときに止まり、clone は消さない。Organizer の clone の追跡しない設定のファイル（.env など）は、Worker の clone を用意・起動するときに、git が無視している写し先にだけ写す（Worker の clone に鍵が届かず作業が止まることを防ぐ。出力に値は出さない）。--web を付けると、tmux のセッションをブラウザから操作する ttyd の window を足す（Codex のペインや dashboard はこのマシンの端末からしか操作できないことを防ぐ。ttyd は loopback だけで待ち受け、origin を照合し、資格情報も URL の引数も使わず、port が使われていれば止まる。道具は --web のときだけ mise で入れる）。起動の行は commit した設定の [launch] から組み、配置の shell_command は読まない（許可された workers add が、配置の書き換えで任意のコマンドを走らせない）"
+requires = ["git", "tmux", "tmuxp", "claude"]
+optional = ["codex"]
+network = true
+files = ["crates/agents-harness/src/start.rs", "crates/agents-harness/src/start/", "crates/agents-harness/src/launch.rs", "crates/agents-harness/src/workers/", "crates/agents-harness/tests/start.rs", "crates/agents-harness/tests/start/", "crates/agents-harness/tests/workers.rs", "crates/agents-harness/tests/workers_open.rs", "src/agents_harness/tmuxp.yaml", "src/agents_harness/prompts/organizer.md", "src/agents_harness/prompts/worker.md"]
+config = ["[launch] organizer_flags", "[launch] worker_flags", "[launch] codex_organizer_flags", "[launch] codex_worker_flags", "[launch] worker_odd_model", "[launch] worker_odd_effort", "[launch] worker_even_model", "[launch] worker_even_effort", "[launch] min_workers", "[launch] max_workers", "[launch] worker_copy_files", "[launch] web_port", "[session] role_format"]
+hosts = ["claude", "codex"]
+doctor = []
+cases = ["crates/agents-harness/tests/start.rs", "crates/agents-harness/tests/workers.rs", "crates/agents-harness/tests/workers_open.rs"]
+manual = ["harness start --check", "Organizer のペインで harness workers list と harness workers add --check を打ち、今の数と範囲、足すときの番号・置き場・起動の行が出て、何も書かないことを見る", "ペインが無く会話の記録が残る Worker の clone で harness workers open --worker <番号> --resume --check を打ち、候補（新しい順）・開く会話の id・起動の行が出て、何も開かないことを見る"]
+gaps = "doctor の項目が無い（tmux / tmuxp / claude の在否と配置（.agents/harness/tmuxp.yaml か、リポジトリ自前の .config/tmuxp.yaml）の読める形を見る項目が無い）。配置はハーネスの持ち物で、sync が届ける"
+
+[[feature]]
+id = "restart"
+name = "セッションの再起動（restart）"
+prevents = "バージョンアップするたびにユーザが各ペインを手で再起動する手間と、Worker が guard や分類器に止められて自分を再起動できないときに許可や設定を足させることを防ぐ。Issue を閉じた後の --closed は、前のタスクの会話を次のタスクに持ち込むのを防ぎ、設定を読んで分岐するのはこの道具で、役割文に分岐を書かない。再起動するフラグは動いているエージェントの argv を使い回し、[launch] を読むのは使い回すフラグが 1 つも無いペインのときだけ。/proc が無い OS と Codex の sandbox の中では止める"
+requires = ["git", "tmux", "claude"]
+optional = ["codex"]
+network = false
+files = ["crates/agents-harness/src/restart/", "crates/agents-harness/src/launch.rs", "crates/agents-harness/tests/restart.rs", "crates/agents-harness/src/hooks/session_start.rs", ".claude/settings.json"]
+template_files = []
+config = ["[harness] worker_on_close", "[harness] restart_worker_on_close", "[harness] worker_tmp_clean", "[launch] organizer_flags", "[launch] worker_flags", "[launch] codex_organizer_flags", "[launch] codex_worker_flags"]
+hosts = ["claude", "codex"]
+doctor = ["T16"]
+cases = ["crates/agents-harness/tests/restart.rs"]
+manual = ["start で起動したペインの中で harness restart --new --check を打ち、起動の行が出て何も書かないことを見る", "Organizer のペインで harness restart --worker <番号> --closed --check を打ち、設定に応じて起動の行・/clear を打つ旨・「再起動しない」のどれかが出ることを見る"]
+gaps = "実際に再起動する判定表は使い捨ての tmux サーバで回すので、tmux が無いマシンでは回らない（理由を出して飛ばす）"
+
+[[feature]]
+id = "message"
+name = "セッションの間のメッセージ（message）"
+prevents = "Codex のセッションが ListAgents にも SendMessage にも載らず、Organizer が Codex の Worker に Issue を渡せず、Codex の Worker が完了報告も質問も送れないことを防ぐ。本文はペインに打たず、harness が作った id と送り手だけを含む決まった 1 行を、宛先が idle のときだけ打つ（ペインに打った文は受け手にユーザの入力として扱われ、busy のペインに打つと確認のダイアログの既定の選択肢を Enter が確定するため）。本文は受け手が read で読む道具の出力として届く。送り手は harness がプロセスから決め、他人の名では送れない。read と list は自分が送った・受け取ったものだけを出し、何も書けない所でも動く。置き場は 0700・ファイルは 0600 で、共有の一時ディレクトリの送り箱は symbolic link と他人のディレクトリを断る。--check は何も書かない。Codex の sandbox の中の send は名前を解決も通知もせず送り箱に 1 件残す。idle でない宛先への保留は、Claude には Stop の hook message-wait（asyncRewake）が終了コード 2 で動かし、Codex には Stop の hook message-stop が送り箱を届けて idle になるのを待ち、通知の 1 行を自分のペインへ打つ。2 つの hook は何も止めず、2 で終わるのは保留を見つけたときだけで、ほかの失敗は 0 で終わる。/proc の無い OS では send を止める"
+requires = ["tmux"]
+optional = ["claude", "codex"]
+network = false
+files = ["crates/agents-harness/src/message/", "crates/agents-harness/tests/message.rs", "crates/agents-harness/tests/message/", "src/agents_harness/schema/"]
+template_files = []
+config = ["[harness] message_keep_days", "[harness] message_log_lines"]
+hosts = ["claude", "codex"]
+doctor = []
+cases = ["crates/agents-harness/tests/message.rs"]
+manual = ["Claude の Organizer のペインと Codex の Worker のペインで、harness message send --to <相手> --check を打ち、送り手・宛先・すること（通知するか保留するか）が出て、何も書かないことを見る", "Codex の Worker が busy の間に Organizer が send し、Worker のターンが終わって idle になったとき、Worker のペインに通知の 1 行が 1 回だけ打たれることを見る。Codex の hook を信頼し直した後で", "Claude の Worker が busy の間に Codex の Organizer が send し、Worker のターンの途中か終わりに Stop hook feedback として通知が届くことを見る"]
+gaps = "判定表は偽のエージェント（本物の claude と codex は起動しない）と使い捨ての tmux サーバで回すので、本物の CLI が 1 行を 1 つのプロンプトとして受け取ることは、手で確かめる。人が直近にキーを押したペインに打たないことは、client を付けられないので純粋な判定の表で見る。Stop の hook（message-wait・message-stop）も偽のエージェントの子として回すので、本物の Claude の asyncRewake と Codex の async の hook が、この配線で起動して意図どおり動くことは、手で確かめる。doctor の項目が無い"
+
+[[feature]]
+id = "config"
+name = "設定の対話と get / set（config）"
+prevents = "設定（.config/agent-harness.toml）を書く手段がファイルの手編集だけで、導入のときに決めるキーを探すのにコードを読むことになることを防ぐ。答えた・指定したキーの行だけを置き換える・足す・消し、ほかのバイトは変えない。書いた結果を toml で読み戻し、そのキーだけが変わっていなければ何も書かずに止める。知らないキー・設定が既定値に戻す型の値・表のキー・Worker の数の順の誤りは、書かずに理由を出して止める。書く前に変わる行を出し、--check は出すだけで書かない。標準入力が端末でないときの対話は、聞かずに終了コード 1 で止まる（エージェントや CI が答えを待って止まらない）。設定の単位 config を断った clone では、既定値と同じ値の写し（点検 T09 の defect）を作らない"
+requires = []
+optional = []
+network = false
+files = ["crates/agents-harness/src/configure/", "crates/agents-harness/tests/configure.rs"]
+template_files = []
+config = []
+hosts = ["claude", "codex"]
+doctor = ["T02", "T09"]
+cases = ["crates/agents-harness/tests/configure.rs"]
+manual = ["端末で harness config を打ち、聞くキーに答えると、そのキーの行だけが変わり（git diff）、空の答えだけで終えるとファイルが変わらないことを見る"]
+gaps = "対話の判定表は読み手と書き手を通して回すので、本物の端末の対話は手で確かめる（script の下で回して見た）。手書きの形（インライン表・別の見出しの下のドットつきのキー）は読み戻しの確認で止めるだけで、編集はしない"
+
+[[feature]]
+id = "watch"
+name = "dashboard（watch）とセッションの一覧（sessions）"
+prevents = "このマシンのエージェントのセッション・quota・CLI のバージョン・status・ssh-agent を別々の道具で見て回る手間を、1 枚の画面と JSON（watch --once --json、sessions --json）にまとめる。origin の取り込み（pull）は既定で off で、on にしてもエージェントのセッションが動いている clone（セッションの一覧を読むまでも）では pull を拒む。dev サーバ（設定の servers と --start）は pull の値にもエージェントの有無にも依らず面倒を見る。pull は fetch（観察。--once も回す）の後に、観察が見つけた commit だけを merge し、`<package manager> install`・サーバの再起動・afterPull を走らせるのは見張りの loop だけで、止める規則に当たる届くパスと、pull が上書きする未 commit の変更は、merge の前に断る。--once は送信も更新も merge も起動せず、何も書かない（sessions の読み手が観察に起動するのは ps・tmux list-panes・ss -xp だけ）。HTTPS はプロセスの中の crate で話し、OAuth の token を argv にもファイルにも残さない。CLI のバージョン（claude・codex の --version と GitHub の releases/latest）・status ページ・ssh-agent（ssh-add -l）は読むだけで、更新（<command> update）・URL を開く・ssh-add はキーボードの操作か自動更新の pass が起動し、--once は起動しない。quota（Claude の usage の endpoint と codex app-server）も読むだけで、usage は 1 分に 1 回まで（429 は Retry-After か 10 分待つ）、マシンの上の共有の cache を先に使い、自分の cache は loop のときだけ書く。閉じた 5 時間のウィンドウを開ける送信（claude -p hi・codex exec）は plan の message を使うので既定で off で、設定だけが on にし、--once は送らない。動いている CLI が導入済みより古い idle のセッションは、このリポジトリ（その clone と隣の Worker の clone）のものだけ、5 分 idle が続いた時点で、dashboard の restart と同じ仕組みで会話を続けて再起動する（設定 sessions_auto_restart。--once は再起動しない）。入力欄に文がある・保留のメッセージがある・役割が無く再起動で失うフラグがある・ペインの起動コマンドがエージェントを起動する行を含む・busy や waiting のセッションは、再起動せず理由をイベントログに出す。外へ出る通信は releases が 10 分に 1 回・status が 1 分に 1 回まで、403 と 429 は待つ。releases の答えと待ちの期限は temp の cache に残り、doctor の T15 と watch が共有する（10 分の間に doctor を何回回しても GitHub への要求は 1 回）。GitHub の token は環境変数 GITHUB_TOKEN か gh auth token に在れば、GitHub 自身の API とこのマシンの address にだけ header で送り、ログにも cache にも残さない"
+requires = []
+optional = ["tmux", "claude", "codex", "git", "npm"]
+network = true
+files = ["crates/agents-harness/src/watch/", "crates/agents-harness/src/agents/doctor/t/t15.rs", "crates/agents-harness/tests/watch.rs"]
+template_files = []
+config = ["[watch] log_dir", "[watch] pull", "[watch] tools", "[watch] tools_auto_update", "[watch] tool_repos", "[watch] github_api", "[watch] services", "[watch] service_pages", "[watch] ssh_agent", "[watch] ssh_agent_ask", "[watch] sessions_auto_restart", "[watch] session_tick_minutes", "[watch] resources", "[watch] tasks", "[watch] task_idle_minutes", "[watch] schedule", "[watch] disk", "[watch] events", "[watch] events_keep_days", "[watch] trend", "[watch] quota", "[watch] quota_session", "[watch] quota_session_at", "[watch] quota_session_cwd", "[watch] quota_session_claude", "[watch] quota_session_claude_at", "[watch] quota_session_codex", "[watch] quota_session_codex_at", "[watch] pull_branch", "[watch] pull_remote", "[watch] pull_allow_roles", "[watch] pull_blocked", "[watch] pull_dependency_paths", "[watch] after_pull", "[watch] servers"]
+hosts = []
+doctor = ["T15"]
+cases = ["crates/agents-harness/tests/watch.rs", "crates/agents-harness/tests/doctor.rs"]
+manual = ["端末で harness watch を起動し、画面が出て Ctrl-C で停止し、停止した後の端末が普通に戻っていることを見る"]
+gaps = "doctor の T15 は claude と codex の導入済みのバージョンと最新の Release の差だけを見て、quota・status・ssh-agent・セッションの読みは見ない（遅れは注つきの pass で、fail にしない）。GitHub に尋ねた結果が 403 や 429 で取れなかったときは、cache に残っている古いバージョンを持ち越すので、T15 は確認しない欄でなく、古いバージョンとの比べの結果（behind か current）を出しうる。T13 の minimum_release_age で隠れたバージョンは、T15 には当たらない（releases/latest に公開からの猶予が無く、claude と codex は mise 経由で入れるものでもないので、公開されたばかりの Release もすぐ最新に数える）。端末の raw mode と鍵の読みは判定表で回さず（擬似端末が要る）、鍵の列の解釈だけを単体テストの表で見る。セッションの再起動は crate の単体テストが使い捨ての tmux サーバで回すので、tmux か bash が無いマシンでは飛ばす。codex の行は、rollout を開いているプロセスがこのマシンに無いと実物と照合できず、/proc を開いた偽のプロセスと、`ss -xp` の実物の行の標本で回す。端末と daemon の対応は ss が無い OS（macOS など）では取れず、端末の下で起動された daemon だけを見る。同じ cwd の端末が複数あると thread の対応は当て推量になり、行には出すが再起動には使わない"
+
+[[feature]]
+id = "secrets"
+name = "秘密ファイルの読み取り拒否"
+prevents = ".env 系のファイルをエージェントが読むのを permissions.deny で防ぐ"
+requires = []
+optional = []
+network = false
+files = [".claude/settings.json"]
+template_files = []
+config = []
+hosts = ["claude"]
+doctor = ["T10", "H01"]
+cases = []
+manual = []
+gaps = "配った permissions.deny の削除は T10 が不具合として見つける。Claude Code がその設定を実際に守るかは H01 が見る（--with-ai を付けたときだけ回る。ホストのエージェントを起動し、AI を呼ぶ）。H01 が見るのは Claude Code の Read のツールだけで、Bash で cat した場合は見ない（測っていない）。Codex 側に同じ拒否が無い"
+
+[[feature]]
+id = "prompt-suggestion"
+name = "入力欄の指示の候補を出さない（prompt suggestion）"
+prevents = "Claude Code がターンの終わりに次の指示の候補を作って入力欄に出すのを、env の CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION を \"false\" にして止める。切ったのはユーザの判断。変数名と値の読み方は Claude Code 2.1.280 の実装で確認した"
+requires = []
+optional = []
+network = false
+files = [".claude/settings.json"]
+template_files = []
+config = []
+hosts = ["claude"]
+doctor = ["T10", "H02"]
+cases = []
+manual = []
+gaps = "配った env キーの削除は T10 が不具合として見つける。Claude Code がその変数を実際に守るかは H02 が見る（--with-ai を付けたときだけ回る。ホストのエージェントを起動し、AI を呼ぶ）。H02 が見るのは、ホストが settings の env を環境に入れること（Bash で printenv させる）と、候補を作る要求が無いことで、対話の入力欄の表示そのものは見ない（設定を外した起動で候補を作る要求が出たのは、測った 3 回のうち 1 回で、「候補が出ない」の対照が成り立たなかった）。env キーは更新で写るが、テンプレートの env から外した変数は派生リポジトリから消えない（どの変数がハーネスのものだったかを記録していないため）"

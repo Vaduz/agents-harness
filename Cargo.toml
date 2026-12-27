@@ -1,0 +1,18 @@
+# The harness's workspace (→ docs/package.md#rust-の実行ファイルの形, docs/decisions/architecture.md#同梱は追跡ファイルだけを-buildrs-で写す).
+#
+# The binary crate is in crates/agents-harness/. The delivered data is in src/agents_harness/, and build.rs bundles it into the binary
+[workspace]
+members = ["crates/agents-harness"]
+resolver = "3"
+
+# Release assets are made small with strip and lto (measured R-2: 1.7-2.1MB).
+[profile.release]
+strip = true
+lto = true
+codegen-units = 1
+
+# Dependency crates are optimized in debug builds too. Running regex, toml, serde_json and the like in an unoptimized build makes the CPU of one
+# doctor launch several times larger and dominates the integration test time. It has no effect on this repository's own crate (debug-assertions and
+# overflow-checks are unchanged too). → docs/decisions/devtools.md#依存の-crate-は-debug-build-でも最適化する
+[profile.dev.package."*"]
+opt-level = 2

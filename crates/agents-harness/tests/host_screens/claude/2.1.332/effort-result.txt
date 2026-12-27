@@ -1,0 +1,15 @@
+host: Claude Code 2.1.332
+date: 2026-11-27
+taken: tmux capture-pane -p -J, in an isolated pane (HOME, CODEX_HOME, TMPDIR and the tmux server apart from the user's), 100 columns
+abridged: the lines above the first line shown (the banner and an earlier turn) are removed; trailing blanks are removed
+note: after s on the slider; the result line of a choice for this session only
+--- screen ---
+❯ /effort
+  ⎿  Set effort level to medium (this session only): Balanced approach with standard implementation
+     and testing
+
+                                                                                ◐ medium · /effort
+────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ 
+────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏵⏵ auto mode on (shift+tab to cycle)

@@ -1,0 +1,430 @@
+# Agent operations in this repository
+
+This repository contains the agent harness (agents-harness) shared by Claude Code and Codex, and the entry point of
+`AGENTS.md`, the PreToolUse guard, the non-blocking hooks, the skills, and the checkers run in it. The harness
+documents call a repository with the harness installed a derived repository. Only this document and `README.md` at the
+root are for humans; the other documents are written on the assumption that agents read them.
+
+This document distinguishes the following 2.
+
+- The harness — the hooks, the checkers, the decision tables, and their documents. The source of truth is
+  `Vaduz/agents-harness`, and it is distributed as one executable (`harness`). A derived repository pins the version
+  it uses in the project settings of mise (`.config/mise/conf.d/agents-harness.toml`), and uses that version installed
+  with mise. What is placed in the clone is only the files that version delivers, such as the entry point, the git
+  hooks, the documents, and the skills (the list of delivered files is `.agents/harness/harness-pin.toml`).
+- The seed — the files placed in a derived repository only the first time (`README.md`, this document, `AGENTS.md`, the settings
+  skeleton, and so on). They are bundled in the executable of the harness, and `harness init` places them. Once
+  placed, they belong to the derived repository, and the record of applying them is kept in
+  `.config/agent-harness-template.toml`.
+
+The seed and the harness do not depend on a particular programming language. The harness is distributed through
+mise, and in the clone it is started with `harness <subcommand>` (the hooks, the git hooks, and CI call the bootstrap
+`.agents/harness/bin/bootstrap` by its path, so that they work even without the mise shims in PATH). Neither Node nor
+bun is needed. mise is needed. What changes with mise is summarized in
+[What the machine reports and runs automatically](#what-the-machine-reports-and-runs-automatically).
+The formatting and lint commands are setting values, and if they are empty, nothing is run.
+
+# What the machine blocks
+
+The PreToolUse guard checks before a command is run and before a file is written. `deny` does not let it run and shows
+the reason. `ask` asks a person for confirmation (in Codex it becomes `deny`). What the guard looks at is the words of
+Bash commands, and the write targets of the tools that write files (Write, Edit, and so on).
+
+What it blocks are forms of operations that actually caused problems in the past. For example, without any settings,
+`git add -A` and `git commit` without a pathspec are `deny`, and `git push --force` is `ask`. Some rules apply without
+any settings, and others apply once values are written in `.config/agent-harness.toml` (`[guard]`: commands that post,
+publish, or deploy, the owner of the dev server, and so on). Some of the git rules can be disabled one by one with the
+keys of `[git]`.
+
+This document does not copy the list of rules, because the rules change with the version of the harness and this
+document is not updated automatically. Check the state of this repository as follows.
+
+- The keys you can write and their meanings are in the comment lines of `.config/agent-harness.toml`. The value in effect
+  is shown one key at a time with `harness config get <section>.<key>` (for example,
+  `harness config get git.forbid_force_push`).
+- When you add rules specific to this repository, write examples that are blocked and examples that are not in
+  `.config/agent-harness-cases.toml`, and confirm them with `harness guard-cases`. This command runs only the examples of
+  that file.
+- `harness doctor` checks the wiring of the guard, and that the guard actually returns `deny`.
+- The order of the decisions and the thinking behind them are in
+  [hooks.md / The authority to block is confined to one place](../../.agents/harness/docs/hooks.md#the-authority-to-block-is-confined-to-one-place) and
+  [hooks.md / Decisions hold no repository-specific values and can be moved as they are](../../.agents/harness/docs/hooks.md#decisions-hold-no-repository-specific-values-and-can-be-moved-as-they-are).
+
+There is only one way to allow an exception. When a person has been asked and has given permission, write and run
+`AGENT_GUARD_OK=1 <command>`. A record remains on the command line, so it is not a bypass without permission. This lifts
+only some of the `deny` rules that also have legitimate uses (`git commit` without a pathspec, for example); the rest
+are not lifted even with permission. An `ask` is itself a confirmation by prompt, so the override has nothing to do with
+it. Which rules are lifted is in
+[hooks.md / The only bypass](../../.agents/harness/docs/hooks.md#the-only-bypass).
+
+While the pinned version of the harness cannot be started (mise is missing, the version cannot be installed, and so
+on), all Bash commands and file writes are blocked, apart from the rules above. The only things that pass are the install
+command shown in the reason and Bash commands with `AGENT_GUARD_OK=1` at the head ("First-time setup" below).
+
+Apart from the guard, the classifier of the auto mode of Claude Code may block operations that do not match the
+permission rules. The permission settings of the agents (the permission rules) are placed in this repository's
+`.claude/settings.json` and committed. The user's Home settings are not changed (→
+[ADR 0002 / Decision](../adr/0002-permissions-live-in-the-project.md#decision)).
+
+# Forms the guard does not block, and the range of the `.env` protection
+
+The guard matches, by the words of the command line, the forms of operations that actually led to accidents in the
+past, and blocks them. It is not a boundary that prevents malicious circumvention or rewriting into another way of
+writing. For example, a form put into a string argument of another command, such as `bash -c 'git add -A'`, and the
+operations inside a script that was written are not blocked. Nor does the guard apply to tools it does not see, or to
+operations that do not go through the host (commands a person types, other processes). The forms that pass are in
+[hooks.md / The guard stops forms that tend to cause accidents; it is not a boundary](../../.agents/harness/docs/hooks.md#the-guard-stops-forms-that-tend-to-cause-accidents-it-is-not-a-boundary).
+
+The protection of `.env` is not a rule of the guard. What stops it is the 5 Read rules in the settings of Claude Code
+(`permissions.deny` in `.claude/settings.json`) (`.env`, `.envrc`, and `.env.local` at the root, and `.env.local` and
+`.env.*.local` in lower directories), and they apply only to the Read tool of Claude Code. Reading with Bash
+(`cat .env`) and a `.env` in a lower directory are not blocked. The Codex wiring has no corresponding rule. When
+deciding where to put values that the agent must not read, assume this range.
+
+# What the machine reports and runs automatically
+
+The hooks on the non-blocking side do not stop the work; they report the places that need fixing.
+
+| When | What happens |
+| --- | --- |
+| Right after an edit (PostToolUse) | Formats with the command of `[advisory.format]`, and records the edited path in the ledger of the session |
+| At the end of a response (Stop) | Lints only the files that session edited. The whole repository is not targeted |
+| At the start of a session (SessionStart) | If the environment of the harness does not exist or its version does not match, installs the environment of the pinned version. Reports the uncommitted changes in the working tree and the other sessions running at the same time. If `core.hooksPath` of the clone is not set, points it to the place of the git hooks only when the conditions are met. If mise exists, installs the missing linter tools. In cloud sessions, runs the command of `[node] install` |
+| The first request (UserPromptSubmit) | Gives the session a name. The name is also the destination when other sessions send messages |
+
+The linters decided by file extensions work without writing settings. If the tracked files include `.sh` / `.py` /
+`.yml` / `.toml`, the linter for that extension is enabled. A minimal set of rules is applied, and rules about
+formatting are not applied (→
+[Language guard / Decide linters from file extensions](../../.agents/harness/docs/languages.md#decide-linters-from-file-extensions)).
+
+Checks and commits never stop because a linter tool is missing. The versions of the tools are managed in
+`.config/mise/conf.d/harness-tools.toml`, and the behavior differs as follows depending on whether mise exists.
+
+- In an environment with mise, by default, at the start of a session, the tools of the enabled linters that are not
+  installed in mise are installed. Only those tools are installed; the tools written in the mise settings of the
+  project are not. To disable this, set `[linters] install` to false (→
+  [Language guard / Tools are installed only at the start of a session](../../.agents/harness/docs/languages.md#tools-are-installed-only-at-the-start-of-a-session)).
+- In an environment without mise, nothing is installed, and the tools in PATH are used.
+- For a tool that is neither in mise nor in PATH, the command to install it is reported in one line, and running that
+  tool is skipped. A tool stays missing in an environment without mise, when it could not be installed even with mise,
+  and when `[linters] install` is disabled (→
+  [Language guard / Do not fail on machines without the tools](../../.agents/harness/docs/languages.md#do-not-fail-on-machines-without-the-tools)).
+
+The hooks in the table above run only in Claude Code, not in Codex. The Codex wiring (`.agents/hooks.json`) runs the
+guard before a command or a file edit, and the delivery of messages between agents at the end of a response. That file
+shows the current wiring.
+
+# What runs before a commit and in CI
+
+The checks run before a commit are written in `.config/agent-harness.toml`, and the runner runs them.
+
+```toml
+[git.pre_commit]       # The checks before a commit. The runner is check of the entry point.
+enabled = true
+steps = [
+  # Add docs_only = true to the document checks. Without it, all checks are skipped in a commit that only fixes
+  # documents (when the runner judges a change to be documents only, it narrows down the steps).
+  { id = "docs",   cmd = ".agents/harness/bin/bootstrap docs",   lane = "static", docs_only = true },
+  { id = "markup", cmd = ".agents/harness/bin/bootstrap markup", lane = "static", docs_only = true },
+  # The terms check looks only at the .md files going into the commit (--staged), so that an old term left in the
+  # derived repository does not stop a commit that does not touch it.
+  { id = "terms",  cmd = ".agents/harness/bin/bootstrap terms --staged", lane = "static", docs_only = true },
+  # Only identifiers that do not exist in the sources block a commit (countable claims do not fail it).
+  # Identifiers that need not be in the sources are declared with reasons in [docs.identifier_placeholders].
+  { id = "claims", cmd = ".agents/harness/bin/bootstrap claims",   lane = "static", docs_only = true },
+  # Runs the guard examples specific to this repository (.config/agent-harness-cases.toml).
+  { id = "guard-cases", cmd = ".agents/harness/bin/bootstrap guard-cases", lane = "guard" },
+  { id = "lint",   cmd = "bun run lint",      lane = "static" },
+  # Test coverage. It runs only in a Rust repository (one that tracks Cargo.toml), and stops a commit whose changed lines the tests do not
+  # run (the limit is [coverage] min_changed). The measurement itself also serves as the run of the tests, so do not put another stage that
+  # runs the same tests (such as cargo test), which would run them twice. In a repository without Rust it prints nothing, and when the tools
+  # (cargo-llvm-cov and llvm-tools) are missing it prints in one line that nothing was measured and lets the commit pass.
+  { id = "coverage", cmd = ".agents/harness/bin/bootstrap coverage", lane = "heavy" },
+  # Code size (the size of a file, the length of a function, the number of arguments). It runs only in a Rust repository (one that tracks
+  # Cargo.toml) and in a repository where the language guard of Node is on (TypeScript), and stops what is over its limit (the limits of
+  # [size]). In a repository without such a language it prints nothing, and when the tools (cargo clippy
+  # for the length and the arguments of a function in Rust, bun and the typescript package for TypeScript) are missing it prints in one line
+  # that nothing was measured and lets the commit pass. It uses cargo, so put it in the same lane as coverage, to run one after the other.
+  { id = "size", cmd = ".agents/harness/bin/bootstrap size", lane = "heavy" },
+  # Add the type check after writing your own .ts (remove the # at the start of the line below).
+  # The .ts of the harness are inside its environment and are not placed in this clone. While there is not a single .ts
+  # matching the include of tsconfig.json, tsc fails with TS18003 (No inputs were found), and you can no longer commit
+  # except for documentation-only commits.
+  # { id = "types",  cmd = "bun run typecheck", lane = "static" },
+  # Add the tests after writing your own tests (remove the # at the start of the line below).
+  # bun test without arguments does not target .agents/. Directories that start with a dot are not scanned, so while
+  # you have no tests of your own it ends with 0 tests, and you can no longer commit a single .ts file.
+  # To specify something under .agents/, ./ is needed (a path starting with . is interpreted as a filter, not a directory).
+  # { id = "unit", cmd = "bun test ./src", lane = "heavy" },
+]
+```
+
+Checks in the same `lane` run in series, and checks in different `lane`s run in parallel. When one fails in a lane,
+the later checks in that lane do not start. To see only the plan, run `harness check pre-commit --plan`. However,
+writing `steps` alone does not run a single check. They run only when the git hook starts them (see "First-time
+setup" below).
+
+The tools of the harness are run from the entry point whose name does not change (`harness <subcommand>`; from the
+settings, the git hooks, CI, and `package.json`, the bootstrap `.agents/harness/bin/bootstrap <subcommand>`). The
+internal locations are not named. `--help` shows the list of subcommands, and `<subcommand> --help` shows the
+description of each tool.
+
+doctor is the command that lists what is checked and confirms that this setup has no problems. Its name has the same
+meaning as `brew doctor` and `claude doctor`, and it is run with `harness doctor`. For each item, such as the hooks,
+the skills, and the settings, it examines the 3 columns "is it configured", "does it exist", and "does it actually
+work", and returns one state for each item from the results.
+
+The values of a column are `pass` (confirmed), `fail` (checked, and not as expected), `missing` (at least one of
+filling in the settings, installing a tool, and placing a file has not been done yet, so it does not hold), and a
+column that doctor does not check (`null` in `--json`). The columns that are not checked are those not checked by
+design, those that cannot be reached because another column of the same item is `fail`, and observations that
+depend on the network or history; the reason is shown in `notCheckedHere`. They are not used to decide the state of
+the item.
+
+| State | Meaning |
+| --- | --- |
+| `implemented` | Implemented. All the checked columns are `pass` |
+| `defect` | It has a defect. A checked column is `fail`. It ends with exit 1 |
+| `partial` | Partly implemented. `pass` columns and `missing` columns are mixed (for example, a tool that was declared but is not installed). It ends with exit 1 |
+| `missing` | Not implemented. All the checked columns are `missing` (when the settings are empty or there is no seed). Exit 0 |
+| `disabled` | Disabled in the settings. The reason is shown. Exit 0 |
+| `skipped` | Excluded from the targets by the language guard or by the kind of repository. An item that calls AI (`H`) that was not run because the flag `--with-ai` was not given is this state too. It is not shown by default, and with `-v` it is shown with its reason. Exit 0 |
+
+The output is one line per item, and reading the marks of the lines from the top tells you the state. A mark is
+placed to the left of the item id: `✓` for `implemented`, `✗` for `defect`, `?` for `partial`, `○` for `missing`, `⊘`
+for `disabled`, and `—` for `skipped`. To the right of
+the mark is the severity of the item as a word (4 levels: required, high, medium, low; required is the heaviest). The
+parentheses at the end of the line show the English state word and the columns that are not `pass` with their names
+and values (for how they are combined, see
+[The approach to checks / Running doctor](../../.agents/harness/docs/checks.md#running-doctor)). Items other than
+`implemented`, `disabled`, and `skipped` are followed, below their line, by what to do next and where the overview of
+the feature, the content of the check, and the setup method are written (a file and a line number, or a document and
+a heading). With `--json`, the same places go into `refs` of each item, and the state goes into `state`.
+
+The items run in parallel, and the lines are shown in their order, as soon as the preceding items have finished. The
+order is a tree of dependencies: a child is indented under the parent it depends on, and under the same parent (and among
+the roots) the heavier severity comes first (at the same severity, T first, in id order). T03 and T12 check the results
+of all other items, so the lines after them in the tree cannot be shown until all items have finished (the order of
+`--json` does not change). When writing to a terminal, the decisions are colored; for output to pipes or CI, and
+when `NO_COLOR` is set, no colors are used. The final summary shows the breakdown of items and cells and the time
+taken.
+
+The checks of the harness itself are run on the side of the harness (agents-harness). What a derived repository
+confirms is that the delivered files match the pinned version, and the result of doctor.
+
+```bash
+.agents/harness/bin/bootstrap sync --check
+.agents/harness/bin/bootstrap doctor
+```
+
+The first line only shows whether the delivered files and the wiring match the pinned version, and writes nothing
+(exit 1 if there is a difference). The wiring includes `core.hooksPath` of the clone, so in a new clone in which no
+Claude Code session has ever been started (such as a CI checkout), it ends with exit 1 unless you run
+`.agents/harness/bin/bootstrap git-hooks` first. The list of which check protects which feature has its source of
+truth in the output of doctor.
+
+# What is left to AI
+
+The machine blocks only what has "exactly one place to fix when it fails". The following items are intentionally not
+blocked, so reading their contents and judging them is the role of the agents (→
+[The approach to checks / A non-blocking list has no automatic reader](../../.agents/harness/docs/checks.md#a-non-blocking-list-has-no-automatic-reader)).
+
+- Rereading countable claims. When you write the words of units in `[docs] count_units`, `claims` of the entry point
+  lists claims with numbers, such as "3 tables" or "5 phases", with where they appear. The basis of N differs for
+  each claim, and a machine cannot check them, so a person or an agent counts them again.
+- Rereading co-change drift. `drift` of the entry point shows, in descending order, how many times the code a section
+  refers to was changed without updating that section. It is not evidence that the content is out of date, but a clue
+  for deciding the order of rereading.
+- Semantic audit of links. Whether a link target matches the claim of the referring place is judged by reading them
+  one by one, following the procedure of the `doc-link-audit` skill. It is time-consuming work done a few times a
+  year, so it is not included in the checks before a commit.
+- Writing the specific guard cases and the ADRs. What to block, and why it was decided so, cannot be decided by a
+  machine.
+- Operating multiple agents. The Organizer assigns and verifies Issues, and the Workers implement them
+  (→ [Running with multiple agents / Organizer and Worker](../../.agents/harness/docs/multi-agent.md#organizer-and-worker)).
+- Reducing the `missing` and `partial` of doctor. They change when you fill in the settings, install a tool, or
+  place a file. For a column that is not checked (`—` with `-v`), the reason is shown in `notCheckedHere`, and you
+  check it by running it yourself.
+
+# Settings
+
+The values specific to the repository are written in only one file, `.config/agent-harness.toml`. What is
+distributed is a skeleton with every line commented out, and uncommenting a line makes it work with that value. The
+list of keys and their defaults have their source of truth in the code, so they are copied neither into this document
+nor into the TOML (→
+[Filling in the settings / The code is the authoritative list of keys](../../.agents/harness/docs/configuration.md#the-code-is-the-authoritative-list-of-keys)).
+
+Sections where values are written. If they are not written, those rules do not apply.
+
+| Section | What changes | When not written |
+| --- | --- | --- |
+| `[guard]` | The specific rules on the blocking side (paid and irreversible commands, maximum flags, paths that must not be thrown away) | Only the rules that apply without any settings are in effect |
+| `[advisory]` | The formatting and lint commands, and where the edit ledgers are stored | Neither formatting nor lint is run |
+
+Sections for turning behavior on / off and for the values used at start. By default, "everything stays as it is".
+
+| Section | What changes | When not written |
+| --- | --- | --- |
+| `[git]` | Disabling individual git rules, and the plan of the checks before a commit | All enabled. The plan of the checks is empty |
+| `[github]` | Whether to use the CI workflow (`.github/workflows/harness-checks.yml`, managed by the harness) | It is used |
+| `[node]` | Whether to run the Node tools, the runner to use, and the checks the repository runs (`[node.commands]`) | Decided by whether `package.json` exists at the root. Checks do not run unless written |
+| `[linters]` | Enabling, excluding, and automatically installing the linters decided by extensions | All enabled. In an environment with mise, missing tools are installed at the start of a session |
+| `[session]` | The format of the session name | A name `<working tree name>-<id>` is given (sessions started with `start` of the entry point get `<working tree name>-<role>-<id>`) |
+| `[launch]` | The arguments for starting multiple agents | Started with the default arguments |
+
+Tables about the document checks. In every table, an item cannot be added without writing a reason.
+
+| Section | What changes |
+| --- | --- |
+| `[docs]` | The range checked and the strictness of matching (table of contents, anchors, extensions, words of units) |
+| `[docs.exempt]` and so on | .md files and directories not checked. Those without a prefix are shared by all document checks. `[docs.claims_exempt]` and so on apply only to the periodic review, `[docs.markup_exempt]` and so on only to the markup check, and `[docs.terms_exempt_dirs]` only to the terms check. Words that the terms check does not look for are written in `[docs.terms_exempt]` (word → reason) |
+| `[docs.path_placeholders]` and so on | Paths, identifiers, and command names that need not exist |
+
+# First-time setup
+
+Done once per repository. Whether you create a new one or apply to an existing repository, install the CLI of the
+harness, and then run `harness init` inside the repository.
+
+## Install the harness CLI
+
+Install the CLI of the harness (`harness`) globally on the terminal with mise. Only once per machine; if you do not
+write a version, the latest Release is installed. Releases less than 24 hours after publication are not chosen, so right after publication, specify the version
+with `@<tag>`. First, stop the queries to the aggregator (mise-versions.jdx.dev) in the mise settings. Newer mise asks
+it for the name and version of the repository before installing a tool from github (for the mise that the harness
+starts, the harness passes the same setting as an environment variable).
+
+```bash
+mise settings set use_versions_host false
+mise use -g github:Vaduz/agents-harness
+```
+
+## Creating a new one
+
+Create an empty repository and clone it, or run `git init` in an empty directory. In that directory, first show what
+will be written (nothing is written), and then apply it. Both the harness and the seed (the files placed only the first
+time, such as `README.md`, this document, `AGENTS.md`, and the settings skeleton) are applied in one run, and the version of the
+harness is pinned in the mise settings of the repository (`.config/mise/conf.d/agents-harness.toml`). The seed is
+bundled in the harness, so no template is fetched. The record of applying the seed (`.config/agent-harness-template.toml`)
+is also created.
+
+```bash
+harness init --dry
+harness init
+```
+
+`init` stages the files it placed and rewrote by itself (it does not commit). Confirm the content with `git diff --cached`,
+confirm `harness check` and `harness doctor`, and then commit. If staging fails (for example, `.git/index.lock` exists),
+run the `git add` line shown in "next steps". After that, start a Claude Code session in that directory.
+
+## Applying to an existing repository
+
+Inside the repository, run `harness init --dry` and `harness init` in the same way. Of the existing files
+(`README.md`, `AGENTS.md`, `CLAUDE.md`, `.gitignore`, and so on), those that do not match the seed are asked about, file by
+file, when you run it from a terminal: overwrite, merge, or skip (overwrite and merge keep the original next to it as
+`<name>.orig`). Without a terminal it skips them without asking, and their units are shown as errors. Following "next steps" at the end of the output, either adjust them by hand and
+record them with `harness template apply --resolved <path>`, or decline the units you do not need with
+`harness template apply --decline <unit>` (`template apply` stages the files it wrote and the record by itself).
+Confirm the content with `git diff --cached`, confirm `harness check` and `harness doctor`, and commit. Adjusting by hand
+alone leaves no common base with the template, so the errors continue until you record it.
+
+## In both cases
+
+- Uncomment lines in `.config/agent-harness.toml`. Look at `[guard]` and `[advisory]` first. doctor fails on unknown
+  keys.
+- Write only a table of contents in `AGENTS.md`, and put the bodies in `docs/`. Keep the root `CLAUDE.md` to the one
+  line `@AGENTS.md` (if you add to it, `AGENTS.md` is no longer loaded, and doctor's C01 stops it).
+- If you use Node, copy `scripts` and `devDependencies` of the fragment the harness delivers
+  (`.agents/harness/package.fragment.json`) into the root `package.json`, run `bun install`, and commit `bun.lock`.
+  Add the `types` step of `[git.pre_commit] steps` after you add your own `.ts` (while there are none, typecheck
+  fails). The Node settings files (`.config/eslint.config.mjs`, `.config/prettier.json`, `.config/prettierignore`,
+  `tsconfig.json`, `bunfig.toml`) are placed only in clones with `package.json`. When you place `package.json` later,
+  they are placed by `harness install` or `harness template apply`. Neither edit nor delete the fragment.
+- To use the Node checks (`exports`, `cycles`, `mocks`, `deps`), write the names in `[node] checks` (the bundled checker runs with no arguments).
+  Adjustments such as not counting the exports of Next.js conventions, and your own implementations, are registered in `[node.commands]` as check name → command
+  (example: `exports = ".agents/harness/bin/bootstrap exports --next-dirs web"`; `harness exports --help` lists the arguments). doctor judges by actually running the registered
+  command or the bundled checker, so `node_modules` is required.
+- The checks before a commit work when the place of the git hooks (`core.hooksPath`) points to
+  `.agents/harness/githooks/`. It is pointed automatically at the start of a session and at `sync` of the entry point.
+  When it is not, doctor's C12 shows the reason and the procedure.
+- To operate with multiple agents, run `harness start` (with `--check`, it only shows the clones to prepare and the
+  panes to start).
+
+# Receiving updates
+
+The harness starts with the version pinned in the project settings of mise (`.config/mise/conf.d/agents-harness.toml`).
+The seed belongs to this repository and does not change with updates of the harness.
+
+Check the state with `harness version`. It shows 3 lines: the pinned version, the installed version, and the package
+being started.
+
+```bash
+harness version
+```
+
+In the PR flow (the default of `[tasks] flow`), the start of a session only reports that a new Release exists and commits nothing. The Organizer runs `harness sync --to <tag>` on a branch, opens a pull request and merges it, and a Worker clone receives it by taking in the default branch at the start of its next task.
+
+In the push flow, the version of the harness is upgraded automatically to the latest Release at the start of a Claude session. Only the
+changed files are committed, and nothing is pushed. A session told that an upgrade happened is restarted with
+`harness restart --resume` (because the bodies of the hooks change). When the files the harness touches have
+uncommitted changes, and in the middle of a merge or a rebase, it does not upgrade and only reports.
+
+- The latest is chosen according to the user's mise setting minimum_release_age. By default, it is not upgraded
+  automatically until 24 hours after the Release is created.
+- To upgrade right away, specify the tag explicitly and run the following (with only `--to`, the latest). `sync` stages
+  the files it delivered, rewrote, and removed by itself (it does not commit). Confirm `git diff --cached`, `check`, and
+  `doctor`, and then commit. If staging fails (for example, `.git/index.lock` exists), run the `git add` line shown in
+  "next steps" at the end of the output.
+
+  ```bash
+  harness sync --to <tag> --check
+  harness sync --to <tag>
+  ```
+
+- To stop the automatic upgrades, write `[harness]` and `auto_update = false` in `.config/agent-harness.toml` (that a
+  new Release exists is still reported).
+- In the commit of an upgrade, check the table of contents of `AGENTS.md` against the headings of the harness
+  documents (renames and removals are reported by `docs` of the entry point; additions are seen with
+  `git diff -- .agents/harness/docs/`).
+- In the push flow, when you use multiple clones, each clone makes the same upgrade commit. main is taken in with rebase. git drops your
+  commits that overlap with a commit of the same content that reached main first. In a clone run by multiple agents,
+  the Organizer has every restarted Worker run `harness version` to confirm the new version. Workers that cannot
+  restart themselves are restarted by the Organizer with `harness restart --worker <number> --resume`.
+- When sync changes `.agents/hooks.json`, the next time you start codex, trust it again in the review of the hooks
+  (without trust, the guard does not work in Codex).
+
+If you edit a delivered file by mistake, bring it back to the pinned version with `harness sync` without `--to`.
+
+Updates of the seed are received by `harness install`. After installing the pinned version, it applies the seed
+bundled in that version (running `harness template apply` does the same; with `--check`, it shows the result for each
+unit without writing anything). Seed files you have not touched are overwritten with the new version, and changes are
+applied to seed files you have touched with a 3-way merge. Files that cannot be applied are not rewritten; the results
+are written under `tmp/`, and their units are shown as errors. Deleted seed files and declined units are not placed
+again.
+Both `harness install` and `harness template apply` stage the files and the record they wrote by themselves (they do
+not commit). Check the contents with `git diff --cached` before you commit. A file applied with a 3-way merge is
+staged as a whole, including your own unstaged edits.
+
+In CI, `harness install` does not apply the seed, so that the seed is not written to the CI checkout. It also does not
+apply it in a clone without the record of applying the seed (`.config/agent-harness-template.toml`; repositories that
+existed before the mechanism for applying the seed). The first run in a clone without the record places all the missing
+seed files, so instead of `harness install`, which agents can run without confirmation, a person looks at the result,
+declines the units not needed, and then applies it.
+
+In a Claude Code cloud session (Claude Code on the web), `harness install` does not apply the seed
+either. When there is a difference, it says so and shows how to apply it. To apply it, run `template apply` as below.
+
+```bash
+harness template apply --check
+harness template apply --decline <unit>
+harness template apply
+```
+
+To upgrade the CLI (`harness`) to a new version, run the following with the version.
+
+```bash
+mise use -g github:Vaduz/agents-harness@<version>
+```
+
+# License
+
+The owner of this repository decides the license. See the license file (such as LICENSE) in the root of the repository.

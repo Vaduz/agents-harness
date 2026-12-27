@@ -1,0 +1,53 @@
+#
+# 有効にしてあるのは `github-actions` の節だけ。このリポジトリが実際に使っている
+# `actions/checkout` や `oven-sh/setup-bun` がバージョンアップされる（週 1・バージョンが出たときだけ）。
+#
+# npm / bun の節は**コメントアウトして同梱**してある。manifest の無いリポジトリで有効にすると、
+# Dependabot のログに「manifest が見つからない」が出続けるため。派生リポジトリで
+# `package.json` を置いたら、lockfile に合わせて `package-ecosystem` を直してから外すこと
+# （bun.lock なら `bun`、package-lock.json なら `npm`、pnpm-lock.yaml なら `pnpm`）。
+#
+# 設定との対応: `[github] dependabot = false` にすると doctor がこの項目を disabled にする。
+
+version: 2
+updates:
+  # GitHub Actions 自体の更新。workflow を持つなら入れておく。
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '09:00'
+      timezone: Asia/Tokyo
+    commit-message:
+      prefix: chore
+      include: scope
+
+  # --- ここから下は package.json を置いてから外す ---
+  #
+  # bun では version updates だけが来て security updates は来ないので、
+  # 脆弱性は workflows/dependency-audit.yml が issue にする。
+  #
+  # - package-ecosystem: bun
+  #   directory: /
+  #   schedule:
+  #     interval: weekly
+  #     day: monday
+  #     time: '09:00'
+  #     timezone: Asia/Tokyo
+  #   # 同時に開く PR の上限。人が捌ける数にする（束ねた分だけ少なくてよい）。
+  #   open-pull-requests-limit: 5
+  #   commit-message:
+  #     prefix: chore
+  #     include: scope
+  #   # 範囲内（minor / patch）は 1 本にまとめ、major は 1 件ずつ別 PR で来させる。
+  #   # major をまとめると、どれが壊したのか分からないまま 1 本の PR が落ち続ける。
+  #   groups:
+  #     minor-and-patch:
+  #       update-types:
+  #         - minor
+  #         - patch
+  #   # バージョンアップしたくない依存があれば足す。理由（どの ADR で決めたか）を必ず添えること。
+  #   # ignore:
+  #   #   - dependency-name: typescript
+  #   #     versions: ['7.x']

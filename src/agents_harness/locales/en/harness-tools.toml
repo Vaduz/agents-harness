@@ -1,0 +1,47 @@
+# The CLI tools (linters and so on) that the harness needs. **This file belongs to the harness, and an update makes it match
+# the template.** A derived repository does not edit it (an edit is lost at the next update).
+#
+# The tools that the project uses go into `.config/mise.toml`, which belongs to that repository.
+# The files are separate because their owners differ; mixed together, every update breaks one of them. For the reason and the
+# measurements, see, in agents-harness, src/agents_harness/locales/en/docs/layout.md#cli-tools-that-the-harness-needs-go-in-confd-of-mise.
+#
+# In a clone without mise nothing happens; the file is just not read. The core of the harness (the hooks, the checkers and the
+# decision tables) runs with the harness's executable (harness) alone, and uses mise if it is there.
+#
+# If the project also declares the same tool, the project's version wins. A derived repository that wants to change a version
+# writes it in `.config/mise.toml`, not here.
+#
+# Whether the declared tools are visible to mise is checked by C31 of doctor. doctor does not install them
+# (it does not run `mise install`).
+
+# Versions are pinned down to the minor. A linter's findings change with its version, so upgrade only after reading the
+# difference (0.x makes no compatibility promise; 1.x tools are pinned at the same precision for consistency). ruff in
+# particular can turn on more rules by default when upgraded, and without a pin a commit that changes no line of code fails
+# on another machine. To upgrade, run the upgraded version once before moving the pin. Which tool runs for which extension is
+# defined by `LINTERS` in crates/agents-harness/src/languages/linters.rs of agents-harness, and is not written here.
+# Resolving versions (such as `mise ls --current`) may query the registry, so after tools are declared,
+# checking this clone can touch the network.
+
+[tools]
+# .sh
+shellcheck = "0.12"
+# .py
+ruff = "0.17"
+# .yml / .yaml
+yamllint = "1.38"
+# .toml
+taplo = "0.10"
+# .yml under .github/workflows/ (it looks at what a workflow means, not at YAML syntax)
+actionlint = "1.7"
+# The yamllint above uses the pipx backend, which needs its program. The machine may not have it, so it is declared
+# (a derived repository got stuck where a cloud container lacked it).
+uv = "0.14"
+# Used by the stage that checks the syntax of the bundled .ts (ts-syntax; crates/agents-harness/src/lint/ts_syntax.rs of agents-harness).
+# Only the transpiler is used, so neither bun install nor the network is needed.
+# check-derived, which runs all the checks of a derived repository (crates/agents-harness/src/devtools/check_derived.rs), uses the same program.
+bun = "1.5"
+# The tool that measures Rust test coverage (`harness coverage`. The table is `COVERAGES` in
+# crates/agents-harness/src/languages/coverage.rs of agents-harness). It is installed only in a clone with a tracked Cargo.toml. Versions resolve as for the other tools.
+# The LLVM tools (the llvm-tools component of rustup) cannot be written here. They are added to the clone's toolchain, so the harness
+# adds them with `rustup component add` at the start of a session (-> in agents-harness, src/agents_harness/locales/en/docs/languages.md#test-coverage).
+"github:taiki-e/cargo-llvm-cov" = "0.9"

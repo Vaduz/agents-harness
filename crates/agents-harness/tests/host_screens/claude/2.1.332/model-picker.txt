@@ -1,0 +1,19 @@
+host: Claude Code 2.1.332
+date: 2026-11-27
+taken: tmux capture-pane -p -J, in an isolated pane (HOME, CODEX_HOME, TMPDIR and the tmux server apart from the user's), 100 columns
+abridged: the lines above the first line shown (the banner and an earlier turn) are removed; trailing blanks are removed
+note: the session runs Haiku 5.5 with the effort medium; the cursor is on Haiku
+--- screen ---
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+  Select model
+  Your pick is the default for new sessions. For other models, use --model.
+
+    1. Default (recommended)  Sonnet 5.5 · Efficient for routine tasks
+    2. Sonnet                 Sonnet 5.5 · Efficient for routine tasks
+    3. Fable                  Fable 5.2 · Most capable for your hardest and longest-running tasks
+    4. Opus                   Opus 5.5 · Best for everyday, complex tasks
+  ❯ 5. Haiku ✔                Haiku 5.5 · Fastest for quick answers
+
+  ◐ Medium effort (default) ←/→ to adjust
+
+  s to use this session only · Enter to save · Esc to cancel

@@ -1,0 +1,608 @@
+# エージェント共有設定の固有値。hook と検査器はここだけを読む。
+#
+# 空の値＝その規則は当たらない（hook 自体は動く）。埋めた分だけ効くようになる。
+# 読むのはハーネスの package の設定の読み手（1 か所）だけ。
+# このファイルが無い・壊れているときは、既定値で動いて 1 行だけ知らせる（止めはしない）。
+#
+# キーの意味と、書かなかったときの値の正本はコード（ハーネスの文書「設定を埋める」の節
+# 「キーの一覧はコードが正本」）。
+#
+# 知らないキーを書くと doctor が fail にする（綴り間違いを黙って既定値に倒さないため）。
+# 確認は入口の `doctor`。
+
+# 止める側（PreToolUse guard）。ここを埋めると、汎用の規則に加えて固有の規則が当たる。
+# [guard]
+# 判定表の固有ケースを回す目印。空なら汎用ケースだけが回る。
+# name = ""
+
+# 素で叩いてはいけない runner（バージョンが固定されず、別のバージョンが走るため）。例 ["npm", "bunx"]
+# bare_runners = []
+
+# 工程コマンドの名前の決め方。空なら工程まわりの規則は当たらない。
+# pipeline_name_pattern = ""
+# pipeline_path_pattern = ""
+# pipeline_parent_script = ""
+
+# 1 回の実行で触ってよい件数の上限。0 なら、上限を超える値の規則は当たらない（必須フラグの書き忘れを止める規則は 0 でも当たる）。
+# max_items = 0
+# 上限を表すフラグ。値は 10 進数の数字だけで書く（指数・16 進・符号・変数は止める）。同じフラグを何度書いても、全部の値を見る。
+# 例 ["--limit", "--check-limit"]
+# limit_flags = []
+# 上限フラグが要らないコマンド。
+# limit_value_exempt = []
+
+# 使うと不可逆になるフラグ。例 ["--force"]
+# force_flags = []
+
+# 学年・区分のように、値を限定したいフラグ。
+# grades_flag = ""
+# grades_commands = []
+# allowed_grades = []
+
+# ask にする不可逆なスクリプト（投稿・公開・デプロイ）。Codex では deny になる。
+# irreversible_scripts = []
+# 上のスクリプトのうち、特定の対象だけを不可逆とみなすときの目印。
+# irreversible_targets = ""
+
+# dev サーバの持ち主。エージェントが開発者のサーバを奪わないための規則。
+# dev_owner_scripts = []
+# dev_stop_scripts = []
+# dev_owner_value = ""
+# unmanaged_dev_scripts = []
+# dev_hint = ""
+
+# 使い捨ての作業領域のルート（リポジトリ相対の先頭の要素）。例 ["tmp"]
+# ここだけへ書く区切りは、メモリのパスがデータとして現れても止めない。
+# 空なら緩和は効かない（メモリのパスが現れた時点で止まる）。
+# scratch_dirs = []
+
+# GitHub へ送る文と commit に、公開しない名前とアドレスが入るのを止める。
+# 名前は、このマシンの一覧（~/.config/agents-harness/private-names。1 行に 1 つ）に照らす。一覧の無いマシンでは何も止めない。
+# commit の作者とコミッターのアドレスは、GitHub の noreply のアドレスだけを通す。push の確認には git 2.36 以上が要る（古い git では
+# 新しい commit のある push が全部停止する）。
+# private_names = false
+
+# DB の持ち主と、捨ててはいけないパス。
+# db_owner_claiming_scripts = []
+# db_owner_hint = ""
+# db_paths = []
+# db_owner_marker = ""
+
+# deny の理由に添える行き先。値は自分の文書の見出しを書く（doctor は中身を検査しない）。
+# 空なら文面から括弧ごと消えるので、書かなくても壊れない。
+# 輸出した判定が引くキーは dev（dev サーバの持ち主と起動方法）と db（DB の持ち主）の 2 つ。
+# 固有の規則を足すなら、そのキーは自分で決めてよい。
+# 例: memory = ".agents/harness/docs/agent-rules.md#知識はリポジトリに置く"
+# [guard.docs]
+
+# スクリプト名 → そのコマンドに必須の上限フラグの配列。
+# 例: "write-article" = ["--limit"]
+# [guard.required_limits]
+
+# 上限フラグ → そのフラグが要らなくなる「飛ばす」フラグ。値は文字列。
+# 項目が無い必須フラグには、飛ばすフラグが無い（書き忘れたら止まる）。
+# 例: "--check-limit" = "--skip-check"
+# [guard.skip_for_limit]
+
+# セッション名（UserPromptSubmit）。名前は ListAgents の宛先でもある。
+# [session]
+# false なら名乗らない。
+# rename = true
+# 名前の形。{root}=作業ツリー名 {id}=session_id の先頭 id_chars 桁
+# {task}=最初の依頼の要約。{task} が入っているときだけ要約を作る。
+# format = "{root}-{id}"
+# id_chars = 8
+# 名乗り直すのは 1 セッションにつき 1 回だけ。false にするとプロンプトのたびに名乗る。
+# rename_once = true
+# task_max_chars = 100
+# 役割があるときの名前の形。{role} にその値が入る。空なら format のまま。
+# role_format = "{root}-{role}-{id}"
+
+# git の規則のオン / オフ。既定は全部 true＝汎用の規則がそのまま効く。
+# false にするとその規則だけが当たらなくなる（**判定の文面は変わらない**）。
+# [git]
+# forbid_add_all = true
+# require_commit_pathspec = true
+# forbid_force_push = true
+# forbid_no_verify = true
+# forbid_delete_push = true
+# forbid_temp_index = true
+
+# commit 前に回す検査。runner は入口の `check`。
+# steps を埋めたら .git/hooks/pre-commit も入れること。hook が無いと検査は 1 つも回らないまま
+# commit が成功する。ただし、追跡する hook（.agents/harness/githooks/）を core.hooksPath で指す
+# clone では入れなくてよい。core.hooksPath は clone に含まれないが、init と SessionStart hook が
+# 条件を満たせば書く。書けないときは doctor の C12 が理由と手順を出す。
+# commit 前の検査を使わないなら、steps を空にするのではなく enabled = false にする。
+# [git.pre_commit]
+# enabled = true
+# hook を入れる道具の名前（simple-git-hooks / lefthook / husky）。空なら手で入れる。
+# doctor は hook の本文からこの名前か入口を探して、検査を起動する形かを見る。
+# provider = ""
+# 検査の計画。{ id = "lint", cmd = "...", lane = "static", docs_only = false } の配列。
+# 空なら計画を組まない。lane が同じものは並べて走り、先に落ちた lane の後続は始めない。
+# docs_only = true は「文書だけの変更でも回す」。
+#
+# **ここに書くのはこのリポジトリ自身の検査だけ。** ハーネスそのものの検査はハーネスのリポジトリが
+# 回す。この clone に届いたものが固定したバージョンと合っているかは、入口の `sync --check` と `doctor` で見る。
+# 書き方の例はハーネスの説明の文書（節の見出しは repo ごとに違うので名指ししない）。
+# steps = []
+# 同時に走らせる本数。0 なら CPU 数に任せる。
+# parallel = 0
+
+# 複数エージェントで回すときの起動（入口の start）。
+# ペインで起動するエージェントに役割ごとに足す引数で、空なら何も足さない。
+# 起動するコマンドそのもの（どのエージェントを起動するか）は tmux の配置（.agents/harness/tmuxp.yaml）の側にある。
+# 値の中の ${AGENT_REPO_NAME} は起動係が入れる（Organizer の clone のディレクトリ名）。
+# Remote Control を切るなら、この値から --remote-control 以下を外す。
+# [launch]
+# organizer_flags = "--model opus --effort xhigh --advisor fable --remote-control --remote-control-session-name-prefix ${AGENT_REPO_NAME}-organizer"
+# worker_flags = "--model sonnet --effort high --advisor opus --remote-control --remote-control-session-name-prefix ${AGENT_REPO_NAME}-worker"
+# Codex のペイン（codex update && codex …）に足す引数。claude のフラグとは混ぜない。空ならモデルや sandbox は
+# ユーザの ~/.codex/config.toml に任せる。
+# codex_organizer_flags = ""
+# codex_worker_flags = ""
+# Worker のモデルと effort を、Worker の番号が奇数か偶数かで分ける。奇数（1・3・5 …）と偶数（2・4・6 …）に別の組（プロファイル）を割り当てられる。
+# 組が持つのはモデルと effort だけ（ほかのフラグは Worker ごとに足せない）。書くと、start・workers add・restart の起動と建て直しで、worker_flags の --model と --effort を置き換える。
+# 空（既定）なら worker_flags のまま。effort は low / medium / high / xhigh / max。動いている Worker は harness workers set --worker <番号> で、ペインを建て直さずに替える。claude の Worker だけ（Codex は対象の外）。
+# worker_odd_model = ""
+# worker_odd_effort = ""
+# worker_even_model = ""
+# worker_even_effort = ""
+# Worker の数の範囲。min_workers は、start が起動する数と、harness workers remove が割らない数。max_workers は、harness workers add が超えない数。
+# 1 <= min_workers <= max_workers。Organizer が harness workers で、この範囲の中で Worker のペインを足し引きする（→ .agents/harness/docs/multi-agent.md#起動の形）。
+# min_workers = 2
+# max_workers = 4
+# Worker のペインを開く・再起動するとき（start・workers add・Organizer の restart --worker）に、Organizer の clone から Worker の clone の同じパスへ写す、
+# 追跡しないファイル（clone のルートからの相対）。写し先を git が無視していなければ写さない。写した値は Worker から使える。空の一覧 [] で写さない。
+# worker_copy_files = [".env"]
+# harness start --web が、ブラウザから tmux のセッションを操作する ttyd に待ち受けさせる port（loopback の 127.0.0.1 だけ）。複数のリポジトリで --web を使うときは、リポジトリごとに変える。
+# web_port = 7681
+
+# ハーネスのバージョンの自動のバージョンアップ。意味は [tasks] flow で変わる。
+# push の形: true なら、セッションの開始時に、最新の Release が固定より新しく、ハーネスが触るファイルに未 commit の変更が無ければ、
+# sync --to でバージョンアップして、変わったファイルだけを commit する（push はしない）。false にすると、新しい Release があることを知らせるだけになる。
+# PR の形（既定）: どちらの値でも、セッションの開始時には知らせるだけで、commit しない。true なら Organizer が PR で取り込み、false ならユーザの指示があるときだけ取り込む。
+# ハーネスのリポジトリではバージョンアップしない。
+# [harness]
+# auto_update = true
+# Organizer が Issue を閉じた後の restart --worker <番号> --closed で、担当した Worker のペインにすること。auto は、セッションが動かしている CLI が導入済みのものより遅れていれば
+# ペインを建て直し（Remote Control のセッションが新しくなる）、遅れていなければ /clear を送る（遅れているかを決められないときも /clear。建て直しも、/clear と同じ条件のときだけ）。clear はいつも idle の Worker のセッションへ /clear を送る
+# （会話の id だけが新しくなる。担当が終了・idle・入力欄が空・保留のメッセージが無いときだけ。Codex のペインは建て直す）、restart はいつもペインを建て直す、none は何もしない。
+# 前のキー restart_worker_on_close（true は restart、false は none）は、これが書かれていないときだけ読む。
+# worker_on_close = "auto"
+# 前のキー（worker_on_close が書かれていないときだけ読む。true は restart、false は none）。
+# restart_worker_on_close = true
+# Worker の clone の作業用のディレクトリ（tmp/claude-<8 桁>-<作業名>/）のうち、名前の 8 桁が、動いているどの会話の id の先頭 8 桁とも違うものを消すか。harness tmp-clean と、Organizer が Worker のペインを
+# 新しい会話として再起動するとき（restart --worker <番号> の --closed か --new）に消す。担当が終わっている（受け入れた・取り下げた）ときだけ。git が追跡するファイルを含むもの・その形でない名前は残す。false なら全部残す。
+# worker_tmp_clean = true
+# harness message が置き場（~/.local/state/agents-harness/messages/）にメッセージのファイルを残す日数。これより古いものは、メッセージを送るときに消す。
+# 置き場はマシンの全 clone で共有なので、送った clone の値で決まる。
+# message_keep_days = 14
+# harness message が記録（messages.jsonl）に残す行数。行を足すときに、新しい行だけを残す。
+# message_log_lines = 1000
+
+# dashboard（harness watch）。このマシンのエージェントのセッション・quota・CLI のバージョン・status・ssh-agent を 1 枚の画面で見る。
+# pull（origin の取り込み）は既定で off。on にしても、このマシンのエージェントのセッションが動いている clone では pull を拒む
+# （merge がエージェントの編集中の clone を変えるため）。想定する置き場は、人が編集しない配信用の別の checkout。
+# 居るのが Organizer だけの clone で pull したいときは、pull_allow_roles に役割を書く（下）。
+# dev サーバ（下の servers と --start）は pull に依らず、probe・操作・起動時の起動の対象になる。
+# [watch]
+# イベントログ watch.jsonl を置くディレクトリ（リポジトリのルートからの相対）。git が無視する場所にすること。
+# log_dir = "log"
+# origin を取り込む（fetch して merge する）か。dev サーバの面倒を見るかは、これに依らない。
+# pull = false
+# CLI（claude・codex）のバージョンと、GitHub の最新の Release を出す。
+# tools = true
+# true なら、遅れている CLI を harness watch が自分で更新する（`<command> update`。Release ごとに 1 回）。--once は更新しない。
+# tools_auto_update = true
+# 見張る CLI を "<command>=<owner>/<repo>"（Release を読むリポジトリ）で書く。空なら claude と codex。
+# tool_repos = []
+# 最新の Release を読む API。GitHub Enterprise のサーバでは変える。
+# github_api = "https://api.github.com"
+# service の status ページ（statuspage.io）を出す。
+# services = true
+# 見張る status ページを "<名前>=<URL>"（summary でなく page の最終の URL）で書く。空なら Claude と OpenAI。
+# service_pages = []
+# ssh-agent が鍵を持っているか（ssh-add -l）を出す。
+# ssh_agent = true
+# true なら、ssh-agent が鍵を持っていないとき、harness watch が鍵を足すか（ssh-add）を 1 度だけ尋ねる。起動時に agent に届かず、後から届いて空だと分かったときも尋ねる。
+# 端末のときだけで、--once では尋ねない。画面の add の操作は、false でも使える。ssh_agent が false なら尋ねない。
+# ssh_agent_ask = false
+# true なら、harness watch が、このリポジトリ（その clone と隣の Worker の clone）のエージェントのセッションのうち、動いている CLI が導入済みより古いものを、5 分 idle になった時点で、会話を続けて再起動する。
+# idle でない・入力欄に文が在る・tmux のペインに居ない・役割が無く再起動で失う起動時のフラグが在る、のいずれかのセッションは再起動しない。再起動は、古いプロセスの中の入力欄の文・背景の shell や monitor や subagent・idle になったら知らせる予約を捨てる。
+# 導入済みのバージョンは tools の読みと同じなので、tools が false のときは何も再起動しない。--once は再起動しない。画面の restart の操作は、false でも使える。
+# sessions_auto_restart = true
+# panel のセッションの下に出す活動の棒の、1 目盛りの長さ（分）。棒の右端が「いま」で、目盛りごとに、その時間にセッションが動いていたかを示す。
+# 目盛りの数は端末の幅で決まるので、長い目盛りほど長い時間が見える。生きているセッションの会話の記録から組み、何も書かない。0 と 1440（1 日）を超える値は 20 と読む。
+# session_tick_minutes = 20
+# true なら、panel が、マシンの CPU・メモリ・負荷をセッションの上の 1 行に、各セッション（エージェントと、その下の全プロセス）が使う CPU とメモリをセッションの表の 2 つの桁に出す。100% は 1 コア（top と同じ）。
+# サンプルごとに、セッションのプロセスの /proc（小さいファイル数十個）を読むだけで、何も書かない。/proc の無い OS（macOS）では何も出さない。--once は差を出すため 0.5 秒空けて 2 回読む。
+# resources = true
+# true なら、セッションの表が各 Worker の担当（harness tasks: clone が持つ Issue と段階）を 1 つの桁に出し、watch が、担当中の Worker のセッションが 3 分途切れず無いときと、報告しないまま task_idle_minutes 分 idle でいるときに、
+# そのリポジトリの Organizer へ、段階ごとに 1 回だけ知らせる。付け替えも再起動もしない。担当の無いリポジトリには、桁も知らせも無い。
+# tasks = true
+# 報告していない担当の Worker が何分 idle でいたら、watch が Organizer に知らせるか。0 でこの知らせだけを止める（セッションが無い知らせは残る）。
+# task_idle_minutes = 30
+# true なら、watch が、[schedule] の依頼のうち、マシンの持ち主が承認したもの（harness schedule approve）を、決まった時刻にリポジトリの Organizer へ届ける。watch が書くのはメッセージだけで、コマンドもスクリプトも実行しない。--once は何も届けない。
+# [schedule] に依頼が 1 件も無ければ、これが何であっても何も届けない。
+# schedule = true
+# true なら、watch が、資源が読むファイルシステム（watch を起動したディレクトリが載っているもの）の空きが全体の 10% 未満になったとき（MACHINE の行が黄になる線と同じ）、動いているリポジトリの Organizer へ 1 回だけメッセージで知らせる。
+# 空きが線以上に戻ってまた下回ったときは、前の知らせから 1 時間がたった時点でまだ下回っていれば、その時点で知らせる（知らせは 1 時間に 1 通まで）。知らせるだけで、何も消さない。resources が false なら、何も読まず何も知らせない。--once は何も知らせない。
+# disk = true
+# true なら、watch がイベントの記録を書く: セッションごとの状態の変化・quota のウィンドウの動き・書き手が居る印を、項目として、clone の外の月ごとのファイル（XDG_STATE_HOME の下。無ければ ~/.local/state の下の agents-harness/events/）に。harness stats が集計する。
+# マシンの上で書くのは同時に 1 つの watch だけで、何を記録するかはその watch 自身の設定に従う（quota を読まない watch は quota を書かない）。プロセスの HOME が違うセッション（試験の偽物・隔離した測定）は書かない。--once は書かない。
+# events = true
+# 月が終わってから、そのファイルを何日残すか。watch が、月まるごとがこれより古いファイルを消し、消した数と名前を画面のイベントに出す（境界が入る月は丸ごと残す）。
+# events_keep_days = 90
+# true なら、画面が、quota のウィンドウごとの直近の推移（行の末尾の 12 桁。期間は名前が言う長さ: `5h` は 5 時間、`7d` は 7 日、読めない名前は 1 日）と、セッションの活動の棒の過去の待ちを描く。どちらも、イベントの記録（上の events）を読むだけで、書かない。
+# false なら、桁も、過去の待ちも、記録の読み込みも止まる（セッションの棒は会話の記録が言うとおりになる）。桁は、付けた行が端末の幅に収まるところだけに描き、行は増やさない。--once --json は同じものを quotas[].windows[].trend に持つ。
+# trend = true
+# quota（Claude と Codex の使用量のウィンドウ）を出す。ディスクの credentials を読み、usage の endpoint には 1 分に 1 回までしか聞かない。
+# ウィンドウを開ける設定（下の quota_session 系）があれば、false でも quota は読む。
+# quota = true
+# 閉じた 5 時間のウィンドウを開ける送信（`claude -p --setting-sources user --model haiku hi`・`codex exec --skip-git-repo-check -m gpt-6-luna hi`。空のディレクトリから。ウィンドウを開けるだけなので一番安いモデルを名指して送る）。**既定は off。plan の message を 1 通使う。**
+# true は両方の CLI を、ウィンドウが閉じているたびに開ける。quota が読めて 5 時間のウィンドウが無い plan の CLI には、この系のどのキーでも送らない（開けるものが無い）。--once は送らない。--quota-session と --quota-session-at のフラグは、この系のキーが何も書かれていないときだけ効く。
+# quota_session = false
+# ウィンドウを開ける時刻（24 時間制の HH:MM）。両方の CLI に効く。書くと自動の mode は切れ、並べた時刻の間は閉じたウィンドウは閉じたままになる。
+# quota_session_at = []
+# message を送るディレクトリ（リポジトリのルートからの相対）。空なら XDG_CACHE_HOME（無ければ ~/.cache）の下の agents-harness/quota-session/<リポジトリ名> の空のディレクトリ。自分のもので、group と他人が書けないディレクトリでなければ、送らない。
+# quota_session_cwd = ""
+# CLI ごとの設定。"" は上に従い、"on" はその CLI だけを on にし（もう一方は on にしない）、"off" は off にする。_at はその CLI だけの時刻（"off" とは並べて書けない）。
+# quota_session_claude = ""
+# quota_session_claude_at = []
+# quota_session_codex = ""
+# quota_session_codex_at = []
+# clone の群が見張り、merge してよい branch。ほかの branch では pull をしない。
+# pull_branch = "main"
+# リモートの branch を "<remote>/<branch>" で書く。空なら "origin/<pull_branch>"。
+# pull_remote = ""
+# pull を許す役割（AGENT_ROLE。organizer・worker）の並び。空（既定）なら、その clone で動いているエージェントのセッションが 1 つでもあれば pull を断る。
+# ["organizer"] と書くと、clone に居るセッションが全部 Organizer（Worker の作業を実装しない役割）のときは pull する。役割が読めないセッション
+# （AGENT_ROLE が無い。手で起動したものなど）は、何を書いても許さない。worker を書くのはユーザの責任で、merge が Worker の編集中のファイルを変える。
+# merge が上書きする未 commit の変更は、許した clone でも pull を止める。
+# pull_allow_roles = []
+# リモートから届いてはならないパスを "<接頭辞>=<理由>" で書く（この checkout が書き手であるもの）。接頭辞の下のパスが 1 つ届けば、pull を止める。
+# pull_blocked = []
+# 依存が動いたことを意味するパス（接頭辞でなく全体）。届くと `<package manager> install` が走り、全部のサーバが再起動される。空なら package.json と lockfile。
+# pull_dependency_paths = []
+# pull の後に走らせるコマンドを [[watch.after_pull]] の表で書く（label・command・args・run_on。run_on は届いたパスと全体で照合し、空なら毎回）。1 つが失敗しても、全部を試す。
+# 例: [[watch.after_pull]] の表に label = "cron:restore"、command = "npm"、args = ["run", "cron:restore"]、run_on = ["cron/schedule.json"] を書く。
+# after_pull = []
+# dev サーバを [[watch.servers]] の表で書く（id・script・label・build・pre_start・detached・restart_paths・ignore_paths）。script は npm script の名前で、package manager は lockfile から決める。
+# build は停止する前に通す script、pre_start は毎回の起動の前に走らせる script で、どちらも失敗したら古いサーバを残す。restart_paths（この接頭辞の下のパスだけで再起動する）と ignore_paths（これ以外で再起動する）は同時に書けない。
+# script の代わりに start・stop・probe（コマンドの argv の並び。probe は上がっていれば 0 で終わる）を書くと、systemd や pm2 のようにハーネスが起動しないサーバも扱える。
+# 例: [[watch.servers]] の表に id = "web"、script = "dev"、build = "build"、restart_paths = ["web/", "package.json"] を書く。
+# servers = []
+
+# 発言の保管。hook が、セッションの発言（人とエージェントの本文と、エージェントが打ったコマンド。道具の出力と考えの過程は含まない）を、clone の外のファイル
+# （XDG_STATE_HOME の下。無ければ ~/.local/state の下の agents-harness/recall/。所有者だけが読める）に保管する。ホストが元の記録を消した後（Claude は 30 日より古いものを消す）も、
+# harness recall で探せる。打ったり貼ったりした秘密の値（token など）が入り得る。外へは送らず、秘密の値を見つけて消すこともしない。既定は保管する。
+# true なら保管する。false なら何も保管しない（保管済みのものは、keep_days が過ぎるまで残る）。
+# [recall]
+# enabled = true
+# セッションの最後の書き込みから何日そのファイルを残すか。0 なら消さない。日数は最後に足した件から数えるので、動き続けているセッションの古い件は、この日数を過ぎても残る。
+# keep_days = 365
+
+# 決まった時刻の依頼。watch が、決まった時刻に、そのリポジトリの Organizer へ依頼の文をメッセージで届ける。届けるのは文だけで、ハーネスはコマンドもスクリプトも実行しない。
+# 既定は依頼が 1 件も無い（何も届けない）。依頼の文は commit されるので、届くのは、マシンの持ち主が端末で承認した（harness schedule approve）定義だけで、文や時刻を直した依頼は承認し直す。
+# 時刻から何時間までなら、依頼をまだ届けるか。これより古い回は届けず、逃したことだけを記録する。候補になるのは依頼ごとに期限のきた最新の 1 回だけで、それより前に逃した回を 1 回ずつ取り戻すことは無い。0 なら、遅れていない回だけを届ける。
+# [schedule]
+# late_hours = 12
+# 依頼を [[schedule.items]] の表で書く（name・message と、at か every_hours のどちらか 1 つ）。name は英数字と _・- の 32 文字まで、message は 4 KiB まで。at は地方時の "HH:MM" で、days に "mon" から "sun" の並びを書くと、その曜日だけ。every_hours は 1・2・3・4・6・8・12 で、地方時の 0 時から数える。
+# 例: [[schedule.items]] の表に name = "daily-check"、at = "09:00"、message = "今日の点検を回し、結果を報告する" を書く。
+# items = []
+
+# エージェントの作業の決まった時点（フェーズ）で、ハーネスが回すコマンド。フェーズは worker_add（harness workers add が、clone を用意した後、ペインを開く前）・worker_remove（harness workers remove が、ペインを閉じた後）・task_accept（harness tasks accept が、受け入れを記録した後）・session_start（Claude のセッションの開始）の 4 つ。
+# 既定はどのフェーズにもコマンドが無い（何も回さない）。**確認なしで、HEAD に commit した設定から回る。信頼していない由来のリポジトリの [[phase.*]] は、使う前に読む。** 失敗は警告して続け、required = true の行の失敗だけが、元の操作を止める。
+# harness workers add が回すコマンドを [[phase.worker_add]] の表で書く（command と、label・args・timeout_seconds（1〜3600。既定 600。過ぎれば子と一緒に止める）・required（既定 false））。書いた順に 1 つずつ、Worker の clone のルートで回る。
+# 例: [[phase.worker_add]] の表に label = "warm"、command = "cp"、args = ["-r", "--reflink=auto", "../site/target", "target"] を書く。
+# [phase]
+# worker_add = []
+# harness workers remove が回すコマンドを [[phase.worker_remove]] の表で書く（キー・順・確認は worker_add と同じ。ディレクトリは残る Worker の clone）。
+# worker_remove = []
+# harness tasks accept が回すコマンドを [[phase.task_accept]] の表で書く（キー・順・確認は worker_add と同じ。ディレクトリは担当だった Worker の clone で、その clone のセッションが全部 idle のときだけ回る）。
+# task_accept = []
+# Claude のセッションの開始が回すコマンドを [[phase.session_start]] の表で書く（キー・確認は worker_add と同じ。そのセッションの clone の HEAD の設定から、その clone で回る。required は書けず、timeout_seconds は 1〜300 で既定 60）。Codex は回さない。
+# session_start = []
+
+# Worker と Organizer が作業を受け渡す流れ。flow は "pr"（Worker が branch で作業して、本文に Fix #<Issue 番号> と書いた PR を出し、Organizer が PR の上でレビューして merge する。既定）か、"push"（Worker が既定のブランチで作業して push し、Organizer が push 済みの commit を読む）。
+# 流れは、clone の HEAD に commit した設定から読む。harness tasks assign が読んだ値を担当に書くので、担当は割り当てたときの流れのまま進む。"pr" のとき、PR を作れなければ（origin が GitHub でない・gh が無い・ログインしていない）harness tasks assign と report が理由を出して止まり、guard は Worker の clone から既定のブランチへの push を止める。
+# merge_method は、流れが "pr" のときに Organizer が PR を merge する方法。"squash"（既定。既定のブランチに Issue ごとに 1 commit）か "merge"（merge commit）。流れと同じく、割り当てのときに読んで担当に書く。
+# push_check は、流れが "pr" のときに Worker が push の前に回す検査。先頭にプログラムを書いた、文字列の並びで書く（シェルは読まない）。HEAD に commit した設定から読み、担当には書かない。セッションの頭の知らせが、この検査を Worker に言う。
+# [tasks]
+# flow = "pr"
+# merge_method = "squash"
+# push_check = ["harness", "check"]
+
+# GitHub 側の workflow。実体は .github/workflows/ にある。
+# true（既定）のとき、ハーネスが管理する CI の workflow（.github/workflows/harness-checks.yml）を sync が届け、項目 GH-token が
+# その token を見る。false にすると、sync は届けず（前に届けていれば次の sync が消す）、GH-token は disabled になる。
+# 依存の脆弱性は workflow でなく、リポジトリの Dependabot alerts と security updates が見る（項目 GH が GitHub の API で読む）。
+# 取り下げたキー（dependabot・audit_runner・audit_level）は、書いてあっても無視する。消してよい。
+# [github]
+# workflows = true
+
+# Node の道具（ハーネスの TypeScript の検査器と .config/ の雛形）を動かすかどうか。
+# 無効なら doctor は skipped（対象外）か disabled（設定で無効）と報告し、hook とスクリプトは黙って通す。
+# [node]
+# "auto"（package.json の有無で決める）/ true / false。
+# enabled = "auto"
+# "auto"（lockfile の種類で決める）/ bun / npm / pnpm。
+# runner = "auto"
+# 言語ガードの内側で回す検査。使えるのは exports / cycles / mocks / deps。
+# 知らない名前は doctor が fail にする（綴り間違い）。同梱の検査器を引数なしで回す。
+# 引数や自前の実装で回すなら、下の [node.commands] に登録する。
+# checks = []
+# 依存の導入コマンド（クラウドのセッション準備 hook が使う）。空なら何もしない。
+# install = ""
+
+# リポジトリが自分で回す検査（検査の名前 → シェルのコマンド。名前は exports / cycles / mocks / deps）。
+# 登録した名前は、checks に書かなくても回していると数える。`harness <名前>` と doctor は、登録したコマンドを
+# シェルで回して終了コードで判定する（無ければ同梱の検査器を回す）。同梱の検査器をフラグつきで使うときも、
+# ここにコマンドを書く（`harness exports --help` に引数の一覧がある）。値が空・知らない名前は doctor が fail にする。
+# 例: exports = ".agents/harness/bin/bootstrap exports --next-dirs web,admin --pages-functions-dir web/functions"
+# [node.commands]
+
+# 追跡ファイルの拡張子から決まる linter（.sh / .py / .yml / .toml と GitHub の workflow）。
+# その拡張子のファイルが 1 件も無ければ、その linter は有効にならない。
+# 道具は .config/mise/conf.d/harness-tools.toml がバージョンごと持つ。mise が在れば、足りない道具を
+# 既定でセッションの頭に入れる（下の install）。mise にも PATH にも無い道具は 1 行知らせるだけで、
+# 検査は落とさない。無いまま残るのは、mise が無いマシンと、入れられなかったとき・install を false に
+# したとき。どの拡張子でどれを回すかはハーネスの package の LINTERS が正本なので、
+# ここには書かない。
+# [linters]
+# false なら 1 つも回さない。
+# enabled = true
+# 回さない linter の名前（例 ["yamllint"]）。知らない名前は doctor が fail にする。
+# skip = []
+# セッションの頭で、有効な linter の道具のうち入っていないものを mise で入れる。
+# 入れるのは判定で有効になった道具だけで、プロジェクトの .config/mise.toml の道具は入れない。
+# mise が PATH に無ければ何もしない。false にすると、入れずに 1 行知らせるだけになる。
+# install = true
+
+# テストのカバレッジ（Rust など。`harness coverage`）。commit で変える行のうち、テストが通った行の割合を見て、
+# 下限に満たなければ commit 前の検査で止める。その言語の目印のファイル（Rust なら Cargo.toml）が追跡されていなければ
+# 何もしない。道具（cargo-llvm-cov と llvm-tools）が無いときは、測っていないことを 1 行出して通す。道具は
+# .config/mise/conf.d/harness-tools.toml が宣言し、セッションの頭に入れる（下の install）。言語ごとの測り方は
+# ハーネスの package の COVERAGES が正本なので、ここには書かない。
+# [coverage]
+# false なら何も測らない。
+# enabled = true
+# 変えた行のうち、テストが通った行の割合（パーセント）がこの値を下回ったら止める。0 なら測って示すだけ。
+# min_changed = 80
+# 数えられる変えた行がこの行数に満たない commit は、割合を判定しない（示すだけ）。
+# min_lines = 10
+# 測定から外すファイルのパスに当てる正規表現（リポジトリルート相対）。生成したコードなどに使う。
+# exclude = []
+# セッションの頭で、ある言語の道具のうち入っていないものを入れる。Rust の llvm-tools は、その clone の toolchain に
+# rustup で足す。false にすると、入れずに 1 行知らせるだけになる。
+# install = true
+
+# コードの大きさの検査（`harness size`）。ファイルの大きさ・関数の長さ・関数の引数の数が限度を超えるものを、commit 前の検査で
+# 止める（`[git.pre_commit] steps` に `bootstrap size` の工程を書く）。その言語の目印（Rust なら Cargo.toml、TypeScript なら
+# Node の言語ガード）が無ければ何もしない。道具（Rust の関数の長さと引数は cargo の clippy、TypeScript は bun と typescript の
+# package）が無いときは、測っていないことを 1 行出して通す。言語ごとの測り方はハーネスの package の SIZES が正本なので、
+# ここには書かない。
+# [size]
+# false なら何も測らない。
+# enabled = true
+# この行数を超えるファイルを止める。空白の行とコメントの行は数えず、テストだけのファイルも数えない。0 以下なら判定しない。
+# file_lines = 300
+# この行数を超える関数を止める。0 以下なら判定しない。
+# function_lines = 100
+# この数を超える引数を持つ関数を止める。0 以下なら判定しない。
+# arguments = 7
+# 限度を超えたまま置くファイル（パス → 理由）。理由は「ファイルが意味空間を 1 つだけ持ち、分けても 1 関数・1 型ごとの
+# ファイルができるだけ」に限る。**理由を書かないと足せない**。ファイルが限度を超えていない・無い・数えない、のどれかに
+# なった行は、検査が止める。
+# [size.exempt]
+# Rust: この言語の限度。0 は共通の限度に従い、負の数はこの言語ではその項目を判定しない。
+# [size.rust]
+# file_lines = 0
+# function_lines = 0
+# arguments = 0
+# `cargo clippy` に足す引数（例: テストのコードも測る ["--all-targets"]）。
+# args = []
+# TypeScript: この言語の限度。0 は共通の限度に従い、負の数はこの言語ではその項目を判定しない。
+# [size.typescript]
+# file_lines = 0
+# function_lines = 0
+# arguments = 0
+# 検査器に足す引数（例: ディレクトリを絞る ["--roots", "src"]）。
+# args = []
+
+# 文書のリンク先の実在検査（入口の docs）。
+# [docs]
+# enabled = true
+# 目次を持つファイル。
+# index = "AGENTS.md"
+# 目次のリンク先を置く場所（網羅検査の対象）。
+# roots = ["docs"]
+# .md へのリンクは見出し込みで書く。ファイル全体を指すと「どこに書いてあるか」が甘くなる。
+# require_anchor = true
+# コメントの中の `ADR NNNN` が docs/adr/ に無い番号なら落とす
+# （外部の ADR は `<リポジトリ名> の ADR NNNN` と書く）。番号で ADR を呼ばないなら false。
+# require_adr_qualifier = true
+# 目次が roots 直下の見出しを全部指しているかを見る。
+# 目次の網羅そのものはユーザの依頼ではないので、要らなければ false にする。
+# require_index_coverage = true
+# 網羅の対象にする見出しの深さ（2 なら `#` と `##`）。
+# index_heading_depth = 2
+# パスとして扱う拡張子（バッククォートの中の実在検査）。
+# path_extensions = ["ts", "tsx", "mjs", "cjs", "js", "json", "sql", "sh", "md", "yml", "yaml", "py", "toml"]
+# true なら末尾一致も通す。既定はリポジトリルート相対の完全一致。
+# allow_suffix_match = false
+# コードから文書への参照を探すソースの拡張子。
+# code_extensions = ["py", "sh", "ts", "tsx", "mjs", "cjs", "js"]
+# 識別子の照合に使うソースの拡張子。
+# identifier_source_extensions = ["py", "sh", "ts", "tsx", "mjs", "cjs", "js", "json"]
+# ADR の置き場と、その一覧を持つファイル。一覧が空なら <置き場>/README.md を見る。
+# adr_dir = "docs/adr"
+# adr_index = ""
+# 共変更ずれ（入口の drift）が参照パスとして数える拡張子。
+# ソースと仕様だけにする。生成物やデータを混ぜると、中身が毎日変わるものに順位が引っ張られる。
+# drift_extensions = ["py", "sh", "ts", "tsx", "mjs", "cjs", "js", "sql", "json", "toml", "yml", "yaml"]
+# 共変更ずれで数えないパスの接頭辞（生成物・データの置き場）。
+# drift_exclude = []
+# 文書の検索（`harness doc-search`）が探さないパスの接頭辞。
+# search_exclude = ["tmp/"]
+# 文書の検索の語への分け方。"bigram"（単語と、かな・漢字などは 2 文字ずつ）か "sudachi"（日本語の形態素解析）。"sudachi" にすると、
+# セッションの開始時の hook と `harness install` が、辞書（約 42 MB の取得、展開後 110 MB）をマシンごとに mise で入れる。
+# search_tokenizer = "bigram"
+# 定期精査（入口の claims）が「2 以上の数 + この語」を数えられる主張として拾う。
+# 単位の語はリポジトリ固有なので、既定は空＝その節を出さない。自分の文書の言語と書き方で
+# 実際に当ててみて、読む価値のある語だけを入れること。自分の文書で測って語を選んだ例は、
+# ハーネスのリポジトリ（agents-harness）自身の設定に在る。
+# count_units = []
+
+# 記法の検査（入口の markup）の記号の規則だけから外す文字。
+# 単位のように、装飾ではなく内容である記号を落とさないための逃げ道。
+# ファイル単位の除外（下の [docs.markup_exempt]）と違って、そのファイルの他の規則は残る。
+# 文字列は 1 文字ずつに解いて集めるので、["℃°"] と ["℃", "°"] は同じ。
+# 既定は空＝今の集合のまま。この行は表（[docs.xxx]）より前に置くこと（後ろに置くと
+# その表のキーになる）。
+# 例 ["℃", "°"]
+# markup_allow_symbols = []
+
+# 検査しない .md（パス → 理由）。**理由を書かないと足せない**。
+# 対象は「追跡済みの .md 全部からここを引いたもの」。一覧を持って足す形にすると、
+# 足し忘れたファイルが落ちずに黙って検査から外れる。
+# ここと下の [docs.exempt_dirs] で外したファイルは、コードや設定ファイルのコメントの中の文書の参照の検査と、
+# ADR の検査（ステータスの欄・一覧との照合）からも外れる。
+# [docs.exempt]
+
+# 検査しないディレクトリ（末尾 `/` 付きの接頭辞 → 理由）。同上。
+# 中身が毎日増減する置き場（原稿の置き場・使い捨ての作業ディレクトリなど）は、ここで
+# ディレクトリごと外す。ファイル単位で列挙し続けると、増えた分が黙って検査に入る。
+# 末尾の `/` を書かないと、その文字列で始まる別のファイルまで外れる。
+# [docs.exempt_dirs]
+# 例: "tmp/" = "使い捨ての作業ディレクトリ"
+
+# バッククォートの中に書いてよい、実在しないパス（パス → 理由）。
+# **理由を書かないと足せない**。ここに無いパスは、リポジトリルート相対で実在しないと落ちる。
+[docs.path_placeholders]
+# 例: "package.json" = "対象リポジトリのルートの manifest"
+
+# --- 対象リポジトリ側にしか無いもの ---
+"package.json" = "対象リポジトリのルートの manifest。テンプレートのルートには置かない（置くと [node] enabled = \"auto\" が常に true になる）"
+"SKILL.md" = "skill のファイル名そのものの言及。実体は .agents/skills/<名前>/SKILL.md"
+"CLAUDE.local.md" = "同上（追跡しない個人用の指示。置くと AGENTS.md が読まれなくなる）"
+
+# --- このリポジトリが作らないもの ---
+".github/README.md" = "**作らない**ファイル。置くとルートの README.md の代わりに表示される"
+
+# ソースに存在しないまま文書に書いてよい識別子（識別子 → 理由）。**理由を書かないと足せない**
+# （理由が空のものは宣言と見なさない）。ここに無い識別子が出たら harness claims が落とす。
+# 別プロダクトの名前・仕様の語・例示の名前だけを入れる。「よく分からないので入れる」を作らない。
+# 分からないものは、改名・廃止の残骸として文書を直す側で片付ける。
+[docs.identifier_placeholders]
+# 例: "InstructionsLoaded" = "ホストの hook イベント名"
+#
+# 初回だけ写された skill（.agents/skills/ のうち、このリポジトリの持ち物になったもの）が
+# 書いている名前は、ここで宣言する。ハーネスの宣言はハーネス所有のファイルの中でしか効かず、
+# 写されたあとの skill はこのリポジトリの持ち物だから
+# （→ .agents/harness/docs/checks.md#ハーネス自身の検査は配る設定に置かない）。
+
+# --- ホスト（Claude Code）の API 名と設定キー ---
+
+# --- 外部の仕様の語 ---
+"NO_COLOR" = "色を付けない環境変数の慣習（no-color.org）。ハーネスの説明の文書が doctor の出力の説明で挙げる"
+"devDependencies" = "package.json の鍵。ハーネスの説明の文書が Node の手順で挙げる"
+"hooksPath" = "git の設定 core.hooksPath の鍵。ハーネスの説明の文書が git の hook の説明で挙げる"
+
+# --- ハーネスの package の中の名前（この clone にソースが無い） ---
+"notCheckedHere" = "doctor の --json の evidence の鍵。ハーネスの説明の文書が確認しない欄の説明で挙げる"
+
+# --- 文書の中の例示 ---
+
+# 手順書が挙げる実行コマンド名のうち、package.json の scripts に無くてよいもの
+# （ファイル → 名前 → 理由）。**理由を書かないと足せない**。
+# 言語ガードの内側で、ルートに package.json が無ければこの検査は動かない。
+# ファイル単位で「ADR だから歴史」と振らないこと。ADR には決定時点の記録とあとから足した
+# 更新の 2 種類があり、丸ごと外すと更新の中の書き換え漏れが正常に見える。
+# [docs.script_placeholders]
+# 例: "docs/adr/<番号>-<slug>.md" = { <スクリプト名> = "当時の名前。<新しい名前> に改名した" }
+
+# 定期精査（入口の claims）だけが見ない .md とディレクトリ。
+# **理由を書かないと足せない**。上の [docs.exempt] は参照の実在からも外すので、決定の記録の
+# ように「当時の識別子が残っているのが正常だが、リンク先は今も実在していてほしい」ものは
+# こちらで外す。外れるのは識別子と数えられる主張の両方。
+# [docs.claims_exempt]
+
+# ディレクトリごと外すなら、末尾 `/` 付きの接頭辞で書く。
+# [docs.claims_exempt_dirs]
+# 例: "docs/adr/" = "決定の記録。当時の識別子が残っているのが正常"
+
+# 記法を検査しない .md（パス → 理由）。**理由を書かないと足せない**。
+# 対象は「追跡済みの .md 全部からここを引いたもの」。
+[docs.markup_exempt]
+# 例: "README.md" = "人間向けの入口"
+"README.md" = "人間向けの入口。トークン節約のための記法制限は読み手が違う"
+
+# 記法を検査しないディレクトリ（末尾 `/` 付きの接頭辞 → 理由）。同上。
+[docs.markup_exempt_dirs]
+"docs/harness/" = "人間向けのハーネスの説明の置き場。トークン節約のための記法制限は読み手が違う"
+
+# 用語の検査（入口の terms）が探さない語（語 → 理由）。**理由を書かないと足せない**（理由が空のものは宣言と見なさず、
+# その語は検査する）。語の一覧は同梱の用語の正本から読む。派生リポジトリが既定で探すのは、その一覧のうち
+# 「派生でも検査」の語だけ。自分の文書で別の意味に使う語はここに書く。
+# [docs.terms_exempt]
+# 例: "起こし直" = "このリポジトリでは別の意味で使う"
+
+# 用語の検査が散文を見ないディレクトリ（末尾 `/` 付きの接頭辞 → 理由）。同上。決定の記録のように旧語を
+# 履歴として持つ文書のため。名指しした .md（入口の terms <doc>.md）は、この表を通さない。
+# [docs.terms_exempt_dirs]
+# 例: "docs/adr/" = "決定の記録。当時の語が残っているのが正常"
+
+# 止めない側（PostToolUse / Stop / SessionStart）。助言だけを返し、作業は止めない。
+# [advisory]
+# セッションごとの編集台帳の置き場（リポジトリ相対）。gitignore された場所にすること。
+# ledger_dir = "log/agent"
+
+# SessionStart が「汚れ」として数えないパスの接頭辞。生成物・ログなど常に汚れている場所。
+# 例 ["dist/", "log/"]
+# noise_prefixes = []
+
+# SessionStart（と圧縮の後の開始）が、作業用のファイルを、ホストが示すリポジトリの外の置き場ではなく、リポジトリの tmp/ に置くことを言うか。
+# リポジトリに tmp/ が在るときだけ言う。false なら言わない。
+# tmp_notice = true
+
+# SessionStart が、tmux の pane で、Worker の clone（か、Worker の clone を隣に持つ Organizer の clone）で動いているのに役割が無い（AGENT_ROLE が無く、役割文も渡っていない）セッションに、
+# 役割が無いことと、役割つきで起動し直す方法を言うか。false なら言わない。
+# role_notice = true
+
+# .md を編集したセッションの Stop に返す 1 行。空なら返さない。
+# doc_hint = ""
+
+# 編集直後の整形。argv の末尾にリポジトリ相対のパスを 1 つ足して起動する。
+# 例 command = ["node_modules/.bin/prettier", "--write", "--"] / ["ruff", "format"]
+# [advisory.format]
+# command = []
+# extensions = []
+# gitignore と同じ書式の追加除外ファイル（リポジトリ相対）。
+# gitignore 済みのパスは設定に関係なく除くので、ここは「追跡するが整形はしない」ものだけ。
+# ignore_path = ""
+# 整形器に 1 ファイルあたり与える秒数。終わらなければ止めて、その旨を 1 行返す。正の整数でない値は既定として読む。
+# timeout_seconds = 15
+
+# turn の終わりの検査。argv の末尾にこのセッションが編集したパスを並べて起動する。
+# 例 command = ["node_modules/.bin/eslint", "--max-warnings", "0", "--"] / ["ruff", "check"]
+# [advisory.lint]
+# command = []
+# extensions = []
+# 一度に検査に掛ける上限。超えたら自動では回さず、手で回すよう 1 行返す。
+# max_files = 20
+
+# リポジトリの言語（ja / en）。ハーネスがリポジトリに残す文面（commit の文面・雛形の注釈）と、届ける文書・役割文・seed は
+# この値に従う。出力の表示の言語は環境で決まり、環境が言語を示さないときはこの値に従う。
+# この表は最初から有効にしてある。リポジトリの言語は作ったときに決め、ハーネスの既定の言語が変わっても変えないため。
+# 後から変えるときの手順は、ハーネスの文書「設定を埋める」の節「表示の言語は環境と設定で決める」。
+[language]
+repository = "ja"
+# Organizer・Worker がユーザへの応答（答え・ユーザへの報告・ユーザへの質問）を書く言語（ja / en）。役割ごとに書く。
+# 既定は空で、リポジトリの言語（上の repository）になる。例: Organizer だけ日本語にするなら organizer_reply = "ja" と書く。Issue・commit・文書・PR の title と本文と comment は、応答でなく、下の github かリポジトリの言語で書く。
+# organizer_reply = ""
+# worker_reply = ""
+# GitHub に書く文（Issue・PR・コメント・レビュー・commit のメッセージ・Release の本文）の言語（ja / en）。既定は空で、リポジトリの言語（上の repository）になる。文書は、書いても repository の言語のまま。
+# github = ""

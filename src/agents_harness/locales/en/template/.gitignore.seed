@@ -1,0 +1,34 @@
+# Logs written at run time. The edit ledgers log/agent/<session>.paths are here too.
+# Write `log/*`, not `log/`. If the whole directory is ignored, git does not descend into it, so
+# `!log/.gitkeep` below does not take effect, and the directory is not created in clones.
+log/*
+!log/.gitkeep
+
+# The temporary work area (→ .agents/skills/tmp-workspace/SKILL.md).
+# Track only what you want to keep, explicitly with `git add -f`.
+tmp/*
+!tmp/.gitkeep
+
+# Running Python drops bytecode inside the repository.
+__pycache__/
+*.pyc
+
+# The bodies of the dependencies. `bun.lock` is **not ignored** (it is tracked in a derived repository).
+# It is a bare pattern, so it matches at any level (including node_modules/ in the place of the harness's tools; measured).
+node_modules/
+
+# Intermediate files of the incremental build of tsc (`incremental: true` of `tsconfig.json`).
+*.tsbuildinfo
+
+# Local settings that Claude Code writes for each session (not shared).
+.claude/settings.local.json
+
+# Files that hold secret values. They match the files whose Read the permissions.deny of the wiring stops (.env, .envrc, .env.local and .env.*.local).
+# Files you want to track, such as `.env.example`, are not matched. The feature that copies .env to a Worker's clone (worker_copy_files in [launch]) does not copy unless git ignores the destination.
+.env
+.envrc
+.env.local
+.env.*.local
+
+# `<name>.orig`, where harness init keeps the original content next to a seed with no base that it overwrites or merges (delete it when it is no longer needed; not tracked).
+*.orig

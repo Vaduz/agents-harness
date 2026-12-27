@@ -1,0 +1,454 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "harness tasks: one line of the log (events.jsonl)",
+  "description": "What happened to a task (a Worker clone's one Issue). One JSON object per line. The shape is written by hand in crates/agents-harness/src/tasks/core/event.rs, and a decision table holds this file and that shape together.",
+  "oneOf": [
+    {
+      "type": "object",
+      "required": [
+        "schema",
+        "event",
+        "at",
+        "repo",
+        "issue",
+        "clone",
+        "worker",
+        "by"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": 1
+        },
+        "at": {
+          "type": "string"
+        },
+        "repo": {
+          "type": "string"
+        },
+        "issue": {
+          "type": "string"
+        },
+        "clone": {
+          "type": "string"
+        },
+        "worker": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "by": {
+          "type": "object",
+          "required": [
+            "role",
+            "clone",
+            "session"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "role": {
+              "enum": [
+                "organizer",
+                "worker",
+                "harness"
+              ]
+            },
+            "clone": {
+              "type": "string"
+            },
+            "session": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "event": {
+          "const": "assigned"
+        },
+        "session": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        },
+        "flow": {
+          "enum": [
+            "pr"
+          ]
+        },
+        "merge_method": {
+          "enum": [
+            "squash",
+            "merge"
+          ]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "schema",
+        "event",
+        "at",
+        "repo",
+        "issue",
+        "clone",
+        "worker",
+        "by",
+        "commit"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": 1
+        },
+        "at": {
+          "type": "string"
+        },
+        "repo": {
+          "type": "string"
+        },
+        "issue": {
+          "type": "string"
+        },
+        "clone": {
+          "type": "string"
+        },
+        "worker": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "by": {
+          "type": "object",
+          "required": [
+            "role",
+            "clone",
+            "session"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "role": {
+              "enum": [
+                "organizer",
+                "worker",
+                "harness"
+              ]
+            },
+            "clone": {
+              "type": "string"
+            },
+            "session": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "event": {
+          "const": "reported"
+        },
+        "commit": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "pr": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "branch": {
+          "type": "string"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "schema",
+        "event",
+        "at",
+        "repo",
+        "issue",
+        "clone",
+        "worker",
+        "by"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": 1
+        },
+        "at": {
+          "type": "string"
+        },
+        "repo": {
+          "type": "string"
+        },
+        "issue": {
+          "type": "string"
+        },
+        "clone": {
+          "type": "string"
+        },
+        "worker": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "by": {
+          "type": "object",
+          "required": [
+            "role",
+            "clone",
+            "session"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "role": {
+              "enum": [
+                "organizer",
+                "worker",
+                "harness"
+              ]
+            },
+            "clone": {
+              "type": "string"
+            },
+            "session": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "event": {
+          "const": "accepted"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "schema",
+        "event",
+        "at",
+        "repo",
+        "issue",
+        "clone",
+        "worker",
+        "by",
+        "reason"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": 1
+        },
+        "at": {
+          "type": "string"
+        },
+        "repo": {
+          "type": "string"
+        },
+        "issue": {
+          "type": "string"
+        },
+        "clone": {
+          "type": "string"
+        },
+        "worker": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "by": {
+          "type": "object",
+          "required": [
+            "role",
+            "clone",
+            "session"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "role": {
+              "enum": [
+                "organizer",
+                "worker",
+                "harness"
+              ]
+            },
+            "clone": {
+              "type": "string"
+            },
+            "session": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "event": {
+          "const": "rejected"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "schema",
+        "event",
+        "at",
+        "repo",
+        "issue",
+        "clone",
+        "worker",
+        "by"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": 1
+        },
+        "at": {
+          "type": "string"
+        },
+        "repo": {
+          "type": "string"
+        },
+        "issue": {
+          "type": "string"
+        },
+        "clone": {
+          "type": "string"
+        },
+        "worker": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "by": {
+          "type": "object",
+          "required": [
+            "role",
+            "clone",
+            "session"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "role": {
+              "enum": [
+                "organizer",
+                "worker",
+                "harness"
+              ]
+            },
+            "clone": {
+              "type": "string"
+            },
+            "session": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "event": {
+          "const": "withdrawn"
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "schema",
+        "event",
+        "at",
+        "repo",
+        "issue",
+        "clone",
+        "worker",
+        "by",
+        "kind"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": 1
+        },
+        "at": {
+          "type": "string"
+        },
+        "repo": {
+          "type": "string"
+        },
+        "issue": {
+          "type": "string"
+        },
+        "clone": {
+          "type": "string"
+        },
+        "worker": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "by": {
+          "type": "object",
+          "required": [
+            "role",
+            "clone",
+            "session"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "role": {
+              "enum": [
+                "organizer",
+                "worker",
+                "harness"
+              ]
+            },
+            "clone": {
+              "type": "string"
+            },
+            "session": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "event": {
+          "const": "alerted"
+        },
+        "kind": {
+          "enum": [
+            "no-session",
+            "idle"
+          ]
+        },
+        "message": {
+          "type": "string"
+        }
+      }
+    }
+  ]
+}

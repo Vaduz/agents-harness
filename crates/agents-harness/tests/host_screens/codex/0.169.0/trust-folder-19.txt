@@ -1,0 +1,22 @@
+host: codex-cli 0.169.0
+date: 2026-11-16
+taken: tmux capture-pane -p, in an isolated pane
+abridged: the lines below the banner and the options are shortened
+note: a pane of 19 columns
+--- screen ---
+  Folder access
+  /tmp/…/work
+  Trust this
+  folder? Codex
+  can read, edit,
+  and run files
+  here, subject
+  to your
+  permission
+  settings.
+› 1. Trust and
+     continue
+  2. Back to Agent
+     Command Center
+  enter continue
+  · esc back

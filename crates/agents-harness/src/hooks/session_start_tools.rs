@@ -1,0 +1,164 @@
+//! At the start of a session, installs the enabled linter tools that are not in mise, and raises the harness to the
+//! latest Release (SessionStart →
+//! src/agents_harness/docs/languages.md#道具を入れるのはセッションの頭だけ).
+//!
+//! A SessionStart hook (matcher: startup|resume). It is kept separate from
+//! `crates/agents-harness/src/hooks/session_start.rs` because the waiting time differs by orders of magnitude. That one
+//! is a hook that is expected to finish in 15 seconds, while an installation can take minutes.
+//!
+//! What it installs is `mise install <tool> …`, naming only the linter tools that the decision found enabled. A bare
+//! `mise install` is not used (it would also install the tools written in the project's `.config/mise.toml`). No
+//! version is passed. The version is decided by the declaration side (the harness's mise settings, and the project's
+//! settings when it overrides them), and adding `@<version>` here would trample the project-side override.
+//!
+//! Whether to install is decided only by whether the tool is in mise. If being on PATH counted as "sufficient", a
+//! version preinstalled on the machine would run as it is and the declared version would not be used
+//! (→ src/agents_harness/docs/languages.md#拡張子から-linter-を決める).
+//!
+//! There are three conditions under which it does nothing: `[linters] install = false`, mise is not on PATH, and all
+//! the enabled tools are already in mise. The last one does not start an installation, so the second and later session
+//! starts do not wait.
+//!
+//! It does not block. It returns only one line for humans and puts nothing in the model's context (there is no point in
+//! putting the installer's output at the start of every session).
+//!
+//! The coverage tools of the languages that are present (cargo-llvm-cov, and the llvm-tools component of the toolchain that the
+//! clone uses; `[coverage] install`) are installed in the same way (→
+//! src/agents_harness/docs/languages.md#テストのカバレッジ). The component is added with rustup, so it changes the toolchain.
+//!
+//! One more thing: it raises the harness to the latest Release (the user's decision; →
+//! docs/decisions/sync.md#バージョンはセッションの開始時に最新の-release-へ自動でバージョンアップし届いたファイルだけを-commit-する).
+//! This is done before installing linters (so that the tools are installed by the declaration of the raised version).
+//! When there is a new Release and the files the harness touches are clean, it raises with `harness sync --to <latest>` and commits
+//! with only the changed files named explicitly (no push). The decision and the way of raising are in one place,
+//! `auto_update` in `crates/agents-harness/src/agents/sync/auto/update.rs`. When it raised and when it did not (off, dirty, in
+//! the middle of a git operation), the steps for restart and sync --to are also put into the model's context (because
+//! they are what that session does next).
+//!
+//! In a clone that chose Sudachi for the document search, it also installs the dictionary (→
+//! docs/decisions/search.md#辞書は-sudachi-を選んだリポジトリでだけ-mise-の指定の形で入れる).
+//!
+//! Yet another thing: in a new clone, it points the git hook location (core.hooksPath) to the tracked location (the
+//! user's decision). A clone does not carry core.hooksPath, so unless someone writes it, the pre-commit check does
+//! not run. The decision on whether it may be pointed is in one place, `crates/agents-harness/src/githooks.rs`, and it
+//! writes only when the same conditions as sync are met. It prints one line for humans only when it wrote. When it
+//! does not write, it stays silent (the reason and the steps are given by doctor check C12; printing them at the start
+//! of every session would get them skipped over).
+//!
+//! The pointing is done at the very beginning of this hook, before the automatic raise (→
+//! docs/decisions/hooks.md#corehookspath-は導入後の-session-start-tools-が書く).
+//! This hook starts after bootstrap has installed mise and the pinned version, and its timeout is long enough to wait for an
+//! installation, so it can point even in the first session where an installation is needed. Before that change,
+//! `crates/agents-harness/src/hooks/session_start.rs` did the pointing, and when the installation exceeded its short
+//! timeout it was cut off, and on a machine without mise it did not even start (bootstrap installs mise only in this
+//! hook and in the CLI), so the pointing did not happen until the second session. Among the hooks, only this hook does
+//! the pointing (with two, they would run git config at the same time and one would fail on `.git/config.lock`, or the
+//! notice would appear on two lines). The sync of the automatic raise also points core.hooksPath, but if it has been
+//! pointed beforehand, the decision is Set and it is not written twice. The commit of the automatic raise goes through
+//! the hook that was pointed to (the pre-commit check).
+//!
+//! In a session where this hook could not launch the harness (no mise or curl, no network, and so on), when the user
+//! later gets the installation through, for example by installing mise, the installation command that guard lets
+//! through (bootstrap's `install`) is passed to the harness's `install`, and the pointing is done by the same decision
+//! (`githooks::ensure`) (→
+//! docs/decisions/sync.md#bootstrap-の-install-も-harness-へ渡す).
+//! Even in a session in the harness repository where it could not launch because there was no build, bootstrap's
+//! `install`, which guard lets through, builds first and then passes to the harness's `install`, and the pointing is
+//! done by the same decision.
+
+use std::time::{Duration, Instant};
+
+use super::util::{self, Advisory};
+use crate::agents::sync::auto::update::auto_update;
+use crate::phases::cli::execute::Level;
+use crate::phases::cli::real::run_with;
+use crate::phases::core::plan::Context;
+use crate::phases::core::spec::Phase;
+use crate::{coverage, githooks, languages, sudachi_dict};
+
+/// Seconds allowed for the installation (shorter than the timeout of the wiring).
+const INSTALL_TIMEOUT: u64 = 540;
+/// Seconds allowed for the whole hook. The installation limit is shortened by the time already spent on the automatic
+/// raise.
+const HOOK_BUDGET: u64 = 570;
+/// Minimum seconds kept for the installation.
+const INSTALL_FLOOR: u64 = 30;
+
+pub fn main() -> i32 {
+    let _advisory = Advisory::load();
+    let payload = util::read_payload();
+    let Some(root) = util::repo_root(&payload) else {
+        return 0;
+    };
+    let started = Instant::now();
+    let pointed = githooks::ensure(&root);
+    // The automatic raise (the sync that raises, and the commit including the pre-commit check) is finished within the
+    // budget that leaves the minimum for the installation (→
+    // docs/decisions/sync.md#自動のバージョンアップの-commit-の上限は-hook-の予算の残りにし停止した理由を記録する).
+    let deadline = started + Duration::from_secs(HOOK_BUDGET - INSTALL_FLOOR);
+    let (context, updated) = auto_update(&root, deadline);
+    let mut messages: Vec<String> = [pointed, updated]
+        .into_iter()
+        .filter(|message| !message.is_empty())
+        .collect();
+    if languages::linters::install_enabled() {
+        // What needs reinstalling is "a tool not in mise". Even if it is on PATH, it is installed unless it is the
+        // declared version.
+        let active: Vec<String> = languages::linters::active(&root)
+            .into_iter()
+            .map(str::to_string)
+            .collect();
+        let missing = languages::tools::missing_tools(&root, &active);
+        if !missing.is_empty() {
+            let spent = started.elapsed().as_secs();
+            let budget = INSTALL_FLOOR.max(INSTALL_TIMEOUT.min(HOOK_BUDGET.saturating_sub(spent)));
+            let (_ok, message) = languages::tools::install(&root, &missing, budget);
+            if !message.is_empty() {
+                messages.push(message);
+            }
+        }
+    }
+    if languages::coverage::install_enabled() {
+        // The tools of the languages that are present (→ src/agents_harness/docs/languages.md#テストのカバレッジ). What is
+        // already there is not installed again, so the second and later session starts do not wait for an installation.
+        for spec in languages::coverage::active(&root) {
+            let spent = started.elapsed().as_secs();
+            let budget = INSTALL_FLOOR.max(INSTALL_TIMEOUT.min(HOOK_BUDGET.saturating_sub(spent)));
+            messages.extend(coverage::measure::install(&root, spec, budget));
+        }
+    }
+    // The dictionary of the document search, where the clone chose Sudachi. It has its own short limit, so that a slow
+    // download does not use up the phase's budget.
+    messages.extend(sudachi_dict::at_session_start(
+        &root,
+        HOOK_BUDGET.saturating_sub(started.elapsed().as_secs()),
+    ));
+    messages.extend(session_phase(
+        &root,
+        HOOK_BUDGET.saturating_sub(started.elapsed().as_secs()),
+    ));
+    if context.is_empty() && messages.is_empty() {
+        return 0;
+    }
+    util::finish(util::emit("SessionStart", &context, &messages.join("\n"), ""))
+}
+
+/// The `session_start` phase, last, within what is left of the budget of the hook: the commands the settings at HEAD of this clone name, run in this clone. What is returned is the warnings only (a command that fails, a
+/// session beside this one, a mistake in the settings); a start that goes well says nothing (→ docs/decisions/phases.md#決まった時点フェーズに回すコマンドを設定に書き確認なしで回す).
+fn session_phase(root: &std::path::Path, budget_seconds: u64) -> Vec<String> {
+    let context = Context {
+        phase: Phase::SessionStart,
+        clone: root.to_path_buf(),
+        settings_root: root.to_path_buf(),
+        worker: None,
+        issue: None,
+        budget_seconds: Some(budget_seconds),
+    };
+    let mut warnings = Vec::new();
+    run_with(&context, false, &mut |level, text| {
+        if level == Level::Warn {
+            warnings.push(text);
+        }
+    });
+    warnings
+}

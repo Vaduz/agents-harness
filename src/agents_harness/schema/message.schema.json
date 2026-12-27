@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "harness message: one message (<id>.json in the store, or an entry of the outbox)",
+  "description": "The file that `harness message send` writes for one message. In the store `to` is the identifier of the target; in the outbox it is the text of --to as typed. A file without `state` is pending. The check that `harness` runs on a file it reads back is written by hand in crates/agents-harness/src/message/core/schema.rs, and a decision table holds this file and that check together.",
+  "type": "object",
+  "required": ["schema", "id", "from", "to", "body", "sentAt"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": 1 },
+    "id": { "type": "string", "pattern": "^m-[0-9a-f]{1,16}-[0-9a-f]{8}$" },
+    "from": { "type": "string", "description": "The identifier of the sender: claude-<conversation id> or codex-<conversation id>." },
+    "to": { "type": "string", "description": "The identifier of the target (in the outbox: the text of --to as typed)." },
+    "body": { "type": "string" },
+    "sentAt": { "type": "string", "description": "UTC, YYYY-MM-DDTHH:MM:SS.mmmZ." },
+    "replyTo": { "type": "string", "description": "The id of the message this one answers." },
+    "state": { "enum": ["pending", "notified"] },
+    "notifiedAt": { "type": "string", "description": "When the notice reached the target (with state notified)." },
+    "via": { "enum": ["pane", "rewake", "hook"], "description": "How the notice reached the target (with state notified)." },
+    "readAt": { "type": "string", "description": "When the target read the message." }
+  }
+}

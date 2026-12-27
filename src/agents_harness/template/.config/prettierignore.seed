@@ -1,0 +1,18 @@
+# 整形の対象から外すもの。**このファイルは live**（写す必要は無い）。
+# `--ignore-path .config/prettierignore` で渡す（渡さないと既定の探索に戻る）。
+#
+# 止めない hook（post-format.py）は gitignore 済みのパスを設定に関係なく飛ばす。
+# ここに書くのは「追跡するが整形はしない」ものだけ（→ [advisory.format] ignore_path）。
+
+node_modules/
+dist/
+build/
+tmp/
+
+# 生成物。自分のリポジトリのものに書き換える。
+# **/.next/
+# out/
+
+# 文書は整形しない（表や箇条書きの折り返しが変わると差分が読めなくなる）。
+docs/
+*.md

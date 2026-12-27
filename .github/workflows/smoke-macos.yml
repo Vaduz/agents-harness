@@ -1,0 +1,76 @@
+# Unpack the aarch64-apple-darwin asset attached to a Release on a macOS runner and launch it. Release assets are made locally
+# (the procedure is in docs/development.md#バージョンと-tag). This workflow makes no assets and no Release. No ubuntu job either.
+# The decision and its reason → docs/decisions/release.md#release-の資産は手元で作りmacos-の起動の確認だけを公開リポジトリの-github-actions-で行う
+#
+# Two triggers. A tag push does not start it.
+# - Publishing a Release (`release: published`). Creating or editing a draft does not start it. Publishing a prerelease does.
+# - Manual (workflow_dispatch). Pass the tag of a published Release to rerun only the check.
+#
+# In a private copy of the repository the job's `if` is false and no job starts (no runner minutes are used; the run ends as skipped).
+# In a public repository, standard GitHub-hosted runners (macos-15 included) are free with no minute limit.
+#
+# What is checked. All of it is done with the unpacked executable alone: no checkout, no install of declared tools, no mise.
+# - `harness version` ends with exit code 0 and its answer contains the version of the tag without the leading v (the line `running package: agents-harness <version>`).
+# - `harness doctor --json` runs to the end with exit code 0 or 1 and returns one or more items as JSON. It runs in a working
+#   directory that is not the harness repository, so the exit code may be 1 (1 if there are defect or partial; on a runner without tools 1 is normal).
+#   When it cannot start or crashes because of a signature or dyld failure, the code is other than 0 and 1 (a signal above 128, a panic 101, and so on).
+#
+# This file belongs to this repository itself and is not delivered to derived repositories.
+
+name: smoke-macos
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: '確認する Release の tag（公開済み）'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    name: smoke (aarch64-apple-darwin)
+    # Not started in a private copy.
+    if: ${{ !github.event.repository.private }}
+    runs-on: macos-15
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      # On the release event, the tag of the published Release; on manual runs, the input tag. Passed to the shell through env, not expanded into the script.
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - name: download
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/smoke"
+          gh release download "$TAG" --repo "$REPO" --pattern harness-aarch64-apple-darwin.tar.gz --dir "$RUNNER_TEMP/smoke"
+          tar -xzf "$RUNNER_TEMP/smoke/harness-aarch64-apple-darwin.tar.gz" -C "$RUNNER_TEMP/smoke"
+
+      - name: version
+        run: |
+          set -euo pipefail
+          got="$("$RUNNER_TEMP/smoke/harness" version)"
+          echo "$got"
+          # The answer contains the version without the v of the name.
+          case "$got" in *"${TAG#v}"*) ;; *) echo "version の答えに ${TAG#v} が無い" >&2; exit 1 ;; esac
+
+      - name: doctor
+        run: |
+          set -uo pipefail
+          # Run in a working directory (empty) that is not the harness repository.
+          mkdir -p "$RUNNER_TEMP/empty"
+          cd "$RUNNER_TEMP/empty"
+          "$RUNNER_TEMP/smoke/harness" doctor --json > "$RUNNER_TEMP/doctor.json"
+          code=$?
+          echo "doctor の終了コード: $code"
+          if [ "$code" -gt 1 ]; then
+            echo "doctor が 0 か 1 で終わらなかった（起動できない・落ちた）" >&2
+            exit 1
+          fi
+          jq -e 'length > 0' "$RUNNER_TEMP/doctor.json"

@@ -1,0 +1,56 @@
+# Organizer と Worker の tmux の配置。起動するのは `harness start`
+# （同名のセッションが既にあれば attach だけ）。
+#
+# ディレクトリ名も起動するときの引数もここに書かない。起動係が環境変数で渡す。
+#   AGENT_REPO_ROOT — Organizer の clone のパス。
+#   AGENT_REPO_NAME — そのディレクトリ名。
+#   AGENT_ORGANIZER_FLAGS / AGENT_WORKER_FLAGS — 役割ごとに足す引数（設定の `[launch]`）。
+#   AGENT_CODEX_ORGANIZER_FLAGS / AGENT_CODEX_WORKER_FLAGS — Codex のペインに足す引数（同じく `[launch]`）。
+# Worker の clone は同じ親の下の番号違い（`<名前>2` …）で、番号はこのファイルが正本。
+# ペインを足すときは番号を続けて書けば、起動係がその clone を用意する。
+#
+# 相対パスでは書かない。tmuxp 1.74.0（libtmux 0.61.0・tmux 3.4）では、pane の start_directory が
+# 相対のとき window の start_directory から解決し、window に無いと KeyError で落ちる（実測）。
+#
+# 各ペインはシェルを起動してからコマンドを打ち込むので、エージェントを終了してもペインは残る。
+# ペインごとに別のエージェント（claude / codex）を起動してよい。
+#
+# Codex で起動するのは Worker のペインだけにする（→ .agents/harness/docs/multi-agent.md#起動の形）。
+# Worker のペインの shell_command を次の形にする（先に codex update で Codex を最新にする）。役割文は
+# -c developer_instructions で渡す。AGENT_ROLE は 2 つ目の codex の前に置く（シェルの前置きは 1 つの
+# コマンドにだけ効く）。Codex の hook は clone ごとにユーザが信頼を与えるまで動かない。
+#   codex update && AGENT_ROLE=worker codex ${AGENT_CODEX_WORKER_FLAGS} -c developer_instructions="$(cat .agents/harness/prompts/worker.md)"
+#
+# `AGENT_ROLE=<役割>` はそのコマンドにだけ付ける（tmux サーバの環境には入れない）。
+# セッション名の hook（入口の `hook session-title`）がここから役割を読み、ListAgents の
+# 宛先に役割を載せる（設定は `[session]` の `role_env` / `role_format`）。
+#
+# `watch` の window は、エージェントではなく dashboard（`harness watch`）を動かす。このマシンのセッション・
+# quota・CLI のバージョン・status・ssh-agent を 1 枚の画面で見る。置き場は session の置き場（Organizer の clone）を継ぎ、
+# 引数は書かない（節ごとの設定は `[watch]`）。エージェントを起動しないので `AGENT_ROLE` は付けない
+# （→ .agents/harness/docs/multi-agent.md#起動の形）。使わないなら、この window ごと消してよい。
+
+session_name: ${AGENT_REPO_NAME}
+start_directory: ${AGENT_REPO_ROOT}
+
+windows:
+  - window_name: organizer
+    panes:
+      # 役割文はペインごとに読み込ませる。Organizer と Worker で別のものを渡す。
+      - shell_command: AGENT_ROLE=organizer claude ${AGENT_ORGANIZER_FLAGS} --append-system-prompt "$(cat .agents/harness/prompts/organizer.md)"
+
+  - window_name: workers
+    layout: even-horizontal # 左右に等幅
+    panes:
+      - start_directory: ${AGENT_REPO_ROOT}2
+        shell_command: AGENT_ROLE=worker claude ${AGENT_WORKER_FLAGS} --append-system-prompt "$(cat .agents/harness/prompts/worker.md)"
+      - start_directory: ${AGENT_REPO_ROOT}3
+        shell_command: AGENT_ROLE=worker claude ${AGENT_WORKER_FLAGS} --append-system-prompt "$(cat .agents/harness/prompts/worker.md)"
+      - start_directory: ${AGENT_REPO_ROOT}4
+        shell_command: AGENT_ROLE=worker claude ${AGENT_WORKER_FLAGS} --append-system-prompt "$(cat .agents/harness/prompts/worker.md)"
+      - start_directory: ${AGENT_REPO_ROOT}5
+        shell_command: AGENT_ROLE=worker claude ${AGENT_WORKER_FLAGS} --append-system-prompt "$(cat .agents/harness/prompts/worker.md)"
+
+  - window_name: watch
+    panes:
+      - shell_command: harness watch

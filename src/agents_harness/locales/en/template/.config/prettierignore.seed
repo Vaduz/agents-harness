@@ -1,0 +1,18 @@
+# What to exclude from formatting. **This file is live** (it does not need to be copied).
+# Pass it with `--ignore-path .config/prettierignore` (without it, the default search is used).
+#
+# The non-blocking hook (post-format.py) skips gitignored paths regardless of the settings.
+# Write here only things that are "tracked but not formatted" (→ [advisory.format] ignore_path).
+
+node_modules/
+dist/
+build/
+tmp/
+
+# Generated files. Rewrite these into those of your own repository.
+# **/.next/
+# out/
+
+# Documents are not formatted (if the wrapping of tables and lists changes, the diffs become unreadable).
+docs/
+*.md

@@ -1,0 +1,5 @@
+#!/bin/sh
+# commit のメッセージと、作者とコミッターのアドレスを確認する（harness publish-check。設定 [guard] private_names）。
+. "$(dirname "$0")/names-list"
+has_names_list || exit 0
+exec "$(dirname "$0")/../bin/bootstrap" publish-check message "$1"

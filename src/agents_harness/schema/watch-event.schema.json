@@ -1,0 +1,187 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "harness watch: one line of the events log (events/<YYYY>-<MM>.jsonl)",
+  "description": "What the watch saw: a session changing state, a quota window moving, the writer's sign of life, the writer starting or stopping. One JSON object per line. The shape is written by hand in crates/agents-harness/src/events/core/record.rs, and a decision table holds this file and that shape together. `clone` and `session` have the same form as `clone` and `by.session` of the tasks log (task-event.schema.json), so the two logs join on them.",
+  "oneOf": [
+    {
+      "type": "object",
+      "required": [
+        "schema",
+        "event",
+        "at",
+        "agent",
+        "session",
+        "pid",
+        "clone",
+        "cwd",
+        "role",
+        "from",
+        "to",
+        "cause"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": 1
+        },
+        "event": {
+          "const": "session"
+        },
+        "at": {
+          "type": "string",
+          "description": "UTC, ISO 8601 with milliseconds (the form of the tasks log)."
+        },
+        "agent": {
+          "type": "string",
+          "description": "Which CLI the session belongs to (claude, codex)."
+        },
+        "session": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The conversation identifier (`harness sessions --json` identifier), or null when it cannot be read."
+        },
+        "pid": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "clone": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The directory name of the root of the working tree that holds the cwd, or null."
+        },
+        "cwd": {
+          "type": "string"
+        },
+        "role": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "AGENT_ROLE of the process."
+        },
+        "from": {
+          "enum": [
+            "busy",
+            "idle",
+            "waiting",
+            "shell",
+            "unknown",
+            null
+          ],
+          "description": "null: the session was found (a start)."
+        },
+        "to": {
+          "enum": [
+            "busy",
+            "idle",
+            "waiting",
+            "shell",
+            "unknown",
+            null
+          ],
+          "description": "null: the session left (an end)."
+        },
+        "cause": {
+          "enum": [
+            "change",
+            "baseline"
+          ],
+          "description": "baseline: the state found when the writer started writing; it is neither a start nor an end."
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "schema",
+        "event",
+        "at",
+        "backend",
+        "window",
+        "used_percent",
+        "resets_at"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": 1
+        },
+        "event": {
+          "const": "quota"
+        },
+        "at": {
+          "type": "string",
+          "description": "UTC, ISO 8601 with milliseconds (the form of the tasks log)."
+        },
+        "backend": {
+          "type": "string"
+        },
+        "window": {
+          "type": "string"
+        },
+        "used_percent": {
+          "type": "number"
+        },
+        "resets_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "schema",
+        "event",
+        "at"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": 1
+        },
+        "event": {
+          "const": "alive"
+        },
+        "at": {
+          "type": "string",
+          "description": "UTC, ISO 8601 with milliseconds (the form of the tasks log)."
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "schema",
+        "event",
+        "at",
+        "kind"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": 1
+        },
+        "event": {
+          "const": "watch"
+        },
+        "at": {
+          "type": "string",
+          "description": "UTC, ISO 8601 with milliseconds (the form of the tasks log)."
+        },
+        "kind": {
+          "enum": [
+            "started",
+            "stopped"
+          ]
+        }
+      }
+    }
+  ]
+}

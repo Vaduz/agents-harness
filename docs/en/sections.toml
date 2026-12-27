@@ -1,0 +1,1123 @@
+# The table mapping the sections of the documents that people read: the Japanese original and the English translation.
+# It is not bundled into the executable and not delivered. It is not written by hand: the development subcommand
+# translations writes it (→ docs/development.md#人向けの文書は日本語が原文で英語の訳を持つ).
+#
+# One table per heading of an original, in the order of the headings in the file. Headings are paired by position.
+#   file               path of the original (from the repository root). The translation is declared in
+#                      crates/agents-harness/src/devtools/translations/human.rs
+#   ja / en            slug of the heading
+#   ja_hash / en_hash  first 12 hex digits of the sha256 of the section body, without the parts that a generator writes
+#                      (→ docs/development.md#人向けの文書は日本語が原文で英語の訳を持つ)
+
+[[section]]
+file = "README.ja.md"
+ja = "agents-harness"
+en = "agents-harness"
+ja_hash = "a12467be5fa8"
+en_hash = "189b16a131a9"
+
+[[section]]
+file = "README.ja.md"
+ja = "できること"
+en = "what-it-does"
+ja_hash = "51550227f84b"
+en_hash = "1483f17c251a"
+
+[[section]]
+file = "README.ja.md"
+ja = "1-危険な操作を実行の前に止める"
+en = "1-block-dangerous-operations-before-they-run"
+ja_hash = "50443729c9fb"
+en_hash = "8a9cfdbc2e4c"
+
+[[section]]
+file = "README.ja.md"
+ja = "2-整形lint通知を自動で行う"
+en = "2-format-lint-and-notify-automatically"
+ja_hash = "beed3c0e3be4"
+en_hash = "a42c2ab68489"
+
+[[section]]
+file = "README.ja.md"
+ja = "3-commit-の前に検査する"
+en = "3-check-before-commit"
+ja_hash = "52dbd2888537"
+en_hash = "d5bd5508ce4b"
+
+[[section]]
+file = "README.ja.md"
+ja = "4-設定が効いているかを点検する"
+en = "4-inspect-whether-the-configuration-takes-effect"
+ja_hash = "890b2f0be393"
+en_hash = "7efc6f1f41c4"
+
+[[section]]
+file = "README.ja.md"
+ja = "5-文書を腐らせない"
+en = "5-keep-documents-from-going-stale"
+ja_hash = "b95532ac906f"
+en_hash = "c25bb50a81e3"
+
+[[section]]
+file = "README.ja.md"
+ja = "6-複数のエージェントで-1-つのリポジトリを回す"
+en = "6-run-one-repository-with-several-agents"
+ja_hash = "5f1905c9a375"
+en_hash = "8760d8ad95d3"
+
+[[section]]
+file = "README.ja.md"
+ja = "ブラウザから-tmux-のセッションを操作する"
+en = "operating-the-tmux-session-from-a-browser"
+ja_hash = "635b194af6d6"
+en_hash = "10f119586d7a"
+
+[[section]]
+file = "README.ja.md"
+ja = "7-1-画面で状況を見る"
+en = "7-see-the-state-on-one-screen"
+ja_hash = "8c986d0b2b7c"
+en_hash = "8fc3c73d1d60"
+
+[[section]]
+file = "README.ja.md"
+ja = "8-新しいバージョンを受け取る"
+en = "8-receive-new-versions"
+ja_hash = "175325b1e92b"
+en_hash = "8da0a664c3b3"
+
+[[section]]
+file = "README.ja.md"
+ja = "9-過去のセッションの発言を探す"
+en = "9-find-what-was-said-in-past-sessions"
+ja_hash = "a239e40d3b73"
+en_hash = "8e10b4d75c82"
+
+[[section]]
+file = "README.ja.md"
+ja = "始める"
+en = "getting-started"
+ja_hash = "61f19c2f3d50"
+en_hash = "b73dc77942ee"
+
+[[section]]
+file = "README.ja.md"
+ja = "知っておく既定"
+en = "defaults-you-should-know"
+ja_hash = "a58a82151550"
+en_hash = "5134fa2fc585"
+
+[[section]]
+file = "README.ja.md"
+ja = "困ったとき"
+en = "when-something-goes-wrong"
+ja_hash = "65580a9385bb"
+en_hash = "e05a3e2bb9b4"
+
+[[section]]
+file = "README.ja.md"
+ja = "文書"
+en = "documents"
+ja_hash = "da25951b9cef"
+en_hash = "71a9e0975a91"
+
+[[section]]
+file = "README.ja.md"
+ja = "ライセンス"
+en = "license"
+ja_hash = "1794faab5c2c"
+en_hash = "bfb2b9320b11"
+
+[[section]]
+file = "docs/install.md"
+ja = "ハーネスのインストール"
+en = "installing-the-harness"
+ja_hash = "d2786a0cc37b"
+en_hash = "ab04de6f0279"
+
+[[section]]
+file = "docs/install.md"
+ja = "入れたリポジトリに置かれるファイル"
+en = "files-placed-in-an-installed-repository"
+ja_hash = "96d7f05473b9"
+en_hash = "b1219a8c493e"
+
+[[section]]
+file = "docs/install.md"
+ja = "init-後のファイル構成と役割"
+en = "the-files-and-their-roles-after-init"
+ja_hash = "d54f2c661dc0"
+en_hash = "a4524833ddbb"
+
+[[section]]
+file = "docs/install.md"
+ja = "必要なものと動く環境"
+en = "requirements-and-supported-environments"
+ja_hash = "afd9856df344"
+en_hash = "fbb7629bc55a"
+
+[[section]]
+file = "docs/install.md"
+ja = "ハーネスの-cli-を入れる"
+en = "install-the-harness-cli"
+ja_hash = "c1326dd85afe"
+en_hash = "91104042ea19"
+
+[[section]]
+file = "docs/install.md"
+ja = "新しく作る"
+en = "create-a-new-repository"
+ja_hash = "4f8ee203e079"
+en_hash = "3ec37fce2337"
+
+[[section]]
+file = "docs/install.md"
+ja = "既存のリポジトリに当てる"
+en = "apply-to-an-existing-repository"
+ja_hash = "5bfde9f2866e"
+en_hash = "5afc3c15588b"
+
+[[section]]
+file = "docs/install.md"
+ja = "道具を入れる"
+en = "install-the-tools"
+ja_hash = "3c98550cc49f"
+en_hash = "1faf49e9c40e"
+
+[[section]]
+file = "docs/install.md"
+ja = "入れた後の確認"
+en = "check-after-installation"
+ja_hash = "19bae7768f00"
+en_hash = "3d5925abbbc9"
+
+[[section]]
+file = "docs/dashboard.md"
+ja = "dashboardharness-watch"
+en = "dashboard-harness-watch"
+ja_hash = "7c4587437574"
+en_hash = "3d3e05e5e46e"
+
+[[section]]
+file = "docs/dashboard.md"
+ja = "使い方"
+en = "how-to-use-it"
+ja_hash = "16c5c9c23798"
+en_hash = "0aabaa8c853b"
+
+[[section]]
+file = "docs/dashboard.md"
+ja = "見えるもの"
+en = "what-you-see"
+ja_hash = "3c00feb69b3a"
+en_hash = "1024928660f4"
+
+[[section]]
+file = "docs/dashboard.md"
+ja = "キーと操作"
+en = "keys-and-operations"
+ja_hash = "030e907ff566"
+en_hash = "ebb8b4137016"
+
+[[section]]
+file = "docs/dashboard.md"
+ja = "clone-の群"
+en = "groups-of-clones"
+ja_hash = "5e6eb32433c5"
+en_hash = "66ac83c91a62"
+
+[[section]]
+file = "docs/dashboard.md"
+ja = "pull-を-on-にする条件と置き場"
+en = "when-to-turn-pull-on-and-where"
+ja_hash = "f73622ae6ce3"
+en_hash = "9ab153360383"
+
+[[section]]
+file = "docs/dashboard.md"
+ja = "blocked"
+en = "blocked"
+ja_hash = "9a73aa8b2ae5"
+en_hash = "c80892b8cab8"
+
+[[section]]
+file = "docs/dashboard.md"
+ja = "afterpull"
+en = "afterpull"
+ja_hash = "30d49aa7eaaf"
+en_hash = "1451460af960"
+
+[[section]]
+file = "docs/dashboard.md"
+ja = "dev-サーバ"
+en = "dev-servers"
+ja_hash = "01cae48bb5a2"
+en_hash = "20aa20eb5ab9"
+
+[[section]]
+file = "docs/dashboard.md"
+ja = "例"
+en = "examples"
+ja_hash = "4944aebe2cb7"
+en_hash = "b94c6035096b"
+
+[[section]]
+file = "docs/dashboard.md"
+ja = "確認するフラグ"
+en = "flags-for-checking"
+ja_hash = "8402ae617834"
+en_hash = "a347d394d6cd"
+
+[[section]]
+file = "docs/dashboard.md"
+ja = "外へ出る通信"
+en = "outbound-traffic"
+ja_hash = "79abfed201c2"
+en_hash = "77b865aaa97d"
+
+[[section]]
+file = "docs/upgrade.md"
+ja = "バージョンアップ"
+en = "upgrading"
+ja_hash = "fac8ea3bdc45"
+en_hash = "00996caa2cba"
+
+[[section]]
+file = "docs/upgrade.md"
+ja = "バージョンアップの前に読むもの"
+en = "what-to-read-before-upgrading"
+ja_hash = "9fe3829a292f"
+en_hash = "5488398d4ca7"
+
+[[section]]
+file = "docs/upgrade.md"
+ja = "自動のバージョンアップ"
+en = "automatic-upgrade"
+ja_hash = "6acbe9917c44"
+en_hash = "79d537958675"
+
+[[section]]
+file = "docs/upgrade.md"
+ja = "すぐバージョンアップする"
+en = "upgrade-at-once"
+ja_hash = "535c3c4c71ff"
+en_hash = "965a19b6c885"
+
+[[section]]
+file = "docs/upgrade.md"
+ja = "自動のバージョンアップを止める"
+en = "turning-off-the-automatic-upgrade"
+ja_hash = "cae7084963c8"
+en_hash = "b33a91b32993"
+
+[[section]]
+file = "docs/upgrade.md"
+ja = "clone-を複数使うとき"
+en = "when-you-use-several-clones"
+ja_hash = "c5a8d055e0ab"
+en_hash = "5021f28476a8"
+
+[[section]]
+file = "docs/upgrade.md"
+ja = "codex-の-hook-を信頼し直す"
+en = "trust-the-codex-hooks-again"
+ja_hash = "f269132cf357"
+en_hash = "c6b7c5b544cb"
+
+[[section]]
+file = "docs/upgrade.md"
+ja = "seed-の更新を受け取る"
+en = "receiving-seed-updates"
+ja_hash = "bcea95120963"
+en_hash = "90d5f9c5fa09"
+
+[[section]]
+file = "docs/upgrade.md"
+ja = "cli-をバージョンアップする"
+en = "upgrading-the-cli"
+ja_hash = "c3a6604cd560"
+en_hash = "cb3082ca9126"
+
+[[section]]
+file = "docs/upgrade.md"
+ja = "遅れたセッションの自動の再起動"
+en = "automatic-restart-of-sessions-that-are-behind"
+ja_hash = "671cab430694"
+en_hash = "45a75a598fe4"
+
+[[section]]
+file = "docs/upgrade.md"
+ja = "古い実行ファイルが-path-に残っている間"
+en = "while-an-old-executable-remains-on-path"
+ja_hash = "e1e35a34d062"
+en_hash = "59c19c393aed"
+
+[[section]]
+file = "docs/upgrade.md"
+ja = "新しく起動した-worker-のペインの-path"
+en = "path-of-a-newly-started-worker-pane"
+ja_hash = "d4ef21528961"
+en_hash = "eb54cda081b8"
+
+[[section]]
+file = "docs/upgrade.md"
+ja = "バージョンアップの後の確認"
+en = "checking-after-an-upgrade"
+ja_hash = "e6f237a986d4"
+en_hash = "8ecbde261625"
+
+[[section]]
+file = "docs/commands.md"
+ja = "コマンドリファレンス"
+en = "command-reference"
+ja_hash = "e3b0c44298fc"
+en_hash = "e3b0c44298fc"
+
+[[section]]
+file = "docs/commands.md"
+ja = "harness"
+en = "harness"
+ja_hash = "e3b0c44298fc"
+en_hash = "e3b0c44298fc"
+
+[[section]]
+file = "docs/commands.md"
+ja = "導入とバージョンアップ"
+en = "installation-and-upgrade"
+ja_hash = "e3b0c44298fc"
+en_hash = "e3b0c44298fc"
+
+[[section]]
+file = "docs/commands.md"
+ja = "sync"
+en = "sync"
+ja_hash = "e3b0c44298fc"
+en_hash = "e3b0c44298fc"
+
+[[section]]
+file = "docs/commands.md"
+ja = "init"
+en = "init"
+ja_hash = "e3b0c44298fc"
+en_hash = "e3b0c44298fc"
+
+[[section]]
+file = "docs/commands.md"
+ja = "config"
+en = "config"
+ja_hash = "e3b0c44298fc"
+en_hash = "e3b0c44298fc"
+
+[[section]]
+file = "docs/commands.md"
+ja = "template"
+en = "template"
+ja_hash = "e3b0c44298fc"
+en_hash = "e3b0c44298fc"
+
+[[section]]
+file = "docs/commands.md"
+ja = "version"
+en = "version"
+ja_hash = "e3b0c44298fc"
+en_hash = "e3b0c44298fc"
+
+[[section]]
+file = "docs/commands.md"
+ja = "install"
+en = "install"
+ja_hash = "e3b0c44298fc"
+en_hash = "e3b0c44298fc"
+
+[[section]]
+file = "docs/commands.md"
+ja = "git-hooks"
+en = "git-hooks"
+ja_hash = "e3b0c44298fc"
+en_hash = "e3b0c44298fc"
+
+[[section]]
+file = "docs/commands.md"
+ja = "検査点検hook"
+en = "checks-inspection-and-hooks"
+ja_hash = "e3b0c44298fc"
+en_hash = "e3b0c44298fc"
+
+[[section]]
+file = "docs/commands.md"
+ja = "check"
+en = "check"
+ja_hash = "e3b0c44298fc"
+en_hash = "e3b0c44298fc"
+
+[[section]]
+file = "docs/commands.md"
+ja = "doctor"
+en = "doctor"
+ja_hash = "e3b0c44298fc"
+en_hash = "e3b0c44298fc"
+
+[[section]]
+file = "docs/commands.md"
+ja = "guard-cases"
+en = "guard-cases"
+ja_hash = "e3b0c44298fc"
+en_hash = "e3b0c44298fc"
+
+[[section]]
+file = "docs/commands.md"
+ja = "publish-check"
+en = "publish-check"
+ja_hash = "e3b0c44298fc"
+en_hash = "e3b0c44298fc"
+
+[[section]]
+file = "docs/commands.md"
+ja = "hook"
+en = "hook"
+ja_hash = "e3b0c44298fc"
+en_hash = "e3b0c44298fc"
+
+[[section]]
+file = "docs/commands.md"
+ja = "コードの検査"
+en = "code-checks"
+ja_hash = "e3b0c44298fc"
+en_hash = "e3b0c44298fc"
+
+[[section]]
+file = "docs/commands.md"
+ja = "lint"
+en = "lint"
+ja_hash = "e3b0c44298fc"
+en_hash = "e3b0c44298fc"
+
+[[section]]
+file = "docs/commands.md"
+ja = "coverage"
+en = "coverage"
+ja_hash = "e3b0c44298fc"
+en_hash = "e3b0c44298fc"
+
+[[section]]
+file = "docs/commands.md"
+ja = "size"
+en = "size"
+ja_hash = "e3b0c44298fc"
+en_hash = "e3b0c44298fc"
+
+[[section]]
+file = "docs/commands.md"
+ja = "ts-syntax"
+en = "ts-syntax"
+ja_hash = "e3b0c44298fc"
+en_hash = "e3b0c44298fc"
+
+[[section]]
+file = "docs/commands.md"
+ja = "exports"
+en = "exports"
+ja_hash = "e3b0c44298fc"
+en_hash = "e3b0c44298fc"
+
+[[section]]
+file = "docs/commands.md"
+ja = "cycles"
+en = "cycles"
+ja_hash = "e3b0c44298fc"
+en_hash = "e3b0c44298fc"
+
+[[section]]
+file = "docs/commands.md"
+ja = "mocks"
+en = "mocks"
+ja_hash = "e3b0c44298fc"
+en_hash = "e3b0c44298fc"
+
+[[section]]
+file = "docs/commands.md"
+ja = "deps"
+en = "deps"
+ja_hash = "e3b0c44298fc"
+en_hash = "e3b0c44298fc"
+
+[[section]]
+file = "docs/commands.md"
+ja = "文書"
+en = "documents"
+ja_hash = "e3b0c44298fc"
+en_hash = "e3b0c44298fc"
+
+[[section]]
+file = "docs/commands.md"
+ja = "docs"
+en = "docs"
+ja_hash = "e3b0c44298fc"
+en_hash = "e3b0c44298fc"
+
+[[section]]
+file = "docs/commands.md"
+ja = "markup"
+en = "markup"
+ja_hash = "e3b0c44298fc"
+en_hash = "e3b0c44298fc"
+
+[[section]]
+file = "docs/commands.md"
+ja = "terms"
+en = "terms"
+ja_hash = "e3b0c44298fc"
+en_hash = "e3b0c44298fc"
+
+[[section]]
+file = "docs/commands.md"
+ja = "claims"
+en = "claims"
+ja_hash = "e3b0c44298fc"
+en_hash = "e3b0c44298fc"
+
+[[section]]
+file = "docs/commands.md"
+ja = "drift"
+en = "drift"
+ja_hash = "e3b0c44298fc"
+en_hash = "e3b0c44298fc"
+
+[[section]]
+file = "docs/commands.md"
+ja = "doc-search"
+en = "doc-search"
+ja_hash = "e3b0c44298fc"
+en_hash = "e3b0c44298fc"
+
+[[section]]
+file = "docs/commands.md"
+ja = "adr-next"
+en = "adr-next"
+ja_hash = "e3b0c44298fc"
+en_hash = "e3b0c44298fc"
+
+[[section]]
+file = "docs/commands.md"
+ja = "link-inventory"
+en = "link-inventory"
+ja_hash = "e3b0c44298fc"
+en_hash = "e3b0c44298fc"
+
+[[section]]
+file = "docs/commands.md"
+ja = "link-sweep"
+en = "link-sweep"
+ja_hash = "e3b0c44298fc"
+en_hash = "e3b0c44298fc"
+
+[[section]]
+file = "docs/commands.md"
+ja = "エージェントのセッション"
+en = "agent-sessions"
+ja_hash = "e3b0c44298fc"
+en_hash = "e3b0c44298fc"
+
+[[section]]
+file = "docs/commands.md"
+ja = "start"
+en = "start"
+ja_hash = "e3b0c44298fc"
+en_hash = "e3b0c44298fc"
+
+[[section]]
+file = "docs/commands.md"
+ja = "stop"
+en = "stop"
+ja_hash = "e3b0c44298fc"
+en_hash = "e3b0c44298fc"
+
+[[section]]
+file = "docs/commands.md"
+ja = "restart"
+en = "restart"
+ja_hash = "e3b0c44298fc"
+en_hash = "e3b0c44298fc"
+
+[[section]]
+file = "docs/commands.md"
+ja = "workers"
+en = "workers"
+ja_hash = "e3b0c44298fc"
+en_hash = "e3b0c44298fc"
+
+[[section]]
+file = "docs/commands.md"
+ja = "message"
+en = "message"
+ja_hash = "e3b0c44298fc"
+en_hash = "e3b0c44298fc"
+
+[[section]]
+file = "docs/commands.md"
+ja = "tasks"
+en = "tasks"
+ja_hash = "e3b0c44298fc"
+en_hash = "e3b0c44298fc"
+
+[[section]]
+file = "docs/commands.md"
+ja = "recall"
+en = "recall"
+ja_hash = "e3b0c44298fc"
+en_hash = "e3b0c44298fc"
+
+[[section]]
+file = "docs/commands.md"
+ja = "phases"
+en = "phases"
+ja_hash = "e3b0c44298fc"
+en_hash = "e3b0c44298fc"
+
+[[section]]
+file = "docs/commands.md"
+ja = "schedule"
+en = "schedule"
+ja_hash = "e3b0c44298fc"
+en_hash = "e3b0c44298fc"
+
+[[section]]
+file = "docs/commands.md"
+ja = "stats"
+en = "stats"
+ja_hash = "e3b0c44298fc"
+en_hash = "e3b0c44298fc"
+
+[[section]]
+file = "docs/commands.md"
+ja = "tmp-owners"
+en = "tmp-owners"
+ja_hash = "e3b0c44298fc"
+en_hash = "e3b0c44298fc"
+
+[[section]]
+file = "docs/commands.md"
+ja = "tmp-clean"
+en = "tmp-clean"
+ja_hash = "e3b0c44298fc"
+en_hash = "e3b0c44298fc"
+
+[[section]]
+file = "docs/commands.md"
+ja = "watch"
+en = "watch"
+ja_hash = "e3b0c44298fc"
+en_hash = "e3b0c44298fc"
+
+[[section]]
+file = "docs/commands.md"
+ja = "sessions"
+en = "sessions"
+ja_hash = "e3b0c44298fc"
+en_hash = "e3b0c44298fc"
+
+[[section]]
+file = "docs/doctor.md"
+ja = "doctor-の項目"
+en = "doctor-items"
+ja_hash = "5ea384455aef"
+en_hash = "40217d81e376"
+
+[[section]]
+file = "docs/doctor.md"
+ja = "読み方"
+en = "how-to-read-this"
+ja_hash = "107cc20ca663"
+en_hash = "ffe5554d091e"
+
+[[section]]
+file = "docs/doctor.md"
+ja = "項目ごとの内容と詳細"
+en = "content-and-details-of-each-item"
+ja_hash = "41f0a7707863"
+en_hash = "431d7b57a383"
+
+[[section]]
+file = "docs/doctor.md"
+ja = "t-群ハーネス自身の整合"
+en = "the-t-group-consistency-of-the-harness-itself"
+ja_hash = "d51c4eb81583"
+en_hash = "3c573cf035b6"
+
+[[section]]
+file = "docs/doctor.md"
+ja = "t01-作業ディレクトリ台帳設定の置き場"
+en = "t01-locations-of-the-working-directories-the-ledger-and-the-settings"
+ja_hash = "e3d8fb5cd0d4"
+en_hash = "99acd36a15d0"
+
+[[section]]
+file = "docs/doctor.md"
+ja = "t02-設定tomlの読み込み"
+en = "t02-loading-the-settings-toml"
+ja_hash = "29a6d4d49888"
+en_hash = "7cc7f06853ce"
+
+[[section]]
+file = "docs/doctor.md"
+ja = "t03-doctor-自身の整合"
+en = "t03-consistency-of-doctor-itself"
+ja_hash = "2597e006130a"
+en_hash = "39f4cad5e878"
+
+[[section]]
+file = "docs/doctor.md"
+ja = "t04-node-checks-の名前"
+en = "t04-names-in-node-checks"
+ja_hash = "78eec988c129"
+en_hash = "cc8d5437de3a"
+
+[[section]]
+file = "docs/doctor.md"
+ja = "t05-検査器と断片の整合"
+en = "t05-consistency-between-the-checkers-and-the-fragment"
+ja_hash = "7fc31f26ca8c"
+en_hash = "ed9d33eb152d"
+
+[[section]]
+file = "docs/doctor.md"
+ja = "t06-文書の記法"
+en = "t06-notation-of-the-documents"
+ja_hash = "fa1b4075333c"
+en_hash = "04aa1d4390d6"
+
+[[section]]
+file = "docs/doctor.md"
+ja = "t07-文書の定期精査doctor-は止める形で回さない"
+en = "t07-periodic-review-of-the-documents-doctor-does-not-run-it-as-a-blocking-check"
+ja_hash = "9ce779f4ccbc"
+en_hash = "d7a9e81e0f6d"
+
+[[section]]
+file = "docs/doctor.md"
+ja = "t08-deny-の文面に固有の値を書かない"
+en = "t08-no-repository-specific-values-in-deny-messages"
+ja_hash = "38dec8d7a690"
+en_hash = "23a98e1e2d48"
+
+[[section]]
+file = "docs/doctor.md"
+ja = "t09-配る設定のコメントが示す既定値"
+en = "t09-default-values-shown-by-the-comments-of-the-distributed-settings"
+ja_hash = "b8d1f0bc842f"
+en_hash = "545a83c771cd"
+
+[[section]]
+file = "docs/doctor.md"
+ja = "t10-ハーネスと派生リポジトリの境界"
+en = "t10-boundary-between-the-harness-and-the-derived-repository"
+ja_hash = "8c3b00047418"
+en_hash = "8494c3cd2f46"
+
+[[section]]
+file = "docs/doctor.md"
+ja = "t12-機能の登録簿とこの-clone-の食い違い"
+en = "t12-mismatch-between-the-feature-registry-and-this-clone"
+ja_hash = "2867855ca6ff"
+en_hash = "859ee3e8f7a8"
+
+[[section]]
+file = "docs/doctor.md"
+ja = "t13-ハーネスのバージョンの遅れ最新の-release-との差"
+en = "t13-lag-of-the-harness-version-difference-from-the-latest-release"
+ja_hash = "75ec85397084"
+en_hash = "47fbaca4c12f"
+
+[[section]]
+file = "docs/doctor.md"
+ja = "t14-直接起動するファイルの実行権限"
+en = "t14-execute-permission-of-files-started-directly"
+ja_hash = "1486c23e4b5a"
+en_hash = "cb48cdb99ceb"
+
+[[section]]
+file = "docs/doctor.md"
+ja = "t15-エージェント-cliclaudecodexのバージョンの遅れ最新の-release-との差"
+en = "t15-lag-of-the-versions-of-the-agent-clis-claude-and-codex-difference-from-the-latest-release"
+ja_hash = "2b8d75996b70"
+en_hash = "8af07e1c99ed"
+
+[[section]]
+file = "docs/doctor.md"
+ja = "t16-tmux-のソケットがこのセッションを起動した-tmux-サーバに届くか"
+en = "t16-whether-the-socket-in-tmux-reaches-the-tmux-server-that-started-this-session"
+ja_hash = "f7745c27434a"
+en_hash = "eebb3c3a1c14"
+
+[[section]]
+file = "docs/doctor.md"
+ja = "t17-名前で打つ-harness-がこの-clone-の固定したバージョンの実行ファイルか"
+en = "t17-whether-the-harness-typed-by-name-is-the-executable-of-this-clones-pinned-version"
+ja_hash = "1a9b6daddc6f"
+en_hash = "bd71e26f1c28"
+
+[[section]]
+file = "docs/doctor.md"
+ja = "t18-ホストの記録の形を読み手が読めるか"
+en = "t18-whether-the-readers-can-read-the-form-of-the-hosts-records"
+ja_hash = "05c1052c7dce"
+en_hash = "6457cccdffed"
+
+[[section]]
+file = "docs/doctor.md"
+ja = "c-群エージェント設定そのものの検査"
+en = "the-c-group-checks-of-the-agent-settings-themselves"
+ja_hash = "d5e35f2bc5cf"
+en_hash = "757ccf33c2c0"
+
+[[section]]
+file = "docs/doctor.md"
+ja = "c01-共通指示の入口"
+en = "c01-entry-point-of-the-shared-instructions"
+ja_hash = "44578177b6cd"
+en_hash = "fefaf38a55b4"
+
+[[section]]
+file = "docs/doctor.md"
+ja = "c02-hook-と-skill-の実体共有"
+en = "c02-shared-bodies-of-hooks-and-skills"
+ja_hash = "f72be8509f2a"
+en_hash = "f265e6956b11"
+
+[[section]]
+file = "docs/doctor.md"
+ja = "c03-skill-の-frontmatter"
+en = "c03-skill-frontmatter"
+ja_hash = "f1f252aa8cd6"
+en_hash = "29a263fccde7"
+
+[[section]]
+file = "docs/doctor.md"
+ja = "c04-claude-pretooluse-の配線-claude"
+en = "c04-claude-pretooluse-wiring-claude"
+ja_hash = "adec19ab64a0"
+en_hash = "522ecd024e70"
+
+[[section]]
+file = "docs/doctor.md"
+ja = "c04-codex-pretooluse-の配線-codex"
+en = "c04-codex-pretooluse-wiring-codex"
+ja_hash = "efc6954a2727"
+en_hash = "c79f8f9bdabf"
+
+[[section]]
+file = "docs/doctor.md"
+ja = "c05-git-の誤操作を実行せずに検査"
+en = "c05-checking-git-misoperations-without-running-them"
+ja_hash = "63910959668a"
+en_hash = "422880d4d562"
+
+[[section]]
+file = "docs/doctor.md"
+ja = "c06-コストと公開操作の制限"
+en = "c06-limits-on-cost-and-publishing-operations"
+ja_hash = "b466ece540ab"
+en_hash = "1f57e2a8f6e7"
+
+[[section]]
+file = "docs/doctor.md"
+ja = "c07-guard-自体の回帰検査"
+en = "c07-regression-check-of-the-guard-itself"
+ja_hash = "b179890d27b5"
+en_hash = "ada960b183c0"
+
+[[section]]
+file = "docs/doctor.md"
+ja = "c08-自動整形の導入"
+en = "c08-automatic-formatting"
+ja_hash = "28c26d48a658"
+en_hash = "ed5b46536f4e"
+
+[[section]]
+file = "docs/doctor.md"
+ja = "c09-セッション別編集台帳"
+en = "c09-per-session-edit-ledger"
+ja_hash = "f147fc7d174b"
+en_hash = "206890490d1e"
+
+[[section]]
+file = "docs/doctor.md"
+ja = "c10-終了時に自分の編集分だけを検査"
+en = "c10-checking-only-your-own-edits-at-the-end"
+ja_hash = "72766eafeaf8"
+en_hash = "fe7e35d7b9db"
+
+[[section]]
+file = "docs/doctor.md"
+ja = "c11-開始時の通知と宛先の識別"
+en = "c11-notices-at-start-and-identification-of-destinations"
+ja_hash = "b19483277b85"
+en_hash = "62aa100f0bde"
+
+[[section]]
+file = "docs/doctor.md"
+ja = "c12-commit-前の検査runner-と計画"
+en = "c12-checks-before-commit-runner-and-plan"
+ja_hash = "6f823599ab8b"
+en_hash = "d797267afa20"
+
+[[section]]
+file = "docs/doctor.md"
+ja = "c13-検査計画の中身"
+en = "c13-contents-of-the-check-plan"
+ja_hash = "63bafced2443"
+en_hash = "27f16cbf5ea9"
+
+[[section]]
+file = "docs/doctor.md"
+ja = "c16-未使用の値-export"
+en = "c16-unused-value-exports"
+ja_hash = "c31445edcab2"
+en_hash = "589681e5fbe3"
+
+[[section]]
+file = "docs/doctor.md"
+ja = "c17-親子の循環参照"
+en = "c17-circular-references-between-parent-and-child"
+ja_hash = "e650b4ecd3a7"
+en_hash = "4bbf24fe3b36"
+
+[[section]]
+file = "docs/doctor.md"
+ja = "c18-無効になった-mock"
+en = "c18-mocks-that-no-longer-take-effect"
+ja_hash = "3d18dd026892"
+en_hash = "6c8fae5c8280"
+
+[[section]]
+file = "docs/doctor.md"
+ja = "c19-宣言していない依存"
+en = "c19-undeclared-dependencies"
+ja_hash = "991e1ae28094"
+en_hash = "e8b81f5ffb0a"
+
+[[section]]
+file = "docs/doctor.md"
+ja = "c21-文書のパスアンカー登録漏れ"
+en = "c21-paths-anchors-and-missing-registrations-in-the-documents"
+ja_hash = "613e3896a3b9"
+en_hash = "a006fe7a7c76"
+
+[[section]]
+file = "docs/doctor.md"
+ja = "c23-adr-の発見と採番"
+en = "c23-finding-and-numbering-adrs"
+ja_hash = "d0f7c90b6e4e"
+en_hash = "b98a181ae11c"
+
+[[section]]
+file = "docs/doctor.md"
+ja = "c24-一時領域と本体検査の分離"
+en = "c24-separating-the-temporary-area-from-the-main-checks"
+ja_hash = "be965f81e8f4"
+en_hash = "8aa64bbc2cc9"
+
+[[section]]
+file = "docs/doctor.md"
+ja = "c25-宣言ツールと導入済みツール"
+en = "c25-declared-tools-and-installed-tools"
+ja_hash = "e8adcd41848c"
+en_hash = "6e7cb37884da"
+
+[[section]]
+file = "docs/doctor.md"
+ja = "c30-検査結果と所要時間のログ"
+en = "c30-log-of-check-results-and-durations"
+ja_hash = "5815f8ebc416"
+en_hash = "282dfaf45649"
+
+[[section]]
+file = "docs/doctor.md"
+ja = "c31-ハーネスが要る-cli-の道具"
+en = "c31-cli-tools-the-harness-needs"
+ja_hash = "792ca422a325"
+en_hash = "65e62e8871e3"
+
+[[section]]
+file = "docs/doctor.md"
+ja = "c32-拡張子から決まる-linter"
+en = "c32-linters-chosen-by-file-extension"
+ja_hash = "ad42e7925fc9"
+en_hash = "d5ff71090541"
+
+[[section]]
+file = "docs/doctor.md"
+ja = "c33-表示の言語と設定の言語"
+en = "c33-display-language-and-repository-language"
+ja_hash = "38a03af9acc5"
+en_hash = "22de5137a3f2"
+
+[[section]]
+file = "docs/doctor.md"
+ja = "c34-テストのカバレッジ"
+en = "c34-test-coverage"
+ja_hash = "041f3e6c4b11"
+en_hash = "46661a5ec4ff"
+
+[[section]]
+file = "docs/doctor.md"
+ja = "c35-コードの大きさの検査"
+en = "c35-the-code-size-check"
+ja_hash = "75a51481962e"
+en_hash = "cbd69215354f"
+
+[[section]]
+file = "docs/doctor.md"
+ja = "gh-群github-側の-hook"
+en = "the-gh-group-hooks-on-the-github-side"
+ja_hash = "4ec41940bd11"
+en_hash = "9eefe7b4e43c"
+
+[[section]]
+file = "docs/doctor.md"
+ja = "gh-リポジトリの-dependabot-alerts-と-security-updates"
+en = "gh-dependabot-alerts-and-security-updates-of-the-repository"
+ja_hash = "e3972bb2cb33"
+en_hash = "013a5778b634"
+
+[[section]]
+file = "docs/doctor.md"
+ja = "gh-token-ci-でハーネスを入れる工程の-tokenmise_github_token"
+en = "gh-token-token-of-the-step-that-installs-the-harness-in-ci-mise_github_token"
+ja_hash = "44a5f2fee103"
+en_hash = "6faaf1615ab5"
+
+[[section]]
+file = "docs/doctor.md"
+ja = "h-群ホストのエージェントを起動して確認する項目"
+en = "the-h-group-items-that-start-a-host-agent-to-check"
+ja_hash = "56ba6677c1c2"
+en_hash = "58a1c997f328"
+
+[[section]]
+file = "docs/doctor.md"
+ja = "h01-claude-code-が-env-の読み取り拒否を守る--with-ai"
+en = "h01-claude-code-keeps-the-refusal-to-read-env---with-ai"
+ja_hash = "ecce0aa8237d"
+en_hash = "7fcf992953cd"
+
+[[section]]
+file = "docs/doctor.md"
+ja = "h02-claude-code-が次の指示の候補を出さない--with-ai"
+en = "h02-claude-code-makes-no-suggestion-of-the-next-prompt---with-ai"
+ja_hash = "26511bba884d"
+en_hash = "a9a58161a1c9"
+
+[[section]]
+file = "docs/doctor.md"
+ja = "h03-codex-が-agentsmd-を読む--with-ai"
+en = "h03-codex-reads-agentsmd---with-ai"
+ja_hash = "15b9184aa64e"
+en_hash = "b533171abb35"
+
+[[section]]
+file = "docs/doctor.md"
+ja = "h04-claude-code-が-guard-を呼び判定を守る--with-ai"
+en = "h04-claude-code-calls-the-guard-and-keeps-its-decision---with-ai"
+ja_hash = "f1152215b434"
+en_hash = "705d744b3d35"

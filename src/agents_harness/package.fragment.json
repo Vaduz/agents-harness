@@ -1,0 +1,43 @@
+{
+  "_comment": [
+    "派生リポジトリのルートの package.json に手で写す断片（このファイル自体は使われない）。",
+    "scripts と devDependencies を自分の package.json へマージして、runner で install する。",
+    "ハーネスが .agents/harness/ の下に届けるファイルで、編集しない（次の sync で元に戻る）。",
+    "バージョンアップしたときに sync がこのファイルを「上書きする」と出したら、自分の package.json の同じ行を合わせる。",
+    "",
+    "pre-commit の hook はここには書かない。commit 前の検査は言語非依存の runner",
+    "（.agents/harness/bin/bootstrap check）が回し、何を回すかは",
+    ".config/agent-harness.toml の [git.pre_commit] steps にある。",
+    "simple-git-hooks / husky を使いたい場合だけ、その provider を [git.pre_commit] に書いて",
+    "自分で devDependencies に足すこと（この断片には入れていない）。",
+    "",
+    "下の check:* の 4 つは、ハーネスの入口（.agents/harness/bin/bootstrap）の同名の下位コマンドを",
+    "呼ぶ。検査器は package の中に在り、入口が bun で起動するので、検査器の置き場が変わってもここは変わらない。",
+    "lint・format・check:format・typecheck は、このリポジトリ自身のソースを見る（設定は .config/ と tsconfig.json）。",
+    "写すのは scripts と devDependencies だけなので、設定の置き場は scripts の引数で名指す（-c・--config・-p）。",
+    "",
+    "devDependencies は、同梱の .ts とそのテストが派生リポジトリの clone に在った頃（写しの形）の宣言を引き継いでいる。",
+    "typescript は check:exports・check:cycles・check:mocks の検査器も使う（package の中の検査器が、clone のルートの node_modules から引く）。",
+    "検査器は typescript の 5 系か 6 系で動き、7 系では動かない。無いか 7 系なら、入口が入れ方を出して止める。",
+    "eslint の 10 系は Node の ^20.19.0・^22.13.0・24 以上が要る。それより古い Node では 9 系のままにする（.config/eslint.config.mjs の雛形は 9 系でも 10 系でも動く）。",
+    "@types/node は、そのリポジトリを動かす Node の major に合わせる。ここの数字は既定にすぎない。"
+  ],
+  "scripts": {
+    "lint": "eslint . -c .config/eslint.config.mjs --max-warnings 0",
+    "format": "git ls-files -z '*.ts' '*.tsx' '*.mjs' | xargs -0 prettier --config .config/prettier.json --ignore-path .config/prettierignore --write",
+    "check:format": "git ls-files -z '*.ts' '*.tsx' '*.mjs' | xargs -0 prettier --config .config/prettier.json --ignore-path .config/prettierignore --check",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "check:exports": ".agents/harness/bin/bootstrap exports",
+    "check:cycles": ".agents/harness/bin/bootstrap cycles",
+    "check:mocks": ".agents/harness/bin/bootstrap mocks",
+    "check:deps": ".agents/harness/bin/bootstrap deps"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "eslint": "^10.0.0",
+    "prettier": "^3.0.0",
+    "typescript": "^5.0.0",
+    "typescript-eslint": "^8.0.0",
+    "vitest": "^5.0.1"
+  }
+}

@@ -1,0 +1,76 @@
+# ハーネスが管理する CI の workflow。ハーネスのバージョンアップ（harness sync）のたびに、固定したバージョンの中身に書き換わるので、
+# 編集しない。使う action は commit の SHA で固定し（行の後ろの注釈が取った tag）、SHA もハーネスの側で上げる。リポジトリごとに変わる値も secret も持たない。
+# リポジトリ自前の CI は別のファイルに書く（checks.yml などの名前はハーネスの seed の写しだったので、手を入れた写しは sync が消さずに残す）。
+# この workflow を置かないときは、設定の `[github] workflows = false` にする（次の sync が消す）。
+#
+# 1. mise のプロジェクト設定（.config/mise/conf.d/agents-harness.toml）で固定したバージョンの harness（github:Vaduz/agents-harness の Release）を
+#    mise で入れる。工程は bootstrap（.agents/harness/bin/bootstrap <下位コマンド>）で起動する。
+# 2. 届けたファイルと配線が、そのバージョンと一致しているかを sync --check で見る（差があれば落ちる）。
+# 3. このリポジトリ自身の検査（[git.pre_commit] steps）と doctor を回す。
+# ハーネスそのものの検査（判定表・doctor の判定表）と、ハーネスに同梱した seed から組んだ派生リポジトリの 1 回目の検査
+# （check-derived）は agents-harness の CI が回すので、ここでは回さない。
+#
+# この workflow は github.com 向け。GitHub Enterprise など他の GitHub を使うなら、`[github] workflows = false` にして自分で書く。
+
+name: harness-checks
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: harness-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # 道具のバージョンは .config/mise/conf.d/harness-tools.toml が持つ（届けたファイル）。mise 自体のバージョンは action に任せる。
+      - uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
+        with:
+          install: false
+
+      # 固定したバージョン（.config/mise/conf.d/agents-harness.toml。github の backend）と道具のバージョン（同 harness-tools.toml）を
+      # 入れる。github の backend は Release の資産を GitHub API で取る。token の無い問い合わせは IP ごとに 1 時間 60 回までで、
+      # GitHub の用意した runner は IP を共有するので、job の token を渡す。渡す変数は MISE_GITHUB_TOKEN
+      # （mise-action は v5.1.1 から、この workflow の token を後の工程へ書き出さない既定になった。後の工程には token が無いので、
+      # この工程の env に必ず置く。mise は MISE_GITHUB_TOKEN を GITHUB_TOKEN より優先する。mise 2026.8.10 の実測）。
+      # 集約先（mise-versions.jdx.dev）への問い合わせは止める（bootstrap も同じ値を環境変数で渡す）。uv は yamllint
+      # （pipx の backend）の実体なので、mise install より先に入れる（宣言は harness-tools.toml）。
+      - name: install the pinned harness and tools
+        env:
+          MISE_GITHUB_TOKEN: ${{ github.token }}
+          MISE_USE_VERSIONS_HOST: "false"
+        run: |
+          mise install uv
+          dirname "$(mise which uv)" >> "$GITHUB_PATH"
+          mise install
+
+      # CI は「正しく設定した clone」の代わりなので、core.hooksPath を届けた hook へ向ける（sync --check と doctor の C12 が見る。sync --check より前に回す）。
+      - name: point git hooks
+        run: .agents/harness/bin/bootstrap git-hooks
+
+      - name: delivered files match the pinned version
+        run: .agents/harness/bin/bootstrap sync --check
+
+      # 拡張子から決まる linter の道具を入れて回す。入れないと「道具が無いので回していない」で通る。
+      - name: linters
+        run: |
+          .agents/harness/bin/bootstrap lint --install
+          .agents/harness/bin/bootstrap lint
+
+      # テストのカバレッジの道具を入れる（Rust があるリポジトリでだけ。無ければ何もしない）。入れないと、doctor の C34 が partial になって
+      # 終了コード 1 を返す。
+      - name: coverage tools
+        run: .agents/harness/bin/bootstrap coverage --install
+
+      - name: check
+        run: .agents/harness/bin/bootstrap check
+
+      - name: doctor
+        run: .agents/harness/bin/bootstrap doctor

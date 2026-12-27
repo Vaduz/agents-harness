@@ -1,0 +1,17 @@
+host: Claude Code 2.1.332
+date: 2026-11-27
+taken: tmux capture-pane -p -J, in an isolated pane (HOME, CODEX_HOME, TMPDIR and the tmux server apart from the user's), 100 columns
+abridged: the lines above the first line shown (the banner and an earlier turn) are removed; trailing blanks are removed
+note: after s in the picker, in a conversation that has a turn
+--- screen ---
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+  Switch model?
+  Your next response will be slower and use more tokens
+
+  This conversation is cached for the current model. Switching to Opus 5.5 means the full history
+  gets re-read.
+
+  ❯ 1. Yes, switch to Opus 5.5
+    2. No, go back
+
+  Enter to confirm · Esc to cancel

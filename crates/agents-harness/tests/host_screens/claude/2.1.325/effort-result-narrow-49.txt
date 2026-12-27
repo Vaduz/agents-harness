@@ -1,0 +1,14 @@
+host: Claude Code 2.1.325
+date: 2026-11-15
+taken: tmux capture-pane, in an isolated pane (the flags were not recorded in the measurement)
+abridged: cut to the echoed command, its result and the lines below
+note: a pane of 49 columns: the CLI wraps the result with a hanging indent
+--- screen ---
+❯ /effort
+  ⎿  Set effort level to high (this session
+     only): Comprehensive implementation with
+     extensive testing and documentation
+─────────────────────────────────────────────────
+❯ 
+─────────────────────────────────────────────────
+  ⏵⏵ auto mode on (shift+tab to cycle)

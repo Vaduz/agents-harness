@@ -1,0 +1,64 @@
+name: Bug report
+description: The harness does something wrong.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues are public. Do not write a vulnerability here; [report it privately](https://github.com/Vaduz/agents-harness/blob/main/SECURITY.md).
+
+        Before you post, remove these from everything you paste:
+
+        - your user name, also inside paths (write `~` for your home directory)
+        - names of private repositories, clones and sessions
+        - tokens, keys and passwords
+        - IP addresses (an error from GitHub or mise can contain yours)
+        - prompts and replies from your conversations with agents
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened, and what you expected
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The commands you ran, in order.
+    validations:
+      required: true
+  - type: textarea
+    id: harness-version
+    attributes:
+      label: Output of harness version
+      description: Run `harness version` in the repository where the problem happens. It prints paths; write `~` for your home directory. If the command fails, paste the error.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      description: The output of `uname -srm`, and your Linux distribution or macOS version. Do not use `uname -a`, which prints your host name.
+    validations:
+      required: true
+  - type: input
+    id: mise-version
+    attributes:
+      label: Output of mise --version
+      description: The line with the version number is enough.
+    validations:
+      required: true
+  - type: input
+    id: agent-cli
+    attributes:
+      label: Agent CLI and version
+      description: The output of `claude --version` or `codex --version`, for the CLI where the problem happens. Write `none` if no agent is involved.
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of harness doctor
+      description: Optional. The lines marked ✗ or ?, with the indented lines under them, are usually enough. The last line of the full output is a path that contains your user name. Do not use `--json`, which is long and full of paths.
+      render: text

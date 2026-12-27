@@ -1,0 +1,9 @@
+# shellcheck shell=sh
+# Read by the harness's git hooks (not a hook itself, so git does not run it).
+# Returns 0 only when this machine has the list of names that must not be published. Without the list, the hooks pass without starting the bootstrap.
+# The place is decided as list_path of crates/agents-harness/src/private_names.rs of agents-harness does.
+has_names_list() {
+  [ -n "${AGENTS_HARNESS_PRIVATE_NAMES:-}" ] && return 0
+  case ${XDG_CONFIG_HOME:-} in /*) config=$XDG_CONFIG_HOME ;; *) config=$HOME/.config ;; esac
+  [ -e "$config/agents-harness/private-names" ]
+}

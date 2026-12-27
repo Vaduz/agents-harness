@@ -1,0 +1,15 @@
+# Development tools only for this repository (the Rust toolchain and cross builds. →
+# docs/package.md#rust-の実行ファイルの形). Not delivered (repositories with the harness installed do not have it).
+#
+# No `[env]` (with `[tools]` only, mise trust is not needed). rust goes, rustup included, into mise's default location
+# (~/.cargo and ~/.rustup) (the user's decision, 2026-10-01). targets are for making the Linux and macOS Release assets.
+#
+# profile and components are there to hold rustfmt, clippy and llvm-tools in the declaration. rustfmt and clippy are called by the rust-fmt and
+# rust-clippy steps of check --harness (→ docs/decisions/devtools.md#rust-の道具の-component-は-mise-の宣言に持たせci-の-step-に足さない).
+# llvm-tools are the LLVM tools used by cargo-llvm-cov, which `harness coverage` calls (→ docs/decisions/languages.md#カバレッジの道具は在る言語の-clone-にだけセッションの頭に入れllvm-tools-はその-clone-の-toolchain-に足す).
+# Without writing them, mise installs with the default profile set in rustup, and on a machine where that is minimal (GitHub runners) the three are
+# not installed. Adding the three to minimal makes what gets installed independent of the machine's rustup settings.
+[tools]
+rust = { version = "1.101.0", profile = "minimal", components = "rustfmt,clippy,llvm-tools", targets = "x86_64-unknown-linux-gnu,aarch64-unknown-linux-gnu,aarch64-apple-darwin" }
+zig = "0.17.1"
+"github:rust-cross/cargo-zigbuild" = "0.25.1"

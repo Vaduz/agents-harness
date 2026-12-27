@@ -1,0 +1,53 @@
+---
+name: function-extraction
+description: How to extract when splitting a long function, and when lint fails with max-lines-per-function / complexity / max-lines. Defines the default of extracting into named functions in the same file, the ban on splits that add boundaries, and, when splitting JSX into child components, the ref / key accidents and the conventions for prop types. Meaningful in TypeScript / JSX repositories.
+---
+
+# Function extraction conventions
+
+Extract a long function into named functions in the same file, and express the structure in code.
+The source of truth for the thresholds is the lint settings (the skeleton of this template is
+[.config/eslint.config.mjs](../../../.config/eslint.config.mjs)).
+
+Raising a threshold to pass is the last resort. Extract first.
+If formatting is left entirely to a tool, cramming into one line is not a way out; since cramming is forbidden,
+functions get longer, so when one overflows, split it according to this skill.
+
+This skill is meaningful in TypeScript / JSX repositories. It is placed in `.agents/skills/` because that is the only
+place the host reads at startup.
+In a repository that does not use that language, the trigger conditions of this skill do not apply.
+
+# How to extract
+
+- When a map / loop callback exceeds 20 lines, extract it into a named function such as `<process one item>`.
+- Split a long useCase / handler by responsibility, "precondition checks → main processing → assembling the result",
+  so that the top-level function reads as a table of contents.
+- For JSX, the default is to split into child components by groups on the screen, such as "the operation row" and
+  "the body".
+
+# When moving JSX into a child component
+
+- Do not use `ref` / `key` as prop names. Both are reserved words of JSX; with `ref`, the component is not rendered at
+  all, and yet the type check and lint both pass
+  (in the exporting repository, 8 UI e2e tests actually failed). To pass a reference, use another name such as
+  `reference={ref}`.
+- Do not fudge the type of an extracted prop with `string` / `Record<string, unknown>`.
+  If the original is a union, write the actual type, such as `ReturnType<typeof pickView>`
+  (if fudged, it breaks in a way that only the type check of the build shows).
+
+# What not to do
+
+- Do not split across files, add abstraction layers, or split in a way that increases passing arguments around.
+  Do not add boundaries (extraction within the same file is the default). Move code to another file only when there
+  is a purpose, such as "make it testable".
+- However, a failure of `max-lines` (the limit per file) is different: there, the correct fix is to move code out by
+  responsibility into a neighboring file / subdirectory.
+  What is forbidden here is scattering functions into small pieces, not stacking responsibilities in one file.
+
+# After extracting
+
+- Cover the extracted pure functions with unit tests. Do it while the existing tests act as a safety net, and do not
+  change the behavior.
+- For assembling entities, do not write object literals listing the fields here and there; put them in a builder /
+  factory on the domain side. The builder is responsible for fixing ids and creation times, and tests can fix them
+  through arguments.

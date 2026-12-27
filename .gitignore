@@ -1,0 +1,35 @@
+# Logs produced at run time. The edit ledger log/agent/<session>.paths is here too.
+# Written `log/*`, not `log/`. Ignoring the whole directory keeps git from descending into it, so
+# the `!log/.gitkeep` below would not work and the directory would not be created in a clone.
+log/*
+!log/.gitkeep
+
+# Temporary working area (→ src/agents_harness/skills/tmp-workspace/SKILL.md).
+# Only what is to be kept is tracked explicitly with `git add -f`.
+tmp/*
+!tmp/.gitkeep
+
+# Disposable Python scripts in tmp/ drop bytecode inside the repository.
+__pycache__/
+*.pyc
+
+# `.venv/` (the Python virtual environment) is not tracked.
+.venv/
+
+# The contents of dependencies. `bun.lock` is **not ignored** (a derived repository tracks it).
+# A bare pattern, so it matches at any level (including node_modules/ of the harness tool locations; measured).
+# No trailing `/`. With it only directories match, and the symlink to tests/node_modules that the postinstall of tests/package.json makes at the root
+# would appear in `git status` (measured with git 2.43.0. → docs/decisions/languages.md#typescript-の判定表は-tests-に置き-ts-unit-の工程で回す).
+node_modules
+
+# Intermediate files of tsc incremental builds (`incremental: true` in `tsconfig.json`).
+*.tsbuildinfo
+
+# Local settings Claude Code writes per session (not shared).
+.claude/settings.local.json
+
+# Local settings of JetBrains IDEs.
+.idea/
+
+# The Rust build location. Cargo.lock is not ignored (it is tracked).
+/target/

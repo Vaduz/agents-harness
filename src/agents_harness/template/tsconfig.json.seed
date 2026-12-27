@@ -1,0 +1,31 @@
+{
+  "_comment": [
+    "**このファイルは live**（写す必要は無い）。",
+    "Node を使わないなら消してよい。include / exclude は自分のリポジトリに合わせる。",
+    "",
+    "exclude に tmp を入れてあるのが要点。入れ忘れると一時領域の使い捨てコードで型検査が落ちる",
+    "（→ .agents/skills/tmp-workspace/SKILL.md）。ただし exclude は import 経由の流入を止めない",
+    "ので、本体から tmp/ を import していないかは別に見ること。",
+    "jsx は JSX を含む .tsx を型検査するための値。preserve はランタイムを指定しない（noEmit なので出力にも影響しない）。React などで別の値が要るなら書き換える。"
+  ],
+  "compilerOptions": {
+    "jsx": "preserve",
+    "target": "ES2022",
+    "lib": ["esnext"],
+    "allowJs": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "incremental": true,
+    "paths": {
+      "@/*": ["./*"]
+    }
+  },
+  "include": ["**/*.ts", "**/*.tsx", ".agents/**/*.ts", ".agents/**/*.tsx", ".config/*.ts"],
+  "exclude": ["node_modules", "tmp", "dist", "build"]
+}

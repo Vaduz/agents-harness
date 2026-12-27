@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "harness message: one line of the log (messages.jsonl)",
+  "description": "What happened to a message. One JSON object per line. The check that decision tables run on a line is written by hand in crates/agents-harness/src/message/core/record.rs, and a decision table holds this file and that check together.",
+  "oneOf": [
+    {
+      "type": "object",
+      "required": ["schema", "event", "at", "message"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": { "const": 1 },
+        "event": { "const": "sent" },
+        "at": { "type": "string" },
+        "message": { "$ref": "message.schema.json" }
+      }
+    },
+    {
+      "type": "object",
+      "required": ["schema", "event", "at", "id", "via"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": { "const": 1 },
+        "event": { "const": "notified" },
+        "at": { "type": "string" },
+        "id": { "type": "string" },
+        "via": { "enum": ["pane", "rewake", "hook"] }
+      }
+    },
+    {
+      "type": "object",
+      "required": ["schema", "event", "at", "id"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": { "const": 1 },
+        "event": { "const": "read" },
+        "at": { "type": "string" },
+        "id": { "type": "string" }
+      }
+    },
+    {
+      "type": "object",
+      "required": ["schema", "event", "at", "id", "reason"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": { "const": 1 },
+        "event": { "const": "failed" },
+        "at": { "type": "string" },
+        "id": { "type": "string" },
+        "reason": { "type": "string" }
+      }
+    }
+  ]
+}

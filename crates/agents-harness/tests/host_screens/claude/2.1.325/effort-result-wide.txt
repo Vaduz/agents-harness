@@ -1,0 +1,11 @@
+host: Claude Code 2.1.325
+date: 2026-11-15
+taken: tmux capture-pane, in an isolated pane (the flags were not recorded in the measurement)
+abridged: cut to the echoed command, its result and the lines below
+note: a pane of 189 columns: the effort indicator is drawn under the result
+--- screen ---
+❯ /effort
+  ⎿  Set effort level to medium (this session only): Balanced approach with standard implementation and testing
+                                                                                ◐ medium · /effort
+────────────────────────────────────────────────────────────────────────────────────────
+❯ 

@@ -1,0 +1,19 @@
+host: Claude Code 2.1.325
+date: 2026-11-16
+taken: tmux capture-pane -p, in an isolated pane
+abridged: the lines below the banner and the options are shortened
+note: a pane of 19 columns
+--- screen ---
+ Accessing
+ workspace:
+ /home/u/work
+ Quick safety
+ check: Is this a
+ project you
+ created or one
+ you trust? (Like
+ ❯ No, exit
+   Yes, I trust
+   this folder
+ Enter to confirm
+ · Esc to cancel

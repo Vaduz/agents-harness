@@ -1,0 +1,16 @@
+host: Claude Code 2.1.325
+date: 2026-11-15
+taken: tmux capture-pane, in an isolated pane (the flags were not recorded in the measurement)
+abridged: the trailing blank rows are removed
+note: the picker of the production shape in a pane of 189 columns: the names carry the version and a row without a number follows
+--- screen ---
+  Select model
+  Switch between Claude models. Your pick becomes the default for new sessions. For other/previous model names, specify with --model.
+    1.  Default (recommended)  Fable 5.2
+    2.  Opus 5.5               For complex work and everyday tasks
+    3.  Fable 5.2              For your toughest challenges
+  ❯ 4.  Sonnet 5.5 ✔           Most efficient for simpler tasks
+    5.  Haiku 5.5              Fastest for quick answers
+    ▸   More models
+  ● High effort ←/→ to adjust
+  Enter to set as default · s to use this session only · Esc to cancel

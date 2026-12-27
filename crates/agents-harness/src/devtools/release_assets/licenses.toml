@@ -1,0 +1,406 @@
+# Third-party code linked into the Release binaries (read by release-assets; a test compares it with Cargo.lock).
+# `files`: the licence files in the crate, relative to its directory. `texts`: files kept under license_texts/ beside this list.
+# `targets` omitted: every target.
+
+[toolchain]
+rust = "1.101.0"
+zig = "0.17.1"
+
+# The glibc files zig compiles into a Linux executable, as measured when this list was written (release-assets compares them
+# before it builds; the steps to measure again are in docs/development.md).
+[glibc]
+floor = "2.17"
+# start-2.33.S of aarch64 and every file it includes.
+start_source = "e4be7f704e4094af6c83b0273247b886d3a7c07ebd6f86d8bc1136b84a394cf3"
+# Every other C and assembly file of glibc that can be linked into a Linux executable.
+other_sources = "ed08cd93e63bed6fab7f38fd168d32b1e3af8f0a652795b4cc0dff7e0afb007a"
+
+[[crate]]
+name = "aho-corasick"
+version = "1.1.5"
+license = "Unlicense OR MIT"
+files = ["COPYING", "LICENSE-MIT", "UNLICENSE"]
+
+[[crate]]
+name = "base64"
+version = "0.23.1"
+license = "MIT OR Apache-2.0"
+files = ["LICENSE-APACHE", "LICENSE-MIT"]
+
+[[crate]]
+name = "bit-set"
+version = "0.5.3"
+license = "MIT/Apache-2.0"
+files = ["LICENSE-APACHE", "LICENSE-MIT"]
+
+[[crate]]
+name = "bit-vec"
+version = "0.6.3"
+license = "MIT/Apache-2.0"
+files = ["LICENSE-APACHE", "LICENSE-MIT"]
+
+[[crate]]
+name = "bitflags"
+version = "2.13.2"
+license = "MIT OR Apache-2.0"
+files = ["LICENSE-APACHE", "LICENSE-MIT"]
+
+[[crate]]
+name = "bytes"
+version = "1.12.2"
+license = "MIT"
+files = ["LICENSE"]
+
+[[crate]]
+name = "cfg-if"
+version = "1.0.5"
+license = "MIT OR Apache-2.0"
+files = ["LICENSE-APACHE", "LICENSE-MIT"]
+
+[[crate]]
+name = "csv"
+version = "1.4.0"
+license = "Unlicense/MIT"
+files = ["COPYING", "LICENSE-MIT", "UNLICENSE"]
+
+[[crate]]
+name = "csv-core"
+version = "0.1.13"
+license = "Unlicense/MIT"
+files = ["COPYING", "LICENSE-MIT", "UNLICENSE"]
+
+[[crate]]
+name = "either"
+version = "1.19.0"
+license = "MIT OR Apache-2.0"
+files = ["LICENSE-APACHE", "LICENSE-MIT"]
+
+[[crate]]
+name = "equivalent"
+version = "1.0.3"
+license = "Apache-2.0 OR MIT"
+files = ["LICENSE-APACHE", "LICENSE-MIT"]
+
+[[crate]]
+name = "fancy-regex"
+version = "0.13.0"
+license = "MIT"
+files = ["LICENSE"]
+
+[[crate]]
+name = "getrandom"
+version = "0.2.17"
+license = "MIT OR Apache-2.0"
+files = ["LICENSE-APACHE", "LICENSE-MIT"]
+
+[[crate]]
+name = "hashbrown"
+version = "0.17.2"
+license = "MIT OR Apache-2.0"
+files = ["LICENSE-APACHE", "LICENSE-MIT"]
+
+[[crate]]
+name = "http"
+version = "1.6.0"
+license = "MIT OR Apache-2.0"
+files = ["LICENSE-APACHE", "LICENSE-MIT"]
+
+[[crate]]
+name = "httparse"
+version = "1.10.1"
+license = "MIT OR Apache-2.0"
+files = ["LICENSE-APACHE", "LICENSE-MIT"]
+
+[[crate]]
+name = "include_dir"
+version = "0.7.4"
+license = "MIT"
+files = []
+texts = ["include_dir-LICENSE"]
+# The published crate has no licence file; this is LICENSE of the commit it was published from (there is no v0.7.4 tag).
+source = "https://github.com/Michael-F-Bryan/include_dir/blob/d742c6fffce99ee89da91b934e7ce6fb2a82680c/LICENSE"
+
+[[crate]]
+name = "indexmap"
+version = "2.15.0"
+license = "Apache-2.0 OR MIT"
+files = ["LICENSE-APACHE", "LICENSE-MIT"]
+
+[[crate]]
+name = "itertools"
+version = "0.13.0"
+license = "MIT OR Apache-2.0"
+files = ["LICENSE-APACHE", "LICENSE-MIT"]
+
+[[crate]]
+name = "itoa"
+version = "1.0.19"
+license = "MIT OR Apache-2.0"
+files = ["LICENSE-APACHE", "LICENSE-MIT"]
+
+[[crate]]
+name = "lazy_static"
+version = "1.5.1"
+license = "MIT OR Apache-2.0"
+files = ["LICENSE-APACHE", "LICENSE-MIT"]
+
+[[crate]]
+name = "libc"
+version = "0.2.192"
+license = "MIT OR Apache-2.0"
+files = ["LICENSE-APACHE", "LICENSE-MIT"]
+
+[[crate]]
+name = "libloading"
+version = "0.8.9"
+license = "ISC"
+files = ["LICENSE"]
+
+[[crate]]
+name = "log"
+version = "0.4.35"
+license = "MIT OR Apache-2.0"
+files = ["LICENSE-APACHE", "LICENSE-MIT"]
+
+[[crate]]
+name = "memchr"
+version = "2.8.4"
+license = "Unlicense OR MIT"
+files = ["COPYING", "LICENSE-MIT", "UNLICENSE"]
+
+[[crate]]
+name = "memmap2"
+version = "0.9.12"
+license = "MIT OR Apache-2.0"
+files = ["LICENSE-APACHE", "LICENSE-MIT"]
+
+[[crate]]
+name = "minimal-lexical"
+version = "0.2.1"
+license = "MIT/Apache-2.0"
+files = ["LICENSE-APACHE", "LICENSE-MIT", "LICENSE.md"]
+
+[[crate]]
+name = "nom"
+version = "7.1.3"
+license = "MIT"
+files = ["LICENSE"]
+
+[[crate]]
+name = "once_cell"
+version = "1.21.4"
+license = "MIT OR Apache-2.0"
+files = ["LICENSE-APACHE", "LICENSE-MIT"]
+
+[[crate]]
+name = "percent-encoding"
+version = "2.3.2"
+license = "MIT OR Apache-2.0"
+files = ["LICENSE-APACHE", "LICENSE-MIT"]
+
+[[crate]]
+name = "regex"
+version = "1.13.2"
+license = "MIT OR Apache-2.0"
+files = ["LICENSE-APACHE", "LICENSE-MIT"]
+
+[[crate]]
+name = "regex-automata"
+version = "0.4.19"
+license = "MIT OR Apache-2.0"
+files = ["LICENSE-APACHE", "LICENSE-MIT"]
+
+[[crate]]
+name = "regex-syntax"
+version = "0.8.12"
+license = "MIT OR Apache-2.0"
+files = ["LICENSE-APACHE", "LICENSE-MIT", "src/unicode_tables/LICENSE-UNICODE"]
+
+[[crate]]
+name = "ring"
+version = "0.17.14"
+license = "Apache-2.0 AND ISC"
+files = ["LICENSE", "LICENSE-BoringSSL", "LICENSE-other-bits", "src/polyfill/once_cell/LICENSE-APACHE", "src/polyfill/once_cell/LICENSE-MIT", "third_party/fiat/LICENSE"]
+
+[[crate]]
+name = "rustls"
+version = "0.23.49"
+license = "Apache-2.0 OR ISC OR MIT"
+files = ["LICENSE-APACHE", "LICENSE-ISC", "LICENSE-MIT"]
+
+[[crate]]
+name = "rustls-pki-types"
+version = "1.16.0"
+license = "MIT OR Apache-2.0"
+files = ["LICENSE-APACHE", "LICENSE-MIT"]
+
+[[crate]]
+name = "rustls-webpki"
+version = "0.103.17"
+license = "ISC"
+files = ["LICENSE"]
+
+[[crate]]
+name = "ryu"
+version = "1.0.23"
+license = "Apache-2.0 OR BSL-1.0"
+files = ["LICENSE-APACHE", "LICENSE-BOOST"]
+
+[[crate]]
+name = "serde"
+version = "1.0.230"
+license = "MIT OR Apache-2.0"
+files = ["LICENSE-APACHE", "LICENSE-MIT"]
+
+[[crate]]
+name = "serde_core"
+version = "1.0.230"
+license = "MIT OR Apache-2.0"
+files = ["LICENSE-APACHE", "LICENSE-MIT"]
+
+[[crate]]
+name = "serde_json"
+version = "1.0.157"
+license = "MIT OR Apache-2.0"
+files = ["LICENSE-APACHE", "LICENSE-MIT"]
+
+[[crate]]
+name = "serde_spanned"
+version = "1.1.3"
+license = "MIT OR Apache-2.0"
+files = ["LICENSE-APACHE", "LICENSE-MIT"]
+
+[[crate]]
+name = "subtle"
+version = "2.6.1"
+license = "BSD-3-Clause"
+files = ["LICENSE"]
+
+[[crate]]
+name = "sudachi"
+version = "0.7.0"
+license = "Apache-2.0"
+files = ["../LICENSE"]
+
+[[crate]]
+name = "thiserror"
+version = "1.0.69"
+license = "MIT OR Apache-2.0"
+files = ["LICENSE-APACHE", "LICENSE-MIT"]
+
+[[crate]]
+name = "tinyvec"
+version = "1.13.3"
+license = "Zlib OR Apache-2.0 OR MIT"
+files = ["LICENSE-APACHE.md", "LICENSE-MIT.md", "LICENSE-ZLIB.md"]
+
+[[crate]]
+name = "toml"
+version = "1.2.3+spec-1.1.0"
+license = "MIT OR Apache-2.0"
+files = ["LICENSE-APACHE", "LICENSE-MIT"]
+
+[[crate]]
+name = "toml_datetime"
+version = "1.1.3+spec-1.1.0"
+license = "MIT OR Apache-2.0"
+files = ["LICENSE-APACHE", "LICENSE-MIT"]
+
+[[crate]]
+name = "toml_parser"
+version = "1.1.7+spec-1.1.0"
+license = "MIT OR Apache-2.0"
+files = ["LICENSE-APACHE", "LICENSE-MIT"]
+
+[[crate]]
+name = "toml_writer"
+version = "1.2.0+spec-1.1.0"
+license = "MIT OR Apache-2.0"
+files = ["LICENSE-APACHE", "LICENSE-MIT"]
+
+[[crate]]
+name = "unicode-normalization"
+version = "0.1.26"
+license = "(MIT OR Apache-2.0) AND Unicode-3.0"
+files = ["COPYRIGHT", "LICENSE-APACHE", "LICENSE-MIT", "LICENSE-UNICODE"]
+
+[[crate]]
+name = "untrusted"
+version = "0.9.0"
+license = "ISC"
+files = ["LICENSE.txt"]
+
+[[crate]]
+name = "ureq"
+version = "3.6.0"
+license = "MIT OR Apache-2.0"
+files = ["LICENSE-APACHE", "LICENSE-MIT"]
+
+[[crate]]
+name = "ureq-proto"
+version = "0.7.2"
+license = "MIT OR Apache-2.0"
+files = ["LICENSE-APACHE.txt", "LICENSE-MIT.txt"]
+
+[[crate]]
+name = "utf8-zero"
+version = "0.8.1"
+license = "MIT OR Apache-2.0"
+files = ["LICENSE-APACHE", "LICENSE-MIT"]
+
+[[crate]]
+name = "webpki-roots"
+version = "1.0.12"
+license = "CDLA-Permissive-2.0"
+files = ["LICENSE"]
+
+[[crate]]
+name = "winnow"
+version = "1.0.5"
+license = "MIT"
+files = ["LICENSE-MIT"]
+
+[[crate]]
+name = "yada"
+version = "0.5.1"
+license = "MIT OR Apache-2.0"
+files = ["LICENSE-APACHE", "LICENSE-MIT"]
+
+[[crate]]
+name = "zeroize"
+version = "1.9.2"
+license = "Apache-2.0 OR MIT"
+files = ["LICENSE-APACHE", "LICENSE-MIT"]
+
+[[crate]]
+name = "zmij"
+version = "1.0.23"
+license = "MIT"
+files = ["LICENSE-MIT"]
+
+# Linked into the binary but not in Cargo.lock.
+
+[[other]]
+name = "Zig compiler_rt 0.17.1"
+license = "MIT"
+texts = ["zig-LICENSE"]
+source = "https://codeberg.org/ziglang/zig (LICENSE of the pinned distribution)"
+
+[[other]]
+name = "CPython 3.12 (parts of pyshlex, pyjson and pypath follow its source)"
+license = "PSF-2.0"
+texts = ["cpython-LICENSE"]
+source = "https://github.com/python/cpython/blob/v3.12.3/LICENSE"
+note = "Rewritten in Rust from Lib/shlex.py, Modules/_json.c, Lib/json/encoder.py and Lib/posixpath.py. Only the parts the harness needs are present. For the JSON writer (encoder.py) the history does not show whether the source was followed."
+
+# The start code of glibc for aarch64 has no linking exception (the other glibc files that are linked have it), so it gets
+# a notice, the licence and its source (docs/decisions/release.md).
+[[other]]
+name = "GNU C Library start-up code (sysdeps/aarch64/start-2.33.S as shipped in zig 0.17.1)"
+license = "LGPL-2.1-or-later"
+targets = ["aarch64-unknown-linux-gnu"]
+texts = ["glibc-COPYING.LIB"]
+source = "https://github.com/bminor/glibc/blob/9826b03b747b841f5fc6de2054bf1ef3f5c4bdf3/COPYING.LIB (the licence text; the code is in GLIBC-START-SOURCE.txt beside this file)"
+notice = "This binary contains the start-up code of the GNU C Library, sysdeps/aarch64/start-2.33.S (Copyright (C) 1995-2020 Free Software Foundation, Inc.). The Library is used in it, and the Library and its use are covered by the GNU Lesser General Public License, version 2.1 or later. A copy of the License is below. The source of the code and the steps to rebuild harness with a modified copy are in GLIBC-START-SOURCE.txt beside this file."
+
+# Standard library of Rust: its notices are the file RUST-STD-COPYRIGHT.html, copied from the pinned toolchain.

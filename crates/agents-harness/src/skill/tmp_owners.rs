@@ -1,0 +1,216 @@
+//! For each working directory under `tmp/`, shows "whether the owner session is alive" (`harness tmp-owners`).
+//!
+//! An entry point for a person to decide which tmp can be deleted (-> the tmp-workspace skill). The name is
+//! `claude-<first 8 characters of the session id>-<work name>`, so the owner is looked up from it. The `tmp/` examined
+//! is the one seen from where the command was run (cwd).
+//!
+//! Grounds for the judgment (it is wrong unless all are looked at; the reading and the judgment are those of `harness sessions`, in `watch::io::sessions`, so the two cannot disagree about which
+//! sessions are alive):
+//!
+//! - `<Claude home>/sessions/<pid>.json` (`~/.claude` unless `CLAUDE_CONFIG_DIR` moves it) has `sessionId` / `status`(busy|idle) / `procStart`. This is the PID <-> session
+//!   id table, and the only place it can be looked up from outside.
+//! - This file remains even after the session dies (measured at the export source: of 67 entries, the process was alive for 3). Its existence is not evidence
+//!   of being alive. Three checks must agree: the pid can be signalled, the starttime of `/proc/<pid>/stat` matches `procStart` (PIDs are reused, so if they do not match, another
+//!   process just picked up the same number), and the `ps` command of that pid is claude.
+//! - `status` is looked at so that a live session that is stopped waiting for input (idle) is not mistaken for a dead session. The mtime of the conversation
+//!   log alone cannot tell them apart.
+//!
+//! Reads Linux `/proc` and `ps`. In an environment without `/proc`, a record with no way to compare its start time is left to the other checks.
+
+use std::collections::HashMap;
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::time::UNIX_EPOCH;
+
+use crate::msg;
+use crate::watch::core::ps::ProcInfo;
+use crate::watch::core::sessions::claude::AgentSessionRecord;
+use crate::watch::io::processes::PsReader;
+use crate::watch::io::sessions::claude::{live_flags, read_session_records};
+
+pub fn description() -> String {
+    msg!(
+        "tmp_owners.help",
+        "`tmp/` の作業ディレクトリごとに「持ち主のセッションが生きているか」を出す。
+
+    harness tmp-owners
+
+消していい tmp を人が判断するための入口（→ tmp-workspace の skill）。名前が `claude-<セッション id 先頭 8 桁>-<作業名>`
+なので、そこから持ち主を引く。持ち主は `~/.claude/sessions/<pid>.json` の `sessionId` で引き、生死は `harness sessions` と同じ
+読みで、pid への signal・starttime と `procStart` の一致・`ps` のコマンドが claude であること、の 3 つで見る（記録はセッションが死んでも残り、
+PID は再利用されるため）。`status`（busy か idle）も出す（idle は入力待ちで、生きている）。
+
+見る `tmp/` は打った場所（cwd）から見たもの。Linux の `/proc` と `ps` を読む。"
+    )
+}
+
+/// The record of one session (the content of `<Claude home>/sessions/<pid>.json`) and whether its process is alive.
+struct Session {
+    record: AgentSessionRecord,
+    alive: bool,
+}
+
+/// Reads `<Claude home>/sessions/*.json` and builds a table of first 8 characters of the session id -> record. If there are several records with the same prefix, the live
+/// one is preferred.
+fn sessions_by_prefix(dir: &Path, procs: &[ProcInfo], ps_failed: bool) -> HashMap<String, Session> {
+    let records = read_session_records(dir);
+    let flags = live_flags(&records, procs, ps_failed);
+    let mut out: HashMap<String, Session> = HashMap::new();
+    for (record, alive) in records.into_iter().zip(flags) {
+        let prefix: String = record.session_id.chars().take(8).collect();
+        let replace = out.get(&prefix).is_none_or(|previous| alive && !previous.alive);
+        if replace {
+            out.insert(prefix, Session { record, alive });
+        }
+    }
+    out
+}
+
+/// The last modification of a file (seconds since the epoch, and the nanoseconds within). Links are followed.
+fn mtime(path: &Path) -> Option<(i64, u32)> {
+    let modified = fs::metadata(path).ok()?.modified().ok()?;
+    let since = modified.duration_since(UNIX_EPOCH).ok()?;
+    Some((since.as_secs() as i64, since.subsec_nanos()))
+}
+
+/// The last modification of the conversation log (= the time the session last acted). None if not found.
+fn last_activity(projects: &Path, prefix: &str) -> Option<(i64, u32)> {
+    let mut dirs: Vec<PathBuf> = fs::read_dir(projects)
+        .ok()?
+        .flatten()
+        .map(|entry| entry.path())
+        .collect();
+    dirs.sort();
+    let mut newest: Option<(i64, u32)> = None;
+    for project in dirs {
+        let Ok(entries) = fs::read_dir(&project) else {
+            continue;
+        };
+        for entry in entries.flatten() {
+            let name = entry.file_name().to_string_lossy().to_string();
+            if !(name.starts_with(prefix) && name.ends_with(".jsonl")) {
+                continue;
+            }
+            if let Some(found) = mtime(&entry.path())
+                && newest.is_none_or(|current| found > current)
+            {
+                newest = Some(found);
+            }
+        }
+    }
+    newest
+}
+
+/// Python's `datetime.datetime.fromtimestamp(t).strftime("%Y-%m-%d %H:%M")` (local time. Round to microseconds, then truncate to the minute).
+fn fmt(timestamp: Option<(i64, u32)>) -> String {
+    let Some((seconds, nanos)) = timestamp else {
+        return msg!("tmp_owners.unknown", "不明");
+    };
+    // The edge where rounding to microseconds gives the next second (Python's fromtimestamp rounds, then makes the time).
+    let seconds = if nanos >= 999_999_500 { seconds + 1 } else { seconds };
+    crate::clock::local(seconds, ' ').chars().take(16).collect()
+}
+
+/// The state of an owner that is not running.
+fn dead() -> String {
+    msg!("tmp_owners.dead", "死んでいる")
+}
+
+/// The row for one directory (name, state, last modification, owner).
+fn describe(entry: &Path, sessions: &HashMap<String, Session>, projects: Option<&Path>) -> [String; 4] {
+    let name = entry
+        .file_name()
+        .map_or(String::new(), |name| name.to_string_lossy().to_string());
+    let Some((prefix, work)) = crate::tmp_clean::core::name::parse(&name) else {
+        return [
+            name.clone(),
+            "—".to_string(),
+            fmt(mtime(entry)),
+            msg!("tmp_owners.by_hand", "—（人が置いたもの）"),
+        ];
+    };
+    let seen = fmt(projects.and_then(|dir| last_activity(dir, &prefix)));
+    let Some(session) = sessions.get(&prefix) else {
+        return [
+            name.clone(),
+            dead(),
+            seen,
+            msg!("tmp_owners.no_record", "{prefix} (記録なし)", prefix = prefix),
+        ];
+    };
+    let state = if session.alive {
+        msg!(
+            "tmp_owners.alive",
+            "生きている ({status})",
+            status = session.record.status.as_deref().unwrap_or("?")
+        )
+    } else {
+        dead()
+    };
+    let owner = format!("{} / pid {} / {work}", session.record.session_id, session.record.pid);
+    [name.clone(), state, seen, owner]
+}
+
+pub fn main(args: &[String]) -> i32 {
+    if let Some(code) = crate::args::refuse_unknown_flag("tmp-owners", args) {
+        return code;
+    }
+    let tmp = Path::new("tmp");
+    if !tmp.is_dir() {
+        println!("{}", msg!("tmp_owners.no_tmp", "tmp/ がありません"));
+        return 0;
+    }
+    let claude_home = crate::host_homes::from_env().claude;
+    let snapshot = PsReader::new().snapshot();
+    let sessions = claude_home
+        .as_ref()
+        .map_or_default(|home| sessions_by_prefix(&home.join("sessions"), &snapshot.procs, snapshot.error.is_some()));
+    let projects = claude_home.as_ref().map(|home| home.join("projects"));
+    let mut rows: Vec<[String; 4]> = fs::read_dir(tmp).map_or_default(|entries| {
+        entries
+            .flatten()
+            .map(|entry| entry.path())
+            .filter(|path| path.is_dir())
+            .map(|path| describe(&path, &sessions, projects.as_deref()))
+            .collect()
+    });
+    if rows.is_empty() {
+        println!("{}", msg!("tmp_owners.empty", "tmp/ に作業ディレクトリはありません"));
+        return 0;
+    }
+    rows.sort_by(|a, b| a[0].cmp(&b[0]));
+    let width = rows.iter().map(|row| row[0].chars().count()).max().unwrap_or(0);
+    for [name, state, seen, owner] in &rows {
+        println!(
+            "{}",
+            msg!(
+                "tmp_owners.row",
+                "{name}  {state} 最終更新 {seen}  {owner}",
+                name = format!("{name:<width$}"),
+                state = format!("{state:<16}"),
+                seen = seen,
+                owner = owner
+            )
+        );
+    }
+    println!(
+        "\n{}",
+        msg!(
+            "tmp_owners.note",
+            "※ 生きているセッションのディレクトリは触らない（idle は入力待ちで、生きている）。"
+        )
+    );
+    0
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_dead_state_is_not_empty() {
+        // Passing example: the state of a dead owner is not empty. Failing example: it is not the state of a live one (`alive` has a status in it).
+        assert!(!dead().is_empty());
+        assert!(!dead().contains("idle"));
+    }
+}
