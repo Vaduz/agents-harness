@@ -62,12 +62,13 @@ jobs:
 
       - name: doctor
         run: |
-          set -uo pipefail
+          set -euo pipefail
           # Run in a working directory (empty) that is not the harness repository.
           mkdir -p "$RUNNER_TEMP/empty"
           cd "$RUNNER_TEMP/empty"
-          "$RUNNER_TEMP/smoke/harness" doctor --json > "$RUNNER_TEMP/doctor.json"
-          code=$?
+          # Actions runs the step with `bash -e`, so the exit code is read on the same line: 1 must not end the step here.
+          code=0
+          "$RUNNER_TEMP/smoke/harness" doctor --json > "$RUNNER_TEMP/doctor.json" || code=$?
           echo "doctor の終了コード: $code"
           if [ "$code" -gt 1 ]; then
             echo "doctor が 0 か 1 で終わらなかった（起動できない・落ちた）" >&2
