@@ -1680,8 +1680,8 @@ mise の github の backend での導入）は [mise による配布と bootstra
     - `sync --to <tag>`（`--check` でも）・init（`--version`・テンプレートの固定・今の固定のどこから来たバージョンでも）は、
       prerelease のバージョンを理由を出して 1 で拒み、何も書かず、mise も起動しない。conf.d を書く口（`pin::files::write_version`）も書かない。
       判定は `pin::version::prerelease_refusal` の 1 か所。自動のバージョンアップは、最新が prerelease ならバージョンアップしない。
-    - release-check は prerelease の名前を受け続ける。rc は資産と導入の確認（`mise install github:Vaduz/agents-harness@<rc>`）に
-      限る（下の「Release の資産と Organizer の手順」）。
+    - release-check は prerelease の名前を受け続ける。prerelease のバージョンは tag を明示すれば導入できるが、固定には使えない。
+      公開の前の資産と導入の確認には rc の tag を使わない（下の「Release の資産と Organizer の手順」）。
     - 判定表が手で置く置き場は、mise の install と同じく頭の v を外した名前にする（tests/common の `ClosedMise::place`）。
   - 決定 — mise の集約先（mise-versions.jdx.dev）への問い合わせを止める（[docs/decisions/sync.md / mise の versions host への問い合わせを止め、private の名前を送らない](./decisions/sync.md#mise-の-versions-host-への問い合わせを止めprivate-の名前を送らない)）。新しい mise
     （2026.9.17）は、github backend の道具を入れる前に、リポジトリ名と tag をそこへ問い合わせる（実測 R-12）。派生リポジトリが private の道具を
@@ -1760,9 +1760,8 @@ mise の github の backend での導入）は [mise による配布と bootstra
     時刻・中身を確認し、このマシンの OS と arch の tar.gz を展開した harness の `--version` を tag のバージョンと照らす。合わなければ書いた資産を消す。
     tag を打たずに確認するときは `release-assets <名前> --no-tag`（HEAD から作り、バージョンは照らさない）。tag が無いときに HEAD へ黙って
     切り替えない。手順の詳細は [docs/development.md / バージョンと tag](./development.md#バージョンと-tag)。
-  - 決定 — v1.0.0 のようなバージョンを公開する前に、確認用の rc の tag（v1.0.0-rc.1）で Release を作り、prerelease にする
-    （Latest にしない）。rc の Release で確認するのは、資産と導入（`mise install github:Vaduz/agents-harness@<rc>` と `harness version`）だけ
-    にする。mise は tag を明示すれば prerelease も入れる（実測 R-5）が、prerelease のバージョンは固定に使えない（実測 R-13）。
+  - 決定 — 公開の前の資産と導入の確認は、rc の tag でなく、バージョンを変えない試験用の Release で行う
+    （→ [docs/decisions/release.md / 公開の前の資産と導入の確認は、バージョンを変えない試験用の Release で行う](./decisions/release.md#公開の前の資産と導入の確認はバージョンを変えない試験用の-release-で行う)）。
   - 根拠（実測 R-2）— Linux から cargo-zigbuild で linux-musl の 2 つも apple-darwin の 2 つも build できた（1 つ 15〜24 秒）。
     aarch64-apple-darwin には ad-hoc の署名が付く（minos 13.0）。mac で起きるかは macOS の開発機で release-assets の実行確認と mise の導入確認を行う。
 
@@ -2101,8 +2100,8 @@ config の defaults（`section_defaults` の `watch`）が正本である（→ 
     doctor を回した人の token を受け取れてしまう。→ [src/agents_harness/docs/configuration.md / dashboard の設定は [watch] の節に書く](../src/agents_harness/docs/configuration.md#dashboard-の設定は-watch-の節に書く)）。
 
 - 公開パッケージ next-watch の扱い（ユーザの決定、2026-10-16） — agents-harness を公開した後に、公開パッケージ next-watch を archive する。
-  next-watch を並行して保守しない（直しは harness にだけ入れる）。GitHub のリポジトリは 2026-12-28 に archive した。npm の deprecate と
-  README の案内は、まだ行っていない。
+  next-watch を並行して保守しない（直しは harness にだけ入れる）。GitHub のリポジトリは 2026-12-28 に archive した。同じ日のユーザの決定で、
+  この状態のままにする。npm の deprecate と README の案内は行わず、npm の package が案内の無いまま install できることは受け入れる。
 
 # 未決の一覧
 
@@ -2115,5 +2114,3 @@ config の defaults（`section_defaults` の `watch`）が正本である（→ 
   「判断に迷ったもの」）— 意味が 1 方向であることと設計変更の大きさから、今は残した。残る辺と、解くのに要る形は
   その項にある。
 - module の間の依存の向きと共有部品の置き場の見直し（[docs/decisions/architecture.md / module の間の依存は、数え方を決めて測り直し、後続の候補に分ける](./decisions/architecture.md#module-の間の依存は数え方を決めて測り直し後続の候補に分ける)）— 測り直し（2026-11-27）で出た候補（`watch` の共有部品を crate の直下へ・`core` から `watch` の `io`・`cli` を読む 2 本・状態の置き場の規則・セッションの状態の語彙・役割の決め方・生きているセッションの読み）は、後続の Issue を切ってから直す。向きの検査を全 module へひろげるのは、`core` から `watch` を読む 2 本を直した後。
-- 公開パッケージ next-watch の README の案内と、npm の deprecate（[watch と sessions の設計](#watch-と-sessions-の設計)の
-  「公開パッケージ next-watch の扱い」）— GitHub のリポジトリは 2026-12-28 に archive した。行うかと文面は、ユーザが決める。
