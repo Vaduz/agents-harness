@@ -9,6 +9,8 @@
 //! - `timed`: running a command until it ends or a time limit passes, and collecting its output (`run_prepared()`, which a caller that has its own `Command` and its own stdin calls). It kills only the child; `run_prepared_group()` and `run_grouped()` stop the whole process group, for a command that may start children of its own.
 //! - `group`: running a command in a new process group, and stopping the whole group at the limit (`run_group`, `run_capped`). What differs from `timed` is how the output is kept and how the group is stopped; the waiting and the reading are the parts above.
 //! - `background`: the forms of the runner for `watch` that return without waiting for the end (`stream`, `interactive`, `spawn_detached`; `Streaming::follow` is the one loop that waits for a streamed child, and `STOP_GRACE` its one grace).
+//! - `git`: the wrappers that start git, including `git ls-files`.
+//! - `tmux`: the one wrapper that starts tmux.
 //! - `gh`: the environment `gh` is started with (no session bus is started for it).
 //! - `git`: the wrappers that start git.
 //! - `tmux`: the wrapper that starts tmux (the server it talks to, the wait limit its caller gives, and the failures told apart).

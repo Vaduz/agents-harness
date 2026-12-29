@@ -22,6 +22,8 @@ README・AGENTS.md の持ち方に関する決定を残す。検査の考え方�
 - 追補（範囲）: terms も同じ判定で外す。目次の網羅（`[docs] roots`）の形は変えない（既定の roots は派生リポジトリ自身の docs/ で、
   届けた文書を含まない）。doctor の T07 は、ハーネスのリポジトリで定期精査の対象が 0 件なら fail にする。
 - 出どころ: 2026-09-27。Organizer。
+- 追記（2026-12-29。docs/package.md から移した却下した案）:
+  - 外さずに、届けた文書が書く名前の宣言を派生リポジトリへ届ける形は採らない。
 
 # adr-next の予約の置き場はリポジトリの最初の commit で決める
 
@@ -385,7 +387,7 @@ README・AGENTS.md の持ち方に関する決定を残す。検査の考え方�
   「v2.0.0 より前は ja」「v0.2.7 までの restart が書いた記録」「v1.3.0 から」「写しの形（v0.1.x）の頃の置き場」などで、docs/upgrade.md には
   「v2.0.0 の言語の注意」の節が 1 つあった。読み手は今のバージョンで動くので、これらは今のふるまいを読む助けにならず、バージョンアップのたびに読み返す量だけが増えた。
 - 決定: 人向けの文書・配る文書・役割文・設定の雛形のコメント・`--help` の文面は、今のバージョンのふるまいだけを説明する。過去との対比で書いていた文は、今の形の説明に書き直す。
-  過去の形の履歴は決定の記録（`docs/decisions/`）・ADR（`docs/adr/`）・`docs/package.md` に置き、これらは変えない。互換の分岐が残る限り、その理由を書く Rust のコメントは残す
+  過去の形の履歴は決定の記録（`docs/decisions/`）・ADR（`docs/adr/`）に置き、これらは変えない。互換の分岐が残る限り、その理由を書く Rust のコメントは残す
   （分岐を外すかどうかは別の判断）。残してよいバージョンの記述は、今のバージョンの指定（`mise use -g …@<バージョン>` の例）と、道具のバージョンの実測の条件だけ。
 - 理由と却下した案: 利用者の判断は「過去のバージョンは誰も使っていないので、過去のバージョンの説明は不要」。却下した案は、機械で `v<数>.<数>` を含む行を全部消す形（今のバージョンの指定や
   実測の条件まで消える。過去との対比で書かれた文は、消すと文が成り立たない）。1 行ずつ意味を読んで、今の形の説明に書き直した。
@@ -406,7 +408,7 @@ README・AGENTS.md の持ち方に関する決定を残す。検査の考え方�
   `help-comments` が見て、`check --harness` の docs の lane の工程にする（文書だけの commit でも回す）。出力は、この実行ファイルを
   `<名前> -h` で、`AGENTS_HARNESS_LANG=en` で起動して取る。行末の空白と末尾の空行は比べない。食い違いは下位コマンドごとに
   最初に違う行の期待と実際を出し、`help-comments --write` が `-h` の出力から書き直す。文書は説明を書き写さず、ハーネスのリポジトリの文書
-  （docs/package.md・docs/install.md・docs/upgrade.md・docs/dashboard.md）は `crates/agents-harness/src/cli.rs` へのリンクで指し（開発用の下位コマンドは docs/commands.md を指す）、派生リポジトリに届く配る文書
+  （docs/architecture.md・docs/install.md・docs/upgrade.md・docs/dashboard.md）は `crates/agents-harness/src/cli.rs` へのリンクで指し（開発用の下位コマンドは docs/commands.md を指す）、派生リポジトリに届く配る文書
   （src/agents_harness/docs/*.md）は、リンクにせず `harness <名前> -h` と名指す。文書に残すのは、下位コマンドをいつ使うかの方針と、
   決めた理由と、測った事実。文書の検査（`docs`）は、コードへのリンクの実在を見られる（存在しない `.rs` は missing-file、`.rs` に付けた
   アンカーは anchor-on-non-markdown で落ちる）ので直さない。一方、写しの行は人が書いたコメントではなく `-h` の出力そのものなので、
@@ -441,7 +443,7 @@ README・AGENTS.md の持ち方に関する決定を残す。検査の考え方�
   add・start・focus）は「操作」と書く。見出しは「キーと操作」にする。範囲は、docs/dashboard.md・`harness watch --help` と画面の文面・Rust のコメント・
   配る文書と雛形・設定のコメントで、英語の側（keys・verbs）は変えない。ssh の鍵、cache や行の識別に使う値（英語の key）は「鍵」のまま残す。
   下位コマンドの名前（`template bootstrap` など、`harness <名前>` の名前）を「動詞」と呼ぶ決定の記録と、「他動詞」「自動詞」の文法の語は
-  対象外にする。決定の記録と docs/package.md の履歴は、書いた時点の語のまま変えない。見出しを変えたので、アンカーを指す側（README.md・AGENTS.md の目次・
+  対象外にする。決定の記録と docs/package.md の履歴（docs/package.md は後に消し、中身は文書と決定の記録へ移した）は、書いた時点の語のまま変えない。見出しを変えたので、アンカーを指す側（README.md・AGENTS.md の目次・
   訳の対応表・message と help の source の hash・台帳）を同じ commit で直した。
 - 理由と却下した案: 「鍵」は ssh の鍵と紛れ、「動詞」は文法の語として読まれて、何のことか分からない。「キー」は Tab や `q` を指す一般の技術文書の語で、
   「操作」は「その操作を実行します」「操作が動いている間の `q`」と読める。同じものを指す語が複数あると、検索（`git grep`）で片方しか拾えない
@@ -491,8 +493,8 @@ README・AGENTS.md の持ち方に関する決定を残す。検査の考え方�
     人間向けの 4 文書は `[docs.markup_exempt]` にあるが、用語の検査では見る（その除外は記法のためのもので、用語は人間向けの文書で最も効く）。引数で名指した .md は除外の表を通さない
     （markup と claims と同じ）。`--staged` は、commit に入る .md（追加・変更・改名）のうち、引数なしの対象に入るもの。commit に入る .md が無ければ何も見ずに通る。
   - 履歴として旧語を持つ文書（決定の記録）は、`[docs.terms_exempt_dirs]`（末尾 `/` 付きの接頭辞 → 理由。理由が空なら無効）で外す。このリポジトリでは `docs/decisions/` を外す。
-- 実測（除外なしで追跡済みの .md 全部に名指しで掛けた。2026-10-17、main の a123883）: `docs/decisions/docs-checks.md` に 38 行、`docs/decisions/restart.md` に 1 行、`docs/package.md` に 5 行
-  （どれも「鍵盤」。dashboard の設計の文）。ほかは 0 行。決定の記録は旧語を決定の内容として散文に書くので `docs/decisions/` を外し、`docs/package.md` の 5 行は「キー」「キーボード」に直した。
+- 実測（除外なしで追跡済みの .md 全部に名指しで掛けた。2026-10-17、main の a123883）: `docs/decisions/docs-checks.md` に 38 行、`docs/decisions/restart.md` に 1 行、docs/package.md に 5 行
+  （どれも「鍵盤」。dashboard の設計の文）。ほかは 0 行。決定の記録は旧語を決定の内容として散文に書くので `docs/decisions/` を外し、docs/package.md の 5 行は「キー」「キーボード」に直した。
 - 理由と却下した案:
   - 止める側にした理由: 旧語が戻るのは、記憶に頼る運用（役割文と AGENTS.md が語を指すだけ）が効かなかったから（利用者の指摘「ハーネスが効いてない」）。止めない一覧は自動の読み手が居ない
     （→ src/agents_harness/docs/checks.md#止めない一覧には自動の読み手が居ない）。語を外す逃げ道は、理由つきの宣言に閉じる。
@@ -546,7 +548,7 @@ README・AGENTS.md の持ち方に関する決定を残す。検査の考え方�
     英語の訳を持つ → [docs/decisions/i18n.md / 人向けの文書は日本語を原文にし英語の訳を対にする](./i18n.md#人向けの文書は日本語を原文にし英語の訳を対にする)）。開発用の下位コマンドは `-h` の本文を訳さず、英語の出力も本文が日本語なので、
     英語を載せても読み手に増える情報が無い。
   - 人向けの文書の `crates/agents-harness/src/cli.rs` へのリンク（docs/install.md・docs/upgrade.md・docs/dashboard.md）は、`docs/commands.md` の該当の節へのリンクに替える（両方は残さない）。
-    `crates/agents-harness/src/cli.rs` のコメントは行番号が動き、人が読む形でもない。エージェントが読む文書（docs/package.md と、届ける文書の `harness <名前> -h` の名指し）は変えない。
+    `crates/agents-harness/src/cli.rs` のコメントは行番号が動き、人が読む形でもない。エージェントが読む文書（当時の docs/package.md と、届ける文書の `harness <名前> -h` の名指し）は変えない。
   - README.md の「文書」の一覧と AGENTS.md の目次（ユーザ向けの文書）から `docs/commands.md` を指す。目次には文書の見出し 2 つだけを置き、生成する節の見出しは並べない。`[docs.markup_exempt]` に理由つきで足す。配る文書 2 本（checks.md・documentation.md）の「人間向けの文書」の
     名指しにも足し、英語の訳と対応表を合わせた。
 - 理由と却下した案: 人が一覧で読む文書が無いと、説明の正本（`-h`）にも写し（`crates/agents-harness/src/cli.rs`）にも着けない人がいる。文書を手で書くと、`-h` を直すたびに古くなる
@@ -805,6 +807,17 @@ README・AGENTS.md の持ち方に関する決定を残す。検査の考え方�
   落ちる例と落ちない例の対で持つ。このマシンの、その派生リポジトリの 9 の clone で、`docs` の指摘は 0 件から 2 件（ADR 0202 と ADR 0311 の `adr-unmarked`）に増え、
   そのほかの clone は変わらず、`link-sweep` の出力も変わらない。
 - 出どころ: 2026-12-05。ユーザの決定（置き場と語）、Organizer（ファイル名の範囲）、Worker（測定）。
+- 追記（2026-12-29。docs/package.md から移したこのリポジトリ自身の決定の置き場の経緯）:
+  - 決定 — seed を配る clone かどうかの判定が在った間は、docs/package.md と Issue のコメントに書いた。
+  - 決定 — docs/package.md 自体は docs/ に置き、ハーネスの文書の置き場（src/agents_harness/docs/）には置かない。
+    docs/ は package の外で派生リポジトリへ届かないので、docs/package.md はこのリポジトリの目次だけから指される。
+  - 決定 — 写しの形の判定は消したので、以後は docs/ の下の ADR の置き場（`harness adr-next` が
+    採番する置き場）に書く。届ける文書の一覧には入れない。判定は manifest の読み手から消した（manifest に残るのは
+    seed の一覧だけ）。
+  - 理由 — 判定が在った間は、ADR の置き場が manifest の seed のパスで、このリポジトリに置くと seed を配る clone と
+    判定され、ほかの seed の不在で点検と文書の検査が落ちた。
+  - 却下した案 — 別の名前の置き場を新しく作る案。ADR の規約の検査と採番の道具は既定の置き場を前提に
+    していて、名前を変えると設定を 2 か所で足すことになる。
 
 # Markdown のコードフェンスと見出しの読み方は `crates/agents-harness/src/markdown.rs` の 1 か所に置く
 
