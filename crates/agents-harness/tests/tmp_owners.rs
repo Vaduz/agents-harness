@@ -82,6 +82,10 @@ fn owners_by_session_records() {
     let pid = live.0.id();
     // A process that is not claude, whose start time the record gets right: the reader must still call it dead.
     let other = Sleeper(Command::new("sleep").arg("60").spawn().unwrap());
+    // A second live session, so that the reading stays whole after the first one ends.
+    let keeper = Sleeper(spawn_retrying(&fake));
+    let keeper_pid = keeper.0.id();
+    let keeper_ticks = start_ticks(keeper_pid);
     let other_pid = other.0.id();
     let other_ticks = start_ticks(other_pid);
     let ticks = start_ticks(pid);
@@ -94,7 +98,7 @@ fn owners_by_session_records() {
     common::fake_bin(
         &bin_dir,
         "ps",
-        &format!("[ \"$1\" = -A ] && shift\nexec {real} -q {pid},{other_pid} \"$@\""),
+        &format!("[ \"$1\" = -A ] && shift\nexec {real} -q {pid},{other_pid},{keeper_pid} \"$@\""),
     );
     let path = format!("{}:/usr/bin:/bin", bin_dir.display());
     let sessions = ".claude/sessions";
@@ -131,6 +135,11 @@ fn owners_by_session_records() {
         &format!(
             r#"{{"pid": {other_pid}, "sessionId": "eeeeeeee-0000-other", "status": "busy", "procStart": "{other_ticks}"}}"#
         ),
+    );
+    write(
+        &scratch.path,
+        &format!("{sessions}/{keeper_pid}.json"),
+        &format!(r#"{{"pid": {keeper_pid}, "sessionId": "99999999-0000-keeper", "procStart": "{keeper_ticks}"}}"#),
     );
     // Records that cannot be read and records without a sessionId are skipped.
     write(&scratch.path, &format!("{sessions}/4.json"), "{not json");
@@ -225,6 +234,15 @@ fn the_claude_home_that_claude_config_dir_names_is_the_one_read() {
         &format!(
             r#"{{"pid": {pid}, "sessionId": "bbbbbbbb-0000-replaced", "status": "idle", "procStart": "{ticks}"}}"#
         ),
+    );
+    // A live session under `<HOME>/.claude` too, so that the reading of it is whole wherever the tests run.
+    let keeper = Sleeper(spawn_retrying(&fake));
+    let keeper_pid = keeper.0.id();
+    let keeper_ticks = start_ticks(keeper_pid);
+    write(
+        &scratch.path,
+        &format!(".claude/sessions/{keeper_pid}.json"),
+        &format!(r#"{{"pid": {keeper_pid}, "sessionId": "99999999-0000-keeper", "procStart": "{keeper_ticks}"}}"#),
     );
     write(
         &scratch.path,

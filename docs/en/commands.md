@@ -1614,8 +1614,13 @@ Output:
 - A directory whose owner has no record is shown as dead with "(no record)".
 - The directory of a running Codex session is shown as alive.
 - When the records of the sessions cannot be read, everything not found alive is shown as "unknown", and one line says what could not be read. That is when any of these holds:
-  no Claude home can be named, the sessions directory cannot be listed, ps failed, the record of a running claude cannot be read, or no running session is read although the command runs inside an agent session or a claude or codex of another HOME is running.
-  Outside an agent, with no agent running at all, the records are read. When only the last one holds, an owner that has a record and whose process is not running is shown as dead.
+  - No Claude home can be named.
+  - The sessions directory cannot be listed.
+  - ps failed.
+  - The record of a running claude cannot be read.
+  - No running session is read although the command runs inside an agent session.
+  - No running session is read although a claude or codex of another HOME is running.
+- Outside an agent, with no agent running at all, the records are read.
 - The last change is the time the conversation file of the owner was last written. For a name that is not of the claude- form, it is the time the directory changed. It gets old for a session that is waiting for input.
 - Do not change or delete the directory of a session that is alive. A person decides which directories to delete.
 

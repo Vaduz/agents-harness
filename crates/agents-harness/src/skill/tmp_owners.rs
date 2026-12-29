@@ -24,7 +24,6 @@ use std::path::{Path, PathBuf};
 use std::time::UNIX_EPOCH;
 
 use crate::msg;
-use crate::tmp_clean::core::reading::Gap;
 use crate::tmp_clean::io::owners::Reading;
 use crate::watch::core::ps::ProcInfo;
 use crate::watch::core::sessions::claude::AgentSessionRecord;
@@ -48,8 +47,13 @@ pub fn description() -> String {
 - 持ち主の記録が無いディレクトリは「終了している」と「(記録なし)」を表示する。
 - 動いている Codex のセッションのディレクトリは、生きていると表示する。
 - セッションの記録を読めないときは、生きていると分かったもの以外を「不明」と表示し、読めないものを 1 行で表示する。当たるのは、次のいずれかである。
-  Claude のホームが決まらない、sessions のディレクトリを一覧できない、ps が失敗した、動いている claude の記録を読めない、動いているセッションが 1 件も読めないのにエージェントのセッションの中で実行しているか別の HOME の claude か codex が動いている。
-  エージェントの外で実行して、動いているエージェントが 1 つも無いときは、読めている。最後の条件だけに当たるときは、記録があってそのプロセスが動いていない持ち主は「終了している」と表示する。
+  - Claude のホームが決まらない。
+  - sessions のディレクトリを一覧できない。
+  - ps が失敗した。
+  - 動いている claude の記録を読めない。
+  - 動いているセッションが 1 件も読めないのに、エージェントのセッションの中で実行している。
+  - 動いているセッションが 1 件も読めないのに、別の HOME の claude か codex が動いている。
+- エージェントの外で実行して、動いているエージェントが 1 つも無いときは、読めている。
 - 最終更新は、持ち主の会話のファイルを最後に書いた時刻。claude- の形でない名前は、ディレクトリの更新時刻。入力待ちのセッションは、時刻が古くなる。
 - 生きているセッションのディレクトリは、変更も削除もしない。削除するディレクトリは、人が決める。
 
@@ -182,14 +186,8 @@ fn describe(
         let owner = owner_of(&one.session_id, u32::try_from(one.pid).unwrap_or(0));
         return [name.clone(), alive(&one.status), seen, owner];
     }
-    // A record whose process is not running says by itself that the session ended. Where the only gap is that no running session is read, that still holds: a resumed copy of it under this `HOME` would be a running `claude` with
-    // no record, which is another gap. A name with no record has no such evidence.
-    let over = match &reading.gap {
-        None => true,
-        Some(Gap::NoneRead { .. } | Gap::OtherHome { .. }) => session.is_some(),
-        Some(_) => false,
-    };
-    let state = if over { dead() } else { unknown() };
+    // With a gap, a process that is not seen proves nothing: in a process namespace of its own (Codex's sandbox) a running session has a record and no process.
+    let state = if reading.gap.is_some() { unknown() } else { dead() };
     let owner = match session {
         Some(found) => owner_of(&found.record.session_id, found.record.pid),
         None => msg!("tmp_owners.no_record", "{prefix} (記録なし)", prefix = prefix),
@@ -263,6 +261,7 @@ pub fn main(args: &[String]) -> i32 {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::tmp_clean::core::reading::Gap;
 
     #[test]
     fn the_dead_state_is_not_empty() {
@@ -290,5 +289,25 @@ mod tests {
         reading.gap = Some(Gap::PsFailed);
         assert_eq!(state("claude-11111111-x", &reading), unknown());
         assert_eq!(state("claude-abcdef01-x", &reading), alive("busy"));
+    }
+
+    #[test]
+    fn a_record_whose_process_is_not_seen_says_dead_only_when_the_reading_is_whole() {
+        let record = crate::watch::core::sessions::claude::parse_agent_session(
+            r#"{"pid":7,"sessionId":"abcdef01-over","entrypoint":"cli"}"#,
+        )
+        .unwrap();
+        let sessions = HashMap::from([("abcdef01".to_string(), Session { record, alive: false })]);
+        let state = |gap: Option<Gap>| {
+            let reading = Reading {
+                running: Vec::new(),
+                gap,
+            };
+            describe(Path::new("claude-abcdef01-x"), &sessions, &reading, None)[1].clone()
+        };
+        // Passing: the reading is whole. Failing: nothing is read from inside a session, where the process of a running one may not be seen.
+        assert_eq!(state(None), dead());
+        let records = PathBuf::from("/h/.claude/sessions");
+        assert_eq!(state(Some(Gap::NoneRead { records })), unknown());
     }
 }
