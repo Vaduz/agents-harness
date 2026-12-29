@@ -132,7 +132,7 @@ package に入るもの（コマンドとフック・bootstrap・配布する文
   2 つ以上が使うかは、実際の呼び出し元で決める。
 - 直接実行するファイル（bootstrap・git のフック・skill に同梱したツール）は shebang と実行権限の両方を持ち、それ以外（コードと同梱のデータ）は
   どちらも持たない。食い違いは点検の T14 が確認する（このリポジトリの package とテストが対象）。
-- 意味空間を持たないモジュール（CLI のサブコマンドの対応表や起動係など）は、クレートの直下に置く。
+- 意味空間を持たないモジュール（CLI のサブコマンドの対応表や起動の処理など）は、クレートの直下に置く。
 - 対象の名前の例は、Rust の側が `agents/`（エージェントの設定）・`doc/`（文書）・`skill/`・`lint/`（追跡ファイルそのもの）、
   TypeScript の側が `code/`（ソースコード）・`deps/`（依存）。フックの本体は `hooks/` に置く。
 - Python の標準ライブラリのふるまいを仕様としてまねる実装は、次の 1 か所ずつに置く。別の場所にコピーすると、片方だけが仕様と合わなくなる。
@@ -256,14 +256,14 @@ src/agents_harness/bin/bootstrap translations
 
 - フックの本体は `crates/agents-harness/src/hooks/` にある。Stop の `message-wait` と `message-stop` の本体だけは
   `crates/agents-harness/src/message/cli/hook.rs` にある。各ファイルの役割は、ファイルの冒頭のコメントにある。
-- guard の入口は `crates/agents-harness/src/hooks/guard/mod.rs` の `evaluate` の 1 本で、判定は同じディレクトリの下の、意味空間ごとの
+- guard のエントリーポイントは `crates/agents-harness/src/hooks/guard/mod.rs` の `evaluate` の 1 本で、判定は同じディレクトリの下の、意味空間ごとの
   モジュールに置く。複数の判定が共有する形もモジュールに分ける（例: メモリの保存先とバージョンの固定が共有する、1 つのパスを守る判定は
   `protected`）。
-- どの規則がどの工程か（`AGENT_GUARD_OK=1` で外れるか、`ask` か `deny` か）は、`evaluate` と `evaluate_command` の呼び出し位置で定義する。
+- どの規則がどのステップか（`AGENT_GUARD_OK=1` で外れるか、`ask` か `deny` か）は、`evaluate` と `evaluate_command` の呼び出し位置で定義する。
   文章に書き写さない。`AGENT_GUARD_OK=1` の定数は `crates/agents-harness/src/hooks/guard/mod.rs` の `OVERRIDE_TOKEN`。
 - 拒否したコマンドが 2 つ以上の部分を持つときの「どの部分も実行されていない」は、`crates/agents-harness/src/hooks/guard/parts.rs` の 1 か所で足す。規則ごとの文面には
   書かない。
-- 走らせるコマンドの読みは、`crates/agents-harness/src/hooks/guard/common.rs` の `peel` の 1 か所にする。tmux のサーバとセッションを終了させる形の判定は、
+- 実行するコマンドの読みは、`crates/agents-harness/src/hooks/guard/common.rs` の `peel` の 1 か所にする。tmux のサーバとセッションを終了させる形の判定は、
   `crates/agents-harness/src/hooks/guard/tmux_server.rs` の冒頭の説明が定義する。
 - 判定のコードは、スクリプト名、パス、リポジトリ名を持たない。固有の値は `crates/agents-harness/src/hooks/guard/common.rs` の `Guard::cfg` 経由でだけ読む。
 - ハーネス自身が決める定数（バージョンの固定のディレクトリ `pin::CONF_D` のように、派生リポジトリによって変わらない値）は、判定が参照してよい。

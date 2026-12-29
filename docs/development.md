@@ -248,7 +248,7 @@ mise exec -- cargo test --test bootstrap
 - 拒否しない側のフックのテーブルテストも同じ場所にある（`hook_advisory`）。session-stop の行は、チェックに渡す対象（gitignore 済みの作業領域を
   渡さないこと）と、本物の失敗で通知することを確認する。通知を減らす変更をするときは、通知する側の確認と対で書く。
 - 作業ツリーの事実で分かれる規則（DB の持ち主の clone かどうか）は、テストを実行する作業ツリーでは固定できない（実行する clone によって期待値が
-  変わる）。`crates/agents-harness/tests/guard_table/mod.rs` の `OWNER` は、行ごとに仮のリポジトリを作り、持ち主の印を置くか置かないかを指定する。
+  変わる）。`crates/agents-harness/tests/guard_table/mod.rs` の `OWNER` は、行ごとに仮のリポジトリを作り、持ち主のマーカーを置くか置かないかを指定する。
 - bootstrap が返す deny の判定の形は、bootstrap の冒頭の説明が定義する。拒否する例と通す例は `crates/agents-harness/tests/bootstrap.rs` が対で持つ。
 
 ## guard の文面
