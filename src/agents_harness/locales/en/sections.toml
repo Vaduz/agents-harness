@@ -472,22 +472,22 @@ en_hash = "57ee58a82223"
 file = "src/agents_harness/docs/multi-agent.md"
 ja = "メッセージの内容と宛先"
 en = "content-and-recipients"
-ja_hash = "07b47aa50ceb"
-en_hash = "2c6a20ebef5f"
+ja_hash = "df72279bbf65"
+en_hash = "134bb95a127b"
 
 [[section]]
 file = "src/agents_harness/docs/multi-agent.md"
 ja = "返事と外部の状態を待つ"
 en = "waiting-for-replies-and-outside-state"
-ja_hash = "971cb552d2ed"
-en_hash = "9978a7fb3496"
+ja_hash = "701eec266925"
+en_hash = "7ffb87de69c1"
 
 [[section]]
 file = "src/agents_harness/docs/multi-agent.md"
 ja = "codex-とのメッセージ"
 en = "messages-with-codex"
-ja_hash = "b0caad648f68"
-en_hash = "7152be5b16b4"
+ja_hash = "5e9d01f7fd88"
+en_hash = "c81dd8c6aa98"
 
 [[section]]
 file = "src/agents_harness/docs/multi-agent.md"

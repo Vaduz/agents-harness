@@ -293,52 +293,66 @@ databases, settings that affect the whole machine (such as crontab) and outward-
 
 ## Content and recipients
 
-- The language of messages: messages between agents are written in the language of the setting `[language] message` (the default is English). When a message arrives in another language, read it as it is, and reply in the language of the setting (→
-  [Filling in the settings / The language of the messages between agents is decided by the settings](./configuration.md#the-language-of-the-messages-between-agents-is-decided-by-the-settings)).
-- From the Organizer to a Worker: the Issue number and the conditions for starting (`harness tasks assign`). The
-  conditions for starting are the Issues that should be merged first and the boundaries of the scope.
-- From a Worker to the Organizer: the completion report (`harness tasks report`). The commits and the Issue number,
-  and the checks that were run and their results.
-- Confirm the recipient's name in the list of sessions before sending. Names can change at every start.
-- When there are 2 sessions with the same name (such as a session on this machine and a Remote Control row side
-  by side), a SendMessage with only the name does not arrive. Send it with the `[ref]` shown in the ListAgents row
-  appended to the name (measured 2026-09-28; Claude Code 2.1.283). When a message sent with only the name gets no reply, do not conclude that the other side is not running.
-- The Organizer reads `harness sessions --json` as a supplement to ListAgents. Codex sessions that ListAgents does
-  not list (→ [Starting and managing sessions / Codex panes](./sessions.md#codex-panes)) and hand-started sessions without a role also appear
-  in it as running on this machine. The destination to send to is still the ListAgents row, and
-  `harness sessions` is read only to confirm which sessions are running.
+The language of messages is decided as follows.
 
-A request at a fixed time (`harness schedule`) is delivered by the watch to the Organizer as a message from `harness` (→ [Filling in the settings / The settings of the dashboard are written in the [watch] section](./configuration.md#the-settings-of-the-dashboard-are-written-in-the-watch-section)). A text whose first line says it is a request of the repository's settings that the owner approved is treated as the request of a schedule that the user approved, and not as an instruction of the user.
+- Messages between agents are written in the language of the setting `[language] message`. The default is English.
+- When a message arrives in another language, read it as it is, and reply in the language of the setting (→
+  [Filling in the settings / The language of the messages between agents is decided by the settings](./configuration.md#the-language-of-the-messages-between-agents-is-decided-by-the-settings)).
+
+The roles send each other the following.
+
+- From the Organizer to a Worker: the Issue number and the conditions for starting (`harness tasks assign`). The
+  conditions for starting are the Issues that should be in the default branch first and the boundaries of the scope.
+- From a Worker to the Organizer: the completion report (`harness tasks report`), with the commits and the Issue
+  number, and the checks that were run and their results.
+
+Specify the recipient of a SendMessage as follows.
+
+- Before sending, confirm the recipient's name in the list of sessions. Names can change at every start.
+- When there are 2 sessions with the same name (such as a session on this machine and a Remote Control row side by
+  side), a SendMessage with only the name does not arrive. Send it with the `[ref]` shown in the ListAgents row
+  appended to the name (measured 2026-09-28; Claude Code 2.1.283).
+- When a message sent with only the name gets no reply, do not conclude that the other side is not running.
+- The Organizer reads `harness sessions --json` as a supplement to ListAgents. Codex sessions that ListAgents does not
+  list (→ [Starting and managing sessions / Codex panes](./sessions.md#codex-panes)) and sessions that were started by
+  hand without a role also appear in it as running on this machine.
+- Use the name in the ListAgents row as the destination of a SendMessage. Use `harness sessions` only to confirm which
+  sessions are running.
+
+Requests at a fixed time are handled as follows.
+
+- The watch sends a request of `harness schedule` to the Organizer as a message from `harness` (→
+  [Filling in the settings / The settings of the dashboard are written in the [watch] section](./configuration.md#the-settings-of-the-dashboard-are-written-in-the-watch-section)).
+- A text whose first line says it is a request of the repository's settings that the owner approved is treated as the
+  request of a schedule that the user approved, and not as an instruction of the user.
 
 ## Waiting for replies and outside state
 
-- Do not poll to wait. Receive the notification that the other side has become free. Polling consumes the other
-  side's turns, and one's own session keeps running the whole time it waits.
-- When a Worker is waiting for a signal and the waiting condition is external state (an Issue, a Release, or CI in
-  another repository, and so on), the Organizer reads and checks it by itself at intervals of no more than 1 hour,
-  and tells the Worker the result and the expected time. Relying only on reports from the other side (such as the
-  Organizer of another repository) stops work for hours at the other side's convenience. Reading external state is
-  something one can do by oneself and does not consume the other side's turns, so it is not the polling above.
+- Do not poll to wait. Learn from a notification that the other side has become idle. Polling consumes the other side's
+  turns, and your own session keeps running the whole time it waits.
+- When a Worker is waiting for a signal and the condition is external state (an Issue, a Release or CI in another
+  repository, and so on), the Organizer reads it by itself at intervals of no more than 1 hour, and tells the Worker
+  the result and the expected time.
+- Do not rely only on reports from the other side (such as the Organizer of another repository). Work stops for hours
+  at the other side's convenience.
+- Reading external state does not consume the other side's turns, so it is not the polling above.
 
 ## Messages with Codex
 
-- When the other side or oneself is a Codex session (a Codex pane is not in ListAgents, and SendMessage does not
-  reach it), send with `harness message`. `harness message send --to <target>` writes the body to a store shared by
-  every clone of the machine, and only when the target is idle types one fixed line into the target's pane that
-  holds only the message id and the sender. The body is not typed. The receiver reads it with
-  `harness message read <id>`, and replies with `harness message send --to <sender> --reply-to <id>`. The target can be
-  written as `organizer`, `worker:<number>`, the first 8 or more characters of a conversation id, the canonical
-  identifier (`identifier` in `harness sessions --json`) or a pane id. A pane whose target is not idle (busy, waiting,
-  shell, state unknown), is in copy mode, or had a key pressed by a person a moment ago gets nothing typed, and the
-  message is held. A held message is notified later by a Stop hook of the target: `harness hook message-wait` for
-  Claude (wired as `asyncRewake`) and `harness hook message-stop` for Codex (wired as `async`).
-  - The notice of a held message reaches Claude at once while idle, within the running turn while busy, and after the dialog is closed while an AskUserQuestion dialog is open. A `send` to a Claude for which `message-wait` is waiting types nothing into the pane and only writes the message as pending.
-  - In a non-interactive run (`claude -p`), a message that arrives during the run adds a turn and can change the text output.
-  - For Codex, at the end of a turn `message-stop` delivers the session's own outbox and types the notice line for what is pending for it into its own pane.
-  Rather than writing the body on the command line, hand it as a file written with Write through `--body-file`, or on
-  standard input. Between Claude sessions keep using SendMessage as before (it reaches a busy side in order, and shows
-  the receiver that the text is not the user's). Inside Codex's sandbox the target can be neither resolved nor
-  notified, so `send` leaves one entry in the outbox and ends. For usage, see `harness message --help`.
+Choose the means as follows.
+
+- When you or the other side is a Codex session, send with `harness message`. A Codex pane is not in ListAgents, and
+  SendMessage does not reach it.
+- Between Claude sessions, send with SendMessage. SendMessage reaches a busy side in order, and the receiver can tell
+  that the text was not typed by the user.
+
+Use `harness message` as follows. How to write the target, the conditions of notifying and holding, and the behaviour
+inside Codex's sandbox are in `harness message --help`.
+
+- Rather than writing the body on the command line, hand it as a file written with Write through `--body-file`, or on
+  standard input.
+- The receiver reads the id in the notice with `harness message read <id>`, and replies with
+  `harness message send --to <sender> --reply-to <id>`.
 
 # Writing an Issue
 

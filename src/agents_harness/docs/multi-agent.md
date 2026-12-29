@@ -223,45 +223,50 @@ watch がディスクの空きが少ないと知らせたとき（→
 
 ## メッセージの内容と宛先
 
-- メッセージの言語 — エージェントの間のメッセージは、設定 `[language] message` の言語（既定は英語）で書く。別の言語のメッセージが届いても、そのまま読み、返すときは設定の言語で書く（→
-  [設定を埋める / エージェントの間のメッセージの言語は設定で決める](./configuration.md#エージェントの間のメッセージの言語は設定で決める)）。
-- Organizer から Worker へ — Issue 番号と着手条件（`harness tasks assign`）。着手条件は、先に入っていてほしい Issue と、
-  範囲の線引き。
-- Worker から Organizer へ — 完了報告（`harness tasks report`）。commit と Issue の番号、回した検査とその結果。
-- 相手の名前はセッションの一覧で確認してから送る。名前は起動のたびに変わりうる。
-- 同じ名前のセッションが 2 つあるとき（このマシンのセッションと Remote Control の行が並ぶなど）は、名前
-  だけの SendMessage は届かない。ListAgents の行が示す `[ref]` を名前の後ろに付けて送る（2026-09-28 の実測。Claude Code 2.1.283）。名前だけで送って返事が無くても、相手が動いていないとは判断しない。
-- Organizer は、ListAgents の補いに `harness sessions --json` を読む。ListAgents に載らない Codex のセッション（→
-  [セッションの起動と管理 / Codex のペイン](./sessions.md#codex-のペイン)）や、役割の付かない手で開始したセッションも、このマシンで動いているものとして並ぶ。宛先に使うのは
-  これまでどおり ListAgents の行で、`harness sessions` は動いているセッションを確認するために読むだけにする。
+メッセージの言語は次のように決まる。
 
-決まった時刻の依頼（`harness schedule`）は、watch が送り主 `harness` のメッセージで Organizer に届ける（→ [設定を埋める / dashboard の設定は [watch] の節に書く](./configuration.md#dashboard-の設定は-watch-の節に書く)）。頭の 1 行が「リポジトリの設定の予定で、持ち主が承認した」と言う文は、ユーザの指示ではなく、ユーザが承認した予定の依頼として扱う。
+- エージェントの間のメッセージは、設定 `[language] message` の言語で書く。既定は英語である。
+- 別の言語のメッセージが届いても、そのまま読み、返信は設定の言語で書く（→
+  [設定を埋める / エージェントの間のメッセージの言語は設定で決める](./configuration.md#エージェントの間のメッセージの言語は設定で決める)）。
+
+役割の間で送る内容は次のとおり。
+
+- Organizer から Worker へは、Issue 番号と着手条件を送る（`harness tasks assign`）。着手条件は、先に既定のブランチに入っていてほしい Issue と、範囲の線引きである。
+- Worker から Organizer へは、完了報告を送る（`harness tasks report`）。commit と Issue の番号、実行したチェックとその結果を書く。
+
+SendMessage の宛先は次のように指定する。
+
+- 送る前に、相手の名前をセッションの一覧で確認する。名前は起動のたびに変わることがある。
+- 同じ名前のセッションが 2 つあるとき（このマシンのセッションと Remote Control の行が並ぶ場合など）は、名前だけを指定した SendMessage は届かない。ListAgents の行が表示する `[ref]` を名前の後ろに付けて送る（2026-09-28 の実測。Claude Code 2.1.283）。
+- 名前だけで送って返事が無くても、相手が動いていないとは判断しない。
+- Organizer は、ListAgents の補足として `harness sessions --json` を読む。ListAgents に載らない Codex のセッション（→
+  [セッションの起動と管理 / Codex のペイン](./sessions.md#codex-のペイン)）と、役割を持たずに手動で開始したセッションも、このマシンで動いているものとして表示される。
+- SendMessage の宛先には、ListAgents の行の名前を使う。`harness sessions` は、動いているセッションの確認にだけ使う。
+
+定刻の依頼は次のように扱う。
+
+- `harness schedule` の依頼は、watch が送り主 `harness` のメッセージで Organizer に送る（→
+  [設定を埋める / dashboard の設定は [watch] の節に書く](./configuration.md#dashboard-の設定は-watch-の節に書く)）。
+- 先頭の行が「リポジトリの設定の予定で、持ち主が承認した」と述べている文は、ユーザの指示ではなく、ユーザが承認した予定の依頼として扱う。
 
 ## 返事と外部の状態を待つ
 
-- 待つためのポーリングをしない。相手が空いたことは通知で受け取る。ポーリングは相手のターンを
-  消費するうえ、待っている間ずっと自分のセッションが動き続ける。
-- Worker が合図を待っていて、待ち条件が外部の状態（他のリポジトリの Issue・Release・CI など）なら、Organizer が
-  1 時間を超えない間隔で自分で読み取って確認、結果と見込みの時刻を Worker に伝える。相手（他のリポジトリの
-  Organizer など）の報告だけに頼ると、相手の都合で何時間も停止する。外部の状態の読み取りは自分でできて、相手のターンを消費しないので、上の
-  ポーリングには当たらない。
+- 待つためのポーリングをしない。相手が idle になったことは、通知で受け取る。ポーリングは相手のターンを消費し、待つ間ずっと自分のセッションが動き続ける。
+- Worker が合図を待っていて、その条件が外部の状態（他のリポジトリの Issue・Release・CI など）のときは、Organizer が 1 時間を超えない間隔で自分で読み取り、結果と見込みの時刻を Worker に伝える。
+- 相手（他のリポジトリの Organizer など）の報告だけに頼らない。相手の都合で、何時間も作業が停止する。
+- 外部の状態の読み取りは、相手のターンを消費しないので、上のポーリングに該当しない。
 
 ## Codex とのメッセージ
 
-- 相手か自分が Codex のセッションのとき（Codex のペインは ListAgents に載らず、SendMessage は届かない）は、
-  `harness message` で送る。`harness message send --to <宛先>` が本文を、マシンの全 clone で共有する置き場に書き、宛先が
-  idle のときだけ、宛先のペインへ、メッセージの id と送り手だけを含む決まった 1 行を打つ。本文は打たない。受け手は
-  その id を `harness message read <id>` で読み、返信は `harness message send --to <送り手> --reply-to <id>` で送る。
-  宛先は `organizer`・`worker:<番号>`・会話の id の先頭 8 桁以上・正規の識別子（`harness sessions --json` の
-  `identifier`）・ペイン id で書ける。宛先が idle でない（busy・waiting・shell・状態が分からない）・コピーモード・人が
-  直近にキーを押したペインは、何も打たずにメッセージを保留にする。保留したメッセージは、宛先の Stop の hook が後で通知する:
-  Claude には `harness hook message-wait`（配線は `asyncRewake`）、Codex には `harness hook message-stop`（配線は `async`）。
-  - 保留したメッセージの通知は、Claude には、idle の間はその場で、busy の間は進行中のターンの中で届き、AskUserQuestion のダイアログを開いている間は閉じた後に届く。`message-wait` が待っている Claude への `send` は、ペインに何も打たず、保留だけを書く。
-  - 非対話の実行（`claude -p`）では、実行の間に届いたメッセージがターンを 1 つ増やし、テキストの出力が変わることがある。
-  - Codex には、ターンの終わりに、`message-stop` が自分の送り箱を届け、自分宛ての保留の通知の 1 行を自分のペインへ打つ。
-  本文はコマンド行に書くより、Write で書いたファイルを `--body-file` で渡すか、標準入力で渡す。Claude 同士は今までどおり
-  SendMessage を使う（busy の相手にも順番に届き、受け手にユーザの文でないことを示すため）。Codex の sandbox の中では、
-  宛先を解決も通知もできないので、`send` は送り箱に 1 件残して終わる。使い方は `harness message --help`。
+使う手段は次のように選ぶ。
+
+- 自分か相手が Codex のセッションのときは、`harness message` で送る。Codex のペインは ListAgents に載らず、SendMessage は届かない。
+- Claude 同士は SendMessage で送る。SendMessage は busy の相手にも順番に届き、受け手には、ユーザが入力した文でないことが分かる。
+
+`harness message` は次のように使う。宛先の書き方、通知と保留の条件、Codex の sandbox の中のふるまいは、`harness message --help` にある。
+
+- 本文は、コマンドの行に書くより、Write で書いたファイルを `--body-file` で渡すか、標準入力で渡す。
+- 受け手は、通知にある id を `harness message read <id>` で読み、`harness message send --to <送り手> --reply-to <id>` で返信する。
 
 # Issue の書き方
 
