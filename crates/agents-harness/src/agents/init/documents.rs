@@ -154,7 +154,7 @@ fn ways_out(found: &Found, settings: &str) -> Vec<String> {
     }
     lines.push(msg!(
         "init.way_all",
-        "文書の確認を全部やめる: harness config set docs.enabled false（docs・markup・claims・drift の 4 つのチェックが止まる）"
+        "文書の確認を全部やめる: harness config set docs.enabled false（docs・markup・terms・claims・drift の 5 つのチェックが止まる）"
     ));
     lines
 }
@@ -234,7 +234,10 @@ mod tests {
         // The directory form names only the table of what was found.
         assert!(text.contains("[docs.markup_exempt_dirs]"), "{text}");
         assert!(!text.contains("[docs.exempt_dirs]"), "{text}");
-        assert!(lines.last().expect("last").contains("docs.enabled false"), "{lines:?}");
+        let all = lines.last().expect("last");
+        assert!(all.contains("docs.enabled false"), "{lines:?}");
+        // Every command that reads the switch is named.
+        assert!(all.contains("docs・markup・terms・claims・drift"), "{lines:?}");
 
         let target = item(&found(&[(Kind::MissingTarget, "docs/m.md")], &[]), &[], "").expect("item");
         let text = target.join("\n");

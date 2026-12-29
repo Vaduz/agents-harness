@@ -158,7 +158,7 @@ pub fn main(args: &[String]) -> i32 {
     common::reset();
     let values = common::settings();
     if !config::typed::truthy(&values, "ENABLED") {
-        println!("{}", list::disabled_text());
+        println!("{}", common::nothing_checked_text());
         return 0;
     }
     let report = collect(&values, &targets(args));

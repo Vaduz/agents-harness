@@ -3477,7 +3477,7 @@ source = "176480465823"
 one = ", {count} file with a non-UTF-8 name not checked"
 other = ", {count} files with non-UTF-8 names not checked"
 
-[claims.disabled]
+[doc.nothing_checked]
 source = "c05ba08d199c"
 text = "[docs] enabled = false, so nothing is checked"
 
@@ -12582,8 +12582,8 @@ source = "1248b6f77b34"
 text = "links without a heading: harness config set docs.require_anchor false (links without a heading pass)"
 
 [init.way_all]
-source = "af326fb7c226"
-text = "stop all the document checks: harness config set docs.enabled false (turns off docs, markup, claims and drift)"
+source = "d305a3daee54"
+text = "stop all the document checks: harness config set docs.enabled false (turns off docs, markup, terms, claims and drift)"
 
 [init.documents_head]
 source = "558244db1a1c"

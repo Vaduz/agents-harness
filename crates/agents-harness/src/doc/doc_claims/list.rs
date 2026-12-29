@@ -28,11 +28,6 @@ fn field(row: &Json, key: &str) -> String {
     }
 }
 
-/// One line for when the periodic review is turned off in the settings.
-pub(super) fn disabled_text() -> String {
-    msg!("claims.disabled", "[docs] enabled = false なので、何もチェックしない")
-}
-
 /// The note that `--json` writes to standard error: it only lists, and does not stop the commit.
 pub(super) fn json_note() -> String {
     msg!(
