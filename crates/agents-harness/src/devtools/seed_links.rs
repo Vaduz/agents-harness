@@ -75,9 +75,14 @@ pub fn problems(code: &str, tree: &BTreeMap<String, String>, seeds: &[String]) -
 /// one is delivered.
 pub const DOCS_FROM: &str = "docs/";
 
+/// The depth of the headings of the delivered documents that the seed's index must point to: level 1 only, so that
+/// the index does not grow with the headings below (→ docs/decisions/docs-checks.md#agentsmd-の目次には大見出しだけを載せる). This is
+/// not the default of `[docs] index_heading_depth`, which covers the documents that a derived repository writes itself.
+const INDEX_DEPTH: usize = 1;
+
 /// Index coverage of the seed (→ docs/decisions/template.md#seed-の目次は届ける文書の見出しを網羅する). Applies, to the built clone, the same rule as the harness
-/// repository's own index coverage (it checks the headings of `.md` files directly under `[docs] roots`, down to depth
-/// `[docs] index_heading_depth`, against the index links' (file, heading) pairs; `check_index_coverage` in
+/// repository's own index coverage (it checks the headings of `.md` files directly under `[docs] roots`, down to
+/// `INDEX_DEPTH`, against the index links' (file, heading) pairs; `check_index_coverage` in
 /// crates/agents-harness/src/doc/check_docs/links/index.rs). `index` is the seed of the index, and `roots` are the locations
 /// of the delivered documents (derived-repository paths; trailing `/`). The derived repository's document check (C21 of
 /// doctor) has no location of delivered documents in its default roots, so it does not detect gaps in the seed's index.
@@ -88,7 +93,6 @@ pub fn index_problems(
     tree: &BTreeMap<String, String>,
     index: &str,
     roots: &[String],
-    depth: usize,
 ) -> Option<(Vec<String>, usize)> {
     let body = tree.get(index)?;
     let pointed: BTreeSet<(String, String)> = links_of(index, body)
@@ -105,7 +109,7 @@ pub fn index_problems(
         if !direct || !rel.ends_with(".md") {
             continue;
         }
-        for (_, title, anchor) in slug::heading_entries(body, depth) {
+        for (_, title, anchor) in slug::heading_entries(body, INDEX_DEPTH) {
             count += 1;
             if !pointed.contains(&(rel.clone(), anchor.clone())) {
                 out.push(format!(
@@ -274,15 +278,15 @@ mod tests {
 
     fn coverage(files: &[(&str, &str)]) -> Option<(Vec<String>, usize)> {
         let roots = [".agents/harness/docs/".to_string()];
-        index_problems("ja", &tree(files), "AGENTS.md", &roots, 2)
+        index_problems("ja", &tree(files), "AGENTS.md", &roots)
     }
 
     #[test]
     fn index_covers_delivered_doc_headings() {
-        // Passing example: the index points to all headings down to depth 2 of the delivered documents by (file,
-        // heading). Headings of depth 3, inside fences, directories below the location, and documents outside the
+        // Passing example: the index points to all level-1 headings of the delivered documents by (file, heading).
+        // Headings of level 2 and below, inside fences, directories below the location, and documents outside the
         // location are not counted. Labels are not checked.
-        let doc = "# 頭\n\n## 次の節\n\n### 深い節\n\n```\n# フェンスの中\n```\n";
+        let doc = "# 頭\n\n## 深い節\n\n# 次の節\n\n```\n# フェンスの中\n```\n";
         let agents = "# 目次\n\n（→ [x](./.agents/harness/docs/x.md#頭)）\n\n- [別のラベル](./.agents/harness/docs/x.md#次の節)\n";
         let files = [
             (".agents/harness/docs/x.md", doc),
@@ -291,9 +295,13 @@ mod tests {
             ("AGENTS.md", agents),
         ];
         assert_eq!(coverage(&files), Some((Vec::new(), 2)));
-        // Failing example: adding `##` to a delivered document shows up as a heading missing from the index. Adding it
+        // Passing example: adding `##` to a delivered document asks for no row.
+        let deeper = format!("{doc}\n## 足した深い節\n");
+        let files = [(".agents/harness/docs/x.md", deeper.as_str()), ("AGENTS.md", agents)];
+        assert_eq!(coverage(&files), Some((Vec::new(), 2)));
+        // Failing example: adding `#` to a delivered document shows up as a heading missing from the index. Adding it
         // to the index makes it pass.
-        let grown = format!("{doc}\n## 足した節\n");
+        let grown = format!("{doc}\n# 足した節\n");
         let files = [(".agents/harness/docs/x.md", grown.as_str()), ("AGENTS.md", agents)];
         assert_eq!(
             coverage(&files),

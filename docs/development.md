@@ -240,13 +240,18 @@ mise が無いマシンでは、`rust` の lane は実行していないこと�
 
 ## 設定に節を追加する
 
-設定ファイル（`.config/agent-harness.toml`）に節を追加するときは、次の変更を同じ commit に入れる。
+設定ファイル（`.config/agent-harness.toml`）に節かキーを追加するときは、次の変更を同じ commit に入れる。
 
 1. `crates/agents-harness/src/config/defaults.rs` の `section_defaults`。点検の「harness が知らないキーが無い」の判定もここを読む。キーが入れ子の
    節は、`crates/agents-harness/src/config/paths.rs` の対応表にも追加する。
 2. 設定のテンプレートの seed（`src/agents_harness/template/.config/agent-harness.toml.seed`。全行がコメント）。
 3. 英訳（`src/agents_harness/locales/en/`）。
 4. テンプレートは seed なので、[seed を直す](#seed-を直す)の手順でマニフェストを更新する。更新していないと `template-ledger --check` が commit を止める。
+
+コードの既定値のキーは、日本語と英語の両方のテンプレートの seed に、そのキーの表のコメントの行（表のキーは節の見出し）を持つ。
+無いと、`rust` の lane のテスト（`crates/agents-harness/src/config/commented.rs`）が、言語とキーを示して commit を止める。このテストと点検の T09 は
+同じ読み取りの処理を使う。キーを意図してテンプレートに書かないときは、同じファイルの `LEFT_OUT` にキーと理由を書く。要らなくなった
+`LEFT_OUT` の行は、同じテストが止める。
 
 ## root で実行するマシンと CI
 
@@ -304,11 +309,11 @@ src/agents_harness/bin/bootstrap translations --check
 
 訳と対応表の食い違いは、`check --harness` の `docs` の lane の `translations` のステップが、文書だけの commit でも止める。
 
-見出しを追加または変更したときは、次も行う。
+`#` の見出しを追加または変更したときは、次も行う（`##` 以下の見出しは目次に載せない）。
 
 - このリポジトリの `AGENTS.md` の目次に反映する。
 - seed の目次（`AGENTS.md.seed`。原文と、訳がある言語の訳）にも反映し、[seed を直す](#seed-を直す)の手順を実行する。`template-ledger --check` は、seed の
-  リンクが切れているときと、seed の目次が配布する文書の見出しを網羅していないときに、文書だけの commit でも止める（→
+  リンクが切れているときと、seed の目次が配布する文書の `#` の見出しを網羅していないときに、文書だけの commit でも止める（→
   [docs/decisions/template.md / seed の目次は届ける文書の見出しを網羅する](./decisions/template.md#seed-の目次は届ける文書の見出しを網羅する)）。
 
 ## seed を直す

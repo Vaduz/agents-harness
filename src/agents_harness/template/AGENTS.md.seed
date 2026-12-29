@@ -97,8 +97,6 @@ README.md と、そこから案内する文書だけで、本ファイルを含�
 
 - [「配置されている」と「動く」を分けて返す](./.agents/harness/docs/checks.md#配置されていると動くを分けて返す)
 - [欄の値と項目の状態](./.agents/harness/docs/checks.md#欄の値と項目の状態)
-- [欄の値](./.agents/harness/docs/checks.md#欄の値)
-- [項目の状態](./.agents/harness/docs/checks.md#項目の状態)
 - [点検が自分で壊れない形](./.agents/harness/docs/checks.md#点検が自分で壊れない形)
 - [判定表は落ちる例と落ちない例を対で持つ](./.agents/harness/docs/checks.md#判定表は落ちる例と落ちない例を対で持つ)
 - [止めるかどうか](./.agents/harness/docs/checks.md#止めるかどうか)
@@ -107,8 +105,6 @@ README.md と、そこから案内する文書だけで、本ファイルを含�
 - [commit 前の検査は言語を知らない](./.agents/harness/docs/checks.md#commit-前の検査は言語を知らない)
 - [点検の回し方](./.agents/harness/docs/checks.md#点検の回し方)
 - [ホストを動かして確認する項目は --with-ai を付けたときだけ回す](./.agents/harness/docs/checks.md#ホストを動かして確認する項目は---with-ai-を付けたときだけ回す)
-- [フラグを付けないとき](./.agents/harness/docs/checks.md#フラグを付けないとき)
-- [フラグを付けたとき](./.agents/harness/docs/checks.md#フラグを付けたとき)
 
 ## 言語ガード
 

@@ -165,6 +165,13 @@ package 化の全体の形・ロードマップ・配置・Rust の実行ファ�
     「Continue without trusting」では hook が動かない）。Review からこの hook だけを信頼し、モデルに `git add -A --dry-run` を 1 回だけ打たせると、「Blocked by hook」で guard の deny の理由が出た（bootstrap の開発用の分岐から guard が起動した。モデルの発言は 1 回）。
 - 追補（bootstrap と harness の分担）: bootstrap にバージョンの文字列を持たせない（2026-09-30）のは、bootstrap は sync が中身で一致させる届けるファイルで、バージョンの文字列で追う必要が無いため。doctor は届けた bootstrap と同梱の bootstrap の中身が一致することを見て、release-check は Cargo.toml の version と tag を照合する。
   SessionStart の知らせは、Organizer が 2026-09-30 に、起動している実行ファイルと固定の置き場が違うときの 1 行だけと決めた。同時の導入は mise の置き場の錠に任せるが、github backend の同時の導入は測っていない。
+- 追補（2026-12-29。Organizer の判断）: 上の「MISE_OFFLINE は bootstrap に付けず」に例外を 1 つ置く。`hook guard` がバージョンを付けて呼ぶ
+  `mise where` にだけ `MISE_OFFLINE=1` を付ける（固定の tag の `v` を外すことと、比べた状態は
+  [guard を起動できないときは bootstrap が deny を返し、導入のコマンドだけを通す](./hooks.md#guard-を起動できないときは-bootstrap-が-deny-を返し導入のコマンドだけを通す)）。
+  入っていないバージョンの `mise where` は、応答の無いネットワーク（接続を受けて応答しないプロキシ、data が空の隔離した mise、mise 2026.10.17）で
+  1 回 6.0 秒かかり（`MISE_NO_CONFIG=1` でも同じ）、2 回引く guard は timeout の 10 秒を超えて打ち切られ、呼び出しが通っていた。変数を付けると
+  9 ミリ秒で「入っていない」と答えた。上の理由（ネットワークの無いマシンで付けると 10.4 秒待つ）は当時の backend の導入の測定で、guard は
+  インストールしないので、この引き方には当たらない。
 - 追記（2026-12-29。docs/distribution.md から移した事実）: npm の scripts（package.fragment.json の `check:*`）と CI の工程も、hook と同じく
   bootstrap をパスで呼ぶのは、Organizer の判断（2026-09-30）である。
 

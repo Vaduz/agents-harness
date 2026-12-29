@@ -152,6 +152,8 @@ watch は 2 種類の記録を残します。
 | ディスクの空きが少ない | 空きが全体の 10% 未満 | 1 時間に 1 通まで | `disk = false` |
 | 決まった時刻の依頼 | `[[schedule.items]]` に書いた時刻 | 時刻ごとに 1 回 | `schedule = false` |
 
+担当の Worker の idle の時間は、idle になった時と、担当の段階が始まった時の、遅い方から数えます。担当を伝えるメッセージが保留の間は、この通知を送りません。
+
 ディスクの空きの通知は、次のように動きます。
 
 - 送り先は、watch を起動した clone のリポジトリの Organizer です。同じディスクを使う別のリポジトリの Organizer には、そのリポジトリで watch を動かしていなければ届きません。
@@ -234,7 +236,7 @@ tailscale serve reset                                                       # �
 
 `harness watch` は、インストール済みの CLI（`claude`、`codex`）より古いバージョンで動いているセッションを再起動します。CLI を更新した後のセッションがこれに当たります。会話は続きます。この機能は既定で有効です。
 
-CLI の更新も、既定で watch が行います。インストール済みの CLI が最新の Release より古いと、Release ごとに 1 回、`claude update` や `codex update` を実行します。`[watch] tools_auto_update = false` で止まります。
+CLI の更新も、既定で watch が行います。インストール済みの CLI が最新の Release より古いと、`claude update` や `codex update` を実行します。起動している watch ごとに、最新の Release と更新前のバージョンの組み合わせにつき 1 回です。`[watch] tools_auto_update = false` で止まります。
 
 ## 再起動する条件
 
@@ -461,12 +463,12 @@ pull の結果を確認したり、一部の処理を省いたりするには、
 | Codex の使用量（手元の `codex app-server`） | 1 分に 1 回まで | `quota = false` |
 | ステータスページ | 1 分に 1 回まで | `services = false` |
 | GitHub の最新の Release（`api.github.com`） | 10 分に 1 回まで | `tools = false` |
-| CLI の更新（`claude update`、`codex update`） | Release ごとに 1 回 | `tools_auto_update = false` |
+| CLI の更新（`claude update`、`codex update`） | 起動している watch ごとに、Release と更新前のバージョンの組み合わせにつき 1 回 | `tools_auto_update = false` |
 | クォータのウィンドウを開ける送信 | 下を参照 | 既定で無効 |
 
 - `quota = false` でも、ウィンドウを開ける送信を有効にしていれば、判断に必要なのでクォータを読みます。
 - `git fetch` は `pull_remote`（書かなければ origin の `pull_branch`）に実行し、remote-tracking の ref だけを更新します。ワーキングツリーは変更しません。認証の入力を求めない形（`GIT_TERMINAL_PROMPT=0`）で実行するので、認証の入力が必要な remote では失敗がイベントログに出ます。`--once` も 1 回実行します。merge、install、afterPull は手元のコマンドを実行するだけで、watch は接続を開きません。
-- Claude の使用量は、マシンのほかのプログラムが書いたキャッシュが新しければ、リクエストを送りません。キャッシュは一時ディレクトリの `<アプリ名>-cache` です。自分のディレクトリでなければ使わず、理由をイベントログに 1 回表示します。自分のディレクトリに group とほかのユーザの書き込みの権限があれば、外してから使います。
+- Claude の使用量は、watch かマシンのほかのプログラムが 30 分以内に書いたキャッシュがあれば、リクエストを送りません。キャッシュは一時ディレクトリの `<アプリ名>-cache` です。自分のディレクトリでなければ使わず、理由をイベントログに 1 回表示します。自分のディレクトリに group とほかのユーザの書き込みの権限があれば、外してから使います。
 - Codex の使用量は、手元で `codex app-server` を起動して取得します。watch はネットワークに接続しません。
 - GitHub の Release の取得結果と待ち時間は、ユーザごとに 1 つのキャッシュ（一時ディレクトリの `agents-harness-<uid>/releases`）に保存し、`harness doctor` の T15 と共有します。
 - CLI の更新は手元のコマンドを実行するだけで、watch は接続を開きません。`--once` は更新しません。
@@ -483,13 +485,16 @@ pull の結果を確認したり、一部の処理を省いたりするには、
 - プランのメッセージを 1 通使うので、既定で無効です。
 - 有効にするのは、`[watch]` の `quota_session` で始まるキー、または、それらを 1 つも書いていないときの `--quota-session` と `--quota-session-at` です。
 - `--once` は送りません。
+- 送信の指定が読めないとき（時刻の書き方の誤りなど）は、`harness watch` は理由を表示して起動しません。
 - クォータを読めて、その中に 5 時間のウィンドウが無い CLI には、どの方法でも送りません。開けるウィンドウが無いためです。プランによっては、5 時間のウィンドウがありません。サービスの行の下は `session: off（5h のウィンドウ無し）` になり、理由をイベントログに 1 回表示します。
 - クォータを読めないときは、ウィンドウが無いとは判断しません。自動の方式は何も送らず、時刻の指定は指定した時刻に送ります。
+- 指定した時刻にウィンドウが開いていれば、送りません。`harness watch` を起動した時点で過ぎている時刻には、送りません。
+- 自動の方式は、送信が失敗すると 10 分後にもう一度送ります。3 回続けて失敗した CLI には、ウィンドウが開いたと読み取るまで送りません。時刻の指定の方式は、失敗しても送り直しません。
 - 送信は `[watch] quota_session_cwd` で実行します。書かなければ `${XDG_CACHE_HOME:-~/.cache}/agents-harness/quota-session/<リポジトリ名>` です。自分のディレクトリで、group とほかのユーザが書き込めないものでなければ（symbolic link は不可）、何も起動せず、理由をイベントログに表示します。
 - `claude` には `--setting-sources user` を渡すので、そのディレクトリと親ディレクトリのプロジェクトの設定、フック、`CLAUDE.md` は読みません。
 
 ## トークンの扱い
 
-- クォータのトークンは、CLI がマシンに保存した認証情報から読み、発行元の API にだけ送ります。Claude は `~/.claude/.credentials.json` で、macOS でファイルが無いか空のときは login keychain です。トークンは、ログ、イベント、ファイルに残しません。
+- クォータのトークンは、CLI がマシンに保存した認証情報から読み、発行元の API にだけ送ります。Claude は `~/.claude/.credentials.json` で、`CLAUDE_CONFIG_DIR` を設定しているときは、そのディレクトリの中の同じ名前のファイルです。macOS でこのファイルが無いか空のときは、login keychain です。トークンは、ログ、イベント、ファイルに残しません。
 - GitHub の Release を取得するときは、環境変数 `GITHUB_TOKEN`、無ければ `gh auth token` のトークンがあれば、ヘッダーに付けます。認証なしの API は 1 時間に 60 回までのためです。送り先は GitHub の API と、このマシンのアドレスだけです。`[watch] github_api` に別のホストを書いたときは送りません。
 - 集計用のイベントの記録は、手元のファイルに書くだけで、外へ何も送りません。クォータの値は上で取得した値を使い、リクエストは増えません。

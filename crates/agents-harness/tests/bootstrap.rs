@@ -83,7 +83,7 @@ const BOOTSTRAP: &str = "src/agents_harness/bin/bootstrap";
 const REL: &str = ".agents/harness/bin/bootstrap";
 /// Upper limit of the line count (the design's "around 30 lines"; if exceeded, check whether something that could move
 /// into the package has crept in).
-const MAX_LINES: usize = 42;
+const MAX_LINES: usize = 43;
 /// What follows the install command in every notice, so that a reader does not add anything to it (the guard passes the
 /// exact command only).
 const ON_OWN_EN: &str =
@@ -737,8 +737,8 @@ fn pinned_tree_passes_the_version_to_where_and_install() {
     );
     assert_eq!(
         fake.mise_log(),
-        [format!("{} where {TOOL}@v1.2.3", fake.root.display())],
-        "does not add the conf.d version to mise where"
+        [format!("{} where {TOOL}@1.2.3", fake.root.display())],
+        "the guard does not look up the conf.d version without its v"
     );
     // Failing example: a clone that is not installed. install gets the same version (if only `where` got it, install
     // would resolve all of the clone's tools without a version and could install a different version written by the
@@ -835,8 +835,8 @@ fn a_conflicted_pin_still_launches_the_version_of_its_first_line_without_the_clo
     assert_eq!(
         fake.mise_log(),
         [
-            format!("{root} where {TOOL}@v1.2.3"),
-            format!("{root} where {TOOL}@v1.2.3")
+            format!("{root} where {TOOL}@1.2.3"),
+            format!("{root} where {TOOL}@1.2.3")
         ],
         "guard does not start where once more with the version of the first line (and nothing else)"
     );
@@ -1647,6 +1647,52 @@ fn real_mise_with_a_conflicted_pin_still_starts_guard_that_blocks_what_it_blocke
         let done = run_real(&mise, &tree, &["hook", "guard"], &guard_input(&command), &root);
         assert_eq!(decision(&done), "deny", "{command}: {}", trail(&done));
     }
+}
+
+#[test]
+fn real_mise_guard_asks_nothing_of_the_network() {
+    // For a version that is not installed, `mise where` asks GitHub for the list of versions, and on a network that does
+    // not answer it waits past the guard's timeout, which lets the call through. The guard therefore looks up offline,
+    // without the v: offline, mise does not resolve a v-prefixed version in a tool directory without backend records.
+    // Outgoing requests go to a proxy that only counts them.
+    let Some(mise) = ClosedMise::new("bootstrap-real-guard-offline") else {
+        eprintln!("no mise, so the set with the real mise is not run");
+        return;
+    };
+    let tree = DerivedTree::build(&mise, VERSION);
+    write_exec(&tree.root.join(REL), &bootstrap_text());
+    let proxy = common::CountingProxy::start();
+    let env = mise.online_env(&proxy.url);
+    let guard = || run_env(&env, &tree.root, &["hook", "guard"], &guard_input("git status"));
+    let pin = fs::read_to_string(tree.root.join(CONF_D)).expect("conf.d");
+    let conflicted = conflicted_pin(VERSION, "v0.0.1");
+    for (label, conf) in [("pinned", &pin), ("conflicted", &conflicted)] {
+        common::write(&tree.root, CONF_D, conf);
+        let done = guard();
+        assert_eq!(decision(&done), "deny", "{label}: {}", trail(&done));
+        assert_eq!(
+            proxy.settled(),
+            0,
+            "{label}: the guard went to the network: {}",
+            trail(&done)
+        );
+    }
+    // The pair: the same guard starts an installed version, with and without mise's two backend records.
+    mise.install(VERSION);
+    let place = mise.place(VERSION);
+    let tool = place.parent().expect("tool directory");
+    for records in [true, false] {
+        if !records {
+            fs::remove_file(tool.join(".mise.backend.toml")).expect("backend record of the tool");
+            let _ = fs::remove_file(tool.parent().expect("installs").join(".mise-installs.toml"));
+        }
+        for (label, conf) in [("pinned", &pin), ("conflicted", &conflicted)] {
+            common::write(&tree.root, CONF_D, conf);
+            let done = guard();
+            assert_eq!(decision(&done), "allow", "{label}, records {records}: {}", trail(&done));
+        }
+    }
+    assert_eq!(proxy.settled(), 0, "installed: the guard went to the network");
 }
 
 #[test]

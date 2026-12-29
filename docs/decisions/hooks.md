@@ -98,10 +98,18 @@ guard の記録（guard.md）が持つ。
     形は、インストールが 10 秒を超える間の呼び出しに guard が効かない。
   - 代償: セッションの途中で固定が変わると、次の呼び出しが 1 回 deny になり、エージェントが導入のコマンドを単独で実行する。ダウンロードが
     10 秒より短いマシンでは、それまで自動で直っていた。
-  - 残る形: インストールをやめても、入っていないバージョンの `mise where` は GitHub に問い合わせる。応答の無いネットワークでは 1 回 6.0 秒
-    かかり（mise 2026.10.17）、2 回引く guard は timeout の 10 秒を超えて打ち切られる。固定の行を読めない clone と、ほかの理由で応答しない mise も同じ。
-    guard の `mise where` に `MISE_OFFLINE=1` を付ける形は入れていない。mise の backend の記録が 2 つとも無い置き場では、固定の `@v2.56.0` が
-    オフラインで「入っていない」になり、guard がすべての呼び出しを拒むためである（mise 2026.10.17 の隔離した mise で比べた）。
+  - guard の `mise where`: インストールをやめても、入っていないバージョンの `mise where` は GitHub に問い合わせる。応答の無いネットワークでは
+    1 回 6.0 秒かかり、2 回引く guard は timeout の 10 秒を超えて打ち切られた。guard がバージョンを付けて引くときは、`MISE_OFFLINE=1` を付け、
+    固定の tag の先頭の `v` を外す（→
+    [配布は mise 経由にし、派生には sh の bootstrap だけを届ける](./architecture.md#配布は-mise-経由にし派生には-sh-の-bootstrap-だけを届ける)）。
+    CLI とほかの hook の引き方と、すべての `mise install` は、固定の値のままにする。
+  - `v` を外す理由（mise 2026.10.17。隔離した mise に mise で入れた v2.56.0 を、`MISE_OFFLINE` の有無、`MISE_NO_CONFIG` の有無、cache が
+    在る形と空の形で引いた）: backend の記録は、mise の installs の直下の .mise-installs.toml と、道具のディレクトリの
+    .mise.backend.toml の 2 つで、次の 4 つの状態を比べた。両方在る・道具の側だけ無い・installs の直下の側だけ無い、の 3 つは、`@v2.56.0` がオンラインでもオフラインでも引けた。
+    両方とも無い状態は、オンラインでは引け、オフラインでは「入っていない」だった。`@2.56.0` は 4 つの状態のすべてで、オフラインでも引けた。
+    prerelease の固定は、`@v1.0.0-rc.1` が結び付かず `@1.0.0-rc.1` が結び付くので（→
+    [bootstrap は conf.d の固定のバージョンを mise where に渡す](./sync.md#bootstrap-は-confd-の固定のバージョンを-mise-where-に渡す)）、この形で悪くならない。
+  - 残る形: 固定の行を読めない clone のバージョンを付けない `mise where` と、ほかの理由で応答しない mise は、今も guard が打ち切られうる。
 
 # Codex の hook の配線は .codex を実ディレクトリにし hooks.json だけ symlink にする
 

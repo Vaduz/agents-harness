@@ -359,7 +359,7 @@ push はしません。バージョンアップしたと知らせを受けたセ
 - 自動のバージョンアップを止めるときは、`.config/agent-harness.toml` に `[harness]` と `auto_update = false` を書きます（新しい
   Release があることは引き続き知らせます）。
 - バージョンアップした commit では、`AGENTS.md` の目次をハーネスの文書の見出しと突き合わせます（改名・削除は入口の `docs` が知らせ、
-  追加は `git diff -- .agents/harness/docs/` で見ます）。
+  追加は `git diff -- .agents/harness/docs/` で見て、`#` の見出しを足します）。
 - push の形で clone を複数使うときは、それぞれの clone が同じバージョンアップの commit を作ります。main は rebase で取り込みます。先に main に
   入った同じ中身の commit と重なる自分の commit は、git が落とします。複数のエージェントで回している clone では、
   Organizer が、再起動した Worker 全員に `harness version` を打たせて新しいバージョンを確認します。自分で再起動できない

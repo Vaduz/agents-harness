@@ -190,6 +190,9 @@ bootstrap は、`mise where` と `mise install` の両方に `conf.d` のバー�
 ワークに出ることがあり、guard の timeout の 10 秒を超えることがある（mise 2026.8.10〜2026.10.0 で確認）。
 
 - bootstrap が読むのは、`init` と `sync` が書く 1 行の形だけである。
+- `hook guard` の `mise where` は、`MISE_OFFLINE=1` を付け、固定の tag の先頭の `v` を外して呼ぶ。入っていないバージョンの `mise where` は、
+  付けないと GitHub にバージョンの一覧を問い合わせ、応答の無いネットワークでは約 6 秒待つので、2 回呼ぶ guard が timeout の 10 秒を超える。
+  `v` を外すのは、mise の backend の記録が無いディレクトリを、オフラインでは `v` の付いた指定で解けないためである（mise 2026.10.17 で確認）。
 - ほかの形（表や配列）と、固定の行が無い場合は、バージョンを付けずに `mise where` と `mise install` を呼ぶ。
 - 固定の行が無い clone では、インストール済みのバージョンがあればそれを起動し、無ければ最新をインストールしようとする
   （mise 2026.10.17 で確認）。
@@ -225,7 +228,9 @@ bootstrap は、`mise where` と `mise install` の両方に `conf.d` のバー�
     求め、trust していない clone で起動できなくなる（mise 2026.8.10 と 2026.9.17 で確認）。
   - ユーザが手動で実行する mise には、[docs/install.md / ハーネスの CLI を入れる](./install.md#ハーネスの-cli-を入れる)の
     グローバルの設定が適用される。
-- `MISE_OFFLINE` は bootstrap が設定しない。設定しなくても、ネットワークの無いマシンの `mise install` は待たずに失敗する（mise 2026.10.17 で確認）。
+- `MISE_OFFLINE=1` は、`hook guard` がバージョンを付けて呼ぶ `mise where` にだけ付ける（→
+  [バージョンを明示して取得する](#バージョンを明示して取得する)）。起動する `harness` には引き継がず、ほかの呼び出しと `mise install` には
+  付けない。付けなくても、ネットワークの無いマシンの `mise install` は待たずに失敗する（mise 2026.10.17 で確認）。
 
 ## 文面の言語
 
@@ -467,8 +472,9 @@ guard は固定したバージョンをインストールしない。guard の t
 ほかの hook・CLI・`install` が行う。セッションの途中で固定が変わったときは、次のツールの呼び出しが deny になり、理由に出る
 コマンドを単独で実行すると直る（→
 [docs/decisions/hooks.md / guard を起動できないときは bootstrap が deny を返し、導入のコマンドだけを通す](./decisions/hooks.md#guard-を起動できないときは-bootstrap-が-deny-を返し導入のコマンドだけを通す)）。
-次の形では、guard は今も 10 秒を超えることがある。入っていないバージョンの `mise where`（GitHub に問い合わせる。応答の無いネットワークでは 1 回
-約 6 秒で、guard は 2 回呼ぶ。mise 2026.10.17 で確認）と、応答しない mise である。
+guard がバージョンを付けて呼ぶ `mise where` は、ネットワークに問い合わせない（→
+[バージョンを明示して取得する](#バージョンを明示して取得する)）。10 秒を超える原因として、固定の行を読めない clone のバージョンを付けない
+`mise where` と、ほかの理由で応答しない mise が残る。
 
 ## core.hooksPath を向ける
 
@@ -511,7 +517,7 @@ git の pre-commit は `check hook` を実行する。`.agents/harness/harness-p
 - 訳は `src/agents_harness/locales/<言語>/template/` の下に同じ名前で置く。
 - 単位（まとめて適用するファイルのグループ）と、言語ごと・パスごとの過去のバージョンの blob の名前は、
   `src/agents_harness/harness-template.toml` にある。
-- seed の `AGENTS.md` の目次は、配布する文書の見出しを網羅する（→
+- seed の `AGENTS.md` の目次は、配布する文書の `#` の見出しを網羅する（→
   [docs/decisions/template.md / seed の目次は届ける文書の見出しを網羅する](./decisions/template.md#seed-の目次は届ける文書の見出しを網羅する)）。
 
 ## 適用のしかた

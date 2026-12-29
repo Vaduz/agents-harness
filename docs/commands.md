@@ -784,7 +784,7 @@ docs — 文書内のパス・リンク・見出しが実在するかをチェ�
 ファイルを指定しないときは、次も確認する:
 - コードに書いた `<文書>#<見出し>` の参照先が存在する。コードと設定ファイルのコメントでは、バッククォートのパス、.md の名前、指した名前も存在する。コメントで文書を指すときは見出しも書く（目次 [docs] index とルートの README.md を指すだけなら不要）。コードの対象は [docs] code_extensions。
 - コメントの `ADR NNNN` がこのリポジトリに無ければ、`<リポジトリ名> の ADR NNNN` と書いてある（[docs] require_adr_qualifier、既定は true）。
-- [docs] roots（既定は docs）の直下の .md の見出しが、すべて目次（[docs] index、既定は AGENTS.md）からリンクされている（[docs] require_index_coverage、既定は true）。
+- [docs] roots（既定は docs）の直下の .md の、[docs] index_heading_depth の深さ（既定は 2）までの見出しが、すべて目次（[docs] index、既定は AGENTS.md）からリンクされている（[docs] require_index_coverage、既定は true）。
 - ADR（[docs] adr_dir、既定は docs/adr）について、ステータスと一覧が一致し、参照元からの逆リンクがあり、番号が重複していない。重複は `harness adr-next <slug>` で番号を取り直して直す。
 
 チェックしないもの:
@@ -1642,8 +1642,8 @@ SHA-1 の形で、中身から数える。
   台帳も落とす。seed のリンクと目次は、原文の言語と、seed の訳を持つ言語ごとに、空の clone に init を打った直後の clone（届けるファイルと
   seed。その言語の訳が在れば訳）を作業ツリーから組んで見る。Markdown の seed はリンクを、それ以外の seed は注釈の中の、.md の
   パスに # で見出しを付けた名指しを解き、行き先と見出しが在ることを見る。目次は、目次の seed（[docs] index の既定）が、届ける
-  文書の置き場の直下の .md の、[docs] index_heading_depth の既定の深さまでの見出しを全部指していることを見る（ハーネスの
-  リポジトリ自身の目次の網羅と同じ決まり）。check --harness の docs の lane が、文書だけの変更でも回す。
+  文書の置き場の直下の .md の、# の見出しを全部指していることを見る（## 以下は求めない。派生リポジトリの
+  [docs] index_heading_depth の既定とは別）。check --harness の docs の lane が、文書だけの変更でも回す。
 終了コードは 0（合っている）・1（食い違いが在る）・2（使い方の誤り・ハーネスのリポジトリでない）。
 ハーネスのリポジトリでだけ回る（入口の開発用の下位コマンド）。
 ```

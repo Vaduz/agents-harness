@@ -38,8 +38,8 @@ SHA-1 の形で、中身から数える。\n\n\
 台帳も落とす。seed のリンクと目次は、原文の言語と、seed の訳を持つ言語ごとに、空の clone に init を打った直後の clone（届けるファイルと\n  \
 seed。その言語の訳が在れば訳）を作業ツリーから組んで見る。Markdown の seed はリンクを、それ以外の seed は注釈の中の、.md の\n  \
 パスに # で見出しを付けた名指しを解き、行き先と見出しが在ることを見る。目次は、目次の seed（[docs] index の既定）が、届ける\n  \
-文書の置き場の直下の .md の、[docs] index_heading_depth の既定の深さまでの見出しを全部指していることを見る（ハーネスの\n  \
-リポジトリ自身の目次の網羅と同じ決まり）。check --harness の docs の lane が、文書だけの変更でも回す。\n\
+文書の置き場の直下の .md の、# の見出しを全部指していることを見る（## 以下は求めない。派生リポジトリの\n  \
+[docs] index_heading_depth の既定とは別）。check --harness の docs の lane が、文書だけの変更でも回す。\n\
 終了コードは 0（合っている）・1（食い違いが在る）・2（使い方の誤り・ハーネスのリポジトリでない）。\n\
 ハーネスのリポジトリでだけ回る（入口の開発用の下位コマンド）。"
     )
@@ -172,7 +172,6 @@ fn tree_problems(root: &Path, files: &Bundled) -> Result<Vec<String>, String> {
         .map(|(key, value)| (key.to_string(), value))
         .collect();
     let index = config::typed::text(&docs_defaults, "INDEX");
-    let depth = crate::doc::check_docs::links::index::heading_depth(&docs_defaults);
     let mut found = Vec::new();
     for (lang, _) in files
         .iter()
@@ -217,7 +216,7 @@ fn tree_problems(root: &Path, files: &Bundled) -> Result<Vec<String>, String> {
         let (problems, count) = seed_links::problems(lang.code(), &tree, &seeds);
         println!("seed のリンク（{}）: {count} 本を見た", lang.code());
         found.extend(problems);
-        if let Some((problems, count)) = seed_links::index_problems(lang.code(), &tree, &index, &docs_roots, depth) {
+        if let Some((problems, count)) = seed_links::index_problems(lang.code(), &tree, &index, &docs_roots) {
             println!("seed の目次（{}）: 見出し {count} 個を見た", lang.code());
             found.extend(problems);
         }

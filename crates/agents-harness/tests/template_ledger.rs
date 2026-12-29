@@ -263,9 +263,9 @@ fn translations_and_seed_links_are_checked() {
 #[test]
 fn seed_index_covers_delivered_doc_headings() {
     // Checks, on a clone built per language, whether the seed's table of contents (AGENTS.md)
-    // points to all headings of the delivered documents down to depth 2 (the same rule as the coverage of the harness
-    // repository's own table of contents). It fails when a heading is added to a delivered document and not added to
-    // the table of contents, and passes when it is added to the table of contents.
+    // points to all level-1 headings of the delivered documents. It fails when a level-1 heading is added to a delivered
+    // document and not added to the table of contents, and passes when it is added to the table of contents. A new
+    // heading of level 2 needs no row.
     let scratch = Scratch::new("template-ledger-index");
     let units = format!("{UNITS}\n[[unit]]\nname = \"agents-md\"\ndescription = \"目次\"\npaths = [\"AGENTS.md\"]\n");
     let root = harness_repo(&scratch, &[(LEDGER, &units)]);
@@ -275,7 +275,7 @@ fn seed_index_covers_delivered_doc_headings() {
         "[[deliver]]\nfrom = \"docs/\"\nto = \".agents/harness/docs/\"\n",
     );
     let doc = "src/agents_harness/docs/x.md";
-    write(&root, doc, "# 頭\n\n## 次の節\n");
+    write(&root, doc, "# 頭\n\n# 次の節\n");
     let agents =
         "# 目次\n\n（→ [x](./.agents/harness/docs/x.md#頭)）\n\n- [次の節](./.agents/harness/docs/x.md#次の節)\n";
     let agents_seed = stored(&root, "AGENTS.md");
@@ -289,9 +289,14 @@ fn seed_index_covers_delivered_doc_headings() {
     let out = expect_exit(&run(&root, &[]), 0);
     assert!(out.contains("seed の目次（ja）: 見出し 2 個を見た"), "{out}");
 
-    // Failing example: `##` was added to a delivered document and was not added to the table of contents (checked even
+    // Passing example: a `##` added to a delivered document asks for no row.
+    write(&root, doc, "# 頭\n\n## 深い節\n\n# 次の節\n");
+    let out = expect_exit(&run(&root, &["--check"]), 0);
+    assert!(out.contains("seed の目次（ja）: 見出し 2 個を見た"), "{out}");
+
+    // Failing example: `#` was added to a delivered document and was not added to the table of contents (checked even
     // for a change to a document only, and even before git add).
-    write(&root, doc, "# 頭\n\n## 次の節\n\n## 足した節\n");
+    write(&root, doc, "# 頭\n\n# 次の節\n\n# 足した節\n");
     let out = expect_exit(&run(&root, &["--check"]), 1);
     assert!(
         out.contains(
@@ -315,7 +320,7 @@ fn seed_index_covers_delivered_doc_headings() {
     write(
         &root,
         "src/agents_harness/locales/en/docs/x.md",
-        "# Head\n\n## Next section\n\n## Added section\n",
+        "# Head\n\n## Deeper section\n\n# Next section\n\n# Added section\n",
     );
     let en_agents = "# Contents\n\n(→ [x](./.agents/harness/docs/x.md#head))\n\n- [Next section](./.agents/harness/docs/x.md#next-section)\n";
     let en_seed = stored_en(&root, "AGENTS.md");

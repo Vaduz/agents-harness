@@ -152,6 +152,8 @@ The event record for aggregation is handled as follows.
 | Low free disk space | Free space is under 10% of the total | At most one an hour | `disk = false` |
 | Request at a set time | The time written in `[[schedule.items]]` | Once for each time | `schedule = false` |
 
+The idle time of a Worker with an assignment is counted from the later of two moments: when it became idle, and when the stage of the assignment began. While the message that carries the assignment is held, this notice is not sent.
+
 The notice about free disk space works as follows.
 
 - It goes to the Organizer of the repository of the clone where the watch started. The Organizer of another repository on the same disk does not receive it unless a watch is running in that repository.
@@ -234,7 +236,7 @@ tailscale serve reset                                                       # re
 
 `harness watch` restarts sessions that run a version older than the installed CLI (`claude`, `codex`). These are the sessions left after a CLI is updated. The conversation continues. The feature is on by default.
 
-The watch also updates the CLIs by default. When an installed CLI is older than the latest Release, it runs `claude update` or `codex update`, once for each Release. `[watch] tools_auto_update = false` stops this.
+The watch also updates the CLIs by default. When an installed CLI is older than the latest Release, it runs `claude update` or `codex update`. Each running watch does this once for each pair of the latest Release and the version before the update. `[watch] tools_auto_update = false` stops this.
 
 ## When a session is restarted
 
@@ -461,12 +463,12 @@ The traffic sent out of the machine, and the limit on how often. A failure does 
 | Codex usage (the local `codex app-server`) | At most once a minute | `quota = false` |
 | Status pages | At most once a minute | `services = false` |
 | The latest Release on GitHub (`api.github.com`) | At most once every 10 minutes | `tools = false` |
-| CLI updates (`claude update`, `codex update`) | Once for each Release | `tools_auto_update = false` |
+| CLI updates (`claude update`, `codex update`) | By each running watch, once for each pair of a Release and the version before the update | `tools_auto_update = false` |
 | The send that opens a quota window | See below | Off by default |
 
 - Even with `quota = false`, the quota is read if the send that opens a window is on, because the decision needs it.
 - `git fetch` runs against `pull_remote` (when not written, `pull_branch` on origin) and updates only the remote-tracking refs. It does not change the working tree. It runs so that it cannot ask for authentication input (`GIT_TERMINAL_PROMPT=0`), so with a remote that needs input, the failure appears in the event log. `--once` runs it once too. Merge, install, and afterPull only run local commands, and the watch opens no connection.
-- For Claude usage, no request is sent if a cache that another program on the machine wrote is recent. The cache is `<app name>-cache` in the temporary directory. It is not used unless it is your own directory, and the reason is shown once in the event log. If your own directory has write permission for group or other users, that permission is removed before use.
+- For Claude usage, no request is sent if there is a cache that the watch or another program on the machine wrote within the last 30 minutes. The cache is `<app name>-cache` in the temporary directory. It is not used unless it is your own directory, and the reason is shown once in the event log. If your own directory has write permission for group or other users, that permission is removed before use.
 - Codex usage is obtained by starting `codex app-server` locally. The watch does not connect to the network.
 - The result of getting the GitHub Release and the wait time are saved in one cache for each user (`agents-harness-<uid>/releases` in the temporary directory), shared with T15 of `harness doctor`.
 - A CLI update only runs a local command, and the watch opens no connection. `--once` does not update.
@@ -483,13 +485,16 @@ The conditions of the send are as follows.
 - It uses one message of your plan, so it is off by default.
 - It is turned on by the keys of `[watch]` that start with `quota_session`, or, when you wrote none of them, by `--quota-session` and `--quota-session-at`.
 - `--once` does not send.
+- When what you specified for the send cannot be read, such as a mistyped time, `harness watch` shows the reason and does not start.
 - For a CLI whose quota can be read and has no 5-hour window, nothing is sent by any method, because there is no window to open. Some plans have no 5-hour window. The line under the service says `session: off (no 5h window)`, and the reason is shown once in the event log.
 - When the quota cannot be read, it does not conclude that there is no window. The automatic mode sends nothing, and the specified times are sent at those times.
+- When the window is open at a specified time, nothing is sent. A time that has already passed when `harness watch` starts is not sent.
+- The automatic mode sends again 10 minutes after a send fails. For a CLI that failed 3 times in a row, it sends nothing until it reads that a window is open. A send at a specified time is not repeated when it fails.
 - The send runs in `[watch] quota_session_cwd`, or, when not written, `${XDG_CACHE_HOME:-~/.cache}/agents-harness/quota-session/<repository name>`. Unless it is your own directory that group and other users cannot write to (a symbolic link is not allowed), nothing is started, and the reason is shown in the event log.
 - `claude` is given `--setting-sources user`, so it does not read the project settings, hooks, or `CLAUDE.md` of that directory and its parents.
 
 ## Handling of tokens
 
-- The quota token is read from the credentials the CLI saved on the machine, and is sent only to the issuer's API. For Claude it is `~/.claude/.credentials.json`, or the login keychain on macOS when the file is missing or empty. The token is not left in the log, the events, or a file.
+- The quota token is read from the credentials the CLI saved on the machine, and is sent only to the issuer's API. For Claude it is `~/.claude/.credentials.json`, or the file of the same name in the directory of `CLAUDE_CONFIG_DIR` when that is set. On macOS, when this file is missing or empty, it is the login keychain. The token is not left in the log, the events, or a file.
 - When getting a GitHub Release, the token of the environment variable `GITHUB_TOKEN`, or `gh auth token` when it is not set, is put in the header if there is one, because the unauthenticated API allows 60 requests an hour. It is sent only to GitHub's API and to addresses of this machine. It is not sent when `[watch] github_api` names another host.
 - The event record for aggregation is only written to a local file, and nothing is sent out. The quota values are those obtained above, so there are no extra requests.
