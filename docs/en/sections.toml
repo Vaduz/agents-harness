@@ -1280,15 +1280,15 @@ en_hash = "0b5e06937fbf"
 file = "docs/doctor.md"
 ja = "gh-リポジトリの-dependabot-alerts-と-security-updates"
 en = "gh-dependabot-alerts-and-security-updates-of-the-repository"
-ja_hash = "721ea2c5d03b"
-en_hash = "dec91738db01"
+ja_hash = "9c108d0e9324"
+en_hash = "914970a82a95"
 
 [[section]]
 file = "docs/doctor.md"
 ja = "gh-token-ci-でハーネスを導入するステップの-tokenmise_github_token"
 en = "gh-token-token-of-the-step-that-installs-the-harness-in-ci-mise_github_token"
-ja_hash = "df7939c3d6b9"
-en_hash = "a80cc7c3520d"
+ja_hash = "febebb9b7062"
+en_hash = "c54f04e701d7"
 
 [[section]]
 file = "docs/doctor.md"

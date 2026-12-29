@@ -2011,7 +2011,7 @@ source = "8c8acf80b85d"
 text = "the delivered files differ from the pinned version (see the output of {bootstrap} sync --check). Make them match with harness sync"
 
 [doctor.t10.source_not_compared]
-source = "6902543b673a"
+source = "2d5b9a844e9a"
 text = "the harness repository is the source of delivery, so it is not compared with delivered files"
 
 [doctor.t10.no_ledger]

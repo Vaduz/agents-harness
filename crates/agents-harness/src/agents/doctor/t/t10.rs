@@ -33,7 +33,7 @@ fn source_not_compared_reason(lang: Lang, _: &str) -> String {
     msg_in!(
         lang,
         "doctor.t10.source_not_compared",
-        "ハーネスのリポジトリは配布元なので、配布したファイルとの一致は見ない"
+        "ハーネスのリポジトリは配布元なので、配布したファイルとの一致は点検しない"
     )
 }
 

@@ -254,7 +254,7 @@
   - `required.present` — 配布するファイルに必ず含まれる種類（bootstrap を含む）が clone にある（派生リポジトリでだけ出る）
   - `install.launchable` — 固定したバージョンの実行ファイルを起動できる（派生リポジトリでだけ出る）
 - 動作:
-  - `harness.sync.compared` — 配布したファイルが固定したバージョンと一致する（ハーネスのリポジトリでだけ出る）。確認しない: ハーネスのリポジトリは配布元なので、配布したファイルとの一致は見ない
+  - `harness.sync.compared` — 配布したファイルが固定したバージョンと一致する（ハーネスのリポジトリでだけ出る）。確認しない: ハーネスのリポジトリは配布元なので、配布したファイルとの一致は点検しない
   - `sync.check_exit_zero` — 配布した bootstrap の `sync --check` が終了コード 0 になる（派生リポジトリでだけ出る）。確認しない: 「実体」が fail（固定したバージョンを起動できない）なので、「動作」は確認していない ／ <理由> ／ <プロセス> が 60 秒以内に終了しなかったので、確認していない（doctor は 60 秒より長い処理を待たない）
 - 状態: implemented か defect。ハーネスのリポジトリでは、動作は確認しない。package の形で `sync --check` がタイムアウトしたときは、動作を確認しない（食い違いと数えない）。
 - ソース: `crates/agents-harness/src/agents/doctor/t/t10.rs`
@@ -1105,7 +1105,7 @@ GitHub 側の設定を点検する項目。コードは `crates/agents-harness/s
   - 両方が有効なら implemented。
   - 片方だけが無効なら、その条件が missing で partial（終了コード 1）。
   - 両方が無効なら、すべての条件が missing で missing（終了コード 0）。
-  - 2 つの設定を確認できない場合は、確認した観点が「設定」の pass だけなので implemented。
+  - 2 つの設定を確認できない場合は、確認した観点が「設定」の pass だけなので implemented で、次にすることは出力しない。
   - 設定の `[github]` で disabled になることは無い。
 - 次にすること: 無効な設定ごとに、GitHub の設定画面（Settings → Advanced Security）の場所と、`gh api -X PUT repos/<リポジトリ>/vulnerability-alerts` か `gh api -X PUT repos/<リポジトリ>/automated-security-fixes` のコマンドを出力する。
 - ソース: `crates/agents-harness/src/agents/doctor/gh/alerts.rs`（`check_gh`）
@@ -1137,7 +1137,7 @@ GitHub 側の設定を点検する項目。コードは `crates/agents-harness/s
   - 上の `jdx/mise-action` が token を書き出すかは、次の 2 つで判定する。
     - `uses` のバージョン（`@vN`・`@vN.M`・`@vN.M.P`）。v5.1.0 までは書き出す。
     - v5.1.1 以降の `persist_github_token`。書かなければ書き出さない。
-  - 次の書き方のステップは、条件を作らず「設定」に数えない。次にすることに出力する。
+  - 次の書き方のステップは、条件を作らず「設定」に数えないので、「設定」の結果は変わらない。次にすることに出力する。
     - 値が job の token でも `secrets.` の参照でもない。
     - 前のステップの `jdx/mise-action` が token を書き出さず、`GITHUB_API_TOKEN` か `GITHUB_TOKEN` に secret がある（CI で成功するかは測定していない）。
     - `persist_github_token` に secret を渡している。

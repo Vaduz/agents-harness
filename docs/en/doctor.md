@@ -1105,7 +1105,7 @@ Items that check settings on the GitHub side. The code is under `crates/agents-h
   - implemented if both are enabled.
   - If only one is disabled, its condition is missing and the item is partial (exit code 1).
   - If both are disabled, all conditions are missing and the item is missing (exit code 0).
-  - If the two settings cannot be checked, the only checked aspect is the pass of configured, so the item is implemented.
+  - If the two settings cannot be checked, the only checked aspect is the pass of configured, so the item is implemented and no next step is given.
   - The `[github]` settings never make it disabled.
 - Next step: for each disabled setting, the place in the settings page of GitHub (Settings → Advanced Security), and the command `gh api -X PUT repos/<repository>/vulnerability-alerts` or `gh api -X PUT repos/<repository>/automated-security-fixes`.
 - Source: `crates/agents-harness/src/agents/doctor/gh/alerts.rs` (`check_gh`)
@@ -1137,7 +1137,7 @@ Items that check settings on the GitHub side. The code is under `crates/agents-h
   - Whether `jdx/mise-action` writes its token out is decided by these two.
     - The version in `uses` (`@vN`, `@vN.M`, `@vN.M.P`). Up to v5.1.0 it writes the token out.
     - `persist_github_token`, from v5.1.1. When it is not written, the token is not written out.
-  - A step written in one of the following forms gets no condition and is not counted in configured. It is given in the next step.
+  - A step written in one of the following forms gets no condition and is not counted in configured, so it does not change the result of configured. It is given in the next step.
     - The value is neither the token of the job nor a reference to `secrets.`.
     - The `jdx/mise-action` of an earlier step does not write its token out, and `GITHUB_API_TOKEN` or `GITHUB_TOKEN` has a secret (whether this succeeds in CI has not been measured).
     - `persist_github_token` is given a secret.
