@@ -1,7 +1,7 @@
 //! `harness sessions [--json]`: prints the live agent sessions and ends. It only reads, so the permission rule that delivers it can be allowed.
 //!
 //! The list is what the sessions reader (`watch::io::sessions`) finds, the same reader the dashboard's screen runs, so the two never disagree about which sessions are alive
-//! (→ docs/package.md#watch-と-sessions-の設計). The JSON form is an object with the list under `sessions`, so that fields beside the list can be added without breaking a reader.
+//! (→ docs/watch-design.md#範囲と構成). The JSON form is an object with the list under `sessions`, so that fields beside the list can be added without breaking a reader.
 
 use crate::external_text;
 use crate::msg;

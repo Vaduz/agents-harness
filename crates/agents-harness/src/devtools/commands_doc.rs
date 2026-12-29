@@ -309,14 +309,15 @@ mod tests {
     // rule: a document that is not delivered has no translation, so its reference stays.
     #[test]
     fn references_to_delivered_documents_point_at_the_translations_in_english() {
-        let got =
-            english_references("(→ src/agents_harness/docs/multi-agent.md#起動の形). (→ docs/package.md#未決の一覧).");
+        let got = english_references(
+            "(→ src/agents_harness/docs/multi-agent.md#起動の形). (→ docs/watch-design.md#範囲と構成).",
+        );
         assert!(
             got.starts_with("(→ src/agents_harness/locales/en/docs/multi-agent.md#"),
             "{got}"
         );
         assert!(!got.contains("起動の形"), "{got}");
-        assert!(got.ends_with("(→ docs/package.md#未決の一覧)."), "{got}");
+        assert!(got.ends_with("(→ docs/watch-design.md#範囲と構成)."), "{got}");
     }
 
     fn outputs() -> Vec<(Section, String)> {

@@ -99,7 +99,7 @@ pub const ALLOW_SUBCOMMANDS: &[&str] = &[
     "lint",
     "ts-syntax",
     "tmp-owners",
-    // Read-only: lists the live agent sessions (the user's decision, 2026-10-16; → docs/package.md#watch-と-sessions-の設計).
+    // Read-only: lists the live agent sessions (the user's decision, 2026-10-16; → docs/watch-design.md#範囲と構成).
     // `watch` is not here: it can run merge, `claude -p`, and `claude update`.
     "sessions",
     // Adds and removes Worker panes within the range of the settings, and lists them (the user's decision, 2026-10-31; → docs/decisions/restart.md#worker-の数は設定の最小と最大の範囲で-harness-workers-が足し引きする).

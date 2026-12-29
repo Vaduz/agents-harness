@@ -449,7 +449,7 @@ fn harness() -> Defaults {
     ]
 }
 
-/// The dashboard `harness watch` (`crates/agents-harness/src/watch/`; → docs/package.md#watch-と-sessions-の設計). The keys here are those of
+/// The dashboard `harness watch` (`crates/agents-harness/src/watch/`; → docs/watch-design.md#設定). The keys here are those of
 /// the clone group's switch and of the sections (quota, tools, services, ssh).
 fn watch() -> Defaults {
     vec![

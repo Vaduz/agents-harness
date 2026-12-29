@@ -1,7 +1,7 @@
 # The harness binary (→ docs/package.md#rust-の実行ファイルの形).
 #
 # version is the name of the tag to be pushed with the v removed (release-check compares them). The dependencies are only those for bundling and reading TOML, JSON,
-# regular expressions, and the OS calls and HTTPS of watch (→ docs/package.md#watch-と-sessions-の設計); add what
+# regular expressions, and the OS calls and HTTPS of watch (→ docs/watch-design.md#子プロセスと依存); add what
 # becomes necessary.
 [package]
 name = "agents-harness"
