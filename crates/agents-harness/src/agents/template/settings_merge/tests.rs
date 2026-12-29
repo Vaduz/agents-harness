@@ -438,3 +438,30 @@ fn a_written_key_that_the_template_added_and_renamed_stops() {
     // Failing example: the written key was renamed.
     assert_eq!(merged(ours, base, renamed), None);
 }
+
+// In a table where the repository chooses the keys, a key that only the repository has is not an old name.
+#[test]
+fn an_own_row_beside_a_new_row_of_the_template_is_merged() {
+    for (lang, base, _) in SEEDS {
+        let first = row(base, "\"package.json\" = ");
+        let written = sub(base, "# steps = []\n", "steps = []\n");
+        let ours = sub(&written, first, &format!("\"my/own.md\" = \"own reason\"\n{first}"));
+        let last = row(base, "\".github/README.md\" = ");
+        let added = sub(base, last, &format!("{last}\"docs/new.md\" = \"new reason\"\n"));
+        let out = merged(&ours, base, &reworded(&added)).unwrap_or_else(|| panic!("{lang}: not merged"));
+        assert!(
+            out.contains("\"my/own.md\"") && out.contains("\"docs/new.md\""),
+            "{lang}"
+        );
+        // Failing pair: the added line is a key with a default, and the repository wrote a key of an older name there.
+        let pushed = row(base, "# push_check = ");
+        let second = sub(base, pushed, &format!("{pushed}# new_key = 1\n"));
+        let ours = sub(
+            &sub(&second, "# [tasks]\n", "[tasks]\n"),
+            "# new_key = 1\n",
+            "new_key = 5\n",
+        );
+        let third = sub(&second, "# new_key = 1\n", "# renamed_key = 1\n");
+        stops(lang, &[("a renamed key with a default", ours, third)], base);
+    }
+}

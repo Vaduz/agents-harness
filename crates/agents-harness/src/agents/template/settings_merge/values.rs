@@ -58,16 +58,22 @@ fn same_line(sides: &Sides, path: &[String]) -> bool {
 }
 
 /// Whether the repository wrote a key that neither the base nor the new template has, in a table of the base to which
-/// the new template added a key. With an older base, it can be a key that the template added since and has now renamed.
+/// the new template added a key with a default. With an older base, it can be a key that the template added since and
+/// has now renamed. The settings seeds show a default as a comment line; a row they add as a written line is one of a
+/// table where the repository chooses the keys, and a key of its own is usual there.
 fn renamed_since(sides: &Sides) -> bool {
     fn slots<'a>(items: &'a [Item]) -> BTreeSet<&'a Slot> {
         items.iter().filter_map(|item| item.slot.as_ref()).collect()
     }
     let (base, theirs) = (slots(&sides.base), slots(&sides.theirs));
-    let written = sides
-        .ours
+    let commented = |item: &&Item| item.text.trim_start().starts_with('#');
+    let defaults = sides
+        .theirs
         .iter()
-        .filter(|item| !item.text.trim_start().starts_with('#'));
+        .filter(commented)
+        .filter_map(|item| item.slot.as_ref());
+    let added: Vec<&Slot> = defaults.filter(|slot| !base.contains(*slot)).collect();
+    let written = sides.ours.iter().filter(|item| !commented(item));
     written.filter_map(|item| item.slot.as_ref()).any(|slot| {
         let Slot::Key(path) = slot else {
             return false;
@@ -75,13 +81,11 @@ fn renamed_since(sides: &Sides) -> bool {
         let Some((_, table)) = path.split_last() else {
             return false;
         };
-        let added = |other: &&Slot| {
-            !base.contains(other) && matches!(other, Slot::Key(key) if key.split_last().is_some_and(|k| k.1 == table))
-        };
+        let beside = |other: &&Slot| matches!(other, Slot::Key(key) if key.split_last().is_some_and(|k| k.1 == table));
         !base.contains(slot)
             && !theirs.contains(slot)
             && base.contains(&Slot::Head(table.to_vec()))
-            && theirs.iter().any(added)
+            && added.iter().any(beside)
     })
 }
 
