@@ -258,6 +258,15 @@ pub fn reject(issue: &str, reason: &str, common: &Common) -> i32 {
         print_sent(&outcome, &message);
         message.id
     };
+    // Only `--record-only` reaches this with `--check`: the plan of a send returned above.
+    if common.check {
+        return plan(&msg!(
+            "tasks.check_record_rejected",
+            "記録だけを足す: Issue {issue} の rejected（メッセージ {id}）",
+            issue = issue,
+            id = message
+        ));
+    }
     let line = event(
         &setup,
         &task.clone,

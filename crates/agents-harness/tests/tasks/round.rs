@@ -268,6 +268,31 @@ fn a_body_over_the_limit_is_refused_before_the_send_and_one_under_it_goes_throug
 }
 
 #[test]
+fn a_rejection_recorded_only_is_not_written_with_check() {
+    let Some((world, organizer, worker2, _worker3)) = world_with_agents("tasks-reject-check") else {
+        return;
+    };
+    let (code, out) = organizer.run("tasks assign 656 --worker 2");
+    assert_eq!(code, 0, "{out}");
+    let clone = world.scratch.path.join("clones/site2");
+    commit(&clone, "work");
+    crate::common::git(&clone, &["push", "-q", "origin", "main"]);
+    let (code, out) = worker2.run("tasks report --summary done");
+    assert_eq!(code, 0, "{out}");
+    let reject = "tasks reject 656 --reason again --record-only m-19a2c3d4e5f-0a1b2c3d";
+    // Failing: with `--check` the rejection is only planned and the record is unchanged.
+    let (code, out) = organizer.run(&format!("{reject} --check"));
+    assert_eq!(code, 0, "{out}");
+    assert!(out.contains("Would write only the record: rejected"), "{out}");
+    assert_eq!(names(&world), ["assigned", "reported"]);
+    // Passing: the same command without `--check` adds it, and nothing is sent.
+    let (code, out) = organizer.run(reject);
+    assert_eq!(code, 0, "{out}");
+    assert_eq!(names(&world), ["assigned", "reported", "rejected"]);
+    assert_eq!(worker2.received().len(), 1);
+}
+
+#[test]
 fn a_report_that_is_sent_back_goes_round_again_and_ends_in_an_accept_and_a_withdrawal_is_the_organizers_alone() {
     let Some((world, organizer, worker2, _worker3)) = world_with_agents("tasks-round") else {
         return;

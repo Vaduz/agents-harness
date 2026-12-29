@@ -10383,6 +10383,10 @@ text = "Completion report for Issue {issue} ({clone}). Commit {commit}. {summary
 source = "d026ea74cab0"
 text = "Would report: Issue {issue} ({clone}, commit {commit}) → Organizer {session}. Sends the message and adds reported to the record"
 
+[tasks.check_record_rejected]
+source = "4df0ebd4e22c"
+text = "Would write only the record: rejected for Issue {issue} (message {id})"
+
 [tasks.check_record_only]
 source = "7f417f740f67"
 text = "Would write only the record: reported for Issue {issue} (message {id})"
