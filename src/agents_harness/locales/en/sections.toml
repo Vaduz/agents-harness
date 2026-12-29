@@ -52,8 +52,8 @@ en_hash = "587b8304ca15"
 file = "src/agents_harness/docs/hooks.md"
 ja = "唯一の抜け道"
 en = "the-only-bypass"
-ja_hash = "9428bb5dc526"
-en_hash = "6e5084b1b863"
+ja_hash = "4957e8fc5342"
+en_hash = "90ea8afe28bb"
 
 [[section]]
 file = "src/agents_harness/docs/hooks.md"
@@ -1165,8 +1165,8 @@ en_hash = "e9d0a3f2cf5a"
 file = "src/agents_harness/template/.agents/skills/doc-maintenance/SKILL.md.seed"
 ja = "定期精査commit-を止めるのは識別子だけ"
 en = "periodic-review-only-identifiers-block-a-commit"
-ja_hash = "d0e5e95595e0"
-en_hash = "830edd8a002a"
+ja_hash = "b4db8decfa62"
+en_hash = "04e9a1cbee48"
 
 [[section]]
 file = "src/agents_harness/template/.agents/skills/doc-maintenance/SKILL.md.seed"

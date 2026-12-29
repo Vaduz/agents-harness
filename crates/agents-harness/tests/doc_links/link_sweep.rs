@@ -361,7 +361,7 @@ fn sweep_cases() {
 /// The number of "ADRs without a status line" for form D. English labels are also read as status lines.
 #[test]
 fn sweep_status_line_cases() {
-    let without = regex::Regex::new(r"ステータス行を持たない ADR: (\d+) 本").unwrap();
+    let without = regex::Regex::new(r"ステータス行が無い ADR: (\d+) 本").unwrap();
     // (expected count, destination ADR, description)
     let cases: Vec<(i64, &str, &str)> = vec![
         (

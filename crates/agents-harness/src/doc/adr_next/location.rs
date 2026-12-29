@@ -1,6 +1,7 @@
 //! Where the reservations are kept: the reservation directory in the OS temporary directory, named by the first commit
 //! of the repository and the identity of origin, so that every clone of the same repository looks at the same place. The
-//! reason and the way the identity is made are in `description` of the parent (the description shown by `--help`).
+//! reason and the way the identity is made are in
+//! docs/decisions/docs-checks.md#adr-の番号の予約の置き場は-origin-の識別も鍵にする.
 
 use std::fs::{self, OpenOptions};
 use std::path::{Path, PathBuf};

@@ -30,14 +30,14 @@ fn field(row: &Json, key: &str) -> String {
 
 /// One line for when the periodic review is turned off in the settings.
 pub(super) fn disabled_text() -> String {
-    msg!("claims.disabled", "[docs] enabled = false なので定期精査を回さない")
+    msg!("claims.disabled", "[docs] enabled = false なので、何もチェックしない")
 }
 
 /// The note that `--json` writes to standard error: it only lists, and does not stop the commit.
 pub(super) fn json_note() -> String {
     msg!(
         "claims.json_note",
-        "--json は一覧を出すだけで commit を止めない（識別子で落とすならフラグなしで回す）"
+        "--json は一覧を出力するだけで、失敗にしない（識別子でエラーにするには、オプションなしで実行する）"
     )
 }
 
@@ -51,9 +51,9 @@ pub(super) fn headline(report: &Json, gate: bool) -> String {
         declared = rows(report, "declared").len(),
         hits = int(report, "declaredHits"),
         mode = if gate {
-            msg!("claims.gate", "止める形で回した")
+            msg!("claims.gate", "宣言の無い識別子はエラーにする")
         } else {
-            msg!("claims.no_gate", "止めない（--no-gate）")
+            msg!("claims.no_gate", "失敗にしない（--no-gate）")
         },
         delivered = delivery::tree::delivered_note(),
         unreadable = common::unreadable_note()
@@ -69,7 +69,7 @@ fn position_line(row: &Json, key: &str) -> String {
 pub(super) fn missing_lines(missing: &[Json]) -> Vec<String> {
     let head = msg!(
         "claims.missing_head",
-        "# ソースに存在しない識別子 — {count} 件（`[docs.identifier_placeholders]` に理由つきで宣言したものは出ない）",
+        "# ソースに無い識別子 — {count} 件（`[docs.identifier_placeholders]` に理由つきで宣言したものは出さない）",
         count = missing.len()
     );
     std::iter::once(format!("\n{head}"))
@@ -83,14 +83,14 @@ pub(super) fn claims_lines(report: &Json) -> Vec<String> {
     if rows(report, "countUnits").is_empty() {
         let head = msg!(
             "claims.no_units",
-            "# 数えられる主張 — [docs] count_units が空なので出さない"
+            "# 数えられる主張 — [docs] count_units が空なので出力しない"
         );
         return vec![format!("\n{head}")];
     }
     let claims = rows(report, "claims");
     let head = msg!(
         "claims.claims_head",
-        "# 数えられる主張 — {count} 件（機械照合はしない。数え直す入口として出す）",
+        "# 数えられる主張 — {count} 件（数は比較しない。読んで数え直す）",
         count = claims.len()
     );
     std::iter::once(format!("\n{head}"))
@@ -107,8 +107,7 @@ pub(super) fn blocks(gate: bool, missing: &[Json]) -> bool {
 pub(super) fn fix_text(count: usize) -> String {
     msg!(
         "claims.fix",
-        "宣言に無い識別子が {count} 件ある。改名・廃止の残骸なら文書を直し、説明が付くなら .config/agent-harness.toml の \
-         [docs.identifier_placeholders] に理由つきで足す（理由が空のものは宣言と見なさない）",
+        "宣言の無い識別子が {count} 件ある。改名か廃止で残った名前なら文書を直し、残す理由があるなら .config/agent-harness.toml の [docs.identifier_placeholders] に理由つきで追加する（理由が空なら宣言と見なさない）",
         count = count
     )
 }
