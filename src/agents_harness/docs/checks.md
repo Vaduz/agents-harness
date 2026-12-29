@@ -15,11 +15,12 @@ agents-harness の crates/agents-harness/src/ の下に、検査する対象ご�
 エージェント設定は「書いてあるのに効いていない」形で壊れる。見つけにくいのは、設定の存在と
 動作が別物なのに、点検が前者しか見ないため。「設定はある」で合格にすると見逃す。設定の存在から発火数を推計してもいけない。
 
-doctor は各項目について 3 つの値を別々に返す。
+doctor は各項目を 3 つの観点で点検し、観点ごとの値を別々に返す。観点は次の 3 つで、括弧の中は `harness doctor` が出力する名前、
+英字は `--json` のキーである。
 
-- `configured` — 宣言がある（設定に書かれていて、読める形をしている）。
-- `installed` — 宣言が指すものが実在する（ファイル・interpreter・symlink の解決先）。
-- `invocation` — 実際に動かして期待どおりの結果が出た。
+- `configured`（設定）— 宣言がある（設定に書かれていて、読める形をしている）。
+- `installed`（実体）— 宣言が指すものが実在する（ファイル・interpreter・symlink の解決先）。
+- `invocation`（動作）— 実際に動かして期待どおりの結果が出た。
 
 観点の値は `pass` / `fail` / `missing` と、確認しない観点（`--json` では `null`）。項目の状態は `implemented` /
 `defect` / `partial` / `missing` / `disabled` / `skipped` の 6 つ。この意味はここが正本で、他の文書からは
@@ -107,8 +108,8 @@ harness doctor
   照合する。
 
 `disabled` と `skipped` の項目には理由だけを、`implemented` でも案内（`remediation`。注）がある項目には次にすることだけを
-出す。`-v` は、`skipped` の項目も木の同じ位置に理由つきで出し、確認しない観点の理由を全部の項目に並べる。形を決めた理由は
-同じファイルの `main` の説明にある。`--json` は同じ在り処を各項目の `refs` に足し、親の項目 `parent`・重要度 `severity`
+出す。`-v` は、`skipped` の項目も木の同じ位置に理由つきで出し、確認しない観点の理由を全部の項目に並べる。
+`--json` は同じ在り処を各項目の `refs` に足し、親の項目 `parent`・重要度 `severity`
 （1〜4 の整数）・状態 `state` を既存のキーの後ろに足すだけで、既存のキーの並びは変えない。常に全項目（`skipped` も）を出し、
 観点の値は `pass`・`fail`・`missing`・確認しない観点の `null`。`-v` では変わらない。
 

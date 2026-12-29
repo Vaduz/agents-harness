@@ -17,7 +17,8 @@ Agent configuration breaks in the form "written but not in effect". It is hard t
 of a setting and its operation are different things, yet a check looks only at the former. They are missed if "the setting exists" counts as a pass. Nor should the number of firings be estimated
 from the existence of a setting.
 
-doctor returns 3 values separately for each item.
+doctor checks each item in 3 aspects and returns a value for each aspect separately. The 3 aspects are the following;
+their names are the ones `harness doctor` prints and the keys of `--json`.
 
 - `configured`: there is a declaration (it is written in the settings and is in a readable form).
 - `installed`: what the declaration points to exists (a file, an interpreter, or the target of a symlink).
@@ -124,8 +125,8 @@ relative to the repository, pointing to the registry and the code by line number
   mapping to items is `ITEMS` in crates/agents-harness/src/agents/doctor/items.rs of agents-harness, and the
   document checks match the existence of the headings.
 
-For `disabled` and `skipped` items only the reason is shown, and for `implemented` items that have guidance (`remediation`; a note), only what to do next is shown. With `-v`, `skipped` items are also shown with their reasons at the same position in the tree, and the reasons for the aspects that are not checked are listed for all items. The reasons for this form are in the description of `main` in the same
-file. `--json` adds the same locations to `refs` of each item, and adds the parent item `parent`, the severity `severity` (an integer from 1 to 4), and the state `state` after the existing keys; it does not change the order of the existing keys. It always shows all items (`skipped` too), and the aspect values are `pass`, `fail`, `missing`, and `null` for an aspect that is not checked. It does not change with `-v`.
+For `disabled` and `skipped` items only the reason is shown, and for `implemented` items that have guidance (`remediation`; a note), only what to do next is shown. With `-v`, `skipped` items are also shown with their reasons at the same position in the tree, and the reasons for the aspects that are not checked are listed for all items.
+`--json` adds the same locations to `refs` of each item, and adds the parent item `parent`, the severity `severity` (an integer from 1 to 4), and the state `state` after the existing keys; it does not change the order of the existing keys. It always shows all items (`skipped` too), and the aspect values are `pass`, `fail`, `missing`, and `null` for an aspect that is not checked. It does not change with `-v`.
 
 # Items that call the AI
 

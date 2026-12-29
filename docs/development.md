@@ -277,6 +277,8 @@ mise が無いマシンでは、`rust` の lane は実行していないこと�
 
 ## doctor の点検を書く
 
+- 出力の形（`disabled`・`skipped` と `-v` の扱い、`--json` の `refs`）を決めた理由は、`crates/agents-harness/src/agents/doctor/mod.rs` の
+  `main` の説明にある。
 - 危険なコマンド文字列を shell で実行しない。guard のテストは標準入力に JSON を渡し、返った `permissionDecision` だけを読む。`deny` でも guard の
   終了コードは 0 になりうるので、終了コードだけで「許可された」と判断しない。
 - 動作を確認するためにフックの本体へ試験用の細工を入れない。一時ディレクトリに仮のリポジトリを作り、フォーマッターやチェッカーの代わりに

@@ -311,8 +311,8 @@ en_hash = "34d86bc7790d"
 file = "src/agents_harness/docs/checks.md"
 ja = "doctor-の観点と項目の状態"
 en = "aspects-and-item-states-of-doctor"
-ja_hash = "d4d52f9fb291"
-en_hash = "5b1bbc85c638"
+ja_hash = "9bb4b9e997e0"
+en_hash = "847b3703762f"
 
 [[section]]
 file = "src/agents_harness/docs/checks.md"
@@ -332,8 +332,8 @@ en_hash = "7e374abfb929"
 file = "src/agents_harness/docs/checks.md"
 ja = "doctor-の実行と出力"
 en = "running-doctor"
-ja_hash = "20f97359ad5a"
-en_hash = "c580d4c2562c"
+ja_hash = "d9ede1a1b8fd"
+en_hash = "d44a04f05ec9"
 
 [[section]]
 file = "src/agents_harness/docs/checks.md"
