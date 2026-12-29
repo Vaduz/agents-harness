@@ -53,7 +53,7 @@ fn show_key(key: &Key, text: &str, number: usize, total: usize, out: &mut dyn Wr
         "  {}",
         msg!(
             "configure.current",
-            "今の値: {value}（{source}）",
+            "現在の値: {value}（{source}）",
             value = shown(&plan::effective(&table, key)),
             source = source
         )
@@ -69,7 +69,11 @@ fn show_key(key: &Key, text: &str, number: usize, total: usize, out: &mut dyn Wr
 /// input ended.
 fn ask_key(key: &Key, text: &str, declined: bool, input: &mut dyn BufRead, out: &mut dyn Write) -> (String, bool) {
     loop {
-        let _ = write!(out, "{}", msg!("configure.prompt", "新しい値（空なら今のまま）: "));
+        let _ = write!(
+            out,
+            "{}",
+            msg!("configure.prompt", "新しい値（空なら現在の値のまま）: ")
+        );
         let _ = out.flush();
         let Some(answer) = read_line(input) else {
             let _ = writeln!(out);
@@ -109,7 +113,7 @@ pub fn run(
     if !terminal {
         return refuse(&msg!(
             "configure.not_terminal",
-            "標準入力が端末でないので、聞かない（エージェントや CI が打ったとき、答えを待って止まらないため）。1 つのキーは harness config get <節>.<キー> で読み、harness config set <節>.<キー> <値> で書く"
+            "標準入力がターミナルでないので、聞かない（エージェントや CI が実行したときに、答えを待って停止しないようにするため）。1 つのキーは harness config get <節>.<キー> で読み、harness config set <節>.<キー> <値> で書く"
         ));
     }
     let original = match read_file(path) {
@@ -124,7 +128,7 @@ pub fn run(
         "{}",
         msg!(
             "configure.intro",
-            "設定（{path}）を書く。キーごとに、今の値・既定値・意味を出す。空の答えは今の値のまま",
+            "設定ファイル（{path}）を書く。キーごとに、現在の値・既定値・意味を表示する。空の答えは現在の値のまま",
             path = CONFIG_REL
         )
     );
@@ -138,7 +142,7 @@ pub fn run(
             let _ = writeln!(
                 out,
                 "{}",
-                msg!("configure.input_ended", "入力が尽きたので、ここまでの答えで進める")
+                msg!("configure.input_ended", "入力が終わったので、ここまでの答えで進める")
             );
             break;
         }
@@ -180,7 +184,7 @@ fn finish(path: &Path, original: &str, text: &str, check: bool, input: &mut dyn 
             let _ = writeln!(
                 out,
                 "{}",
-                msg!("configure.confirm_ended", "\n入力が尽きたので、確認が取れず、書かない")
+                msg!("configure.confirm_ended", "\n入力が終わって確認できないので、書かない")
             );
             0
         }

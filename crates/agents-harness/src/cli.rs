@@ -119,7 +119,7 @@ pub const COMMANDS: &[Command] = &[
         text: || {
             msg!(
                 "cli.command.init",
-                "ハーネスをまだ入れていないリポジトリに入れる（--target（既定は cwd の clone）・--version・--dry。同梱したテンプレートの seed も当てる。--no-template で当てない）"
+                "ハーネスをまだ入れていないリポジトリに入れる（--target（既定は cwd の clone）・--version・--dry。seed（最初に 1 回置くファイル）も適用する。--no-template で適用しない）"
             )
         },
     },
@@ -141,7 +141,7 @@ pub const COMMANDS: &[Command] = &[
         text: || {
             msg!(
                 "cli.command.template",
-                "同梱したテンプレートの seed を単位ごとに当てる（apply [<単位>...]・--check・--decline <単位>・--overwrite <単位>・--resolved <パス>）"
+                "seed（最初に 1 回置くファイル）を、単位（ファイルのグループ）ごとに適用する（apply [<単位>...]・--check・--decline <単位>・--overwrite <単位>・--resolved <パス>）"
             )
         },
     },
@@ -1335,236 +1335,144 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         // - In the harness repository itself, it writes nothing and stops with 2 (it is the source of the delivery, not a destination).
         "sync" => Some((agents::sync::description, agents::sync::main)),
         // harness init -h
-        // init — installs the harness into a repository that does not have it yet (--target (default: the clone of cwd), --version, --dry. Also applies the seed of the bundled template; --no-template skips it)
+        // init — installs the harness into a repository that does not have it yet (--target (default: the clone of cwd), --version, --dry. Also applies the seeds (files placed once at first); --no-template skips them)
         //
-        // Installs the harness in a repository that does not have it yet.
+        // Installs the harness into a repository that does not have it yet.
         //
-        //     harness init [--target <clone>] [--language <ja|en>] [--version <tag>] [--dry]                  apply with the seeds
-        //     harness init [--target <clone>] [--language <ja|en>] --no-template [--version <tag>] [--dry]    do not apply the seeds
+        //     harness init [--target <clone>] [--language <ja|en>] [--version <tag>] [--dry]
+        //     harness init [--target <clone>] [--language <ja|en>] --no-template [--version <tag>] [--dry]
         //
-        // Run it from the CLI installed with mise in the user's environment. mise is required.
+        // Run it from the harness CLI installed with mise. It needs mise. It also works in a clone that has no bootstrap yet.
+        // Before it writes anything, it prints everything that it will write. A later run writes only what differs.
         //
-        // Even in a clone that has no bootstrap yet, it is started once from the CLI.
-        // The target clone is given with `--target`; if omitted, it is the top of the git working tree at cwd (it may be run from a
-        // subdirectory; outside a git clone, it stops). It prints everything before writing, and `--dry` writes
-        // nothing. Applying it again does not break anything (the second time, it does nothing if there is no difference). `--check`
-        // was renamed to `--dry` (giving it is a usage error and stops).
+        // What it writes (steps 2 to 5 of the output):
+        // - The settings file .config/agent-harness.toml. If it is missing, it is placed with the default values shown as comments on every line; only the repository line of [language] is in effect. An existing file is left as it is.
+        // - The version pin of the harness (the record of the version this repository uses, in .config/mise/conf.d/agents-harness.toml). If that version is not installed, mise install installs it. If it cannot be installed, init prints the reason and writes nothing.
+        // - The harness files (the files that harness sync keeps the same as the pinned version). In .claude/settings.json only the keys the harness owns are updated, and core.hooksPath is pointed at the git hooks of the harness.
+        // - The seeds (files placed once at first, which this repository edits afterwards). They are applied by the same judgment as harness template apply, and the record of what was applied goes to .config/agent-harness-template.toml.
         //
-        // The exit code of `--dry` is the same rule as `sync --check` and `template apply --check`: 1 if anything would be written
-        // (the settings skeleton, the version pin, the delivered files and wiring, or the seeds), 0 if nothing would. Because a
-        // clone with something to write ends with 1, joining the two commands as `harness init --dry && harness init` does not run
-        // the second one; type them on separate lines. Without `--dry`, the exit code is 0 if everything was applied, and 1 if
-        // there are files that could not be applied.
+        // The version to pin:
+        // - It is decided in this order: --version, the pin recorded in this clone, the latest Release. The latest Release is looked up with mise latest, as sync --to latest does, and follows your minimum_release_age.
+        // - If the latest Release is newer than the running version, it is installed with mise and its init takes over, so the seeds are those of that version as well. --dry does not hand over and installs nothing.
+        // - If the latest Release is older than the running version, the version is not lowered: the running version is pinned.
+        // - If the latest Release cannot be looked up, installed or started, the running version is pinned and init goes on. The reason, and that --version <tag> names another version, are printed in step 1 and at the top of "next steps" (the exit code does not change).
+        // - If the version to pin differs from the running version (with --version or a recorded pin), the seeds are not applied, and "next steps" shows the command that applies them with the pinned version.
         //
-        // The output has a heading for each stage (1 decide, 2 settings skeleton, 3 version pin and installation, 4 delivered files
-        // and wiring, 5 template seeds, 6 next steps), and every item starts with a mark. `✓` means passed (nothing to do), `→` means
-        // it will be written, `?` means the user chooses or looks, and `✗` means a problem. The color (`✓` green, `?` yellow, `✗` red)
-        // is added only when standard output is a terminal, and not when `NO_COLOR` is set to a non-empty value or with `TERM=dumb`
-        // (the marks are always printed). `--dry` adds "nothing is written" to the heading of every stage and prints what would happen
-        // when writing, in the same display.
+        // The language (of the delivered documents, role prompts, seeds and comments of the settings file; repository of [language] in the settings):
+        // - It is decided in this order: --language, the settings of the target clone, the default (en). The display language does not decide it.
+        // - An existing settings file is not rewritten. If --language differs from the language of the settings file, init stops without writing anything.
         //
-        // The version is decided in the order `--version` > conf.d of this clone > the latest Release. The latest Release is decided
-        // with mise latest, as `sync --to latest` does, and follows the user's minimum_release_age (the seeds are bundled in the
-        // executable). When the latest Release is newer than the running version, the run that writes installs the latest Release with
-        // mise and hands over to its executable, starting `init` again with `--version <latest>`, so that the seeds of that version are
-        // applied (even if the running CLI is old, the latest is installed; `--dry` does not hand over and installs nothing). When the
-        // latest Release is older (for example, newer Releases are hidden by minimum_release_age), it does not lower the pin and pins the
-        // running version (the user installed the running version, so it is not made to wait). When the
-        // latest Release is unknown, cannot be installed or cannot be started, it goes on with the running version pinned and says
-        // the reason and that `--version <tag>` can name one, in stage 1 and at the top of "What to do next" (the exit code does not
-        // change if it could write; when mise is missing, it stops, as the pin cannot be installed). To pin the running version, pass `--version <that version>`.
+        // Files that were there before:
+        // - If the root has a README or a LICENSE, that seed is not placed, and the file stays without a question.
+        // - Any other file that matches no version of the template (for example an AGENTS.md or a .gitignore that was there before) is shown as having "no base". The base is the content a 3-way merge starts from. On a terminal you choose one of the following three for each file. Without a terminal (CI, an agent) it does not ask and takes s.
+        //     o overwrite: keep the original file as <name>.orig and use the bundled version. If .orig exists, <name>.<date>.orig is used, and if that exists too, <name>.<date>-2.orig.
+        //     m merge: keep the original file in the same way, and merge with the lines that both versions have as the base. If there is a conflict, the local file is not changed and the result goes to tmp/<date>-harness-seed-merge/.
+        //     s skip (also when you type nothing): the local file is not changed, and the bundled version goes to tmp/<date>-harness-seed-merge/.
+        //     With --dry it does not ask, and says that you will choose here.
+        // - If a .gitignore ignores the hook settings, role prompts or other files that the harness places (documents not included), init shows the line, the files and the fix before it writes anything. On a terminal it asks [y/N] whether it may fix .gitignore; on yes it fixes it, confirms that the files are no longer ignored, and goes on (the fixed .gitignore is neither staged nor committed). Without a terminal, on any other answer, or with --dry, it shows the fix and stops with exit code 1. It never adds an ignored file with git add -f.
         //
-        // The language of the repository (`[language] repository` of the settings; the language of the delivered documents and role
-        // prompts, the seeds, and the texts left in the repository) is decided in the order `--language` > the settings of the target
-        // clone > the default (en), and the same language is used for the settings skeleton, the delivered files,
-        // and the seeds (it is not decided by the display language of the environment). To create it in Japanese,
-        // add `--language ja`. When the target clone has settings, they are not rewritten, so if `--language` differs from the language
-        // of the settings, it writes nothing and stops (rewrite the settings first, then run it).
+        // After writing:
+        // - It stages the files it placed, rewrote and removed with git add, naming each path. It does not commit. Files that could not be applied, .orig files and other changes you had not staged are left out. If git add fails, "next steps" shows the git add line to run.
+        // - It runs harness docs and harness markup (up to 60 seconds each). If there are findings, "next steps" shows their count, how to fix them and how to turn the checks off. It changes neither the settings nor the exit code. With --dry, when they cannot be run, or when the seeds are applied with the pinned version, only the commands are named.
         //
-        // 1. If there is no settings skeleton (`.config/agent-harness.toml`), it places a skeleton in which every line is a comment,
-        //    made from the default values of each section
-        //    (→ src/agents_harness/docs/configuration.md#配る設定は全行コメントで既定値を見せる). Only the `repository` line of
-        //    `[language]` is active, with the decided language written in it (so that the language of the clone does not change when the
-        //    default language changes). If the file exists, it is not touched.
-        // 2. Before writing, if the version to pin is not installed, it installs it with `mise install github:Vaduz/agents-harness@<tag>`.
-        //    Whether it is installed is judged by whether `mise where` returns a location and the harness directly under it can be started
-        //    (with the github backend, mise install fetches again for a pin with a v prefix). When mise is missing
-        //    or the installation fails, it prints how to install it or the reason, writes nothing, and stops. The
-        //    existence of the version is checked by mise install (it does not query the source to resolve the tag to a commit).
-        // 3. It writes the version pin (one line in .config/mise/conf.d/agents-harness.toml). It makes the delivered files and the wiring
-        //    match with the same decisions as sync (the harness items in `.claude/settings.json` are replaced, and the items that the
-        //    derived repository added remain; core.hooksPath is pointed too). If the executable in the location of the pinned version
-        //    differs from the executable that is running now, it delivers again with that executable's sync (so that the files are those
-        //    of the pinned version).
-        // 4. In the same clone where 1 to 3 were written, it applies the seeds of the template bundled in the executable with the same
-        //    decisions as harness template apply (without options). The harness and the seeds are applied in
-        //    one run, to an existing clone or to an empty one, and the template is not fetched. It also writes the record of what was
-        //    applied (.config/agent-harness-template.toml).
-        //    - With `--no-template`, the seeds are not applied. `--template`, which took a template checkout or URL, was removed (giving
-        //      it is a usage error and stops).
-        //    - If the version to pin differs from the running version (with `--version` or the pin in conf.d), the seeds are not applied here, and "What to do next" shows the
-        //      command that applies them with the pinned version (.agents/harness/bin/bootstrap template apply). If the bundle of a
-        //      different version were applied, applying with the pinned version next time would read it as "only outdated" and revert it.
-        //    - `--dry` prints the template apply list built on the current clone in stage 5. Apart from the settings skeleton,
-        //      the seeds and the delivered files do not overlap, and the settings become the template's whether they are missing or the
-        //      init skeleton, so the result is the same as building it on the clone after writing. It exits 1 if either list has a
-        //      difference (for template apply, including files that cannot be applied).
-        //    - A file with no base (a README or settings that existed before the harness; it matches no version of the seed) is asked
-        //      about, file by file, only in a run that writes and only when standard input is a terminal: "o overwrite, m merge, s skip"
-        //      (skip if you type nothing). o keeps the original as `<name>.orig` next to it (`<name>.<date>.orig` if that exists, and
-        //      `<name>.<date>-2.orig` if that exists too) and uses the bundled current version. m keeps the original in the same way and
-        //      merges with the lines both the local file and the bundle have as the base (if a conflict remains, the local file is not
-        //      changed and the result with markers goes to tmp/<date>-harness-seed-merge/). s is as before (the bundled current version
-        //      is written to tmp/ and shown). When standard input is not a terminal (CI or an agent), it skips without asking and says
-        //      so. `--dry` does not ask and says "you will choose here".
-        //    - When writing, it rebuilds the template apply plan on the clone after init has written and then applies it. Even if sync
-        //      fails, the version pin has been written, so it applies the plan. If there are files that cannot be applied, it applies the
-        //      others and makes the exit code 1.
-        //    - When it has finished writing, init itself stages, by `git add` with each path named, the files that init and template
-        //      apply placed, rewrote or removed (it does not commit. It does not use `git add -A` or `git add .`, and it does not touch
-        //      changes that were staged outside init. It does not stage the files that could not be applied, `.orig` files, or the
-        //      user's changes made before an adjustment). `--dry` stages nothing and lists the paths it would stage. When `git add`
-        //      fails (for example `.git/index.lock` exists), the exit code stays what the other stages decide, and "What to do next"
-        //      shows the combined `git add` line and leaves it to the user.
-        //    - "What to do next" tells the number of staged files and how to adjust the files that could not be applied (fix them by
-        //      hand after comparing, decline the unit, or overwrite the unit) (`template::output::report::error_step()`).
-        //    - When files were staged, it runs `harness docs` and `harness markup` in the clone it wrote (60 seconds each at most),
-        //      and when there are findings "What to do next" gives their number, how to fix them, and how to stop the check. It asks
-        //      nothing, changes no setting, and does not change the exit code. When a check cannot be run, when the seeds are left to
-        //      the pinned version, and with `--dry`, only the names of the commands are given.
+        // Options:
+        //     --target <clone>    the target clone; if omitted, the top of the git working tree of the directory you run it in (a subdirectory works too)
+        //     --language <ja|en>  the language of the repository
+        //     --version <tag>     the version to pin
+        //     --no-template       do not apply the seeds
+        //     --dry               write nothing, and print the same plan and the paths it would stage
         //
-        // Of the files init places, the wiring, the role prompts, the layout, and the version pin with its records (the delivered files except the documents) are checked first: when a `.gitignore` ignores one of them, init writes nothing and shows which line ignores which file and the lines that fix it (`git add -f` is not used to get past this). When the standard input is a terminal it asks whether to rewrite and add those lines [y/N], and on a yes it fixes the `.gitignore` (nothing is staged or committed) and goes on after checking that the files are no longer ignored. Without a terminal, on a no, and with `--dry`, it shows how to fix it and stops with 1.
+        // Output:
+        // - A heading for each step: 1 decide, 2 settings file, 3 version pin and installation, 4 harness files and hook settings, 5 seeds, 6 next steps. With --dry, the headings of 1 to 5 say that nothing is written.
+        // - Every item starts with ✓ (nothing to do), → (it will be written), ? (you choose or check) or ✗ (a problem).
+        // - When sync of the pinned version places the harness files again, a line before and after its output says that the output is that of sync. The list to follow is "next steps" in step 6, at the end.
         //
-        // It is not applied to the harness repository itself (a clone that has crates/agents-harness/Cargo.toml with the name
-        // agents-harness).
+        // Exit code:
+        //     0  nothing was left unapplied; with --dry, nothing would be written
+        //     1  a file cannot be applied (the others are applied), sync of the pinned version failed, or init stopped with a reason; with --dry, something would be written
+        //     2  a mistake in the arguments, or the harness repository (nothing is written)
+        // Because --dry ends with 1 when there is something to write, `harness init --dry && harness init` does not run the second command.
+        //
+        // For details, see "Installing the harness" of docs/en/install.md in the harness repository.
         "init" => Some((agents::init::description, agents::init::main)),
         // harness template -h
-        // template — applies the seed of the bundled template unit by unit (apply [<unit>...], --check, --decline <unit>, --overwrite <unit>, --resolved <path>)
+        // template — applies the seeds (files placed once at first) unit by unit; a unit is a group of files (apply [<unit>...], --check, --decline <unit>, --overwrite <unit>, --resolved <path>)
         //
-        // Applies the seeds of the template bundled in the harness to a derived repository, unit by unit (→
-        // docs/adr/0003-bundle-template-seeds-in-harness.md#決定).
+        // Applies the template seeds bundled in the harness (files placed once at first, which this repository edits afterwards) to the clone of the current directory.
         //
         //     harness template apply [<unit>...] [--check] [--decline <unit>]... [--overwrite <unit>]... [--resolved <path>]...
         //
-        // Seeds are files that the harness places the first time and that the derived repository grows afterwards (README, AGENTS.md,
-        // the settings skeleton, some skills, CI workflows, and so on). They are separate from the files that the harness delivers (which
-        // sync makes match), and files that were edited are not overwritten. The contents of the seeds and the list of units are bundled
-        // in the executable (the ledger is harness-template.toml), and the template is not fetched (no network and no keys are needed).
-        // The version of the template is the same as the version of the running executable.
+        // Seeds are README, AGENTS.md, the template of the settings file, some skills, CI workflows and so on. They are not the files that sync delivers.
+        // A unit is a group of files that are applied together. It asks no questions. What is applied is the version bundled in the running harness; no network is used.
+        // The language follows [language] repository in the settings of this clone (a seed without a translation is applied in the original).
         //
-        // The language applied is the language of the settings of the target clone (`[language] repository`; it is not changed by the
-        // display language of the environment). For seeds that have a translation in that language, the translation
-        // is applied, and for the others, the original. In a clone whose language setting was changed, seeds that were not edited are
-        // read as only outdated and replaced with the current version in the new language. For an edited seed, the version in the record
-        // is a version in another language, so no 3-way merge is applied, and it is handled like a file with no base as "the previously
-        // applied version is in another language" (copy your changes into the version in the new language and record it with
-        // --resolved, or align the unit with --overwrite and copy them from the saved copy).
+        // What happens to each file:
         //
-        // It applies the units (meaningful groups) in order and prints a result for each unit. It does not ask questions. When unit names
-        // are given as positional arguments, only those units are looked at. The files in a unit are sorted in the following order.
+        // - Not in this clone: it is placed. A file that was applied before and that this repository deleted afterwards is not placed again.
+        // - Same as the bundled version: nothing happens.
+        // - An older version that was not edited, or the settings file as init placed it: overwritten with the bundled version.
+        // - An edited file: if the version taken in before is the bundled one, nothing happens. If it is older, a three-way merge is made and written when it has no conflict.
+        //   The base of the merge (the content it starts from) comes from the record of applying, or from the git history of this repository and the bundled past versions.
+        // - No base, a conflict, a merge result that cannot be read as TOML, or an edited version in another language: the file is not changed and its unit is an error
+        //   (the other files of the unit are applied). Files to look at (for a conflict, the merge result with markers) are written to tmp/<date>-harness-seed-merge/
+        //   (the output of the previous run is removed).
         //
-        // - Missing locally: placed. However, a file that the record says was applied and that the derived repository deleted is not
-        //   placed again.
-        // - The same as the current bundled version: pass. If every file in a unit passes, the unit passes (files that the derived
-        //   repository added are not looked at).
-        // - Only outdated (still the version in the record; without a record, still one of the past versions of any language in the
-        //   ledger): overwritten
-        //   with the current version. If the settings (.config/agent-harness.toml) are still the skeleton that init placed (byte for byte
-        //   the same as the skeleton of the running version), they are likewise replaced with the current version.
-        // - Otherwise (the derived repository edited the file): if the version in the record is the same as the current version, the
-        //   changes are already taken in and it passes. If not, a 3-way merge is applied, and the result is written if it applies cleanly.
-        //   The base is the version in the record, or is decided by matching the history of that path in the derived repository (the HEAD
-        //   history, the index, and the current content) against the past versions in the ledger; its content is read from the derived
-        //   repository's own git. A .toml file is not written if the result cannot be read as TOML even when the merge applies cleanly
-        //   (the same table appears twice, for example). A file with no base, with conflicts, or that cannot be merged is not written but
-        //   skipped, and its unit
-        //   is reported as an error (the other files in the unit are applied). For a conflict, the result with conflict markers, and for a
-        //   file with no base, the current bundled version (for a result that cannot be read as TOML, the merged result), is written under tmp/<date>-harness-seed-merge/ with the same relative path
-        //   (the files of the derived repository are not changed; the place from the previous run is deleted and created again regardless
-        //   of its date). A file whose version in the record (the version taken in before) cannot be read from the git of this clone, and
-        //   that has no other base, is reported separately from "no base" as "the content of the taken version is missing".
+        // The record of applying is written to .config/agent-harness-template.toml, a tracked file. The first run in a clone without a record places every file that
+        // is not in the clone, so look with --check first and decline the units you do not need with --decline.
         //
-        // The record of what was applied is kept in .config/agent-harness-template.toml (a tracked file: the applied units, the declined
-        // units, and the blob name of each file). The value for a file is the blob name of the template version that the file has taken
-        // in; the blob name of a merge result is not written. A unit enters the applied units only when all its files were applied. Files
-        // that could not be applied are not written to the record, so they are looked at again the next time. The record is written only
-        // when its content changes, and then version is set to the running version. The first run in a clone with no record (a derived
-        // repository that existed before) places every missing file, because no unit has been declined. For units that are not wanted,
-        // check the result with --check first, decline them with --decline, and then apply.
+        // Options:
         //
-        // - `--decline <unit>` adds the unit to declined in the record (the unit is not placed from then on; the files of that unit are
-        //   not written). The other units are applied as usual in the same run (to only decline, name just that unit as a positional
-        //   argument). Declining is undone by removing the unit from declined in the record by hand, or with `--overwrite`. Even when the
-        //   units are narrowed with positional arguments, the units named with `--decline` and `--overwrite`, and the units of the files
-        //   named with `--resolved`, are looked at.
-        // - `--overwrite <unit>` makes the files of the unit the same as the current bundled version. The content of an edited file is
-        //   first saved under tmp/<date>-harness-seed-overwritten/ with the same relative path (this place is not deleted; if the same path
-        //   already exists for the same day, that file is not written but skipped). Deleted files are placed again, and the unit is removed
-        //   from declined. Because it discards the changes of the derived repository, the delivered permissions.allow rules do not let it
-        //   through without confirmation (no rule that passes template is delivered).
-        // - `--resolved <path>` is run after fixing by hand a file that cannot be applied (no base, a conflict, a previously applied
-        //   version in another language, or a merge result that cannot be read as TOML), and records that the
-        //   file has taken in the current bundled version. The file is not changed. The value in the record is the
-        //   blob name of the current bundled version, not the blob name of the local content (if the local name were written, the next
-        //   run would read the file as only outdated and overwrite it). From the next run the file passes as already taken in, and if
-        //   the other files of the unit are also applied, the unit enters the applied units. To use it as the base of a 3-way merge with
-        //   the next version of the template, the content of the current bundled version is written to the object store of the git of
-        //   this clone (git hash-object -w; no ref and no working tree file is changed). Because no commit reaches this object, git gc may
-        //   delete it, and it does not reach other clones. It is not written in a SHA-256 clone. A file whose object can no longer be read
-        //   is reported with the next version as "the content of the taken version is missing"; fix it by hand and record it again. For a
-        //   file that should be merged with the next version in any clone, commit the content of the current bundled version at that
-        //   path once so that it stays in the history (for example, align it with the bundled version with `--overwrite` and commit, then
-        //   restore the local form from the saved copy and commit). Only files that the current decisions read as one of these are accepted. Any other file, and the files of a declined unit, a unit that does not meet its condition, or a unit
-        //   given to `--overwrite`, are usage errors (2; nothing is written).
-        // - `--check` prints only the first part and writes nothing (neither tmp/ nor the record nor git objects; it does not change the index either). It lists the
-        //   paths that would be staged before the note. The exit code is 1 if there are files to write, a change to the record, or files that cannot be applied. A unit
-        //   that was decided not to be taken becomes 0 once it is declined.
+        // - <unit>: handle only that unit. Units named by --decline, --overwrite and --resolved are handled too.
+        // - --check: write nothing; print the plan and the paths that would be staged.
+        // - --decline <unit>: decline the unit (added to declined in the record; not placed from then on). The other units are applied in the same run, so to only
+        //   decline, run harness template apply <unit> --decline <unit>. To undo, delete it from the record by hand, or use --overwrite.
+        // - --overwrite <unit>: set the files of the unit to the bundled version. Edited content is saved in tmp/<date>-harness-seed-overwritten/ before it is written
+        //   (a file whose save of the same day holds other content is not written). Deleted files are placed again.
+        // - --resolved <path>: after fixing by hand a file that could not be applied, record that the bundled version was taken in. The file is not changed.
         //
-        // After writing, apply itself stages the files it placed, overwrote and applied, the files recorded with `--resolved`, and the record that it wrote, with
-        // `git add` naming each path (it does not commit; it does not use `git add -A` or `git add .`, and the paths are read literally. It does not touch changes
-        // staged outside apply or edits that are not staged. Files that were skipped because they could not be applied, and the results put under tmp/, are not staged. Of the
-        // applied files, those applied by the three-way merge and the `--resolved` files are staged whole, including the content that the derived repository edited). "Next steps" says how many files are staged. When `git add` fails
-        // (for example, `.git/index.lock` exists), the exit code is left as the other stages decide, and the reason and the combined one-line `git add` are given for the user to run.
-        // The seeds that `harness install` applied are staged in the same way.
+        // Output: the result of each unit and a summary. After writing, also what was done and the next steps.
+        // After writing, the written files, the --resolved files and the record are staged with git add by path (nothing is committed).
+        // Because --overwrite removes changes, an agent that runs harness template is asked for permission.
         //
-        // The exit code is 0 if there are no files that could not be applied, and 1 if there are (the others were applied). Usage errors, and
-        // cases that stop before applying (the harness repository, no version pin file, a record that cannot be read, the running
-        // version differing from the pinned version), exit 2 and write nothing. If the bundle of a different version from the pinned one
-        // were applied, applying with the pinned version next time would read it as "only outdated" and revert it, so run it from the
-        // bootstrap (.agents/harness/bin/bootstrap template apply), or match the version with sync --to first. In a clone whose
-        // pinned version does not have apply (before v1.2.0), it cannot be run from the bootstrap, so match the version with
-        // sync --to. `--check` stops in the same way (the difference seen with the bundle of a different version does not match the
-        // difference when applying with the pinned version).
+        // Exit codes:
         //
-        // The target is the clone at cwd (`config::find_root()`), and it runs only in a derived repository that has the version pin file.
-        // `template bootstrap` and `template merge` (the forms that received the seeds from a given template checkout or URL) were
-        // replaced by this apply.
+        // - 0: no file fails to apply. With --check, there is nothing to write.
+        // - 1: some files could not be applied (the others were applied), or reading or writing failed. With --check, there is a file to write, a change of the record, or a file that cannot be applied.
+        // - 2: stopped without writing anything: wrong usage, the harness repository, no pin file, an unreadable record, or a running version that differs from the pinned one.
+        //   If the versions differ, run .agents/harness/bin/bootstrap template apply, or align the version with harness sync --to.
+        //
+        // For the details, see "Receiving seed updates" of docs/en/upgrade.md in the harness repository.
         "template" => Some((agents::template::command::description, agents::template::command::main)),
         // harness config -h
         // config — reads and writes the settings (.config/agent-harness.toml) by a dialogue, or by get / set (no argument: the dialogue; get <section>.<key>; set <section>.<key> <value>. --check shows the difference and writes nothing)
         //
-        // Reads and writes the settings (.config/agent-harness.toml) by a dialogue, or by get / set.
+        // Reads and writes keys of the settings file (.config/agent-harness.toml), by answering questions or with get and set.
         //
-        //     harness config [--check]                         ask about the keys one by one and write the answers (only when standard input is a terminal)
-        //     harness config get <section>.<key>               print the value in effect for the key, and whether it is written in the settings or is the default
-        //     harness config set <section>.<key> <value> [--check]    write one key
+        //     harness config [--check]                                 asks the main keys one by one and writes them (only when standard input is a terminal)
+        //     harness config get <section>.<key>                       shows the value that applies, and whether it is written in the settings file or is the default
+        //     harness config set <section>.<key> <value> [--check]     writes one key
         //
-        // A key is written as <section>.<key> (launch.max_workers, harness.auto_update, git.pre_commit.enabled). The keys that can be written are in the settings template that init places
-        // (the commented lines of .config/agent-harness.toml). A value is a TOML value (true, 6, "ja", [".env"]). A key whose default is a string also takes a bare word
-        // (opus, --model sonnet --effort high) as a string. A list key is written as an array. A table key (guard.docs and so on) cannot be written.
+        // A key has the form <section>.<key> (for example launch.max_workers). The keys that can be written are the comment lines of the settings file that init places. Table keys (guard.docs and the like) cannot be written.
+        // Give a value as a TOML value (true, 6, "ja", [".env"]). For a key whose default is a string, words without quotes (opus, --model sonnet --effort high) are taken as a string too.
         //
-        // The keys it asks about are the ones a person often decides when the harness is introduced (the language, the number of Workers, the launch arguments, the automatic upgrade, restarting a Worker, the workflow). Each key is shown with its current value, its default and its meaning.
-        // An empty answer keeps the current value. The answers are applied in order, the lines that change are shown, and the file is written once after a confirmation (Y/n). When standard input is not a terminal, nothing is asked: it prints the reason and ends with the exit code 1.
+        // The keys asked are the language, the numbers of Workers, the launch arguments of claude and codex, the web port, the automatic upgrade, what happens to a Worker after an Issue is closed, and the CI workflows. For each key the current value, the default and the meaning are shown.
+        // An empty answer keeps the current value. At the end the changed lines are shown, and they are written once after you confirm (Y/n).
         //
-        // When it writes, it replaces, adds or removes only the line of the key that was answered or given, and does not change the other lines (comments, values, tables, the order, the line endings). Before it writes, it shows the lines that change. --check shows them and writes nothing.
-        // - The line of a key that is not written in the settings is added under the commented line of the template, with its heading (such as [launch]). If the heading is written, it is added after the last key of that table.
-        // - A value equal to the value in effect is not written. A key that is not written does not get its default (the template's comment shows the default). When a written key is set to its default, it is written with that value.
-        //   In a clone whose seed record lists config in declined, doctor makes a copy of the default a defect, so the line is removed instead (the key is the default again).
-        //   Only language.repository is written even when it is not written and the value is the default (so that the clone's language does not change when the default language changes).
-        // - When the key is unknown, the value does not fit the type, the numbers break their order (launch.min_workers and launch.max_workers: 1 or more, and min <= max), or the line cannot be decided because of a hand-written form (such as an inline table),
-        //   it leaves the file as it is, prints the reason, and stops with the exit code 1.
-        // - When the settings file does not exist, it stops (harness init places the template). get prints the default.
-        // Exit code: 0 when it did what it was asked (wrote, --check, or a value that needed no write), 1 when it stopped with a reason, 2 for a mistake in the arguments.
+        // Writing shows the lines that change, and then adds, replaces or removes only the line of the key given; no other line changes.
+        //
+        // - --check: show the changed lines and write nothing.
+        // - A value equal to the current one is not written. The default given for a key that is not written adds no line, except for language.repository
+        //   (so that the language of this clone does not change when the default language does).
+        // - In a clone that declined the config unit of the seeds, setting a written key to its default removes the line (doctor reports a line that writes the default as an error).
+        //
+        // Exit codes:
+        //
+        // - 0: what was asked is done (written, --check, nothing to write, or "no" at the confirmation).
+        // - 1: stopped without writing anything: an unknown key, a value of the wrong type, launch.min_workers and launch.max_workers out of order (min is 1 or more and not above max),
+        //   a form whose line cannot be identified (an inline table and the like), no settings file (get shows the default), or the questions without a terminal.
+        // - 2: wrong arguments.
+        //
+        // For the details, see src/agents_harness/docs/configuration.md#設定は-1-ファイル.
         "config" => Some((configure::description, configure::main)),
         // harness start -h
         // start — starts the tmux session of the Organizer and the Workers

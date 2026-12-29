@@ -124,7 +124,7 @@ fn scan(lines: &[String], key: &Key, shapes: &Shapes) -> Result<Scan, String> {
                 None if mine => {
                     return Err(msg!(
                         "configure.unreadable_line",
-                        "{line} 行目の値を読めない。設定のファイルを手で直す",
+                        "{line} 行目の値を読めない。設定ファイルを手動で直す",
                         line = index + 1
                     ));
                 }
@@ -248,7 +248,7 @@ pub fn verify(old: &str, new: &str, key: &Key, change: &Change) -> Result<(), St
     let new_table: toml::Table = new.parse().map_err(|err| {
         msg!(
             "configure.result_not_toml",
-            "書いた結果が TOML として読めない（{why}）。設定のファイルを手で直す",
+            "書いた結果が TOML として読めない（{why}）。設定ファイルを手動で直す",
             why = crate::reasons::toml_error(&err, new)
         )
     })?;
@@ -269,7 +269,7 @@ pub fn verify(old: &str, new: &str, key: &Key, change: &Change) -> Result<(), St
     } else {
         Err(msg!(
             "configure.not_only_the_key",
-            "{spec} の行だけを変える形にならない（インライン表・別の見出しの下のドットつきのキー・引用符つきのキーなど、手で書かれた形のため）。何も書かない。設定のファイルを手で直す",
+            "{spec} の行だけを変えられない（インライン表・別の見出しの下のドットつきのキー・引用符つきのキーなど、手動で書かれた形のため）。何も書かない。設定ファイルを手動で直す",
             spec = key.spec()
         ))
     }

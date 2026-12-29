@@ -120,7 +120,7 @@ pub fn record_problems(record: &Record) -> Vec<String> {
         if record.declined.contains(name) {
             out.push(msg!(
                 "template_ledger.applied_and_declined",
-                "{name} が applied と declined の両方に在る",
+                "{name} が applied と declined の両方にある",
                 name = name
             ));
         }
@@ -235,7 +235,7 @@ mod tests {
         assert_eq!(found.len(), 3, "{found:?}");
         assert!(found.iter().any(|p| p == "applied に readme が 2 回ある"), "{found:?}");
         assert!(
-            found.iter().any(|p| p == "node が applied と declined の両方に在る"),
+            found.iter().any(|p| p == "node が applied と declined の両方にある"),
             "{found:?}"
         );
         assert!(found.iter().any(|p| p.contains("files の README.md")), "{found:?}");

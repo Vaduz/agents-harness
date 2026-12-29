@@ -272,7 +272,10 @@ fn install_after_init_writes_nothing_and_updates_stale_seeds() {
     let done = tree.run(None, &["install"]);
     let out = text(&done.stdout);
     assert_eq!(done.status.code(), Some(0), "{out}{}", text(&done.stderr));
-    assert!(out.contains("\nテンプレート: 差は無い（要約: 当てる 0・パス "), "{out}");
+    assert!(
+        out.contains("\nテンプレート: 差は無い（要約: 適用する 0・変更なし "),
+        "{out}"
+    );
     assert_eq!(
         state(&tree.root),
         before,
@@ -318,7 +321,7 @@ fn install_after_init_writes_nothing_and_updates_stale_seeds() {
     let out = text(&done.stdout);
     assert!(
         done.status.code() == Some(0)
-            && out.contains(&format!("    上書き（古いだけ）: {README}\n"))
+            && out.contains(&format!("    上書き（編集していない古いバージョン）: {README}\n"))
             && out.contains("\nやったこと\n")
             && out.contains("template apply が git add でステージした（")
             && !out.contains("     git add -- "),
@@ -365,7 +368,7 @@ fn install_leaves_a_tree_without_a_record_alone() {
         "{out}"
     );
     assert!(
-        out.contains("\n  template apply で当てたときの要約: 当てる ") && !out.contains("要約: 当てる 0・"),
+        out.contains("\n  template apply で当てたときの要約: 適用する ") && !out.contains("要約: 適用する 0・"),
         "on a clone with no record, does not print the summary of what applying would do: {out}"
     );
     assert!(
@@ -654,8 +657,9 @@ fn install_in_a_cloud_session_says_the_difference_and_writes_nothing() {
         .unwrap_or_default();
     assert!(
         done.status.code() == Some(0)
-            && line
-                .contains("クラウドのセッション（CLAUDE_CODE_REMOTE=true）なので当てない。差が在る（要約: 当てる 2・")
+            && line.contains(
+                "クラウドのセッション（CLAUDE_CODE_REMOTE=true）なので当てない。差が在る（要約: 適用する 2・"
+            )
             && line.contains(".agents/harness/bin/bootstrap template apply --check"),
         "the cloud install does not report the difference and the steps: {out}{}",
         text(&done.stderr)

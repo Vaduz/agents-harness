@@ -533,7 +533,7 @@ git の pre-commit は `check hook` を実行する。`.agents/harness/harness-p
 - Node の lint と整形の設定の単位と、function-extraction の skill の単位は、条件 node を持つ。package.json の無い clone には
   置かず、後で package.json を置いて適用すると置く。
 - 記録 `.config/agent-harness-template.toml` には、適用した単位・断った単位・ファイルごとに適用したバージョンの blob の名前を
-  書く。マージの結果の blob の名前は書かない。書くと、次の回に手元が同じことを「古いだけ」と読み、派生リポジトリが加えた変更ごと
+  書く。マージの結果の blob の名前は書かない。書くと、次の回に手元が同じことを「編集していない古いバージョン」と読み、派生リポジトリが加えた変更ごと
   上書きする。
 
 ## seed を適用するコマンド
