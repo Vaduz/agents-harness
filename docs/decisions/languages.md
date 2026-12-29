@@ -647,6 +647,7 @@ TypeScript の検査器（exports・cycles・mocks・deps）を bun で起動す
   - shellcheck 0.11.0・taplo 0.10.0・actionlint 1.7.12 は、既定の設定で指摘 0 件。
   - ruff 0.16.8 は既定の設定で 141 件で、そのほとんどが様式の指摘だった。最小の集合（`--select E4,E7,E9,F`）では 5 件で、実際の誤りだった。
   - yamllint 1.38.0 は既定の設定では行の長さと文書の開始で失敗する。`-d relaxed` では警告だけになり、終了コード 0 で終わる。
+  - それまで言語ガードは Node のツールを実行するかだけを判定し、`.sh` や `.py` を持つリポジトリには linter が適用されなかった。
   - 2026-09-22、`git init` した一時的なリポジトリ（`core.excludesFile` は無効）で、ツールが作業ツリーに残すものを測った。残すのは ruff だけで、
     `--no-cache` を付けずに実行すると `.ruff_cache/` ができる。ruff はその中に内容が `*` の `.gitignore` を書くので、`git status` には
     出ない（`git status --ignored` には出る）。ほかの 4 つは何も残さない。
