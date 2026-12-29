@@ -1030,7 +1030,7 @@ source = "a6b701debc36"
 text = "— (placed by a person)"
 
 [tmp_owners.dead]
-source = "cf76e0e3b333"
+source = "8273924bad2f"
 text = "dead"
 
 [tmp_owners.empty]
@@ -1046,7 +1046,7 @@ source = "2379bac575dc"
 text = "There is no tmp/"
 
 [tmp_owners.note]
-source = "75c94af33a8f"
+source = "4ef20f722041"
 text = "* Do not touch the directories of live sessions (idle means waiting for input, and the session is alive)."
 
 [tmp_owners.row]
@@ -1158,7 +1158,7 @@ source = "b706212bf6df"
 text = "prints the live agent sessions (--json for the machine-readable form. Only reads)"
 
 [cli.command.message]
-source = "91659fa4aad8"
+source = "9062ef84091a"
 text = "sends messages between Claude and Codex sessions (send, read, list. When the target is idle, one notice line is typed into its pane)"
 
 [cli.command.hook]
@@ -9632,8 +9632,8 @@ source = "b890758f43e7"
 text = "cannot read --body-file {path}: {err}"
 
 [message.stdin_tty]
-source = "943e62f1b879"
-text = "there is no body (pass it with --body, --body-file or standard input; standard input is a terminal, so this does not wait)"
+source = "03ad63e579c3"
+text = "there is no body (pass it with --body, --body-file or standard input; standard input is a terminal, so this does not wait). Give the body and run the command again"
 
 [message.stdin_read]
 source = "a71bb1e2f6ee"
@@ -9660,8 +9660,8 @@ source = "eefcfe7cf185"
 text = "{from} (role {role}, clone {clone}, {kind})"
 
 [message.sender_gone]
-source = "d6da9013db1e"
-text = "{from} (not in the list: it has ended, or it is a session outside the launcher)"
+source = "e2d2b247ef1e"
+text = "{from} (not in the list: it has ended, or it is a session that harness did not start)"
 
 [message.reply_with]
 source = "56f16dbccb42"
@@ -9704,11 +9704,11 @@ source = "019da11c9b86"
 text = "inside Codex's sandbox, so the entry was left in the outbox {path}. The target is resolved and notified from outside the sandbox"
 
 [message.check_notify]
-source = "43e969a38f6a"
+source = "b3263c38d742"
 text = "the target is idle, so after writing, one notice line is typed into its pane"
 
 [message.check_hold]
-source = "50719675283f"
+source = "1050098ceeaa"
 text = "it writes, but holds the notice instead of typing it ({why})"
 
 [message.check_target]
@@ -9716,11 +9716,11 @@ source = "cd6bdc8b6a3a"
 text = "target: {to} (pane {pane}, state {status})"
 
 [message.notified]
-source = "1dac4160247c"
+source = "ad6f555a4289"
 text = "notified (one notice line was typed into the target pane)"
 
 [message.notified_older]
-source = "39108a6be2a7"
+source = "8557b261b660"
 text = "notified (the notice typed into the target pane is for {id}, which was already pending. The target can read every message it has not read)"
 
 [message.held]
@@ -9728,11 +9728,11 @@ source = "33f3ccc3e0d7"
 text = "held: {why}"
 
 [message.not_notified]
-source = "677aea865fea"
+source = "d5216a4a345a"
 text = "held (the notice could not be typed): {why}"
 
 [message.no_proc]
-source = "3e0eb7140057"
+source = "b103171918e2"
 text = "on an OS without /proc the liveness of the sender and the target cannot be decided, so nothing is sent (read and list work)"
 
 [message.body_empty]
@@ -9840,7 +9840,7 @@ source = "0b23f2780591"
 text = "the start of the conversation id is short ({text}). Write {min} or more characters"
 
 [message.to_ambiguous]
-source = "4a865b155f18"
+source = "cf460f930e28"
 text = "--to {text} matches {count} sessions: {list}. Write a longer start, or the canonical identifier"
 
 [message.list_separator]
@@ -9860,11 +9860,11 @@ source = "a78ab3a55f87"
 text = "{text} is looked for in the tmux session of the sender, but the sender is not in tmux (no TMUX_PANE)"
 
 [message.to_none]
-source = "07c957bd4d80"
+source = "6ee9ebde4ab1"
 text = "no live interactive session matches --to {text} (check with harness sessions)"
 
 [message.no_home]
-source = "ead9d21df438"
+source = "41252c414e48"
 text = "cannot decide where the messages live (neither HOME nor XDG_STATE_HOME is an absolute path)"
 
 [message.dir_create]
@@ -9888,8 +9888,8 @@ source = "00d184219c17"
 text = "cannot take the lock: {err}"
 
 [message.lock_timeout]
-source = "671eb5445e0a"
-text = "another harness message holds the lock ({path}) and it was not released in {seconds} seconds"
+source = "3048ef05ee44"
+text = "another harness message holds the lock ({path}) and it was not released in {seconds} seconds. Wait a little and run the command again"
 
 [message.log_open]
 source = "7b982afa273b"
@@ -9900,7 +9900,7 @@ source = "ad4defe26fd2"
 text = "cannot write the log {path}: {err}"
 
 [message.no_sender]
-source = "3157e610b863"
+source = "cf6df7ac68e2"
 text = "cannot decide the sender (there is no {agents} among the parents, and no conversation id in the environment). Run it from Bash inside a session"
 
 [message.write_failed]
@@ -9916,15 +9916,15 @@ source = "5ebf4554c8d2"
 text = "tmux send-keys Enter was refused (target pane {pane})"
 
 [message.not_sent]
-source = "4d1eb52b8979"
-text = "the notice line was typed, but it could not be confirmed that the target took it (target pane {pane}). The message stays pending"
+source = "fc13d8cb0d53"
+text = "the notice line was typed, but it could not be confirmed that the target took it (target pane {pane}). The message stays pending, so do not send it again"
 
 [message.check_waiting]
-source = "c2c2179902a4"
+source = "c15c27e3791e"
 text = "writes it, but types no notice (a hook is waiting for the target and wakes it)"
 
 [message.waiting]
-source = "e4b47ec8dbe8"
+source = "6cfeeb531530"
 text = "held (a hook is waiting for the target, and wakes it)"
 
 [message.outbox_refused]
@@ -10268,8 +10268,8 @@ source = "72398eb72a08"
 text = "stop does not know the argument: {arg} (harness stop --help)"
 
 [tasks.sandboxed]
-source = "1b80f78ce550"
-text = "harness tasks {verb} cannot be typed inside Codex's sandbox (only a report can)"
+source = "f90dd7472b81"
+text = "harness tasks {verb} cannot run inside Codex's sandbox (only report, list and brief work there)"
 
 [tasks.no_organizer]
 source = "4196600810d5"
@@ -10296,12 +10296,12 @@ source = "b78b29151966"
 text = "The Organizer's clone cannot be decided (the directory this session works in is not inside a repository)"
 
 [tasks.not_organizer]
-source = "bf9d37937c6c"
-text = "harness tasks {verb} is typed in the Organizer's clone (a clone that does not read as a Worker of a sibling clone). This is {clone}"
+source = "892a5c426881"
+text = "Run harness tasks {verb} in the Organizer's clone. This is {clone} (a Worker of a sibling clone)"
 
 [tasks.no_such_worker]
-source = "315a75234ce2"
-text = "Worker {worker} has no clone (the Worker clones next to the Organizer's clone are {listed})"
+source = "c5161405feca"
+text = "Worker {worker} has no clone (the Worker clones next to the Organizer's clone are {listed}; check with harness tasks list)"
 
 [tasks.check_assign]
 source = "3b31d8665511"
@@ -10348,32 +10348,32 @@ source = "41008ee212f2"
 text = "Recorded the acceptance: Issue {issue} ({clone}) is done"
 
 [tasks.withdrawn]
-source = "5294cc42fce9"
-text = "Recorded the withdrawal: Issue {issue} ({clone}) is done. Before moving it, make sure the clone holds no work that is not committed"
+source = "b4e605c1f402"
+text = "Recorded the withdrawal: Issue {issue} ({clone}) is done. Before assigning it again, check that no unfinished change is left in the clone"
 
 [tasks.sent_not_recorded]
-source = "b416e5e0ff16"
-text = "The message was sent ({id}), but the record of the task could not be written: {why}. Retyping the command as it was would deliver the message twice. To write only the record, type: {mend}"
+source = "205dd278e10d"
+text = "The message was sent ({id}), but the record of the task could not be written: {why}. Running the same command again would deliver the message twice. To write only the record, run: {mend}"
 
 [tasks.report_dirty]
-source = "c60d065b4dc9"
-text = "Clone {clone} has changes that are not committed. Commit and push, then report"
+source = "663b62768723"
+text = "Clone {clone} has changes that are not committed. Commit and push, then run harness tasks report again"
 
 [tasks.report_empty]
-source = "4837dcf3550c"
-text = "The report has no content. Give the Organizer what it needs to decide whether to accept it or send it back (the checks you ran and their results, and where you departed from the instruction) with one of --summary '<one line>', --body-file <path>, or --stdin. Give it to this harness tasks report, not to harness message (a body sent only as a message leaves the record at working, and the acceptance is refused). Nothing was sent and nothing was recorded"
+source = "1bd4e456cbf3"
+text = "The report has no content. Give the Organizer what it needs to decide whether to accept it or send it back (the checks you ran and their results, and where you departed from the instruction) with one of --summary '<one line>', --body-file <path>, or --stdin, and run harness tasks report again. Give it to this harness tasks report, not to harness message (a body sent only as a message leaves the record at working, and the acceptance is refused)"
 
 [tasks.report_unpushed]
-source = "2980896e158c"
-text = "Clone {clone} has {count} commits that are on no remote. Push, then report"
+source = "7a41efe6ee5b"
+text = "Clone {clone} has {count} commits that are on no remote. Push, then run harness tasks report again"
 
 [tasks.no_head]
 source = "6fc55d6652cc"
 text = "Cannot read HEAD of clone {clone}"
 
 [tasks.not_worker]
-source = "248ebd708ca8"
-text = "harness tasks report is typed in a Worker's clone. This is {clone}"
+source = "2a3d12ef3939"
+text = "Run harness tasks report in a Worker's clone. This is {clone}"
 
 [tasks.report_body]
 source = "df1fd59c8dc8"
@@ -10392,16 +10392,16 @@ source = "bd985305aeac"
 text = "Recorded the report: Issue {issue} ({clone}). It stays reported until the Organizer accepts it or sends it back"
 
 [tasks.sandbox_record_only]
-source = "c27b54ca4c1e"
-text = "--record-only cannot be used inside Codex's sandbox (the Stop hook writes the record)"
+source = "33b6847e297e"
+text = "--record-only cannot be used inside Codex's sandbox (a hook writes the record at the end of the turn)"
 
 [tasks.check_report_outbox]
-source = "97b551d33650"
-text = "Inside Codex's sandbox, so the message and the record would be left in the outbox (Issue {issue}, commit {commit}). The Stop hook resolves the target, notifies, and records"
+source = "397485218899"
+text = "Inside Codex's sandbox, so the message and the record would be left in the outbox (Issue {issue}, commit {commit}). A hook at the end of the turn resolves the target, notifies, and records"
 
 [tasks.report_outboxed]
-source = "5ec9dcbec6d2"
-text = "Inside Codex's sandbox, so the report was left in the outbox {path}. Telling the Organizer and recording it are done by the Stop hook at the end of the turn"
+source = "c8cd43c0b09c"
+text = "Inside Codex's sandbox, so the report was left in the outbox {path}. Telling the Organizer and recording it are done by a hook at the end of the turn"
 
 [tasks.unknown_arg]
 source = "2299756a0cf1"
@@ -10412,8 +10412,8 @@ source = "bbefba1911d9"
 text = "{flag} needs a value"
 
 [tasks.no_issue]
-source = "4ec390a2235e"
-text = "Write the Issue (a number or a label): harness tasks {verb} <Issue>"
+source = "5ece28142399"
+text = "Write the Issue (a number or a short name): harness tasks {verb} <Issue>"
 
 [tasks.record_only_form]
 source = "32243407a855"
@@ -10480,12 +10480,12 @@ source = "ad47512a04fc"
 text = "{clone}: sent back because: {reason}"
 
 [tasks.outbox_not_recorded]
-source = "30bbcdbe79e1"
-text = "tasks: the message {id} of the report was delivered, but the record of the task could not be written: {why}"
+source = "1beba3cafe5c"
+text = "tasks: the message {id} of the report was delivered, but the record of the task could not be written: {why}. To add only the record, run this in the Worker's clone outside the sandbox: harness tasks report {issue} --record-only {id}"
 
 [tasks.issue_form]
-source = "ce3b0161ddc3"
-text = "Write the Issue as a number or a short label (letters, digits and . _ - up to {max} characters; a leading # may be added): {text}"
+source = "9e293d1f4521"
+text = "Write the Issue as a number or a short name (letters, digits and . _ - up to {max} characters; a leading # may be added): {text}"
 
 [tasks.line_form]
 source = "5e833077132e"
@@ -10532,7 +10532,7 @@ source = "62d317021a7f"
 text = "Your last report was sent back: {reason}. "
 
 [tasks.brief_gone]
-source = "75e51e5b6872"
+source = "0e0f6a66640e"
 text = "{title} is not in the store of messages. Read the Issue of the task."
 
 [tasks.brief_head]
@@ -10560,7 +10560,7 @@ source = "a3a4e26ef9e1"
 text = "This clone ({clone}) holds no task that is not done"
 
 [tasks.first_prompt]
-source = "ebe915144583"
+source = "efab1317b9fd"
 text = "The task of this clone ({clone}) is Issue {issue} (being worked). Run harness tasks brief and read what the assignment (and, after a rejection, the rejection) says. If you cannot read it, read the Issue of the task. Follow the conditions to start, start on your own, and when done, commit and push, then report with harness tasks report {issue} --summary <one-line summary> (--summary or --body-file is required)."
 
 [tasks.note_working]
@@ -10632,7 +10632,7 @@ source = "6bd0e167bfde"
 text = "origin/{branch} does not match HEAD. Push the branch, then report"
 
 [tasks.pr_behind_default]
-source = "5d0f6411c8ba"
+source = "3e230b8a9a87"
 text = "The branch does not hold the tip of origin/{default}. Merge origin/{default} into the branch, re-run the checks, push, and report again (do not rebase and force push)"
 
 [tasks.pr_none]
@@ -10664,11 +10664,11 @@ source = "5d5851fa7ae8"
 text = "The body of PR #{number} has no Fix #{issue}. Write Fix #{issue} in the body (the Issue is closed at the merge)"
 
 [tasks.accept_not_merged]
-source = "23e68201bedd"
+source = "b3b3cbe335f8"
 text = "PR #{number} is not merged ({state}). Review it and run gh pr merge, then accept"
 
 [tasks.accept_other_head]
-source = "a7d3ce40a7bf"
+source = "1943277bab85"
 text = "The head that was merged in PR #{number} ({merged}) differs from the commit that was reported ({reported}). The branch moved after the report. Check the diff of the merged head, then run harness tasks accept {issue} --head {merged} to record the acceptance"
 
 [tasks.accept_no_reported]
@@ -10688,12 +10688,12 @@ source = "1a95c36d496d"
 text = "--head is taken only by a task of the PR flow (Issue {issue} is of the push flow, and GitHub is not asked)"
 
 [tasks.no_default_branch]
-source = "1962b1c4af54"
-text = "Cannot decide the default branch (there is no origin/HEAD, origin/main, or origin/master)"
+source = "e7d3ace01c0c"
+text = "Cannot decide the default branch (there is no origin/HEAD, origin/main, or origin/master). Run git remote set-head origin -a"
 
 [tasks.fetch_failed]
-source = "24c002017249"
-text = "git fetch origin {default} failed. Cannot check whether the branch holds the tip of origin/{default}"
+source = "b7d5eed921d7"
+text = "git fetch origin {default} failed. Cannot check whether the branch holds the tip of origin/{default}. Make the fetch work, then run the command again"
 
 [tasks.git_unreadable]
 source = "443315cdd7ba"
@@ -10724,8 +10724,8 @@ source = "c0e8f80be050"
 text = "The tip of branch {name} differs from the head that was merged ({merged}). The branch is not deleted"
 
 [tasks.reset_step]
-source = "4e66a2c60ea4"
-text = "git {args} did not pass"
+source = "efce2251467f"
+text = "git {args} failed"
 
 [tasks.reset_done]
 source = "3478aea49dc5"
@@ -10736,20 +10736,20 @@ source = "d75a31c4250a"
 text = "The Worker's clone was not reset: {why}"
 
 [tasks.remote_branch_left]
-source = "fc9084f6ff11"
-text = "Branch {branch} is still on origin. To delete it, the Organizer types: git push origin --delete {branch}"
+source = "95f251286d3b"
+text = "Branch {branch} is still on origin. To delete it, the Organizer runs: git push origin --delete {branch}"
 
 [tasks.accept_no_pr]
-source = "dba5c7b3d43e"
-text = "Cannot find the PR of Issue {issue}. The report has neither a PR number nor a branch, and the Worker's clone is not on a branch"
+source = "2fc00e637d38"
+text = "Cannot find the PR of Issue {issue}. The report has neither a PR number nor a branch, and the Worker's clone is not on a branch. Look for the pull request with gh pr list --state all"
 
 [tasks.accept_no_pr_for_branch]
-source = "7f04a1bc565f"
-text = "Branch {branch} has no PR"
+source = "4b300900ec90"
+text = "Branch {branch} has no PR. Look with gh pr list --state all, and if there is none, send the report back with harness tasks reject"
 
 [tasks.reject_no_pr]
-source = "b84ecb6306ad"
-text = "Cannot find the PR of Issue {issue}: there is no PR, or the branch cannot be decided. Check the PR, then send it back"
+source = "06de96931f5d"
+text = "Cannot find the PR of Issue {issue}: there is no PR, or the branch cannot be decided. Check with gh pr list --state all, then send it back"
 
 [tasks.assign_body_pr]
 source = "8c452632fe60"
@@ -10804,7 +10804,7 @@ source = "0443f0861fe0"
 text = "The flow is the PR flow (merged by {method}). Work on a branch and push it, then report with a PR whose title is \"type: summary (#{issue})\" and whose body says Fix #{issue}. Do not push to the default branch. PR {pr}, branch {branch}."
 
 [cli.command.tasks]
-source = "6047ba5c04e5"
+source = "5d11eec6c12f"
 text = "Records Workers' tasks (which clone holds which Issue) (assign, reject, accept, withdraw, report, list, brief; an assignment and a report also tell the other side)"
 
 [cli.command.stats]
@@ -11782,7 +11782,7 @@ source = "c94b78b18af2"
 text = "A working directory could not be deleted: {name} ({why})"
 
 [tmp_clean.no_session_id]
-source = "dda8f86c771c"
+source = "354d0dbcf8df"
 text = "No working directory is deleted: the id of a conversation of a session in the clone cannot be read, so it cannot be said whether the owners are running"
 
 [tmp_clean.no_such_worker]
@@ -12486,8 +12486,8 @@ source = "932a3fdf6a52"
 text = "the state of the target pane is not known ({reason})"
 
 [message.keys_unanswered]
-source = "6a98824462ce"
-text = "{unanswered}. It is not known whether the line was typed into the target pane {pane}. It is not typed again (the target reads it with harness message read)"
+source = "57631c9df493"
+text = "{unanswered}. It is not known whether the line was typed into the target pane {pane}. Do not send it again (the target reads it with harness message read)"
 
 [watch.restart.tmux_unanswered]
 source = "b73fb02e004f"
@@ -12502,7 +12502,7 @@ source = "f549f9431c69"
 text = "written: {why}"
 
 [message.keys_lost_older]
-source = "a36372a754e9"
+source = "7a20c42d5d7c"
 text = "held (the notice that was tried is the one for the older message {id}): {why}"
 
 [doctor.value.unchecked]
@@ -12620,3 +12620,19 @@ text = "for a file you do not fix, {row} (one row per file; the notation of that
 [docs.way_reason]
 source = "39b83c5f102e"
 text = "<reason>"
+
+[tasks.nothing_done]
+source = "4e587e092440"
+text = "Nothing was sent or recorded."
+
+[tasks.send_failed]
+source = "0725edea65f1"
+text = "Nothing was recorded in the record of tasks. Check with harness message list whether the message is there before you run the command again."
+
+[message.send_failed]
+source = "7bb0d7c09e68"
+text = "Check with harness message list whether the message is there before you send it again."
+
+[message.nothing_sent]
+source = "7b390b4c8c9b"
+text = "nothing was sent"

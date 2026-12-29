@@ -10,7 +10,7 @@ pub fn empty_refusal(summary: Option<&str>, extra: Option<&str>, common: &Common
     }
     Some(msg!(
         "tasks.report_empty",
-        "報告に内容が無い。Organizer が受け入れるか差し戻すかを決める材料として、回した検査とその結果・指示から外れた点を、--summary '<1 行>'、--body-file <パス>、--stdin のどれかで渡す。内容は harness message ではなく、この harness tasks report に渡す（メッセージだけで送ると、記録が作業中のまま残り、受け入れが断られる）。何も送らず、何も記録していない"
+        "報告に内容が無い。実行したチェックとその結果・指示から外れた点を、--summary '<1 行>'、--body-file <パス>、--stdin のどれかで渡して、harness tasks report をもう一度実行する。内容を harness message だけで送ると、担当は作業中のまま残り、受け入れが止まる"
     ))
 }
 

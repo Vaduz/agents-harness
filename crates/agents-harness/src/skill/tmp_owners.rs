@@ -31,16 +31,24 @@ use crate::watch::io::sessions::claude::{live_flags, read_session_records};
 pub fn description() -> String {
     msg!(
         "tmp_owners.help",
-        "`tmp/` の作業ディレクトリごとに「持ち主のセッションが生きているか」を出す。
+        "tmp/ の作業ディレクトリごとに、持ち主のセッションが生きているかを表示する。
 
     harness tmp-owners
 
-消していい tmp を人が判断するための入口（→ tmp-workspace の skill）。名前が `claude-<セッション id 先頭 8 桁>-<作業名>`
-なので、そこから持ち主を引く。持ち主は `~/.claude/sessions/<pid>.json` の `sessionId` で引き、生死は `harness sessions` と同じ
-読みで、pid への signal・starttime と `procStart` の一致・`ps` のコマンドが claude であること、の 3 つで見る（記録はセッションが死んでも残り、
-PID は再利用されるため）。`status`（busy か idle）も出す（idle は入力待ちで、生きている）。
+読むもの:
+- コマンドを実行したディレクトリの tmp/ の直下。
+- claude-<セッション id の先頭 8 桁>-<作業名> という名前のディレクトリは、その 8 桁で持ち主を探す。
+- 持ち主は ~/.claude/sessions/<pid>.json の sessionId で探し、pid のプロセスが claude として動いていれば生きていると判断する（/proc と ps を読むので、Linux で使う）。
 
-見る `tmp/` は打った場所（cwd）から見たもの。Linux の `/proc` と `ps` を読む。"
+出力:
+- ディレクトリごとに、名前・生死と状態（busy か idle）・最終更新・持ち主。idle は入力待ちで、生きている。
+- 生きているセッションのディレクトリは、変更も削除もしない。削除するディレクトリは、人が決める。
+
+終了コード:
+    0  表示した（tmp/ が無いときも）
+    2  引数の誤り
+
+詳しくは {ref:src/agents_harness/docs/agent-rules.md#他のセッションの作業ディレクトリを踏まない} を参照。"
     )
 }
 
@@ -113,7 +121,7 @@ fn fmt(timestamp: Option<(i64, u32)>) -> String {
 
 /// The state of an owner that is not running.
 fn dead() -> String {
-    msg!("tmp_owners.dead", "死んでいる")
+    msg!("tmp_owners.dead", "終了している")
 }
 
 /// The row for one directory (name, state, last modification, owner).
@@ -197,7 +205,7 @@ pub fn main(args: &[String]) -> i32 {
         "\n{}",
         msg!(
             "tmp_owners.note",
-            "※ 生きているセッションのディレクトリは触らない（idle は入力待ちで、生きている）。"
+            "※ 生きているセッションのディレクトリは、変更も削除もしない（idle は入力待ちで、生きている）。"
         )
     );
     0

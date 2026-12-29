@@ -353,7 +353,7 @@ pub const COMMANDS: &[Command] = &[
         text: || {
             msg!(
                 "cli.command.message",
-                "Claude と Codex のセッションの間でメッセージを送る（send・read・list。宛先が idle なら通知の 1 行をペインへ打つ）"
+                "Claude と Codex のセッションの間でメッセージを送る（send・read・list。宛先が idle なら、そのペインに通知の 1 行を入力する）"
             )
         },
     },
@@ -364,7 +364,7 @@ pub const COMMANDS: &[Command] = &[
         text: || {
             msg!(
                 "cli.command.tasks",
-                "Worker の担当（どの clone がどの Issue を持つか）を記録する（assign・reject・accept・withdraw・report・list・brief。割り当てと報告は Worker への伝達と一緒に行う）"
+                "Worker の担当を記録し、割り当て・報告・差し戻しを相手に送る（assign・reject・accept・withdraw・report・list・brief）"
             )
         },
     },
@@ -1675,31 +1675,58 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         // harness tmp-owners -h
         // tmp-owners — shows, for each working directory under tmp/, whether its owning session is alive (used by the tmp-workspace skill)
         //
-        // For each working directory under `tmp/`, shows whether the session that owns it is alive.
+        // Shows, for each working directory under tmp/, whether the session that owns it is alive.
         //
         //     harness tmp-owners
         //
-        // The entry point for a person who decides which directories under tmp may be deleted (→ the tmp-workspace skill). Names have the
-        // form `claude-<first 8 characters of the session id>-<task name>`, so the owner is looked up from the name. The owner is looked
-        // up by `sessionId` in `~/.claude/sessions/<pid>.json`, and whether it is alive is judged by the same reading as `harness sessions`:
-        // the pid can be signalled, its starttime matches `procStart`, and the `ps` command is claude (the record remains after the
-        // session ends, and PIDs are reused). It also shows `status` (busy or idle; idle means waiting for input, and the session is
-        // alive).
+        // What it reads:
+        // - The entries directly under tmp/ of the directory where the command runs.
+        // - A directory named claude-<first 8 characters of the session id>-<task name> is looked up by those 8 characters.
+        // - The owner is found by sessionId in ~/.claude/sessions/<pid>.json, and it is alive when the process of that pid is running as claude (it reads /proc and ps, so use it on Linux).
         //
-        // The `tmp/` it looks at is the one seen from where the command runs (cwd). It reads the Linux `/proc` and `ps`.
+        // Output:
+        // - For each directory: its name, whether it is alive and its status (busy or idle), the last change, and the owner. idle means waiting for input, and the session is alive.
+        // - Do not change or delete the directory of a session that is alive. A person decides which directories to delete.
+        //
+        // Exit codes:
+        //     0  shown (also when there is no tmp/)
+        //     2  a mistake in the arguments
+        //
+        // For details, see src/agents_harness/docs/agent-rules.md#他のセッションの作業ディレクトリを踏まない.
         "tmp-owners" => Some((skill::tmp_owners::description, skill::tmp_owners::main)),
         // harness tmp-clean -h
         // tmp-clean — Deletes the working directories (tmp/claude-*) of a Worker clone whose task is over, those whose conversation is over (--check only says what would go)
         //
-        // Deletes the working directories (`tmp/claude-<8 characters>-<work name>/`) of a Worker's clone whose task is over, only those whose conversation is over.
+        // Deletes the working directories of a Worker's clone whose task is over, when their conversation has ended.
         //
-        //     harness tmp-clean --worker <number> [--check]   the Organizer points at a Worker's clone
-        //     harness tmp-clean [--check]                     the clone it is typed in (a Worker's clone)
+        //     harness tmp-clean --worker <number> [--check]
+        //     harness tmp-clean [--check]
         //
-        // What goes is, directly under `tmp/` of a Worker's clone whose task is over (accepted or withdrawn), a real directory whose name is `claude-<8 characters>-<work name>`, that has no file git tracks, and whose 8 characters are not the start of the id of any conversation that is running now. After `/clear` the process lives on and the conversation id changes, so it is decided by the conversation id and not by whether the process is alive.
-        // What stays is a directory of a running conversation, one with a file that git tracks, a name that does not start with `claude-` (the date form, a person's material), and a symlink. Nothing is deleted in a clone whose task is being worked, was sent back, is reported or has no record, or in the Organizer's clone. Nothing is deleted either when the id of a session's conversation cannot be read.
-        // `--check` only says what would go. Nothing is deleted when `worker_tmp_clean` in `[harness]` of the settings is false. `harness restart`, when the Organizer restarts a Worker's pane into a new conversation (after an Issue is closed, and when starting afresh), runs the same after the pane has been handed to tmux.
-        // Exit code: 0; 1 when the settings or the sessions cannot be read or something could not be deleted; 2 for a mistake in the arguments.
+        // Which clone:
+        // - With --worker, the clone of the Worker with that number (the Organizer uses it).
+        // - Without it, the clone where the command runs (a Worker's clone).
+        //
+        // What is deleted (directly under tmp/, when all of the following hold):
+        // - It is a directory that is not a symlink, named claude-<8 characters>-<task name>.
+        // - It holds no file that git tracks.
+        // - The 8 characters are not the start of the id of any running conversation. After /clear the process is the same and the conversation id changes, so the conversation id decides.
+        //
+        // Nothing is deleted:
+        // - in a clone whose task is being worked, was sent back, is reported or has no record, and in the Organizer's clone.
+        // - when worker_tmp_clean in [harness] of the settings is false.
+        // - when the settings, or the id of a session's conversation, cannot be read.
+        //
+        // harness restart, run by the Organizer to restart a Worker's pane into a new conversation, deletes the same way.
+        //
+        // Options:
+        //     --check    show what would be deleted, and delete nothing
+        //
+        // Exit codes:
+        //     0  deleted, or there was nothing to delete
+        //     1  the settings or the sessions cannot be read, or something could not be deleted
+        //     2  a mistake in the arguments
+        //
+        // For details, see src/agents_harness/docs/agent-rules.md#作業用のファイルはリポジトリの-tmp-に置く.
         "tmp-clean" => Some((tmp_clean::description, tmp_clean::main)),
         // harness watch -h
         // watch — a dashboard that shows the agent sessions, quotas, CLI versions, status pages, and ssh-agent of this machine on one screen (--once --json prints the panel once as JSON)
@@ -1757,53 +1784,117 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         // harness message -h
         // message — sends messages between Claude and Codex sessions (send, read, list. When the target is idle, one notice line is typed into its pane)
         //
-        // Sends messages between Claude and Codex sessions (in either direction. The sender and the target are live interactive sessions of this machine).
+        // Sends messages between the Claude and Codex sessions that are running on this machine.
         //
-        //     harness message send --to <target> [--reply-to <id>] [--check] [--body <text> | --body-file <path>]   send (standard input when neither is given)
-        //     harness message read [<id>…] [--json]      read the messages addressed to you and the ones you sent (with no id: the ones addressed to you that you have not read)
-        //     harness message list [--pending] [--with <target>] [--json]   a list without the bodies
+        //     harness message send --to <target> [--reply-to <id>] [--check] [--body <text> | --body-file <path>]
+        //     harness message read [<id>…] [--json]
+        //     harness message list [--pending] [--with <target>] [--json]
         //
-        // The target `--to` is one of claude-<conversation id>, codex-<conversation id>, the first 8 or more characters of a conversation id (when unique), organizer (the Organizer in the tmux session of the sender),
-        // worker:<number> (counted as restart --worker counts them) and a pane id (%17). When there are several candidates, none, the sender itself or no pane, it stops with the reason and the exit code 1.
-        // The sender is decided by harness from the processes (there is no --from). A body is at most 32 KiB. Control characters (except newlines and tabs) are refused.
+        // Subcommands:
+        // - send: sends. When neither --body nor --body-file is given, standard input is the body.
+        // - read: shows the messages addressed to you and the ones you sent. With no id: the ones addressed to you that you have not read.
+        // - list: lists the messages without their bodies.
         //
-        // Sending writes the body to the store (agents-harness/messages/ under XDG_STATE_HOME, or under ~/.local/state when it is not set), and types one notice line into the target's pane only when the target is idle.
-        // The body is never typed. Nothing is typed, and the message stays pending, when the target is not idle (busy, waiting, shell, state unknown), when its pane is in copy mode, or when a person pressed a key in the pane within the last 10 seconds.
-        // A held message is notified later by a Stop hook of the target: hook message-wait for Claude (asyncRewake; it wakes Claude when a pending message appears while it waits; in a non-interactive claude -p run it does not wait and looks once) and hook message-stop for Codex (it delivers the outbox at the end of a turn, waits for the session to be idle, and types the notice line).
-        // When an API error ends a Claude turn, the same message-wait runs under StopFailure and wakes Claude with the notices of the unread messages after 1, 5, 15 and 60 minutes (not from the fifth failure in a row).
-        // The receiver reads the id in the notice line with harness message read, and replies with harness message send --to <sender> --reply-to <id>.
-        // A message from harness (the answer that an outbox entry could not be delivered) cannot be replied to, so read shows no reply command for it. Correct the --to of the original entry and send it again.
-        // Giving the body in a file (written with Write) or on standard input is safer than writing it in --body.
-        // --check prints the sender, the target and what it would do (notify, hold, or the reason it stops), and writes nothing, not even the directories.
-        // Inside Codex's sandbox the target can be neither resolved nor notified, so one entry is left in the outbox (agents-harness-<uid>/outbox/ under TMPDIR, or under /tmp when it is not set) and the exit code is 0.
-        // read and list only read, and work inside the sandbox too. On an OS without /proc (macOS), send stops.
-        // Exit codes: 0 when it accepted (notified or held), 1 when it stopped, 2 for a mistake in the arguments.
+        // The target (--to) is one of:
+        // - claude-<conversation id> or codex-<conversation id>
+        // - the first 8 or more characters of a conversation id (when they match only one)
+        // - organizer (the Organizer in the tmux session of the sender)
+        // - worker:<number> (the same number as restart --worker takes)
+        // - a pane id (%17)
+        // When there is no target, there are several, the target is the sender itself, or it has no pane, nothing is sent and the exit code is 1.
+        //
+        // Notification:
+        // - The body is written to a file outside the clones (agents-harness/messages/ under XDG_STATE_HOME, or under ~/.local/state when it is not set). It is never typed into a pane.
+        // - When the target is idle, one notice line is typed into its pane.
+        // - The message is held when the target is not idle, its pane is in copy mode, or a person pressed a key in the pane within the last 10 seconds. A hook of the target notifies it of a held message later.
+        // - When an API error ends a turn of the target Claude, it is notified of the unread messages after 1, 5, 15 and 60 minutes. From the fifth failure in a row it is not notified.
+        //
+        // Replying:
+        // - The receiver reads the id in the notice line with harness message read, and replies with harness message send --to <sender> --reply-to <id>.
+        // - A message whose sender is harness cannot be replied to. Correct the --to of the original message and send it again.
+        //
+        // Limits:
+        // - The sender is decided from the processes (there is no --from).
+        // - A body is at most 32 KiB. Control characters other than newlines and tabs cannot be used.
+        // - On an OS without /proc (macOS), send does not work. read and list work.
+        //
+        // Inside Codex's sandbox:
+        // - send leaves one entry in the outbox (agents-harness-<uid>/outbox/ under TMPDIR, or under /tmp when it is not set) and ends with exit code 0. A hook outside the sandbox resolves the target and notifies it.
+        // - read and list work as usual.
+        //
+        // Options:
+        //     --check      for send: show the sender, the target and what would happen (notify or hold), or why it stops. Nothing is written
+        //     --pending    for list: show the held messages only
+        //     --with <target>   for list: show only the messages with that peer
+        //     --json       print the result of read and list as JSON
+        //
+        // Give the body with --body-file (a file written with Write) or on standard input rather than with --body, so that the shell does not interpret it.
+        //
+        // Exit codes:
+        //     0  accepted (notified or held)
+        //     1  stopped
+        //     2  a mistake in the arguments
+        //
+        // For details, see src/agents_harness/docs/multi-agent.md#メッセージの流れ.
         "message" => Some((message::description, message::main)),
         // harness tasks -h
         // tasks — Records Workers' tasks (which clone holds which Issue) (assign, reject, accept, withdraw, report, list, brief; an assignment and a report also tell the other side)
         //
-        // Keeps the machine's record of Workers' tasks (which clone holds which Issue, and how far it has come). An assignment and a report write the record and tell the other side (the way of harness message) in one command.
+        // Records the tasks of the Workers (which clone holds which Issue, and how far it has come), and sends assignments, reports and rejections to the other side.
         //
-        //     harness tasks assign <Issue> --worker <number> [--note <conditions>] [--body-file <path> | --stdin] [--check]   Organizer: assign, and tell the Worker
-        //     harness tasks reject <Issue> --reason <one line> [--body-file <path> | --stdin] [--check]   Organizer: send a report back, and tell the Worker
-        //     harness tasks accept <Issue> [--head <commit>] [--check]   Organizer: accept a report (the record only; the Worker is not told. In the PR flow it accepts only a merged pull request, and resets the Worker's clone to the default branch. When the head that was merged is one the branch reached after the report, it is accepted only when the Organizer names the merged head that was checked with --head (12 digits or more))
-        //     harness tasks withdraw <Issue> [--reason <one line>] [--check]   Organizer: withdraw a task (before moving it; the record only)
-        //     harness tasks report [<Issue>] [--summary <one line>] [--body-file <path> | --stdin] [--check]   Worker: report that it is done, and tell the Organizer (one of --summary, --body-file, --stdin is required)
-        //     harness tasks list [--json]                       each Worker clone next to the Organizer's clone, its task, and the current state of its session
-        //     harness tasks brief                               Worker: read what the assignment of this clone's task (and the last rejection) says (use it in a new session, and after a compaction or a resume)
+        //     harness tasks assign <Issue> --worker <number> [--note <conditions>] [--body-file <path> | --stdin] [--check]
+        //     harness tasks reject <Issue> --reason <one line> [--body-file <path> | --stdin] [--check]
+        //     harness tasks accept <Issue> [--head <commit>] [--check]
+        //     harness tasks withdraw <Issue> [--reason <one line>] [--check]
+        //     harness tasks report [<Issue>] [--summary <one line>] [--body-file <path> | --stdin] [--check]
+        //     harness tasks list [--json]
+        //     harness tasks brief
         //
-        // The record is one append-only file per repository, outside the clones (under XDG_STATE_HOME; ~/.local/state when unset: agents-harness/tasks/<repository>/events.jsonl).
-        // A task is tied to a clone, and the current task is decided by reading the record from the top (assigned and rejected are working, reported is reported, accepted and withdrawn are done). GitHub's assignee and label are not used.
-        // The role of whoever typed a command is decided by the clone it was typed in (its name is that of a sibling clone of the same repository followed by a number that clone accepts (up to max_workers + 1, as Worker numbers start at 2), and that sibling is not a Worker itself: a Worker; with no such reading: the Organizer's). The layout and AGENT_ROLE are not relied on.
-        // What the machine checks: an assignment is refused for a clone that holds a task that is not done, and for an Issue that another clone holds. A report is refused when the clone has changes that are not committed or commits that are on no remote, and when none of --summary, --body-file and --stdin gives any content (except --record-only).
-        // A task of the PR flow (setting [tasks] flow = "pr"; a task goes on in the flow it was assigned under) is checked at assignment for whether a pull request can be made (whether the origin is on GitHub, gh is there, and gh can read the repository), and at report for whether the clone is on a branch other than the default branch and has pushed it, holds the tip of the default branch, and has exactly one OPEN pull request whose head, title, and body fit. A rejection tells the number and the address of the pull request, and an acceptance is made only when the pull request was merged at the commit that was reported. The harness only reads from GitHub; opening a pull request, a review comment, and the merge are typed by the roles with gh.
-        // The message goes first and the record after. When the record could not be written after the message was sent, the command stops, says which stage is done, and prints how to write only the record (--record-only <message id>). Retyping it as it was would deliver the message twice.
-        // The destination of a report is the live session inside the Organizer's clone (the one with the role organizer first, and when there is none, the one running at the root of that clone). A pane started by hand, which has no role, is reached, and another repository's Organizer is not. The meaning of harness message --to organizer does not change.
-        // A report typed inside Codex's sandbox leaves the message and the record in the outbox, and the Stop hook delivers and records them at the end of the turn (the destination is decided the same way).
-        // --check goes through the same decisions and writes and sends nothing. It is the same for Claude and for Codex (see harness message --help for the rules of the notice).
-        // brief shows the bodies of the messages tied to this clone's current task (working or reported), with the sender and the time. It can read them even when they were addressed to an earlier session (harness message read shows only your own messages), and it does not record that they were read. In a clone with no task and in the Organizer's clone, it says there is nothing to show.
-        // An Issue is written as a number (a leading # may be added), or as a short label for a repository that does not use GitHub.
-        // Exit codes: 0 when accepted, 1 when refused, 2 for an error in the arguments.
+        // Subcommands:
+        // - assign (Organizer): sends the assignment to the Worker and records it.
+        // - reject (Organizer): sends the reason for the rejection to the Worker, and puts the task back to working.
+        // - accept (Organizer): accepts a report and ends the task. Nothing is sent to the Worker.
+        // - withdraw (Organizer): withdraws a task. Use it before assigning the Issue to another clone. Nothing is sent to the Worker.
+        // - report (Worker): reports to the Organizer that the task is done. One of --summary, --body-file and --stdin is required.
+        // - list: shows the task of each Worker clone and the current state of its session.
+        // - brief (Worker): shows the messages of the assignment and of the last rejection of this clone's task. Use it in a new session, and after a compaction or a resume.
+        //
+        // Organizer and Worker:
+        // - The clone where the command runs decides it. A clone whose name is that of a sibling clone of the same repository followed by a number is a Worker's clone, and any other clone is the Organizer's. The document below has the conditions on the number.
+        // - AGENT_ROLE and the tmux layout are not used.
+        //
+        // What is checked:
+        // - An assignment is stopped for a clone that holds a task that is not done, and for an Issue that another clone holds.
+        // - A report is stopped when the clone has changes that are not committed or commits that are on no remote.
+        //
+        // A task of the PR flow (setting [tasks] flow = "pr") is checked for the following as well. A task stays in the flow it was assigned under.
+        // - assign: origin is a GitHub repository, and gh can read it.
+        // - report: a branch other than the default branch is pushed, and it holds the tip of the default branch. There is exactly one OPEN pull request whose head, base, title and body fit.
+        // - reject: the number and the address of the pull request go into the message.
+        // - accept: the pull request is merged at the commit that was reported. When a head that the branch reached after the report was merged, name the head you checked with --head (12 digits or more).
+        // - after accept: the Worker's clone is put back on the default branch when nothing can be lost. When it is left as it is, the commands the Worker runs are shown.
+        // - GitHub is only read. Opening a pull request, reviewing and merging are done with gh by each side.
+        //
+        // Sending and recording:
+        // - The message is sent first, and then the record is written.
+        // - When the record cannot be written after the message was sent, the command shows how to add only the record (--record-only <message id>) and ends with exit code 1. Running the same command again delivers the message twice.
+        // - A report goes to a running session in the Organizer's clone (the one with the role organizer first).
+        // - Inside Codex's sandbox only report, list and brief work. report leaves the message and the record in the outbox, and a hook sends and records them at the end of the turn.
+        //
+        // Options:
+        //     --check      make the same decisions and show what would be done (or why it stops). Nothing is written or sent
+        //     --record-only <id>   in assign, reject and report: add only the record, without sending a message
+        //     --json       print the result of list as JSON
+        //
+        // Write an Issue as its number (a leading # is allowed), or as a short name in a repository that does not use GitHub.
+        // The record is an append-only file per repository, outside the clones: agents-harness/tasks/<repository>/events.jsonl (under XDG_STATE_HOME, or under ~/.local/state when it is not set).
+        //
+        // Exit codes:
+        //     0  accepted
+        //     1  stopped
+        //     2  a mistake in the arguments
+        //
+        // For details, see src/agents_harness/docs/multi-agent.md#organizer-と-worker.
         "tasks" => Some((tasks::description, tasks::main)),
         // harness phases -h
         // phases — Runs the commands that the repository wrote in its settings, with no confirmation, at fixed moments (phases) (list; worker_add, worker_remove, task_accept, session_start)

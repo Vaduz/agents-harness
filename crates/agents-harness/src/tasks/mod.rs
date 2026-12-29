@@ -11,28 +11,61 @@ use cli::args::{Request, read_request};
 pub fn description() -> String {
     msg!(
         "tasks.help",
-        "Worker の担当（どの clone がどの Issue を持ち、今どの段階か）を、機械が記録する。割り当てと報告は、記録を書くことと相手へ伝えること（harness message の道）を 1 つのコマンドで行う。
+        "Worker の担当（どの clone がどの Issue を持ち、今どの段階か）を記録し、割り当て・報告・差し戻しを相手に送る。
 
-    harness tasks assign <Issue> --worker <番号> [--note <着手条件>] [--body-file <パス> | --stdin] [--check]   Organizer: 割り当てて、Worker に伝える
-    harness tasks reject <Issue> --reason <1 行> [--body-file <パス> | --stdin] [--check]   Organizer: 報告を差し戻して、Worker に伝える
-    harness tasks accept <Issue> [--head <commit>] [--check]   Organizer: 報告を受け入れる（記録だけ。Worker には伝えない。PR の形では、PR が merge 済みのときだけ受け入れ、Worker の clone を既定のブランチへ戻す。報告の後に branch が進んだ head が merge された担当は、確認した merge 済みの head を --head（12 桁以上）で名指したときだけ受け入れる）
-    harness tasks withdraw <Issue> [--reason <1 行>] [--check]   Organizer: 担当を取り下げる（付け替える前に。記録だけ）
-    harness tasks report [<Issue>] [--summary <1 行>] [--body-file <パス> | --stdin] [--check]   Worker: 完了を報告して、Organizer に伝える（--summary・--body-file・--stdin のどれかが要る）
-    harness tasks list [--json]                       Organizer の clone の隣にある Worker の clone ごとの担当と、そのセッションの今の状態
-    harness tasks brief                               Worker: この clone の担当の、割り当てと直近の差し戻しの文を読む（新しいセッション・圧縮や再開の後に使う）
+    harness tasks assign <Issue> --worker <番号> [--note <着手条件>] [--body-file <パス> | --stdin] [--check]
+    harness tasks reject <Issue> --reason <1 行> [--body-file <パス> | --stdin] [--check]
+    harness tasks accept <Issue> [--head <commit>] [--check]
+    harness tasks withdraw <Issue> [--reason <1 行>] [--check]
+    harness tasks report [<Issue>] [--summary <1 行>] [--body-file <パス> | --stdin] [--check]
+    harness tasks list [--json]
+    harness tasks brief
 
-記録は、リポジトリごとに 1 つの追記だけのファイル（XDG_STATE_HOME の下。無ければ ~/.local/state の下の agents-harness/tasks/<リポジトリ>/events.jsonl）で、clone の外にある。
-担当は clone に結び付き、今の担当は記録を頭から読んで決める（assigned・rejected は作業中、reported は報告済み、accepted・withdrawn は終了）。GitHub の assignee と label は使わない。
-打った側の役割は、打った clone で決める（名前が、同じリポジトリの隣の clone の名前に、その clone が認める番号（max_workers + 1 以下。番号は 2 から数えるので、max_workers 個の Worker は 2〜max_workers + 1）を付けたもので、その隣の clone が Worker でなければ Worker。そういう読みが無ければ Organizer）。配置と AGENT_ROLE には頼らない。
-機械で見ること: 終わっていない担当を持つ clone と、ほかの clone が持つ Issue への割り当ては断る。報告は、clone に commit していない変更か、どの remote にも無い commit が在れば断り、--summary・--body-file・--stdin のどれにも内容が無くても断る（--record-only は除く）。
-PR の形（設定 [tasks] flow = \"pr\"。担当は割り当てたときの流れのまま進む）の担当は、割り当てのとき PR を作れるか（origin が GitHub か・gh が在るか・gh がそのリポジトリを読めるか）を見て、報告のとき、既定のブランチでない branch に居て push 済みか・既定のブランチの先頭を持つか・head と title と本文の合う OPEN の PR をちょうど 1 つ持つかを見る。差し戻しは PR の番号とアドレスを伝え、受け入れは、PR が報告した commit で merge 済みのときだけ。ハーネスは GitHub を読むだけで、PR を開く・review の comment・merge は、役割が gh で打つ。
-伝えるのが先で、記録が後。伝えた後に記録を書けなかったときは、どの段まで済んだかと、記録だけを足す打ち方（--record-only <メッセージの id>）を出して止まる。そのまま打ち直すと二重に届く。
-report の宛先は、Organizer の clone の中の生きているセッション（役割 organizer のセッションが先、無ければその clone のルートで動くもの）。役割を持たない手で起動したペインにも届き、別のリポジトリの Organizer には届かない。harness message --to organizer の意味は変わらない。
-Codex の sandbox の中の report は、メッセージと記録を送り箱に残し、ターンの終わりに Stop の hook が届けて記録する（宛先は同じ決め方）。
---check は、同じ判断を通り、何も書かず、何も送らない。使うのは Claude 同士でも Codex でも同じ（メッセージの通知の規則は harness message --help）。
-brief は、この clone の今の担当（作業中・報告済み）に結び付いたメッセージの本文を、送り手と時刻を添えて出す。宛先が前のセッションでも読め（harness message read は自分のメッセージだけ）、既読の記録は書かない。担当が無い・Organizer の clone では、出すものが無いと答える。
-Issue は番号（先頭に # を付けてよい）か、GitHub を使わないリポジトリのための短い名札で書く。
-終了コード: 受け付けたときは 0、断ったときは 1、引数の誤りは 2。"
+サブコマンド:
+- assign（Organizer）: 割り当てを Worker に送り、記録する。
+- reject（Organizer）: 差し戻す理由を Worker に送り、担当を作業中に戻す。
+- accept（Organizer）: 報告を受け入れ、担当を終了にする。Worker には何も送らない。
+- withdraw（Organizer）: 担当を取り下げる。別の clone に割り当て直す前に使う。Worker には何も送らない。
+- report（Worker）: 完了を Organizer に報告する。--summary・--body-file・--stdin のどれかが要る。
+- list: Worker の clone ごとの担当と、そのセッションの今の状態を表示する。
+- brief（Worker）: この clone の担当の、割り当てと直近の差し戻しのメッセージを表示する。新しいセッションや、圧縮・再開の後に使う。
+
+Organizer と Worker の区別:
+- コマンドを実行した clone で決まる。同じリポジトリの隣の clone の名前に番号を付けた名前の clone は Worker の clone、それ以外は Organizer の clone。番号の条件は、下の文書にある。
+- AGENT_ROLE と tmux の配置は使わない。
+
+チェックすること:
+- 終わっていない担当を持つ clone への割り当てと、別の clone が持つ Issue の割り当ては止める。
+- 報告は、clone に commit していない変更か、どの remote にも無い commit があれば止める。
+
+PR の形（設定 [tasks] flow = \"pr\"）の担当は、次もチェックする。担当は、割り当てたときの形のまま進む。
+- assign: origin が GitHub のリポジトリで、gh がそれを読める。
+- report: 既定のブランチでない branch を push してあり、その branch が既定のブランチの先頭を含む。head・base・title・本文が条件を満たす OPEN の PR がちょうど 1 つある。
+- reject: PR の番号とアドレスをメッセージに入れる。
+- accept: PR が、報告した commit で merge 済みである。報告の後に進んだ head が merge されたときは、確認した head を --head（12 桁以上）で指定する。
+- accept の後: Worker の clone を、何も失わないときは既定のブランチに戻す。戻さないときは、Worker が実行するコマンドを表示する。
+- GitHub は読むだけで、PR の作成・review・merge は、各自が gh で行う。
+
+送信と記録:
+- メッセージを送ってから記録する。
+- 送った後に記録できなければ、記録だけを足すコマンド（--record-only <メッセージの id>）を表示して終了コード 1 で終わる。同じコマンドをそのまま実行すると、メッセージが 2 回届く。
+- report の宛先は、Organizer の clone で動いているセッション（役割 organizer のセッションを優先する）。
+- Codex の sandbox の中では、report・list・brief だけが使える。report はメッセージと記録を送り箱に残し、ターンの終わりにフックが送って記録する。
+
+オプション:
+    --check      同じ判断をして、すること（または止める理由）を表示する。何も書かず、何も送らない
+    --record-only <id>   assign・reject・report で、メッセージを送らずに記録だけを足す
+    --json       list の結果を JSON で出力する
+
+Issue は番号（先頭の # は付けてもよい）か、GitHub を使わないリポジトリでは短い名前で書く。
+記録は、clone の外の、リポジトリごとの追記だけのファイル agents-harness/tasks/<リポジトリ>/events.jsonl（XDG_STATE_HOME の下。無ければ ~/.local/state の下）。
+
+終了コード:
+    0  受け付けた
+    1  止めた
+    2  引数の誤り
+
+詳しくは {ref:src/agents_harness/docs/multi-agent.md#organizer-と-worker} を参照。"
     )
 }
 

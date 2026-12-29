@@ -193,9 +193,10 @@ pub fn deliver_reports(dirs: &Dirs, root: Option<&Path>, ident: &str, store: &St
                     "{}",
                     msg!(
                         "tasks.outbox_not_recorded",
-                        "tasks: 報告のメッセージ {id} は届けたが、担当の記録には書けなかった: {why}",
+                        "tasks: 報告のメッセージ {id} は送ったが、担当の記録に書けなかった: {why}。記録だけを足すには、Worker の clone で sandbox の外から次を実行する: harness tasks report {issue} --record-only {id}",
                         id = entry.message,
-                        why = why
+                        why = why,
+                        issue = entry.issue
                     )
                 );
                 done.dropped.push(entry.message);

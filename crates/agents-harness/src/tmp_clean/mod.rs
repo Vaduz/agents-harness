@@ -14,15 +14,36 @@ use cli::args::{Request, read_request};
 pub fn description() -> String {
     msg!(
         "tmp_clean.help",
-        "担当が終わった Worker の clone の作業用のディレクトリ（tmp/claude-<8 桁>-<作業名>/）を、会話が終わっているものだけ消す。
+        "担当が終わった Worker の clone の作業用のディレクトリのうち、会話が終わっているものを削除する。
 
-    harness tmp-clean --worker <番号> [--check]   Organizer が Worker の clone を指して打つ
-    harness tmp-clean [--check]                   今の clone（Worker の clone）の分
+    harness tmp-clean --worker <番号> [--check]
+    harness tmp-clean [--check]
 
-消すのは、担当が終わった（受け入れた・取り下げた）Worker の clone の tmp/ の直下で、実体のディレクトリ・名前が claude-<8 桁>-<作業名>・git が追跡するファイルを含まない・名前の 8 桁が、今動いているどの会話の id（の先頭 8 桁）とも違うもの。/clear の後は、プロセスが生きたまま会話の id が変わるので、プロセスの生死でなく会話の id で決める。
-残すのは、動いている会話のもの・追跡するファイルを含むもの・claude- で始まらない名前（日付の形・人が置いた素材）・symlink。担当が作業中・差し戻し・報告済み・記録なしの clone と、Organizer の clone では何も消さない。セッションの会話の id を読めないときも何も消さない。
---check は消すものを出すだけで、消さない。設定の [harness] worker_tmp_clean が false なら消さない。Organizer が Worker のペインを新しい会話として再起動する harness restart（Issue を閉じた後と、新しく始め直すとき）も、ペインを tmux へ渡した後に、同じものを回す。
-終了コード: 0、設定かセッションを読めない・消せなかったものが在るときは 1、引数の誤りは 2。"
+対象の clone:
+- --worker を指定すると、その番号の Worker の clone（Organizer が使う）。
+- 省くと、コマンドを実行した clone（Worker の clone）。
+
+削除するもの（tmp/ の直下で、次をすべて満たすもの）:
+- symlink でないディレクトリで、名前が claude-<8 桁>-<作業名>。
+- git が追跡するファイルを含まない。
+- 名前の 8 桁が、動いているどの会話の id の先頭とも違う。/clear の後は、プロセスが同じで会話の id が変わるので、会話の id で判断する。
+
+何も削除しない場合:
+- 担当が作業中・差し戻しの後・報告済み・記録が無い clone と、Organizer の clone。
+- 設定の [harness] worker_tmp_clean が false。
+- 設定か、セッションの会話の id を読めない。
+
+Organizer が実行する harness restart が、Worker のペインを新しい会話で再起動するときも、同じ削除をする。
+
+オプション:
+    --check    削除するものを表示し、削除しない
+
+終了コード:
+    0  削除した、または削除するものが無い
+    1  設定かセッションを読めない、または削除できないものがあった
+    2  引数の誤り
+
+詳しくは {ref:src/agents_harness/docs/agent-rules.md#作業用のファイルはリポジトリの-tmp-に置く} を参照。"
     )
 }
 

@@ -110,7 +110,7 @@ pub fn run(clone: &Path, ending_pid: i64, apply: bool) -> i32 {
             "{}",
             msg!(
                 "tmp_clean.no_session_id",
-                "作業用のディレクトリは消さない: その clone のセッションの会話の id を読めず、持ち主が動いているかを言えない"
+                "作業用のディレクトリは消さない: その clone のセッションの会話の id を読めないので、持ち主が動いているかが分からない"
             )
         );
         return 1;

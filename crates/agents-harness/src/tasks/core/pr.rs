@@ -121,7 +121,7 @@ pub fn judge_report(facts: &ReportFacts) -> Result<Judged, String> {
     if facts.follows == Follows::No {
         return Err(msg!(
             "tasks.pr_behind_default",
-            "branch が origin/{default} の先頭を持っていない。origin/{default} を branch に merge し、検査を回し直して push し、もう一度報告する（rebase して force push はしない）",
+            "branch が origin/{default} の先頭を含まない。origin/{default} を branch に merge し、チェックをもう一度実行して push し、もう一度報告する（rebase して force push はしない）",
             default = facts.default_branch
         ));
     }
@@ -201,7 +201,7 @@ pub fn refuse_accept(pr: &PrView, reported: &str, issue: &str, named: Option<&st
     if pr.state != "MERGED" {
         return Some(msg!(
             "tasks.accept_not_merged",
-            "PR #{number} は merge されていない（{state}）。レビューして gh pr merge を打ってから、受け入れる",
+            "PR #{number} は merge されていない（{state}）。レビューして gh pr merge を実行してから、受け入れる",
             number = pr.number,
             state = pr.state.clone()
         ));
@@ -230,7 +230,7 @@ pub fn refuse_accept(pr: &PrView, reported: &str, issue: &str, named: Option<&st
     (!pr.head_oid.starts_with(reported)).then(|| {
         msg!(
             "tasks.accept_other_head",
-            "PR #{number} で merge された head（{merged}）が、報告した commit（{reported}）と違う。報告の後に branch が進んでいる。merge した head の差分を確認してから、harness tasks accept {issue} --head {merged} を打つと受け入れを記録する",
+            "PR #{number} で merge された head（{merged}）が、報告した commit（{reported}）と違う。報告の後に branch が進んでいる。merge した head の差分を確認してから、harness tasks accept {issue} --head {merged} を実行すると受け入れを記録する",
             number = pr.number,
             merged = merged,
             reported = reported,

@@ -31,7 +31,7 @@ pub(super) fn pr_pointer(setup: &Setup, task: &Task) -> Result<String, String> {
 fn no_pr(task: &Task) -> String {
     msg!(
         "tasks.reject_no_pr",
-        "Issue {issue} の PR を見つけられない。PR が無いか、branch を決められない。PR を確かめてから差し戻す",
+        "Issue {issue} の PR を見つけられない。PR が無いか、branch を決められない。gh pr list --state all で PR を確認してから差し戻す",
         issue = task.issue.clone()
     )
 }

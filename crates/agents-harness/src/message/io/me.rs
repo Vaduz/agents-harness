@@ -70,7 +70,7 @@ fn unknown_sender() -> String {
     with_hint(
         msg!(
             "message.no_sender",
-            "送り手を決められない（親を辿っても {agents} も無く、環境にも会話の id が無い）。セッションの中の Bash から打つ",
+            "送り手を決められない（親のプロセスに {agents} が無く、環境にも会話の id が無い）。セッションの中の Bash で実行する",
             agents = AGENTS.join(&msg!("restart.nor", " も "))
         ),
         sandbox_hint(),
