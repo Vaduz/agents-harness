@@ -207,11 +207,9 @@
 - 設定の雛形（全行コメントの `.config/agent-harness.toml`）は、無いときだけ init が書く。中身はコードの
   既定値から作る（→
   [設定を埋める / 配る設定は全行コメントで既定値を見せる](../src/agents_harness/docs/configuration.md#配る設定は全行コメントで既定値を見せる)）。
-  輸出元のリポジトリから作ったリポジトリには既に在るので書かない。init が書くようにした（[docs/decisions/template.md / init は新しい clone の初期化と写しの形からの移行を行い、書く前に一覧を出して --check では書かない](./decisions/template.md#init-は新しい-clone-の初期化と写しの形からの移行を行い書く前に一覧を出して---check-では書かない)）。空の clone を init して
-  から template bootstrap で seed を受け取るときは、雛形のまま（bootstrap を起動した package の雛形と byte 単位で
-  同じ）なら、bootstrap が手元に無いのと同じに扱ってテンプレートの設定で置き換える（Organizer の判断、
-  2026-09-27）。1 字でも編集してあれば置き換えない。init と bootstrap を起動した package のバージョンが違って雛形が
-  一致しないときも置き換えず、テンプレートのどのバージョンとも一致しないので「当てない」に倒れる。節の一覧は
+  輸出元のリポジトリから作ったリポジトリには既に在るので書かない。init が書くようにした（[docs/decisions/template.md / init は新しい clone の初期化と写しの形からの移行を行い、書く前に一覧を出して --check では書かない](./decisions/template.md#init-は新しい-clone-の初期化と写しの形からの移行を行い書く前に一覧を出して---check-では書かない)）。init は同じ実行の中で seed を当てる。設定が
+  init の置いた雛形のまま（いま起動しているバージョンの雛形と byte 単位で同じ）なら、init と `template apply` は古いだけと同じに扱って
+  テンプレートの設定で置き換える（Organizer の判断、2026-09-27）。1 字でも編集してあれば置き換えない。節の一覧は
   点検（T02・T09）と init が同じ 1 か所（`crates/agents-harness/src/config/defaults.rs`）から読む。2 つが同じ一覧を読むことと、コメントの値が既定値と同じことは
   `crates/agents-harness/tests/lib_config.rs` と `crates/agents-harness/tests/agents_init.rs` が見る。
 - 役割文は写す。配置（`.agents/harness/tmuxp.yaml`）がファイルのパスで読み、起動係（`harness start`）が役割文の
@@ -376,8 +374,8 @@
     [CLI の下位コマンド](./package.md#cli-の下位コマンド)の template の項）と、install（同じく install の項）。
 - 決定 — 新しいリポジトリは、空の git の clone に `harness init` を打って作る。同梱した seed も同じ実行の中で当たり、記録が
   できる（[docs/decisions/template.md / テンプレートは単位ごとに記録を見て当て、断った単位は置き直さない](./decisions/template.md#テンプレートは単位ごとに記録を見て当て断った単位は置き直さない)）。"Use this template" の入口は ADR 0003 で無くした（輸出元のリポジトリは archive 済みで、そのテンプレートリポジトリの設定は使わない）。
-- 決定 — 既存のリポジトリにも、その中で `harness init`（先に `--check`）を打つ。テンプレートの checkout か URL を渡す
-  `--template` は外した。バージョンは `--version` > 対象の clone の conf.d > いま起動しているバージョン の順に決める。
+- 決定 — 既存のリポジトリにも、その中で `harness init`（先に `--dry`）を打つ。テンプレートの checkout か URL を渡す
+  `--template` は外した。バージョンは `--version` > 対象の clone の conf.d > 最新の Release の順に決める（最新が分からないか、いま起動しているバージョンより古ければ、いま起動しているバージョン）。
   当てられなかった前からあるファイルは、手で整えて `template apply --resolved <パス>` で記録する（[docs/decisions/template.md / template apply --resolved は同梱の今のバージョンを記録する](./decisions/template.md#template-apply---resolved-は同梱の今のバージョンを記録する)）か、その単位を
   `template apply --decline` で断る。手で整えただけでは基点が無いままなので、記録するまでエラーが続く。
 - 決定 — seed の更新は、記録の在る clone では `harness install` が当て（[docs/decisions/template.md / install はテンプレートの判定をフラグなしで起動するが、CI では seed を書かない](./decisions/template.md#install-はテンプレートの判定をフラグなしで起動するがci-では-seed-を書かない)）、`harness template apply` でも受け取れる。記録の
