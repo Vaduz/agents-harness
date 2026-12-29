@@ -1,11 +1,8 @@
 # Starting and managing sessions
 
-The commands in this section are written in the form `harness <subcommand>`. In the harness repository, read them
+The commands in this document are written in the form `harness <subcommand>`. In the harness repository, read them
 as the form that calls the bootstrap by its path (the third example in
-[Locations of bundled items / Agent tools are confined to .agents/](./layout.md#agent-tools-are-confined-to-agents)). This is
-because no mise pin is placed there, and the development branch of the bootstrap starts the harness built by
-cargo ("開発用のビルドと bootstrap" (the development build and the bootstrap) in docs/development.md, and
-"bootstrap" in docs/distribution.md of agents-harness).
+[Locations of bundled items / Agent tools are confined to .agents/](./layout.md#agent-tools-are-confined-to-agents)).
 
 # Starting the sessions
 
@@ -25,9 +22,7 @@ second is the dashboard. The Worker panes are not written in the layout. After b
 - Right after `harness init`, the files it placed are staged and neither committed nor pushed. A Worker clone is made from origin, so as it is
   it has neither the role prompt nor the guard wiring. The launcher copies the harness files that are not in HEAD in the Organizer's clone (the delivered
   list, the seeds named in the seed record, and the files for the pin and the settings) to the same paths in the Worker clones this run made (a symlink
-  stays a symlink), and writes those paths to the clone's `.git/info/exclude`. Because they are in the exclude, the clone's `git status` does not
-  show them, and the `git pull --ff-only` typed in that clone after the Organizer has committed and pushed replaces the files without a stop (left untracked,
-  the pull stops, and staged, it stops when the content differs; measured). A path that the copied seed `.gitignore` brings back into view with a `!` line (`log/.gitkeep`) would beat the exclude and stop the pull, so it is taken back instead of kept. Clones that already exist are not given anything. The launcher commits and pushes nothing.
+  stays a symlink), and writes those paths to the clone's `.git/info/exclude`.  Clones that already exist are not given anything. The launcher commits and pushes nothing.
 - When any harness file differs from HEAD, the launcher prints a warning about the uncommitted files every time, before it starts tmux (`--check` does the same).
   Until you commit and push, origin and the clones that already exist do not have the files.
 
@@ -36,13 +31,11 @@ second is the dashboard. The Worker panes are not written in the layout. After b
 - If an existing clone is outdated (at a commit without `.agents/harness/prompts/worker.md`), `$(cat …)` in the layout
   becomes empty, and that pane becomes a Worker without a role prompt. When the launcher finds this, it stops
   without starting tmux. The fix is `git pull --ff-only` in that clone (the launcher does not write to the working
-  trees of other clones). If origin does not have the role prompts yet, push from the Organizer's clone first. A
-  one-line warning is not enough. The launcher hands the screen to tmux right after, so the user would see that
-  line only after all panes have started (→ [Whether to block](./checks.md#whether-to-block)).
+  trees of other clones). If origin does not have the role prompts yet, push from the Organizer's clone first.
 - Before anything is created, the launcher checks that tmux and tmuxp are on PATH, and if not it prints how to
   install them and stops (the checking form does not look).
 - In a repository where `harness init` has not been run (no layout, no version pin, and no directory of delivered files), the launcher does not
-  start from the bundled layout, because that alone would be an Organizer without a role prompt and without the guard wiring. Typed on a terminal,
+  start from the bundled layout. Typed on a terminal,
   it asks whether to run `harness init`, and a yes runs it and goes on. Without a terminal, on a no, and with `--check`, it says what to type
   (`harness init`) and stops. When the repository has been initialized and only lacks the layout, it says `harness sync` and stops.
 - When a `.gitignore` ignores the harness's wiring (`.claude/settings.json`, the links of the hosts, and so on), that file is neither committed nor given to the other clones, and a Worker clone
@@ -51,16 +44,15 @@ second is the dashboard. The Worker panes are not written in the layout. After b
   tmux while the wiring is ignored (`--check` too). A line that excludes a directory (`.claude/`) is not helped by an exception line, so it is rewritten to `.claude/*` first and the exception lines
   follow. Even when init ends with exit code 1, the launcher goes on and starts if what the launch needs (the layout, the role prompts and the wiring) is in place. An existing Worker clone without the
   wiring stops the launch in the same way as one without the role prompt.
-- When the pinned version of an existing Worker clone is older than v2.39.0 (the first version that hands a `harness` typed by name over to the clone's bootstrap), the `PATH` of its pane keeps the old version
-  of that moment, and even after the clone's pin is raised, the commands it is told to type (`harness tasks report`) run on the old executable and fail. `harness start` (before it starts tmux),
-  `harness workers add` and `harness restart --worker <number> --new` stop without opening a pane for such a clone (`--check` too). Fix it by typing `git pull --ff-only` in that clone and then typing the
-  command again. The one who types it is the session of that clone or a person; the Organizer that typed the command does not advance another clone (it has a running Worker in that clone type it). `--resume` is not stopped.
+- When the pinned version of an existing Worker clone is older than v2.39.0, `harness start` (before it starts tmux), `harness workers add` and
+  `harness restart --worker <number> --new` stop without opening a pane for that clone (`--check` too; `--resume` is not stopped).
+  Fix it by typing `git pull --ff-only` in that clone and then typing the command again. The one who types it is the session of that clone or a person; the Organizer that typed the command does not advance another clone (it has a running Worker in that clone type it).
 - A Claude started in a newly prepared clone stops at the folder trust confirmation (heading `Trust this folder?`; `Quick safety check` in
   older versions of Claude Code) before its first input prompt. `harness workers add` (Claude) and `--new` and `--closed` of `restart --worker <number>` that an Organizer runs read the pane's
   screen for up to 45 seconds after starting, and print, with the pane id, that it stopped at this confirmation (when the banner
   `Claude Code v…` appears, they print that it passed; the exit code does not change). The harness does not answer the screen and does
   not write the trust (Claude Code itself records it). For a Worker clone that the harness made, the Organizer answers the screen after it has the user's
-  approval (the user's decision, 2026-11-08; 2026-11-03 allowed answering without approval). The procedure is "Claude folder trust confirmation" in the Organizer's role prompt. The reason and the
+  approval . The procedure is "Claude folder trust confirmation" in the Organizer's role prompt. The reason and the
   measured conditions are in docs/decisions/restart.md of agents-harness, "新しく始める Claude がフォルダの信頼の確認で止まったことを workers add と restart が出力に出す".
 
 ## Files copied to Worker clones
@@ -76,22 +68,17 @@ second is the dashboard. The Worker panes are not written in the layout. After b
     The destination in a clone that does not exist yet is judged after the clone is prepared.
   - A Worker restarting its own pane does not copy (it cannot decide the Organizer's clone from its own name). The files arrive with an Organizer's restart and at launch.
   - A copied value can be used by the Worker. The `permissions.deny` of the wiring stops an agent from reading `.env` with Read, but the harness process does this copy.
-    Take a key you do not want to give a Worker off the list, or do not keep it in the Organizer's `.env`. The reason is in docs/decisions/restart.md of agents-harness, in
-    "Worker の clone へ Organizer の追跡しない設定のファイルを写す".
+    Take a key you do not want to give a Worker off the list, or do not keep it in the Organizer's `.env`.
 
 ## Right after WSL boots
 
 - Right after a WSL distribution boots, while the boot-time cleanup of `/tmp` (`systemd-tmpfiles-setup.service`) is running, the launcher waits
-  for it to end before starting. The cleanup removes the tmux socket, which would make a session that is being built unreachable. It says on the terminal that it is waiting, and after a time limit
-  it gives up and goes on with the launch. `--check` does not wait, and prints one line when a launch would. Outside WSL, when it is not right after boot, and when the state cannot
-  be read, nothing changes. The reason and the measured conditions are in docs/decisions/restart.md of agents-harness, in "WSL の起動直後の start は /tmp の掃除の終わりを待つ".
+  for it to end before starting (it says on the terminal that it is waiting, and after a time limit it gives up and goes on with the launch).
+  `--check` does not wait, and prints one line when a launch would. Outside WSL, when it is not right after boot, and when the state cannot be read, nothing changes.
 
 ## Session names and Remote Control
 
-By default, Remote Control is enabled for the agents that are started, so that the state of the sessions can be
-seen and instructions can be sent from another terminal. If whether it is enabled were left to the user's
-environment settings, it would be silently disabled on another machine created from the template, and the same
-procedure would not do the same thing. A prefix for the Remote Control session name is also added for each role.
+By default, Remote Control is enabled for the agents that are started. A prefix for the Remote Control session name is also added for each role.
 The default prefix is the hostname, so without it, the Organizer and the Workers on one machine could not be told
 apart by name. To turn it off, remove that argument from the values of `[launch]`. The form of the values is in
 the settings, and the launcher adds nothing.
@@ -100,9 +87,7 @@ This prefix applies only to the names on the Remote Control side and not to the 
 recipients of SendMessage). The recipient names are given by the session-title hook
 (crates/agents-harness/src/hooks/session_title.rs of agents-harness), and the role is read from
 `AGENT_ROLE=<role>`, which the layout adds to the command of each pane (`role_format` of
-`[session]`; by default `<working tree name>-<role>-<first 8 digits of session_id>`). It is not put in the
-environment of the tmux server. In a pane opened on a server that is already running, it would be empty (the same
-reason the launcher fills in `${AGENT_REPO_NAME}` itself).
+`[session]`; by default `<working tree name>-<role>-<first 8 digits of session_id>`).
 
 # The tmux layout
 
@@ -119,8 +104,7 @@ reason the launcher fills in `${AGENT_REPO_NAME}` itself).
   harness's layout (`--check` prints the path of the layout it reads). Adding a window or removing the dashboard is done in this own layout.
   Changes to the harness's layout do not reach an own layout, so the repository follows them. A copy that an earlier version placed as a seed
   is deleted by sync if it was not edited (an edited copy is kept; delete it to switch to the harness's layout).
-- The old form that writes Worker panes in an own layout (panes with `start_directory: ${AGENT_REPO_ROOT}2`; the templates up to v2.25.1
-  wrote 4) still works. Then the launcher prepares only the clones with the numbers the layout names, opens the written panes as
+- The old form that writes Worker panes in an own layout (panes with `start_directory: ${AGENT_REPO_ROOT}2`) still works. Then the launcher prepares only the clones with the numbers the layout names, opens the written panes as
   they are, does not apply `min_workers`, and prints a one-line notice. Once the Worker window is removed from the layout, it starts
   with `min_workers` Workers. A Worker pane written in the layout is counted as a Worker by the number of the clone it works in when an
   agent runs in it and the agent's cwd is a clone `<name><number>`, so `harness workers` continues from it when adding and removing.
@@ -151,11 +135,11 @@ variables are expanded in any of session, window, and pane, and do not depend on
     (`tailscale serve`) is not set by the harness. It is a setting of the machine, and the steps are in "Operating the tmux session from a browser" in docs/en/dashboard.md of agents-harness.
   - The port is `web_port` in `[launch]` (7681 by default). When several repositories use `--web`, change it for each repository. If another process uses the port,
     the launcher prints the reason and stops, and it does not touch that process.
-  - ttyd is not among the tools the harness declares (`.config/mise/conf.d/harness-tools.toml`). When `--web` is given, the launcher looks at whether the version the harness decided on is installed, and installs it with mise
-    if it is not (no mise setting file is written). If mise is absent, it prints how to install it and stops. The install and the test of the port come before tmuxp runs,
-    so a stop leaves no half-built session.
+  - When `--web` is given, the launcher looks at whether the version of ttyd the harness decided on is installed, and installs it with mise
+    if it is not (no mise setting file is written). If mise is absent, it prints how to install it and stops.
+    Installing it and trying the port happen before tmuxp runs, so a stop there leaves no half-built session.
   - `--check` prints the window to add, how ttyd would be made available, the state of the port, and the command line, and writes nothing, installs nothing, and starts nothing. A `harness start` without `--web`
-    behaves as before. The reasons and the measured conditions are in "harness start --web adds a ttyd window" in docs/decisions/restart.md of agents-harness.
+    behaves as before.
 
 # Start flags and models
 
@@ -175,7 +159,7 @@ variables are expanded in any of session, window, and pane, and do not depend on
 - When the Organizer's model is Fable (the `--model` of the flags is `fable` or an id that begins with `claude-fable-`), the launcher and
   `harness restart` append `--settings '{"env":{"CLAUDE_CODE_DISABLE_ADVISOR_TOOL":"1"}}'` to the end of the Organizer's claude flags,
   and that pane does not use the advisor (the only advisor a Fable main accepts is Fable, and when `advisorModel` in the user's settings points
-  at Fable the two become a pair; the user's decision). Nothing is appended to a Worker's flags. Nothing is appended when the flags carry
+  at Fable the two become a pair). Nothing is appended to a Worker's flags. Nothing is appended when the flags carry
   a `--settings` of their own (a second `--settings` replaces the first), so write the same value in the `env` of that one.
   It takes effect from the next `harness start` and restart.
 
@@ -189,7 +173,8 @@ variables are expanded in any of session, window, and pane, and do not depend on
 ## Changing the model of a running Worker
 
 - The Organizer changes the model and effort of a running Worker without rebuilding its pane with `harness workers set --worker <number> [--model <name>] [--effort <level>] [--check]`. Without values it uses the pair of that number in the settings.
-  `/model <name>` and `/effort <level>` are not typed, because they rewrite the user's settings (`~/.claude/settings.json`); the picker and the slider are operated so that the choice is used for this session only (`s`). Nothing is sent
+  The chosen values are used for this session only; the user's settings (`~/.claude/settings.json`) are not rewritten. Nothing is sent
+  Do not type `/model <name>` or `/effort <level>` into the pane instead: that rewrites the user's settings and changes the default of new sessions.
   while the task is being worked or reported, while the input box holds text, or while the session is not idle: the reason is printed and the exit code is 1. When the pane is too small to read the screen, nothing is chosen, the screen is closed, and the size of the pane is named with exit code 1 (the Organizer enlarges the pane with
   `tmux resize-pane -Z -t <pane>`, types the command again, and restores it with the same command). When the screen cannot be confirmed closed (it stayed open, or whether it is open cannot be read), `restart --closed` also exits with 1. Nothing is typed into that pane until its screen has been looked at and closed. The change is temporary: the next rebuild, `--resume` restart or `--closed`
   puts the profile of the settings back. When `restart --worker <number> --closed` sends `/clear`, the profile of the settings is applied after `/clear` took effect. `harness workers list` shows which Worker runs on which profile,
@@ -199,7 +184,7 @@ variables are expanded in any of session, window, and pane, and do not depend on
 
 - A Codex Worker can be added with `harness workers add --agent codex`. The old form that writes it in the layout (the explanation of
   Codex below) also works as before. The Workers opened by `min_workers` are claude.
-- The Organizer decides the number of Workers with `harness workers` (the user's instruction, 2026-10-31). This is so that exactly the
+- The Organizer decides the number of Workers with `harness workers` . This is so that exactly the
   Workers that are needed run, and unneeded ones are not left. It handles only clones and tmux; assigning and verifying Issues is done by the Organizer.
   - `harness workers list` prints the Workers now and their count next to `min_workers` (the minimum; 2 by default) and `max_workers`
     (the maximum; 4 by default) of `[launch]`. `add [--agent claude|codex]` prepares the clone of the next number (the lowest free number
@@ -237,25 +222,21 @@ variables are expanded in any of session, window, and pane, and do not depend on
     `Escape` and `Ctrl-C` again. `/exit` is not typed (it is joined to an unsent input and sent as one message). If an agent still does not end, nothing is killed: the session is left, the reason is printed, and the exit code is 1.
     When all of them have ended, the session is closed (the dashboard and web windows with it). With no session, it also does nothing, prints the reason, and ends with 1.
   - Typed in the Organizer's pane, it ends the others first, then hands the ending of this pane's agent to the tmux server, which closes the session last (the same way `restart` hands over).
-    The result of the command stays in the conversation record. The shared daemon of Codex is not touched. The measured conditions and the reasons are in "harness stop ends the agents gently and then closes the tmux session"
-    in docs/decisions/restart.md of agents-harness.
+    The result of the command stays in the conversation record. The shared daemon of Codex is not touched.
 
 # Restarting a session
 
 - To restart a session (such as after upgrading the harness), the session runs restart itself. The flags
   and the behavior are in `harness restart -h`.
   - The flags for restarting its own pane reuse the argv of the running claude, with both `--new` and `--resume` (except when `--from-config` is given; below).
-    `[launch]` in the settings is not reread. restart passes without confirmation under the permission rule below,
-    so if it reread the settings, an agent could write arbitrary flags into the settings of its own clone (such as
-    a flag that removes permission prompts) and restart itself without confirmation. For this reason, changes to
+    `[launch]` in the settings is not reread. If it were, an agent could write flags such as one that removes permission prompts into the
+    settings of its own clone and restart itself without confirmation. For this reason, changes to
     `organizer_flags` take effect only the next time it is started with `harness start` or by hand (the
     Organizer can restart only itself).
 
   - A restart that starts a new conversation in a Worker clone whose task is being worked (`--new` and `--closed`, on its own pane or typed by the Organizer) passes a first input as the last
-    positional argument of the launch line, so the new session starts on its own with no input. The sentence that the SessionStart hook puts into the context does not start a turn, and the
-    assignment message had already been read by the previous session (measured, 2026-11-11: a Worker that typed `restart --new` after an assignment waited for input for about two and a half hours). The input is made from the
-    record of the task and names the clone and the Issue, and has the session read what the assignment (and, after a rejection, the rejection) says with `harness tasks brief`. No message id, body of a message, condition to start or reason of a rejection is put in (a new conversation has another conversation id, so it cannot read
-    the assignment message that was addressed to the earlier one with `harness message read`; `brief` reads the messages the record of the task names). If the messages cannot be read, it reads the Issue of the task. `--resume` (the conversation continues) and a clone with no task, a reported one or a done one get none. Codex
+    positional argument of the launch line, so the new session starts on its own with no input. The sentence that the SessionStart hook puts into the context does not start a turn. The input is made from the
+    record of the task and names the clone and the Issue, and has the session read what the assignment (and, after a rejection, the rejection) says with `harness tasks brief`. No message id, body of a message, condition to start or reason of a rejection is put in . If the messages cannot be read, it reads the Issue of the task. `--resume` (the conversation continues) and a clone with no task, a reported one or a done one get none. Codex
     gets it in place of the first input that does nothing (docs/decisions/restart.md of agents-harness, "作業中の担当を持つ clone の新しい会話には担当を言う最初の入力を渡す").
 
   - The exception for its own pane and for `--resume` is a pane with no flags to reuse (one that the user started
@@ -271,31 +252,21 @@ variables are expanded in any of session, window, and pane, and do not depend on
   - When a session with no role runs in a tmux pane, in a Worker's clone (or in an Organizer's clone with a Worker clone next to it), `hook session-start` shows
   the way to repair it at the start of the session (`harness restart --role organizer --resume --from-config` in an Organizer clone, and in a Worker clone asking the Organizer to run `harness restart --worker <number> --resume --from-config`; both continue the conversation, and the session tells the user and waits for their agreement first) (`[advisory] role_notice` turns it off; Codex has no SessionStart wiring, so it is not reached).
 
-  - restart is a child of claude, so it ends together with claude. Ending and restarting are handed to the tmux
-    server and done 2 seconds later (so that the result of this tool remains in the conversation record). The tmux
-    server ends the pane's shell and claude, starts a new interactive shell, and types in the start line in the
-    same way as the layout. `$(cat …)` of the role prompt is evaluated by that shell, so it picks up the new role
-    prompt delivered by sync. Work running in the background (Monitor and background Bash) also stops.
-
-  - Passing the start line directly to a shell is not adopted. A non-interactive shell does not read the user's
-    rc, and claude may not be on its PATH. `#` in the string passed to tmux is written as `##`. tmux expands it as
-    a format, and `#S` in a flag value would be replaced with the session name (measured with tmux 3.4).
+  - Ending and restarting are handed to the tmux server and done 2 seconds later. The role prompt is read by the shell that starts the agent
+    again, so it is the new role prompt delivered by sync. Work running in the background (Monitor and background Bash) also stops.
 
 ## Restarting after an upgrade
 
 - Type the restart after a version upgrade in the form `src/agents_harness/bin/bootstrap restart --resume`. A `harness` called by
   name stays the executable that PATH pointed to when the session started, and if its version is the one from before the
-  upgrade, the location of the role prompts and other files differs and it looks for the old location and stops (measured in another
-  repository, 2026-10-18: 3 of 4 Workers pointed directly at the location of an older version that mise had installed
-  when the session started). The bootstrap launches the version pinned in conf.d, so it runs the new version
+  upgrade, the location of the role prompts and other files differs and it looks for the old location and stops . The bootstrap launches the version pinned in conf.d, so it runs the new version
   regardless of PATH. When restart is run with an executable that differs from the pinned version, a new `harness`
-  stops and shows this form ("固定したバージョンと違う harness の restart は止めて bootstrap の形を案内する" in
-  docs/decisions/restart.md of agents-harness).
+  stops and shows this form .
 - When a subcommand is typed with an executable that differs from the pinned version (except `hook`, `version`, `--version` and `--help`), a new
   `harness` hands it over to the bootstrap of that clone with the same arguments and writes one line to stderr. In the harness repository it hands over
   unless the running executable is a build under `target/` of that clone. An old executable that does not have the handover and stays on PATH does not hand over, so
   type it in the form above, or restart the session. T17 of the doctor says in a note that the `harness` on PATH differs from the pinned version
-  ("名前で打った harness が固定したバージョンと違えばその clone の bootstrap へ引き継ぐ" in docs/decisions/sync.md of agents-harness).
+  .
 
 ## Restarting with the flags of the settings
 
@@ -303,10 +274,9 @@ variables are expanded in any of session, window, and pane, and do not depend on
   `--from-config` to `--resume` or `--new`. It drops the flags in the argv and builds them from `[launch]` in the committed settings
   (`organizer_flags`, `worker_flags`, or the Codex `codex_*_flags`, by role). The conversation continues, and the id of `--resume` is the whole id the
   harness read, not the value in the argv. It works on its own pane and on the Worker pane the Organizer points at with `--pane` or `--worker`.
-  A Worker may not use it on its own pane (it would restart itself without confirmation, with flags written in the settings of its own clone). If the settings file differs from HEAD it stops
+  A Worker may not use it on its own pane . If the settings file differs from HEAD it stops
   even with `--check`, and `--check` prints the flags it drops and the line it builds. A pane started by hand passes its role with `--role <organizer|worker>` (it combines with `--resume` and with `--new`).
-  Without the flag the behavior does not change (the reason and the measured conditions are in docs/decisions/restart.md of agents-harness,
-  "restart はフラグの誤ったペインを設定から組み直せる（--from-config）").
+  Without the flag the behavior does not change .
 
 ## Panes that cannot be restarted
 
@@ -317,52 +287,26 @@ variables are expanded in any of session, window, and pane, and do not depend on
   A `respawn-pane` without a command runs the pane's start command again, so a restart would start an agent without `AGENT_ROLE` and the start line it types would be left in that agent's input box.
   Start the pane again as an interactive shell (`tmux respawn-pane -k -t <pane id> <shell>`) and type the start line printed by `--check`. A pane with no start command (the launcher's layout), a bare shell, and a
   wrapper that ends in a shell (`env FOO=1 zsh`) can still be restarted as before (the measurement and the reason are in agents-harness's docs/decisions/restart.md, "起動コマンドにエージェントを起動する行を持つペインは再起動しない").
-- `AGENT_REPO_*` in the environment of the tmux server is not read. It is overwritten with the values of the
-  repository started last on the same server. The only values that can be trusted per process are `AGENT_ROLE`,
-  `TMUX_PANE`, and `CLAUDE_CODE_SESSION_ID` (measured in another repository, 2026-09-27). In a pane that lacks any of
-  them, it stops with the reason. `TMUX` is the value set by the tmux server that started the process, so its
-  second field (the pid of that server) is trusted as the server that started this session, and it is used for the
-  check in the next item. The socket path (the first field) is not trusted: it points to another server when another
-  server creates a socket at the same path, so the check asks which server's pid the socket in the first field
-  reaches now and compares it with the second field.
-- restart checks the server and the pane that the pane id in `TMUX_PANE` points to. A
-  pane id is unique only within a tmux server, so when the socket in `TMUX` reaches another server, the same id is
-  a pane of another agent (possibly of another repository), and that pane would be restarted (measured in
-  agents-harness, 2026-10-27, tmux 3.4: after a PC restart, the owner of the default socket was swapped). There are two
-  checks. Both are made on every path (its own pane, `--pane`, `--worker`, `--closed`), also with `--check`, and
-  when they stop it, they show the reason.
-  - It stops when the pid of the server in the second field of `TMUX` differs from the pid of the server that the
-    socket reaches now. The reason shows both pids and the socket path. It is made before the agent is looked for.
-    When `TMUX` has no pid field, or tmux
-    says that there is no server, this check passes and the next check looks at it. When tmux does not answer (a
-    timeout, or a refusal that does not say the thing is absent, including a tmux that cannot be reached as in a
-    Codex sandbox), it stops here.
-  - It stops when the agent found (Claude or Codex) is not under the shell of the `TMUX_PANE` pane (the shell itself
-    included). It is made after the agent is found. It also stops when the pane cannot be read (including when there
-    is no server behind the socket; the server check passes in that case, so it stops here).
-  - `restart --status` and the SessionStart notice make the same two checks. The SessionStart notice stays silent
-    when they do not pass.
+- In a pane that lacks any of `AGENT_ROLE`, `TMUX_PANE` and `CLAUDE_CODE_SESSION_ID`, it stops with the reason (in a codex pane the conversation id is `CODEX_THREAD_ID`).
+- restart checks the server and the pane that the pane id in `TMUX_PANE` points to, and stops with the reason when a check fails (on its own
+  pane, `--pane`, `--worker` and `--closed`, also with `--check`). It stops in these cases.
+  - The server that the socket in `TMUX` reaches now is not the tmux server that started this session (the pid in the second field of `TMUX`).
+    It also stops when tmux does not answer (including a tmux that cannot be reached, as in a Codex sandbox).
+  - The agent found (Claude or Codex) is not under the shell of the `TMUX_PANE` pane. It also stops when the pane cannot be read.
+  - `restart --status` and the SessionStart notice make the same two checks. The SessionStart notice stays silent when they do not pass.
   - The fix is to match `TMUX` to the socket of the server that started this session. The harness does not read it
     as `-S` and continue (which server to point to is decided by the Organizer and the user). A Worker follows the
     reason's "ask the Organizer if needed" and asks.
   - The check (T16), the SessionStart notice, and `harness start` report the same mismatch even before restart is
     typed (the check is a pass with a note and does not change the exit code; `harness start` reports and
-    continues). The reasons are in docs/decisions/restart.md of agents-harness, "restart は TMUX のソケットの先のペインに
-    自分のエージェントが居ることを確認してから再起動する" and "tmux のサーバの食い違いは点検と SessionStart と start が知らせる".
+    continues).
 
 ## Confirming a restart
 
-- Responses during the 2 seconds before the restart may not remain in the conversation record. In an actual
-  case, a restarted session could not trace from the conversation that it had run restart itself, and read it as
-  "I did not run it" (measured by the Organizer of another repository, 2026-09-27; 3 Workers, both times). Therefore
-  restart records the fact that it restarted in a tmux user option of that pane (`@agents-harness-restart`).
-  - The record is written at the head of the delayed sequence passed to tmux, right before the pane is
-    restarted. It is not written with `--check` or when tmux did not accept the request. The values are the
-    mode, the time it was run, the previous session id, the pid of the previous claude, the location, and the
-    role.
-  - The record is attached only to that pane and disappears when the pane or the tmux server disappears. It
-    writes no file, so it touches neither the work area (tmp/) nor the whole machine. With tmux 3.4, it was
-    confirmed that it remains on the same pane after the pane is restarted.
+- Responses during the 2 seconds before the restart may not remain in the conversation record. Therefore restart records
+  in that pane that it restarted (it is not recorded with `--check` or when tmux did not accept the request).
+  - The record is attached only to that pane and disappears when the pane or the tmux server disappears.
+  - A session identifies itself only when the start time of the agent in this pane matches the time in the record and, with `--resume`, the conversation id equals the previous session id in the record.
   - The restarted side reads it through 2 paths. One is the SessionStart notice, which, only when the session
     can identify itself, contains one line saying that this session was restarted with harness restart
     --resume, with the time, the previous session id, and the location. The other is `harness restart --status`,
@@ -371,51 +315,16 @@ variables are expanded in any of session, window, and pane, and do not depend on
     SessionStart notice, `--status` is the only path.
     It passes without confirmation under the permission rule above (`restart:*`).
 
-  - It identifies itself only when the time this pane's claude started is between 0.5 seconds before the time
-    recorded as run and "the delay in seconds + 60 seconds" after it, and, for `--resume`, when the conversation
-    id is the same as the previous session id in the record. This prevents a pane that the user restarted by hand
-    after an old record from identifying itself by mistake. The record is not deleted when read; it is
-    overwritten by the next restart.
-    - The comparison is between clocks measured from boot. The record holds the
-      CLOCK_BOOTTIME seconds at the time it was run (`requested_boot`), and the start time of the agent uses
-      starttime in `/proc/<pid>/stat` (ticks since boot) without converting it to wall-clock time. Both values
-      are fixed at the time of running and the time of starting, so running `--status` later does not change the
-      decision. A record that remains after the machine is rebooted has a smaller time since boot, so it falls
-      outside the window and is not used to identify. A record without `requested_boot` is not read, as a broken
-      record.
-    - The conversion to wall-clock time (the current time − `/proc/uptime` + starttime) drifts over time on WSL2.
-      In a measurement by a Worker of this repository (2026-09-28, Linux 6.6.87.2-microsoft-standard-WSL2), the
-      converted time of a claude started 2 days earlier was 1 hour 26 minutes earlier than the actual start
-      (startedAt in `~/.claude/sessions/<pid>.json` and the mtime of `/proc/<pid>`). Even for restarted processes
-      on the same day on the same machine, it was 5 minutes 15 seconds and 8 minutes 24 seconds earlier in
-      measurements by the Organizer of another derived repository, and 1089 seconds earlier in a measurement by
-      the Organizer of agents-harness, and the width differed by process. Right after the restart they identified
-      themselves, so the drift grows over time. The starttime at the time of starting matched CLOCK_BOOTTIME
-      within the 10 ms resolution, so it is the conversion side that drifts.
-      While the comparison used the conversion, the SessionStart notice right after the restart identified
-      itself, and `--status` after some time could not.
-    - The window starts 0.5 seconds before the time it was run to allow for the resolution of /proc (10 ms for
-      both). A Worker that the Organizer restarts with a delay of 0 seconds starts right after the command is run
-      (in the measurement of 2026-09-27, 5 out of 40 times appeared to start before the command by the amount of the
-      resolution).
-
-  - The SessionStart notice is created inside a hook of the non-blocking side, so outside a tmux pane it does not
-    call tmux. Inside a pane, it calls tmux only for the queries that check the server and the pane (above) and the
-    query that reads the record. When the checks do not pass, or the record cannot be read, is broken, or cannot be
-    used to identify, the record's notice prints nothing. A server mismatch is shown as a separate line from the
-    record's notice.
-
 # Restarting a Worker from the Organizer
 
 - When the Organizer restarts a Worker's pane with `--new` or `--closed` (below), the flags in the argv are
-  dropped and built from `[launch]` of the caller's clone (the Organizer's decision,
-  2026-10-05). Changes to `worker_flags` take effect at the restart after each task is completed. The settings
+  dropped and built from `[launch]` of the caller's clone . Changes to `worker_flags` take effect at the restart after each task is completed. The settings
   read are those of the Organizer's clone; Workers do not write other clones, and the caller is limited to a pane
   whose `AGENT_ROLE` is organizer, so the form above does not arise. `--resume` is a restart that continues the
   conversation, and reuses the argv.
 - When a Worker is stopped by the guard (which stops everything except `install` in a clone that cannot start the
   pinned version) or by the auto mode classifier and cannot run restart itself, the Organizer restarts that pane
-  (the user's decision, 2026-09-28). The Worker's session is not made to add permissions or
+  . The Worker's session is not made to add permissions or
   settings. The Organizer runs it with flags that point to the Worker's pane (how to point is in `harness restart -h`).
   When it points to its own pane, it restarts itself as before.
   - With `--worker N`, the target's role is worker, and it can be restarted even if the target has no
@@ -423,63 +332,38 @@ variables are expanded in any of session, window, and pane, and do not depend on
     target's `AGENT_ROLE`, and if neither exists, it stops. Whether the caller is the Organizer is checked
     only with the caller's `AGENT_ROLE`, so an Organizer started by hand first restarts itself into the
     launcher's form with `--role organizer`, then points to a Worker.
-  - The target agent is searched for among the descendants of the pane's shell (the environment of the tmux
-    server is not read). The role and TMUX_PANE are taken from `/proc/<pid>/environ` of that process, the flags
-    from its cmdline, and the location from the git root of its cwd. The role prompt is resolved with the
-    target's location as the root, and `$(cat …)` in the start line is evaluated by the target pane's shell with
-    the target's location as the cwd.
-  - With `--resume`, the flags are reused from the target's cmdline; with `--new` and `--closed`, they are built
-    from the per-role flags of `[launch]` of the caller's clone (`worker_flags` for claude, `codex_worker_flags`
-    for codex). The conditions for reading and stopping are the same as for a pane with no flags to reuse
-    (only when that file is the same as HEAD); in addition, unreadable settings and values of the wrong type are
-    not replaced with the default and stop it, the same as `[harness]` for `--closed`. The "Flags:" line of `--check` and of the output when it runs shows
-    where the flags came from and the dropped flags of the cmdline. A Worker pane that the user started by hand
-    with flags not in the settings is also switched to the flags of the settings with `--new` and `--closed`. To
-    keep flags added by hand, restart it with `--resume`, or write those flags in the settings. Everything other
-    than the flags (the conversation id, the role prompt, and where the Remote Control name comes from) does not
-    change.
-  - The conversation id of claude is taken from `sessionId` in `~/.claude/sessions/<pid>.json`. The Worker's
-    environment has no `CLAUDE_CODE_SESSION_ID` (a variable passed only to children). It is read by the same reader as
-    `harness sessions`, and used only when that session is alive (the pid can be signalled, `procStart` in the same
-    file (the start time ticks in `/proc/<pid>/stat`) is the same as that of the target process, and the `ps` command
-    is claude) and `tmux` (`<session name>:<window id>.<pane id>`) is the same as the target pane (measured with
-    Claude Code 2.1.283, 2026-09-28; the file also has `cwd` and `sessionId`). If it cannot be taken, `--resume`
-    stops and `--new` is suggested.
-  - If the target is a codex Worker pane, it is restarted with the same way of finding and the same flags
-    as in the way Codex panes are started (below). The conversation id of codex (the thread id) is not taken from an environment variable but from the
-    first line (`session_meta`) of the rollout (`~/.codex/sessions/…/rollout-*.jsonl`) of the thread the target's codex terminal is talking to, by the same reader as
-    `harness sessions` (with codex-cli 0.162.1, the rollout is opened not by the terminal but by the `codex app-server` daemon shared by the whole `CODEX_HOME`, which the terminal is joined to by the peer of its unix socket). It is used only when exactly one thread has the same `cwd` in its rollout as the cwd of the
-    target process and no other terminal could be talking to it; if it cannot be taken (including when another terminal runs in the same cwd), `--resume`
-    stops and `--new` is suggested. A second `--resume` after a restart is read the same way and goes through.
-  - It stops when the caller is not the Organizer, the socket in the caller's `TMUX` reaches a server other than the
-    one that started the caller, the caller's agent is not inside the caller's pane (when there is no server behind the socket, it stops here), tmux does not
-    answer so the state cannot be checked (a timeout, or a refusal that does not say the thing is absent), the target pane does not exist
-    or is in another tmux session,
-    the agent cannot be narrowed down to one, the target's role is not worker (including the Organizer's pane)
-    or cannot be determined, TMUX_PANE differs from the target, the target's location is not a clone of the same
-    repository (distinguished by the first git commit), the target's location has no role prompt, the
-    conversation id cannot be taken for `--resume`, or the settings have uncommitted changes when building from
-    `[launch]`. In all cases it stops even with `--check` and shows the reason. The caller's server and agent
-    are checked in the caller's pane before the target is looked for, as in the item above.
-  - The caller does not end, so the target pane is restarted without delay (0 seconds). Who ran it (`by_pane`,
-    `by_role`, `by_session`) is added to the record. The `--status` and the SessionStart notice of the restarted
-    Worker say that it was restarted with harness restart --resume from the organizer's pane (pane id and
-    session id). The `by_*` fields are optional, because when the version is upgraded, the new SessionStart reads
-    records written by the old restart.
+  - With `--resume`, the flags the target agent is running with are reused; with `--new` and `--closed`, they are built from the per-role flags of
+    `[launch]` of the caller's clone (`worker_flags` for claude, `codex_worker_flags` for codex). That file is read only when it is the same as
+    HEAD, and unreadable settings and values of the wrong type stop it rather than being replaced with the default. The "Flags:" line of
+    `--check` and of the output when it runs shows where the flags came from and the flags that were dropped. A Worker pane that the user
+    started by hand with flags not in the settings is also switched to the flags of the settings with `--new` and `--closed`. To keep flags
+    added by hand, restart it with `--resume`, or write those flags in the settings.
+  - A codex Worker pane can be targeted too.
+  - When the conversation id cannot be taken (for codex, including when another terminal runs in the same cwd), `--resume` stops and `--new`
+    is suggested.
+  - It stops in these cases. In all of them it stops even with `--check` and shows the reason.
+    - The caller is not the Organizer.
+    - The socket in the caller's `TMUX` reaches a server other than the one that started the caller, the caller's agent is not inside the
+      caller's pane, or tmux does not answer so the state cannot be checked.
+    - The target pane does not exist or is in another tmux session.
+    - The target agent cannot be narrowed down to one, the target's role is not worker (including the Organizer's pane) or cannot be
+      determined, or TMUX_PANE differs from the target.
+    - The target's location is not a clone of the same repository, or has no role prompt.
+    - The conversation id cannot be taken for `--resume`.
+    - The settings have uncommitted changes when building from `[launch]`.
+  - The caller does not end, so the target pane is restarted without delay (0 seconds). The `--status` and the SessionStart notice of the
+    restarted Worker say that it was restarted with harness restart --resume from the organizer's pane (pane id and session id).
 
 # Opening a Worker pane again
 
 - After every session has ended, the pane of a Worker with a task in progress is opened again with `harness workers open --worker <number> (--resume [<conversation id>] | --new)` (typed from the Organizer's pane).
   The number `start` opens (`min_workers`) and the rule that `workers add` does not touch an existing clone do not change: `open` is a separate subcommand that only opens the pane of a clone that exists, and it uses the same parts as `add` for the number, the placement, the launch line and the watch of the trust screen.
-  The one who types it chooses to continue or to start anew with `--resume` or `--new` (there is no default; a conversation whose last action caused the accident is opened with `--new`). The conversation `--resume` opens is the one whose transcript (`<id>.jsonl`) was written last in the clone's project directory
-  (`~/.claude/projects/<the cwd with its symbols as ->/`), not the one named by the session record (`~/.claude/sessions/<pid>.json`), because Claude Code removes that record by itself both when the tmux server is ended and on `/exit`. `--check` prints the candidates and whether one matches the conversation the task log holds. A Codex Worker takes `--new` only.
-  → docs/decisions/restart.md of agents-harness, "after every session has ended, a Worker with a task in progress is opened again on its previous conversation".
+  The one who types it chooses to continue or to start anew with `--resume` or `--new` (there is no default; a conversation whose last action caused the accident is opened with `--new`). The conversation `--resume` opens is the one whose transcript was written last in the clone. `--check` prints the candidates and whether one matches the conversation the task log holds. A Codex Worker takes `--new` only.
 
 # A Worker after its assignment ends
 
 - After closing an Issue, the Organizer runs `harness restart --worker N --closed` for the pane of the Worker that was responsible for it
-  (the user's decision, 2026-10-04). This keeps the
-  conversation of the previous task from being carried into the next task. Sending work back happens before
+  . Sending work back happens before
   closing, so the conversation is kept until the Issue is closed (when work is sent back, it is better to have
   the context of the previous work).
   - It reads the settings of the clone that ran the command, and only when that file is the same as HEAD.
@@ -496,10 +380,8 @@ variables are expanded in any of session, window, and pane, and do not depend on
 ## Clearing the conversation or restarting
 
 - What `--closed` does is decided by `worker_on_close` in `[harness]` of the settings: `auto` (the default) starts the pane again the same as `--new` when the CLI the session runs is behind the installed one,
-  and sends `/clear` when it is not (also when whether it is behind cannot be decided; the judgment of "behind" is the same as that of the watcher's "automatic restart of a behind session". This puts the restart into the one made at the end of the task;
-  the user's decision, 2026-11-13), `clear` always sends `/clear` to that session
-  (the same process goes on and only the conversation id is new. Starting the pane again makes the Remote Control session new and sends
-  a notice of a new session to the user's phone, so it is done only to fix a version that is behind; the user's decision, 2026-11-13), `restart` always starts the pane again the same as `--new`, and `none` does nothing.
+  and sends `/clear` when it is not (also when whether it is behind cannot be decided; the judgment of "behind" is the same as that of the watcher's "automatic restart of a behind session"), `clear` always sends `/clear` to that session
+  (the same process goes on and only the conversation id is new), `restart` always starts the pane again the same as `--new`, and `none` does nothing.
   `--check` prints the two versions that `auto` compared and the reason for its choice.
   The earlier key `restart_worker_on_close` is read only when `worker_on_close` is not written (true is `restart`, false is `none`).
   The default is defined authoritatively in the code
@@ -507,18 +389,18 @@ variables are expanded in any of session, window, and pane, and do not depend on
   defined authoritatively in the code
   (→ [The code is the authoritative list of keys](./configuration.md#the-code-is-the-authoritative-list-of-keys)).
   It is restart that reads the settings and branches, and the Organizer runs the same command regardless of
-  the settings. If the branch were written in the role prompt, no check could be built to stop the Organizer
-  from misreading it.
+  the settings.
 - When `auto` chooses to start the pane again, it goes through the same conditions (the conditions for `/clear` below). When something does not hold, it does not start the pane again, prints the reason and exits with 1 (with the same value, when it may be typed does not depend on the versions).
   The setting `restart` written does not look at these conditions.
 - `/clear` is sent only when everything holds: the task has ended (after `tasks accept` or `tasks withdraw`), the session is idle, there is no typed text in the input box, and
   no message is pending for that session (and the pane is not in copy mode and no key was pressed in the last 10 seconds). When something does not hold, it sends nothing, prints the reason and exits with 1, so run it again
   when that is fixed. After sending, it checks until the conversation id changes (up to 6 seconds), and `harness sessions`, `harness message` and `harness tasks` read the new conversation in about 1 second.
   A message addressed to the earlier identifier is refused to the sender (it is not left pending). A `tmp/claude-<8 digits>-*/` named with the earlier conversation id reads as belonging to something that has ended.
-  The reason and the measured conditions (what happened with typed text, a permission dialog and a background shell) are in "担当が終わった Worker のペインは /clear で会話を替え建て直しは遅れたバージョンのときに限る" in docs/decisions/restart.md of agents-harness. The reason `auto` was made to read the lateness and choose is in "担当が終わった Worker のペインは遅れていれば建て直し遅れていなければ /clear を送る" in the same file.
-- `auto` decides that a session is "behind" only when the version in the session's record (the one it started with) is exactly older, as numbers, than the installed version of `<command> --version`
-  (the judgment of the automatic restart of `harness watch` is used as it is). When either cannot be read, the session runs a newer version than the installed one, or they cannot be ranked, it is not decided to be behind, and `/clear` is sent.
-- A Codex pane is started again the same as `--new` with `auto` and with `clear` (Codex's `/new` takes two steps and the conversation identifier changes late, so it is not sent; its version is not read). Starting again is also done by
+
+- `auto` decides that a session is "behind" only when the version the session was started with is older than the installed version of `<command> --version`
+  (the same judgment as the automatic restart of `harness watch`). When either cannot be read, the session runs a newer version than the
+  installed one, or they cannot be ranked, it is not decided to be behind, and `/clear` is sent.
+- A Codex pane is started again the same as `--new` with `auto` and with `clear`  (its version is not read). Starting again is also done by
   `harness watch` for a session whose CLI version is behind (`[watch] sessions_auto_restart`).
 - The restart (`restart`) is the same as `--new`, and the conditions for stopping are also the same.
 
@@ -550,29 +432,23 @@ variables are expanded in any of session, window, and pane, and do not depend on
   latest) in "バージョンアップ" (upgrading) in docs/distribution.md of agents-harness.
   - The commit goes through the checks before a commit, so in a repository with long checks, the start of the first
     session after a new Release waits for that long. When it cannot commit, the upgrade is put back with its staging
-    (the clone returns to the state before the upgrade, so a Worker's `git pull` is not stopped), and the full reason is left in
+    , and the full reason is left in
     agents-harness-auto-update.log in the git-dir. The same version is not tried at the start of the next session; it is only reported.
     A new Release is tried again. To upgrade by hand, first make the checks before the commit pass, and then run `harness sync --to <tag>`.
     When it cannot be put back (for example a `.git/index.lock` exists), the files are left staged, and at the start of the next session,
     if those files are still uncommitted, it reports it.
 
   - When the launcher starts all panes at the same time, each clone creates an upgrade commit with the same
-    contents separately. main is taken in with rebase. git drops one's own commit that duplicates a commit with
-    the same contents already merged into main. The version written in the pin is aligned to the form of the
-    Release tag name (with v) in all of the automatic update, `sync --to`, and init, so the contents are the same
-    no matter which clone raises it. `git merge --ff-only` and `git pull --ff-only` stop
-    because the histories have diverged.
+    contents separately, and `git merge --ff-only` and `git pull --ff-only` stop because the histories have diverged. main is taken in with rebase
+    (git drops one's own commit that duplicates a commit with the same contents already merged into main).
 
 # Subcommands that run without a confirmation
 
-- One rule for the whole subcommand (`harness workers:*`) reaches `permissions.allow` of `.claude/settings.json` (the user's decision,
-  2026-10-31). The reason is in "Worker の数は設定の最小と最大の範囲で harness workers が足し引きする" of docs/decisions/restart.md of agents-harness.
+- One rule for the whole subcommand (`harness workers:*`) reaches `permissions.allow` of `.claude/settings.json` . The reason is in "Worker の数は設定の最小と最大の範囲で harness workers が足し引きする" of docs/decisions/restart.md of agents-harness.
 - The auto mode classifier of Claude Code may stop a session from operating itself through tmux, or stop
-  `install` and `sync --to` (measured in another repository, 2026-09-27 to 28). The rules that let the subcommands
+  `install` and `sync --to` . The rules that let the subcommands
   of agents-harness, including restart, pass are delivered by the wiring of sync into `permissions.allow` of
-  `.claude/settings.json` (the user's decision, 2026-09-28. It is understood that rules once
-  delivered cannot be withdrawn in later versions. As an exception, sync withdraws by name the rules with the
-  names before the rename). The authoritative list of the subcommands included is
+  `.claude/settings.json`  (rules once delivered cannot be withdrawn in later versions; only the rules with the names before the rename are withdrawn by name by sync). The authoritative list of the subcommands included is
   the wiring (`src/agents_harness/wiring/claude-settings.json`).
   Subcommands that run commands or code named by the repository's settings (check and guard-cases) are not
   included, because an agent could write arbitrary commands into the settings and run them without
@@ -586,9 +462,7 @@ variables are expanded in any of session, window, and pane, and do not depend on
 
 # Codex panes
 
-Codex panes can also be started (the user's decision and the Organizer's judgment,
-2026-09-27). The conditions of the measurements below are codex-cli 0.157.1, tmux 3.4, 2026-09-27, with codex
-started on a clone of agents-harness in a disposable tmux server.
+Codex panes can also be started. The behavior of Codex described below was measured with codex-cli 0.157.1 and tmux 3.4 on 2026-09-27.
 
 ## Starting Codex
 
@@ -599,25 +473,15 @@ started on a clone of agents-harness in a disposable tmux server.
   This is not stopped in code; the side that writes the layout observes it.
 - The line in the layout is
   `codex update && AGENT_ROLE=worker codex ${AGENT_CODEX_WORKER_FLAGS} -c developer_instructions="$(cat <role prompt>)"`.
-  - `codex update` is placed first (the user's decision). Even with the latest version, it reinstalled and ended
-    with exit code 0, with no interactive confirmation (internally, it fetches a non-interactive installer from the
-    network and runs it). Without network access it is expected to fail, and because of `&&`, codex would not
+  - `codex update` is placed first . Without network access it is expected to fail, and because of `&&`, codex would not
     start (not measured).
   - `AGENT_ROLE` is placed before the second codex. A prefix assignment in the shell applies to only one command.
   - The role prompt is passed with `-c developer_instructions`. It is the settings key that corresponds to
-    `--append-system-prompt` of claude; when asked about its role before using any tool, it answered as written in
-    the role prompt, that it is a Worker and sends questions to the Organizer. The value of `-c` becomes a raw
-    string if it cannot be read as TOML, and the role prompt starts with `# ` (a comment in TOML), so it is passed
-    as a raw string. A positional argument is sent as a user message and increases at every resume, so it is not
-    used. `AGENTS.md` cannot be divided by role.
+    `--append-system-prompt` of claude.
 - The arguments added for Codex are `codex_organizer_flags` and `codex_worker_flags` in `[launch]`. The flag system
   differs from claude's, so they are not mixed. The default is empty, and the model and the sandbox are left to the
   user's Codex settings.
-- `--no-daemon` (the flag not to use the shared app-server daemon) is not added. codex uses the shared daemon by
-  default, and the environment of the running daemon process had no `TMUX_PANE` and `AGENT_ROLE`. Even so,
-  `TMUX_PANE`, `TMUX`, and `AGENT_ROLE` of the pane's codex reached the tool commands both with and without the
-  daemon (both in the read-only sandbox and outside the sandbox). The conversation id is passed in
-  `CODEX_THREAD_ID` (`CODEX_SESSION_ID` has the same value).
+
 - A start line for a new Codex that the harness builds (`harness workers add --agent codex`, `restart --new`, `--closed`, and a new start from the dashboard) passes a
   first prompt as the last positional argument (its content: do not use any tool, do nothing, and wait for the next instruction).
   Codex makes no rollout until its first turn and is not listed in `harness sessions` until then, so `harness message send`
@@ -631,13 +495,12 @@ started on a clone of agents-harness in a disposable tmux server.
 ## The trust screens of Codex
 
 - Codex hooks do not run until the user grants trust for each clone (trust is written in the user's Codex
-  settings, and the harness does not write it). When the version is raised to one that adds a hook (`message-stop`), Codex asks to trust again with "Hooks need review". Until the user trusts again, the Codex outbox is not delivered and the notices of held messages do not arrive (only the notice that a `send` to an idle target types arrives). In a trusted clone, when codex with `--no-daemon -s read-only` was
-  asked to run `git add -A`, PreToolUse of the guard stopped it.
+  settings, and the harness does not write it). When the version is raised to one that adds a hook (`message-stop`), Codex asks to trust again with "Hooks need review". Until the user trusts again, the Codex outbox is not delivered and the notices of held messages do not arrive (only the notice that a `send` to an idle target types arrives).
 - A Codex that starts as a new session in a clone that has not been trusted stops at two screens before the first prompt: the folder trust (`Trust this folder?`),
   and then the hook trust (`Hooks need review`). After starting, `harness workers add --agent codex` and the `restart --worker <number> --new` that an Organizer runs
   (including `--closed`) read the pane's screen for up to 45 seconds, and print which screen it stopped at, with the pane id and the screen's name
   (when the first prompt ran, they print that it passed; the exit code does not change). The harness does not answer the screens and does not write the trust. For a Worker clone
-  that the harness made, the Organizer answers the screens after it has the user's approval (the user's decision, 2026-11-08; 2026-11-03 allowed answering without approval). The procedure is "Codex trust screens" in the Organizer's role prompt.
+  that the harness made, the Organizer answers the screens after it has the user's approval . The procedure is "Codex trust screens" in the Organizer's role prompt.
   The reason and the measured conditions are in docs/decisions/restart.md of agents-harness, "A new Codex that stopped at a trust screen is reported in the output of workers add and restart".
 
 ## Restarting Codex
@@ -649,10 +512,7 @@ started on a clone of agents-harness in a disposable tmux server.
   - The flags are reused from the argv of codex, with the role prompt (`-c developer_instructions=…`), the choice
     of resume, and positional arguments removed. The start line has the same form as in the layout, with
     `resume <conversation id>` appended when continuing. The record of the restart is written in the same way.
-  - It cannot be run from inside the Codex sandbox. Inside the read-only sandbox, the process namespace is
-    separate, the only ancestor is `sh`, and the tmux socket could not be reached ("Operation not permitted").
-    Outside the sandbox (`-s danger-full-access`), the ancestors were sh, the pane's codex, and the pane's shell,
-    and tmux was reachable. When restart is run from inside the sandbox, it stops with the reason, saying to run it
+  - It cannot be run from inside the Codex sandbox.  When restart is run from inside the sandbox, it stops with the reason, saying to run it
     outside the sandbox (to ask for approval and run it outside).
 
   - Codex has no SessionStart notice, so whether it came back is confirmed with `restart --status`.
