@@ -59,7 +59,7 @@ guard の記録（guard.md）が持つ。
     いれば何もしない。commit の前には取りに行かない。導入を起動する hook を session-start でなく session-start-tools にしたのは
     Organizer の判断。
 - 理由と却下した案: guard を起動できないときに通す Bash を、語が完全に一致する単独の導入のコマンドと、唯一の抜け道の 2 つに
-  限る形は、設計（hook の配線）で決まっており、この決定でも変えていない。この決定で比べたほかの案は、導入の手段に関するもので、
+  限る形は、設計（[docs/distribution.md / フックの設定](../distribution.md#フックの設定)）で決まっており、この決定でも変えていない。この決定で比べたほかの案は、導入の手段に関するもので、
   今は当たらない。
 - 出どころ: 2026-09-27。案は Worker が出し、Organizer が了承した。
 
@@ -84,7 +84,7 @@ guard の記録（guard.md）が持つ。
   外してから回し直す）。測った条件と結果は
   [同梱物の置き場 / ホストごとの入口](../../src/agents_harness/docs/layout.md#ホストごとの入口)にある。点検（doctor）は、`.codex` が
   symlink の clone を理由つきの fail にする。配線の全体は
-  [docs/package.md / hook の配線](../package.md#hook-の配線)にある。
+  [docs/development.md / このリポジトリのフックの設定](../development.md#このリポジトリのフックの設定)にある。
 - 理由と却下した案: 却下した案は 2 つ。`.codex/hooks.json` を実ファイルとして届け、`.agents/hooks.json` を届けるのをやめる案は、
   symlink が 1 本減るが、Codex の配線の置き場を変えることになり、直す範囲が広い。今のまま sandbox の種類を文書で縛る案は、Codex の
   既定の sandbox で guard も道具も走らないので採らない。macOS の Seatbelt の sandbox で同じ扱いになるかは測っていない。
