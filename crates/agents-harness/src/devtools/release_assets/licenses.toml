@@ -7,7 +7,7 @@ rust = "1.101.0"
 zig = "0.17.1"
 
 # The glibc files zig compiles into a Linux executable, as measured when this list was written (release-assets compares them
-# before it builds; the steps to measure again are in docs/development.md).
+# before it builds; the steps to measure again are in docs/release.md).
 [glibc]
 floor = "2.17"
 # start-2.33.S of aarch64 and every file it includes.

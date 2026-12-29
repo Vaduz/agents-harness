@@ -80,6 +80,7 @@ package 化の全体の形・ロードマップ・配置・Rust の実行ファ�
   （次の記録）。
 - 出どころ: 2026-09-26。ユーザの判断（派生側の置き場も変える・CI の空白と全セッションの再起動を認める）と、Organizer の着手前の決定。
   2026-10-04 に Organizer が閉じた。
+- 追補: git 2.43.0 では、相対の core.hooksPath の hook をサブディレクトリから commit して起動しても、`$0` は hook の置き場からの相対の形で、cwd は作業ツリーの最上位だった（2026-09-26）。
 
 # package に入るものは src/agents_harness/ の下の実体に置き、ルート直下は package 外だけにする
 
@@ -136,6 +137,28 @@ package 化の全体の形・ロードマップ・配置・Rust の実行ファ�
   宛先にする形は止められない。その分は守り B の doctor が後から見る、として受け入れた。
 - 出どころ: 2026-09-30。ユーザの決定と承認（Organizer の条件: bootstrap は導入のフックと exec だけ・conf.d の守りは A と B の両方・
   未決の整理・「バージョン」を「バージョン」に）。設計は Worker の案で、実測を添えた。2026-10-04 に Organizer が閉じた。
+- 追補（バージョンの選ばれ方）: mise の本来のバージョンの選び方で、clone の中（下の階層を含む）では固定したバージョン、clone の外ではユーザのグローバルのバージョンが選ばれる。固定は tag を明示するので、mise の
+  minimum_release_age の絞り込みは効かない。ハーネスのリポジトリに固定の 1 行を置かないのは、置くと、名前で呼ぶ `harness` が開発中の clone ではなく出したバージョンを起動するため。
+  - 実測（2026-10-23、mise 2026.10.17、WSL2。設定・data・cache・state・HOME を作業ディレクトリに閉じ、`MISE_OFFLINE=1`）: 置き場 0.2.8 と 0.2.11（それぞれ `echo` するだけの偽の `harness`。道具の置き場に mise の backend の記録（隠しファイル）を置いた）を installs に置き、
+    グローバルの設定に `"github:Vaduz/agents-harness" = "v0.2.11"`、clone の conf.d（`[tools]` だけの別名のファイル）に `"v0.2.8"` を書いた。trust していない clone の中では、clone のルートでも下の階層でも、バージョンなしの
+    `mise where`・`mise current`・`mise exec -- harness` がどれも 0.2.8、clone の外は 0.2.11 だった。shims はこの回は測っていない（2026-09-30 の mise 2026.8.10 では、同じ配置で shims も clone の中が固定したバージョン、外がグローバルのバージョンだった。当時の道具の名前は別の backend のもの）。
+- 追補（conf.d の守りが答える脅威）: 名前で呼ぶ `harness` は、mise の shims の上で、その名前の実行ファイルを持つ道具を選ぶ。エージェントが conf.d に同じ名前の実行ファイルを持つ別の道具を足すと、permissions.allow で確認なしに通る
+  `harness <サブコマンド>` がその道具を起動しうる。守り A の guard と、守り B の doctor はこれに対するもの。
+- 追補（`MISE_OFFLINE` を付けないこと、harness を配布する形での実測）: 2026-10-23、mise 2026.10.17、WSL2。`unshare -rn` でネットワークを外し、`MISE_OFFLINE` を付けずに、設定・data・cache・state を作業ディレクトリに閉じ、
+  `MISE_USE_VERSIONS_HOST=false` を付けた mise で `mise install github:Vaduz/agents-harness@v9.9.9` を 3 回起動した。どれも 0.02 秒以内に dns error で 1 を返した。
+- 追補（`mise exec` を使わないこと、同じ形での実測）: 2026-10-23、mise 2026.10.17、WSL2。設定・data・cache・state を作業ディレクトリに閉じ、`MISE_OFFLINE=1`。置き場に v0.2.8 を置いた clone で、
+  `mise where github:Vaduz/agents-harness@v0.2.8` は 10 回で合計 75 ミリ秒（1 回あたり約 7.5 ミリ秒）、`mise exec -- harness` は 10 回で合計 1.38 秒（約 138 ミリ秒）だった。入っていないバージョンの `mise where` は 8 ミリ秒で 1 を返し、`mise exec` は導入に進んだ（オフラインなので失敗した）。
+- 追補（hook を起動する環境の実測）: 2026-09-30、Ubuntu 24.04.4（WSL2）・mise 2026.8.10・git 2.43.0・codex-cli 0.158.0（Codex の配線の確認は 0.159.1）。mise の置き場（設定・data・cache・state）は全部 tmp/ の下の作業ディレクトリに閉じ、ユーザの global の設定と data には触らなかった。
+  bootstrap に見立てた sh（mise を探し、`mise where` で引いて exec する）は、今の道具とは別の名前（当時の配布の道具）で `mise where` を引いた。測ったのは hook を起動する環境（PATH と sandbox）で、道具の backend には依らない。
+  - git の pre-commit: 今の環境からの commit でも、PATH=/usr/lib/git-core:/usr/bin:/bin の環境からの commit でも、bootstrap の形が固定したバージョンを起動した（後者は `~/.local/bin/mise` で見つけた）。git が渡す GIT_INDEX_FILE は mise の動きに影響しなかった。
+  - Claude Code の hook: 動いている claude の環境変数（PATH に `~/.local/bin` が在る）で起動すると、bootstrap の形が動いた。
+  - Codex: ユーザが信頼を与えた agents-harness の clone で、使い捨ての tmux サーバから sandbox の read-only と workspace-write で起動し、道具のコマンドの環境へ mise の置き場を `-c shell_environment_policy.set.…` で渡した（モデルの発言は計 4 回。最初の 2 回は置き場が届かなかったもの）。
+    固定したバージョンが入っていれば、どちらの sandbox でも bootstrap の形（41 ミリ秒）・`mise where`・`mise exec`・conf.d のバージョンの読み取りが動いた（mise の data は読むだけで足りる）。
+    入っていないと、mise はバージョンを問い合わせようとして、sandbox がネットワークを止めるので dns error で 1 を返した。Codex の道具のコマンドの環境は、ペインのシェルの環境ではなく共有の daemon の環境で、ペインで渡した MISE_*_DIR は届かなかった（`-c shell_environment_policy.set.…` で渡すと届いた）。
+  - Codex の配線の確認（codex-cli 0.159.1）: このリポジトリの Codex の配線を bootstrap をパスで呼ぶ形にした後、使い捨ての tmux サーバから workspace-write の sandbox で codex を起動した。起動時に「Hooks need review / 1 hook is new or changed」が出た（配線の中身が変わると、ユーザの設定の hook の信頼の hash が合わなくなる。
+    「Continue without trusting」では hook が動かない）。Review からこの hook だけを信頼し、モデルに `git add -A --dry-run` を 1 回だけ打たせると、「Blocked by hook」で guard の deny の理由が出た（bootstrap の開発用の分岐から guard が起動した。モデルの発言は 1 回）。
+- 追補（bootstrap と harness の分担）: bootstrap にバージョンの文字列を持たせない（2026-09-30）のは、bootstrap は sync が中身で一致させる届けるファイルで、バージョンの文字列で追う必要が無いため。doctor は届けた bootstrap と同梱の bootstrap の中身が一致することを見て、release-check は Cargo.toml の version と tag を照合する。
+  SessionStart の知らせは、Organizer が 2026-09-30 に、起動している実行ファイルと固定の置き場が違うときの 1 行だけと決めた。同時の導入は mise の置き場の錠に任せるが、github backend の同時の導入は測っていない。
 
 # ハーネスのリポジトリでは bootstrap の開発用の分岐を打つ（mise の env で PATH に足す案は採らない）
 
@@ -152,6 +175,9 @@ package 化の全体の形・ロードマップ・配置・Rust の実行ファ�
   道具が黙って外れる。permissions.allow を、開発用の環境の実行ファイルを名指す形にする案は、配線の照合（置き換え 1 回）と合わないため
   採らず、先に置いた形のままにした（Organizer の判断）。
 - 出どころ: 2026-09-30。Worker が実装し、役割文の書き換えは Organizer の承認した案。Organizer が検収した。
+- 追補（実測の条件と内訳。2026-09-30、mise 2026.8.10、WSL2、作業ディレクトリの外のスクラッチのディレクトリ）: 却下した案は、このリポジトリの .config/mise/conf.d/ に開発用の設定を置き、mise の `[env]` の `_.path` で開発用の実行ファイルの置き場を PATH の先頭に足すもの。
+  `[env]` のファイルと `[tools]` だけのファイルを conf.d に並べると、trust する前は `mise env`・`mise hook-env`・`mise which`・`mise ls --current` が「not trusted」で非 0 になり、`mise hook-env` は PATH を 1 つも足さなかった。`[env]` のファイルを外すと、`[tools]` だけのファイルは trust なしで読まれた。
+  非 TTY の `mise exec` が書いた trust の記録は、ユーザの状態の置き場の trusted-configs である。
 
 # ハーネスは Rust の実行ファイルで、配布は mise の github backend にする
 

@@ -176,7 +176,7 @@ crates/agents-harness/src/agents/template/。ふるまいは `harness template -
 ハーネスの道具を外から起動するときは、agents-harness の下位コマンドだけを名指す。初回だけ
 写すもの（README・設定・skill・CI の workflow）、git の hook、`package.json` の断片、派生リポジトリの設定
 （`[git.pre_commit] steps`）がこれに当たる。内部の置き場（`src/agents_harness/` の下の構成）は package の後ろに
-隠す。呼び方は、起動する側の PATH で分かれる（agents-harness の docs/package.md の「mise による配布と bootstrap」）。
+隠す。呼び方は、起動する側の PATH で分かれる（agents-harness の docs/distribution.md の「サブコマンドの実行方法」）。
 
 ```bash
 # 人とエージェントのセッション（mise の shims か mise activate の PATH。clone の中では固定したバージョンが起きる）
@@ -292,7 +292,7 @@ package の中の実体への symlink（mise 2026.8.10 が symlink 越しに読�
 - バージョンを変えたい派生リポジトリは、ハーネスのファイルを編集せず、同じ道具をプロジェクト側に書く。
   両方に在るときはプロジェクト側が勝つ。
 - 派生リポジトリでは mise が必須（bootstrap が固定したバージョンの harness を mise から起動するため。
-  agents-harness の docs/package.md の「mise による配布と bootstrap」）。宣言した linter の道具は、在れば使う側で、
+  agents-harness の docs/distribution.md の「配布の方式」）。宣言した linter の道具は、在れば使う側で、
   入っていなければ黙って通す（→
   [言語ガード / 言語が無ければ黙って通す](./languages.md#言語が無ければ黙って通す)）。
 - 宣言した道具が mise から見えているかは点検（`harness doctor` の C31）が見る。

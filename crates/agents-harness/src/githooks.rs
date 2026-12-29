@@ -32,7 +32,7 @@ use crate::{config, msg, process};
 /// The tracked location of hooks (relative to the repository root). This relative path is written in core.hooksPath. A relative path is resolved from the top of the working tree
 /// even when committing from a subdirectory (measured with git 2.43.0).
 pub const HOOKS_DIR: &str = ".agents/harness/githooks";
-/// The harness's bootstrap (sh → docs/package.md#mise-による配布と-bootstrap). Both the tracked hooks and the derived repository's provider
+/// The harness's bootstrap (sh → docs/distribution.md#bootstrap). Both the tracked hooks and the derived repository's provider
 /// hooks start it.
 pub const ENTRY: &str = ".agents/harness/bin/bootstrap";
 /// In the harness repository, the hooks and the bootstrap are inside the package (→ docs/decisions/architecture.md#package-に入るものは-srcagents_harness-の下の実体に置きルート直下は-package-外だけにする). A derived repository uses the 2 above.

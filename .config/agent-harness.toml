@@ -573,7 +573,7 @@ count_units = ["つ", "本", "種", "系統", "群"]
 "disableAllHooks" = "Claude Code の設定キー。AGENTS.md が読まれなくなる条件として README が挙げる"
 "allowManagedHooksOnly" = "同上"
 "refresh_token" = "Codex の認証のファイルの欄の名前。実物のエージェントを測る手順が、写しでこの欄を無効な値に替えると説明する。このリポジトリのソースには無い"
-"ANTHROPIC_BASE_URL" = "Claude Code が API の接続先として読む環境変数。実物の Claude を代わりの API に向けて測る手順（docs/development.md）が説明する"
+"ANTHROPIC_BASE_URL" = "Claude Code が API の接続先として読む環境変数。実物の Claude を代わりの API に向けて測る手順（docs/host-measurement.md）が説明する"
 "loggedIn" = "claude auth status --json が出す JSON のキー。ホストの出力の名前で、このリポジトリのソースには文字列としてしか無い"
 "CLAUDECODE" = "Claude Code のセッションが子に渡す環境変数。H の項目が子に渡さない変数の例として src/agents_harness/docs/checks.md が挙げる"
 

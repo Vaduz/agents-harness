@@ -3,8 +3,8 @@
 The core of the harness (the hooks, the guard, doctor, and the skills) does not depend on languages. It runs as a
 single executable (`harness`) and assumes neither Node, bun, nor Python, because there is no guarantee that
 toolchains are resolved on the PATH of the hooks. The only thing a derived repository is assumed to have is mise,
-which the bootstrap uses to start the pinned version of agents-harness ("mise による配布と bootstrap" (distribution
-through mise) in docs/package.md of agents-harness).
+which the bootstrap uses to start the pinned version of agents-harness ("bootstrap" in
+docs/distribution.md of agents-harness).
 
 On the other hand, language-dependent tools (the Node / TypeScript checkers) are also bundled. If they were placed
 as they are, doctor would be full of failures in a repository without that language, and the real `fail`s would be

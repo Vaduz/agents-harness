@@ -279,8 +279,8 @@ The commands in this section are written in the form `harness <subcommand>`. In 
 as the form that calls the bootstrap by its path (the third example in
 [Locations of bundled items / Agent tools are confined to .agents/](./layout.md#agent-tools-are-confined-to-agents)). This is
 because no mise pin is placed there, and the development branch of the bootstrap starts the harness built by
-cargo ("mise による配布と bootstrap" (distribution through mise) and "Rust の実行ファイルの形" (the Rust executable)
-in docs/package.md of agents-harness).
+cargo ("開発用の環境と自己検査" (the development environment and self-checks) in docs/development.md, and
+"Rust の実行ファイルの形" (the Rust executable) in docs/package.md of agents-harness).
 
 Running `harness start` at the root of the Organizer's clone opens 2 windows with the template's layout. The first is the Organizer and the
 second is the dashboard. The Worker panes are not written in the layout. After building the layout, the launcher opens as many Worker panes as
@@ -438,7 +438,7 @@ second is the dashboard. The Worker panes are not written in the layout. After b
   changed files (it does not push). The session that raised the version restarts itself with
   `src/agents_harness/bin/bootstrap restart --resume` as the notice says, and the Organizer confirms that all Workers have come back (→
   [Pitfalls in judgment](#pitfalls-in-judgment)). The reason for typing the restart after a version upgrade in the bootstrap form is in the next item. The design is "最新への自動のバージョンアップ" (automatic upgrade to the
-  latest) in "mise による配布と bootstrap" (distribution through mise) in docs/package.md of agents-harness.
+  latest) in "バージョンアップ" (upgrading) in docs/distribution.md of agents-harness.
   - The commit goes through the checks before a commit, so in a repository with long checks, the start of the first
     session after a new Release waits for that long. When it cannot commit, the upgrade is put back with its staging
     (the clone returns to the state before the upgrade, so a Worker's `git pull` is not stopped), and the full reason is left in

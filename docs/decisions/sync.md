@@ -3,7 +3,7 @@
 届けるファイルを派生リポジトリの clone に合わせる sync と、ハーネスのバージョンの固定（conf.d の 1 行）・導入（mise）・自動のバージョンアップ・
 bootstrap が固定したバージョンを引く形の決定を置く。届けるファイルの一覧そのものは delivery、seed を当てる template は template、
 tag と Release と資産は release に置く。固定と導入の今の形の全体は
-[docs/package.md / mise による配布と bootstrap](../package.md#mise-による配布と-bootstrap)と
+[docs/distribution.md / 派生リポジトリへの配布](../distribution.md#派生リポジトリへの配布)と
 [docs/package.md / Rust の実行ファイルの形](../package.md#rust-の実行ファイルの形)にある。
 
 # 届けるファイルは中身と実行権限の両方を同梱したバージョンに一致させる
@@ -92,7 +92,7 @@ tag と Release と資産は release に置く。固定と導入の今の形の�
   促す。入れている最中の待ちは mise の錠に任せ、入れられないときの知らせは bootstrap の 1 行だけにする。
   permissions.allow の旧い規則の取り下げは、今の配線がもう持たない規則だけに限る（和集合と打ち消し合わないため）。
   道具の導入を守る検査（守り B）は、`agents-harness` の実行ファイルを持つ道具が 1 つだけであることを見る。固定と導入の今の形の
-  全体は [docs/package.md / mise による配布と bootstrap](../package.md#mise-による配布と-bootstrap)にある。
+  全体は [docs/distribution.md / 派生リポジトリへの配布](../distribution.md#派生リポジトリへの配布)にある。
 - 理由と却下した案: 固定を clone ごとの環境から切り離すと、clone を作り直しても同じバージョンが起き、バージョンの食い違いを doctor が置き場で
   判定できる。判定表の mise は作業ディレクトリに閉じ、環境変数が揃わなければ判定表が始まらない形にした（ユーザの global の
   mise の設定・data・cache に触れないため。閉じた形に移す前の判定表が、ユーザの mise を 2 回起動した）。
@@ -124,6 +124,8 @@ tag と Release と資産は release に置く。固定と導入の今の形の�
   commit するので当面はそのままにした。
 - 出どころ: 2026-09-30。ユーザの決定。Organizer の判断（最新の解き方・汚れの判定）と検収。
 - 後の決定（2026-12-07）で、PR の形ではこの形を改めた（→ [PR の形ではセッションの開始時に自動ではバージョンアップせず、Organizer が PR で取り込む](#pr-の形ではセッションの開始時に自動ではバージョンアップせずorganizer-が-pr-で取り込む)）。
+- 追補（同じマシンの複数の clone）: mise の導入は mise の置き場の錠に任せるが、github backend では測っていない。各 clone が作る同じ中身の commit は、先に main に入ったものと重なれば rebase が落とす。git 2.43.0 で、2 つの clone に同じ 1 行の変更の commit を作者を変えて作り、片方を push してからもう片方で rebase すると、「skipped cherry-picks」の案内が出た。
+  `git merge --ff-only` と `git pull --ff-only` は、履歴が分かれているので止まる。
 
 # mise に置き場が在るときは mise install を呼ばない
 
@@ -274,7 +276,7 @@ tag と Release と資産は release に置く。固定と導入の今の形の�
   commit できなかった理由と git の出力の全文は、git-dir の中の記録（`git rev-parse --git-path` で引く、clone ごとの 1 ファイル）に
   上書きで残し、commit できたら消す。知らせには理由の最後の 1 行と記録の置き場を載せ、上限に当たったときの理由は
   「commit が N 秒で終わらなかった」と出す。次のセッションの開始時は、最新を問い合わせる前に記録を見て、記録に挙げたパスが
-  まだ未 commit ならバージョンアップせずに前の記録を知らせ、clean なら記録を消して進む。doctor には項目を足さない。
+  まだ未 commit ならバージョンアップせずに前の記録を知らせ、clean なら記録を消して進む。doctor には項目を足さない（知らせる時は次のセッションの頭で足りる、という Organizer の判断）。
 - 理由と却下した案: 原因は、上限が検査より短いことと、打ち切りが git だけを停止することの 2 つと読めた。記録を git-dir に置くのは、
   ステージが clone ごとの状態であり、作業ツリーの外なので派生リポジトリの clone を汚さないため。却下した案: commit を hook から切り離して
   裏で回す形（index.lock を数分持ち、再起動したセッション自身の git add と commit が落ち、結果をその場で知らせられない）。
@@ -312,9 +314,14 @@ tag と Release と資産は release に置く。固定と導入の今の形の�
   install の途中で停止すると clone は clean のままで、次のセッションがもう一度試みる。渡し直した sync の途中で停止すると、conf.d と
   届けるファイルの一部が書き換わったまま残り、次のセッションは「ハーネスが触るパスに未 commit の変更がある」と知らせてバージョンアップしない。
   今の形（子だけを停止する）では、渡し直した sync が上限の後も動き続け、始まったセッションの作業と並んで clone を書き換えうるので、
-  停止した時点で書き換えが停止する方がよい。config.lock は、SIGTERM なら git が自分で消し、SIGKILL に至るのは猶予の中で終わらない
+  停止した時点で書き換えが停止する方がよい。config.lock は、SIGTERM なら git が自分で消すと推定し（実測していない）、SIGKILL に至るのは猶予の中で終わらない
   ときだけで、数ミリ秒の `git config` の間に当たる見込みが小さいため、片付けを足さない。記録に残す形は候補として残した。
 - 出どころ: 2026-10-04。Worker の案（実測を含む）を Organizer が承認した。
+- 追補（mise install を途中で停止した置き場の実測の内訳。mise 2026.8.10、mise の置き場を overlay で覆った）: mise は SIGTERM を扱わない。残るのは、cache の `<道具>/<バージョン>/incomplete`、data の downloads の `.<取得するファイル>.mise-part` と `.<取得するファイル>.mise-part.json`、空の installs の `<バージョン>` のディレクトリ。
+  印は取得の前に作られ、展開で実行ファイルが最後の大きさになった後に消える。印がある間、`mise where` は not installed を返すので、`pin::mise::ensure_installed` は途中までの置き場を「入っている」とみなさず、mise install で入れ直す。入れ直しは印と取得途中のファイルを消す。
+  子だけを停止すると孫が残ることは、判定表の sh の孫で確認した。
+- 追補（lock と知らせ）: 渡し直した sync は `git config core.hooksPath` で `.git/config.lock` を取る。SIGTERM で git がその lock を消すことは、commit の index.lock で測った git の lockfile の仕組みからの推定で、config.lock そのものは測っていない。
+  知らせは `sync --to が <秒数> 秒（上限）で終わらなかった` とし、停止する前の最後の出力と、停止した範囲を添える。
 
 # bootstrap の install も harness へ渡す
 
@@ -388,6 +395,23 @@ tag と Release と資産は release に置く。固定と導入の今の形の�
   固定にする・入れておく）は、各派生リポジトリの Organizer に伝える。残した課題: sed を GNU sed でしか確認していない。doctor が
   使う `mise bin-paths` は toolset 全体を解く。
 - 出どころ: 2026-10-04。Worker の調査と案を Organizer が承認した。
+- 追補（v1.2.0 から。Organizer の判断、2026-10-04）: harness の側も同じ形にした。session-start の hook（timeout 15 秒）も同じ遅れを持つため。`pin::mise::where_place` と `pin::mise::install` を使うのは、session-start の固定したバージョンの知らせ・version・install・doctor の T13 の系統である。
+  読む値は `pin::files::read_version` の答え（表と配列の形も読む。同じバージョンに解かれる）で、空か、空白・引用符・バックスラッシュを含む値ならバージョンを付けない。bootstrap と同じバージョンを見るので、プロジェクトの設定が別のバージョンを書いた clone でも、`install` が入れるバージョンと bootstrap が起動するバージョンが分かれない。
+  判定表は `crates/agents-harness/tests/lib_pin.rs`（偽の mise の呼ばれ方と、外への要求を数えるだけのプロキシ）と `crates/agents-harness/tests/bootstrap.rs`（偽の mise の組でバージョンの付け方と読めない形、本物の mise の組で外へ出ないこと）。
+  bootstrap の sed が読むのは 1 行の形だけで、表・配列の別の書き形ならバージョンを付けない。mise は `@v1.1.0` も `@1.1.0` も、v を外した名前の置き場に結び付ける。prerelease のバージョンは、conf.d の値と同じく結び付かない。
+  プロジェクトの `.config/mise.toml` が別のバージョンを書いた clone で、バージョンなしの where がそのバージョンを返すのは、harness-tools.toml の注釈にある優先の順によるもので、この決定では測っていない。
+- 追補（打ち切られたときの mise、未実測）: Claude Code 2.1.289 の実行ファイルに同梱のコードでは、command hook は Linux と macOS では新しいプロセスグループで起動され、timeout の SIGTERM は ps で数えた子孫とプロセスグループに送られる。bootstrap は自分のグループを作らないので、`$(where)` の mise も止められる。実際に打ち切らせての確認はしていない（Organizer の判断）。
+- 追補（実測、2026-10-04、WSL2・32 コア。Worker の調査。mise 2026.8.10・2026.9.17・2026.10.0、mise の置き場を環境変数で scratch に向けた）:
+  - ある派生リポジトリの `.config/mise.toml`（conda backend の道具 4 本を latest で持ち、ほかに jq・node lts・npm の道具・uv・llama.cpp など）を輸出元のリポジトリの clone に足し、プロジェクトの道具が入っていない clone で、bootstrap 越しの guard（20 回の中央値）は 163・205・190 ms（mise の 3 バージョンの順）。
+    毎回の遅れは conda backend の道具で、入っていないものが 1 つでもあると、`mise where` のたびに conda.anaconda.org へ 2 接続して確認し直す（cache が温まっていても同じ）。conda を除いた 12 本の clone は 15.8 ms。完全な固定の conda の道具は接続 0。入っている道具は latest でも外へ出ず、全部入っている clone の guard は 16〜18 ms。
+  - 実際のネットワークで、同じ clone の guard 10 回に 30.1 秒・20.2 秒・7.6〜7.8 秒（3 回）・3.4 秒が出た。conda の HTTP は `mise where` の 3 秒の打ち切りに従わない。cache が空の初回は 4.6〜7.3 秒。
+  - `MISE_USE_VERSIONS_HOST` の true と false で、接続先も回数も同じだった（mise-versions.jdx.dev への接続は 0）。
+  - `mise where github:Vaduz/agents-harness@1.1.0`（`@v1.1.0` も同じ）は、conda の 4 本の clone でも 9.2 ms・接続 0。
+- 追補（実測、2026-10-04、mise 2026.8.10。外への要求は、接続を記録してすぐ閉じるローカルのプロキシか閉じた port で止め、マシンの外へは出していない）:
+  - 上と同じ形の clone（輸出元のリポジトリ 561adee の clone に同じ `.config/mise.toml`。ハーネスと harness-tools の道具だけが入っている）で、guard の 20 回の中央値は、バージョンを明示する前の bootstrap が 3027 ms（1 回あたり約 15 接続）、明示した後が 16.1 ms・接続 0。conda の 4 本だけの clone では、22.6 ms（約 6 接続）から 15.8 ms・接続 0。
+    この値は上の症状の 3026.5→15.6 ms と 25.2→16.2 ms と一致しない。上は commit した bootstrap の測定と書かれていて、こちらは別に記録された測定である。どちらが先で、どの差から来たかは分からない。
+  - 置き場 `0.0.0` と、道具の置き場の backend の記録（mise が入れるときに置く .mise.backend.toml）がある閉じた mise で、`@v0.0.0` と `@0.0.0` は、`MISE_OFFLINE` の有無に関わらずその置き場を返した（9〜12 ms・要求 0）。backend の記録の無い置き場には、`@v0.0.0` は結び付かなかった（conf.d の v の付いた値をバージョンなしで解くときと同じ条件）。
+    入っていないバージョンを明示した where は、`releases/tags/<tag>` を 1 回引いて 1 で終わった。置き場 `1.0.0-rc.1` に、`@v1.0.0-rc.1` は結び付かず、`@1.0.0-rc.1` は結び付いた。
 
 # 自動のバージョンアップは origin の固定がこの clone の固定より新しければ上げず、取り込むことを知らせる
 
@@ -659,7 +683,7 @@ tag と Release と資産は release に置く。固定と導入の今の形の�
   - 印の環境変数 `AGENTS_HARNESS_PINNED`: 起動の判定が済んでいることを示す。bootstrap が固定の実行ファイルを起動する前に付け、引き継ぎの `exec` と、意図して別のバージョンの実行ファイルを起動する `pinned::launch`（`sync --to`・init・install）も付ける。実行ファイルは `main` の頭で読み、自分の環境から外すので、`start`・`restart`・`workers` が起動するセッションと子は受け継がない。付いている起動は引き継がない。印が無い古い bootstrap でも、固定と自分が同じなら比べるだけで終わる。
   - 比べる前にするのはファイルの読みだけ。バージョンが同じなら、外部のプロセスを増やさない。bootstrap を通る起動（hook を含む）は、bootstrap が付ける印で、比べる読みも省く。
   - 既存の決定との関係: `restart` の決定の「exec で引き継ぐ案」の却下を、この決定で更新する。`restart` の検査は、引き継げなかったときの残りとして残す。
-  - リリースした版を、ハーネスのリポジトリの中でそのまま動かすとき（公開した版の dashboard など）は、`AGENTS_HARNESS_PINNED=1 harness watch` の形で印を付けて打つ。印が付いた起動は引き継がれない（打ち方は docs/development.md の「バージョンと tag」）。
+  - リリースした版を、ハーネスのリポジトリの中でそのまま動かすとき（公開した版の dashboard など）は、`AGENTS_HARNESS_PINNED=1 harness watch` の形で印を付けて打つ。印が付いた起動は引き継がれない（打ち方は docs/release.md の「公開の後」）。
   - 古い実行ファイルそのものは直せない（既に配った版は変わらない）。この決定を含む版が `PATH` に残り、その後に固定が進んだときから効く。含まない版が `PATH` に残っている間は、文書（バージョンアップの文書の節）と点検の T17 が扱う。
 - 理由と却下した案: `restart` の決定は、引き継ぎを「どのバージョンの実行ファイルの動きか見えにくくなる」ことで却下し、止めて案内する形にした。その後も同じずれが 2 回起きた（2026-11-10 の Organizer の shell、2026-11-11 の Worker）ので、止める形だけでは防げていない。見えにくさは、引き継ぐたびの stderr の 1 行と、`version` が出す「起動している package」の行で答える。引き継ぎ先を bootstrap にするのは、mise の呼び方・build・失敗の文面が実行ファイルの側にもう 1 つ要らなくなるため。却下した案:
   - 知らせだけで引き継がない: エージェントが毎回打ち直す。`harness tasks` には対応する bootstrap の形の許可の規則が無く、打ち直しで権限の確認が出る下位コマンドが在る。
@@ -669,6 +693,8 @@ tag と Release と資産は release に置く。固定と導入の今の形の�
   - ハーネスのリポジトリで「その clone の `target/debug/harness` そのもの」で比べる: 計測の build（`target/llvm-cov-target/`）と cross build を引き継ぎ、テストが別の実行ファイルを測る。`target/` の下かどうかで見る。限界: `CARGO_TARGET_DIR` で `target/` の外に build した実行ファイルは、引き継ぎの対象になる（bootstrap が `target/debug/harness` を build して起動する）。
   - 印を使わず、比べるだけで済ませる: 固定の置き場の実行ファイルが固定の書き形と違うバージョンを答える場合（作り物の固定を使う判定表など）に、bootstrap が起動した実行ファイルがもう 1 度引き継ぎ、`sync --to` が起動した新しいバージョンは、まだ書き換えていない固定へ引き戻される。印は、それを防ぐ。
 - 確認: 2026-11-11。判定表は単体（固定が違う・同じ・書き形の違い・固定が無い・conf.d が無い・印・除く下位コマンドのそれぞれ、ハーネスのリポジトリで `target/` の下と外）と、結合（偽の bootstrap が引数と印を受け取り終了コードが戻る例と、同じバージョン・印・`version`・bootstrap が無い例。引き継ぎを止めると 3 件、印を外さないと 1 件が落ちることを見た）を置いた。実物は、使い捨ての clone を `init --version v2.36.0` で固定し（mise は `MISE_OFFLINE=1`、データの置き場だけ実物、設定・cache・state は使い捨て）、引き継ぎを持つ build の写しを `PATH` の先頭に置いて、`harness recall -h` を打つと、v2.36.0 が答え（`recall` を知らない）、1 行の知らせが出た。印を付けると写しが答えた（`recall` の説明）。ハーネスのリポジトリでは、写しが `src/agents_harness/bin/bootstrap` へ引き継ぎ、開発用の build が答えた。`harness version` は引き継がず、固定との差を出した。hook の経路（印を付けた `hook guard`、空の標準入力、開発用の build、40 回の中央値）は、印と除く引数を、ファイルを見る前に判定する形にして、変わらず 1.5 ms 台（判定の前に root を引く形も 1.5 ms 台で、差は測れなかった）。測っていないこと: Codex の sandbox の中で、古い実行ファイルの引き継ぎが bootstrap の `mise where` を呼ぶ動き。印を起動したセッションへ渡さないことは、子のプロセスの環境で判定表が見ている。セッションを起動する `start` は、環境を `launch::environ()`（このプロセスの環境）から組み、`restart` は起動の行だけを tmux に渡すので、環境から外せば両方に届かない（コードを読んだ結果で、起動したセッションの環境そのものは見ていない）。
+- 追補（リリースの前の確認で派生リポジトリを読むとき）: 固定が古い派生リポジトリで `tasks` を打つと、引き継ぎ先の版が「知らない下位コマンド」と答えた。固定が v2.40.0 の派生リポジトリで、
+  `AGENTS_HARNESS_PINNED=1 <ハーネスの clone>/target/debug/harness` の形の `recall import --check --json` と `tasks list` は、開発用の build の答えを出した。
 - 出どころ: 2026-11-11。Worker の調査と案を Organizer が承認した（引き継ぎ先を bootstrap にする・引き継ぐときに 1 行出す・ハーネスのリポジトリの条件を `target/` の下かどうかにする・印を起動したセッションへ渡さない）。
 
 # 固定が引き継ぎより古い clone には Worker のペインを開かず clone を進めてからにする

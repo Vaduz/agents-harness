@@ -1,5 +1,5 @@
 #!/bin/sh
-# The harness bootstrap (-> docs/package.md#mise-による配布と-bootstrap). It only launches the pinned version of harness (github:Vaduz/agents-harness).
+# The harness bootstrap (-> docs/distribution.md#bootstrap). It only launches the pinned version of harness (github:Vaduz/agents-harness).
 # In a derived repository it launches the harness from mise's install location (the pinned version in conf.d is passed explicitly). In the harness repository it launches target/debug/harness built by cargo (for the CLI and the session-start-tools hook, it builds first if the binary is older than the build inputs or missing). If mise is missing, it installs mise with the official installer (https://mise.run), only for the CLI and the session-start-tools hook (not for guard, whose timeout is short).
 # If harness cannot be launched, guard gets a deny (only the install command (bootstrap install; in the harness repository, also cargo build) and a leading AGENT_GUARD_OK=1 pass), other hooks get a one-line notice and exit 0, and the CLI prints the install command and exits 1.
 # Queries to mise's aggregation host are disabled. If mise cannot read the clone's settings (a conflict mark in conf.d), the pinned version is looked up and installed without them, only after the usual way failed.

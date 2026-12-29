@@ -190,7 +190,7 @@ config = ["[recall] enabled", "[recall] keep_days"]
 hosts = ["claude", "codex"]
 doctor = []
 cases = ["crates/agents-harness/tests/recall.rs"]
-manual = ["隔離した環境（docs/development.md の手順）で実物の Claude と Codex のセッションを動かし、発言とコマンドが保管され、harness recall で出ること・道具の出力が保管されていないこと・kill したセッションの残りが次の recall か SessionStart で回収されることを見る"]
+manual = ["隔離した環境（docs/host-measurement.md の手順）で実物の Claude と Codex のセッションを動かし、発言とコマンドが保管され、harness recall で出ること・道具の出力が保管されていないこと・kill したセッションの残りが次の recall か SessionStart で回収されることを見る"]
 gaps = "判定表は手で書いたホストの記録（本物と同じ形の行）で回すので、本物の Claude と Codex が出す行の形・再開・分岐・/clear・圧縮の後の識別子と記録のファイルの変わり方は、実物で確かめる。Codex の最初のターンが終わる前に kill したセッションは、保管の頭が無いので回収できない"
 
 [[feature]]
@@ -238,7 +238,7 @@ config = ["[schedule] late_hours", "[schedule] items", "[watch] schedule"]
 hosts = []
 doctor = []
 cases = ["crates/agents-harness/tests/schedule.rs"]
-manual = ["隔離した環境（docs/development.md の手順）で、1〜2 分後の依頼を書いて harness schedule approve を端末で打ち、watch が Organizer の Claude に依頼を届けてターンが始まること・Claude が Bash から approve を打っても承認されないこと・承認していない依頼は届かないこと・2 つ目の watch を動かしても 1 回だけ届くことを、画面の取り込みで見る"]
+manual = ["隔離した環境（docs/host-measurement.md の手順）で、1〜2 分後の依頼を書いて harness schedule approve を端末で打ち、watch が Organizer の Claude に依頼を届けてターンが始まること・Claude が Bash から approve を打っても承認されないこと・承認していない依頼は届かないこと・2 つ目の watch を動かしても 1 回だけ届くことを、画面の取り込みで見る"]
 gaps = "端末を持たない人の代わり（script で作る擬似端末・tmux send-keys でペインへ送るキー）は、承認のコマンドからは区別できない（判定表は、script で作った端末からの承認が通ることを、人の承認の形として持つ）。夏時間の切り替わりとタイムゾーンの変更は、判定表が偽のタイムゾーンで見たもので、実物のタイムゾーンでは確かめていない"
 
 [[feature]]

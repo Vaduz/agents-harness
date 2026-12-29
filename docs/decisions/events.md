@@ -28,7 +28,7 @@ watch が、画面に出す文とは別に、構造を持つイベントの記�
 
 # 試験の偽のセッションと隔離した測定のセッションは、プロセスの HOME が違うので書かない
 
-- 症状: `ps` はマシン全体を見るので、watch は、`cargo test` が起動した偽のエージェント（`exec -a claude sleep` と、rollout を開く偽の Codex）と、`docs/development.md` の隔離した測定のセッションも、ユーザのセッションのように拾う。構造を持つ記録にこれを混ぜると、セッションの 1 日と待ちの集計が嘘になる。
+- 症状: `ps` はマシン全体を見るので、watch は、`cargo test` が起動した偽のエージェント（`exec -a claude sleep` と、rollout を開く偽の Codex）と、`docs/host-measurement.md` の隔離した測定のセッションも、ユーザのセッションのように拾う。構造を持つ記録にこれを混ぜると、セッションの 1 日と待ちの集計が嘘になる。
 - 決定:
   - セッションのプロセスの `HOME`（`/proc/<pid>/environ`）が、書き手の watch の `HOME` と違うセッションは書かない。環境を読めないセッション（別のユーザのプロセス）も書かない。同じ `HOME` で動く watch（隔離した環境で打つ watch を含む）が見るセッションは、その環境の本物なので書く。
   - 確認したこと（コードを読んだ範囲）: 偽の Claude と Codex を起動する試験は 4 つのファイル（`crates/agents-harness/tests/agent_world/mod.rs`・`crates/agents-harness/tests/restart.rs`・`crates/agents-harness/tests/stop.rs`・`crates/agents-harness/tests/workers.rs`）にあり、どれも `HOME` を試験ごとの作業用のディレクトリに替えて渡す。tmux のサーバを起動する `crates/agents-harness/tests/common/tmux.rs` も同じ。ほかの試験の下位コマンドの起動は `run_isolated` で、環境を空にしてから `HOME` を cwd にする。
@@ -51,7 +51,7 @@ watch が、画面に出す文とは別に、構造を持つイベントの記�
   - 判定は 1 か所（`crates/agents-harness/src/watch/core/home.rs` の `judge`）。同じ・違う・終了した・分からない（理由つき）の 4 つの答えを返し、直前の節のイベントの記録と、この一覧が共用する。「分からない」の扱いは、それぞれが決める: 記録は書かず、一覧は載せる。
   - 除くのは `SessionsReader::read` の中の 1 か所なので、`harness sessions`・dashboard・自動の再起動・宛先の解決は、同じ答えを読む。
 - 受け入れた変化と限界:
-  - 隔離した測定のセッション（`docs/development.md`）は、本物の `HOME` の読み手の一覧には載らない。同じ隔離した環境の読み手には載る。別の `HOME` で起動した本物のセッションも同じ。
+  - 隔離した測定のセッション（`docs/host-measurement.md`）は、本物の `HOME` の読み手の一覧には載らない。同じ隔離した環境の読み手には載る。別の `HOME` で起動した本物のセッションも同じ。
   - 起動したばかりで環境を読めないプロセスは「分からない」なので、その回は載る。
   - `/proc` の無い OS（macOS）では何も分からず、今までどおり全部載る。
   - 環境の読みは、1 回の読みにつき、走査で見つけた行（記録なしの Claude と Codex の行）の数だけ。記録のファイルから作った行は読まない。

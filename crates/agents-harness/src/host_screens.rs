@@ -1,6 +1,6 @@
 //! The screens of the hosts (Claude Code and Codex) that the unit tests read, kept as files under `tests/host_screens/<host>/<version>/<name>.txt` (compiled only for tests). A file is a screen that `tmux capture-pane` gave in an
 //! isolated pane, with a header that says which host version and which day it was taken on. The code that reads a host screen or sends keys to it depends on texts and key orders that the hosts do not promise; when a host
-//! is updated, the files of older versions show which screens are to be taken again. The procedure is in docs/development.md#ホストの画面の標本を採り直す.
+//! is updated, the files of older versions show which screens are to be taken again. The procedure is in docs/host-measurement.md#ホストの画面のサンプルを取り直す.
 //!
 //! A test names the version it reads (`screen("claude", "2.1.332", "model-picker")`), so the version a test relies on is in the test. A screen made up by hand for a decision table is not a sample: it stays in the test that uses it.
 
