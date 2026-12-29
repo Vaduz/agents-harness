@@ -1,6 +1,6 @@
 //! Decision table for bootstrap (src/agents_harness/bin/bootstrap; in a derived repository,
 //! .agents/harness/bin/bootstrap). It holds failing and passing
-//! examples in pairs (→ src/agents_harness/docs/checks.md#判定表は落ちる例と落ちない例を対で持つ).
+//! examples in pairs (→ src/agents_harness/docs/checks.md#テーブルテストは失敗する例と通る例を持つ).
 //!
 //! bootstrap is an sh that only fetches the pinned version of harness (the mise tool name is
 //! github:Vaduz/agents-harness) from mise's location and execs it (→ docs/distribution.md#bootstrap). The table checks the

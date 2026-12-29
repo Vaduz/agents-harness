@@ -53,7 +53,7 @@ pkill の同居・メモリの保存先・force push・commit 前の検査を飛
 
 - 判定のコードはスクリプト名もパスもリポジトリ名も持たない。固有の値は agents-harness の
   crates/agents-harness/src/hooks/guard/common.rs の `Guard::cfg` 経由でだけ読む。置き場は
-  [設定は 1 ファイル](./configuration.md#設定は-1-ファイル)。
+  [設定ファイル](./configuration.md#設定ファイル)。
 - ハーネス自身が決める定数（バージョンの固定の置き場 `pin::CONF_D` のように、派生リポジトリによって変わらない値）は、
   判定が参照してよい。リテラルを判定の中にもう 1 つ書かず、定数の定義を 1 か所にして参照する。
 - キーの一覧と書かなかったときの値は、agents-harness の crates/agents-harness/src/config/defaults.rs が正本
@@ -65,7 +65,7 @@ pkill の同居・メモリの保存先・force push・commit 前の検査を飛
 
 却下した案。判定ごと各リポジトリで書き直す形は採らない。同じ事故の形を何度も再発見することになる。
 空の設定をエラーにする形も採らない。空のまま動いて汎用の規則だけが効く状態は、移植の途中として
-正常で、埋めていないことは [doctor が `missing`（実装されていない）として報告する](./checks.md#欄の値と項目の状態)。
+正常で、埋めていないことは [doctor が `missing`（実装されていない）として報告する](./checks.md#doctor-の観点と項目の状態)。
 
 # deny の文面に固有の値を書き戻さない
 
@@ -107,7 +107,7 @@ guard が見るのは、Bash のコマンド行の語と、ファイルを書く
 
 設定が名指すコマンドも、guard を通らずに回る。`harness workers add`・`harness workers remove`・`harness tasks accept` と、セッションの開始は、設定の `[[phase.<フェーズ>]]` のコマンドを確認なしで回し
 （許可の規則が確認なしに通る下位コマンドから、設定のコマンドが回る）、commit の前の検査と `[[watch.after_pull]]` も設定のコマンドを回す。信頼していない由来のリポジトリでは、これらの設定を読んでから使う
-（→ [設定を埋める / 決まった時点で回すコマンドは [phase] に書く](./configuration.md#決まった時点で回すコマンドは-phase-に書く)）。
+（→ [設定 / [phase] の節](./configuration.md#phase-の節)）。
 `[launch]` のフラグ（権限の確認を飛ばすフラグも commit できる）と、リポジトリが置く tmux の配置 `.config/tmuxp.yaml`（ペインで起動するコマンドを書ける）は、
 `harness start` を打つと効くので、そうしたリポジトリでは、打つ前に読む。
 
@@ -193,4 +193,4 @@ crates/agents-harness/tests/guard_table/mod.rs）が行ごとに仮リポジト�
 
 止める側の判定表は deny だけでなく「正当な形が素通しすること」も見る。誤検知で作業が止まるほうが、
 素通しより高くつく。判定表の考え方は
-[判定表は落ちる例と落ちない例を対で持つ](./checks.md#判定表は落ちる例と落ちない例を対で持つ)。
+[テーブルテストは失敗する例と通る例を持つ](./checks.md#テーブルテストは失敗する例と通る例を持つ)。

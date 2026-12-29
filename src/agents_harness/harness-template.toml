@@ -200,6 +200,7 @@ blobs = [
 
 [history.ja]
 ".agents/skills/doc-maintenance/SKILL.md" = [
+  "be2830b2c419c0116aaf0af2c10af425d708fd1b",
   "dfb0128e691c15654629bf0a85abc08c3a239a23",
   "bf7ff839003c24d2eb18d8517f8a6c6844f4037d",
   "3d3cee71a18771962a8f1e492db1ca4a81bc4d43",
@@ -230,6 +231,7 @@ blobs = [
   "6b566a8fc42d5d519bac533551e29fa88776f35f",
 ]
 ".agents/skills/fix-issue/SKILL.md" = [
+  "bf2e91dd912ca7d4f903f8511dba8cdbb35158bb",
   "c312ef91926259355aa1f6111619fc738e8dec59",
   "0f200b9f408691c3e4c55be451228bbb169782d9",
   "1868eb9fd04d2b02bd3d1e4d0d54256d16d64c9c",
@@ -267,6 +269,7 @@ blobs = [
   "58259d82a2ef6724eeb0008d892ad294cf7d44c9",
 ]
 ".config/agent-harness.toml" = [
+  "45147300a9e81a5a4209bda83544938bf22984a8",
   "2cce77602db6fef2223baacbe367e54445b7ccac",
   "e0533c7970ef7f5fe4401d3287b656abbc734903",
   "441d097042d98f6e27b9d0182965f85c3c4ccd64",
@@ -425,6 +428,8 @@ blobs = [
   "81780d50ab16386bc1b13aa87cb1d49a54cfc10b",
 ]
 "AGENTS.md" = [
+  "0f1c2f836fefd8a6a71910779f793f435f53d2fc",
+  "64bb1757d7c11dcf999cc39714150ead2ef4bfa0",
   "5fa02874aee8bf16a3a0814a38e528dd7950e179",
   "72866d0fc89ef23896941b71f3a4c7c98b56f2cf",
   "c53648f2673f552f3157c022aa6893d28adc96cb",
@@ -679,6 +684,7 @@ blobs = [
   "1669b7fc8431027849fa3afd57f251a80b21e31e",
 ]
 "docs/harness/overview.md" = [
+  "7cc8c44d460ec03f286de480f6b21971a1fbdec9",
   "c07784e2ac62d2d4e0bb738980c3f30ffb2c8f18",
   "62be22c3f3d3d9604660fb44e8c580c30d985ea0",
   "f644c8a5731010d0520a7d79e7012ace39c2c7f4",
@@ -711,6 +717,7 @@ blobs = [
 
 [history.en]
 ".agents/skills/doc-maintenance/SKILL.md" = [
+  "055d5da35e5b70ac65401193116c9cc39c1b665e",
   "d1175aef37ef94246948434b451750b2fc442ac1",
   "e2e425b39798c1d6c0cde7d788b4fc3eb2c314dd",
   "b0e4cd27d9eeba65cc16accb51dc0fcd0b7591a5",
@@ -718,6 +725,7 @@ blobs = [
   "8de4adb46f050453971c3d31b25b5441e1de97a1",
 ]
 ".agents/skills/fix-issue/SKILL.md" = [
+  "fc9250a66087c6474f8a4d22900ce3ecb8913c42",
   "816185685c72b13cedb9327c6b43f19a3d883ff1",
   "8e4af958a8dcd6dad81a50f0b33661f1185621eb",
   "2b4c3b14db4d505fa1d6480035d02374411b6240",
@@ -737,6 +745,7 @@ blobs = [
   "b7f79b8442f3e627c863282654cd651a3050b5bb",
 ]
 ".config/agent-harness.toml" = [
+  "82d361fdebb6f55fcc6770959570a197b9c8338a",
   "7677220143aeeacff2b697942f092654f889ef64",
   "f3bd610e150ee431fadd2e66788e6f622f876e77",
   "f93d684ffeebc6de58dd6623a845644a11bd3067",
@@ -825,6 +834,8 @@ blobs = [
   "376617b070dc27557e3ebbf5f4d94119a0f0822f",
 ]
 "AGENTS.md" = [
+  "d10f2d26c4dcbda53ef644c01fc165b57bd95fb2",
+  "395e133b867e16b0c1a5d767b2fd1d1ce93c511e",
   "056369e7755c96fc911cf277c93890c59626b663",
   "8aa950b8d4c696b689b3fbfc29e7859d41e71a56",
   "1493878bc6ff7b4611dd2d32efbaeaceca314eae",
@@ -896,6 +907,7 @@ blobs = [
   "f65664069d14145f7f2a50c72e42f844c3091dff",
 ]
 "docs/harness/overview.md" = [
+  "c164ebf1995b8f442c26b6e0a9bcee93d94d5af8",
   "063efe6d2d0c3b7bceb260bfd41598b24a9ba1db",
   "e051939db169bcefda6ea93b822c67889d8bfba8",
   "0514c16ed2e7c64c6867684bf9937885aab125ea",

@@ -71,7 +71,7 @@ package に入るもの（コマンドとフック・bootstrap・配布する文
 - `src/agents_harness/locales/` — 訳。実行ファイルが同梱する。
   - 出力の文の訳と `--help` の説明の訳。英語は `src/agents_harness/locales/en/messages.toml` と `src/agents_harness/locales/en/help.toml`。この 2 つは
     派生リポジトリへ配布しない（→
-    [設定を埋める / 表示の言語は環境と設定で決める](../src/agents_harness/docs/configuration.md#表示の言語は環境と設定で決める)）。
+    [設定 / 表示の言語](../src/agents_harness/docs/configuration.md#表示の言語)）。
   - 配布するファイルの訳（文書・役割プロンプト・skill・Node の設定の一部・CI の workflow・tmux の配置・ツールの宣言・git のフック）は、
     原文と同じ相対パスで置く。節の対応表は `src/agents_harness/locales/en/sections.toml`。
   - 設定の言語の訳がある clone には、原文の代わりに訳を、原文の配布先に置く（→

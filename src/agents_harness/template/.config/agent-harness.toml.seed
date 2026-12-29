@@ -509,7 +509,7 @@
 # 初回だけ写された skill（.agents/skills/ のうち、このリポジトリの持ち物になったもの）が
 # 書いている名前は、ここで宣言する。ハーネスの宣言はハーネス所有のファイルの中でしか効かず、
 # 写されたあとの skill はこのリポジトリの持ち物だから
-# （→ .agents/harness/docs/checks.md#ハーネス自身の検査は配る設定に置かない）。
+# （→ .agents/harness/docs/checks.md#git-のフックと-steps）。
 
 # --- ホスト（Claude Code）の API 名と設定キー ---
 

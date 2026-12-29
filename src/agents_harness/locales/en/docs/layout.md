@@ -40,7 +40,7 @@ in neither are placed directly under the root.
     derived repositories. The check is written by hand in Rust, and a decision table holds the Schema's required keys and the implementation together.
   - `src/agents_harness/locales/`: translations. The translations of the output messages (messages.toml and
     help.toml) are only bundled and read by the executable and are not delivered to derived repositories (→
-    [Filling in the settings / The display language is decided by the environment and the settings](./configuration.md#the-display-language-is-decided-by-the-environment-and-the-settings)).
+    [Settings / The display language](./configuration.md#the-display-language)).
     The translations of the delivered files (the documents, the role prompts, the skills, and package.fragment.json)
     and the table of their sections, sections.toml, are also placed here, and in a clone whose settings language is
     that language, the translations are delivered in place of the originals (→
@@ -61,7 +61,7 @@ in neither are placed directly under the root.
   design for packaging, the records of decisions (`docs/decisions/`), and the ADRs (`docs/adr/`) are placed here. Not
   delivered to derived repositories.
 - `.config/`: the location of the settings. `.config/agent-harness.toml` is the authoritative source of the
-  specific values for the hooks and the checkers (→ [One settings file](./configuration.md#one-settings-file)).
+  specific values for the hooks and the checkers (→ [The settings file](./configuration.md#the-settings-file)).
 - `.agents/`, `.claude/`, `.codex`: the entry points that the hosts read from fixed locations
   (→ [Entry points for each host](#entry-points-for-each-host)).
 - `.github/`: the workflow of the harness repository itself (which extracts the Release asset and checks that it starts on macOS). Do not create `.github/README.md`.
@@ -112,7 +112,7 @@ There are 3 ways of dividing them.
   nor deleted, and appears in the list (the reason is in docs/decisions/sync.md of agents-harness, "外した seed の写しは手を入れていなければ消す"). The translations of the seeds are placed under `src/agents_harness/locales/<language>/template/`
   with the same names, and the translation in the language of `[language] repository` of the settings is applied if
   it exists (for what happens when the language is changed, see
-  [Filling in the settings / The display language is decided by the environment and the settings](./configuration.md#the-display-language-is-decided-by-the-environment-and-the-settings)).
+  [Settings / The display language](./configuration.md#the-display-language)).
 - Things merged only partly: `[[merge]]` in harness-delivery.toml lists the file and the keys that the harness
   owns (such as `hooks` and `env` of `.claude/settings.json`). Keys that are not listed belong to the derived
   repository.
@@ -360,7 +360,7 @@ harness's file, they would be lost at the next update.
   (`partial`) with exit code 1 (→ [Language guard / Do not fail on machines without the tools](./languages.md#do-not-fail-on-machines-without-the-tools)).
 
 This is the behavior of an external tool, so the measurement conditions are attached (→
-[Writing documents / Attach the measurement conditions to the behavior of external tools](./documentation.md#attach-the-measurement-conditions-to-the-behavior-of-external-tools)).
+[Writing documents / State the measurement conditions of external tools](./documentation.md#state-the-measurement-conditions-of-external-tools)).
 The following was measured with mise 2026.8.10 on 2026-09-21.
 
 - When tools are written in both `.config/mise.toml` and conf.d, `mise config ls` lists both files, and
@@ -395,7 +395,7 @@ This pitfall could not be prevented by adding explanations. Even though it was w
 `[git.pre_commit] steps` in the template `docs/harness/overview.md` remained in a form that gets stuck in a derived repository.
 `harness check-derived` reads the code blocks of `docs/harness/overview.md` and checks by machine, in the first time of the built
 derived repository, up to actually committing with the delivered hook (run by hand. →
-[The approach to checks / Whether to block](./checks.md#whether-to-block)).
+[doctor and checks / When a check blocks a commit](./checks.md#when-a-check-blocks-a-commit)).
 
 # Entry points for each host
 
@@ -431,7 +431,7 @@ symlinks in `.claude/` and resolution in a clone) were confirmed to work with th
 sides were measured again with Claude Code 2.1.283 and codex-cli 0.157.0 (at the end of this section). The Codex
 hooks were measured on 2026-09-27 in a clone to which the user had granted trust (also at the end).
 Both change independently of the commits of this repository, so if something disagrees, measure again (→
-[Writing documents / Attach the measurement conditions to the behavior of external tools](./documentation.md#attach-the-measurement-conditions-to-the-behavior-of-external-tools)).
+[Writing documents / State the measurement conditions of external tools](./documentation.md#state-the-measurement-conditions-of-external-tools)).
 
 Do not make `.claude` itself a symlink. Claude Code itself opens the parent directory with `O_NOFOLLOW` and
 `O_DIRECTORY` only when writing project settings, and refuses (`ENOTDIR`). Reading goes through realpath, so both
@@ -439,7 +439,7 @@ the skills and the hook wiring work, and only writing fails silently. It is not 
 stops. There are other writes that go through the same check, such as writing the file for resume. How many there
 are has not been confirmed, because the original observation has no recorded version of Claude Code and it has
 not been measured again
-(→ [Writing documents / Attach the measurement conditions to the behavior of external tools](./documentation.md#attach-the-measurement-conditions-to-the-behavior-of-external-tools)).
+(→ [Writing documents / State the measurement conditions of external tools](./documentation.md#state-the-measurement-conditions-of-external-tools)).
 
 Personal settings are not tracked. `.claude/settings.local.json` differs by environment, so it is put in
 `.gitignore`.
@@ -465,7 +465,7 @@ has only one line) are written separately. The former is from reading the offici
 support is unavailable" and "When Claude Code reads AGENTS.md" in
 [Manage Claude's memory](https://code.claude.com/docs/en/memory)) on 2026-09-19, and it has not been measured
 locally. The latter was confirmed with Claude Code 2.1.278 on 2026-09-21 (→
-[Writing documents / Attach the measurement conditions to the behavior of external tools](./documentation.md#attach-the-measurement-conditions-to-the-behavior-of-external-tools)).
+[Writing documents / State the measurement conditions of external tools](./documentation.md#state-the-measurement-conditions-of-external-tools)).
 
 Measurement on 2026-09-26. It was confirmed whether the hosts read the sources when they are moved outside
 `.agents/`. Conditions: Claude Code 2.1.283, codex-cli 0.157.0, Linux (WSL2), a clone of this repository

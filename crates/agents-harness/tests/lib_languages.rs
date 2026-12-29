@@ -6,7 +6,7 @@
 //! installed. Only tool resolution looks at the machine, so it is checked with a PATH that holds only git and with fake
 //! tools on the PATH (including a fake mise). Failing and
 //! passing examples are kept in pairs
-//! (→ src/agents_harness/docs/checks.md#判定表は落ちる例と落ちない例を対で持つ).
+//! (→ src/agents_harness/docs/checks.md#テーブルテストは失敗する例と通る例を持つ).
 
 mod common;
 

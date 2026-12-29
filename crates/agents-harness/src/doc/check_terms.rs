@@ -1,5 +1,5 @@
 //! A check that stops the old terms in documents (`harness terms`. →
-//! src/agents_harness/docs/documentation.md#用語の正本は-termsmd-に置く).
+//! src/agents_harness/docs/documentation.md#用語の定義は-termsmd-に置く).
 //!
 //! The list of words is read from the bundled `src/agents_harness/docs/terms.md#用語` (there is no second copy, such as a toml). The reader of
 //! the file is `list::parse_terms`, and the form it reads is fixed by the file itself (the item of the list under the section
@@ -67,7 +67,7 @@ pub fn description() -> String {
     1  問題がある、または指定したファイルを読み取れない
     2  知らないフラグ、または --staged とファイル名の同時指定
 
-詳しくは {ref:src/agents_harness/docs/documentation.md#用語の正本は-termsmd-に置く} を参照。"
+詳しくは {ref:src/agents_harness/docs/documentation.md#用語の定義は-termsmd-に置く} を参照。"
     )
 }
 

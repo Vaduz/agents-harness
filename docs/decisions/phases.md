@@ -4,7 +4,7 @@
 置き場と 1 件の形は
 [docs/development.md / 決定の記録の保存先と 1 件の形式](../development.md#決定の記録の保存先と-1-件の形式)にあり、使い方は
 [docs/commands.md / phases](../commands.md#phases)と
-[src/agents_harness/docs/configuration.md / 決まった時点で回すコマンドは [phase] に書く](../../src/agents_harness/docs/configuration.md#決まった時点で回すコマンドは-phase-に書く)にある。
+[src/agents_harness/docs/configuration.md / [phase] の節](../../src/agents_harness/docs/configuration.md#phase-の節)にある。
 同じように設定のコマンドを回す `[[watch.after_pull]]` は
 [docs/dashboard.md / afterPull](../dashboard.md#afterpull)にあり、Worker の追加で起動の行を設定から組む線引きは
 [docs/decisions/restart.md / Worker の数は設定の最小と最大の範囲で harness workers が足し引きする](./restart.md#worker-の数は設定の最小と最大の範囲で-harness-workers-が足し引きする)にある。

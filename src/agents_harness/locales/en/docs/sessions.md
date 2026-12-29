@@ -112,7 +112,7 @@ recipients of SendMessage). The recipient names are given by the session-title h
 Do not write relative paths in the layout. Measured with tmuxp 1.74.0 (libtmux 0.61.0, tmux 3.4), a relative pane
 location is resolved from the window location, and if the window has none, loading fails entirely. Environment
 variables are expanded in any of session, window, and pane, and do not depend on where the command was run (→
-[Writing documents / Attach the measurement conditions to the behavior of external tools](./documentation.md#attach-the-measurement-conditions-to-the-behavior-of-external-tools)).
+[Writing documents / State the measurement conditions of external tools](./documentation.md#state-the-measurement-conditions-of-external-tools)).
 
 ## The dashboard window
 
@@ -151,7 +151,7 @@ variables are expanded in any of session, window, and pane, and do not depend on
 - The arguments added when starting a pane are `organizer_flags` and `worker_flags` in `[launch]`. Things that
   change with the role (the model to use and the depth of thinking) go here and are written neither in the layout
   nor in the launcher. The defaults are defined authoritatively in the code
-  (→ [The code is the authoritative list of keys](./configuration.md#the-code-is-the-authoritative-list-of-keys)).
+  (→ [Keys and defaults](./configuration.md#keys-and-defaults)).
   The launcher fills in `${AGENT_REPO_NAME}` in the values.
 
 ## The advisor of the Organizer
@@ -380,7 +380,7 @@ variables are expanded in any of session, window, and pane, and do not depend on
   `--check` prints the two versions that `auto` compared and the reason for its choice.
   The earlier key `restart_worker_on_close` is read only when `worker_on_close` is not written (true is `restart`, false is `none`).
   The default is defined authoritatively in the code
-  (→ [The code is the authoritative list of keys](./configuration.md#the-code-is-the-authoritative-list-of-keys)).
+  (→ [Keys and defaults](./configuration.md#keys-and-defaults)).
   It is restart that reads the settings and branches, and the Organizer runs the same command regardless of
   the settings.
 - When `auto` chooses to start the pane again, it goes through the same conditions (the conditions for `/clear` below). When something does not hold, it does not start the pane again, prints the reason and exits with 1 (with the same value, when it may be typed does not depend on the versions).

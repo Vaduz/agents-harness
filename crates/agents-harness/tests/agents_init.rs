@@ -1,5 +1,5 @@
 //! Decision table for `init` (→ docs/decisions/sync.md#mise-に置き場が在るときは-mise-install-を呼ばない). It holds failing and passing examples in pairs (→
-//! src/agents_harness/docs/checks.md#判定表は落ちる例と落ちない例を対で持つ).
+//! src/agents_harness/docs/checks.md#テーブルテストは失敗する例と通る例を持つ).
 //!
 //! It builds a mise confined to a temporary directory (common's `ClosedMise`) and a git clone, launches the built
 //! executable's init, and observes standard output, standard error output, the exit code, and changes to the clone

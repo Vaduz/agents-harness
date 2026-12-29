@@ -1284,14 +1284,14 @@ source = "4969088645bf"
 text = "unknown hook: {name}"
 
 [config.template_header]
-source = "a28621990aee"
+source = "644ed8f0298e"
 text = """
 Repository-specific values of the shared agent configuration. Hooks and checkers read only this file (a template that \
 init wrote from the defaults).
 
 Every line is a comment, and each line shows the default value in the code. Only uncommented lines take effect.
-The code is the source of truth for the meaning of each key (harness document "Filling in the settings", section \
-"The code is the authoritative list of keys").
+The code is the source of truth for the meaning of each key (harness document "Settings", section \
+"Keys and defaults").
 Check with harness doctor."""
 
 [sync.auto_commit]

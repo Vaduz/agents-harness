@@ -3,7 +3,7 @@
 //! decision records under `docs/decisions/` instead (→ docs/development.md#決定の記録の保存先と-1-件の形式).
 //!
 //! It stops by default and `--no-gate` only lists, like the other review tools (→
-//! src/agents_harness/docs/documentation.md#定期精査のうち-commit-を止めるのは識別子だけ). It is a developer
+//! src/agents_harness/docs/documentation.md#定期精査で-commit-を止めるのは識別子だけ). It is a developer
 //! subcommand and not part of `docs` or `claims`, because those two are delivered to derived repositories, where a
 //! reference to their own Issue is legitimate and would need an on/off setting. The exclusion table is in this file for
 //! the same reason: it is not a setting.

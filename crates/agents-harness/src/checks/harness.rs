@@ -2,7 +2,7 @@
 //!
 //! **The source of truth for the list of stages is this table.** The settings (`[git.pre_commit] steps`) are where a
 //! derived repository writes its own checks, so these are placed here (→
-//! src/agents_harness/docs/checks.md#ハーネス自身の検査は配る設定に置かない).
+//! src/agents_harness/docs/checks.md#git-のフックと-steps).
 //!
 //! Stages in the same lane run in series in the written order, and different lanes in parallel. Cheaper ones are placed
 //! first so that a failure is known early. The order of the lanes (rust, docs, doctor, lint) is decided by the order in

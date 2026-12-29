@@ -68,7 +68,7 @@ stays hidden until an accident happens.
 - The decision code holds no script names, paths, or repository names. Repository-specific values are
   read only through `Guard::cfg` in crates/agents-harness/src/hooks/guard/common.rs of agents-harness.
   Where they are written is described in
-  [One settings file](./configuration.md#one-settings-file).
+  [The settings file](./configuration.md#the-settings-file).
 - A constant that the harness itself decides (a value that does not vary by derived repository, such as `pin::CONF_D`,
   the location of the version pin) may be referenced by a decision. Do not write the literal a second time inside the
   decision; keep the definition of the constant in one place and refer to it.
@@ -85,7 +85,7 @@ Rejected alternative: rewriting the decisions in each repository. The same kinds
 rediscovered again and again. Treating empty settings as an error is also rejected. Running with empty
 settings and only the generic rules in effect is a normal state in the middle of a port, and the fact
 that the values are not filled in is reported by
-[doctor as `missing` (not implemented)](./checks.md#the-values-of-the-cells-and-the-states-of-the-items).
+[doctor as `missing` (not implemented)](./checks.md#aspects-and-item-states-of-doctor).
 
 # Do not write repository-specific values back into deny messages
 
@@ -138,7 +138,7 @@ The forms that are not blocked are the following 4.
 
 The commands that the settings name also run without going through the guard. `harness workers add`, `harness workers remove`, `harness tasks accept` and the start of a session run the commands of `[[phase.<phase>]]` in the settings with no confirmation
 (the commands of the settings run from the subcommands that the permission rules let through without confirmation), and the check before a commit and `[[watch.after_pull]]` also run commands of the settings. For a repository you do not trust, read these settings before you use it
-(→ [Filling in the settings / The commands to run at fixed moments are written in [phase]](./configuration.md#the-commands-to-run-at-fixed-moments-are-written-in-phase)).
+(→ [Settings / The [phase] section](./configuration.md#the-phase-section)).
 The flags of `[launch]` (a flag that skips permission confirmations can be committed) and a tmux layout the repository provides, `.config/tmuxp.yaml` (it can hold commands that start in panes),
 take effect when `harness start` is typed, so read them before typing it in such a repository.
 
@@ -248,4 +248,4 @@ checked by doctor C05.
 The decision tables of the blocking side check not only deny but also that legitimate forms pass.
 Work stopped by a false positive costs more than a command that is let through. The approach to
 decision tables is described in
-[Decision tables hold failing and passing examples in pairs](./checks.md#decision-tables-hold-failing-and-passing-examples-in-pairs).
+[Table tests hold failing and passing examples](./checks.md#table-tests-hold-failing-and-passing-examples).

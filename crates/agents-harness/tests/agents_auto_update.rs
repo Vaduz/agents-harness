@@ -1,7 +1,7 @@
 //! Decision tables for the automatic update at session start
 //! (→ docs/decisions/sync.md#バージョンはセッションの開始時に最新の-release-へ自動でバージョンアップし届いたファイルだけを-commit-する). Each table holds failing and
 //! passing examples in pairs
-//! (→ src/agents_harness/docs/checks.md#判定表は落ちる例と落ちない例を対で持つ).
+//! (→ src/agents_harness/docs/checks.md#テーブルテストは失敗する例と通る例を持つ).
 //!
 //! The built executable is launched as `hook session-start-tools` from the clone root, in the environment of a closed
 //! mise (`ClosedMise` in common), and is given a payload (cwd) on standard input. The tests look at the JSON the hook

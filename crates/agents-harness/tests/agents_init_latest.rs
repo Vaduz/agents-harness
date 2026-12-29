@@ -1,6 +1,6 @@
 //! Decision table for the version `init` pins when `--version` is omitted (→
 //! docs/decisions/sync.md#バージョンを省いた-init-は最新の-release-を固定しその版の-seed-を当てる). Each case is a failing example
-//! and a passing example in a pair (→ src/agents_harness/docs/checks.md#判定表は落ちる例と落ちない例を対で持つ).
+//! and a passing example in a pair (→ src/agents_harness/docs/checks.md#テーブルテストは失敗する例と通る例を持つ).
 //!
 //! The executable that is started is the built one, which reports the running version (`common::running()`). The latest Release
 //! is simulated with the wrapper mise (`ClosedMise::fake_latest`), so nothing goes to GitHub. The executable of the latest Release

@@ -2,7 +2,7 @@
 //! sections (→ docs/decisions/config.md#配る-toml-の節の一覧は-1-か所に持ち点検と-init-が同じ一覧を読む).
 //!
 //! **This is the source of truth for the list of keys and the default values**, and they are not copied into the TOML
-//! or the documents (→ src/agents_harness/docs/configuration.md#キーの一覧はコードが正本). All sections are placed in one file
+//! or the documents (→ src/agents_harness/docs/configuration.md#キーと既定値). All sections are placed in one file
 //! because there are several readers. The checks (T02 and T09 of doctor: looking for unknown keys, and looking at the
 //! defaults the comments show) and init, which writes the settings template, read the same list. If the places were
 //! divided per section, adding a section would make only one of them see it. Unknown keys and a forgotten addition to
@@ -190,7 +190,7 @@ fn node() -> Defaults {
 
 /// Linters decided by extension (`LINTERS` in `crates/agents-harness/src/languages/linters.rs`). Which tool runs for which
 /// extension has its source of truth on the table's side, and is not written here. What is exposed in the settings is
-/// only "whether to run" (→ src/agents_harness/docs/configuration.md#ふるまいのオン--オフも設定に出す).
+/// only "whether to run" (→ src/agents_harness/docs/configuration.md#ふるまいのオンとオフ).
 fn linters() -> Defaults {
     vec![
         // If false, none is run.
@@ -283,7 +283,7 @@ fn docs() -> Defaults {
         ("EXEMPT", Value::empty_table()),
         // Directories not checked (a prefix ending with `/` → reason). Same as above. A form so that places whose
         // contents increase and decrease every day are not listed file by file (→
-        // src/agents_harness/docs/documentation.md#文書の検査は-4-本).
+        // src/agents_harness/docs/documentation.md#文書のチェック).
         ("EXEMPT_DIRS", Value::empty_table()),
         // --- Existence check of file paths inside backquotes (①) ---
         // The extensions treated as paths. They vary by language, so they are exposed in the settings.
@@ -351,7 +351,7 @@ fn docs() -> Defaults {
         // .md files and directories that only the periodic review does not look at (path / a prefix ending with `/` →
         // reason). Same as above. `[docs.exempt]` also excludes from the existence check of references, so things like
         // decision records, where "it is normal that the identifiers of the time remain, but the link targets should
-        // still exist", are excluded here (→ src/agents_harness/docs/documentation.md#定期精査のうち-commit-を止めるのは識別子だけ).
+        // still exist", are excluded here (→ src/agents_harness/docs/documentation.md#定期精査で-commit-を止めるのは識別子だけ).
         ("CLAIMS_EXEMPT", Value::empty_table()),
         ("CLAIMS_EXEMPT_DIRS", Value::empty_table()),
         // --- Markup check (`crates/agents-harness/src/doc/check_markup.rs`) ---
@@ -558,7 +558,7 @@ fn watch() -> Defaults {
 
 /// The language. The display language is decided by the environment
 /// (`crates/agents-harness/src/i18n/language.rs`), and this value is used when the environment does not indicate a language
-/// (→ src/agents_harness/docs/configuration.md#表示の言語は環境と設定で決める).
+/// (→ src/agents_harness/docs/configuration.md#表示の言語).
 fn language() -> Defaults {
     vec![
         // "ja" or "en". The language of the text that remains in the repository (the note in the template, and commit messages when `github` is not written), and of the delivered documents and role prompts, is also decided by

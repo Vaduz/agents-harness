@@ -523,7 +523,7 @@
 # Names written by the skills copied only the first time (those under .agents/skills/ that became owned by this
 # repository) are declared here. The declarations of the harness take effect only inside the files owned by the
 # harness, and once copied, the skills belong to this repository
-# (→ .agents/harness/docs/checks.md#the-checks-of-the-harness-itself-are-not-placed-in-the-distributed-settings).
+# (→ .agents/harness/docs/checks.md#git-hooks-and-steps).
 
 # --- API names and setting keys of the host (Claude Code) ---
 

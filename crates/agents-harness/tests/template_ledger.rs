@@ -2,7 +2,7 @@
 //!
 //! In a temporary directory it builds a stand-in for the harness repository (a git clone that holds only the crate's
 //! Cargo.toml and the ledger) and launches template-ledger of the built binary. It does not use the network. It holds failing examples and passing
-//! examples in pairs (→ src/agents_harness/docs/checks.md#判定表は落ちる例と落ちない例を対で持つ). The rules for reading
+//! examples in pairs (→ src/agents_harness/docs/checks.md#テーブルテストは失敗する例と通る例を持つ). The rules for reading
 //! and writing the ledger and the record are checked by the crate's unit tests
 //! (crates/agents-harness/src/delivery/template_ledger.rs).
 

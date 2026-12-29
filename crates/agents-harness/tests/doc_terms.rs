@@ -1,5 +1,5 @@
 //! Decision table for the document terms check (`harness terms`), for the cases that launch the checker against a
-//! temporary repository (→ src/agents_harness/docs/checks.md#判定表は落ちる例と落ちない例を対で持つ).
+//! temporary repository (→ src/agents_harness/docs/checks.md#テーブルテストは失敗する例と通る例を持つ).
 //!
 //! The reading of the list of the terms and the matching of a word against prose are covered by the crate's unit tests
 //! (the tests in src/doc/check_terms/list.rs and src/doc/check_terms/prose.rs). Here the words are the ones of the

@@ -1,5 +1,5 @@
 //! The lines of a settings file against the keys of the defaults: which key has no line, and which table key has no
-//! heading (→ src/agents_harness/docs/configuration.md#配る設定は全行コメントで既定値を見せる).
+//! heading (→ src/agents_harness/docs/configuration.md#配布する設定のテンプレート).
 //!
 //! T09 of doctor reads the settings of a clone through here, and the unit test of this file reads the template seeds
 //! through here, so that the two cannot give different answers.

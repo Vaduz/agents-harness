@@ -2,7 +2,7 @@
 //!
 //! In a temporary directory it builds a stand-in for the harness repository (a git clone that holds the crate's
 //! Cargo.toml and a copy of the real `cli.rs`) and launches help-comments of the built binary. It holds failing examples and
-//! passing examples in pairs (→ src/agents_harness/docs/checks.md#判定表は落ちる例と落ちない例を対で持つ). The comparison
+//! passing examples in pairs (→ src/agents_harness/docs/checks.md#テーブルテストは失敗する例と通る例を持つ). The comparison
 //! and the rewrite themselves are checked by the crate's unit tests (crates/agents-harness/src/devtools/help_comments.rs).
 
 mod common;

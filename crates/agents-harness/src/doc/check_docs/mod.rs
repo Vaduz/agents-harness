@@ -77,7 +77,7 @@ pub fn description() -> String {
     1  問題がある
     2  知らないフラグ
 
-詳しくは {ref:src/agents_harness/docs/documentation.md#文書の検査は-4-本} を参照。"
+詳しくは {ref:src/agents_harness/docs/documentation.md#文書のチェック} を参照。"
     )
 }
 

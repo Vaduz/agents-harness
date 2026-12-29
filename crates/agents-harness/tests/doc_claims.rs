@@ -4,7 +4,7 @@
 //! Launches the tool in a temporary git clone and checks that only the identifier side blocks a commit and how the
 //! settings tables take effect. The functions (the 6 conditions for narrowing down, and countable claims) are covered
 //! by the crate's unit tests (the tests in src/doc/doc_claims/extract.rs). Each case that fails is paired with one that
-//! does not (→ src/agents_harness/docs/checks.md#判定表は落ちる例と落ちない例を対で持つ).
+//! does not (→ src/agents_harness/docs/checks.md#テーブルテストは失敗する例と通る例を持つ).
 //!
 //! The cases are in the files under tests/doc_claims/: `claims` alone, and `claims` and `docs` run on the same clone. Cargo
 //! builds the test executable `doc_claims` from this file alone.

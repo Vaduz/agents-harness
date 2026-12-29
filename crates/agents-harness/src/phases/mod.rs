@@ -46,7 +46,7 @@ pub fn description() -> String {
     1  設定に誤りがある、または読めない
     2  引数の誤り
 
-詳しくは {ref:src/agents_harness/docs/configuration.md#決まった時点で回すコマンドは-phase-に書く} を参照。"
+詳しくは {ref:src/agents_harness/docs/configuration.md#phase-の節} を参照。"
     )
 }
 

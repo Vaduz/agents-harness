@@ -110,7 +110,7 @@ crates/agents-harness/src/hooks/session_title.rs）が付け、役割は配置�
 配置に相対パスを書かない。tmuxp 1.74.0（libtmux 0.61.0・tmux 3.4）で測ると、pane の置き場を
 相対で書いた場合は window の置き場から解決し、window にそれが無いと読み込みごと落ちる。環境変数は
 session・window・pane のどこでも展開され、打った場所に依存しない（→
-[文書の書き方 / 外の道具のふるまいは測った条件を添える](./documentation.md#外の道具のふるまいは測った条件を添える)）。
+[文書の書き方 / 外部ツールのふるまいには測定の条件を書く](./documentation.md#外部ツールのふるまいには測定の条件を書く)）。
 
 ## dashboard のウィンドウ
 
@@ -146,7 +146,7 @@ session・window・pane のどこでも展開され、打った場所に依存�
   リポジトリごとに書き換える値は無い。
 - ペインで起動するときに足す引数は `[launch]` の `organizer_flags` と `worker_flags`。役割で変える
   もの（使うモデルや思考の深さ）はここに置き、配置にも起動係にも書かない。既定値はコードが正本
-  （→ [キーの一覧はコードが正本](./configuration.md#キーの一覧はコードが正本)）。値の中の
+  （→ [キーと既定値](./configuration.md#キーと既定値)）。値の中の
   `${AGENT_REPO_NAME}` は起動係が入れる。
 
 ## Organizer の advisor
@@ -356,7 +356,7 @@ session・window・pane のどこでも展開され、打った場所に依存�
   （同じプロセスが続き、会話の id だけが新しくなる）・`restart` はいつも `--new` と同じ建て直し・`none` は何もしない。Codex のペインは `auto` でも `clear` でも建て直す。
   `--check` は、`auto` が比べた 2 つのバージョンと、どちらを選んだかの理由を出す。
   前のキー `restart_worker_on_close` は、`worker_on_close` が書かれていないときだけ読む（true は `restart`、false は `none`）。
-  既定値はコードが正本（→ [キーの一覧はコードが正本](./configuration.md#キーの一覧はコードが正本)）。設定を読んで分岐するのは
+  既定値はコードが正本（→ [キーと既定値](./configuration.md#キーと既定値)）。設定を読んで分岐するのは
   restart で、Organizer は設定によらず同じコマンドを打つ。
 - `auto` が建て直す側を選んだときも、同じ条件（下の `/clear` の条件）を通す。合わなければ、再起動せずに理由を出して終了コード 1 で終わる（値が同じなら、バージョンによって打ってよい時点が変わらない）。
   `restart` を明示した設定は、この条件を見ない。

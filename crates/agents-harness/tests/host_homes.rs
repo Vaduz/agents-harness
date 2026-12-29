@@ -1,5 +1,5 @@
 //! Decision table: a reader that reads a host's records reads the home that `host_homes` answers, which `CLAUDE_CONFIG_DIR` can move. Failing and passing examples are kept in pairs
-//! (→ src/agents_harness/docs/checks.md#判定表は落ちる例と落ちない例を対で持つ).
+//! (→ src/agents_harness/docs/checks.md#テーブルテストは失敗する例と通る例を持つ).
 //!
 //! The executable is started with an emptied environment: `HOME` is the scratch directory and only the variables of a row are added, so nothing of the machine's own homes is read whatever the shell that runs the tests
 //! has set. The readers that cannot be reached from a command line without a tmux server are covered by the tests next to them (`workers open`, `restart`, the waiter, the quota file, the settings of `workers set`).

@@ -30,7 +30,7 @@ and for that reason "wired but not working" could be found only through checks.
 
 Turning it off with environment variables is not adopted either. They can differ for each session, so the result
 of doctor would change depending on who ran it and how. It would also contradict the decision that settings are in
-one place (→ [One settings file](./configuration.md#one-settings-file)).
+one place (→ [The settings file](./configuration.md#the-settings-file)).
 
 # If the language is absent, pass silently
 
@@ -40,7 +40,7 @@ one place (→ [One settings file](./configuration.md#one-settings-file)).
   "things that work once the settings are filled in" and "things unrelated to this repository" could not be read
   apart. `skipped` is not shown in the default display, and is shown with its reason only with `-v` (it is always
   in `--json`). The meanings of the states are in
-  [The approach to checks / The values of the cells and the states of the items](./checks.md#the-values-of-the-cells-and-the-states-of-the-items).
+  [doctor and checks / Aspects and item states of doctor](./checks.md#aspects-and-item-states-of-doctor).
 - Item numbers are not removed from doctor. Items that are not targets are also kept with a reason as `skipped` or
   `disabled` (`--json` and `-v`). If they were removed, they could not be told apart from "checked and no problem".
 
@@ -62,8 +62,8 @@ if it is not written in `[node] checks`. T04 fails on an empty value or an unkno
   positional parameters), and run the bundled checker if there is not. A registered command that calls `harness <name>` again does not start itself: while
   the environment variable `AGENTS_HARNESS_NODE_COMMAND` holds the name of the check, the registration of that name is not looked at and the bundled checker runs. The
   pre-commit `steps` use the same registration as doctor by writing `harness <name>` (the same command is not written in 2 places →
-  [One settings file](./configuration.md#one-settings-file)). The pre-commit runner still does not know languages (→
-  [The approach to checks / The checks before a commit do not know languages](./checks.md#the-checks-before-a-commit-do-not-know-languages)).
+  [The settings file](./configuration.md#the-settings-file)). The pre-commit runner still does not know languages (→
+  [doctor and checks / Checks before a commit](./checks.md#checks-before-a-commit)).
 - C16 to C19 of doctor actually run the registered command or the bundled checker and judge by the exit code. 0 is implemented (`implemented`), 127 is a
   missing command, bun or typescript (`missing`; `partial`), and anything else is a finding (`defect`). The result depends on the state of the code, so after a commit
   that produces a finding the exit code of doctor becomes 1. If the clone has no `node_modules`, it does not run and shows the command that installs the dependencies
@@ -194,7 +194,7 @@ The language guard looks only at whether to run the Node tools, and nothing appl
   lists them in `[git.pre_commit] steps` as its own checks.
 
 The measurement conditions are attached (→
-[Writing documents / Attach the measurement conditions to the behavior of external tools](./documentation.md#attach-the-measurement-conditions-to-the-behavior-of-external-tools)).
+[Writing documents / State the measurement conditions of external tools](./documentation.md#state-the-measurement-conditions-of-external-tools)).
 The following was measured on 2026-09-21 against the tracked files of the template itself.
 
 - shellcheck 0.11.0, taplo 0.10.0, and actionlint 1.7.12 reported 0 findings with the defaults.
@@ -309,7 +309,7 @@ to the table and a command that measures.
 - The only condition that stops is the share of changed lines. Of the lines the commit adds (the added lines of `git diff --cached`), the
   instrumented ones are counted, and the commit is stopped if the share the tests ran is below `[coverage] min_changed` (80 by default). The lines
   that were not run are listed as file:line, and the place to fix is decided as "add a test that runs that line", which fits
-  [The approach to checks / Whether to block](./checks.md#whether-to-block). If the countable changed lines are fewer than `[coverage] min_lines`
+  [doctor and checks / When a check blocks a commit](./checks.md#when-a-check-blocks-a-commit). If the countable changed lines are fewer than `[coverage] min_lines`
   (10 by default), the share is not judged (in a small commit, one line that is not run moves the share a lot). The share of the whole is only
   printed as one line for reference, and is used neither for the decision nor for storing.
 - Rejected alternatives. A fixed value for the share of the whole: this repository is at 94.1% and a derived repository may be at 40%, so any
@@ -358,7 +358,7 @@ and the LLVM tools are the llvm-tools component of rustup, which is added to the
   component stays in the toolchain. By the user's decision (2026-10-23), the harness installs it instead of only printing.
 - A missing tool is not a failure (→ [Do not fail on machines without the tools](#do-not-fail-on-machines-without-the-tools)). It prints in one line that
   nothing was measured and the command that installs the tool, and lets the commit pass. It never prints "passed". The line begins with `— `, and the runner of
-  the checks before a commit prints that line even for a stage that passed (→ [The checks before a commit do not know languages](./checks.md#the-checks-before-a-commit-do-not-know-languages)),
+  the checks before a commit prints that line even for a stage that passed (→ [Output while running and on failure](./checks.md#output-while-running-and-on-failure)),
   so it appears in the output of the hook at the commit. The two lines for the normal cases, no changed line and too few changed lines to judge, begin with `· `, and the runner does not print them.
   A CI that has the tools makes a missing tool a failure too with `harness coverage --strict`.
 - The measurement is `cargo llvm-cov --workspace --no-fail-fast --lcov`, and it also serves as the run of the tests. The build directory for measuring

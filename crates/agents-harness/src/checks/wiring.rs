@@ -8,7 +8,7 @@
 //! `enabled = false` (a wiring that cannot be read is made a fail by C04 and C11 of doctor).
 //!
 //! This is not a language check. The wiring is the host's settings and has nothing to do with the repository's language
-//! (→ src/agents_harness/docs/checks.md#commit-前の検査は言語を知らない). What is read is the contents that go into the commit (the
+//! (→ src/agents_harness/docs/checks.md#commit-前のチェック). What is read is the contents that go into the commit (the
 //! index). It uses `GIT_INDEX_FILE`, which git passed to the hook, as it is, so even with the temporary index of `git
 //! commit -- <path>` that the guard requires, it reads the contents that are about to be committed (the environment
 //! passed is the measured condition of `super::launch::step_env`). The decision is the same as sync's (`read_json` of

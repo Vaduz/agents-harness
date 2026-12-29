@@ -1,10 +1,10 @@
-# Filling in the settings
+# Settings
 
 This is the authoritative description of how to fill in the values specific to a repository. Right after a
 repository is created from the template, all specific values are empty. Nothing breaks while they are empty,
 but the rules that use those values do not apply.
 
-# One settings file
+# The settings file
 
 Repository-specific values exist only in `.config/agent-harness.toml`. They are also read in only one place
 (crates/agents-harness/src/config/mod.rs of agents-harness), which reads the settings file under the root of the
@@ -29,7 +29,7 @@ an executable, TOML is kept so that distributed settings do not have to be rewri
 When the file is missing or broken, the harness runs with the defaults and reports it in one line.
 It does not deny. It does not take a form in which deleting the settings loosens the rules.
 
-# The code is the authoritative list of keys
+# Keys and defaults
 
 The authoritative source for the keys that can be written in `.config/agent-harness.toml` and for their values
 when they are not written is `section_defaults` in crates/agents-harness/src/config/defaults.rs of
@@ -50,6 +50,8 @@ Types are converted back to the type of the default (array → sequence (`List`)
 (`Table`), number → integer or float). TOML arrays do not distinguish sequences from sets, so the one place that converts
 them is in the reader (crates/agents-harness/src/config/coerce.rs of agents-harness).
 
+# Editing the settings
+
 To fill them in, edit the file by hand or use `harness config`. `harness config` (no argument) works on a terminal and asks, one by one, only about the keys
 a person often decides when the harness is introduced, each with its current value, its default and its meaning. The keys it asks about are in one place in the code
 (`ASKED` in crates/agents-harness/src/configure/keys.rs of agents-harness) and are not copied into this document. `harness config get <section>.<key>` prints the value in effect and whether it is
@@ -66,14 +68,14 @@ written in the settings or is the default, and `harness config set <section>.<ke
 
 After filling them in, confirm with `harness doctor`.
 
-# The distributed settings show the defaults with every line commented out
+# The distributed settings template
 
 `.config/agent-harness.toml` is a file that the user writes. What init places is a skeleton in
 which every line is a comment. Each key has one line `# key = <default>`, and when the comment is removed, the
 behavior follows that value.
 
 - The authoritative source of the defaults is the code
-  (→ [The code is the authoritative list of keys](#the-code-is-the-authoritative-list-of-keys)). The distributed
+  (→ [Keys and defaults](#keys-and-defaults)). The distributed
   file only shows the same values as comments and is not where the values come from.
 - doctor checks that the commented-out lines match the defaults in the code. If they differed, "just removing
   the comment changes the behavior", and the template would state something false.
@@ -85,7 +87,7 @@ behavior follows that value.
   the tables, declarations of the names mentioned by the documents of the seeds (such as `docs/harness/overview.md`), so that the
   document checks do not fail on the seed documents right after they are applied.
 - Values that only the checks of the harness repository itself need are not placed in this file (→
-  [The approach to checks / The checks of the harness itself are not placed in the distributed settings](./checks.md#the-checks-of-the-harness-itself-are-not-placed-in-the-distributed-settings)).
+  [doctor and checks / Git hooks and steps](./checks.md#git-hooks-and-steps)).
 - The only line that is active in the skeleton is the one `repository` line of `[language]`: init makes this line
   active and writes the language of the repository in it, and the settings seed also holds it active. The language
   of the repository is a value decided when the repository is created, so that the language of the documents and
@@ -104,7 +106,7 @@ could no longer overwrite this file, and the values written by the user could no
 distributed values. Distributing an empty file is not adopted either. Users would have to read the code to learn
 what can be written.
 
-# The blocking side and the non-blocking side
+# The `[guard]` and `[advisory]` sections
 
 - `[guard]`: the blocking side. Paid or irreversible commands, limit flags, paths that must not be discarded,
   and so on. The generic rules work even when it is empty (→
@@ -114,7 +116,7 @@ what can be written.
 
 The tables are separate so that either one alone can be taken to another repository.
 
-# Behavior on / off also goes in the settings
+# Turning behaviour on and off
 
 What the destination of a port wants to change is not only values: not naming sessions, not requiring a
 pathspec for `git commit`, not installing the checks before a commit, or not using GitHub.
@@ -140,6 +142,8 @@ rule functions is not adopted either. It puts a diff into the rule code and requ
 Making the default off and having users enable only what they need is not adopted either. Rules that stop
 accidents should be in effect by default without anyone having to notice.
 
+# The `[recall]` section
+
 The keeping of what sessions said (`[recall]`) is on by default. It has two keys, `enabled` and `keep_days`, and
 when neither is written the hooks keep what a session said.
 
@@ -157,7 +161,7 @@ when neither is written the hooks keep what a session said.
 - The reason the default is on, and the other defaults that were considered, are in agents-harness's decision
   record recall.
 
-# Sessions and the checks before a commit
+# The `[session]`, `[git]` and `[launch]` sections
 
 - `[session]`: the session name. With `rename = false`, the session is not named. `format` fills in only 4
   placeholders: `{root}` / `{id}` / `{task}` / `{role}`. If an unknown placeholder is written, it falls back to
@@ -174,31 +178,29 @@ when neither is written the hooks keep what a session said.
   [Starting and managing sessions / Files copied to Worker clones](./sessions.md#files-copied-to-worker-clones).
 - `web_port` in `[launch]`: the port that `harness start --web` makes ttyd listen on (the loopback address `127.0.0.1` only; 7681 by default). When several repositories use `--web`,
   change it for each repository. The behavior is in [Starting and managing sessions / Using the session from a browser](./sessions.md#using-the-session-from-a-browser).
+
+# The `[git.pre_commit]` section
+
 - `[git.pre_commit]`: the checks run before a commit. `steps` lists ids and cmds. The runner does not know
   languages
-  (→ [The approach to checks / The checks before a commit do not know languages](./checks.md#the-checks-before-a-commit-do-not-know-languages)).
+  (→ [doctor and checks / Checks before a commit](./checks.md#checks-before-a-commit)).
   The executable removes the caller's PYTHONPATH from its environment when it starts, whether or not it is started
   through the bootstrap, so PYTHONPATH does not reach the steps either. Write checks that need PYTHONPATH on the cmd side (for example
   `PYTHONPATH=src pytest`).
   The steps receive the environment that git passed to the hook (`GIT_*` such as `GIT_INDEX_FILE`) as it is, so
   even in the form `git commit -- <path>`, `git diff --cached` in a step reads the contents that go into that
   commit (the stages of the checks of the harness itself run with `GIT_*` removed →
-  [The approach to checks / A form in which doctor does not break itself](./checks.md#a-form-in-which-doctor-does-not-break-itself)).
+  [doctor and checks / A form in which doctor does not break itself](./checks.md#a-form-in-which-doctor-does-not-break-itself)).
   - `key_check` (default true) decides whether the added lines are checked for the shape of a key.
     `key_check_allow` holds its exceptions (→
-    [The approach to checks / The checks before a commit do not know languages](./checks.md#the-checks-before-a-commit-do-not-know-languages)).
+    [doctor and checks / Checking added lines for keys](./checks.md#checking-added-lines-for-keys)).
   - `enabled = false` stops all the checks before a commit, the check for keys included. `key_check = false` stops
     only the check for keys.
 
-# Languages, GitHub, and documents
+# The `[github]` and `[node]` sections
 
 - `[node]`: whether to run the Node tools, and the checks the repository runs (`[node.commands]`) (→ [Language guard](./languages.md#language-guard),
   [Language guard / Judge a Node check by running the registered command](./languages.md#judge-a-node-check-by-running-the-registered-command)).
-- `[language] github` — the language of the text written on GitHub (`ja` or `en`). It covers the titles, bodies, comments and reviews of
-  Issues and pull requests, commit messages, and Release notes. Not written, empty, or a value that is not a language gives the language
-  of the repository, and a value that is not a language fails doctor (C33). In a clone that writes it, the notice at the start of the
-  session says the value, and the subject of the commit of the automatic update at session start is in that language too. Documents stay
-  in the language of `[language] repository` even when it is written.
 - `[github]`: whether to use the CI workflow (`workflows`). When true (the default), sync delivers the CI workflow
   that the harness manages (`.github/workflows/harness-checks.yml`). When false, sync does not deliver it (and the next sync
   deletes it if it was delivered before), and the item GH-token becomes `disabled` (the reason is in docs/decisions/sync.md of agents-harness, "管理下の workflow は [github] workflows で断る").
@@ -221,6 +223,9 @@ when neither is written the hooks keep what a session said.
     that gets no token is a defect. A step whose form cannot be read or confirmed is not counted, and the fact that
     it is not checked is shown in the note (if no step has a readable form, the item is `skipped`). Whether a
     passed secret exists and which permissions it has cannot be seen from the local clone, so they are not checked.
+
+# The `[docs]` section
+
 - `[docs]`: the settings shared by the 4 document checks (→ [Writing documents](./documentation.md#writing-documents)).
   `enabled = false` stops the 5 commands `harness docs`, `markup`, `terms`, `claims` and `drift`.
   - `require_anchor`: requires a heading in links to `.md` files.
@@ -249,20 +254,20 @@ when neither is written the hooks keep what a session said.
     and when there is no `package.json` at the root, that check does not run at all. The delivered harness
     documents are excluded from the checks of a derived repository, so the names mentioned by the harness
     documents do not need to be written here
-    (→ [The approach to checks / The checks of the harness itself are not placed in the distributed settings](./checks.md#the-checks-of-the-harness-itself-are-not-placed-in-the-distributed-settings)).
+    (→ [doctor and checks / Git hooks and steps](./checks.md#git-hooks-and-steps)).
   - Neither kind of table accepts an entry without a reason.
 
-# The settings of the dashboard are written in the [watch] section
+# The `[watch]` section
 
 These are the settings read by `harness watch` (the dashboard) and by doctor's item T15 (the lag of the claude and
 codex versions). How to use the dashboard is described in the dashboard section of the harness README. The keys and
 their defaults are not copied here; see `watch` in `section_defaults`
-([The code is the authoritative list of keys](#the-code-is-the-authoritative-list-of-keys)). What is placed here are
+([Keys and defaults](#keys-and-defaults)). What is placed here are
 the decisions about how the keys are laid out, which cannot be seen by reading the keys alone.
 
 - The machine group (sessions, quota, tools, services, ssh) is on by default. Even when `[watch]` is empty, only the
   machine group runs. No per-user settings file (under the home directory) is added, to keep the settings in one file
-  (→ [One settings file](#one-settings-file)).
+  (→ [The settings file](#the-settings-file)).
 - The activity bar of a session follows the SESSION section and has no switch of its own. The only thing the settings
   carry is the length of one tick (`session_tick_minutes`, in minutes); the number of ticks follows the terminal's
   width, and the glyphs are fixed.
@@ -362,10 +367,10 @@ the decisions about how the keys are laid out, which cannot be seen by reading t
     repository itself, so if the destination of the token were left to the settings, a derived repository could write
     its own server and receive the token of whoever ran doctor.
 
-# The commands to run at fixed moments are written in [phase]
+# The `[phase]` section
 
 `harness workers add`, `harness workers remove`, `harness tasks accept` and the start of a Claude session run the commands of `[[phase.<phase>]]` in the settings.
-The keys and their defaults are not copied here; see `phase` in `section_defaults`, in [The code is the authoritative list of keys](#the-code-is-the-authoritative-list-of-keys).
+The keys and their defaults are not copied here; see `phase` in `section_defaults`, in [Keys and defaults](#keys-and-defaults).
 Here are the decisions that reading the keys does not tell. The place, the form, the reasons and the measured values are in the decision record phases of agents-harness.
 
 - There are four phases, and the default of each is no command (nothing runs).
@@ -381,10 +386,10 @@ Here are the decisions that reading the keys does not tell. The place, the form,
 - Nothing runs in a clone that has a running session. Two phases do not run in one clone at the same time. The whole output stays outside the clone, in `<state>/agents-harness/phases/<repository>/`, the newest 20.
 - Whoever writes a long cleanup command makes sure that it does not break a clone that is running. The cleanup rows of this repository (deleting `profraw`, `cargo clean -p` and `cargo build`) end with `cargo build`, because `cargo clean -p` also deletes `target/debug/harness`, and the hooks of that clone cannot start until it is built again.
 
-# The flow of the work is chosen in [tasks]
+# The `[tasks]` section
 
 The flow the Workers hand the work over in (a push to the default branch, or a pull request) and the way a pull request is merged are chosen in `[tasks]` of the settings.
-The keys and their defaults are not copied here; see `tasks` in `section_defaults`, in [the code is the authoritative list of keys](#the-code-is-the-authoritative-list-of-keys).
+The keys and their defaults are not copied here; see `tasks` in `section_defaults`, in [the code is the authoritative list of keys](#keys-and-defaults).
 What is here is what the keys do not say by themselves. Where it is, its shape, the reasons and what was measured are in the `tasks` record of agents-harness's decision records.
 
 - There are two flows. In the push flow the Worker works on the default branch and pushes to it, and the Organizer reads the pushed commits. In the PR flow the Worker works on a branch and opens a pull request whose body says `Fix #<Issue number>`, and the Organizer reviews it on the pull request and merges it.
@@ -398,7 +403,9 @@ What is here is what the keys do not say by themselves. Where it is, its shape, 
 - `push_check` (a list of strings with the program first) is the check a Worker in the PR flow runs before a push. The value used when it is not written is the commented line of the delivered settings. It is read from the settings committed at HEAD of the clone and is not written into the record of the task. When the value cannot be read, the notice says why and sends the Worker to the Organizer.
 - A session that has a role is told by the notice at the start of the session the flow of this repository and, in the PR flow, the check a Worker runs before a push. The role text says "the check the notice names" and does not copy the default value.
 
-# The display language is decided by the environment and the settings
+# Language settings
+
+## The display language
 
 The output of the harness (CLI descriptions and results, deny reasons, hook notices, and the text of doctor)
 exists in Japanese and English. The original is Japanese, and English is a translation (messages.toml in
@@ -493,7 +500,7 @@ seeds that are still versions in the previous language and reports fail.
 
 The environment is checked before the settings because the settings are shared within the repository and are
 not the place to decide the display language for each viewer. "Turning rules off with environment variables is
-not adopted" in [Behavior on / off also goes in the settings](#behavior-on--off-also-goes-in-the-settings) is a
+not adopted" in [Turning behaviour on and off](#turning-behaviour-on-and-off) is a
 rule about how rules apply, and the display language does not change how rules apply. Decisions, values, exit
 codes, and the keys and values of doctor's `--json` do not change with the language. This is the same treatment
 as reading `{role}` of `[session]` from the environment.
@@ -504,12 +511,20 @@ child processes such as git. The messages of tools outside the harness, such as 
 user's locale. The development tools in which the harness reads its own output (harness-only and check-derived)
 read doctor's `--json`, not the lines meant for people.
 
-# The language of the messages between agents is decided by the settings
+## The language of text on GitHub
+
+- `[language] github` — the language of the text written on GitHub (`ja` or `en`). It covers the titles, bodies, comments and reviews of
+  Issues and pull requests, commit messages, and Release notes. Not written, empty, or a value that is not a language gives the language
+  of the repository, and a value that is not a language fails doctor (C33). In a clone that writes it, the notice at the start of the
+  session says the value, and the subject of the commit of the automatic update at session start is in that language too. Documents stay
+  in the language of `[language] repository` even when it is written.
+
+## The language of messages between agents
 
 The messages the agents send to each other are written in the language of `[language] message` (`ja` or `en`; the default is `en`). They cover
 the messages between an Organizer and a Worker, between the Organizers of different repositories, and the bodies of assignments, reports and
 rejections. Issues, commit messages, documents, and the titles, bodies and comments of pull requests are not covered. Documents are written in the language of the repository
-(`[language] repository`). The language of the replies to the user is a separate key (→ [The language of the replies to the user is chosen per role by the settings](#the-language-of-the-replies-to-the-user-is-chosen-per-role-by-the-settings)).
+(`[language] repository`). The language of the replies to the user is a separate key (→ [The language of replies to the user](#the-language-of-replies-to-the-user)).
 
 - It is a key separate from the display language (the language of the screen and of the CLI output that the user reads), and the display language does not change. Like
   `[language] repository`, the language of the messages is not changed by the environment and is decided by the settings alone. If the environment changed it, the language
@@ -532,7 +547,7 @@ rejections. Issues, commit messages, documents, and the titles, bodies and comme
 There is no function to translate a message that arrived. The receiver reads a message in another language as it is, and when it replies, it does not match the language that arrived but writes in the
 language of the settings.
 
-# The language of the replies to the user is chosen per role by the settings
+## The language of replies to the user
 
 The replies that an Organizer and a Worker write to the user are written in the language of the key of their role, `[language] organizer_reply` or `[language] worker_reply` (`ja` or `en`).
 

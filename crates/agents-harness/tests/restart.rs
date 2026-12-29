@@ -1,6 +1,6 @@
 //! Decision table for harness restart
 //! (→ docs/decisions/restart.md#restart-は-tmux-に渡して自分を再起動しフラグは動いている-argv-を使い回す).
-//! Holds failing and passing examples in pairs (→ src/agents_harness/docs/checks.md#判定表は落ちる例と落ちない例を対で持つ).
+//! Holds failing and passing examples in pairs (→ src/agents_harness/docs/checks.md#テーブルテストは失敗する例と通る例を持つ).
 //!
 //! The pairs for the individual functions (flags, launch line, argument list passed to tmux, arguments, role, record,
 //! decision) are held by the crate's unit tests. This file checks the following.

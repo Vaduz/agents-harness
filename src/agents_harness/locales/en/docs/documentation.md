@@ -90,7 +90,10 @@ The heading part is the same text as the heading that the anchor points to. Do n
 allowed, a label naming another heading that shares words would pass.
 
 This check does not apply to labels that are not in the form `A / B`. When the heading itself contains ` / `
-(`Behavior on / off also goes in the settings`), the whole label matches the heading, so it is not checked.
+(`Turning on / off`), the whole label matches the heading, so it is not checked.
+
+Heading slugs look at the category of each character and keep `L` / `N` / `M`
+(`slugify_heading` in crates/agents-harness/src/doc/slug.rs of agents-harness).
 
 # Do not write Issue numbers; point to the decision record
 
@@ -119,7 +122,7 @@ what one Issue held, so the two have separate places.
 Each repository decides the location and the form of one entry. How the harness repository decides them is in the
 documents for developing the harness.
 
-# Keep the source of the terms in terms.md
+# Terms are defined in terms.md
 
 The words to use when more than one word can name the same thing are held by one file, terms.md, in the harness
 documents (→ [Terms and writing style / Terms](./terms.md#terms)). The role prompts and the "How to write
@@ -153,7 +156,7 @@ message of the failed check alone.
 - Write the range of choices and the reasons. The message of a check shows only the violation, such as "a table was
   used", so the range and the reasons cannot be learned from it.
 
-# Attach the measurement conditions to the behavior of external tools
+# State the measurement conditions of external tools
 
 When writing about the behavior of a tool outside this repository, such as `git` / `gh` / `bun` / Claude Code / Codex,
 attach the conditions under which it was measured.
@@ -199,7 +202,7 @@ Do not fix missing detail, wording, style, or other subjects nearby under this r
 - Do not edit files that the harness delivered (the ones `sync` overwrites); report them to the Organizer.
 - Tell the Organizer before editing a file that another task holds.
 
-# Only 6 kinds of markup are allowed
+# Allowed markup
 
 The allowed markup is headings (`#` / `##` / `###`), lists, numbered lists, inline code, code blocks, and links.
 
@@ -229,8 +232,6 @@ tokens does not apply.
 - The README.md of each directory remains a target. The table of contents and documents point to it, and its readers
   are agents.
 
-# Define symbols by Unicode category
-
 The set of symbols is defined by the Unicode general category, not by listing characters one by one. A list misses
 each new symbol.
 
@@ -244,10 +245,7 @@ Characters whose category is `So` (other symbol) are rejected, and what `So` doe
   They are also added as ranges.
 - `U+FE0F` (variation selector-16) is `Mn`, so it is named and rejected (`VARIATION_SELECTOR_16` in the same file).
 
-Heading slugs also look at the category of each character and keep `L` / `N` / `M`
-(`slugify_heading` in crates/agents-harness/src/doc/slug.rs of agents-harness).
-
-# There are 4 document checks
+# The document checks
 
 The four have different roles.
 
@@ -256,7 +254,7 @@ The four have different roles.
 - `harness markup` (crates/agents-harness/src/doc/check_markup.rs, also of agents-harness): markup. It blocks a commit.
 - `harness terms` (crates/agents-harness/src/doc/check_terms.rs, also of agents-harness): old terms. It blocks a commit.
   The list of words is the source of the terms
-  (→ [Keep the source of the terms in terms.md](./documentation.md#keep-the-source-of-the-terms-in-termsmd)).
+  (→ [Terms are defined in terms.md](./documentation.md#terms-are-defined-in-termsmd)).
 - `harness claims` (crates/agents-harness/src/doc/doc_claims.rs, also of agents-harness): periodic review. Only the
   identifier side blocks a commit.
 
@@ -303,7 +301,7 @@ For the harness documents, `roots` in `[docs]` of the harness repository's setti
 checks the coverage of the table of contents. The default `roots` points to the derived repository's own documents and
 does not include the harness documents.
 
-# Matching is exact by default
+# Path references must match exactly
 
 A file path inside backquotes is matched exactly, relative to the repository root. With suffix matching, which file is
 meant is not determined. Suffix matching can be turned on with `[docs] allow_suffix_match`, which is false by default.
@@ -331,7 +329,7 @@ repository remains, the reader looks for it in their own repository and does not
 The check applies only to comments. The convention does not apply to displayed strings such as deny messages
 (→ [hooks.md / Do not write repository-specific values back into deny messages](./hooks.md#do-not-write-repository-specific-values-back-into-deny-messages)).
 
-# Of the periodic review, only identifiers block a commit
+# Only identifiers block a commit in the periodic review
 
 The periodic review (`harness claims`) reports two things that differ in nature. Only the identifier side blocks a
 commit.
@@ -354,7 +352,7 @@ There are two ways to exclude a file, and they exclude different ranges.
 
 Blocking is the default, and `--no-gate` is added when it should not block. With a form that blocks only when a flag
 is added, a forgotten flag means the check does not work
-(→ [The approach to checks / Whether to block](./checks.md#whether-to-block)).
+(→ [doctor and checks / When a check blocks a commit](./checks.md#when-a-check-blocks-a-commit)).
 
 `--json` is read by machines, so findings leave the exit code at 0, and it reports on stderr that it does not block. A named file that cannot be read ends it with 1.
 
@@ -401,7 +399,7 @@ A file with a translation has Japanese as the original and English as the transl
 
 A derived repository receives the translation in the language of `[language] repository` in the settings if there is
 one, and the original otherwise
-(→ [Filling in the settings / The display language is decided by the environment and the settings](./configuration.md#the-display-language-is-decided-by-the-environment-and-the-settings)).
+(→ [Settings / The display language](./configuration.md#the-display-language)).
 
 The comments that are not translated are those of the bootstrap (its comments are in English, and its messages have
 both languages) and of the wiring, which has none.
@@ -453,7 +451,7 @@ heading order, the slugs of the original and the translation and the hashes of t
 
 `translations --check` (the docs lane of the harness's own checks, which also runs for commits of documents only) stops
 a commit in the following cases. On a list that does not block, an old translation would go unnoticed
-(→ [The approach to checks / A non-blocking list has no automatic reader](./checks.md#a-non-blocking-list-has-no-automatic-reader)).
+(→ [doctor and checks / When to read the lists that do not block](./checks.md#when-to-read-the-lists-that-do-not-block)).
 
 - A section of the original or the translation differs from the table.
 - The order of headings does not match.

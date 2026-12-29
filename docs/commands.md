@@ -233,7 +233,7 @@ config — ハーネスの設定ファイルの値を読み書きする
   行を特定できない書き方（インライン表など）、設定ファイルが無い（get は既定値を表示する）、対話なのにターミナルでない。
 - 2: 引数の誤り。
 
-詳しくは、src/agents_harness/docs/configuration.md#設定は-1-ファイル を参照。
+詳しくは、src/agents_harness/docs/configuration.md#設定ファイル を参照。
 ```
 
 ### template
@@ -413,7 +413,7 @@ commit の前に、設定ファイルに書いたコマンド（ステップ）�
     1  失敗したステップがある
     2  引数の誤り（知らないフラグ、モードでない引数、2 つ目のモード、ハーネスのリポジトリ以外での --harness）
 
-詳しくは src/agents_harness/docs/checks.md#commit-前の検査は言語を知らない を参照。
+詳しくは src/agents_harness/docs/checks.md#commit-前のチェック を参照。
 ```
 
 ### doctor
@@ -464,7 +464,7 @@ harness の実行ファイルだけで動き、Node・bun・Python は要らな�
     1  defect か partial の項目がある
     2  引数の誤り（知らないフラグ、余分な引数、H に無い id）、または CI で --with-ai を付けた
 
-詳しくは src/agents_harness/docs/checks.md#欄の値と項目の状態 を参照。
+詳しくは src/agents_harness/docs/checks.md#doctor-の観点と項目の状態 を参照。
 ```
 
 ### guard-cases
@@ -813,7 +813,7 @@ docs — 文書に書いたパス・リンク・見出しが実在するかを�
     1  問題がある
     2  知らないフラグ
 
-詳しくは src/agents_harness/docs/documentation.md#文書の検査は-4-本 を参照。
+詳しくは src/agents_harness/docs/documentation.md#文書のチェック を参照。
 ```
 
 ### markup
@@ -845,7 +845,7 @@ markup — 文書の Markdown 記法をチェックする
     1  問題がある、または指定したファイルを読み取れない
     2  知らないフラグ
 
-詳しくは src/agents_harness/docs/documentation.md#使ってよい記法は-6-つ を参照。
+詳しくは src/agents_harness/docs/documentation.md#使ってよい記法 を参照。
 ```
 
 ### terms
@@ -881,7 +881,7 @@ terms — 文書に古い用語が無いかをチェックする
     1  問題がある、または指定したファイルを読み取れない
     2  知らないフラグ、または --staged とファイル名の同時指定
 
-詳しくは src/agents_harness/docs/documentation.md#用語の正本は-termsmd-に置く を参照。
+詳しくは src/agents_harness/docs/documentation.md#用語の定義は-termsmd-に置く を参照。
 ```
 
 ### claims
@@ -908,7 +908,7 @@ claims — 文書の、ソースに無い識別子と数えられる主張を一
     1  宣言の無い識別子がある、または指定したファイルを読み取れない（--no-gate と --json でも）
     2  知らないフラグ
 
-詳しくは src/agents_harness/docs/documentation.md#定期精査のうち-commit-を止めるのは識別子だけ を参照。
+詳しくは src/agents_harness/docs/documentation.md#定期精査で-commit-を止めるのは識別子だけ を参照。
 ```
 
 ### drift
@@ -935,7 +935,7 @@ drift — 参照するコードだけが変わった回数の多い順に、文�
     0  出力した（該当する節が無いときも）、または [docs] enabled = false
     2  知らないフラグ、余分な引数
 
-詳しくは src/agents_harness/docs/documentation.md#定期精査のうち-commit-を止めるのは識別子だけ を参照。
+詳しくは src/agents_harness/docs/documentation.md#定期精査で-commit-を止めるのは識別子だけ を参照。
 ```
 
 ### doc-search
@@ -1445,7 +1445,7 @@ import:
     1  読めない、当たるセッションが 1 つでない、または設定が許さない
     2  引数の誤り
 
-詳しくは src/agents_harness/docs/configuration.md#ふるまいのオン--オフも設定に出す を参照。
+詳しくは src/agents_harness/docs/configuration.md#recall-の節 を参照。
 ```
 
 ### phases
@@ -1488,7 +1488,7 @@ phases — 設定に書いた、決まった時点で実行するコマンドを
     1  設定に誤りがある、または読めない
     2  引数の誤り
 
-詳しくは src/agents_harness/docs/configuration.md#決まった時点で回すコマンドは-phase-に書く を参照。
+詳しくは src/agents_harness/docs/configuration.md#phase-の節 を参照。
 ```
 
 ### schedule
@@ -1532,7 +1532,7 @@ schedule — 決まった時刻に Organizer に送る依頼を表示して承�
     1  止めた、または設定に誤りがある
     2  引数の誤り
 
-詳しくは src/agents_harness/docs/configuration.md#dashboard-の設定は-watch-の節に書く を参照。
+詳しくは src/agents_harness/docs/configuration.md#watch-の節 を参照。
 ```
 
 ### stats

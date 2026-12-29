@@ -30,7 +30,7 @@
     派生リポジトリへは届けない。検証の実装は Rust で手で書き、判定表が Schema の必須のキーと実装が合うことを見る。
   - `src/agents_harness/locales/` — 訳。出力の文面の訳（messages.toml と help.toml）は実行ファイルが同梱して読むだけで、
     派生リポジトリへは届けない（→
-    [設定を埋める / 表示の言語は環境と設定で決める](./configuration.md#表示の言語は環境と設定で決める)）。届けるファイルの
+    [設定 / 表示の言語](./configuration.md#表示の言語)）。届けるファイルの
     訳（文書・役割文・skill・package.fragment.json）と、その節の対応表 sections.toml も置き、訳は設定の言語がその言語の clone で
     原文の代わりに届く（→ [文書の書き方 / 訳は原文の節と対で持つ](./documentation.md#訳は原文の節と対で持つ)）。
   - 台帳 — 機能の登録簿（`src/agents_harness/harness-features.toml`）と、派生リポジトリへ届けるファイルの一覧
@@ -46,7 +46,7 @@
 - `docs/` — ハーネスのリポジトリ自身の文書。ユーザ向けの文書と、開発の手順、package 化の設計、決定の記録
   （`docs/decisions/`）、ADR（`docs/adr/`）を置く。派生リポジトリへは届けない。
 - `.config/` — 設定の置き場。`.config/agent-harness.toml` が hook と検査器の固有値の正本（→
-  [設定は 1 ファイル](./configuration.md#設定は-1-ファイル)）。
+  [設定ファイル](./configuration.md#設定ファイル)）。
 - `.agents/`・`.claude/`・`.codex` — ホストが決まった場所から読む入口（→ [ホストごとの入口](#ホストごとの入口)）。
 - `.github/` — ハーネスのリポジトリ自身の workflow（Release の資産を展開して macOS で起動を確認する）。`.github/README.md` は作らない。
   GitHub はリポジトリの README を `.github/` → ルート → `docs/` の順に探すので、置くとルートの
@@ -87,7 +87,7 @@
   写しは書き換えも削除もせず、一覧に出す（理由は agents-harness の docs/decisions/sync.md の「外した seed の写しは手を入れていなければ消す」）。
   seed の訳は `src/agents_harness/locales/<言語>/template/` に同じ名前で置き、設定の `[language] repository` の言語の訳が
   在ればその訳を当てる（言語を替えたときの扱いは
-  [設定を埋める / 表示の言語は環境と設定で決める](./configuration.md#表示の言語は環境と設定で決める)）。
+  [設定 / 表示の言語](./configuration.md#表示の言語)）。
 - ファイルの一部だけ混ぜるもの — harness-delivery.toml の `[[merge]]` に、ファイルとハーネスが持つキーを挙げる
   （`.claude/settings.json` の `hooks` や `env`）。挙げていないキーは派生リポジトリの持ち物。
 
@@ -302,7 +302,7 @@ package の中の実体への symlink（mise 2026.8.10 が symlink 越しに読�
   項目は一部実装がある（`partial`）で終了コード 1 になる（→ [言語ガード / 道具が無いマシンで赤くしない](./languages.md#道具が無いマシンで赤くしない)）。
 
 外の道具のふるまいなので、測った条件を添える（→
-[文書の書き方 / 外の道具のふるまいは測った条件を添える](./documentation.md#外の道具のふるまいは測った条件を添える)）。
+[文書の書き方 / 外部ツールのふるまいには測定の条件を書く](./documentation.md#外部ツールのふるまいには測定の条件を書く)）。
 次は mise 2026.8.10・2026-09-21 の実測。
 
 - `.config/mise.toml` と conf.d の両方に道具を書くと、`mise config ls` に両方のファイルが並び、
@@ -334,7 +334,7 @@ package の中の実体への symlink（mise 2026.8.10 が symlink 越しに読�
 `[git.pre_commit] steps` の例が派生リポジトリで詰まる形のまま残っていた。
 `harness check-derived` が `docs/harness/overview.md` のコードブロックを読み取り、組んだ派生の 1 回目で届けた hook を
 使って実際に commit するところまで機械で見る（手元で回す。→
-[検査の考え方 / 止めるかどうか](./checks.md#止めるかどうか)）。
+[点検とチェック / commit を止める条件](./checks.md#commit-を止める条件)）。
 
 # ホストごとの入口
 
@@ -368,7 +368,7 @@ Claude Code 2.1.278 と codex-cli 0.155.1 で、Claude 側の入口（`.claude/`
 Claude Code 2.1.283 と codex-cli 0.157.0 で両方の側を測り直した（この節の末尾）。Codex の hook は、
 2026-09-27 にユーザが信頼を与えた clone で測った（同じく末尾）。
 どちらもこのリポジトリの commit と無関係に変わるので、食い違ったら測り直すこと（→
-[文書の書き方 / 外の道具のふるまいは測った条件を添える](./documentation.md#外の道具のふるまいは測った条件を添える)）。
+[文書の書き方 / 外部ツールのふるまいには測定の条件を書く](./documentation.md#外部ツールのふるまいには測定の条件を書く)）。
 
 `.claude` 自体を symlink にしてはいけない。Claude Code 本体が、プロジェクト設定の
 書き込みだけを親ディレクトリの `O_NOFOLLOW` かつ `O_DIRECTORY` で開いて拒否する（`ENOTDIR`）。
@@ -376,7 +376,7 @@ Claude Code 2.1.283 と codex-cli 0.157.0 で両方の側を測り直した（�
 失敗する。止まるのは permission の保存だけではない。resume 用ファイルの書き出しなど、
 同じ判定を通る書き込みが他にもある。いくつあるかは確認していない。元の観測に
 Claude Code のバージョンが残っておらず、測り直していないため
-（→ [文書の書き方 / 外の道具のふるまいは測った条件を添える](./documentation.md#外の道具のふるまいは測った条件を添える)）。
+（→ [文書の書き方 / 外部ツールのふるまいには測定の条件を書く](./documentation.md#外部ツールのふるまいには測定の条件を書く)）。
 
 個人設定は追跡しない。`.claude/settings.local.json` は環境ごとに違うので `.gitignore` に入れる。
 
@@ -400,7 +400,7 @@ Claude Code のバージョンが残っておらず、測り直していない�
 の "When AGENTS.md support is unavailable" と "When Claude Code reads AGENTS.md"）を
 2026-09-19 に読んだもので、手元では測っていない。後者は Claude Code 2.1.278 で
 2026-09-21 に確認した（→
-[文書の書き方 / 外の道具のふるまいは測った条件を添える](./documentation.md#外の道具のふるまいは測った条件を添える)）。
+[文書の書き方 / 外部ツールのふるまいには測定の条件を書く](./documentation.md#外部ツールのふるまいには測定の条件を書く)）。
 
 2026-09-26 の実測。ソースを `.agents/` の外へ移したときにホストが読むかを確認した。条件は
 Claude Code 2.1.283・codex-cli 0.157.0・Linux（WSL2）、このリポジトリの clone（HEAD c7508ef）。

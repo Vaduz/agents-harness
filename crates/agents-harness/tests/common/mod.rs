@@ -56,7 +56,7 @@ pub const CONF_D: &str = ".config/mise/conf.d/agents-harness.toml";
 pub const HARNESS_MARKER: &str = "crates/agents-harness/Cargo.toml";
 pub const INSTALLS_NAME: &str = "github-vaduz-agents-harness";
 /// Display language of the executables the decision tables launch (→
-/// src/agents_harness/docs/configuration.md#表示の言語は環境と設定で決める). The decision tables compare Japanese text, so when
+/// src/agents_harness/docs/configuration.md#表示の言語). The decision tables compare Japanese text, so when
 /// launching an executable (including through the bootstrap sh) this variable sets `LANG_JA` so that the developer's
 /// `LANG` and `LC_ALL` have no effect. On paths that use `env_clear`, it is passed afterwards but before the
 /// environment the caller passes (so a decision table that looks at English text can override it).

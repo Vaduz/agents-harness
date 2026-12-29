@@ -7,7 +7,7 @@
 //! no network). The classification of how each file is handled in full (the cases run with a temporary ledger and
 //! temporary seeds) is held by the unit decision table in `src/agents/template/plan/`, and this file looks at the
 //! path through the executable. It holds failing and passing examples in pairs
-//! (→ src/agents_harness/docs/checks.md#判定表は落ちる例と落ちない例を対で持つ).
+//! (→ src/agents_harness/docs/checks.md#テーブルテストは失敗する例と通る例を持つ).
 //!
 //! - Empty clone: `--check` writes not a single byte (it looks inside `.git` too); applying places every unit except the
 //!   node-conditional unit and creates the record. The second run writes nothing. Placing package.json makes the

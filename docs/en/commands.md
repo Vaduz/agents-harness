@@ -233,7 +233,7 @@ Exit codes:
   a form whose line cannot be identified (an inline table and the like), no settings file (get shows the default), or the questions without a terminal.
 - 2: wrong arguments.
 
-For the details, see src/agents_harness/locales/en/docs/configuration.md#one-settings-file.
+For the details, see src/agents_harness/locales/en/docs/configuration.md#the-settings-file.
 ```
 
 ### template
@@ -413,7 +413,7 @@ Exit codes:
     1  a step failed
     2  wrong arguments (an unknown flag, an argument that is no mode, a second mode, or --harness outside the harness repository)
 
-For details, see src/agents_harness/locales/en/docs/checks.md#the-checks-before-a-commit-do-not-know-languages.
+For details, see src/agents_harness/locales/en/docs/checks.md#checks-before-a-commit.
 ```
 
 ### doctor
@@ -464,7 +464,7 @@ Exit codes:
     1  an item is defect or partial
     2  wrong arguments (an unknown flag, a surplus argument, or an id that is not an H item), or --with-ai in CI
 
-For details, see src/agents_harness/locales/en/docs/checks.md#the-values-of-the-cells-and-the-states-of-the-items.
+For details, see src/agents_harness/locales/en/docs/checks.md#aspects-and-item-states-of-doctor.
 ```
 
 ### guard-cases
@@ -816,7 +816,7 @@ Exit codes:
     1  there are problems
     2  unknown flag
 
-For details, see src/agents_harness/locales/en/docs/documentation.md#there-are-4-document-checks.
+For details, see src/agents_harness/locales/en/docs/documentation.md#the-document-checks.
 ```
 
 ### markup
@@ -848,7 +848,7 @@ Exit codes:
     1  there are problems, or a given file cannot be read
     2  unknown flag
 
-For details, see src/agents_harness/locales/en/docs/documentation.md#only-6-kinds-of-markup-are-allowed.
+For details, see src/agents_harness/locales/en/docs/documentation.md#allowed-markup.
 ```
 
 ### terms
@@ -884,7 +884,7 @@ Exit codes:
     1  there are problems, or a given file cannot be read
     2  unknown flag, or --staged together with file names
 
-For details, see src/agents_harness/locales/en/docs/documentation.md#keep-the-source-of-the-terms-in-termsmd.
+For details, see src/agents_harness/locales/en/docs/documentation.md#terms-are-defined-in-termsmd.
 ```
 
 ### claims
@@ -911,7 +911,7 @@ Exit codes:
     1  there is an undeclared identifier, or a given file cannot be read (also with --no-gate and --json)
     2  unknown flag
 
-For details, see src/agents_harness/locales/en/docs/documentation.md#of-the-periodic-review-only-identifiers-block-a-commit.
+For details, see src/agents_harness/locales/en/docs/documentation.md#only-identifiers-block-a-commit-in-the-periodic-review.
 ```
 
 ### drift
@@ -938,7 +938,7 @@ Exit codes:
     0  printed (also when no section matched), or [docs] enabled = false
     2  unknown flag, surplus argument
 
-For details, see src/agents_harness/locales/en/docs/documentation.md#of-the-periodic-review-only-identifiers-block-a-commit.
+For details, see src/agents_harness/locales/en/docs/documentation.md#only-identifiers-block-a-commit-in-the-periodic-review.
 ```
 
 ### doc-search
@@ -1448,7 +1448,7 @@ Exit codes:
     1  cannot read, the sessions that match are not exactly one, or the settings do not allow it
     2  a mistake in the arguments
 
-For details, see src/agents_harness/locales/en/docs/configuration.md#behavior-on--off-also-goes-in-the-settings.
+For details, see src/agents_harness/locales/en/docs/configuration.md#the-recall-section.
 ```
 
 ### phases
@@ -1491,7 +1491,7 @@ Exit codes:
     1  the settings have a mistake or cannot be read
     2  a mistake in the arguments
 
-For details, see src/agents_harness/locales/en/docs/configuration.md#the-commands-to-run-at-fixed-moments-are-written-in-phase.
+For details, see src/agents_harness/locales/en/docs/configuration.md#the-phase-section.
 ```
 
 ### schedule
@@ -1535,7 +1535,7 @@ Exit codes:
     1  stopped, or the settings have a mistake
     2  a mistake in the arguments
 
-For details, see src/agents_harness/locales/en/docs/configuration.md#the-settings-of-the-dashboard-are-written-in-the-watch-section.
+For details, see src/agents_harness/locales/en/docs/configuration.md#the-watch-section.
 ```
 
 ### stats

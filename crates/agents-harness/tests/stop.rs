@@ -1,5 +1,5 @@
 //! The decision table of `harness stop`: failing and passing examples in pairs
-//! (→ src/agents_harness/docs/checks.md#判定表は落ちる例と落ちない例を対で持つ).
+//! (→ src/agents_harness/docs/checks.md#テーブルテストは失敗する例と通る例を持つ).
 //!
 //! The keys and the waits are covered by the crate's unit tests against a scripted tmux. Here, in a temporary directory, a throwaway tmux server (a separate socket via `-S`) runs an Organizer clone with its origin,
 //! a Worker clone, and mock agents named `claude` (a script that leaves on `Ctrl-C`; the Organizer's mock also runs the commands put in `cmd`, so that `harness stop` can be typed from inside its pane; a stubborn one

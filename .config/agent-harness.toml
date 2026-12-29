@@ -416,7 +416,7 @@ timeout_seconds = 900
 # The existence check of document link targets (`harness docs`).
 # The values needed for checking this repository's own documents are uncommented (→ docs/decisions/config.md#ハーネス自身の検査の値は自身の設定の-docs-に置き派生へ届けない).
 # This file is not copied to derived repositories, so the values of the harness's self-checks may be placed here
-# (→ src/agents_harness/docs/checks.md#ハーネス自身の検査は配る設定に置かない).
+# (→ src/agents_harness/docs/checks.md#git-のフックと-steps).
 [docs]
 # enabled = true
 # The file that holds the table of contents.
@@ -563,7 +563,7 @@ count_units = ["つ", "本", "種", "系統", "群"]
 # Names written by the skills copied only the first time (those under .agents/skills/ that became owned by this
 # repository) are declared here. The declarations of the harness take effect only inside the files owned by the
 # harness, and once copied, the skills belong to this repository
-# (→ src/agents_harness/docs/checks.md#ハーネス自身の検査は配る設定に置かない).
+# (→ src/agents_harness/docs/checks.md#git-のフックと-steps).
 # In a clone that received an old version, the following 4 may apply.
 # e.g.: "Fixes" = "GitHub's auto-close keyword. The fix-issue skill names it as not to be used"
 # e.g.: "Closes" = "same as above"

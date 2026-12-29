@@ -21,12 +21,12 @@ pub const ITEMS: &[Item] = &[
     (
         "T02",
         |lang| msg_in!(lang, "doctor.item.t02", "設定ファイル（TOML）の読み込み"),
-        "src/agents_harness/docs/configuration.md#キーの一覧はコードが正本",
+        "src/agents_harness/docs/configuration.md#キーと既定値",
     ),
     (
         "T03",
         |lang| msg_in!(lang, "doctor.item.t03", "doctor 自身の整合性"),
-        "src/agents_harness/docs/checks.md#欄の値と項目の状態",
+        "src/agents_harness/docs/checks.md#doctor-の観点と項目の状態",
     ),
     (
         "T04",
@@ -41,12 +41,12 @@ pub const ITEMS: &[Item] = &[
     (
         "T06",
         |lang| msg_in!(lang, "doctor.item.t06", "文書の記法"),
-        "src/agents_harness/docs/documentation.md#使ってよい記法は-6-つ",
+        "src/agents_harness/docs/documentation.md#使ってよい記法",
     ),
     (
         "T07",
         |lang| msg_in!(lang, "doctor.item.t07", "文書の定期精査（指摘があっても失敗にしない）"),
-        "src/agents_harness/docs/documentation.md#定期精査のうち-commit-を止めるのは識別子だけ",
+        "src/agents_harness/docs/documentation.md#定期精査で-commit-を止めるのは識別子だけ",
     ),
     (
         "T08",
@@ -56,7 +56,7 @@ pub const ITEMS: &[Item] = &[
     (
         "T09",
         |lang| msg_in!(lang, "doctor.item.t09", "配布する設定ファイルのコメントにある既定値"),
-        "src/agents_harness/docs/configuration.md#配る設定は全行コメントで既定値を見せる",
+        "src/agents_harness/docs/configuration.md#配布する設定のテンプレート",
     ),
     (
         "T10",
@@ -93,7 +93,7 @@ pub const ITEMS: &[Item] = &[
                 "エージェント CLI（claude・codex）のバージョンの遅れ（最新の Release との差）"
             )
         },
-        "src/agents_harness/docs/configuration.md#dashboard-の設定は-watch-の節に書く",
+        "src/agents_harness/docs/configuration.md#watch-の節",
     ),
     (
         "T16",
@@ -120,7 +120,7 @@ pub const ITEMS: &[Item] = &[
     (
         "T18",
         |lang| msg_in!(lang, "doctor.item.t18", "ホストの記録の形式をハーネスが読み取れるか"),
-        "src/agents_harness/docs/documentation.md#外の道具のふるまいは測った条件を添える",
+        "src/agents_harness/docs/documentation.md#外部ツールのふるまいには測定の条件を書く",
     ),
     (
         "C12",
@@ -131,12 +131,12 @@ pub const ITEMS: &[Item] = &[
                 "commit 前のチェック（harness check と実行計画）"
             )
         },
-        "src/agents_harness/docs/checks.md#commit-前の検査は言語を知らない",
+        "src/agents_harness/docs/checks.md#commit-前のチェック",
     ),
     (
         "C13",
         |lang| msg_in!(lang, "doctor.item.c13", "commit 前のチェックの実行計画の内容"),
-        "src/agents_harness/docs/configuration.md#セッションと-commit-前の検査",
+        "src/agents_harness/docs/configuration.md#gitpre_commit-の節",
     ),
     (
         "C16",
@@ -161,12 +161,12 @@ pub const ITEMS: &[Item] = &[
     (
         "C21",
         |lang| msg_in!(lang, "doctor.item.c21", "文書のパス・アンカー・登録漏れ"),
-        "src/agents_harness/docs/documentation.md#文書の検査は-4-本",
+        "src/agents_harness/docs/documentation.md#文書のチェック",
     ),
     (
         "C23",
         |lang| msg_in!(lang, "doctor.item.c23", "ADR の検出と採番"),
-        "src/agents_harness/docs/documentation.md#文書の検査は-4-本",
+        "src/agents_harness/docs/documentation.md#文書のチェック",
     ),
     (
         "C24",
@@ -181,7 +181,7 @@ pub const ITEMS: &[Item] = &[
     (
         "C30",
         |lang| msg_in!(lang, "doctor.item.c30", "チェックの結果と所要時間のログ"),
-        "src/agents_harness/docs/checks.md#commit-前の検査は言語を知らない",
+        "src/agents_harness/docs/checks.md#実行中と失敗の出力",
     ),
     (
         "C31",
@@ -196,7 +196,7 @@ pub const ITEMS: &[Item] = &[
     (
         "C33",
         |lang| msg_in!(lang, "doctor.item.c33", "表示の言語と設定の言語"),
-        "src/agents_harness/docs/configuration.md#表示の言語は環境と設定で決める",
+        "src/agents_harness/docs/configuration.md#表示の言語",
     ),
     (
         "C34",
@@ -217,7 +217,7 @@ pub const ITEMS: &[Item] = &[
                 "リポジトリの Dependabot alerts と security updates"
             )
         },
-        "src/agents_harness/docs/configuration.md#言語と-github-と文書",
+        "src/agents_harness/docs/configuration.md#github-と-node-の節",
     ),
     (
         "GH-token",
@@ -228,7 +228,7 @@ pub const ITEMS: &[Item] = &[
                 "CI でハーネスを導入するステップの token（MISE_GITHUB_TOKEN）"
             )
         },
-        "src/agents_harness/docs/configuration.md#言語と-github-と文書",
+        "src/agents_harness/docs/configuration.md#github-と-node-の節",
     ),
     (
         "C01",
@@ -263,7 +263,7 @@ pub const ITEMS: &[Item] = &[
     (
         "C06",
         |lang| msg_in!(lang, "doctor.item.c06", "コストがかかる操作と公開する操作の制限"),
-        "src/agents_harness/docs/configuration.md#止める側と止めない側",
+        "src/agents_harness/docs/configuration.md#guard-と-advisory-の節",
     ),
     (
         "C07",
@@ -273,12 +273,12 @@ pub const ITEMS: &[Item] = &[
     (
         "C08",
         |lang| msg_in!(lang, "doctor.item.c08", "自動整形の設定"),
-        "src/agents_harness/docs/configuration.md#止める側と止めない側",
+        "src/agents_harness/docs/configuration.md#guard-と-advisory-の節",
     ),
     (
         "C09",
         |lang| msg_in!(lang, "doctor.item.c09", "セッションごとの編集の記録"),
-        "src/agents_harness/docs/configuration.md#止める側と止めない側",
+        "src/agents_harness/docs/configuration.md#guard-と-advisory-の節",
     ),
     (
         "C10",
@@ -289,7 +289,7 @@ pub const ITEMS: &[Item] = &[
                 "終了時に自分が編集したファイルだけをチェックする"
             )
         },
-        "src/agents_harness/docs/configuration.md#止める側と止めない側",
+        "src/agents_harness/docs/configuration.md#guard-と-advisory-の節",
     ),
     (
         "C11",
@@ -305,7 +305,7 @@ pub const ITEMS: &[Item] = &[
                 "Claude Code が .env の読み取り拒否を守る（--with-ai）"
             )
         },
-        "src/agents_harness/docs/checks.md#ホストを動かして確認する項目は---with-ai-を付けたときだけ回す",
+        "src/agents_harness/docs/checks.md#ai-を呼ぶ項目",
     ),
     (
         "H02",
@@ -316,12 +316,12 @@ pub const ITEMS: &[Item] = &[
                 "Claude Code が次の指示の候補を出さない（--with-ai）"
             )
         },
-        "src/agents_harness/docs/checks.md#ホストを動かして確認する項目は---with-ai-を付けたときだけ回す",
+        "src/agents_harness/docs/checks.md#ai-を呼ぶ項目",
     ),
     (
         "H03",
         |lang| msg_in!(lang, "doctor.item.h03", "Codex が AGENTS.md を読む（--with-ai）"),
-        "src/agents_harness/docs/checks.md#ホストを動かして確認する項目は---with-ai-を付けたときだけ回す",
+        "src/agents_harness/docs/checks.md#ai-を呼ぶ項目",
     ),
     (
         "H04",
@@ -332,7 +332,7 @@ pub const ITEMS: &[Item] = &[
                 "Claude Code が guard を呼び出し、判定に従う（--with-ai）"
             )
         },
-        "src/agents_harness/docs/checks.md#ホストを動かして確認する項目は---with-ai-を付けたときだけ回す",
+        "src/agents_harness/docs/checks.md#ai-を呼ぶ項目",
     ),
 ];
 

@@ -64,8 +64,8 @@ fn japanese_texts_lead_to_the_section() {
     assert_tied(
         "",
         "文書の定期精査",
-        "止めない一覧には、自動の読み手が居ない",
-        "止めない一覧には自動の読み手が居ない",
+        "commit を止めない一覧を読む時点",
+        "commit-を止めない一覧を読む時点",
         &[
             "skills/fix-issue/SKILL.md",
             "template/.agents/skills/fix-issue/SKILL.md.seed",
@@ -78,8 +78,8 @@ fn english_texts_lead_to_the_section() {
     assert_tied(
         "locales/en/",
         "the periodic review of documents",
-        "A non-blocking list has no automatic reader",
-        "a-non-blocking-list-has-no-automatic-reader",
+        "When to read the lists that do not block",
+        "when-to-read-the-lists-that-do-not-block",
         &["locales/en/template/.agents/skills/fix-issue/SKILL.md.seed"],
     );
 }

@@ -1,9 +1,9 @@
-# 設定を埋める
+# 設定
 
 リポジトリ固有の値の入れ方の正本。テンプレートから作った直後は固有の値が全部空になっている。
 空のままでも壊れないが、その値を使う規則は当たらない。
 
-# 設定は 1 ファイル
+# 設定ファイル
 
 固有の値は `.config/agent-harness.toml` だけにある。読む場所も 1 か所
 （agents-harness の crates/agents-harness/src/config/mod.rs）で、読むのは対象リポジトリのルートの下の設定ファイル。
@@ -26,7 +26,7 @@
 無い・壊れているときは、既定値で動いて 1 行だけ知らせる。
 deny はしない。設定を消せば規則が緩む形にしない。
 
-# キーの一覧はコードが正本
+# キーと既定値
 
 `.config/agent-harness.toml` に書けるキーと、書かなかったときの値は、agents-harness の
 crates/agents-harness/src/config/defaults.rs の `section_defaults` が正本。キーの意味もそこに書いてある。
@@ -43,6 +43,8 @@ TOML にあって既定に無いキーは「知らないキー」として点検
 
 型は既定値の型へ戻す（配列 → 並び（`List`）か集合（`Set`）、表 → 表（`Table`）、数 → 整数か小数）。TOML の配列には
 並びと集合の区別が無いので、戻す 1 か所を読み手に置く（agents-harness の crates/agents-harness/src/config/coerce.rs）。
+
+# 設定の編集
 
 埋めるには、ファイルを手で編集するか、`harness config` を使う。`harness config`（引数なし）は端末で、導入のときに人がよく決めるキーだけを、
 今の値・既定値・意味を添えて 1 つずつ聞く。聞くキーはコード（agents-harness の crates/agents-harness/src/configure/keys.rs の `ASKED`）の
@@ -61,13 +63,13 @@ TOML にあって既定に無いキーは「知らないキー」として点検
 
 埋めたら `harness doctor` で確認する。
 
-# 配る設定は全行コメントで既定値を見せる
+# 配布する設定のテンプレート
 
 `.config/agent-harness.toml` はユーザが書くファイル。init が置くのは雛形で、全行が
 コメントになっている。各キーは `# key = <既定値>` の 1 行を持ち、コメントを外すとその値で
 挙動が変わる。
 
-- 既定値の正本はコード（→ [キーの一覧はコードが正本](#キーの一覧はコードが正本)）。配るファイルは
+- 既定値の正本はコード（→ [キーと既定値](#キーと既定値)）。配るファイルは
   同じ値をコメントで見せるだけで、値の出どころではない。
 - コメントのままの行がコードの既定値と一致していることは点検が見る。ずれていると「コメントを
   外しただけで挙動が変わる」ことになり、雛形が嘘をつく。
@@ -77,7 +79,7 @@ TOML にあって既定に無いキーは「知らないキー」として点検
   設定の seed（`harness template apply` が当てる中身）は、seed の文書（`docs/harness/overview.md` など）が名指しする名前を、
   表に実際の値で宣言して持つ。当てた直後に文書の検査が seed の文書で落ちないようにするため。
 - ハーネスのリポジトリ自身の検査に要る値はこのファイルに置かない（→
-  [検査の考え方 / ハーネス自身の検査は配る設定に置かない](./checks.md#ハーネス自身の検査は配る設定に置かない)）。
+  [点検とチェック / git のフックと steps](./checks.md#git-のフックと-steps)）。
 - 雛形で有効な行は `[language]` の `repository` の 1 行だけで、init はこの行を有効にして、リポジトリの
   言語を書く。設定の seed もこの行を有効にして持つ。リポジトリの言語は作ったときに決める値で、ハーネスの既定の言語が変わっても、
   作った clone の文書と seed の言語を変えないため。
@@ -91,7 +93,7 @@ TOML にあって既定に無いキーは「知らないキー」として点検
 上書きできなくなり、ユーザが書いた値と配った値の区別も付かない。空のファイルを配る形も
 採らない。何が書けるのかを知るためにコードを読ませることになる。
 
-# 止める側と止めない側
+# `[guard]` と `[advisory]` の節
 
 - `[guard]` — 止める側。有料・不可逆なコマンド、上限フラグ、捨ててはいけないパスなど。
   空のままでも汎用の規則は効く（→
@@ -101,7 +103,7 @@ TOML にあって既定に無いキーは「知らないキー」として点検
 
 表を分けてあるのは、どちらか一方だけを別のリポジトリへ持っていけるようにするため。
 
-# ふるまいのオン / オフも設定に出す
+# ふるまいのオンとオフ
 
 移植先によって変えたいのは値だけではない。セッション名を付けてほしくない、`git commit` に
 pathspec を要求しない、commit 前の検査を入れない、GitHub を使っていない。
@@ -123,6 +125,8 @@ pathspec を要求しない、commit 前の検査を入れない、GitHub を使
 入り、更新のたびにマージが要る。既定をオフにして要るものだけ入れてもらう形も採らない。
 事故を止める規則は、黙って効いている状態が既定であるべき。
 
+# `[recall]` の節
+
 発言の保管（`[recall]`）は、既定で on にする。キーは `enabled` と `keep_days` の 2 つで、書かなければ、hook がセッションの発言を保管する。
 
 - 保管するのは、人とエージェントの発言の本文と、エージェントが打ったコマンド（Bash のコマンド・編集したファイルのパス・ほかのセッションへのメッセージ）。道具の出力と考えの過程は保管しない。長い文は 4000 バイトで切る。
@@ -131,7 +135,7 @@ pathspec を要求しない、commit 前の検査を入れない、GitHub を使
 - 打ったり貼ったりした秘密の値（token など）は、発言に入り得る。見分けて消すことは、確実にはできないので、しない。入れたくないリポジトリは `enabled = false` にする（保管済みのものは、`keep_days` が過ぎるまで残る）。
 - 既定を on にした理由と、ほかの既定の案は、agents-harness の決定の記録 recall にある。
 
-# セッションと commit 前の検査
+# `[session]`・`[git]`・`[launch]` の節
 
 - `[session]` — セッション名。`rename = false` なら名乗らない。`format` は `{root}` / `{id}` /
   `{task}` / `{role}` の 4 つだけを埋める。知らない差し込みが書かれていたら既定の形に落として、名乗り
@@ -147,26 +151,25 @@ pathspec を要求しない、commit 前の検査を入れない、GitHub を使
   [セッションの起動と管理 / Worker の clone へのファイルのコピー](./sessions.md#worker-の-clone-へのファイルのコピー)にある。
 - `[launch]` の `web_port` — `harness start --web` が ttyd に待ち受けさせる port（loopback の `127.0.0.1` だけ。既定は 7681）。複数のリポジトリで `--web` を使うときは、
   リポジトリごとに変える。ふるまいは [セッションの起動と管理 / ブラウザからの操作](./sessions.md#ブラウザからの操作)にある。
+
+# `[git.pre_commit]` の節
+
 - `[git.pre_commit]` — commit 前に回す検査。`steps` に id と cmd を並べる。runner は言語を
-  知らない（→ [検査の考え方 / commit 前の検査は言語を知らない](./checks.md#commit-前の検査は言語を知らない)）。
+  知らない（→ [点検とチェック / commit 前のチェック](./checks.md#commit-前のチェック)）。
   実行ファイルは、bootstrap を通しても通さなくても、起動した時点で呼び出し元の PYTHONPATH を環境から外すので、step にも
   PYTHONPATH は渡らない。PYTHONPATH の要る検査は cmd の側に書く（例: `PYTHONPATH=src pytest`）。
   step には git が hook に渡した環境（`GIT_INDEX_FILE` などの `GIT_*`）をそのまま渡すので、
   `git commit -- <パス>` の形でも step の `git diff --cached` はその commit に入る中身を読む
   （ハーネス自身の検査の工程は `GIT_*` を落として回す →
-  [検査の考え方 / 点検が自分で壊れない形](./checks.md#点検が自分で壊れない形)）。
+  [点検とチェック / 点検が自分で壊れない形](./checks.md#点検が自分で壊れない形)）。
   - `key_check`（既定 true）は、足す行の鍵の形の確認を回すかを決める。`key_check_allow` はその例外である（→
-    [検査の考え方 / commit 前の検査は言語を知らない](./checks.md#commit-前の検査は言語を知らない)）。
+    [点検とチェック / 追加した行の API キーと秘密鍵の確認](./checks.md#追加した行の-api-キーと秘密鍵の確認)）。
   - `enabled = false` は、commit 前の検査を全部止める。鍵の形の確認も回らない。`key_check = false` は鍵の形の確認だけを止める。
 
-# 言語と GitHub と文書
+# `[github]` と `[node]` の節
 
 - `[node]` — Node の道具を動かすかどうかと、リポジトリが回す検査（`[node.commands]`）（→ [言語ガード](./languages.md#言語ガード)・
   [言語ガード / Node の検査は登録したコマンドを回して判定する](./languages.md#node-の検査は登録したコマンドを回して判定する)）。
-- `[language] github` — GitHub に書く文の言語（`ja` か `en`）。対象は、Issue と PR の title と本文と comment と review、commit の
-  メッセージ、Release の本文。書かない・空・言語でない値はリポジトリの言語で、言語でない値は点検（C33）が fail にする。書いた clone では、
-  セッションの頭の知らせが値を言い、セッションの開始時の自動のバージョンアップの commit の件名もこの言語になる。文書は、書いても
-  `[language] repository` の言語のまま。
 - `[github]` — CI の workflow を使うか（`workflows`）。true（既定）のとき、ハーネスが管理する CI の workflow
   （`.github/workflows/harness-checks.yml`）を sync が届ける。false にすると sync は届けず（前に届けていれば次の sync が消す）、
   項目 GH-token は `disabled` になる（理由は agents-harness の docs/decisions/sync.md の「管理下の workflow は [github] workflows で断る」）。
@@ -184,6 +187,9 @@ pathspec を要求しない、commit 前の検査を入れない、GitHub を使
     secret が渡るかを見る。GitHub の用意した runner で token が渡らない工程は defect にする。読めない・確認できない形の工程は
     数えず、確認しない旨を注に出す（読める形の工程が 1 つも無ければ `skipped`）。渡した secret の在否とその権限は手元から
     見えないので、確認しない。
+
+# `[docs]` の節
+
 - `[docs]` — 文書の検査 4 本が共有する設定（→ [文書の書き方](./documentation.md#文書の書き方)）。
   `enabled = false` は、`harness docs`・`markup`・`terms`・`claims`・`drift` の 5 つを止める。
   - `require_anchor` — `.md` へのリンクに見出しを要求する。
@@ -207,17 +213,17 @@ pathspec を要求しない、commit 前の検査を入れない、GitHub を使
     `package.json` の `scripts` に無くてよいコマンド名。最後の 1 つは言語ガードの内側で、
     ルートに `package.json` が無ければその検査ごと動かない。届けたハーネスの文書は派生リポジトリの検査の
     対象から外すので、ハーネスの文書が名指す名前をここに書く必要は無い
-    （→ [検査の考え方 / ハーネス自身の検査は配る設定に置かない](./checks.md#ハーネス自身の検査は配る設定に置かない)）。
+    （→ [点検とチェック / git のフックと steps](./checks.md#git-のフックと-steps)）。
   - どちらの表も理由を書かないと足せない。
 
-# dashboard の設定は [watch] の節に書く
+# `[watch]` の節
 
 `harness watch`（dashboard）と、doctor の項目 T15（claude と codex のバージョンの遅れ）が読む設定。使い方は、ハーネスの README の
-dashboard の節にある。キーと既定値は書き写さず、[キーの一覧はコードが正本](#キーの一覧はコードが正本)の
+dashboard の節にある。キーと既定値は書き写さず、[キーと既定値](#キーと既定値)の
 `section_defaults` の `watch` を見る。ここには、キーを読むだけでは分からない写し方の決定を置く。
 
 - マシンの群（sessions・quota・tools・services・ssh）は既定で on にする。`[watch]` が空でも、マシンの群だけが動く。ユーザごとの
-  設定ファイル（ホームの下）は足さない。設定は 1 ファイルに保つため（→ [設定は 1 ファイル](#設定は-1-ファイル)）。
+  設定ファイル（ホームの下）は足さない。設定は 1 ファイルに保つため（→ [設定ファイル](#設定ファイル)）。
 - セッションの活動の棒は、SESSION の節に従って出し、別のスイッチは持たない。設定に出すのは 1 目盛りの長さ（`session_tick_minutes`。分）だけで、
   目盛りの数は端末の幅、記号は固定にする。
   - 履歴は、生きているセッションの会話の記録（Claude の jsonl・Codex の rollout）の `timestamp` から組む。Claude は `user`・`assistant` の行がある分と
@@ -297,10 +303,10 @@ dashboard の節にある。キーと既定値は書き写さず、[キーの一
     書いたときは送らない。`github_api` はリポジトリ自身の設定なので、token の送り先を設定に任せると、派生リポジトリが自分の
     サーバを書いて、doctor を回した人の token を受け取れてしまう。
 
-# 決まった時点で回すコマンドは [phase] に書く
+# `[phase]` の節
 
 `harness workers add`・`harness workers remove`・`harness tasks accept` と、Claude のセッションの開始が、設定の `[[phase.<フェーズ>]]` のコマンドを回す。
-キーと既定値は書き写さず、[キーの一覧はコードが正本](#キーの一覧はコードが正本)の `section_defaults` の `phase` を見る。
+キーと既定値は書き写さず、[キーと既定値](#キーと既定値)の `section_defaults` の `phase` を見る。
 ここには、キーを読むだけでは分からない決定を置く。置き場・形・理由・測った値は、agents-harness の決定の記録 phases にある。
 
 - フェーズは 4 つで、既定はどれもコマンドが無い（何も回さない）。
@@ -316,10 +322,10 @@ dashboard の節にある。キーと既定値は書き写さず、[キーの一
 - 動いているセッションのある clone では回さない。同じ clone で 2 つのフェーズは同時に回らない。出力の全文は、clone の外の `<state>/agents-harness/phases/<リポジトリ>/` に、新しい方から 20 件が残る。
 - 長い掃除のコマンドは、動いている clone を壊さないことを、コマンドを書く人が確認する。このリポジトリの掃除の行（`profraw` の削除・`cargo clean -p`・`cargo build`）は、`cargo clean -p` が `target/debug/harness` も消し、build し直すまで、その clone の hook が起動できないので、`cargo build` で戻す。
 
-# 作業の流れは [tasks] で選ぶ
+# `[tasks]` の節
 
 Worker が作業を渡す流れ（既定のブランチへ push する形か、PR の形か）と、PR の merge の方法は、設定の `[tasks]` で選ぶ。
-キーと既定値は書き写さず、[キーの一覧はコードが正本](#キーの一覧はコードが正本)の `section_defaults` の `tasks` を見る。
+キーと既定値は書き写さず、[キーと既定値](#キーと既定値)の `section_defaults` の `tasks` を見る。
 ここには、キーを読むだけでは分からない決定を置く。置き場・形・理由・測った値は、agents-harness の決定の記録 tasks にある。
 
 - 流れは 2 つ。push の形は、Worker が既定のブランチで作業して push し、Organizer が push 済みの commit を読む。PR の形は、Worker が branch で作業し、本文に `Fix #<Issue 番号>` と書いた PR を出し、Organizer が PR の上でレビューして merge する。
@@ -333,7 +339,9 @@ Worker が作業を渡す流れ（既定のブランチへ push する形か、P
 - `push_check`（先頭にプログラムを書いた、文字列の並び）は、PR の形の Worker が push の前に回す検査。書かないときの値は、配る設定のコメントの行にある。clone の HEAD に commit した設定から読み、担当の記録には書かない。読めない値は、知らせが理由を言い、Worker に Organizer へ聞かせる。
 - 役割を持つセッションには、セッションの頭の知らせが、このリポジトリの流れと、PR の形では Worker が push の前に回す検査を言う。役割文は「知らせが名指した検査」と書き、既定の値は役割文に写さない。
 
-# 表示の言語は環境と設定で決める
+# 言語の設定
+
+## 表示の言語
 
 ハーネスの出力（CLI の説明と結果・deny の理由・hook の知らせ・点検の文）は、日本語と英語を持つ。原文は日本語で、
 英語は訳（agents-harness の src/agents_harness/locales/en/ の messages.toml と、`<下位コマンド> --help` の説明を持つ
@@ -402,7 +410,7 @@ init は、リポジトリの言語を `--language` > 対象の clone の設定 
   設定（`repository` の行を書き換える）は、ほぼ必ずこちらになる。
 
 環境を設定より先に見るのは、設定がリポジトリで共有されるもので、見る人ごとの表示の言語を決める場所ではないため。
-[ふるまいのオン / オフも設定に出す](#ふるまいのオン--オフも設定に出す)の「環境変数で切る形は採らない」は規則の
+[ふるまいのオンとオフ](#ふるまいのオンとオフ)の「環境変数で切る形は採らない」は規則の
 当たり方についての決まりで、表示の言語は規則の当たり方を変えない。判定・値・終了コードと、点検の `--json` のキーと
 値は言語で変えない。`[session]` の `{role}` を環境から読むのと同じ扱いになる。
 
@@ -411,11 +419,18 @@ init は、リポジトリの言語を `--language` > 対象の clone の設定 
 ユーザの locale のままにする。ハーネスが自分の出力を読む開発用の道具（harness-only・check-derived）は、人向けの行では
 なく点検の `--json` を読む。
 
-# エージェントの間のメッセージの言語は設定で決める
+## GitHub に書く文の言語
+
+- `[language] github` — GitHub に書く文の言語（`ja` か `en`）。対象は、Issue と PR の title と本文と comment と review、commit の
+  メッセージ、Release の本文。書かない・空・言語でない値はリポジトリの言語で、言語でない値は点検（C33）が fail にする。書いた clone では、
+  セッションの頭の知らせが値を言い、セッションの開始時の自動のバージョンアップの commit の件名もこの言語になる。文書は、書いても
+  `[language] repository` の言語のまま。
+
+## エージェントの間のメッセージの言語
 
 エージェントが互いに送るメッセージは、`[language] message`（`ja` か `en`。既定は `en`）の言語で書く。対象は、Organizer と Worker の間・
 リポジトリをまたぐ Organizer の間・割り当てと報告と差し戻しの本文。Issue・commit の文面・文書・PR の title と本文と comment は対象でない。
-文書はリポジトリの言語（`[language] repository`）で、ほかは `[language] github` の言語（書かないときはリポジトリの言語）で書く。ユーザへの応答の言語は別のキー（→ [ユーザへの応答の言語は役割ごとに設定で選ぶ](#ユーザへの応答の言語は役割ごとに設定で選ぶ)）。
+文書はリポジトリの言語（`[language] repository`）で、ほかは `[language] github` の言語（書かないときはリポジトリの言語）で書く。ユーザへの応答の言語は別のキー（→ [ユーザへの応答の言語](#ユーザへの応答の言語)）。
 
 - 表示の言語（ユーザが読む画面と CLI の出力の言語）とは別のキーで、表示の言語は変えない。メッセージの言語は `[language] repository` と
   同じく、環境では変えず、設定だけで決める。環境で変えると、同じリポジトリのエージェントの間で言語が揃わなくなる。
@@ -436,7 +451,7 @@ init は、リポジトリの言語を `--language` > 対象の clone の設定 
 
 届いたメッセージを訳す機能は持たない。受け手は別の言語のメッセージもそのまま読み、返すときは届いた言語に合わせず、設定の言語で書く。
 
-# ユーザへの応答の言語は役割ごとに設定で選ぶ
+## ユーザへの応答の言語
 
 Organizer と Worker がユーザへ書く応答は、役割ごとのキー `[language] organizer_reply`・`[language] worker_reply`（`ja` か `en`）の言語で書く。
 

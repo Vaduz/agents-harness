@@ -2,7 +2,7 @@
 
 This file defines the words used in replies to the user, messages to other agents, documents, the messages of commands,
 commit messages, and Issue comments. Read it before writing sentences. For how terms are decided, see
-[Writing documents / Keep the source of the terms in terms.md](./documentation.md#keep-the-source-of-the-terms-in-termsmd).
+[Writing documents / Terms are defined in terms.md](./documentation.md#terms-are-defined-in-termsmd).
 
 # Writing style
 
@@ -32,7 +32,7 @@ are kept as they are in inline code.
 - A document keeps the current rule or behavior, and one sentence of reason where the reader would act differently
   without it. Write rejected options, earlier forms, and records of measurements in the decision records. The
   conditions of a measurement that go with the behavior of an outside tool stay in the document (→
-  [Writing documents / Attach the measurement conditions to the behavior of external tools](./documentation.md#attach-the-measurement-conditions-to-the-behavior-of-external-tools)).
+  [Writing documents / State the measurement conditions of external tools](./documentation.md#state-the-measurement-conditions-of-external-tools)).
   - `以前は表も使えたが、今は使わない。` → `表は使わない。`
 
 In the list below, do not use the word at the head of an item; use the word after the arrow. Do not replace words

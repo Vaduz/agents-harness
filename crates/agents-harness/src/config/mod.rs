@@ -1,5 +1,5 @@
 //! The only place that reads the settings (`.config/agent-harness.toml`), and the root of the target repository (→
-//! src/agents_harness/docs/configuration.md#設定は-1-ファイル).
+//! src/agents_harness/docs/configuration.md#設定ファイル).
 //!
 //! Both the blocking side (`Guard::cfg` in `crates/agents-harness/src/hooks/guard/common.rs`) and the non-blocking side
 //! (`crates/agents-harness/src/hooks/util.rs`) read repository-specific values only through here. The settings file is
