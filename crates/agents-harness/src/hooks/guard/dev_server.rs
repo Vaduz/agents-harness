@@ -175,7 +175,7 @@ pub fn check_direct_dev_server(guard: &Guard, seg: &[String]) -> Verdict {
         return guard.deny(msg!(
             "guard.dev.unmanaged",
             "dev サーバは管理コマンドから起動する（next dev の直接の起動・nohup・バックグラウンド実行・管理外の起動は禁止。npm でも bun でも同じ{doc}）。\
-             管理コマンドが分からないときは、ユーザに聞く。{hint}検出した部分: {segment}",
+             {hint}管理コマンドが分からないときは、ユーザに聞く。検出した部分: {segment}",
             doc = guard.doc("dev"),
             hint = guard.text("DEV_HINT"),
             segment = seg.join(" ")

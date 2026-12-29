@@ -87,8 +87,8 @@ source = "740d6e41df05"
 text = "pkill in the same Bash call as other commands is forbidden (the pattern matches the arguments of the calling shell, and the shell itself ends with exit code 144{doc}). Run pkill in a call of its own. Detected command: {command}"
 
 [guard.dev.unmanaged]
-source = "b4601a7a30b1"
-text = "Start the dev server through the management command (starting next dev directly, nohup, running it in the background, and any other start outside the management command are forbidden, with npm and bun alike{doc}). If you do not know the management command, ask the user. {hint}Detected segment: {segment}"
+source = "fa3a79946b7b"
+text = "Start the dev server through the management command (starting next dev directly, nohup, running it in the background, and any other start outside the management command are forbidden, with npm and bun alike{doc}). {hint}If you do not know the management command, ask the user. Detected segment: {segment}"
 
 [guard.doc]
 source = "08c722106b25"

@@ -93,7 +93,7 @@ mod tests {
         assert_eq!(sentence("  ", Setting::default(), &Ok(vec![])), "");
         // The check is named in the PR flow only (the push flow has no such step), and an unreadable value says why and sends the Worker to the Organizer instead of naming a check.
         assert!(
-            pr.contains("make check") && !pr.contains("チェック harness check"),
+            pr.contains("make check") && !pr.contains("チェックは harness check"),
             "{pr}"
         );
         assert!(!push.contains("push_check"), "{push}");
