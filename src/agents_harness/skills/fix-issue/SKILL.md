@@ -55,7 +55,7 @@ description: "ユーザから `Fix #<Issue番号>` または同等の短い指�
 7. 変更の内容に応じてテストを追加・更新し、チェックを実行する。
    - 実行するチェックの定義は、`.config/agent-harness.toml` の `[git.pre_commit] steps` にある（`harness check` で実行する）。
    - 失敗したら原因を調べて修正し、再実行する。
-8. commit の前に、整形と軽いチェックを先に実行する。commit 前のチェックは、同じ lane の先頭が失敗すると残りを実行せずに終わるので、先に通しておくとやり直しが減る。
+8. commit の前に、整形と軽いチェックを先に実行する。commit 前のチェックは、同じレーンの先頭が失敗すると残りを実行せずに終わるので、先に通しておくとやり直しが減る。
 9. 生成物や検証で生じた変更があれば破棄し、Issue に関係するファイルだけを、パスを明示して commit する。
    - 件名も本文も、Issue 番号は文の後ろに `（#<Issue番号>）`（英語で書くときは `(#<Issue番号>)`）の形で書く。
    - commit のメッセージに、閉じる語の形を書かない。GitHub は、閉じる語（fix・fixes・fixed・close・closes・closed・resolve・resolves・resolved。大文字と小文字を区別せず、直後のコロンも許す）の直後に `#<Issue番号>` が続く形を、Issue を閉じる指示と読む。

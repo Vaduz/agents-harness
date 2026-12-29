@@ -1011,7 +1011,7 @@ en_hash = "6e4dcaf075e0"
 file = "src/agents_harness/prompts/worker.md"
 ja = "pr-の形の手順"
 en = "procedure-in-the-pr-flow"
-ja_hash = "baa98c23db25"
+ja_hash = "f36949f35c30"
 en_hash = "9ca62ad088bd"
 
 [[section]]
@@ -1298,7 +1298,7 @@ en_hash = "65f37cecc4e7"
 file = "src/agents_harness/template/.agents/skills/fix-issue/SKILL.md.seed"
 ja = "調査から-commit-まで"
 en = "from-investigation-to-commit"
-ja_hash = "dabe7a08608f"
+ja_hash = "f4577dc2ba38"
 en_hash = "1b4a584e602f"
 
 [[section]]
