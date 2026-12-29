@@ -25,16 +25,26 @@ lines are not tested enough. What it judges, its options and its exit codes are 
 
 A derived repository sets up the following.
 
-- Write a `bootstrap coverage` stage in `[git.pre_commit] steps`. An example is in the delivered
+- Write a `bootstrap coverage --always` stage in `[git.pre_commit] steps`. An example is in the delivered
   docs/harness/overview.md. The runner before a commit does not know languages, so nothing is measured unless it is
   written.
 - This stage's measurement also serves as the run of the tests, so do not add another stage that runs the same tests
-  (such as `cargo test`). They would run twice. However, without `--always`, nothing is measured and no test runs for a commit that adds no `.rs` line. The same holds in
-  CI, where nothing is staged.
+  (such as `cargo test`). They would run twice.
+- `--always` is there because without it no test runs for a commit that adds no `.rs` line, or in CI, where nothing is
+  staged. With it, every commit that is not documents only (`.md` and `.txt`) runs the tests under measurement.
+- A repository that runs its tests in another stage does not add `--always`.
+- With `[coverage] enabled = false` the stage runs no test, so such a repository places a test stage of its own.
+- A commit that changes only `.md` or `.txt` files that a test reads skips this stage. CI, which runs every stage,
+  catches it.
 - Place a `bootstrap coverage --install` stage in CI, which installs the tools. An example is in the delivered CI
-  workflow. Without it, doctor becomes `partial` and CI fails.
+  workflow.
+- Without that stage, the coverage stage passes without running a test. C34 of doctor is `partial` only if a tool is
+  still missing when doctor runs. When mise installs cargo-llvm-cov during the run, CI passes although no test ran.
+  `--strict` makes the stage itself fail.
 
-C34 of doctor makes a clone without the tools `partial` and prints the install command (→
+C34 of doctor prints a note, without changing the exit code, for a repository that has the stage without `--always`
+and no stage that runs `cargo test` or `cargo nextest`. It also makes a clone without the tools `partial` and prints
+the install command (→
 [Language guard and tools / Machines without the tools](./languages.md#machines-without-the-tools)).
 
 ## Lines that are counted

@@ -2,26 +2,11 @@
 
 use crate::config::value::Value;
 
+use super::super::pre_commit::step_commands;
+
 /// The step to add, as the template's `docs/harness/overview.md` writes it for a derived repository.
 pub(super) const STEP_TO_ADD: &str =
     "{ id = \"size\", cmd = \".agents/harness/bin/bootstrap size\", lane = \"heavy\" }";
-
-/// The commands of the steps that are table rows (`cmd`); a row without a text `cmd` has none.
-fn commands(steps: &[Value]) -> Vec<String> {
-    steps
-        .iter()
-        .filter_map(|step| match step {
-            Value::Table(pairs) => pairs
-                .iter()
-                .find(|(key, _)| key == "cmd")
-                .and_then(|(_, cmd)| match cmd {
-                    Value::Str(text) => Some(text.clone()),
-                    _ => None,
-                }),
-            _ => None,
-        })
-        .collect()
-}
 
 /// Whether `command` runs the `size` subcommand of the harness and stops: a word `size` right after a word whose last path
 /// component is `bootstrap` or `harness`, and no `--no-gate` (which lists and exits 0, so it stops nothing). The command is split
@@ -41,7 +26,7 @@ fn runs_size(command: &str) -> bool {
 
 /// Whether one of `steps` runs `size` and stops.
 pub(super) fn has_size_step(steps: &[Value]) -> bool {
-    commands(steps).iter().any(|command| runs_size(command))
+    step_commands(steps).iter().any(|command| runs_size(command))
 }
 
 #[cfg(test)]

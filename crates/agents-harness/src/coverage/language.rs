@@ -81,7 +81,7 @@ pub(super) fn run_language(root: &Path, spec: &Coverage, options: &Options, scop
             Ok(text) => lcov::parse(&text, root),
             Err(_) => return report_unreadable(spec, path),
         },
-        None => match measure_report(root, spec, options.parallel) {
+        None => match measure_report(root, spec, options.parallel, options.always) {
             Ok(report) => report,
             Err(code) => return if code == MISSING { strict_exit } else { code },
         },

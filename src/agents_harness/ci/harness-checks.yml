@@ -57,7 +57,8 @@ jobs:
           .agents/harness/bin/bootstrap lint --install
           .agents/harness/bin/bootstrap lint
 
-      # Rust があるリポジトリでは、カバレッジのツールをインストールする。無いと doctor が終了コード 1 になる（C34）。
+      # Rust があるリポジトリでは、カバレッジのツールをインストールする。無いと coverage のステップはテストを実行せずに成功する。doctor が
+      # 終了コード 1 になる（C34）のは、doctor の時点でもツールが無いときだけである。
       - name: coverage tools
         run: .agents/harness/bin/bootstrap coverage --install
 
