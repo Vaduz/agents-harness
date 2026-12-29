@@ -22,7 +22,7 @@ fn not_installed_reason(lang: Lang, runner: &str) -> String {
     msg_in!(
         lang,
         "doctor.c25.cond.not_installed",
-        "{runner} が mise に宣言されているが入っていない",
+        "{runner} は mise に宣言されているが、インストールされていない",
         runner = runner
     )
 }
@@ -31,7 +31,7 @@ fn not_on_path_reason(lang: Lang, runner: &str) -> String {
     msg_in!(
         lang,
         "doctor.c25.cond.not_on_path",
-        "{runner} は mise に入っているが PATH から見つからない",
+        "{runner} は mise でインストールされているが、PATH に無い",
         runner = runner
     )
 }
@@ -40,7 +40,7 @@ fn undeclared_reason(lang: Lang, runner: &str) -> String {
     msg_in!(
         lang,
         "doctor.c25.cond.undeclared",
-        "{runner} が PATH に無く、mise の宣言にも無い",
+        "{runner} が PATH に無く、mise にも宣言されていない",
         runner = runner
     )
 }
@@ -49,7 +49,7 @@ fn not_found_reason(lang: Lang, _: &str) -> String {
     msg_in!(
         lang,
         "doctor.c25.cond.not_found",
-        "runner が見つからないので、起動していない"
+        "runner が見つからないので、実行していない"
     )
 }
 
@@ -61,7 +61,7 @@ static INSTALL_AGREES: Decl = Decl {
         msg_in!(
             lang,
             "doctor.c25.cond.agrees",
-            "[node] install の先頭の語が既知の runner（bun・pnpm・yarn・npm）なら、解決される runner と同じ"
+            "[node] install の最初の語が runner の名前（bun・pnpm・yarn・npm）なら、使う runner と同じ"
         )
     },
     exceptions: &[],
@@ -76,7 +76,7 @@ static RUNNER_FOUND: Decl = Decl {
         msg_in!(
             lang,
             "doctor.c25.cond.found",
-            "runner が、ハーネスが起動するときの順（bun は mise が先、無ければ PATH。ほかは PATH）で見つかる"
+            "runner が見つかる（ハーネスと同じ順で探す。bun は mise、次に PATH。ほかは PATH）"
         )
     },
     exceptions: &[
@@ -110,7 +110,7 @@ static RUNNER_STARTS: Decl = Decl {
         msg_in!(
             lang,
             "doctor.c25.cond.version",
-            "見つけた runner を --version で起動すると、終了コード 0 でバージョンを出す"
+            "見つかった runner を --version で実行すると、終了コード 0 で終わり、バージョンを出力する"
         )
     },
     exceptions: &[
@@ -207,7 +207,7 @@ pub fn check_c25() -> Vec<Row> {
     if setting.mismatch {
         draft.notes.push(msg!(
             "doctor.c25.mismatch",
-            "[node] install は {declared} なのに runner は {runner} に解決される（ルートの lockfile を追跡するか、[node] runner を明示する）",
+            "[node] install は {declared} を使うが、ハーネスが使う runner は {runner}。.config/agent-harness.toml の [node] runner に {declared} を書くか、[node] install のコマンドを {runner} を使うものに変える",
             declared = setting.declared,
             runner = runner
         ));
@@ -304,18 +304,18 @@ fn not_found_problem(runner: &str, in_mise: &Declared) -> String {
     match in_mise {
         Declared::NotInstalled => msg!(
             "doctor.c25.not_installed",
-            "宣言した {runner} が入っていない: mise install {tool}",
+            "宣言した {runner} がインストールされていない。mise install {tool} を実行する",
             runner = runner,
             tool = tool
         ),
         Declared::Installed => msg!(
             "doctor.c25.not_on_path",
-            "{runner} は mise に入っているが PATH から見つからない（ハーネスは mise も runner も PATH から引く。mise の shims か activate で PATH に出す）",
+            "{runner} は mise でインストールされているが、PATH に無い。mise の shims か activate で PATH に追加する（ハーネスは runner を PATH から探す。bun では mise も PATH から探す）",
             runner = runner
         ),
         Declared::Unknown => msg!(
             "doctor.c25.undeclared",
-            "{runner} が PATH に無く、mise の宣言にも無い（.config/mise.toml に宣言して mise install するか、手で入れる）",
+            "{runner} が PATH に無く、mise にも宣言されていない。.config/mise.toml に宣言して mise install を実行するか、別の方法でインストールする",
             runner = runner
         ),
     }
@@ -331,7 +331,7 @@ fn start_runner(draft: &mut Draft, runner: &str, found: &str) {
     if !started && !done.timed_out {
         draft.notes.push(msg!(
             "doctor.c25.not_runnable",
-            "{runner} を --version で起動できない（{path}・終了コード {code}）: {output}",
+            "{runner} を --version で実行できない（{path}・終了コード {code}）。runner を入れ直す。出力: {output}",
             runner = runner,
             path = found,
             code = done.code,

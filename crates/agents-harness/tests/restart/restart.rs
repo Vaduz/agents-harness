@@ -2886,6 +2886,30 @@ fn clear_fails_when_the_users_settings_changed() {
     assert_eq!(applied_in(&even), ["model=Haiku effort=low"]);
 }
 
+fn clear_fails_when_the_screen_stays_open() {
+    // Failure: the picker takes neither `s` nor `Escape`, so it is left open. It is no warning: exit code 1, because the next line typed into the pane would be read as keys. `/clear` took effect.
+    // The passing example is the warning above (no picker is drawn: the screen is closed, exit code 0).
+    let Some((fleet, even)) = profile_fleet("restart-clear-profile-stuck", true) else {
+        return;
+    };
+    fs::write(here(&even).join("no-s"), "1").unwrap();
+    fs::write(here(&even).join("stuck"), "1").unwrap();
+    let (code, out) = fleet.ask_org("--worker 2 --closed");
+    assert_eq!(code, 1, "{out}");
+    assert!(
+        out.contains(&format!("会話の id が {OLD_ID} から c-")),
+        "/clear did not take effect: {out}"
+    );
+    assert!(
+        out.contains("画面が閉じたと確認できない") && out.contains("画面が開いたまま"),
+        "{out}"
+    );
+    assert!(
+        !here(&even).join("saved").exists(),
+        "made the selection that saves the choice as the default"
+    );
+}
+
 #[test]
 fn closed_with_clear_says_the_cause_when_the_profile_cannot_be_applied_and_fails_when_the_users_settings_changed() {
     // Each scene has a server of its own, so they are run at the same time.
@@ -2893,6 +2917,7 @@ fn closed_with_clear_says_the_cause_when_the_profile_cannot_be_applied_and_fails
         scope.spawn(clear_warns_when_no_picker_is_drawn);
         scope.spawn(clear_warns_when_the_settings_cannot_give_a_profile);
         scope.spawn(clear_fails_when_the_users_settings_changed);
+        scope.spawn(clear_fails_when_the_screen_stays_open);
     });
 }
 

@@ -144,6 +144,15 @@ pub fn has_draft(screen: &str, agent: &str) -> Option<bool> {
     if agent == "codex" {
         return lines.iter().rev().find_map(|line| typed_after(line, '›'));
     }
+    let (open, close) = input_box(&lines)?;
+    let inside = &lines[open + 1..close];
+    let first = typed_after(inside.first()?, '❯')?;
+    let below = inside[1..].iter().any(|line| !normal_text(line).trim().is_empty());
+    Some(first || below)
+}
+
+/// The lines of the two rules around the input box of Claude Code (the last two rules of the screen), None when there are not two.
+fn input_box(lines: &[&str]) -> Option<(usize, usize)> {
     let rules: Vec<usize> = lines
         .iter()
         .enumerate()
@@ -156,13 +165,16 @@ pub fn has_draft(screen: &str, agent: &str) -> Option<bool> {
         })
         .map(|(at, _)| at)
         .collect();
-    let [.., open, close] = rules.as_slice() else {
-        return None;
-    };
-    let inside = &lines[open + 1..*close];
-    let first = typed_after(inside.first()?, '❯')?;
-    let below = inside[1..].iter().any(|line| !normal_text(line).trim().is_empty());
-    Some(first || below)
+    match rules.as_slice() {
+        [.., open, close] => Some((*open, *close)),
+        _ => None,
+    }
+}
+
+/// The line of the lower rule of the input box of Claude Code, only when the line under the upper rule is the input line (`❯`). `screen` may be a plain capture, without the escape sequences.
+pub fn input_box_end(lines: &[&str]) -> Option<usize> {
+    let (open, close) = input_box(lines)?;
+    typed_after(lines[open + 1..close].first()?, '❯').map(|_| close)
 }
 
 #[cfg(test)]

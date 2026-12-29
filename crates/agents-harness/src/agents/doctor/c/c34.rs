@@ -31,7 +31,7 @@ fn no_language_reason(lang: Lang, _: &str) -> String {
     msg_in!(
         lang,
         "doctor.c34.no_language",
-        "カバレッジを測る言語の目印のファイル（Rust なら Cargo.toml）の追跡ファイルが 1 件も無い"
+        "カバレッジを計測する言語のマーカーのファイル（Rust は Cargo.toml）を、git が 1 件も追跡していない"
     )
 }
 
@@ -39,7 +39,7 @@ fn has_language_text(lang: Lang, _: &str) -> String {
     msg_in!(
         lang,
         "doctor.c34.cond.has_language",
-        "カバレッジを測る言語の目印のファイルが追跡されている"
+        "カバレッジを計測する言語のマーカーのファイルを git が追跡している"
     )
 }
 
@@ -55,7 +55,7 @@ static EXCLUDE_READABLE: Decl = Decl {
         msg_in!(
             lang,
             "doctor.c34.cond.exclude",
-            "[coverage] exclude の正規表現を全部読める"
+            "[coverage] exclude の正規表現が、すべて正しい"
         )
     },
     exceptions: &[],
@@ -98,7 +98,7 @@ static LANGUAGE_TOOLS: Decl = language_tools(|lang, language| {
     msg_in!(
         lang,
         "doctor.c34.cond.tools",
-        "{language} のカバレッジを測る道具が全部在る",
+        "{language} のカバレッジの計測に必要なツールがすべてある",
         language = language
     )
 });
@@ -109,7 +109,7 @@ static LANGUAGE_WORKS: Decl = language_works::<PROBE_TIMEOUT>(|lang, language| {
     msg_in!(
         lang,
         "doctor.c34.cond.works",
-        "{language} のカバレッジを測る道具が、版を聞かれて起動する",
+        "{language} のカバレッジを計測するツールが、バージョンの表示を求めると起動する",
         language = language
     )
 });
@@ -170,20 +170,20 @@ fn config_problems(
     if let Some(why) = &checks.bad_exclude {
         problems.push(msg!(
             "doctor.c34.bad_exclude",
-            "[coverage] exclude の正規表現を読めない: {why}",
+            "[coverage] exclude の正規表現が正しくないので、直す: {why}",
             why = why
         ));
     }
     if !checks.min_changed_ok {
         problems.push(msg!(
             "doctor.c34.bad_min_changed",
-            "[coverage] min_changed は 0 から 100 までの整数で書く"
+            "[coverage] min_changed には 0 から 100 までの整数を書く"
         ));
     }
     if !checks.min_lines_ok {
         problems.push(msg!(
             "doctor.c34.bad_min_lines",
-            "[coverage] min_lines は 0 以上の整数で書く"
+            "[coverage] min_lines には 0 以上の整数を書く"
         ));
     }
     problems
@@ -219,7 +219,7 @@ fn put_config_conditions(
 fn cannot_start(tool: &str, err: &std::io::Error) -> String {
     msg!(
         "doctor.c34.probe_spawn",
-        "{tool} を起動できない: {err}",
+        "{tool} を起動できない。ツールを入れ直す: {err}",
         tool = tool,
         err = err
     )
@@ -345,7 +345,7 @@ pub fn check_c34() -> Vec<Row> {
     if !installed_all {
         draft.notes.push(msg!(
             "doctor.c34.missing_tools",
-            "カバレッジの道具が入っていない（入れると動く）: {install}",
+            "カバレッジの計測に必要なツールがインストールされていない。インストールする: {install}",
             install = hints.join(" && ")
         ));
     }

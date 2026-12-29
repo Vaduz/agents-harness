@@ -264,25 +264,25 @@ fn verbose_shows_the_conditions_of_the_node_checks_in_the_display_language() {
         |lang: &str| text(&run_isolated(&root, &["doctor", "-v", "--local"], &[(LANG_ENV, lang.to_string())]).stdout);
     let ja = run("ja");
     for line in [
-        "✓ この検査器の名前が [node] checks に並んでいるか、[node.commands] に登録してある",
-        "✓ clone に node_modules が在る",
-        "✓ 登録したコマンド（無ければ同梱の検査器）を回すと、終了コード 0 で終わる",
-        "✗ 登録したコマンド（無ければ同梱の検査器）を回すと、終了コード 0 で終わる（標準入力を閉じ、GIT_* を渡さない）: exit 1",
+        "✓ このチェッカーの名前が [node] checks にあるか、[node.commands] にコマンドがある",
+        "✓ clone に node_modules がある",
+        "✓ [node.commands] のコマンド（無ければ同梱のチェッカー）を実行すると、終了コード 0 で終わる",
+        "✗ [node.commands] のコマンド（無ければ同梱のチェッカー）を実行すると、終了コード 0 で終わる（標準入力を閉じ、GIT_* を渡さない）: exit 1",
         "✗ [node] checks に書いた名前が、すべて同梱のチェッカーの名前",
     ] {
         assert!(ja.contains(line), "{line}\n{ja}");
     }
     let en = run("en");
     for line in [
-        "✓ the name of this checker is listed in [node] checks, or registered in [node.commands]",
+        "✓ the name of this checker is in [node] checks, or [node.commands] has a command for it",
         "✓ the clone has node_modules",
-        "✓ running the registered command (or the bundled checker when there is none) ends with exit code 0",
-        "✗ running the registered command (or the bundled checker when there is none) ends with exit code 0 (standard input is closed and GIT_* is not passed): exit 1",
-        "✗ every name listed in [node] checks is the name of a bundled checker",
+        "✓ running the command in [node.commands] (or the bundled checker when there is none) ends with exit code 0",
+        "✗ running the command in [node.commands] (or the bundled checker when there is none) ends with exit code 0 (standard input is closed and GIT_* is not passed): exit 1",
+        "✗ every name in [node] checks is the name of a bundled checker",
     ] {
         assert!(en.contains(line), "{line}\n{en}");
     }
-    assert!(!en.contains("に並んでいるか"), "{en}");
+    assert!(!en.contains("にあるか、"), "{en}");
     let bare = Scratch::new("doctor-node-verbose-bare");
     let root = git_tree(
         &bare,
@@ -294,8 +294,8 @@ fn verbose_shows_the_conditions_of_the_node_checks_in_the_display_language() {
     );
     let ja = text(&run_isolated(&root, &["doctor", "-v", "--local"], &[(LANG_ENV, "ja".to_string())]).stdout);
     for line in [
-        "○ clone に node_modules が在る（依存を入れてある。登録したコマンドを回すときも要る）: node_modules が無い（依存を入れていない）",
-        "— 登録したコマンド（無ければ同梱の検査器）を回すと、終了コード 0 で終わる（標準入力を閉じ、GIT_* を渡さない）: node_modules が無いので、回していない",
+        "○ clone に node_modules がある（依存パッケージをインストールしてある。[node.commands] のコマンドを実行するときも必要）: node_modules が無い（依存パッケージをインストールしていない）",
+        "— [node.commands] のコマンド（無ければ同梱のチェッカー）を実行すると、終了コード 0 で終わる（標準入力を閉じ、GIT_* を渡さない）: node_modules が無いので、実行していない",
     ] {
         assert!(ja.contains(line), "{line}\n{ja}");
     }

@@ -36,7 +36,7 @@ fn ready_text(lang: Lang, _: &str) -> String {
     msg_in!(
         lang,
         "doctor.c31.cond.ready",
-        "宣言のファイルが在って読め、道具が 1 つ以上宣言されている（設定の欄と同じ前提）"
+        "宣言のファイルがあって読め、ツールが 1 つ以上宣言されている（「設定」と同じ前提）"
     )
 }
 
@@ -45,14 +45,14 @@ fn mise_found_text(lang: Lang, _: &str) -> String {
 }
 
 fn none_declared_reason(lang: Lang, _: &str) -> String {
-    msg_in!(lang, "doctor.c31.cond.none_declared", "宣言した道具が 1 つも無い")
+    msg_in!(lang, "doctor.c31.cond.none_declared", "ツールが 1 つも宣言されていない")
 }
 
 fn optional_mise_reason(lang: Lang, _: &str) -> String {
     msg_in!(
         lang,
         "doctor.c31.no_mise_harness",
-        "mise が PATH に無い（在れば使う側）"
+        "mise が見つからない（ハーネスのリポジトリでは必須ではない）"
     )
 }
 
@@ -60,7 +60,7 @@ fn not_installed_reason(lang: Lang, tool: &str) -> String {
     msg_in!(
         lang,
         "doctor.c31.cond.not_installed",
-        "入っていない（mise install {tool}）",
+        "インストールされていない（mise install {tool}）",
         tool = tool
     )
 }
@@ -147,7 +147,7 @@ static DECLARED: Decl = Decl {
         msg_in!(
             lang,
             "doctor.c31.cond.declared",
-            "道具が 1 つ以上宣言されている（package の形の clone では、conf.d の固定も数える）"
+            "ツールが 1 つ以上宣言されている（派生リポジトリでは、conf.d に固定したハーネスも数える）"
         )
     },
     exceptions: &[NONE_DECLARED, NO_DECLARATION],
@@ -202,7 +202,7 @@ static TOOL_INSTALLED: Decl = Decl {
         msg_in!(
             lang,
             "doctor.c31.cond.tool_installed",
-            "{tool} が mise に入っている",
+            "{tool} が mise でインストールされている",
             tool = tool
         )
     },
@@ -231,7 +231,7 @@ static READS_DECLARATION: Decl = Decl {
         msg_in!(
             lang,
             "doctor.c31.cond.reads_declaration",
-            "mise が {path} を読んでいる（mise config ls の設定の一覧に入っている）",
+            "mise が {path} を読み込んでいる（mise config ls の一覧にある）",
             path = HARNESS_TOOLS_REL
         )
     },
@@ -252,7 +252,7 @@ static READS_CONF_D: Decl = Decl {
         msg_in!(
             lang,
             "doctor.c31.cond.reads_conf_d",
-            "mise がハーネスの固定 {path} を読んでいる",
+            "mise が、ハーネスのバージョンを固定した {path} を読み込んでいる",
             path = pin::CONF_D
         )
     },
@@ -325,13 +325,13 @@ fn missing_row(evidence: J, origin: Origin) -> Row {
     let remediation = if is_harness() {
         msg!(
             "doctor.c31.restore",
-            "{path} が無い（ハーネスの持ち物。追跡しているファイルを戻す）",
+            "{path} が無い。ハーネスのリポジトリが管理するファイルなので、git で元に戻す",
             path = HARNESS_TOOLS_REL
         )
     } else {
         msg!(
             "doctor.c31.deliver",
-            "{path} が無い（ハーネスの持ち物。harness sync で届ける）",
+            "{path} が無い。harness sync を実行して配布する",
             path = HARNESS_TOOLS_REL
         )
     };
@@ -362,7 +362,7 @@ fn unreadable_row(mut evidence: J, error: &str, origin: Origin) -> Row {
         .evidence(evidence)
         .remediation(msg!(
             "doctor.c31.unreadable",
-            "{path} が読めない（{why}）",
+            "{path} を読めない（{why}）。ファイルを直すか、git で元に戻す",
             path = HARNESS_TOOLS_REL,
             why = error
         ))
@@ -410,7 +410,7 @@ fn no_mise_row(mut evidence: J, origin: Origin) -> Row {
         .evidence(evidence)
         .remediation(msg!(
             "doctor.c31.install_mise",
-            "mise を入れる（派生リポジトリでは必須。bootstrap が harness を mise から起動する。入れ方: https://mise.jdx.dev/installing-mise.html）"
+            "mise をインストールする（派生リポジトリでは必須。bootstrap は mise でインストールした harness を起動する。手順: https://mise.jdx.dev/installing-mise.html）"
         ))
 }
 
@@ -428,13 +428,15 @@ fn check_invocation(draft: &mut Draft, mise: &Path, path: &Path, pinned: bool) {
         draft.evidence.set("readConfD", read_by_mise);
     }
     draft.evidence.set("readByMise", read_by_mise);
-    let off_path = msg!("doctor.c31.cond.off_path", "mise の設定パスから外れている");
+    let off_path = msg!("doctor.c31.cond.off_path", "mise が読み込むパスに無い");
     match declaration_read {
         None => {
             draft.put_not_checked(&READS_DECLARATION, "", "config_ls_unreadable", &config_error);
-            draft
-                .notes
-                .push(config_ls_reason(i18n::language::current(), &config_error));
+            draft.notes.push(msg!(
+                "doctor.c31.config_ls_next",
+                "mise config ls が読めない（{why}）。mise が動くように直してから、harness doctor をもう一度実行する",
+                why = config_error
+            ));
             return;
         }
         Some(false) => draft
@@ -453,7 +455,7 @@ fn check_invocation(draft: &mut Draft, mise: &Path, path: &Path, pinned: bool) {
         };
         draft.notes.push(msg!(
             "doctor.c31.unread",
-            "mise が {path} を読んでいない（mise の設定パスから外れている）",
+            "mise が {path} を読み込んでいない。mise config ls を実行し、mise が読み込む設定ファイルを確認する",
             path = unread
         ));
     }
@@ -469,7 +471,7 @@ fn unreadable_installed(draft: &mut Draft, tools: &[String], why: &str) {
     }
     draft.notes.push(msg!(
         "doctor.c31.ls_current",
-        "mise ls --current が読めない（{why}）。mise が動くようにしてから、もう一度回す",
+        "mise ls --current の結果を読めない（{why}）。mise が動くように直してから、harness doctor をもう一度実行する",
         why = why
     ));
 }
@@ -492,7 +494,7 @@ fn check_installed(draft: &mut Draft, mise: &Path, tools: &[String]) {
     if !missing.is_empty() {
         draft.notes.push(msg!(
             "doctor.c31.not_installed",
-            "宣言した道具が入っていない: mise install {tools}",
+            "宣言したツールがインストールされていない。mise install {tools} を実行する",
             tools = missing.join(" ")
         ));
     }
@@ -519,7 +521,7 @@ fn no_tools_row(evidence: J, origin: Origin) -> Row {
         .evidence(evidence)
         .remediation(msg!(
             "doctor.c31.add_tools",
-            "{path} の [tools] に、ハーネスが要る道具を足す",
+            "{path} の [tools] に、ハーネスが使うツールを追加する",
             path = HARNESS_TOOLS_REL
         ))
 }
