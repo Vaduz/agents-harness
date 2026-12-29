@@ -1,40 +1,57 @@
 # Working with multiple agents
 
-The form for running one repository with multiple agents at the same time. If one session is enough, this
-document is not needed.
+This document defines the roles and the procedures for several agents working on one repository at the same time.
+If one session is enough, this document is not needed.
 
-There are 2 premises: the working tree does not belong to the agent (→
-[Agent operating principles](./agent-rules.md#agent-operating-principles)), and if areas of responsibility
-overlap, the order is decided first (→
-[Check who else is running at the same time](./agent-rules.md#check-who-else-is-running-at-the-same-time)).
+There are 2 premises.
+
+- Not every change in the working tree is necessarily your own (→
+  [Agent operating principles](./agent-rules.md#agent-operating-principles)).
+- When areas of responsibility overlap, the order is decided first (→
+  [Check who else is running at the same time](./agent-rules.md#check-who-else-is-running-at-the-same-time)).
 
 # One agent per clone
 
 To add an agent, add a clone. Do not share one working tree between 2 sessions.
 
-- Names and numbers match. The clone of the second agent has a directory name ending in 2, and which clone a
-  session is touching can be read from the session name.
-- The temporary work area and the ledgers are separated per clone. `tmp/` and `log/` are untracked, so once the
-  clones are separated, they do not mix (→ "One directory per task" of the tmp-workspace skill).
-- The decisions of the blocking side are determined by the facts of the working tree that runs them. Whether a
-  clone owns a shared resource is also taken from that clone, so once the clones are separated, the decisions are
-  separated too (→
+Separate clones separate these 3 things per clone.
+
+- Names and numbers: the clone of the second agent has a directory name ending in 2, and the session name tells which
+  clone is being changed.
+- Working files and logs: git does not track `tmp/` and `log/`, so they do not mix between clones (→ "One directory
+  per task" of the tmp-workspace skill).
+- Guard decisions: they depend on the state of the working tree that runs the command. Whether a clone owns a shared
+  resource is also taken from that clone (→
   [Decisions hold no repository-specific values and can be moved as they are](./hooks.md#decisions-hold-no-repository-specific-values-and-can-be-moved-as-they-are)).
 
-Separating with worktrees is not adopted: worktrees share one `.git`, while the records of tasks, the decisions of the blocking side and `tmp/` take the clone as their unit.
+Do not separate the workplaces with `git worktree`. Worktrees share one `.git`, while the records of tasks, the guard
+decisions and `tmp/` take the clone as their unit.
 
 # Organizer and Worker
 
-There are 2 roles.
+There are 2 roles: the Organizer and the Worker.
 
-- Organizer: does not implement the work of the Workers. It investigates, creates Issues, assigns them, answers
-  questions, and confirms completion reports with code review and acceptance checks before closing them (the push flow) or merging them (the PR flow). It
-  performs, on behalf of the Workers, what they cannot do (restarting a stopped pane, operations that affect the
-  whole machine, and operations that do not pass with the Worker's permissions). It starts with its role prompt
-  loaded (→ [Flags for each role](./sessions.md#flags-for-each-role)). At the end of the turn it reports the states of the Workers as a table, and the user's actions and their background below the table (the form is in "Report at the end of the turn" of the role prompt).
-- Worker: implements per Issue. It commits with only the touched paths listed explicitly, delivers according to the flow of work (a push to the default branch in the push flow, a push of a branch and a pull request in the PR flow),
-  comments the completion summary on the Issue, and reports in one line without closing it. It does not ask the
-  user directly, and sends anything it is unsure about to the Organizer.
+The Organizer does not implement the work of the Workers. The work of the Organizer is as follows.
+
+- Investigate, create Issues, assign them and answer questions.
+- Confirm completion reports with code review and acceptance checks, then close the Issue (the push flow) or merge the
+  pull request (the PR flow).
+- Perform, on behalf of a Worker, the operations the Worker cannot run: restarting a stopped pane, operations that
+  affect the whole machine, and operations that the Worker's permissions do not allow (→
+  [Operations a Worker cannot run](#operations-a-worker-cannot-run)).
+- At the end of a turn, report the states of the Workers as a table. Write the user's actions and their background
+  below the table (the form is in "Report at the end of the turn" of the role prompt).
+
+The Organizer starts with its role prompt loaded (→ [Flags for each role](./sessions.md#flags-for-each-role)).
+
+The Worker implements per Issue.
+
+- Commit with only the paths you touched listed explicitly.
+- Submit the result according to the flow of work: push to the default branch in the push flow, push a branch and open
+  a pull request in the PR flow.
+- Comment the completion summary on the Issue, and report in one line without closing the Issue.
+- Do not ask the user directly. Send anything you are unsure about to the Organizer (for the exception, see
+  [Decisions to confirm with the user](#decisions-to-confirm-with-the-user)).
 
 # Work flows
 

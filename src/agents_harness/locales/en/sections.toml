@@ -381,22 +381,22 @@ en_hash = "6870f96aac5a"
 file = "src/agents_harness/docs/multi-agent.md"
 ja = "複数のエージェントで作業する"
 en = "working-with-multiple-agents"
-ja_hash = "877226cd7899"
-en_hash = "21271e4998a2"
+ja_hash = "0cd21e5e1c1e"
+en_hash = "7272d2aa144f"
 
 [[section]]
 file = "src/agents_harness/docs/multi-agent.md"
 ja = "clone-ごとに-1-エージェント"
 en = "one-agent-per-clone"
-ja_hash = "1c6193f6e82f"
-en_hash = "c3386bfec7a8"
+ja_hash = "fc79d740b54f"
+en_hash = "e5171f9719b8"
 
 [[section]]
 file = "src/agents_harness/docs/multi-agent.md"
 ja = "organizer-と-worker"
 en = "organizer-and-worker"
-ja_hash = "532ba0ccb4d4"
-en_hash = "ad5ba0f29815"
+ja_hash = "3dcbb7fd3925"
+en_hash = "b7034b8320ae"
 
 [[section]]
 file = "src/agents_harness/docs/multi-agent.md"
