@@ -328,7 +328,7 @@ runner が自分で持つ工程は 2 つある。どちらも lane より先に�
 
 - 置いた理由 — 配線が JSON として読めない間、ホストはそのファイルを読まず、guard が効かない。派生リポジトリで
   `.claude/settings.json` のカンマ抜けが commit され、直すまで guard が `git add -A` を通した（別のリポジトリの
-  Organizer の実測、2026-09-28。Codex の側の実測と条件は agents-harness の docs/package.md「hook の配線」）。
+  Organizer の実測、2026-09-28。Codex の側の実測と条件は agents-harness の docs/decisions/checks.md「配線の JSON が読めない状態は commit 前に止める」）。
   `steps` は空にできる（空にしているリポジトリがある）ので、steps に頼ると commit の前に配線を読む場所が無い。
 - 言語の検査ではない — 配線はホスト（Claude Code・Codex）の設定で、リポジトリの言語と関係が無い。読むのは
   runner 自身の JSON の読み手（agents-harness の crates/agents-harness/src/checks/wiring.rs）なので、commit 前の検査に

@@ -69,6 +69,15 @@ commit 前に回す検査の runner と、ハーネス自身の検査（`check -
   `git commit -- <パス>` の一時 index でも、これから commit する中身を見て、壊れたバージョンが作業ツリーにだけ在るときは別のパスの commit を
   止めない。却下した案: `lint` が .json を読む形（lint は `--harness` の工程でだけ回り、派生の commit 前には回らない）。hook の shell に
   書く形（provider の hook と手で打つ check に届かない）。
+- 起きたことの詳細: 輸出元のリポジトリで、ユーザが permissions.allow に行を足した commit（11fc474）が、直前の行の末尾の
+  カンマ抜けで JSON として読めなくなった。直した commit は 28f7d73（輸出元のリポジトリの Organizer の実測、2026-09-28。
+  輸出元のリポジトリの ADR 0002）。sync と点検の C11 はどちらも commit の前には走らない。
+- 実測の条件（codex-cli 0.157.1・Linux（WSL2）、2026-09-28）: モデルを呼ばない app-server の hooks/list で、プロジェクトとして
+  信頼した仮の clone を測った（hook の信頼は与えていない）。`.agents/hooks.json` をカンマ抜けにすると（Codex は
+  `.codex/hooks.json` の symlink 越しに読む）、hook が 0 本になり、warnings に配線を解析できなかった旨がファイル・行・列つきで
+  1 行出た（errors は空）。同じ形の読める配線では、PreToolUse の hook が 1 本出た。
+- 却下した案の追加の理由: lint は拡張子から外の道具を決め、道具が無ければ黙って通すので、この決まりとも合わない。hook の
+  shell に書く形は、判定が 2 か所に分かれる。
 - 出どころ: 2026-09-28。Organizer（工程の置き場と、`enabled = false` では回さないことを承認した。Worker が実装した）。残った
   課題は、steps が空の clone の点検の案内文が「何も回らない」と出して、配線の工程だけは回る実際とずれること。
 
@@ -264,6 +273,19 @@ commit 前に回す検査の runner と、ハーネス自身の検査（`check -
   向けてよいかの判定が sh と Rust の 2 か所になる）。実測は、新しい clone で mise を見えなくしたセッションの頭は直し方を出して 0 で
   終わり、hooksPath は未設定。実行ファイルを消してから install を打つと、build して向き、doctor が fail 1 から fail 0 になった
   （2026-10-04）。
+- 補足: C12 の案内を名前だけの `harness` でなくその clone の bootstrap のパス（`githooks::entry`）で組むのは、ハーネスのリポジトリ
+  では名前だけの `harness` がこの clone の build ではなくユーザの端末に入れたバージョンを起動するため。`permissions.allow` には
+  `src/agents_harness/bin/bootstrap install` の規則が既にあり、足していない。bootstrap の文面が変わるので、バージョンはマイナーにする。
+- 判定表: crates/agents-harness/tests/bootstrap.rs が、実行ファイルの無いハーネスのリポジトリの形の clone で、`install` が build して
+  から core.hooksPath を向ける例と、`.git/hooks` にほかの hook が在る clone で向けない例の対と、止まったときに guard が導入のコマンドの
+  3 形と cargo build の 2 形を通し、後ろに別のコマンドを続けた形は止める組を持つ。C12 の案内の値は
+  crates/agents-harness/tests/doctor.rs が両方の形で見る。
+- 実測の条件（mise 2026.8.10・git 2.43.0・Linux（WSL2）、2026-10-04）: origin/main の deffd0b の新しい clone。HOME を空にし PATH を
+  /usr/bin と /bin だけにした `session-start-tools` は、build できない旨と直し方を出して 0 で終わり、core.hooksPath は付かなかった。
+  前の形では、その後 `mise exec -- cargo build` が通っても付かず、`install` は 1 行だけ出して 0 で終わり、doctor は fail 1（C12）だった。
+  この変更の後の同じ clone では、mise の無い環境の guard が `git status` と `src/agents_harness/bin/bootstrap install && git add -A` を
+  deny にした。実行ファイルを消して mise の在る環境で `install` を打つと、build してから `src/agents_harness/githooks` に向けて 1.5 秒で
+  0 で終わり（依存の build は target に残した状態）、doctor は fail 0 になった。2 回目の `install` は build も向け直しもしなかった。
 - 出どころ: 2026-10-04。Organizer（Worker の案を承認し、検収した）。残った課題は、出る直し方が絶対パスの形で、許可の規則は
   ルート相対の形だけを持つので、そのまま打つと権限の確認が出ること。
 

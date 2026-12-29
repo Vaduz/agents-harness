@@ -28,6 +28,13 @@ guard の記録（guard.md）が持つ。
   clone で測ることは、配線を作る段階へ未決として残した（次の見出しで決着した）。
 - 理由と却下した案: これは配置の案を比べた決定ではなく、ホストのふるまいの測定で、却下した案は無い。測定の結果、ソースを
   `.agents/` の外へ置く配置が成り立つことが分かった。
+- 配線を作った後の実測（Claude Code 2.1.283・codex-cli 0.157.0、2026-09-26。この配線を持つ新しい clone で
+  `uv sync --python /usr/bin/python3` の後に測った）: Claude は、プロジェクトの設定（`--setting-sources project`）から読んだ当時の
+  入口の command で、SessionStart の 3 本・UserPromptSubmit・PreToolUse の guard（`git add -A` を deny）・Stop が起き、skill は
+  5 本が一覧に出た。観察の仕方は上の実測と同じ（非対話のセッションの `init` の行と hook の応答の行）。Codex は、モデルを呼ばない
+  `codex debug prompt-input` で、skill の根が skills/ の実パスの 1 つになり、5 本が出た（`.agents/skills` と `.codex/skills` は
+  同じ実体を指す）。実体を package の中へ移した後も同じ観察で hook が全部起き、skill が 5 本出て、skill の根は
+  src/agents_harness/skills の実パスの 1 つになった（2026-09-26、同じバージョン）。
 - 出どころ: 2026-09-26。Worker の実測。Codex の hook を測り残すことはユーザの判断（同日）。
 
 # Codex は信頼を与えた clone でだけ配線の hook を起動する
@@ -44,6 +51,9 @@ guard の記録（guard.md）が持つ。
   clone で Codex を非対話で使うと guard は効かない。派生リポジトリで Codex を非対話で使うときは、先に対話の `codex` で信頼を与える。
   信頼を与えた後の非対話の `exec` が hook を起動するか、配線を付け替えた後に信頼し直す手順は、測っていない。
 - 理由と却下した案: 未決を実測で決着させた決定で、案を比べたものではない。却下した案は無い。
+- 測定の条件の追加: model は gpt-6-astra。clone は `uv sync --python /usr/bin/python3` をした状態で、Codex の設定（ホーム
+  ディレクトリの .codex/config.toml）の `[hooks.state]` に増えたキーは `.codex/hooks.json:pre_tool_use:0:0`（値は trusted_hash と
+  enabled の 2 つ）。
 - 出どころ: 2026-09-27。ユーザの実測。Worker が設計と文書に反映し、Organizer が検証した。
 
 # guard を起動できないときは bootstrap が deny を返し、導入のコマンドだけを通す
@@ -59,8 +69,18 @@ guard の記録（guard.md）が持つ。
     いれば何もしない。commit の前には取りに行かない。導入を起動する hook を session-start でなく session-start-tools にしたのは
     Organizer の判断。
 - 理由と却下した案: guard を起動できないときに通す Bash を、語が完全に一致する単独の導入のコマンドと、唯一の抜け道の 2 つに
-  限る形は、設計（[docs/distribution.md / フックの設定](../distribution.md#フックの設定)）で決まっており、この決定でも変えていない。この決定で比べたほかの案は、導入の手段に関するもので、
+  限る形は、この決定の前のユーザの決定（2026-09-26）で決まっており、この決定でも変えていない。この決定で比べたほかの案は、導入の手段に関するもので、
   今は当たらない。
+- 止めることの決定（ユーザの判断、2026-09-26）: guard を起動できないとき（mise が無い・固定したバージョンを入れられない）は
+  止める。理由は、方針「設定を消せば規則が緩む形にしない」と同じ側に倒すこと。起動できないときに通す形にすると、固定した
+  バージョンを消すか壊すだけで止める規則が 1 つも当たらなくなる。
+- 代償 1: 止める権限を 1 か所に閉じる形と食い違う。bootstrap が「導入のコマンドなら通す」「起動できなければ止める」という
+  判定を持ち、guard の外に止める判定がもう 1 つできる。bootstrap の判定は起動できるかどうかと導入のコマンドの形だけに限り、
+  guard の規則を bootstrap に写さない。bootstrap の判定表（`crates/agents-harness/tests/bootstrap.rs`）は、止める例（導入の
+  コマンドに別のコマンドをつないだ形を含む）と通す例を対で持つ。
+- 代償 2: 導入できないマシンでは、人が `AGENT_GUARD_OK=1` で通すまでエージェントが何もできない。SessionStart で導入まで
+  済ませるので、そうなるのは導入に失敗したときと SessionStart を通らない起動方法のときに限られる。クラウドや CI で Release を
+  取れない場合は、この状態が続く。
 - 出どころ: 2026-09-27。案は Worker が出し、Organizer が了承した。
 
 # Codex の hook の配線は .codex を実ディレクトリにし hooks.json だけ symlink にする
@@ -88,6 +108,9 @@ guard の記録（guard.md）が持つ。
 - 理由と却下した案: 却下した案は 2 つ。`.codex/hooks.json` を実ファイルとして届け、`.agents/hooks.json` を届けるのをやめる案は、
   symlink が 1 本減るが、Codex の配線の置き場を変えることになり、直す範囲が広い。今のまま sandbox の種類を文書で縛る案は、Codex の
   既定の sandbox で guard も道具も走らないので採らない。macOS の Seatbelt の sandbox で同じ扱いになるかは測っていない。
+- 測り方の追加: 「cannot enforce sandbox read-only path」の出どころは Codex の linux-sandbox/src/bwrap.rs。hook の配線として何を
+  読むかは app-server の hooks/list で確認した。`.codex` を symlink にする前の形は、ユーザの Codex の設定の既定が
+  workspace-write のとき、道具のコマンドが 1 つも走らなかった。
 - 出どころ: 2026-09-27。Worker と Organizer の実測。決めたのは Organizer（Worker の案 A を了承した）。
 
 # core.hooksPath は導入後の session-start-tools が書く
@@ -111,6 +134,19 @@ guard の記録（guard.md）が持つ。
   判定を sh に写すことになり、判定は 1 か所という方針に反する。残る欠け: 導入が 15 秒を超える最初のセッションでは、session-start の
   context（ほかのセッションの数・作業ツリーの汚れ・restart の名乗り・固定のバージョンの置き場の知らせ）は今も落ちる。Codex の配線には
   SessionStart が無いので、Codex のセッションは変わらない。
+- 適用と経緯: v1.2.0 から（v1.1.0 までは `session-start` が向けていた）。固定したバージョンの導入が要る新しい clone の最初の
+  セッションで向かず 2 回目で向いたことは、ロードマップの記録（2026-10-01）にある。`session-start-tools` は timeout が導入を
+  待てる長さで、bootstrap が mise と固定したバージョンを入れてから起きる。自動のバージョンアップの commit が向けた後の
+  hook（commit 前の検査）を通す順は、前と変わらない。
+- 残るもの: 導入が `session-start` の timeout を超える最初のセッションでは、`session-start` の知らせのうち tmux のサーバの
+  食い違いも出ない。curl もネットワークも無いマシンでは、どの hook も harness を起動できず向かない（途中で導入が通ったときは
+  `install` が向ける → [bootstrap の install も harness へ渡す](./sync.md#bootstrap-の-install-も-harness-へ渡す)）。
+- 実測の条件（mise 2026.8.10・git 2.43.0・Linux（WSL2）、2026-10-04）: overlay（[判定表と開発用の道具はユーザの mise の state に書かない](./devtools.md#判定表と開発用の道具はユーザの-mise-の-state-に書かない)）の中で、
+  輸出元のリポジトリの b40249f（固定 v1.0.3）の新しい clone を作り、固定したバージョンの置き場を overlay の中で消した。PATH の
+  先頭に、`mise install` のときだけ 20 秒待ってから置き場に実行ファイルを置く包みを置き、配線の SessionStart の 3 本を配線の
+  timeout で並行に起動した。この変更の build では `session-start` が 15 秒で打ち切られ（終了コード 124）、`session-start-tools` が
+  20.3 秒で向けて知らせた。v1.1.0 の Release の実行ファイルでは同じ条件で向かず、待たせない形ではこの変更の build が 0.4 秒で
+  向けた。判定表は crates/agents-harness/tests/bootstrap.rs と crates/agents-harness/tests/hook_advisory.rs。
 - 出どころ: 2026-10-04。Worker の案を Organizer が了承した（案 A）。
 
 # システムが包んだ入力ではセッション名を付けず、包みで付いた名前は付け直す

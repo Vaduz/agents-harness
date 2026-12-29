@@ -393,8 +393,8 @@ repository, also the 2 files in `src/agents_harness/wiring/` in the package) can
 - Why it exists: while the wiring cannot be read as JSON, the host does not read that file, and the guard does
   not work. In a derived repository, a `.claude/settings.json` missing a comma was committed, and the guard let
   `git add -A` through until it was fixed (measured by the Organizer of another repository, 2026-09-28; the
-  measurement and conditions on the Codex side are in "hook の配線" (hook wiring) in docs/package.md of
-  agents-harness).
+  measurement and conditions on the Codex side are in "配線の JSON が読めない状態は commit 前に止める" (stop an unreadable
+  wiring JSON before the commit) in docs/decisions/checks.md of agents-harness).
   `steps` can be empty (some repositories leave it empty), so relying on steps would leave no place that reads the
   wiring before a commit.
 - Not a language check: the wiring is the settings of the hosts (Claude Code and Codex) and has nothing to do

@@ -346,6 +346,15 @@ tag と Release と資産は release に置く。固定と導入の今の形の�
   上限にも近い）。残した課題: ハーネスのリポジトリで、セッションの途中に `cargo build` が通った場合は、そのセッションでは
   core.hooksPath を誰も向けない（guard が通すのは cargo build で、install の経路に乗らないため）。書き手が session-start-tools と
   install の 2 つになり、同時に書くと `.git/config.lock` で片方が失敗しうる（失敗した側は黙り、どちらか一方が向ける）。
+- 適用: v1.2.0 から（Organizer の判断、2026-10-04）。判定表は crates/agents-harness/tests/bootstrap.rs で、mise も curl も無い
+  PATH で `install` が 1 で止まり、mise を足した後の `install` で core.hooksPath が向く対を持つ。
+- 実測の条件（mise 2026.8.10・git 2.43.0・Linux（WSL2）、2026-10-04）: overlay の中で、輸出元のリポジトリの 561adee（固定 v1.1.0）の
+  新しい clone を作り、固定したバージョンの置き場を overlay の中で消した。前半は HOME を空にし、PATH を mise も curl も無い道具だけの
+  置き場にした。`session-start-tools` は 1 行出して 0、guard は `git status` を deny にして導入のコマンドを通し、`install` は理由と
+  導入のコマンドを出して 1 で終わり、core.hooksPath は付かなかった。後半は PATH に mise を足し、`mise install` のときだけこの変更の
+  build を置き場に置く包みを先頭に置いた。この変更の bootstrap の `install` は 0.16 秒で 0 で終わり、core.hooksPath は
+  `.agents/harness/githooks` になった。輸出元のリポジトリが届けたままの前の bootstrap の `install` は、何も出さずに 0 で終わり、
+  core.hooksPath は付かなかった。
 - 出どころ: 2026-10-04。Worker の案を Organizer が承認した。
 
 # 自動のバージョンアップの打ち切りは自分の git の lock だけを消す

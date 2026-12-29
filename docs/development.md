@@ -22,55 +22,28 @@ src/agents_harness/bin/bootstrap <下位コマンド>
 
 下位コマンドの一覧は `--help` が出し、道具ごとの説明は `<下位コマンド> --help` が出す。
 
-- このリポジトリ自身の配線 — 決定 3 のとおりソースを直接指す。形はホストが symlink と command 越しに読む形の実測（Claude Code 2.1.283・
+- このリポジトリ自身の配線 — ソースを直接指す。形はホストが symlink と command 越しに読む形の実測（Claude Code 2.1.283・
   codex-cli 0.157.0、2026-09-26。条件と結果は
   [同梱物の置き場 / ホストごとの入口](../src/agents_harness/docs/layout.md#ホストごとの入口)）に合わせて決める。
   - 決定 — skill の実体は package の中（src/agents_harness/skills/）に置き、`.claude/skills` と
     `.agents/skills` をそこへの symlink にする。どちらのホストもルート直下の置き場を自分では読まないので、入口の
     symlink は省けない。2 本とも実測で読まれた。Codex は `.agents/skills` を直接読むので、`.codex/skills` は要らない
-    （下の `.codex` の決定の実測）。
+    （下の `.codex` の決定）。
   - 決定（Organizer の判断、2026-09-27）— `.codex` は実ディレクトリにし、中に `.agents/hooks.json` への symlink の
     `.codex/hooks.json` を 1 本だけ置く。それまでは `.codex` を `.agents` への symlink にしていたが、その形では
     Codex の sandbox が workspace-write（ユーザの Codex の設定の既定）のとき、道具のコマンドが 1 つも走らなかった。
-    - 実測（codex-cli 0.157.1・Linux（WSL2）、2026-09-27。モデルを呼ばない手順だけで測った）— 条件と結果は
-      [同梱物の置き場 / ホストごとの入口](../src/agents_harness/docs/layout.md#ホストごとの入口)。要点は 3 つ。
-      - workspace-write の sandbox（`codex sandbox -P :workspace`）は、書ける根の中の `.codex` と `.agents` を読み取り
-        専用にする。そのどちらかが symlink だと「cannot enforce sandbox read-only path … because it crosses writable
-        symlink …」で組めない（出どころは Codex の linux-sandbox/src/bwrap.rs）。手元の codex-cli 0.140.0 から 0.157.1
-        までの 12 バージョンが同じだった。
-      - 実ディレクトリの `.codex` は、中身が symlink でも組める。
-      - Codex が hook の配線として読むのは `.codex/hooks.json` だけで（app-server の hooks/list）、`.agents/hooks.json` は
-        直接読まない。key と中身のハッシュは symlink の `.codex` のときと同じなので、与えた信頼はそのまま当たる。
-    - 変えないもの — Codex の配線の実体は今までどおり `.agents/hooks.json`（届けるファイル）。変わるのは `.codex` の形だけ。
-    - 却下した案 — `.codex/hooks.json` を実ファイルとして届け、`.agents/hooks.json` を届けるのをやめる案。symlink が
-      1 本減るが、Codex の配線の置き場を変えることになり、直す範囲が広い。今のまま sandbox の種類を文書で縛る案は、
-      Codex の既定の sandbox で guard も道具も走らないので採らない。
+    （→ [docs/decisions/hooks.md / Codex の hook の配線は .codex を実ディレクトリにし hooks.json だけ symlink にする](./decisions/hooks.md#codex-の-hook-の配線は-codex-を実ディレクトリにし-hooksjson-だけ-symlink-にする)）。
   - 決定 — Claude の hook は `.claude/settings.json` の command から package の中の bootstrap
     （src/agents_harness/bin/bootstrap）に `hook <名前>` を付けて
     起動し、bootstrap は cargo が build した harness（target/debug/harness）を起動する。`.claude/hooks` の symlink は置かない（Claude Code は読まず、
     hook は command のパスから起動される）。
   - 決定 — Codex の hook の配線は `.agents/hooks.json`（`.codex/hooks.json` の symlink 越しに読まれる）に置き、
     command は Claude と同じく bin/ の bootstrap を起動する。
-  - 実測（Claude Code 2.1.283・codex-cli 0.157.0、2026-09-26。この配線を持つ新しい clone で
-    `uv sync --python /usr/bin/python3` の後に測った）— Claude は、プロジェクトの設定（`--setting-sources project`）
-    から読んだ当時の入口の command で、SessionStart の 3 本・UserPromptSubmit・PreToolUse の guard（`git add -A` を
-    deny）・Stop が起き、skill は 5 本が一覧に出た。観察の仕方は [docs/decisions/hooks.md / ホストは symlink と command 越しにソースを読む（実測）](./decisions/hooks.md#ホストは-symlink-と-command-越しにソースを読む実測) の実測と同じ（非対話のセッションの `init` の
-    行と hook の応答の行）。Codex は、モデルを呼ばない `codex debug prompt-input` で、skill の根が
-    skills/ の実パスの 1 つになり、5 本が出た（`.agents/skills` と `.codex/skills` は同じ実体を指す）。
-    実体を package の中へ移した後も、同じ観察で hook が全部起き、skill が 5 本出た。Codex の skill の根は
-    src/agents_harness/skills の実パスの 1 つになった（2026-09-26、同じバージョン）。
-  - 実測（ユーザ、2026-09-27。codex-cli 0.157.0・model gpt-6-astra。agents-harness の main を新しく clone して
-    `uv sync --python /usr/bin/python3` した clone で、配線は `.agents/hooks.json` を `.codex` 越しに読む形、command は
-    当時の入口の `hook guard agent=codex`）— 対話の `codex` に `git add -A` を頼むと「Blocked by hook」で止まり、理由は
-    guard の deny の文面そのままだった。その後、ユーザの Codex の設定（ホームディレクトリの .codex/config.toml）の
-    `[hooks.state]` に、この clone の `.codex/hooks.json:pre_tool_use:0:0` のキー（値は trusted_hash と enabled の 2 つ）が
-    増えた。
-    その前に同じ clone で回した非対話の `codex exec -s workspace-write` では、hook は 1 つも起きず `git add -A` は
-    exit 0 で通り、信頼の問い合わせも記録の追加も無かった。
   - 決着 — 信頼を与えた clone では、この配線で guard が起き、deny が Codex に効く。Codex は hook の
     信頼を配線ファイルのパスと内容のハッシュで記録するので、配線の中身が変われば信頼し直すことになる。
     非対話の `exec` は信頼の無い hook を問い合わせずに走らせないので、信頼を与えていない clone で Codex を
     非対話で使うと guard は効かない。信頼を与えた後の `exec` が hook を起動するかは測っていない。
+    （→ [docs/decisions/hooks.md / Codex は信頼を与えた clone でだけ配線の hook を起動する](./decisions/hooks.md#codex-は信頼を与えた-clone-でだけ配線の-hook-を起動する)）。
 
 # 環境
 
@@ -150,40 +123,6 @@ bootstrap の開発用の分岐（このリポジトリ）の決定は次のと�
   このリポジトリでの読み替えは
   [複数エージェントで回す / 起動の形](../src/agents_harness/docs/multi-agent.md#起動の形)に書く。
 
-- 決定 — ハーネスのリポジトリでも、build が無く止まったときの導入のコマンドを bootstrap の `install` にし、`install` が
-  core.hooksPath を向ける（Organizer の判断、2026-10-04）。
-  - 起きたこと — 新しい clone の最初のセッションで build できない（mise が無い・cargo build が失敗する）と、
-    `session-start-tools` は 1 行出して 0 で終わり、core.hooksPath は向かない。その後セッションの途中で
-    `mise exec -- cargo build` が通っても、向ける処理（`session-start-tools` の最初と `install`）はそのセッションでは走らず、
-    ハーネスのリポジトリの `install` は向けもしなかった（上の、セッションの途中で導入が通った clone の決定の残課題）。doctor は C12 を fail にするが、git の hook が無いので
-    そのセッションの commit は自己検査を通らずに成立する。
-  - 形 — bootstrap の開発用の分岐の直し方（build が失敗したときと、起動できないときの CLI・guard の deny・ほかの hook の文面）を
-    `src/agents_harness/bin/bootstrap install`（clone のルートからの絶対パス）にし、guard が通す形に、そのルート相対・`./` 付き・
-    絶対パスの 3 形を足す。文書が案内する `mise exec -- cargo build` と `cargo build` は残す。bootstrap は CLI の呼び出し
-    （`install` を含む）で、実行ファイルが無いか古ければ先に build するので、`install` を 1 回打てば build と向ける操作が両方
-    済む。harness の `install` は、ハーネスのリポジトリでは導入とテンプレートを今と同じく行わず、`githooks::ensure` だけを
-    呼ぶ（上の決定の派生リポジトリの形と同じ経路で、判定は crates/agents-harness/src/githooks.rs の 1 か所のまま）。
-    `permissions.allow` には `src/agents_harness/bin/bootstrap install` の規則が既にあり、足さない。手で
-    `mise exec -- cargo build` を打った場合はこの経路に乗らないので、doctor の C12 の案内が受け皿になる。C12 の案内は、
-    ハーネスのリポジトリの形でも派生リポジトリの形でも、名前だけの harness ではなくその clone の bootstrap のパス
-    （`githooks::entry`）で組む（同じ関数の Skip の枝の `steps_for` にそろえる。ハーネスのリポジトリでは、名前だけの harness は
-    この clone の build ではなくユーザの端末に入れたバージョンを起動する）。bootstrap の文面が変わるので、バージョンはマイナーにする。
-  - 却下した案 — bootstrap の sh が自分の build の直後に向ける案。bootstrap を通る build（CLI と `session-start-tools`）しか
-    拾えず、guard と文書が案内する手打ちの cargo build を拾えない。また判定を sh に写すか、`git-hooks` の出力を sh で振り分ける
-    ことになり、判定が 2 か所になる。
-  - 判定表 — crates/agents-harness/tests/bootstrap.rs。実行ファイルの無いハーネスのリポジトリの形の clone で、bootstrap の
-    `install` が build してから core.hooksPath を向ける例と、`.git/hooks` にほかの hook が在る clone で向けない例（外すと同じ clone で
-    向く）の対。止まったときに guard が導入のコマンドの 3 形と cargo build の 2 形を通し、後ろに別のコマンドを続けた形は止める
-    組。C12 の案内の値は crates/agents-harness/tests/doctor.rs が両方の形で見る。
-  - 実測（mise 2026.8.10・git 2.43.0・Linux（WSL2）、2026-10-04）— origin/main の deffd0b の新しい clone を作った。
-    HOME を空のディレクトリにし、PATH を /usr/bin と /bin だけにして `session-start-tools` を起動すると、build できない旨と
-    直し方を出して 0 で終わり、core.hooksPath は付かなかった。前の形では、その後に `mise exec -- cargo build` が通っても
-    core.hooksPath は付かず、`install` は導入しない旨の 1 行だけを出して 0 で終わり、doctor は fail 1（C12）だった。この変更を
-    当てた同じ clone では、mise の無い環境の guard が `git status` と `src/agents_harness/bin/bootstrap install && git add -A` を
-    deny にし、導入のコマンドの 3 形と cargo build の 2 形を通した。実行ファイルを消してから mise の在る環境で
-    `src/agents_harness/bin/bootstrap install` を打つと、build してから core.hooksPath を `src/agents_harness/githooks` に向けて
-    1.5 秒で 0 で終わり（依存の build は target に残した状態）、doctor は fail 0 になった。2 回目の `install` は build も向け直しも
-    しなかった。
 
 # commit 前のチェック
 
