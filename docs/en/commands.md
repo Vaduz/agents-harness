@@ -590,8 +590,8 @@ Measures the test coverage of the languages in the repository, and ends with exi
 
 What is judged:
 - The changed lines are the lines that `git diff --cached` adds. Of those, the instrumented lines are counted. Test code and files that match `[coverage] exclude` are not counted.
-- If the share of the counted lines that the tests run is below `[coverage] min_changed`, the lines that were not run are printed.
-- With fewer counted lines than `[coverage] min_lines`, nothing is judged.
+- If the share of the counted lines that the tests run is below `[coverage] min_changed` (80 by default), the lines that were not run are printed.
+- With fewer counted lines than `[coverage] min_lines` (10 by default), nothing is judged.
 - The share of the whole is printed for reference. No earlier value is stored.
 - How each language is measured is defined by the language guard table (src/agents_harness/locales/en/docs/code-checks.md#test-coverage). In a repository without the language, nothing is printed.
 - Without the tools (cargo-llvm-cov and llvm-tools), nothing is measured, and the command that installs them is printed.
@@ -621,7 +621,7 @@ Measures the code size of the languages in the repository, and ends with exit co
 What is measured:
 - The lines of a file, the lines of a function, and the number of arguments of a function. The limits are `file_lines`, `function_lines` and `arguments` of `[size]` in the settings; the defaults are 300 lines, 100 lines and 7.
 - The limits of one language go in `[size.<language>]`. 0 uses the common limit, and a negative number means the item is not judged for that language.
-- Blank lines and comment lines do not count as lines of a file. A file that only holds tests is not counted.
+- Blank lines and comment lines do not count as lines of a file or of a function. A file that only holds tests is not counted.
 - A file that holds one semantic space and is not split is exempted by writing its path and a reason in `[size.exempt]`. A row with an empty reason, and a row whose file is missing, is not over the limit or is not counted, is an error as a row that is not needed.
 - How each language is measured is defined in `languages::size::SIZES`. In a repository without the language, nothing is printed. Without a tool, what was not measured is printed.
 
@@ -683,6 +683,7 @@ Options:
 Registration:
 - Register the arguments as a command in exports of `[node.commands]` in `.config/agent-harness.toml` (for example `exports = ".agents/harness/bin/bootstrap exports --next-dirs web,admin"`).
 - When a command is registered, `harness exports` and doctor run it. Inside the registered command, `harness exports` runs the bundled checker.
+- A registered command is run by `/bin/sh`, and the arguments given to the subcommand are passed at the end of the command.
 - To add it to the checks before a commit, add `harness exports` to `[git.pre_commit] steps`.
 
 Exit codes (with a registered command, that command's exit code):
@@ -712,6 +713,7 @@ Options:
 Registration:
 - Register the arguments as a command in cycles of `[node.commands]` in `.config/agent-harness.toml` (for example `cycles = ".agents/harness/bin/bootstrap cycles --roots src"`).
 - When a command is registered, `harness cycles` and doctor run it. Inside the registered command, `harness cycles` runs the bundled checker.
+- A registered command is run by `/bin/sh`, and the arguments given to the subcommand are passed at the end of the command.
 - To add it to the checks before a commit, add `harness cycles` to `[git.pre_commit] steps`.
 
 Exit codes (with a registered command, that command's exit code):
@@ -742,6 +744,7 @@ Options:
 Registration:
 - Register the arguments as a command in mocks of `[node.commands]` in `.config/agent-harness.toml` (for example `mocks = ".agents/harness/bin/bootstrap mocks --roots src"`).
 - When a command is registered, `harness mocks` and doctor run it. Inside the registered command, `harness mocks` runs the bundled checker.
+- A registered command is run by `/bin/sh`, and the arguments given to the subcommand are passed at the end of the command.
 - To add it to the checks before a commit, add `harness mocks` to `[git.pre_commit] steps`.
 
 Exit codes (with a registered command, that command's exit code):
@@ -773,6 +776,7 @@ Options:
 Registration:
 - Register the arguments as a command in deps of `[node.commands]` in `.config/agent-harness.toml` (for example `deps = ".agents/harness/bin/bootstrap deps --provided my-virtual-module"`).
 - When a command is registered, `harness deps` and doctor run it. Inside the registered command, `harness deps` runs the bundled checker.
+- A registered command is run by `/bin/sh`, and the arguments given to the subcommand are passed at the end of the command.
 - To add it to the checks before a commit, add `harness deps` to `[git.pre_commit] steps`.
 
 Exit codes (with a registered command, that command's exit code):
