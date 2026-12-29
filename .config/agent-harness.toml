@@ -173,7 +173,8 @@ private_names = true
 # The model and the effort of claude Workers, split into odd-numbered and even-numbered Workers. When written, they
 # replace --model and --effort of worker_flags. While empty, worker_flags is used. effort is low / medium / high /
 # xhigh / max.
-# Here: odd and even Workers are set for comparison; the values may change on the user's instruction.
+# Here: odd and even Workers are set for comparison; the values may change on the user's instruction
+# Here: (→ docs/decisions/restart.md#worker-のモデルと-effort-は番号が奇数か偶数かで設定のプロファイルを選ぶ).
 worker_odd_model = "sonnet"
 worker_odd_effort = "high"
 worker_even_model = "sonnet"
@@ -452,6 +453,8 @@ push_check = ["src/agents_harness/bin/bootstrap", "check", "--harness"]
 # A table of files that stay over the limit, with the reason. The only reason accepted is that splitting would make
 # files of one function or one type. A row without a reason, or of a file not over the limit, blocks the commit.
 [size.exempt]
+# Here: the only reason is that the file holds one semantic space and splitting it would only make files of one function
+# Here: or one type each (→ docs/decisions/architecture.md#ファイルは-1-つの意味空間だけを持ち意味空間が-2-つ以上で読み通せない大きさのときだけ親と子に分ける).
 "crates/agents-harness/src/agents/doctor/t/t09.rs" = "doctor の 1 つの項目の宣言と判定だけで、一緒に変わる"
 "crates/agents-harness/src/agents/doctor/t/t03.rs" = "doctor の 1 つの項目の宣言と判定だけで、一緒に変わる"
 "crates/agents-harness/src/agents/doctor/t/t05.rs" = "doctor の 1 つの項目の宣言と判定だけで、一緒に変わる"
@@ -502,7 +505,8 @@ push_check = ["src/agents_harness/bin/bootstrap", "check", "--harness"]
 # (→ src/agents_harness/docs/configuration.md#docs-の節).
 [docs]
 # If false, all document checks stop.
-# Here: the values needed to check this repository's own documents are written here; this file is not delivered.
+# Here: the values needed to check this repository's own documents are written here; this file is not delivered
+# Here: (→ docs/decisions/config.md#ハーネス自身の検査の値は自身の設定の-docs-に置き派生へ届けない).
 # enabled = true
 # The file that holds the table of contents.
 # index = "AGENTS.md"
@@ -517,7 +521,8 @@ roots = ["docs", "src/agents_harness/docs"]
 # If true, checks that the table of contents points to every heading directly under roots.
 # require_index_coverage = true
 # The heading depth covered by that check (2 means # and ##).
-# Here: every session reads AGENTS.md, so its table has the # headings only.
+# Here: every session reads AGENTS.md, so its table has the # headings only
+# Here: (→ docs/decisions/docs-checks.md#agentsmd-の目次には大見出しだけを載せる).
 index_heading_depth = 1
 # The extensions read as paths inside backquotes.
 # Here: rs is added in this and the other lists of extensions. It is not added to the defaults, which derived repositories copy.
@@ -540,6 +545,7 @@ drift_extensions = ["py", "rs", "sh", "ts", "tsx", "mjs", "cjs", "js", "sql", "j
 search_exclude = ["tmp/", "src/agents_harness/locales/", "README.md", "docs/en/"]
 # How words are split for the search. "bigram" needs nothing installed. "sudachi" is morphological analysis of
 # Japanese, and installs a dictionary (about 110 MB) with mise.
+# Here: this repository keeps the default.
 # search_tokenizer = "bigram"
 # Unit words that harness claims picks up as "a number of 2 or more + this word", a countable claim. While empty, that
 # section is not shown.
@@ -567,8 +573,6 @@ count_units = ["つ", "本", "種", "系統", "群"]
 # e.g.: "package.json" = "The manifest at the root of the target repository"
 
 # Things that exist only in a repository the template is applied to.
-# What this repository does not create.
-# Here: Things that exist only on the side of the target repository
 "package.json" = "対象リポジトリのルートの manifest。テンプレートのルートには置かない（置くと [node] enabled = \"auto\" が常に true になる）"
 ".config/mise.toml" = "対象リポジトリの mise 設定（プロジェクトの持ち物）。ハーネスは別ファイル（.config/mise/conf.d/harness-tools.toml）を持つので、テンプレートのルートには置かない"
 "SKILL.md" = "skill のファイル名そのものの言及。実体は .agents/skills/<名前>/SKILL.md"
@@ -576,6 +580,9 @@ count_units = ["つ", "本", "種", "系統", "群"]
 "CLAUDE.local.md" = "同上（追跡しない個人用の指示。置くと AGENTS.md が読まれなくなる）"
 ".claude/settings.local.json" = "追跡しない個人設定。環境ごとに違うので置かない。実在を .gitignore（テンプレートが置くもの）に頼らない"
 ".config/agent-harness-template.toml" = "テンプレートの seed を当てた記録（派生リポジトリの持ち物。template apply・init・install が書く）。ハーネスのリポジトリには seed を当てないので置かない"
+# What this repository does not create.
+"src/agents_harness/hooks/README.md" = "削除した、フックの README。docs/decisions/i18n.md の過去の実測が参照する"
+".github/README.md" = "**作らない**ファイル。置くとルートの README.md の代わりに表示される（理由は docs/architecture.md#ルートのディレクトリ）"
 # Here: Links that commands-doc writes into a generated document, relative to that document
 "en/commands.md" = "commands-doc が docs/commands.md の冒頭に書く英語版へのリンク。文書の置き場からの相対パス"
 "../commands.md" = "commands-doc が docs/en/commands.md の冒頭に書く日本語版へのリンク。文書の置き場からの相対パス"
@@ -584,11 +591,8 @@ count_units = ["つ", "本", "種", "系統", "群"]
 "LICENSE-APACHE.md" = "同上"
 "LICENSE-MIT.md" = "同上"
 "LICENSE-ZLIB.md" = "同上"
-# Here: Things this repository does not create
-"src/agents_harness/hooks/README.md" = "削除した、フックの README。docs/decisions/i18n.md の過去の実測が参照する"
-".github/README.md" = "**作らない**ファイル。置くとルートの README.md の代わりに表示される（理由は docs/architecture.md#ルートのディレクトリ）"
 # Here: Exists only in derived repository clones
-".agents/harness/docs/configuration.md" = "派生リポジトリに届ける設定の文書の置き場（この clone では src/agents_harness/docs/ に在る）。init が書く設定の冒頭の注記が名指す"
+".agents/harness/docs/configuration.md" = "派生リポジトリに届ける設定の文書の保存先（この clone では src/agents_harness/docs/ に在る）。init が書く設定の冒頭の注記が名指す"
 ".agents/harness/prompts/worker.md" = "派生リポジトリに届ける役割文の置き場（この clone では src/agents_harness/prompts/ に在る）。複数エージェントの文書が名指す"
 ".agents/harness/tmuxp.yaml" = "派生リポジトリに届ける tmux の配置の置き場（この clone では src/agents_harness/tmuxp.yaml に在る）。複数エージェントの文書が名指す"
 ".agents/harness/harness-pin.toml" = "派生リポジトリにだけ在る、前に届けたファイルの一覧と届けた文書の言語の記録（sync と init が書く。この clone には無い）。`harness start` が、まだ commit していないハーネスのファイルを見つける範囲として読む"
@@ -618,10 +622,6 @@ count_units = ["つ", "本", "種", "系統", "群"]
 # (→ src/agents_harness/docs/checks.md#git-のフックと-steps).
 
 # API names and setting keys of the host (Claude Code).
-
-# Words of external specifications.
-# Names inside the package of the harness (no source in this clone).
-# Here: API names and setting keys of the host (Claude Code)
 "InstructionsLoaded" = "Claude Code の hook イベント名。このリポジトリのソースには無い"
 "disableAllHooks" = "Claude Code の設定キー。AGENTS.md が読まれなくなる条件として README が挙げる"
 "allowManagedHooksOnly" = "同上"
@@ -629,22 +629,26 @@ count_units = ["つ", "本", "種", "系統", "群"]
 "ANTHROPIC_BASE_URL" = "Claude Code が API の接続先として読む環境変数。実物の Claude を代わりの API に向けて測る手順（docs/host-measurement.md）が説明する"
 "loggedIn" = "claude auth status --json が出す JSON のキー。ホストの出力の名前で、このリポジトリのソースには文字列としてしか無い"
 "CLAUDECODE" = "Claude Code のセッションが子に渡す環境変数。H の項目が子に渡さない変数の例として src/agents_harness/docs/checks.md が挙げる"
-# Here: Terms of external specifications
+
+# Words of external specifications.
 "O_NOFOLLOW" = "POSIX の open フラグ。symlink 越しの書き込みを拒む形の説明に出る"
 "O_DIRECTORY" = "同上"
 "GITHUB_ACTIONS" = "GitHub Actions が設定する環境変数。CI の中かの判定が見る名前として src/agents_harness/docs/checks.md が挙げる"
 "ENOTDIR" = "POSIX の errno。symlink 越しの書き込みを拒む形の説明に出る"
 "delete_branch_on_merge" = "GitHub のリポジトリの設定の名前（`gh api repos/{owner}/{repo}` が返す欄）。PR の形で、merge の後に remote の branch が消えるかを読む欄として、Organizer の役割文が挙げる。このリポジトリのソースには無い"
+# Here: the next 2 are convention names that the bundled checker holds (src/agents_harness/code/exportGraph/conventions.ts),
+# Here: not names of this repository. They go when the Node tools are removed.
 "generateStaticParams" = "Next.js の規約名。同梱のチェッカーのソースが持つ名前で、このリポジトリの API ではない"
 "onRequestGet" = "Cloudflare Pages Functions の規約名。同上"
-# Here: Examples in documents
-"source_quote" = "意味監査の記録の列名。監査のたびに作る TSV の列で、このリポジトリのソースには無い"
-"target_quote" = "同上"
+# Names inside the package of the harness (no source in this clone).
+# Here: none, the sources of the harness are in this clone.
 # Here: Setting keys of this repository whose lowercase spelling is not in the sources
 "pull_remote" = "[watch] の設定キー。config の defaults では PULL_REMOTE。文書が、取り込み元のリモートを替えるキーとして名指す"
 "pull_dependency_paths" = "[watch] の設定キー。config の defaults では PULL_DEPENDENCY_PATHS。文書が、依存が動いたことを意味するパスを書くキーとして名指す"
 
 # Examples in documents.
+"source_quote" = "意味監査の記録の列名。監査のたびに作る TSV の列で、このリポジトリのソースには無い"
+"target_quote" = "同上"
 
 # Command names that documents of procedures mention and that package.json need not have in scripts (a table of
 # file → name → reason). In a repository without package.json at the root, this check does not run.
@@ -744,6 +748,7 @@ repository = "ja"
 # organizer_reply = ""
 # Here: the Worker replies to the user in English (the user's decision).
 worker_reply = "en"
+# Here: organizer_reply is not written; it stays the language of repository.
 # The language of text written to GitHub (Issues, PRs, comments, commit messages, Release bodies). While empty, the
 # language of the repository. Documents stay in the language of repository.
 # Here: text on GitHub is in English (the user's decision); documents stay in the language of repository.
