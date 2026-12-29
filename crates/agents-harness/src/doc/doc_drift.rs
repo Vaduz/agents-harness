@@ -31,13 +31,14 @@ pub fn description() -> String {
 - 文書は追跡している .md で、`[docs.exempt]` の系統、ハーネスが配ったファイル、ADR は対象にしない。節は `#` から `###` の見出しで区切る。
 - コードは、拡張子が `[docs] drift_extensions` にある追跡ファイル。`[docs] drift_exclude` の接頭辞で始まるものは数えない。
 - 率ではなく回数で読む。文書を別の commit で直す運用では、率が 100% になる。参照するパスが多い節ほど上位になる。
+- [docs] enabled = false なら何もチェックしない。
 
 オプション:
     --min 20  回数がこれ以上の節だけを出力する
     --top 25  出力する節の数
 
 終了コード:
-    0  出力した（該当する節が無いときも）
+    0  出力した（該当する節が無いときも）、または [docs] enabled = false
     2  知らないフラグ
 
 詳しくは {ref:src/agents_harness/docs/documentation.md#定期精査のうち-commit-を止めるのは識別子だけ} を参照。"
@@ -217,6 +218,10 @@ pub fn main(args: &[String]) -> i32 {
     let minimum = number_arg(args, "min", 20);
     let top = number_arg(args, "top", 25);
     let values = common::settings();
+    if !config::typed::truthy(&values, "ENABLED") {
+        println!("{}", common::nothing_checked_text());
+        return 0;
+    }
     let docs = target_docs(&values);
     let rows = drift_rows(&docs, &values, minimum);
     println!(
