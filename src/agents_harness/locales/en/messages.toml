@@ -235,11 +235,11 @@ source = "bd5a8814a363"
 text = "unknown"
 
 [ignored.add]
-source = "6dc8b6bbe69a"
+source = "145d0225e249"
 text = "  Line {number} of {file}, `{pattern}`, ignores {paths}. Add {add} at the end of {file}"
 
 [ignored.ask]
-source = "7ce6085cb130"
+source = "3772a8c62605"
 text = "Rewrite and add these lines and go on? [y/N] "
 
 [ignored.changed]
@@ -247,36 +247,36 @@ source = "0c7b7bc8359b"
 text = "Line {number} of {file} is no longer `{pattern}`, so it is not rewritten"
 
 [ignored.fixed]
-source = "65cac0465289"
-text = ".gitignore was rewritten (nothing is staged or committed). The wiring is no longer ignored, so this goes on"
+source = "33172a7a72b9"
+text = ".gitignore was rewritten (nothing is staged or committed). The harness files are no longer ignored, so this goes on"
 
 [ignored.head]
-source = "e24917c71d7d"
-text = "The wiring of the harness is ignored by a .gitignore. An ignored file is neither committed nor given to the other clones, so a Worker clone would run without the hook of the guard and without the permission rules (`git add -f` is not used to get past this)"
+source = "aabecdb18591"
+text = "A .gitignore ignores hook settings, role prompts or other files that the harness places. An ignored file is not committed and does not reach the other clones, so a Worker clone would run without the guard hook and without the permission rules (`git add -f` does not solve this)"
 
 [ignored.list_separator]
 source = "c4a40ea8fe35"
 text = ", "
 
 [ignored.outside]
-source = "f263ae1303c3"
-text = "  {paths} is ignored by a line outside the repository's .gitignore (.git/info/exclude or a global setting). Add {add} at the end of {file}"
+source = "b141a02ed09b"
+text = "  {paths} is ignored by a line outside the .gitignore files of this repository (.git/info/exclude or a global setting). Add {add} at the end of {file}"
 
 [ignored.rest]
 source = "f3e297ad856b"
 text = " and {count} more"
 
 [ignored.rewrite]
-source = "202e3ef41840"
-text = "  Line {number} of {file}, `{pattern}`, ignores {paths}. Git cannot take a file back out of an excluded directory, so rewrite that line to `{new}` and add {add} at the end of {file}"
+source = "66ea1b7f6a51"
+text = "  Line {number} of {file}, `{pattern}`, ignores {paths}. Git cannot bring a file back from an excluded directory, so rewrite that line to `{new}` and add {add} at the end of {file}"
 
 [ignored.still]
-source = "42fd0e7ac3fa"
-text = "The wiring is still ignored after the rewrite, so this stops"
+source = "ab05e4adcd2e"
+text = "The hook settings and the other files are still ignored after the rewrite, so this stops"
 
 [ignored.tail]
-source = "3ea09764f862"
-text = "Decide whether to add these lines, add them, and then type `{again}` again"
+source = "38ab7411cc26"
+text = "Decide whether to add these lines, add them, and then run `{again}` again"
 
 [post_format.failed]
 source = "06f8c545c557"
@@ -1074,8 +1074,8 @@ source = "ba6f6861f7e4"
 text = "makes the delivered files and the wiring match the installed version (--check to only look, --to <tag> to upgrade)"
 
 [cli.command.init]
-source = "244860950b9c"
-text = "installs the harness into a repository that does not have it yet (--target (default: the clone of cwd), --version, --dry. Also applies the seed of the bundled template; --no-template skips it)"
+source = "0951a123c01c"
+text = "installs the harness into a repository that does not have it yet (--target (default: the clone of cwd), --version, --dry. Also applies the seeds (files placed once at first); --no-template skips them)"
 
 [cli.command.template]
 source = "c109b0a8edfb"
@@ -4481,32 +4481,32 @@ source = "443168750564"
 text = "usage: init [--target <clone>] [--language <ja|en>] [--no-template] [--version <tag>] [--dry]"
 
 [init.template_removed]
-source = "21d30c99dc78"
-text = "--template has been removed (the seeds are bundled in the harness; docs/adr/0003-bundle-template-seeds-in-harness.md). init applies the bundled seeds. To skip them, use --no-template ({usage})"
+source = "b9dd9e0c21e7"
+text = "--template has been removed (the template files are bundled in the harness executable; docs/adr/0003-bundle-template-seeds-in-harness.md). init applies the bundled files. To skip them, use --no-template ({usage})"
 
 [init.unknown_arg]
 source = "7173e83b6f87"
 text = "unknown argument: {arg} ({usage})"
 
 [init.not_in_tree]
-source = "b607b71b178a"
-text = "the cwd is not inside a git working tree (run it in a clone created with git init, or pass the clone with --target)"
+source = "817aacb45dba"
+text = "the current directory is not inside a git clone. Run it in a directory made with git init or git clone, or give the clone with --target"
 
 [init.no_target]
 source = "4430a56fa698"
 text = "the target clone does not exist: {target}"
 
 [init.not_top]
-source = "1c9b8eeeaf8b"
-text = "{root} is not the top level of a git working tree (init applies to the top level of the clone)"
+source = "bcbf8ad02ffc"
+text = "{root} is not the top directory of a clone. init works only on the top of a clone"
 
 [init.cannot_write]
-source = "c8fdafc88bbe"
+source = "8b4c0b333216"
 text = "cannot write {path}: {err}"
 
 [init.harness_repository]
-source = "a50f4cb2f772"
-text = "{root} is the harness repository (the delivery source), so init writes nothing"
+source = "b408041c2294"
+text = "{root} is the repository that distributes the harness, so init writes nothing"
 
 [init.nothing_written]
 source = "27662512eb40"
@@ -4517,11 +4517,11 @@ source = "3fc4b2542f82"
 text = "harness init (target: {root})"
 
 [init.config_place]
-source = "578697a445ba"
-text = "place it (it is missing; default values with every line commented out, plus the one repository line of [language])"
+source = "5aa08b99f821"
+text = "place it (it is missing; the default values are shown as comments, and only the repository line of [language] is in effect)"
 
 [init.config_keep]
-source = "4e9fad73ed7b"
+source = "377cb9a81c68"
 text = "leave it (it exists)"
 
 [init.pin_write]
@@ -4533,60 +4533,60 @@ source = "9d38a4b2bc82"
 text = "{conf_d} is unchanged: {tool} = {version}"
 
 [init.pin_before]
-source = "c62e0dcaaf9b"
+source = "4188ee01eb32"
 text = " (now {before})"
 
 [init.plan_no_mise]
-source = "1c58418a55fb"
-text = "install: mise is missing ({mise_help}). Install it and run this again"
+source = "bc99612ffe30"
+text = "installation: mise is missing ({mise_help}). Install mise and run this again"
 
 [init.plan_installed]
-source = "4a8c1b4407bc"
-text = "install: {tool}@{version} is installed"
+source = "d2aa0a845a81"
+text = "installation: {tool}@{version} is installed"
 
 [init.plan_install]
-source = "24be6654ecfb"
-text = "install: install {tool}@{version} with mise install"
+source = "361f4f7edfc9"
+text = "installation: run mise install {tool}@{version}"
 
 [init.latest_unused]
-source = "c7a9acda317a"
-text = "the latest Release could not be used, so the running version ({running}) is pinned ({why}). A version can be named with --version <tag>"
+source = "4cd09d427d14"
+text = "the latest Release cannot be used, so the version to pin is the running version ({running}). --version <tag> names another one"
 
 [init.latest_unknown]
-source = "a19303d5fe81"
-text = "the latest Release is unknown: {why}"
+source = "8c8e4a66833f"
+text = "the latest Release cannot be looked up: {why}"
 
 [init.latest_install_failed]
-source = "c2e1a2772344"
-text = "{tool}@{version} cannot be installed with mise: {why}"
+source = "562ae8322509"
+text = "mise cannot install {tool}@{version}: {why}"
 
 [init.latest_no_place]
-source = "f2c0867292eb"
-text = "the location of {version} cannot be looked up: {why}"
+source = "3778083e2f8f"
+text = "cannot get the install location of {version}: {why}"
 
 [init.handover]
-source = "f637ee9b528b"
-text = "init of the latest Release ({name}) pins the version and applies the seeds"
+source = "0acf87a1d277"
+text = "init of the latest Release ({name}) takes over: it pins that version and applies its seeds"
 
 [init.latest_launch_failed]
 source = "f997ef615116"
 text = "init of the latest Release cannot be started: {why}"
 
 [init.plan_seed_handover]
-source = "c15aa87c8616"
-text = "the latest Release to pin ({version}) differs from the running version ({running}), so the run that writes installs that version, hands over init to it and applies its seeds (--dry does not hand over and installs nothing)"
+source = "ea24c6361a63"
+text = "the latest Release to pin ({version}) differs from the running version ({running}). When writing, that version is installed, its init takes over and its seeds are applied (--dry does not hand over and installs nothing)"
 
 [init.plan_seed_later]
-source = "3ffbcb1afe8b"
-text = "not applied here because the version to pin ({version}) differs from the running version ({running}) (apply them with the pinned version after writing)"
+source = "55befed36dde"
+text = "not applied here, because the version to pin ({version}) differs from the running version ({running}) (apply them with the pinned version after writing)"
 
 [init.no_mise]
 source = "a354048e89c0"
 text = "mise is missing ({mise_help}). Nothing was written"
 
 [init.install_failed]
-source = "77651f261c88"
-text = "cannot install {tool}@{version} with mise: {why} (nothing was written)"
+source = "0607ca552d47"
+text = "mise cannot install {tool}@{version}: {why} (nothing was written)"
 
 [init.config_placed]
 source = "82cfb63fa7ef"
@@ -4597,12 +4597,12 @@ source = "51076d576def"
 text = "wrote {version} to {conf_d}"
 
 [init.installed]
-source = "d0d5ad7f5a86"
-text = "installed {tool}@{version} with mise"
+source = "8572168ffa5b"
+text = "{tool}@{version} is installed with mise"
 
 [init.redelivered]
-source = "da1be6c12fb7"
-text = "delivered again with sync of the pinned version (exit code {code})"
+source = "e8a5d736defc"
+text = "sync of the pinned version placed the harness files again (exit code {code})"
 
 [init.run_in]
 source = "34f7447101e9"
@@ -4613,33 +4613,33 @@ source = "e338c7ac5fa3"
 text = "next steps{place_note}"
 
 [init.staged]
-source = "55ef74ec67c3"
-one = "init staged what it placed, rewrote and removed with git add ({count} file; not committed)"
-other = "init staged what it placed, rewrote and removed with git add ({count} files; not committed)"
+source = "655016f2c75a"
+one = "init staged the files it placed, rewrote and removed with git add ({count} file; not committed)"
+other = "init staged the files it placed, rewrote and removed with git add ({count} files; not committed)"
 
 [init.stage_failed]
-source = "ba592303b585"
-text = "init's git add failed ({why}). Some of the paths may be staged. Stage what was removed, placed and rewritten with the next line"
+source = "9106982e5112"
+text = "init's git add failed ({why}). Some of the paths may be staged. Stage them with the next line"
 
 [init.kept_head_staged]
-source = "10f86a8f99f8"
-text = "check the files whose original content was kept (they are not staged)"
+source = "39df2e911b72"
+text = "check the files that keep the original content (.orig); they are not staged"
 
 [init.dry_stage]
-source = "8b94c9763737"
-text = "When writing, init stages what it placed, rewrote and removed with git add on these paths (it does not commit):"
+source = "b0fa97aa13a6"
+text = "when writing, init stages these paths with git add (the files it places, rewrites or removes; it does not commit):"
 
 [init.apply_seed]
-source = "ba1a1bee17c3"
-text = "apply the template seeds bundled in the pinned version (check the result with --check first; decline units you do not need with --decline)"
+source = "6ff20024b1a5"
+text = "apply the seeds (files placed once at first) of the pinned version. Check the result with --check first; decline the units (groups of template files) you do not need with --decline"
 
 [init.verify]
-source = "0277e0ee99cc"
+source = "5d460c6f824d"
 text = "check the content with git diff --cached, run harness check and harness doctor, and then commit"
 
 [init.other_clones]
-source = "eba6487b79d1"
-text = "other clones get it through mise when bootstrap first runs after a pull (if mise is missing, bootstrap installs it from https://mise.run)"
+source = "8cfb9671edb9"
+text = "in other clones, after a pull, mise installs the pinned version the first time bootstrap starts (if mise is missing, bootstrap installs it from https://mise.run)"
 
 [guard_cases.list_separator]
 source = "2a21905f43e5"
@@ -5804,36 +5804,36 @@ source = "6621cdaed3f1"
 text = "{at} has an unknown key {other} (only path, unit, replaced_by and blobs can be used)"
 
 [init.unknown_language]
-source = "92803e44f886"
-text = "{value} of --language is not a language (ja or en. {usage})"
+source = "67e69d4ec772"
+text = "{value} cannot be used for --language. Give ja or en ({usage})"
 
 [init.language_conflict]
-source = "43b698739776"
-text = "{given} of --language differs from the language of {config} ({have}). init does not rewrite existing settings, so rewrite repository of [language] in the settings first, or drop --language (nothing has been written)"
+source = "267307fba4d4"
+text = "--language is {given}, but the language of {config} is {have}. init does not rewrite an existing settings file, so change repository of [language] in it first, or drop --language (nothing has been written)"
 
 [init.language_given]
-source = "ccc8196144c8"
+source = "97cf81144929"
 text = "from --language"
 
 [init.language_default]
-source = "3f0577f9b1e5"
+source = "fac217dc4092"
 text = "the default"
 
 [init.language_config]
-source = "616f3611a37e"
-text = "from the settings of the target clone"
+source = "77bd2d364cb5"
+text = "from the settings file of the target clone"
 
 [init.language_config_default]
-source = "bf8bc97ae368"
-text = "the default, because the settings of the target clone do not have it"
+source = "ab23b0f47c4d"
+text = "the default, because the settings file of the target clone does not say"
 
 [init.check_renamed]
-source = "d4a9d78e3023"
-text = "--check was renamed to --dry (it writes nothing, and shows what init would do and where a problem would appear; {usage})"
+source = "a3edd9fff584"
+text = "--check was renamed to --dry. --dry writes nothing, and shows what would be written and where the problems are ({usage})"
 
 [init.marks_legend]
-source = "0e6b2051ec3b"
-text = "marks: {pass} passed (nothing to do) · {write} will be written · {ask} you choose or look · {problem} problem"
+source = "c94fec6e9863"
+text = "marks: {pass} nothing to do · {write} will be written · {ask} you choose or check · {problem} problem"
 
 [init.stage_head]
 source = "7961d562f798"
@@ -5848,28 +5848,28 @@ source = "ab2b1fa8a68b"
 text = "Decide"
 
 [init.decided_language]
-source = "89cac362861e"
-text = "language of the repository: {code} ({origin}; the language of the delivered documents and role prompts, the seeds and the comments of the template)"
+source = "9cab7ac37ad0"
+text = "language of the repository: {code} ({origin}; the language of the delivered documents, role prompts, seeds and comments of the settings file)"
 
 [init.decided_version]
-source = "c92ec329ef01"
-text = "version to pin: {version}{before}"
+source = "9b7a6f3dcd10"
+text = "version to pin (the harness version this repository uses): {version}{before}"
 
 [init.stage_config]
-source = "500d337db6fd"
-text = "Configuration template ({config})"
+source = "db41c5566c8c"
+text = "Settings file ({config})"
 
 [init.stage_pin]
-source = "f5f823bd26fc"
+source = "6655dbb9d3fa"
 text = "Version pin and installation"
 
 [init.stage_delivery]
-source = "5884d825f7de"
-text = "Delivered files and wiring (the same judgment as sync)"
+source = "16be99b53022"
+text = "Harness files and hook settings (the same judgment as sync)"
 
 [init.stage_seed]
-source = "08791419884b"
-text = "Template seeds"
+source = "71eefb6a69b5"
+text = "Seeds (files placed once at first, which this repository edits afterwards)"
 
 [init.delivery_count]
 source = "23ff6552e72b"
@@ -5877,86 +5877,86 @@ one = "{label}: {count} file"
 other = "{label}: {count} files"
 
 [init.delivery_delete]
-source = "d60edf4e309d"
-text = "delete (delivered before, not delivered by this version)"
+source = "f58d7270b9ef"
+text = "delete (placed before, not in this version)"
 
 [init.delivery_overwrite]
-source = "1a8c02d4cf39"
+source = "6f42875d1275"
 text = "overwrite (the content or the executable bit differs)"
 
 [init.delivery_symlink]
-source = "1dd04661e2d7"
-text = "symlinks to create or create again"
+source = "e816b89f08ba"
+text = "symbolic links to create or create again"
 
 [init.delivery_merge]
-source = "83a190b9c7e0"
-text = "merge only some keys (the keys the harness owns)"
+source = "17f72ed32a97"
+text = "update only the keys the harness owns"
 
 [init.delivery_blocked]
-source = "869b3338b37f"
-text = "cannot be written (a real file is there, or a symlink sits in a parent; the content is not deleted; fix it and run this again)"
+source = "fd0648f0a47a"
+text = "cannot be written (a regular file is at the path, or a parent directory is a symbolic link; nothing is deleted, so fix it and run this again)"
 
 [init.delivery_unsafe]
-source = "c7a81cf22a76"
-text = "in the record but not deleted (absolute paths, .. and inside .git; look at them and fix by hand)"
+source = "7a052d6bc29d"
+text = "in the record but not deleted (absolute paths, paths with .., and inside .git; check them and fix them by hand)"
 
 [init.delivery_stray]
-source = "845bdab1bb90"
-text = "in a delivery location but not delivered (not deleted; look at them and decide whether you need them)"
+source = "47fc5693cdcf"
+text = "in a directory of the harness but not placed by it (not deleted; check whether you need them)"
 
 [init.delivery_hooks_path]
-source = "4e973f907f51"
-text = "git hook location: set core.hooksPath of this clone to {hooks_dir}"
+source = "5d19682495f7"
+text = "git hook directory: set core.hooksPath of this clone to {hooks_dir}"
 
 [init.delivery_hooks_path_set]
-source = "5b2afca678a0"
-text = "git hook location: core.hooksPath already points at {hooks_dir}"
+source = "9f943be077e1"
+text = "git hook directory: core.hooksPath already points at {hooks_dir}"
 
 [init.delivery_hooks_path_skip]
-source = "a832af04962c"
-text = "git hook location: not pointed ({reason}); the check C12 shows the steps"
+source = "7451f64ebf9b"
+text = "git hook directory: not changed ({reason}); C12 of harness doctor shows the steps"
 
 [init.delivery_record]
-source = "de3954135c7f"
-one = "written last: {delivered} in {pin_file} (the list delivered before; {count} file)"
-other = "written last: {delivered} in {pin_file} (the list delivered before; {count} files)"
+source = "929f3fc2f531"
+one = "written last: {delivered} in {pin_file} (the list of the files placed; {count} file)"
+other = "written last: {delivered} in {pin_file} (the list of the files placed; {count} files)"
 
 [init.delivery_language]
-source = "b472c8da12fc"
+source = "3da6a86858da"
 text = "written last: {language} in {pin_file} (the language of the delivered documents; {code})"
 
 [init.delivery_same]
-source = "f2a19c052bd4"
-text = "the delivered files and the wiring already match"
+source = "260a5d1a936c"
+text = "the harness files and the hook settings already match"
 
 [init.seed_off]
-source = "6ca6b874b4a2"
-text = "--no-template, so the seeds are not applied"
+source = "276ecbb49093"
+text = "--no-template is given, so the seeds are not applied"
 
 [init.seed_no_preview]
-source = "35f2a3e83fab"
-text = "the list could not be built (init stops after writing and shows the reason)"
+source = "706114fbb4c9"
+text = "the list could not be made (init stops after writing and shows the reason)"
 
 [init.unit_ask]
-source = "76cde065b0cc"
-text = "choose for the files with no base (the other files are applied)"
+source = "a260b2fbe3ad"
+text = "choose what to do with the files with no base (the other files are applied)"
 
 [init.seed_gone]
-source = "362e92cf90d6"
-one = "gone from the template (kept in the derived repository, and removed from the record): {count} file"
-other = "gone from the template (kept in the derived repository, and removed from the record): {count} files"
+source = "fb5943de2f44"
+one = "no longer in the template (kept in this repository, and removed from the record): {count} file"
+other = "no longer in the template (kept in this repository, and removed from the record): {count} files"
 
 [init.no_base_ask]
-source = "9ee6cfe45174"
-text = "{rel}: no base (it matches no version of the template); you will choose overwrite / merge / skip after this"
+source = "ed0340ca5be4"
+text = "{rel}: no base (it matches no version of the template, so there is no content for a 3-way merge to start from); you choose overwrite / merge / skip after this"
 
 [init.no_base_dry]
-source = "936a6dbeddb8"
-text = "{rel}: no base (it matches no version of the template); run without --dry from a terminal and you choose overwrite / merge / skip here (without a terminal it skips without asking)"
+source = "29f96df0af2b"
+text = "{rel}: no base (it matches no version of the template, so there is no content for a 3-way merge to start from); run without --dry on a terminal and you choose overwrite / merge / skip here (without a terminal it is skipped without asking)"
 
 [init.no_base_skip]
-source = "1a2299b8994e"
-text = "{rel}: no base (it matches no version of the template); standard input is not a terminal, so it skips without asking and writes the bundled current version to {folder}/"
+source = "b22616a3297a"
+text = "{rel}: no base (it matches no version of the template, so there is no content for a 3-way merge to start from); this is not a terminal, so it is skipped without asking and the bundled version goes to {folder}/"
 
 [init.dry_only]
 source = "4124ddafeb51"
@@ -5967,61 +5967,61 @@ source = "9eee51e1e354"
 text = "Write"
 
 [init.chose_overwritten]
-source = "b4896c5fa60a"
-text = "{rel}: overwritten with the bundled current version; the original is kept as {kept}"
+source = "1dd244e31570"
+text = "{rel}: overwritten with the bundled version; the original file is kept as {kept}"
 
 [init.chose_merged]
-source = "b30e9f8b2518"
-text = "{rel}: merged and applied; the original is kept as {kept}"
+source = "f3bd42ebc99a"
+text = "{rel}: merged and applied; the original file is kept as {kept}"
 
 [init.chose_taken]
-source = "6a128c3c2ed4"
-text = "{rel}: it already contains every bundled line, so it was left as it is"
+source = "9b029682e733"
+text = "{rel}: it already has every bundled line, so it was left as it is"
 
 [init.chose_unknown]
-source = "abc6f5f28860"
+source = "6cf5deb6ed1a"
 text = "could not be applied"
 
 [init.ask_head]
-source = "a7a047b93beb"
-one = "choose for the files with no base ({count} file; you answer for it)"
-other = "choose for the files with no base ({count} files; you answer for each file)"
+source = "0b48b6416ac5"
+one = "choose what to do with the files with no base ({count} file; you answer for it)"
+other = "choose what to do with the files with no base ({count} files; you answer for each file)"
 
 [init.ask_file]
-source = "84fcf28a89ba"
+source = "c5c06e2e14c4"
 text = "{rel} ({number}/{count}): no base. Choose what to do"
 
 [init.ask_overwrite]
-source = "18a9030f03db"
-text = "o  overwrite: keep the local content as {rel}.orig (with a dated name if that exists) and use the bundled current version"
+source = "2425fd1dfdff"
+text = "o  overwrite: keep the original file as {rel}.orig (a dated name if that exists) and use the bundled version"
 
 [init.ask_merge]
-source = "138989ba83e2"
-text = "m  merge: keep the local content as {rel}.orig and merge with the lines both versions have as the base (if a conflict remains, the local file is not changed and the result goes to {folder}/)"
+source = "1e3db5a7be6b"
+text = "m  merge: keep the original file as {rel}.orig and merge with the lines both versions have as the base (on a conflict the local file is not changed and the result goes to {folder}/)"
 
 [init.ask_skip]
-source = "6343bff78c48"
-text = "s  skip: leave the local file as it is; the bundled current version is written to {folder}/ and shown"
+source = "ed5904a257bf"
+text = "s  skip: the local file is not changed; the bundled version goes to {folder}/"
 
 [init.ask_prompt]
-source = "26e4890b7b7f"
+source = "ec21ac10c13a"
 text = "choose [o/m/s] (s if you type nothing): "
 
 [init.ask_eof]
-source = "24bd355bff51"
+source = "97998bd8d7b2"
 text = "the input ended, so {rel} and the rest are skipped"
 
 [init.ask_again]
-source = "af2015f35061"
-text = "type one of o, m or s (s if you type nothing)"
+source = "6d82a8ce429f"
+text = "type o, m or s (s if you type nothing)"
 
 [init.kept_head]
-source = "40664677ff91"
-text = "check the files whose original content was kept (they are not on the git add line above)"
+source = "5b080ca7aeee"
+text = "check the files that keep the original content (.orig); they are not on the git add line above"
 
 [init.kept_ignore]
-source = "f2f042e89449"
-text = "the template's .gitignore ignores *.orig. If your own .gitignore has no *.orig, add it, or delete the copies when you no longer need them"
+source = "53113b106795"
+text = "the .gitignore of the template ignores *.orig. If your own .gitignore has no *.orig, add it, or delete the copies when you no longer need them"
 
 [template.describe_other_language]
 source = "7668c26ff11a"
@@ -10153,8 +10153,8 @@ source = "a6208bb46dc7"
 text = "Written: {path}"
 
 [init.config]
-source = "ee7ee2743a70"
-text = "Write the settings (.config/agent-harness.toml). On a terminal, the keys a person often decides when the harness is introduced are asked by typing the next line (for one key, harness config set <section>.<key> <value>)"
+source = "bbecf78c7212"
+text = "write the settings file (.config/agent-harness.toml). On a terminal, the next command asks in turn for the keys that are often decided when the harness is introduced (for one key, harness config set <section>.<key> <value>)"
 
 [configure.meaning.web_port]
 source = "faba47eddd90"
@@ -12583,11 +12583,11 @@ source = "558244db1a1c"
 text = "the documents of this repository have findings: {counts}. harness doctor fails as they are (the delivered CI workflow runs doctor too)"
 
 [init.documents_follow]
-source = "16d6ce20f620"
-text = "harness docs and harness markup list them. Fix them, or stop checking as follows"
+source = "a3681cbfc444"
+text = "harness docs and harness markup list them. Fix them, or turn the checks off as follows"
 
 [init.documents_placed]
-source = "c30ae7729745"
+source = "9d4bf0124f35"
 text = "headings of documents init placed are not in the table of contents either. To keep that check, add these lines to {index}"
 
 [docs.way_directory]
@@ -12613,3 +12613,23 @@ text = "for a file you do not fix, {row} (one row per file; the notation of that
 [docs.way_reason]
 source = "39b83c5f102e"
 text = "<reason>"
+
+[init.latest_reason]
+source = "91f43f589031"
+text = "reason: {why}"
+
+[init.sync_output_begin]
+source = "003b880775ad"
+text = "--- output of sync of the pinned version ({version}) starts here. Its \"next steps\" belong to sync; the list of init is step 6, at the end ---"
+
+[init.sync_output_end]
+source = "7367e961a803"
+text = "--- output of sync of the pinned version ends here ---"
+
+[init.written_delivery]
+source = "60605e0a2afd"
+text = "what init wrote (steps 2 to 4: settings file, version pin, harness files)"
+
+[init.written_seed]
+source = "35d095bbccb6"
+text = "what init wrote (step 5: seeds)"

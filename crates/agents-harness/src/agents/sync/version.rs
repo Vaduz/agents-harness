@@ -13,9 +13,10 @@ use crate::{msg, pin};
 /// This is so that the files of the pinned version are delivered by the code of that version. Whether they are the same is
 /// decided by comparing the executable in the location with the running executable, not by the version string
 /// (`pin::exe::runs_from`). `version` is the pinned version just written. The hand-over target is launched as a child process
-/// (stdin and stdout are inherited) with PYTHONPATH removed (→
+/// (stdin and stdout are inherited; `before` is called just before the launch, so the caller can say on stdout whose
+/// lines follow) with PYTHONPATH removed (→
 /// docs/decisions/sync.md#起動する-package-から呼び出し元の-pythonpath-を外す). Called by sync --to and init.
-pub fn handover(root: &Path, version: &str) -> Option<i32> {
+pub fn handover(root: &Path, version: &str, before: impl FnOnce()) -> Option<i32> {
     let place = match pin::mise::where_place(root, version) {
         Ok(place) => place,
         Err(why) => {
@@ -33,6 +34,7 @@ pub fn handover(root: &Path, version: &str) -> Option<i32> {
     if pin::exe::runs_from(&place) {
         return None;
     }
+    before();
     let launched = pinned::launch(root, &place, &["sync"], |name| {
         msg!(
             "sync.handover",

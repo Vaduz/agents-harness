@@ -173,7 +173,7 @@ fn item(found: &Found, link_lines: &[String], settings: &str) -> Option<Vec<Stri
         ),
         msg!(
             "init.documents_follow",
-            "harness docs と harness markup が一覧を出す。指摘を直すか、次の形で確認をやめる"
+            "harness docs と harness markup が一覧を表示する。指摘を直すか、次の方法で確認を無効にする"
         ),
     ];
     lines.extend(ways_out(found, settings));
@@ -183,7 +183,7 @@ fn item(found: &Found, link_lines: &[String], settings: &str) -> Option<Vec<Stri
             .map_or_default(|finding| finding.from.clone());
         lines.push(msg!(
             "init.documents_placed",
-            "init が置いた文書の見出しも目次に無い。目次の確認を続けるなら {index} に次の行を足す",
+            "init が置いた文書の見出しも目次に無い。目次の確認を続けるなら、{index} に次の行を追加する",
             index = index
         ));
         lines.extend(link_lines.iter().map(|line| format!("  {line}")));
@@ -250,9 +250,9 @@ mod tests {
         let line = "- [Map](./docs/directories.md#map)".to_string();
         let with = item(&one, std::slice::from_ref(&line), "").expect("item");
         assert_eq!(with.last(), Some(&format!("  {line}")));
-        assert!(with.join("\n").contains("AGENTS.md に次の行を足す"), "{with:?}");
+        assert!(with.join("\n").contains("AGENTS.md に次の行を追加する"), "{with:?}");
         let without = item(&one, &[], "").expect("item");
-        assert!(!without.join("\n").contains("次の行を足す"), "{without:?}");
+        assert!(!without.join("\n").contains("次の行を追加する"), "{without:?}");
     }
 
     // A check that passes gives "", one that found something gives its output, and one that cannot be run, fails in

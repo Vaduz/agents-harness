@@ -367,12 +367,12 @@ fn empty_tree_is_initialized_and_rechecked() {
         &[],
     );
     let head = format!(
-        "harness init（対象: {target}）\n印: ✓ 通った（することは無い）・→ 書く・? 選ぶか見る・✗ 問題\n\n\
-         1. 決める — --dry: 書かない\n  ✓ リポジトリの言語: en（既定。届ける文書と役割文・seed・雛形の注釈の言語）\n  \
-         ✓ 固定するバージョン: {V1}\n\n2. 設定の雛形（{CONFIG}） — --dry: 書かない\n  → 置く（無いので。既定値の全行コメントに、\
-         [language] の repository の 1 行）\n\n3. バージョンの固定と導入 — --dry: 書かない\n  \
-         → {CONF_D} に書く: {TOOL} = {V1}\n  ✓ 導入: {TOOL}@{V1} は入っている\n\n\
-         4. 届けるファイルと配線（sync と同じ判定） — --dry: 書かない\n"
+        "harness init（対象: {target}）\n記号: ✓ することは無い・→ 書く・? 選ぶか確認する・✗ 問題\n\n\
+         1. 決める — --dry: 書かない\n  ✓ リポジトリの言語: en（既定値。配布する文書・指示文・seed・設定ファイルのコメントの言語）\n  \
+         ✓ 固定するバージョン（このリポジトリが使うハーネスのバージョン）: {V1}\n\n2. 設定ファイル（{CONFIG}） — --dry: 書かない\n  → 置く（無いので作る。既定値を全行コメントで示し、\
+         [language] の repository の行だけを有効にする）\n\n3. バージョンの固定とインストール — --dry: 書かない\n  \
+         → {CONF_D} に書く: {TOOL} = {V1}\n  ✓ インストール: {TOOL}@{V1} はインストール済み\n\n\
+         4. ハーネスのファイルとフックの設定（sync と同じ判定） — --dry: 書かない\n"
     );
     c.check(
         done.status.code() == Some(1)
@@ -445,11 +445,11 @@ fn empty_tree_is_initialized_and_rechecked() {
         .split_once("次にすること")
         .map_or_default(|(_, rest)| rest.to_string());
     c.check(
-        !stdout(&done).contains("sync で届け直した")
-            && steps.starts_with("\n  1. 置いたもの・書き換えたもの・消したものを、init が git add でステージした（")
+        !stdout(&done).contains("sync でハーネスのファイルをもう一度置いた")
+            && steps.starts_with("\n  1. init が、置いた・書き換えた・消したファイルを git add でステージした（")
             && !steps.contains("git add --")
             && staged(&tree).contains(&CONF_D.to_string())
-            && steps.contains("\n  4. ほかの clone は pull した後、"),
+            && steps.contains("\n  4. ほかの clone では、pull した後に"),
         format!(
             "handed over although it is the same location, or conf.d is not staged: {}",
             tail(&stdout(&done), 600)
@@ -469,7 +469,7 @@ fn empty_tree_is_initialized_and_rechecked() {
     let done = lab.run(&tree, &["init", "--no-template", "--target", &target], &[]);
     c.check(
         fs::read_to_string(tree.join(CONFIG)).ok().as_deref() == Some("[docs]\nenabled = false\n")
-            && stdout(&done).contains("  ✓ 触らない（在る）\n"),
+            && stdout(&done).contains("  ✓ 変えない（在る）\n"),
         "rewrote existing settings".to_string(),
     );
 
@@ -486,7 +486,7 @@ fn empty_tree_is_initialized_and_rechecked() {
     c.check(
         done.status.code() == Some(1)
             && snapshot(&fresh) == before
-            && stderr(&done).starts_with(&format!("{TOOL}@{MISSING} を mise で入れられない: "))
+            && stderr(&done).starts_with(&format!("mise で {TOOL}@{MISSING} をインストールできない: "))
             && stderr(&done).ends_with("（何も書いていない）\n"),
         format!(
             "does not stop on a version that cannot be installed, or wrote something: {:?} {}",
@@ -516,7 +516,7 @@ fn empty_tree_is_initialized_and_rechecked() {
                 && stderr(&done)
                     == "mise が無い（入れ方: https://mise.jdx.dev/installing-mise.html）。何も書いていない\n"
                 && stdout(&done).contains(
-                    "  ✗ 導入: mise が無い（入れ方: https://mise.jdx.dev/installing-mise.html）。入れてから打ち直す\n",
+                    "  ✗ インストール: mise が無い（入れ方: https://mise.jdx.dev/installing-mise.html）。mise をインストールしてから、もう一度実行する\n",
                 )
                 && snapshot(&fresh) == before,
             format!(
@@ -538,7 +538,7 @@ fn empty_tree_is_initialized_and_rechecked() {
     );
     c.check(
         done.status.code() == Some(2)
-            && stderr(&done) == format!("{target} はハーネスのリポジトリ（届ける元）なので、init は何も書かない\n")
+            && stderr(&done) == format!("{target} はハーネスを配布する側のリポジトリなので、init は何も書かない\n")
             && !fresh.join(PIN).exists()
             && !fresh.join(CONF_D).exists(),
         format!(
@@ -569,7 +569,8 @@ fn hands_over_to_a_different_place() {
     );
     c.check(
         lab.mise.calls() == vec!["v0.0.9 sync".to_string()]
-            && stdout(&done).contains("  ✓ 固定したバージョンの sync で届け直した（終了コード 0）\n")
+            && stdout(&done)
+                .contains("  ✓ 固定したバージョンの sync でハーネスのファイルをもう一度置いた（終了コード 0）\n")
             && stderr(&done) == "固定したバージョン（0.0.9）の sync で、届けるファイルと配線を合わせる\n"
             && done.status.code() == Some(0),
         format!(
@@ -639,7 +640,8 @@ fn bundled_seeds_are_applied_in_one_run() {
     c.check(
         done.status.code() == Some(1)
             && stdout(&done).contains(&format!("{TOOL} = {running}\n"))
-            && stdout(&done).contains("5. テンプレートの seed — --dry: 書かない\n"),
+            && stdout(&done)
+                .contains("5. seed（最初に 1 回置き、その後はこのリポジトリが編集するファイル） — --dry: 書かない\n"),
         format!(
             "--dry does not print the currently running version and the template apply list and exit with 1: {:?} {}{}",
             done.status.code(),
@@ -697,7 +699,7 @@ fn bundled_seeds_are_applied_in_one_run() {
             }
         ),
     );
-    let stage = next_step(&stdout(&done), "init が git add でステージした");
+    let stage = next_step(&stdout(&done), "git add でステージした");
     let words = staged(&tree);
     // The init part and the template apply part are staged together by init (the line is not left to the user).
     c.check(
@@ -792,7 +794,7 @@ fn bundled_seeds_are_applied_in_one_run() {
         !stdout(&done).contains("当てられなかったファイルを整える"),
         "on an empty clone, the guidance for fixing files appeared".to_string(),
     );
-    let stage = next_step(&stdout(&done), "init が git add でステージした");
+    let stage = next_step(&stdout(&done), "git add でステージした");
     let words = staged(&empty);
     c.check(
         ["CLAUDE.md", CONFIG, PIN, RECORD]
@@ -818,9 +820,9 @@ fn bundled_seeds_are_applied_in_one_run() {
             && !other.join("AGENTS.md").exists()
             && !other.join(RECORD).exists()
             && stdout(&done).contains(&format!(
-                "  ? 固定するバージョン（{V2}）がいま起動しているバージョン（{running}）と違うので、ここでは当てない"
+                "  ? 固定するバージョン（{V2}）が実行中のバージョン（{running}）と違うので、ここでは適用しない"
             ))
-            && next_step(&stdout(&done), "固定したバージョンの同梱で")
+            && next_step(&stdout(&done), "固定したバージョンの seed")
                 .contains(".agents/harness/bin/bootstrap template apply"),
         format!(
             "when pinning a different version, applied the seeds, or gave no guidance to apply them with the pinned version: {:?} {}",
@@ -839,7 +841,7 @@ fn bundled_seeds_are_applied_in_one_run() {
         let done = lab.run(&refused, &args, &[]);
         c.check(
             done.status.code() == Some(2)
-                && stderr(&done).starts_with("--template は無くした（seed はハーネスに同梱した。")
+                && stderr(&done).starts_with("--template は無くした（テンプレートのファイルは")
                 && stdout(&done).is_empty()
                 && snapshot(&refused) == before,
             format!(
@@ -870,7 +872,7 @@ fn target_default_and_no_fetching() {
         done.status.code() == Some(1)
             && stdout(&done).starts_with(&format!("harness init（対象: {}）\n", tree.display()))
             && stdout(&done).contains(&format!("{TOOL} = {running}"))
-            && stdout(&done).contains("5. テンプレートの seed — --dry: 書かない\n"),
+            && stdout(&done).contains("5. seed（最初に 1 回置き、その後はこのリポジトリが編集するファイル） — --dry: 書かない\n"),
         format!(
             "--dry without arguments does not print, for the clone of cwd, the currently running version and the list of bundled seeds: {:?} {}{}",
             done.status.code(),
@@ -925,7 +927,7 @@ fn target_default_and_no_fetching() {
     c.check(
         done.status.code() == Some(1)
             && stderr(&done)
-                == "cwd が git の作業ツリーの中でない（git init した clone で打つか、--target で clone を渡す）\n",
+                == "今のディレクトリが git の clone の中でない。git init か git clone をしたディレクトリで実行するか、--target で clone を指定する\n",
         format!(
             "does not stop when --target is omitted outside a git clone: {:?} {}",
             done.status.code(),
@@ -968,7 +970,7 @@ fn usage_and_target_errors() {
         ),
         (
             vec!["init", "--no-template", "--target", &sub_text, "--version", V1],
-            format!("{sub_text} は git の作業ツリーの最上位でない（init は clone の最上位に当てる）\n"),
+            format!("{sub_text} は clone の最上位のディレクトリでない。init は clone の最上位だけを対象にする\n"),
             1,
         ),
     ] {
@@ -1070,7 +1072,7 @@ fn version_change_and_hooks_path_are_counted() {
     let done = lab.run(&tree, &["init", "--no-template", "--version", V2, "--dry"], &[]);
     assert_eq!(done.status.code(), Some(1), "{}", stdout(&done));
     assert!(
-        stdout(&done).contains(&format!("  → {CONF_D} に書く: {TOOL} = {V2}（今 {V1}）\n")),
+        stdout(&done).contains(&format!("  → {CONF_D} に書く: {TOOL} = {V2}（現在は {V1}）\n")),
         "{}",
         stdout(&done)
     );
@@ -1118,7 +1120,7 @@ fn version_change_and_hooks_path_are_counted() {
     assert_eq!(done.status.code(), Some(1), "{}", stdout(&done));
     assert!(
         stdout(&done).contains(&format!(
-            "  → git の hook の置き場: この clone の core.hooksPath を {HOOKS_DIR} にする\n"
+            "  → git のフックのディレクトリ: この clone の core.hooksPath を {HOOKS_DIR} にする\n"
         )),
         "{}",
         stdout(&done)
@@ -1154,7 +1156,7 @@ fn language_is_decided_for_the_target_tree() {
     );
     assert_eq!(done.status.code(), Some(0), "{}{}", stdout(&done), stderr(&done));
     assert!(
-        stdout(&done).contains("  ✓ リポジトリの言語: ja（--language から。"),
+        stdout(&done).contains("  ✓ リポジトリの言語: ja（--language の指定。"),
         "{}",
         stdout(&done)
     );
@@ -1194,7 +1196,7 @@ fn language_is_decided_for_the_target_tree() {
     );
     assert_eq!(done.status.code(), Some(0), "{}{}", stdout(&done), stderr(&done));
     assert!(
-        stdout(&done).contains("  ✓ リポジトリの言語: en（既定。"),
+        stdout(&done).contains("  ✓ リポジトリの言語: en（既定値。"),
         "{}",
         stdout(&done)
     );
@@ -1226,7 +1228,7 @@ fn language_is_decided_for_the_target_tree() {
         &[],
     );
     assert!(
-        stdout(&done).contains("  ✓ リポジトリの言語: en（対象の clone の設定から。"),
+        stdout(&done).contains("  ✓ リポジトリの言語: en（対象の clone の設定ファイルから。"),
         "{}",
         stdout(&done)
     );
@@ -1261,7 +1263,7 @@ fn language_is_decided_for_the_target_tree() {
     let done = lab.run(&fresh, &["init", "--language", "fr"], &[]);
     assert_eq!(done.status.code(), Some(2));
     assert!(
-        stderr(&done).starts_with("--language の fr は言語でない（ja か en。使い方: init "),
+        stderr(&done).starts_with("--language の値 fr は使えない。ja か en を指定する（使い方: init "),
         "{}",
         stderr(&done)
     );
@@ -1509,7 +1511,7 @@ fn version_is_written_in_the_tag_form() {
     let done = lab.run(&tree, &["init", "--no-template", "--dry"], &[]);
     assert_eq!(done.status.code(), Some(1), "{}", stdout(&done));
     assert!(
-        stdout(&done).contains(&format!("  → {CONF_D} に書く: {TOOL} = {V1}（今 0.0.1）\n")),
+        stdout(&done).contains(&format!("  → {CONF_D} に書く: {TOOL} = {V1}（現在は 0.0.1）\n")),
         "{}",
         stdout(&done)
     );
@@ -1533,8 +1535,9 @@ fn failing_handover_makes_init_fail() {
     let done = lab.run(&tree, &["init", "--no-template", "--version", "v0.0.4"], &[]);
     assert_eq!(done.status.code(), Some(1), "{}", stderr(&done));
     assert!(
-        stdout(&done).contains("渡し直した先 sync\n\nやったこと\n")
-            && stdout(&done).contains("  ✗ 固定したバージョンの sync で届け直した（終了コード 3）\n"),
+        stdout(&done).contains("渡し直した先 sync\n")
+            && stdout(&done)
+                .contains("  ✗ 固定したバージョンの sync でハーネスのファイルをもう一度置いた（終了コード 3）\n"),
         "{}",
         stdout(&done)
     );
@@ -1642,7 +1645,7 @@ fn init_stages_what_it_placed_and_nothing_else() {
     // The number init reports counts only the files under the paths it staged, not the staged change from outside init.
     let said = stdout(&done);
     let reported = said
-        .split_once("init が git add でステージした（")
+        .split_once("git add でステージした（")
         .and_then(|(_, rest)| rest.split_once(" 個"))
         .and_then(|(count, _)| count.parse::<usize>().ok());
     assert_eq!(reported, Some(after.len() - before.len()), "{}", tail(&said, 600));
@@ -1676,7 +1679,7 @@ fn init_stages_what_it_placed_and_nothing_else() {
     );
     assert_eq!(staged(&dry), ["notes/staged.txt"]);
     let listed = stdout(&done)
-        .split_once("書くときは、書いた・書き換えた・消したものを、init が次のパスで git add してステージする")
+        .split_once("書くときは、init が次のパスを git add でステージする")
         .map_or_default(|(_, rest)| rest.to_string());
     assert!(
         listed.contains(&format!("\n  {CONF_D}\n"))
@@ -1699,7 +1702,7 @@ fn init_stages_what_it_placed_and_nothing_else() {
     assert_eq!(done.status.code(), Some(0), "{}{}", stdout(&done), stderr(&done));
     let said = stdout(&done);
     assert!(said.contains("init の git add が失敗した（"), "{}", tail(&said, 800));
-    assert!(!said.contains("init が git add でステージした"), "{}", tail(&said, 800));
+    assert!(!said.contains("git add でステージした"), "{}", tail(&said, 800));
     let step = next_step(&said, "init の git add が失敗した");
     assert!(stage_words(&step).contains(&CONF_D.to_string()), "{step}");
     assert!(
@@ -1859,10 +1862,10 @@ fn check_is_renamed_to_dry_and_dry_shows_every_stage_without_writing() {
     assert_eq!(done.status.code(), Some(1), "{said}{}", stderr(&done));
     for heading in [
         "1. 決める — --dry: 書かない\n",
-        "2. 設定の雛形（.config/agent-harness.toml） — --dry: 書かない\n",
-        "3. バージョンの固定と導入 — --dry: 書かない\n",
-        "4. 届けるファイルと配線（sync と同じ判定） — --dry: 書かない\n",
-        "5. テンプレートの seed — --dry: 書かない\n",
+        "2. 設定ファイル（.config/agent-harness.toml） — --dry: 書かない\n",
+        "3. バージョンの固定とインストール — --dry: 書かない\n",
+        "4. ハーネスのファイルとフックの設定（sync と同じ判定） — --dry: 書かない\n",
+        "5. seed（最初に 1 回置き、その後はこのリポジトリが編集するファイル） — --dry: 書かない\n",
     ] {
         assert!(said.contains(heading), "{heading:?} is missing: {said}");
     }
@@ -1875,7 +1878,7 @@ fn check_is_renamed_to_dry_and_dry_shows_every_stage_without_writing() {
         "{said}"
     );
     assert!(
-        said.contains("--dry なしで端末から打つと、ここで「上書き / マージ / スキップ」を選ぶ"),
+        said.contains("--dry なしでターミナルから実行すると、ここで「上書き / マージ / スキップ」を選ぶ"),
         "{said}"
     );
     assert!(said.ends_with("\n--dry なので何も書いていない。\n"));
@@ -1897,7 +1900,7 @@ fn without_a_terminal_files_with_no_base_are_skipped_without_asking() {
     for rel in ["AGENTS.md", "CLAUDE.md", ".gitignore"] {
         assert!(
             said.contains(&format!("      ✗ {rel}: 基点が無い"))
-                && said.contains("標準入力が端末でないので聞かずにスキップし"),
+                && said.contains("ターミナルでないので聞かずにスキップし"),
             "{rel}: {said}"
         );
         assert!(!tree.join(format!("{rel}.orig")).exists(), "created {rel}.orig");
@@ -1928,7 +1931,7 @@ fn on_a_terminal_each_file_with_no_base_is_overwritten_merged_or_skipped_as_chos
         return;
     };
     assert_eq!(code, Some(1), "{said}");
-    assert!(said.contains("o・m・s のどれかを入れる"), "{said}");
+    assert!(said.contains("o・m・s のどれかを入力する"), "{said}");
     // Passing examples: "overwrite" keeps the original next to the file and writes the bundled version; "merge" of a file
     // whose lines are all in the bundle keeps the original and writes the bundled lines around it.
     assert_eq!(
@@ -1949,11 +1952,11 @@ fn on_a_terminal_each_file_with_no_base_is_overwritten_merged_or_skipped_as_chos
         "{merged}"
     );
     assert!(
-        said.contains("AGENTS.md: 同梱の今のバージョンで上書きした。元は AGENTS.md.orig に残した"),
+        said.contains("AGENTS.md: 同梱のバージョンで上書きした。元のファイルは AGENTS.md.orig に残した"),
         "{said}"
     );
     assert!(
-        said.contains(".gitignore: マージして当てた。元は .gitignore.orig に残した"),
+        said.contains(".gitignore: マージして適用した。元のファイルは .gitignore.orig に残した"),
         "{said}"
     );
     // Failing examples: a merge whose additions are in the same place conflicts (the file is not changed and has no

@@ -34,7 +34,7 @@ pub(super) fn print_plan(
         "{}",
         msg!(
             "init.marks_legend",
-            "印: {pass} 通った（することは無い）・{write} 書く・{ask} 選ぶか見る・{problem} 問題",
+            "記号: {pass} することは無い・{write} 書く・{ask} 選ぶか確認する・{problem} 問題",
             pass = view.mark(Mark::Pass),
             write = view.mark(Mark::Write),
             ask = view.mark(Mark::Ask),
@@ -46,7 +46,7 @@ pub(super) fn print_plan(
         Mark::Pass,
         &msg!(
             "init.decided_language",
-            "リポジトリの言語: {code}（{origin}。届ける文書と役割文・seed・雛形の注釈の言語）",
+            "リポジトリの言語: {code}（{origin}。配布する文書・指示文・seed・設定ファイルのコメントの言語）",
             code = decision.lang.code(),
             origin = decision.lang_origin
         ),
@@ -55,19 +55,22 @@ pub(super) fn print_plan(
         Mark::Pass,
         &msg!(
             "init.decided_version",
-            "固定するバージョン: {version}{before}",
+            "固定するバージョン（このリポジトリが使うハーネスのバージョン）: {version}{before}",
             version = decision.version,
             before = pin_before(decision)
         ),
     );
     if let Some(note) = decision.fallback_note() {
-        view.item(Mark::Ask, &note);
+        view.item(Mark::Ask, &note[0]);
+        for line in &note[1..] {
+            view.note(line);
+        }
     }
     view.stage(
         2,
         &msg!(
             "init.stage_config",
-            "設定の雛形（{config}）",
+            "設定ファイル（{config}）",
             config = config::load::CONFIG_REL
         ),
     );
@@ -76,20 +79,29 @@ pub(super) fn print_plan(
             Mark::Write,
             &msg!(
                 "init.config_place",
-                "置く（無いので。既定値の全行コメントに、[language] の repository の 1 行）"
+                "置く（無いので作る。既定値を全行コメントで示し、[language] の repository の行だけを有効にする）"
             ),
         );
     } else {
-        view.item(Mark::Pass, &msg!("init.config_keep", "触らない（在る）"));
+        view.item(Mark::Pass, &msg!("init.config_keep", "変えない（在る）"));
     }
-    view.stage(3, &msg!("init.stage_pin", "バージョンの固定と導入"));
+    view.stage(3, &msg!("init.stage_pin", "バージョンの固定とインストール"));
     print_pin_items(view, decision);
     view.stage(
         4,
-        &msg!("init.stage_delivery", "届けるファイルと配線（sync と同じ判定）"),
+        &msg!(
+            "init.stage_delivery",
+            "ハーネスのファイルとフックの設定（sync と同じ判定）"
+        ),
     );
     delivery::print_delivery_items(view, plan);
-    view.stage(5, &msg!("init.stage_seed", "テンプレートの seed"));
+    view.stage(
+        5,
+        &msg!(
+            "init.stage_seed",
+            "seed（最初に 1 回置き、その後はこのリポジトリが編集するファイル）"
+        ),
+    );
     seeds::print_seed_items(view, decision, preview, asking);
 }
 
@@ -97,7 +109,7 @@ pub(super) fn print_plan(
 fn pin_before(decision: &Decision) -> String {
     let before = decision.current.clone().unwrap_or_default();
     if !before.is_empty() && before != decision.version {
-        msg!("init.pin_before", "（今 {before}）", before = before)
+        msg!("init.pin_before", "（現在は {before}）", before = before)
     } else {
         String::new()
     }
@@ -135,7 +147,7 @@ fn print_pin_items(view: &View, decision: &Decision) {
             Mark::Problem,
             &msg!(
                 "init.plan_no_mise",
-                "導入: mise が無い（{mise_help}）。入れてから打ち直す",
+                "インストール: mise が無い（{mise_help}）。mise をインストールしてから、もう一度実行する",
                 mise_help = pin::mise::mise_help()
             ),
         );
@@ -144,7 +156,7 @@ fn print_pin_items(view: &View, decision: &Decision) {
             Mark::Pass,
             &msg!(
                 "init.plan_installed",
-                "導入: {tool}@{version} は入っている",
+                "インストール: {tool}@{version} はインストール済み",
                 tool = pin::TOOL,
                 version = decision.version
             ),
@@ -154,7 +166,7 @@ fn print_pin_items(view: &View, decision: &Decision) {
             Mark::Write,
             &msg!(
                 "init.plan_install",
-                "導入: mise install {tool}@{version} で入れる",
+                "インストール: mise install {tool}@{version} を実行する",
                 tool = pin::TOOL,
                 version = decision.version
             ),
@@ -180,7 +192,7 @@ pub(super) fn dry_end(
             "{}",
             msg!(
                 "init.dry_stage",
-                "書くときは、書いた・書き換えた・消したものを、init が次のパスで git add してステージする（commit はしない）:"
+                "書くときは、init が次のパスを git add でステージする（置いた・書き換えた・消したファイル。commit はしない）:"
             )
         );
         for rel in &stage {
