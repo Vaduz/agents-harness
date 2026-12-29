@@ -368,6 +368,7 @@ commit 前に回す検査の runner と、ハーネス自身の検査（`check -
     step の中で読んだ `@{u}` は、上流の無い branch では読めず、`push -u` の後は `origin/<branch>`（既定のブランチではない）だった。
   - 衝突の無い `git merge origin/<既定のブランチ>` では、配られる `pre-commit` が回らなかった（同じ条件。衝突を解いて `git commit` で終えた merge では回り、staged は取り込んだ変更と解いた分）。
     `pre-merge-commit` の hook を置くと、衝突の無い merge の後に回り、staged は取り込んだ変更だけだった。
+  - fast-forward の merge は、`pre-commit` も `pre-merge-commit` も実行しない。
 - 決定:
   - `docs_only` の絞り込み（`crates/agents-harness/src/checks/plan.rs` の `choose`・`changed_paths`・`docs_only_change`）は、commit に入る変更（`git diff --cached --name-only`）だけを読む。
     上流・merge-base・HEAD との差は読まない。staged が空なら絞らず、全部の step を回す。範囲の決め方は変えない。

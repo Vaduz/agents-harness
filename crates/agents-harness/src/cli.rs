@@ -1810,7 +1810,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //     1  stopped
         //     2  a mistake in the arguments
         //
-        // For details, see src/agents_harness/docs/multi-agent.md#メッセージの流れ.
+        // For details, see src/agents_harness/docs/multi-agent.md#codex-とのメッセージ.
         "message" => Some((message::description, message::main)),
         // harness tasks -h
         // tasks — records the Workers' tasks, and sends assignments, reports and rejections
@@ -1835,8 +1835,8 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         // - brief (Worker): shows the messages of the assignment and of the last rejection of this clone's task. Use it in a new session, and after a compaction or a resume.
         //
         // Organizer and Worker:
-        // - The clone where the command runs decides it. A clone whose name is that of a sibling clone of the same repository followed by a number is a Worker's clone, and any other clone is the Organizer's. The document below has the conditions on the number.
-        // - AGENT_ROLE and the tmux layout are not used.
+        // - The clone where the command runs decides it. A clone whose name is that of a sibling clone of the same repository followed by a number is a Worker's clone, and any other clone is the Organizer's. The number is 1 to [launch] max_workers + 1 in the settings of that sibling (Worker numbers are given from 2), or a number written in the tmux layout of that sibling. A sibling that is itself a Worker's clone does not count.
+        // - AGENT_ROLE and the tmux pane the command runs in are not used.
         //
         // What is checked:
         // - An assignment is stopped for a clone that holds a task that is not done, and for an Issue that another clone holds.
@@ -1869,7 +1869,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //     1  stopped
         //     2  a mistake in the arguments
         //
-        // For details, see src/agents_harness/docs/multi-agent.md#organizer-と-worker.
+        // For details, see src/agents_harness/docs/multi-agent.md#割り当てと報告.
         "tasks" => Some((tasks::description, tasks::main)),
         // harness phases -h
         // phases — shows the commands that the settings run at set points
@@ -1950,7 +1950,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //     1  stopped, or the settings have a mistake
         //     2  a mistake in the arguments
         //
-        // For details, see src/agents_harness/docs/multi-agent.md#organizer-と-worker.
+        // For details, see src/agents_harness/docs/configuration.md#dashboard-の設定は-watch-の節に書く.
         "schedule" => Some((schedule::description, schedule::main)),
         // harness recall -h
         // recall — searches the saved messages and commands of sessions
