@@ -1175,99 +1175,99 @@ en_hash = "5f66a130ad10"
 file = "docs/doctor.md"
 ja = "c16-使っていない値の-export"
 en = "c16-unused-value-exports"
-ja_hash = "8ad611eab296"
-en_hash = "0d4bf873ed53"
+ja_hash = "3e48b7078592"
+en_hash = "2cf008eadbad"
 
 [[section]]
 file = "docs/doctor.md"
 ja = "c17-親子の循環参照"
 en = "c17-circular-references-between-parent-and-child"
-ja_hash = "97680371e5f8"
-en_hash = "350eff3749db"
+ja_hash = "709b7d952356"
+en_hash = "8289c25ba782"
 
 [[section]]
 file = "docs/doctor.md"
 ja = "c18-無効になった-mock"
 en = "c18-mocks-that-no-longer-take-effect"
-ja_hash = "ece6880482af"
-en_hash = "d44893c17673"
+ja_hash = "bf78d9199127"
+en_hash = "43418622f7f9"
 
 [[section]]
 file = "docs/doctor.md"
 ja = "c19-宣言していない依存"
 en = "c19-undeclared-dependencies"
-ja_hash = "105ffad060a8"
-en_hash = "c30f6934fd99"
+ja_hash = "041b48b35532"
+en_hash = "025664bee6e1"
 
 [[section]]
 file = "docs/doctor.md"
 ja = "c21-文書のパスアンカー登録漏れ"
 en = "c21-paths-anchors-and-missing-registrations-in-the-documents"
-ja_hash = "f0cb0792c259"
-en_hash = "14279537ca2a"
+ja_hash = "d61b99ffdaac"
+en_hash = "532f5ef3bc15"
 
 [[section]]
 file = "docs/doctor.md"
 ja = "c23-adr-の検出と採番"
 en = "c23-finding-and-numbering-adrs"
-ja_hash = "62d3b77f16b1"
-en_hash = "aa5ea0a9ba3f"
+ja_hash = "c4634ed90ee5"
+en_hash = "ae5c0ab0178f"
 
 [[section]]
 file = "docs/doctor.md"
 ja = "c24-一時ディレクトリをチェックの対象から外す"
 en = "c24-keeping-the-temporary-directory-out-of-the-checks"
-ja_hash = "06c78c26fc53"
-en_hash = "da2608499ea8"
+ja_hash = "cf0f407de325"
+en_hash = "9bcb5e738b39"
 
 [[section]]
 file = "docs/doctor.md"
 ja = "c25-宣言したツールとインストール済みのツール"
 en = "c25-declared-tools-and-installed-tools"
-ja_hash = "29886d06e6e5"
-en_hash = "fe93e67e6045"
+ja_hash = "f026c11fc4bf"
+en_hash = "8e7bea370fdb"
 
 [[section]]
 file = "docs/doctor.md"
 ja = "c30-チェックの結果と所要時間のログ"
 en = "c30-log-of-check-results-and-durations"
-ja_hash = "7e49aa689f44"
-en_hash = "463c2f41e72f"
+ja_hash = "1065706fb594"
+en_hash = "1e242c9a8572"
 
 [[section]]
 file = "docs/doctor.md"
 ja = "c31-ハーネスが必要とする-cli-ツール"
 en = "c31-cli-tools-the-harness-needs"
-ja_hash = "142814a20a88"
-en_hash = "1a37dde7e4b7"
+ja_hash = "74aee5d23c4a"
+en_hash = "6254d9e0b743"
 
 [[section]]
 file = "docs/doctor.md"
 ja = "c32-拡張子で決まる-linter"
 en = "c32-linters-chosen-by-file-extension"
-ja_hash = "9fc98a2f90f3"
-en_hash = "f972a16fdd30"
+ja_hash = "93431e89147f"
+en_hash = "1a3e36ef4d86"
 
 [[section]]
 file = "docs/doctor.md"
 ja = "c33-表示の言語と設定の言語"
 en = "c33-display-language-and-repository-language"
-ja_hash = "48596526e8e1"
-en_hash = "ec7543479574"
+ja_hash = "96a78b0a4791"
+en_hash = "c85091ad8e47"
 
 [[section]]
 file = "docs/doctor.md"
 ja = "c34-テストのカバレッジ"
 en = "c34-test-coverage"
-ja_hash = "893c41e16b3a"
-en_hash = "538c432266c9"
+ja_hash = "5e3c196ae540"
+en_hash = "86793bdac749"
 
 [[section]]
 file = "docs/doctor.md"
 ja = "c35-コードの大きさのチェック"
 en = "c35-the-code-size-check"
-ja_hash = "3275a92d12fc"
-en_hash = "8258a9aaf518"
+ja_hash = "c16196be10d1"
+en_hash = "2477cda666c8"
 
 [[section]]
 file = "docs/doctor.md"

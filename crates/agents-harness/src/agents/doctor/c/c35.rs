@@ -61,7 +61,7 @@ fn put_config(draft: &mut Draft) {
     } else {
         let why = msg!(
             "doctor.c35.bad_exempt",
-            "[size.exempt] に理由の無い行がある（理由は空でない文字列で書く）: {paths}",
+            "[size.exempt] に理由の無い行がある。空でない文字列で理由を書く: {paths}",
             paths = list(&bad_exempt)
         );
         draft.conds.put(&EXEMPT_VALID, "", Outcome::Fail, why.as_str());
@@ -73,7 +73,7 @@ fn put_config(draft: &mut Draft) {
     } else {
         let why = msg!(
             "doctor.c35.bad_args",
-            "args に文字列でない要素がある（文字列だけを渡せる）: {languages}",
+            "[size.<言語>] の args に文字列でない要素がある。文字列だけを書く: {languages}",
             languages = list(&bad_args)
         );
         draft.conds.put(&ARGS_VALID, "", Outcome::Fail, why.as_str());
@@ -101,7 +101,7 @@ fn put_step(draft: &mut Draft) {
         draft.conds.put_exc(&STEP_PRESENT, "", "no_step", step::STEP_TO_ADD);
         draft.notes.push(msg!(
             "doctor.c35.no_step",
-            "[git.pre_commit] steps に size の工程を足すと、commit 前に限度を超えるコードを止める: {step}",
+            "commit 前に上限を超えるコードを止めるには、[git.pre_commit] steps に size の step を追加する: {step}",
             step = step::STEP_TO_ADD
         ));
     }
@@ -168,7 +168,7 @@ fn put_tools(draft: &mut Draft, active: &[&'static Size]) {
     if !hints.is_empty() {
         draft.notes.push(msg!(
             "doctor.c35.missing_tools",
-            "大きさを測る道具が足りない（入れると動く）: {install}",
+            "コードの大きさの計測に必要なツールが足りない。インストールする: {install}",
             install = hints.join(" && ")
         ));
     }

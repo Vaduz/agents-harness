@@ -23,7 +23,7 @@ fn no_target_reason(lang: Lang, _: &str) -> String {
     msg_in!(
         lang,
         "doctor.c32.no_targets",
-        "対象の拡張子の追跡ファイルが 1 件も無い（有効な linter が無い）"
+        "対象の拡張子のファイルを git が 1 件も追跡していない（有効な linter が無い）"
     )
 }
 
@@ -31,7 +31,7 @@ fn not_installed_reason(lang: Lang, hint: &str) -> String {
     msg_in!(
         lang,
         "doctor.c32.cond.not_installed",
-        "道具が入っていない（{hint}）",
+        "ツールがインストールされていない（{hint}）",
         hint = hint
     )
 }
@@ -40,7 +40,7 @@ fn tool_missing_reason(lang: Lang, _: &str) -> String {
     msg_in!(
         lang,
         "doctor.c32.cond.tool_missing",
-        "道具が入っていないので、試し打ちをしていない"
+        "ツールがインストールされていないので、テスト用のファイルで実行していない"
     )
 }
 
@@ -48,7 +48,7 @@ fn cut_off_elsewhere_reason(lang: Lang, _: &str) -> String {
     msg_in!(
         lang,
         "doctor.c32.cond.cut_off_elsewhere",
-        "別の linter の試し打ちが上限で終わらなかったので、確認していない"
+        "別の linter のテスト実行が制限時間内に終わらなかったので、確認していない"
     )
 }
 
@@ -60,7 +60,7 @@ fn targets_text(lang: Lang, _: &str) -> String {
     msg_in!(
         lang,
         "doctor.c32.cond.targets",
-        "対象の拡張子の追跡ファイルが 1 件以上あり、有効な linter が 1 つ以上ある"
+        "対象の拡張子のファイルを git が 1 件以上追跡していて、有効な linter が 1 つ以上ある"
     )
 }
 
@@ -82,7 +82,7 @@ static SKIP_KNOWN: Decl = Decl {
         msg_in!(
             lang,
             "doctor.c32.cond.skip_known",
-            "[linters] skip の名前が全部表に在る（綴り間違いが無い）"
+            "[linters] skip に書いた名前が、すべて linter の一覧にある"
         )
     },
     exceptions: &[],
@@ -106,7 +106,7 @@ static LINTER_TOOL: Decl = Decl {
         msg_in!(
             lang,
             "doctor.c32.cond.tool",
-            "{linter} の道具が解決できる",
+            "{linter} のツールが見つかる",
             linter = linter
         )
     },
@@ -139,7 +139,7 @@ static LINTER_WORKS: Decl = Decl {
         msg_in!(
             lang,
             "doctor.c32.cond.works",
-            "{linter} が、指摘の無い試験用のファイルを通し、指摘が出る試験用のファイルを指摘する",
+            "{linter} が、問題の無いテスト用のファイルには指摘を出さず、問題のあるテスト用のファイルには指摘を出す",
             linter = linter
         )
     },
@@ -232,7 +232,7 @@ fn config_problems(undeclared: &[String], unknown_skip: &[String]) -> Vec<String
     if !unknown_skip.is_empty() {
         problems.push(msg!(
             "doctor.c32.unknown_skip",
-            "[linters] skip に知らない名前がある（綴り間違い）: {names}",
+            "[linters] skip に、linter の一覧に無い名前がある。綴りを直すか、その名前を削除する: {names}",
             names = list(unknown_skip)
         ));
     }
@@ -291,7 +291,7 @@ fn tools_sentence(missing: &[String]) -> Option<String> {
     (!missing.is_empty()).then(|| {
         msg!(
             "doctor.c32.missing_tools",
-            "有効な linter の道具が入っていない（入れると動く）: {install}",
+            "有効な linter のツールがインストールされていない。インストールする: {install}",
             install = crate::languages::tools::install_hint(missing)
         )
     })
@@ -308,7 +308,7 @@ fn probe_problem(name: &str, probed: &Probed) -> Option<String> {
     Some(if let Some(code) = probed.clean_exit.filter(|code| *code != 0) {
         msg!(
             "doctor.c32.probe_clean_failed",
-            "{name} が、指摘の無い試験用のファイルで終了コード {code} を返した（起動できない・道具が壊れている）: {output}",
+            "{name} が、問題の無いテスト用のファイルで終了コード {code} を返した。ツールを入れ直す。出力: {output}",
             name = name,
             code = code,
             output = probed.clean_output.chars().take(200).collect::<String>()
@@ -316,7 +316,7 @@ fn probe_problem(name: &str, probed: &Probed) -> Option<String> {
     } else {
         msg!(
             "doctor.c32.probe_flaw_missed",
-            "{name} が、指摘が出る試験用のファイルを指摘しなかった（終了コード 0。連携先の道具が外れている）",
+            "{name} が、問題のあるテスト用のファイルに指摘を出さず、終了コード 0 で終わった。{name} が呼び出す別のツールがあれば、インストールされているか確認する",
             name = name
         )
     })
@@ -328,7 +328,7 @@ fn probe_problem(name: &str, probed: &Probed) -> Option<String> {
 fn unprepared_problem(name: &str, reason: &str) -> String {
     msg!(
         "doctor.c32.probe_unprepared",
-        "{name} を起動していない（試し打ちのファイルを仮のディレクトリに用意できない。動くかどうかは未確認）: {reason}",
+        "{name} を実行していないので、動くかは分からない。テスト用のファイルを一時ディレクトリに作れるようにする（権限と空き容量を確認する）: {reason}",
         name = name,
         reason = reason
     )

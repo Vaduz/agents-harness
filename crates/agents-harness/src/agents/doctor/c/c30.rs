@@ -17,7 +17,11 @@ use super::launch::probe_dir;
 use super::pre_commit::{PreCommitSettings, pre_commit_settings};
 
 fn never_run_reason(lang: Lang, _: &str) -> String {
-    msg_in!(lang, "doctor.c30.never_run", "steps が空で、まだ 1 度も回していない")
+    msg_in!(
+        lang,
+        "doctor.c30.never_run",
+        "steps が空で、commit 前のチェックをまだ一度も実行していない"
+    )
 }
 
 /// The condition of the settings cell: the checks before commit are set up, either with `steps` or, with `steps` empty, by the
@@ -30,7 +34,7 @@ static SET_UP: Decl = Decl {
         msg_in!(
             lang,
             "doctor.c30.cond.set_up",
-            "[git.pre_commit] steps を設定しているか、log/test/ にハーネスの自己検査の記録（times-*.jsonl）が在る"
+            "[git.pre_commit] steps に step があるか、log/test/ にハーネス自身のチェックの記録（times-*.jsonl）がある"
         )
     },
     exceptions: &[Exc {
@@ -49,7 +53,7 @@ static INSTALLED_SAME: Decl = same_as_configured(
         msg_in!(
             lang,
             "doctor.c30.cond.installed_same",
-            "設定の欄と同じ条件（回す道具はこの実行ファイル自身で、別に確認する実体は無い）"
+            "「設定」と同じ条件（チェックを実行するのはこの実行ファイルなので、ほかに確認するファイルは無い）"
         )
     },
     Reach::Always,
@@ -63,7 +67,7 @@ static PROBE_RECORDS: Decl = Decl {
         msg_in!(
             lang,
             "doctor.c30.cond.probe",
-            "仮のリポジトリで commit 前の検査を起動すると、終了コード 0 で、所要時間の記録が 1 行以上残る（steps を設定しているとき）"
+            "一時リポジトリで commit 前のチェックを実行すると、終了コード 0 で終わり、所要時間の記録が 1 行以上残る（steps に step があるとき）"
         )
     },
     exceptions: &[PROCESS_TIMED_OUT],
@@ -77,7 +81,7 @@ static INVOCATION_SAME: Decl = same_as_configured(
         msg_in!(
             lang,
             "doctor.c30.cond.invocation_same",
-            "設定の欄と同じ条件（steps が空のときは、動かして確認するものが無い）"
+            "「設定」と同じ条件（steps が空のときは、実行して確認するものが無い）"
         )
     },
     Reach::When(Phrase::EmptySteps),
@@ -99,7 +103,7 @@ pub fn check_c30() -> Vec<Row> {
             "C30",
             &msg!(
                 "doctor.c30.disabled",
-                "[git.pre_commit] enabled = false（検査を回さない）"
+                "[git.pre_commit] enabled = false（commit 前のチェックを実行しない）"
             ),
             None,
             origin(),
@@ -128,7 +132,7 @@ pub fn check_c30() -> Vec<Row> {
                 "note",
                 msg!(
                     "doctor.c30.harness_records",
-                    "steps は空。記録はハーネスの自己検査のもの"
+                    "steps は空。記録はハーネス自身のチェックのもの"
                 ),
             );
             let mut conds = Conds::new(DECLS);
@@ -141,13 +145,13 @@ pub fn check_c30() -> Vec<Row> {
         let remediation = if is_harness() {
             msg!(
                 "doctor.c30.start_harness",
-                "{path} の [git.pre_commit] steps を埋めるか、harness check --harness を回すと記録が始まる",
+                "{path} の [git.pre_commit] steps に step を書くか、harness check --harness を実行すると、記録が残り始める",
                 path = config::load::CONFIG_REL
             )
         } else {
             msg!(
                 "doctor.c30.start_derived",
-                "{path} の [git.pre_commit] steps を埋めて、commit 前の検査が回ると記録が始まる",
+                "{path} の [git.pre_commit] steps に step を書く。commit 前のチェックが実行されると、記録が残り始める",
                 path = config::load::CONFIG_REL
             )
         };
@@ -246,7 +250,7 @@ fn steps_set_row(origin: crate::agents::doctor::row::Origin, evidence: J, record
     } else {
         msg!(
             "doctor.c30.probe_failed",
-            "仮のリポジトリで commit 前の検査を起動しても所要時間の記録が残らなかった（終了コード {code}・記録 {count} 行）: {output}",
+            "一時リポジトリで commit 前のチェックを実行しても、所要時間の記録が残らなかった（終了コード {code}・記録 {count} 行）。出力にあるエラーを直す: {output}",
             code = recorded.code,
             count = recorded.lines,
             output = recorded.output.chars().take(200).collect::<String>()

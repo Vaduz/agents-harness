@@ -51,7 +51,7 @@ fn c31_unreadable_list_of_installed_tools_is_not_checked_and_not_partial() {
     );
     assert_eq!(state(&rows, "C31"), "implemented");
     assert!(evidence(&rows, "C31")["notCheckedHere"]["installed"].is_string());
-    assert!(cell(&rows, "C31", "remediation").contains("もう一度回す"));
+    assert!(cell(&rows, "C31", "remediation").contains("もう一度実行する"));
     let (rows, _) = clean.rows_without_the_tools();
     assert_eq!(cells(&rows, "C31"), [PASS, MISSING, PASS]);
     assert_eq!(state(&rows, "C31"), "partial");
@@ -351,4 +351,22 @@ fn c31_reads_the_pin_of_the_harness_in_the_package_form() {
         Some((Some(C31_BOTH), &[C31_DECLARATION])),
     );
     assert!(condition(&rows, "C31", "mise.reads_conf_d").is_none());
+}
+
+// C31 when `mise config ls` cannot be read: the invocation cell is not checked, and the next step says what to do. Passing
+// example (the pair): the tables above, where the list is readable and the next step does not mention it.
+#[test]
+fn c31_unreadable_list_of_config_files_says_what_to_do() {
+    let scratch = Scratch::new("doctor-c31-config-ls");
+    let root = harness_tree(&scratch, &[("README.md", "# probe\n"), (C31_DECLARATION, C31_TOOLS)]);
+    let bin = scratch.path.join("fakebin");
+    fs::create_dir_all(&bin).expect("directory for the fake mise");
+    let body = format!("case \"$1 $2\" in\n\"ls --current\") echo '{C31_BOTH}';;\n*) exit 1;;\nesac");
+    common::fake_bin(&bin, "mise", &body);
+    let path = format!("{}:{}", bin.display(), common::bare_path(&root));
+    let rows = rows_of(&run_isolated(&root, &["doctor", "--json"], &[("PATH", path)]));
+    assert_eq!(cell(&rows, "C31", "invocation"), UNCHECKED);
+    let remediation = cell(&rows, "C31", "remediation");
+    assert!(remediation.contains("mise config ls が読めない"), "{remediation}");
+    assert!(remediation.contains("もう一度実行する"), "{remediation}");
 }

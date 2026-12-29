@@ -1210,8 +1210,8 @@ source = "dbb0d9667b95"
 text = "checks that docs/commands.md, the command reference that people read as a list, and its English version match the output of -h (--write rewrites them. Only in the harness repository)"
 
 [cli.command.doctor_doc]
-source = "69cee97b8b55"
-text = "checks that the lines of docs/doctor.md and its English version that say what each cell checks match the conditions that the items declare (--write rewrites them. Only in the harness repository)"
+source = "510dfdb7400c"
+text = "checks that the condition lines in the documents of the doctor items match what the code declares (--write rewrites them. Only in the harness repository)"
 
 [cli.command.translations]
 source = "e2e69428359a"
@@ -2147,36 +2147,36 @@ source = "02083ee5de0a"
 text = "cannot read the language guard: {why}"
 
 [doctor.node.not_listed]
-source = "04db5bf17272"
-text = "{name} is not in [node] checks (configured not to run)"
+source = "2339d1942abb"
+text = "{name} is not in [node] checks (set not to run)"
 
 [doctor.node.missing_script]
-source = "5e91d99c361c"
-text = "{script} does not exist"
+source = "00bbed48b50e"
+text = "the bundled checker {script} does not exist. In the harness repository restore it with git; in a derived repository report it as a bug of the harness"
 
 [doctor.node.no_script_reason]
-source = "77b90a884fc8"
-text = "not run because the checker does not exist"
+source = "d31da41d5bc0"
+text = "not run, because the checker does not exist"
 
 [doctor.node.no_modules_reason]
-source = "349df3cc5b6c"
-text = "not run because node_modules does not exist"
+source = "5e62a54db13e"
+text = "not run, because node_modules does not exist"
 
 [doctor.node.no_modules]
-source = "28eb71410e39"
+source = "817a77b9e96e"
 text = "node_modules does not exist. Install the dependencies: {install}"
 
 [doctor.node.timed_out]
-source = "5c3da447223c"
-text = "{command} did not end in {seconds} seconds, so the invocation is not checked (doctor does not wait for a check longer than {seconds} seconds. To have doctor check it, register a command narrowed to a scope that ends within {seconds} seconds in {name} of [node.commands])"
+source = "38540d2cd505"
+text = "{command} did not end in {seconds} seconds, so it is not checked (doctor does not wait for a check longer than {seconds} seconds; to have doctor check it, write a command narrowed to what ends within {seconds} seconds as {name} in [node.commands])"
 
 [doctor.node.not_found]
-source = "e97338f6d32b"
-text = "{command} was not found, or bun or typescript is missing (exit code 127). Install or fix it. End of the output: {tail}"
+source = "f59b5c602513"
+text = "{command}, bun or typescript was not found (exit code 127). Install what is missing, or fix the command in [node.commands]. End of the output: {tail}"
 
 [doctor.node.failed]
-source = "750727442cba"
-text = "{command} ended with exit code {code}. Fix the findings at the end of the output: {tail}"
+source = "3247cc84f6d2"
+text = "{command} ended with exit code {code}. Fix the findings in the output. End of the output: {tail}"
 
 [doctor.t04.unknown_names]
 source = "fe9c235a91dd"
@@ -2187,52 +2187,52 @@ source = "caaee1843457"
 text = "unknown names or empty commands in [node.commands]: {names}. Correct the name, write the command, or delete the line"
 
 [doctor.node.cond.not_set_up]
-source = "ec21e65e0936"
-text = "[node] checks is empty and nothing is registered in [node.commands] (nothing is set up yet)"
+source = "821481a20bb1"
+text = "[node] checks is empty and [node.commands] has no command (nothing is set up yet)"
 
 [doctor.node.cond.no_modules]
-source = "dd1c1bb0f00c"
-text = "node_modules is missing (the dependencies are not installed)"
+source = "057ed6a777cc"
+text = "node_modules does not exist (the dependencies are not installed)"
 
 [doctor.node.cond.script_missing]
-source = "54e7a5af8176"
-text = "not looked at, because the bundled checker is missing"
+source = "4e50b6559924"
+text = "not checked, because the bundled checker does not exist"
 
 [doctor.node.cond.not_run_script]
-source = "216714eae256"
-text = "not run, because the bundled checker is missing"
+source = "f87e7be444b1"
+text = "not run, because the bundled checker does not exist"
 
 [doctor.node.cond.not_run_modules]
-source = "e536fafdc42c"
-text = "not run, because node_modules is missing"
+source = "1ebed7de0a1e"
+text = "not run, because node_modules does not exist"
 
 [doctor.node.cond.not_found]
-source = "24dc7f6012e4"
-text = "{command} cannot be found, or bun or typescript is missing (exit code 127)"
+source = "974699f31b29"
+text = "{command}, bun or typescript was not found (exit code 127)"
 
 [doctor.node.cond.timed_out]
-source = "78af22c0ad85"
-text = "{command} did not end in {seconds} seconds, so the behavior is not checked (doctor does not wait for a check longer than {seconds} seconds; to have doctor check it, register a command narrowed to what ends within {seconds} seconds in [node.commands] under the name of this checker)"
+source = "5cf41aa9604f"
+text = "{command} did not end in {seconds} seconds, so it is not checked (doctor does not wait for a check longer than {seconds} seconds; to have doctor check it, write in [node.commands], under the name of this checker, a command narrowed to what ends within {seconds} seconds)"
 
 [doctor.node.cond.listed]
-source = "f065f8f2632d"
-text = "the name of this checker is listed in [node] checks, or registered in [node.commands]"
+source = "ff4f4bf70537"
+text = "the name of this checker is in [node] checks, or [node.commands] has a command for it"
 
 [doctor.node.cond.checker_file]
-source = "7e82d3749561"
-text = "the bundled checker is in the package (bundled in the executable in a derived repository, a file in the clone in the harness repository)"
+source = "39ab48a712c2"
+text = "the bundled checker exists (bundled in the executable in a derived repository, a file in the clone in the harness repository)"
 
 [doctor.node.cond.modules]
-source = "d4d9be829317"
-text = "the clone has node_modules (the dependencies are installed; also needed to run a registered command)"
+source = "2638c61210fe"
+text = "the clone has node_modules (the dependencies are installed; also needed to run a command in [node.commands])"
 
 [doctor.node.cond.exit_zero]
-source = "212474277d87"
-text = "running the registered command (or the bundled checker when there is none) ends with exit code 0 (standard input is closed and GIT_* is not passed)"
+source = "9cfd5c829990"
+text = "running the command in [node.commands] (or the bundled checker when there is none) ends with exit code 0 (standard input is closed and GIT_* is not passed)"
 
 [doctor.t04.cond.checks_known]
 source = "94085dd9862f"
-text = "every name listed in [node] checks is the name of a bundled checker (exports, cycles, mocks, deps)"
+text = "every name in [node] checks is the name of a bundled checker (exports, cycles, mocks, deps)"
 
 [doctor.t04.cond.commands_known]
 source = "3218b12d44dc"
@@ -2467,12 +2467,12 @@ source = "ab510627d561"
 text = "the same conditions as installed (the checkers themselves are not run)"
 
 [doctor.c21.registry]
-source = "d5115a9af5d4"
-text = "no list (all tracked .md files - [docs.exempt])"
+source = "7dd4c2e60237"
+text = "no list is used (the targets are all .md files that git tracks, without [docs.exempt])"
 
 [doctor.c21.registry_without_delivered]
-source = "51fcf59351f6"
-text = "no list (all tracked .md files - [docs.exempt] - delivered files)"
+source = "569a85870442"
+text = "no list is used (the targets are all .md files that git tracks, without [docs.exempt] and the distributed files)"
 
 [doctor.c21.covers_backquoted]
 source = "2f96b03c63f7"
@@ -2483,11 +2483,11 @@ source = "a47dc13042a8"
 text = "(2) headings in links"
 
 [doctor.c21.covers_code]
-source = "459d3d5a4f48"
-text = "(3) references from code (existence in the whole text; anchors are required only in comments)"
+source = "66ee6519e81b"
+text = "(3) references from code (whether the target exists is checked in the whole file; whether an anchor is required, only in comments)"
 
 [doctor.c21.covers_missing_docs]
-source = "9d57cd11d07e"
+source = "61eeed46a3dc"
 text = "references to documents that do not exist"
 
 [doctor.c21.covers_external_adr]
@@ -2495,36 +2495,36 @@ source = "2a724e9d3443"
 text = "the way external ADRs are written"
 
 [doctor.c21.covers_adr_status]
-source = "ab9eedfa8d75"
-text = "consistency between ADR statuses and the list"
+source = "a98b58f32f5f"
+text = "whether ADR statuses match the list"
 
 [doctor.c21.covers_adr_backlinks]
-source = "632a55c24340"
-text = "backlinks from ADR referrers"
+source = "a98c4c178e92"
+text = "backlinks to an ADR from the documents that it lists as referring to it"
 
 [doctor.c21.covers_scripts]
-source = "9ec59d24978f"
-text = "existence of script names in procedures (inside the language guard)"
+source = "a159e612de87"
+text = "whether the script names written in procedures exist (only when the Node language guard is on)"
 
 [doctor.c21.no_index]
 source = "2187e2d18311"
-text = "there is no [docs] index file (not set)"
+text = "the file named by [docs] index does not exist (or the key is not set)"
 
 [doctor.c21.write_index]
-source = "fdf3dabd4ef3"
-text = "write the index file in [docs] index of {path}"
+source = "8d9a2528e75d"
+text = "create a table-of-contents document and write its path in [docs] index of {path}"
 
 [doctor.c21.fix]
-source = "2a2439c867ac"
-text = "fix the findings of harness docs (a link target or heading does not exist)"
+source = "2ffeeca37fac"
+text = "run harness docs and fix the documents or the references in the code as the output says"
 
 [doctor.c23.no_adr]
-source = "645a9c7f47a5"
-text = "{place}/ is not placed (a derived repository that removed the seed, or the harness repository that has no seed)"
+source = "017ee13d11f8"
+text = "{place}/ does not exist (a derived repository that deleted the seed, or the harness repository, which has no seed)"
 
 [doctor.c23.fix]
-source = "732a814e0ad3"
-text = "ADR numbers are duplicated, or some ADRs cannot be reached from the index"
+source = "973532c6a89c"
+text = "give ADRs that share a number different numbers, and add the missing ADR file names to the index ([docs] adr_index, or README.md in the ADR directory when it is empty). If neither applies, run harness adr-next --list and fix the error"
 
 [doctor.c01.absent_seed]
 source = "4c5320bc47a5"
@@ -2603,40 +2603,40 @@ source = "36e8fbc2fa5c"
 text = "fix the problems in the frontmatter of SKILL.md (C03 of `harness doctor -v` shows the first one; evidence.stdout of C03 in `harness doctor --json` has all of them)"
 
 [doctor.c24.removed]
-source = "fae52123a8a3"
-text = "removed (a clone that removed the Node tools together with their locations)"
+source = "d509eb92e588"
+text = "deleted (a clone that deleted the Node tools together with their directory)"
 
 [doctor.c24.absent_seed]
-source = "dbed42919239"
-text = "the .gitignore that ignores tmp/ is {placer} (not in this clone). To use tmp/, add a rule that ignores its contents{hint}"
+source = "82ef3f3a9b06"
+text = "the .gitignore that ignores tmp/ is {placer} (it is not in this clone). If you use tmp/, write a line in .gitignore that ignores the files in tmp/{hint}"
 
 [doctor.c24.missing]
-source = "bd67e72cbc28"
-text = "some templates lack the exclusion of tmp/: {paths}"
+source = "cab06d660d2b"
+text = "add a setting that excludes tmp/ to these configuration files: {paths}"
 
 [doctor.c24.not_ignored]
-source = "2919b2257f1b"
-text = "tmp/ is not gitignored"
+source = "ae0ad5bf9472"
+text = "add a line to .gitignore that ignores the files in tmp/"
 
 [doctor.c25.not_installed]
-source = "0a4e1435f518"
-text = "the declared {runner} is not installed: mise install {tool}"
+source = "d303330bdc91"
+text = "the declared {runner} is not installed. Run mise install {tool}"
 
 [doctor.c25.not_on_path]
-source = "71fbf2767fb0"
-text = "{runner} is installed in mise but cannot be found from PATH (the harness looks up both mise and the runner from PATH; put it on PATH with the mise shims or activate)"
+source = "c735c26a4839"
+text = "{runner} is installed with mise but is not on PATH. Put it on PATH with the mise shims or activate (the harness looks for the runner on PATH; for bun it also looks for mise on PATH)"
 
 [doctor.c25.undeclared]
-source = "ffce225d08cb"
-text = "{runner} is not on PATH and is not declared in mise (declare it in .config/mise.toml and run mise install, or install it by hand)"
+source = "e97ffc0e1252"
+text = "{runner} is not on PATH and is not declared in mise. Declare it in .config/mise.toml and run mise install, or install it in another way"
 
 [doctor.c25.not_runnable]
-source = "abc77af73f94"
-text = "{runner} cannot be started with --version ({path}, exit code {code}): {output}"
+source = "0a4ada3d3461"
+text = "{runner} cannot be run with --version ({path}, exit code {code}). Reinstall the runner. Output: {output}"
 
 [doctor.c25.mismatch]
-source = "37c1e6c5c22d"
-text = "[node] install is {declared} but the runner resolves to {runner} (track the lockfile at the root, or set [node] runner explicitly)"
+source = "362fb46307b0"
+text = "[node] install uses {declared}, but the runner that the harness uses is {runner}. Write {declared} in [node] runner of .config/agent-harness.toml, or change the command in [node] install to one that uses {runner}"
 
 [doctor.c31.no_tools]
 source = "5ce36994d1da"
@@ -2651,48 +2651,52 @@ source = "36ee797644ab"
 text = "cannot start mise"
 
 [doctor.c31.restore]
-source = "b48b9c44ff88"
-text = "{path} does not exist (owned by the harness; restore the tracked file)"
+source = "eb381ee450a7"
+text = "{path} does not exist. The harness repository tracks this file, so restore it with git"
 
 [doctor.c31.deliver]
-source = "d2926c18787c"
-text = "{path} does not exist (owned by the harness; deliver it with harness sync)"
+source = "9c7eb1a0fe26"
+text = "{path} does not exist. Run harness sync to distribute it"
 
 [doctor.c31.unreadable]
-source = "92f39dee7d51"
-text = "cannot read {path} ({why})"
+source = "76dc77691733"
+text = "cannot read {path} ({why}). Fix the file, or restore it with git"
 
 [doctor.c31.no_mise_derived]
 source = "4ad3e95bb30f"
 text = "mise is not found (required in derived repositories)"
 
 [doctor.c31.install_mise]
-source = "9ec449e771fe"
-text = "install mise (required in derived repositories; bootstrap starts harness through mise. How to install: https://mise.jdx.dev/installing-mise.html)"
+source = "90a8ee544346"
+text = "install mise (required in a derived repository: bootstrap starts the harness that mise installed. Steps: https://mise.jdx.dev/installing-mise.html)"
 
 [doctor.c31.no_mise_harness]
-source = "ccfa95dfe6dc"
-text = "mise is not on PATH (used if present)"
+source = "ecd90012d16b"
+text = "mise is not found (not required in the harness repository)"
 
 [doctor.c31.config_ls]
 source = "cf39f8d467c5"
 text = "cannot read mise config ls ({why})"
 
+[doctor.c31.config_ls_next]
+source = "0dc1a1dd4478"
+text = "mise config ls cannot be read ({why}). Fix mise so that it runs, then run harness doctor again"
+
 [doctor.c31.unread]
-source = "1a6ee7801118"
-text = "mise does not read {path} (it is outside the mise configuration paths)"
+source = "7a520655ef1a"
+text = "mise does not read {path}. Run mise config ls and see which settings files mise reads"
 
 [doctor.c31.add_tools]
-source = "31acd84e3c48"
-text = "add the tools the harness needs to [tools] in {path}"
+source = "4f030e2460bf"
+text = "add the tools that the harness uses to [tools] in {path}"
 
 [doctor.c31.ls_current]
-source = "9d593e01cb20"
-text = "cannot read mise ls --current ({why}). Make mise work, then run it again"
+source = "e928cb4edde7"
+text = "cannot read the result of mise ls --current ({why}). Fix mise, then run harness doctor again"
 
 [doctor.c31.not_installed]
-source = "1a3538ebac21"
-text = "declared tools are not installed: mise install {tools}"
+source = "76583e736688"
+text = "declared tools are not installed. Run mise install {tools}"
 
 [doctor.unset]
 source = "f0f8e880cec0"
@@ -3036,81 +3040,81 @@ source = "2e26f8aa02a7"
 text = "these steps written in {path} are not in the plan: {steps}. Read the output of `harness check all --plan --json` and fix how the steps are written"
 
 [doctor.c30.disabled]
-source = "86fccc80c71b"
-text = "[git.pre_commit] enabled = false (the checks do not run)"
+source = "11932810ef76"
+text = "[git.pre_commit] enabled = false (the checks before commit do not run)"
 
 [doctor.c30.harness_records]
-source = "955f60d3175f"
-text = "steps is empty. The records are from the self-checks of the harness"
+source = "bd377f08118c"
+text = "steps is empty. The records are from the checks of the harness itself"
 
 [doctor.c30.never_run]
-source = "727e88181070"
-text = "steps is empty, and the checks have never run"
+source = "d4e372278de7"
+text = "steps is empty, and the checks before commit have never run"
 
 [doctor.c30.start_harness]
-source = "599f5df965c3"
-text = "recording starts when you fill [git.pre_commit] steps of {path} or run harness check --harness"
+source = "ad8ec14841e4"
+text = "records start when you write a step in [git.pre_commit] steps of {path}, or run harness check --harness"
 
 [doctor.c30.start_derived]
-source = "57d939cb3eb7"
-text = "recording starts when you fill [git.pre_commit] steps of {path} and the checks before commit run"
+source = "26679e5e2051"
+text = "write a step in [git.pre_commit] steps of {path}. Records start when the checks before commit run"
 
 [doctor.c30.probe_failed]
-source = "86e915f8e19b"
-one = "starting the checks before commit in a temporary repository left no record of durations (exit code {code}, {count} line recorded): {output}"
-other = "starting the checks before commit in a temporary repository left no record of durations (exit code {code}, {count} lines recorded): {output}"
+source = "50e679f134f6"
+one = "running the checks before commit in a temporary repository left no duration record (exit code {code}, {count} line). Fix the error in the output: {output}"
+other = "running the checks before commit in a temporary repository left no duration record (exit code {code}, {count} lines). Fix the error in the output: {output}"
 
 [doctor.c_tools.undeclared]
-source = "43dd80bb230b"
-text = "tools in the table are not declared in {path}: {tools}"
+source = "321f6418f786"
+text = "add these tools to [tools] in {path}: {tools}"
 
 [doctor.c32.unknown_skip]
-source = "d2c4e4c54ba6"
-text = "unknown names in [linters] skip (misspelled): {names}"
+source = "6b31961ef4fb"
+text = "[linters] skip has names that are not in the list of linters. Correct the spelling, or remove the name: {names}"
 
 [doctor.c32.disabled]
 source = "1d3000aca0b5"
 text = "[linters] enabled = false (disabled in the settings)"
 
 [doctor.c32.no_targets]
-source = "7606c6980034"
-text = "there is not a single tracked file with a target extension (no linter is active)"
+source = "2f30b4ecc6cc"
+text = "git tracks no file with a target extension (no linter is enabled)"
 
 [doctor.c32.probe_clean_failed]
-source = "bf5cea169b34"
-text = "{name} returned exit code {code} on a test file with no finding (it cannot start, or the tool is broken): {output}"
+source = "1f3af2a383df"
+text = "{name} returned exit code {code} on a test file without a problem. Reinstall the tool. Output: {output}"
 
 [doctor.c32.probe_flaw_missed]
-source = "5a56514bef42"
-text = "{name} did not report a test file that has a finding (exit code 0; a tool it calls is missing)"
+source = "719165858718"
+text = "{name} reported nothing for a test file with a problem and ended with exit code 0. If {name} calls another tool, check that it is installed"
 
 [doctor.c32.probe_unprepared]
-source = "ab8e1c18daf9"
-text = "{name} was not started (its test files cannot be prepared in the temporary directory, so it is not known whether it works): {reason}"
+source = "4718d6a23d00"
+text = "{name} was not run, so it is not known whether it works. Make it possible to create the test files in the temporary directory (check the permissions and the free space): {reason}"
 
 [doctor.c32.missing_tools]
-source = "343ebfcd724f"
-text = "the tools of the active linters are not installed (installing them makes them work): {install}"
+source = "1b5c5a39b967"
+text = "the tools of the enabled linters are not installed. Install them: {install}"
 
 [doctor.c33.bad_value]
-source = "cdfc88c74150"
-text = "write [language] repository as \"ja\" or \"en\""
+source = "71d543eb584b"
+text = "write \"ja\" or \"en\" in [language] repository"
 
 [doctor.c33.write]
-source = "dbc50e0e929b"
-text = "[language] repository is not written, so the clone is delivered in the default language ({default}). To use another language, write \"ja\" or \"en\""
+source = "98c8eda0ec92"
+text = "[language] repository is not written, so the files are distributed in the default language ({default}). To use another language, write \"ja\" or \"en\""
 
 [doctor.c33.unreadable]
-source = "8e7c7f5e8594"
-text = "cannot read the bundled {lang} translation ({why}; report it as a harness bug)"
+source = "bfe6701f8551"
+text = "cannot read the bundled {lang} translation ({why}). Report it as a bug of the harness"
 
 [doctor.c33.cannot_render]
-source = "4de0aac2c36c"
-text = "cannot render text from the {lang} translation ({why}; report it as a harness bug)"
+source = "e992576459d0"
+text = "cannot generate a message from the {lang} translation ({why}). Report it as a bug of the harness"
 
 [doctor.c33.delivered_differs]
-source = "5c86ecb39701"
-text = "the language of the delivered documents, {delivered}, differs from the configured language {repository} (run harness sync to deliver them again)"
+source = "55ecc9cb90f5"
+text = "the distributed documents are in {delivered}, but the configured language is {repository}. Run harness sync to distribute them again"
 
 [doctor.c07.absent_seed]
 source = "94b29e92e930"
@@ -4027,8 +4031,8 @@ source = "d8b0590d94fd"
 text = "could not install the tools ({why}). Install by hand: {install}"
 
 [languages.probe_failed]
-source = "50ffa3768ad7"
-text = "{tool} returned exit code {code} when asked its version (the tool is broken): {output}"
+source = "d5642a52cff2"
+text = "the command that prints the version of {tool} ended with exit code {code} (the tool is broken). Reinstall the tool: {output}"
 
 [languages.installed]
 source = "9dae2c67d675"
@@ -6081,9 +6085,9 @@ source = "a20c1d3e5eb7"
 text = "lines both versions have"
 
 [doctor.c33.seed_differs]
-source = "1a7f8aae1581"
-one = "{count} of the applied seeds is still a version in another language ({langs}) (the language of the settings is {repository}). Check with harness template apply --check, then apply again with harness template apply (files that were not edited change to the current version; sort out edited files with --resolved or --overwrite)"
-other = "{count} of the applied seeds are still versions in another language ({langs}) (the language of the settings is {repository}). Check with harness template apply --check, then apply again with harness template apply (files that were not edited change to the current version; sort out edited files with --resolved or --overwrite)"
+source = "99d76190ffa6"
+one = "{count} applied seed is still the version in another language ({langs}; the configured language is {repository}). Look at it with harness template apply --check, then run harness template apply. Files you did not change are replaced by the current version; for files you changed, pass --resolved or --overwrite"
+other = "{count} applied seeds are still the version in another language ({langs}; the configured language is {repository}). Look at them with harness template apply --check, then run harness template apply. Files you did not change are replaced by the current version; for files you changed, pass --resolved or --overwrite"
 
 [doctor.t13.hidden]
 source = "b90bf8d174da"
@@ -6266,12 +6270,12 @@ source = "4e5be06e7629"
 text = "{file}: {why}"
 
 [size.tools.probe_spawn]
-source = "176f54e32f09"
-text = "{tool} cannot be started: {err}"
+source = "57c540f0f34f"
+text = "{tool} cannot be started. Reinstall the tool: {err}"
 
 [size.tools.typescript_hint]
-source = "4491f71c276d"
-text = "add typescript (version 5 or 6) to devDependencies of package.json and install"
+source = "c49ed4f923e9"
+text = "add typescript (version 5 or 6) to devDependencies of package.json and install it"
 
 [sessions.none]
 source = "a0e2ebc9f18b"
@@ -7554,8 +7558,8 @@ source = "cd2fd58aa967"
 text = "installed is fail (the hook that git starts has a problem), so invocation is not checked"
 
 [doctor.c23.place_adr]
-source = "d1f197c34d6b"
-text = "{place}/ is {placer} (it is not in this clone). Place it to use ADRs{hint}"
+source = "ad1bfc6ac753"
+text = "{place}/ is {placer} (it is not in this clone). Place it if you use ADRs{hint}"
 
 [doctor.env_problem.cascade]
 source = "8424aab3351b"
@@ -7574,8 +7578,8 @@ source = "1fe03f81f3bd"
 text = "steps in a form doctor cannot read or confirm are not counted in the settings cell. doctor can confirm a step that puts MISE_GITHUB_TOKEN: ${{{{ github.token }}}} in its env: {places}"
 
 [doctor.node.checks_empty]
-source = "485f62f791b9"
-text = "[node] checks is empty. To run {name}, write {name} in [node] checks or register a command for {name} in [node.commands]"
+source = "77d4849d91c2"
+text = "[node] checks is empty. To run {name}, write {name} in [node] checks, or write a command for {name} in [node.commands]"
 
 [doctor.summary_defect]
 source = "a89568d19fa7"
@@ -8072,56 +8076,56 @@ source = "ffba99572272"
 text = "the code size check"
 
 [doctor.c34.bad_exclude]
-source = "3abf6774acb3"
-text = "cannot read a regular expression of [coverage] exclude: {why}"
+source = "1401c7dd57ad"
+text = "fix the invalid regular expression in [coverage] exclude: {why}"
 
 [doctor.c34.bad_min_changed]
-source = "87466fa50a18"
-text = "write [coverage] min_changed as an integer from 0 to 100"
+source = "346d0cb914bb"
+text = "write an integer from 0 to 100 in [coverage] min_changed"
 
 [doctor.c34.bad_min_lines]
-source = "666a341b84a8"
-text = "write [coverage] min_lines as an integer of 0 or more"
+source = "20fa5cce10b2"
+text = "write an integer of 0 or more in [coverage] min_lines"
 
 [doctor.c34.probe_spawn]
-source = "176f54e32f09"
-text = "cannot start {tool}: {err}"
+source = "57c540f0f34f"
+text = "cannot start {tool}. Reinstall the tool: {err}"
 
 [doctor.c34.disabled]
 source = "2a30a7bd605f"
 text = "[coverage] enabled = false (disabled in the settings)"
 
 [doctor.c34.no_language]
-source = "aea20a997db2"
-text = "there is not a single tracked marker file of a language whose coverage is measured (Cargo.toml for Rust)"
+source = "2c42d2ac7a7a"
+text = "git tracks no marker file of a language whose coverage is measured (Cargo.toml for Rust)"
 
 [doctor.c34.missing_tools]
-source = "fef50ca98231"
-text = "the coverage tools are not installed (they work once installed): {install}"
+source = "e4faffbe8e95"
+text = "the tools needed to measure coverage are not installed. Install them: {install}"
 
 [doctor.c35.disabled]
 source = "0182d30439ac"
 text = "[size] enabled = false (disabled in the settings)"
 
 [doctor.c35.bad_exempt]
-source = "d2090057fcd6"
-text = "[size.exempt] has a row with no reason (write the reason as a non-empty string): {paths}"
+source = "0d1843409722"
+text = "[size.exempt] has rows without a reason. Write the reason as a non-empty string: {paths}"
 
 [doctor.c35.bad_args]
-source = "6d071a971a50"
-text = "args has an element that is not a string (only strings can be passed): {languages}"
+source = "ae08712187a3"
+text = "args of [size.<language>] has an element that is not a string. Write strings only: {languages}"
 
 [doctor.c35.no_step]
-source = "b73d9092194c"
-text = "Adding a size stage to [git.pre_commit] steps stops code over its limit before a commit: {step}"
+source = "bd87decf8d80"
+text = "to stop code over its limit before a commit, add a size step to [git.pre_commit] steps: {step}"
 
 [doctor.c35.missing_tools]
-source = "ea3fbf82715c"
-text = "the tools that measure the size are not installed (they work once installed): {install}"
+source = "78307147647a"
+text = "tools needed to measure the code size are missing. Install them: {install}"
 
 [doctor.c35.no_language]
-source = "f9c44ab92290"
-text = "there is not a single language whose code size is measured (Cargo.toml for Rust, the language guard of Node being on for TypeScript)"
+source = "3e5566dec62d"
+text = "there is no language whose code size is measured (Rust needs a Cargo.toml; TypeScript needs the Node language guard to be on)"
 
 [doctor.cond.fixed_pass]
 source = "e0deff95c17d"
@@ -8232,24 +8236,24 @@ source = "0a3139784271"
 text = "the hook does not start the checks of the harness itself; only the fixed steps of harness check run"
 
 [doctor.c30.cond.installed_same]
-source = "747a4763ba81"
-text = "the same condition as configured (the tool that runs is this executable itself; there is no separate entity to check)"
+source = "9afa3eb0a8ae"
+text = "the same condition as configured (this executable runs the checks, so there is no other file to check)"
 
 [doctor.c30.cond.invocation_same]
-source = "6e93c26c1838"
-text = "the same condition as configured (when steps is empty there is nothing to run and check)"
+source = "022913ac1f4e"
+text = "the same condition as configured (when steps is empty there is nothing to run)"
 
 [doctor.c30.cond.probe]
-source = "79234adf092e"
-text = "starting the checks before commit in a temporary repository ends with exit code 0 and leaves at least one line of duration records (when steps is set)"
+source = "5b61fa08306f"
+text = "running the checks before commit in a temporary repository ends with exit code 0 and leaves at least one line of duration records (when steps has a step)"
 
 [doctor.c30.cond.set_up]
-source = "51ad86a94979"
-text = "[git.pre_commit] steps is set, or log/test/ has records of the harness's self-check (times-*.jsonl)"
+source = "a498b71ffe28"
+text = "[git.pre_commit] steps has a step, or log/test/ has records of the checks of the harness itself (times-*.jsonl)"
 
 [doctor.c31.cond.declared]
-source = "820da47e2f6a"
-text = "at least one tool is declared (in a clone in the package form, the pin in conf.d counts too)"
+source = "34c52cd24c3c"
+text = "at least one tool is declared (in a derived repository, the harness pinned in conf.d counts too)"
 
 [doctor.c31.cond.mise_found]
 source = "e717443f1aac"
@@ -8264,145 +8268,145 @@ source = "cede1ca7143f"
 text = "the file is missing"
 
 [doctor.c31.cond.none_declared]
-source = "14f6b114d8aa"
+source = "a54cf43ad109"
 text = "no tool is declared"
 
 [doctor.c31.cond.not_installed]
-source = "f056ed16ab65"
+source = "1cf660c5226d"
 text = "not installed (mise install {tool})"
 
 [doctor.c31.cond.off_path]
-source = "fdf6ef297767"
-text = "it is outside the paths mise reads"
+source = "9aa943bf1ac4"
+text = "it is not on a path that mise reads"
 
 [doctor.c31.cond.readable]
 source = "a37aba85db18"
 text = "{path} is readable as TOML and [tools] is a table"
 
 [doctor.c31.cond.reads_conf_d]
-source = "f3542d4f6145"
-text = "mise reads the pin of the harness {path}"
+source = "a675fad81fe9"
+text = "mise reads {path}, which pins the version of the harness"
 
 [doctor.c31.cond.reads_declaration]
-source = "2c96501d2c49"
-text = "mise reads {path} (it is in the list of settings files of mise config ls)"
+source = "17fff9bf9e8a"
+text = "mise reads {path} (it is in the list of mise config ls)"
 
 [doctor.c31.cond.ready]
-source = "ee442dae13bc"
-text = "the declaration file exists, is readable, and declares at least one tool (the same premise as configured)"
+source = "9bddd5bf9c5a"
+text = "the declaration file exists, can be read, and declares at least one tool (the same precondition as configured)"
 
 [doctor.c31.cond.tool_installed]
-source = "87707ae4300f"
-text = "{tool} is installed in mise"
+source = "b14a6c6b565f"
+text = "{tool} is installed with mise"
 
 [doctor.c32.cond.cut_off_elsewhere]
-source = "80d76b85413d"
-text = "the probe of another linter did not end within the limit, so this is not checked"
+source = "06b75b6a8394"
+text = "the test run of another linter did not end within the time limit, so this is not checked"
 
 [doctor.c_tools.cond.declared]
-source = "b6ab0b17451d"
-text = "the tool {tool} of the table is declared in {path}"
+source = "17ff34cc5693"
+text = "{tool} is declared in {path}"
 
 [doctor.c_tools.cond.launchable]
-source = "f7ceb2ecde69"
-text = "the executable of the pinned version can be started"
+source = "62fc1d26cec7"
+text = "the executable of the pinned version of the harness can be started"
 
 [doctor.c_language.cond.not_installed]
-source = "22d4b000c492"
-text = "missing ({hint})"
+source = "3e76f575d0cc"
+text = "tools are missing ({hint})"
 
 [doctor.c_language.cond.tool_missing]
-source = "932f27695db6"
-text = "a measuring tool is missing, so not everything runs ({hint})"
+source = "bdd83b1804bf"
+text = "a tool needed to measure is missing, so not everything runs ({hint})"
 
 [doctor.c_language.cond.cut_off_elsewhere]
-source = "b3fa6955a424"
-text = "the version query of another language did not end within the limit, so this is not checked"
+source = "6533f2ab3c3f"
+text = "asking the tool of another language for its version did not end within the time limit, so this is not checked"
 
 [doctor.c32.cond.not_installed]
-source = "181bb99f9ecd"
+source = "55d486c3b4ba"
 text = "the tool is not installed ({hint})"
 
 [doctor.c32.cond.skip_known]
-source = "e304e51e14dc"
-text = "every name in [linters] skip is in the table (no misspelling)"
+source = "7c4259c95bc5"
+text = "every name in [linters] skip is in the list of linters"
 
 [doctor.c32.cond.targets]
-source = "7b5f2db52323"
-text = "at least one tracked file has a target extension, and at least one linter is enabled"
+source = "2565f113f550"
+text = "git tracks at least one file with a target extension, and at least one linter is enabled"
 
 [doctor.c32.cond.tool]
-source = "6b56f4b7f0f4"
-text = "the tool of {linter} resolves"
+source = "30477abc1297"
+text = "the tool of {linter} is found"
 
 [doctor.c32.cond.tool_missing]
-source = "d59b0e240e52"
-text = "the tool is not installed, so it was not probed"
+source = "56e787068a3c"
+text = "the tool is not installed, so it was not run on the test files"
 
 [doctor.c32.cond.works]
-source = "4cae735c5a72"
-text = "{linter} passes a probe file with no finding and reports a probe file with a finding"
+source = "61a6e316d3f6"
+text = "{linter} reports nothing for a test file without a problem and reports a finding for a test file with one"
 
 [doctor.c33.cond.delivered]
-source = "670b76162108"
-text = "the language of the delivered documents is the same as the configured language (when the record of the pinned files exists)"
+source = "f2d225aa089a"
+text = "the distributed documents are in the configured language (when the pin file has the record)"
 
 [doctor.c33.cond.delivered_reason]
-source = "58f7f3b7dc03"
-text = "the delivered documents are in {delivered} (the configured language is {repository})"
+source = "6980d8ed914b"
+text = "the distributed documents are in {delivered} (the configured language is {repository})"
 
 [doctor.c33.cond.readable]
-source = "ddc2e7235877"
-text = "the bundled {language} translation can be read"
+source = "2c48894f1106"
+text = "the {language} translation bundled in the executable can be read"
 
 [doctor.c33.cond.renders]
-source = "73450eb4d092"
-text = "messages can be rendered from the bundled {language} translation"
+source = "4d69410d1ae5"
+text = "messages can be generated from the bundled {language} translation"
 
 [doctor.c33.cond.message]
-source = "45ed05c0d078"
-text = "[language] message is not written, or is a language (ja or en)"
+source = "6799395ad964"
+text = "[language] message is not written, or is ja or en"
 
 [doctor.c33.cond.organizer_reply]
-source = "aa2ea8f4019d"
-text = "[language] organizer_reply is not written, is empty, or is a language (ja or en)"
+source = "6508dbcc82a2"
+text = "[language] organizer_reply is not written, is empty, or is ja or en"
 
 [doctor.c33.cond.worker_reply]
-source = "33a8e9e708b0"
-text = "[language] worker_reply is not written, is empty, or is a language (ja or en)"
+source = "24a13a6dc4d2"
+text = "[language] worker_reply is not written, is empty, or is ja or en"
 
 [doctor.c33.cond.github]
-source = "e8a71837aeb1"
-text = "[language] github is not written, is empty, or is a language (ja or en)"
+source = "a0f7ebcf054c"
+text = "[language] github is not written, is empty, or is ja or en"
 
 [doctor.c33.bad_reply]
-source = "917d76ae274e"
-text = "write [language] {key} as \"ja\" or \"en\" (empty, or removing the line, gives the language of the repository)"
+source = "a39f4d058922"
+text = "write \"ja\" or \"en\" in [language] {key}. If you empty it or delete the line, the language of the repository applies"
 
 [doctor.c33.bad_message]
-source = "a903808a4345"
-text = "write [language] message as \"ja\" or \"en\""
+source = "3813bb3257c7"
+text = "write \"ja\" or \"en\" in [language] message"
 
 [doctor.c33.cond.repository]
-source = "9b2d7a8d4c55"
-text = "[language] repository is not written, or is a language (ja or en)"
+source = "32117015f8ee"
+text = "[language] repository is not written, or is ja or en"
 
 [doctor.c33.cond.seed]
-source = "bf2cc3cf6728"
-text = "the applied seeds are still the version in the configured language (a derived repository with a template record)"
+source = "d611bdf6355a"
+text = "the applied seeds are the versions in the configured language (a derived repository that has a template record)"
 
 [doctor.c33.cond.seed_reason]
-source = "ff2d7aa64530"
-one = "{count} is still at a version in another language ({langs}) (the configured language is {repository})"
-other = "{count} are still at a version in another language ({langs}) (the configured language is {repository})"
+source = "2cda83ffb461"
+one = "{count} file is still the version in another language ({langs}; the configured language is {repository})"
+other = "{count} files are still the version in another language ({langs}; the configured language is {repository})"
 
 [doctor.c34.cond.exclude]
-source = "eb48b4a39b94"
-text = "every regular expression of [coverage] exclude can be read"
+source = "ed7b51c5bb72"
+text = "every regular expression in [coverage] exclude is valid"
 
 [doctor.c34.cond.has_language]
-source = "e56713d08738"
-text = "a tracked file marks a language whose coverage is measured"
+source = "2d31cbe5916e"
+text = "git tracks a marker file of a language whose coverage is measured"
 
 [doctor.c34.cond.min_changed]
 source = "b38e9822d5c9"
@@ -8413,48 +8417,48 @@ source = "c0de40ec5905"
 text = "[coverage] min_lines is an integer of 0 or more"
 
 [doctor.c34.cond.tools]
-source = "e4aa0bf168a6"
-text = "every tool that measures the coverage of {language} is there"
+source = "501cb74d55de"
+text = "every tool needed to measure the coverage of {language} exists"
 
 [doctor.c34.cond.works]
-source = "a83c357b0043"
-text = "the tool that measures the coverage of {language} starts when asked its version"
+source = "7cbbd205d32a"
+text = "the tool that measures the coverage of {language} starts when asked for its version"
 
 [doctor.c35.cond.no_step]
-source = "355007f800ae"
-text = "there is no stage that runs size (add: {step})"
+source = "907d874cdbd6"
+text = "no step runs size (add: {step})"
 
 [doctor.c35.cond.no_steps]
-source = "53f8dd500a04"
-text = "[git.pre_commit] steps is empty, so there is no stage to look at (C13 says that steps is empty)"
+source = "442ad48b6ffc"
+text = "[git.pre_commit] steps is empty, so there is no step to check (C13 reports that steps is empty)"
 
 [doctor.c35.cond.pre_commit_off]
-source = "1f4c0d3cc1de"
-text = "[git.pre_commit] enabled = false (disabled in the settings), so the checks before a commit are not run"
+source = "7dff1754c50e"
+text = "[git.pre_commit] enabled = false (disabled in the settings), so the checks before commit do not run"
 
 [doctor.c35.cond.has_language]
-source = "209ab01af768"
-text = "a language whose code size is measured is present"
+source = "93f759cc22f4"
+text = "there is a language whose code size is measured"
 
 [doctor.c35.cond.exempt]
-source = "aab1da26a78c"
+source = "aea74633250f"
 text = "every row of [size.exempt] has a reason that is a non-empty string"
 
 [doctor.c35.cond.args]
-source = "7ef80e46c3b0"
-text = "args of [size.<language>] is, everywhere, a list of strings"
+source = "1019ebd325ed"
+text = "every args of [size.<language>] is an array of strings"
 
 [doctor.c35.cond.step]
-source = "8a48d2148b68"
-text = "[git.pre_commit] steps has a stage that runs size and stops"
+source = "176ad4b93c2d"
+text = "[git.pre_commit] steps has a step that runs size and stops the commit"
 
 [doctor.c35.cond.tools]
-source = "0689ef07aa0d"
-text = "all the tools that measure the code size of {language} are present"
+source = "2c472f15a0a6"
+text = "every tool needed to measure the code size of {language} exists"
 
 [doctor.c35.cond.works]
-source = "5a862c66399c"
-text = "the tool that measures the code size of {language} starts when asked its version"
+source = "2a47b71474b4"
+text = "the tool that measures the code size of {language} starts when asked for its version"
 
 [doctor.c09.cond.not_launched]
 source = "26ab6c5dab7a"
@@ -8506,67 +8510,67 @@ text = "no case of this repository ran{reason}"
 
 [doctor.c21.cond.no_index]
 source = "2187e2d18311"
-text = "the file of [docs] index is missing (not set)"
+text = "the file named by [docs] index does not exist (or the key is not set)"
 
 [doctor.c21.cond.exit_zero]
-source = "b84bed2da294"
-text = "harness docs, started as a child, ends with exit code 0"
+source = "cf15de06014b"
+text = "harness docs ends with exit code 0"
 
 [doctor.c23.cond.no_adr]
-source = "645a9c7f47a5"
-text = "{place}/ is not in this clone (a derived repository that removed the seed, or a harness repository that has no seed)"
+source = "017ee13d11f8"
+text = "{place}/ does not exist (a derived repository that deleted the seed, or the harness repository, which has no seed)"
 
 [doctor.c23.cond.unique]
-source = "b626402a2d12"
-text = "no ADR number is duplicated (the .md files in the ADR place whose name starts with 4 digits and a - are counted)"
+source = "6a358ee79c14"
+text = "no two ADRs have the same number (the .md files in the ADR directory whose names start with 4 digits and a - are counted)"
 
 [doctor.c23.cond.indexed]
-source = "77e0c2a21b9a"
-text = "every ADR file name is in the text of the index ([docs] adr_index, or README.md in the ADR place when it is empty; satisfied when the index cannot be read)"
+source = "c14eea27bdd4"
+text = "the name of every ADR file is written in the index ([docs] adr_index, or README.md in the ADR directory when it is empty; pass when the index cannot be read)"
 
 [doctor.c23.cond.list]
-source = "46128e4903c2"
-text = "the numbering tool adr-next --list ends with exit code 0"
+source = "df0157787b76"
+text = "adr-next --list, the command that assigns ADR numbers, ends with exit code 0"
 
 [doctor.c24.cond.ignored]
-source = "c984a5673a5b"
-text = "the contents of tmp/ are gitignored (git check-ignore on tmp/probe.ts exits 0)"
+source = "307259f5bbd7"
+text = "git ignores the files in tmp/ (git check-ignore tmp/probe.ts ends with exit code 0)"
 
 [doctor.c24.cond.excludes_tmp]
-source = "aed8e8aa14e6"
-text = "the text of {path} mentions tmp (not looked at in a clone that removed the Node tools with their place)"
+source = "877d0b2d851b"
+text = "{path} contains tmp (not checked in a clone that deleted the Node tools together with their directory)"
 
 [doctor.c24.cond.same_as_configured]
-source = "a74317645d20"
-text = "the same condition as the settings cell (decided by the exit code of git check-ignore)"
+source = "6c982186577f"
+text = "the same condition as configured (decided by the exit code of git check-ignore)"
 
 [doctor.c25.cond.not_installed]
-source = "6ce6b82d8e31"
-text = "{runner} is declared in mise but not installed"
+source = "17d72037bd01"
+text = "{runner} is declared in mise but is not installed"
 
 [doctor.c25.cond.not_on_path]
-source = "ef812d7741cd"
-text = "{runner} is in mise but cannot be found on PATH"
+source = "dac75e43cec1"
+text = "{runner} is installed with mise but is not on PATH"
 
 [doctor.c25.cond.undeclared]
-source = "bb22a3a37c5e"
-text = "{runner} is not on PATH and not declared in mise"
+source = "cbcd33c9fe7f"
+text = "{runner} is not on PATH and is not declared in mise"
 
 [doctor.c25.cond.not_found]
-source = "fdf1cd462355"
-text = "the runner cannot be found, so it is not started"
+source = "b29eb62eff54"
+text = "the runner was not found, so it is not run"
 
 [doctor.c25.cond.agrees]
-source = "c7cbf9f2cf6b"
-text = "if the first word of [node] install is a known runner (bun, pnpm, yarn, npm), it is the same as the runner that is resolved"
+source = "af8532bdc506"
+text = "if the first word of [node] install is the name of a runner (bun, pnpm, yarn, npm), it is the runner that is used"
 
 [doctor.c25.cond.found]
-source = "aea01fcdbd0f"
-text = "the runner is found in the order the harness starts it (bun: mise first, then PATH; the others: PATH)"
+source = "6ed98ca6fd6e"
+text = "the runner is found (looked up in the same order as the harness: for bun, mise and then PATH; for the others, PATH)"
 
 [doctor.c25.cond.version]
-source = "336d53aec9dc"
-text = "the runner that was found, started with --version, ends with exit code 0 and prints a version"
+source = "03e525fb1717"
+text = "the runner that was found, run with --version, ends with exit code 0 and prints a version"
 
 [doctor.gh_token.cond.no_dir]
 source = "9196d39939e4"
@@ -12391,7 +12395,7 @@ source = "0c20dea22cad"
 text = "only in a clone whose steps are empty"
 
 [doctor.doc.when.template_record]
-source = "e658242f3544"
+source = "2eba61f80d3b"
 text = "only in a clone that has the template record"
 
 [doctor.doc.when.usable_host]
