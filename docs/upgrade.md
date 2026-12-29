@@ -143,6 +143,9 @@ seed はリポジトリが管理するファイルです。ハーネスをバー
 編集した seed のマージ、不要な単位を断る方法、適用できなかったファイルの記録は、
 [docs/commands.md / template](./commands.md#template)（`harness template -h` の出力）にあります。
 
+設定の 2 ファイル（`.config/agent-harness.toml` と `.config/agent-harness-cases.toml`）は、テンプレートが注釈を直したキーにリポジトリが
+値を書いていても、衝突になりません。値を書いたキーの既定値か名前をテンプレートが直したときと、同じ注釈を両方が直したときは、衝突のままです。
+
 `harness template apply` は、書いたファイルと記録を、パスを指定して `git add` でステージします。commit はしません。
 
 - ステージするのは、置いた・上書きした・マージしたファイル、`--resolved` で記録したファイル、書いた記録です。

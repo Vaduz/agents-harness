@@ -9,6 +9,7 @@ use super::{Action, Choice};
 use crate::agents::template::git::{self, history_blobs, index_blobs};
 use crate::agents::template::merge3::{common_lines_base, merge_bytes, seed_base};
 use crate::agents::template::place;
+use crate::agents::template::settings_merge;
 use crate::agents::template::source::Source;
 use crate::blob::ObjectFormat;
 use crate::config;
@@ -216,7 +217,19 @@ fn merge(file: FileCtx, ours: &[u8], ours_name: &str, current: &str, recorded: O
     let base_text = lookup(&base);
     let short: String = base.chars().take(12).collect();
     let label = msg!("template.label_base", "基点 {short}", short = short);
-    Ok(sort_merge(rel, ours, (&label, &base_text), theirs, Action::Merge))
+    let action = sort_merge(rel, ours, (&label, &base_text), theirs, Action::Merge);
+    // A settings file that git cannot merge is merged by its headings and keys. None keeps the conflict.
+    if matches!(action, Action::Conflict(..))
+        && settings_merge::covers(rel)
+        && let Some(merged) = settings_merge::merge(ours, &base_text, theirs)
+    {
+        return Ok(if merged == ours {
+            Action::Taken
+        } else {
+            Action::Merge(merged)
+        });
+    }
+    Ok(action)
 }
 
 /// Applies the three-way merge to `ours` and `theirs` over `base` (the label of the base in the markers and its content)
@@ -451,6 +464,38 @@ mod tests {
         // applied).
         assert_eq!(plan.record.blob("extra.md"), Some(blob_of(b"extra\n").as_str()));
         assert!(plan.has_errors() && plan.has_diff());
+    }
+
+    /// Three versions of a settings file that differ in the comment above a key, and what a repository writes into the
+    /// first one. `git merge-file` cannot merge the comment with the written lines next to it.
+    const S1: &[u8] = b"# [a]\n# one\n# k = 1\n";
+    const S2: &[u8] = b"# [a]\n# two\n# k = 1\n";
+    const WRITTEN: &[u8] = b"[a]\n# one\nk = 2\n";
+    const MERGED: &[u8] = b"[a]\n# two\nk = 2\n";
+
+    #[test]
+    fn a_settings_file_is_merged_by_its_keys_where_git_conflicts() {
+        let rels = [config::load::CONFIG_REL, "other.toml"];
+        let template = source(
+            &[(rels[0], &[S2, S1]), (rels[1], &[S2, S1])],
+            &[("config", &rels, None)],
+        );
+        let tree = Tree::new("sha1");
+        tree.commit(&[(rels[0], S1), (rels[1], S1)]);
+        write(&tree.root, rels[0], WRITTEN);
+        write(&tree.root, rels[1], WRITTEN);
+        let plan = run(&tree, &template, None, &Options::default());
+        // Passing example: the settings file merges and keeps the written value.
+        assert_eq!(*action(&plan, rels[0]), Action::Merge(MERGED.to_vec()));
+        // Failing example: the same content in another file stays the conflict of git.
+        assert!(matches!(action(&plan, rels[1]), Action::Conflict(..)));
+        // Failing example: with a changed default of the written key, the settings file stays a conflict too.
+        let changed = source(
+            &[(rels[0], &[b"# [a]\n# two\n# k = 3\n", S1]), (rels[1], &[S2, S1])],
+            &[("config", &rels, None)],
+        );
+        let plan = run(&tree, &changed, None, &Options::default());
+        assert!(matches!(action(&plan, rels[0]), Action::Conflict(..)));
     }
 
     #[test]

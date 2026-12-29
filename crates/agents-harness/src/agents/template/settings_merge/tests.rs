@@ -1,0 +1,323 @@
+//! The decision table of the merge on the bundled settings seeds of both languages. The template of the next version is
+//! the seed with every comment line changed. Passing rows and stopping rows stand in pairs (→
+//! src/agents_harness/docs/checks.md#判定表は落ちる例と落ちない例を対で持つ).
+
+use super::lines::items;
+use super::merge;
+use crate::agents::template::merge3::merge_bytes;
+
+const SEEDS: &[(&str, &str, &str)] = &[
+    (
+        "ja",
+        include_str!("../../../../../../src/agents_harness/template/.config/agent-harness.toml.seed"),
+        include_str!("../../../../../../src/agents_harness/template/.config/agent-harness-cases.toml.seed"),
+    ),
+    (
+        "en",
+        include_str!("../../../../../../src/agents_harness/locales/en/template/.config/agent-harness.toml.seed"),
+        include_str!("../../../../../../src/agents_harness/locales/en/template/.config/agent-harness-cases.toml.seed"),
+    ),
+];
+
+/// `text` with `from` replaced by `to`, once. A row whose line is not there fails.
+fn sub(text: &str, from: &str, to: &str) -> String {
+    assert!(text.contains(from), "{from:?}");
+    text.replacen(from, to, 1)
+}
+
+/// `text` with every comment line changed, and no heading or key.
+fn reworded(text: &str) -> String {
+    items(text)
+        .unwrap()
+        .iter()
+        .map(|item| match item.slot {
+            None if item.text.starts_with('#') => format!("{} (new)\n", item.text.trim_end()),
+            _ => item.text.to_string(),
+        })
+        .collect()
+}
+
+/// The merged text, or None.
+fn merged(ours: &str, base: &str, theirs: &str) -> Option<String> {
+    merge(ours.as_bytes(), base.as_bytes(), theirs.as_bytes()).map(|out| String::from_utf8(out).unwrap())
+}
+
+/// The number of conflicts `git merge-file` leaves.
+fn git_conflicts(ours: &str, base: &str, theirs: &str) -> i32 {
+    merge_bytes(ours.as_bytes(), base.as_bytes(), theirs.as_bytes(), ["o", "b", "t"]).0
+}
+
+fn values(text: &str) -> toml::Table {
+    text.parse().unwrap()
+}
+
+const STEPS: &str = "steps = [{ id = \"lint\", cmd = \"true\" }]\n";
+
+/// A repository that wrote `[git.pre_commit] steps`.
+fn wrote_steps(base: &str) -> String {
+    let headed = sub(base, "# [git.pre_commit]\n", "[git.pre_commit]\n");
+    sub(&headed, "# steps = []\n", STEPS)
+}
+
+/// A repository that wrote five keys in five tables.
+fn wrote_five(base: &str) -> String {
+    let mut text = wrote_steps(base);
+    for (from, to) in [
+        ("# [session]\n", "[session]\n"),
+        ("# rename = true\n", "rename = false\n"),
+        ("# [tasks]\n", "[tasks]\n"),
+        ("# flow = \"pr\"\n", "flow = \"push\"\n"),
+        ("# worker_reply = \"\"\n", "worker_reply = \"ja\"\n"),
+        ("\"SKILL.md\" = \"", "\"SKILL.md\" = \"own: "),
+    ] {
+        text = sub(&text, from, to);
+    }
+    text
+}
+
+// The three rows of the Issue: what git leaves as conflicts merges, and the written values are the same afterwards.
+#[test]
+fn written_keys_merge_with_changed_comments() {
+    for (lang, base, _) in SEEDS {
+        let theirs = reworded(base);
+        assert_eq!(merged(base, base, &theirs).as_deref(), Some(theirs.as_str()), "{lang}");
+        for (ours, conflicts) in [(wrote_steps(base), 2), (wrote_five(base), 5)] {
+            assert_eq!(git_conflicts(&ours, base, &theirs), conflicts, "{lang}");
+            let out = merged(&ours, base, &theirs).unwrap_or_else(|| panic!("{lang}: not merged"));
+            assert_eq!(values(&out), values(&ours), "{lang}");
+            assert_eq!(out.lines().count(), theirs.lines().count(), "{lang}");
+        }
+    }
+}
+
+#[test]
+fn own_lines_and_other_forms_are_kept() {
+    for (lang, base, _) in SEEDS {
+        let theirs = reworded(base);
+        let five = wrote_five(base);
+        let own = sub(
+            &five,
+            "flow = \"push\"\n",
+            "# we push directly\nflow = \"push\"\nmine = 1\n",
+        ) + "\n[ourown]\nkey = \"v\"\n";
+        let out = merged(&own, base, &theirs).unwrap_or_else(|| panic!("{lang}: not merged"));
+        assert!(
+            out.contains("# we push directly\nflow = \"push\"\nmine = 1\n"),
+            "{lang}"
+        );
+        assert!(out.ends_with("\n[ourown]\nkey = \"v\"\n"), "{lang}");
+        assert_eq!(values(&out), values(&own), "{lang}");
+        let several = sub(
+            &wrote_steps(base),
+            STEPS,
+            "steps = [\n  # why\n  { id = \"lint\", cmd = \"true\" },\n]\n",
+        );
+        let kept_default = sub(
+            base,
+            "# [git]\n# forbid_add_all = true\n",
+            "[git]\n# forbid_add_all = true\nforbid_add_all = false\n",
+        );
+        let inline = sub(base, "# [guard]\n", "session = { rename = false }\n# [guard]\n");
+        let dotted = sub(base, "# [guard]\n", "session.rename = false\n# [guard]\n");
+        // A key written under another table, where the template did not change its line.
+        let moved = sub(base, "# flow = \"pr\"\n", "");
+        let moved = sub(&moved, "# [github]\n", "[github]\nflow = \"push\"\n");
+        let tables = format!("{base}\n[[git.pre_commit.steps]]\nid = \"lint\"\ncmd = \"true\"\n");
+        for ours in [several, kept_default, inline, dotted, moved, tables] {
+            let out = merged(&ours, base, &theirs).unwrap_or_else(|| panic!("{lang}: not merged:\n{ours}"));
+            assert_eq!(values(&out), values(&ours), "{lang}");
+        }
+    }
+}
+
+#[test]
+fn the_changes_of_the_template_arrive() {
+    for (lang, base, _) in SEEDS {
+        let theirs = reworded(base);
+        let five = wrote_five(base);
+        // A default of a key the repository did not write.
+        let changed = sub(&theirs, "# web_port = 7681\n", "# web_port = 7000\n");
+        assert!(
+            merged(&five, base, &changed).unwrap().contains("# web_port = 7000\n"),
+            "{lang}"
+        );
+        // A new key in a table the repository wrote appears as a comment line in it.
+        let added = sub(&theirs, "# flow = \"pr\"\n", "# flow = \"pr\"\n# new_key = 1\n");
+        let out = merged(&five, base, &added).unwrap();
+        assert!(out.contains("flow = \"push\"\n# new_key = 1\n"), "{lang}");
+    }
+}
+
+/// Each row stops: it returns None, and the caller keeps the conflict of git.
+fn stops(lang: &str, rows: &[(&str, String, String)], base: &str) {
+    for (name, ours, theirs) in rows {
+        assert_eq!(merged(ours, base, theirs), None, "{lang}: {name}");
+    }
+}
+
+#[test]
+fn a_changed_default_or_name_of_a_written_key_stops() {
+    for (lang, base, _) in SEEDS {
+        let theirs = reworded(base);
+        let steps = wrote_steps(base);
+        let new_default = sub(&theirs, "# steps = []\n", "# steps = [\"x\"]\n");
+        let several = sub(&steps, STEPS, "steps = [\n  { id = \"lint\", cmd = \"true\" },\n]\n");
+        let kept_default = sub(
+            base,
+            "# [git]\n# forbid_add_all = true\n",
+            "[git]\n# forbid_add_all = true\nforbid_add_all = false\n",
+        );
+        let inline = sub(base, "# [guard]\n", "session = { rename = false }\n# [guard]\n");
+        let moved = sub(base, "# flow = \"pr\"\n", "");
+        let moved = sub(&moved, "# [github]\n", "[github]\nflow = \"push\"\n");
+        let rows = [
+            ("default changed", steps.clone(), new_default.clone()),
+            ("default changed, value over several lines", several, new_default),
+            (
+                "default changed, written below the kept default",
+                kept_default,
+                sub(&theirs, "# forbid_add_all = true\n", "# forbid_add_all = false\n"),
+            ),
+            (
+                "default changed, written as an inline table",
+                inline,
+                sub(&theirs, "# rename = true\n", "# rename = false\n"),
+            ),
+            (
+                "default changed, written under another table",
+                moved,
+                sub(&theirs, "# flow = \"pr\"\n", "# flow = \"push\"\n"),
+            ),
+            ("renamed", steps, sub(&theirs, "# steps = []\n", "# checks = []\n")),
+        ];
+        stops(lang, &rows, base);
+    }
+}
+
+#[test]
+fn changes_of_both_to_the_same_place_stop() {
+    for (lang, base, _) in SEEDS {
+        let theirs = reworded(base);
+        // Two comment lines that follow each other in one block.
+        let found = items(base).unwrap();
+        let pair = found
+            .windows(2)
+            .filter(|pair| {
+                pair.iter()
+                    .all(|item| item.slot.is_none() && item.text.starts_with("# "))
+            })
+            .nth(3)
+            .unwrap();
+        let (first, second) = (pair[0].text, pair[1].text);
+        let both = format!("{first}{second}");
+        let edited = format!("{} ours\n", second.trim_end());
+        let reason = |text: &str, value: &str| {
+            let at = text.find("\"SKILL.md\" = ").unwrap();
+            let end = at + text[at..].find('\n').unwrap();
+            format!("{}\"SKILL.md\" = \"{value}\"{}", &text[..at], &text[end..])
+        };
+        let rows = [
+            (
+                "own comment inside a changed comment block",
+                sub(base, &both, &format!("{first}# mine\n{second}")),
+                theirs.clone(),
+            ),
+            ("comment edited by both", sub(base, second, &edited), theirs.clone()),
+            (
+                "comment removed by the repository and changed by the template",
+                sub(base, &both, second),
+                theirs.clone(),
+            ),
+            (
+                "own line and new key between two keys",
+                sub(base, "# forbid_add_all = true\n", "# forbid_add_all = true\n# mine\n"),
+                sub(
+                    &theirs,
+                    "# forbid_add_all = true\n",
+                    "# forbid_add_all = true\n# new_key = 1\n",
+                ),
+            ),
+            (
+                "active line changed by both",
+                reason(base, "ours"),
+                reason(&theirs, "theirs"),
+            ),
+        ];
+        stops(lang, &rows, base);
+        // Passing pair: a removed comment stays removed when the template did not change that block.
+        let kept = sub(base, "# web_port = 7681\n", "# web_port = 7000\n");
+        let out = merged(&sub(base, &both, second), base, &kept).unwrap_or_else(|| panic!("{lang}: not merged"));
+        assert!(!out.contains(first), "{lang}");
+    }
+}
+
+#[test]
+fn a_file_that_cannot_be_told_apart_stops() {
+    for (lang, base, _) in SEEDS {
+        let theirs = reworded(base);
+        let reordered = sub(base, "# forbid_add_all = true\n", "");
+        let reordered = sub(
+            &reordered,
+            "# require_commit_pathspec = true\n",
+            "# require_commit_pathspec = true\n# forbid_add_all = true\n",
+        );
+        let rows = [
+            ("keys reordered", reordered, theirs.clone()),
+            (
+                "a key twice, neither as in the base",
+                sub(base, "# steps = []\n", "# steps = [1]\n# steps = [2]\n"),
+                theirs.clone(),
+            ),
+            ("a line that is no key", format!("{base}just words\n"), theirs.clone()),
+            (
+                "a heading that stayed commented over a written key of another table",
+                sub(base, "# rename = true\n", "rename = false\n"),
+                sub(&theirs, "# [session]\n", "[session]\n"),
+            ),
+        ];
+        stops(lang, &rows, base);
+        // Not UTF-8.
+        assert_eq!(merge(b"\xff\n", base.as_bytes(), theirs.as_bytes()), None, "{lang}");
+    }
+}
+
+// What a repository has that merged once and whose base is found again as the version before: its comments are the
+// ones of the version it merged. Only a text the template changed twice stops.
+#[test]
+fn an_older_base_merges_what_the_template_changed_once() {
+    for (lang, base, _) in SEEDS {
+        let second = reworded(base);
+        let once = wrote_five(&second);
+        // The template did not change the text again, then it changed one default.
+        let third = sub(&second, "# web_port = 7681\n", "# web_port = 7000\n");
+        for theirs in [&second, &third] {
+            let out = merged(&once, base, theirs).unwrap_or_else(|| panic!("{lang}: not merged"));
+            assert_eq!(values(&out), values(&once), "{lang}");
+        }
+        // Own lines at the edge of the new text are kept.
+        let noted = sub(&once, "flow = \"push\"\n", "# we push directly\nflow = \"push\"\n");
+        assert!(
+            merged(&noted, base, &third).unwrap().contains("# we push directly\n"),
+            "{lang}"
+        );
+        // Stopping pair: the template changes the same comments a second time.
+        let twice = reworded(&second);
+        stops(lang, &[("comments changed twice", once, twice)], base);
+    }
+}
+
+// The cases file has no headings or keys in its seed: the rows a repository adds are its own lines.
+#[test]
+fn rows_of_the_cases_file_are_kept() {
+    for (lang, _, base) in SEEDS {
+        let theirs = reworded(base);
+        let rows = "\n[[config]]\nexpect = \"ask\"\ncommand = \"x\"\n";
+        let ours = format!("{base}{rows}");
+        assert_eq!(git_conflicts(&ours, base, &theirs), 1, "{lang}");
+        assert_eq!(merged(&ours, base, &theirs), Some(format!("{theirs}{rows}")), "{lang}");
+        // Stopping pair: rows written between two comment lines that the template changed.
+        let head: usize = base.split_inclusive('\n').take(3).map(str::len).sum();
+        let inside = format!("{}{rows}{}", &base[..head], &base[head..]);
+        stops(lang, &[("rows inside a changed comment block", inside, theirs)], base);
+    }
+}

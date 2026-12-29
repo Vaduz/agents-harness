@@ -1,0 +1,219 @@
+//! What the repository did to the base, applied onto the new template.
+//!
+//! The headings and keys of the base that the other two texts still have are the points the three texts are cut at.
+//! Each of those lines is merged on its own, and so is the text between two of them (below, a gap). A new key of the
+//! template and a key or table of the repository's own are part of a gap.
+
+use std::collections::BTreeMap;
+
+use super::lines::{Item, Slot};
+
+/// The three texts, and where each heading and key of the base stands in the other two.
+pub(super) struct Sides<'a> {
+    pub(super) base: Vec<Item<'a>>,
+    pub(super) theirs: Vec<Item<'a>>,
+    ours: Vec<Item<'a>>,
+    in_ours: BTreeMap<usize, usize>,
+    /// Index in `base` → index in `theirs`.
+    pub(super) in_theirs: BTreeMap<usize, usize>,
+}
+
+impl<'a> Sides<'a> {
+    /// None if the base has a heading or key twice, or if a side has one twice with no way to tell which is which.
+    pub(super) fn new(base: Vec<Item<'a>>, ours: Vec<Item<'a>>, theirs: Vec<Item<'a>>) -> Option<Sides<'a>> {
+        let mut seen = std::collections::BTreeSet::new();
+        if base
+            .iter()
+            .filter_map(|item| item.slot.as_ref())
+            .any(|slot| !seen.insert(slot))
+        {
+            return None;
+        }
+        let in_ours = matched(&base, &ours)?;
+        let in_theirs = matched(&base, &theirs)?;
+        Some(Sides {
+            base,
+            theirs,
+            ours,
+            in_ours,
+            in_theirs,
+        })
+    }
+
+    /// The merged text. None if a line or a gap was changed by both sides in a way that cannot be combined, or if the
+    /// order of the headings and keys differs.
+    pub(super) fn replay(&self) -> Option<String> {
+        let cuts: Vec<(usize, usize, usize)> = self
+            .in_ours
+            .iter()
+            .filter_map(|(base, ours)| self.in_theirs.get(base).map(|theirs| (*base, *ours, *theirs)))
+            .collect();
+        if !cuts.is_sorted_by(|a, b| a.1 < b.1 && a.2 < b.2) {
+            return None;
+        }
+        let mut out: Vec<&str> = Vec::new();
+        let mut from = (0, 0, 0);
+        for (base, ours, theirs) in cuts {
+            out.extend(gap(
+                &texts(&self.base[from.0..base]),
+                &texts(&self.ours[from.1..ours]),
+                &texts(&self.theirs[from.2..theirs]),
+                false,
+            )?);
+            out.push(line(
+                self.base[base].text,
+                self.ours[ours].text,
+                self.theirs[theirs].text,
+            )?);
+            from = (base + 1, ours + 1, theirs + 1);
+        }
+        out.extend(gap(
+            &texts(&self.base[from.0..]),
+            &texts(&self.ours[from.1..]),
+            &texts(&self.theirs[from.2..]),
+            true,
+        )?);
+        // A line without a newline is the last line of its file, and may not end up before another line.
+        let joined = out.iter().rev().skip(1).any(|text| !text.ends_with('\n'));
+        (!joined).then(|| out.concat())
+    }
+}
+
+/// Index in `base` → index in `side` of the same heading or key. Where `side` has it more than once, the one line that
+/// is the same as in the base is taken (a commented default kept above the written line).
+fn matched(base: &[Item], side: &[Item]) -> Option<BTreeMap<usize, usize>> {
+    let mut by_slot: BTreeMap<&Slot, Vec<usize>> = BTreeMap::new();
+    for (index, item) in side.iter().enumerate() {
+        if let Some(slot) = &item.slot {
+            by_slot.entry(slot).or_default().push(index);
+        }
+    }
+    let mut out = BTreeMap::new();
+    for (index, item) in base.iter().enumerate() {
+        let Some(found) = item.slot.as_ref().and_then(|slot| by_slot.get(slot)) else {
+            continue;
+        };
+        let same: Vec<usize> = found.iter().copied().filter(|at| side[*at].text == item.text).collect();
+        match (same.as_slice(), found.as_slice()) {
+            ([only], _) | (_, [only]) => out.insert(index, *only),
+            _ => return None,
+        };
+    }
+    Some(out)
+}
+
+fn texts<'a>(items: &[Item<'a>]) -> Vec<&'a str> {
+    items.iter().map(|item| item.text).collect()
+}
+
+/// A heading or key line: the side that changed it wins.
+fn line<'a>(base: &str, ours: &'a str, theirs: &'a str) -> Option<&'a str> {
+    if ours == base {
+        Some(theirs)
+    } else if theirs == base || ours == theirs {
+        Some(ours)
+    } else {
+        None
+    }
+}
+
+/// A gap. `last` is the one after the last heading or key.
+fn gap<'a>(base: &[&str], ours: &[&'a str], theirs: &[&'a str], last: bool) -> Option<Vec<&'a str>> {
+    if ours == base {
+        return Some(theirs.to_vec());
+    }
+    if theirs == base || ours == theirs || has_theirs_and_own_lines(base, ours, theirs) {
+        return Some(ours.to_vec());
+    }
+    if base.is_empty() {
+        // Both added lines in one place, so their order is not known. At the end of the file the lines of the template
+        // come first: they belong to the table above, which the lines of the repository may leave.
+        return last.then(|| [theirs, ours].concat());
+    }
+    let (before, after) = around(base, ours)?;
+    Some([before, theirs, after].concat())
+}
+
+/// Whether `ours` is the new text of the template with lines added before or after it. This is what a repository has
+/// that merged once and whose base is found again as an older version. A line of the base outside the new text is one
+/// that the template removed, not a line of the repository.
+fn has_theirs_and_own_lines(base: &[&str], ours: &[&str], theirs: &[&str]) -> bool {
+    let written = |line: &&str| !line.trim().is_empty();
+    theirs.iter().any(written)
+        && occurrences(theirs, ours).any(|at| {
+            let mut own = ours[..at].iter().chain(&ours[at + theirs.len()..]);
+            !own.any(|line| written(line) && base.contains(line))
+        })
+}
+
+/// The lines of `ours` before and after `base`, when the repository only added lines before and after it. With several
+/// places, the one at the end of `ours` is taken, then the one at its start.
+fn around<'a, 'b>(base: &[&str], ours: &'b [&'a str]) -> Option<(&'b [&'a str], &'b [&'a str])> {
+    let found: Vec<usize> = occurrences(base, ours).collect();
+    let at = match found.as_slice() {
+        [only] => *only,
+        [.., end] if end + base.len() == ours.len() => *end,
+        [0, ..] => 0,
+        _ => return None,
+    };
+    Some((&ours[..at], &ours[at + base.len()..]))
+}
+
+/// Where `part` (not empty) stands in `whole`.
+fn occurrences<'a>(part: &'a [&str], whole: &'a [&str]) -> impl Iterator<Item = usize> + 'a {
+    whole
+        .windows(part.len().max(1))
+        .enumerate()
+        .filter(move |(_, window)| *window == part)
+        .map(|(at, _)| at)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn merged(base: &str, ours: &str, theirs: &str, last: bool) -> Option<String> {
+        let split = |text: &'static str| text.split_inclusive('\n').collect::<Vec<_>>();
+        let leak = |text: &str| -> &'static str { Box::leak(text.to_string().into_boxed_str()) };
+        gap(&split(leak(base)), &split(leak(ours)), &split(leak(theirs)), last).map(|lines| lines.concat())
+    }
+
+    #[test]
+    fn a_gap_takes_the_side_that_changed_it() {
+        // Passing examples.
+        assert_eq!(merged("a\n", "a\n", "b\n", false).as_deref(), Some("b\n"));
+        assert_eq!(merged("a\n", "mine\n", "a\n", false).as_deref(), Some("mine\n"));
+        assert_eq!(merged("a\n", "b\n", "b\n", false).as_deref(), Some("b\n"));
+        // Failing example: both changed it to different text.
+        assert_eq!(merged("a\n", "mine\n", "b\n", false), None);
+    }
+
+    #[test]
+    fn own_lines_before_and_after_a_changed_gap_stay_there() {
+        assert_eq!(
+            merged("a\nb\n", "p\na\nb\ns\n", "c\n", false).as_deref(),
+            Some("p\nc\ns\n")
+        );
+        // A line the template removed is not kept, although the new text stands in ours.
+        assert_eq!(merged("a\nb\n", "a\nb\ns\n", "a\n", false).as_deref(), Some("a\ns\n"));
+        // Failing examples: a line inside the gap, and an edited line of it.
+        assert_eq!(merged("a\nb\n", "a\ns\nb\n", "c\n", false), None);
+        assert_eq!(merged("a\nb\n", "a\nb2\n", "c\n", false), None);
+    }
+
+    #[test]
+    fn the_new_text_with_own_lines_at_the_edge_is_kept() {
+        // Passing examples: an older base, and ours holds the new text already.
+        assert_eq!(merged("v1\n", "s\nv2\n", "v2\n", false).as_deref(), Some("s\nv2\n"));
+        assert_eq!(merged("", "new\ns\n", "new\n", false).as_deref(), Some("new\ns\n"));
+        // Failing examples: the own line stands inside the new text, or a line of the older base is left.
+        assert_eq!(merged("v1\n", "v2\ns\nv3\n", "v2\nv3\n", false), None);
+        assert_eq!(merged("v1\nv0\n", "v0\nv2\n", "v2\n", false), None);
+    }
+
+    #[test]
+    fn additions_of_both_in_one_place_stop_except_at_the_end() {
+        assert_eq!(merged("", "mine\n", "new\n", true).as_deref(), Some("new\nmine\n"));
+        assert_eq!(merged("", "mine\n", "new\n", false), None);
+    }
+}
