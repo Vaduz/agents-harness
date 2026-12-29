@@ -71,84 +71,81 @@ C16 to C19 of doctor actually run the registered command or the bundled checker 
 
 # The package.json fragment
 
-The scripts
-and dependencies that a derived repository adds to its root `package.json` are copied from the fragment that the
-harness delivers (package.fragment.json under .agents/harness/, the same place as the bootstrap). When the fragment
-changes with a version upgrade, it appears in the list that sync shows before writing, so align your own
-`package.json` at that time.
-Only the scripts and the dependencies are copied, so the scripts in the fragment name the locations of the
-settings (the lint and formatting settings under `.config/` and `tsconfig.json`) with arguments, and no other keys
-are placed at the top level of the fragment.
+A derived repository copies the scripts and dependencies that it adds to its root `package.json` from the fragment that
+the harness delivers (package.fragment.json under .agents/harness/, the same place as the bootstrap).
+
+- When the fragment changes with a version upgrade, it appears in the list that `sync` prints before writing. Align
+  your own `package.json` at that time.
+- Only the scripts and the dependencies are copied. So the scripts in the fragment give the locations of the settings
+  files (the lint and formatting settings under `.config/`, and `tsconfig.json`) as arguments.
+- No other keys are placed at the top level of the fragment.
 
 # Linters by file extension
 
-The language guard looks only at whether to run the Node tools, and nothing applied to repositories with `.sh` or
-`.py`. So the linters for each extension are decided from the extensions of the tracked files.
+The language guard decides only whether to run the Node tools. The linter to run on files such as `.sh` and `.py` is
+decided by the extensions of the tracked files.
 
-- The trigger is the tracked files. If there are none, that linter is not enabled. Files enter the index at
-  `git add`, so a newly added language takes effect from that point.
-- There are 2 entry points: `active`, which looks at the whole repository (used by the checks before a commit and
-  by doctor), and `group`, which divides a given set of paths (used by the Stop hook for the edits of that
-  session). Both look up the same table (`LINTERS` in crates/agents-harness/src/languages/linters.rs of agents-harness).
-- Tools are resolved through mise first, then through the PATH. If the PATH came first, declaring the tools to pin
-  their versions would be meaningless (→
+- If there is even one tracked file with the extension, the linter is enabled. If there is none, it is not.
+- A file enters the index at `git add`, so a newly added language takes effect from `git add`.
+- There are 2 ways to decide the targets. `active` takes the whole repository, and the checks before a commit and
+  doctor use it. `group` divides the given paths by linter, and the Stop hook uses it on the files edited in that
+  session.
+- Both refer to the same table (`LINTERS` in crates/agents-harness/src/languages/linters.rs of agents-harness).
+- Tools are resolved through mise, then the PATH. If the PATH came first, the declared versions would not be used (→
   [Versions of CLI tools](#versions-of-cli-tools)).
-- Whether reinstallation is needed is decided only by whether the tool is in mise. If being on the PATH counted as
-  "sufficient", tools preinstalled on the machine would run as they are, and the declared versions would not be
-  used. On a machine without mise, there is no way to reinstall, so they run with the PATH
-  versions as before.
-- The same file can go to 2 linters. GitHub workflows are checked both for YAML syntax and for workflow semantics,
-  so they are passed to both the syntax tool and the semantics tool.
-- No off-the-shelf tool is applied to `.md`. The document checks are handled by the 4 tools `harness docs`,
-  `markup`, `terms`, and `claims`, which check the conventions of this repository (markup, references, and identifiers).
-- What is applied is the minimal set of the harness, and style rules are not applied. If checks failed on a style
-  the repository did not choose, the whole tool would be turned off. A repository that wants to add its own rules
-  lists them in `[git.pre_commit] steps` as its own checks.
+- Whether to reinstall is decided only by whether the tool is in mise. If being on the PATH were enough, a tool that
+  the machine already had would run, and the declared version would not be used.
+- On a machine without mise nothing can be installed, so the version on the PATH runs.
+- One file can be a target of 2 linters. A GitHub workflow is checked both for YAML syntax and for what the workflow
+  says, so it is passed to both the syntax tool and the content tool.
+- No off-the-shelf linter is applied to `.md`. Documents are checked by `harness docs`, `markup`, `terms` and `claims`,
+  which check the conventions of this repository (markup, references and identifiers).
+- What is applied is the minimal set of rules of the harness, and style rules are not applied, because a linter that
+  fails on a style the repository did not choose gets turned off as a whole.
+- A repository that adds its own rules lists them in `[git.pre_commit] steps` as its own checks.
 
 # Versions of CLI tools
 
-The harness does not have its own linters and only starts the commands written in the settings, so the versions
-of the tools themselves have to be decided somewhere. They are decided in `src/agents_harness/harness-tools.toml`,
-which the harness owns, and mise reads it from `.config/mise/conf.d/harness-tools.toml`. It is a file separate
-from `.config/mise.toml`, which lists the tools that the repository uses. In a derived
-repository, sync places it as a delivered file at the same path.
+The harness bundles no linter and only starts the commands written in the settings, so the versions of the tools are
+decided by a declaration.
 
-They are separated because their owners differ. If the harness's tools were mixed into the project's file, they
-could not be maintained by updates of the harness. Conversely, if the project's tools were written in the
-harness's file, they would be lost at the next update.
-
-- The harness owns one file, not the whole `.config/mise/conf.d/` tree. If the whole clone were made to match,
-  files added to the same location by the derived repository would be deleted at every update (→
+- The declaration of the tools the harness uses is in `src/agents_harness/harness-tools.toml`, and mise reads it from
+  `.config/mise/conf.d/harness-tools.toml`. `sync` delivers it to a derived repository at the same path.
+- The tools that the repository uses are written in a separate file, `.config/mise.toml`, because the owners differ.
+  Harness tools mixed into the project's file could not be maintained by updates of the harness. Project tools written
+  in the harness's file would be lost at the next update.
+- The harness manages this one file, not the whole `.config/mise/conf.d/`. If the whole directory were made to match,
+  files that a derived repository added to it would be deleted at every update (→
   [Where files are / Files the harness manages and files you manage](./layout.md#files-the-harness-manages-and-files-you-manage)).
-- A derived repository that wants a different version does not edit the harness's file but writes the same tool
-  on the project side. When it is in both, the project side wins (measured with mise 2026.8.10 on 2026-09-21).
-- mise is required in a derived repository (because the bootstrap starts the pinned version of the harness
-  through mise. "配布の方式" (how it is distributed) in docs/distribution.md of
-  agents-harness). The declared linter tools are used if present, and if they are not installed, things pass
-  silently (→ [When the language is absent](#when-the-language-is-absent)).
-- doctor (C31 of `harness doctor`) checks whether the declared tools are visible from mise.
-  doctor does not install them. Running `mise install` would mean that doctor changes the state of the machine.
-  If mise is not found in a derived repository, it fails. For a
-  declared tool that is not installed, the installed cell becomes `missing`, and the item becomes partly implemented
-  (`partial`) with exit code 1 (→ [Machines without the tools](#machines-without-the-tools)).
+- A derived repository that wants a different version does not edit the harness's file but writes the same tool on the
+  project side. For a tool in both, the project side applies (measured with mise 2026.8.10 on 2026-09-21).
+- mise is required in a derived repository. The bootstrap starts the pinned version of the harness from mise ("配布の方式"
+  (how it is distributed) in docs/distribution.md of agents-harness).
+- The declared linter tools are used when present. What happens when they are absent is in
+  [Machines without the tools](#machines-without-the-tools).
+- C31 of `harness doctor` checks whether mise can see the declared tools.
+- doctor does not install. Running `mise install` would mean that doctor changes the state of the machine.
+- When mise is not found in a derived repository, doctor makes it `fail`.
 
 # Versions of the tools a linter calls
 
-Some linters call other tools from the PATH. Unless the called tools are taken care of too, pinning the versions is
-only half effective. The table (`LINTERS` in crates/agents-harness/src/languages/linters.rs of agents-harness) holds the
-tools to be called, and when running, the directories of the resolved tools are placed at the head of the PATH.
+Some linters call other tools from the PATH. Unless the called tools are at the declared versions too, the result of
+the same linter differs from machine to machine.
 
-- Only the directories of the tools resolved on this side are placed in front. The mise shims are not added. If
-  they were added, the project's tools would also become visible, and the environment of the checks started by the
-  harness would change with that repository's settings.
-- When a called tool cannot be resolved, it is not dropped silently. The linter runs, but not a single check of the
-  called tool is in effect, so it is reported as "not run". The form is the same as when the linter itself does not
-  run, and the same state can be read in `--json`. It does not fail (→
-  [Machines without the tools](#machines-without-the-tools)).
-- Called tools are also installed. Even if there is no file with the target extension, if the linter is enabled,
-  the called tool is installed (even in a clone that has only workflows and no `.sh`, shellcheck is installed).
+- The called tools are in the table (`LINTERS` in crates/agents-harness/src/languages/linters.rs of agents-harness).
+  When a linter runs, the directories of the resolved tools are placed at the head of the PATH.
+- Only the directories of the tools that the harness resolved are placed at the head, and the mise shims are not added.
+  If they were, the project's tools would be visible too, and the environment of the checks that the harness starts
+  would change with that repository's settings.
+- The linter runs even when a called tool cannot be resolved. Not a single check of the called tool runs, so it prints
+  "not run".
+- The form of this output is the same as when the linter itself does not run, and `--json` gives the same state. It
+  does not fail (→ [Machines without the tools](#machines-without-the-tools)).
+- Called tools are also installed. Even if there is no file with the target extension, the called tool is installed
+  when the linter is enabled (a clone that has only workflows and no `.sh` also gets shellcheck).
 
-actionlint ends without looking at the contents of `run:` in workflows when shellcheck is not on the PATH (measured with actionlint 1.7.12 and shellcheck 0.11.0 on 2026-09-22).
+actionlint ends without looking at the contents of `run:` in workflows when shellcheck is not on the PATH (measured
+with actionlint 1.7.12 and shellcheck 0.11.0 on 2026-09-22).
 
 # Installing the tools
 

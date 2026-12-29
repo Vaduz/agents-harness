@@ -626,29 +626,29 @@ en_hash = "09670576c6e6"
 file = "src/agents_harness/docs/languages.md"
 ja = "packagejson-の断片"
 en = "the-packagejson-fragment"
-ja_hash = "d3d10bf7855d"
-en_hash = "04e9879af2f1"
+ja_hash = "8fbd02bdf230"
+en_hash = "a37eb328d151"
 
 [[section]]
 file = "src/agents_harness/docs/languages.md"
 ja = "拡張子ごとの-linter"
 en = "linters-by-file-extension"
-ja_hash = "2854dab0a0d4"
-en_hash = "296d320b4618"
+ja_hash = "30abb86badaf"
+en_hash = "9ffa9ff37bd5"
 
 [[section]]
 file = "src/agents_harness/docs/languages.md"
 ja = "cli-のツールのバージョン"
 en = "versions-of-cli-tools"
-ja_hash = "a77fc738209d"
-en_hash = "a464f2ad96ca"
+ja_hash = "222d87cc2bf3"
+en_hash = "6d235fe3369b"
 
 [[section]]
 file = "src/agents_harness/docs/languages.md"
 ja = "linter-が呼ぶツールのバージョン"
 en = "versions-of-the-tools-a-linter-calls"
-ja_hash = "7eba4045e6ad"
-en_hash = "59761cac510a"
+ja_hash = "e01c375e5705"
+en_hash = "7f26b50d5fde"
 
 [[section]]
 file = "src/agents_harness/docs/languages.md"
