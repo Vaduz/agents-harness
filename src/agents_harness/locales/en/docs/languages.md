@@ -135,7 +135,7 @@ The language guard looks only at whether to run the Node tools, and nothing appl
   `git add`, so a newly added language takes effect from that point.
 - There are 2 entry points: `active`, which looks at the whole repository (used by the checks before a commit and
   by doctor), and `group`, which divides a given set of paths (used by the Stop hook for the edits of that
-  session). Both look up the same table.
+  session). Both look up the same table (`LINTERS` in crates/agents-harness/src/languages/linters.rs of agents-harness).
 - Tools are resolved through mise first, then through the PATH. If the PATH came first, declaring the tools to pin
   their versions would be meaningless (→
   [Versions of CLI tools](#versions-of-cli-tools)).

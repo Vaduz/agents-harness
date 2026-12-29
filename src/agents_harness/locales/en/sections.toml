@@ -598,8 +598,8 @@ en_hash = "61b43bbe8f0d"
 file = "src/agents_harness/docs/languages.md"
 ja = "拡張子ごとの-linter"
 en = "linters-by-file-extension"
-ja_hash = "5a819d1ad339"
-en_hash = "41a1eeedf7e9"
+ja_hash = "2854dab0a0d4"
+en_hash = "296d320b4618"
 
 [[section]]
 file = "src/agents_harness/docs/languages.md"
@@ -1949,22 +1949,22 @@ en_hash = "d1bb0d1b7d36"
 file = "src/agents_harness/docs/code-checks.md"
 ja = "テストのカバレッジ"
 en = "test-coverage"
-ja_hash = "0c2fa3556f5d"
-en_hash = "06107d78bc6c"
+ja_hash = "18e068e3d66a"
+en_hash = "dae97aa28278"
 
 [[section]]
 file = "src/agents_harness/docs/code-checks.md"
 ja = "カバレッジに数える行"
 en = "lines-that-are-counted"
-ja_hash = "e419a0bc530c"
-en_hash = "3cf43cc19ef2"
+ja_hash = "303c8f1d18ea"
+en_hash = "50fff01f496a"
 
 [[section]]
 file = "src/agents_harness/docs/code-checks.md"
 ja = "カバレッジのツールと実行"
 en = "tools-and-runs-of-coverage"
 ja_hash = "4b971e7545b9"
-en_hash = "cc3b32c982b3"
+en_hash = "20111a446425"
 
 [[section]]
 file = "src/agents_harness/docs/code-checks.md"

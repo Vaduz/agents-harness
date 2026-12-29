@@ -7,7 +7,7 @@ commit 前に実行するコードのチェックのうち、テストのカバ�
 テストが足りない処理が増えても、commit 前の検査にも点検にも CI にも出なかった。そこで、在る言語のテストを測り、
 変えた行をテストが通っていない commit を `harness coverage` が止める（agents-harness の crates/agents-harness/src/coverage/）。
 いまの言語は Rust だけで、
-cargo-llvm-cov で測る。レポートは lcov の形式で読むので、別の言語は表に行を足し、測るコマンドを足す。
+cargo-llvm-cov で測る。レポートは lcov の形式で読むので、別の言語は表（agents-harness の crates/agents-harness/src/languages/coverage.rs の `COVERAGES`）に行を足し、測るコマンドを足す。
 
 - 引き金は追跡ファイル。表の `markers` に挙げた名前（Rust なら Cargo.toml）の追跡ファイルが 1 件も無ければ、その言語は
   有効にならず、何も出さない（言語が無ければ黙って通す。→ [言語ガードとツール / 言語が無いとき](./languages.md#言語が無いとき)）。
@@ -41,7 +41,7 @@ cargo-llvm-cov で測る。レポートは lcov の形式で読むので、別�
 子のプロセスの計測データを失わないための約束が 1 つある。テストが環境を空にして `harness` を起動すると、cargo-llvm-cov が
 設定する `LLVM_PROFILE_FILE` が子に届かず、子の計測データが子の作業ディレクトリに書かれて仮の clone と一緒に消える。
 通っているはずの行が通っていないと数えられる。派生リポジトリのテストが
-環境を空にして子を起動するときは、同じように `LLVM_PROFILE_FILE` を渡し直す。
+環境を空にして子を起動するときは、`LLVM_PROFILE_FILE` を渡し直す。
 
 ## カバレッジのツールと実行
 

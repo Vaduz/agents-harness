@@ -8,7 +8,7 @@ Even when processes without enough tests increased, nothing showed it in the che
 `harness coverage` measures the tests of the languages that are present, and stops a commit whose changed lines the tests do not run
 (crates/agents-harness/src/coverage/ of agents-harness).
 The only language for now is Rust, measured with cargo-llvm-cov. The report is read in the lcov format, so another language adds a row
-to the table and a command that measures.
+to the table (`COVERAGES` in crates/agents-harness/src/languages/coverage.rs of agents-harness) and a command that measures.
 
 - The trigger is a tracked file. If there is not a single tracked file with a name in `markers` of the table (Cargo.toml for Rust), the
   language is not enabled and nothing is printed (if the language is absent, pass silently. →
@@ -20,7 +20,7 @@ to the table and a command that measures.
   (10 by default), the share is not judged (in a small commit, one line that is not run moves the share a lot). The share of the whole is only
   printed as one line for reference, and is used neither for the decision nor for storing.
 - How the changed lines are read. It reads `git diff --cached`, so this step is started in the environment of the git hook. The checks of a
-  derived repository are.  A file whose
+  derived repository are. A file whose
   index and working tree differ has line numbers that do not match what the tests ran, so it is left out of the decision, and that is said.
   `GIT_*` is not passed to the child that runs the measurement (because the tests start git).
 
@@ -51,7 +51,7 @@ What is counted is the target of the measurement without test code and generated
 There is one promise for not losing the coverage data of child processes. When a test starts `harness` with an emptied environment,
 `LLVM_PROFILE_FILE`, which cargo-llvm-cov sets, does not reach the child, and the child's data is written to the child's working directory and disappears with the temporary
 clone. Lines that were run are counted as not run. When the tests of a derived repository start
-a child with an emptied environment, pass `LLVM_PROFILE_FILE` again in the same way.
+a child with an emptied environment, pass `LLVM_PROFILE_FILE` again.
 
 ## Tools and runs of coverage
 
@@ -73,7 +73,7 @@ and the LLVM tools are the llvm-tools component of rustup, which is added to the
 - The measurement is `cargo llvm-cov --workspace --no-fail-fast --lcov`, and it also serves as the run of the tests. The build directory for measuring
   (target/llvm-cov-target) is made for each clone. The build has no debug information, to make it smaller. If the caller specified `CARGO_PROFILE_DEV_DEBUG`, that is followed.
 - When a measurement ends (whether it passed, failed or timed out; not when it could not be started), `cargo llvm-cov clean --profraw-only` removes the raw
-  measurement files (`.profraw`) of that run.  Only the `.profraw` files are removed; the merged data and the build stay (the next run is not slower).
+  measurement files (`.profraw`) of that run. Only the `.profraw` files are removed; the merged data and the build stay (the next run is not slower).
   When the removal fails, it is not said and the verdict does not change (the tool removes them at the start of the next run). Judging a report given with `--lcov` starts no measurement, so nothing is removed either.
 - Before measuring, the executables of old builds of the workspace's targets are removed, and the number removed is printed on a line that begins with `· ` (when it cannot find out or cannot remove, nothing is done and the verdict is as it was).
 

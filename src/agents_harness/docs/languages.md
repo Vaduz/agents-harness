@@ -118,7 +118,7 @@ package.fragment.json）から写す。バージョンアップして断片が�
   index に入るので、新しく足した言語はその時点から有効になる。
 - 入口は 2 つある。リポジトリ全体を見る `active`（commit 前の検査と点検が使う）と、
   渡したパスの集合を分ける `group`（Stop hook が、そのセッションの編集分に使う）。
-  判定はどちらも同じ表を引く。
+  判定はどちらも同じ表（agents-harness の crates/agents-harness/src/languages/linters.rs の `LINTERS`）を引く。
 - 道具の実体は mise を先に、次に PATH で解決する。PATH を先に見ると、バージョンを固定するために
   宣言している意味が無くなる（→
   [CLI のツールのバージョン](#cli-のツールのバージョン)）。

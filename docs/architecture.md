@@ -130,7 +130,7 @@ package に入るもの（コマンドとフック・bootstrap・配布する文
   - シェルの引用: `pyshlex`。
   - `dirname`・`normpath`・`join`・`suffix`・`parts`・`parents`: `pypath`。
 
-言語に関する判定と表の定義は次の場所にある。配布する文書には書き写さない。
+言語に関する判定と表の定義は次の場所にある。配布する文書と、配布する設定には書き写さない。
 
 - 言語の有無と runner の判定: `crates/agents-harness/src/languages/node.rs` の `enabled` と `runner`。点検とフックは同じ関数を呼ぶ。
   `enabled("node", root)` は可否と理由を返し、点検は理由を evidence に出す。
