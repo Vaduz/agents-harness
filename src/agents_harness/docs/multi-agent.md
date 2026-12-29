@@ -95,6 +95,9 @@ Worker は既定のブランチで作業して push し、報告する。Organiz
 Worker が既定のブランチに push するときは、次の順で実行する。
 
 1. `origin/<既定のブランチ>` を取得し、その上に rebase する。
+   - 追跡しているファイルに未 commit の変更（ステージしたものを含む）があるときは、`git rebase` が拒否されるので、`git merge --no-autostash origin/<既定のブランチ>` で merge する。
+   - その変更は `git stash` も破棄もしない。
+   - merge も拒否されたら、中止して Organizer に聞く。
 2. チェックを実行し直す。派生リポジトリでは `harness check`、ハーネスのリポジトリでは `check --harness` を実行する。
 3. 終了コードが 0 のときだけ push する。
 

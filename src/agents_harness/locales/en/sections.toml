@@ -444,8 +444,8 @@ en_hash = "dfd0669ba4ce"
 file = "src/agents_harness/docs/multi-agent.md"
 ja = "push-の形"
 en = "the-push-flow"
-ja_hash = "19ec01b03023"
-en_hash = "3462d720fbb0"
+ja_hash = "75e79f0eb700"
+en_hash = "a551bf80ffd9"
 
 [[section]]
 file = "src/agents_harness/docs/multi-agent.md"
@@ -948,8 +948,8 @@ en_hash = "282110255ebf"
 file = "src/agents_harness/prompts/worker.md"
 ja = "指示の受け取り方"
 en = "receiving-instructions"
-ja_hash = "aebab6b23af1"
-en_hash = "3712512cff8f"
+ja_hash = "204c96d16e46"
+en_hash = "c62353da6382"
 
 [[section]]
 file = "src/agents_harness/prompts/worker.md"
@@ -1277,22 +1277,71 @@ en_hash = "02fc301e2e26"
 file = "src/agents_harness/template/.agents/skills/fix-issue/SKILL.md.seed"
 ja = "fix-nnn-指示の標準ワークフロー"
 en = "the-standard-workflow-for-a-fix-nnn-instruction"
-ja_hash = "da523d7184dd"
-en_hash = "4e8dd392b3ea"
+ja_hash = "72e3dfd97e1b"
+en_hash = "b24f64a8647c"
+
+[[section]]
+file = "src/agents_harness/template/.agents/skills/fix-issue/SKILL.md.seed"
+ja = "自分の場合を決める"
+en = "decide-your-case"
+ja_hash = "277739ad310d"
+en_hash = "94fa269eb665"
+
+[[section]]
+file = "src/agents_harness/template/.agents/skills/fix-issue/SKILL.md.seed"
+ja = "担当が無い-worker-の-clone"
+en = "a-worker-clone-with-no-assignment"
+ja_hash = "1d635fd1aed5"
+en_hash = "65f37cecc4e7"
+
+[[section]]
+file = "src/agents_harness/template/.agents/skills/fix-issue/SKILL.md.seed"
+ja = "調査から-commit-まで"
+en = "from-investigation-to-commit"
+ja_hash = "dabe7a08608f"
+en_hash = "1b4a584e602f"
+
+[[section]]
+file = "src/agents_harness/template/.agents/skills/fix-issue/SKILL.md.seed"
+ja = "pr-の形"
+en = "the-pr-flow"
+ja_hash = "bde98dae4fde"
+en_hash = "6e59ce94bee8"
+
+[[section]]
+file = "src/agents_harness/template/.agents/skills/fix-issue/SKILL.md.seed"
+ja = "push-の形"
+en = "the-push-flow"
+ja_hash = "453c72b17052"
+en_hash = "7a2ec9a3dbf1"
+
+[[section]]
+file = "src/agents_harness/template/.agents/skills/fix-issue/SKILL.md.seed"
+ja = "完了サマリの項目"
+en = "items-of-the-completion-summary"
+ja_hash = "3df19339352a"
+en_hash = "b784c5d50cc9"
+
+[[section]]
+file = "src/agents_harness/template/.agents/skills/fix-issue/SKILL.md.seed"
+ja = "最後の確認とユーザへの報告"
+en = "last-check-and-report-to-the-user"
+ja_hash = "1dc3eed93aff"
+en_hash = "79e5fc418338"
 
 [[section]]
 file = "src/agents_harness/template/.agents/skills/fix-issue/SKILL.md.seed"
 ja = "issue-を閉じない条件"
 en = "conditions-for-not-closing-the-issue"
-ja_hash = "96b6694418aa"
-en_hash = "85cbbf5af00d"
+ja_hash = "bab4ba6970be"
+en_hash = "4d132ba05537"
 
 [[section]]
 file = "src/agents_harness/template/.agents/skills/fix-issue/SKILL.md.seed"
 ja = "含まれないもの"
 en = "what-is-not-included"
-ja_hash = "214f24cb2e1a"
-en_hash = "fdc4da1d0a55"
+ja_hash = "481529a5ce31"
+en_hash = "d50e4dd4daf6"
 
 [[section]]
 file = "src/agents_harness/template/.config/agent-harness-cases.toml.seed"

@@ -21,6 +21,9 @@ in `src/agents_harness/docs/sessions.md` (the table of contents in `AGENTS.md` p
 - The fixes under "Fix existing documents that contradict newly written text in the same change" below are inside the scope.
 - If the conditions for starting are not met, do not start; finish only the preliminary investigation and wait.
 - Follow the instructions that the user types directly into this session.
+- When this clone has no assignment for the Issue that the user names, tell the Organizer and ask for it to be assigned
+  with `harness tasks assign`, tell the user so in one sentence, and start when the assignment arrives. When no Organizer
+  session is running, do not start; ask the user how to go on.
 - When an instruction of the user conflicts with an instruction of the Organizer, follow neither; forward it to the
   Organizer and have the order decided.
 
