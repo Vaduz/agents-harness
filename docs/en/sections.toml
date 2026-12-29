@@ -181,14 +181,14 @@ en_hash = "a154827d245d"
 file = "docs/install.md"
 ja = "既存のリポジトリに適用する"
 en = "apply-to-an-existing-repository"
-ja_hash = "051346994a5a"
-en_hash = "4b600849a96d"
+ja_hash = "fe4da12756db"
+en_hash = "79174b8a9df0"
 
 [[section]]
 file = "docs/install.md"
 ja = "ツールを入れる"
 en = "install-the-tools"
-ja_hash = "eaa72508185e"
+ja_hash = "d3c7be6dfc8d"
 en_hash = "2ad70ae83905"
 
 [[section]]

@@ -216,7 +216,7 @@ mise settings set github.credential_command 'gh auth token --hostname github.com
    - 設定（`.config/agent-harness.toml`）があり、`--language` がその言語と違う。
 
 2. どの seed のバージョンとも一致しないファイル（前からある `AGENTS.md` や `.gitignore` など）は、そのままでは適用できません。
-   - ターミナルから実行すると、ファイルごとに、上書き・マージ・スキップのどれにするかを聞きます。
+   - ターミナルから実行すると、ファイルごとに、上書き・マージ・スキップのどれにするかを聞きます。上書きまたはマージでファイルを書き換えるときは、元のファイルを同じ場所の `<名前>.orig` に残します。
    - ターミナルでないとき（CI・エージェント）は、聞かずにスキップします。
    - スキップしたファイルと、マージが衝突したファイルは変更しません。比較するためのファイルを `tmp/` の下の `…-harness-seed-merge/` に出し、`init` は終了コード 1 で終わります。ほかのファイルは適用します。
    - 前からある README と LICENSE は、聞かずにそのまま残します。
@@ -226,9 +226,10 @@ mise settings set github.credential_command 'gh auth token --hostname github.com
 3. `init` は、置いたファイルと書き換えたファイルを、パスを指定して `git add` でステージします。commit はしません。
    `init` の前からステージしていた変更には触れません。`.claude/settings.json` に commit していない編集があると、
    `init` がフックの設定を追加してステージするときに、その編集も含まれます。
-4. 前からある `.gitignore` と `AGENTS.md` を残す場合は、次の内容を手動で追加します。ファイルが適用されなかった場合（スキップ・衝突）と、単位を断る場合が該当します。追加しないと、`harness doctor` が終了コード 1 で終わります。
-   - `.gitignore` が `log/` と `tmp/` の中身を無視していなければ、`log/*`・`!log/.gitkeep`・`tmp/*`・`!tmp/.gitkeep` の 4 行を追加します。
-   - `AGENTS.md` の目次に、`harness docs` が不足と表示する見出しへのリンクを追加します。
+4. 前からあるファイルの内容によっては、`harness doctor` が終了コード 1 で終わります。次に当てはまる場合は、手動で対応します。
+   - 前からある `.gitignore` を残し（スキップ・衝突・単位を断る場合）、`log/` と `tmp/` の中身を無視していないときは、`log/*`・`!log/.gitkeep`・`tmp/*`・`!tmp/.gitkeep` の 4 行を追加します。
+   - `AGENTS.md` の目次に無い見出しがあるとき（doctor の C21）は、`harness docs` が表示する見出しへのリンクを目次に追加します。前からある `AGENTS.md` を残した場合のほか、`docs/` の直下に自分の文書がある場合は、seed の `AGENTS.md` を適用していても該当します。リンクしない場合は、`.config/agent-harness.toml` の `[docs]` に `require_index_coverage = false` を書きます。
+   - 自分の `.md` がハーネスの記法の規則に合わないとき（doctor の T06。表や太字を使う文書、先頭の見出しだけが `#` で以降が `##` の文書など）は、`harness markup` が表示する箇所を直します。直さない場合は、`[docs.markup_exempt]` にファイルのパスと理由を書いて対象から外します。ディレクトリごと外すときは `[docs.markup_exempt_dirs]` に書きます。
 5. 適用できなかったファイルは、次のどちらかにします。「次にすること」にも同じ手順が出ます。
    - 手動で直してから、`harness template apply --resolved <パス>` で記録します。直しただけでは、テンプレートとの共通の基点が無いので、記録するまでエラーが続きます。
    - `harness template apply --decline <単位>` で、その単位を断ります。
@@ -243,8 +244,8 @@ mise settings set github.credential_command 'gh auth token --hostname github.com
 
 ハーネスは、linter などの CLI ツールを `.config/mise/conf.d/harness-tools.toml` で宣言します。`init` の直後は、宣言した
 ツールがインストールされていないことがあります。mise のインストール先はマシンで共有されるので、ほかのリポジトリが同じ
-バージョンをインストールしていれば、使えます。ツールが足りない項目を、`harness doctor` は `partial` と表示し、終了コード 1 で終わります。C31 と C32、Rust のリポジトリでは
-C34 が該当します。
+バージョンをインストールしていれば、使えます。ツールが足りない項目を、`harness doctor` は `partial` と表示し、終了コード 1
+で終わります。C31 と C32、Rust のリポジトリでは C34 が該当します。
 
 ツールは Claude Code のセッションの開始時にもインストールされます（→
 [src/agents_harness/docs/languages.md / 道具を入れるのはセッションの頭だけ](../src/agents_harness/docs/languages.md#道具を入れるのはセッションの頭だけ)）。

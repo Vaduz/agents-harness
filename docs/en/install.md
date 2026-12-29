@@ -217,7 +217,7 @@ mise settings set github.credential_command 'gh auth token --hostname github.com
    - There is a configuration (`.config/agent-harness.toml`) and `--language` differs from its language.
 
 2. A file that matches no version of a seed (such as an `AGENTS.md` or `.gitignore` you already had) cannot be applied as it is.
-   - When run from a terminal, it asks for each file whether to overwrite, merge or skip.
+   - When run from a terminal, it asks for each file whether to overwrite, merge or skip. When overwrite or merge rewrites a file, the original is kept next to it as `<name>.orig`.
    - Without a terminal (CI, agents), it skips without asking.
    - A skipped file, and a file whose merge conflicted, is not changed. A file to compare with is written to `…-harness-seed-merge/` under `tmp/`, and `init` exits with code 1. The other files are applied.
    - A README and a LICENSE you already had are left as they are, without asking.
@@ -227,9 +227,10 @@ mise settings set github.credential_command 'gh auth token --hostname github.com
 3. `init` stages the files it placed and rewrote with `git add`, naming their paths. It does not commit.
    It does not touch changes you had staged before `init`. When `.claude/settings.json` has uncommitted edits,
    those edits are included when `init` adds the hook settings and stages the file.
-4. If you keep a `.gitignore` and `AGENTS.md` you already had, add the following by hand. This applies when the file was not applied (skipped or conflicted), and when you decline its unit. Without it, `harness doctor` exits with code 1.
-   - If `.gitignore` does not ignore the contents of `log/` and `tmp/`, add the four lines `log/*`, `!log/.gitkeep`, `tmp/*` and `!tmp/.gitkeep`.
-   - In the table of contents of `AGENTS.md`, add links to the headings that `harness docs` reports as missing.
+4. Depending on the files you already had, `harness doctor` exits with code 1. Handle the cases that apply by hand.
+   - If you keep your own `.gitignore` (skipped, conflicted, or its unit declined) and it does not ignore the contents of `log/` and `tmp/`, add the four lines `log/*`, `!log/.gitkeep`, `tmp/*` and `!tmp/.gitkeep`.
+   - If there are headings that are not in the table of contents of `AGENTS.md` (C21 of doctor), add links to the headings that `harness docs` shows. This applies when you keep your own `AGENTS.md`, and also when you have your own documents directly under `docs/`, even if the seed `AGENTS.md` was applied. If you do not link them, write `require_index_coverage = false` under `[docs]` in `.config/agent-harness.toml`.
+   - If your own `.md` files do not follow the markup rules of the harness (T06 of doctor; for example documents with tables or bold, or documents whose first heading alone is `#` and the rest `##`), fix the places that `harness markup` shows. If you do not fix them, exclude them by writing the file path and a reason in `[docs.markup_exempt]`. To exclude a whole directory, write it in `[docs.markup_exempt_dirs]`.
 5. Do one of the following with the files that could not be applied. "next steps" shows the same steps.
    - Fix the file by hand and then record it with `harness template apply --resolved <path>`. Fixing it alone leaves no common base with the template, so the error continues until you record it.
    - Decline the unit with `harness template apply --decline <unit>`.
