@@ -470,7 +470,7 @@
   - 理由と却下した案:
     - 選択肢の文面も照合して 2 つの画面を分ける案: コードは、自分が起動したエージェントを知っている。選択肢の文面は版で変わる（上の Codex の決定）。
     - 数の行が無い画面も文面の不一致として、ユーザに聞くだけにする案: 2.1.358 では毎回不一致になり、ユーザが承認しても Organizer が答えられない。
-  - 測った条件: 2026-12-28、Claude Code 2.1.358・tmux 3.4・WSL2、docs/development.md の隔離した環境（代わりの API）。幅 19・29・82・100 の画面に同じ見出しが出た（19 では `Trust this` / `folder?` に折り返し、パスは `│ ` の後ろで折り返した。29 でも長いパスは折り返した）。起動から 0.2 秒ごとに 40 回読み、起動の表示が確認と同じ画面に出たことは無かった。`Down` で `❯` が `Yes, I trust this folder` に移り、続く `Enter` で起動の表示と入力欄が出た。`Enter` だけでは Claude Code が終わった（`Claude Code didn't start because this folder isn't trusted.`）。
+  - 測った条件: 2026-12-28、Claude Code 2.1.358・tmux 3.4・WSL2、docs/host-measurement.md の隔離した環境（代わりの API）。幅 19・29・82・100 の画面に同じ見出しが出た（19 では `Trust this` / `folder?` に折り返し、パスは `│ ` の後ろで折り返した。29 でも長いパスは折り返した）。起動から 0.2 秒ごとに 40 回読み、起動の表示が確認と同じ画面に出たことは無かった。`Down` で `❯` が `Yes, I trust this folder` に移り、続く `Enter` で起動の表示と入力欄が出た。`Enter` だけでは Claude Code が終わった（`Claude Code didn't start because this folder isn't trusted.`）。
   - 確認: 単体の表（`crates/agents-harness/src/workers/trust.rs`）は、標本 `crates/agents-harness/tests/host_screens/claude/2.1.358/` の確認（100 桁・19 桁）が確認で起動の表示ではないこと、同じ版の起動の表示が起動の表示で確認ではないこと、見出しを変えた画面が当たらないことと、以前の版の標本を対で持つ。結合の表（`crates/agents-harness/tests/workers.rs`）は、`add` が新旧の画面で、`restart --worker N --new` が新しい画面で止まったと言うことを見る。隔離した環境で、`harness init` したリポジトリの `workers add` と `restart --worker 3 --new` が、どちらも約 1.6 秒でペイン id つきで止まったと出した。
 - 出どころ: 2026-11-03、Organizer の実測と、同じ日のユーザの決定。2026-12-28 の変更は、同じ日の Organizer の実測。
 
@@ -727,7 +727,7 @@
 # Worker のモデルと effort は番号が奇数か偶数かで設定のプロファイルを選ぶ
 
 - 症状（実測）: `worker_flags` は 1 つの値で、`harness start`・`harness workers add`・`harness restart` の建て直しが、どの Worker にも同じ `--model` と `--effort` を渡した。動いている Worker のモデルと effort を替える道は、ペインの建て直しだけだった（`/clear` は同じプロセスを続けるので、起動のときの値が残る）。ペインへ `/model` と `/effort` を打って替える形を、実機で測った。
-  - 測定の条件: Claude Code 2.1.325・2026-11-15・隔離した HOME / TMPDIR / tmux のサーバ（docs/development.md の手順）。値は、会話の記録の `api-request` の行の `params.model` と `params.output_config.effort` で読んだ。
+  - 測定の条件: Claude Code 2.1.325・2026-11-15・隔離した HOME / TMPDIR / tmux のサーバ（docs/host-measurement.md の手順）。値は、会話の記録の `api-request` の行の `params.model` と `params.output_config.effort` で読んだ。
   - `/model haiku` と `/effort low` をペインへ打つと、次のリクエストは `claude-haiku-5-5`・`low` で出た。ただし、どちらも `~/.claude/settings.json` を書く（`model` と `modelSettings.<モデル>.effortLevel`。画面に "saved as your default for new sessions"）。Organizer が打つと、ユーザのマシン全体の既定のモデルと effort が替わる。
   - 履歴の在る会話で `/model` を打つと、確認の画面（"Switch model? … the full history gets re-read"。1 が Yes）が出る。画面が出ている間に打った次の行は画面に飲まれ、Enter が 1 を選んだ。
   - 保存しない形は、選択画面の `s`（このセッションだけ）。`/model` だけを打つと選択画面が出て、上下でモデル、左右で effort、`s` で決める（履歴が在れば続けて確認の画面）。設定ファイルは変わらず、次のリクエストは選んだ値で出た。選択画面の数字キーは「選んで、保存する」で、`s` ではない。`/effort` だけを打つと目盛りが出て、左右と `s`（同じく保存しない）。`Escape` は何も選ばず、何も保存せずに閉じる（"Kept model as …"）。
@@ -777,7 +777,7 @@
   - 画面の語の照合（Claude の起動の表示・Claude と Codex の信頼の画面の見出し・Codex の `esc to interrupt`・`Worked for`）は、画面を 1 行の語の並びにしてから行う（ロゴのブロック要素 U+2580〜U+259F を除き、改行を含む空白の連なりを 1 つの空白にする）。折り返しは語の境目で起きるので、1 行のときと同じに当たる。信頼の画面にハーネスは答えない（今までどおり）。
   - 入力欄の上の罫線に、`─` が 0〜9 本の後ろに空白・名前（空白を含まない 1 語。入らなければ `…` で切れる）・空白・閉じの `─` が続く形を足す。この形は、直後の行が `❯` で始まるときだけ罫線と読む（ログや欄の中の ` ─` で終わる行を罫線と読まないため）。
   - 読めないまま残すもの（`has_draft` は None で、空と読まない）: 罫線が 2 本そろわない画面・`─` だけで 10 本に満たない行（ペインが 10 桁より狭い）・上の罫線の直後が `❯` でない画面・狭いペインの複数語の名前の罫線。
-- 測った条件（2026-11-16、Claude Code 2.1.325・codex-cli 0.169.0・tmux 3.4・WSL2、docs/development.md の隔離した環境、ペインの幅 19・29・60）:
+- 測った条件（2026-11-16、Claude Code 2.1.325・codex-cli 0.169.0・tmux 3.4・WSL2、docs/host-measurement.md の隔離した環境、ペインの幅 19・29・60）:
   - Claude の起動の表示: 幅 19 は `Claude` / `Code` / `v2.1.325` の 3 行、幅 29 は `Claude Code` と、ロゴの 1 行を挟んだ次の行の `v2.1.325`。
   - Claude のフォルダの確認: 幅 19 は `Quick safety` / `check: Is this a` に折り返す（幅 29 は 1 行）。Codex のフォルダの画面: 幅 19 は `Trust this` / `folder? Codex` に折り返す（幅 29 は 1 行）。
   - `claude --name agents-harness3-worker-69abcdef --remote-control` の上の罫線: 幅 60 は `─` の列 + 名前 + ` ─`、幅 29 は ` agents-harness3-worker-69… ─`、幅 19 は ` agents-harness3… ─`。
@@ -796,7 +796,7 @@
 # 全部のセッションが終わった後に担当の途中の Worker を前の会話のまま開き直す
 
 - 症状（実測）: 2026-11-15 09:32、全部のセッションが終わった（tmux のサーバが終わった）後、担当の途中の Worker を前の会話のまま開き直す道が無かった。`harness start` は `min_workers` の数だけ新しい会話で開き、`workers add` は会話を指す引数を持たず、`restart --resume` は動いているペインの会話しか続けない。別のリポジトリの Organizer は、`workers add` の後に各ペインへ `tmux send-keys` で `/resume <id>` を打って戻した。
-  - 前の会話の id の出どころを測った（2026-11-16、Claude Code 2.1.325・tmux 3.4・WSL2、docs/development.md の隔離した環境、モデル haiku）。`~/.claude/sessions/<pid>.json` は、`/exit` で終わったときに消え、`tmux -S <socket> kill-server`（事故と同じ形）で終わったときにも消えた（hang-up を受けた Claude Code が自分で消す）。`kill -9` で終わったときだけ残った。`/clear` の後は、記録の `sessionId` が新しい会話の id に替わり、古い会話の記録（`~/.claude/projects/<名前>/<id>.jsonl`）は残った。どの終わり方でも、project のディレクトリの会話の記録は残り、`claude --resume`（値なし）の選択画面は、その会話の記録を新しい順に並べた（`/clear` と `/exit` の前の会話を含む）。
+  - 前の会話の id の出どころを測った（2026-11-16、Claude Code 2.1.325・tmux 3.4・WSL2、docs/host-measurement.md の隔離した環境、モデル haiku）。`~/.claude/sessions/<pid>.json` は、`/exit` で終わったときに消え、`tmux -S <socket> kill-server`（事故と同じ形）で終わったときにも消えた（hang-up を受けた Claude Code が自分で消す）。`kill -9` で終わったときだけ残った。`/clear` の後は、記録の `sessionId` が新しい会話の id に替わり、古い会話の記録（`~/.claude/projects/<名前>/<id>.jsonl`）は残った。どの終わり方でも、project のディレクトリの会話の記録は残り、`claude --resume`（値なし）の選択画面は、その会話の記録を新しい順に並べた（`/clear` と `/exit` の前の会話を含む）。
   - 実運用の `~/.claude/sessions` で、事故（2026-11-15）の時刻の記録は 1 つも残っておらず、clone agents-harness4 の死んだ記録の最新は 2026-10-26 の会話（435e5e96）だった。事故のときに動いていた会話（166bbc0f）は、会話の記録（最後の書き込みが 2026-11-15 09:32）にだけ残っていた。セッションの記録から選ぶ形は、古い会話を開いていた。
 - 決定:
   - 下位コマンド `harness workers open --worker <番号> (--resume [<会話の id>] | --new) [--agent claude|codex] [--check]`。在る clone のペインを開く。clone は用意せず（無ければ止める）、`workers add` が在る clone に触らない決定と、`start` が開く数（`min_workers`）は変えない。`restart` は変えない。Organizer のペインからだけ打てる（Worker が自分を設定のフラグで確認なしに再起動する形を作らない）。

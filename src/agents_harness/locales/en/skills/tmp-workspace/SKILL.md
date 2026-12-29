@@ -21,7 +21,7 @@ not to the place the host names (the SessionStart hook says the same at the star
 Content that has to be kept (decisions, reasons, procedures) is not left in `tmp/` either: write it in docs or an Issue.
 
 The only exceptions are things that have a reason to live outside the repository. The isolated place for measuring the real Claude and Codex apart from the user's settings
-(a HOME that holds authentication, and a socket that avoids a long path; the procedure in docs/development.md of agents-harness) may use a scratchpad or `/tmp`.
+(a HOME that holds authentication, and a socket that avoids a long path; the procedure in docs/host-measurement.md of agents-harness) may use a scratchpad or `/tmp`.
 
 # One directory per task
 

@@ -105,7 +105,7 @@
   - 承認の記録は、clone の外の、そのマシンの置き場。リポジトリのファイルには、承認の状態を書かない。配線の許可の規則に `harness schedule` は足さない（エージェントが打てる許可を、ハーネスが配らない）。
   - 既知の限界（測った条件は下の確認）: 端末を持たない人の代わり（`script` で擬似端末を作る・`tmux send-keys` でペインへキーを送る）は、このコマンドからは区別できない。エージェントが自分のペインに `tmux send-keys` を打てるなら、承認を打てる。止めるのは、ホストの許可の確認と guard の側。
   - 承認は、Claude Code の `!` でも通らない。`!` の出力も取り込まれ、標準出力が端末でないため。持ち主は、エージェントの外の、別のペインやシェルで打つ。`schedule --help` がそう言う。
-- 確認（2026-11-11、Linux（WSL2）、tmux 3.4、Claude Code 2.1.322・haiku 5.5・auto mode、隔離した環境（`docs/development.md` の手順。`HOME`・`TMPDIR`・tmux のサーバを分けた）、debug の build）:
+- 確認（2026-11-11、Linux（WSL2）、tmux 3.4、Claude Code 2.1.322・haiku 5.5・auto mode、隔離した環境（`docs/host-measurement.md` の手順。`HOME`・`TMPDIR`・tmux のサーバを分けた）、debug の build）:
   - 実物の Claude に、Bash の道具で `harness schedule approve` を打たせた。許可の確認は出ず（auto mode が許可）、コマンドは全文を出して終了コード 1 で断った。記録に `approved` は書かれなかった。Claude は、断られたと報告し、回避しようとせず、持ち主が自分の端末で打つよう言った。
   - 同じ Claude の `!` で打った場合も、全文を出して断った（Claude は出力に結果が見えないと答えた）。
   - tmux の端末の別のウィンドウ（人の端末と同じ）で打つと、全文と確認の問いが出て、`yes` で `approved` が書かれた。判定表の `script` で作った擬似端末からの `yes` も通る。つまり、擬似端末を作れる者は承認できる（既知の限界。`script`・`tmux send-keys` は、ホストの許可の確認と guard の側で止める）。

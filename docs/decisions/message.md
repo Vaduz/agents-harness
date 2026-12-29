@@ -171,7 +171,7 @@ Claude と Codex のセッションの間でメッセージを送る入口 `harn
   - ユーザが中断したターン（Esc）と、Codex のターンの API の失敗は、測っていない。
   - 60 分眠った後に動かせることは測っていない（測ったのは 90 秒まで。`timeout` を 1200 秒まで守ることは、前の「Claude の待つ hook は配線の timeout を待つ上限より長く取る」で測った）。
   - 後のバージョンの host が StopFailure の終了コードを無視するようになっても、自動で分かるものは無い。配線の判定表は項目が在ることだけを見るので、通り続ける。現れるのは、watch の idle の知らせと、`harness message list` で通知済み（経路 `rewake`）で読まれていないメッセージ。host をバージョンアップしたときは、次の手順で測り直す。
-    1. [docs/development.md / 実物の Claude と Codex を、ユーザの設定とは別の置き場で測る](../development.md#実物の-claude-と-codex-をユーザの設定とは別の置き場で測る)の形で `HOME` と tmux のサーバを分ける。認証は渡さず、`ANTHROPIC_BASE_URL=http://127.0.0.1:<port>`・`ANTHROPIC_AUTH_TOKEN=dummy`・`CLAUDE_CODE_MAX_RETRIES=1` を渡す。
+    1. [docs/host-measurement.md / 実物の Claude と Codex を測る](../host-measurement.md#実物の-claude-と-codex-を測る)の形で `HOME` と tmux のサーバを分ける。認証は渡さず、`ANTHROPIC_BASE_URL=http://127.0.0.1:<port>`・`ANTHROPIC_AUTH_TOKEN=dummy`・`CLAUDE_CODE_MAX_RETRIES=1` を渡す。
     2. その port で、POST に 529 と `{"type":"error","error":{"type":"overloaded_error","message":"Overloaded"}}` を返す HTTP サーバを動かす。
     3. 作業用のリポジトリの `.claude/settings.json` の StopFailure に、数秒待って標準エラー出力に 1 行を出し、終了コード 2 で終わる `asyncRewake` の hook を置いて、1 つの入力を送る。
     4. 画面に「Stop hook feedback」が出て、代わりの API に次の要求が届けば、host は今も終了コードを守っている。動かすたびに失敗するので、確認したら tmux のサーバを終わらせる。

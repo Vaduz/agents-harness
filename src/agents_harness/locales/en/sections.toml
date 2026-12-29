@@ -990,8 +990,8 @@ en_hash = "0e4f8a5610be"
 file = "src/agents_harness/skills/tmp-workspace/SKILL.md"
 ja = "本体の指示は-scratchpad-を示すがここでは-tmp-を使う"
 en = "the-hosts-instruction-names-a-scratchpad-but-here-tmp-is-used"
-ja_hash = "fbc48cfa10b0"
-en_hash = "e791c29500af"
+ja_hash = "be0843596388"
+en_hash = "316200a8d76f"
 
 [[section]]
 file = "src/agents_harness/skills/tmp-workspace/SKILL.md"

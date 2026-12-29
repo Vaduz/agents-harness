@@ -2,7 +2,7 @@
 
 ハーネスのリポジトリでだけ回す開発用の下位コマンド（`check-derived`・`harness-only`・`release-check`・`doctor-cases`）、
 開発用の分岐（bootstrap が起動する build 済みの実行ファイル）、判定表が作る一時の置き場と外のプロセス、同梱するデータの
-build に関する決定を残す。手順の本文は `docs/development.md` にあり、ここには、なぜそう決めたかだけを書く。
+build に関する決定を残す。手順の本文は `docs/development.md` と `docs/host-measurement.md` にあり、ここには、なぜそう決めたかだけを書く。
 
 # check-derived は agents-template の checkout を clone して init で組む
 
@@ -263,7 +263,7 @@ build に関する決定を残す。手順の本文は `docs/development.md` に
   替えて起動する。認証は、本物の応答が要らない測定では渡さず（下の「追補（認証を渡さない形）」）、要る測定では更新できない形で渡す。Claude は `~/.claude/.credentials.json` の access token だけを
   `CLAUDE_CODE_OAUTH_TOKEN` で渡す（refresh token は渡さず、隔離した `HOME` に認証のファイルを作らない）。Codex は `auth.json` の
   写しを作り、`tokens.refresh_token` を無効な値に替える。ペインの根はシェルにする。手順は
-  [docs/development.md / 実物の Claude と Codex を、ユーザの設定とは別の置き場で測る](../development.md#実物の-claude-と-codex-をユーザの設定とは別の置き場で測る)
+  [docs/host-measurement.md / 実物の Claude と Codex を測る](../host-measurement.md#実物の-claude-と-codex-を測る)
   に置き、下位コマンドにはしない。派生リポジトリには届けない。コードは変えていないので、判定表も足していない。
   測った条件（Claude Code 2.1.319・codex-cli 0.167.0・tmux 3.4・WSL2、2026-11-06）での結果は次のとおり。
   - 隔離した Claude（`claude --model haiku`）と Codex（`codex -m gpt-6-luna`）が応答した。Claude の起動の表示は
@@ -354,7 +354,7 @@ build に関する決定を残す。手順の本文は `docs/development.md` に
 - 決定: 実物の画面の標本を `crates/agents-harness/tests/host_screens/<ホスト>/<バージョン>/<名前>.txt` の 1 か所に置き、先頭の欄にホストのバージョン・採った日・採った条件を書く。単体テストは、標本を
   `host_screens::screen` で読む。実物の画面から採れた標本は全部ここへ移し、判定表のために手で作った画面だけがテストの中に残る。`/model` と `/effort` を動かす `drive` は、画面を読む・キーを送る・待つを
   外から渡す形（`crates/agents-harness/src/stop/end.rs` の `Io` と同じ形）にし、標本の画面を順に返す台本のペインに対して、送るキーの順を確かめる。ホストを起動して画面を読む点検は作らない。採り直す手順は
-  `docs/development.md` の「ホストの画面の標本を採り直す」に書く。
+  `docs/host-measurement.md` の「ホストの画面の標本を採り直す」に書く。
 - 理由と却下した案: 標本が 1 か所に在れば、ホストが新しくなったとき、一覧でバージョンの古い標本が分かり、読む所のテストを見つけられる。標本の置き場を、テストの中のままにする案（テストごとに
   バージョンの書き方がばらつき、一覧で見えず、採り直しの対象が分からない）と、標本を Rust の定数にまとめる案（`\u{1b}` と NBSP を読みにくい文字列に直し、採った画面との差が見えない）は却下した。
   ホストを起動して画面を読む点検（doctor の H 群の項目か `--with-ai` を付けたときだけ回す形。隔離した環境で起動し、信頼の確認と入力欄を読むだけで、モデルを呼ばない）は、検討して見送った。
