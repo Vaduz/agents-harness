@@ -35,19 +35,19 @@ impl Guard {
         match self {
             Guard::Free => msg!(
                 "phases.guard_free_text",
-                "セッションの確認はしない（ペインを閉じた後に回る）"
+                "セッションの確認はしない（ペインを閉じた後に実行する）"
             ),
             Guard::Empty => msg!(
                 "phases.guard_empty_text",
-                "その clone にエージェントのセッションが居ないときだけ回る"
+                "その clone にエージェントのセッションが無いときだけ実行する"
             ),
             Guard::Idle => msg!(
                 "phases.guard_idle_text",
-                "その clone のセッションが全部 idle のときだけ回る"
+                "その clone のセッションがすべて idle のときだけ実行する"
             ),
             Guard::OnlyThisOne => msg!(
                 "phases.guard_only_text",
-                "始まるセッションのほかに、その clone にセッションが居ないときだけ回る"
+                "始まるセッションのほかに、その clone にセッションが無いときだけ実行する"
             ),
         }
     }
@@ -80,7 +80,7 @@ pub fn judge(guard: Guard, sessions: &[Seen]) -> Result<(), String> {
         Guard::Empty if sessions.is_empty() => Ok(()),
         Guard::Empty => Err(msg!(
             "phases.guard_occupied",
-            "この clone に、エージェントのセッションが {count} 個居る",
+            "この clone に、エージェントのセッションが {count} 個ある",
             count = sessions.len()
         )),
         Guard::Idle => match sessions.iter().find(|seen| !seen.status.is_idle()) {
@@ -99,7 +99,7 @@ pub fn judge(guard: Guard, sessions: &[Seen]) -> Result<(), String> {
             } else {
                 Err(msg!(
                     "phases.guard_others",
-                    "この clone に、始まるセッションのほかに、エージェントのセッションが {count} 個居る",
+                    "この clone に、始まるセッションのほかに、エージェントのセッションが {count} 個ある",
                     count = others
                 ))
             }

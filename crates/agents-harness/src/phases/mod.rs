@@ -11,17 +11,42 @@ use cli::args::{Request, read_request};
 pub fn description() -> String {
     msg!(
         "phases.help",
-        "決まった時点（フェーズ）で回すコマンドを、リポジトリが設定に書く。ハーネスが、その時点で、書いた順に 1 つずつ、確認なしで回す。
+        "設定に書いたコマンドを、決まった時点（フェーズ）で、確認を求めずに実行する。
 
-    harness phases list [--json] [--check]   フェーズごとに回すもの（--check は設定の誤りだけを見る）
+    harness phases list [--json] [--check]
 
-フェーズは 4 つ。worker_add（harness workers add が、clone を用意した後、ペインを開く前）・worker_remove（harness workers remove が、ペインを閉じた後）・task_accept（harness tasks accept が、受け入れを記録した後。その clone のセッションが全部 idle のときだけ）・session_start（Claude のセッションの開始。Codex は回さない）。
-設定は [[phase.<フェーズ>]] の表の配列: command と、label（呼び名。既定は command）・args・timeout_seconds（1〜3600。session_start は 1〜300。既定は 600、session_start は 60。過ぎれば子と一緒に止める）・required（既定 false）。既定はコマンドが無いこと。
-コマンドは、対象の clone のルートで、その clone で mise env が解決する環境と HARNESS_PHASE・HARNESS_PHASE_LABEL・HARNESS_PHASE_CLONE・HARNESS_PHASE_ORGANIZER_ROOT（と、分かるとき HARNESS_PHASE_WORKER・HARNESS_PHASE_ISSUE）の変数で回る。shell は通さない。
-失敗は、警告して元の操作を続ける。required = true の行の失敗だけが、その行で止め、元の操作を続けない（session_start には書けない）。成功は 1 行、失敗は終了コードか期限と出力の末尾 20 行と、全文を書いたファイル（XDG_STATE_HOME の下の agents-harness/phases/<リポジトリ>/。新しい方から 20 件を残す）を言う。
-回す定義は、HEAD に commit した設定のものだけ（作業ツリーの書きかけは回さない）。Organizer の側の 3 つのフェーズは Organizer の clone の HEAD、session_start はそのセッションの clone の HEAD。設定に誤りがあるときは、理由を言って何も回さない。
-**確認なしで回る**: 設定に書いたコマンドは、harness workers add・workers remove・tasks accept とセッションの開始で、確認なしで回る（許可の規則で確認なしに通る下位コマンドから、設定のコマンドが回る）。信頼していない由来のリポジトリでは、[[phase.*]] を読んでから使う。
-終了コード: 0、設定に誤りがあるとき・読めないときは 1、引数の誤りは 2。"
+フェーズ:
+- worker_add: harness workers add が clone を用意した後、ペインを開く前。
+- worker_remove: harness workers remove がペインを閉じた後。
+- task_accept: harness tasks accept が受け入れを記録した後。その clone のセッションがすべて idle のときだけ。
+- session_start: Claude のセッションの開始。Codex では実行しない。
+
+設定（[[phase.<フェーズ>]] の配列の 1 件ごと）:
+- command（必須）、label（表示する名前。既定は command）、args
+- timeout_seconds: 1〜3600（session_start は 1〜300）。既定は 600（session_start は 60）。過ぎると、子プロセスと一緒に停止する。
+- required: 既定は false。
+書かなければ、何も実行しない。
+
+実行のしかた:
+- HEAD に commit した設定だけを使う。worker_add・worker_remove・task_accept は Organizer の clone の HEAD、session_start はそのセッションの clone の HEAD。
+- 書いた順に 1 つずつ、対象の clone のルートで実行する。shell は使わない。
+- 環境は、その clone で mise env が解決するものと、HARNESS_PHASE・HARNESS_PHASE_LABEL・HARNESS_PHASE_CLONE・HARNESS_PHASE_ORGANIZER_ROOT。分かるときは HARNESS_PHASE_WORKER・HARNESS_PHASE_ISSUE も渡す。
+- 設定に誤りがあると、理由を表示して何も実行しない。
+- 失敗は警告して、元の操作を続ける。required = true の行が失敗すると、後の行を実行せず、元の操作も止める。session_start には required = true を書けない。
+- 成功は 1 行で出す。失敗は、終了コードかタイムアウト、出力の末尾 20 行、全文を書いたファイルを出す。ファイルは agents-harness/phases/<リポジトリ>/（XDG_STATE_HOME の下）で、新しい 20 件を残す。
+
+注意: 設定に書いたコマンドは、確認を求めずに実行される。harness workers add・workers remove・tasks accept は許可の規則で確認なしに通る。信頼していないリポジトリでは、使う前に [[phase.*]] を読む。
+
+モードとオプション:
+    --check   設定の誤りだけをチェックする
+    --json    結果を JSON で出力する
+
+終了コード:
+    0  成功
+    1  設定に誤りがある、または読めない
+    2  引数の誤り
+
+詳しくは {ref:src/agents_harness/docs/configuration.md#決まった時点で回すコマンドは-phase-に書く} を参照。"
     )
 }
 

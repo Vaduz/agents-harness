@@ -787,7 +787,7 @@ fn an_import_goes_on_from_the_mark_a_hook_left_and_takes_only_what_a_record_gain
     assert_eq!(row("claude-aaaa-0002")["role"], Value::Null);
     assert_eq!(row("claude-aaaa-0001")["imported"], false);
     let (_, text, _) = world.recall(&repo, &["list"]);
-    assert!(text.contains("取り込み"), "{text}");
+    assert!(text.contains("インポート"), "{text}");
 }
 
 #[test]
@@ -876,14 +876,19 @@ fn a_session_file_past_its_time_is_removed_by_a_sweep_and_nothing_else_is() {
     }
     let (code, out, err) = world.recall(&repo, &["sweep"]);
     assert_eq!(code, Some(0), "{err}");
-    assert!(out.contains("寿命を過ぎて消した: 1 個"), "{out}");
+    assert!(out.contains("残す期間を過ぎて削除した: 1 個"), "{out}");
     assert!(!old_file.exists() && young_file.exists());
     // The marker and the other files of the directory are not session files and stay.
     for path in &others {
         assert!(path.exists(), "{}", path.display());
     }
     // Passing: a second sweep finds nothing to remove.
-    assert!(world.recall(&repo, &["sweep"]).1.contains("寿命を過ぎて消した: 0 個"));
+    assert!(
+        world
+            .recall(&repo, &["sweep"])
+            .1
+            .contains("残す期間を過ぎて削除した: 0 個")
+    );
 }
 
 #[test]

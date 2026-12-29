@@ -96,7 +96,7 @@ pub fn approve(check: bool) -> i32 {
             "{}",
             msg!(
                 "schedule.approve_not_terminal",
-                "承認は、標準入力と標準出力がどちらも端末のときだけ受け付ける（エージェントが道具で打ったコマンドと、pipe は断る）。持ち主が自分の端末で打つ"
+                "承認は、標準入力と標準出力がどちらもターミナルのときだけ受け付ける（エージェントがツールで実行したコマンドと pipe は止める）。持ち主が自分のターミナルで実行する"
             )
         );
         return 1;
@@ -105,7 +105,7 @@ pub fn approve(check: bool) -> i32 {
         "{}",
         msg!(
             "schedule.approve_ask",
-            "上の {count} 件を承認すると、決まった時刻に、このリポジトリの Organizer へ、この文がメッセージとして届く。承認するなら yes と打つ:",
+            "上の {count} 件を承認すると、決まった時刻に、このリポジトリの Organizer へ、この文がメッセージとして送られる。承認するなら yes と入力する:",
             count = pending.len()
         )
     );

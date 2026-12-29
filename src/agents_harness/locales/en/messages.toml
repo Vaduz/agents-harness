@@ -10352,7 +10352,7 @@ source = "b4e605c1f402"
 text = "Recorded the withdrawal: Issue {issue} ({clone}) is done. Before assigning it again, check that no unfinished change is left in the clone"
 
 [tasks.sent_not_recorded]
-source = "205dd278e10d"
+source = "8acd6fab7296"
 text = "The message was sent ({id}), but the record of the task could not be written: {why}. Running the same command again would deliver the message twice. To write only the record, run: {mend}"
 
 [tasks.report_dirty]
@@ -10656,7 +10656,7 @@ source = "d28a8d27265b"
 text = "The head of PR #{number} is not HEAD. Report after the push has reached the PR"
 
 [tasks.pr_title]
-source = "86a9b0320550"
+source = "7f436dd9f93f"
 text = "The title of PR #{number} does not name Issue {issue}. Make it the form \"{form}\" (it becomes the subject of the squash commit)"
 
 [tasks.pr_body]
@@ -10808,8 +10808,8 @@ source = "5d11eec6c12f"
 text = "Records Workers' tasks (which clone holds which Issue) (assign, reject, accept, withdraw, report, list, brief; an assignment and a report also tell the other side)"
 
 [cli.command.stats]
-source = "919676298f00"
-text = "Totals up the watch's events log and the tasks log (the time each Issue took, each session's day, the time spent waiting for the user, the quota's movement) as a table and an HTML file"
+source = "dc8794f8d5ff"
+text = "Tally the watch's event log and the record of tasks into tables and an HTML file: time per Issue, each session's day, waiting for the user, and the quota"
 
 [stats.bad_date]
 source = "f3e6816dab5b"
@@ -10824,11 +10824,11 @@ source = "df2645f2da7f"
 text = "--only is one of issues, sessions, waiting and quota ({value} is not known)"
 
 [stats.col_cache_read]
-source = "19783b2fceae"
+source = "21e6af9a5fe4"
 text = "cache read"
 
 [stats.col_cache_write]
-source = "5b57577d6ba8"
+source = "b362ee0c6c05"
 text = "cache write"
 
 [stats.col_clone]
@@ -10972,7 +10972,7 @@ source = "25095643ab38"
 text = "{first} → {last} ({max})"
 
 [stats.quota_none]
-source = "ac788579a873"
+source = "ffb3015cd321"
 text = "  No quota reading in this span (the watch does not read the quota, or it is before the log began)"
 
 [stats.quota_note]
@@ -10980,7 +10980,7 @@ source = "9df5865f5571"
 text = "  Tokens are what the sessions of the same backend used between the readings. They do not include Claude's subagents."
 
 [stats.quota_title]
-source = "b04f85889130"
+source = "fa8ebf71112d"
 text = "The quota's movement"
 
 [stats.repository_unknown]
@@ -11104,7 +11104,7 @@ source = "e52a79e2b293"
 text = "--until is the same date as --since or a later one"
 
 [recall.issue_and_all]
-source = "7fe0a2e0020b"
+source = "07191ca4506d"
 text = "--issue narrows by this repository's record of tasks, so it cannot be used with --all"
 
 [recall.worker_and_clone]
@@ -11112,8 +11112,8 @@ source = "e3fc4690624b"
 text = "--worker and --clone cannot be used together (each one decides the clone)"
 
 [recall.no_verb]
-source = "d3b4deff9ab3"
-text = "A verb is needed: search, show, list, sweep or import (harness recall --help)"
+source = "8e5ad9924252"
+text = "Give one of search, show, list, sweep and import (harness recall --help)"
 
 [recall.no_term]
 source = "5a3a5374dedf"
@@ -11128,7 +11128,7 @@ source = "45c23760433a"
 text = "Unexpected argument: {arg} (list takes none; narrow with the flags)"
 
 [recall.unexpected_sweep]
-source = "e180d37b68ef"
+source = "2edefb908101"
 text = "Unexpected argument: {arg} (sweep takes none; it sweeps only the repository it is typed in)"
 
 [recall.unknown_verb]
@@ -11148,7 +11148,7 @@ source = "a5291dcb046e"
 text = "No item matches"
 
 [recall.count]
-source = "d0ef52ddae70"
+source = "56ab45433c0e"
 text = "{shown} items shown ({total} match; raise it with --limit)"
 
 [recall.resume]
@@ -11168,11 +11168,11 @@ source = "c6f7321fb19e"
 text = "Counted only (--check; nothing was written)"
 
 [recall.import_mode_done]
-source = "9cfa81ab7a83"
+source = "23fe2ae99015"
 text = "Imported"
 
 [recall.import_head]
-source = "cfd5043f65d3"
+source = "b279f9347422"
 text = "{mode}: repository {repository}, clones matched: {clones}"
 
 [recall.import_side]
@@ -11180,7 +11180,7 @@ source = "4a4b0ba25479"
 text = "{agent}: records looked at: {scanned}; sessions: {sessions} (new {new}, continued {continued}, unchanged {unchanged}); items: {items} (user {user}, notice {notice}, agent {speaker}, command {command}); bytes of records read: {read}"
 
 [recall.import_skipped]
-source = "28ca187bec10"
+source = "f0fa943008e8"
 text = "  Not taken: worked elsewhere (including records that do not say where) {other}; subagent {subagent}; older than the kept time {old}; held by another collection {busy}; failed {failed}"
 
 [recall.import_failure]
@@ -11188,15 +11188,15 @@ source = "56374d7a77cd"
 text = "  Failed {ident}: {reason}"
 
 [recall.import_hint]
-source = "73842a15a497"
+source = "417b1560bc2a"
 text = "To import, type it without --check (each time it takes in only what follows)"
 
 [recall.import_off]
-source = "fead972cc2e5"
+source = "f5f9e042ca53"
 text = "Keeping is off ([recall] enabled = false), so nothing was imported"
 
 [recall.imported]
-source = "e8549c26d88a"
+source = "ad2c5e6338e6"
 text = "imported"
 
 [recall.items]
@@ -11208,7 +11208,7 @@ source = "d474c5c26058"
 text = "Keeping is off ([recall] enabled = false), so nothing was done"
 
 [recall.swept]
-source = "e94edb1e2f31"
+source = "bc474b40bb2d"
 text = "Swept: {sessions} sessions, {items} items. Removed for being past their time: {removed}. Failures: {failures}"
 
 [recall.show_none]
@@ -11216,7 +11216,7 @@ source = "5032611fd538"
 text = "No session matches (find one with harness recall list)"
 
 [recall.show_ambiguous]
-source = "4e6f98cc751c"
+source = "69f0a8fe4b2b"
 text = "{count} sessions match: {list}. Give a longer identifier"
 
 [recall.list_separator]
@@ -11232,7 +11232,7 @@ source = "d0a013241390"
 text = "off ([recall] enabled = false)"
 
 [recall.keep_forever]
-source = "57e2ae22ebb3"
+source = "e484f8fc6cf2"
 text = "never deleted"
 
 [recall.keep_days]
@@ -11256,8 +11256,8 @@ source = "c1a1afbd492a"
 text = "A line of {path} is longer than what one collection reads ({cap} bytes)"
 
 [cli.command.recall]
-source = "56f6c340eff4"
-text = "Searches the words and commands of sessions that the hooks kept outside the clones, and imports the records the host had before they were kept (search, show, list, sweep, import; they can be found after the host has deleted its own record)"
+source = "4ef132273819"
+text = "Search what was said and run in sessions, as the hooks kept it (search, show, list, sweep, import; it works after the host has deleted its records)"
 
 [schedule.unknown_arg]
 source = "91457b850c6e"
@@ -11284,11 +11284,11 @@ source = "5f7b8526207c"
 text = "The {count} above wait for approval (--check writes nothing)"
 
 [schedule.approve_not_terminal]
-source = "eaecccd3f8f5"
+source = "87ee825af76d"
 text = "An approval is accepted only when standard input and standard output are both a terminal (a command that an agent typed through a tool, and a pipe, are refused). The owner types it on their own terminal"
 
 [schedule.approve_ask]
-source = "d48d0bc386ef"
+source = "4fb39f81f9e9"
 text = "If you approve the {count} above, this text is delivered as a message to the Organizer of this repository at the times given. To approve, type yes:"
 
 [schedule.approve_declined]
@@ -11312,7 +11312,7 @@ source = "fbbf60baaa18"
 text = "not approved (it differs from the definition that was approved)"
 
 [schedule.list_approve_hint]
-source = "b708426ebd9a"
+source = "c2038255528d"
 text = "  To approve, run harness schedule approve on a terminal (it is delivered only after the approval; the rounds before the approval are not delivered)"
 
 [schedule.list_next]
@@ -11324,11 +11324,11 @@ source = "0f926aaff7bc"
 text = "  Next round: none within 8 days"
 
 [schedule.list_sent]
-source = "011d42a3bdd9"
+source = "84f6f1cf5cd4"
 text = "  Last round delivered: {slot} ({at}; message {id}; to {to})"
 
 [schedule.list_missed]
-source = "32d7261e9444"
+source = "d48b367205b2"
 text = "  Last round not delivered: {slot} ({count} rounds; {why})"
 
 [schedule.list_failed]
@@ -11340,7 +11340,7 @@ source = "ca17499490c6"
 text = "No mistake in the settings ({count} requests)"
 
 [schedule.list_head]
-source = "2cb9554ec700"
+source = "002a67dab7e4"
 text = "{root}: {count} requests (a round more than {hours} hours past its time is not delivered)"
 
 [schedule.outside]
@@ -11364,15 +11364,15 @@ source = "0ae75d6c2eaf"
 text = "the message sent before is still unread"
 
 [schedule.event_missed]
-source = "2d2b083f7172"
+source = "07466b76d10a"
 text = "Did not deliver {count} rounds of request {name} (the newest is {slot}): {why}"
 
 [schedule.event_unapproved]
-source = "848b2f5a47f5"
+source = "b5c09170334f"
 text = "The definition of request {name} waits for approval. It is not delivered until approved (harness schedule approve, on a terminal of this repository)"
 
 [schedule.event_sent]
-source = "301af6a84ad3"
+source = "589e2b760eba"
 text = "Delivered request {name} (round {slot}) to the Organizer"
 
 [schedule.body_head]
@@ -11412,7 +11412,7 @@ source = "d161aaa68ee2"
 text = "Write only one of at and every_hours"
 
 [schedule.message_missing]
-source = "86c62fe9c63d"
+source = "acf7384d21e1"
 text = "Write message (the text to deliver) as a string"
 
 [schedule.message_bad]
@@ -11456,12 +11456,12 @@ source = "87b18f3316d7"
 text = "There is a mistake in the settings of the requests (that request is not delivered): {problem}"
 
 [cli.command.schedule]
-source = "918971b988f2"
-text = "The watch delivers requests at fixed times to the Organizer as messages; only the definitions the owner approved are delivered (list, approve; the harness runs no command and no script)"
+source = "3c253d9757c9"
+text = "The watch sends requests at set times to the Organizer as messages, only for definitions the owner approved (list, approve; the harness runs no command or script)"
 
 [cli.command.phases]
-source = "b44cd7545378"
-text = "Runs the commands that the repository wrote in its settings, with no confirmation, at fixed moments (phases) (list; worker_add, worker_remove, task_accept, session_start)"
+source = "9975c037fbaf"
+text = "Run the commands of the settings at set points (phases) with no confirmation (list; worker_add, worker_remove, task_accept, session_start)"
 
 [phases.args_form]
 source = "0c9b20a0c652"
@@ -11476,11 +11476,11 @@ source = "62dd14f56392"
 text = "Phase {phase}: {label} ..."
 
 [phases.budget_spent]
-source = "e8104dd494b7"
+source = "28f820846532"
 text = "Phase {phase}: the time that is waited for is spent, so {label} and the rows after it do not run"
 
 [phases.check_head]
-source = "1fd22e3bfff8"
+source = "9fb60f4ff4d6"
 text = "What phase {phase} runs (with --check, nothing runs; in {clone}):"
 
 [phases.check_ok]
@@ -11508,7 +11508,7 @@ source = "b62f8b736535"
 text = "ended by signal {number}"
 
 [phases.ended_timeout]
-source = "3f6132c1a238"
+source = "66812f4866b9"
 text = "its limit of {seconds} seconds passed, so it was stopped with its children"
 
 [phases.failed]
@@ -11520,15 +11520,15 @@ source = "f6ef2dfc858b"
 text = "The whole output: {path}"
 
 [phases.guard_empty_text]
-source = "f258694ed527"
+source = "f0ab48a84fa6"
 text = "Runs only when no agent session is in that clone"
 
 [phases.guard_free_text]
-source = "a09d75bcd691"
+source = "16fde00f959c"
 text = "Does not look at the sessions (it runs after the pane is closed)"
 
 [phases.guard_idle_text]
-source = "33020b91d04b"
+source = "90364980dc6a"
 text = "Runs only when every session in that clone is idle"
 
 [phases.guard_not_idle]
@@ -11536,25 +11536,25 @@ source = "5da508d41b9b"
 text = "The state of the session in this clone (pid {pid}) is {status}, so it cannot be confirmed idle"
 
 [phases.guard_occupied]
-source = "f50abbb30175"
+source = "d8baab75181f"
 one = "{count} agent session is in this clone"
 other = "{count} agent sessions are in this clone"
 
 [phases.guard_only_text]
-source = "3371953ecaad"
+source = "3222c774f2a6"
 text = "Runs only when no session other than the one that starts is in that clone"
 
 [phases.guard_others]
-source = "3628d4c8ffb3"
+source = "6aca74888916"
 one = "Besides the session that starts, {count} agent session is in this clone"
 other = "Besides the session that starts, {count} agent sessions are in this clone"
 
 [phases.list_changed]
-source = "47b9bfbd7922"
+source = "87882d195688"
 text = "{changed}. What runs is the settings committed at HEAD, and that is what is shown here"
 
 [phases.list_none]
-source = "4cd47ab641e6"
+source = "85d0000084bd"
 text = "  no command (nothing runs)"
 
 [phases.list_problem]
@@ -11566,7 +11566,7 @@ source = "2a21905f43e5"
 text = ", "
 
 [phases.locked]
-source = "7c29122fb67f"
+source = "69db16af60c0"
 text = "Phase {phase}: not run (another phase is running in this clone)"
 
 [phases.no_command]
@@ -11582,7 +11582,7 @@ source = "9ae784798e13"
 text = "{phase}: write it as an array of tables ([[phase.{phase}]])"
 
 [phases.not_run]
-source = "e68923909e49"
+source = "6f86b07f1e41"
 text = "Phase {phase}: not run ({why})"
 
 [phases.not_string]
@@ -11598,8 +11598,8 @@ source = "94950824b6a7"
 text = "Settings of the phases: {problem}"
 
 [phases.refused]
-source = "46face581ad9"
-text = "The settings have a mistake, so phase {phase} runs nothing"
+source = "3a0774cd692a"
+text = "The settings have a mistake, so phase {phase} runs nothing. Check the mistake with harness phases list --check"
 
 [phases.required_form]
 source = "332eec605b55"
@@ -11610,7 +11610,7 @@ source = "19792c208fbc"
 text = "{phase} has no operation to stop, so required = true cannot be written"
 
 [phases.row_line]
-source = "0b53d3bef868"
+source = "ffc0dc9af450"
 text = "{label}: {command} (limit {seconds} s. {required})"
 
 [phases.row_optional]
@@ -11622,7 +11622,7 @@ source = "a4d7e2a1f0c8"
 text = "a failure stops the operation"
 
 [phases.stopped]
-source = "cc2ce69225bc"
+source = "cdaec503d0e2"
 text = "Phase {phase}: the required row {label} failed, so the rows after it do not run and the operation does not go on"
 
 [phases.timeout_form]
@@ -11646,7 +11646,7 @@ source = "6072be5d0183"
 text = "unknown verb: {verb} (list. harness phases --help)"
 
 [phases.unreadable]
-source = "6be966b257de"
+source = "ff3da635e7ba"
 text = "Phase {phase}: the settings cannot be read, so nothing runs ({why})"
 
 [workers.phase_stopped]
@@ -11758,7 +11758,7 @@ source = "8b0202ef3e26"
 text = "the task is reported and waits for acceptance"
 
 [tmp_clean.skip_working]
-source = "47f2d87c9827"
+source = "c9c45d405e04"
 text = "the task is being worked or was sent back, and a restart after a crash recovers from these directories"
 
 [tmp_clean.skipped]

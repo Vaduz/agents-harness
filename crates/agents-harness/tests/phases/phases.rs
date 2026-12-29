@@ -19,7 +19,8 @@ fn list_shows_what_head_holds_and_check_ends_with_1_on_a_mistake() {
     let (code, out, _) = list(&root, &[]);
     assert_eq!(code, Some(0));
     assert!(
-        out.contains("clean: cargo clean（期限 600 秒。失敗したら元の操作を止める）") && out.contains("worker_add: "),
+        out.contains("clean: cargo clean（タイムアウト 600 秒。失敗したら元の操作を止める）")
+            && out.contains("worker_add: "),
         "{out}"
     );
     let (code, out, _) = list(&root, &["--check"]);

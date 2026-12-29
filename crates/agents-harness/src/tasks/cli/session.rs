@@ -124,7 +124,7 @@ pub fn body_with(own: &str, common: &Common) -> Result<String, String> {
 fn sent_but_not_recorded(message_id: &str, why: &str, mend: &str) -> String {
     msg!(
         "tasks.sent_not_recorded",
-        "メッセージは送った（{id}）が、担当の記録に書けなかった: {why}。同じコマンドをもう一度実行すると、2 回届く。記録だけを足すには、次を実行する: {mend}",
+        "メッセージは送った（{id}）が、担当の記録に書けなかった: {why}。同じコマンドをもう一度実行すると、2 回送られる。記録だけを足すには、次を実行する: {mend}",
         id = message_id,
         why = why,
         mend = mend

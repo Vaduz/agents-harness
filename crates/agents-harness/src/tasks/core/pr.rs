@@ -174,7 +174,7 @@ pub fn judge_report(facts: &ReportFacts) -> Result<Judged, String> {
     if pr.title.trim().is_empty() || !names_issue(&pr.title, facts.issue) {
         return Err(msg!(
             "tasks.pr_title",
-            "PR #{number} の title が、Issue {issue} を名指す形でない。「{form}」の形にする（squash の commit の件名になる）",
+            "PR #{number} の title が、Issue {issue} を指す形でない。「{form}」の形にする（squash の commit の件名になる）",
             number = pr.number,
             issue = facts.issue,
             form = title_form(facts.issue)

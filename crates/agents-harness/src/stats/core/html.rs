@@ -174,7 +174,7 @@ mod tests {
     #[test]
     fn the_four_charts_and_the_log_start_are_in_the_page() {
         let page = render(&sample(), "x", Sections::ALL);
-        for title in ["Issue ごとの所要", "セッションの 1 日", "ユーザ待ち", "quota の推移"] {
+        for title in ["Issue ごとの所要", "セッションの 1 日", "ユーザ待ち", "クォータの推移"] {
             assert!(page.contains(title), "{title}");
         }
         assert!(page.contains("<polyline") && page.contains("class=\"bar\""));

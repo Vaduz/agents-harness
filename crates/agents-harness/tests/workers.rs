@@ -1634,7 +1634,7 @@ fn the_phase_commands_run_in_the_workers_clone_when_one_is_added_and_when_one_is
     let (code, out) = scene.harness("add --check");
     assert_eq!(code, 0, "{out}");
     assert!(
-        out.contains("フェーズ worker_add が回すもの") && out.contains("mark: sh"),
+        out.contains("フェーズ worker_add が実行するもの") && out.contains("mark: sh"),
         "{out}"
     );
     assert_eq!(marks("worker_add"), None);
@@ -1651,7 +1651,7 @@ fn the_phase_commands_run_in_the_workers_clone_when_one_is_added_and_when_one_is
     scene.all_are("idle");
     let (code, out) = scene.harness("remove --worker 4 --check");
     assert_eq!(code, 0, "{out}");
-    assert!(out.contains("フェーズ worker_remove が回すもの"), "{out}");
+    assert!(out.contains("フェーズ worker_remove が実行するもの"), "{out}");
     assert_eq!(marks("worker_remove"), None);
     let (code, out) = scene.harness("remove --worker 4");
     assert_eq!(code, 0, "{out}");

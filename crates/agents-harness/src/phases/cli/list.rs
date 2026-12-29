@@ -33,7 +33,7 @@ fn lines(settings: &Settings, changed: Option<String>) -> Vec<String> {
         out.push(format!("{}: {}", phase.name(), guard_of(phase).text()));
         let rows = settings.of(phase);
         if rows.is_empty() {
-            out.push(msg!("phases.list_none", "  コマンドは無い（何も回さない）"));
+            out.push(msg!("phases.list_none", "  コマンドは無い（何も実行しない）"));
         }
         out.extend(rows.iter().map(|row| format!("  - {}", row_line(row))));
     }
@@ -43,7 +43,7 @@ fn lines(settings: &Settings, changed: Option<String>) -> Vec<String> {
     if let Some(changed) = changed {
         out.push(msg!(
             "phases.list_changed",
-            "{changed}。回るのは HEAD に commit した設定のほうで、ここに出したのもそれ",
+            "{changed}。実行するのは HEAD に commit した設定で、ここに表示したのもそれ",
             changed = changed
         ));
     }
