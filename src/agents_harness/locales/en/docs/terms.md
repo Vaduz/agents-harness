@@ -10,8 +10,11 @@ Write in standard technical language, avoiding colloquial expressions and metaph
 file, use a general technical term. Terms specific to a derived repository are held by the derived repository in its
 own documents.
 
-A term that is widely used in software development is written in katakana or in English, and is not paraphrased with a
-native Japanese or Sino-Japanese word. Choose the word that a reader of technical books usually sees.
+- Write a term that is widely used in software development in katakana or in English, and do not paraphrase it with a native Japanese or Sino-Japanese word.
+- Choose the word that a reader of technical books usually sees.
+- In a Japanese sentence, write an English word that has a common katakana form in katakana: `list` → リスト, `pane` → ペイン,
+  `build` → ビルド, `cache` → キャッシュ, `log` → ログ.
+- The words of git (commit, push, pull, branch, merge, rebase), names of commands, and identifiers stay in English.
 
 Follow these seven rules. Each example is a sentence before and after the change. The examples are Japanese, so they
 are kept as they are in inline code.
@@ -39,94 +42,112 @@ In the list below, do not use the word at the head of an item; use the word afte
 mechanically. One word often has several meanings, so choose the word that fits the sentence, and rewrite the sentence
 if needed. `harness terms` reads only the entries under "Terms", not the words of this list.
 
+Words for tests and checks.
+
 - `検査`, `試験` → テスト (test), チェック (check)
   - What runs code to see whether it behaves as expected is a test: `crate の単体の検査` → `crate の単体テスト`.
   - Anything else is a check: `commit 前の検査` → `commit 前のチェック`, and `検査器` → `チェッカー`.
   - What `harness doctor` does is written 「点検」.
+- `判定表` → テーブルテスト
+  - `guard の判定表を回す` → `guard のテーブルテストを実行する`
+- `門`, `関門`, `門番` → ゲート, チェック, 条件
+- `落ちる`, `落とす` → 失敗する, エラーにする
+  - A test or a command that does not succeed is 「失敗する」.
+  - A check that reports a problem it found as a failure is 「エラーにする」: `docs のチェックが落とす` → `docs のチェックがエラーにする`.
+  - Not letting an operation or a commit through is 「止める」.
+  - A process that ends unintentionally 「異常終了する」.
+- `照合` → 比較する, マッチする
+  - To see whether two values are the same is 「比較する」, and to see whether something fits a pattern is 「マッチする」.
+- `突き合わせ` → 比較する
+
+Words for commands and running them.
+
 - `打つ`, `回す` (a command) → 実行する
   - `harness check を回す` → `harness check を実行する`. Typing characters or keys into a pane is 「送る」 or 「入力する」.
+- `起こす`, `立てる` (a program) → 起動する
 - `当てる` (seeds, settings) → 適用する
+- `手で` → 手動で
+- `素の` → プレーンな, オプションなしの
+- `下位コマンド` → サブコマンド
+- `効く` → 適用される, 有効になる
+  - A value of a setting is 「適用される」, and a feature is 「有効になる」.
+- `時間切れ` → タイムアウト
+
+Words for divisions of processing and for structure.
+
 - `工程` → ステップ
 - `段` → ステップ, ステージ, セクション
   - One division of processing is a ステップ, a division of a pipeline is a ステージ, and an area of a screen is a セクション.
-- `配線` → フックの設定, or the name of the settings file
-  - When the reader needs to know which file it is, write its name, such as `.claude/settings.json`.
-- `置き場` → ディレクトリ, 保存先
-  - A place where files are put is a ディレクトリ, and where data is kept is a 保存先.
-- `道具` → ツール
-- `届ける` → 配布する
-  - Putting a file of the harness into a clone is 「配布する」: `届けたファイル` → `配布したファイル`.
-- `枠組み` → フレームワーク
-- `端末` → ターミナル, デバイス
-  - The program or screen in which commands run is 「ターミナル」, and a phone or another computer is 「デバイス」.
 - `部品` → コンポーネント, 共通の関数
   - For a module, the name of the module can be written instead.
-- `走査` → スキャン
-- `突き合わせ` → 比較する
-- `目印` → マーカー
-- `腐る`, `腐り` → 古くなる
-- `落ちる`, `落とす` → 失敗する, エラーにする
-  - A test or a command that does not succeed 「失敗する」. A check that reports a problem it found as a failure 「エラーにする」, and not letting an operation or a commit through is 「止める」: `docs のチェックが落とす` → `docs のチェックがエラーにする`.
-  - A process that ends unintentionally 「異常終了する」.
-- `引く` → 取得する, 参照する, 検索する
-  - To read a value is 取得する, to read a document is 参照する, and to look for words is 検索する.
-- `効く` → 適用される, 有効になる
-  - A value of a setting is 「適用される」, and a feature is 「有効になる」.
-- `正本` → a sentence of the form 「定義は〜にあります」
-  - `設定値の正本は harness-template.toml` → `設定値の定義は harness-template.toml にある`
+- `枠組み` → フレームワーク
+- `雛形` → テンプレート
+- `組` → 組み合わせ, ペア, グループ
+  - Two that make one are a pair, a collection of several is a group, and an assortment of elements is a combination.
+- `群` → グループ
+
+Words for files and data.
+
+- `置き場` → ディレクトリ, 保存先
+  - A place where files are put is a ディレクトリ, and where data is kept is a 保存先.
+- `作業ツリー`, `木` → ワーキングツリー, ツリー
+- `持ち物` → 管理するファイル
+- `台帳` → マニフェスト, 一覧
+  - A list of files with their hashes is a マニフェスト (manifest), and a list that a person keeps is 「一覧」.
+- `登録簿` → レジストリ
+- `索引` → インデックス
 - `控え`, `写し` → キャッシュ, スナップショット, コピー
   - What is kept to be reused is a cache, the state at one time is a snapshot, and a duplicate is a copy.
+- `標本` → サンプル
+- `正本` → a sentence of the form 「定義は〜にあります」
+  - `設定値の正本は harness-template.toml` → `設定値の定義は harness-template.toml にある`
+- `腐る`, `腐り` → 古くなる
+
+Words for reading and referring.
+
+- `取り込む` → `merge する`, `pull する`, マージする
+  - A git operation is `merge する` or `pull する`; settings and data are マージする.
+  - To read records from outside and keep them is 「インポートする」, and to read the content of a file is 「読み込む」.
+- `引く` → 取得する, 参照する, 検索する
+  - To read a value is 取得する, to read a document is 参照する, and to look for words is 検索する.
+- `走査` → スキャン
+- `問い合わせ` → クエリ, リクエスト
+  - The condition of a search is a query, and a call to an API is a request.
+- `名指し` → 指定する, 参照する, 挙げる
+  - Deciding and pointing at a target is 「指定する」, showing where to read is 「参照する」, and only mentioning a name is 「挙げる」.
+
+Words for screens and display.
+
+- `端末` → ターミナル, デバイス
+  - The program or screen in which commands run is 「ターミナル」, and a phone or another computer is 「デバイス」.
 - `入口` → エントリーポイント, リンク, メニュー
   - In a program it is an entry point; on a screen, a link or a menu.
 - `欄` → フィールド, 列, 入力欄
   - An item of data is a field, a vertical series of a table is a column, and where the user types is an input field.
 - `面` → 画面, ページ, 背景
-- `組` → 組み合わせ, ペア, グループ
-  - Two that make one are a pair, a collection of several is a group, and an assortment of elements is a combination.
 - `枠` → スロット, ボーダー, フレーム
   - A number that can be assigned is slots, a line is a border, and an area is a frame.
+- `目印` → マーカー
 - `印` → マーカー, フラグ, 属性
   - What tells things apart by eye is a marker, a true or false value is a flag, and a value attached to data is an attribute.
-- `門`, `関門`, `門番` → ゲート, チェック, 条件
-- `鍵` → キー, API キー
-  - `公開鍵` (public key) and `秘密鍵` (private key) are used as they are.
-- `作業ツリー`, `木` → ワーキングツリー, ツリー
-- `索引` → インデックス
-- `起こす`, `立てる` (a program) → 起動する
-- `手で` → 手動で
-- `素の` → プレーンな, オプションなしの
-- `LLM` → AI
-  - Identifiers in code do not change.
-- `下位コマンド` → サブコマンド
-- `判定表` → テーブルテスト
-  - `guard の判定表を回す` → `guard のテーブルテストを実行する`
-- `群` → グループ
-- `取り込む` → `merge する`, `pull する`, マージする
-  - A git operation is `merge する` or `pull する`; settings and data are マージする.
-  - To read records from outside and keep them is 「インポートする」, and to read the content of a file is 「読み込む」.
-- `雛形` → テンプレート
-- `台帳` → マニフェスト, 一覧
-  - A list of files with their hashes is a マニフェスト (manifest), and a list that a person keeps is 「一覧」.
-- `登録簿` → レジストリ
-- `名指し` → 指定する, 参照する
-- `照合` → 比較する, マッチする
-  - To see whether two values are the same is 「比較する」, and to see whether something fits a pattern is 「マッチする」.
-- `問い合わせ` → クエリ, リクエスト
-  - The condition of a search is a query, and a call to an API is a request.
-- `時間切れ` → タイムアウト
-- `標本` → サンプル
 - `字下げ` → インデント
-- `抜け道` → 回避手段
-- `持ち物` → 管理するファイル
-- `役割文` → 役割プロンプト
-  - In English it is a "role prompt".
+
+Words for the harness and agents.
+
+- `届ける` → 配布する
+  - Putting a file of the harness into a clone is 「配布する」: `届けたファイル` → `配布したファイル`.
+- `配線` → フックの設定, or the name of the settings file
+  - When the reader needs to know which file it is, write its name, such as `.claude/settings.json`.
 - `hook` as a word in a Japanese sentence → フック
   - Names of commands, keys, file names, event names, and quotations of what another program prints stay in English, such as `harness hook` and `core.hooksPath`.
   - Where the sentence does not say which hook it is, write 「git のフック」 or 「ホストのフック」.
-
-In a Japanese sentence, write an English word that has a common katakana form in katakana: `list` → リスト, `pane` → ペイン,
-`build` → ビルド, `cache` → キャッシュ, `log` → ログ. The words of git (commit, push, pull, branch, merge, rebase), names of
-commands, and identifiers stay in English.
+- `道具` → ツール
+- `役割文` → 役割プロンプト ("role prompt" in English)
+- `抜け道` → 回避手段
+- `鍵` → キー, API キー
+  - `公開鍵` (public key) and `秘密鍵` (private key) are used as they are.
+- `LLM` → AI
+  - Identifiers in code do not change.
 
 # Terms
 

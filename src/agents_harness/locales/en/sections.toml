@@ -73,99 +73,99 @@ en_hash = "33b838e752a4"
 file = "src/agents_harness/docs/documentation.md"
 ja = "文書の書き方"
 en = "writing-documents"
-ja_hash = "90ef7850f58c"
-en_hash = "16730e3705e3"
+ja_hash = "e09586fa4e8b"
+en_hash = "fcf6701904d7"
 
 [[section]]
 file = "src/agents_harness/docs/documentation.md"
 ja = "agentsmd-は目次だけを持つ"
 en = "agentsmd-holds-only-a-table-of-contents"
-ja_hash = "72604ee8b046"
-en_hash = "1ffe15899c28"
+ja_hash = "246b18284fbf"
+en_hash = "f6c148b93387"
 
 [[section]]
 file = "src/agents_harness/docs/documentation.md"
 ja = "リンクはファイルと見出し込みで書く"
 en = "write-links-with-the-file-and-the-heading"
-ja_hash = "1325feb3232b"
-en_hash = "671df65918d6"
+ja_hash = "7a8e247c9ac3"
+en_hash = "0a0843e12541"
 
 [[section]]
 file = "src/agents_harness/docs/documentation.md"
 ja = "issue-番号は書かず決定の記録を指す"
 en = "do-not-write-issue-numbers-point-to-the-decision-record"
-ja_hash = "9f4273906372"
-en_hash = "5f2bb3432f03"
+ja_hash = "134a39d03a69"
+en_hash = "545d86b5ea11"
 
 [[section]]
 file = "src/agents_harness/docs/documentation.md"
 ja = "用語の定義は-termsmd-に置く"
 en = "terms-are-defined-in-termsmd"
-ja_hash = "0391b555d569"
-en_hash = "f74fd2858942"
+ja_hash = "76c218643e90"
+en_hash = "4ea7086388e5"
 
 [[section]]
 file = "src/agents_harness/docs/documentation.md"
 ja = "設定値と一覧は文書に書き写さない"
 en = "do-not-copy-setting-values-and-lists-into-documents"
-ja_hash = "a8cad9243aee"
-en_hash = "6d83167b7848"
+ja_hash = "f68e4606b31f"
+en_hash = "9e57afc3f15c"
 
 [[section]]
 file = "src/agents_harness/docs/documentation.md"
 ja = "外部ツールのふるまいには測定の条件を書く"
 en = "state-the-measurement-conditions-of-external-tools"
-ja_hash = "3b3060c40bfc"
-en_hash = "c57a4f8598e3"
+ja_hash = "4b2b329b683d"
+en_hash = "62e9b31a3c4f"
 
 [[section]]
 file = "src/agents_harness/docs/documentation.md"
 ja = "新しく書いた内容と食い違う既存の文書は同じ変更で直す"
 en = "fix-existing-documents-that-contradict-newly-written-text-in-the-same-change"
-ja_hash = "2003f1adbd60"
-en_hash = "170f25bb98e3"
+ja_hash = "987a036bcac6"
+en_hash = "11b6762a0e0c"
 
 [[section]]
 file = "src/agents_harness/docs/documentation.md"
 ja = "使ってよい記法"
 en = "allowed-markup"
-ja_hash = "0a8ebe33e6e9"
-en_hash = "44d583c1e77b"
+ja_hash = "7be2f051d798"
+en_hash = "786a8359e7d4"
 
 [[section]]
 file = "src/agents_harness/docs/documentation.md"
 ja = "文書のチェック"
 en = "the-document-checks"
-ja_hash = "68ca4bbb7e03"
-en_hash = "973b9df5efcf"
+ja_hash = "400308bd97e6"
+en_hash = "bc86ef065ad0"
 
 [[section]]
 file = "src/agents_harness/docs/documentation.md"
 ja = "パスの参照は完全一致で比較する"
 en = "path-references-must-match-exactly"
-ja_hash = "9015360f4072"
-en_hash = "2ee05553eedc"
+ja_hash = "95c5c0d8eb3e"
+en_hash = "5f488038db8e"
 
 [[section]]
 file = "src/agents_harness/docs/documentation.md"
 ja = "外部の-adr-はリポジトリ名を付けて書く"
 en = "write-external-adrs-with-the-repository-name"
-ja_hash = "4344ee9acabf"
-en_hash = "dece6a519c7d"
+ja_hash = "2855d993fba8"
+en_hash = "6a267d4e4176"
 
 [[section]]
 file = "src/agents_harness/docs/documentation.md"
 ja = "定期精査で-commit-を止めるのは識別子だけ"
 en = "only-identifiers-block-a-commit-in-the-periodic-review"
-ja_hash = "49989b3141e5"
-en_hash = "0530d51693e8"
+ja_hash = "062e7f2722ef"
+en_hash = "4396579b7ea0"
 
 [[section]]
 file = "src/agents_harness/docs/documentation.md"
 ja = "文書の中で例を書くとき"
 en = "when-writing-examples-in-documents"
-ja_hash = "9228622a3450"
-en_hash = "11e6ed1c068b"
+ja_hash = "979523f6f249"
+en_hash = "63a4e0445c16"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
@@ -248,8 +248,8 @@ en_hash = "2a1050790d2e"
 file = "src/agents_harness/docs/configuration.md"
 ja = "docs-の節"
 en = "the-docs-section"
-ja_hash = "ce343f5540e5"
-en_hash = "ca6de6e6dd1f"
+ja_hash = "4275c0ae3b12"
+en_hash = "afb3a06bbf3f"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
@@ -318,8 +318,8 @@ en_hash = "96a05e7d81b4"
 file = "src/agents_harness/docs/checks.md"
 ja = "doctor-の観点と項目の状態"
 en = "aspects-and-item-states-of-doctor"
-ja_hash = "71711ff92352"
-en_hash = "b2eba5d5e15a"
+ja_hash = "d0e6da7535f3"
+en_hash = "a135856365e0"
 
 [[section]]
 file = "src/agents_harness/docs/checks.md"
@@ -1683,8 +1683,8 @@ en_hash = "875a7115ffc6"
 file = "src/agents_harness/docs/terms.md"
 ja = "文体"
 en = "writing-style"
-ja_hash = "b256b65d26d6"
-en_hash = "c5e4387376e8"
+ja_hash = "85c44beeba8e"
+en_hash = "423974a39109"
 
 [[section]]
 file = "src/agents_harness/docs/terms.md"
@@ -1956,8 +1956,8 @@ en_hash = "06c39ca66725"
 file = "src/agents_harness/docs/sessions.md"
 ja = "確認なしで実行できるサブコマンド"
 en = "subcommands-that-run-without-a-confirmation"
-ja_hash = "971de280a995"
-en_hash = "4d6b8e62959d"
+ja_hash = "fc393186de31"
+en_hash = "e72c47072707"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"

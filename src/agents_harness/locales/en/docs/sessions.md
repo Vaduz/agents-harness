@@ -450,7 +450,7 @@ The auto mode classifier of Claude Code may stop a session from operating itself
 
 - The rules that allow the subcommands of agents-harness, including restart, are added by sync to `permissions.allow` of `.claude/settings.json`.
 - A rule once added cannot be removed in a later version. Only the rules with the names from before the rename are removed, by sync, which names them.
-- The list of the allowed subcommands is defined in `src/agents_harness/wiring/claude-settings.json` of agents-harness.
+- The list of the allowed subcommands is defined in `src/agents_harness/wiring/claude-settings.json`, which is bundled with the harness.
 - The rule for `harness workers` is one for the whole subcommand (`harness workers:*`). The reason is in docs/decisions/restart.md of agents-harness, "Worker の数は設定の最小と最大の範囲で harness workers が足し引きする".
 - Subcommands that run commands or code specified by the repository's settings (check and guard-cases) are not in the list, because an agent could write an arbitrary command into the settings and run it without confirmation. Permissions for git operations are not included either.
 - The rules are prefix matches on the command string, so run a command as `harness restart --resume`, or in the form that specifies the bootstrap by its path. After a version upgrade, use the latter.
