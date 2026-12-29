@@ -21,7 +21,7 @@
   無ければ bootstrap が入れる（下の「bootstrap」）。harness は単体の実行ファイルで、Node や bun などの実行環境を前提にしない。
 - 決定 — CLI（`harness`）をユーザの環境に入れる手段の正は、mise の github の backend にする（手順は
   [docs/install.md / ハーネスの CLI を入れる](./install.md#ハーネスの-cli-を入れる)）。入れた CLI で、ハーネスをまだ入れていない
-  リポジトリに `harness init` を打つ（[CLI の下位コマンド](./package.md#cli-の下位コマンド)の init）。
+  リポジトリに `harness init` を打つ（`init -h`）。
 - CI で取る形 — ハーネスを入れる工程の env に job の token を `MISE_GITHUB_TOKEN` として渡す。github の backend
   （v1.0.0 以降）は Release の資産を GitHub の API で取るため（→
   [docs/decisions/sync.md / CI でハーネスを入れる工程は job の token を渡し、secret を使わない](./decisions/sync.md#ci-でハーネスを入れる工程は-job-の-token-を渡しsecret-を使わない)・
@@ -120,7 +120,7 @@
     バージョン・導入済みのバージョン（`mise where` の置き場の実行ファイルの答え）・起動している実行ファイルの 3 行で作る。ハーネスの
     リポジトリでは、開発用の build が crate の Cargo.toml の version と違うことの知らせも出す。`install` も harness が答える
     （conf.d のバージョンを入れ、置き場を出し、core.hooksPath を向け、同梱したテンプレートの seed を当てる →
-    [CLI の下位コマンド](./package.md#cli-の下位コマンド)の install の項）。bootstrap も `install` を harness に渡す（[docs/decisions/sync.md / bootstrap の install も harness へ渡す](./decisions/sync.md#bootstrap-の-install-も-harness-へ渡す)）。
+    [seed](#seed)）。bootstrap も `install` を harness に渡す（[docs/decisions/sync.md / bootstrap の install も harness へ渡す](./decisions/sync.md#bootstrap-の-install-も-harness-へ渡す)）。
   - SessionStart の知らせ — bootstrap が入れてから harness を起動するので、harness の session-start
     の hook が持つのは 1 つだけ。起動している実行ファイルが、この clone の conf.d のバージョンの置き場の実行ファイルと違えば、restart
     で再起動するよう 1 行出す（古い PATH の shims から起動したときなど）。同時の導入は mise の置き場の錠に任せる。
@@ -234,7 +234,7 @@
   - 載せるもの — 一覧の正本は src/agents_harness/wiring/claude-settings.json。最初に載せたのは、止められた操作とバージョンアップの下位コマンドと、読むだけの点検と検査（Organizer の判断、2026-09-28）。Worker の足し引きの workers は、`list` を含め、下位コマンド全体で 1 つの規則（ユーザの決定、2026-10-31）。install と sync が入れる package の
     取得元は、道具の名前で守る（[取得元の制限](#取得元の制限)）。install は
     テンプレートの seed も当てるが、フラグを持たず、記録の無い clone と CI の中とクラウドのセッションでは当てない（確認なしに通るので、seed を全部置く 1 回目と
-    上書きは template を人が打つ形に残す。[CLI の下位コマンド](./package.md#cli-の下位コマンド)の install の項）。
+    上書きは template を人が打つ形に残す。[seed](#seed)）。
   - 載せないもの — check と guard-cases（リポジトリの設定が名指すコマンドやコードを走らせるので、エージェントが
     設定に任意のコマンドを書いて確認なしに走らせられる。restart が `[launch]` を読み直さないのと同じ理由）・
     hook（配線からホストが起動するもので Bash からは要らない）・start・init・template・git-hooks（人が打つか
@@ -328,6 +328,9 @@
     1 行出す。向けないときは黙る（理由と手順は C12 が出す）（→
     [docs/decisions/sync.md / bootstrap の install も harness へ渡す](./decisions/sync.md#bootstrap-の-install-も-harness-へ渡す)）。ハーネスのリポジトリは
     [docs/development.md / 開発用のビルドと bootstrap](./development.md#開発用のビルドと-bootstrap)。
+- check の hook モード — 派生リポジトリなら pre-commit、ハーネスのリポジトリなら `--harness` を選ぶ。
+  派生リポジトリかどうかは、バージョンの固定ファイル（.agents/harness/harness-pin.toml）の有無で見分ける。
+  バージョンの固定ファイルで見分けないと、派生リポジトリの commit で、git の hook がその clone に無い判定表を回して落ちる。
 
 # seed
 
@@ -353,6 +356,17 @@ seed の輸出元だったテンプレートのリポジトリ（この文書で
   [docs/install.md / 新しく作る](./install.md#新しく作る)・[docs/install.md / 既存のリポジトリに当てる](./install.md#既存のリポジトリに当てる)）。
 - seed の更新は、記録の在る clone では `harness install` が当て、`harness template apply` でも受け取れる。記録の無い clone の
   扱いは [docs/upgrade.md / seed の更新を受け取る](./upgrade.md#seed-の更新を受け取る)。セッション開始時の自動のバージョンアップでは当てない。
+- `install` は上書きのフラグを持たない。install は届ける permissions.allow の規則で確認なしに
+  通り、規則は前方一致なので、install にフラグを足すとそのフラグも確認なしに通るため。
+- `install` は、CI の中・クラウドのセッション・記録の無い clone では seed を書かない（条件と出力は `install -h`、理由は上の
+  install の記録）。
+- `template apply` と `install` は、単位ごとに順に当て、単位ごとに結果を出す。手を入れていない古い seed は今のバージョンで上書きし、
+  手を入れた seed には 3 方向マージを当て、当てられなければ書かずに飛ばす。
+- 記録のファイルの値は、そのファイルが取り込んだテンプレートのバージョンの blob の名前で、マージの結果の blob の名前は書かない。
+  書くと、次の回に手元がそれと同じことを「古いだけ」と読み、派生リポジトリが入れた変更ごと上書きするため。
+- 上書きのフラグ（`--overwrite <単位>`）は template apply だけが持つ（Organizer の判断、2026-10-04）。派生リポジトリの変更を
+  消すので、届ける permissions.allow の規則で確認なしに通る形に置かない。届ける規則は `install` などを前方一致で通すが、
+  `template` を通す規則は無い。
 
 # バージョンアップ
 
@@ -451,3 +465,9 @@ seed の輸出元だったテンプレートのリポジトリ（この文書で
 
 - 派生リポジトリでバージョンアップした後は、Organizer が Worker 全員の再起動を確認する（→
   [複数エージェントで回す / 判断の落とし穴](../src/agents_harness/docs/multi-agent.md#判断の落とし穴)）。
+
+- `--to` を付けない sync（`--check` を含む）は、いま起動しているバージョンが固定したバージョン（conf.d）と違えば、何も書かずに 2 で止める
+  （形は Organizer の判断、2026-10-04。置き場の実行ファイルがいま起動しているバージョンを名乗るときは通す。→
+  [docs/decisions/sync.md / 素の sync は固定したバージョンと違う実行ファイルでは何も書かず止める](./decisions/sync.md#素の-sync-は固定したバージョンと違う実行ファイルでは何も書かず止める)）。固定より新しい実行ファイル（ユーザの環境の harness や開発中の build）を
+  派生の clone で直に打つと、固定は古いまま届けるファイルだけがそのバージョンの中身になり、固定したバージョンの bootstrap 越しの sync --check が
+  差を出すため。

@@ -58,6 +58,7 @@ seed を agents-template の checkout から当てていた時期の決定（ini
     何も書かずに終了コード 2 で止まる。
   - seed の一覧の正本は、テンプレートの checkout の .config/template-seeds.toml（`seed = [...]` と任意の `exclude = [...]`。
     ファイルか、末尾 `/` のディレクトリ）。
+  - URL（`@<ref>` つき）を渡したときは、一時ディレクトリに履歴ごと clone した。
   - 後の変更: `template bootstrap` と `template merge` は `template apply` に置き換わり、衝突を `--check` の差に数えない形は改めた
     （→ [テンプレートは単位ごとに記録を見て当て、断った単位は置き直さない](#テンプレートは単位ごとに記録を見て当て断った単位は置き直さない)）。seed の一覧の正本はハーネスの台帳に移った（→ [テンプレートの seed はハーネスに同梱し、単位ごとに当て、当てた記録を派生リポジトリに持つ](#テンプレートの-seed-はハーネスに同梱し単位ごとに当て当てた記録を派生リポジトリに持つ)）。
 - 理由と却下した案: agents-template の Organizer の要件で、package の CLI に template 系の下位コマンドを持たせる（ユーザの判断）。
@@ -294,6 +295,15 @@ seed を agents-template の checkout から当てていた時期の決定（ini
   持ち、実装を 7 通りずらすとどれも落ちた。ネットワークの無い状態で当たる。
 - 出どころ: 2026-10-04。Worker の案に対して Organizer が、名前と引数・単位の中の扱い・上書きのフラグの置き場・`--check` の終了コード・init の
   扱い・記録の version を判断した。
+- 追記（2026-12-29。docs/package.md から移した理由）:
+  - 記録の version を中身が変わるときだけ書き換えるのは、バージョンアップするたびに 1 行だけの差を出さないため（Organizer の判断、2026-10-04）。
+  - 記録のキーには派生リポジトリが消した seed のパスも残るので、文書の検査の設定ファイルの中の参照の照合（判定表の `*-cases.toml` を外すのと
+    同じ所）から記録を外す。
+  - `--check` もバージョンの照合で止めるのは、違うバージョンの同梱で見た差が、固定したバージョンで当てるときの差と一致せず、見積もりに
+    ならないため。
+  - 固定したバージョンが apply を持つ最初のバージョン（template/mod.rs の `APPLY_SINCE`）より前の clone では、bootstrap から打つ道が
+    無いので、案内は `sync --to` だけにする。
+  - 届ける規則が上書きのフラグを通さないことは、crates/agents-harness/tests/agents_template.rs の判定表が見る。
 
 # install はテンプレートの判定をフラグなしで起動するが、CI では seed を書かない
 
@@ -356,6 +366,17 @@ seed を agents-template の checkout から当てていた時期の決定（ini
   - 理由: seed を CI の checkout に書かないという上の理由は、どちらの変数で分かる CI にも当てはまる。広い側にそろえれば、`check` と
     `doctor --with-ai` のふるまいは変わらない。
 - 出どころ: 2026-10-04。Worker の案に対して Organizer が判断した。2026-12-26 の追記も、Worker の案に対して Organizer が判断した。2026-12-27 の追記は、レビューの指摘を Organizer がまとめた依頼による。
+- 追記（2026-12-29。docs/package.md から移した理由と事実）:
+  - CI で書かないのは、CI の checkout に seed を書くと、後の工程が CI で書いた差を見るため。
+  - GitHub の文書は https://docs.github.com/en/actions/reference/workflows-and-actions/variables の Default environment variables（2026-10-04 に読んだ）。
+  - ハーネスが管理する CI の workflow（harness-checks.yml）は `install` を打たない（mise install で入れる）。
+  - 差が無いときの出力を 1 行にしたのは、`install` を打つたびに単位の一覧が十数行出続けるのを避けるため。
+  - 当てられないファイルが在るときの終了コード 1 は、init が当てられないファイルを 1 にしたのと揃えた。そのため、guard が harness を
+    起動できないときに通す bootstrap の `install` も、記録の在る clone では（CI とクラウドのセッションを除き）テンプレートのエラーで 1 を
+    返すことがある。導入の成否は出力の 1 行目で分かる。
+  - 置き場の実行ファイルに渡すのは、template apply が固定したバージョンと違うバージョンの同梱を当てずに止めるので、ユーザの環境の CLI から
+    `install` を打っても固定したバージョンの同梱で当てるため。
+  - 記録の無い既存のリポジトリは、seed の同梱より前に作った派生リポジトリと輸出元のリポジトリで、人が `template apply` を打つ。
 
 # check-derived は同梱した seed を空の clone に当てて組む
 
@@ -453,6 +474,13 @@ seed を agents-template の checkout から当てていた時期の決定（ini
   受け付けるのは、同じ基点で次の回もまた衝突するため。ファイル単位のフラグにして別の下位コマンドにしなかったのは、同じ回に他の単位を当て、同じ計画・記録の書き込み・`--check` を通すため。
   確認（判定表）: 手元の blob を書いた記録が次の回に古いだけと読まれる落ちる例、object を書かない・何でも受け付ける・断った単位を見ないなど 6 通りの変異がどれも落ちること。
 - 出どころ: 2026-10-04。Worker の案に対して Organizer が、記録の値・基点の中身（object を書く案）・フラグの名前と受け付ける範囲を判断した。ADR 0003 に追記した。
+- 追記（2026-12-29。docs/package.md から移した理由と手順）:
+  - SHA-256 の clone で object を書かないのは、記録の SHA-1 の名前で引けないため。
+  - 受け付けるファイルを絞るのは、きれいに当たるマージや古いだけの上書きを、黙って飛ばさないため。
+  - object を消す `git gc` の条件は、git 2.43.0 の git-config(1) の gc.pruneExpire（既定は 2 週間より古い辿れない object を消す）。
+  - 同梱の今のバージョンを履歴に残す手順の例: `template apply --overwrite <単位>` で同梱のバージョンにそろえて commit し、
+    tmp/<日付>-harness-seed-overwritten/ の退避から手元の形に戻して commit する。次の回は記録のバージョンが今のバージョンと同じなので
+    取り込み済みとして通り、次のバージョンでは履歴のバージョンを基点に当てる。
 
 # seed の目次は届ける文書の見出しを網羅する
 

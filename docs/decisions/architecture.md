@@ -2,7 +2,8 @@
 
 package 化の全体の形・ロードマップ・配置・Rust の実行ファイルの形・CLI の名前についての決定を、話題ごとに並べる。置き場と 1 件の形は
 [docs/development.md / 決定の記録の保存先と 1 件の形式](../development.md#決定の記録の保存先と-1-件の形式)にある。
-今の形の説明は [docs/package.md / package 化した後のハーネスの形](../package.md#package-化した後のハーネスの形)にあり、
+今の形の説明は [docs/package.md / package 化した後のハーネスの形](../package.md#package-化した後のハーネスの形)と
+[docs/architecture.md / ハーネスの構造](../architecture.md#ハーネスの構造)にあり、
 この記録は、その形に至った決定と、却下した案を残す。
 
 # ハーネスは package としてバージョンを固定して配り、派生は設定・skill・役割文・配線だけを持つ
