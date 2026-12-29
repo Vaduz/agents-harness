@@ -1,26 +1,9 @@
-# ハーネスが要る CLI の道具（linter など）。**ハーネスの持ち物で、更新でテンプレートと
-# 一致させる。** 派生リポジトリはここを編集しない（編集しても次の更新で消える）。
-#
-# プロジェクトが使う道具は、そのリポジトリの持ち物である `.config/mise.toml` に書く。
-# 置き場を分けるのは持ち主が違うためで、混ぜると一方を更新のたびに壊す。理由と実測は
-# src/agents_harness/docs/layout.md#ハーネスが要る-cli-の道具は-mise-の-confd-に置く。
-#
-# mise が無い clone では読まれないだけで、何も起きない。ハーネスの核（hook・検査器・判定表）は
-# ハーネスの実行ファイル（harness）だけで動き、mise は在れば使う側。
-#
-# 同じ道具をプロジェクト側にも書いた場合は、そちらのバージョンが勝つ。バージョンを変えたい派生リポジトリは、
-# ここではなく `.config/mise.toml` に書く。
-#
-# 宣言した道具が mise から見えているかは doctor の C31 が見る。doctor は導入しない
-# （`mise install` を走らせない）。
+# ハーネスが使う CLI ツール（linter など）のバージョンの宣言。mise が読む。
+# このファイルは `harness sync` が上書きするので、編集しない。
+# バージョンを変えるときは、同じツールを `.config/mise.toml` に書く。両方にあるツールは、`.config/mise.toml` のバージョンが適用される。
+# このリポジトリだけで使うツールも、`.config/mise.toml` に書く。
 
-# バージョンはマイナーまで固定する。linter はバージョンで指摘が変わるので、バージョンアップするのは差分を見てから
-# （0.x は互換の約束が無いため、1.x のものも同じ細かさでそろえる）。とくに ruff はバージョンアップすると
-# 既定で当たる規則が増えることがあり、固定していないと、コードを 1 行も触っていない commit が
-# 別のマシンで落ちる。バージョンアップするときは、バージョンアップしたバージョンで一度回してから固定を動かすこと。どの拡張子でどれを回すかは
-# agents-harness の `crates/agents-harness/src/languages/linters.rs` の `LINTERS` が正本で、ここには書かない。
-# バージョンの解決（`mise ls --current` など）はレジストリに問い合わせることがあるので、
-# 道具を宣言した後は、この clone の点検がネットワークに触りうる。
+# 宣言したツールを mise が見つけられるかは、`harness doctor` の C31 が点検する。doctor はツールをインストールしない。
 
 [tools]
 # .sh
@@ -31,17 +14,12 @@ ruff = "0.17"
 yamllint = "1.38"
 # .toml
 taplo = "0.10"
-# .github/workflows/ の .yml（YAML の記法ではなく workflow の意味を見る）
+# .github/workflows/ の .yml。YAML の記法ではなく、workflow の内容をチェックする。
 actionlint = "1.7"
-# 上の yamllint は pipx backend で、その実体が要る。マシンに在るとは限らないので宣言する
-# （クラウドのコンテナに無くて詰まる形を、派生リポジトリで踏んでいる）。
+# yamllint（mise の pipx backend）のインストールに必要。
 uv = "0.14"
-# 同梱の .ts の構文を見る工程（ts-syntax。agents-harness の crates/agents-harness/src/lint/ts_syntax.rs）が使う。
-# 使うのは transpiler だけで、bun install もネットワークも要らない。
-# 派生リポジトリの検査を丸ごと回す check-derived（crates/agents-harness/src/devtools/check_derived.rs）も同じ実体を使う。
+# ハーネスの TypeScript のチェッカー（`harness exports` など）と、構文のチェックに使う。
 bun = "1.5"
-# Rust のテストのカバレッジを測る道具（`harness coverage`。agents-harness の `crates/agents-harness/src/languages/coverage.rs` の
-# `COVERAGES` が表）。入れるのは、追跡した Cargo.toml が在る clone だけ。バージョンの解決は他の道具と同じ。
-# LLVM の道具（rustup の component の llvm-tools）はここに書けない。その clone の toolchain に足すものなので、セッションの頭に
-# ハーネスが `rustup component add` で足す（→ src/agents_harness/docs/languages.md#テストのカバレッジ）。
+# Rust のテストのカバレッジを測る（`harness coverage`）。インストールするのは、Cargo.toml を追跡しているリポジトリだけ。
+# あわせて必要な rustup の component の llvm-tools は、セッションの開始時にハーネスが追加する。
 "github:taiki-e/cargo-llvm-cov" = "0.9"

@@ -31,7 +31,7 @@ pub const ITEMS: &[Item] = &[
     (
         "T04",
         |lang| msg_in!(lang, "doctor.item.t04", "[node] checks の名前"),
-        "src/agents_harness/README.md#検査器と-doctor-の項目",
+        "src/agents_harness/docs/languages.md#node-の検査は登録したコマンドを回して判定する",
     ),
     (
         "T05",
@@ -141,22 +141,22 @@ pub const ITEMS: &[Item] = &[
     (
         "C16",
         |lang| msg_in!(lang, "doctor.item.c16", "使っていない値の export"),
-        "src/agents_harness/README.md#検査器と-doctor-の項目",
+        "src/agents_harness/docs/languages.md#node-の検査は登録したコマンドを回して判定する",
     ),
     (
         "C17",
         |lang| msg_in!(lang, "doctor.item.c17", "親子の循環参照"),
-        "src/agents_harness/README.md#検査器と-doctor-の項目",
+        "src/agents_harness/docs/languages.md#node-の検査は登録したコマンドを回して判定する",
     ),
     (
         "C18",
         |lang| msg_in!(lang, "doctor.item.c18", "無効になった mock"),
-        "src/agents_harness/README.md#検査器と-doctor-の項目",
+        "src/agents_harness/docs/languages.md#node-の検査は登録したコマンドを回して判定する",
     ),
     (
         "C19",
         |lang| msg_in!(lang, "doctor.item.c19", "宣言していない依存"),
-        "src/agents_harness/README.md#検査器と-doctor-の項目",
+        "src/agents_harness/docs/languages.md#node-の検査は登録したコマンドを回して判定する",
     ),
     (
         "C21",
@@ -248,12 +248,12 @@ pub const ITEMS: &[Item] = &[
     (
         "C04-claude",
         |lang| msg_in!(lang, "doctor.item.c04_claude", "PreToolUse のフックの設定 (Claude)"),
-        "src/agents_harness/hooks/README.md#配線",
+        "src/agents_harness/docs/layout.md#ホストごとの入口",
     ),
     (
         "C04-codex",
         |lang| msg_in!(lang, "doctor.item.c04_codex", "PreToolUse のフックの設定 (Codex)"),
-        "src/agents_harness/hooks/README.md#配線",
+        "src/agents_harness/docs/layout.md#ホストごとの入口",
     ),
     (
         "C05",
@@ -273,12 +273,12 @@ pub const ITEMS: &[Item] = &[
     (
         "C08",
         |lang| msg_in!(lang, "doctor.item.c08", "自動整形の設定"),
-        "src/agents_harness/hooks/README.md#止めない側posttooluse--userpromptsubmit--sessionstart--stop",
+        "src/agents_harness/docs/configuration.md#止める側と止めない側",
     ),
     (
         "C09",
         |lang| msg_in!(lang, "doctor.item.c09", "セッションごとの編集の記録"),
-        "src/agents_harness/hooks/README.md#止めない側posttooluse--userpromptsubmit--sessionstart--stop",
+        "src/agents_harness/docs/configuration.md#止める側と止めない側",
     ),
     (
         "C10",
@@ -289,12 +289,12 @@ pub const ITEMS: &[Item] = &[
                 "終了時に自分が編集したファイルだけをチェックする"
             )
         },
-        "src/agents_harness/hooks/README.md#止めない側posttooluse--userpromptsubmit--sessionstart--stop",
+        "src/agents_harness/docs/configuration.md#止める側と止めない側",
     ),
     (
         "C11",
         |lang| msg_in!(lang, "doctor.item.c11", "開始時の通知と送り先の識別"),
-        "src/agents_harness/hooks/README.md#止めない側posttooluse--userpromptsubmit--sessionstart--stop",
+        "src/agents_harness/docs/sessions.md#セッション名と-remote-control",
     ),
     (
         "H01",

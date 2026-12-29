@@ -1,22 +1,11 @@
-# The CI workflow that the harness manages. Every harness upgrade (harness sync) rewrites it to the contents of the pinned
-# version, so do not edit it. The actions it uses are pinned to commit SHAs (the comment after a line is the tag taken), and
-# the SHAs are raised on the harness side. It holds no value that varies per repository and no
-# secret.
-# Write the repository's own CI in another file (names such as checks.yml were copies of a harness seed; sync leaves a copy
-# that was edited instead of deleting it).
-# To not have this workflow, set `[github] workflows = false` in the settings (the next sync deletes it).
-#
-# 1. Install with mise the harness (a Release of github:Vaduz/agents-harness) of the version pinned in the
-#    project settings of mise (.config/mise/conf.d/agents-harness.toml). The steps are started with the bootstrap
-#    (.agents/harness/bin/bootstrap <subcommand>).
-# 2. Check with sync --check that the delivered files and the wiring match that version (fails if there is a difference).
-# 3. Run the checks of this repository itself ([git.pre_commit] steps) and doctor.
-# The checks of the harness itself (the decision tables and the decision tables of doctor) and the first-run check of a
-# derived repository built from the seeds bundled in the harness (check-derived) are run by the CI of agents-harness, so they
-# are not run here.
-#
-# This workflow is for github.com. With another GitHub (GitHub Enterprise and the like), set `[github] workflows = false` and
-# write your own.
+# The CI workflow that the harness manages. It installs the pinned version of the harness, checks that the harness's files match that version,
+# and runs the linters, this repository's checks before a commit, and doctor. It starts only by hand (workflow_dispatch).
+# `harness sync` overwrites this file, so do not edit it.
+# - To add a check of this repository, put it in `[git.pre_commit] steps` of `.config/agent-harness.toml`.
+# - Write other CI in another file.
+# - To not use this workflow, set `[github] workflows = false` in the settings. The next sync deletes it.
+# - It is for github.com. With GitHub Enterprise and the like, set `[github] workflows = false` and write your own.
+# The actions of `uses:` are pinned to commit SHAs (the comment after the line is the tag). A harness upgrade changes the SHAs.
 
 name: harness-checks
 
@@ -36,19 +25,17 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # The versions of the tools are held by .config/mise/conf.d/harness-tools.toml (a delivered file). The version of mise itself is left to the action.
+      # The versions of the tools are in .config/mise/conf.d/harness-tools.toml. The version of mise itself is left to the action.
       - uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
         with:
           install: false
 
-      # Install the pinned version (.config/mise/conf.d/agents-harness.toml; the github backend) and the versions of the tools
-      # (harness-tools.toml in the same place). The github backend fetches the assets of a Release with the GitHub API. Queries
-      # without a token are limited to 60 an hour per IP, and the runners GitHub provides share IPs, so the job's token is
-      # passed. The variable to pass is MISE_GITHUB_TOKEN (since v5.1.1 mise-action no longer writes the token of this
-      # workflow for the later steps by default, so the later steps have no token; put it in the env of this step. mise prefers
-      # MISE_GITHUB_TOKEN over GITHUB_TOKEN; measured with mise 2026.8.10). The queries to the aggregator
-      # (mise-versions.jdx.dev) are stopped (the bootstrap passes the same value as an environment variable). uv is the body of
-      # yamllint (the pipx backend), so it is installed before mise install (declared in harness-tools.toml).
+      # Installs the pinned version of the harness (.config/mise/conf.d/agents-harness.toml) and the tools.
+      # - MISE_GITHUB_TOKEN: the harness is fetched from a Release with the GitHub API. Requests without a token are limited to 60 an hour
+      #   per IP, so the job's token is passed. Keep it in the env of this step: jdx/mise-action in the step before does not pass its token
+      #   to later steps, and mise prefers MISE_GITHUB_TOKEN over GITHUB_TOKEN.
+      # - MISE_USE_VERSIONS_HOST: mise does not connect to its server of version lists (mise-versions.jdx.dev).
+      # - uv is needed to install yamllint, so it is installed first.
       - name: install the pinned harness and tools
         env:
           MISE_GITHUB_TOKEN: ${{ github.token }}
@@ -58,21 +45,20 @@ jobs:
           dirname "$(mise which uv)" >> "$GITHUB_PATH"
           mise install
 
-      # CI stands in for "a correctly set up clone", so point core.hooksPath at the delivered hooks (sync --check and doctor's C12 look at it. Run it before sync --check).
+      # Points core.hooksPath at the delivered git hooks. sync --check and C12 of doctor look at where it points, so run this before them.
       - name: point git hooks
         run: .agents/harness/bin/bootstrap git-hooks
 
       - name: delivered files match the pinned version
         run: .agents/harness/bin/bootstrap sync --check
 
-      # Install and run the tools of the linters decided by file extensions. Without installing, it passes as "not run because the tools are missing".
+      # Installs the linters and then runs them. Without the install, a linter whose tool is missing is not run and the step succeeds.
       - name: linters
         run: |
           .agents/harness/bin/bootstrap lint --install
           .agents/harness/bin/bootstrap lint
 
-      # Install the tools of the test coverage (only in a repository that has Rust; otherwise nothing is done). Without installing, C34 of doctor becomes
-      # partial and returns exit code 1.
+      # In a repository that has Rust, installs the coverage tools. Without them doctor ends with exit code 1 (C34).
       - name: coverage tools
         run: .agents/harness/bin/bootstrap coverage --install
 

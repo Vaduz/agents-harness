@@ -748,7 +748,7 @@ Items that inspect whether the settings of the agents are in effect: hooks, guar
 ### C16 unused value exports
 
 - Placement: severity 2 (high), parent T05
-- Content: whether there is a value that is exported and used nowhere. The Node checker `exports` looks for it. What the checkers do is in "検査器と doctor の項目" of `src/agents_harness/README.md` (in Japanese), and how they are run in "Judge a Node check by running the registered command" of `src/agents_harness/locales/en/docs/languages.md`.
+- Content: whether there is a value that is exported and used nowhere. The Node checker `exports` looks for it. What the checker does is shown by `harness exports --help`, and how it is run is in "Judge a Node check by running the registered command" of `src/agents_harness/locales/en/docs/languages.md`.
 - configured:
   - `listed` — the name of this checker is in [node] checks, or [node.commands] has a command for it. missing: [node] checks is empty and [node.commands] has no command (nothing is set up yet)
 - installed:
