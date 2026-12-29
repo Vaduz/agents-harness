@@ -9,7 +9,7 @@
 # the features that have neither a doctor item nor a case table. Write the Japanese in the words and the style of
 # src/agents_harness/docs/terms.md. Meaning of the columns:
 #   id        short name of the feature, unique (the key used when referring to it from doctor items or documents)
-#   name      feature name
+#   name      feature name (its English name: locales/en/features.toml in the package; a test fails when this one changes)
 #   prevents  what goes wrong without the feature, in one or two sentences. How the feature behaves belongs in a document or a
 #             decision record
 #   requires  preconditions without which it does not work. **Bare tokens only** (vocabulary below)
