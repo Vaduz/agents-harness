@@ -19,7 +19,7 @@
 # translation language's table holds only the paths that have a translation (placed under locales/<language>/template/ with the same name). Units are one set, independent of language.
 # After fixing a seed, git add it and then run template-ledger (forgetting is blocked by template-ledger --check and the case table).
 # template-ledger --check also checks that the seeds' links reach delivered files and seed headings, and that the seed table of contents (AGENTS.md) covers
-# the headings of the delivered documents. The initial values of [history.ja] were
+# the `#` headings of the delivered documents. The initial values of [history.ja] were
 # taken from the history up to 561adee of main of the export source repository (archived) (after the import, seeds are fixed
 # only in this repository). The reader and the case table are crates/agents-harness/src/delivery/template_ledger.rs and crates/agents-harness/tests/template_ledger.rs.
 
@@ -420,6 +420,7 @@ blobs = [
   "81780d50ab16386bc1b13aa87cb1d49a54cfc10b",
 ]
 "AGENTS.md" = [
+  "c53648f2673f552f3157c022aa6893d28adc96cb",
   "7794c3bd49a8c6ff03043a57372538cbb4d47fae",
   "eeb2328143d01561f81ac28a1598932eb61de76b",
   "d6af267324c5c4e8897e3c1eb8180e02066a403e",
@@ -607,6 +608,7 @@ blobs = [
   "a58f8f411c2d232d07f7d27072a1f795d9e6e2ad",
 ]
 "docs/adr/0001-agents-md-points-to-harness-headings.md" = [
+  "4d8d074ef6077073319fb5810c160f29048995ea",
   "2a694662f0236cb41b458a459a11a828882a0bda",
   "05fa4cf548196b993b4dc3dff02072d8719f478b",
   "f3246e80e2459f2c11670909d33db088de00b59d",
@@ -670,6 +672,7 @@ blobs = [
   "1669b7fc8431027849fa3afd57f251a80b21e31e",
 ]
 "docs/harness/overview.md" = [
+  "62be22c3f3d3d9604660fb44e8c580c30d985ea0",
   "f644c8a5731010d0520a7d79e7012ace39c2c7f4",
   "837c6604a9e76975654fdda3eb4864baa38791c5",
   "9cb98f081b6c599226b5e93f61738b538990bdc6",
@@ -809,6 +812,7 @@ blobs = [
   "376617b070dc27557e3ebbf5f4d94119a0f0822f",
 ]
 "AGENTS.md" = [
+  "1493878bc6ff7b4611dd2d32efbaeaceca314eae",
   "bd54a2068d5aba8888b0e8790a899a54791a56b7",
   "55322d62d91e42b1752299741e5cc7e308a75126",
   "b6a5439a02490572e56fd4843558c26b1cb6862c",
@@ -857,6 +861,7 @@ blobs = [
   "5bdd5ffed788cd8193250945b15f80defb7bcb92",
 ]
 "docs/adr/0001-agents-md-points-to-harness-headings.md" = [
+  "46bc5063f2424b8b64b7cd23992fda14408291ad",
   "fe895e2dd8f37cbc51774f81596f39a4cd7f71d3",
   "db180f09062b6d149c1653e7552ff759acaebd3d",
   "ef51934ba8ac606df71c3088a19321cf5d7cd15a",
@@ -876,6 +881,7 @@ blobs = [
   "f65664069d14145f7f2a50c72e42f844c3091dff",
 ]
 "docs/harness/overview.md" = [
+  "e051939db169bcefda6ea93b822c67889d8bfba8",
   "0514c16ed2e7c64c6867684bf9937885aab125ea",
   "a48899667d39f6dceb88d8e31dd60fa012198a4d",
   "2b9addb9ca39b283d8ddefa002e2d95be7962aff",

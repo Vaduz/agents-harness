@@ -39,8 +39,9 @@
   - Renamed or removed headings — after the version upgrade, `docs` of the entry point fails and tells you. Fix the
     links of the table of contents.
   - Added headings — no check notices them. Look at the heading lines under `.agents/harness/docs/` in the staged
-    diff, and add them to the table of contents. The table of contents points to all headings down to the same
-    depth as the coverage of the table of contents for the documents in `docs/`.
+    diff, and add the `#` headings to the table of contents. For the delivered documents the table of contents points
+    to `#` headings only, and `##` and below are not added (the table is read in every session; find `##` and below
+    by opening the document or with `harness doc-search`).
 
 # Rationale and rejected options
 
@@ -71,5 +72,5 @@
 
 - In the commit of a version upgrade, `docs` of the entry point reports 0 problems (all links from AGENTS.md to the
   headings of the delivered documents resolve).
-- The headings added under `.agents/harness/docs/` in the diff of the commit of a version upgrade are in the table
+- The `#` headings added under `.agents/harness/docs/` in the diff of the commit of a version upgrade are in the table
   of contents of AGENTS.md in the same commit.

@@ -13,7 +13,7 @@ use crate::msg;
 
 /// The depth of headings the index must point to (`[docs] index_heading_depth`). 0 reads as the default in the table of
 /// defaults (the number is not written here), and a negative value reads as 0 (no heading).
-pub fn heading_depth(values: &[(String, Value)]) -> usize {
+fn heading_depth(values: &[(String, Value)]) -> usize {
     match config::typed::int(values, "INDEX_HEADING_DEPTH") {
         0 => config::defaults::int("docs", "INDEX_HEADING_DEPTH").max(0) as usize,
         depth => depth.max(0) as usize,
