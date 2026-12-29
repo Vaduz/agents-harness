@@ -1194,6 +1194,8 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //
         //     harness guard-cases
         //
+        // To run it before a commit, add it to [git.pre_commit] steps in the settings.
+        //
         // What it reads:
         // - The 3 tables of .config/agent-harness-cases.toml in the clone. The common rows of the harness are not run.
         //   - [[config]]: expect and command. Rows for rules whose decision depends on the values of [guard].
@@ -1239,7 +1241,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         // What is made to match:
         // - Harness files: content and executable bit become the bundled version. Paths inside delivered .md files are rewritten so that they open in this repository, and compared after the rewrite.
         // - Files delivered before that this version does not deliver: deleted. The list delivered before is in delivered of .agents/harness/harness-pin.toml.
-        // - Copies of seeds that are no longer delivered: deleted if unedited, also in a repository that has no delivered list.
+        // - Copies of seeds that are no longer delivered: deleted if unedited, listed and not deleted if edited. The same in a repository that has no delivered list.
         // - Files in a destination directory that are not on the list: listed, not deleted.
         // - Absolute paths, paths that contain .. and paths inside .git: not deleted.
         // - Symlinks: created again. If a real file is there, or a parent is a symlink, nothing is written and it is listed.
