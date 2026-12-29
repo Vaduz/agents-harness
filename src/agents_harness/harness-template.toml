@@ -258,6 +258,7 @@ blobs = [
   "94c4870e2875112c5a6f964c0dbbc4cbe2d6c2a0",
 ]
 ".agents/skills/function-extraction/SKILL.md" = [
+  "248ba9741ddba5465c937b000d7a2434ee0a1763",
   "cd16f9e68d7d6eeb777ee718a573fc4bb886802f",
   "e373bf8bd58658838d28fccc3d098c1df49c9d3e",
   "ad89f375e19049fe6e91644e5064c866964cc963",
@@ -757,6 +758,7 @@ blobs = [
   "c03789a6b89d91519c5b935718a77db46518e03d",
 ]
 ".agents/skills/function-extraction/SKILL.md" = [
+  "006edb0d064f910b567a47b95af44af008a85151",
   "509009da2af99ce9ad29977ac37b08a4317b811a",
 ]
 ".config/agent-harness-cases.toml" = [

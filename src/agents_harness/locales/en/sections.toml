@@ -1613,36 +1613,36 @@ en_hash = "85c7ef43d79b"
 file = "src/agents_harness/template/.agents/skills/function-extraction/SKILL.md.seed"
 ja = "関数切り出し規約"
 en = "function-extraction-conventions"
-ja_hash = "042e28d49b72"
-en_hash = "e6dece0ad10a"
+ja_hash = "f5e8248fdf0a"
+en_hash = "947cfbbfb2c8"
 
 [[section]]
 file = "src/agents_harness/template/.agents/skills/function-extraction/SKILL.md.seed"
 ja = "切り出し方"
 en = "how-to-extract"
-ja_hash = "e1d40da77748"
-en_hash = "5a5e5df43e2e"
+ja_hash = "bb737e8b6e37"
+en_hash = "50dde72f8e43"
 
 [[section]]
 file = "src/agents_harness/template/.agents/skills/function-extraction/SKILL.md.seed"
 ja = "jsx-を子コンポーネントへ出すとき"
 en = "when-moving-jsx-into-a-child-component"
-ja_hash = "124f00b418e8"
-en_hash = "a65291f42c52"
+ja_hash = "afa5a65da4b7"
+en_hash = "053836e21331"
 
 [[section]]
 file = "src/agents_harness/template/.agents/skills/function-extraction/SKILL.md.seed"
 ja = "やらないこと"
 en = "what-not-to-do"
-ja_hash = "01e03437f28c"
-en_hash = "fd7028ccf58a"
+ja_hash = "58ca05046fed"
+en_hash = "062d61d27223"
 
 [[section]]
 file = "src/agents_harness/template/.agents/skills/function-extraction/SKILL.md.seed"
 ja = "切り出したあと"
 en = "after-extracting"
-ja_hash = "eb34f9c12a0e"
-en_hash = "cf822b7b0e9b"
+ja_hash = "870e213c31a8"
+en_hash = "39a1155bdafd"
 
 [[section]]
 file = "src/agents_harness/template/.gitignore.seed"
