@@ -239,7 +239,7 @@ Worker の担当（どの clone がどの Issue を持ち、今どの段階か�
   - `--record-only <メッセージの id>` は、メッセージを送らない直し方なので、この判断の外に置く。
   - 要約だけの報告（`--summary "…"` だけ）は、今までどおり通す。役割文の PR の形の手順 6 がその形を書いているため。
   - 役割文（Worker の push の形の「報告」の節。訳を含む）と、このリポジトリの skill `fix-issue` の push の形の閉じ方に、コマンドの形を書く。派生リポジトリへ写す seed の `fix-issue` は、Organizer を書くのが PR の形だけで、push の形は Organizer が居ない工程（Issue を自分で閉じる）なので、Organizer へ報告する工程が無く、変えない。
-  - 追記（2026-12-30）: 上の seed についての項目は、この決定の時点の seed の形を書いたものである。seed にも「Organizer が居て担当が push の形」の場合を足し、このリポジトリの skill `fix-issue` との違いはリンクのパスだけにした。Worker の提案を Organizer が承認した。
+  - 追記（2026-12-30）: 上の seed についての項目は、この決定の時点の seed の形を書いたものである。seed にも「Organizer が居て担当が push の形」の場合を足し、このリポジトリの skill `fix-issue` との違いはリンクのパスだけにした。2 つの日本語版がパス以外で違うと、クレートの単体テスト `repository_skills_match_their_seeds` が失敗する。Worker の提案を Organizer が承認した。
   - `tasks accept` は、メッセージだけの報告を受け付ける形に変えない。
 - 理由と却下した案: Issue の最初のやることが、本文の無い報告が空の報告として届いて記録が進む形を変えることで、`tasks report` は、受け入れられない報告（commit していない変更・push していない commit）をすでに断る。
   - 警告だけを出して通す案: 空の報告が Organizer に届いて記録が進む形が残る。却下した。
