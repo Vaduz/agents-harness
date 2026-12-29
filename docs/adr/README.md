@@ -1,11 +1,11 @@
 # ADR — なぜそうしたか
 
 このリポジトリ（agents-harness）自身の決定・却下した案・確認方法を残す場所。置き場をここにした経緯は
-[docs/package.md / このリポジトリ自身の決定の置き場](../package.md#このリポジトリ自身の決定の置き場)にある。
+[docs/decisions/docs-checks.md / ADR の置き場とファイル名と取り下げの語は 1 か所に置く](../decisions/docs-checks.md#adr-の置き場とファイル名と取り下げの語は-1-か所に置く)の追記にある。
 既存の形を変える前に読み、新しい決定をしたら足す。番号は連番で、一度振った番号は再利用しない
 （却下や置き換えのときはステータスに書く）。
 
-ここに入るのは、ADR の形で書いた決定だけ。それより前の決定は docs/package.md の各節と docs/watch-design.md に「決定」として
+ここに入るのは、ADR の形で書いた決定だけ。それより前の決定は docs/decisions/ の記録と docs/watch-design.md に
 書いてあり、ここへは移していない。ハーネスが派生リポジトリへ届ける形とその理由は、ハーネスの文書
 （src/agents_harness/docs/）の主題別の節にある。
 

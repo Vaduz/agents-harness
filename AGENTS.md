@@ -190,17 +190,6 @@ package の名前・ソースの置き場・TypeScript のチェッカー・サ�
 - [GH グループ（GitHub 側の hook）](./docs/doctor.md#gh-グループgithub-側の-hook)
 - [H グループ（ホストのエージェントを起動して確認する項目）](./docs/doctor.md#h-グループホストのエージェントを起動して確認する項目)
 
-## package 化した後の形
-
-ハーネスを package として配る形の設計のうち、この文書に残る節と、その決定の理由
-（→ [docs/package.md](./docs/package.md#package-化した後のハーネスの形)）。
-
-- [package と CLI の名前](./docs/package.md#package-と-cli-の名前)
-- [このリポジトリの配置](./docs/package.md#このリポジトリの配置)
-- [src/ の中の割り当て](./docs/package.md#src-の中の割り当て)
-- [役目を終えるものと形を変えるもの](./docs/package.md#役目を終えるものと形を変えるもの)
-- [このリポジトリ自身の決定の置き場](./docs/package.md#このリポジトリ自身の決定の置き場)
-
 ## watch と sessions の設計
 
 `harness watch`（dashboard）と `harness sessions` がどう動くかと、その理由

@@ -2,8 +2,7 @@
 
 package 化の全体の形・ロードマップ・配置・Rust の実行ファイルの形・CLI の名前についての決定を、話題ごとに並べる。置き場と 1 件の形は
 [docs/development.md / 決定の記録の保存先と 1 件の形式](../development.md#決定の記録の保存先と-1-件の形式)にある。
-今の形の説明は [docs/package.md / package 化した後のハーネスの形](../package.md#package-化した後のハーネスの形)と
-[docs/architecture.md / ハーネスの構造](../architecture.md#ハーネスの構造)にあり、
+今の形の説明は [docs/architecture.md / ハーネスの構造](../architecture.md#ハーネスの構造)にあり、
 この記録は、その形に至った決定と、却下した案を残す。
 
 # ハーネスは package としてバージョンを固定して配り、派生は設定・skill・役割文・配線だけを持つ
@@ -92,7 +91,7 @@ package 化の全体の形・ロードマップ・配置・Rust の実行ファ�
 - 決定: package に入るものはすべて src/agents_harness/ の下に実体として置き、symlink は無くす。ルート直下には、package に含まれない
   もの（.github/・.agents/・tests/・README・このリポジトリ自身の文書と自己検査の設定）だけを置く。このリポジトリの
   mise が読む置き場の道具の宣言は、package の中の実体への symlink 1 本にする。自己検査の設定は .config に置き、のちに
-  .config/agent-harness.toml の docs の節へ統合した。このリポジトリ自身の決定は docs/package.md に置く。ルートの入口は、
+  .config/agent-harness.toml の docs の節へ統合した。このリポジトリ自身の決定は docs/decisions/ に置く（決定の当時は docs/package.md）。ルートの入口は、
   移行期間の転送 1 本だけを残した。core.hooksPath が移す前のどの置き場を指していても、git-hooks と SessionStart が新しい置き場へ
   向け直す。
 - 理由と却下した案: package に入るものと入らないものをルートの一覧で分けると、何が package の中身かが一覧から読める。確認した結果
@@ -104,6 +103,8 @@ package 化の全体の形・ロードマップ・配置・Rust の実行ファ�
   - クラウドの初期化（hooks/session_start_remote.sh）は、package に移したときは `.sh` のまま置いた。移動と
     書き直しを同じ commit の列に混ぜないため。今の本体は `crates/agents-harness/src/hooks/session_start_remote.rs`。クラウドのセッションで mise を入れる形は
     [docs/distribution.md / bootstrap](../distribution.md#bootstrap)。
+- 追記（2026-12-29。docs/package.md から移した実測）:
+  - 道具の宣言の symlink（`.config/mise/conf.d/harness-tools.toml`）を mise 2026.8.10 が越しに読むことを `mise ls --current` で確認した（2026-09-26）。
 
 # 配布は mise 経由にし、派生には sh の bootstrap だけを届ける
 
@@ -416,7 +417,7 @@ package 化の全体の形・ロードマップ・配置・Rust の実行ファ�
   読みを -z に替えたので、ASCII でない名前は引用符付きの形でなくそのままの形になる。TempDir は mode 0700 で作る。作れなければ
   panic する（TMPDIR が書けないときだけ）。
 - 理由と却下した案: 読み手の意味空間で置き場を決める設計（→
-  [docs/package.md / src/ の中の割り当て](../package.md#src-の中の割り当て)）に、runner を合わせた。却下した案（Organizer の判断で、この決定に含めなかったもの）は、
+  [docs/architecture.md / crate の module の配置](../architecture.md#crate-の-module-の配置)）に、runner を合わせた。却下した案（Organizer の判断で、この決定に含めなかったもの）は、
   次のとおり。doctor 独自の runner（timeout が無く、T14 が stderr を evidence に使う）が呼ぶ ls-files の 3 か所は、ふるまいが変わるので
   寄せない（T06 は後で寄せた。下の追記）。バイト列を返す template の git の runner は、process の結果の型が stdout を String で持つので、寄せるにはバイト列バージョンが要り、
   優先度の低い候補として残す。stdio の扱いが違う直接の Command の起動は替えない。統合テストの別 crate の部品は対象外。
@@ -464,7 +465,7 @@ package 化の全体の形・ロードマップ・配置・Rust の実行ファ�
   言語の切り替えは agents の sync の下に移し（読み手が全部 agents のため）、pin の実行ファイル名の定数は、葉の module の data に移して、
   pin と i18n の両方がそこを読む形にする（process は子を起動する意味で、名前の定数の置き場にならないため）。msg! の描画を通る delivery と
   i18n、config と i18n の循環は、1 方向の意味（文面の描画が台帳を読み、台帳と書き換えが訳の置き場の規則を読む）なので、解かずに残す
-  （残る辺と解くのに要る形は docs/package.md の「src/ の中の割り当て」にある）。
+  （残る辺と解くのに要る形は、この下の追記にある）。
 - 理由と却下した案: 共有部品を葉の置き場に出すと、辺の向きが 1 方向になる。確認した結果（2026-10-06）: crates の全 .rs から use の辺（単体
   テストの中を除く）を集め、4 組のうち 3 組は消えたことを辺の集計で示した。残る組は delivery と i18n・config と i18n・agents と cli・
   agents と hooks。却下した案は、delivery と i18n を完全に解くために、i18n が delivery を読まない形（描画側へ台帳の引き方を渡す、
@@ -501,10 +502,15 @@ package 化の全体の形・ロードマップ・配置・Rust の実行ファ�
     - （後続で 1 つにした。→ [セッションの状態は型で持ち、Organizer のセッションを選ぶ規則は 1 つにする](#セッションの状態は型で持ちorganizer-のセッションを選ぶ規則は-1-つにする)）Organizer の選び方 2 通り。1 つ目は clone で選ぶ規則（`crates/agents-harness/src/tasks/core/organizer.rs` の candidates（測った時点の名前。今の置き場は後続の記録）: 渡した clone の中で役割 organizer のもの、無ければその clone のルートで動くもの）で、choose（27・41 行。曖昧なら理由つきで止まる）を `crates/agents-harness/src/message/io/deliver.rs` 30 行と `crates/agents-harness/src/tasks/cli/report.rs` 18 行が使い、candidates の先頭を `crates/agents-harness/src/watch/cli/disk_alert.rs` 150 行・`crates/agents-harness/src/watch/cli/schedule_delivery.rs` 196 行・`crates/agents-harness/src/watch/cli/task_alerts.rs` 207 行が使う（曖昧でも止まらない）。2 つ目は tmux のセッションで選ぶ規則（`crates/agents-harness/src/message/core/target.rs` 126 行の `candidates` の `Query::Organizer`: 役割 organizer で、送り手と同じ tmux セッション）で、`--to organizer` が使う。clone で選ぶ規則と tmux のセッションで選ぶ規則は、答えが食い違い得る。名前の読み 2 通り: `crates/agents-harness/src/launch_flags.rs` 80 行 `organizer_root` と `crates/agents-harness/src/message/io/peers.rs` 87 行 `worker_clone_in`。
     - 「claude と codex」の並び: `crates/agents-harness/src/restart/record.rs` 57 行・`crates/agents-harness/src/restart/start_command.rs` 24 行・`crates/agents-harness/src/workers/add.rs` 36 行・`crates/agents-harness/src/recall/cli/args.rs` 129・208 行（調査の対象に足す）。
     - `crates/agents-harness/src/tasks/io/outbox.rs` が `<id>.task.json` を `message` の送り箱に書き、message 側が読み飛ばすことに頼る（上の組 message と tasks の越える知識）。
-  - 理由が在ってそのままにする: `config` と `i18n`・`delivery` と `i18n`（上の決定のとおり、意味が 1 方向で、直すには `msg!` の描画の経路を変える）。doctor（`agents/doctor/`）が読み手の側に回って多くの module を読む形（`docs/package.md` の「判断に迷ったもの」の例外）。
+  - 理由が在ってそのままにする: `config` と `i18n`・`delivery` と `i18n`（上の決定のとおり、意味が 1 方向で、直すには `msg!` の描画の経路を変える）。doctor（`agents/doctor/`）が読み手の側に回って多くの module を読む形（`docs/architecture.md` の「module の依存の向き」の例外）。
 - 向きの検査: 今の単体テスト（`crates/agents-harness/src/watch/mod.rs`）を、すべての module の `core` が `crate::*::io`・`crate::*::cli` を読まないかを見る形にひろげる案。今の違反は上の 2 本だけなので、2 本を直した後に足せば、緑のまま足せる。循環の組の数を検査にする案は採らない（強連結成分が 30 module あり、今足すと落ちる。数は、script で測り直す記録に留める）。（2026-11-27 足した。下の「module の層の向きは全 module の単体テストが見る」）
 - 理由と却下した案: この Issue では、コードを動かさず、候補を一覧にした。後続の Issue の優先度は、変わりやすい側（セッションの状態の語彙・役割の決め方・生きているセッションの読み）を先に置くのがよい。却下した案は、組の数をそのまま検査に入れる案（今の数が 30 module の塊で、数の増減が設計の良し悪しを表さない）。
 - 出どころ: 2026-11-27。Worker が測り、Organizer のレビュー（コード・注釈・文書を読んだ結果）で足した候補のうち、Worker が自分で確かめたものだけを書いた。確かめていないもの（次の 3 つ）は書いていない: ペインへ打つ操作の module の数、生きているセッションの照合の 6 か所、「配線が読める」の規則の `crates/agents-harness/src/checks/wiring.rs` と `crates/agents-harness/src/agents/sync/merge.rs` の側。
+- 追記（2026-12-29。docs/package.md から移した理由と却下した案）:
+  - 点検は、ほかの意味空間の既定値や判定を読んで確認するのが仕事なので、読まれる側を共有部品に動かさず、点検の側の例外として扱う。
+    共有部品の基準（2 つ以上の意味空間から読まれるもの）に点検の参照を数えると、hook の本体まで共有部品に入る。
+    例外の範囲は guard・hookutil に限らない。
+  - hookutil は hook と点検だけが読むので、この例外により hooks に置く。
 
 # module の層の向きは全 module の単体テストが見る
 
@@ -525,8 +531,7 @@ package 化の全体の形・ロードマップ・配置・Rust の実行ファ�
   mise_pin の正規表現は pin の定数から組む（regex の escape を通して、区切りは変えない）。届けた・退役した置き場の判定の 7 関数は delivery の
   tree へ移す。template の出力は clock の関数を直接呼ぶ。items は Value の method にし、止めない側が止める側の内部を読まない形にする。
   tmp_owners は、tmp-workspace の skill が名指す道具なので skill の下に移す。dev は共有部品の判定表が読み、node_checks は package 側の
-  TypeScript の検査器を起動するので、ディレクトリを足すのは構造の決定になるため、crate 直下に残し、理由を docs/package.md の読み替えの項に
-  書く。hooks.md に、ハーネス自身が決める定数は判定が参照してよい旨の 1 項（と訳）を足す。DB の持ち主の判定を dev_server へ寄せる件は、
+  TypeScript の検査器を起動するので、ディレクトリを足すのは構造の決定になるため、crate 直下に残し、理由をこの記録の追記に書く。hooks.md に、ハーネス自身が決める定数は判定が参照してよい旨の 1 項（と訳）を足す。DB の持ち主の判定を dev_server へ寄せる件は、
   判定から I/O を外す別の決定（guard の記録に在る）で済んだので、この記録では扱わない。
 - 理由と却下した案: guard の判定は固有の値を持たず、そのまま持っていける（→
   [src/agents_harness/docs/hooks.md / 判定は固有の値を持たず、そのまま持っていける](../../src/agents_harness/docs/hooks.md#判定は固有の値を持たずそのまま持っていける)）
@@ -535,6 +540,12 @@ package 化の全体の形・ロードマップ・配置・Rust の実行ファ�
   （2026-10-06）: conf.d への書き込みを deny する行と別のパスを通す行の対が guard の判定表に既にあり、同じ正規表現で回る。残るリテラルは
   単体テストの中とユーザに見える文面だけ。
 - 出どころ: 2026-10-06。Worker が実装し、正規表現を定数から組む案は Organizer が決めた。Organizer が検収した。
+- 追記（2026-12-29。docs/package.md から移した理由）:
+  - `tmp_owners` は、skill に同梱していた道具の移し先なので、読み手の意味空間は skill。
+  - `dev` は config・pin・delivery・githooks・languages の答えを出す隠しの下位コマンドで、読み手は 1 つの意味空間ではなく
+    全部の共有部品の判定表（`tests/lib_*.rs`）。`node_checks` は package 側の TypeScript の検査器（`code`・`deps`）を bun で起動する
+    crate 側の起動係で、移す先の `code/` は crate に無い（検査器は package 側に残る）。1 本のために意味空間の
+    ディレクトリを足すのは構造の決定なので、小さい整理の範囲では採らなかった。
 
 # dashboard は harness の実行ファイルの中で動かし、セッションの読み手は 1 つにする
 
@@ -945,7 +956,7 @@ package 化の全体の形・ロードマップ・配置・Rust の実行ファ�
     呼ぶ側を書き換えずに済ませるために残した形である。
   - 分け方の決め方: doctor の mod.rs・init・guard_cases を分けたときに、親に残すもの・子の名前・単体テストの置き場を、それぞれの作業の中で決めていた。
     共通の規則を名指す文書は無かった。
-- 決定: 次の規則を、docs/development.md の「ファイルとディレクトリは意味空間で分ける（階層的抽象化）」に書く。出どころは別のリポジトリの規則（そのリポジトリの開発の文書の「階層的抽象化」と、その決定の記録）である。
+- 決定: 次の規則を、docs/architecture.md の「ファイルとディレクトリは意味空間で分ける（階層的抽象化）」に書く。出どころは別のリポジトリの規則（そのリポジトリの開発の文書の「階層的抽象化」と、その決定の記録）である。
   - 原則は 1 ファイル 1 意味空間。合図は、意味空間が 2 つ以上あり、かつ 1 度に読み通せない大きさのときだけ分けること。形は `<名前>` と `<名前>/<意味空間>` で、
     親は説明と共通部品だけを持ち、再輸出だけの入口は作らない。上限は、1 関数または 1 型ごとに 1 ファイルまでは分けないこと。
   - 大きさの目安の値の正本は下位コマンド `size` の既定（`crates/agents-harness/src/config/defaults.rs` の `[size]`。このリポジトリの値は
@@ -960,7 +971,7 @@ package 化の全体の形・ロードマップ・配置・Rust の実行ファ�
   - テストだけのファイル（`#[cfg(test)]` を付けた `mod x;` が指すファイルと、その下のディレクトリ）は数えない。
   - Rust への読み替えは docs/development.md に書く。別のリポジトリの規則のうち、親が子を組み立てるときは共有する部品を子へ置き、子から親を参照させない、は採らない。
   - 規則の正本はこのリポジトリの開発の文書だけに置き、派生リポジトリへ届けるハーネスの文書（src/agents_harness/docs/）には入れない。
-  - module の縮尺の決まり（docs/package.md の「src/ の中の割り当て」）は変えない。既にある再輸出は、そのファイルを分けるときに消し、この決定では一斉に直さない。
+  - module の縮尺の決まり（docs/architecture.md の「crate の module の配置」）は変えない。既にある再輸出は、そのファイルを分けるときに消し、この決定では一斉に直さない。
 - 理由と却下した案: 一般には stratified design（SICP の階層的抽象化）と呼ぶ考えで、原則は凝集度（Common Closure Principle）、合図は Parnas の情報隠蔽、形は Ousterhout の deep module、
   上限は Ousterhout の classitis に当たる。ファイルが 2 種類以上を抱えると、似た処理の重複が 1 度に目に入らず、それぞれが中途半端な量のまま育つ。
   - 合図を 2 つそろえる: 行数だけを見ると、意味空間が 1 つの長いファイル（判定表など）まで分けることになる。意味空間の数だけを見ると、小さいファイルまで分けることになる。どちらも読みやすさが下がる。
@@ -983,7 +994,7 @@ package 化の全体の形・ロードマップ・配置・Rust の実行ファ�
   - 1 つのファイルが複数の対象を抱えている: `crates/agents-harness/tests/hook_advisory.rs` は止めない側の 6 つの hook（post-format・session-stop・session-start ほか）を並べ、
     `crates/agents-harness/tests/watch.rs` は `watch` と `sessions` の 2 つの下位コマンドを並べている。どちらも、節の見出しとコメントで対象を読み分けている。
   - 既に分けた見本: `crates/agents-harness/tests/doctor.rs` は項目か項目の群ごとに 33 のファイルへ分けている。このときも、規則は無く、その場で決めた。
-- 決定: 「ファイルとディレクトリは意味空間で分ける（階層的抽象化）」の節に、統合テストの分け方を足す（docs/development.md）。
+- 決定: 「ファイルとディレクトリは意味空間で分ける（階層的抽象化）」の節に、統合テストの分け方を足す（docs/architecture.md）。
   - 合図は、大きさでなくテスト対象の数にする。テスト対象が 1 つなら長くても分けず、2 つ以上なら大きさに関わらず対象ごとに分ける。
   - テスト対象は、テスト関数が確認する src/ の単位。下位コマンド（hook の下位コマンドを含む）はその下位コマンド 1 つ、点検の項目はその項目を実装する src/ の 1 ファイル
     （1 ファイルに入っている項目の組は 1 つの対象）。数える単位はテスト関数で、1 つの関数は分けない。
@@ -1509,7 +1520,7 @@ package 化の全体の形・ロードマップ・配置・Rust の実行ファ�
   - `restart::role`（`ROLES`・`BY_ROLE`・`TARGET_ROLE`）は、`restart` の外の読み手が無い（語は「役割の語は crate 直下の role に 1 か所で書く」の決定で `role` に移った）。`restart::assemble`（読み手は `watch::cli::session_actions` だけ）・再起動の記録（`SessionStart` の hook だけ）・`restart::pinned`（`workers` だけ）・`restart::start_command::launches_agent`（`watch::core::sessions::auto_restart::gates` だけ）・`doc::adr_next::location` の最初の commit の読みは、読み手が 1 つで、動かさない。
   - `workers::panes`（`stop`・`start`・`restart::other::target` が読む）は、list-panes の読みの写しとあわせて別の Issue で扱う。
   - プロセスを読む `watch::io::processes` は `watch` の下に残る。新しい 4 つの module は、これと `watch::io::sessions::codex`・`watch::core::sessions::codex::invocation` を読む（`agent_process` が 1、`own_agent` が 3 か所）。`watch` の側がこの 4 つを読む形ではないので、互いに読む組は増えない。読む部品を `watch` の外へ出すのは別の候補。
-- 理由と却下した案: 2 つ以上の module が読む部品は、読み手の上の層の module に置くより、読み手に共通の置き場に置く（`docs/package.md`「src/ の中の割り当て」）。`restart` の中に置くと、`message`・`stop`・`workers`・`start`・点検・hook が、プロセスやペインの読みのためだけに `restart` を読む組が増える。
+- 理由と却下した案: 2 つ以上の module が読む部品は、読み手の上の層の module に置くより、読み手に共通の置き場に置く（`docs/architecture.md`「crate の module の配置」）。`restart` の中に置くと、`message`・`stop`・`workers`・`start`・点検・hook が、プロセスやペインの読みのためだけに `restart` を読む組が増える。
   - `own_agent` と `pane_caller` を 1 つにする案（却下）: エージェントを見つける手順と、誰が打てるかの判定は別の主題で、前者は `message` も読み、後者は `stop`・`workers`・`restart` が読む。
   - `require_tmux` と `check_server` を `process::tmux` に置く案（却下）: `pin` を読む（`pin` は `process` を読む）ので、`process` と `pin` が互いに読む組になる。`process::tmux` に移したのは、`pin` を読まない問い合わせだけ。
   - `AGENT_ROLE` の読みを `pane_caller` に置く案（却下）: `tmux_server` が `pane_caller` を読み返すか、役割を引数で渡す形になる。`tmux_server` が持つ `current_role` に寄せた（`pane_caller` が `tmux_server` を読む 1 方向のまま）。
@@ -1526,7 +1537,7 @@ package 化の全体の形・ロードマップ・配置・Rust の実行ファ�
   - `clock`（crate 直下。今までどおり 1 ファイル）: マシンを読む部分。システムの時刻・起動からの時間・地方時の書式 `local`・時差の読み `utc_offset_minutes`（`watch::io::terminal` から移した）。`localtime_r` は `libc::localtime_r` の 1 か所の呼び出し（`local_tm`）で、自前の `extern "C"` と `Tm` は消した。`NULL` のときの答え（`local` は秒の数を文字にして返し、`utc_offset_minutes` は 0）、`/ 1_000`、`tm_gmtoff / 60` の 0 へ向かう切り捨ては、今までのまま。
   - `period`（crate 直下）: 期間のフラグの意味。`Period`・`Span`・日付の検査 `date`・日数の検査 `days`・3 つのフラグを 1 つの期間か 1 つの誤りにする `from_flags`・`span_of`。`iso` だけを読む。誤りの文面は持たず、どの誤りかだけを `Conflict` で言う。stats と recall は自分の `msg!`（`stats.*`・`recall.*`）で文面を付ける（英語の文面が 2 つで違うので、1 つの id にすると片方のコマンドの英語が変わる）。
 - 決まり: `core` のファイルは `crate::clock` を読まない（`crates/agents-harness/src/layering.rs` の `MACHINE_ROOTS` に `clock` が入っていて、これが見る。`core` が読んではならない crate 直下の module の一覧は 1 つで、→ [エージェントのプロセスと tmux の部品は crate 直下に置く](#エージェントのプロセスと-tmux-の部品は-crate-直下に置く)）。`core` が読んでよいのは、マシンを読まない `iso` と `period`（と、後で足した `markdown` と `git_status`）。`clock` は、システムの時計とプロセスのタイムゾーンを読むので、`io` と `cli` が読む。`iso` と `period` は `core` と同じ規則（`io`・`cli`・`crate::clock`・プロセスの外に触れる語を読まない）に従い、`core` のディレクトリを持たないので、`crates/agents-harness/src/layering.rs` が名前（`PURE_ROOT_FILES`）で読む。
-- 理由と却下した案: 共有の部品を、2 つ以上の意味空間から読まれるので crate の直下に置く、という既存の決まり（`docs/package.md`「src/ の中の割り当て」）を使った。時刻の換算を `clock` の子（`clock` の下の `iso`）にする案は採らない: `core` の約 27 ファイルが `crate::clock::…` を読む形になり、純粋な読みとマシンの時計の読みが、読み手にも層の向きの試験にも区別できなくなる。`iso` を `clock` から分けると、試験の 1 つの規則（`core` は `crate::clock` を読まない）でその分けが保てる。`localtime_r` の宣言は、`libc` の決定（2026-10-16）が、手で書く構造体の配置は musl と macOS の両方を合わせる誤りの余地が大きいとした側に揃えた。`stats::cli::args::Period` を recall が読む形（recall から stats の `cli` への辺）は、`period` に出して消した。`recall::cli::out::local` は、文字の読みと「読めなければそのまま出す」を自分で持ち、書式は `iso::local_minute` を呼ぶ。
+- 理由と却下した案: 共有の部品を、2 つ以上の意味空間から読まれるので crate の直下に置く、という既存の決まり（`docs/architecture.md`「crate の module の配置」）を使った。時刻の換算を `clock` の子（`clock` の下の `iso`）にする案は採らない: `core` の約 27 ファイルが `crate::clock::…` を読む形になり、純粋な読みとマシンの時計の読みが、読み手にも層の向きの試験にも区別できなくなる。`iso` を `clock` から分けると、試験の 1 つの規則（`core` は `crate::clock` を読まない）でその分けが保てる。`localtime_r` の宣言は、`libc` の決定（2026-10-16）が、手で書く構造体の配置は musl と macOS の両方を合わせる誤りの余地が大きいとした側に揃えた。`stats::cli::args::Period` を recall が読む形（recall から stats の `cli` への辺）は、`period` に出して消した。`recall::cli::out::local` は、文字の読みと「読めなければそのまま出す」を自分で持ち、書式は `iso::local_minute` を呼ぶ。
 - ふるまいは変えない: 換算の結果・時差の読み・フラグの受け方と文面（id と日本語と英語）は今のまま。同じ入力で答えが違った写しは無かった（`DAY_MS` の 4 つは同じ値で、公開の範囲だけが違った。`--days` の検査は stats が `u32` で読んで範囲を見て、recall が `u64` で読んで範囲を見てから `u32` にするので、受ける入力は同じ。ローカルの時刻の書式 2 つの `[..16]` と `.chars().take(16)` は、ASCII の文字列で同じ）。
 - module の数の変化（測り直し。main の f41fcb54 を土台にして、この変更を足した前後）: 58 module・318 組・参照 1244・循環の組 15・強連結成分 31 module から、60 module・327 組・参照 1257・循環の組 13・強連結成分 31 module（`use` だけ）。58 から 60 は `iso` と `period`。`--paths` は、60 module・400 組・参照 1784・循環の組 24・強連結成分 37 module から、62 module・410 組・参照 1799・循環の組 22・強連結成分 37 module。消えた組は `events -> watch` と `schedule -> watch`（どちらも `watch` と互いに読み合う組だったので、循環の組が 2 つ減った）。増えた組は `agents`・`events`・`message`・`recall`・`schedule`・`stats`・`tasks`・`watch`・`period` から `iso`、`recall`・`stats` から `period`（`--paths` ではこれに `layering` から `clock`: `crates/agents-harness/src/layering.rs` の本体の文字列 `"crate::clock"` を数えた）。`iso` と `period` は何も読み返さない（`period` は `iso` だけ）ので、組を増やして循環の組になるものは無い。
 - 確認（2026-12-06）: `harness` の単体テスト・統合テストが全部通る（移した試験は名前を変えず、`clock::tests`・`iso::tests`・`period::tests` に移っただけ）。足した試験: `iso::tests` の `local_minute`（正と負のオフセット・時間で割り切れないオフセット・日の境・エポックより前）と `day_start`、`recall::cli::out` の読めない時刻、`period::tests` の `date`・`days`・`from_flags`。`iso` と `period` を `core` の規則に従わせる試験（`the_pure_root_files_read_nothing_of_the_machine`。時計・ファイル・環境・`io` を読む例が落ち、2 つのファイルと純粋な計算が通る。`period` に `crate::clock` の読みを足すと落ちることを確かめた）。`layering` の判定表に、`core` が `crate::clock` を読む例（落ちる）と、`crate::iso`・名前が `clock` で始まるだけの名前・文字列・コメント・単体テストの中（落ちない）を足した。
@@ -1547,7 +1558,7 @@ package 化の全体の形・ロードマップ・配置・Rust の実行ファ�
   - 使い回す argv の部分（`Basis::ArgvFirst`・`agent_args`・`reused_flags`・`codex_reused_flags`・`reused_from_argv`）は、`restart` だけが使うが、`flags_for` が `reused_from_argv` を呼ぶので、`launch_line` に置いたままにした。切り分けるには `flags_for` の形を変える必要があり、「置き場と `use` だけ」の範囲を超える。後続の候補。
   - `launch::environ()` と `launch::base_env` は環境を読むが、`launch` は `MACHINE_ROOTS` に入っていない（`crates/agents-harness/src/message/core/ids.rs` が `launch::{CLAUDE, CODEX}` の定数を読むため）。記録だけで、直さない。
   - `AGENTS` の並び `["claude", "codex"]` の写しは、前の決定（エージェントのプロセスと tmux の部品）と同じ理由で触らない。
-- 理由と却下した案: 2 つ以上の module が読む部品は、読み手に共通の置き場に置く（`docs/package.md`「src/ の中の割り当て」）。
+- 理由と却下した案: 2 つ以上の module が読む部品は、読み手に共通の置き場に置く（`docs/architecture.md`「crate の module の配置」）。
   - `launch/` の子（`launch::line`・`launch::flags`）にする案（却下）: 層の向きの試験は、`crate::` の後ろの最初の名前だけを見る（`paths_after`）。`launch` の下に置くと、`core` が `use crate::launch;` と書いて `launch::flags::…` を呼んでも `crate::` の path でないので見えない。`launch` 自身は、`crates/agents-harness/src/message/core/ids.rs` が定数を読むので一覧に入れられない。crate 直下の名前なら、`use` の行で見える。
   - 使い回す argv の部分を `restart` に残す案（却下）: 上のとおり `flags_for` が呼ぶ。
   - `process::git` に `origin_url`・`prepare` を置く案（却下）: 上のとおり。
@@ -1564,7 +1575,7 @@ package 化の全体の形・ロードマップ・配置・Rust の実行ファ�
   - `clone_place`（crate 直下。マシンを読む）: `Here`・`here`・`here_of`（`tasks::io::here` から）。隣の clone の `origin`（`process::git`）・隣の clone の設定の `[launch] max_workers`・配置のファイル・親のディレクトリの一覧を読む。層の向きの試験の `MACHINE_ROOTS` に足した（`core` は読まず、答えを引数で受け取る）。名前を `here` にしなかったのは、`here` が局所の変数名として広く使われ、依存を数える script が module でない名前として外す語だから。
   - `tasks::core::forms`（`tasks::core::place` を名前を変えた）: `parse_issue`・`one_line`。コマンドが受ける値の形で、担当の知識として `tasks` に残す。
 - 残した所（後続の候補）: `clone_place` は `start::layout::{layout_rel, worker_numbers}`（隣の clone の古い配置の読み）を読む。前は `tasks` から `start` への読みだった辺が、`clone_place` から `start` への辺に替わっただけで、この決定では直さない（直した記録は「配置のパスと Worker の番号の読みは crate 直下に置く」）。
-- 理由と却下した案: 2 つ以上の意味空間が読む部品は crate の直下に置く（`docs/package.md`「src/ の中の割り当て」）。
+- 理由と却下した案: 2 つ以上の意味空間が読む部品は crate の直下に置く（`docs/architecture.md`「crate の module の配置」）。
   - 全部を `worker_clone` に入れる案（却下）: git・設定・ディレクトリの一覧を読む部分が入ると、`worker_clone` がマシンを読む module になり、`Place` を読む `tmp_clean::core` が層の向きの試験に落ちる。純粋な部分とマシンを読む部分は、層の向きの規則が分ける。
   - `comparable` を `clone_place` に入れる案（却下）: 純粋な URL の形で、マシンを読む module に入れると純粋な読み手が読めなくなる。
 - 測った数（`use` だけ、`--paths`、`--macros`、両方の順。前は main f7dd1489、後はこの変更）: 69 module・378 組・参照 1304・互いに読む組 9 から 70・393・1312・8。71・463・1846・18 から 72・479・1859・18。70・410・1784・11 から 71・425・1792・10。両方を付けた形は、71・493・2359・21 から 72・509・2372・21。増えた module は `clone_place` の 1 つ。`tasks` を読む module は、`use` だけで 11 module・48 参照から 9 module・27 参照になり、`phases`・`schedule` は `tasks` を読まなくなった。
@@ -1658,12 +1669,12 @@ package 化の全体の形・ロードマップ・配置・Rust の実行ファ�
 
 # 配置のパスと Worker の番号の読みは crate 直下に置く
 
-- 症状（実測、main 2e9c01ca。`git grep -n 'start::layout'` で数えた）: `harness start` の配置（tmuxp の設定）を読む部品が `crates/agents-harness/src/start/layout.rs` にあり、`start` の外の 2 つの module が `start` を経て読んでいた。`crates/agents-harness/src/clone_place.rs` は配置のパス（`layout_rel`）と、配置が名指す Worker の番号（`worker_numbers`。`${AGENT_REPO_ROOT}<番号>` を数える）を読み、`crates/agents-harness/src/agents/sync/next.rs` は自前の配置のパス（`OWN_REL`）を読む。配置のパスと Worker の番号は `start` だけの知識ではなく、clone の並びと sync も読むので、2 つ以上の意味空間が読む部品は crate 直下に置く規則（`docs/package.md`「src/ の中の割り当て」）と合わなかった。
+- 症状（実測、main 2e9c01ca。`git grep -n 'start::layout'` で数えた）: `harness start` の配置（tmuxp の設定）を読む部品が `crates/agents-harness/src/start/layout.rs` にあり、`start` の外の 2 つの module が `start` を経て読んでいた。`crates/agents-harness/src/clone_place.rs` は配置のパス（`layout_rel`）と、配置が名指す Worker の番号（`worker_numbers`。`${AGENT_REPO_ROOT}<番号>` を数える）を読み、`crates/agents-harness/src/agents/sync/next.rs` は自前の配置のパス（`OWN_REL`）を読む。配置のパスと Worker の番号は `start` だけの知識ではなく、clone の並びと sync も読むので、2 つ以上の意味空間が読む部品は crate 直下に置く規則（`docs/architecture.md`「crate の module の配置」）と合わなかった。
 - 決定（ふるまいと文面と message の id は変えない。置き場と `use` だけ。移したコードは、可視性・`use`・doc comment の path を除いて 1 行ずつ同じ）:
   - `launch_layout`（crate 直下。マシンを読む）: `OWN_REL`・`layout_rel`・`WORKER_REF`・`worker_refs`・`worker_numbers`。`layout_rel` が `is_file` でファイルシステムを読むので、層の向きの試験の `MACHINE_ROOTS` に挙げる。`worker_numbers` は文面だけで決まる純粋な関数のまま。数える `${AGENT_REPO_ROOT}` を埋めるのは `launch::expand`、`layout_rel` が呼ぶのは `launch::harness_dir` なので、`launch` の隣に置く。
   - `start::layout` に残す: `session_name`・`panes`・`read_layout` など、`harness start` だけが使う読み（ペインと window と session の名前、UTF-8 の検査）。
   - 読み手は、`clone_place`・`agents::sync::next`・`start`（`crates/agents-harness/src/start.rs`・`crates/agents-harness/src/start/clones.rs`・`crates/agents-harness/src/start/layout.rs`）が `launch_layout` を読む。`start` の外で `start::layout` を読むものは無くなった。
-- 理由と却下した案: 2 つ以上の意味空間が読む部品は crate の直下に置く（`docs/package.md`「src/ の中の割り当て」）。
+- 理由と却下した案: 2 つ以上の意味空間が読む部品は crate の直下に置く（`docs/architecture.md`「crate の module の配置」）。
   - `launch` に足す案（却下）: `launch` は、エージェントの引数を組む形・値の展開・advisor の規則という、起動のしかたが変わるときに一緒に変わる 3 つを持つ。配置のパスと番号の読みは、配置の書き方が変わるときに変わるので別の主題で、`launch_flags`・`launch_line` を `launch` から分けたのと同じ理由で分ける。
   - `start` に残して理由を書く案（却下）: `clone_place` と `agents::sync` の 2 つが `start` の中の部品を読む形は、前に `tasks` から `start` への辺を `clone_place` から `start` への辺へ移しただけの形と同じで、解消にならない。
 - 測った数（`use` だけ、`--paths` の順。数え方は「module の間の依存は、数え方を決めて測り直し、後続の候補に分ける」の `use` だけと `--paths` で、script は残していない。前は main 2e9c01ca）: 73 module・406 辺・399 組・互いに読む組 7 から 74 module・409 辺・402 組・互いに読む組 7。75 module・495 辺・477 組・互いに読む組 18 から 76 module・498 辺・481 組・互いに読む組 17。消えた辺は `agents` から `start`・`clone_place` から `start`、足した辺は `agents`・`clone_place`・`start` から `launch_layout`、`launch_layout` から `launch`・`pytext`。互いに読む組は増えない（`launch`・`pytext` は `launch_layout` を読まない）。

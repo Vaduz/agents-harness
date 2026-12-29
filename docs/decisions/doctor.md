@@ -23,7 +23,7 @@
 - 理由と却下した案: clone の形を 1 回見分けてから項目が分岐する形にした。写しの形の判定を同時に直すと移行の途中の clone の判定が動くので、
   写しの形の判定は変えず、直す前後の出力を項目・3 つの欄・直し方・evidence の全部で比べ、違いが 0 であることを 3 つの写しの形の clone で確認した。
   Issue に却下した案として書かれているのは、T13 を最新の tag と比べる形だけで、最新の tag との比べはネットワークが要るので既定では見ない
-  （[docs/package.md / 役目を終えるものと形を変えるもの](../package.md#役目を終えるものと形を変えるもの)の T13 の項）。
+  （[docs/doctor.md / T グループ（ハーネス自身の整合）](../doctor.md#t-グループハーネス自身の整合)）。
 - 出どころ: 2026-09-27。Worker が実装し、C09 と C10 を固定したバージョンの環境を通して起動する変更は Organizer が範囲に入れた。
 
 # 判定表が届かない clone では判定表を回さず、検査器の結果と届けた一覧で決める
@@ -233,6 +233,8 @@
   却下した案は、unknown のままにする形。確認して期待と違ったものを unknown にすると、止める値で名指せないため採らない。向けない事情の clone（provider・ほかの hook）を unknown に分ける案は、Worker が
   判断を求め、同じ fail にして案内に理由を出す形に決まった。派生リポジトリの doctor の結果は unknown から fail に変わる。init した clone と CI は hook を直接書くので変わらない。
 - 出どころ: 2026-10-04。Worker が案を出し、Organizer が判断・検収した。
+- 追記（2026-12-29。docs/package.md から移した理由）:
+  - 連結で起動するのは追跡する hook ではなく bootstrap にする。C12 は hook が検査を起動するかを bootstrap のパスで見る。
 
 # hook が回る clone では steps が空でも C12 は何も回らないと案内しない
 
@@ -243,9 +245,14 @@
   installed が pass・invocation が unknown にする。案内と evidence の注記から「何も回らない」を外し、steps が空でも配線の読み取りの工程は回ること、この clone 自身の検査は
   steps に書くと回ること（ハーネスの形の clone では、ハーネスの自己検査を起動しないことも）を書く。
 - 理由と却下した案: invocation は動かして期待どおりかを見る欄なので、実際に回した結果を見ない限り unknown のまま。runner を直して invocation を pass にする案は採らない
-  （[docs/package.md / 役目を終えるものと形を変えるもの](../package.md#役目を終えるものと形を変えるもの)の C12 の項に記録）。steps が空でも commit 前の検査の計画を JSON で返す形にする
+  （理由はこの下の追記にある）。steps が空でも commit 前の検査の計画を JSON で返す形にする
   案は、要るなら別に起動する。
 - 出どころ: 2026-10-04。前項の実装の Worker の指摘を元に、Organizer が割り当て、検収した。
+- 追記（2026-12-29。docs/package.md から移した理由と却下した案）:
+  - hook の在りかと実行権限と起動する先は doctor が確認しているので、configured と installed に unknown は当たらない。
+    invocation は計画（`check pre-commit --plan --json`）を照合する欄で、`steps` が空のとき runner は JSON の計画を返さない
+    ので確認できない。`steps` を埋めれば確認できるので、設定が空の側の unknown に当たる。
+    `steps` が空でも計画を JSON で返す形に runner を直して invocation を pass にする案は、この時は採らなかった（要るなら別の Issue にする）。
 
 # GH-token の項目で CI の MISE_GITHUB_TOKEN の渡し方を見る
 - 後の決定が変えた点: job の token が渡る形は fail ではなく pass になった。token の無い GitHub の用意した runner は fail のままで、理由が匿名の上限に替わった。（→ [GH-token は job の token が渡る工程を pass にし、GitHub の用意した runner の token 無しは fail のままにする](#gh-token-は-job-の-token-が渡る工程を-pass-にしgithub-の用意した-runner-の-token-無しは-fail-のままにする)）
@@ -299,6 +306,11 @@
   採らない。確認した部分（detect job・level・dependabot）が値から見えなくなるため。派生リポジトリでは、audit_runner を埋めて照合が通る clone の GH が pass から unknown に変わる
   （fail の件数と終了コードは変わらない）。
 - 出どころ: 2026-10-04。GH-token の設計案の末尾の観察を元に、Worker が整理し、Organizer が検収した。
+- 追記（2026-12-29。docs/package.md から移した理由と事実）:
+  - GH の invocation は回す必要のある検査なので n/a にはしない。機能の登録簿の feature "github" も、動作の確認を手作業
+    （`gh run list`）としている。
+  - 配る設定の雛形・このリポジトリの設定の全行コメント・crates/agents-harness/src/config/defaults.rs の注釈にあった
+    「空なら監査の workflow を置かない」も、`audit_runner` は doctor の照合にだけ使うという意味に直した。
 
 # bootstrap が無い clone では hook を起動せず T10 の 1 件に数える
 
@@ -1424,7 +1436,7 @@
     2 つの一覧を、配る 2 つの JSON の PreToolUse の matcher に結ぶ試験にした。
   - C32 は写しではない（`languages::linters::LINTERS` と `lint::probe` を読む）。C07 の段階の名前は定義を読んでいる。
   - ふるまいは変えない。`harness doctor` の項目の id・状態・文面は、変更の前後で同じ。
-- 理由と却下した案: doctor が多くの module を読むことは、記録した例外（docs/package.md）で、読むことで依存の辺が足りる所は、辺が増えても循環の組を増やさない（`agents` から `configure` への辺は 1 方向）。
+- 理由と却下した案: doctor が多くの module を読むことは、記録した例外（docs/architecture.md の「module の依存の向き」）で、読むことで依存の辺が足りる所は、辺が増えても循環の組を増やさない（`agents` から `configure` への辺は 1 方向）。
   却下した案: C06 のために `crates/agents-harness/src/hooks/guard/pipeline.rs` に正規表現を作る関数を足して読む案は、guard の側を doctor のために広げることになるので採らない。
   C04 の matcher を実行時に配る配線から読む案は、clone の配線との比較にならないので採らない。`crates/agents-harness/src/configure/mod.rs` に `pub(crate) use` で出し直す案は、名前を出し直さない決まりに合わないので採らない。
 - 出どころ: 2026-12-05。コード全体の検査での指摘を Organizer が確認し、方針（C06 は試験で結ぶ、C13 の `lanes` も範囲に入れる）を Organizer が決めた。実装は Worker 5。
