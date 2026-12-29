@@ -426,7 +426,8 @@ key.
 - Rules: there are 2 kinds. The source of the rule names and forms is crates/agents-harness/src/checks/keys/rules.rs
   of agents-harness.
   - The forms that services give their keys (a private key block, and keys of AWS, GitHub, Anthropic, OpenAI, Slack,
-    Google and Stripe).
+    Google and Stripe). For a private key, it looks for a line that ends with the header, or a line where the header
+    is followed by an escaped newline and base64.
   - `named-value`: a line that gives a value of 16 or more characters with letters and digits to a name that ends in
     secret, token, password, api_key, access_key, private_key or the like. It reads the forms of JSON, `NAME=value`,
     YAML and code.
@@ -436,8 +437,15 @@ key.
   `example`, `dummy`, `changeme`, `your_`, `xxxx` or the like, and values that hold their own name of 10 or more
   letters (`private_key: PKCS8PrivateKeyTypes`). A name that does not end in a word such as secret
   (`secretName`, `password_hash`, `api_key_env`) passes too.
-- What it does not see: keys of an unknown form, values shorter than 16 characters, values without a digit, and
-  values that hold a space.
+- What it does not see: these values pass.
+  - Keys of an unknown form.
+  - In the assignments that `named-value` reads, values shorter than 16 characters, values without a digit, and values
+    that hold a space.
+  - In the same assignments, values that hold `<>{}()` or `://` (a password written in a URL included), and values that
+    start with `/`, `$` or `%` (a base64 secret can start with `/`).
+  - A name and a value on separate lines (such as `name:` and `value:` in a manifest), and `Authorization: Bearer …`.
+- Clones and commits it does not run in: `git commit --no-verify`, a clone where the hook is not wired, and a hook of a
+  `[git.pre_commit] provider` that does not call `check pre-commit`.
 - Operations it does not run in: the commits that git makes without starting `pre-commit` are not checked. Measured
   with git 2.43.0, these are a `merge`, `cherry-pick` or `rebase` without a conflict, `revert`, `am`, and
   `rebase --continue` after a conflict. `commit`, `commit --amend`, the commit that concludes a merge with a conflict

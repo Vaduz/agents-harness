@@ -133,7 +133,7 @@
 # 知らない形の鍵は通る。また、git の cherry-pick・revert・rebase などが作る commit では回らない。
 # key_check = true
 # 鍵でない行の例外（注釈を書けないファイル用。行に書けるなら `harness:allow-key <規則>: <理由>` を行に書く）。
-# 理由を書かないと効かない。commit に入る設定ファイルの値を読む。
+# 理由の無い項目や、commit に無い path の項目が在ると、commit を停止する。commit に入る設定ファイルの値を読む。
 # 1 件の形は { path = "tests/data/env.json", rule = "named-value", reason = "テストの固定の値" }。
 # key_check_allow = []
 

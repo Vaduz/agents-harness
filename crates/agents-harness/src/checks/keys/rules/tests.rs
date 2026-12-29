@@ -145,3 +145,27 @@ fn the_range_of_a_hit_is_the_value() {
     let line = format!("API_KEY={value}");
     assert_eq!(find(&line), [(NAMED_VALUE, 8..line.len())]);
 }
+
+// How `env`, a dotenv file, a YAML block and a log of JSON hold a key of several lines.
+#[test]
+fn a_private_key_header_stops_where_a_key_begins() {
+    let dashes = "-----";
+    let header = format!("{dashes}BEGIN RSA PRIVATE KEY{dashes}");
+    for line in [
+        format!("PRIVATE_KEY={header}"),
+        format!("KEY=\"{header}"),
+        format!("key: |- {header}"),
+        format!("pem = \"\"\"{header}"),
+        format!("\"env\": \"{header}\\\\n{}\"", random(32)),
+        format!("\"env\": \"{header}\\\\r\\\\n{}\"", random(32)),
+    ] {
+        assert_eq!(rules_of(&line), [PRIVATE_KEY], "{line}");
+    }
+    for line in [
+        format!("const HEADER: &str = \"{header}\";"),
+        format!("if line == \"{header}\" {{"),
+        format!("the line `{header}` starts a key"),
+    ] {
+        assert!(rules_of(&line).is_empty(), "{line}");
+    }
+}

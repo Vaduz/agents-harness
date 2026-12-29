@@ -346,8 +346,8 @@ en_hash = "393e61d6be50"
 file = "src/agents_harness/docs/checks.md"
 ja = "commit-前の検査は言語を知らない"
 en = "the-checks-before-a-commit-do-not-know-languages"
-ja_hash = "149500c5514e"
-en_hash = "206779d029df"
+ja_hash = "4ec25b3b7ad5"
+en_hash = "b7ba0515a986"
 
 [[section]]
 file = "src/agents_harness/docs/checks.md"
@@ -1207,8 +1207,8 @@ en_hash = "72bcbea07bc6"
 file = "src/agents_harness/template/.config/agent-harness.toml.seed"
 ja = ""
 en = ""
-ja_hash = "8ce1809b9c53"
-en_hash = "c60d0b59c973"
+ja_hash = "203b32326523"
+en_hash = "ce8c79cd4404"
 
 [[section]]
 file = "src/agents_harness/template/.config/eslint.config.mjs.seed"

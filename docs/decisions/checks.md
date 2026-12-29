@@ -430,6 +430,7 @@ commit 前に回す検査の runner と、ハーネス自身の検査（`check -
   - 例外は、行に書く `harness:allow-key <規則>: <理由>` と、`[git.pre_commit] key_check_allow` の `{ path, rule, reason }` の 2 つ。後者は commit に入る設定ファイルから読む。使えない項目と、commit の中身に無い path の項目は、工程を失敗にする。
   - `[git.pre_commit] key_check` の既定は true。設定を書かない限りふるまいが変わらないという決まりの例外にする。`enabled = false` は、この工程も止める。
   - `pre-push` では確認しない。
+- binary も読む理由: 出力をそのまま保存したログは NUL を含むことがあり、内容の判定で binary になる。「公開しない名前とアドレス」の記録が `--text` を却下したのは、push が履歴の全部の binary を一度に読むためで、この工程が読むのは 1 つの commit の差分だけである。
 - 理由と却下した案:
   - 既存の道具（gitleaks など）を使う案: 先に導入が要る道具は、全部の commit を確認できない。導入していないマシンと、mise の無いマシンでは何も確認しない。gitleaks 8.30.1 は、22 MB の実行ファイルで、このリポジトリの追跡済みのファイルに 0 件、作り物の 14 個の値を全部見つけた（2026-12-29 の測定）。
   - 配る `pre-commit` の hook に足す案: `[git.pre_commit] provider` の道具が `check pre-commit` を呼ぶリポジトリで回らない。
@@ -439,10 +440,11 @@ commit 前に回す検査の runner と、ハーネス自身の検査（`check -
   - 足す行だけを読む代わりに全部の内容を読む案: 前から在る値で、無関係な commit が停止する。値を消す commit も停止する。
 - 測定（2026-12-29・git 2.43.0）:
   - `named-value` の当たり方を、このマシンに在る公開のコードで測った（どれも全部の行を 1 つの commit で足す形）。
-    - cargo の registry の crate の source（9236 ファイル・約 505 万行）: `private-key` が 15 件（全部テスト用の鍵）。`named-value` は、直す前は 1 件（`generate_private_key: x25519_generate_private_key`）で、直した後は 0 件。
+    - cargo の registry の crate の source（9236 ファイル・約 505 万行）: `private-key` が 20 件（全部テスト用の鍵）。`named-value` は、直す前は 1 件（`generate_private_key: x25519_generate_private_key`）で、直した後は 0 件。
     - npm の同梱の package（2020 ファイル・約 43 万行）: `named-value` が 1 件（README の例の password）。
-    - Python の dist-packages（10696 ファイル・約 170 万行）: `private-key` 15・`google-api-key` 10・`aws-access-key` 1・`named-value` 72。`named-value` の内訳は、動画の取得の道具に書き込まれた client の鍵 49、OAuth の library の例とテストの token 11、`.pyc` の行 12。
+    - Python の dist-packages（10696 ファイル・約 170 万行）: `private-key` 90・`google-api-key` 10・`aws-access-key` 1・`named-value` 72。`private-key` の内訳は、テスト用の鍵 45、それを compile した `.pyc` の行 44、library の source に書かれた鍵の例 1。`named-value` の内訳は、動画の取得の道具に書き込まれた client の鍵 49、OAuth の library の例とテストの token 11、`.pyc` の行 12。
   - 直した内容: 値が、自分の名前（10 文字以上）を含むときは通す（`private_key: PKCS8PrivateKeyTypes` のような型の名前と、関数の名前）。
+  - 100 MB の乱数の binary を足す commit は 1.2 秒・290 MB、書き換える commit は 1.9 秒・560 MB で、偶然の一致は 0 件（工程は `git diff --text` の出力を一度に持つ）。
   - このリポジトリの追跡済みのファイル（1417 ファイル）: 当たりは 2 行（テストの作り物の値と、guard の抜け道の語）で、行の例外を書いた後は 0 件。
   - 時間: 小さい commit で工程は約 0.03 秒。34 万行を足す commit で約 0.3 秒。505 万行で 2.8 秒。
   - `pre-commit` が起動する操作は、`commit`・`commit --amend`・衝突を解いた merge を終える commit・`cherry-pick --continue`。起動しないのは、衝突の無い `merge`・`cherry-pick`・`rebase`、`revert`、`am`、衝突を解いた後の `rebase --continue`。

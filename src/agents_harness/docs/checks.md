@@ -349,14 +349,22 @@ runner が自分で持つ工程は 2 つある。どちらも lane より先に�
 - 読むもの — commit に入る中身（index）の足す行。消す行と、前から在る行は読まない。`tmp/` のファイルを `git add -f` したものも、
   文書だけの commit も読む。NUL を含むログと、属性で binary とされたファイルも読む。
 - 規則 — 2 種類ある。規則の名前と形の正本は agents-harness の crates/agents-harness/src/checks/keys/rules.rs。
-  - サービスが鍵に付ける形（秘密鍵のブロック、AWS・GitHub・Anthropic・OpenAI・Slack・Google・Stripe の鍵）。
+  - サービスが鍵に付ける形（秘密鍵のブロック、AWS・GitHub・Anthropic・OpenAI・Slack・Google・Stripe の鍵）。秘密鍵は、
+    見出しが行の末尾に在るか、エスケープした改行と base64 が続く行を見る。
   - `named-value`: 名前が secret・token・password・api_key・access_key・private_key などで終わる代入に、16 文字以上で
     英字と数字を含む値を書いた行。JSON・`NAME=value`・YAML・コードの形を見る。
 - `named-value` が通すもの — `$` で始まる参照（`${{ secrets.X }}` など）、`process.env.X` のような field の参照、関数の呼び出し、
   URL、ファイルのパス、環境変数の名前（大文字と `_`）、単語を `-`・`_`・`.` でつないだ名前、`sha256-`・`sha512-` で始まる hash、
   `example`・`dummy`・`changeme`・`your_`・`xxxx` などを含む仮の値、10 文字以上の自分の名前を含む値（`private_key: PKCS8PrivateKeyTypes`）。名前が secret などの語で終わらないもの
   （`secretName`・`password_hash`・`api_key_env`）も通る。
-- 見ないもの — 形を知らない鍵。16 文字より短い値、数字の無い値、空白を含む値。
+- 見ないもの — 次の値は通る。
+  - 形を知らない鍵。
+  - `named-value` が見る代入のうち、16 文字より短い値、数字の無い値、空白を含む値。
+  - `named-value` が見る代入のうち、`<>{}()` か `://` を含む値（URL に書いた password を含む）と、`/`・`$`・`%` で始まる値
+    （base64 の秘密は `/` で始まることがある）。
+  - 名前と値が別の行に在る形（manifest の `name:` と `value:` など）と、`Authorization: Bearer …`。
+- 回らない clone と commit — `git commit --no-verify`、hook を配線していない clone、`check pre-commit` を呼ばない
+  `[git.pre_commit] provider` の hook。
 - 回らない操作 — git が `pre-commit` を起動しない操作が作る commit は確認しない。git 2.43.0 で測ったのは、衝突の無い
   `merge`・`cherry-pick`・`rebase`、`revert`、`am`、衝突を解いた後の `rebase --continue`。`commit`・`commit --amend`・
   衝突を解いた merge を終える commit・`cherry-pick --continue` は確認する。`pre-push` の hook も確認しない。

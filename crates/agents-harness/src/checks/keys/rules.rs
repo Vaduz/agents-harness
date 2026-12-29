@@ -45,12 +45,11 @@ static SHAPE_PATTERNS: LazyLock<Vec<(&str, Regex)>> = LazyLock::new(|| {
         .collect()
 });
 
-/// The header of a private key with its body: alone on its line, or followed by an escaped newline and base64 (a
-/// dump). A header that code only names, such as a constant of a parser, is not a key.
+/// The header of a private key where a key begins: the last thing on its line (a PEM file, `NAME=` of a dumped
+/// environment, a multi-line string), or followed by an escaped newline and base64 (a log of JSON, escaped once or
+/// more). A header that code only names, such as a constant of a parser, is not a key.
 static KEY_HEADER: LazyLock<Regex> = LazyLock::new(|| {
-    compiled(
-        r"^\s*-----BEGIN [A-Z ]*PRIVATE KEY(?: BLOCK)?-----\s*$|-----BEGIN [A-Z ]*PRIVATE KEY(?: BLOCK)?-----(?:\\r)?\\n[A-Za-z0-9+/]{16,}",
-    )
+    compiled(r"-----BEGIN [A-Z ]*PRIVATE KEY(?: BLOCK)?-----(?:\s*$|(?:\\+r)?\\+n[A-Za-z0-9+/]{16,})")
 });
 
 /// `name = value` in the forms of JSON (escaped too), `NAME=value`, YAML and code, with an optional type between.

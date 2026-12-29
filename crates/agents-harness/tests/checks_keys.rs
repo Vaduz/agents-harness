@@ -320,3 +320,27 @@ fn an_initialised_clone_stops_the_commit_and_passes_once_the_value_is_gone() {
     let done = commit();
     assert!(done.status.success(), "{}", said(&done));
 }
+
+// The loader of the settings warns about what it cannot read. None of it may quote the file.
+#[test]
+fn broken_settings_print_no_value() {
+    let scratch = Scratch::new("keys-settings");
+    for (name, settings) in [
+        ("toml", format!("[git.pre_commit]\napi_key = {}\n", value())),
+        ("unclosed", format!("[git.pre_commit]\napi_key = \"{}\n", value())),
+        ("bool", format!("[git.pre_commit]\nkey_check = \"{}\"\n", value())),
+        ("list", format!("[git.pre_commit]\nkey_check_allow = \"{}\"\n", value())),
+        (
+            "entry",
+            format!("[git.pre_commit]\nkey_check_allow = [\"{}\"]\n", value()),
+        ),
+    ] {
+        let repo = fixture(&scratch, name, PLAIN);
+        add(&repo, CONFIG, &settings);
+        for args in [&[][..], &["--json"][..], &["--plan"][..]] {
+            let out = said(&run_env(&repo, args, &[]));
+            assert!(!out.contains(&value()), "{name}: {out}");
+        }
+        assert!(!logs(&repo.join("log")).contains(&value()), "{name}");
+    }
+}

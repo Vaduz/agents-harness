@@ -135,7 +135,8 @@
 # the commits that git cherry-pick, revert, rebase and the like make.
 # key_check = true
 # Exceptions for lines that are not keys (for files that cannot hold a comment; where a line can, write
-# `harness:allow-key <rule>: <reason>` on it). An entry without a reason has no effect. The value of the settings
+# `harness:allow-key <rule>: <reason>` on it). An entry without a reason, or with a path
+# that the commit does not have, stops the commit. The value of the settings
 # file that goes into the commit is read.
 # One entry is { path = "tests/data/env.json", rule = "named-value", reason = "fixed values of a test" }.
 # key_check_allow = []
