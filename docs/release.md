@@ -9,14 +9,16 @@
 
 1. [バージョンと tag](#バージョンと-tag) の決まりに沿って、バージョンを決める。
 2. 公開するバージョンがアセットの形・target・導入の経路を変えるときは、先に [テスト用の Release](#テスト用の-release) で確認する。
-3. [公開する](#公開する) の手順 1 から 7 を行う。手順 2 の中で [tag の前のチェック](#tag-の前のチェック) を行う。
+3. [公開する](#公開する) の手順 1 から 7 を行う。手順 2 の中で [tag の前のチェック](#tag-の前のチェック) を行う。その中の
+   [workflow の action の SHA を確認する](#workflow-の-action-の-sha-を確認する) だけは、手順 1 の前に行う。
 4. [公開の後](#公開の後) の手順 8 を行う。
 
 どこかで不具合が見つかったら、次のステップへ進まず、[不具合があったとき](#不具合があったとき) に従う。
 
 ユーザの確認が要るのは、次の操作である。
 
-- バージョンの tag の作成と push（[ユーザに確認する](#ユーザに確認する)）。
+- Release の公開。テスト用の Release も含めて、毎回承認を得る（[ユーザの承認を得る](#ユーザの承認を得る)、
+  [テスト用の Release の公開の承認を得る](#テスト用の-release-の公開の承認を得る)）。
 - GitHub Actions の workflow の手動起動（`gh workflow run`）。
 - 不具合のある公開済みの Release の削除（[テスト用の Release を消す](#テスト用の-release-を消す) は、確認なしで行う）。
 
@@ -73,7 +75,7 @@ prerelease の識別子が付かない名前（`v1.0.0` など）の Release に
 
 # tag の前のチェック
 
-[手順 2](#手順-2-tag-を作って-push-する) の中で、tag を作る commit について、次の順に行う。別の環境でテストを実行する CI は無いので
+[手順 2](#手順-2-tag-を作って-push-する) の中で、tag を作る commit について、次の順に行う。最初の SHA の確認だけは、手順 1 の前に行う。別の環境でテストを実行する CI は無いので
 （→ [CI](#ci)）、ここが公開の前の最後の確認になる。1 つでも合わないときは、tag を作らない。
 直して tag を作る commit が変わったら、[派生リポジトリの形で確認する](#派生リポジトリの形で確認する) からやり直す。
 
@@ -81,7 +83,7 @@ prerelease の識別子が付かない名前（`v1.0.0` など）の Release に
 
 配布する workflow の action の SHA を確認する（→
 [docs/development.md / workflow の action の SHA を上げる](./development.md#workflow-の-action-の-sha-を上げる)）。
-SHA を上げた commit が main に入ってから、次へ進む。
+このチェックは [手順 1](#手順-1-バージョンの数字を進める) の前に行う。SHA を上げる commit は、手順 1 の commit より前に main に入れる。
 
 ## 派生リポジトリの形で確認する
 
@@ -139,10 +141,11 @@ AGENTS_HARNESS_PINNED=1 <ハーネスの clone>/target/debug/harness tasks list
 
 実行したコマンドと結果は、リリースの Issue かコメントに残す。
 
-## ユーザに確認する
+## ユーザの承認を得る
 
-tag を作って push する前に、ユーザに確認する（→
-[docs/decisions/release.md / リリースの前に tag の名前とバージョンを照合する release-check を回し、tag は検査では打たない](./decisions/release.md#リリースの前に-tag-の名前とバージョンを照合する-release-check-を回しtag-は検査では打たない)）。
+Release は、ユーザの承認を得てから公開する。承認は Release ごとに得る。公開になる最初の操作は tag の push なので、tag を作る前に得る。
+アセットを作る操作（`release-assets`）には承認が要らない（→
+[docs/decisions/release.md / Release は、テスト用の Release を含めて、ユーザの承認を得てから公開する](./decisions/release.md#release-はテスト用の-release-を含めてユーザの承認を得てから公開する)）。
 
 # テスト用の Release
 
@@ -169,6 +172,12 @@ src/agents_harness/bin/bootstrap release-assets <probe> --no-tag
 
 終了コード 0 で、`target/release-assets/<probe>/` に 3 つの tar.gz と `.sha256` ができる。バージョンの答えは今のバージョンのままになる。
 終了コード 1 のときは、出た理由を直して、もう一度実行する。
+
+## テスト用の Release の公開の承認を得る
+
+テスト用の Release も公開され、tag の名前は使えなくなる。次のステップの `gh release create` を実行する前に、`<probe>` の Release を公開する
+承認をユーザに得る。アセットを作る操作には承認が要らない（→
+[docs/decisions/release.md / Release は、テスト用の Release を含めて、ユーザの承認を得てから公開する](./decisions/release.md#release-はテスト用の-release-を含めてユーザの承認を得てから公開する)）。
 
 ## テスト用の Release を作る
 
@@ -265,7 +274,16 @@ macOS のアセットは aarch64 だけで、x86_64 の macOS（Intel の Mac）
 
 ## 手順 1: バージョンの数字を進める
 
-Organizer が main に commit して push する（guard が既定のブランチへの push を止めるのは、Worker の clone だけである）。
+Organizer が、自分の clone で commit して、main に直接 push する。Worker は行わない。guard が、Worker の clone から既定のブランチへの
+push を止める。
+
+次の決まりを守る。
+
+- この commit には、バージョンの数字を進める変更だけを入れる。
+- tag はこの commit に作る。この commit と tag の間に、pull request を merge しない。
+- tag の前のチェックが失敗して直しが要るときは、直しだけを main に入れ、直しを含む main の先頭に tag を作る。
+
+次の順に行う。
 
 1. `crates/agents-harness/Cargo.toml` の version を `<バージョン>` にし、`mise exec -- cargo build` で `Cargo.lock` を更新する。
 2. `docs/install.md` と `docs/en/install.md` の
@@ -276,7 +294,7 @@ Organizer が main に commit して push する（guard が既定のブラン�
 
 ## 手順 2: tag を作って push する
 
-[tag の前のチェック](#tag-の前のチェック) が全部合い、ユーザの確認を得てから行う。直前にもう一度 `release-check` を実行する。
+[tag の前のチェック](#tag-の前のチェック) が全部合い、[ユーザの承認を得る](#ユーザの承認を得る) の承認を得てから行う。直前にもう一度 `release-check` を実行する。
 
 ```bash
 src/agents_harness/bin/bootstrap release-check <tag>
@@ -381,7 +399,8 @@ Release の URL が出れば、次へ進む。失敗したときは、`gh releas
 ## 手順 7: 公開した Release を確認する
 
 次の確認が全部通ってから、[手順 8](#手順-8-organizer-のマシンの固定を書き換える) へ進み、派生リポジトリの Organizer に知らせる。
-失敗があるときは、[公開の後の不具合](#公開の後の不具合) に従う。
+失敗があるときは、[公開の後の不具合](#公開の後の不具合) に従う。macOS のマシンでの導入の確認だけは、実施できなくても手順 8 へ進む（→
+[mise で導入する](#mise-で導入する)）。
 
 ### attestation を確認する
 
@@ -400,7 +419,9 @@ for f in target/release-assets/<tag>/*.tar.gz; do gh release verify-asset <tag> 
 
 ### mise で導入する
 
-Linux と macOS のマシンで実行する。macOS のマシンが Organizer に使えないときは、ユーザに依頼する。
+Linux と macOS のマシンで実行する。macOS での起動は smoke-macos.yml が確認するので、macOS のマシンでの確認は、mise で導入できることを見る
+ためのものである。macOS のマシンが使えないときは、ユーザに依頼する。実施できなかったときは、リリースの報告にそう書く。この確認が無くても、
+公開したバージョンはそのままにする。
 
 ```bash
 mise install -v github:Vaduz/agents-harness@<tag>
