@@ -16,7 +16,7 @@ pub const KEEP_SECTIONS: &[(&str, &str)] = &[];
 pub const KEEP_SPOTS: &[(&str, &str)] = &[
     (
         "src/agents_harness/docs/languages.md",
-        "`src/agents_harness/` に在るのでこの clone では当たらない",
+        "`src/agents_harness/` にあるので、この clone には当てはまらない",
     ),
     (
         "src/agents_harness/docs/layout.md",

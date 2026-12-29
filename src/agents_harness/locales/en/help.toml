@@ -103,7 +103,7 @@ Exit codes:
 For details, see {ref:src/agents_harness/docs/documentation.md#定期精査で-commit-を止めるのは識別子だけ}.'''
 
 [cycles.help]
-source = "771cd41f26d2"
+source = "6f33f346e43e"
 text = '''
 Finds pairs of a parent file `<name>.ts` and a child file `<name>/<semantic space>.ts` that import each other, and ends with exit code 1 if there is one.
 
@@ -120,6 +120,7 @@ Options:
 Registration:
 - Register the arguments as a command in cycles of `[node.commands]` in `.config/agent-harness.toml` (for example `cycles = ".agents/harness/bin/bootstrap cycles --roots src"`).
 - When a command is registered, `harness cycles` and doctor run it. Inside the registered command, `harness cycles` runs the bundled checker.
+- A registered command is run by `/bin/sh`, and the arguments given to the subcommand are passed at the end of the command.
 - To add it to the checks before a commit, add `harness cycles` to `[git.pre_commit] steps`.
 
 Exit codes (with a registered command, that command's exit code):
@@ -129,7 +130,7 @@ Exit codes (with a registered command, that command's exit code):
     127  bun or typescript is missing'''
 
 [deps.help]
-source = "21e1cd8692f4"
+source = "ced49c491350"
 text = '''
 Finds packages that are imported without being declared in package.json (phantom dependencies), and ends with exit code 1 if there is one.
 
@@ -148,6 +149,7 @@ Options:
 Registration:
 - Register the arguments as a command in deps of `[node.commands]` in `.config/agent-harness.toml` (for example `deps = ".agents/harness/bin/bootstrap deps --provided my-virtual-module"`).
 - When a command is registered, `harness deps` and doctor run it. Inside the registered command, `harness deps` runs the bundled checker.
+- A registered command is run by `/bin/sh`, and the arguments given to the subcommand are passed at the end of the command.
 - To add it to the checks before a commit, add `harness deps` to `[git.pre_commit] steps`.
 
 Exit codes (with a registered command, that command's exit code):
@@ -224,7 +226,7 @@ Exit codes:
 For details, see {ref:src/agents_harness/docs/documentation.md#定期精査で-commit-を止めるのは識別子だけ}.'''
 
 [exports.help]
-source = "e80373527608"
+source = "15c9db6ea172"
 text = '''
 Finds exports that nothing imports, and ends with exit code 1 if there is a value export among them.
 
@@ -246,6 +248,7 @@ Options:
 Registration:
 - Register the arguments as a command in exports of `[node.commands]` in `.config/agent-harness.toml` (for example `exports = ".agents/harness/bin/bootstrap exports --next-dirs web,admin"`).
 - When a command is registered, `harness exports` and doctor run it. Inside the registered command, `harness exports` runs the bundled checker.
+- A registered command is run by `/bin/sh`, and the arguments given to the subcommand are passed at the end of the command.
 - To add it to the checks before a commit, add `harness exports` to `[git.pre_commit] steps`.
 
 Exit codes (with a registered command, that command's exit code):
@@ -411,7 +414,7 @@ In a Claude Code on the web session, it is 0 also when a file cannot be applied 
 For details, see "Applying with harness install" of docs/en/upgrade.md in the harness repository.'''
 
 [size.help]
-source = "7c86c5362a0f"
+source = "4b7f2de88921"
 text = '''
 Measures the code size of the languages in the repository, and ends with exit code 1 if anything is over its limit.
 
@@ -420,7 +423,7 @@ Measures the code size of the languages in the repository, and ends with exit co
 What is measured:
 - The lines of a file, the lines of a function, and the number of arguments of a function. The limits are `file_lines`, `function_lines` and `arguments` of `[size]` in the settings; the defaults are 300 lines, 100 lines and 7.
 - The limits of one language go in `[size.<language>]`. 0 uses the common limit, and a negative number means the item is not judged for that language.
-- Blank lines and comment lines do not count as lines of a file. A file that only holds tests is not counted.
+- Blank lines and comment lines do not count as lines of a file or of a function. A file that only holds tests is not counted.
 - A file that holds one semantic space and is not split is exempted by writing its path and a reason in `[size.exempt]`. A row with an empty reason, and a row whose file is missing, is not over the limit or is not counted, is an error as a row that is not needed.
 - How each language is measured is defined in `languages::size::SIZES`. In a repository without the language, nothing is printed. Without a tool, what was not measured is printed.
 
@@ -511,7 +514,7 @@ Exit codes:
 For details, see {ref:src/agents_harness/skills/doc-link-audit/SKILL.md#文書間リンクの意味監査}.'''
 
 [coverage.help]
-source = "40c028b7261a"
+source = "68661f7b0c82"
 text = '''
 Measures the test coverage of the languages in the repository, and ends with exit code 1 if the tests do not cover enough of the lines the commit changes.
 
@@ -519,8 +522,8 @@ Measures the test coverage of the languages in the repository, and ends with exi
 
 What is judged:
 - The changed lines are the lines that `git diff --cached` adds. Of those, the instrumented lines are counted. Test code and files that match `[coverage] exclude` are not counted.
-- If the share of the counted lines that the tests run is below `[coverage] min_changed`, the lines that were not run are printed.
-- With fewer counted lines than `[coverage] min_lines`, nothing is judged.
+- If the share of the counted lines that the tests run is below `[coverage] min_changed` (80 by default), the lines that were not run are printed.
+- With fewer counted lines than `[coverage] min_lines` (10 by default), nothing is judged.
 - The share of the whole is printed for reference. No earlier value is stored.
 - How each language is measured is defined by the language guard table ({ref:src/agents_harness/docs/code-checks.md#テストのカバレッジ}). In a repository without the language, nothing is printed.
 - Without the tools (cargo-llvm-cov and llvm-tools), nothing is measured, and the command that installs them is printed.
@@ -623,7 +626,7 @@ Exit codes:
 For details, see {ref:src/agents_harness/docs/documentation.md#用語の定義は-termsmd-に置く}.'''
 
 [mocks.help]
-source = "04e51ac5c2cb"
+source = "5f2855f24036"
 text = '''
 Checks that the names a `vi.mock` factory returns are exports of the module it replaces, and ends with exit code 1 if one is not.
 
@@ -641,6 +644,7 @@ Options:
 Registration:
 - Register the arguments as a command in mocks of `[node.commands]` in `.config/agent-harness.toml` (for example `mocks = ".agents/harness/bin/bootstrap mocks --roots src"`).
 - When a command is registered, `harness mocks` and doctor run it. Inside the registered command, `harness mocks` runs the bundled checker.
+- A registered command is run by `/bin/sh`, and the arguments given to the subcommand are passed at the end of the command.
 - To add it to the checks before a commit, add `harness mocks` to `[git.pre_commit] steps`.
 
 Exit codes (with a registered command, that command's exit code):
