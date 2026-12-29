@@ -42,7 +42,7 @@ pub struct Probe {
 ///
 /// `command` is written to apply the harness's minimal set. With the default, some tools produce a flood of style findings, and turning a repository red with a style it
 /// did not choose gets the tool itself switched off (the measurement is in
-/// src/agents_harness/docs/languages.md#拡張子ごとの-linter). No ready-made tool is applied to `.md`. The document checks are held by
+/// docs/decisions/languages.md#拡張子の-linter-は最小の集合で実行し様式のチェックは当てない). No ready-made tool is applied to `.md`. The document checks are held by
 /// the 3 in `crates/agents-harness/src/doc/`.
 pub const LINTERS: &[Linter] = &[
     Linter {

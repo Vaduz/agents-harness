@@ -874,8 +874,8 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //
         // What is judged:
         // - The changed lines are the lines that `git diff --cached` adds. Of those, the instrumented lines are counted. Test code and files that match `[coverage] exclude` are not counted.
-        // - If the share of the counted lines that the tests run is below `[coverage] min_changed`, the lines that were not run are printed.
-        // - With fewer counted lines than `[coverage] min_lines`, nothing is judged.
+        // - If the share of the counted lines that the tests run is below `[coverage] min_changed` (80 by default), the lines that were not run are printed.
+        // - With fewer counted lines than `[coverage] min_lines` (10 by default), nothing is judged.
         // - The share of the whole is printed for reference. No earlier value is stored.
         // - How each language is measured is defined by the language guard table (src/agents_harness/docs/code-checks.md#テストのカバレッジ). In a repository without the language, nothing is printed.
         // - Without the tools (cargo-llvm-cov and llvm-tools), nothing is measured, and the command that installs them is printed.
@@ -902,7 +902,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         // What is measured:
         // - The lines of a file, the lines of a function, and the number of arguments of a function. The limits are `file_lines`, `function_lines` and `arguments` of `[size]` in the settings; the defaults are 300 lines, 100 lines and 7.
         // - The limits of one language go in `[size.<language>]`. 0 uses the common limit, and a negative number means the item is not judged for that language.
-        // - Blank lines and comment lines do not count as lines of a file. A file that only holds tests is not counted.
+        // - Blank lines and comment lines do not count as lines of a file or of a function. A file that only holds tests is not counted.
         // - A file that holds one semantic space and is not split is exempted by writing its path and a reason in `[size.exempt]`. A row with an empty reason, and a row whose file is missing, is not over the limit or is not counted, is an error as a row that is not needed.
         // - How each language is measured is defined in `languages::size::SIZES`. In a repository without the language, nothing is printed. Without a tool, what was not measured is printed.
         //
@@ -1193,6 +1193,8 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //
         //     harness guard-cases
         //
+        // To run it before a commit, add it to [git.pre_commit] steps in the settings.
+        //
         // What it reads:
         // - The 3 tables of .config/agent-harness-cases.toml in the clone. The common rows of the harness are not run.
         //   - [[config]]: expect and command. Rows for rules whose decision depends on the values of [guard].
@@ -1238,7 +1240,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         // What is made to match:
         // - Harness files: content and executable bit become the bundled version. Paths inside delivered .md files are rewritten so that they open in this repository, and compared after the rewrite.
         // - Files delivered before that this version does not deliver: deleted. The list delivered before is in delivered of .agents/harness/harness-pin.toml.
-        // - Copies of seeds that are no longer delivered: deleted if unedited, also in a repository that has no delivered list.
+        // - Copies of seeds that are no longer delivered: deleted if unedited, listed and not deleted if edited. The same in a repository that has no delivered list.
         // - Files in a destination directory that are not on the list: listed, not deleted.
         // - Absolute paths, paths that contain .. and paths inside .git: not deleted.
         // - Symlinks: created again. If a real file is there, or a parent is a symlink, nothing is written and it is listed.

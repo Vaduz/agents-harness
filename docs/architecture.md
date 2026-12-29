@@ -80,7 +80,8 @@ package に入るもの（コマンドとフック・bootstrap・配布する文
 - `src/agents_harness/harness-features.toml` — 機能のレジストリ。点検がここから機能のファイルを取得する。
   - `files` — 機能を構成する、このリポジトリのソースのパス（`src/`・`docs/`・`tests/` など）。
   - `template_files` — 機能が使う、テンプレートが置くファイル。
-  - 1 つの機能について、何を防ぐか、前提、ファイル、有効化のキー、対象のホスト、確認方法とその欠けを持つ。
+  - 1 つの機能について、何を防ぐか、前提、ファイル、有効化のキー、対象のホスト、確認方法、欠けを持つ。
+  - 欠け（`gaps`）は、機能が対象にしないことと、どの確認も見ないことである。
   - 点検の T12 は、レジストリと、この clone と doctor の項目との食い違いを調べる。調べる内容は
     `crates/agents-harness/src/agents/doctor/t/t12.rs` の `check_t12()` の説明にある。
 - `src/agents_harness/harness-delivery.toml` — 派生リポジトリへ配布するファイルの一覧と、キー単位でマージする設定（→

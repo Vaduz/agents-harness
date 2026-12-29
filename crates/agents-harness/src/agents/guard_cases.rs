@@ -25,6 +25,8 @@ pub fn description() -> String {
 
     harness guard-cases
 
+commit の前に実行するには、設定の [git.pre_commit] steps に足す。
+
 読むファイル:
 - その clone の .config/agent-harness-cases.toml の 3 つの表。ハーネスの共通の行は実行しない。
   - [[config]]: expect と command。[guard] の値で判定が変わる規則の行。
