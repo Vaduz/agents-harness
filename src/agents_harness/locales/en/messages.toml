@@ -12501,3 +12501,103 @@ text = "held (the notice that was tried is the one for the older message {id}): 
 [doctor.value.unchecked]
 source = "4ab423207eeb"
 text = "not checked"
+
+[docs.way_row_under]
+source = "d1e9a6a46837"
+text = "write {row} under the [{table}] header that is already in {path}"
+
+[docs.way_row_new]
+source = "12373b3e7ec6"
+text = "add the header [{table}] to {path} and write {row} under it"
+
+[doctor.c21.fix_by_kind]
+source = "15d13cb15caa"
+text = "harness docs lists the findings. For each kind, the way to fix it and the way to stop the check are:"
+
+[doctor.c21.fix_other]
+source = "aa6428a14351"
+text = "others ({count}): fix the documents or the references in the code as the output says"
+
+[doctor.c21.fix_not_in_index]
+source = "3c509ae9bb63"
+text = "headings missing from the table of contents ({count}): add a link to each heading to {index}. To stop this check: harness config set docs.require_index_coverage false (missing entries are no longer checked)"
+
+[doctor.c21.fix_placed_lines]
+source = "25d2bf2453d8"
+text = "for the documents the harness placed, add these lines to {index}"
+
+[doctor.c21.fix_no_anchor]
+source = "8a7e10937263"
+text = "links without a heading ({count}): add `#heading` to the link. To stop this check: harness config set docs.require_anchor false (links without a heading pass)"
+
+[doctor.c21.fix_missing_target]
+source = "223e2bafb4a0"
+text = "references without a target ({count}): fix the reference. For a file you do not fix, {row} (the references in that file are no longer checked)"
+
+[doctor.t06.fix_exempt]
+source = "93c5bcd6b821"
+text = "for a file you do not fix, {row} (the notation of that file is no longer checked). For a whole directory, write it as \"docs/\" under [docs.markup_exempt_dirs] (documents added later are not checked either)"
+
+[init.documents_unchecked]
+source = "2ebcde26b608"
+text = "check the documents of this repository with harness docs and harness markup (harness doctor fails while there are findings)"
+
+[init.kind_not_in_index]
+source = "07ec494bc618"
+text = "headings not in the table of contents"
+
+[init.kind_no_anchor]
+source = "ddc0b6e5dea2"
+text = "links without a heading"
+
+[init.kind_missing_target]
+source = "83ee2d4501cd"
+text = "references without a target"
+
+[init.kind_other]
+source = "2bf82c71b880"
+text = "others"
+
+[init.documents_docs]
+source = "762e8c39b860"
+text = "harness docs {count} ({kinds})"
+
+[init.documents_markup]
+source = "ad77c1f57b54"
+text = "harness markup {count} (in {files} files)"
+
+[init.way_not_in_index]
+source = "c50d9a6edf8e"
+text = "headings not in the table of contents: harness config set docs.require_index_coverage false (missing entries are no longer checked)"
+
+[init.way_no_anchor]
+source = "1248b6f77b34"
+text = "links without a heading: harness config set docs.require_anchor false (links without a heading pass)"
+
+[init.way_missing_target]
+source = "f497b467e332"
+text = "references without a target: {row} (the references in that file are no longer checked)"
+
+[init.way_markup]
+source = "f52bfd3ef176"
+text = "notation: {row} (the notation of that file is no longer checked)"
+
+[init.way_directory]
+source = "d7920e5095e7"
+text = "for a whole directory, write it as \"docs/\" under {tables} (documents added later are not checked either)"
+
+[init.way_all]
+source = "64150eb66a7a"
+text = "stop all the document checks: harness config set docs.enabled false (turns off docs, markup, claims and drift)"
+
+[init.documents_head]
+source = "0b49926afef7"
+text = "the documents of this repository have findings: {counts}. harness doctor fails as they are (the delivered CI workflow runs doctor too)"
+
+[init.documents_follow]
+source = "16d6ce20f620"
+text = "harness docs and harness markup list them. Fix them, or stop checking as follows"
+
+[init.documents_placed]
+source = "c30ae7729745"
+text = "headings of documents init placed are not in the table of contents either. To keep that check, add these lines to {index}"

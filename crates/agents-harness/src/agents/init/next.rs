@@ -15,6 +15,7 @@ pub(super) fn print_next(
     seeding: Option<&template::plan::Plan>,
     stage: BTreeSet<String>,
     staged: &Result<usize, String>,
+    documents: Option<Vec<String>>,
 ) {
     let here = env::current_dir().and_then(|dir| dir.canonicalize()).ok();
     let place_note = if here.as_deref() == Some(decision.root.as_path()) {
@@ -33,6 +34,7 @@ pub(super) fn print_next(
         decision.fallback_note().as_deref(),
         &stage,
         staged,
+        documents,
     ));
 }
 
@@ -48,13 +50,15 @@ pub(super) fn exit_code(no_blocked: bool, redelivered: Option<i32>, seeds_failed
 /// be applied are not put in the staging) comes first. `staged` is what init's own `git add` returned: when it succeeded, the item says
 /// how many files are staged; when it failed, the item gives the reason and the combined `git add` line for the user to run. If the seeds
 /// were not applied here (the version to pin differs), an item that applies them with the pinned version is added. If the latest Release
-/// could not be used (`fallback`), the item that says so comes first, so that it is not missed.
+/// could not be used (`fallback`), the item that says so comes first, so that it is not missed. `documents` is the item
+/// about the documents that do not pass the checks (`init::documents`); it comes before the item that writes the settings.
 fn next_steps(
     seeding: Option<&template::plan::Plan>,
     deferred: bool,
     fallback: Option<&str>,
     stage: &[String],
     staged: &Result<usize, String>,
+    documents: Option<Vec<String>>,
 ) -> Vec<Vec<String>> {
     let mut steps: Vec<Vec<String>> = Vec::new();
     steps.extend(fallback.map(|note| vec![note.to_string()]));
@@ -109,6 +113,7 @@ fn next_steps(
             ".agents/harness/bin/bootstrap template apply".to_string(),
         ]);
     }
+    steps.extend(documents);
     steps.push(vec![
         msg!(
             "init.config",
@@ -153,7 +158,7 @@ mod tests {
         let stage = strings(&[pin::CONF_D, pin::PATH]);
         // Passing example: when init staged the files, the first item says how many, and there is no `git add` line to run.
         // Without applying the seeds (--no-template) there are 4 items.
-        let steps = next_steps(None, false, None, &stage, &Ok(2));
+        let steps = next_steps(None, false, None, &stage, &Ok(2), None);
         assert_eq!(steps.len(), 4);
         // The item that points to `harness config` comes before the verification, which is the last but one.
         assert_eq!(steps[1][1], "harness config");
@@ -170,7 +175,7 @@ mod tests {
         );
         // Failing example: when init's `git add` failed, the item gives the reason and the combined line for the user to run
         // (the line as it was before init staged by itself).
-        let steps = next_steps(None, false, None, &stage, &Err("index.lock が在る".to_string()));
+        let steps = next_steps(None, false, None, &stage, &Err("index.lock が在る".to_string()), None);
         assert_eq!(steps.len(), 4);
         assert!(
             steps[0][0].starts_with("init の git add が失敗した（index.lock が在る）"),
@@ -185,11 +190,23 @@ mod tests {
         let stage = strings(&[pin::CONF_D, pin::PATH]);
         // Failing example: when the latest Release was not used, its item is the first of "next steps". Passing example:
         // without it, the first item is the staging one.
-        let steps = next_steps(None, false, Some("最新を使えなかった"), &stage, &Ok(2));
+        let steps = next_steps(None, false, Some("最新を使えなかった"), &stage, &Ok(2), None);
         assert_eq!(steps.len(), 5);
         assert_eq!(steps[0], vec!["最新を使えなかった".to_string()]);
         assert!(steps[1][0].starts_with("置いたもの"), "{:?}", steps[1]);
-        assert!(next_steps(None, false, None, &stage, &Ok(2))[0][0].starts_with("置いたもの"));
+        assert!(next_steps(None, false, None, &stage, &Ok(2), None)[0][0].starts_with("置いたもの"));
+    }
+
+    #[test]
+    fn next_steps_put_the_documents_before_the_settings() {
+        let stage = strings(&[pin::CONF_D, pin::PATH]);
+        // Passing example: the item about the documents is the one before the item that points to `harness config`.
+        // Failing example: without it there is no such item (4 items, as above).
+        let steps = next_steps(None, false, None, &stage, &Ok(2), Some(vec!["文書".to_string()]));
+        assert_eq!(steps.len(), 5);
+        assert_eq!(steps[1], vec!["文書".to_string()]);
+        assert_eq!(steps[2][1], "harness config");
+        assert_eq!(next_steps(None, false, None, &stage, &Ok(2), None).len(), 4);
     }
 
     #[test]
@@ -197,7 +214,7 @@ mod tests {
         let stage = strings(&[pin::CONF_D, pin::PATH]);
         // If the version to pin differs and the seeds were not applied here, an item that applies them with the pinned version
         // is added after the staging item.
-        let steps = next_steps(None, true, None, &stage, &Ok(2));
+        let steps = next_steps(None, true, None, &stage, &Ok(2), None);
         assert_eq!(steps.len(), 5);
         assert!(
             steps[1][0].starts_with("固定したバージョンの同梱で、テンプレートの seed を当てる"),

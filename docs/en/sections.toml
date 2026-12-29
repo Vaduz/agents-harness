@@ -181,8 +181,8 @@ en_hash = "a154827d245d"
 file = "docs/install.md"
 ja = "既存のリポジトリに適用する"
 en = "apply-to-an-existing-repository"
-ja_hash = "f8bfa978d6b0"
-en_hash = "105c43943701"
+ja_hash = "825a38bb6429"
+en_hash = "ed66c1c8caaa"
 
 [[section]]
 file = "docs/install.md"
@@ -986,8 +986,8 @@ en_hash = "ffb50e4b7957"
 file = "docs/doctor.md"
 ja = "t06-文書の記法"
 en = "t06-notation-of-the-documents"
-ja_hash = "e52d7c129e4e"
-en_hash = "c074aba03750"
+ja_hash = "d66c0c33ba0a"
+en_hash = "7844e96981a9"
 
 [[section]]
 file = "docs/doctor.md"
@@ -1203,8 +1203,8 @@ en_hash = "025664bee6e1"
 file = "docs/doctor.md"
 ja = "c21-文書のパスアンカー登録漏れ"
 en = "c21-paths-anchors-and-missing-registrations-in-the-documents"
-ja_hash = "d61b99ffdaac"
-en_hash = "532f5ef3bc15"
+ja_hash = "594b3710f77c"
+en_hash = "5cfa4524a0b5"
 
 [[section]]
 file = "docs/doctor.md"

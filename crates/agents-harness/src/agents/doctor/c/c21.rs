@@ -12,6 +12,7 @@ use crate::agents::doctor::conditions::words::Arg;
 use crate::agents::doctor::row::{Origin, Row};
 use crate::config::typed;
 use crate::config::{self};
+use crate::doc::ways::{self, Finding, Kind};
 use crate::i18n::Lang;
 use crate::pyjson::value::Json as J;
 use crate::{here, msg, msg_in};
@@ -195,16 +196,101 @@ fn no_index_row(origin: Origin, mut evidence: J) -> Row {
     .judged(conds)
 }
 
-/// The remediation for the result of `docs`: empty when it passed, else the guidance to fix what it pointed out.
-fn fix_remediation(ok: bool) -> String {
+/// The remediation for the result of `docs`: empty when it passed. When it failed, one entry per kind of finding with its
+/// way out, in the order of `Kind` (`link_lines` are the lines for the headings in the documents that the harness placed);
+/// only the general guidance when no finding has a way out of its own.
+fn fix_remediation(ok: bool, findings: &[Finding], link_lines: &[String], settings: &str) -> String {
     if ok {
-        String::new()
-    } else {
-        msg!(
-            "doctor.c21.fix",
-            "harness docs を実行し、出力された指摘に従って文書かコードの参照を直す"
-        )
+        return String::new();
     }
+    let general = msg!(
+        "doctor.c21.fix",
+        "harness docs を実行し、出力された指摘に従って文書かコードの参照を直す"
+    );
+    if findings.iter().all(|finding| finding.kind == Kind::Other) {
+        return general;
+    }
+    let mut lines = vec![msg!(
+        "doctor.c21.fix_by_kind",
+        "harness docs を実行すると指摘の一覧が出る。種類ごとの直し方と、確認のやめ方は次のとおり"
+    )];
+    lines.extend(not_in_index_step(findings, link_lines));
+    lines.extend(no_anchor_step(findings));
+    lines.extend(missing_target_step(findings, settings));
+    let others = ways::of_kind(findings, Kind::Other).count();
+    if others > 0 {
+        lines.push(msg!(
+            "doctor.c21.fix_other",
+            "そのほか（{count} 件）: 出力された指摘に従って文書かコードの参照を直す",
+            count = others
+        ));
+    }
+    lines.join("\n")
+}
+
+/// The entry for the headings missing from the table of contents, with the lines to add for the documents the harness
+/// placed. Empty when there is none.
+fn not_in_index_step(findings: &[Finding], link_lines: &[String]) -> Vec<String> {
+    let Some(first) = ways::of_kind(findings, Kind::NotInIndex).next() else {
+        return Vec::new();
+    };
+    let mut lines = vec![msg!(
+        "doctor.c21.fix_not_in_index",
+        "目次に無い見出し（{count} 件）: 見出しへのリンクを {index} に足す。この確認をやめるなら harness config set docs.require_index_coverage false（目次の抜けを確認しなくなる）",
+        count = ways::of_kind(findings, Kind::NotInIndex).count(),
+        index = first.from
+    )];
+    if !link_lines.is_empty() {
+        lines.push(msg!(
+            "doctor.c21.fix_placed_lines",
+            "ハーネスが置いた文書の分は、次の行を {index} に足す",
+            index = first.from
+        ));
+        lines.extend(link_lines.iter().map(|line| format!("  {line}")));
+    }
+    lines
+}
+
+/// The entry for the links without a heading. None when there is none.
+fn no_anchor_step(findings: &[Finding]) -> Option<String> {
+    let count = ways::of_kind(findings, Kind::NoAnchor).count();
+    (count > 0).then(|| {
+        msg!(
+            "doctor.c21.fix_no_anchor",
+            "見出しの無いリンク（{count} 件）: リンクに `#見出し` を足す。この確認をやめるなら harness config set docs.require_anchor false（見出しの無いリンクを通すようになる）",
+            count = count
+        )
+    })
+}
+
+/// The entry for the references without a target. None when there is none.
+fn missing_target_step(findings: &[Finding], settings: &str) -> Option<String> {
+    let first = ways::of_kind(findings, Kind::MissingTarget).next()?;
+    Some(msg!(
+        "doctor.c21.fix_missing_target",
+        "行き先の無い参照（{count} 件）: 参照を直す。直さないファイルは、{row}（そのファイルの参照を確認しなくなる）",
+        count = ways::of_kind(findings, Kind::MissingTarget).count(),
+        row = ways::table_row(settings, "docs.exempt", &first.file)
+    ))
+}
+
+/// The findings of `docs --json`; none when it does not end or does not print the list (the general guidance is given).
+fn findings_of_docs() -> Vec<Finding> {
+    let out = own_run(&["docs", "--json"]);
+    if out.timed_out {
+        return Vec::new();
+    }
+    ways::docs_findings(&out.stdout).unwrap_or_default()
+}
+
+/// The remediation of a failed `docs`, from its findings and the settings of this clone.
+fn advice_for_this_clone() -> String {
+    let findings = findings_of_docs();
+    let placed = crate::agents::template::withheld::applied_paths(root());
+    let lines = ways::link_lines(root(), &findings, &|file| {
+        crate::agents::template::withheld::among(&placed, file)
+    });
+    fix_remediation(false, &findings, &lines, &ways::settings_text(root()))
 }
 
 /// Runs the child `docs` and returns the row from its exit code. The exit code and the headline, and the decision table,
@@ -233,7 +319,8 @@ fn result_row(origin: Origin, evidence: J) -> Row {
     draft
         .conds
         .put(&DOCS_EXIT, "", if ok { Outcome::Pass } else { Outcome::Fail }, reason);
-    draft.row("C21", origin).remediation(fix_remediation(ok))
+    let remediation = if ok { String::new() } else { advice_for_this_clone() };
+    draft.row("C21", origin).remediation(remediation)
 }
 
 #[cfg(test)]
@@ -286,11 +373,65 @@ mod tests {
         assert!(disabled.evidence.get("reason").is_some());
     }
 
+    fn finding(kind: Kind, file: &str) -> Finding {
+        Finding {
+            kind,
+            file: file.to_string(),
+            anchor: "a".to_string(),
+            from: "AGENTS.md".to_string(),
+        }
+    }
+
     // The remediation is empty when `docs` passed and is not when it failed.
     #[test]
     fn fix_remediation_only_when_failed() {
-        assert!(fix_remediation(true).is_empty());
-        assert!(!fix_remediation(false).is_empty());
+        assert!(fix_remediation(true, &[finding(Kind::NoAnchor, "a.md")], &[], "").is_empty());
+        assert!(!fix_remediation(false, &[], &[], "").is_empty());
+    }
+
+    // Each kind that occurs is named once with its way out, in the order of `Kind`, whatever the order of the findings; a
+    // kind that does not occur is not named.
+    #[test]
+    fn fix_remediation_names_each_kind_once_in_a_fixed_order() {
+        let findings = [
+            finding(Kind::MissingTarget, "docs/m.md"),
+            finding(Kind::NoAnchor, "docs/n.md"),
+            finding(Kind::NotInIndex, "docs/i.md"),
+            finding(Kind::NoAnchor, "docs/n.md"),
+            finding(Kind::Other, "docs/o.md"),
+        ];
+        let text = fix_remediation(false, &findings, &[], "[docs.exempt]\n");
+        let at = |word: &str| {
+            assert_eq!(text.matches(word).count(), 1, "{word}: {text}");
+            text.find(word).expect("present")
+        };
+        let order = [
+            at("docs.require_index_coverage false"),
+            at("docs.require_anchor false"),
+            at("\"docs/m.md\" = \"<reason>\""),
+            at("そのほか（1 件）"),
+        ];
+        assert!(order.windows(2).all(|pair| pair[0] < pair[1]), "{text}");
+        assert!(text.contains("見出しの無いリンク（2 件）"), "{text}");
+
+        let only_links = fix_remediation(false, &findings[1..2], &[], "");
+        assert!(only_links.contains("docs.require_anchor"), "{only_links}");
+        assert!(!only_links.contains("require_index_coverage"), "{only_links}");
+        assert!(!only_links.contains("docs.exempt"), "{only_links}");
+    }
+
+    // The lines for the documents the harness placed follow the entry of the table of contents; without them there is no
+    // introduction to them, and findings of other kinds only get the general guidance.
+    #[test]
+    fn fix_remediation_gives_the_lines_of_the_placed_documents() {
+        let findings = [finding(Kind::NotInIndex, "docs/directories.md")];
+        let lines = ["- [Map](./docs/directories.md#map)".to_string()];
+        let with = fix_remediation(false, &findings, &lines, "");
+        assert!(with.ends_with("\n  - [Map](./docs/directories.md#map)"), "{with}");
+        assert!(with.contains("ハーネスが置いた文書の分"), "{with}");
+        assert!(!fix_remediation(false, &findings, &[], "").contains("ハーネスが置いた文書の分"));
+        let other = fix_remediation(false, &[finding(Kind::Other, "a.md")], &[], "");
+        assert!(!other.contains('\n') && !other.contains("config set"), "{other}");
     }
 
     // The registry note subtracts the delivered files only when some were delivered.

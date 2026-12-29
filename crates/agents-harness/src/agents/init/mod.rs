@@ -17,25 +17,26 @@
 //! seeds; nothing is printed or written), `preview_seeds`, `print_plan` (the stages 1 to 5 of the display; the marks and the
 //! stage headings are in `view`), `dry_end` (for `--dry`), `ask_choices` (the files with no base; only when standard
 //! input is a terminal), `install_pin` (item 2 at the top), `write_config` (item 1), `write_delivery` (item 3),
-//! `report_written`, `apply_seeds` (item 4) and `print_next` (stage 6). What the stages hand to each other is `Decision`
+//! `report_written`, `apply_seeds` (item 4), `documents_step` (the checks of the documents) and `print_next` (stage 6). What the stages hand to each other is `Decision`
 //! and `Delivered`.
 //!
 //! The roles are in one file each: `args` (reading the arguments), `decide` (the root, the version, the language and the
 //! handling of the seeds; `Decision`), `plan` (the display of the plan; `plan::delivery` is the stage 4 and `plan::seeds`
-//! is the stage 5), `ask` (the questions about the files with no base), `write` (the writing; `Delivered`), `next` (the
-//! next steps and the exit code) and `view` (the marks and the stage headings). This file has the description, `main` and
+//! is the stage 5), `ask` (the questions about the files with no base), `write` (the writing; `Delivered`), `documents`
+//! (what the next steps say about the documents that do not pass the checks), `next` (the next steps and the exit code) and `view` (the marks and the stage headings). This file has the description, `main` and
 //! `run_init`.
 
 mod args;
 mod ask;
 mod decide;
+mod documents;
 mod handover;
 mod next;
 mod plan;
 mod view;
 mod write;
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::io::IsTerminal;
 use std::path::Path;
 
@@ -127,6 +128,9 @@ Release が隠れているなど）は、下げず、起動しているバージ
      まとめた 1 行の `git add` を出して使う人に任せる。
    - 「次にすること」は、ステージしたファイルの数と、当てられなかったファイルの整え方（見比べて手で直す・単位を断る・単位を
      上書きする）を案内する（`template::output::report::error_step()`）。
+   - ステージしたファイルが在れば、書き終えた clone で `harness docs` と `harness markup` を回し（1 本の上限 60 秒）、指摘が
+     在れば「次にすること」に、件数・直し方・確認のやめ方を出す。何も聞かず、設定は書き換えず、終了コードも変えない。回せない
+     とき・seed を固定したバージョンに任せるとき・`--dry` は、コマンドの名前だけを出す。
 
 置くファイルのうち、配線・役割文・配置・固定とその記録（文書を除く届けるファイル）を `.gitignore` が無視していると、init は何かを書く前に、どの行がどのファイルを無視しているかと直す行を示す（`git add -f` では越えない）。標準入力が端末のときは、その行を書き換え・足してよいかを [y/N] で聞き、はいなら `.gitignore` を直して（stage も commit もしない）、無視されなくなったことを確かめてから続ける。端末でない・いいえ・`--dry` のときは、直し方を示して 1 で止まる。
 
@@ -220,13 +224,30 @@ fn run_init(opts: &Options) -> Result<i32, String> {
     let mut stage = stage_set(&decision, &ledger, &delivered.plan);
     let seeding = apply_seeds(&view, &decision, choices, &mut stage)?;
     let staged = sync::stage::stage_in_index(&decision.root, &stage.iter().cloned().collect::<Vec<_>>());
-    print_next(&view, &decision, seeding.as_ref(), stage, &staged);
+    let documents = documents_step(&decision, &stage, &staged);
+    print_next(&view, &decision, seeding.as_ref(), stage, &staged, documents);
     let seeds_failed = seeding.as_ref().is_some_and(template::plan::Plan::has_errors);
     Ok(exit_code(
         delivered.plan.blocked.is_empty(),
         delivered.redelivered,
         seeds_failed,
     ))
+}
+
+/// The item of "next steps" about the documents. The checks run only when init staged something it wrote; when the
+/// files could not be staged (the checks look at tracked files) or the seeds are left to another version, the commands
+/// are only named.
+fn documents_step(
+    decision: &decide::Decision,
+    stage: &BTreeSet<String>,
+    staged: &Result<usize, String>,
+) -> Option<Vec<String>> {
+    match staged {
+        Ok(0) => None,
+        Err(_) => Some(documents::unchecked()),
+        Ok(_) if matches!(decision.seeds, decide::Seeds::Defer) => Some(documents::unchecked()),
+        Ok(_) => documents::step(&decision.root, stage),
+    }
 }
 
 /// Says that init writes nothing in the harness repository itself. Returns the exit code (2).

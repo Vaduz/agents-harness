@@ -340,7 +340,7 @@ Exit codes.
 - 2 — arguments were given (it takes none).'''
 
 [init.help]
-source = "99264e51573a"
+source = "d9ce5d62f30d"
 text = '''
 Installs the harness in a repository that does not have it yet.
 
@@ -433,6 +433,10 @@ of the settings, it writes nothing and stops (rewrite the settings first, then r
      shows the combined `git add` line and leaves it to the user.
    - "What to do next" tells the number of staged files and how to adjust the files that could not be applied (fix them by
      hand after comparing, decline the unit, or overwrite the unit) (`template::output::report::error_step()`).
+   - When files were staged, it runs `harness docs` and `harness markup` in the clone it wrote (60 seconds each at most),
+     and when there are findings "What to do next" gives their number, how to fix them, and how to stop the check. It asks
+     nothing, changes no setting, and does not change the exit code. When a check cannot be run, when the seeds are left to
+     the pinned version, and with `--dry`, only the names of the commands are given.
 
 Of the files init places, the wiring, the role prompts, the layout, and the version pin with its records (the delivered files except the documents) are checked first: when a `.gitignore` ignores one of them, init writes nothing and shows which line ignores which file and the lines that fix it (`git add -f` is not used to get past this). When the standard input is a terminal it asks whether to rewrite and add those lines [y/N], and on a yes it fixes the `.gitignore` (nothing is staged or committed) and goes on after checking that the files are no longer ignored. Without a terminal, on a no, and with `--dry`, it shows how to fix it and stops with 1.
 
