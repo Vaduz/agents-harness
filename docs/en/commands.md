@@ -367,7 +367,7 @@ If a condition is not met, it writes nothing and prints the reason and the steps
 Exit codes:
     0  pointed, already pointed, or not pointed because a condition is not met
     1  it tried to write and could not
-    2  an unknown flag
+    2  wrong arguments (an unknown flag or a surplus argument)
 
 For details, see "Files placed in an installed repository" of docs/en/install.md in the harness repository.
 ```

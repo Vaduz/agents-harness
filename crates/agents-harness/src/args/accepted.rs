@@ -31,7 +31,7 @@ pub(crate) fn of(name: &str) -> Option<(&'static [&'static str], &'static [&'sta
         "tmp-clean" => Some((&["--worker", "--check"], &["--worker"], ANY)),
         // The mode. `checks::mode` also refuses a word that is no mode.
         "check" => Some((&["--harness", "--plan", "--json", "-q", "--quiet"], &[], 1)),
-        "git-hooks" => Some((&["--check"], &[], ANY)),
+        "git-hooks" => Some((&["--check"], &[], 0)),
         // Reads no flag: the arguments are test-name filters.
         "doctor-cases" => Some((&[], &[], ANY)),
         _ => None,

@@ -1760,7 +1760,7 @@ package 化の全体の形・ロードマップ・配置・Rust の実行ファ�
 
 - 症状（実測）: 2026-12-30、v2.56.0 の後の main の実行ファイルで、下位コマンドが使わない引数を足すと、check・doctor・drift・tmp-owners・adr-next・link-inventory・link-sweep・
   同梱の TypeScript のチェッカー・`help` の動詞は、引数を無視して、足さないときと同じ動きをした（`check zz` はモード `zz` を回して 0、`adr-next <slug> zz` は番号を予約した）。
-  存在しないファイルを指定すると、terms・claims・markup は `1 docs, 0 problems` などで 0、lint は `no linter to run` で 0、bun の無いマシンの ts-syntax も 0 だった。
+  git-hooks の `check`（`--check` の打ち間違い）は、`core.hooksPath` を書いて 0 だった。存在しないファイルを指定すると、terms・claims・markup は `1 docs, 0 problems` などで 0、lint は `no linter to run` で 0、bun の無いマシンの ts-syntax も 0 だった。
   パスを打ち間違えると、チェックが通ったと読める。
 - 決定: 下位コマンドが使わない引数は、使い方の誤りとして、何も実行せず終了コード 2 で止める。受け付けるフラグの表（`args::accepted::of`）の行に、受け付ける引数の数を足し、
   `args::refuse_args` がフラグと引数の両方を見る。check は、`pre-commit`・`all`・`hook`・`harness` でない語も止める（リポジトリはモードを足せない）。

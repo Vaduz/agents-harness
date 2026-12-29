@@ -142,10 +142,7 @@ const WORDS: &[(&str, Words)] = &[
     ),
     ("version", Usage(&[&[]])),
     ("install", Usage(&[&[]])),
-    (
-        "git-hooks",
-        Skipped("its refusal of a surplus word follows the change of its messages in another pull request"),
-    ),
+    ("git-hooks", Named(&[&[], &["--check"]])),
     ("config", Named(&[&["get", "guard.enabled"]])),
     ("publish-check", Usage(&[&["identity"]])),
     ("lint", Paths(&[&[], &["--json"], &["AGENTS.md"]])),
