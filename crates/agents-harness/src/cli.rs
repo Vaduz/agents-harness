@@ -685,13 +685,14 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //
         // Options:
         //     -v, --verbose       also print the skipped items, with the reason; for an item in scope, print each condition that was checked on a line
-        //     --json              print the results to standard output as JSON; the summary lines go to standard error
+        //     --json              print the results to standard output as JSON; the summary lines go to standard error; it always has every item, skipped ones too, whatever -v says, and each item also has refs, parent, severity, state and conditions
         //     --local             make no request to GitHub for the GH items (the checks before commit use it)
         //     --with-ai[=<id>,…]  also run the H items; they call AI and spend the quota. Example: --with-ai=H01,H03. Cannot be used in CI
         //
         // Output:
         // - One line per item: the mark of the state, the severity (required, high, medium, low), the id and the name. An item that depends on the result of another is indented under it. At the same depth, the heavier severity comes first.
         // - For a defect, partial or missing item, the next step, the overview, the source and the setup document follow.
+        // - The line of an item that is not implemented ends with the state word in brackets. For defect and partial the aspect names and results follow (example: [partial: installed missing]), and for disabled and skipped the reason follows. With -v the aspects that are not checked are listed too (example: [invocation —]).
         // - Each item is inspected in 3 aspects (they are also the keys of --json):
         //     configured   the setting is written and can be read
         //     installed    the files and programs the setting points to exist
@@ -832,7 +833,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         // Output:
         // - One line when a step starts (▶) and one when it ends (✓ passed, ✗ failed, — not run, and the time taken), then the output of the failed steps.
         // - On a terminal tall enough for the lanes, one line per lane is updated in place instead of the start lines.
-        // - When the output of a step (also the output field of --json) is over 6,000 bytes, only its start and end are printed, with the name of the file that holds all of it (log/test/output/). All of it is printed in CI, and when that file cannot be written.
+        // - When the output of a step (also the output field of --json) is over 6,000 bytes, only its start and end are printed. For a failed step, the name of the file that holds all of it (log/test/output/) is given. All of it is printed in CI, and when that file cannot be written.
         // - The times taken are appended to log/test/times-<mode>.jsonl.
         //
         // Exit codes:
