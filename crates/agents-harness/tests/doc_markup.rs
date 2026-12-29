@@ -4,7 +4,7 @@
 //! The 14 rules, the symbol sets, the forms that must not be falsely detected, and the pairs replacing lookahead and
 //! lookbehind are covered by the crate's unit tests (the tests in src/doc/check_markup.rs and
 //! src/doc/check_markup/line.rs). Each case that fails is paired with one that does not (→
-//! src/agents_harness/docs/checks.md#判定表は落ちる例と落ちない例を対で持つ).
+//! src/agents_harness/docs/checks.md#テーブルテストは失敗する例と通る例を持つ).
 
 mod common;
 mod doc_tree;

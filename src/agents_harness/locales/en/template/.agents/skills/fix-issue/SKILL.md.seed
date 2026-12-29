@@ -64,7 +64,7 @@ What differs by flow is the place you work (step 2), how you deliver (steps 7 an
      state "none" explicitly. Do not include secrets or large amounts of raw logs.
    - Periodic review of documents — if you touched `.md`, the result of running `harness claims`; if not, say so.
      How to write it is in
-     [The approach to checks / A non-blocking list has no automatic reader](../../harness/docs/checks.md#a-non-blocking-list-has-no-automatic-reader).
+     [doctor and checks / When to read the lists that do not block](../../harness/docs/checks.md#when-to-read-the-lists-that-do-not-block).
    - Commit — the commit SHA that exists on the remote (in the PR flow, the number of the pull request and the commit of its head).
 10. How it is closed.
     - The push flow: after posting the summary, close the Issue as `completed`, and confirm that it is closed. Even if it had already been closed automatically, do not skip posting the completion summary.

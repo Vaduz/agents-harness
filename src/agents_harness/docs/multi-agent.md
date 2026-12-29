@@ -36,7 +36,7 @@ worktree で分ける形は採らない。worktree は `.git` を共有し、担
 # 作業の流れ
 
 作業を渡す流れは 2 つあり、設定の `[tasks] flow` で選ぶ（書かなければ PR の形。キーと読み方は
-[設定を埋める / 作業の流れは [tasks] で選ぶ](./configuration.md#作業の流れは-tasks-で選ぶ)）。
+[設定 / [tasks] の節](./configuration.md#tasks-の節)）。
 役割文は固定の文で、リポジトリがどちらを選んだかを言えないので、セッションの頭の知らせが言う。担当は、割り当てたときの流れのまま進む。
 
 ## PR の形
@@ -46,7 +46,7 @@ Organizer は PR の上でレビューし、問題が無ければ merge する�
 
 PR の形の GitHub への書き込み（PR を開く・review の comment・merge・branch を消す）は、役割が `gh` を自分で打つ。ハーネスの下位コマンドには包まない
 （分類器とユーザから、書き込みが見えなくなるため）。ハーネスは GitHub を読むだけで、`harness tasks` の記録（担当の状態）は review の状態（approve・request changes）に頼らない。
-Organizer が PR の上で書く comment と review の本文、Worker が出す PR の title と本文は、GitHub に書く文の言語で書く（→ [設定を埋める / 言語と GitHub と文書](./configuration.md#言語と-github-と文書)）。
+Organizer が PR の上で書く comment と review の本文、Worker が出す PR の title と本文は、GitHub に書く文の言語で書く（→ [設定 / GitHub に書く文の言語](./configuration.md#github-に書く文の言語)）。
 PR の title は commit の件名の形（`type: 要約（#<Issue 番号>）`。英語なら `type: summary (#<Issue 番号>)`）で、squash の merge で既定のブランチに入る commit の件名になる。本文は commit の本文の形で書き、最後の行に `Fix #<Issue 番号>` を置く。
 squash の commit の件名と本文は、Organizer が `gh pr merge` の `--subject` と `--body-file` で明示するので、複数 commit の PR でも、Issue ごとに 1 つの読める commit が残る。
 Organizer の merge の手順（コマンドと順序）は、Organizer の役割文にある。
@@ -55,7 +55,7 @@ PR の形では、rebase せず、branch に `origin/<既定のブランチ>` �
 `harness tasks report` が、branch が既定のブランチの先頭を持つことを見て断るので、断られたら merge して、取り込んだ後の head で検査を回し直し、`&&` でつないだ push まで続けて打ち、もう一度報告する。
 merge の後に自動で検査が回るとは限らない。衝突の無い merge は、commit 前の hook を回さない（git 2.43.0 で、ハーネスの `pre-commit` を置いた使い捨ての派生リポジトリで測った）。
 だから merge の後の検査は Worker が打つ。何を回すかは、検査の絞り込みが staged だけを読むので、staged が空の push の前では全部の step になる
-（→ [検査の考え方 / commit 前の検査は言語を知らない](./checks.md#commit-前の検査は言語を知らない)）。
+（→ [点検とチェック / commit 前のチェック](./checks.md#commit-前のチェック)）。
 
 ## push の形
 
@@ -106,7 +106,7 @@ GraphQL を名指さない 403 と、auto mode の分類器・権限の確認・
 
 バージョンアップした後と再起動した後は、Organizer が Worker 全員に `harness version` を打たせ、固定したバージョンと導入済みのバージョンが合っているかを確認して、答えない Worker のペインを再起動する。
 
-基準値（判定表の件数や点検のセル数）は渡さない。着手前に Worker が自分の clone で測る。渡した
+基準値（判定表の件数や点検の観点の数）は渡さない。着手前に Worker が自分の clone で測る。渡した
 数字は測った時点のもので、別の Issue が入った時点でずれる。
 
 # レビューと受け入れ
@@ -127,7 +127,7 @@ Issue にコメントで残す。判定表と検査を回し直すだけだと�
 PR の形では、Organizer は merge の直前に、branch が既定のブランチの先頭を持つことを確認する。報告の後に既定のブランチが進んでいたら、`reject` で merge し直しを求める。
 
 対象が 0 件でも検査は緑になるので、「落ちているはずのものが通った」を直ったと読まない（→
-[判定表は落ちる例と落ちない例を対で持つ](./checks.md#判定表は落ちる例と落ちない例を対で持つ)）。
+[テーブルテストは失敗する例と通る例を持つ](./checks.md#テーブルテストは失敗する例と通る例を持つ)）。
 
 # Worker ができない操作
 
@@ -157,7 +157,7 @@ Worker がそれぞれ人に聞く形にすると、同じ判断が clone ごと
 Worker もユーザ本人に確認してよい。指示そのものを書き換える作業では、指示を出した側の判断が
 根拠にならない。
 
-ディスクの空きが少ないという watch の知らせ（→ [設定を埋める / dashboard の設定は [watch] の節に書く](./configuration.md#dashboard-の設定は-watch-の節に書く)）を受けたら、Organizer は、空きを増やすかどうか（`target/` の掃除など）をユーザに確認してから決める。
+ディスクの空きが少ないという watch の知らせ（→ [設定 / [watch] の節](./configuration.md#watch-の節)）を受けたら、Organizer は、空きを増やすかどうか（`target/` の掃除など）をユーザに確認してから決める。
 
 # 共有資源の持ち主
 
@@ -165,7 +165,7 @@ Worker もユーザ本人に確認してよい。指示そのものを書き換�
 （crontab など）、外向きの公開先が該当する。
 
 - 持ち主は `[guard]` の `db_paths` と `db_owner_marker` で守る。判定の中身はここには書かない
-  （→ [止める側と止めない側](./configuration.md#止める側と止めない側)）。
+  （→ [`[guard]` と `[advisory]` の節](./configuration.md#guard-と-advisory-の節)）。
 - 持ち主かどうかは設定の値ではなく、走らせている作業ツリーの事実で決まる。印のファイルは追跡
   しないので、clone を増やしても持ち主は増えない。
 - 持ち主でない clone は、変更の内容を持ち主へ送る。持ち主が自分の clone で実行して、結果を依頼元へ
@@ -179,7 +179,7 @@ Worker もユーザ本人に確認してよい。指示そのものを書き換�
 ## メッセージの内容と宛先
 
 - メッセージの言語 — エージェントの間のメッセージは、設定 `[language] message` の言語（既定は英語）で書く。別の言語のメッセージが届いても、そのまま読み、返すときは設定の言語で書く（→
-  [設定を埋める / エージェントの間のメッセージの言語は設定で決める](./configuration.md#エージェントの間のメッセージの言語は設定で決める)）。
+  [設定 / エージェントの間のメッセージの言語](./configuration.md#エージェントの間のメッセージの言語)）。
 - Organizer から Worker へ — Issue 番号と着手条件（`harness tasks assign`）。着手条件は、先に入っていてほしい Issue と、
   範囲の線引き。
 - Worker から Organizer へ — 完了報告（`harness tasks report`）。commit と Issue の番号、回した検査とその結果。
@@ -190,7 +190,7 @@ Worker もユーザ本人に確認してよい。指示そのものを書き換�
   [セッションの起動と管理 / Codex のペイン](./sessions.md#codex-のペイン)）や、役割の付かない手で開始したセッションも、このマシンで動いているものとして並ぶ。宛先に使うのは
   これまでどおり ListAgents の行で、`harness sessions` は動いているセッションを確認するために読むだけにする。
 
-決まった時刻の依頼（`harness schedule`）は、watch が送り主 `harness` のメッセージで Organizer に届ける（→ [設定を埋める / dashboard の設定は [watch] の節に書く](./configuration.md#dashboard-の設定は-watch-の節に書く)）。頭の 1 行が「リポジトリの設定の予定で、持ち主が承認した」と言う文は、ユーザの指示ではなく、ユーザが承認した予定の依頼として扱う。
+決まった時刻の依頼（`harness schedule`）は、watch が送り主 `harness` のメッセージで Organizer に届ける（→ [設定 / [watch] の節](./configuration.md#watch-の節)）。頭の 1 行が「リポジトリの設定の予定で、持ち主が承認した」と言う文は、ユーザの指示ではなく、ユーザが承認した予定の依頼として扱う。
 
 ## 返事と外部の状態を待つ
 

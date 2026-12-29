@@ -1284,14 +1284,14 @@ source = "4969088645bf"
 text = "unknown hook: {name}"
 
 [config.template_header]
-source = "a28621990aee"
+source = "644ed8f0298e"
 text = """
 Repository-specific values of the shared agent configuration. Hooks and checkers read only this file (a template that \
 init wrote from the defaults).
 
 Every line is a comment, and each line shows the default value in the code. Only uncommented lines take effect.
-The code is the source of truth for the meaning of each key (harness document "Filling in the settings", section \
-"The code is the authoritative list of keys").
+The code is the source of truth for the meaning of each key (harness document "Settings", section \
+"Keys and defaults").
 Check with harness doctor."""
 
 [sync.auto_commit]
@@ -3458,12 +3458,12 @@ source = "47f30730d4a1"
 text = "the item \"{used}\" has no `- 使わない: ` line. Write the words in inline code"
 
 [terms.list.no_derived]
-source = "68c72a003d03"
-text = "the item \"{used}\" has no `- 派生でも検査: ` line. Write the words in inline code, or `無し` if there is none"
+source = "5edf0b8b583d"
+text = "the item \"{used}\" has no `- 派生でもチェック: ` line. Write the words in inline code, or `無し` if there is none"
 
 [terms.list.derived_outside]
-source = "7e85d28ff6e3"
-text = "the word \"{word}\" of `派生でも検査` in the item \"{used}\" is not in `使わない`"
+source = "6045a37d9eea"
+text = "the word \"{word}\" of `派生でもチェック` in the item \"{used}\" is not in `使わない`"
 
 [terms.list.no_section]
 source = "87a253f57892"

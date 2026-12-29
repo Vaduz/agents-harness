@@ -1,6 +1,6 @@
 //! The decision table of the merge on the bundled settings seeds of both languages. The template of the next version is
 //! the seed with every comment line changed. Passing rows and stopping rows stand in pairs (→
-//! src/agents_harness/docs/checks.md#判定表は落ちる例と落ちない例を対で持つ).
+//! src/agents_harness/docs/checks.md#テーブルテストは失敗する例と通る例を持つ).
 
 use super::lines::items;
 use super::merge;

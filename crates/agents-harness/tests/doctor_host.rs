@@ -1,8 +1,8 @@
 //! Decision table for the H items of doctor, the ones that start a host agent and call AI (→
-//! src/agents_harness/docs/checks.md#ホストを動かして確認する項目は---with-ai-を付けたときだけ回す). It never starts a real host: `claude` and
+//! src/agents_harness/docs/checks.md#ai-を呼ぶ項目). It never starts a real host: `claude` and
 //! `codex` on PATH are fake scripts that behave like a host that keeps the settings or like one that ignores them, and that write
 //! each launch to a log. It holds failing examples and passing examples in pairs (→
-//! src/agents_harness/docs/checks.md#判定表は落ちる例と落ちない例を対で持つ).
+//! src/agents_harness/docs/checks.md#テーブルテストは失敗する例と通る例を持つ).
 //!
 //! The examples of H01 to H04 that start one host and judge the four together are in this file. The examples that judge one
 //! item alone are in the files under tests/doctor_host/, one file for each item. Cargo builds the test executable

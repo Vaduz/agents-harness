@@ -29,7 +29,7 @@ doctor shows the reason of the decision as it is in the evidence (to show people
   "things that work once the settings are filled in" and "things unrelated to this repository" could not be read
   apart. `skipped` is not shown in the default display, and is shown with its reason only with `-v` (it is always
   in `--json`). The meanings of the states are in
-  [The approach to checks / The values of the cells and the states of the items](./checks.md#the-values-of-the-cells-and-the-states-of-the-items).
+  [doctor and checks / Aspects and item states of doctor](./checks.md#aspects-and-item-states-of-doctor).
 - Item numbers are not removed from doctor. Items that are not targets are also kept with a reason as `skipped` or
   `disabled` (`--json` and `-v`). If they were removed, they could not be told apart from "checked and no problem".
 
@@ -51,12 +51,12 @@ if it is not written in `[node] checks`. T04 fails on an empty value or an unkno
   positional parameters), and run the bundled checker if there is not. A registered command that calls `harness <name>` again does not start itself: while
   the environment variable `AGENTS_HARNESS_NODE_COMMAND` holds the name of the check, the registration of that name is not looked at and the bundled checker runs. The
   pre-commit `steps` use the same registration as doctor by writing `harness <name>` (the same command is not written in 2 places →
-  [One settings file](./configuration.md#one-settings-file)). The pre-commit runner still does not know languages (→
-  [The approach to checks / The checks before a commit do not know languages](./checks.md#the-checks-before-a-commit-do-not-know-languages)).
+  [The settings file](./configuration.md#the-settings-file)). The pre-commit runner still does not know languages (→
+  [doctor and checks / Checks before a commit](./checks.md#checks-before-a-commit)).
 - C16 to C19 of doctor actually run the registered command or the bundled checker and judge by the exit code. 0 is implemented (`implemented`), 127 is a
   missing command, bun or typescript (`missing`; `partial`), and anything else is a finding (`defect`). The result depends on the state of the code, so after a commit
   that produces a finding the exit code of doctor becomes 1. If the clone has no `node_modules`, it does not run and shows the command that installs the dependencies
-  (`[node] install`, or `<runner> install` if empty) (`partial`). One check is cut off at 120 seconds, and a timeout is a cell that is not checked with a note (because the
+  (`[node] install`, or `<runner> install` if empty) (`partial`). One check is cut off at 120 seconds, and a timeout is an aspect that is not checked with a note (because the
   result changes with the load of the machine; the same as the mise timeouts of C08 and C31). The 4 checks run side by side. They run with standard input
   closed, without `GIT_*`, and with the declared version of bun at the head of PATH.
 - They run only when the language guard is enabled. The harness repository has no package.json at its root, so it stays `skipped` and runs nothing.
@@ -121,7 +121,7 @@ harness's file, they would be lost at the next update.
 - doctor (C31 of `harness doctor`) checks whether the declared tools are visible from mise.
   doctor does not install them. Running `mise install` would mean that doctor changes the state of the machine.
   If mise is not found in a derived repository, it fails. For a
-  declared tool that is not installed, the installed cell becomes `missing`, and the item becomes partly implemented
+  declared tool that is not installed, the installed aspect becomes `missing`, and the item becomes partly implemented
   (`partial`) with exit code 1 (→ [Machines without the tools](#machines-without-the-tools)).
 
 # Versions of the tools a linter calls
@@ -176,7 +176,7 @@ not of the repository's code.
 - Hooks only return one line and do not block (only the PreToolUse guard holds blocking decisions →
   [Blocking and advisory hooks](./hooks.md#only-the-pretooluse-guard-blocks)).
 - The checks before a commit skip linters whose tools are missing and end with exit 0.
-- doctor makes the cell of a declared but uninstalled tool `missing` and shows the command to install it. The item
+- doctor makes the aspect of a declared but uninstalled tool `missing` and shows the command to install it. The item
   becomes partly implemented (`partial`), and the exit code becomes 1. The exit code of doctor is not a decision
   that blocks a commit (the hook and the checks before a commit do not fail, as above), so the matter of the
   environment and the matter of the code are not mixed. However, a CI that looks at doctor by its exit code, and the

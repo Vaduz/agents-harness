@@ -1,5 +1,5 @@
 //! Decision table for `guard-cases` (→ docs/decisions/sync.md#mise-に置き場が在るときは-mise-install-を呼ばない). It holds failing examples and passing examples in pairs
-//! (→ src/agents_harness/docs/checks.md#判定表は落ちる例と落ちない例を対で持つ).
+//! (→ src/agents_harness/docs/checks.md#テーブルテストは失敗する例と通る例を持つ).
 //!
 //! The decision table is a TOML file. Besides the rules, the cases cover a file that cannot be read as UTF-8 and a
 //! substitution of an unknown key.

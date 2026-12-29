@@ -3,7 +3,7 @@
 //!
 //! The cases that run doctor's T07 are on the doctor side (tests/doctor.rs). Each case where the exclusion applies is
 //! paired with one where it does not (→
-//! src/agents_harness/docs/checks.md#判定表は落ちる例と落ちない例を対で持つ).
+//! src/agents_harness/docs/checks.md#テーブルテストは失敗する例と通る例を持つ).
 
 mod common;
 mod doc_tree;

@@ -1,5 +1,5 @@
 //! The pure layer of `watch`: nothing here reads a clock, a terminal, the disk, or the network; the caller passes in what it needs. A layer
-//! that is pure can be held to a table of passing and failing examples (→ src/agents_harness/docs/checks.md#判定表は落ちる例と落ちない例を対で持つ).
+//! that is pure can be held to a table of passing and failing examples (→ src/agents_harness/docs/checks.md#テーブルテストは失敗する例と通る例を持つ).
 
 pub mod access_log;
 pub mod cleaned;

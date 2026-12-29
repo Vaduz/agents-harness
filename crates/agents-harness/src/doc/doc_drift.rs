@@ -1,6 +1,6 @@
 //! Co-change drift between a section of a document and the code that the section references (`harness drift`). Outputs
 //! candidates in the order to reread. It is not part of the checks before a commit (→
-//! src/agents_harness/docs/documentation.md#定期精査のうち-commit-を止めるのは識別子だけ).
+//! src/agents_harness/docs/documentation.md#定期精査で-commit-を止めるのは識別子だけ).
 
 use std::collections::{BTreeSet, HashMap};
 use std::path::Path;
@@ -41,7 +41,7 @@ pub fn description() -> String {
     0  出力した（該当する節が無いときも）、または [docs] enabled = false
     2  知らないフラグ、余分な引数
 
-詳しくは {ref:src/agents_harness/docs/documentation.md#定期精査のうち-commit-を止めるのは識別子だけ} を参照。"
+詳しくは {ref:src/agents_harness/docs/documentation.md#定期精査で-commit-を止めるのは識別子だけ} を参照。"
     )
 }
 

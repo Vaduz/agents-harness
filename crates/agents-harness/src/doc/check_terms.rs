@@ -1,9 +1,9 @@
 //! A check that stops the old terms in documents (`harness terms`. →
-//! src/agents_harness/docs/documentation.md#用語の正本は-termsmd-に置く).
+//! src/agents_harness/docs/documentation.md#用語の定義は-termsmd-に置く).
 //!
 //! The list of words is read from the bundled `src/agents_harness/docs/terms.md#用語` (there is no second copy, such as a toml). The reader of
 //! the file is `list::parse_terms`, and the form it reads is fixed by the file itself (the item of the list under the section
-//! of the terms: the word to use, then `使わない` / `派生でも検査` in the nested list). What the check looks at is only prose:
+//! of the terms: the word to use, then `使わない` / `派生でもチェック` in the nested list). What the check looks at is only prose:
 //! the frontmatter, the code blocks, and the inline code are blanked out by the same functions as the markup check
 //! (`blank_frontmatter` and `strip_code` of `check_markup::blank`), so the line numbers are kept. A word is matched as
 //! a complete substring of the line, so a word that is part of another word (`上げ` of `立ち上げ`) is not put in the list
@@ -48,7 +48,7 @@ pub fn description() -> String {
 
 チェックする語:
 - ハーネスに含まれる用語の一覧（{ref:src/agents_harness/docs/terms.md#用語}）の「使わない」の語。
-- ハーネスを入れたリポジトリでは、そのうち「派生でも検査」の語だけ。
+- ハーネスを入れたリポジトリでは、そのうち「派生でもチェック」の語だけ。
 - 本文の行に、その語が含まれていれば問題にする。コードブロック、インラインコード、frontmatter の中は見ない。
 
 対象:
@@ -67,7 +67,7 @@ pub fn description() -> String {
     1  問題がある、または指定したファイルを読み取れない
     2  知らないフラグ、または --staged とファイル名の同時指定
 
-詳しくは {ref:src/agents_harness/docs/documentation.md#用語の正本は-termsmd-に置く} を参照。"
+詳しくは {ref:src/agents_harness/docs/documentation.md#用語の定義は-termsmd-に置く} を参照。"
     )
 }
 

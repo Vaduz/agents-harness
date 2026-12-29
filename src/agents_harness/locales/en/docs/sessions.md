@@ -123,7 +123,7 @@ This prefix applies only to the names on the Remote Control side and not to the 
 Do not write relative paths in the layout. Measured with tmuxp 1.74.0 (libtmux 0.61.0, tmux 3.4), a relative start_directory of a pane
 is resolved from the start_directory of the window, and if the window has none, loading fails. Environment
 variables are expanded in any of session, window, and pane, and do not depend on where the command was run (→
-[Writing documents / Attach the measurement conditions to the behavior of external tools](./documentation.md#attach-the-measurement-conditions-to-the-behavior-of-external-tools)).
+[Writing documents / State the measurement conditions of external tools](./documentation.md#state-the-measurement-conditions-of-external-tools)).
 
 ## The dashboard window
 
@@ -153,7 +153,7 @@ variables are expanded in any of session, window, and pane, and do not depend on
 
 - The role prompts are `src/agents_harness/prompts/organizer.md` and `src/agents_harness/prompts/worker.md`. Both are files that the harness manages and are added to the system prompt of each pane at start. They name only settings keys, so there are no values to rewrite for each repository.
 - The arguments added when starting a pane are `organizer_flags` and `worker_flags` in `[launch]`. Things that change with the role, such as the model and the depth of thinking, go here and are not written in the layout.
-- The defaults are defined in the code (→ [The code is the authoritative list of keys](./configuration.md#the-code-is-the-authoritative-list-of-keys)).
+- The defaults are defined in the code (→ [Keys and defaults](./configuration.md#keys-and-defaults)).
 - `harness start` replaces `${AGENT_REPO_NAME}` in the values.
 
 ## The advisor of the Organizer
@@ -378,7 +378,7 @@ What `--closed` does is decided by `worker_on_close` in `[harness]`. The values 
 - With `clear`, and with an `auto` that sends `/clear`, the same process goes on and only the conversation id is new.
 - When the pane is restarted (`restart`, an `auto` that restarts the pane, and a Codex pane), the conditions that stop it are those of `--new`. When `auto` restarts a claude pane, the five conditions below are also required.
 - The earlier key `restart_worker_on_close` is read only when `worker_on_close` is not written (true is `restart`, false is `none`).
-- The default is defined in the code (→ [The code is the authoritative list of keys](./configuration.md#the-code-is-the-authoritative-list-of-keys)).
+- The default is defined in the code (→ [Keys and defaults](./configuration.md#keys-and-defaults)).
 
 The judgment of `auto`:
 

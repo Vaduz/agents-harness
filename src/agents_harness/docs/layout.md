@@ -14,7 +14,7 @@
 どのリポジトリにもある置き場は、次のとおり。
 
 - `.config/` — 設定の置き場。`.config/agent-harness.toml` が hook と検査器の固有値の正本（→
-  [設定は 1 ファイル](./configuration.md#設定は-1-ファイル)）。
+  [設定ファイル](./configuration.md#設定ファイル)）。
 - `.agents/`・`.claude/`・`.codex` — ホストが決まった場所から読む入口（→ [ホストが読むファイル](#ホストが読むファイル)）。
 - `log/` — 実行時に出るログ（`agent/` = セッションごとの編集台帳）。中身は gitignore で、
   `.gitkeep` だけを追跡してディレクトリを保つ。
@@ -56,7 +56,7 @@ skill は役割で 2 つに分かれる。`tmp-workspace`・`_template`・`doc-l
   写しは書き換えも削除もせず、一覧に出す。
   seed の訳は `src/agents_harness/locales/<言語>/template/` に同じ名前で置き、設定の `[language] repository` の言語の訳が
   在ればその訳を当てる（言語を替えたときの扱いは
-  [設定を埋める / 表示の言語は環境と設定で決める](./configuration.md#表示の言語は環境と設定で決める)）。
+  [設定 / 表示の言語](./configuration.md#表示の言語)）。
 
 初回だけ写すものに当てる判定は `harness template apply`（agents-harness の
 crates/agents-harness/src/agents/template/。ふるまいは `harness template -h`）が持つ。
@@ -176,7 +176,7 @@ harness <下位コマンド>
 実体は 1 か所に置き、各ホストはそこを指す symlink と配線から読む。同じ規則の 2 つの写しは別々に腐り、「Claude では止まるが
 Codex では止まらない」が黙って起きるため。ホストのふるまいはこのリポジトリの commit と無関係に変わるので、食い違ったら
 測り直すこと（→
-[文書の書き方 / 外の道具のふるまいは測った条件を添える](./documentation.md#外の道具のふるまいは測った条件を添える)）。
+[文書の書き方 / 外部ツールのふるまいには測定の条件を書く](./documentation.md#外部ツールのふるまいには測定の条件を書く)）。
 
 `.agents/` の直下に置くのは、決まった場所から読まれるものだけ。動かすと、読む側が見つけられなくなる。
 
@@ -204,7 +204,7 @@ Codex が skill を探すのは `.agents/skills` と `.codex/skills` で、Claud
 失敗する。止まるのは permission の保存だけではない。resume 用ファイルの書き出しなど、
 同じ判定を通る書き込みが他にもある。いくつあるかは確認していない。元の観測に
 Claude Code のバージョンが残っておらず、測り直していないため
-（→ [文書の書き方 / 外の道具のふるまいは測った条件を添える](./documentation.md#外の道具のふるまいは測った条件を添える)）。
+（→ [文書の書き方 / 外部ツールのふるまいには測定の条件を書く](./documentation.md#外部ツールのふるまいには測定の条件を書く)）。
 
 個人設定は追跡しない。`.claude/settings.local.json` は環境ごとに違うので `.gitignore` に入れる。
 
@@ -245,7 +245,7 @@ Codex は、信頼を与えた clone でだけ配線の hook を起動する。
 の "When AGENTS.md support is unavailable" と "When Claude Code reads AGENTS.md"）を
 2026-09-19 に読んだもので、手元では測っていない。後者は Claude Code 2.1.278 で
 2026-09-21 に確認した（→
-[文書の書き方 / 外の道具のふるまいは測った条件を添える](./documentation.md#外の道具のふるまいは測った条件を添える)）。
+[文書の書き方 / 外部ツールのふるまいには測定の条件を書く](./documentation.md#外部ツールのふるまいには測定の条件を書く)）。
 
 # skill の書き方と保存先
 

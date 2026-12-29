@@ -63,7 +63,7 @@
 
 フラグの一覧は [docs/commands.md / watch](./commands.md#watch) と [docs/commands.md / sessions](./commands.md#sessions) にあります。
 
-設定は `.config/agent-harness.toml` の `[watch]` に書きます。キーと既定値は、`harness init` が置く設定のテンプレートにコメントで書いてあります（→ [src/agents_harness/docs/configuration.md / dashboard の設定は [watch] の節に書く](../src/agents_harness/docs/configuration.md#dashboard-の設定は-watch-の節に書く)）。
+設定は `.config/agent-harness.toml` の `[watch]` に書きます。キーと既定値は、`harness init` が置く設定のテンプレートにコメントで書いてあります（→ [src/agents_harness/docs/configuration.md / [watch] の節](../src/agents_harness/docs/configuration.md#watch-の節)）。
 
 # 見えるもの
 
@@ -282,7 +282,7 @@ watch を起動した clone について、origin との差、最後に pull し
 - origin の pull — 既定で無効です。`[watch] pull = true` で有効になります。
 - 開発サーバの管理 — `[[watch.servers]]` を書くか、`--start` を渡すと有効になります。`pull` の値にも、エージェントがその clone で作業しているかにも関係しません。状態の表示、`start`・`stop`・`restart` の操作、アクセスログのペイン、起動時の起動は、同じように動きます。
 
-書けるキーと既定値は、設定のテンプレートにコメントで書いてあります（→ [src/agents_harness/docs/configuration.md / dashboard の設定は [watch] の節に書く](../src/agents_harness/docs/configuration.md#dashboard-の設定は-watch-の節に書く)）。行の中の綴りの誤り（`restart_pathes` など）は、`harness doctor` の T02 が `watch.servers[2].restart_pathes` の形で報告します。
+書けるキーと既定値は、設定のテンプレートにコメントで書いてあります（→ [src/agents_harness/docs/configuration.md / [watch] の節](../src/agents_harness/docs/configuration.md#watch-の節)）。行の中の綴りの誤り（`restart_pathes` など）は、`harness doctor` の T02 が `watch.servers[2].restart_pathes` の形で報告します。
 
 設定の項目に誤りがあると、その項目だけを無視して、理由をイベントログに表示します。ダッシュボードは動き続けます。
 

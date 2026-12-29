@@ -3,7 +3,7 @@
 //! In a temporary directory it builds a bare repository (a stand-in for origin) and a clone, places only the crate's
 //! Cargo.toml in the clone, and launches release-check of the built binary. It does not use the network. It holds
 //! failing examples and passing examples in pairs
-//! (→ src/agents_harness/docs/checks.md#判定表は落ちる例と落ちない例を対で持つ).
+//! (→ src/agents_harness/docs/checks.md#テーブルテストは失敗する例と通る例を持つ).
 
 mod common;
 

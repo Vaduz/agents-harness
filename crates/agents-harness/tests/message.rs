@@ -1,5 +1,5 @@
 //! Decision table for `harness message` (→ docs/decisions/message.md#claude-と-codex-のメッセージは-harness-が中継し通知の-1-行だけをペインへ打つ).
-//! It holds failing and passing examples in pairs (→ src/agents_harness/docs/checks.md#判定表は落ちる例と落ちない例を対で持つ).
+//! It holds failing and passing examples in pairs (→ src/agents_harness/docs/checks.md#テーブルテストは失敗する例と通る例を持つ).
 //!
 //! The real `claude` and `codex` are never started. Each case builds a throwaway tmux server (its own socket in a temporary directory, so no server of the user is reached and none is signalled) whose panes run
 //! fake agents: scripts that take the shape of the real processes (the name, the session record or the rollout, the state), read the lines typed into their pane into a file, and run `harness` when

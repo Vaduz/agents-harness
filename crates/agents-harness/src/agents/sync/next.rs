@@ -227,7 +227,7 @@ mod tests {
 
     /// Decision table of `stale_in`: each row is (the content of the launch file, expected). The failing examples (the launch
     /// file names a deleted file) and the passing examples (it names the new place, a longer path, or nothing) are in pairs
-    /// (→ src/agents_harness/docs/checks.md#判定表は落ちる例と落ちない例を対で持つ).
+    /// (→ src/agents_harness/docs/checks.md#テーブルテストは失敗する例と通る例を持つ).
     #[test]
     fn stale_in_names_only_deleted_paths_written_as_a_whole() {
         let deleted = strings(&[OLD]);

@@ -124,7 +124,7 @@ pub fn description() -> String {
     1  失敗したステップがある
     2  引数の誤り（知らないフラグ、モードでない引数、2 つ目のモード、ハーネスのリポジトリ以外での --harness）
 
-詳しくは {ref:src/agents_harness/docs/checks.md#commit-前の検査は言語を知らない} を参照。"
+詳しくは {ref:src/agents_harness/docs/checks.md#commit-前のチェック} を参照。"
     )
 }
 

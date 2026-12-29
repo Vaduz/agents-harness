@@ -3,7 +3,7 @@
 //!
 //! Checks, with pairs of failing and passing examples, that harness-only rejects a clone that was broken after only
 //! installing the executable and running init
-//! (→ src/agents_harness/docs/checks.md#判定表は落ちる例と落ちない例を対で持つ).
+//! (→ src/agents_harness/docs/checks.md#テーブルテストは失敗する例と通る例を持つ).
 //! The list of delivered files is bundled in the executable, so a sh placed in `--package-dir` that "launches the
 //! built binary and, after init, deletes one kind of delivered item" creates the breakage.
 //!

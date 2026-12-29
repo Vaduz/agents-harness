@@ -2,7 +2,7 @@
 //!
 //! In a temporary directory it builds a stand-in for the harness repository (a git clone that holds only the crate's
 //! Cargo.toml and some files) and launches issue-refs of the built binary. It holds failing examples and passing
-//! examples in pairs (→ src/agents_harness/docs/checks.md#判定表は落ちる例と落ちない例を対で持つ). The form of the
+//! examples in pairs (→ src/agents_harness/docs/checks.md#テーブルテストは失敗する例と通る例を持つ). The form of the
 //! pattern itself is checked by the crate's unit tests (crates/agents-harness/src/devtools/issue_refs.rs).
 
 mod common;

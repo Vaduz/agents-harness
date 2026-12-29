@@ -43,7 +43,7 @@ Release から取得する（→
 - secret は追加しない（→
   [docs/decisions/sync.md / CI でハーネスを入れる工程は job の token を渡し、secret を使わない](./decisions/sync.md#ci-でハーネスを入れる工程は-job-の-token-を渡しsecret-を使わない)・
   [docs/decisions/release.md / GitHub の immutable releases を有効にし、公開した Release の tag と資産は変えない](./decisions/release.md#github-の-immutable-releases-を有効にし公開した-release-の-tag-と資産は変えない)・
-  [設定を埋める / 言語と GitHub と文書](../src/agents_harness/docs/configuration.md#言語と-github-と文書)）。
+  [設定 / [github] と [node] の節](../src/agents_harness/docs/configuration.md#github-と-node-の節)）。
 
 ## 対象の環境
 
@@ -155,7 +155,7 @@ bootstrap は、固定したバージョンの `harness` を起動する POSIX �
     止まらない。
 
 guard を止める側にする理由は、固定したバージョンを消すか壊すだけで、止める規則がすべて適用されなくなることを防ぐためである（→
-[設定を埋める / 設定は 1 ファイル](../src/agents_harness/docs/configuration.md#設定は-1-ファイル)・
+[設定 / 設定ファイル](../src/agents_harness/docs/configuration.md#設定ファイル)・
 [docs/decisions/hooks.md / guard を起動できないときは bootstrap が deny を返し、導入のコマンドだけを通す](./decisions/hooks.md#guard-を起動できないときは-bootstrap-が-deny-を返し導入のコマンドだけを通す)）。
 
 ハーネスのリポジトリでは、ビルドに失敗したときのふるまいが加わる。
@@ -458,7 +458,7 @@ Claude の `.claude/settings.json`、Codex の `.agents/hooks.json`、git のフ
 
 フックの本体はすべて実行ファイルの中にある。クラウドのセッションの初期化も `hook session-start-remote` で起動する。設定の JSON が
 読めない状態は、commit 前のチェックが止める（→
-[検査の考え方 / commit 前の検査は言語を知らない](../src/agents_harness/docs/checks.md#commit-前の検査は言語を知らない)・
+[点検とチェック / フックの設定の読み取り](../src/agents_harness/docs/checks.md#フックの設定の読み取り)・
 [docs/decisions/checks.md / 配線の JSON が読めない状態は commit 前に止める](./decisions/checks.md#配線の-json-が読めない状態は-commit-前に止める)）。
 
 ## 起動できないときの guard
@@ -562,7 +562,7 @@ git の pre-commit は `check hook` を実行する。`.agents/harness/harness-p
 ## init が書く設定のテンプレート
 
 設定の `.config/agent-harness.toml` は、無いときだけ `init` が全行コメントのテンプレートを書く。中身はコードの既定値から作る（→
-[設定を埋める / 配る設定は全行コメントで既定値を見せる](../src/agents_harness/docs/configuration.md#配る設定は全行コメントで既定値を見せる)）。
+[設定 / 配布する設定のテンプレート](../src/agents_harness/docs/configuration.md#配布する設定のテンプレート)）。
 
 - テンプレートのままの設定は、`init` が同じ実行で適用する seed の設定に置き換わる。`init` が seed を適用しないときは、後の
   `template apply` で置き換わる（→
