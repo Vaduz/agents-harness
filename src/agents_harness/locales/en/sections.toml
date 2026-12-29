@@ -311,29 +311,29 @@ en_hash = "5bdcf1b6bef1"
 file = "src/agents_harness/docs/checks.md"
 ja = "点検とチェック"
 en = "doctor-and-checks"
-ja_hash = "65279dcf8c83"
-en_hash = "50ed65f33138"
+ja_hash = "a1e4517f621c"
+en_hash = "96a05e7d81b4"
 
 [[section]]
 file = "src/agents_harness/docs/checks.md"
 ja = "doctor-の観点と項目の状態"
 en = "aspects-and-item-states-of-doctor"
-ja_hash = "9bb4b9e997e0"
-en_hash = "847b3703762f"
+ja_hash = "247d8d90f869"
+en_hash = "b2eba5d5e15a"
 
 [[section]]
 file = "src/agents_harness/docs/checks.md"
 ja = "観点の結果"
 en = "aspect-results"
-ja_hash = "dfef174f8cbd"
-en_hash = "fdb82a4455b3"
+ja_hash = "96b2e3217603"
+en_hash = "1dcd1bfb5fbc"
 
 [[section]]
 file = "src/agents_harness/docs/checks.md"
 ja = "項目の状態"
 en = "item-states"
-ja_hash = "8aab498bfaeb"
-en_hash = "7e374abfb929"
+ja_hash = "3f4c176305dc"
+en_hash = "7ed8b631c81d"
 
 [[section]]
 file = "src/agents_harness/docs/checks.md"

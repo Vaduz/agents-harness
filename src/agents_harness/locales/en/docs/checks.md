@@ -1,97 +1,103 @@
 # doctor and checks
 
-There are 3 kinds of checks in this repository. All of them are subcommands of the harness executable
-(`harness`), and their code is placed under crates/agents-harness/src/ of agents-harness, divided by what they
-check (→ "crate の module の配置" (the layout of the crate's modules) in docs/architecture.md of agents-harness).
+There are 3 kinds of checks. All of them are subcommands of the harness executable (`harness`), and where their code
+is placed is in "crate の module の配置" (the layout of the crate's modules) in docs/architecture.md of agents-harness.
 
-- doctor (`harness doctor`, crates/agents-harness/src/agents/doctor/ of agents-harness): checks whether the
-  agent configuration itself is in effect.
-- Gates (`harness docs` and others, crates/agents-harness/src/doc/ of agents-harness): stop broken forms before
-  a commit.
-- Periodic review (`harness claims`, crates/agents-harness/src/doc/doc_claims.rs of agents-harness): blocks a
-  commit on leftover identifiers, and only lists the countable claims, leaving the decision to the reader.
+- doctor (`harness doctor`): checks whether the agent configuration is in effect.
+- Checks before a commit (`harness docs` and others): stop a commit when they find a broken form.
+- Periodic review (`harness claims`): stops a commit while an undeclared identifier is left. It only lists the
+  countable claims, and the reader decides whether to fix them.
 
 # Aspects and item states of doctor
 
-Agent configuration breaks in the form "written but not in effect". It is hard to find because the existence
-of a setting and its operation are different things, yet a check looks only at the former. They are missed if "the setting exists" counts as a pass. Nor should the number of firings be estimated
-from the existence of a setting.
+doctor checks each item in 3 aspects and returns a value for each aspect separately. A setting that is written does not
+necessarily work, so do not take the existence of a setting as grounds for a pass, and do not estimate from it how often
+something fired. The 3 aspects are the following; their names are the ones `harness doctor` prints and the keys of
+`--json`.
 
-doctor checks each item in 3 aspects and returns a value for each aspect separately. The 3 aspects are the following;
-their names are the ones `harness doctor` prints and the keys of `--json`.
-
-- `configured`: there is a declaration (it is written in the settings and is in a readable form).
-- `installed`: what the declaration points to exists (a file, an interpreter, or the target of a symlink).
+- `configured`: there is a declaration. It is written in the settings and is in a readable form.
+- `installed`: what the declaration points to (a file, an interpreter, or the target of a symlink) exists.
 - `invocation`: it was actually run, and the expected result came out.
 
-The values of an aspect are `pass` / `fail` / `missing`, and an aspect that is not checked (`null` in `--json`). The states of an item
-are the 6 of `implemented` / `defect` / `partial` / `missing` / `disabled` / `skipped`. This section is the
-authoritative definition of their meanings, and other documents point here instead of copying them.
+The values of an aspect are `pass`, `fail`, `missing`, and an aspect that is not checked (`null` in `--json`). The
+states of an item are the 6 of `implemented`, `defect`, `partial`, `missing`, `disabled` and `skipped`. This section
+holds the definition of their meanings, and other documents point here instead of copying them.
 
-The only exceptions are the documents for humans, which may hold a copy. In a derived repository they are `README.md` at the root and `docs/harness/overview.md`, and `[docs.markup_exempt]` excludes
-them from the markup checks. Being able to read the output of doctor without moving to the documents for agents was
-given priority over the effort of fixing the copy (they are excluded from the markup checks for the same reason →
-[Writing documents / Allowed markup](./documentation.md#allowed-markup)).
-The template's own `docs/harness/overview.md` holds a copy in the form of a table in its description of doctor, so when the meaning
-of this section changes, fix that table in the same change. The wording may differ, but the meanings must match.
+Only the documents for humans may hold a copy of the meanings, so that their readers can read the output of doctor
+without moving to this document. In a derived repository they are `README.md` at the root and
+`docs/harness/overview.md`, and `[docs.markup_exempt]` excludes them from the markup checks
+(→ [Writing documents / Allowed markup](./documentation.md#allowed-markup)). The seed
+`docs/harness/overview.md.seed` that the harness distributes (src/agents_harness/template/ and
+src/agents_harness/locales/en/template/ of agents-harness) holds a copy of this as a table. When you change the meaning
+of this section, fix that table in the same change. The wording may differ, but the meanings must match.
 
 ## Aspect results
 
+The value of an aspect is one of the following 4.
+
 - `pass`: checked, and it was as expected.
 - `fail`: checked, and it differed from what was expected.
-- `missing`: the aspect does not hold until the user fills in the settings, installs a tool, or places a file. What
-  to do next appears in `remediation`.
+- `missing`: the aspect does not hold until the user writes the settings, installs a tool, or places a file.
 - An aspect that is not checked (`null`; `—` in `-v`): doctor does not check the aspect. The reason appears in
-  `notCheckedHere` of the evidence. It is not used to decide the state. There are only 3 reasons for making an aspect
-  not checked.
-  - It is not checked by design: what only the inside of the host can tell (such as the loading of entry points in Codex, which
-    has no event that records it; the firing of hooks that can be observed is held by the child items that start the
-    hook from each host's wiring), what cannot be seen from the machine (such as whether a secret exists), and the
-    fact that the harness repository is the origin of delivery.
-  - Another aspect of the same item is `fail`, and this aspect cannot be reached (a chain).
-  - An observation that depends on the network or history. The latest Release cannot be fetched, the latest run on
-    GitHub cannot be fetched, the host has left no record yet, or a process doctor started (a registered check, git, a subcommand of this executable) does not end in time. To avoid the exit code changing with the machine or
-    the time, it is not made `missing`: the aspect is not checked, and the reason appears in `notCheckedHere` (with no way
-    to fix it). The exception is the latest run on GitHub (the invocation aspect of GH and GH-token): when `gh` can fetch
-    it, the aspect is `pass` or `fail`, and a failed run makes the item a `defect`. It is not checked when it cannot be
-    fetched (no `gh`, no login, no network), with `doctor --local` (which the checks before commit use), and inside a
-    GitHub Actions run (reading the result of the run before it would make every run after a failed one fail).
+  `notCheckedHere` of the evidence. It is not used to decide the state of the item.
 
-Do not count something that was not run as a pass. Something that was not checked is not made `pass`; it becomes an
-aspect that is not checked, or `missing`.
+There are only 3 reasons for making an aspect not checked.
 
-In every aspect, the reader's next action must be shown. A `fail` aspect shows how to fix it, a `missing` aspect shows
-what to do next, and an aspect that is not checked shows why it is not checked.
+- It cannot be checked by design: what only the inside of the host can tell, what cannot be seen from the machine (such
+  as whether a secret exists), and the fact that the harness repository is the origin of delivery. Whether Codex loaded
+  its entry point is one of these, because there is no event that records it. The firing of hooks that can be observed is
+  held by the child items that start the hook from each host's hook settings.
+- Another aspect of the same item is `fail`, and this aspect cannot be reached (a chain).
+- An observation that depends on the network or history cannot be made. This is the case when the latest Release or the
+  latest run on GitHub cannot be fetched, when the host has left no record yet, or when a process doctor started (a
+  registered check, git, a subcommand of this executable) does not end in time.
 
-The `remediation` of an
-`implemented` item is empty; only an item that says a note may keep it: something the user may do to improve what
-already works (fill an optional setting, update a CLI, put the list of names that must not be published in place).
+When an observation that depends on the network or history cannot be made, the aspect is not checked instead of
+`missing`, so that the exit code does not change with the machine or the time. It then has no way to fix it.
+
+The latest run on GitHub (the invocation aspect of GH and GH-token) is `pass` or `fail` when `gh` can fetch it. A failed
+run makes the item a `defect`. In the following cases the aspect is not checked.
+
+- It cannot be fetched (no `gh`, no login, no network).
+- `doctor --local` (which the checks before a commit use).
+- Inside a GitHub Actions run (reading the result of the run before it would make every run after a failed one fail).
+
+In every aspect, keep the following.
+
+- Something that was not run or not checked is not made `pass`; it becomes an aspect that is not checked, or `missing`.
+  For example, doctor cannot tell which version of the instructions the host actually read, so that aspect is not
+  checked.
+- Show the reader's next action. A `fail` aspect puts how to fix it and a `missing` aspect puts what to do next in
+  `remediation`, and an aspect that is not checked shows the reason.
+- The `remediation` of an `implemented` item is empty. It may be non-empty only for an item that says, as a note,
+  something the user may do to improve what already works (write an optional setting, update a CLI, put the list of names
+  that must not be published in place).
 
 ## Item states
 
-The state of an item is decided from the checked aspects (the aspects other than those not checked).
+The state of an item is decided from the values of the checked aspects (the aspects other than those not checked).
 
-- `implemented`: it is implemented. All checked aspects are `pass`.
-- `defect`: it has a defect. At least one checked aspect is `fail`. Exit code 1.
-- `partial`: it is partly implemented. `pass` aspects and `missing` aspects are mixed (there is no `fail`). A tool that
-  was declared but is not installed also falls here. Exit code 1.
-- `missing`: it is not implemented. All checked aspects are `missing` (the settings are empty or there is no seed).
-  Exit code 0.
+- `implemented`: all checked aspects are `pass`.
+- `defect`: at least one checked aspect is `fail`.
+- `partial`: `pass` aspects and `missing` aspects are mixed, and there is no `fail`. A tool that was declared but is not
+  installed also falls here.
+- `missing`: all checked aspects are `missing`. An unset item (the settings are empty or there is no seed) falls here.
 - `disabled`: it is disabled in the settings (`enabled = false` and so on). The reason appears in `reason` of the
-  evidence. It appears in the default display. Exit code 0.
-- `skipped`: it was excluded from the targets by the language guard or by the kind of repository, there is not
-  a single target, or an item that calls AI (`H`) was not run because the flag `--with-ai` was not given. The reason appears in `reason` of the evidence. It does not appear in the default display, and
-  appears with its reason only with `-v`. Exit code 0.
+  evidence, and it appears in the default display.
+- `skipped`: the item is not a target for one of the following. The reason appears in `reason` of the evidence, and the
+  line appears only with `-v`.
+  - It was excluded from the targets by the language guard or by the kind of repository.
+  - There is not a single target.
+  - It is an item that calls AI (`H`) and doctor was run without `--with-ai`.
 
-An item with no checked aspect at all is a mistake of doctor, so it is made `defect` (T03 also points it out). The
-exit code is 1 if there is even one item that is `defect` or `partial`, and 0 otherwise. A clone that has only
-just been through init has empty settings and ends up with only `missing` and `skipped`, and the exit code is 0.
+An item with no checked aspect at all is a mistake of doctor, so it is made `defect`. T03 also points it out.
 
-An unset item is `missing`, and it does not make the exit code 1.
-The checker cannot tell which version of the instructions the host actually read, so what cannot be known is made an
-aspect that is not checked, and the reason is shown (it is not made `pass`). An item excluded by the language guard is `skipped` and an item
-disabled in the settings is `disabled`, and an item that would be read as "need not be run" (a check that needs to
-be run) is not put there (→ [Language guard and tools](./languages.md#language-guard-and-tools)).
+The exit code is 1 if there is even one item that is `defect` or `partial`, and 0 otherwise. A clone that has just been
+through `harness init` has empty settings, so it has many `missing` and `skipped` items and no `defect` or `partial`
+item, and the exit code is 0.
+
+`skipped` and `disabled` are read as "need not be run", so a check that needs to be run is not made either of the two
+(→ [Language guard and tools](./languages.md#language-guard-and-tools)).
 
 # Running doctor
 
