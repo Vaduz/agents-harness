@@ -120,7 +120,7 @@ names on the first row.
 Check that `ok` verdicts come out the same under the same rules, and that the quote columns are evidence of reading. One person
 does the comparison of the results.
 
-1. The person who compares takes the `ok` rows as the population and draws a sample by stratum.
+1. Take the `ok` rows as the population and draw a sample by stratum.
 2. Do not write the number in each stratum in the sample. It affects the judgment.
 3. Do not put the original verdicts and quotes in the sample.
 4. Give it to people other than the original judges. Only the person who compares knows who judged what.

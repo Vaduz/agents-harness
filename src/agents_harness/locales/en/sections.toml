@@ -1193,8 +1193,8 @@ en_hash = "ae5f5ac1a24f"
 file = "src/agents_harness/skills/doc-link-audit/SKILL.md"
 ja = "盲検の再判定"
 en = "blind-recheck"
-ja_hash = "30dbb9c69ae5"
-en_hash = "10896d0ddc6e"
+ja_hash = "c1969cc202f3"
+en_hash = "69f32f8c7779"
 
 [[section]]
 file = "src/agents_harness/skills/doc-link-audit/SKILL.md"
