@@ -1830,43 +1830,43 @@ en_hash = "c325eb9fff2e"
 file = "src/agents_harness/docs/sessions.md"
 ja = "セッションの再起動"
 en = "restarting-a-session"
-ja_hash = "7a1f2bbef458"
-en_hash = "e11d1f6af8b1"
+ja_hash = "97271fbefec1"
+en_hash = "4e508392e083"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"
 ja = "バージョンアップの後の再起動"
 en = "restarting-after-an-upgrade"
-ja_hash = "38521b990db0"
-en_hash = "8fea757d390f"
+ja_hash = "ef22e082151d"
+en_hash = "673d1181e18f"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"
 ja = "設定のフラグで再起動する"
 en = "restarting-with-the-flags-of-the-settings"
-ja_hash = "66cd5311ba0f"
-en_hash = "fc50ec90f2e2"
+ja_hash = "c68cdb032821"
+en_hash = "e595cca150c4"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"
 ja = "再起動できないペイン"
 en = "panes-that-cannot-be-restarted"
-ja_hash = "c39750d75570"
-en_hash = "e687c351c797"
+ja_hash = "2ce917767f24"
+en_hash = "ec180392e059"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"
 ja = "再起動したことの確認"
 en = "confirming-a-restart"
-ja_hash = "180f3e484534"
-en_hash = "913d10c6a86b"
+ja_hash = "4db6dab2451c"
+en_hash = "dde888a789a1"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"
 ja = "organizer-による-worker-の再起動"
 en = "restarting-a-worker-from-the-organizer"
-ja_hash = "50dbc53b4c13"
-en_hash = "edadc3f96ac5"
+ja_hash = "d345ea7259dc"
+en_hash = "2083f07c23c3"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"

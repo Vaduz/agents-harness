@@ -243,116 +243,112 @@ Worker と数えるペイン:
 
 # セッションの再起動
 
-- セッションを再起動するとき（ハーネスをバージョンアップした後など）は、そのセッションが自分で restart を
-  打つ。フラグと動きは `harness restart -h`。
-  - 自分のペインを再起動するフラグは、`--new` でも `--resume` でも、動いている claude の argv を使い回す（`--from-config` を付けたときを除く。下）。設定の
-    `[launch]` は読み直さない。読み直すと、エージェントが自分の clone の設定に権限の確認を外すフラグなどを
-    書き、確認なしに自分を再起動できるためである。このため
-    `organizer_flags` の変更は、次に `harness start` で起動するときか、手で起動するときにだけ効く（Organizer は自分しか
-    再起動できない）。
-  - 担当が作業中の Worker の clone で新しい会話を始める再起動（`--new`・`--closed`。自分のペインでも、Organizer が打つときでも）は、
-    起動の行の最後の位置引数に最初の入力を渡し、新しいセッションが入力なしで自分から着手する。SessionStart の hook が context に
-    入れる担当の文だけでは、ターンが始まらないためである。入力は担当の記録から作り、clone の名前・Issue を言って、`harness tasks brief` で
-    割り当て（差し戻しの後は差し戻しも）の内容を読ませる。メッセージの id・本文・着手条件・差し戻しの理由は入れない。読めなければ、担当の Issue を読む。`--resume`（会話が続く）と、担当が無い・報告済み・終了の clone には付けない。Codex は、何もしない最初の入力の
-    代わりに渡す（agents-harness の docs/decisions/restart.md の「作業中の担当を持つ clone の新しい会話には担当を言う最初の入力を渡す」）。
-  - 自分のペインと `--resume` での例外は、使い回すフラグが 1 つも無いペイン（ユーザが起動係の行を使わずに手で起動したもの）。そのときだけ、起動係と同じ `[launch]` の役割ごとのフラグで組み、`${AGENT_REPO_NAME}` は起動係と同じく Organizer の
-    clone の名前で埋める。読むのは打った側の clone の設定で、そのファイルが HEAD と同じときに限る。commit していない
-    変更があれば `--check` でも理由を出して止める（設定にフラグを書いてすぐ自分を再起動する形を止めるため）。残る形
-    （設定を commit してから打つ）は、変えたフラグが履歴に残り、Organizer のレビューを通る。手で起動したペインには
-    `AGENT_ROLE` が無いので、再起動する役割は `--role <organizer|worker>` で渡す。`--role` と `AGENT_ROLE` が両方あって
-    食い違えば止める。
-  - 役割の無いセッションが、tmux のペインの中の Worker の clone（と、Worker の clone を隣に持つ Organizer の clone）で動いているときは、`hook session-start` が、セッションの頭で
-    直し方（Organizer の clone は `harness restart --role organizer --resume --from-config`、Worker の clone は Organizer に `harness restart --worker <番号> --resume --from-config` を打ってもらう。どちらも会話を続け、ユーザに伝えて了承を得てから）を示す（`[advisory] role_notice` で切れる。Codex には SessionStart の配線が無いので届かない）。
-  - 終わらせることと起動し直すことは tmux サーバへ渡し、2 秒後に行う。役割文は起動し直すシェルが読むので、sync で届いた
-    新しい役割文になる。背景で走っている作業（Monitor・背景の Bash）も一緒に止まる。
+セッションを再起動するとき（ハーネスをバージョンアップした後など）は、そのセッション自身が `harness restart` を実行する。モードと引数は `harness restart -h` を参照。
+
+自分のペインの再起動の引数:
+
+- `--new` も `--resume` も、動いているエージェントの argv のフラグを使い回し、`[launch]` を読み直さない（下の 2 つの場合を除く）。読み直すと、エージェントが自分の clone の設定に権限の確認を外すフラグを書いて、確認なしに自分を再起動できるためである。
+- そのため `organizer_flags` の変更が適用されるのは、次に `harness start` で起動するとき、手動で起動するとき、`--from-config` を付けて再起動するときである。
+- 読み直す場合の 1 つは `--from-config` を付けたとき（→ [設定のフラグで再起動する](#設定のフラグで再起動する)）。
+- もう 1 つは、使い回すフラグが 1 つも無いペイン（ユーザが `harness start` の行を使わずに手動で起動したもの）である。そのときだけ、`harness start` と同じ `[launch]` の役割ごとのフラグから作り、`${AGENT_REPO_NAME}` は Organizer の clone の名前で置き換える。
+  - 読むのは実行した側の clone の設定で、そのファイルが HEAD と同じときに限る。commit していない変更があれば、`--check` でも理由を出して止まる。設定にフラグを書いてすぐに自分を再起動できないようにするためである。設定を commit してから実行すれば、変えたフラグは履歴に残り、Organizer のレビューを通る。
+  - 手動で起動したペインには `AGENT_ROLE` が無いので、役割を `--role <organizer|worker>` で指定する。`--role` と `AGENT_ROLE` の両方があって食い違えば止まる。
+
+担当が作業中の Worker の clone を新しい会話で再起動するとき（`--new` とペインを再起動する `--closed`。自分のペインでも、Organizer が実行するときでも）:
+
+- 起動の行の最後の位置引数に最初の入力を渡し、新しいセッションが入力なしで着手するようにする。SessionStart のフックが context に入れる担当の文だけでは、ターンが始まらないためである。
+- 入力は担当の記録から作る。clone の名前と Issue を言い、割り当て（差し戻しの後は差し戻しも）の内容を `harness tasks brief` で読ませる。内容を読めないときは、担当の Issue を読む。
+- 入力に、メッセージの id・本文・着手条件・差し戻しの理由は入れない。
+- `--resume`（会話が続く）と、担当が無いか報告済みか終了の clone には付けない。
+- Codex には、何もしない最初の入力の代わりに渡す（agents-harness の docs/decisions/restart.md の「作業中の担当を持つ clone の新しい会話には担当を言う最初の入力を渡す」）。
+
+役割の無いセッションが、tmux のペインの中の Worker の clone（か、隣に Worker の clone を持つ Organizer の clone）で動いているとき:
+
+- `hook session-start` が、セッションの開始時に直し方を表示する（`[advisory] role_notice` で無効にできる）。
+- Organizer の clone では `harness restart --role organizer --resume --from-config` を実行する。
+- Worker の clone では、Organizer に `harness restart --worker <番号> --resume --from-config` を実行してもらう。
+- どちらも会話を続ける。ユーザに伝えて了承を得てから実行する。
+- Codex には SessionStart のフックの設定が無いので、この知らせは届かない。
+
+再起動の実行:
+
+- 終了と起動は tmux サーバに任せ、2 秒後に行う。
+- 役割プロンプトは、起動し直すシェルが読むので、sync で届いた新しい内容になる。
+- バックグラウンドで実行中の処理（Monitor・バックグラウンドの Bash）も停止する。
 
 ## バージョンアップの後の再起動
 
-- バージョンアップの後の再起動は、`src/agents_harness/bin/bootstrap restart --resume` の形で打つ。名前で呼ぶ `harness`
-  は、セッションを開始した時点の PATH が指す実行ファイルのままで、そのバージョンがバージョンアップの前のものだと、
-  役割文などの置き場が違い、旧の置き場を探して止まる。bootstrap は conf.d の固定したバージョンを起動するので、
-  PATH によらず新しいバージョンで動く。新しい `harness` は、固定したバージョンと違う実行ファイルで restart が打たれると、
-  止めてこの形を出す。
-- 新しい `harness` は、固定したバージョンと違う実行ファイルで下位コマンドが打たれると（`hook`・`version`・`--version`・`--help` を除く）、
-  その clone の bootstrap へ同じ引数で引き継いで実行し、stderr に 1 行出す。ハーネスのリポジトリでは、動いている実行ファイルが
-  その clone の `target/` の下の build でなければ、引き継ぐ。引き継ぎを持たない古い実行ファイルが PATH に残っている間は引き継がれないので、
-  上の形で打つか、セッションを再起動する。点検の T17 が、PATH の `harness` が固定したバージョンと違うことを注に出す。
+- バージョンアップの後は、`src/agents_harness/bin/bootstrap restart --resume` の形で実行する。セッションの PATH に、バージョンアップの前の実行ファイルが残るためである。bootstrap は conf.d の固定したバージョンを起動する。
+- 名前で実行した `harness` が固定したバージョンと違えば、サブコマンド（`hook`・`version`・`--version`・`--help` を除く）を同じ引数でその clone の bootstrap に引き継ぎ、stderr に 1 行出す。
+- ハーネスのリポジトリでは、動いている実行ファイルがその clone の `target/` の下のビルドでなければ引き継ぐ。
+- 引き継げないときは、そのまま続ける。派生リポジトリの `restart` と `workers` は、固定したバージョンと違えば、bootstrap の形を出して止まる。
+- 引き継ぎの無い古い実行ファイルが PATH に残っている間は、引き継がれない。上の形で実行するか、セッションを再起動する。点検の T17 が、PATH の `harness` が固定したバージョンと違うことを注に出す。
 
 ## 設定のフラグで再起動する
 
-- 動いているエージェントの argv のフラグが誤っているか足りないペイン（手で打った行の誤りや、省略形の値）は、`--resume` か `--new` に
-  `--from-config` を付けて直す。argv のフラグを捨て、commit した設定の `[launch]` から組む（役割に応じて `organizer_flags`・
-  `worker_flags`・Codex の `codex_*_flags`）。会話は続け、`--resume` の id は argv の値でなく、ハーネスが読んだ全体を使う。
-  自分のペインでも、Organizer が `--pane`・`--worker` で指した Worker のペインでも使える。Worker が自分のペインに打つことは止める。設定のファイルが HEAD と違えば `--check` でも止め、
-  `--check` は捨てるフラグと組んだ行を出す。手で起動したペインは、`--role <organizer|worker>` で役割を渡す（`--resume` とも `--new` とも組める）。
-  付けないときのふるまいは変わらない。
+動いているエージェントの argv のフラグが誤っているか足りないペイン（手動で入力した行の誤りや、省略形の値）は、`--resume` か `--new` に `--from-config` を付けて直す。
+
+- argv のフラグを使わず、commit した設定の `[launch]`（役割に応じて `organizer_flags`・`worker_flags`・Codex の `codex_*_flags`）から作る。
+- 会話は続けられる。`--resume` の id は、argv の値ではなく、ハーネスが読んだ id の全体を使う。
+- 自分のペインと、Organizer が `--pane` か `--worker` で指定した Worker のペインに使える。Worker は自分のペインに使えない。
+- 設定のファイルが HEAD と違えば、`--check` でも止まる。
+- `--check` は、使わないフラグと、作った行を出す。
+- 手動で起動したペインは、`--role <organizer|worker>` で役割を指定する（`--resume` とも `--new` とも併用できる）。
+- `--from-config` を付けないときのふるまいは変わらない。
 
 ## 再起動できないペイン
 
-- 手で claude を起動すると `AGENT_ROLE` が付かず、`--role` を付けない restart は止まる。手で起動するときは、restart の
-  `--check` が出す起動の行をそのまま打つ（起動係と同じ形になり、以後の restart がそのまま使える）。
-- ペインの起動コマンドが `claude` か `codex` を起動する行を含む（`zsh -ic "claude …; exec zsh"` の形）ペインは、restart が理由を出して止まる。
-  コマンド無しの `respawn-pane` はペインの起動コマンドを実行し直すので、再起動すると `AGENT_ROLE` の無いエージェントが起動し、打ち込む起動の行がその入力欄に残るため。
-  ペインを対話シェルで起動し直し（`tmux respawn-pane -k -t <ペイン id> <シェル>`）、`--check` が出す起動の行を打つ形にする。起動コマンドが無いペイン（起動係の配置）・素のシェル・
-  シェルで終わる包み（`env FOO=1 zsh`）は、今までどおり再起動できる（測定と理由は agents-harness の docs/decisions/restart.md の「起動コマンドにエージェントを起動する行を持つペインは再起動しない」）。
-- `AGENT_ROLE`・`TMUX_PANE`・`CLAUDE_CODE_SESSION_ID` のどれかが無いペインでは、理由を出して止める（codex のペインの会話の id は `CODEX_THREAD_ID`）。
-- restart は、`TMUX_PANE` のペイン id が指すサーバとペインを確認し、通らなければ理由を出して止まる（自分のペイン・`--pane`・`--worker`・
-  `--closed` の全部で、`--check` でも）。止めるのは次のとき。
-  - `TMUX` のソケットが今届くサーバが、このセッションを起動した tmux サーバ（`TMUX` の第 2 欄の pid）と違う。tmux が答えないとき
-    （Codex の sandbox のように tmux に届かない場合を含む）も止める。
-  - 見つけたエージェント（Claude も Codex も）が、`TMUX_PANE` のペインのシェルの下に居ない。ペインを読めないときも止める。
-- `restart --status` と SessionStart の知らせも同じ 2 つを確認する。SessionStart の知らせは、通らなければ黙る。
-- 直す先は、`TMUX` をこのセッションを起動したサーバのソケットに合わせること。ハーネスは `-S` で読み替えて続けない
-  （どのサーバを指すかは Organizer とユーザが決める）。Worker は、理由の「必要なら Organizer に頼む」に従って頼む。
-- 点検（T16）、SessionStart の知らせ、`harness start` は、restart を打つ前にも、同じ食い違いを言う（点検は注つきの
-  pass で、終了コードを変えない。`harness start` は知らせて続ける）。
+- ペインの起動コマンドに `claude` か `codex` を起動する行がある（`zsh -ic "claude …; exec zsh"` の形）ときは、理由を出して止まる。コマンドを指定しない `respawn-pane` はペインの起動コマンドをもう一度実行するので、再起動すると `AGENT_ROLE` の無いエージェントが起動し、入力した起動の行がその入力欄に残るためである。
+  - ペインを対話シェルで起動し直し（`tmux respawn-pane -k -t <ペイン id> <シェル>`）、`--check` が出す起動の行を実行する。
+  - 起動コマンドが無いペイン（`harness start` の配置）、シェルだけのペイン、シェルで終わるラッパー（`env FOO=1 zsh`）は再起動できる。
+  - 測定と理由は agents-harness の docs/decisions/restart.md の「起動コマンドにエージェントを起動する行を持つペインは再起動しない」にある。
+- `TMUX_PANE` が無いペインでは、理由を出して止まる。
+- `AGENT_ROLE` が無く、`--role` も指定しないときは、止まる。手動で claude を起動するときは、`--check` が出す起動の行をそのまま実行すると、`harness start` と同じ形になる。
+- `--resume` は、会話の id（`CLAUDE_CODE_SESSION_ID`。Codex のペインは `CODEX_THREAD_ID`）が無いと止まる。
+- restart は、`TMUX_PANE` のペイン id が指すサーバとペインを確認する。次のときは理由を出して止まる（自分のペイン・`--pane`・`--worker`・`--closed` の全部で、`--check` でも）。
+  - `TMUX` のソケットで接続できるサーバが、このセッションを起動した tmux サーバ（`TMUX` の第 2 欄の pid）と違う。
+  - tmux が答えない（Codex の sandbox のように tmux に接続できない場合を含む）。
+  - 見つけたエージェント（Claude も Codex も）が、`TMUX_PANE` のペインのシェルの下に居ないか、ペインを読めない。
+- `restart --status` と SessionStart の知らせも、サーバとペインの 2 つを確認する。SessionStart の知らせは、確認に通らなければ何も出さない。
+- 直すには、`TMUX` をこのセッションを起動したサーバのソケットに合わせる。ハーネスは `-S` で読み替えて続けない。どのサーバを指すかは Organizer とユーザが決める。Worker は、出力の指示に従って Organizer に頼む。
+- 点検（T16）、SessionStart の知らせ、`harness start` は、restart を実行する前にも、同じ食い違いを知らせる。点検は注つきの pass で終了コードを変えず、`harness start` は知らせて続ける。
 
 ## 再起動したことの確認
 
-- 再起動するまでの 2 秒の間の応答は、会話の記録に残らないことがある。そこで restart は、再起動したことを
-  そのペインに記録する（`--check` と、tmux が受け付けなかったときは書かない）。
-  - 記録はそのペインだけに付き、ペインか tmux サーバが消えれば消える。
-  - 名乗るのは、このペインのエージェントが起きた時刻が記録の打った時刻に合い、`--resume` なら会話の id が記録の前のセッション id と同じときだけ。
-  - 再起動した側は 2 つの経路で読む。1 つは SessionStart の知らせで、名乗れるときだけ「このセッションは
-    harness restart --resume で再起動された」に時刻・前のセッション id・置き場を添えた 1 行が入る。もう 1 つは
-    `harness restart --status` で、同じ判定をいつでも出す（名乗れれば 0、名乗れなければ理由を出して 1）。コンパクションで
-    知らせが会話から落ちた後や、SessionStart の知らせが無い Codex のセッションでは、`--status` が唯一の経路。
-    [確認なしで実行できるサブコマンド](#確認なしで実行できるサブコマンド)の許可の規則（`restart:*`）で確認なしに通る。
-- notify_when_idle の予約は古いプロセスに付き、新しいプロセスの起動を知らせないので、再起動した Worker は、自分で再起動した場合も `harness watch` が再起動した場合（`[watch] sessions_auto_restart`）も、ListAgents の起動時刻を自分で見に行って確認する。
+再起動するまでの 2 秒の間の応答は、会話の記録に残らないことがある。そのため restart は、再起動したことをそのペインに記録する（`--check` のときと、tmux が受け付けなかったときは書かない）。
+
+- 記録はそのペインだけに付き、ペインか tmux サーバが消えると消える。
+- セッションが再起動されたと判定するのは、このペインのエージェントが起動した時刻が記録の実行時刻に合い、`--resume` なら会話の id が記録の前のセッション id と同じときだけである。
+- 再起動された側は、次の 2 つで確認する。
+  - SessionStart の知らせ。判定できるときだけ、「このセッションは harness restart --resume で再起動された」に時刻・前のセッション id・ディレクトリを添えた 1 行が入る。
+  - `harness restart --status`。同じ判定をいつでも出す（判定できれば 0、できなければ理由を出して 1）。コンパクションで知らせが会話から消えた後と、SessionStart の知らせが無い Codex のセッションでは、これだけで確認する。[確認なしで実行できるサブコマンド](#確認なしで実行できるサブコマンド)の許可の規則（`restart:*`）で、確認なしに実行できる。
+- notify_when_idle の予約は古いプロセスに付き、新しいプロセスの起動を知らせない。自分で再起動した Worker も、`harness watch` が再起動した Worker（`[watch] sessions_auto_restart`）も、ListAgents の起動時刻を見て確認する。
 
 # Organizer による Worker の再起動
 
-- Organizer が Worker のペインを `--new` か `--closed` で再起動するときは（下）、argv のフラグを捨てて、打った側の
-  clone の `[launch]` から組む。`worker_flags` の変更が、タスクの
-  完了ごとの再起動で効く。読む設定は Organizer の clone のもので、Worker は他の clone を書かず、打った側は
-  `AGENT_ROLE` が organizer のペインに限るので、設定にフラグを書いて自分を確認なしに再起動する形には当たらない。`--resume` は会話を続けるための再起動で、
-  argv を使い回す。
-- Worker が guard（固定したバージョンを起動できない clone で `install` 以外を止める）や auto mode の分類器に止められて、自分では restart を
-  打てないときは、Organizer がそのペインを再起動する。Worker の
-  セッションに許可や設定を足させない。Organizer は、フラグで Worker のペインを指して打つ（指し方は `harness restart -h`）。
-  自分のペインを指したときは、今までどおり自分を再起動する。
-  - 対象の役割は、`--worker N` なら worker に決まり、対象に `AGENT_ROLE` が無くても（手で起動したペインでも）
-    再起動できる。`--pane <id>` なら `--role` の値か対象の `AGENT_ROLE` で、どちらも無ければ止める。
-    打った側が Organizer かどうかは打った側の `AGENT_ROLE` だけで見るので、手で起動した Organizer は、先に
-    `--role organizer` で自分を起動係の形に再起動してから Worker を指す。
-  - フラグは、`--resume` なら相手のエージェントが動いているフラグを使い回し、`--new` と `--closed` なら打った側の clone の `[launch]` の
-    役割ごとのフラグ（claude は `worker_flags`、codex は `codex_worker_flags`）から組む。読むのはそのファイルが HEAD と同じときだけで、
-    読めない設定と型の合わない値も既定値に倒さずに止める。`--check` と実行時の出力の「フラグ:」の行は、フラグの出どころと、捨てた
-    フラグを出す。ユーザが設定に無いフラグを手で付けて起動した Worker のペインも、`--new` と `--closed` では設定のフラグに置き換わる。
-    手で付けたフラグを保つなら `--resume` で再起動するか、そのフラグを設定に書く。
-  - 対象が codex の Worker のペインでも打てる。
-  - 会話の id を引けないとき（codex では、同じ cwd で別の端末が動いているときを含む）は、`--resume` を止め、`--new` を案内する。
-  - 次のときは止める。どれも `--check` でも止め、理由を出す。
-    - 打った側が Organizer でない。
-    - 打った側の `TMUX` のソケットの先が、打った側を起動したサーバと違う。打った側のエージェントが、打った側のペインの中に居ない。
-      tmux が答えず状態を確認できない。
-    - 対象のペインが無いか、別の tmux セッションに在る。
-    - 対象のエージェントが 1 つに決まらない。対象の役割が worker でない（Organizer のペインを含む）か決まらない。TMUX_PANE が対象と違う。
-    - 対象の置き場が同じリポジトリの clone でないか、役割文が無い。
-    - `--resume` で会話の id を引けない。
-    - `[launch]` から組むのに、設定に commit していない変更がある。
-  - 打った側は終わらないので、遅らせずに（0 秒で）対象のペインを再起動する。再起動した Worker の `--status` と SessionStart の知らせは、
-    「organizer のペイン（ペイン id・セッション id）から harness restart --resume で再起動された」と出す。
+Worker が guard（固定したバージョンを起動できない clone で `install` 以外を止める）や auto mode の分類器に止められて、自分で restart を実行できないときは、Organizer がそのペインを再起動する。Worker のセッションに許可や設定を追加させない。
+
+- Organizer は、`--worker` か `--pane` で Worker のペインを指定する（指定の方法は `harness restart -h`）。自分のペインを指定したときは、自分を再起動する。
+- 対象の役割は、`--worker N` なら worker に決まり、対象に `AGENT_ROLE` が無くても（手動で起動したペインでも）再起動できる。`--pane <id>` では `--role` の値か対象の `AGENT_ROLE` で決まり、どちらも無ければ止まる。
+- 実行した側が Organizer かは、実行した側の `AGENT_ROLE` だけで判定する。手動で起動した Organizer は、先に `--role organizer` で自分を再起動してから Worker を指定する。
+- `--resume` は、対象のエージェントが動いているフラグを使い回す。claude の Worker には、番号のプロファイル（→ [Worker ごとのモデルと effort](#worker-ごとのモデルと-effort)）を適用する。
+- `--new` と `--closed` は、実行した側（Organizer）の clone の `[launch]` の `worker_flags`（Codex は `codex_worker_flags`）から作る。`worker_flags` の変更は、タスクの完了ごとの再起動で適用される。
+  - 読むのは設定のファイルが HEAD と同じときだけである。読めない設定と型の合わない値は、既定値にせず止まる。
+  - `--check` と実行時の出力の「フラグ:」の行は、フラグの出どころと、使わないフラグを出す。
+  - ユーザが設定に無いフラグを手動で付けて起動した Worker のペインも、設定のフラグに置き換わる。手動で付けたフラグを残すには、`--resume` で再起動するか、そのフラグを設定に書く。
+- 読む設定は Organizer の clone のもので、Worker は他の clone を書き換えず、実行できるのは `AGENT_ROLE` が organizer のペインだけである。そのため、設定にフラグを書いて自分を確認なしに再起動する形にはならない。
+- Codex の Worker のペインも対象にできる。
+- 会話の id を取得できないとき（Codex では、同じ cwd で別のターミナルが動いている場合を含む）は、`--resume` は止まり、`--new` を案内する。
+- 次のときは、`--check` でも理由を出して止まる。
+  - 実行した側が Organizer でない。
+  - 実行した側の `TMUX` のソケットの先が、実行した側を起動したサーバと違う。実行した側のエージェントが、そのペインの中に居ない。tmux が答えず状態を確認できない。
+  - 対象のペインが無いか、別の tmux セッションにある。
+  - 対象のエージェントが 1 つに決まらない。対象の役割が worker でない（Organizer のペインを含む）か、決まらない。対象の `TMUX_PANE` が指定したペインと違う。
+  - 対象のディレクトリが同じリポジトリの clone でないか、役割プロンプトが無い。
+  - `--resume` で会話の id を取得できない。
+  - `[launch]` から作るのに、設定に commit していない変更がある。
+- 実行した側は終了しないので、対象のペインは遅らせずに（0 秒で）再起動する。
+- 再起動した Worker の `--status` と SessionStart の知らせは、「organizer のペイン（ペイン id・セッション id）から harness restart --resume で再起動された」と出す。
 
 # Worker のペインを開き直す
 
