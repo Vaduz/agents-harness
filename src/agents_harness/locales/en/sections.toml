@@ -206,8 +206,8 @@ en_hash = "3af8daf6b8f8"
 file = "src/agents_harness/docs/configuration.md"
 ja = "guard-と-advisory-の節"
 en = "the-guard-and-advisory-sections"
-ja_hash = "fda4dc9f3047"
-en_hash = "0c7e948ed5d3"
+ja_hash = "69f251b6bfdb"
+en_hash = "9a05a1bc9535"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
@@ -220,29 +220,29 @@ en_hash = "fe3835e924a3"
 file = "src/agents_harness/docs/configuration.md"
 ja = "recall-の節"
 en = "the-recall-section"
-ja_hash = "15f666e79607"
-en_hash = "df8ff3545606"
+ja_hash = "2dd7127a0e77"
+en_hash = "a5bfb7025b7b"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
 ja = "sessiongitlaunch-の節"
 en = "the-session-git-and-launch-sections"
-ja_hash = "2b8f2d78f970"
-en_hash = "913fe524ff61"
+ja_hash = "d04ab870e824"
+en_hash = "4d144088c1b6"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
 ja = "gitpre_commit-の節"
 en = "the-gitpre_commit-section"
-ja_hash = "04de2b1ffd61"
-en_hash = "0a723ee750c2"
+ja_hash = "ec75e9077f1c"
+en_hash = "01bb651ebb0d"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
 ja = "github-と-node-の節"
 en = "the-github-and-node-sections"
-ja_hash = "6a9284c0ac1b"
-en_hash = "13fb3794367a"
+ja_hash = "d9c062e78a1b"
+en_hash = "c6e2c1112cc9"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"

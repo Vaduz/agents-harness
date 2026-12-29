@@ -71,13 +71,12 @@ seed の適用の記録（`.config/agent-harness-template.toml`）の `declined`
 
 # `[guard]` と `[advisory]` の節
 
-- `[guard]` — 止める側。有料・不可逆なコマンド、上限フラグ、捨ててはいけないパスなど。
-  空のままでも汎用の規則は効く（→
+- `[guard]` は、操作を止める側の設定である。費用がかかるコマンドや元に戻せないコマンド、上限のフラグ、破棄してはいけないパスなどを指定する。
+- `[guard]` が空でも、汎用の規則は適用される（→
   [hooks.md / guard の固有の値は設定に書く](./hooks.md#guard-の固有の値は設定に書く)）。
-- `[advisory]` — 止めない側（整形・検査・台帳・通知）。整形も検査も、設定の argv をそのまま
-  起動する。空なら何もしない。
-
-表を分けてあるのは、どちらか一方だけを別のリポジトリへ持っていけるようにするため。
+- `[advisory]` は、操作を止めない側の設定である。整形、lint、編集したファイルの記録、知らせを扱う。
+- 整形と lint は、設定に書いた argv をそのまま起動する。コマンドが空なら、整形も lint もしない。
+- 編集したファイルの記録は、設定に依らず行う。
 
 # ふるまいのオンとオフ
 
@@ -92,64 +91,91 @@ seed の適用の記録（`.config/agent-harness-template.toml`）の `declined`
 
 # `[recall]` の節
 
-発言の保管（`[recall]`）は、既定で on にする。キーは `enabled` と `keep_days` の 2 つで、書かなければ、hook がセッションの発言を保管する。
+`[recall]` は、セッションの発言の保管を設定する。既定は on で、キーは `enabled` と `keep_days` の 2 つである。どちらも書かなければ、フックが発言を保管する。
 
-- 保管するのは、人とエージェントの発言の本文と、エージェントが打ったコマンド（Bash のコマンド・編集したファイルのパス・ほかのセッションへのメッセージ）。道具の出力と考えの過程は保管しない。長い文は 4000 バイトで切る。
-- 置き場は clone の外（`XDG_STATE_HOME` の下。無ければ `~/.local/state` の下の `agents-harness/recall/`）で、所有者だけが読める。外へは送らない。`harness recall` が探す。
-- 保管した発言は、ホストが元の会話の記録を消した後（Claude は 30 日より古いものを消す）も残る。`keep_days` の既定は 365 で、0 にすると消さない。日数はセッションの最後の追記から数えるので、動き続けているセッションの古い件は、日数を過ぎても残る。
-- 打ったり貼ったりした秘密の値（token など）は、発言に入り得る。見分けて消すことは、確実にはできないので、しない。入れたくないリポジトリは `enabled = false` にする（保管済みのものは、`keep_days` が過ぎるまで残る）。
-- 既定を on にした理由と、ほかの既定の案は、agents-harness の決定の記録 recall にある。
+- 保管するのは、人とエージェントの発言の本文と、エージェントが実行したコマンドである。コマンドには、Bash のコマンド、編集したファイルのパス、ほかのセッションへのメッセージを含む。
+- ツールの出力と思考の過程は保管しない。
+- 長い文は 4000 バイトで切る。
+- 保存先は、clone の外の `${XDG_STATE_HOME:-~/.local/state}/agents-harness/recall/` で、所有者だけが読める。
+- マシンの外には送らない。検索するコマンドは `harness recall` である。
+- 保管した発言は、ホストが元の会話の記録を削除した後も残る。Claude は 30 日より古い記録を削除する。
+- `keep_days` の既定は 365 で、0 にすると削除しない。
+- 日数は、セッションに最後に追記した時点から数える。追記が続くセッションでは、日数を過ぎた古い件も残る。
+- 入力したり貼り付けたりした秘密の値（token など）は、保管した発言に含まれることがある。確実に見分けて削除することはできないので、削除しない。
+- 発言を保管したくないリポジトリは、`enabled = false` を書く。保管済みの発言は、`keep_days` が過ぎるまで残る。
+
+既定を on にした理由は、agents-harness の決定の記録 recall にある。
 
 # `[session]`・`[git]`・`[launch]` の節
 
-- `[session]` — セッション名。`rename = false` なら名乗らない。`format` は `{root}` / `{id}` /
-  `{task}` / `{role}` の 4 つだけを埋める。知らない差し込みが書かれていたら既定の形に落として、名乗り
-  自体は続ける（設定の誤りでセッションが無名になるほうが困る）。`{role}` は環境変数 `AGENT_ROLE`
-  の値で、起動係の配置がペインのコマンドに付ける（→
-  [セッションの起動と管理 / セッション名と Remote Control](./sessions.md#セッション名と-remote-control)）。役割があるときは
-  `role_format` の形で名乗り、無ければ `format` のまま。規則を環境変数で切る形は、セッションごとに違いうるので
-  採らないが、名前は規則ではなく宛先で、役割は起動のたびにペインごとに決まるので、ここだけは環境から読む。取り下げたキー `role_env`（役割を読む変数の名前。今は常に `AGENT_ROLE`）は、書いてあっても無視する（消してよい）。
-- `[git]` — git の規則 6 つ（全部ステージ・pathspec・force push・`--no-verify`・remote の branch を消す push と mirror・一時 index）のオン / オフ。
-- `[launch]` の `worker_copy_files` — Worker のペインを開く・再起動するときに、Organizer の clone から Worker の clone へ写す、追跡しない
-  ファイルの一覧（clone のルートからの相対。既定は `.env` で、空の一覧にすると写さない）。写し先を git が無視していなければ写さない。ふるまいは
-  [セッションの起動と管理 / Worker の clone へのファイルのコピー](./sessions.md#worker-の-clone-へのファイルのコピー)にある。
-- `[launch]` の `web_port` — `harness start --web` が ttyd に待ち受けさせる port（loopback の `127.0.0.1` だけ。既定は 7681）。複数のリポジトリで `--web` を使うときは、
-  リポジトリごとに変える。ふるまいは [セッションの起動と管理 / ブラウザからの操作](./sessions.md#ブラウザからの操作)にある。
+`[session]` は、セッション名を設定する。
+
+- `rename = false` なら、ハーネスはセッション名を付けない。
+- `format` で置き換える項目は、`{root}`・`{id}`・`{task}`・`{role}` の 4 つである。
+- `format` に知らない項目があると、既定の形で名前を付ける。設定の誤りで、セッションに名前が無い状態にしないためである。
+- `{role}` は、環境変数 `AGENT_ROLE` の値である。`harness start` の配置が、ペインのコマンドに付ける（→
+  [セッションの起動と管理 / セッション名と Remote Control](./sessions.md#セッション名と-remote-control)）。
+- 役割があるセッションの名前は `role_format` の形にする。役割が無いか、`role_format` が空なら、`format` の形にする。
+- キー `role_env` は廃止した。書いてあっても無視するので、削除してよい。役割を読む環境変数は、常に `AGENT_ROLE` である。
+
+`[git]` は、git の 6 つの規則をオン / オフする。対象は、全部のステージ、pathspec、force push、`--no-verify`、remote の branch を削除する push と mirror、一時 index である。
+
+`[launch]` のうち、次の 2 つのキーは、ふるまいを [セッションの起動と管理](./sessions.md#セッションの起動と管理) に書いてある。
+
+- `worker_copy_files` は、Worker のペインを開くときと再起動するときに、Organizer の clone から Worker の clone にコピーする、git が追跡しないファイルの一覧である。パスは clone のルートからの相対で書く。
+- `worker_copy_files` の既定は `.env` で、空の一覧にするとコピーしない。コピー先を git が無視していないファイルは、コピーしない（→
+  [セッションの起動と管理 / Worker の clone へのファイルのコピー](./sessions.md#worker-の-clone-へのファイルのコピー)）。
+- `web_port` は、`harness start --web` が起動する ttyd の待ち受けポートである。待ち受けるのは loopback の `127.0.0.1` だけで、既定は 7681 である。
+- 複数のリポジトリで `--web` を使うときは、`web_port` をリポジトリごとに変える（→
+  [セッションの起動と管理 / ブラウザからの操作](./sessions.md#ブラウザからの操作)）。
 
 # `[git.pre_commit]` の節
 
-- `[git.pre_commit]` — commit 前に回す検査。`steps` に id と cmd を並べる。runner は言語を
-  知らない（→ [点検とチェック / commit 前のチェック](./checks.md#commit-前のチェック)）。
-  実行ファイルは、bootstrap を通しても通さなくても、起動した時点で呼び出し元の PYTHONPATH を環境から外すので、step にも
-  PYTHONPATH は渡らない。PYTHONPATH の要る検査は cmd の側に書く（例: `PYTHONPATH=src pytest`）。
-  step には git が hook に渡した環境（`GIT_INDEX_FILE` などの `GIT_*`）をそのまま渡すので、
-  `git commit -- <パス>` の形でも step の `git diff --cached` はその commit に入る中身を読む
-  （ハーネス自身の検査の工程は `GIT_*` を落として回す）。
-  - `key_check`（既定 true）は、足す行の鍵の形の確認を回すかを決める。`key_check_allow` はその例外である（→
-    [点検とチェック / 追加した行の API キーと秘密鍵の確認](./checks.md#追加した行の-api-キーと秘密鍵の確認)）。
-  - `enabled = false` は、commit 前の検査を全部止める。鍵の形の確認も回らない。`key_check = false` は鍵の形の確認だけを止める。
+`[git.pre_commit]` は、commit 前に実行するチェックを設定する。`steps` に、id と cmd を持つステップを並べる。実行する側は、言語に依存しない（→
+[点検とチェック / commit 前のチェック](./checks.md#commit-前のチェック)）。
+
+- ステップには、呼び出し元の `PYTHONPATH` が渡らない。ハーネスの実行ファイルが、起動した時点で環境から削除するためである。bootstrap から起動しても、直接起動しても同じである。
+- `PYTHONPATH` が要るチェックは、cmd に書く（例: `PYTHONPATH=src pytest`）。
+- ステップには、git がフックに渡した環境変数（`GIT_INDEX_FILE` などの `GIT_*`）がそのまま渡る。`git commit -- <パス>` の場合も、ステップの `git diff --cached` は、その commit に入る内容を読む。
+- ハーネス自身のチェックのステップは、`GIT_*` を削除して実行する。
+- `key_check`（既定は true）は、追加する行が API キーや秘密鍵の形かを確認する。例外は `key_check_allow` に書く（→
+  [点検とチェック / 追加した行の API キーと秘密鍵の確認](./checks.md#追加した行の-api-キーと秘密鍵の確認)）。
+- `enabled = false` は、キーの確認を含めて、commit 前のチェックを全部止める。
+- `key_check = false` は、キーの確認だけを止める。
 
 # `[github]` と `[node]` の節
 
-- `[node]` — Node の道具を動かすかどうかと、リポジトリが回す検査（`[node.commands]`）（→ [言語ガードとツール](./languages.md#言語ガードとツール)・
-  [言語ガードとツール / Node のチェックにコマンドを登録する](./languages.md#node-のチェックにコマンドを登録する)）。
-- `[github]` — CI の workflow を使うか（`workflows`）。true（既定）のとき、ハーネスが管理する CI の workflow
-  （`.github/workflows/harness-checks.yml`）を sync が届ける。false にすると sync は届けず（前に届けていれば次の sync が消す）、
-  項目 GH-token は `disabled` になる（理由は agents-harness の docs/decisions/sync.md の「管理下の workflow は [github] workflows で断る」）。
-  依存の脆弱性は workflow でなく、リポジトリの Dependabot alerts と security updates が見る（項目 GH が GitHub の API で読む。
-  doctor は書かない）。取り下げたキー `dependabot`・`audit_runner`・`audit_level` は、書いてあっても無視する（消してよい）。
-  - CI でハーネスを入れる工程（固定したバージョンを入れる bootstrap の工程。例 `.agents/harness/bin/bootstrap install`）には、
-    その工程の env に job の token を `MISE_GITHUB_TOKEN: ${{ github.token }}` として渡す。secret は作らなくてよい。
-    mise の github の backend は Release の資産を GitHub の API で取り、token の無い問い合わせは IP ごとに 1 時間 60 回まで
-    なので、IP を共有する GitHub の用意した runner では、ほかのユーザが上限を使い切っていて 403 で失敗することがある。
-  - 工程の env に置くのは、前の工程の jdx/mise-action が token を後の工程へ渡すとは限らないため。jdx/mise-action は
-    v5.1.0 までは既定で workflow 自身の token を後の工程の `MISE_GITHUB_TOKEN` に書き出し、v5.1.1 からは既定では書き出さない
-    （`persist_github_token` を true にすると書き出す。jdx/mise-action の Release の v5.1.1 の記述）。
-  - 届ける workflow は github.com 向け。ほかの GitHub（GitHub Enterprise など）を使うなら、`workflows = false` にして自分で書く。
-  - この形は doctor の GH-token が見る。workflow の job ごとにハーネスを入れる最初の工程を探し、その工程に job の token か
-    secret が渡るかを見る。GitHub の用意した runner で token が渡らない工程は defect にする。読めない・確認できない形の工程は
-    数えず、確認しない旨を注に出す（読める形の工程が 1 つも無ければ `skipped`）。渡した secret の在否とその権限は手元から
-    見えないので、確認しない。
+`[node]` は、Node のツールを実行するかと、リポジトリが実行するチェック（`[node.commands]`）を設定する（→
+[言語ガードとツール](./languages.md#言語ガードとツール)・
+[言語ガードとツール / Node のチェックにコマンドを登録する](./languages.md#node-のチェックにコマンドを登録する)）。
+
+`[github] workflows` は、ハーネスが管理する CI の workflow（`.github/workflows/harness-checks.yml`）を使うかを選ぶ。
+
+- true（既定）なら、sync がこの workflow を配布する。
+- false なら、sync は配布しない。前に配布した workflow は、次の sync が削除する。項目 GH-token は `disabled` になる。
+- 配布する workflow は github.com 向けである。GitHub Enterprise などのほかの GitHub を使うなら、`workflows = false` にして、workflow を自分で書く。
+- 依存の脆弱性は、workflow でなく、リポジトリの Dependabot alerts と security updates が確認する。項目 GH がその状態を GitHub の API で読み、doctor は変更しない。
+- キー `dependabot`・`audit_runner`・`audit_level` は廃止した。書いてあっても無視するので、削除してよい。
+
+CI でハーネスを入れるステップ（例: `.agents/harness/bin/bootstrap install`）には、そのステップの env で job の token を渡す。
+
+```yaml
+env:
+  MISE_GITHUB_TOKEN: ${{ github.token }}
+```
+
+- secret は作らなくてよい。
+- mise の github の backend は、Release のアセットを GitHub の API で取得する。token の無いリクエストは IP ごとに 1 時間 60 回までで、GitHub が用意した runner は IP を共有するので、403 で失敗することがある。
+- token は、ハーネスを入れるステップ自身の env に書く。前のステップの jdx/mise-action が、後のステップに token を渡すとは限らないためである。
+- jdx/mise-action は、v5.1.0 までは workflow の token を後のステップの `MISE_GITHUB_TOKEN` に既定で書き出し、v5.1.1 からは `persist_github_token` が true のときだけ書き出す（jdx/mise-action の v5.1.1 の Release の記述）。
+
+doctor の項目 GH-token は、token が渡っているかを確認する。
+
+- workflow の job ごとに、ハーネスを入れる最初のステップを探し、job の token か secret が渡るかを確認する。
+- GitHub が用意した runner で token が渡らないステップは、`defect` にする。
+- 読めない形や確認できない形のステップは数えず、確認しないことを注に表示する。
+- 読める形のステップが 1 つも無ければ、`skipped` にする。
+- secret が存在するかと、その権限は、手元から分からないので確認しない。
 
 # `[docs]` の節
 

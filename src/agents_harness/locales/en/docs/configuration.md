@@ -101,13 +101,15 @@ this.
 
 # The `[guard]` and `[advisory]` sections
 
-- `[guard]`: the blocking side. Paid or irreversible commands, limit flags, paths that must not be discarded,
-  and so on. The generic rules work even when it is empty (→
+- `[guard]` configures the side that stops operations: commands that cost money or cannot be undone, limit flags,
+  paths that must not be discarded, and so on.
+- The generic rules apply even when `[guard]` is empty (→
   [hooks.md / Repository values of the guard are in the settings](./hooks.md#repository-values-of-the-guard-are-in-the-settings)).
-- `[advisory]`: the non-blocking side (formatting, checks, ledgers, and notifications). Both formatting and
-  checks start the argv in the settings as it is. When it is empty, nothing is done.
-
-The tables are separate so that either one alone can be taken to another repository.
+- `[advisory]` configures the side that does not stop operations: formatting, lint, the record of edited files, and
+  notices.
+- Formatting and lint start the argv written in the settings as it is. When a command is empty, that formatting or
+  lint does not run.
+- The record of edited files is kept whatever the settings are.
 
 # Turning behaviour on and off
 
@@ -124,84 +126,122 @@ What the destination of a port wants to change is not only values, so behaviour 
 
 # The `[recall]` section
 
-The keeping of what sessions said (`[recall]`) is on by default. It has two keys, `enabled` and `keep_days`, and
-when neither is written the hooks keep what a session said.
+`[recall]` configures the keeping of what sessions said. It is on by default and has two keys, `enabled` and
+`keep_days`. When neither is written, the hooks keep what a session said.
 
-- What is kept is the text of what a person and the agent said, and the commands the agent typed (a Bash command,
-  the path of an edited file, a message to another session). The output of tools and the agent's thinking are not
-  kept. A long text is cut at 4000 bytes.
-- The place is outside the clone (under `XDG_STATE_HOME`; `agents-harness/recall/` under `~/.local/state` when it
-  is not set), and only the owner can read it. Nothing is sent out. `harness recall` searches it.
-- What is kept stays after the host has deleted its own record of the conversation (Claude deletes records older
-  than 30 days). The default of `keep_days` is 365, and 0 never deletes. The days are counted from the last item
-  added to the session, so the older items of a session that goes on stay past the number of days.
-- A secret that was typed or pasted (a token, for instance) can be in what was said. Finding and removing it
-  cannot be done reliably, so it is not done. A repository that does not want it kept sets `enabled = false` (what
-  was kept stays until `keep_days` has passed).
-- The reason the default is on, and the other defaults that were considered, are in agents-harness's decision
-  record recall.
+- What is kept is the text of what a person and the agent said, and the commands the agent ran. The commands include
+  Bash commands, the paths of edited files, and messages to other sessions.
+- The output of tools and the agent's thinking are not kept.
+- A long text is cut at 4000 bytes.
+- It is stored outside the clone, in `${XDG_STATE_HOME:-~/.local/state}/agents-harness/recall/`, readable by the
+  owner only.
+- Nothing is sent off the machine. `harness recall` is the command that searches it.
+- What is kept stays after the host has deleted its own record of the conversation. Claude deletes records older than
+  30 days.
+- The default of `keep_days` is 365, and 0 never deletes.
+- The days are counted from the last item added to the session. In a session that keeps being added to, older items
+  stay past the number of days.
+- A secret that was typed or pasted (a token, for instance) can be in what is kept. It cannot be found and removed
+  reliably, so it is not removed.
+- A repository that does not want what was said to be kept writes `enabled = false`. What is already kept stays until
+  `keep_days` has passed.
+
+The reason the default is on is in agents-harness's decision record recall.
 
 # The `[session]`, `[git]` and `[launch]` sections
 
-- `[session]`: the session name. With `rename = false`, the session is not named. `format` fills in only 4
-  placeholders: `{root}` / `{id}` / `{task}` / `{role}`. If an unknown placeholder is written, it falls back to
-  the default form and still names the session (a session left unnamed because of a mistake in the settings is
-  worse). `{role}` is the value of the environment variable `AGENT_ROLE`, and the layout of the
-  launcher adds it to the command of each pane
-  (→ [Starting and managing sessions / Session names and Remote Control](./sessions.md#session-names-and-remote-control)). When there is a role, the session is
-  named in the `role_format` form; otherwise `format` is used as it is. Turning rules off with environment
-  variables is not adopted, because they can differ for each session, but the name is an address rather than a rule, and
-  the role is decided for each pane at every start, so only this value is read from the environment. The retired key `role_env` (the name of the variable the role is read from; it is now always `AGENT_ROLE`) is ignored even when written (you may delete it).
-- `[git]`: on / off of the 6 git rules (staging everything, pathspec, force push, `--no-verify`, a push that deletes a remote branch or mirrors, and a temporary index).
-- `worker_copy_files` in `[launch]`: the list of untracked files copied from the Organizer's clone to a Worker's clone when a Worker pane is opened or restarted (relative to the
-  root of the clone; the default is `.env`, and an empty list copies nothing). A file whose destination git does not ignore is not copied. The behavior is in
-  [Starting and managing sessions / Files copied to Worker clones](./sessions.md#files-copied-to-worker-clones).
-- `web_port` in `[launch]`: the port that `harness start --web` makes ttyd listen on (the loopback address `127.0.0.1` only; 7681 by default). When several repositories use `--web`,
-  change it for each repository. The behavior is in [Starting and managing sessions / Using the session from a browser](./sessions.md#using-the-session-from-a-browser).
+`[session]` configures the session name.
+
+- With `rename = false`, the harness does not name the session.
+- `format` replaces four placeholders: `{root}`, `{id}`, `{task}` and `{role}`.
+- When `format` has a placeholder that is not known, the session is named in the default form, so that a mistake in
+  the settings does not leave a session without a name.
+- `{role}` is the value of the environment variable `AGENT_ROLE`. The layout of `harness start` adds it to the
+  command of each pane
+  (→ [Starting and managing sessions / Session names and Remote Control](./sessions.md#session-names-and-remote-control)).
+- A session that has a role is named in the `role_format` form. Without a role, or with an empty `role_format`, the
+  `format` form is used.
+- The key `role_env` was retired. It is ignored even when written, so you may delete it. The variable the role is
+  read from is always `AGENT_ROLE`.
+
+`[git]` turns 6 git rules on or off: staging everything, pathspec, force push, `--no-verify`, a push that deletes a
+remote branch or mirrors, and a temporary index.
+
+For the following two keys of `[launch]`, the behavior is described in
+[Starting and managing sessions](./sessions.md#starting-and-managing-sessions).
+
+- `worker_copy_files` is the list of files git does not track that are copied from the Organizer's clone to a
+  Worker's clone when a Worker pane is opened or restarted. The paths are relative to the root of the clone.
+- The default of `worker_copy_files` is `.env`, and an empty list copies nothing. A file whose destination git does
+  not ignore is not copied (→
+  [Starting and managing sessions / Files copied to Worker clones](./sessions.md#files-copied-to-worker-clones)).
+- `web_port` is the port the ttyd started by `harness start --web` listens on. It listens on the loopback address
+  `127.0.0.1` only, and the default is 7681.
+- When several repositories use `--web`, change `web_port` for each repository (→
+  [Starting and managing sessions / Using the session from a browser](./sessions.md#using-the-session-from-a-browser)).
 
 # The `[git.pre_commit]` section
 
-- `[git.pre_commit]`: the checks run before a commit. `steps` lists ids and cmds. The runner does not know
-  languages
-  (→ [doctor and checks / Checks before a commit](./checks.md#checks-before-a-commit)).
-  The executable removes the caller's PYTHONPATH from its environment when it starts, whether or not it is started
-  through the bootstrap, so PYTHONPATH does not reach the steps either. Write checks that need PYTHONPATH on the cmd side (for example
-  `PYTHONPATH=src pytest`).
-  The steps receive the environment that git passed to the hook (`GIT_*` such as `GIT_INDEX_FILE`) as it is, so
-  even in the form `git commit -- <path>`, `git diff --cached` in a step reads the contents that go into that
-  commit (the stages of the checks of the harness itself run with `GIT_*` removed).
-  - `key_check` (default true) decides whether the added lines are checked for the shape of a key.
-    `key_check_allow` holds its exceptions (→
-    [doctor and checks / Checking added lines for keys](./checks.md#checking-added-lines-for-keys)).
-  - `enabled = false` stops all the checks before a commit, the check for keys included. `key_check = false` stops
-    only the check for keys.
+`[git.pre_commit]` configures the checks run before a commit. `steps` lists steps that each have an id and a cmd.
+The runner does not depend on any language
+(→ [doctor and checks / Checks before a commit](./checks.md#checks-before-a-commit)).
+
+- The caller's `PYTHONPATH` does not reach the steps: the harness executable removes it from its environment when it
+  starts, whether it is started through the bootstrap or directly.
+- A check that needs `PYTHONPATH` sets it in its cmd (for example `PYTHONPATH=src pytest`).
+- The steps receive the environment variables that git passed to the hook (`GIT_*` such as `GIT_INDEX_FILE`) as they
+  are. With `git commit -- <path>` too, `git diff --cached` in a step reads what goes into that commit.
+- The steps of the harness's own checks run with `GIT_*` removed.
+- `key_check` (default true) checks whether an added line has the shape of an API key or a private key. Its
+  exceptions are written in `key_check_allow`
+  (→ [doctor and checks / Checking added lines for keys](./checks.md#checking-added-lines-for-keys)).
+- `enabled = false` stops all the checks before a commit, the check for keys included.
+- `key_check = false` stops only the check for keys.
 
 # The `[github]` and `[node]` sections
 
-- `[node]`: whether to run the Node tools, and the checks the repository runs (`[node.commands]`) (→ [Language guard and tools](./languages.md#language-guard-and-tools),
-  [Language guard and tools / Registering a command for a Node check](./languages.md#registering-a-command-for-a-node-check)).
-- `[github]`: whether to use the CI workflow (`workflows`). When true (the default), sync delivers the CI workflow
-  that the harness manages (`.github/workflows/harness-checks.yml`). When false, sync does not deliver it (and the next sync
-  deletes it if it was delivered before), and the item GH-token becomes `disabled` (the reason is in docs/decisions/sync.md of agents-harness, "管理下の workflow は [github] workflows で断る").
-  The vulnerabilities of the dependencies are watched not by a workflow but by Dependabot alerts and security updates
-  of the repository (the item GH reads them with the GitHub API; doctor never writes them). The retired keys
-  `dependabot`, `audit_runner` and `audit_level` are ignored even when written (you may delete them).
-  - For the step that installs the harness in CI (the bootstrap step that installs the pinned version, for
-    example `.agents/harness/bin/bootstrap install`), pass the job's token in the env of that step as
-    `MISE_GITHUB_TOKEN: ${{ github.token }}`. No secret has to be made. The github backend of mise fetches Release
-    assets through the GitHub API, and requests without a token are limited to 60 an hour per IP, so on the
-    runners GitHub provides, which share IPs, the install can fail with 403 because other users used up the limit.
-  - It goes in the env of the step because a jdx/mise-action in an earlier step does not necessarily pass a token
-    on to later steps. Up to v5.1.0, jdx/mise-action by default writes the workflow's own token to
-    `MISE_GITHUB_TOKEN` for the later steps; from v5.1.1 it does not by default (it does when
-    `persist_github_token` is true; from the description of v5.1.1 in the Release of jdx/mise-action).
-  - The delivered workflow is for github.com. With another GitHub (GitHub Enterprise and the like), set
-    `workflows = false` and write your own.
-  - doctor's GH-token checks this form. For each job of a workflow, it finds the first step that installs the
-    harness and checks whether the job's token or a secret reaches that step. A step on a runner GitHub provides
-    that gets no token is a defect. A step whose form cannot be read or confirmed is not counted, and the fact that
-    it is not checked is shown in the note (if no step has a readable form, the item is `skipped`). Whether a
-    passed secret exists and which permissions it has cannot be seen from the local clone, so they are not checked.
+`[node]` configures whether to run the Node tools, and the checks the repository runs (`[node.commands]`) (→
+[Language guard and tools](./languages.md#language-guard-and-tools),
+[Language guard and tools / Registering a command for a Node check](./languages.md#registering-a-command-for-a-node-check)).
+
+`[github] workflows` chooses whether to use the CI workflow that the harness manages
+(`.github/workflows/harness-checks.yml`).
+
+- When true (the default), sync delivers this workflow.
+- When false, sync does not deliver it, and the next sync deletes one that was delivered before. The item GH-token
+  becomes `disabled`.
+- The delivered workflow is for github.com. With another GitHub, such as GitHub Enterprise, set `workflows = false`
+  and write your own workflow.
+- The vulnerabilities of dependencies are watched not by a workflow but by the Dependabot alerts and security updates
+  of the repository. The item GH reads their state with the GitHub API, and doctor does not change them.
+- The keys `dependabot`, `audit_runner` and `audit_level` were retired. They are ignored even when written, so you may
+  delete them.
+
+For the step that installs the harness in CI (for example `.agents/harness/bin/bootstrap install`), pass the job's
+token in the env of that step.
+
+```yaml
+env:
+  MISE_GITHUB_TOKEN: ${{ github.token }}
+```
+
+- No secret has to be made.
+- The github backend of mise fetches Release assets through the GitHub API. Requests without a token are limited to
+  60 an hour per IP, and the runners GitHub provides share IPs, so the install can fail with 403.
+- Write the token in the env of the installing step itself, because a jdx/mise-action in an earlier step does not
+  necessarily pass a token on to later steps.
+- Up to v5.1.0, jdx/mise-action by default writes the workflow's token to `MISE_GITHUB_TOKEN` for the later steps;
+  from v5.1.1 it writes it only when `persist_github_token` is true (from the description of v5.1.1 in the Releases of
+  jdx/mise-action).
+
+The item GH-token of doctor checks whether the token is passed.
+
+- For each job of a workflow, it finds the first step that installs the harness and checks whether the job's token or
+  a secret reaches it.
+- A step on a runner GitHub provides that gets no token is a `defect`.
+- A step whose form cannot be read or confirmed is not counted, and the note says that it is not checked.
+- When no step has a readable form, the item is `skipped`.
+- Whether a secret exists and which permissions it has cannot be told from the local clone, so they are not checked.
 
 # The `[docs]` section
 
