@@ -20,7 +20,7 @@ pub fn refused_operation(incoming: &Incoming, remote: &str, operation: Operation
     let line = match operation {
         Operation::Unmerged => msg!(
             "watch.tree.waiting_unmerged",
-            "{count} commit が {remote} で待っているが、衝突の残るファイルがあるので pull しない。直せば再開する",
+            "{count} commit が {remote} で待っているが、衝突の残るファイルがあるので pull しない。衝突を解消すれば再開する",
             count = incoming.behind,
             remote = remote
         ),
@@ -55,7 +55,7 @@ pub fn merge_failed(undone: Undone) -> Said {
         ),
         Undone::Left => msg!(
             "watch.tree.merge_left",
-            "git merge が失敗して、MERGE_HEAD を残した。git status を確認して、git merge --quit（内容を残す）か git merge --abort（戻す）を打つこと"
+            "git merge が失敗して、MERGE_HEAD が残った。git status を確認して、git merge --quit（内容を残す）か git merge --abort（戻す）を実行すること"
         ),
     })
 }

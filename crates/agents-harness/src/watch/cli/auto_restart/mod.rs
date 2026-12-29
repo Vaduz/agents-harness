@@ -214,7 +214,7 @@ impl Work {
                 "no_pane",
                 msg!(
                     "watch.restart.no_pane",
-                    "{agent}（pid {pid}、{from}）は、導入済みの {installed} より古いが、再起動できる tmux のペインに居ないので再起動しない",
+                    "{agent}（pid {pid}、{from}）は、インストール済みの {installed} より古いが、再起動できる tmux のペインで動いていないので再起動しない",
                     agent = row.agent,
                     pid = row.pid,
                     from = from,
@@ -249,7 +249,7 @@ impl Work {
             Mark::Version,
             msg!(
                 "watch.restart.auto",
-                "{agent}（pid {pid}）を再起動する: {from} で起動していて、導入済みは {installed}。{seconds} 秒以上 idle",
+                "{agent}（pid {pid}）を再起動する: {from} で起動していて、インストール済みは {installed}。{seconds} 秒以上 idle",
                 agent = row.agent,
                 pid = row.pid,
                 from = from,

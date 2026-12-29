@@ -461,7 +461,7 @@ fn watch() -> Defaults {
         ("PULL", Value::Bool(false)),
         // The versions of the CLIs (claude and codex): `<command> --version` and the newest release on GitHub, shown on the panel.
         ("TOOLS", Value::Bool(true)),
-        // If true, `harness watch` installs a new release of a CLI by itself (`<command> update`, once per release) when the installed one is behind.
+        // If true, `harness watch` installs a new release of a CLI by itself (`<command> update`, once for each running watch and each pair of release and version before the update) when the installed one is behind.
         // `harness watch --once` never installs. If false, the versions are shown and nothing is installed.
         ("TOOLS_AUTO_UPDATE", Value::Bool(true)),
         // The CLIs to watch, as "<command>=<owner>/<repo>" (the repository whose releases are read). Empty means claude and codex.

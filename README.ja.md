@@ -140,7 +140,7 @@ Claude のペインは Remote Control で claude.ai/code やスマートフォ�
 
 ```text
 ╭─ harness watch 2.54.1  10:00:00  稼働 1m ──────────────────────────────────────────────────────────────────────────╮
-│ SSH      ssh-agent: 鍵が 1 本載っている                                                                            │
+│ SSH      ssh-agent: キーが 1 個登録されている                                                                      │
 │ MACHINE  CPU 12%（16 コアのうち 1.9）  負荷 2.1 1.8 1.5  メモリ 9G / 32G（28%）                                    │
 │          ディスク 空き 300G / 500G（60%）                                                                          │
 │                                                                                                                    │
@@ -169,10 +169,10 @@ Claude のペインは Remote Control で claude.ai/code やスマートフォ�
 │                                                                                                                    │
 │ TOOL     claude 2.1.358 · codex 0.180.0                                                                            │
 ├─ イベントログ ─────────────────────────────────────────────────────────────────────────────────────────────────────┤
-│ 09:59:00 ◎ harness watch を始めた                                                                                  │
+│ 09:59:00 ◎ harness watch を開始した                                                                                │
 ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
-  ⠋ Tab 選択 · 上下 scroll · (h)elp · (q)uit
+  ⠋ Tab 選択 · 上下 スクロール · (h)elp · (q)uit
 ```
 
 詳しくは [docs/dashboard.md / dashboard（harness watch）](./docs/dashboard.md#dashboardharness-watch)。

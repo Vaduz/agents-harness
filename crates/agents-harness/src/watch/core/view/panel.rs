@@ -450,7 +450,7 @@ mod tests {
         // Read, and none found: a row saying so.
         let mut none = fixture();
         none.sessions = Some(Vec::new());
-        assert!(text(&none, &layout(120, None)).contains("生きている AI セッションは無い"));
+        assert!(text(&none, &layout(120, None)).contains("動いている AI セッションは無い"));
         // The clone group off: no repository rows at all.
         let mut no_tree = fixture();
         no_tree.repo = None;

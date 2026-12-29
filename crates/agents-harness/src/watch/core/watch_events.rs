@@ -67,7 +67,7 @@ fn server_events(prev: &[WatchServerRow], next: &[WatchServerRow]) -> Vec<Pendin
                 Mark::Session,
                 msg!(
                     "watch.events.server_up",
-                    "サーバ {server} が up: {url}{mode}",
+                    "サーバ {server} が起動した: {url}{mode}",
                     server = server.server,
                     url = server.url.clone().unwrap_or_else(|| "-".to_string()),
                     mode = server.mode.as_ref().map_or_default(|mode| format!(" ({mode})"))
@@ -107,7 +107,7 @@ fn session_changes(was: &AgentSessionRow, now: &AgentSessionRow) -> Vec<PendingE
             Mark::Rename,
             msg!(
                 "watch.events.session_renamed",
-                "セッションの改名: {was} -> {label}",
+                "セッションの名前の変更: {was} -> {label}",
                 was = truncate_display(&was.name, NAME_WIDTH),
                 label = session_label(now)
             ),
@@ -229,7 +229,7 @@ fn release_change(was: &ToolVersionRow, now: &ToolVersionRow) -> Option<PendingE
         Mark::Version,
         msg!(
             "watch.events.release_out",
-            "{name} {latest} が出た（入っているのは {installed}）",
+            "{name} {latest} がリリースされた（インストール済みは {installed}）",
             name = now.name,
             latest = latest,
             installed = now.version.clone().unwrap_or_else(|| "?".to_string())

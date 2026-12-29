@@ -57,7 +57,7 @@ pub fn body(here: &Path, disk: DiskUse, lang: Lang) -> String {
     msg_in!(
         lang,
         "watch.disk_alert_body",
-        "ディスクの空きが少ない（watch が読んだ値）。{path} が載っているファイルシステムの空きは {free} / {total}（{percent}）で、全体の {line}% を下回っている。ハーネスは何も消さない。",
+        "ディスクの空きが少ない（watch が読んだ値）。{path} があるファイルシステムの空きは {free} / {total}（{percent}）で、全体の {line}% を下回っている。ハーネスは何も削除しない。",
         path = here.display(),
         free = format_bytes(disk.free),
         total = format_bytes(disk.total),
@@ -149,7 +149,7 @@ mod tests {
             text.contains("/home/user/Code/repo") && text.contains("4.0G / 100G（4%）") && text.contains("10%"),
             "{text}"
         );
-        assert!(text.contains("何も消さない"), "{text}");
+        assert!(text.contains("何も削除しない"), "{text}");
         assert!(
             !text.contains("rm ") && !text.contains("cargo clean") && !text.contains("harness "),
             "{text}"
@@ -167,7 +167,7 @@ mod tests {
         };
         let text = body(here, disk, Lang::En);
         assert!(
-            text.contains("The harness deletes nothing.") && !text.contains("何も消さない"),
+            text.contains("The harness deletes nothing.") && !text.contains("何も削除しない"),
             "{text}"
         );
     }

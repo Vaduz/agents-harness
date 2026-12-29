@@ -109,7 +109,7 @@ pub fn tick(rt: &TreeRuntime, now_ms: i64, report_only: bool) -> Vec<Said> {
     let why = refusal(rt, &incoming, &plan);
     let mut state = rt.lock();
     let plan_text = if why.is_some() {
-        msg!("watch.tree.plan_refused", "pull を見送る")
+        msg!("watch.tree.plan_refused", "pull しない")
     } else {
         describe_plan(&plan, choice.manager)
     };

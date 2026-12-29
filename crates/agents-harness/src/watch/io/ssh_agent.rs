@@ -34,7 +34,7 @@ fn read_agent(command: &str, args: &[&str]) -> SshAgentCard {
                 let output = format!("{}{}", done.stdout, done.stderr);
                 parse_ssh_add_list(code, &output)
             }
-            None => unknown_ssh_agent(&msg!("watch.ssh.signalled", "ssh-add が signal で終わった")),
+            None => unknown_ssh_agent(&msg!("watch.ssh.signalled", "ssh-add がシグナルで終了した")),
         },
         Err(Failure::Spawn(error)) => unknown_ssh_agent(&error.to_string()),
         Err(Failure::Timeout) => unknown_ssh_agent(&msg!(

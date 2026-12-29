@@ -95,7 +95,7 @@ fn open_url_with(url: &str, path: &str) -> Result<String, String> {
 pub fn ssh_add() -> Result<(), String> {
     // SAFETY: isatty only asks about a file descriptor and touches no memory.
     if unsafe { libc::isatty(libc::STDIN_FILENO) } != 1 {
-        return Err(msg!("watch.ssh.no_terminal", "passphrase を尋ねる端末が無い"));
+        return Err(msg!("watch.ssh.no_terminal", "passphrase を尋ねるターミナルが無い"));
     }
     // The terminal is the child's, so Ctrl-C reaches the watch too (cooked mode, same foreground group). It cancels the question and leaves the watch running.
     let status = terminal::with_interrupt_left_to_child(
@@ -304,7 +304,7 @@ fn end_event(name: &str, code: Option<i32>, timed_out: bool, timeout: Duration) 
             Mark::Error,
             msg!(
                 "watch.update.signalled",
-                "{name} update が失敗した: signal で終わった",
+                "{name} update が失敗した: シグナルで終了した",
                 name = name
             ),
             None,
@@ -521,7 +521,7 @@ mod tests {
         );
         let signalled = event_of(end_event("codex", None, false, limit));
         assert_eq!(signalled.mark, Mark::Error);
-        assert!(signalled.text.contains("signal"), "{}", signalled.text);
+        assert!(signalled.text.contains("シグナル"), "{}", signalled.text);
         let timed_out = event_of(end_event("codex", None, true, limit));
         assert_eq!(timed_out.mark, Mark::Error);
         assert!(timed_out.text.contains("300"), "{}", timed_out.text);

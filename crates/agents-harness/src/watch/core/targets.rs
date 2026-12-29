@@ -80,7 +80,7 @@ fn server_target(server: &WatchServerRow) -> WatchTarget {
         verbs,
     );
     if server.state == ServerState::Busy {
-        target.note = Some(msg!("watch.targets.port_held", "別のプロセスがこのポートを握っている"));
+        target.note = Some(msg!("watch.targets.port_held", "別のプロセスがこのポートを使っている"));
     }
     target
 }
@@ -106,10 +106,7 @@ fn session_target(session: &AgentSessionRow) -> WatchTarget {
         verbs,
     );
     if session.is_self {
-        target.note = Some(msg!(
-            "watch.targets.self_session",
-            "watcher を動かしているセッション自身"
-        ));
+        target.note = Some(msg!("watch.targets.self_session", "watch を実行しているセッション自身"));
     }
     target.pid = Some(session.pid);
     target.pane.clone_from(&session.pane);
@@ -144,7 +141,7 @@ fn tool_target(row: &ToolVersionRow) -> WatchTarget {
         target.note = Some(
             row.error
                 .clone()
-                .unwrap_or_else(|| msg!("watch.targets.not_installed", "入っていない")),
+                .unwrap_or_else(|| msg!("watch.targets.not_installed", "インストールされていない")),
         );
     }
     target
@@ -166,7 +163,7 @@ fn ssh_target(card: &SshAgentCard) -> WatchTarget {
     target.note = match card.state {
         SshState::Loaded => Some(msg!(
             "watch.targets.keys_loaded",
-            "鍵 {keys} 個を載せている",
+            "キー {keys} 個が登録されている",
             keys = card.keys
         )),
         SshState::Empty => None,

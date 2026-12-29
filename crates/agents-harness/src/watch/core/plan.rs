@@ -184,7 +184,7 @@ pub fn conflicting_dirty_paths(dirty: &[String], incoming: &[String]) -> Vec<Str
 /// different things.
 pub fn describe_plan(plan: &Plan, manager: &str) -> String {
     if !plan.blockers.is_empty() {
-        return msg!("watch.tree.plan_skipped", "pull を見送った");
+        return msg!("watch.tree.plan_skipped", "pull しなかった");
     }
     let mut todo = Vec::new();
     if plan.install {
@@ -194,7 +194,10 @@ pub fn describe_plan(plan: &Plan, manager: &str) -> String {
         todo.push(msg!("watch.tree.plan_restart", "{id} を再起動する", id = id));
     }
     if todo.is_empty() {
-        msg!("watch.tree.plan_nothing", "再起動するものは無い（dev サーバが拾う）")
+        msg!(
+            "watch.tree.plan_nothing",
+            "再起動するものは無い（dev サーバが変更を反映する）"
+        )
     } else {
         todo.join(" / ")
     }

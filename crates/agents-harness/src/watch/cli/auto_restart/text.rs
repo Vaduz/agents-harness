@@ -20,7 +20,7 @@ pub(super) fn hold_text(hold: &Hold, row: &AgentSessionRow, from: &str, installe
             "draft",
             msg!(
                 "watch.restart.draft",
-                "{agent}（pid {pid}、{from}）は、導入済みの {installed} より古いが、入力欄に文が入っているので再起動しない（空になれば再起動する）",
+                "{agent}（pid {pid}、{from}）は、インストール済みの {installed} より古いが、入力欄に文があるので再起動しない（空になれば再起動する）",
                 agent = row.agent,
                 pid = row.pid,
                 from = from,
@@ -31,7 +31,7 @@ pub(super) fn hold_text(hold: &Hold, row: &AgentSessionRow, from: &str, installe
             "draft_unreadable",
             msg!(
                 "watch.restart.draft_unreadable",
-                "{agent}（pid {pid}、{from}）は、導入済みの {installed} より古いが、画面から入力欄を読めないので再起動しない",
+                "{agent}（pid {pid}、{from}）は、インストール済みの {installed} より古いが、画面から入力欄を読めないので再起動しない",
                 agent = row.agent,
                 pid = row.pid,
                 from = from,
@@ -42,7 +42,7 @@ pub(super) fn hold_text(hold: &Hold, row: &AgentSessionRow, from: &str, installe
             "flags_lost",
             msg!(
                 "watch.restart.flags_lost",
-                "{agent}（pid {pid}、{from}）は、導入済みの {installed} より古いが、役割が無く、再起動で失う起動時のフラグ（{flags}）があるので再起動しない。手で `harness restart --resume --role <役割>` するか、フラグを付けて起動し直す",
+                "{agent}（pid {pid}、{from}）は、インストール済みの {installed} より古いが、役割が無く、再起動で失う起動時のフラグ（{flags}）があるので再起動しない。`harness restart --resume --role <役割>` を手動で実行するか、フラグを付けて起動し直す",
                 agent = row.agent,
                 pid = row.pid,
                 from = from,
@@ -54,7 +54,7 @@ pub(super) fn hold_text(hold: &Hold, row: &AgentSessionRow, from: &str, installe
             "pending_messages",
             msg!(
                 "watch.restart.pending_messages",
-                "{agent}（pid {pid}、{from}）は、導入済みの {installed} より古いが、保留のメッセージが {count} 件あるので再起動しない（読まれれば再起動する）",
+                "{agent}（pid {pid}、{from}）は、インストール済みの {installed} より古いが、保留のメッセージが {count} 件あるので再起動しない（読まれれば再起動する）",
                 agent = row.agent,
                 pid = row.pid,
                 from = from,
@@ -66,7 +66,7 @@ pub(super) fn hold_text(hold: &Hold, row: &AgentSessionRow, from: &str, installe
             "start_command",
             msg!(
                 "watch.restart.start_command",
-                "{agent}（pid {pid}、{from}）は、導入済みの {installed} より古いが、ペイン {pane} の起動コマンド（{start}）がエージェントを起動する行を含むので再起動しない（再起動すると、そのコマンドが役割の環境変数なしで実行し直される）。ペインを対話シェルで起動し直し、起動の行を打ってエージェントを起動する形にすれば、再起動する",
+                "{agent}（pid {pid}、{from}）は、インストール済みの {installed} より古いが、ペイン {pane} の起動コマンド（{start}）がエージェントを起動する行を含むので再起動しない（再起動すると、そのコマンドが役割の環境変数なしで実行し直される）。ペインを対話シェルで開き直し、起動の行を入力してエージェントを起動すれば、再起動する",
                 agent = row.agent,
                 pid = row.pid,
                 from = from,
@@ -79,7 +79,7 @@ pub(super) fn hold_text(hold: &Hold, row: &AgentSessionRow, from: &str, installe
             "argv_unreadable",
             msg!(
                 "watch.restart.argv_unreadable",
-                "{agent}（pid {pid}、{from}）は、導入済みの {installed} より古いが、起動時の引数を読めない（/proc が無い）ので再起動しない",
+                "{agent}（pid {pid}、{from}）は、インストール済みの {installed} より古いが、起動時の引数を読めない（/proc が無い）ので再起動しない",
                 agent = row.agent,
                 pid = row.pid,
                 from = from,

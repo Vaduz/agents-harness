@@ -57,7 +57,7 @@ fn stop_set_of(procs: &[ProcInfo], id: &str, pid: u32, emit: &Emit) -> Vec<u32> 
             Mark::Warn,
             msg!(
                 "watch.server.no_sessions",
-                "{id}: プロセスのセッションを読めないので、木の全部を停止する",
+                "{id}: プロセスのセッションを読めないので、プロセスツリー全体を停止する",
                 id = id
             ),
             None,
@@ -124,7 +124,7 @@ fn stop_and_report_within(
             Mark::Error,
             msg!(
                 "watch.server.survivors",
-                "{id}: {pids} が停止せず、port を持ったままかもしれない",
+                "{id}: {pids} が停止せず、ポートを使い続けている可能性がある",
                 id = id,
                 pids = joined(&survivors)
             ),

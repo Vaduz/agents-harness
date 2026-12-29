@@ -189,7 +189,7 @@ github = "en"
 # pull = false
 # Show the versions of the CLIs (claude, codex) and the newest release on GitHub.
 # tools = true
-# If true, harness watch updates a CLI that is behind by itself (`<command> update`, once per release). --once never updates.
+# If true, harness watch updates a CLI that is behind by itself (`<command> update`, once for each running watch and each pair of release and version before the update). --once never updates.
 # tools_auto_update = true
 # The CLIs to watch, as "<command>=<owner>/<repo>" (the repository whose releases are read). Empty means claude and codex.
 # tool_repos = []

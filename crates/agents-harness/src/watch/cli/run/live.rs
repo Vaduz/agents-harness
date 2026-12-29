@@ -77,7 +77,7 @@ pub(super) fn watch(options: &Options, log_dir: &Path, self_version: Option<Stri
     screen.restore(crate::watch::io::watch_log_file::load(log_dir, started));
     screen.say(
         Mark::Watch,
-        msg!("watch.event.started", "harness watch を始めた"),
+        msg!("watch.event.started", "harness watch を開始した"),
         None,
         started,
     );
@@ -151,7 +151,7 @@ pub(super) fn watch(options: &Options, log_dir: &Path, self_version: Option<Stri
         Mark::Watch,
         msg!(
             "watch.event.stopped",
-            "harness watch を停止した（見張った時間 {watched}）",
+            "harness watch を終了した（監視した時間 {watched}）",
             watched = watched
         ),
         None,
