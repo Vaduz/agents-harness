@@ -218,96 +218,92 @@ No argument that names the root is added for each tool.
 
 # Files each host reads
 
-The actual files are placed in one location, and each host reads them through symlinks and wiring that point
-there, because two copies of the same rule go out of date separately, and "blocked in Claude but not in Codex"
-happens silently. The behavior of the hosts changes independently of the commits of this repository, so if
-something disagrees, measure again (→
+The actual files are placed in one location, and each host reads them through symlinks and hook settings that point there.
+With two copies of the same rule, only one of them would become old, and a state of "blocked in Claude but not in Codex" would arise
+without any notice. The behavior of the hosts changes independently of the commits of this repository, so if a description and the
+actual behavior differ, measure again (→
 [Writing documents / Attach the measurement conditions to the behavior of external tools](./documentation.md#attach-the-measurement-conditions-to-the-behavior-of-external-tools)).
 
-Only things read from fixed locations are placed directly under `.agents/`. If they were moved, the readers could
-not find them.
+Only things read from fixed locations are placed directly under `.agents/`. If they were moved, the readers could not find them.
 
-- `.agents/skills/`: the very location that Codex scans, and the `.claude/skills` symlink also points here
+- `.agents/skills/`: the location that Codex scans, and the `.claude/skills` symlink also points here
   (→ [How skills are read](#how-skills-are-read)).
-- `.agents/hooks.json`: the hook wiring of Codex, which Codex reads through `.codex/hooks.json` (`.codex` is a
-  real directory that holds only one symlink, to this file) (→ [How hook settings are read](#how-hook-settings-are-read)).
-- Role prompts: the hosts do not read them by themselves. The launcher's layout (`.agents/harness/tmuxp.yaml`) names the
-  path with `$(cat …)` and passes it to `--append-system-prompt`, so when moving the location, adjust the layout
-  side.
+- `.agents/hooks.json`: the hook settings of Codex, which Codex reads through `.codex/hooks.json`. `.codex` is a real directory that
+  holds only one symlink, to this file (→ [How hook settings are read](#how-hook-settings-are-read)).
+- Role prompts: the hosts do not read them by themselves. The tmux layout (`.agents/harness/tmuxp.yaml`) names the path with
+  `$(cat …)` and passes it to `--append-system-prompt`, so when the directory is moved, fix the layout too.
 
 ## How skills are read
 
-`.agents/skills` is not an arbitrary name but the location that Codex actually scans. With one set of actual files
-there, Codex reads from it, and Claude Code reads the same files through a symlink. Inside a repository, Codex
-looks for skills in `.agents/skills` and `.codex/skills`, and Claude Code looks in `.claude/skills` (within the range
-of locations tried; Claude Code 2.1.283 and codex-cli 0.157.0, measured on 2026-09-26).
+`.agents/skills` is the location that Codex actually scans. With one set of actual files there, Codex reads from it, and Claude Code
+reads the same files through a symlink.
 
-- Claude: the `skills` symlink inside the real directory `.claude/`.
-- Codex: skills are read directly from `.agents/skills`.
+- Inside a repository, Codex looks for skills in `.agents/skills` and `.codex/skills`, and Claude Code looks in `.claude/skills`
+  (within the range of locations tried; Claude Code 2.1.283 and codex-cli 0.157.0, measured on 2026-09-26).
+- Claude: reads through the `skills` symlink inside the real directory `.claude/`.
+- Codex: reads `.agents/skills` directly.
 - Symlinks are tracked by git, so they resolve as they are in a clone. A fresh clone needs no additional steps.
 
-Do not make `.claude` itself a symlink. Claude Code itself opens the parent directory with `O_NOFOLLOW` and
-`O_DIRECTORY` only when writing project settings, and refuses (`ENOTDIR`). Reading goes through realpath, so both
-the skills and the hook wiring work, and only writing fails silently. It is not only saving permissions that
-stops. There are other writes that go through the same check, such as writing the file for resume. How many there
-are has not been confirmed, because the original observation has no recorded version of Claude Code and it has
-not been measured again
-(→ [Writing documents / Attach the measurement conditions to the behavior of external tools](./documentation.md#attach-the-measurement-conditions-to-the-behavior-of-external-tools)).
+Do not make `.claude` itself a symlink.
 
-Personal settings are not tracked. `.claude/settings.local.json` differs by environment, so it is put in
-`.gitignore`.
+- Claude Code refuses to write the project settings (`ENOTDIR`).
+- Reading works, so the skills and the hooks stay in effect, and only writing fails without showing anything.
+- The writes that fail include saving permissions and writing the file for resume.
+- How many writes are affected, and the version of Claude Code that was observed, have not been confirmed (→
+  [Writing documents / Attach the measurement conditions to the behavior of external tools](./documentation.md#attach-the-measurement-conditions-to-the-behavior-of-external-tools)).
+
+Personal settings are not tracked. `.claude/settings.local.json` differs by environment, so it is put in `.gitignore`.
 
 ## How hook settings are read
 
-- Claude: `.claude/settings.json`.
-  Hooks are started from the paths written in the commands of `.claude/settings.json`, and Claude Code does not
-  read `.claude/hooks`. No `.claude/hooks` symlink is placed.
-- Codex: for the hook wiring, Codex reads only
-  `.codex/hooks.json`, so `.codex` is a real directory containing only one symlink to `.agents/hooks.json`
-  (`.codex/hooks.json`). `.codex` itself is not made a symlink (the workspace-write sandbox of Codex cannot be
-  built; codex-cli 0.157.1, measured on 2026-09-27).
-- Host-specific wiring is not shared (the tool names in matchers differ by host).
+- Claude: `.claude/settings.json`. Hooks are started from the paths written in the commands of this file. Claude Code does not read
+  `.claude/hooks`, so no `.claude/hooks` symlink is placed.
+- Codex: it reads only `.codex/hooks.json` as its hook settings. `.codex` is a real directory, and only one symlink to
+  `.agents/hooks.json` (`.codex/hooks.json`) is placed inside it.
+- Do not make `.codex` itself a symlink. The workspace-write sandbox of Codex cannot be built (codex-cli 0.157.1, measured on
+  2026-09-27).
+- Host-specific hook settings are not shared, because the tool names in matchers differ by host.
 
-The only content of `.codex` is the one hooks.json symlink, and what is under `.agents/` is not visible under
-`.codex/`. Codex reads skills from `.agents/skills`, so `.codex/skills` is not needed.
+The only content of `.codex` is the one hooks.json symlink, and what is under `.agents/` is not visible under `.codex/`. Codex reads
+skills from `.agents/skills`, so `.codex/skills` is not needed.
 
-Codex starts the wired hooks only in a clone to which trust has been granted.
-When Codex is used non-interactively (`codex exec`) in a derived repository, grant trust to the hooks of that
-clone with the interactive `codex` first. In an untrusted clone, the guard does not fire, and not a single
-blocking rule applies. Whether `exec` starts hooks after trust is granted has not been measured (codex-cli 0.157.0,
-measured on 2026-09-27).
+Codex starts the hooks only in a clone to which trust has been granted.
+
+- When Codex is used non-interactively (`codex exec`) in a derived repository, grant trust to the hooks of that clone with the
+  interactive `codex` first.
+- In an untrusted clone the guard does not start, and not a single blocking rule applies.
+- Whether `exec` starts hooks after trust is granted has not been measured (codex-cli 0.157.0, measured on 2026-09-27).
 
 ## CLAUDE.md and AGENTS.md
 
-`CLAUDE.md` at the root is distributed with only the line `@AGENTS.md`, so that `AGENTS.md` is reached whether or not
-Claude Code reads `AGENTS.md` directly.
+`CLAUDE.md` at the root is distributed with only the line `@AGENTS.md`, so that `AGENTS.md` is read whether or not Claude Code reads
+`AGENTS.md` directly.
 
-It is treated as a thing copied only the first time (a seed), so it is not placed again by updates in
-repositories that already have the harness. A derived repository that decided not to place it can stay as it is.
-Adding content to it makes `AGENTS.md` drop out, so doctor fails on that.
+- `CLAUDE.md` is a seed, so updates do not place it again in repositories that already have the harness. A derived repository that
+  decided not to place it can stay as it is.
+- When there is a `CLAUDE.md` that does not load `AGENTS.md` with an `@AGENTS.md` line, `AGENTS.md` is not read, so doctor fails on
+  that.
+- `CLAUDE.local.md` is not placed. Adding it as untracked personal instructions can make all of `AGENTS.md` go unread.
+- doctor's C01 also points out a `CLAUDE.local.md` in a clone whose `CLAUDE.md` does not load `AGENTS.md`.
+- Whether a file was read appears in neither `/memory` nor `/context`, so confirm it with the lines of the files loaded as project
+  instructions at session start.
 
-`CLAUDE.local.md` is not placed. Adding it as untracked personal instructions makes `AGENTS.md` drop out entirely.
-This too is checked by doctor's C01. Whether a file was read appears in neither
-`/memory` nor `/context`, so confirm it with the lines of the files loaded as project instructions at session
-start.
+That `AGENTS.md` is not read when `CLAUDE.md` exists, and that both are read when it has only one line, come from different sources.
 
-The sources of these 2 points (that `AGENTS.md` drops out when `CLAUDE.md` exists, and that both are read when it
-has only one line) are written separately. The former is from reading the official documentation ("When AGENTS.md
-support is unavailable" and "When Claude Code reads AGENTS.md" in
-[Manage Claude's memory](https://code.claude.com/docs/en/memory)) on 2026-09-19, and it has not been measured
-locally. The latter was confirmed with Claude Code 2.1.278 on 2026-09-21 (→
-[Writing documents / Attach the measurement conditions to the behavior of external tools](./documentation.md#attach-the-measurement-conditions-to-the-behavior-of-external-tools)).
+- The former is from reading the official documentation ("When AGENTS.md support is unavailable" and "When Claude Code reads
+  AGENTS.md" in [Manage Claude's memory](https://code.claude.com/docs/en/memory)) on 2026-09-19, and it has not been measured
+  locally.
+- The latter was confirmed with Claude Code 2.1.278 on 2026-09-21 (→
+  [Writing documents / Attach the measurement conditions to the behavior of external tools](./documentation.md#attach-the-measurement-conditions-to-the-behavior-of-external-tools)).
 
 # Writing and placing skills
 
-- Do not keep a list. The hosts that read skills read the `description` of each SKILL.md at start, so a separate
-  list would be a second place.
+- Do not make a list of skills. The hosts that read skills read the `description` of each SKILL.md at start, so a separate list
+  would be a second place.
 - When the condition for use is met, always read the body. Do not stop at the `description`.
 - The actual files are placed in `src/agents_harness/skills/` in the harness repository and in `.agents/skills/`
-  in a derived repository. The hosts read only the locations that can be reached from the entry symlinks
-  (`.claude/skills` and `.agents/skills`), and a skill placed where it cannot be reached is never used (→
-  [Files each host reads](#files-each-host-reads)).
-- Write the prerequisites (that the language is needed, that GitHub is needed) in the `description` and at the
-  start of the body.
-- The skeleton for writing a new one and the rules for frontmatter are in "Rules for frontmatter" of the
-  _template skill.
+  in a derived repository.
+- The hosts read only the locations that can be reached from the entry-point symlinks (`.claude/skills` and `.agents/skills`). A skill
+  placed where it cannot be reached is never used (→ [Files each host reads](#files-each-host-reads)).
+- Write the prerequisites (that the language is needed, that GitHub is needed) in the `description` and at the start of the body.
+- The template for writing a new one and the rules for frontmatter are in "Rules for frontmatter" of the _template skill.

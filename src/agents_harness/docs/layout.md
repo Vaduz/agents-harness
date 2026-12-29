@@ -177,86 +177,82 @@ harness <サブコマンド>
 
 # ホストが読むファイル
 
-実体は 1 か所に置き、各ホストはそこを指す symlink と配線から読む。同じ規則の 2 つの写しは別々に腐り、「Claude では止まるが
-Codex では止まらない」が黙って起きるため。ホストのふるまいはこのリポジトリの commit と無関係に変わるので、食い違ったら
-測り直すこと（→
+実体は 1 か所に置き、各ホストは、そこを指す symlink とフックの設定から読む。同じ規則のコピーを 2 つ持つと片方だけが古くなり、「Claude では
+止まるが Codex では止まらない」状態が、何も知らせずに起きるためである。ホストのふるまいは、このリポジトリの commit と無関係に変わるので、
+記述と実際が違えば測り直す（→
 [文書の書き方 / 外の道具のふるまいは測った条件を添える](./documentation.md#外の道具のふるまいは測った条件を添える)）。
 
-`.agents/` の直下に置くのは、決まった場所から読まれるものだけ。動かすと、読む側が見つけられなくなる。
+`.agents/` の直下には、決まった場所から読まれるものだけを置く。移動すると、読む側が見つけられなくなる。
 
-- `.agents/skills/` — Codex が走査する場所そのもので、`.claude/skills` の symlink もここを指す（→
-  [skill の読み込み](#skill-の読み込み)）。
-- `.agents/hooks.json` — Codex の hook の配線で、Codex は `.codex/hooks.json`（`.codex` は実ディレクトリで、この
-  ファイルへの symlink を 1 本だけ持つ）越しに読む（→ [フックの設定の読み込み](#フックの設定の読み込み)）。
-- 役割文 — ホストは自分では読まない。起動係の配置（`.agents/harness/tmuxp.yaml`）が `$(cat …)` で
-  パスを名指しして `--append-system-prompt` に渡すので、置き場を動かすときは配置の側を合わせる。
+- `.agents/skills/` — Codex がスキャンする場所で、`.claude/skills` の symlink もここを指す（→ [skill の読み込み](#skill-の読み込み)）。
+- `.agents/hooks.json` — Codex のフックの設定。Codex は `.codex/hooks.json` を通して読む。`.codex` は実ディレクトリで、このファイルへの
+  symlink を 1 つだけ持つ（→ [フックの設定の読み込み](#フックの設定の読み込み)）。
+- 役割プロンプト — ホストは自分では読まない。tmux の配置（`.agents/harness/tmuxp.yaml`）が `$(cat …)` でパスを指定して
+  `--append-system-prompt` に渡すので、ディレクトリを移すときは配置も直す。
 
 ## skill の読み込み
 
-`.agents/skills` は思いつきの名前ではなく、Codex が実際に走査する場所。実体を 1 つ置けば、
-Codex はそこから読み、Claude Code は symlink 越しに同じものを読む。リポジトリの中で
-Codex が skill を探すのは `.agents/skills` と `.codex/skills` で、Claude Code が探すのは
-`.claude/skills`（試した置き場の範囲。Claude Code 2.1.283・codex-cli 0.157.0、2026-09-26 の実測）。
+`.agents/skills` は、Codex が実際にスキャンする場所である。実体を 1 つ置けば、Codex はそこから読み、Claude Code は symlink を通して同じものを読む。
 
-- Claude — 実ディレクトリ `.claude/` の中の `skills` の symlink。
-- Codex — skill は `.agents/skills` を直接読む。
-- symlink は git が追跡するので、clone 先でもそのまま解決する。fresh clone に追加の手順は要らない。
+- リポジトリの中で Codex が skill を探すのは `.agents/skills` と `.codex/skills` で、Claude Code が探すのは `.claude/skills` である
+  （試した場所の範囲。Claude Code 2.1.283・codex-cli 0.157.0、2026-09-26 の実測）。
+- Claude — 実ディレクトリ `.claude/` の中の `skills` の symlink から読む。
+- Codex — `.agents/skills` を直接読む。
+- symlink は git が追跡するので、clone した先でもそのまま解決する。新しい clone に追加の手順は要らない。
 
-`.claude` 自体を symlink にしてはいけない。Claude Code 本体が、プロジェクト設定の
-書き込みだけを親ディレクトリの `O_NOFOLLOW` かつ `O_DIRECTORY` で開いて拒否する（`ENOTDIR`）。
-読み込みは realpath 越しに通るので、skill も hook の配線も効いていて、書き込みだけが無言で
-失敗する。止まるのは permission の保存だけではない。resume 用ファイルの書き出しなど、
-同じ判定を通る書き込みが他にもある。いくつあるかは確認していない。元の観測に
-Claude Code のバージョンが残っておらず、測り直していないため
-（→ [文書の書き方 / 外の道具のふるまいは測った条件を添える](./documentation.md#外の道具のふるまいは測った条件を添える)）。
+`.claude` 自体を symlink にしてはいけない。
 
-個人設定は追跡しない。`.claude/settings.local.json` は環境ごとに違うので `.gitignore` に入れる。
+- Claude Code がプロジェクト設定の書き込みを拒否する（`ENOTDIR`）。
+- 読み込みは通るので、skill とフックは有効なまま、書き込みだけが何も表示せずに失敗する。
+- 失敗する書き込みには、permission の保存と、resume 用ファイルの書き出しなどがある。
+- 該当する書き込みの数と、観測した Claude Code のバージョンは確認していない（→
+  [文書の書き方 / 外の道具のふるまいは測った条件を添える](./documentation.md#外の道具のふるまいは測った条件を添える)）。
+
+個人の設定は追跡しない。`.claude/settings.local.json` は環境ごとに違うので、`.gitignore` に入れる。
 
 ## フックの設定の読み込み
 
-- Claude — `.claude/settings.json`。
-  hook は `.claude/settings.json` の command に書いたパスから起動され、Claude Code は `.claude/hooks` を
-  読まない。`.claude/hooks` の symlink は置かない。
-- Codex — hook の配線は `.codex/hooks.json` だけを読むので、`.codex` を
-  実ディレクトリにし、中に `.agents/hooks.json` への symlink（`.codex/hooks.json`）を 1 本だけ置く。`.codex` そのものを
-  symlink にしない（Codex の workspace-write の sandbox が組めない。codex-cli 0.157.1、2026-09-27 の実測）。
-- ホスト固有の配線は共有しない（matcher のツール名がホストごとに違う）。
+- Claude — `.claude/settings.json`。フックは、このファイルの command に書いたパスから起動する。Claude Code は `.claude/hooks` を
+  読まないので、`.claude/hooks` の symlink は置かない。
+- Codex — フックの設定として読むのは `.codex/hooks.json` だけである。`.codex` は実ディレクトリにし、中に `.agents/hooks.json` への
+  symlink（`.codex/hooks.json`）を 1 つだけ置く。
+- `.codex` 自体は symlink にしない。Codex の workspace-write の sandbox を作れない（codex-cli 0.157.1、2026-09-27 の実測）。
+- ホスト固有のフックの設定は共有しない。matcher のツール名がホストごとに違う。
 
-`.codex` の中身は hooks.json の symlink 1 本だけで、`.agents/` の下は `.codex/` の下に見えない。Codex は skill を
-`.agents/skills` から読むので、`.codex/skills` は要らない。
+`.codex` の中身は hooks.json の symlink 1 つだけで、`.agents/` の下は `.codex/` の下に見えない。Codex は skill を `.agents/skills` から読むので、
+`.codex/skills` は要らない。
 
-Codex は、信頼を与えた clone でだけ配線の hook を起動する。
-派生リポジトリで Codex を非対話（`codex exec`）で使うときは、先に対話の `codex` でその clone の hook に
-信頼を与えておく。信頼の無い clone では guard が起きず、止める規則が 1 つも当たらない。信頼を与えた後の
-`exec` が hook を起動するかは測っていない（codex-cli 0.157.0、2026-09-27 の実測）。
+Codex は、信頼を与えた clone でだけフックを起動する。
+
+- 派生リポジトリで Codex を非対話（`codex exec`）で使うときは、先に対話の `codex` で、その clone のフックに信頼を与える。
+- 信頼の無い clone では guard が起動せず、止める規則は 1 つも適用されない。
+- 信頼を与えた後の `exec` がフックを起動するかは測っていない（codex-cli 0.157.0、2026-09-27 の実測）。
 
 ## CLAUDE.md と AGENTS.md
 
-ルートの `CLAUDE.md` は `@AGENTS.md` の 1 行だけを置いて配る。Claude Code が `AGENTS.md` をそのまま読むかどうかに依らず、
-`AGENTS.md` に行き着くようにするため。
+ルートの `CLAUDE.md` は、`@AGENTS.md` の 1 行だけを書いて配布する。Claude Code が `AGENTS.md` をそのまま読むかどうかに関係なく、`AGENTS.md`
+が読まれるようにするためである。
 
-初回だけ写す扱い（seed）にしてあるので、すでにハーネスを持っているリポジトリには
-更新で置き直されない。置かない判断をした派生リポジトリはそのままでいられる。
-中身を書き足すと `AGENTS.md` が落ちるので、そこは点検が止める。
+- `CLAUDE.md` は seed なので、すでにハーネスを入れたリポジトリには、更新で置き直さない。置かないと決めた派生リポジトリは、そのままでよい。
+- `CLAUDE.md` があるのに `@AGENTS.md` の行で読み込まないと、`AGENTS.md` は読まれないので、点検が fail にする。
+- `CLAUDE.local.md` は置かない。追跡しない自分用の指示を追加したつもりで、`AGENTS.md` がすべて読まれなくなることがある。
+- 点検の C01 は、`CLAUDE.md` が `AGENTS.md` を読み込んでいない clone の `CLAUDE.local.md` も指摘する。
+- 読まれたかどうかは `/memory` にも `/context` にも表示されないので、セッション開始時に project instructions として読み込まれた
+  ファイルの行で確認する。
 
-`CLAUDE.local.md` は置かない。追跡しない自分用の指示を足したつもりで `AGENTS.md` が丸ごと
-落ちる。点検の C01 はこれも見る。読まれたかどうかは `/memory` にも
-`/context` にも出ないので、セッション開始時に project instructions として読み込まれた
-ファイルの行で確認する。
+`CLAUDE.md` があると `AGENTS.md` が読まれないことと、1 行だけなら両方が読まれることは、出どころが違う。
 
-この 2 つ（`CLAUDE.md` が在ると `AGENTS.md` が落ちること・1 行だけなら両方が読まれること）の
-出どころを分けて書く。前者は公式ドキュメント（[Manage Claude's memory](https://code.claude.com/docs/en/memory)
-の "When AGENTS.md support is unavailable" と "When Claude Code reads AGENTS.md"）を
-2026-09-19 に読んだもので、手元では測っていない。後者は Claude Code 2.1.278 で
-2026-09-21 に確認した（→
-[文書の書き方 / 外の道具のふるまいは測った条件を添える](./documentation.md#外の道具のふるまいは測った条件を添える)）。
+- 前者は、公式ドキュメント（[Manage Claude's memory](https://code.claude.com/docs/en/memory) の
+  "When AGENTS.md support is unavailable" と "When Claude Code reads AGENTS.md"）を 2026-09-19 に読んだもので、手元では測っていない。
+- 後者は、Claude Code 2.1.278 で 2026-09-21 に確認した（→
+  [文書の書き方 / 外の道具のふるまいは測った条件を添える](./documentation.md#外の道具のふるまいは測った条件を添える)）。
 
 # skill の書き方と保存先
 
-- 一覧を置かない。skill を読むホストは起動時に各 SKILL.md の `description` を読むので、
-  別に一覧を持つと 2 か所目になる。
-- 発動条件に当たったら必ず本文を読む。`description` だけで済ませない。
-- 実体は、ハーネスのリポジトリでは `src/agents_harness/skills/`、派生リポジトリでは `.agents/skills/` に
-  置く。ホストが読むのは入口の symlink（`.claude/skills`・`.agents/skills`）から辿れる場所だけで、辿れない場所に置くと永久に発動しない（→ [ホストが読むファイル](#ホストが読むファイル)）。
-- 前提（その言語が要る・GitHub が要る）は `description` と本文の冒頭に書く。
-- 新しく書くときの雛形と frontmatter の規則は、_template の skill の「frontmatter の規則」。
+- skill の一覧は作らない。skill を読むホストは、起動時に各 SKILL.md の `description` を読むので、別に一覧を持つと 2 か所になる。
+- 発動条件に当たったら、必ず本文を読む。`description` だけで済ませない。
+- 実体は、ハーネスのリポジトリでは `src/agents_harness/skills/`、派生リポジトリでは `.agents/skills/` に置く。
+- ホストが読むのは、エントリーポイントの symlink（`.claude/skills`・`.agents/skills`）からたどれる場所だけである。たどれない場所に置いた
+  skill は発動しない（→ [ホストが読むファイル](#ホストが読むファイル)）。
+- 前提（その言語が要る・GitHub が要る）は、`description` と本文の冒頭に書く。
+- 新しく書くときのテンプレートと frontmatter の規則は、_template の skill の「frontmatter の規則」にある。

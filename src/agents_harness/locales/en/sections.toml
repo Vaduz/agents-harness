@@ -563,36 +563,36 @@ en_hash = "ad324548d75a"
 file = "src/agents_harness/docs/layout.md"
 ja = "ホストが読むファイル"
 en = "files-each-host-reads"
-ja_hash = "9ef0f26514a9"
-en_hash = "f130606afc7b"
+ja_hash = "fdfb4ba5720b"
+en_hash = "faaf8528ee8c"
 
 [[section]]
 file = "src/agents_harness/docs/layout.md"
 ja = "skill-の読み込み"
 en = "how-skills-are-read"
-ja_hash = "7d37b3c5be38"
-en_hash = "081ae0041377"
+ja_hash = "08c358a9da18"
+en_hash = "02d9b995f4b1"
 
 [[section]]
 file = "src/agents_harness/docs/layout.md"
 ja = "フックの設定の読み込み"
 en = "how-hook-settings-are-read"
-ja_hash = "66f3265f1b41"
-en_hash = "915d4d823fc5"
+ja_hash = "fa70b13a0da6"
+en_hash = "42a91441a79c"
 
 [[section]]
 file = "src/agents_harness/docs/layout.md"
 ja = "claudemd-と-agentsmd"
 en = "claudemd-and-agentsmd"
-ja_hash = "4ffc332d1379"
-en_hash = "86d89f155d3d"
+ja_hash = "a8b896f5f897"
+en_hash = "d6b39f07d43e"
 
 [[section]]
 file = "src/agents_harness/docs/layout.md"
 ja = "skill-の書き方と保存先"
 en = "writing-and-placing-skills"
-ja_hash = "40b4a482d9ef"
-en_hash = "fedd2c3de86b"
+ja_hash = "000aaf5d9a44"
+en_hash = "63488f346dba"
 
 [[section]]
 file = "src/agents_harness/docs/languages.md"
