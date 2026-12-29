@@ -1,5 +1,5 @@
 # Development tools only for this repository (the Rust toolchain and cross builds. →
-# docs/package.md#rust-の実行ファイルの形). Not delivered (repositories with the harness installed do not have it).
+# docs/development.md#環境). Not delivered (repositories with the harness installed do not have it).
 #
 # No `[env]` (with `[tools]` only, mise trust is not needed). rust goes, rustup included, into mise's default location
 # (~/.cargo and ~/.rustup) (the user's decision, 2026-10-01). targets are for making the Linux and macOS Release assets.

@@ -28,6 +28,7 @@
 
 # 判定表が届かない clone では判定表を回さず、検査器の結果と届けた一覧で決める
 
+- 後の決定が変えた点: ハーネスのリポジトリの点検も判定表を起動しない形に変わった。（→ [ハーネスのリポジトリの点検は判定表を起動しない](#ハーネスのリポジトリの点検は判定表を起動しない)）
 - 症状（実測）: 2026-09-27、固定したバージョンを入れた package の形の clone で、前項の対応の前の doctor を回すと fail が 15 項目あり、そのうち 7 項目
   （T02・T06・T07・C03・T10・C02・C32）が写しの形の前提で落ちていた。T02・T06・T07・C03 は tests/ の判定表を回して終了コード 2 で
   落ちる（派生の clone には、写しの形でも tests/ が無い）。T10 は写しの形の境界の一覧（manifest）を探す。C02 は .claude/hooks の symlink を
@@ -1419,6 +1420,26 @@
   却下した案: C06 のために `crates/agents-harness/src/hooks/guard/pipeline.rs` に正規表現を作る関数を足して読む案は、guard の側を doctor のために広げることになるので採らない。
   C04 の matcher を実行時に配る配線から読む案は、clone の配線との比較にならないので採らない。`crates/agents-harness/src/configure/mod.rs` に `pub(crate) use` で出し直す案は、名前を出し直さない決まりに合わないので採らない。
 - 出どころ: 2026-12-05。コード全体の検査での指摘を Organizer が確認し、方針（C06 は試験で結ぶ、C13 の `lanes` も範囲に入れる）を Organizer が決めた。実装は Worker 5。
+
+# ハーネスのリポジトリの点検は判定表を起動しない
+
+- 症状（実測）: 測った値は記録に無い。点検が `check --harness` と同じ判定表を起動すると（`mise exec -- cargo test --test <名前>`）、cargo の錠を
+  rust の lane と取り合って遅くなる。
+- 決定: ハーネスのリポジトリの点検の項目 T02・T06・T07・C03・C07・C11・C21 は、判定表を起動せず、判定表のファイルと、それを回す
+  `check --harness` の工程を evidence に出す。対応は crates/agents-harness/ の下の、T02 → tests/doc_common.rs、T06 → tests/doc_markup.rs、
+  T07 → tests/doc_claims.rs、C21 → tests/doc_docs.rs、C03 → src/skill/frontmatter.rs の単体テスト、C11 → tests/hook_session_title.rs、
+  C07 → tests/hook_guard.rs で、どれもテストの工程が回す。
+  - 判定表の結果だけで決まる C07 の動作の観点は、確認しないにして、回す工程を理由（`notCheckedHere`）に出す。設定の観点は、判定表のファイル
+    （tests/hook_guard.rs）が在るかを見る。
+  - ほかの 6 項目の動作の観点は、検査器を実際に動かした結果（T02 の知らないキー・T06 の記法の検査・T07 の対象の件数・C21 の文書の検査・
+    C03 の frontmatter の検査・C11 の仮の dirty clone の知らせ）で決める。
+  - 派生リポジトリの clone は、判定表が届かないことを `casesNotRun` に出す（→
+    [判定表が届かない clone では判定表を回さず、検査器の結果と届けた一覧で決める](#判定表が届かない-clone-では判定表を回さず検査器の結果と届けた一覧で決める)）。
+- 理由と却下した案: 判定表は `check --harness` の rust の lane が回すので、点検が重ねて回さない。却下した案は、項目の状態を `n/a`（今の `skipped`）にする形。
+  C07 の判定表は回す必要のある検査なので、項目ごと `skipped` にはしない（`disabled`・`skipped` は「回さなくてよい」と読まれる。→
+  [検査の考え方 / 項目の状態](../../src/agents_harness/docs/checks.md#項目の状態)）。ほかの 6 項目を対象から外すと、このリポジトリで
+  それらを見るものが無くなる。
+- 出どころ: 2026-12-29 に docs/package.md から移した。決めた日付と決めた人は、移す前の文に書かれていない。
 
 # doctor の項目の id は欠番を埋めず、振り直さない
 

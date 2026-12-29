@@ -1,4 +1,4 @@
-//! Checkers written in TypeScript and launched with bun (exports, cycles, mocks, deps. → docs/package.md#rust-の実行ファイルの形 "bundling the data"
+//! Checkers written in TypeScript and launched with bun (exports, cycles, mocks, deps. → docs/architecture.md#typescript-のチェッカー
 //! and → docs/decisions/languages.md#typescript-の検査器は同梱の-ts-をバージョンごとの-cache-に書き出して-bun-で起動する).
 //!
 //! The checkers stay as TS and are launched with bun. The bundled .ts files (code/, deps/, _lib/) are written out to a per-binary-version cache location

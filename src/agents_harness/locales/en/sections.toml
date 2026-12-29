@@ -430,8 +430,8 @@ en_hash = "82bf96cb3f2c"
 file = "src/agents_harness/docs/multi-agent.md"
 ja = "起動の形"
 en = "how-sessions-are-started"
-ja_hash = "cd5e684bc780"
-en_hash = "f02db72c9044"
+ja_hash = "2409d0c8b573"
+en_hash = "2ac319aa5e41"
 
 [[section]]
 file = "src/agents_harness/docs/layout.md"

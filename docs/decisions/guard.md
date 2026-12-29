@@ -20,6 +20,9 @@ guard の判定・判定表・deny の文面についての決定を、決めた
 - 出どころ: 2026-09-27。Worker が案を出し、Organizer が検収した。
 - 追記（2026-12-29。docs/package.md から移した理由）: 共通の行は既定の設定を前提にしているので、設定を変えた派生
   リポジトリでは正しく動いていても落ちる。汎用の規則が bootstrap を通して効いているかは doctor の C05 が見る。
+- 追記（2026-12-29。docs/package.md から移した決定と理由）: 固有の判定表はデータの形（TOML）にする。置き場の
+  .config/agent-harness-cases.toml は派生リポジトリの持ち物の seed で、sync は上書きしない。知らない表と行のキーも「表の形が違う」で
+  止める（綴りの誤りが既定へ黙って落ちないため）。
 
 # deny の文面は導入のコマンドを単独で打つよう案内する
 
@@ -75,6 +78,12 @@ guard の判定・判定表・deny の文面についての決定を、決めた
   regex crate 以外の読み手（後読みなどを読めるもの）を使う案は、この決定の経過には書かれていない。依存は regex crate と serde_json
   だけで足りた。
 - 出どころ: 2026-10-01。Organizer の判断（Worker の案を承認）。点検の側の実装は同日の Worker。
+- 追記（2026-12-29。docs/package.md から移した実測と条件）:
+  - guard が `git add -A` を deny するまでの時間（この clone で 20 回の平均。32 コアの WSL2・rust 1.98.1。toolchain は
+    mise の既定の置き場）。release の build（x86_64-unknown-linux-gnu）で 1.8 ミリ秒、debug の build で 7.8 ミリ秒。どちらも
+    bootstrap の `mise where` の分は含まない。派生の clone で bootstrap と `mise where` を含めた guard は 13〜20 ミリ秒
+    （bootstrap が conf.d の固定のバージョンを `mise where` に渡す決定（[docs/decisions/sync.md / bootstrap は conf.d の固定のバージョンを mise where に渡す](./sync.md#bootstrap-は-confd-の固定のバージョンを-mise-where-に渡す)）の前の調査。v1.1.0 の Release の実行ファイル。
+    固定だけの clone と、宣言した道具が全部入っている clone。同じ実行ファイルを直に起動すると 2.1 ミリ秒）。
 
 # guard の判定表と doctor の C05 は、作業ツリーの途中の状態に依らない仮の clone で回す
 
@@ -129,6 +138,9 @@ guard の判定・判定表・deny の文面についての決定を、決めた
   対の無い surrogate は escape ではなく置換文字で出る（判定は同じ）。深さ 1,000 を超える payload は、`json.loads` なら深さ 9,997 まで
   読めるが、guard は判定せずに通す。
 - 出どころ: 2026-10-04。Worker の調査と案を、Organizer が了承した。
+- 追記（2026-12-29。docs/package.md から移した事実）: 深さの上限（1,000）は、pyjson の読み手を使う sync・check・doctor にも効く。判定表は
+  crates/agents-harness/tests/hook_guard.rs の `raw_payload_rows`（payload を文字列のまま stdin に渡す。行は tests/guard_table の `RAW`）と、
+  pyjson の `serde_value`・`load` の単体テスト（読み方と深さの上限の対）。
 
 # guard の判定は I/O を持たず、作業ツリーの事実を判定の前に 1 か所で読む
 

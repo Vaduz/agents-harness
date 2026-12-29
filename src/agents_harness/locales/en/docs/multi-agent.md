@@ -281,7 +281,7 @@ as the form that calls the bootstrap by its path (the third example in
 [Locations of bundled items / Agent tools are confined to .agents/](./layout.md#agent-tools-are-confined-to-agents)). This is
 because no mise pin is placed there, and the development branch of the bootstrap starts the harness built by
 cargo ("開発用のビルドと bootstrap" (the development build and the bootstrap) in docs/development.md, and
-"Rust の実行ファイルの形" (the Rust executable) in docs/package.md of agents-harness).
+"bootstrap" in docs/distribution.md of agents-harness).
 
 Running `harness start` at the root of the Organizer's clone opens 2 windows with the template's layout. The first is the Organizer and the
 second is the dashboard. The Worker panes are not written in the layout. After building the layout, the launcher opens as many Worker panes as

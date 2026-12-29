@@ -125,7 +125,7 @@ Organizer の手順は次のとおり。以降の `<tag>` は `v<メジャー>.<
 リリース時には [docs/install.md / ハーネスの CLI を入れる](./install.md#ハーネスの-cli-を入れる)のインストール例も（英語の
 docs/en/install.md も同じ）、リリースするバージョンの指定に更新する。バージョンを明示すれば、公開から minimum_release_age（既定 24 時間）の間も
 インストールできる。バージョンを省いた最新の解決と自動更新は、この待機期間に従う
-（[docs/package.md / Rust の実行ファイルの形](./package.md#rust-の実行ファイルの形)の実測 R-5）。
+（[docs/distribution.md / バージョンアップ](./distribution.md#バージョンアップ)）。
 
 2. `release-check` を回し、注釈付きの tag を打って push する。
 
@@ -240,6 +240,8 @@ tag の commit か build に原因があるなら、直して新しいバージ�
 
 Release の資産（Linux と macOS の arch 別の実行ファイル）は、cargo-zigbuild で作る。build から tar.gz までは開発用の下位コマンド
 `release-assets` が行い、Organizer が手元で回す（[公開する](#公開する)）。
+macOS の開発機でも同じ release-assets を使う。対象の target と glibc のバージョンは release-assets の
+`TARGETS` と `GLIBC_VERSION` が正本。
 1 つの target だけを手で build するときは次の形。
 
 ```bash
@@ -263,8 +265,7 @@ commit の時刻）と、sha256sum の形の `.sha256` を、clone の target �
 同じ実行ファイル・表示・commit の時刻・gzip から同じバイト列になる（→ [docs/decisions/release.md / Release の資産は、build の置き場・cargo の置き場・macOS の UUID に依らず同じバイト列にする](./decisions/release.md#release-の資産はbuild-の置き場cargo-の置き場macos-の-uuid-に依らず同じバイト列にする)）。`.sha256` は Release に付けず、upload の後に GitHub の API の資産の digest と
 照らす。書いた後に中身と、このマシンの OS と arch の tar.gz を展開した harness の `--version` を確認し（このマシンの target を `--target` で
 外したときは起動しない）。`malloc` の取り先も確認する（→ [docs/decisions/release.md / Release の資産に入る malloc を、作るたびに確認する](./decisions/release.md#release-の資産に入る-malloc-を作るたびに確認する)）。合わなければ書いた資産を消して終了コード 1 で終わる。tag を打たずに確認するときは
-`release-assets <名前> --no-tag` で、HEAD から作り、バージョンは照らさない。tag も Release も作らない。設計は
-[docs/package.md / Rust の実行ファイルの形](./package.md#rust-の実行ファイルの形)の「Release の資産と Organizer の手順」。
+`release-assets <名前> --no-tag` で、HEAD から作り、バージョンは照らさない。tag も Release も作らない。
 
 第三者のライセンスの表示は、`crates/agents-harness/src/devtools/release_assets/licenses.toml` の一覧から作る。依存を足す・外す・バージョンを変えるか、
 rust か zig の固定を変えると、単体テスト（`check --harness`）と `release-assets` の build の前の確認が落ちる。落ちた行のとおりに一覧を直す。crate がライセンスのファイルを持たないときは、

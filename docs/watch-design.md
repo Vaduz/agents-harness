@@ -8,7 +8,7 @@ config の defaults（`section_defaults` の `watch`）が正本である（→ 
 # 範囲と構成
 
 - 決定 — dashboard は Rust で書き、ハーネスの実行ファイルに入れる。bun の実行時は足さない（ハーネスは実行ファイルだけで動く前提を
-  保つ。→ [Rust の実行ファイルの形](./package.md#rust-の実行ファイルの形)）。理由と却下した案は
+  保つ。→ [docs/distribution.md / 配布の方式](./distribution.md#配布の方式)）。理由と却下した案は
   [docs/decisions/architecture.md / dashboard は harness の実行ファイルの中で動かし、セッションの読み手は 1 つにする](./decisions/architecture.md#dashboard-は-harness-の実行ファイルの中で動かしセッションの読み手は-1-つにする)。
 - 決定 — 画面が見るものを 2 群に分ける。スイッチと既定値が違う。
   - マシンの群（エージェント向け。ハーネスの関心と重なる） — エージェントのセッションの一覧（Claude・Codex）と、その停止と
