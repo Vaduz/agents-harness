@@ -3,7 +3,7 @@
 hook がセッションの発言と打ったコマンドを clone の外に保管し、`harness recall` で探す形に関する決定を置く。置き場と 1 件の形は
 [docs/development.md / 決定の記録の保存先と 1 件の形式](../development.md#決定の記録の保存先と-1-件の形式)にあり、使い方は
 [docs/commands.md / recall](../commands.md#recall)と
-[README.ja.md / 9. 過去のセッションの発言を探す](../../README.ja.md#9-過去のセッションの発言を探す)にある。設定のキーは
+[README.ja.md / 過去のセッションの発言を検索する](../../README.ja.md#過去のセッションの発言を検索する)にある。設定のキーは
 [src/agents_harness/docs/configuration.md / ふるまいのオン / オフも設定に出す](../../src/agents_harness/docs/configuration.md#ふるまいのオン--オフも設定に出す)にある。
 担当の記録（`harness tasks`）の形は
 [docs/decisions/tasks.md / Worker の担当は clone ごとの追記だけの記録から読み、機械で見る](./tasks.md#worker-の担当は-clone-ごとの追記だけの記録から読み機械で見る)にある。

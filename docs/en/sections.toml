@@ -13,119 +13,126 @@
 file = "README.ja.md"
 ja = "agents-harness"
 en = "agents-harness"
-ja_hash = "a12467be5fa8"
-en_hash = "189b16a131a9"
+ja_hash = "e06e8366d5f7"
+en_hash = "4462761954e4"
+
+[[section]]
+file = "README.ja.md"
+ja = "解決する問題"
+en = "the-problem-it-solves"
+ja_hash = "5cd7ea63d5d6"
+en_hash = "8c4b1aed320d"
 
 [[section]]
 file = "README.ja.md"
 ja = "できること"
 en = "what-it-does"
-ja_hash = "51550227f84b"
-en_hash = "1483f17c251a"
+ja_hash = "ac63c3c55115"
+en_hash = "7656ee23f5fb"
 
 [[section]]
 file = "README.ja.md"
-ja = "1-危険な操作を実行の前に止める"
-en = "1-block-dangerous-operations-before-they-run"
-ja_hash = "50443729c9fb"
-en_hash = "8a9cfdbc2e4c"
+ja = "危険な操作を実行前に止める"
+en = "block-dangerous-operations-before-they-run"
+ja_hash = "414a76b3995f"
+en_hash = "6941df7bb65c"
 
 [[section]]
 file = "README.ja.md"
-ja = "2-整形lint通知を自動で行う"
-en = "2-format-lint-and-notify-automatically"
-ja_hash = "beed3c0e3be4"
-en_hash = "a42c2ab68489"
+ja = "整形と-lint-を自動で実行する"
+en = "format-and-lint-automatically"
+ja_hash = "1edd553977e8"
+en_hash = "7e1eb392fa1d"
 
 [[section]]
 file = "README.ja.md"
-ja = "3-commit-の前に検査する"
-en = "3-check-before-commit"
-ja_hash = "52dbd2888537"
-en_hash = "d5bd5508ce4b"
+ja = "commit-の前にチェックする"
+en = "check-before-each-commit"
+ja_hash = "9bf544cd0361"
+en_hash = "5473354ae0af"
 
 [[section]]
 file = "README.ja.md"
-ja = "4-設定が効いているかを点検する"
-en = "4-inspect-whether-the-configuration-takes-effect"
-ja_hash = "05e878b3f5d9"
-en_hash = "fcb631553f3a"
+ja = "設定が有効かを点検する"
+en = "inspect-whether-the-configuration-works"
+ja_hash = "08da89cbbd7d"
+en_hash = "417a1c88c8b3"
 
 [[section]]
 file = "README.ja.md"
-ja = "5-文書を腐らせない"
-en = "5-keep-documents-from-going-stale"
-ja_hash = "b95532ac906f"
-en_hash = "c25bb50a81e3"
+ja = "文書とコードの食い違いを見つける"
+en = "find-where-documents-and-code-disagree"
+ja_hash = "ebc01f2aa25c"
+en_hash = "929453e2bfe2"
 
 [[section]]
 file = "README.ja.md"
-ja = "6-複数のエージェントで-1-つのリポジトリを回す"
-en = "6-run-one-repository-with-several-agents"
-ja_hash = "5f1905c9a375"
-en_hash = "8760d8ad95d3"
+ja = "複数のエージェントに作業を分担させる"
+en = "share-work-among-several-agents"
+ja_hash = "2c3f65faa548"
+en_hash = "005ae69b7e4a"
 
 [[section]]
 file = "README.ja.md"
-ja = "ブラウザから-tmux-のセッションを操作する"
-en = "operating-the-tmux-session-from-a-browser"
-ja_hash = "635b194af6d6"
-en_hash = "10f119586d7a"
+ja = "ブラウザから-tmux-を操作する"
+en = "operate-tmux-from-a-browser"
+ja_hash = "13b17c7a8505"
+en_hash = "26e17e50c797"
 
 [[section]]
 file = "README.ja.md"
-ja = "7-1-画面で状況を見る"
-en = "7-see-the-state-on-one-screen"
-ja_hash = "8c986d0b2b7c"
-en_hash = "8fc3c73d1d60"
+ja = "状況を-1-画面で見る"
+en = "see-everything-on-one-screen"
+ja_hash = "ba31ddbc1201"
+en_hash = "3944756279d8"
 
 [[section]]
 file = "README.ja.md"
-ja = "8-新しいバージョンを受け取る"
-en = "8-receive-new-versions"
-ja_hash = "175325b1e92b"
-en_hash = "8da0a664c3b3"
+ja = "新しいバージョンを受け取る"
+en = "receive-new-versions"
+ja_hash = "ba2fc224ac3c"
+en_hash = "2c53c8714c6e"
 
 [[section]]
 file = "README.ja.md"
-ja = "9-過去のセッションの発言を探す"
-en = "9-find-what-was-said-in-past-sessions"
-ja_hash = "a239e40d3b73"
-en_hash = "8e10b4d75c82"
+ja = "過去のセッションの発言を検索する"
+en = "search-what-was-said-in-past-sessions"
+ja_hash = "6a37f6ae95f2"
+en_hash = "4188c30ebe2d"
 
 [[section]]
 file = "README.ja.md"
 ja = "始める"
 en = "getting-started"
-ja_hash = "61f19c2f3d50"
-en_hash = "b73dc77942ee"
+ja_hash = "1242148f54e0"
+en_hash = "94f19423299e"
 
 [[section]]
 file = "README.ja.md"
-ja = "知っておく既定"
-en = "defaults-you-should-know"
-ja_hash = "a58a82151550"
-en_hash = "5134fa2fc585"
-
-[[section]]
-file = "README.ja.md"
-ja = "困ったとき"
-en = "when-something-goes-wrong"
-ja_hash = "65580a9385bb"
-en_hash = "e05a3e2bb9b4"
+ja = "変更されるものと既定のふるまい"
+en = "what-it-changes-and-what-it-does-by-default"
+ja_hash = "d5ffe6b1950b"
+en_hash = "329c88560d01"
 
 [[section]]
 file = "README.ja.md"
 ja = "文書"
 en = "documents"
-ja_hash = "ef640aa817b9"
-en_hash = "e306b1d26468"
+ja_hash = "804aa5e9b2f6"
+en_hash = "2b4fcafeca15"
+
+[[section]]
+file = "README.ja.md"
+ja = "困ったとき"
+en = "when-something-goes-wrong"
+ja_hash = "8c5104335714"
+en_hash = "989e133c8f67"
 
 [[section]]
 file = "README.ja.md"
 ja = "ライセンス"
 en = "license"
-ja_hash = "1794faab5c2c"
+ja_hash = "3876bf97911f"
 en_hash = "bfb2b9320b11"
 
 [[section]]
@@ -274,6 +281,13 @@ ja = "確認するフラグ"
 en = "flags-for-checking"
 ja_hash = "8402ae617834"
 en_hash = "a347d394d6cd"
+
+[[section]]
+file = "docs/dashboard.md"
+ja = "ブラウザから-tmux-のセッションを操作する"
+en = "operating-the-tmux-session-from-a-browser"
+ja_hash = "9f5522bbc109"
+en_hash = "b4b275171d11"
 
 [[section]]
 file = "docs/dashboard.md"

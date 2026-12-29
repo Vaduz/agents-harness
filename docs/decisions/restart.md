@@ -404,7 +404,7 @@
 - 症状（実測）: `harness start` で立ち上げた tmux のセッションを、ブラウザから操作する手段が無かった。Claude のペインは Remote Control で claude.ai/code やスマートフォンから操作できるが、Codex のペイン・dashboard（`watch` の window）・tmux 全体は、このマシンの端末からしか操作できない（ユーザの依頼、2026-11-02〜03）。
 - 決定（4 つはユーザの決定、2026-11-03）:
   - オプションの名前は `--web`。`harness start --web` は、そのリポジトリの tmux のセッションに、ttyd（ブラウザから端末を開く道具）を動かす window `web` を足す。ttyd はそのセッションに attach する。セッションが既に在るときも、window `web` が無ければ足し、在れば足さない。ttyd は window の中のプロセスなので、window を閉じる・セッションを終わらせると ttyd も終わる。
-  - ttyd はこのマシンの中（loopback の `127.0.0.1`）だけで待ち受ける。別の端末から開く経路（`tailscale serve`）はハーネスが設定しない。マシン全体の設定で、ユーザ向けの文書（README の「ブラウザから tmux のセッションを操作する」）に手順を書く。
+  - ttyd はこのマシンの中（loopback の `127.0.0.1`）だけで待ち受ける。別の端末から開く経路（`tailscale serve`）はハーネスが設定しない。マシン全体の設定で、ユーザ向けの文書（docs/dashboard.md の「ブラウザから tmux のセッションを操作する」）に手順を書く。
   - ブラウザから attach したクライアントは window の大きさに関与しない（`tmux attach-session -f ignore-size`）。スマートフォンから操作しても、PC の側の表示を変えない。
   - ttyd はハーネスが宣言する道具（`.config/mise/conf.d/harness-tools.toml`）に入れない。`--web` を指定したときに、ハーネスが決めたバージョン（コードの定数。`aqua:tsl0922/ttyd` の 1.7.7）が入っているかを `mise where` で見て、入っていなければ `mise install` で入れる。mise の設定ファイル（ユーザのグローバルの設定・リポジトリの `.config/mise.toml` と `.config/mise/conf.d/`）は書かず、書くのは mise のインストールの置き場だけ。mise が無ければ入れ方を出して止める。
   - ttyd の起動の行は、`env -u TMUX -u TMUX_PANE <ttyd のフルパス> -i 127.0.0.1 -p <port> -W -O tmux [-L/-S …] attach-session -f ignore-size -t =<セッション名>`。`-W` はブラウザからの入力を許す。`-O` は別の origin からの WebSocket を拒否する。資格情報（`-c`）と URL の引数（`-a`）は渡さない（資格情報はコマンドラインに載ると `ps` に見える。`-a` は URL の文字をコマンドへ渡す）。`env -u TMUX` は、window が tmux のペインの中で動くので `TMUX` が設定されていて、入れ子の attach を tmux が拒否するため。起動係の `-L` / `-S` は中の `tmux` にも渡し、同じサーバに attach させる。

@@ -316,7 +316,7 @@ Organizer の clone のルートで `harness start` を打つと、雛形のま�
   （在れば足さない）。window を閉じる・セッションを終わらせると、ttyd も終わる。
   - ttyd は loopback の `127.0.0.1` だけで待ち受け、ブラウザからの入力を許し、別の origin からの WebSocket を拒否する。資格情報も URL の引数も使わない。
     ブラウザから attach したクライアントは window の大きさに関与しない（スマートフォンから操作しても、PC の側の表示を変えない）。別の端末から開く経路
-    （`tailscale serve`）はハーネスが設定しない。マシン全体の設定で、手順は agents-harness の README.ja.md の「ブラウザから tmux のセッションを操作する」にある。
+    （`tailscale serve`）はハーネスが設定しない。マシン全体の設定で、手順は agents-harness の docs/dashboard.md の「ブラウザから tmux のセッションを操作する」にある。
   - port は `[launch]` の `web_port`（既定 7681）。複数のリポジトリで `--web` を使うときは、リポジトリごとに変える。port を別のプロセスが使っていれば、
     理由を出して止まり、そのプロセスには触らない。
   - ttyd は、ハーネスが宣言する道具（`.config/mise/conf.d/harness-tools.toml`）には入れない。`--web` を指定したときに、ハーネスが決めたバージョンが入っているかを見て、
