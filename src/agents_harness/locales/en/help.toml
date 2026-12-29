@@ -514,7 +514,7 @@ Exit codes:
 For details, see {ref:src/agents_harness/skills/doc-link-audit/SKILL.md#文書間リンクの意味監査}.'''
 
 [coverage.help]
-source = "68661f7b0c82"
+source = "b55040f3ebc6"
 text = '''
 Measures the test coverage of the languages in the repository, and ends with exit code 1 if the tests do not cover enough of the lines the commit changes.
 
@@ -526,7 +526,7 @@ What is judged:
 - With fewer counted lines than `[coverage] min_lines` (10 by default), nothing is judged.
 - The share of the whole is printed for reference. No earlier value is stored.
 - How each language is measured is defined by the language guard table ({ref:src/agents_harness/docs/code-checks.md#テストのカバレッジ}). In a repository without the language, nothing is printed.
-- Without the tools (cargo-llvm-cov and llvm-tools), nothing is measured, and the command that installs them is printed.
+- Without the tools (cargo-llvm-cov and llvm-tools), nothing is measured, and the command that installs them is printed. No test is run either, and with `--always` the line says so.
 
 Options:
     --always          measure also when no line changed (when this command also serves as the test run)

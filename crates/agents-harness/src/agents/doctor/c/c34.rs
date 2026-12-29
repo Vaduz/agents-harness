@@ -1,14 +1,20 @@
 //! C34: the test coverage guard (`harness coverage`).
+//!
+//! - `step` — finding a `coverage` step that stands for the tests and lacks `--always`. It is a note, not a condition: doctor
+//!   cannot know whether something else runs the tests.
+
+mod step;
 
 use std::path::Path;
 
 use crate::agents::doctor::common::cell::timed_out_cell_after;
 use crate::agents::doctor::common::draft::Draft;
-use crate::agents::doctor::common::root;
+use crate::agents::doctor::common::{is_harness, root};
 use crate::agents::doctor::conditions::conds::{Conds, Outcome};
 use crate::agents::doctor::conditions::decl::{CellOf, Decl, Exc, Per, Reach};
 use crate::agents::doctor::row::{Origin, Row};
 use crate::agents::doctor::words::{list, notes};
+use crate::config::value::Value;
 use crate::coverage::{measure, scope};
 use crate::i18n::Lang;
 use crate::languages::tools::{Answer, ask_version};
@@ -20,6 +26,7 @@ use super::language_tools::{
     self, Seen, Stop, has_language_installed, has_language_invocation, language_tools, language_works, no_language,
     put_languages, stopped_row,
 };
+use super::pre_commit::{PreCommitSettings, pre_commit_settings};
 use super::tools::{
     HARNESS_TOOLS_REL, INSTALL_LAUNCHABLE, TOOL_DECLARED, declared_tools, put_install_launchable, undeclared_problem,
 };
@@ -254,6 +261,17 @@ fn put_language_conditions(conds: &mut Conds, per_language: &[(&str, String, Opt
     put_languages(conds, &LANGUAGE_TOOLS, &LANGUAGE_WORKS, &seen)
 }
 
+/// The note for a derived repository whose checks before a commit run `coverage` without `--always` and nothing else that
+/// runs the tests. The harness repository, and a clone that does not run the steps, have none.
+fn step_note(harness: bool, enabled: bool, steps: &[Value]) -> Option<String> {
+    (!harness && enabled && step::lacks_always(steps)).then(|| {
+        msg!(
+            "doctor.c34.no_always",
+            "[git.pre_commit] steps の coverage の step に --always が無いので、.rs の行を足さない commit と CI ではテストを実行しない。この step がテストの実行を兼ねるなら、コマンドに --always を足す。ほかの step がテストを実行するなら、何もしなくてよい"
+        )
+    })
+}
+
 /// C34: which languages' coverage is measured here, whether their tools exist, and whether the measuring tool starts.
 /// Written as a defect when the settings are broken, `missing` for the installed cell when a tool is not installed
 /// (with the install command: the machine is not to blame, so it does not fail a commit), and `skipped` when no
@@ -349,6 +367,8 @@ pub fn check_c34() -> Vec<Row> {
             install = hints.join(" && ")
         ));
     }
+    let PreCommitSettings { enabled, steps, .. } = pre_commit_settings();
+    draft.notes.extend(step_note(is_harness(), enabled, &steps));
     let all_cut_off = put_language_conditions(&mut draft.conds, &per_language);
     if all_cut_off {
         timed_out_cell_after(&mut draft.evidence, "invocation", &cut_off.join(", "), PROBE_TIMEOUT);
@@ -373,6 +393,20 @@ mod tests {
         assert!(config_problems(&declared(), &[], Some(80), Some(10)).is_empty());
         assert!(config_problems(&declared(), &["^gen/".to_string()], Some(0), Some(0)).is_empty());
         assert!(config_problems(&declared(), &[], Some(100), Some(10)).is_empty());
+    }
+
+    /// The note is for a derived repository that runs its steps. Its absence in a repository without the language comes
+    /// from the row stopping before it (`stop_reason`), and the cases of the steps are in `step`.
+    #[test]
+    fn the_note_on_the_step_is_for_a_derived_repository_that_runs_its_steps() {
+        let bare = [Value::Table(vec![(
+            "cmd".to_string(),
+            Value::Str("harness coverage".to_string()),
+        )])];
+        assert!(step_note(false, true, &bare).is_some_and(|note| note.contains("--always")));
+        assert_eq!(step_note(true, true, &bare), None);
+        assert_eq!(step_note(false, false, &bare), None);
+        assert_eq!(step_note(false, true, &[]), None);
     }
 
     // The reason for not looking up the tools is the item's own: coverage switched off, or no marker of a language tracked. What the

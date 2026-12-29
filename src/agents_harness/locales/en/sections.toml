@@ -682,8 +682,8 @@ en_hash = "6534f14a67e2"
 file = "src/agents_harness/docs/languages.md"
 ja = "ツールが無いマシン"
 en = "machines-without-the-tools"
-ja_hash = "eba800e7ba0c"
-en_hash = "ce18780eeb27"
+ja_hash = "a8fdc6e0f222"
+en_hash = "8386618db9ec"
 
 [[section]]
 file = "src/agents_harness/docs/languages.md"
@@ -1452,8 +1452,8 @@ en_hash = "83e35de23271"
 file = "src/agents_harness/template/docs/harness/overview.md.seed"
 ja = "commit-前と-ci-で回るもの"
 en = "what-runs-before-a-commit-and-in-ci"
-ja_hash = "ce69b694821a"
-en_hash = "320ed510e1c7"
+ja_hash = "71dea91c8424"
+en_hash = "b1d693273825"
 
 [[section]]
 file = "src/agents_harness/template/docs/harness/overview.md.seed"
@@ -2005,8 +2005,8 @@ en_hash = "d1bb0d1b7d36"
 file = "src/agents_harness/docs/code-checks.md"
 ja = "テストのカバレッジ"
 en = "test-coverage"
-ja_hash = "a77ee3f25914"
-en_hash = "cd910c475ba9"
+ja_hash = "643ab526cb90"
+en_hash = "d6c9c1e03a72"
 
 [[section]]
 file = "src/agents_harness/docs/code-checks.md"

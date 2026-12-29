@@ -693,3 +693,28 @@ TypeScript の検査器（exports・cycles・mocks・deps）を bun で起動す
 - 決定: `--next-dirs` と `--pages-functions-dir` の既定は空にする。渡さなければ、名前だけで決まるフレームワークの規約（`generateStaticParams`・`onRequestGet` など）は適用しない。
 - 理由と却下した案: ディレクトリ名はリポジトリごとに違う。却下した案は、固定の名前を既定に持つ形（上の症状）。
 - 出どころ: 決めた日と人の記録は残っていない。2026-12-30 に、Worker が `src/agents_harness/README.md` から移した。
+
+# steps の例の coverage は --always を付け、テストの実行を兼ねる
+
+- 症状（実測）: 配る `[git.pre_commit] steps` の例は `bootstrap coverage` で、測定がテストの実行を兼ねるので別のテストの工程は置かない、と書いていた。
+  `--always` が無いと、`git diff --cached` が `.rs` の行を足さないとき、`harness coverage` は何も起動せずに 0 で終わる。唯一のテストが落ちる crate
+  （build 8c88b35、cargo 1.101.0、cargo-llvm-cov 0.9.1、WSL2、2026-12-30）で、何も stage していない tree（`CI=true`）・`Cargo.toml` だけの commit・
+  行を削るだけの commit・テストが読むファイルだけの commit が、すべて通った。出る行は `· ` で始まるので runner は出さない。
+- 決定: 例を `coverage --always` にする。道具が無いときは 0 で終わるまま、`--always` を付けた実行の行は、テストも実行していないことを言う。
+  `[coverage] enabled = false` の工程はテストを実行しない（文書に書く）。C34 は、派生リポジトリの steps に `--always` の無い `coverage` の工程があり、
+  `cargo test` か `cargo nextest`（`--no-run` を除く）を実行する工程が無いとき、注を出す。状態と終了コードは変えない。
+- 実測（同じ条件）: 上の 4 つの場合は、どれも落ちた（終了コード 1）。テストが通る場合はどれも 0。`.yml` だけの commit は 0.2 秒から 2.8 秒になった
+  （測定を 1 回回す。測る前に古い実行ファイルを消すので、link もし直す）。このリポジトリの測定 1 回は 124〜135 秒（上の「check --harness は、
+  計測の道具が在る clone では、Rust のテストの 9 工程を計測つきの 1 工程に置き換える」）。文書だけの commit は、どの形も変わらない
+  （工程に `docs_only` が無い）。`.md`・`.txt` のファイルをテストが読む場合は、その commit では省かれ、CI が検出する。
+- 理由と却下した案:
+  - `coverage` が測る条件を広げる案（削った行と `Cargo.toml`・`Cargo.lock` でも測り、何も stage していなければ測る。shell の代わりの script で実測）:
+    テストが読むファイルだけの commit が通る。結果を変えうるファイルは名前で列挙できない。利点は、既存のリポジトリがバージョンアップだけで直ること。
+  - `coverage` は変えず、`cargo test` の工程を足す案: `.rs` の行を足す commit でテストが 2 回、別の build の置き場で回る。例は Rust の無いリポジトリにも
+    届くので、工程に `[ ! -f Cargo.toml ] ||` が要る。利点は、道具が無いマシンでもテストが回ること。
+  - `coverage` の既定を変えて、stage したものが文書だけのとき以外は常に測る案: 誰も選んでいないのに既存の commit の費用が変わり、テストの工程を持つ
+    リポジトリは 2 回回る。
+  - 道具が無いときに `--always` が `cargo test` に切り替える案: 道具が無ければ 1 行出して通すという約束（→ src/agents_harness/docs/languages.md の
+    「ツールが無いマシン」）と食い違い、同じコマンドがマシンによって違うものを起動する。step で失敗にしたい CI は `--strict` がある。
+  - C34 を `partial` にする案: 別の工程（`make test` など）がテストを実行しているかは doctor には分からず、バージョンアップの後の CI が赤くなる。
+- 出どころ: 2026-12-30。Worker が比べ、Organizer が選んだ。

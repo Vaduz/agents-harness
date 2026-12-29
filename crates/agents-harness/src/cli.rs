@@ -878,7 +878,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         // - With fewer counted lines than `[coverage] min_lines` (10 by default), nothing is judged.
         // - The share of the whole is printed for reference. No earlier value is stored.
         // - How each language is measured is defined by the language guard table (src/agents_harness/docs/code-checks.md#テストのカバレッジ). In a repository without the language, nothing is printed.
-        // - Without the tools (cargo-llvm-cov and llvm-tools), nothing is measured, and the command that installs them is printed.
+        // - Without the tools (cargo-llvm-cov and llvm-tools), nothing is measured, and the command that installs them is printed. No test is run either, and with `--always` the line says so.
         //
         // Options:
         //     --always          measure also when no line changed (when this command also serves as the test run)

@@ -182,7 +182,7 @@ The treatment by path is as follows.
   [Blocking and advisory hooks](./hooks.md#only-the-pretooluse-guard-blocks)).
 - `lint` before a commit: a linter whose tool is missing is not run, and it ends with exit code 0.
 - `coverage` before a commit: it prints in one line that nothing was measured, with the command to install, and ends
-  with exit code 0. With `--strict` it fails.
+  with exit code 0. With `--always`, the same line says that no test was run either. With `--strict` it fails.
 - `size` before a commit: it prints in one line what was not measured, and ends with exit code 0 (→
   [Code checks / Code size](./code-checks.md#code-size)).
 - `exports`, `cycles`, `mocks` and `deps`: these are exceptions and fail. `exports`, `cycles` and `mocks` end with exit

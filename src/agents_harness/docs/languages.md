@@ -160,7 +160,8 @@ actionlint は、PATH に shellcheck が無いと、workflow の `run:` の内�
 - フック: Stop のフックは、ツールが無いことを 1 行返すだけで止めない。止める判定を持つのは PreToolUse の guard だけである（→
   [止めるフックと止めないフック](./hooks.md#操作を止めるフックは-pretooluse-の-guard-だけ)）。
 - commit 前の `lint`: ツールが無い linter は実行せず、終了コード 0 で終わる。
-- commit 前の `coverage`: 測っていないことと、インストールするコマンドを 1 行出力して、終了コード 0 で終わる。`--strict` を付けると失敗する。
+- commit 前の `coverage`: 測っていないことと、インストールするコマンドを 1 行出力して、終了コード 0 で終わる。`--always` を付けていれば、
+  テストも実行していないことを同じ行で出力する。`--strict` を付けると失敗する。
 - commit 前の `size`: 測っていないものを 1 行出力して、終了コード 0 で終わる（→
   [コードのチェック / コードの大きさ](./code-checks.md#コードの大きさ)）。
 - `exports`・`cycles`・`mocks`・`deps`: これらは例外で、失敗にする。`exports`・`cycles`・`mocks` は bun か typescript が無いと、`deps` は

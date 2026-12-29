@@ -57,6 +57,23 @@ pub(super) fn pre_commit_settings() -> PreCommitSettings {
     }
 }
 
+/// The commands of the steps that are table rows (`cmd`); a row without a text `cmd` has none.
+pub(super) fn step_commands(steps: &[Value]) -> Vec<String> {
+    steps
+        .iter()
+        .filter_map(|step| match step {
+            Value::Table(pairs) => pairs
+                .iter()
+                .find(|(key, _)| key == "cmd")
+                .and_then(|(_, cmd)| match cmd {
+                    Value::Str(text) => Some(text.clone()),
+                    _ => None,
+                }),
+            _ => None,
+        })
+        .collect()
+}
+
 /// The row of an item (C12, C13) for the case where `[git.pre_commit] enabled = false` turns the checks before commit off
 /// (`disabled`, with the reason in evidence).
 pub(super) fn disabled_row(id: &str, origin: Origin) -> Vec<Row> {

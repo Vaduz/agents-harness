@@ -1266,8 +1266,8 @@ en_hash = "2765dcea885a"
 file = "docs/doctor.md"
 ja = "c34-テストのカバレッジ"
 en = "c34-test-coverage"
-ja_hash = "5e3c196ae540"
-en_hash = "86793bdac749"
+ja_hash = "d451942e8691"
+en_hash = "54b850934bbf"
 
 [[section]]
 file = "docs/doctor.md"

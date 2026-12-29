@@ -8034,6 +8034,10 @@ text = "{language}: no changed {extensions} file, so the coverage is not measure
 source = "79d9484d6009"
 text = "{language}: {names} is missing, so the coverage is not measured. Install: {install}"
 
+[coverage.tool_missing_no_tests]
+source = "5c4d816df7c2"
+text = "{language}: {names} is missing, so the coverage is not measured and no test was run. Install: {install}"
+
 [coverage.stale_removed]
 source = "dd6fcadc57e9"
 text = "{language}: removed the executables of older builds ({files} files, so that the report holds no old lines)"
@@ -8121,6 +8125,10 @@ text = "git tracks no marker file of a language whose coverage is measured (Carg
 [doctor.c34.missing_tools]
 source = "e4faffbe8e95"
 text = "the tools needed to measure coverage are not installed. Install them: {install}"
+
+[doctor.c34.no_always]
+source = "da1bdbcf3f75"
+text = "the coverage step of [git.pre_commit] steps has no --always, so no test runs for a commit that adds no .rs line, or in CI. If this step stands for the tests, add --always to its command. If another step runs the tests, there is nothing to do"
 
 [doctor.c35.disabled]
 source = "0182d30439ac"
