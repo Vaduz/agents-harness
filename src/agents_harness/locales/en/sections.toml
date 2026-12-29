@@ -1228,22 +1228,22 @@ en_hash = "a43459c4bfb9"
 file = "src/agents_harness/template/.agents/skills/doc-maintenance/SKILL.md.seed"
 ja = "ドキュメントの手入れ"
 en = "maintaining-documents"
-ja_hash = "762490ff4413"
-en_hash = "f24c3bca39a7"
+ja_hash = "dc454cbca99c"
+en_hash = "fc5756184b78"
 
 [[section]]
 file = "src/agents_harness/template/.agents/skills/doc-maintenance/SKILL.md.seed"
 ja = "使ってよい記法"
 en = "markup-that-may-be-used"
-ja_hash = "6ff46251c27d"
-en_hash = "a08a21750eb7"
+ja_hash = "dfcdfb66c044"
+en_hash = "54f3cea33b80"
 
 [[section]]
 file = "src/agents_harness/template/.agents/skills/doc-maintenance/SKILL.md.seed"
 ja = "文書を書くとき直すとき"
 en = "when-writing-or-fixing-a-document"
-ja_hash = "01f764228a9a"
-en_hash = "f7a40eb89512"
+ja_hash = "b82301a36daa"
+en_hash = "cdf422b47ddf"
 
 [[section]]
 file = "src/agents_harness/template/.agents/skills/doc-maintenance/SKILL.md.seed"
@@ -1284,8 +1284,8 @@ en_hash = "c32f1682da28"
 file = "src/agents_harness/template/.agents/skills/doc-maintenance/SKILL.md.seed"
 ja = "adr"
 en = "adr"
-ja_hash = "fd5b4f3264b8"
-en_hash = "9dde07bf8dd8"
+ja_hash = "184b0716ceb7"
+en_hash = "a6884a8efc43"
 
 [[section]]
 file = "src/agents_harness/template/.agents/skills/fix-issue/SKILL.md.seed"
@@ -1709,10 +1709,10 @@ en_hash = "843c90d34143"
 
 [[section]]
 file = "src/agents_harness/template/.agents/skills/function-extraction/SKILL.md.seed"
-ja = "やらないこと"
-en = "what-not-to-do"
-ja_hash = "58ca05046fed"
-en_hash = "062d61d27223"
+ja = "分割の範囲"
+en = "scope-of-a-split"
+ja_hash = "a48ff76d918f"
+en_hash = "1b8e4efc411f"
 
 [[section]]
 file = "src/agents_harness/template/.agents/skills/function-extraction/SKILL.md.seed"

@@ -5,8 +5,8 @@ description: Read when writing, fixing, or creating a document (.md), when renam
 
 # Maintaining documents
 
-The readers are agents. This skill gives the procedure for each occasion of working with documents. The forms and the
-reasons for them are in
+The readers are agents. This skill gives the procedure for each occasion of working with documents. The detailed rules
+and the reasons for them are in
 [Writing documents](../../harness/docs/documentation.md#writing-documents).
 
 # Markup that may be used
@@ -23,6 +23,9 @@ links.
 - Arrows (`→`) may be used.
 - When a symbol itself is the content, such as a glyph shown in a UI or the output of a log, put it in inline code.
 - Add a symbol that is part of the content of prose, such as a unit symbol, to `[docs] markup_allow_symbols`.
+- The limits of this section do not apply to the documents for people that are listed in `[docs.markup_exempt]` and
+  `[docs.markup_exempt_dirs]` (→
+  [Writing documents / Allowed markup](../../harness/docs/documentation.md#allowed-markup)).
 
 # When writing or fixing a document
 
@@ -43,7 +46,7 @@ links.
    feature.
 9. Fix an existing document that contradicts what you wrote in the same change (→
    [Writing documents / Fix existing documents that contradict newly written text in the same change](../../harness/docs/documentation.md#fix-existing-documents-that-contradict-newly-written-text-in-the-same-change)).
-10. Before writing any of the following, read its rule. A mistake in these is easy to miss.
+10. Before writing any of the following, read its rule. Each of these has its own way of writing.
     - The behavior of an external tool (→
       [Writing documents / State the measurement conditions of external tools](../../harness/docs/documentation.md#state-the-measurement-conditions-of-external-tools))
     - An Issue number (→
@@ -123,7 +126,7 @@ Choose where to record a decision as follows.
   records, and write a large decision as an ADR.
 - In a repository that has only `docs/adr/`, write the decision as an ADR.
 
-Do not decide an ADR number by looking at the directory. Another session running at the same time takes the same
+Do not decide an ADR number by looking at the directory. Another session running at the same time may take the same
 number.
 
 1. Run `git fetch`.

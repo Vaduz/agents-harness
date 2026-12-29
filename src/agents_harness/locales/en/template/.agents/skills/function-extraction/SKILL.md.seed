@@ -34,7 +34,7 @@ Do not widen the type of an extracted prop to `string` or `Record<string, unknow
 - If the original is a union type, write the actual type, such as `ReturnType<typeof pickView>`.
 - With a widened type, the code breaks in a way that stays unnoticed until the type check of the build.
 
-# What not to do
+# Scope of a split
 
 - Do not split in a way that adds boundaries. This covers splitting into small pieces across files, adding
   abstraction layers, and splits that increase the passing of arguments.
