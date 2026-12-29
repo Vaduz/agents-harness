@@ -124,6 +124,8 @@ tag と Release と資産は release に置く。固定と導入の今の形の�
   commit するので当面はそのままにした。
 - 出どころ: 2026-09-30。ユーザの決定。Organizer の判断（最新の解き方・汚れの判定）と検収。
 - 後の決定（2026-12-07）で、PR の形ではこの形を改めた（→ [PR の形ではセッションの開始時に自動ではバージョンアップせず、Organizer が PR で取り込む](#pr-の形ではセッションの開始時に自動ではバージョンアップせずorganizer-が-pr-で取り込む)）。
+- 追補（同じマシンの複数の clone）: mise の導入は mise の置き場の錠に任せるが、github backend では測っていない。各 clone が作る同じ中身の commit は、先に main に入ったものと重なれば rebase が落とす。git 2.43.0 で、2 つの clone に同じ 1 行の変更の commit を作者を変えて作り、片方を push してからもう片方で rebase すると、「skipped cherry-picks」の案内が出た。
+  `git merge --ff-only` と `git pull --ff-only` は、履歴が分かれているので止まる。
 
 # mise に置き場が在るときは mise install を呼ばない
 
@@ -315,6 +317,11 @@ tag と Release と資産は release に置く。固定と導入の今の形の�
   停止した時点で書き換えが停止する方がよい。config.lock は、SIGTERM なら git が自分で消し、SIGKILL に至るのは猶予の中で終わらない
   ときだけで、数ミリ秒の `git config` の間に当たる見込みが小さいため、片付けを足さない。記録に残す形は候補として残した。
 - 出どころ: 2026-10-04。Worker の案（実測を含む）を Organizer が承認した。
+- 追補（mise install を途中で停止した置き場の実測の内訳。mise 2026.8.10、mise の置き場を overlay で覆った）: mise は SIGTERM を扱わない。残るのは、cache の `<道具>/<バージョン>/incomplete`、data の downloads の `.<取得するファイル>.mise-part` と `.<取得するファイル>.mise-part.json`、空の installs の `<バージョン>` のディレクトリ。
+  印は取得の前に作られ、展開で実行ファイルが最後の大きさになった後に消える。印がある間、`mise where` は not installed を返すので、`pin::mise::ensure_installed` は途中までの置き場を「入っている」とみなさず、mise install で入れ直す。入れ直しは印と取得途中のファイルを消す。
+  子だけを停止すると孫が残ることは、判定表の sh の孫で確認した。
+- 追補（lock と知らせ）: 渡し直した sync は `git config core.hooksPath` で `.git/config.lock` を取る。SIGTERM で git がその lock を消すことは、commit の index.lock で測った git の lockfile の仕組みからの推定で、config.lock そのものは測っていない。
+  知らせは `sync --to が <秒数> 秒（上限）で終わらなかった` とし、停止する前の最後の出力と、停止した範囲を添える。
 
 # bootstrap の install も harness へ渡す
 
@@ -388,6 +395,23 @@ tag と Release と資産は release に置く。固定と導入の今の形の�
   固定にする・入れておく）は、各派生リポジトリの Organizer に伝える。残した課題: sed を GNU sed でしか確認していない。doctor が
   使う `mise bin-paths` は toolset 全体を解く。
 - 出どころ: 2026-10-04。Worker の調査と案を Organizer が承認した。
+- 追補（v1.2.0 から。Organizer の判断、2026-10-04）: harness の側も同じ形にした。session-start の hook（timeout 15 秒）も同じ遅れを持つため。`pin::mise::where_place` と `pin::mise::install` を使うのは、session-start の固定したバージョンの知らせ・version・install・doctor の T13 の系統である。
+  読む値は `pin::files::read_version` の答え（表と配列の形も読む。同じバージョンに解かれる）で、空か、空白・引用符・バックスラッシュを含む値ならバージョンを付けない。bootstrap と同じバージョンを見るので、プロジェクトの設定が別のバージョンを書いた clone でも、`install` が入れるバージョンと bootstrap が起動するバージョンが分かれない。
+  判定表は `crates/agents-harness/tests/lib_pin.rs`（偽の mise の呼ばれ方と、外への要求を数えるだけのプロキシ）と `crates/agents-harness/tests/bootstrap.rs`（偽の mise の組でバージョンの付け方と読めない形、本物の mise の組で外へ出ないこと）。
+  bootstrap の sed が読むのは 1 行の形だけで、表・配列の別の書き形ならバージョンを付けない。mise は `@v1.1.0` も `@1.1.0` も、v を外した名前の置き場に結び付ける。prerelease のバージョンは、conf.d の値と同じく結び付かない。
+  プロジェクトの `.config/mise.toml` が別のバージョンを書いた clone で、バージョンなしの where がそのバージョンを返すのは、harness-tools.toml の注釈にある優先の順によるもので、この決定では測っていない。
+- 追補（打ち切られたときの mise、未実測）: Claude Code 2.1.289 の実行ファイルに同梱のコードでは、timeout の SIGTERM は ps で数えた子孫とプロセスグループに送られる。bootstrap は自分のグループを作らないので、`$(where)` の mise も止められる。実際に打ち切らせての確認はしていない（Organizer の判断）。
+- 追補（実測、2026-10-04、WSL2・32 コア。Worker の調査。mise 2026.8.10・2026.9.17・2026.10.0、mise の置き場を環境変数で scratch に向けた）:
+  - ある派生リポジトリの `.config/mise.toml`（conda backend の道具 4 本を latest で持ち、ほかに jq・node lts・npm の道具・uv・llama.cpp など）を輸出元のリポジトリの clone に足し、プロジェクトの道具が入っていない clone で、bootstrap 越しの guard（20 回の中央値）は 163・205・190 ms（mise の 3 バージョンの順）。
+    毎回の遅れは conda backend の道具で、入っていないものが 1 つでもあると、`mise where` のたびに conda.anaconda.org へ 2 接続して確認し直す（cache が温まっていても同じ）。conda を除いた 12 本の clone は 15.8 ms。完全な固定の conda の道具は接続 0。入っている道具は latest でも外へ出ず、全部入っている clone の guard は 16〜18 ms。
+  - 実際のネットワークで、同じ clone の guard 10 回に 30.1 秒・20.2 秒・7.6〜7.8 秒（3 回）・3.4 秒が出た。conda の HTTP は `mise where` の 3 秒の打ち切りに従わない。cache が空の初回は 4.6〜7.3 秒。
+  - `MISE_USE_VERSIONS_HOST` の true と false で、接続先も回数も同じだった（mise-versions.jdx.dev への接続は 0）。
+  - `mise where github:Vaduz/agents-harness@1.1.0`（`@v1.1.0` も同じ）は、conda の 4 本の clone でも 9.2 ms・接続 0。
+- 追補（実測、2026-10-04、mise 2026.8.10。外への要求は、接続を記録してすぐ閉じるローカルのプロキシか閉じた port で止め、マシンの外へは出していない）:
+  - 上と同じ形の clone（輸出元のリポジトリ 561adee の clone に同じ `.config/mise.toml`。ハーネスと harness-tools の道具だけが入っている）で、guard の 20 回の中央値は、バージョンを明示する前の bootstrap が 3027 ms（1 回あたり約 15 接続）、明示した後が 16.1 ms・接続 0。conda の 4 本だけの clone では、22.6 ms（約 6 接続）から 15.8 ms・接続 0。
+    この値は上の症状の 3026.5→15.6 ms と 25.2→16.2 ms と一致しない。上は commit した bootstrap の測定と書かれていて、こちらは別に記録された測定である。どちらが先で、どの差から来たかは分からない。
+  - 置き場 `0.0.0` と、道具の置き場の backend の記録（mise が入れるときに置く .mise.backend.toml）がある閉じた mise で、`@v0.0.0` と `@0.0.0` は、`MISE_OFFLINE` の有無に関わらずその置き場を返した（9〜12 ms・要求 0）。backend の記録の無い置き場には、`@v0.0.0` は結び付かなかった（conf.d の v の付いた値をバージョンなしで解くときと同じ条件）。
+    入っていないバージョンを明示した where は、`releases/tags/<tag>` を 1 回引いて 1 で終わった。置き場 `1.0.0-rc.1` に、`@v1.0.0-rc.1` は結び付かず、`@1.0.0-rc.1` は結び付いた。
 
 # 自動のバージョンアップは origin の固定がこの clone の固定より新しければ上げず、取り込むことを知らせる
 

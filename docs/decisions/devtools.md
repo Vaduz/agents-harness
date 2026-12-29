@@ -58,6 +58,7 @@ build に関する決定を残す。手順の本文は `docs/development.md`・`
   止めるべき操作が通るため。却下した案: hook のたびに build を挟む形。commit 前の検査の頭でだけ build する形（CLI の
   呼び出しの形のほうが、手で打つ check にも効く）。
 - 出どころ: 2026-10-01。Organizer（Worker の案の設計を承認した）。
+- 追補: release の build を起動する案も採らない。build に別に 44 秒かかり、保つ build が 2 つになる。rust の lane は debug の build を使う。
 
 # 判定表と開発用の道具はユーザの mise の state に書かない
 

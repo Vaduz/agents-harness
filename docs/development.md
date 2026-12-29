@@ -175,24 +175,11 @@ bootstrap の開発用の分岐（このリポジトリ）の決定は次のと�
   guard は導入のコマンド（`src/agents_harness/bin/bootstrap install`）と `mise exec -- cargo build` と `cargo build` と
   先頭の `AGENT_GUARD_OK=1` だけを通す。toolchain は rust の lane と同じ mise の宣言（`.config/mise/conf.d/rust-dev.toml`）。
   mise が無いか build が失敗したときの直し方は、`bootstrap install`（build してから core.hooksPath を向ける）。
-  - 根拠（実測 R-10）— 変更の無い cargo build がこの crate では遅く、hook のたびに挟むと guard の timeout の多くを使う。
-    古さの確認（find -newer）は 2 ミリ秒以下で、ソースを 1 つ変えた直後の差分 build を含めても CLI の 1 回は 1 秒台。
-  - 却下した案 — hook のたびに変更の無い cargo build を挟む（実測 R-10 の時間）。release の build を起動する（build に別に 44 秒
-    かかり、保つ build が 2 つになる。rust の lane は debug の build を使う）。
 - 決定 — このリポジトリの中では、人とセッションも bootstrap をパスで呼び、`src/agents_harness/bin/bootstrap <サブコマンド>` を
   打つ（Organizer の判断、2026-09-30）。bootstrap の開発用の分岐が cargo の build した harness を起動する。mise の固定を置かないので、名前だけの `harness` は clone の中でもユーザの
   グローバルのバージョンを起動する（入れていなければ見つからない）。役割文と届ける文書は派生リポジトリの形（`harness`）で書き、
   このリポジトリでの読み替えは
   [複数エージェントで回す / 起動の形](../src/agents_harness/docs/multi-agent.md#起動の形)に書く。
-- 却下した案 — このリポジトリの .config/mise/conf.d/ に開発用の設定を置き、mise の `[env]` の `_.path` で開発用の
-  実行ファイルの置き場を PATH の先頭に足す案。`[env]` を持つ設定は mise の trust が要り、trust していない clone では mise が clone の設定を
-  1 つも読まない。同じ conf.d の harness-tools.toml の道具もユーザの global の道具も PATH に入らず、言語ガードは道具が
-  無ければ黙って通すので、lint の工程が警告なしに飛ぶ。
-  - 実測（2026-09-30。mise 2026.8.10・このマシン（WSL2）・作業ディレクトリの外のスクラッチのディレクトリ）— `[env]` の
-    ファイルと `[tools]` だけのファイルを conf.d に並べると、trust する前は `mise env`・`mise hook-env`・`mise which`・
-    `mise ls --current` が「not trusted」で非 0 になり、`mise hook-env` は PATH を 1 つも足さなかった。`[env]` の
-    ファイルを外すと、`[tools]` だけのファイルは trust なしで読まれた。`mise exec` は、非 TTY で trust されていない設定に
-    当たると、確認なしに trust の記録（ユーザの状態の置き場の trusted-configs）を書いた。
 
 # 公開してはいけない名前の一覧
 
