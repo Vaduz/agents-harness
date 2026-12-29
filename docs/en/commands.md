@@ -1116,7 +1116,7 @@ Exit codes:
     1  a condition above applies, or something failed
     If tmuxp fails, its exit code
 
-For details, see src/agents_harness/locales/en/docs/multi-agent.md#how-sessions-are-started.
+For details, see src/agents_harness/locales/en/docs/sessions.md#starting-the-sessions.
 ```
 
 ### stop
@@ -1155,7 +1155,7 @@ Exit codes:
     1  there is no session, something holds it back, an agent did not end, or tmux failed
     2  wrong arguments
 
-For details, see src/agents_harness/locales/en/docs/multi-agent.md#how-sessions-are-started.
+For details, see src/agents_harness/locales/en/docs/sessions.md#stopping-the-sessions.
 ```
 
 ### restart
@@ -1218,7 +1218,7 @@ Exit codes:
     1  something stops it, or it failed. With --status, there is no matching restart record
     2  wrong arguments
 
-For details, see src/agents_harness/locales/en/docs/multi-agent.md#how-sessions-are-started.
+For details, see src/agents_harness/locales/en/docs/sessions.md#restarting-a-session.
 ```
 
 ### workers
@@ -1276,7 +1276,7 @@ Exit codes:
     1  something stops it, or it failed
     2  wrong arguments
 
-For details, see src/agents_harness/locales/en/docs/multi-agent.md#how-sessions-are-started.
+For details, see src/agents_harness/locales/en/docs/sessions.md#the-number-of-workers.
 ```
 
 ### message

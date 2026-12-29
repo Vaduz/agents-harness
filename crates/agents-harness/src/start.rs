@@ -1,7 +1,7 @@
 //! The launcher that starts the Organizer and the Workers with one command (`harness start`).
 //!
 //! The clone where the command is typed is the Organizer, and the same directory name with a different number (`<name>2` …) is treated as a Worker clone.
-//! If it does not exist, it is prepared from origin before launching (→ src/agents_harness/docs/multi-agent.md#起動の形).
+//! If it does not exist, it is prepared from origin before launching (→ src/agents_harness/docs/sessions.md#セッションの起動).
 //!
 //! Arguments are resolved before clones. Just typing `--help` used to create 4 clones without starting tmux
 //! (measured). `--check` writes not a single byte, and ends after printing the clones to prepare and the panes to start (the same "enumerate
@@ -76,7 +76,7 @@ pub fn description() -> String {
     1  起動しない条件に該当した、または失敗した
     tmuxp が失敗したときは、その終了コード
 
-詳しくは {ref:src/agents_harness/docs/multi-agent.md#起動の形} を参照。"
+詳しくは {ref:src/agents_harness/docs/sessions.md#セッションの起動} を参照。"
     )
 }
 

@@ -104,7 +104,7 @@ pub const ITEMS: &[Item] = &[
                 "TMUX のソケットが、このセッションを起動した tmux サーバに接続できるか"
             )
         },
-        "src/agents_harness/docs/multi-agent.md#起動の形",
+        "src/agents_harness/docs/sessions.md#再起動できないペイン",
     ),
     (
         "T17",
@@ -115,7 +115,7 @@ pub const ITEMS: &[Item] = &[
                 "harness という名前で実行されるのが、この clone の固定したバージョンか"
             )
         },
-        "src/agents_harness/docs/multi-agent.md#起動の形",
+        "src/agents_harness/docs/sessions.md#バージョンアップの後の再起動",
     ),
     (
         "T18",

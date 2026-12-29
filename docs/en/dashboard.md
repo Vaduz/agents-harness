@@ -256,7 +256,7 @@ The following sessions are not restarted, and the reason is shown in the event l
 - The session has no role and has startup flags that a restart would lose.
 - The start command of the pane includes a line that starts `claude` or `codex` (the form `zsh -ic "claude …; exec zsh"`).
 
-Restarting a pane of the last form would run the start command again without the environment variables of the role. The `restart` operation on the screen also refuses such a pane and shows the reason. Change the pane to start with an interactive shell in which you type the start command, and the watch restarts it at its next check (→ [src/agents_harness/locales/en/docs/multi-agent.md / How sessions are started](../../src/agents_harness/locales/en/docs/multi-agent.md#how-sessions-are-started)).
+Restarting a pane of the last form would run the start command again without the environment variables of the role. The `restart` operation on the screen also refuses such a pane and shows the reason. Change the pane to start with an interactive shell in which you type the start command, and the watch restarts it at its next check (→ [src/agents_harness/locales/en/docs/sessions.md / Panes that cannot be restarted](../../src/agents_harness/locales/en/docs/sessions.md#panes-that-cannot-be-restarted)).
 
 ## What a restart changes
 

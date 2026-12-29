@@ -145,7 +145,7 @@ worker_odd_effort = "high"
 worker_even_model = "sonnet"
 worker_even_effort = "medium"
 # The range of the number of Workers. min_workers is the number that start launches and that harness workers remove does not go below. max_workers is the number that harness workers add does not go above.
-# 1 <= min_workers <= max_workers. The Organizer adds and removes Worker panes within this range with harness workers (→ src/agents_harness/docs/multi-agent.md#起動の形).
+# 1 <= min_workers <= max_workers. The Organizer adds and removes Worker panes within this range with harness workers (→ src/agents_harness/docs/sessions.md#worker-の数).
 # min_workers = 2
 # This repository increases up to 8 (the user's instruction, 2026-11-02). One window holds at most 4; from the fifth they go in the next window.
 max_workers = 8

@@ -27,7 +27,7 @@
 # The `watch` window runs not an agent but the dashboard (`harness watch`). It shows this machine's sessions, quota,
 # CLI versions, status and ssh-agent on one screen. Its directory is inherited from the session's (the Organizer's
 # clone), and no arguments are written (the settings of each section are `[watch]`). It starts no agent, so
-# `AGENT_ROLE` is not attached (→ .agents/harness/docs/multi-agent.md#how-sessions-are-started).
+# `AGENT_ROLE` is not attached (→ .agents/harness/docs/sessions.md#the-dashboard-window).
 
 session_name: ${AGENT_REPO_NAME}
 start_directory: ${AGENT_REPO_ROOT}

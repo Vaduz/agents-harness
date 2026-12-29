@@ -307,7 +307,7 @@ shims があるとは限らないためである。hook が実行するコマン
 - CI の workflow（`.github/workflows/harness-checks.yml`）は、設定の `[github] workflows` が false の clone には配布せず、配布済み
   なら次の `sync` が消す。
 - 役割文は、tmux の配置（`.agents/harness/tmuxp.yaml`）がパスで読み、`harness start` が古い clone の判定にも使うので配布する（→
-  [複数エージェントで回す / 起動の形](../src/agents_harness/docs/multi-agent.md#起動の形)・
+  [セッションの起動と管理 / 起動を止める条件](../src/agents_harness/docs/sessions.md#起動を止める条件)・
   [docs/decisions/delivery.md / 役割文はハーネスの置き場の下に届ける](./decisions/delivery.md#役割文はハーネスの置き場の下に届ける)）。
 - .agents/harness/package.fragment.json は、派生リポジトリが自分の package.json にコピーする元である。
   - 内容が変わると `sync` の一覧に出るので、派生リポジトリは自分の package.json を合わせる（→

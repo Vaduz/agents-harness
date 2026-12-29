@@ -161,7 +161,7 @@
 # worker_even_model = ""
 # worker_even_effort = ""
 # The range of the number of Workers. min_workers is the number that start launches and that harness workers remove does not go below. max_workers is the number that harness workers add does not go above.
-# 1 <= min_workers <= max_workers. The Organizer adds and removes Worker panes within this range with harness workers (→ .agents/harness/docs/multi-agent.md#how-sessions-are-started).
+# 1 <= min_workers <= max_workers. The Organizer adds and removes Worker panes within this range with harness workers (→ .agents/harness/docs/sessions.md#the-number-of-workers).
 # min_workers = 2
 # max_workers = 4
 # Untracked files (relative to the root of the clone) copied from the Organizer's clone to the same paths in a Worker's clone when a Worker pane is opened or restarted (start, workers add,

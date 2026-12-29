@@ -1090,7 +1090,7 @@ Organizer と Worker の tmux セッションを 1 コマンドで起動する�
     1  起動しない条件に該当した、または失敗した
     tmuxp が失敗したときは、その終了コード
 
-詳しくは src/agents_harness/docs/multi-agent.md#起動の形 を参照。
+詳しくは src/agents_harness/docs/sessions.md#セッションの起動 を参照。
 ```
 
 ### stop
@@ -1129,7 +1129,7 @@ clone は消さない。共有の Codex の daemon には触れない。会話�
     1  セッションが無い、止める理由がある、終了しないエージェントがある、tmux が失敗した
     2  引数の誤り
 
-詳しくは src/agents_harness/docs/multi-agent.md#起動の形 を参照。
+詳しくは src/agents_harness/docs/sessions.md#セッションの停止 を参照。
 ```
 
 ### restart
@@ -1192,7 +1192,7 @@ Organizer と Worker のペインの claude か codex を再起動する。
     1  止める理由がある、または失敗した。--status では再起動の記録が無いか一致しない
     2  引数の誤り
 
-詳しくは src/agents_harness/docs/multi-agent.md#起動の形 を参照。
+詳しくは src/agents_harness/docs/sessions.md#セッションの再起動 を参照。
 ```
 
 ### workers
@@ -1250,7 +1250,7 @@ set の値:
     1  止める理由がある、または失敗した
     2  引数の誤り
 
-詳しくは src/agents_harness/docs/multi-agent.md#起動の形 を参照。
+詳しくは src/agents_harness/docs/sessions.md#worker-の数 を参照。
 ```
 
 ### message

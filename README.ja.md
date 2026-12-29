@@ -230,7 +230,7 @@ Linux（glibc。WSL2 を含む）と Apple Silicon の macOS で動きます。I
 # 変更されるものと既定のふるまい
 
 - `harness init` は、Claude Code の設定（`.claude/settings.json`）にフックと権限の規則を追加し、自動メモリを無効にします。git の `core.hooksPath` も変更します。ライセンスの無いリポジトリには、権利を許諾しない `LICENSE` を置きます（→ [init 後のファイル構成と役割](./docs/install.md#init-後のファイル構成と役割)）。
-- `harness start` は、Claude をモデル・effort・Remote Control（claude.ai からの操作）の引数つきで起動します。使用量に影響します（→ [起動の形](./src/agents_harness/docs/multi-agent.md#起動の形)）。
+- `harness start` は、Claude をモデル・effort・Remote Control（claude.ai からの操作）の引数つきで起動します。使用量に影響します（→ [役割ごとのフラグ](./src/agents_harness/docs/sessions.md#役割ごとのフラグ)）。
 - `harness start` は、隣のディレクトリに Worker の clone を 2 つ作り、`.env`（git が無視している場合）をコピーします（→ [セッションと commit 前の検査](./src/agents_harness/docs/configuration.md#セッションと-commit-前の検査)）。
 - `harness start` が開くダッシュボードは、使用量を取得するために Claude Code の認証のトークンを `api.anthropic.com` に送ります。ダッシュボードと `harness doctor` は、最新の Release を `api.github.com` から取得するときに、GitHub のトークン（`GITHUB_TOKEN`、無ければ `gh auth token`）を付けます（→ [外へ出る通信](./docs/dashboard.md#外へ出る通信)）。
 - ダッシュボードは、古い `claude` と `codex` を更新し、このリポジトリで古いバージョンのまま 5 分以上アイドルのセッションを再起動します（→ [遅れたセッションの自動の再起動](./docs/dashboard.md#遅れたセッションの自動の再起動)）。

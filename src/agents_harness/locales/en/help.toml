@@ -659,7 +659,7 @@ Exit codes (with a registered command, that command's exit code):
     127  bun or typescript is missing'''
 
 [restart.help]
-source = "219f6528c8ab"
+source = "83a780c9a37b"
 text = '''
 Restarts claude or codex in the pane of an Organizer or a Worker.
 
@@ -716,10 +716,10 @@ Exit codes:
     1  something stops it, or it failed. With --status, there is no matching restart record
     2  wrong arguments
 
-For details, see {ref:src/agents_harness/docs/multi-agent.md#起動の形}.'''
+For details, see {ref:src/agents_harness/docs/sessions.md#セッションの再起動}.'''
 
 [start.help]
-source = "6d5cafbe2b65"
+source = "9ef935b85bcb"
 text = '''
 Starts the tmux session of the Organizer and the Workers with one command.
 
@@ -759,7 +759,7 @@ Exit codes:
     1  a condition above applies, or something failed
     If tmuxp fails, its exit code
 
-For details, see {ref:src/agents_harness/docs/multi-agent.md#起動の形}.'''
+For details, see {ref:src/agents_harness/docs/sessions.md#セッションの起動}.'''
 
 [sync.help]
 source = "24a8641dcf22"
@@ -1071,7 +1071,7 @@ Exit codes:
 For details, see "dashboard (harness watch)" of docs/en/dashboard.md in the harness repository.'''
 
 [workers.help]
-source = "944ed1a05cb7"
+source = "36b1c672e676"
 text = '''
 Adds, removes and reopens Worker panes, and changes the model and effort of a running Worker.
 
@@ -1123,7 +1123,7 @@ Exit codes:
     1  something stops it, or it failed
     2  wrong arguments
 
-For details, see {ref:src/agents_harness/docs/multi-agent.md#起動の形}.'''
+For details, see {ref:src/agents_harness/docs/sessions.md#worker-の数}.'''
 
 [configure.help]
 source = "7335bd142fa2"
@@ -1157,7 +1157,7 @@ Exit codes:
 For the details, see {ref:src/agents_harness/docs/configuration.md#設定は-1-ファイル}.'''
 
 [stop.help]
-source = "b6b0482c72ae"
+source = "d917b22c3f45"
 text = '''
 Ends the agents of the repository's tmux session, then closes the session. The reverse of `harness start`.
 
@@ -1190,7 +1190,7 @@ Exit codes:
     1  there is no session, something holds it back, an agent did not end, or tmux failed
     2  wrong arguments
 
-For details, see {ref:src/agents_harness/docs/multi-agent.md#起動の形}.'''
+For details, see {ref:src/agents_harness/docs/sessions.md#セッションの停止}.'''
 
 [tasks.help]
 source = "a811510eb787"

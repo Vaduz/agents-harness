@@ -28,7 +28,7 @@ src/agents_harness/bin/bootstrap <サブコマンド>
 - 名前だけの `harness` は使わない。このリポジトリには mise のバージョンの固定が無いので、ユーザがグローバルに入れたバージョンが起動する。入れていなければ
   見つからない。
 - 役割文と配布する文書は、派生リポジトリの形（`harness`）で書く。このリポジトリでの読み替えは
-  [複数エージェントで回す / 起動の形](../src/agents_harness/docs/multi-agent.md#起動の形)にある。
+  [セッションの起動と管理](../src/agents_harness/docs/sessions.md#セッションの起動と管理)にある。
 - 決定は
   [docs/decisions/architecture.md / ハーネスのリポジトリでは bootstrap の開発用の分岐を打つ（mise の env で PATH に足す案は採らない）](./decisions/architecture.md#ハーネスのリポジトリでは-bootstrap-の開発用の分岐を打つmise-の-env-で-path-に足す案は採らない)。
 
@@ -336,6 +336,9 @@ src/agents_harness/bin/bootstrap template-ledger --check
 
 マニフェストの更新の忘れと食い違いは、`check --harness` の `docs` の lane の `template-ledger` のステップと、`rust` の lane のテスト（実際のマニフェストを読む
 テーブルテスト）が止める。seed の訳がある言語では、`template-ledger --check` はその言語の clone で、seed のリンクと目次の網羅も確認する。
+
+- 役割文には役割で変わることだけを書く。どちらのセッションでも同じ規則は `AGENTS.md` の側にある
+  （書くと同じ規則が 2 か所に載る）。
 
 # workflow の action の SHA を上げる
 

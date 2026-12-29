@@ -1,7 +1,7 @@
 //! The Worker clones and the role prompt: which clones there are, preparing the missing ones from origin, and stopping when a clone lacks the role prompt.
 //!
 //! The clone where the command is typed is the Organizer, and the same directory name with a different number (`<name>2` …) is treated as a Worker clone. If it does not exist,
-//! it is prepared from origin before launching (→ src/agents_harness/docs/multi-agent.md#起動の形). The location of the role prompt (`launch::role_rel`) and the preparing itself (`clone_prepare`) are read by more than `start`, so they are not here.
+//! it is prepared from origin before launching (→ src/agents_harness/docs/sessions.md#clone-の準備). The location of the role prompt (`launch::role_rel`) and the preparing itself (`clone_prepare`) are read by more than `start`, so they are not here.
 //!
 //! If any clone lacks the role prompt, tmux is not started. Existing clones are not touched, so if their HEAD is old, a Worker has no
 //! role prompt, `$(cat …)` in the layout stays empty at launch, and a Worker without a role prompt comes up (measured). A one-line warning is

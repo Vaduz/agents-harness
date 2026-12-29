@@ -24,7 +24,7 @@
     持ち、見出し単位でここを指す（→ [AGENTS.md は目次だけを持つ](./documentation.md#agentsmd-は目次だけを持つ)）。
   - `src/agents_harness/skills/` — 発動条件つきの手順書（→ [skill の置き方](#skill-の置き方)）。
   - `src/agents_harness/prompts/` — 起動時に system prompt へ足して使う役割文。複数のエージェントで
-    回すときの Organizer と Worker の分が在る（→ [複数エージェントで回す / 起動の形](./multi-agent.md#起動の形)）。
+    回すときの Organizer と Worker の分が在る（→ [セッションの起動と管理 / 役割ごとのフラグ](./sessions.md#役割ごとのフラグ)）。
   - `src/agents_harness/githooks/` — git の hook。clone ごとの設定（core.hooksPath）でここを指す。
   - `src/agents_harness/schema/` — `harness message` のメッセージのファイルと記録の行の JSON Schema。実行ファイルが同梱するだけで、
     派生リポジトリへは届けない。検証の実装は Rust で手で書き、判定表が Schema の必須のキーと実装が合うことを見る。
