@@ -3,7 +3,7 @@
 
 use super::args::Common;
 use super::pointer::pr_pointer;
-use super::session::{Setup, body_with, message_language, not_recorded, plan, setup, stop};
+use super::session::{Setup, body_with, message_language, not_recorded, plan, refused, send_failed, setup};
 use crate::iso;
 use crate::message::cli::send::report as print_sent;
 use crate::tasks::core::event::{Event, Kind, Role};
@@ -19,7 +19,7 @@ pub(super) fn organizer_setup(verb: &str) -> Result<Setup, String> {
     if setup.sender.sandboxed {
         return Err(msg!(
             "tasks.sandboxed",
-            "Codex の sandbox の中では、harness tasks {verb} は打てない（報告だけが打てる）",
+            "Codex の sandbox の中では harness tasks {verb} を実行できない（sandbox の中で使えるのは report・list・brief）",
             verb = verb
         ));
     }
@@ -27,7 +27,7 @@ pub(super) fn organizer_setup(verb: &str) -> Result<Setup, String> {
         Place::Organizer => Ok(setup),
         _ => Err(msg!(
             "tasks.not_organizer",
-            "harness tasks {verb} は、Organizer の clone（隣の clone の Worker と読めない clone）から打つ。ここは {clone}",
+            "harness tasks {verb} は Organizer の clone で実行する。ここは {clone}（Organizer の clone ではない）",
             verb = verb,
             clone = setup.here.name
         )),
@@ -57,7 +57,7 @@ fn send_assignment(
     if let Some(id) = common.record_only.as_deref() {
         return Ok((id.to_string(), None));
     }
-    let target = setup.target(&format!("worker:{worker}")).map_err(|why| stop(&why))?;
+    let target = setup.target(&format!("worker:{worker}")).map_err(|why| refused(&why))?;
     if common.check {
         return Err(plan(&msg!(
             "tasks.check_assign",
@@ -90,8 +90,8 @@ fn send_assignment(
             note = note
         )
     };
-    let body = body_with(&own, common).map_err(|why| stop(&why))?;
-    let (message, outcome) = setup.tell(&target, body, None).map_err(|why| stop(&why))?;
+    let body = body_with(&own, common).map_err(|why| refused(&why))?;
+    let (message, outcome) = setup.tell(&target, body, None).map_err(|why| send_failed(&why))?;
     print_sent(&outcome, &message);
     Ok((message.id, Some(target.ident)))
 }
@@ -100,12 +100,12 @@ fn send_assignment(
 pub fn assign(issue: &str, worker: u32, note: Option<String>, common: &Common) -> i32 {
     let mut setup = match organizer_setup("assign") {
         Ok(setup) => setup,
-        Err(why) => return stop(&why),
+        Err(why) => return refused(&why),
     };
     if !setup.here.numbers.contains(&worker) {
-        return stop(&msg!(
+        return refused(&msg!(
             "tasks.no_such_worker",
-            "Worker {worker} の clone は無い（Organizer の clone の隣に在る Worker の clone は {listed}）",
+            "Worker {worker} の clone は無い（Organizer の clone の隣にある Worker の clone は {listed}。harness tasks list で確認する）",
             worker = worker,
             listed = if setup.here.numbers.is_empty() {
                 "-".to_string()
@@ -126,25 +126,25 @@ pub fn assign(issue: &str, worker: u32, note: Option<String>, common: &Common) -
     let log = setup.log.clone();
     let held = match log.hold() {
         Ok(held) => held,
-        Err(why) => return stop(&why),
+        Err(why) => return refused(&why),
     };
     if let Err(why) = held.remember(&setup.here.organizer_root) {
-        return stop(&why);
+        return refused(&why);
     }
     // Decided and written under one lock: two assignments cannot both pass.
     if let Err(refusal) = can_assign(&fold(&held.read().0), &clone, issue) {
-        return stop(&refusal.text());
+        return refused(&refusal.text());
     }
     // The flow is read from the settings committed at HEAD of this clone and written into the task, so the task keeps it. In the PR flow, a pull request that cannot be made stops the assignment before anything is sent.
     let flow = match committed_setting(&setup.here.root) {
         Ok(flow) => flow,
-        Err(why) => return stop(&why),
+        Err(why) => return refused(&why),
     };
     let blocked = (flow.flow == Flow::Pr && common.record_only.is_none())
         .then(|| obstacle(&ability(&setup.here.root, true)))
         .flatten();
     if let Some(blocked) = blocked {
-        return stop(&obstacle_text(&blocked));
+        return refused(&obstacle_text(&blocked));
     }
     let mend = format!(
         "harness tasks assign {issue} --worker {worker}{} --record-only <メッセージの id>",
@@ -195,24 +195,24 @@ pub fn assign(issue: &str, worker: u32, note: Option<String>, common: &Common) -
 pub fn reject(issue: &str, reason: &str, common: &Common) -> i32 {
     let mut setup = match organizer_setup("reject") {
         Ok(setup) => setup,
-        Err(why) => return stop(&why),
+        Err(why) => return refused(&why),
     };
     let log = setup.log.clone();
     let held = match log.hold() {
         Ok(held) => held,
-        Err(why) => return stop(&why),
+        Err(why) => return refused(&why),
     };
     let tasks = fold(&held.read().0);
     let task = match by_issue(&tasks, issue, &[Phase::Reported]) {
         Ok(task) => task.clone(),
-        Err(refusal) => return stop(&refusal.text()),
+        Err(refusal) => return refused(&refusal.text()),
     };
     let message = if let Some(id) = common.record_only.as_deref() {
         id.to_string()
     } else {
         let target = match setup.target(&format!("worker:{}", task.worker)) {
             Ok(target) => target,
-            Err(why) => return stop(&why),
+            Err(why) => return refused(&why),
         };
         if common.check {
             return plan(&msg!(
@@ -228,7 +228,7 @@ pub fn reject(issue: &str, reason: &str, common: &Common) -> i32 {
         let own = if task.flow == Flow::Pr {
             let pointer = match pr_pointer(&setup, &task) {
                 Ok(pointer) => pointer,
-                Err(why) => return stop(&why),
+                Err(why) => return refused(&why),
             };
             msg_in!(
                 lang,
@@ -249,11 +249,11 @@ pub fn reject(issue: &str, reason: &str, common: &Common) -> i32 {
         };
         let body = match body_with(&own, common) {
             Ok(body) => body,
-            Err(why) => return stop(&why),
+            Err(why) => return refused(&why),
         };
         let (message, outcome) = match setup.tell(&target, body, None) {
             Ok(done) => done,
-            Err(why) => return stop(&why),
+            Err(why) => return send_failed(&why),
         };
         print_sent(&outcome, &message);
         message.id

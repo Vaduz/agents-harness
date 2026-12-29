@@ -39,8 +39,8 @@ fn token_head() -> [String; 4] {
     [
         msg!("stats.col_in", "入力"),
         msg!("stats.col_out", "出力"),
-        msg!("stats.col_cache_read", "cache 読"),
-        msg!("stats.col_cache_write", "cache 書"),
+        msg!("stats.col_cache_read", "キャッシュ読"),
+        msg!("stats.col_cache_write", "キャッシュ書"),
     ]
 }
 

@@ -26,7 +26,7 @@ fn block(title: &str, id: &str, store: &Store) -> String {
         ),
         None => msg!(
             "tasks.brief_gone",
-            "{title}は、メッセージの置き場に無い。担当の Issue を読む。",
+            "{title}は、メッセージの保存先に無い。担当の Issue を読む。",
             title = title
         ),
     }
@@ -191,7 +191,7 @@ mod tests {
         // A body that is not in the store (gone) and an assignment that was not sent as a message say so, and point at the Issue.
         let text = super::text(&task(Phase::Working, Some("m-9-cccccccc"), None), &store).unwrap();
         assert!(
-            text.contains("置き場に無い") && text.contains("担当の Issue を読む"),
+            text.contains("保存先に無い") && text.contains("担当の Issue を読む"),
             "{text}"
         );
         let text = super::text(&task(Phase::Reported, None, None), &store).unwrap();

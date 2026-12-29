@@ -54,7 +54,7 @@ fn skipped(skip: Skip) -> String {
         Skip::NoTask => msg!("tmp_clean.skip_no_task", "担当の記録が無い"),
         Skip::Working => msg!(
             "tmp_clean.skip_working",
-            "担当が作業中か差し戻しの後で、落ちた後の復旧に使う"
+            "担当が作業中か差し戻しの後で、異常終了した後の復旧に使う"
         ),
         Skip::Reported => msg!("tmp_clean.skip_reported", "担当が報告済みで、受け入れを待っている"),
     }
@@ -110,7 +110,7 @@ pub fn run(clone: &Path, ending_pid: i64, apply: bool) -> i32 {
             "{}",
             msg!(
                 "tmp_clean.no_session_id",
-                "作業用のディレクトリは消さない: その clone のセッションの会話の id を読めず、持ち主が動いているかを言えない"
+                "作業用のディレクトリは消さない: その clone のセッションの会話の id を読めないので、持ち主が動いているかが分からない"
             )
         );
         return 1;

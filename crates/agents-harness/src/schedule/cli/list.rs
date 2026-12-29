@@ -53,7 +53,7 @@ fn item_lines(item: &Item, state: &ItemState, now: i64) -> Vec<String> {
     if !state.approved.contains_key(&hash(item)) {
         lines.push(msg!(
             "schedule.list_approve_hint",
-            "  承認するには、端末で harness schedule approve（届くのは承認の後。承認の前の回は届かない）"
+            "  承認するには、ターミナルで harness schedule approve を実行する（送るのは承認の後。承認の前の回は送らない）"
         ));
     }
     match next(item, &Machine, now) {
@@ -63,7 +63,7 @@ fn item_lines(item: &Item, state: &ItemState, now: i64) -> Vec<String> {
     if let Some(sent) = &state.sent {
         lines.push(msg!(
             "schedule.list_sent",
-            "  最後に届けた回: {slot}（{at}・メッセージ {id}・宛先 {to}）",
+            "  最後に送った回: {slot}（{at}・メッセージ {id}・宛先 {to}）",
             slot = sent.slot,
             at = sent.at,
             id = sent.message,
@@ -73,7 +73,7 @@ fn item_lines(item: &Item, state: &ItemState, now: i64) -> Vec<String> {
     if let Some((slot, count, why)) = &state.missed {
         lines.push(msg!(
             "schedule.list_missed",
-            "  最後に届けなかった回: {slot}（{count} 回・{why}）",
+            "  最後に送らなかった回: {slot}（{count} 回・{why}）",
             slot = slot,
             count = count,
             why = why.as_str()
@@ -158,7 +158,7 @@ pub fn list(json_out: bool, check: bool) -> i32 {
         "{}",
         msg!(
             "schedule.list_head",
-            "{root}: 依頼 {count} 件（時刻から {hours} 時間を超えた回は届けない）",
+            "{root}: 依頼 {count} 件（時刻から {hours} 時間を超えた回は送らない）",
             root = repo.root.display(),
             count = found.items.len(),
             hours = found.late_hours

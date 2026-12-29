@@ -103,14 +103,19 @@ fn the_output_of_message_and_tasks_is_english_whatever_the_display_language_but_
     let japanese = text(world.outside(&["message", "--help"], &[]));
     assert!(japanese.contains("メッセージを送る"), "{japanese}");
     let japanese = text(world.outside(&["tasks", "--help"], &[]));
-    assert!(japanese.contains("機械が記録する"), "{japanese}");
+    assert!(japanese.contains("担当（どの clone がどの Issue を持ち"), "{japanese}");
     let english = text(world.outside(&["message", "--help"], &[("AGENTS_HARNESS_LANG", "en")]));
     assert!(
         english.contains("Send messages between") || english.contains("messages between"),
         "{english}"
     );
+    // The link to the details keeps the Japanese heading of the document in its anchor, so that line is left out.
+    let prose: String = english
+        .lines()
+        .filter(|line| !line.starts_with("For details, see "))
+        .collect();
     assert!(
-        !english.chars().any(|c| ('\u{3040}'..='\u{9fff}').contains(&c)),
+        !prose.chars().any(|c| ('\u{3040}'..='\u{9fff}').contains(&c)),
         "{english}"
     );
 }

@@ -63,7 +63,7 @@ fn confirmed(state: &mut dyn FnMut() -> Option<(Status, Option<i64>)>, typed_at_
 fn unknown_keys(pane: &str, unanswered: Unanswered) -> Typed {
     Typed::Unknown(msg!(
         "message.keys_unanswered",
-        "{unanswered}。宛先のペイン {pane} に打てたかどうかは分からない。打ち直さない（宛先は harness message read で読める）",
+        "{unanswered}。宛先のペイン {pane} に入力できたかどうかは分からない。送り直さない（宛先は harness message read で読める）",
         unanswered = unanswered,
         pane = pane
     ))
@@ -130,7 +130,7 @@ pub fn type_notice(
     }
     Typed::Unconfirmed(msg!(
         "message.not_sent",
-        "通知の行を打ったが、宛先が受け取ったことを確認できなかった（宛先のペイン {pane}）。メッセージは保留のまま残る",
+        "通知の行を入力したが、宛先が受け取ったことを確認できなかった（宛先のペイン {pane}）。メッセージは保留のまま残るので、送り直さない",
         pane = pane
     ))
 }

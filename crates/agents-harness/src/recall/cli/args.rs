@@ -166,7 +166,7 @@ fn narrow(args: &[String], own: &[&str]) -> Result<Taken, String> {
     if narrow.issue.is_some() && narrow.all {
         return Err(msg!(
             "recall.issue_and_all",
-            "--issue は打ったリポジトリの担当の記録で絞るので、--all とは一緒に使えない"
+            "--issue はコマンドを実行したリポジトリの担当の記録で絞るので、--all とは一緒に使えない"
         ));
     }
     if narrow.worker.is_some() && narrow.clone.is_some() {
@@ -220,7 +220,7 @@ pub fn read_request(args: &[String]) -> Result<Request, String> {
     let Some((verb, rest)) = args.split_first() else {
         return Err(msg!(
             "recall.no_verb",
-            "動詞が要る: search・show・list・sweep・import（harness recall --help）"
+            "search・show・list・sweep・import のどれかを書く（harness recall --help）"
         ));
     };
     if matches!(verb.as_str(), "-h" | "--help") || rest.iter().any(|arg| matches!(arg.as_str(), "-h" | "--help")) {
@@ -278,7 +278,7 @@ pub fn read_request(args: &[String]) -> Result<Request, String> {
             if let Some(extra) = rest.first() {
                 return Err(msg!(
                     "recall.unexpected_sweep",
-                    "余分な引数: {arg}（sweep は引数を取らない。打ったリポジトリだけを回収する）",
+                    "余分な引数: {arg}（sweep は引数を取らない。コマンドを実行したリポジトリだけを回収する）",
                     arg = extra
                 ));
             }
@@ -411,7 +411,7 @@ mod tests {
     #[test]
     fn a_wrong_argument_is_refused_with_its_name() {
         let rows: [(&[&str], &str); 14] = [
-            (&[], "動詞"),
+            (&[], "search・show"),
             (&["find"], "find"),
             (&["search"], "語"),
             (&["search", "x", "--wat"], "--wat"),

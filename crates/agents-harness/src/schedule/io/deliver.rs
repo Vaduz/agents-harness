@@ -71,7 +71,7 @@ fn miss(
         true,
         msg!(
             "schedule.event_missed",
-            "予定 {name} の {count} 回（最新は {slot}）を届けなかった: {why}",
+            "予定 {name} の {count} 回（最新は {slot}）を送らなかった: {why}",
             name = name,
             count = count,
             slot = slot.label,
@@ -113,7 +113,7 @@ fn act(
                 true,
                 msg!(
                     "schedule.event_unapproved",
-                    "予定 {name} の定義が承認を待っている。承認するまで届けない（このリポジトリの端末で harness schedule approve）",
+                    "予定 {name} の定義が承認を待っている。承認するまで送らない（このリポジトリのターミナルで harness schedule approve を実行する）",
                     name = name
                 ),
             ))
@@ -205,7 +205,7 @@ fn sent(
                 warn: false,
                 text: msg!(
                     "schedule.event_sent",
-                    "予定 {name}（回 {slot}）を Organizer に届けた",
+                    "予定 {name}（回 {slot}）を Organizer に送った",
                     name = name,
                     slot = slot.label
                 ),

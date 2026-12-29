@@ -124,7 +124,7 @@ pub fn body_with(own: &str, common: &Common) -> Result<String, String> {
 fn sent_but_not_recorded(message_id: &str, why: &str, mend: &str) -> String {
     msg!(
         "tasks.sent_not_recorded",
-        "メッセージは送った（{id}）が、担当の記録に書けなかった: {why}。そのまま打ち直すと二重に届く。記録だけを足すには、次を打つ: {mend}",
+        "メッセージは送った（{id}）が、担当の記録に書けなかった: {why}。同じコマンドをもう一度実行すると、2 回送られる。記録だけを足すには、次を実行する: {mend}",
         id = message_id,
         why = why,
         mend = mend
@@ -136,7 +136,7 @@ pub fn not_recorded(common: &Common, message_id: &str, why: &str, mend: &str) ->
     if common.record_only.is_none() {
         stop(&sent_but_not_recorded(message_id, why, mend))
     } else {
-        stop(why)
+        refused(why)
     }
 }
 
@@ -148,6 +148,26 @@ pub fn plan(text: &str) -> i32 {
         msg!("tasks.checked", "--check なので何も書かず、何も送っていない。")
     );
     0
+}
+
+/// A stop before anything was sent or recorded: the reason, and that nothing was.
+pub fn refused(reason: &str) -> i32 {
+    stop(reason);
+    eprintln!("{}", msg!("tasks.nothing_done", "何も送らず、何も記録していない。"));
+    1
+}
+
+/// A send that failed: the message may already be in the store, and nothing was recorded.
+pub fn send_failed(reason: &str) -> i32 {
+    stop(reason);
+    eprintln!(
+        "{}",
+        msg!(
+            "tasks.send_failed",
+            "担当の記録には何も書いていない。harness message list で、メッセージが残っているかを確認する。残っていれば、同じコマンドに --record-only <その id> を付けて実行する。無ければ、同じコマンドをもう一度実行する。"
+        )
+    );
+    1
 }
 
 /// The reason printed for a stop, with the command's name.

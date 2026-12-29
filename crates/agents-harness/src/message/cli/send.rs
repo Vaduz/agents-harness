@@ -30,6 +30,13 @@ fn stop(reason: &str) -> i32 {
     1
 }
 
+/// A stop before anything was written: the reason, and that nothing was sent.
+fn refused(reason: &str) -> i32 {
+    stop(reason);
+    eprintln!("{}", msg!("message.nothing_sent", "何も送っていない。"));
+    1
+}
+
 /// What a send would do or did, as the lines printed.
 fn say(lines: &[String]) {
     for line in lines {
@@ -39,7 +46,7 @@ fn say(lines: &[String]) {
 
 fn run_outbox(request: &Send, body: String, dirs: &Dirs, from: &Sender) -> i32 {
     if let Err(why) = parse_query(&request.to) {
-        return stop(&why);
+        return refused(&why);
     }
     let now = crate::clock::now_ms();
     let entry = Message::pending(
@@ -82,7 +89,7 @@ fn run_outbox(request: &Send, body: String, dirs: &Dirs, from: &Sender) -> i32 {
             ]);
             0
         }
-        Err(why) => stop(&why),
+        Err(why) => refused(&why),
     }
 }
 
@@ -99,15 +106,15 @@ fn run_check(from: &Sender, target: &Peer, sessions: &mut Sessions, waiting: boo
     let action = match verdict {
         _ if waiting => msg!(
             "message.check_waiting",
-            "書くが、通知は打たない（宛先には待っている hook が居て、その hook が宛先に通知を渡す）"
+            "書くが、通知は入力しない（宛先には待っているフックがあり、そのフックが宛先に通知を渡す）"
         ),
         Ok(()) => msg!(
             "message.check_notify",
-            "宛先は idle なので、書いた後に通知の 1 行をペインへ打つ"
+            "宛先は idle なので、書いた後に通知の 1 行をペインに入力する"
         ),
         Err(hold) => msg!(
             "message.check_hold",
-            "書くが、通知は打たずに保留する（{why}）",
+            "書くが、通知は入力せずに保留する（{why}）",
             why = hold_text(&hold)
         ),
     };
@@ -139,14 +146,14 @@ pub fn report(outcome: &Outcome, message: &Message) {
         Outcome::Notified(id) if *id == message.id => {
             println!(
                 "{}",
-                msg!("message.notified", "通知した（宛先のペインに通知の 1 行を打った）")
+                msg!("message.notified", "通知した（宛先のペインに通知の 1 行を入力した）")
             );
         }
         Outcome::Notified(id) => println!(
             "{}",
             msg!(
                 "message.notified_older",
-                "通知した（宛先のペインに打った通知は、先に保留していた {id} のもの。宛先は読んでいないメッセージを全部読める）",
+                "通知した（宛先のペインに入力した通知は、先に保留していた {id} のもの。宛先は読んでいないメッセージを全部読める）",
                 id = id
             )
         ),
@@ -154,7 +161,7 @@ pub fn report(outcome: &Outcome, message: &Message) {
             "{}",
             msg!(
                 "message.waiting",
-                "保留した（宛先には待っている hook が居る。その hook が宛先に通知を渡す）"
+                "保留した（宛先には待っているフックがある。そのフックが宛先に通知を渡す）"
             )
         ),
         Outcome::Held(_, hold) => println!("{}", msg!("message.held", "保留した: {why}", why = hold_text(hold))),
@@ -162,7 +169,7 @@ pub fn report(outcome: &Outcome, message: &Message) {
             "{}",
             msg!(
                 "message.not_notified",
-                "保留した（通知を打てなかった）: {why}",
+                "保留した（通知を入力できなかった）: {why}",
                 why = why
             )
         ),
@@ -174,7 +181,7 @@ pub fn report(outcome: &Outcome, message: &Message) {
             "{}",
             msg!(
                 "message.keys_lost_older",
-                "保留した（通知を打ったのは、先に保留していた {id} のもの）: {why}",
+                "保留した（通知を入力しようとしたのは、先に保留していた {id} のもの）: {why}",
                 id = id,
                 why = why
             )
@@ -193,11 +200,11 @@ fn run_inside(
 ) -> i32 {
     let me = match from.me() {
         Ok(me) => me,
-        Err(unanswered) => return stop(&String::from(unanswered)),
+        Err(unanswered) => return refused(&String::from(unanswered)),
     };
     let target = match resolve_to(&request.to, peers, &me, Some(crate::config::repo_root::root())) {
         Ok(target) => target.clone(),
-        Err(why) => return stop(&why),
+        Err(why) => return refused(&why),
     };
     if request.check {
         let waiting = target.agent == CLAUDE && Store::at(&dirs.store).waiter_held(&target.ident);
@@ -208,7 +215,18 @@ fn run_inside(
             report(&outcome, &message);
             0
         }
-        Err(why) => stop(&why),
+        // The message may already be in the store when the notice step fails.
+        Err(why) => {
+            stop(&why);
+            eprintln!(
+                "{}",
+                msg!(
+                    "message.send_failed",
+                    "メッセージが残っているかは harness message list で確認してから、もう一度送る。"
+                )
+            );
+            1
+        }
     }
 }
 
@@ -216,14 +234,14 @@ fn run_inside(
 pub fn run(request: &Send) -> i32 {
     let body = match read_body(&request.body) {
         Ok(body) => body,
-        Err(why) => return stop(&why),
+        Err(why) => return refused(&why),
     };
     if let Err(why) = check_body(&body, BODY_MAX_BYTES) {
-        return stop(&why);
+        return refused(&why);
     }
     let dirs = match dirs::current() {
         Ok(dirs) => dirs,
-        Err(why) => return stop(&why),
+        Err(why) => return refused(&why),
     };
     let mut sessions = Sessions::new();
     // Who is sending does not need the panes; finding the target does.
@@ -236,19 +254,19 @@ pub fn run(request: &Send) -> i32 {
     };
     let from = match sender(&peers) {
         Ok(from) => from,
-        Err(why) => return stop(&why),
+        Err(why) => return refused(&why),
     };
     if from.sandboxed {
         return run_outbox(request, body, &dirs, &from);
     }
     if !std::path::Path::new("/proc/self/cmdline").is_file() {
-        return stop(&msg!(
+        return refused(&msg!(
             "message.no_proc",
-            "/proc が無い OS では、送り手と宛先の生死を決められないので、送らない（read と list は使える）"
+            "/proc の無い OS では、送り手と宛先が動いているかを決められないので、送らない（read と list は使える）"
         ));
     }
     if let Some(unanswered) = unanswered {
-        return stop(&String::from(unanswered));
+        return refused(&String::from(unanswered));
     }
     run_inside(request, body, &dirs, &from, &peers, &mut sessions)
 }

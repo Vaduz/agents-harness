@@ -94,7 +94,7 @@ fn sweep_verb(dirs: &Dirs, here: &Here, settings: Settings) -> i32 {
         "{}",
         msg!(
             "recall.swept",
-            "回収した: セッション {sessions} 個・{items} 件。寿命を過ぎて消した: {removed} 個。失敗: {failures} 件",
+            "回収した: セッション {sessions} 個・{items} 件。残す期間を過ぎて削除した: {removed} 個。失敗: {failures} 件",
             sessions = swept.sessions,
             items = swept.items,
             removed = swept.removed.len(),
@@ -165,7 +165,7 @@ fn show(dirs: &Dirs, here: &Here, session: &str, narrow: &Narrow) -> i32 {
             let list: Vec<String> = kept.iter().map(|session| session.head.ident.clone()).collect();
             return fail(msg!(
                 "recall.show_ambiguous",
-                "{count} 個のセッションが当たる: {list}。識別子を長くする",
+                "{count} 個のセッションが当たる: {list}。識別子を長くして、もう一度実行する",
                 count = count,
                 list = list.join(&msg!("recall.list_separator", "、"))
             ));
@@ -228,7 +228,7 @@ fn list(dirs: &Dirs, here: &Here, narrow: &Narrow, settings: Settings) -> i32 {
         msg!("recall.state_off", "止めてある（[recall] enabled = false）")
     };
     let days = if settings.keep_days == 0 {
-        msg!("recall.keep_forever", "消さない")
+        msg!("recall.keep_forever", "削除しない")
     } else {
         msg!("recall.keep_days", "{days} 日", days = settings.keep_days)
     };

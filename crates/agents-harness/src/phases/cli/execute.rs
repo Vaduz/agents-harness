@@ -49,7 +49,7 @@ pub fn row_line(row: &Row) -> String {
         .join(" ");
     msg!(
         "phases.row_line",
-        "{label}: {command}（期限 {seconds} 秒。{required}）",
+        "{label}: {command}（タイムアウト {seconds} 秒。{required}）",
         label = row.label,
         command = command,
         seconds = row.timeout_seconds,
@@ -72,7 +72,7 @@ pub fn execute(context: &Context, checking: bool, world: &mut dyn World, say: &m
                 Level::Warn,
                 msg!(
                     "phases.unreadable",
-                    "フェーズ {phase}: 設定を読めないので、何も回さない（{why}）",
+                    "フェーズ {phase}: 設定を読めないので、何も実行しない（{why}）",
                     phase = phase,
                     why = why
                 ),
@@ -93,7 +93,7 @@ pub fn execute(context: &Context, checking: bool, world: &mut dyn World, say: &m
             Level::Warn,
             msg!(
                 "phases.refused",
-                "設定に誤りがあるので、フェーズ {phase} は何も回さない",
+                "設定に誤りがあるので、フェーズ {phase} は何も実行しない。harness phases list --check で誤りを確認する",
                 phase = phase
             ),
         );
@@ -109,7 +109,7 @@ pub fn execute(context: &Context, checking: bool, world: &mut dyn World, say: &m
             Level::Info,
             msg!(
                 "phases.check_head",
-                "フェーズ {phase} が回すもの（--check なので回さない。{clone} で）:",
+                "フェーズ {phase} が実行するもの（--check なので実行しない。{clone} で）:",
                 phase = phase,
                 clone = context.clone.display()
             ),
@@ -125,7 +125,7 @@ pub fn execute(context: &Context, checking: bool, world: &mut dyn World, say: &m
             Level::Warn,
             msg!(
                 "phases.not_run",
-                "フェーズ {phase}: 回さない（{why}）",
+                "フェーズ {phase}: 実行しない（{why}）",
                 phase = phase,
                 why = why
             ),
@@ -138,7 +138,7 @@ pub fn execute(context: &Context, checking: bool, world: &mut dyn World, say: &m
             Level::Warn,
             msg!(
                 "phases.locked",
-                "フェーズ {phase}: 回さない（この clone で、別のフェーズが回っている）",
+                "フェーズ {phase}: 実行しない（この clone で、別のフェーズが実行中）",
                 phase = phase
             ),
         );
@@ -160,7 +160,7 @@ fn run_rows(context: &Context, rows: &[Row], world: &mut dyn World, say: &mut dy
                     Level::Warn,
                     msg!(
                         "phases.budget_spent",
-                        "フェーズ {phase}: 待つ時間を使い切ったので、{label} と、後の行は回さない",
+                        "フェーズ {phase}: 待つ時間を使い切ったので、{label} と、後の行は実行しない",
                         phase = phase,
                         label = row.label
                     ),
@@ -204,7 +204,7 @@ fn run_rows(context: &Context, rows: &[Row], world: &mut dyn World, say: &mut dy
                 Level::Warn,
                 msg!(
                     "phases.stopped",
-                    "フェーズ {phase}: required の行 {label} が失敗したので、後の行は回さず、元の操作を続けない",
+                    "フェーズ {phase}: required の行 {label} が失敗したので、後の行を実行せず、元の操作も止める",
                     phase = phase,
                     label = row.label
                 ),

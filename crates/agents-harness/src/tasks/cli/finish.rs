@@ -3,7 +3,7 @@
 use super::organizer::{event, organizer_setup};
 use super::phase::after_finish;
 use super::session::plan;
-use super::session::stop;
+use super::session::refused;
 use crate::msg;
 use crate::tasks::core::event::Kind;
 use crate::tasks::core::flow::Flow;
@@ -17,12 +17,12 @@ pub fn finish(issue: &str, withdraw: Option<Option<String>>, check: bool, head: 
     let verb = if withdraw.is_some() { "withdraw" } else { "accept" };
     let setup = match organizer_setup(verb) {
         Ok(setup) => setup,
-        Err(why) => return stop(&why),
+        Err(why) => return refused(&why),
     };
     let log = setup.log.clone();
     let held = match log.hold() {
         Ok(held) => held,
-        Err(why) => return stop(&why),
+        Err(why) => return refused(&why),
     };
     let phases: &[Phase] = if withdraw.is_some() {
         &[Phase::Working, Phase::Reported]
@@ -32,17 +32,17 @@ pub fn finish(issue: &str, withdraw: Option<Option<String>>, check: bool, head: 
     let tasks = fold(&held.read().0);
     let task = match by_issue(&tasks, issue, phases) {
         Ok(task) => task.clone(),
-        Err(refusal) => return stop(&refusal.text()),
+        Err(refusal) => return refused(&refusal.text()),
     };
     // In the PR flow an acceptance needs the pull request merged, at the head that was reported. It is read from GitHub under the lock, since the answer decides what is written.
     let merged = if verb == "accept" && task.flow == Flow::Pr {
         match merged_pr(&setup, &task, head) {
             Ok(pr) => Some(pr),
-            Err(why) => return stop(&why),
+            Err(why) => return refused(&why),
         }
     } else if head.is_some() {
         // `--head` is compared with the head GitHub reports; the push flow never asks GitHub, so the value could not be checked.
-        return stop(&msg!(
+        return refused(&msg!(
             "tasks.head_push_flow",
             "--head は PR の形の担当だけが取る（Issue {issue} は push の形で、GitHub に問わない）",
             issue = issue
@@ -65,7 +65,7 @@ pub fn finish(issue: &str, withdraw: Option<Option<String>>, check: bool, head: 
         None => Kind::Accepted,
     };
     if let Err(why) = held.append(&event(&setup, &task.clone, task.worker, issue, kind)) {
-        return stop(&why);
+        return refused(&why);
     }
     println!(
         "{}",
@@ -79,7 +79,7 @@ pub fn finish(issue: &str, withdraw: Option<Option<String>>, check: bool, head: 
         } else {
             msg!(
                 "tasks.withdrawn",
-                "取り下げを記録した: Issue {issue}（{clone}）は終了。clone に作業途中の変更が残っていないかは、付け替える前に確かめる",
+                "取り下げを記録した: Issue {issue}（{clone}）は終了。割り当て直す前に、clone に作業途中の変更が残っていないかを確認する",
                 issue = issue,
                 clone = task.clone
             )
@@ -107,8 +107,9 @@ fn merged_pr(setup: &super::session::Setup, task: &Task, head: Option<&str>) -> 
                 .ok_or_else(|| {
                     msg!(
                         "tasks.accept_no_pr",
-                        "Issue {issue} の PR を見つけられない。報告に PR の番号も branch も無く、Worker の clone は branch に居ない",
-                        issue = task.issue.clone()
+                        "Issue {issue} の PR を見つけられない。報告に PR の番号も branch も無く、Worker の clone は branch に居ない。Worker に PR を開くか PR の branch に切り替えるよう伝えて（harness message send --to worker:{worker}）から、もう一度受け入れる。受け入れないなら harness tasks withdraw {issue} で取り下げる",
+                        issue = task.issue.clone(),
+                        worker = task.worker
                     )
                 })?;
         let mut found = prs_of_branch(root, &branch)?;
@@ -116,8 +117,10 @@ fn merged_pr(setup: &super::session::Setup, task: &Task, head: Option<&str>) -> 
         found.into_iter().next().ok_or_else(|| {
             msg!(
                 "tasks.accept_no_pr_for_branch",
-                "branch {branch} の PR が無い",
-                branch = branch
+                "branch {branch} の PR が無い。Worker に PR を開くよう伝えて（harness message send --to worker:{worker}）から、もう一度受け入れる。受け入れないなら harness tasks withdraw {issue} で取り下げる",
+                branch = branch,
+                worker = task.worker,
+                issue = task.issue.clone()
             )
         })?
     };
@@ -156,7 +159,7 @@ fn reset_after_merge(setup: &super::session::Setup, task: &Task, pr: &PrView) {
             "{}",
             msg!(
                 "tasks.remote_branch_left",
-                "origin に branch {branch} が残っている。消すなら Organizer が次を打つ: git push origin --delete {branch}",
+                "origin に branch {branch} が残っている。削除するなら Organizer が次を実行する: git push origin --delete {branch}",
                 branch = branch.clone()
             )
         );

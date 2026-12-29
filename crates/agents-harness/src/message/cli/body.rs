@@ -22,7 +22,7 @@ pub fn read_body(source: &BodySource) -> Result<String, String> {
             if unsafe { libc::isatty(libc::STDIN_FILENO) } == 1 {
                 return Err(msg!(
                     "message.stdin_tty",
-                    "本文が無い（--body か --body-file か標準入力で渡す。標準入力が端末なので待たない）"
+                    "本文が無い。--body、--body-file、標準入力のどれかで渡して、もう一度実行する（標準入力がターミナルなので、入力を待たない）"
                 ));
             }
             let mut text = String::new();

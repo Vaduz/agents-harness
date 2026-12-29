@@ -143,12 +143,12 @@ fn a_mistake_in_the_settings_or_unreadable_settings_run_nothing_and_do_not_stop_
         said.iter()
             .any(|(level, text)| *level == Level::Warn && text.contains("worker_add の 1 番目を除いた"))
     );
-    assert!(said.iter().any(|(_, text)| text.contains("何も回さない")));
+    assert!(said.iter().any(|(_, text)| text.contains("何も実行しない")));
     let mut world = Fake::with(THREE);
     world.settings = Err("読めない".to_string());
     let (flow, said) = go(&mut world, Phase::TaskAccept, false);
     assert_eq!((flow, world.ran.len()), (Flow::Go, 0));
-    assert!(said[0].1.contains("設定を読めないので、何も回さない（読めない）"));
+    assert!(said[0].1.contains("設定を読めないので、何も実行しない（読めない）"));
 }
 
 #[test]
@@ -162,7 +162,7 @@ fn a_clone_with_a_busy_session_and_a_clone_that_is_locked_run_nothing() {
     world.sessions = vec![busy.clone()];
     let (flow, said) = go(&mut world, Phase::TaskAccept, false);
     assert_eq!((flow, world.ran.len(), world.locked), (Flow::Go, 0, false));
-    assert!(said[0].1.contains("回さない") && said[0].1.contains("busy"));
+    assert!(said[0].1.contains("実行しない") && said[0].1.contains("busy"));
     // Passing example: the same session, idle.
     let mut world = Fake::with(THREE);
     world.sessions = vec![Seen {
@@ -176,7 +176,7 @@ fn a_clone_with_a_busy_session_and_a_clone_that_is_locked_run_nothing() {
     world.lock_free = false;
     let (flow, said) = go(&mut world, Phase::TaskAccept, false);
     assert_eq!((flow, world.ran.len()), (Flow::Go, 0));
-    assert!(said[0].1.contains("別のフェーズが回っている"));
+    assert!(said[0].1.contains("別のフェーズが実行中"));
 }
 
 #[test]
@@ -193,9 +193,9 @@ fn check_says_what_would_run_and_runs_nothing_and_looks_at_no_session_and_takes_
         (Flow::Go, 0, false, false)
     );
     let text: Vec<&str> = said.iter().map(|(_, text)| text.as_str()).collect();
-    assert!(text[0].contains("--check なので回さない"));
+    assert!(text[0].contains("--check なので実行しない"));
     assert_eq!(text.iter().filter(|line| line.starts_with("  ")).count(), 3);
-    assert!(text[1].contains("first: a（期限 600 秒。失敗しても元の操作は続ける）"));
+    assert!(text[1].contains("first: a（タイムアウト 600 秒。失敗しても元の操作は続ける）"));
 }
 
 #[test]

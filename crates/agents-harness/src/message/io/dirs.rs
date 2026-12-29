@@ -42,7 +42,7 @@ pub fn current() -> Result<Dirs, String> {
     dirs_for(&env("XDG_STATE_HOME"), &env("HOME"), &env("TMPDIR"), own_uid()).ok_or_else(|| {
         msg!(
             "message.no_home",
-            "メッセージの置き場を決められない（HOME も XDG_STATE_HOME も絶対パスでない）"
+            "メッセージの保存先を決められない（HOME も XDG_STATE_HOME も絶対パスでない）"
         )
     })
 }

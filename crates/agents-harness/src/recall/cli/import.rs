@@ -42,11 +42,11 @@ pub fn report_text(report: &Report, check: bool, repository: &str) -> String {
     let mode = if check {
         msg!("recall.import_mode_check", "数えただけ（--check。何も書いていない）")
     } else {
-        msg!("recall.import_mode_done", "取り込んだ")
+        msg!("recall.import_mode_done", "インポートした")
     };
     let mut out = vec![msg!(
         "recall.import_head",
-        "{mode}: リポジトリ {repository}・突き合わせた clone {clones} 個",
+        "{mode}: リポジトリ {repository}・比較した clone {clones} 個",
         mode = mode,
         repository = repository,
         clones = report.clones
@@ -71,7 +71,7 @@ pub fn report_text(report: &Report, check: bool, repository: &str) -> String {
         ));
         out.push(msg!(
             "recall.import_skipped",
-            "  取り込まなかった: ほかの所で作業した（作業した所を言わない記録を含む）{other}・subagent {subagent}・残す期間より古い {old}・別の回収が持っていた {busy}・失敗 {failed}",
+            "  インポートしなかった: ほかの場所で作業した（作業した場所が分からない記録を含む）{other}・subagent {subagent}・残す期間より古い {old}・別の回収が持っていた {busy}・失敗 {failed}",
             other = side.other,
             subagent = side.subagent,
             old = side.old,
@@ -90,7 +90,7 @@ pub fn report_text(report: &Report, check: bool, repository: &str) -> String {
     if check {
         out.push(msg!(
             "recall.import_hint",
-            "取り込むには、--check を付けずに打つ（打つたびに、続きだけを取り込む）"
+            "インポートするには、--check を付けずに実行する（実行するたびに、続きだけをインポートする）"
         ));
     }
     plain(&out.join("\n"))
@@ -103,7 +103,7 @@ pub fn import(dirs: &Dirs, here: &Here, settings: Settings, check: bool, agent: 
             "{}",
             msg!(
                 "recall.import_off",
-                "保管は止めてある（[recall] enabled = false）ので、取り込まなかった"
+                "保管は止めてある（[recall] enabled = false）ので、インポートしなかった"
             )
         );
         return 1;
