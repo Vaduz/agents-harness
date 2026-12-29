@@ -311,99 +311,99 @@ en_hash = "9feb22ad197c"
 file = "src/agents_harness/docs/checks.md"
 ja = "点検とチェック"
 en = "doctor-and-checks"
-ja_hash = "65279dcf8c83"
-en_hash = "50ed65f33138"
+ja_hash = "a1e4517f621c"
+en_hash = "96a05e7d81b4"
 
 [[section]]
 file = "src/agents_harness/docs/checks.md"
 ja = "doctor-の観点と項目の状態"
 en = "aspects-and-item-states-of-doctor"
-ja_hash = "9bb4b9e997e0"
-en_hash = "847b3703762f"
+ja_hash = "71711ff92352"
+en_hash = "b2eba5d5e15a"
 
 [[section]]
 file = "src/agents_harness/docs/checks.md"
 ja = "観点の結果"
 en = "aspect-results"
-ja_hash = "dfef174f8cbd"
-en_hash = "fdb82a4455b3"
+ja_hash = "96b2e3217603"
+en_hash = "bade67841708"
 
 [[section]]
 file = "src/agents_harness/docs/checks.md"
 ja = "項目の状態"
 en = "item-states"
-ja_hash = "8aab498bfaeb"
-en_hash = "7e374abfb929"
+ja_hash = "3f4c176305dc"
+en_hash = "d0dddf3cc61b"
 
 [[section]]
 file = "src/agents_harness/docs/checks.md"
 ja = "doctor-の実行と出力"
 en = "running-doctor"
-ja_hash = "d9ede1a1b8fd"
-en_hash = "d44a04f05ec9"
+ja_hash = "183a86498091"
+en_hash = "4d11ee41d175"
 
 [[section]]
 file = "src/agents_harness/docs/checks.md"
 ja = "ai-を呼ぶ項目"
 en = "items-that-call-the-ai"
-ja_hash = "e54d3566f571"
-en_hash = "7d1d726c1595"
+ja_hash = "be345a88467e"
+en_hash = "a6ba71432bce"
 
 [[section]]
 file = "src/agents_harness/docs/checks.md"
 ja = "commit-前のチェック"
 en = "checks-before-a-commit"
-ja_hash = "13e8c08a8a3a"
-en_hash = "024e40ab3597"
+ja_hash = "8b11c70eb371"
+en_hash = "b37ad7194f0a"
 
 [[section]]
 file = "src/agents_harness/docs/checks.md"
 ja = "実行中と失敗の出力"
 en = "output-while-running-and-on-failure"
-ja_hash = "361ac748c12a"
-en_hash = "2dd7b5a3ed59"
+ja_hash = "4a9843534e4d"
+en_hash = "06dc9b048aaa"
 
 [[section]]
 file = "src/agents_harness/docs/checks.md"
 ja = "フックの設定の読み取り"
 en = "reading-the-hook-settings"
-ja_hash = "3bb860fd7369"
-en_hash = "92dc087a00bc"
+ja_hash = "f3f17b6a154c"
+en_hash = "7624b9e5247e"
 
 [[section]]
 file = "src/agents_harness/docs/checks.md"
 ja = "追加した行の-api-キーと秘密鍵の確認"
 en = "checking-added-lines-for-keys"
-ja_hash = "3f695109abd0"
-en_hash = "7ed4e0cba172"
+ja_hash = "2c4d62413580"
+en_hash = "c3f246e25cb1"
 
 [[section]]
 file = "src/agents_harness/docs/checks.md"
 ja = "git-のフックと-steps"
 en = "git-hooks-and-steps"
-ja_hash = "03038e95cf39"
-en_hash = "5bbc1630d9a9"
+ja_hash = "381e511661c2"
+en_hash = "40217da90dd0"
 
 [[section]]
 file = "src/agents_harness/docs/checks.md"
 ja = "commit-を止める条件"
 en = "when-a-check-blocks-a-commit"
-ja_hash = "0172139a06ac"
-en_hash = "06d970db39ef"
+ja_hash = "ecd460a6b310"
+en_hash = "eda47673e065"
 
 [[section]]
 file = "src/agents_harness/docs/checks.md"
 ja = "commit-を止めない一覧を読む時点"
 en = "when-to-read-the-lists-that-do-not-block"
-ja_hash = "01b81b843f71"
-en_hash = "06df18429744"
+ja_hash = "e003e6ccba98"
+en_hash = "39e435263028"
 
 [[section]]
 file = "src/agents_harness/docs/checks.md"
 ja = "テーブルテストは失敗する例と通る例を持つ"
 en = "table-tests-hold-failing-and-passing-examples"
-ja_hash = "e1f25ad22a0b"
-en_hash = "9b8da455a4ff"
+ja_hash = "f2f881a90c57"
+en_hash = "a245a842316a"
 
 [[section]]
 file = "src/agents_harness/docs/multi-agent.md"
