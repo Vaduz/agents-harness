@@ -65,7 +65,7 @@ fn pick_worker_pane(
         if found.is_empty() {
             return Err(msg!(
                 "restart.worker_panes",
-                "Worker {value}（{clone}）で動くエージェントのペインが {found} 個（1 個でない）",
+                "Worker {value}（{clone}）でエージェントが動くペインが {found} 個で、1 個ではない。harness workers list で確認する",
                 value = number,
                 clone = clone.display(),
                 found = 0
@@ -73,7 +73,7 @@ fn pick_worker_pane(
         }
         return Err(msg!(
             "restart.worker_panes_several",
-            "Worker {value}（{clone}）のペインが {found} 個（1 個でない）: {panes}。--pane でペインを指す",
+            "Worker {value}（{clone}）のペインが {found} 個ある: {panes}。--pane でペインを指定する",
             value = number,
             clone = clone.display(),
             found = found.len(),
@@ -92,7 +92,7 @@ fn pick_worker_pane(
         {
             return Err(msg!(
                 "restart.worker_elsewhere",
-                "Worker {value} のペイン {pane} の {agent}（pid {pid}）が、clone {clone} の外（{place}）で作業している。意図して再起動するなら --pane でペインを指す",
+                "Worker {value} のペイン {pane} の {agent}（pid {pid}）が、clone {clone} の外（{place}）で作業している。そのペインを再起動するなら --pane で指定する",
                 value = number,
                 pane = one.pane,
                 agent = agent,
@@ -127,7 +127,7 @@ fn target_pane_ref(target: &str, caller: &Caller) -> Result<String, String> {
     if tmux_session(&target_ref) != tmux_session(caller.pane_ref) {
         return Err(msg!(
             "restart.target_other_session",
-            "対象のペイン {target} が、打った側（{caller}）と別の tmux セッションに在る",
+            "対象のペイン {target} が、実行したペイン（{caller}）とは別の tmux セッションにある",
             target = target,
             caller = caller.pane_ref
         ));
@@ -146,7 +146,7 @@ fn target_agent(target: &str) -> Result<(i64, &'static str), String> {
     if agents.len() != 1 {
         return Err(msg!(
             "restart.target_agents",
-            "対象のペイン {target} で動く {agents} が {found} 個（1 個でない）",
+            "対象のペイン {target} で動く {agents} が {found} 個で、1 個ではない",
             target = target,
             agents = either(AGENTS),
             found = agents.len()
@@ -163,7 +163,7 @@ fn check_target_role(target: &str, given: Option<&str>, env: &BTreeMap<String, S
         env.get(crate::role::ENV).map_or("", String::as_str),
         &msg!(
             "restart.role_hint_other",
-            "手で起動したペインなら、--role worker で役割を渡す"
+            "手動で起動したペインなら、--role worker で役割を指定する"
         ),
     )
     .map_err(|problem| {
@@ -177,7 +177,7 @@ fn check_target_role(target: &str, given: Option<&str>, env: &BTreeMap<String, S
     if role != TARGET_ROLE {
         return Err(msg!(
             "restart.target_not_worker",
-            "対象のペイン {target} の役割が {target_role} でない（{role}）。再起動できるのは Worker のペインだけ",
+            "対象のペイン {target} の役割が {target_role} ではない（{role}）。再起動できるのは Worker のペインだけ",
             target = target,
             target_role = TARGET_ROLE,
             role = role
@@ -208,7 +208,7 @@ fn target_location(agent: &str, pid: i64, root: &Path) -> Result<(PathBuf, Strin
     let Some(target_root) = proc_root(pid) else {
         return Err(msg!(
             "restart.target_not_git",
-            "対象の {agent}（pid {pid}）の置き場が git の clone でない",
+            "対象の {agent}（pid {pid}）のディレクトリが git の clone ではない",
             agent = agent,
             pid = pid
         ));
@@ -219,7 +219,7 @@ fn target_location(agent: &str, pid: i64, root: &Path) -> Result<(PathBuf, Strin
     ) {
         return Err(msg!(
             "restart.target_not_clone",
-            "対象の置き場 {target_root} が、このリポジトリ（{root}）の clone でない（最初の commit が違う）",
+            "対象のディレクトリ {target_root} は、このリポジトリ（{root}）の clone ではない（最初の commit が違う）",
             target_root = target_root.display(),
             root = root.display()
         ));
@@ -228,7 +228,7 @@ fn target_location(agent: &str, pid: i64, root: &Path) -> Result<(PathBuf, Strin
     if !target_root.join(&role_file).is_file() {
         return Err(msg!(
             "restart.target_no_role_file",
-            "対象の置き場に役割文が無い: {path}",
+            "対象のディレクトリに役割文が無い: {path}",
             path = target_root.join(&role_file).display()
         ));
     }

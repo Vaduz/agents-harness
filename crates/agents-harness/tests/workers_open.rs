@@ -267,7 +267,7 @@ fn a_clone_with_no_pane_is_opened_on_its_previous_conversation_or_on_a_new_one()
     // Failing: the number is held now.
     let (code, out) = scene.harness("open --worker 2 --resume");
     assert_eq!(code, 1, "{out}");
-    assert!(out.contains("既に居る"), "{out}");
+    assert!(out.contains("にある。open はペインの無い clone だけを開く"), "{out}");
 }
 
 #[test]
@@ -300,7 +300,7 @@ fn an_id_given_needs_the_shape_and_a_transcript_of_this_clone() {
         ),
         (format!("open --worker 9 --resume {OLD} --check"), "が無い"),
         // Quoted, so that the harness receives the metacharacters as one argument and not the shell.
-        ("open --worker 2 --resume 'x;rm' --check".to_string(), "形でない"),
+        ("open --worker 2 --resume 'x;rm' --check".to_string(), "形式ではない"),
         ("open --worker 9 --new --check".to_string(), "が無い"),
     ] {
         let (code, out) = scene.harness(&args);
@@ -409,7 +409,7 @@ fn only_the_organizers_pane_may_type_it() {
     let command = format!("{} workers open --worker 2 --resume --check", bin().display());
     let (code, out) = ask_in(&dir, &command);
     assert_eq!(code, 1, "{out}");
-    assert!(out.contains("organizer のペインだけ"), "{out}");
+    assert!(out.contains("organizer のペインで実行する"), "{out}");
 }
 
 #[test]

@@ -32,16 +32,16 @@ fn gate_text(hold: &Hold) -> String {
     match hold {
         Hold::TaskActive(phase) => msg!(
             "workers.set_hold_task",
-            "担当が{phase}（会話の途中でモデルを替えると、次のリクエストが履歴の全部を読み直す）。`tasks accept` か `tasks withdraw` で終えてから打つ",
+            "担当が{phase}（会話の途中でモデルを変えると、次のリクエストで履歴の全部を読み直す）。`harness tasks accept` か `harness tasks withdraw` で担当を終了させてから実行する",
             phase = Phase::label(*phase)
         ),
         Hold::Draft => msg!(
             "workers.set_hold_draft",
-            "入力欄に文が入っている（打つキーはその文へ入る）。空になってから打つ"
+            "入力欄に文字がある（送るキーがその文字に続けて入力される）。入力欄が空になってから実行する"
         ),
         Hold::DraftUnreadable => msg!(
             "workers.set_hold_draft_unreadable",
-            "画面から入力欄を読めない（読めないものは、空と見なさない）"
+            "画面から入力欄を読めないので、空と判断しない。そのペインの画面を確認する"
         ),
     }
 }
@@ -59,7 +59,7 @@ pub fn wanted(org_root: &Path, number: u32, model: Option<String>, effort: Optio
     if profile.is_empty() {
         return Err(msg!(
             "workers.set_no_profile",
-            "--model も --effort も無く、設定に Worker {number} のプロファイルも書かれていない（[launch] の {side} のキー）",
+            "--model も --effort も指定が無く、設定に Worker {number} のプロファイルも無い（[launch] の {side} のキー）。どちらかを指定するか、設定に書いて commit する",
             number = number,
             side = if number % 2 == 1 {
                 "worker_odd_*"
@@ -87,7 +87,7 @@ fn pick(workers: &[WorkerPane], number: u32) -> Result<(WorkerPane, i64), String
     let [one] = found[..] else {
         return Err(msg!(
             "workers.set_no_worker",
-            "Worker {number} のペインがちょうど 1 つは見つからない（`harness workers list` で確かめる）",
+            "Worker {number} のペインが 1 個に決まらない（`harness workers list` で確認する）",
             number = number
         ));
     };
@@ -95,13 +95,13 @@ fn pick(workers: &[WorkerPane], number: u32) -> Result<(WorkerPane, i64), String
         Some((pid, "claude")) => Ok((one.clone(), pid)),
         Some((_, other)) => Err(msg!(
             "workers.set_not_claude",
-            "Worker {number} のエージェントは {agent}。モデルと effort を替えられるのは claude の Worker だけ（Codex は対象の外）",
+            "Worker {number} のエージェントは {agent}。モデルと effort を変えられるのは claude の Worker だけ",
             number = number,
             agent = other
         )),
         None => Err(msg!(
             "workers.set_no_agent",
-            "Worker {number} のペイン {pane} にエージェントが居ない",
+            "Worker {number} のペイン {pane} にエージェントが無い",
             number = number,
             pane = one.pane.clone()
         )),
@@ -146,7 +146,7 @@ pub fn set(ctx: &Ctx, number: u32, model: Option<String>, effort: Option<String>
     let Some(peer) = sessions.peer_of(pid, &worker.pane) else {
         return refuse(&msg!(
             "workers.set_no_session",
-            "Worker {number} のペイン {pane} の claude が、生きている対話のセッションの中に居ない（`harness sessions` で確認する）",
+            "Worker {number} のペイン {pane} の claude が、生きている対話セッションの一覧に無い（`harness sessions` で確認する）",
             number = number,
             pane = worker.pane.clone()
         ));
@@ -169,7 +169,7 @@ pub fn set(ctx: &Ctx, number: u32, model: Option<String>, effort: Option<String>
                 "\n{}",
                 msg!(
                     "workers.set_check_hold",
-                    "--check なので何もしていない。今打つと、送らない: {reason}",
+                    "--check なので何もしていない。今実行すると、次の理由でキーを送らない: {reason}",
                     reason = reason
                 )
             );
@@ -179,7 +179,7 @@ pub fn set(ctx: &Ctx, number: u32, model: Option<String>, effort: Option<String>
             "\n{}",
             msg!(
                 "workers.set_check_send",
-                "--check なので何もしていない。今打つと、ペイン {pane} の /{screen} の画面を、このセッションだけに使う形で操作する。",
+                "--check なので何もしていない。今実行すると、ペイン {pane} の /{screen} の画面を操作して、このセッションだけに値を使う。",
                 pane = worker.pane.clone(),
                 screen = if profile.model.is_some() { "model" } else { "effort" }
             )
@@ -202,7 +202,7 @@ pub(super) fn change_locked(
         drop(held);
         return Err(Failure::Other(msg!(
             "workers.set_not_sent",
-            "キーを打たない: {reason}",
+            "キーを送らない: {reason}",
             reason = reason
         )));
     }
@@ -216,7 +216,7 @@ pub(super) fn change_locked(
         let shown = settings.map_or_default(|path| path.display().to_string());
         return Err(Failure::Settings(msg!(
             "workers.set_settings_changed",
-            "ユーザの設定 {path} が、この操作の前後で変わった。このコマンドは書かないはずなので、中身を確かめる（操作の結果: {outcome}）",
+            "ユーザの設定 {path} が、この操作の前後で変わった。このコマンドは書き換えないはずなので、内容を確認する（操作の結果: {outcome}）",
             path = shown,
             outcome = match &outcome {
                 Ok(Outcome::Set(line)) => line.clone(),
@@ -247,7 +247,7 @@ fn send(worker: &WorkerPane, peer: &Peer, profile: &Profile) -> i32 {
     let Ok(dirs) = crate::message::io::dirs::current() else {
         return refuse(&msg!(
             "workers.set_no_store",
-            "メッセージの置き場を決められない（宛先の lock を取れないので、キーは打たない）"
+            "メッセージの保存先が決まらない（宛先の lock を取れないので、キーは送らない）"
         ));
     };
     let store = Store::at(&dirs.store);
@@ -273,7 +273,7 @@ fn send(worker: &WorkerPane, peer: &Peer, profile: &Profile) -> i32 {
                 "\n{}",
                 msg!(
                     "workers.set_done",
-                    "このセッションだけ替えた（画面: {line}）。次のリクエストから効く。ペインを建て直す前の値で、`--resume` の再起動は、設定のプロファイル（無ければ起動のときのフラグ）に戻る。",
+                    "このセッションだけ変更した（画面: {line}）。次のリクエストから適用される。ペインを作り直すまでの値で、`--resume` の再起動では、設定のプロファイル（無ければ起動のときのフラグ）に戻る。",
                     line = line
                 )
             );

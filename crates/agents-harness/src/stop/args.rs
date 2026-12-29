@@ -32,7 +32,7 @@ pub(super) fn read_request(args: &[String]) -> Result<Request, String> {
             other => {
                 return Err(msg!(
                     "stop.unknown_arg",
-                    "stop が知らない引数: {arg}（harness stop --help）",
+                    "stop にこの引数は無い: {arg}（使い方は harness stop --help）",
                     arg = other
                 ));
             }

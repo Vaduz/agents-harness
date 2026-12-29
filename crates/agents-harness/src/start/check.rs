@@ -42,7 +42,7 @@ fn print_copies(setup: &Setup) {
         "  {}",
         msg!(
             "start.plan_copy",
-            "Worker の clone へ写す追跡しないファイル（[launch] の worker_copy_files）"
+            "Worker の clone にコピーする追跡しないファイル（[launch] の worker_copy_files）"
         )
     );
     for text in lines {
@@ -62,7 +62,7 @@ fn print_uncommitted(setup: &Setup, clones_to_prepare: bool) {
             "  {}",
             msg!(
                 "start.plan_give",
-                "用意する clone には、HEAD に無いハーネスのファイル {count} 件を写す（.git/info/exclude に書く）",
+                "用意する clone には、HEAD に無いハーネスのファイル {count} 件をコピーする（.git/info/exclude に書く）",
                 count = new.len()
             )
         );
@@ -76,7 +76,7 @@ fn print_without_wiring(setup: &Setup) -> bool {
     print_paths(
         msg!(
             "start.plan_without_wiring",
-            "配線を持たない clone: {count} 件（まだ無い clone は origin の内容次第なので、ここでは見ない）",
+            "設定ファイルを持たない clone: {count} 件（まだ無い clone は origin の内容で決まるので、ここでは確認しない）",
             count = clones.len()
         ),
         &clones,
@@ -114,7 +114,7 @@ pub(super) fn run_check(setup: &Setup, passthrough: &[String]) -> i32 {
     print_paths(
         msg!(
             "start.plan_existing",
-            "既に在る clone: {count} 件（触らない）",
+            "すでにある clone: {count} 件（変更しない）",
             count = existing.len()
         ),
         &existing,
@@ -122,7 +122,7 @@ pub(super) fn run_check(setup: &Setup, passthrough: &[String]) -> i32 {
     print_paths(
         msg!(
             "start.plan_without_role",
-            "役割文を持たない clone: {count} 件（まだ無い clone は origin の内容次第なので、ここでは見ない）",
+            "役割文を持たない clone: {count} 件（まだ無い clone は origin の内容で決まるので、ここでは確認しない）",
             count = without_role.len()
         ),
         &without_role,
@@ -134,7 +134,7 @@ pub(super) fn run_check(setup: &Setup, passthrough: &[String]) -> i32 {
         print_paths(
             msg!(
                 "start.plan_added",
-                "配置が Worker を名指さないので、min_workers の数の Worker を tmuxp のあとに足す: {count} 件",
+                "配置が Worker のペインを書いていないので、tmuxp の後に min_workers の数の Worker を追加する: {count} 件",
                 count = added.len()
             ),
             &added.iter().map(PathBuf::as_path).collect::<Vec<_>>(),
@@ -145,7 +145,7 @@ pub(super) fn run_check(setup: &Setup, passthrough: &[String]) -> i32 {
         println!("  {note}");
     }
     print_copies(setup);
-    println!("  {}", msg!("start.plan_env", "配置へ渡す値"));
+    println!("  {}", msg!("start.plan_env", "配置に渡す値"));
     let names = ["AGENT_REPO_ROOT", "AGENT_REPO_NAME", "AGENT_HARNESS_DIR"]
         .into_iter()
         .chain(SLOTS.iter().map(|slot| slot.env));
@@ -156,7 +156,7 @@ pub(super) fn run_check(setup: &Setup, passthrough: &[String]) -> i32 {
         "  {}",
         msg!(
             "start.plan_panes",
-            "開くペイン（置き場を書いていないペインは、どこから継いだかを添える）"
+            "開くペイン（ディレクトリを書いていないペインには、どこの指定を使うかを付ける）"
         )
     );
     for opening in panes(&setup.layout, &setup.env, setup.root) {
@@ -176,13 +176,13 @@ pub(super) fn run_check(setup: &Setup, passthrough: &[String]) -> i32 {
     if !without_role.is_empty() {
         tail.push_str(&msg!(
             "start.checked_without_role",
-            "役割文を持たない clone が在るので、--check なしで打つと tmux を起動せずに止まる。"
+            "役割文を持たない clone があるので、--check を外して実行すると tmux を起動せずに終了する。"
         ));
     }
     if lacking_wiring {
         tail.push_str(&msg!(
             "start.checked_without_wiring",
-            "配線を持たない clone が在るので、--check なしで打つと tmux を起動せずに止まる。"
+            "設定ファイルを持たない clone があるので、--check を外して実行すると tmux を起動せずに終了する。"
         ));
     }
     tail.push_str(&super::stale_pin::checked_note(old_pins));

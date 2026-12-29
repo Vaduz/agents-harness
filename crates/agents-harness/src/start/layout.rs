@@ -161,7 +161,7 @@ pub(super) fn read_layout(root: &Path) -> Result<String, String> {
     if !config_file.is_file() {
         return Err(msg!(
             "start.no_config",
-            "{path} が無い（ハーネスの配置。`harness sync` で届く）",
+            "{path}（ハーネスの配置）が無い。`harness sync` を実行すると配布される",
             path = rel
         ));
     }

@@ -19,7 +19,7 @@ fn print_ttyd(root: &Path) -> (String, bool) {
                 "    {}",
                 msg!(
                     "start.plan_web_ttyd_ready",
-                    "ttyd: 入っている（{path}）",
+                    "ttyd: インストール済み（{path}）",
                     path = path.display()
                 )
             );
@@ -30,7 +30,7 @@ fn print_ttyd(root: &Path) -> (String, bool) {
                 "    {}",
                 msg!(
                     "start.plan_web_ttyd_install",
-                    "ttyd: 入っていない。起動のときに mise で入れる（mise install {spec}。mise の設定は書かない）",
+                    "ttyd: 未インストール。起動のときに mise でインストールする（mise install {spec}。mise の設定は書かない）",
                     spec = web::spec()
                 )
             );
@@ -41,7 +41,7 @@ fn print_ttyd(root: &Path) -> (String, bool) {
                 "    {}",
                 msg!(
                     "start.plan_web_ttyd_no_mise",
-                    "ttyd: 入っておらず、入れる mise も無いので、--web は使えない（{help}）",
+                    "ttyd: 未インストールで、インストールに使う mise も無いので、--web は使えない（{help}）",
                     help = crate::pin::mise::mise_help()
                 )
             );
@@ -61,7 +61,7 @@ pub(super) fn print_web(setup: &Setup, port: u16, passthrough: &[String]) -> boo
         "  {}",
         msg!(
             "start.plan_web",
-            "--web: ttyd の window（足すだけで、ここでは何も入れず、何も起動しない）"
+            "--web: ttyd のウィンドウ（ここでは予定を表示するだけで、インストールも起動もしない）"
         )
     );
     let asked = || -> Result<(bool, bool), Unanswered> {
@@ -88,11 +88,11 @@ pub(super) fn print_web(setup: &Setup, port: u16, passthrough: &[String]) -> boo
     println!(
         "    {}",
         if exists {
-            msg!("start.plan_web_session_exists", "セッション {name}: 在る", name = name)
+            msg!("start.plan_web_session_exists", "セッション {name}: ある", name = name)
         } else {
             msg!(
                 "start.plan_web_session_new",
-                "セッション {name}: まだ無い（tmuxp が組んだあとに window を足す）",
+                "セッション {name}: まだ無い（tmuxp が作った後にウィンドウを追加する）",
                 name = name
             )
         }
@@ -102,7 +102,7 @@ pub(super) fn print_web(setup: &Setup, port: u16, passthrough: &[String]) -> boo
             "    {}",
             msg!(
                 "start.plan_web_window_present",
-                "window {window}: 在るので足さない。ブラウザで開く: {url}",
+                "ウィンドウ {window}: あるので追加しない。ブラウザで開く: {url}",
                 window = web::WINDOW,
                 url = web::url(port)
             )
@@ -113,7 +113,7 @@ pub(super) fn print_web(setup: &Setup, port: u16, passthrough: &[String]) -> boo
         "    {}",
         msg!(
             "start.plan_web_window_add",
-            "window {window}: 足す（ttyd が {name} に attach する。ブラウザで開く: {url}）",
+            "ウィンドウ {window}: 追加する（ttyd が {name} に attach する。ブラウザで開く: {url}）",
             window = web::WINDOW,
             name = name,
             url = web::url(port)
@@ -123,7 +123,7 @@ pub(super) fn print_web(setup: &Setup, port: u16, passthrough: &[String]) -> boo
     match web::port_problem(port) {
         None => println!(
             "    {}",
-            msg!("start.plan_web_port_free", "port {port}: 空いている", port = port)
+            msg!("start.plan_web_port_free", "ポート {port}: 空いている", port = port)
         ),
         Some(problem) => {
             println!("    {problem}");
@@ -135,7 +135,7 @@ pub(super) fn print_web(setup: &Setup, port: u16, passthrough: &[String]) -> boo
             "    {}",
             msg!(
                 "start.plan_web_command",
-                "window のコマンド（loopback だけ・入力を許す・origin を照合する・window の大きさに関与しない）: {line}",
+                "ウィンドウのコマンド（loopback のみ・入力を受け付ける・origin を確認する・ウィンドウの大きさを変えない）: {line}",
                 line = pyshlex::join(&argv)
             )
         ),

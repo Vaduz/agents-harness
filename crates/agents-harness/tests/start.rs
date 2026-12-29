@@ -151,12 +151,12 @@ fn check_lists_without_writing() {
   読む配置: .config/tmuxp.yaml
   用意する clone: 1 件
     {base}/repo3
-  既に在る clone: 1 件（触らない）
+  すでにある clone: 1 件（変更しない）
     {base}/repo2
-  役割文を持たない clone: 0 件（まだ無い clone は origin の内容次第なので、ここでは見ない）
-  配線を持たない clone: 0 件（まだ無い clone は origin の内容次第なので、ここでは見ない）
-  配置が Worker のペインを 2 面名指しているので、そのとおりに起動する（[launch] の min_workers は掛けない）。配置から Worker の window を外すと、min_workers の数で起動し、harness workers で足し引きできる
-  配置へ渡す値
+  役割文を持たない clone: 0 件（まだ無い clone は origin の内容で決まるので、ここでは確認しない）
+  設定ファイルを持たない clone: 0 件（まだ無い clone は origin の内容で決まるので、ここでは確認しない）
+  配置が Worker のペインを 2 個書いているので、そのとおりに起動する（[launch] の min_workers は適用しない）。配置から Worker のウィンドウを削除すると、min_workers の数で起動し、harness workers で追加と削除ができる
+  配置に渡す値
     AGENT_REPO_ROOT={base}/repo
     AGENT_REPO_NAME=repo
     AGENT_HARNESS_DIR=.agents/harness
@@ -164,7 +164,7 @@ fn check_lists_without_writing() {
     AGENT_WORKER_FLAGS=--model w
     AGENT_CODEX_ORGANIZER_FLAGS=
     AGENT_CODEX_WORKER_FLAGS=-s read-only
-  開くペイン（置き場を書いていないペインは、どこから継いだかを添える）
+  開くペイン（ディレクトリを書いていないペインには、どこの指定を使うかを付ける）
     organizer/1  {base}/repo（session から）: AGENT_ROLE=organizer claude --model o --name repo-organizer --append-system-prompt \"$(cat .agents/harness/prompts/organizer.md)\"
     workers/1  {base}/repo2: AGENT_ROLE=worker claude --model w --append-system-prompt \"$(cat .agents/harness/prompts/worker.md)\"
     workers/2  {base}/repo3: codex update && AGENT_ROLE=worker codex -s read-only -c developer_instructions=\"$(cat .agents/harness/prompts/worker.md)\"
@@ -183,7 +183,7 @@ fn check_lists_without_writing() {
     let out = text(&done.stdout);
     assert!(
         out.contains("  役割文を持たない clone: 1 件")
-            && out.ends_with("--check なしで打つと tmux を起動せずに止まる。\n"),
+            && out.ends_with("--check を外して実行すると tmux を起動せずに終了する。\n"),
         "{out}"
     );
 }
@@ -195,14 +195,14 @@ fn help_and_missing_layout() {
     // Arguments are resolved before the clone (a clone used to be created with `--help`).
     let done = run(&scratch, &root, &["--check", "--help"], "/usr/bin:/bin");
     assert_eq!(done.status.code(), Some(0));
-    assert!(text(&done.stdout).starts_with("Organizer と Worker を 1 コマンドで立ち上げる起動係"));
+    assert!(text(&done.stdout).starts_with("Organizer と Worker の tmux セッションを 1 コマンドで起動する"));
     assert!(!scratch.path.join("repo3").exists(), "--help created a clone");
     fs::remove_file(root.join(".config/tmuxp.yaml")).unwrap();
     let done = run(&scratch, &root, &["--check"], "/usr/bin:/bin");
     assert_eq!(done.status.code(), Some(1));
     assert_eq!(
         text(&done.stderr),
-        ".agents/harness/tmuxp.yaml が無い（ハーネスの配置。`harness sync` で届く）\n"
+        ".agents/harness/tmuxp.yaml（ハーネスの配置）が無い。`harness sync` を実行すると配布される\n"
     );
 }
 
@@ -273,7 +273,7 @@ fn uncommitted_harness_files_are_given_to_new_clones_and_always_warned_about() {
     let said = text(&done.stdout);
     assert_eq!(done.status.code(), Some(0), "{said}{}", text(&done.stderr));
     assert!(
-        said.contains("2 件が commit されていない") && said.contains("HEAD に無いハーネスのファイル 2 件を写す"),
+        said.contains("2 件が commit されていない") && said.contains("HEAD に無いハーネスのファイル 2 件をコピーする"),
         "{said}"
     );
     assert!(!scratch.path.join("repo2").exists(), "--check made a clone");
@@ -402,15 +402,16 @@ fn comment_lines_that_show_the_old_form_do_not_name_a_worker_pane() {
     let out = text(&done.stdout);
     assert_eq!(done.status.code(), Some(0), "{}{}", out, text(&done.stderr));
     assert!(
-        out.contains("配置が Worker を名指さないので、min_workers の数の Worker を tmuxp のあとに足す: 2 件")
-            && !out.contains("名指しているので"),
+        out.contains(
+            "配置が Worker のペインを書いていないので、tmuxp の後に min_workers の数の Worker を追加する: 2 件"
+        ) && !out.contains("個書いているので"),
         "{out}"
     );
     let named = format!("{edited}      - start_directory: ${{AGENT_REPO_ROOT}}2\n        shell_command: claude\n");
     write(&root, ".config/tmuxp.yaml", &named);
     let done = run(&scratch, &root, &["--check"], "/usr/bin:/bin");
     assert!(
-        text(&done.stdout).contains("配置が Worker のペインを 1 面名指しているので"),
+        text(&done.stdout).contains("配置が Worker のペインを 1 個書いているので"),
         "{}",
         text(&done.stdout)
     );
@@ -432,10 +433,9 @@ fn stops_before_tmux_without_role() {
     assert!(text(&done.stdout).contains(&format!("Worker の clone を用意する: {}/repo3", scratch.path.display())));
     let err = text(&done.stderr);
     assert!(
-        err.contains(
-            "役割文（.agents/harness/prompts/worker.md）を持たない clone があるので、tmux を起動せずに止める。"
-        ) && err.contains(&format!("  {}/repo2\n", scratch.path.display()))
-            && err.contains("直し方: その clone で git pull --ff-only を打つ"),
+        err.contains("役割文（.agents/harness/prompts/worker.md）を持たない clone があるので、tmux を起動しない。")
+            && err.contains(&format!("  {}/repo2\n", scratch.path.display()))
+            && err.contains("直し方: その clone のセッションか人が、その clone で git pull --ff-only を実行する"),
         "{err}"
     );
     assert!(
@@ -473,8 +473,8 @@ AGENT_WORKER_FLAGS=--model w
 /// The programs a launch needs. Each missing one is named with how to install it, and nothing is created (no Worker clone). With both on PATH, the clone is prepared and the launch goes on.
 #[test]
 fn a_missing_tmux_or_tmuxp_stops_before_anything_is_created() {
-    let tmux = "tmux が無い（PATH に無い）。OS のパッケージ管理で入れる（apt install tmux・brew install tmux など）\n";
-    let tmuxp = "tmuxp が無い（tmux の配置を読む道具）。入れ方: mise use -g uv pipx:tmuxp（ほかの方法は https://tmuxp.git-pull.com/installation/ ）\n";
+    let tmux = "tmux が PATH に無い。OS のパッケージマネージャでインストールする（apt install tmux・brew install tmux など）\n";
+    let tmuxp = "tmuxp（tmux の配置を読み込むツール）が無い。インストール: mise use -g uv pipx:tmuxp（ほかの方法は https://tmuxp.git-pull.com/installation/ ）\n";
     let cases: [(&[&str], Option<String>); 4] = [
         (&["tmux", "tmuxp"], None),
         (&["tmuxp"], Some(tmux.to_string())),

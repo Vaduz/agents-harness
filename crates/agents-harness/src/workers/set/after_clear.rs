@@ -40,7 +40,7 @@ pub fn apply_after_clear(pane: &str, org_root: &Path, clone: &Path, peer: &Peer,
             "{}",
             msg!(
                 "workers.set_after_clear_done",
-                "Worker {number} に設定のプロファイル（{profile}）を当てた（画面: {line}）。",
+                "Worker {number} に設定のプロファイル（{profile}）を適用した（画面: {line}）。",
                 number = number,
                 profile = describe(&profile),
                 line = line
@@ -65,7 +65,7 @@ pub fn apply_after_clear(pane: &str, org_root: &Path, clone: &Path, peer: &Peer,
 fn unclosed(number: u32, why: &str) -> String {
     msg!(
         "workers.set_after_clear_unclosed",
-        "workers: `/clear` は効いたが、Worker {number} のペインの画面が閉じたと確認できない（{why}）。何も打つ前に、そのペインの画面を見て閉じる。閉じた後に `harness workers set --worker {number}` で当て直す",
+        "workers: `/clear` は実行されたが、Worker {number} のペインの画面が閉じたと確認できない（{why}）。何も入力する前に、そのペインの画面を見て閉じる。閉じた後に `harness workers set --worker {number}` でもう一度適用する",
         number = number,
         why = why
     )
@@ -75,7 +75,7 @@ fn unclosed(number: u32, why: &str) -> String {
 fn skipped(number: u32, why: &str) -> String {
     msg!(
         "workers.set_after_clear_skipped",
-        "警告: Worker {number} に設定のプロファイルを当てられなかった（{why}）。`harness workers set --worker {number}` で当て直す",
+        "警告: Worker {number} に設定のプロファイルを適用できなかった（{why}）。`harness workers set --worker {number}` でもう一度適用する",
         number = number,
         why = why
     )
@@ -85,7 +85,7 @@ fn skipped(number: u32, why: &str) -> String {
 fn unsettled(number: u32, why: &str) -> String {
     msg!(
         "workers.set_after_clear_unsettled",
-        "警告: Worker {number} に設定のプロファイルを当てなかった（{why}）。直すのは Organizer の clone の設定（commit していること・値が正しいこと）",
+        "警告: Worker {number} に設定のプロファイルを適用しなかった（{why}）。直すのは Organizer の clone の設定（commit していること・値が正しいこと）",
         number = number,
         why = why
     )

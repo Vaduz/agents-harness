@@ -35,7 +35,7 @@ pub struct Stop {
 fn cut_off(io: &Io, pane: &str) -> String {
     msg!(
         "workers.set_screen_cut_off",
-        "画面は開いたが、読めない（ペイン {pane} は {size}）。何も選ばずにやめた。小さいペインでは画面が切れるので、Organizer は `tmux resize-pane -Z -t {pane}` でペインを広げ、`harness workers set --worker <番号>` を打ち、同じ resize のコマンドで戻す",
+        "画面は開いたが、読めない（ペイン {pane} は {size}）。何も選ばずに中止した。小さいペインでは画面が切れるので、Organizer は `tmux resize-pane -Z -t {pane}` でペインを広げ、`harness workers set --worker <番号>` を実行し、同じ resize のコマンドで戻す",
         pane = pane,
         size = size(io, pane)
     )
@@ -81,7 +81,7 @@ fn steer_picker(io: &Io, pane: &str, first: &Picker, model: &str, effort: Option
         let names: Vec<&str> = first.rows.iter().map(|row| row.name.as_str()).collect();
         return stop(msg!(
             "workers.set_no_model_row",
-            "選択画面にモデル {model} が無い（画面のモデル: {names}）。何も選ばずにやめた",
+            "選択画面にモデル {model} が無い（画面のモデル: {names}）。何も選ばずに中止した。画面にあるモデルの名前を --model に指定する",
             model = model,
             names = names.join(" / ")
         ));
@@ -91,7 +91,7 @@ fn steer_picker(io: &Io, pane: &str, first: &Picker, model: &str, effort: Option
     let Some(moved) = moved else {
         return stop(msg!(
             "workers.set_cursor_lost",
-            "カーソルをモデル {model} の行へ動かせなかった。何も選ばずにやめた",
+            "カーソルをモデル {model} の行に移動できなかった。何も選ばずに中止した",
             model = model
         ));
     };
@@ -110,7 +110,7 @@ fn steer_picker(io: &Io, pane: &str, first: &Picker, model: &str, effort: Option
         || {
             stop(msg!(
                     "workers.set_effort_unreachable",
-                    "effort を {effort} にできなかった（このモデルの目盛りに無いか、画面が替わらなかった）。何も選ばずにやめた",
+                    "effort を {effort} にできなかった（このモデルの選択肢に無いか、画面が変わらなかった）。何も選ばずに中止した",
                     effort = target
                 ),
             )
@@ -122,7 +122,7 @@ fn steer_picker(io: &Io, pane: &str, first: &Picker, model: &str, effort: Option
 fn unreadable_effort(shown: &str, target: &str) -> String {
     msg!(
         "workers.set_effort_unknown",
-        "effort の段階を読めない（画面 {shown}・望む値 {target}）。何も選ばずにやめた",
+        "effort の段階を読めない（画面 {shown}・指定した値 {target}）。何も選ばずに中止した",
         shown = shown,
         target = target
     )
@@ -137,7 +137,7 @@ fn through_picker(io: &Io, pane: &str, model: &str, effort: Option<&str>) -> Res
         }
         return stop(msg!(
             "workers.set_no_picker",
-            "/model を打ったが、選択画面が出なかった（{seconds} 秒）。何も選ばずにやめた",
+            "/model を入力したが、選択画面が表示されなかった（{seconds} 秒）。何も選ばずに中止した",
             seconds = SCREEN_WAIT.as_secs()
         ));
     };
@@ -181,7 +181,7 @@ fn through_slider(io: &Io, pane: &str, effort: &str) -> Result<Outcome, String> 
         }
         return stop(msg!(
             "workers.set_no_slider",
-            "/effort を打ったが、目盛りが出なかった（{seconds} 秒）。何も選ばずにやめた",
+            "/effort を入力したが、選択画面が表示されなかった（{seconds} 秒）。何も選ばずに中止した",
             seconds = SCREEN_WAIT.as_secs()
         ));
     };
@@ -195,7 +195,7 @@ fn through_slider(io: &Io, pane: &str, effort: &str) -> Result<Outcome, String> 
     if wait_for(io, pane, |text| parse_slider(text).filter(|level| level == effort)).is_none() {
         return stop(msg!(
             "workers.set_effort_unreachable",
-            "effort を {effort} にできなかった（このモデルの目盛りに無いか、画面が替わらなかった）。何も選ばずにやめた",
+            "effort を {effort} にできなかった（このモデルの選択肢に無いか、画面が変わらなかった）。何も選ばずに中止した",
             effort = effort
         ));
     }
@@ -207,7 +207,7 @@ fn through_slider(io: &Io, pane: &str, effort: &str) -> Result<Outcome, String> 
 fn unconfirmed(pane: &str) -> String {
     msg!(
         "workers.set_unconfirmed",
-        "s を押したが、このセッションだけに取ったという行が画面に出なかった（ペイン {pane}）。画面を見て確かめる",
+        "s キーを送ったが、このセッションだけに適用したという行が画面に表示されなかった（ペイン {pane}）。画面を確認する",
         pane = pane
     )
 }
@@ -218,7 +218,7 @@ fn verify(line: &str, model: Option<&str>, effort: Option<&str>) -> Result<Outco
     } else {
         Err(msg!(
             "workers.set_mismatch",
-            "画面が言ったことが、望んだ値と合わない: {line}",
+            "画面の表示が、指定した値と一致しない: {line}",
             line = line
         ))
     }
@@ -241,7 +241,7 @@ fn finish(io: &Io, pane: &str, result: Result<Outcome, String>) -> Result<Outcom
             result.err(),
             msg!(
                 "workers.set_pane_unreadable_end",
-                "終わったときにペイン {pane} の画面を読めない。選択画面が開いたままか確かめられない",
+                "操作の後にペイン {pane} の画面を読めない。選択画面が開いたままかを確認できない",
                 pane = pane
             ),
             None,
@@ -265,7 +265,7 @@ fn finish(io: &Io, pane: &str, result: Result<Outcome, String>) -> Result<Outcom
             result.err(),
             msg!(
                 "workers.set_pane_unreadable_after",
-                "Escape の後にペイン {pane} の画面を読めない。画面が閉じたか確かめられない（開いたままかもしれない）",
+                "Escape の後にペイン {pane} の画面を読めない。画面が閉じたかを確認できない（開いたままの可能性がある）",
                 pane = pane
             ),
             Some(screen_tail(&first)),
@@ -276,7 +276,7 @@ fn finish(io: &Io, pane: &str, result: Result<Outcome, String>) -> Result<Outcom
             return result.map_err(|reason| Stop {
                 reason: join_lines(
                     Some(reason),
-                    msg!("workers.set_screen_was", "止まったときの画面:"),
+                    msg!("workers.set_screen_was", "中止したときの画面:"),
                     Some(screen_tail(&first)),
                 ),
                 unclosed: false,

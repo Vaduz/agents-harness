@@ -33,19 +33,38 @@ use show::{server_words, show_plan, show_reasons};
 pub fn description() -> String {
     msg!(
         "stop.help",
-        "リポジトリの tmux セッションのエージェントを穏やかに終わらせてから、セッションを閉じる。`harness start` の対。
+        "リポジトリの tmux セッションのエージェントを終了させてから、セッションを閉じる。`harness start` の逆の操作。
 
-    harness stop [-L <名前> | -S <パス>]   セッション全体（Organizer・Worker・watch・web の window）を終わらせて閉じる
-    harness stop --force                   busy・waiting のエージェントと、commit していない変更や remote に無い commit がある clone を越えて終わらせる
-    harness stop --check                   何をするかを出して何もしない
-    harness stop --help                    この説明を出して何もしない
+    harness stop [-L <名前> | -S <パス>] [--force] [--check]
 
-打った clone のために `harness start` が組むセッション（配置の session_name）を、端末か Organizer のペインから終わらせる。`-L` と `-S` は `start` と同じで、tmux のサーバを選ぶ（無ければ `TMUX` が指すサーバか既定のサーバ）。
-エージェントが busy か waiting のとき、clone に commit していない変更かどの remote にも無い commit があるときは、ペインと理由を出して何もしない（`harness workers remove` と同じ判定。`--check` でも）。`--force` は越え、変更は clone に残る。
-終わらせ方は、各エージェントに Escape と Ctrl-C を送り（Claude も Codex も同じ。会話の記録は回ごとに書かれていて、次の `harness start` の後に `claude --resume` か `codex resume` で続けられる）、{cutoff} 秒まで待つ。
-その後も終わらないエージェントが居れば、何も kill せず、セッションを残して理由を出し、終了コード 1 で終わる。全部が終わったらセッションを閉じる（watch と web の window も閉じる）。Organizer のペインから打ったときは、
-ほかを終わらせた後、このペインを tmux サーバへ渡して終わらせ、最後にセッションを閉じる（`harness restart` と同じ渡し方）。セッションが無いときは、何もせずに理由を出して 1 で終わる。clone は消さず、共有の Codex の daemon には触れない
-（→ {ref:src/agents_harness/docs/multi-agent.md#起動の形}）。",
+対象:
+- 実行した clone のために `harness start` が作るセッション（配置の session_name）。Organizer・Worker・watch・web のウィンドウをすべて閉じる。
+- 実行できるのは、Organizer のペインか、セッションの外のターミナル。
+
+止める条件（`--check` でも判定する）:
+- エージェントが busy か waiting。状態を読めない Claude のエージェントも含む。stop を実行したペインの状態は見ない。
+- clone に commit していない変更か、どの remote にも無い commit がある。git の状態を読めない clone も含む。
+
+終了の手順:
+- 各エージェントに Escape と Ctrl-C を送り、{cutoff} 秒まで待つ。
+- 終了しないエージェントがあれば、何も kill せず、セッションを残す。
+- 全部が終了したら、セッションを閉じる。
+- Organizer のペインから実行したときは、そのペインの終了を tmux サーバに任せ、サーバがその後でセッションを閉じる。
+
+clone は消さない。共有の Codex の daemon には触れない。会話は、次の `harness start` の後に `claude --resume` か `codex resume` で続けられる。
+
+オプション:
+    -L <名前>, -S <パス>   tmux のサーバを選ぶ。書かなければ TMUX が指すサーバか既定のサーバ
+    --force                止める条件があっても終了させる。変更と commit は clone に残る
+    --check                予定を表示するだけで何もしない
+    -h, --help             この説明を表示する
+
+終了コード:
+    0  セッションを閉じた（Organizer のペインからは、閉じる操作を tmux サーバに渡した）。--check では止める理由が無い
+    1  セッションが無い、止める理由がある、終了しないエージェントがある、tmux が失敗した
+    2  引数の誤り
+
+詳しくは {ref:src/agents_harness/docs/multi-agent.md#起動の形} を参照。",
         cutoff = CUTOFF
     )
 }
@@ -81,7 +100,7 @@ fn own_pane(tmux: &Tmux, socket: &[String]) -> Result<Option<(String, Option<&'s
     require_organizer(&role, || {
         msg!(
             "stop.only_by_role",
-            "stop を打てるのは {by_role} のペインか、セッションの外の端末だけ（このペインの役割は {shown}）",
+            "このペインの役割は {shown} なので stop できない。{by_role} のペインか、セッションの外のターミナルで実行する",
             by_role = ORGANIZER,
             shown = shown(&role)
         )
@@ -152,7 +171,7 @@ fn run(root: &Path, check: bool, force: bool, socket: &[String]) -> Result<i32, 
     {
         return Err(refuse(&msg!(
             "stop.no_session",
-            "tmux のセッション {session} が無い（{server}）。何もしていない",
+            "tmux のセッション {session} が無い（{server}）ので、何もしていない。別の tmux サーバで開始したセッションは -L か -S で選ぶ",
             session = session,
             server = server_words(socket)
         )));
@@ -192,7 +211,7 @@ fn run(root: &Path, check: bool, force: bool, socket: &[String]) -> Result<i32, 
             "{}",
             msg!(
                 "stop.left",
-                "{cutoff} 秒の後も終わらないエージェントが居る。セッションは閉じずに残している（何も kill していない）:",
+                "{cutoff} 秒待っても終了しないエージェントがある。何も kill せず、セッションを残した:",
                 cutoff = CUTOFF
             )
         );
@@ -211,7 +230,7 @@ fn run(root: &Path, check: bool, force: bool, socket: &[String]) -> Result<i32, 
             "{}",
             msg!(
                 "stop.left_next",
-                "もう一度 harness stop を打つと、終わったものを除いて続ける。画面は tmux attach で確かめる"
+                "画面を tmux attach で確認してから、harness stop をもう一度実行する。終了したエージェントは対象にならない"
             )
         );
         return Err(1);
@@ -222,7 +241,7 @@ fn run(root: &Path, check: bool, force: bool, socket: &[String]) -> Result<i32, 
             "\n{}",
             msg!(
                 "stop.own_handed",
-                "ほかのエージェントは終わった。このペインの {agent} は、tmux サーバへ渡した: {first} 秒後から終わらせ、{close} 秒後にセッション {session} を閉じる。clone は残っている。続きは harness start の後に claude --resume か codex resume",
+                "ほかのエージェントは終了した。このペインの {agent} の終了は tmux サーバに渡した: {first} 秒後から終了させ、{close} 秒後にセッション {session} を閉じる。clone は残る。会話は harness start の後に claude --resume か codex resume で続ける",
                 agent = agent,
                 first = own::FIRST,
                 close = own::CLOSE,
@@ -235,7 +254,7 @@ fn run(root: &Path, check: bool, force: bool, socket: &[String]) -> Result<i32, 
         "\n{}",
         msg!(
             "stop.closed",
-            "エージェントは終わった。セッション {session} を閉じる。clone は残っている。続きは harness start の後に claude --resume か codex resume",
+            "エージェントは終了した。セッション {session} を閉じる。clone は残る。会話は harness start の後に claude --resume か codex resume で続ける",
             session = session
         )
     );

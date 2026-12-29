@@ -157,14 +157,14 @@ pub fn report(agent: &str, pane: &str, seen: Seen, window: Duration) -> String {
         ),
         Seen::Stopped(Screen::Folder(heading)) => msg!(
             "workers.trust_folder",
-            "ペイン {pane} の codex が、フォルダの信頼の画面（{heading}）で止まっている。最初のプロンプトは走っていない。この画面に答えると、続けて hook の信頼の画面（{next}）が出る。答え方は Organizer の役割文の「Codex の信頼の画面」にある。",
+            "ペイン {pane} の codex が、フォルダの信頼の画面（{heading}）で止まっている。最初のプロンプトは実行されていない。この画面に答えると、続けて hook の信頼の画面（{next}）が表示される。答え方は Organizer の役割文の「Codex の信頼の画面」にある。",
             pane = pane,
             heading = heading,
             next = HOOKS_HEADING
         ),
         Seen::Stopped(Screen::Hooks) => msg!(
             "workers.trust_hooks",
-            "ペイン {pane} の codex が、hook の信頼の画面（{heading}）で止まっている。最初のプロンプトは走っていない。答え方は Organizer の役割文の「Codex の信頼の画面」にある。",
+            "ペイン {pane} の codex が、hook の信頼の画面（{heading}）で止まっている。最初のプロンプトは実行されていない。答え方は Organizer の役割文の「Codex の信頼の画面」にある。",
             pane = pane,
             heading = HOOKS_HEADING
         ),
@@ -186,13 +186,13 @@ pub fn report(agent: &str, pane: &str, seen: Seen, window: Duration) -> String {
         ),
         Seen::Nothing if agent == CLAUDE => msg!(
             "workers.trust_claude_nothing",
-            "ペイン {pane} の claude は、{seconds} 秒の間に、フォルダの信頼の確認も起動の表示も画面に現れなかった。tmux capture-pane -p -t {pane} で画面を読んで確認する。",
+            "ペイン {pane} の claude は、{seconds} 秒の間、フォルダの信頼の確認も起動の表示も画面に出なかった。tmux capture-pane -p -t {pane} で画面を確認する。",
             pane = pane,
             seconds = window.as_secs()
         ),
         Seen::Nothing => msg!(
             "workers.trust_nothing",
-            "ペイン {pane} の codex は、{seconds} 秒の間に、信頼の画面も最初のプロンプトの実行も画面に現れなかった。tmux capture-pane -p -t {pane} で画面を読んで確認する。",
+            "ペイン {pane} の codex は、{seconds} 秒の間、信頼の画面も最初のプロンプトの実行も画面に出なかった。tmux capture-pane -p -t {pane} で画面を確認する。",
             pane = pane,
             seconds = window.as_secs()
         ),

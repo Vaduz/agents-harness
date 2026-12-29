@@ -183,7 +183,7 @@ fn refuses_without_acting() {
 /// version (→ docs/decisions/restart.md#固定したバージョンと違う-harness-の-restart-は止めて-bootstrap-の形を案内する). Every launch passes `--check`.
 #[test]
 fn stops_when_the_harness_is_not_the_pinned_version() {
-    const SHOWN: &str = "固定したバージョンで打ち直す: .agents/harness/bin/bootstrap restart --resume --check";
+    const SHOWN: &str = "固定したバージョンで実行し直す: .agents/harness/bin/bootstrap restart --resume --check";
     let args = ["restart", "--resume", "--check"];
     // Failing example: the pinned location holds another version (a pane whose PATH points at an older harness).
     let Some(other) = common::ClosedMise::new("restart-pinned-other") else {
@@ -279,12 +279,12 @@ fn sandbox_hint_only_with_codex_thread() {
     }
     assert_eq!(code, 1, "{out}");
     assert!(
-        !out.contains("sandbox の外で打つ"),
+        !out.contains("sandbox の外で実行する"),
         "added the sandbox reason although there is no Codex conversation id: {out}"
     );
     assert_eq!(thread_code, 1, "{thread_out}");
     assert!(
-        thread_out.contains("sandbox の外で打つ"),
+        thread_out.contains("sandbox の外で実行する"),
         "does not add the sandbox reason although there is a Codex conversation id: {thread_out}"
     );
 }
@@ -506,7 +506,7 @@ fn resume_restarts_in_the_same_pane(server: &Server, pane: &str, root: &Path, he
     // the old one.
     let (code, out) = ask(here, "--resume", "restart");
     assert_eq!(code, 0, "{out}");
-    assert!(out.contains("2 秒後に、このペインの claude を終わらせて"), "{out}");
+    assert!(out.contains("2 秒後に、このペインの claude を終了させて"), "{out}");
     fs::write(root.join(".agents/harness/prompts/worker.md"), "役割文 v2\n").unwrap();
     let (_, started) = wait_for_restart(here);
     assert_eq!(
@@ -847,7 +847,7 @@ fn check_builds_the_launch_line_from_the_target() {
             && out.contains(&format!("対象のペイン: {p_w}"))
             && out.contains("AGENT_ROLE=worker claude --model w-model --name 'tree#1-worker' --append-system-prompt")
             && out.contains(
-                "[launch] の worker_flags から組む（動いているエージェントの argv のフラグ --model 'a b#S' は使わない）"
+                "[launch] の worker_flags から作る（動いているエージェントの argv のフラグ --model 'a b#S' は使わない）"
             )
             && !out.contains("'a b##S'"),
         "{out}"
@@ -922,7 +922,7 @@ fn check_restarts_a_codex_pane_with_new_and_resume() {
         code == 0
             && out.contains("codex update && AGENT_ROLE=worker codex -c developer_instructions=")
             && out.contains(
-                "[launch] の codex_worker_flags から組む（動いているエージェントの argv のフラグ -m gpt は使わない）"
+                "[launch] の codex_worker_flags から作る（動いているエージェントの argv のフラグ -m gpt は使わない）"
             ),
         "{out}"
     );
@@ -949,7 +949,7 @@ fn check_restarts_a_codex_pane_with_new_and_resume() {
     fs::remove_file(&rollout).unwrap();
     let (code, out) = ask_org(&format!("--pane {p_codex} --resume --check"));
     assert!(
-        code == 1 && out.contains("rollout が無い") && out.contains("--new で再起動する"),
+        code == 1 && out.contains("rollout を開いていない") && out.contains("--new で再起動する"),
         "{out}"
     );
     assert_eq!(ask_org(&format!("--pane {p_codex} --new --check")).0, 0);
@@ -972,7 +972,7 @@ fn check_refuses_resume_when_the_conversation_id_is_unknown() {
     assert_eq!(ask_org(&format!("--pane {p_w} --new --check")).0, 0);
     fs::write(&record_file, saved.replace("\"tmux\": \"t:", "\"tmux\": \"u:")).unwrap();
     let (code, out) = ask_org(&format!("--pane {p_w} --resume --check"));
-    assert!(code == 1 && out.contains("の tmux の欄（u:"), "{out}");
+    assert!(code == 1 && out.contains("の tmux のフィールド（u:"), "{out}");
 }
 
 // A pane started by hand. --worker sets the role to worker, and the flags are built from [launch].
@@ -1314,18 +1314,18 @@ fn organizer_refuses_the_pane_that_is_not_its_worker() {
         (
             "pane of another session",
             format!("--pane {p14} --new --check"),
-            "別の tmux セッションに在る",
+            "別の tmux セッションにある",
         ),
         ("no pane", "--pane %999 --new --check".to_string(), "が無い"),
         (
             "pane without an agent",
             format!("--pane {p_sh} --new --check"),
-            "0 個（1 個でない）",
+            "0 個で、1 個ではない",
         ),
         (
             "Organizer pane",
             format!("--pane {p_org2} --new --check"),
-            "役割が worker でない（organizer）",
+            "役割が worker ではない（organizer）",
         ),
         (
             "Worker pane with --role organizer",
@@ -1340,7 +1340,7 @@ fn organizer_refuses_the_pane_that_is_not_its_worker() {
         (
             "directory that is not a git clone",
             format!("--pane {pnogit} --new --check"),
-            "git の clone でない",
+            "git の clone ではない",
         ),
         (
             "another repository",
@@ -1355,17 +1355,17 @@ fn organizer_refuses_the_pane_that_is_not_its_worker() {
         (
             "--worker, exists only in another session",
             "--worker 4 --new --check".to_string(),
-            "0 個（1 個でない）",
+            "0 個で、1 個ではない",
         ),
         (
             "--worker, a number that does not exist",
             "--worker 9 --new --check".to_string(),
-            "0 個（1 個でない）",
+            "0 個で、1 個ではない",
         ),
         (
             "--worker, two panes",
             "--worker 7 --new --check".to_string(),
-            "2 個（1 個でない）",
+            "のペインが 2 個ある",
         ),
     ];
     for (label, args, reason) in &stops {
@@ -1567,7 +1567,7 @@ fn closed_check_prints_the_same_launch_line_as_new() {
         code == 0
             && out.contains("が書かれていない（既定の auto）")
             && !out.contains("のバージョン: 動いているもの")
-            && out.contains("Codex の /new は")
+            && out.contains("Codex には /new を送らず")
             && out.contains("codex update && AGENT_ROLE=worker codex -c developer_instructions="),
         "{out}"
     );
@@ -1578,7 +1578,7 @@ fn closed_check_prints_the_same_launch_line_as_new() {
             && out.contains("worker_on_close = restart")
             && out.contains(&format!("対象のペイン: {p_w}"))
             && out.contains(
-                "[launch] の worker_flags から組む（動いているエージェントの argv のフラグ --model w-model は使わない）"
+                "[launch] の worker_flags から作る（動いているエージェントの argv のフラグ --model w-model は使わない）"
             )
             && out.contains("--model sonnet --effort high --advisor opus --remote-control")
             && !out.contains("claude --model w-model")
@@ -1622,7 +1622,7 @@ fn closed_check_reads_a_committed_false_and_refuses_uncommitted_settings() {
     assert!(
         code == 0
             && out.contains(
-                "restart_worker_on_close = false（前のキー。worker_on_close が書かれていないので none と読む）"
+                "restart_worker_on_close = false（以前のキー。worker_on_close が書かれていないので none と解釈する）"
             )
             && out.contains("何もしない")
             && !out.contains("起動の行"),
@@ -1704,7 +1704,7 @@ fn closed_check_refuses_settings_it_cannot_read() {
     let (code, out) = ask_org("--worker 2 --closed --check");
     assert!(
         code == 1
-            && out.contains("[launch] の worker_flags から組むところだが、設定を読めない")
+            && out.contains("[launch] の worker_flags から起動の引数を作るが、設定を読めない")
             && !out.contains("起動の行"),
         "{out}"
     );
@@ -2036,7 +2036,11 @@ fn a_fable_organizer_restarts_without_the_advisor() {
             .find(|line| line.contains("起動の行: "))
             .unwrap_or_else(|| panic!("{label}: no start line: {out}"));
         assert_eq!(line.matches(pair).count(), usize::from(*carries), "{label}: {line}");
-        assert_eq!(out.contains("advisor の道具を止めるフラグ"), *added, "{label}: {out}");
+        assert_eq!(
+            out.contains("advisor ツールを無効にするフラグ"),
+            *added,
+            "{label}: {out}"
+        );
     }
 }
 
@@ -2211,7 +2215,7 @@ fn from_config_builds_the_own_pane_from_the_committed_launch() {
             )
             && !line.contains("--remote-control")
             && out.contains(
-                "[launch] の organizer_flags から組む（動いているエージェントの argv のフラグ --remote-control ../.. は使わない）"
+                "[launch] の organizer_flags から作る（動いているエージェントの argv のフラグ --remote-control ../.. は使わない）"
             )
             && out.contains("--check なので何もしていない"),
         "{out}"
@@ -2233,7 +2237,7 @@ fn from_config_builds_the_own_pane_from_the_committed_launch() {
     let (code, out) = ask_org("--resume --from-config --check");
     assert!(
         code == 1
-            && out.contains("--from-config は [launch] の organizer_flags から組むところだが、設定を読めない")
+            && out.contains("--from-config は [launch] の organizer_flags から起動の引数を作るが、設定を読めない")
             && !out.contains("起動の行"),
         "{out}"
     );
@@ -2247,7 +2251,7 @@ fn from_config_builds_the_own_pane_from_the_committed_launch() {
     let (code, out) = ask_org("--resume --from-config --check");
     assert!(
         code == 1
-            && out.contains("--from-config は [launch] の organizer_flags から組むところだが、")
+            && out.contains("--from-config は [launch] の organizer_flags から起動の引数を作るが、")
             && out.contains("commit していない変更")
             && !out.contains("起動の行"),
         "{out}"
@@ -2320,9 +2324,7 @@ fn from_config_takes_the_role_of_a_hand_started_pane_from_the_role_flag() {
     // Failing example: `--role worker` for a pane that restarts itself with `--from-config` is refused (the Organizer restarts a Worker's pane).
     let (code, out) = ask_hand("--role worker --resume --from-config --check");
     assert!(
-        code == 1
-            && out.contains("Worker が自分のペインを --from-config で再起動することは止める")
-            && !out.contains("起動の行"),
+        code == 1 && out.contains("Worker は自分のペインに --from-config を使えない") && !out.contains("起動の行"),
         "{out}"
     );
 }
@@ -2340,9 +2342,7 @@ fn from_config_on_a_worker_pane_is_the_organizers() {
     // Failing example: the Worker itself. Passing example next to it: the same pane without the flag.
     let (code, out) = ask(&here(worker), "--resume --from-config --check", "restart");
     assert!(
-        code == 1
-            && out.contains("Worker が自分のペインを --from-config で再起動することは止める")
-            && !out.contains("起動の行"),
+        code == 1 && out.contains("Worker は自分のペインに --from-config を使えない") && !out.contains("起動の行"),
         "{out}"
     );
     let (code, out) = ask(&here(worker), "--resume --check", "restart");
@@ -2367,7 +2367,7 @@ fn from_config_on_a_worker_pane_is_the_organizers() {
                 )
                 && !line.contains("a b")
                 && out.contains(
-                    "[launch] の worker_flags から組む（動いているエージェントの argv のフラグ --model 'a b#S' は使わない）"
+                    "[launch] の worker_flags から作る（動いているエージェントの argv のフラグ --model 'a b#S' は使わない）"
                 ),
             "{pointer}: {out}"
         );
@@ -2407,7 +2407,7 @@ fn from_config_on_a_worker_pane_is_the_organizers() {
     let (code, out) = pair.ask_org("--worker 2 --resume --from-config --check");
     assert!(
         code == 1
-            && out.contains("--from-config は [launch] の worker_flags から組むところだが、")
+            && out.contains("--from-config は [launch] の worker_flags から起動の引数を作るが、")
             && out.contains("commit していない変更")
             && !out.contains("起動の行"),
         "{out}"
@@ -2430,7 +2430,7 @@ fn the_organizer_repairs_a_worker_pane_without_a_role_with_from_config() {
     // The pane itself stops, whichever way it is typed.
     let (code, out) = ask(&here(&hand), "--role worker --resume --from-config --check", "restart");
     assert!(
-        code == 1 && out.contains("Worker が自分のペインを --from-config で再起動することは止める"),
+        code == 1 && out.contains("Worker は自分のペインに --from-config を使えない"),
         "{out}"
     );
     // Failing example: the Organizer's `--from-config`, then the real restart.
@@ -2438,8 +2438,9 @@ fn the_organizer_repairs_a_worker_pane_without_a_role_with_from_config() {
     assert!(
         code == 0
             && !out.contains("使い回すフラグが無いので")
-            && out
-                .contains("[launch] の worker_flags から組む（動いているエージェントの argv に、捨てるフラグは無い）")
+            && out.contains(
+                "[launch] の worker_flags から作る（動いているエージェントの argv に、使わないフラグは無い）"
+            )
             && launch_line_of(&out).starts_with(
                 "AGENT_ROLE=worker claude --model w-model --name 'tree#1-worker' --resume h-1 --append-system-prompt"
             ),
@@ -2621,7 +2622,7 @@ fn closed_with_clear_sends_clear_only_when_the_task_has_ended() {
     // Failing example: no task. Nothing is typed, and the exit code is 1.
     let (code, out) = fleet.ask_org("--worker 2 --closed");
     assert!(
-        code == 1 && out.contains("担当が終了していない（担当が無い）") && out.contains("既定の auto"),
+        code == 1 && out.contains("担当が終了していない（担当の記録が無い）") && out.contains("既定の auto"),
         "{out}"
     );
     // Failing example: the task is being worked (assigned), and then reported.
@@ -2642,7 +2643,7 @@ fn closed_with_clear_sends_clear_only_when_the_task_has_ended() {
         code == 0
             && out.contains(&format!("対象のペイン: {p_w}"))
             && out.contains(&format!("会話: {OLD_ID}（状態 idle）"))
-            && out.contains(&format!("ペイン {p_w} へ /clear を打ち")),
+            && out.contains(&format!("ペイン {p_w} に /clear を入力し")),
         "{out}"
     );
     assert!(cleared(&worker).is_empty(), "--check typed /clear");
@@ -2715,7 +2716,7 @@ fn a_restart_applies_the_profile_of_the_workers_number_whichever_way_it_gets_the
     assert_eq!(code, 0, "{out}");
     assert!(out.contains(" --model haiku --effort low "), "{out}");
     assert!(
-        out.contains("Worker 2 のプロファイル（model haiku, effort low）を当てる"),
+        out.contains("Worker 2 のプロファイル（model haiku, effort low）を適用する"),
         "{out}"
     );
     // --resume of the pane: the argv's `--model w-model` is replaced, and nothing else is lost.
@@ -2734,7 +2735,7 @@ fn a_restart_applies_the_profile_of_the_workers_number_whichever_way_it_gets_the
     assert!(!out.contains("w-model"), "{out}");
     assert!(out.contains("動いているエージェントの argv から使い回す"), "{out}");
     assert!(
-        out.contains("Worker 2 のプロファイル（model haiku, effort low）を当てる"),
+        out.contains("Worker 2 のプロファイル（model haiku, effort low）を適用する"),
         "{out}"
     );
     // Failing example: the Worker restarting its own pane reuses its argv and reads no profile (only the Organizer side puts one on a Worker).
@@ -2807,7 +2808,7 @@ fn closed_with_clear_applies_the_profile_after_clear() {
         "/clear did not take effect: {out}"
     );
     assert!(
-        out.contains("Worker 2 に設定のプロファイル（model haiku, effort low）を当てた"),
+        out.contains("Worker 2 に設定のプロファイル（model haiku, effort low）を適用した"),
         "{out}"
     );
     assert_eq!(applied_in(&even), ["model=Haiku effort=low"]);
@@ -2825,10 +2826,10 @@ fn clear_warns_when_no_picker_is_drawn() {
     let (code, out) = fleet.ask_org("--worker 2 --closed");
     assert_eq!(code, 0, "{out}");
     assert!(
-        out.contains("警告: Worker 2 に設定のプロファイルを当てられなかった")
-            && out.contains("選択画面が出なかった")
-            && out.contains("止まったときの画面:")
-            && out.contains("`harness workers set --worker 2` で当て直す"),
+        out.contains("警告: Worker 2 に設定のプロファイルを適用できなかった")
+            && out.contains("選択画面が表示されなかった")
+            && out.contains("中止したときの画面:")
+            && out.contains("`harness workers set --worker 2` でもう一度適用する"),
         "{out}"
     );
 }
@@ -2851,7 +2852,7 @@ fn clear_warns_when_the_settings_cannot_give_a_profile() {
         "/clear did not take effect: {out}"
     );
     assert!(
-        out.contains("警告: Worker 2 に設定のプロファイルを当てなかった")
+        out.contains("警告: Worker 2 に設定のプロファイルを適用しなかった")
             && out.contains("worker_even_effort")
             && out.contains("直すのは Organizer の clone の設定")
             && !out.contains("`harness workers set --worker 2`"),
@@ -2880,7 +2881,7 @@ fn clear_fails_when_the_users_settings_changed() {
         out.contains("ユーザの設定")
             && out.contains("settings.json")
             && out.contains("変わった")
-            && !out.contains("当て直す"),
+            && !out.contains("もう一度適用する"),
         "{out}"
     );
     assert_eq!(applied_in(&even), ["model=Haiku effort=low"]);
@@ -2963,7 +2964,7 @@ fn closed_with_clear_is_refused_for_a_session_that_is_not_idle_has_a_draft_or_ha
     set_status(&home, pid, "idle");
     // A box with typed text, and the passing example next to it: an empty box with the dim suggestion the CLI draws after a turn.
     let (code, out) = fleet.ask_org("--worker 3 --closed");
-    assert!(code == 1 && out.contains("入力欄に文が入っている"), "{out}");
+    assert!(code == 1 && out.contains("入力欄に文字がある"), "{out}");
     assert!(
         cleared(&drafted).is_empty(),
         "typed /clear into an input box with unsent text"
@@ -3069,18 +3070,18 @@ fn closed_with_auto_restarts_a_session_behind_the_installed_version_and_clears_o
         code == 0
             && out.contains("設定: ")
             && out.contains("既定の auto")
-            && out.contains("claude のバージョン: 動いているもの 2.1.9・導入済み 2.1.10")
-            && out.contains("遅れているので、ペインを再起動する")
+            && out.contains("claude のバージョン: 動いているもの 2.1.9・インストール済み 2.1.10")
+            && out.contains("インストール済みより古いので、ペインを再起動する")
             && out.contains("起動の行")
-            && !out.contains("へ /clear を打ち"),
+            && !out.contains("に /clear を入力し"),
         "{out}"
     );
     let (code, out) = fleet.ask_org("--worker 3 --closed --check");
     assert!(
         code == 0
-            && out.contains("claude のバージョン: 動いているもの 2.1.10・導入済み 2.1.10")
+            && out.contains("claude のバージョン: 動いているもの 2.1.10・インストール済み 2.1.10")
             && out.contains("同じなので、ペインは再起動せず、/clear を送る")
-            && out.contains(&format!("ペイン {p_current} へ /clear を打ち"))
+            && out.contains(&format!("ペイン {p_current} に /clear を入力し"))
             && !out.contains("起動の行"),
         "{out}"
     );
@@ -3141,8 +3142,8 @@ fn closed_with_auto_clears_when_the_lateness_cannot_be_decided() {
         let (code, out) = fleet.ask_org(&format!("--worker {number} --closed"));
         assert!(
             code == 0
-                && out.contains("遅れているかを決められない")
-                && out.contains("遅れていないものとして /clear を送る")
+                && out.contains("古いかを判定できない")
+                && out.contains("古くないとみなして /clear を送る")
                 && !out.contains("起動の行")
                 && out.contains("会話の id が u-"),
             "{running:?} {installed:?}: {out}"
@@ -3174,7 +3175,7 @@ fn the_written_worker_on_close_decides_over_the_versions() {
             "[harness]\nworker_on_close = \"clear\"\n",
             "2",
             false,
-            "へ /clear を打ち",
+            "に /clear を入力し",
             "起動の行",
         ),
         (
@@ -3182,14 +3183,14 @@ fn the_written_worker_on_close_decides_over_the_versions() {
             "3",
             false,
             "起動の行",
-            "へ /clear を打ち",
+            "に /clear を入力し",
         ),
         (
             "[harness]\nworker_on_close = \"auto\"\n",
             "2",
             true,
-            "遅れているので、ペインを再起動する",
-            "へ /clear を打ち",
+            "インストール済みより古いので、ペインを再起動する",
+            "に /clear を入力し",
         ),
         (
             "[harness]\nworker_on_close = \"auto\"\n",
@@ -3203,13 +3204,13 @@ fn the_written_worker_on_close_decides_over_the_versions() {
             "3",
             false,
             "起動の行",
-            "へ /clear を打ち",
+            "に /clear を入力し",
         ),
         (
             "[harness]\nrestart_worker_on_close = false\n",
             "2",
             false,
-            "none なので、対象のペインに何もしない",
+            "none なので、対象のペインには何もしない",
             "起動の行",
         ),
     ];
@@ -3252,14 +3253,14 @@ fn closed_with_auto_restarts_a_session_behind_only_through_the_gate_of_clear() {
     let (loose, p_l, _) = idle_worker_running(&fleet, "l", "c#14", "l-1", &input_box("❯\u{a0}"), "2.1.9");
     // Failing examples: no task, and a task being worked. Each says why and restarts nothing, with `--check` and without.
     for (stage, assign) in [
-        ("担当が終了していない（担当が無い）", true),
+        ("担当が終了していない（担当の記録が無い）", true),
         ("担当が終了していない（作業中）", false),
     ] {
         for args in ["--worker 2 --closed --check", "--worker 2 --closed"] {
             let (code, out) = fleet.ask_org(args);
             assert!(
                 code == 1
-                    && out.contains("遅れているので、ペインを再起動する")
+                    && out.contains("インストール済みより古いので、ペインを再起動する")
                     && out.contains("ペインを再起動しない")
                     && out.contains(stage)
                     && !out.contains("起動の行"),
@@ -3280,7 +3281,7 @@ fn closed_with_auto_restarts_a_session_behind_only_through_the_gate_of_clear() {
     end_task(&home, &fleet, 3);
     let (code, out) = fleet.ask_org("--worker 3 --closed");
     assert!(
-        code == 1 && out.contains("入力欄に文が入っている") && !out.contains("起動の行"),
+        code == 1 && out.contains("入力欄に文字がある") && !out.contains("起動の行"),
         "{out}"
     );
     assert!(alive(d_pid) && starts(&log_rows(&here(&drafted))).len() == 1);

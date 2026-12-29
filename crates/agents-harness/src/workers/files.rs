@@ -24,7 +24,7 @@ pub fn read_files() -> Result<Vec<String>, String> {
     let values = config::section::values_strict("launch", &defaults::defaults("launch")).map_err(|why| {
         msg!(
             "workers.copy_unreadable",
-            "[launch] の worker_copy_files を読むところだが、設定を読めない（{why}）",
+            "設定を読めないので、[launch] の worker_copy_files が分からない（{why}）",
             why = why
         )
     })?;

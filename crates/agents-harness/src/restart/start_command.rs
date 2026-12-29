@@ -102,14 +102,14 @@ pub fn refusal(pane: &str, start_command: Option<&str>, line: Option<&str>) -> O
     let start = start_command.filter(|text| launches_agent(text))?;
     let reason = msg!(
         "restart.start_command",
-        "ペイン {pane} の起動コマンド（{start}）は、エージェントを起動する行を含む。再起動すると tmux がこのコマンドを役割の環境変数（AGENT_ROLE）なしで実行し直し、打ち込む起動の行がその新しいエージェントの入力欄に残るので、再起動しない。ペインを対話シェルで起動し直し（tmux respawn-pane -k -t {pane} <シェル>）、起動の行を打ってエージェントを起動する形にしてから再起動する",
+        "ペイン {pane} の起動コマンド（{start}）に、エージェントを起動する行があるので、再起動しない。再起動すると、tmux がこのコマンドを役割の環境変数（AGENT_ROLE）なしで実行し直し、入力する起動の行がその新しいエージェントの入力欄に残る。ペインを対話シェルで起動し直し（tmux respawn-pane -k -t {pane} <シェル>）、そこで起動の行を入力してエージェントを起動してから再起動する",
         pane = pane,
         start = start
     );
     Some(match line {
         Some(line) => msg!(
             "restart.start_command_line",
-            "{reason}。打つ起動の行: {line}",
+            "{reason}。入力する起動の行: {line}",
             reason = reason,
             line = line
         ),
@@ -171,7 +171,7 @@ mod tests {
         // The launch line is added when the caller has it.
         let line = "AGENT_ROLE=organizer claude --model haiku --resume 0123";
         let text = refusal("%7", Some(start), Some(line)).expect("refused");
-        assert!(text.ends_with(&format!("打つ起動の行: {line}")), "{text}");
+        assert!(text.ends_with(&format!("入力する起動の行: {line}")), "{text}");
         // Passing examples: not read, empty, a bare shell.
         assert_eq!(refusal("%7", None, Some(line)), None);
         assert_eq!(refusal("%7", Some(""), Some(line)), None);

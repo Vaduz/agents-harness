@@ -44,33 +44,57 @@ use request::{Request, read_request};
 pub fn description() -> String {
     msg!(
         "workers.help",
-        "Organizer が Worker のペインを、設定の最小と最大の範囲で足し引きする。
+        "Worker のペインを追加・削除・開き直し、動いている Worker のモデルと effort を変える。
 
-    harness workers list                          今の Worker と数を、最小と最大と並べて出す
-    harness workers add [--agent claude|codex]    Worker の clone を用意し、ペインを作って Worker を起動する
-    harness workers remove --worker <番号>        指した Worker のエージェントを終わらせ、そのペインを閉じる
-    harness workers set --worker <番号> [--model <名前>] [--effort <段階>]
-                                                  動いている Worker のモデルと effort を、ペインを建て直さずに、そのセッションだけ替える
-    harness workers open --worker <番号> --resume [<会話の id>] [--agent claude|codex]
-                                                  在る clone（担当の途中の clone など）のペインを、前の会話を続けて開く
-    harness workers open --worker <番号> --new [--agent claude|codex]
-                                                  同じ clone を、新しい会話で開く
-    harness workers add --check                   何をするかを出して何もしない（remove・set・open も同じ）
+    harness workers list
+    harness workers add [--agent claude|codex] [--check]
+    harness workers remove --worker <番号> [--check]
+    harness workers open --worker <番号> --resume [<会話の id>] [--agent claude|codex] [--check]
+    harness workers open --worker <番号> --new [--agent claude|codex] [--check]
+    harness workers set --worker <番号> [--model <名前>] [--effort <段階>] [--check]
 
-範囲は設定の `[launch]` の min_workers（既定 2）と max_workers（既定 4）。最大を超える add と、最小を割る remove は止める。
-1 つの window に置く Worker のペインは 4 つまでで、5 つ目からは次の window に置く。起動の行は commit した設定の `[launch]`
-（worker_flags。--agent codex は codex_worker_flags）から組む。add は、clone を用意した後、ペインを開く前に、worker_copy_files のファイルを Organizer の clone から写す。remove は、エージェントが busy か waiting のとき、clone に commit
-していない変更かどの remote にも無い commit があるときに止め、clone は消さない。add・remove・set・open は Organizer のペインから打つ
-（→ {ref:src/agents_harness/docs/multi-agent.md#起動の形}）。
+使う設定:
+- `[launch]` の min_workers（既定 2）と max_workers（既定 4）が Worker の数の範囲。
+- 1 つのウィンドウに置く Worker のペインは 4 つまでで、超える分は次のウィンドウに置く。
+- 起動の行は `[launch]` の worker_flags（`--agent codex` は codex_worker_flags）から作る。
+- add と open は、ペインを開く前に、`[launch]` の worker_copy_files のファイルを Worker の clone にコピーする。
+- add・remove・set・open は、Organizer のペインから実行する。設定のファイルに commit していない変更があれば実行しない。
 
-open は、全部のセッションが終わった後など、ペインが無くなった clone を開き直す（clone は用意せず、在る clone だけ。ペインの数は add と同じ範囲と置き場で数える）。--resume か --new のどちらか 1 つを必ず付ける。
-続けない方がよい会話（最後の操作が事故の原因だった会話など）は --new を選ぶ。--resume は、~/.claude/projects/ の下の、その clone の project のディレクトリの会話の記録（<id>.jsonl）のうち、最後に書いたものを開き
-（tmux のサーバが終わると Claude Code は自分のセッションの記録を消すので、会話の記録が残る。--check が候補を新しい順に並べる）、会話の id を書けばそれを開く（形は UUID だけ。その clone の project のディレクトリに会話の記録が無ければ止める）。
---check は、候補の一覧・開く会話・担当の記録が持つ会話との一致・起動の行を出す。clone で生きているセッションが在るとき・同じ番号のペインが在るときは止める。Codex の Worker は --new だけ。
+サブコマンド:
+    list     Worker の一覧と数を、最小と最大と一緒に表示する。
+    add      Worker の clone を用意し、ペインを作って Worker を起動する。
+    remove   Worker のエージェントを終了させて、ペインを閉じる。clone は残す。
+    open     ペインの無い clone を開き直す。新しい clone は作らない。
+    set      動いている claude の Worker のモデルと effort を、そのセッションだけ変える。
 
-set は、`/model` の選択画面と `/effort` の目盛りへキーを打って、値をこのセッションだけに使う（`/model <名前>` の形は、ユーザの既定のモデルを書き換えるので使わない）。--model と --effort の両方を
-省くと、設定の `[launch]` の worker_odd_* / worker_even_* のうち、その番号のものを当てる。担当が作業中か受け入れ待ちのとき・入力欄に文が在るとき・idle でないときは、送らず理由を出して終了コード 1。
-Codex の Worker は対象の外。"
+止める条件:
+- add は最大を超えるとき、remove は最小を下回るときに止まる。
+- remove は、エージェントが busy か waiting のとき、状態を読めない claude のエージェントのとき、clone に commit していない変更かどの remote にも無い commit があるときに止まる。
+- open は、最大を超えるとき、同じ番号のペインがあるとき、clone で生きているセッションがあるときに止まる。
+- set は、担当が作業中か報告済みのとき、入力欄に文字があるか入力欄を読めないとき、セッションが idle でないときなどに、キーを送らずに止まる。
+
+open の会話:
+- --new は新しい会話で開く。続けない方がよい会話があるときに使う。Codex の Worker は --new だけ。
+- --resume は、その clone の会話の記録（`~/.claude/projects/` の下の `<id>.jsonl`）のうち、最後に書かれたものを開く。
+- --resume <会話の id> は、指定した会話を開く。id は小文字の UUID で、その clone の記録が必要。
+- --check は、候補を新しい順に表示する。
+
+set の値:
+- --model と --effort を両方省くと、`[launch]` の worker_odd_* か worker_even_* のうち、番号に対応する値を使う。
+- `/model` と `/effort` の画面を操作して、このセッションだけに値を使う。ユーザの既定のモデルは変えない。
+- 画面が閉じたと確認できなければ、終了コード 1 で終わる。そのペインには何も入力せず、画面を見る。
+- `harness restart --closed` は、`/clear` を送った後に、この設定の値を Worker に適用する。
+
+オプション:
+    --check      予定を表示するだけで何もしない（list には使えない）
+    -h, --help   この説明を表示する
+
+終了コード:
+    0  成功した。--check では止める理由が無い
+    1  止める理由がある、または失敗した
+    2  引数の誤り
+
+詳しくは {ref:src/agents_harness/docs/multi-agent.md#起動の形} を参照。"
     )
 }
 
@@ -94,7 +118,7 @@ fn check_caller_role(caller_role: &str) -> Result<(), String> {
     require_organizer(caller_role, || {
         msg!(
             "workers.only_by_role",
-            "workers の add・remove・set・open を打てるのは {by_role} のペインだけ（このペインの役割は {shown}）",
+            "このペインの役割は {shown} なので、workers の add・remove・set・open は実行できない。{by_role} のペインで実行する",
             by_role = ORGANIZER,
             shown = shown(caller_role)
         )
@@ -115,7 +139,7 @@ fn context(args: &[String], organizer_only: bool) -> Result<Ctx, String> {
         if let Some(changed) = config_changed(root) {
             return Err(msg!(
                 "workers.config_uncommitted",
-                "workers は [launch] の min_workers と max_workers を読むところだが、{changed}。commit してから打つ",
+                "workers は [launch] の min_workers と max_workers を使うが、{changed}。commit してから実行し直す",
                 changed = changed
             ));
         }
@@ -124,7 +148,7 @@ fn context(args: &[String], organizer_only: bool) -> Result<Ctx, String> {
     let unknown = || {
         msg!(
             "workers.own_pane_unknown",
-            "このペイン（{pane}）を tmux から引けない",
+            "このペイン（{pane}）の情報を tmux から取得できない",
             pane = pane
         )
     };
@@ -132,7 +156,7 @@ fn context(args: &[String], organizer_only: bool) -> Result<Ctx, String> {
     let session = here().query(&pane, "#{session_id}")?.ok_or_else(|| {
         msg!(
             "workers.session_unknown",
-            "ペイン {pane}（{own_ref}）の tmux セッションを引けない",
+            "ペイン {pane}（{own_ref}）の tmux セッションを取得できない",
             pane = pane,
             own_ref = tmux_session(&own_ref)
         )

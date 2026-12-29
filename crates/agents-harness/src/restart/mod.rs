@@ -62,30 +62,62 @@ use route::{Route, check_worker_role, restart_elsewhere, route};
 pub fn description() -> String {
     msg!(
         "restart.help",
-        "Organizer / Worker のセッションが、自分のペインで自分を再起動する。
+        "Organizer と Worker のペインの claude か codex を再起動する。
 
-    harness restart --resume   今の会話を続けて再起動する
-    harness restart --new      役割文だけで新しく再起動する
-    harness restart --resume --check   何をするかを出すだけで何もしない
-    harness restart --status   このセッションが harness restart で再起動したかを確認する
-    harness restart --pane <ペイン id> --resume   Organizer が Worker のペインを再起動する
-    harness restart --worker <番号> --new       同じ（Worker の clone の番号で指す）
-    harness restart --worker <番号> --closed    Organizer が Issue を閉じた後に、担当していた Worker のペインの会話を新しくする
-                                               （設定の [harness] worker_on_close が auto なら、CLI のバージョンが導入済みより遅れていれば再起動し、
-                                               遅れていなければ /clear を送る・clear ならいつも /clear を送る・restart ならいつも再起動する・
-                                               none なら何もしない。既定は auto）
-    harness restart --resume --from-config   argv のフラグを捨て、commit した設定の [launch] から組んで、会話を続けて再起動する
-    harness restart --role <organizer|worker> --resume   手で起動したペイン（AGENT_ROLE が無い）の役割を渡す（--new とも組める）
+    harness restart --resume|--new [--from-config] [--role organizer|worker] [--check]
+    harness restart --resume|--new (--worker <番号> | --pane <ペイン id>) [--from-config] [--check]
+    harness restart --closed (--worker <番号> | --pane <ペイン id>) [--check]
+    harness restart --status
 
-セッションの中（Bash）から打つ。自分のペインと --resume では、再起動するフラグは動いているエージェントの argv を使い
-回し、設定の `[launch]` は読み直さない（使い回すフラグが無いときだけ、commit した設定から組む）。Organizer が --pane か
---worker で指したペインを --new か --closed で再起動するときは、argv のフラグを捨てて commit した設定の `[launch]` から
-組む。この再起動の前に、設定の `[launch]` の worker_copy_files のファイルを Organizer の clone から Worker の clone へ写す（--check は予定を出すだけ）。--worker で指したペインを --new か --closed で再起動したときは、ペインを tmux へ渡した後に、その Worker の clone の tmp/claude-<8 桁>-*/ のうち、名前の 8 桁が、動いているどの会話の id の先頭 8 桁とも違うものを消す（harness tmp-clean と同じ。担当が終わった clone だけ。git が追跡するファイルを含むものは残す。--check は消すものを出すだけ。設定の [harness] worker_tmp_clean が false なら消さない）。organizer_flags の変更は、次の start か手で起動するときにだけ効く。手で付けたフラグを保つなら --resume を使うか、
-設定に書く。--from-config は --resume か --new に付けて、動いているエージェントの argv のフラグを捨て、commit した設定の `[launch]`（役割に応じて organizer_flags・worker_flags・Codex の codex_*_flags）から組む（argv のフラグが誤っているか足りないペインを直す）。会話の id は、argv の --resume の値でなく、ハーネスが読んだ全体を使う。自分のペインでも、Organizer が --pane か --worker で指した Worker のペインでも使える。Worker が自分のペインに打つことは止める（自分の clone の設定に書いたフラグで、確認なしに自分を再起動する形になるため）。設定のファイルが HEAD と違えば --check でも止める。--check は、捨てるフラグと組んだ行を出す。Organizer のモデルが Fable（フラグの --model が fable か claude-fable- で始まる id）のときは、argv に無ければ、
-advisor の道具を止めるフラグ --settings を足す（Worker と Codex は足さない）。ペインの起動コマンドが claude か codex を起動する行を含むとき
-（zsh -ic 'claude …; exec zsh' の形）は、再起動すると、そのコマンドが役割の環境変数なしで実行し直されるので、理由を出して止める。--new と --closed で新しく始める会話は、再起動する clone が Worker の clone で、担当が作業中なら、最初の入力に担当の Issue と、割り当て（差し戻しの後は差し戻しも）の内容を読む harness tasks brief を言い、新しいセッションが自分から着手する（--resume と、担当が無い・報告済み・終了の clone には付けない。Codex は何もしない最初の入力の代わりに渡す）。--closed が clear のとき（と、auto で、セッションの CLI が導入済みより遅れていないか遅れを決められないとき）は、担当が終了・セッションが idle・入力欄が空・保留のメッセージが無いときだけ /clear をペインへ打ち、会話の id が替わるのを確認する（合わなければ理由を出して終了コード 1 で終わる。--check は何も打たずに同じ判断を出す）。auto は、比べた 2 つのバージョン（動いているものと導入済みのもの）と、どちらを選んだかの理由を先に出す（遅れを決められないときは /clear の側に倒す）。auto で再起動する側も、/clear と同じ条件（担当が終了・idle・入力欄が空・保留のメッセージが無い）を満たすときだけ再起動し、合わなければ再起動せずに理由を出して終了コード 1 で終わる（restart を書いた設定は、この条件を見ない）。Codex のペインは auto でも clear でも再起動する。終わらせることと再起動することは tmux サーバへ渡し、
-再起動したことはペインの tmux のオプション（@agents-harness-restart）に記録する。再起動した側は --status と
-SessionStart の知らせで確認できる（→ {ref:src/agents_harness/docs/multi-agent.md#起動の形}）。"
+モード:
+    --resume   今の会話を続けて再起動する
+    --new      新しい会話で再起動する
+    --closed   Organizer が Issue を閉じた後に、担当していた Worker のペインの会話を新しくする
+    --status   このペインが harness restart で再起動されたかを表示する
+
+対象:
+- --worker も --pane も書かなければ、実行したセッションのペイン。セッションの中の Bash から実行する。
+- --worker <番号> か --pane <ペイン id> は Worker のペイン。Organizer のペインだけが指定できる。
+- ペインの起動コマンドに claude か codex を起動する行があるときは、再起動しない。
+
+起動の引数:
+- 自分のペインと --resume では、動いているエージェントの argv のフラグを使い回す。使い回すフラグが無いときは、commit した設定の `[launch]` から作る。
+- 設定から引数を作るときに、設定のファイルに commit していない変更があれば、再起動しない（--check でも）。
+- ほかのペインの --new と --closed では、commit した設定の `[launch]` から作る。
+- --from-config を --resume か --new に付けると、argv のフラグを使わず、commit した設定の `[launch]` から作る。フラグが誤っているか足りないペインを直すときに使う。
+- Worker は自分のペインに --from-config を使えない。Organizer が --worker を指定して実行する。
+- 使う設定は、役割に応じて organizer_flags・worker_flags・codex_organizer_flags・codex_worker_flags。
+- モデルが Fable の claude の Organizer には、argv に無ければ、advisor ツールを無効にする --settings を追加する。
+- --resume の会話の id は、ハーネスが読み取った id の全体を使う。
+
+ほかのペインを再起動するときの追加の処理:
+- 再起動の前に、`[launch]` の worker_copy_files のファイルを Organizer の clone から Worker の clone にコピーする。
+- --new と --closed では、その clone の `tmp/claude-<8 桁>-*/` のうち、動いている会話のものでないディレクトリを削除する。対象は担当が終了した clone だけで、git が追跡するファイルのあるディレクトリは残す。`[harness] worker_tmp_clean = false` なら削除しない。
+- --new と --closed で担当が作業中なら、新しい会話の最初の入力に、担当の Issue と `harness tasks brief` を入れる。
+
+--closed の動き（`[harness] worker_on_close`。既定は auto）:
+    auto      エージェントのバージョンが、インストール済みのバージョンより古ければ再起動し、そうでなければ /clear を送る
+    clear     /clear を送る
+    restart   条件を確認せずに再起動する
+    none      何もしない
+- Codex のペインは、auto でも clear でも、条件を確認せずに再起動する。
+- claude のペインに /clear を送るのと、auto で再起動するのは、担当が終了し、セッションが idle で、入力欄が空で、保留のメッセージが無いときだけ。満たさなければ終了コード 1。
+- /clear の後は、会話の id が変わったことを確認し、`[launch]` のプロファイル（モデルと effort）を Worker に適用する。
+- モデルの画面が閉じたと確認できなければ、終了コード 1 で終わる。
+
+再起動は tmux サーバに任せる。記録はペインの tmux のオプション（@agents-harness-restart）に残り、--status と SessionStart の知らせで確認できる。
+
+オプション:
+    --role <organizer|worker>   手動で起動したペイン（AGENT_ROLE が無い）の役割を指定する
+    --check                     予定を表示するだけで何もしない
+    -h, --help                  この説明を表示する
+
+終了コード:
+    0  再起動を tmux サーバに渡した。/clear を送った。--check では止める理由が無い。--status では再起動されている
+    1  止める理由がある、または失敗した。--status では再起動の記録が無いか一致しない
+    2  引数の誤り
+
+詳しくは {ref:src/agents_harness/docs/multi-agent.md#起動の形} を参照。"
     )
 }
 
@@ -171,7 +203,7 @@ fn carry_out(plan: &Plan, checking: bool) -> i32 {
                 "{}",
                 msg!(
                     "restart.screen_not_watched",
-                    "{unanswered}。ペイン {pane} の画面は確認していない（tmux capture-pane -p -t {pane} で読む）",
+                    "{unanswered}。ペイン {pane} の画面は確認していない（tmux capture-pane -p -t {pane} で確認する）",
                     unanswered = unanswered,
                     pane = pane
                 )
@@ -200,7 +232,7 @@ pub fn main(args: &[String]) -> i32 {
     if !Path::new("/proc/self/cmdline").is_file() {
         return refuse(&msg!(
             "restart.no_proc",
-            "/proc が無い OS では、動いているエージェントのフラグを読めないので止める"
+            "/proc の無い OS では、動いているエージェントのフラグを読めないので、再起動しない"
         ));
     }
     if options.mode == Mode::Status {

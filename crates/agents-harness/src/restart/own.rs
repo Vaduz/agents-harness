@@ -31,7 +31,7 @@ pub(super) fn status() -> i32 {
     if pane.is_empty() || env("TMUX").is_empty() {
         return refuse(&msg!(
             "restart.status_not_in_pane",
-            "tmux のペインの中ではない（TMUX_PANE が無い）。記録はペインに付くので、ペインの中から打つ"
+            "tmux のペインの中ではない（TMUX_PANE が無い）。記録はペインに付くので、ペインの中から実行する"
         ));
     }
     if let Err(problem) = require_tmux().and_then(|()| require_same_server()) {
@@ -88,7 +88,7 @@ fn continued_session(mode: Mode, previous: &str, variable: &str) -> Result<Strin
     if previous.is_empty() {
         return Err(msg!(
             "restart.no_session",
-            "{variable} が無いので、続ける会話が決まらない。--new で再起動するか、ユーザが手で起動する",
+            "{variable} が無いので、続ける会話が決まらない。--new で再起動するか、ユーザが手動で起動する",
             variable = variable
         ));
     }
@@ -99,7 +99,7 @@ fn continued_session(mode: Mode, previous: &str, variable: &str) -> Result<Strin
 fn own_header(running: &Running, role: &str, root: &Path) -> String {
     msg!(
         "restart.plan_pane",
-        "ペイン: {pane}（{agent} の pid {pid}、置き場 {root}、役割 {role}）",
+        "ペイン: {pane}（{agent} の pid {pid}、ディレクトリ {root}、役割 {role}）",
         pane = running.pane,
         agent = running.agent,
         pid = running.pid,
@@ -112,7 +112,7 @@ fn own_header(running: &Running, role: &str, root: &Path) -> String {
 fn own_done(agent: &str) -> String {
     msg!(
         "restart.scheduled",
-        "{seconds} 秒後に、このペインの {agent} を終わらせて上の行で再起動する。背景で走っている作業も停止する。この後の応答は会話の記録に残らないことがある。再起動したら、harness restart --status で確認できる。",
+        "{seconds} 秒後に、このペインの {agent} を終了させて上の行で再起動する。バックグラウンドで実行中の処理も停止する。この後の応答は会話の記録に残らないことがある。再起動後に、harness restart --status で確認できる。",
         seconds = DELAY,
         agent = agent
     )
@@ -125,7 +125,7 @@ fn check_from_config(options: &Options, role: &str) -> Result<(), String> {
     if options.from_config && role == TARGET_ROLE {
         return Err(msg!(
             "restart.from_config_worker_self",
-            "Worker が自分のペインを --from-config で再起動することは止める（自分の clone の設定に書いたフラグで、確認なしに自分を再起動する形になるため）。Organizer が --worker <番号> --resume --from-config で再起動する"
+            "Worker は自分のペインに --from-config を使えない（自分の clone の設定に書いたフラグで、確認なしに自分を再起動できるため）。Organizer が `harness restart --worker <番号> --resume --from-config` を実行する"
         ));
     }
     Ok(())
@@ -139,7 +139,7 @@ pub(super) fn own_plan(options: &Options, running: &Running, root: &Path) -> Res
         &current_role(),
         &msg!(
             "restart.role_hint_self",
-            "手で起動したペインなら --role で役割を渡すか、起動係の start で起動したペインから打つ"
+            "手動で起動したペインなら、--role で役割を指定するか、harness start で起動したペインから実行する"
         ),
     )?;
     check_from_config(options, &role)?;

@@ -49,7 +49,7 @@ pub fn read_limits() -> Result<Limits, String> {
     let values = config::section::values_strict("launch", &defaults::defaults("launch")).map_err(|why| {
         msg!(
             "workers.limits_unreadable",
-            "[launch] の min_workers と max_workers を読むところだが、設定を読めない（{why}）",
+            "設定を読めないので、[launch] の min_workers と max_workers が分からない（{why}）",
             why = why
         )
     })?;
@@ -61,7 +61,7 @@ pub fn check_add(count: usize, limits: Limits) -> Result<(), String> {
     if count >= limits.max {
         return Err(msg!(
             "workers.at_max",
-            "Worker は今 {count} 個で、最大（max_workers = {max}）に達している。足せない",
+            "Worker は今 {count} 個で、最大（max_workers = {max}）に達しているので、追加できない。増やすときは、設定の max_workers を変えて commit する",
             count = count,
             max = limits.max
         ));
@@ -74,7 +74,7 @@ pub fn check_remove(count: usize, limits: Limits) -> Result<(), String> {
     if count <= limits.min {
         return Err(msg!(
             "workers.at_min",
-            "Worker は今 {count} 個で、最小（min_workers = {min}）に達している。減らせない",
+            "Worker は今 {count} 個で、最小（min_workers = {min}）に達しているので、削除できない。減らすときは、設定の min_workers を変えて commit する",
             count = count,
             min = limits.min
         ));
@@ -91,7 +91,7 @@ pub fn check_number(number: u32, max: usize, used: &[u32]) -> Result<(), String>
     if !allowed.has(number) {
         return Err(msg!(
             "workers.number_not_accepted",
-            "足す番号 {number} は、max_workers = {max} の clone の番号として受け付けられない。足せない",
+            "追加する番号 {number} は、max_workers = {max} の clone の番号に使えないので、追加できない",
             number = number,
             max = max
         ));

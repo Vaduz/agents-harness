@@ -84,7 +84,7 @@ impl Machine {
         }
         say(msg!(
             "start.boot_cleanup_waiting",
-            "WSL の起動直後で、起動時の /tmp の掃除（systemd-tmpfiles-setup.service）が動いている。掃除は tmux のソケットを消すので、終わるのを待ってから起動する（最長 {limit} 秒。Ctrl-C で中止できる）",
+            "WSL の起動直後で、起動時の /tmp の掃除（systemd-tmpfiles-setup.service）が動いている。掃除は tmux のソケットを消すので、終了を待ってから起動する（最長 {limit} 秒。Ctrl-C で中止できる）",
             limit = WAIT_LIMIT.as_secs()
         ));
         let mut state = Some(true);
@@ -96,13 +96,13 @@ impl Machine {
         say(if state == Some(false) {
             msg!(
                 "start.boot_cleanup_ended",
-                "/tmp の掃除が終わった（{waited} 秒待った）。起動を続ける",
+                "/tmp の掃除が終了した（{waited} 秒待った）。起動を続ける",
                 waited = waited
             )
         } else {
             msg!(
                 "start.boot_cleanup_unconfirmed",
-                "{waited} 秒待ったが、/tmp の掃除の終わりを確認できないまま起動を続ける。起動が途中で止まったら、掃除が終わってから打ち直す",
+                "{waited} 秒待っても /tmp の掃除の終了を確認できないが、起動を続ける。起動が途中で停止したら、掃除の終了後に実行し直す",
                 waited = waited
             )
         });
@@ -137,7 +137,7 @@ fn note_of(machine: &Machine) -> Option<String> {
     machine.must_wait().then(|| {
         msg!(
             "start.plan_boot_cleanup",
-            "WSL の起動直後で、起動時の /tmp の掃除が動いている。harness start は終わりを待ってから起動する（--check は待たない）"
+            "WSL の起動直後で、起動時の /tmp の掃除が動いている。harness start は終了を待ってから起動する（--check は待たない）"
         )
     })
 }
