@@ -1,8 +1,8 @@
 # Starting and managing sessions
 
 The commands in this document are written in the form `harness <subcommand>`. In the harness repository, read them
-as the form that calls the bootstrap by its path (the third example in
-[Where files are / How to call the subcommands](./layout.md#how-to-call-the-subcommands)).
+as the form that calls the bootstrap by its path ("このリポジトリでのサブコマンドの実行" (running subcommands in this
+repository) in docs/development.md of agents-harness).
 
 # Starting the sessions
 

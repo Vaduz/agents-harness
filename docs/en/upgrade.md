@@ -16,6 +16,10 @@ Three things are upgraded, and each is updated in a different way.
 
 # What to read before upgrading
 
+The name of a version is `v<major>.<minor>.<patch>`. A patch is a fix of checks or documents, a minor version changes
+the update procedure of the repositories that have the harness, and a major version cannot be received with
+`harness sync` alone and needs manual work in those repositories.
+
 The section "After upgrading" of each Release body says what a person who upgrades has to do: what will look different and
 what to do. A Release that needs something done before upgrading also has "Before upgrading". The list is in
 [Releases](https://github.com/Vaduz/agents-harness/releases).

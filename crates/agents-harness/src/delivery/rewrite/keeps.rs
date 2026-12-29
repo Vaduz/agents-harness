@@ -10,29 +10,13 @@ use crate::i18n::{Lang, sections};
 use crate::{data, msg};
 
 /// (document, heading) — the whole section is not rewritten.
-pub const KEEP_SECTIONS: &[(&str, &str)] = &[(
-    "src/agents_harness/docs/layout.md",
-    "ハーネスが管理するファイルと派生リポジトリが管理するファイル",
-)];
+pub const KEEP_SECTIONS: &[(&str, &str)] = &[];
 
 /// (document, part of a line that contains a mention) — mentions inside that string are not rewritten.
 pub const KEEP_SPOTS: &[(&str, &str)] = &[
     (
         "src/agents_harness/docs/layout.md",
-        "ハーネスのリポジトリ（agents-harness）の `src/agents_harness/` の下にある",
-    ),
-    (
-        "src/agents_harness/docs/layout.md",
-        "src/agents_harness/bin/bootstrap <下位コマンド>",
-    ),
-    ("src/agents_harness/docs/layout.md", "`git ls-files src/agents_harness`"),
-    (
-        "src/agents_harness/docs/layout.md",
         "`src/agents_harness/` に在るのでこの clone では当たらない",
-    ),
-    (
-        "src/agents_harness/docs/layout.md",
-        "skill の実体は `src/agents_harness/skills/` に置き",
     ),
     (
         "src/agents_harness/docs/layout.md",
@@ -47,11 +31,7 @@ pub const KEEP_SPOTS: &[(&str, &str)] = &[
 /// (language, document of the original, heading in the translation) — not rewritten as a whole section when the
 /// translation is delivered. For a document that has a translation, it has the same count as the rows of
 /// `KEEP_SECTIONS` for the same document (`stale_keeps` checks this).
-const KEEP_SECTIONS_TRANSLATED: &[(&str, &str, &str)] = &[(
-    "en",
-    "src/agents_harness/docs/layout.md",
-    "Files the harness manages and files you manage",
-)];
+const KEEP_SECTIONS_TRANSLATED: &[(&str, &str, &str)] = &[];
 
 /// (language, document of the original, part of a line in the translation that contains a mention) — not rewritten when
 /// the translation is delivered. The rule on the count is the same as above.
@@ -64,27 +44,7 @@ const KEEP_SPOTS_TRANSLATED: &[(&str, &str, &str)] = &[
     (
         "en",
         "src/agents_harness/docs/layout.md",
-        "under `src/agents_harness/` in the harness repository (agents-harness)",
-    ),
-    (
-        "en",
-        "src/agents_harness/docs/layout.md",
-        "src/agents_harness/bin/bootstrap <subcommand>",
-    ),
-    (
-        "en",
-        "src/agents_harness/docs/layout.md",
-        "`git ls-files src/agents_harness`",
-    ),
-    (
-        "en",
-        "src/agents_harness/docs/layout.md",
         "in `src/agents_harness/`, so this does not apply in this clone",
-    ),
-    (
-        "en",
-        "src/agents_harness/docs/layout.md",
-        "the skill bodies are placed in `src/agents_harness/skills/`",
     ),
     (
         "en",
@@ -262,7 +222,11 @@ mod tests {
         let sections = [(layout, "無い見出し")];
         let spots = [(layout, "無い文字列")];
         let en_sections = [("en", layout, "Files the harness manages and files you manage")];
-        let en_spots = [("en", layout, "`git ls-files src/agents_harness`")];
+        let en_spots = [(
+            "en",
+            layout,
+            "`src/agents_harness/skills/` in the harness repository and in",
+        )];
         let found = stale_keeps_with(Keeps {
             sections: &sections,
             spots: &spots,

@@ -433,8 +433,8 @@ en_hash = "1de231dbaf15"
 file = "docs/upgrade.md"
 ja = "バージョンアップの前に読むもの"
 en = "what-to-read-before-upgrading"
-ja_hash = "18dbe1846384"
-en_hash = "8abeb538ed00"
+ja_hash = "1239d715ee71"
+en_hash = "1843659cdf23"
 
 [[section]]
 file = "docs/upgrade.md"

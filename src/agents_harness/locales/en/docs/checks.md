@@ -243,7 +243,7 @@ runs init, runs `check hook` and doctor from the bootstrap of that clone, and ch
 that always fails is stopped by the git hook.
 What runs inside the clone is the check of the derived repository side (pre-commit), so it is not nested. The plan
 of `check --harness` includes it as a decision table stage that runs harness-only and also checks that it fails
-with a broken executable, so it runs before a commit as well (→ [Where files are / Checks and deleted files](./layout.md#checks-and-deleted-files)).
+with a broken executable, so it runs before a commit as well (→ "Rust のテスト" (the Rust tests) in docs/development.md of agents-harness).
 
 # The checks of the harness itself are not placed in the distributed settings
 

@@ -13,19 +13,18 @@
 
 # ソースと同梱データのディレクトリ
 
-ディレクトリごとの中身の説明と理由は
-[ファイルの配置 / ハーネスが管理するファイルと派生リポジトリが管理するファイル](../src/agents_harness/docs/layout.md#ハーネスが管理するファイルと派生リポジトリが管理するファイル)にある。
+このリポジトリのディレクトリごとの中身は次のとおり。これはディレクトリの単位の一覧で、機能とは 1 対 1 に対応しない。1 つの機能が複数の
+ディレクトリにまたがり、1 つのディレクトリに複数の機能がある。機能の単位の定義は `src/agents_harness/harness-features.toml` にある。
 
 ## ルートのディレクトリ
 
-- ルートの `Cargo.toml` が Cargo の workspace。`Cargo.lock` は git で追跡し、`target/` は ignore する。
+- ルートの `Cargo.toml` が Cargo の workspace。`Cargo.lock` は git で追跡し、`target/` は ignore する。`rustfmt.toml` は `cargo fmt` の
+  設定。
 - `crates/agents-harness/` — 実行ファイルのクレート。
   - `crates/agents-harness/Cargo.toml` がクレートの名前（`agents-harness`）とバージョンを持つ。バージョンは固定の値で書く。
   - tag の名前とバージョンが一致することは、Release の前に `release-check <tag>` で確認する（→
     [docs/release.md / tag の前のチェック](./release.md#tag-の前のチェック)）。
-  - クレートの中の分け方は
-    [コマンドが対象にするリポジトリ](../src/agents_harness/docs/layout.md#コマンドが対象にするリポジトリ)の意味空間に従う。割り当ては
-    [crate の module の配置](#crate-の-module-の配置)。
+  - クレートの中の分け方は [crate の module の配置](#crate-の-module-の配置) にある。
 - `src/agents_harness/` — package に入るものの実体。派生リポジトリへ配布するファイル、実行ファイルが同梱するデータ、TypeScript のチェッカー。
 - `tests/` — TypeScript の単体テストと、その `package.json`・`bun.lock`。
   - 実行ファイルには入れない。
@@ -46,6 +45,8 @@
 - `.agents/`・`.claude/`・`.codex/` — このリポジトリ自身のフックの設定と、skill への symlink（→
   [docs/development.md / このリポジトリのフックの設定](./development.md#このリポジトリのフックの設定)）。
 - `.github/` — Issue のテンプレートと、macOS で起動を確認する workflow（→ [docs/release.md / CI](./release.md#ci)）。
+  - `.github/README.md` は作らない。GitHub はリポジトリの README を `.github/` → ルート → `docs/` の順に検索するので、ルートの
+    `README.md` の代わりに表示される。
 - `log/`・`tmp/` — 実行中のログと作業用のファイルのディレクトリ。git で追跡するのは `.gitkeep` だけ。
 
 ## src/agents_harness/ の中
@@ -79,6 +80,7 @@ package に入るもの（コマンドとフック・bootstrap・配布する文
 - `src/agents_harness/harness-features.toml` — 機能のレジストリ。点検がここから機能のファイルを取得する。
   - `files` — 機能を構成する、このリポジトリのソースのパス（`src/`・`docs/`・`tests/` など）。
   - `template_files` — 機能が使う、テンプレートが置くファイル。
+  - 1 つの機能について、何を防ぐか、前提、ファイル、有効化のキー、対象のホスト、確認方法とその欠けを持つ。
   - 点検の T12 は、レジストリと、この clone と doctor の項目との食い違いを調べる。調べる内容は
     `crates/agents-harness/src/agents/doctor/t/t12.rs` の `check_t12()` の説明にある。
 - `src/agents_harness/harness-delivery.toml` — 派生リポジトリへ配布するファイルの一覧と、キー単位でマージする設定（→
@@ -91,8 +93,8 @@ package に入るもの（コマンドとフック・bootstrap・配布する文
   - このリポジトリの mise は、`.config/mise/conf.d/harness-tools.toml`（このファイルへの symlink）から読む。
   - コメントが英語の `src/agents_harness/locales/en/harness-tools.toml` は、英語の派生リポジトリへ配布する。
 - `src/agents_harness/package.fragment.json`・`src/agents_harness/tmuxp.yaml` — 派生リポジトリへ配布する Node の設定の一部と、tmux の配置。
-- 直接実行するファイルの shebang と実行権限の決まりは
-  [コマンドが対象にするリポジトリ](../src/agents_harness/docs/layout.md#コマンドが対象にするリポジトリ)にある。
+  - このリポジトリは自分の配置（`.config/tmuxp.yaml`）を持たない。package の配置と役割プロンプトを読む。
+- 直接実行するファイルの shebang と実行権限の決まりは [crate の module の配置](#crate-の-module-の配置) にある。
 - README は `src/agents_harness/` に 1 つだけ置く。配布する文書は、配布する文書の
   外へリンクしないので、README は名前で参照する（→ [docs/distribution.md / 届ける文書](./distribution.md#届ける文書)）。
 
@@ -101,6 +103,8 @@ package に入るもの（コマンドとフック・bootstrap・配布する文
 - 実行ファイルは、配布するデータ（文書・役割プロンプト・skill・フックの設定・git のフック・bootstrap・配布の一覧とツールの宣言の TOML・
   Node の設定の一部・TypeScript のチェッカーなど）を include_dir のクレートで同梱する。
 - 同梱するデータの定義は `src/agents_harness/` にある。ビルドはそこを読むので、コピーを別に持たない。
+- 実行ファイルは、同梱したファイルを package の中のパス（`src/agents_harness/` からの相対パス）で読む（`crates/agents-harness/src/data.rs`）。
+  実行ファイルの位置からディレクトリを検索する処理は持たない。
 - `crates/agents-harness/build.rs` は、git が追跡するファイルだけを実行ファイルに入れる（→
   [docs/decisions/architecture.md / 同梱は追跡ファイルだけを build.rs で写す](./decisions/architecture.md#同梱は追跡ファイルだけを-buildrs-で写す)）。
   `docs/`・`tests/`・`.config/` のハーネス自身の設定は同梱しない。
@@ -119,9 +123,16 @@ package に入るもの（コマンドとフック・bootstrap・配布する文
 各モジュールの冒頭のコメントにある。モジュールの一覧はこの文書に書き写さない（→
 [文書の書き方 / 設定値と一覧は文書に書き写さない](../src/agents_harness/docs/documentation.md#設定値と一覧は文書に書き写さない)）。
 
-- 共通の関数をクレートの直下に置くのは、2 つ以上の意味空間が使うときだけ（→
-  [ファイルの配置 / コマンドが対象にするリポジトリ](../src/agents_harness/docs/layout.md#コマンドが対象にするリポジトリ)）。
-- 意味空間を持たないモジュールは、クレートの直下に置く。
+- チェックする対象ごとにモジュール（ディレクトリ）を分け、名前は何を確認するかで付ける。ディレクトリに迷うものは、対象を先に決めてから置く。
+- 判定は I/O（ファイル・子プロセス・出力）を持たない関数に閉じ、I/O は呼ぶ側に置く。判定に I/O があるとテストできない。テストは
+  `crates/agents-harness/tests/` か、同じファイルの単体テストに置く。
+- 共通の関数をクレートの直下（TypeScript の側は `_lib/`）に置くのは、2 つ以上の意味空間が使うときだけ。片方の下に置いて他方から読まない。
+  2 つ以上が使うかは、実際の呼び出し元で決める。
+- 直接実行するファイル（bootstrap・git のフック・skill に同梱したツール）は shebang と実行権限の両方を持ち、それ以外（コードと同梱のデータ）は
+  どちらも持たない。食い違いは点検の T14 が確認する（このリポジトリの package とテストが対象）。
+- 意味空間を持たないモジュール（CLI のサブコマンドの対応表や起動係など）は、クレートの直下に置く。
+- 対象の名前の例は、Rust の側が `agents/`（エージェントの設定）・`doc/`（文書）・`skill/`・`lint/`（追跡ファイルそのもの）、
+  TypeScript の側が `code/`（ソースコード）・`deps/`（依存）。フックの本体は `hooks/` に置く。
 - Python の標準ライブラリのふるまいを仕様としてまねる実装は、次の 1 か所ずつに置く。別の場所にコピーすると、片方だけが仕様と合わなくなる。
   - JSON の読み書き: `pyjson`。
   - `str()`・`repr()` の文字列の形: `pytext`。
@@ -176,6 +187,8 @@ size は Rust のサブコマンドで、TypeScript のファイルがあると�
 
 - サブコマンドの一覧の定義は、`crates/agents-harness/src/cli.rs` の `COMMANDS` にある。`harness --help` で表示される。
 - 各サブコマンドの使い方・引数・何をするかの定義は、`<サブコマンド> -h` の出力にある。
+- 実行するコマンドは `harness` の 1 つにする。ツールごとにコマンドを置くと、コマンドの一覧そのものが参照される場所になり、ディレクトリを移すときの
+  書き換えがコマンドの数だけ必要になる。
 - `crates/agents-harness/src/cli.rs` の `ported()` は、サブコマンドの名前から実装を取得する関数。各行の上のコメントに、`-h` の出力の英語版の
   コピーを置く。一致は `help-comments` が確認する。開発用のサブコマンドは `-h` を訳さないので、コピーを置かない（→
   [docs/decisions/docs-checks.md / 下位コマンドの説明の正本は -h であり、コードのディスパッチャーのコメントに写す](./decisions/docs-checks.md#下位コマンドの説明の正本は--h-でありコードのディスパッチャーのコメントに写す)）。
@@ -224,7 +237,9 @@ src/agents_harness/bin/bootstrap translations
 
 - 開発用のサブコマンドは、ハーネスのリポジトリの clone でだけ実行できる。ほかの場所では、このリポジトリでだけ実行できることを出して終わる。
 - 一覧は、ユーザ向けのサブコマンドと同じ 1 つにする。実行するコマンドは `harness` の 1 つにする。
-- ハーネスのリポジトリかどうかは、`crates/agents-harness/Cargo.toml` の `[package] name` で判定する。package のディレクトリからは判定しない（→
+- ハーネスのリポジトリかどうかは、`crates/agents-harness/Cargo.toml` の `[package] name` で判定する（
+  `crates/agents-harness/src/config/repo_root.rs` の `declares_harness`）。点検もこの判定で、ハーネスのリポジトリと派生リポジトリを区別する。
+  package のディレクトリからは判定しない（→
   [docs/decisions/devtools.md / 開発用の下位コマンドは、ハーネスのリポジトリでだけ回す](./decisions/devtools.md#開発用の下位コマンドはハーネスのリポジトリでだけ回す)）。
 
 ## 標準出力が先に閉じたとき

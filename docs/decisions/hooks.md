@@ -24,7 +24,7 @@ guard の記録（guard.md）が持つ。
 - 決定: 配線は `.agents/` の外のソースを直接指してよい。skill の入口は symlink にする（`.claude/skills` と `.agents/skills`。Codex は
   `.agents/skills` を直接読むので `.codex/skills` は要らない）。Claude の hook は設定の command のパスから起動し、`.claude/hooks` の
   symlink は置かない。測った条件と手順は
-  [ファイルの配置 / ホストが読むファイル](../../src/agents_harness/docs/layout.md#ホストが読むファイル)に書いた。Codex の hook を信頼を与えた
+  [ホストは symlink と command 越しにソースを読む（実測）](#ホストは-symlink-と-command-越しにソースを読む実測)に書いた。Codex の hook を信頼を与えた
   clone で測ることは、配線を作る段階へ未決として残した（次の見出しで決着した）。
 - 理由と却下した案: これは配置の案を比べた決定ではなく、ホストのふるまいの測定で、却下した案は無い。測定の結果、ソースを
   `.agents/` の外へ置く配置が成り立つことが分かった。
@@ -36,6 +36,41 @@ guard の記録（guard.md）が持つ。
   同じ実体を指す）。実体を package の中へ移した後も同じ観察で hook が全部起き、skill が 5 本出て、skill の根は
   src/agents_harness/skills の実パスの 1 つになった（2026-09-26、同じバージョン）。
 - 出どころ: 2026-09-26。Worker の実測。Codex の hook を測り残すことはユーザの判断（同日）。
+- 追記（2026-12-30。配布する文書の layout.md から移した測定の条件と手順）:
+  - 元の観測にはバージョンが残っていない。2026-09-19 の時点で入っていたのは Claude Code 2.1.278 と codex-cli 0.155.1 で、Claude の側の入口
+    （`.claude/` の symlink 越しの読み込みと clone 先での解決）はこのバージョンで有効だった。2026-09-26 に両方の側を測り直した。
+  - 条件: Claude Code 2.1.283・codex-cli 0.157.0・Linux（WSL2）、このリポジトリの clone（HEAD c7508ef）。試した symlink とファイルは追跡せず、
+    測り終えてから HEAD の状態へ戻した。以下で「ルート直下の skills」は、`skills` を写して試しの skill を 1 本追加した、追跡しないディレクトリを指す。
+  - Claude Code は、clone のルートで別のセッションを非対話で開始して観察した。
+    `claude -p --model haiku --output-format stream-json --verbose --include-hook-events --no-session-persistence --setting-sources project --session-id <uuid> '<prompt>' < /dev/null`
+    skill が一覧に出たかは、出力の `init` の行の `skills` に名前があるかで確認した。skill が起動したかは、`--disallowedTools=Read,Bash,Glob,Grep`
+    を追加し、Skill のツールで試しの skill を起動するよう依頼して、本文にだけ書いた文字列が答えに出るかで確認した。フックが起動したかは、
+    フックの応答の行（フックの名前と終了コード）と、試しのフックが残した記録（stdin の JSON のイベント名と `session_id`、自分のパスを 1 行追加し、
+    exit 0 で終わる）で確認した。
+  - Claude Code の結果: HEAD の設定のままでは `skills` の 5 本が出て、SessionStart の 3 本・UserPromptSubmit・Stop が exit 0 で起動した。
+    `.claude/skills` をルート直下の skills への symlink にすると試しの skill が一覧に出て本文が渡り、実ディレクトリの中に skill ごとの symlink
+    を置くと置いた分だけ出た。`.claude/skills` を削除すると、プロジェクトの skill は 1 本も出なかった。`.claude/hooks` を削除しても同じフックが
+    全部起動し、PreToolUse の guard も exit 0 で返った。
+  - 追加した試しのフック（SessionStart・UserPromptSubmit・PreToolUse の matcher `Bash`。command は
+    `/usr/bin/python3 "$CLAUDE_PROJECT_DIR/src/hooks/probe.py"`）は 3 つとも起動し、`CLAUDE_PROJECT_DIR` は clone のルートだった。追加した先は
+    `.claude/settings.json` でなく、起動したセッションの `--settings` の引数である。
+  - 同じ clone で動いていた測る側のセッションにも、`.claude/skills` を付け替えた直後に試しの skill が使えるようになった通知が届いた。動いている
+    セッションも `.claude/skills` の付け替えを読み直す。
+  - Codex の skill は、モデルを呼ばない `codex debug prompt-input 'hello'` で確認した。出力の `Skill roots` の表に、読んだディレクトリが実パスで
+    並ぶ。基準ではリポジトリのルートは `skills` の 1 つだった。`.codex` を実ディレクトリにして `.codex/skills` に試しの skill を置くと、ルートが
+    2 つになった。`.codex` を `src/codex` への symlink にすると、ルートは解決した実パス `src/codex/skills` で出た。`skills` をルート直下の skills
+    への symlink にすると実パスで出て skill も出た。実ディレクトリの `skills` の中の skill ごとの symlink も出た。`skills` を無くすと、ルート直下の
+    skills を置いても `.claude/skills` をそこへ向けても、ルートは 1 つも出なかった。この clone はユーザの Codex の設定で信頼したプロジェクトでは
+    なかったが、skill は読まれた。
+  - 信頼の無い clone の Codex の hook は、`.codex` を `src/codex` への symlink にして試しのフックの設定（SessionStart・UserPromptSubmit・
+    PreToolUse）を置き、`codex exec --json --ephemeral -s read-only` でシェルを 1 回使わせた。コマンドは実行されたが、試しのフックは 1 つも起動
+    しなかった。`.codex` の無い clone で `.agents/hooks.json` を読むかは、測っていない。
+  - 上の実測から、ソースを `.agents/` の外に置くときの読ませ方は次のとおり。skill は、実体をルート直下に置き、`.claude/skills` と `skills` を
+    symlink にする（派生リポジトリで自分の skill と一緒に使うときは、実ディレクトリにして配布する skill を 1 本ずつ symlink で置く）。どちらの
+    ホストもルート直下のディレクトリを自分では読まないので、symlink は省けない。Claude の hook は `.claude/settings.json` の command からソースを
+    直接指し、`.claude/hooks` の symlink は要らない。Codex の hook は、実ディレクトリの `.codex` の中の hooks.json（設定への symlink）から読める
+    command でソースを指す。信頼を与えた clone では起動し、deny が適用された（2026-09-27 のユーザの実測）。信頼は設定のパスと内容のハッシュに
+    結び付くので、内容が変われば信頼し直す。付け替えた後に信頼し直すところは測っていない。
 
 # Codex は信頼を与えた clone でだけ配線の hook を起動する
 
@@ -130,7 +165,7 @@ guard の記録（guard.md）が持つ。
   ハッシュは変わらないので、与えた信頼はそのまま当たる。派生リポジトリでは、バージョンアップして sync を 1 回回すと、前のバージョンが届けた `.codex` の
   symlink が消え、実ディレクトリと `.codex/hooks.json` の symlink に置き換わる（記録に `.codex` が無い clone は、symlink を `git rm` で
   外してから回し直す）。測った条件と結果は
-  [ファイルの配置 / ホストが読むファイル](../../src/agents_harness/docs/layout.md#ホストが読むファイル)にある。点検（doctor）は、`.codex` が
+  [Codex の hook の配線は .codex を実ディレクトリにし hooks.json だけ symlink にする](#codex-の-hook-の配線は-codex-を実ディレクトリにし-hooksjson-だけ-symlink-にする)にある。点検（doctor）は、`.codex` が
   symlink の clone を理由つきの fail にする。配線の全体は
   [docs/development.md / このリポジトリのフックの設定](../development.md#このリポジトリのフックの設定)にある。
 - 理由と却下した案: 却下した案は 2 つ。`.codex/hooks.json` を実ファイルとして届け、`.agents/hooks.json` を届けるのをやめる案は、
@@ -139,6 +174,8 @@ guard の記録（guard.md）が持つ。
 - 測り方の追加: 「cannot enforce sandbox read-only path」の出どころは Codex の linux-sandbox/src/bwrap.rs。hook の配線として何を
   読むかは app-server の hooks/list で確認した。
 - 出どころ: 2026-09-27。Worker と Organizer の実測。決めたのは Organizer（Worker の案 A を了承した）。
+- 追記（2026-12-30。配布する文書の layout.md から移した測定の条件）: codex-cli 0.134.0 は sandbox の起動方法が違い、比較できなかった。
+  hook は app-server の hooks/list で確認した。信頼は、作業用の CODEX_HOME の設定で試しの clone に与え、ユーザの設定は書き換えていない。
 
 # core.hooksPath は導入後の session-start-tools が書く
 

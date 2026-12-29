@@ -525,7 +525,7 @@ count_units = ["つ", "本", "種", "系統", "群"]
 
 # --- Things this repository does not create ---
 "src/agents_harness/hooks/README.md" = "削除した、フックの README。docs/decisions/i18n.md の過去の実測が参照する"
-".github/README.md" = "**作らない**ファイル。置くとルートの README.md の代わりに表示される（理由は src/agents_harness/docs/layout.md#ハーネスが管理するファイルと派生リポジトリが管理するファイル）"
+".github/README.md" = "**作らない**ファイル。置くとルートの README.md の代わりに表示される（理由は docs/architecture.md#ルートのディレクトリ）"
 
 # --- Exists only in derived repository clones ---
 ".agents/harness/prompts/worker.md" = "派生リポジトリに届ける役割文の置き場（この clone では src/agents_harness/prompts/ に在る）。複数エージェントの文書が名指す"

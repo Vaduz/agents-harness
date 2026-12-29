@@ -205,7 +205,7 @@ agents-harness の決定の記録 template「check-derived は同梱した seed 
 この clone から作った実行ファイルを一時ディレクトリの空の clone に入れて init し、その clone の bootstrap から `check hook` と
 doctor を回し、必ず失敗する step を足した commit が git の hook で止まることを見る形になった。
 clone の中で回すのは派生リポジトリの側の check（pre-commit）なので入れ子にならない。`check --harness` の計画には、harness-only を
-回して、壊した実行ファイルで落ちることも見る判定表の工程として入っていて、commit の前にも回る（→ [ファイルの配置 / 削除したファイルを参照するチェック](./layout.md#削除したファイルを参照するチェック)）。
+回して、壊した実行ファイルで落ちることも見る判定表の工程として入っていて、commit の前にも回る（→ agents-harness の docs/development.md の「Rust のテスト」）。
 
 # ハーネス自身の検査は配る設定に置かない
 

@@ -339,8 +339,8 @@ en_hash = "a7667280cb7a"
 file = "src/agents_harness/docs/checks.md"
 ja = "止めない一覧には自動の読み手が居ない"
 en = "a-non-blocking-list-has-no-automatic-reader"
-ja_hash = "2b1f6999a235"
-en_hash = "6e2c7ff9fa33"
+ja_hash = "5f5412b72510"
+en_hash = "93f410386a2f"
 
 [[section]]
 file = "src/agents_harness/docs/checks.md"
@@ -437,57 +437,57 @@ en_hash = "82bf96cb3f2c"
 file = "src/agents_harness/docs/layout.md"
 ja = "ファイルの配置"
 en = "where-files-are"
-ja_hash = "1e9d69e05b19"
-en_hash = "0df064444754"
+ja_hash = "3a42dac73be0"
+en_hash = "ab0adc0ed2f8"
 
 [[section]]
 file = "src/agents_harness/docs/layout.md"
 ja = "ハーネスが管理するファイルと派生リポジトリが管理するファイル"
 en = "files-the-harness-manages-and-files-you-manage"
-ja_hash = "32b803322ced"
-en_hash = "cb7559a9cd45"
+ja_hash = "faf421ea0d3e"
+en_hash = "a700d92d878e"
 
 [[section]]
 file = "src/agents_harness/docs/layout.md"
 ja = "配布するファイル"
 en = "distributed-files"
-ja_hash = "7dbd68f0e87e"
-en_hash = "bccff5e1836c"
+ja_hash = "cd4c733ae208"
+en_hash = "1e435fbdebb8"
 
 [[section]]
 file = "src/agents_harness/docs/layout.md"
 ja = "seed"
 en = "seeds"
-ja_hash = "f687e3cb5667"
-en_hash = "d79b30fae380"
+ja_hash = "9b27a0ee0786"
+en_hash = "c98ae7b11df3"
 
 [[section]]
 file = "src/agents_harness/docs/layout.md"
 ja = "一部のキーをマージするファイル"
 en = "files-with-merged-keys"
-ja_hash = "49cb26d53b0e"
-en_hash = "08f0da4f31d5"
+ja_hash = "cdc52226b03c"
+en_hash = "660ed02db0a1"
 
 [[section]]
 file = "src/agents_harness/docs/layout.md"
 ja = "削除したファイルを参照するチェック"
 en = "checks-and-deleted-files"
-ja_hash = "4e5b9526dae5"
-en_hash = "0394a821e91b"
+ja_hash = "c95a9cd35a20"
+en_hash = "6af8a80f43a3"
 
 [[section]]
 file = "src/agents_harness/docs/layout.md"
 ja = "サブコマンドの呼び方"
 en = "how-to-call-the-subcommands"
-ja_hash = "ce4afd30cb62"
-en_hash = "7ad51897c7b2"
+ja_hash = "50d0386a55a3"
+en_hash = "142d7755b65f"
 
 [[section]]
 file = "src/agents_harness/docs/layout.md"
 ja = "コマンドが対象にするリポジトリ"
 en = "which-repository-a-command-acts-on"
-ja_hash = "20a864376d4a"
-en_hash = "0649259d7194"
+ja_hash = "52b8df686789"
+en_hash = "1d9ecb056990"
 
 [[section]]
 file = "src/agents_harness/docs/layout.md"
@@ -507,29 +507,29 @@ en_hash = "a89bf6011f30"
 file = "src/agents_harness/docs/layout.md"
 ja = "ホストが読むファイル"
 en = "files-each-host-reads"
-ja_hash = "8e15a25af38c"
-en_hash = "66d745bd23f9"
+ja_hash = "9ef0f26514a9"
+en_hash = "f130606afc7b"
 
 [[section]]
 file = "src/agents_harness/docs/layout.md"
 ja = "skill-の読み込み"
 en = "how-skills-are-read"
-ja_hash = "86ab0f813131"
-en_hash = "497555115c60"
+ja_hash = "7d37b3c5be38"
+en_hash = "081ae0041377"
 
 [[section]]
 file = "src/agents_harness/docs/layout.md"
 ja = "フックの設定の読み込み"
 en = "how-hook-settings-are-read"
-ja_hash = "e2c9a0fe7d82"
-en_hash = "dd1575b823b0"
+ja_hash = "66f3265f1b41"
+en_hash = "915d4d823fc5"
 
 [[section]]
 file = "src/agents_harness/docs/layout.md"
 ja = "claudemd-と-agentsmd"
 en = "claudemd-and-agentsmd"
-ja_hash = "ef8958a109a2"
-en_hash = "6feba655b4ce"
+ja_hash = "4ffc332d1379"
+en_hash = "86d89f155d3d"
 
 [[section]]
 file = "src/agents_harness/docs/layout.md"
@@ -1697,8 +1697,8 @@ en_hash = "b04e8578a020"
 file = "src/agents_harness/docs/sessions.md"
 ja = "セッションの起動と管理"
 en = "starting-and-managing-sessions"
-ja_hash = "e89476c7546f"
-en_hash = "37c8699a01fc"
+ja_hash = "524d7e7e22f0"
+en_hash = "26851cab3399"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"
