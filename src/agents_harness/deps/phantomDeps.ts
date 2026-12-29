@@ -123,7 +123,7 @@ export function importedPackages(source: string, isBuiltin: (name: string) => bo
  *  - `**\/.next/**` … Next's generated files (not tracked, but just in case).
  *  - `tmp/**` … the agents' scratch area. Trying undeclared packages is what it is for,
  *    so checking it would work toward **polluting package.json for code that is going to be thrown away**
- *    (→ src/agents_harness/skills/tmp-workspace/SKILL.md#検査を-tmp-から外す). */
+ *    (→ src/agents_harness/skills/tmp-workspace/SKILL.md#tmp-をチェックの対象から外す). */
 export function isScannedSource(path: string): boolean {
   if (path.includes('/.next')) return false;
   if (path === 'tmp' || path.startsWith('tmp/')) return false;

@@ -724,8 +724,8 @@ en_hash = "47a2a4e4a741"
 file = "src/agents_harness/docs/agent-rules.md"
 ja = "他のセッションの作業ディレクトリを使わない"
 en = "do-not-use-the-working-directories-of-other-sessions"
-ja_hash = "8b2a53c412a6"
-en_hash = "2d18b5a12e6d"
+ja_hash = "427827b4a527"
+en_hash = "2e8e8dc2acff"
 
 [[section]]
 file = "src/agents_harness/docs/agent-rules.md"
@@ -1051,164 +1051,157 @@ en_hash = "199b845679e2"
 
 [[section]]
 file = "src/agents_harness/skills/_template/SKILL.md"
-ja = "新しい-skill-を書くときの雛形"
-en = "skeleton-for-writing-a-new-skill"
-ja_hash = "7fc4465ed87d"
-en_hash = "3b41b1998e3f"
+ja = "新しい-skill-のテンプレート"
+en = "template-for-a-new-skill"
+ja_hash = "6c8d666154d3"
+en_hash = "5d19e2353342"
 
 [[section]]
 file = "src/agents_harness/skills/_template/SKILL.md"
 ja = "frontmatter-の規則"
 en = "rules-for-frontmatter"
-ja_hash = "a1af54605779"
-en_hash = "60e76856f512"
+ja_hash = "0387aff3c68b"
+en_hash = "3360e8ac20ec"
 
 [[section]]
 file = "src/agents_harness/skills/_template/SKILL.md"
 ja = "本文の書き方"
 en = "how-to-write-the-body"
-ja_hash = "0d6b5140c995"
-en_hash = "359f5405434d"
+ja_hash = "856efc09b044"
+en_hash = "a66e81465503"
 
 [[section]]
 file = "src/agents_harness/skills/tmp-workspace/SKILL.md"
 ja = "一時作業領域-tmp"
 en = "temporary-work-area-tmp"
-ja_hash = "813d5bfdd5db"
-en_hash = "0e4f8a5610be"
+ja_hash = "c77ad573657d"
+en_hash = "cccea1f514e1"
 
 [[section]]
 file = "src/agents_harness/skills/tmp-workspace/SKILL.md"
-ja = "本体の指示は-scratchpad-を示すがここでは-tmp-を使う"
-en = "the-hosts-instruction-names-a-scratchpad-but-here-tmp-is-used"
-ja_hash = "be0843596388"
-en_hash = "316200a8d76f"
+ja = "ホストは-scratchpad-を指定するがここでは-tmp-を使う"
+en = "the-host-names-a-scratchpad-but-here-tmp-is-used"
+ja_hash = "5126129dd13b"
+en_hash = "de2e164b3b34"
 
 [[section]]
 file = "src/agents_harness/skills/tmp-workspace/SKILL.md"
 ja = "1-作業-1-ディレクトリ"
 en = "one-directory-per-task"
-ja_hash = "ab1c737142f0"
-en_hash = "c7363df3bbd7"
+ja_hash = "de87d7b85b58"
+en_hash = "f759192359f2"
 
 [[section]]
 file = "src/agents_harness/skills/tmp-workspace/SKILL.md"
-ja = "他のセッションの作業を踏まない"
-en = "do-not-interfere-with-the-work-of-other-sessions"
-ja_hash = "df8bdb11628e"
-en_hash = "a38e7731b83f"
+ja = "他のセッションの作業ディレクトリを変更しない"
+en = "do-not-change-the-working-directories-of-other-sessions"
+ja_hash = "adc9aa7ed19f"
+en_hash = "0629cc7393a2"
 
 [[section]]
 file = "src/agents_harness/skills/tmp-workspace/SKILL.md"
-ja = "検査を-tmp-から外す"
+ja = "tmp-をチェックの対象から外す"
 en = "exclude-tmp-from-the-checks"
-ja_hash = "1c5f7aa0f08b"
-en_hash = "d5a052daa5e7"
+ja_hash = "73fa2753d990"
+en_hash = "98ed2f76bfcc"
 
 [[section]]
 file = "src/agents_harness/skills/tmp-workspace/SKILL.md"
 ja = "残したいものだけ追跡する"
 en = "track-only-what-you-want-to-keep"
-ja_hash = "c03be02605eb"
-en_hash = "e3c0ce27b5a0"
+ja_hash = "7e9693f20b0d"
+en_hash = "e069f5b95369"
 
 [[section]]
 file = "src/agents_harness/skills/tmp-workspace/SKILL.md"
 ja = "worker-の作業用のディレクトリは担当が終わると消える"
 en = "the-working-directories-of-a-worker-are-deleted-when-its-task-is-over"
-ja_hash = "1bb04cd24cc4"
-en_hash = "51027db0ee75"
+ja_hash = "1ea70c42932b"
+en_hash = "d2cb4e161f87"
 
 [[section]]
 file = "src/agents_harness/skills/tmp-workspace/SKILL.md"
-ja = "本採用が決まったものは-tmp-から出す"
-en = "move-out-of-tmp-what-has-been-adopted"
-ja_hash = "f444e06e745f"
-en_hash = "9e3959c1c8d3"
+ja = "常用するスクリプトは-tmp-の外へ移す"
+en = "move-a-script-in-regular-use-out-of-tmp"
+ja_hash = "0484f5c91ffa"
+en_hash = "4bcf22869470"
 
 [[section]]
 file = "src/agents_harness/skills/doc-link-audit/SKILL.md"
 ja = "文書間リンクの意味監査"
 en = "semantic-audit-of-links-between-documents"
-ja_hash = "99b0fd7bbbf8"
-en_hash = "c5b88c53323f"
+ja_hash = "af0eb892c8ab"
+en_hash = "8a5f481dc307"
 
 [[section]]
 file = "src/agents_harness/skills/doc-link-audit/SKILL.md"
 ja = "なぜ人が読むのか"
 en = "why-people-read-them"
-ja_hash = "4f133f286866"
-en_hash = "e62791bcf5d6"
+ja_hash = "1a1d22bae479"
+en_hash = "335c3100e469"
 
 [[section]]
 file = "src/agents_harness/skills/doc-link-audit/SKILL.md"
-ja = "台帳を作る"
-en = "build-the-ledger"
-ja_hash = "9472c484f1ee"
-en_hash = "b2d53361b6f4"
+ja = "リンクの一覧を作る"
+en = "build-the-list-of-links"
+ja_hash = "fa877e97ad7d"
+en_hash = "f5f7b1c70987"
 
 [[section]]
 file = "src/agents_harness/skills/doc-link-audit/SKILL.md"
-ja = "機械で掃く"
-en = "sweep-by-machine"
-ja_hash = "34d248254040"
-en_hash = "b7f8a3e0804d"
+ja = "コマンドで判定できる食い違いを先に出力する"
+en = "print-first-the-mismatches-that-a-command-can-judge"
+ja_hash = "2a09b84bca2c"
+en_hash = "ed342b06d8d8"
 
 [[section]]
 file = "src/agents_harness/skills/doc-link-audit/SKILL.md"
 ja = "判定の語彙"
 en = "vocabulary-of-verdicts"
-ja_hash = "b3de90322870"
-en_hash = "487169c89e40"
+ja_hash = "bc016f830d4a"
+en_hash = "079a62b55bbd"
 
 [[section]]
 file = "src/agents_harness/skills/doc-link-audit/SKILL.md"
-ja = "取り下げ済みの決定を引くときの線引き"
-en = "the-line-for-citing-withdrawn-decisions"
-ja_hash = "7d6d474395da"
-en_hash = "a8d4b4973219"
+ja = "取り下げ済みの決定を参照しているときの判定"
+en = "verdicts-when-a-withdrawn-decision-is-referred-to"
+ja_hash = "81c24421c415"
+en_hash = "a592207ac95a"
 
 [[section]]
 file = "src/agents_harness/skills/doc-link-audit/SKILL.md"
-ja = "判断の落とし穴"
-en = "pitfalls-in-judgment"
-ja_hash = "6b118d0b3355"
-en_hash = "14603f25fa4a"
+ja = "判定を誤りやすい点"
+en = "where-judgments-easily-go-wrong"
+ja_hash = "d28552c067fe"
+en_hash = "6dbd9f88e648"
 
 [[section]]
 file = "src/agents_harness/skills/doc-link-audit/SKILL.md"
 ja = "記録の形"
 en = "form-of-records"
-ja_hash = "2e9c823e9c3c"
-en_hash = "8a26eecbd8c0"
+ja_hash = "f86a8bbfa25f"
+en_hash = "ad5656d18b4d"
 
 [[section]]
 file = "src/agents_harness/skills/doc-link-audit/SKILL.md"
 ja = "複数人で分けるとき"
 en = "when-dividing-among-several-people"
-ja_hash = "08f27c8c1e21"
-en_hash = "2233cab82478"
+ja_hash = "80fb115fa991"
+en_hash = "ae5f5ac1a24f"
 
 [[section]]
 file = "src/agents_harness/skills/doc-link-audit/SKILL.md"
-ja = "盲検再検査"
+ja = "盲検の再判定"
 en = "blind-recheck"
-ja_hash = "f0370e9947fb"
-en_hash = "d6fd6c378b2b"
+ja_hash = "c1969cc202f3"
+en_hash = "69f32f8c7779"
 
 [[section]]
 file = "src/agents_harness/skills/doc-link-audit/SKILL.md"
 ja = "やらないこと"
 en = "what-not-to-do"
-ja_hash = "7dd557aa36ce"
-en_hash = "c862826e929b"
-
-[[section]]
-file = "src/agents_harness/skills/doc-link-audit/SKILL.md"
-ja = "実測派生リポジトリ2026-09-20"
-en = "measurements-a-derived-repository-2026-09-20"
-ja_hash = "83ee48ac50dd"
-en_hash = "147601e378d5"
+ja_hash = "60aaf9fdda70"
+en_hash = "23aea0708ffb"
 
 [[section]]
 file = "src/agents_harness/package.fragment.json"
@@ -1305,7 +1298,7 @@ en_hash = "ab71a7a6e285"
 file = "src/agents_harness/template/.config/eslint.config.mjs.seed"
 ja = ""
 en = ""
-ja_hash = "57068031aaab"
+ja_hash = "e48e80f3aab1"
 en_hash = "9abd2913a247"
 
 [[section]]

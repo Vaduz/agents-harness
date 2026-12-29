@@ -30,7 +30,7 @@ const NO_PARENT_RELATIVE = {
 export default defineConfig(
   {
     // 生成物と一時領域は走査しない。tmp/ を外し忘れると、使い捨てのコードで lint が落ちる
-    // （→ .agents/skills/tmp-workspace/SKILL.md#検査を-tmp-から外す）。
+    // （→ .agents/skills/tmp-workspace/SKILL.md#tmp-をチェックの対象から外す）。
     ignores: ['node_modules/**', 'tmp/**', 'dist/**', 'build/**'],
   },
   ...tseslint.configs.strictTypeChecked.map(c => ({ ...c, files: ['**/*.ts', '**/*.tsx'] })),
