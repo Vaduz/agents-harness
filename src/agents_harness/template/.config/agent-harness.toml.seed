@@ -157,7 +157,7 @@
 # worker_even_model = ""
 # worker_even_effort = ""
 # Worker の数の範囲。min_workers は、start が起動する数と、harness workers remove が割らない数。max_workers は、harness workers add が超えない数。
-# 1 <= min_workers <= max_workers。Organizer が harness workers で、この範囲の中で Worker のペインを足し引きする（→ .agents/harness/docs/multi-agent.md#起動の形）。
+# 1 <= min_workers <= max_workers。Organizer が harness workers で、この範囲の中で Worker のペインを足し引きする（→ .agents/harness/docs/sessions.md#worker-の数）。
 # min_workers = 2
 # max_workers = 4
 # Worker のペインを開く・再起動するとき（start・workers add・Organizer の restart --worker）に、Organizer の clone から Worker の clone の同じパスへ写す、

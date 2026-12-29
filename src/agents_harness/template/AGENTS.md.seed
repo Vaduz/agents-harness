@@ -35,7 +35,24 @@ README.md と、そこから案内する文書だけで、本ファイルを含�
 - [メッセージの流れ](./.agents/harness/docs/multi-agent.md#メッセージの流れ)
 - [Issue の書き方](./.agents/harness/docs/multi-agent.md#issue-の書き方)
 - [判断の落とし穴](./.agents/harness/docs/multi-agent.md#判断の落とし穴)
-- [起動の形](./.agents/harness/docs/multi-agent.md#起動の形)
+
+## セッションの起動と管理
+
+セッションの起動・停止・再起動と、その数とモデルの決め方
+（→ [.agents/harness/docs/sessions.md](./.agents/harness/docs/sessions.md#セッションの起動と管理)）。
+
+- [セッションの起動](./.agents/harness/docs/sessions.md#セッションの起動)
+- [tmux の配置](./.agents/harness/docs/sessions.md#tmux-の配置)
+- [起動のフラグとモデル](./.agents/harness/docs/sessions.md#起動のフラグとモデル)
+- [Worker の数](./.agents/harness/docs/sessions.md#worker-の数)
+- [セッションの停止](./.agents/harness/docs/sessions.md#セッションの停止)
+- [セッションの再起動](./.agents/harness/docs/sessions.md#セッションの再起動)
+- [Organizer による Worker の再起動](./.agents/harness/docs/sessions.md#organizer-による-worker-の再起動)
+- [Worker のペインを開き直す](./.agents/harness/docs/sessions.md#worker-のペインを開き直す)
+- [担当が終わった Worker](./.agents/harness/docs/sessions.md#担当が終わった-worker)
+- [セッションの開始時のバージョンアップ](./.agents/harness/docs/sessions.md#セッションの開始時のバージョンアップ)
+- [確認なしで実行できるサブコマンド](./.agents/harness/docs/sessions.md#確認なしで実行できるサブコマンド)
+- [Codex のペイン](./.agents/harness/docs/sessions.md#codex-のペイン)
 
 ## ディレクトリ構成と役割
 

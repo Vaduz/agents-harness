@@ -376,7 +376,7 @@ fn docs() -> Defaults {
 }
 
 /// Launch when running with multiple agents (`crates/agents-harness/src/start.rs`). Arguments added to the agents
-/// started in panes, divided by role (→ src/agents_harness/docs/multi-agent.md#起動の形). If empty, nothing is added.
+/// started in panes, divided by role (→ src/agents_harness/docs/sessions.md#役割ごとのフラグ). If empty, nothing is added.
 ///
 /// `${AGENT_REPO_NAME}` in a value is filled in by the launcher (the directory name of the Organizer's clone). Remote
 /// Control is enabled by default so that sessions can be viewed and directed from another terminal. The default of the

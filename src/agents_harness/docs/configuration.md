@@ -137,16 +137,16 @@ pathspec を要求しない、commit 前の検査を入れない、GitHub を使
   `{task}` / `{role}` の 4 つだけを埋める。知らない差し込みが書かれていたら既定の形に落として、名乗り
   自体は続ける（設定の誤りでセッションが無名になるほうが困る）。`{role}` は環境変数 `AGENT_ROLE`
   の値で、起動係の配置がペインのコマンドに付ける（→
-  [複数エージェントで回す / 起動の形](./multi-agent.md#起動の形)）。役割があるときは
+  [セッションの起動と管理 / セッション名と Remote Control](./sessions.md#セッション名と-remote-control)）。役割があるときは
   `role_format` の形で名乗り、無ければ `format` のまま。環境変数で切る形を規則には採らないが
   （上の却下した案）、名前は規則ではなく宛先で、役割は起動のたびにペインごとに決まるので、
   ここだけは環境から読む。取り下げたキー `role_env`（役割を読む変数の名前。今は常に `AGENT_ROLE`）は、書いてあっても無視する（消してよい）。
 - `[git]` — git の規則 6 つ（全部ステージ・pathspec・force push・`--no-verify`・remote の branch を消す push と mirror・一時 index）のオン / オフ。
 - `[launch]` の `worker_copy_files` — Worker のペインを開く・再起動するときに、Organizer の clone から Worker の clone へ写す、追跡しない
   ファイルの一覧（clone のルートからの相対。既定は `.env` で、空の一覧にすると写さない）。写し先を git が無視していなければ写さない。ふるまいは
-  [複数エージェントで回す / 起動の形](./multi-agent.md#起動の形)にある。
+  [セッションの起動と管理 / Worker の clone へのファイルのコピー](./sessions.md#worker-の-clone-へのファイルのコピー)にある。
 - `[launch]` の `web_port` — `harness start --web` が ttyd に待ち受けさせる port（loopback の `127.0.0.1` だけ。既定は 7681）。複数のリポジトリで `--web` を使うときは、
-  リポジトリごとに変える。ふるまいは [複数エージェントで回す / 起動の形](./multi-agent.md#起動の形)にある。
+  リポジトリごとに変える。ふるまいは [セッションの起動と管理 / ブラウザからの操作](./sessions.md#ブラウザからの操作)にある。
 - `[git.pre_commit]` — commit 前に回す検査。`steps` に id と cmd を並べる。runner は言語を
   知らない（→ [検査の考え方 / commit 前の検査は言語を知らない](./checks.md#commit-前の検査は言語を知らない)）。
   実行ファイルは、bootstrap を通しても通さなくても、起動した時点で呼び出し元の PYTHONPATH を環境から外すので、step にも

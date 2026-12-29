@@ -35,7 +35,24 @@ The form for running one repository with multiple agents at the same time
 - [The flow of messages](./.agents/harness/docs/multi-agent.md#the-flow-of-messages)
 - [How to write an Issue](./.agents/harness/docs/multi-agent.md#how-to-write-an-issue)
 - [Pitfalls in judgment](./.agents/harness/docs/multi-agent.md#pitfalls-in-judgment)
-- [How sessions are started](./.agents/harness/docs/multi-agent.md#how-sessions-are-started)
+
+## Starting and managing sessions
+
+How sessions are started, stopped and restarted, and how their number and models are decided
+(→ [.agents/harness/docs/sessions.md](./.agents/harness/docs/sessions.md#starting-and-managing-sessions)).
+
+- [Starting the sessions](./.agents/harness/docs/sessions.md#starting-the-sessions)
+- [The tmux layout](./.agents/harness/docs/sessions.md#the-tmux-layout)
+- [Start flags and models](./.agents/harness/docs/sessions.md#start-flags-and-models)
+- [The number of Workers](./.agents/harness/docs/sessions.md#the-number-of-workers)
+- [Stopping the sessions](./.agents/harness/docs/sessions.md#stopping-the-sessions)
+- [Restarting a session](./.agents/harness/docs/sessions.md#restarting-a-session)
+- [Restarting a Worker from the Organizer](./.agents/harness/docs/sessions.md#restarting-a-worker-from-the-organizer)
+- [Opening a Worker pane again](./.agents/harness/docs/sessions.md#opening-a-worker-pane-again)
+- [A Worker after its assignment ends](./.agents/harness/docs/sessions.md#a-worker-after-its-assignment-ends)
+- [Upgrading at the start of a session](./.agents/harness/docs/sessions.md#upgrading-at-the-start-of-a-session)
+- [Subcommands that run without a confirmation](./.agents/harness/docs/sessions.md#subcommands-that-run-without-a-confirmation)
+- [Codex panes](./.agents/harness/docs/sessions.md#codex-panes)
 
 ## Directory layout and roles
 

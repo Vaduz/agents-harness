@@ -1453,7 +1453,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //     1  a condition above applies, or something failed
         //     If tmuxp fails, its exit code
         //
-        // For details, see src/agents_harness/docs/multi-agent.md#起動の形.
+        // For details, see src/agents_harness/docs/sessions.md#セッションの起動.
         "start" => Some((start::description, start::main)),
         // harness stop -h
         // stop — ends the agents of the repository's tmux session and closes the session
@@ -1489,7 +1489,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //     1  there is no session, something holds it back, an agent did not end, or tmux failed
         //     2  wrong arguments
         //
-        // For details, see src/agents_harness/docs/multi-agent.md#起動の形.
+        // For details, see src/agents_harness/docs/sessions.md#セッションの停止.
         "stop" => Some((stop::description, stop::main)),
         // harness restart -h
         // restart — restarts claude or codex in a pane
@@ -1549,7 +1549,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //     1  something stops it, or it failed. With --status, there is no matching restart record
         //     2  wrong arguments
         //
-        // For details, see src/agents_harness/docs/multi-agent.md#起動の形.
+        // For details, see src/agents_harness/docs/sessions.md#セッションの再起動.
         "restart" => Some((restart::description, restart::main)),
         // harness workers -h
         // workers — adds, removes and reopens Worker panes, and changes the model and effort of a Worker
@@ -1604,7 +1604,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //     1  something stops it, or it failed
         //     2  wrong arguments
         //
-        // For details, see src/agents_harness/docs/multi-agent.md#起動の形.
+        // For details, see src/agents_harness/docs/sessions.md#worker-の数.
         "workers" => Some((workers::description, workers::main)),
         // harness tmp-owners -h
         // tmp-owners — shows whether the owning session of each working directory under tmp/ is alive

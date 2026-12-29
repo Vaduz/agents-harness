@@ -9,7 +9,7 @@
 //!
 //! A session launched by the launcher (`harness start`) gets a role. It is read from the environment variable that the
 //! placement set on the pane command (`AGENT_ROLE`), and the name becomes
-//! `<clone name>-<role>-<first 8 characters>` (`role_format`) (→ src/agents_harness/docs/multi-agent.md#起動の形). The
+//! `<clone name>-<role>-<first 8 characters>` (`role_format`) (→ src/agents_harness/docs/sessions.md#セッション名と-remote-control). The
 //! Remote Control prefix of `[launch]` only affects the name on the Remote Control side and does not appear as a
 //! ListAgents destination, so it is added here.
 //!
