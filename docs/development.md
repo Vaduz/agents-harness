@@ -154,7 +154,7 @@ build.rs を起動した時刻と実行ファイルの時刻の遅いほう以�
 
 このリポジトリの CI ではテストを実行しない（→ [docs/release.md / CI](./release.md#ci)）。
 
-CI で実行しなくなった `check-derived` は、次のとおり手元で実行する。ja と en の 2 回（`bootstrap check-derived` と
+`check-derived` は、次のとおり手元で実行する。ja と en の 2 回（`bootstrap check-derived` と
 `bootstrap check-derived --language en`）で、どちらも終了コード 0 で終わることを見る。
 
 - seed（`src/agents_harness/template/`）・init・sync・template の実装を変えた Worker は、完了報告の前に実行し、結果を報告に書く。

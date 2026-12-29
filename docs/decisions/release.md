@@ -85,6 +85,8 @@
   却下した案: 設定ファイルにバージョンを手で書く形を正とする案（ユーザの決定で、コマンド 1 行の導入を正にした。手で書く形は補足に残した）。
   tag を付けた 1 行を正とする案は、Release を作る形でバージョンなしが動くと測れたため採らなかった。tag ごとに Release を作る決まりは、現在の導入の手段（mise の github backend）が
   資産を Release から取るので、必要である。
+- 履歴: v0.1.0 は写しの形の最後のバージョンで、v0.2.0 が package の形の最初のバージョン。当時のリポジトリは、ハーネスを分ける前のテンプレートのリポジトリの
+  履歴をそのまま引き継いでいて、分ける前のバージョンもその履歴にあった。公開のリポジトリは 2.55.0 の内容から始めていて、それより前の履歴は非公開のリポジトリにある。
 - 出どころ: 2026-09-29。ユーザが決め、Organizer が実測し、Worker が文書に反映して測り直した。
 
 # linux と macOS（apple-darwin）の資産を Release に付ける
@@ -125,6 +127,8 @@
   （2 回目の前に build の置き場を消した）の sha256 が一致し、別の clone でも同じバイト列だった。1 つの target の build は 48〜58 秒。
   同じバイト列になるのは、同じバージョンの道具のときだけなので、道具のバージョンを記録する。後に ustar を Rust で書く形に替わり、GNU tar のバージョンへの依存は
   無くなった（macOS の資産を足したとき）。prerelease の tag の Release には prerelease の印を付け、Latest にしない（rc の Release で確認するのは資産と導入だけ）。
+- 追補（zig の linker の警告）: cargo-zigbuild の build は、zig の linker の `warning: linker stderr: ignoring deprecated linker optimization setting '1'` を cargo の警告として出す。
+  zig 0.15.2・cargo-zigbuild 0.23.4・rust 1.98.1 で、2026-10-01 に測った。build は終了コード 0 で終わる。
 - 出どころ: 2026-10-01。Organizer が案を承認し、Worker が実施した。
 
 # Release の資産は tag の push で GitHub Actions が build して draft の Release に付ける
@@ -659,4 +663,14 @@
   GitHub の側で止められず、attestation も付かない）。job の token で導入が失敗すれば無効に戻す、としていたが、上の測定で通った。
 - 確認していないこと: 有効にした後の、このリポジトリの Release（最初の公開で手順 7 が確認する）。2026.8.10 より古い mise。
   非公開の派生リポジトリの job の token（測定の run は公開のリポジトリのもの）。`gh release delete --cleanup-tag` を immutable の Release に打つ形。
+- 追補（attestation の無い Release の導入）: mise の github の backend は、資産を取った後に attestations を GitHub の API で引いて確認し、無ければ（404）通る。
+- 追補（不具合の在る Release）: 消さないのを既定にする。消すと、そのバージョンを固定したリポジトリが導入できなくなり、同じ tag の名前は使えない。消すときは先にユーザに確認する。
 - 出どころ: 2026-12-28。ユーザが有効にすると決め、Organizer が Issue にし、Worker が Actions の測定と文書を実施した。
+
+# Organizer のマシンの固定は公開の後にユーザに聞き直さずに書き換える
+
+- 症状（実測）: 記録に残る実測は無い。
+- 決定: Organizer のマシンの、マシン全体の mise の設定がハーネスのバージョンを固定しているときは、公開の後の確認が通った後に、Organizer がユーザに聞き直さずに、公開したバージョンへ書き換える。
+  prerelease の tag では書き換えない。派生リポジトリの固定は、そのリポジトリの Organizer が変える。手順は docs/release.md の「公開の後」。
+- 理由と却下した案: 理由と却下した案は、記録に残っていない。
+- 出どころ: 2026-11-08。ユーザ。

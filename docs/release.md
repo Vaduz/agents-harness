@@ -8,13 +8,11 @@
 バージョンには `v<メジャー>.<マイナー>.<パッチ>` の名前を注釈付きの tag で付け、tag が package のバージョンになる。
 どの commit にどの名前を付けるかの決まりは
 [同梱物の置き場 / ハーネスの持ち物と派生リポジトリの持ち物](../src/agents_harness/docs/layout.md#ハーネスの持ち物と派生リポジトリの持ち物)
-にある。このリポジトリは、ハーネスを分ける前のテンプレートのリポジトリの履歴をそのまま引き継いでいるので、分ける前のバージョンもこの履歴に
-ある。v0.1.0 は写しの形の最後のバージョンで、v0.2.0 が package の形の最初のバージョン。
+にある。
 
 名前には semver の prerelease を付けてよい（`v1.0.0-rc.1` など。→ [docs/decisions/release.md / Release の資産は cargo zigbuild で作り、同じ commit から同じバイト列になる形にする](./decisions/release.md#release-の資産は-cargo-zigbuild-で作り同じ-commit-から同じバイト列になる形にする)）。
 そのときもバージョンは名前に揃える決まりで、新しさは semver の順で比べ、数の並びが同じなら prerelease の無いほうが新しい。ただし、公開の前の資産と導入の
-確認に、prerelease のバージョンの commit を作る rc の tag は使わない。`Cargo.toml` のバージョンが prerelease の commit は、init が固定を拒む試験
-（`check_derived`・`crates/agents-harness/tests/init_ignored.rs`・`usage_error_exit`）が落ち、commit 前の検査（`rust/rust-coverage`）を通らない（→ [docs/decisions/release.md / 公開の前の資産と導入の確認は、バージョンを変えない試験用の Release で行う](./decisions/release.md#公開の前の資産と導入の確認はバージョンを変えない試験用の-release-で行う)）。
+確認に、prerelease のバージョンの commit を作る rc の tag は使わない（→ [docs/decisions/release.md / 公開の前の資産と導入の確認は、バージョンを変えない試験用の Release で行う](./decisions/release.md#公開の前の資産と導入の確認はバージョンを変えない試験用の-release-で行う)）。
 
 # tag の前のチェック
 
@@ -31,8 +29,7 @@ src/agents_harness/bin/bootstrap release-check v<メジャー>.<マイナー>.<�
 あれば理由を出して終了コード 1 で終わる。tag は打たない。
 
 `release-check` の後、tag を打つ前に、実運用の clone の並びと実物の記録で確認する段を回す。判定表が通っていても、実運用の形では動かない
-不具合が公開の後に見つかっている（v2.36.0: `harness tasks` が、実運用の clone の並びで、どの Worker も Worker と読めなかった。判定表は試験用に作った並びで
-通っていた。v2.38.0: 発言の保管が、今の Codex の記録の形を読めなかった。判定表は前の形で通っていた。→
+不具合が公開の後に見つかっている（→
 [docs/decisions/release.md / tag を打つ前に、実運用の clone の並びと実物の記録で新しい機能を動かす](./decisions/release.md#tag-を打つ前に実運用の-clone-の並びと実物の記録で新しい機能を動かす)）。
 別の環境で試験を回す CI は無い（→ [docs/decisions/release.md / このリポジトリの CI ではテストを実行せず、検査の workflow を置かない](./decisions/release.md#このリポジトリの-ci-ではテストを実行せず検査の-workflow-を置かない)）ので、この段が公開の前の最後の実機の確認になる。
 Organizer が、実運用の Organizer の clone で、tag を打つ commit から作った開発用の build（`cargo build` の `target/debug/harness`）を使って次を打つ。
@@ -47,9 +44,9 @@ Organizer が、実運用の Organizer の clone で、tag を打つ commit か�
 4. 役割の判定が絡む下位コマンド（`tasks`・`message` など）は、Organizer の clone に加えて、Worker の clone からも 1 回打つ（例: Worker の clone で `tasks brief`、Organizer の clone で `tasks list`）。
 5. clone の並びや `origin` の読み方が変わったときは、このマシンの派生リポジトリの並び（`origin` の書き方が混ざる・clone が多いもの）を読むだけで確認する
    （例: `recall import --check --json` の `clones`、`tasks list`）。派生リポジトリの clone と置き場には何も書かない。
-   派生リポジトリが固定したバージョンが開発用の build と違うと、実行が bootstrap へ引き継がれ、新しい下位コマンドを知らない版が答える（実測: 固定が古い派生リポジトリで `tasks` が「知らない下位コマンド」になった）。
+   派生リポジトリが固定したバージョンが開発用の build と違うと、実行が bootstrap へ引き継がれ、新しい下位コマンドを知らない版が答える。
    開発用の build のまま答えさせるには、印の環境変数を付けて、開発用の build を絶対パスで打つ（`AGENTS_HARNESS_PINNED=1 <ハーネスの clone>/target/debug/harness tasks list`。
-   印が付いた起動は引き継がれない。実測: 固定が v2.40.0 の派生リポジトリで、この形の `recall import --check --json` と `tasks list` が、開発用の build の答えを出した）。
+   印が付いた起動は引き継がれない）。
    Worker の clone からも同じ形で打てる。
 
 打ったコマンドと結果は、リリースの Issue かコメントに残す。合わない結果があれば、tag は打たない。
@@ -210,8 +207,7 @@ mise install -v github:Vaduz/agents-harness@<tag>
 （→ [docs/decisions/architecture.md / prerelease の tag のバージョンの数字は tag に揃え、rc の build は資産と導入の確認に限る](./decisions/architecture.md#prerelease-の-tag-のバージョンの数字は-tag-に揃えrc-の-build-は資産と導入の確認に限る)）。prerelease のバージョンは、tag を明示すれば
 導入できる（`mise install github:Vaduz/agents-harness@<tag>`）が、固定には使えない（`sync --to`・init が拒む。→ [docs/decisions/sync.md / prerelease のバージョンは固定に使えず、sync と init が拒む](./decisions/sync.md#prerelease-のバージョンは固定に使えずsync-と-init-が拒む)）。
 
-公開した Release には、GitHub が release attestation を付ける（手順に付ける工程は無い）。mise の github の backend は、資産を取った後に
-attestations を GitHub の API で引いて確認し、無ければ（404）通る。immutable releases を有効にする前に公開した Release（v2.56.0 まで）には無い。
+公開した Release には、GitHub が release attestation を付ける（手順に付ける工程は無い）。immutable releases を有効にする前に公開した Release（v2.56.0 まで）には無い。
 build provenance（資産を作った workflow を示す attestation）は付けない。
 
 # 不具合があったとき
@@ -229,7 +225,7 @@ tag の commit か build に原因があるなら、直して新しいバージ�
 # 公開の後
 
 8. Organizer のマシンの、マシン全体の mise の設定がハーネスのバージョンを固定しているなら、[公開する](#公開する)の 7 が通った後に、その固定を公開したバージョンに書き換える。
-   ユーザに聞き直さない（ユーザの決定、2026-11-08）。prerelease の tag では書き換えない。派生リポジトリの固定は、そのリポジトリの Organizer が変える。
+   ユーザに聞き直さない（→ [docs/decisions/release.md / Organizer のマシンの固定は公開の後にユーザに聞き直さずに書き換える](./decisions/release.md#organizer-のマシンの固定は公開の後にユーザに聞き直さずに書き換える)）。prerelease の tag では書き換えない。派生リポジトリの固定は、そのリポジトリの Organizer が変える。
    こちらの Organizer は、公開したことをその Organizer に知らせる。
 
    リリースした版の実行ファイルを、ハーネスのリポジトリの中でそのまま動かすとき（Organizer が、公開した版の dashboard を `harness watch` で動かす場合など）は、
@@ -254,17 +250,17 @@ Linux の資産は glibc への動的リンクで、`.2.17` が、zig が link �
 （→ [docs/decisions/release.md / Linux の Release の資産は glibc 2.17 以上向けの動的リンクにする](./decisions/release.md#linux-の-release-の資産は-glibc-217-以上向けの動的リンクにする)）。
 
 cargo-zigbuild の build は、zig の linker が出す `warning: linker stderr: ignoring deprecated linker optimization setting '1'` を
-cargo の警告として出す（zig 0.15.2・cargo-zigbuild 0.23.4・rust 1.98.1 で、2026-10-01 に測った）。警告が出ても build は
-終了コード 0 で終わり、release-assets は止まらない。
+cargo の警告として出す。警告が出ても build は
+終了コード 0 で終わり、release-assets は止まらない（→ [docs/decisions/release.md / Release の資産は cargo zigbuild で作り、同じ commit から同じバイト列になる形にする](./decisions/release.md#release-の資産は-cargo-zigbuild-で作り同じ-commit-から同じバイト列になる形にする)）。
 
 release-assets は、作業ツリーが clean で、手元の tag の commit が HEAD と同じで、build の道具（zig と cargo-zigbuild。
 `.config/mise/conf.d/rust-dev.toml` を `mise install` で入れる）を起動できることを確認してから、対象の target を
 `mise exec -- cargo zigbuild --release --locked` で build する。`--target <target>` を付けると、指定した target だけ作る
 （複数回指定できる。手順では絞らずに呼ぶ）。tar.gz（直下に harness（0755）と、LICENSE・THIRD-PARTY-LICENSES.txt・RUST-STD-COPYRIGHT.html（0644）。aarch64 の Linux だけは GLIBC-START-SOURCE.txt（0644）も。所有者 0/0・時刻は tag の
-commit の時刻）と、sha256sum の形の `.sha256` を、clone の target の下の release-assets/（tag の名前）/ に書く。ustar は Rust で書くので GNU tar は不要。
-同じ実行ファイル・表示・commit の時刻・gzip から同じバイト列になる。実行ファイルが build の置き場に依らないよう、build には `RUSTFLAGS` の代わりに `CARGO_ENCODED_RUSTFLAGS` を渡し、書いた後に実行ファイルが clone と cargo の置き場のパスを持たないことを確認する（→ [docs/decisions/release.md / Release の資産は、build の置き場・cargo の置き場・macOS の UUID に依らず同じバイト列にする](./decisions/release.md#release-の資産はbuild-の置き場cargo-の置き場macos-の-uuid-に依らず同じバイト列にする)）。`.sha256` は Release に付けず、upload の後に GitHub の API の資産の digest と
+commit の時刻）と、sha256sum の形の `.sha256` を、clone の target の下の release-assets/（tag の名前）/ に書く。
+同じ実行ファイル・表示・commit の時刻・gzip から同じバイト列になる（→ [docs/decisions/release.md / Release の資産は、build の置き場・cargo の置き場・macOS の UUID に依らず同じバイト列にする](./decisions/release.md#release-の資産はbuild-の置き場cargo-の置き場macos-の-uuid-に依らず同じバイト列にする)）。`.sha256` は Release に付けず、upload の後に GitHub の API の資産の digest と
 照らす。書いた後に中身と、このマシンの OS と arch の tar.gz を展開した harness の `--version` を確認し（このマシンの target を `--target` で
-外したときは起動しない）。実行ファイルが `malloc` を動かすマシンの libc から取ること（Linux は `libc.so.6` に link し、`.dynsym` で `malloc` を読み込む。macOS は libSystem に link して `_malloc` を読み込む）も確認する。build の道具をバージョンアップした後に、静的リンクで自前の libc を持つ形や、`malloc` を定義して export する形になれば、この確認が止める。止めない形は決定の記録の限界に書いた（→ [docs/decisions/release.md / Release の資産に入る malloc を、作るたびに確認する](./decisions/release.md#release-の資産に入る-malloc-を作るたびに確認する)）。合わなければ書いた資産を消して終了コード 1 で終わる。tag を打たずに確認するときは
+外したときは起動しない）。`malloc` の取り先も確認する（→ [docs/decisions/release.md / Release の資産に入る malloc を、作るたびに確認する](./decisions/release.md#release-の資産に入る-malloc-を作るたびに確認する)）。合わなければ書いた資産を消して終了コード 1 で終わる。tag を打たずに確認するときは
 `release-assets <名前> --no-tag` で、HEAD から作り、バージョンは照らさない。tag も Release も作らない。設計は
 [docs/package.md / Rust の実行ファイルの形](./package.md#rust-の実行ファイルの形)の「Release の資産と Organizer の手順」。
 
@@ -301,8 +297,8 @@ done
 # CI
 
 このリポジトリには、テストを実行する CI の workflow を置かない。`.github/workflows/` に在るのは、Release の資産を展開して macOS で起動を確認する
-smoke-macos.yml だけで、cargo のテストは実行しない。検査は commit 前の hook（`check --harness`）が手元で実行する。GitHub Actions の無料枠を使い切ったこと、
-ユーザの判断（2026-10-24。「CI でテスト回したら一瞬でトークンなくなる」）、置かない理由と却下した案は
+smoke-macos.yml だけで、cargo のテストは実行しない。検査は commit 前の hook（`check --harness`）が手元で実行する。
+置かない理由と却下した案は
 [docs/decisions/release.md / このリポジトリの CI ではテストを実行せず、検査の workflow を置かない](./decisions/release.md#このリポジトリの-ci-ではテストを実行せず検査の-workflow-を置かない)にある。
 Issue を閉じる条件や tag の前の確認に、CI の結果を置かない。
 
