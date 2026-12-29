@@ -187,45 +187,59 @@ claude の Worker のモデルと effort は、番号が奇数の Worker と偶�
 
 # Worker の数
 
-- Codex の Worker は、`harness workers add --agent codex` で足せる。配置に書く従来の形（下の Codex の説明）も、今までどおり動く。
-  `min_workers` で開く Worker は claude。
-- Organizer は、Worker の数を `harness workers` で決める。Worker が要るだけ起動して、要らない
-  Worker を残さないため。受け持つのは clone と tmux の操作だけで、Issue の割り当てと検証は Organizer が行う。
-  - `harness workers list` は、今の Worker と数を、`[launch]` の `min_workers`（最小。既定 2）と `max_workers`（最大。既定 4）と並べて出す。
-    `add [--agent claude|codex]` は、次の番号（2 以上で最小の空き番号）の clone を無ければ origin から用意し（在れば触らない）、
-    tmux のペインを作り、Worker を起動する。`remove --worker <番号>` は、そのエージェントを終わらせてペインを閉じる。`add` と `remove` は
-    `--check` で、何も書かずにやることを出す。最大を超える `add` と、最小を割る `remove` は、理由を出して止まる。
-  - Worker と数えるのは、`add` と `start` がペインに付けるオプション `@agents-harness-worker` を持つペイン（エージェントが終わって
-    シェルだけが残ったものも数える）と、オプションを持たないペインのうち、エージェントが動いていて cwd が Organizer の clone の隣の
-    `<名前><番号>` であるもの（オプションを付ける前の配置で起動したペイン）。オプションもエージェントも無いペインは、シェルの
-    置き場が Worker の clone でも数えない（人が開いたシェル）。
-  - この数え方は 1 つで、`workers` の全部の動詞・`restart --worker <番号>`・`stop`・`start` が同じものを通る。`restart --worker <番号>` は、その番号に当たるペインが 1 つでないときは、ペインの id を並べて止まり（`--pane` で指す）、
-    印を持つペインのエージェントが Worker の clone の外で作業しているときも、作業の場所を言って止まる（意図して再起動するのは `--pane`）。
-  - 1 つの window に置く Worker のペインは 4 つまで。5 つ目からは `workers-2` …の次の window に置く。足した後と減らした後は、
-    window の中のペインを等幅に並べ直す。
-  - 起動の行は、`restart --new` と同じく commit した設定の `[launch]` の `worker_flags`（`--agent codex` は `codex_worker_flags`）から組む。
-    配置のファイルは読まないので、許可された `add` が、配置の書き換えで任意のコマンドを走らせることはない。止める条件は、restart が
-    ほかのペインを再起動するときと同じ（打った側が Organizer・`TMUX` のサーバの pid・エージェントがペインの中に居る・設定が HEAD と同じ）で、
-    `--check` でも止める。`list` は Organizer でなくてもよい。Organizer でない側が打ったときの文は、`workers` の `add` と `remove` を
-    打てるのが Organizer のペインだけだと書く。
-  - `remove` は、作業を失わないために止める: エージェントが busy か waiting・Claude のエージェントの状態を読めない・clone に commit
-    していない変更がある・どの remote にも無い commit がある。エージェントの居ないペインと、状態を読めない Codex のエージェントには、
-    clone の確認だけを掛ける。`--force` は無い。Worker がまだ Issue を持っているかは harness に分からないので、Organizer が見る:
-    Issue を閉じた時点の Worker は、報告を終えて idle で、clone の変更も push 済みなので、そのまま減らせる（減らす理由は再起動したことではない）。閉じたときの Organizer は、渡す Issue が無く数が最小を超えていれば `remove` を、そうでなければ `restart --worker N --closed` を打ち、両方は打たない。
-    clone は消さない（他の clone の作業ツリーと commit も書かない）。
+Organizer が `harness workers` で Worker の数を決め、必要な数だけを起動する。`harness workers` が扱うのは clone と tmux の操作だけで、Issue の割り当てと検証は Organizer が行う。引数と止まる条件は `harness workers -h` を参照。
+
+- 最小は `[launch]` の `min_workers`、最大は `max_workers`。`add` は最大を超えるとき、`remove` は最小を下回るときに止まる。
+- `add` は、2 以上で最小の空き番号の clone に Worker を起動する。clone が無ければ origin から作る。既にある clone は pull も作り直しもしない。
+- Codex の Worker は `harness workers add --agent codex` で追加する。`min_workers` で開く Worker は claude である。配置に書く従来の形（[Codex のペイン](#codex-のペイン)）も動く。
+- `add` の起動の行は、commit した設定の `[launch]` の `worker_flags`（`--agent codex` は `codex_worker_flags`）から作る。配置のファイルは読まないので、許可された `add` が、配置の書き換えで任意のコマンドを実行することはない。
+- `add` と `remove` は、次のときに止まる（`--check` でも）。
+  - 実行した側が Organizer でない。出力には、`workers` の `add` と `remove` を実行できるのは Organizer のペインだけだと出る。
+  - `TMUX` のサーバの pid が違う。
+  - 実行した側のエージェントがそのペインの中に居ない。
+  - 設定が HEAD と違う。
+- `list` は、Organizer でなくても実行できる。
+
+Worker と数えるペイン:
+
+- `add` と `start` が付けるペインのオプション `@agents-harness-worker` を持つペイン。エージェントが終了してシェルだけが残ったペインも数える。
+- オプションの無いペインのうち、エージェントが動いていて、cwd が Organizer の clone の隣の `<名前><番号>` であるペイン。
+- オプションもエージェントも無いペインは、シェルのディレクトリが Worker の clone でも数えない。
+- `workers` の全部のサブコマンド、`restart --worker <番号>`、`stop`、`start` は、この数え方を使う。
+
+`restart --worker <番号>` は、次のときに止まる。
+
+- その番号のペインが 1 つでない。ペインの id を並べて出すので、`--pane` で指定する。
+- オプションを持つペインのエージェントが、Worker の clone の外で作業している。作業している場所を出す。意図して再起動するときは `--pane` を使う。
+
+ペインの配置:
+
+- 1 つのウィンドウに置く Worker のペインは 4 つまでで、5 つ目からは `workers-2` 以降のウィンドウに置く。
+- 追加と削除の後は、ウィンドウの中のペインを同じ幅に並べ直す。
+
+`remove` は、作業を失わないように、次のときに止まる。
+
+- エージェントが busy か waiting。
+- claude のエージェントの状態を読めない。
+- clone に commit していない変更がある。
+- clone に、どの remote にも無い commit がある。
+
+エージェントの無いペインと、状態を読めない Codex のエージェントには、clone の条件だけを適用する。`--force` は無い。
+
+- Worker がまだ Issue を持っているかは、ハーネスには分からないので、Organizer が確認する。
+- Issue を閉じた時点の Worker は、報告を終えて idle で、clone の変更も push 済みなので、削除できる。再起動した Worker であることは、削除する理由にならない。
+- Organizer は、Issue を閉じたときに、渡す Issue が無く、数が最小を超えていれば `remove` を実行し、そうでなければ `restart --worker N --closed` を実行する。両方は実行しない。
+- clone は削除しない。他の clone のワーキングツリーと commit も書き換えない。
 
 # セッションの停止
 
-- `harness stop` は、`harness start` の対で、そのリポジトリの tmux セッション全体（Organizer・Worker・dashboard・`--web` の window）を、エージェントを穏やかに終わらせてから閉じる。
-  セッションは、配置の `session_name`（start が読むのと同じ）で探し、`TMUX` が指すサーバか、start と同じ `-L` / `-S` が選ぶサーバに在るもの。端末からも、Organizer のペインからも打てる
-  （Worker のペインからは打てない）。clone は消さない。次の `harness start` の後に、会話は `claude --resume` か `codex resume` で続けられる。
-  - 止めるのは `workers remove` と同じ判定で、`--check` でも止める: エージェントが busy か waiting・Claude のエージェントの状態を読めない・clone に commit していない変更がある・どの remote にも無い commit がある。
-    該当するペインと理由を出して、何もしない。`--force` は越える（変更は clone に残る）。
-  - 終わらせ方は、各エージェントに `Escape` と `Ctrl-C` を送り（Claude も Codex も同じ）、30 秒まで待つ。背景の作業がある Claude の終了の確認には `Enter`、Codex には `Escape` と `Ctrl-C` を再送する。
-    `/exit` は打たない（送っていない入力に繋がって、1 つのメッセージとして送られるため）。それでも終わらないエージェントが居れば、何も kill せず、セッションを残して理由を出し、終了コード 1 で終わる。
-    全部が終わったらセッションを閉じる（dashboard と web の window も閉じる）。セッションが無いときも、何もせずに理由を出して終了コード 1。
-  - Organizer のペインから打ったときは、ほかを先に終わらせた後、このペインのエージェントを tmux サーバへ渡して終わらせ、最後にセッションを閉じる（restart と同じ渡し方）。
-    この結果は会話の記録に残る。Codex の共有の daemon には触れない。
+`harness stop` は `harness start` の逆の操作で、エージェントを終了させてから、そのリポジトリの tmux のセッション全体を閉じる。引数、止まる条件、終了の手順は `harness stop -h` を参照。
+
+- 実行できるのは、ターミナルと Organizer のペインである。Worker のペインからは実行できない。
+- 止まる条件は `harness workers remove` と同じ判定である。`--force` はこの条件を越える。変更は clone に残る。
+- 終了しないエージェントがあれば、何も kill せず、セッションを残す。
+- 終了の入力に `/exit` は使わない。送っていない入力に繋がって、1 つのメッセージとして送られるためである。
+- clone は削除しない。
 
 # セッションの再起動
 

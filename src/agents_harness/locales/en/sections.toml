@@ -1816,15 +1816,15 @@ en_hash = "e920c5ea58b8"
 file = "src/agents_harness/docs/sessions.md"
 ja = "worker-の数"
 en = "the-number-of-workers"
-ja_hash = "1279878ff357"
-en_hash = "be909d1bf04e"
+ja_hash = "982faa6bcc49"
+en_hash = "9a7b167ec547"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"
 ja = "セッションの停止"
 en = "stopping-the-sessions"
-ja_hash = "290855a5ca57"
-en_hash = "cce9e7340916"
+ja_hash = "149f28e091ce"
+en_hash = "c325eb9fff2e"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"

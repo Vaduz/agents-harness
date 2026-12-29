@@ -189,47 +189,59 @@ The Organizer changes the model and effort of a running Worker with `harness wor
 
 # The number of Workers
 
-- A Codex Worker can be added with `harness workers add --agent codex`. The old form that writes it in the layout (the explanation of
-  Codex below) also works as before. The Workers opened by `min_workers` are claude.
-- The Organizer decides the number of Workers with `harness workers`. This is so that exactly the
-  Workers that are needed run, and unneeded ones are not left. It handles only clones and tmux; assigning and verifying Issues is done by the Organizer.
-  - `harness workers list` prints the Workers now and their count next to `min_workers` (the minimum; 2 by default) and `max_workers`
-    (the maximum; 4 by default) of `[launch]`. `add [--agent claude|codex]` prepares the clone of the next number (the lowest free number
-    from 2) from origin if it does not exist (an existing one is not touched), creates a tmux pane, and starts a Worker. `remove --worker <number>`
-    ends its agent and closes the pane. `add` and `remove` print what they would do without writing anything with `--check`. An `add` beyond the
-    maximum and a `remove` below the minimum stop with the reason.
-  - A pane counts as a Worker if it carries the pane option `@agents-harness-worker`, which `add` and `start` set (a pane whose agent ended and
-    left only a shell counts too), or, among the panes without the option, if an agent runs in it and its cwd is a clone `<name><number>`
-    next to the Organizer's clone (a pane started by a layout of before the option). A pane with neither the option nor an agent does not count,
-    even when its shell is in a Worker clone (a shell that a person opened).
-  - There is one such way of counting, and every verb of `workers`, `restart --worker <number>`, `stop` and `start` go through it. When the panes that match the number of `restart --worker <number>` are not exactly one, it stops and lists the pane ids
-    (point at one with `--pane`); it also stops, saying where the agent works, when the agent of a marked pane works outside the Worker's clone (`--pane` is how to restart it on purpose).
-  - A window holds at most 4 Worker panes. The fifth goes to the next window, `workers-2` and so on. After adding or removing, the panes of the
-    window are arranged at equal widths again.
-  - The launch line is built, as with `restart --new`, from `worker_flags` of the committed `[launch]` (`codex_worker_flags` for `--agent codex`).
-    The layout file is not read, so an allowed `add` cannot run an arbitrary command by a rewrite of the layout. The stops are the same as when
-    restart restarts another pane (the side that typed it is an Organizer, the server pid in `TMUX`, the agent is in the pane, the config is
-    the same as HEAD), and they stop even with `--check`. `list` need not be typed by an Organizer. When a side that is not an Organizer types them, the sentence
-    says that only an Organizer pane can type `add` and `remove` of `workers`.
-  - `remove` stops so as not to lose work: the agent is busy or waiting; the state of a Claude agent cannot be read; the clone has uncommitted
-    changes; the clone has commits that are on no remote. For a pane with no agent, and for a Codex agent whose state cannot be read, only the
-    check of the clone applies. There is no `--force`. Whether a Worker still holds an Issue is unknown to the harness, so the Organizer looks: a Worker
-    at the moment its Issue is closed has finished its report, is idle, and has its clone pushed, so it can be removed as it is (the reason is not that it was restarted). At that moment the Organizer
-    types `remove` if there is no Issue to hand over and the number is above the minimum, and `restart --worker N --closed` otherwise, never both.
-    The clone is not deleted (nor are the working trees and commits of other clones written).
+The Organizer decides the number of Workers with `harness workers` and runs only as many as are needed. `harness workers` handles only the clone and tmux operations; assigning and verifying Issues is done by the Organizer. The arguments and the conditions that stop it are in `harness workers -h`.
+
+- The minimum is `min_workers` in `[launch]` and the maximum is `max_workers`. `add` stops when it would exceed the maximum, and `remove` when it would go below the minimum.
+- `add` starts a Worker in the clone of the lowest free number from 2. A clone that does not exist is made from origin. A clone that already exists is neither pulled nor made again.
+- A Codex Worker is added with `harness workers add --agent codex`. The Workers opened by `min_workers` are claude. The old form that writes it in the layout ([Codex panes](#codex-panes)) also works.
+- The launch line of `add` is built from `worker_flags` of the committed `[launch]` (`codex_worker_flags` for `--agent codex`). The layout file is not read, so an allowed `add` cannot run an arbitrary command through a rewrite of the layout.
+- `add` and `remove` stop in these cases (also with `--check`).
+  - The side that ran it is not an Organizer. The output says that only an Organizer pane can run `add` and `remove` of `workers`.
+  - The pid of the server in `TMUX` differs.
+  - The agent of the side that ran it is not inside that pane.
+  - The settings differ from HEAD.
+- `list` can be run by a side that is not an Organizer.
+
+Panes that count as Workers:
+
+- Panes that carry the pane option `@agents-harness-worker`, which `add` and `start` set. A pane whose agent ended and left only a shell counts too.
+- Among the panes without the option, panes in which an agent runs and whose cwd is a clone `<name><number>` next to the Organizer's clone.
+- A pane with neither the option nor an agent does not count, even when the directory of its shell is a Worker clone.
+- All the subcommands of `workers`, `restart --worker <number>`, `stop` and `start` use this way of counting.
+
+`restart --worker <number>` stops in these cases.
+
+- There is not exactly one pane of that number. It lists the pane ids, so specify one with `--pane`.
+- The agent of a pane with the option works outside the Worker's clone. It prints where the agent works. Use `--pane` to restart it on purpose.
+
+Placement of the panes:
+
+- A window holds at most 4 Worker panes; from the fifth on, they go to the windows `workers-2` and later.
+- After adding or removing, the panes of the window are arranged at equal widths again.
+
+`remove` stops in these cases, so that work is not lost.
+
+- The agent is busy or waiting.
+- The state of a claude agent cannot be read.
+- The clone has uncommitted changes.
+- The clone has commits that are on no remote.
+
+For a pane with no agent, and for a Codex agent whose state cannot be read, only the conditions of the clone apply. There is no `--force`.
+
+- The harness cannot know whether a Worker still holds an Issue, so the Organizer checks.
+- A Worker at the moment its Issue is closed has finished its report, is idle, and has the changes of its clone pushed, so it can be removed. Having been restarted is no reason to remove a Worker.
+- When the Organizer closes an Issue, it runs `remove` if there is no Issue to hand over and the number is above the minimum, and `restart --worker N --closed` otherwise. It does not run both.
+- The clone is not deleted. The working trees and commits of other clones are not rewritten either.
 
 # Stopping the sessions
 
-- `harness stop` is the pair of `harness start`: it closes the whole tmux session of the repository (the Organizer, the Workers, the dashboard, and the `--web` window) after ending the agents gently.
-  The session is found by the `session_name` of the layout (as start reads it), on the server `TMUX` names or the one that the same `-L` / `-S` as start select. It can be typed from a terminal or from the Organizer's pane
-  (not from a Worker's pane). Clones are not removed. After the next `harness start`, the conversations continue with `claude --resume` or `codex resume`.
-  - What stops it is the judgement of `workers remove`, and it stops even with `--check`: an agent that is busy or waiting, a Claude agent whose state cannot be read, a clone with changes that are not committed, and a clone with commits that are on no remote.
-    It prints the panes concerned and the reasons, and does nothing. `--force` goes past them (the changes stay in the clone).
-  - The agents are ended by sending each of them `Escape` and `Ctrl-C` (the same for Claude and Codex) and waiting up to 30 seconds. A Claude agent with work in the background is sent `Enter` for its confirmation of the exit, and a Codex agent
-    `Escape` and `Ctrl-C` again. `/exit` is not typed (it is joined to an unsent input and sent as one message). If an agent still does not end, nothing is killed: the session is left, the reason is printed, and the exit code is 1.
-    When all of them have ended, the session is closed (the dashboard and web windows with it). With no session, it also does nothing, prints the reason, and ends with 1.
-  - Typed in the Organizer's pane, it ends the others first, then hands the ending of this pane's agent to the tmux server, which closes the session last (the same way `restart` hands over).
-    The result of the command stays in the conversation record. The shared daemon of Codex is not touched.
+`harness stop` is the reverse of `harness start`: it ends the agents and then closes the whole tmux session of the repository. The arguments, the conditions that stop it and the steps of ending are in `harness stop -h`.
+
+- It can be run from a terminal and from the Organizer's pane. It cannot be run from a Worker's pane.
+- The conditions that stop it are the same judgment as `harness workers remove`. `--force` goes past these conditions. The changes stay in the clone.
+- If an agent does not end, nothing is killed and the session is left.
+- `/exit` is not used as the input that ends an agent, because it is joined to an unsent input and sent as one message.
+- Clones are not deleted.
 
 # Restarting a session
 
