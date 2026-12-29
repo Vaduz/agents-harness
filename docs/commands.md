@@ -472,45 +472,36 @@ harness の実行ファイルだけで動き、Node・bun・Python は要らな�
 ```text
 guard-cases — この clone が追加した guard のテーブルテストを実行する
 
-派生リポジトリ固有の guard の判定表（.config/agent-harness-cases.toml）を回す。
+派生リポジトリ固有の guard のテーブルテストを実行し、期待と判定が違う行があれば終了コード 1 で終わる。
 
     harness guard-cases
 
-回すのは、その clone の .config/agent-harness-cases.toml の 3 つの表だけ。
+読むファイル:
+- その clone の .config/agent-harness-cases.toml の 3 つの表。ハーネスの共通の行は実行しない。
+  - [[config]]: expect と command。[guard] の値で判定が変わる規則の行。
+  - [[codex]]: 同じ形で、Codex の経路（agent=codex）の行。
+  - [[owner]]: expect・owner・command・description と、任意の config。DB の持ち主かどうかで判定が変わる規則の行。
+- .config/agent-harness.toml の [guard]。
 
-- [[config]] — expect（allow・ask・deny）と command。[guard] の値に依存する規則を固定する。
-- [[codex]] — 同じ形で、Codex の経路（agent=codex）。
-- [[owner]] — expect・owner・command・description と、任意の config。DB の持ち主かどうかで分かれる規則で、行ごとに
-  仮リポジトリを作って印を置く / 置かないを決める。owner は true（印をこの仮リポジトリ向けに置く）・false（置かない）・
-  "other"（別の作業ツリーを指す印を置く）。config は仮リポジトリに置く .config/agent-harness.toml の中身で、書かなければ
-  最上位の owner_config を使う。
+行の書き方:
+- expect は allow・ask・deny のどれか。コマンドは実行せず、判定だけを比較する。
+- owner は true（行の一時リポジトリが持ち主）・false（持ち主の記録を置かない）・"other"（別のワーキングツリーが持ち主）のどれか。
+- config は、行の一時リポジトリに置く .config/agent-harness.toml の内容。書かなければ最上位の owner_config を使う。
+- command・config・owner_config の ${guard.<キー>} は、[guard] の値（書いていなければ既定値）に置き換える。配列は TOML の配列の形で入る。
+- ${guard.<キー>[<番号>]} は配列の 1 要素（番号は 0 から）。文字どおりの ${ は $${ と書く。
+- 知らないキー・範囲外の番号・型の違いは、表の形の誤り。
 
-期待は allow・ask・deny。コマンドは実行されず、判定だけを見る。guard は、この道具を起動した実行ファイルの hook guard
-（Codex の行は hook guard agent=codex）で起動し、cwd を判定させる clone にする。ルートは cwd の clone から決まる。[[config]] と
-[[codex]] の行では、受け継いだ CLAUDE_PROJECT_DIR を外す。[[owner]] の行では、CLAUDE_PROJECT_DIR に仮リポジトリを
-指させる。
+実行する行:
+- [[config]] と [[codex]] は、[guard] name が空でなく、行が 1 つ以上あるときに実行する。
+- [[owner]] は常に実行する。
+- 出力の 1 行目の <N> config は、実行した行の数。実行しなければ 0 と理由を出す。
 
-command・config・owner_config の中の ${guard.<キー>} は、この clone の .config/agent-harness.toml の [guard] の値（書かれて
-いなければ既定値）に置き換える。キーは [guard] に書く名前のまま。文字列はそのまま入り、配列は TOML の配列の書き方
-（["a", "b"]）で入る。${guard.<キー>[<番号>]} は配列の 1 要素（文字列。番号は 0 から）。文字どおりの ${ は $${ と
-書く。知らないキー・範囲の外の番号・型の違いは、表の形の誤りとして扱う。
+終了コード:
+    0  違う行が無い。ファイルが無いときも 0 で、実行していないことを 1 行出す
+    1  違う行がある。またはファイルが壊れている（TOML として読めない・表の形の誤り・プレースホルダの誤り）
+    2  引数がある
 
-ハーネスの共通の行（ハーネスのリポジトリの crates/agents-harness/tests/hook_guard.rs の汎用の表）は回さない。正しさはハーネスの
-リポジトリの検査が持ち（→ docs/distribution.md#届ける文書）、共通の行は既定の設定を前提にしているので、設定を
-変えた派生リポジトリでは正しく動いていても落ちる。汎用の規則が bootstrap を通して効いているかは、doctor の C05 が見る。
-
-[[config]] と [[codex]] を回すのは、.config/agent-harness.toml の [guard] name が空でなく、かつ 1 行以上書いてあるとき
-だけ（ハーネスの判定表と同じ決まり）。どちらか欠けたまま回したことにすると、固有の規則を確認したと誤って報告する。
-1 行目の <N> config は実際に回した行の数で、回していなければ 0 と理由を出す。[[owner]] は行ごとに自分の TOML を持つ
-ので、いつも回す。
-
-終了コード。
-
-- 0 — 食い違いが無い。ファイルが無い clone も 0（初回だけ写すものは派生リポジトリが消してよい）で、回していないことを
-  1 行出す。
-- 1 — 期待と判定が食い違う行がある。ファイルが壊れている（TOML として読めない・表の形の誤り・差し込みの誤り）ときも 1。
-  読めないのに 0 件で通すと、固有の規則を確認したと誤って報告することになる。
-- 2 — 引数を渡した（引数は取らない）。
+詳しくは src/agents_harness/docs/hooks.md#guard-の判定表を回す を参照。
 ```
 
 ### publish-check
@@ -544,6 +535,8 @@ publish-check — 公開しない名前とアドレスが commit と push に入
   instructions-loaded
   message-wait
   message-stop
+
+フックは、ホストのフックの設定が呼ぶ。操作を止めるのは guard だけで、ほかは知らせを返す。詳しくは src/agents_harness/docs/hooks.md#止める権限は-1-か所に閉じる を参照。
 ```
 
 ## コードのチェック

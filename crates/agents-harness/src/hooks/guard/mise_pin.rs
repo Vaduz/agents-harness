@@ -52,9 +52,8 @@ const GIT_WRITES: &[&str] = &["rm", "mv", "checkout", "restore"];
 fn pin_reason() -> String {
     msg!(
         "guard.pin.reason",
-        "バージョンの固定（.config/mise/conf.d/agents-harness.toml）はエージェントが書き換えない。書くのは init と sync だけで、\
-         バージョンを変えるなら harness sync --to <tag> を打つ。このファイルに別の道具を書くと、確認なしに通る harness の\
-         呼び出しがその道具を起動しうるため。"
+        "バージョンの固定（.config/mise/conf.d/agents-harness.toml）への書き込みは禁止（別のツールを書くと、確認なしに実行される harness の呼び出しが、そのツールを起動しうる）。\
+         書くのは init と sync だけ。バージョンを変えるには `harness sync --to <tag>` を実行する。"
     )
 }
 

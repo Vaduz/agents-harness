@@ -262,7 +262,7 @@ fn python_cases_ported() {
             None,
             0,
             vec![format!(
-                "0 config + 0 owner cases, 0 failures・{CASES} が無いので、固有の guard の判定表は回していない"
+                "0 config + 0 owner cases, 0 failures・{CASES} が無いので、固有の guard のテーブルテストは実行していない"
             )],
             vec!["Python 版の形".into()],
         ),
@@ -378,7 +378,7 @@ fn python_cases_ported() {
             Some(bash("config", "deny", "echo hello")),
             0,
             vec![format!(
-                "0 config + 0 owner cases, 0 failures（{CASES}）・config 依存のケースは回していない（TOML の guard.name が空）"
+                "0 config + 0 owner cases, 0 failures（{CASES}）・設定に依存する行は実行していない（TOML の guard.name が空）"
             )],
             vec!["expected=".into()],
         ),
@@ -452,7 +452,9 @@ fn python_cases_file_is_not_read() {
     assert_eq!(code, 0, "{output}");
     assert_eq!(
         output,
-        format!("0 config + 0 owner cases, 0 failures・{CASES} が無いので、固有の guard の判定表は回していない\n")
+        format!(
+            "0 config + 0 owner cases, 0 failures・{CASES} が無いので、固有の guard のテーブルテストは実行していない\n"
+        )
     );
     // Passing example: a clone that has both reads the .toml.
     write(&tree.root, CASES, &bash("config", "ask", DEPLOY));

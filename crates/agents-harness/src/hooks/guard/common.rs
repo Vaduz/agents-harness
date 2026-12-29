@@ -259,7 +259,7 @@ impl Guard {
         if self.agent == "codex" {
             return Err(Decision::Deny(msg!(
                 "guard.codex_ask",
-                "{reason} Codex の PreToolUse は ask を扱わないため、この呼び出しは停止した。",
+                "{reason} Codex の PreToolUse は ask を扱わないので、この呼び出しは止めた。必要なら、ユーザが自分で実行する。",
                 reason = reason
             )));
         }

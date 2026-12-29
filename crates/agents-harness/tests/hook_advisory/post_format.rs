@@ -46,7 +46,7 @@ fn post_format_formats_and_records() {
     let done = post_format(&root, &root.join("src/a.ts").display().to_string());
     assert_eq!(
         context(&done),
-        "この編集の直後に整形が掛かった: src/a.ts。ディスク上の内容が変わったので、このファイルを次に編集する前に読み直すこと。"
+        "この編集の後に、整形ツールがファイルを書き換えた: src/a.ts。次に編集する前に、もう一度読む。"
     );
     assert_eq!(calls(&root), vec!["src/a.ts"]);
     // Gitignored files, the additional exclusion table, files with an excluded extension, and files outside the clone
@@ -64,7 +64,7 @@ fn post_format_reports_failures() {
     let scratch = Scratch::new("format-fail");
     let root = format_tree(&scratch, 1, "");
     let done = post_format(&root, "src/a.ts");
-    assert_eq!(message(&done), "整形が通らなかった: src/a.ts: fmt: src/a.ts が読めない");
+    assert_eq!(message(&done), "整形に失敗した: src/a.ts: fmt: src/a.ts が読めない");
     // If the head of argv is not found in the clone, it stays silent (a clone with no dependencies installed does not
     // report a failure every time).
     write(
@@ -113,7 +113,7 @@ fn post_format_reads_the_write_target_of_every_tool_shape() {
     );
     assert_eq!(
         context(&done),
-        "この編集の直後に整形が掛かった: src/a.ts / src/b.ts。ディスク上の内容が変わったので、このファイルを次に編集する前に読み直すこと。"
+        "この編集の後に、整形ツールがファイルを書き換えた: src/a.ts / src/b.ts。次に編集する前に、もう一度読む。"
     );
     assert_eq!(ledger(&root), "src/a.ts\nsrc/b.ts\n");
     // NotebookEdit has its own key.
@@ -158,12 +158,12 @@ fn post_format_tells_only_what_it_rewrote() {
         &json!({"edits": [{"file_path": "src/a.ts"}, {"file_path": "src/b.ts"}]}),
     );
     assert!(
-        context(&done).contains("整形が掛かった: src/a.ts。"),
+        context(&done).contains("整形ツールがファイルを書き換えた: src/a.ts。"),
         "{}",
         context(&done)
     );
     assert!(!context(&done).contains("src/b.ts"), "{}", context(&done));
-    assert_eq!(message(&done), "整形が通らなかった: src/b.ts: b.ts は読めない");
+    assert_eq!(message(&done), "整形に失敗した: src/b.ts: b.ts は読めない");
 }
 
 #[test]
@@ -173,17 +173,17 @@ fn post_format_reports_the_first_line_of_a_failure_from_either_stream() {
         (
             "stderr",
             "echo '一行目' >&2\necho '二行目' >&2\nexit 1",
-            "整形が通らなかった: src/a.ts: 一行目",
+            "整形に失敗した: src/a.ts: 一行目",
         ),
         (
             "stdout",
             "echo 'out の一行目'\necho 'out の二行目'\nexit 1",
-            "整形が通らなかった: src/a.ts: out の一行目",
+            "整形に失敗した: src/a.ts: out の一行目",
         ),
         (
             "no output",
             "exit 1",
-            "整形が通らなかった: src/a.ts: 整形コマンドが失敗した",
+            "整形に失敗した: src/a.ts: 整形コマンドが失敗した",
         ),
     ] {
         let scratch = Scratch::new("format-streams");
@@ -235,10 +235,7 @@ fn post_format_reports_a_formatter_that_does_not_finish() {
         &format!("{current}timeout_seconds = 1\n"),
     );
     let done = post_format(&root, "src/a.ts");
-    assert_eq!(
-        message(&done),
-        "整形が通らなかった: src/a.ts: 整形が 1 秒で終わらなかった"
-    );
+    assert_eq!(message(&done), "整形に失敗した: src/a.ts: 整形が 1 秒で終了しなかった");
     assert_eq!(fs::read_to_string(root.join("src/a.ts")).unwrap(), "x\n");
     // Failing example: what the formatter started (the sleeper under the sh) is stopped with it, not left without a parent.
     assert!(

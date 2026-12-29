@@ -36,7 +36,9 @@ fn start_lists_dirty_paths_and_peers() {
     let done = start(&root, &[]);
     let got = context(&done);
     assert!(
-        got.starts_with("セッション開始時点で作業ツリーが汚れている（パイプライン出力を除く）: "),
+        got.starts_with(
+            "セッションの開始の時点で、ワーキングツリーに commit していない変更がある（パイプラインの出力を除く）: "
+        ),
         "{got}"
     );
     assert!(
@@ -52,7 +54,7 @@ fn start_lists_dirty_paths_and_peers() {
     fs::write(runtime.join("3.sock"), "").unwrap();
     let got = context(&start(&root, &[]));
     assert!(
-        got.starts_with("このマシンで Claude Code のセッションが 2 本動いている（このセッションを含む）。"),
+        got.starts_with("このマシンで Claude Code のセッションが 2 個動いている（このセッションを含む）。"),
         "{got}"
     );
 }
@@ -78,7 +80,7 @@ fn start_lists_untracked_files_that_the_git_settings_hide() {
     );
     common::git(&root, &["config", "status.showUntrackedFiles", "no"]);
     let got = context(&start(&root, &[]));
-    assert!(!got.contains("セッション開始時点で作業ツリーが汚れている"), "{got}");
+    assert!(!got.contains("ワーキングツリーに commit していない変更がある"), "{got}");
     write(&root, "new.txt", "x\n");
     let got = context(&start(&root, &[]));
     assert!(got.contains("new.txt"), "{got}");
@@ -95,11 +97,13 @@ fn start_lists_dirty_paths_in_english() {
     write(&root, ".config/agent-harness.toml", "[language]\nrepository = \"ja\"\n");
     let got = context(&start(&root, &[(common::LANG_ENV, "en".to_string())]));
     assert!(
-        got.starts_with("The working tree was already dirty when the session started (excluding pipeline output): "),
+        got.starts_with(
+            "The working tree had uncommitted changes when the session started (pipeline output excluded): "
+        ),
         "{got}"
     );
     assert!(
-        got.contains("decide the order (.agents/harness/docs/agent-rules.md#エージェント運用の原則)."),
+        got.contains("decide the order with the session that owns them (.agents/harness/docs/agent-rules.md#エージェント運用の原則)."),
         "{got}"
     );
 }
@@ -147,7 +151,7 @@ fn start_tells_when_not_running_from_the_pinned_place() {
         .unwrap_or("")
         .to_string();
     assert!(
-        got.contains("は、この clone の固定したバージョン（v0.0.0・置き場 "),
+        got.contains("は、この clone が固定したバージョン（v0.0.0・ディレクトリ "),
         "{got}"
     );
     assert!(
@@ -261,9 +265,9 @@ fn start_from(root: &Path, source: &str) -> String {
     ))
 }
 
-const TMP_SENTENCE: &str = "作業用のファイル（メモ・下書き・使い捨てのスクリプト・中間データ）は、ホストが示すリポジトリの外の scratchpad ではなく、\
-このリポジトリの tmp/claude-aaaaaaaa-<作業名>/ に置く。残す必要のある内容（決定・理由・手順）は、作業用のファイルに留めず、docs か Issue に書く。\
-規則は skill tmp-workspace にある。";
+const TMP_SENTENCE: &str = "作業用のファイル（メモ・下書き・使い捨てのスクリプト・中間データ）は、ホストが示すリポジトリの外の scratchpad に置かず、\
+このリポジトリの tmp/claude-aaaaaaaa-<作業名>/ に置く。残す内容（決定・理由・手順）は docs か Issue に書く。\
+規則は skill tmp-workspace。";
 
 #[test]
 fn start_says_where_working_files_go_when_the_repository_has_tmp() {
@@ -330,10 +334,10 @@ fn after_a_compaction_only_the_sentence_about_working_files_is_given_again() {
     // A start shows the dirty working tree, the other sessions and the sentence; a compaction only the sentence.
     let started = start_from(&root, "startup");
     assert!(
-        started.contains("セッション開始時点で作業ツリーが汚れている"),
+        started.contains("ワーキングツリーに commit していない変更がある"),
         "{started}"
     );
-    assert!(started.contains("セッションが 2 本動いている"), "{started}");
+    assert!(started.contains("セッションが 2 個動いている"), "{started}");
     assert!(started.ends_with(TMP_SENTENCE), "{started}");
     assert_eq!(start_from(&root, "compact"), TMP_SENTENCE);
     // `/clear` starts a new conversation in the same process: the same as a compaction, and not the facts of the start.
@@ -621,17 +625,17 @@ fn a_session_in_the_pr_flow_is_told_the_check_to_run_before_a_push() {
     );
     for source in ["startup", "compact", "clear"] {
         let got = start_with_role(&plain, source, "worker");
-        assert!(got.contains("検査は harness check（設定"), "{source}: {got}");
+        assert!(got.contains("チェックは harness check（設定"), "{source}: {got}");
         let got = start_with_role(&set, source, "worker");
         assert!(
-            got.contains("検査は make check（") && !got.contains("検査は harness check（"),
+            got.contains("チェックは make check（") && !got.contains("チェックは harness check（"),
             "{source}: {got}"
         );
         let got = start_with_role(&bad, source, "worker");
         assert!(
             got.contains("[tasks] push_check の値を読めない")
-                && got.contains("Organizer へ聞く")
-                && !got.contains("検査は harness check"),
+                && got.contains("Organizer に聞く")
+                && !got.contains("チェックは harness check"),
             "{source}: {got}"
         );
         let got = start_with_role(&push, source, "worker");

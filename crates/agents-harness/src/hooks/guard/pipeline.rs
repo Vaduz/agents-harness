@@ -108,8 +108,8 @@ fn check_pipeline_force(guard: &Guard, seg: &[String], cmd: &str) -> Verdict {
         if has_flag(seg, &flag) {
             return guard.deny(msg!(
                 "guard.pipeline.force",
-                "工程コマンドに `{flag}` は使わない{doc}（処理済みの結果を捨てて同じ処理をやり直し、時間と費用を無駄にする）。\
-                 未処理ぶんだけを都度追加するのが正しい動作。検出したコマンド: {cmd}",
+                "パイプラインのコマンドに `{flag}` を付けることは禁止{doc}（処理済みの結果を捨てて同じ処理を繰り返し、時間と費用がかかる）。\
+                 `{flag}` を外して実行し、未処理の分だけを追加する。検出したコマンド: {cmd}",
                 flag = flag,
                 doc = guard.doc("limits"),
                 cmd = cmd
@@ -144,8 +144,7 @@ fn check_pipeline_limits(guard: &Guard, seg: &[String], cmd: &str) -> Verdict {
         return guard.deny(if max_items.truthy() {
             msg!(
                 "guard.pipeline.limit_missing",
-                "`{cmd}` は件数上限 {max} 以内で回す{doc}。`{flag}` が無いと事故側に倒れた既定値（多くの件数）で走る。\
-                 `{flag} {max}` を付けて叩き直すこと。",
+                "`{cmd}` は件数の上限 {max} 以内で実行する{doc}。`{flag}` が無いと、件数の多い既定値で実行される。`{flag} {max}` を付けて実行する。",
                 cmd = cmd,
                 max = max_text,
                 doc = guard.doc("limits"),
@@ -154,8 +153,8 @@ fn check_pipeline_limits(guard: &Guard, seg: &[String], cmd: &str) -> Verdict {
         } else {
             msg!(
                 "guard.pipeline.limit_missing_unset",
-                "`{cmd}` は `{flag}` を付けて回す{doc}。`{flag}` が無いと事故側に倒れた既定値で走る。件数を決めて `{flag}` を付け、\
-                 叩き直すこと。",
+                "`{cmd}` は `{flag}` を付けて実行する{doc}。`{flag}` が無いと、意図より多い件数の既定値で実行されうる。\
+                 件数を決め、`{flag}` を付けて実行する。",
                 cmd = cmd,
                 doc = guard.doc("limits"),
                 flag = flag
@@ -172,8 +171,8 @@ fn check_pipeline_limits(guard: &Guard, seg: &[String], cmd: &str) -> Verdict {
             if value.is_empty() || !value.chars().all(|ch| ch.is_ascii_digit()) {
                 return guard.deny(msg!(
                     "guard.pipeline.limit_unreadable",
-                    "件数上限のフラグの値は ASCII の 10 進数の数字だけで書く{doc}（指数・16 進・符号・変数は、工程コマンドが何件と読むかを\
-                     ここでは確認できないので止める）。件数上限は {max} 以内。検出: {cmd} {flag} {value}",
+                    "件数の上限のフラグの値は、ASCII の 10 進数の数字だけで書く{doc}（指数・16 進・符号・変数は、コマンドが何件と読むかを判定できないので止める）。\
+                     `{flag}` に {max} 以下の数字を指定して実行する。検出: {cmd} {flag} {value}",
                     max = max_text,
                     doc = guard.doc("limits"),
                     cmd = cmd,
@@ -184,7 +183,7 @@ fn check_pipeline_limits(guard: &Guard, seg: &[String], cmd: &str) -> Verdict {
             if exceeds(&value, &max_items) {
                 return guard.deny(msg!(
                     "guard.pipeline.limit_exceeded",
-                    "件数上限は {max} 以内{doc}。絶対に増やさない。検出: {cmd} {flag} {value}",
+                    "件数の上限は {max}{doc}。`{flag}` を {max} 以下にして実行する。上限を変えるかどうかは、ユーザが決める。検出: {cmd} {flag} {value}",
                     max = max_text,
                     doc = guard.doc("limits"),
                     cmd = cmd,
@@ -207,8 +206,8 @@ fn check_pipeline_grades(guard: &Guard, seg: &[String], cmd: &str) -> Verdict {
     let Some(value) = flag_value(seg, &flag) else {
         return guard.deny(msg!(
             "guard.pipeline.grades_missing",
-            "開発中は `{flag} {allowed}` のみ{doc}。省略すると既定の全区分を処理して、余計な時間と費用がかかる。`{flag} {allowed}` を付けること\
-             （全区分はユーザに明示的に指示されたときだけ）。検出したコマンド: {cmd}",
+            "開発中は `{flag}` に {allowed} のどれかだけを指定する{doc}。省略すると全区分を処理し、余分な時間と費用がかかる。`{flag}` を付けて実行する。\
+             全区分を処理するかどうかは、ユーザが決める。検出したコマンド: {cmd}",
             flag = flag,
             allowed = allowed,
             doc = guard.doc("limits"),
@@ -218,7 +217,8 @@ fn check_pipeline_grades(guard: &Guard, seg: &[String], cmd: &str) -> Verdict {
     if !guard.strs("ALLOWED_GRADES").iter().any(|grade| grade == value.trim()) {
         return guard.deny(msg!(
             "guard.pipeline.grades_value",
-            "開発中は `{flag} {allowed}` のみ{doc}。全区分の処理は明示的に指示された場合だけ。検出: {cmd} {flag} {value}",
+            "開発中は `{flag}` に {allowed} のどれかだけを指定する{doc}。指定できる値にして実行する。全区分を処理するかどうかは、ユーザが決める。\
+             検出: {cmd} {flag} {value}",
             flag = flag,
             allowed = allowed,
             doc = guard.doc("limits"),
@@ -261,7 +261,7 @@ pub fn check_irreversible(guard: &Guard, seg: &[String]) -> Verdict {
             };
             return guard.ask(msg!(
                 "guard.pipeline.irreversible",
-                "`{script}` は外部{targets}へ出る操作で、投稿・公開は取り返しがつかない{doc}。実行してよいか確認する。",
+                "`{script}` は外部{targets}への操作で、投稿や公開は取り消せない{doc}。実行してよいか確認する。",
                 script = script,
                 targets = where_to,
                 doc = guard.doc("post")

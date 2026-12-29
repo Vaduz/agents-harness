@@ -14,7 +14,7 @@ pub fn note(decision: Decision, command: &str) -> Decision {
     match decision {
         Decision::Deny(reason) => Decision::Deny(msg!(
             "guard.parts.denied",
-            "{reason}\nこのコマンドは、どの部分も実行されていない（停止した部分より前の部分も含む）。必要な部分も打ち直す。",
+            "{reason}\nこのコマンドは、どの部分も実行されていない（止めた部分より前の部分も含む）。必要な部分は、もう一度実行する。",
             reason = reason
         )),
         // Approving runs the whole command, so the sentence is conditional.

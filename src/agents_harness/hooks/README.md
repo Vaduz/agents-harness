@@ -20,8 +20,8 @@ hook の本体は実行ファイル（`harness`）が持ち、コードは `crat
 
 判定表は汎用と config 依存に分かれている。汎用は `[guard]` が空でも回り、config 依存は
 `guard.name` が空でなく、かつ固有の判定表に固有ケースが書いてあるときだけ回る。
-テンプレートの初期状態ではどちらも空なので、config 依存のケースは 0 件で
-「回していない」と報告される。guard を触ったら必ず判定表を回すこと。
+テンプレートの初期状態ではどちらも空なので、config 依存の行は 0 件で
+「実行していない」と報告される。guard を触ったら必ず判定表を回すこと。
 
 唯一の抜け道はコマンドの先頭に置く `AGENT_GUARD_OK=1`（`crates/agents-harness/src/hooks/guard/mod.rs` の
 `OVERRIDE_TOKEN`）。人に確認して許可が出たときだけ使う。どれが外れるかの正本は同じファイルの `evaluate_command` の順で、
