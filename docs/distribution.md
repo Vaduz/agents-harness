@@ -356,37 +356,17 @@ seed の輸出元だったテンプレートのリポジトリ（この文書で
   [docs/install.md / 新しく作る](./install.md#新しく作る)・[docs/install.md / 既存のリポジトリに当てる](./install.md#既存のリポジトリに当てる)）。
 - seed の更新は、記録の在る clone では `harness install` が当て、`harness template apply` でも受け取れる。記録の無い clone の
   扱いは [docs/upgrade.md / seed の更新を受け取る](./upgrade.md#seed-の更新を受け取る)。セッション開始時の自動のバージョンアップでは当てない。
-
-- 判定は下の template の項の template apply と同じ。上書きのフラグは持たない。install は届ける permissions.allow の規則で確認なしに
-  通り、規則は前方一致なので、install にフラグを足すとそのフラグも確認なしに通るため。`install --overwrite <単位>` は使い方の誤りで
-  止まる。
-- CI の中（環境変数 CI か GITHUB_ACTIONS が空でなく、false・0 でもない）では当てずに 1 行出す。CI の checkout に seed を書くと、後の工程が CI で
-  書いた差を見るため。GitHub Actions は CI を常に true にする（GitHub の文書
-  https://docs.github.com/en/actions/reference/workflows-and-actions/variables の Default environment variables を
-  2026-10-04 に読んだ。手元では測っていない）。フラグで外す形は、install を打つ CI の workflow を全部直す必要があり、直す前にバージョンアップすると
-   CI の checkout に seed を書くので採らなかった。同梱した seed の CI の workflow は install を打たない（mise install で
-  入れる）。
-- クラウドのセッション（Claude Code on the web。環境変数 CLAUDE_CODE_REMOTE が true）でも当てない。差は比べるが書かず、差が在れば、在ることと
-  当てる手順を出す（→ [docs/decisions/template.md / install はテンプレートの判定をフラグなしで起動するが、CI では seed を書かない](./decisions/template.md#install-はテンプレートの判定をフラグなしで起動するがci-では-seed-を書かない)）。
-- 記録（.config/agent-harness-template.toml）の無い clone では当てない。書かずに、当てたときの要約と、`template apply --check` で
-  見て要らない単位を `--decline` で断ってから `template apply` を打つ案内を出す。記録の無い clone の 1 回目は手元に無い seed を全部
-  置くので、install で当てると、前から在る派生リポジトリではユーザが要らない単位を断る前に、確認なしに通る
-  エージェントの install が seed を置くことになる。template は届ける allow の規則に無いので、人が打つ 1 回目は確認を経る。
-  記録の無い既存のリポジトリ（seed の同梱より前に作った派生リポジトリと輸出元のリポジトリ）は、人が template apply を打つ。init が
-  seed を当てた clone には記録が在るので、空の clone に init を打った後の install は当てる対象になる。
-- 単位ごとに順に当て、単位ごとに結果（当てる・パス・エラー・断った・対象外）と要約の行を出す。ファイルごとの扱いは、
-  手元に無ければ置く（記録上は当てたことがあり派生リポジトリが消したものは置かない）・同じならパス・古いだけなら上書き・
-  手を入れたものは 3 方向マージ（記録のバージョンが今のバージョンと同じなら取り込み済み）・当てられなければ書かずに飛ばす。
-- 記録（.config/agent-harness-template.toml）は、中身が変わるときだけ書き、そのときに version をいま起動しているバージョンにする
-  （Organizer の判断、2026-10-04。バージョンアップするたびに 1 行だけの差を出さないため）。記録のファイルの値は、そのファイルが
-  取り込んだテンプレートのバージョンの blob の名前で、マージの結果の blob の名前は書かない。書くと、次の回に手元がそれと同じことを
-  「古いだけ」と読み、派生リポジトリが入れた変更ごと上書きするため。記録のキーには派生リポジトリが消した seed のパスも
-  残るので、文書の検査の設定ファイルの中の参照の照合（判定表の `*-cases.toml` を外すのと同じ所）から記録を外す。
+- `install` は上書きのフラグを持たない。install は届ける permissions.allow の規則で確認なしに
+  通り、規則は前方一致なので、install にフラグを足すとそのフラグも確認なしに通るため。
+- `install` は、CI の中・クラウドのセッション・記録の無い clone では seed を書かない（条件と出力は `install -h`、理由は上の
+  install の記録）。
+- `template apply` と `install` は、単位ごとに順に当て、単位ごとに結果を出す。手を入れていない古い seed は今のバージョンで上書きし、
+  手を入れた seed には 3 方向マージを当て、当てられなければ書かずに飛ばす。
+- 記録のファイルの値は、そのファイルが取り込んだテンプレートのバージョンの blob の名前で、マージの結果の blob の名前は書かない。
+  書くと、次の回に手元がそれと同じことを「古いだけ」と読み、派生リポジトリが入れた変更ごと上書きするため。
 - 上書きのフラグ（`--overwrite <単位>`）は template apply だけが持つ（Organizer の判断、2026-10-04）。派生リポジトリの変更を
   消すので、届ける permissions.allow の規則で確認なしに通る形に置かない。届ける規則は `install` などを前方一致で通すが、
-  `template` を通す規則は無い。`install`（template apply と同じ判定を起動する。上の install の項）にはフラグを置かず、guard でも止めない。上書きで
-  消える中身は tmp/<日付>-harness-seed-overwritten/ に退避し、その置き場は消さない。届ける規則がフラグを通さないことは
-  crates/agents-harness/tests/agents_template.rs の判定表が見る。
+  `template` を通す規則は無い。
 
 # バージョンアップ
 
@@ -487,7 +467,7 @@ seed の輸出元だったテンプレートのリポジトリ（この文書で
   [複数エージェントで回す / 判断の落とし穴](../src/agents_harness/docs/multi-agent.md#判断の落とし穴)）。
 
 - `--to` を付けない sync（`--check` を含む）は、いま起動しているバージョンが固定したバージョン（conf.d）と違えば、何も書かずに 2 で止める
-  （形は Organizer の判断、2026-10-04）。固定より新しい実行ファイル（ユーザの環境の harness や開発中の build）を
+  （形は Organizer の判断、2026-10-04。置き場の実行ファイルがいま起動しているバージョンを名乗るときは通す。→
+  [docs/decisions/sync.md / 素の sync は固定したバージョンと違う実行ファイルでは何も書かず止める](./decisions/sync.md#素の-sync-は固定したバージョンと違う実行ファイルでは何も書かず止める)）。固定より新しい実行ファイル（ユーザの環境の harness や開発中の build）を
   派生の clone で直に打つと、固定は古いまま届けるファイルだけがそのバージョンの中身になり、固定したバージョンの bootstrap 越しの sync --check が
-  差を出すため。バージョンは `pin::version::tag_form` でそろえて比べ、固定が無い clone は照合しない。終了コードは template apply の「当てる前に止める」
-  （下の template の項）と同じ 2。
+  差を出すため。
