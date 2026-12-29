@@ -165,7 +165,7 @@ fn the_four_totals_are_made_from_the_logs() {
     let world = World::new();
     let (code, out, err) = world.stats(&[]);
     assert_eq!(code, Some(0), "{err}");
-    for title in ["Issue ごとの所要", "セッションの 1 日", "ユーザ待ち", "quota の推移"] {
+    for title in ["Issue ごとの所要", "セッションの 1 日", "ユーザ待ち", "クォータの推移"] {
         assert!(out.contains(title), "{title}\n{out}");
     }
     // Issue: 03:30 → 06:30 is 3h00m, the report to the acceptance is 1h00m, and the tokens are those of the sessions of repo2 (claude-aaaa is the session of repo2, and its record has 7 output tokens).
@@ -269,7 +269,7 @@ fn only_the_totals_asked_for_are_shown() {
     let world = World::new();
     let (_, out, _) = world.stats(&["--only", "waiting"]);
     assert!(
-        out.contains("ユーザ待ち") && !out.contains("Issue ごとの所要") && !out.contains("quota の推移"),
+        out.contains("ユーザ待ち") && !out.contains("Issue ごとの所要") && !out.contains("クォータの推移"),
         "{out}"
     );
 }

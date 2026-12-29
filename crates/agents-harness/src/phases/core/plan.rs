@@ -69,7 +69,7 @@ impl Ended {
             Ended::Signal(number) => msg!("phases.ended_signal", "signal {number} で終わった", number = number),
             Ended::TimedOut(seconds) => msg!(
                 "phases.ended_timeout",
-                "{seconds} 秒の期限を過ぎたので、子と一緒に止めた",
+                "{seconds} 秒のタイムアウトを過ぎたので、子プロセスと一緒に停止した",
                 seconds = seconds
             ),
             Ended::NotStarted(why) => msg!("phases.ended_not_started", "起動できなかった（{why}）", why = why),

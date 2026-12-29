@@ -119,7 +119,7 @@ impl Parsed {
         match self.positional.as_slice() {
             [] if required => Err(msg!(
                 "tasks.no_issue",
-                "Issue（番号か名札）を書く: harness tasks {verb} <Issue>",
+                "Issue（番号か短い名前）を書く: harness tasks {verb} <Issue>",
                 verb = verb
             )),
             [] => Ok(None),
