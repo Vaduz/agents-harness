@@ -24,6 +24,7 @@ use std::path::{Path, PathBuf};
 use std::time::UNIX_EPOCH;
 
 use crate::msg;
+use crate::tmp_clean::core::reading::Gap;
 use crate::tmp_clean::io::owners::Reading;
 use crate::watch::core::ps::ProcInfo;
 use crate::watch::core::sessions::claude::AgentSessionRecord;
@@ -48,6 +49,7 @@ pub fn description() -> String {
 - 動いている Codex のセッションのディレクトリは、生きていると表示する。
 - セッションの記録を読めないときは、生きていると分かったもの以外を「不明」と表示し、読めないものを 1 行で表示する。当たるのは、次のいずれかである。
   Claude のホームが決まらない、sessions のディレクトリを一覧できない、ps が失敗した、動いている claude の記録を読めない、動いているセッションの記録が 1 件も読めない。
+  最後の条件だけに当たるときは、記録があってそのプロセスが動いていない持ち主は「終了している」と表示する。
 - 最終更新は、持ち主の会話のファイルを最後に書いた時刻。claude- の形でない名前は、ディレクトリの更新時刻。入力待ちのセッションは、時刻が古くなる。
 - 生きているセッションのディレクトリは、変更も削除もしない。削除するディレクトリは、人が決める。
 
@@ -184,7 +186,14 @@ fn describe(
     if let Some((row, id)) = running {
         return [name.clone(), alive(row.status.as_str()), seen, owner_of(id, row.pid)];
     }
-    let state = if reading.gap.is_some() { unknown() } else { dead() };
+    // A record whose process is not running says by itself that the session ended. Where the only gap is that no running session is read, that still holds: a resumed copy of it under this `HOME` would be a running `claude` with
+    // no record, which is another gap. A name with no record has no such evidence.
+    let over = match &reading.gap {
+        None => true,
+        Some(Gap::NothingRunning { .. }) => session.is_some(),
+        Some(_) => false,
+    };
+    let state = if over { dead() } else { unknown() };
     let owner = match session {
         Some(found) => owner_of(&found.record.session_id, found.record.pid),
         None => msg!("tmp_owners.no_record", "{prefix} (記録なし)", prefix = prefix),
@@ -283,7 +292,7 @@ mod tests {
         assert_eq!(state("claude-abcdef01-x", &reading), alive("busy"));
         // Failing: another name is over when the reading is whole, and unknown when it is not.
         assert_eq!(state("claude-11111111-x", &reading), dead());
-        reading.gap = Some(crate::tmp_clean::core::reading::Gap::PsFailed);
+        reading.gap = Some(Gap::PsFailed);
         assert_eq!(state("claude-11111111-x", &reading), unknown());
         assert_eq!(state("claude-abcdef01-x", &reading), alive("busy"));
     }
