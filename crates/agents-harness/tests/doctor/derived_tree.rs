@@ -80,12 +80,12 @@ fn derived_tree_items_go_through_the_bootstrap() {
 fn derived_tree_without_bootstrap_does_not_start_hooks() {
     const HOOKED: [&str; 6] = ["C05", "C06", "C07", "C09", "C10", "C11"];
     const RULE_FAULTS: [&str; 6] = [
-        "guard の汎用規則が期待どおりに判定していない",
-        "不可逆なスクリプトが Claude で ask・Codex で deny になっていない",
-        "固有の guard の判定表が落ちている",
-        "台帳がセッション間で混ざっている",
-        "Stop が自分の編集分だけを対象にしていない",
-        "仮の dirty clone で SessionStart が汚れを知らせない",
+        "guard の共通の規則の判定が、期待と違う",
+        "取り消せないスクリプトが、Claude で ask、Codex で deny にならない",
+        "guard のリポジトリ固有のテーブルテストが失敗している",
+        "編集の記録に別のセッションの編集が混ざっている",
+        "そのセッションが編集したファイルだけを対象にしていないか",
+        "セッションの開始時の通知がそのファイルを知らせない",
     ];
 
     let Some(mise) = ClosedMise::new("doctor-no-bootstrap") else {
@@ -344,7 +344,7 @@ fn init_derived_tree_without_specific_cases_is_not_set_up() {
         "{}",
         evidence(&rows, "C07")
     );
-    assert!(cell(&rows, "C07", "remediation").contains("guard.name"));
+    assert!(cell(&rows, "C07", "remediation").contains("[guard] name"));
     assert!(!cell(&rows, "C07", "remediation").is_empty());
     // Only the condition that a case ran is missing in each cell, and the conditions that were checked keep their results: the
     // decision table exists, the pinned version starts and guard-cases passed (failing example: the same clone with a case written

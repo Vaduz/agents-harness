@@ -59,6 +59,6 @@ fn c11_lists_the_conditions_of_its_cells() {
     for id in ["session-start.wired", "session-title.exists", "dirty.notified"] {
         let (result, reason) = condition(&rows, "C11", id).unwrap();
         assert_eq!(result, "null", "{id}");
-        assert!(reason.contains("設定の欄が fail"), "{id}: {reason}");
+        assert!(reason.contains("「設定」が fail"), "{id}: {reason}");
     }
 }

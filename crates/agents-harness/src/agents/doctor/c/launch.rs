@@ -66,7 +66,7 @@ pub(super) struct HookSpot<'a> {
 /// Launches `hook <name> [args]` at `spot` (`payload` on standard input).
 pub(super) fn hook_call(name: &str, args: &[&str], payload: &serde_json::Value, spot: HookSpot) -> Ran {
     let Some(program) = hook_program() else {
-        return Ran::not_launched(msg!("doctor.hook.no_program", "hook を起動する実行ファイルが無い"));
+        return Ran::not_launched(msg!("doctor.hook.no_program", "フックを起動する実行ファイルが無い"));
     };
     let program = program.to_string_lossy().into_owned();
     let mut argv = vec![program.as_str(), "hook", name];

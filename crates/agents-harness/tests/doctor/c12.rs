@@ -14,7 +14,7 @@ fn c12_hook_and_steps() {
     assert_eq!(cell(&rows, "C12", "installed"), FAIL, "{}", evidence(&rows, "C12"));
     // There is no other hook or provider, so the chaining form is not suggested (the reason pointing is not possible is
     // that there is no tracked hook).
-    assert!(!cell(&rows, "C12", "remediation").contains("連結"));
+    assert!(!cell(&rows, "C12", "remediation").contains("ほかのフックを残すには"));
     // Passing example: install a hook (the plan is built by this executable's check).
     let scratch = Scratch::new("doctor-c12-pass");
     let body = uncomment(&template(&scratch), "steps = []", STEPS);
@@ -118,7 +118,7 @@ fn c12_unused_or_unreadable_hooks_say_why() {
         condition(&rows, "C12", "plan.built")
             .unwrap()
             .1
-            .contains("commit 前の検査をまだ使っていない")
+            .contains("commit 前のチェックをまだ使っていない")
     );
 
     let scratch = Scratch::new("doctor-c12-conds-path");
@@ -128,7 +128,7 @@ fn c12_unused_or_unreadable_hooks_say_why() {
     assert_eq!(condition(&rows, "C12", "hook.exists").unwrap().0, FAIL);
     let (result, reason) = condition(&rows, "C12", "plan.built").unwrap();
     assert_eq!(result, "null");
-    assert!(reason.contains("実体の欄が fail"), "{reason}");
+    assert!(reason.contains("「実体」が fail"), "{reason}");
     assert_eq!(cells(&rows, "C12"), [PASS, FAIL, UNCHECKED]);
 
     let scratch = Scratch::new("doctor-c12-conds-wiring");
@@ -137,7 +137,7 @@ fn c12_unused_or_unreadable_hooks_say_why() {
     let rows = doctor(&root);
     let (result, reason) = condition(&rows, "C12", "plan.built").unwrap();
     assert_eq!(result, PASS);
-    assert!(reason.contains("固定の工程だけ"), "{reason}");
+    assert!(reason.contains("固定のステップだけ"), "{reason}");
 }
 
 #[test]
@@ -201,7 +201,7 @@ fn c12_tracked_hook_without_hooks_path() {
     // The guidance is given with the path of that clone's bootstrap, not the bare name harness.
     let remediation = cell(&rows, "C12", "remediation");
     assert!(
-        remediation.contains("向ける: .agents/harness/bin/bootstrap git-hooks（"),
+        remediation.contains("。.agents/harness/bin/bootstrap git-hooks を実行する（"),
         "{remediation}"
     );
     // Passing example: point core.hooksPath in the same clone (steps is empty, so it is the delivered-hook branch. All 3
@@ -225,7 +225,7 @@ fn c12_tracked_hook_without_hooks_path() {
     assert_eq!(state(&rows, "C12"), "defect");
     let remediation = cell(&rows, "C12", "remediation");
     assert!(
-        remediation.contains("commit-msg") && remediation.contains("連結"),
+        remediation.contains("commit-msg") && remediation.contains("ほかのフックを残すには"),
         "{remediation}"
     );
     // The same for a harness-form clone. The self-check the hook launches (check --harness) does not depend on steps.
@@ -244,7 +244,7 @@ fn c12_tracked_hook_without_hooks_path() {
     // guidance uses this clone's bootstrap.
     let remediation = cell(&rows, "C12", "remediation");
     assert!(
-        remediation.contains("向ける: src/agents_harness/bin/bootstrap git-hooks（")
+        remediation.contains("。src/agents_harness/bin/bootstrap git-hooks を実行する（")
             && remediation.contains("src/agents_harness/githooks"),
         "{remediation}"
     );

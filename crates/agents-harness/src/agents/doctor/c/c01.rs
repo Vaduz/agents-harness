@@ -24,7 +24,7 @@ use super::files::{is_wired, read_json};
 fn absent_seed_remediation(absent: &[String]) -> String {
     msg!(
         "doctor.c01.absent_seed",
-        "共通指示の入口（AGENTS.md）は{placer}（この clone には無い）。エージェントに指示を読ませるなら置いて追跡し、CLAUDE.md は `@AGENTS.md` の 1 行にする{hint}",
+        "共通指示のファイル AGENTS.md は{placer}（この clone には無い）。エージェントに指示を読ませるには、AGENTS.md を置いて git add し、CLAUDE.md には `@AGENTS.md` の 1 行を書く{hint}",
         placer = seed_placer(""),
         hint = seed_fetch_hint(absent)
     )
@@ -200,7 +200,7 @@ fn observe(state: &EntryState, installed: Verdict) -> Observation {
             why: None,
             fix: Some(msg!(
                 "doctor.c01.not_loaded",
-                "最新のセッションは CLAUDE.md を読んだが、取り込みで AGENTS.md を読んでいない。CLAUDE.md の `@AGENTS.md` を、コードスパンとコードブロックの外に書く"
+                "最新のセッションは CLAUDE.md を読んだが、AGENTS.md を読んでいない。CLAUDE.md の `@AGENTS.md` を、コードスパンとコードブロックの外に書く"
             )),
             evidence,
         },
@@ -226,13 +226,13 @@ fn installed_cell(state: &EntryState) -> (Verdict, String) {
         ..
     } = *state;
     if !agents_exists {
-        (FAIL, msg!("doctor.c01.place", "AGENTS.md を置いて追跡する"))
+        (FAIL, msg!("doctor.c01.place", "AGENTS.md を作り、git add する"))
     } else if claude == ClaudeMd::Apart {
         (
             FAIL,
             msg!(
                 "doctor.c01.import",
-                "CLAUDE.md を消すか、`@AGENTS.md` を、コードスパンとコードブロックの外に書く（このままでは AGENTS.md が読まれない）"
+                "CLAUDE.md を消すか、CLAUDE.md のコードスパンとコードブロックの外に `@AGENTS.md` を書く（今のままでは AGENTS.md が読まれない）"
             ),
         )
     } else if claude_local_exists && claude != ClaudeMd::Imports {
@@ -240,7 +240,7 @@ fn installed_cell(state: &EntryState) -> (Verdict, String) {
             MISSING,
             msg!(
                 "doctor.c01.local",
-                "CLAUDE.local.md があると AGENTS.md が読まれないことがある。Project instructions を claude-md-and-agents-md にするか、CLAUDE.md に `@AGENTS.md` を書く"
+                "CLAUDE.local.md があると、AGENTS.md が読まれないことがある。Claude Code の設定 Project instructions を claude-md-and-agents-md にするか、CLAUDE.md に `@AGENTS.md` を書く"
             ),
         )
     } else {
@@ -252,7 +252,7 @@ fn installed_cell(state: &EntryState) -> (Verdict, String) {
 /// first). When git did not end in time, whether it is tracked is not known, so "track it" is not said.
 fn remediation_of(agents_tracked: &Result<bool, String>, installed_remediation: String) -> String {
     if *agents_tracked == Ok(false) {
-        msg!("doctor.c01.track", "AGENTS.md を追跡する")
+        msg!("doctor.c01.track", "AGENTS.md を git add する")
     } else {
         installed_remediation
     }
@@ -262,7 +262,7 @@ fn local_alone_reason(lang: Lang, _: &str) -> String {
     msg_in!(
         lang,
         "doctor.c01.cond.local_alone",
-        "CLAUDE.local.md があり、CLAUDE.md が AGENTS.md を取り込んでいない（ホストが AGENTS.md を読まないことがある）"
+        "CLAUDE.local.md があり、CLAUDE.md が AGENTS.md を読み込んでいない（ホストが AGENTS.md を読まないことがある）"
     )
 }
 
@@ -270,7 +270,7 @@ fn cascade_reason(lang: Lang, _: &str) -> String {
     msg_in!(
         lang,
         "doctor.c01.cascade",
-        "入っている欄が fail なので、読み込みの記録は見ていない"
+        "「実体」が fail なので、読み込みの記録は確認していない"
     )
 }
 
@@ -278,7 +278,7 @@ fn direct_read_reason(lang: Lang, _: &str) -> String {
     msg_in!(
         lang,
         "doctor.c01.direct_read",
-        "CLAUDE.md を取り込みに使わず、Claude Code が AGENTS.md を直に読む形では、InstructionsLoaded が発火せず、読み込みの記録が残らない"
+        "CLAUDE.md を使わずに Claude Code が AGENTS.md を直接読む場合は、InstructionsLoaded のイベントが起きず、読み込みの記録が残らない"
     )
 }
 
@@ -286,7 +286,7 @@ fn not_wired_reason(lang: Lang, _: &str) -> String {
     msg_in!(
         lang,
         "doctor.c01.not_wired",
-        "InstructionsLoaded の hook（hook instructions-loaded）が配線されていないので、読み込みの記録が残らない（固定したバージョンが届けていない。バージョンアップで届く）"
+        "InstructionsLoaded のフック（hook instructions-loaded）が設定されていないので、読み込みの記録が残らない（固定したバージョンにこのフックが無い。バージョンアップで追加される）"
     )
 }
 
@@ -294,7 +294,7 @@ fn no_record_reason(lang: Lang, dir: &str) -> String {
     msg_in!(
         lang,
         "doctor.c01.no_record",
-        "読み込みの記録がまだ無い（記録は、配線した InstructionsLoaded の hook が、Claude Code のセッション開始時に {dir} へ残す）",
+        "読み込みの記録がまだ無い（InstructionsLoaded のフックを設定すると、Claude Code のセッションの開始時に {dir} に記録される）",
         dir = dir
     )
 }
@@ -303,7 +303,7 @@ fn unreadable_reason(lang: Lang, _: &str) -> String {
     msg_in!(
         lang,
         "doctor.c01.unreadable",
-        "最新のセッションの記録に、読めない行（同時に起動した 2 つの hook が 1 行に書いた行など）があるので、AGENTS.md が読まれたかは決めない（次のセッションの開始時の記録が決める）"
+        "最新のセッションの記録に読めない行があるので、AGENTS.md が読まれたかを判定しない（次のセッションの開始時の記録で判定する）"
     )
 }
 
@@ -311,7 +311,7 @@ fn stale_reason(lang: Lang, _: &str) -> String {
     msg_in!(
         lang,
         "doctor.c01.stale",
-        "最新の記録が、CLAUDE.md か AGENTS.md を最後に変える前のもの（次のセッションの開始時の記録が決める）"
+        "最新の記録は、CLAUDE.md か AGENTS.md を最後に変更する前のもの（次のセッションの開始時の記録で判定する）"
     )
 }
 
@@ -328,7 +328,7 @@ static AGENTS_EXISTS: Decl = Decl {
     id: "agents.exists",
     cell: CellOf::One("installed"),
     per: Per::One,
-    text: |lang, _| msg_in!(lang, "doctor.c01.cond.exists", "AGENTS.md が在る"),
+    text: |lang, _| msg_in!(lang, "doctor.c01.cond.exists", "AGENTS.md がある"),
     exceptions: &[SEED_ABSENT],
     reach: Reach::Always,
 };
@@ -341,7 +341,7 @@ static CLAUDE_IMPORTS: Decl = Decl {
         msg_in!(
             lang,
             "doctor.c01.cond.imports",
-            "CLAUDE.md が無いか、コードスパンとコードブロックの外の `@AGENTS.md` で AGENTS.md を取り込んでいる"
+            "CLAUDE.md が無いか、コードスパンとコードブロックの外の `@AGENTS.md` で AGENTS.md を読み込んでいる"
         )
     },
     exceptions: &[SEED_ABSENT],
@@ -356,7 +356,7 @@ static CLAUDE_LOCAL: Decl = Decl {
         msg_in!(
             lang,
             "doctor.c01.cond.local",
-            "CLAUDE.local.md が無いか、CLAUDE.md が AGENTS.md を取り込んでいる"
+            "CLAUDE.local.md が無いか、CLAUDE.md が AGENTS.md を読み込んでいる"
         )
     },
     exceptions: &[Exc {

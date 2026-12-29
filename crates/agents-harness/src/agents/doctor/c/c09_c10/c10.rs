@@ -19,7 +19,7 @@ static STOP_OWN: Decl = Decl {
         msg_in!(
             lang,
             "doctor.c10.cond.own_edits_only",
-            "セッションの終了時の検査（Stop）に渡される経路が、そのセッション自身の編集だけである"
+            "セッションの終了時のチェック（Stop）に渡されるファイルのパスが、そのセッション自身が編集したファイルだけである"
         )
     },
     exceptions: &[NO_BOOTSTRAP, PROCESS_TIMED_OUT, INSTALL_PROBLEM],
@@ -34,7 +34,7 @@ static STOP_SECOND: Decl = Decl {
         msg_in!(
             lang,
             "doctor.c10.cond.second_skipped",
-            "続けて 2 度目の Stop を起動しても、何もしない"
+            "続けて 2 回目の Stop を実行しても、何もしない"
         )
     },
     exceptions: &[NO_BOOTSTRAP, PROCESS_TIMED_OUT, INSTALL_PROBLEM],
@@ -113,7 +113,7 @@ pub(super) fn c10_row(new_calls: &[Vec<String>], skipped_second: bool, timed_out
     }
     let wrong = draft.conds.has("invocation", Outcome::Fail);
     draft.row("C10", origin).remediation(if wrong {
-        msg!("doctor.c10.not_own", "Stop が自分の編集分だけを対象にしていない")
+        msg!("doctor.c10.not_own", "終了時のチェック（Stop）が、そのセッションが編集したファイルだけを対象にしていないか、2 回目も実行している（ハーネスの不具合）。harness sync --to でバージョンアップする。最新のバージョンでも起きるなら、`harness doctor --json` の C10 の evidence を添えてハーネスのリポジトリに報告する")
     } else {
         String::new()
     })

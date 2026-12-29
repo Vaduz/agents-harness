@@ -68,7 +68,7 @@ static HOOK_EXISTS: Decl = Decl {
         msg_in!(
             lang,
             "doctor.c05.cond.hook",
-            "hook の本体を持つ実行ファイルが在る（package の形の clone では、固定したバージョンの置き場のもの）"
+            "フックを実行するプログラムがある（ハーネスを入れたリポジトリでは、固定したバージョンのディレクトリにあるもの）"
         )
     },
     exceptions: &[],
@@ -170,7 +170,10 @@ pub fn check_c05() -> Vec<Row> {
         // Not a defect: the setting is on and this machine has nothing to compare with, which the probes do not show.
         crate::publish_check::unprotected(root()).unwrap_or_default()
     } else {
-        msg!("doctor.c05.fix", "guard の汎用規則が期待どおりに判定していない")
+        msg!(
+            "doctor.c05.fix",
+            "guard の共通の規則の判定が、期待と違う。`harness doctor -v` で期待と違うコマンドを確認し、.config/agent-harness.toml の [guard] の設定を見直す。設定が原因でなければハーネスの不具合なので、ハーネスのリポジトリに報告する"
+        )
     };
     vec![
         Row::new("C05", origin())

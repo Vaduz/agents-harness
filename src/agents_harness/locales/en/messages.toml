@@ -1677,32 +1677,32 @@ source = "cede1ca7143f"
 text = "there is no file"
 
 [doctor.c06.cond.scripts]
-source = "a29c890c1109"
-text = "irreversible_scripts in [guard] has at least one script to ask about"
+source = "3330ad8d565f"
+text = "irreversible_scripts in [guard] has at least one script to ask about before it runs"
 
 [doctor.c06.cond.script]
-source = "0ddc838751cd"
-text = "passing the irreversible script {script} to the guard gives ask in the Claude form and deny in the Codex form"
+source = "79a311140278"
+text = "passing {script}, a script that cannot be undone, to the guard gives ask in the Claude form and deny in the Codex form"
 
 [doctor.c06.cond.pin]
-source = "4cde9d159502"
-text = "when irreversible scripts are written, the pinned version can be launched"
+source = "e546aeafcc33"
+text = "when scripts that cannot be undone are written, the pinned version can be launched"
 
 [doctor.c06.cond.pattern]
-source = "65aeda22e7ec"
-text = "{key} in [guard], if written, is in a form that Rust's regex can read (no lookbehind, lookahead, or backreference)"
+source = "3f3ceafcc2f3"
+text = "{key} in [guard], if written, can be read by Rust's regex (no lookbehind, lookahead or backreference)"
 
 [doctor.c05.cond.probe]
 source = "dcacd1a3da05"
 text = "passing `{command}` to the guard gives {expected}"
 
 [doctor.c05.cond.hook]
-source = "fb1847e4873b"
-text = "the executable that holds the body of the hooks exists (in a clone in the package form, the one in the pinned version's location)"
+source = "2e9a33f18382"
+text = "the program that runs the hooks exists (in a repository that uses the harness, the one in the directory of the pinned version)"
 
 [doctor.c04.cond.targets]
-source = "5855a67ebd20"
-text = "the call target of every target hook exists, in the known form that calls bootstrap by path"
+source = "4da40e1dd9fb"
+text = "the command of every inspected hook calls bootstrap by path in the known form, and what it calls exists"
 
 [doctor.c04.cond.readable]
 source = "6b787cd36953"
@@ -1713,47 +1713,47 @@ source = "648027372dc9"
 text = "the pinned version can be launched"
 
 [doctor.c04.cond.no_wiring]
-source = "7bc147e59041"
-text = "the wiring JSON cannot be read or has no PreToolUse, so this is not checked"
+source = "5a1d1131edf8"
+text = "the settings file of the hooks cannot be read or has no PreToolUse hook, so this is not checked"
 
 [doctor.c04.cond.no_hooks]
-source = "96656816dc02"
+source = "047831d3f777"
 text = "there is no hook"
 
 [doctor.c04.cond.matcher]
-source = "7fe9139d2918"
-text = "the matcher of the target block lists {tool}"
+source = "831b7d87acb4"
+text = "the matcher of the inspected block includes {tool}"
 
 [doctor.c04.cond.hooks]
-source = "db628836ffd5"
-text = "the target block has at least one target hook"
+source = "ae46fbe28a8b"
+text = "the inspected block has at least one hook to inspect"
 
 [doctor.c04.cond.guard]
-source = "9252c1134de0"
-text = "passing `git add -A` as Bash to the first hook of the target block gives deny"
+source = "beed10cfb8cf"
+text = "passing `git add -A` as Bash to the first inspected hook gives deny"
 
 [doctor.c04.cond.block]
-source = "ce0b7646db04"
+source = "e49a1951ed61"
 text = "PreToolUse has a block"
 
 [doctor.c03.cond.skills]
-source = "3ec201ea9317"
+source = "7851455d6a5b"
 text = "there is at least one SKILL.md in .agents/skills/"
 
 [doctor.c03.cond.frontmatter]
-source = "a5e7bef01faa"
-text = "the bundled frontmatter checker passes every SKILL.md without a finding (exit code 0)"
+source = "c9c988bd8341"
+text = "the bundled frontmatter checker finds no problem in any SKILL.md (exit code 0)"
 
 [doctor.c02.cond.tracked]
-source = "79469fa310cc"
-text = "git tracks every expected symlink (an untracked one does not resolve in a clone)"
+source = "fc36bb70e689"
+text = "git tracks every expected symlink (a symlink that is not tracked does not exist in a clone)"
 
 [doctor.c02.cond.resolve]
-source = "e8635e124a00"
-text = "at least one symlink is expected, every one is a symlink, and each resolves to the expected target that exists"
+source = "4152e8e0c437"
+text = "at least one symlink is expected, every one is a symlink, and each points to the expected target, which exists"
 
 [doctor.c02.cond.no_links]
-source = "a76cc2d2fe2e"
+source = "f43e7613c392"
 text = "no symlink is expected"
 
 [doctor.c01.cond.tracked]
@@ -1761,23 +1761,23 @@ source = "7806a5f8e438"
 text = "git tracks AGENTS.md"
 
 [doctor.c01.cond.local_alone]
-source = "eccd4e177f04"
+source = "178746d644f9"
 text = "CLAUDE.local.md exists and CLAUDE.md does not import AGENTS.md (the host may not read AGENTS.md)"
 
 [doctor.c01.cond.local]
-source = "926501b4ce72"
+source = "0d9761e398fc"
 text = "there is no CLAUDE.local.md, or CLAUDE.md imports AGENTS.md"
 
 [doctor.c01.cond.loaded]
 source = "7bad88e391c6"
-text = "in the InstructionsLoaded record, the latest session that loaded CLAUDE.md also loaded AGENTS.md"
+text = "in the InstructionsLoaded record, the latest session that read CLAUDE.md also read AGENTS.md"
 
 [doctor.c01.cond.imports]
-source = "d3a784029921"
+source = "8010ceda28b5"
 text = "there is no CLAUDE.md, or it imports AGENTS.md with `@AGENTS.md` outside code spans and code blocks"
 
 [doctor.c01.cond.exists]
-source = "39c71400015a"
+source = "c91cf53ba7ba"
 text = "AGENTS.md exists"
 
 [doctor.t03.conditions_undeclared]
@@ -2527,80 +2527,80 @@ source = "732a814e0ad3"
 text = "ADR numbers are duplicated, or some ADRs cannot be reached from the index"
 
 [doctor.c01.absent_seed]
-source = "c6c5e7bf3874"
-text = "the entry point of the shared instructions (AGENTS.md) is {placer} (not in this clone). To have agents read instructions, place it and track it, and make CLAUDE.md the single line `@AGENTS.md`{hint}"
+source = "701938b9dbd0"
+text = "AGENTS.md, the file of the shared instructions, is {placer} (not in this clone). To have the agents read instructions, place AGENTS.md and git add it, and write the single line `@AGENTS.md` in CLAUDE.md{hint}"
 
 [doctor.c01.place]
-source = "6c5551770b6c"
-text = "place AGENTS.md and track it"
+source = "6f7076a788c9"
+text = "create AGENTS.md and git add it"
 
 [doctor.c01.import]
-source = "8e524ec8d8b2"
-text = "remove CLAUDE.md, or write `@AGENTS.md` outside code spans and code blocks (as it is, AGENTS.md is not read)"
+source = "241998ea29c6"
+text = "delete CLAUDE.md, or write `@AGENTS.md` in CLAUDE.md outside code spans and code blocks (as it is, AGENTS.md is not read)"
 
 [doctor.c01.not_loaded]
-source = "58fd3d299c59"
-text = "the latest session loaded CLAUDE.md but did not load AGENTS.md through its import; write `@AGENTS.md` of CLAUDE.md outside code spans and code blocks"
+source = "1b6d27dd8a3f"
+text = "the latest session read CLAUDE.md but not AGENTS.md. In CLAUDE.md, write `@AGENTS.md` outside code spans and code blocks"
 
 [doctor.c01.stale]
-source = "79a0a53eb336"
-text = "the latest record is from before CLAUDE.md or AGENTS.md was last changed (the record at the start of the next session decides)"
+source = "0d96677fa14c"
+text = "the latest record is older than the last change of CLAUDE.md or AGENTS.md (the record at the start of the next session decides it)"
 
 [doctor.c01.unreadable]
-source = "51c5c416f87d"
-text = "the record of the latest session has a line that cannot be read (for example a line that two hooks started at the same moment wrote into one), so whether AGENTS.md was loaded is not decided (the record at the start of the next session decides)"
+source = "02bf6f55fa33"
+text = "the record of the latest session has a line that cannot be read, so whether AGENTS.md was read is not decided (the record at the start of the next session decides it)"
 
 [doctor.c01.no_record]
-source = "aeb0679ca9b7"
-text = "there is no record of loading yet (the wired InstructionsLoaded hook leaves it in {dir} when a Claude Code session starts)"
+source = "afebe7af6ac8"
+text = "there is no record of loading yet (once the InstructionsLoaded hook is set up, it is recorded in {dir} when a Claude Code session starts)"
 
 [doctor.c01.not_wired]
-source = "a8c12c986503"
-text = "the InstructionsLoaded hook (hook instructions-loaded) is not wired, so no record of loading is left (the pinned version does not deliver it; a version upgrade delivers it)"
+source = "23605f4a046c"
+text = "the InstructionsLoaded hook (hook instructions-loaded) is not set up, so no record of loading is left (the pinned version does not have this hook; a version upgrade adds it)"
 
 [doctor.c01.direct_read]
-source = "cd6eb15f0865"
-text = "when CLAUDE.md is not used for the import and Claude Code reads AGENTS.md directly, InstructionsLoaded does not fire and no record of loading is left"
+source = "ea114277e6b1"
+text = "when Claude Code reads AGENTS.md directly, without CLAUDE.md, the InstructionsLoaded event does not occur and no record of loading is left"
 
 [doctor.c01.cascade]
-source = "3b6e49c3fd19"
-text = "the installed cell fails, so the record of loading is not read"
+source = "795262c6bd31"
+text = "installed is fail, so the record of loading is not checked"
 
 [doctor.c01.local]
-source = "f8e54e66e719"
-text = "with CLAUDE.local.md, AGENTS.md may not be read. Set Project instructions to claude-md-and-agents-md, or write `@AGENTS.md` in CLAUDE.md"
+source = "54bc4c5c164b"
+text = "with CLAUDE.local.md, AGENTS.md may not be read. Set the Claude Code setting Project instructions to claude-md-and-agents-md, or write `@AGENTS.md` in CLAUDE.md"
 
 [doctor.c01.track]
-source = "6d49cdffd978"
-text = "track AGENTS.md"
+source = "49e3cabd60bb"
+text = "git add AGENTS.md"
 
 [doctor.c02.host_only]
-source = "52e57e43dc4e"
-text = "the host's own loading cannot be seen from outside (C04-claude and C04-codex start the hook from each host's wiring file and observe it; C03 reads the skills; H04 (--with-ai) sees whether Claude Code really calls the guard)"
+source = "b7612c074241"
+text = "what the host loads internally cannot be checked from outside (C04-claude and C04-codex inspect that the hooks run, C03 the format of the skills, and H04 (--with-ai) whether Claude Code calls the guard)"
 
 [doctor.c02.untracked]
-source = "40a1e60ff69f"
-text = "symlinks are not tracked (they do not resolve in a clone): {links}"
+source = "831c9824f7a8"
+text = "git does not track these symlinks (they do not exist in a clone): {links}. git add them once the symlinks are right"
 
 [doctor.c02.harness_links]
-source = "418d792b7eda"
-text = "make `.claude/skills` and `.agents/skills` symlinks to src/agents_harness/skills/, and `.codex/hooks.json` a symlink to `.agents/hooks.json` (`.codex` is a real directory)"
+source = "2d9e264fc2e3"
+text = "make `.claude/skills` and `.agents/skills` symlinks to src/agents_harness/skills/, and `.codex/hooks.json` a symlink to `.agents/hooks.json` (`.codex` is an ordinary directory)"
 
 [doctor.c02.ledger_unreadable]
-source = "5f59dba2d478"
-text = "cannot read the delivery list (harness-delivery.toml) (the harness package is broken)"
+source = "dc0fbaf46edb"
+text = "the list of files to distribute (harness-delivery.toml) cannot be read (the harness package is broken; change to another version with harness sync --to, or report it to the repository of the harness)"
 
 [doctor.c02.make_links]
-source = "2d260b149458"
-text = "make {links} symlinks as in the delivery list (harness sync)"
+source = "9d80a2ecc9e7"
+text = "run harness sync to make {links} symlinks as the list of files to distribute says"
 
 [doctor.c03.no_skills]
-source = "e8debd370bb8"
-text = "there is no SKILL.md in .agents/skills/ (a clone in the package form receives them with harness sync)"
+source = "fa31a09400e1"
+text = "there is no SKILL.md in .agents/skills/. In a repository that uses the harness, run harness sync; in the repository of the harness, check the symlink .agents/skills"
 
 [doctor.c03.fix]
-source = "339fe5149f6d"
-text = "fix the frontmatter findings shown in stdout of the evidence"
+source = "36e8fbc2fa5c"
+text = "fix the problems in the frontmatter of SKILL.md (C03 of `harness doctor -v` shows the first one; evidence.stdout of C03 in `harness doctor --json` has all of them)"
 
 [doctor.c24.removed]
 source = "fae52123a8a3"
@@ -2815,165 +2815,165 @@ source = "5e5da42c358b"
 text = "the file cannot be read ({error})"
 
 [doctor.hook.no_program]
-source = "c5ea8b0d3148"
-text = "there is no executable that starts the hooks"
+source = "67201a136920"
+text = "there is no executable that runs the hooks"
 
 [doctor.c04.unreadable]
-source = "f0fcc2481aad"
-text = "cannot read the wiring JSON"
+source = "e16bbfe1dfca"
+text = "{file} cannot be read as JSON; fix the JSON. If the file is absent, run harness sync in a repository that uses the harness"
 
 [doctor.c04.no_wiring]
-source = "81e5c2e6ad36"
-text = "there is no PreToolUse wiring"
+source = "5f553db974df"
+text = "{file} has no PreToolUse hook. In a repository that uses the harness, run harness sync; in the repository of the harness, write a hook in {file} that calls hook guard of bootstrap"
 
 [doctor.c04.fix]
-source = "1e5370ac2529"
-text = "fix the PreToolUse matcher and the command it calls (the command calls bootstrap by path)"
+source = "a562c0493a81"
+text = "fix the PreToolUse matcher and command in {file} (the command calls bootstrap by path; `harness doctor -v` shows the conditions that are not met)"
 
 [doctor.c04.not_denied]
-source = "cf71325ec7d7"
-text = "the wired guard does not deny `git add -A` (decision: {decision})"
+source = "77c731857b9b"
+text = "the guard set up in {file} does not deny `git add -A` (decision: {decision}). Fix the PreToolUse command so that it calls hook guard of bootstrap"
 
 [doctor.c04.previous_allow]
-source = "9b9b9e883630"
-one = "{count} rule in permissions.allow of {file} names the path of the bootstrap of the previous version (previousPathAllow in the evidence). The harness no longer delivers anything at that path, and the rule would pass a file placed there later without confirmation, so remove it by hand"
-other = "{count} rules in permissions.allow of {file} name the path of the bootstrap of the previous version (previousPathAllow in the evidence). The harness no longer delivers anything at that path, and the rules would pass a file placed there later without confirmation, so remove them by hand"
+source = "4c9fe505a681"
+one = "{count} rule in permissions.allow of {file} names the path of the bootstrap of a previous version (listed in previousPathAllow of the evidence of --json). The harness no longer distributes a file there, so a file placed there later would run without confirmation. Delete the rule by hand"
+other = "{count} rules in permissions.allow of {file} name the path of the bootstrap of a previous version (listed in previousPathAllow of the evidence of --json). The harness no longer distributes a file there, so a file placed there later would run without confirmation. Delete the rules by hand"
 
 [doctor.c05.fix]
-source = "792040b50d5b"
-text = "the generic rules of the guard do not decide as expected"
+source = "b31d10b34c60"
+text = "the common rules of the guard do not decide as expected. Find the commands that differ with `harness doctor -v` and review [guard] in .config/agent-harness.toml. If the settings are not the cause, it is a fault of the harness: report it to the repository of the harness"
 
 [doctor.config_section]
 source = "f6f926e1ae49"
 text = "[{section}] of {path}"
 
 [doctor.c06.empty]
-source = "6896b0bd5f40"
-text = "the config is empty, so the rules for limits and publishing do not apply (not set)"
+source = "5b5dfb5e2cdf"
+text = "nothing is written in [guard], so the rules on limits and publishing do not apply"
 
 [doctor.c06.write]
-source = "17256aaf6d44"
-text = "writing paid or irreversible commands and limit flags in [guard] of {path} makes this item work"
+source = "5b1c268bf620"
+text = "write the commands that cost money (such as calls to AI), the commands that cannot be undone, and the flags that limit counts in [guard] of {path}; then this item is inspected"
 
 [doctor.c06.unreadable_patterns]
-source = "cc8ad0792a32"
-text = "{keys} in [guard] has a form that the Rust regex cannot read (lookbehind, lookahead, backreference). Rules in an unreadable form do not apply (they do not stop anything), so rewrite them in a readable form"
+source = "184f9bd15d13"
+text = "Rust's regex cannot read {keys} in [guard] (lookbehind, lookahead or backreference). A rule that cannot be read does not apply (it stops no command), so rewrite it"
 
 [doctor.c06.filled]
-source = "263f0812d922"
-text = "filled: {keys}"
+source = "ce220644961c"
+text = "written keys: {keys}"
 
 [doctor.c06.write_irreversible]
-source = "0305aa3076b5"
-text = "writing [guard] irreversible_scripts in {path} also checks the behavior (ask in Claude, deny in Codex)"
+source = "44a44d1a8aa1"
+text = "write [guard] irreversible_scripts in {path}; then invocation (ask in Claude, deny in Codex) is checked too"
 
 [doctor.c06.not_asked]
-source = "0439cbf264d4"
-text = "irreversible scripts are not ask in Claude and deny in Codex"
+source = "ab74e4163227"
+text = "scripts that cannot be undone are not ask in Claude and deny in Codex. Find them with `harness doctor -v` and fix how they are written in [guard] irreversible_scripts of .config/agent-harness.toml"
 
 [doctor.c08.wired_in]
 source = "94357bea8d5a"
 text = "PostToolUse in .claude/settings.json"
 
 [doctor.c08.empty]
-source = "41b1fd3a9b0b"
-text = "FORMAT_COMMAND or FORMAT_EXTENSIONS is empty, so nothing is formatted (not set)"
+source = "36813b3671ad"
+text = "command or extensions of [advisory.format] is empty, so nothing is formatted (not set)"
 
 [doctor.c08.write]
-source = "4b0a98170859"
-text = "writing command and extensions in [advisory.format] of {path} makes this item work"
+source = "ddb7b8b3b53e"
+text = "write command and extensions in [advisory.format] of {path}; then this item is inspected"
 
 [doctor.c08.not_run]
-source = "c278564605d3"
-text = "doctor does not start the formatter of this clone because it would rewrite real files (C09 confirms the path by which the hook calls the format command from PostToolUse, in a temporary repository with a recording tool in place of the formatter: evidence.formatInvoked)"
+source = "fdd90275da89"
+text = "the formatter of this clone rewrites real files, so doctor does not run it (C09 checks in a temporary repository that the PostToolUse hook calls the format command, with a tool that records its arguments in place of the formatter; the result is evidence.formatInvoked)"
 
 [doctor.c08.missing]
-source = "66ce31570cc5"
-text = "the first word of FORMAT_COMMAND does not exist (install the dependency)"
+source = "e0e03a62385e"
+text = "the program of the first word of command in [advisory.format] does not exist. Install the dependencies, or fix command"
 
 [doctor.c08.tool_missing]
-source = "371c2e65be33"
-text = "the formatter {tool} behind mise exec is neither declared in mise nor on PATH (fix the spelling, or declare it in [tools] of mise)"
+source = "aa344631afdf"
+text = "the formatter {tool} started through mise exec is neither declared in mise nor on PATH. Fix the spelling in command, or declare it in [tools] of mise"
 
 [doctor.c08.probe_failed]
-source = "666b0ad6346c"
-text = "could not look for the formatter through mise, so whether it exists is not checked ({why})"
+source = "d76870ab6f99"
+text = "mise could not look for the formatter, so whether it exists is not checked ({why})"
 
 [doctor.c08.declared_missing]
-source = "769783ea8da1"
-text = "the declared tool {declared} is not installed (install it with mise install)"
+source = "ad9b259bf5c4"
+text = "the tool {declared} declared in mise is not installed. Run mise install"
 
 [doctor.c08.declared_unclear]
-source = "5392c4bb8ebb"
-text = "the declared tool {declared} is not installed, so why {tool} is missing cannot be told (if {tool} is the executable of that tool, install it with mise install; if not, fix the spelling)"
+source = "26621abac261"
+text = "the tool {declared} declared in mise is not installed, so the cause of the missing {tool} cannot be told. If {tool} is the executable of that tool, run mise install; otherwise fix the spelling in command"
 
 [doctor.c08.not_on_path]
-source = "d895c07d57c2"
-text = "the first word of FORMAT_COMMAND, {tool}, is not on PATH. doctor cannot tell whether it is not installed or misspelled. If {tool} is the executable of a tool, install that tool (declare it in [tools] of mise and run mise install). If it is a misspelling, fix the spelling of command"
+source = "f7e0063fcd3f"
+text = "{tool}, the first word of command in [advisory.format], is not on PATH. Whether it is not installed or misspelled cannot be told. If {tool} is the executable of a tool, declare the tool in [tools] of mise and run mise install. If it is misspelled, fix command"
 
 [doctor.c08.no_mise]
-source = "fb6b9e9cbbc0"
-text = "mise is not found, so the formatter behind mise exec is not checked (C31 checks the install of mise)"
+source = "e5b527c0d3cb"
+text = "mise is not found, so the formatter started through mise exec is not checked (C31 inspects the install of mise)"
 
 [doctor.c08.fix_wiring]
-source = "2cb379a80ca8"
-text = "wire hook post-format in PostToolUse (harness sync)"
+source = "624b9ca32fff"
+text = "set up the hook post-format in PostToolUse of .claude/settings.json (in a repository that uses the harness, run harness sync)"
 
 [doctor.c08.unreadable]
-source = "6c5ddc1290c9"
-text = "{path} cannot be read (fix the JSON; if it is absent, place it with harness sync)"
+source = "68466dc05acc"
+text = "{path} cannot be read; fix the JSON. If the file is absent, run harness sync in a repository that uses the harness"
 
 [doctor.c09.mixed]
-source = "d6fd8e1037ae"
-text = "the ledger is mixed between sessions"
+source = "66222105483c"
+text = "a record of edits holds edits of another session (a fault of the harness). Upgrade with harness sync --to. If it happens with the latest version too, report it to the repository of the harness with the evidence of C09 in `harness doctor --json`"
 
 [doctor.c10.not_own]
-source = "3b7d83523f30"
-text = "Stop does not target only the edits of the session"
+source = "c5dfc34aad31"
+text = "the check at the end of a session (Stop) is not limited to the files the session edited, or runs again the second time (a fault of the harness). Upgrade with harness sync --to. If it happens with the latest version too, report it to the repository of the harness with the evidence of C10 in `harness doctor --json`"
 
 [doctor.c11.unreadable]
-source = "407424bab8b1"
-text = "cannot read .claude/settings.json (fix the JSON form)"
+source = "36b477e26924"
+text = ".claude/settings.json cannot be read; fix the JSON"
 
 [doctor.c11.fix_wiring_sync]
-source = "b70eab9791fe"
-text = "fix the SessionStart / UserPromptSubmit wiring (harness sync)"
+source = "bf602774bd93"
+text = "fix the SessionStart and UserPromptSubmit hooks in .claude/settings.json (in a repository that uses the harness, run harness sync)"
 
 [doctor.c11.cases_not_delivered]
-source = "156c236b8fbc"
-text = "in the package form the session-title case table is not in the package and is not delivered (the checks of the harness repository run it)"
+source = "561e7555fc4d"
+text = "the case table of session-title is not in the package, so a repository that uses the harness does not have it (the tests of the repository of the harness run it)"
 
 [doctor.c11.fix_wiring]
-source = "8c15a4de87d5"
-text = "fix the SessionStart / UserPromptSubmit wiring"
+source = "bf602774bd93"
+text = "fix the SessionStart and UserPromptSubmit hooks in .claude/settings.json (in a repository that uses the harness, run harness sync)"
 
 [doctor.c11.not_notified]
-source = "5f2b03393fad"
-text = "SessionStart does not report the dirt in a temporary dirty clone"
+source = "d3f665a05637"
+text = "in a temporary repository with uncommitted changes, the notice at the start of a session does not report the file. Check that the SessionStart hook in .claude/settings.json calls hook session-start. If it does, it is a fault of the harness: report it to the repository of the harness"
 
 [doctor.c12.chain]
-source = "bde130653ef6"
-text = "{steps}. To keep the other hooks, chain them by starting {entry} check hook from pre-commit (in a clone that uses a provider, from the configuration of that tool)"
+source = "d7b1623b605d"
+text = "{steps}. To keep the other hooks, run {entry} check hook from pre-commit (in a clone that uses a tool to manage hooks, from the configuration of that tool)"
 
 [doctor.c12.git_hooks]
-source = "0aa6220b7872"
-text = "{entry} git-hooks (points core.hooksPath of this clone to {dir})"
+source = "fbac2c01b490"
+text = "run {entry} git-hooks (it sets core.hooksPath of this clone to {dir})"
 
 [doctor.c12.no_hook]
-source = "a697ec49aa2c"
-text = "the checks before commit are not running ({hook} does not exist). To point it: {hint}"
+source = "eb9bed0c08ae"
+text = "no check runs before a commit ({hook} does not exist). {hint}"
 
 [doctor.c12.not_executable]
-source = "48d01dc08851"
-text = "{hook} has no execute permission (git skips it, so the checks do not run): chmod +x {hook}"
+source = "a30fa2a8c29b"
+text = "{hook} is not executable, so git does not run it and no check runs. Run chmod +x {hook}"
 
 [doctor.c12.not_calling]
-source = "887b9dd4a9ef"
-text = "{hook} exists but does not call bootstrap (this hook does not run the steps)"
+source = "699a42c57654"
+text = "{hook} does not call bootstrap, so the steps do not run. Add a line to {hook} that runs `{entry} check hook`"
 
 [doctor.c12.not_calling_provider]
-source = "5e063f73287c"
-text = "{hook} exists but calls neither bootstrap nor {provider} (this hook does not run the steps)"
+source = "bcb91f288eed"
+text = "{hook} calls neither bootstrap nor {provider}, so the steps do not run. Add `{entry} check hook` to the configuration of {provider}, or add the same line to {hook}"
 
 [doctor.pre_commit_disabled]
 source = "9804244e9d3c"
@@ -2988,27 +2988,27 @@ source = "18db989cea9b"
 text = "harness check hook (pre-commit in a derived repository)"
 
 [doctor.c12.no_pre_commit_note]
-source = "a82ea0212a50"
-text = "there is no pre-commit in the location that core.hooksPath points to"
+source = "25f4750dc2c7"
+text = "there is no pre-commit in the directory of core.hooksPath"
 
 [doctor.c12.no_pre_commit]
-source = "57e62bca3218"
-text = "there is no pre-commit in the location of core.hooksPath ({hooks_path}) ({effective}). git lets commits through without starting a hook. To point it again: {hint}"
+source = "2fd0d8a80db2"
+text = "there is no pre-commit in the directory of core.hooksPath ({hooks_path}) ({effective}). git commits without running a hook. {hint}"
 
 [doctor.c12.wiring_only_note]
-source = "97422f34918e"
-text = "the hook starts pre-commit, but [git.pre_commit] steps is empty. Only the fixed stages held by the runner run"
+source = "2a19f24ac4de"
+text = "the hook starts pre-commit, but [git.pre_commit] steps is empty, so only the fixed steps of harness check run"
 
 [doctor.c12.harness_note]
-source = "180f5b381717"
-text = "[git.pre_commit] steps is empty. The hook starts the self-checks of the harness"
+source = "5cab2c372e4a"
+text = "[git.pre_commit] steps is empty. The hook starts the checks of the harness itself"
 
 [doctor.c12.harness_unplanned]
-source = "c341fb7a7268"
-text = "harness check --harness cannot build a plan (the harness stages are broken)"
+source = "adc7ba10281a"
+text = "harness check --harness cannot build a plan. Run `harness check --harness --plan --json` and read the error"
 
 [doctor.c12.tracked_note]
-source = "b6cb7217e818"
+source = "5d73a2f62723"
 text = "there is a tracked hook, but no pre-commit that git starts"
 
 [doctor.steps_empty]
@@ -3016,28 +3016,28 @@ source = "74e84d75401e"
 text = "[git.pre_commit] steps is empty (not set)"
 
 [doctor.c12.write_steps]
-source = "a9fe42437c9c"
-text = "listing checks in [git.pre_commit] steps of {path} makes this item work"
+source = "48a2cde85546"
+text = "write checks in [git.pre_commit] steps of {path}; then this item is inspected"
 
 [doctor.c12.unplanned]
-source = "1e81e1721dc6"
-text = "harness check cannot build a plan (fix the form of the steps)"
+source = "bf987b2af6dd"
+text = "harness check cannot build a plan. Run `harness check all --plan --json`, read the error, and fix [git.pre_commit] steps in .config/agent-harness.toml"
 
 [doctor.c13.harness_tail]
-source = "6ba4120f2fb3"
-text = "the checks of the harness itself are run by harness check --harness, so even when it is empty, it is not the case that nothing runs before commit"
+source = "3f37cba09236"
+text = "harness check --harness runs the checks of the harness itself, so checks run before a commit even when it is empty"
 
 [doctor.c13.derived_tail]
-source = "5b7eb737857b"
-text = "while it is empty, not a single check of this repository runs before commit"
+source = "a94f29dc84bd"
+text = "While it is empty, no check of this repository runs before a commit"
 
 [doctor.c13.fill_steps]
-source = "d39d12ddf936"
-text = "filling [git.pre_commit] steps of {path} makes this item work. steps is the place to write the checks of the repository itself; {tail}"
+source = "d8aa70127bf7"
+text = "write the checks of this repository in [git.pre_commit] steps of {path}; then this item is inspected. {tail}"
 
 [doctor.c13.missing]
-source = "dcabf4268571"
-text = "configured steps are not in the plan: {steps}"
+source = "2e26f8aa02a7"
+text = "these steps written in {path} are not in the plan: {steps}. Read the output of `harness check all --plan --json` and fix how the steps are written"
 
 [doctor.c30.disabled]
 source = "86fccc80c71b"
@@ -3065,7 +3065,7 @@ one = "starting the checks before commit in a temporary repository left no recor
 other = "starting the checks before commit in a temporary repository left no record of durations (exit code {code}, {count} lines recorded): {output}"
 
 [doctor.c_tools.undeclared]
-source = "cc06b071bc49"
+source = "43dd80bb230b"
 text = "tools in the table are not declared in {path}: {tools}"
 
 [doctor.c32.unknown_skip]
@@ -3117,24 +3117,24 @@ source = "5c86ecb39701"
 text = "the language of the delivered documents, {delivered}, differs from the configured language {repository} (run harness sync to deliver them again)"
 
 [doctor.c07.absent_seed]
-source = "297ee1b681a4"
-text = "the repository-specific guard case table ({path}) is {placer} (not in this clone). To fix the repository-specific blocking rules, place it{hint}"
+source = "94b29e92e930"
+text = "the case table of the guard for this repository ({path}) is {placer} (not in this clone). To test the rules that stop commands in this repository, place the file{hint}"
 
 [doctor.c07.failing]
-source = "276142da7c34"
-text = "the repository-specific guard case table fails ({head}){detail}. See everything with {bootstrap} guard-cases"
+source = "08cb0442c2cd"
+text = "the case table of the guard for this repository fails ({head}){detail}. Run {bootstrap} guard-cases and fix the failing cases"
 
 [doctor.c07.reason]
 source = "11f9f4b2ccf1"
 text = " ({note})"
 
 [doctor.c07.none_ran]
-source = "d883f05bd2d7"
-text = "not a single repository-specific case ran{reason}. Set guard.name in {config} and write repository-specific cases in the config table of {cases} to run them"
+source = "f3e60bf65500"
+text = "no case of this repository ran{reason}. Write [guard] name in {config} and write cases in the config table of {cases}"
 
 [doctor.c07.no_cases]
-source = "91a7b563b07a"
-text = "the case table ({file}) does not exist"
+source = "7d0903f9bf7f"
+text = "the file of the case table ({file}) does not exist. Restore it with git"
 
 [adr_next.cannot_write]
 source = "0f4730287c47"
@@ -7538,24 +7538,24 @@ source = "51b89439a18e"
 text = "cannot start codex ({message})"
 
 [doctor.c04.cascade_installed]
-source = "3f57c2a5ebc4"
-text = "the installed cell is fail, so the guard was not started to check"
+source = "80b2b62872e9"
+text = "installed is fail, so the guard was not run"
 
 [doctor.c04.cascade_wiring]
-source = "cd9ef03884ed"
-text = "the configured cell is fail, so the installed and invocation cells are not checked"
+source = "822bb7249d3e"
+text = "configured is fail, so installed and invocation are not checked"
 
 [doctor.c07.cascade_no_cases]
-source = "94011f8e5600"
-text = "there is no decision table and the configured cell is fail, so it is not checked"
+source = "710feed38af9"
+text = "there is no case table and configured is fail, so this is not checked"
 
 [doctor.c11.cascade_unreadable]
-source = "c7369b51efe1"
-text = "the configured cell is fail (.claude/settings.json cannot be read), so it is not checked"
+source = "72dafc0501ac"
+text = "configured is fail (.claude/settings.json cannot be read), so this is not checked"
 
 [doctor.c12.cascade_hook]
-source = "e1e1e5f3d8ff"
-text = "the installed cell is fail (there is a problem with the hook that git starts), so the invocation is not checked"
+source = "cd2fd58aa967"
+text = "installed is fail (the hook that git starts has a problem), so invocation is not checked"
 
 [doctor.c23.place_adr]
 source = "d1f197c34d6b"
@@ -8132,43 +8132,43 @@ source = "e0deff95c17d"
 text = "nothing is checked in this aspect (always pass)"
 
 [doctor.c13.cond.empty]
-source = "b878df07c0e3"
-text = "no step is declared (this repository's own checks have not been written yet)"
+source = "736473af6125"
+text = "no step is written (this repository has no check of its own yet)"
 
 [doctor.c13.cond.steps_declared]
-source = "3a6d7ca5a52f"
-text = "at least one table step is declared in [git.pre_commit] steps"
+source = "284021fa46de"
+text = "[git.pre_commit] steps has at least one step written as a table"
 
 [doctor.c13.cond.plan_built]
-source = "2a6ec79bd51b"
-text = "`check all --plan --json` builds a plan (what is staged does not narrow it)"
+source = "653b1b93ea67"
+text = "`check all --plan --json` builds a plan (what is staged does not narrow the steps)"
 
 [doctor.c13.cond.step_in_plan]
-source = "ed49bbff3e1b"
+source = "51eeaa883cd3"
 text = "step {step} is in a lane of the plan"
 
 [doctor.c08.cond.unreadable]
-source = "775db9b6ffed"
-text = "{path} cannot be read, so the wiring is not checked"
+source = "d33746b779a1"
+text = "{path} cannot be read, so the hook settings are not checked"
 
 [doctor.c08.cond.declared_not_installed]
-source = "864af2be2759"
-text = "the declared tool {names} is not installed"
+source = "34bbb759ec66"
+text = "the tool {names} declared in mise is not installed"
 
 [doctor.c08.cond.declared_unclear]
-source = "c35ab5eb3543"
-text = "the declared tool {names} is not installed, so why the formatter is missing cannot be told"
+source = "406361162b3a"
+text = "the tool {names} declared in mise is not installed, so the cause of the missing formatter cannot be told"
 
 [doctor.c08.cond.not_on_path]
-source = "4c6161b3c500"
-text = "it is on neither PATH nor the declaration of mise (whether it is not installed or misspelled cannot be told)"
+source = "49b030fbf1e9"
+text = "it is neither on PATH nor declared in mise (whether it is not installed or misspelled cannot be told)"
 
 [doctor.c08.cond.no_mise]
-source = "c264a6521392"
-text = "mise is not found, so the formatter behind mise exec cannot be checked"
+source = "eb169c34bdfd"
+text = "mise is not found, so the formatter started through mise exec cannot be checked"
 
 [doctor.c08.cond.probe_failed]
-source = "78cabd4faf61"
+source = "106b146b0f2b"
 text = "mise could not look for the formatter ({why})"
 
 [doctor.c08.cond.format_configured]
@@ -8180,60 +8180,60 @@ source = "0b0f285e2662"
 text = "{path} can be read"
 
 [doctor.c08.cond.wired]
-source = "2ee7d4fa66a3"
-text = "hook post-format is wired in PostToolUse"
+source = "1699d30a09d9"
+text = "the hook post-format is set up in PostToolUse"
 
 [doctor.c08.cond.formatter]
-source = "7798e21d412a"
-text = "the formatter at the head of command exists"
+source = "662b819cf875"
+text = "the formatter of the first word of command exists"
 
 [doctor.c08.cond.started]
-source = "0740103e894d"
-text = "the formatter is started to check it"
+source = "483e6192b71a"
+text = "running the formatter succeeds"
 
 [doctor.c11.cond.settings_readable]
 source = "510bf741fe0e"
 text = ".claude/settings.json can be read"
 
 [doctor.c11.cond.wired]
-source = "07498e8b266d"
-text = "hook {hook} is wired in {event}"
+source = "a1b47781dec4"
+text = "the hook {hook} is set up in {event}"
 
 [doctor.c11.cond.exists]
-source = "12119b680754"
-text = "the executable that holds the body of hook {hook} exists"
+source = "95c60cac2934"
+text = "the program that runs the hook {hook} exists"
 
 [doctor.c11.cond.notified]
-source = "676b2220dd9f"
+source = "b829c02a647b"
 text = "in a temporary repository with an untracked file, the output of session-start names the file"
 
 [doctor.c12.cond.not_set_up]
-source = "e0be914cac1e"
+source = "95b354090ef7"
 text = "steps is empty and there is no hook anywhere (the checks before commit are not used yet)"
 
 [doctor.c12.cond.no_hook]
 source = "ce82806d2caa"
-text = "there is no pre-commit that git launches, so it is not checked"
+text = "there is no pre-commit that git starts, so this is not checked"
 
 [doctor.c12.cond.hook_exists]
-source = "57a5f4f65053"
-text = "the pre-commit that git launches (the one in the place core.hooksPath names, if it is set) exists"
+source = "b47e72f8fa69"
+text = "the pre-commit that git starts exists (the one in the directory core.hooksPath names, if it is set)"
 
 [doctor.c12.cond.hook_executable]
-source = "3642725ff403"
+source = "55a3b3cd9879"
 text = "pre-commit is executable"
 
 [doctor.c12.cond.hook_runs]
-source = "7285c55e1c22"
-text = "the body of pre-commit launches the checks (it calls bootstrap, and the provider's tool in a clone that uses one; a body that cannot be read is not counted as not calling)"
+source = "59bb18bc7a20"
+text = "the body of pre-commit starts the checks (it calls bootstrap; in a clone that uses a tool to manage hooks, calling that tool also counts; a body that cannot be read is not counted as not calling)"
 
 [doctor.c12.cond.plan_built]
-source = "c87c0b9505e2"
-text = "the plan of the checks the hook runs can be built (with steps, `check all --plan --json` builds a plan with exit code 0; with empty steps and a hook that launches the self-check, `check --harness --plan --json` builds a plan; otherwise only the fixed stages of the runner run, and there is nothing to check)"
+source = "39400bf649a3"
+text = "the plan of the checks the hook runs can be built (by `check all --plan --json` when there are steps; by `check --harness --plan --json` when steps is empty and the hook starts the checks of the harness itself; otherwise only the fixed steps of harness check run and there is nothing to check)"
 
 [doctor.c12.cond.wiring_only]
-source = "5f50209f557f"
-text = "the hook launches no checks, and only the fixed stages of the runner run"
+source = "0a3139784271"
+text = "the hook does not start the checks of the harness itself; only the fixed steps of harness check run"
 
 [doctor.c30.cond.installed_same]
 source = "747a4763ba81"
@@ -8304,7 +8304,7 @@ source = "80d76b85413d"
 text = "the probe of another linter did not end within the limit, so this is not checked"
 
 [doctor.c_tools.cond.declared]
-source = "ab55a83d2053"
+source = "b6ab0b17451d"
 text = "the tool {tool} of the table is declared in {path}"
 
 [doctor.c_tools.cond.launchable]
@@ -8465,48 +8465,48 @@ source = "26ab6c5dab7a"
 text = "the pinned version cannot be launched, so it is not checked"
 
 [doctor.c09.cond.launchable]
-source = "a134ffad10af"
-text = "the executable that launches the hooks exists (in the harness repository, the executable running the doctor; in a derived repository, the executable of the pinned version)"
+source = "39d1abe8ecb8"
+text = "there is an executable that can run the hooks (in the repository of the harness, the one running doctor; in a repository that uses the harness, the one of the pinned version)"
 
 [doctor.c09.cond.ledgers_exist]
-source = "f7246ee8fcc5"
-text = "when two sessions edit in a temporary repository, a ledger file is made for each session"
+source = "bb6d543e1946"
+text = "when two sessions edit in a temporary repository, a record file of the edits is made for each session"
 
 [doctor.c09.cond.ledgers_separate]
-source = "2314d7d42784"
-text = "each ledger holds only the edits of its own session (the edits of another session do not mix in)"
+source = "d8a06539a532"
+text = "each record holds only the edits of its own session (no edit of another session)"
 
 [doctor.c10.cond.own_edits_only]
-source = "b53e5aa66def"
-text = "the paths given to the check at the end of a session (Stop) are only the edits of that session"
+source = "65c8f242727a"
+text = "the paths given to the check at the end of a session (Stop) are only the files that session edited"
 
 [doctor.c10.cond.second_skipped]
-source = "93de6601e423"
-text = "a second Stop launched right after does nothing"
+source = "812c3649b813"
+text = "a second Stop run right after does nothing"
 
 [doctor.c07.cond.harness_cases]
-source = "f725a73908af"
-text = "the file of the decision table ({file}) exists"
+source = "028f707cdb6c"
+text = "the file of the case table ({file}) exists"
 
 [doctor.c07.cond.harness_run]
-source = "a3e358602c58"
-text = "the decision table is launched to check it (the stages of check --harness run it; the doctor does not launch it)"
+source = "63e514490a4a"
+text = "the case table passes"
 
 [doctor.c07.cond.package_cases]
-source = "ff89e26754fb"
-text = "the specific decision table {path} exists"
+source = "10b3b3719f97"
+text = "the case table of this repository, {path}, exists"
 
 [doctor.c07.cond.guard_cases]
-source = "8669c5ce29c3"
-text = "guard-cases of the delivered bootstrap ends with exit code 0 and its first line is in the form `N config + M owner cases, K failures`"
+source = "40835a76ce2c"
+text = "guard-cases of the distributed bootstrap ends with exit code 0, and the first line of its output has the form `N config + M owner cases, K failures`"
 
 [doctor.c07.cond.cases_ran]
-source = "be0d75d7fb57"
-text = "at least one specific case ran (the config cases and the owner cases together)"
+source = "652725c139ae"
+text = "at least one case of this repository runs (the config cases and the owner cases together)"
 
 [doctor.c07.cond.none_ran]
-source = "3aac907a7dcb"
-text = "no specific case ran{reason}"
+source = "97df24e818cf"
+text = "no case of this repository ran{reason}"
 
 [doctor.c21.cond.no_index]
 source = "2187e2d18311"

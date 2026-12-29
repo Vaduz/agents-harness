@@ -72,14 +72,14 @@ fn c01_invocation_is_the_record_of_the_host() {
         "読み込みの記録がまだ無い",
     );
     let old = "1\tCLAUDE.md\tsession_start\t\n2\tAGENTS.md\tinclude\tCLAUDE.md\n";
-    not_checked(&c01_rows("doctor-c01-stale", WIRED, Some(old)), "最後に変える前");
+    not_checked(&c01_rows("doctor-c01-stale", WIRED, Some(old)), "最後に変更する前");
     not_checked(
         &c01_rows("doctor-c01-unwired", "{}\n", Some(loaded)),
-        "配線されていない",
+        "設定されていない",
     );
     let scratch = Scratch::new("doctor-c01-direct");
     let rows = doctor(&git_tree(&scratch, &[("AGENTS.md", "# 目次\n")]));
-    not_checked(&rows, "直に読む");
+    not_checked(&rows, "直接読む");
     // The import in a code span is not an import: installed fails and the record is not read (a chain). It is the failing
     // example of the installed cell; the line at the start is the passing one.
     let scratch = Scratch::new("doctor-c01-span");
