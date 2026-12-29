@@ -39,10 +39,12 @@ pub(super) fn path_row(target: &str, binary: &Path, places: &[PathBuf]) -> Row {
         Ok(bytes) => {
             let found = embedded_paths(&bytes, places);
             if found.is_empty() {
-                Row::pass(format!("埋め込みパス: {target}（build の置き場のパスを持たない）"))
+                Row::pass(format!(
+                    "埋め込みパス: {target}（ビルドしたディレクトリのパスを含まない）"
+                ))
             } else {
                 Row::fail(format!(
-                    "埋め込みパス: {target}（{} を持つ。置き場が違うと同じバイト列にならない）",
+                    "埋め込みパス: {target}（{} を含む。ディレクトリが違うと同じバイト列にならない）",
                     found.join("・")
                 ))
             }
@@ -86,15 +88,15 @@ pub(super) fn glibc_row(target: &str, binary: &Path) -> Option<Row> {
     Some(match fs::read(binary) {
         Ok(bytes) => match highest_glibc(&bytes) {
             Some(found) if found <= GLIBC_VERSION => Row::pass(format!(
-                "glibc: {target}（要る GLIBC は {}.{} まで。固定は {major}.{minor}）",
+                "glibc: {target}（必要な GLIBC は {}.{} まで。固定は {major}.{minor}）",
                 found.0, found.1
             )),
             Some(found) => Row::fail(format!(
-                "glibc: {target}（GLIBC_{}.{} を要る。固定した {major}.{minor} より新しく、古い glibc のマシンで起動しない）",
+                "glibc: {target}（GLIBC_{}.{} が必要。固定した {major}.{minor} より新しく、古い glibc のマシンで起動しない）",
                 found.0, found.1
             )),
             None => Row::fail(format!(
-                "glibc: {target}（GLIBC の版の文字列を 1 つも読めない。動的リンクの実行ファイルでない）"
+                "glibc: {target}（GLIBC のバージョンの文字列を 1 つも読めない。動的リンクの実行ファイルでない）"
             )),
         },
         Err(err) => Row::fail(format!("glibc: {target}（{} を読めない: {err}）", binary.display())),
@@ -208,24 +210,24 @@ pub(super) fn allocator_row(target: &str, binary: &Path) -> Option<Row> {
                     Dynsym::NotElf | Dynsym::Present { defined: false } => {}
                     Dynsym::Present { defined: true } => {
                         return Some(Row::fail(format!(
-                            "malloc: {target}（`{symbol}` を実行ファイルが定義している。自前の malloc を持つ形で、動かすマシンの libc の malloc を使わない）"
+                            "malloc: {target}（`{symbol}` を実行ファイルが定義している。自前の malloc を含み、実行するマシンの libc の malloc を使わない）"
                         )));
                     }
                     Dynsym::Absent => missing.push(format!("`.dynsym` の `{symbol}`")),
                     Dynsym::Unreadable(why) => {
                         return Some(Row::fail(format!(
-                            "malloc: {target}（{why}。`{symbol}` が読み込みか定義かを読めない）"
+                            "malloc: {target}（{why}。`{symbol}` がインポートか定義かを読めない）"
                         )));
                     }
                 }
             }
             if missing.is_empty() {
                 Row::pass(format!(
-                    "malloc: {target}（{library} に link し、{symbol} を読み込む。動かすマシンの libc の malloc を使う）"
+                    "malloc: {target}（{library} にリンクし、{symbol} をインポートする。実行するマシンの libc の malloc を使う）"
                 ))
             } else {
                 Row::fail(format!(
-                    "malloc: {target}（{} が無い。自前の libc と malloc を持つ形で、動かすマシンの libc の malloc を使わない）",
+                    "malloc: {target}（{} が無い。自前の libc と malloc を含み、実行するマシンの libc の malloc を使わない）",
                     missing.join("・")
                 ))
             }
@@ -249,14 +251,14 @@ pub(super) fn version_row(base: &Path, out: &Path, want: Option<&str>, selected:
     };
     if !selected.contains(&target) {
         return Row::pass(format!(
-            "バージョンの答え: 起動していない（このマシンの target {target} は {TARGET_FLAG} で外した）"
+            "バージョンの答え: 起動していない（このマシンの target {target} は {TARGET_FLAG} で除外した）"
         ));
     }
     let asset = asset_name(target);
     let scratch = base.join(format!(".check-{}", std::process::id()));
     let _ = fs::remove_dir_all(&scratch);
     let answered = fs::create_dir_all(&scratch)
-        .map_err(|err| format!("展開の置き場を作れない: {err}"))
+        .map_err(|err| format!("展開するディレクトリを作れない: {err}"))
         .and_then(|()| {
             let file = out.join(&asset).display().to_string();
             let dir = scratch.display().to_string();
@@ -271,7 +273,7 @@ pub(super) fn version_row(base: &Path, out: &Path, want: Option<&str>, selected:
     };
     match want {
         None => Row::pass(format!(
-            "バージョンの答え（{target}）: {answer}（{NO_TAG} なので名前と照らしていない）"
+            "バージョンの答え（{target}）: {answer}（{NO_TAG} なので名前と比較していない）"
         )),
         Some(want) if answer == format!("{PACKAGE} {want}") => {
             Row::pass(format!("バージョンの答え（{target}）: {answer}"))

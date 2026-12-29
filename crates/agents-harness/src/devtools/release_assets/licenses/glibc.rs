@@ -148,13 +148,13 @@ fn differences(recorded: &Recorded, start_source: &str, other_sources: &str) -> 
     }
     for (what, key, listed, measured) in [
         (
-            "アーカイブに入れる起動用の部品のソース（start-2.33.S と include するファイル）",
+            "アーカイブに入れる起動用のコンポーネントのソース（start-2.33.S と include するファイル）",
             "start_source",
             &recorded.start_source,
             start_source,
         ),
         (
-            "Linux の実行ファイルに link され得る、それ以外の glibc のソース",
+            "Linux の実行ファイルにリンクされる可能性がある、それ以外の glibc のソース",
             "other_sources",
             &recorded.other_sources,
             other_sources,
@@ -162,7 +162,7 @@ fn differences(recorded: &Recorded, start_source: &str, other_sources: &str) -> 
     ] {
         if listed != measured {
             out.push(format!(
-                "glibc: {what}が、{LIST_REL} の [glibc] の {key} と違う（測った値 {measured}。{STEPS}の手順で、入る部品とライセンスの文を確認する）"
+                "glibc: {what}が、{LIST_REL} の [glibc] の {key} と違う（測った値 {measured}。{STEPS}の手順で、入るコンポーネントとライセンスの文を確認する）"
             ));
         }
     }
@@ -224,7 +224,7 @@ pub(super) fn prepare(list: &List, env: &Tool) -> Result<(String, Vec<u8>), Vec<
         return Err(found);
     }
     let summary = format!(
-        "glibc の起動用の部品: 一覧の [glibc] と合う（ソースを入れる {} ファイル・ほかの link され得る {} ファイル）",
+        "glibc の起動用のコンポーネント: 一覧の [glibc] と合う（ソースを入れる {} ファイル・ほかにリンクされる可能性がある {} ファイル）",
         measured.closure.len(),
         measured.others.len()
     );

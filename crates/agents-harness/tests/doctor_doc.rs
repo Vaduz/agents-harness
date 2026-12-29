@@ -113,7 +113,7 @@ fn hand_written_lines_fail_and_write_generates_them_from_the_declarations() {
     expect_exit_with_stderr(&run(&root, &["--write"]), 0);
     assert_eq!(fs::read_to_string(root.join(DOC)).unwrap(), generated);
     let (out, _) = expect_exit_with_stderr(&run(&root, &["--write"]), 0);
-    assert!(out.contains("書き直す所は無い"), "{out}");
+    assert!(out.contains("書き直す箇所は無い"), "{out}");
 }
 
 #[test]
@@ -152,7 +152,7 @@ fn a_section_without_a_block_and_a_missing_document_fail() {
     let (_, err) = expect_exit_with_stderr(&run(&root, &[]), 1);
     assert!(err.contains("T01 の節に `- 設定:` の行が無い"), "{err}");
     let (_, err) = expect_exit_with_stderr(&run(&root, &["--write"]), 1);
-    assert!(err.contains("書く場所が無い"), "{err}");
+    assert!(err.contains("手動で追加する）"), "{err}");
     assert_eq!(fs::read_to_string(root.join(DOC)).unwrap(), bare);
 
     let other = Scratch::new("doctor-doc-nodoc");

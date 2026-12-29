@@ -32,57 +32,47 @@ use crate::{config, msg, pin};
 pub fn description() -> String {
     msg!(
         "release_assets.help",
-        "Release の資産を作る（{ref:docs/release.md#release-のアセットをビルドする}）。
+        "Release のアセット（Linux と macOS の tar.gz と sha256）をビルドして、target/release-assets/<tag>/ に作る。
 
     src/agents_harness/bin/bootstrap release-assets <tag>             tag の commit から作る
-    src/agents_harness/bin/bootstrap release-assets <名前> --no-tag   tag を打たずに HEAD から作る（確認用）
+    src/agents_harness/bin/bootstrap release-assets <名前> --no-tag   tag を作らずに HEAD から作る（確認用）
     src/agents_harness/bin/bootstrap release-assets <tag> --target <target>   指定した target だけ作る（複数回指定できる）
 
-tag を打って push した後、Release を作る前に回す（Organizer が手元で回す。GitHub Actions では回さない。{ref:docs/release.md#公開する}）。linux-gnu の x86_64・aarch64 と apple-darwin の aarch64（`--target` を付けたときは、指定した target だけ）を
-`mise exec -- cargo zigbuild --release --locked --target <target> --target-dir <clone>/target -p agents-harness` で build する。
-linux-gnu の target には glibc のバージョンを付ける（`x86_64-unknown-linux-gnu.<GLIBC_VERSION>`。zig がそのバージョンの glibc に対して link する。バージョンは GLIBC_VERSION が正本）。
-資産の名前と `--target` に渡す名前には付けない。
-build には `RUSTFLAGS` の代わりに `CARGO_ENCODED_RUSTFLAGS` を渡し、実行ファイルに build の置き場のパスが入らないようにする
-（cargo が取ってきた crate の置き場を `/cargo/registry/src` と `/cargo/git/checkouts` に書き換える。apple-darwin では zig に `-s` を渡す）。
+tag も Release も作らない。<名前> は - や . で始められず、/ を含められない。
 
-build した後、clone の target/release-assets/<tag>/ に次を書く（前の中身は消してから書く）。
+ビルドする内容:
+- target は x86_64-unknown-linux-gnu・aarch64-unknown-linux-gnu・aarch64-apple-darwin。
+- `mise exec -- cargo zigbuild --release --locked` でビルドする。
+- Linux の target は、コードの GLIBC_VERSION の glibc に対してリンクする。
+- RUSTFLAGS は使わない。実行ファイルにビルドしたマシンのパスが入らないように、CARGO_ENCODED_RUSTFLAGS を指定する。
 
-- harness-<target>.tar.gz — 直下に harness と、表示のファイル 3 つ（LICENSE・THIRD-PARTY-LICENSES.txt・RUST-STD-COPYRIGHT.html）。
-  aarch64-unknown-linux-gnu には、4 つ目の GLIBC-START-SOURCE.txt（実行ファイルに link する glibc の起動用の部品のソースと、変更して build し直す手順）も入れる
-  （ustar。所有者 0/0・harness は 0755 で表示は 0644・時刻は commit の committer の時刻）。
-  ustar を書き、`gzip -n -9` で縮める。同じ実行ファイル・表示・commit の時刻・gzip から同じバイト列になる。
-  名前に target が入るので、mise の github backend が OS と arch ごとに選ぶ。
-- harness-<target>.tar.gz.sha256 — sha256sum の形。Release には付けず、upload の後に GitHub の API の資産の digest と照らす。
+ビルドの前のチェック:
+- ワーキングツリーに変更が無い。
+- ローカルの tag の commit が HEAD と同じ。--no-tag ではチェックしない。
+- zig と cargo-zigbuild を `mise exec` で実行できる。
+- 第三者のライセンスの一覧（licenses.toml）が、依存する crate と合う。一覧の [toolchain] が rust-dev.toml の宣言と同じ。
+- Linux の target では、実行ファイルに入る glibc の起動用のコンポーネントが、一覧の [glibc] と合う。
 
-build の前に見るもの。どれか 1 つでも合わなければ、理由を並べて終了コード 1（何も build しない）。
+作るファイル（前の内容は消してから書く）:
+- harness-<target>.tar.gz。中身は harness と LICENSE・THIRD-PARTY-LICENSES.txt・RUST-STD-COPYRIGHT.html。
+  aarch64 の Linux には GLIBC-START-SOURCE.txt も入る。同じ入力からは同じバイト列になる。
+- harness-<target>.tar.gz.sha256。Release には付けず、upload の後に GitHub の API の digest と比較する。
 
-- 作業ツリーが clean（release-check と同じ）。
-- 手元の tag（refs/tags/<tag>）の commit が HEAD と同じ。--no-tag では見ず、HEAD から作る。tag が無いときに HEAD へ黙って
-  切り替えない（名前の打ち間違いで HEAD を作らないため）。名前の形とバージョンの照合は release-check の役目で、ここでは見ない。
-- build の道具（zig と cargo-zigbuild。.config/mise/conf.d/rust-dev.toml）を mise exec で起動できる。
-- 第三者のライセンスの一覧（crates/agents-harness/src/devtools/release_assets/licenses.toml）が、target ごとに
-  `cargo tree` の通常の依存（手続き的マクロを除く）と、名前・バージョン・ライセンスの式・crate の持つライセンスのファイルで合い、
-  一覧の [toolchain] が rust-dev.toml の rust と zig の宣言と同じ（{ref:docs/decisions/release.md#release-の資産に第三者のライセンスの表示を入れる}）。
-- Linux の target を作るときは、実行ファイルに入る glibc の起動用の部品が一覧の [glibc] と合う。build の zig で、小さいプログラムを x86_64 と aarch64 の
-  Linux 向けに専用の cache で link し、zig が compile したファイル（aarch64 の start-2.33.S と include するファイルの組と、それ以外の C とアセンブリのソースの組）の
-  digest と、glibc の下限を照らす（{ref:docs/decisions/release.md#aarch64-の-linux-の資産には-glibc-の起動用の部品の表示とソースを入れる}）。
+作った後のチェック:
+- tar.gz の中身が上のファイルだけで、順番・権限（harness は 0755、ほかは 0644）・所有者 0/0・commit の時刻が合う。
+- 実行ファイルに、clone と cargo のディレクトリのパスが入っていない。
+- Linux の実行ファイルが、GLIBC_VERSION より新しい GLIBC のバージョンを必要としない。
+- 実行ファイルが、実行するマシンの libc の malloc を使う。
+- このマシンの target の harness が --version に答え、名前のバージョンと同じ。--no-tag では比較せず、答えを出すだけ。--target でこのマシンの target を外したときは起動しない。
 
-すべて build できてから書き、書いた後に確認する。どれか 1 つでも合わなければ、書いた資産を消して終了コード 1。
+出力は、項目ごとの ✓ か ✗ の行と、アセットの sha256。
 
-- tar.gz の中身（ustar の見出しを読む）: harness と表示のファイル（aarch64 の Linux は 4 つ、ほかは 3 つ）だけがその順に在る・通常のファイル・harness は 0755 で
-  表示は 0644・所有者 0/0・時刻が commit の時刻・中身が build した harness と、build の前に作った表示と同じ。
-- 実行ファイルが、clone の置き場と cargo の置き場のパスを持たない（持つと、置き場が違う build と同じバイト列にならない）。
-- linux-gnu の実行ファイルが、GLIBC_VERSION より新しい GLIBC のバージョン（`GLIBC_2.34` のような文字列）を持たない（持つと、古い glibc のマシンで
-  起動しない）。実行ファイルの文字列表に在る名前（NUL に挟まれた `GLIBC_<数>.<数>`）のうち最も大きいものを読み、1 つも読めないときも落とす。
-- 実行ファイルが、`malloc` を動かすマシンの libc から取る（Linux は `libc.so.6` に動的に link して `malloc` を読み込む。macOS は `/usr/lib/libSystem.B.dylib` に link して
-  `_malloc` を読み込む。実行ファイルの文字列表に在る名前（NUL に挟まれた文字列）で見る）。無ければ、自前の libc と malloc を持つ形として落とす。
-  Linux の実行ファイルが ELF のときは、`.dynsym` で `malloc` が未定義（読み込み）であることも見る（実行ファイルが `malloc` を定義して export する形を落とす）。macOS は名前だけで見る。
-  自前の `malloc` を持つが export しない形（Rust の global allocator を替える変更など）は、見分けられない（{ref:docs/decisions/release.md#release-の資産に入る-malloc-を作るたびに確認する}）。
-- このマシンの OS と arch の tar.gz を展開した harness が `--version` に答え、そのバージョンが名前から v を除いたものと同じ（--no-tag では
-  照らさず、答えだけを出す。このマシンの target を `--target` で外したときは起動しない）。
+終了コード:
+    0  アセットを作った
+    1  失敗した項目がある（ビルドの失敗を含む）。ビルドの前のチェックで失敗すると、何もビルドしない。作った後のチェックで失敗すると、作ったアセットを消す
+    2  引数の誤り（--target の知らない名前を含む）、ハーネスのリポジトリでない
 
-終了コードは 0（作った）・1（合わないものが在る・build に失敗した）・2（使い方の誤り。`--target` に TARGETS に無い名前を渡したときを含む）。ハーネスのリポジトリでだけ回る
-（入口の開発用の下位コマンド）。tag も Release も作らない。判定表は crates/agents-harness/tests/release_assets.rs。"
+詳細は {ref:docs/release.md#release-のアセットをビルドする}。"
     )
 }
 
@@ -127,7 +117,7 @@ pub(super) fn run(program: &str, args: &[&str], cwd: &Path) -> Result<Vec<u8>, S
         .map_err(|err| format!("{program} を起動できない: {err}"))?;
     if !out.status.success() {
         let stderr = String::from_utf8_lossy(&out.stderr);
-        return Err(format!("{program} {} が落ちた（{}）", args.join(" "), stderr.trim()));
+        return Err(format!("{program} {} が失敗した（{}）", args.join(" "), stderr.trim()));
     }
     Ok(out.stdout)
 }
@@ -139,7 +129,7 @@ pub(super) fn asset_name(target: &str) -> String {
 
 /// Prints the failure rows and returns 1.
 fn refuse(name: &str, failed: usize, note: &str) -> i32 {
-    println!("release-assets: {name} の資産は作れない（合わないもの {failed} 件{note}）");
+    println!("release-assets: {name} のアセットは作れない（失敗した項目 {failed} 件{note}）");
     1
 }
 
@@ -211,7 +201,7 @@ struct Checked {
 fn check_before_build(root: &Path, name: &str, no_tag: bool, selected: &[&str]) -> Result<Checked, i32> {
     let Some(mise) = pin::mise::find_mise() else {
         println!(
-            "✗ mise: 無い（build の道具は mise が入れる。入れ方: {}）",
+            "✗ mise: 無い（ビルドのツールは mise がインストールする。インストール方法: {}）",
             pin::mise::MISE_URL
         );
         return Err(refuse(name, 1, ""));
@@ -230,7 +220,7 @@ fn check_before_build(root: &Path, name: &str, no_tag: bool, selected: &[&str]) 
     rows.extend(compared);
     let failed = print_rows(&rows);
     if failed > 0 {
-        return Err(refuse(name, failed, "。何も build していない"));
+        return Err(refuse(name, failed, "。何もビルドしていない"));
     }
     Ok(Checked { mise, notices })
 }
@@ -245,7 +235,7 @@ fn parse_time(text: &str) -> Option<u64> {
 fn commit_time(root: &Path, name: &str) -> Result<u64, i32> {
     parse_time(&git(root, &["log", "-1", "--no-show-signature", "--format=%ct", "HEAD"]).1).ok_or_else(|| {
         println!("✗ commit の時刻: 読めない");
-        refuse(name, 1, "。何も build していない")
+        refuse(name, 1, "。何もビルドしていない")
     })
 }
 
@@ -258,7 +248,7 @@ fn build_all<'a>(mise: &Path, root: &Path, name: &str, selected: &[&'a str]) -> 
             Ok(binary) => built.push((*target, binary)),
             Err(why) => {
                 println!("✗ {why}");
-                return Err(refuse(name, 1, "。資産は書いていない"));
+                return Err(refuse(name, 1, "。アセットは書いていない"));
             }
         }
     }
@@ -269,7 +259,7 @@ fn build_all<'a>(mise: &Path, root: &Path, name: &str, selected: &[&'a str]) -> 
 fn prepare_out(out: &Path, name: &str) -> Result<(), i32> {
     let _ = fs::remove_dir_all(out);
     fs::create_dir_all(out).map_err(|err| {
-        println!("✗ 資産の置き場: {} を作れない（{err}）", out.display());
+        println!("✗ アセットのディレクトリ: {} を作れない（{err}）", out.display());
         refuse(name, 1, "")
     })
 }
@@ -322,10 +312,10 @@ fn write_assets(
 
 /// The lines for the success: the asset location and sha256 of each asset, then the closing line.
 fn summary_lines(shown: &str, name: &str, sums: &[(String, String)]) -> Vec<String> {
-    let mut lines = vec![format!("資産（{shown}）:")];
+    let mut lines = vec![format!("アセット（{shown}）:")];
     lines.extend(sums.iter().map(|(asset, sum)| format!("  {asset}  sha256 {sum}")));
     lines.push(format!(
-        "release-assets: {name} の資産を書いた（Release に付けるのは tar.gz の {} つ。.sha256 は upload の後に API の digest と照らす）",
+        "release-assets: {name} のアセットを書いた（Release に付けるのは tar.gz の {} つ。.sha256 は upload の後に API の digest と比較する）",
         sums.len()
     ));
     lines
@@ -350,7 +340,7 @@ fn release(root: &Path, name: &str, no_tag: bool, selected: &[&str]) -> Result<(
     let failed = print_rows(&written.rows);
     if failed > 0 {
         let _ = fs::remove_dir_all(&out);
-        return Err(refuse(name, failed, "。書いた資産は消した"));
+        return Err(refuse(name, failed, "。書いたアセットは削除した"));
     }
     let shown = out.strip_prefix(root).unwrap_or(&out).display().to_string();
     for line in summary_lines(&shown, name, &written.sums) {
@@ -456,11 +446,11 @@ mod tests {
             ("harness-b.tar.gz".to_string(), "bb".to_string()),
         ];
         let lines = summary_lines("target/release-assets/v1", "v1", &sums);
-        assert_eq!(lines[0], "資産（target/release-assets/v1）:");
+        assert_eq!(lines[0], "アセット（target/release-assets/v1）:");
         assert_eq!(lines[1], "  harness-a.tar.gz  sha256 aa");
         assert_eq!(lines[2], "  harness-b.tar.gz  sha256 bb");
         assert!(
-            lines[3].contains("v1 の資産を書いた") && lines[3].contains("tar.gz の 2 つ"),
+            lines[3].contains("v1 のアセットを書いた") && lines[3].contains("tar.gz の 2 つ"),
             "{lines:?}"
         );
         assert_eq!(lines.len(), 4);

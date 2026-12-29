@@ -31,7 +31,10 @@ use common::{Scratch, find_mise, text};
 
 /// (destination to delete, words expected in the reason when it fails)
 const REMOVALS: [(&str, &str); 7] = [
-    (".agents/harness/githooks", "hook の無い置き場を core.hooksPath が指す"),
+    (
+        ".agents/harness/githooks",
+        "core.hooksPath が hook の無いディレクトリを指している",
+    ),
     (".agents/harness/prompts", "役割文"),
     (".agents/harness/docs", "ハーネスの文書"),
     (".agents/skills/tmp-workspace", "skill tmp-workspace"),
@@ -75,7 +78,7 @@ fn without_mise_says_so_and_passes() {
     let scratch = Scratch::new("harness-only-nomise");
     let (done, left) = harness_only(&scratch, &[], Some("/usr/bin:/bin"));
     assert_eq!(done.status.code(), Some(0), "{}", text(&done.stdout));
-    assert!(text(&done.stdout).contains("mise が無いので回さない"));
+    assert!(text(&done.stdout).contains("mise が無いので実行しない"));
     assert!(left.is_empty(), "a temporary directory was left behind: {left:?}");
 }
 
@@ -131,7 +134,7 @@ fn plain_binary_passes_and_broken_ones_fail() {
     let plain = ran.next().unwrap();
     assert_eq!(plain.code, Some(0), "{}", plain.out);
     assert!(
-        plain.out.contains("harness-only: 通った") && plain.out.contains("止まるべき commit が止まった"),
+        plain.out.contains("harness-only: 成功") && plain.out.contains("失敗するはずの commit が止まった"),
         "{}",
         plain.out
     );
@@ -152,7 +155,7 @@ fn plain_binary_passes_and_broken_ones_fail() {
     }
     // Failing example: an executable that returns 3 immediately.
     let Ran { code, out, left } = ran.next().unwrap();
-    if code != Some(1) || !out.contains("落ちた") || !left.is_empty() {
+    if code != Some(1) || !out.contains("失敗") || !left.is_empty() {
         failures.push(format!(
             "an executable that returns 3 immediately does not fail: {code:?} {out}"
         ));
@@ -160,7 +163,7 @@ fn plain_binary_passes_and_broken_ones_fail() {
     // Failing example: the check hook returns 0 without running anything (the git hook launches it through the
     // bootstrap, so a commit that adds a step that always fails passes).
     let Ran { code, out, left } = ran.next().unwrap();
-    if code != Some(1) || !out.contains("止まるべき commit が止まらなかった") || !left.is_empty() {
+    if code != Some(1) || !out.contains("失敗するはずの commit が止まらなかった") || !left.is_empty() {
         failures.push(format!(
             "an executable whose check hook runs nothing does not fail with the commit that should be stopped as the reason: {code:?} {out}"
         ));
@@ -168,7 +171,7 @@ fn plain_binary_passes_and_broken_ones_fail() {
     // Failing example: replace the bootstrap delivered after init with one that "does nothing and returns 0" (the
     // executable at the install location is not modified).
     let Ran { code, out, left } = ran.next().unwrap();
-    if code != Some(1) || !out.contains("止まるべき commit が止まらなかった") || !left.is_empty() {
+    if code != Some(1) || !out.contains("失敗するはずの commit が止まらなかった") || !left.is_empty() {
         failures.push(format!(
             "an executable with bootstrap replaced by one that does nothing does not fail: {code:?} {out}"
         ));

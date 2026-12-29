@@ -162,7 +162,7 @@ impl Human<'_> {
         for path in self.translations {
             if !self.pairs.iter().any(|pair| pair.translation == path) {
                 out.push(format!(
-                    "{path}: 対の宣言に無い訳（devtools/translations/human.rs の PAIRS に原文と一緒に足す）"
+                    "{path}: 対の宣言に無い訳（devtools/translations/human.rs の PAIRS に原文と一緒に追加する）"
                 ));
             }
         }
@@ -170,7 +170,7 @@ impl Human<'_> {
         for (file, _) in &groups {
             if !self.pairs.iter().any(|pair| pair.original == file) {
                 out.push(format!(
-                    "{file}: 対応表の行が、対の宣言に無いファイルを指す（translations を打って書き直す）"
+                    "{file}: 対応表の行が、対の宣言に無いファイルを指す（translations を実行して書き直す）"
                 ));
             }
         }
@@ -190,7 +190,7 @@ impl Human<'_> {
             let rows_of_file: Vec<&Section> = rows.iter().filter(|row| row.file == original).collect();
             if rows_of_file.len() != ja.len() {
                 out.push(format!(
-                    "{original}: 対応表の行（{}）と見出し（{}）の数が違う（translations を打って書き直す）",
+                    "{original}: 対応表の行（{}）と見出し（{}）の数が違う（translations を実行して書き直す）",
                     rows_of_file.len(),
                     ja.len()
                 ));
@@ -422,7 +422,8 @@ mod tests {
         assert!(
             found
                 .iter()
-                .any(|line| line.starts_with("A.ja.md: 最初の節") && line.contains("[English](A.md#head) の行を足す")),
+                .any(|line| line.starts_with("A.ja.md: 最初の節")
+                    && line.contains("[English](A.md#head) の行を追加する")),
             "{found:?}"
         );
     }
@@ -430,7 +431,10 @@ mod tests {
     #[test]
     fn commands_are_the_same_and_comments_may_differ() {
         let found = change("A.md", "run --a   # comment", "run --b   # comment");
-        assert!(found.iter().any(|line| line.contains("命令が原文と違う")), "{found:?}");
+        assert!(
+            found.iter().any(|line| line.contains("コマンドが原文と違う")),
+            "{found:?}"
+        );
     }
 
     // A pair with generated lines: the case of `doctor.md`. Passing example: only the condition lines changed in both

@@ -23,7 +23,7 @@ pub(super) fn hook_missing(tree: &Path, env: &[(String, String)]) -> String {
         .trim()
         .to_string();
     if place.is_empty() {
-        return "core.hooksPath が向いていない（init が git の hook の置き場を向けていない）".to_string();
+        return "core.hooksPath が設定されていない（init が git の hook のディレクトリを設定していない）".to_string();
     }
     let hook = if Path::new(&place).is_absolute() {
         Path::new(&place).join("pre-commit")
@@ -32,17 +32,17 @@ pub(super) fn hook_missing(tree: &Path, env: &[(String, String)]) -> String {
     };
     if !hook.is_file() {
         return format!(
-            "hook の無い置き場を core.hooksPath が指す（{place}。git は hook を起動せずに commit を通し、commit 前の検査が黙って止まる）"
+            "core.hooksPath が hook の無いディレクトリを指している（{place}。git は hook を起動せずに commit するので、commit 前のチェックが実行されない）"
         );
     }
     if !pin::exe::is_executable(&hook) {
-        return format!("{place}/pre-commit に実行権限が無い（git が飛ばす）");
+        return format!("{place}/pre-commit に実行権限が無い（git が実行しない）");
     }
     let body = std::fs::read(&hook).map_or_default(|bytes| String::from_utf8_lossy(&bytes).into_owned());
     // The hooks of an init-ed clone are those of the current version, and the form that launches the previous version's
     // path is not counted (→ docs/decisions/delivery.md#届ける-bootstrap-の名前は-cli-と分けて-bootstrap-にする).
     if !crate::githooks::ENTRY_MARKS.iter().any(|mark| body.contains(mark)) {
-        return format!("{place}/pre-commit が入口（bootstrap）を起動していない");
+        return format!("{place}/pre-commit がエントリーポイント（bootstrap）を起動していない");
     }
     String::new()
 }
@@ -54,14 +54,14 @@ pub(super) fn required_missing(placed: &Path, tree: &Path, env: &[(String, Strin
     let (code, out) = run(&[&program, "__delivery", "missing"], tree, env);
     if code != 0 {
         return vec![format!(
-            "照合を起動できなかった: {}",
+            "配布するファイルのチェックを実行できなかった: {}",
             out.trim().chars().take(300).collect::<String>()
         )];
     }
     match serde_json::from_str::<serde_json::Value>(&out) {
         Ok(items @ serde_json::Value::Array(_)) => json_strings_only(Some(&items)),
         _ => vec![format!(
-            "照合の答えを読めない: {}",
+            "配布するファイルのチェックの出力を読めない: {}",
             out.trim().chars().take(300).collect::<String>()
         )],
     }
@@ -140,14 +140,14 @@ pub(super) fn run_doctor(
 
 /// The block to attach for the output of `git status` after `check` and `doctor`, if the clone is not clean.
 pub(super) fn dirty_block(dirty: &str) -> Option<String> {
-    (!dirty.is_empty()).then(|| format!("--- check と doctor が clone を汚した ---\n{dirty}"))
+    (!dirty.is_empty()).then(|| format!("--- check と doctor が clone を変更した ---\n{dirty}"))
 }
 
 /// The block to attach for the kinds missing from the init-ed clone, if there are any.
 pub(super) fn lacking_block(lacking: &[String]) -> Option<String> {
     (!lacking.is_empty()).then(|| {
         format!(
-            "--- 届けるファイルが必ず含む種類が、init した clone に無い（一覧の欠け）---\n{}",
+            "--- 配布するファイルに必ず含まれる種類が、init した clone に無い（一覧の不足）---\n{}",
             lacking.join("\n")
         )
     })
@@ -168,17 +168,18 @@ pub(super) fn run_probe(tree: &Path, env: &[(String, String)], timings: &mut Vec
 /// The timings line for whether the commit that should be stopped was stopped.
 fn probe_timing(stopped: bool) -> String {
     if stopped {
-        "止まるべき commit が止まった"
+        "失敗するはずの commit が止まった"
     } else {
-        "止まるべき commit が止まらなかった"
+        "失敗するはずの commit が止まらなかった"
     }
     .to_string()
 }
 
 /// The block to attach if the commit that should be stopped was not stopped.
 fn probe_block(stopped: bool, out: &str) -> Option<String> {
-    (!stopped)
-        .then(|| format!("--- 必ず失敗する step を足した commit が通った（commit 前の検査が回っていない）---\n{out}"))
+    (!stopped).then(|| {
+        format!("--- 必ず失敗する step を追加した commit が成功した（commit 前のチェックが実行されていない）---\n{out}")
+    })
 }
 
 #[cfg(test)]
@@ -198,7 +199,7 @@ mod tests {
     fn dirty_block_is_made_only_when_the_clone_is_not_clean() {
         assert_eq!(
             dirty_block(" M a.txt\n"),
-            Some("--- check と doctor が clone を汚した ---\n M a.txt\n".to_string())
+            Some("--- check と doctor が clone を変更した ---\n M a.txt\n".to_string())
         );
         assert_eq!(dirty_block(""), None);
     }
@@ -206,7 +207,9 @@ mod tests {
     #[test]
     fn lacking_block_is_made_only_when_a_kind_is_missing() {
         let block = lacking_block(&["a".to_string(), "b".to_string()]).expect("a block");
-        assert!(block.starts_with("--- 届けるファイルが必ず含む種類が、init した clone に無い（一覧の欠け）---\n"));
+        assert!(
+            block.starts_with("--- 配布するファイルに必ず含まれる種類が、init した clone に無い（一覧の不足）---\n")
+        );
         assert!(block.ends_with("a\nb"));
         assert_eq!(lacking_block(&[]), None);
     }
@@ -222,7 +225,7 @@ mod tests {
         let block = probe_block(false, "tail").expect("a block");
         assert!(block.ends_with("---\ntail"));
         assert_eq!(probe_block(true, "tail"), None);
-        assert_eq!(probe_timing(true), "止まるべき commit が止まった");
-        assert_eq!(probe_timing(false), "止まるべき commit が止まらなかった");
+        assert_eq!(probe_timing(true), "失敗するはずの commit が止まった");
+        assert_eq!(probe_timing(false), "失敗するはずの commit が止まらなかった");
     }
 }

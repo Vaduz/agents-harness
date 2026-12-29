@@ -23,19 +23,27 @@ use super::help_output::{help_exe, help_outputs, output_lines};
 pub fn description() -> String {
     msg!(
         "help_comments.help",
-        "下位コマンドの説明の写し（cli.rs のディスパッチャーのコメント）が `<下位コマンド> -h` の出力と一致するかを見る。
+        "cli.rs のコメントにコピーしたサブコマンドの説明が、-h の出力と一致するかをチェックする。
 
-    help-comments           一致を見る（食い違いが在れば exit 1）
-    help-comments --write   コメントを `-h` の出力から書き直す
+    help-comments           一致をチェックする
+    help-comments --write   コメントを -h の出力から書き直す
 
-下位コマンドの説明の正本は `-h` の出力（各下位コマンドの description()）で、crates/agents-harness/src/cli.rs の `ported()` の、
-下位コマンドごとの行の真上のコメントは、その英語の出力の写し（コードのコメントは英語だけで書く。開発用の下位コマンドは
--h を訳さないので写さない。説明は docs/commands.md で読む）。文書は説明を書き写さず、この写しを指す（配る文書は派生リポジトリに届くのでリンクにせず `harness <名前> -h` と名指す）。コメントは印の行
-`// harness <名前> -h` に英語の出力を続ける。出力は、この実行ファイルを `<名前> -h` で、AGENTS_HARNESS_LANG=en で起動して
-取る。行末の空白と末尾の空行は比べない。
-見るのは、cli.rs の下位コマンドの行（`COMMANDS` の module と dev の種類）のうち開発用でないものにコメントが在って `-h` の出力と
-同じこと、開発用の下位コマンドの行に写しが無いこと、`ported()` に表に無い名前が無いこと。食い違いは、下位コマンドごとに最初の違う行の期待と実際を出す。
-ハーネスのリポジトリでだけ回る（入口の開発用の下位コマンド）。"
+対象は crates/agents-harness/src/cli.rs の `ported()` の行:
+- 開発用でないサブコマンドの行の真上に、`// harness <名前> -h` の行と、英語の -h の出力のコメントを置く。
+- 開発用のサブコマンドには、コピーを置かない。
+- `ported()` には、サブコマンドの表（COMMANDS）の module と dev の種類がすべてあり、ほかの名前が無いこと。
+- -h の出力は、この実行ファイルを AGENTS_HARNESS_LANG=en で実行して読む。行末の空白と末尾の空行は比較しない。
+
+--write はコメントだけを書き直す。`ported()` の行の追加と削除はしない。
+
+出力は、成功ならサブコマンドの数。一致しないサブコマンドは、最初に違う行の期待する内容と実際の内容を出す。
+
+終了コード:
+    0  一致している。--write では書いたか、書き直す所が無い
+    1  食い違いがある。cli.rs か -h の出力を読めない。--write では書けなかった
+    2  引数の誤り、ハーネスのリポジトリでない
+
+詳細は {ref:docs/development.md#commit-前のチェック}。"
     )
 }
 
@@ -157,7 +165,7 @@ fn judge(source: &str, names: &[(&str, bool)], helps: &BTreeMap<String, String>)
     for arm in &found {
         if !names.iter().any(|(name, _)| *name == arm.name) {
             problems.push(format!(
-                "{CLI_SOURCE}:{line}: {name} は表（COMMANDS）の module と dev の下位コマンドに無い",
+                "{CLI_SOURCE}:{line}: {name} は表（COMMANDS）の module と dev のサブコマンドに無い",
                 line = arm.at + 1,
                 name = arm.name
             ));
@@ -171,7 +179,7 @@ fn judge(source: &str, names: &[(&str, bool)], helps: &BTreeMap<String, String>)
         if !copied {
             if starts_copy(&arm.comment, name) {
                 problems.push(format!(
-                    "{CLI_SOURCE}:{line}: {name} は開発用の下位コマンドで -h を訳さないので、写しを置かない",
+                    "{CLI_SOURCE}:{line}: {name} は開発用のサブコマンドで -h を訳さないので、コピーを置かない",
                     line = arm.at + 1
                 ));
             }
@@ -182,7 +190,7 @@ fn judge(source: &str, names: &[(&str, bool)], helps: &BTreeMap<String, String>)
         };
         if arm.comment.is_empty() {
             problems.push(format!(
-                "{CLI_SOURCE}:{line}: {name} の行の真上に -h の写しのコメントが無い",
+                "{CLI_SOURCE}:{line}: {name} の行の真上に -h のコピーのコメントが無い",
                 line = arm.at + 1
             ));
         } else if let Some(difference) = difference_in_copy(&expected_lines(name, help), &arm.comment) {
@@ -257,7 +265,7 @@ pub fn main(args: &[String]) -> i32 {
         let text = rewrite(&source, &helps);
         if text == source {
             println!(
-                "{CLI_SOURCE}: 書き直す所は無い（{} 本とも -h の出力と一致）",
+                "{CLI_SOURCE}: 書き直す箇所は無い（サブコマンド {} 個すべてが -h の出力と一致）",
                 copied.len()
             );
         } else if let Err(why) = std::fs::write(&path, text) {
@@ -265,7 +273,7 @@ pub fn main(args: &[String]) -> i32 {
             return 1;
         } else {
             println!(
-                "{CLI_SOURCE}: コメントを -h の出力から書き直した（{} 本）",
+                "{CLI_SOURCE}: コメントを -h の出力から書き直した（サブコマンド {} 個）",
                 copied.len()
             );
         }
@@ -274,16 +282,16 @@ pub fn main(args: &[String]) -> i32 {
     let problems = judge(&source, &names, &helps);
     if problems.is_empty() {
         println!(
-            "{CLI_SOURCE}: 下位コマンド {} 本のコメントが -h の出力と一致",
+            "{CLI_SOURCE}: サブコマンド {} 個のコメントが -h の出力と一致",
             copied.len()
         );
         return 0;
     }
-    eprintln!("{CLI_SOURCE}: -h の写しの食い違い {} 件", problems.len());
+    eprintln!("{CLI_SOURCE}: -h のコピーの食い違い {} 件", problems.len());
     for problem in &problems {
         eprintln!("  {problem}");
     }
-    eprintln!("直すには: help-comments --write（コメントを -h の出力から書き直す）");
+    eprintln!("直すには: コメントの食い違いは help-comments --write で書き直す。ported() の行の追加と削除は手動で直す");
     1
 }
 
@@ -362,7 +370,7 @@ mod tests {
         let problems = judge(OK_SOURCE, &[], &a_help());
         assert_eq!(problems.len(), 1);
         assert!(
-            problems[0].contains("表（COMMANDS）の module と dev の下位コマンドに無い"),
+            problems[0].contains("表（COMMANDS）の module と dev のサブコマンドに無い"),
             "{problems:?}"
         );
     }
@@ -373,7 +381,7 @@ mod tests {
         let names = [("a", false)];
         let problems = judge(OK_SOURCE, &names, &BTreeMap::new());
         assert_eq!(problems.len(), 1, "{problems:?}");
-        assert!(problems[0].contains("写しを置かない"), "{problems:?}");
+        assert!(problems[0].contains("コピーを置かない"), "{problems:?}");
         let fixed = rewrite(OK_SOURCE, &BTreeMap::new());
         assert!(!fixed.contains("harness a -h"), "{fixed}");
         assert_eq!(judge(&fixed, &names, &BTreeMap::new()), Vec::<String>::new());

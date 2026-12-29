@@ -85,7 +85,7 @@ pub(super) fn build(
         return Err(format!("init が失敗した\n{out}"));
     }
     if let Err(why) = applied_units(&built.tree) {
-        return Err(format!("init が seed を当てなかった（{why}）\n{out}"));
+        return Err(format!("init が seed を適用しなかった（{why}）\n{out}"));
     }
     if let Err(failure) = commit_all(&built.tree, &built.env, "check-derived: init") {
         return Err(format!(
@@ -93,7 +93,7 @@ pub(super) fn build(
             failure.output, failure.dirty
         ));
     }
-    timings.push(format!("組む {} 秒", seconds(start)));
+    timings.push(format!("clone の作成 {} 秒", seconds(start)));
     Ok(built)
 }
 

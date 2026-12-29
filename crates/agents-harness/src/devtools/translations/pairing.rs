@@ -61,7 +61,7 @@ pub(super) fn same_code_lines(original: &str, translation: &str) -> Result<(), S
     let (ja, other) = (code(original), code(translation));
     if ja.len() != other.len() {
         return Err(format!(
-            "注釈の外の行の数が原文（{}）と訳（{}）で違う（訳すのは注釈と、日本語を含む行だけ）",
+            "コメントの外の行の数が原文（{}）と訳（{}）で違う（訳すのはコメントと、日本語を含む行だけ）",
             ja.len(),
             other.len()
         ));
@@ -84,7 +84,7 @@ pub(super) fn same_code_lines(original: &str, translation: &str) -> Result<(), S
             continue;
         }
         return Err(format!(
-            "注釈の外の行が原文と違う（原文 {line:?}・訳 {translated:?}。訳すのは注釈と、日本語を含む行の値の部分だけ）"
+            "コメントの外の行が原文と違う（原文 {line:?}・訳 {translated:?}。訳すのはコメントと、日本語を含む行の値の部分だけ）"
         ));
     }
     Ok(())

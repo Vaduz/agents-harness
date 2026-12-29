@@ -13,7 +13,32 @@ use crate::msg;
 pub fn description() -> String {
     msg!(
         "release_check.help",
-        "リリースの前に、打つ tag の名前と Cargo.toml のバージョンを照合する。\n\n    src/agents_harness/bin/bootstrap release-check <tag> [--branch <名前>]\n\npackage の形では tag が package のバージョンになる（→ {ref:docs/release.md#バージョンと-tag}）。tag を打つ前に、打とうとして\nいる名前でこれを回し、全部が合ってから打つ。打つのは人が確認してから（複数エージェントで回すときは、Organizer\nがユーザに確認してから）で、この道具は tag を打たない。\n\n見るもの。どれか 1 つでも合わなければ、合わないものと理由を並べて終了コード 1。\n\n- 名前が `v<メジャー>.<マイナー>.<パッチ>` か、semver の prerelease を付けた `v<メジャー>.<マイナー>.<パッチ>-<識別子>`\n  （`v1.0.0-rc.1` など。識別子は `[0-9A-Za-z-]+` を `.` でつないだもの）の形（数字の先頭に 0 を付けない）。バージョンの文字列\n  だけでは実測用の tag（probe-22-1 など）と見分けられないので、名前の形で見る。\n- HEAD の `crates/agents-harness/Cargo.toml` の `[package] version` が、\n  名前から `v` を除いたものと同じ（`v1.0.0-rc.1` なら `1.0.0-rc.1`）。入口（bootstrap の sh）は\n  バージョンを持たない（sync が中身で一致させる届けるファイルなので、バージョンの文字列で追わない）。\n- その名前の tag が、手元にも origin にも無い。打った tag は動かさず消さないので、在れば打ち直せない。\n- ほかの `v` の形の tag（手元と origin。その名前自身は除く）のどれよりも新しいバージョン。順は semver のもので、数の並びが\n  同じなら prerelease の無いほうが新しく、prerelease どうしは識別子を左から比べる（数だけの欄は数として比べる）。\n  `--branch` で main 以外の branch（保守の branch）を渡したときは、同じ `v<メジャー>.<マイナー>` の系列の tag だけと\n  比べる（新しい系列の tag が在っても、古い系列の tag を保守の branch から打てるようにするため）。\n- 作業ツリーが clean（`git status --porcelain` が空。追跡していないファイルも数える）。\n- HEAD が origin の main に在る（origin の main と同じか、その祖先）。origin の main が手元に無い commit を\n  指していれば、先に進んでいるとして落とす（fetch してから回す）。`--branch <名前>` を渡すと、main の代わりにその branch\n  で見る。保守の branch から打つ tag は main の履歴の外に在るため\n  （→ {ref:docs/decisions/release.md#リリースの前に-tag-の名前とバージョンを照合する-release-check-を回しtag-は検査では打たない}）。\n\norigin は `git ls-remote` で問い合わせるだけで、この道具は fetch もせず、手元の ref も作業ツリーも書かない。\n問い合わせに失敗したら、確認できないとして落とす（確認せずに通さない）。\n\n終了コードは 0（打ってよい）・1（合わないものが在る）・2（使い方の誤り・ハーネスのリポジトリでない）。\nハーネスのリポジトリでだけ回る（入口の開発用の下位コマンド）。判定表は `crates/agents-harness/tests/release_check.rs`。"
+        "tag を作る前に、作る tag の名前と Cargo.toml のバージョンなどをチェックする。tag は作らない。
+
+    src/agents_harness/bin/bootstrap release-check <tag> [--branch <名前>]
+
+チェックする内容:
+- 名前が `v<メジャー>.<マイナー>.<パッチ>` か、後ろに `-<prerelease>` を付けた形である。
+- 数字の先頭に 0 を付けていない。prerelease は `[0-9A-Za-z-]+` を `.` でつないだもの。
+- HEAD の crates/agents-harness/Cargo.toml の `[package] version` が、名前から `v` を除いたものと同じ。
+- その名前の tag が、ローカルにも origin にも無い。
+- ほかの `v` の形の tag（ローカルと origin）のどれよりも、semver の順で新しい。名前の形が違うときは、この比較をしない。
+- ワーキングツリーに変更が無い。追跡していないファイルも数える。
+- HEAD が origin の main にある（同じ commit か、その祖先）。
+
+オプション:
+    --branch <名前>  main の代わりに、この branch で HEAD をチェックする。main 以外では、同じ `v<メジャー>.<マイナー>` の tag とだけ比較する
+
+origin には `git ls-remote` でリクエストするだけで、fetch も書き込みもしない。リクエストが失敗した項目は、エラーにする。
+
+出力は、項目ごとの ✓ か ✗ の行と、まとめの行。
+
+終了コード:
+    0  すべての項目が成功した。tag は、人が確認してから作る
+    1  失敗した項目がある
+    2  引数の誤り、ハーネスのリポジトリでない
+
+詳細は {ref:docs/release.md#release-check-を実行する}。"
     )
 }
 
@@ -156,20 +181,21 @@ fn version_row(found: Option<String>, tag: &str, named: bool) -> Row {
 /// The row for whether the tag is already in the local tags.
 fn local_tag_row(local: &BTreeSet<String>, tag: &str) -> Row {
     let here = local.contains(tag);
-    Row::new(!here, format!("手元の tag: {}", if here { "既に在る" } else { "無い" }))
+    Row::new(
+        !here,
+        format!("ローカルの tag: {}", if here { "既にある" } else { "無い" }),
+    )
 }
 
 /// The row for whether the tag is already on origin (`remote` is None if the query failed, which does not pass).
 fn remote_tag_row(remote: Option<&BTreeSet<String>>, tag: &str) -> Row {
     match remote {
-        None => Row::fail(format!(
-            "{REMOTE} の tag: 問い合わせられない（確認できないので通さない）"
-        )),
+        None => Row::fail(format!("{REMOTE} の tag: 取得できない（確認できないのでエラーにする）")),
         Some(remote) => {
             let there = remote.contains(tag);
             Row::new(
                 !there,
-                format!("{REMOTE} の tag: {}", if there { "既に在る" } else { "無い" }),
+                format!("{REMOTE} の tag: {}", if there { "既にある" } else { "無い" }),
             )
         }
     }
@@ -224,12 +250,12 @@ fn newest_row(
 /// in the local repository is treated as being ahead (fetch first).
 fn head_row(root: &Path, branch: &str) -> Row {
     let head_sha = git(root, &["rev-parse", "HEAD"]).1.trim().to_string();
-    let label = format!("HEAD が {REMOTE} の {branch} に在るか");
+    let label = format!("HEAD が {REMOTE} の {branch} にあるか");
     match remote_main(root, branch) {
-        None => Row::fail(format!("{label}: {REMOTE} の {branch} を問い合わせられない")),
+        None => Row::fail(format!("{label}: {REMOTE} の {branch} を取得できない")),
         Some(main) if main == head_sha => Row::pass(format!("{label}: 同じ commit（{}）", head(&head_sha, 8))),
         Some(main) if !git(root, &["cat-file", "-e", &format!("{main}^{{commit}}")]).0 => Row::fail(format!(
-            "{label}: {REMOTE} の {branch}（{}）が手元に無い（先に進んでいる。fetch してから回す）",
+            "{label}: {REMOTE} の {branch}（{}）がローカルに無い（origin が先に進んでいる。fetch してから実行する）",
             head(&main, 8)
         )),
         Some(main) => {
@@ -238,7 +264,7 @@ fn head_row(root: &Path, branch: &str) -> Row {
                 format!("{branch}（{}）の祖先", head(&main, 8))
             } else {
                 format!(
-                    "在らない（HEAD {} は {branch}（{}）の祖先でない）",
+                    "無い（HEAD {} は {branch}（{}）の祖先でない）",
                     head(&head_sha, 8),
                     head(&main, 8)
                 )
@@ -306,10 +332,10 @@ pub fn main(args: &[String]) -> i32 {
     };
     let failed = print_rows(&checks(root, &tag, &branch));
     if failed > 0 {
-        println!("release-check: {tag} は打てない（合わないもの {failed} 件）");
+        println!("release-check: {tag} は作れない（失敗した項目 {failed} 件）");
         return 1;
     }
-    println!("release-check: {tag} を打ってよい（tag は打っていない。打つのは人が確認してから）");
+    println!("release-check: {tag} を作ってよい（tag は作っていない。人が確認してから作る）");
     0
 }
 
@@ -357,11 +383,11 @@ mod tests {
     fn local_tag_row_fails_only_when_the_tag_exists() {
         assert_eq!(
             local_tag_row(&set(&["v1.0.0"]), "v1.2.3"),
-            Row::pass("手元の tag: 無い")
+            Row::pass("ローカルの tag: 無い")
         );
         assert_eq!(
             local_tag_row(&set(&["v1.2.3"]), "v1.2.3"),
-            Row::fail("手元の tag: 既に在る")
+            Row::fail("ローカルの tag: 既にある")
         );
     }
 
@@ -373,11 +399,11 @@ mod tests {
         );
         assert_eq!(
             remote_tag_row(Some(&set(&["v1.2.3"])), "v1.2.3"),
-            Row::fail(format!("{REMOTE} の tag: 既に在る"))
+            Row::fail(format!("{REMOTE} の tag: 既にある"))
         );
         let Row { ok, text } = remote_tag_row(None, "v1.2.3");
         assert!(!ok);
-        assert!(text.contains("問い合わせられない"));
+        assert!(text.contains("取得できない"));
     }
 
     #[test]

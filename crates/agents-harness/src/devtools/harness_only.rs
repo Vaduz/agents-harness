@@ -20,28 +20,36 @@ use crate::tempdir::TempDir;
 pub fn description() -> String {
     msg!(
         "harness_only.help",
-        "実行ファイルを入れて init しただけの clone で、check（hook）と doctor が通るかを見る（{ref:docs/development.md#commit-前のチェック}）。
+        "実行ファイルを入れて init しただけの clone で、check（hook）と doctor が成功するかをチェックする。
 
     harness harness-only [--keep] [--package-dir <dir>]
 
-ハーネスの検査と点検が、派生リポジトリが自分で置くもの（seed に当たる README・AGENTS.md・CI など）を前提に
-していないかを機械で見る。前提にしていると、ハーネスを入れただけの clone で落ちる。
+実行するステップ:
+1. 一時ディレクトリに隔離した mise のディレクトリを作り（ネットワークに接続しない）、固定するバージョンのディレクトリに実行ファイルを置く。
+2. 空の git の clone で、その実行ファイルから `init --no-template` を実行する。
+3. init が置いたファイルを commit し、その clone の bootstrap から check hook と doctor を実行する。
+4. 必ず失敗する step を設定に追加した commit が、git の hook で止まることを確認する。
 
-1. 一時ディレクトリに mise の置き場を閉じ（ネットワークに出ない）、固定するバージョンの置き場（installs の下の
-   github-vaduz-agents-harness/<バージョン>/harness。mise の github の backend が入れる形）に、この実行ファイルを置く。
-2. その置き場の実行ファイルで、一時ディレクトリの空の git の clone に init する。init は conf.d にバージョンを書き、届ける
-   ファイルと bootstrap を置く。
-3. 届けたものを commit し、その clone の bootstrap から check hook（git の pre-commit と同じ）と doctor を回す。check が 0 で
-   終わり、doctor の fail が 0 で、どちらも clone を汚さないことを見て、結果を 1 行にまとめる。届けるファイルが必ず含む種類
-   （置き場の実行ファイルの照合）と、git の hook の向き（core.hooksPath）も見る。
-4. 必ず失敗する step を設定に足した commit を、git の hook を通して打ち、止まることを見る（commit 前の検査が bootstrap
-   越しに回っていることの確認）。試した後は設定と変更を戻す。
+成功の条件:
+- check hook が 0 で終わり、doctor に defect が無く、どちらも clone を変更しない。
+- 配布するファイルに必ず含まれる種類が、clone にある。
+- core.hooksPath が、エントリーポイントを起動する pre-commit のディレクトリを指す。
+- ステップ 4 の commit が止まる。
 
-`--package-dir <dir>` を渡すと、この実行ファイルの代わりに <dir>/harness を置き場に置く。判定表が、振る舞いを壊した
-実行ファイルで落ちることを見るための口。
+派生リポジトリが自分で作るファイル（README・AGENTS.md・CI など）を前提にしていると、失敗する。
 
-mise が無いマシンでは 1 行知らせて 0 で終わる（道具が無いマシンで赤くしない）。ハーネスのリポジトリでだけ回る（入口の開発用の
-下位コマンド）。使う一時ディレクトリは終わったら消す（`--keep` なら残して場所を出す）。"
+オプション:
+    --package-dir <dir>  この実行ファイルの代わりに <dir>/harness を置く
+    --keep               一時ディレクトリを残して、場所を出す
+
+出力は、結果の 1 行と、失敗した項目の出力。
+
+終了コード:
+    0  成功した。mise が無いマシンでは、実行していないことを 1 行出して 0
+    1  失敗した
+    2  引数の誤り、ハーネスのリポジトリでない
+
+詳細は {ref:docs/development.md#rust-のテスト}。"
     )
 }
 
@@ -118,7 +126,7 @@ pub fn main(args: &[String]) -> i32 {
             "--keep" => {}
             "--package-dir" => {
                 let Some(dir) = args.get(index + 1) else {
-                    eprintln!("--package-dir <harness の在る置き場> を渡すこと");
+                    eprintln!("--package-dir <harness のあるディレクトリ> を指定する");
                     return 2;
                 };
                 package_dir = Some(std::fs::canonicalize(dir).unwrap_or_else(|_| PathBuf::from(dir)));
@@ -136,18 +144,18 @@ pub fn main(args: &[String]) -> i32 {
         return 2;
     }
     let Some(mise) = pin::mise::find_mise() else {
-        println!("harness-only: mise が無いので回さない（入れる: https://mise.jdx.dev/）");
+        println!("harness-only: mise が無いので実行しない（インストール: https://mise.jdx.dev/）");
         return 0;
     };
     let mut scratch = match TempDir::new("agents-harness-only-") {
         Ok(dir) => dir,
         Err(err) => {
-            println!("harness-only: 落ちた（一時ディレクトリを作れない: {err}）");
+            println!("harness-only: 失敗（一時ディレクトリを作れない: {err}）");
             return 1;
         }
     };
     if let Err(err) = scratch.resolve() {
-        println!("harness-only: 落ちた（一時ディレクトリを引けない: {err}）");
+        println!("harness-only: 失敗（一時ディレクトリのパスを取得できない: {err}）");
         return 1;
     }
     let outcome = check(&scratch.path, &mise, package_dir.as_deref());
@@ -159,7 +167,7 @@ pub fn main(args: &[String]) -> i32 {
     };
     println!(
         "harness-only: {}（{}）{kept}",
-        if outcome.passed { "通った" } else { "落ちた" },
+        if outcome.passed { "成功" } else { "失敗" },
         outcome.summary
     );
     for block in &outcome.attached {

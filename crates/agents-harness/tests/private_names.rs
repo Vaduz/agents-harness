@@ -48,7 +48,7 @@ fn a_tracked_name_stops_and_is_not_printed() {
     // Passing example: the same clone with a name that is not there.
     let out = expect_exit(&run(&root, &listed(&scratch, "cedar-kettle\n")), 0);
     assert!(out.starts_with("— "), "{out}");
-    assert!(out.contains("名前 1・当たり 0"), "{out}");
+    assert!(out.contains("名前 1・マッチ 0"), "{out}");
 }
 
 #[test]
@@ -70,7 +70,7 @@ fn without_a_list_it_passes_and_says_that_nothing_was_compared() {
     // No list at the default place (HOME is the clone), and a list with no name.
     for env in [vec![], listed(&scratch, "# nothing yet\n\n")] {
         let out = expect_exit(&run(&root, &env), 0);
-        assert!(out.starts_with("— ") && out.contains("照らしていない"), "{out}");
+        assert!(out.starts_with("— ") && out.contains("比較していない"), "{out}");
     }
     // The default place is read when it is there.
     write(&root, ".config/agents-harness/private-names", "moss-lantern\n");

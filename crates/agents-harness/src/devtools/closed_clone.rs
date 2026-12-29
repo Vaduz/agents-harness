@@ -24,8 +24,8 @@ const TIMEOUT: u64 = 900;
 pub(super) fn closed_env(dest: &Path, mise: &Path) -> Result<Vec<(String, String)>, String> {
     let bindir = dest.join("bin");
     let home = dest.join("home");
-    std::fs::create_dir_all(&bindir).map_err(|err| format!("置き場を作れない: {err}"))?;
-    std::fs::create_dir_all(&home).map_err(|err| format!("置き場を作れない: {err}"))?;
+    std::fs::create_dir_all(&bindir).map_err(|err| format!("ディレクトリを作れない: {err}"))?;
+    std::fs::create_dir_all(&home).map_err(|err| format!("ディレクトリを作れない: {err}"))?;
     let link = bindir.join("mise");
     if std::fs::symlink_metadata(&link).is_err() {
         std::os::unix::fs::symlink(mise, &link).map_err(|err| format!("mise の symlink を張れない: {err}"))?;
@@ -52,7 +52,7 @@ pub(super) fn closed_env(dest: &Path, mise: &Path) -> Result<Vec<(String, String
     set("MISE_CEILING_PATHS", dest.display().to_string());
     for name in ["config", "data", "cache", "state"] {
         let place = dest.join("mise").join(name);
-        std::fs::create_dir_all(&place).map_err(|err| format!("置き場を作れない: {err}"))?;
+        std::fs::create_dir_all(&place).map_err(|err| format!("ディレクトリを作れない: {err}"))?;
         set(
             &format!("MISE_{}_DIR", name.to_uppercase()),
             place.display().to_string(),
@@ -91,7 +91,7 @@ pub(super) fn require_closed(env: &[(String, String)], base: &Path) -> Result<()
         return Ok(());
     }
     Err(format!(
-        "閉じた mise の環境が揃っていない（欠け: {missing:?}・一時ディレクトリの外: {outside:?}・MISE_OFFLINE={:?}）。ユーザの mise に触らないよう、回さない",
+        "隔離した mise の環境がそろっていない（不足: {missing:?}・一時ディレクトリの外: {outside:?}・MISE_OFFLINE={:?}）。ユーザの mise を変更しないように、実行しない",
         get("MISE_OFFLINE")
     ))
 }
@@ -203,9 +203,9 @@ pub(super) fn place_at(scratch: &Path, source: &Path, version: &str) -> Result<P
 
     let tool = scratch.join("mise/data/installs").join("github-vaduz-agents-harness");
     let dir = tool.join(version.trim_start_matches('v'));
-    std::fs::create_dir_all(&dir).map_err(|err| format!("置き場を作れない: {err}"))?;
+    std::fs::create_dir_all(&dir).map_err(|err| format!("ディレクトリを作れない: {err}"))?;
     let backend = format!("short = \"{0}\"\nfull = \"{0}\"\nexplicit_backend = true", pin::TOOL);
-    std::fs::write(tool.join(".mise.backend.toml"), backend).map_err(|err| format!("置き場に書けない: {err}"))?;
+    std::fs::write(tool.join(".mise.backend.toml"), backend).map_err(|err| format!("ディレクトリに書けない: {err}"))?;
     let placed = dir.join(data::EXECUTABLE);
     std::fs::copy(source, &placed).map_err(|err| format!("実行ファイルを置けない（{}）: {err}", source.display()))?;
     std::fs::set_permissions(&placed, std::fs::Permissions::from_mode(0o755))
@@ -222,7 +222,7 @@ pub(super) fn seconds(start: Instant) -> String {
 pub(super) fn source_executable(package_dir: Option<&Path>) -> Result<PathBuf, String> {
     match package_dir {
         Some(dir) => Ok(dir.join(data::EXECUTABLE)),
-        None => pin::exe::current_exe().ok_or_else(|| "この実行ファイルの在り処を引けない".to_string()),
+        None => pin::exe::current_exe().ok_or_else(|| "この実行ファイルのパスを取得できない".to_string()),
     }
 }
 

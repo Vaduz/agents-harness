@@ -84,7 +84,7 @@ pub(super) fn command_mismatch((original, translation): (&str, &str), ja: &Part,
         .flat_map(|(at, part, languages)| {
             languages.into_iter().map(move |language| {
                 format!(
-                    "{at}: 節 #{} のコードブロックの言語 {language:?} では、比べるかどうかが決まらない（打つ・貼る内容は bash・sh・toml・yaml・json、出力や図は text・mermaid を付ける）",
+                    "{at}: 節 #{} のコードブロックの言語 {language:?} では、比べるかどうかが決まらない（入力するか貼り付ける内容には bash・sh・toml・yaml・json、出力や図には text・mermaid を付ける）",
                     part.slug
                 )
             })
@@ -92,7 +92,7 @@ pub(super) fn command_mismatch((original, translation): (&str, &str), ja: &Part,
         .collect();
     if want != have {
         out.push(format!(
-            "{original}: 節 #{} のコードブロックの命令が原文と違う（原文 {want:?}・訳 {have:?}。訳してよいのは注釈だけ）",
+            "{original}: 節 #{} のコードブロックのコマンドが原文と違う（原文 {want:?}・訳 {have:?}。訳してよいのはコメントだけ）",
             en.slug
         ));
     }
@@ -123,7 +123,7 @@ mod tests {
         for language in ["toml", "json", "yaml"] {
             let block = |value: &str| format!("```{language}\n{value}\n```\n");
             assert!(mismatch(&block("a"), &block("a")).is_empty());
-            assert!(mismatch(&block("a"), &block("b"))[0].contains("命令が原文と違う"));
+            assert!(mismatch(&block("a"), &block("b"))[0].contains("コマンドが原文と違う"));
         }
         for block in ["```\nx\n```\n", "```console\nx\n```\n"] {
             let found = mismatch(block, block);

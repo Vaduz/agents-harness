@@ -38,7 +38,7 @@ fn translations_writes_and_checks_the_table() {
     // A translation not listed in the table fails. Adding it makes it pass.
     let done = translations(&root, &["--check"]);
     assert_eq!(done.status.code(), Some(1), "{}", text(&done.stdout));
-    assert!(text(&done.stdout).contains("対応表に載っていない（translations src/agents_harness/docs/x.md で足す）"));
+    assert!(text(&done.stdout).contains("対応表に無い（translations src/agents_harness/docs/x.md で追加する）"));
     let done = translations(&root, &["src/agents_harness/docs/x.md"]);
     assert_eq!(
         done.status.code(),
