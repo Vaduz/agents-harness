@@ -9,9 +9,14 @@ use crate::delivery::{self, template_ledger};
 use crate::i18n::Lang;
 use crate::i18n::sections;
 
-/// In the translation location, the translations of the output messages and the correspondence table (not translations
-/// of delivered files; directly under the location).
-const LOCALE_OWN: &[&str] = &["messages.toml", "help.toml", "sections.toml"];
+/// In the translation location, the translations of the output messages and of the names of the features, and the
+/// correspondence table (not translations of delivered files; directly under the location).
+const LOCALE_OWN: &[&str] = &[
+    "messages.toml",
+    "help.toml",
+    crate::i18n::features::FILE,
+    "sections.toml",
+];
 
 /// Files (paths inside the package) under the location `dir` (a path inside the package). Names for which `skip` is
 /// true are skipped without descending.

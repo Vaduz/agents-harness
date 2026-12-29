@@ -20,6 +20,7 @@ const BOOTSTRAP: &str = ".agents/harness/bin/bootstrap";
 const HOOKS_EN_SLUG: &str = "blocking-and-advisory-hooks";
 const HOOKS_JA_SLUG: &str = "止めるフックと止めないフック";
 const RULES_EN_SLUG: &str = "agent-operating-principles";
+const REGISTRY: &str = "src/agents_harness/harness-features.toml";
 
 /// A clone that has only been through git init (`<scratch>/tree`). If `language` is given, it writes `[language]
 /// repository` into the settings.
@@ -403,6 +404,68 @@ fn doctor_setup_refs_follow_the_setting() {
             to_translated >= 3,
             "only {to_translated} setup references point to a translated document ({label})"
         );
+    }
+}
+
+// Every item that the registry lists points at the features that list it (`refs.overview`) on a derived clone, in both languages,
+// although the registry is not delivered: the location has the repository, the version and the line of the feature's `id` in the
+// registry. The failing example is a feature whose `id` is on another line, or an item with no overview.
+#[test]
+fn doctor_overview_refs_reach_a_derived_clone() {
+    let registry = fs::read_to_string(common::repo_root().join(REGISTRY)).expect("the registry");
+    let lines: Vec<&str> = registry.lines().collect();
+    let data: toml::Table = registry.parse().expect("the registry can be read");
+    // (feature id, item id) for every item that a feature lists under `doctor`.
+    let listed: Vec<(&str, &str)> = data["feature"]
+        .as_array()
+        .expect("the [[feature]] array")
+        .iter()
+        .flat_map(|feature| {
+            let id = feature["id"].as_str().expect("the id");
+            let items = feature.get("doctor").and_then(toml::Value::as_array);
+            items
+                .into_iter()
+                .flatten()
+                .map(move |item| (id, item.as_str().expect("an item id")))
+        })
+        .collect();
+    for (label, language) in [("translations-overview-en", "en"), ("translations-overview-ja", "ja")] {
+        let tree = Tree::synced(label, Some(language));
+        let mut pointed = 0;
+        for found in tree.doctor() {
+            let id = found["id"].as_str().expect("the id");
+            let mut expected: Vec<&str> = listed
+                .iter()
+                .filter(|(_, item)| *item == id)
+                .map(|(feature, _)| *feature)
+                .collect();
+            let overview = found["refs"]["overview"].as_array().expect("overview");
+            let mut features: Vec<&str> = overview
+                .iter()
+                .map(|entry| entry["feature"].as_str().expect("the feature"))
+                .collect();
+            expected.sort_unstable();
+            features.sort_unstable();
+            assert_eq!(features, expected, "{id}: the features of the overview ({label})");
+            for entry in overview {
+                let at = entry["at"].as_str().expect("the location");
+                let prefix = format!("Vaduz/agents-harness@v{}:{REGISTRY}:", env!("CARGO_PKG_VERSION"));
+                let line: usize = at
+                    .strip_prefix(&prefix)
+                    .and_then(|number| number.parse().ok())
+                    .unwrap_or_else(|| {
+                        panic!("{id}: the overview location {at} is not in the expected form ({label})")
+                    });
+                let feature = entry["feature"].as_str().expect("the feature");
+                assert_eq!(
+                    lines.get(line.wrapping_sub(1)).copied(),
+                    Some(format!("id = \"{feature}\"").as_str()),
+                    "{id}: line {line} of the registry is not the id of the feature ({label})"
+                );
+            }
+            pointed += usize::from(!overview.is_empty());
+        }
+        assert!(pointed > 0, "no item has an overview ({label})");
     }
 }
 
