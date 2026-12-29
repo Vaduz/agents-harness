@@ -1,163 +1,134 @@
 ---
 name: doc-link-audit
-description: The procedure for a semantic audit of links between documents (reading each link one by one and judging whether the target matches the claim of the referring text). Defines how to build the ledger, the forms that can be swept by machine and the conditions for excluding from them, the vocabulary of verdicts, the line for citing withdrawn decisions, the pitfalls in judgment, the form of records, and how to divide the work among several people and run a blind recheck. It is heavy work done a few times a year and is not part of the checks before a commit.
+description: Read when doing a semantic audit of links between documents (reading each link one by one and judging whether the target matches the claim of the referring text), including when dividing the audit among several people and when rechecking verdicts blind.
 ---
 
 # Semantic audit of links between documents
 
-Starting from the table of contents, follow the links of `.md` files recursively and judge, one link at a time,
-whether the target matches the claim of the referring text.
+Read, one at a time, the `.md` links that can be followed from `AGENTS.md`, and judge whether the content of each target matches the
+claim of the referring text. This is time-consuming work done a few times a year. Do not put it in the checks before a commit.
 
 # Why people read them
 
-What machines guarantee is only that the target exists; nobody checks that the target is what the referring text
-says it is. The document check (`harness docs`) looks at the existence of files and anchors, but cannot judge
-whether the contents of that section match the claim of the referring text. This work fills that gap.
+`harness docs` confirms that files and anchors exist. It cannot judge whether the content of a section matches the claim of the
+referring text. This audit checks that.
 
-Do not confirm the same thing twice. The existence of link targets and anchors is checked at every commit, so it
-is not rechecked here.
+That link targets and anchors exist is checked at every commit, so the audit does not check it again.
 
-# Build the ledger
+# Build the list of links
 
-Run `harness link-inventory` at the root of the repository. Pass the output destination of the ledger (`.tsv`) as
-the first argument.
-The root can be passed as the second argument (the default is the working directory).
+1. Run `harness link-inventory <list.tsv>` at the root of the repository. The arguments and columns are in
+   `harness link-inventory -h`.
+2. Record the commit at which the list was made. Documents change, so without knowing which state was read, results cannot be
+   compared later.
 
-- Do not rely on `line`. It shifts as soon as someone adds a line.
-- The tuple `(src, target, anchor, text)` is not a key either. The same tuple appears many times in one file.
-  Including `nth` makes it unique. To point to a row, use `id`, or the tuple including `nth`.
-- `id` is assigned in order, so the numbers can move when the ledger is rebuilt. Records do not rely on `id` alone.
-- Record the commit at which the ledger was built. Documents move, so without knowing which clone was read, they
-  cannot be matched later.
+Rules for pointing to a row.
 
-# Sweep by machine
+- Do not use `line`. It shifts when a line is added.
+- Point with `id`, or with the combination of `src`, `target`, `anchor`, `text` and `nth`. Without `nth`, a row is not unique.
+- Records do not rely on `id` alone. `id` changes when the list is made again.
 
-Run `harness link-sweep` with the ledger (`.tsv`). Pass the ledger through it before reading by hand, to cut down
-the range of manual work. There are 5 forms of sweeping: A to C are verdicts, and D and E are not verdicts but a
-sorting of candidates to read. What each looks at is defined authoritatively by the description at the start of
-the tool, shown by `harness link-sweep --help`.
+# Print first the mismatches that a command can judge
 
-Forms that fail although they are normal are excluded. When changing the conditions for exclusion, first confirm
-that breaking something on purpose makes it fail (it can be tried by rewriting one line of `text` in the ledger).
-The decision table holds them in pairs.
+Before reading by hand, run `harness link-sweep <list.tsv>` to reduce what has to be read by hand. The forms it prints are in
+`harness link-sweep -h`. A to C are judgments of mismatches, and D and E are candidates to read.
 
 # Vocabulary of verdicts
 
-For each link, read the sentences around the link in the referring text (what it says it points to) and the
-relevant part of the target (if there is an anchor, from that heading to the next heading at the same or a higher
-level; otherwise the whole file), and classify it.
+For each link, read the following two and classify it.
 
-- `ok` — the claim of the referring text matches the target.
-- `broken` — the target does not have what the referring text says is "here". It has moved, disappeared, or never
-  existed.
-- `drift` — it exists in the target, but the summary in the referring text disagrees with the contents of the
-  target. The referring side is outdated.
-- `wrong-number` — the number or file name that the link text points to differs from the actual target.
-- `withdrawn` — the target is a decision that has been withdrawn or replaced, yet it is cited as current.
-- `no-section` — the referring text names a specific section, but the link points to the whole file.
-  It is recorded but not treated as a defect. Writing an anchor when pointing to a section is the convention, and
-  pointing to a whole file is itself within the convention. Forms that name 2 or more sections also go here.
+- The sentences around the link in the referring text: what they say it points to.
+- The relevant part of the target. With an anchor, from that heading to the next heading at the same or a higher level. Without an
+  anchor, the whole file.
+
+The verdict is one of the following.
+
+- `ok` — the claim of the referring text matches the content of the target.
+- `broken` — the target does not have what the referring text says is "here". It has moved, was deleted, or never existed.
+- `drift` — it is in the target, but the summary in the referring text disagrees with the content of the target. The referring side
+  is out of date.
+- `wrong-number` — the number or file name that the link label points to differs from the actual target.
+- `withdrawn` — the target is a decision that has been withdrawn or replaced, yet it is referred to as current.
+- `no-section` — the referring text names a specific section, but the link points to the whole file. A form that names two or more
+  sections also goes here. It is recorded but is not a defect. The convention is to write an anchor when pointing to a section, and
+  pointing to a whole file is itself within the convention.
 - `example` — a sample inside a code block or inline code that is not a link. Not a defect.
 - `unknown` — cannot be judged. Write the reason in the note.
 
-Notes use 2 prefixes.
+Notes use two prefixes.
 
-- `target outdated:` — the link is connected, but the body of the target has been overwritten by another decision.
-  Keep the verdict `ok` and do not add vocabulary. The verdict column holds only verdicts on links; mixing in the
-  decay of documents would put things with different people and places to fix in the same column.
-- `borderline:` — you were unsure which way to decide. Write the side you chose and the reason.
+- `target outdated:` — the link is correct, but the body of the target has been overtaken by another decision. Keep the verdict `ok`
+  and do not add to the vocabulary. The verdict column holds only the verdict on the link. Outdated content of a document is fixed
+  by other people in another place.
+- `borderline:` — you were unsure which verdict to give. Write the verdict you chose and the reason.
 
-Do not go to the implementation to verify that the target is outdated. Limit it to what can be known from the
-documents alone. If you start checking the implementation, this work never ends. For things you are not sure
-about, add "unconfirmed" to the note.
+Do not read the implementation to check whether the target is out of date. Keep to what can be known from the documents alone. If
+you check the implementation too, the audit does not end. For what you are not sure about, add "unconfirmed" to the note.
 
-# The line for citing withdrawn decisions
+# Verdicts when a withdrawn decision is referred to
 
-Depending on where the citing side writes it, the same "points to something withdrawn" can be a defect or `ok`.
-There are 3 levels.
+A "link that points to a withdrawn decision" is a defect or `ok` depending on where in the referring text it is written.
 
-1. A procedure document cites it as a current rule → defect. A reader who follows it fails.
-2. The status line of a decision guides "the current answer is here" → defect. The status line is a living part
-   and is updated at replacement. That the part that should be updated was not updated is the form of the defect.
-3. The body or the related lines of a decision cite it as the topic or as material for the judgment at that time →
-   `ok`. A decision freezes and keeps the material for the judgment at that time.
+- A procedure document refers to it as a current rule → defect. A reader who follows it fails.
+- The status line of a decision says "the current answer is here" → defect. The status line is a part that is updated when the
+  decision is replaced.
+- The body or a related line of a decision refers to it as a topic or as material for the judgment at that time → `ok`. A decision
+  keeps the material for the judgment at that time unchanged.
 
-The difference between 2 and 3 is whether it is a part that gets updated. Status lines and related lines look
-similar and are easy to confuse.
+Status lines and related lines look alike and are easy to confuse. Separate the second and third cases by whether the part is one
+that gets updated later.
 
-Inside a decision document there is more than one kind of content. There are "records at the time of the
-decision" and "updates added later", and the updates are written in the present tense. Inside an appended section,
-treat it like 1, not 3 (it says "it works like this now"). Which sections are appended is sorted by machine
-(form E of the sweeping tool).
+A decision document holds the record at the time of the decision and updates added later. Updates are written in the present tense.
 
-# Pitfalls in judgment
+- Treat a link inside an appended section like the first case, not the third, because it says "it works like this now".
+- Form E of `harness link-sweep` prints which sections are appended.
 
-All of these are cases where a judgment almost went the wrong way and was stopped.
+# Where judgments easily go wrong
 
-- Do not decide by the title of the target alone. Even with one decision per file, the title may name only one
-  aspect of the decision. What the referring text claims may be in another section of the body. Always open the
-  body down to the headings.
-- The title of a decision is frozen at the time of the decision. Even if numbers or names in the title differ from
-  the current state, that alone is not a defect. It is different from a document that states numbers as the
-  current state.
-- Do not classify per file, as "it is a decision record, so it is history". In an actual case, classifying that way
-  led to reporting most of them as "normal" while missing one place. Read and confirm.
-- Matching from display strings does not catch confusion between files with the same name. It matches by file name
-  only, so for names that occur more than once, such as `README.md`, the display string alone does not determine
-  the target.
-- For the same pattern right after finding one real case, always confirm with the primary source. The eye is set
-  on looking for the same form and jumps at a mere word match. There is a form in which only a "part" was
-  abolished while the word itself is still current.
+- Do not judge by the title of the target alone. Even with one decision per file, the title may show only one side of the decision.
+  The claim of the referring text may be about another section of the body, so always open the body down to the headings.
+- The title of a decision is left as it was at the time of the decision. That numbers or names in the title differ from the current
+  state alone is not a defect. It is treated differently from a document that states current numbers.
+- Do not classify by file, as "a decision record, so past history". Read and confirm.
+- Comparing label text does not find a confusion between files with the same name, because only file names are compared. Where
+  several files have the same name, such as `README.md`, the label alone does not determine the target.
+- Right after finding one real defect, always confirm in the original document what looks like the same form. It is easy to judge a
+  defect on a mere word match. There are cases where only part was abolished and the word itself is still in use.
 
 # Form of records
 
-One file per referring path. The columns are `id` / `verdict` / `source_quote` / `target_quote` / `note`.
-Write the column names in the first row.
+Make one file for each referring path. The columns are `id` / `verdict` / `source_quote` / `target_quote` / `note`, with the column
+names on the first row.
 
-- Each file has only one owner. Do not write in someone else's file. That is why there are no conflicts.
-- Write one row for every assigned link. Write `ok` rows too. The purpose is to keep what was checked, as a record
-  so that the same links are not reread next time.
-- Take quotes from both the referring text and the target. Fill them in on `ok` rows too. Without evidence of
-  reading both sides, it cannot later be told apart from an "`ok` without reading". Rows without both quotes are
-  not registered as defects.
-- The quote of the target is the line of the body that supports the claim of the referring text. Do not write only
-  the heading. That the anchor exists is checked by machine, so writing it as the quote is not evidence.
-- Do not leave fields empty. Put `-` in rows without a note. Collapse tabs and line breaks into a single space.
+- Each file has only one owner. Do not write in another person's file.
+- Write one row for every assigned link. Write `ok` too. With a record of what has been checked, the same links need not be reread
+  next time.
+- Take quotes from both the referring text and the target. Write them on `ok` rows too. Without quotes, the row cannot be told from
+  an `ok` given without reading.
+- A row that does not have both quotes is not registered as a defect.
+- The quote of the target is the line of the body that supports the claim of the referring text. Do not write only a heading.
+  `harness docs` confirms that the anchor exists, so a heading is not evidence of reading.
+- Leave no field empty. Write `-` on a row without a note. Turn tabs and line breaks into one space.
 
 # When dividing among several people
 
-- Assign by file. Write the results in each person's file. With one person per file, there are no conflicts.
-- This skill is the authoritative source of the rules for verdicts. If interpretations varied by person, the
-  results could not be matched later.
+- Assign by file, and write the results in a file per person. If one person holds each file, there are no conflicts.
+- The rules for verdicts are defined in this skill. If each person reads them differently, the results cannot be compared later.
 
 # Blind recheck
 
-Check whether `ok` verdicts are reproduced with the same rules, and whether the quote fields serve as "evidence of
-reading".
+Check that `ok` verdicts come out the same under the same rules, and that the quote columns are evidence of reading. One person
+does the comparison of the results.
 
-- Build the population from the `ok` rows and sample by stratum. Do not write in the sample how many are in each
-  stratum (it would affect the verdicts).
-- Distribute to people other than the original judges. Only the person who matches the results knows who judged
-  what.
-- Do not put the original verdicts and quotes in the sample. The person rechecking does not open the original
-  verdicts for their share. Seeing them would bias the recheck and make it meaningless.
-- The person judging does not know whether their verdict matched the original. They do not write it in the report
-  either. One person does the matching.
+1. The person who compares takes the `ok` rows as the population and draws a sample by stratum.
+2. Do not write the number in each stratum in the sample. It affects the judgment.
+3. Do not put the original verdicts and quotes in the sample.
+4. Give it to people other than the original judges. Only the person who compares knows who judged what.
+5. The person who rechecks does not open the original verdicts for their share. Seeing them affects the judgment, and the recheck
+   loses its meaning.
+6. The person who rechecks is not told whether a verdict matched the original, and does not write it in the report.
 
 # What not to do
 
-- Do not fix documents. This work only reads. Do not make fixes along the way either.
-- Register later. Do not file Issues in the middle of the audit. After reading everything, file them together based
-  on the records.
-
-# Measurements (a derived repository, 2026-09-20)
-
-Measured values for estimating the scale. Measure again in your own repository.
-
-- 4 people read 240 files and 2086 links and found 21 defects. All were of the form "the target exists, but the
-  claim of the referring text is outdated", and 0 had a missing target.
-- The machine sweep found 4 out of 553 for form A, 0 out of 1438 for form B, and 0 out of 365 for form C.
-  Form D had 11 decisions and 119 links pointing to them, and form E had 41 links in 28 files.
-  B and C are 0 because the correspondence between numbers and anchors has been kept by machine, and the remaining
-  defects are only where machines do not look.
-- A blind recheck of 60 links sampled from the `ok` verdicts had 0 reversals.
+- Do not fix documents. This audit only reads; make no fixes along the way either.
+- Do not create Issues in the middle of the audit. Read everything, then create them together from the records.

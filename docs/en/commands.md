@@ -1606,6 +1606,8 @@ What it reads:
 
 Output:
 - For each directory: its name, whether it is alive and its status (busy or idle), the last change, and the owner. idle means waiting for input, and the session is alive.
+- A directory whose owner has no record is shown as dead with "(no record)". The same is shown when the records cannot be read, and for a directory of a session other than Claude Code, so it is not proof that the session has ended.
+- The last change is the time the conversation file of the owner was last written. For a name that is not of the claude- form, it is the time the directory changed. It gets old for a session that is waiting for input.
 - Do not change or delete the directory of a session that is alive. A person decides which directories to delete.
 
 Exit codes:
