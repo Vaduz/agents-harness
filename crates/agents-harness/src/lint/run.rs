@@ -18,7 +18,7 @@
 
 use super::launch::{install_absent, run_groups};
 use super::report::{exit_code, print_over_limit, print_result};
-use super::targets::{collect_targets, count_passed, over_limit, parse_max_files, positional};
+use super::targets::{collect_targets, count_passed, over_limit, parse_max_files, positional, report_unreadable};
 use crate::config;
 use crate::languages;
 use crate::msg;
@@ -43,7 +43,7 @@ pub fn description() -> String {
 
 終了コード:
     0  指摘が無い（ツールが無い場合と、上限を超えた場合も含む）
-    1  linter が指摘を返した、起動できない、または 300 秒で終わらない
+    1  linter が指摘を返した、起動できない、300 秒で終わらない、または指定したパスのファイルを読み取れない（このときは何も実行しない）
     2  知らないフラグ"
     )
 }
@@ -51,12 +51,16 @@ pub fn description() -> String {
 /// Runs the stages in order: collect the targets, stop above the limit, install the missing tools (`--install`), run the linters,
 /// then print and return the exit code. The stages hand their results on as values and do not read each other's state.
 pub fn main(args: &[String]) -> i32 {
-    if let Some(code) = crate::args::refuse_unknown_flag("lint", args) {
+    if let Some(code) = crate::args::refuse_args("lint", args) {
         return code;
     }
     let root = config::repo_root::root();
     let as_json = args.iter().any(|arg| arg == "--json");
-    let (targets, unreadable) = collect_targets(root, positional(args));
+    let given = positional(args);
+    if report_unreadable(root, &given) {
+        return 1;
+    }
+    let (targets, unreadable) = collect_targets(root, given);
     let groups = languages::linters::group(&targets);
     let total = count_passed(&groups);
     if over_limit(total, parse_max_files(args)) {

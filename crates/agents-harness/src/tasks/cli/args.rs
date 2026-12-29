@@ -234,6 +234,7 @@ pub fn wants_help(args: &[String]) -> bool {
 
 /// Reads the arguments after `harness tasks`. Err is the text to print (exit code 2).
 pub fn read_request(args: &[String]) -> Result<Request, String> {
+    crate::args::nothing_after_help("tasks", args)?;
     if wants_help(args) {
         return Ok(Request::Help);
     }

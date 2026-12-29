@@ -31,7 +31,7 @@ pub fn description() -> String {
     harness claims            追跡している .md をチェックする
     harness claims <doc>.md   指定した .md だけをチェックする
     harness claims --no-gate  一覧を出力するだけで、失敗にしない
-    harness claims --json     一覧を JSON で出力する（常に終了コード 0）
+    harness claims --json     一覧を JSON で出力する（指摘があっても終了コードは 0）
 
 一覧にするもの:
 - ソースに無い識別子。バッククォートで書いた語のうち、ソースに 1 回も出てこないもの（改名か廃止で残った名前）。ソースとするファイルの拡張子は `[docs] identifier_source_extensions`。別の製品の名前や OS の定数のように残してよい語は、`[docs.identifier_placeholders]` に理由を書いて宣言する。理由が空なら宣言と見なさない。
@@ -42,7 +42,7 @@ pub fn description() -> String {
 
 終了コード:
     0  宣言の無い識別子が無い、または --no-gate か --json
-    1  宣言の無い識別子がある
+    1  宣言の無い識別子がある、または指定したファイルを読み取れない（--no-gate と --json でも）
     2  知らないフラグ
 
 詳しくは {ref:src/agents_harness/docs/documentation.md#定期精査のうち-commit-を止めるのは識別子だけ} を参照。"
@@ -108,6 +108,12 @@ pub fn collect(values: &[(String, Value)], targets: &[String]) -> Json {
             ]));
         }
     }
+    // A named document that cannot be read; a tracked file that is gone from the working tree stays counted and empty.
+    let unreadable: Vec<String> = targets
+        .iter()
+        .filter(|doc| common::read_text(&common::root().join(doc)).is_none())
+        .cloned()
+        .collect();
     let mut claims = Vec::new();
     if let Some(pattern) = extract::count_claim_re(&config::typed::texts(values, "COUNT_UNITS")) {
         for doc in &docs {
@@ -123,7 +129,7 @@ pub fn collect(values: &[(String, Value)], targets: &[String]) -> Json {
             }
         }
     }
-    Json::object(vec![
+    let mut fields = vec![
         ("docs", Json::Int(docs.len() as i64)),
         ("sources", Json::Int(known.len() as i64)),
         ("tokens", Json::Int(tokens)),
@@ -132,7 +138,11 @@ pub fn collect(values: &[(String, Value)], targets: &[String]) -> Json {
         ("declaredHits", Json::Int(declared_hits)),
         ("claims", Json::Array(claims)),
         ("countUnits", list_json(values, "COUNT_UNITS")),
-    ])
+    ];
+    if !unreadable.is_empty() {
+        fields.push(("unreadable", Json::strings(&unreadable)));
+    }
+    Json::object(fields)
 }
 
 /// The answer of `--json` with no arguments (the same value as the standard output of `harness claims --json`). Doctor
@@ -149,10 +159,11 @@ fn targets(args: &[String]) -> Vec<String> {
 }
 
 /// The stages are in this order: the settings (turned off: return), the report (`collect`), `--json` (output and
-/// return, always 0), the list (the counts, the identifiers that are not in the sources, the countable claims), and the
-/// decision to stop the commit (exit code 1).
+/// return), the list (the counts, the named documents that cannot be read, the identifiers that are not in the sources,
+/// the countable claims), and the decision to stop the commit (exit code 1). A named document that cannot be read ends
+/// with 1 also with `--json` and `--no-gate`, which only keep the findings from failing.
 pub fn main(args: &[String]) -> i32 {
-    if let Some(code) = crate::args::refuse_unknown_flag("claims", args) {
+    if let Some(code) = crate::args::refuse_args("claims", args) {
         return code;
     }
     common::reset();
@@ -163,15 +174,18 @@ pub fn main(args: &[String]) -> i32 {
     }
     let report = collect(&values, &targets(args));
     let gate = !args.iter().any(|arg| arg == "--no-gate");
+    let unreadable = list::rows(&report, "unreadable");
+    let read_all = i32::from(!unreadable.is_empty());
     if args.iter().any(|arg| arg == "--json") {
         println!("{}", pyjson::dump::dumps_with(&report, Some(2), false));
         eprintln!("{}", list::json_note());
-        return 0;
+        return read_all;
     }
     let missing = list::rows(&report, "missing");
     println!("{}", list::headline(&report, gate));
-    for line in list::missing_lines(missing)
+    for line in list::unreadable_lines(unreadable)
         .into_iter()
+        .chain(list::missing_lines(missing))
         .chain(list::claims_lines(&report))
     {
         println!("{line}");
@@ -180,7 +194,7 @@ pub fn main(args: &[String]) -> i32 {
         eprintln!("\n{}", list::fix_text(missing.len()));
         return 1;
     }
-    0
+    read_all
 }
 
 /// The decision table (a set of functions). The set that launches the tool in a temporary clone is held by

@@ -185,7 +185,7 @@ pub fn dependent() -> Vec<Dependent> {
 /// goes (standard error). The decision table, the runner of the checks before a commit, and CI read the JSON on
 /// standard output. `-v` only adds the `skipped` items to the output for people; `--json` always has every item.
 pub fn main(args: &[String]) -> i32 {
-    if let Some(code) = crate::args::refuse_unknown_flag("doctor", args) {
+    if let Some(code) = crate::args::refuse_args("doctor", args) {
         return code;
     }
     collect::silence_check_panics();

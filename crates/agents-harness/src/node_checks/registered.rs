@@ -27,9 +27,14 @@ pub fn registered_shell(name: &str, command: &str, root: &Path, rest: &[String])
     shell
 }
 
+/// Whether this process runs inside the registered command of `name`.
+pub(super) fn inside(name: &str) -> bool {
+    std::env::var(REGISTERED_ENV).is_ok_and(|inside| inside == name)
+}
+
 /// The registered command to run for `name`: None when nothing is registered, and also None inside that registered command (→ `REGISTERED_ENV`).
 pub(super) fn registered_for(name: &str) -> Option<String> {
-    if std::env::var(REGISTERED_ENV).is_ok_and(|inside| inside == name) {
+    if inside(name) {
         return None;
     }
     languages::node::command("node", name)

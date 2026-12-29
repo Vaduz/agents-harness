@@ -40,7 +40,7 @@ Exit codes:
     2  wrong arguments (without a slug, this text is printed too)'''
 
 [check.help]
-source = "cdeb5ce75b7c"
+source = "c57626ca6de9"
 text = '''
 Runs the commands (steps) written in the settings file before a commit, and ends with exit code 1 if any of them fails.
 
@@ -74,19 +74,19 @@ Output:
 Exit codes:
     0  no step failed
     1  a step failed
-    2  wrong arguments (an unknown flag, or --harness outside the harness repository)
+    2  wrong arguments (an unknown flag, an argument that is no mode, a second mode, or --harness outside the harness repository)
 
 For details, see {ref:src/agents_harness/docs/checks.md#commit-前の検査は言語を知らない}.'''
 
 [claims.help]
-source = "a71facb10abe"
+source = "a87d83a0e281"
 text = '''
 Lists the identifiers in the documents that are not in the source, and the countable claims, and ends with exit code 1 if an identifier is not declared.
 
     harness claims            check the tracked .md files
     harness claims <doc>.md   check only the given .md files
     harness claims --no-gate  only print the list, and do not fail
-    harness claims --json     print the list as JSON (always exit code 0)
+    harness claims --json     print the list as JSON (findings leave the exit code 0)
 
 What is listed:
 - Identifiers that are not in the source: words written in backquotes that do not occur once in the source (names left over from a rename or removal). The extensions of the source files are `[docs] identifier_source_extensions`. Declare a word that may stay, such as the name of another product or a constant of the OS, with a reason in `[docs.identifier_placeholders]`. An empty reason is not a declaration.
@@ -97,13 +97,13 @@ With [docs] enabled = false, nothing is checked.
 
 Exit codes:
     0  no undeclared identifier, or --no-gate or --json
-    1  there is an undeclared identifier
+    1  there is an undeclared identifier, or a given file cannot be read (also with --no-gate and --json)
     2  unknown flag
 
 For details, see {ref:src/agents_harness/docs/documentation.md#定期精査のうち-commit-を止めるのは識別子だけ}.'''
 
 [cycles.help]
-source = "74df85516daf"
+source = "771cd41f26d2"
 text = '''
 Finds pairs of a parent file `<name>.ts` and a child file `<name>/<semantic space>.ts` that import each other, and ends with exit code 1 if there is one.
 
@@ -125,11 +125,11 @@ Registration:
 Exit codes (with a registered command, that command's exit code):
     0  no pair imports each other
     1  there is such a pair, or the checker cannot run (for example with typescript 7)
-    2  unknown flag
+    2  unknown flag, surplus argument
     127  bun or typescript is missing'''
 
 [deps.help]
-source = "a971f0e8ab2b"
+source = "21e1cd8692f4"
 text = '''
 Finds packages that are imported without being declared in package.json (phantom dependencies), and ends with exit code 1 if there is one.
 
@@ -153,7 +153,7 @@ Registration:
 Exit codes (with a registered command, that command's exit code):
     0  no undeclared import
     1  there is an undeclared import, or the checker cannot run
-    2  unknown flag
+    2  unknown flag, surplus argument
     127  bun is missing'''
 
 [docs.help]
@@ -196,11 +196,11 @@ Exit codes:
 For details, see {ref:src/agents_harness/docs/documentation.md#文書の検査は-4-本}.'''
 
 [doctor.help]
-source = "4ec7f6f958ee"
-text = "Inspects the agent settings item by item and prints one line per item. An item that has a problem also gets the next step.\n\n    harness doctor [-v|--verbose] [--json] [--local] [--with-ai[=<id>,…]]\n\nWhat it inspects (the start of an id is the group; the numbers have gaps):\n- T: whether the settings, documents and checkers of the harness follow the rules of the harness\n- C: whether the settings of the agents are in effect: hooks, guard, shared instructions, skills, checks before commit and so on\n- GH: the settings of the GitHub repository and its workflows\n- H: checks that start the host agent; run only with --with-ai\nIt runs with the harness executable alone and needs none of Node, bun or Python.\n\nOptions:\n    -v, --verbose       also print the skipped items, with the reason; for an item in scope, print each condition that was checked on a line\n    --json              print the results to standard output as JSON; the summary lines go to standard error\n    --local             make no request to GitHub for the GH items (the checks before commit use it)\n    --with-ai[=<id>,…]  also run the H items; they call AI and spend the quota. Example: --with-ai=H01,H03. Cannot be used in CI\n\nOutput:\n- One line per item: the mark of the state, the severity (required, high, medium, low), the id and the name. An item that depends on the result of another is indented under it. At the same depth, the heavier severity comes first.\n- For a defect, partial or missing item, the next step, the overview, the source and the setup document follow.\n- Each item is inspected in 3 aspects (they are also the keys of --json):\n    configured   the setting is written and can be read\n    installed    the files and programs the setting points to exist\n    invocation   it is actually run and gives the expected result\n- The result of an aspect:\n    pass     as expected\n    fail     differs from what was expected\n    missing  does not hold until you write the setting, install the tool, or place the file\n    null     doctor does not check it (shown as —); -v, or notCheckedHere in the evidence of --json, gives the reason\n- The state of an item:\n    ✓ implemented  every checked aspect is pass\n    ✗ defect       an aspect is fail\n    ? partial      some aspects are pass and some are missing\n    ○ missing      every checked aspect is missing\n    ⊘ disabled     turned off in the settings\n    — skipped      out of scope for this repository, or not run because --with-ai was not given (shown with -v)\n- Right after harness init the settings are empty, so many items are missing or skipped; no item is defect or partial.\n\nExit codes:\n    0  no item is defect or partial\n    1  an item is defect or partial\n    2  wrong arguments (an unknown flag, or an id that is not an H item), or --with-ai in CI\n\nFor details, see {ref:src/agents_harness/docs/checks.md#欄の値と項目の状態}."
+source = "04fe4d102c57"
+text = "Inspects the agent settings item by item and prints one line per item. An item that has a problem also gets the next step.\n\n    harness doctor [-v|--verbose] [--json] [--local] [--with-ai[=<id>,…]]\n\nWhat it inspects (the start of an id is the group; the numbers have gaps):\n- T: whether the settings, documents and checkers of the harness follow the rules of the harness\n- C: whether the settings of the agents are in effect: hooks, guard, shared instructions, skills, checks before commit and so on\n- GH: the settings of the GitHub repository and its workflows\n- H: checks that start the host agent; run only with --with-ai\nIt runs with the harness executable alone and needs none of Node, bun or Python.\n\nOptions:\n    -v, --verbose       also print the skipped items, with the reason; for an item in scope, print each condition that was checked on a line\n    --json              print the results to standard output as JSON; the summary lines go to standard error\n    --local             make no request to GitHub for the GH items (the checks before commit use it)\n    --with-ai[=<id>,…]  also run the H items; they call AI and spend the quota. Example: --with-ai=H01,H03. Cannot be used in CI\n\nOutput:\n- One line per item: the mark of the state, the severity (required, high, medium, low), the id and the name. An item that depends on the result of another is indented under it. At the same depth, the heavier severity comes first.\n- For a defect, partial or missing item, the next step, the overview, the source and the setup document follow.\n- Each item is inspected in 3 aspects (they are also the keys of --json):\n    configured   the setting is written and can be read\n    installed    the files and programs the setting points to exist\n    invocation   it is actually run and gives the expected result\n- The result of an aspect:\n    pass     as expected\n    fail     differs from what was expected\n    missing  does not hold until you write the setting, install the tool, or place the file\n    null     doctor does not check it (shown as —); -v, or notCheckedHere in the evidence of --json, gives the reason\n- The state of an item:\n    ✓ implemented  every checked aspect is pass\n    ✗ defect       an aspect is fail\n    ? partial      some aspects are pass and some are missing\n    ○ missing      every checked aspect is missing\n    ⊘ disabled     turned off in the settings\n    — skipped      out of scope for this repository, or not run because --with-ai was not given (shown with -v)\n- Right after harness init the settings are empty, so many items are missing or skipped; no item is defect or partial.\n\nExit codes:\n    0  no item is defect or partial\n    1  an item is defect or partial\n    2  wrong arguments (an unknown flag, a surplus argument, or an id that is not an H item), or --with-ai in CI\n\nFor details, see {ref:src/agents_harness/docs/checks.md#欄の値と項目の状態}."
 
 [drift.help]
-source = "92877b6948e4"
+source = "0b66be46150b"
 text = '''
 Prints the sections of the documents in the order of how often only the code they refer to changed. Use it to decide what to reread first.
 
@@ -219,12 +219,12 @@ Options:
 
 Exit codes:
     0  printed (also when no section matched), or [docs] enabled = false
-    2  unknown flag
+    2  unknown flag, surplus argument
 
 For details, see {ref:src/agents_harness/docs/documentation.md#定期精査のうち-commit-を止めるのは識別子だけ}.'''
 
 [exports.help]
-source = "2741528e9442"
+source = "e80373527608"
 text = '''
 Finds exports that nothing imports, and ends with exit code 1 if there is a value export among them.
 
@@ -251,7 +251,7 @@ Registration:
 Exit codes (with a registered command, that command's exit code):
     0  no value export, or --no-fail
     1  there is a value export, or the checker cannot run (for example with typescript 7)
-    2  unknown flag, or --allow without a reason
+    2  unknown flag, surplus argument, or --allow without a reason
     127  bun or typescript is missing'''
 
 [git_hooks.help]
@@ -443,7 +443,7 @@ Exit codes:
     2  wrong arguments, or the file of --findings cannot be read or has the wrong form'''
 
 [link_inventory.help]
-source = "67e79cd2d29a"
+source = "0d122bb64751"
 text = '''
 Follows the `.md` links from AGENTS.md and writes a TSV list with one line per link. It is used for the semantic audit of links between documents.
 
@@ -463,7 +463,7 @@ Output:
 Exit codes:
     0  written
     1  the root has no AGENTS.md, or the output cannot be written
-    2  no output file is given
+    2  no output file is given, unknown flag, surplus argument
 
 For details, see {ref:src/agents_harness/skills/doc-link-audit/SKILL.md#文書間リンクの意味監査}.'''
 
@@ -497,7 +497,7 @@ Exit codes:
     2  wrong usage'''
 
 [link_sweep.help]
-source = "638cc32c3b47"
+source = "da0d6e6cd6a5"
 text = '''
 Prints the forms that a command can judge in the link list made by `harness link-inventory`. Run it before reading, to reduce what has to be read by hand.
 
@@ -515,7 +515,7 @@ Forms printed (A to C are mismatches, D and E are candidates to read):
 Exit codes:
     0  printed (also when there are mismatches)
     1  the list cannot be read, or a line number is not a number
-    2  no list is given
+    2  no list is given, unknown flag, surplus argument
 
 For details, see {ref:src/agents_harness/skills/doc-link-audit/SKILL.md#文書間リンクの意味監査}.'''
 
@@ -547,7 +547,7 @@ Exit codes:
     2  wrong arguments'''
 
 [lint.help]
-source = "c6fc789eea38"
+source = "9962c5c095df"
 text = '''
 Runs the linters chosen by the extensions of the tracked files, and ends with exit code 1 if there is a finding.
 
@@ -566,11 +566,11 @@ Options:
 
 Exit codes:
     0  no finding (also when a tool is missing, and when the limit is exceeded)
-    1  a linter reported a finding, could not be started, or did not finish in 300 seconds
+    1  a linter reported a finding, could not be started, did not finish in 300 seconds, or a given path cannot be read (nothing is run then)
     2  unknown flag'''
 
 [markup.help]
-source = "ac3788fc2fb5"
+source = "86590c161b4b"
 text = '''
 Checks the Markdown notation of documents, prints the notation that is not allowed, and ends with exit code 1 if there is any.
 
@@ -593,13 +593,13 @@ Targets and exclusions:
 
 Exit codes:
     0  no problem
-    1  there are problems
+    1  there are problems, or a given file cannot be read
     2  unknown flag
 
 For details, see {ref:src/agents_harness/docs/documentation.md#使ってよい記法は-6-つ}.'''
 
 [terms.help]
-source = "4790ddba249c"
+source = "88d06f1df935"
 text = '''
 Checks documents for old terms, shows the word to use for each, and ends with exit code 1 if there is any.
 
@@ -626,13 +626,13 @@ Excluding words and documents:
 
 Exit codes:
     0  no problem
-    1  there are problems
+    1  there are problems, or a given file cannot be read
     2  unknown flag, or --staged together with file names
 
 For details, see {ref:src/agents_harness/docs/documentation.md#用語の正本は-termsmd-に置く}.'''
 
 [mocks.help]
-source = "20de968831ce"
+source = "04e51ac5c2cb"
 text = '''
 Checks that the names a `vi.mock` factory returns are exports of the module it replaces, and ends with exit code 1 if one is not.
 
@@ -655,7 +655,7 @@ Registration:
 Exit codes (with a registered command, that command's exit code):
     0  no such name
     1  there is such a name, or the checker cannot run (for example with typescript 7)
-    2  unknown flag
+    2  unknown flag, surplus argument
     127  bun or typescript is missing'''
 
 [restart.help]
@@ -887,7 +887,7 @@ Exit codes:
 For details, see {ref:src/agents_harness/docs/agent-rules.md#他のセッションの作業ディレクトリを踏まない}.'''
 
 [ts_syntax.help]
-source = "67a91a6ab6b1"
+source = "62969051e637"
 text = '''
 Checks that the tracked TypeScript files parse, and ends with exit code 1 if a file does not.
 
@@ -903,7 +903,7 @@ Options:
 
 Exit codes:
     0  every file parses (also when bun is missing or cannot be started)
-    1  a file does not parse
+    1  a file does not parse, or a given path cannot be read
     2  unknown flag
 
 For details, see {ref:src/agents_harness/docs/languages.md#ルートに-packagejson-を置かない}.'''

@@ -4087,6 +4087,10 @@ text = "set core.hooksPath to {dir} (the checks before commit of this clone star
 source = "6d7dc5d2636d"
 text = "reason it was not written: {reason}. To run the harness checks before commit, start bootstrap from the hook ({here} check hook), or remove that reason and then run {here} git-hooks"
 
+[node_checks.from_settings]
+source = "b5d6417992cf"
+text = "this argument was passed by the command registered in [node.commands] {name}; fix that command in .config/agent-harness.toml"
+
 [node_checks.no_description]
 source = "2152f81fc471"
 text = "the checker of {name} has no description"

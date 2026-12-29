@@ -122,7 +122,7 @@ pub fn description() -> String {
 終了コード:
     0  失敗したステップが無い
     1  失敗したステップがある
-    2  引数の誤り（知らないフラグ、ハーネスのリポジトリ以外での --harness）
+    2  引数の誤り（知らないフラグ、モードでない引数、2 つ目のモード、ハーネスのリポジトリ以外での --harness）
 
 詳しくは {ref:src/agents_harness/docs/checks.md#commit-前の検査は言語を知らない} を参照。"
     )
@@ -130,13 +130,13 @@ pub fn description() -> String {
 
 /// Runs `harness check` and returns the exit code.
 ///
-/// The stages, in order: `refuse_unknown_flag` (an unknown flag stops with the exit code 2 before anything runs), `mode::select` (reads the mode, and refuses `--harness` outside the harness repository);
+/// The stages, in order: `refuse_args` (an unknown flag stops with the exit code 2 before anything runs), `mode::select` (reads the mode, and refuses `--harness` outside the harness repository);
 /// `mode::is_disabled` (the checks turned off in the settings end the run, except for the `harness` mode); `plan::choose`
 /// (chooses the stages; `--plan` with no stage prints a note and ends); `plan::group_lanes` (`--plan` prints the plan and
 /// ends); `run::run_stages` (runs the wiring stage and the lanes); `report::report` (prints the results; the exit code is 1 if
 /// any stage failed).
 pub fn main(args: &[String]) -> i32 {
-    if let Some(code) = crate::args::refuse_unknown_flag("check", args) {
+    if let Some(code) = crate::args::refuse_args("check", args) {
         return code;
     }
     let root = config::repo_root::root();

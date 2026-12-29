@@ -20,7 +20,7 @@ pub fn description() -> String {
 }
 
 pub fn main(rest: &[String]) -> i32 {
-    if let Some(code) = crate::args::refuse_unknown_flag("git-hooks", rest) {
+    if let Some(code) = crate::args::refuse_args("git-hooks", rest) {
         return code;
     }
     let checking = rest.iter().any(|arg| arg == "--check");

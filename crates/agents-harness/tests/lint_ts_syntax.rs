@@ -115,7 +115,7 @@ fn syntax_is_judged_by_bun() {
 fn missing_bun_does_not_fail() {
     let scratch = Scratch::new("ts-syntax-bare");
     let broken = broken_ts();
-    let repo = fixture(&scratch, &[("a.ts", broken.as_str())]);
+    let repo = fixture(&scratch, &[("a.ts", broken.as_str()), ("README.md", "# a\n")]);
     let done = run_tool(&repo, &["a.ts"], true);
     assert_eq!(
         done.status.code(),
@@ -135,6 +135,9 @@ fn missing_bun_does_not_fail() {
     // Do not fail when there is no target either (with bun, it says "no targets").
     let done = run_tool(&repo, &["README.md"], false);
     assert_eq!(done.status.code(), Some(0));
+    // A path that does not exist is not a pass, also without bun.
+    let done = run_tool(&repo, &["no-such.ts"], true);
+    assert_eq!(done.status.code(), Some(1), "{}", text(&done.stdout));
 }
 
 /// `harness ts-syntax` in `repo` with the fake `bun` of `bin_dir` at the head of a PATH that otherwise holds only the system's tools; the environment is emptied, and the
