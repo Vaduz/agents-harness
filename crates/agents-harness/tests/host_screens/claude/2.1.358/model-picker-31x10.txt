@@ -1,0 +1,15 @@
+host: Claude Code 2.1.358
+date: 2026-12-29
+taken: tmux capture-pane -p -J, in an isolated pane (HOME, CODEX_HOME, TMPDIR and the tmux server apart from the user's), a stand-in API
+abridged: trailing blanks are removed
+note: the picker in a pane of 31x10
+--- screen ---
+  ⎿  Kept model as Sonnet 5.6
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+  Select model
+  Your pick is the default
+  for new sessions. For other
+  models, use --model.
+    ↑ 3 more
+  ❯ 4. Sonnet ✔     Sonnet
+                    5.6       ↓

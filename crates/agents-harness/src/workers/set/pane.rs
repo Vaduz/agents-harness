@@ -3,7 +3,7 @@
 use std::thread::sleep;
 use std::time::{Duration, Instant};
 
-use super::screen::{has_switch_dialog, parse_picker, parse_slider, result_after};
+use super::screen::{ScreenState, parse_picker, parse_slider, result_after, screen_state};
 use crate::message::io::pane::tmux;
 use crate::msg;
 use crate::process::tmux::Unanswered;
@@ -90,12 +90,10 @@ pub(super) fn wait_for<T>(io: &Io, pane: &str, found: impl Fn(&str) -> Option<T>
     wait_within(io, pane, SCREEN_WAIT, found)
 }
 
-/// Whether the screen shows none of the picker, the confirmation and the slider. The command that was typed is echoed into the history together with its result only when the screen is closed, so the result of
-/// an earlier command of the same name (still on the screen) is never taken for this one while one of them is open.
+/// Whether the screen is read as one with none of the picker, the confirmation and the slider (`ScreenState::Closed`; a screen that cannot be told is not closed). The command that was typed is echoed into the history
+/// together with its result only when the screen is closed, so the result of an earlier command of the same name (still on the screen) is never taken for this one while one of them is open.
 pub(super) fn closed(text: &str) -> bool {
-    // A picker whose rows wrap in a narrow pane is not read as a picker, but its title is still on the screen: it is open.
-    let titled = text.lines().any(|line| line.trim() == "Select model");
-    !titled && parse_picker(text).is_none() && !has_switch_dialog(text) && parse_slider(text).is_none()
+    screen_state(text) == ScreenState::Closed
 }
 
 /// The result line of `command` once the screen is closed.
@@ -116,7 +114,15 @@ pub(super) fn stop<T>(reason: String) -> Result<T, String> {
 
 /// Whether the picker or the scale is on the screen (the screens whose keys are arrows and `s`).
 pub(super) fn picker_or_slider(text: &str) -> bool {
-    parse_picker(text).is_some() || parse_slider(text).is_some()
+    !closed(text) && (parse_picker(text).is_some() || parse_slider(text).is_some())
+}
+
+/// The size of the pane as `<columns>x<rows>`, `?` when tmux does not say.
+pub(super) fn size(io: &Io, pane: &str) -> String {
+    (io.tmux)(&["display-message", "-p", "-t", pane, "#{pane_width}x#{pane_height}"])
+        .ok()
+        .flatten()
+        .map_or_else(|| "?".to_string(), |out| out.trim().to_string())
 }
 
 /// Sends `key` only when the screen read just before it satisfies `wanted`; otherwise sends nothing and says that the screen is not the one that takes this key. Every arrow, `s` and the `Enter` of the confirmation go

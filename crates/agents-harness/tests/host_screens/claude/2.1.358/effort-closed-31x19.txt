@@ -1,0 +1,25 @@
+host: Claude Code 2.1.358
+date: 2026-12-29
+taken: tmux capture-pane -p -J, in an isolated pane (HOME, CODEX_HOME, TMPDIR and the tmux server apart from the user's), a stand-in API
+abridged: trailing blanks are removed
+note: after Escape in the slider
+--- screen ---
+▎ each tool call for risky
+▎ actions and prompt injection
+▎ before executing, runs the
+▎ ones it assesses as
+▎ lower-risk, and blocks the
+▎ rest.
+▎ https://code.claude.com/docs/
+▎ en/permission-modes
+
+❯ /model
+  ⎿  Kept model as Sonnet 5.6
+
+❯ /effort
+  ⎿  Cancelled
+
+───────────────────────────────
+❯
+───────────────────────────────
+  ⏵⏵ auto mode on

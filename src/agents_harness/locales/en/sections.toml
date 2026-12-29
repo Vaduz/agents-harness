@@ -430,8 +430,8 @@ en_hash = "82bf96cb3f2c"
 file = "src/agents_harness/docs/multi-agent.md"
 ja = "起動の形"
 en = "how-sessions-are-started"
-ja_hash = "2409d0c8b573"
-en_hash = "2ac319aa5e41"
+ja_hash = "374b97ba9786"
+en_hash = "c9da22be1c5c"
 
 [[section]]
 file = "src/agents_harness/docs/layout.md"
@@ -745,8 +745,8 @@ en_hash = "1a541fd88d97"
 file = "src/agents_harness/prompts/organizer.md"
 ja = "worker-のモデルと-effort"
 en = "the-model-and-effort-of-a-worker"
-ja_hash = "2d29dced04c0"
-en_hash = "1ea2a19654a2"
+ja_hash = "212cc47795db"
+en_hash = "932a3ef0ba88"
 
 [[section]]
 file = "src/agents_harness/prompts/organizer.md"
