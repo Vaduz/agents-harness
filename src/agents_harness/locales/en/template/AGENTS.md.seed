@@ -75,8 +75,6 @@ What the harness brings in, and where it is
 - [Write self-checks assuming that the things copied only the first time have been deleted](./.agents/harness/docs/layout.md#write-self-checks-assuming-that-the-things-copied-only-the-first-time-have-been-deleted)
 - [Agent tools are confined to `.agents/`](./.agents/harness/docs/layout.md#agent-tools-are-confined-to-agents)
 - [Tools are divided by what they check](./.agents/harness/docs/layout.md#tools-are-divided-by-what-they-check)
-- [CLI tools that the harness needs go in conf.d of mise](./.agents/harness/docs/layout.md#cli-tools-that-the-harness-needs-go-in-confd-of-mise)
-- [Some tools skip directories that start with a dot](./.agents/harness/docs/layout.md#some-tools-skip-directories-that-start-with-a-dot)
 - [Entry points for each host](./.agents/harness/docs/layout.md#entry-points-for-each-host)
 - [How skills are placed](./.agents/harness/docs/layout.md#how-skills-are-placed)
 
@@ -128,24 +126,30 @@ The values of the aspects and the states of the items in doctor, how to make dec
 - [When to read the lists that do not block](./.agents/harness/docs/checks.md#when-to-read-the-lists-that-do-not-block)
 - [Table tests hold failing and passing examples](./.agents/harness/docs/checks.md#table-tests-hold-failing-and-passing-examples)
 
-## Language guard
+## Language guard and tools
 
-The mechanism that keeps tools quiet in repositories that do not have the language
-(→ [.agents/harness/docs/languages.md](./.agents/harness/docs/languages.md#language-guard)).
+The mechanism that keeps tools quiet in repositories without their language, and the versions and installation of the tools
+(→ [.agents/harness/docs/languages.md](./.agents/harness/docs/languages.md#language-guard-and-tools)).
 
-- [The decision is in one place](./.agents/harness/docs/languages.md#the-decision-is-in-one-place)
-- [If the language is absent, pass silently](./.agents/harness/docs/languages.md#if-the-language-is-absent-pass-silently)
-- [Judge a Node check by running the registered command](./.agents/harness/docs/languages.md#judge-a-node-check-by-running-the-registered-command)
-- [Do not put package.json at the root](./.agents/harness/docs/languages.md#do-not-put-packagejson-at-the-root)
+- [How a language is detected](./.agents/harness/docs/languages.md#how-a-language-is-detected)
+- [When the language is absent](./.agents/harness/docs/languages.md#when-the-language-is-absent)
+- [Registering a command for a Node check](./.agents/harness/docs/languages.md#registering-a-command-for-a-node-check)
+- [The package.json fragment](./.agents/harness/docs/languages.md#the-packagejson-fragment)
 - [Write the locations of tools assuming that they will be deleted](./.agents/harness/docs/languages.md#write-the-locations-of-tools-assuming-that-they-will-be-deleted)
-- [Decide linters from file extensions](./.agents/harness/docs/languages.md#decide-linters-from-file-extensions)
-- [Tools that are called also use the declared versions](./.agents/harness/docs/languages.md#tools-that-are-called-also-use-the-declared-versions)
-- [Do not fail on machines without the tools](./.agents/harness/docs/languages.md#do-not-fail-on-machines-without-the-tools)
-- [Tools are installed only at the start of a session](./.agents/harness/docs/languages.md#tools-are-installed-only-at-the-start-of-a-session)
-- [When adding another language](./.agents/harness/docs/languages.md#when-adding-another-language)
-- [Test coverage](./.agents/harness/docs/languages.md#test-coverage)
-- [Code size check](./.agents/harness/docs/languages.md#code-size-check)
-- [How to confirm the language guard](./.agents/harness/docs/languages.md#how-to-confirm-the-language-guard)
+- [Linters by file extension](./.agents/harness/docs/languages.md#linters-by-file-extension)
+- [Versions of CLI tools](./.agents/harness/docs/languages.md#versions-of-cli-tools)
+- [Versions of the tools a linter calls](./.agents/harness/docs/languages.md#versions-of-the-tools-a-linter-calls)
+- [Installing the tools](./.agents/harness/docs/languages.md#installing-the-tools)
+- [Machines without the tools](./.agents/harness/docs/languages.md#machines-without-the-tools)
+- [Targeting directories that start with a dot](./.agents/harness/docs/languages.md#targeting-directories-that-start-with-a-dot)
+
+## Code checks
+
+The per-language checks of the code that block a commit
+(→ [.agents/harness/docs/code-checks.md](./.agents/harness/docs/code-checks.md#code-checks)).
+
+- [Test coverage](./.agents/harness/docs/code-checks.md#test-coverage)
+- [Code size](./.agents/harness/docs/code-checks.md#code-size)
 
 ## Terms and writing style
 

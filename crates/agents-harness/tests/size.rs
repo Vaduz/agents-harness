@@ -1,4 +1,4 @@
-//! Decision table for size (the code size check; → src/agents_harness/docs/languages.md#言語ガード).
+//! Decision table for size (the code size check; → src/agents_harness/docs/code-checks.md#コードの大きさ).
 //!
 //! In a temporary directory it builds a stand-in repository (a git clone with a `Cargo.toml` and some files) and launches
 //! `size` of the built binary. The directory has no `cargo`, so it also checks that a machine without the tool still judges

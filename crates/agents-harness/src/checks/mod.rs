@@ -7,7 +7,7 @@
 //!
 //! What to run is `[git.pre_commit] steps` in `.config/agent-harness.toml`. This runner does not know languages. It
 //! launches the command strings written in steps with the shell as they are (→
-//! src/agents_harness/docs/languages.md#言語ガード). It can be written in the same form for `bun run lint` in a Node
+//! src/agents_harness/docs/languages.md#言語ガードとツール). It can be written in the same form for `bun run lint` in a Node
 //! repository, `ruff check` in Python, or a tool that is neither.
 //!
 //! Only the following 3 were copied from the exporting source's pre-commit runner. The processing that waits while
@@ -54,7 +54,7 @@
 //!
 //! The `cmd` of `unit` is given the location of the tests. `bun test` with no arguments does not scan directories that
 //! start with a dot, so the tests under `.agents/` are left out. Even when passing the location, `./` is needed if it
-//! starts with a dot (→ src/agents_harness/docs/layout.md#ドットで始まるディレクトリを飛ばす道具がある). That the example of
+//! starts with a dot (→ src/agents_harness/docs/languages.md#ドットで始まるディレクトリを対象にする). That the example of
 //! `[git.pre_commit] steps` in README.md passes in a derived repository is confirmed by `harness check-derived`
 //! (`crates/agents-harness/src/devtools/check_derived.rs`) by actually committing.
 //!

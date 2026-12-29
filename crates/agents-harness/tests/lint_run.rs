@@ -1,5 +1,5 @@
 //! Decision table for the runner of the linters chosen by extension (`harness lint`. →
-//! src/agents_harness/docs/languages.md#拡張子から-linter-を決める).
+//! src/agents_harness/docs/languages.md#拡張子ごとの-linter).
 //!
 //! The runner is launched in a temporary git clone with fake tools (shellcheck, actionlint, yamllint) that write out the
 //! arguments they are given. The PATH holds the fake tools and git only, so neither mise nor a real linter is reached, and

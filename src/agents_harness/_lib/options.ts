@@ -3,7 +3,7 @@
  *  The export source wrote the scanned range and the places where framework conventions are allowed
  *  directly in the code. The places differ per repository, so they are moved out to arguments here
  *  (no settings file is read, so as not to add a TOML reader per language =
- *  → src/agents_harness/docs/languages.md#言語ガード).
+ *  → src/agents_harness/docs/languages.md#言語ガードとツール).
  *
  *  Available arguments:
  *

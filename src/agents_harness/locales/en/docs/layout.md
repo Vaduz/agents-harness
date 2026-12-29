@@ -54,7 +54,7 @@ in neither are placed directly under the root.
     derived repository with `.seed` appended, and sync does not deliver them
     (→ [What the harness owns and what the derived repository owns](#what-the-harness-owns-and-what-the-derived-repository-owns)).
   - `src/agents_harness/harness-tools.toml`: the declaration of the CLI tools that the harness needs (→
-    [CLI tools that the harness needs go in conf.d of mise](#cli-tools-that-the-harness-needs-go-in-confd-of-mise)).
+    [Language guard and tools / Versions of CLI tools](./languages.md#versions-of-cli-tools)).
 - `tests/`: the unit tests of the TypeScript checkers (run with bun). They are not included in the executable.
 - `docs/`: the documents of the harness repository itself. The user documents, the development procedures, the
   design for packaging, the records of decisions (`docs/decisions/`), and the ADRs (`docs/adr/`) are placed here. Not
@@ -165,7 +165,7 @@ A derived repository may delete the things copied only the first time. However, 
 name paths inside them, so the self-checks fail in a repository that deleted them. If a check fails as a result
 of deleting them as instructed, it is the check that is at fault, not the user. They are handled in the same way
 as the locations of tools
-(→ [Language guard / Write the locations of tools assuming that they will be deleted](./languages.md#write-the-locations-of-tools-assuming-that-they-will-be-deleted)).
+(→ [Language guard and tools / Write the locations of tools assuming that they will be deleted](./languages.md#write-the-locations-of-tools-assuming-that-they-will-be-deleted)).
 
 - The existence check of references (`harness docs`) excludes references that point to deleted things.
   The number of excluded references is shown in the summary line.
@@ -325,76 +325,6 @@ the cost of starting git each time. This also means that `GIT_DIR` inherited fro
 argument that points to the root is added for each tool. To target another clone, it is enough to start the tool
 with that clone as the cwd (`--target` of init is for passing the clone to which the harness is applied, and is
 separate from this).
-
-# CLI tools that the harness needs go in conf.d of mise
-
-The harness does not have its own linters and only starts the commands written in the settings, so the versions
-of the tools themselves have to be decided somewhere. They are decided in `src/agents_harness/harness-tools.toml`,
-which the harness owns, and mise reads it from `.config/mise/conf.d/harness-tools.toml`. It is a file separate
-from `.config/mise.toml`, which lists the tools that the repository uses. In the harness repository,
-`.config/mise/conf.d/harness-tools.toml` is a symlink to the file in the package (confirmed with
-`mise ls --current` that mise 2026.8.10 reads through the symlink, 2026-09-26). In a derived
-repository, sync places it as a delivered file at the same path. The harness repository also has a copy that differs
-only in having English comments, in the translation location `src/agents_harness/locales/en/`; a tool version is
-changed in both.
-
-They are separated because their owners differ. If the harness's tools were mixed into the project's file, they
-could not be maintained by updates of the harness. Conversely, if the project's tools were written in the
-harness's file, they would be lost at the next update.
-
-- The harness owns one file, not the whole `.config/mise/conf.d/` tree. If the whole clone were made to match,
-  files added to the same location by the derived repository would be deleted at every update (→
-  [What the harness owns and what the derived repository owns](#what-the-harness-owns-and-what-the-derived-repository-owns)).
-- A derived repository that wants a different version does not edit the harness's file but writes the same tool
-  on the project side. When it is in both, the project side wins.
-- mise is required in a derived repository (because the bootstrap starts the pinned version of the harness
-  through mise. "配布の方式" (how it is distributed) in docs/distribution.md of
-  agents-harness). The declared linter tools are used if present, and if they are not installed, things pass
-  silently (→ [Language guard / If the language is absent, pass silently](./languages.md#if-the-language-is-absent-pass-silently)).
-- doctor (C31 of `harness doctor`) checks whether the declared tools are visible from mise.
-  doctor does not install them. Running `mise install` would mean that doctor changes the state of the machine.
-  If mise is not found in a derived repository, it fails. If mise is missing in the harness repository, the
-  installed and invocation cells of this item become cells that are not checked (mise is used if it is there). For a
-  declared tool that is not installed, the installed cell becomes `missing`, and the item becomes partly implemented
-  (`partial`) with exit code 1 (→ [Language guard / Do not fail on machines without the tools](./languages.md#do-not-fail-on-machines-without-the-tools)).
-
-This is the behavior of an external tool, so the measurement conditions are attached (→
-[Writing documents / State the measurement conditions of external tools](./documentation.md#state-the-measurement-conditions-of-external-tools)).
-The following was measured with mise 2026.8.10 on 2026-09-21.
-
-- When tools are written in both `.config/mise.toml` and conf.d, `mise config ls` lists both files, and
-  `mise ls --current` shows the tools of both.
-- Even in a clone without project-side settings, the tools are resolved with conf.d alone. The same holds when it
-  is mixed with project settings placed at the root of the repository, and they are resolved even when started
-  from a subdirectory.
-- When the same tool is written in both, the version on the `.config/mise.toml` side appears in
-  `mise ls --current`.
-- Even in a directory where `mise trust --show` reports untrusted, the tools were resolved through the paths
-  listed here.
-
-# Some tools skip directories that start with a dot
-
-`.agents/` starts with a dot, so some scanning tools silently exclude it. When adding a tool, specify the targets
-explicitly and confirm that it fails when something is broken on purpose. The TypeScript of the harness repository
-is in `src/agents_harness/`, so this does not apply in this clone. A derived repository has `.agents/`, and it
-applies when files placed there are included in the scan. The measured results:
-
-- TypeScript wildcards skip it. With only `**/*.ts` in `include` of `tsconfig.json`, there are 0 targets.
-  Specifying `.agents/**/*.ts` explicitly picks them up.
-- `bun test` skips it too. Writing `bun test .agents/…` ends with 0 targets (measured with bun 1.4.2: exit 1 and
-  `N files were searched`). Writing `bun test ./.agents/…` with `./` picks them up, because bun reads arguments
-  that start with `.` as filters rather than paths. `./` is needed only for paths that start with a dot;
-  `bun test src` and `bun test ./src` both pick them up. `bun <file>` does not need `./` (it is resolved as a
-  path). Attach the version to measurements. This was previously recorded as exit 0, but with bun 1.4.2 it is
-  exit 1, and it changes with the version. With bun 1.4.4 and 1.5.0 it was also exit 1, and `./` was still needed (measured 2026-12-24).
-- The flat config of eslint does not skip it. No change in the target specification is needed.
-- prettier receives the list of targets from `git ls-files`, so it does not scan at all.
-
-This pitfall could not be prevented by adding explanations. Even though it was written in 3 places, the example of
-`[git.pre_commit] steps` in the template `docs/harness/overview.md` remained in a form that gets stuck in a derived repository.
-`harness check-derived` reads the code blocks of `docs/harness/overview.md` and checks by machine, in the first time of the built
-derived repository, up to actually committing with the delivered hook (run by hand. →
-[doctor and checks / When a check blocks a commit](./checks.md#when-a-check-blocks-a-commit)).
 
 # Entry points for each host
 

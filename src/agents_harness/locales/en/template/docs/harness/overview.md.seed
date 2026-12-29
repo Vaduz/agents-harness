@@ -95,7 +95,7 @@ The hooks on the non-blocking side do not stop the work; they report the places 
 The linters decided by file extensions work without writing settings. If the tracked files include `.sh` / `.py` /
 `.yml` / `.toml`, the linter for that extension is enabled. A minimal set of rules is applied, and rules about
 formatting are not applied (→
-[Language guard / Decide linters from file extensions](../../.agents/harness/docs/languages.md#decide-linters-from-file-extensions)).
+[Language guard and tools / Linters by file extension](../../.agents/harness/docs/languages.md#linters-by-file-extension)).
 
 Checks and commits never stop because a linter tool is missing. The versions of the tools are managed in
 `.config/mise/conf.d/harness-tools.toml`, and the behavior differs as follows depending on whether mise exists.
@@ -103,12 +103,12 @@ Checks and commits never stop because a linter tool is missing. The versions of 
 - In an environment with mise, by default, at the start of a session, the tools of the enabled linters that are not
   installed in mise are installed. Only those tools are installed; the tools written in the mise settings of the
   project are not. To disable this, set `[linters] install` to false (→
-  [Language guard / Tools are installed only at the start of a session](../../.agents/harness/docs/languages.md#tools-are-installed-only-at-the-start-of-a-session)).
+  [Language guard and tools / Installing the tools](../../.agents/harness/docs/languages.md#installing-the-tools)).
 - In an environment without mise, nothing is installed, and the tools in PATH are used.
 - For a tool that is neither in mise nor in PATH, the command to install it is reported in one line, and running that
   tool is skipped. A tool stays missing in an environment without mise, when it could not be installed even with mise,
   and when `[linters] install` is disabled (→
-  [Language guard / Do not fail on machines without the tools](../../.agents/harness/docs/languages.md#do-not-fail-on-machines-without-the-tools)).
+  [Language guard and tools / Machines without the tools](../../.agents/harness/docs/languages.md#machines-without-the-tools)).
 
 The hooks in the table above run only in Claude Code, not in Codex. The Codex wiring (`.agents/hooks.json`) runs the
 guard before a command or a file edit, and the delivery of messages between agents at the end of a response. That file

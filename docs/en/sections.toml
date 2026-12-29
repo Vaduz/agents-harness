@@ -153,8 +153,8 @@ en_hash = "5d8277e58d67"
 file = "docs/install.md"
 ja = "init-後のファイル構成と役割"
 en = "the-files-and-their-roles-after-init"
-ja_hash = "a63532e36038"
-en_hash = "2cb38e25896a"
+ja_hash = "020c8eb3b7cc"
+en_hash = "2627f5f4a910"
 
 [[section]]
 file = "docs/install.md"
@@ -188,8 +188,8 @@ en_hash = "ed66c1c8caaa"
 file = "docs/install.md"
 ja = "ツールを入れる"
 en = "install-the-tools"
-ja_hash = "d3c7be6dfc8d"
-en_hash = "2ad70ae83905"
+ja_hash = "f036e88c2d15"
+en_hash = "8f79bd8a98d5"
 
 [[section]]
 file = "docs/install.md"
@@ -1182,8 +1182,8 @@ en_hash = "5f66a130ad10"
 file = "docs/doctor.md"
 ja = "c16-使っていない値の-export"
 en = "c16-unused-value-exports"
-ja_hash = "cc05f18950f8"
-en_hash = "4cdac961be1a"
+ja_hash = "0dccb0497bad"
+en_hash = "8364c1f3da18"
 
 [[section]]
 file = "docs/doctor.md"

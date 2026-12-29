@@ -204,7 +204,7 @@ fn linters() -> Defaults {
     ]
 }
 
-/// The test coverage guard (`harness coverage`; → src/agents_harness/docs/languages.md#テストのカバレッジ). What is
+/// The test coverage guard (`harness coverage`; → src/agents_harness/docs/code-checks.md#テストのカバレッジ). What is
 /// measured per language is decided by the table `COVERAGES` in `crates/agents-harness/src/languages/coverage.rs`, and is not
 /// written here.
 fn coverage() -> Defaults {

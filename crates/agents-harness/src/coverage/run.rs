@@ -1,5 +1,5 @@
 //! `harness coverage`: measure the tests of the languages that are present, and stop a commit whose changed lines the
-//! tests do not run (→ src/agents_harness/docs/languages.md#テストのカバレッジ).
+//! tests do not run (→ src/agents_harness/docs/code-checks.md#テストのカバレッジ).
 //!
 //! The changed lines are the lines the commit adds, read from `git diff --cached`. The step therefore has to be started
 //! with the environment of the git hook (the checks of a derived repository are; the harness's own stage sets
@@ -29,7 +29,7 @@ pub fn description() -> String {
 - 数えた行のうちテストが実行した割合が `[coverage] min_changed` 未満なら、実行していない行を出力する。
 - 数えた行が `[coverage] min_lines` より少なければ判定しない。
 - 全体の割合は参考として出力する。前の値は保存しない。
-- 言語ごとの測り方の定義は、言語ガードの表（{ref:src/agents_harness/docs/languages.md#テストのカバレッジ}）にある。その言語が無いリポジトリでは何も出力しない。
+- 言語ごとの測り方の定義は、言語ガードの表（{ref:src/agents_harness/docs/code-checks.md#テストのカバレッジ}）にある。その言語が無いリポジトリでは何も出力しない。
 - ツール（cargo-llvm-cov と llvm-tools）が無ければ測らず、インストールするコマンドを出力する。
 
 オプション:

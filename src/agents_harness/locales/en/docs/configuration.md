@@ -157,8 +157,8 @@ when neither is written the hooks keep what a session said.
 
 # The `[github]` and `[node]` sections
 
-- `[node]`: whether to run the Node tools, and the checks the repository runs (`[node.commands]`) (→ [Language guard](./languages.md#language-guard),
-  [Language guard / Judge a Node check by running the registered command](./languages.md#judge-a-node-check-by-running-the-registered-command)).
+- `[node]`: whether to run the Node tools, and the checks the repository runs (`[node.commands]`) (→ [Language guard and tools](./languages.md#language-guard-and-tools),
+  [Language guard and tools / Registering a command for a Node check](./languages.md#registering-a-command-for-a-node-check)).
 - `[github]`: whether to use the CI workflow (`workflows`). When true (the default), sync delivers the CI workflow
   that the harness manages (`.github/workflows/harness-checks.yml`). When false, sync does not deliver it (and the next sync
   deletes it if it was delivered before), and the item GH-token becomes `disabled` (the reason is in docs/decisions/sync.md of agents-harness, "管理下の workflow は [github] workflows で断る").

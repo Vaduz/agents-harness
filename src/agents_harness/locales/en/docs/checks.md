@@ -90,7 +90,7 @@ An unset item is `missing`, and it does not make the exit code 1.
 The checker cannot tell which version of the instructions the host actually read, so what cannot be known is made a
 aspect that is not checked, and the reason is shown (it is not made `pass`). An item excluded by the language guard is `skipped` and an item
 disabled in the settings is `disabled`, and an item that would be read as "need not be run" (a check that needs to
-be run) is not put there (→ [Language guard](./languages.md#language-guard)).
+be run) is not put there (→ [Language guard and tools](./languages.md#language-guard-and-tools)).
 
 # Running doctor
 
@@ -180,7 +180,7 @@ pipe that does not close.
 If the runner knew languages, the checks before a commit would require a specific language, and the core would
 depend on languages.
 
-How a Node check runs through a registered command is in [Language guard / Judge a Node check by running the registered command](./languages.md#judge-a-node-check-by-running-the-registered-command).
+How a Node check runs through a registered command is in [Language guard and tools / Registering a command for a Node check](./languages.md#registering-a-command-for-a-node-check).
 
 It has only 4 mechanisms.
 
@@ -402,4 +402,4 @@ with exit 0 is not evidence that something is being checked. The exit code does 
 so check the number of targets as well. Some tools pass even with 0 targets, and they also pass when the target
 specification is too narrow and covers only part.
 The same applies when adding a tool: specify the targets explicitly, then break something to confirm (→
-[Locations of bundled items / Some tools skip directories that start with a dot](./layout.md#some-tools-skip-directories-that-start-with-a-dot)).
+[Language guard and tools / Targeting directories that start with a dot](./languages.md#targeting-directories-that-start-with-a-dot)).

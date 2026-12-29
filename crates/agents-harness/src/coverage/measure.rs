@@ -1,5 +1,5 @@
 //! Runs the measuring tool of a language, and finds out and installs what it needs (→
-//! src/agents_harness/docs/languages.md#テストのカバレッジ).
+//! src/agents_harness/docs/code-checks.md#カバレッジのツールと実行).
 //!
 //! The measuring tool runs the tests of the language and writes an lcov report. A language is added by a row in
 //! `COVERAGES` in `crates/agents-harness/src/languages/coverage.rs` and a branch in `command` here.

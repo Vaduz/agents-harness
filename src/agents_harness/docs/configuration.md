@@ -131,8 +131,8 @@ TOML にあって既定に無いキーは「知らないキー」として点検
 
 # `[github]` と `[node]` の節
 
-- `[node]` — Node の道具を動かすかどうかと、リポジトリが回す検査（`[node.commands]`）（→ [言語ガード](./languages.md#言語ガード)・
-  [言語ガード / Node の検査は登録したコマンドを回して判定する](./languages.md#node-の検査は登録したコマンドを回して判定する)）。
+- `[node]` — Node の道具を動かすかどうかと、リポジトリが回す検査（`[node.commands]`）（→ [言語ガードとツール](./languages.md#言語ガードとツール)・
+  [言語ガードとツール / Node のチェックにコマンドを登録する](./languages.md#node-のチェックにコマンドを登録する)）。
 - `[github]` — CI の workflow を使うか（`workflows`）。true（既定）のとき、ハーネスが管理する CI の workflow
   （`.github/workflows/harness-checks.yml`）を sync が届ける。false にすると sync は届けず（前に届けていれば次の sync が消す）、
   項目 GH-token は `disabled` になる（理由は agents-harness の docs/decisions/sync.md の「管理下の workflow は [github] workflows で断る」）。
