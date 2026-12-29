@@ -593,13 +593,53 @@ mod tests {
     /// The skills that the repository has for its own use and also ships as a seed. The seed is what the delivery's
     /// rewrite makes of the repository's copy, once the skill's own place counts as delivered. To tie another pair, add
     /// its name.
-    const TIED_SKILLS: &[&str] = &["fix-issue"];
+    const TIED_SKILLS: &[&str] = &["doc-maintenance", "fix-issue"];
+
+    /// The tied skills whose code blocks start a command with the bootstrap of this repository (which starts the
+    /// development build) where the seed says `harness`. In these skills the two forms are also the only ones allowed:
+    /// a code block of the repository's copy does not say `harness`.
+    const BOOTSTRAP_IN_BLOCKS: &[&str] = &["doc-maintenance"];
+
+    /// `own` with the commands in its code blocks in the seed's form, or the first line (from 1) of a code block that
+    /// already has the seed's form.
+    fn with_installed_commands(own: &str) -> Result<String, usize> {
+        let mut in_block = false;
+        let mut lines = Vec::new();
+        for (index, line) in own.split('\n').enumerate() {
+            if line.starts_with("```") {
+                in_block = !in_block;
+            } else if in_block && line.starts_with("harness ") {
+                return Err(index + 1);
+            } else if in_block && let Some(rest) = line.strip_prefix("src/agents_harness/bin/bootstrap ") {
+                lines.push(format!("harness {rest}"));
+                continue;
+            }
+            lines.push(line.to_string());
+        }
+        Ok(lines.join("\n"))
+    }
 
     /// The first line (from 1) in which `seed` differs from the rewritten `own`, with the two lines. None when they agree.
     fn seed_difference(skill: &str, own: &str, seed: &str, moves: &[(String, String)]) -> Option<String> {
         let mut pairs = vec![(format!("skills/{skill}/"), format!(".agents/skills/{skill}/"))];
         pairs.extend_from_slice(moves);
-        let (expected, _) = rewrite(&format!("skills/{skill}/SKILL.md"), own, &pairs);
+        let own = if BOOTSTRAP_IN_BLOCKS.contains(&skill) {
+            match with_installed_commands(own) {
+                Ok(text) => text,
+                Err(number) => {
+                    return Some(format!(
+                        "line {number}: the repository's copy starts a command with `harness`"
+                    ));
+                }
+            }
+        } else {
+            own.to_string()
+        };
+        let (expected, _) = rewrite(&format!("skills/{skill}/SKILL.md"), &own, &pairs);
+        // The copy lies one directory deeper than its seed (`src/agents_harness/skills/<name>/` against
+        // `.agents/skills/<name>/`), and the rewrite moves only the harness's own files. So a link to a file of the
+        // repository's root climbs one directory more in the copy.
+        let expected = expected.replace("](../../../../", "](../../../");
         if expected == seed {
             return None;
         }
@@ -636,5 +676,30 @@ mod tests {
             let found = seed_difference("x", own, &changed, &rule_pairs()).expect("differs");
             assert!(found.starts_with("line "), "{found}");
         }
+    }
+
+    #[test]
+    fn a_link_to_the_repository_root_climbs_one_more_in_the_copy() {
+        let own = "[a](../../../../docs/adr/README.md#x)\n";
+        let seed = "[a](../../../docs/adr/README.md#x)\n";
+        // Passing example: the same file of the repository's root from both places. Failing example: another file.
+        assert_eq!(seed_difference("x", own, seed, &rule_pairs()), None);
+        let other = seed.replace("adr/README.md", "README.md");
+        assert!(seed_difference("x", own, &other, &rule_pairs()).is_some());
+    }
+
+    #[test]
+    fn a_seed_may_name_the_installed_command_only_in_code_blocks() {
+        let own = "```bash\nsrc/agents_harness/bin/bootstrap docs\n```\n";
+        let seed = "```bash\nharness docs\n```\n";
+        let skill = BOOTSTRAP_IN_BLOCKS[0];
+        // Passing example: the command of a code block is in the form of each place.
+        assert_eq!(seed_difference(skill, own, seed, &rule_pairs()), None);
+        // Failing examples: the same difference in prose, the seed's form in a code block of the repository's copy, and a
+        // skill that does not have this difference.
+        let prose = |text: &str| text.replace("```bash\n", "").replace("\n```", "");
+        assert!(seed_difference(skill, &prose(own), &prose(seed), &rule_pairs()).is_some());
+        assert!(seed_difference(skill, seed, seed, &rule_pairs()).is_some());
+        assert!(seed_difference("x", own, seed, &rule_pairs()).is_some());
     }
 }
