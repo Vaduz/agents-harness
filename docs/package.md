@@ -5,14 +5,6 @@
 
 前提は package としてバージョンを固定して配る決定（[docs/decisions/architecture.md / ハーネスは package としてバージョンを固定して配り、派生は設定・skill・役割文・配線だけを持つ](./decisions/architecture.md#ハーネスは-package-としてバージョンを固定して配り派生は設定skill役割文配線だけを持つ)。ユーザの判断、2026-09-26）で、ここでは書き直さない。
 
-- 決定 1 — このリポジトリは src 型にする。package に入るもの（道具と hook・bootstrap・届ける文書・skill・
-  役割文・git の hook・台帳の TOML・道具の宣言）は、全部 src/agents_harness/ の下の実体にする。ルート直下には
-  package に入らないもの（このリポジトリ自身の文書 docs/・判定表 tests/・設定 .config/ など）
-  だけを置く。当初の決定では入口を bin/、届けるものと台帳をルート直下に置く形だったが、ルートに package に
-  入るものと入らないものが混ざり、何が package の中身かをルートの一覧から読めないので改めた（ユーザの
-  指摘、2026-09-26）。
-- 決定 2 — 派生リポジトリは package をバージョンを固定して導入する。派生リポジトリが持つのは設定・skill・
-  役割文・hook の配線だけで、写す道具と移行の仕組みは役目を終える。
 - 決定 3 — このリポジトリ自身の hook と skill の配線は、ソースの置き場を直接指す。書き出した写しは
   追跡しない。
 
@@ -20,62 +12,12 @@
 
 - 決定 — package の名前は `agents-harness`（リポジトリ名と同じ）、CLI の名前は `harness`
   （[docs/decisions/architecture.md / CLI の名前は harness にする（package 名・conf.d の名前は agents-harness のまま）](./decisions/architecture.md#cli-の名前は-harness-にするpackage-名confd-の名前は-agents-harness-のまま)）。
-- 理由 — package の名前は取得元の git の URL にも出るので、リポジトリ名とそろえると 1 つの名前で引ける。
-- 変えないもの — 設定ファイルの名前（`.config/agent-harness.toml`）・環境変数の接頭辞（`AGENT_<名前>` の形）・
-  guard の抜け道（`AGENT_GUARD_OK`）。どれも派生リポジトリの持ち物か、ユーザが打つものの中に
-  書かれていて、名前を変えると全部の派生リポジトリで書き換えが要る。
-- 却下した案 — 単数形（agent-harness）にそろえる案。リポジトリ名と package の名前がずれ、取得元の URL と
-  package の名前の 2 つを覚えることになる。
 
 # このリポジトリの配置
 
 決定 1 の置き場に、次の中身を割り当てる。ツリーの図は使わず、置き場ごとに書く。
 
-- crates/agents-harness/Cargo.toml — crate の名前（`agents-harness`）とバージョン。バージョンは Cargo.toml に
-  固定で書き（git の tag から導く形は採らない）、tag の名前が `v` とバージョンをつないだものと一致するかを
-  リリースの前に検査する（開発用の下位コマンド `release-check <tag>`。tag がまだ無いこと・
-  作業ツリーが clean で HEAD が origin の main に在ることも見る。[docs/decisions/release.md / リリースの前に tag の名前とバージョンを照合する release-check を回し、tag は検査では打たない](./decisions/release.md#リリースの前に-tag-の名前とバージョンを照合する-release-check-を回しtag-は検査では打たない)）。
-- src/ — package の同梱データと TypeScript の検査器。実行ファイルのコード（hook・guard・点検・検査器・同期の道具）は
-  crates/agents-harness/ に在る。crates の中の分け方は
-  [道具は検査する対象ごとに分ける](../src/agents_harness/docs/layout.md#道具は検査する対象ごとに分ける)の意味空間に従う。
-  割り当ては [src/ の中の割り当て](#src-の中の割り当て)。TypeScript の検査器は src/ に置き、実行ファイルにデータとして
-  同梱する。
-- src/agents_harness/ の下のデータ — package に入る道具以外のもの（置き場ごとの一覧は
-  [src/ の中の割り当て](#src-の中の割り当て)）。bootstrap 1 本（bin/bootstrap。bin/harness から改名した。中身は
-  [docs/distribution.md / bootstrap](./distribution.md#bootstrap)。hook の配線・git の hook・
-  npm の scripts が名指すのはこちら）・ハーネスの文書（docs/）・skill と役割文
-  （skills/・prompts/）・git の hook（githooks/）・台帳の TOML・道具の宣言（harness-tools.toml）。
-- tests/ — TypeScript の単体テスト。実行ファイルには入れない。判定表は crates/agents-harness/tests/ に在る。まとめて回す計画は
-  `check --harness` の工程の表（crates/agents-harness/src/checks/harness.rs）が持つ（[サブコマンドの規則](./architecture.md#サブコマンドの規則)の
-  開発用の下位コマンド）。
-  - ハーネスの文書は派生リポジトリへ届ける（[docs/distribution.md / 届ける文書](./distribution.md#届ける文書)）。
-  - skill と役割文は、派生リポジトリへ届けるものと、このリポジトリだけのもの（fix-issue と doc-maintenance）が
-    同居するので、届けるものは台帳で名指す。
-  - 台帳は機能の登録簿（`src/agents_harness/harness-features.toml`）と、派生リポジトリへ届けるものの
-    一覧（`src/agents_harness/harness-delivery.toml`）と、テンプレートの seed の単位と過去のバージョンの台帳
-    （`src/agents_harness/harness-template.toml`。harness-manifest.toml の seed の一覧を置き換えた）。
-  - 道具の宣言（`src/agents_harness/harness-tools.toml`）は派生リポジトリへも届ける。このリポジトリの mise が
-    読む置き場 `.config/mise/conf.d/harness-tools.toml` は、その実体への symlink（mise 2026.8.10 が symlink
-    越しに読むことを `mise ls --current` で確認した、2026-09-26）。
-- docs/ — このリポジトリ自身の決定（この文書）。届けない
-  （[このリポジトリ自身の決定の置き場](#このリポジトリ自身の決定の置き場)）。package の外なので同梱されない。
-- `.config/agent-harness.toml` — このリポジトリ自身の設定。自己検査の値（文書の検査の `[docs]`）もここに
-  書く（以前は別のファイルに分けて .config/ に置いていた）。届けないので package の外に在り、
-  tmuxp の配置・mise と同じ .config/ に並ぶ。
-- ルートに package.json を置かない決まりは変わらない（→
-  [言語ガード / ルートに package.json を置かない](../src/agents_harness/docs/languages.md#ルートに-packagejson-を置かない)）。
-  TypeScript の単体テストを回す package.json は tests/ の側に置く。
-
-同梱するデータ（bootstrap・届ける文書・skill と役割文・git の hook・台帳の TOML・道具の宣言）は、src/agents_harness/ の下に
-実体として置き、build.rs が実行ファイルへ写す（[docs/decisions/architecture.md / 同梱は追跡ファイルだけを build.rs で写す](./decisions/architecture.md#同梱は追跡ファイルだけを-buildrs-で写す)）。
-package の外（docs/・tests/・.config/ の下の自己検査の設定）は同梱されない。
-
 # src/ の中の割り当て
-
-実行ファイルのコードは `crates/agents-harness/` に在る。module の割り当ては、`crates/agents-harness/src/main.rs` の `mod` の並びと
-各 module の冒頭のコメントを正とし、ここには module の一覧を写さない。写すと module を動かす変更のたびに
-2 か所を直すことになり、片方が黙って腐る（→
-[文書の書き方 / 設定値と一覧は文書に書き写さない](../src/agents_harness/docs/documentation.md#設定値と一覧は文書に書き写さない)）。
 
 crate の module の割り当ては次のとおり（b4341e8 時点）。
 
@@ -113,98 +55,10 @@ crate の module の割り当ては次のとおり（b4341e8 時点）。
   暦と時刻の文字列の換算（`iso`。何も読まない純粋な計算で、`core` も読む）・期間のフラグ `--days`・`--since`・`--until` の意味（`period`。`stats` と `recall` が読む。
   [docs/decisions/architecture.md / 時刻と暦の部品は crate 直下に置く](./decisions/architecture.md#時刻と暦の部品は-crate-直下に置く)）・
   sha256（`sha256`）・隠しの下位コマンド（`dev`）など。
-- 読み手が `cli` だけの module のうち、`tmp_owners` は `skill/` の下に移した（tmp-workspace の skill が名指す道具で、
-  skill に同梱していた道具の移し先なので、読み手の意味空間は skill）。`dev` と `node_checks` は crate の直下に残した。
-  `dev` は config・pin・delivery・githooks・languages の答えを出す隠しの下位コマンドで、読み手は 1 つの意味空間ではなく
-  全部の共有部品の判定表（`tests/lib_*.rs`）。`node_checks` は package 側の TypeScript の検査器（`code`・`deps`）を bun で起動する
-  crate 側の起動係で、移す先の `code/` は crate に無い（検査器は package 側に残る）。1 本のために意味空間の
-  ディレクトリを足すのは構造の決定なので、小さい整理の範囲では採らなかった。
-
-決めたこと。
-
-- 共有部品（crate の直下）に入れるのは、2 つ以上の意味空間から読まれるものだけ（→
-  [同梱物の置き場 / 道具は検査する対象ごとに分ける](../src/agents_harness/docs/layout.md#道具は検査する対象ごとに分ける)）。
-  例として、設定（`crates/agents-harness/src/config/mod.rs`）は hook とほぼ全部の道具が、git の hook の判定
-  （`crates/agents-harness/src/githooks.rs`）は SessionStart の hook と agents の道具（sync・git-hooks・点検）が読む。
-  TypeScript の `_lib`（`src/agents_harness/_lib/`）は code と deps が読む。
-- TypeScript の検査器は src/ の下に置き、実行ファイルにデータとして同梱する。単体テスト（`*.test.ts`）と、
-  それを回す package.json・bun.lock は tests/ に置く。テストは src/ の下の実体を相対パスで import する。
-- 直接起動するファイル（bin/ の bootstrap・git の hook）は shebang と実行権限を持つ。TypeScript の
-  検査器は cli が bun に渡して起動するので、持たない。この決まりを機械で見る点検は今は無い
-  （作り直しは別の Issue で扱う）。
-
-package の同梱データの置き場（[このリポジトリの配置](#このリポジトリの配置)）。実体を src/agents_harness/ の下に置き、
-実行ファイルが build 時に写して同梱する。
-
-- src/agents_harness/bin/bootstrap — bootstrap。sync が派生リポジトリへ届ける元。
-- src/agents_harness/docs/ — ハーネスの文書。このリポジトリ自身の決定（docs/）は入れない。
-- src/agents_harness/skills/ — skill。このリポジトリだけの skill も同梱され、どれを届けるかは台帳が決める。
-- src/agents_harness/prompts/ — 役割文。
-- src/agents_harness/githooks/ — git の hook。
-- src/agents_harness/harness-features.toml — 機能の登録簿。点検が在り処を引く。
-- src/agents_harness/harness-delivery.toml — 派生リポジトリへ届けるファイルの一覧と、キー単位で混ぜる配線
-  （[docs/distribution.md / 派生リポジトリが持つもの](./distribution.md#派生リポジトリが持つもの)）。
-- src/agents_harness/wiring/ — 派生の形の配線（Claude と Codex）。sync が混ぜる元。
-- src/agents_harness/harness-template.toml — テンプレートの seed の単位と、言語ごとにパスごとの過去のバージョンの blob の名前
-  （`[history.<言語>]`。[docs/decisions/template.md / seed は .seed の名前で同梱し、単位と台帳でバージョンを持つ](./decisions/template.md#seed-は-seed-の名前で同梱し単位と台帳でバージョンを持つ)。harness-manifest.toml の seed の一覧を置き換えた。言語ごとにした決定は [docs/decisions/template.md / テンプレートの seed は言語ごとに持ち、当てる言語は対象の clone の設定で決める](./decisions/template.md#テンプレートの-seed-は言語ごとに持ち当てる言語は対象の-clone-の設定で決める)）。文書の検査と点検が、
-  このリポジトリが持たない seed を見分けるためにも読む。
-- src/agents_harness/template/ — テンプレートの seed の中身。派生リポジトリでのパスに .seed を付けた名前で置く。seed の訳は
-  src/agents_harness/locales/<言語>/template/ の下に同じ名前で置く。
-- src/agents_harness/harness-tools.toml — ハーネスが要る CLI の道具の宣言。このリポジトリの mise は
-  `.config/mise/conf.d/harness-tools.toml`（この実体への symlink）から読む。注釈が英語の写し
-  src/agents_harness/locales/en/harness-tools.toml は、英語の派生リポジトリへ届ける。
-- src/agents_harness/locales/ — 出力の文面の訳（言語ごとの messages.toml と、`--help` の説明の help.toml。英語は
-  `src/agents_harness/locales/en/` の下）。実行ファイルが同梱して読むだけで、派生リポジトリへは届けない（→
-  [設定を埋める / 表示の言語は環境と設定で決める](../src/agents_harness/docs/configuration.md#表示の言語は環境と設定で決める)）。
-  届けるファイルの訳（文書・役割文・skill・package.fragment.json・CI の workflow・tmuxp.yaml・harness-tools.toml・git の hook。
-  原文と同じ相対パス）と、その節の対応表 sections.toml も
-  同じ置き場に置く。訳は、設定の言語が
-  その言語の clone で、原文の代わりに原文の届け先へ届く（→
-  [文書の書き方 / 訳は原文の節と対で持つ](../src/agents_harness/docs/documentation.md#訳は原文の節と対で持つ)）。
 
 自己検査の設定は package に入れない。読むのはこのリポジトリの自己検査だけで、派生リポジトリへは届けないので、
 このリポジトリ自身の `.config/agent-harness.toml` の `[docs]` に書く（[役目を終えるものと形を変えるもの](#役目を終えるものと形を変えるもの)）。
 
-下位コマンドと起動する module の対応は `crates/agents-harness/src/cli.rs` が持つ。
-
-判断に迷ったもの。
-
-- 点検（doctor）は guard・hookutil を読む。点検は、ほかの意味空間の既定値や判定を
-  読んで確認するのが仕事なので、読まれる側を共有部品に動かさず、点検の側の例外として扱う。共有部品の
-  基準（2 つ以上の意味空間から読まれるもの）に点検の参照を数えると、hook の本体まで共有部品に入る。
-  例外の範囲は guard・hookutil に限らず「点検は、ほかの意味空間の答えを読む側」である。doctor
-  （`crates/agents-harness/src/agents/doctor/`）は、b4341e8 の時点で、言語ガード（`languages`）・git の hook の判定（`githooks`）・
-  `skill::frontmatter`・`doc` の `common`・`check_markup`・`doc_claims`・`delivery`・`cli::COMMANDS`・`hooks::literals`・
-  `i18n::switch` なども読む。読む先の一覧は doctor の `use crate::` が正で、ここには写さない。
-- hookutil は hook と点検だけが読むので、上の例外により hooks に置く。
-- `msg!` 由来の module の循環は、循環を解く決定（[docs/decisions/architecture.md / module の循環は共有部品を葉の置き場へ出して解く](./decisions/architecture.md#module-の循環は共有部品を葉の置き場へ出して解く)）では解かずに残す。残るのは `config` と `i18n` の循環（config が `msg!` で文面を作り、
-  i18n が設定の言語を読む）と `delivery` と `i18n` の循環。後者の i18n 側の辺は crates/agents-harness/src/i18n/refs.rs の
-  `crate::delivery::list::ledger()`・`crate::delivery::rewrite::references::moved` と、crates/agents-harness/src/i18n/sections.rs の
-  `crate::delivery::template_ledger::derived_path`、delivery 側の辺は crates/agents-harness/src/delivery/ の list.rs・rewrite/references.rs・
-  rewrite/keeps.rs・template_ledger.rs の `use crate::i18n::{Lang, sections}`（その下の ledger.rs・problems.rs・record.rs も `Lang` を読む）。どちらも意味は 1 方向で、
-  文面の描画（`msg!`）が文書の参照 `{ref:…}` を届け先のパスに写すために台帳を読み、台帳と書き換えは訳の置き場の規則を読む。
-  完全に解くには i18n が delivery を読まない形（描画側へ台帳の引き方を渡す、seed かどうかの判定を delivery 側へ寄せる、
-  など）が要り、`msg!` の描画の経路を変える設計変更になる。必要になったときに Issue を切る。
-- クラウドの初期化（hooks/session_start_remote.sh）は、package に移したときは `.sh` のまま置いた。移動と
-  書き直しを同じ commit の列に混ぜないため。今の本体は `crates/agents-harness/src/hooks/session_start_remote.rs`。クラウドのセッションで mise を入れる形は
-  [docs/distribution.md / bootstrap](./distribution.md#bootstrap)。
-- package.fragment.json は派生リポジトリの人が自分の package.json へ写す元。
-  - 決定（Organizer の判断、2026-09-27）— 届けるファイルに入れ、派生リポジトリの
-    `.agents/harness/` の下（bootstrap と同じ置き場）に置く。派生リポジトリの README の Node の手順がこのパスを
-    名指すので、「派生リポジトリ自身のファイルが決まったパスで名指すもの」に当たる（[docs/distribution.md / 派生リポジトリが持つもの](./distribution.md#派生リポジトリが持つもの)）。
-    バージョンアップして中身が変わると sync の書く前の一覧に出るので、派生リポジトリが自分の package.json を合わせる
-    合図になる。ネットワーク無しで開ける。
-  - 却下した案 — 断片を出す下位コマンドを足す案。バージョンアップしても変わったことがどこにも出ず、手順を思い出して
-    打ち直すしか無い。
-  - 代償 — Node を使わない派生リポジトリにも 1 本届く。届けるファイルはバージョンと一致させる決まりなので、言語で
-    出し分けない（sync の判定が clone ごとに変わる形を持ち込まない）。
-  - devDependencies の typescript は、package の中の検査器（exports・cycles・mocks）も派生リポジトリの node_modules から
-    引く（`NODE_PATH`）。範囲は ^5.0.0 で、検査器は 5 系と 6 系を通す（[役目を終えるものと形を変えるもの](#役目を終えるものと形を変えるもの)）。
-- 2 本の README（hook と道具）はコードの隣に置く。ハーネスの文書からのリンクは docs/ の中だけにする
-  決まり（[docs/distribution.md / 届ける文書](./distribution.md#届ける文書)）なので、文書からは名前で名指す。
-- 変異を当てた clone で package を起動する方法 — doctor-cases は、基準の clone を置き場ごと写し、写した置き場の中の
-  package を書き換える形にした（Organizer の判断、2026-09-27。その時点の実測で、58 件を 16 並列で 16〜17 秒。
-  手元の 32 コアの 1 台）。check-derived は、写した package の置き場を `--package-dir` で渡す形にした。
 - skill に同梱していた道具（tmp-owners）は、下位コマンド（`crates/agents-harness/src/skill/tmp_owners.rs`）にした。
 
 # 役目を終えるものと形を変えるもの
@@ -220,10 +74,6 @@ package の同梱データの置き場（[このリポジトリの配置](#こ�
   単位に移した（[ADR 0003 / 決定](./adr/0003-bundle-template-seeds-in-harness.md#決定)）。文書の検査と点検（T10）は、その単位の paths を読む。初回だけ置くものの
   中身も同じ変更で agents-harness に同梱した。輸出元のリポジトリを渡して受け取る今の template の下位コマンドは、
   テンプレートを当てる判定（[docs/decisions/template.md / テンプレートは単位ごとに記録を見て当て、断った単位は置き直さない](./decisions/template.md#テンプレートは単位ごとに記録を見て当て断った単位は置き直さない)）に置き換わるまで、輸出元のリポジトリの clone に置く一覧のファイルを読む。
-- 機能の登録簿（`src/agents_harness/harness-features.toml`）— 残す。
-  - `files` — 機能を成すこのリポジトリのソースのパス（src/・docs/・tests/ など）。
-  - `template_files` — 機能が使う、テンプレートが置くファイル。
-  - 点検の T12 は、登録簿とこの clone・doctor の項目の食い違いを見る。見る中身の正本は `crates/agents-harness/src/agents/doctor/t/t12.rs` の `check_t12()` の説明。
 - 自己検査の設定 — このリポジトリ自身の `.config/agent-harness.toml` の `[docs]` に置く。分けていたのは
   配る設定と混ぜないためで、このリポジトリの設定は派生リポジトリへ届かない。読み手はこのリポジトリの文書の
   検査だけ。
@@ -282,12 +132,6 @@ package の同梱データの置き場（[このリポジトリの配置](#こ�
       の照合は確認しているためで、欄全体を unknown にすると、確認した部分が値から見えなくなる。
   - shebang と実行権限の決まり（[src/ の中の割り当て](#src-の中の割り当て)）を機械で見る点検は今は無い
     （作り直しは別の Issue で扱う）。
-- 判定表とそれを回す下位コマンド — doctor-cases・check-derived・harness-only は開発用に移した
-  （[サブコマンドの規則](./architecture.md#サブコマンドの規則)）。判定表が仮リポジトリを組むときは、走らせている clone の
-  ハーネスを写すのではなく、package を入れて init する（harness-only・doctor-cases・
-  check-derived のどれもこの形にした）。
-- Node の道具を消す手順 — TypeScript の検査器は package に入り、派生リポジトリの clone には無いので、派生リポジトリが
-  消すものは無い。README の `git rm` の手順と、それを見る点検は役目を終えた。動かすかどうかは言語ガードが決める。
   - 決定 — 検査器を起動するときに、clone のルートの node_modules を `NODE_PATH` で渡す。package（バージョンごとの cache の
     置き場）の中の検査器は、派生リポジトリの node_modules の typescript を引けない（bun はファイルの位置から node_modules を探す。
     →
@@ -306,13 +150,3 @@ package の同梱データの置き場（[このリポジトリの配置](#こ�
 
 # このリポジトリ自身の決定の置き場
 
-- 決定 — seed を配る clone かどうかの判定が在った間は、この文書と Issue のコメントに書いた。
-- 決定 — この文書自身は docs/ に置き、ハーネスの文書の置き場（src/agents_harness/docs/）には置かない。
-  docs/ は package の外で派生リポジトリへ届かないので、この文書はこのリポジトリの目次だけから指される。
-- 決定 — 写しの形の判定は消したので、以後は docs/ の下の ADR の置き場（`harness adr-next` が
-  採番する置き場）に書く。届ける文書の一覧には入れない。判定は manifest の読み手から消した（manifest に残るのは
-  seed の一覧だけ）。
-- 理由 — 判定が在った間は、ADR の置き場が manifest の seed のパスで、このリポジトリに置くと seed を配る clone と
-  判定され、ほかの seed の不在で点検と文書の検査が落ちた。
-- 却下した案 — 別の名前の置き場を新しく作る案。ADR の規約の検査と採番の道具は既定の置き場を前提に
-  していて、名前を変えると設定を 2 か所で足すことになる。

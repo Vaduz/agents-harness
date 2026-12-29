@@ -100,6 +100,10 @@ package 化の全体の形・ロードマップ・配置・Rust の実行ファ�
   （actionlint・bun・ruff・shellcheck・taplo・uv・yamllint）を出した。git 2.43.0 では、hook の $0 が src/agents_harness/githooks/pre-commit
   になった。却下した案は、直前のルート直下 + symlink の形で、上の症状のとおり。
 - 出どころ: 2026-09-26。ユーザの指摘による決定 1 の訂正（Organizer が承認）。2026-10-04 に Organizer が閉じた。
+- 追記（2026-12-29。docs/package.md から移した事実）:
+  - クラウドの初期化（hooks/session_start_remote.sh）は、package に移したときは `.sh` のまま置いた。移動と
+    書き直しを同じ commit の列に混ぜないため。今の本体は `crates/agents-harness/src/hooks/session_start_remote.rs`。クラウドのセッションで mise を入れる形は
+    [docs/distribution.md / bootstrap](../distribution.md#bootstrap)。
 
 # 配布は mise 経由にし、派生には sh の bootstrap だけを届ける
 
@@ -285,6 +289,10 @@ package 化の全体の形・ロードマップ・配置・Rust の実行ファ�
   する。使い方の 1 行目は「使い方: harness …」にし、version と --version に出す package の名前は agents-harness のままにする。
 - 理由と却下した案: Issue に、名前を替える理由は書かれていない（ユーザの決定）。却下した案は、記録に無い。
 - 出どころ: 2026-10-01。ユーザの決定。Organizer が検収した。
+- 追記（2026-12-29。docs/package.md から移した理由と却下した案）:
+  - 理由 — package の名前は取得元の git の URL にも出るので、リポジトリ名とそろえると 1 つの名前で引ける。
+  - 却下した案 — 単数形（agent-harness）にそろえる案。リポジトリ名と package の名前がずれ、取得元の URL と
+    package の名前の 2 つを覚えることになる。
 
 # prerelease の tag のバージョンの数字は tag に揃え、rc の build は資産と導入の確認に限る
 
@@ -466,6 +474,13 @@ package 化の全体の形・ロードマップ・配置・Rust の実行ファ�
   葉へ出す形を採らなかったのは、session_actions が使うフラグの組み立て（flags_for など）が設定と起動係を読み、葉に出す部品が増えすぎるため。
   読み手が 1 つだけで、その読み手が組み立ての層に置けるときは、移すほうが小さい。
 - 出どころ: 2026-10-06。Worker が実装し、Organizer が検収した（残る循環を未決に記録する判断を含む）。
+- 追記（2026-12-29。docs/package.md から移した残る循環の辺）:
+    `crate::delivery::list::ledger()`・`crate::delivery::rewrite::references::moved` と、crates/agents-harness/src/i18n/sections.rs の
+    `crate::delivery::template_ledger::derived_path`、delivery 側の辺は crates/agents-harness/src/delivery/ の list.rs・rewrite/references.rs・
+    rewrite/keeps.rs・template_ledger.rs の `use crate::i18n::{Lang, sections}`（その下の ledger.rs・problems.rs・record.rs も `Lang` を読む）。どちらも意味は 1 方向で、
+    文面の描画（`msg!`）が文書の参照 `{ref:…}` を届け先のパスに写すために台帳を読み、台帳と書き換えは訳の置き場の規則を読む。
+    完全に解くには i18n が delivery を読まない形（描画側へ台帳の引き方を渡す、seed かどうかの判定を delivery 側へ寄せる、
+    など）が要り、`msg!` の描画の経路を変える設計変更になる。必要になったときに Issue を切る。
 
 # module の間の依存は、数え方を決めて測り直し、後続の候補に分ける
 

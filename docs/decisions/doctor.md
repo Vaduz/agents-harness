@@ -102,6 +102,14 @@
   ケースとして残すか、組めないことを理由に外すかを案として挙げ、Organizer が外すと判断した。判定表を cases の工程に入れる形は、全体の所要時間が長くなるので、
   doctor の工程に置いた。
 - 出どころ: 2026-09-27。Worker が実装し、写しの形の基準を外す判断は Organizer。
+- 追記（2026-12-29。docs/package.md から移した実測と条件）:
+  - 変異を当てた clone で package を起動する方法 — doctor-cases は、基準の clone を置き場ごと写し、写した置き場の中の
+    package を書き換える形にした（Organizer の判断、2026-09-27。その時点の実測で、58 件を 16 並列で 16〜17 秒。
+    手元の 32 コアの 1 台）。check-derived は、写した package の置き場を `--package-dir` で渡す形にした。
+  - 判定表とそれを回す下位コマンド — doctor-cases・check-derived・harness-only は開発用に移した
+    （[docs/architecture.md / サブコマンドの規則](../architecture.md#サブコマンドの規則)）。判定表が仮リポジトリを組むときは、走らせている clone の
+    ハーネスを写すのではなく、package を入れて init する（harness-only・doctor-cases・
+    check-derived のどれもこの形にした）。
 
 # 明示の core.hooksPath が hook の無い置き場を指す clone は、steps の有無にかかわらず C12 を fail にする
 

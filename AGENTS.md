@@ -74,8 +74,6 @@
 - [Issue 番号を書かずに決定を指す](./docs/development.md#issue-番号を書かずに決定を指す)
 - [コードのコメントは英語だけで書く](./docs/development.md#コードのコメントは英語だけで書く)
 - [人向けの文書は日本語が原文で英語の訳を持つ](./docs/development.md#人向けの文書は日本語が原文で英語の訳を持つ)
-- [このリポジトリの配置](./docs/development.md#このリポジトリの配置)
-- [ファイルとディレクトリは意味空間で分ける（階層的抽象化）](./docs/development.md#ファイルとディレクトリは意味空間で分ける階層的抽象化)
 
 ## ハーネスの構造
 
@@ -84,9 +82,12 @@ package の名前・ソースの置き場・TypeScript のチェッカー・サ�
 
 - [package の構成と名前](./docs/architecture.md#package-の構成と名前)
 - [ソースと同梱データのディレクトリ](./docs/architecture.md#ソースと同梱データのディレクトリ)
+- [crate の module の配置](./docs/architecture.md#crate-の-module-の配置)
+- [module の依存の向き](./docs/architecture.md#module-の依存の向き)
 - [TypeScript のチェッカー](./docs/architecture.md#typescript-のチェッカー)
 - [サブコマンドの規則](./docs/architecture.md#サブコマンドの規則)
 - [入出力の規則](./docs/architecture.md#入出力の規則)
+- [ファイルとディレクトリは意味空間で分ける（階層的抽象化）](./docs/architecture.md#ファイルとディレクトリは意味空間で分ける階層的抽象化)
 
 ## 派生リポジトリへの配布
 

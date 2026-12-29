@@ -214,6 +214,22 @@
   有無で古い clone を見分けるのにも使う（→ [複数エージェントで回す / 起動の形](../src/agents_harness/docs/multi-agent.md#起動の形)・
   [docs/decisions/delivery.md / 役割文はハーネスの置き場の下に届ける](./decisions/delivery.md#役割文はハーネスの置き場の下に届ける)）。
 
+- 決定 2 — 派生リポジトリは package をバージョンを固定して導入する。派生リポジトリが持つのは設定・skill・
+  役割文・hook の配線だけで、写す道具と移行の仕組みは役目を終える。
+
+- package.fragment.json は派生リポジトリの人が自分の package.json へ写す元。
+  - 決定（Organizer の判断、2026-09-27）— 届けるファイルに入れ、派生リポジトリの
+    `.agents/harness/` の下（bootstrap と同じ置き場）に置く。派生リポジトリの README の Node の手順がこのパスを
+    名指すので、「派生リポジトリ自身のファイルが決まったパスで名指すもの」に当たる（[docs/distribution.md / 派生リポジトリが持つもの](./distribution.md#派生リポジトリが持つもの)）。
+    バージョンアップして中身が変わると sync の書く前の一覧に出るので、派生リポジトリが自分の package.json を合わせる
+    合図になる。ネットワーク無しで開ける。
+  - 却下した案 — 断片を出す下位コマンドを足す案。バージョンアップしても変わったことがどこにも出ず、手順を思い出して
+    打ち直すしか無い。
+  - 代償 — Node を使わない派生リポジトリにも 1 本届く。届けるファイルはバージョンと一致させる決まりなので、言語で
+    出し分けない（sync の判定が clone ごとに変わる形を持ち込まない）。
+  - devDependencies の typescript は、package の中の検査器（exports・cycles・mocks）も派生リポジトリの node_modules から
+    引く（`NODE_PATH`）。範囲は ^5.0.0 で、検査器は 5 系と 6 系を通す（[docs/architecture.md / TypeScript のチェッカー](./architecture.md#typescript-のチェッカー)）。
+
 # .claude/settings.json でマージするキー
 
 - キー単位で混ぜるファイル — `.claude/settings.json` の hooks・env・autoMemoryEnabled・permissions.allow・
