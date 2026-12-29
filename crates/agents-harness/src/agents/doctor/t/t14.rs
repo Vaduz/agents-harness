@@ -30,7 +30,7 @@ static LEDGER_MATCHES: Decl = Decl {
         msg_in!(
             lang,
             "doctor.t14.cond.ledger_matches",
-            "届けるファイルの一覧（harness-delivery.toml）の executable と、git の index の mode が一致する"
+            "配布するファイルの一覧（harness-delivery.toml）の executable と、git の index の mode が一致する"
         )
     },
     exceptions: &[PROCESS_TIMED_OUT],
@@ -71,7 +71,7 @@ struct ModeScan {
 fn invocation_reason() -> String {
     msg!(
         "doctor.t14.not_checked_invocation",
-        "実行権限は、実行して確認するものが無い（届けたファイルの実行権限は、届けるファイルの一覧と sync --check（T10）が点検する）"
+        "実行権限は、実行して確認するものが無い（配布したファイルの実行権限は、配布するファイルの一覧と sync --check（T10）が点検する）"
     )
 }
 
@@ -180,7 +180,10 @@ fn delivered_in_tree(root: &Path) -> Result<Delivered, String> {
     let package = root.join(PACKAGE_DIR);
     let ledger = delivery::list::ledger_in_tree(&package)?;
     if ledger.deliver.is_empty() {
-        return Err(msg!("doctor.t14.no_deliver", "届けるもの（[[deliver]]）が 1 つも無い"));
+        return Err(msg!(
+            "doctor.t14.no_deliver",
+            "配布するもの（[[deliver]]）が 1 つも無い"
+        ));
     }
     let mut files: Vec<(String, String)> = delivery::list::delivered_files_in_tree(&ledger, &package)
         .into_iter()
@@ -231,7 +234,7 @@ fn ledger_mismatches(
         if !files.iter().any(|(known, _)| known == dest) {
             problems.push(msg!(
                 "doctor.t14.not_delivered",
-                "{dest}（一覧にあるのに届けない）",
+                "{dest}（一覧にあるのに配布しない）",
                 dest = dest
             ));
         }
@@ -262,13 +265,13 @@ fn t14_remediation(scan: &ModeScan, ledger_problems: &LedgerProblems) -> String 
     match ledger_problems {
         Ok(problems) if !problems.is_empty() => fixes.push(msg!(
             "doctor.t14.ledger_mismatch",
-            "届けるファイルの一覧（harness-delivery.toml）の executable と、元のファイルの mode が一致しない: {paths}",
+            "配布するファイルの一覧（harness-delivery.toml）の executable と、元のファイルの mode が一致しない: {paths}",
             paths = head(problems)
         )),
         Ok(_) => {}
         Err(_) => fixes.push(msg!(
             "doctor.t14.ledger_unreadable",
-            "届けるファイルの一覧（harness-delivery.toml）を読める形に直す（読めない理由は「設定」に出ている）"
+            "配布するファイルの一覧（harness-delivery.toml）を読める形に直す（読めない理由は「設定」に出ている）"
         )),
     }
     sentences(&fixes)
@@ -307,7 +310,7 @@ fn result_row(scan: &ModeScan, ledger_problems: &LedgerProblems, origin: Origin)
             Outcome::Fail,
             msg!(
                 "doctor.t14.cond.ledger_unreadable",
-                "届けるファイルの一覧（harness-delivery.toml）が読めない: {error}",
+                "配布するファイルの一覧（harness-delivery.toml）が読めない: {error}",
                 error = error
             ),
         ),
@@ -367,7 +370,7 @@ pub fn check_t14() -> Vec<Row> {
             "T14",
             &msg!(
                 "doctor.t14.package",
-                "届けたファイルの実行権限は、届けるファイルの一覧（executable）と sync --check（T10）が点検する"
+                "配布したファイルの実行権限は、配布するファイルの一覧（executable）と sync --check（T10）が点検する"
             ),
             None,
             here!("check_t14"),

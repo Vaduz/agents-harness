@@ -54,6 +54,8 @@ if needed. `harness terms` reads only the entries under "Terms", not the words o
 - `置き場` → ディレクトリ, 保存先
   - A place where files are put is a ディレクトリ, and where data is kept is a 保存先.
 - `道具` → ツール
+- `届ける` → 配布する
+  - Putting a file of the harness into a clone is 「配布する」: `届けたファイル` → `配布したファイル`.
 - `落ちる`, `落とす` → 失敗する, エラーにする
   - A test or a command that does not succeed 「失敗する」. A check that reports a problem it found as a failure 「エラーにする」, and not letting an operation or a commit through is 「止める」: `docs のチェックが落とす` → `docs のチェックがエラーにする`.
   - A process that ends unintentionally 「異常終了する」.

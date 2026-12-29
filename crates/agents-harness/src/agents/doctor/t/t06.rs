@@ -124,7 +124,7 @@ fn markup_evidence(docs: &[(String, crate::config::value::Value)], targets: &[St
             } else {
                 msg!(
                     "doctor.t06.registry_without_delivered",
-                    "一覧は無い（追跡している .md の全部から [docs.markup_exempt] と届けたファイルを除く）"
+                    "一覧は無い（追跡している .md の全部から [docs.markup_exempt] と配布したファイルを除く）"
                 )
             },
         )

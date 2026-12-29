@@ -321,7 +321,7 @@ fn configured_cell(
         Ok(version) if pin::version::newer(version, pinned) => {
             draft.notes.push(msg!(
                 "doctor.t13.behind",
-                "最新の Release {version} より古い（固定は {pinned}）。push の形では harness sync --to でバージョンアップする（[harness] auto_update が有効なら、次のセッションの開始時にバージョンアップされる）。PR の形では Organizer が PR でマージする",
+                "最新の Release {version} より古い（固定は {pinned}）。push の形では harness sync --to でバージョンアップする（[harness] auto_update が有効なら、次のセッションの開始時にバージョンアップされる）。PR の形では Organizer がバージョンアップの PR を出して merge する",
                 version = version,
                 pinned = pinned
             ));

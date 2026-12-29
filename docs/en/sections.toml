@@ -853,7 +853,7 @@ en_hash = "c074aba03750"
 file = "docs/doctor.md"
 ja = "t07-文書の定期精査指摘があっても失敗にしない"
 en = "t07-periodic-review-of-the-documents-findings-do-not-fail-it"
-ja_hash = "5ec2d8329f5e"
+ja_hash = "1c64102803cc"
 en_hash = "6df6cf8b81ed"
 
 [[section]]
@@ -882,7 +882,7 @@ file = "docs/doctor.md"
 ja = "t12-機能のレジストリとこの-clone-の食い違い"
 en = "t12-mismatch-between-the-feature-registry-and-this-clone"
 ja_hash = "ccb547807678"
-en_hash = "6d07e4b7388b"
+en_hash = "3327c6c8250c"
 
 [[section]]
 file = "docs/doctor.md"

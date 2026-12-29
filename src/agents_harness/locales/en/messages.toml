@@ -1858,10 +1858,10 @@ text = "the same conditions as configured (the 3 aspects have one result)"
 
 [doctor.t12.unverified]
 source = "82a63f552f99"
-text = "there is neither a doctor item nor a table test"
+text = "there is neither a doctor item nor a case table"
 
 [doctor.t12.not_delivered]
-source = "31dbce9e267b"
+source = "e2d3a7d15871"
 text = "the feature registry is not delivered to a clone in the package form (T12 of the harness repository checks it)"
 
 [doctor.t12.unreadable]
@@ -1882,7 +1882,7 @@ text = "doctor items that no feature lists (add them to the registry): {ids}"
 
 [doctor.t12.unverified_features]
 source = "4b4dff4fd47a"
-text = "features without a way to check (no doctor item and no table test): {features}"
+text = "features without a way to check (no doctor item and no case table): {features}"
 
 [doctor.t09.unreadable]
 source = "25570d94fd5d"
@@ -1963,7 +1963,7 @@ source = "98149f002caa"
 text = "the bootstrap of the pinned version ({fixed}) has the previous name {previous}. To inspect with the pinned version, run {previous} doctor; to align the version, run harness sync --to"
 
 [doctor.bootstrap.deliver]
-source = "8c031f2b68a0"
+source = "42ec6aab03e4"
 text = "deliver it with harness sync"
 
 [doctor.bootstrap.missing]
@@ -1995,23 +1995,23 @@ source = "df9d0e32a4c9"
 text = "place {path} and git add it (without it, only the default values apply)"
 
 [doctor.t10.no_delivered]
-source = "f198709af7e8"
+source = "02d162b2225a"
 text = "{path} has no list of delivered files ({key}). Run harness sync"
 
 [doctor.t10.required_missing]
-source = "d8298a14e0ab"
+source = "c5e0e7253da2"
 text = "kinds of files that delivery always includes are missing from the clone: {paths} (deliver them with harness sync. If they are not in the delivery list itself, the harness package lacks them)"
 
 [doctor.t10.required_missing_previous]
-source = "a66d01705959"
+source = "84db9cadc076"
 text = "kinds of files that delivery always includes are missing from the clone: {paths} ({fix})"
 
 [doctor.t10.sync_differs]
-source = "4f9ff95ff90e"
+source = "8c8acf80b85d"
 text = "the delivered files differ from the pinned version (see the output of {bootstrap} sync --check). Make them match with harness sync"
 
 [doctor.t10.source_not_compared]
-source = "d454b401a3ed"
+source = "6902543b673a"
 text = "the harness repository is the source of delivery, so it is not compared with delivered files"
 
 [doctor.t10.no_ledger]
@@ -2075,7 +2075,7 @@ source = "b042f64c19db"
 text = "the latest Release is unknown ({why})"
 
 [doctor.t13.behind]
-source = "d47988d6d01b"
+source = "826b1da2d74d"
 text = "older than the latest Release {version} (pinned {pinned}). In the push flow, upgrade with harness sync --to (if [harness] auto_update is in effect, it is upgraded at the start of the next session). In the PR flow, the Organizer merges it through a pull request"
 
 [doctor.unknown]
@@ -2099,7 +2099,7 @@ source = "e5989071cc82"
 text = "the harness repository ([package] name in {marker} is {name}). Only derived repositories pin the version"
 
 [doctor.t14.package]
-source = "2cdb0e26dc00"
+source = "d838bd749a45"
 text = "the execute permission of delivered files is checked by the delivery list (executable) and sync --check (T10)"
 
 [doctor.t14.no_index]
@@ -2115,7 +2115,7 @@ source = "87f4226cff72"
 text = "{dest} (source {rel} has mode {mode}, not listed)"
 
 [doctor.t14.not_delivered]
-source = "626a11d87ded"
+source = "4c7f02d62300"
 text = "{dest} (listed but not delivered)"
 
 [doctor.t14.without_exec]
@@ -2127,15 +2127,15 @@ source = "26b46a62e088"
 text = "execute permission without a shebang. If it is started directly, add a shebang; if it is a part, remove the permission (git update-index --chmod=-x): {paths}"
 
 [doctor.t14.ledger_mismatch]
-source = "61a730a57261"
+source = "69ec4f11e797"
 text = "executable in the delivery list (harness-delivery.toml) does not match the mode of the source: {paths}"
 
 [doctor.t14.ledger_unreadable]
-source = "5ecbc7236ca1"
+source = "6042e5ce167c"
 text = "fix the delivery list (harness-delivery.toml) so that it can be read (configured shows why it cannot be read)"
 
 [doctor.t14.no_deliver]
-source = "6475a06fae16"
+source = "579398192126"
 text = "the list delivers nothing (no [[deliver]])"
 
 [delivery.ledger_key_missing]
@@ -2247,7 +2247,7 @@ source = "e7a98c79a370"
 text = "no list (all tracked .md files - [docs.markup_exempt])"
 
 [doctor.t06.registry_without_delivered]
-source = "fb9b0b1887f1"
+source = "d7871b73bce4"
 text = "no list (all tracked .md files - [docs.markup_exempt] - delivered files)"
 
 [doctor.t06.no_targets]
@@ -2259,7 +2259,7 @@ source = "12274ae0b97f"
 text = "run harness markup and fix the notation that it reports"
 
 [doctor.t07.no_targets]
-source = "27183ccc5234"
+source = "eb14f77a5eb2"
 text = "there is no .md file for the periodic review (delivered files are not checked)"
 
 [doctor.t07.not_working]
@@ -2347,15 +2347,15 @@ source = "f12544c66b1f"
 text = "the list of boundaries (the template manifest) exists and can be read"
 
 [doctor.t10.cond.source_compared]
-source = "35aa20b12df0"
+source = "5178421342c3"
 text = "the delivered files match the pinned version"
 
 [doctor.t10.cond.delivered]
-source = "4c46506eb17f"
+source = "21978db8cf90"
 text = "the pin file ({path}) has the list of delivered files ({key})"
 
 [doctor.t10.cond.required]
-source = "a28589ff6d03"
+source = "794c8a988dea"
 text = "the kinds that the delivered files must contain (the bootstrap is one of them) are in the clone"
 
 [doctor.cond.pin_launchable]
@@ -2363,7 +2363,7 @@ source = "f7ceb2ecde69"
 text = "the executable of the pinned version can be launched"
 
 [doctor.t10.cond.sync_check]
-source = "75a9ecb995e2"
+source = "57dc10a88311"
 text = "`sync --check` of the delivered bootstrap ends with exit code 0"
 
 [doctor.t12.cond.registry_read]
@@ -7653,7 +7653,7 @@ source = "2ee06a899231"
 text = "there is no pinned version (configured is fail), so it is not checked whether it is installed or whether it starts"
 
 [doctor.t14.not_checked_invocation]
-source = "67d1efcc9542"
+source = "7a1501cd81ee"
 text = "there is no operation to run to check an execution permission (the execution permission of the delivered files is checked by the list of delivered files and by sync --check (T10))"
 
 [doctor.c31.ls_current_reason]
@@ -8597,7 +8597,7 @@ source = "276ccc583722"
 text = "the latest finished run of {workflow} on the default branch succeeded"
 
 [doctor.t14.cond.ledger_matches]
-source = "0e15fb17958f"
+source = "b7eb3226ca7f"
 text = "the executable of the delivery list (harness-delivery.toml) agrees with the mode in the git index"
 
 [doctor.t14.cond.shebang_matches]
@@ -8609,7 +8609,7 @@ source = "e53fe2101125"
 text = "cannot read the git index: {error}"
 
 [doctor.t14.cond.ledger_unreadable]
-source = "12b212d51c04"
+source = "a91320226928"
 text = "cannot read the delivery list (harness-delivery.toml): {error}"
 
 [doctor.t14.cond.without_exec]

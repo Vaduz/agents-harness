@@ -163,7 +163,7 @@ pub fn bootstrap_missing() -> Option<String> {
     if root().join(crate::githooks::ENTRY).is_file() {
         return None;
     }
-    let fix = previous_bootstrap_fix().unwrap_or_else(|| msg!("doctor.bootstrap.deliver", "harness sync で届ける"));
+    let fix = previous_bootstrap_fix().unwrap_or_else(|| msg!("doctor.bootstrap.deliver", "harness sync で配布する"));
     Some(msg!(
         "doctor.bootstrap.missing",
         "bootstrap（{path}）が無いので起動しない（{fix}）",

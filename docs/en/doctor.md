@@ -273,7 +273,7 @@ Items that look at whether the settings, documents and checkers that the harness
   - `registry.read.invocation` — the feature registry (src/agents_harness/harness-features.toml) exists, can be read, and lists at least one feature (only in the harness repository)
   - `items.resolve` — every doctor item id the registry lists exists (only in the harness repository)
   - `items.claimed` — no feature leaves out a doctor item that exists (only in the harness repository)
-- State: implemented or defect. A feature that has no way of verification (neither a doctor item nor a table test) is not a problem; it is given as a note in the next step. If the registry is missing, cannot be read or has no feature, all three aspects fail (defect).
+- State: implemented or defect. A feature that has no way of verification (neither a doctor item nor a case table) is not a problem; it is given as a note in the next step. If the registry is missing, cannot be read or has no feature, all three aspects fail (defect).
 - Source: `crates/agents-harness/src/agents/doctor/t/t12.rs`
 
 ### T13 lag of the harness version (difference from the latest Release)

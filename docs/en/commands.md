@@ -540,7 +540,7 @@ Options:
     -v, --verbose       also print the skipped items, with the reason; for an item in scope, print each condition that was checked on a line
     --json              print the results to standard output as JSON; the summary lines go to standard error
     --local             make no request to GitHub for the GH items (the checks before commit use it)
-    --with-ai[=<id>,…]  also run the H items; they call AI and spend the quota. The ids are H01 to H04. Cannot be used in CI
+    --with-ai[=<id>,…]  also run the H items; they call AI and spend the quota. Example: --with-ai=H01,H03. Cannot be used in CI
 
 Output:
 - One line per item: the mark of the state, the severity (required, high, medium, low), the id and the name. An item that depends on the result of another is indented under it. At the same depth, the heavier severity comes first.

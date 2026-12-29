@@ -33,7 +33,7 @@ fn source_not_compared_reason(lang: Lang, _: &str) -> String {
     msg_in!(
         lang,
         "doctor.t10.source_not_compared",
-        "ハーネスのリポジトリは届ける元なので、届けたファイルとの一致は見ない"
+        "ハーネスのリポジトリは配布元なので、配布したファイルとの一致は見ない"
     )
 }
 
@@ -66,7 +66,7 @@ static SOURCE_COMPARED: Decl = Decl {
         msg_in!(
             lang,
             "doctor.t10.cond.source_compared",
-            "届けたファイルが固定したバージョンと一致する"
+            "配布したファイルが固定したバージョンと一致する"
         )
     },
     exceptions: &[Exc {
@@ -87,7 +87,7 @@ static DELIVERED_LISTED: Decl = Decl {
         msg_in!(
             lang,
             "doctor.t10.cond.delivered",
-            "バージョンの固定のファイル（{path}）に、届けたファイルの一覧（{key}）がある",
+            "バージョンの固定のファイル（{path}）に、配布したファイルの一覧（{key}）がある",
             path = pin::PATH,
             key = pin::DELIVERED
         )
@@ -104,7 +104,7 @@ static REQUIRED_PRESENT: Decl = Decl {
         msg_in!(
             lang,
             "doctor.t10.cond.required",
-            "届けるファイルに必ず含まれる種類（bootstrap を含む）が clone にある"
+            "配布するファイルに必ず含まれる種類（bootstrap を含む）が clone にある"
         )
     },
     exceptions: &[],
@@ -128,7 +128,7 @@ static SYNC_CHECK_PASSES: Decl = Decl {
         msg_in!(
             lang,
             "doctor.t10.cond.sync_check",
-            "届けた bootstrap の `sync --check` が終了コード 0 になる"
+            "配布した bootstrap の `sync --check` が終了コード 0 になる"
         )
     },
     exceptions: &[
@@ -186,7 +186,7 @@ fn check_t10_package() -> Vec<Row> {
     if delivered.is_none_or(Vec::is_empty) {
         draft.notes.push(msg!(
             "doctor.t10.no_delivered",
-            "{path} に届けた一覧（{key}）が無い。harness sync を実行する",
+            "{path} に配布した一覧（{key}）が無い。harness sync を実行する",
             path = pin::PATH,
             key = pin::DELIVERED
         ));
@@ -205,13 +205,13 @@ fn check_t10_package() -> Vec<Row> {
         draft.notes.push(match previous_bootstrap_fix() {
             Some(fix) => msg!(
                 "doctor.t10.required_missing_previous",
-                "届けるファイルに必ず含まれる種類が clone に無い: {paths}（{fix}）",
+                "配布するファイルに必ず含まれる種類が clone に無い: {paths}（{fix}）",
                 paths = list(&head),
                 fix = fix
             ),
             None => msg!(
                 "doctor.t10.required_missing",
-                "届けるファイルに必ず含まれる種類が clone に無い: {paths}（harness sync で届ける。届けるファイルの一覧にも無ければ、ハーネスの package に欠けがある）",
+                "配布するファイルに必ず含まれる種類が clone に無い: {paths}（harness sync で配布する。配布するファイルの一覧にも無ければ、ハーネスの package に欠けがある）",
                 paths = list(&head)
             ),
         });
@@ -269,7 +269,7 @@ fn sync_check_cell(draft: &mut Draft, out: &Ran, bootstrap: &str) -> Verdict {
         draft.evidence.set("syncCheck", lines);
         draft.notes.push(msg!(
             "doctor.t10.sync_differs",
-            "届けたファイルが固定したバージョンと違う（{bootstrap} sync --check の出力を確認する）。harness sync で一致させる",
+            "配布したファイルが固定したバージョンと違う（{bootstrap} sync --check の出力を確認する）。harness sync で一致させる",
             bootstrap = crate::githooks::ENTRY
         ));
     }

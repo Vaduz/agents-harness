@@ -145,11 +145,14 @@ fn verbose_shows_the_conditions_of_t13_t14_and_t15_in_english_and_in_japanese() 
     ] {
         assert!(english.contains(sentence), "{sentence}\n{english}");
     }
-    japanese_left(&english, &["届けるファイルの一覧", "shebang のある", "実行権限が無い"]);
+    japanese_left(
+        &english,
+        &["配布するファイルの一覧", "shebang のある", "実行権限が無い"],
+    );
     let japanese = run("ja");
     assert!(
         japanese.contains(
-            "✓ 届けるファイルの一覧（harness-delivery.toml）の executable と、git の index の mode が一致する"
+            "✓ 配布するファイルの一覧（harness-delivery.toml）の executable と、git の index の mode が一致する"
         ),
         "{japanese}"
     );

@@ -78,7 +78,7 @@ pub fn check_doc_claims() -> Vec<Row> {
             "T07",
             &msg!(
                 "doctor.t07.no_targets",
-                "定期精査の対象の .md が 1 つも無い（届けたファイルは対象にしない）"
+                "定期精査の対象の .md が 1 つも無い（配布したファイルは対象にしない）"
             ),
             Some(evidence),
             origin(),

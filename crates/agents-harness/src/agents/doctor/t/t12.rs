@@ -203,7 +203,7 @@ fn load_registry(origin: Origin) -> Result<Registry, Box<Row>> {
             "T12",
             &msg!(
                 "doctor.t12.not_delivered",
-                "機能のレジストリは package の形の clone には届かない（ハーネスのリポジトリの T12 が点検する）"
+                "機能のレジストリは package の形の clone には配布されない（ハーネスのリポジトリの T12 が点検する）"
             ),
             None,
             origin,
