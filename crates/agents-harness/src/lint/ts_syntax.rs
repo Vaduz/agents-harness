@@ -30,13 +30,24 @@ use crate::pyjson::{self, value::Json};
 pub fn description() -> String {
     msg!(
         "ts_syntax.help",
-        "同梱の TypeScript が構文として読めるかだけを見る。
+        "追跡している TypeScript のファイルが構文として読めるかをチェックし、読めないファイルがあれば終了コード 1 で終わる。
 
     harness ts-syntax [パス...] [--json]
 
-見るのは構文だけで、型も様式も見ない（それは派生リポジトリの typecheck と lint）。bun の transpiler に本文を渡すだけなので、
-ネットワークも bun install も要らない。bun が無ければ 1 行出して 0 で終わる。落ちるのは、bun が在って構文が壊れている
-ときだけ（理由は {ref:src/agents_harness/docs/languages.md#ルートに-packagejson-を置かない}）。"
+チェックすること:
+- 対象は `.ts` と `.tsx`。パスを指定しなければ、追跡ファイルの全部が対象。
+- 見るのは構文だけで、型とコードの書き方は見ない。
+- bun の transpiler を使う。ネットワークと `bun install` は要らない。bun が無ければ、その旨を出力して何もチェックしない。
+
+オプション:
+    --json  結果を JSON で出力する
+
+終了コード:
+    0  読めないファイルが無い（bun が無いか起動できない場合も含む）
+    1  読めないファイルがある
+    2  知らないフラグ
+
+詳しくは {ref:src/agents_harness/docs/languages.md#ルートに-packagejson-を置かない} を参照。"
     )
 }
 
@@ -175,7 +186,7 @@ pub fn main(args: &[String]) -> i32 {
                 "— {}",
                 msg!(
                     "ts_syntax.no_bun_note",
-                    "bun が無いので TS の構文を見ていない（対象 {count} 本）。入れる: mise install bun",
+                    "bun が無いので、TS の構文をチェックしていない（対象 {count} ファイル）。インストールする: mise install bun",
                     count = names.len()
                 )
             );
@@ -200,7 +211,7 @@ pub fn main(args: &[String]) -> i32 {
                 "— {}",
                 msg!(
                     "ts_syntax.spawn",
-                    "bun を起動できなかったので TS の構文を見ていない: {error}",
+                    "bun を起動できないので、TS の構文をチェックしていない: {error}",
                     error = error
                 )
             );

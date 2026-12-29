@@ -111,7 +111,7 @@ fn without_bun_each_checker_says_how_to_install_it() {
         assert_eq!(done.status.code(), Some(127), "{name}: {}", text(&done.stderr));
         assert_eq!(
             text(&done.stderr),
-            format!("{name} は bun が要る（入れる: mise install bun）\n")
+            format!("{name} には bun が必要（インストールする: mise install bun）\n")
         );
         assert_eq!(text(&done.stdout), "");
     }
@@ -119,16 +119,22 @@ fn without_bun_each_checker_says_how_to_install_it() {
     // Passing example: even without bun, --help prints the one-line description and the description of the checker, and exits
     // with 0.
     let firsts = [
-        ("exports", "どこからも import されていない export を検出する。"),
+        (
+            "exports",
+            "どこからも import されていない export を検出し、値の export があれば終了コード 1 で終わる。",
+        ),
         (
             "cycles",
-            "親 `<名前>.ts` と子 `<名前>/<意味空間>.ts` の双方向 import を検出する。",
+            "親のファイル `<名前>.ts` と子のファイル `<名前>/<意味空間>.ts` が互いに import しているペアを検出し",
         ),
         (
             "mocks",
-            "`vi.mock` の factory が返す名前が、その相手に実在するかを検査する。",
+            "`vi.mock` の factory が返す名前が、差し替える相手のモジュールの export にあるかをチェックし",
         ),
-        ("deps", "宣言されていない import（phantom dependency）を検出する。"),
+        (
+            "deps",
+            "package.json に宣言せずに import しているパッケージ（phantom dependency）を検出し",
+        ),
     ];
     assert_eq!(firsts.map(|(name, _)| name), CHECKERS.map(|(name, _)| name));
     for (name, first) in firsts {
@@ -338,7 +344,7 @@ fn help_names_the_registered_command() {
     let plain = lab.run(&["exports", "--help"], &[]);
     assert_eq!(plain.status.code(), Some(0));
     assert!(
-        !text(&plain.stdout).contains("登録されたコマンドを回す"),
+        !text(&plain.stdout).contains("登録されたコマンドを実行する"),
         "{}",
         text(&plain.stdout)
     );
@@ -346,7 +352,7 @@ fn help_names_the_registered_command() {
     let done = lab.run(&["exports", "--help"], &[]);
     assert_eq!(done.status.code(), Some(0));
     assert!(
-        text(&done.stdout).contains("登録されたコマンドを回す: bun scripts/check-exports.ts"),
+        text(&done.stdout).contains("登録されたコマンドを実行する: bun scripts/check-exports.ts"),
         "{}",
         text(&done.stdout)
     );
@@ -371,7 +377,7 @@ fn typescript_is_looked_up_before_bun() {
         assert_eq!(
             text(&done.stderr),
             format!(
-                "{name} は typescript の 5 系か 6 系が要る（{}/node_modules に無い。入れる: package.json の devDependencies に typescript を足して install する）\n",
+                "{name} には typescript の 5 系か 6 系が必要（{}/node_modules に無い。package.json の devDependencies に typescript を追加してインストールする）\n",
                 root.display()
             )
         );
@@ -397,7 +403,7 @@ fn typescript_is_looked_up_before_bun() {
             assert_eq!(
                 text(&done.stderr),
                 format!(
-                    "{name} は typescript の 5 系か 6 系で動く。引いたのは {version}（{}/typescript/package.json）。7 系は検査器が使う JS の API（createSourceFile など）を持たない。直す: package.json の devDependencies の typescript を 5 系か 6 系にして install し直す\n",
+                    "{name} は typescript の 5 系か 6 系で動く。見つかったのは {version}（{}/typescript/package.json）。7 系には、チェッカーが使う JS の API（createSourceFile など）が無い。package.json の devDependencies の typescript を 5 系か 6 系にして、インストールし直す\n",
                     modules.display()
                 )
             );

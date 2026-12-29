@@ -193,7 +193,7 @@ pub const COMMANDS: &[Command] = &[
         name: "lint",
         group: Group::Code,
         kind: Kind::Module,
-        text: || msg!("cli.command.lint", "拡張子から決まる linter"),
+        text: || msg!("cli.command.lint", "拡張子から決まる linter を実行する"),
     },
     Command {
         name: "coverage",
@@ -202,7 +202,7 @@ pub const COMMANDS: &[Command] = &[
         text: || {
             msg!(
                 "cli.command.coverage",
-                "在る言語のテストのカバレッジを測り、変えた行が通っていなければ止める"
+                "テストのカバレッジを測り、変えた行のテストが足りなければ失敗にする"
             )
         },
     },
@@ -213,7 +213,7 @@ pub const COMMANDS: &[Command] = &[
         text: || {
             msg!(
                 "cli.command.size",
-                "在る言語のコードの大きさ（ファイルの大きさ・関数の長さ・引数の数）を測り、限度を超えるものを止める"
+                "ファイルの行数・関数の行数・引数の数が限度を超えるものをエラーにする"
             )
         },
     },
@@ -221,7 +221,12 @@ pub const COMMANDS: &[Command] = &[
         name: "ts-syntax",
         group: Group::Code,
         kind: Kind::Module,
-        text: || msg!("cli.command.ts_syntax", "同梱の TypeScript が構文として読めるか"),
+        text: || {
+            msg!(
+                "cli.command.ts_syntax",
+                "追跡している TypeScript が構文として読めるかをチェックする"
+            )
+        },
     },
     Command {
         name: "docs",
@@ -624,25 +629,25 @@ pub const COMMANDS: &[Command] = &[
         name: "exports",
         group: Group::Code,
         kind: Kind::Bun("code/check-exports.ts"),
-        text: || msg!("cli.command.exports", "未使用の値 export（Node）"),
+        text: || msg!("cli.command.exports", "import されていない export を検出する（Node）"),
     },
     Command {
         name: "cycles",
         group: Group::Code,
         kind: Kind::Bun("code/check-cycles.ts"),
-        text: || msg!("cli.command.cycles", "親子の循環参照（Node）"),
+        text: || msg!("cli.command.cycles", "親子のファイルの循環 import を検出する（Node）"),
     },
     Command {
         name: "mocks",
         group: Group::Code,
         kind: Kind::Bun("code/check-mocks.ts"),
-        text: || msg!("cli.command.mocks", "無効になった mock（Node）"),
+        text: || msg!("cli.command.mocks", "無効になった mock を検出する（Node）"),
     },
     Command {
         name: "deps",
         group: Group::Code,
         kind: Kind::Bun("deps/check-deps.ts"),
-        text: || msg!("cli.command.deps", "宣言していない依存（Node）"),
+        text: || msg!("cli.command.deps", "宣言していない依存を検出する（Node）"),
     },
 ];
 
@@ -877,64 +882,99 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         // For details, see src/agents_harness/docs/checks.md#commit-前の検査は言語を知らない.
         "check" => Some((checks::description, checks::main)),
         // harness lint -h
-        // lint — linters chosen by file extension
+        // lint — runs the linters chosen by file extension
         //
-        // Runs the linters chosen by the extensions of the tracked files.
+        // Runs the linters chosen by the extensions of the tracked files, and ends with exit code 1 if there is a finding.
         //
         //     harness lint [path...] [--json] [--max-files N] [--install]
         //
-        // The language guard table (src/agents_harness/docs/languages.md#拡張子から-linter-を決める) is the source of truth for which
-        // linter runs on which extension. Without paths, it lints all tracked files. A missing tool does not make it fail: it prints the
-        // command that installs the tool on one line and exits 0. It fails only when a linter reports findings. `--max-files` is the
-        // upper limit on the number of files per run (above it, nothing runs; 0 means no limit). `--install` installs the missing tools
-        // before running (it does nothing when `[linters] install = false`).
+        // Linters that run:
+        // - Which linter goes with which extension is defined by the language guard table (src/agents_harness/docs/languages.md#拡張子から-linter-を決める).
+        // - Without paths, all tracked files are linted.
+        // - A linter named in `[linters] skip` of the settings is not run.
+        // - A linter whose tool is missing is not run, and the command that installs the tool is printed. This is not a failure.
+        //
+        // Options:
+        //     --install       install the missing tools before running (nothing happens with [linters] install = false)
+        //     --max-files N   if the number of files handed to the linters is over N in total, run nothing and print the number. 0, or no option, means no limit
+        //     --json          print the result as JSON
+        //
+        // Exit codes:
+        //     0  no finding (also when a tool is missing, and when the limit is exceeded)
+        //     1  a linter reported a finding, could not be started, or did not finish in 300 seconds
+        //     2  unknown flag
         "lint" => Some((lint::run::description, lint::run::main)),
         // harness coverage -h
-        // coverage — measures the tests of the languages that are present, and stops a commit whose changed lines the tests do not run
+        // coverage — measures test coverage, and fails when the tests do not cover enough of the changed lines
         //
-        // Measures the tests of the languages that are present, and stops a commit whose changed lines the tests do not run.
+        // Measures the test coverage of the languages in the repository, and ends with exit code 1 if the tests do not cover enough of the lines the commit changes.
         //
         //     harness coverage [--always] [--strict] [--install] [--parallel] [--lcov <file>]
         //
-        // How each language is measured is defined by the language guard table (src/agents_harness/docs/languages.md#テストのカバレッジ).
-        // The changed lines are the lines added by `git diff --cached`. Of those, the lines that can be counted (instrumented lines, without
-        // test code and without files that match `[coverage] exclude`) are looked at: if the share the tests ran is below `[coverage] min_changed`,
-        // the command exits 1 and lists the lines that were not run. If the countable changed lines are fewer than `[coverage] min_lines`, the share
-        // is not judged. The share of the whole is only shown for reference, and no earlier value is stored. In a repository without the language,
-        // it prints nothing. A missing tool (cargo-llvm-cov and llvm-tools) does not make it fail: it prints on one line that nothing was measured
-        // and the command that installs the tool, and exits 0. `--always` measures even when no line changed (when this step also serves as the
-        // test run). `--strict` exits 1 also when a tool is missing (for a CI that has the tools). `--install` installs the missing tools before
-        // measuring (it does nothing when `[coverage] install = false`). `--lcov` does not measure, and judges by the given report.
-        // `--parallel` is for this repository's own `check --harness`: it measures with several Rust test executables run at a time.
+        // What is judged:
+        // - The changed lines are the lines that `git diff --cached` adds. Of those, the instrumented lines are counted. Test code and files that match `[coverage] exclude` are not counted.
+        // - If the share of the counted lines that the tests run is below `[coverage] min_changed`, the lines that were not run are printed.
+        // - With fewer counted lines than `[coverage] min_lines`, nothing is judged.
+        // - The share of the whole is printed for reference. No earlier value is stored.
+        // - How each language is measured is defined by the language guard table (src/agents_harness/docs/languages.md#テストのカバレッジ). In a repository without the language, nothing is printed.
+        // - Without the tools (cargo-llvm-cov and llvm-tools), nothing is measured, and the command that installs them is printed.
+        //
+        // Options:
+        //     --always          measure also when no line changed (when this command also serves as the test run)
+        //     --strict          also fail when a tool is missing or the diff of the commit cannot be read (for a CI that has the tools)
+        //     --install         install the missing tools before measuring (nothing happens with [coverage] install = false)
+        //     --lcov <file>     do not measure, and judge by the given lcov report
+        //     --parallel        measure while running several Rust test executables at a time (for the harness's own check --harness)
+        //
+        // Exit codes:
+        //     0  the limit is met, or nothing is judged
+        //     1  the limit is not met, the measurement failed, or the report or a regular expression of `[coverage] exclude` cannot be read. With --strict, also when a tool is missing or the diff cannot be read
+        //     2  wrong arguments
         "coverage" => Some((coverage::run::description, coverage::run::main)),
         // harness size -h
-        // size — measures the code size (file size, function length, number of arguments) of the languages that are present, and stops what is over its limit
+        // size — reports files, functions and argument lists that are over their limit as errors
         //
-        // Measures the code size (the size of a file, the length of a function, the number of arguments of a function) of the languages that are present, and stops what is over its limit.
+        // Measures the code size of the languages in the repository, and ends with exit code 1 if anything is over its limit.
         //
         //     harness size [--no-gate] [--findings <file>]
         //
-        // The items and their limits are `file_lines`, `function_lines` and `arguments` of `[size]` (the defaults are 300 lines, 100 lines and 7), and the limits of
-        // a language are written in `[size.<language>]` (0 follows the common limit, and a negative number does not judge that item for the language). Which languages are
-        // measured, and how, is decided by the table of the measurers of the languages (`languages::size::SIZES`), and it runs by itself in a repository that has the language.
-        // In a repository without the language it prints nothing. The size of a file counts the lines without blank lines and comment lines, and a file that only holds
-        // tests is not counted. A file that holds one semantic space and is not split passes by a path and a reason in `[size.exempt]`. A row with an empty reason, and a row whose file
-        // is not over the limit, is missing or is not counted, is stopped as a row the table does not need.
-        // A missing tool does not make it fail: it prints one line saying what was not measured, and exits 0. It exits 1 when something is over its limit, when the table has a row it does not
-        // need, or when the measuring failed. `--no-gate` lists everything, exempt files too, and exits 0. `--findings` does not measure: it judges the given JSON (an array in the form the
-        // measurers hand over) by the limits of each language.
+        // What is measured:
+        // - The lines of a file, the lines of a function, and the number of arguments of a function. The limits are `file_lines`, `function_lines` and `arguments` of `[size]` in the settings; the defaults are 300 lines, 100 lines and 7.
+        // - The limits of one language go in `[size.<language>]`. 0 uses the common limit, and a negative number means the item is not judged for that language.
+        // - Blank lines and comment lines do not count as lines of a file. A file that only holds tests is not counted.
+        // - A file that holds one semantic space and is not split is exempted by writing its path and a reason in `[size.exempt]`. A row with an empty reason, and a row whose file is missing, is not over the limit or is not counted, is an error as a row that is not needed.
+        // - How each language is measured is defined in `languages::size::SIZES`. In a repository without the language, nothing is printed. Without a tool, what was not measured is printed.
+        //
+        // Options:
+        //     --no-gate           print the list, exempt files included, and do not fail
+        //     --findings <file>   do not measure; judge the given JSON (an array of measurements) by the limits of each language
+        //
+        // Exit codes:
+        //     0  nothing is over its limit, or --no-gate
+        //     1  something is over its limit, `[size.exempt]` has a row that is not needed, or the measurement failed
+        //     2  wrong arguments, or the file of --findings cannot be read or has the wrong form
         "size" => Some((size::run::description, size::run::main)),
         // harness ts-syntax -h
-        // ts-syntax — whether the bundled TypeScript parses
+        // ts-syntax — checks that the tracked TypeScript parses
         //
-        // Checks only that the bundled TypeScript parses.
+        // Checks that the tracked TypeScript files parse, and ends with exit code 1 if a file does not.
         //
         //     harness ts-syntax [path...] [--json]
         //
-        // It checks syntax only, not types or style (those belong to the typecheck and lint of the derived repository). It only passes
-        // the source to the bun transpiler, so it needs neither the network nor bun install. Without bun, it prints one line and exits 0.
-        // It fails only when bun is present and the syntax is broken (the reason is in
-        // src/agents_harness/docs/languages.md#ルートに-packagejson-を置かない).
+        // What is checked:
+        // - The targets are `.ts` and `.tsx`. Without paths, all tracked files are targets.
+        // - Only the syntax is checked, not types or coding style.
+        // - It uses the transpiler of bun, and needs neither the network nor `bun install`. Without bun, it says so and checks nothing.
+        //
+        // Options:
+        //     --json  print the result as JSON
+        //
+        // Exit codes:
+        //     0  every file parses (also when bun is missing or cannot be started)
+        //     1  a file does not parse
+        //     2  unknown flag
+        //
+        // For details, see src/agents_harness/docs/languages.md#ルートに-packagejson-を置かない.
         "ts-syntax" => Some((lint::ts_syntax::description, lint::ts_syntax::main)),
         // harness docs -h
         // docs — check that the paths, links and headings in the documents exist

@@ -30,14 +30,14 @@ Subcommands:
     hook              starts the body of a hook (hook <name>. hook --help for the list of names)
 
   Code checks:
-    lint              linters chosen by file extension
-    coverage          measures the tests of the languages that are present, and stops a commit whose changed lines the tests do not run
-    size              measures the code size (file size, function length, number of arguments) of the languages that are present, and stops what is over its limit
-    ts-syntax         whether the bundled TypeScript parses
-    exports           unused value exports (Node)
-    cycles            circular references between parent and child (Node)
-    mocks             mocks that no longer take effect (Node)
-    deps              undeclared dependencies (Node)
+    lint              runs the linters chosen by file extension
+    coverage          measures test coverage, and fails when the tests do not cover enough of the changed lines
+    size              reports files, functions and argument lists that are over their limit as errors
+    ts-syntax         checks that the tracked TypeScript parses
+    exports           finds exports that nothing imports (Node)
+    cycles            finds circular imports between a parent and its child file (Node)
+    mocks             finds mocks that no longer take effect (Node)
+    deps              finds undeclared dependencies (Node)
 
   Documents:
     docs              check that the paths, links and headings in the documents exist
@@ -659,173 +659,232 @@ Hook names:
 ### lint
 
 ```text
-lint — linters chosen by file extension
+lint — runs the linters chosen by file extension
 
-Runs the linters chosen by the extensions of the tracked files.
+Runs the linters chosen by the extensions of the tracked files, and ends with exit code 1 if there is a finding.
 
     harness lint [path...] [--json] [--max-files N] [--install]
 
-The language guard table (src/agents_harness/locales/en/docs/languages.md#decide-linters-from-file-extensions) is the source of truth for which
-linter runs on which extension. Without paths, it lints all tracked files. A missing tool does not make it fail: it prints the
-command that installs the tool on one line and exits 0. It fails only when a linter reports findings. `--max-files` is the
-upper limit on the number of files per run (above it, nothing runs; 0 means no limit). `--install` installs the missing tools
-before running (it does nothing when `[linters] install = false`).
+Linters that run:
+- Which linter goes with which extension is defined by the language guard table (src/agents_harness/locales/en/docs/languages.md#decide-linters-from-file-extensions).
+- Without paths, all tracked files are linted.
+- A linter named in `[linters] skip` of the settings is not run.
+- A linter whose tool is missing is not run, and the command that installs the tool is printed. This is not a failure.
+
+Options:
+    --install       install the missing tools before running (nothing happens with [linters] install = false)
+    --max-files N   if the number of files handed to the linters is over N in total, run nothing and print the number. 0, or no option, means no limit
+    --json          print the result as JSON
+
+Exit codes:
+    0  no finding (also when a tool is missing, and when the limit is exceeded)
+    1  a linter reported a finding, could not be started, or did not finish in 300 seconds
+    2  unknown flag
 ```
 
 ### coverage
 
 ```text
-coverage — measures the tests of the languages that are present, and stops a commit whose changed lines the tests do not run
+coverage — measures test coverage, and fails when the tests do not cover enough of the changed lines
 
-Measures the tests of the languages that are present, and stops a commit whose changed lines the tests do not run.
+Measures the test coverage of the languages in the repository, and ends with exit code 1 if the tests do not cover enough of the lines the commit changes.
 
     harness coverage [--always] [--strict] [--install] [--parallel] [--lcov <file>]
 
-How each language is measured is defined by the language guard table (src/agents_harness/locales/en/docs/languages.md#test-coverage).
-The changed lines are the lines added by `git diff --cached`. Of those, the lines that can be counted (instrumented lines, without
-test code and without files that match `[coverage] exclude`) are looked at: if the share the tests ran is below `[coverage] min_changed`,
-the command exits 1 and lists the lines that were not run. If the countable changed lines are fewer than `[coverage] min_lines`, the share
-is not judged. The share of the whole is only shown for reference, and no earlier value is stored. In a repository without the language,
-it prints nothing. A missing tool (cargo-llvm-cov and llvm-tools) does not make it fail: it prints on one line that nothing was measured
-and the command that installs the tool, and exits 0. `--always` measures even when no line changed (when this step also serves as the
-test run). `--strict` exits 1 also when a tool is missing (for a CI that has the tools). `--install` installs the missing tools before
-measuring (it does nothing when `[coverage] install = false`). `--lcov` does not measure, and judges by the given report.
-`--parallel` is for this repository's own `check --harness`: it measures with several Rust test executables run at a time.
+What is judged:
+- The changed lines are the lines that `git diff --cached` adds. Of those, the instrumented lines are counted. Test code and files that match `[coverage] exclude` are not counted.
+- If the share of the counted lines that the tests run is below `[coverage] min_changed`, the lines that were not run are printed.
+- With fewer counted lines than `[coverage] min_lines`, nothing is judged.
+- The share of the whole is printed for reference. No earlier value is stored.
+- How each language is measured is defined by the language guard table (src/agents_harness/locales/en/docs/languages.md#test-coverage). In a repository without the language, nothing is printed.
+- Without the tools (cargo-llvm-cov and llvm-tools), nothing is measured, and the command that installs them is printed.
+
+Options:
+    --always          measure also when no line changed (when this command also serves as the test run)
+    --strict          also fail when a tool is missing or the diff of the commit cannot be read (for a CI that has the tools)
+    --install         install the missing tools before measuring (nothing happens with [coverage] install = false)
+    --lcov <file>     do not measure, and judge by the given lcov report
+    --parallel        measure while running several Rust test executables at a time (for the harness's own check --harness)
+
+Exit codes:
+    0  the limit is met, or nothing is judged
+    1  the limit is not met, the measurement failed, or the report or a regular expression of `[coverage] exclude` cannot be read. With --strict, also when a tool is missing or the diff cannot be read
+    2  wrong arguments
 ```
 
 ### size
 
 ```text
-size — measures the code size (file size, function length, number of arguments) of the languages that are present, and stops what is over its limit
+size — reports files, functions and argument lists that are over their limit as errors
 
-Measures the code size (the size of a file, the length of a function, the number of arguments of a function) of the languages that are present, and stops what is over its limit.
+Measures the code size of the languages in the repository, and ends with exit code 1 if anything is over its limit.
 
     harness size [--no-gate] [--findings <file>]
 
-The items and their limits are `file_lines`, `function_lines` and `arguments` of `[size]` (the defaults are 300 lines, 100 lines and 7), and the limits of
-a language are written in `[size.<language>]` (0 follows the common limit, and a negative number does not judge that item for the language). Which languages are
-measured, and how, is decided by the table of the measurers of the languages (`languages::size::SIZES`), and it runs by itself in a repository that has the language.
-In a repository without the language it prints nothing. The size of a file counts the lines without blank lines and comment lines, and a file that only holds
-tests is not counted. A file that holds one semantic space and is not split passes by a path and a reason in `[size.exempt]`. A row with an empty reason, and a row whose file
-is not over the limit, is missing or is not counted, is stopped as a row the table does not need.
-A missing tool does not make it fail: it prints one line saying what was not measured, and exits 0. It exits 1 when something is over its limit, when the table has a row it does not
-need, or when the measuring failed. `--no-gate` lists everything, exempt files too, and exits 0. `--findings` does not measure: it judges the given JSON (an array in the form the
-measurers hand over) by the limits of each language.
+What is measured:
+- The lines of a file, the lines of a function, and the number of arguments of a function. The limits are `file_lines`, `function_lines` and `arguments` of `[size]` in the settings; the defaults are 300 lines, 100 lines and 7.
+- The limits of one language go in `[size.<language>]`. 0 uses the common limit, and a negative number means the item is not judged for that language.
+- Blank lines and comment lines do not count as lines of a file. A file that only holds tests is not counted.
+- A file that holds one semantic space and is not split is exempted by writing its path and a reason in `[size.exempt]`. A row with an empty reason, and a row whose file is missing, is not over the limit or is not counted, is an error as a row that is not needed.
+- How each language is measured is defined in `languages::size::SIZES`. In a repository without the language, nothing is printed. Without a tool, what was not measured is printed.
+
+Options:
+    --no-gate           print the list, exempt files included, and do not fail
+    --findings <file>   do not measure; judge the given JSON (an array of measurements) by the limits of each language
+
+Exit codes:
+    0  nothing is over its limit, or --no-gate
+    1  something is over its limit, `[size.exempt]` has a row that is not needed, or the measurement failed
+    2  wrong arguments, or the file of --findings cannot be read or has the wrong form
 ```
 
 ### ts-syntax
 
 ```text
-ts-syntax — whether the bundled TypeScript parses
+ts-syntax — checks that the tracked TypeScript parses
 
-Checks only that the bundled TypeScript parses.
+Checks that the tracked TypeScript files parse, and ends with exit code 1 if a file does not.
 
     harness ts-syntax [path...] [--json]
 
-It checks syntax only, not types or style (those belong to the typecheck and lint of the derived repository). It only passes
-the source to the bun transpiler, so it needs neither the network nor bun install. Without bun, it prints one line and exits 0.
-It fails only when bun is present and the syntax is broken (the reason is in
-src/agents_harness/locales/en/docs/languages.md#do-not-put-packagejson-at-the-root).
+What is checked:
+- The targets are `.ts` and `.tsx`. Without paths, all tracked files are targets.
+- Only the syntax is checked, not types or coding style.
+- It uses the transpiler of bun, and needs neither the network nor `bun install`. Without bun, it says so and checks nothing.
+
+Options:
+    --json  print the result as JSON
+
+Exit codes:
+    0  every file parses (also when bun is missing or cannot be started)
+    1  a file does not parse
+    2  unknown flag
+
+For details, see src/agents_harness/locales/en/docs/languages.md#do-not-put-packagejson-at-the-root.
 ```
 
 ### exports
 
 ```text
-exports — unused value exports (Node)
+exports — finds exports that nothing imports (Node)
 
-Finds exports that are not imported from anywhere.
+Finds exports that nothing imports, and ends with exit code 1 if there is a value export among them.
 
-harness exports             # = bun run check:exports (exit 1 if there is even one value)
-harness exports --list      # list them one by one
-harness exports --no-fail   # report only and exit 0 (when you want to see the list of types)
+    harness exports [--roots a,b] [--next-dirs a,b] [--pages-functions-dir d] [--allow path:name=reason] [--list] [--no-fail]
 
-Arguments (in a derived repository, run it from the entry point `.agents/harness/bin/bootstrap`):
---roots a,b              directories to scan (default: all tracked files)
---next-dirs web,admin    directories of Next.js apps. The names of the conventions under them (GET, metadata, dynamic and so on) are not counted
---pages-functions-dir f  directory of Cloudflare Pages Functions. `onRequest*` is not counted
---allow path:name=reason allow an export that is looked up through a string. A reason is required. It can be repeated
+What is checked:
+- The targets are the tracked TypeScript files. An import from a test counts as a use.
+- Types, and exports of an unknown kind, are only reported and do not fail the check (a type can be passed by its structure, so it may never be imported).
+- It needs typescript 5 or 6, and bun.
 
-Register the arguments as a command in exports of `[node.commands]` in `.config/agent-harness.toml`
-(example: `exports = ".agents/harness/bin/bootstrap exports --next-dirs web,admin"`). If it is registered,
-`harness exports` and doctor run that command. A `harness exports` called from inside the registered command runs this bundled checker.
+Options:
+    --roots a,b              directories to scan (default: all tracked files)
+    --next-dirs web,admin    directories of Next.js apps. Names fixed by the conventions under them (GET, metadata, dynamic and so on) are not counted
+    --pages-functions-dir d  directory of Cloudflare Pages Functions. `onRequest*` is not counted
+    --allow path:name=reason allow an export that is referred to by a string. A reason is required; repeatable
+    --list                   print the exports found, one per line
+    --no-fail                only report, and do not fail even with value exports
 
-To include it in the pre-commit checks, add `harness exports` to `[git.pre_commit] steps` in `.config/agent-harness.toml`.
-Only values fail; types and unknown kinds are only reported (types are passed structurally, so they are not imported).
+Registration:
+- Register the arguments as a command in exports of `[node.commands]` in `.config/agent-harness.toml` (for example `exports = ".agents/harness/bin/bootstrap exports --next-dirs web,admin"`).
+- When a command is registered, `harness exports` and doctor run it. Inside the registered command, `harness exports` runs the bundled checker.
+- To add it to the checks before a commit, add `harness exports` to `[git.pre_commit] steps`.
 
-The decision logic is in the children of `src/agents_harness/code/exportGraph.ts` (covered by unit tests). The scan is
-`src/agents_harness/code/repoScan.ts`.
-The comparison of tools (agreement rate and speed against knip and eslint-plugin-import-x) is in the agents-harness decision record languages, "未使用 export の検査は import の辺で見て、テストからの利用も数える".
+Exit codes (with a registered command, that command's exit code):
+    0  no value export, or --no-fail
+    1  there is a value export, or the checker cannot run (for example with typescript 7)
+    2  unknown flag, or --allow without a reason
+    127  bun or typescript is missing
 ```
 
 ### cycles
 
 ```text
-cycles — circular references between parent and child (Node)
+cycles — finds circular imports between a parent and its child file (Node)
 
-Finds two-way imports between a parent `<name>.ts` and its child `<name>/<semantic area>.ts`.
+Finds pairs of a parent file `<name>.ts` and a child file `<name>/<semantic space>.ts` that import each other, and ends with exit code 1 if there is one.
 
-harness cycles        # = bun run check:cycles (exit 1 if there is even one pair)
+    harness cycles [--roots a,b]
 
-Arguments (in a derived repository, run it from the entry point `.agents/harness/bin/bootstrap`):
---roots a,b        directories to scan (default: all tracked files)
+What is checked:
+- The targets are the tracked TypeScript files. Type-only imports count too.
+- Only pairs of a parent and a child are looked at, not siblings, and not cycles of three or more files.
+- It needs typescript 5 or 6, and bun.
 
-Register the arguments as a command in cycles of `[node.commands]` in `.config/agent-harness.toml`
-(example: `cycles = ".agents/harness/bin/bootstrap cycles --roots src"`). If it is registered,
-`harness cycles` and doctor run that command. A `harness cycles` called from inside the registered command runs this bundled checker.
+Options:
+    --roots a,b  directories to scan (default: all tracked files)
 
-To include it in the pre-commit checks, add it to `[git.pre_commit] steps` in `.config/agent-harness.toml`. It needs the
-import graph of all files, so it cannot be an eslint rule (the same reason as `check:exports`).
+Registration:
+- Register the arguments as a command in cycles of `[node.commands]` in `.config/agent-harness.toml` (for example `cycles = ".agents/harness/bin/bootstrap cycles --roots src"`).
+- When a command is registered, `harness cycles` and doctor run it. Inside the registered command, `harness cycles` runs the bundled checker.
+- To add it to the checks before a commit, add `harness cycles` to `[git.pre_commit] steps`.
 
-The decision logic is in `src/agents_harness/code/moduleCycles.ts` (covered by unit tests; why it fails is also there).
-This file only calls the scan and reports.
+Exit codes (with a registered command, that command's exit code):
+    0  no pair imports each other
+    1  there is such a pair, or the checker cannot run (for example with typescript 7)
+    2  unknown flag
+    127  bun or typescript is missing
 ```
 
 ### mocks
 
 ```text
-mocks — mocks that no longer take effect (Node)
+mocks — finds mocks that no longer take effect (Node)
 
-Checks that the names returned by a `vi.mock` factory exist in the module it mocks.
+Checks that the names a `vi.mock` factory returns are exports of the module it replaces, and ends with exit code 1 if one is not.
 
-harness mocks        # = bun run check:mocks (exit 1 if there is even one)
+    harness mocks [--roots a,b]
 
-Arguments (in a derived repository, run it from the entry point `.agents/harness/bin/bootstrap`):
---roots a,b        directories to scan (default: all tracked files)
+What is checked:
+- The targets are the `vi.mock` calls in the tracked `.test.ts` and `.test.tsx` files.
+- A factory whose names cannot be determined statically, and a mock without a factory, are not looked at.
+- A mock of a name that is not exported replaces nothing. The test runs the real code, so it may not fail when the mock stops taking effect.
+- It needs typescript 5 or 6, and bun.
 
-Register the arguments as a command in mocks of `[node.commands]` in `.config/agent-harness.toml`
-(example: `mocks = ".agents/harness/bin/bootstrap mocks --roots src"`). If it is registered,
-`harness mocks` and doctor run that command. A `harness mocks` called from inside the registered command runs this bundled checker.
+Options:
+    --roots a,b  directories to scan (default: all tracked files)
 
-To include it in the pre-commit checks, add it to `[git.pre_commit] steps` in `.config/agent-harness.toml`.
-When a split moves a function to another module, the mock may only stop taking effect without failing,
-and then `npm test` stays green while only the verification is lost (→ `src/agents_harness/code/mockTargets.ts`).
+Registration:
+- Register the arguments as a command in mocks of `[node.commands]` in `.config/agent-harness.toml` (for example `mocks = ".agents/harness/bin/bootstrap mocks --roots src"`).
+- When a command is registered, `harness mocks` and doctor run it. Inside the registered command, `harness mocks` runs the bundled checker.
+- To add it to the checks before a commit, add `harness mocks` to `[git.pre_commit] steps`.
 
-The decision logic is in `src/agents_harness/code/mockTargets.ts` (covered by unit tests). The scan and the resolution
-share `src/agents_harness/code/repoScan.ts` with `check:exports` / `check:cycles`.
+Exit codes (with a registered command, that command's exit code):
+    0  no such name
+    1  there is such a name, or the checker cannot run (for example with typescript 7)
+    2  unknown flag
+    127  bun or typescript is missing
 ```
 
 ### deps
 
 ```text
-deps — undeclared dependencies (Node)
+deps — finds undeclared dependencies (Node)
 
-Finds imports that are not declared (phantom dependencies).
+Finds packages that are imported without being declared in package.json (phantom dependencies), and ends with exit code 1 if there is one.
 
-harness deps        # = bun run check:deps
+    harness deps [--roots a,b] [--provided name]
 
-Arguments (in a derived repository, run it from the entry point `.agents/harness/bin/bootstrap`):
---roots a,b        directories to scan (default: all tracked files)
---provided name    do not count the name of a virtual module that the bundler resolves as an undeclared import. It can be repeated
+What is checked:
+- The targets are the tracked `.ts`, `.tsx`, `.mjs` and `.js` files.
+- Relative paths, tsconfig aliases (`@/`, `~/`), built-in modules of Node, `server-only`, `client-only` and `vitest` need no declaration. Name other virtual modules that the bundler resolves with `--provided`.
+- In a repository without package.json, nothing is checked.
+- It needs bun.
 
-Register the arguments as a command in deps of `[node.commands]` in `.config/agent-harness.toml`
-(example: `deps = ".agents/harness/bin/bootstrap deps --provided my-virtual-module"`). If it is registered,
-`harness deps` and doctor run that command. A `harness deps` called from inside the registered command runs this bundled checker.
+Options:
+    --roots a,b      directories to scan (default: all tracked files)
+    --provided name  do not count the name of a virtual module that the bundler resolves as undeclared; repeatable
 
-A missing declaration is caught by none of lint, test, or type checking. It passes as long as the package exists
-transitively in the local node_modules, and breaks the moment the dependencies of the package that provides it change
-(Example: `@next/eslint-plugin-next` was imported without being declared, and lint stopped the moment the provider was removed).
+Registration:
+- Register the arguments as a command in deps of `[node.commands]` in `.config/agent-harness.toml` (for example `deps = ".agents/harness/bin/bootstrap deps --provided my-virtual-module"`).
+- When a command is registered, `harness deps` and doctor run it. Inside the registered command, `harness deps` runs the bundled checker.
+- To add it to the checks before a commit, add `harness deps` to `[git.pre_commit] steps`.
 
-The decision logic is in phantomDeps.ts (covered by unit tests). This file does only I/O.
+Exit codes (with a registered command, that command's exit code):
+    0  no undeclared import
+    1  there is an undeclared import, or the checker cannot run
+    2  unknown flag
+    127  bun is missing
 ```
 
 ## Documents

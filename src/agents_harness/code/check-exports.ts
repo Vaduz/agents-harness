@@ -38,8 +38,8 @@ function report(unused: UnusedExport[], values: UnusedExport[]): void {
   );
   console.log(
     say(
-      '型は値と意味が違う（Deps / props 型は構造的に渡るので import されない）。落とす判断は値だけに掛ける。',
-      'Types differ from values (Deps / props types are passed structurally and are not imported). Only values fail the check.',
+      '型は構造が一致すれば渡せるので、import されないことがある（Deps や props の型）。エラーにするのは値の export だけ。',
+      'A type can be passed by its structure, so it may never be imported (Deps or props types). Only value exports fail the check.',
     ),
   );
   if (parseFlags().list) for (const e of unused) console.log(`  ${e.file}:${String(e.line)}  ${e.name} [${e.decl}]`);
@@ -81,8 +81,8 @@ function main(): number {
   console.error(
     say(
       'そのファイルの中だけで使うなら `export` を外してください' +
-        '（どこからも呼ばれていなければ no-unused-vars が拾います）。' +
-        '\nフレームワークが名前で呼ぶ export なら --next-dirs・--pages-functions-dir を、文字列経由で引かれる名前なら' +
+        '（どこからも呼ばれていなければ no-unused-vars が報告します）。' +
+        '\nフレームワークが名前で呼ぶ export なら --next-dirs・--pages-functions-dir を、文字列で参照される名前なら' +
         ' --allow <パス>:<名前>=<理由> を、.config/agent-harness.toml の [node.commands] の exports のコマンドに足してください。',
       'If it is used only inside that file, remove `export`' +
         ' (if nothing calls it, no-unused-vars reports it).' +

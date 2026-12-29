@@ -46,7 +46,7 @@ pub fn needed(spec: &Size, limits: &Limits) -> bool {
 fn cannot_start(tool: &str, err: &std::io::Error) -> String {
     msg!(
         "size.tools.probe_spawn",
-        "{tool} を起動できない。ツールを入れ直す: {err}",
+        "{tool} を起動できない。ツールを再インストールする: {err}",
         tool = tool,
         err = err
     )

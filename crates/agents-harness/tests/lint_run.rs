@@ -97,7 +97,7 @@ fn a_missing_tool_is_told_and_does_not_fail_the_run() {
     let (code, out) = lint(&root, &[], false);
     assert_eq!(code, 0, "failed only because the tool is missing: {out}");
     assert!(
-        out.contains("— shellcheck は道具が無いので回していない。入れる: mise install shellcheck"),
+        out.contains("— shellcheck は、ツールが無いので実行していない。インストールする: mise install shellcheck"),
         "{out}"
     );
     assert!(!out.contains("✓") && !out.contains("✗"), "{out}");
@@ -105,7 +105,7 @@ fn a_missing_tool_is_told_and_does_not_fail_the_run() {
     tool(&root, "shellcheck", 0, "");
     let (code, out) = lint(&root, &[], true);
     assert!(code == 0 && out.contains("✓ shellcheck 1 件"), "{out}");
-    assert!(!out.contains("道具が無い"), "{out}");
+    assert!(!out.contains("ツールが無い"), "{out}");
 }
 
 #[test]
@@ -114,7 +114,7 @@ fn nothing_to_run_is_told() {
     tool(&root, "shellcheck", 1, "");
     let (code, out) = lint(&root, &[], true);
     assert_eq!(code, 0, "{out}");
-    assert!(out.contains("回す linter が無い"), "{out}");
+    assert!(out.contains("実行する linter が無い"), "{out}");
     assert!(calls(&root, "shellcheck").is_empty());
 }
 
@@ -126,7 +126,7 @@ fn a_count_above_the_limit_is_not_run_and_a_count_at_the_limit_is() {
     let (code, out) = lint(&root, &["--max-files", "1"], true);
     assert_eq!(code, 0, "{out}");
     assert!(
-        out.contains("検査に渡す対象が 2 件で上限を超えたので回していない"),
+        out.contains("linter に渡すファイルが 2 件で --max-files を超えたので、実行していない"),
         "{out}"
     );
     let (code, out) = lint(&root, &["--json", "--max-files", "1"], true);
@@ -196,7 +196,7 @@ fn a_linked_tool_that_is_missing_is_told_and_the_linter_still_runs() {
     assert_eq!(code, 0, "{out}");
     assert!(out.contains("✓ actionlint 1 件"), "{out}");
     assert!(
-        out.contains("— actionlint の shellcheck 連携は道具が無いので回していない。入れる: mise install shellcheck"),
+        out.contains("— actionlint の shellcheck 連携は、ツールが無いので実行していない。インストールする: mise install shellcheck"),
         "{out}"
     );
     // The callee present: the line is gone (the pair of the above).
@@ -246,7 +246,7 @@ fn names_that_are_not_utf8_are_left_out_and_told() {
     let (code, out) = lint(&root, &[], true);
     assert_eq!(code, 0, "{out}");
     assert!(
-        out.contains("UTF-8 でない名前のファイル 1 件は lint の対象から外した"),
+        out.contains("名前が UTF-8 でないファイル 1 件は、lint の対象にしていない"),
         "{out}"
     );
     assert_eq!(calls(&root, "shellcheck"), vec!["a.sh"], "{out}");

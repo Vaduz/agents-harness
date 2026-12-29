@@ -1094,12 +1094,12 @@ source = "f22c02bd2216"
 text = "points the git hook location (core.hooksPath) of this clone"
 
 [cli.command.lint]
-source = "f5d92d543399"
-text = "linters chosen by file extension"
+source = "253c7ca99595"
+text = "runs the linters chosen by file extension"
 
 [cli.command.ts_syntax]
-source = "9d44fc09de85"
-text = "whether the bundled TypeScript parses"
+source = "9e733f7d88f9"
+text = "checks that the tracked TypeScript parses"
 
 [cli.command.docs]
 source = "eb60de98e650"
@@ -1194,8 +1194,8 @@ source = "a3719c0b27d5"
 text = "lists the Issue-number references in the tracked files (--no-gate only lists. Only in the harness repository)"
 
 [cli.command.size]
-source = "5f5c2666b7ce"
-text = "measures the code size (file size, function length, number of arguments) of the languages that are present, and stops what is over its limit"
+source = "06a67e42fafa"
+text = "reports files, functions and argument lists that are over their limit as errors"
 
 [cli.command.comment_language]
 source = "32c8c72f8807"
@@ -1218,20 +1218,20 @@ source = "e2e69428359a"
 text = "rewrites the table that maps the translations of the delivered documents to the sections of the originals (--check to see mismatches, <original path> to add that file to the table. Only in the harness repository)"
 
 [cli.command.exports]
-source = "9ba6d53b672d"
-text = "unused value exports (Node)"
+source = "9101290d5f12"
+text = "finds exports that nothing imports (Node)"
 
 [cli.command.cycles]
-source = "30476a6d3f38"
-text = "circular references between parent and child (Node)"
+source = "517cfd3c820c"
+text = "finds circular imports between a parent and its child file (Node)"
 
 [cli.command.mocks]
-source = "aeeb3bc51947"
-text = "mocks that no longer take effect (Node)"
+source = "a4a6474f6672"
+text = "finds mocks that no longer take effect (Node)"
 
 [cli.command.deps]
-source = "dec1570785c1"
-text = "undeclared dependencies (Node)"
+source = "907f9cf6d3f2"
+text = "finds undeclared dependencies (Node)"
 
 [cli.group.setup]
 source = "9d5567e217ad"
@@ -3907,9 +3907,9 @@ source = "cfb048da96e0"
 text = "cannot start {name}: {err}"
 
 [lint.over_limit]
-source = "6e5a8144c38e"
-one = "the checks would get {count} target, over the limit, so they were not run. Run them by hand"
-other = "the checks would get {count} targets, over the limit, so they were not run. Run them by hand"
+source = "8029af761d91"
+one = "{count} file would be handed to the linters, over --max-files, so nothing was run. Run harness lint by hand"
+other = "{count} files would be handed to the linters, over --max-files, so nothing was run. Run harness lint by hand"
 
 [lint.ran]
 source = "ab550fa2bf1f"
@@ -3917,38 +3917,38 @@ one = "{name} {count} file ({source})"
 other = "{name} {count} files ({source})"
 
 [lint.linked_missing]
-source = "999e0b39b625"
-text = "the {tool} integration of {name} was not run because the tool is not available. Install: {install}"
+source = "3369e53f71ce"
+text = "the {tool} integration of {name} was not run because the tool is missing. Install: {install}"
 
 [lint.tool_missing]
-source = "cb49d5db5487"
-text = "{name} was not run because the tool is not available. Install: {install}"
+source = "f3e8e908cb98"
+text = "{name} was not run because the tool is missing. Install: {install}"
 
 [lint.unreadable_names]
-source = "9120ed009c60"
-one = "{count} file with a non-UTF-8 name was excluded from lint (check with git ls-files -z)"
-other = "{count} files with non-UTF-8 names were excluded from lint (check with git ls-files -z)"
+source = "cfb1dc9a3ab5"
+one = "{count} file with a name that is not UTF-8 was not linted (check with git ls-files -z)"
+other = "{count} files with names that are not UTF-8 were not linted (check with git ls-files -z)"
 
 [lint.nothing]
-source = "8605edb1121c"
-text = "no linter to run (no tracked files with a target extension, or turned off in the settings)"
+source = "d2f9e1457345"
+text = "no linter to run (no tracked file with a target extension, or turned off in the settings)"
 
 [ts_syntax.no_bun]
 source = "9feb3f8ad4f4"
 text = "bun is not available"
 
 [ts_syntax.no_bun_note]
-source = "118a805418be"
-one = "bun is not available, so the TS syntax was not checked ({count} target). Install: mise install bun"
-other = "bun is not available, so the TS syntax was not checked ({count} targets). Install: mise install bun"
+source = "9d51210eba2f"
+one = "bun is missing, so the TS syntax was not checked ({count} file). Install: mise install bun"
+other = "bun is missing, so the TS syntax was not checked ({count} files). Install: mise install bun"
 
 [ts_syntax.no_targets]
 source = "3542787541d9"
 text = "0 ts, 0 broken (no targets)"
 
 [ts_syntax.spawn]
-source = "fde1925eaa0b"
-text = "could not start bun, so the TS syntax was not checked: {error}"
+source = "1fb7c2078736"
+text = "cannot start bun, so the TS syntax was not checked: {error}"
 
 [ts_syntax.summary]
 source = "3e89909b57f6"
@@ -4075,27 +4075,27 @@ source = "6d7dc5d2636d"
 text = "reason it was not written: {reason}. To run the harness checks before commit, start bootstrap from the hook ({here} check hook), or remove that reason and then run {here} git-hooks"
 
 [node_checks.no_description]
-source = "ba6bb9bc5c19"
+source = "2152f81fc471"
 text = "the checker of {name} has no description"
 
 [node_checks.no_target]
-source = "cfb268dc5c4e"
-text = "the destination of {name} does not exist: {target} (the harness package is broken)"
+source = "56c6821bf9b7"
+text = "the file of the checker of {name} does not exist: {target} (the harness package is broken)"
 
 [node_checks.no_bun]
-source = "f37b16b71abf"
+source = "9d5a35b38ce2"
 text = "{name} needs bun (install: mise install bun)"
 
 [node_checks.no_cache_dir]
-source = "0c6fae697ce8"
-text = "the location to write the checker of {name} is unknown (neither XDG_CACHE_HOME nor HOME is set)"
+source = "6fa61cf48f4f"
+text = "cannot tell where to write the checker of {name} (neither XDG_CACHE_HOME nor HOME is set)"
 
 [node_checks.cannot_write]
-source = "2cbb273bd075"
+source = "240b45ce1c62"
 text = "cannot write the checker of {name} ({dir}): {err}"
 
 [node_checks.registered]
-source = "9131e611d7f6"
+source = "87fe7cc3d1fa"
 text = "runs the command registered in [node.commands]: {command}"
 
 [node_checks.spawn_registered]
@@ -4111,16 +4111,16 @@ source = "19495b8b8997"
 text = "{name} did not finish in {seconds} seconds"
 
 [node_checks.capture_failed]
-source = "38dfd89e9135"
+source = "d0b6d03d90b0"
 text = "the checker of {name} failed (exit code {code})"
 
 [node_checks.no_typescript]
-source = "f85bce2d935b"
-text = "{name} needs typescript 5 or 6 (not in {dir}. To install: add typescript to devDependencies in package.json and run install)"
+source = "0ca743a13d8e"
+text = "{name} needs typescript 5 or 6 (not in {dir}. Add typescript to devDependencies in package.json and install it)"
 
 [node_checks.typescript_version]
-source = "f3ff3645a15e"
-text = "{name} works with typescript 5 or 6. The one found is {version} ({file}). Version 7 does not have the JS API the checkers use (createSourceFile and others). To fix: set typescript in devDependencies of package.json to 5 or 6 and install again"
+source = "840f929b3608"
+text = "{name} works with typescript 5 or 6. The one found is {version} ({file}). Version 7 does not have the JS API the checker uses (createSourceFile and others). Set typescript in devDependencies of package.json to 5 or 6 and install again"
 
 [delivery.kind.codex_wiring]
 source = "640a6713a9a0"
@@ -6158,8 +6158,8 @@ source = "2d45e1cc017b"
 text = "the kind \"{kind}\" of element {index} is not known"
 
 [size.rust.conf_failed]
-source = "d350f9050e9b"
-text = "cannot place the settings of clippy: {err}"
+source = "5926bc8492eb"
+text = "cannot write the settings file of clippy: {err}"
 
 [size.rust.clippy_timeout]
 source = "6677be2ae7b4"
@@ -6170,12 +6170,12 @@ source = "d30462535442"
 text = "cannot start clippy: {err}"
 
 [size.rust.clippy_failed]
-source = "23b2bcce1242"
-text = "clippy failed (exit code {code}), so the length and the arguments of the functions are not judged"
+source = "8e3cdf168197"
+text = "clippy failed (exit code {code}), so the lines and arguments of the functions are not judged"
 
 [size.rust.clippy_missing]
-source = "00d21594e784"
-text = "rust: the length and the arguments of the functions are not measured (cargo clippy is missing). Install: rustup component add clippy"
+source = "c45d538ffa40"
+text = "rust: cargo clippy is missing, so the lines and arguments of the functions are not measured. Install: rustup component add clippy"
 
 [size.typescript.not_measured]
 source = "7822e52e6fa3"
@@ -6186,7 +6186,7 @@ source = "a7e97d97c82d"
 text = "typescript: {why}"
 
 [size.typescript.bad_output]
-source = "8f064d9cbe2e"
+source = "7a3050ef3983"
 text = "typescript: cannot read the output of the checker: {err}"
 
 [size.stale_no_reason]
@@ -6198,28 +6198,28 @@ source = "cede1ca7143f"
 text = "the file is missing"
 
 [size.stale_not_counted]
-source = "1194f34cdd16"
-text = "a file that is not counted (only tests, or a language that is not measured), so the table does not need it"
+source = "5cc40327701a"
+text = "not needed: the file is not counted (only tests, or a language that is not measured)"
 
 [size.stale_under]
 source = "4e2fb64f4232"
 text = "{lines} lines, not over the limit ({limit})"
 
 [size.stale_not_judged]
-source = "a40a237564f3"
-text = "the size of a file is not judged for the language of this file"
+source = "577d92af8dd6"
+text = "the lines of a file are not judged for the language of this file"
 
 [size.headline]
-source = "1b17cf380c4d"
-text = "files over the limit {total} (exempt {exempt}, stopped {over}), functions over the limit {functions}, arguments over the limit {arguments}, rows of the exemption table that are not needed {stale}, {mode}"
+source = "9da371c5644d"
+text = "files over the limit {total} (exempt {exempt}, errors {over}), functions over the limit {functions}, arguments over the limit {arguments}, rows of the exemption list that are not needed {stale}, {mode}"
 
 [size.gate]
-source = "6d31843ba757"
-text = "run in the stopping form"
+source = "3847c98f91ce"
+text = "what is over a limit is an error"
 
 [size.no_gate]
-source = "45f901971222"
-text = "not stopping (--no-gate)"
+source = "4dac679f697e"
+text = "not failing on what is over a limit (--no-gate)"
 
 [size.file_over]
 source = "4c7ebc6c1bd1"
@@ -6242,24 +6242,24 @@ source = "48d265ce5c15"
 text = "{count} arguments (limit {limit})"
 
 [size.fix_files]
-source = "ca85ac33c7b5"
+source = "58d930aa9434"
 one = "there is {count} file over the limit. Split it into files by semantic space. Only when the file holds one semantic space and cannot be split, add its path and the reason (that it holds one semantic space) to `[size.exempt]` in the settings"
 other = "there are {count} files over the limit. Split each into files by semantic space. Only when a file holds one semantic space and cannot be split, add its path and the reason (that it holds one semantic space) to `[size.exempt]` in the settings"
 
 [size.fix_functions]
-source = "369926f06013"
-one = "there is {count} function whose length is over the limit. Split it into functions by scene or by step"
-other = "there are {count} functions whose length is over the limit. Split each into functions by scene or by step"
+source = "e03e92e128fc"
+one = "there is {count} function whose length is over the limit. Split it into functions by case or by step"
+other = "there are {count} functions whose length is over the limit. Split each into functions by case or by step"
 
 [size.fix_arguments]
-source = "e90e94c4e604"
+source = "3a524eae25e1"
 one = "there is {count} function with more arguments than the limit. Make the values that are always passed together into a type, and pass them as one"
 other = "there are {count} functions with more arguments than the limit. Make the values that are always passed together into a type, and pass them as one"
 
 [size.fix_stale]
-source = "0694bfa7fc83"
-one = "there is {count} row in the exemption table that is not needed. Delete the row, or add its reason"
-other = "there are {count} rows in the exemption table that are not needed. Delete the rows, or add their reasons"
+source = "58320771af5c"
+one = "`[size.exempt]` has {count} row that is not needed. Delete the row, or add its reason"
+other = "`[size.exempt]` has {count} rows that are not needed. Delete the rows, or add their reasons"
 
 [size.findings_unreadable]
 source = "c8729007bed4"
@@ -6270,7 +6270,7 @@ source = "4e5be06e7629"
 text = "{file}: {why}"
 
 [size.tools.probe_spawn]
-source = "57c540f0f34f"
+source = "037a0ac014dd"
 text = "{tool} cannot be started. Reinstall the tool: {err}"
 
 [size.tools.typescript_hint]
@@ -7910,31 +7910,31 @@ source = "edf22eca3242"
 text = "  The environment is that of the watch that started it. A restart resolves it again from the current mise settings"
 
 [cli.command.coverage]
-source = "1a93e0c8a728"
-text = "measures the tests of the languages that are present, and stops a commit whose changed lines the tests do not run"
+source = "ef5bf693539b"
+text = "measures test coverage, and fails when the tests do not cover enough of the changed lines"
 
 [coverage.list_separator]
 source = "2a21905f43e5"
 text = ", "
 
 [coverage.installed]
-source = "7c53d3dddcea"
+source = "73a40f347ac0"
 text = "installed the coverage tools: {tools}"
 
 [coverage.component_installed]
-source = "5edc860d0bf4"
+source = "92f0237688be"
 text = "added a component to the toolchain: {component} (rustup component add)"
 
 [coverage.component_failed]
-source = "20af5ae0ff05"
-text = "could not add the component {component} ({why}). Install it by hand: {install}"
+source = "52a190011e9d"
+text = "cannot add the component {component} ({why}). Install it by hand: {install}"
 
 [coverage.step_failed]
-source = "c75af832e5b1"
+source = "875a4948f35e"
 text = "cargo llvm-cov {name} failed: {why}"
 
 [coverage.no_target_dir]
-source = "7253ada46c38"
+source = "610f1dfe4adf"
 text = "cannot tell where cargo's target directory is"
 
 [coverage.no_show_env]
@@ -8004,20 +8004,20 @@ source = "3abf6774acb3"
 text = "cannot read a regular expression of [coverage] exclude: {why}"
 
 [coverage.git_failed]
-source = "6db6af1ee352"
+source = "7b80f84461a3"
 text = "{language}: cannot read the diff of the commit, so the coverage is not judged"
 
 [coverage.nothing_changed]
-source = "96086ee97e8b"
+source = "21c2f77a085b"
 text = "{language}: no changed {extensions} file, so the coverage is not measured"
 
 [coverage.tool_missing]
-source = "4dff59225696"
-text = "{language}: the coverage is not measured ({names} is missing). Install: {install}"
+source = "79d9484d6009"
+text = "{language}: {names} is missing, so the coverage is not measured. Install: {install}"
 
 [coverage.stale_removed]
-source = "714db472d094"
-text = "{language}: removed the executables of older builds ({files} files, so that the report does not hold their old lines)"
+source = "dd6fcadc57e9"
+text = "{language}: removed the executables of older builds ({files} files, so that the report holds no old lines)"
 
 [coverage.measure_timeout]
 source = "8ed5adb83cc5"
@@ -8028,35 +8028,35 @@ source = "0c462ecd463a"
 text = "{language}: cannot start the measurement: {err}"
 
 [coverage.measure_failed]
-source = "434499c2fb44"
-text = "{language}: the build or a test failed in the measurement (exit code {code}), so nothing is judged"
+source = "dfb0c8c60a8f"
+text = "{language}: the build or a test failed during the measurement (exit code {code}), so nothing is judged"
 
 [coverage.report_unreadable]
 source = "2b7f5306b2bb"
 text = "{language}: cannot read the report: {path}"
 
 [coverage.unstaged]
-source = "c4a990eac588"
-text = "{language}: {count} file(s) that differ between the index and the working tree are left out because their line numbers do not match: {files}"
+source = "cbb351d67a0f"
+text = "{language}: {count} file(s) that differ between the index and the working tree are not judged because their line numbers do not match: {files}"
 
 [coverage.unclosed]
-source = "c3e820021073"
-text = "{language}: the end of a #[cfg(test)] item was not found, so it was not left out: {places}"
+source = "031897c877e8"
+text = "{language}: the end of a #[cfg(test)] item was not found, so it is not excluded: {places}"
 
 [coverage.pass]
 source = "7f6010b83603"
 text = "{language}: changed lines {covered}/{changed} ({share}%). Limit {min}%, whole {total}% (for reference)"
 
 [coverage.not_judged]
-source = "f9c3aec5588f"
-text = "{language}: {changed} countable changed line(s) (the minimum is {min_lines}), so the share is not judged. Run: {covered}. Whole {total}% (for reference)"
+source = "bb7bfc4913f5"
+text = "{language}: {changed} counted changed line(s) (the minimum is {min_lines}), so nothing is judged. Lines run by the tests: {covered}. Whole {total}% (for reference)"
 
 [coverage.stop]
 source = "cbc1ba385890"
 text = "{language}: changed lines {covered}/{changed} ({share}%) are below the limit of {min}%. Whole {total}% (for reference)"
 
 [coverage.uncovered_head]
-source = "19dbef44b4c1"
+source = "83bcef651fbb"
 text = "Lines the tests do not run:"
 
 [coverage.more]
@@ -8064,7 +8064,7 @@ source = "2539d8298fa2"
 text = "{count} more line(s)"
 
 [coverage.fix]
-source = "fda55517162c"
+source = "bd783a2d2dc8"
 text = "To fix: add tests that run these lines. If they still do not run, see {ref:src/agents_harness/docs/languages.md#テストのカバレッジ}."
 
 [doctor.item.c34]
@@ -12501,3 +12501,11 @@ text = "held (the notice that was tried is the one for the older message {id}): 
 [doctor.value.unchecked]
 source = "4ab423207eeb"
 text = "not checked"
+
+[coverage.rustup_failed]
+source = "09beb39c048e"
+text = "rustup cannot be started or did not finish in time"
+
+[size.usage]
+source = "3f2763295cc5"
+text = "Usage: harness size [--no-gate] [--findings <file>]"

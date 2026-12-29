@@ -22,12 +22,12 @@ function main(): number {
   for (const c of cycles) console.error(`  ${c.parent} ⇄ ${c.child}  (${c.names.join(', ')})`);
   console.error(
     say(
-      '親が子を組み立てているとき、子は親を引き返せません' +
-        '\n両方が使う部品は親ではなく子（`<名前>/<意味空間>.ts`）へ置き、親はそこから引いてください。' +
-        '\n再エクスポートで隠さないこと（barrel 禁止）。ユーザも子を直接 import します。',
+      '親が子を組み立てているとき、子は親を import できません' +
+        '\n両方が使うものは親ではなく子（`<名前>/<意味空間>.ts`）に置き、親はそこから import してください。' +
+        '\n再エクスポートで中継しないでください（barrel は禁止）。使う側は子を直接 import します。',
       'When a parent assembles its child, the child cannot import the parent back.' +
         '\nPut parts that both use in the child (`<name>/<semantic area>.ts`), not in the parent, and import them from there.' +
-        '\nDo not hide them behind re-exports (no barrels). Users also import the child directly.',
+        '\nDo not hide them behind re-exports (no barrels). Code that uses them imports the child directly.',
     ),
   );
   return 1;
