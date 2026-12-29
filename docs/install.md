@@ -31,8 +31,7 @@
 ├── .agents/
 │   ├── harness/
 │   │   ├── bin/bootstrap
-│   │   ├── docs/                 （agent-rules.md・checks.md・configuration.md・documentation.md・hooks.md・
-│   │   │                          languages.md・layout.md・multi-agent.md・terms.md の 9 ファイル）
+│   │   ├── docs/                 （エージェントが読むハーネスの文書）
 │   │   ├── githooks/            （pre-commit・commit-msg・pre-push・names-list）
 │   │   ├── harness-pin.toml
 │   │   ├── package.fragment.json

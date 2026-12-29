@@ -153,8 +153,8 @@ en_hash = "5d8277e58d67"
 file = "docs/install.md"
 ja = "init-後のファイル構成と役割"
 en = "the-files-and-their-roles-after-init"
-ja_hash = "a63532e36038"
-en_hash = "2cb38e25896a"
+ja_hash = "020c8eb3b7cc"
+en_hash = "2627f5f4a910"
 
 [[section]]
 file = "docs/install.md"

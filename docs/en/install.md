@@ -31,8 +31,7 @@ When you run `harness init` in an empty repository, the following files are plac
 ├── .agents/
 │   ├── harness/
 │   │   ├── bin/bootstrap
-│   │   ├── docs/                 (9 files: agent-rules.md, checks.md, configuration.md, documentation.md, hooks.md,
-│   │   │                          languages.md, layout.md, multi-agent.md, terms.md)
+│   │   ├── docs/                 (the harness documents that agents read)
 │   │   ├── githooks/            (pre-commit, commit-msg, pre-push, names-list)
 │   │   ├── harness-pin.toml
 │   │   ├── package.fragment.json
