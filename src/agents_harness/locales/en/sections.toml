@@ -675,21 +675,21 @@ en_hash = "7f26b50d5fde"
 file = "src/agents_harness/docs/languages.md"
 ja = "ツールのインストール"
 en = "installing-the-tools"
-ja_hash = "f33f09fac29e"
+ja_hash = "50888dcc663d"
 en_hash = "6534f14a67e2"
 
 [[section]]
 file = "src/agents_harness/docs/languages.md"
 ja = "ツールが無いマシン"
 en = "machines-without-the-tools"
-ja_hash = "8300a8a065bc"
-en_hash = "f1b1702f7dc3"
+ja_hash = "eba800e7ba0c"
+en_hash = "ce18780eeb27"
 
 [[section]]
 file = "src/agents_harness/docs/languages.md"
 ja = "ドットで始まるディレクトリを対象にする"
 en = "targeting-directories-that-start-with-a-dot"
-ja_hash = "f36ca2e71e8f"
+ja_hash = "6eb845d4593d"
 en_hash = "476c07e7d14d"
 
 [[section]]
@@ -2019,12 +2019,12 @@ en_hash = "598cec535de6"
 file = "src/agents_harness/docs/code-checks.md"
 ja = "カバレッジのツールと実行"
 en = "tools-and-runs-of-coverage"
-ja_hash = "e9d424b23953"
+ja_hash = "8c19a08336dc"
 en_hash = "f2ce8b2908a1"
 
 [[section]]
 file = "src/agents_harness/docs/code-checks.md"
 ja = "コードの大きさ"
 en = "code-size"
-ja_hash = "361e0736afa3"
-en_hash = "139612e97084"
+ja_hash = "0545fcd123e4"
+en_hash = "bc604c4a0c2a"

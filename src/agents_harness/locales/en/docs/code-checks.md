@@ -154,5 +154,6 @@ C35 of doctor checks whether the stage is written and whether the tools are ther
 
 - A clone without the tools, and a clone that has a language and no stage, are `partial`. The command that installs, or
   the stage to add, is printed.
-- The exit code of doctor is 1, but the checks before a commit do not treat a missing tool as a failure.
+- How doctor and the checks before a commit differ is in
+  [Language guard and tools / Machines without the tools](./languages.md#machines-without-the-tools).
 - A clone whose `[git.pre_commit] steps` is empty does not have the stage checked. C13 says that it is empty.

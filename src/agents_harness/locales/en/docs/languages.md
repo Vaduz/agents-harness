@@ -192,12 +192,13 @@ The treatment by path is as follows.
   stop a commit. However, a CI that judges doctor by its exit code, and the self-check of the harness repository (the
   doctor stage of `check --harness`), fail on a machine without the tools.
 - `defect` of doctor: a tool that is only not installed is not `defect`. For tools, `defect` is used for a broken
-  declaration itself (a mismatch between the table and the mise declaration, or a misspelling in the settings), for a
-  derived repository without mise, and for a tool that fails when started.
+  declaration itself (a mismatch between the table and the mise declaration, or a misspelling in the settings), when
+  mise does not read the declaration file, for a derived repository without mise, and for a tool that fails when started.
 - A CLI that a machine happens to have (claude and codex, which T15 of doctor looks at) is not a tool declared by the
   repository. Its absence does not make the item `partial`; the CLI is left out of the targets and shown in a note.
-- CI: place a step that installs the tools. A CI without it passes without running any linter or coverage. Code size is
-  in [Code checks / Code size](./code-checks.md#code-size).
+- CI: place a step that installs the tools. Without it, the linter and coverage steps pass without running what has no
+  tool, and a step that judges doctor by its exit code fails. Code size is in
+  [Code checks / Code size](./code-checks.md#code-size).
 
 What was run and what was skipped is always printed. Without that output, a pass in a clone without a single tool could
 be read as "the checks passed", while in fact nothing was checked.
