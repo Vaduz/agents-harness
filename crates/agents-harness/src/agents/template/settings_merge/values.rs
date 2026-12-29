@@ -3,7 +3,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use super::lines::Slot;
+use super::lines::{Item, Slot};
 use super::replay::Sides;
 
 /// The path of a value → the value.
@@ -16,6 +16,9 @@ type Leaves = BTreeMap<Vec<String>, toml::Value>;
 /// template for that key has to be the same in the base and in the new template, so that a changed default or name is
 /// not passed over, wherever the repository wrote the value.
 pub(super) fn hold(sides: &Sides, texts: [&str; 4]) -> bool {
+    if renamed_since(sides) {
+        return false;
+    }
     let [ours, base, theirs, merged] = texts.map(leaves);
     let (Some(ours), Some(base), Some(theirs), Some(merged)) = (ours, base, theirs, merged) else {
         return false;
@@ -51,6 +54,34 @@ fn same_line(sides: &Sides, path: &[String]) -> bool {
             .is_some_and(|at| sides.theirs[*at].text == item.text),
         Some(Slot::Head(head)) if path.starts_with(head) => sides.in_theirs.contains_key(&index),
         _ => true,
+    })
+}
+
+/// Whether the repository wrote a key that neither the base nor the new template has, in a table of the base to which
+/// the new template added a key. With an older base, it can be a key that the template added since and has now renamed.
+fn renamed_since(sides: &Sides) -> bool {
+    fn slots<'a>(items: &'a [Item]) -> BTreeSet<&'a Slot> {
+        items.iter().filter_map(|item| item.slot.as_ref()).collect()
+    }
+    let (base, theirs) = (slots(&sides.base), slots(&sides.theirs));
+    let written = sides
+        .ours
+        .iter()
+        .filter(|item| !item.text.trim_start().starts_with('#'));
+    written.filter_map(|item| item.slot.as_ref()).any(|slot| {
+        let Slot::Key(path) = slot else {
+            return false;
+        };
+        let Some((_, table)) = path.split_last() else {
+            return false;
+        };
+        let added = |other: &&Slot| {
+            !base.contains(other) && matches!(other, Slot::Key(key) if key.split_last().is_some_and(|k| k.1 == table))
+        };
+        !base.contains(slot)
+            && !theirs.contains(slot)
+            && base.contains(&Slot::Head(table.to_vec()))
+            && theirs.iter().any(added)
     })
 }
 

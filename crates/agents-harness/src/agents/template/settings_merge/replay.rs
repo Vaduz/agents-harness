@@ -12,7 +12,7 @@ use super::lines::{Item, Slot, items};
 pub(super) struct Sides<'a> {
     pub(super) base: Vec<Item<'a>>,
     pub(super) theirs: Vec<Item<'a>>,
-    ours: Vec<Item<'a>>,
+    pub(super) ours: Vec<Item<'a>>,
     in_ours: BTreeMap<usize, usize>,
     /// Index in `base` → index in `theirs`.
     pub(super) in_theirs: BTreeMap<usize, usize>,

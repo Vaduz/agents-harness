@@ -422,3 +422,19 @@ fn a_key_of_the_repository_stays_in_its_table() {
         }
     }
 }
+
+// With an older base, a key that the template added since is not in the base, and its rename shows only as a key that
+// neither the base nor the new template has, beside a key added to the same table.
+#[test]
+fn a_written_key_that_the_template_added_and_renamed_stops() {
+    let base = "# [a]\n# k = 1\n\n# about b\n# [b]\n# j = 1\n";
+    let ours = "[a]\n# k = 1\n# about new\nnew = 5\n\n# about b\n# [b]\n# j = 1\n";
+    let renamed = "# [a]\n# k = 1\n# about renamed\n# renamed = 1\n\n# about b\n# [b]\n# j = 1\n";
+    let elsewhere = "# [a]\n# k = 1\n\n# about b\n# [b]\n# j = 1\n# other = 1\n";
+    // Passing examples: the added key is in another table, and the repository's key is in a table of its own.
+    assert!(merged(ours, base, elsewhere).is_some());
+    let own = format!("{base}\n[own]\nnew = 5\n");
+    assert!(merged(&own, base, &renamed.replace("# about b\n", "# about b, reworded\n")).is_some());
+    // Failing example: the written key was renamed.
+    assert_eq!(merged(ours, base, renamed), None);
+}
