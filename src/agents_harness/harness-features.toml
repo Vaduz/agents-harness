@@ -319,7 +319,7 @@ hosts = []
 doctor = []
 cases = ["crates/agents-harness/tests/agents_template.rs", "crates/agents-harness/tests/agents_install.rs"]
 manual = ["init した派生の clone で bootstrap から template apply --check を起動し、何も書かずに単位ごとの結果と要約の行が出ることを見る"]
-gaps = "doctor の項目が無い（seed は派生リポジトリの持ち物で、テンプレートと一致していなくてよい）。3 方向マージのきれいに当たる組と衝突の組は、基点に過去のバージョンの中身が要るので、実行ファイルの判定表ではなく単体の判定表（crates/agents-harness/src/agents/template/plan/）が持つ。--resolved で書く object はどの commit からも辿れないので、git gc が消すことがあり、他の clone には届かない（次のバージョンで「取り込んだバージョンの中身が無い」と出る。clone を問わず当てるには、同梱のバージョンの中身を一度そのパスで commit して履歴に残す）"
+gaps = "doctor の項目が無い（seed は派生リポジトリの持ち物で、テンプレートと一致していなくてよい）。3 方向マージのきれいに当たる組と衝突の組は、基点に過去のバージョンの中身が要るので、実行ファイルの判定表ではなく単体の判定表（crates/agents-harness/src/agents/template/plan/）が持つ。--resolved で書く object はどの commit からも辿れないので、git gc が消すことがあり、他の clone には届かない（次のバージョンで「前に取り込んだバージョンの内容が無い」と出る。clone を問わず当てるには、同梱のバージョンの中身を一度そのパスで commit して履歴に残す）"
 
 [[feature]]
 id = "entry"

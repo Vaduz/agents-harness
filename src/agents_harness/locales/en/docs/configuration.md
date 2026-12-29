@@ -485,7 +485,7 @@ seeds that are still versions in the previous language and reports fail.
   change to the current version in the new language. The same holds in a clone without the record, if the file is
   still a past version in any language.
 - For an edited seed, the version in the record is a version in another language, so no 3-way merge is applied;
-  it is reported as "the previously applied version is in another language", not written, and the current version
+  it is reported as "the version applied before is in another language", not written, and the current version
   in the new language is written under `tmp/`. Copy your changes into it and record it with
   `template apply --resolved <path>`, or align the unit with the current version with `--overwrite <unit>` and copy
   your changes from the saved copy. AGENTS.md (where the project name and sections are added) and the settings
