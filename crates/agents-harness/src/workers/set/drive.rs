@@ -1,5 +1,5 @@
 //! Driving the `/model` picker and the `/effort` slider of the Worker's pane with keys, so that the choice is used for this session only (the screens are read by `super::screen`).
-//! Every step reads the screen again before the next key, and on any surprise sends `Escape` (which cancels the picker without choosing anything) and stops.
+//! Every step reads the screen again before the next key, and on any surprise stops; a screen that is read as open is then closed with `Escape` (which cancels the picker without choosing anything), and no key is sent to one that is not.
 
 use std::cell::RefCell;
 use std::time::Duration;
@@ -692,5 +692,33 @@ mod tests {
             "{stopped:?}"
         );
         assert_eq!(pane.sent(), keys_of(&["-l /model", "Enter"]));
+    }
+
+    // A transcript above the input box that quotes the picker or the slider is no open screen: nothing is read from it and no key goes to it, neither an arrow nor `s` nor `Escape`.
+    #[test]
+    fn a_quoted_screen_above_the_input_box_gets_no_key() {
+        let quoted = |name: &str| format!("{}\n{}", sample("claude", "2.1.332", name), closed_screen());
+        for (model, effort, name, command) in [
+            (Some("Opus"), None, "model-picker", "-l /model"),
+            (None, Some("medium"), "effort-slider", "-l /effort"),
+            // The values that the quoted screen shows as current: reading it would say that the session already runs on them.
+            (Some("Haiku"), None, "model-picker", "-l /model"),
+            (None, Some("high"), "effort-slider", "-l /effort"),
+        ] {
+            let pane = Script::new(vec![closed_screen(), quoted(name)], &[(0, "Enter", 1)]);
+            assert!(pane.change(model, effort).is_err_and(|stop| !stop.unclosed), "{name}");
+            assert_eq!(pane.sent(), keys_of(&[command, "Enter"]), "{name}");
+        }
+        // The picker goes away after the first arrow and leaves such a transcript: the second arrow is not sent.
+        let pane = Script::new(
+            vec![
+                closed_screen(),
+                sample("claude", "2.1.332", "model-picker"),
+                quoted("model-picker"),
+            ],
+            &[(0, "Enter", 1), (1, "Up", 2)],
+        );
+        assert!(pane.change(Some("Sonnet"), None).is_err_and(|stop| !stop.unclosed));
+        assert_eq!(pane.sent(), keys_of(&["-l /model", "Enter", "Up"]));
     }
 }

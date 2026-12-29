@@ -67,7 +67,6 @@ fn shows_part(lines: &[&str]) -> bool {
     if lines
         .iter()
         .any(|line| matches!(line.trim(), "Select model" | "Switch model?") || NARROW_LEVEL_RE.is_match(line))
-        || parse_picker(&text).is_some()
         || parse_slider(&text).is_some()
     {
         return true;
@@ -420,6 +419,25 @@ mod tests {
             "Do you want to proceed?\n❯ 1. Yes\n  esc to cancel\n",
         ] {
             assert_eq!(screen_state(text), ScreenState::Unknown, "{text:?}");
+        }
+        // Open: each part alone, as a pane that cuts the rest off shows it. Failing example of each: the same words quoted above the input box.
+        for part in [
+            "  s to use this session only\n  · enter to save · esc to\n  cancel\n",
+            "  ◐ Medium effort (default)\n  ←/→ to adjust\n",
+            "  ❯ 1. Yes, switch to Haiku\n       5.5\n    2. No, go back\n",
+            "           ‹ medium ›\n",
+            "  ────▲─────\n  low medium high xhigh max\n",
+        ] {
+            assert_eq!(screen_state(part), ScreenState::Open, "{part:?}");
+            assert_eq!(screen_state(&format!("{part}{BOX}")), ScreenState::Closed, "{part:?}");
+        }
+        // Open: a panel below an input box (a transcript that quotes the box, then the picker that took the place of the real one).
+        for panel in [
+            "▔▔▔▔▔▔▔▔▔▔▔▔\n  ←/→ to adjust\n",
+            "  Select model\n",
+            "  Switch model?\n",
+        ] {
+            assert_eq!(screen_state(&format!("{BOX}{panel}")), ScreenState::Open, "{panel:?}");
         }
         // A list that is scrolled is told apart from a picker that has no such model; the picker of a wide pane is not scrolled.
         let small = parse_picker(&screen("claude", "2.1.358", "model-picker-31x19")).expect("the row that is shown");

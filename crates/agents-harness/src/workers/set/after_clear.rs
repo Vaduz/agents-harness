@@ -9,8 +9,9 @@ use crate::message::io::store::Store;
 use crate::msg;
 
 /// What `restart --worker <number> --closed` does after `/clear` took effect, when the settings write a profile for the Worker's number: puts the session on that profile (nothing is done when no profile is written, and
-/// nothing is chosen when the session already runs on it). The conversation is empty then, so there is no confirmation of a history that gets read again, and nothing of a cache is thrown away. A failure is said as a warning and never
-/// fails `--closed`, because `/clear` took effect: the session goes on with the values it had, and `harness workers set --worker <number>` applies the profile again.
+/// nothing is chosen when the session already runs on it). The conversation is empty then, so there is no confirmation of a history that gets read again, and nothing of a cache is thrown away. A failure is said as a warning and does not
+/// fail `--closed`, because `/clear` took effect: the session goes on with the values it had, and `harness workers set --worker <number>` applies the profile again. It does fail (exit code 1) when the screen is not confirmed closed, or when the
+/// user's settings changed.
 pub fn apply_after_clear(pane: &str, org_root: &Path, clone: &Path, peer: &Peer, store: &Store) -> i32 {
     let Some(number) = crate::launch::profile::number_in(org_root, clone) else {
         return 0;
