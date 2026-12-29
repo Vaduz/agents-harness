@@ -208,7 +208,7 @@ doctor の項目 GH-token は、token が渡っているかを確認する。
 - `[docs.script_placeholders]` は、`package.json` の `scripts` に無くてよいコマンド名を宣言する。
 - ルートに `package.json` が無いリポジトリでは、`script_placeholders` に対応するチェックは実行しない。
 - 配布したハーネスの文書は派生リポジトリのチェックの対象にしないので、ハーネスの文書に出る名前は宣言しなくてよい（→ [点検とチェック / git のフックと steps](./checks.md#git-のフックと-steps)）。
-- 除外の表と宣言の表の項目は、理由を書かないと追加できない。
+- 除外の表と宣言の表の項目には、理由を書く。
 
 # `[watch]` の節
 

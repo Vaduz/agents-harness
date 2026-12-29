@@ -288,7 +288,7 @@ Names that need not exist are declared in the declaration tables.
 - In a repository without `package.json` at the root, the check that `script_placeholders` belongs to does not run.
 - The distributed harness documents are not checked in a derived repository, so the names in them need not be declared
   (→ [doctor and checks / Git hooks and steps](./checks.md#git-hooks-and-steps)).
-- An entry of an exclusion table or a declaration table cannot be added without a reason.
+- Write a reason for each entry of an exclusion table or a declaration table.
 
 # The `[watch]` section
 

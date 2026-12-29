@@ -16,7 +16,7 @@ that does not use it, and the same rule also gets written in `docs/`, where one 
 - Place body text under `docs/`, and divide it into headings that the table of contents can point to.
 - Give one heading to one rule.
 - Keep the rows of the table of contents to shallow headings. The table is read in every session, so each added row takes up more context.
-- A row that points to a harness document points to a `#` heading only. This applies to the table of contents of this repository and of a derived repository.
+- A row that points to a harness document points to a `#` heading only. This applies to the table of contents of the harness repository and of a derived repository.
 - To find the steps and details under `##` and below, which the table does not list, open the document and read its headings, or run `harness doc-search <words>...`.
 - For the documents directly under `[docs] roots`, `[docs] index_heading_depth` decides how deep `harness docs` asks for rows of the table of contents. Set it to 1 to have `#` headings only.
 - The default of `roots` does not include the harness documents. Unless a derived repository adds them to `roots`, this depth does not apply to the rows for the harness documents.
@@ -32,15 +32,15 @@ A link to a whole file does not say where the thing is written, so the reader ha
 - When code points to a document, write the path relative to the repository root. A path relative to the referring file breaks every time the comment moves.
 - Do not write "that section of that document" in prose. When the heading is renamed, no check finds it.
 
-When a comment in code or in a config file names a document, write the heading after `#`. A heading is not needed when you name one of the
+When a comment in code mentions a document, write the heading after `#`. A heading is not needed when you mention one of the
 following entry files, because the mention points to the document as a whole and refers to nothing inside it.
 
 - The table of contents (`[docs] index`).
 - The entry point for humans (`README.md` at the root).
 - The entry point for Claude (`CLAUDE.md` at the root). It has only the line `@AGENTS.md` and no headings.
 
-- A link (the form `[text](../../../docs/README.md)`) needs a heading even when it points to one of these files, because a link promises a destination.
-- The checker holds the list of entry points, and settings cannot add to it.
+Comments and links treat the entry files differently. A link (the form `[text](../../../docs/README.md)`) needs a heading even when it points to
+one of these files, because a link promises a destination. The checker holds the list, and settings cannot add to it.
 
 When you write the label of a link in the form `<destination name> / <heading>`, do the following.
 
@@ -184,9 +184,8 @@ The four commands have different roles.
   (→ [Terms are defined in terms.md](./documentation.md#terms-are-defined-in-termsmd)).
 - `harness claims` (crates/agents-harness/src/doc/doc_claims.rs, also of agents-harness): periodic review. Only the findings about identifiers stop a commit.
 
-- The `--help` of each command defines what it checks.
-- In a derived repository, the commands written in `[git.pre_commit] steps` are the ones that stop a commit
-  (→ [doctor and checks / Git hooks and steps](./checks.md#git-hooks-and-steps)).
+The `--help` of each command defines what it checks. In a derived repository, the commands written in `[git.pre_commit] steps` are the ones that
+stop a commit (→ [doctor and checks / Git hooks and steps](./checks.md#git-hooks-and-steps)).
 
 The check of the targets of references (`harness docs`) also looks at the ADR conventions, so that the form defined by `docs/adr/README.md` is not
 kept by prose alone.
@@ -200,7 +199,7 @@ Besides the ADRs, in a Node.js repository it also looks at whether the command n
 
 Files excluded by `[docs.exempt]` and `[docs.exempt_dirs]` also drop out of these checks of `harness docs`.
 
-- The check of references to documents and of named names in the comments of code and config files.
+- The check of references to documents and of mentioned names in the comments of code and config files.
 - The ADR checks (the status, the comparison with the list, and back links from referrers).
 
 For ADRs with another form, such as MADR, what you exclude changes the result as follows.
@@ -208,18 +207,20 @@ For ADRs with another form, such as MADR, what you exclude changes the result as
 - Excluding the whole directory of the ADRs also stops the ADR checks.
 - Excluding only the file of the list drops only the comparison with the list, and the checks of the ADR bodies remain.
 
-`harness docs` also looks at the naming of names in code. Naming a name means that a document or a comment gives a file and a name, in the form
+`harness docs` also looks at the places where a document or a comment mentions a name in code. To mention a file and a name, write them in the form
 `<file>` の `<name>` (in English, `<name>` in/of `<file>`).
 
-- When the named `.rs` file has no definition of the name, the commit is stopped. A name that has only moved to another file passes the other checks.
+- When the mentioned `.rs` file has no definition of the name, the commit is stopped. A name that has only moved to another file passes the other checks.
 - The targets are files of the languages whose form of definition is in a table (now Rust).
 - A file that is not in the table and a file that is not tracked are counted as out of scope.
-- There is one fix: change the naming to where the definition is now.
+- There is one fix: change the mentioned file name to where the definition is now.
 - This check is not part of the periodic review. Only identifiers make the periodic review stop a commit.
 
 C21 of `harness doctor` inspects whether this checker works. The checker defines the judgement.
 
-- The targets of the checks are all tracked `.md` files minus those in the exclusion tables. With a list that files are added to, a file that someone forgot to add is not checked.
+The targets of the checks are chosen by these rules.
+
+- The targets are all tracked `.md` files minus those in the exclusion tables. With a list that files are added to, a file that someone forgot to add is not checked.
 - In a derived repository, the files that the harness distributed are not targets. As targets of references, their existence is looked at.
 - The targets are collected with `git ls-files`, so documents in a directory that starts with a dot are also targets.
 - Write a reason for an exclusion.
@@ -233,7 +234,7 @@ A file path inside backquotes is compared by exact match, relative to the reposi
 - When the check fails, fix the written side before relaxing the settings.
 - Write a path that need not exist in `[docs.path_placeholders]` with a reason. Use this when citing an outside document as a source.
 - The existence check applies to the whole source text. A string such as `remediation`, which shows where to go next, loses its destination when the heading is renamed.
-- A heading after `#` is required only in comments. A heading cannot be added to a default setting value (such as the file name of the table of contents).
+- A heading after `#` is required only for references in comments in code. A heading cannot be added to a default setting value (such as the file name of the table of contents).
 - When a harness document mentions a file in the package, write it in the form "`<path>`, which is bundled with the harness". A derived repository
   receives the path rewritten into its path at the destination or into the form `agents_harness/…`, so "of agents-harness" after it would name a
   path that the agents-harness repository does not have.
@@ -267,6 +268,8 @@ There are two ways to exclude a file from the check, and they exclude different 
 - The `[docs.exempt]` family also excludes it from the check of the targets of references.
 - The `[docs.claims_exempt]` family excludes it only from this command, for both identifiers and countable claims.
 - Write in `[docs.claims_exempt]` documents such as decision records, where old identifiers remain and the link destinations should still exist.
+
+The exit code of `harness claims` depends on the flags as follows.
 
 - It stops a commit unless told otherwise; add `--no-gate` when it should not (→ [doctor and checks / When a check blocks a commit](./checks.md#when-a-check-blocks-a-commit)).
 - `--json` is read by machines, so findings leave the exit code at 0, and it reports on stderr that it does not stop anything.
