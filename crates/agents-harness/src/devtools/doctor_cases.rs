@@ -8,16 +8,22 @@ use crate::{config, msg, pin};
 pub fn description() -> String {
     msg!(
         "doctor_cases.help",
-        "点検の判定表を回す。
+        "点検のテーブルテストを実行する。
 
     harness doctor-cases [<テストの名前の絞り込み>...]
 
-点検の判定表は crate の統合テスト（crates/agents-harness/tests/doctor.rs）なので、clone のルートで
-`mise exec -- cargo test --quiet --test doctor` を起動し、終了コードをそのまま返す（check --harness の rust の工程と同じ起動方法）。
-引数はテストの名前の絞り込みとして cargo test に渡す。`-` で始まる引数は絞り込みでないので、何も回さず終了コード 2 で止める。
+実行するもの:
+- clone のルートで `mise exec -- cargo test --quiet --test doctor` を実行する（crates/agents-harness/tests/doctor.rs）。
+- 引数はテストの名前の絞り込みとして cargo test に渡す。`-` で始まる引数は受け付けない。
 
-crate（crates/agents-harness/Cargo.toml）か mise が無い clone では、回していないことを 1 行出して 0 で終わる（道具が無いマシンで
-赤くしない）。ハーネスのリポジトリでだけ回る（入口の開発用の下位コマンド）。"
+出力は cargo test の出力。crate（crates/agents-harness/Cargo.toml）か mise が無い clone では、実行していないことを 1 行出す。
+
+終了コード:
+    0  テストが成功した。crate か mise が無いときも 0
+    2  引数の誤り、ハーネスのリポジトリでない
+    ほかは cargo test の終了コード。mise を起動できないときは 1
+
+詳細は {ref:docs/development.md#rust-のテスト}。"
     )
 }
 
@@ -31,12 +37,12 @@ pub fn main(args: &[String]) -> i32 {
     }
     let root = config::repo_root::root();
     if !root.join(CRATE_MANIFEST).is_file() {
-        println!("doctor-cases: {CRATE_MANIFEST} が無いので回していない");
+        println!("doctor-cases: {CRATE_MANIFEST} が無いので実行していない");
         return 0;
     }
     let Some(mise) = pin::mise::find_mise() else {
         println!(
-            "doctor-cases: mise が無いので回していない（Rust の判定表は mise の cargo で回す。入れる: https://mise.jdx.dev/）"
+            "doctor-cases: mise が無いので実行していない（Rust のテストは mise の cargo で実行する。インストール: https://mise.jdx.dev/）"
         );
         return 0;
     };

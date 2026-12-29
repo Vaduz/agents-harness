@@ -356,7 +356,7 @@ fn tagged_head_writes_reproducible_assets() {
 /// The output tells that the tag's commit is HEAD and what the built binaries answered for the version.
 fn assert_reports_the_head_check_and_versions(out: &str) {
     assert!(out.contains("✓ tag の commit: HEAD と同じ（"), "{out}");
-    assert!(out.contains("release-assets: v1.0.0 の資産を書いた"), "{out}");
+    assert!(out.contains("release-assets: v1.0.0 のアセットを書いた"), "{out}");
     if cfg!(any(target_arch = "x86_64", target_arch = "aarch64")) {
         assert!(out.contains("✓ バージョンの答え（"), "{out}");
         assert!(out.contains("）: agents-harness 1.0.0\n"), "{out}");
@@ -505,7 +505,7 @@ fn target_flag_leaving_out_this_machine_skips_the_version_answer() {
     assert_eq!(done.status.code(), Some(0), "{out}");
     assert!(
         out.contains(&format!(
-            "✓ バージョンの答え: 起動していない（このマシンの target {host} は --target で外した）"
+            "✓ バージョンの答え: 起動していない（このマシンの target {host} は --target で除外した）"
         )),
         "{out}"
     );
@@ -520,10 +520,13 @@ fn no_tag_builds_from_head() {
     let done = release_assets(&tree, &["v1.0.0-rc.1", "--no-tag"], &[("FAKE_VERSION", "0.3.4")]);
     let out = output(&done);
     assert_eq!(done.status.code(), Some(0), "{out}");
-    assert!(out.contains("✓ tag の commit: 見ていない（--no-tag。HEAD "), "{out}");
+    assert!(
+        out.contains("✓ tag の commit: チェックしていない（--no-tag。HEAD "),
+        "{out}"
+    );
     if cfg!(any(target_arch = "x86_64", target_arch = "aarch64")) {
         assert!(
-            out.contains("）: agents-harness 0.3.4（--no-tag なので名前と照らしていない）"),
+            out.contains("）: agents-harness 0.3.4（--no-tag なので名前と比較していない）"),
             "{out}"
         );
     }
@@ -579,7 +582,7 @@ fn refusals() -> Vec<Case> {
             1,
             &[
                 "✗ ライセンスの一覧: x86_64-unknown-linux-gnu（fake-new 2.0.0: 一覧に無い（MIT））",
-                "何も build していない",
+                "何もビルドしていない",
             ],
             false,
         ),
@@ -589,7 +592,7 @@ fn refusals() -> Vec<Case> {
             &["v1.0.0"],
             &[],
             1,
-            &["の [glibc] の other_sources と違う", "何も build していない"],
+            &["の [glibc] の other_sources と違う", "何もビルドしていない"],
             false,
         ),
         (
@@ -599,8 +602,8 @@ fn refusals() -> Vec<Case> {
             &[],
             1,
             &[
-                "✗ tag の commit: 手元に v1.0.0 が無い（tag を打たずに作るときは --no-tag）",
-                "何も build していない",
+                "✗ tag の commit: ローカルに v1.0.0 が無い（tag を作らずに確認するときは --no-tag）",
+                "何もビルドしていない",
             ],
             false,
         ),
@@ -610,7 +613,7 @@ fn refusals() -> Vec<Case> {
             &["v1.0.0"],
             &[],
             1,
-            &["と違う。tag の commit を checkout してから回す）"],
+            &["と違う。tag の commit を checkout してから実行する）"],
             false,
         ),
         (
@@ -619,7 +622,7 @@ fn refusals() -> Vec<Case> {
             &["v1.0.0"],
             &[],
             1,
-            &["✗ 作業ツリー: clean でない（1 件"],
+            &["✗ ワーキングツリー: clean でない（1 件"],
             false,
         ),
         (
@@ -629,7 +632,7 @@ fn refusals() -> Vec<Case> {
             &[("FAKE_NO_ZIG", "1")],
             1,
             &[
-                "✗ zig: 起動できない（.config/mise/conf.d/rust-dev.toml の道具を mise install で入れる）",
+                "✗ zig: 起動できない（.config/mise/conf.d/rust-dev.toml のツールを mise install でインストールする）",
                 "✓ cargo-zigbuild: cargo-zigbuild 0.23.4",
             ],
             false,
@@ -642,7 +645,7 @@ fn refusals() -> Vec<Case> {
             1,
             &[
                 "✗ build: aarch64-unknown-linux-gnu（終了コード 101）",
-                "資産は書いていない",
+                "アセットは書いていない",
             ],
             true,
         ),
@@ -652,7 +655,10 @@ fn refusals() -> Vec<Case> {
             &["v1.0.0"],
             &[("FAKE_FAIL_TARGET", "aarch64-apple-darwin")],
             1,
-            &["✗ build: aarch64-apple-darwin（終了コード 101）", "資産は書いていない"],
+            &[
+                "✗ build: aarch64-apple-darwin（終了コード 101）",
+                "アセットは書いていない",
+            ],
             true,
         ),
         (
@@ -759,7 +765,7 @@ fn version_mismatch_removes_assets() {
         out.contains("）: agents-harness 0.9.0（名前のバージョン 1.0.0 と違う）"),
         "{out}"
     );
-    assert!(out.contains("書いた資産は消した"), "{out}");
+    assert!(out.contains("書いたアセットは削除した"), "{out}");
     assert_eq!(listed(&assets_dir(&tree, "v1.0.0")), Vec::<String>::new());
     // The location used for extraction is not left behind either.
     assert_eq!(
@@ -781,20 +787,20 @@ fn a_newer_glibc_than_the_pinned_one_removes_assets() {
     for target in ["x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu"] {
         assert!(
             out.contains(&format!(
-                "✗ glibc: {target}（GLIBC_2.34 を要る。固定した 2.17 より新しく"
+                "✗ glibc: {target}（GLIBC_2.34 が必要。固定した 2.17 より新しく"
             )),
             "{out}"
         );
     }
     assert!(!out.contains("glibc: aarch64-apple-darwin"), "{out}");
-    assert!(out.contains("書いた資産は消した"), "{out}");
+    assert!(out.contains("書いたアセットは削除した"), "{out}");
     assert_eq!(listed(&assets_dir(&tree, "v1.0.0")), Vec::<String>::new());
     let again = release_assets(&tree, &["v1.0.0"], &[]);
     let out = output(&again);
     assert_eq!(again.status.code(), Some(0), "{out}");
     for target in ["x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu"] {
         assert!(
-            out.contains(&format!("✓ glibc: {target}（要る GLIBC は 2.17 まで。固定は 2.17）")),
+            out.contains(&format!("✓ glibc: {target}（必要な GLIBC は 2.17 まで。固定は 2.17）")),
             "{out}"
         );
     }
@@ -818,7 +824,7 @@ fn an_executable_with_its_own_malloc_removes_assets() {
     ] {
         assert!(out.contains(&format!("✗ malloc: {target}（`{library}`・")), "{out}");
     }
-    assert!(out.contains("書いた資産は消した"), "{out}");
+    assert!(out.contains("書いたアセットは削除した"), "{out}");
     assert_eq!(listed(&assets_dir(&tree, "v1.0.0")), Vec::<String>::new());
     let again = release_assets(&tree, &["v1.0.0"], &[]);
     let out = output(&again);

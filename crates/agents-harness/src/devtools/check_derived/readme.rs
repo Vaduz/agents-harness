@@ -16,7 +16,7 @@ pub(super) const TYPECHECK: &str = "typecheck";
 fn readme_block(repo: &Path) -> Result<String, String> {
     let path = repo.join(HARNESS_DOC);
     let Ok(text) = std::fs::read_to_string(&path) else {
-        return Err(format!("{HARNESS_DOC} が無い（例を読む先が無い）"));
+        return Err(format!("{HARNESS_DOC} が無い（例を読むファイルが無い）"));
     };
     let block = regex::Regex::new(r"(?s)```toml\n(.*?)```").expect("regex");
     let blocks: Vec<String> = block

@@ -21,27 +21,32 @@ use crate::msg;
 pub fn description() -> String {
     msg!(
         "template_ledger.help",
-        "テンプレートの seed を同梱する台帳を作り、同梱と食い違っていないかを確認する（→\n\
-{ref:docs/adr/0003-bundle-template-seeds-in-harness.md#決定}）。\n\n    \
-src/agents_harness/bin/bootstrap template-ledger            台帳の [history.<言語>] を同梱の今の中身に合わせる\n    \
-src/agents_harness/bin/bootstrap template-ledger --check    台帳と同梱の食い違いと、seed のリンク切れと目次の欠けを並べる（書かない）\n\n\
-台帳は src/agents_harness/harness-template.toml で、単位（[[unit]]）と、言語ごとにパスごとの過去のバージョンの blob の名前\n\
-（[history.<言語>]。新しい順で、先頭が同梱する今の中身）を持つ。同梱の置き場は src/agents_harness/template/ で、各ファイルは\n\
-派生リポジトリでのパスに .seed を付けた名前で置く。seed の訳は src/agents_harness/locales/<言語>/template/ の下に同じ名前で\n\
-置く。原文（ja）のバージョンの列は同梱の全部を、訳の言語のバージョンの列は訳の在るパスだけを持つ。同梱に数えるのは\n\
-git が追跡しているファイル（build.rs が同梱するものと同じ）なので、書いたファイルは git add してから回す。blob の名前は git の\n\
-SHA-1 の形で、中身から数える。\n\n\
-- 引数なし: 言語ごとに、同梱する今の中身の blob の名前がバージョンの列の先頭と違えば先頭に足し、同梱に無いパスの行を外す。書き換える\n  \
-のは [history.<言語>] の表だけで、ほかの表とコメントは残す（[history.<言語>] は台帳の最後の表に置く）。書いた後に食い違いが\n  \
-残れば並べて 1。\n\
-- --check: 単位と同梱と [history.<言語>] の食い違いと、seed のリンク切れと目次の欠けを並べて 1。無ければ 0。単位が 1 つも無い\n  \
-台帳も落とす。seed のリンクと目次は、原文の言語と、seed の訳を持つ言語ごとに、空の clone に init を打った直後の clone（届けるファイルと\n  \
-seed。その言語の訳が在れば訳）を作業ツリーから組んで見る。Markdown の seed はリンクを、それ以外の seed は注釈の中の、.md の\n  \
-パスに # で見出しを付けた名指しを解き、行き先と見出しが在ることを見る。目次は、目次の seed（[docs] index の既定）が、届ける\n  \
-文書の置き場の直下の .md の、# の見出しを全部指していることを見る（## 以下は求めない。派生リポジトリの\n  \
-[docs] index_heading_depth の既定とは別）。check --harness の docs の lane が、文書だけの変更でも回す。\n\
-終了コードは 0（合っている）・1（食い違いが在る）・2（使い方の誤り・ハーネスのリポジトリでない）。\n\
-ハーネスのリポジトリでだけ回る（入口の開発用の下位コマンド）。"
+        "テンプレートの seed のマニフェストを同梱の内容に合わせて書き、食い違いを確認する。
+
+    src/agents_harness/bin/bootstrap template-ledger            マニフェストの [history.<言語>] を、同梱の今の内容に合わせる
+    src/agents_harness/bin/bootstrap template-ledger --check    食い違いと、seed のリンク切れと、目次の不足を出す（書かない）
+
+対象:
+- マニフェストは src/agents_harness/harness-template.toml。単位（[[unit]]）と、言語ごとの過去の内容の blob の名前（[history.<言語>]）を持つ。
+- seed は src/agents_harness/template/ の下に、派生リポジトリでのパスに .seed を付けた名前で置く。訳は src/agents_harness/locales/<言語>/template/ に置く。
+- 同梱に数えるのは git が追跡するファイルだけなので、書いたファイルは git add してから実行する。
+
+引数の無い実行は、今の内容の blob の名前を [history.<言語>] の先頭に追加し、同梱に無いパスの行を外す。ほかの表とコメントは変えない。
+
+--check と、引数の無い実行の書いた後のチェック:
+- 単位・同梱・[history.<言語>] が合う。単位が 1 つも無いマニフェストはエラーにする。
+- seed のディレクトリにあるファイルの名前に .seed が付いている。
+- 原文と、seed の訳がある言語ごとに、init の直後の clone を作り、seed のリンク先と見出しがある。
+- 目次の seed が、配布する文書の # の見出しをすべて指している（## より下は指さなくてよい）。
+
+出力は、リンクと見出しの数、追加した行と外した行、問題の一覧、まとめの 1 行。
+
+終了コード:
+    0  合っている
+    1  食い違いがある。マニフェストを読めない、書けない
+    2  引数の誤り、ハーネスのリポジトリでない
+
+詳細は {ref:docs/development.md#seed-を直す}。"
     )
 }
 
@@ -214,10 +219,10 @@ fn tree_problems(root: &Path, files: &Bundled) -> Result<Vec<String>, String> {
             seeds.push(rel.clone());
         }
         let (problems, count) = seed_links::problems(lang.code(), &tree, &seeds);
-        println!("seed のリンク（{}）: {count} 本を見た", lang.code());
+        println!("seed のリンク（{}）: {count} 個をチェックした", lang.code());
         found.extend(problems);
         if let Some((problems, count)) = seed_links::index_problems(lang.code(), &tree, &index, &docs_roots) {
-            println!("seed の目次（{}）: 見出し {count} 個を見た", lang.code());
+            println!("seed の目次（{}）: 見出し {count} 個をチェックした", lang.code());
             found.extend(problems);
         }
     }
@@ -237,7 +242,7 @@ fn report(found: &[String], table: &Ledger, files: &Bundled) -> i32 {
             format!("・訳 {translations} 個")
         };
         println!(
-            "template-ledger: 台帳と同梱は合っている（単位 {} 個・同梱 {original} 個{translated}）",
+            "template-ledger: マニフェストと同梱は合っている（単位 {} 個・同梱 {original} 個{translated}）",
             table.units.len()
         );
         0
@@ -252,8 +257,8 @@ fn stray_problems(stray: &[String]) -> Vec<String> {
         .iter()
         .map(|rel| {
             format!(
-                "{rel}: 名前に {} の印が無い（同梱の置き場には印つきの名前だけを置く）",
-                template_ledger::SUFFIX
+                "{rel}: 名前に {suffix} が付いていない（同梱のディレクトリには {suffix} が付いた名前だけを置く）",
+                suffix = template_ledger::SUFFIX
             )
         })
         .collect()
@@ -292,7 +297,7 @@ fn update(root: &Path, path: &Path, text: &str, table: &Ledger) -> Result<i32, S
                 .find(|(other, _)| other == rel)
                 .map_or(&[], |(_, blobs)| blobs.as_slice());
             if old.first() != Some(blob) {
-                println!("先頭に足した: {}（{}）", label(*lang, rel), short(blob));
+                println!("先頭に追加した: {}（{}）", label(*lang, rel), short(blob));
             }
             let mut blobs = vec![blob.clone()];
             blobs.extend(old.iter().filter(|other| *other != blob).cloned());

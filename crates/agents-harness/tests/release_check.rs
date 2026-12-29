@@ -183,7 +183,7 @@ fn cases() -> Vec<Case> {
             &["v0.2.0"],
             0,
             &[
-                "を打ってよい",
+                "を作ってよい",
                 "✓ HEAD の crates/agents-harness/Cargo.toml の version: 0.2.0",
                 "✓ ほかの v の形の tag の最新: v0.1.0",
             ],
@@ -194,7 +194,7 @@ fn cases() -> Vec<Case> {
             nothing,
             &["v0.2.0"],
             0,
-            &["を打ってよい", "✓ ほかの v の形の tag: 無い"],
+            &["を作ってよい", "✓ ほかの v の形の tag: 無い"],
         ),
         (
             "the version of Cargo.toml differs: exits 1",
@@ -204,7 +204,7 @@ fn cases() -> Vec<Case> {
             1,
             &[
                 "✗ HEAD の crates/agents-harness/Cargo.toml の version: 0.3.0（名前のバージョン 0.2.0 と違う）",
-                "は打てない（合わないもの 1 件）",
+                "は作れない（失敗した項目 1 件）",
             ],
         ),
         (
@@ -213,7 +213,7 @@ fn cases() -> Vec<Case> {
             local_tag,
             &["v0.2.0"],
             1,
-            &["✗ 手元の tag: 既に在る", "✓ origin の tag: 無い"],
+            &["✗ ローカルの tag: 既にある", "✓ origin の tag: 無い"],
         ),
         (
             "the tag exists only on origin: exits 1",
@@ -221,7 +221,7 @@ fn cases() -> Vec<Case> {
             remote_tag_only,
             &["v0.2.0"],
             1,
-            &["✓ 手元の tag: 無い", "✗ origin の tag: 既に在る"],
+            &["✓ ローカルの tag: 無い", "✗ origin の tag: 既にある"],
         ),
         (
             "the name of a measurement tag exits 1",
@@ -272,7 +272,7 @@ fn cases() -> Vec<Case> {
             &[
                 "✓ 名前の形: v1.0.0-rc.1",
                 "✓ HEAD の crates/agents-harness/Cargo.toml の version: 1.0.0-rc.1",
-                "を打ってよい",
+                "を作ってよい",
             ],
         ),
         (
@@ -307,7 +307,7 @@ fn cases() -> Vec<Case> {
             &[
                 "✓ 名前の形: v1.0.0-foo",
                 "✓ HEAD の crates/agents-harness/Cargo.toml の version: 1.0.0-foo",
-                "を打ってよい",
+                "を作ってよい",
             ],
         ),
         (
@@ -328,7 +328,7 @@ fn cases() -> Vec<Case> {
             nothing,
             &["v1.0.0"],
             0,
-            &["✓ ほかの v の形の tag の最新: v1.0.0-rc.1", "を打ってよい"],
+            &["✓ ほかの v の形の tag の最新: v1.0.0-rc.1", "を作ってよい"],
         ),
         (
             "an rc after the release version is not newer",
@@ -348,7 +348,7 @@ fn cases() -> Vec<Case> {
             edit_tracked,
             &["v0.2.0"],
             1,
-            &["✗ 作業ツリー: clean でない（1 件"],
+            &["✗ ワーキングツリー: clean でない（1 件"],
         ),
         (
             "a clone with an added untracked file exits 1",
@@ -356,7 +356,7 @@ fn cases() -> Vec<Case> {
             add_untracked,
             &["v0.2.0"],
             1,
-            &["✗ 作業ツリー: clean でない（1 件"],
+            &["✗ ワーキングツリー: clean でない（1 件"],
         ),
         (
             "an untracked file that the setting hides from git status exits 1",
@@ -364,7 +364,7 @@ fn cases() -> Vec<Case> {
             add_hidden_untracked,
             &["v0.2.0"],
             1,
-            &["✗ 作業ツリー: clean でない（1 件"],
+            &["✗ ワーキングツリー: clean でない（1 件"],
         ),
         (
             "a clean clone with that setting passes",
@@ -372,7 +372,7 @@ fn cases() -> Vec<Case> {
             hide_untracked,
             &["v0.2.0"],
             0,
-            &["✓ 作業ツリー: clean"],
+            &["✓ ワーキングツリー: clean"],
         ),
         (
             "HEAD is not on main of origin: exits 1",
@@ -388,7 +388,7 @@ fn cases() -> Vec<Case> {
             origin_ahead,
             &["v0.2.0"],
             1,
-            &["が手元に無い（先に進んでいる"],
+            &["がローカルに無い（origin が先に進んでいる"],
         ),
         (
             "HEAD is an ancestor of main of origin: exits 0",
@@ -396,7 +396,7 @@ fn cases() -> Vec<Case> {
             behind_main,
             &["v0.2.0"],
             0,
-            &["✓ HEAD が origin の main に在るか: main（"],
+            &["✓ HEAD が origin の main にあるか: main（"],
         ),
         // A maintenance branch. Even if a newer tag outside the series (v1.0.0) exists, it passes
         // if it is newer within the same v0.4 series.
@@ -412,8 +412,8 @@ fn cases() -> Vec<Case> {
             0,
             &[
                 "✓ v0.4 の系列のほかの tag の最新: v0.4.1",
-                "✓ HEAD が origin の release/v0.4 に在るか: 同じ commit",
-                "を打ってよい",
+                "✓ HEAD が origin の release/v0.4 にあるか: 同じ commit",
+                "を作ってよい",
             ],
         ),
         (
@@ -454,7 +454,7 @@ fn cases() -> Vec<Case> {
             maintenance_branch,
             &["v0.4.2", "--branch", "release/v0.4"],
             0,
-            &["✓ v0.4 の系列のほかの tag: 無い", "を打ってよい"],
+            &["✓ v0.4 の系列のほかの tag: 無い", "を作ってよい"],
         ),
         (
             "a branch that is not on origin exits 1",
@@ -462,7 +462,7 @@ fn cases() -> Vec<Case> {
             nothing,
             &["v0.2.0", "--branch", "release/v9"],
             1,
-            &["✗ HEAD が origin の release/v9 に在るか: origin の release/v9 を問い合わせられない"],
+            &["✗ HEAD が origin の release/v9 にあるか: origin の release/v9 をリクエストできない"],
         ),
         (
             "origin cannot be queried: exits 1",
@@ -470,7 +470,7 @@ fn cases() -> Vec<Case> {
             unreachable_origin,
             &["v0.2.0"],
             1,
-            &["✗ origin の tag: 問い合わせられない"],
+            &["✗ origin の tag: リクエストできない"],
         ),
         (
             "no arguments: exits 2",

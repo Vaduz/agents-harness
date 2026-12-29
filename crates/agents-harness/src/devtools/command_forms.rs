@@ -26,19 +26,34 @@ use super::help_output::{help_exe, help_outputs};
 pub fn description() -> String {
     msg!(
         "command_forms.help",
-        "役割文と skill（と英語の訳）に書いたコマンドの形が、CLI に在るかを見る。
+        "役割文と skill に書いたコマンドの形（サブコマンド・動詞・フラグ）が、-h の出力にあるかをチェックする。
 
-    command-forms   食い違いを見る（食い違いが在れば exit 1）
+    harness command-forms
 
-見る文書: src/agents_harness/prompts/*.md・src/agents_harness/skills/*/SKILL.md と、それぞれの英語の訳（src/agents_harness/locales/en/ の下）。
-src/agents_harness/docs/ の文書と、派生リポジトリへ写す seed は見ない。
-見る形: バッククォートで囲んだ（コードブロックの外の）、harness・src/agents_harness/bin/bootstrap・.agents/harness/bin/bootstrap に空白と語が
-続くもの。バッククォートの外の名指しは読まない。読む前に、置き換えの書き方 <…>・引用符で囲んだ \"…\"・… と、[ ] の文字を落とす（[ ] の中身は読む）。
-最初の語が下位コマンドで、COMMANDS の表に在ること。次の語が小文字だけの素の語なら動詞で、その下位コマンドの -h の出力に語として在ること。
-- で始まる語は全部フラグで、その下位コマンドの -h の出力に在ること（=値は切る）。フラグの後ろの語は値なので読まない。
--h と --help は常に通す。照らす -h は、この実行ファイルを <下位コマンド> -h で、英語と日本語の両方で起動して取る。
-見るのは名前が -h の出力に在ることまでで、フラグがその動詞のものかは見ない。
-食い違いは、ファイル・行・形・理由を出す。ハーネスのリポジトリでだけ回る（入口の開発用の下位コマンド）。"
+読む文書:
+- src/agents_harness/prompts/*.md と src/agents_harness/skills/*/SKILL.md。
+- それぞれの英語の訳（src/agents_harness/locales/en/ の下）。
+- src/agents_harness/docs/ の文書と、派生リポジトリにコピーする seed は読まない。
+
+コマンドの形として読むもの:
+- コードブロックの外で、バッククォートで囲んだもの。
+- harness・src/agents_harness/bin/bootstrap・.agents/harness/bin/bootstrap のどれかに、空白と語が続くもの。
+- <…>・\\\"…\\\"・… は読み飛ばす。[ ] は括弧の文字だけを読み飛ばし、中身は読む。
+
+チェックする内容:
+- 最初の語がサブコマンドの名前であること。
+- 次の語が小文字の語なら動詞として扱い、そのサブコマンドの -h の出力にあること。
+- - で始まる語はフラグとして扱い、そのサブコマンドの -h の出力にあること。= より後の値と、後ろに続く語は読まない。-h と --help は常に通す。
+- -h の出力は、この実行ファイルを英語と日本語で実行して読む。フラグがその動詞のものかはチェックしない。
+
+出力は、成功ならコマンドの形の数。問題があれば、ファイル・行・形・理由。
+
+終了コード:
+    0  すべてのコマンドの形が -h の出力にある
+    1  -h の出力に無い名前がある、または文書か -h の出力を読めない
+    2  引数の誤り、ハーネスのリポジトリでない
+
+詳細は {ref:docs/development.md#commit-前のチェック}。"
     )
 }
 
@@ -127,7 +142,7 @@ pub(super) fn reasons(form: &Form, known: &BTreeSet<&str>, helps: &BTreeMap<Stri
     if !known.contains(form.sub.as_str()) {
         return vec![msg!(
             "command_forms.no_subcommand",
-            "下位コマンド {sub} が無い",
+            "サブコマンド {sub} が無い",
             sub = form.sub
         )];
     }
@@ -240,7 +255,7 @@ pub fn main(args: &[String]) -> i32 {
                 "{}",
                 msg!(
                     "command_forms.ok",
-                    "コマンドの形 {count} 個が、CLI の -h に在る名前だけで書かれている",
+                    "コマンドの形 {count} 個が、CLI の -h にある名前だけで書かれている",
                     count = count
                 )
             );

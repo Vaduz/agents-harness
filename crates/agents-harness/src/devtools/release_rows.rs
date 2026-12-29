@@ -50,9 +50,9 @@ pub(super) fn worktree_row(root: &Path) -> Row {
     let status = git(root, &git_status::STATUS).1;
     let dirty: Vec<&str> = status.lines().filter(|line| !line.is_empty()).collect();
     match dirty.first() {
-        None => Row::pass("作業ツリー: clean"),
+        None => Row::pass("ワーキングツリー: clean"),
         Some(first) => Row::fail(format!(
-            "作業ツリー: clean でない（{} 件。{} など）",
+            "ワーキングツリー: clean でない（{} 件。{} など）",
             dirty.len(),
             first.trim()
         )),

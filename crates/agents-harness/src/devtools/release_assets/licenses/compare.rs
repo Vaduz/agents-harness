@@ -178,7 +178,7 @@ pub(super) fn differences(root: &Path, list: &List, target: &str, linked: &[Link
         listed
             .iter()
             .filter(|(key, _)| !seen.contains(*key))
-            .map(|(_, entry)| format!("{}: 一覧に在るが、入らない", entry.label())),
+            .map(|(_, entry)| format!("{}: 一覧にあるが、実行ファイルに入らない", entry.label())),
     );
     out.extend(
         list.others

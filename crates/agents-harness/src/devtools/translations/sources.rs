@@ -80,9 +80,9 @@ impl Delivery {
             .map_err(|err| broken(crate::reasons::toml_error(&err, text)))?;
         // Past the TOML check, `parse_ledger` fails only on a missing field, and says which one (`'to'`).
         let ledger = delivery::list::parse_ledger(text)
-            .map_err(|field| broken(format!("[[deliver]] などの項目に欄 {field} が無い")))?;
+            .map_err(|field| broken(format!("[[deliver]] などの項目にフィールド {field} が無い")))?;
         if ledger.deliver.is_empty() {
-            return Err(broken("届けるもの（[[deliver]]）が 1 つも無い".to_string()));
+            return Err(broken("配布するもの（[[deliver]]）が 1 つも無い".to_string()));
         }
         Ok(Delivery {
             listed: true,

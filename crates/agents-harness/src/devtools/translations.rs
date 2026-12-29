@@ -49,38 +49,41 @@ use sources::Delivery;
 pub fn description() -> String {
     msg!(
         "translations.help",
-        "届けるファイルの訳と、原文（日本語）の節の対応表を書き、食い違いを確認する（→\n\
-{ref:src/agents_harness/docs/documentation.md#訳は原文の節と対で持つ}）。\n\n    \
-src/agents_harness/bin/bootstrap translations                 対応表を今の原文と訳から書き直す\n    \
-src/agents_harness/bin/bootstrap translations <原文のパス>    そのファイルの行を対応表に足す\n    \
-                                                               （例 src/agents_harness/docs/hooks.md）\n    \
-src/agents_harness/bin/bootstrap translations --check         4 つの検査を回す（書かない）\n\n\
-訳は src/agents_harness/locales/<言語>/ の下に、原文と同じ相対パスで置く。対応表は同じ置き場の sections.toml で、\n\
-訳したファイルの見出し 1 つに 1 表を、見出しの順に持つ（file・ja・<言語>・ja_hash・<言語>_hash）。原文と訳の見出しは\n\
-位置で対にする。節は見出しの行から次の見出しの行の手前までで、hash はその本文の sha256 の先頭 12 桁。.md 以外の訳\n\
-（package.fragment.json）はファイル全体を 1 つの節として、slug を空にした 1 行で持つ。テンプレートの seed（template/ の下の\n\
-.seed）の訳も同じ表に持ち、Markdown の seed は見出しで、ほかの seed はファイル全体で対にする。\n\n\
-- 引数なし: 対応表に載っているファイルの行を、今の原文と訳から書き直す（slug と hash）。見出しの並びと階層が原文と訳で\n  \
-違うファイルがあれば、何も書かずに 1。原文の hash だけが変わり、訳の hash が変わっていない節を並べて出す（訳を直さずに\n  \
-表だけを書き直していないかを確認する手がかり）。書いた後に検査が落ちれば並べて 1。\n\
-- <原文のパス>: そのファイル（リポジトリルート相対）の行を対応表に足してから、引数なしと同じく書き直す。\n\
-- --check: 次の 4 つを見て、食い違いを並べて 1。無ければ 0。\n  \
-1. 対の実在と構造: 表のファイルの原文と訳がどちらも在り、見出しの並びと階層が同じ（JSON は _comment の外が同じ。\n     \
-Markdown でない seed は注釈の外の行の数と、日本語を含まない行と、日本語を含む行の値の手前までが同じ）。\n     \
-訳の置き場の訳は全部、原文が在り、表に載っている。届ける一覧の .md の全部と package.fragment.json と、原文が\n     \
-日本語を含むテンプレートの seed は訳を持つ。\n  \
-2. 対応表の一致: 表の行の数が見出しの数と同じで、各行の slug が同じ位置の見出しの slug と同じ。\n  \
-3. 古さ: 表の hash が今の原文と訳の節の hash と同じ。原文が違えば、その節の訳が古い。\n  \
-4. リンクの対応: 節ごとに、原文のリンク先（行き先に訳があれば訳のパスと訳の slug へ写したもの）の集まりと、訳の\n     \
-リンク先の集まりが同じ。Markdown の seed のリンクは派生リポジトリの clone のパスで解き、パスは写さずアンカーだけを写す。\n\n\
-人向けの文書（README と docs/install.md）は、届ける文書とは別の対と表を持つ（対応表は docs/en/sections.toml、対の一覧は\n\
-devtools/translations/human.rs の PAIRS。→ {ref:docs/development.md#人向けの文書は日本語が原文で英語の訳を持つ}）。引数なしと\n\
---check はこの表も書き直し、確認する。--check は上の 4 つ（リンクの対応の行き先は、訳の在る文書なら訳とその見出し）に、\n\
-反対の言語へのリンクが最初の節に在ることと、打つ・貼るコードブロック（bash・sh・toml・yaml・json。注釈を除く）が同じことを\n\
-足す。text と mermaid は出力と図なので比べず、ほかの言語と言語の無いブロックは食い違いにする。\n\n\
-読むのは作業ツリーのファイル（同梱は読まない）。check --harness の docs の lane が --check を回し、文書だけの commit でも\n\
-止める。終了コードは 0（合っている）・1（食い違いが在る）・2（使い方の誤り・ハーネスのリポジトリでない）。\n\
-ハーネスのリポジトリでだけ回る（入口の開発用の下位コマンド）。"
+        "配布するファイルと人向けの文書の訳を、原文（日本語）の節と対応させる表を書き、食い違いを確認する。
+
+    src/agents_harness/bin/bootstrap translations                 対応表を、今の原文と訳から書き直す
+    src/agents_harness/bin/bootstrap translations <原文のパス>    そのファイルを対応表に追加する（例 src/agents_harness/docs/hooks.md）
+    src/agents_harness/bin/bootstrap translations --check         チェックする（書かない）
+
+対象と対応表:
+- 配布するファイルの訳は src/agents_harness/locales/<言語>/ の下に、原文と同じ相対パスで置く。対応表は同じディレクトリの sections.toml。
+- 人向けの文書の対は devtools/translations/human.rs の PAIRS で、対応表は docs/en/sections.toml。
+- 対応表は、見出しごとの原文と訳の slug と、節の本文の hash を持つ。原文と訳の見出しは位置で対応させる。
+
+書き直し:
+- 引数の無い実行は、2 つの表を書き直す。
+- 見出しの並びや階層が原文と訳で違うファイルがあると、その表は書かない。
+- 原文だけが変わった節は一覧にする。訳を直す必要が無いかを確認する。
+- <原文のパス> は src/agents_harness/ で始まるパスで、配布するファイルの表だけを書き直す。
+
+--check がチェックする内容:
+1. 原文と訳がどちらもあり、見出しの並びと階層が同じ。訳せない部分（JSON の _comment の外、コメントの外の行など）が同じ。訳が必要なファイルに訳がある。
+2. 対応表の行が見出しと合う。
+3. 対応表の hash が、今の原文と訳の節の hash と同じ。原文の hash が違う節は、訳が古い。
+4. 節ごとのリンク先が、原文と訳で対応する（訳があるリンク先は訳を指す）。
+
+人向けの文書では、上の 4 つに加えて、次も確認する:
+- 各文書の最初の節に、もう一方の言語へのリンクがある。
+- bash・sh・toml・yaml・json のコードブロックが、コメントを除いて同じ。言語を指定しないブロックは、text か mermaid でなければエラーにする。
+
+出力は、表ごとの結果と、ファイル数と節の数。食い違いは 1 件ずつ出す。
+
+終了コード:
+    0  合っている
+    1  食い違いがある。表やファイルを読めない、書けない
+    2  引数の誤り、ハーネスのリポジトリでない
+
+詳細は {ref:docs/development.md#seed-と訳を直す}。"
     )
 }
 

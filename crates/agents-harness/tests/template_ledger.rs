@@ -82,7 +82,7 @@ fn check_and_update_round_trip() {
     // Passing example: running with no argument adds the bundled content at the head, and then it matches. The
     // units and descriptions written by hand remain.
     let out = expect_exit(&run(&root, &[]), 0);
-    assert!(out.contains("先頭に足した: README.md"), "{out}");
+    assert!(out.contains("先頭に追加した: README.md"), "{out}");
     assert!(out.contains("合っている（単位 3 個・同梱 3 個）"), "{out}");
     let readme = text(&g(&root, &["hash-object", "--", &format!("{PLACE}/README.md.seed")]).stdout)
         .trim()
@@ -114,7 +114,7 @@ fn check_and_update_round_trip() {
     write(&root, &format!("{PLACE}/notes.md"), "x\n");
     g(&root, &["add", "--", &format!("{PLACE}/notes.md")]);
     let out = expect_exit(&run(&root, &["--check"]), 1);
-    assert!(out.contains("template/notes.md: 名前に .seed の印が無い"), "{out}");
+    assert!(out.contains("template/notes.md: 名前に .seed が付いていない"), "{out}");
 }
 
 #[test]
@@ -189,7 +189,7 @@ fn translations_and_seed_links_are_checked() {
     // Passing example: creating the version sequence of the source text makes it match. There is no seed translation,
     // so only the clone of the source language is checked.
     let out = expect_exit(&run(&root, &[]), 0);
-    assert!(out.contains("seed のリンク（ja）: 1 本を見た"), "{out}");
+    assert!(out.contains("seed のリンク（ja）: 1 個をチェックした"), "{out}");
     assert!(!out.contains("（en）"), "{out}");
     assert!(out.contains("合っている（単位 3 個・同梱 3 個）"), "{out}");
 
@@ -222,8 +222,8 @@ fn translations_and_seed_links_are_checked() {
     // Passing example: adding the version sequence of en with no argument makes it match. Links are also checked on the
     // en clone (translated documents and translated seeds).
     let out = expect_exit(&run(&root, &[]), 0);
-    assert!(out.contains("先頭に足した: README.md（en の訳）"), "{out}");
-    assert!(out.contains("seed のリンク（en）: 1 本を見た"), "{out}");
+    assert!(out.contains("先頭に追加した: README.md（en の訳）"), "{out}");
+    assert!(out.contains("seed のリンク（en）: 1 個をチェックした"), "{out}");
     assert!(out.contains("合っている（単位 3 個・同梱 3 個・訳 1 個）"), "{out}");
     let ledger = fs::read_to_string(root.join(LEDGER)).unwrap();
     assert!(ledger.contains("\n[history.en]\n\"README.md\" = [\n"), "{ledger}");
@@ -255,7 +255,7 @@ fn translations_and_seed_links_are_checked() {
         "{out}"
     );
     assert!(
-        out.contains("locales/en/template/notes.md: 名前に .seed の印が無い"),
+        out.contains("locales/en/template/notes.md: 名前に .seed が付いていない"),
         "{out}"
     );
 }
@@ -287,12 +287,12 @@ fn seed_index_covers_delivered_doc_headings() {
 
     // Passing example: the table of contents points to all headings of the delivered documents.
     let out = expect_exit(&run(&root, &[]), 0);
-    assert!(out.contains("seed の目次（ja）: 見出し 2 個を見た"), "{out}");
+    assert!(out.contains("seed の目次（ja）: 見出し 2 個をチェックした"), "{out}");
 
     // Passing example: a `##` added to a delivered document asks for no row.
     write(&root, doc, "# 頭\n\n## 深い節\n\n# 次の節\n");
     let out = expect_exit(&run(&root, &["--check"]), 0);
-    assert!(out.contains("seed の目次（ja）: 見出し 2 個を見た"), "{out}");
+    assert!(out.contains("seed の目次（ja）: 見出し 2 個をチェックした"), "{out}");
 
     // Failing example: `#` was added to a delivered document and was not added to the table of contents (checked even
     // for a change to a document only, and even before git add).
@@ -313,7 +313,7 @@ fn seed_index_covers_delivered_doc_headings() {
     .unwrap();
     g(&root, &["add", "-A"]);
     let out = expect_exit(&run(&root, &[]), 0);
-    assert!(out.contains("seed の目次（ja）: 見出し 3 個を見た"), "{out}");
+    assert!(out.contains("seed の目次（ja）: 見出し 3 個をチェックした"), "{out}");
 
     // Failing example: it is also checked on the en clone (translated documents and translated seeds). The translated
     // table of contents does not point to a heading in the translated document.
@@ -347,7 +347,7 @@ fn seed_index_covers_delivered_doc_headings() {
     .unwrap();
     g(&root, &["add", "-A"]);
     let out = expect_exit(&run(&root, &[]), 0);
-    assert!(out.contains("seed の目次（en）: 見出し 3 個を見た"), "{out}");
+    assert!(out.contains("seed の目次（en）: 見出し 3 個をチェックした"), "{out}");
 }
 
 #[test]
@@ -358,7 +358,7 @@ fn real_ledger_matches_the_bundled_seeds() {
     let scratch = Scratch::new("template-ledger-real");
     let done = run_in_real_repo(&scratch, &["template-ledger", "--check"]);
     let out = expect_exit(&done, 0);
-    assert!(out.contains("台帳と同梱は合っている"), "{out}");
+    assert!(out.contains("マニフェストと同梱は合っている"), "{out}");
 }
 
 #[test]

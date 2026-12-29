@@ -18,7 +18,7 @@ use crate::{data, githooks, hooks, languages, pin, sha256};
 
 const USAGE: &str = "使い方: harness __config defaults|values|audit|template|scaffold|root
        harness __pin [where [<バージョン>]|install [<バージョン>]|ensure [<バージョン>]|latest|providers|write <バージョン>]
-       harness __delivery ledger|tables|content [<届け先>]|rewrite|missing|seed
+       harness __delivery ledger|tables|content [<配布先>]|rewrite|missing|seed
        harness __githooks [write]
        harness __languages [group <パス>...|install <道具>...]
        harness __hooks literals
@@ -255,7 +255,7 @@ fn delivery_case(what: &str, args: &[String]) -> Out {
                     delivery::list::content(&ledger, source, crate::i18n::language::repository())
                 });
                 let Some(body) = body else {
-                    eprintln!("届けるファイルに無い: {dest}");
+                    eprintln!("配布するファイルに無い: {dest}");
                     return Out::Done(1);
                 };
                 let _ = std::io::stdout().write_all(&body);

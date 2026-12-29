@@ -62,7 +62,7 @@ fn stray_translations(tree: &Tree, groups: &[(String, Vec<&Section>)]) -> Vec<St
         };
         if !original.ends_with(".md") && !sections::DATA_FILES.contains(&original) && !sections::is_seed(original) {
             out.push(format!(
-                "{}: 訳す対象でない（訳すのは届ける .md と {} と、テンプレートの seed）",
+                "{}: 訳の対象でない（訳すのは配布する .md と {} と、テンプレートの seed）",
                 shown(path),
                 sections::DATA_FILES.join("・")
             ));
@@ -74,7 +74,7 @@ fn stray_translations(tree: &Tree, groups: &[(String, Vec<&Section>)]) -> Vec<St
             ));
         } else if !groups.iter().any(|(file, _)| file == original) {
             out.push(format!(
-                "{}: 対応表に載っていない（translations {} で足す）",
+                "{}: 対応表に無い（translations {} で追加する）",
                 shown(path),
                 shown(original)
             ));
@@ -91,7 +91,7 @@ fn missing_translations(tree: &Tree, groups: &[(String, Vec<&Section>)]) -> Vec<
         let target = sections::translated_path(tree.lang, original);
         if !tree.translated.contains(&target) && !groups.iter().any(|(file, _)| file == original) {
             out.push(format!(
-                "{}: 訳が無い（{} に訳を置き、translations {} で足す）",
+                "{}: 訳が無い（{} に訳を置き、translations {} で追加する）",
                 shown(original),
                 shown(&target),
                 shown(original)
@@ -110,7 +110,7 @@ pub(super) fn slug_mismatch(
 ) -> Option<String> {
     (row.ja != original.slug || row.translated != translation.slug).then(|| {
         format!(
-            "{name}: 対応表の行（{} / {}）が、同じ位置の見出しの slug（{} / {}）と違う（translations を打って書き直す）",
+            "{name}: 対応表の行（{} / {}）が、同じ位置の見出しの slug（{} / {}）と違う（translations を実行して書き直す）",
             row.ja, row.translated, original.slug, translation.slug
         )
     })
@@ -126,13 +126,13 @@ pub(super) fn staleness(
 ) -> Option<String> {
     if row.ja_hash != sections::hash(&original.body) {
         Some(format!(
-            "{name}: 訳の{}が古い（原文の{}が対応表の後に変わった。訳を直してから translations を打つ）",
+            "{name}: 訳の{}が古い（原文の{}が対応表の後に変わった。訳を直してから translations を実行する）",
             part_label(&translation.slug),
             part_label(&original.slug)
         ))
     } else if row.translated_hash != sections::hash(&translation.body) {
         Some(format!(
-            "{name}: 訳の{}が対応表と違う（訳を直したら translations を打って表を書き直す）",
+            "{name}: 訳の{}が対応表と違う（訳を直したら translations を実行して表を書き直す）",
             part_label(&translation.slug)
         ))
     } else {
@@ -153,7 +153,7 @@ fn file_problems(tree: &Tree, rows: &[Section], file: &str, rows_of_file: &[&Sec
     // 2. Agreement with the correspondence table.
     if rows_of_file.len() != ja.len() {
         return vec![format!(
-            "{name}: 対応表の行が {} 件で、見出しの {} 件と違う（translations を打って書き直す）",
+            "{name}: 対応表の行が {} 件で、見出しの {} 件と違う（translations を実行して書き直す）",
             rows_of_file.len(),
             ja.len()
         )];
@@ -235,8 +235,7 @@ mod tests {
         assert!(
             found
                 .iter()
-                .any(|line| line
-                    .contains("対応表に載っていない（translations src/agents_harness/docs/hooks.md で足す）")),
+                .any(|line| line.contains("対応表に無い（translations src/agents_harness/docs/hooks.md で追加する）")),
             "{found:?}"
         );
         let orphan = with(base(), "locales/en/docs/only.md", "# only\n");
@@ -271,7 +270,7 @@ mod tests {
         let found = check_required(&stray, &rows, ALL);
         assert_eq!(found.len(), 1, "{found:?}");
         assert!(
-            found[0].contains("src/agents_harness/locales/en/wiring/codex-hooks.json: 訳す対象でない"),
+            found[0].contains("src/agents_harness/locales/en/wiring/codex-hooks.json: 訳の対象でない"),
             "{found:?}"
         );
     }
@@ -459,7 +458,7 @@ mod tests {
         assert!(
             found
                 .iter()
-                .any(|p| p.contains("a.toml.seed: 注釈の外の行が原文と違う")),
+                .any(|p| p.contains("a.toml.seed: コメントの外の行が原文と違う")),
             "{found:?}"
         );
         // Failing example: a line outside comments was added.
@@ -472,7 +471,7 @@ mod tests {
         assert!(
             found
                 .iter()
-                .any(|p| p.contains("注釈の外の行の数が原文（4）と訳（5）で違う")),
+                .any(|p| p.contains("コメントの外の行の数が原文（4）と訳（5）で違う")),
             "{found:?}"
         );
         // Pair for the passing example: only values (after the delimiter of a line containing Japanese) and comments
@@ -535,10 +534,10 @@ mod tests {
         assert!(
             found
                 .iter()
-                .any(|p| p.contains("locales/en/template/AGENTS.md.seed: 対応表に載っていない")),
+                .any(|p| p.contains("locales/en/template/AGENTS.md.seed: 対応表に無い")),
             "{found:?}"
         );
-        assert!(!found.iter().any(|p| p.contains("訳す対象でない")), "{found:?}");
+        assert!(!found.iter().any(|p| p.contains("訳の対象でない")), "{found:?}");
     }
 
     // The table's rows must be grouped by file. The passing example is rows where each file is contiguous.
@@ -575,14 +574,14 @@ mod tests {
         };
         assert!(strays(&["locales/en/docs/a.md"]).is_empty());
         let found = strays(&["locales/en/docs/b.md"]);
-        assert!(found[0].contains("対応表に載っていない"), "{found:?}");
+        assert!(found[0].contains("対応表に無い"), "{found:?}");
         let found = strays(&["locales/en/docs/c.md"]);
         assert!(
             found[0].contains("原文 src/agents_harness/docs/c.md が無い"),
             "{found:?}"
         );
         let found = strays(&["locales/en/docs/a.txt"]);
-        assert!(found[0].contains("訳す対象でない"), "{found:?}");
+        assert!(found[0].contains("訳の対象でない"), "{found:?}");
     }
 
     // An original that must have a translation. The passing examples are one with a translation and one in the table.

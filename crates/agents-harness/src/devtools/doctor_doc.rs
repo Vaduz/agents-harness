@@ -23,21 +23,26 @@ use super::harness_entry;
 pub fn description() -> String {
     msg!(
         "doctor_doc.help",
-        "doctor の項目の文書（docs/doctor.md と docs/en/doctor.md）にある条件の行が、コードで宣言した条件と一致するかを確認する。
+        "doctor の項目の文書にある条件の行が、コードの宣言と一致するかをチェックする。
 
-    doctor-doc           一致するかを確認する（書き換えない）
+    doctor-doc           一致をチェックする（書き換えない）
     doctor-doc --write   条件の行を、コードの宣言から書き直す
 
-対象は、各項目の節の「設定」「実体」「動作」の行と、その下のインデントした行。これらの行は、項目の宣言（Decl）から生成する。
-宣言の文は `harness doctor -v` も出力する。ほかの行（位置づけ・内容・状態など）は手動で書き、確認しない。
+対象は docs/doctor.md と docs/en/doctor.md:
+- 各項目の節の「設定」「実体」「動作」の行と、その下のインデントした行。項目の宣言（Decl）から生成する。
+- 宣言の文は `harness doctor -v` も出力する。
+- ほかの行（位置づけ・内容・状態など）は手動で書き、チェックしない。
 
-食い違いがあれば、項目の id と、最初に違う行の期待する内容と実際の内容を出力する。節に条件の行が無いときもエラーにする。
-ハーネスのリポジトリでだけ使う開発用のサブコマンド。
+--write は、条件の行がある節だけを書き直す。節か「- 設定:」の行が無い項目があると、その文書は書かない。
+
+出力は、成功なら文書ごとの項目の数。食い違いは、項目の id と、最初に違う行の期待する内容と実際の内容。
 
 終了コード:
-    0  一致している（--write では書き直した）
-    1  食い違いがある。--write では、書き直せなかった
-    2  引数の誤り"
+    0  一致している。--write では書いたか、書き直す所が無い
+    1  食い違いがある。文書を読めない。--write では書けなかった
+    2  引数の誤り、ハーネスのリポジトリでない
+
+詳細は {ref:docs/development.md#人向けの文書のチェックと生成}。"
     )
 }
 
@@ -79,7 +84,9 @@ pub(super) fn without_condition_lines(lang: Lang, body: &str) -> String {
 fn block_range(lines: &[String], item: &str, lang: Lang) -> Result<(usize, usize), String> {
     let heading = |line: &String| *line == format!("### {item}") || line.starts_with(&format!("### {item} "));
     let Some(from) = lines.iter().position(heading) else {
-        return Err(format!("{item} の節（`### {item} …`）が無い"));
+        return Err(format!(
+            "{item} の節（`### {item} …`）が無い（先にその節を手動で追加する）"
+        ));
     };
     let end = lines[from + 1..]
         .iter()
@@ -87,7 +94,7 @@ fn block_range(lines: &[String], item: &str, lang: Lang) -> Result<(usize, usize
         .map_or(lines.len(), |at| from + 1 + at);
     let Some((start, stop)) = block_in(&lines[from + 1..end], lang) else {
         return Err(format!(
-            "{item} の節に `{}` の行が無い（書く場所が無い）",
+            "{item} の節に `{}` の行が無い（先にその行を手動で追加する）",
             heads(lang)[0]
         ));
     };
@@ -159,7 +166,9 @@ pub fn main(args: &[String]) -> i32 {
         };
     }
     if failed && !write {
-        eprintln!("直すには: doctor-doc --write（条件の行を宣言から書き直す）");
+        eprintln!(
+            "直すには: doctor-doc --write（条件の行を宣言から書き直す）。節や行が無い項目があるときは、先に手動で追加する"
+        );
     }
     i32::from(failed)
 }
@@ -186,7 +195,10 @@ fn rewrite(root: &Path, lang: Lang, output: &str) -> bool {
         }
     };
     if rewritten == text {
-        println!("{output}: 書き直す所は無い（{} 項目とも宣言と一致）", expected.len());
+        println!(
+            "{output}: 書き直す箇所は無い（{} 項目すべてが宣言と一致）",
+            expected.len()
+        );
     } else if let Err(why) = std::fs::write(root.join(output), rewritten) {
         eprintln!("doctor-doc: {output} に書けない: {why}");
         return false;
@@ -256,7 +268,7 @@ mod tests {
         assert!(
             block_range(&bare, "T01", Lang::Ja)
                 .unwrap_err()
-                .contains("書く場所が無い")
+                .contains("手動で追加する）")
         );
         // An id that only starts with the same letters is another section.
         let longer = lines_of("### T010 名前\n\n- 設定:\n");

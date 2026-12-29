@@ -39,7 +39,7 @@ pub(super) fn place_executable(
     } else {
         "この実行ファイルを置いた"
     };
-    timings.push(format!("置き場 {} 秒（{what}）", seconds(start)));
+    timings.push(format!("実行ファイルの配置 {} 秒（{what}）", seconds(start)));
     Ok(placed)
 }
 

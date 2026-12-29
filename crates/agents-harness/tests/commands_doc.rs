@@ -45,7 +45,7 @@ fn a_generated_document_passes_and_one_changed_character_fails() {
     assert_eq!(fs::read_to_string(root.join(DOC)).unwrap(), generated);
     expect_exit_with_stderr(&run(&root, &[]), 0);
     let (out, _) = expect_exit_with_stderr(&run(&root, &["--write"]), 0);
-    assert!(out.contains("書き直す所は無い"), "{out}");
+    assert!(out.contains("書き直す箇所は無い"), "{out}");
 }
 
 #[test]

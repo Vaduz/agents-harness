@@ -135,7 +135,7 @@ fn ledger_matches_git_modes_of_this_tree() {
         .unwrap();
     assert_eq!(
         (done.status.code(), text(&done.stderr)),
-        (Some(1), "届けるファイルに無い: no/such\n".to_string())
+        (Some(1), "配布するファイルに無い: no/such\n".to_string())
     );
 }
 

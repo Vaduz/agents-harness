@@ -27,14 +27,14 @@ pub(super) fn output_lines(output: &str) -> Vec<String> {
 pub(super) fn help_exe() -> Result<std::path::PathBuf, String> {
     pin::exe::current_exe()
         .or_else(|| std::env::current_exe().ok())
-        .ok_or_else(|| "この実行ファイルの在り処を引けない".to_string())
+        .ok_or_else(|| "この実行ファイルのパスを取得できない".to_string())
 }
 
 /// Gets the output of this executable started with `args` (such as `<name> -h`) in `lang`.
 pub(super) fn help_output(exe: &Path, root: &Path, args: &[&str], lang: Lang) -> Result<String, String> {
     let shown = args.join(" ");
     let done = process::timed::run_with_env(exe, args, root, HELP_TIMEOUT, &[(i18n::language::ENV, lang.code())])
-        .map_err(|_| format!("{shown} を起動できなかった（{HELP_TIMEOUT} 秒で打ち切った場合を含む）"))?;
+        .map_err(|_| format!("{shown} を実行できなかった（{HELP_TIMEOUT} 秒でタイムアウトした場合を含む）"))?;
     if !done.success() {
         return Err(format!("{shown} が終了コード {:?} で終わった", done.code));
     }
