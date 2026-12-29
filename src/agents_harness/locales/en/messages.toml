@@ -1150,8 +1150,8 @@ source = "c363bdcb56e8"
 text = "shows, for each working directory under tmp/, whether its owning session is alive (used by the tmp-workspace skill)"
 
 [cli.command.watch]
-source = "a9c49f6b67b4"
-text = "a dashboard that shows the agent sessions, quotas, CLI versions, status pages, and ssh-agent of this machine on one screen (--once --json prints the panel once as JSON)"
+source = "d2cfe81eef41"
+text = "a dashboard that shows the agent sessions, quotas, CLI versions, status pages, and ssh-agent of this machine on one screen (--once --json prints the data of the screen once as JSON)"
 
 [cli.command.sessions]
 source = "8edc8e8f0773"
@@ -6449,7 +6449,7 @@ source = "ef77da8a261b"
 text = "{ago} ago (stale)"
 
 [watch.blocks.quota_none]
-source = "305d0b05fc8c"
+source = "b085311cbcc3"
 text = "no quota available"
 
 [watch.blocks.quota_reset]
@@ -6645,7 +6645,7 @@ source = "2a702a930594"
 text = "automatic update"
 
 [watch.loop.quota_session]
-source = "348cae2234cb"
+source = "b61a38f58a9a"
 text = "opening a quota window"
 
 [watch.loop.busy]
@@ -7337,7 +7337,7 @@ source = "c44783c34710"
 text = "--quota-session and --quota-session-at are ignored: the quota_session keys of [watch] in .config/agent-harness.toml decide what is sent"
 
 [watch.quota.cache_refused]
-source = "908ddcadae20"
+source = "38bd4231f982"
 text = "the quota cache is not used, and the figures are kept in this process only: {reason}"
 
 [watch.quota.session.output_cut]
@@ -7369,23 +7369,23 @@ source = "708d39206a36"
 text = "{said} failed {took}: {detail}"
 
 [watch.quota.session.gave_up]
-source = "d0a1d640f017"
+source = "7ddc9e2082a1"
 text = "quota: {cli} failed {failures} times, nothing more until a window opens"
 
 [watch.quota.session.not_installed]
-source = "cee0f691188d"
+source = "503f6261d105"
 text = "quota: {cli} not installed, no session for it"
 
 [watch.quota.session.no_window]
-source = "6fd2db2247c4"
+source = "e0874d6f2141"
 text = "quota: the {cli} quota has no 5h window (the plan has none), so nothing is sent for {cli}"
 
 [watch.quota.session.closed]
-source = "611b9935bab6"
+source = "6090053f1963"
 text = "{label} quota session is closed ({why}), opening it with {said} ..."
 
 [watch.quota.session.scheduled_open]
-source = "2eab34e7f27e"
+source = "fa677ce96654"
 text = "quota: {cli} {when} — opening the window with {said} ..."
 
 [watch.quota.session.until]
@@ -7393,7 +7393,7 @@ source = "ae60e74ea0da"
 text = " until {at}"
 
 [watch.quota.session.skipped]
-source = "278674821985"
+source = "0cb33a27cc08"
 text = "quota: {cli} {when} — window already open{until}, nothing sent"
 
 [watch.quota.session.tomorrow]
@@ -7401,7 +7401,7 @@ source = "e42f731ecce1"
 text = " (tomorrow)"
 
 [watch.quota.session.next]
-source = "e4a47ac52b40"
+source = "ede96dbc50bf"
 text = "quota: {cli} next scheduled session {at}{tomorrow}"
 
 [watch.quota.session.not_started]
@@ -7525,7 +7525,7 @@ source = "03f5d014259c"
 text = "oauth/usage failed: {message}"
 
 [watch.quota.error.no_quota]
-source = "db1994465cb1"
+source = "dc95714ba4c3"
 text = "oauth/usage returned no quota"
 
 [watch.quota.error.no_rate_limits]

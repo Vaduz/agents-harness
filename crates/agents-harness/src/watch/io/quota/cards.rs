@@ -171,7 +171,7 @@ fn fetch_claude(
             if windows.is_empty() {
                 return Err(msg!(
                     "watch.quota.error.no_quota",
-                    "oauth/usage が quota を返さなかった"
+                    "oauth/usage がクォータを返さなかった"
                 ));
             }
             Ok(CachedClaudeQuota {

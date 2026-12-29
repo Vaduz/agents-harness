@@ -63,7 +63,7 @@ Subcommands:
     stats             Tally the watch's event log and the record of tasks into tables and an HTML file: time per Issue, each session's day, waiting for the user, and the quota
     tmp-owners        shows, for each working directory under tmp/, whether its owning session is alive (used by the tmp-workspace skill)
     tmp-clean         Deletes the working directories (tmp/claude-*) of a Worker clone whose task is over, those whose conversation is over (--check only says what would go)
-    watch             a dashboard that shows the agent sessions, quotas, CLI versions, status pages, and ssh-agent of this machine on one screen (--once --json prints the panel once as JSON)
+    watch             a dashboard that shows the agent sessions, quotas, CLI versions, status pages, and ssh-agent of this machine on one screen (--once --json prints the data of the screen once as JSON)
     sessions          prints the live agent sessions (--json for the machine-readable form. Only reads)
 
   Harness development:
@@ -1666,7 +1666,7 @@ For details, see src/agents_harness/locales/en/docs/agent-rules.md#put-working-f
 ### watch
 
 ```text
-watch — a dashboard that shows the agent sessions, quotas, CLI versions, status pages, and ssh-agent of this machine on one screen (--once --json prints the panel once as JSON)
+watch — a dashboard that shows the agent sessions, quotas, CLI versions, status pages, and ssh-agent of this machine on one screen (--once --json prints the data of the screen once as JSON)
 
 Shows the agent sessions, quotas, CLI versions, status pages, and ssh-agent of this machine on one screen.
 
@@ -1681,7 +1681,7 @@ What it reads:
 - The clone group: the git state of the clone the watch was started in, and the dev servers.
 
 Keys on the screen:
-- Tab / Shift-Tab moves the cursor, and pressing the letter in ( ) runs that verb. h lists the keys and the verbs.
+- Tab / Shift-Tab moves the cursor, and pressing the letter in ( ) runs that operation. h lists the keys and the operations.
 
 --once:
 - Sends no message, updates no CLI, merges nothing, and starts no server.
@@ -1689,7 +1689,7 @@ Keys on the screen:
 - In a clone where pull is on, runs a fetch, which updates only the remote-tracking refs.
 
 Pull and servers:
-- Pulling origin is off by default, and `[watch] pull = true` switches it on. Nothing is pulled in a clone an agent session of this machine works in. The conditions of a pull are in "Clone groups" of the detailed document.
+- Pulling origin is off by default, and `[watch] pull = true` switches it on. By default, nothing is pulled in a clone an agent session of this machine works in (`[watch] pull_allow_roles` names the roles that allow a pull). The conditions of a pull are in "Clone groups" of the detailed document.
 - Dev servers are given by `[[watch.servers]]` or --start. They are handled whatever the pull setting is.
 
 Sending that opens a quota window:
@@ -1718,7 +1718,7 @@ Exit codes:
     0  it ended
     2  a mistake in the arguments or the settings
 
-For details, see docs/dashboard.md#dashboardharness-watch in the harness repository.
+For details, see "dashboard (harness watch)" of docs/en/dashboard.md in the harness repository.
 ```
 
 ### sessions
@@ -1754,5 +1754,5 @@ Exit codes:
     0  the list was shown
     2  a mistake in the arguments
 
-For details, see docs/dashboard.md#セッションの行 in the harness repository.
+For details, see "Session rows" of docs/en/dashboard.md in the harness repository.
 ```

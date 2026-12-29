@@ -63,7 +63,7 @@ hook の配線と git の hook は、派生リポジトリでは bootstrap の .
     stats             watch のイベントの記録と担当の記録から、Issue ごとの所要・セッションの 1 日・ユーザ待ち・クォータの推移を集計して、表と HTML のファイルに出力する
     tmp-owners        tmp/ の作業ディレクトリごとに、持ち主のセッションが生きているかを出す（tmp-workspace の skill が使う）
     tmp-clean         担当が終わった Worker の clone の作業用のディレクトリ（tmp/claude-*）のうち、会話が終わっているものを消す（--check は消すものを出すだけ）
-    watch             このマシンのエージェントのセッション・quota・CLI のバージョン・status・ssh-agent を 1 つの画面に表示する（--once --json で画面のデータを JSON で 1 回出力する）
+    watch             このマシンのエージェントのセッション・クォータ・CLI のバージョン・status・ssh-agent を 1 つの画面に表示する（--once --json で画面のデータを JSON で 1 回出力する）
     sessions          動いているエージェントのセッションの一覧を表示する（--json で機械が読む形。読むだけ）
 
   ハーネスの開発:
@@ -1639,9 +1639,9 @@ Organizer が実行する harness restart が、Worker のペインを新しい�
 ### watch
 
 ```text
-watch — このマシンのエージェントのセッション・quota・CLI のバージョン・status・ssh-agent を 1 つの画面に表示する（--once --json で画面のデータを JSON で 1 回出力する）
+watch — このマシンのエージェントのセッション・クォータ・CLI のバージョン・status・ssh-agent を 1 つの画面に表示する（--once --json で画面のデータを JSON で 1 回出力する）
 
-このマシンのエージェントのセッション・quota・CLI のバージョン・status・ssh-agent を、1 つの画面に表示する。
+このマシンのエージェントのセッション・クォータ・CLI のバージョン・status・ssh-agent を、1 つの画面に表示する。
 
     harness watch [オプション]                  ターミナルでは画面を更新し続け、ターミナルでなければイベントを 1 行ずつ出力する。Ctrl-C で終了する
     harness watch --once [オプション]           画面を 1 回出力して終了する
@@ -1649,7 +1649,7 @@ watch — このマシンのエージェントのセッション・quota・CLI �
 
 読むもの:
 - エージェントのセッションと、マシンの資源。
-- quota、CLI のバージョン、status ページ、ssh-agent。
+- クォータ、CLI のバージョン、status ページ、ssh-agent。
 - イベントの記録。
 - clone グループ: watch を起動した clone の git の状態と、dev サーバ。
 
@@ -1662,10 +1662,10 @@ watch — このマシンのエージェントのセッション・quota・CLI �
 - pull が有効な clone では fetch し、remote-tracking の ref だけを更新する。
 
 pull とサーバ:
-- origin の pull は既定で無効で、`[watch] pull = true` で有効になる。このマシンのエージェントのセッションが作業している clone では pull しない。pull の条件は、詳しい説明の「clone グループ」にある。
+- origin の pull は既定で無効で、`[watch] pull = true` で有効になる。このマシンのエージェントのセッションが作業している clone では、既定では pull しない（`[watch] pull_allow_roles` で、pull を許す役割を指定できる）。pull の条件は、詳しい説明の「clone グループ」にある。
 - dev サーバは `[[watch.servers]]` か --start で指定する。pull の設定に関係なく扱う。
 
-quota のウィンドウを開ける送信:
+クォータのウィンドウを開ける送信:
 - 既定で無効。送信は、プランのメッセージを 1 通使う。
 - `[watch]` の quota_session 系のキーか、--quota-session と --quota-session-at で有効にする。
 - quota_session 系のキーが 1 つでも書かれていれば、2 つのフラグは無視する。
@@ -1681,7 +1681,7 @@ quota のウィンドウを開ける送信:
     --dry-run              pull で起きることを表示するだけで、merge も再起動もしない
     --no-restart           pull の後の install・再起動・afterPull をしない
     --verbose              リモートと同じ状態のときも表示する
-    --quota-session        閉じた quota のウィンドウを開ける送信を、この実行に限り両方の CLI で有効にする
+    --quota-session        閉じたクォータのウィンドウを開ける送信を、この実行に限り両方の CLI で有効にする
     --quota-session-at HH:MM,HH:MM   指定した時刻にだけウィンドウを開ける（このフラグだけで送信が有効になる）
     -h, --help             この説明を表示する
 

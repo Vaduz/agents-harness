@@ -236,7 +236,7 @@ fn cache_refused(problem: Option<String>, told: &mut Option<String>, now_ms: i64
         mark: Mark::Warn,
         text: msg!(
             "watch.quota.cache_refused",
-            "quota のキャッシュは使わず、数値はこのプロセスの中だけに持つ: {reason}",
+            "クォータのキャッシュは使わず、数値はこのプロセスの中だけに持つ: {reason}",
             reason = problem?
         ),
         tone: None,

@@ -155,7 +155,7 @@ impl QuotaSession {
                 Mark::Warn,
                 msg!(
                     "watch.quota.session.gave_up",
-                    "quota: {cli} が {failures} 回続けて失敗。ウィンドウが開くまで何もしない",
+                    "クォータ: {cli} が {failures} 回続けて失敗。ウィンドウが開くまで何もしない",
                     cli = cli.name(),
                     failures = failures
                 ),

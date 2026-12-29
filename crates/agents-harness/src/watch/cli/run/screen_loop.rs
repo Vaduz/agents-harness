@@ -92,7 +92,7 @@ impl Loop {
                     .or_else(|| {
                         self.quota
                             .sending()
-                            .then(|| msg!("watch.loop.quota_session", "quota のウィンドウを開ける送信"))
+                            .then(|| msg!("watch.loop.quota_session", "クォータのウィンドウを開ける送信"))
                     })
             })
             .or_else(|| {

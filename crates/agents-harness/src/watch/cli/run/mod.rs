@@ -23,7 +23,7 @@ const SECTION: &str = "watch";
 pub fn description() -> String {
     msg!(
         "watch.help",
-        "このマシンのエージェントのセッション・quota・CLI のバージョン・status・ssh-agent を、1 つの画面に表示する。
+        "このマシンのエージェントのセッション・クォータ・CLI のバージョン・status・ssh-agent を、1 つの画面に表示する。
 
     harness watch [オプション]                  ターミナルでは画面を更新し続け、ターミナルでなければイベントを 1 行ずつ出力する。Ctrl-C で終了する
     harness watch --once [オプション]           画面を 1 回出力して終了する
@@ -31,7 +31,7 @@ pub fn description() -> String {
 
 読むもの:
 - エージェントのセッションと、マシンの資源。
-- quota、CLI のバージョン、status ページ、ssh-agent。
+- クォータ、CLI のバージョン、status ページ、ssh-agent。
 - イベントの記録。
 - clone グループ: watch を起動した clone の git の状態と、dev サーバ。
 
@@ -44,10 +44,10 @@ pub fn description() -> String {
 - pull が有効な clone では fetch し、remote-tracking の ref だけを更新する。
 
 pull とサーバ:
-- origin の pull は既定で無効で、`[watch] pull = true` で有効になる。このマシンのエージェントのセッションが作業している clone では pull しない。pull の条件は、詳しい説明の「clone グループ」にある。
+- origin の pull は既定で無効で、`[watch] pull = true` で有効になる。このマシンのエージェントのセッションが作業している clone では、既定では pull しない（`[watch] pull_allow_roles` で、pull を許す役割を指定できる）。pull の条件は、詳しい説明の「clone グループ」にある。
 - dev サーバは `[[watch.servers]]` か --start で指定する。pull の設定に関係なく扱う。
 
-quota のウィンドウを開ける送信:
+クォータのウィンドウを開ける送信:
 - 既定で無効。送信は、プランのメッセージを 1 通使う。
 - `[watch]` の quota_session 系のキーか、--quota-session と --quota-session-at で有効にする。
 - quota_session 系のキーが 1 つでも書かれていれば、2 つのフラグは無視する。
@@ -63,7 +63,7 @@ quota のウィンドウを開ける送信:
     --dry-run              pull で起きることを表示するだけで、merge も再起動もしない
     --no-restart           pull の後の install・再起動・afterPull をしない
     --verbose              リモートと同じ状態のときも表示する
-    --quota-session        閉じた quota のウィンドウを開ける送信を、この実行に限り両方の CLI で有効にする
+    --quota-session        閉じたクォータのウィンドウを開ける送信を、この実行に限り両方の CLI で有効にする
     --quota-session-at HH:MM,HH:MM   指定した時刻にだけウィンドウを開ける（このフラグだけで送信が有効になる）
     -h, --help             この説明を表示する
 
