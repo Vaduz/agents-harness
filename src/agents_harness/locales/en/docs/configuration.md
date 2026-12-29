@@ -113,16 +113,21 @@ this.
 
 # Turning behaviour on and off
 
-What the destination of a port wants to change is not only values, so behaviour can be turned on and off in the settings without deleting rule code.
+A repository that takes in the harness wants to change more than values. Rules can be turned on and off in the
+settings, with the code of the rules left in place.
 
-- On / off goes into the same `.config/agent-harness.toml` as the values (no new location for settings).
-- The default is "the same as now". If nothing is written in the settings, not a single bit changes.
-  The exception is `[git.pre_commit] key_check`, which is on by default, because a commit that holds a key has to be
-  stopped also in a repository that wrote no setting. After an upgrade, a repository that wrote no setting has its
-  commits stopped when they add a line with the shape of a key.
-- What can be turned off is whether a rule applies, not how strict it is when it applies. No setting such as
-  "downgrade deny to ask" is provided. The severity of an accident cannot be judged at the destination of a
-  port.
+- On / off is written in the same `.config/agent-harness.toml` as the values. No other place for settings is added.
+- A switch over a rule that existed before the key was added leaves the behavior as it was when nothing is written.
+- A new rule that is on by default is the exception, today only `[git.pre_commit] key_check`, because a commit that
+  holds an API key has to be stopped also in a repository that wrote no setting.
+- So in a repository that wrote no setting, commits that add a line with the shape of an API key are stopped after an
+  upgrade.
+- Switches of functions are outside this rule. Their defaults are decided one by one and some are on, so an upgrade
+  can bring a function that runs without a setting. Check the value in the list in
+  [Keys and defaults](#keys-and-defaults) or with `harness config get <section>.<key>`.
+- What can be switched is only whether a rule applies. No setting that changes how strict it is when it applies (such
+  as turning deny into ask) is made, because the repository that takes in the harness cannot judge how severe an
+  accident is.
 
 # The `[recall]` section
 
@@ -245,36 +250,41 @@ The item GH-token of doctor checks whether the token is passed.
 
 # The `[docs]` section
 
-- `[docs]`: the settings shared by the 4 document checks (→ [Writing documents](./documentation.md#writing-documents)).
-  `enabled = false` stops the 5 commands `harness docs`, `markup`, `terms`, `claims` and `drift`.
-  - `require_anchor`: requires a heading in links to `.md` files.
-  - `require_index_coverage`: checks that the table of contents does not miss any heading directly under
-    `roots`.
-  - `require_adr_qualifier`: makes external ADRs be written as `<repository name>'s ADR NNNN` (in Japanese,
-    `<リポジトリ名> の ADR NNNN`).
-  - `path_extensions` / `code_extensions` / `identifier_source_extensions`: the extensions to scan.
-  - `allow_suffix_match`: false by default (exact match relative to the repository root).
-  - `count_units`: the unit words picked up as countable claims. Empty by default.
-  - `markup_allow_symbols`: characters excluded only from the symbol rule. A way out so that symbols that are
-    content rather than decoration, such as units, are not rejected. Unlike an exclusion per file, the other
-    rules for that file remain.
-    Place it before the tables (`[docs.xxx]`). If it is placed after them, it is read as a key of that table.
-  - Exclusion tables: `[docs.exempt]` / `[docs.exempt_dirs]` / `[docs.claims_exempt]` /
-    `[docs.claims_exempt_dirs]` / `[docs.markup_exempt]` / `[docs.markup_exempt_dirs]`.
-    They list the .md files and directories that are not checked, and directories are matched as prefixes that
-    end with `/`. For a location whose contents increase and decrease every day, if files keep being listed one
-    by one, the added ones silently enter the checks.
-    The name shows the range of the exclusion. The ones without a prefix are shared (both the existence check of
-    references and the periodic review), the `[docs.claims_exempt]` family covers only the periodic review, and
-    the `[docs.markup_exempt]` family covers only markup.
-  - Declaration tables: `[docs.path_placeholders]` / `[docs.identifier_placeholders]` /
-    `[docs.script_placeholders]`. Paths that need not exist, identifiers that need not be in the sources, and
-    command names that need not be in `scripts` of `package.json`. The last one is inside the language guard,
-    and when there is no `package.json` at the root, that check does not run at all. The delivered harness
-    documents are excluded from the checks of a derived repository, so the names mentioned by the harness
-    documents do not need to be written here
-    (→ [doctor and checks / Git hooks and steps](./checks.md#git-hooks-and-steps)).
-  - Neither kind of table accepts an entry without a reason.
+`[docs]` is the settings that the document checks share (→ [Writing documents](./documentation.md#writing-documents)).
+`enabled = false` stops `harness docs`, `markup`, `terms`, `claims` and `drift`.
+
+- `require_anchor` requires a heading in links to `.md` files.
+- `require_index_coverage` checks that the table of contents points to every heading directly under `roots`.
+- `require_adr_qualifier` requires an external ADR to be written as `<repository name>'s ADR NNNN` (in Japanese,
+  `<リポジトリ名> の ADR NNNN`).
+- `path_extensions`, `code_extensions` and `identifier_source_extensions` give the extensions to scan.
+- `allow_suffix_match` is false by default: a path is checked for an exact match relative to the repository root.
+- `count_units` gives the unit words picked up as countable claims. It is empty by default.
+- `markup_allow_symbols` gives characters that the symbol rule leaves out. It is for symbols that carry content, such
+  as units. Unlike an exclusion by file, the other rules still apply to the file.
+- Write `markup_allow_symbols` before the tables (`[docs.xxx]`). Written after them, it is read as a key of that
+  table.
+
+The `.md` files and directories that are not checked are listed in the exclusion tables.
+
+- The exclusion tables are `[docs.exempt]`, `[docs.exempt_dirs]`, `[docs.claims_exempt]`,
+  `[docs.claims_exempt_dirs]`, `[docs.markup_exempt]` and `[docs.markup_exempt_dirs]`.
+- A `_dirs` table names a directory by a prefix that ends with `/`.
+- List a directory whose contents increase and decrease every day in a `_dirs` table. When files are listed one by
+  one, the added files are checked.
+- `[docs.exempt]` and `[docs.exempt_dirs]` apply to both the check that references exist and the periodic review.
+- The two `claims_exempt` tables apply only to the periodic review, and the two `markup_exempt` tables only to the
+  markup check.
+
+Names that need not exist are declared in the declaration tables.
+
+- `[docs.path_placeholders]` declares paths that need not exist.
+- `[docs.identifier_placeholders]` declares identifiers that need not be in the sources.
+- `[docs.script_placeholders]` declares command names that need not be in `scripts` of `package.json`.
+- In a repository without `package.json` at the root, the check that `script_placeholders` belongs to does not run.
+- The delivered harness documents are not checked in a derived repository, so the names in them need not be declared
+  (→ [doctor and checks / Git hooks and steps](./checks.md#git-hooks-and-steps)).
+- An entry of an exclusion table or a declaration table cannot be added without a reason.
 
 # The `[watch]` section
 

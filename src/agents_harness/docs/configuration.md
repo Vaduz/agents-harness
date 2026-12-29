@@ -80,14 +80,14 @@ seed の適用の記録（`.config/agent-harness-template.toml`）の `declined`
 
 # ふるまいのオンとオフ
 
-移植先によって変えたいのは値だけではないので、規則のコードを消さずに、設定でオン / オフを切れるようにする。
+ハーネスを入れたリポジトリで変えたいのは、値だけではない。規則のコードを残したまま、設定で規則をオン / オフできるようにする。
 
-- オン / オフは値と同じ `.config/agent-harness.toml` に置く（設定の置き場を増やさない）。
-- 既定は「いまと同じ」。設定を書かなければ 1 ビットも変わらない。例外は `[git.pre_commit] key_check` で、既定は on である。
-  鍵を含む commit は、設定を書いていないリポジトリでも止める必要があるため。設定を書いていないリポジトリは、
-  バージョンアップの後、鍵の形をした行を足す commit が停止する。
-- 切れるのは規則を当てるかどうかであって、当たったときの厳しさではない。「deny を ask に
-  落とす」ような設定は作らない。事故の重さは移植先では判断できない。
+- オン / オフは、値と同じ `.config/agent-harness.toml` に書く。設定の保存先は増やさない。
+- キーを追加する前からある規則のオン / オフは、何も書かなければ、ふるまいが変わらない。
+- 新しく追加する規則が既定で on になるのは例外で、今は `[git.pre_commit] key_check` だけである。API キーを含む commit は、設定を書いていないリポジトリでも止める必要があるためである。
+- そのため、設定を書いていないリポジトリは、バージョンアップの後、API キーの形の行を追加する commit が止まる。
+- 機能のオン / オフは、この規則の対象でない。既定は機能ごとに決め、on の機能もあるので、バージョンアップの後、設定を書かなくても動く機能が増えることがある。値は [キーと既定値](#キーと既定値) の一覧か `harness config get <節>.<キー>` で確認する。
+- 切り替えられるのは、規則を適用するかどうかだけである。適用したときの厳しさを変える設定（deny を ask にするなど）は作らない。事故の重さは、ハーネスを入れたリポジトリの側では判断できないためである。
 
 # `[recall]` の節
 
@@ -179,31 +179,34 @@ doctor の項目 GH-token は、token が渡っているかを確認する。
 
 # `[docs]` の節
 
-- `[docs]` — 文書の検査 4 本が共有する設定（→ [文書の書き方](./documentation.md#文書の書き方)）。
-  `enabled = false` は、`harness docs`・`markup`・`terms`・`claims`・`drift` の 5 つを止める。
-  - `require_anchor` — `.md` へのリンクに見出しを要求する。
-  - `require_index_coverage` — 目次が `roots` 直下の見出しを取りこぼしていないか見る。
-  - `require_adr_qualifier` — 外部の ADR を `<リポジトリ名> の ADR NNNN`（英語では `<リポジトリ名>'s ADR NNNN`）と
-    書かせる。
-  - `path_extensions` / `code_extensions` / `identifier_source_extensions` — 走査する拡張子。
-  - `allow_suffix_match` — 既定 false（リポジトリルート相対の完全一致）。
-  - `count_units` — 数えられる主張として拾う単位の語。既定は空。
-  - `markup_allow_symbols` — 記号の規則だけから外す文字。単位のように、装飾ではなく内容である
-    記号を落とさないための逃げ道。ファイル単位の除外と違って、そのファイルの他の規則は残る。
-    表（`[docs.xxx]`）より前に置くこと。後ろに置くとその表のキーとして読まれる。
-  - 除外の表 — `[docs.exempt]` / `[docs.exempt_dirs]` / `[docs.claims_exempt]` /
-    `[docs.claims_exempt_dirs]` / `[docs.markup_exempt]` / `[docs.markup_exempt_dirs]`。
-    検査しない .md とディレクトリで、ディレクトリの側は末尾 `/` 付きの接頭辞で引く。
-    中身が毎日増減する置き場は、ファイル単位で列挙し続けると増えた分が黙って検査に入る。
-    名前が外れる範囲を表す。接頭辞の無いものは共有（参照の実在と定期精査の両方）、
-    `[docs.claims_exempt]` 系は定期精査だけ、`[docs.markup_exempt]` 系は記法だけ。
-  - 宣言の表 — `[docs.path_placeholders]` / `[docs.identifier_placeholders]` /
-    `[docs.script_placeholders]`。実在しなくてよいパス・ソースに無くてよい識別子・
-    `package.json` の `scripts` に無くてよいコマンド名。最後の 1 つは言語ガードの内側で、
-    ルートに `package.json` が無ければその検査ごと動かない。届けたハーネスの文書は派生リポジトリの検査の
-    対象から外すので、ハーネスの文書が名指す名前をここに書く必要は無い
-    （→ [点検とチェック / git のフックと steps](./checks.md#git-のフックと-steps)）。
-  - どちらの表も理由を書かないと足せない。
+`[docs]` は、文書のチェックが共有する設定である（→ [文書の書き方](./documentation.md#文書の書き方)）。
+`enabled = false` は、`harness docs`・`markup`・`terms`・`claims`・`drift` を止める。
+
+- `require_anchor` は、`.md` へのリンクに見出しを要求する。
+- `require_index_coverage` は、目次が `roots` 直下の見出しを漏らさず指しているかを確認する。
+- `require_adr_qualifier` は、外部の ADR を `<リポジトリ名> の ADR NNNN`（英語では `<リポジトリ名>'s ADR NNNN`）と書くことを要求する。
+- `path_extensions`・`code_extensions`・`identifier_source_extensions` は、スキャンする拡張子を指定する。
+- `allow_suffix_match` の既定は false で、パスは、リポジトリのルートからの相対で完全一致するかを確認する。
+- `count_units` は、数えられる主張として拾う単位の語を指定する。既定は空である。
+- `markup_allow_symbols` は、記号の規則の対象から外す文字を指定する。単位のように内容を表す記号を書くための設定である。ファイル単位の除外と違って、そのファイルのほかの規則は適用される。
+- `markup_allow_symbols` は、表（`[docs.xxx]`）より前に書く。後に書くと、その表のキーとして読まれる。
+
+チェックしない `.md` とディレクトリは、除外の表に指定する。
+
+- 除外の表は、`[docs.exempt]`・`[docs.exempt_dirs]`・`[docs.claims_exempt]`・`[docs.claims_exempt_dirs]`・`[docs.markup_exempt]`・`[docs.markup_exempt_dirs]` である。
+- `_dirs` の表は、末尾が `/` の接頭辞でディレクトリを指定する。
+- 中身が毎日増減するディレクトリは、`_dirs` の表に指定する。ファイルを 1 つずつ並べると、増えたファイルがチェックの対象になる。
+- `[docs.exempt]` と `[docs.exempt_dirs]` は、参照の実在のチェックと定期精査の両方に適用する。
+- `claims_exempt` の 2 つの表は定期精査だけに、`markup_exempt` の 2 つの表は記法のチェックだけに適用する。
+
+実在しなくてよい名前は、宣言の表に指定する。
+
+- `[docs.path_placeholders]` は、実在しなくてよいパスを宣言する。
+- `[docs.identifier_placeholders]` は、ソースに無くてよい識別子を宣言する。
+- `[docs.script_placeholders]` は、`package.json` の `scripts` に無くてよいコマンド名を宣言する。
+- ルートに `package.json` が無いリポジトリでは、`script_placeholders` に対応するチェックは実行しない。
+- 配布したハーネスの文書は派生リポジトリのチェックの対象にしないので、ハーネスの文書に出る名前は宣言しなくてよい（→ [点検とチェック / git のフックと steps](./checks.md#git-のフックと-steps)）。
+- 除外の表と宣言の表の項目は、理由を書かないと追加できない。
 
 # `[watch]` の節
 

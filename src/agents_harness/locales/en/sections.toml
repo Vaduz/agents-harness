@@ -213,8 +213,8 @@ en_hash = "9a05a1bc9535"
 file = "src/agents_harness/docs/configuration.md"
 ja = "ふるまいのオンとオフ"
 en = "turning-behaviour-on-and-off"
-ja_hash = "a63f125af7b4"
-en_hash = "fe3835e924a3"
+ja_hash = "4f47877474b1"
+en_hash = "b3b9cdb4dbd9"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
@@ -248,8 +248,8 @@ en_hash = "c6e2c1112cc9"
 file = "src/agents_harness/docs/configuration.md"
 ja = "docs-の節"
 en = "the-docs-section"
-ja_hash = "feeeeca83cfc"
-en_hash = "4e25cb96240f"
+ja_hash = "6e1ea62d6c3c"
+en_hash = "456f1a8b47a6"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
