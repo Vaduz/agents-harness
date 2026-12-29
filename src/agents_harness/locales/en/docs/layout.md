@@ -119,8 +119,6 @@ not placing them, it is the check that is wrong, not the user. `harness docs` an
     docs/architecture.md of agents-harness), so the language guard is disabled there, but all the tools exist.
   - Deciding by the setting would treat existing tools as absent, and the document checks would report nothing even when a
     checker is renamed.
-- When the directory remains and a file inside it is renamed, the check fails. A reference is excluded only when the whole
-  directory is deleted.
 
 The 4 kinds that are excluded are the following.
 
@@ -129,8 +127,11 @@ The 4 kinds that are excluded are the following.
   - The checkers are in the package and are not placed in the clone of a derived repository.
   - The Node settings (the lint and formatting settings, `tsconfig.json`, and so on) are seeds of the template, and a derived
     repository that does not use the language does not place them.
+  - When the directory remains and a file inside it is renamed, the check fails. A reference is excluded only when the whole
+    directory is deleted.
 - Seeds that the harness repository does not hold, and seeds removed from the list of seeds.
-  - The list of the former is defined in `paths` of the units in `src/agents_harness/harness-template.toml` (the decision is
+  - The list of the former is defined in `paths` of the units in `src/agents_harness/harness-template.toml`, which is bundled with
+    the harness (the decision is
     `deleted_seed` in crates/agents-harness/src/delivery/tree.rs of agents-harness).
   - The latter are excluded in the clone of a derived repository too.
 - Seeds of the units this clone does not take (derived repositories only).
@@ -249,7 +250,8 @@ Do not make `.claude` itself a symlink.
 - Claude Code refuses to write the project settings (`ENOTDIR`).
 - Reading works, so the skills and the hooks stay in effect, and only writing fails without showing anything.
 - The writes that fail include saving permissions and writing the file for resume.
-- How many writes are affected, and the version of Claude Code that was observed, have not been confirmed (→
+- How many writes are affected has not been confirmed. The version of Claude Code that was observed was not recorded, and it has
+  not been measured again (→
   [Writing documents / State the measurement conditions of external tools](./documentation.md#state-the-measurement-conditions-of-external-tools)).
 
 Personal settings are not tracked. `.claude/settings.local.json` differs by environment, so it is put in `.gitignore`.

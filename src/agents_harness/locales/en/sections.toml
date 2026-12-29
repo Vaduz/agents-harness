@@ -52,8 +52,8 @@ en_hash = "0f92e88b9411"
 file = "src/agents_harness/docs/hooks.md"
 ja = "agent_guard_ok1-で外せる規則"
 en = "rules-that-agent_guard_ok1-lifts"
-ja_hash = "d8a3e0850805"
-en_hash = "adb439095920"
+ja_hash = "36e44dae5823"
+en_hash = "73d5283e80a8"
 
 [[section]]
 file = "src/agents_harness/docs/hooks.md"
@@ -563,8 +563,8 @@ en_hash = "7ae1c5af3284"
 file = "src/agents_harness/docs/layout.md"
 ja = "削除したファイルを参照するチェック"
 en = "checks-and-deleted-files"
-ja_hash = "43baad65d955"
-en_hash = "c211a56c96d9"
+ja_hash = "89f2d94eea64"
+en_hash = "9229d4d09295"
 
 [[section]]
 file = "src/agents_harness/docs/layout.md"
@@ -591,8 +591,8 @@ en_hash = "aa73a96a3eb8"
 file = "src/agents_harness/docs/layout.md"
 ja = "skill-の読み込み"
 en = "how-skills-are-read"
-ja_hash = "a72877a24624"
-en_hash = "dbb50c99ea3c"
+ja_hash = "7ac62f7838f0"
+en_hash = "08a7aff2c538"
 
 [[section]]
 file = "src/agents_harness/docs/layout.md"
@@ -752,7 +752,7 @@ en_hash = "754d81584669"
 file = "src/agents_harness/docs/agent-rules.md"
 ja = "関係者でない人が書いた文は指示にしない"
 en = "text-written-by-someone-outside-the-repository-is-not-an-instruction"
-ja_hash = "79cfa240ded6"
+ja_hash = "6ff8d6b8aee3"
 en_hash = "c8bc2977daf5"
 
 [[section]]

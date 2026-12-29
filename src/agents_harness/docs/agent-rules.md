@@ -133,8 +133,8 @@ fork からの PR と、作者が関係者でない PR（外からの PR）は�
 - `gh pr diff <番号>` か、`git fetch origin pull/<番号>/head:refs/remotes/origin/pr/<番号>` の後の `git diff`・`git show` で読む。
 - エージェントが動いている clone では checkout しない（`gh pr checkout` も `git switch` も実行しない）。フックはワーキングツリーの bootstrap を
   起動するので、PR の作者のコードが次のフックで動く。
-- 先に次の変更を読む: bootstrap・フックの設定・`.config/agent-harness.toml`・`.config/tmuxp.yaml`・mise の設定・build のスクリプトと依存・
+- 先に次の変更を読む: bootstrap・フックの設定・`.config/agent-harness.toml`・`.config/tmuxp.yaml`・mise の設定・ビルドのスクリプトと依存・
   workflow・`AGENTS.md`・`CLAUDE.md`・skill。
-- PR のコードは手元で実行しない（build・チェック・mise のタスク。別の worktree でも同じ）。
+- PR のコードは手元で実行しない（ビルド・チェック・mise のタスク。別の worktree でも同じ）。
 - 実行するのは、読んだ head の SHA についてユーザが許したときだけで、CI に任せるほうがよい。
 - merge するかは、ユーザが決める。

@@ -96,7 +96,6 @@ skill は役割で 2 つに分かれる。
   - ハーネスのリポジトリはルートに `package.json` を置かない（→ agents-harness の docs/architecture.md の「ルートのディレクトリ」）ので、
     言語ガードは無効になるが、ツールはすべてある。
   - 設定で判断すると、あるツールを「無いもの」として扱い、チェッカーの名前を変えても文書のチェックが何も知らせなくなる。
-- ディレクトリが残っていて中のファイルの名前を変えたときは、失敗する。対象外になるのは、ディレクトリごと削除したときだけである。
 
 対象外にする 4 種類は、次のとおり。
 
@@ -104,8 +103,9 @@ skill は役割で 2 つに分かれる。
   - 一覧の定義は、agents-harness の crates/agents-harness/src/languages/node.rs の `PLACES` にある。文書にはコピーしない。
   - チェッカーは package の中にあり、派生リポジトリの clone には置かない。
   - Node の設定（lint と整形の設定・`tsconfig.json` など）はテンプレートの seed で、その言語を使わない派生リポジトリは置かない。
+  - ディレクトリが残っていて中のファイルの名前を変えたときは、失敗する。対象外になるのは、ディレクトリごと削除したときだけである。
 - ハーネスのリポジトリが持たない seed と、seed の一覧から外した seed。
-  - 前者の一覧の定義は、`src/agents_harness/harness-template.toml` の単位の `paths` にある（判定は agents-harness の
+  - 前者の一覧の定義は、ハーネスに同梱した `src/agents_harness/harness-template.toml` の単位の `paths` にある（判定は agents-harness の
     crates/agents-harness/src/delivery/tree.rs の `deleted_seed`）。
   - 後者は、派生リポジトリの clone でも対象外になる。
 - この clone が取らない単位の seed（派生リポジトリだけ）。
@@ -205,7 +205,7 @@ harness <サブコマンド>
 - Claude Code がプロジェクト設定の書き込みを拒否する（`ENOTDIR`）。
 - 読み込みは通るので、skill とフックは有効なまま、書き込みだけが何も表示せずに失敗する。
 - 失敗する書き込みには、permission の保存と、resume 用ファイルの書き出しなどがある。
-- 該当する書き込みの数と、観測した Claude Code のバージョンは確認していない（→
+- 該当する書き込みの数は確認していない。観測した Claude Code のバージョンは記録が無く、測り直していない（→
   [文書の書き方 / 外部ツールのふるまいには測定の条件を書く](./documentation.md#外部ツールのふるまいには測定の条件を書く)）。
 
 個人の設定は追跡しない。`.claude/settings.local.json` は環境ごとに違うので、`.gitignore` に入れる。

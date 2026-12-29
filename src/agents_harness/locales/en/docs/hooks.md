@@ -112,17 +112,17 @@ It lifts the following.
 - A `git push` to the default branch from the clone of a Worker whose flow is the PR flow (`[tasks] flow = "pr"`). A push that a
   person allowed is a legitimate execution.
 
-The following are not lifted even with a person's permission.
+Every other deny is not lifted even with a person's permission. They include the following.
 
 - writing to the memory location
 - writing to the pinned version
-- a command that also contains `pkill`
+- a `pkill` put in the same Bash call as another command
 - a `kill-server` / `kill-session` of tmux that can reach the user's server
 - a temporary index
 - a compound command that touches another working tree
 - `git add -A`
 - discarding the DB file
-- a runner that does not go through `mise exec`
+- a runner that does not go through mise
 - a `gh` write that holds a name that must not be published, and `git push --no-verify` (with `[guard] private_names = true`)
 
 These operations are accidents even with permission, so the decision side does not let them be lifted. Not using memory is the
