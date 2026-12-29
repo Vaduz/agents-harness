@@ -1423,7 +1423,8 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //
         // - <unit>: handle only that unit. Units named by --decline, --overwrite and --resolved are handled too.
         // - --check: write nothing; print the plan and the paths that would be staged.
-        // - --decline <unit>: decline the unit (added to declined in the record; not placed from then on). To undo, delete it from the record by hand, or use --overwrite.
+        // - --decline <unit>: decline the unit (added to declined in the record; not placed from then on). The other units are applied in the same run, so to only
+        //   decline, run harness template apply <unit> --decline <unit>. To undo, delete it from the record by hand, or use --overwrite.
         // - --overwrite <unit>: set the files of the unit to the bundled version. Edited content is saved in tmp/<date>-harness-seed-overwritten/ before it is written
         //   (a file whose save of the same day holds other content is not written). Deleted files are placed again.
         // - --resolved <path>: after fixing by hand a file that could not be applied, record that the bundled version was taken in. The file is not changed.

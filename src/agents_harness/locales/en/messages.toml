@@ -5330,7 +5330,7 @@ text = "cannot remove {stale}: {err}"
 
 [template.write_stopped]
 source = "6bb4dff91b05"
-text = "{why}\nStopped partway. The files already written were not rolled back. The record ({record_file}) was not written.\nWhat to do next: fix the cause of the failed write and run harness template apply again. The files already written are read as unchanged, the rest are placed, and the record is made (harness template apply --check shows what is left)."
+text = "{why}\nStopped partway. The files already written were not rolled back. The record ({record_file}) was not written.\nNext steps: fix the cause of the failed write and run harness template apply again. The files already written are read as unchanged, the rest are placed, and the record is made (harness template apply --check shows what is left)."
 
 [template.sha256_tree]
 source = "531cd6b07c76"
@@ -9969,11 +9969,11 @@ text = "Write this change? [Y/n]: "
 
 [configure.confirm_ended]
 source = "397d7dfe9b63"
-text = "\nthe input ended before the confirmation, so nothing is written"
+text = "\nThe input ended before the confirmation, so nothing is written"
 
 [configure.current]
 source = "c2ac52f51892"
-text = "current value: {value} ({source})"
+text = "Current value: {value} ({source})"
 
 [configure.declined]
 source = "5639d5b1243e"
@@ -10009,11 +10009,11 @@ text = "{spec} = {value} (written in the settings)"
 
 [configure.input_ended]
 source = "0e104a2b8e39"
-text = "the input has ended, so the answers so far are used"
+text = "The input has ended, so the answers so far are used"
 
 [configure.intro]
 source = "bb66b3f444b8"
-text = "writing the settings file ({path}). Each key is shown with its current value, default and meaning. An empty answer keeps the current value"
+text = "Writing the settings file ({path}). Each key is shown with its current value, default and meaning. An empty answer keeps the current value"
 
 [configure.key_shape]
 source = "29dd0c053c2c"
@@ -10041,27 +10041,27 @@ text = "a quoted string"
 
 [configure.meaning.auto_update]
 source = "d723c18c174c"
-text = "in the push flow, true upgrades and commits (without pushing) at the start of a session when there is a new Release, and false only reports it. In the PR flow nothing upgrades automatically and the Release is reported; with true the Organizer brings the upgrade in by a PR, and with false only when told to"
+text = "In the push flow, true upgrades and commits (without pushing) at the start of a session when there is a new Release, and false only reports it. In the PR flow nothing upgrades automatically and the Release is reported; with true the Organizer brings the upgrade in by a PR, and with false only when told to"
 
 [configure.meaning.codex_organizer_flags]
 source = "33c8180718d4"
-text = "arguments added to codex when the Organizer is Codex; if empty, ~/.codex/config.toml applies"
+text = "Arguments added to codex when the Organizer is Codex; if empty, ~/.codex/config.toml applies"
 
 [configure.meaning.codex_worker_flags]
 source = "c70536903a92"
-text = "arguments added to codex when a Worker is Codex; if empty, ~/.codex/config.toml applies"
+text = "Arguments added to codex when a Worker is Codex; if empty, ~/.codex/config.toml applies"
 
 [configure.meaning.language_repository]
 source = "694452b29750"
-text = "the language of the text left in this repository (commit messages, comments of the templates) and of the delivered documents and instructions; ja or en"
+text = "The language of the text left in this repository (commit messages, comments of the templates) and of the delivered documents and instructions; ja or en"
 
 [configure.meaning.max_workers]
 source = "ef575c231e74"
-text = "the upper limit of the number of Workers; harness workers add does not go above it (min_workers or more)"
+text = "The upper limit of the number of Workers; harness workers add does not go above it (min_workers or more)"
 
 [configure.meaning.min_workers]
 source = "81622be5b61a"
-text = "the number of Workers that harness start launches; harness workers remove does not go below it (1 or more and not above max_workers)"
+text = "The number of Workers that harness start launches; harness workers remove does not go below it (1 or more and not above max_workers)"
 
 [configure.meaning.organizer_flags]
 source = "cd0d2c98d9f2"
@@ -10077,7 +10077,7 @@ text = "The arguments that launch a Worker's claude (model, effort, advisor, and
 
 [configure.meaning.workflows]
 source = "a29f3ab70d68"
-text = "with true, sync delivers the CI workflows and doctor checks the items on the GitHub side"
+text = "With true, sync delivers the CI workflows and doctor checks the items on the GitHub side"
 
 [configure.missing_arg]
 source = "af5cdc351193"
@@ -10093,11 +10093,11 @@ text = "{path} does not exist; place the template with harness init before writi
 
 [configure.not_only_the_key]
 source = "99eec6ee8553"
-text = "cannot change only the line of {spec} (it is written by hand in a form such as an inline table, a dotted key under another heading or a quoted key). Nothing is written; fix the settings file by hand"
+text = "Cannot change only the line of {spec} (it is written by hand in a form such as an inline table, a dotted key under another heading or a quoted key). Nothing is written; fix the settings file by hand"
 
 [configure.not_terminal]
 source = "f5746c1eaf2d"
-text = "standard input is not a terminal, so nothing is asked (so that a run by an agent or CI does not wait for an answer). Read one key with harness config get <section>.<key> and write it with harness config set <section>.<key> <value>"
+text = "Standard input is not a terminal, so nothing is asked (so that a run by an agent or CI does not wait for an answer). Read one key with harness config get <section>.<key> and write it with harness config set <section>.<key> <value>"
 
 [configure.not_toml]
 source = "473015912d3e"
@@ -10113,11 +10113,11 @@ text = "{spec} is one of {choices}"
 
 [configure.prompt]
 source = "d8cf111107f1"
-text = "new value (empty keeps the current one): "
+text = "New value (empty keeps the current one): "
 
 [configure.result_not_toml]
 source = "eb92def639e5"
-text = "the result of writing cannot be read as TOML ({why}); fix the settings file by hand"
+text = "The result of writing cannot be read as TOML ({why}); fix the settings file by hand"
 
 [configure.source_default]
 source = "fac217dc4092"
@@ -10133,11 +10133,11 @@ text = "{spec} is a table key, which this subcommand cannot write; edit the sett
 
 [configure.unchanged_default]
 source = "8260eafe10e1"
-text = "no change: {spec} is not written, and this value is the default ({default}), which the comment line of the settings file shows"
+text = "No change: {spec} is not written, and this value is the default ({default}), which the comment line of the settings file shows"
 
 [configure.unchanged_written]
 source = "269ec744558d"
-text = "no change: {spec} is already written with this value"
+text = "No change: {spec} is already written with this value"
 
 [configure.unknown_arg]
 source = "4c4ef9877af5"
@@ -10145,7 +10145,7 @@ text = "unknown argument: {arg} (usage: harness config --help)"
 
 [configure.unknown_key]
 source = "757dcde20cdc"
-text = "unknown key: {spec}. The keys that can be written are the comment lines of the settings file (.config/agent-harness.toml)"
+text = "Unknown key: {spec}. The keys that can be written are the comment lines of the settings file (.config/agent-harness.toml)"
 
 [configure.unknown_key_near]
 source = "c46499129297"
@@ -10153,7 +10153,7 @@ text = "Unknown key: {spec}. Did you mean: {near}"
 
 [configure.unreadable_line]
 source = "ff3631cb6e97"
-text = "cannot read the value on line {line}; fix the settings file by hand"
+text = "Cannot read the value on line {line}; fix the settings file by hand"
 
 [configure.wrote]
 source = "a6208bb46dc7"
@@ -10165,11 +10165,11 @@ text = "write the settings file (.config/agent-harness.toml). On a terminal, the
 
 [configure.meaning.web_port]
 source = "40037bbc5fa9"
-text = "the port ttyd uses for harness start --web (1 to 65535; use a different number to run it beside another repository)"
+text = "The port ttyd uses for harness start --web (1 to 65535; use a different number to run it beside another repository)"
 
 [configure.meaning.worker_on_close]
 source = "099220b9fbcc"
-text = "what harness restart --worker <number> --closed, run after the Organizer closes an Issue, does to the pane of the Worker that had it. auto restarts it when the version of its CLI is old and sends /clear otherwise; clear always sends /clear, restart always restarts, and none does nothing"
+text = "What harness restart --worker <number> --closed, run after the Organizer closes an Issue, does to the pane of the Worker that had it. auto restarts it when the version of its CLI is old and sends /clear otherwise; clear always sends /clear, restart always restarts, and none does nothing"
 
 [cli.command.stop]
 source = "21470d92980a"
