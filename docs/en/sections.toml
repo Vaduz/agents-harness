@@ -986,8 +986,8 @@ en_hash = "ffb50e4b7957"
 file = "docs/doctor.md"
 ja = "t06-文書の記法"
 en = "t06-notation-of-the-documents"
-ja_hash = "d66c0c33ba0a"
-en_hash = "7844e96981a9"
+ja_hash = "9a22afb6fb58"
+en_hash = "b62e265608f3"
 
 [[section]]
 file = "docs/doctor.md"

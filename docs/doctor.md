@@ -189,7 +189,7 @@
   - 追跡している `.md` から除外の表に書いたものを除いて 1 つも残らなければ skipped。`git ls-files` が失敗して一覧が空になったときも同じ。
   - 配布したファイルはこの判定では除かない。配布したファイルだけが残るときはチェッカーを実行し、対象が 0 件で pass になる。
   - コマンド `git ls-files` がタイムアウトしたときは、`.md` が無いとは言えないので skipped にせず、チェッカーも実行しない。動作は確認しないになり、項目は implemented。
-- 次にすること: `harness markup` を実行して記法を直すことと、直さないファイルを `[docs.markup_exempt]` に書く行を出力する。
+- 次にすること: `harness markup` を実行して記法を直すことと、直さないファイルを `[docs.markup_exempt]` に書く行を出力する。指摘のあるファイルがディレクトリの中にあるときは、`[docs.markup_exempt_dirs]` にディレクトリを書く行も出力する。
 - ソース: `crates/agents-harness/src/agents/doctor/t/t06.rs`
 
 ### T07 文書の定期精査（指摘があっても失敗にしない）
