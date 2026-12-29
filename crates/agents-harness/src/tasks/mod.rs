@@ -31,8 +31,8 @@ pub fn description() -> String {
 - brief（Worker）: この clone の担当の、割り当てと直近の差し戻しのメッセージを表示する。新しいセッションや、圧縮・再開の後に使う。
 
 Organizer と Worker の区別:
-- コマンドを実行した clone で決まる。同じリポジトリの隣の clone の名前に番号を付けた名前の clone は Worker の clone、それ以外は Organizer の clone。番号の条件は、下の文書にある。
-- AGENT_ROLE と tmux の配置は使わない。
+- コマンドを実行した clone で決まる。同じリポジトリの隣の clone の名前に番号を付けた名前の clone は Worker の clone、それ以外は Organizer の clone。番号は、その隣の clone の設定で 1 以上 [launch] max_workers + 1 以下（Worker の番号は 2 から割り当てる）か、その clone の tmux の配置に書いた番号。隣の clone 自身が Worker の clone なら当たらない。
+- AGENT_ROLE と、tmux のどのペインで実行したかは使わない。
 
 チェックすること:
 - 終わっていない担当を持つ clone への割り当てと、別の clone が持つ Issue の割り当ては止める。
@@ -65,7 +65,7 @@ Issue は番号（先頭の # は付けてもよい）か、GitHub を使わな�
     1  止めた
     2  引数の誤り
 
-詳しくは {ref:src/agents_harness/docs/multi-agent.md#organizer-と-worker} を参照。"
+詳しくは {ref:src/agents_harness/docs/multi-agent.md#割り当てと報告} を参照。"
     )
 }
 

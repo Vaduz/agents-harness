@@ -69,8 +69,8 @@ en_hash = "929453e2bfe2"
 file = "README.ja.md"
 ja = "複数のエージェントに作業を分担させる"
 en = "share-work-among-several-agents"
-ja_hash = "8d77e12cdc4d"
-en_hash = "943b98eb6d73"
+ja_hash = "b4c2a068485f"
+en_hash = "5e3995a43b72"
 
 [[section]]
 file = "README.ja.md"
@@ -300,8 +300,8 @@ en_hash = "5ba780872873"
 file = "docs/dashboard.md"
 ja = "止め方"
 en = "how-to-stop-it"
-ja_hash = "377f4a38a158"
-en_hash = "d4fc980e4c1a"
+ja_hash = "f73e84ebc7e9"
+en_hash = "a3ec42c8787b"
 
 [[section]]
 file = "docs/dashboard.md"

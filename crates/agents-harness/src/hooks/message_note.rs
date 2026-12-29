@@ -4,7 +4,7 @@
 //!
 //! The role text is a fixed text, so it can only say "the language set in the config (the default is English)"; the concrete value of `[language] message` of this repository is told here. The
 //! sentence is given at the start of the session and again after a compaction and after `/clear`, because the summary that replaces the conversation keeps the host's own instruction and drops what was told at the start, and a new conversation after `/clear` has only the host's own instruction.
-//! A session without a role (one started by hand) writes no such messages by the rule and is not told. Codex has no SessionStart wiring, so it reads the same rule in the document of the flow of messages.
+//! A session without a role (one started by hand) writes no such messages by the rule and is not told. Codex has no SessionStart wiring, so it reads the same rule in src/agents_harness/docs/multi-agent.md#メッセージの内容と宛先.
 
 use std::env;
 use std::path::Path;

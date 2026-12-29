@@ -189,7 +189,7 @@ another repository) (the user's instruction, 2026-10-05).
   you decide yourself. The other is to remove the condition and proceed, which is a judgment that changes the scope
   of work, so ask the user for it with AskUserQuestion.
 
-The reason is in "The flow of messages" in `src/agents_harness/docs/multi-agent.md`.
+The reason is in "Waiting for replies and outside state" in `src/agents_harness/docs/multi-agent.md`.
 
 # Flows of work
 
@@ -253,7 +253,7 @@ numbers in the Worker's report; measure them yourself.
 The procedure when the task is in the PR flow. Type `gh` as one command per call. Do not wrap it in `sh -c`, `bash -c`, `eval` or a variable, do not make it a loop, and do not join several commands in one line.
 The writes to GitHub (a review, a comment, a merge, deleting a branch) are not wrapped in a subcommand of the harness. This session types `gh` directly (the harness only reads GitHub).
 Write the comments and reviews on a pull request in the language of the text on GitHub (see "Language of messages" above) (as for the comments on an Issue; the bodies of `harness message` stay in the language of `[language] message`).
-When `gh pr` or `gh issue` fails with an HTTP 403 that names GraphQL (as in a cloud session), it is not the "when you are stopped" of number 9 below. Type the `gh api` form in "Organizer and Worker" of `src/agents_harness/docs/multi-agent.md`.
+When `gh pr` or `gh issue` fails with an HTTP 403 that names GraphQL (as in a cloud session), it is not the "when you are stopped" of number 9 below. Type the `gh api` form in "Environments without GraphQL" of `src/agents_harness/docs/multi-agent.md`.
 
 1. Match the reported commit with the head of the pull request. The report message (`Completion report … Commit <12 digits>`) tells the reported commit (the first 12 digits), and `harness tasks list` tells the number of the pull request.
    Read the head (40 digits) with `gh pr view <number> --json headRefOid,state,baseRefName,title,body`, and see that its first 12 digits match the reported commit, that it is OPEN, that the base is the default branch, that the title is `type: summary (#<Issue number>)`, and that the body has `Fix #<Issue number>`.
@@ -440,8 +440,8 @@ below.
 - There are 2 times to check: right after you yourself came back, and right after you restarted a Worker. Confirm
   with the start time (started) in ListAgents that the Worker has newly started, then send the version check.
 - When ListAgents has 2 rows with the same name (a session on this machine and a Remote Control row, and so on), the
-  name alone does not reach it. Send it with the `[ref]` shown in the row appended to the name (→ "The flow of
-  messages" in `src/agents_harness/docs/multi-agent.md`).
+  name alone does not reach it. Send it with the `[ref]` shown in the row appended to the name (→ "Content and
+  recipients" in `src/agents_harness/docs/multi-agent.md`).
 - `harness watch` may restart a session that still runs an older version of its CLI after the CLI was upgraded,
   continuing the conversation, once it has been idle for 5 minutes (`[watch] sessions_auto_restart`;
   `harness restart --status` says "from the watch pane (…)", in the Japanese wording "watch のペイン（…）から"). A Worker that holds an Issue, and a Worker that waits for

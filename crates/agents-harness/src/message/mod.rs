@@ -1,5 +1,5 @@
 //! `harness message`: messages between agent sessions, Claude and Codex in either direction
-//! (→ docs/decisions/message.md#claude-と-codex-のメッセージは-harness-が中継し通知の-1-行だけをペインへ打つ, src/agents_harness/docs/multi-agent.md#メッセージの流れ).
+//! (→ docs/decisions/message.md#claude-と-codex-のメッセージは-harness-が中継し通知の-1-行だけをペインへ打つ, src/agents_harness/docs/multi-agent.md#codex-とのメッセージ).
 //!
 //! `send` writes a message to a store shared by the clones of the machine and types one fixed line into the target's pane when the target is idle; the target reads the body with `read`, so the body
 //! is never typed and never taken for something the user wrote. `list` shows what the reader sent and received. The work is split as `watch` is: `core` is the pure part, `io` touches the machine,
@@ -68,7 +68,7 @@ Codex の sandbox の中:
     1  止めた
     2  引数の誤り
 
-詳しくは {ref:src/agents_harness/docs/multi-agent.md#メッセージの流れ} を参照。"
+詳しくは {ref:src/agents_harness/docs/multi-agent.md#codex-とのメッセージ} を参照。"
     )
 }
 

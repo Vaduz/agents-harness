@@ -2,7 +2,7 @@
 
 Worker の担当（どの clone がどの Issue を持ち、今どの段階か）を機械が記録する入口 `harness tasks`（assign・reject・accept・withdraw・report・list・brief）と、watch の表示と知らせに関する決定を置く。置き場と 1 件の形は
 [docs/development.md / 決定の記録の保存先と 1 件の形式](../development.md#決定の記録の保存先と-1-件の形式)にあり、現在の形の説明は
-[src/agents_harness/docs/multi-agent.md / Organizer と Worker](../../src/agents_harness/docs/multi-agent.md#organizer-と-worker)にある。
+[src/agents_harness/docs/multi-agent.md / 割り当てと報告](../../src/agents_harness/docs/multi-agent.md#割り当てと報告)にある。
 
 # Worker の担当は clone ごとの追記だけの記録から読み、機械で見る
 
@@ -174,6 +174,7 @@ Worker の担当（どの clone がどの Issue を持ち、今どの段階か�
   - PR を読む: Worker と Organizer は `gh pr view` で、`report`・`accept`・`reject` は `gh api` で読む。止められたら、その動詞が理由を言って止まる。
   - コードは許可の規則に依存しない。許可の規則と置き場（各 clone の `.claude/settings.local.json`・`[launch]` の flags の `--allowedTools`・配線の `permissions.allow` のどれか）は、ユーザの決定で、この変更は規則をどこにも足さない。
 - 却下した案:
+  - worktree で分ける形: worktree は `.git` と ref を共有し、1 つの branch を 2 か所で checkout できないので、push の形で全員が既定のブランチで作業する形と合わない。担当の記録・止める側の判定・`tmp/` と `log/` は clone を単位にしている。
   - approve に頼る流れ: 同じ gh のログインで自分の PR を approve できる見込みが無い（測っていない）。担当の状態は `harness tasks` の記録に持つ。
   - `gh pr merge` や `gh pr review` を下位コマンドに包む案: コマンドが分類器とユーザから見えなくなり、拒否を迂回することになる。ハーネスは GitHub を読むだけにし、書き込みは役割が見える形で打つ。
   - 既定のブランチへの追従を rebase と force push で行う案: force push の規則は変えない（変えるにはユーザの決定が要る）。merge なら普通の push で済み、squash が merge commit を落とす。
@@ -312,7 +313,7 @@ Worker の担当（どの clone がどの Issue を持ち、今どの段階か�
   - ホスト・owner・名前は `origin` の URL から読み、ホストは `--hostname` で渡す。渡さないと、`gh api` は `origin` のホストでなく `gh` の既定のホストに問う。
   - branch の PR は `pulls?head=<owner>:<branch>&state=all` で引く。owner は `origin` のもの（Worker が push した先）。owner を付けないと、GitHub は絞らずに全部の PR を返す（同じ日に確認した）。
   - REST の状態は `open` と `closed` だけなので、`merged_at` を持つ `closed` を MERGED と読む。空の本文は null で返るので、空の文と読む。
-  - 役割が打つ `gh pr`・`gh issue` は今までどおり役割文に書き、GraphQL を断られる環境で代わりに打つ `gh api` の形は、[src/agents_harness/docs/multi-agent.md / Organizer と Worker](../../src/agents_harness/docs/multi-agent.md#organizer-と-worker) に 1 か所だけ置いて、2 つの役割文から指す。
+  - 役割が打つ `gh pr`・`gh issue` は今までどおり役割文に書き、GraphQL を断られる環境で代わりに打つ `gh api` の形は、[src/agents_harness/docs/multi-agent.md / GraphQL を使えない環境](../../src/agents_harness/docs/multi-agent.md#graphql-を使えない環境) に 1 か所だけ置いて、2 つの役割文から指す。
 - 理由と却下した案:
   - `gh pr` が落ちたときだけ REST に替える案: 読み方が 2 つになり、クラウドの外では REST の側が 1 度も動かないまま残る。REST だけで、要る値が全部読める。
   - `gh auth status` を残し、落ちたときだけリポジトリを読む案: `gh auth status` は、このリポジトリに関係の無いホストやアカウントの失敗でも 1 で終わる。知りたいのは、このリポジトリを読めるかで、1 回の問い合わせで済む。
