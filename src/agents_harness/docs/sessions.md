@@ -1,8 +1,7 @@
 # セッションの起動と管理
 
 この文書のコマンドは `harness <下位コマンド>` の形で書く。ハーネスのリポジトリでは、bootstrap をパスで呼ぶ形
-（[同梱物の置き場 / エージェントの道具は .agents/ に閉じる](./layout.md#エージェントの道具は-agents-に閉じる)の例の
-3 つ目）と読み替える。
+（agents-harness の docs/development.md の「このリポジトリでのサブコマンドの実行」）と読み替える。
 
 # セッションの起動
 
@@ -90,7 +89,7 @@ crates/agents-harness/src/hooks/session_title.rs）が付け、役割は配置�
 # tmux の配置
 
 - tmux の配置は `.agents/harness/tmuxp.yaml`。ハーネスの持ち物で、バージョンアップのたびに新しい中身になる（→
-  [ハーネスの持ち物と派生リポジトリの持ち物](./layout.md#ハーネスの持ち物と派生リポジトリの持ち物)）。編集しない。ハーネスの
+  [配布するファイル](./layout.md#配布するファイル)）。編集しない。ハーネスの
   リポジトリでは package の中の配置を直接読む。ディレクトリ名は書かず、起動係が環境変数で渡す。Organizer と dashboard の
   window だけを書き、起動係は `tmuxp load -d` で配置を組み、`min_workers` の数の Worker を `harness workers add` と同じ部品で開いてから
   attach する（`-d` を付けて打ったときは attach しない）。同名のセッションが既に在るときは何も足さず、今までどおり tmuxp に渡す。

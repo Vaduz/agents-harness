@@ -50,7 +50,7 @@ pub fn description() -> String {
     1  違う行がある。またはファイルが壊れている（TOML として読めない・表の形の誤り・プレースホルダの誤り）
     2  引数がある
 
-詳しくは {ref:src/agents_harness/docs/hooks.md#guard-の判定表を回す} を参照。"
+詳しくは {ref:src/agents_harness/docs/hooks.md#固有のテーブルテスト} を参照。"
     )
 }
 

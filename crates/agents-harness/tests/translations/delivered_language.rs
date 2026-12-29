@@ -17,8 +17,8 @@ const RECORD: &str = ".agents/harness/harness-pin.toml";
 const HOOKS: &str = ".agents/harness/docs/hooks.md";
 const RULES: &str = ".agents/harness/docs/agent-rules.md";
 const BOOTSTRAP: &str = ".agents/harness/bin/bootstrap";
-const HOOKS_EN_SLUG: &str = "hooks-are-divided-into-the-blocking-side-and-the-non-blocking-side";
-const HOOKS_JA_SLUG: &str = "hook-は止める側と止めない側に分ける";
+const HOOKS_EN_SLUG: &str = "blocking-and-advisory-hooks";
+const HOOKS_JA_SLUG: &str = "止めるフックと止めないフック";
 const RULES_EN_SLUG: &str = "agent-operating-principles";
 
 /// A clone that has only been through git init (`<scratch>/tree`). If `language` is given, it writes `[language]
@@ -288,7 +288,7 @@ fn changing_the_setting_needs_a_sync() {
         "{c33}"
     );
     assert_eq!(tree.sync(&[]).status.code(), Some(0));
-    assert!(tree.read(HOOKS).starts_with("# hook は止める側と止めない側に分ける\n"));
+    assert!(tree.read(HOOKS).starts_with("# 止めるフックと止めないフック\n"));
     assert!(tree.read(RECORD).contains("\nlanguage = \"ja\"\n"));
     assert_eq!(tree.sync(&["--check"]).status.code(), Some(0));
     let c33 = row(&tree.doctor(), "C33").clone();

@@ -1221,7 +1221,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //     1  a row differs, or the file is broken (not TOML, wrong shape of a table, wrong placeholder)
         //     2  an argument was given
         //
-        // Details: src/agents_harness/docs/hooks.md#guard-の判定表を回す.
+        // Details: src/agents_harness/docs/hooks.md#固有のテーブルテスト.
         "guard-cases" => Some((agents::guard_cases::description, agents::guard_cases::main)),
         // harness sync -h
         // sync — makes the harness files and hook settings match the pinned version
@@ -1630,7 +1630,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //     0  shown (also when there is no tmp/)
         //     2  a mistake in the arguments
         //
-        // For details, see src/agents_harness/docs/agent-rules.md#他のセッションの作業ディレクトリを踏まない.
+        // For details, see src/agents_harness/docs/agent-rules.md#他のセッションの作業ディレクトリを使わない.
         "tmp-owners" => Some((skill::tmp_owners::description, skill::tmp_owners::main)),
         // harness tmp-clean -h
         // tmp-clean — deletes the leftover working directories of a Worker clone whose task is over
@@ -2093,7 +2093,7 @@ fn hook_usage() -> String {
 フックの名前:
 {names}
 
-フックは、ホストのフックの設定が呼ぶ。操作を止めるのは guard だけで、ほかは知らせを返す。詳しくは {ref:src/agents_harness/docs/hooks.md#止める権限は-1-か所に閉じる} を参照。",
+フックは、ホストのフックの設定が呼ぶ。操作を止めるのは guard だけで、ほかは知らせを返す。詳しくは {ref:src/agents_harness/docs/hooks.md#操作を止めるフックは-pretooluse-の-guard-だけ} を参照。",
         names = names.join("\n")
     )
 }

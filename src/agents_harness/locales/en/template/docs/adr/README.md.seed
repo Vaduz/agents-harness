@@ -6,7 +6,7 @@ assigned is never reused (when a decision is rejected or replaced, write that in
 
 The list is placed at the end of this section, one line per ADR. Only what this repository decided by itself goes
 here. The forms that the harness brought in and their reasons are in the topic documents under
-[.agents/harness/docs/](../../.agents/harness/docs/layout.md#contents-of-each-location), and are not kept as
+[.agents/harness/docs/](../../.agents/harness/docs/layout.md#files-the-harness-manages-and-files-you-manage), and are not kept as
 decision records.
 
 Do not choose the next number yourself; take it with the following command. If you choose it by looking at the

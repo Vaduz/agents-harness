@@ -1,5 +1,5 @@
 //! Mechanically blocks, at PreToolUse, the forms that led to accidents in the past (→
-//! src/agents_harness/docs/hooks.md#止める権限は-1-か所に閉じる).
+//! src/agents_harness/docs/hooks.md#操作を止めるフックは-pretooluse-の-guard-だけ).
 //!
 //! It is called as a PreToolUse hook and reads tool_name and tool_input from the JSON on stdin. For Bash it looks at
 //! tool_input.command, for the file editing tools (Write / Edit / MultiEdit / NotebookEdit) it looks at the path of
@@ -74,7 +74,7 @@ const FILE_TOOLS: &[&str] = &["Write", "Edit", "MultiEdit", "NotebookEdit"];
 /// (→ `crates/agents-harness/src/hooks/guard/protected.rs`).
 const PROTECTED: &[&dyn protected::Protected] = &[&memory::AgentMemory, &mise_pin::VersionPin];
 
-/// The only override (→ src/agents_harness/docs/hooks.md#唯一の抜け道). Only the decisions placed after `if override`
+/// The only override (→ src/agents_harness/docs/hooks.md#agent_guard_ok1-で外せる規則). Only the decisions placed after `if override`
 /// in `evaluate_command()` are exempted.
 const OVERRIDE_TOKEN: &str = "AGENT_GUARD_OK=1"; // harness:allow-key named-value: the documented override word of the guard, not a key
 
