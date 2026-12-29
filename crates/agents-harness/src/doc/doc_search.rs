@@ -33,31 +33,31 @@ const DEFAULT_LIMIT: usize = 10;
 pub fn description() -> String {
     msg!(
         "doc_search.help",
-        "追跡している文書の節のうち、問い合わせの語を持つものを、良い順に出す。過去の決定や規則を、言い回しを知らずに探すときに使う。
+        "追跡している文書の節のうち、クエリの語を含むものを、順位の高い順に出力する。過去の決定や規則を、言い回しを知らずに検索するときに使う。
 
-    harness doc-search <語>...                      対象の全部から探す
-    harness doc-search --path docs/decisions <語>... そのファイルかディレクトリの節だけを出す（複数回指定できる）
-    harness doc-search --limit 3 <語>...            出す件数（既定は 10）
-    harness doc-search --json <語>...               機械可読な形
-    harness doc-search -- <語>...                   `-` で始まる語を探す（`--` より後ろは全部が語）
+    harness doc-search <語>...                      対象の全部から検索する
+    harness doc-search --path docs/decisions <語>... そのファイルかディレクトリの節だけを出力する（複数回指定できる）
+    harness doc-search --limit 3 <語>...            出力する件数（既定は 10）
+    harness doc-search --json <語>...               結果を JSON で出力する
+    harness doc-search -- <語>...                   `-` で始まる語を検索する（`--` より後ろは全部が語）
 
-対象は、このリポジトリの追跡している .md の全部（作業ツリーの中身を読む。symlink は除く）。設定 `[docs] search_exclude`
-の接頭辞で始まるものは除く（既定は tmp/）。届けた文書と ADR も、追跡していれば入る。
+検索するもの:
+- 対象は、追跡している .md の全部（ワーキングツリーの内容を読む。symlink は除く）。配布した文書と ADR も、追跡していれば含む。
+- 設定の `[docs] search_exclude` の接頭辞で始まるものは除く（既定は tmp/）。
+- 節は、見出し（深さは問わない）から次の見出しの前まで。
+- 語は、英字・数字と `_` の連続を 1 語とし、小文字にする（ラテン文字やキリル文字のように、語の間を空白で区切る文字）。そのほかの文字（かな・漢字・ハングル・タイ文字などと記号）は、隣り合う 2 文字ずつにする。かな・漢字などは 1 文字では検索できない。
+- 順位は BM25 で決める。`--path` を付けても、統計は対象の全部から取る。
+- インデックスは作って保存しない。実行のたびに読む。文書の本文はマシンの外へ送らない。
+- 設定 `[docs] search_tokenizer = \"sudachi\"` の clone では、2 文字ずつの代わりに、Sudachi の形態素解析で内容語に分ける。辞書は doc-search では取得せず、`harness install` とセッション開始時のフックがインストールする。辞書が無いか読めなければ、その旨を標準エラー出力に出して、2 文字ずつで検索する。
 
-単位は、見出し（深さは問わない）から次の見出しの前まで。出力は 1 件につき `パス:開始行-終了行  見出し` と、問い合わせの語が
-最も多い 1 行で、本文は出さない。続きは、そのパスの行の範囲を読む。`--json` は path・start・end・heading・line の配列。
+出力:
+- 1 件につき `パス:開始行-終了行  見出し` と、クエリの語が最も多い 1 行。本文は出力しないので、続きは出力された行の範囲を読む。
+- --json は、path・start・end・heading・line の配列。
 
-語は、語の間を空白で区切る文字（ラテン文字・ギリシア文字・キリル文字など）の英字・数字と `_` の連続を 1 語（小文字にする）、
-そのほかの文字（かな・漢字・ハングル・タイ文字などと記号）の連続を隣り合う 2 文字ずつにする。かな・漢字などは 1 文字だけでは
-探せない。順位は BM25 で、`--path` を付けても統計は対象の全部から取る。
-索引は持たず、実行のたびに作る。文書の本文はマシンの外へ送らない。
-
-設定 `[docs] search_tokenizer = \"sudachi\"` の clone では、2 文字ずつの代わりに、Sudachi の形態素解析で内容語に分ける。辞書は
-doc-search は取得しない（`harness install` と、セッションの開始時の hook が入れる）。辞書が無いか読めないときは、標準エラー出力に
-1 行出して、上の分け方で探す。
-
-終了コードは 0（探した。該当が無いときも）・1（追跡ファイルを一覧できない・`--path` の下に対象の文書が無い）・
-2（使い方の誤り）。"
+終了コード:
+    0  検索した（該当が無いときも）
+    1  追跡ファイルを一覧できないか、`--path` の下に対象の文書が無い
+    2  使い方の誤り"
     )
 }
 
@@ -91,7 +91,7 @@ fn read_arguments(args: &[String]) -> Result<Asked, String> {
                 asked.limit = value.parse().ok().filter(|&limit| limit > 0).ok_or_else(|| {
                     msg!(
                         "doc_search.bad_limit",
-                        "--limit は 1 以上の整数を渡す: {value}",
+                        "--limit には 1 以上の整数を指定する: {value}",
                         value = value
                     )
                 })?;
@@ -109,7 +109,7 @@ fn query_terms(query: &str, splitter: &Splitter) -> Result<BTreeSet<String>, Str
     if terms.is_empty() {
         return Err(msg!(
             "doc_search.no_query",
-            "探せる語が無い（かな・漢字などは 1 文字だけでは探せない。Sudachi では助詞だけでも探せない）。使い方: harness doc-search -h"
+            "検索できる語が無い（かな・漢字などは 1 文字では検索できない。Sudachi では助詞だけでも検索できない）。使い方: harness doc-search -h"
         ));
     }
     Ok(terms)
@@ -265,7 +265,7 @@ fn tracked(root: &Path) -> Result<Vec<String>, String> {
                     "{}",
                     msg!(
                         "doc_search.unreadable",
-                        "UTF-8 でない名前 {count} 件は見ない",
+                        "名前が UTF-8 でないファイル {count} 件は対象にしない",
                         count = unreadable.len()
                     )
                 );

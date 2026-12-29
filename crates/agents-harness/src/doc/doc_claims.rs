@@ -26,38 +26,26 @@ use crate::pytext;
 pub fn description() -> String {
     msg!(
         "claims.help",
-        "文書の識別子と数えられる主張を洗い出す定期精査（→ {ref:src/agents_harness/docs/documentation.md#定期精査のうち-commit-を止めるのは識別子だけ}）。
+        "文書にある、ソースに無い識別子と数えられる主張を一覧にし、宣言の無い識別子があれば終了コード 1 で終わる。
 
-    harness claims            識別子の側は commit を止める
-    harness claims <doc>.md   その .md だけを見る
-    harness claims --no-gate  一覧を出すだけ
-    harness claims --json     機械可読（常に exit 0）
+    harness claims            追跡している .md をチェックする
+    harness claims <doc>.md   指定した .md だけをチェックする
+    harness claims --no-gate  一覧を出力するだけで、失敗にしない
+    harness claims --json     一覧を JSON で出力する（常に終了コード 0）
 
-**出す 2 つは性質が違うので、commit を止めるのは 1 つ目だけ。**
+一覧にするもの:
+- ソースに無い識別子。バッククォートで書いた語のうち、ソースに 1 回も出てこないもの（改名か廃止で残った名前）。ソースとするファイルの拡張子は `[docs] identifier_source_extensions`。別の製品の名前や OS の定数のように残してよい語は、`[docs.identifier_placeholders]` に理由を書いて宣言する。理由が空なら宣言と見なさない。
+- 数えられる主張。「3 表」「5 フェーズ」のように数を含む行と、その位置。数えるのは読む人で、コマンドは数を比較しない。単位の語は `[docs] count_units` で、空なら出力しない。
 
-- 識別子の側は commit を止める。理由つきの宣言（`[docs.identifier_placeholders]`）に無いものが 1 つでも
-  出たら exit 1。雑音は有限で、全部に理由が付く（別プロダクトの名前・POSIX の定数・例示の
-  関数名）。理由が書けないものが出たら、それは本物の残骸。
-- 数えられる主張の側は commit を止めない。N の出所が主張ごとに違って機械照合できないので、件数では
-  落とさない（→ {ref:src/agents_harness/docs/documentation.md#定期精査のうち-commit-を止めるのは識別子だけ}）。
+ファイルを指定しないときは、`[docs.exempt]` と `[docs.claims_exempt]` の系統で外したファイルと、ハーネスが配ったファイルをチェックしない。ファイルパスの参照先は `harness docs` がチェックする。
+[docs] enabled = false なら何もチェックしない。
 
-止める形が**既定**で、降りるほうを明示する（`--no-gate`）。フラグを足し忘れて黙って通る形を作らない。
-`--json` には機械の読み手（点検・判定表）が居るので常に exit 0 で、止めないことを stderr に出す。
+終了コード:
+    0  宣言の無い識別子が無い、または --no-gate か --json
+    1  宣言の無い識別子がある
+    2  知らないフラグ
 
-出すものは 2 つ。
-
-1. ソースに存在しない識別子。バッククォートの中のトークンのうち、ソース全体に 1 度も
-   出てこないもの（改名・廃止の残骸）。照合に使うソースの拡張子は
-   `[docs] identifier_source_extensions`。無視してよい項目が出る前提の道具で、
-   別プロダクトの名前・POSIX の定数・例示の関数名は毎回出続ける。
-2. 数えられる主張。「3 表」「5 フェーズ」のような、数を伴う主張を出現位置つきで並べる。
-   **機械照合はしない**。N の出所が主張ごとに違うので、誤検出が利得を上回る。
-   人が数え直すための入口として出す。単位の語は `[docs] count_units` で、空なら出さない。
-
-ファイルパスの参照切れは参照の実在の検査（`harness docs`）の①が見るので、ここでは扱わない。
-対象の文書は 4 本が共有する集合（追跡済みの .md − `[docs.exempt]` 系）から、さらにこの道具
-だけの除外（`[docs.claims_exempt]` 系）を引いたもの。一覧を別に持たない（輸出元はここで 3 つ
-だけを列挙していたため、領域別の文書の残骸を 1 度も見ていなかった）。"
+詳しくは {ref:src/agents_harness/docs/documentation.md#定期精査のうち-commit-を止めるのは識別子だけ} を参照。"
     )
 }
 

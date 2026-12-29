@@ -1114,28 +1114,28 @@ source = "a8bf7b5b58c3"
 text = "check the documents for old terms (--staged for only the .md files being committed)"
 
 [cli.command.claims]
-source = "46fcdae2ce51"
-text = "leftover identifiers and the list of countable claims"
+source = "c43d1b1ca6aa"
+text = "lists identifiers that are not in the source, and countable claims"
 
 [cli.command.drift]
-source = "e56db2e80314"
-text = "co-change drift between a section and the code it refers to"
+source = "75f7a6dfc311"
+text = "orders sections by how often only the code they refer to changed"
 
 [cli.command.doc_search]
-source = "d02b0a7aaf71"
+source = "ffd53595151a"
 text = "searches the sections of the documents for the terms of a query"
 
 [cli.command.adr_next]
-source = "00c96321f19e"
-text = "takes the next ADR number"
+source = "badd8d103abd"
+text = "reserves the next ADR number"
 
 [cli.command.link_inventory]
-source = "0cedff9e89ad"
-text = "the ledger of links between documents (used by the doc-link-audit skill)"
+source = "7cb16ea5285b"
+text = "makes the list of links between documents (used by the doc-link-audit skill)"
 
 [cli.command.link_sweep]
-source = "912d5c9b711a"
-text = "sweeps the forms in the ledger that can be judged by machine (used by the doc-link-audit skill)"
+source = "7484658c2969"
+text = "prints the forms in the link list that a command can judge (used by the doc-link-audit skill)"
 
 [cli.command.start]
 source = "158c82555ba1"
@@ -3141,11 +3141,11 @@ source = "0f4730287c47"
 text = "cannot write the reservation ({dir}): {err}"
 
 [adr_next.no_free]
-source = "26ac30e0bff9"
-text = "no free number found (the reservations are full)"
+source = "a09859b00d18"
+text = "no free number (the reservations are full)"
 
 [adr_next.reserve_dir]
-source = "4cc4d3dd3d05"
+source = "7bdf6af94764"
 text = "reservation directory: {dir}"
 
 [adr_next.none]
@@ -3173,7 +3173,7 @@ source = "a40e841c7c16"
 text = "the value of --release is not an integer: {value} (for example: --release 0005)"
 
 [adr_next.released]
-source = "2e6743e212a9"
+source = "3247f55f9817"
 text = "released: {name}"
 
 [adr_next.not_reserved]
@@ -3181,12 +3181,12 @@ source = "7d5683920a63"
 text = "not reserved: {name}"
 
 [adr_next.cannot_release]
-source = "2ba84ebf8d11"
+source = "3cb926f0a983"
 text = "cannot release: {err}"
 
 [adr_next.bad_slug]
-source = "ee907dc963b5"
-text = "write the slug in kebab-case (lowercase letters, digits, and hyphens): {slug}"
+source = "8dca24e1a78e"
+text = "give the slug in kebab-case (lowercase letters, digits and hyphens): {slug}"
 
 [adr_next.reserved_note]
 source = "f2ea362fbdd0"
@@ -3478,48 +3478,48 @@ one = ", {count} file with a non-UTF-8 name not checked"
 other = ", {count} files with non-UTF-8 names not checked"
 
 [claims.disabled]
-source = "c48b16f3a522"
-text = "[docs] enabled = false, so the periodic review is not run"
+source = "c05ba08d199c"
+text = "[docs] enabled = false, so nothing is checked"
 
 [claims.json_note]
-source = "04984f8d0979"
-text = "--json only prints the list and does not block the commit (run without flags to fail on identifiers)"
+source = "09dd912a05f4"
+text = "--json only prints the list and does not fail (run without options to fail on identifiers)"
 
 [claims.headline]
 source = "e4b43d93ebc7"
 text = "{docs} docs, {tokens} identifier tokens, {declared} declared ({hits} hits), {mode}{delivered}{unreadable}"
 
 [claims.gate]
-source = "6d31843ba757"
-text = "run as a blocking check"
+source = "12b72d5e2288"
+text = "an undeclared identifier is an error"
 
 [claims.no_gate]
-source = "45f901971222"
-text = "not blocking (--no-gate)"
+source = "e334e7a144e9"
+text = "not failing (--no-gate)"
 
 [claims.missing_head]
-source = "8f27e86707aa"
-text = "# identifiers that do not exist in the source: {count} (those declared with a reason in `[docs.identifier_placeholders]` are not shown)"
+source = "317f5bf16ff2"
+text = "# identifiers that are not in the source: {count} (those declared with a reason in `[docs.identifier_placeholders]` are not shown)"
 
 [claims.claims_head]
-source = "f34a4e49bd28"
-text = "# countable claims: {count} (not checked by machine; shown as an entry point for recounting)"
+source = "2880d2048ed1"
+text = "# countable claims: {count} (the numbers are not compared; recount them by reading)"
 
 [claims.no_units]
-source = "97ea32ec35ab"
-text = "# countable claims: not shown because [docs] count_units is empty"
+source = "cdd3f1772f4b"
+text = "# countable claims: not printed because [docs] count_units is empty"
 
 [claims.fix]
-source = "4ef563b47597"
-one = "{count} identifier is not declared. If it is a leftover of a rename or removal, fix the documents; if it can be explained, add it to [docs.identifier_placeholders] in .config/agent-harness.toml with a reason (an empty reason is not treated as a declaration)"
-other = "{count} identifiers are not declared. If they are leftovers of a rename or removal, fix the documents; if they can be explained, add them to [docs.identifier_placeholders] in .config/agent-harness.toml with a reason (an empty reason is not treated as a declaration)"
+source = "4e61775f496c"
+one = "{count} identifier is not declared. If it is a name left over from a rename or removal, fix the documents; if there is a reason to keep it, add it with the reason to [docs.identifier_placeholders] in .config/agent-harness.toml (an empty reason is not a declaration)"
+other = "{count} identifiers are not declared. If they are names left over from a rename or removal, fix the documents; if there is a reason to keep them, add them with the reason to [docs.identifier_placeholders] in .config/agent-harness.toml (an empty reason is not a declaration)"
 
 [doc_search.bad_limit]
-source = "a5c3b954c321"
+source = "09642b01468e"
 text = "pass an integer of 1 or more to --limit: {value}"
 
 [doc_search.no_query]
-source = "83e1e54d9e75"
+source = "a223cdcefb3d"
 text = "no searchable term (a single kana or kanji cannot be searched, and with Sudachi neither can particles alone). Usage: harness doc-search -h"
 
 [doc_search.no_value]
@@ -3535,9 +3535,9 @@ source = "19161cd4c0a6"
 text = "(before the first heading)"
 
 [doc_search.unreadable]
-source = "a8e45aa74c02"
-one = "{count} name that is not UTF-8 is not looked at"
-other = "{count} names that are not UTF-8 are not looked at"
+source = "546a72c57777"
+one = "{count} file with a name that is not UTF-8 is not searched"
+other = "{count} files with names that are not UTF-8 are not searched"
 
 [doc_search.not_listed]
 source = "84fb7a198759"
@@ -3548,25 +3548,31 @@ source = "766309c0ef14"
 text = "no document to search (write the path relative to the repository root): {path}"
 
 [doc_search.unknown_tokenizer]
-source = "1f7871cd5f42"
-text = "the value {value} of [docs] search_tokenizer cannot be used, so this search used 2-character terms (write bigram or sudachi)"
+source = "0a689d761424"
+text = "the value {value} of [docs] search_tokenizer cannot be used, so this search used 2-character terms (set bigram or sudachi)"
 
 [doc_search.no_dictionary]
-source = "7f0b86b113ee"
+source = "5e23427fa003"
 text = "The Sudachi dictionary is not installed, so this search used 2-character terms. Install it with: harness install"
 
 [doc_search.broken_dictionary]
-source = "97088e76dd87"
-text = "The Sudachi dictionary cannot be loaded, so this search used 2-character terms ({why})."
+source = "989b6ee44cdc"
+text = "The Sudachi dictionary cannot be read, so this search used 2-character terms ({why})."
 
 [drift.head_section]
 source = "f603c4b243ba"
 text = "(top)"
 
 [drift.head]
-source = "8a45462ed423"
-one = "co-change drift (candidates for the order of rereading)\nthe number of commits that touched code a section refers to without also fixing the document of that section.\nthis is not evidence of decay but \"the number of chances to decay\". Threshold --min {minimum} or more, up to {count} entry."
-other = "co-change drift (candidates for the order of rereading)\nthe number of commits that touched code a section refers to without also fixing the document of that section.\nthis is not evidence of decay but \"the number of chances to decay\". Threshold --min {minimum} or more, up to {count} entries."
+source = "87fefb84dcd7"
+one = '''
+sections by how often only their code changed (candidates for what to reread first)
+the number of commits that changed code a section refers to without changing the document of that section.
+this is not evidence that the text is out of date, but the number of chances for it to become so. Threshold --min {minimum} or more, up to {count} section.'''
+other = '''
+sections by how often only their code changed (candidates for what to reread first)
+the number of commits that changed code a section refers to without changing the document of that section.
+this is not evidence that the text is out of date, but the number of chances for it to become so. Threshold --min {minimum} or more, up to {count} sections.'''
 
 [drift.row]
 source = "fe37b96222d5"
@@ -3574,7 +3580,7 @@ one = "{doc}:{line}  {title}  ({count} referenced path)"
 other = "{doc}:{line}  {title}  ({count} referenced paths)"
 
 [drift.summary]
-source = "a7f54c34ad51"
+source = "58a72af9f540"
 text = "{sections} sections matched / {docs} documents scanned{delivered}{unreadable}"
 
 [link_inventory.usage]
@@ -3582,7 +3588,7 @@ source = "f9e16f094c95"
 text = "Usage: harness link-inventory <output.tsv> [repository root]"
 
 [link_inventory.no_root_doc]
-source = "76b039f360fc"
+source = "6345ce152241"
 text = "{doc} is not in {root}. Run this at the repository root."
 
 [link_inventory.cannot_write]
@@ -3590,7 +3596,7 @@ source = "8b4c0b333216"
 text = "cannot write {path}: {err}"
 
 [link_inventory.summary]
-source = "4ded3ee600da"
+source = "dcfdda92f6dd"
 text = "links {links} / with anchors {anchored} / missing targets {missing}"
 
 [link_inventory.by_depth]
@@ -3602,81 +3608,81 @@ source = "d5db61ffcac7"
 text = "files reached {count}"
 
 [link_sweep.why_a]
-source = "7de579453ee7"
-text = "named={named} target={target}"
+source = "4192f7c90ec1"
+text = "label={named} target={target}"
 
 [link_sweep.not_adr]
 source = "04b2b752db6c"
 text = "(not an ADR)"
 
 [link_sweep.why_b]
-source = "e60a7ba93996"
-text = "named={named} actual={actual} target={target}"
+source = "0e2bf20673d7"
+text = "label={named} actual={actual} target={target}"
 
 [link_sweep.why_c]
-source = "c34536335bac"
-text = "named={section} slug={want} anchor={got}"
+source = "63175d8c981e"
+text = "label={section} slug={want} anchor={got}"
 
 [link_sweep.no_status]
 source = "f8112134953d"
 text = "(no status line)"
 
 [link_sweep.usage]
-source = "16fb6ccb7542"
-text = "Usage: harness link-sweep <ledger.tsv> [repository root]"
+source = "c749f17f6436"
+text = "Usage: harness link-sweep <list.tsv> [repository root]"
 
 [link_sweep.line_not_number]
-source = "fbd861ab8518"
-text = "a line number of the ledger is not a number: {line}"
+source = "98f5fad2a931"
+text = "a line number of the list is not a number: {line}"
 
 [link_sweep.unreadable]
-source = "6512916cb22a"
-text = "cannot read the ledger: {ledger}"
+source = "d56d828822c9"
+text = "cannot read the list: {ledger}"
 
 [link_sweep.form_a]
-source = "603d497790db"
-text = "Form A: the file named in the label differs from the target"
+source = "63ad98baee34"
+text = "Form A: the file name in the label differs from the target"
 
 [link_sweep.form_b]
-source = "5f1e10e64c28"
-text = "Form B: the ADR number named in the label differs from the number of the target"
+source = "bb9a22ec9033"
+text = "Form B: the ADR number in the label differs from the target"
 
 [link_sweep.form_c]
-source = "af0028c5ba14"
-text = "Form C: the named section and the anchor differ"
+source = "2f1a7d7ab449"
+text = "Form C: the section name in the label differs from the anchor"
 
 [link_sweep.form_count]
 source = "bc2209eee5fc"
 text = "{name}: {count} / {total} checked"
 
 [link_sweep.form_d]
-source = "70418cd4e17f"
-text = "Form D: the target ADR is not \"accepted\": {adrs} ADRs / {links} links pointing to them"
+source = "9a324c4888a7"
+text = "Form D: the status of the target ADR has a word that marks it as withdrawn: {adrs} ADRs / {links} links to them"
 
 [link_sweep.form_d_note]
-source = "606baf5b0339"
-text = "(not a verdict; candidates to read as withdrawn. OK if cited explicitly as history)"
+source = "aa80eab01379"
+text = "(not a verdict; read these knowing they may be withdrawn. Fine if the text says it cites them as history)"
 
 [link_sweep.no_status_count]
-source = "8ed2d488dc92"
+source = "46c64901ad94"
 text = "ADRs without a status line: {count} (the new format; not withdrawn)"
 
 [link_sweep.form_e]
-source = "56f4c5ec92d4"
+source = "85406719b476"
 text = "Form E: links inside sections added later as updates: {links} / {files} files"
 
 [link_sweep.form_e_note]
-source = "999456b23b59"
-text = "(not a verdict; a sorting of how to read them. Read these the same way as procedures)"
+source = "c700ed6a3edb"
+text = "(not a verdict; a note on how to read them. Read these as you read procedures)"
 
 [link_sweep.links_in_file]
 source = "7de3c0b23a21"
 text = "{src}  {count}"
 
 [link_sweep.done]
-source = "0e81fb0d3f82"
-one = "{count} ledger entry. This is as far as a machine can judge."
-other = "{count} ledger entries. This is as far as a machine can judge."
+source = "ec5bfb5861cc"
+one = "{count} link. This is as far as a command can judge."
+other = "{count} links. This is as far as a command can judge."
 
 [check.bad_step]
 source = "1159fba645fe"
@@ -3943,20 +3949,21 @@ one = "bun is missing, so the TS syntax was not checked ({count} file). Install:
 other = "bun is missing, so the TS syntax was not checked ({count} files). Install: mise install bun"
 
 [ts_syntax.no_targets]
-source = "3542787541d9"
-text = "0 ts, 0 broken (no targets)"
+source = "1052dbead406"
+text = "there is no TypeScript file to check"
 
 [ts_syntax.spawn]
 source = "1fb7c2078736"
 text = "cannot start bun, so the TS syntax was not checked: {error}"
 
 [ts_syntax.summary]
-source = "3e89909b57f6"
-text = "{count} ts, {broken} broken (bun: {place})"
+source = "0082eec85075"
+one = "{broken} of {count} TypeScript file cannot be parsed (bun: {place})"
+other = "{broken} of {count} TypeScript files cannot be parsed (bun: {place})"
 
 [ts_syntax.glob_hint]
-source = "bcbe2a85d33e"
-text = "A glob (two asterisks and `/`) written inside a block comment closes the\ncomment there. Write example paths in the angle-bracket form."
+source = "1778a23b28c7"
+text = "A common cause is a glob (two asterisks and `/`) written inside a block comment,\nwhich closes the comment there. Write example paths in the angle-bracket form."
 
 [skill.no_description]
 source = "24c6b90f0297"

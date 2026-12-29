@@ -16,7 +16,7 @@ pub fn splitter(root: &Path) -> (Splitter, Option<String>) {
             Splitter::Pairs,
             Some(msg!(
                 "doc_search.unknown_tokenizer",
-                "[docs] search_tokenizer の値 {value} は使えないので、文字 2-gram で探した（bigram か sudachi を書く）",
+                "[docs] search_tokenizer の値 {value} は使えないので、2 文字ずつの語で検索した（bigram か sudachi を指定する）",
                 value = value
             )),
         ),
@@ -29,7 +29,7 @@ fn sudachi(dictionary: Option<&Path>) -> (Splitter, Option<String>) {
     let Some(file) = dictionary else {
         let line = msg!(
             "doc_search.no_dictionary",
-            "Sudachi の辞書が無いので、文字 2-gram で探した。辞書を入れる: harness install"
+            "Sudachi の辞書が無いので、2 文字ずつの語で検索した。辞書をインストールする: harness install"
         );
         return (Splitter::Pairs, Some(line));
     };
@@ -38,7 +38,7 @@ fn sudachi(dictionary: Option<&Path>) -> (Splitter, Option<String>) {
         Err(why) => {
             let line = msg!(
                 "doc_search.broken_dictionary",
-                "Sudachi の辞書を読めないので、文字 2-gram で探した（{why}）。",
+                "Sudachi の辞書を読めないので、2 文字ずつの語で検索した（{why}）。",
                 why = why
             );
             (Splitter::Pairs, Some(line))

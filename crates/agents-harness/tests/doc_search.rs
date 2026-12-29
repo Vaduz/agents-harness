@@ -110,7 +110,7 @@ fn without_a_usable_dictionary_the_search_goes_on_and_says_why() {
     assert_eq!(text(&absent.stdout), text(&plain.stdout));
     assert_eq!(
         text(&absent.stderr),
-        "Sudachi の辞書が無いので、文字 2-gram で探した。辞書を入れる: harness install\n"
+        "Sudachi の辞書が無いので、2 文字ずつの語で検索した。辞書をインストールする: harness install\n"
     );
 
     // mise says the dictionary is there, but the file is not one.
@@ -123,7 +123,7 @@ fn without_a_usable_dictionary_the_search_goes_on_and_says_why() {
     assert_eq!(broken.status.code(), Some(0));
     assert_eq!(text(&broken.stdout), text(&plain.stdout));
     assert!(
-        text(&broken.stderr).starts_with("Sudachi の辞書を読めないので、文字 2-gram で探した（"),
+        text(&broken.stderr).starts_with("Sudachi の辞書を読めないので、2 文字ずつの語で検索した（"),
         "{}",
         text(&broken.stderr)
     );

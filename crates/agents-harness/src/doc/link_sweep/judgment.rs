@@ -57,7 +57,7 @@ fn form_a(rows: &[Entry]) -> (Vec<Hit>, usize) {
                 entry: row.clone(),
                 why: msg!(
                     "link_sweep.why_a",
-                    "名乗り={named} 行き先={target}",
+                    "表示={named} リンク先={target}",
                     named = named,
                     target = row.target
                 ),
@@ -85,7 +85,7 @@ fn form_b(rows: &[Entry]) -> (Vec<Hit>, usize) {
                 entry: row.clone(),
                 why: msg!(
                     "link_sweep.why_b",
-                    "名乗り={named} 実際={actual} 行き先={target}",
+                    "表示={named} 実際={actual} リンク先={target}",
                     named = named,
                     actual = actual,
                     target = row.target
@@ -113,7 +113,7 @@ fn form_c(rows: &[Entry]) -> (Vec<Hit>, usize) {
                 entry: row.clone(),
                 why: msg!(
                     "link_sweep.why_c",
-                    "名乗り={section} slug={want} anchor={got}",
+                    "表示={section} slug={want} anchor={got}",
                     section = section,
                     want = want,
                     got = got
@@ -149,15 +149,15 @@ fn judgment_lines(name: &str, hits: &[Hit], total: usize) -> Vec<String> {
 pub(super) fn judgment_report(rows: &[Entry]) -> Vec<String> {
     [
         (
-            msg!("link_sweep.form_a", "形 A 表示が名乗るファイルと行き先が違う"),
+            msg!("link_sweep.form_a", "形 A 表示のファイル名がリンク先と違う"),
             form_a(rows),
         ),
         (
-            msg!("link_sweep.form_b", "形 B 表示が名乗る ADR 番号と行き先の番号が違う"),
+            msg!("link_sweep.form_b", "形 B 表示の ADR の番号がリンク先と違う"),
             form_b(rows),
         ),
         (
-            msg!("link_sweep.form_c", "形 C 名乗った節名とアンカーが別物"),
+            msg!("link_sweep.form_c", "形 C 表示の節の名前がアンカーと違う"),
             form_c(rows),
         ),
     ]

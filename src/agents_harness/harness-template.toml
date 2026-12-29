@@ -200,6 +200,7 @@ blobs = [
 
 [history.ja]
 ".agents/skills/doc-maintenance/SKILL.md" = [
+  "bf7ff839003c24d2eb18d8517f8a6c6844f4037d",
   "3d3cee71a18771962a8f1e492db1ca4a81bc4d43",
   "984d206b47bf82174061e712ce2326601d7f4e31",
   "e7229a9abf9a3e95bfec5fe13dd04db1a104e8ab",
@@ -704,6 +705,7 @@ blobs = [
 
 [history.en]
 ".agents/skills/doc-maintenance/SKILL.md" = [
+  "e2e425b39798c1d6c0cde7d788b4fc3eb2c314dd",
   "b0e4cd27d9eeba65cc16accb51dc0fcd0b7591a5",
   "5240c6818c37df3ce7ea7dcbc8f7d549271e5f97",
   "8de4adb46f050453971c3d31b25b5441e1de97a1",
