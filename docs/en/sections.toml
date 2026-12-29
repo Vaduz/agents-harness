@@ -202,99 +202,225 @@ en_hash = "3d5925abbbc9"
 file = "docs/dashboard.md"
 ja = "dashboardharness-watch"
 en = "dashboard-harness-watch"
-ja_hash = "7c4587437574"
-en_hash = "3d3e05e5e46e"
+ja_hash = "3abeddf663f4"
+en_hash = "e516c6fd228d"
 
 [[section]]
 file = "docs/dashboard.md"
 ja = "使い方"
 en = "how-to-use-it"
-ja_hash = "16c5c9c23798"
-en_hash = "0aabaa8c853b"
+ja_hash = "0ba9c23e29da"
+en_hash = "0e9d49b876e3"
 
 [[section]]
 file = "docs/dashboard.md"
 ja = "見えるもの"
 en = "what-you-see"
-ja_hash = "3c00feb69b3a"
-en_hash = "1024928660f4"
+ja_hash = "8e0a7bdd427a"
+en_hash = "e0edac63632d"
+
+[[section]]
+file = "docs/dashboard.md"
+ja = "セッションの行"
+en = "session-rows"
+ja_hash = "11f114713f2e"
+en_hash = "7389cf385bff"
+
+[[section]]
+file = "docs/dashboard.md"
+ja = "マシン"
+en = "machine"
+ja_hash = "43e66ef6250a"
+en_hash = "d65d13127db5"
+
+[[section]]
+file = "docs/dashboard.md"
+ja = "quota-と-cli-と-status"
+en = "quota-cli-and-status"
+ja_hash = "de38f4afdacb"
+en_hash = "96fc7b70d3f1"
+
+[[section]]
+file = "docs/dashboard.md"
+ja = "イベントの記録"
+en = "event-records"
+ja_hash = "bc7a9880c688"
+en_hash = "2f09bd8fc82b"
+
+[[section]]
+file = "docs/dashboard.md"
+ja = "watch-がする通知と依頼"
+en = "notices-and-requests-that-watch-sends"
+ja_hash = "94a7a6536adc"
+en_hash = "97b098ab33bc"
 
 [[section]]
 file = "docs/dashboard.md"
 ja = "キーと操作"
 en = "keys-and-operations"
-ja_hash = "3c51e442e134"
-en_hash = "d480d8b8876b"
-
-[[section]]
-file = "docs/dashboard.md"
-ja = "遅れたセッションの自動の再起動"
-en = "automatic-restart-of-sessions-that-are-behind"
-ja_hash = "270bb95394f5"
-en_hash = "23678744d196"
-
-[[section]]
-file = "docs/dashboard.md"
-ja = "clone-の群"
-en = "groups-of-clones"
-ja_hash = "5e6eb32433c5"
-en_hash = "66ac83c91a62"
-
-[[section]]
-file = "docs/dashboard.md"
-ja = "pull-を-on-にする条件と置き場"
-en = "when-to-turn-pull-on-and-where"
-ja_hash = "f73622ae6ce3"
-en_hash = "9ab153360383"
-
-[[section]]
-file = "docs/dashboard.md"
-ja = "blocked"
-en = "blocked"
-ja_hash = "9a73aa8b2ae5"
-en_hash = "c80892b8cab8"
-
-[[section]]
-file = "docs/dashboard.md"
-ja = "afterpull"
-en = "afterpull"
-ja_hash = "30d49aa7eaaf"
-en_hash = "1451460af960"
-
-[[section]]
-file = "docs/dashboard.md"
-ja = "dev-サーバ"
-en = "dev-servers"
-ja_hash = "01cae48bb5a2"
-en_hash = "20aa20eb5ab9"
-
-[[section]]
-file = "docs/dashboard.md"
-ja = "例"
-en = "examples"
-ja_hash = "4944aebe2cb7"
-en_hash = "b94c6035096b"
-
-[[section]]
-file = "docs/dashboard.md"
-ja = "確認するフラグ"
-en = "flags-for-checking"
-ja_hash = "8402ae617834"
-en_hash = "a347d394d6cd"
+ja_hash = "d4ff638d6a8a"
+en_hash = "ea3d1d78675f"
 
 [[section]]
 file = "docs/dashboard.md"
 ja = "ブラウザから-tmux-のセッションを操作する"
 en = "operating-the-tmux-session-from-a-browser"
-ja_hash = "189859deec91"
-en_hash = "b4b275171d11"
+ja_hash = "66867eb837cc"
+en_hash = "acc3883c85fc"
+
+[[section]]
+file = "docs/dashboard.md"
+ja = "別のデバイスから開く"
+en = "opening-it-from-another-device"
+ja_hash = "79c70dd4bb3d"
+en_hash = "d02b253a8721"
+
+[[section]]
+file = "docs/dashboard.md"
+ja = "遅れたセッションの自動の再起動"
+en = "automatic-restart-of-sessions-that-are-behind"
+ja_hash = "e14e015b5895"
+en_hash = "b352119c41e5"
+
+[[section]]
+file = "docs/dashboard.md"
+ja = "再起動する条件"
+en = "when-a-session-is-restarted"
+ja_hash = "149cac7ad376"
+en_hash = "e0869197abb7"
+
+[[section]]
+file = "docs/dashboard.md"
+ja = "再起動で変わるもの"
+en = "what-a-restart-changes"
+ja_hash = "e5ead6c014be"
+en_hash = "5ba780872873"
+
+[[section]]
+file = "docs/dashboard.md"
+ja = "止め方"
+en = "how-to-stop-it"
+ja_hash = "377f4a38a158"
+en_hash = "d4fc980e4c1a"
+
+[[section]]
+file = "docs/dashboard.md"
+ja = "clone-グループ"
+en = "clone-groups"
+ja_hash = "8e908caa54a6"
+en_hash = "b0f695db6a92"
+
+[[section]]
+file = "docs/dashboard.md"
+ja = "pull-を-on-にする条件と設定場所"
+en = "when-to-turn-pull-on-and-where-to-set-it"
+ja_hash = "87cb276f89ed"
+en_hash = "972e7683d9b2"
+
+[[section]]
+file = "docs/dashboard.md"
+ja = "merge-が失敗したとき"
+en = "when-a-merge-fails"
+ja_hash = "32b84b0183a0"
+en_hash = "fb70df5c9550"
+
+[[section]]
+file = "docs/dashboard.md"
+ja = "pull-の流れ"
+en = "the-sequence-of-a-pull"
+ja_hash = "808c1c850660"
+en_hash = "4aff56269589"
+
+[[section]]
+file = "docs/dashboard.md"
+ja = "pull-の外で-head-が進んだとき"
+en = "when-head-advances-outside-a-pull"
+ja_hash = "acaaae85df20"
+en_hash = "9ecb4959ef5c"
+
+[[section]]
+file = "docs/dashboard.md"
+ja = "blocked"
+en = "blocked"
+ja_hash = "0adf19b1aba5"
+en_hash = "f96e252313cd"
+
+[[section]]
+file = "docs/dashboard.md"
+ja = "afterpull"
+en = "afterpull"
+ja_hash = "2dfd8fb904ad"
+en_hash = "c12a24fd0104"
+
+[[section]]
+file = "docs/dashboard.md"
+ja = "dev-サーバ"
+en = "dev-servers"
+ja_hash = "047f50e46847"
+en_hash = "c0f8aebd86a0"
+
+[[section]]
+file = "docs/dashboard.md"
+ja = "どの変更で再起動するか"
+en = "which-changes-restart-a-server"
+ja_hash = "b6db49ef3970"
+en_hash = "3cab98562398"
+
+[[section]]
+file = "docs/dashboard.md"
+ja = "コマンドの環境"
+en = "the-environment-of-the-commands"
+ja_hash = "e59603ba6996"
+en_hash = "0fbe2f6414fa"
+
+[[section]]
+file = "docs/dashboard.md"
+ja = "サーバを設定せずに起動する"
+en = "starting-a-server-without-settings"
+ja_hash = "0a69edc3efe6"
+en_hash = "e01fd96a1c57"
+
+[[section]]
+file = "docs/dashboard.md"
+ja = "アクセスログ"
+en = "access-logs"
+ja_hash = "5668897ecb5c"
+en_hash = "fff23abf7b7d"
+
+[[section]]
+file = "docs/dashboard.md"
+ja = "例"
+en = "examples"
+ja_hash = "c5c84d392b10"
+en_hash = "71e5f7b931d9"
+
+[[section]]
+file = "docs/dashboard.md"
+ja = "確認するフラグ"
+en = "flags-for-checking"
+ja_hash = "67d5653eb7d0"
+en_hash = "ed4ba1915586"
 
 [[section]]
 file = "docs/dashboard.md"
 ja = "外へ出る通信"
 en = "outbound-traffic"
-ja_hash = "79abfed201c2"
-en_hash = "77b865aaa97d"
+ja_hash = "4a04be4c0901"
+en_hash = "1fa0b088fd1e"
+
+[[section]]
+file = "docs/dashboard.md"
+ja = "クォータのウィンドウを開ける送信"
+en = "the-send-that-opens-a-quota-window"
+ja_hash = "56beb848915b"
+en_hash = "02e32ab11dac"
+
+[[section]]
+file = "docs/dashboard.md"
+ja = "トークンの扱い"
+en = "handling-of-tokens"
+ja_hash = "d7d35931a85e"
+en_hash = "7c47543b13b9"
 
 [[section]]
 file = "docs/upgrade.md"
