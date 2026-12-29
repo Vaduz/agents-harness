@@ -314,7 +314,7 @@ tag と Release と資産は release に置く。固定と導入の今の形の�
   install の途中で停止すると clone は clean のままで、次のセッションがもう一度試みる。渡し直した sync の途中で停止すると、conf.d と
   届けるファイルの一部が書き換わったまま残り、次のセッションは「ハーネスが触るパスに未 commit の変更がある」と知らせてバージョンアップしない。
   今の形（子だけを停止する）では、渡し直した sync が上限の後も動き続け、始まったセッションの作業と並んで clone を書き換えうるので、
-  停止した時点で書き換えが停止する方がよい。config.lock は、SIGTERM なら git が自分で消し、SIGKILL に至るのは猶予の中で終わらない
+  停止した時点で書き換えが停止する方がよい。config.lock は、SIGTERM なら git が自分で消すと推定し（実測していない）、SIGKILL に至るのは猶予の中で終わらない
   ときだけで、数ミリ秒の `git config` の間に当たる見込みが小さいため、片付けを足さない。記録に残す形は候補として残した。
 - 出どころ: 2026-10-04。Worker の案（実測を含む）を Organizer が承認した。
 - 追補（mise install を途中で停止した置き場の実測の内訳。mise 2026.8.10、mise の置き場を overlay で覆った）: mise は SIGTERM を扱わない。残るのは、cache の `<道具>/<バージョン>/incomplete`、data の downloads の `.<取得するファイル>.mise-part` と `.<取得するファイル>.mise-part.json`、空の installs の `<バージョン>` のディレクトリ。
