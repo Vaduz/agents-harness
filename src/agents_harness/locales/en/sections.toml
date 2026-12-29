@@ -45,8 +45,8 @@ en_hash = "34bd4bbf55b5"
 file = "src/agents_harness/docs/hooks.md"
 ja = "env-ファイルの読み取り"
 en = "reading-env-files"
-ja_hash = "64ee85f90d77"
-en_hash = "9321fa746833"
+ja_hash = "d4a434f3232b"
+en_hash = "e081ed2b0b24"
 
 [[section]]
 file = "src/agents_harness/docs/hooks.md"
@@ -59,8 +59,8 @@ en_hash = "c9095c617792"
 file = "src/agents_harness/docs/hooks.md"
 ja = "guard-を起動できないとき"
 en = "when-the-guard-cannot-start"
-ja_hash = "dfc04cf43c6f"
-en_hash = "fc876d90eba6"
+ja_hash = "baf8f1a1178a"
+en_hash = "d28802448c37"
 
 [[section]]
 file = "src/agents_harness/docs/hooks.md"
@@ -542,8 +542,8 @@ en_hash = "660ed02db0a1"
 file = "src/agents_harness/docs/layout.md"
 ja = "削除したファイルを参照するチェック"
 en = "checks-and-deleted-files"
-ja_hash = "9ace7e74d2d1"
-en_hash = "494faaed6aa1"
+ja_hash = "8ac81eb03aac"
+en_hash = "097f47661839"
 
 [[section]]
 file = "src/agents_harness/docs/layout.md"

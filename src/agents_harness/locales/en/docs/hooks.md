@@ -76,7 +76,7 @@ take effect when `harness start` is typed, so read them before typing it in such
 
 # Reading env files
 
-The protection of `.env` is also not a rule of the guard. What stops it is the 5 Read rules in `permissions.deny` of the
+The protection of `.env` is not a rule of the guard. What stops it is the 5 Read rules in `permissions.deny` of the
 Claude wiring (`.env`, `.envrc`, and `.env.local` at the root, and `.env.local` and `.env.*.local` in lower
 directories), and they apply only to Claude's Read tool.
 
@@ -116,10 +116,10 @@ even with `AGENT_GUARD_OK=1`.
 
 # When the guard cannot start
 
-There is one exception. When a derived repository cannot start the pinned version of agents-harness
+When a derived repository cannot start the pinned version of agents-harness
 (mise is missing or that version is not installed), the guard itself cannot be started, so the bootstrap returns
 deny to PreToolUse instead. The decision of the bootstrap covers only whether the
-harness can be started and 2 forms, and it does not copy the rules above.
+harness can be started and 2 forms, and it does not copy the rules of the guard.
 
 - The guard call does not install the pinned version. A hook that is cut off by its timeout (10
   seconds) does not block the tool call (measured with Claude Code 2.1.358 and Codex 0.180.0), so the
@@ -129,7 +129,8 @@ harness can be started and 2 forms, and it does not copy the rules above.
   bootstrap; forms joined with another command or given extra arguments are blocked), and Bash
   commands that start with `AGENT_GUARD_OK=1`. File writes are blocked.
 - In this deny, `AGENT_GUARD_OK=1` lets the whole command pass. Because the guard cannot be started,
-  the rules described above as not lifted (such as `git add -A`) do not apply either. Use it only on a
+  the rules that
+  [Rules that `AGENT_GUARD_OK=1` lifts](#rules-that-agent_guard_ok1-lifts) describes as not lifted (such as `git add -A`) do not apply either. Use it only on a
   machine where installation is not possible and a person has given permission, and try the
   installation first.
 - A conflict mark in the version pin file (a rebase or merge stopped on the pin line) does not by itself

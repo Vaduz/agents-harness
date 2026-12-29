@@ -97,8 +97,7 @@ whole, the entries added by the derived repository would be lost at every update
 A derived repository may delete the things copied only the first time. However, the harness documents and code
 name paths inside them, so the self-checks fail in a repository that deleted them. If a check fails as a result
 of deleting them as instructed, it is the check that is at fault, not the user. They are handled in the same way
-as the locations of tools
-(→ [Where files are / Checks and deleted files](#checks-and-deleted-files)).
+as the locations of tools, described later in this section.
 
 - The existence check of references (`harness docs`) excludes references that point to deleted things.
   The number of excluded references is shown in the summary line.
