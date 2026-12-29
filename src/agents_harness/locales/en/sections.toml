@@ -255,15 +255,15 @@ en_hash = "456f1a8b47a6"
 file = "src/agents_harness/docs/configuration.md"
 ja = "watch-の節"
 en = "the-watch-section"
-ja_hash = "5fd5c7a15e47"
-en_hash = "7261d51f6b78"
+ja_hash = "efc466caf1b4"
+en_hash = "6db197ecf355"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
 ja = "phase-の節"
 en = "the-phase-section"
-ja_hash = "88d873acd867"
-en_hash = "11ad3953800f"
+ja_hash = "d56ba7e3fd5c"
+en_hash = "a16550c1d898"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"

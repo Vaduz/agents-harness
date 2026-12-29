@@ -354,7 +354,8 @@ section.
 - It covers one filesystem, the one that holds the directory watch was started in.
 - When the free space is below 10% of the whole, watch notifies the Organizer of that repository with a message. It
   is the value at which the `MACHINE` line turns yellow, and there is no key to change it.
-- At most one notice is sent per hour.
+- One notice is sent when the space falls below. Also when it returns to 10% or more and falls again, at most one
+  notice is sent per hour.
 - It only notifies and deletes nothing.
 - With `resources = false`, the free space is not read, so there is no notice.
 
@@ -511,7 +512,7 @@ A row has the following rules.
   of 60.
 - A command past its limit is stopped together with its child processes.
 - When a row fails, a warning is shown and the next row runs.
-- When a row with `required = true` (the default is false) fails, the later rows do not run and the operation fails.
+- When a row with `required = true` (the default is false) fails, the later rows do not run and the operation is stopped.
   `worker_add` does not open the pane. `worker_remove` and `task_accept` have already done their operation, so they
   set the exit code to 1.
 - `required` cannot be written for `session_start`.
