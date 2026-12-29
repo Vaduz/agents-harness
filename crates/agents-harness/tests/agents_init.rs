@@ -1110,7 +1110,7 @@ fn version_change_and_hooks_path_are_counted() {
     write(&en_base, CONFIG, "[language]\nrepository = \"en\"\n");
     let en_scaffold = config_template(&en_base);
     assert!(
-        en_scaffold.starts_with("# Repository-specific values of the shared agent configuration."),
+        en_scaffold.starts_with("# Values of the shared agent settings that are specific to this repository."),
         "{en_scaffold}"
     );
     for (body, replaced) in [
@@ -1175,7 +1175,7 @@ fn language_is_decided_for_the_target_tree() {
     let config = fs::read_to_string(tree.join(CONFIG)).unwrap_or_default();
     assert!(config.contains("\n[language]\nrepository = \"ja\"\n"), "{config}");
     assert!(
-        config.starts_with("# エージェント共有設定の固有値。"),
+        config.starts_with("# エージェント共有設定の、このリポジトリ固有の値。"),
         "the header comment is not rendered in the decided language: {config}"
     );
     let pin_body = fs::read_to_string(tree.join(PIN)).unwrap_or_default();
