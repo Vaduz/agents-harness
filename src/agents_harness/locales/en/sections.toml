@@ -654,22 +654,22 @@ en_hash = "7f26b50d5fde"
 file = "src/agents_harness/docs/languages.md"
 ja = "ツールのインストール"
 en = "installing-the-tools"
-ja_hash = "8446801f08f8"
-en_hash = "9300b263eab8"
+ja_hash = "f33f09fac29e"
+en_hash = "6534f14a67e2"
 
 [[section]]
 file = "src/agents_harness/docs/languages.md"
 ja = "ツールが無いマシン"
 en = "machines-without-the-tools"
-ja_hash = "e5551dd2969c"
-en_hash = "74715bf52433"
+ja_hash = "8300a8a065bc"
+en_hash = "f1b1702f7dc3"
 
 [[section]]
 file = "src/agents_harness/docs/languages.md"
 ja = "ドットで始まるディレクトリを対象にする"
 en = "targeting-directories-that-start-with-a-dot"
-ja_hash = "6a6bdc7065bd"
-en_hash = "07eea7019e44"
+ja_hash = "f36ca2e71e8f"
+en_hash = "476c07e7d14d"
 
 [[section]]
 file = "src/agents_harness/docs/agent-rules.md"

@@ -149,67 +149,77 @@ with actionlint 1.7.12 and shellcheck 0.11.0 on 2026-09-22).
 
 # Installing the tools
 
-When `[linters] install` is on (enabled by default), the tools of the enabled linters that are not installed are
-installed at the start of a session.
+When `[linters] install` is on (the default), the tools of the enabled linters that are not in mise are installed at
+the start of a session.
 
-- The installation names only the tools enabled by the decision. A bare `mise install` is not used. It would also
-  install the tools written in the project's mise settings (tools that the repository installs for its own
-  purposes).
-- No version is passed. The version is decided by the declaration, and adding `@<version>` would override the
-  project's own override of the harness's declaration.
-- For tools whose backend needs another program, that program is also named and installed together. Otherwise only
-  that one tool is not installed, and only the guidance keeps appearing.
-- The decision is based only on whether the tools are in mise, so if all are present, mise is not started. This
-  keeps the second and later session starts from waiting.
-- The tool of a linter that becomes enabled during a session is installed when the next session starts.
-- The hook that installs is separate from the hook that reports the state. That one is expected to finish within
-  about ten seconds, while installation can take minutes. If they were in the same hook, things with different kinds
-  of waiting time would share one timeout.
-- The checks do not install. If tools were fetched just before a commit, whether the commit succeeds would depend
-  on the state of the network. Installation happens only at the start of a session, in a CI step, and when a person
-  runs it by hand.
+- The tools to install are named. A `mise install` without options is not used, because it would also install the tools
+  in the project's mise settings, which the repository uses for its own purposes.
+- No version is given. With `@<version>`, a project's override of the harness's declaration would not apply.
+- For a tool whose backend needs another program, the name of that program is given too. Without it, that one tool is
+  not installed and the guidance keeps appearing.
+- The decision is only whether the tools are in mise, so when all of them are, `mise install` is not run. Second and
+  later session starts do not wait.
+- The tools of a linter that becomes enabled during a session are installed at the start of the next session.
+- The hook that installs is separate from the hook that reports the state. The latter is expected to end within about
+  ten seconds, while installing can take minutes, so in one hook they would share one timeout.
+- The checks before a commit do not install. Installing just before a commit would make the success of the commit
+  depend on the state of the network.
+- Installation happens only at the start of a session, in a CI step, and by a manual run.
 
 # Machines without the tools
 
-A tool not being installed is not a failure on any path. One line with the command to install it is printed, and
-the check passes. A check blocks only when a linter returns findings.
+When a tool is not installed, the delivered hooks and the checks before a commit for linters, coverage and code size do
+not fail. They print the command that installs the tool, or what was not run. A linter stops a commit when it returns
+findings and when its run fails (→ `harness lint -h`).
+A failure would stop commits on a machine just after cloning, in CI, and on a machine where the tools cannot be
+installed. That is the state of the environment, not a problem in the repository's code.
 
-If a missing tool were a failure, both commits and doctor would stop on a machine just after cloning, in CI, and on
-machines where the tools cannot be installed. That is a matter of the environment ("the tools are not installed"),
-not of the repository's code.
+The treatment by path is as follows.
 
-- Hooks only return one line and do not block (only the PreToolUse guard holds blocking decisions →
+- Hooks: the Stop hook only returns one line saying that a tool is missing, and does not block. Only the PreToolUse
+  guard holds blocking decisions (→
   [Blocking and advisory hooks](./hooks.md#only-the-pretooluse-guard-blocks)).
-- The checks before a commit skip linters whose tools are missing and end with exit 0.
-- doctor makes the cell of a declared but uninstalled tool `missing` and shows the command to install it. The item
-  becomes partly implemented (`partial`), and the exit code becomes 1. The exit code of doctor is not a decision
-  that blocks a commit (the hook and the checks before a commit do not fail, as above), so the matter of the
-  environment and the matter of the code are not mixed. However, a CI that looks at doctor by its exit code, and the
-  self-check of the harness repository (the doctor stage of `check --harness`), fail on a machine where the tools
-  are not installed. CI has a step that installs the tools (see below). `defect` (it has a defect) is used only for
-  a broken declaration itself (a mismatch between the table and the mise declaration, or a misspelling in the
-  settings).
+- `lint` before a commit: a linter whose tool is missing is not run, and it ends with exit code 0.
+- `coverage` before a commit: it prints in one line that nothing was measured, with the command to install, and ends
+  with exit code 0. With `--strict` it fails.
+- `size` before a commit: it prints in one line what was not measured, and ends with exit code 0 (→
+  [Code checks / Code size](./code-checks.md#code-size)).
+- `exports`, `cycles`, `mocks` and `deps`: these are exceptions and fail. `exports`, `cycles` and `mocks` end with exit
+  code 127 without bun or typescript, and `deps` without bun. A repository that wrote them in `steps` has its commits
+  stopped.
+- doctor (`harness doctor`): for a declared tool that is not installed, it makes the installed aspect `missing` and
+  prints the command to install it. The item becomes `partial` and the exit code 1. This exit code is not a decision to
+  stop a commit. However, a CI that judges doctor by its exit code, and the self-check of the harness repository (the
+  doctor stage of `check --harness`), fail on a machine without the tools.
+- `defect` of doctor: a tool that is only not installed is not `defect`. For tools, `defect` is used for a broken
+  declaration itself (a mismatch between the table and the mise declaration, or a misspelling in the settings), for a
+  derived repository without mise, and for a tool that fails when started.
 - A CLI that a machine happens to have (claude and codex, which T15 of doctor looks at) is not a tool declared by the
-  repository, so its absence does not make the item `partial` (that CLI is excluded from the targets and shown in a
-  note).
+  repository. Its absence does not make the item `partial`; the CLI is left out of the targets and shown in a note.
+- CI: place a step that installs the tools. A CI without it passes without running any linter or coverage. Code size is
+  in [Code checks / Code size](./code-checks.md#code-size).
 
-Instead, what was run and what was skipped is always shown. Otherwise, in a clone without a single tool installed,
-"it passed, so the checks passed" could be read, while in fact nothing was checked. For the same reason, CI has a
-step that installs the tools. CI that does not install them passes without checking anything.
+What was run and what was skipped is always printed. Without that output, a pass in a clone without a single tool could
+be read as "the checks passed", while in fact nothing was checked.
 
 # Targeting directories that start with a dot
 
-`.agents/` starts with a dot, so some scanning tools silently exclude it. When adding a tool, specify the targets
-explicitly and confirm that it fails when something is broken on purpose. The TypeScript of the harness repository
-is in `src/agents_harness/`, so this does not apply in this clone. A derived repository has `.agents/`, and it
-applies when files placed there are included in the scan. The measured results:
+`.agents/` starts with a dot, so some scanning tools leave it out without printing anything.
 
-- TypeScript wildcards skip it. With only `**/*.ts` in `include` of `tsconfig.json`, there are 0 targets.
-  Specifying `.agents/**/*.ts` explicitly picks them up.
-- `bun test` skips it too. Writing `bun test .agents/…` ends with 0 targets (measured with bun 1.4.2: exit 1 and
-  `N files were searched`). Writing `bun test ./.agents/…` with `./` picks them up, because bun reads arguments
-  that start with `.` as filters rather than paths. `./` is needed only for paths that start with a dot;
-  `bun test src` and `bun test ./src` both pick them up. `bun <file>` does not need `./` (it is resolved as a
-  path). With bun 1.4.4 and 1.5.0 it was also exit 1, and `./` was still needed (measured 2026-12-24).
-- The flat config of eslint does not skip it. No change in the target specification is needed.
-- prettier receives the list of targets from `git ls-files`, so it does not scan at all.
+- When you add a tool, specify the targets explicitly and confirm that it fails when something is broken on purpose.
+- The TypeScript of the harness repository is in `src/agents_harness/`, so this does not apply in this clone. It applies
+  when files in `.agents/` of a derived repository are included in a scan.
+
+The measured results are as follows.
+
+- TypeScript wildcards do not include it. With only `**/*.ts` in `include` of `tsconfig.json`, there are 0 targets.
+  Specifying `.agents/**/*.ts` includes them.
+- `bun test` does not include it either. `bun test .agents/…` ends with 0 targets (measured with bun 1.4.2: exit code 1
+  and `N files were searched`).
+- `bun test ./.agents/…` with `./` includes them, because bun reads an argument that starts with `.` as a filter, not a
+  path.
+- `./` is needed only for paths that start with a dot; `bun test src` and `bun test ./src` both include them.
+- `bun <file>` does not need `./`. The argument is resolved as a path.
+- With bun 1.4.4 and 1.5.0 it was also exit code 1, and `./` was still needed (measured 2026-12-24).
+- The flat config of eslint includes it. No change to the target specification is needed.
+- prettier receives the list of targets from `git ls-files`, so it does not scan by itself.
