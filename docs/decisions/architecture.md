@@ -476,6 +476,7 @@ package 化の全体の形・ロードマップ・配置・Rust の実行ファ�
   読み手が 1 つだけで、その読み手が組み立ての層に置けるときは、移すほうが小さい。
 - 出どころ: 2026-10-06。Worker が実装し、Organizer が検収した（残る循環を未決に記録する判断を含む）。
 - 追記（2026-12-29。docs/package.md から移した残る循環の辺）:
+  - `delivery` と `i18n` の循環の i18n 側の辺は crates/agents-harness/src/i18n/refs.rs の
     `crate::delivery::list::ledger()`・`crate::delivery::rewrite::references::moved` と、crates/agents-harness/src/i18n/sections.rs の
     `crate::delivery::template_ledger::derived_path`、delivery 側の辺は crates/agents-harness/src/delivery/ の list.rs・rewrite/references.rs・
     rewrite/keeps.rs・template_ledger.rs の `use crate::i18n::{Lang, sections}`（その下の ledger.rs・problems.rs・record.rs も `Lang` を読む）。どちらも意味は 1 方向で、

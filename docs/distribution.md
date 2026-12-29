@@ -224,6 +224,8 @@
     バージョンアップして中身が変わると sync の書く前の一覧に出るので、派生リポジトリが自分の package.json を合わせる
     合図になる。ネットワーク無しで開ける（→
     [docs/decisions/delivery.md / Node の断片は届けるファイルとして .agents/harness/ に置く](./decisions/delivery.md#node-の断片は届けるファイルとして-agentsharness-に置く)）。
+  - devDependencies の typescript は、package の中の検査器（exports・cycles・mocks・size）も派生リポジトリの node_modules から
+    引く（`NODE_PATH`）。範囲は ^5.0.0 で、検査器は 5 系と 6 系を通す（→ [docs/architecture.md / TypeScript のチェッカー](./architecture.md#typescript-のチェッカー)）。
 
 # .claude/settings.json でマージするキー
 

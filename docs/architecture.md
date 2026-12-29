@@ -35,7 +35,7 @@ package の外（docs/・tests/・.config/ の下の自己検査の設定）は�
 ディレクトリごとに書く。置き場ごとの中身と理由は
 [同梱物の置き場 / 置き場ごとの中身](../src/agents_harness/docs/layout.md#置き場ごとの中身)にある。
 
-- crates/agents-harness/Cargo.toml — crate の名前（`agents-harness`）とバージョン。バージョンは Cargo.toml に
+- `crates/agents-harness/` — 実行ファイルの crate。crates/agents-harness/Cargo.toml が crate の名前（`agents-harness`）とバージョンを持つ。バージョンは Cargo.toml に
   固定で書き、tag の名前との一致はリリースの前に `release-check <tag>` が見る（→
   [docs/release.md / tag の前のチェック](./release.md#tag-の前のチェック)）。
   crates の中の分け方は
@@ -79,6 +79,8 @@ package の外（docs/・tests/・.config/ の下の自己検査の設定）は�
     `.config/mise/conf.d/harness-tools.toml`（この実体への symlink）から読む。注釈が英語の写し
     src/agents_harness/locales/en/harness-tools.toml は、英語の派生リポジトリへ届ける。
   - src/agents_harness/package.fragment.json・src/agents_harness/tmuxp.yaml — 派生リポジトリへ届ける Node の断片と tmux の配置。
+  - 直接起動するものの shebang と実行権限の決まりは
+    [道具は検査する対象ごとに分ける](../src/agents_harness/docs/layout.md#道具は検査する対象ごとに分ける)にある。
   - README は src/agents_harness/ と src/agents_harness/hooks/ の 2 本で、コードの隣に置く。ハーネスの文書からのリンクは docs/ の中だけにする
     決まり（[docs/distribution.md / 届ける文書](./distribution.md#届ける文書)）なので、文書からは名前で名指す。
 - tests/ — TypeScript の単体テスト。実行ファイルには入れない。判定表は crates/agents-harness/tests/ に在る。まとめて回す計画は
@@ -90,7 +92,7 @@ package の外（docs/・tests/・.config/ の下の自己検査の設定）は�
 - `docs/` — このリポジトリ自身の文書。ユーザ向けの文書と、開発の手順（`docs/development.md`）、ハーネスの構造（この文書）、配布の仕組み（`docs/distribution.md`）、`harness watch` の設計（`docs/watch-design.md`）、
   決定の記録（`docs/decisions/`）、ADR（`docs/adr/`）、まとまった作業の報告（`docs/reports/`）を置く。派生リポジトリへは届けない。
   package の外なので同梱されない（→ [docs/development.md / 決定の記録の保存先と 1 件の形式](./development.md#決定の記録の保存先と-1-件の形式)）。
-- `.config/agent-harness.toml` — このリポジトリ自身の設定。自己検査の値（文書の検査の `[docs]`）もここに
+- `.config/` — このリポジトリ自身の設定と、mise の道具の宣言。`.config/agent-harness.toml` には自己検査の値（文書の検査の `[docs]`）も
   書く。届けないので package の外に在る。
 - `.agents/`・`.claude/`・`.codex/` — このリポジトリ自身のホストの配線と、skill への symlink（→
   [docs/development.md / このリポジトリのフックの設定](./development.md#このリポジトリのフックの設定)）。

@@ -548,7 +548,7 @@ README・AGENTS.md の持ち方に関する決定を残す。検査の考え方�
     英語の訳を持つ → [docs/decisions/i18n.md / 人向けの文書は日本語を原文にし英語の訳を対にする](./i18n.md#人向けの文書は日本語を原文にし英語の訳を対にする)）。開発用の下位コマンドは `-h` の本文を訳さず、英語の出力も本文が日本語なので、
     英語を載せても読み手に増える情報が無い。
   - 人向けの文書の `crates/agents-harness/src/cli.rs` へのリンク（docs/install.md・docs/upgrade.md・docs/dashboard.md）は、`docs/commands.md` の該当の節へのリンクに替える（両方は残さない）。
-    `crates/agents-harness/src/cli.rs` のコメントは行番号が動き、人が読む形でもない。エージェントが読む文書（docs/package.md と、届ける文書の `harness <名前> -h` の名指し）は変えない。
+    `crates/agents-harness/src/cli.rs` のコメントは行番号が動き、人が読む形でもない。エージェントが読む文書（当時の docs/package.md と、届ける文書の `harness <名前> -h` の名指し）は変えない。
   - README.md の「文書」の一覧と AGENTS.md の目次（ユーザ向けの文書）から `docs/commands.md` を指す。目次には文書の見出し 2 つだけを置き、生成する節の見出しは並べない。`[docs.markup_exempt]` に理由つきで足す。配る文書 2 本（checks.md・documentation.md）の「人間向けの文書」の
     名指しにも足し、英語の訳と対応表を合わせた。
 - 理由と却下した案: 人が一覧で読む文書が無いと、説明の正本（`-h`）にも写し（`crates/agents-harness/src/cli.rs`）にも着けない人がいる。文書を手で書くと、`-h` を直すたびに古くなる
@@ -808,9 +808,9 @@ README・AGENTS.md の持ち方に関する決定を残す。検査の考え方�
   そのほかの clone は変わらず、`link-sweep` の出力も変わらない。
 - 出どころ: 2026-12-05。ユーザの決定（置き場と語）、Organizer（ファイル名の範囲）、Worker（測定）。
 - 追記（2026-12-29。docs/package.md から移したこのリポジトリ自身の決定の置き場の経緯）:
-  - 決定 — seed を配る clone かどうかの判定が在った間は、この文書と Issue のコメントに書いた。
-  - 決定 — この文書自身は docs/ に置き、ハーネスの文書の置き場（src/agents_harness/docs/）には置かない。
-    docs/ は package の外で派生リポジトリへ届かないので、この文書はこのリポジトリの目次だけから指される。
+  - 決定 — seed を配る clone かどうかの判定が在った間は、docs/package.md と Issue のコメントに書いた。
+  - 決定 — docs/package.md 自体は docs/ に置き、ハーネスの文書の置き場（src/agents_harness/docs/）には置かない。
+    docs/ は package の外で派生リポジトリへ届かないので、docs/package.md はこのリポジトリの目次だけから指される。
   - 決定 — 写しの形の判定は消したので、以後は docs/ の下の ADR の置き場（`harness adr-next` が
     採番する置き場）に書く。届ける文書の一覧には入れない。判定は manifest の読み手から消した（manifest に残るのは
     seed の一覧だけ）。
