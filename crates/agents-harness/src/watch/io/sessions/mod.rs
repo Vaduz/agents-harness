@@ -57,7 +57,7 @@ pub struct SessionsReader {
     last_resources: Option<ResourceSnapshot>,
     /// Whether `ps` failed as a whole at the last read.
     ps_failed: bool,
-    /// The running `claude` processes with no record that the last read left out because their `HOME` differs: (pid, directory).
+    /// The processes found by scanning (a `claude` with no record, a Codex) that the last read left out because their `HOME` differs: (pid, directory).
     other_home: Vec<(u32, String)>,
     /// The `HOME` of this reader, which the processes found by scanning are compared with (→ `left_out_by_home`). None when it has none: then nothing can be told and nothing is left out.
     own_home: Option<String>,
@@ -149,7 +149,7 @@ impl SessionsReader {
         self.ps_failed
     }
 
-    /// The `claude` processes that the last read left out for their other `HOME`. For who must know that something runs which it cannot see.
+    /// The agent processes that the last read left out for their other `HOME`. For who must know that something runs which it cannot see.
     pub fn other_home(&self) -> &[(u32, String)] {
         &self.other_home
     }
@@ -184,7 +184,7 @@ impl SessionsReader {
         rows.retain(|row| {
             let mut verdict = None;
             let out = left_out_by_home(row, |pid| *verdict.insert(home_verdict(own_home, pid)));
-            if out && row.agent == "claude" && verdict == Some(HomeVerdict::Different) {
+            if out && verdict == Some(HomeVerdict::Different) {
                 other_home.push((row.pid, row.cwd.clone()));
             }
             !out

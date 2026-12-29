@@ -6,13 +6,14 @@
 //! - A `claude` process with no readable record (just started, a broken or unreadable record, another `CLAUDE_CONFIG_DIR`): yes. It has a conversation, and its id is not known.
 //! - A `claude -p` process: no. With a record its id is counted as running; without one it is not taken for a session.
 //! - A Codex terminal with no thread yet: no. It has no id, so no directory is named by it, and it is not listed.
-//! - A `claude` process of another `HOME`: only when no running session with an id is read at all, which is what a command under a wrong `HOME` sees. Beside sessions that are read, it is another environment's.
+//! - A `claude` or `codex` of another `HOME`: only when no running session with an id is read at all, which is what a command under a wrong `HOME` sees. Beside sessions that are read, it is another environment's.
 //!
-//! A record file that cannot be read is no gap by itself: files of sessions that ended stay behind, broken ones too. No running session at all is no gap either: then every owner is over.
+//! A record file that cannot be read is no gap by itself: files of sessions that ended stay behind, broken ones too. No running session at all is no gap by itself: from a plain shell every owner is over. From inside an agent session it
+//! contradicts itself (that session runs), so it is one.
 
-use std::collections::HashSet;
 use std::path::PathBuf;
 
+use crate::watch::core::sessions::claude::AgentSessionRecord;
 use crate::watch::core::types::session::AgentSessionRow;
 
 use crate::msg;
@@ -27,8 +28,10 @@ pub struct Facts {
     pub ps_failed: bool,
     /// The running `claude` sessions that have no readable record, so no conversation id.
     pub unrecorded: Vec<Unseen>,
-    /// The `claude` processes left out of the list for their other `HOME`.
+    /// The agent processes left out of the list for their other `HOME`.
     pub other_home: Vec<Unseen>,
+    /// Whether the command itself runs inside an agent session.
+    pub inside_agent: bool,
     /// How many running sessions have a conversation id.
     pub identified: usize,
 }
@@ -40,22 +43,45 @@ pub struct Unseen {
     pub directory: String,
 }
 
-/// What the rows of `harness sessions` say: the `claude` sessions with no record, and how many sessions have an id. The session that a restart ends (`ending_pid`) needs no record.
-pub fn rows_facts(rows: &[AgentSessionRow], ending_pid: i64) -> (Vec<Unseen>, usize) {
-    let unrecorded = rows
-        .iter()
+/// The `claude` sessions of the list that have no record. The session that a restart ends (`ending_pid`) needs none.
+pub fn unrecorded(rows: &[AgentSessionRow], ending_pid: i64) -> Vec<Unseen> {
+    rows.iter()
         .filter(|row| row.agent == "claude" && row.session_id.is_none() && i64::from(row.pid) != ending_pid)
         .map(|row| Unseen {
             pid: row.pid,
             directory: row.cwd.clone(),
         })
-        .collect();
-    let identified: HashSet<u32> = rows
+        .collect()
+}
+
+/// One running conversation.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Running {
+    pub pid: i64,
+    pub session_id: String,
+    pub status: String,
+}
+
+/// The running conversations: the one list that `harness tmp-clean` and `harness tmp-owners` ask. For Claude, every record whose process is alive (`alive`, in the order of `records`), whatever its entrypoint: `claude -p`
+/// too, which `harness sessions` leaves out. For Codex, the rows of the list that have an id.
+pub fn running_sessions(records: &[AgentSessionRecord], alive: &[bool], rows: &[AgentSessionRow]) -> Vec<Running> {
+    let claude = records
         .iter()
-        .filter(|row| row.session_id.is_some())
-        .map(|row| row.pid)
-        .collect();
-    (unrecorded, identified.len())
+        .zip(alive)
+        .filter(|(_, alive)| **alive)
+        .map(|(record, _)| Running {
+            pid: i64::from(record.pid),
+            session_id: record.session_id.clone(),
+            status: record.status.clone().unwrap_or_else(|| "?".to_string()),
+        });
+    let others = rows.iter().filter(|row| row.agent != "claude").filter_map(|row| {
+        Some(Running {
+            pid: i64::from(row.pid),
+            session_id: row.session_id.clone()?,
+            status: row.status.as_str().to_string(),
+        })
+    });
+    claude.chain(others).collect()
 }
 
 /// Why the reading is not whole.
@@ -68,7 +94,11 @@ pub enum Gap {
     },
     PsFailed,
     Unrecorded(Vec<Unseen>),
-    /// Nothing with an id is read, and `claude` processes of another `HOME` run.
+    /// Nothing with an id is read, although the command runs inside an agent session.
+    NoneRead {
+        records: PathBuf,
+    },
+    /// Nothing with an id is read, and agent processes of another `HOME` run.
     OtherHome {
         records: PathBuf,
         running: Vec<Unseen>,
@@ -89,7 +119,13 @@ pub fn gap(facts: &Facts) -> Option<Gap> {
     if !facts.unrecorded.is_empty() {
         return Some(Gap::Unrecorded(facts.unrecorded.clone()));
     }
-    (facts.identified == 0 && !facts.other_home.is_empty()).then(|| Gap::OtherHome {
+    if facts.identified > 0 {
+        return None;
+    }
+    if facts.inside_agent {
+        return Some(Gap::NoneRead { records });
+    }
+    (!facts.other_home.is_empty()).then(|| Gap::OtherHome {
         records,
         running: facts.other_home.clone(),
     })
@@ -123,9 +159,14 @@ impl Gap {
                 "動いている claude の記録を読めない（{sessions}）",
                 sessions = named(sessions)
             ),
+            Gap::NoneRead { records } => msg!(
+                "tmp_clean.gap_none_read",
+                "エージェントのセッションの中で実行しているのに、動いているセッションが 1 件も読めない（Claude の記録の場所: {dir}）",
+                dir = records.display()
+            ),
             Gap::OtherHome { records, running } => msg!(
                 "tmp_clean.gap_other_home",
-                "別の HOME の claude が動いていて、この HOME には動いているセッションの記録が無い（{sessions}・記録の場所: {dir}）",
+                "別の HOME の claude か codex が動いていて、この HOME には動いているセッションの記録が無い（{sessions}・記録の場所: {dir}）",
                 sessions = named(running),
                 dir = records.display()
             ),
@@ -163,10 +204,11 @@ mod tests {
     #[test]
     fn a_reading_is_whole_unless_something_runs_that_could_not_be_read() {
         let records = PathBuf::from("/h/.claude/sessions");
-        // Passing: sessions are read; nothing runs at all (after a restart of the machine, or from a plain shell); a `claude` of another `HOME` beside sessions that are read.
+        // Passing: sessions are read, inside a session or not; nothing runs at all and the command is typed in a plain shell (after a restart of the machine); a `claude` of another `HOME` beside sessions that are read.
         for whole in [
             Facts {
                 identified: 1,
+                inside_agent: true,
                 ..facts()
             },
             facts(),
@@ -214,6 +256,15 @@ mod tests {
             ),
             (
                 Facts {
+                    inside_agent: true,
+                    ..facts()
+                },
+                Gap::NoneRead {
+                    records: records.clone(),
+                },
+            ),
+            (
+                Facts {
                     other_home: vec![unseen(9)],
                     ..facts()
                 },
@@ -237,7 +288,32 @@ mod tests {
             row("codex", 3, None),
             row("claude", 4, None),
         ];
-        assert_eq!(rows_facts(&rows, 4), (vec![unseen(1)], 1));
-        assert_eq!(rows_facts(&rows[1..3], -1), (Vec::new(), 1));
+        assert_eq!(unrecorded(&rows, 4), vec![unseen(1)]);
+        assert_eq!(unrecorded(&rows[1..3], -1), Vec::new());
+    }
+
+    #[test]
+    fn a_live_record_of_any_entrypoint_and_a_codex_row_are_running() {
+        let record = |pid: u32, id: &str, entrypoint: &str| {
+            crate::watch::core::sessions::claude::parse_agent_session(&format!(
+                r#"{{"pid":{pid},"sessionId":"{id}","entrypoint":"{entrypoint}"}}"#
+            ))
+            .unwrap()
+        };
+        let records = [
+            record(1, "aaaaaaaa-1", "sdk-cli"),
+            record(2, "bbbbbbbb-1", "sdk-cli"),
+            record(3, "cccccccc-1", "cli"),
+        ];
+        let rows = [
+            row("codex", 4, Some("dddddddd-1")),
+            row("claude", 9, Some("eeeeeeee-1")),
+        ];
+        // Passing: the live `sdk-cli` record, the live `cli` one and the Codex row. Failing: the dead record, and a Claude row, which the records judge.
+        let ids: Vec<String> = running_sessions(&records, &[true, false, true], &rows)
+            .into_iter()
+            .map(|one| one.session_id)
+            .collect();
+        assert_eq!(ids, ["aaaaaaaa-1", "cccccccc-1", "dddddddd-1"]);
     }
 }

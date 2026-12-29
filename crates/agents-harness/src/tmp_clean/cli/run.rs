@@ -117,7 +117,7 @@ pub fn run(clone: &Path, ending_pid: i64, apply: bool) -> i32 {
         );
         return 1;
     }
-    let ids = owners::running_ids(&reading.seen(), ending_pid);
+    let ids = owners::running_ids(&reading.running, ending_pid);
     match decide(clone, &|prefix| owners::owner_of(&ids, prefix)) {
         Ok(decided) => report(clone, &decided, apply),
         Err(problem) => {

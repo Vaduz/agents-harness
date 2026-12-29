@@ -272,6 +272,32 @@ fn ps_of(scratch: &Scratch, pid: u32) -> String {
     format!("{}:/usr/bin:/bin", bin_dir.display())
 }
 
+/// `tmp-owners` in a shell whose parent has ended, so that no agent is above it, however the tests were started.
+fn run_outside_an_agent(scratch: &Scratch, cwd: &Path, path: &str) -> String {
+    let (out, done) = (scratch.path.join("out"), scratch.path.join("done"));
+    let _ = fs::remove_file(&done);
+    let script = "( sleep 0.2; \"$0\" tmp-owners > \"$1\" 2>&1; : > \"$2\" ) > /dev/null 2>&1 &";
+    let started = Command::new("sh")
+        .args(["-c", script])
+        .arg(bin())
+        .args([&out, &done])
+        .current_dir(cwd)
+        .env_clear()
+        .envs(crate::common::profile_env())
+        .env(common::LANG_ENV, common::LANG_JA)
+        .env("PATH", path)
+        .env("HOME", &scratch.path)
+        .status()
+        .unwrap();
+    assert!(started.success());
+    let until = std::time::Instant::now() + Duration::from_secs(30);
+    while !done.exists() {
+        assert!(std::time::Instant::now() < until, "tmp-owners did not end");
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    fs::read_to_string(out).unwrap()
+}
+
 #[test]
 fn an_empty_home_calls_nothing_dead_while_a_claude_runs_and_everything_dead_when_none_does() {
     use std::os::unix::process::CommandExt;
@@ -293,9 +319,7 @@ fn an_empty_home_calls_nothing_dead_while_a_claude_runs_and_everything_dead_when
     let other = Sleeper(Command::new("sleep").arg("60").spawn().unwrap());
     let line = |pid: u32| {
         let path = ps_of(&scratch, pid);
-        let done = run_with(&scratch, &cwd, &[("PATH", Path::new(&path))]);
-        assert_eq!(done.status.code(), Some(0), "{}", text(&done.stderr));
-        text(&done.stdout)
+        run_outside_an_agent(&scratch, &cwd, &path)
     };
     // Failing: the `claude` runs, so nothing is called dead and one line names it.
     let out = line(claude.0.id());
@@ -303,12 +327,12 @@ fn an_empty_home_calls_nothing_dead_while_a_claude_runs_and_everything_dead_when
     assert!(out.contains("不明"), "{out}");
     assert!(
         out.contains(&format!(
-            "別の HOME の claude が動いていて、この HOME には動いているセッションの記録が無い（pid {}",
+            "別の HOME の claude か codex が動いていて、この HOME には動いているセッションの記録が無い（pid {}",
             claude.0.id()
         )),
         "{out}"
     );
-    // Passing: no agent runs, so the reading is whole.
+    // Passing: a plain shell and no agent runs, so the reading is whole.
     let out = line(other.0.id());
     assert!(out.contains("終了している"), "{out}");
     assert!(!out.contains("セッションの記録を読めない"), "{out}");

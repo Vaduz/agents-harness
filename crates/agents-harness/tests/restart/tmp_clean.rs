@@ -123,10 +123,28 @@ fn tmp_clean_deletes_nothing_while_a_running_claude_outside_the_clone_has_no_rec
         "{out}"
     );
     assert_eq!(tmp_names(&worker), ALL_TMP);
-    // The same with the records hidden (`CLAUDE_CONFIG_DIR` names an empty directory): no session is read with an id, the case where the records cannot be read at all.
+}
+
+// The records are not where the command looks (`CLAUDE_CONFIG_DIR` names an empty directory) and no running session is read, although the command runs inside an agent session (the variable says so): nothing is deleted. The mock
+// sessions are shell scripts that `ps` does not show as `claude`, so this is all that can tell that something runs.
+#[test]
+fn tmp_clean_deletes_nothing_when_no_running_session_is_read_from_inside_one() {
+    let Some(closed) = closed("restart-tmp-clean-unread") else {
+        return;
+    };
+    let worker = closed.worker.clone();
+    make_tmp(&closed, &worker);
+    write_task_log(&closed, &["reported", "accepted"]);
     let empty = closed.base.join("no-claude-home");
     std::fs::create_dir_all(&empty).unwrap();
-    let (code, out) = tmp_clean_with(&closed, &[], &[("CLAUDE_CONFIG_DIR", &empty)]);
-    assert!(code == 1 && out.contains("動いている claude の記録を読めない"), "{out}");
+    let vars = [
+        ("CLAUDE_CONFIG_DIR", empty.as_path()),
+        ("CLAUDE_CODE_SESSION_ID", std::path::Path::new("own-session")),
+    ];
+    let (code, out) = tmp_clean_with(&closed, &[], &vars);
+    assert!(
+        code == 1 && out.contains("エージェントのセッションの中で実行しているのに"),
+        "{out}"
+    );
     assert_eq!(tmp_names(&worker), ALL_TMP);
 }

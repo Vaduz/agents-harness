@@ -12710,5 +12710,9 @@ source = "650ea281d3e2"
 text = "The records of the sessions cannot be read: {why}. Do not delete a directory shown as \"unknown\"."
 
 [tmp_clean.gap_other_home]
-source = "bd473246c91e"
-text = "a claude of another HOME is running, and this HOME has no record of a running session ({sessions}; records in {dir})"
+source = "7a4102b307f3"
+text = "a claude or codex of another HOME is running, and this HOME has no record of a running session ({sessions}; records in {dir})"
+
+[tmp_clean.gap_none_read]
+source = "1320f58a7bdc"
+text = "the command runs inside an agent session, but no running session is read (Claude keeps them in {dir})"
