@@ -181,8 +181,8 @@ doctor は、何が検査されているかを一覧し、このセットアッ�
 `implemented` が `✓`、`defect` が `✗`、`partial` が `?`、`missing` が `○`、`disabled` が `⊘`、`skipped` が `—` です。
 印の右には、その項目の重要度が語（必須・高・中・低の 4 段階で、必須が最も重い）で表示されます。行の末尾の括弧には
 英語の状態の語と、`pass` でない観点が観点の名前と値で表示されます（まとめ方は
-[点検とチェック / doctor の実行と出力](../../.agents/harness/docs/checks.md#doctor-の実行と出力)を参照してください）。
-`implemented`・`disabled`・`skipped` 以外の項目には、その行の下に、次に行うことと、機能の概要・検査の内容・導入方法の
+`harness doctor -h` を参照してください）。
+`implemented`・`disabled`・`skipped` 以外の項目には、その行の下に、次に行うことと、検査の内容・導入方法の
 記載場所（ファイルと行番号、または文書と見出し）が続きます。`--json` では、同じ記載場所が各項目の
 `refs` に、状態が `state` に入ります。
 
