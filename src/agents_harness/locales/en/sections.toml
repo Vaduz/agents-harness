@@ -346,8 +346,8 @@ en_hash = "d9cffd6bdc6b"
 file = "src/agents_harness/docs/checks.md"
 ja = "commit-前の検査は言語を知らない"
 en = "the-checks-before-a-commit-do-not-know-languages"
-ja_hash = "4ec25b3b7ad5"
-en_hash = "b7ba0515a986"
+ja_hash = "b906dbfbe3ae"
+en_hash = "a1859284042c"
 
 [[section]]
 file = "src/agents_harness/docs/checks.md"

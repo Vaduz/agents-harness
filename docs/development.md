@@ -22,6 +22,29 @@ src/agents_harness/bin/bootstrap <下位コマンド>
 
 下位コマンドの一覧は `--help` が出し、道具ごとの説明は `<下位コマンド> --help` が出す。
 
+- このリポジトリ自身の配線 — ソースを直接指す。形はホストが symlink と command 越しに読む形の実測（Claude Code 2.1.283・
+  codex-cli 0.157.0、2026-09-26。条件と結果は
+  [同梱物の置き場 / ホストごとの入口](../src/agents_harness/docs/layout.md#ホストごとの入口)）に合わせて決める。
+  - 決定 — skill の実体は package の中（src/agents_harness/skills/）に置き、`.claude/skills` と
+    `.agents/skills` をそこへの symlink にする。どちらのホストもルート直下の置き場を自分では読まないので、入口の
+    symlink は省けない。2 本とも実測で読まれた。Codex は `.agents/skills` を直接読むので、`.codex/skills` は要らない
+    （下の `.codex` の決定）。
+  - 決定（Organizer の判断、2026-09-27）— `.codex` は実ディレクトリにし、中に `.agents/hooks.json` への symlink の
+    `.codex/hooks.json` を 1 本だけ置く。それまでは `.codex` を `.agents` への symlink にしていたが、その形では
+    Codex の sandbox が workspace-write（ユーザの Codex の設定の既定）のとき、道具のコマンドが 1 つも走らなかった。
+    （→ [docs/decisions/hooks.md / Codex の hook の配線は .codex を実ディレクトリにし hooks.json だけ symlink にする](./decisions/hooks.md#codex-の-hook-の配線は-codex-を実ディレクトリにし-hooksjson-だけ-symlink-にする)）。
+  - 決定 — Claude の hook は `.claude/settings.json` の command から package の中の bootstrap
+    （src/agents_harness/bin/bootstrap）に `hook <名前>` を付けて
+    起動し、bootstrap は cargo が build した harness（target/debug/harness）を起動する。`.claude/hooks` の symlink は置かない（Claude Code は読まず、
+    hook は command のパスから起動される）。
+  - 決定 — Codex の hook の配線は `.agents/hooks.json`（`.codex/hooks.json` の symlink 越しに読まれる）に置き、
+    command は Claude と同じく bin/ の bootstrap を起動する。
+  - 決着 — 信頼を与えた clone では、この配線で guard が起き、deny が Codex に効く。Codex は hook の
+    信頼を配線ファイルのパスと内容のハッシュで記録するので、配線の中身が変われば信頼し直すことになる。
+    非対話の `exec` は信頼の無い hook を問い合わせずに走らせないので、信頼を与えていない clone で Codex を
+    非対話で使うと guard は効かない。信頼を与えた後の `exec` が hook を起動するかは測っていない。
+    （→ [docs/decisions/hooks.md / Codex は信頼を与えた clone でだけ配線の hook を起動する](./decisions/hooks.md#codex-は信頼を与えた-clone-でだけ配線の-hook-を起動する)）。
+
 # 環境
 
 clone したら、harness を build してから git の hook を向ける（最初の `mise install` は toolchain を取るためにネットワークが要る）。
@@ -99,6 +122,7 @@ bootstrap の開発用の分岐（このリポジトリ）の決定は次のと�
   グローバルのバージョンを起動する（入れていなければ見つからない）。役割文と届ける文書は派生リポジトリの形（`harness`）で書き、
   このリポジトリでの読み替えは
   [複数エージェントで回す / 起動の形](../src/agents_harness/docs/multi-agent.md#起動の形)に書く。
+
 
 # commit 前のチェック
 
