@@ -613,3 +613,5 @@ repository = "ja"
 # worker_reply = ""
 # GitHub に書く文（Issue・PR・コメント・レビュー・commit のメッセージ・Release の本文）の言語（ja / en）。既定は空で、リポジトリの言語（上の repository）になる。文書は、書いても repository の言語のまま。
 # github = ""
+# エージェントが互いに送るメッセージ（割り当て・報告・差し戻しの本文を含む）の言語（ja / en）。既定は "en" で、リポジトリの言語（上の repository）には従わない。Issue・commit・文書・PR の title と本文と comment は対象でない。
+# message = "en"

@@ -636,3 +636,5 @@ repository = "en"
 # worker_reply = ""
 # The language of the text that goes to GitHub (Issues, pull requests, comments, reviews, commit messages, Release notes) (ja / en). The default is empty, which is the language of the repository (`repository` above). Documents stay in the language of the repository either way.
 # github = ""
+# The language of the messages the agents send to each other (including the text of assignments, reports and rejections) (ja / en). The default is "en"; it does not follow the language of the repository (`repository` above). Issues, commit messages, documents, and the titles, bodies and comments of pull requests are not covered.
+# message = "en"
