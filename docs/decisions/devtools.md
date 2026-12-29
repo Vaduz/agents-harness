@@ -326,6 +326,13 @@ build に関する決定を残す。手順の本文は `docs/development.md` と
   `$ISO/tmp/agents-harness-<uid>/outbox/` の下にでき、実運用の送り箱の一覧は増えなかった。`TMPDIR` を渡さないと、同じディレクトリへの
   書き込みは `Read-only file system` で断られた。sandbox は、`TMPDIR` の変数が指すディレクトリを書ける範囲に入れる。`TMPDIR` を渡した形でも、
   `$HOME`（作業するディレクトリと `TMPDIR` の外）への書き込みは断られた。
+- 追補（手順の文書から移した点）:
+  - tmux の socket のパスが 107 バイトを超えると接続できない（`File name too long`）。このため socket は、`TMPDIR` とは別の短いディレクトリ
+    （`/tmp` の下）に置く。
+  - claude が scratchpad の下の `CLAUDE.md` を読み込まないとき、`--debug-file` のログに `not loading … scratchpad` と出る
+    （Claude Code 2.1.358、2026-12-26）。
+  - 隔離した `HOME` の `~/.claude.json` に、`hasCompletedOnboarding`・`theme`・フォルダの `hasTrustDialogAccepted` の 3 つの欄を書いておくと、
+    初回の確認は出ない（Claude Code 2.1.358、2026-12-24）。
 - 理由と却下した案: `HOME` を替えると、`~/.claude` と `~/.claude.json` が同時に隔離の中に入り、`harness sessions` と
   watch の読み手（`CLAUDE_CONFIG_DIR` が無ければ `$HOME/.claude` を、`CODEX_HOME` が無ければ `$HOME/.codex` を読む）がコードの変更なしで隔離の中を読む。access token だけを渡す形は、
   更新が起きないので、もとの refresh token を動かさない。代償は、access token の有効期間（測定の時点で約 105 分）を超えると

@@ -1,9 +1,9 @@
 # 実物の Claude と Codex を測る
 
 restart・watch・sessions・message などの測定で、実物の Claude と Codex を起動するときは、ユーザの設定の置き場に触れない形で
-起動する。tmux のサーバを分けるだけでは隔離にならない。サーバを分けても `~/.claude`・`~/.claude.json`・`~/.codex` は共有で、
-測定用の Claude の `/model` が `~/.claude/settings.json` の `model` を書き換えた。guard と許可の規則は、tmux へ文字を送る
-操作しか見えないので、この書き込みを判定できない。選んだ形の理由と、測った条件は
+起動する。tmux のサーバを分けるだけでは隔離にならない。サーバを分けても `~/.claude`・`~/.claude.json`・`~/.codex` は共有である。
+guard と許可の規則は、tmux へ文字を送る
+操作しか見えないので、そこへの書き込みを判定できない。選んだ形の理由と、測った条件は
 [docs/decisions/devtools.md / 実物のエージェントを測るときは HOME と CODEX_HOME と tmux のサーバを分ける](./decisions/devtools.md#実物のエージェントを測るときは-home-と-codex_home-と-tmux-のサーバを分ける)
 にある。この手順は、ハーネスの開発の測定のためのもので、派生リポジトリには届けない。
 
@@ -16,14 +16,14 @@ restart・watch・sessions・message などの測定で、実物の Claude と C
   隔離したセッション（ユーザの token を渡す形でも）は、`HOME` が違うので、本物の `HOME` の読み手の `harness sessions` と dashboard には載らない。
   同じ隔離した環境で打つ読み手には載る（→ [docs/decisions/events.md / セッションの一覧は、プロセスの HOME が違う走査の行を除き、分からないものは載せる](./decisions/events.md#セッションの一覧はプロセスの-home-が違う走査の行を除き分からないものは載せる)）。
 - `CODEX_HOME` を作業用のディレクトリに替える。
-- `CLAUDE_CONFIG_DIR` は渡さない（下の `iso` は `env -i` で外す）。渡すと、Claude の `sessions/`・`projects/`・`settings.json`・`.credentials.json` と、`~/.claude.json` に当たる設定のファイルは、`HOME` でなくそのディレクトリの下にできる
-  （Claude Code 2.1.337 で測った、2026-12-05）。`harness sessions` などの読み手も、その変数に従う。
+- `CLAUDE_CONFIG_DIR` は渡さない（下の `iso` は `env -i` で外す）。渡すと、Claude の `sessions/`・`projects/`・`settings.json`・`.credentials.json` と、`~/.claude.json` に当たる設定のファイルは、`HOME` でなくそのディレクトリの下にできる。
+  `harness sessions` などの読み手も、その変数に従う。
 - `TMPDIR` を作業用のディレクトリ（`$ISO/tmp`）に替える。`harness message` の送り箱は `${TMPDIR:-/tmp}/agents-harness-<uid>/outbox/` にあり、
   `TMPDIR` が無いと、隔離した Codex が sandbox の中から打った件が、実運用のセッションと同じ `/tmp/agents-harness-<uid>/outbox/` の下に
   できる。置き場の消し方を間違えると、まだ届けていない実運用の件を消すおそれがある。絶対パスで渡す（相対パスは無いものと読まれ、`/tmp` に戻る）。
-  tmux の socket は、107 バイトの上限があるので、`TMPDIR` とは別の短いディレクトリのままにする。
+  tmux の socket は、パスの長さに上限があるので、`TMPDIR` とは別の短いディレクトリのままにする。
 - tmux のサーバを分ける。`TMUX_TMPDIR` を短いディレクトリに向ければ、既定の名前のサーバがそこにできる。`harness sessions` も同じ
-  `TMUX_TMPDIR` で、そのサーバのペインを読む。socket のパスが 107 バイトを超えると接続できない（`File name too long`）ので、
+  `TMUX_TMPDIR` で、そのサーバのペインを読む。socket のパスが長すぎると接続できないので、
   scratchpad の下でなく短い `/tmp` の下に置く。
 
 # 準備
@@ -121,29 +121,28 @@ iso() { env -i PATH="$PATH" TERM=xterm-256color HOME="$ISO/home" CODEX_HOME="$IS
 { typeset -p ISO SOCK ISO_SOCK BEFORE OUTBOX_BEFORE API_PID; typeset -f iso; } > "$ISO/env.sh"
 ```
 
-claude は、scratchpad の下の `CLAUDE.md` を読み込まない（Claude Code 2.1.358、`--debug-file` のログに `not loading … scratchpad` と出る。
-2026-12-26）。`CLAUDE.md` を読むかどうかを測るときは、`mktemp -d /tmp/<名前>.XXXXXX` で作った場所を `ISO` にし、測定の後に消す。
+claude は、scratchpad の下の `CLAUDE.md` を読み込まない（測った条件は
+[docs/decisions/architecture.md / temp の下の置き場は、持ち主とディレクトリの形を確認してから使う](./decisions/architecture.md#temp-の下の置き場は持ち主とディレクトリの形を確認してから使う)）。`CLAUDE.md` を読むかどうかを測るときは、`mktemp -d /tmp/<名前>.XXXXXX` で作った場所を `ISO` にし、測定の後に消す。
 
 シェルの変数と関数は、エージェントの Bash の呼び出しをまたがない。後の呼び出しは、始めに `. <ISO の絶対パス>/env.sh` を打つ
 （ISO の変数もまだ無いので、パスをそのまま書く）。上のブロックは打ち直さない。打ち直すと、tmux の socket と代わりの API が別の
 ものになり、測定の前の hash は測定の後の値で取り直される。
 
 `ANTHROPIC_BASE_URL` は `127.0.0.1` だけに向ける。起動の表示は `API Usage Billing` になり、入力を 1 つ送ると
-`stand-in reply` が返る。隔離した `HOME` の `~/.claude.json` に上の 3 つの欄を書いておくと、初回の確認は出ない（Claude Code 2.1.358、2026-12-24）。
+`stand-in reply` が返る。隔離した `HOME` の `~/.claude.json` に上の 3 つの欄を書いておくと、初回の確認は出ない。
 
 # token を渡す方式
 
-この形の認証の段（`~/.claude/.credentials.json` から access token を読んで渡す）は、Claude Code の auto mode の確認が止める
-（Worker のセッションで 2 回。2026-12-24）。止められたら、コマンドを言い換えたり分けたりせず、許可の規則や設定も足さずに、
+この形の認証の段（`~/.claude/.credentials.json` から access token を読んで渡す）は、Claude Code の auto mode の確認が止める。
+止められたら、コマンドを言い換えたり分けたりせず、許可の規則や設定も足さずに、
 Organizer（居ないときはユーザ）に知らせる。
 
 認証は、更新できない形で渡す。写しの token が更新されると、もとの token が使えなくなる可能性がある。
 
 - Claude は access token だけを環境変数 `CLAUDE_CODE_OAUTH_TOKEN` で渡す。refresh token を渡さないので更新できず、隔離した
   `HOME` に認証のファイルは作られない。access token の有効期間は数時間で、切れると応答しなくなる。測る前に残りを見る。
-- Codex は `auth.json` の写しを作り、`refresh_token` を無効な値に替える。`refresh_token` の欄が無い写しでは、Codex は 401（`Missing bearer`）
-  になった。無効な値を入れた写しでは応答し、更新は起きなかった。更新を試みても無効な値なので失敗し、もとの token には届かない。
-  symlink は使わない。更新がファイルを置き換える書き方なら、もとのファイルが古い token のまま残る。
+- Codex は `auth.json` の写しを作り、`refresh_token` を無効な値に替える。更新を試みても無効な値なので失敗し、もとの token には届かない。
+  symlink は使わない。
 
 ```bash
 # 認証。1 行目は access token の残りの分。測定の長さより短ければ、ユーザのセッションが更新した後にやり直す
@@ -191,7 +190,7 @@ iso harness sessions
 
 終わったら、ユーザの設定が変わっていないことを見てから、片付ける。Codex は `CODEX_HOME` ごとに常駐の daemon
 （`codex app-server --managed-daemon`）を起動し、tmux のサーバを終えても残る。`CODEX_HOME` の下に自分の写しの実行ファイル
-（約 500 MB）を置くので、ディレクトリを消す前に daemon を終える。
+を置くので、ディレクトリを消す前に daemon を終える。
 
 ```bash
 [ "$BEFORE" = "$(sha256sum ~/.claude/settings.json ~/.codex/config.toml)" ] && echo 同じ
@@ -206,7 +205,7 @@ iso tmux -S "$ISO_SOCK" kill-server
 ```
 
 tmux のサーバを終わらせる `kill-server` と `kill-session` は、`-S` か `-L` で socket を明示した形でだけ打つ。明示の無い形は、`TMUX_TMPDIR` を
-前に付けても `iso` を通しても、pane の中では `$TMUX` が勝ってユーザの tmux のサーバに届き、動いている全部のセッションが終わる（2026-11-15 に起きた）。
+前に付けても `iso` を通しても、pane の中では `$TMUX` が勝ってユーザの tmux のサーバに届き、動いている全部のセッションが終わる。
 guard が止める（→ [hook は止める側と止めない側に分ける / guard は事故になりやすい形を止める仕組みで、境界ではない](../src/agents_harness/docs/hooks.md#guard-は事故になりやすい形を止める仕組みで境界ではない)。
 決定の記録は [guard — 決定の記録 / guard は tmux のサーバとセッションを終わらせる形を、届く先が文字から言えるときだけ通す](./decisions/guard.md#guard-は-tmux-のサーバとセッションを終わらせる形を届く先が文字から言えるときだけ通す)）。
 隔離した環境を複数作ったときは、環境ごとに自分の socket のパス（上の ISO_SOCK）で 1 つずつ終わらせる。`/tmp/isolated-tmux.*` のような glob で一括に終わらせる形は書かない
