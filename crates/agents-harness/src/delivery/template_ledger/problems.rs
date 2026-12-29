@@ -250,7 +250,7 @@ fn history_problems(lang: Lang, rows: &[(String, Vec<String>)], files: &[(String
         if blobs.first().map(String::as_str) != Some(*now) {
             out.push(msg!(
                 "template_ledger.not_current",
-                "{table} の {rel}: 先頭が同梱する今の中身（{now}）でない（開発用の下位コマンド template-ledger で更新する）",
+                "{table} の {rel}: 先頭が同梱する今の中身（{now}）でない（開発用のサブコマンド template-ledger で更新する）",
                 table = table,
                 rel = rel,
                 now = now
@@ -281,7 +281,7 @@ fn history_problems(lang: Lang, rows: &[(String, Vec<String>)], files: &[(String
         if !seen.contains(rel.as_str()) {
             out.push(msg!(
                 "template_ledger.missing_path",
-                "{table} に {rel} が無い（開発用の下位コマンド template-ledger で更新する）",
+                "{table} に {rel} が無い（開発用のサブコマンド template-ledger で更新する）",
                 table = table,
                 rel = rel
             ));

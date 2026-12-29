@@ -780,7 +780,7 @@ copied here.
 - In the harness repository itself, it writes nothing and stops with 2 (it is the source of the delivery, not a destination).'''
 
 [template.help]
-source = "621a52fb1065"
+source = "cbed890829f7"
 text = '''
 Applies the template seeds bundled in the harness (files placed once at first, which this repository edits afterwards) to the clone you are in.
 

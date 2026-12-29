@@ -59,7 +59,7 @@ pub fn error_step(plan: &Plan) -> Option<Vec<String>> {
     if plan.files().any(|(_, action)| matches!(action, Action::Conflict(..))) {
         step.push(msg!(
             "template.error_conflict",
-            "- 衝突したファイルは、{folder}/ の下の衝突のマーカー付きの結果を参考に手動で直し、harness template apply --resolved <パス> で記録する（テンプレートの行をそのまま採ったときは、記録しなくても次の実行で取り込み済みになる）",
+            "- 衝突したファイルは、{folder}/ の下の衝突のマーカー付きの結果を参考に手動で直し、harness template apply --resolved <パス> で記録する（テンプレートの行をそのまま採ったときは、記録しなくても次の実行で反映済みになる）",
             folder = seed_merge_rel()
         ));
     }

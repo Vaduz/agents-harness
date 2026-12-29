@@ -4158,7 +4158,7 @@ source = "d1f1634c0436"
 text = "git hooks"
 
 [delivery.ledger_unreadable]
-source = "d3a9cf7fc776"
+source = "6ed31e0f5af1"
 text = "cannot read the delivery list ({ledger}): {why} (the harness package is broken)"
 
 [delivery.not_bundled]
@@ -5333,7 +5333,7 @@ source = "6bb4dff91b05"
 text = "{why}\nStopped partway. The files already written were not rolled back. The record ({record_file}) was not written.\nWhat to do next: fix the cause of the failed write and run harness template apply again. The files already written are read as unchanged, the rest are placed, and the record is made (harness template apply --check shows what is left)."
 
 [template.sha256_tree]
-source = "beaf4bb069e8"
+source = "531cd6b07c76"
 text = "this is a SHA-256 clone, so the content of the version taken in was not written as a git object (the SHA-1 name in the record cannot look it up). The next version will report that the content of the version taken in before is missing"
 
 [template.no_temp]
@@ -5357,7 +5357,7 @@ source = "7e6699506e23"
 text = "fix the files that could not be applied (units: {units}; a unit is a group of files that are applied together)"
 
 [template.error_conflict]
-source = "499819a6ad6d"
+source = "c036ec458983"
 text = "- for a file with a conflict, fix it by hand with the help of the result with conflict markers under {folder}/, and record it with harness template apply --resolved <path> (if you took the template lines as they are, the next run reads it as taken in even without the record)"
 
 [template.error_no_base]
@@ -5471,7 +5471,7 @@ source = "5d21d994a25b"
 text = "overwritten with --overwrite"
 
 [template.describe_taken]
-source = "48fe41afd6dd"
+source = "42f885be67fe"
 text = "the bundled version was already taken in"
 
 [template.describe_merge]
@@ -5487,7 +5487,7 @@ source = "61d593265c05"
 text = "no base"
 
 [template.describe_lost_base]
-source = "808f9ab4e432"
+source = "0816fd62d88e"
 text = "the content of the version taken in before is missing"
 
 [template.describe_unmergeable]
@@ -5719,7 +5719,7 @@ source = "5763fb799097"
 text = "{rel} in {table}: a path that is not bundled"
 
 [template_ledger.not_current]
-source = "775a82863f0a"
+source = "782aa2d9c262"
 text = "{rel} in {table}: the first entry is not the current bundled content ({now}) (update it with the development subcommand template-ledger)"
 
 [template_ledger.duplicate_blob]
@@ -5727,7 +5727,7 @@ source = "d31b0d78cf5e"
 text = "{rel} in {table}: {blob} appears twice"
 
 [template_ledger.missing_path]
-source = "5907bc93d20f"
+source = "aaef90b63dee"
 text = "{table} has no {rel} (update it with the development subcommand template-ledger)"
 
 [template_ledger.history_head]
@@ -5735,7 +5735,7 @@ source = "25b51d76db58"
 text = "[{history}.<language>]"
 
 [template_ledger.table_after]
-source = "04f77693bd20"
+source = "1379d5d0ab07"
 text = "another table ({table}) is after {head}. Put {head} as the last table of the ledger (stopped without rewriting it)"
 
 [template_ledger.record_file]
@@ -5787,7 +5787,7 @@ source = "8d0d877f20f1"
 text = "{key} of {at}"
 
 [template_ledger.retired_no_blobs]
-source = "bc216e77fc7a"
+source = "e4aa647b1e80"
 text = "blobs of {path} in retired is empty (without the past versions, a copy nobody edited cannot be told apart)"
 
 [template_ledger.retired_not_array]

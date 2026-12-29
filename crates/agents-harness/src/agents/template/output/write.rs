@@ -166,7 +166,7 @@ pub fn apply(dst: &Path, source: &Source, plan: &Plan) -> Result<(), String> {
             "{}",
             msg!(
                 "template.sha256_tree",
-                "SHA-256 の clone なので、取り込んだバージョンの内容を git の object に書いていない（記録にある SHA-1 の名前では参照できない）。次のバージョンでは「前に取り込んだバージョンの内容が無い」と表示する"
+                "SHA-256 の clone なので、反映したバージョンの内容を git の object に書いていない（記録にある SHA-1 の名前では参照できない）。次のバージョンでは「前に反映したバージョンの内容が無い」と表示する"
             )
         );
     }

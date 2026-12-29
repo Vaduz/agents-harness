@@ -336,7 +336,7 @@ pub fn rewrite_history(text: &str, history: &[(Lang, Rows)]) -> Result<String, S
     {
         return Err(msg!(
             "template_ledger.table_after",
-            "{head} の後に別の表（{table}）が在る。{head} は台帳の最後の表に置く（書き換えずに止める）",
+            "{head} の後に別の表（{table}）が在る。{head} は一覧の最後の表に置く（書き換えずに停止する）",
             head = head,
             table = after.trim_end()
         ));

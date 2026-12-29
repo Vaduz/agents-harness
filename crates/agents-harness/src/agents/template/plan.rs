@@ -109,11 +109,11 @@ impl Action {
             Action::Stale => msg!("template.describe_stale", "編集していない古いバージョン"),
             Action::Scaffold => msg!("template.describe_scaffold", "init が置いた設定ファイルのまま"),
             Action::Overwrite => msg!("template.describe_overwrite", "--overwrite で上書き"),
-            Action::Taken => msg!("template.describe_taken", "同梱のバージョンを取り込み済み"),
+            Action::Taken => msg!("template.describe_taken", "同梱のバージョンを反映済み"),
             Action::Merge(_) => msg!("template.describe_merge", "衝突なしで 3 方向マージできる"),
             Action::Conflict(..) => msg!("template.describe_conflict", "衝突"),
             Action::NoBase => msg!("template.describe_no_base", "基点が無い"),
-            Action::LostBase => msg!("template.describe_lost_base", "前に取り込んだバージョンの内容が無い"),
+            Action::LostBase => msg!("template.describe_lost_base", "前に反映したバージョンの内容が無い"),
             Action::Unmergeable(why) => msg!("template.describe_unmergeable", "適用できない: {why}", why = why),
             Action::Resolved => msg!("template.describe_resolved", "手動で直したと記録する"),
             Action::OtherLanguage(lang) => msg!(
