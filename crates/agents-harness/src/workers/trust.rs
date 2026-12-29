@@ -151,20 +151,20 @@ pub fn report(agent: &str, pane: &str, seen: Seen, window: Duration) -> String {
     match seen {
         Seen::Stopped(Screen::Folder(heading)) if agent == CLAUDE => msg!(
             "workers.trust_claude_folder",
-            "ペイン {pane} の claude が、フォルダの信頼の確認（{heading}）で止まっている。入力欄は出ていない。答え方は Organizer の役割文の「Claude のフォルダの信頼の確認」にある。",
+            "ペイン {pane} の claude が、フォルダの信頼の確認（{heading}）で止まっている。入力欄は出ていない。答え方は Organizer の役割プロンプトの「Claude のフォルダの信頼の確認」にある。",
             pane = pane,
             heading = heading
         ),
         Seen::Stopped(Screen::Folder(heading)) => msg!(
             "workers.trust_folder",
-            "ペイン {pane} の codex が、フォルダの信頼の画面（{heading}）で止まっている。最初のプロンプトは実行されていない。この画面に答えると、続けて hook の信頼の画面（{next}）が表示される。答え方は Organizer の役割文の「Codex の信頼の画面」にある。",
+            "ペイン {pane} の codex が、フォルダの信頼の画面（{heading}）で止まっている。最初のプロンプトは実行されていない。この画面に答えると、続けてフックの信頼の画面（{next}）が表示される。答え方は Organizer の役割プロンプトの「Codex の信頼の画面」にある。",
             pane = pane,
             heading = heading,
             next = HOOKS_HEADING
         ),
         Seen::Stopped(Screen::Hooks) => msg!(
             "workers.trust_hooks",
-            "ペイン {pane} の codex が、hook の信頼の画面（{heading}）で止まっている。最初のプロンプトは実行されていない。答え方は Organizer の役割文の「Codex の信頼の画面」にある。",
+            "ペイン {pane} の codex が、フックの信頼の画面（{heading}）で止まっている。最初のプロンプトは実行されていない。答え方は Organizer の役割プロンプトの「Codex の信頼の画面」にある。",
             pane = pane,
             heading = HOOKS_HEADING
         ),

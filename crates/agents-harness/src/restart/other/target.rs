@@ -228,7 +228,7 @@ fn target_location(agent: &str, pid: i64, root: &Path) -> Result<(PathBuf, Strin
     if !target_root.join(&role_file).is_file() {
         return Err(msg!(
             "restart.target_no_role_file",
-            "対象のディレクトリに役割文が無い: {path}",
+            "対象のディレクトリに役割プロンプトが無い: {path}",
             path = target_root.join(&role_file).display()
         ));
     }

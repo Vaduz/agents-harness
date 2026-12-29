@@ -493,8 +493,8 @@ pub const ORGANIZER: &str = "AGENT_ROLE=organizer CLAUDE_CODE_SESSION_ID=o-1 cla
 /// from).
 pub fn named_tree(path: &Path, config: &str) {
     let name = path.file_name().unwrap().to_string_lossy().to_string();
-    let organizer = format!("organizer の役割文 {name}\n");
-    let worker = format!("worker の役割文 {name}\n");
+    let organizer = format!("organizer の役割プロンプト {name}\n");
+    let worker = format!("worker の役割プロンプト {name}\n");
     tree(path, &[("organizer", &organizer), ("worker", &worker)], config);
 }
 
@@ -540,7 +540,10 @@ impl Fleet {
         } else {
             tree(
                 &org,
-                &[("organizer", "organizer の役割文\n"), ("worker", "worker の役割文\n")],
+                &[
+                    ("organizer", "organizer の役割プロンプト\n"),
+                    ("worker", "worker の役割プロンプト\n"),
+                ],
                 config,
             );
         }

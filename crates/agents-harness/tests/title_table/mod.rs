@@ -72,7 +72,7 @@ pub const NAMED: &[(bool, Option<&[&str]>)] = &[
     ),
     (
         false,
-        Some(&["{\"type\":\"assistant\",\"message\":{\"content\":\"\\\"custom-title\\\" を返す hook\"}}"]),
+        Some(&["{\"type\":\"assistant\",\"message\":{\"content\":\"\\\"custom-title\\\" を返すフック\"}}"]),
     ),
     (false, Some(&["壊れた JSON {"])),
     (true, Some(&["{\"type\":\"custom-title\",\"title\":\"myrepo なにか\"}"])),

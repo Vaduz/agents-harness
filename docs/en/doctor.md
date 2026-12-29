@@ -992,7 +992,7 @@ Items that inspect whether the settings of the agents are in effect: hooks, guar
 ### C33 display language and repository language
 
 - Placement: severity 3 (medium), parent T02
-- Content: whether the values of `repository` (the language of the text that stays in the repository and of the distributed documents and role texts), `message`, `organizer_reply`, `worker_reply` and `github` in `[language]` are valid, whether the translations bundled in the executable can be read, and whether the distributed documents and the applied seeds are in the configured language.
+- Content: whether the values of `repository` (the language of the text that stays in the repository and of the distributed documents and role prompts), `message`, `organizer_reply`, `worker_reply` and `github` in `[language]` are valid, whether the translations bundled in the executable can be read, and whether the distributed documents and the applied seeds are in the configured language.
 - configured:
   - `repository.valid` — [language] repository is not written, or is ja or en
   - `message.valid` — [language] message is not written, or is ja or en
@@ -1074,7 +1074,7 @@ Items that inspect whether the settings of the agents are in effect: hooks, guar
 - Next step: whichever applies of the exemption rows without a reason, `args` that is not a string, the step to add, and the install command.
 - Source: `crates/agents-harness/src/agents/doctor/c/c35.rs`
 
-## The GH group (hooks on the GitHub side)
+## The GH group (settings on GitHub)
 
 Items that check settings on the GitHub side. The code is under `crates/agents-harness/src/agents/doctor/gh/`. GH reads the Dependabot settings of the repository with `gh api`. GH-token reads the workflows of `.github/workflows/` line by line, going by their indentation (it does not use a YAML parser).
 

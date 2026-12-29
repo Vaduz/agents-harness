@@ -40,8 +40,8 @@ pub const FILES: &[(&str, &str)] = &[
 /// Locations inside the package → (destination, kind). Everything inside must be delivered.
 pub const TREES: &[(&str, &str, &str)] = &[
     ("docs", ".agents/harness/docs", "ハーネスの文書"),
-    ("prompts", ".agents/harness/prompts", "役割文"),
-    ("githooks", githooks::HOOKS_DIR, "git の hook"),
+    ("prompts", ".agents/harness/prompts", "役割プロンプト"),
+    ("githooks", githooks::HOOKS_DIR, "git のフック"),
 ];
 /// Human-facing names of the kinds. The kind names in the table are also identifiers (a development subcommand matches
 /// against them), so no translation is placed in the table; they are put into the display language here when output. In
@@ -53,8 +53,8 @@ fn kind_label(kind: &str) -> String {
         "Node の断片" => msg!("delivery.kind.node_fragment", "Node の断片"),
         "tmux の配置" => msg!("delivery.kind.tmuxp", "tmux の配置"),
         "ハーネスの文書" => msg!("delivery.kind.docs", "ハーネスの文書"),
-        "役割文" => msg!("delivery.kind.prompts", "役割文"),
-        "git の hook" => msg!("delivery.kind.githooks", "git の hook"),
+        "役割プロンプト" => msg!("delivery.kind.prompts", "役割プロンプト"),
+        "git のフック" => msg!("delivery.kind.githooks", "git のフック"),
         other => other.to_string(),
     }
 }
@@ -354,10 +354,11 @@ mod tests {
     // A tree line names the first lacking path, and counts the rest only when there are more.
     #[test]
     fn tree_line_names_the_first_and_counts_the_rest() {
-        assert_eq!(tree_line("役割文", &[]), None);
-        let one = tree_line("役割文", &strings(&[".agents/harness/prompts/a.md"])).expect("1 entry");
+        assert_eq!(tree_line("役割プロンプト", &[]), None);
+        let one = tree_line("役割プロンプト", &strings(&[".agents/harness/prompts/a.md"])).expect("1 entry");
         assert!(one.contains(".agents/harness/prompts/a.md") && !one.contains('1'));
-        let three = tree_line("役割文", &strings(&[".agents/harness/prompts/a.md", "b", "c"])).expect("3 entries");
+        let three =
+            tree_line("役割プロンプト", &strings(&[".agents/harness/prompts/a.md", "b", "c"])).expect("3 entries");
         assert!(three.contains(".agents/harness/prompts/a.md") && three.contains('2'));
     }
 

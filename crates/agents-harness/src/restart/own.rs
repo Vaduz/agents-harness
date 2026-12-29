@@ -72,7 +72,7 @@ fn require_role_file(role: &str, root: &Path) -> Result<String, String> {
     if !root.join(&role_file).is_file() {
         return Err(msg!(
             "restart.no_role_file",
-            "役割文が無い: {path}",
+            "役割プロンプトが無い: {path}",
             path = root.join(&role_file).display()
         ));
     }

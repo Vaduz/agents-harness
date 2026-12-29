@@ -213,9 +213,9 @@
 - 設定:
   - `configured.fixed` — この観点で確認するものは無い（常に pass）
 - 実体:
-  - `hook_table.read` — 同梱した hook の本体の文字列リテラルの一覧を 1 件以上読める。確認しない: <プロセス> が 60 秒以内に終了しなかったので、確認していない（doctor は 60 秒より長い処理を待たない）
+  - `hook_table.read` — 同梱したフックの本体の文字列リテラルの一覧を 1 件以上読める。確認しない: <プロセス> が 60 秒以内に終了しなかったので、確認していない（doctor は 60 秒より長い処理を待たない）
 - 動作:
-  - `deny.no_adr_number` — 読めた文面に、`ADR` と 4 桁の番号の組み合わせが無い。確認しない: hook の本体の文字列の一覧を読めないので、確認する対象が無い（「実体」が fail のため） ／ <プロセス> が 60 秒以内に終了しなかったので、確認していない（doctor は 60 秒より長い処理を待たない）
+  - `deny.no_adr_number` — 読めた文面に、`ADR` と 4 桁の番号の組み合わせが無い。確認しない: フックの本体の文字列の一覧を読めないので、確認する対象が無い（「実体」が fail のため） ／ <プロセス> が 60 秒以内に終了しなかったので、確認していない（doctor は 60 秒より長い処理を待たない）
 - 状態: implemented か defect。固定したバージョンの `__hooks literals` がタイムアウトしたときは、実体と動作を確認しない（読めないとも、該当が無いとも数えない）。
 - ソース: `crates/agents-harness/src/agents/doctor/t/t08.rs`
 
@@ -430,7 +430,7 @@
   - それ以外は、3 つの観点の結果で決まる。
 - ソース: `crates/agents-harness/src/agents/doctor/c/c01.rs`。記録を読むコードは `crates/agents-harness/src/agents/doctor/c/c01_record.rs`
 
-### C02 hook と skill の実体共有
+### C02 フックと skill の実体共有
 
 - 位置づけ: 重要度 3（中）、親 C01
 - 内容: `.claude/skills`・`.agents/skills`・`.codex/hooks.json` が、本体を 1 か所にだけ持つ symlink になっているか。ハーネスのリポジトリでは、`.claude/skills` と `.agents/skills` が `src/agents_harness/skills/` を指し、`.codex/hooks.json` が `.agents/hooks.json` を指す。派生リポジトリでは、配布するファイルの一覧にある symlink のすべてを点検する。
@@ -992,7 +992,7 @@
 ### C33 表示の言語と設定の言語
 
 - 位置づけ: 重要度 3（中）、親 T02
-- 内容: 設定の `[language]` の `repository`（リポジトリに残る文と、配布する文書と役割文の言語）・`message`・`organizer_reply`・`worker_reply`・`github` の値が正しく、実行ファイルに同梱した訳を読め、配布した文書と適用した seed の言語が設定と一致するか。
+- 内容: 設定の `[language]` の `repository`（リポジトリに残る文と、配布する文書と役割プロンプトの言語）・`message`・`organizer_reply`・`worker_reply`・`github` の値が正しく、実行ファイルに同梱した訳を読め、配布した文書と適用した seed の言語が設定と一致するか。
 - 設定:
   - `repository.valid` — [language] repository は、書かれていないか、ja か en
   - `message.valid` — [language] message は、書かれていないか、ja か en
@@ -1074,7 +1074,7 @@
 - 次にすること: 理由の無い除外の行、文字列でない `args`、追加する step、インストールのコマンドのうち、当てはまるものを出力する。
 - ソース: `crates/agents-harness/src/agents/doctor/c/c35.rs`
 
-## GH グループ（GitHub 側の hook）
+## GH グループ（GitHub の設定）
 
 GitHub 側の設定を点検する項目。コードは `crates/agents-harness/src/agents/doctor/gh/` の下にある。GH はリポジトリの Dependabot の設定を `gh api` で読み取る。GH-token は `.github/workflows/` の workflow を、インデントを手がかりに行単位で読み取る（YAML のパーサは使わない）。
 
