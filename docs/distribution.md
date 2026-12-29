@@ -213,7 +213,7 @@ bootstrap は、`mise where` と `mise install` の両方に `conf.d` のバー�
 ## 呼び出し元の環境変数
 
 - `PYTHONPATH` は外す。`harness` も起動の最初に自分の環境から外し、自動のバージョンアップと引き継ぎで起動する `sync` にも渡さない。
-  `harness` が起動する子のプロセスにも届かないので、`[git.pre_commit] steps` のコマンドが `PYTHONPATH` を必要とする場合は、コマンドの
+  `harness` が起動する子のプロセスにも渡らないので、`[git.pre_commit] steps` のコマンドが `PYTHONPATH` を必要とする場合は、コマンドの
   側で設定する（→
   [docs/decisions/sync.md / 起動する package から呼び出し元の PYTHONPATH を外す](./decisions/sync.md#起動する-package-から呼び出し元の-pythonpath-を外す)）。
 - `MISE_USE_VERSIONS_HOST=false` を bootstrap と `harness` が設定し、mise の versions host（mise-versions.jdx.dev）にツールの名前を
