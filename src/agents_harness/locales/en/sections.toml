@@ -409,8 +409,8 @@ en_hash = "ead3c1a0cb43"
 file = "src/agents_harness/docs/multi-agent.md"
 ja = "メッセージの流れ"
 en = "the-flow-of-messages"
-ja_hash = "f866fc1e4774"
-en_hash = "a131d776e2f0"
+ja_hash = "432cc52b60f9"
+en_hash = "0b367a3f58bf"
 
 [[section]]
 file = "src/agents_harness/docs/multi-agent.md"
@@ -1683,8 +1683,8 @@ en_hash = "55cc28f0ae16"
 file = "src/agents_harness/docs/sessions.md"
 ja = "worker-の-clone-へのファイルのコピー"
 en = "files-copied-to-worker-clones"
-ja_hash = "43cf439b7fc1"
-en_hash = "7165e5e9366b"
+ja_hash = "18b3a5edc161"
+en_hash = "13176a9bc3c5"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"
@@ -1809,8 +1809,8 @@ en_hash = "35b91d34539b"
 file = "src/agents_harness/docs/sessions.md"
 ja = "再起動したことの確認"
 en = "confirming-a-restart"
-ja_hash = "94f9f2172079"
-en_hash = "98829b8f556c"
+ja_hash = "26bf6b50abe2"
+en_hash = "52df377e9d8a"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"
@@ -1838,21 +1838,21 @@ file = "src/agents_harness/docs/sessions.md"
 ja = "会話の切り替えと再起動"
 en = "clearing-the-conversation-or-restarting"
 ja_hash = "2392f264a7c2"
-en_hash = "8968f671d8e1"
+en_hash = "5c28f8c3125c"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"
 ja = "作業用のディレクトリの削除"
 en = "removing-working-directories"
 ja_hash = "3376b31d4a59"
-en_hash = "83e3eed523e1"
+en_hash = "2b76899cbaa4"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"
 ja = "セッションの開始時のバージョンアップ"
 en = "upgrading-at-the-start-of-a-session"
-ja_hash = "a127e61548ab"
-en_hash = "6407e9083f82"
+ja_hash = "ba7d8014d208"
+en_hash = "02da8eda5596"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"

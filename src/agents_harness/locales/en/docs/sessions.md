@@ -66,7 +66,7 @@ second is the dashboard. The Worker panes are not written in the layout. After b
     If the destination has other contents or another mode, it is overwritten from the source (a line added only in the Worker's clone is lost). The mode follows the source.
   - The output carries only the file name and whether it was copied, overwritten, left alone because it was the same, or not copied (with the reason); never a value. `--check` prints what it would copy in the same form and writes nothing.
     The destination in a clone that does not exist yet is judged after the clone is prepared.
-  - A Worker restarting its own pane does not copy (it cannot decide the Organizer's clone from its own name). The files arrive with an Organizer's restart and at launch.
+  - A Worker restarting its own pane does not copy. The files arrive with an Organizer's restart and at launch.
   - A copied value can be used by the Worker. The `permissions.deny` of the wiring stops an agent from reading `.env` with Read, but the harness process does this copy.
     Take a key you do not want to give a Worker off the list, or do not keep it in the Organizer's `.env`.
 
@@ -313,7 +313,7 @@ variables are expanded in any of session, window, and pane, and do not depend on
     which gives the same decision at any time (0 if it can identify itself, otherwise 1 with the reason). After
     the notice has dropped out of the conversation through compaction, or in a Codex session, which has no
     SessionStart notice, `--status` is the only path.
-    It passes without confirmation under the permission rule above (`restart:*`).
+    It passes without confirmation under the permission rule (`restart:*`) of [Subcommands that run without a confirmation](#subcommands-that-run-without-a-confirmation).
 
 # Restarting a Worker from the Organizer
 
@@ -385,8 +385,6 @@ variables are expanded in any of session, window, and pane, and do not depend on
   `--check` prints the two versions that `auto` compared and the reason for its choice.
   The earlier key `restart_worker_on_close` is read only when `worker_on_close` is not written (true is `restart`, false is `none`).
   The default is defined authoritatively in the code
-- If `restart_worker_on_close` in `[harness]` of the settings is false, `--closed` does nothing. The default is
-  defined authoritatively in the code
   (→ [The code is the authoritative list of keys](./configuration.md#the-code-is-the-authoritative-list-of-keys)).
   It is restart that reads the settings and branches, and the Organizer runs the same command regardless of
   the settings.
@@ -406,17 +404,12 @@ variables are expanded in any of session, window, and pane, and do not depend on
 
 ## Removing working directories
 
+- The working directories (`tmp/claude-<8 characters>-*/`) of a Worker's clone whose task is over are removed with `harness tmp-clean --worker <number>` (`--check` only prints what would be removed). The ones removed are those whose
   8 characters are not the start of the id of any conversation that is running now (after `/clear` the process lives on and the conversation id changes, so it is decided by the id and not by whether the process is alive).
   Only in a clone whose task is over (`tasks accept` or `tasks withdraw` is done): a task that is being worked, was sent back, is reported or has no record is the one a restart after a crash recovers from these directories, so
   they stay. A directory with a file that git tracks, a name that does not start with `claude-`, a symlink and the Organizer's clone are not deleted, and nothing is deleted when a conversation id cannot be read.
   `[harness] worker_tmp_clean = false` keeps them. `restart --worker <number>` with `--closed` or `--new` runs the same after the pane has been handed to tmux. A directory made by a Codex session is deleted too when its
   id is none of the running ones (the reasons and the conditions measured are in docs/decisions/tmp-clean.md of agents-harness, "The working directories of a Worker whose task is over are deleted").
-- When a conversation is made new (`--closed` with `restart` and with `clear`, and `--new`), the `tmp/claude-<8 characters>-*/` directories of that Worker's clone whose owner session has
-  ended are deleted (a restart does it after the pane has been handed to tmux; `/clear` does it after the conversation id changed, counting the ones named with the earlier conversation id as those of an owner that has ended).
-  Only in a clone whose task is over (`tasks accept` or `tasks withdraw` is done): the task that is being worked or was sent back is the one a restart after a crash recovers from these directories, so
-  they stay. A directory with a file that git tracks, one of a live session, one whose owner is unknown, a name that does not start with `claude-`, and the Organizer's clone are not deleted. `--check` only says what would go.
-  `[harness] restart_worker_tmp_clean = false` keeps them. Nothing is deleted where `worker_on_close` is `none` and nothing is done to the pane. A directory made by a Codex session is not deleted, since its owner cannot be
-  looked up (the reasons and the conditions measured are in docs/decisions/tmp-clean.md of agents-harness, "The working directories of a Worker whose task is over are cleared when its pane is restarted").
 
 # Upgrading at the start of a session
 
@@ -428,7 +421,7 @@ variables are expanded in any of session, window, and pane, and do not depend on
   `sync --to <latest>` if the files that the harness touches have no uncommitted changes, and commits only the
   changed files (it does not push). The session that raised the version restarts itself with
   `src/agents_harness/bin/bootstrap restart --resume` as the notice says, and the Organizer confirms that all Workers have come back (→
-  [Pitfalls in judgment](./multi-agent.md#pitfalls-in-judgment)). The reason for typing the restart after a version upgrade in the bootstrap form is in the next item. The design is "最新への自動のバージョンアップ" (automatic upgrade to the
+  [Pitfalls in judgment](./multi-agent.md#pitfalls-in-judgment)). The reason for typing the restart after a version upgrade in the bootstrap form is in [Restarting after an upgrade](#restarting-after-an-upgrade). The design is "最新への自動のバージョンアップ" (automatic upgrade to the
   latest) in "バージョンアップ" (upgrading) in docs/distribution.md of agents-harness.
   - The commit goes through the checks before a commit, so in a repository with long checks, the start of the first
     session after a new Release waits for that long. When it cannot commit, the upgrade is put back with its staging

@@ -64,7 +64,7 @@ Organizer の clone のルートで `harness start` を打つと、雛形のま�
     写し先に違う中身か権限があれば、写し元で上書きする（Worker の clone だけで足した行は消える）。権限は写し元に合わせる。
   - 出力に出るのは、ファイルの名前と、写した・上書きした・同じなので触らなかった・写さなかった（と理由）だけで、値は出さない。`--check` は、写す予定を同じ形で出して何も書かない。
     まだ無い clone の写し先は、用意した後に判定する。
-  - Worker が自分のペインを再起動するときは写さない（自分の名前から Organizer の clone を決められないため）。届くのは、Organizer の再起動と、起動の時である。
+  - Worker が自分のペインを再起動するときは写さない。届くのは、Organizer の再起動と、起動の時である。
   - 写した値は Worker から使える。エージェントが `.env` を Read で読むことは配線の `permissions.deny` が止めるが、この写しはハーネスのプロセスが行う。
     Worker に渡したくない鍵は、一覧から外すか、Organizer の `.env` に置かない。
 
@@ -297,7 +297,7 @@ session・window・pane のどこでも展開され、打った場所に依存�
     harness restart --resume で再起動された」に時刻・前のセッション id・置き場を添えた 1 行が入る。もう 1 つは
     `harness restart --status` で、同じ判定をいつでも出す（名乗れれば 0、名乗れなければ理由を出して 1）。コンパクションで
     知らせが会話から落ちた後や、SessionStart の知らせが無い Codex のセッションでは、`--status` が唯一の経路。
-    上の許可の規則（`restart:*`）で確認なしに通る。
+    [確認なしで実行できるサブコマンド](#確認なしで実行できるサブコマンド)の許可の規則（`restart:*`）で確認なしに通る。
 
 # Organizer による Worker の再起動
 
@@ -393,7 +393,7 @@ session・window・pane のどこでも展開され、打った場所に依存�
   セッションの頭の hook（`session-start-tools`）が、ハーネスが触るファイルに未 commit の変更が無ければ
   `sync --to <最新>` を起動し、変わったファイルだけを commit する（push はしない）。バージョンアップしたセッションは、知らせのとおり
   自分で `src/agents_harness/bin/bootstrap restart --resume` を打って再起動し、Organizer は全 Worker の再起動を確認する（→
-  [判断の落とし穴](./multi-agent.md#判断の落とし穴)）。バージョンアップの後の再起動を bootstrap の形で打つ理由は、次の項目。設計は agents-harness の docs/distribution.md の「バージョンアップ」の
+  [判断の落とし穴](./multi-agent.md#判断の落とし穴)）。バージョンアップの後の再起動を bootstrap の形で打つ理由は、[バージョンアップの後の再起動](#バージョンアップの後の再起動)。設計は agents-harness の docs/distribution.md の「バージョンアップ」の
   「最新への自動のバージョンアップ」。
   - commit は commit 前の検査を通すので、検査の長いリポジトリでは、新しい Release の後の最初のセッションの開始がその分
     待つ。commit できなかったときは、バージョンアップをステージごと戻し、理由の全文を git-dir の中の

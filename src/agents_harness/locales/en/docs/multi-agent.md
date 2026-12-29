@@ -181,7 +181,7 @@ databases, settings that affect the whole machine (such as crontab), and outward
   appended to the name (measured by a Worker of another repository, 2026-09-28; Claude Code on that machine was
   2.1.283).
 - The Organizer reads `harness sessions --json` as a supplement to ListAgents. Codex sessions that ListAgents does
-  not list (the explanation of Codex lower in this section) and hand-started sessions without a role also appear
+  not list (→ [Starting and managing sessions / Codex panes](./sessions.md#codex-panes)) and hand-started sessions without a role also appear
   in it as running on this machine. The destination to send to is still the ListAgents row, and
   `harness sessions` is read only to confirm which sessions are running.
 - Do not poll to wait. Receive the notification that the other side has become free. Polling consumes the other

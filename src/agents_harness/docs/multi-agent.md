@@ -172,8 +172,8 @@ Worker もユーザ本人に確認してよい。指示そのものを書き換�
 - 同じ名前のセッションが 2 つあるとき（このマシンのセッションと Remote Control の行が並ぶなど）は、名前
   だけの SendMessage は届かない。ListAgents の行が示す `[ref]` を名前の後ろに付けて送る（別のリポジトリの
   Worker の実測、2026-09-28。このマシンの Claude Code は 2.1.283）。
-- Organizer は、ListAgents の補いに `harness sessions --json` を読む。ListAgents に載らない Codex のセッション（この節の下の
-  Codex の説明）や、役割の付かない手で開始したセッションも、このマシンで動いているものとして並ぶ。宛先に使うのは
+- Organizer は、ListAgents の補いに `harness sessions --json` を読む。ListAgents に載らない Codex のセッション（→
+  [セッションの起動と管理 / Codex のペイン](./sessions.md#codex-のペイン)）や、役割の付かない手で開始したセッションも、このマシンで動いているものとして並ぶ。宛先に使うのは
   これまでどおり ListAgents の行で、`harness sessions` は動いているセッションを確認するために読むだけにする。
 - 待つためのポーリングをしない。相手が空いたことは通知で受け取る。ポーリングは相手のターンを
   消費するうえ、待っている間ずっと自分のセッションが動き続ける。
