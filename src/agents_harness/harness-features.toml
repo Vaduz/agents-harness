@@ -258,7 +258,7 @@ manual = ["Worker の clone で、開発用の build の harness watch を使い
 gaps = "対象は watch を起動した clone のファイルシステム 1 つだけで、TMPDIR や状態の置き場が別のファイルシステムにあって埋まっても知らせない。知らせたかどうかは watch の記憶にだけあり、同じマシンで watch が 2 つ動くと 2 通届き、起動し直すとまだ低ければまた届く。知らせを受けるのは watch を起動した clone のリポジトリの Organizer だけで、同じディスクを使う別のリポジトリの Organizer は、そこで watch を動かしていなければ受けない。WSL2 では仮想ディスクの値で、Windows の側のドライブが先に埋まることがある。権限なしの mount namespace が無い環境では、統合試験は何も確かめずに通る"
 
 [[feature]]
-id = "config"
+id = "config-file"
 name = "1 つの設定ファイル"
 prevents = "リポジトリ固有の値が散らばって片方が腐るのを防ぐ。読む場所を crates/agents-harness/src/config/mod.rs の 1 か所に閉じ、知らないキーは doctor が落とす（綴り間違いが既定値に倒れない）。配る設定は全行コメントで既定値を見せ、コードの既定値とのずれを doctor が見る。同じプロセスの複数のスレッドから同時に読んでも、全員が読み終えた設定を受け取る。設定が読めないときは既定値で動いて 1 行知らせる"
 requires = []

@@ -1028,8 +1028,8 @@ en_hash = "645342148081"
 file = "docs/doctor.md"
 ja = "t12-機能のレジストリとこの-clone-の食い違い"
 en = "t12-mismatch-between-the-feature-registry-and-this-clone"
-ja_hash = "ccb547807678"
-en_hash = "3327c6c8250c"
+ja_hash = "c44da2f65d29"
+en_hash = "fe2c193d103c"
 
 [[section]]
 file = "docs/doctor.md"

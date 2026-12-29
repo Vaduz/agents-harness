@@ -1870,6 +1870,10 @@ text = "the feature registry is not delivered to a clone in the package form (T1
 source = "59059b7d4af7"
 text = "cannot read {path} (the feature registry owned by the harness)"
 
+[doctor.t12.duplicate_ids]
+source = "4229514a4a55"
+text = "more than one feature has the same id: {ids}"
+
 [doctor.t12.missing_files]
 source = "5ea996fd3719"
 text = "lists files that do not exist: {files}"
@@ -2371,6 +2375,10 @@ text = "`sync --check` of the delivered bootstrap ends with exit code 0"
 [doctor.t12.cond.registry_read]
 source = "df6b7ee22a6e"
 text = "the feature registry ({path}) exists, can be read, and lists at least one feature"
+
+[doctor.t12.cond.ids_unique]
+source = "ebf8424569eb"
+text = "every feature id of the registry belongs to one feature only"
 
 [doctor.t12.cond.files_exist]
 source = "77b708a47859"
