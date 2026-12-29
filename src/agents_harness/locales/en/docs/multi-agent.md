@@ -233,51 +233,61 @@ The acceptance check and the confirmations also follow these rules.
 
 # Operations a Worker cannot run
 
-The Organizer performs, on behalf of a Worker, what the Worker cannot proceed with by itself. If a Worker added permissions or settings by itself, the Worker would be widening its own
-permissions, and having a blocking side would lose its meaning. Therefore 3 lines are drawn.
+The Organizer performs, on behalf of a Worker, the operations that the Worker cannot proceed with by itself. If a
+Worker added permissions or settings by itself, the Worker would be widening its own permissions, and having a guard
+would lose its meaning.
 
-- Operations stopped by the harness's guard are not performed on the Worker's behalf. The guard's rules forbid an
+- Do not perform, on a Worker's behalf, an operation that the harness's guard stopped. The guard's rules forbid an
   operation no matter who runs it, so if a decision is wrong, file an Issue and fix the guard.
-- Operations stopped on the Worker's side by the permission prompts of Claude Code or by the auto mode classifier
-  are performed by the Organizer, going through the Organizer's own permission prompts as they are. Removing
-  prompts, rephrasing commands to get them through, and changing permission rules or guard settings are not done.
-  Permission rules are delivered by the harness through the wiring, and it is the owner of the repository who
-  adds missing rules.
-- The working trees and commits of other clones are not subject to this. Restarting a pane only replaces the
-  process and does not write to the working tree.
-
-What was performed on a Worker's behalf is recorded as a comment on the Issue with the commands and the results.
-
-A stopped Worker does not add permissions or settings by itself; it sends the command it ran and the message that stopped it to the Organizer.
+- An operation that the permission prompts of Claude Code or the auto mode classifier stopped on the Worker's side is
+  run by the Organizer, going through the Organizer's own permission prompts as they are.
+- In doing so, do not remove prompts, do not rephrase commands to get them through, and do not change permission rules
+  or guard settings.
+- The harness delivers the permission rules in `.claude/settings.json`. It is the owner of the repository who adds
+  missing rules.
+- The working trees and commits of other clones are not operations to perform on a Worker's behalf. Restarting a pane
+  only replaces the process and does not write to the working tree.
+- Record an operation performed on a Worker's behalf as a comment on the Issue with the commands and the results.
+- A stopped Worker does not add permissions or settings by itself. It sends the command it ran and the message that
+  stopped it to the Organizer.
 
 # Decisions to confirm with the user
 
-Irreversible operations, outward-facing operations, and judgments that change the scope of work are decided by
-the Organizer after confirming with a person. If each Worker asked a person, the same judgment would be made
-separately for each clone. Whether confirmation with the user is needed is also decided by the Organizer.
+The Organizer decides irreversible operations, outward-facing operations and judgments that change the scope of work
+after confirming with the user. Whether confirmation with the user is needed is also decided by the Organizer. If each
+Worker asked the user, the same judgment would be made separately for each clone.
 
-There is only one exception. For work that changes the sources from which its own instructions are loaded
-(`AGENTS.md`, the role prompts, and the hook wiring), a Worker may also confirm with the user directly. For work
-that rewrites the instructions themselves, the judgment of the side that gave the instructions cannot serve as
-the basis.
+In the PR flow, the following 2 merges do not need confirmation with the user. The user has already decided them. Every
+other irreversible or outward-facing operation, a Release among them, is confirmed with the user.
 
-When the watch tells the Organizer that the free space of the disk is low (→ [Filling in the settings / The settings of the dashboard are written in the [watch] section](./configuration.md#the-settings-of-the-dashboard-are-written-in-the-watch-section)), the Organizer asks the user before deciding whether to free space (clearing `target/`, for example).
+- Merging a Worker's pull request that has passed code review and the acceptance check (→ "作業の流れの既定は PR の形にし、作業中の担当は割り当てたときの流れのまま終える" in docs/decisions/tasks.md of agents-harness).
+- Opening and merging the pull request that upgrades the harness (→ "PR の形ではセッションの開始時に自動ではバージョンアップせず、Organizer が PR で取り込む" in docs/decisions/sync.md of agents-harness).
+
+There is one exception. For work that changes the sources from which its own instructions are loaded (`AGENTS.md`, the
+role prompts and the hook settings), a Worker may also confirm with the user directly. For work that rewrites the
+instructions themselves, the judgment of the side that gave the instructions cannot serve as the basis.
+
+When the watch tells the Organizer that the free space of the disk is low (→
+[Filling in the settings / The settings of the dashboard are written in the [watch] section](./configuration.md#the-settings-of-the-dashboard-are-written-in-the-watch-section)),
+the Organizer asks the user before deciding whether to free space (deleting `target/`, for example).
 
 # Owners of shared resources
 
-For things that can be written from only one place, decide the one clone that may write them. This applies to
-databases, settings that affect the whole machine (such as crontab), and outward-facing publication targets.
+For a resource that can be written from only one place, decide the one clone that may write it. This applies to
+databases, settings that affect the whole machine (such as crontab) and outward-facing publication targets.
 
-- The owner is protected by `db_paths` and `db_owner_marker` in `[guard]`. The contents of the decision are not
-  written here
-  (→ [The blocking side and the non-blocking side](./configuration.md#the-blocking-side-and-the-non-blocking-side)).
-- Whether a clone is the owner is determined not by a setting value but by the facts of the working tree that
-  runs. The marker file is not tracked, so adding clones does not add owners.
-- A clone that is not the owner sends the contents of the change to the owner. The owner runs it in its own clone
-  and returns the result to the requester.
-- The owner is the Organizer's clone (the same as in the role prompts). Even when a Worker is stopped and cannot
-  send the request, the Organizer performs it on the Worker's behalf (→ [Operations a Worker cannot run](#operations-a-worker-cannot-run)).
-- The blocking side protects only the resources written in the settings, so do not run an operation that affects the whole machine from a clone that is not the owner, even on a resource that is not written there.
+- The owner is the Organizer's clone.
+- A clone that is not the owner sends the contents of the change to the owner. The owner runs it in its own clone and
+  returns the result to the requester.
+- Even when a Worker is stopped and cannot send the request, the Organizer performs it on the Worker's behalf (→
+  [Operations a Worker cannot run](#operations-a-worker-cannot-run)).
+- The owner is protected by `db_paths` and `db_owner_marker` in `[guard]`. The contents of the decision are not written
+  here (→
+  [The blocking side and the non-blocking side](./configuration.md#the-blocking-side-and-the-non-blocking-side)).
+- Whether a clone is the owner is determined not by a setting value but by the state of the working tree that runs the
+  command. git does not track the file that marks the owner, so adding clones does not add owners.
+- The guard protects only the resources written in the settings. Even for a resource that is not written there, do not
+  run an operation that affects the whole machine from a clone that is not the owner.
 
 # Messages
 

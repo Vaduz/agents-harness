@@ -444,22 +444,22 @@ en_hash = "7ec2b113aad9"
 file = "src/agents_harness/docs/multi-agent.md"
 ja = "worker-ができない操作"
 en = "operations-a-worker-cannot-run"
-ja_hash = "38ed97a93f28"
-en_hash = "9e9314d4889f"
+ja_hash = "0cdbecdbf5e0"
+en_hash = "2ead5843d08e"
 
 [[section]]
 file = "src/agents_harness/docs/multi-agent.md"
 ja = "ユーザに確認する判断"
 en = "decisions-to-confirm-with-the-user"
-ja_hash = "0a366f6923c9"
-en_hash = "ff0e1244b93e"
+ja_hash = "0a68abc2e9a5"
+en_hash = "4ad363912c6f"
 
 [[section]]
 file = "src/agents_harness/docs/multi-agent.md"
 ja = "共有資源の持ち主"
 en = "owners-of-shared-resources"
-ja_hash = "2d0f58e82537"
-en_hash = "d2a712943427"
+ja_hash = "8b16eade6a29"
+en_hash = "8cdc93403aa8"
 
 [[section]]
 file = "src/agents_harness/docs/multi-agent.md"
