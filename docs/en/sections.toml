@@ -111,8 +111,8 @@ en_hash = "49605952f2e4"
 file = "README.ja.md"
 ja = "変更されるものと既定のふるまい"
 en = "what-it-changes-and-what-it-does-by-default"
-ja_hash = "330f22b137cb"
-en_hash = "329c88560d01"
+ja_hash = "51f8a6841e3e"
+en_hash = "f8a7cfd1611c"
 
 [[section]]
 file = "README.ja.md"
@@ -286,8 +286,8 @@ en_hash = "ad4ad7677e74"
 file = "docs/dashboard.md"
 ja = "再起動する条件"
 en = "when-a-session-is-restarted"
-ja_hash = "149cac7ad376"
-en_hash = "e0869197abb7"
+ja_hash = "27fea8c96ccd"
+en_hash = "195bf3cbcacb"
 
 [[section]]
 file = "docs/dashboard.md"

@@ -16,7 +16,7 @@
 # - Put `AGENT_ROLE=<role>` only on a line that starts an agent. The session name hook reads the role from it.
 #   Do not put it on the `harness watch` line.
 # - Each pane starts a shell and then types the command, so the pane remains after the agent exits.
-# (-> .agents/harness/docs/multi-agent.md#how-sessions-are-started)
+# (-> .agents/harness/docs/sessions.md#the-tmux-layout)
 
 session_name: ${AGENT_REPO_NAME}
 start_directory: ${AGENT_REPO_ROOT}

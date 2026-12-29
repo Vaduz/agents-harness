@@ -16,7 +16,7 @@
 # - `AGENT_ROLE=<役割>` は、エージェントを起動する行にだけ書く。セッション名のフックがここから役割を読む。
 #   `harness watch` の行には付けない。
 # - 各ペインはシェルを起動してからコマンドを入力するので、エージェントを終了してもペインは残る。
-# （→ .agents/harness/docs/multi-agent.md#起動の形）
+# （→ .agents/harness/docs/sessions.md#tmux-の配置）
 
 session_name: ${AGENT_REPO_NAME}
 start_directory: ${AGENT_REPO_ROOT}

@@ -35,7 +35,7 @@ in neither are placed directly under the root.
     (→ [How skills are placed](#how-skills-are-placed)).
   - `src/agents_harness/prompts/`: role prompts that are added to the system prompt at start. There are ones for
     the Organizer and the Worker for running with multiple agents
-    (→ [Running with multiple agents / How sessions are started](./multi-agent.md#how-sessions-are-started)).
+    (→ [Starting and managing sessions / Flags for each role](./sessions.md#flags-for-each-role)).
   - `src/agents_harness/githooks/`: the git hooks. A per-clone setting (core.hooksPath) points here.
   - `src/agents_harness/schema/`: the JSON Schema of the message file and of the log line of `harness message`. The executable only bundles it, and it is not delivered to
     derived repositories. The check is written by hand in Rust, and a decision table holds the Schema's required keys and the implementation together.

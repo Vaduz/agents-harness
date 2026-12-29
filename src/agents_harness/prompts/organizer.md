@@ -438,7 +438,7 @@ Worker が guard や auto mode の分類器に止められて、自分では `ha
   いるなど）に使う。止めた判断を会話ごと消して同じ操作を打ち直させることになるので、分類器が止めた操作を
   通す手段には使わない。
 
-形と止める条件は `src/agents_harness/docs/multi-agent.md` の「起動の形」。
+形と止める条件は `src/agents_harness/docs/sessions.md` の「セッションの再起動」。
 
 # ユーザへの確認
 
