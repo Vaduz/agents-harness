@@ -107,7 +107,7 @@ When the session of a Worker that holds a task is gone, or the Worker stays idle
 
 After a version upgrade and after a restart, the Organizer has every Worker run `harness version`, checks that the pinned version and the installed version match, and restarts the panes of the Workers that do not answer.
 
-Baseline values (the number of decision table rows or the number of doctor cells) are not handed over. The Worker
+Baseline values (the number of decision table rows or the number of doctor aspects) are not handed over. The Worker
 measures them in its own clone before starting. A handed-over number is from the time it was measured and becomes
 outdated when another Issue is merged.
 
