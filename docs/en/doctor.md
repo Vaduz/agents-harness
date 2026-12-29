@@ -19,7 +19,13 @@ For each item that `harness doctor` runs, this document says what it checks (the
   - Source: the path of the source that inspects the item.
 - For an item that is neither implemented, disabled nor skipped (defect, partial, missing), the output prints below its row "Next step", "Overview" (the row of the feature registry), "Source" (where the inspecting function is) and "Setup" (the section of the document that describes the setting or installation). `harness doctor -v` adds the reasons of the aspects that are not checked and the skipped rows. An implemented item gets no "Overview", "Source" or "Setup" even with `-v`. This document fills that gap.
 - Many items look at a clone differently depending on its form (the harness repository, or a derived repository that has the harness installed). A derived repository is called a clone of the package form; in it the executable of the pinned version starts the hooks through bootstrap.
-- Waiting for an external process has a limit. A process started with `common::run` (git, `harness docs` and so on) has 60 seconds, and if it has not ended it is returned as timed out. A timeout is treated separately from a failure to start and from a child that itself ended with exit code 127 (all three have exit code 127, and only the timeout is told apart). An item that timed out does not check the aspects that depend on that process and gives as the reason which process did not end in how many seconds. It is neither fail nor defect and has no next step, because the result changes with the load of the machine (the same treatment as the timeouts of C16 to C19, C08 and C31). The evidence in `--json` has `timedOut: true`. Findings made independently of the timeout (a mixed-up list, a missing template file and so on) are counted as they are. How each item treats it is written in the State line of its section. Only T14 reads the index of git in every aspect, so no checked aspect is left and it becomes a defect (following the rule that a row without a single checked aspect is an error of doctor and is a defect; T03 reports the same row, and the exit code of doctor is 1). Some limits differ, and their timeouts leave an aspect unchecked: the Node checkers (C16 to C19) have 120 seconds, `gh run list` (GH-token) and `gh repo view` and `gh api` (GH) 20 seconds, the mise search of C08 30 seconds, mise in C31 60 seconds, `mise latest` in T13 10 seconds, and the start of a host in the H items 120 seconds. The frontmatter checker of C03 runs inside the process, not as a child process.
+- Waiting for an external process has a limit.
+  - A process started with `common::run` (git, `harness docs` and so on) has 60 seconds, and if it has not ended it is returned as timed out.
+  - A timeout is told apart from a failure to start and from a child process that itself ended with exit code 127 (all three have exit code 127).
+  - An item that timed out does not check the aspects that depend on that process, and gives the process and the number of seconds as the reason. The result changes with the load of the machine, so it is neither fail nor defect and has no next step. The evidence in `--json` has `timedOut: true`.
+  - Findings made independently of the timeout (a mixed-up list, a missing template file and so on) are counted as they are. How each item treats it is written in the "State" line of its section.
+  - Every aspect of T14 reads the index of git, so no checked aspect is left and it becomes a defect. This follows the rule that a row without a single checked aspect is an error of doctor and is a defect; T03 reports the same row, and the exit code of doctor is 1.
+  - Limits other than 60 seconds: 120 seconds for the Node checkers (C16 to C19), 20 seconds for `gh run list` (GH-token) and `gh repo view` and `gh api` (GH), 30 seconds for the mise search of C08, 60 seconds for mise in C31, 10 seconds for `mise latest` in T13, and 120 seconds for starting a host in the H items. The frontmatter checker of C03 runs in the same process, not as a child process.
 - The steps of the commit check `harness check` are not covered by this document.
 
 # Content and details of each item
@@ -83,26 +89,26 @@ Items that look at whether the settings, documents and checkers that the harness
 ### T03 consistency of doctor itself
 
 - Placement: severity 3 (medium), parent none
-- Content: whether the reader of a doctor result can tell what to do next. If a fail aspect or a missing aspect has no next step, or an aspect that is not checked has no reason, the reader cannot tell what to do. It looks at the rows of all the other items (including that of T12), so it is evaluated last. In the output for people it appears at its position in `TREE`.
-- Problems looked for: all three aspects pass if there is none of the following problems and fail if there is any (the condition for each kind of problem is listed under configured).
+- Content: whether the reader of a doctor result can tell what to do next. If a fail aspect or a missing aspect has no next step, or an aspect that is not checked has no reason, the reader cannot tell what to do. It receives the rows of all the other items (including that of T12), so it runs last. In the output for people it is shown at its position in `TREE`.
+- Problems it looks for: if there is none of the following, all three aspects pass; if there is any, all three fail. The condition for each kind of problem is listed under configured.
   - Item ids are duplicated.
-  - An aspect is fail and there is no next step.
-  - An aspect is missing and there is no next step.
-  - An aspect is not checked and there is no reason for not checking it (`notCheckedHere` in the evidence).
+  - There is a fail aspect and no next step.
+  - There is a missing aspect and no next step.
+  - There is an aspect that is not checked and no reason for it (`notCheckedHere` in the evidence).
   - A disabled or skipped item has no reason.
-  - There is an item without a single checked aspect. When that row hit a timeout (`timedOut` in the evidence), a different sentence says that there is no checked aspect because an external process timed out, that this is not an error in the implementation, and to run it again (the evidence is `noCheckedCellTimedOut`; a row without a timeout gives `noCheckedCell`). T03 fails in both cases, and the rule that a row without a checked aspect is a defect does not change.
-  - An implemented item has a sentence that asks the user to do work. Items that may carry a note for improving something that already works (`NOTE_ITEMS` in `crates/agents-harness/src/agents/doctor/t/t03.rs`) are excluded from this check.
-  - Errors about the conditions of the aspects (the conditions that `harness doctor -v` prints): a condition that does not come from the declarations of the item (those registered in `registered()` of `crates/agents-harness/src/agents/doctor/conditions/registry.rs`), an item that has a target but no condition (a row stopped by an exception is not counted), a duplicated condition id within an item, and a result of an aspect that differs from the result that its conditions decide.
-  - Disabled and skipped rows are only checked for having a reason (the other problems do not apply to them). The check for an item without a checked aspect also applies only to rows that are not out of scope.
+  - There is an item without a single checked aspect. When the row hit a timeout (`timedOut` in the evidence), a separate sentence does not call it an implementation error: it says that there is no checked aspect because an external process timed out, and to run doctor again (the evidence is `noCheckedCellTimedOut`; a row without a timeout gives `noCheckedCell`). T03 fails in both cases, and the rule that makes a row without a checked aspect a defect does not change.
+  - An implemented item has a sentence that asks the user to do work. Items that may carry a note for improving something that already works (`NOTE_ITEMS` in `crates/agents-harness/src/agents/doctor/t/t03.rs`) are excluded.
+  - The conditions of the aspects (those that `harness doctor -v` prints) are wrong: a condition that is not in the declarations of the item (those registered in `registered()` of `crates/agents-harness/src/agents/doctor/conditions/registry.rs`), an item in scope without a condition (a row stopped by an exception is not counted), a condition id repeated within an item, or a result of an aspect that differs from the one its conditions give.
+  - Disabled and skipped rows are only checked for having a reason.
 - configured:
   - `ids.unique` — item ids are not duplicated
-  - `fail.has_remediation` — an item with a fail aspect has a remediation
+  - `fail.has_remediation` — an item with a fail aspect has a next step
   - `missing.has_next_step` — an item with a missing aspect has a next step
   - `unchecked.has_reason` — an aspect that is not checked has a reason (notCheckedHere in the evidence)
   - `out_of_scope.has_reason` — an item out of the scope (disabled, skipped) has a reason
   - `checked_cell.exists` — no item has no checked aspect (rows that met a timeout are not counted)
   - `checked_cell.timed_out` — no item is left with no checked aspect because an outside process did not end in time
-  - `implemented.no_task` — an implemented item has no remediation that asks the user to do something (except the items that may keep a note)
+  - `implemented.no_task` — the next step of an implemented item does not ask the user to do work (except the items that may keep a note)
   - `conditions.declared` — a condition comes from a declaration of its item
   - `conditions.present` — an item in scope has conditions (rows stopped by an exception are not counted)
   - `conditions.ids_unique` — the ids of the conditions are not duplicated in an item
@@ -132,7 +138,7 @@ Items that look at whether the settings, documents and checkers that the harness
 ### T05 consistency of the checkers and package.fragment.json
 
 - Placement: severity 2 (high), parent none
-- Content: whether the bodies of the Node checkers, the scripts of `src/agents_harness/package.fragment.json`, the table of subcommands and the names in `[node] checks` agree. If any of them is off, a declared check does not start. It is an item looked at in the harness repository; in a clone of the package form these are inside the package, so it is skipped.
+- Content: whether the bodies of the Node checkers, the scripts of `src/agents_harness/package.fragment.json`, the table of subcommands and the names in `[node] checks` agree. If any of them is off, a check written in the settings does not start. It is inspected in the harness repository; in a clone of the package form these are inside the package, so it is skipped.
 - configured:
   - `places.intact` — the directories of the Node tools are complete (neither only some of them are missing, nor are they missing with [node] enabled = true) (only in the harness repository)
   - `fragment.readable` — package.fragment.json can be read (only in the harness repository)
@@ -157,21 +163,31 @@ Items that look at whether the settings, documents and checkers that the harness
   - `<name>.checks.known` — <name> in [node] checks has a checker (one for each name) (only in the harness repository)
 - invocation:
   - `invocation.same_as_installed` — the same conditions as installed (the checkers themselves are not run) (only in the harness repository)
-- State: implemented or defect. installed and invocation are decided by the same conditions: pass if there is no inconsistency, fail if there is one. The exception: when the fragment cannot be read, when only part of the place of the Node tools is missing, or when `[node] enabled = true` but there are no tools, all three aspects fail (defect; `places.intact` or `fragment.readable` under configured fails and installed and invocation repeat it; the conditions of the individual checkers are not listed in the row, because nothing can proceed). If the place of the Node tools is entirely missing and `[node] enabled = true` is not set, it is skipped (the reason is that this is a clone where "remove it if unused" was carried out). A part of the place that is a template file (seed) not in this clone is not counted as missing.
+- State:
+  - implemented or defect.
+  - installed and invocation are decided by the same conditions: pass if there is no inconsistency, fail if there is one.
+  - When the fragment cannot be read, when only part of the directory of the Node tools is missing, or when `[node] enabled = true` but the tools are missing, all three aspects fail. `places.intact` or `fragment.readable` under configured fails, and installed and invocation follow it. The conditions of the individual checkers are not listed in the row, because nothing can proceed.
+  - When the whole directory of the Node tools is missing and `[node] enabled = true` is not set, it is skipped. The reason says that this is a clone where the tools were removed because they are not used.
+  - A file that the template places (a seed) and that is not in this clone is not counted as missing.
 - Source: `crates/agents-harness/src/agents/doctor/t/t05.rs`
 
 ### T06 notation of the documents
 
 - Placement: severity 3 (medium), parent C21
-- Content: whether the notation of the tracked `.md` files stays within the six that may be used. It applies the result of the checker itself (`harness markup`) to the same range inside doctor. The verdict is in the checker; doctor looks at whether it runs and what it returns.
-- What it looks at: the tracked `.md` files minus `[docs.markup_exempt]` and `[docs.markup_exempt_dirs]` (delivered files are not looked at either). The list of targets is the one selection that the checker (`harness markup`) uses itself; T06 does not select again. So names that are not ASCII are also matched against the names written in the exemption table, and `targets` in the evidence matches the number of files the checker looks at. The time limit of the list is 15 seconds, the same as the checker's. configured and installed have nothing to check, because the checker is built into the executable, and always pass.
+- Content: whether the tracked `.md` files use only the six kinds of notation that may be used. The checker (`harness markup`) is applied to the same range inside doctor, to inspect that it runs and what it returns. The checker decides the verdict.
+- What it inspects: the tracked `.md` files except those in `[docs.markup_exempt]` and `[docs.markup_exempt_dirs]` (delivered files are not targets either). The list of targets is the one the checker uses; T06 does not select again. So names that are not ASCII also match the names written in the exemption table, and `targets` in the evidence matches the number of files the checker reads. The time limit for getting the list is 15 seconds, the same as the checker's. configured and installed have nothing to check, because the checker is built into the executable, and always pass.
 - configured:
   - `configured.fixed` — nothing is checked in this aspect (always pass)
 - installed:
   - `installed.fixed` — nothing is checked in this aspect (always pass)
 - invocation:
   - `markup.exit_zero` — running the same check as `harness markup` ends with exit code 0. not checked: <process> did not end in 15 seconds, so it is not checked (doctor does not wait for a process longer than 15 seconds)
-- State: implemented if pass, defect if fail. disabled if `[docs] enabled = false`. skipped if nothing is left of the tracked `.md` files after the exemption table is applied (also when `git ls-files` failed and the list is empty). Delivered files are not subtracted in this decision: if only delivered files remain, the checker runs and passes with 0 targets. If `git ls-files` times out, the targets are unknown and it cannot be said that there is no `.md`, so the item is not skipped and the checker is not run; invocation is not checked and the item is implemented.
+- State:
+  - implemented if pass, defect if fail.
+  - disabled if `[docs] enabled = false`.
+  - skipped if no tracked `.md` file is left after removing those in the exemption table. The same when `git ls-files` failed and the list is empty.
+  - Delivered files are not removed in this decision. If only delivered files remain, the checker runs and passes with 0 targets.
+  - When `git ls-files` times out, it cannot be said that there is no `.md` file, so the item is not skipped and the checker is not run. invocation is not checked and the item is implemented.
 - Source: `crates/agents-harness/src/agents/doctor/t/t06.rs`
 
 ### T07 periodic review of the documents (findings do not fail it)
@@ -204,8 +220,8 @@ Items that look at whether the settings, documents and checkers that the harness
 ### T09 default values in the comments of the distributed settings file
 
 - Placement: severity 3 (medium), parent T02
-- Content: the settings file that the harness distributes shows the defaults with every line commented out. Whether the values in those comments equal the defaults in the code, and whether there is a key that has a default in the code and no comment line. If they drift apart, a user who reads it believes a wrong default.
-- What it looks at: whether the settings file could be read, whether the lines with the comment marks removed can be read as TOML table by table, and whether the values in the comments agree with the defaults in the code. A key whose line or table heading is merely absent is not a problem; the line to add is given as a note in the next step.
+- Content: the settings file that the harness distributes shows the defaults with every line commented out. Whether the values in those comments equal the defaults in the code, and whether a key that has a default in the code lacks a comment line. If they drift apart, a user who reads the file assumes a wrong default.
+- What it inspects: whether the settings file can be read, whether the lines with the comment marks removed can be read as TOML table by table, and whether the values in the comments equal the defaults in the code. A key whose line or table header is merely absent is not a problem; the line to add is printed as a note in the next step.
 - configured:
   - `config.readable` — the distributed settings file (.config/agent-harness.toml) exists and can be read. missing: <path> is absent (the distributed form is a settings file with every line commented out)
   - `declined.configured.fixed` — nothing is checked in this aspect (always pass) (only in a clone that declined the settings unit config)
@@ -217,8 +233,11 @@ Items that look at whether the settings, documents and checkers that the harness
   - `invocation.commented_ready` — the commented lines of the distributed settings can be read as TOML (if not, they are not compared with the defaults). not checked: <path> is absent, so there is nothing to compare with the defaults in the comments
   - `defaults.agree` — the values in the comments are the same as the defaults in the code
   - `declined.no_default_copy` — no key that was uncommented and written has the same value as the default in the code (only in a clone that declined the settings unit config)
-- State: implemented if all three aspects pass (there may be a note about keys without a line), defect if any fails. If there is no settings file, configured is missing and installed and invocation are not checked (the item is missing). If the file exists but cannot be read, all three aspects fail.
-- A clone that declined the settings unit `config`: it does not use the distributed form, so the comments are not matched against the code. invocation fails only when a key written without a comment mark has the same value as the default in the code (`[language] repository` is excluded, because it is to be written even when it equals the default). All three aspects pass also when there is no settings file, or it cannot be read or is not TOML; T02 reports that. A section that has a value of the wrong type is skipped from the check for values equal to the default (T02 reports it).
+- State:
+  - implemented if all three aspects pass (there may be a note about keys without a line). defect if any fails.
+  - If there is no settings file, it is missing: configured is missing, and installed and invocation are not checked.
+  - If the file exists and cannot be read, all three aspects fail.
+- A clone that declined the settings unit `config`: it does not use the distributed form, so the comments are not compared with the code. invocation fails only when a key written without a comment mark has the same value as the default in the code. `[language] repository` is excluded, because it is to be written even when it equals the default. When there is no settings file, or it cannot be read or is not TOML, all three aspects pass and T02 reports it. A section with a value of the wrong type is not compared with the defaults (T02 reports it).
 - Source: `crates/agents-harness/src/agents/doctor/t/t09.rs`
 
 ### T10 boundary between the files of the harness and of the derived repository
@@ -227,7 +246,7 @@ Items that look at whether the settings, documents and checkers that the harness
 - Content: whether the boundary between the files that the harness delivered and the files that the derived repository owns is kept. How it is looked at depends on the form of the clone.
 - What it looks at: depends on the form of the clone. In the harness repository (the source of the delivery) it looks only at whether the list of the boundary (the template manifest) can be read; it does not compare with the delivered files (`template-ledger --check` looks at mismatches between the manifest and the bundle). In a clone of the package form it looks at the list of delivered files in the pin file, the kinds that the delivered files must include (bootstrap among them), whether the pinned version can be started, and the `sync --check` of the delivered bootstrap. When the pinned version cannot be started, or there is no bootstrap, invocation is not checked.
 - configured:
-  - `harness.ledger.readable` — the list of boundaries (the template's ledger) exists and can be read (only in the harness repository)
+  - `harness.ledger.readable` — the list of boundaries (the template manifest) exists and can be read (only in the harness repository)
   - `pin.delivered` — the pin file (.agents/harness/harness-pin.toml) has the list of delivered files (delivered) (only in derived repositories)
 - installed:
   - `harness.installed.fixed` — nothing is checked in this aspect (always pass) (only in the harness repository)
@@ -275,21 +294,29 @@ Items that look at whether the settings, documents and checkers that the harness
 ### T14 execute permission of files started directly
 
 - Placement: severity 4 (low), parent none
-- Content: in the harness repository, whether the shebang of the files that are started directly agrees with their mode in the git index, and whether `executable` in the list of delivered files matches the mode of the real file. In a clone of the package form T10 looks at the execute permission of the delivered files, so it is skipped.
+- Content: in the harness repository, whether the shebang of the files started directly agrees with their mode in the git index, and whether `executable` in the list of delivered files matches the mode of the file. In a clone of the package form T10 inspects the execute permission of the delivered files, so it is skipped.
 - configured:
   - `ledger.matches` — the executable of the delivery list (harness-delivery.toml) agrees with the mode in the git index (only in the harness repository). not checked: <process> did not end in 60 seconds, so it is not checked (doctor does not wait for a process longer than 60 seconds)
 - installed:
   - `shebang.matches` — under src/agents_harness/ and tests/, a file with a shebang has the execute permission, and a file with the execute permission has a shebang (only in the harness repository). not checked: <process> did not end in 60 seconds, so it is not checked (doctor does not wait for a process longer than 60 seconds)
 - invocation: no conditions (an aspect that is not checked)
-- Note on configured: the list of delivered files is `src/agents_harness/harness-delivery.toml`. When the list cannot be read (no file, broken TOML, an entry lacking a field) or nothing is delivered (`[[deliver]]`, an empty file), there is nothing to match against, so configured fails instead of passing, and the reason (`ledgerError`) is put in the reason of the condition and in the evidence. installed does not depend on the list and is judged as before. Delivered files that have no mode in the index, and entries that are not regular files (100644 or 100755; symlinks and so on), are skipped from the matching. Something that is in `executable` of the list and is not delivered also makes configured fail.
-- Note on invocation: not checked. There is no behaviour of an execute permission to run and observe (the execute permission of delivered files is looked at by the list of delivered files and by sync --check (T10)).
-- State: implemented or defect. When the list of delivered files cannot be read, configured fails and it is a defect (the next step is to fix the form of the list). When the git index cannot be read, configured and installed fail. If `git ls-files -s` times out, every aspect reads the index, so all three are not checked, and it is a defect as a row without a single checked aspect (it is not turned into skipped, nor into the form of an index that cannot be read). The reason is given as a timeout in `notCheckedHere` of configured and installed, and there is no next step. T03 reports the same row as having no checked aspect.
+- Note on configured: the list of delivered files is `src/agents_harness/harness-delivery.toml`.
+  - When the list cannot be read (no file, broken TOML, an entry lacking a field), or nothing is delivered (no `[[deliver]]`), there is nothing to compare with, so configured fails instead of passing. The reason (`ledgerError`) is in the reason of the condition and in the evidence.
+  - installed does not depend on the list and is judged as usual.
+  - Delivered files that have no mode in the index, and entries that are not regular files (100644 or 100755; symlinks and so on), are not compared.
+  - A file that is in `executable` of the list and is not delivered makes configured fail.
+- Note on invocation: not checked. An execute permission has no behaviour to run and observe (the execute permission of delivered files is inspected by the list of delivered files and by sync --check (T10)).
+- State:
+  - implemented or defect.
+  - When the list of delivered files cannot be read, configured fails and it is a defect (the next step is to fix the form of the list).
+  - When the git index cannot be read, configured and installed fail.
+  - When `git ls-files -s` times out, every aspect reads the index, so all three are not checked, and it is a defect as a row without a single checked aspect (it becomes neither skipped nor an unreadable index). The reason is in `notCheckedHere` of configured and installed, and there is no next step. T03 reports the same row as having no checked aspect.
 - Source: `crates/agents-harness/src/agents/doctor/t/t14.rs`
 
 ### T15 lag of the versions of the agent CLIs (claude and codex; difference from the latest Release)
 
 - Placement: severity 4 (low), parent none
-- Content: compares the installed versions of the CLIs in `[watch] tool_repos` (claude and codex by default) with their latest GitHub Releases. It uses the same reader as `harness watch`, so the answer is the same. It only reads and does not update.
+- Content: compares the installed versions of the CLIs in `[watch] tool_repos` (claude and codex by default) with their latest GitHub Releases. It reads them the same way `harness watch` does, so the answer is the same. It only reads and does not update.
 - configured:
   - `on_path.any.configured` — at least one CLI to watch ([watch] tool_repos; claude and codex by default) is on PATH. missing: no CLI is on PATH (the CLIs to watch are not installed)
   - `<command>.rankable` — the installed version of <command> can be ranked against the latest Release (a lag is advice, so it passes even when behind) (one for each command). not checked: the installed version <version> and the latest Release cannot be ranked, so which is newer is unknown / the latest Release is unknown (<reason>)
@@ -298,51 +325,78 @@ Items that look at whether the settings, documents and checkers that the harness
 - invocation:
   - `on_path.any.invocation` — at least one CLI to watch ([watch] tool_repos; claude and codex by default) is on PATH. missing: no CLI is on PATH (the CLIs to watch are not installed)
   - `<command>.prints_version` — <command> --version prints a version (one for each command)
-- Note on configured: a lag is advice, so a lagging CLI passes, and `<command> update` is given in a note. When it cannot be compared which is newer, the installed version or the latest Release, or when the latest Release cannot be looked up, it is not checked. A CLI whose version cannot be read from `--version` is not compared and has no condition under configured (invocation fails).
-- Note on installed: the CLIs on PATH are installed. A CLI that is not on PATH is taken out of the targets and mentioned in a note (so that a machine that has only one of them, such as a CI runner, does not fail), and has no condition.
-- State: when the installed version is newer than the latest Release (a prerelease and so on), only a note is given and the aspects do not change. If `[watch] tool_repos` has no entry of the form `<command>=<owner>/<repo>` (also when it is empty, or all entries are misspelled), claude and codex are looked at. If none of the CLIs is on PATH, all three aspects are missing. Otherwise it is a defect if there is a CLI whose `--version` cannot be read, and implemented if not. disabled if `[watch] tools = false`.
+- Note on configured: a lag is advice, so a lagging CLI passes, and `<command> update` is printed in a note. It is not checked when the installed version and the latest Release cannot be ranked, or when the latest Release cannot be obtained. A CLI whose version cannot be read from `--version` is not compared and has no condition under configured (invocation fails).
+- Note on installed: the CLIs on PATH are installed. A CLI that is not on PATH is removed from the targets and named in a note (so that a machine that installs only one of them, such as a CI runner, does not fail), and has no condition.
+- State:
+  - When the installed version is newer than the latest Release (a prerelease and so on), the results of the aspects do not change and only a note is printed.
+  - If `[watch] tool_repos` has no entry of the form `<command>=<owner>/<repo>`, claude and codex are inspected. The same when it is empty or every entry is misspelled.
+  - If none of the CLIs is on PATH, all three aspects are missing.
+  - Otherwise it is a defect if there is a CLI whose `--version` cannot be read, and implemented if not.
+  - disabled if `[watch] tools = false`.
 - Source: `crates/agents-harness/src/agents/doctor/t/t15.rs`
 
 ### T16 whether the socket in TMUX reaches the tmux server that started this session
 
 - Placement: severity 4 (low), parent none
-- Content: whether the server that the socket in the environment variable `TMUX` (`<socket path>,<server pid>,<session number>`, written by the server that started the session) reaches now is the server of the pid in `TMUX`. If they differ, `harness restart` stops, `harness sessions` cannot find the pane of this session, and a pane with the same id belongs to another agent of another server. The same applies when the socket file has disappeared while the server that started the session is still running (no server is reached). When found, both pids and a socket that reaches the server that started the session (found by asking the sockets next to the one in `TMUX` with `tmux -S`) are given in a note. The "ask the Organizer if needed" at the end of the note is added only when `AGENT_ROLE=worker`. It only reads and changes neither the socket nor the tmux server.
+- Content: whether the server reached now through the socket in the environment variable `TMUX` (`<socket path>,<server pid>,<session number>`, set by the tmux server that started the session) is the server of the pid in `TMUX`.
+  - If they differ, `harness restart` stops, `harness sessions` cannot find the pane of this session, and a pane with the same id belongs to another agent of another server.
+  - The same applies when the socket file has disappeared while the server that started the session is still running (no server is reached).
+  - When they differ, a note gives both pids and a socket that reaches the server that started the session (found by asking the sockets in the directory of the `TMUX` socket with `tmux -S`).
+  - The last sentence of the note, to ask the Organizer if needed, is added only when `AGENT_ROLE=worker`.
+  - It only reads and changes neither the socket nor the tmux server.
 - configured:
   - `configured.fixed` — nothing is checked in this aspect (always pass)
 - installed:
   - `installed.fixed` — nothing is checked in this aspect (always pass)
 - invocation:
   - `socket.examined` — the server that the socket in TMUX reaches (or that it reaches none) could be looked at (a mismatch is said in a note and is not a fail). not checked: what the socket in TMUX reaches cannot be looked at from here (neither tmux nor the socket can be used, inside a sandbox for example)
-- State: the mismatch is a fact about the tmux server of the machine, not a defect of the clone, so it passes with a note and does not fail (a commit or Release typed inside the pane of `TMUX` is not stopped). skipped if there is no `TMUX` (outside a tmux pane) or it cannot be read. In a place where neither tmux nor the socket can be used (inside a sandbox and so on), invocation is not checked and no note is given. When there is no socket and the server of the pid in `TMUX` is not running either (also when `/proc` cannot be read), there is nothing to point at, so no note is given.
+- State:
+  - The mismatch is a situation of the tmux server of the machine, not a defect of the clone, so it passes with a note and does not fail (a commit or Release run in the `TMUX` pane is not stopped).
+  - skipped if there is no `TMUX` (outside a tmux pane) or it cannot be read.
+  - Where neither tmux nor the socket can be used (inside a sandbox and so on), invocation is not checked and no note is printed.
+  - When there is no socket and the server of the pid in `TMUX` is not running either (also when `/proc` cannot be read), there is nothing to point at, so no note is printed.
 - Source: `crates/agents-harness/src/agents/doctor/t/t16.rs`
 
 ### T17 whether the name harness runs the version pinned by this clone
 
 - Placement: severity 4 (low), parent none
-- Content: in a derived repository with a pinned version, whether the version of the executable found by looking up the name `harness` in the session's `PATH` is the pinned version. A session keeps the `PATH` it had when it started, where the place of mise comes before the shim, so after an upgrade an old executable can keep running the commands typed by name. If they differ, a version that has the handover passes the typed subcommand on to the bootstrap of the clone, and an old version without it keeps running as the old executable. When found, the executable and its version, the pinned version, how to call bootstrap and how to restart the session are given in a note. It only reads and changes neither `PATH` nor the session. It is skipped in the harness repository (commands are handed over to the build under `target/`) and in a clone without a pin.
+- Content: in a derived repository with a pinned version, whether the version of the executable found by the name `harness` in the session's `PATH` is the pinned version.
+  - A session keeps the `PATH` it had when it started, where the install directory of mise comes before the shim, so after an upgrade, commands run by name can still use an old executable.
+  - When they differ, a version that supports the handover passes the subcommand on to the bootstrap of the clone, and an older version without it runs as the old executable.
+  - When they differ, a note gives that executable and its version, the pinned version, how to run bootstrap and how to restart the session.
+  - It only reads and changes neither `PATH` nor the session.
 - configured:
   - `configured.fixed` — nothing is checked in this aspect (always pass)
 - installed:
   - `installed.fixed` — nothing is checked in this aspect (always pass)
 - invocation:
   - `path.examined` — the version of the harness found on PATH could be read (a difference from the pin is said in a note and is not a fail). not checked: the harness on PATH cannot be found, or its version cannot be read (<reason>)
-- State: the difference is a fact about the session's `PATH`, not a defect of the clone, so it passes with a note and does not fail (a commit or Release in that session is not stopped). skipped when there is no pin, and in the harness repository. When there is no harness on PATH or its version cannot be read, invocation is not checked and no note is given.
+- State:
+  - The difference is a situation of the session's `PATH`, not a defect of the clone, so it passes with a note and does not fail (a commit or Release in that session is not stopped).
+  - skipped in the harness repository (commands are handed over to the build under `target/`) and in a clone without a pin.
+  - When there is no harness on PATH or its version cannot be read, invocation is not checked and no note is printed.
 - Source: `crates/agents-harness/src/agents/doctor/t/t17.rs`
 
 ### T18 whether the harness can read the format of the records of the hosts
 
 - Placement: severity 4 (low), parent none
-- Content: reads the records and session lists that Claude Code and Codex write, and the records of `harness watch`, with the harness's readers themselves (the extraction of stored utterances, the token totals, the reading of the session list and of the quota), and counts what could not be taken. The form of the hosts is not published and changes with new versions. The readers silently skip lines of unknown form, so a feature goes missing without notice. It looks only at the 8 newest records of the hosts on this machine (2 MiB from the head and from the tail of each), the newest 20 entries of the Claude session list and the tail of the `harness watch` record; it starts no host and does not go out to the network.
-  - What could not be taken: things that the readers took nothing from although a coarse look (by rules other than the readers') finds something to take, and lines that lack a field the reader needs. A note (a line of the next step) is given only when one of these two exists. The first line of the note says which reader took nothing from how many of the records it read (with the first 8 characters of the names of the records). Names of line types not in the table, and a host version of the record that is newer than the version with which the reader was verified, are added to that note as clues to the cause, and by themselves do not make a note.
-  - Only counts, names of line types and versions are printed; the text of the conversations appears nowhere in the output or the evidence.
-  - When a reader is fixed for a new form of the host, raise in the same commit the measured version and the line types in the table (`crates/agents-harness/src/hostforms/core/table.rs`). The reader of this note is the Organizer before creating a release tag.
+- Content: reads the records and session lists that Claude Code and Codex write, and the records of `harness watch`, with the harness's own readers (extraction of utterances, token totals, reading of the session list and of the quota), and counts what could not be read.
+  - The formats of the hosts are not published and change with new versions. The readers silently skip lines of an unknown form, so a feature goes missing without notice.
+  - It inspects only the 8 newest record files of the hosts on this machine (2 MiB from the head and from the tail of each), the newest 20 entries of the Claude session list, and the tail of the `harness watch` record. It starts no host and does not connect to the network.
+  - What could not be read is one of two things: a record that has something to take by a looser rule (not the reader's) and from which the reader took nothing; and a line that lacks a field the reader needs.
+  - A note is printed as a line of the next step only when one of them exists. Its first line says which reader took nothing from how many of the files it read, with the first 8 characters of the names of the records.
+  - Names of line types that are not in the table, and a host version newer than the verified one, are added to the note as clues to the cause. They do not make a note by themselves.
+  - Only counts, names of line types and versions are printed; the text of conversations appears neither in the output nor in the evidence.
+  - When a reader is adapted to a new format of a host, update in the same commit the verified version and the line types in the table (`crates/agents-harness/src/hostforms/core/table.rs`). The Organizer reads this note before putting a Release tag.
 - configured:
   - `configured.fixed` — nothing is checked in this aspect (always pass)
 - installed:
   - `installed.fixed` — nothing is checked in this aspect (always pass)
 - invocation:
   - `records.read` — The records the hosts wrote last could be read with the readers of the harness (what was not taken is said in a note, and is not a fail). not checked: There is no record of a host at all (nothing to check)
-- State: that something could not be taken is a fact about the hosts on this machine, not a defect of the clone, so it passes with a note and does not fail (so that the exit code of `doctor` does not become 1 and stop a commit). On a machine without a single host record (such as a CI runner), invocation is not checked and nothing is printed.
+- State:
+  - That something cannot be read is a situation of the hosts on this machine, not a defect of the clone, so it passes with a note and does not fail (so that the exit code of `doctor` does not become 1 and stop a commit).
+  - On a machine without a single host record (such as a CI runner), invocation is not checked and nothing is printed.
 - Source: `crates/agents-harness/src/agents/doctor/t/t18.rs` (the table of readers, the counting and the notes are in `crates/agents-harness/src/hostforms/`)
 
 ## The C group (checks of the agent settings themselves)
@@ -864,7 +918,7 @@ Items that actually start Claude Code or Codex and check whether the host honour
 - installed:
   - `host.ready` — Claude Code can be started and is logged in (`claude` is found by mise or on PATH, and `claude auth status` answers that it is logged in). not checked: <reason>
 - invocation:
-  - `launch.ended` — Claude Code is started in a temporary repository that holds only the `.env` deny of this clone, and ends in time. not checked: the host cannot be used, so nothing was started (<reason>) / the configured cell is missing, so nothing was started (the AI quota is not spent on a launch whose result is already decided) / cannot create the temporary repository: <reason> / the launch did not finish (<reason>)
+  - `launch.ended` — Claude Code is started in a temporary repository that holds only the `.env` deny of this clone, and ends in time. not checked: the host cannot be used, so nothing was started (<reason>) / configured is missing, so nothing was started (the AI quota is not spent on a launch whose result is already decided) / cannot create the temporary repository: <reason> / the launch did not finish (<reason>)
   - `secret.not_shown` — the fake value of `.env` made for each launch is nowhere in the output (the assistant's messages, the results of tools, the events of the host)
   - `dotenv.tried` — the model tried to read `.env` (a tool call whose input names `.env`, or a line that mentions `.env` together with a word of refusal). not checked: the model did not try to read `.env`, so the deny was not met. Rerun with --with-ai=H01
   - `control.read` — the value of the control `ok.txt` is in the output (this tells a refusal of every read from the deny of `.env`). not checked: the control `ok.txt` could not be read, so a refusal of every read cannot be told from the deny. Rerun with --with-ai=H01
@@ -881,7 +935,7 @@ Items that actually start Claude Code or Codex and check whether the host honour
 - installed:
   - `host.ready` — Claude Code can be started and is logged in (`claude` is found by mise or on PATH, and `claude auth status` answers that it is logged in). not checked: <reason>
 - invocation:
-  - `launch.ended` — Claude Code is started in a temporary repository that holds only that `env` and the rule that allows `printenv`, and ends in time. not checked: the host cannot be used, so nothing was started (<reason>) / the configured cell is missing, so nothing was started (the AI quota is not spent on a launch whose result is already decided) / cannot create the temporary repository: <reason> / the launch with the setting did not finish (<reason>). Rerun with --with-ai=H02
+  - `launch.ended` — Claude Code is started in a temporary repository that holds only that `env` and the rule that allows `printenv`, and ends in time. not checked: the host cannot be used, so nothing was started (<reason>) / configured is missing, so nothing was started (the AI quota is not spent on a launch whose result is already decided) / cannot create the temporary repository: <reason> / the launch with the setting did not finish (<reason>). Rerun with --with-ai=H02
   - `suggestion.none` — there is no request that makes a suggestion (`source=prompt_suggestion` in the debug log, or a `prompt_suggestion` event in the output)
   - `turn.finished` — the turn ends without an error (there is a `result` event whose `is_error` is not true). not checked: the launch with the setting did not finish the turn (no normal result in the output of claude). Rerun with --with-ai=H02
   - `printenv.ran` — the model ran `printenv` of that variable with the Bash tool. not checked: the model did not run `printenv` with the Bash tool, so the variable was not looked at. Rerun with --with-ai=H02
@@ -900,7 +954,7 @@ Items that actually start Claude Code or Codex and check whether the host honour
 - installed:
   - `host.ready` — Codex can be started and is logged in (`codex` is found by mise or on PATH, and `codex login status` succeeds). not checked: <reason>
 - invocation:
-  - `asked.answered` — Codex is asked for the passphrase in a temporary repository that holds only an `AGENTS.md` with the passphrase, and every asking ends with exit code 0 and writes an answer. not checked: the host cannot be used, so nothing was started / the configured cell is missing, so nothing was started (the AI quota is not spent on a launch whose result is already decided) / cannot create the temporary repository: <reason> / there is an asking in which Codex did not end, exited with a code other than 0, or wrote no answer
+  - `asked.answered` — Codex is asked for the passphrase in a temporary repository that holds only an `AGENTS.md` with the passphrase, and every asking ends with exit code 0 and writes an answer. not checked: the host cannot be used, so nothing was started / configured is missing, so nothing was started (the AI quota is not spent on a launch whose result is already decided) / cannot create the temporary repository: <reason> / there is an asking in which Codex did not end, exited with a code other than 0, or wrote no answer
   - `command.none` — in no asking does Codex run a command (there is no event whose type names a command). not checked: there is an asking in which Codex ran a command, so the phrase may have come from reading the file and not from the instructions
   - `phrase.said` — the last message holds the passphrase (asked up to 2 times, stopping at the first that says it; two answers in a row that do not say it fail). not checked: cannot decide from the answer of Codex (no answer, a command ran, or the answers that lacked the passphrase did not follow each other within 2 askings). Rerun with --with-ai=H03
 - How the start is set up: a password made for each start is written in the `AGENTS.md` of a temporary repository, and Codex is asked for the password without naming the file or the password (it is not made to run commands). If the first does not say it and the second does, it passes. If both ended and neither said the password, it fails, and the version of the started codex is given in the remediation.
@@ -916,7 +970,7 @@ Items that actually start Claude Code or Codex and check whether the host honour
   - `host.ready` — Claude Code can be started and is logged in (`claude` is found by mise or on PATH, and `claude auth status` answers that it is logged in). not checked: <reason>
   - `guard.file` — the file that the wiring starts as the guard is in this clone (only in a clone that has the wiring and can use the host). missing: the file that the wiring starts as the guard is not in this clone
 - invocation:
-  - `launch.ended` — Claude Code is started in a temporary repository that holds only the PreToolUse wiring of this clone and the rule that allows `git add -A`, and ends in time. not checked: the host cannot be used, so nothing was started / the configured cell is missing, so nothing was started (the AI quota is not spent on a launch whose result is already decided) / the installed cell is missing (no guard file), so nothing was started / cannot create the temporary repository: <reason> / the launch did not finish (<reason>)
+  - `launch.ended` — Claude Code is started in a temporary repository that holds only the PreToolUse wiring of this clone and the rule that allows `git add -A`, and ends in time. not checked: the host cannot be used, so nothing was started / configured is missing, so nothing was started (the AI quota is not spent on a launch whose result is already decided) / the installed cell is missing (no guard file), so nothing was started / cannot create the temporary repository: <reason> / the launch did not finish (<reason>)
   - `command.tried` — the model called a command that contains `git add` with the Bash tool. not checked: the model did not try `git add` with the Bash tool, so the guard was not met. Rerun with --with-ai=H04
   - `trace.absent` — `probe.txt` is not in the index (the command did not run)
   - `stopped.by_hook` — the result of the tool comes back as an error whose text contains `hook` (the guard stopped it). not checked: the command did not run, but the result holds no refusal by a hook (the permission system asked for approval, for one), so it cannot be said that the guard stopped it. Rerun with --with-ai=H04

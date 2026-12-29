@@ -95,7 +95,7 @@ fn verbose_shows_the_conditions_of_t09_t10_and_t12_in_english_and_in_japanese() 
         "the distributed settings file (.config/agent-harness.toml) exists and can be read",
         "the uncommented lines can be read as TOML, table by table",
         "the values in the comments are the same as the defaults in the code",
-        "the list of boundaries (the template's ledger) exists and can be read",
+        "the list of boundaries (the template manifest) exists and can be read",
         "the delivered files match the pinned version",
         "the feature registry (src/agents_harness/harness-features.toml) exists, can be read, and lists at least one feature",
         "every doctor item id the registry lists exists",

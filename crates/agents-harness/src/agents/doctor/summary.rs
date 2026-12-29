@@ -102,7 +102,7 @@ pub fn summary_lines(rows: &[Row], seconds: f64, color: bool, verbose: bool) -> 
     }
     out.push(msg!(
         "doctor.summary_severity",
-        "重要度は {required}・{high}・{medium}・{low}の 4 段階（{required}は、欠けると事故を止められない項目と、ほかの項目の前提になる項目）",
+        "重要度は{required}・{high}・{medium}・{low}の 4 段階（{required}は、欠けると事故を止められない項目と、ほかの項目の前提になる項目）",
         required = severity_word(1),
         high = severity_word(2),
         medium = severity_word(3),
@@ -261,7 +261,7 @@ mod tests {
         );
         assert_eq!(
             lines[2],
-            "重要度は 必須・高・中・低の 4 段階（必須は、欠けると事故を止められない項目と、ほかの項目の前提になる項目）"
+            "重要度は必須・高・中・低の 4 段階（必須は、欠けると事故を止められない項目と、ほかの項目の前提になる項目）"
         );
         assert!(
             lines[3].starts_with("観点ごとの結果 12 件: pass 5・fail 3・missing 4・確認なし 0（"),
@@ -304,7 +304,7 @@ mod tests {
             let lines = summary_lines(&rows, 0.5, color, false);
             assert!(lines[1].starts_with("項目 1 件: "), "{}", lines[1]);
             assert!(
-                lines[2].starts_with("重要度は 必須・高・中・低の 4 段階（"),
+                lines[2].starts_with("重要度は必須・高・中・低の 4 段階（"),
                 "{color} {}",
                 lines[2]
             );

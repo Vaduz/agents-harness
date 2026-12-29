@@ -27,7 +27,7 @@ one = "{count} item: {tally} (marks of the lines, {seconds} s)"
 other = "{count} items: {tally} (marks of the lines, {seconds} s)"
 
 [doctor.summary_severity]
-source = "82e108fffd7d"
+source = "f6a8c5102ef7"
 text = "Severity: 4 levels, {required}, {high}, {medium}, {low} ({required} is for items without which accidents cannot be stopped, and items that other items depend on)"
 
 [doctor.severity.required]
@@ -1802,7 +1802,7 @@ text = "duplicated item ids (an implementation error): {ids}"
 
 [doctor.t03.silent_fail]
 source = "98f378d0399f"
-text = "fail without a fix: {cells}"
+text = "fail without a next step: {cells}"
 
 [doctor.t03.cond.ids_unique]
 source = "a5d299be836b"
@@ -1810,7 +1810,7 @@ text = "item ids are not duplicated"
 
 [doctor.t03.cond.fail_has_remediation]
 source = "1d66a3233d0d"
-text = "an item with a fail aspect has a remediation"
+text = "an item with a fail aspect has a next step"
 
 [doctor.t03.cond.missing_has_next_step]
 source = "8442a048e9d8"
@@ -1834,7 +1834,7 @@ text = "no item is left with no checked aspect because an outside process did no
 
 [doctor.t03.cond.implemented_no_task]
 source = "9ebf94060424"
-text = "an implemented item has no remediation that asks the user to do something (except the items that may keep a note)"
+text = "the next step of an implemented item does not ask the user to do work (except the items that may keep a note)"
 
 [doctor.t03.cond.conditions_declared]
 source = "14ca8b174807"
@@ -1858,7 +1858,7 @@ text = "the same conditions as configured (the 3 aspects have one result)"
 
 [doctor.t12.unverified]
 source = "82a63f552f99"
-text = "there is neither a doctor item nor a case table"
+text = "there is neither a doctor item nor a table test"
 
 [doctor.t12.not_delivered]
 source = "31dbce9e267b"
@@ -1882,11 +1882,11 @@ text = "doctor items that no feature lists (add them to the registry): {ids}"
 
 [doctor.t12.unverified_features]
 source = "4b4dff4fd47a"
-text = "features without a way to check (no doctor item and no decision table): {features}"
+text = "features without a way to check (no doctor item and no table test): {features}"
 
 [doctor.t09.unreadable]
 source = "25570d94fd5d"
-text = "cannot read {path} (the distributed form is a template with every line commented out)"
+text = "cannot read {path} (the distributed form is a settings file with every line commented out)"
 
 [doctor.t09.not_toml]
 source = "49bf520dfdf5"
@@ -2028,7 +2028,7 @@ text = "[watch] tools is false, so the versions of the CLIs are not checked"
 
 [doctor.t15.not_installed]
 source = "91c54b065840"
-text = "{commands} not on PATH, so not looked at (the version of a CLI that is not installed cannot be checked)"
+text = "not on PATH, so not checked: {commands}"
 
 [doctor.t15.install_or_drop]
 source = "be1ed50888d0"
@@ -2088,7 +2088,7 @@ text = "cannot run mise bin-paths ({why})"
 
 [doctor.t13.not_provided]
 source = "e55ba63f474d"
-text = "mise bin-paths in the clone has no {executable} of {tool}. doctor cannot tell the cause (mise does not read conf.d, or what was installed is missing something). If C31 fails on mise reading, follow its remediation. If C31 passes, reinstall: mise install --force {spec}"
+text = "mise bin-paths in the clone has no {executable} of {tool}. doctor cannot tell the cause (mise does not read conf.d, or what was installed is missing something). If C31 fails on mise reading, follow the next step of C31. If C31 passes, reinstall: mise install --force {spec}"
 
 [doctor.t13.other_providers]
 source = "76aed2d3f722"
@@ -2344,7 +2344,7 @@ text = "no key that was uncommented and written has the same value as the defaul
 
 [doctor.t10.cond.ledger_readable]
 source = "f12544c66b1f"
-text = "the list of boundaries (the template's ledger) exists and can be read"
+text = "the list of boundaries (the template manifest) exists and can be read"
 
 [doctor.t10.cond.source_compared]
 source = "35aa20b12df0"
@@ -7614,7 +7614,7 @@ text = "no aspect was checked because an external process did not end in time (n
 
 [doctor.t03.task_on_implemented]
 source = "43f7ac1dce13"
-text = "implemented items that hand the user something to do in the remediation (doctor does the checking, and they are not in the list of items that may keep a note): {ids}"
+text = "implemented items whose next step asks the user to do work (doctor does the checking, and they are not in the list of items that may keep a note): {ids}"
 
 [doctor.t03.silent_missing]
 source = "0f15d8dae179"
@@ -7634,7 +7634,7 @@ text = "the list of strings of the hook bodies cannot be read, so there is nothi
 
 [doctor.t09.absent]
 source = "1dd9a120ee5a"
-text = "{path} is absent (the distributed form is a template of all comments; placing it makes it possible to compare the defaults the comments show with the code)"
+text = "{path} is absent (the distributed form is a settings file with every line commented out; placing it makes it possible to compare the defaults in the comments with the code)"
 
 [doctor.t09.not_checked_absent]
 source = "fd8041eb2bd4"
@@ -7698,7 +7698,7 @@ text = "no step passes a secret, so there is nothing to check"
 
 [doctor.h.cascade_configured]
 source = "20eda1ff2659"
-text = "the configured cell is missing, so nothing was started (the AI quota is not spent on a launch whose result is already decided)"
+text = "configured is missing, so nothing was started (the AI quota is not spent on a launch whose result is already decided)"
 
 [doctor.h.cascade_installed]
 source = "0c2f18e24d32"

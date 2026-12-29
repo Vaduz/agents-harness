@@ -180,7 +180,7 @@ fn doctor_legend_and_detail_headings_follow_the_language() {
     assert!(
         legend(
             japanese,
-            "重要度は 必須・高・中・低の 4 段階（必須は、欠けると事故を止められない項目と、ほかの項目の前提になる項目）"
+            "重要度は必須・高・中・低の 4 段階（必須は、欠けると事故を止められない項目と、ほかの項目の前提になる項目）"
         ),
         "{japanese}"
     );

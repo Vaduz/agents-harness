@@ -48,7 +48,7 @@ en_hash = "d5bd5508ce4b"
 file = "README.ja.md"
 ja = "4-設定が効いているかを点検する"
 en = "4-inspect-whether-the-configuration-takes-effect"
-ja_hash = "890b2f0be393"
+ja_hash = "05e878b3f5d9"
 en_hash = "fcb631553f3a"
 
 [[section]]
@@ -790,8 +790,8 @@ en_hash = "560d6bf8e9a2"
 file = "docs/doctor.md"
 ja = "読み方"
 en = "how-to-read-this"
-ja_hash = "7bc53bca4964"
-en_hash = "abe7c11ded5c"
+ja_hash = "0c20339633c3"
+en_hash = "b6b1f86973bc"
 
 [[section]]
 file = "docs/doctor.md"
@@ -826,7 +826,7 @@ file = "docs/doctor.md"
 ja = "t03-doctor-自身の整合性"
 en = "t03-consistency-of-doctor-itself"
 ja_hash = "2932dd21e951"
-en_hash = "d2332356ce20"
+en_hash = "5d12afbc6577"
 
 [[section]]
 file = "docs/doctor.md"
@@ -840,14 +840,14 @@ file = "docs/doctor.md"
 ja = "t05-チェッカーと-packagefragmentjson-の整合性"
 en = "t05-consistency-of-the-checkers-and-packagefragmentjson"
 ja_hash = "a5e717dacecd"
-en_hash = "2a2c96e304b3"
+en_hash = "ffb50e4b7957"
 
 [[section]]
 file = "docs/doctor.md"
 ja = "t06-文書の記法"
 en = "t06-notation-of-the-documents"
 ja_hash = "e52d7c129e4e"
-en_hash = "1982dba428f6"
+en_hash = "c074aba03750"
 
 [[section]]
 file = "docs/doctor.md"
@@ -868,7 +868,7 @@ file = "docs/doctor.md"
 ja = "t09-配布する設定ファイルのコメントにある既定値"
 en = "t09-default-values-in-the-comments-of-the-distributed-settings-file"
 ja_hash = "fa62e03f5afd"
-en_hash = "b4e5d13d4133"
+en_hash = "773449b6bbd5"
 
 [[section]]
 file = "docs/doctor.md"
@@ -896,35 +896,35 @@ file = "docs/doctor.md"
 ja = "t14-直接起動するファイルの実行権限"
 en = "t14-execute-permission-of-files-started-directly"
 ja_hash = "fba1300cc38c"
-en_hash = "14859e19d40c"
+en_hash = "452db3efc1a3"
 
 [[section]]
 file = "docs/doctor.md"
 ja = "t15-エージェント-cliclaudecodexのバージョンの遅れ最新の-release-との差"
 en = "t15-lag-of-the-versions-of-the-agent-clis-claude-and-codex-difference-from-the-latest-release"
 ja_hash = "7ff2d634b934"
-en_hash = "26466d9705a9"
+en_hash = "4e3a4959f2c1"
 
 [[section]]
 file = "docs/doctor.md"
 ja = "t16-tmux-のソケットがこのセッションを起動した-tmux-サーバに接続できるか"
 en = "t16-whether-the-socket-in-tmux-reaches-the-tmux-server-that-started-this-session"
 ja_hash = "3fc6618c6576"
-en_hash = "d304e1331537"
+en_hash = "496f30816723"
 
 [[section]]
 file = "docs/doctor.md"
 ja = "t17-harness-という名前で実行されるのがこの-clone-の固定したバージョンか"
 en = "t17-whether-the-name-harness-runs-the-version-pinned-by-this-clone"
 ja_hash = "650e41227ed8"
-en_hash = "b84eae5e9958"
+en_hash = "38d0d5a17650"
 
 [[section]]
 file = "docs/doctor.md"
 ja = "t18-ホストの記録の形式をハーネスが読み取れるか"
 en = "t18-whether-the-harness-can-read-the-format-of-the-records-of-the-hosts"
 ja_hash = "4d0619dee8df"
-en_hash = "41b458098a55"
+en_hash = "4f9af74fac19"
 
 [[section]]
 file = "docs/doctor.md"
