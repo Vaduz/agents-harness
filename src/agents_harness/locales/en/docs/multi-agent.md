@@ -214,8 +214,10 @@ Before closing (before the merge, in the PR flow), the Organizer does the follow
    review" of the Organizer's role prompt. The Worker also reads its own diff from the same viewpoints before
    reporting.
 2. Acceptance check: run the "how to confirm" items of the Issue one by one in the Organizer's own clone, and comment
-   the results on the Issue. Only rerunning the decision tables and the checks misses changes outside the scope and
-   the confirmation items that the checks do not include.
+   the results on the Issue.
+
+Only rerunning the decision tables and the checks misses changes outside the scope and the confirmation items that the
+checks do not include.
 
 The acceptance check and the confirmations also follow these rules.
 
@@ -261,7 +263,8 @@ In the PR flow, the following 2 merges do not need confirmation with the user. T
 other irreversible or outward-facing operation, a Release among them, is confirmed with the user.
 
 - Merging a Worker's pull request that has passed code review and the acceptance check (→ "作業の流れの既定は PR の形にし、作業中の担当は割り当てたときの流れのまま終える" in docs/decisions/tasks.md of agents-harness).
-- Opening and merging the pull request that upgrades the harness (→ "PR の形ではセッションの開始時に自動ではバージョンアップせず、Organizer が PR で取り込む" in docs/decisions/sync.md of agents-harness).
+- Opening and merging the pull request that upgrades the harness (→ "PR の形ではセッションの開始時に自動ではバージョンアップせず、Organizer が PR で取り込む" in docs/decisions/sync.md of agents-harness). With the setting `[harness] auto_update = false`, do this only when the
+  user instructs it.
 
 There is one exception. For work that changes the sources from which its own instructions are loaded (`AGENTS.md`, the
 role prompts and the hook settings), a Worker may also confirm with the user directly. For work that rewrites the

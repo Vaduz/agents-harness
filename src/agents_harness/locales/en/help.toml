@@ -950,7 +950,7 @@ Exit codes:
 For details, see "Session rows" of docs/en/dashboard.md in the harness repository.'''
 
 [message.help]
-source = "c35ec892c455"
+source = "b08387e63531"
 text = '''
 Sends messages between the Claude and Codex sessions that are running on this machine.
 

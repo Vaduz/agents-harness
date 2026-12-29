@@ -444,8 +444,8 @@ en_hash = "614021971736"
 file = "src/agents_harness/docs/multi-agent.md"
 ja = "レビューと受け入れ"
 en = "review-and-acceptance"
-ja_hash = "e1738f51c77f"
-en_hash = "7ec2b113aad9"
+ja_hash = "9fcb5c6b5adf"
+en_hash = "130aabb08d10"
 
 [[section]]
 file = "src/agents_harness/docs/multi-agent.md"
@@ -458,8 +458,8 @@ en_hash = "2ead5843d08e"
 file = "src/agents_harness/docs/multi-agent.md"
 ja = "ユーザに確認する判断"
 en = "decisions-to-confirm-with-the-user"
-ja_hash = "0a68abc2e9a5"
-en_hash = "4ad363912c6f"
+ja_hash = "97c8887ad77e"
+en_hash = "36bb1a1a3ad8"
 
 [[section]]
 file = "src/agents_harness/docs/multi-agent.md"
