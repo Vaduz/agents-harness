@@ -59,7 +59,7 @@ fn placement_text(placement: &Placement) -> String {
             window = window,
             after = after
         ),
-        Placement::NewWindow { name } => msg!("workers.place_window", "新しい window {name} を開く", name = name),
+        Placement::NewWindow { name } => msg!("workers.place_window", "新しいウィンドウ {name} を開く", name = name),
     }
 }
 

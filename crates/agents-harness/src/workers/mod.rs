@@ -206,7 +206,7 @@ fn list(ctx: &Ctx) -> i32 {
             "  {}",
             msg!(
                 "workers.list_row",
-                "Worker {number}: ペイン {pane}・window {window}・{agent}・状態 {status}・{clone}",
+                "Worker {number}: ペイン {pane}・ウィンドウ {window}・{agent}・状態 {status}・{clone}",
                 number = worker.number,
                 pane = worker.pane,
                 window = worker.window_name,

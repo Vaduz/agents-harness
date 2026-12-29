@@ -1651,8 +1651,8 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         // Restarts claude or codex in the pane of an Organizer or a Worker.
         //
         //     harness restart --resume|--new [--from-config] [--role organizer|worker] [--check]
-        //     harness restart --resume|--new (--worker <number> | --pane <pane id>) [--from-config] [--check]
-        //     harness restart --closed (--worker <number> | --pane <pane id>) [--check]
+        //     harness restart --resume|--new (--worker <number> | --pane <pane id> [--role worker]) [--from-config] [--check]
+        //     harness restart --closed (--worker <number> | --pane <pane id> [--role worker]) [--check]
         //     harness restart --status
         //
         // Modes:
@@ -1670,6 +1670,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         // - For its own pane and with --resume, the flags in the argv of the running agent are reused. When there are none, they are built from [launch] in the committed settings.
         // - When arguments are to be built from the settings and a settings file has uncommitted changes, nothing is restarted (with --check too).
         // - For --new and --closed on another pane, they are built from [launch] in the committed settings.
+        // - With --new and --closed, when the task of the restarted clone is being worked, the first input of the new conversation names the Issue of the task and `harness tasks brief`.
         // - --from-config with --resume or --new leaves the flags in the argv out and builds them from [launch] in the committed settings. Use it to fix a pane whose flags are wrong or missing.
         // - A Worker cannot use --from-config on its own pane. The Organizer runs it with --worker.
         // - The setting used is organizer_flags, worker_flags, codex_organizer_flags or codex_worker_flags, by the role.
@@ -1679,7 +1680,6 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         // More steps when another pane is restarted:
         // - Before the restart, the files of worker_copy_files in [launch] are copied from the Organizer's clone to the Worker clone.
         // - With --new and --closed, the directories under `tmp/claude-<8 characters>-*/` of that clone that belong to no running conversation are deleted. Only for a clone whose task has ended; a directory with files that git tracks is kept. Nothing is deleted with [harness] worker_tmp_clean = false.
-        // - With --new and --closed, when the task is being worked, the first input of the new conversation names the Issue of the task and `harness tasks brief`.
         //
         // What --closed does ([harness] worker_on_close, auto by default):
         //     auto      restarts when the version of the agent is older than the installed one, and sends /clear otherwise

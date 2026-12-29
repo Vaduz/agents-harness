@@ -172,7 +172,7 @@ fn carry_out(ctx: &Ctx, target: &WorkerPane, checking: bool) -> i32 {
         "{}",
         msg!(
             "workers.plan_remove",
-            "削除する Worker: 番号 {number}（ペイン {pane}・window {window}・clone {clone}。clone は削除しない）",
+            "削除する Worker: 番号 {number}（ペイン {pane}・ウィンドウ {window}・clone {clone}。clone は削除しない）",
             number = target.number,
             pane = target.pane,
             window = target.window_name,

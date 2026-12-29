@@ -67,7 +67,7 @@ pub(super) fn show_plan(session: &str, members: &[Member], own: Option<&str>) {
             "  {}",
             msg!(
                 "stop.plan_pane",
-                "ペイン {pane}・window {window}・{what}",
+                "ペイン {pane}・ウィンドウ {window}・{what}",
                 pane = member.pane,
                 window = member.window,
                 what = what

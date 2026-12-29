@@ -135,9 +135,9 @@ pub(super) fn panes(text: &str, env: &Env, root: &Path) -> Vec<Opening> {
             let source = if !pane.dir.is_empty() {
                 String::new()
             } else if !window.dir.is_empty() {
-                msg!("start.from_window", "（window から）")
+                msg!("start.from_window", "（ウィンドウから）")
             } else {
-                msg!("start.from_session", "（session から）")
+                msg!("start.from_session", "（セッションから）")
             };
             out.push(Opening {
                 name,
@@ -204,12 +204,12 @@ mod tests {
             (
                 "a pane without a start directory inherits it from the session",
                 yaml(&[window("organizer", "      - shell_command: claude\n", "")]),
-                vec![("organizer/1", "/repo（session から）", "claude")],
+                vec![("organizer/1", "/repo（セッションから）", "claude")],
             ),
             (
                 "if the window has a start directory, that one is inherited",
                 yaml(&[window("side", "      - shell_command: claude\n", "/elsewhere")]),
-                vec![("side/1", "/elsewhere（window から）", "claude")],
+                vec![("side/1", "/elsewhere（ウィンドウから）", "claude")],
             ),
             (
                 "not carried over from the previous pane",
@@ -220,7 +220,7 @@ mod tests {
                 )]),
                 vec![
                     ("organizer/1", "~/Code/other", "codex"),
-                    ("organizer/2", "/repo（session から）", "claude"),
+                    ("organizer/2", "/repo（セッションから）", "claude"),
                 ],
             ),
             (
@@ -231,7 +231,7 @@ mod tests {
             (
                 "a pane that is only a string is a command",
                 yaml(&[window("organizer", "      - claude ${AGENT_WORKER_FLAGS}\n", "")]),
-                vec![("organizer/1", "/repo（session から）", "claude -w")],
+                vec![("organizer/1", "/repo（セッションから）", "claude -w")],
             ),
             (
                 "numbering restarts across windows",
@@ -244,7 +244,7 @@ mod tests {
                     ),
                 ]),
                 vec![
-                    ("organizer/1", "/repo（session から）", "claude"),
+                    ("organizer/1", "/repo（セッションから）", "claude"),
                     ("workers/1", "/repo2", "claude"),
                 ],
             ),
@@ -255,7 +255,7 @@ mod tests {
                     "      # 役割文はペインごとに読み込ませる。\n\n      - shell_command: claude\n",
                     "",
                 )]),
-                vec![("organizer/1", "/repo（session から）", "claude")],
+                vec![("organizer/1", "/repo（セッションから）", "claude")],
             ),
             (
                 "a Codex pane starts with codex update && and expands the Codex flags",

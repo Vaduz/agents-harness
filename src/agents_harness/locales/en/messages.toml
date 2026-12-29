@@ -882,11 +882,11 @@ source = "5c0023d91702"
 text = " A clone lacks the settings files, so without --check this exits without starting tmux."
 
 [start.from_session]
-source = "0a0c191891a1"
+source = "d5876ab4fb5f"
 text = " (from session)"
 
 [start.from_window]
-source = "f7232d5d3316"
+source = "32c24f1e1d49"
 text = " (from window)"
 
 [start.git_spawn]
@@ -9480,7 +9480,7 @@ source = "97a5fc0e04ad"
 text = "no agent"
 
 [workers.list_row]
-source = "c56029a6cd0e"
+source = "7b640a11557e"
 text = "Worker {number}: pane {pane}, window {window}, {agent}, state {status}, {clone}"
 
 [workers.need_worker]
@@ -9504,7 +9504,7 @@ source = "e8d87e3e1972"
 text = "split after {after} in the window {window}"
 
 [workers.place_window]
-source = "12f77f2bfec8"
+source = "b894945e42f6"
 text = "open a new window {name}"
 
 [workers.plan_add]
@@ -9524,7 +9524,7 @@ source = "6c869f25faf5"
 text = "Placement: {place}"
 
 [workers.plan_remove]
-source = "b52957510aab"
+source = "d3e229eacbd2"
 text = "Worker to remove: number {number} (pane {pane}, window {window}, clone {clone}; the clone is not deleted)"
 
 [workers.remove_target]
@@ -10256,7 +10256,7 @@ source = "58a825a7a5d6"
 text = "The end of this pane ({pane}) is left to the tmux server after the others have ended, and the session is closed last"
 
 [stop.plan_pane]
-source = "9bf2d2286645"
+source = "1b5ea064c61b"
 text = "Pane {pane}, window {window}, {what}"
 
 [stop.server_default]

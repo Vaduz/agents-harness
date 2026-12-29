@@ -65,8 +65,8 @@ pub fn description() -> String {
         "Organizer と Worker のペインの claude か codex を再起動する。
 
     harness restart --resume|--new [--from-config] [--role organizer|worker] [--check]
-    harness restart --resume|--new (--worker <番号> | --pane <ペイン id>) [--from-config] [--check]
-    harness restart --closed (--worker <番号> | --pane <ペイン id>) [--check]
+    harness restart --resume|--new (--worker <番号> | --pane <ペイン id> [--role worker]) [--from-config] [--check]
+    harness restart --closed (--worker <番号> | --pane <ペイン id> [--role worker]) [--check]
     harness restart --status
 
 モード:
@@ -84,6 +84,7 @@ pub fn description() -> String {
 - 自分のペインと --resume では、動いているエージェントの argv のフラグを使い回す。使い回すフラグが無いときは、commit した設定の `[launch]` から作る。
 - 設定から引数を作るときに、設定のファイルに commit していない変更があれば、再起動しない（--check でも）。
 - ほかのペインの --new と --closed では、commit した設定の `[launch]` から作る。
+- --new と --closed で、再起動する clone の担当が作業中なら、新しい会話の最初の入力に、担当の Issue と `harness tasks brief` を入れる。
 - --from-config を --resume か --new に付けると、argv のフラグを使わず、commit した設定の `[launch]` から作る。フラグが誤っているか足りないペインを直すときに使う。
 - Worker は自分のペインに --from-config を使えない。Organizer が --worker を指定して実行する。
 - 使う設定は、役割に応じて organizer_flags・worker_flags・codex_organizer_flags・codex_worker_flags。
@@ -93,7 +94,6 @@ pub fn description() -> String {
 ほかのペインを再起動するときの追加の処理:
 - 再起動の前に、`[launch]` の worker_copy_files のファイルを Organizer の clone から Worker の clone にコピーする。
 - --new と --closed では、その clone の `tmp/claude-<8 桁>-*/` のうち、動いている会話のものでないディレクトリを削除する。対象は担当が終了した clone だけで、git が追跡するファイルのあるディレクトリは残す。`[harness] worker_tmp_clean = false` なら削除しない。
-- --new と --closed で担当が作業中なら、新しい会話の最初の入力に、担当の Issue と `harness tasks brief` を入れる。
 
 --closed の動き（`[harness] worker_on_close`。既定は auto）:
     auto      エージェントのバージョンが、インストール済みのバージョンより古ければ再起動し、そうでなければ /clear を送る

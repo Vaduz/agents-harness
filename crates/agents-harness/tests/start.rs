@@ -165,10 +165,10 @@ fn check_lists_without_writing() {
     AGENT_CODEX_ORGANIZER_FLAGS=
     AGENT_CODEX_WORKER_FLAGS=-s read-only
   開くペイン（ディレクトリを書いていないペインには、どこの指定を使うかを付ける）
-    organizer/1  {base}/repo（session から）: AGENT_ROLE=organizer claude --model o --name repo-organizer --append-system-prompt \"$(cat .agents/harness/prompts/organizer.md)\"
+    organizer/1  {base}/repo（セッションから）: AGENT_ROLE=organizer claude --model o --name repo-organizer --append-system-prompt \"$(cat .agents/harness/prompts/organizer.md)\"
     workers/1  {base}/repo2: AGENT_ROLE=worker claude --model w --append-system-prompt \"$(cat .agents/harness/prompts/worker.md)\"
     workers/2  {base}/repo3: codex update && AGENT_ROLE=worker codex -s read-only -c developer_instructions=\"$(cat .agents/harness/prompts/worker.md)\"
-    watch/1  {base}/repo（session から）: harness watch
+    watch/1  {base}/repo（セッションから）: harness watch
 
 --check なので何もしていない。
 "
@@ -332,7 +332,7 @@ fn uncommitted_harness_files_are_given_to_new_clones_and_always_warned_about() {
     let done = run(&scratch, &root, &["-d"], &path);
     assert_eq!(done.status.code(), Some(0), "{}", text(&done.stderr));
     assert!(
-        text(&done.stderr).contains("commit されていない") && !text(&done.stderr).contains("今回作った"),
+        text(&done.stderr).contains("commit されていない") && !text(&done.stderr).contains("この実行で作った"),
         "{}",
         text(&done.stderr)
     );
