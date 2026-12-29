@@ -56,7 +56,7 @@ pub fn description() -> String {
 
 終了コード:
     0  問題が無い
-    1  問題がある
+    1  問題がある、または指定したファイルを読み取れない
     2  知らないフラグ
 
 詳しくは {ref:src/agents_harness/docs/documentation.md#使ってよい記法は-6-つ} を参照。"
@@ -148,6 +148,7 @@ pub fn collect_targets(targets: &[String]) -> Collected {
     let exempt = common::table_keys(&values, "MARKUP_EXEMPT");
     let exempt_dirs = common::table_keys(&values, "MARKUP_EXEMPT_DIRS");
     let allowed = allowed_symbols(&values);
+    let named = !targets.is_empty();
     let targets = if targets.is_empty() {
         delivery::tree::not_delivered(listed_targets(&values).unwrap_or_default())
     } else {
@@ -157,6 +158,9 @@ pub fn collect_targets(targets: &[String]) -> Collected {
     let mut problems = Vec::new();
     for rel in &targets {
         let Some(text) = common::read_text(&root.join(rel)) else {
+            if named {
+                problems.push(report::unreadable(rel));
+            }
             continue;
         };
         for row in lint_markup(&text, &allowed) {
@@ -183,7 +187,7 @@ pub fn collect() -> Collected {
 }
 
 pub fn main(args: &[String]) -> i32 {
-    if let Some(code) = crate::args::refuse_unknown_flag("markup", args) {
+    if let Some(code) = crate::args::refuse_args("markup", args) {
         return code;
     }
     let targets = report::named(args);

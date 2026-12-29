@@ -22,6 +22,7 @@ use std::path::Path;
 use std::process::Command;
 use std::time::Duration;
 
+use super::targets::report_unreadable;
 use crate::config;
 use crate::languages;
 use crate::msg;
@@ -44,7 +45,7 @@ pub fn description() -> String {
 
 終了コード:
     0  読めないファイルが無い（bun が無いか起動できない場合も含む）
-    1  読めないファイルがある
+    1  読めないファイルがある、または指定したパスのファイルを読み取れない
     2  知らないフラグ
 
 詳しくは {ref:src/agents_harness/docs/languages.md#ルートに-packagejson-を置かない} を参照。"
@@ -169,12 +170,15 @@ fn answer(checked: usize, broken: &[Broken], skipped: &str) -> String {
 }
 
 pub fn main(args: &[String]) -> i32 {
-    if let Some(code) = crate::args::refuse_unknown_flag("ts-syntax", args) {
+    if let Some(code) = crate::args::refuse_args("ts-syntax", args) {
         return code;
     }
     let root = config::repo_root::root();
     let as_json = args.iter().any(|arg| arg == "--json");
     let given: Vec<String> = args.iter().filter(|arg| !arg.starts_with('-')).cloned().collect();
+    if report_unreadable(root, &given) {
+        return 1;
+    }
     let names = targets(root, &given);
 
     let (bun, place) = languages::tools::resolve(root, "bun");

@@ -17,7 +17,10 @@ pub fn read_request(args: &[String]) -> Result<Request, String> {
         return Ok(Request::Help);
     };
     match verb.as_str() {
-        "-h" | "--help" | "help" => Ok(Request::Help),
+        "-h" | "--help" | "help" => {
+            crate::args::nothing_after_help("phases", args)?;
+            Ok(Request::Help)
+        }
         "list" => {
             let mut request = Request::List {
                 json: false,

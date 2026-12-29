@@ -43,7 +43,7 @@ pub fn description() -> String {
 終了コード:
     0  出力した（食い違いがあっても）
     1  一覧を読めないか、行番号が数でない
-    2  一覧の指定が無い
+    2  一覧の指定が無い、知らないフラグ、余分な引数
 
 詳しくは {ref:src/agents_harness/skills/doc-link-audit/SKILL.md#文書間リンクの意味監査} を参照。"
     )
@@ -131,6 +131,9 @@ fn fail(text: &str) -> i32 {
 /// line. A stage prints only after the stage before it has been printed, so that a ledger whose line number is broken
 /// still shows the report up to form D before the error.
 pub fn main(args: &[String]) -> i32 {
+    if let Some(code) = crate::args::refuse_args("link-sweep", args) {
+        return code;
+    }
     let (ledger, given_root) = match request(args) {
         Ok(found) => found,
         Err(text) => {

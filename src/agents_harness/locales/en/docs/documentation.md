@@ -357,7 +357,7 @@ Blocking is the default, and `--no-gate` is added when it should not block. With
 is added, a forgotten flag means the check does not work
 (→ [The approach to checks / Whether to block](./checks.md#whether-to-block)).
 
-`--json` is read by machines, so it always exits 0 and reports on stderr that it does not block.
+`--json` is read by machines, so findings leave the exit code at 0, and it reports on stderr that it does not block. A named file that cannot be read ends it with 1.
 
 The two outputs are read differently.
 

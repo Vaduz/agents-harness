@@ -60,6 +60,23 @@ fn position_line(row: &Json, key: &str) -> String {
     format!("  {}:{}  {}", field(row, "from"), field(row, "line"), field(row, key))
 }
 
+/// One line for each named document that cannot be read, in the form of the findings of `harness docs`.
+pub(super) fn unreadable_lines(unreadable: &[Json]) -> Vec<String> {
+    unreadable
+        .iter()
+        .map(|row| {
+            let name = match row {
+                Json::Str(text) => text.as_str(),
+                _ => "",
+            };
+            format!(
+                "  {name}  [unreadable] {}",
+                msg!("docs.unreadable", "ファイルを読み取れない")
+            )
+        })
+        .collect()
+}
+
 /// The lines of the identifiers that are not in the sources: the heading, and one line for each.
 pub(super) fn missing_lines(missing: &[Json]) -> Vec<String> {
     let head = msg!(

@@ -35,7 +35,7 @@ pub(super) fn description(name: &str) -> Option<String> {
 終了コード（コマンドを登録していれば、そのコマンドの終了コード）:
     0  値の export が無い、または --no-fail
     1  値の export がある。typescript が 7 系など、チェッカーを実行できない
-    2  知らないフラグ、理由の無い --allow
+    2  知らないフラグ、余分な引数、理由の無い --allow
     127  bun か typescript が無い"
         )),
         "cycles" => Some(msg!(
@@ -60,7 +60,7 @@ pub(super) fn description(name: &str) -> Option<String> {
 終了コード（コマンドを登録していれば、そのコマンドの終了コード）:
     0  互いに import しているペアが無い
     1  ペアがある。typescript が 7 系など、チェッカーを実行できない
-    2  知らないフラグ
+    2  知らないフラグ、余分な引数
     127  bun か typescript が無い"
         )),
         "mocks" => Some(msg!(
@@ -86,7 +86,7 @@ pub(super) fn description(name: &str) -> Option<String> {
 終了コード（コマンドを登録していれば、そのコマンドの終了コード）:
     0  無い名前が無い
     1  無い名前がある。typescript が 7 系など、チェッカーを実行できない
-    2  知らないフラグ
+    2  知らないフラグ、余分な引数
     127  bun か typescript が無い"
         )),
         "deps" => Some(msg!(
@@ -113,7 +113,7 @@ pub(super) fn description(name: &str) -> Option<String> {
 終了コード（コマンドを登録していれば、そのコマンドの終了コード）:
     0  宣言の無い import が無い
     1  宣言の無い import がある。チェッカーを実行できない
-    2  知らないフラグ
+    2  知らないフラグ、余分な引数
     127  bun が無い"
         )),
         _ => None,

@@ -64,7 +64,7 @@ pub fn description() -> String {
 
 終了コード:
     0  問題が無い
-    1  問題がある
+    1  問題がある、または指定したファイルを読み取れない
     2  知らないフラグ、または --staged とファイル名の同時指定
 
 詳しくは {ref:src/agents_harness/docs/documentation.md#用語の正本は-termsmd-に置く} を参照。"
@@ -148,6 +148,10 @@ fn collect_with(terms: Option<&str>, select: &targets::Select) -> Collected {
     collected.docs = targets.len();
     for rel in &targets {
         let Some(text) = common::read_text(&root.join(rel)) else {
+            // A tracked file that is gone from the working tree stays skipped; a named one is not a pass.
+            if matches!(select, targets::Select::Named(_)) {
+                collected.problems.push(report::unreadable(rel));
+            }
             continue;
         };
         for found in prose::lint_terms(&text, &words) {
@@ -163,7 +167,7 @@ fn collect_with(terms: Option<&str>, select: &targets::Select) -> Collected {
 }
 
 pub fn main(args: &[String]) -> i32 {
-    if let Some(code) = crate::args::refuse_unknown_flag("terms", args) {
+    if let Some(code) = crate::args::refuse_args("terms", args) {
         return code;
     }
     let named = report::named(args);
