@@ -284,11 +284,11 @@ fn verbose_shows_the_failing_condition_of_c31_to_c34_in_the_display_language() {
         |lang: &str| text(&run_isolated(&root, &["doctor", "-v", "--local"], &[(LANG_ENV, lang.to_string())]).stdout);
     let ja = run("ja");
     assert!(
-        ja.contains("✗ 表に在る道具 shellcheck が .config/mise/conf.d/harness-tools.toml に宣言されている"),
+        ja.contains("✗ 表にあるツール shellcheck が .config/mise/conf.d/harness-tools.toml に宣言されている"),
         "{ja}"
     );
     assert!(
-        ja.contains("✓ 表に在る道具 ruff が .config/mise/conf.d/harness-tools.toml に宣言されている"),
+        ja.contains("✓ 表にあるツール ruff が .config/mise/conf.d/harness-tools.toml に宣言されている"),
         "{ja}"
     );
     assert!(ja.contains("✗ [coverage] min_changed が 0 から 100 までの整数"), "{ja}");

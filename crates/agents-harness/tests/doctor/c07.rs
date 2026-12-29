@@ -45,13 +45,13 @@ fn c07_lists_what_it_found_in_a_derived_clone_that_cannot_start() {
     for id in ["harness.installed.fixed", "harness.cases.run"] {
         let (result, reason) = condition(&rows, "C07", id).unwrap();
         assert_eq!(result, "null", "{id}");
-        assert!(reason.contains("設定の欄が fail"), "{id}: {reason}");
+        assert!(reason.contains("「設定」が fail"), "{id}: {reason}");
     }
 }
 
 #[test]
 fn c07_guard_cases_forms() {
-    // In the harness repository form, if the guard's decision table is missing, the configured cell is fail.
+    // In the harness repository form, if the guard's decision table is missing, configured is fail.
     let scratch = Scratch::new("doctor-c07-harness");
     let rows = doctor(&harness_tree(&scratch, &[]));
     assert_eq!(cell(&rows, "C07", "configured"), FAIL);

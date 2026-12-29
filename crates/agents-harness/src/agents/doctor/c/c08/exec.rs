@@ -150,7 +150,7 @@ fn absent(tool: &str, absence: Absence, through_mise: bool, evidence: J) -> Foun
             Why::Missing("declared_not_installed", names.join(", ")),
             msg!(
                 "doctor.c08.declared_missing",
-                "宣言された道具 {declared} が入っていない（mise install で入れる）",
+                "mise に宣言したツール {declared} がインストールされていない。mise install を実行する",
                 declared = names.join(", ")
             ),
         ),
@@ -158,7 +158,7 @@ fn absent(tool: &str, absence: Absence, through_mise: bool, evidence: J) -> Foun
             Why::Missing("declared_unclear", names.join(", ")),
             msg!(
                 "doctor.c08.declared_unclear",
-                "宣言された道具 {declared} が入っていないので、{tool} が無い理由を見分けられない（{tool} がその実行ファイルなら mise install で入れる。違えば綴りを直す）",
+                "mise に宣言したツール {declared} がインストールされていないので、{tool} が無い原因を判別できない。{tool} がそのツールの実行ファイルなら mise install を実行し、そうでなければ command の綴りを直す",
                 declared = names.join(", "),
                 tool = tool
             ),
@@ -166,7 +166,7 @@ fn absent(tool: &str, absence: Absence, through_mise: bool, evidence: J) -> Foun
         Absence::Broken if through_mise => {
             let fix = msg!(
                 "doctor.c08.tool_missing",
-                "mise exec の先の整形器 {tool} が、mise の宣言にも PATH にも無い（綴りを直すか、mise の [tools] に宣言する）",
+                "mise exec で起動するフォーマッタ {tool} が、mise の宣言にも PATH にも無い。command の綴りを直すか、mise の [tools] に宣言する",
                 tool = tool
             );
             (Why::Fail(fix.clone()), fix)
@@ -175,7 +175,7 @@ fn absent(tool: &str, absence: Absence, through_mise: bool, evidence: J) -> Foun
             Why::Missing("not_on_path", String::new()),
             msg!(
                 "doctor.c08.not_on_path",
-                "FORMAT_COMMAND の先頭 {tool} が PATH に無い。入っていないのか綴りの誤りかを doctor は見分けられない。{tool} が道具の実行ファイルなら、その道具を入れる（mise の [tools] に宣言して mise install）。綴りの誤りなら、command の綴りを直す",
+                "[advisory.format] の command の 1 語目 {tool} が PATH に無い。インストールしていないのか、綴りの誤りかは判別できない。{tool} がツールの実行ファイルなら、mise の [tools] に宣言して mise install を実行する。綴りの誤りなら command を直す",
                 tool = tool
             ),
         ),
@@ -239,7 +239,7 @@ fn unchecked_through_mise(mut evidence: J, why: &str) -> Found {
     evidence.set("reason", why);
     let fix = msg!(
         "doctor.c08.probe_failed",
-        "mise で整形器を探せなかったので在るかを確認しない（{why}）",
+        "mise でフォーマッタを検索できなかったので、あるかどうかを確認しない（{why}）",
         why = why
     );
     Found::new(Why::Unchecked("probe_failed", why.to_string()), evidence, Some(fix))

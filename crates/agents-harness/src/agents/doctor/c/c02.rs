@@ -142,7 +142,7 @@ static LINKS_TRACKED: Decl = Decl {
         msg_in!(
             lang,
             "doctor.c02.cond.tracked",
-            "期待する symlink を全部 git が追跡している（追跡していないと clone 先で解決しない）"
+            "必要な symlink をすべて git が追跡している（追跡していない symlink は clone した先に無い）"
         )
     },
     exceptions: &[PROCESS_TIMED_OUT],
@@ -157,7 +157,7 @@ static LINKS_RESOLVE: Decl = Decl {
         msg_in!(
             lang,
             "doctor.c02.cond.resolve",
-            "期待する symlink が 1 つ以上あり、全部が symlink で、解決先が実在して期待する先と同じである"
+            "必要な symlink が 1 つ以上あり、すべてが symlink で、リンク先が正しく、存在する"
         )
     },
     exceptions: &[],
@@ -193,7 +193,7 @@ fn put_resolve(conds: &mut Conds, links: &[(String, String)], states: &[LinkStat
         .map(|((link, _), _)| link.as_str())
         .collect();
     let reason = if bad.is_empty() {
-        msg!("doctor.c02.cond.no_links", "期待する symlink が 1 つも無い")
+        msg!("doctor.c02.cond.no_links", "必要な symlink が 1 つも無い")
     } else {
         list(&bad)
     };
@@ -207,7 +207,7 @@ fn not_checked_reasons() -> J {
         "invocation",
         msg!(
             "doctor.c02.host_only",
-            "ホストの内部での読み込みは外から見えない（各ホストの配線のファイルから hook を起動して観測するのは C04-claude と C04-codex、skill の読み取りは C03。Claude Code が guard を実際に呼ぶかは H04（--with-ai）が見る）"
+            "ホストが内部で何を読み込むかは、外から確認できない（フックの起動は C04-claude と C04-codex、skill の書式は C03、Claude Code が guard を呼ぶかは H04（--with-ai）が点検する）"
         ),
     );
     reasons
@@ -221,7 +221,7 @@ fn problem_lines(harness: bool, links: &[(String, String)], ok: bool, untracked:
     if !untracked.is_empty() {
         problems.push(msg!(
             "doctor.c02.untracked",
-            "symlink が追跡されていない（clone 先で解決しない）: {links}",
+            "git が追跡していない symlink がある（clone した先に無い）: {links}。symlink が正しい状態になったら git add する",
             links = list(untracked)
         ));
     }
@@ -229,18 +229,18 @@ fn problem_lines(harness: bool, links: &[(String, String)], ok: bool, untracked:
         problems.push(if harness {
             msg!(
                 "doctor.c02.harness_links",
-                "`.claude/skills` と `.agents/skills` を src/agents_harness/skills/ への、`.codex/hooks.json` を `.agents/hooks.json` への symlink にする（`.codex` は実ディレクトリ）"
+                "`.claude/skills` と `.agents/skills` を src/agents_harness/skills/ への symlink にし、`.codex/hooks.json` を `.agents/hooks.json` への symlink にする（`.codex` は通常のディレクトリ）"
             )
         } else if links.is_empty() {
             msg!(
                 "doctor.c02.ledger_unreadable",
-                "届けるファイルの一覧（harness-delivery.toml）が読めない（ハーネスの package が壊れている）"
+                "配布するファイルの一覧（harness-delivery.toml）が読めない（ハーネスの package が壊れている。harness sync --to で別のバージョンに替えるか、ハーネスのリポジトリに報告する）"
             )
         } else {
             let names: Vec<&str> = links.iter().map(|(link, _)| link.as_str()).collect();
             msg!(
                 "doctor.c02.make_links",
-                "{links} を届けるファイルの一覧のとおりの symlink にする（harness sync）",
+                "harness sync を実行して、{links} を配布するファイルの一覧のとおりの symlink にする",
                 links = list(&names)
             )
         });
