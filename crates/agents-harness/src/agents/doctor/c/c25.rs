@@ -310,7 +310,7 @@ fn not_found_problem(runner: &str, in_mise: &Declared) -> String {
         ),
         Declared::Installed => msg!(
             "doctor.c25.not_on_path",
-            "{runner} は mise でインストールされているが、PATH に無い。mise の shims か activate で PATH に追加する（ハーネスは runner を PATH から探す）",
+            "{runner} は mise でインストールされているが、PATH に無い。mise の shims か activate で PATH に追加する（ハーネスは runner を PATH から探す。bun では mise も PATH から探す）",
             runner = runner
         ),
         Declared::Unknown => msg!(

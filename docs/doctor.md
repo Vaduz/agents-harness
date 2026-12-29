@@ -898,7 +898,7 @@
   - runner の `--version` がタイムアウトしたときは、「動作」を確認しない。起動できないとは判定しない。
 - 観測の範囲:
   - 設定 `[node] install` の最初の語が runner の名前でないとき（`make` など）と、書いていないときは、一致するとみなす。
-  - runner を探す順は、bun は mise、次に PATH。ハーネスが `[node.commands]` のコマンドを実行するときに、mise の bun のディレクトリを PATH の先頭に置くため。ほかの runner は PATH だけを探す。
+  - runner を探す順は、bun は mise、次に PATH。bun を mise から探すときは、mise を PATH だけから探す（通常のインストール先にある mise は使わない）。ハーネスが `[node.commands]` のコマンドを実行するときに、mise の bun のディレクトリを PATH の先頭に置くため。ほかの runner は PATH だけを探す。
   - mise が runner を宣言していて、インストールしていなければ（`mise ls --current` の installed が false）、PATH に shim があっても見つからないとみなす。同じ原因を C31 が missing で出力する。
   - 見つからない runner は実行しない。
   - 設定 `[node] install` のコマンドは実行しない。clone の `node_modules` を書き換えるため。

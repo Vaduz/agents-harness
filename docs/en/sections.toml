@@ -1224,8 +1224,8 @@ en_hash = "9bcb5e738b39"
 file = "docs/doctor.md"
 ja = "c25-宣言したツールとインストール済みのツール"
 en = "c25-declared-tools-and-installed-tools"
-ja_hash = "6be89c45ba9e"
-en_hash = "7296c2a27bd8"
+ja_hash = "f026c11fc4bf"
+en_hash = "8e7bea370fdb"
 
 [[section]]
 file = "docs/doctor.md"

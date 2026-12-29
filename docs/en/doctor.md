@@ -898,7 +898,7 @@ Items that inspect whether the settings of the agents are in effect: hooks, guar
   - When `--version` of the runner times out, invocation is not checked. It is not judged that the runner cannot start.
 - What is observed:
   - When the first word of `[node] install` is not the name of a runner (`make` and so on), or is not written, they are taken to agree.
-  - bun is looked up in mise and then on PATH, because the harness puts the directory of the bun of mise at the head of PATH when it runs a command of `[node.commands]`. The other runners are looked up on PATH only.
+  - bun is looked up in mise and then on PATH, because the harness puts the directory of the bun of mise at the head of PATH when it runs a command of `[node.commands]`. When bun is looked up in mise, mise itself is looked up on PATH only (a mise in the usual install directories is not used). The other runners are looked up on PATH only.
   - A runner that mise declares and has not installed (installed is false in `mise ls --current`) is taken as not found, even with a shim on PATH. C31 reports the same cause as missing.
   - A runner that is not found is not run.
   - The command of `[node] install` is not run, because it rewrites `node_modules` of the clone.
