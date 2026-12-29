@@ -220,7 +220,7 @@ Linux（glibc。WSL2 を含む）と Apple Silicon の macOS で動きます。I
 
 1. ハーネスの CLI をインストールします（→ [docs/install.md / ハーネスの CLI を入れる](./docs/install.md#ハーネスの-cli-を入れる)）。
 2. Git のリポジトリ（空でも、既存のものでも）の中で、`harness init --language ja` を実行します。`--language` を付けないと、文書と指示文は英語になります。先に `--dry` を付けて実行すると、置くファイルを確認できます。
-3. `mise install` で、ハーネスが使うツールをインストールします。Rust のリポジトリでは `harness coverage --install` も実行します（→ [docs/install.md / 道具を入れる](./docs/install.md#道具を入れる)）。
+3. `mise install` で、ハーネスが使うツールをインストールします。Rust のリポジトリでは `harness coverage --install` も実行します（→ [docs/install.md / ツールを入れる](./docs/install.md#ツールを入れる)）。
 4. `harness doctor` で、設定が有効かを確認します。
 5. `harness init` がステージしたファイルを commit します。
 6. エージェントを起動します。1 つで使う場合は、そのリポジトリで Claude Code を起動します。複数で使う場合は、commit を push してから `harness start` を実行します。その前に、次の節を確認してください。

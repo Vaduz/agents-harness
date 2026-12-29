@@ -319,7 +319,7 @@ run the `git add` line shown in "next steps". After that, start a Claude Code se
 ## Applying to an existing repository
 
 Inside the repository, run `harness init --dry` and `harness init` in the same way. Of the existing files
-(`README.md`, `AGENTS.md`, `CLAUDE.md`, `.gitignore`, and so on), those that do not match the seed are asked about, file by
+(`AGENTS.md`, `CLAUDE.md`, `.gitignore`, and so on), those that do not match the seed are asked about, file by
 file, when you run it from a terminal: overwrite, merge, or skip (overwrite and merge keep the original next to it as
 `<name>.orig`). Without a terminal it skips them without asking, and their units are shown as errors. Following "next steps" at the end of the output, either adjust them by hand and
 record them with `harness template apply --resolved <path>`, or decline the units you do not need with

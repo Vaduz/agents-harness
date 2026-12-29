@@ -296,8 +296,8 @@ init は、置いたファイルと書き換えたファイルを自分でステ
 
 ## 既存のリポジトリに当てる
 
-リポジトリの中で、同じく `harness init --dry` と `harness init` を実行します。前からあるファイル（`README.md`・
-`AGENTS.md`・`CLAUDE.md`・`.gitignore` など）のうち seed と合わないものは、端末から実行すると、ファイルごとに「上書き・
+リポジトリの中で、同じく `harness init --dry` と `harness init` を実行します。前からあるファイル（`AGENTS.md`・
+`CLAUDE.md`・`.gitignore` など）のうち seed と合わないものは、端末から実行すると、ファイルごとに「上書き・
 マージ・スキップ」を聞かれます（上書きとマージは元を隣の `<名前>.orig` に残します）。端末でないときは聞かずにスキップし、
 その単位をエラーとして表示します。
 出力の最後の「次にすること」のとおりに、手で整えて `harness template apply --resolved <パス>` で記録するか、要らない
