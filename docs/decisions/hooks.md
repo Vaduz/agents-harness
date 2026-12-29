@@ -40,14 +40,14 @@ guard の記録（guard.md）が持つ。
   - 元の観測にはバージョンが残っていない。2026-09-19 の時点で入っていたのは Claude Code 2.1.278 と codex-cli 0.155.1 で、Claude の側の入口
     （`.claude/` の symlink 越しの読み込みと clone 先での解決）はこのバージョンで有効だった。2026-09-26 に両方の側を測り直した。
   - 条件: Claude Code 2.1.283・codex-cli 0.157.0・Linux（WSL2）、このリポジトリの clone（HEAD c7508ef）。試した symlink とファイルは追跡せず、
-    測り終えてから HEAD の状態へ戻した。以下で「ルート直下の skills」は、`skills` を写して試しの skill を 1 本追加した、追跡しないディレクトリを指す。
+    測り終えてから HEAD の状態へ戻した。以下で「ルート直下の skills」は、`.agents/skills` を写して試しの skill を 1 本追加した、追跡しないディレクトリを指す。
   - Claude Code は、clone のルートで別のセッションを非対話で開始して観察した。
     `claude -p --model haiku --output-format stream-json --verbose --include-hook-events --no-session-persistence --setting-sources project --session-id <uuid> '<prompt>' < /dev/null`
     skill が一覧に出たかは、出力の `init` の行の `skills` に名前があるかで確認した。skill が起動したかは、`--disallowedTools=Read,Bash,Glob,Grep`
     を追加し、Skill のツールで試しの skill を起動するよう依頼して、本文にだけ書いた文字列が答えに出るかで確認した。フックが起動したかは、
     フックの応答の行（フックの名前と終了コード）と、試しのフックが残した記録（stdin の JSON のイベント名と `session_id`、自分のパスを 1 行追加し、
     exit 0 で終わる）で確認した。
-  - Claude Code の結果: HEAD の設定のままでは `skills` の 5 本が出て、SessionStart の 3 本・UserPromptSubmit・Stop が exit 0 で起動した。
+  - Claude Code の結果: HEAD の設定のままでは `.agents/skills` の 5 本が出て、SessionStart の 3 本・UserPromptSubmit・Stop が exit 0 で起動した。
     `.claude/skills` をルート直下の skills への symlink にすると試しの skill が一覧に出て本文が渡り、実ディレクトリの中に skill ごとの symlink
     を置くと置いた分だけ出た。`.claude/skills` を削除すると、プロジェクトの skill は 1 本も出なかった。`.claude/hooks` を削除しても同じフックが
     全部起動し、PreToolUse の guard も exit 0 で返った。
@@ -57,15 +57,15 @@ guard の記録（guard.md）が持つ。
   - 同じ clone で動いていた測る側のセッションにも、`.claude/skills` を付け替えた直後に試しの skill が使えるようになった通知が届いた。動いている
     セッションも `.claude/skills` の付け替えを読み直す。
   - Codex の skill は、モデルを呼ばない `codex debug prompt-input 'hello'` で確認した。出力の `Skill roots` の表に、読んだディレクトリが実パスで
-    並ぶ。基準ではリポジトリのルートは `skills` の 1 つだった。`.codex` を実ディレクトリにして `.codex/skills` に試しの skill を置くと、ルートが
-    2 つになった。`.codex` を `src/codex` への symlink にすると、ルートは解決した実パス `src/codex/skills` で出た。`skills` をルート直下の skills
-    への symlink にすると実パスで出て skill も出た。実ディレクトリの `skills` の中の skill ごとの symlink も出た。`skills` を無くすと、ルート直下の
+    並ぶ。基準ではリポジトリのルートは `.agents/skills` の 1 つだった。`.codex` を実ディレクトリにして `.codex/skills` に試しの skill を置くと、ルートが
+    2 つになった。`.codex` を `src/codex` への symlink にすると、ルートは解決した実パス `src/codex/skills` で出た。`.agents/skills` をルート直下の skills
+    への symlink にすると実パスで出て skill も出た。実ディレクトリの `.agents/skills` の中の skill ごとの symlink も出た。`.agents/skills` を無くすと、ルート直下の
     skills を置いても `.claude/skills` をそこへ向けても、ルートは 1 つも出なかった。この clone はユーザの Codex の設定で信頼したプロジェクトでは
     なかったが、skill は読まれた。
   - 信頼の無い clone の Codex の hook は、`.codex` を `src/codex` への symlink にして試しのフックの設定（SessionStart・UserPromptSubmit・
     PreToolUse）を置き、`codex exec --json --ephemeral -s read-only` でシェルを 1 回使わせた。コマンドは実行されたが、試しのフックは 1 つも起動
     しなかった。`.codex` の無い clone で `.agents/hooks.json` を読むかは、測っていない。
-  - 上の実測から、ソースを `.agents/` の外に置くときの読ませ方は次のとおり。skill は、実体をルート直下に置き、`.claude/skills` と `skills` を
+  - 上の実測から、ソースを `.agents/` の外に置くときの読ませ方は次のとおり。skill は、実体をルート直下に置き、`.claude/skills` と `.agents/skills` を
     symlink にする（派生リポジトリで自分の skill と一緒に使うときは、実ディレクトリにして配布する skill を 1 本ずつ symlink で置く）。どちらの
     ホストもルート直下のディレクトリを自分では読まないので、symlink は省けない。Claude の hook は `.claude/settings.json` の command からソースを
     直接指し、`.claude/hooks` の symlink は要らない。Codex の hook は、実ディレクトリの `.codex` の中の hooks.json（設定への symlink）から読める
