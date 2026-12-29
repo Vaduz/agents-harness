@@ -214,6 +214,19 @@
   有無で古い clone を見分けるのにも使う（→ [複数エージェントで回す / 起動の形](../src/agents_harness/docs/multi-agent.md#起動の形)・
   [docs/decisions/delivery.md / 役割文はハーネスの置き場の下に届ける](./decisions/delivery.md#役割文はハーネスの置き場の下に届ける)）。
 
+- 派生リポジトリは package をバージョンを固定して導入する（→
+  [docs/decisions/architecture.md / ハーネスは package としてバージョンを固定して配り、派生は設定・skill・役割文・配線だけを持つ](./decisions/architecture.md#ハーネスは-package-としてバージョンを固定して配り派生は設定skill役割文配線だけを持つ)）。
+
+- package.fragment.json は派生リポジトリの人が自分の package.json へ写す元。
+  - 届けるファイルに入れ、派生リポジトリの
+    `.agents/harness/` の下（bootstrap と同じ置き場）に置く。派生リポジトリの README の Node の手順がこのパスを
+    名指すので、「派生リポジトリ自身のファイルが決まったパスで名指すもの」に当たる。
+    バージョンアップして中身が変わると sync の書く前の一覧に出るので、派生リポジトリが自分の package.json を合わせる
+    合図になる。ネットワーク無しで開ける（→
+    [docs/decisions/delivery.md / Node の断片は届けるファイルとして .agents/harness/ に置く](./decisions/delivery.md#node-の断片は届けるファイルとして-agentsharness-に置く)）。
+  - devDependencies の typescript は、package の中の検査器（exports・cycles・mocks・size）も派生リポジトリの node_modules から
+    引く（`NODE_PATH`）。範囲は ^5.0.0 で、検査器は 5 系と 6 系を通す（→ [docs/architecture.md / TypeScript のチェッカー](./architecture.md#typescript-のチェッカー)）。
+
 # .claude/settings.json でマージするキー
 
 - キー単位で混ぜるファイル — `.claude/settings.json` の hooks・env・autoMemoryEnabled・permissions.allow・

@@ -31,7 +31,7 @@ fn no_cases_reason(lang: Lang, _: &str) -> String {
     msg_in!(
         lang,
         "doctor.c07.cascade_no_cases",
-        "判定表が無く、設定の欄が fail なので確認していない"
+        "テーブルテストが無く、「設定」が fail なので確認していない"
     )
 }
 
@@ -53,7 +53,7 @@ fn none_ran_cond_reason(lang: Lang, note: &str) -> String {
     msg_in!(
         lang,
         "doctor.c07.cond.none_ran",
-        "固有ケースが 1 行も回っていない{reason}",
+        "リポジトリ固有のケースが 1 件も実行されていない{reason}",
         reason = none_ran_reason_in(lang, note)
     )
 }
@@ -73,7 +73,7 @@ static HARNESS_CASES_EXIST: Decl = Decl {
         msg_in!(
             lang,
             "doctor.c07.cond.harness_cases",
-            "判定表のファイル（{file}）が在る",
+            "テーブルテストのファイル（{file}）がある",
             file = C07_CASES.file
         )
     },
@@ -90,13 +90,7 @@ static HARNESS_RUN: Decl = Decl {
     id: "harness.cases.run",
     cell: CellOf::One("invocation"),
     per: Per::One,
-    text: |lang, _| {
-        msg_in!(
-            lang,
-            "doctor.c07.cond.harness_run",
-            "判定表を起動して確認する（判定表は check --harness の工程が回し、点検は起動しない）"
-        )
-    },
+    text: |lang, _| msg_in!(lang, "doctor.c07.cond.harness_run", "テーブルテストが成功する"),
     exceptions: &[
         NO_CASES,
         Exc {
@@ -117,7 +111,7 @@ static PACKAGE_CASES_EXIST: Decl = Decl {
         msg_in!(
             lang,
             "doctor.c07.cond.package_cases",
-            "固有の判定表 {path} が在る",
+            "リポジトリ固有のテーブルテスト {path} がある",
             path = CASES_REL
         )
     },
@@ -142,7 +136,7 @@ static PACKAGE_GUARD_CASES: Decl = Decl {
         msg_in!(
             lang,
             "doctor.c07.cond.guard_cases",
-            "届けた bootstrap の guard-cases が終了コード 0 で終わり、先頭行が `N config + M owner cases, K failures` の形である"
+            "配布した bootstrap の guard-cases が終了コード 0 で終わり、出力の 1 行目が `N config + M owner cases, K failures` の形式である"
         )
     },
     exceptions: &[ABSENT, INSTALL_PROBLEM, NO_BOOTSTRAP, PROCESS_TIMED_OUT],
@@ -158,7 +152,7 @@ static PACKAGE_CASES_RAN: Decl = Decl {
         msg_in!(
             lang,
             "doctor.c07.cond.cases_ran",
-            "固有のケースが 1 件以上回った（設定のケースと owner のケースの合計）"
+            "リポジトリ固有のケースが 1 件以上実行される（設定のケースと owner のケースの合計）"
         )
     },
     exceptions: &[Exc {
@@ -203,7 +197,7 @@ fn missing_cases_row(mut evidence: J, origin: Origin) -> Row {
         evidence,
         msg!(
             "doctor.c07.absent_seed",
-            "固有の guard の判定表（{path}）は{placer}（この clone には無い）。リポジトリ固有の止める規則を固定するなら置く{hint}",
+            "guard のリポジトリ固有のテーブルテスト（{path}）は{placer}（この clone には無い）。このリポジトリで止める規則をテストするには、このファイルを置く{hint}",
             path = CASES_REL,
             placer = seed_placer(""),
             hint = seed_fetch_hint(&absent)
@@ -282,7 +276,7 @@ fn failing_row(mut evidence: J, code: i32, lines: &[String], origin: Origin) -> 
         .evidence(evidence)
         .remediation(msg!(
             "doctor.c07.failing",
-            "固有の guard の判定表が落ちている（{head}）{detail}。{bootstrap} guard-cases で全部を見る",
+            "guard のリポジトリ固有のテーブルテストが失敗している（{head}）{detail}。{bootstrap} guard-cases を実行して、失敗したケースを直す",
             head = failing_head(headline, code),
             detail = failing_detail(lines),
             bootstrap = crate::githooks::ENTRY
@@ -307,7 +301,7 @@ fn none_ran_row(evidence: J, note: &str, origin: Origin) -> Row {
         evidence,
         msg!(
             "doctor.c07.none_ran",
-            "固有ケースが 1 行も回っていない{reason}。{config} の guard.name を決めて、{cases} の config の表に固有ケースを書くと回る",
+            "リポジトリ固有のケースが 1 件も実行されていない{reason}。{config} の [guard] name を書き、{cases} の config の表にケースを書く",
             reason = none_ran_reason(note),
             config = config::load::CONFIG_REL,
             cases = CASES_REL
@@ -405,7 +399,7 @@ pub fn check_c07() -> Vec<Row> {
         draft.put_not_checked(&HARNESS_RUN, "", "no_cases", "");
         return vec![draft.row("C07", origin()).remediation(msg!(
             "doctor.c07.no_cases",
-            "判定表（{file}）が無い",
+            "テーブルテストのファイル（{file}）が無い。git で元に戻す",
             file = C07_CASES.file
         ))];
     }

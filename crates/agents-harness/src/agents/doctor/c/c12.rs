@@ -32,7 +32,7 @@ fn not_set_up_reason(lang: Lang, _: &str) -> String {
     msg_in!(
         lang,
         "doctor.c12.cond.not_set_up",
-        "steps が空で、hook がどこにも無い（commit 前の検査をまだ使っていない）"
+        "steps が空で、フックがどこにも無い（commit 前のチェックをまだ使っていない）"
     )
 }
 
@@ -49,7 +49,7 @@ fn hook_not_launched_reason(lang: Lang, _: &str) -> String {
     msg_in!(
         lang,
         "doctor.c12.cascade_hook",
-        "実体の欄が fail（git が起動する hook に問題がある）なので、動作は確認していない"
+        "「実体」が fail（git が起動するフックに問題がある）なので、「動作」は確認していない"
     )
 }
 
@@ -78,7 +78,7 @@ static HOOK_EXISTS: Decl = Decl {
         msg_in!(
             lang,
             "doctor.c12.cond.hook_exists",
-            "git が起動する pre-commit（core.hooksPath があればその置き場のもの）が在る"
+            "git が起動する pre-commit がある（core.hooksPath を設定していれば、そのディレクトリのもの）"
         )
     },
     exceptions: &[NOT_SET_UP, PROCESS_TIMED_OUT],
@@ -89,7 +89,7 @@ static HOOK_EXECUTABLE: Decl = Decl {
     id: "hook.executable",
     cell: CellOf::One("installed"),
     per: Per::One,
-    text: |lang, _| msg_in!(lang, "doctor.c12.cond.hook_executable", "pre-commit に実行権限が有る"),
+    text: |lang, _| msg_in!(lang, "doctor.c12.cond.hook_executable", "pre-commit に実行権限がある"),
     exceptions: &[NOT_SET_UP, PROCESS_TIMED_OUT, NO_HOOK],
     reach: Reach::Always,
 };
@@ -102,7 +102,7 @@ static HOOK_RUNS: Decl = Decl {
         msg_in!(
             lang,
             "doctor.c12.cond.hook_runs",
-            "pre-commit の本文が検査を起動する（bootstrap を呼ぶ。provider を使う clone ではその道具も。本文を読めないときは、呼んでいないとは数えない）"
+            "pre-commit の本文がチェックを起動する（bootstrap を呼ぶ。フックを管理するツールを使う clone では、そのツールを呼ぶ形でもよい。本文が読めないときは、呼んでいないとは数えない）"
         )
     },
     exceptions: &[NOT_SET_UP, PROCESS_TIMED_OUT, NO_HOOK],
@@ -117,7 +117,7 @@ static PLAN_BUILT: Decl = Decl {
         msg_in!(
             lang,
             "doctor.c12.cond.plan_built",
-            "hook が回す検査の計画を組める（steps が有れば `check all --plan --json` が終了コード 0 で計画を組む。steps が空で hook が自己検査を起動するなら `check --harness --plan --json` が計画を組む。起動しなければ回るのは runner が持つ固定の工程だけで、確認するものは無い）"
+            "フックが実行するチェックの実行計画を作れる（steps があれば `check all --plan --json`、steps が空でフックがハーネス自身のチェックを起動するなら `check --harness --plan --json` が作る。どちらでもなければ harness check の固定のステップだけが実行されるので、確認するものは無い）"
         )
     },
     exceptions: &[
@@ -193,7 +193,7 @@ impl HookFacts {
         if !self.exists {
             return msg!(
                 "doctor.c12.no_hook",
-                "commit 前の検査が回っていない（{hook} が無い）。向ける: {hint}",
+                "commit の前にチェックが実行されない（{hook} が無い）。{hint}",
                 hook = hook,
                 hint = hook_install_hint()
             );
@@ -201,7 +201,7 @@ impl HookFacts {
         if !self.executable {
             return msg!(
                 "doctor.c12.not_executable",
-                "{hook} に実行権限が無い（git が飛ばすので検査は回らない）: chmod +x {hook}",
+                "{hook} に実行権限が無いので、git が実行せず、チェックも実行されない。chmod +x {hook} を実行する",
                 hook = hook
             );
         }
@@ -209,14 +209,16 @@ impl HookFacts {
             return if provider.is_empty() {
                 msg!(
                     "doctor.c12.not_calling",
-                    "{hook} は在るが bootstrap を呼んでいない（この hook では steps が回らない）",
-                    hook = hook
+                    "{hook} が bootstrap を呼んでいないので、steps が実行されない。{hook} に `{entry} check hook` を実行する行を足す",
+                    hook = hook,
+                    entry = crate::githooks::entry(root())
                 )
             } else {
                 msg!(
                     "doctor.c12.not_calling_provider",
-                    "{hook} は在るが bootstrap も {provider} も呼んでいない（この hook では steps が回らない）",
+                    "{hook} が bootstrap も {provider} も呼んでいないので、steps が実行されない。{provider} のフックを入れ直して {provider} の設定から `{entry} check hook` を実行するか、{hook} に `{entry} check hook` を実行する行を足す",
                     hook = hook,
+                    entry = crate::githooks::entry(root()),
                     provider = provider
                 )
             };
@@ -251,7 +253,7 @@ fn hook_install_hint() -> String {
         }
         return msg!(
             "doctor.c12.chain",
-            "{steps}。ほかの hook を残したまま回すなら、pre-commit（provider を使う clone ではその道具の設定）から {entry} check hook を起動して連結する",
+            "{steps}。ほかのフックを残すには、pre-commit（フックを管理するツールを使う clone では、そのツールの設定）から {entry} check hook を実行する",
             steps = steps,
             entry = crate::githooks::entry(root)
         );
@@ -261,7 +263,7 @@ fn hook_install_hint() -> String {
     // (→ docs/development.md#このリポジトリのフックの設定).
     msg!(
         "doctor.c12.git_hooks",
-        "{entry} git-hooks（この clone の core.hooksPath を {dir} へ向ける）",
+        "{entry} git-hooks を実行する（この clone の core.hooksPath を {dir} にする）",
         entry = crate::githooks::entry(root),
         dir = crate::githooks::hooks_dir(root)
     )
@@ -432,14 +434,14 @@ fn no_pre_commit_row(evidence: J, hook: &HookFacts, hooks_path: &str, origin: Or
         "note",
         msg!(
             "doctor.c12.no_pre_commit_note",
-            "core.hooksPath が指す置き場に pre-commit が無い"
+            "core.hooksPath のディレクトリに pre-commit が無い"
         ),
     );
     draft.put_not_checked(&PLAN_BUILT, "", "hook_not_launched", "");
     draft.row("C12", origin)
         .remediation(msg!(
             "doctor.c12.no_pre_commit",
-            "core.hooksPath（{hooks_path}）の置き場に pre-commit が無い（{effective}）。git は hook を起動せずに commit を通す。向け直す: {hint}",
+            "core.hooksPath（{hooks_path}）のディレクトリに pre-commit が無い（{effective}）。git はフックを実行せずに commit する。{hint}",
             hooks_path = hooks_path,
             effective = hook.effective,
             hint = hook_install_hint()
@@ -454,7 +456,7 @@ fn wiring_only_row(mut evidence: J, hook: &HookFacts, origin: Origin) -> Row {
         "note",
         msg!(
             "doctor.c12.wiring_only_note",
-            "hook は pre-commit を起動するが [git.pre_commit] steps が空。回るのは runner が持つ固定の工程だけ"
+            "フックは pre-commit を起動するが、[git.pre_commit] steps が空なので、harness check の固定のステップだけが実行される"
         ),
     );
     let mut conds = hook.conds();
@@ -464,7 +466,7 @@ fn wiring_only_row(mut evidence: J, hook: &HookFacts, origin: Origin) -> Row {
         Outcome::Pass,
         msg!(
             "doctor.c12.cond.wiring_only",
-            "hook は検査を起動せず、回るのは runner が持つ固定の工程だけ"
+            "フックはハーネス自身のチェックを起動せず、harness check の固定のステップだけが実行される"
         ),
     );
     Row::new("C12", origin).judged(conds).evidence(evidence)
@@ -481,7 +483,7 @@ fn harness_check_row(evidence: J, hook: &HookFacts, origin: Origin) -> Row {
         "note",
         msg!(
             "doctor.c12.harness_note",
-            "[git.pre_commit] steps は空。hook が起動するのはハーネスの自己検査"
+            "[git.pre_commit] steps は空。フックが起動するのはハーネス自身のチェック"
         ),
     );
     let remediation = if planned || timed_out {
@@ -489,7 +491,7 @@ fn harness_check_row(evidence: J, hook: &HookFacts, origin: Origin) -> Row {
     } else {
         msg!(
             "doctor.c12.harness_unplanned",
-            "harness check --harness が計画を組めない（ハーネスの工程が壊れている）"
+            "harness check --harness が実行計画を作れない。`harness check --harness --plan --json` を実行してエラーを確認する"
         )
     };
     if timed_out {
@@ -511,7 +513,7 @@ fn tracked_hook_row(evidence: J, hook: &HookFacts, tracked: String, problem: Str
         "note",
         msg!(
             "doctor.c12.tracked_note",
-            "追跡する hook は在るが、git が起動する pre-commit が無い"
+            "git が追跡するフックはあるが、git が起動する pre-commit が無い"
         ),
     );
     draft.put_not_checked(&PLAN_BUILT, "", "hook_not_launched", "");
@@ -534,7 +536,7 @@ fn steps_unset_row(mut evidence: J, problem: String, origin: Origin) -> Row {
     evidence.set("note", steps_empty_note());
     let write_steps = msg!(
         "doctor.c12.write_steps",
-        "{path} の [git.pre_commit] steps に検査を並べると、この項目が動く",
+        "{path} の [git.pre_commit] steps にチェックを書くと、この項目を点検する",
         path = config::load::CONFIG_REL
     );
     let mut conds = Conds::new(DECLS);
@@ -586,7 +588,7 @@ fn planned_row(evidence: J, hook: &HookFacts, provider: &str, origin: Origin) ->
     if !planned && !timed_out {
         problems.push(msg!(
             "doctor.c12.unplanned",
-            "harness check が計画を組めない（steps の形を直す）"
+            "harness check が実行計画を作れない。`harness check all --plan --json` を実行してエラーを確認し、.config/agent-harness.toml の [git.pre_commit] steps を直す"
         ));
     }
     if timed_out {

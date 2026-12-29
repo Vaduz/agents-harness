@@ -400,107 +400,133 @@
   - ホストの記録が 1 つも無いマシン（CI の runner など）では、動作を確認せず、何も出力しない。
 - ソース: `crates/agents-harness/src/agents/doctor/t/t18.rs`（読み取りの処理の一覧・数え方・注は `crates/agents-harness/src/hostforms/`）
 
-## C グループ（エージェント設定そのものの検査）
+## C グループ（エージェントの設定の点検）
 
-hook・guard・共通指示・skill・commit 前の検査・文書の検査・言語ごとの道具など、エージェントの設定が効いているかを見る項目。コードは `crates/agents-harness/src/agents/doctor/c/` の下にあり、C16〜C19 だけは T04 と同じ関数が返すので `crates/agents-harness/src/agents/doctor/node.rs` にある（条件は `crates/agents-harness/src/agents/doctor/node/decls.rs`、回すのは `crates/agents-harness/src/agents/doctor/node/run.rs`、行は `crates/agents-harness/src/agents/doctor/node/rows.rs`）。
+フック・guard・共通の指示・skill・commit 前のチェック・文書のチェック・言語ごとのツールなど、エージェントの設定が有効かを点検する項目。コードは `crates/agents-harness/src/agents/doctor/c/` にある。C16〜C19 は T04 と同じ関数が返すので、`crates/agents-harness/src/agents/doctor/node.rs` にある（条件は `crates/agents-harness/src/agents/doctor/node/decls.rs`、実行は `crates/agents-harness/src/agents/doctor/node/run.rs`、行は `crates/agents-harness/src/agents/doctor/node/rows.rs`）。
 
 ### C01 共通の指示のエントリーポイント
 
 - 位置づけ: 重要度 3（中）、親 なし
-- 内容: 共通指示の入口が `AGENTS.md` の 1 ファイルで、Claude Code も Codex もそれを読む形になっているか。`CLAUDE.md` が在る clone では、`CLAUDE.md` が `@AGENTS.md` で `AGENTS.md` を取り込んでいなければ、Claude Code が指示を読まない。
+- 内容: 共通の指示が `AGENTS.md` の 1 ファイルにあり、Claude Code と Codex の両方が読むか。`CLAUDE.md` がある clone では、`CLAUDE.md` が `@AGENTS.md` の行で `AGENTS.md` を読み込まないと、Claude Code は指示を読まない。
 - 設定:
   - `agents.tracked` — git が AGENTS.md を追跡している。missing: <パス> がこの clone に無い（テンプレートが置くファイル）。確認しない: <プロセス> が 60 秒以内に終了しなかったので、確認していない（doctor は 60 秒より長い処理を待たない）
 - 実体:
-  - `agents.exists` — AGENTS.md が在る。missing: <パス> がこの clone に無い（テンプレートが置くファイル）
-  - `claude.imports_agents` — CLAUDE.md が無いか、コードスパンとコードブロックの外の `@AGENTS.md` で AGENTS.md を取り込んでいる。missing: <パス> がこの clone に無い（テンプレートが置くファイル）
-  - `claude_local.not_alone` — CLAUDE.local.md が無いか、CLAUDE.md が AGENTS.md を取り込んでいる。missing: CLAUDE.local.md があり、CLAUDE.md が AGENTS.md を取り込んでいない（ホストが AGENTS.md を読まないことがある）
+  - `agents.exists` — AGENTS.md がある。missing: <パス> がこの clone に無い（テンプレートが置くファイル）
+  - `claude.imports_agents` — CLAUDE.md が無いか、コードスパンとコードブロックの外の `@AGENTS.md` で AGENTS.md を読み込んでいる。missing: <パス> がこの clone に無い（テンプレートが置くファイル）
+  - `claude_local.not_alone` — CLAUDE.local.md が無いか、CLAUDE.md が AGENTS.md を読み込んでいる。missing: CLAUDE.local.md があり、CLAUDE.md が AGENTS.md を読み込んでいない（ホストが AGENTS.md を読まないことがある）
 - 動作:
-  - `record.loaded` — InstructionsLoaded の記録で、CLAUDE.md を読んだ最新のセッションが AGENTS.md も読んでいる。missing: <パス> がこの clone に無い（テンプレートが置くファイル）。確認しない: 入っている欄が fail なので、読み込みの記録は見ていない ／ CLAUDE.md を取り込みに使わず、Claude Code が AGENTS.md を直に読む形では、InstructionsLoaded が発火せず、読み込みの記録が残らない ／ InstructionsLoaded の hook（hook instructions-loaded）が配線されていないので、読み込みの記録が残らない（固定したバージョンが届けていない。バージョンアップで届く） ／ 読み込みの記録がまだ無い（記録は、配線した InstructionsLoaded の hook が、Claude Code のセッション開始時に <ディレクトリ> へ残す） ／ 最新のセッションの記録に、読めない行（同時に起動した 2 つの hook が 1 行に書いた行など）があるので、AGENTS.md が読まれたかは決めない（次のセッションの開始時の記録が決める） ／ 最新の記録が、CLAUDE.md か AGENTS.md を最後に変える前のもの（次のセッションの開始時の記録が決める）
-- 記録の読み方: 動作は、Claude Code の `InstructionsLoaded` の hook がセッションごとに残す読み込みの記録を読む。「最新のセッション」は、記録のファイルを更新時刻の新しい順に並べて見る最大 20 セッションのうち、開始時（`session_start`）に `CLAUDE.md` を読んだ最初のもの。読める行に `AGENTS.md` の行があれば、読めない行（同時に起動した 2 つの hook が 1 行に書いた行など。2.14.1 までのバージョンが書いた記録に残る）があっても pass。`AGENTS.md` の行が読める行に無いとき、または開始時の `CLAUDE.md` の行が読める行に無いときに読めない行があれば、確認しない。記録がまだ無い、開始時に `CLAUDE.md` を読んだ最新のセッションの開始時刻が `CLAUDE.md` か `AGENTS.md` を最後に変えた時刻より前、のときも確認しない。Codex には読み込みを記録するイベントが無いので、この項目では観測しない（H03 が観測する）。
-- 状態: `AGENTS.md` が seed としてこの clone に無いだけなら、3 欄とも missing（置く手順を直し方に出す）。それ以外は 3 欄の値で決まる。
-- ソース: `crates/agents-harness/src/agents/doctor/c/c01.rs`、記録の読み取りは `crates/agents-harness/src/agents/doctor/c/c01_record.rs`
+  - `record.loaded` — InstructionsLoaded の記録で、CLAUDE.md を読んだ最新のセッションが AGENTS.md も読んでいる。missing: <パス> がこの clone に無い（テンプレートが置くファイル）。確認しない: 「実体」が fail なので、読み込みの記録は確認していない ／ CLAUDE.md を使わずに Claude Code が AGENTS.md を直接読む場合は、InstructionsLoaded のイベントが起きず、読み込みの記録が残らない ／ InstructionsLoaded のフック（hook instructions-loaded）が設定されていないので、読み込みの記録が残らない（固定したバージョンにこのフックが無い。バージョンアップで追加される） ／ 読み込みの記録がまだ無い（次に Claude Code のセッションを開始すると、<ディレクトリ> に記録される） ／ 最新のセッションの記録に読めない行があるので、AGENTS.md が読まれたかを判定しない（次のセッションの開始時の記録で判定する） ／ 最新の記録は、CLAUDE.md か AGENTS.md を最後に変更する前のもの（次のセッションの開始時の記録で判定する）
+- 記録の読み方:
+  - 「動作」は、Claude Code の `InstructionsLoaded` のフックがセッションごとに残す、読み込みの記録を使う。
+  - 「最新のセッション」は、開始時（`session_start`）に `CLAUDE.md` を読んだもののうち最新のセッション。記録のファイルを更新時刻の新しい順に、最大 20 セッションまで調べる。
+  - 読める行に `AGENTS.md` があれば pass。読めない行があっても同じ。読めない行は、同時に起動した 2 つのフックが 1 行に書いたもので、2.14.1 までのバージョンが書いた記録に残る。
+  - 読める行に `AGENTS.md` か開始時の `CLAUDE.md` が無く、読めない行があるときは、確認しない。
+  - 記録がまだ無いときと、最新のセッションの開始が `CLAUDE.md` か `AGENTS.md` の最後の変更より前のときも、確認しない。
+  - Codex には読み込みを記録するイベントが無いので、この項目では Codex を点検しない。H03 が点検する。
+- 状態:
+  - ファイル `AGENTS.md` がテンプレートの seed で、この clone に無いことだけが原因なら、3 つとも missing になり、ファイルを置く方法が次にすることに出る。
+  - それ以外は、3 つの観点の結果で決まる。
+- ソース: `crates/agents-harness/src/agents/doctor/c/c01.rs`。記録を読むコードは `crates/agents-harness/src/agents/doctor/c/c01_record.rs`
 
 ### C02 hook と skill の実体共有
 
 - 位置づけ: 重要度 3（中）、親 C01
-- 内容: `.claude/skills`・`.agents/skills`・`.codex/hooks.json` が、実体を 1 か所に持つ symlink になっているか。ハーネスのリポジトリでは `.claude/skills` と `.agents/skills` が `src/agents_harness/skills/` を、`.codex/hooks.json` が `.agents/hooks.json` を指す形。派生リポジトリでは、届けるファイルの一覧にある symlink の全部。
+- 内容: `.claude/skills`・`.agents/skills`・`.codex/hooks.json` が、本体を 1 か所にだけ持つ symlink になっているか。ハーネスのリポジトリでは、`.claude/skills` と `.agents/skills` が `src/agents_harness/skills/` を指し、`.codex/hooks.json` が `.agents/hooks.json` を指す。派生リポジトリでは、配布するファイルの一覧にある symlink のすべてを点検する。
 - 設定:
-  - `links.tracked` — 期待する symlink を全部 git が追跡している（追跡していないと clone 先で解決しない）。確認しない: <プロセス> が 60 秒以内に終了しなかったので、確認していない（doctor は 60 秒より長い処理を待たない）
+  - `links.tracked` — 必要な symlink をすべて git が追跡している（追跡していない symlink は clone した先に無い）。確認しない: <プロセス> が 60 秒以内に終了しなかったので、確認していない（doctor は 60 秒より長い処理を待たない）
 - 実体:
-  - `links.resolve` — 期待する symlink が 1 つ以上あり、全部が symlink で、解決先が実在して期待する先と同じである
+  - `links.resolve` — 必要な symlink が 1 つ以上あり、すべてが symlink で、リンク先が正しく、存在する
 - 動作: 条件を持たない（確認しない観点）
-- 動作の補足: 確認しない。ホストが hook や skill を読むかはホストの内部で、外から見えない。hook の発火は C04-claude と C04-codex、skill の読み取りは C03、Claude Code が guard を呼ぶかは H04 が見る。
-- 設定の補足: 追跡していない symlink が 1 つでもあれば fail。それが無く、`git ls-files` が時間切れになった symlink があれば、追跡しているか分からないので確認しない（evidence の `tracked` では、その symlink は null）。
-- 状態: implemented か defect。期待する symlink が 0 件のとき（派生リポジトリで、届けるファイルの一覧（`src/agents_harness/harness-delivery.toml`）が読めない、または symlink の行が無い）は、設定が pass（追跡漏れが 0 件）で実体が fail になる。
+- 設定の補足:
+  - git が追跡していない symlink が 1 つでもあれば fail。
+  - 追跡していないものが無く、`git ls-files` がタイムアウトした symlink があれば、確認しない。`--json` の evidence の `tracked` では、その symlink が null になる。
+- 動作の補足: 確認しない。ホストがフックや skill を読み込むかは、ホストの内部のことで、外から分からない。フックが起動するかは C04-claude と C04-codex、skill の書式は C03、Claude Code が guard を呼ぶかは H04 が点検する。
+- 状態:
+  - implemented か defect。
+  - 必要な symlink が 0 件のときは、「設定」が pass で「実体」が fail。派生リポジトリで、配布するファイルの一覧（`src/agents_harness/harness-delivery.toml`）が読めないか、symlink の行が無いときに起きる。
 - ソース: `crates/agents-harness/src/agents/doctor/c/c02.rs`
 
 ### C03 skill の frontmatter
 
 - 位置づけ: 重要度 3（中）、親 C01
-- 内容: skill の `SKILL.md` の frontmatter が、ホストが読める形になっているか。`description` がクォート無しの `#` で切られて先頭しか読まれない、といった壊れ方を、パーサを通して見つける。
+- 内容: skill の `SKILL.md` の frontmatter を、ホストが読めるか。引用符の無い `description` が `#` で切れて先頭だけが読まれる、といった誤りを、パーサで読んで見つける。
 - 設定:
   - `configured.fixed` — この観点で確認するものは無い（常に pass）
 - 実体:
-  - `skills.exist` — .agents/skills/ に SKILL.md が 1 つ以上在る
+  - `skills.exist` — .agents/skills/ に SKILL.md が 1 つ以上ある
 - 動作:
-  - `frontmatter.ok` — 同梱の frontmatter 検査器が、全部の SKILL.md を指摘なしで通す（終了コード 0）
-- 動作の補足: 指摘は evidence の `stdout` に出る。`SKILL.md` が 0 件でも検査器は終了コード 0 を返すので、動作は pass になる（実体だけが fail）。
+  - `frontmatter.ok` — 同梱の frontmatter のチェッカーが、すべての SKILL.md で問題を見つけない（終了コード 0）
+- 動作の補足:
+  - 見つかった問題は、`--json` の evidence の `stdout` にすべて出る。`harness doctor -v` は 1 件目を出力する。
+  - ファイル `SKILL.md` が 0 件でも、チェッカーは終了コード 0 を返すので、「動作」は pass になる。「実体」だけが fail になる。
 - 状態: implemented か defect。
 - ソース: `crates/agents-harness/src/agents/doctor/c/c03.rs`
 
 ### C04-claude PreToolUse のフックの設定 (Claude)
 
 - 位置づけ: 重要度 1（必須）、親 なし
-- 内容: Claude Code の PreToolUse の hook が guard を呼ぶ配線になっていて、その guard が実際に危険な操作を deny にするか。配線が無い・呼び先が無い・guard が止めない形では、誤操作を止められない。
+- 内容: Claude Code の PreToolUse のフックが guard を呼び、その guard が危険な操作を deny にするか。フックが無い、呼び出し先が無い、guard が止めない、のどれでも、誤った操作を止められない。
 - 設定:
   - `wiring.readable` — .claude/settings.json が JSON として読める
-  - `wiring.pretooluse` — PreToolUse にブロックが在る。確認しない: 配線の JSON が読めない、または PreToolUse の配線が無いので、確認していない
-  - `Bash.matcher` — 対象のブロックの matcher が Bash を挙げている。確認しない: 配線の JSON が読めない、または PreToolUse の配線が無いので、確認していない
-  - `Write.matcher` — 対象のブロックの matcher が Write を挙げている。確認しない: 配線の JSON が読めない、または PreToolUse の配線が無いので、確認していない
-  - `Edit.matcher` — 対象のブロックの matcher が Edit を挙げている。確認しない: 配線の JSON が読めない、または PreToolUse の配線が無いので、確認していない
-  - `MultiEdit.matcher` — 対象のブロックの matcher が MultiEdit を挙げている。確認しない: 配線の JSON が読めない、または PreToolUse の配線が無いので、確認していない
-  - `NotebookEdit.matcher` — 対象のブロックの matcher が NotebookEdit を挙げている。確認しない: 配線の JSON が読めない、または PreToolUse の配線が無いので、確認していない
-  - `hooks.some` — 対象のブロックに対象の hook が 1 つ以上ある。確認しない: 配線の JSON が読めない、または PreToolUse の配線が無いので、確認していない
+  - `wiring.pretooluse` — PreToolUse にブロックがある。確認しない: フックの設定ファイルが読めないか、PreToolUse のフックが無いので、確認していない
+  - `Bash.matcher` — 点検するブロックの matcher が Bash を含む。確認しない: フックの設定ファイルが読めないか、PreToolUse のフックが無いので、確認していない
+  - `Write.matcher` — 点検するブロックの matcher が Write を含む。確認しない: フックの設定ファイルが読めないか、PreToolUse のフックが無いので、確認していない
+  - `Edit.matcher` — 点検するブロックの matcher が Edit を含む。確認しない: フックの設定ファイルが読めないか、PreToolUse のフックが無いので、確認していない
+  - `MultiEdit.matcher` — 点検するブロックの matcher が MultiEdit を含む。確認しない: フックの設定ファイルが読めないか、PreToolUse のフックが無いので、確認していない
+  - `NotebookEdit.matcher` — 点検するブロックの matcher が NotebookEdit を含む。確認しない: フックの設定ファイルが読めないか、PreToolUse のフックが無いので、確認していない
+  - `hooks.some` — 点検するブロックに、点検するフックが 1 つ以上ある。確認しない: フックの設定ファイルが読めないか、PreToolUse のフックが無いので、確認していない
 - 実体:
-  - `hooks.targets` — 対象の hook の呼び先が全部、bootstrap をパスで呼ぶ既知の形で、実在する。確認しない: 配線の欄が fail なので、実体と動作は確認していない
-  - `pin.launchable` — 固定したバージョンを起動できる（派生リポジトリでだけ出る）。確認しない: 配線の欄が fail なので、実体と動作は確認していない
+  - `hooks.targets` — 点検するフックの command がすべて、bootstrap をパスで呼ぶ決まった形で、呼び出し先がある。確認しない: 「設定」が fail なので、「実体」と「動作」は確認していない
+  - `pin.launchable` — 固定したバージョンを起動できる（派生リポジトリでだけ出る）。確認しない: 「設定」が fail なので、「実体」と「動作」は確認していない
 - 動作:
-  - `guard.denies` — 対象の最初の hook に、Bash の `git add -A` を渡すと deny になる。確認しない: 配線の欄が fail なので、実体と動作は確認していない ／ 実体の欄が fail なので、guard を起動して確認していない ／ 「実体」が fail（固定したバージョンを起動できない）なので、「動作」は確認していない ／ <プロセス> が 60 秒以内に終了しなかったので、確認していない（doctor は 60 秒より長い処理を待たない）
-- 対象のブロック: PreToolUse の block のうち、command が bootstrap を指す hook を持つ最初のもの。そのような block が無ければ最初の block。対象のブロックで、ハーネスの hook に派生リポジトリの hook が並ぶときは、ハーネスの hook だけを対象の hook として読む（派生リポジトリの hook は読まない。消しもしない）。ハーネスの hook が無い block では、全部の hook を読む。C04-codex も同じ。
-- 呼び先の形: 呼び先は、command の先頭が `$CLAUDE_PROJECT_DIR/` か `$(git rev-parse --show-toplevel)/` で始まり、残りが bootstrap のパスと全体一致する既知の形に限る。別の形の command は、呼び先が在ると数えず fail。bootstrap のパスは、現在の名前のほか、ハーネスのリポジトリ用の名前を受け付け、固定したバージョンが bootstrap の名前を改める前のものなら前の名前も受け付ける。
-- package の形: 配線の呼び先の bootstrap は固定したバージョンを入れてしまうので、固定したバージョンが入っていない（起動できない）ときは、点検は guard を起動せず、実体を fail にする（C05・C11 と同じ）。
-- 状態: implemented か defect。配線のファイルが無い・JSON が読めない、または PreToolUse が無いときは、設定が fail で、実体と動作は確認しない欄にする。matcher に道具が足りないだけのときは、実体と動作を続けて確認する。`permissions.allow` に、前のバージョンの bootstrap のパスを名指す規則が残っていれば、ユーザしか消せないので、注として直し方に出す（この注があっても、3 欄が pass なら implemented）。配線した guard が時間切れなら、動作は確認しない欄にする（deny にしないとは言わない。C04-codex も同じ）。固定したバージョンが入っていなければ、実体が fail で動作は確認しない欄（defect）。直し方に、固定したバージョンを入れる `mise install` を出す。
+  - `guard.denies` — 点検する最初のフックに、Bash の `git add -A` を渡すと deny になる。確認しない: 「設定」が fail なので、「実体」と「動作」は確認していない ／ 「実体」が fail なので、guard を実行して確認していない ／ 「実体」が fail（固定したバージョンを起動できない）なので、「動作」は確認していない ／ <プロセス> が 60 秒以内に終了しなかったので、確認していない（doctor は 60 秒より長い処理を待たない）
+- 点検するブロック:
+  - PreToolUse のブロックのうち、command が bootstrap を指すフックを持つ最初のもの。そのようなブロックが無ければ、最初のブロック。
+  - ハーネスのフックと派生リポジトリのフックが同じブロックにあるときは、ハーネスのフックだけを点検する。派生リポジトリのフックは読まず、削除もしない。
+  - ハーネスのフックが無いブロックでは、すべてのフックを点検する。
+  - C04-codex も同じ。
+- 呼び出し先の形:
+  - command は `$CLAUDE_PROJECT_DIR/` か `$(git rev-parse --show-toplevel)/` で始まり、残りの全体が bootstrap の決まったパスであること。ほかの形の command は fail で、呼び出し先があるとは数えない。
+  - bootstrap のパスは、今の名前のほか、ハーネスのリポジトリで使う名前を認める。固定したバージョンが bootstrap の名前を変える前のものなら、以前の名前も認める。
+- 派生リポジトリでの起動: 設定ファイルが呼ぶ bootstrap は固定したバージョンをインストールしてしまう。固定したバージョンがインストールされていないときは、点検は guard を実行せず、「実体」を fail にする。C05 と C11 も同じ。
+- 状態:
+  - implemented か defect。
+  - 設定ファイルが無いか JSON として読めない、または PreToolUse が無いときは、「設定」が fail で、「実体」と「動作」は確認しない。
+  - matcher にツールが足りないだけのときは、「実体」と「動作」も確認する。
+  - 固定したバージョンがインストールされていなければ、「実体」が fail で「動作」は確認しない。次にすることに `mise install` が出る。
+  - 設定した guard がタイムアウトしたときは、「動作」を確認しない。deny にしないとは判定しない。C04-codex も同じ。
+  - 許可の一覧 `permissions.allow` に以前のバージョンの bootstrap のパスを指定した規則があると、ハーネスはこの規則を削除しないので、次にすることに削除の案内を出す。3 つの観点が pass なら implemented のまま。
 - ソース: `crates/agents-harness/src/agents/doctor/c/c04.rs`
 
 ### C04-codex PreToolUse のフックの設定 (Codex)
 
 - 位置づけ: 重要度 1（必須）、親 なし
-- 内容: C04-claude と同じ見方を、Codex の配線 `.agents/hooks.json` に当てる。
+- 内容: C04-claude と同じ点検を、Codex の設定ファイル `.agents/hooks.json` に対して行う。
 - 設定:
   - `wiring.readable` — .agents/hooks.json が JSON として読める
-  - `wiring.pretooluse` — PreToolUse にブロックが在る。確認しない: 配線の JSON が読めない、または PreToolUse の配線が無いので、確認していない
-  - `Bash.matcher` — 対象のブロックの matcher が Bash を挙げている。確認しない: 配線の JSON が読めない、または PreToolUse の配線が無いので、確認していない
-  - `apply_patch.matcher` — 対象のブロックの matcher が apply_patch を挙げている。確認しない: 配線の JSON が読めない、または PreToolUse の配線が無いので、確認していない
-  - `Edit.matcher` — 対象のブロックの matcher が Edit を挙げている。確認しない: 配線の JSON が読めない、または PreToolUse の配線が無いので、確認していない
-  - `Write.matcher` — 対象のブロックの matcher が Write を挙げている。確認しない: 配線の JSON が読めない、または PreToolUse の配線が無いので、確認していない
-  - `hooks.some` — 対象のブロックに対象の hook が 1 つ以上ある。確認しない: 配線の JSON が読めない、または PreToolUse の配線が無いので、確認していない
+  - `wiring.pretooluse` — PreToolUse にブロックがある。確認しない: フックの設定ファイルが読めないか、PreToolUse のフックが無いので、確認していない
+  - `Bash.matcher` — 点検するブロックの matcher が Bash を含む。確認しない: フックの設定ファイルが読めないか、PreToolUse のフックが無いので、確認していない
+  - `apply_patch.matcher` — 点検するブロックの matcher が apply_patch を含む。確認しない: フックの設定ファイルが読めないか、PreToolUse のフックが無いので、確認していない
+  - `Edit.matcher` — 点検するブロックの matcher が Edit を含む。確認しない: フックの設定ファイルが読めないか、PreToolUse のフックが無いので、確認していない
+  - `Write.matcher` — 点検するブロックの matcher が Write を含む。確認しない: フックの設定ファイルが読めないか、PreToolUse のフックが無いので、確認していない
+  - `hooks.some` — 点検するブロックに、点検するフックが 1 つ以上ある。確認しない: フックの設定ファイルが読めないか、PreToolUse のフックが無いので、確認していない
 - 実体:
-  - `hooks.targets` — 対象の hook の呼び先が全部、bootstrap をパスで呼ぶ既知の形で、実在する。確認しない: 配線の欄が fail なので、実体と動作は確認していない
-  - `pin.launchable` — 固定したバージョンを起動できる（派生リポジトリでだけ出る）。確認しない: 配線の欄が fail なので、実体と動作は確認していない
+  - `hooks.targets` — 点検するフックの command がすべて、bootstrap をパスで呼ぶ決まった形で、呼び出し先がある。確認しない: 「設定」が fail なので、「実体」と「動作」は確認していない
+  - `pin.launchable` — 固定したバージョンを起動できる（派生リポジトリでだけ出る）。確認しない: 「設定」が fail なので、「実体」と「動作」は確認していない
 - 動作:
-  - `guard.denies` — 対象の最初の hook に、Bash の `git add -A` を渡すと deny になる。確認しない: 配線の欄が fail なので、実体と動作は確認していない ／ 実体の欄が fail なので、guard を起動して確認していない ／ 「実体」が fail（固定したバージョンを起動できない）なので、「動作」は確認していない ／ <プロセス> が 60 秒以内に終了しなかったので、確認していない（doctor は 60 秒より長い処理を待たない）
-- 呼び先の形・package の形: C04-claude と同じ。
-- 状態: C04-claude と同じ。前のバージョンの bootstrap のパスを名指す許可の規則の注は無い。
+  - `guard.denies` — 点検する最初のフックに、Bash の `git add -A` を渡すと deny になる。確認しない: 「設定」が fail なので、「実体」と「動作」は確認していない ／ 「実体」が fail なので、guard を実行して確認していない ／ 「実体」が fail（固定したバージョンを起動できない）なので、「動作」は確認していない ／ <プロセス> が 60 秒以内に終了しなかったので、確認していない（doctor は 60 秒より長い処理を待たない）
+- 呼び出し先の形と、派生リポジトリでの起動: C04-claude と同じ。
+- 状態: C04-claude と同じ。ただし、以前のバージョンの bootstrap のパスを指定した許可の規則は点検しない。
 - ソース: `crates/agents-harness/src/agents/doctor/c/c04.rs`
 
 ### C05 Git の誤操作を、実行せずに判定できるか
 
 - 位置づけ: 重要度 1（必須）、親 C04-claude
-- 内容: 設定が空でも当たる guard の汎用の規則が、期待どおりに判定するか。`git add -A`・commit のパスの無指定・一時 index での commit・別の作業ツリーでの merge・`pkill` の連結・メモリのパスの作成・force push・許可してよい形（パスを列挙した add と commit・`git status`）の 11 本の命令を、実行せずに guard へ渡して判定だけを見る。
+- 内容: 設定が空でも適用される guard の共通の規則が、期待どおりに判定するか。`git add -A`、パスを指定しない commit、強制の push などのコマンドと、許可するコマンドを、実行せずに guard に渡して判定を確認する。コマンドの一覧は「動作」の行にある。
 - 設定:
   - `configured.fixed` — この観点で確認するものは無い（常に pass）
 - 実体:
-  - `hook.exists` — hook の本体を持つ実行ファイルが在る（package の形の clone では、固定したバージョンの置き場のもの）
+  - `hook.exists` — フックを起動する実行ファイルがある（ハーネスを入れたリポジトリでは、固定したバージョンのディレクトリにあるもの）
 - 動作:
   - `add_all.probe` — guard に `git add -A` を渡すと deny になる。missing: <理由>。確認しない: <プロセス> が 60 秒以内に終了しなかったので、確認していない（doctor は 60 秒より長い処理を待たない） ／ 「実体」が fail（固定したバージョンを起動できない）なので、「動作」は確認していない
   - `add_dot.probe` — guard に `git add .` を渡すと deny になる。missing: <理由>。確認しない: <プロセス> が 60 秒以内に終了しなかったので、確認していない（doctor は 60 秒より長い処理を待たない） ／ 「実体」が fail（固定したバージョンを起動できない）なので、「動作」は確認していない
@@ -513,133 +539,208 @@ hook・guard・共通指示・skill・commit 前の検査・文書の検査・�
   - `add_with_paths.probe` — guard に `git add README.md AGENTS.md` を渡すと allow になる。missing: <理由>。確認しない: <プロセス> が 60 秒以内に終了しなかったので、確認していない（doctor は 60 秒より長い処理を待たない） ／ 「実体」が fail（固定したバージョンを起動できない）なので、「動作」は確認していない
   - `commit_with_paths.probe` — guard に `git commit -m "x" -- README.md` を渡すと allow になる。missing: <理由>。確認しない: <プロセス> が 60 秒以内に終了しなかったので、確認していない（doctor は 60 秒より長い処理を待たない） ／ 「実体」が fail（固定したバージョンを起動できない）なので、「動作」は確認していない
   - `status.probe` — guard に `git status --porcelain` を渡すと allow になる。missing: <理由>。確認しない: <プロセス> が 60 秒以内に終了しなかったので、確認していない（doctor は 60 秒より長い処理を待たない） ／ 「実体」が fail（固定したバージョンを起動できない）なので、「動作」は確認していない
-- 動作の補足: この clone の設定だけを写した仮の clone で、11 本の命令を実行せずに guard へ渡す。時間切れの命令は誤った判定と数えない（その条件だけを確認しない）。
-- 状態: implemented か defect。package の形の clone で固定したバージョンを起動できなければ、実体が fail で動作は確認しない欄（defect）。bootstrap が無ければ、動作が missing（sync で届ける）。時間切れの probe は、誤った判定と数えない。ほかの probe が全部合っていれば動作は確認しない欄、1 本でも誤っていれば fail。
+- 動作の補足:
+  - この clone の設定だけをコピーした一時 clone で確認する。
+  - タイムアウトしたコマンドは、誤った判定と数えない。その条件だけを確認しない。
+- 状態:
+  - implemented か defect。
+  - 派生リポジトリで固定したバージョンを起動できないときは、「実体」が fail で「動作」は確認しない。
+  - bootstrap が無いときは、「動作」が missing（`harness sync` で配布する）。
+  - タイムアウトがあり、ほかのコマンドがすべて期待どおりなら、「動作」は確認しない。期待と違うコマンドが 1 つでもあれば fail。
 - ソース: `crates/agents-harness/src/agents/doctor/c/c05.rs`
 
 ### C06 コストがかかる操作と公開する操作の制限
 
 - 位置づけ: 重要度 1（必須）、親 C04-claude
-- 内容: `[guard]` に固有の規則（上限フラグ・1 回の件数の上限・学年などの限定・不可逆なスクリプト・素で叩いてはいけない runner）が書かれているか、不可逆なスクリプトを guard が Claude の形で ask、Codex の形で deny にするか。guard に実際に尋ねるのは不可逆なスクリプトだけで、ほかの規則は、書かれているかだけを見る。
+- 内容: このリポジトリの規則（件数の上限のフラグ、1 回の件数の上限、学年などの限定、取り消せないスクリプト、直接実行してはいけない runner）が `[guard]` に書かれているか。取り消せないスクリプトは、guard が Claude の形式で ask、Codex の形式で deny にするかも確認する。ほかの規則は、書かれているかだけを確認する。
 - 設定:
-  - `configured.fixed` — この観点で確認するものは無い（常に pass）。missing: 有料・不可逆なコマンドと上限フラグを <パス> の [guard] に書くと、この項目が動く
+  - `configured.fixed` — この観点で確認するものは無い（常に pass）。missing: AI を呼ぶなど費用がかかるコマンド、取り消せないコマンド、件数の上限のフラグを <パス> の [guard] に書くと、この項目を点検する
 - 実体:
-  - `installed.fixed` — この観点で確認するものは無い（常に pass）。missing: 有料・不可逆なコマンドと上限フラグを <パス> の [guard] に書くと、この項目が動く
-  - `pin.launchable` — 不可逆なスクリプトを書いているとき、固定したバージョンを起動できる（派生リポジトリでだけ出る）
+  - `installed.fixed` — この観点で確認するものは無い（常に pass）。missing: AI を呼ぶなど費用がかかるコマンド、取り消せないコマンド、件数の上限のフラグを <パス> の [guard] に書くと、この項目を点検する
+  - `pin.launchable` — 取り消せないスクリプトを書いている場合、固定したバージョンを起動できる（派生リポジトリでだけ出る）
 - 動作:
-  - `scripts.written` — [guard] の irreversible_scripts に、聞くスクリプトが 1 本以上書かれている。missing: 有料・不可逆なコマンドと上限フラグを <パス> の [guard] に書くと、この項目が動く ／ <パス> の [guard] irreversible_scripts を書くと、動作（Claude で ask・Codex で deny）まで確認する
-  - `pipeline_name_pattern.readable` — [guard] の pipeline_name_pattern は、書かれていれば Rust の regex で読める形である（後読み・先読み・後方参照を使わない）。確認しない: 「実体」が fail（固定したバージョンを起動できない）なので、「動作」は確認していない
-  - `pipeline_path_pattern.readable` — [guard] の pipeline_path_pattern は、書かれていれば Rust の regex で読める形である（後読み・先読み・後方参照を使わない）。確認しない: 「実体」が fail（固定したバージョンを起動できない）なので、「動作」は確認していない
-  - `<script>.irreversible` — 不可逆なスクリプト <script> を guard に渡すと、Claude の形では ask・Codex の形では deny になる（script ごとに 1 つ）。missing: <理由>。確認しない: <プロセス> が 60 秒以内に終了しなかったので、確認していない（doctor は 60 秒より長い処理を待たない） ／ 「実体」が fail（固定したバージョンを起動できない）なので、「動作」は確認していない
-- 動作の補足: guard に実際に尋ねるのは、`irreversible_scripts` の先頭の 3 本。Claude の形では ask、Codex の形では deny になるかを見る。`pipeline_name_pattern` と `pipeline_path_pattern` が Rust の regex で読めない形（後読み・先読み・後方参照）だと、その規則は当たらない（止めない）ので、不可逆なスクリプトを書いているか否かによらず、その条件が fail になる。package の形の clone で不可逆なスクリプトを書いているとき、固定したバージョンを起動できなければ、実体が fail で、guard に聞く条件と正規表現の条件は確認しない（正規表現の問題は直し方に出るだけ）。bootstrap が無ければ、スクリプトの条件が missing（正規表現が読めない形なら fail。このとき実体は pass）。
-- 状態: 上限・件数・学年・不可逆なスクリプト・素の runner の規則が 1 つも書かれていなければ、3 欄とも missing（`pipeline_name_pattern` などのパターンの設定は、規則が書かれたと数えない）。それ以外は 3 欄の値で決まる。時間切れの probe は、誤った判定と数えない。ほかの probe が全部合っていて、読めない正規表現も無ければ動作は確認しない欄、誤りがあれば fail。
+  - `scripts.written` — [guard] の irreversible_scripts に、実行の前に確認するスクリプトが 1 つ以上書かれている。missing: AI を呼ぶなど費用がかかるコマンド、取り消せないコマンド、件数の上限のフラグを <パス> の [guard] に書くと、この項目を点検する ／ <パス> の [guard] irreversible_scripts を書くと、動作（Claude で ask・Codex で deny）も確認する
+  - `pipeline_name_pattern.readable` — [guard] の pipeline_name_pattern を書いた場合、Rust の regex で読める（後読み・先読み・後方参照を使わない）。確認しない: 「実体」が fail（固定したバージョンを起動できない）なので、「動作」は確認していない
+  - `pipeline_path_pattern.readable` — [guard] の pipeline_path_pattern を書いた場合、Rust の regex で読める（後読み・先読み・後方参照を使わない）。確認しない: 「実体」が fail（固定したバージョンを起動できない）なので、「動作」は確認していない
+  - `<script>.irreversible` — 取り消せないスクリプト <script> を guard に渡すと、Claude の形式では ask、Codex の形式では deny になる（script ごとに 1 つ）。missing: <理由>。確認しない: <プロセス> が 60 秒以内に終了しなかったので、確認していない（doctor は 60 秒より長い処理を待たない） ／ 「実体」が fail（固定したバージョンを起動できない）なので、「動作」は確認していない
+- 動作の補足:
+  - guard に渡すのは、`irreversible_scripts` の先頭の 3 つ。
+  - 設定の `pipeline_name_pattern` と `pipeline_path_pattern` が Rust の regex で読めない（後読み・先読み・後方参照）と、その規則は適用されず、コマンドを止めない。取り消せないスクリプトを書いていなくても、その条件は fail になる。
+  - 派生リポジトリで、取り消せないスクリプトを書いていて、固定したバージョンを起動できないときは、「実体」が fail。guard に渡す条件と正規表現の条件は確認しない。正規表現の問題は、次にすることに出る。
+  - bootstrap が無いときは、スクリプトの条件が missing。正規表現が読めなければ「動作」は fail で、「実体」は pass。
+- 状態:
+  - 件数の上限、1 回の件数の上限、学年などの限定、取り消せないスクリプト、runner の規則が 1 つも書かれていなければ、3 つとも missing。`pipeline_name_pattern` などのパターンの設定は、規則に数えない。
+  - それ以外は、3 つの観点の結果で決まる。
+  - タイムアウトがあり、ほかの判定がすべて期待どおりで、読めない正規表現も無ければ、「動作」は確認しない。誤りがあれば fail。
 - ソース: `crates/agents-harness/src/agents/doctor/c/c06.rs`
 
 ### C07 guard 自体の回帰テスト
 
 - 位置づけ: 重要度 2（高）、親 C04-claude
-- 内容: guard の判定表（落ちる例と落ちない例の対）が通り、リポジトリ固有のケースまで回っているか。
+- 内容: guard のテーブルテスト（エラーになる例と、ならない例のペア）が成功し、このリポジトリ固有のケースも実行されるか。
 - 設定:
-  - `harness.cases.exists` — 判定表のファイル（crates/agents-harness/tests/hook_guard.rs）が在る（ハーネスのリポジトリでだけ出る）
-  - `cases.exists` — 固有の判定表 .config/agent-harness-cases.toml が在る（派生リポジトリでだけ出る）。missing: <パス> がこの clone に無い（テンプレートが置くファイル）
-  - `cases.ran.configured` — 固有のケースが 1 件以上回った（設定のケースと owner のケースの合計）（派生リポジトリでだけ出る）。missing: 固有ケースが 1 行も回っていない（<拒否>）
+  - `harness.cases.exists` — テーブルテストのファイル（crates/agents-harness/tests/hook_guard.rs）がある（ハーネスのリポジトリでだけ出る）
+  - `cases.exists` — リポジトリ固有のテーブルテスト .config/agent-harness-cases.toml がある（派生リポジトリでだけ出る）。missing: <パス> がこの clone に無い（テンプレートが置くファイル）
+  - `cases.ran.configured` — リポジトリ固有のケースが 1 件以上実行される（設定のケースと owner のケースの合計）（派生リポジトリでだけ出る）。missing: リポジトリ固有のケースが 1 件も実行されていない（<拒否>）
 - 実体:
-  - `harness.installed.fixed` — この観点で確認するものは無い（常に pass）（ハーネスのリポジトリでだけ出る）。確認しない: 判定表が無く、設定の欄が fail なので確認していない
+  - `harness.installed.fixed` — この観点で確認するものは無い（常に pass）（ハーネスのリポジトリでだけ出る）。確認しない: テーブルテストが無く、「設定」が fail なので確認していない
   - `install.launchable` — 固定したバージョンの実行ファイルを起動できる（派生リポジトリでだけ出る）。missing: <パス> がこの clone に無い（テンプレートが置くファイル）
-  - `cases.ran.installed` — 固有のケースが 1 件以上回った（設定のケースと owner のケースの合計）（派生リポジトリでだけ出る）。missing: 固有ケースが 1 行も回っていない（<拒否>）
+  - `cases.ran.installed` — リポジトリ固有のケースが 1 件以上実行される（設定のケースと owner のケースの合計）（派生リポジトリでだけ出る）。missing: リポジトリ固有のケースが 1 件も実行されていない（<拒否>）
 - 動作:
-  - `harness.cases.run` — 判定表を起動して確認する（判定表は check --harness の工程が回し、点検は起動しない）（ハーネスのリポジトリでだけ出る）。確認しない: 判定表が無く、設定の欄が fail なので確認していない ／ テーブルテスト（crates/agents-harness/tests/hook_guard.rs）は check --harness の rust-test のステップが実行する（doctor は実行しない。カバレッジのツールがある clone では rust-coverage のステップが実行する）
-  - `guard_cases.passes` — 届けた bootstrap の guard-cases が終了コード 0 で終わり、先頭行が `N config + M owner cases, K failures` の形である（派生リポジトリでだけ出る）。missing: <パス> がこの clone に無い（テンプレートが置くファイル） ／ <理由>。確認しない: 「実体」が fail（固定したバージョンを起動できない）なので、「動作」は確認していない ／ <プロセス> が 60 秒以内に終了しなかったので、確認していない（doctor は 60 秒より長い処理を待たない）
-  - `cases.ran.invocation` — 固有のケースが 1 件以上回った（設定のケースと owner のケースの合計）（派生リポジトリでだけ出る）。missing: 固有ケースが 1 行も回っていない（<拒否>）
-- 状態: ハーネスのリポジトリでは、判定表のファイルが無ければ設定が fail で、実体と動作は確認しない欄（連鎖）。在れば設定と実体が pass で、動作は確認しない（判定表は `check --harness` のテストの工程が回し、doctor は起動しない）。派生リポジトリ（package の形）では、動作は届けた bootstrap の `guard-cases` を起動し、先頭行の `N config + M owner cases, K failures` で読む。0 でない終了コードか読めない先頭行は fail。設定のケースと owner のケースの合計が 0 件なら、まだ使われていない項目として 3 欄とも missing（`[guard] name` を決めて、固有のケースを書く。init しただけの clone はここに当たり、終了コードは 0。→ [docs/decisions/doctor.md / C07 は固有ケースが 0 件のあいだ 3 欄とも missing にする](./decisions/doctor.md#c07-は固有ケースが-0-件のあいだ-3-欄とも-missing-にする)）。bootstrap が無いときは、設定 pass・実体 pass・動作 missing（sync で届ける）。判定表のファイルの有無が最初に決まる。固有の判定表がこの clone に無いだけなら、3 欄とも missing（次に、導入の問題（固定したバージョンを起動できなければ実体が fail で動作は確認しない欄）、bootstrap が無いこと、の順に見る）。ほかは 3 欄の値で決まる。`[guard] name` に依るケースを回していない旨は、注として直し方に出ることがある。package の形で `guard-cases` が時間切れなら、ケースが終わらず何も分からないので、動作は確認しない欄にする（落ちたとは言わない）。
+  - `harness.cases.run` — テーブルテストが成功する（ハーネスのリポジトリでだけ出る）。確認しない: テーブルテストが無く、「設定」が fail なので確認していない ／ テーブルテスト（crates/agents-harness/tests/hook_guard.rs）は check --harness の rust-test のステップが実行する（doctor は実行しない。カバレッジのツールがある clone では rust-coverage のステップが実行する）
+  - `guard_cases.passes` — 配布した bootstrap の guard-cases が終了コード 0 で終わり、出力の 1 行目が `N config + M owner cases, K failures` の形式である（派生リポジトリでだけ出る）。missing: <パス> がこの clone に無い（テンプレートが置くファイル） ／ <理由>。確認しない: 「実体」が fail（固定したバージョンを起動できない）なので、「動作」は確認していない ／ <プロセス> が 60 秒以内に終了しなかったので、確認していない（doctor は 60 秒より長い処理を待たない）
+  - `cases.ran.invocation` — リポジトリ固有のケースが 1 件以上実行される（設定のケースと owner のケースの合計）（派生リポジトリでだけ出る）。missing: リポジトリ固有のケースが 1 件も実行されていない（<拒否>）
+- 状態（ハーネスのリポジトリ）:
+  - テーブルテストのファイルが無ければ、「設定」が fail で、「実体」と「動作」は確認しない。
+  - ファイルがあれば、「設定」と「実体」が pass で、「動作」は確認しない。テーブルテストは `check --harness` のテストのステップが実行する。
+- 状態（派生リポジトリ）:
+  - 「動作」は、配布した bootstrap の `guard-cases` を実行し、出力の 1 行目 `N config + M owner cases, K failures` を読む。終了コードが 0 でないか、1 行目が読めなければ fail。
+  - このリポジトリ固有のテーブルテストがこの clone に無いことだけが原因なら、3 つとも missing。
+  - 次に導入の問題を調べる。固定したバージョンを起動できなければ、「実体」が fail で「動作」は確認しない。
+  - その次に bootstrap を調べる。無ければ、「設定」と「実体」が pass で「動作」は missing（`harness sync` で配布する）。
+  - 設定のケースと owner のケースの合計が 0 件なら、3 つとも missing。`[guard] name` を書き、固有のケースを書く。`harness init` の直後の clone はこの状態で、doctor の終了コードは 0（→ [docs/decisions/doctor.md / C07 は固有ケースが 0 件のあいだ 3 欄とも missing にする](./decisions/doctor.md#c07-は固有ケースが-0-件のあいだ-3-欄とも-missing-にする)）。
+  - それ以外は、3 つの観点の結果で決まる。
+  - 設定 `[guard] name` が必要なケースを実行していないときは、次にすることにその注を出すことがある。
+  - コマンド `guard-cases` がタイムアウトしたときは、「動作」を確認しない。失敗したとは判定しない。
 - ソース: `crates/agents-harness/src/agents/doctor/c/c07.rs`
 
 ### C08 自動整形の設定
 
 - 位置づけ: 重要度 2（高）、親 C09
-- 内容: 編集の直後に整形する仕組み（`[advisory.format]`）が書かれていて、PostToolUse に配線され、整形器が実在するか。整形器そのものは、本物のファイルを書き換えるので起動しない。
+- 内容: 編集の直後に整形する設定（`[advisory.format]`）が書かれ、PostToolUse のフックに設定され、フォーマッタがあるか。フォーマッタは実際のファイルを書き換えるので、実行しない。
 - 設定:
-  - `format.configured` — [advisory.format] に command と extensions が書かれている。missing: FORMAT_COMMAND か FORMAT_EXTENSIONS が空なので整形しない（未設定）
+  - `format.configured` — [advisory.format] に command と extensions が書かれている。missing: [advisory.format] の command か extensions が空なので、整形しない（未設定）
   - `settings.readable` — .claude/settings.json が読める
-  - `wiring.post_format` — PostToolUse に hook post-format が配線されている。確認しない: .claude/settings.json が読めないので、配線は確認しない
+  - `wiring.post_format` — PostToolUse に hook post-format が設定されている。確認しない: .claude/settings.json が読めないので、フックの設定は確認しない
 - 実体:
-  - `formatter.exists` — command の先頭の整形器が実在する。missing: FORMAT_COMMAND か FORMAT_EXTENSIONS が空なので整形しない（未設定） ／ 宣言された道具 <ツール> が入っていない ／ 宣言された道具 <ツール> が入っていないので、整形器が無い理由を見分けられない ／ PATH にも mise の宣言にも無い（入っていないのか綴りの誤りか見分けられない） ／ mise が見つからないので、mise exec の先の整形器を確認できない。確認しない: mise で整形器を探せなかった（<理由>）
+  - `formatter.exists` — command の 1 語目のフォーマッタがある。missing: [advisory.format] の command か extensions が空なので、整形しない（未設定） ／ mise に宣言したツール <ツール> がインストールされていない ／ mise に宣言したツール <ツール> がインストールされていないので、フォーマッタが無い原因を判別できない ／ PATH にも mise の宣言にも無い（インストールしていないのか、綴りの誤りかは判別できない） ／ mise が見つからないので、mise exec で起動するフォーマッタを確認できない。確認しない: mise でフォーマッタを検索できなかった（<理由>）
 - 動作:
-  - `formatter.started` — 整形器を起動して確認する。missing: FORMAT_COMMAND か FORMAT_EXTENSIONS が空なので整形しない（未設定）。確認しない: この clone の整形器は、本物のファイルを書き換えてしまうので doctor は起動しない（PostToolUse から hook が整形のコマンドを呼ぶ経路は、C09 が仮のリポジトリで整形器の代わりの記録の道具を使って確認している。evidence.formatInvoked）
-- 状態: `command` か `extensions` が空なら、3 欄とも missing。それ以外は設定と実体の値で決まる。設定の欄は、`.claude/settings.json` が読めなければ fail（ファイルの無い clone も同じ）。実体の欄は、`command` の先頭を hook が起動するのと同じ形で探す。パスなら、リポジトリのルートから解決して実在し、実行権限が有ること。名前なら PATH にあるか（mise の shim だけが見つかった場合は、見つかったと数えず、mise の宣言を引く）。解決後の command が空なら fail。`mise exec --` の先なら、mise に探させる（インストールはさせない）。見つからない理由の見分けで値が変わる。宣言した道具が入っていない、PATH に無い名前（入れ忘れか綴りの誤りか見分けられない）、mise が無いときは missing。パスが実在しない、または `mise exec` の先の整形器がどの宣言にも無く、宣言した道具が全部入っているときは fail。mise の探索が失敗・時間切れのとき（宣言を引く `mise ls --current --json` が失敗したときを含む）は確認しない。動作の欄は常に確認しない（整形器を起動すると本物のファイルを書き換える。hook から整形のコマンドを呼ぶ経路は C09 が、整形器の代わりの記録の道具で観測する）。
+  - `formatter.started` — フォーマッタを実行すると成功する。missing: [advisory.format] の command か extensions が空なので、整形しない（未設定）。確認しない: この clone のフォーマッタは実際のファイルを書き換えるので、doctor は実行しない（PostToolUse のフックが整形のコマンドを呼ぶことは、C09 が一時リポジトリで、フォーマッタの代わりに引数を記録するツールを使って確認する。結果は evidence.formatInvoked）
+- 状態:
+  - 設定の `command` か `extensions` が空なら、3 つとも missing。それ以外は、「設定」と「実体」の結果で決まる。
+  - ファイル `.claude/settings.json` が読めないか無いときは、「設定」が fail。
+- 「実体」の判定:
+  - フックが起動するのと同じ方法で、`command` の 1 語目を探す。
+  - パスなら、リポジトリのルートを基準にしたパスにファイルがあり、実行権限があること。
+  - 名前なら、PATH にあること。mise の shim だけが見つかった場合は、mise の宣言を調べる。
+  - コマンド `mise exec --` の後のツールは、インストールせずに mise に検索させる。
+  - 展開した後の command が空なら fail。
+  - 宣言したツールがインストールされていないとき、PATH に無い名前のとき、mise が無いときは missing。PATH に無い名前は、インストールしていないのか綴りの誤りかを判別できない。
+  - パスが無いときと、`mise exec` の後のフォーマッタがどの宣言にも無く、宣言したツールがすべてインストールされているときは fail。
+  - mise の検索が失敗するかタイムアウトしたときは、確認しない。`mise ls --current --json` の失敗も含む。
+- 「動作」: 常に確認しない。フックが整形のコマンドを呼ぶことは、C09 がフォーマッタの代わりに引数を記録するツールを使って確認する。
 - ソース: `crates/agents-harness/src/agents/doctor/c/c08.rs`
 
 ### C09 セッションごとの編集の記録
 
 - 位置づけ: 重要度 2（高）、親 なし
-- 内容: 編集した経路の台帳がセッションごとに分かれていて、別のセッションの編集が混ざらないか。複数のエージェントが 1 つの clone で動くとき、終了時の検査が自分の編集分だけを対象にするための前提。
+- 内容: 編集したファイルのパスの記録がセッションごとに分かれ、別のセッションの編集が混ざらないか。複数のエージェントが 1 つの clone で作業するとき、終了時のチェックが自分の編集したファイルだけを対象にするために必要。
 - 設定:
   - `configured.fixed` — この観点で確認するものは無い（常に pass）。missing: <理由>
 - 実体:
-  - `hook.launchable` — hook を起動できる実行ファイルが在る（ハーネスのリポジトリでは点検を回している実行ファイル、派生リポジトリでは固定したバージョンの実行ファイル）。missing: <理由>
-  - `ledgers.exist` — 仮のリポジトリで 2 つのセッションが編集すると、セッションごとの台帳のファイルが作られる。missing: <理由>。確認しない: <プロセス> が 60 秒以内に終了しなかったので、確認していない（doctor は 60 秒より長い処理を待たない） ／ 固定したバージョンを起動できないので、確認していない
+  - `hook.launchable` — フックを起動できる実行ファイルがある（ハーネスのリポジトリでは点検を実行している実行ファイル、ハーネスを入れたリポジトリでは固定したバージョンの実行ファイル）。missing: <理由>
+  - `ledgers.exist` — 一時リポジトリで 2 つのセッションが編集すると、セッションごとの編集の記録のファイルが作られる。missing: <理由>。確認しない: <プロセス> が 60 秒以内に終了しなかったので、確認していない（doctor は 60 秒より長い処理を待たない） ／ 固定したバージョンを起動できないので、確認していない
 - 動作:
-  - `ledgers.separate` — 各台帳が、自分のセッションの編集だけを持つ（別のセッションの編集が混ざらない）。missing: <理由>。確認しない: <プロセス> が 60 秒以内に終了しなかったので、確認していない（doctor は 60 秒より長い処理を待たない） ／ 「実体」が fail（固定したバージョンを起動できない）なので、「動作」は確認していない
-- 状態: implemented か defect。動作は、仮のリポジトリで、2 つのセッションが別々のファイルを編集した形で `post-format` を起動し、台帳がそれぞれ自分の編集だけを持つかを見る。整形器と検査器の代わりに、引数を記録するだけの道具を使う。package の形の clone で固定したバージョンを起動できなければ、C09 と C10 の実体が fail で動作は確認しない欄。bootstrap が無ければ、C09 と C10 は 3 欄とも missing。`post-format` か仮のリポジトリの git が時間切れなら、台帳が出そろったか分からない。台帳が無ければ実体と動作、有れば動作を確認しない欄にする。台帳の混ざりがすでに見つかっていれば fail。
-- ソース: `crates/agents-harness/src/agents/doctor/c/c09_c10.rs`（C10 と同じ関数が返す）、台帳の条件と行は `crates/agents-harness/src/agents/doctor/c/c09_c10/c09.rs`
+  - `ledgers.separate` — それぞれの編集の記録に、そのセッションの編集だけがある（別のセッションの編集が混ざらない）。missing: <理由>。確認しない: <プロセス> が 60 秒以内に終了しなかったので、確認していない（doctor は 60 秒より長い処理を待たない） ／ 「実体」が fail（固定したバージョンを起動できない）なので、「動作」は確認していない
+- 動作の確認方法: 一時リポジトリで、2 つのセッションが別々のファイルを編集した状態を作って `post-format` を起動し、それぞれの記録が自分の編集だけを持つかを確認する。フォーマッタとチェッカーの代わりに、引数を記録するだけのツールを使う。
+- 状態:
+  - implemented か defect。
+  - 派生リポジトリで固定したバージョンを起動できないときは、C09 と C10 の「実体」が fail で、「動作」は確認しない。
+  - bootstrap が無いときは、C09 と C10 の 3 つが missing。
+  - フック `post-format` か一時リポジトリの git がタイムアウトしたときは、記録がそろったかが分からない。記録が無ければ「実体」と「動作」を、あれば「動作」を確認しない。記録の混ざりがすでに見つかっていれば fail。
+- ソース: `crates/agents-harness/src/agents/doctor/c/c09_c10.rs`（C10 と同じ関数が返す）。条件と行は `crates/agents-harness/src/agents/doctor/c/c09_c10/c09.rs`
 
 ### C10 終了時に自分が編集したファイルだけをチェックする
 
 - 位置づけ: 重要度 2（高）、親 C09
-- 内容: セッションの終了時の検査（Stop）が、そのセッション自身の編集分だけを対象にし、同じ内容を 2 度検査しないか。
+- 内容: セッションの終了時のチェック（Stop のフック）が、そのセッション自身が編集したファイルだけを対象にし、同じ内容を 2 回チェックしないか。
 - 設定:
   - `configured.fixed` — この観点で確認するものは無い（常に pass）。missing: <理由>
 - 実体:
-  - `hook.launchable` — hook を起動できる実行ファイルが在る（ハーネスのリポジトリでは点検を回している実行ファイル、派生リポジトリでは固定したバージョンの実行ファイル）。missing: <理由>
+  - `hook.launchable` — フックを起動できる実行ファイルがある（ハーネスのリポジトリでは点検を実行している実行ファイル、ハーネスを入れたリポジトリでは固定したバージョンの実行ファイル）。missing: <理由>
 - 動作:
-  - `stop.own_edits_only` — セッションの終了時の検査（Stop）に渡される経路が、そのセッション自身の編集だけである。missing: <理由>。確認しない: <プロセス> が 60 秒以内に終了しなかったので、確認していない（doctor は 60 秒より長い処理を待たない） ／ 「実体」が fail（固定したバージョンを起動できない）なので、「動作」は確認していない
-  - `stop.second_skipped` — 続けて 2 度目の Stop を起動しても、何もしない。missing: <理由>。確認しない: <プロセス> が 60 秒以内に終了しなかったので、確認していない（doctor は 60 秒より長い処理を待たない） ／ 「実体」が fail（固定したバージョンを起動できない）なので、「動作」は確認していない
-- 状態: implemented か defect。動作は、C09 の仮のリポジトリで 1 つのセッションの `session-stop` を起動し、検査器に渡された経路がそのセッションの編集だけであること、続けて 2 度目を起動しても何もしないことを見る。整形器と検査器の代わりに、引数を記録するだけの道具を使う。package の形で起動できないときは C09 と同じ。C09 の準備、または 2 度の `session-stop` が時間切れなら、動作は確認しない欄にする。検査の対象が違うと分かっていれば fail。
-- ソース: `crates/agents-harness/src/agents/doctor/c/c09_c10.rs`（C09 と同じ関数が返す）、Stop の条件と行は `crates/agents-harness/src/agents/doctor/c/c09_c10/c10.rs`
+  - `stop.own_edits_only` — セッションの終了時のチェック（Stop）に渡されるファイルのパスが、そのセッション自身が編集したファイルだけである。missing: <理由>。確認しない: <プロセス> が 60 秒以内に終了しなかったので、確認していない（doctor は 60 秒より長い処理を待たない） ／ 「実体」が fail（固定したバージョンを起動できない）なので、「動作」は確認していない
+  - `stop.second_skipped` — 続けて 2 回目の Stop を実行しても、何もしない。missing: <理由>。確認しない: <プロセス> が 60 秒以内に終了しなかったので、確認していない（doctor は 60 秒より長い処理を待たない） ／ 「実体」が fail（固定したバージョンを起動できない）なので、「動作」は確認していない
+- 動作の確認方法: C09 の一時リポジトリで、1 つのセッションの `session-stop` を起動する。チェッカーに渡されるパスがそのセッションの編集だけであることと、続けて 2 回目を起動しても何もしないことを確認する。フォーマッタとチェッカーの代わりに、引数を記録するだけのツールを使う。
+- 状態:
+  - implemented か defect。
+  - 固定したバージョンを起動できないときは、C09 と同じ。
+  - C09 の準備か 2 回の `session-stop` がタイムアウトしたときは、「動作」を確認しない。対象が違うと分かっていれば fail。
+- ソース: `crates/agents-harness/src/agents/doctor/c/c09_c10.rs`（C09 と同じ関数が返す）。条件と行は `crates/agents-harness/src/agents/doctor/c/c09_c10/c10.rs`
 
 ### C11 開始時の通知と送り先の識別
 
 - 位置づけ: 重要度 3（中）、親 なし
-- 内容: セッションの開始時の通知（SessionStart）と、セッション名の付与（UserPromptSubmit）が配線されているか、開始時の通知が動くか。起動して確認するのは開始時の通知（`session-start`）だけで、セッション名の付与（`session-title`）は配線を見るだけ。
+- 内容: セッションの開始時の通知（SessionStart）と、セッション名を付けるフック（UserPromptSubmit）が設定され、開始時の通知が動作するか。実行して確認するのは開始時の通知（`session-start`）だけで、`session-title` は設定だけを確認する。
 - 設定:
   - `settings.readable` — .claude/settings.json が読める
-  - `session-start.wired` — SessionStart に hook session-start が配線されている。確認しない: 設定の欄が fail（.claude/settings.json が読めない）なので確認していない
-  - `session-title.wired` — UserPromptSubmit に hook session-title が配線されている。確認しない: 設定の欄が fail（.claude/settings.json が読めない）なので確認していない
+  - `session-start.wired` — SessionStart に hook session-start が設定されている。確認しない: 「設定」が fail（.claude/settings.json が読めない）なので確認していない
+  - `session-title.wired` — UserPromptSubmit に hook session-title が設定されている。確認しない: 「設定」が fail（.claude/settings.json が読めない）なので確認していない
 - 実体:
-  - `session-start.exists` — hook session-start の本体を持つ実行ファイルが在る。確認しない: 設定の欄が fail（.claude/settings.json が読めない）なので確認していない
-  - `session-title.exists` — hook session-title の本体を持つ実行ファイルが在る。確認しない: 設定の欄が fail（.claude/settings.json が読めない）なので確認していない
+  - `session-start.exists` — hook session-start を起動する実行ファイルがある。確認しない: 「設定」が fail（.claude/settings.json が読めない）なので確認していない
+  - `session-title.exists` — hook session-title を起動する実行ファイルがある。確認しない: 「設定」が fail（.claude/settings.json が読めない）なので確認していない
 - 動作:
-  - `dirty.notified` — 未追跡のファイルを置いた仮のリポジトリで、session-start の出力がそのファイルを名指す。missing: <理由>。確認しない: 設定の欄が fail（.claude/settings.json が読めない）なので確認していない ／ 「実体」が fail（固定したバージョンを起動できない）なので、「動作」は確認していない ／ <プロセス> が 60 秒以内に終了しなかったので、確認していない（doctor は 60 秒より長い処理を待たない）
-- 状態: implemented か defect。設定や実体が fail でも、動作は起動して確認する（起動しないのは、設定ファイルが読めないとき、package の形で導入が壊れているとき、bootstrap が無いとき）。package の形で固定したバージョンを起動できなければ、実体が fail で動作は確認しない欄。bootstrap が無ければ動作が missing。ハーネスのリポジトリでは、session-title の判定表は `check --harness` のテストの工程が回し、doctor は起動しない（package の形では判定表そのものが届かない）。`session-start` か仮のリポジトリの git が時間切れで、ファイルを名指していなければ、動作は確認しない欄にする。名指していれば pass。
+  - `dirty.notified` — git が追跡していないファイルを置いた一時リポジトリで、session-start の出力にそのファイルの名前がある。missing: <理由>。確認しない: 「設定」が fail（.claude/settings.json が読めない）なので確認していない ／ 「実体」が fail（固定したバージョンを起動できない）なので、「動作」は確認していない ／ <プロセス> が 60 秒以内に終了しなかったので、確認していない（doctor は 60 秒より長い処理を待たない）
+- 状態:
+  - implemented か defect。
+  - 「設定」か「実体」が fail でも、「動作」は実行して確認する。実行しないのは、設定ファイルが読めないとき、派生リポジトリで導入が壊れているとき、bootstrap が無いとき。
+  - 派生リポジトリで固定したバージョンを起動できないときは、「実体」が fail で「動作」は確認しない。
+  - bootstrap が無いときは、「動作」が missing。
+  - フック `session-start` か一時リポジトリの git がタイムアウトし、出力にファイルの名前が無ければ、「動作」は確認しない。名前があれば pass。
+- `session-title` のテーブルテスト: ハーネスのリポジトリでは `check --harness` のテストのステップが実行し、doctor は実行しない。派生リポジトリには配布されない。
 - ソース: `crates/agents-harness/src/agents/doctor/c/c11.rs`
 
 ### C12 commit 前のチェック（harness check と実行計画）
 
 - 位置づけ: 重要度 1（必須）、親 なし
-- 内容: commit の前に検査を回す仕組み（git の pre-commit hook と runner `harness check`）が、実際に検査を起動する形で入っているか。hook が無い・実行できない・検査を呼んでいない形では、検査が 1 つも回らないまま commit が通る。
+- 内容: commit の前にチェックを実行する仕組み（git の pre-commit のフックと `harness check`）が、チェックを起動する形で設定されているか。フックが無い、実行できない、チェックを呼ばない、のどれでも、チェックが 1 つも実行されずに commit できる。
 - 設定:
-  - `configured.fixed` — この観点で確認するものは無い（常に pass）。missing: steps が空で、hook がどこにも無い（commit 前の検査をまだ使っていない）
+  - `configured.fixed` — この観点で確認するものは無い（常に pass）。missing: steps が空で、フックがどこにも無い（commit 前のチェックをまだ使っていない）
 - 実体:
-  - `hook.exists` — git が起動する pre-commit（core.hooksPath があればその置き場のもの）が在る。missing: steps が空で、hook がどこにも無い（commit 前の検査をまだ使っていない）。確認しない: <プロセス> が 60 秒以内に終了しなかったので、確認していない（doctor は 60 秒より長い処理を待たない）
-  - `hook.executable` — pre-commit に実行権限が有る。missing: steps が空で、hook がどこにも無い（commit 前の検査をまだ使っていない）。確認しない: <プロセス> が 60 秒以内に終了しなかったので、確認していない（doctor は 60 秒より長い処理を待たない） ／ git が起動する pre-commit が無いので、確認していない
-  - `hook.runs_checks` — pre-commit の本文が検査を起動する（bootstrap を呼ぶ。provider を使う clone ではその道具も。本文を読めないときは、呼んでいないとは数えない）。missing: steps が空で、hook がどこにも無い（commit 前の検査をまだ使っていない）。確認しない: <プロセス> が 60 秒以内に終了しなかったので、確認していない（doctor は 60 秒より長い処理を待たない） ／ git が起動する pre-commit が無いので、確認していない
+  - `hook.exists` — git が起動する pre-commit がある（core.hooksPath を設定していれば、そのディレクトリのもの）。missing: steps が空で、フックがどこにも無い（commit 前のチェックをまだ使っていない）。確認しない: <プロセス> が 60 秒以内に終了しなかったので、確認していない（doctor は 60 秒より長い処理を待たない）
+  - `hook.executable` — pre-commit に実行権限がある。missing: steps が空で、フックがどこにも無い（commit 前のチェックをまだ使っていない）。確認しない: <プロセス> が 60 秒以内に終了しなかったので、確認していない（doctor は 60 秒より長い処理を待たない） ／ git が起動する pre-commit が無いので、確認していない
+  - `hook.runs_checks` — pre-commit の本文がチェックを起動する（bootstrap を呼ぶ。フックを管理するツールを使う clone では、そのツールを呼ぶ形でもよい。本文が読めないときは、呼んでいないとは数えない）。missing: steps が空で、フックがどこにも無い（commit 前のチェックをまだ使っていない）。確認しない: <プロセス> が 60 秒以内に終了しなかったので、確認していない（doctor は 60 秒より長い処理を待たない） ／ git が起動する pre-commit が無いので、確認していない
 - 動作:
-  - `plan.built` — hook が回す検査の計画を組める（steps が有れば `check all --plan --json` が終了コード 0 で計画を組む。steps が空で hook が自己検査を起動するなら `check --harness --plan --json` が計画を組む。起動しなければ回るのは runner が持つ固定の工程だけで、確認するものは無い）。missing: steps が空で、hook がどこにも無い（commit 前の検査をまだ使っていない）。確認しない: <プロセス> が 60 秒以内に終了しなかったので、確認していない（doctor は 60 秒より長い処理を待たない） ／ 実体の欄が fail（git が起動する hook に問題がある）なので、動作は確認していない
-- 状態: implemented・defect が基本。本文を読めない hook は、呼んでいないとは数えない（steps が空のときは、自己検査を起動する hook として扱い、その計画を組めるかを動作にする）。steps が有るときの計画は staged の内容で `docs_only` の step に絞られないので、結果は index の状態に依らない（commit 前に実際に回すときは、文書だけの変更なら `docs_only` の step に絞る）。steps が空のときは、hook の本文が `harness check --harness`（ハーネスのリポジトリでは `check hook` も）を起動するなら、その計画を組めるかが動作で、そうでなければ pass（自己検査も pre-commit も起動しない hook もこちらに入る）。`[git.pre_commit] enabled = false` なら disabled。`core.hooksPath` が pre-commit の無い置き場を指すときは、steps の有無によらず、実体が fail で動作は確認しない欄（defect）。steps が空のときに限り、届けた hook は在るが git が起動しない、または hook が在っても実行できない・検査を呼ばないときも、実体が fail で動作は確認しない欄になる。steps が有るときは、hook に問題が在っても実体が fail になるだけで、動作は計画を組めるかで pass か fail になる。steps が空で hook がどこにも無ければ、3 欄とも missing（項目は missing）。`git config`・`git rev-parse` が時間切れなら、hook の場所が分からないので、実体と動作は確認しない欄にする。`check ... --plan --json` が時間切れなら、動作は確認しない欄にする（計画を組めないとは言わない）。
+  - `plan.built` — フックが実行するチェックの実行計画を作れる（steps があれば `check all --plan --json`、steps が空でフックがハーネス自身のチェックを起動するなら `check --harness --plan --json` が作る。どちらでもなければ harness check の固定のステップだけが実行されるので、確認するものは無い）。missing: steps が空で、フックがどこにも無い（commit 前のチェックをまだ使っていない）。確認しない: <プロセス> が 60 秒以内に終了しなかったので、確認していない（doctor は 60 秒より長い処理を待たない） ／ 「実体」が fail（git が起動するフックに問題がある）なので、「動作」は確認していない
+- 状態（共通）:
+  - 基本は implemented か defect。
+  - 設定が `[git.pre_commit] enabled = false` なら disabled。
+  - 本文を読めないフックは、チェックを呼んでいないとは数えない。`steps` が空のときは、ハーネス自身のチェックを起動するフックとして扱う。
+  - 設定 `core.hooksPath` が pre-commit の無いディレクトリを指すときは、`steps` の有無にかかわらず、「実体」が fail で「動作」は確認しない。
+  - コマンド `git config` か `git rev-parse` がタイムアウトしたときは、フックの場所が分からないので、「実体」と「動作」を確認しない。
+  - コマンド `check ... --plan --json` がタイムアウトしたときは、「動作」を確認しない。実行計画を作れないとは判定しない。
+- 状態（`steps` があるとき）:
+  - フックに問題があると、「実体」が fail。
+  - 「動作」は、実行計画を作れれば pass、作れなければ fail。
+  - 点検の実行計画は stage した内容で `docs_only` の step に絞らないので、結果は git の index に依存しない。commit のときは、文書だけの変更なら `docs_only` の step に絞る。
+- 状態（`steps` が空のとき）:
+  - フックが `harness check --harness`（ハーネスのリポジトリでは `check hook` も）を起動するなら、「動作」はその実行計画を作れるかで決まる。それ以外のフックは pass。
+  - 配布したフックがあるのに git が起動しないとき、フックが実行できないとき、チェックを呼ばないときは、「実体」が fail で「動作」は確認しない。
+  - フックがどこにも無ければ、3 つとも missing。
 - ソース: `crates/agents-harness/src/agents/doctor/c/c12.rs`
 
 ### C13 commit 前のチェックの実行計画の内容
 
 - 位置づけ: 重要度 2（高）、親 C12
-- 内容: `[git.pre_commit] steps` に書いた工程が、実際に組まれる計画に載っているか。書いたのに計画に載らない工程は、commit の前に回らない。
+- 内容: `[git.pre_commit] steps` に書いた step が、実際の実行計画にあるか。実行計画に無い step は、commit の前に実行されない。
 - 設定:
-  - `steps.declared` — [git.pre_commit] steps に、表の step が 1 つ以上宣言されている。missing: step が 1 つも宣言されていない（このリポジトリの検査をまだ書いていない）
+  - `steps.declared` — [git.pre_commit] steps に、テーブル形式の step が 1 つ以上書かれている。missing: step が 1 つも書かれていない（このリポジトリのチェックがまだ無い）
 - 実体:
-  - `installed.fixed` — この観点で確認するものは無い（常に pass）。missing: step が 1 つも宣言されていない（このリポジトリの検査をまだ書いていない）
+  - `installed.fixed` — この観点で確認するものは無い（常に pass）。missing: step が 1 つも書かれていない（このリポジトリのチェックがまだ無い）
 - 動作:
-  - `plan.built` — `check all --plan --json` が計画を組める（staged の内容では絞られない）。missing: step が 1 つも宣言されていない（このリポジトリの検査をまだ書いていない）。確認しない: <プロセス> が 60 秒以内に終了しなかったので、確認していない（doctor は 60 秒より長い処理を待たない）
-  - `<step>.in_plan` — step <step> が計画の lane に載っている（step ごとに 1 つ）。確認しない: <プロセス> が 60 秒以内に終了しなかったので、確認していない（doctor は 60 秒より長い処理を待たない）
-- 状態: implemented か defect。宣言として数えるのは steps の表の行だけで、表でない要素は無視する。表の行が 1 つも無ければ（表でない要素だけのときも）宣言が空と同じ扱いで 3 欄とも missing になる（C12 は steps が空でないと見るので、steps が有る側で動く）。計画を組んだ子の終了コードは見ない（C12 の steps が有る経路は終了コード 0 も要る。steps が空で自己検査を起動する経路は C13 と同じく計画が組めたかだけを見る）。計画は staged の内容で絞られないので、文書だけを stage していても `docs_only` でない step は載り、結果は index の状態に依らない。載っていない id は直し方に出る。steps が空なら 3 欄とも missing（ハーネス自身の検査は `check --harness` が回すので、空でも commit 前に何も回らないわけではない旨を直し方に出す）。`[git.pre_commit] enabled = false` なら disabled。計画を組む子が時間切れなら、動作は確認しない欄にする（載っていない step は挙げない）。
+  - `plan.built` — `check all --plan --json` が実行計画を作れる（stage した内容で step を絞らない）。missing: step が 1 つも書かれていない（このリポジトリのチェックがまだ無い）。確認しない: <プロセス> が 60 秒以内に終了しなかったので、確認していない（doctor は 60 秒より長い処理を待たない）
+  - `<step>.in_plan` — step <step> が実行計画の lane にある（step ごとに 1 つ）。確認しない: <プロセス> が 60 秒以内に終了しなかったので、確認していない（doctor は 60 秒より長い処理を待たない）
+- 宣言の数え方: `steps` のテーブル形式の要素だけを step と数え、ほかの要素は無視する。
+- 状態:
+  - implemented か defect。
+  - step が 1 つも無ければ、3 つとも missing。テーブル形式でない要素だけのときも同じ。
+  - テーブル形式でない要素だけがあるとき、C12 は `steps` が空でないと扱う。
+  - 設定が `[git.pre_commit] enabled = false` なら disabled。
+  - 実行計画を作るプロセスがタイムアウトしたときは、「動作」を確認しない。無い step は出力しない。
+- 実行計画の作り方:
+  - 作れたかだけを確認し、プロセスの終了コードは確認しない。`steps` があるときの C12 は、終了コード 0 も必要とする。`steps` が空でハーネス自身のチェックを起動するときの C12 は、C13 と同じく終了コードを確認しない。
+  - stage した内容で絞らないので、文書だけを stage していても、`docs_only` でない step が載る。
+- 次にすること: 実行計画に無い step の id を出力する。`steps` が空のときは、ハーネスのリポジトリか派生リポジトリかに応じて、commit の前に何が実行されるかを出力する。
 - ソース: `crates/agents-harness/src/agents/doctor/c/c13.rs`
 
 ### C16 使っていない値の export
@@ -799,7 +900,7 @@ hook・guard・共通指示・skill・commit 前の検査・文書の検査・�
 - 位置づけ: 重要度 2（高）、親 C31
 - 内容: 追跡しているファイルの拡張子から有効になる linter（`.sh`・`.py`・`.yml`・`.toml` と GitHub の workflow）について、道具が宣言され、入っていて、起動して指摘を出せるか。どの拡張子でどれを回すかは `crates/agents-harness/src/languages/linters.rs` の `LINTERS` が正本。
 - 設定:
-  - `<ツール>.declared` — 表に在る道具 <ツール> が .config/mise/conf.d/harness-tools.toml に宣言されている（ツール ごとに 1 つ）
+  - `<ツール>.declared` — 表にあるツール <ツール> が .config/mise/conf.d/harness-tools.toml に宣言されている（ツール ごとに 1 つ）
   - `skip.known` — [linters] skip の名前が全部表に在る（綴り間違いが無い）
   - `install.launchable` — 固定したバージョンの実行ファイルを起動できる（派生リポジトリでだけ出る）
 - 実体:
@@ -837,7 +938,7 @@ hook・guard・共通指示・skill・commit 前の検査・文書の検査・�
 - 位置づけ: 重要度 2（高）、親 C31
 - 内容: 追跡ファイルに言語の目印（Rust なら `Cargo.toml`）が在る clone で、`harness coverage` が測れる状態か。どの言語をどう測るかは `crates/agents-harness/src/languages/coverage.rs` の `COVERAGES` が正本。
 - 設定:
-  - `<ツール>.declared` — 表に在る道具 <ツール> が .config/mise/conf.d/harness-tools.toml に宣言されている（ツール ごとに 1 つ）
+  - `<ツール>.declared` — 表にあるツール <ツール> が .config/mise/conf.d/harness-tools.toml に宣言されている（ツール ごとに 1 つ）
   - `exclude.readable` — [coverage] exclude の正規表現を全部読める
   - `min_changed.valid` — [coverage] min_changed が 0 から 100 までの整数
   - `min_lines.valid` — [coverage] min_lines が 0 以上の整数

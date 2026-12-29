@@ -83,6 +83,8 @@ sync の動作とバージョンの固定は sync、seed の当て方は templat
   1 本届く（言語で出し分けない）。
 - 出どころ: 2026-09-27。agents-template の README の Node の手順が名指せる置き場を求めた報告を受け、Organizer が了承し、
   Worker が実装した。
+- 追記（2026-12-29。docs/package.md から移した理由）:
+  - 言語で出し分けないのは、sync の判定が clone ごとに変わる形を持ち込まないため。届けるファイルはバージョンと一致させる決まりである。
 
 # autoMemoryEnabled と permissions.deny は配線で届け、seed にしない
 

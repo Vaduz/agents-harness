@@ -46,7 +46,7 @@ fn nothing_written_reason(lang: Lang, path: &str) -> String {
     msg_in!(
         lang,
         "doctor.c06.write",
-        "有料・不可逆なコマンドと上限フラグを {path} の [guard] に書くと、この項目が動く",
+        "AI を呼ぶなど費用がかかるコマンド、取り消せないコマンド、件数の上限のフラグを {path} の [guard] に書くと、この項目を点検する",
         path = path
     )
 }
@@ -55,7 +55,7 @@ fn no_script_reason(lang: Lang, path: &str) -> String {
     msg_in!(
         lang,
         "doctor.c06.write_irreversible",
-        "{path} の [guard] irreversible_scripts を書くと、動作（Claude で ask・Codex で deny）まで確認する",
+        "{path} の [guard] irreversible_scripts を書くと、動作（Claude で ask・Codex で deny）も確認する",
         path = path
     )
 }
@@ -86,7 +86,7 @@ static LAUNCHABLE: Decl = Decl {
         msg_in!(
             lang,
             "doctor.c06.cond.pin",
-            "不可逆なスクリプトを書いているとき、固定したバージョンを起動できる"
+            "取り消せないスクリプトを書いている場合、固定したバージョンを起動できる"
         )
     },
     exceptions: &[],
@@ -101,7 +101,7 @@ static SCRIPTS_WRITTEN: Decl = Decl {
         msg_in!(
             lang,
             "doctor.c06.cond.scripts",
-            "[guard] の irreversible_scripts に、聞くスクリプトが 1 本以上書かれている"
+            "[guard] の irreversible_scripts に、実行の前に確認するスクリプトが 1 つ以上書かれている"
         )
     },
     exceptions: &[
@@ -124,7 +124,7 @@ static PATTERN: Decl = Decl {
         msg_in!(
             lang,
             "doctor.c06.cond.pattern",
-            "[guard] の {key} は、書かれていれば Rust の regex で読める形である（後読み・先読み・後方参照を使わない）",
+            "[guard] の {key} を書いた場合、Rust の regex で読める（後読み・先読み・後方参照を使わない）",
             key = key
         )
     },
@@ -140,7 +140,7 @@ static SCRIPT: Decl = Decl {
         msg_in!(
             lang,
             "doctor.c06.cond.script",
-            "不可逆なスクリプト {script} を guard に渡すと、Claude の形では ask・Codex の形では deny になる",
+            "取り消せないスクリプト {script} を guard に渡すと、Claude の形式では ask、Codex の形式では deny になる",
             script = script
         )
     },
@@ -234,7 +234,7 @@ fn empty_row(mut evidence: J, origin: Origin) -> Row {
         "note",
         msg!(
             "doctor.c06.empty",
-            "config が空なので上限・公開の規則は当たらない（未設定）"
+            "[guard] に何も書かれていないので、件数の上限と公開の規則は適用されない"
         ),
     );
     let mut conds = Conds::new(DECLS);
@@ -256,7 +256,7 @@ fn unreadable_note(unreadable: &[(String, String)]) -> Option<String> {
         let names: Vec<&str> = unreadable.iter().map(|(name, _)| name.as_str()).collect();
         msg!(
             "doctor.c06.unreadable_patterns",
-            "[guard] の {keys} に Rust の regex で読めない形がある（後読み・先読み・後方参照）。読めない形の規則は当たらない（止めない）ので、読める形に直す",
+            "[guard] の {keys} が Rust の regex で読めない（後読み・先読み・後方参照）。読めない規則は適用されない（コマンドを止めない）ので、読める形に直す",
             keys = list(&names)
         )
     })
@@ -416,7 +416,7 @@ fn unprobed_row(
         "note",
         msg!(
             "doctor.c06.filled",
-            "埋まっているのは {keys}",
+            "書かれているキー: {keys}",
             keys = list(&filled_names(filled))
         ),
     );
@@ -451,7 +451,7 @@ fn probed_row(
     if !probes.iter().all(Probe::ok) {
         problems.push(msg!(
             "doctor.c06.not_asked",
-            "不可逆なスクリプトが Claude で ask・Codex で deny になっていない"
+            "取り消せないスクリプトが、Claude で ask、Codex で deny にならない。`harness doctor -v` で該当するスクリプトを確認し、.config/agent-harness.toml の [guard] irreversible_scripts の書き方を直す"
         ));
     }
     problems.extend(note);
@@ -460,7 +460,7 @@ fn probed_row(
     put_patterns(&mut conds, unreadable, false);
     for probe in probes {
         if !probe.ok() {
-            let said = format!("Claude: {} ・ Codex: {}", probe.claude, probe.codex);
+            let said = format!("Claude: {}, Codex: {}", probe.claude, probe.codex);
             conds.put(&SCRIPT, &probe.script, Outcome::Fail, said);
         } else if probe.timed_out() {
             conds.put_exc(&SCRIPT, &probe.script, "timed_out", &own_command("hook guard"));

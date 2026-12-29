@@ -23,7 +23,7 @@ fn steps_empty_reason(lang: Lang, _: &str) -> String {
     msg_in!(
         lang,
         "doctor.c13.cond.empty",
-        "step が 1 つも宣言されていない（このリポジトリの検査をまだ書いていない）"
+        "step が 1 つも書かれていない（このリポジトリのチェックがまだ無い）"
     )
 }
 
@@ -42,7 +42,7 @@ static STEPS_DECLARED: Decl = Decl {
         msg_in!(
             lang,
             "doctor.c13.cond.steps_declared",
-            "[git.pre_commit] steps に、表の step が 1 つ以上宣言されている"
+            "[git.pre_commit] steps に、テーブル形式の step が 1 つ以上書かれている"
         )
     },
     exceptions: &[STEPS_EMPTY],
@@ -60,7 +60,7 @@ static PLAN_BUILT: Decl = Decl {
         msg_in!(
             lang,
             "doctor.c13.cond.plan_built",
-            "`check all --plan --json` が計画を組める（staged の内容では絞られない）"
+            "`check all --plan --json` が実行計画を作れる（stage した内容で step を絞らない）"
         )
     },
     exceptions: &[STEPS_EMPTY, PROCESS_TIMED_OUT],
@@ -75,7 +75,7 @@ static STEP_IN_PLAN: Decl = Decl {
         msg_in!(
             lang,
             "doctor.c13.cond.step_in_plan",
-            "step {step} が計画の lane に載っている",
+            "step {step} が実行計画の lane にある",
             step = step
         )
     },
@@ -103,12 +103,12 @@ fn empty_steps_row(origin: Origin) -> Vec<Row> {
     let tail = if is_harness() {
         msg!(
             "doctor.c13.harness_tail",
-            "ハーネス自身の検査は harness check --harness が回すので、空でも commit 前に何も回っていないわけではない"
+            "ハーネス自身のチェックは harness check --harness が実行するので、空でも commit の前のチェックは実行される"
         )
     } else {
         msg!(
             "doctor.c13.derived_tail",
-            "空のあいだは commit 前にこのリポジトリの検査が 1 つも回らない"
+            "空のあいだは、commit の前にこのリポジトリのチェックが 1 つも実行されない"
         )
     };
     let mut conds = Conds::new(DECLS);
@@ -116,18 +116,20 @@ fn empty_steps_row(origin: Origin) -> Vec<Row> {
     for decl in DECLS.iter().filter(|decl| decl.per == Per::One) {
         conds.put_exc(decl, "", "steps_empty", "");
     }
-    vec![not_set_up(
-        "C13",
-        evidence,
-        msg!(
-            "doctor.c13.fill_steps",
-            "{path} の [git.pre_commit] steps を埋めると、この項目が動く。steps はそのリポジトリ自身の検査を書く場所で、{tail}",
-            path = config::load::CONFIG_REL,
-            tail = tail
-        ),
-        origin,
-    )
-    .judged(conds)]
+    vec![
+        not_set_up(
+            "C13",
+            evidence,
+            msg!(
+                "doctor.c13.fill_steps",
+                "{path} の [git.pre_commit] steps に、このリポジトリ自身のチェックを書くと、この項目を点検する。{tail}",
+                path = config::load::CONFIG_REL,
+                tail = tail
+            ),
+            origin,
+        )
+        .judged(conds),
+    ]
 }
 
 /// The step ids in the plan's lanes (the plan's `lanes` object maps a lane to an array of ids), sorted, without
@@ -222,7 +224,8 @@ fn missing_remediation(missing: &[String]) -> String {
     }
     msg!(
         "doctor.c13.missing",
-        "設定した step が計画に載っていない: {steps}",
+        "{path} に書いた step が実行計画に無い: {steps}。`harness check all --plan --json` の出力を確認し、その step の書き方を直す",
+        path = config::load::CONFIG_REL,
         steps = list(missing)
     )
 }

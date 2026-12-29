@@ -32,7 +32,7 @@ static LEDGERS_EXIST: Decl = Decl {
         msg_in!(
             lang,
             "doctor.c09.cond.ledgers_exist",
-            "仮のリポジトリで 2 つのセッションが編集すると、セッションごとの台帳のファイルが作られる"
+            "一時リポジトリで 2 つのセッションが編集すると、セッションごとの編集の記録のファイルが作られる"
         )
     },
     exceptions: &[
@@ -56,7 +56,7 @@ static LEDGERS_SEPARATE: Decl = Decl {
         msg_in!(
             lang,
             "doctor.c09.cond.ledgers_separate",
-            "各台帳が、自分のセッションの編集だけを持つ（別のセッションの編集が混ざらない）"
+            "それぞれの編集の記録に、そのセッションの編集だけがある（別のセッションの編集が混ざらない）"
         )
     },
     exceptions: &[NO_BOOTSTRAP, PROCESS_TIMED_OUT, INSTALL_PROBLEM],
@@ -156,7 +156,7 @@ pub(super) fn c09_row(ledgers: Ledgers, timed_out: Option<&str>, origin: Origin)
     }
     let mixed_up = draft.conds.has("invocation", Outcome::Fail);
     draft.row("C09", origin).remediation(if mixed_up {
-        msg!("doctor.c09.mixed", "台帳がセッション間で混ざっている")
+        msg!("doctor.c09.mixed", "編集の記録がセッションごとに正しく分かれていない。ハーネスを入れたリポジトリでは、まず harness sync --check を実行し、差があれば harness sync を実行する。差が無ければハーネスの不具合なので、`harness doctor --json` の C09 の evidence を添えてハーネスのリポジトリに報告する")
     } else {
         String::new()
     })

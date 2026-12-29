@@ -2,6 +2,8 @@
 //!
 //! What a clone is comes from the directories next to it (`worker_clone::readings`), not from the layout: a sibling counts only if it is a git clone of the same repository (the same `origin`, SSH and HTTPS of one repository being the same; or one of the two has the other's path as its `origin`, as a clone that `start` made from an Organizer's clone without one), and what it accepts as a Worker's number is
 //! its own `[launch] max_workers` plus the numbers an old layout of it lists.
+//!
+//! This module reads the machine, so a `core` does not read it; the pure part is in `worker_clone`.
 
 use std::cell::RefCell;
 use std::collections::HashMap;

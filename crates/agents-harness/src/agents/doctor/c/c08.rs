@@ -81,7 +81,7 @@ fn find_formatter(resolved: Option<&Vec<String>>) -> Found {
     let missing_text = || {
         msg!(
             "doctor.c08.missing",
-            "FORMAT_COMMAND の先頭が実在しない（依存を入れる）"
+            "[advisory.format] の command の 1 語目のプログラムが無い。依存をインストールするか、command を直す"
         )
     };
     let missing = || Found::new(Why::Fail(missing_text()), J::obj(), Some(missing_text()));
@@ -124,7 +124,7 @@ fn find_formatter(resolved: Option<&Vec<String>>) -> Found {
             evidence,
             Some(msg!(
                 "doctor.c08.no_mise",
-                "mise が見つからないので、mise exec の先の整形器を確認しない（mise の導入は C31 が見る）"
+                "mise が見つからないので、mise exec で起動するフォーマッタを確認しない（mise の導入は C31 が点検する）"
             )),
         );
     };
@@ -136,7 +136,7 @@ fn empty_reason(lang: Lang) -> String {
     msg_in!(
         lang,
         "doctor.c08.empty",
-        "FORMAT_COMMAND か FORMAT_EXTENSIONS が空なので整形しない（未設定）"
+        "[advisory.format] の command か extensions が空なので、整形しない（未設定）"
     )
 }
 
@@ -145,7 +145,7 @@ fn not_run_reason(lang: Lang) -> String {
     msg_in!(
         lang,
         "doctor.c08.not_run",
-        "この clone の整形器は、本物のファイルを書き換えてしまうので doctor は起動しない（PostToolUse から hook が整形のコマンドを呼ぶ経路は、C09 が仮のリポジトリで整形器の代わりの記録の道具を使って確認している。evidence.formatInvoked）"
+        "この clone のフォーマッタは実際のファイルを書き換えるので、doctor は実行しない（PostToolUse のフックが整形のコマンドを呼ぶことは、C09 が一時リポジトリで、フォーマッタの代わりに引数を記録するツールを使って確認する。結果は evidence.formatInvoked）"
     )
 }
 
@@ -161,7 +161,7 @@ fn unreadable_wiring_reason(lang: Lang, _: &str) -> String {
     msg_in!(
         lang,
         "doctor.c08.cond.unreadable",
-        "{path} が読めないので、配線は確認しない",
+        "{path} が読めないので、フックの設定は確認しない",
         path = CLAUDE_SETTINGS
     )
 }
@@ -170,7 +170,7 @@ fn declared_not_installed_reason(lang: Lang, names: &str) -> String {
     msg_in!(
         lang,
         "doctor.c08.cond.declared_not_installed",
-        "宣言された道具 {names} が入っていない",
+        "mise に宣言したツール {names} がインストールされていない",
         names = names
     )
 }
@@ -179,7 +179,7 @@ fn declared_unclear_reason(lang: Lang, names: &str) -> String {
     msg_in!(
         lang,
         "doctor.c08.cond.declared_unclear",
-        "宣言された道具 {names} が入っていないので、整形器が無い理由を見分けられない",
+        "mise に宣言したツール {names} がインストールされていないので、フォーマッタが無い原因を判別できない",
         names = names
     )
 }
@@ -188,7 +188,7 @@ fn not_on_path_reason(lang: Lang, _: &str) -> String {
     msg_in!(
         lang,
         "doctor.c08.cond.not_on_path",
-        "PATH にも mise の宣言にも無い（入っていないのか綴りの誤りか見分けられない）"
+        "PATH にも mise の宣言にも無い（インストールしていないのか、綴りの誤りかは判別できない）"
     )
 }
 
@@ -196,7 +196,7 @@ fn no_mise_reason(lang: Lang, _: &str) -> String {
     msg_in!(
         lang,
         "doctor.c08.cond.no_mise",
-        "mise が見つからないので、mise exec の先の整形器を確認できない"
+        "mise が見つからないので、mise exec で起動するフォーマッタを確認できない"
     )
 }
 
@@ -204,7 +204,7 @@ fn probe_failed_reason(lang: Lang, why: &str) -> String {
     msg_in!(
         lang,
         "doctor.c08.cond.probe_failed",
-        "mise で整形器を探せなかった（{why}）",
+        "mise でフォーマッタを検索できなかった（{why}）",
         why = why
     )
 }
@@ -246,7 +246,7 @@ static WIRED: Decl = Decl {
         msg_in!(
             lang,
             "doctor.c08.cond.wired",
-            "PostToolUse に hook post-format が配線されている"
+            "PostToolUse に hook post-format が設定されている"
         )
     },
     exceptions: &[Exc {
@@ -271,7 +271,13 @@ static FORMATTER: Decl = Decl {
     id: "formatter.exists",
     cell: CellOf::One("installed"),
     per: Per::One,
-    text: |lang, _| msg_in!(lang, "doctor.c08.cond.formatter", "command の先頭の整形器が実在する"),
+    text: |lang, _| {
+        msg_in!(
+            lang,
+            "doctor.c08.cond.formatter",
+            "command の 1 語目のフォーマッタがある"
+        )
+    },
     exceptions: &[
         NOT_CONFIGURED,
         Exc {
@@ -312,7 +318,7 @@ static NOT_RUN: Decl = Decl {
     id: "formatter.started",
     cell: CellOf::One("invocation"),
     per: Per::One,
-    text: |lang, _| msg_in!(lang, "doctor.c08.cond.started", "整形器を起動して確認する"),
+    text: |lang, _| msg_in!(lang, "doctor.c08.cond.started", "フォーマッタを実行すると成功する"),
     exceptions: &[
         NOT_CONFIGURED,
         Exc {
@@ -342,7 +348,7 @@ fn check_wiring(draft: &mut Draft) -> Option<String> {
             (!wired).then(|| {
                 msg!(
                     "doctor.c08.fix_wiring",
-                    "PostToolUse に hook post-format を配線する（harness sync）"
+                    ".claude/settings.json の PostToolUse に hook post-format を設定する（ハーネスを入れたリポジトリでは harness sync を実行する）"
                 )
             })
         }
@@ -352,7 +358,7 @@ fn check_wiring(draft: &mut Draft) -> Option<String> {
             draft.conds.put_exc(&WIRED, "", "unreadable", "");
             Some(msg!(
                 "doctor.c08.unreadable",
-                "{path} が読めない（JSON の形を直す。無いときは harness sync で置く）",
+                "{path} が読めないので、JSON の書式を直す。ファイルが無ければ、ハーネスを入れたリポジトリでは harness sync を実行する",
                 path = CLAUDE_SETTINGS
             ))
         }
@@ -402,7 +408,7 @@ pub fn check_c08() -> Vec<Row> {
                 draft.evidence,
                 msg!(
                     "doctor.c08.write",
-                    "{path} の [advisory.format] に command と extensions を書くと、この項目が動く",
+                    "{path} の [advisory.format] に command と extensions を書くと、この項目を点検する",
                     path = config::load::CONFIG_REL
                 ),
                 origin(),

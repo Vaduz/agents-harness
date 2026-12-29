@@ -22,7 +22,7 @@ static SKILLS_EXIST: Decl = Decl {
         msg_in!(
             lang,
             "doctor.c03.cond.skills",
-            ".agents/skills/ に SKILL.md が 1 つ以上在る"
+            ".agents/skills/ に SKILL.md が 1 つ以上ある"
         )
     },
     exceptions: &[],
@@ -37,7 +37,7 @@ static FRONTMATTER_OK: Decl = Decl {
         msg_in!(
             lang,
             "doctor.c03.cond.frontmatter",
-            "同梱の frontmatter 検査器が、全部の SKILL.md を指摘なしで通す（終了コード 0）"
+            "同梱の frontmatter のチェッカーが、すべての SKILL.md で問題を見つけない（終了コード 0）"
         )
     },
     exceptions: &[],
@@ -80,13 +80,13 @@ pub fn check_c03() -> Vec<Row> {
     if skills.is_empty() {
         problems.push(msg!(
             "doctor.c03.no_skills",
-            ".agents/skills/ に SKILL.md が 1 つも無い（package の形の clone は harness sync で届ける）"
+            ".agents/skills/ に SKILL.md が 1 つも無い。ハーネスを入れたリポジトリでは harness sync を実行する。ハーネスのリポジトリでは .agents/skills の symlink を確認する"
         ));
     }
     if !ok {
         problems.push(msg!(
             "doctor.c03.fix",
-            "evidence の stdout に出た frontmatter の指摘を直す"
+            "SKILL.md の frontmatter の問題を直す（`harness doctor -v` の C03 が 1 件目を表示し、`harness doctor --json` の C03 の evidence.stdout にすべて出る）"
         ));
     }
     let mut conds = Conds::new(DECLS);

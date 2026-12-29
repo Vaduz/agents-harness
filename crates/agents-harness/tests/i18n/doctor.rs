@@ -229,13 +229,13 @@ fn doctor_item_sentences_follow_the_language() {
     );
     assert!(
         english.contains(
-            "writing paid or irreversible commands and limit flags in [guard] of .config/agent-harness.toml makes this item work"
+            "write the commands that cost money (such as calls to AI), the commands that cannot be undone, and the flags that limit counts in [guard] of .config/agent-harness.toml; then this item is inspected"
         ),
         "{english}"
     );
     assert!(
         japanese.contains(
-            "有料・不可逆なコマンドと上限フラグを .config/agent-harness.toml の [guard] に書くと、この項目が動く"
+            "AI を呼ぶなど費用がかかるコマンド、取り消せないコマンド、件数の上限のフラグを .config/agent-harness.toml の [guard] に書くと、この項目を点検する"
         ),
         "{japanese}"
     );
