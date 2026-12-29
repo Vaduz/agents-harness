@@ -1,5 +1,5 @@
 //! The list of delivered files (`src/agents_harness/harness-delivery.toml`), how it is read, and how it is expanded into
-//! the files to deliver (→ docs/package.md#派生リポジトリが持つもの).
+//! the files to deliver (→ docs/distribution.md#派生リポジトリが持つもの).
 //!
 //! The list is read from the bundle. The rewrite destination of a mention (`rewrite` →
 //! docs/decisions/delivery.md#届ける-md-の-package-内のパスは届け先のパスに書き換える) is the list's from → to itself (`moves`), and `content`

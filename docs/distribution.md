@@ -7,8 +7,11 @@
 ハーネスは mise で固定したバージョンを入れ、派生リポジトリに届けた sh の bootstrap から起動する。設計は
 [docs/decisions/architecture.md / 配布は mise 経由にし、派生には sh の bootstrap だけを届ける](./decisions/architecture.md#配布は-mise-経由にし派生には-sh-の-bootstrap-だけを届ける)。
 配布の方式（github backend・実行ファイルの名前・Release の資産）は
-[Rust の実行ファイルの形](./package.md#rust-の実行ファイルの形)、配線で混ぜるキーと guard を起動できないときの扱いは
-[hook の配線](./package.md#hook-の配線)、tag と Release の決まりと CLI の入れ方は[バージョンの固定と導入](./package.md#バージョンの固定と導入)に書く。
+[Rust の実行ファイルの形](./package.md#rust-の実行ファイルの形)、配線で混ぜるキーは
+[.claude/settings.json でマージするキー](#claudesettingsjson-でマージするキー)、guard を起動できないときの扱いは
+[hook の配線](./package.md#hook-の配線)、tag と Release の決まりは
+[docs/release.md / バージョンと tag](./release.md#バージョンと-tag)、CLI の入れ方は
+[docs/install.md / ハーネスの CLI を入れる](./install.md#ハーネスの-cli-を入れる)に書く。
 
 - 決定 — 人の操作もエージェントのセッションも `harness <サブコマンド>` を呼ぶ。実装は全部 harness（Rust の実行ファイル）に置き、
   派生リポジトリに届けるのは、固定したバージョンの harness を mise から引いて起動するだけの bootstrap
@@ -16,6 +19,14 @@
   （`github:Vaduz/agents-harness`）。
 - 決定 — 派生リポジトリでは mise を必須にする（ユーザの決定、2026-09-30）。bootstrap は sh と mise だけで動き、mise が
   無ければ bootstrap が入れる（下の「bootstrap」）。harness は単体の実行ファイルで、Node や bun などの実行環境を前提にしない。
+- 決定 — CLI（`harness`）をユーザの環境に入れる手段の正は、mise の github の backend にする（手順は
+  [docs/install.md / ハーネスの CLI を入れる](./install.md#ハーネスの-cli-を入れる)）。入れた CLI で、ハーネスをまだ入れていない
+  リポジトリに `harness init` を打つ（[CLI の下位コマンド](./package.md#cli-の下位コマンド)の init）。
+- CI で取る形 — ハーネスを入れる工程の env に job の token を `MISE_GITHUB_TOKEN` として渡す。github の backend
+  （v1.0.0 以降）は Release の資産を GitHub の API で取るため（→
+  [docs/decisions/sync.md / CI でハーネスを入れる工程は job の token を渡し、secret を使わない](./decisions/sync.md#ci-でハーネスを入れる工程は-job-の-token-を渡しsecret-を使わない)・
+  [docs/decisions/release.md / GitHub の immutable releases を有効にし、公開した Release の tag と資産は変えない](./decisions/release.md#github-の-immutable-releases-を有効にし公開した-release-の-tag-と資産は変えない)・
+  [設定を埋める / 言語と GitHub と文書](../src/agents_harness/docs/configuration.md#言語と-github-と文書)）。
 
 # バージョンの固定
 
@@ -35,7 +46,7 @@
   はバージョンだけを読む（`mise where github:Vaduz/agents-harness@<バージョン>` は、そのバージョンの置き場を返す）。
   conf.d に取得元を書く形は持たない。
 - 取得は GitHub の API を HTTPS で呼んで Release の資産を取る。token の無い呼び出しは IP ごとの上限を受ける
-  （CI での渡し方は[バージョンの固定と導入](./package.md#バージョンの固定と導入)の「CI で取る形」）。
+  （CI での渡し方は[配布の方式](#配布の方式)の「CI で取る形」）。
 - 決定 — conf.d の書き換えへの守りを 2 つ置く。
   - A — guard が .config/mise/conf.d/agents-harness.toml への書き込みを止める。書くのは init と sync だけ（harness のコードが
     直接書くので、guard を通らない）。消す・動かす操作と、git の rm・mv・checkout・restore も止める（消すと固定が無くなる）。
@@ -135,6 +146,114 @@
   起動した clone の conf.d の道具の置き場が並んでいた）。セッションの途中で `sync --to` でバージョンアップしたら、restart で起動し
   直すか、bootstrap のパスで呼ぶ。
 
+# 派生リポジトリが持つもの
+
+派生リポジトリのファイルは次のように分かれる。境界の線は「ホスト・git・tmuxp・派生リポジトリ自身の
+ファイルが、決まったパスで読むものは写す。実行ファイルに同梱して届くものは写さない」。
+
+- 派生リポジトリの持ち物（ハーネスは書かない）— `.config/agent-harness.toml`・`AGENTS.md`・README・
+  `CLAUDE.md`・CI の workflow・`.gitignore`・派生リポジトリが育てる skill
+  （fix-issue・doc-maintenance など）・lint と整形の設定・package.json。seed で、正本はハーネスの
+  src/agents_harness/template/ に同梱している（輸出元のリポジトリは archive 済み）。
+- 届けるファイル（init と sync が書き、派生リポジトリは編集しない）— bootstrap
+  （`.agents/harness/bin/bootstrap`）・git の hook
+  （`.agents/harness/githooks/pre-commit`）・ハーネスの文書（`.agents/harness/docs/`）・ハーネスの skill（一覧が名指す 3 つ）・役割文
+  （`.agents/harness/prompts/`）・Codex の配線（`.agents/hooks.json`）・
+  `.config/mise/conf.d/harness-tools.toml`・Node の断片（`.agents/harness/` の下の package.fragment.json）・
+  ホストの入口の symlink（`.claude/skills` と、実ディレクトリの `.codex` の中の `.codex/hooks.json`）。
+  どれも追跡して commit する。一覧の正本は package の中の `src/agents_harness/harness-delivery.toml`
+  （[docs/decisions/delivery.md / 届けるファイルの一覧は package の中の 1 つのデータを正本にし、sync が派生の clone に一致させる](./decisions/delivery.md#届けるファイルの一覧は-package-の中の-1-つのデータを正本にしsync-が派生の-clone-に一致させる)）で、package の中の実体と派生
+  リポジトリの clone のパス、実行権限を 1 か所で持つ。
+  - 必ず含む種類 — 上に挙げた種類は、一覧とは別に `crates/agents-harness/src/delivery/required.rs` が宣言する（[docs/decisions/delivery.md / 届けるファイルの一覧の欠けは、一覧とは別に宣言した必ず含む種類と照合して落とす](./decisions/delivery.md#届けるファイルの一覧の欠けは一覧とは別に宣言した必ず含む種類と照合して落とす)）。
+    種類を変えるときは、宣言・一覧・この節を一緒に直す。
+  - 照合は、宣言と clone を比べて欠けを返す関数で、一覧を読まない。派生リポジトリでは doctor の T10、このリポジトリでは harness-only がこれを回す。
+- 道具が書く記録 — バージョンの固定（.config/mise/conf.d/agents-harness.toml の 1 行。init と `sync --to` が書く）と、
+  バージョンの固定ファイル（.agents/harness/harness-pin.toml）の「前に届けた一覧」の欄（`delivered`）と「届けた文書の言語」の欄
+  （`language`）。どちらも sync が書く。
+  バージョンの固定ファイルの形と書き換え方は[バージョンの固定](#バージョンの固定)。
+
+決めたこと。
+
+- 届けるファイルは、導入したバージョンと完全に一致させる。実行権限も比べる（中身だけを比べる写し方では
+  実行権限の変更が届かなかった）。書く前に一覧を出し、`--check` では 1 バイトも書かない（→
+  [docs/decisions/sync.md / 届けるファイルは中身と実行権限の両方を同梱したバージョンに一致させる](./decisions/sync.md#届けるファイルは中身と実行権限の両方を同梱したバージョンに一致させる)）。
+- 新しいバージョンで届けなくなったファイルは消す。消す対象は、バージョンの固定ファイルに記録した「前に届けた一覧」から
+  引く。前のバージョンの届けるファイルの一覧は、派生リポジトリの手元に残らないため。
+  - 記録が無い clone（初回）では何も消さない。記録に在っても、絶対パス・`..` を含むもの・`.git` の中は
+    消さない。
+  - 届ける置き場に在る、記録にも一覧にも無いファイルは消さずに並べる。
+- 実行権限は一覧で宣言し、同梱したファイルの mode は使わない。
+- symlink を張る場所に実体（ディレクトリかファイル）が在るとき、届けるファイルの親に symlink が挟まる
+  ときは、書かずに知らせる。中身を消さないためと、clone の外へ書かないため。
+- 設定の雛形（全行コメントの `.config/agent-harness.toml`）は、無いときだけ init が書く。中身はコードの
+  既定値から作る（→
+  [設定を埋める / 配る設定は全行コメントで既定値を見せる](../src/agents_harness/docs/configuration.md#配る設定は全行コメントで既定値を見せる)）。
+  雛形のままの設定は、init が同じ実行で当てる seed の設定に置き換わる。`--no-template` のときと、`--version` か clone の固定の
+  バージョンがいま起動しているバージョンと違うときは init が seed を当てないので、後の `template apply` で置き換わる
+  （どちらも無く最新の Release のほうが新しいときは、init を渡し直した先の実行が当てる）（→
+  [docs/decisions/template.md / init が置いた設定の雛形のままなら bootstrap がテンプレートの設定で置き換える](./decisions/template.md#init-が置いた設定の雛形のままなら-bootstrap-がテンプレートの設定で置き換える)）。節の一覧は
+  点検（T02・T09）と init が同じ 1 か所（`crates/agents-harness/src/config/defaults.rs`）から読む。2 つが同じ一覧を読むことと、コメントの値が既定値と同じことは
+  `crates/agents-harness/tests/lib_config.rs` と `crates/agents-harness/tests/agents_init.rs` が見る。
+- 役割文は写す。配置（`.agents/harness/tmuxp.yaml`）がファイルのパスで読み、起動係（`harness start`）が役割文の
+  有無で古い clone を見分けるのにも使う（→ [複数エージェントで回す / 起動の形](../src/agents_harness/docs/multi-agent.md#起動の形)・
+  [docs/decisions/delivery.md / 役割文はハーネスの置き場の下に届ける](./decisions/delivery.md#役割文はハーネスの置き場の下に届ける)）。
+
+# .claude/settings.json でマージするキー
+
+- キー単位で混ぜるファイル — `.claude/settings.json` の hooks・env・autoMemoryEnabled・permissions.allow・
+  permissions.deny（[hook の配線](./package.md#hook-の配線)。autoMemoryEnabled と permissions.deny を足した決定は [docs/decisions/delivery.md / autoMemoryEnabled と permissions.deny は配線で届け、seed にしない](./decisions/delivery.md#automemoryenabled-と-permissionsdeny-は配線で届けseed-にしない)、
+  permissions.allow を足した決定は [docs/decisions/delivery.md / 入口の下位コマンドを通す permissions.allow は配線で届ける](./decisions/delivery.md#入口の下位コマンドを通す-permissionsallow-は配線で届ける)）。混ぜるキーの正本は一覧の `[[merge]]` の keys で、
+  入れ子のキーは `.` でつないだパスで書く。混ぜる元は package のデータに置いた派生の形の配線
+  （src/agents_harness/wiring/ の下。Codex の配線もここから届ける）。このリポジトリ自身の配線とは bootstrap の
+  パスだけが違い、それ以外が一致することを判定表（`crates/agents-harness/tests/agents_sync.rs`）が見る。
+  - 混ぜ方は値の形で決まる（`crates/agents-harness/src/agents/sync/merge.rs` の `merge_key()`）。hooks は項目単位で、ハーネスの項目だけを入れ替える。
+    表（env）は 1 階層だけ混ぜ、同じキーはハーネスの値にする。リスト（permissions.allow・permissions.deny）は
+    和集合で、派生リポジトリの項目（手で足した規則を含む）をその順のまま残し、ハーネスの項目のうち無いものを
+    後ろに足す。それ以外（autoMemoryEnabled）はハーネスの値にする。
+  - autoMemoryEnabled はバージョンごとに false に戻る。派生リポジトリが true にしても、次の sync がハーネスの値で
+    書き戻し、`--check` はそれを差に数える。
+  - 触らないもの — permissions のほかのキー（ask など）と、一覧に無い settings.json のキー
+    （statusLine など）。派生リポジトリが足した allow と deny の項目も残る。
+  - 限界 — ハーネスが後のバージョンで permissions.allow・permissions.deny から外した項目は、派生リポジトリに残る。
+    和集合は派生リポジトリの項目とハーネスが前に届けた項目を見分けないため。外した項目を消すには、派生
+    リポジトリで手で消す。例外は、前の名前の規則（`Bash(agents-harness <サブコマンド>:*)` の
+    11 個）で、sync が今の配線に無ければ名指しで取り下げる（[Rust の実行ファイルの形](./package.md#rust-の実行ファイルの形)）。
+    bootstrap の改名の前のパスの規則（12 個）も、転送の sh を外した v1.3.0 から同じ形で取り下げる（[hook の配線](./package.md#hook-の配線)）。
+  - `.claude/settings.json` が無い clone では、sync が配線の混ぜるキーだけを持つファイルを作る。init した空の clone にも、
+    これで混ぜるキーが揃う。
+
+# 届ける文書
+
+- 決定 — 写す。sync が docs/ のうち届けるものを、派生リポジトリの `.agents/harness/docs/` へ写す。
+- 理由 — 派生リポジトリの `AGENTS.md` の目次は `.agents/harness/docs/` の下を見出しつきで指していて、
+  置き場のパスを変えなければ目次を書き換えずに済む。
+- 理由 — エージェントは目次のリンクを辿ってファイルを読む。リンク先がリポジトリの中の追跡ファイルなら、
+  新しい clone でもクラウドでも、ネットワーク無しで読め、見出しの実在も文書の検査で見られる（→
+  [docs/decisions/delivery.md / ハーネスの文書は派生リポジトリへ写して届ける](./decisions/delivery.md#ハーネスの文書は派生リポジトリへ写して届ける)・
+  [文書の書き方 / リンクはファイルと見出し込みで書く](../src/agents_harness/docs/documentation.md#リンクはファイルと見出し込みで書く)）。
+- 決まり — docs/ の文書からのリンクは docs/ の中だけにする。skill・hook の README・道具の README へは
+  リンクせず、名前で名指す。このリポジトリ（src/agents_harness/docs/）と派生リポジトリ
+  （`.agents/harness/` の下）で、docs/ の外への相対パスが一致しないため。
+- 決まり — 文書の中で下位コマンドを名指すときは `harness <下位コマンド>` の形で書き、bootstrap のパスは
+  コードブロックの例の中だけに書く。bootstrap のパスは、このリポジトリ（bin/ の下）と派生リポジトリ
+  （`.agents/harness/bin/bootstrap`）で違い、インラインコードのパスは文書の検査が実在を照合するため。
+- 決まり — 点検が人向けの出力と `--json` の refs に出す在り処は、
+  文書の節は届けた文書のパスを、登録簿とコードの行は導入した環境の中のファイルのパスを出す。派生
+  リポジトリの clone には登録簿もコードも無いが、環境の中には在るので、エージェントがそのまま開ける。
+- 決まり — 届ける `.md`（文書・役割文・skill）の中の名指し（`src/agents_harness/…`）は、sync が届けるときに
+  派生リポジトリの clone で開ける形へ書き換える。規則は `crates/agents-harness/src/delivery/rewrite/references.rs` の
+  `rewrite()` の 1 か所に置く（→ [docs/decisions/delivery.md / 届ける .md の package 内のパスは届け先のパスに書き換える](./decisions/delivery.md#届ける-md-の-package-内のパスは届け先のパスに書き換える)）。
+  - 書き換えるのは `.md` だけ。
+  - 書き換えると誤った記述になる箇所は例外として書き換えない。このリポジトリ自身の置き場の説明・両方の clone を
+    並べた記述・このリポジトリで測ったコマンド・このリポジトリだけの skill がこれに当たる。例外は
+    （文書, 見出し）の節か（文書, 行の一部の文字列）の箇所で、一覧は `KEEP_SECTIONS` と `KEEP_SPOTS` が
+    正本。判定表は、例外が文書に今も在ることと、書き換えた後に残る名指しが例外の中だけであることを見る。
+    名指しを新しく足したら、書き換わる形にするか例外に足すかを決める。
+- 決まり — 派生リポジトリ自身の文書の検査は、届けたファイルを対象から外す。届けた文書は module の名前と、
+  例外として残したこのリポジトリのパスを名指すので、派生リポジトリの clone では照合できない。正しさはこのリポジトリの
+  検査が持ち、派生リポジトリでは doctor が「導入したバージョンと同じ中身か」だけを見る。
+  対象の決め方は [docs/decisions/docs-checks.md / 派生リポジトリの文書の検査は、届けたファイルを対象から外す](./decisions/docs-checks.md#派生リポジトリの文書の検査は届けたファイルを対象から外す)。
+
 # フックの設定
 
 - 決定 — Claude（`.claude/settings.json`）・Codex（`.agents/hooks.json`）・git の pre-commit は、bootstrap をパスで呼ぶ
@@ -160,11 +279,23 @@
 `src/agents_harness/locales/<言語>/template/` の下に同じ名前で置く（→ [docs/decisions/template.md / テンプレートの seed は言語ごとに持ち、当てる言語は対象の clone の設定で決める](./decisions/template.md#テンプレートの-seed-は言語ごとに持ち当てる言語は対象の-clone-の設定で決める)）。単位と、言語ごとにパスごとの過去のバージョンの blob の名前は
 `src/agents_harness/harness-template.toml` が持つ（考え方は
 [docs/decisions/template.md / seed は .seed の名前で同梱し、単位と台帳でバージョンを持つ](./decisions/template.md#seed-は-seed-の名前で同梱し単位と台帳でバージョンを持つ)・
-[ADR 0003 / 決定](./adr/0003-bundle-template-seeds-in-harness.md#決定)・
-[docs/package.md / 同梱した seed の形](./package.md#同梱した-seed-の形)）。
+[ADR 0003 / 決定](./adr/0003-bundle-template-seeds-in-harness.md#決定)）。
 
 単位ごとに当てる形は `template -h`（→ [docs/decisions/template.md / テンプレートは単位ごとに記録を見て当て、断った単位は置き直さない](./decisions/template.md#テンプレートは単位ごとに記録を見て当て断った単位は置き直さない)）、`install` が当てる条件は
 `install -h`（→ [docs/decisions/template.md / install はテンプレートの判定をフラグなしで起動するが、CI では seed を書かない](./decisions/template.md#install-はテンプレートの判定をフラグなしで起動するがci-では-seed-を書かない)）。
+
+seed の輸出元だったテンプレートのリポジトリ（この文書では「輸出元のリポジトリ」と書く）は archive され、今は使わない。
+
+- 当てる言語は、対象の clone の設定の `[language] repository` で決まる（訳の在る seed は訳を、無い seed は原文を当てる）。
+- seed の目次（AGENTS.md）は、届ける文書の見出しを網羅する（→ [docs/decisions/template.md / seed の目次は届ける文書の見出しを網羅する](./decisions/template.md#seed-の目次は届ける文書の見出しを網羅する)）。
+- Node の lint と整形の設定の単位と、function-extraction の skill の単位は、当てる条件 node（言語ガードの判定）を持つ。Node の無い
+  clone にはこれらを置かず、後で package.json を置いてテンプレートを当てると置かれる。
+- 派生リポジトリ側の記録（当てた単位・断った単位・当てた時の blob の名前）は .config/agent-harness-template.toml に置く。
+  書く経路は `template apply` と `install`。
+- 新しいリポジトリにも既存のリポジトリにも `harness init` を打ち、同梱した seed も同じ実行の中で当たる（手順は
+  [docs/install.md / 新しく作る](./install.md#新しく作る)・[docs/install.md / 既存のリポジトリに当てる](./install.md#既存のリポジトリに当てる)）。
+- seed の更新は、記録の在る clone では `harness install` が当て、`harness template apply` でも受け取れる。記録の無い clone の
+  扱いは [docs/upgrade.md / seed の更新を受け取る](./upgrade.md#seed-の更新を受け取る)。セッション開始時の自動のバージョンアップでは当てない。
 
 # バージョンアップ
 
@@ -260,3 +391,6 @@
   - 判定表 — 最新は、閉じた mise の PATH の先頭に置いた包み（`mise latest` にだけ決めたバージョンで答え、ほかは本物の mise に
     渡す sh）で模擬する（tests/common の `ClosedMise::fake_latest`）。自動のバージョンアップは
     `crates/agents-harness/tests/agents_auto_update.rs`、`sync --to` の省略は `crates/agents-harness/tests/agents_sync.rs`、T13 は `crates/agents-harness/tests/doctor.rs` が見る。
+
+- 派生リポジトリでバージョンアップした後は、Organizer が Worker 全員の再起動を確認する（→
+  [複数エージェントで回す / 判断の落とし穴](../src/agents_harness/docs/multi-agent.md#判断の落とし穴)）。

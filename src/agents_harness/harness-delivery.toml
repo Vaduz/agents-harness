@@ -2,7 +2,7 @@
 #
 # Read by `crates/agents-harness/src/delivery/list.rs` of agents-harness (both sync and init of the entry point go through it) and by
 # its case tables `crates/agents-harness/tests/lib_delivery.rs` and `crates/agents-harness/tests/agents_sync.rs`.
-# The reason for the boundary is in docs/package.md#派生リポジトリが持つもの (what a host, git, tmuxp or the derived repository's own
+# The reason for the boundary is in docs/distribution.md#派生リポジトリが持つもの (what a host, git, tmuxp or the derived repository's own
 # files read at a fixed path is delivered; what arrives bundled in the executable is not delivered).
 #
 # There are two kinds of paths. `from` is the real file inside the package (relative to src/agents_harness/), `to` is the path in the derived

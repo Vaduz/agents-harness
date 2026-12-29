@@ -332,15 +332,15 @@ en_hash = "a7667280cb7a"
 file = "src/agents_harness/docs/checks.md"
 ja = "止めない一覧には自動の読み手が居ない"
 en = "a-non-blocking-list-has-no-automatic-reader"
-ja_hash = "7a80bfce6bf5"
-en_hash = "050831882efb"
+ja_hash = "d61ea7557740"
+en_hash = "755539a05c48"
 
 [[section]]
 file = "src/agents_harness/docs/checks.md"
 ja = "ハーネス自身の検査は配る設定に置かない"
 en = "the-checks-of-the-harness-itself-are-not-placed-in-the-distributed-settings"
-ja_hash = "7930b15d686d"
-en_hash = "393e61d6be50"
+ja_hash = "6843540e0fa9"
+en_hash = "d9cffd6bdc6b"
 
 [[section]]
 file = "src/agents_harness/docs/checks.md"
@@ -423,8 +423,8 @@ en_hash = "36ffe50d9a50"
 file = "src/agents_harness/docs/multi-agent.md"
 ja = "判断の落とし穴"
 en = "pitfalls-in-judgment"
-ja_hash = "b803b8442355"
-en_hash = "b9f71f46816c"
+ja_hash = "ce1b30be23b1"
+en_hash = "82bf96cb3f2c"
 
 [[section]]
 file = "src/agents_harness/docs/multi-agent.md"
@@ -437,8 +437,8 @@ en_hash = "5c97f0a3fc6e"
 file = "src/agents_harness/docs/layout.md"
 ja = "同梱物の置き場"
 en = "locations-of-bundled-items"
-ja_hash = "c75884ee65f1"
-en_hash = "0f9d0633056b"
+ja_hash = "3b385ecb5b9f"
+en_hash = "e9ee2210dacd"
 
 [[section]]
 file = "src/agents_harness/docs/layout.md"
@@ -451,8 +451,8 @@ en_hash = "031a054344a9"
 file = "src/agents_harness/docs/layout.md"
 ja = "ハーネスの持ち物と派生リポジトリの持ち物"
 en = "what-the-harness-owns-and-what-the-derived-repository-owns"
-ja_hash = "3a2587abe803"
-en_hash = "b522e73e02fc"
+ja_hash = "3fa8ccee3c7b"
+en_hash = "9fd35a012dae"
 
 [[section]]
 file = "src/agents_harness/docs/layout.md"
@@ -465,8 +465,8 @@ en_hash = "b3529ea75907"
 file = "src/agents_harness/docs/layout.md"
 ja = "エージェントの道具は-agents-に閉じる"
 en = "agent-tools-are-confined-to-agents"
-ja_hash = "1b0c28144f11"
-en_hash = "112ebcf80136"
+ja_hash = "5b8e65903674"
+en_hash = "bf86cf0a3d17"
 
 [[section]]
 file = "src/agents_harness/docs/layout.md"

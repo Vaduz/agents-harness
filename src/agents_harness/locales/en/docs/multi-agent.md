@@ -259,7 +259,8 @@ These actually happened in derived repositories.
   diff (code review) and runs the confirmation steps of the Issue in its own clone (acceptance check) before
   closing (in the PR flow, before merging).
 - A Worker stays stopped and nobody notices. After a version upgrade and after a restart, the Organizer has every
-  Worker run `harness version`, and restarts the panes of the Workers that do not answer.
+  Worker run `harness version`, checks that the pinned version and the installed version match, and restarts the panes
+  of the Workers that do not answer.
 - A stopped Worker adds permissions or settings by itself to proceed. Instead, it sends the fact that it stopped
   (the command it ran and the message that stopped it) to the Organizer and leaves it to the Organizer to act on
   its behalf.

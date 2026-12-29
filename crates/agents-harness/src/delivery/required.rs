@@ -1,5 +1,5 @@
 //! The kinds that delivered files always include, and matching them against the derived repository's clone (→
-//! docs/package.md#派生リポジトリが持つもの).
+//! docs/distribution.md#派生リポジトリが持つもの).
 //!
 //! The kinds that delivered files always include (`FILES`, `TREES`, `SKILLS`, `LINKS`, `MERGED`) are held separately from
 //! the list (`list`), so that a gap in the list is caught on grounds other than the list
@@ -20,7 +20,7 @@
 //! - Named skills (`SKILLS`; the 3 harness skills that are delivered), symlinks of the host entry points (`LINKS`), and
 //!   the keys of the merged wiring (`MERGED`).
 //!
-//! When adding or removing a kind, fix this, the list, and the design decision (docs/package.md#派生リポジトリが持つもの) together.
+//! When adding or removing a kind, fix this, the list, and the design decision (docs/distribution.md#派生リポジトリが持つもの) together.
 //! The aim is to fail when only the list is fixed.
 
 use std::fs;

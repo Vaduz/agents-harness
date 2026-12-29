@@ -8,7 +8,7 @@
 バージョンには `v<メジャー>.<マイナー>.<パッチ>` の名前を注釈付きの tag で付け、tag が package のバージョンになる。
 どの commit にどの名前を付けるかの決まりは
 [同梱物の置き場 / ハーネスの持ち物と派生リポジトリの持ち物](../src/agents_harness/docs/layout.md#ハーネスの持ち物と派生リポジトリの持ち物)
-にある。
+にある。tag はリリースする commit に打つ（派生リポジトリが受け取るのは tag を打ったバージョンだけのため）。
 
 名前には semver の prerelease を付けてよい（`v1.0.0-rc.1` など。→ [docs/decisions/release.md / Release の資産は cargo zigbuild で作り、同じ commit から同じバイト列になる形にする](./decisions/release.md#release-の資産は-cargo-zigbuild-で作り同じ-commit-から同じバイト列になる形にする)）。
 そのときもバージョンは名前に揃える決まりで、新しさは semver の順で比べ、数の並びが同じなら prerelease の無いほうが新しい。ただし、公開の前の資産と導入の
@@ -17,7 +17,7 @@
 # tag の前のチェック
 
 派生リポジトリはバージョンを mise の設定の 1 行に固定する
-（[docs/package.md / バージョンの固定と導入](./package.md#バージョンの固定と導入)）。tag を打つ前に、このリポジトリで
+（[docs/distribution.md / バージョンの固定](./distribution.md#バージョンの固定)）。tag を打つ前に、このリポジトリで
 次を実行し、全部が合っていることを確認してから打つ。
 
 ```bash

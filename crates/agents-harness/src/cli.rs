@@ -1283,7 +1283,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         // as errors in the form of the table.
         //
         // The common rows of the harness (the generic table in crates/agents-harness/tests/hook_guard.rs of the harness repository) are
-        // not run. Their correctness is held by the checks of the harness repository (→ docs/package.md#ハーネスの文書の届け方), and
+        // not run. Their correctness is held by the checks of the harness repository (→ docs/distribution.md#届ける文書), and
         // the common rows assume the default settings, so they fail in a derived repository that changed the settings even when it works
         // correctly. Whether the generic rules take effect through the bootstrap is checked by doctor item C05.
         //

@@ -1,9 +1,9 @@
 # ADR 0003: テンプレートの seed をハーネスに同梱し、単位ごとに当てて、当てた記録を派生リポジトリに持つ
 
-- ステータス: 採用（実装済み、2026-10-04。seed の同梱と台帳・template apply・install・check-derived の 4 つの実装）。実装後の形は [docs/package.md / 同梱した seed の形](../package.md#同梱した-seed-の形)に書いた。
+- ステータス: 採用（実装済み、2026-10-04。seed の同梱と台帳・template apply・install・check-derived の 4 つの実装）。実装後の形は [docs/distribution.md / seed](../distribution.md#seed)に書いた。
 - 出典: ユーザの起票（この決定の Issue）と、ユーザの判断（2026-10-04。Organizer が確認し、その Issue のコメントに記録）。セッション開始時の自動のバージョンアップでテンプレートを当てない件だけは Organizer の判断（同日）。設計案はその Issue の Worker 3 のコメント（2026-10-04）。
 - 追記: 却下した案の「agents-template をアーカイブする」は、のちにユーザが決めて実施した（最後の push は 2026-10-04）。agents-template は今は使わず、seed はハーネスに同梱している。この ADR の中の agents-template は、当時の形の説明である。
-- 参照元: [docs/package.md / 同梱した seed の形](../package.md#同梱した-seed-の形)、[docs/adr/README.md / ADR — なぜそうしたか](./README.md#adr--なぜそうしたか)
+- 参照元: [docs/distribution.md / seed](../distribution.md#seed)、[docs/adr/README.md / ADR — なぜそうしたか](./README.md#adr--なぜそうしたか)
 
 # 背景
 
