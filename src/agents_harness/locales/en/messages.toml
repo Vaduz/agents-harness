@@ -12530,14 +12530,6 @@ text = "for the documents the harness placed, add these lines to {index}"
 source = "8a7e10937263"
 text = "links without a heading ({count}): add `#heading` to the link. To stop this check: harness config set docs.require_anchor false (links without a heading pass)"
 
-[doctor.c21.fix_missing_target]
-source = "223e2bafb4a0"
-text = "references without a target ({count}): fix the reference. For a file you do not fix, {row} (the references in that file are no longer checked)"
-
-[doctor.t06.fix_exempt]
-source = "93c5bcd6b821"
-text = "for a file you do not fix, {row} (the notation of that file is no longer checked). For a whole directory, write it as \"docs/\" under [docs.markup_exempt_dirs] (documents added later are not checked either)"
-
 [init.documents_unchecked]
 source = "2ebcde26b608"
 text = "check the documents of this repository with harness docs and harness markup (harness doctor fails while there are findings)"
@@ -12574,18 +12566,6 @@ text = "headings not in the table of contents: harness config set docs.require_i
 source = "1248b6f77b34"
 text = "links without a heading: harness config set docs.require_anchor false (links without a heading pass)"
 
-[init.way_missing_target]
-source = "f497b467e332"
-text = "references without a target: {row} (the references in that file are no longer checked)"
-
-[init.way_markup]
-source = "f52bfd3ef176"
-text = "notation: {row} (the notation of that file is no longer checked)"
-
-[init.way_directory]
-source = "d7920e5095e7"
-text = "for a whole directory, write it as \"docs/\" under {tables} (documents added later are not checked either)"
-
 [init.way_all]
 source = "64150eb66a7a"
 text = "stop all the document checks: harness config set docs.enabled false (turns off docs, markup, claims and drift)"
@@ -12601,3 +12581,23 @@ text = "harness docs and harness markup list them. Fix them, or stop checking as
 [init.documents_placed]
 source = "c30ae7729745"
 text = "headings of documents init placed are not in the table of contents either. To keep that check, add these lines to {index}"
+
+[docs.way_directory]
+source = "9b121a6837d3"
+text = "to leave out a whole directory instead, {row} (documents added later are not checked either)"
+
+[init.way_missing_target]
+source = "35b71646f555"
+text = "references without a target: {row} (one row per file; that file is no longer checked for references or reviewed by claims)"
+
+[init.way_markup]
+source = "59fc678ff518"
+text = "notation: {row} (one row per file; the notation of that file is no longer checked)"
+
+[doctor.c21.fix_missing_target]
+source = "baec6ba4c0b2"
+text = "references without a target ({count}): fix the reference. For a file you do not fix, {row} (one row per file; that file is no longer checked for references or reviewed by claims)"
+
+[doctor.t06.fix_exempt]
+source = "1e589b953980"
+text = "for a file you do not fix, {row} (one row per file; the notation of that file is no longer checked)"

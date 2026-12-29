@@ -134,34 +134,23 @@ fn ways_out(found: &Found, settings: &str) -> Vec<String> {
             "見出しの無いリンク: harness config set docs.require_anchor false（見出しの無いリンクを通すようになる）"
         ));
     }
-    let target = first(Kind::MissingTarget);
-    if let Some(finding) = target {
+    if let Some(finding) = first(Kind::MissingTarget) {
         lines.push(msg!(
             "init.way_missing_target",
-            "行き先の無い参照: {row}（そのファイルの参照を確認しなくなる）",
+            "行き先の無い参照: {row}（1 ファイルに 1 行。そのファイルは参照の確認と claims の定期精査の対象から外れる）",
             row = ways::table_row(settings, "docs.exempt", &finding.file)
         ));
+        let files = ways::of_kind(&found.docs, Kind::MissingTarget).map(|finding| finding.file.as_str());
+        lines.extend(ways::directory_row(settings, "docs.exempt_dirs", files).map(|line| format!("  {line}")));
     }
     if let Some(file) = found.markup.first() {
         lines.push(msg!(
             "init.way_markup",
-            "記法: {row}（そのファイルの記法を確認しなくなる）",
+            "記法: {row}（1 ファイルに 1 行。そのファイルの記法を確認しなくなる）",
             row = ways::table_row(settings, "docs.markup_exempt", file)
         ));
-    }
-    let mut directory_tables = Vec::new();
-    if target.is_some() {
-        directory_tables.push("[docs.exempt_dirs]");
-    }
-    if !found.markup.is_empty() {
-        directory_tables.push("[docs.markup_exempt_dirs]");
-    }
-    if !directory_tables.is_empty() {
-        lines.push(msg!(
-            "init.way_directory",
-            "ディレクトリごと外すなら {tables} に \"docs/\" の形で書く（後で足す文書も確認しなくなる）",
-            tables = directory_tables.join(" / ")
-        ));
+        let files = found.markup.iter().map(String::as_str);
+        lines.extend(ways::directory_row(settings, "docs.markup_exempt_dirs", files).map(|line| format!("  {line}")));
     }
     lines.push(msg!(
         "init.way_all",

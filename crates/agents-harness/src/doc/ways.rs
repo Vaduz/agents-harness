@@ -118,6 +118,18 @@ pub fn table_row(settings: &str, table: &str, file: &str) -> String {
     }
 }
 
+/// The line that leaves a whole directory out instead of one file, under `table` (a table of directories): the
+/// directory at the root that holds the first of `files` that is in one. None when all of them are at the root.
+pub fn directory_row<'a>(settings: &str, table: &str, files: impl IntoIterator<Item = &'a str>) -> Option<String> {
+    let directory = files.into_iter().find_map(|file| file.split_once('/'))?.0;
+    let row = table_row(settings, table, &format!("{directory}/"));
+    Some(msg!(
+        "docs.way_directory",
+        "ディレクトリごと外すなら、{row}（後で足す文書も確認しなくなる）",
+        row = row
+    ))
+}
+
 /// The text of the settings of the clone at `root` (empty if it cannot be read).
 pub fn settings_text(root: &Path) -> String {
     common::read_text(&root.join(config::load::CONFIG_REL)).unwrap_or_default()
@@ -209,6 +221,24 @@ mod tests {
         assert!(table_row(commented, "docs.markup_exempt", "a.md").contains("の見出しを足して \"a.md\""));
         // The header of another table with the same beginning does not count.
         assert!(!header_written("[docs.markup_exempt_dirs]\n", "docs.markup_exempt"));
+    }
+
+    #[test]
+    fn directory_row_names_the_directory_and_says_whether_its_header_is_there() {
+        let line = directory_row(
+            "[docs.markup_exempt_dirs]\n",
+            "docs.markup_exempt_dirs",
+            ["a.md", "docs/x/b.md"],
+        )
+        .expect("a file in a directory");
+        assert!(
+            line.contains("にある [docs.markup_exempt_dirs] の下に \"docs/\" = "),
+            "{line}"
+        );
+        let line = directory_row("", "docs.exempt_dirs", ["docs/b.md"]).expect("a file in a directory");
+        assert!(line.contains("[docs.exempt_dirs] の見出しを足して \"docs/\""), "{line}");
+        // Only files at the root: there is no directory to name.
+        assert_eq!(directory_row("", "docs.exempt_dirs", ["README.md", "AGENTS.md"]), None);
     }
 
     #[test]

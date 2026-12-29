@@ -207,7 +207,9 @@ fn fix_remediation(ok: bool, findings: &[Finding], link_lines: &[String], settin
         "doctor.c21.fix",
         "harness docs を実行し、出力された指摘に従って文書かコードの参照を直す"
     );
-    if findings.iter().all(|finding| finding.kind == Kind::Other) {
+    // Without a way out of its own: `Other`, and a table of contents that cannot be read (`NoIndex`).
+    let plain = |finding: &&Finding| matches!(finding.kind, Kind::Other | Kind::NoIndex);
+    if findings.iter().all(|finding| plain(&finding)) {
         return general;
     }
     let mut lines = vec![msg!(
@@ -217,7 +219,7 @@ fn fix_remediation(ok: bool, findings: &[Finding], link_lines: &[String], settin
     lines.extend(not_in_index_step(findings, link_lines));
     lines.extend(no_anchor_step(findings));
     lines.extend(missing_target_step(findings, settings));
-    let others = ways::of_kind(findings, Kind::Other).count();
+    let others = findings.iter().filter(plain).count();
     if others > 0 {
         lines.push(msg!(
             "doctor.c21.fix_other",
@@ -263,15 +265,21 @@ fn no_anchor_step(findings: &[Finding]) -> Option<String> {
     })
 }
 
-/// The entry for the references without a target. None when there is none.
-fn missing_target_step(findings: &[Finding], settings: &str) -> Option<String> {
-    let first = ways::of_kind(findings, Kind::MissingTarget).next()?;
-    Some(msg!(
+/// The entry for the references without a target, and the form that leaves a whole directory out. Empty when there is
+/// none.
+fn missing_target_step(findings: &[Finding], settings: &str) -> Vec<String> {
+    let Some(first) = ways::of_kind(findings, Kind::MissingTarget).next() else {
+        return Vec::new();
+    };
+    let mut lines = vec![msg!(
         "doctor.c21.fix_missing_target",
-        "行き先の無い参照（{count} 件）: 参照を直す。直さないファイルは、{row}（そのファイルの参照を確認しなくなる）",
+        "行き先の無い参照（{count} 件）: 参照を直す。直さないファイルは、{row}（1 ファイルに 1 行。そのファイルは参照の確認と claims の定期精査の対象から外れる）",
         count = ways::of_kind(findings, Kind::MissingTarget).count(),
         row = ways::table_row(settings, "docs.exempt", &first.file)
-    ))
+    )];
+    let files = ways::of_kind(findings, Kind::MissingTarget).map(|finding| finding.file.as_str());
+    lines.extend(ways::directory_row(settings, "docs.exempt_dirs", files).map(|line| format!("  {line}")));
+    lines
 }
 
 /// The findings of `docs --json`; none when it does not end or does not print the list (the general guidance is given).
@@ -418,6 +426,16 @@ mod tests {
         assert!(only_links.contains("docs.require_anchor"), "{only_links}");
         assert!(!only_links.contains("require_index_coverage"), "{only_links}");
         assert!(!only_links.contains("docs.exempt"), "{only_links}");
+    }
+
+    // A table of contents that cannot be read is counted with the findings that have no way out of their own, alone and
+    // next to the others.
+    #[test]
+    fn fix_remediation_counts_an_unreadable_table_of_contents_with_the_others() {
+        let alone = fix_remediation(false, &[finding(Kind::NoIndex, "AGENTS.md")], &[], "");
+        assert_eq!(alone, fix_remediation(false, &[], &[], ""));
+        let mixed = [finding(Kind::NoIndex, "AGENTS.md"), finding(Kind::NoAnchor, "a.md")];
+        assert!(fix_remediation(false, &mixed, &[], "").contains("そのほか（1 件）"));
     }
 
     // The lines for the documents the harness placed follow the entry of the table of contents; without them there is no

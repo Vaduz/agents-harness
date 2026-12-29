@@ -93,9 +93,12 @@ pub fn check_markup() -> Vec<Row> {
         )];
     }
     let collected = crate::doc::check_markup::collect();
-    let remediation = collected.problems.first().map_or_else(String::new, |problem| {
-        fix_remediation(&ways::settings_text(root()), &problem.from)
-    });
+    let files: Vec<&str> = collected.problems.iter().map(|problem| problem.from.as_str()).collect();
+    let remediation = if files.is_empty() {
+        String::new()
+    } else {
+        fix_remediation(&ways::settings_text(root()), &files)
+    };
     result_row(
         evidence,
         collected.exit_code(),
@@ -105,15 +108,23 @@ pub fn check_markup() -> Vec<Row> {
     )
 }
 
-/// The guidance for a failed check: fix the notation, or leave a file out (`file` is the first one with a finding).
-fn fix_remediation(settings: &str, file: &str) -> String {
-    let fix = msg!("doctor.t06.fix", "harness markup を実行し、指摘された記法を直す");
-    let leave = msg!(
-        "doctor.t06.fix_exempt",
-        "直さないファイルは、{row}（そのファイルの記法を確認しなくなる）。ディレクトリごとなら [docs.markup_exempt_dirs] に \"docs/\" の形で書く（後で足す文書も確認しなくなる）",
-        row = ways::table_row(settings, "docs.markup_exempt", file)
-    );
-    format!("{fix}\n{leave}")
+/// The guidance for a failed check: fix the notation, or leave a file or a directory out (`files` holds the file of each
+/// finding).
+fn fix_remediation(settings: &str, files: &[&str]) -> String {
+    let mut lines = vec![msg!("doctor.t06.fix", "harness markup を実行し、指摘された記法を直す")];
+    lines.extend(files.first().map(|file| {
+        msg!(
+            "doctor.t06.fix_exempt",
+            "直さないファイルは、{row}（1 ファイルに 1 行。そのファイルの記法を確認しなくなる）",
+            row = ways::table_row(settings, "docs.markup_exempt", file)
+        )
+    }));
+    lines.extend(ways::directory_row(
+        settings,
+        "docs.markup_exempt_dirs",
+        files.iter().copied(),
+    ));
+    lines.join("\n")
 }
 
 /// The row for a listing of the targets that did not end in time: the targets are not known, so "there is no .md" cannot be said
@@ -236,7 +247,7 @@ mod tests {
         assert_eq!(pass.evidence.get("headline"), Some(&J::from(vec!["ok".to_string()])));
         assert!(pass.evidence.get("casesNotRun").is_some());
 
-        let fail = result_row(J::obj(), 1, "bad".to_string(), fix_remediation("", "a.md"), origin()).remove(0);
+        let fail = result_row(J::obj(), 1, "bad".to_string(), fix_remediation("", &["a.md"]), origin()).remove(0);
         assert_eq!((fail.configured, fail.installed, fail.invocation), (PASS, PASS, FAIL));
         assert!(!fail.remediation.is_empty());
         assert_eq!(fail.evidence.get("exit"), Some(&J::from(1_i64)));
@@ -246,11 +257,13 @@ mod tests {
     // it is.
     #[test]
     fn fix_remediation_names_the_row_of_the_first_file() {
-        let written = fix_remediation("[docs.markup_exempt]\n", "docs/a.md");
+        let written = fix_remediation("[docs.markup_exempt]\n", &["docs/a.md"]);
         assert!(written.contains("\"docs/a.md\" = \"<reason>\""), "{written}");
         assert!(written.contains("にある [docs.markup_exempt] の下に"), "{written}");
-        assert_eq!(written.lines().count(), 2, "{written}");
-        let absent = fix_remediation("# [docs.markup_exempt]\n", "docs/a.md");
+        assert_eq!(written.lines().count(), 3, "{written}");
+        assert!(written.contains("\"docs/\" = \"<reason>\""), "{written}");
+        assert_eq!(fix_remediation("", &["a.md"]).lines().count(), 2);
+        let absent = fix_remediation("# [docs.markup_exempt]\n", &["docs/a.md"]);
         assert!(absent.contains("の見出しを足して"), "{absent}");
     }
 
