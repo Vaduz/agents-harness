@@ -5,9 +5,12 @@
 # 配布の方式
 
 ハーネスは mise で固定したバージョンを入れ、派生リポジトリに届けた sh の bootstrap から起動する。設計は
-[docs/decisions/architecture.md / 配布は mise 経由にし、派生には sh の bootstrap だけを届ける](./decisions/architecture.md#配布は-mise-経由にし派生には-sh-の-bootstrap-だけを届ける)。
-配布の方式（github backend・実行ファイルの名前・Release の資産）は
-[Rust の実行ファイルの形](./package.md#rust-の実行ファイルの形)、配線で混ぜるキーは
+[docs/decisions/architecture.md / 配布は mise 経由にし、派生には sh の bootstrap だけを届ける](./decisions/architecture.md#配布は-mise-経由にし派生には-sh-の-bootstrap-だけを届ける)、
+配布の方式の決定は
+[docs/decisions/architecture.md / ハーネスは Rust の実行ファイルで、配布は mise の github backend にする](./decisions/architecture.md#ハーネスは-rust-の実行ファイルで配布は-mise-の-github-backend-にする)。
+対象の OS は下の決定、名前は
+[docs/architecture.md / package の構成と名前](./architecture.md#package-の構成と名前)、Release の資産は
+[docs/release.md / Release のアセットをビルドする](./release.md#release-のアセットをビルドする)、配線で混ぜるキーは
 [.claude/settings.json でマージするキー](#claudesettingsjson-でマージするキー)、guard を起動できないときの扱いは
 [フックの設定](#フックの設定)、tag と Release の決まりは
 [docs/release.md / バージョンと tag](./release.md#バージョンと-tag)、CLI の入れ方は
@@ -16,7 +19,7 @@
 - 決定 — 人の操作もエージェントのセッションも `harness <サブコマンド>` を呼ぶ。実装は全部 harness（Rust の実行ファイル）に置き、
   派生リポジトリに届けるのは、固定したバージョンの harness を mise から引いて起動するだけの bootstrap
   （`.agents/harness/bin/bootstrap`。POSIX の sh）にする（ユーザの決定、2026-09-30）。導入は mise の github backend
-  （`github:Vaduz/agents-harness`）。
+  （`github:Vaduz/agents-harness`）。GitHub の Release に置いたビルド済みのバイナリを mise が入れる。
 - 決定 — 派生リポジトリでは mise を必須にする（ユーザの決定、2026-09-30）。bootstrap は sh と mise だけで動き、mise が
   無ければ bootstrap が入れる（下の「bootstrap」）。harness は単体の実行ファイルで、Node や bun などの実行環境を前提にしない。
 - 決定 — CLI（`harness`）をユーザの環境に入れる手段の正は、mise の github の backend にする（手順は
@@ -27,18 +30,27 @@
   [docs/decisions/sync.md / CI でハーネスを入れる工程は job の token を渡し、secret を使わない](./decisions/sync.md#ci-でハーネスを入れる工程は-job-の-token-を渡しsecret-を使わない)・
   [docs/decisions/release.md / GitHub の immutable releases を有効にし、公開した Release の tag と資産は変えない](./decisions/release.md#github-の-immutable-releases-を有効にし公開した-release-の-tag-と資産は変えない)・
   [設定を埋める / 言語と GitHub と文書](../src/agents_harness/docs/configuration.md#言語と-github-と文書)）。
+- 決定 — 対象は linux（x86_64・aarch64 の gnu。glibc は、release-assets の `GLIBC_VERSION` が固定したバージョン以上）と macOS（aarch64 の apple-darwin）。Windows は対象にしない。x86_64 の macOS の
+  資産は付けない（→ [docs/decisions/release.md / Linux の Release の資産は glibc 2.17 以上向けの動的リンクにする](./decisions/release.md#linux-の-release-の資産は-glibc-217-以上向けの動的リンクにする)）。
 
 # バージョンの固定
 
 - 決定 — 派生リポジトリのバージョンの固定は、mise のプロジェクトの設定 .config/mise/conf.d/agents-harness.toml の
   `[tools]` の 1 行（`"github:Vaduz/agents-harness" = "<tag>"`）に置く。届けるファイルではなく、init と `sync --to` が書く
-  記録にする。書き形（tag の名前のまま、v 付き）は [Rust の実行ファイルの形](./package.md#rust-の実行ファイルの形)の「bootstrap と conf.d」。
+  記録にする。書き形は下の決定。
 - 人とセッションが `harness` を名前で呼んでも、clone の中では固定したバージョンで動く。
 - バージョンの固定ファイル — .agents/harness/harness-pin.toml に残るのは `delivered`（前に届けた一覧）と `language`
   （届けた文書の言語）だけ。形の正本は `crates/agents-harness/src/pin/files.rs`。sync はほかのキーとコメントを残し、`delivered` の
   塊と `language` の行だけを書き換える。固定は tag だけで、commit の SHA や clone ごとの環境は持たない。同じマシンの clone は、
   mise がマシンごとに入れたバージョンを使う（ユーザの決定、2026-09-30）。
 - ハーネスのリポジトリには、この 1 行を置かない（置くと、名前で呼ぶ `harness` が開発中の clone ではなく出したバージョンを起動する）。
+
+- 決定 — conf.d に書く値は、tag の文字列のまま（`v1.0.0`）にする。固定を書く口（セッションの開始時の自動のバージョンアップ・`sync --to`・init）は
+  `pin::version::tag_form` で書き形をそろえ、conf.d の固定と入ったバージョンを比べる判定は、頭の v を外して比べる
+  （[docs/decisions/sync.md / conf.d の固定のバージョンは tag の名前（v 付き）にそろえて書く](./decisions/sync.md#confd-の固定のバージョンは-tag-の名前v-付きにそろえて書く)）。
+- 決定 — prerelease のバージョン（頭の v と数の並びの直後に `-` が続くバージョン。v1.0.0-rc.1）は固定に使わない。`sync --to`（`--check` でも）と
+  init は理由を出して 1 で拒み、何も書かない。判定は `pin::version::prerelease_refusal` の 1 か所
+  （[docs/decisions/sync.md / prerelease のバージョンは固定に使えず、sync と init が拒む](./decisions/sync.md#prerelease-のバージョンは固定に使えずsync-と-init-が拒む)）。
 
 # 取得元の制限
 
@@ -110,7 +122,11 @@
   ハーネスのリポジトリの経路も同じく外す。cwd にハーネスの名前のディレクトリが在っても、固定したバージョンが起動する
   ことは判定表が確認する。
 - 決定 — mise の集約先（mise-versions.jdx.dev）への問い合わせを止める。bootstrap は `MISE_USE_VERSIONS_HOST=false` を
-  export し、harness は process の頭で同じ変数を環境に置く（根拠と実測は [Rust の実行ファイルの形](./package.md#rust-の実行ファイルの形)の「bootstrap と conf.d」）。
+  export し、harness は process の頭で同じ変数を環境に置く（`pin::mise::keep_versions_host_off()`。→
+  [docs/decisions/sync.md / mise の versions host への問い合わせを止め、private の名前を送らない](./decisions/sync.md#mise-の-versions-host-への問い合わせを止めprivate-の名前を送らない)）。
+  届ける conf.d（.config/mise/conf.d/harness-tools.toml）と固定のファイルには `[settings]` を書かない。在ると mise がそのファイルの trust を求め、
+  trust していない clone で bootstrap が harness を起動できなくなる。ユーザが手で打つ mise には、
+  [docs/install.md / ハーネスの CLI を入れる](./install.md#ハーネスの-cli-を入れる)がユーザのグローバルの設定を案内する。
 
 - bootstrap と harness の分担（[docs/decisions/architecture.md / 配布は mise 経由にし、派生には sh の bootstrap だけを届ける](./decisions/architecture.md#配布は-mise-経由にし派生には-sh-の-bootstrap-だけを届ける)）
 
@@ -138,7 +154,7 @@
   bootstrap をパスで呼ぶ形（`Bash(.agents/harness/bin/bootstrap <サブコマンド>:*)`）も並べる（shims の無いセッションの呼び方）。
   このリポジトリの規則は `Bash(harness <サブコマンド>:*)` と、bootstrap のパスをこのリポジトリの置き場にした
   `Bash(src/agents_harness/bin/bootstrap <サブコマンド>:*)`（配線の照合の置き換えが 1 回で成り立つ形）。前の名前
-  （`agents-harness`）の規則は、sync が名指しで取り下げる（[Rust の実行ファイルの形](./package.md#rust-の実行ファイルの形)）。
+  （`agents-harness`）の規則は、sync が名指しで取り下げる（[.claude/settings.json でマージするキー](#claudesettingsjson-でマージするキー)）。
 - Claude Code の auto mode の分類器がこれらの規則を通すかは、確認していない。
 - 決定 — npm の scripts（package.fragment.json の `check:*`）と CI の工程は、hook と同じく bootstrap をパスで呼ぶ
   （Organizer の判断、2026-09-30）。どちらも CI と人の両方から起動し、PATH に mise の shims が在るとは限らないため。
@@ -219,7 +235,7 @@
   - 限界 — ハーネスが後のバージョンで permissions.allow・permissions.deny から外した項目は、派生リポジトリに残る。
     和集合は派生リポジトリの項目とハーネスが前に届けた項目を見分けないため。外した項目を消すには、派生
     リポジトリで手で消す。例外は、前の名前の規則（`Bash(agents-harness <サブコマンド>:*)` の
-    11 個）で、sync が今の配線に無ければ名指しで取り下げる（[Rust の実行ファイルの形](./package.md#rust-の実行ファイルの形)）。
+    11 個）で、sync が今の配線に無ければ名指しで取り下げる。取り下げは `sync --check` の差に数える。
     bootstrap の改名の前のパスの規則（12 個）も、転送の sh を外した v1.3.0 から同じ形で取り下げる（`delivery::retired::RETIRED_ALLOW`）。
     どちらも、ハーネスが届けなくなったものを規則が指し続けると、後から
     そこに別のものが置かれたときに確認なしに通るため。
@@ -374,9 +390,9 @@ seed の輸出元だったテンプレートのリポジトリ（この文書で
   置き場の実行ファイルがいま起動している実行ファイルと違えば、その sync（`<置き場>/harness sync`）に渡し直す（Z の
   ファイルを Z のコードで届けるため）。同じかどうかは、バージョンの文字列ではなく、いま起動している実行ファイルと置き場の
   実行ファイルで比べる（`pin::exe::runs_from`）。入れられなければ何も書かない。入っているかは `mise where` の置き場の実行ファイルで見て、
-  入っていれば `mise install` を呼ばない（github backend は、v の付いた固定に対して、入っていても取得に行くため。
-  [Rust の実行ファイルの形](./package.md#rust-の実行ファイルの形)の「bootstrap と conf.d」）。init も、固定したバージョンの置き場が違えば
-  同じく渡し直す（Organizer の判断、2026-09-30）。
+  入っていれば `mise install` を呼ばない（github backend は、v の付いた固定に対して、入っていても取得に行くため）。init も、固定したバージョンの置き場が違えば
+  同じく渡し直す（Organizer の判断、2026-09-30）。init と install も、入っていれば `mise install` を呼ばない
+  （[docs/decisions/sync.md / mise に置き場が在るときは mise install を呼ばない](./decisions/sync.md#mise-に置き場が在るときは-mise-install-を呼ばない)）。
 - init — 書く前に入れ、conf.d を書く。取得元は道具の名前で決まるので、取得元への問い合わせはしない。バージョンの既定は、
   `--version`、対象の clone の conf.d、最新の Release（分からない・起動しているバージョンより古ければ、いま起動しているバージョン）の順。
 - doctor が固定したバージョンについて見る内容は [docs/doctor.md / T グループ（ハーネス自身の整合）](./doctor.md#t-グループハーネス自身の整合) の T13 にある。

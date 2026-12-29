@@ -1,5 +1,5 @@
 //! Copies the data to deliver into OUT_DIR/data, which `include_dir!` reads (→
-//! docs/package.md#rust-の実行ファイルの形).
+//! docs/architecture.md#ソースと同梱データのディレクトリ).
 //!
 //! The source of truth lives under src/agents_harness/ (there are no two copies). include_dir reads a directory as a
 //! whole and has no exclusions, so only the files that git tracks are copied (untracked files are not bundled). When git

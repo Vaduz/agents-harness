@@ -56,10 +56,11 @@ mise exec -- cargo build
 src/agents_harness/bin/bootstrap git-hooks
 ```
 
-harness の crate（[docs/package.md / Rust の実行ファイルの形](./package.md#rust-の実行ファイルの形)）は `crates/agents-harness/` にあり、
+harness の crate（[docs/architecture.md / ソースと同梱データのディレクトリ](./architecture.md#ソースと同梱データのディレクトリ)）は `crates/agents-harness/` にあり、
 ルートの `Cargo.toml` が workspace。toolchain（rust と 3 つの target・zig・cargo-zigbuild）は、このリポジトリだけの
 mise の宣言 `.config/mise/conf.d/rust-dev.toml` が持ち、`mise install` で入る（rust は rustup ごと mise の既定の置き場
-`~/.cargo` と `~/.rustup` に入る。シェルの設定ファイルは書かない）。build と判定表は cargo で実行する。
+`~/.cargo` と `~/.rustup` に入る。シェルの設定ファイルは書かない）。この宣言は `[env]` を持たない（信頼の要らない `[tools]` だけにする）。
+edition は 2024。build と判定表は cargo で実行する。
 
 rust の宣言は、`check --harness` の rust-fmt と rust-clippy の工程が呼ぶ rustfmt と clippy を component として持つ
 （`profile = "minimal"` に `components = "rustfmt,clippy,llvm-tools"` を足す形。llvm-tools は `harness coverage` が呼ぶ cargo-llvm-cov が使う。→ [docs/decisions/devtools.md / Rust の道具の component は mise の宣言に持たせ、CI の step に足さない](./decisions/devtools.md#rust-の道具の-component-は-mise-の宣言に持たせci-の-step-に足さない)）。
@@ -159,7 +160,8 @@ doctor はこのリポジトリでも、ハーネスのリポジトリの形と�
 
 `cargo build` の実行ファイルは `target/debug/harness`（CLI の名前は harness。→ [docs/decisions/architecture.md / CLI の名前は harness にする（package 名・conf.d の名前は agents-harness のまま）](./decisions/architecture.md#cli-の名前は-harness-にするpackage-名confd-の名前は-agents-harness-のまま)）。判定表は `crates/agents-harness/tests/` にあり、
 build した実行ファイルを起動して出力・終了コード・clone の変化で見る。共通の部品（閉じた mise と派生の clone の組み方）は
-`crates/agents-harness/tests/common/mod.rs` にある。判定表が build した実行ファイルを置くときは、common の
+`crates/agents-harness/tests/common/mod.rs` にある。閉じた mise は `MISE_*_DIR` と `MISE_OFFLINE=1` で組み、実行ファイルを installs の下の
+github-vaduz-agents-harness の、tag の名前（頭の v を外した名前）のディレクトリの直下の harness に置く。判定表が build した実行ファイルを置くときは、common の
 `built::link_built`（ハードリンク。`ClosedMise::install` が使う）で置き、置いたファイルは書き込みのために開かず、時刻と権限も変えない。ほかの実行ファイルを置くときは、自分のプロセスで書かずに common の
 `copy_exec` か `write_exec`（単体テストでは `process::test_exec`）で子プロセスに書かせる（理由の全文は `copy_exec` のコメント。→ [docs/decisions/devtools.md / 判定表が置く実行ファイルは子プロセスに書かせる](./decisions/devtools.md#判定表が置く実行ファイルは子プロセスに書かせる)）。
 `check --harness` の rust の lane は、workspace の全部のテストを 1 つの工程で回し、テストの実行ファイルを 8 個ずつ同時に起動する

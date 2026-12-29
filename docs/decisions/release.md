@@ -131,6 +131,15 @@
 - 追補（zig の linker の警告）: cargo-zigbuild の build は、zig の linker の `warning: linker stderr: ignoring deprecated linker optimization setting '1'` を cargo の警告として出す。
   zig 0.15.2・cargo-zigbuild 0.23.4・rust 1.98.1 で、2026-10-01 に測った。build は終了コード 0 で終わる。
 - 出どころ: 2026-10-01。Organizer が案を承認し、Worker が実施した。
+- 追記（2026-12-29。docs/package.md から移した実測と条件）:
+  - release-assets の資産の再現性（2026-10-01、このマシンの WSL2。GNU tar 1.35・gzip 1.12・zig 0.15.2・
+    cargo-zigbuild 0.23.4・rust 1.98.1）。この clone を写した一時の clone で `release-assets v1.0.0-rc.1 --no-tag` を 2 回回し、
+    2 回目の前に 2 つの target の build の置き場を消した（build し直し）。2 つの tar.gz の sha256 は 2 回とも同じだった。build は
+    1 つ 54〜60 秒、全体で 1 分 49 秒。tar.gz は x86_64 が 2.2MB（中の harness は 5.2MB）、aarch64 が 2.0MB（4.4MB）。GNU tar で
+    読むと、どちらも直下に harness の 1 本・-rwxr-xr-x・0/0・時刻が commit の時刻で、展開した x86_64 の harness は `--version` に
+    答えた。先立って、別々の target の置き場で x86_64 の実行ファイルを 2 回 build しても sha256 は同じだった。
+- 追記（2026-12-29。docs/package.md から移した事実）: ustar は Rust で書き、`gzip -n -9` で圧縮する（Rust の依存を足さず、GNU tar に
+  依存しない）。
 
 # Release の資産は tag の push で GitHub Actions が build して draft の Release に付ける
 
@@ -504,7 +513,7 @@
   prerelease のバージョンで通すには、「prerelease は固定に使えない」決定を試験の中で外すか、試験が使うバージョンを build のバージョンから切り離す必要がある。
   前者は決定を変え、後者は「この build のバージョンで init が通る」ことの確認を弱める。prerelease のバージョンを `main` に置く形も、`Cargo.toml` が prerelease のまま
   `main` に残る間、`check-derived` を含む試験が通らず、ほかの Worker の commit を止める。試験用の Release は、v2.51.0 の公開の前に Linux の資産の選び方を確かめた形
-  （docs/package.md の実測 R-5 と同じ）で実際に通った。rc の tag は、バージョンの commit と tag を作る点で公開と同じだけ元に戻しにくいが、
+  （[ハーネスは Rust の実行ファイルで、配布は mise の github backend にする](./architecture.md#ハーネスは-rust-の実行ファイルで配布は-mise-の-github-backend-にする)の実測と同じ）で実際に通った。rc の tag は、バージョンの commit と tag を作る点で公開と同じだけ元に戻しにくいが、
   試験用の Release は、`gh release delete --cleanup-tag` で Release と tag を消せる。
 - 限界: 試験用の Release の build は、確かめる commit のバージョン（今の版）で、公開するバージョンの数字を持たない。公開するバージョンの数字（`release-check` の照合と、バージョンの commit）は、公開のときに初めて通る。
   prerelease のバージョンは固定に使えないので、固定を前のバージョンから書き換えて上げる経路は、公開の前に動かせない。公開の直後、派生リポジトリへ知らせる前に scratch の clone で 1 回たどる。

@@ -1,11 +1,11 @@
-# The harness's workspace (→ docs/package.md#rust-の実行ファイルの形, docs/decisions/architecture.md#同梱は追跡ファイルだけを-buildrs-で写す).
+# The harness's workspace (→ docs/architecture.md#ソースと同梱データのディレクトリ, docs/decisions/architecture.md#同梱は追跡ファイルだけを-buildrs-で写す).
 #
 # The binary crate is in crates/agents-harness/. The delivered data is in src/agents_harness/, and build.rs bundles it into the binary
 [workspace]
 members = ["crates/agents-harness"]
 resolver = "3"
 
-# Release assets are made small with strip and lto (measured R-2: 1.7-2.1MB).
+# Release assets are made small with strip and lto (measured 1.7-2.1MB: docs/decisions/architecture.md#ハーネスは-rust-の実行ファイルで配布は-mise-の-github-backend-にする).
 [profile.release]
 strip = true
 lto = true

@@ -583,7 +583,6 @@ count_units = ["つ", "本", "種", "系統", "群"]
 "GITHUB_ACTIONS" = "GitHub Actions が設定する環境変数。CI の中かの判定が見る名前として src/agents_harness/docs/checks.md が挙げる"
 "ENOTDIR" = "POSIX の errno。symlink 越しの書き込みを拒む形の説明に出る"
 "delete_branch_on_merge" = "GitHub のリポジトリの設定の名前（`gh api repos/{owner}/{repo}` が返す欄）。PR の形で、merge の後に remote の branch が消えるかを読む欄として、Organizer の役割文が挙げる。このリポジトリのソースには無い"
-"AGENTS_HARNESS_READ_KEY" = "輸出元のリポジトリの Actions の secret の名前（ユーザが決めた）。docs/package.md の CI の経緯に出る"
 # In a repository that removed the Node tools, the next 2 disappear together with `src/agents_harness/code/exportGraph/conventions.ts`,
 # which holds them. In the template they exist, so they passed as before, but they passed because "another product's
 # convention names happen to be written in a bundled source", not because they are this repository's API.

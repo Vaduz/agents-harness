@@ -79,10 +79,14 @@
 
 ## ハーネスの構造
 
-サブコマンドが共通して守る規則
+package の名前・ソースの置き場・TypeScript のチェッカー・サブコマンドと入出力の規則
 （→ [docs/architecture.md](./docs/architecture.md#ハーネスの構造)）。
 
+- [package の構成と名前](./docs/architecture.md#package-の構成と名前)
+- [ソースと同梱データのディレクトリ](./docs/architecture.md#ソースと同梱データのディレクトリ)
+- [TypeScript のチェッカー](./docs/architecture.md#typescript-のチェッカー)
 - [サブコマンドの規則](./docs/architecture.md#サブコマンドの規則)
+- [入出力の規則](./docs/architecture.md#入出力の規則)
 
 ## 派生リポジトリへの配布
 
@@ -187,7 +191,7 @@
 
 ## package 化した後の形
 
-ハーネスを Rust の実行ファイル（harness）として配り、mise で固定したバージョンを起動する形の設計と、その決定の理由
+ハーネスを package として配る形の設計のうち、この文書に残る節と、その決定の理由
 （→ [docs/package.md](./docs/package.md#package-化した後のハーネスの形)）。
 
 - [package と CLI の名前](./docs/package.md#package-と-cli-の名前)
@@ -195,7 +199,6 @@
 - [src/ の中の割り当て](./docs/package.md#src-の中の割り当て)
 - [役目を終えるものと形を変えるもの](./docs/package.md#役目を終えるものと形を変えるもの)
 - [このリポジトリ自身の決定の置き場](./docs/package.md#このリポジトリ自身の決定の置き場)
-- [Rust の実行ファイルの形](./docs/package.md#rust-の実行ファイルの形)
 
 ## watch と sessions の設計
 

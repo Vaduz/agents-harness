@@ -1,4 +1,4 @@
-//! Hidden subcommands for development (not shown in the `--help` table. -> docs/package.md#rust-の実行ファイルの形).
+//! Hidden subcommands for development (not shown in the `--help` table. -> docs/architecture.md#サブコマンドの規則).
 //!
 //! Prints the answers of the library parts (config, pin, delivery, githooks, languages) as JSON (keys sorted, indent 2). Both the read-only
 //! forms and the writing forms (`__pin install`, `__githooks write`, `__languages install`, etc.) are run by the integration tests
