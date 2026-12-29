@@ -448,7 +448,7 @@ Claude Code の auto mode の分類器は、セッションが tmux で自分を
 
 - restart を含む agents-harness のサブコマンドを許可する規則は、sync が `.claude/settings.json` の `permissions.allow` に追加する。
 - 一度追加した規則は、後のバージョンで削除できない。改名前の名前の規則だけは、sync が名前を指定して削除する。
-- 許可するサブコマンドの一覧の定義は、agents-harness の `src/agents_harness/wiring/claude-settings.json` にある。
+- 許可するサブコマンドの一覧の定義は、ハーネスに同梱した `src/agents_harness/wiring/claude-settings.json` にある。
 - `harness workers` の規則は、サブコマンド全体で 1 つ（`harness workers:*`）である。理由は agents-harness の docs/decisions/restart.md の「Worker の数は設定の最小と最大の範囲で harness workers が足し引きする」にある。
 - リポジトリの設定が指定するコマンドやコードを実行するサブコマンド（check・guard-cases）は、一覧に含めない。エージェントが設定に任意のコマンドを書いて、確認なしに実行できるためである。git の操作の許可も含めない。
 - 規則はコマンドの文字列の前方一致なので、`harness restart --resume` か、bootstrap をパスで指定する形で実行する。バージョンアップの後は後者にする。
