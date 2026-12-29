@@ -60,7 +60,7 @@ a rebase is stopped by the check of `harness docs`.
 The ADR directory is `[docs] adr_dir` in the config (default `docs/adr/`). `--dir` overrides the config.'''
 
 [check.help]
-source = "5bfb99c3feac"
+source = "cdeb5ce75b7c"
 text = '''
 Runs the commands (steps) written in the settings file before a commit, and ends with exit code 1 if any of them fails.
 
@@ -80,7 +80,7 @@ Modes (pre-commit if none is given):
     hook         used by the git hook: pre-commit in a repository that uses the harness, --harness in the harness repository
 
 Options:
-    --harness    run the checks of the harness itself (only in the harness repository)
+    --harness    run the checks of the harness itself (only in the harness repository); like pre-commit, runs fewer steps when only .md and .txt files are being committed
     --plan       run nothing, and print the lanes and steps that would run
     --json       print the results to standard output as JSON; the progress lines go to standard error
     -q, --quiet  print no progress, only the results and the output of the failed steps at the end
@@ -180,7 +180,7 @@ transitively in the local node_modules, and breaks the moment the dependencies o
 The decision logic is in phantomDeps.ts (covered by unit tests). This file does only I/O.'''
 
 [docs.help]
-source = "9bd393d87cfa"
+source = "25599860d9c9"
 text = '''
 Checks that the paths, links and headings referred to in documents exist, prints the problems, and ends with exit code 1 if there are any.
 
@@ -194,7 +194,7 @@ What it checks in documents:
 - A link to a .md file names a heading with `#` ([docs] require_anchor, true by default).
 - A link text of the form `name / heading` names the target file and heading. The name can be the H1, the path from the root, the file name, a skill name, or `ADR NNNN`.
 - A name mentioned as "`<name>` in <file>" is defined in that file (Rust files only).
-- In a Node repository, the <name> of `bun run <name>` and the like is in the scripts of package.json.
+- In a Node.js repository, the <name> of `bun run <name>` and the like is in the scripts of package.json.
 
 Without file arguments it also checks:
 - A `<document>#<heading>` reference written in code exists. In comments of code and settings files, paths in backquotes, .md names and mentioned names exist too. A comment that refers to a document includes a heading, except when it only names the table of contents ([docs] index) or the root README.md. The code checked is set by [docs] code_extensions.
@@ -206,7 +206,7 @@ What it does not check:
 - The inside of code blocks, and links inside inline code.
 - Paths that [docs.path_placeholders] lists with a reason as not needing to exist. For script names, [docs.script_placeholders].
 - The files in [docs.exempt] and [docs.exempt_dirs]. They are also left out of the comment and ADR checks.
-- References into directories that this repository does not have (tools of a language, seeds it does not use, the old layout). Their number is in the last line.
+- References into directories that this repository does not have (tools of a language, seeds it does not use, the old layout). Their number is in the summary line, which comes first.
 - The inside of files delivered by the harness (as targets of references, they count as existing).
 
 With [docs] enabled = false, nothing is checked.
