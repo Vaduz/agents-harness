@@ -22,8 +22,7 @@
 - 読み手は、セクション全体の値を 1 本の channel で画面のループに送る。
 - 読み手がするのは読み取りだけである。読み取りに必要なプログラムは起動する。`ps`、`ss -x`、`codex app-server`、`git fetch` などが当たる。
 - 読み手は、メッセージの送信、CLI の更新、merge、install、サーバの起動と再起動をしない。
-- 読み手は、HOME に書かない。clone の中に書くものは [読み手が clone の中に書くもの](#読み手が-clone-の中に書くもの) にある。
-- 読み手がキャッシュを書くのは `--once` でないときだけで、書くのは自分のキャッシュのファイルだけである。
+- 読み手が書くものは [書き込みと --once](#書き込みと---once) にある。
 - 画面のループは 1 つの thread で、`--sample` 秒ごとに回る。読み手の値を受け取って画面を描き、操作する処理を呼ぶ
   （`crates/agents-harness/src/watch/cli/run/live.rs` と `crates/agents-harness/src/watch/cli/run/screen_loop.rs`）。
 - キーボードは別の thread で読む。
@@ -31,13 +30,19 @@
 - `--once` は、同じ読み手を 1 回ずつ順に実行して結果を出力し、操作する処理を呼ばない
   （`crates/agents-harness/src/watch/cli/run/once.rs`）。
 
-## 読み手が clone の中に書くもの
+## 書き込みと --once
 
-clone のグループの読み手は、`[watch] log_dir` の中に次の 3 つを書く。ほかに、`git fetch` が remote-tracking の ref を更新する。
+`--once` は、送信、更新、merge、install、サーバの起動と再起動をしない。キャッシュと状態ファイルも書かず、ワーキングツリーと HOME を
+変えない。ただし、次の 2 つは `--once` でもする。
 
-- サーバのビルド元の commit を持つ `servers/<id>.built` を書く。`--once` と `--dry-run` では書かない。
-- アクセスログをどこまで読んだかを持つ状態ファイルを書く。`--once` では書かない。
-- `detached` のサーバの pid ファイルが起動したプロセスを指していなければ、削除する。`--once` でも削除する。
+- `detached` のサーバの pid ファイルが起動したプロセスを指していなければ、削除する。
+- `pull = true` の clone では `git fetch` を実行し、remote-tracking の ref が更新される。
+
+`--once` でない実行では、読み手は次の 3 つも書くことがある。読み手は HOME に書かない。
+
+- 自分のキャッシュのファイル。
+- `[watch] log_dir` の `servers/<id>.built`。サーバのビルド元の commit を持つ。`--dry-run` でも書かない。
+- `[watch] log_dir` のアクセスログの状態ファイル。どこまで読んだかを持つ。
 
 ## 操作する処理の順
 
@@ -52,7 +57,8 @@ clone のグループの読み手は、`[watch] log_dir` の中に次の 3 つ�
 7. ディスクの空きの通知
 8. 集計用のイベントの記録
 
-1 から 4 の処理と、画面で実行した操作は、同時に 1 つだけ実行する。ほかが実行中のときは、後の回で実行する。
+1 から 4 の処理と、画面で実行した操作は、同時に 1 つだけ実行する。ほかが実行中のときは、後の回で実行する。5 から 7 の処理も、これらが
+実行中のときは後の回で実行し、6 は 5 の、7 は 5 と 6 の終了も待つ。
 
 ## 変更する場所
 
@@ -165,7 +171,7 @@ git の操作に衝突する。
 - サーバとコマンドは、clone の mise の設定が決める環境で起動する（`crates/agents-harness/src/mise_env.rs`。→
   [docs/decisions/architecture.md / watch が起動するサーバとコマンドは、いま clone の設定から mise が解決する環境で起動し、解決できなかったこととバージョンの差はイベントログに出す](./decisions/architecture.md#watch-が起動するサーバとコマンドはいま-clone-の設定から-mise-が解決する環境で起動し解決できなかったこととバージョンの差はイベントログに出す)）。
 - `detached` のサーバの pid ファイルは、指すプロセスが起動したプロセスでなくなっていれば、状態を読むときに削除する
-  （`crates/agents-harness/src/watch/io/detached_server.rs`。→ [読み手が clone の中に書くもの](#読み手が-clone-の中に書くもの)）。
+  （`crates/agents-harness/src/watch/io/detached_server.rs`。→ [書き込みと --once](#書き込みと---once)）。
 
 # セッションの読み取り
 
@@ -403,18 +409,17 @@ module の循環は、共有する部分をどの module にも依存しない m
 
 ## 上限を実装している場所
 
-- `git fetch` — `crates/agents-harness/src/watch/cli/tree/tick.rs`。
-- usage の endpoint — `crates/agents-harness/src/watch/io/quota/cards.rs`。
-- ステータスページと GitHub の Release — `crates/agents-harness/src/watch/cli/machine.rs`。
-- CLI の更新 — `crates/agents-harness/src/watch/cli/auto_update.rs`。
-- ウィンドウを開ける送信 — `crates/agents-harness/src/watch/cli/quota_session/`。
-
-## --once が変えるもの
-
-`--once` は、送信、更新、merge、install、再起動をしない。`--once` はワーキングツリーと HOME に書かない。例外は次の 2 つである。
-
-- `pull = true` の clone では `git fetch` を実行し、remote-tracking の ref が更新される。
-- `detached` のサーバの pid ファイルが起動したプロセスを指していなければ、削除する。
+- `git fetch` — 間隔は `--interval` で指定する。次に実行する時刻は `crates/agents-harness/src/watch/cli/tree/observer.rs` が決め、
+  `crates/agents-harness/src/watch/cli/tree/tick.rs` が実行する。
+- usage の取得 — 値は `crates/agents-harness/src/watch/core/quota/cache.rs` にあり、
+  `crates/agents-harness/src/watch/io/quota/cards.rs` が適用する。
+- ステータスページ — `crates/agents-harness/src/watch/io/service_status.rs` の `TTL_MS`。
+- GitHub の Release — `crates/agents-harness/src/watch/io/tool_versions/mod.rs` の `TTL_MS`。
+- CLI の更新 — 繰り返さない条件は `crates/agents-harness/src/watch/core/tools.rs` にあり、
+  `crates/agents-harness/src/watch/cli/auto_update.rs` が実行する。
+- ウィンドウを開ける送信 — 再試行の値は `crates/agents-harness/src/watch/core/quota/session.rs`、指定した時刻の判定は
+  `crates/agents-harness/src/watch/core/quota/schedule.rs` にあり、`crates/agents-harness/src/watch/cli/quota_session/` が送る。
+- `--once` が送らないものは [書き込みと --once](#書き込みと---once) にある。
 
 ## token
 
