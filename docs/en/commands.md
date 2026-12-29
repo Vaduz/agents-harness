@@ -256,6 +256,12 @@ What happens to each file:
 - An older version that was not edited, or the settings file as init placed it: overwritten with the bundled version.
 - An edited file: if the version taken in before is the bundled one, nothing happens. If it is older, a three-way merge is made and written when it has no conflict.
   The base of the merge (the content it starts from) comes from the record of applying, or from the git history of this repository and the bundled past versions.
+- The two settings files (.config/agent-harness.toml and .config/agent-harness-cases.toml): when the three-way merge conflicts, they are merged
+  once more, heading by heading and key by key. A value this repository wrote does not conflict with a change of the template to the comment of
+  its key. A conflict stays when the template changed the default or the name of a key with a written value, when both changed the same comment,
+  when the table or the order of added lines cannot be decided, and when the form of the file cannot be read.
+- For a merged file and a --resolved file, the content of the bundled version is also written to a git object, to be the base for the next version
+  (not in a SHA-256 clone).
 - No base, a conflict, a merge result that cannot be read as TOML, or an edited version in another language: the file is not changed and its unit is an error
   (the other files of the unit are applied). Files to look at (for a conflict, the merge result with markers) are written to tmp/<date>-harness-seed-merge/
   (the output of the previous run is removed).

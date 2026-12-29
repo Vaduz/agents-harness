@@ -529,7 +529,9 @@ git の pre-commit は `check hook` を実行する。`.agents/harness/harness-p
 - 適用する言語は、対象の clone の設定の `[language] repository` で決まる。訳の無い seed は原文を適用する（→
   [docs/decisions/template.md / テンプレートの seed は言語ごとに持ち、当てる言語は対象の clone の設定で決める](./decisions/template.md#テンプレートの-seed-は言語ごとに持ち当てる言語は対象の-clone-の設定で決める)）。
 - 手を入れていない古い seed は、今のバージョンで上書きする。
-- 手を入れた seed は 3 方向マージする。マージできなければ、書かずにエラーにする。
+- 手を入れた seed は 3 方向マージする。マージできなければ、書かずにエラーにする。設定の 2 ファイルは、衝突したら見出しとキーごとの
+  マージを試す（→
+  [docs/decisions/template.md / 設定ファイルの衝突は見出しとキーごとのマージで解く](./decisions/template.md#設定ファイルの衝突は見出しとキーごとのマージで解く)）。
 - 断った単位と、適用した後に派生リポジトリが消したファイルは、置き直さない。
 - Node の lint と整形の設定の単位と、function-extraction の skill の単位は、条件 node を持つ。package.json の無い clone には
   置かず、後で package.json を置いて適用すると置く。
