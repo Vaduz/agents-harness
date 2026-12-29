@@ -93,7 +93,7 @@ package の名前・ソースの置き場・TypeScript のチェッカー・サ�
 ## 派生リポジトリへの配布
 
 派生リポジトリがハーネスを受け取り、固定したバージョンを起動し、バージョンアップする仕組み。ハーネスを起動できないときの
-ふるまいは、bootstrap の分が「bootstrap」に、hook（guard を含む）の分が「フックの設定」にある
+ふるまいは、bootstrap の分が「bootstrap」に、hook（guard を含む）の分が「フックの設定」にある。派生リポジトリの CI がハーネスを入れる方法は「配布の方式」にある
 （→ [docs/distribution.md](./docs/distribution.md#派生リポジトリへの配布)）。
 
 - [配布の方式](./docs/distribution.md#配布の方式)

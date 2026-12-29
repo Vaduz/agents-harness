@@ -784,7 +784,7 @@ docs — 文書内のパス・リンク・見出しが実在するかをチェ�
 ファイルを指定しないときは、次も確認する:
 - コードに書いた `<文書>#<見出し>` の参照先が存在する。コードと設定ファイルのコメントでは、バッククォートのパス、.md の名前、指した名前も存在する。コメントで文書を指すときは見出しも書く（目次 [docs] index とルートの README.md を指すだけなら不要）。コードの対象は [docs] code_extensions。
 - コメントの `ADR NNNN` がこのリポジトリに無ければ、`<リポジトリ名> の ADR NNNN` と書いてある（[docs] require_adr_qualifier、既定は true）。
-- [docs] roots（既定は docs）の直下の .md の見出しが、すべて目次（[docs] index、既定は AGENTS.md）からリンクされている（[docs] require_index_coverage、既定は true）。
+- [docs] roots（既定は docs）の直下の .md の、[docs] index_heading_depth の深さ（既定は 2）までの見出しが、すべて目次（[docs] index、既定は AGENTS.md）からリンクされている（[docs] require_index_coverage、既定は true）。
 - ADR（[docs] adr_dir、既定は docs/adr）について、ステータスと一覧が一致し、参照元からの逆リンクがあり、番号が重複していない。重複は `harness adr-next <slug>` で番号を取り直して直す。
 
 チェックしないもの:
