@@ -295,10 +295,7 @@ session・window・pane のどこでも展開され、打った場所に依存�
     `harness restart --status` で、同じ判定をいつでも出す（名乗れれば 0、名乗れなければ理由を出して 1）。コンパクションで
     知らせが会話から落ちた後や、SessionStart の知らせが無い Codex のセッションでは、`--status` が唯一の経路。
     [確認なしで実行できるサブコマンド](#確認なしで実行できるサブコマンド)の許可の規則（`restart:*`）で確認なしに通る。
-- 再起動した Worker の再起動を、通知を待って確認する。notify_when_idle の予約は古いプロセスに付くので、
-  新しいプロセスの起動は知らせてこない（別のリポジトリの実測で、バージョンアップの確認が約 54 分遅れた）。
-  ListAgents の起動時刻を自分で見に行く。`harness watch` が遅れたセッションを idle のときに再起動する場合
-  （`[watch] sessions_auto_restart`）も同じで、予約は届かなくなる。
+- notify_when_idle の予約は古いプロセスに付き、新しいプロセスの起動を知らせないので、再起動した Worker は、ListAgents の起動時刻を自分で見に行って確認する。`harness watch` が遅れたセッションを再起動した場合（`[watch] sessions_auto_restart`）も同じ。
 
 # Organizer による Worker の再起動
 

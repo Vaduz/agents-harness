@@ -310,11 +310,7 @@ variables are expanded in any of session, window, and pane, and do not depend on
     the notice has dropped out of the conversation through compaction, or in a Codex session, which has no
     SessionStart notice, `--status` is the only path.
     It passes without confirmation under the permission rule (`restart:*`) of [Subcommands that run without a confirmation](#subcommands-that-run-without-a-confirmation).
-- Waiting for a notification to confirm that a restarted Worker came back. A notify_when_idle subscription is
-  attached to the old process, so the start of the new process is not notified (in a measurement in another
-  repository, the confirmation of an upgrade was delayed by about 54 minutes).
-  Check the start time in ListAgents yourself. The same holds when `harness watch` restarts a session that is behind
-  while it is idle (`[watch] sessions_auto_restart`): the subscription no longer arrives.
+- A notify_when_idle subscription is attached to the old process and does not notify the start of the new one, so confirm a restarted Worker by checking the start time in ListAgents yourself. The same holds when `harness watch` restarts a session that is behind (`[watch] sessions_auto_restart`).
 
 # Restarting a Worker from the Organizer
 

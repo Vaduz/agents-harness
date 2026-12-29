@@ -174,6 +174,7 @@ Worker の担当（どの clone がどの Issue を持ち、今どの段階か�
   - PR を読む: Worker と Organizer は `gh pr view` で、`report`・`accept`・`reject` は `gh api` で読む。止められたら、その動詞が理由を言って止まる。
   - コードは許可の規則に依存しない。許可の規則と置き場（各 clone の `.claude/settings.local.json`・`[launch]` の flags の `--allowedTools`・配線の `permissions.allow` のどれか）は、ユーザの決定で、この変更は規則をどこにも足さない。
 - 却下した案:
+  - worktree で分ける形: worktree は `.git` と ref を共有し、1 つの branch を 2 か所で checkout できないので、push の形で全員が既定のブランチで作業する形と合わない。担当の記録・止める側の判定・`tmp/` と `log/` は clone を単位にしている。
   - approve に頼る流れ: 同じ gh のログインで自分の PR を approve できる見込みが無い（測っていない）。担当の状態は `harness tasks` の記録に持つ。
   - `gh pr merge` や `gh pr review` を下位コマンドに包む案: コマンドが分類器とユーザから見えなくなり、拒否を迂回することになる。ハーネスは GitHub を読むだけにし、書き込みは役割が見える形で打つ。
   - 既定のブランチへの追従を rebase と force push で行う案: force push の規則は変えない（変えるにはユーザの決定が要る）。merge なら普通の push で済み、squash が merge commit を落とす。

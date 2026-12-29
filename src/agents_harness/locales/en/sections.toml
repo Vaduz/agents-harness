@@ -388,8 +388,8 @@ en_hash = "21271e4998a2"
 file = "src/agents_harness/docs/multi-agent.md"
 ja = "clone-ごとに-1-エージェント"
 en = "one-agent-per-clone"
-ja_hash = "1e4187f08c2b"
-en_hash = "94556059268e"
+ja_hash = "1c6193f6e82f"
+en_hash = "c3386bfec7a8"
 
 [[section]]
 file = "src/agents_harness/docs/multi-agent.md"
@@ -409,15 +409,15 @@ en_hash = "a214ab97078e"
 file = "src/agents_harness/docs/multi-agent.md"
 ja = "pr-の形"
 en = "the-pr-flow"
-ja_hash = "34268868ae63"
-en_hash = "360ad85c6b12"
+ja_hash = "cedceb869538"
+en_hash = "279e81992fcc"
 
 [[section]]
 file = "src/agents_harness/docs/multi-agent.md"
 ja = "push-の形"
 en = "the-push-flow"
-ja_hash = "87e27bf5792e"
-en_hash = "9ec76f477bb3"
+ja_hash = "2d1b3cb23cad"
+en_hash = "852feb09b113"
 
 [[section]]
 file = "src/agents_harness/docs/multi-agent.md"
@@ -430,36 +430,36 @@ en_hash = "ad09a3384a5a"
 file = "src/agents_harness/docs/multi-agent.md"
 ja = "割り当てと報告"
 en = "assignment-and-reports"
-ja_hash = "fb537d24aaa5"
-en_hash = "8fe7db3f6911"
+ja_hash = "29241f1a1027"
+en_hash = "c47b1f64c302"
 
 [[section]]
 file = "src/agents_harness/docs/multi-agent.md"
 ja = "レビューと受け入れ"
 en = "review-and-acceptance"
-ja_hash = "dcb1d79fedc7"
-en_hash = "c644503968dc"
+ja_hash = "3b800a113504"
+en_hash = "50e2720d56d6"
 
 [[section]]
 file = "src/agents_harness/docs/multi-agent.md"
 ja = "worker-ができない操作"
 en = "operations-a-worker-cannot-run"
-ja_hash = "0e0a3e3c6fec"
-en_hash = "6cc45a616f94"
+ja_hash = "38ed97a93f28"
+en_hash = "9e9314d4889f"
 
 [[section]]
 file = "src/agents_harness/docs/multi-agent.md"
 ja = "ユーザに確認する判断"
 en = "decisions-to-confirm-with-the-user"
-ja_hash = "77b1f8e097c0"
-en_hash = "fba36cb4dd44"
+ja_hash = "0a366f6923c9"
+en_hash = "ff0e1244b93e"
 
 [[section]]
 file = "src/agents_harness/docs/multi-agent.md"
 ja = "共有資源の持ち主"
 en = "owners-of-shared-resources"
-ja_hash = "d1505c2b0167"
-en_hash = "9539b360eda3"
+ja_hash = "2d0f58e82537"
+en_hash = "d2a712943427"
 
 [[section]]
 file = "src/agents_harness/docs/multi-agent.md"
@@ -472,22 +472,22 @@ en_hash = "57ee58a82223"
 file = "src/agents_harness/docs/multi-agent.md"
 ja = "メッセージの内容と宛先"
 en = "content-and-recipients"
-ja_hash = "5a3a17468a69"
-en_hash = "55dbd9d18b45"
+ja_hash = "07b47aa50ceb"
+en_hash = "2c6a20ebef5f"
 
 [[section]]
 file = "src/agents_harness/docs/multi-agent.md"
 ja = "返事と外部の状態を待つ"
 en = "waiting-for-replies-and-outside-state"
-ja_hash = "64569c8c1237"
-en_hash = "1a36050ac7e2"
+ja_hash = "971cb552d2ed"
+en_hash = "9978a7fb3496"
 
 [[section]]
 file = "src/agents_harness/docs/multi-agent.md"
 ja = "codex-とのメッセージ"
 en = "messages-with-codex"
-ja_hash = "ebeb37cb4f1a"
-en_hash = "e0b2fe6cbc44"
+ja_hash = "23b813ce9479"
+en_hash = "d79d0a1fc6fc"
 
 [[section]]
 file = "src/agents_harness/docs/multi-agent.md"
@@ -1879,8 +1879,8 @@ en_hash = "e687c351c797"
 file = "src/agents_harness/docs/sessions.md"
 ja = "再起動したことの確認"
 en = "confirming-a-restart"
-ja_hash = "9b5a72fbaedd"
-en_hash = "77102a57ee48"
+ja_hash = "e0d1199fe930"
+en_hash = "f4ef99cf8165"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"
