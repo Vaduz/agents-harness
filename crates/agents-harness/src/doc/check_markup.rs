@@ -2,8 +2,12 @@
 //! src/agents_harness/docs/documentation.md#使ってよい記法は-6-つ).
 //!
 //! Three bodies of text are made for the decisions (a version with frontmatter flattened to blank lines, a version with
-//! only fences flattened, and a version with both fences and inline code flattened). The reason is in `description`
-//! (the description shown by `--help`).
+//! only fences flattened, and a version with both fences and inline code flattened), and mixing them up gives false
+//! findings. Frontmatter is flattened because a skill's `SKILL.md` must hold it between `---` lines, which are not
+//! horizontal rules. The rules about the head of a line read the version that keeps inline code: with it flattened,
+//! inline code at the head of a continuation line would turn into spaces and a `+` after it would look like a list
+//! marker. The rules about headings, tables and inline notation read the version without it, or `admin/app/**` would
+//! look like bold and `<web|admin>` like a table.
 //!
 //! This file holds the entry point, the list of rules, the finding (`Issue`), and the application of all the rules to a
 //! document. The rest is in the children, one per group of rules.
@@ -31,37 +35,31 @@ use crate::pytext;
 pub fn description() -> String {
     msg!(
         "markup.help",
-        "文書の記法を 6 つに絞る検査（→ {ref:src/agents_harness/docs/documentation.md#使ってよい記法は-6-つ}）。
+        "文書の Markdown の記法をチェックし、使えない記法があれば一覧を出して終了コード 1 で終わる。
 
-    harness markup            追跡済みの .md を全部見る
-    harness markup <doc>.md   指定したファイルだけ見る
-    harness markup --json     機械可読な形
+    harness markup              追跡している .md をすべてチェックする
+    harness markup <doc>.md...  指定したファイルをチェックする
+    harness markup --json       問題の一覧を JSON で出力する
 
-ハーネスの実行ファイルだけで動く（参照の実在の検査 `harness docs` と同じ理由
-→ {ref:src/agents_harness/docs/languages.md#言語ガード}）。
+使える記法:
+- 見出し（`#` / `##` / `###`）
+- リストと番号付きリスト
+- インラインコードとコードブロック
+- リンク
 
-使ってよいのは見出し（`#` / `##` / `###`）・list・numbered list・インラインコード・
-コードブロック・リンクの 6 つ。読み手はエージェントなので、表・ディレクトリツリーの AA・
-太字・アイコンはトークンを食うだけで効かない。
+表、ディレクトリツリーのアスキーアート、太字や斜体、アイコンなどは使えない。コードブロック、インラインコード、frontmatter の中はチェックしない。
 
-検査の対象は**追跡済みの .md 全部から `[docs.markup_exempt]` と `[docs.markup_exempt_dirs]` を
-引いたもの**。既定を「対象」にしてあるのは、新しい .md を足したときに登録し忘れて黙って
-検査から外れるのを防ぐため（参照の実在の検査の `[docs.exempt]` と同じ形）。
-`tmp/` は追跡していないので `git ls-files` の時点で入らない。
+対象と除外:
+- ファイルを指定しないときは、追跡している .md から、[docs.markup_exempt]・[docs.markup_exempt_dirs] に書いたファイルと、ハーネスが配ったファイルを除く。指定したファイルは除外しない。
+- 単位の記号のように内容の一部である記号は、[docs] markup_allow_symbols に追加する。許可されるのはその記号だけ。
+- [docs] enabled = false なら何もチェックしない。
 
-ファイル単位の除外は、そのファイルの記法の検査を全部落とす。単位のように内容である記号だけを
-通したいときは `[docs]` の `markup_allow_symbols` に足す。効くのは記号の規則だけで、
-同じファイルの他の規則は残る。
+終了コード:
+    0  問題が無い
+    1  問題がある
+    2  知らないフラグ
 
-判定を掛ける本文は 3 つ作り分ける。取り違えると誤検出する。
-
-1. frontmatter を空行へ潰す（行番号は保つ）。skill の `SKILL.md` は `---` で囲んだ
-   frontmatter を必須で持つので、区切りの `---` を水平線として落としてはいけない。
-2. フェンスだけを潰したバージョン（インラインコードは残す）→ 行頭の形の検査に使う。
-   インラインコードまで潰すと、折り返しの続き行の先頭にあるコードが空白に化けて
-   「行頭の `+`」＝ list の記号に見える。
-3. フェンスとインラインコードの両方を潰したバージョン → 見出し・表・行内の記法の検査に使う。
-   潰さないと `admin/app/**` が太字に、`<web|admin>` が表に見える。"
+詳しくは {ref:src/agents_harness/docs/documentation.md#使ってよい記法は-6-つ} を参照。"
     )
 }
 

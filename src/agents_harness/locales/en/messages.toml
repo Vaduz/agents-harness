@@ -3716,12 +3716,12 @@ source = "cd3eb5c892c1"
 text = "standard error"
 
 [check.no_steps]
-source = "cbd8e30a0047"
-text = "[git.pre_commit] steps is empty, so only the fixed steps were run. To check with your commands, add them to [git.pre_commit] steps in .config/agent-harness.toml"
+source = "0d877b02d619"
+text = "[git.pre_commit] steps is empty, so there is no step other than the fixed ones"
 
 [check.no_steps_docs_only]
-source = "c02736c663e3"
-text = "Only documents are being committed and no step has docs_only = true, so only the fixed steps were run"
+source = "4a2b9a28cce2"
+text = "Only documents are being committed and no step has docs_only = true, so there is no step other than the fixed ones"
 
 [check.harness_only]
 source = "ec1021cfd866"

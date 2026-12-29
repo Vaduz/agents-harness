@@ -96,10 +96,10 @@ pub fn description() -> String {
 
 実行するステップ:
 - .config/agent-harness.toml の [git.pre_commit] steps に書いたコマンドを、そのままシェルで実行する。言語やツールは問わない。
-- 同じレーン（lane）のステップは書いた順に 1 つずつ実行し、違うレーンは並行して実行する。1 つ失敗すると、そのレーンの残りは実行しない。
+- レーンは、設定の `lane` が同じステップのグループ。同じレーンのステップは書いた順に 1 つずつ実行し、違うレーンは並行して実行する。1 つ失敗すると、そのレーンの残りは実行しない。
 - ほかに、固定のステップを先に 2 つ実行する。steps が空でも実行する。
   - wiring-json: commit に入る .claude/settings.json と .agents/hooks.json が JSON として読めるかを確認する。
-  - key-check: 追加する行に API キーや秘密鍵の形をした値があれば、エラーにする。このときレーンは実行しない。[git.pre_commit] key_check = false で無効にできる（→ {ref:src/agents_harness/docs/checks.md#commit-前の検査は言語を知らない}）。
+  - key-check: 追加する行に API キーや秘密鍵の形をした値があれば、エラーにする。このときレーンは実行しない。[git.pre_commit] key_check = false で無効にできる。
 - [git.pre_commit] enabled = false なら、固定のステップも含めて何も実行しない。--harness には適用されない。
 
 モード（書かなければ pre-commit）:
@@ -110,8 +110,8 @@ pub fn description() -> String {
 オプション:
     --harness    ハーネス自身のチェックを実行する（ハーネスのリポジトリでだけ）
     --plan       何も実行せず、実行するレーンとステップを出力する
-    --json       結果を JSON で標準出力に出す。進行の行は標準エラー出力に出る
-    -q, --quiet  進行の行を出さず、最後に結果と、失敗したステップの出力だけを出す
+    --json       結果を JSON で標準出力に出す。進行状況は標準エラー出力に出る
+    -q, --quiet  進行状況を出さず、最後に結果と、失敗したステップの出力だけを出す
 
 出力:
 - ステップの開始（▶）と終了（✓ 成功、✗ 失敗、— 実行していない、と所要時間）を 1 行ずつ出し、最後に失敗したステップの出力を出す。
@@ -122,7 +122,9 @@ pub fn description() -> String {
 終了コード:
     0  失敗したステップが無い
     1  失敗したステップがある
-    2  引数の誤り（知らないフラグ、ハーネスのリポジトリ以外での --harness）"
+    2  引数の誤り（知らないフラグ、ハーネスのリポジトリ以外での --harness）
+
+詳しくは {ref:src/agents_harness/docs/checks.md#commit-前の検査は言語を知らない} を参照。"
     )
 }
 

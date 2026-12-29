@@ -184,7 +184,7 @@ fn plan_forms() {
     let repo = fixture(&scratch, "plan-empty", STEPS_EMPTY);
     assert_eq!(
         text(&run(&repo, &["--plan"]).stdout),
-        "[git.pre_commit] steps が空なので、固定のステップ以外は実行していない。コマンドでチェックするには、.config/agent-harness.toml の [git.pre_commit] steps に追加する\n"
+        "[git.pre_commit] steps が空なので、固定のステップ以外に実行するステップは無い\n"
     );
 }
 
@@ -194,8 +194,8 @@ fn plan_forms() {
 fn no_steps_after_narrowing_is_told_apart_from_empty_steps() {
     let scratch = Scratch::new("checks-narrowed");
     let narrowed =
-        "commit するのが文書だけで、docs_only = true のステップが無いので、固定のステップ以外は実行していない";
-    let empty = "[git.pre_commit] steps が空なので、固定のステップ以外は実行していない。コマンドでチェックするには、.config/agent-harness.toml の [git.pre_commit] steps に追加する";
+        "commit するのが文書だけで、docs_only = true のステップが無いので、固定のステップ以外に実行するステップは無い";
+    let empty = "[git.pre_commit] steps が空なので、固定のステップ以外に実行するステップは無い";
     let steps_all_heavy = "[git.pre_commit]\nenabled = true\nsteps = [\n  { id = \"a\", cmd = \"true\", lane = \"one\" },\n  { id = \"b\", cmd = \"true\", lane = \"two\" },\n  { id = \"c\", cmd = \"true\", lane = \"two\" },\n]\n";
     // Falls: steps is not empty, but none carries docs_only and only a document is staged.
     let repo = fixture(&scratch, "heavy", steps_all_heavy);

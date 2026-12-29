@@ -322,7 +322,7 @@ fn representative_help_follows_the_language() {
     );
     let check = help_body(&root, "check", &en);
     assert!(
-        check.contains("(→ .agents/harness/docs/checks.md#commit-前の検査は言語を知らない)"),
+        check.contains("For details, see .agents/harness/docs/checks.md#commit-前の検査は言語を知らない."),
         "{check}"
     );
     let sync = help_body(&root, "sync", &en);
@@ -463,8 +463,8 @@ fn tool_messages_follow_the_language() {
     assert_eq!(
         (en.1.as_str(), ja.1.as_str()),
         (
-            "[git.pre_commit] steps is empty, so only the fixed steps were run. To check with your commands, add them to [git.pre_commit] steps in .config/agent-harness.toml\n",
-            "[git.pre_commit] steps が空なので、固定のステップ以外は実行していない。コマンドでチェックするには、.config/agent-harness.toml の [git.pre_commit] steps に追加する\n"
+            "[git.pre_commit] steps is empty, so there is no step other than the fixed ones\n",
+            "[git.pre_commit] steps が空なので、固定のステップ以外に実行するステップは無い\n"
         )
     );
     let [en, ja] = both(&root, &["lint"]);

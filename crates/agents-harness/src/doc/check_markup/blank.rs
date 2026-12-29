@@ -1,6 +1,6 @@
 //! The bodies of text the decisions are applied to: frontmatter, code fences and inline code flattened out of the
 //! lines. The line numbers are kept, so a finding points at the line of the original. The reason there are three
-//! bodies is in `description` of the parent (the description shown by `--help`).
+//! bodies is in the comment at the head of the parent.
 
 use std::sync::LazyLock;
 
