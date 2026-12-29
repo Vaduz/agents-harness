@@ -1,36 +1,25 @@
-# .config/agent-harness-cases.py から agents-harness guard-cases --to-toml で書き出した。
-# 値は読み込んだ結果の文字どおり。設定（.config/agent-harness.toml の [guard]）から引いた値は ${guard.<キー>}
-# （配列の 1 要素は ${guard.<キー>[<番号>]}）に手で直す。文字どおりの ${ は $${ と書く。
-# 読み込みの間に設定を引いていない。
+# このリポジトリ固有の guard のテーブルテスト。このファイルはこのリポジトリが管理する（sync は上書きしない）。
 #
-# このリポジトリ固有の guard のケース。**このファイルはこのリポジトリのもの。**
+# harness guard-cases は、このファイルがあれば、下の 3 つの表の行だけを実行する。ハーネス共通の行は実行しない。
+# commit 前に実行するには、.config/agent-harness.toml の [git.pre_commit] steps に追加する。
 #
-# `harness guard-cases` が、在れば読み込んで、この 3 つの表だけを回す（ハーネスの共通の行は回さない）。
-# ハーネスの sync はこのファイルを上書きしない（届けるファイルに入っていない）。初回に写されるだけ。
-# commit 前に回すなら、`.config/agent-harness.toml` の `[git.pre_commit] steps` に並べる。
+# 表はどれも省略でき、省略した表は空と扱う。知らない表と行のキーは、エラーで止まる。
+# - [[config]]  Claude の場合。行のキーは expect（allow・ask・deny）と command。
+# - [[codex]]   Codex の場合（agent=codex）。キーは [[config]] と同じ。
+# - [[owner]]   clone が DB の持ち主かで結果が変わる規則。行のキーは expect、owner（true・false・"other"）、command、
+#               description と、省略できる config（その行の一時リポジトリの設定。省略すると最上位の owner_config）。
 #
-# 表は 3 つ。どれも無くてよく、無ければ空として扱う。知らない表と行のキーは「表の形が違う」で止まる
-# （綴りの誤りが既定へ黙って落ちないため）。
+# [[config]] と [[codex]] の行は、.config/agent-harness.toml の [guard] name が空でなく、行が 1 つ以上あるときだけ実行する。
+# どちらかが欠けていれば、固有の規則は確認していない（harness doctor の C07 が区別する）。
 #
-# - `[[config]]` — Claude の経路。行のキーは `expect`（allow・ask・deny）と `command`。`[guard]` の値に依存する
-#   規則を固定する。
-# - `[[codex]]` — 同じ形で、Codex の経路（`agent=codex`）。
-# - `[[owner]]` — DB の持ち主かどうかで分かれる規則。行のキーは `expect`・`owner`（true・false・"other"）・
-#   `command`・`description` と、省いてよい `config`（その行の仮リポジトリの設定。省けば最上位の `owner_config`）。
+# 値は設定から参照し、ここにコピーしない（→ .agents/harness/docs/documentation.md#設定値と一覧は文書に書き写さない）。
+# 文字列の中の ${guard.<キー>} と ${guard.<キー>[<番号>]} は、その clone の [guard] の値（既定値を含む）に置き換える。
+# 文字列はそのまま、配列は TOML の配列の形で入る。${ をそのまま書くには $${ と書く。
 #
-# `[[config]]` と `[[codex]]` が回るのは、`.config/agent-harness.toml` の `[guard] name` が空でなく、かつ
-# 1 行以上書いてあるときだけ。どちらか欠けたまま回したことにすると、固有の規則を確認済みと誤って報告する
-# （doctor の C07 がこの区別を読む）。
-#
-# **値は設定から引くこと。ここへ書き写さない**（→ .agents/harness/docs/documentation.md#設定値と一覧は文書に書き写さない）。
-# 文字列の中の `${guard.<キー>}` と `${guard.<キー>[<番号>]}` が、その clone の `[guard]` の値（既定値を含む）を引く。
-# 文字列はそのまま、配列は TOML の配列の書き方で埋まる。書き写すと、`.config/agent-harness.toml` とこのファイルの
-# 2 か所を直すことになる。
-#
-# 書き方の見本。使うときはコメントを外して自分の値にする。コマンドは実行されず、判定だけを見る。
+# 例。使うときはコメントの # を外して自分の値にする。コマンドは実行せず、guard の判定だけを確認する。
 #
 #     [[config]]
 #     expect = "ask"
 #     command = "mise exec -- npm run ${guard.irreversible_scripts[0]}"
 #
-# 壊れていると `harness guard-cases` が 1 で終わる。黙って 0 件で通す形は採らない。
+# ファイルが壊れていると、harness guard-cases は終了コード 1 で終わる。

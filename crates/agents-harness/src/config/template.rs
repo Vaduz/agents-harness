@@ -20,11 +20,13 @@ pub fn template_in(lang: crate::i18n::Lang) -> String {
     let header = crate::msg_in!(
         lang,
         "config.template_header",
-        "エージェント共有設定の固有値。hook と検査器はここだけを読む（init が既定値から書いた雛形）。\n\
+        "エージェント共有設定の、このリポジトリ固有の値。ハーネスが読む設定はこのファイルだけ。\n\
          \n\
-         全行がコメントで、各行はコードの既定値を見せる。コメントを外した行だけが効く。\n\
-         キーの意味の正本はコード（ハーネスの文書「設定」の節「キーと既定値」）。\n\
-         確認は harness doctor。"
+         値を書くには、キーの行と、その上の表の見出しの行（角括弧の行）の両方からコメントの # を外し、値を直す。\n\
+         コメントのままのキーの行は、コードの既定値を示すだけで、適用されない。\n\
+         ファイルが無いか壊れているときは、すべて既定値で動き、1 行で知らせる（操作は止めない）。\n\
+         知らないキーは harness doctor がエラーにする。書いた後は harness doctor で確認する。\n\
+         キーの詳しい説明は .agents/harness/docs/configuration.md にある。"
     );
     let mut lines: Vec<String> = header
         .lines()
@@ -134,10 +136,10 @@ mod tests {
         let ja = template_in(Lang::Ja);
         let en = template_in(Lang::En);
         assert!(ja.starts_with(
-            "# エージェント共有設定の固有値。hook と検査器はここだけを読む（init が既定値から書いた雛形）。\n#\n# 全行がコメントで、"
+            "# エージェント共有設定の、このリポジトリ固有の値。ハーネスが読む設定はこのファイルだけ。\n#\n# 値を書くには、"
         ));
         assert!(
-            en.starts_with("# Repository-specific values of the shared agent configuration."),
+            en.starts_with("# Values of the shared agent settings that are specific to this repository."),
             "{en}"
         );
         let body = |text: &str| text[text.find("\n# [").expect("section header")..].to_string();
@@ -167,6 +169,22 @@ mod tests {
                 );
             }
         }
+    }
+
+    // The template seeds open with the same note as the template init places, in each language. The failing example is a
+    // seed with the note of the other language.
+    #[test]
+    fn the_seeds_open_with_the_note_of_the_init_template() {
+        use crate::i18n::Lang;
+        let note = |lang| {
+            let text = template_in(lang);
+            text[..text.find("\n\n").expect("blank line after the note") + 2].to_string()
+        };
+        let ja = include_str!("../../../../src/agents_harness/template/.config/agent-harness.toml.seed");
+        let en = include_str!("../../../../src/agents_harness/locales/en/template/.config/agent-harness.toml.seed");
+        assert!(ja.starts_with(&note(Lang::Ja)), "{}", note(Lang::Ja));
+        assert!(en.starts_with(&note(Lang::En)), "{}", note(Lang::En));
+        assert!(!ja.starts_with(&note(Lang::En)));
     }
 
     // In the template that init places, only the `repository` line of [language] is active, and it writes that

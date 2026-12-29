@@ -330,9 +330,13 @@ mise exec -- cargo test --test bootstrap
 2. 設定のテンプレートの seed（`src/agents_harness/template/.config/agent-harness.toml.seed`。全行がコメント）。
 3. 英訳（`src/agents_harness/locales/en/`）。
 4. テンプレートは seed なので、[seed を直す](#seed-を直す)の手順でマニフェストを更新する。更新していないと `template-ledger --check` が commit を止める。
+5. このリポジトリの `.config/agent-harness.toml`。英語の seed のコメントを写し、このリポジトリの値についてのコメントは `# Here: ` で始める（→
+   [docs/decisions/config.md / このリポジトリの設定は英語の seed のコメントの写しを持ちテストで結ぶ](./decisions/config.md#このリポジトリの設定は英語の-seed-のコメントの写しを持ちテストで結ぶ)）。
+   seed のコメントを直したときも同じ。
 
 コードの既定値のキーは、日本語と英語の両方のテンプレートの seed に、そのキーの表のコメントの行（表のキーは節の見出し）を持つ。
-無いと、`rust` の lane のテスト（`crates/agents-harness/src/config/commented.rs`）が、言語とキーを示して commit を止める。このテストと点検の T09 は
+無いと、`rust` の lane のテスト（`crates/agents-harness/src/config/commented.rs`）が、言語とキーを示して commit を止める。このリポジトリの設定の
+コメントの違いと行の抜けは、`crates/agents-harness/src/config/repo_settings.rs` のテストが止める。このテストと点検の T09 は
 同じ読み取りの処理を使う。キーを意図してテンプレートに書かないときは、同じファイルの `LEFT_OUT` にキーと理由を書く。要らなくなった
 `LEFT_OUT` の行は、同じテストが止める。
 

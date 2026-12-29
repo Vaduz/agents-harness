@@ -267,11 +267,13 @@ blobs = [
   "55d961cf0843d9cc7bf455f64069fb067fd602a8",
 ]
 ".config/agent-harness-cases.toml" = [
+  "11280506c03c877cdfe6fcbd176a7f2123d862ee",
   "c977933829e61c1e607ee7ba9dba3c33fc473ce7",
   "3f9710151c5a7b23330450cb40d03d381b11db1b",
   "58259d82a2ef6724eeb0008d892ad294cf7d44c9",
 ]
 ".config/agent-harness.toml" = [
+  "a1cb55d3fa010cb5b968934531944a72d05ae42d",
   "b4d7eecb5ade29cb960aa480432dc308d6c7b42d",
   "178005bb693b0abd655c6bc1a1e5907bb93146d8",
   "45147300a9e81a5a4209bda83544938bf22984a8",
@@ -766,11 +768,13 @@ blobs = [
   "509009da2af99ce9ad29977ac37b08a4317b811a",
 ]
 ".config/agent-harness-cases.toml" = [
+  "a592fab3b94e937c6ea6fcc3ee3be9f74c919ad8",
   "24951c807c81b571be090cbf356d876d5120b9ed",
   "b1aeff0d5f1ac0a4f808de5096f7e0ef4e6453d0",
   "b7f79b8442f3e627c863282654cd651a3050b5bb",
 ]
 ".config/agent-harness.toml" = [
+  "0525ce4041d26745bc71d8d11d97fa95dd19dcfe",
   "f25956dd47e7a7f1b6ebb8d487c1b364331d51a9",
   "b7071949da316732957f65190ad71b1279d4c647",
   "82d361fdebb6f55fcc6770959570a197b9c8338a",
