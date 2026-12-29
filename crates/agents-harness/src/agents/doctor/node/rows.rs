@@ -63,7 +63,7 @@ pub(super) fn not_set_up_row(ident: &str, name: &str, script: &str, origin: Orig
         .evidence(evidence)
         .remediation(msg!(
             "doctor.node.checks_empty",
-            "[node] checks が空。{name} を回すなら、[node] checks に {name} を書くか、[node.commands] に {name} のコマンドを登録する",
+            "[node] checks が空。{name} を実行するには、[node] checks に {name} を書くか、[node.commands] に {name} のコマンドを書く",
             name = py_repr_str(name)
         ))
 }
@@ -75,7 +75,7 @@ pub(super) fn unlisted_row(ident: &str, name: &str, script: &str, origin: Origin
     extra.set("script", script);
     let why = msg!(
         "doctor.node.not_listed",
-        "[node] checks に {name} が無い（回さない設定）",
+        "[node] checks に {name} が無い（実行しない設定）",
         name = py_repr_str(name)
     );
     crate::agents::doctor::row::disabled(ident, &why, Some(extra), origin)
@@ -123,23 +123,27 @@ pub(super) fn listed_row(checker: &Checker, how: &How, outcome: Outcome, setup: 
         Outcome::NoScript => {
             reasons.set(
                 "invocation",
-                msg!("doctor.node.no_script_reason", "検査器が無いので回さない"),
+                msg!("doctor.node.no_script_reason", "チェッカーが無いので実行しない"),
             );
             draft.conds.put_exc(&MODULES_PRESENT, "", "script_missing", "");
             draft.conds.put_exc(&EXIT_ZERO, "", "no_script", "");
-            msg!("doctor.node.missing_script", "{script} が無い", script = checker.script)
+            msg!(
+                "doctor.node.missing_script",
+                "同梱のチェッカー {script} が無い。ハーネスのリポジトリでは git で元に戻し、派生リポジトリではハーネスの不具合として報告する",
+                script = checker.script
+            )
         }
         Outcome::NoModules => {
             draft.evidence.set("nodeModules", false);
             reasons.set(
                 "invocation",
-                msg!("doctor.node.no_modules_reason", "node_modules が無いので回さない"),
+                msg!("doctor.node.no_modules_reason", "node_modules が無いので実行しない"),
             );
             draft.conds.put_exc(&MODULES_PRESENT, "", "no_modules", "");
             draft.conds.put_exc(&EXIT_ZERO, "", "no_modules", "");
             msg!(
                 "doctor.node.no_modules",
-                "node_modules が無い。依存を入れる: {install}",
+                "node_modules が無い。依存パッケージをインストールする: {install}",
                 install = setup.install
             )
         }
@@ -151,7 +155,7 @@ pub(super) fn listed_row(checker: &Checker, how: &How, outcome: Outcome, setup: 
                 "invocation",
                 msg!(
                     "doctor.node.timed_out",
-                    "{command} が {seconds} 秒で終わらなかったので、動作は確認していない（doctor は {seconds} 秒より長い検査を待たない。doctor に確認させるなら、{seconds} 秒以内に終わる範囲へ絞ったコマンドを [node.commands] の {name} に登録する）",
+                    "{command} が {seconds} 秒以内に終了しなかったので、確認していない（doctor は {seconds} 秒より長いチェックを待たない。doctor に確認させるには、{seconds} 秒以内に終わる範囲に絞ったコマンドを [node.commands] の {name} に書く）",
                     command = shown,
                     seconds = RUN_TIMEOUT,
                     name = checker.name
@@ -194,7 +198,7 @@ fn ran_remediation(draft: &mut Draft, shown: &str, code: i32, output: &str) -> S
         draft.conds.put_exc(&EXIT_ZERO, "", "not_found", shown);
         msg!(
             "doctor.node.not_found",
-            "{command} が見つからないか、bun・typescript が無い（終了コード 127）。入れる・直す。出力の末尾: {tail}",
+            "{command} か、bun か typescript が見つからない（終了コード 127）。見つからないものをインストールするか、[node.commands] のコマンドを直す。出力の末尾: {tail}",
             command = shown,
             tail = brief
         )
@@ -202,7 +206,7 @@ fn ran_remediation(draft: &mut Draft, shown: &str, code: i32, output: &str) -> S
         draft.conds.put(&EXIT_ZERO, "", Cond::Fail, format!("exit {code}"));
         msg!(
             "doctor.node.failed",
-            "{command} が終了コード {code} で終わった。出力の末尾の指摘を直す: {tail}",
+            "{command} が終了コード {code} で終わった。出力の指摘を直す。出力の末尾: {tail}",
             command = shown,
             code = code,
             tail = brief
@@ -384,7 +388,7 @@ mod tests {
             reason.contains("harness mocks")
                 && reason.contains("120")
                 && reason.contains("[node.commands]")
-                && reason.contains("mocks に登録"),
+                && reason.contains("mocks に書く"),
             "{reason}"
         );
         assert!(slow.remediation.is_empty());

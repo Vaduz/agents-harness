@@ -79,7 +79,7 @@ Subcommands:
     help-comments     checks that the copies of the subcommand descriptions in the dispatcher's comments match the output of -h (--write rewrites them. Only in the harness repository)
     command-forms     checks that the command forms (subcommand, verb, flags) written in the role texts and the skills exist in the output of -h (only in the harness repository)
     commands-doc      checks that docs/commands.md, the command reference that people read as a list, and its English version match the output of -h (--write rewrites them. Only in the harness repository)
-    doctor-doc        checks that the lines of docs/doctor.md and its English version that say what each cell checks match the conditions that the items declare (--write rewrites them. Only in the harness repository)
+    doctor-doc        checks that the condition lines in the documents of the doctor items match what the code declares (--write rewrites them. Only in the harness repository)
     translations      rewrites the table that maps the translations of the delivered documents to the sections of the originals (--check to see mismatches, <original path> to add that file to the table. Only in the harness repository)
 
 Arguments are passed to the destination as they are. <subcommand> --help prints the description at the head of the destination tool (what it looks at and how to use it) and exits.

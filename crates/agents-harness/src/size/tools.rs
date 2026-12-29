@@ -46,7 +46,7 @@ pub fn needed(spec: &Size, limits: &Limits) -> bool {
 fn cannot_start(tool: &str, err: &std::io::Error) -> String {
     msg!(
         "size.tools.probe_spawn",
-        "{tool} を起動できない: {err}",
+        "{tool} を起動できない。ツールを入れ直す: {err}",
         tool = tool,
         err = err
     )
@@ -153,7 +153,7 @@ pub fn install_hint(missing: &[Missing]) -> String {
             Missing::Bun => tools::install_hint(&["bun".to_string()]),
             Missing::Typescript => msg!(
                 "size.tools.typescript_hint",
-                "package.json の devDependencies に typescript（5 系か 6 系）を足して install する"
+                "package.json の devDependencies に typescript（5 系か 6 系）を追加してインストールする"
             ),
         });
     }

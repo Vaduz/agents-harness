@@ -16,7 +16,7 @@ fn no_language_reason(lang: Lang, _: &str) -> String {
     msg_in!(
         lang,
         "doctor.c35.no_language",
-        "コードの大きさを測る言語（Rust は Cargo.toml、TypeScript は Node の言語ガードが有効）が 1 つも無い"
+        "コードの大きさを計測する言語が 1 つも無い（Rust は Cargo.toml があること、TypeScript は Node の言語ガードが有効なことが条件）"
     )
 }
 
@@ -24,7 +24,7 @@ fn no_step_reason(lang: Lang, step: &str) -> String {
     msg_in!(
         lang,
         "doctor.c35.cond.no_step",
-        "size を回す工程が無い（足す: {step}）",
+        "size を実行する step が無い（追加する: {step}）",
         step = step
     )
 }
@@ -33,7 +33,7 @@ fn no_steps_reason(lang: Lang, _: &str) -> String {
     msg_in!(
         lang,
         "doctor.c35.cond.no_steps",
-        "[git.pre_commit] steps が空で、見る工程が無い（steps が空なことは C13 が言う）"
+        "[git.pre_commit] steps が空なので、確認する step が無い（steps が空であることは C13 が出力する）"
     )
 }
 
@@ -41,12 +41,16 @@ fn pre_commit_off_reason(lang: Lang, _: &str) -> String {
     msg_in!(
         lang,
         "doctor.c35.cond.pre_commit_off",
-        "[git.pre_commit] enabled = false（設定で無効）で、commit 前の検査を回さない"
+        "[git.pre_commit] enabled = false（設定で無効）なので、commit 前のチェックを実行しない"
     )
 }
 
 fn has_language_text(lang: Lang, _: &str) -> String {
-    msg_in!(lang, "doctor.c35.cond.has_language", "コードの大きさを測る言語が在る")
+    msg_in!(
+        lang,
+        "doctor.c35.cond.has_language",
+        "コードの大きさを計測する言語がある"
+    )
 }
 
 /// The exception of the installed and invocation conditions that look at the languages: no language is present, so there is
@@ -61,7 +65,7 @@ pub(super) static EXEMPT_VALID: Decl = Decl {
         msg_in!(
             lang,
             "doctor.c35.cond.exempt",
-            "[size.exempt] の行が全部、空でない文字列の理由を持つ"
+            "[size.exempt] のすべての行に、空でない文字列の理由がある"
         )
     },
     exceptions: &[],
@@ -76,7 +80,7 @@ pub(super) static ARGS_VALID: Decl = Decl {
         msg_in!(
             lang,
             "doctor.c35.cond.args",
-            "[size.<言語>] の args が全部、文字列の並び"
+            "[size.<言語>] の args が、すべて文字列の配列"
         )
     },
     exceptions: &[],
@@ -93,7 +97,7 @@ pub(super) static STEP_PRESENT: Decl = Decl {
         msg_in!(
             lang,
             "doctor.c35.cond.step",
-            "[git.pre_commit] steps に、size を回して止める工程が在る"
+            "[git.pre_commit] steps に、size を実行して commit を止める step がある"
         )
     },
     exceptions: &[
@@ -125,7 +129,7 @@ pub(super) static LANGUAGE_TOOLS: Decl = language_tools(|lang, language| {
     msg_in!(
         lang,
         "doctor.c35.cond.tools",
-        "{language} のコードの大きさを測る道具が全部在る",
+        "{language} のコードの大きさの計測に必要なツールがすべてある",
         language = language
     )
 });
@@ -136,7 +140,7 @@ pub(super) static LANGUAGE_WORKS: Decl = language_works::<PROBE_TIMEOUT>(|lang, 
     msg_in!(
         lang,
         "doctor.c35.cond.works",
-        "{language} のコードの大きさを測る道具が、版を聞かれて起動する",
+        "{language} のコードの大きさを計測するツールが、バージョンの表示を求めると起動する",
         language = language
     )
 });

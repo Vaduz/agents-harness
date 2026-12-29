@@ -211,7 +211,7 @@ mod tests {
     fn a_condition_decided_by_a_setting_is_said_with_its_own_phrase() {
         assert_eq!(
             doc_lines(&[&WHEN_SET], Lang::Ja)[3],
-            "  - `when_set` — 条件 （テンプレートの記録が在る clone でだけ出る）"
+            "  - `when_set` — 条件 （テンプレートの記録がある clone でだけ出る）"
         );
         for (item, decls) in registered() {
             for decl in decls {

@@ -23,7 +23,7 @@ fn no_adr_reason(lang: Lang, place: &str) -> String {
     msg_in!(
         lang,
         "doctor.c23.cond.no_adr",
-        "{place}/ を置いていない（seed を消した派生リポジトリか、seed を持たないハーネスのリポジトリ）",
+        "{place}/ が無い（seed を削除した派生リポジトリか、seed を持たないハーネスのリポジトリ）",
         place = place
     )
 }
@@ -49,7 +49,7 @@ static UNIQUE_NUMBERS: Decl = Decl {
         msg_in!(
             lang,
             "doctor.c23.cond.unique",
-            "ADR の番号が重複していない（ADR の置き場にある、名前の頭が 4 桁の数字と - の .md を数える）"
+            "ADR の番号が重複していない（ADR のディレクトリにある .md のうち、名前が 4 桁の数字と - で始まるものを数える）"
         )
     },
     exceptions: &[NO_ADR],
@@ -64,7 +64,7 @@ static INDEXED: Decl = Decl {
         msg_in!(
             lang,
             "doctor.c23.cond.indexed",
-            "ADR のファイル名が全部、索引（[docs] adr_index。空なら置き場の README.md）の本文に含まれる（索引を読めないときは満たす）"
+            "すべての ADR のファイル名が、インデックス（[docs] adr_index。空なら ADR のディレクトリの README.md）に書かれている（インデックスを読めないときは pass）"
         )
     },
     exceptions: &[NO_ADR],
@@ -79,7 +79,7 @@ static LIST_RUNS: Decl = Decl {
         msg_in!(
             lang,
             "doctor.c23.cond.list",
-            "採番の道具 adr-next --list が終了コード 0 で終わる"
+            "番号を割り当てるコマンド adr-next の --list が、終了コード 0 で終わる"
         )
     },
     exceptions: &[NO_ADR, PROCESS_TIMED_OUT],
@@ -154,7 +154,7 @@ pub fn check_c23() -> Vec<Row> {
     } else {
         msg!(
             "doctor.c23.fix",
-            "ADR の番号が重複しているか、索引から辿れないものがある"
+            "ADR の番号の重複を直し、インデックス（[docs] adr_index。空なら ADR のディレクトリの README.md）に無い ADR のファイル名を書き足す。どちらも無ければ harness adr-next --list を実行してエラーを直す"
         )
     };
     vec![draft.row("C23", origin()).remediation(remediation)]
@@ -167,7 +167,7 @@ fn no_adr_row(place: &str, origin: Origin) -> Row {
         "note",
         msg!(
             "doctor.c23.no_adr",
-            "{place}/ を置いていない（seed を消した派生リポジトリか、seed を持たないハーネスのリポジトリ）",
+            "{place}/ が無い（seed を削除した派生リポジトリか、seed を持たないハーネスのリポジトリ）",
             place = place
         ),
     );
@@ -181,7 +181,7 @@ fn no_adr_row(place: &str, origin: Origin) -> Row {
         evidence,
         msg!(
             "doctor.c23.place_adr",
-            "{place}/ は{placer}（この clone には無い）。ADR を使うなら置く{hint}",
+            "{place}/ は{placer}（この clone には無い）。ADR を使うなら配置する{hint}",
             place = place,
             placer = seed_placer(""),
             hint = seed_fetch_hint(&absent)

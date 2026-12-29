@@ -12,7 +12,7 @@ fn not_set_up_reason(lang: Lang, _: &str) -> String {
     msg_in!(
         lang,
         "doctor.node.cond.not_set_up",
-        "[node] checks が空で、[node.commands] にも登録が無い（まだ何も設定していない）"
+        "[node] checks が空で、[node.commands] にもコマンドが無い（まだ何も設定していない）"
     )
 }
 
@@ -20,7 +20,7 @@ fn no_modules_reason(lang: Lang, _: &str) -> String {
     msg_in!(
         lang,
         "doctor.node.cond.no_modules",
-        "node_modules が無い（依存を入れていない）"
+        "node_modules が無い（依存パッケージをインストールしていない）"
     )
 }
 
@@ -28,7 +28,7 @@ fn script_missing_reason(lang: Lang, _: &str) -> String {
     msg_in!(
         lang,
         "doctor.node.cond.script_missing",
-        "同梱の検査器が無いので、見ていない"
+        "同梱のチェッカーが無いので、確認していない"
     )
 }
 
@@ -36,7 +36,7 @@ fn not_run_script_reason(lang: Lang, _: &str) -> String {
     msg_in!(
         lang,
         "doctor.node.cond.not_run_script",
-        "同梱の検査器が無いので、回していない"
+        "同梱のチェッカーが無いので、実行していない"
     )
 }
 
@@ -44,7 +44,7 @@ fn not_run_modules_reason(lang: Lang, _: &str) -> String {
     msg_in!(
         lang,
         "doctor.node.cond.not_run_modules",
-        "node_modules が無いので、回していない"
+        "node_modules が無いので、実行していない"
     )
 }
 
@@ -52,7 +52,7 @@ fn not_found_reason(lang: Lang, command: &str) -> String {
     msg_in!(
         lang,
         "doctor.node.cond.not_found",
-        "{command} が見つからないか、bun・typescript が無い（終了コード 127）",
+        "{command} か、bun か typescript が見つからない（終了コード 127）",
         command = command
     )
 }
@@ -61,7 +61,7 @@ fn timed_out_reason(lang: Lang, command: &str) -> String {
     msg_in!(
         lang,
         "doctor.node.cond.timed_out",
-        "{command} が {seconds} 秒で終わらなかったので、動作は確認していない（doctor は {seconds} 秒より長い検査を待たない。doctor に確認させるなら、{seconds} 秒以内に終わる範囲へ絞ったコマンドを、この検査器の名前で [node.commands] に登録する）",
+        "{command} が {seconds} 秒以内に終了しなかったので、確認していない（doctor は {seconds} 秒より長いチェックを待たない。doctor に確認させるには、{seconds} 秒以内に終わる範囲に絞ったコマンドを、このチェッカーの名前で [node.commands] に書く）",
         command = command,
         seconds = RUN_TIMEOUT
     )
@@ -84,7 +84,7 @@ pub(super) static LISTED: Decl = Decl {
         msg_in!(
             lang,
             "doctor.node.cond.listed",
-            "この検査器の名前が [node] checks に並んでいるか、[node.commands] に登録してある"
+            "このチェッカーの名前が [node] checks にあるか、[node.commands] にコマンドがある"
         )
     },
     exceptions: &[NOT_SET_UP],
@@ -99,7 +99,7 @@ pub(super) static CHECKER_FILE: Decl = Decl {
         msg_in!(
             lang,
             "doctor.node.cond.checker_file",
-            "同梱の検査器が package に在る（派生リポジトリでは実行ファイルへの同梱、ハーネスのリポジトリでは clone の中のファイル）"
+            "同梱のチェッカーがある（派生リポジトリでは実行ファイルに同梱、ハーネスのリポジトリでは clone の中のファイル）"
         )
     },
     exceptions: &[],
@@ -114,7 +114,7 @@ pub(super) static MODULES_PRESENT: Decl = Decl {
         msg_in!(
             lang,
             "doctor.node.cond.modules",
-            "clone に node_modules が在る（依存を入れてある。登録したコマンドを回すときも要る）"
+            "clone に node_modules がある（依存パッケージをインストールしてある。[node.commands] のコマンドを実行するときも必要）"
         )
     },
     exceptions: &[
@@ -143,7 +143,7 @@ pub(super) static EXIT_ZERO: Decl = Decl {
         msg_in!(
             lang,
             "doctor.node.cond.exit_zero",
-            "登録したコマンド（無ければ同梱の検査器）を回すと、終了コード 0 で終わる（標準入力を閉じ、GIT_* を渡さない）"
+            "[node.commands] のコマンド（無ければ同梱のチェッカー）を実行すると、終了コード 0 で終わる（標準入力を閉じ、GIT_* を渡さない）"
         )
     },
     exceptions: &[
