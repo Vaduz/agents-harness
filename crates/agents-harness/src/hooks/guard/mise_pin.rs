@@ -1,5 +1,5 @@
 //! Blocks writes to the version pin of a derived repository (guard A →
-//! docs/package.md#mise-による配布と-bootstrap).
+//! docs/distribution.md#取得元の制限).
 //!
 //! The pin is one line of the mise project settings .config/mise/conf.d/agents-harness.toml, and only init and sync
 //! write it (the harness code writes it directly, so it does not pass through this guard; the version is changed with
@@ -22,7 +22,7 @@
 //! - A form whose destination is a directory (`cp /tmp/x.toml .config/mise/conf.d/`).
 //!
 //! A rewritten pin is checked afterwards by guard B of doctor (whether there is only one tool that has `harness`)
-//! (→ docs/package.md#mise-による配布と-bootstrap).
+//! (→ docs/distribution.md#取得元の制限).
 
 use std::sync::OnceLock;
 

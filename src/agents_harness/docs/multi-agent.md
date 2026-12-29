@@ -253,7 +253,7 @@ Organizer が書く。項目は 5 つ。
 この節のコマンドは `harness <下位コマンド>` の形で書く。ハーネスのリポジトリでは、bootstrap をパスで呼ぶ形
 （[同梱物の置き場 / エージェントの道具は .agents/ に閉じる](./layout.md#エージェントの道具は-agents-に閉じる)の例の
 3 つ目）と読み替える。mise の固定を置かないためで、bootstrap の開発用の分岐が cargo の build した harness を
-起動する（agents-harness の docs/package.md の「mise による配布と bootstrap」と「Rust の実行ファイルの形」）。
+起動する（agents-harness の docs/development.md の「開発用の環境と自己検査」と docs/package.md の「Rust の実行ファイルの形」）。
 
 Organizer の clone のルートで `harness start` を打つと、雛形のままの配置では window が 2 つ立ち上がる。1 つ目が Organizer、
 2 つ目が dashboard。Worker のペインは配置に書かず、起動係が `[launch]` の `min_workers` の数だけ、配置を組んだ後に、
@@ -404,7 +404,7 @@ Organizer の clone のルートで `harness start` を打つと、雛形のま�
   セッションの頭の hook（`session-start-tools`）が、ハーネスが触るファイルに未 commit の変更が無ければ
   `sync --to <最新>` を起動し、変わったファイルだけを commit する（push はしない）。バージョンアップしたセッションは、知らせのとおり
   自分で `src/agents_harness/bin/bootstrap restart --resume` を打って再起動し、Organizer は全 Worker の再起動を確認する（→
-  [判断の落とし穴](#判断の落とし穴)）。バージョンアップの後の再起動を bootstrap の形で打つ理由は、次の項目。設計は agents-harness の docs/package.md の「mise による配布と bootstrap」の
+  [判断の落とし穴](#判断の落とし穴)）。バージョンアップの後の再起動を bootstrap の形で打つ理由は、次の項目。設計は agents-harness の docs/distribution.md の「バージョンアップ」の
   「最新への自動のバージョンアップ」。
   - commit は commit 前の検査を通すので、検査の長いリポジトリでは、新しい Release の後の最初のセッションの開始がその分
     待つ。commit できなかったときは、バージョンアップをステージごと戻し（clone は上げる前の状態に戻るので、Worker の `git pull` を止めない）、理由の全文を git-dir の中の

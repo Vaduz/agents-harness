@@ -93,7 +93,7 @@ pub fn spec(version: &str) -> String {
 /// How to write the tool passed to mise in the clone `root`. If `version` is empty, the pinned version of conf.d is attached.
 ///
 /// `mise where` and `mise install` without a version resolve the versions of the whole toolset of that clone, and if the declared tool is not installed and the version is not fully
-/// pinned, they go out to resolve the version (→ docs/package.md#mise-による配布と-bootstrap, and for the bootstrap → docs/decisions/sync.md#bootstrap-は-confd-の固定のバージョンを-mise-where-に渡す). As with the delivered bootstrap,
+/// pinned, they go out to resolve the version (→ docs/distribution.md#bootstrap, and for the bootstrap → docs/decisions/sync.md#bootstrap-は-confd-の固定のバージョンを-mise-where-に渡す). As with the delivered bootstrap,
 /// no version is attached when conf.d is absent, has no line for that tool, or the value is empty or whitespace, or contains a quote or backslash (mise resolves it
 /// from the clone's settings). The bootstrap reads only the one-line form that init and sync write, but this also uses the table and array forms that `read_version` reads (they resolve to the same
 /// version).

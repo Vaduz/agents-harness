@@ -12,7 +12,7 @@ Release を作る手順は [docs/release.md / Release の手順](./release.md#re
   skill・役割文・git の hook・届けるファイルの一覧）と、実行ファイルが同梱するデータ、TypeScript の検査器（`code/`・`deps/`）を持つ。
   実行ファイルのコードは `crates/agents-harness/` に在る。
 - `tests/` — TypeScript の単体テストと、その実行に使う設定。実行ファイルには入らない。判定表は `crates/agents-harness/tests/` に在る。
-- `docs/` — このリポジトリ自身の文書。ユーザ向けの文書と、開発の手順（この文書）、package 化の設計（`docs/package.md`）、
+- `docs/` — このリポジトリ自身の文書。ユーザ向けの文書と、開発の手順（この文書）、package 化の設計（`docs/package.md`）、配布の仕組み（`docs/distribution.md`）、
   決定の記録（`docs/decisions/`）、ADR（`docs/adr/`）、まとまった作業の報告（`docs/reports/`）を置く。派生リポジトリへは届けない。
   報告は、作業の日付をファイル名の先頭に付け、その時点の実測を残すもので、後から書き換えない
   （例: [リファクタリングとテストの高速化の報告（2026-12-27）](./reports/2026-12-27-refactoring-and-test-speed.md#リファクタリングとテストの高速化の報告2026-12-27)）。
@@ -159,6 +159,27 @@ build.rs を起動した時刻と実行ファイルの時刻の遅いほう以�
 
 - seed（`src/agents_harness/template/`）・init・sync・template の実装を変えた Worker は、完了報告の前に実行し、結果を報告に書く。
 - Organizer は、バージョンの tag を打つ前に実行する。
+
+bootstrap の開発用の分岐（このリポジトリ）の決定は次のとおり。
+
+- 決定 — cargo が build した `target/debug/harness`。bootstrap の開発用の分岐が起動するので、git の hook と配線は
+  派生リポジトリと同じファイル（パスが違うだけ）を使う。自己検査は `src/agents_harness/bin/bootstrap check --harness`。
+  工程の一覧は Rust の表が持つ。
+- 決定 — 古い実行ファイルを起動しない形。hook のたびに cargo build は挟まない。CLI の呼び出し（git の
+  pre-commit の `check hook` を含む）と `hook session-start-tools`（セッションの頭。timeout 600 秒）でだけ、build の入力（crates/・
+  src/agents_harness/・Cargo.toml・Cargo.lock の通常のファイル）に実行ファイルより新しいものが在るか、
+  実行ファイルが無ければ、clone で `mise exec -- cargo build --quiet` を起動してから exec する。build の間は git の環境変数
+  （GIT_DIR・GIT_INDEX_FILE・GIT_WORK_TREE）を外す（pre-commit の一時 index を build.rs の `git ls-files` に読ませない）。ほかの hook
+  （guard の timeout は 10 秒）は build せず、古くても今の実行ファイルを起動する。build が失敗したら、CLI は直し方を出して 1 で
+  終わり（commit も止まる）、session-start-tools は知らせて今の実行ファイルで続ける。実行ファイルが無い hook は止める側に倒し、
+  guard は導入のコマンド（`src/agents_harness/bin/bootstrap install`）と `mise exec -- cargo build` と `cargo build` と
+  先頭の `AGENT_GUARD_OK=1` だけを通す。toolchain は rust の lane と同じ mise の宣言（`.config/mise/conf.d/rust-dev.toml`）。
+  mise が無いか build が失敗したときの直し方は、`bootstrap install`（build してから core.hooksPath を向ける）。
+- 決定 — このリポジトリの中では、人とセッションも bootstrap をパスで呼び、`src/agents_harness/bin/bootstrap <サブコマンド>` を
+  打つ（Organizer の判断、2026-09-30）。bootstrap の開発用の分岐が cargo の build した harness を起動する。mise の固定を置かないので、名前だけの `harness` は clone の中でもユーザの
+  グローバルのバージョンを起動する（入れていなければ見つからない）。役割文と届ける文書は派生リポジトリの形（`harness`）で書き、
+  このリポジトリでの読み替えは
+  [複数エージェントで回す / 起動の形](../src/agents_harness/docs/multi-agent.md#起動の形)に書く。
 
 # 公開してはいけない名前の一覧
 

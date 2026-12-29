@@ -1,4 +1,4 @@
-//! The automatic upgrade at session start (`auto_update()` and its parts → docs/package.md#mise-による配布と-bootstrap, "the
+//! The automatic upgrade at session start (`auto_update()` and its parts → docs/distribution.md#バージョンアップ, "the
 //! automatic upgrade to the latest"; → docs/decisions/sync.md#バージョンはセッションの開始時に最新の-release-へ自動でバージョンアップし届いたファイルだけを-commit-する).
 //!
 //! The user's decision (2026-09-30): always use the latest version. The session-start-tools hook launches this. If
