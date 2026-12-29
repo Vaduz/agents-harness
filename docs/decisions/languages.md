@@ -65,6 +65,9 @@ TypeScript の検査器（exports・cycles・mocks・deps）を bun で起動す
     exports は「Cannot find package 'typescript'」で 1 になった。同じ置き場から
     `NODE_PATH=<clone>/node_modules` を付けて起動すると解けて、1 件の未使用の export を正しく出した。clone の node_modules/.cache の下に
     置いても解けた。deps は typescript を import しないので、どの置き場からも動いた。
+- 追記（2026-12-29。docs/package.md から移した事実）:
+  - Node の道具を消す手順 — TypeScript の検査器は package に入り、派生リポジトリの clone には無いので、派生リポジトリが
+    消すものは無い。README の `git rm` の手順と、それを見る点検は役目を終えた。動かすかどうかは言語ガードが決める。
 
 # TypeScript の判定表は tests/ に置き ts-unit の工程で回す
 

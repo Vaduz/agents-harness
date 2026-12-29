@@ -3,6 +3,8 @@
 //!
 //! A reader never creates anything (the lists and the hooks must work where nothing can be written); a writer creates the directories on its first write. A command that decides from the log and then writes takes
 //! `hold` once for the whole of it, so two of them cannot both pass the same check.
+//!
+//! This module reads the machine, so a `core` does not read it.
 
 use std::fs::{self, OpenOptions};
 use std::io::Write;

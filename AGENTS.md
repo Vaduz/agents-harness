@@ -74,8 +74,6 @@
 - [Issue 番号を書かずに決定を指す](./docs/development.md#issue-番号を書かずに決定を指す)
 - [コードのコメントは英語だけで書く](./docs/development.md#コードのコメントは英語だけで書く)
 - [人向けの文書は日本語が原文で英語の訳を持つ](./docs/development.md#人向けの文書は日本語が原文で英語の訳を持つ)
-- [このリポジトリの配置](./docs/development.md#このリポジトリの配置)
-- [ファイルとディレクトリは意味空間で分ける（階層的抽象化）](./docs/development.md#ファイルとディレクトリは意味空間で分ける階層的抽象化)
 
 ## ハーネスの構造
 
@@ -84,9 +82,12 @@ package の名前・ソースの置き場・TypeScript のチェッカー・サ�
 
 - [package の構成と名前](./docs/architecture.md#package-の構成と名前)
 - [ソースと同梱データのディレクトリ](./docs/architecture.md#ソースと同梱データのディレクトリ)
+- [crate の module の配置](./docs/architecture.md#crate-の-module-の配置)
+- [module の依存の向き](./docs/architecture.md#module-の依存の向き)
 - [TypeScript のチェッカー](./docs/architecture.md#typescript-のチェッカー)
 - [サブコマンドの規則](./docs/architecture.md#サブコマンドの規則)
 - [入出力の規則](./docs/architecture.md#入出力の規則)
+- [ファイルとディレクトリは意味空間で分ける（階層的抽象化）](./docs/architecture.md#ファイルとディレクトリは意味空間で分ける階層的抽象化)
 
 ## 派生リポジトリへの配布
 
@@ -188,17 +189,6 @@ package の名前・ソースの置き場・TypeScript のチェッカー・サ�
 - [C グループ（エージェントの設定の点検）](./docs/doctor.md#c-グループエージェントの設定の点検)
 - [GH グループ（GitHub 側の hook）](./docs/doctor.md#gh-グループgithub-側の-hook)
 - [H グループ（ホストのエージェントを起動して確認する項目）](./docs/doctor.md#h-グループホストのエージェントを起動して確認する項目)
-
-## package 化した後の形
-
-ハーネスを package として配る形の設計のうち、この文書に残る節と、その決定の理由
-（→ [docs/package.md](./docs/package.md#package-化した後のハーネスの形)）。
-
-- [package と CLI の名前](./docs/package.md#package-と-cli-の名前)
-- [このリポジトリの配置](./docs/package.md#このリポジトリの配置)
-- [src/ の中の割り当て](./docs/package.md#src-の中の割り当て)
-- [役目を終えるものと形を変えるもの](./docs/package.md#役目を終えるものと形を変えるもの)
-- [このリポジトリ自身の決定の置き場](./docs/package.md#このリポジトリ自身の決定の置き場)
 
 ## watch と sessions の設計
 
