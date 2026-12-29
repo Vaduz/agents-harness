@@ -136,7 +136,7 @@ pub fn claude_ready() -> Ready {
                     } else {
                         Err(msg!(
                             "doctor.h.claude_logged_out",
-                            "claude が認証されていない（claude auth login で認証する）"
+                            "claude が認証されていない。claude auth login で認証する"
                         ))
                     }
                 }
@@ -165,7 +165,7 @@ pub fn codex_ready() -> Ready {
                 Ok(done) if done.success() => Ok(path),
                 Ok(_) => Err(msg!(
                     "doctor.h.codex_logged_out",
-                    "codex が認証されていない（codex login で認証する）"
+                    "codex が認証されていない。codex login で認証する"
                 )),
                 Err(_) => Err(msg!(
                     "doctor.h.codex_status_failed",

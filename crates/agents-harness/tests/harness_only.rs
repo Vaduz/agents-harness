@@ -35,8 +35,8 @@ const REMOVALS: [(&str, &str); 7] = [
     (".agents/harness/prompts", "役割文"),
     (".agents/harness/docs", "ハーネスの文書"),
     (".agents/skills/tmp-workspace", "skill tmp-workspace"),
-    (".agents/hooks.json", "Codex の配線"),
-    (".config/mise/conf.d/harness-tools.toml", "道具の宣言"),
+    (".agents/hooks.json", "Codex のフックの設定"),
+    (".config/mise/conf.d/harness-tools.toml", "ツールの宣言"),
     (".agents/harness/package.fragment.json", "Node の断片"),
 ];
 

@@ -155,7 +155,7 @@ fn start_tools_points_hooks_path_in_a_new_clone() {
     let done = start_tools(&root, &[]);
     assert_eq!(
         message(&done),
-        "core.hooksPath を .agents/harness/githooks にした（この clone の commit 前の検査は、そこの hook から起きる）"
+        "core.hooksPath を .agents/harness/githooks にした（この clone の commit 前のチェックは、そこの hook から始まる）"
     );
     assert_eq!(hooks_path(&root), ".agents/harness/githooks");
     // If it already points there, it stays silent (and there is no dirt).

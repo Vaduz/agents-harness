@@ -1131,7 +1131,7 @@ GitHub 側の設定を点検する項目。コードは `crates/agents-harness/s
   - 「設定」は、ステップごとに、次のいずれかの場合に pass。
     - ステップの `env` の `MISE_GITHUB_TOKEN` が `secrets.` を参照する。
     - ステップ・job・workflow のいずれかの `env` の `MISE_GITHUB_TOKEN` に、job の token（`${{ github.token }}` か `${{ secrets.GITHUB_TOKEN }}`）を渡している。
-    - `GITHUB_API_TOKEN` か `GITHUB_TOKEN` に job の token を渡している。この 2 つは、job に `jdx/mise-action` が無いか、前のステップの `jdx/mise-action` が token を書き出さない場合だけ読み取る。
+    - ステップ・job・workflow のいずれかの `env` の `GITHUB_API_TOKEN` か `GITHUB_TOKEN` に、job の token を渡している。この 2 つは、job に `jdx/mise-action` が無いか、前のステップの `jdx/mise-action` が token を書き出さない場合だけ読み取る。
     - 前のステップの `jdx/mise-action` が job の token を書き出す（v5.1.0 まで、または `persist_github_token` が true）。
   - 「設定」が fail になるのは、`jdx/mise-action` も token の変数も無く、GitHub が用意する runner を使う場合。token を書き出さない v5.1.1 以降の `jdx/mise-action` があっても同じ。
   - 上の `jdx/mise-action` が token を書き出すかは、次の 2 つで判定する。
@@ -1146,7 +1146,7 @@ GitHub 側の設定を点検する項目。コードは `crates/agents-harness/s
     - secret が `jdx/mise-action` の `with.github_token` にだけある。
     - `jdx/mise-action` が無く、`GITHUB_API_TOKEN` か `GITHUB_TOKEN` に secret がある。
     - token が無く、runner が GitHub の用意するものと判定できない。
-    - `jdx/mise-action` がハーネスをインストールし、そのステップの `env` に `MISE_GITHUB_TOKEN` が無い。
+    - `jdx/mise-action` がハーネスをインストールし、ステップ・job・workflow のどの `env` にも `MISE_GITHUB_TOKEN` が無い。
     - `run:` が token の変数を使っている。
     - doctor が読めない YAML の書き方。
     - 読み取れないファイル。

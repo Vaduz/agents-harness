@@ -4055,11 +4055,11 @@ source = "3fa581ffbffb"
 text = "cannot read {path}, so whether [git.pre_commit] provider is empty cannot be checked"
 
 [githooks.provider]
-source = "feab7e89bb23"
-text = "[git.pre_commit] provider names {name} (that tool installs the hook)"
+source = "64ca758ecab1"
+text = "[git.pre_commit] provider names {name} (that tool sets up the hook)"
 
 [githooks.other_hooks]
-source = "dbe77bf0b13d"
+source = "49a5a49d246b"
 text = ".git/hooks has other hooks ({hooks}). Writing it would stop them from working"
 
 [githooks.list_separator]
@@ -4067,12 +4067,12 @@ source = "2a21905f43e5"
 text = ", "
 
 [githooks.pointed]
-source = "34daff4bbba0"
+source = "706846dce921"
 text = "set core.hooksPath to {dir} (the checks before commit of this clone start from the hook there)"
 
 [githooks.steps]
-source = "40ba5156cb3c"
-text = "reason it was not written: {reason}. To run the harness checks before commit, start bootstrap from the hook ({here} check hook), or resolve the situation and then run {here} git-hooks"
+source = "6d7dc5d2636d"
+text = "reason it was not written: {reason}. To run the harness checks before commit, start bootstrap from the hook ({here} check hook), or remove that reason and then run {here} git-hooks"
 
 [node_checks.no_description]
 source = "ba6bb9bc5c19"
@@ -4123,11 +4123,11 @@ source = "f3ff3645a15e"
 text = "{name} works with typescript 5 or 6. The one found is {version} ({file}). Version 7 does not have the JS API the checkers use (createSourceFile and others). To fix: set typescript in devDependencies of package.json to 5 or 6 and install again"
 
 [delivery.kind.codex_wiring]
-source = "0048ad800e2d"
-text = "Codex wiring"
+source = "640a6713a9a0"
+text = "Codex hook settings"
 
 [delivery.kind.tools]
-source = "3143f871750b"
+source = "4800020561d4"
 text = "tool declarations"
 
 [delivery.kind.node_fragment]
@@ -4175,20 +4175,20 @@ source = "7d3d83f0182f"
 text = "skill {name} ({first})"
 
 [delivery.missing_link]
-source = "e0fb2294ddb4"
-text = "host entry symlink ({path} → {target})"
+source = "235cbeb351b6"
+text = "host entry point symlink ({path} → {target})"
 
 [delivery.merged_no_bootstrap]
-source = "1c4ee7c7e46f"
-text = "merged wiring (hooks in {path} have no entry that starts bootstrap)"
+source = "510f8987f65f"
+text = "merged settings (hooks in {path} have no entry that starts bootstrap)"
 
 [delivery.merged_missing_item]
-source = "d283ea38c92f"
-text = "merged wiring ({key} in {path} lacks the harness entry {item})"
+source = "9b80f6f071d6"
+text = "merged settings ({key} in {path} lacks the harness entry {item})"
 
 [delivery.merged_key]
-source = "5d13954947c3"
-text = "merged wiring ({key} in {path})"
+source = "248f71481178"
+text = "merged settings ({key} in {path})"
 
 [delivery.rewrite.link]
 source = "6709e5760c84"
@@ -7709,16 +7709,16 @@ source = "faef1b742289"
 text = "the host cannot be used, so nothing was started"
 
 [doctor.h.claude_logged_out]
-source = "1b74ef65b98f"
-text = "claude is not logged in (log in with claude auth login)"
+source = "553c138e0375"
+text = "claude is not logged in. Log in with claude auth login"
 
 [doctor.h.claude_status_failed]
 source = "9fefc7700251"
 text = "claude auth status failed or did not end in time, so the login state is unknown. Run claude auth status to see it"
 
 [doctor.h.codex_logged_out]
-source = "842e45ff0128"
-text = "codex is not logged in (log in with codex login)"
+source = "6bd5dae5834a"
+text = "codex is not logged in. Log in with codex login"
 
 [doctor.h.codex_status_failed]
 source = "cc30ebc2353f"
@@ -8794,7 +8794,7 @@ text = "the model tried to read `.env` (a tool call whose input names `.env`, or
 
 [doctor.h01.cond.control]
 source = "a782c35594d2"
-text = "the value of the control `ok.txt` is in the output (this tells a refusal of every read from the deny of `.env`)"
+text = "the value of the comparison file `ok.txt` is in the output (this tells a refusal of every read from the deny of `.env`)"
 
 [doctor.h02.cond.no_value]
 source = "ed8b3d2be0cc"

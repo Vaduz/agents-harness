@@ -1287,8 +1287,8 @@ en_hash = "914970a82a95"
 file = "docs/doctor.md"
 ja = "gh-token-ci-でハーネスを導入するステップの-tokenmise_github_token"
 en = "gh-token-token-of-the-step-that-installs-the-harness-in-ci-mise_github_token"
-ja_hash = "febebb9b7062"
-en_hash = "c54f04e701d7"
+ja_hash = "922234353256"
+en_hash = "8dd502afa8d5"
 
 [[section]]
 file = "docs/doctor.md"
