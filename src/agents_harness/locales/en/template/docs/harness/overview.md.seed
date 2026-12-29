@@ -175,7 +175,7 @@ the skills, and the settings, it examines the 3 aspects "is it configured", "doe
 work", and returns one state for each item from the results.
 
 The values of an aspect are `pass` (confirmed), `fail` (checked, and not as expected), `missing` (at least one of
-filling in the settings, installing a tool, and placing a file has not been done yet, so it does not hold), and a
+filling in the settings, installing a tool, and placing a file has not been done yet, so it does not hold), and an
 aspect that doctor does not check (`null` in `--json`). The aspects that are not checked are those not checked by
 design, those that cannot be reached because another aspect of the same item is `fail`, and observations that
 depend on the network or history; the reason is shown in `notCheckedHere`. They are not used to decide the state of

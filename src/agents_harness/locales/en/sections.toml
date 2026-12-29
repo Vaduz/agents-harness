@@ -319,14 +319,14 @@ file = "src/agents_harness/docs/checks.md"
 ja = "観点の結果"
 en = "aspect-results"
 ja_hash = "dfef174f8cbd"
-en_hash = "b0b8b605f8ef"
+en_hash = "fdb82a4455b3"
 
 [[section]]
 file = "src/agents_harness/docs/checks.md"
 ja = "項目の状態"
 en = "item-states"
 ja_hash = "8aab498bfaeb"
-en_hash = "70140afe4f70"
+en_hash = "7e374abfb929"
 
 [[section]]
 file = "src/agents_harness/docs/checks.md"
@@ -1418,7 +1418,7 @@ file = "src/agents_harness/template/docs/harness/overview.md.seed"
 ja = "commit-前と-ci-で回るもの"
 en = "what-runs-before-a-commit-and-in-ci"
 ja_hash = "ce69b694821a"
-en_hash = "a5835c03767f"
+en_hash = "320ed510e1c7"
 
 [[section]]
 file = "src/agents_harness/template/docs/harness/overview.md.seed"

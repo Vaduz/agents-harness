@@ -56,7 +56,7 @@ of this section changes, fix that table in the same change. The wording may diff
     fetched (no `gh`, no login, no network), with `doctor --local` (which the checks before commit use), and inside a
     GitHub Actions run (reading the result of the run before it would make every run after a failed one fail).
 
-Do not count something that was not run as a pass. Something that was not checked is not made `pass`; it becomes a
+Do not count something that was not run as a pass. Something that was not checked is not made `pass`; it becomes an
 aspect that is not checked, or `missing`.
 
 In every aspect, the reader's next action must be shown. A `fail` aspect shows how to fix it, a `missing` aspect shows
@@ -87,7 +87,7 @@ exit code is 1 if there is even one item that is `defect` or `partial`, and 0 ot
 just been through init has empty settings and ends up with only `missing` and `skipped`, and the exit code is 0.
 
 An unset item is `missing`, and it does not make the exit code 1.
-The checker cannot tell which version of the instructions the host actually read, so what cannot be known is made a
+The checker cannot tell which version of the instructions the host actually read, so what cannot be known is made an
 aspect that is not checked, and the reason is shown (it is not made `pass`). An item excluded by the language guard is `skipped` and an item
 disabled in the settings is `disabled`, and an item that would be read as "need not be run" (a check that needs to
 be run) is not put there (→ [Language guard and tools](./languages.md#language-guard-and-tools)).
