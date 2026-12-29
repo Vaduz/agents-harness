@@ -1665,7 +1665,7 @@ package 化の全体の形・ロードマップ・配置・Rust の実行ファ�
   watch を起動し、tmux のサーバを終わらせた。4 秒後、npm script のサーバは居らず、detached のサーバは動いたまま、`watch.jsonl` に
   停止の記録が残った。SIGTERM・SIGINT・q でも、同じく npm script のサーバが停止し、detached のサーバが残り、停止の記録が残った。
 - 決定: SIGINT・SIGTERM・SIGHUP は、その場でプロセスを終わらせず、loop が読むフラグを立てる。3 つの signal で watch が停止を記録して
-  終わり、起動したサーバが残らないことは、`crates/agents-harness/tests/watch/watch.rs` が確認する。
+  終わり、起動した npm script のサーバが残らないことは、`crates/agents-harness/tests/watch/watch.rs` が確認する。
 - 理由と却下した案: 停止したことの記録・端末の復元・起動した npm script のサーバへの signal を先に済ませるため。サーバは自分の
   プロセスグループに居て、端末から SIGHUP を受けないので、SIGHUP を既定の扱いのままにすると、端末を閉じたときにサーバが残る。
   却下した案は、記録に無い。
