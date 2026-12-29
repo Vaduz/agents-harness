@@ -10,8 +10,6 @@ config の defaults（`section_defaults` の `watch`）が正本である（→ 
 - 決定 — dashboard は Rust で書き、ハーネスの実行ファイルに入れる。bun の実行時は足さない（ハーネスは実行ファイルだけで動く前提を
   保つ。→ [Rust の実行ファイルの形](./package.md#rust-の実行ファイルの形)）。理由と却下した案は
   [docs/decisions/architecture.md / dashboard は harness の実行ファイルの中で動かし、セッションの読み手は 1 つにする](./decisions/architecture.md#dashboard-は-harness-の実行ファイルの中で動かしセッションの読み手は-1-つにする)。
-  - 却下した案 — TypeScript の dashboard をそのまま同梱して bun で起動する。派生リポジトリに bun が無いマシンで動かず、言語ガードの
-    前提と食い違う。
 - 決定 — 画面が見るものを 2 群に分ける。スイッチと既定値が違う。
   - マシンの群（エージェント向け。ハーネスの関心と重なる） — エージェントのセッションの一覧（Claude・Codex）と、その停止と
     再起動・quota のウィンドウの表示と、閉じたウィンドウを開ける送信・CLI（claude・codex）の導入済みのバージョンと最新の
@@ -60,8 +58,7 @@ clone の群は既定で off にし、エージェントの clone では拒む�
   断る。既定の空は、エージェントが居れば断る形のまま。
 - 決定 — `pull` は origin を取り込むスイッチで、dev サーバの面倒を見るスイッチではない。設定に書いたサーバ（`[[watch.servers]]`）と
   `--start` のサーバは、`pull` の値にも、エージェントが clone で作業しているかにも依らず、状態の読み・操作・access の pane・起動時の
-  起動の対象になる。dashboard が dev サーバを再起動する形は、もともとエージェントが編集する clone のためのもので、作業ツリーを書くのは
-  merge だけだから。clone の群は、`pull` が on か、走らせるサーバが 1 つでもあるときに動く。
+  起動の対象になる。clone の群は、`pull` が on か、走らせるサーバが 1 つでもあるときに動く。
 - 決定 — fetch までは観察の読み手が行い（`--once` も回す）、merge・install・再起動・afterPull は画面の loop が呼ぶ動かす側が行う
   （`crates/agents-harness/src/watch/cli/tree/observer.rs` と `crates/agents-harness/src/watch/cli/tree/apply.rs`）。`--once` は
   「N commit(s) would come in」の報告で終わり、merge しない。理由は
@@ -71,8 +68,7 @@ clone の群は既定で off にし、エージェントの clone では拒む�
   corepack の `packageManager` は見ない）。lockfile が複数ある clone は普通で、npm から bun に移って package-lock.json を消さなかった
   リポジトリも bun で install するため、順が中身の全部になる。
 - 決定 — サーバとコマンドは、起動のたびに、その clone で mise が解決する環境で起動し、解決できなかったことと、受け継いだ環境とのバージョンの差は
-  イベントログに出す（`crates/agents-harness/src/mise_env.rs`。環境変数の値は出さない）。ハーネスが起動する検査（linter とその呼び先）は
-  mise の shims を PATH に足さず、リポジトリの設定で検査の環境を変えない。この決定とは対象が違い、線引きは決定の記録にある
+  イベントログに出す（`crates/agents-harness/src/mise_env.rs`。環境変数の値は出さない）。
   （→ [docs/decisions/architecture.md / watch が起動するサーバとコマンドは、いま clone の設定から mise が解決する環境で起動し、解決できなかったこととバージョンの差はイベントログに出す](./decisions/architecture.md#watch-が起動するサーバとコマンドはいま-clone-の設定から-mise-が解決する環境で起動し解決できなかったこととバージョンの差はイベントログに出す)）。
 
 # セッションの読み取り
@@ -80,8 +76,7 @@ clone の群は既定で off にし、エージェントの clone では拒む�
 セッションの読み手を 1 つにする。
 
 - 理由 — `~/.claude/sessions/<pid>.json` と `/proc` を別々の場所で読むと、生きているセッションの判定が食い違う。生死の判定は 3 工程
-  （pid に signal できるか → 記録の `procStart` と `/proc/<pid>/stat` の starttime の一致 → `ps` のコマンドが claude か）で、pid の
-  再利用で死んだセッションが数か月生きて見えた実測から来ている。
+  （pid に signal できるか → 記録の `procStart` と `/proc/<pid>/stat` の starttime の一致 → `ps` のコマンドが claude か）。
 - 決定 — sessions の module（`crates/agents-harness/src/watch/io/sessions/`）を唯一の読み手にする。`harness sessions`・dashboard の
   画面・`harness tmp-owners`・`harness restart` が、同じ読み手の上に乗る。
   - tmp-owners は `live_flags`（記録ごとの生死）と `read_session_records` を、restart は `read_session_record`（pid 1 つ）・
@@ -89,8 +84,8 @@ clone の群は既定で off にし、エージェントの clone では拒む�
     [Codex のセッションの行は端末の codex にし、端末と daemon は unix socket の相手で結ぶ](./decisions/architecture.md#codex-のセッションの行は端末の-codex-にし端末と-daemon-は-unix-socket-の相手で結ぶ)）を読む。
   - restart の `/proc` の読み（名前と親・cmdline・起動時刻）も `crates/agents-harness/src/watch/io/processes.rs` の 1 本にした。
   - restart と watch/io の循環は、restart を読む唯一の読み手だった `session_actions` を `watch/cli` に置いて、restart → watch/io の
-    1 方向にして解く。共有部品を葉へ出す形を採らなかったのは、`flags_for` などのフラグの組み立てが設定と起動係を読み、葉に出すと
-    動かす部品が増えすぎるため。
+    1 方向にして解く（理由は
+    [docs/decisions/architecture.md / module の循環は共有部品を葉の置き場へ出して解く](./decisions/architecture.md#module-の循環は共有部品を葉の置き場へ出して解く)）。
 - 決定 — macOS には `/proc` が無いので、Codex の行・記録の無い claude の行・starttime の照合は出さない（restart が `/proc` の無い OS で
   止まるのと同じ扱い。行を落とすだけで、画面は動く）。
 - 得るもの — Codex の会話の id。codex の会話の id は子にだけ渡る変数にしか無いが、codex が開いている rollout（`~/.codex/sessions/…/rollout-*.jsonl`）の
@@ -146,7 +141,6 @@ clone の群は既定で off にし、エージェントの clone では拒む�
     [docs/decisions/architecture.md / quota のウィンドウを開ける送信は、一番安いモデルを明示して送り、モデルは設定のキーにしない](./decisions/architecture.md#quota-のウィンドウを開ける送信は一番安いモデルを明示して送りモデルは設定のキーにしない)。
   - 送る場所は、書いていなければユーザの cache の置き場の下で、`claude` には `--setting-sources user` を渡す（理由は
     [docs/decisions/architecture.md / temp の下の置き場は、持ち主とディレクトリの形を確認してから使う](./decisions/architecture.md#temp-の下の置き場は持ち主とディレクトリの形を確認してから使う)）。
-  - `--once` では、送信も更新も起動しない。
 
 # 子プロセスと依存
 
@@ -170,30 +164,20 @@ clone の群は既定で off にし、エージェントの clone では拒む�
   - HTTPS（quota の usage・status ページの summary・GitHub の releases/latest）は、プロセスの中の crate（`ureq` と rustls の組）で話す。
     信頼する証明書は実行ファイルに同梱し（`webpki-roots`）、マシンの証明書の置き場に依らない。決め手は OAuth の token の扱いで、dashboard は
     「token はログにもイベントにもファイルにも残らない」を約束している。
-    - 却下した案 — `curl` を子で起動する。token を argv に書けば `ps` に見え、標準入力で渡せば上の一時ファイルの決定でディスクに書く。
-      どちらも約束を破る。パイプから `--config` で渡せば守れるが、curl の無いマシンでは quota・services・tools の行を落とすことになる。
-    - 却下した案 — tokio。thread と mpsc で足りる。
-    - 実測（2026-10-16、WSL2 x86_64、rust 1.98.1、zig 0.15.2、cargo-zigbuild 0.23.4） — 4 つの target（linux の musl 2 つ・macOS 2 つ）を
-      cargo-zigbuild で `--release` で build できた（x86_64-musl 75 秒・aarch64-musl 77 秒・aarch64-apple-darwin 78 秒・x86_64-apple-darwin 74 秒）。
-      x86_64-musl の実行ファイルは api.anthropic.com と TLS の接続を張り、HTTP 404 を受けた。実行ファイルの大きさは、呼び出しの有無の差で
-      +1.73MB（x86_64-musl、strip と lto あり）。
 - 並列の形 — tokio を足さず、std の thread と mpsc で書く。節ごとに読み手の thread を持ち、snapshot を channel で画面の loop に送る。
-  画面の loop は 1 秒（`--sample`）で回り、キーボードの読み取りも thread で行う。git の fetch を画面の loop から外すのは、同期の fetch が画面を
-  約 2 秒止めたため（取り込む前の TypeScript の実装での実測、2026-08-21）。
+  画面の loop は 1 秒（`--sample`）で回り、キーボードの読み取りも thread で行う。git の fetch は、画面を止めないように、画面の loop から外す。
 
 # ターミナルと signal
 
 - 決定 — raw mode は入力の側だけに掛け、出力の加工は残す（`\n` が行頭に戻る）。Ctrl-C は SIGINT でなくキーとして届く（`ssh-add` に端末を返している間を除く。下の項）。
 - 決定 — SIGINT・SIGTERM・SIGHUP は、その場でプロセスを終わらせず、loop が読むフラグを立てる。停止したことの記録・端末の復元・
   起動した npm script のサーバへの signal を先に済ませるため。サーバは自分のプロセスグループに居て、端末から SIGHUP を受けないので、
-  SIGHUP を既定の扱いのままにすると、端末を閉じたときにサーバが残る。
-- 実測（tmux の別のサーバ・WSL2 x86_64・debug build） — npm script のサーバと detached のサーバを持つ仮のリポジトリで watch を起動し、tmux のサーバを終わらせた。
-  4 秒後、npm script のサーバは居らず、detached のサーバは動いたまま、`watch.jsonl` に停止の記録が残った。SIGTERM・SIGINT・q は、
-  同じく npm script のサーバが停止し、detached のサーバが残り、停止の記録が残った（`crates/agents-harness/tests/watch.rs` が 3 つの signal で確認する）。
+  SIGHUP を既定の扱いのままにすると、端末を閉じたときにサーバが残る（→
+  [docs/decisions/architecture.md / watch は停止の signal をフラグで受け、後始末をしてから終わる](./decisions/architecture.md#watch-は停止の-signal-をフラグで受け後始末をしてから終わる)）。
 - 決定 — `ssh-add` に端末を返している間は cooked mode で、Ctrl-C の SIGINT が watch にも届く。この間だけ SIGINT の handler を、届いたことを記録するだけのものに替え
   （`terminal::with_interrupt_left_to_child`）、子が SIGINT で終わったときは人が質問を取り消しただけとして watch を続ける。子がそれ以外で終わったときは、外から watch だけに
   送られた SIGINT として、子が終わった後に停止のフラグを立てる。画面の `add` と、`[watch]` の設定による起動時の質問は同じ `tool_actions::ssh_add` を通るので、この 1 か所で両方に効く。
-  SIGTERM と SIGHUP は変えない。却下した案は SIGINT の無視（子に引き継がれ、`ssh-add` が Ctrl-C で終わらなくなる）
+  SIGTERM と SIGHUP は変えない
   （→ [docs/decisions/architecture.md / watch が ssh の鍵を尋ねている間の Ctrl-C は、鍵の追加だけをやめ、watch は止めない](./decisions/architecture.md#watch-が-ssh-の鍵を尋ねている間の-ctrl-c-は鍵の追加だけをやめwatch-は止めない)）。
 - 決定 — 起動時に鍵を足すかを尋ねるかは `[watch]` の設定で選ぶ（キーと既定値は config の defaults が正本）。尋ねるときは、起動前でなく画面の loop が ssh の card を受け取ったときに、
   画面の `add` と同じ道で、1 回の watch で 1 度だけ尋ねる。起動時に agent に届かず後から届いた場合も尋ねるため。端末でないときと `--once` は、設定にかかわらず尋ねない
@@ -227,7 +211,3 @@ clone の群は既定で off にし、エージェントの clone では拒む�
 - 決定 — token は、その CLI がマシンに書いた credentials から読み、発行元の endpoint にだけ送る。GitHub の token は、GitHub 自身の API と
   このマシンの address だけに送る（`github_api` はリポジトリ自身の設定なので、別の host に送ると、派生リポジトリが自分のサーバを書いて、
   doctor を回した人の token を受け取れてしまう。→ [src/agents_harness/docs/configuration.md / dashboard の設定は [watch] の節に書く](../src/agents_harness/docs/configuration.md#dashboard-の設定は-watch-の節に書く)）。
-
-- 公開パッケージ next-watch の扱い（ユーザの決定、2026-10-16） — agents-harness を公開した後に、公開パッケージ next-watch を archive する。
-  next-watch を並行して保守しない（直しは harness にだけ入れる）。GitHub のリポジトリは 2026-12-28 に archive した。同じ日のユーザの決定で、
-  この状態のままにする。npm の deprecate と README の案内は行わず、npm の package が案内の無いまま install できることは受け入れる。
