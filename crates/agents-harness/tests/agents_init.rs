@@ -696,7 +696,7 @@ fn bundled_seeds_are_applied_in_one_run() {
         "the init template is not replaced by the bundled settings, or the seeds or the record are not placed"
             .to_string(),
     );
-    let guide = next_step(&stdout(&done), "当てられなかったファイルを整える");
+    let guide = next_step(&stdout(&done), "適用できなかったファイルを直す");
     c.check(
         ["agents-md", "gitignore"].iter().all(|name| guide.contains(name))
             && !guide.contains("readme")
@@ -803,7 +803,7 @@ fn bundled_seeds_are_applied_in_one_run() {
         ),
     );
     c.check(
-        !stdout(&done).contains("当てられなかったファイルを整える"),
+        !stdout(&done).contains("適用できなかったファイルを直す"),
         "on an empty clone, the guidance for fixing files appeared".to_string(),
     );
     let stage = next_step(&stdout(&done), "git add でステージした");
@@ -1099,7 +1099,7 @@ fn version_change_and_hooks_path_are_counted() {
     assert_eq!(done.status.code(), Some(1), "{}", stdout(&done));
     assert!(
         stdout(&done).contains(&format!("  ✓ {CONF_D} は変わらない: "))
-            && stdout(&done).contains(&format!("→ 置き換える（init の雛形のまま）: {CONFIG}\n")),
+            && stdout(&done).contains(&format!("→ 置き換える（init が置いた設定ファイルのまま）: {CONFIG}\n")),
         "{}",
         stdout(&done)
     );
@@ -1120,7 +1120,7 @@ fn version_change_and_hooks_path_are_counted() {
         write(&seeded, CONFIG, &body);
         let done = lab.run(&seeded, &["init", "--dry"], &[]);
         assert_eq!(
-            stdout(&done).contains(&format!("→ 置き換える（init の雛形のまま）: {CONFIG}\n")),
+            stdout(&done).contains(&format!("→ 置き換える（init が置いた設定ファイルのまま）: {CONFIG}\n")),
             replaced,
             "{}",
             stdout(&done)
@@ -1466,7 +1466,7 @@ fn seeded_trees_pass_the_document_checks_in_each_language() {
     let done = lab.run(&tree, &["template", "apply"], &[]);
     assert_eq!(done.status.code(), Some(1), "{}{}", stdout(&done), stderr(&done));
     assert!(
-        stdout(&done).contains("前に当てたバージョンが別の言語（en）の seed で、手を入れてある"),
+        stdout(&done).contains("前に適用したバージョンが別の言語（en）で、編集してある"),
         "{}",
         stdout(&done)
     );
@@ -1573,7 +1573,7 @@ fn a_seed_write_that_stops_says_what_to_do_and_keeps_the_rest() {
     assert!(
         err.contains("docs/harness を書けない")
             && err.contains("書いたファイルは戻していない")
-            && err.contains("harness template apply をもう一度打つ"),
+            && err.contains("harness template apply をもう一度実行する"),
         "{err}"
     );
     assert!(tree.join("AGENTS.md").is_file() && tree.join(".agents/harness/harness-pin.toml").is_file());
@@ -1886,7 +1886,7 @@ fn check_is_renamed_to_dry_and_dry_shows_every_stage_without_writing() {
         said.contains("  ✓ リポジトリの言語: ja")
             && said.contains("  → 新しく置く: ")
             && said.contains("      ? AGENTS.md: 基点が無い")
-            && said.contains("  ✓ readme: 対象外（当てる条件に合わない: リポジトリのルートに README.md が在る）"),
+            && said.contains("  ✓ readme: 対象外（適用する条件に合わない: リポジトリのルートに README.md がある）"),
         "{said}"
     );
     assert!(

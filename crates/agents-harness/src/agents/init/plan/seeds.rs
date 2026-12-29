@@ -382,7 +382,7 @@ mod tests {
             (true, true, Mark::Write, "書き換える"),
             (true, false, Mark::Write, "作る"),
             (false, true, Mark::Pass, "変わらない"),
-            (false, false, Mark::Pass, "作らない（当てたものが無い）"),
+            (false, false, Mark::Pass, "作らない（適用したファイルが無い）"),
         ];
         for (changed, existed, mark, word) in cases {
             let mut plan = empty_seed_plan();

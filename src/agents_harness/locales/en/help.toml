@@ -780,106 +780,51 @@ copied here.
 - In the harness repository itself, it writes nothing and stops with 2 (it is the source of the delivery, not a destination).'''
 
 [template.help]
-source = "ebd7d29e1387"
+source = "621a52fb1065"
 text = '''
-Applies the seeds of the template bundled in the harness to a derived repository, unit by unit (→
-{ref:docs/adr/0003-bundle-template-seeds-in-harness.md#決定}).
+Applies the template seeds bundled in the harness (files placed once at first, which this repository edits afterwards) to the clone you are in.
 
     harness template apply [<unit>...] [--check] [--decline <unit>]... [--overwrite <unit>]... [--resolved <path>]...
 
-Seeds are files that the harness places the first time and that the derived repository grows afterwards (README, AGENTS.md,
-the settings skeleton, some skills, CI workflows, and so on). They are separate from the files that the harness delivers (which
-sync makes match), and files that were edited are not overwritten. The contents of the seeds and the list of units are bundled
-in the executable (the ledger is harness-template.toml), and the template is not fetched (no network and no keys are needed).
-The version of the template is the same as the version of the running executable.
+Seeds are README, AGENTS.md, the template of the settings file, some skills, CI workflows and so on. They are not the files that sync delivers.
+A unit is a group of files that are applied together. What is applied is the version bundled in the running harness; no network is used.
+The language follows [language] repository in the settings of this clone (a seed without a translation is applied in the original).
 
-The language applied is the language of the settings of the target clone (`[language] repository`; it is not changed by the
-display language of the environment). For seeds that have a translation in that language, the translation
-is applied, and for the others, the original. In a clone whose language setting was changed, seeds that were not edited are
-read as only outdated and replaced with the current version in the new language. For an edited seed, the version in the record
-is a version in another language, so no 3-way merge is applied, and it is handled like a file with no base as "the previously
-applied version is in another language" (copy your changes into the version in the new language and record it with
---resolved, or align the unit with --overwrite and copy them from the saved copy).
+What happens to each file:
 
-It applies the units (meaningful groups) in order and prints a result for each unit. It does not ask questions. When unit names
-are given as positional arguments, only those units are looked at. The files in a unit are sorted in the following order.
+- Not in this clone: it is placed. A file that was applied before and that this repository deleted afterwards is not placed again.
+- Same as the bundled version: nothing happens.
+- An older version that was not edited, or the settings file as init placed it: overwritten with the bundled version.
+- An edited file: if the version taken in before is the bundled one, nothing happens. If it is older, a three-way merge is made and written when it has no conflict.
+  The base of the merge (the content it starts from) comes from the record of applying, or from the git history of this repository and the bundled past versions.
+- No base, a conflict, a merge result that cannot be read as TOML, or an edited version in another language: the file is not changed and its unit is an error
+  (the other files of the unit are applied). Files to look at (for a conflict, the merge result with markers) are written to tmp/<date>-harness-seed-merge/
+  (the output of the previous run is removed).
 
-- Missing locally: placed. However, a file that the record says was applied and that the derived repository deleted is not
-  placed again.
-- The same as the current bundled version: pass. If every file in a unit passes, the unit passes (files that the derived
-  repository added are not looked at).
-- Only outdated (still the version in the record; without a record, still one of the past versions of any language in the
-  ledger): overwritten
-  with the current version. If the settings (.config/agent-harness.toml) are still the skeleton that init placed (byte for byte
-  the same as the skeleton of the running version), they are likewise replaced with the current version.
-- Otherwise (the derived repository edited the file): if the version in the record is the same as the current version, the
-  changes are already taken in and it passes. If not, a 3-way merge is applied, and the result is written if it applies cleanly.
-  The base is the version in the record, or is decided by matching the history of that path in the derived repository (the HEAD
-  history, the index, and the current content) against the past versions in the ledger; its content is read from the derived
-  repository's own git. A .toml file is not written if the result cannot be read as TOML even when the merge applies cleanly
-  (the same table appears twice, for example). A file with no base, with conflicts, or that cannot be merged is not written but
-  skipped, and its unit
-  is reported as an error (the other files in the unit are applied). For a conflict, the result with conflict markers, and for a
-  file with no base, the current bundled version (for a result that cannot be read as TOML, the merged result), is written under tmp/<date>-harness-seed-merge/ with the same relative path
-  (the files of the derived repository are not changed; the place from the previous run is deleted and created again regardless
-  of its date). A file whose version in the record (the version taken in before) cannot be read from the git of this clone, and
-  that has no other base, is reported separately from "no base" as "the content of the taken version is missing".
+The record of applying is written to .config/agent-harness-template.toml, a tracked file. The first run in a clone without a record places every file that
+is not in the clone, so look with --check first and decline the units you do not need with --decline.
 
-The record of what was applied is kept in .config/agent-harness-template.toml (a tracked file: the applied units, the declined
-units, and the blob name of each file). The value for a file is the blob name of the template version that the file has taken
-in; the blob name of a merge result is not written. A unit enters the applied units only when all its files were applied. Files
-that could not be applied are not written to the record, so they are looked at again the next time. The record is written only
-when its content changes, and then version is set to the running version. The first run in a clone with no record (a derived
-repository that existed before) places every missing file, because no unit has been declined. For units that are not wanted,
-check the result with --check first, decline them with --decline, and then apply.
+Options:
 
-- `--decline <unit>` adds the unit to declined in the record (the unit is not placed from then on; the files of that unit are
-  not written). The other units are applied as usual in the same run (to only decline, name just that unit as a positional
-  argument). Declining is undone by removing the unit from declined in the record by hand, or with `--overwrite`. Even when the
-  units are narrowed with positional arguments, the units named with `--decline` and `--overwrite`, and the units of the files
-  named with `--resolved`, are looked at.
-- `--overwrite <unit>` makes the files of the unit the same as the current bundled version. The content of an edited file is
-  first saved under tmp/<date>-harness-seed-overwritten/ with the same relative path (this place is not deleted; if the same path
-  already exists for the same day, that file is not written but skipped). Deleted files are placed again, and the unit is removed
-  from declined. Because it discards the changes of the derived repository, the delivered permissions.allow rules do not let it
-  through without confirmation (no rule that passes template is delivered).
-- `--resolved <path>` is run after fixing by hand a file that cannot be applied (no base, a conflict, a previously applied
-  version in another language, or a merge result that cannot be read as TOML), and records that the
-  file has taken in the current bundled version. The file is not changed. The value in the record is the
-  blob name of the current bundled version, not the blob name of the local content (if the local name were written, the next
-  run would read the file as only outdated and overwrite it). From the next run the file passes as already taken in, and if
-  the other files of the unit are also applied, the unit enters the applied units. To use it as the base of a 3-way merge with
-  the next version of the template, the content of the current bundled version is written to the object store of the git of
-  this clone (git hash-object -w; no ref and no working tree file is changed). Because no commit reaches this object, git gc may
-  delete it, and it does not reach other clones. It is not written in a SHA-256 clone. A file whose object can no longer be read
-  is reported with the next version as "the content of the taken version is missing"; fix it by hand and record it again. For a
-  file that should be merged with the next version in any clone, commit the content of the current bundled version at that
-  path once so that it stays in the history (for example, align it with the bundled version with `--overwrite` and commit, then
-  restore the local form from the saved copy and commit). Only files that the current decisions read as one of these are accepted. Any other file, and the files of a declined unit, a unit that does not meet its condition, or a unit
-  given to `--overwrite`, are usage errors (2; nothing is written).
-- `--check` prints only the first part and writes nothing (neither tmp/ nor the record nor git objects; it does not change the index either). It lists the
-  paths that would be staged before the note. The exit code is 1 if there are files to write, a change to the record, or files that cannot be applied. A unit
-  that was decided not to be taken becomes 0 once it is declined.
+- <unit>: handle only that unit. Units named by --decline, --overwrite and --resolved are handled too.
+- --check: write nothing; print the plan and the paths that would be staged.
+- --decline <unit>: decline the unit (added to declined in the record; not placed from then on). To undo, delete it from the record by hand, or use --overwrite.
+- --overwrite <unit>: set the files of the unit to the bundled version. Edited content is saved in tmp/<date>-harness-seed-overwritten/ before it is written
+  (a file whose save of the same day holds other content is not written). Deleted files are placed again.
+- --resolved <path>: after fixing by hand a file that could not be applied, record that the bundled version was taken in. The file is not changed.
 
-After writing, apply itself stages the files it placed, overwrote and applied, the files recorded with `--resolved`, and the record that it wrote, with
-`git add` naming each path (it does not commit; it does not use `git add -A` or `git add .`, and the paths are read literally. It does not touch changes
-staged outside apply or edits that are not staged. Files that were skipped because they could not be applied, and the results put under tmp/, are not staged. Of the
-applied files, those applied by the three-way merge and the `--resolved` files are staged whole, including the content that the derived repository edited). "Next steps" says how many files are staged. When `git add` fails
-(for example, `.git/index.lock` exists), the exit code is left as the other stages decide, and the reason and the combined one-line `git add` are given for the user to run.
-The seeds that `harness install` applied are staged in the same way.
+Output: the result of each unit and a summary. After writing, also what was done and the next steps.
+After writing, the written files, the --resolved files and the record are staged with git add by path (nothing is committed).
+Because --overwrite removes changes, an agent that runs harness template is asked for permission.
 
-The exit code is 0 if there are no files that could not be applied, and 1 if there are (the others were applied). Usage errors, and
-cases that stop before applying (the harness repository, no version pin file, a record that cannot be read, the running
-version differing from the pinned version), exit 2 and write nothing. If the bundle of a different version from the pinned one
-were applied, applying with the pinned version next time would read it as "only outdated" and revert it, so run it from the
-bootstrap (.agents/harness/bin/bootstrap template apply), or match the version with sync --to first. In a clone whose
-pinned version does not have apply (before {since}), it cannot be run from the bootstrap, so match the version with
-sync --to. `--check` stops in the same way (the difference seen with the bundle of a different version does not match the
-difference when applying with the pinned version).
+Exit codes:
 
-The target is the clone at cwd (`config::find_root()`), and it runs only in a derived repository that has the version pin file.
-`template bootstrap` and `template merge` (the forms that received the seeds from a given template checkout or URL) were
-replaced by this apply.'''
+- 0: no file fails to apply. With --check, there is nothing to write.
+- 1: some files could not be applied (the others were applied), or reading or writing failed. With --check, there is a file to write, a change of the record, or a file that cannot be applied.
+- 2: stopped without writing anything: wrong usage, the harness repository, no pin file, an unreadable record, or a running version that differs from the pinned one.
+  If the versions differ, run .agents/harness/bin/bootstrap template apply, or align the version with harness sync --to.
+
+Details are in {ref:docs/distribution.md#適用のしかた} of the harness repository.'''
 
 [tmp_owners.help]
 source = "2c8e13b7a9b0"

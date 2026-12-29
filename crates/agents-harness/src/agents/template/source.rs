@@ -44,14 +44,14 @@ impl Source {
         let text = data::text(template_ledger::ledger::LEDGER).ok_or_else(|| {
             msg!(
                 "template.no_ledger",
-                "同梱の台帳（{ledger}）が無い",
+                "同梱の seed の一覧（{ledger}）が無い",
                 ledger = template_ledger::ledger::LEDGER
             )
         })?;
         let ledger = template_ledger::ledger::parse_ledger(text).map_err(|why| {
             msg!(
                 "template.ledger_unreadable",
-                "同梱の台帳（{ledger}）を読めない: {why}",
+                "同梱の seed の一覧（{ledger}）を読めない: {why}",
                 ledger = template_ledger::ledger::LEDGER,
                 why = why
             )
@@ -80,7 +80,7 @@ impl Source {
         if !problems.is_empty() {
             return Err(msg!(
                 "template.ledger_mismatch",
-                "同梱の台帳と seed が食い違っている（build が壊れている）: {problems}",
+                "同梱の seed の一覧と seed の内容が合わない（ビルドが壊れている）: {problems}",
                 problems = problems.join(&super::list_separator())
             ));
         }

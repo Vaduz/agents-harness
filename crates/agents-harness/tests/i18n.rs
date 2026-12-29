@@ -699,9 +699,9 @@ fn template_messages_follow_the_language() {
     }
     for want in [
         "これから触るもの（template apply。同梱のテンプレート: v",
-        "\n  agents-md: 当てる\n    置く: AGENTS.md\n",
-        "\n  node: 対象外（当てる条件に合わない: auto: package.json が無い）\n",
-        "\n  記録（.config/agent-harness-template.toml）: 作る\n要約: 当てる ",
+        "\n  agents-md: 適用する\n    置く: AGENTS.md\n",
+        "\n  node: 対象外（適用する条件に合わない: auto: package.json が無い）\n",
+        "\n  記録（.config/agent-harness-template.toml）: 作る\n要約: 適用する ",
         "\n\n--check なので何も書いていない。\n",
     ] {
         assert!(ja.1.contains(want), "{want}\n{}", ja.1);

@@ -12,22 +12,22 @@ pub fn unit_label(unit: &UnitPlan) -> String {
     match (&unit.state, unit.outcome()) {
         (UnitState::Declining, _) => msg!(
             "template.unit_declining_label",
-            "断る（--decline。記録の declined に足す）"
+            "断る（--decline。記録の declined に追加する）"
         ),
         (UnitState::Declined, _) => msg!(
             "template.unit_declined_label",
-            "断った（記録の declined。置き直さない）"
+            "断った（記録の declined にある。置かない）"
         ),
         (UnitState::Excluded(why), _) => msg!(
             "template.unit_excluded_label",
-            "対象外（当てる条件に合わない: {why}）",
+            "対象外（適用する条件に合わない: {why}）",
             why = why
         ),
-        (_, Outcome::Apply) => msg!("template.unit_apply", "当てる"),
-        (_, Outcome::Pass) => msg!("template.unit_pass", "パス"),
+        (_, Outcome::Apply) => msg!("template.unit_apply", "適用する"),
+        (_, Outcome::Pass) => msg!("template.unit_pass", "変更なし"),
         (_, Outcome::Error) => msg!(
             "template.unit_error",
-            "エラー（当てられないファイルを飛ばし、ほかは当てる）"
+            "エラー（適用できないファイルをスキップし、ほかは適用する）"
         ),
         (_, Outcome::Declined | Outcome::Excluded) => unreachable!("decided by the state"),
     }
@@ -38,54 +38,57 @@ pub fn unit_label(unit: &UnitPlan) -> String {
 pub fn file_label(action: &Action) -> Option<String> {
     Some(match action {
         Action::Place => msg!("template.action_place", "置く"),
-        Action::Stale => msg!("template.action_stale", "上書き（古いだけ）"),
-        Action::Scaffold => msg!("template.action_scaffold", "置き換える（init の雛形のまま）"),
+        Action::Stale => msg!("template.action_stale", "上書き（編集していない古いバージョン）"),
+        Action::Scaffold => msg!(
+            "template.action_scaffold",
+            "置き換える（init が置いた設定ファイルのまま）"
+        ),
         Action::Overwrite => msg!(
             "template.action_overwrite",
-            "上書き（--overwrite。前の中身は {folder}/ に退避）",
+            "上書き（--overwrite。前の内容は {folder}/ に退避）",
             folder = overwritten_rel()
         ),
-        Action::Merge(_) => msg!("template.action_merge", "当てる（3 方向マージ。きれいに当たる）"),
+        Action::Merge(_) => msg!("template.action_merge", "適用する（衝突なしで 3 方向マージ）"),
         Action::Conflict(_, count) => msg!(
             "template.action_conflict",
-            "衝突（{count} か所。派生リポジトリのファイルは変えず、印つきの結果を {folder}/ に出す）",
+            "衝突（{count} か所。このリポジトリのファイルは変えず、衝突のマーカー付きの結果を {folder}/ に出力する）",
             count = count,
             folder = seed_merge_rel()
         ),
         Action::NoBase => msg!(
             "template.action_no_base",
-            "基点が無い（テンプレートのどのバージョンとも一致しない。同梱の今のバージョンを {folder}/ に出す）",
+            "基点が無い（テンプレートのどのバージョンとも一致せず、3 方向マージの基にする内容が無い。同梱のバージョンを {folder}/ に出力する）",
             folder = seed_merge_rel()
         ),
         Action::LostBase => msg!(
             "template.action_lost_base",
-            "取り込んだバージョン（記録）の中身がこの clone の git に無く、基点が無い（同梱の今のバージョンを {folder}/ に出す）",
+            "基点が無い（記録にある前のバージョンの内容が、この clone の git に無い。同梱のバージョンを {folder}/ に出力する）",
             folder = seed_merge_rel()
         ),
         Action::Resolved => msg!(
             "template.action_resolved",
-            "手で整えたと記録する（--resolved。ファイルは変えない）"
+            "手動で直したと記録する（--resolved。ファイルは変えない）"
         ),
         Action::OtherLanguage(lang) => msg!(
             "template.action_other_language",
-            "前に当てたバージョンが別の言語（{code}）の seed で、手を入れてある（設定の言語を替えた clone。同梱の今のバージョンを {folder}/ に出す）",
+            "前に適用したバージョンが別の言語（{code}）で、編集してある（設定の言語を変えた clone。同梱のバージョンを {folder}/ に出力する）",
             code = lang.code(),
             folder = seed_merge_rel()
         ),
         Action::Broken(_) => msg!(
             "template.action_broken",
-            "3 方向マージは当たるが、結果が TOML として読めない（同じ表が 2 つになったなど。当てた結果を {folder}/ に出す）",
+            "3 方向マージはできるが、結果が TOML として読めない（同じ表が 2 つになったなど。マージの結果を {folder}/ に出力する）",
             folder = seed_merge_rel()
         ),
-        Action::Unmergeable(why) => msg!("template.action_unmergeable", "当てられない（{why}）", why = why),
+        Action::Unmergeable(why) => msg!("template.action_unmergeable", "適用できない（{why}）", why = why),
         Action::ReplaceKeep(kept) => msg!(
             "template.action_replace_keep",
-            "上書き（基点が無いファイル。元を {kept} に残す）",
+            "上書き（基点が無いファイル。元のファイルは {kept} に残す）",
             kept = kept
         ),
         Action::MergeKeep(_, kept) => msg!(
             "template.action_merge_keep",
-            "当てる（基点が無いファイルのマージ。きれいに当たる。元を {kept} に残す）",
+            "適用する（基点が無いファイルのマージ。衝突なし。元のファイルは {kept} に残す）",
             kept = kept
         ),
         Action::Same | Action::Taken | Action::Deleted => return None,
@@ -98,7 +101,7 @@ fn record_state(plan: &Plan) -> String {
         if plan.record_existed {
             msg!("template.record_unchanged", "変わらない")
         } else {
-            msg!("template.record_not_created", "作らない（当てたものが無い）")
+            msg!("template.record_not_created", "作らない（適用したファイルが無い）")
         }
     } else if plan.record_existed {
         msg!("template.record_rewrite", "書き換える")
@@ -127,7 +130,7 @@ pub fn summary(plan: &Plan) -> String {
     let count = |outcome: Outcome| plan.units.iter().filter(|unit| unit.outcome() == outcome).count();
     msg!(
         "template.summary",
-        "当てる {applied}・パス {passed}・エラー {errors}・断った {declined}・対象外 {excluded}（単位 {count}）",
+        "適用する {applied}・変更なし {passed}・エラー {errors}・断った {declined}・対象外 {excluded}（単位 {count}）",
         applied = count(Outcome::Apply),
         passed = count(Outcome::Pass),
         errors = count(Outcome::Error),
@@ -143,7 +146,7 @@ pub fn render(plan: &Plan, checking: bool) {
         "{}",
         msg!(
             "template.plan_head",
-            "これから触るもの（template apply。同梱のテンプレート: {version}）",
+            "これから触るもの（template apply。同梱のテンプレート: {version}。単位はまとめて適用するファイルのグループ）",
             version = plan.version
         )
     );
@@ -160,7 +163,7 @@ pub fn render(plan: &Plan, checking: bool) {
             "{}",
             msg!(
                 "template.plan_gone",
-                "  テンプレートから消えたもの（派生リポジトリには残し、記録から外す）: {count} 件",
+                "  テンプレートから削除されたファイル（このリポジトリには残し、記録から外す）: {count} 件",
                 count = plan.gone.len()
             )
         );
@@ -173,7 +176,7 @@ pub fn render(plan: &Plan, checking: bool) {
             "{}",
             msg!(
                 "template.plan_unknown",
-                "  記録が名指す単位のうち、台帳に無いもの（記録には残す）: {units}",
+                "  記録にある単位のうち、このバージョンに無いもの（記録には残す）: {units}",
                 units = plan.unknown.join(&list_separator())
             )
         );
@@ -188,7 +191,7 @@ pub fn render(plan: &Plan, checking: bool) {
                 "{}",
                 msg!(
                     "template.check_stage",
-                    "--check なしで打つと、置いた・上書きした・当てたファイルと記録を、template apply が次のパスで git add してステージする（commit はしない）:"
+                    "--check なしで実行すると、template apply が次のパス（置いた・上書きした・適用したファイルと記録）を git add でステージする（commit はしない）:"
                 )
             );
             for rel in &stage {
