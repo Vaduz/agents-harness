@@ -94,29 +94,39 @@ commit 前に実行するコードのチェックのうち、テストのカバ�
 
 # コードの大きさ
 
-在る言語のコードの大きさを `harness size` が測り、限度を超えるものを止める（agents-harness の crates/agents-harness/src/size/）。
-言語ごとの表は agents-harness の crates/agents-harness/src/languages/size.rs の `SIZES` が正本で、文書には書き写さない
-（→ [文書の書き方 / 設定値と一覧は文書に書き写さない](./documentation.md#設定値と一覧は文書に書き写さない)）。いまの言語は Rust と
-TypeScript で、別の言語は表に行を足し、測り方を足す。
+`harness size` は、リポジトリにある言語のコードの大きさを測り、限度を超えるものがあれば止める。測るもの・オプション・終了コードは
+`harness size -h` にある。
 
-- 項目は 3 つ。ファイルの大きさ・関数の長さ・関数の引数の数。限度の既定と、キーの意味は agents-harness の
-  crates/agents-harness/src/config/defaults.rs の `size()` が正本で、設定は `[size]`（共通の限度）と `[size.<言語>]`（言語ごとの限度。
-  0 は共通の限度に従い、負の数はその言語でその項目を判定しない）に書く。どの言語でも、空白の行とコメントの行は数えない。
-- 引き金は表の `presence`。Rust は `Cargo.toml` の追跡ファイルで、TypeScript は Node の言語ガード（→
-  [言語ガードとツール / 言語の有無の判定](./languages.md#言語の有無の判定)）。その言語が無ければ有効にならず、何も出さない（→ [言語ガードとツール / 言語が無いとき](./languages.md#言語が無いとき)）。
-- 測り方は言語が持ち、測った事実を 1 つの JSON の形で核に渡す。限度に当てて止めるのは核で、言語に依らない。
-  - Rust: ファイルの大きさは行を数えるだけで、道具が要らない。関数の長さと引数は `cargo clippy`（toolchain の clippy の component）の lint に、限度を渡して測る。
-  - TypeScript: 同梱の検査器を bun で回し、clone の `typescript` の package で構文木から測る。どの項目も検査器が要る。
-- 除外は `[size.exempt]` にパスと理由を書く。理由は、ファイルが意味空間を 1 つだけ持ち、分けても 1 関数・1 型ごとのファイルができるだけ、の場合に限る。
-  理由が空の行と、ファイルがもう限度を超えていない・無い・数えない行は、要らない行として止める。
-- 止めるのは、限度を超えたものがあるとき・除外の表に要らない行があるとき・測定そのものが落ちたときだけ。道具が無いことは失敗にしない
-  （→ [言語ガードとツール / ツールが無いマシン](./languages.md#ツールが無いマシン)）。測っていないものと入れ方を 1 行出して通す。その行は行頭を `— ` にする。
-  Rust は clippy が無くてもファイルの大きさを判定する。TypeScript は bun か `typescript` が無ければ、何も測っていないと言う 1 行を出して通る。
+- 言語の表は agents-harness の crates/agents-harness/src/languages/size.rs の `SIZES` にあり、文書には書き写さない（→
+  [文書の書き方 / 設定値と一覧は文書に書き写さない](./documentation.md#設定値と一覧は文書に書き写さない)）。
+- 今の言語は Rust と TypeScript で、別の言語は表に行を足し、測り方を足す。
+- 限度の既定とキーの意味の定義は、agents-harness の crates/agents-harness/src/config/defaults.rs の `size()` にある。設定は、共通の限度を
+  `[size]`、言語ごとの限度を `[size.<言語>]` に書く。
+- 言語が有効になる条件は、表の `presence` で決まる。Rust は `Cargo.toml` の追跡ファイル、TypeScript は Node の言語ガードである（→
+  [言語ガードとツール / 言語の有無の判定](./languages.md#言語の有無の判定)）。その言語が無ければ、何も出力しない（→
+  [言語ガードとツール / 言語が無いとき](./languages.md#言語が無いとき)）。
+- 測り方は言語ごとに持ち、測った結果を 1 つの JSON の形式で核に渡す。限度の判定は核が行い、言語に依存しない。
+- Rust のファイルの行数は、行を数えるだけで、ツールが要らない。関数の長さと引数の数は、限度を渡して `cargo clippy`（toolchain の clippy の
+  component）の lint で測る。
+- TypeScript は、同梱のチェッカーを bun で実行し、clone の `typescript` の package の構文木から測る。どの項目もチェッカーが要る。
+- 限度から除外するファイルは、`[size.exempt]` にパスと理由を書く。理由は、ファイルが意味空間を 1 つだけ持ち、分けても 1 関数・1 型ごとの
+  ファイルができるだけ、の場合に限る。
+- 理由が空の行と、ファイルが限度を超えていない・無い・数えない行は、要らない行として止める。
+- 止めるのは、限度を超えたものがあるとき、除外の表に要らない行があるとき、測定そのものが失敗したときである。
+- ツールが無いことは失敗にせず、測っていないものとインストールの方法を、行頭が `— ` の 1 行で出力する（→
+  [言語ガードとツール / ツールが無いマシン](./languages.md#ツールが無いマシン)）。Rust は clippy が無くてもファイルの行数を判定する。
+  TypeScript は、bun か `typescript` が無ければ、何も測っていないと 1 行で出力する。
 
-派生リポジトリは、`[git.pre_commit] steps` に `bootstrap size` の工程を書く（届ける docs/harness/overview.md の例にある）。commit 前の runner は言語を
-知らないので、書かなければ何も測らない。cargo を使う工程どうしは、同じ lane に置いて直列に回す（届ける docs/harness/overview.md の例は、`coverage` と同じ lane にしている）。
-点検の C35 が、工程が書かれているか・道具が在って起動するかを見る。道具が入っていない clone と、言語が在るのに工程が無い clone は `partial` になり、
-入れるコマンドか足す工程を出す（点検の終了コードは 1 になるが、commit 前の検査は道具が無いことを失敗にしない）。`[git.pre_commit] steps` が空の clone は、
-工程を確認しない（空なことは C13 が言う）。
+派生リポジトリが設定するものは次のとおりである。
 
-CI に道具を入れる工程は置かず、CI の `check` が `steps` の size の工程を回す（道具が無ければ 1 行出して通り、点検の C35 が入れ方を出す）。
+- `[git.pre_commit] steps` に `bootstrap size` のステップを書く。例は、配布する docs/harness/overview.md にある。commit 前の runner は言語を
+  知らないので、書かなければ何も測らない。
+- cargo を使うステップは、同じ lane に置いて直列に実行する。配布する docs/harness/overview.md の例は、`coverage` と同じ lane にしている。
+- CI には、コードの大きさのためのインストールのステップを置かない。CI の `check` が `steps` の size のステップを実行し、ツールが無ければ
+  1 行出力して成功する。インストールの方法は点検の C35 が出力する。
+
+点検の C35 は、ステップが書かれているかと、ツールがあって起動するかを確認する。
+
+- ツールが無い clone と、言語があるのにステップが無い clone は、`partial` になる。インストールするコマンドか、足すステップを出力する。
+- 点検の終了コードは 1 になるが、commit 前のチェックは、ツールが無いことを失敗にしない。
+- `[git.pre_commit] steps` が空の clone は、ステップを確認しない。空であることは C13 が出力する。

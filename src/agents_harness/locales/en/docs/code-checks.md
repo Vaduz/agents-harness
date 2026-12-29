@@ -109,32 +109,50 @@ and others in docs/decisions/languages.md of agents-harness.
 
 # Code size
 
-`harness size` measures the code size of the languages that are present, and stops what is over its limit
-(crates/agents-harness/src/size/ of agents-harness). The table of the languages has its source of truth in `SIZES` of
-crates/agents-harness/src/languages/size.rs of agents-harness, and is not copied into documents
-(→ [Writing documents / Do not copy setting values and lists into documents](./documentation.md#do-not-copy-setting-values-and-lists-into-documents)).
-The languages for now are Rust and TypeScript, and another language adds a row to the table and a measurer.
+`harness size` measures the code size of the languages in the repository, and stops what is over its limit. What it
+measures, its options and its exit codes are in `harness size -h`.
 
-- There are 3 items: the size of a file, the length of a function, and the number of arguments of a function. The default limits and the meaning of the
-  keys have their source of truth in `size()` of crates/agents-harness/src/config/defaults.rs of agents-harness, and the settings are written in `[size]` (the
-  common limits) and `[size.<language>]` (the limits of a language. 0 follows the common limit, and a negative number does not judge that item for the language).
-  In every language, a blank line and a comment line are not counted.
-- The trigger is the `presence` of the table. For Rust it is a tracked `Cargo.toml`, and for TypeScript it is the language guard of Node (→
-  [Language guard and tools / How a language is detected](./languages.md#how-a-language-is-detected)). If the language is absent it is not enabled and nothing is printed (→
+- The table of languages is `SIZES` in crates/agents-harness/src/languages/size.rs of agents-harness, and it is not
+  copied into documents (→
+  [Writing documents / Do not copy setting values and lists into documents](./documentation.md#do-not-copy-setting-values-and-lists-into-documents)).
+- The languages for now are Rust and TypeScript, and another language adds a row to the table and a measurer.
+- The default limits and the meaning of the keys are defined in `size()` of
+  crates/agents-harness/src/config/defaults.rs of agents-harness. Write the common limits in `[size]` and the limits of
+  a language in `[size.<language>]`.
+- The `presence` of the table decides when a language is enabled: a tracked `Cargo.toml` for Rust, and the language
+  guard of Node for TypeScript (→
+  [Language guard and tools / How a language is detected](./languages.md#how-a-language-is-detected)). If the language
+  is absent, nothing is printed (→
   [Language guard and tools / When the language is absent](./languages.md#when-the-language-is-absent)).
-- The language holds how it is measured, and hands the measured facts to the core in one form of JSON. Applying the limits and stopping is the core's, and does not depend on the language.
-  - Rust: the size of a file is counted from its lines and needs no tool. The length and the arguments of a function are measured by the lints of `cargo clippy` (the clippy component of the toolchain), given the limits.
-  - TypeScript: the bundled checker is run with bun, and measures from the syntax tree with the `typescript` package of the clone. Every item needs the checker.
-- An exemption is written in `[size.exempt]` as a path and a reason. The only reason is that the file holds one semantic space and splitting it would only make files of one function or one type each.
-  A row with an empty reason, and a row whose file is no longer over the limit, missing, or not counted, are stopped as rows that are not needed.
-- It stops only when something is over its limit, when the exemption table has a row that is not needed, or when the measuring itself fails. Missing tools are not a failure
-  (→ [Language guard and tools / Machines without the tools](./languages.md#machines-without-the-tools)). It prints in one line what was not measured and how to install, and lets it pass. The line starts with `— `.
-  Rust judges the size of a file even without clippy. TypeScript, without bun or without `typescript`, prints one line saying that nothing was measured and passes.
+- Each language holds how it is measured, and hands the measured facts to the core in one form of JSON. Applying the
+  limits is the core's, and does not depend on the language.
+- The lines of a Rust file are only counted, and need no tool. The length and the number of arguments of a function are
+  measured by the lints of `cargo clippy` (the clippy component of the toolchain), given the limits.
+- TypeScript is measured by running the bundled checker with bun, from the syntax tree of the `typescript` package of
+  the clone. Every item needs the checker.
+- Write a file to exempt from the limits in `[size.exempt]` as a path and a reason. The only reason is that the file
+  holds one semantic space and splitting it would only make files of one function or one type each.
+- A row with an empty reason, and a row whose file is not over the limit, is missing, or is not counted, is stopped as a
+  row that is not needed.
+- It stops when something is over its limit, when the exemption table has a row that is not needed, or when the
+  measuring itself fails.
+- A missing tool is not a failure. What was not measured and how to install are printed in one line that begins with
+  `— ` (→ [Language guard and tools / Machines without the tools](./languages.md#machines-without-the-tools)). Rust
+  judges the lines of a file even without clippy. TypeScript, without bun or without `typescript`, prints in one line
+  that nothing was measured.
 
-A derived repository writes a `bootstrap size` stage in `[git.pre_commit] steps` (it is in the example of the delivered `docs/harness/overview.md`). The runner before a commit
-does not know languages, so if it is not written, nothing is measured. Stages that use cargo are put in the same lane and run one after the other (the example of the delivered `docs/harness/overview.md` puts it in the
-same lane as `coverage`). C35 of the diagnosis looks at whether the stage is written and whether the tools are there and start. A clone without the tools, and a clone that has a language and no stage, are `partial`
-and C35 prints the install command or the stage to add (the exit code of the diagnosis is 1, but the checks before a commit do not treat missing tools as a failure). A clone whose `[git.pre_commit] steps` is empty
-does not have the stage checked (C13 says that it is empty).
+A derived repository sets up the following.
 
-CI gets no stage that installs the tools, and the `check` of CI runs the size stage written in `steps` (if the tools are missing, it prints one line and passes, and C35 of the diagnosis prints how to install).
+- Write a `bootstrap size` stage in `[git.pre_commit] steps`. An example is in the delivered docs/harness/overview.md.
+  The runner before a commit does not know languages, so nothing is measured unless it is written.
+- Put stages that use cargo in the same lane and run them one after the other. The example of the delivered
+  docs/harness/overview.md puts it in the same lane as `coverage`.
+- CI gets no install stage for code size. The `check` of CI runs the size stage in `steps`, and if the tools are
+  missing, it prints one line and passes. C35 of doctor prints how to install.
+
+C35 of doctor checks whether the stage is written and whether the tools are there and start.
+
+- A clone without the tools, and a clone that has a language and no stage, are `partial`. The command that installs, or
+  the stage to add, is printed.
+- The exit code of doctor is 1, but the checks before a commit do not treat a missing tool as a failure.
+- A clone whose `[git.pre_commit] steps` is empty does not have the stage checked. C13 says that it is empty.
