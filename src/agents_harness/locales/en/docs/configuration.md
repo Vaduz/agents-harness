@@ -72,7 +72,7 @@ behavior follows that value.
 - A clone that has the settings unit (`config`) in `declined` of its seed record (`.config/agent-harness-template.toml`)
   does not use the distributed template. A key that is not written falls back to the default value in the code, so
   the check does not look at keys that have no line, tables that have no section header, or the values of commented
-  lines (it gives neither guidance nor `defect`). It makes `defect` (the operation cell is `fail`) in only one case: a key that was uncommented and
+  lines (it gives neither guidance nor `defect`). It makes `defect` (the invocation aspect is `fail`) in only one case: a key that was uncommented and
   written has the same value as the default in the code. The guidance names that key as `section.key`; deleting the
   line gives the default value used when nothing is written. The `repository` line of `[language]` is the exception
   above, so it is not counted. The judgment does not change for the harness repository and for a clone that has not

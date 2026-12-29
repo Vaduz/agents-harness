@@ -243,7 +243,7 @@ blocked は「clone グループ」に、バージョンアップで tmux の配
 
 ## 点検とチェック
 
-点検の欄の値と項目の状態、判定表の作り方、commit を止めるかどうか
+点検の観点の値と項目の状態、判定表の作り方、commit を止めるかどうか
 （→ [src/agents_harness/docs/checks.md](./src/agents_harness/docs/checks.md#点検とチェック)）。
 
 - [doctor の観点と項目の状態](./src/agents_harness/docs/checks.md#doctor-の観点と項目の状態)

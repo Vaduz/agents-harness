@@ -116,7 +116,7 @@ be moved as it is
 
 ## doctor and checks
 
-The values of the cells and the states of the items in doctor, how to make decision tables, and whether to block a commit
+The values of the aspects and the states of the items in doctor, how to make decision tables, and whether to block a commit
 (→ [.agents/harness/docs/checks.md](./.agents/harness/docs/checks.md#doctor-and-checks)).
 
 - [Aspects and item states of doctor](./.agents/harness/docs/checks.md#aspects-and-item-states-of-doctor)

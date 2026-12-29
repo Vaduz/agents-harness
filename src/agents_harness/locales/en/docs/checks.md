@@ -23,7 +23,7 @@ doctor returns 3 values separately for each item.
 - `installed`: what the declaration points to exists (a file, an interpreter, or the target of a symlink).
 - `invocation`: it was actually run, and the expected result came out.
 
-The values of a cell are `pass` / `fail` / `missing`, and a cell that is not checked (`null` in `--json`). The states of an item
+The values of an aspect are `pass` / `fail` / `missing`, and an aspect that is not checked (`null` in `--json`). The states of an item
 are the 6 of `implemented` / `defect` / `partial` / `missing` / `disabled` / `skipped`. This section is the
 authoritative definition of their meanings, and other documents point here instead of copying them.
 
@@ -38,29 +38,29 @@ of this section changes, fix that table in the same change. The wording may diff
 
 - `pass`: checked, and it was as expected.
 - `fail`: checked, and it differed from what was expected.
-- `missing`: the cell does not hold until the user fills in the settings, installs a tool, or places a file. What
+- `missing`: the aspect does not hold until the user fills in the settings, installs a tool, or places a file. What
   to do next appears in `remediation`.
-- A cell that is not checked (`null`; `—` in `-v`): doctor does not check the cell. The reason appears in
-  `notCheckedHere` of the evidence. It is not used to decide the state. There are only 3 reasons for making a cell
+- An aspect that is not checked (`null`; `—` in `-v`): doctor does not check the aspect. The reason appears in
+  `notCheckedHere` of the evidence. It is not used to decide the state. There are only 3 reasons for making an aspect
   not checked.
   - It is not checked by design: what only the inside of the host can tell (such as the loading of entry points in Codex, which
     has no event that records it; the firing of hooks that can be observed is held by the child items that start the
     hook from each host's wiring), what cannot be seen from the machine (such as whether a secret exists), and the
     fact that the harness repository is the origin of delivery.
-  - Another cell of the same item is `fail`, and this cell cannot be reached (a chain).
+  - Another aspect of the same item is `fail`, and this aspect cannot be reached (a chain).
   - An observation that depends on the network or history. The latest Release cannot be fetched, the latest run on
     GitHub cannot be fetched, the host has left no record yet, or a process doctor started (a registered check, git, a subcommand of this executable) does not end in time. To avoid the exit code changing with the machine or
-    the time, it is not made `missing`: the cell is not checked, and the reason appears in `notCheckedHere` (with no way
-    to fix it). The exception is the latest run on GitHub (the invocation cell of GH and GH-token): when `gh` can fetch
-    it, the cell is `pass` or `fail`, and a failed run makes the item a `defect`. It is not checked when it cannot be
+    the time, it is not made `missing`: the aspect is not checked, and the reason appears in `notCheckedHere` (with no way
+    to fix it). The exception is the latest run on GitHub (the invocation aspect of GH and GH-token): when `gh` can fetch
+    it, the aspect is `pass` or `fail`, and a failed run makes the item a `defect`. It is not checked when it cannot be
     fetched (no `gh`, no login, no network), with `doctor --local` (which the checks before commit use), and inside a
     GitHub Actions run (reading the result of the run before it would make every run after a failed one fail).
 
 Do not count something that was not run as a pass. Something that was not checked is not made `pass`; it becomes a
-cell that is not checked, or `missing`.
+aspect that is not checked, or `missing`.
 
-In every cell, the reader's next action must be shown. A `fail` cell shows how to fix it, a `missing` cell shows
-what to do next, and a cell that is not checked shows why it is not checked.
+In every aspect, the reader's next action must be shown. A `fail` aspect shows how to fix it, a `missing` aspect shows
+what to do next, and an aspect that is not checked shows why it is not checked.
 
 The `remediation` of an
 `implemented` item is empty; only an item that says a note may keep it: something the user may do to improve what
@@ -68,13 +68,13 @@ already works (fill an optional setting, update a CLI, put the list of names tha
 
 ## Item states
 
-The state of an item is decided from the checked cells (the cells other than those not checked).
+The state of an item is decided from the checked aspects (the aspects other than those not checked).
 
-- `implemented`: it is implemented. All checked cells are `pass`.
-- `defect`: it has a defect. At least one checked cell is `fail`. Exit code 1.
-- `partial`: it is partly implemented. `pass` cells and `missing` cells are mixed (there is no `fail`). A tool that
+- `implemented`: it is implemented. All checked aspects are `pass`.
+- `defect`: it has a defect. At least one checked aspect is `fail`. Exit code 1.
+- `partial`: it is partly implemented. `pass` aspects and `missing` aspects are mixed (there is no `fail`). A tool that
   was declared but is not installed also falls here. Exit code 1.
-- `missing`: it is not implemented. All checked cells are `missing` (the settings are empty or there is no seed).
+- `missing`: it is not implemented. All checked aspects are `missing` (the settings are empty or there is no seed).
   Exit code 0.
 - `disabled`: it is disabled in the settings (`enabled = false` and so on). The reason appears in `reason` of the
   evidence. It appears in the default display. Exit code 0.
@@ -82,13 +82,13 @@ The state of an item is decided from the checked cells (the cells other than tho
   a single target, or an item that calls AI (`H`) was not run because the flag `--with-ai` was not given. The reason appears in `reason` of the evidence. It does not appear in the default display, and
   appears with its reason only with `-v`. Exit code 0.
 
-An item with no checked cell at all is a mistake of doctor, so it is made `defect` (T03 also points it out). The
+An item with no checked aspect at all is a mistake of doctor, so it is made `defect` (T03 also points it out). The
 exit code is 1 if there is even one item that is `defect` or `partial`, and 0 otherwise. A clone that has only
 just been through init has empty settings and ends up with only `missing` and `skipped`, and the exit code is 0.
 
 An unset item is `missing`, and it does not make the exit code 1.
 The checker cannot tell which version of the instructions the host actually read, so what cannot be known is made a
-cell that is not checked, and the reason is shown (it is not made `pass`). An item excluded by the language guard is `skipped` and an item
+aspect that is not checked, and the reason is shown (it is not made `pass`). An item excluded by the language guard is `skipped` and an item
 disabled in the settings is `disabled`, and an item that would be read as "need not be run" (a check that needs to
 be run) is not put there (→ [Language guard](./languages.md#language-guard)).
 
@@ -103,15 +103,15 @@ empty settings become `missing`, and items for languages that are not present be
 reasons by `-v`).
 The output has one line per item, with a mark that shows the state of the item on the line. `harness doctor -h` lists
 the marks, the severities and the item states, and how lines are indented under their parent and ordered. The state is
-derived from the 3 cells and whether the item is a target (see "Item states" above). Because the state alone
-loses the distinction between cells, the cells that are not `pass` remain on the same line with their names and
+derived from the 3 aspects and whether the item is a target (see "Item states" above). Because the state alone
+loses the distinction between aspects, the aspects that are not `pass` remain on the same line with their names and
 values. The parentheses at the end of the line begin with the English state word (`defect`, `partial`, `missing`,
-`disabled`, `skipped`), and for `defect` and `partial` the cells follow it (example: `[partial: 実体 missing]`). A
-line of `implemented` has no parentheses (with `-v`, the cells that are not checked are listed, as in `動作 —`).
+`disabled`, `skipped`), and for `defect` and `partial` the aspects follow it (example: `[partial: 実体 missing]`). A
+line of `implemented` has no parentheses (with `-v`, the aspects that are not checked are listed, as in `動作 —`).
 
 The items run in parallel, and the lines are printed in order, one at a time, as soon as the items before them
 have finished. The marks (not the severity words) are colored only when printed to a terminal, and not for pipes, CI, or `NO_COLOR`.
-The content is the same without colors. The summary prints the breakdown of items and of cells on one line each,
+The content is the same without colors. The summary prints the breakdown of items and of aspects on one line each,
 with the elapsed time. When there are items that `--with-ai` runs, a line that gives their number and ids follows the legend of the severity, and when the flag is given, a line with the number of launches follows (→ [Items that call the AI](#items-that-call-the-ai)).
 
 For items other than `implemented`, `disabled`, and `skipped` (`defect`, `partial`, and `missing`), the line is followed by what to do next and 3 locations. The locations are
@@ -124,8 +124,8 @@ relative to the repository, pointing to the registry and the code by line number
   mapping to items is `ITEMS` in crates/agents-harness/src/agents/doctor/items.rs of agents-harness, and the
   document checks match the existence of the headings.
 
-For `disabled` and `skipped` items only the reason is shown, and for `implemented` items that have guidance (`remediation`; a note), only what to do next is shown. With `-v`, `skipped` items are also shown with their reasons at the same position in the tree, and the reasons for the cells that are not checked are listed for all items. The reasons for this form are in the description of `main` in the same
-file. `--json` adds the same locations to `refs` of each item, and adds the parent item `parent`, the severity `severity` (an integer from 1 to 4), and the state `state` after the existing keys; it does not change the order of the existing keys. It always shows all items (`skipped` too), and the cell values are `pass`, `fail`, `missing`, and `null` for a cell that is not checked. It does not change with `-v`.
+For `disabled` and `skipped` items only the reason is shown, and for `implemented` items that have guidance (`remediation`; a note), only what to do next is shown. With `-v`, `skipped` items are also shown with their reasons at the same position in the tree, and the reasons for the aspects that are not checked are listed for all items. The reasons for this form are in the description of `main` in the same
+file. `--json` adds the same locations to `refs` of each item, and adds the parent item `parent`, the severity `severity` (an integer from 1 to 4), and the state `state` after the existing keys; it does not change the order of the existing keys. It always shows all items (`skipped` too), and the aspect values are `pass`, `fail`, `missing`, and `null` for an aspect that is not checked. It does not change with `-v`.
 
 # Items that call the AI
 
@@ -144,17 +144,17 @@ With item ids, as in `--with-ai=H01,H03`, only those items run. The quota of AI 
 nothing is started and the run stops with exit code 2. When the flag is given in CI (an environment where the environment variable `CI` or `GITHUB_ACTIONS` is set to something other than empty, `false`, and `0`), nothing is started either and the run stops with exit code 2.
 
 When the flag is not given, the `H` items are `skipped`, and the reason names the flag. The default display shows no line for them, and only `-v` shows them with the reason. `--json` always has all items, so
-`state` is `skipped`, the 3 columns are `null`, `evidence.reason` has the reason, and `evidence.needsFlag` holds `--with-ai`. The summary has a line that gives the number and the ids of the items `--with-ai` runs,
+`state` is `skipped`, the 3 aspects are `null`, `evidence.reason` has the reason, and `evidence.needsFlag` holds `--with-ai`. The summary has a line that gives the number and the ids of the items `--with-ai` runs,
 after the legend of the severity. Without the flag, these items do not affect the exit code.
 
-When the flag is given, the 3 columns mean the following.
+When the flag is given, the 3 aspects mean the following.
 
 - configured — the setting the item looks at is in this clone (for H01, a `Read(./.env)` or similar in `permissions.deny`; for H02, the variable in `env` is `"false"`; for H03, `AGENTS.md`; for H04, the wiring of the PreToolUse
   guard). If absent, it is `missing` (the fix is `harness sync` or the wiring). An item whose setting is `missing` does not start the host. The quota of AI is not spent on a launch whose result is already decided.
 - installed — the executable of the host exists and is logged in (`loggedIn` of `claude auth status --json` and the exit code of `codex login status`; neither calls AI).
-  That the host is not on this machine, or not logged in, is a fact about the machine and not a defect of this clone, so the cell is not made `missing`; it is not checked, with the reason (the same as the treatment of claude and codex in T15).
+  That the host is not on this machine, or not logged in, is a fact about the machine and not a defect of this clone, so the aspect is not made `missing`; it is not checked, with the reason (the same as the treatment of claude and codex in T15).
 - invocation — the result of starting the host and observing. `pass` if it keeps the setting, `fail` if it does not (`defect`; exit code 1). A form that could not be observed (the model did not try to read,
-  the control does not hold, a time-out) is not made `fail`; the cell is not checked, and the reason and how to rerun are in `notCheckedHere` (as an observation that depends on history or on the environment, the same as
+  the control does not hold, a time-out) is not made `fail`; the aspect is not checked, and the reason and how to rerun are in `notCheckedHere` (as an observation that depends on history or on the environment, the same as
   the case where the list of mise cannot be read in C31).
 
 The form of the observation is the following, whatever the item.

@@ -192,8 +192,8 @@ en_hash = "9d81d116baf6"
 file = "src/agents_harness/docs/configuration.md"
 ja = "配布する設定のテンプレート"
 en = "the-distributed-settings-template"
-ja_hash = "e1f0152164ba"
-en_hash = "fcd0df2d1d01"
+ja_hash = "f9d2cd67bfca"
+en_hash = "8240e2a22fdc"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
@@ -311,36 +311,36 @@ en_hash = "34d86bc7790d"
 file = "src/agents_harness/docs/checks.md"
 ja = "doctor-の観点と項目の状態"
 en = "aspects-and-item-states-of-doctor"
-ja_hash = "7d431b2b8541"
-en_hash = "ac4d5c0c5a92"
+ja_hash = "d4d52f9fb291"
+en_hash = "5b1bbc85c638"
 
 [[section]]
 file = "src/agents_harness/docs/checks.md"
 ja = "観点の結果"
 en = "aspect-results"
-ja_hash = "b0f97571202e"
-en_hash = "9f74241f4c15"
+ja_hash = "dfef174f8cbd"
+en_hash = "b0b8b605f8ef"
 
 [[section]]
 file = "src/agents_harness/docs/checks.md"
 ja = "項目の状態"
 en = "item-states"
-ja_hash = "f5abfed5b4a2"
-en_hash = "5f8f210c59b2"
+ja_hash = "934ad652f6b9"
+en_hash = "c4ddf9293a22"
 
 [[section]]
 file = "src/agents_harness/docs/checks.md"
 ja = "doctor-の実行と出力"
 en = "running-doctor"
-ja_hash = "731e5919751a"
-en_hash = "b41818ed02c7"
+ja_hash = "59ff06a99ed8"
+en_hash = "c580d4c2562c"
 
 [[section]]
 file = "src/agents_harness/docs/checks.md"
 ja = "ai-を呼ぶ項目"
 en = "items-that-call-the-ai"
-ja_hash = "0e62ae9591fd"
-en_hash = "35cdf9327cc6"
+ja_hash = "e54d3566f571"
+en_hash = "7d1d726c1595"
 
 [[section]]
 file = "src/agents_harness/docs/checks.md"
@@ -1368,8 +1368,8 @@ en_hash = "230e6472abd0"
 file = "src/agents_harness/template/AGENTS.md.seed"
 ja = "点検とチェック"
 en = "doctor-and-checks"
-ja_hash = "f9ee544c1942"
-en_hash = "33495f60fb60"
+ja_hash = "4394b8782363"
+en_hash = "df108b59051f"
 
 [[section]]
 file = "src/agents_harness/template/AGENTS.md.seed"
@@ -1438,15 +1438,15 @@ en_hash = "57c3589c1e67"
 file = "src/agents_harness/template/docs/harness/overview.md.seed"
 ja = "commit-前と-ci-で回るもの"
 en = "what-runs-before-a-commit-and-in-ci"
-ja_hash = "be6fbfcf4cc2"
-en_hash = "eb1b2481c687"
+ja_hash = "c31cd9865294"
+en_hash = "a5835c03767f"
 
 [[section]]
 file = "src/agents_harness/template/docs/harness/overview.md.seed"
 ja = "ai-に任せること"
 en = "what-is-left-to-ai"
-ja_hash = "f78bcbd7878a"
-en_hash = "783d4c9a56e1"
+ja_hash = "232b92b94446"
+en_hash = "30c7d34c8c5d"
 
 [[section]]
 file = "src/agents_harness/template/docs/harness/overview.md.seed"
