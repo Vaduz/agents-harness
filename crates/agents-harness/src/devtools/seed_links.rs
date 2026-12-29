@@ -172,11 +172,11 @@ fn judge(tree: &BTreeMap<String, String>, link: &Link, anchors: &mut BTreeMap<St
         if link.anchor.is_none() && tree.keys().any(|path| path.starts_with(&dir)) {
             return None;
         }
-        return Some(format!("{dest} が、同梱の seed にも届けるファイルにも無い"));
+        return Some(format!("{dest} が、同梱の seed にも配布するファイルにも無い"));
     };
     let markdown = dest.ends_with(".md");
     let Some(anchor) = link.anchor.as_deref().filter(|anchor| !anchor.is_empty()) else {
-        return (link.markdown && markdown).then(|| format!("{dest} のどの見出しかを # で書く"));
+        return (link.markdown && markdown).then(|| format!("{dest} のどの見出しかを # で指定する"));
     };
     if !markdown {
         return Some(format!("{dest} は見出しを持たない"));
@@ -238,9 +238,9 @@ mod tests {
         assert_eq!(count, 5);
         let want = [
             "seed のリンク（ja）: AGENTS.md:1: ./x.md#フェンスの中は見出しでない → x.md に見出し #フェンスの中は見出しでない が無い",
-            "seed のリンク（ja）: AGENTS.md:2: ./gone.md#頭 → gone.md が、同梱の seed にも届けるファイルにも無い",
+            "seed のリンク（ja）: AGENTS.md:2: ./gone.md#頭 → gone.md が、同梱の seed にも配布するファイルにも無い",
             "seed のリンク（ja）: AGENTS.md:3: ../out.md#頭 → clone の外を指す",
-            "seed のリンク（ja）: AGENTS.md:4: ./x.md → x.md のどの見出しかを # で書く",
+            "seed のリンク（ja）: AGENTS.md:4: ./x.md → x.md のどの見出しかを # で指定する",
             "seed のリンク（ja）: AGENTS.md:5: ./bin/run#頭 → bin/run は見出しを持たない",
         ];
         assert_eq!(found, want);

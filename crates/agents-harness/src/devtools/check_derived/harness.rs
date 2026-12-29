@@ -51,7 +51,7 @@ pub(super) fn harness_problems(built: &Built) -> Vec<String> {
     }
     let dirty = status(&built.tree, &built.env);
     if !dirty.is_empty() {
-        out.push(format!("検査が clone を汚した\n{dirty}"));
+        out.push(format!("チェックが clone を変更した\n{dirty}"));
     }
     out
 }
@@ -64,7 +64,7 @@ pub(super) fn ignored_problems(built: &Built) -> Vec<String> {
     let rules = unignore_rules(&delivered);
     if rules.is_empty() {
         return vec![format!(
-            "バージョンの固定ファイルの {} に .agents/ の下の届けたものが無い（打ち消しの規則を組めない）",
+            "バージョンの固定ファイルの {} に .agents/ の下の配布したファイルが無い（除外を戻す規則を作れない）",
             pin::DELIVERED
         )];
     }
@@ -84,7 +84,7 @@ pub(super) fn ignored_problems(built: &Built) -> Vec<String> {
         .into_iter()
         .map(|row| {
             format!(
-                "`.agents/*` を無視する派生の形（打ち消し: {}）で: {row}",
+                "`.agents/*` を無視する派生リポジトリの形（除外を戻す規則: {}）で: {row}",
                 rules.join(" ")
             )
         })

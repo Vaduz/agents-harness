@@ -37,7 +37,7 @@ pub(super) fn preflight(root: &Path, mise: &Path, name: &str, no_tag: bool) -> V
     let head_sha = git(root, &["rev-parse", "HEAD"]).1.trim().to_string();
     if no_tag {
         rows.push(Row::pass(format!(
-            "tag の commit: 見ていない（--no-tag。HEAD {} から作る）",
+            "tag の commit: チェックしていない（--no-tag。HEAD {} から作る）",
             head(&head_sha, 8)
         )));
     } else {
@@ -53,11 +53,11 @@ pub(super) fn preflight(root: &Path, mise: &Path, name: &str, no_tag: bool) -> V
         let sha = sha.trim().to_string();
         rows.push(if !found || sha.is_empty() {
             Row::fail(format!(
-                "tag の commit: 手元に {name} が無い（tag を打たずに作るときは {NO_TAG}）"
+                "tag の commit: ローカルに {name} が無い（tag を作らずに確認するときは {NO_TAG}）"
             ))
         } else if sha != head_sha {
             Row::fail(format!(
-                "tag の commit: {}（HEAD {} と違う。tag の commit を checkout してから回す）",
+                "tag の commit: {}（HEAD {} と違う。tag の commit を checkout してから実行する）",
                 head(&sha, 8),
                 head(&head_sha, 8)
             ))
@@ -72,7 +72,7 @@ pub(super) fn preflight(root: &Path, mise: &Path, name: &str, no_tag: bool) -> V
         rows.push(match mise_exec(mise, root, argv) {
             Some(answer) if !answer.is_empty() => Row::pass(format!("{label}: {answer}")),
             _ => Row::fail(format!(
-                "{label}: 起動できない（{TOOLS_REL} の道具を mise install で入れる）"
+                "{label}: 起動できない（{TOOLS_REL} のツールを mise install でインストールする）"
             )),
         });
     }

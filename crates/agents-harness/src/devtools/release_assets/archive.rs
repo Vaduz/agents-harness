@@ -73,7 +73,7 @@ fn header(member: &Member, time: u64) -> Result<[u8; 512], String> {
     ] {
         let field = format!("{value:0width$o}\0", width = width - 1);
         if field.len() != width {
-            return Err("ustar の数値欄に収まらない".to_string());
+            return Err("ustar の数値フィールドに収まらない".to_string());
         }
         header[at..at + width].copy_from_slice(field.as_bytes());
     }
@@ -164,7 +164,7 @@ fn entries(tar: &[u8]) -> Result<Vec<Entry>, String> {
         });
         at = start + size.div_ceil(512) * 512;
     }
-    Err("終わりの印が無い".to_string())
+    Err("終端のブロックが無い".to_string())
 }
 
 /// Where an uncompressed tar breaks the rule (exactly the files of `want` in that order, each a regular file with its

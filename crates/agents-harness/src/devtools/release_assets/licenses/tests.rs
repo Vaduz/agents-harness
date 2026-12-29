@@ -81,7 +81,7 @@ fn a_list_that_disagrees_with_the_linked_crates_fails() {
         (
             "removed",
             found(ENTRY, &["LICENSE"], |_| Vec::new()),
-            "一覧に在るが、入らない",
+            "一覧にあるが、実行ファイルに入らない",
         ),
         (
             "version",

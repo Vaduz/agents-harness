@@ -2,9 +2,9 @@
 
 [English](en/commands.md#command-reference)
 
-harness の下位コマンドの一覧と、それぞれの `-h` の出力。下位コマンドは意味ごとのグループに分け、グループの名前と並びは `harness -h` と同じ。下位コマンドの説明の正本は `harness <下位コマンド> -h` の出力で、この文書はその写し。
+harness のサブコマンドの一覧と、それぞれの `-h` の出力。サブコマンドは意味ごとのグループに分け、グループの名前と順番は `harness -h` と同じ。サブコマンドの説明の定義は `harness <サブコマンド> -h` の出力にあり、この文書はそのコピー。
 
-この文書は `harness commands-doc --write` が `-h` の出力から生成する（ハーネスのリポジトリでだけ回る）。手では直さない。説明を直すときは `-h` の説明を直して生成し直す。`-h` との食い違いは、`check --harness` の docs の lane の `commands-doc` が止める。
+この文書は `harness commands-doc --write` が `-h` の出力から生成する（ハーネスのリポジトリでだけ実行できる）。手動で直さない。説明を直すときは `-h` の説明を直して生成し直す。`-h` との食い違いは、`check --harness` の docs の lane の `commands-doc` が止める。
 
 ## harness
 
@@ -1744,16 +1744,22 @@ Organizer は、ListAgents の補助として使う。
 ```text
 doctor-cases — 点検のテーブルテストを実行する
 
-点検の判定表を回す。
+点検のテーブルテストを実行する。
 
     harness doctor-cases [<テストの名前の絞り込み>...]
 
-点検の判定表は crate の統合テスト（crates/agents-harness/tests/doctor.rs）なので、clone のルートで
-`mise exec -- cargo test --quiet --test doctor` を起動し、終了コードをそのまま返す（check --harness の rust の工程と同じ起動方法）。
-引数はテストの名前の絞り込みとして cargo test に渡す。`-` で始まる引数は絞り込みでないので、何も回さず終了コード 2 で止める。
+実行するもの:
+- clone のルートで `mise exec -- cargo test --quiet --test doctor` を実行する（crates/agents-harness/tests/doctor.rs）。
+- 引数はテストの名前の絞り込みとして cargo test に渡す。`-` で始まる引数は受け付けない。
 
-crate（crates/agents-harness/Cargo.toml）か mise が無い clone では、回していないことを 1 行出して 0 で終わる（道具が無いマシンで
-赤くしない）。ハーネスのリポジトリでだけ回る（入口の開発用の下位コマンド）。
+出力は cargo test の出力。crate（crates/agents-harness/Cargo.toml）か mise が無い clone では、実行していないことを 1 行出す。
+
+終了コード:
+    0  テストが成功した。crate か mise が無いときも 0
+    2  引数の誤り、ハーネスのリポジトリでない
+    ほかは cargo test の終了コード。mise を起動できないときは 1
+
+詳細は docs/development.md#rust-のテスト。
 ```
 
 ### check-derived
@@ -1761,37 +1767,39 @@ crate（crates/agents-harness/Cargo.toml）か mise が無い clone では、回
 ```text
 check-derived — init して seed を適用した新しいリポジトリで、check・doctor・Node のチェックを実行する
 
-派生リポジトリの 1 回目を組んで、ハーネスの検査と Node の 1 回目が実際に通るかを見る（同梱した seed から組む形）。
+派生リポジトリを新しく作る手順を一時ディレクトリで実行し、ハーネスのチェックと Node の初回の実行が成功するかを確認する。
 
     harness check-derived [--keep] [--package-dir <dir>] [--language <ja|en>]
 
-組み方は harness-only と同じで、部品もそこから使う。新しいリポジトリの作り方（空の git の clone に init。ADR 0003）をそのまま踏む。
+clone を作る手順:
+1. 一時ディレクトリに隔離した mise のディレクトリを作り、いまのバージョンのディレクトリに実行ファイルを置く。
+2. 空の git の clone で `init --language <言語>` を実行する。配布するファイルと、同梱の seed が置かれる。
+3. 置かれたファイルを commit する。
 
-1. 一時ディレクトリに mise の置き場を閉じ（ネットワークに出ない）、いま起動しているバージョンの置き場（github の backend の形）に
-   この実行ファイルを置く。`--package-dir <dir>` を渡すと、<dir>/harness を置く。
-2. 一時ディレクトリの空の git の clone で、その置き場の実行ファイルから init を `--language <言語>` を付けて打つ。言語は
-   `--language` で選び、既定は ja（init の既定に任せず、毎回明示して渡す）。届けるファイルと配線に
-   加えて、実行ファイルに同梱したテンプレートの seed がその言語で当たり、当てた記録ができる。当てたものを commit する。
-   置き場のバージョンをいま起動しているバージョンにするのは、init が、固定するバージョンといま起動しているバージョンが同じときだけ seed を当てるため。
-   Cargo.toml のバージョンが prerelease の間は、init が固定を拒むので組めずに落ちる。
+チェックするステップ（表示する順に実行する）:
+- (a) ハーネス: bootstrap の `sync --check` と `check hook` が 0 で終わり、doctor に defect が無く、clone が変更されない。
+- (c) `.agents/*` を無視し、配布したディレクトリだけを除外から戻す形で、(a) と同じことが成功する。
+- (b) Node の初回の実行。内容は次のとおり。
+  - 配布した package.fragment.json の scripts と devDependencies から、ルートの package.json を作る。
+  - `template apply` を実行し、node を条件にする単位が追加で適用され（前に適用した単位は記録に残る）、`template apply --check` が 0 になる。
+  - `bun install`・`bun run lint`・`bun run check:format` が成功する。
+  - docs/harness/overview.md の [git.pre_commit] steps の例を設定に書くと、`.ts` の commit が git の hook を通り、すべての step が実行される。
+  - 例のコメントになっている typecheck の step を追加しても、同じように成功する。
+  - `.tsx` は、問題の無いものが typecheck と lint を通り、型の誤りと層の規則の違反がエラーになる。
 
-工程は 3 つ。どれも、落ちたら理由と出力を並べて exit 1 にする。検査と点検は、届けた bootstrap から起動する。
+オプション:
+    --language <ja|en>   clone の言語。既定は ja
+    --package-dir <dir>  この実行ファイルの代わりに <dir>/harness を置く
+    --keep               一時ディレクトリを残して、場所を出す
 
-- (a) ハーネス — bootstrap の sync --check が 0、check hook が 0、doctor の fail が 0 で、どれも clone を汚さない。
-- (c) `.agents/*` を無視して、届けた置き場だけを打ち消す派生の形で、(a) と同じ 3 つが通る。打ち消しの規則はバージョンの固定
-  ファイルの delivered から組む。
-- (b) Node の 1 回目 — 届けた断片の scripts と devDependencies からルートの package.json を書き、ハーネスの説明の文書の手順どおり
-  bootstrap の template apply で当てる条件 node の単位（Node の設定ファイルなど。空の clone の init では置かれない）を置く。
-  記録の当てた単位が増えて前の単位が残り、続けて打つ template apply --check が 0 であることを確認し、commit する（単位の
-  名前は check-derived 自身の同梱から引かず、置き場の実行ファイルの台帳と判定に任せる）。bun install し、lint と check:format を回す。ハーネスの説明の文書の [git.pre_commit] steps の
-  例を設定に入れて計画に全部が出ることを確認し、`.ts` を 1 本足して、git の hook（届けた hook は bootstrap の check hook を
-  起動する）を通して commit し、その例の工程が全部回って通ることを見る。続けて、ハーネスの説明の文書が「自分の `.ts` を追加してから入れる」と
-  する typecheck の工程のコメントを外して足し、もう 1 本で同じことを見る。最後に `.tsx` を 1 本ずつ置いて typecheck と lint を回し、
-  違反の無い形（JSX の有無）は通り、型の誤りと層の規則の違反は落ちることを見る。
+出力は、言語と結果とステップごとの時間の 1 行と、失敗した内容。
 
-bun・mise・ネットワーク（bun install）が要るので、commit の前には回さない。bun か mise が無ければ、回していないことを出して
-exit 1 にする。結果の行には組んだ clone の言語を添える。ハーネスのリポジトリでだけ回る（入口の開発用の
-下位コマンド）。使う一時ディレクトリは終わったら消す（`--keep` なら残して場所を出す）。
+終了コード:
+    0  成功した
+    1  失敗した。bun か mise が無い。Cargo.toml のバージョンが prerelease（init が固定を拒むため、clone を作れない）
+    2  引数の誤り、ハーネスのリポジトリでない
+
+bun install がネットワークに接続するので、commit 前のチェックには入れていない。詳細は docs/development.md#派生リポジトリの形での確認。
 ```
 
 ### release-check
@@ -1799,38 +1807,32 @@ exit 1 にする。結果の行には組んだ clone の言語を添える。ハ
 ```text
 release-check — tag の名前と crate のバージョンが一致するかを確認する
 
-リリースの前に、打つ tag の名前と Cargo.toml のバージョンを照合する。
+tag を作る前に、作る tag の名前と Cargo.toml のバージョンなどをチェックする。tag は作らない。
 
     src/agents_harness/bin/bootstrap release-check <tag> [--branch <名前>]
 
-package の形では tag が package のバージョンになる（→ docs/release.md#バージョンと-tag）。tag を打つ前に、打とうとして
-いる名前でこれを回し、全部が合ってから打つ。打つのは人が確認してから（複数エージェントで回すときは、Organizer
-がユーザに確認してから）で、この道具は tag を打たない。
+チェックする内容:
+- 名前が `v<メジャー>.<マイナー>.<パッチ>` か、後ろに `-<prerelease>` を付けた形である。
+- 数字の先頭に 0 を付けていない。prerelease は `[0-9A-Za-z-]+` を `.` でつないだもの。
+- HEAD の crates/agents-harness/Cargo.toml の `[package] version` が、名前から `v` を除いたものと同じ。
+- その名前の tag が、ローカルにも origin にも無い。
+- ほかの `v` の形の tag（ローカルと origin）のどれよりも、semver の順で新しい。名前の形が違うときは、この比較をしない。
+- ワーキングツリーに変更が無い。追跡していないファイルも数える。
+- HEAD が origin の main にある（同じ commit か、その祖先）。
 
-見るもの。どれか 1 つでも合わなければ、合わないものと理由を並べて終了コード 1。
+オプション:
+    --branch <名前>  main の代わりに、この branch で HEAD をチェックする。main 以外では、同じ `v<メジャー>.<マイナー>` の tag とだけ比較する
 
-- 名前が `v<メジャー>.<マイナー>.<パッチ>` か、semver の prerelease を付けた `v<メジャー>.<マイナー>.<パッチ>-<識別子>`
-  （`v1.0.0-rc.1` など。識別子は `[0-9A-Za-z-]+` を `.` でつないだもの）の形（数字の先頭に 0 を付けない）。バージョンの文字列
-  だけでは実測用の tag（probe-22-1 など）と見分けられないので、名前の形で見る。
-- HEAD の `crates/agents-harness/Cargo.toml` の `[package] version` が、
-  名前から `v` を除いたものと同じ（`v1.0.0-rc.1` なら `1.0.0-rc.1`）。入口（bootstrap の sh）は
-  バージョンを持たない（sync が中身で一致させる届けるファイルなので、バージョンの文字列で追わない）。
-- その名前の tag が、手元にも origin にも無い。打った tag は動かさず消さないので、在れば打ち直せない。
-- ほかの `v` の形の tag（手元と origin。その名前自身は除く）のどれよりも新しいバージョン。順は semver のもので、数の並びが
-  同じなら prerelease の無いほうが新しく、prerelease どうしは識別子を左から比べる（数だけの欄は数として比べる）。
-  `--branch` で main 以外の branch（保守の branch）を渡したときは、同じ `v<メジャー>.<マイナー>` の系列の tag だけと
-  比べる（新しい系列の tag が在っても、古い系列の tag を保守の branch から打てるようにするため）。
-- 作業ツリーが clean（`git status --porcelain` が空。追跡していないファイルも数える）。
-- HEAD が origin の main に在る（origin の main と同じか、その祖先）。origin の main が手元に無い commit を
-  指していれば、先に進んでいるとして落とす（fetch してから回す）。`--branch <名前>` を渡すと、main の代わりにその branch
-  で見る。保守の branch から打つ tag は main の履歴の外に在るため
-  （→ docs/decisions/release.md#リリースの前に-tag-の名前とバージョンを照合する-release-check-を回しtag-は検査では打たない）。
+origin には `git ls-remote` でリクエストするだけで、fetch も書き込みもしない。リクエストが失敗した項目は、エラーにする。
 
-origin は `git ls-remote` で問い合わせるだけで、この道具は fetch もせず、手元の ref も作業ツリーも書かない。
-問い合わせに失敗したら、確認できないとして落とす（確認せずに通さない）。
+出力は、項目ごとの ✓ か ✗ の行と、まとめの行。
 
-終了コードは 0（打ってよい）・1（合わないものが在る）・2（使い方の誤り・ハーネスのリポジトリでない）。
-ハーネスのリポジトリでだけ回る（入口の開発用の下位コマンド）。判定表は `crates/agents-harness/tests/release_check.rs`。
+終了コード:
+    0  すべての項目が成功した。tag は、人が確認してから作る
+    1  失敗した項目がある
+    2  引数の誤り、ハーネスのリポジトリでない
+
+詳細は docs/release.md#release-check-を実行する。
 ```
 
 ### harness-only
@@ -1838,28 +1840,36 @@ origin は `git ls-remote` で問い合わせるだけで、この道具は fetc
 ```text
 harness-only — ハーネスを入れただけの clone で、check と doctor が通るかを確認する
 
-実行ファイルを入れて init しただけの clone で、check（hook）と doctor が通るかを見る（docs/development.md#commit-前のチェック）。
+実行ファイルを入れて init しただけの clone で、check（hook）と doctor が成功するかをチェックする。
 
     harness harness-only [--keep] [--package-dir <dir>]
 
-ハーネスの検査と点検が、派生リポジトリが自分で置くもの（seed に当たる README・AGENTS.md・CI など）を前提に
-していないかを機械で見る。前提にしていると、ハーネスを入れただけの clone で落ちる。
+実行するステップ:
+1. 一時ディレクトリに隔離した mise のディレクトリを作り（ネットワークに接続しない）、固定するバージョンのディレクトリに実行ファイルを置く。
+2. 空の git の clone で、その実行ファイルから `init --no-template` を実行する。
+3. init が置いたファイルを commit し、その clone の bootstrap から check hook と doctor を実行する。
+4. 必ず失敗する step を設定に追加した commit が、git の hook で止まることを確認する。
 
-1. 一時ディレクトリに mise の置き場を閉じ（ネットワークに出ない）、固定するバージョンの置き場（installs の下の
-   github-vaduz-agents-harness/<バージョン>/harness。mise の github の backend が入れる形）に、この実行ファイルを置く。
-2. その置き場の実行ファイルで、一時ディレクトリの空の git の clone に init する。init は conf.d にバージョンを書き、届ける
-   ファイルと bootstrap を置く。
-3. 届けたものを commit し、その clone の bootstrap から check hook（git の pre-commit と同じ）と doctor を回す。check が 0 で
-   終わり、doctor の fail が 0 で、どちらも clone を汚さないことを見て、結果を 1 行にまとめる。届けるファイルが必ず含む種類
-   （置き場の実行ファイルの照合）と、git の hook の向き（core.hooksPath）も見る。
-4. 必ず失敗する step を設定に足した commit を、git の hook を通して打ち、止まることを見る（commit 前の検査が bootstrap
-   越しに回っていることの確認）。試した後は設定と変更を戻す。
+成功の条件:
+- check hook が 0 で終わり、doctor に defect が無く、どちらも clone を変更しない。
+- 配布するファイルに必ず含まれる種類が、clone にある。
+- core.hooksPath が、エントリーポイントを起動する pre-commit のディレクトリを指す。
+- ステップ 4 の commit が止まる。
 
-`--package-dir <dir>` を渡すと、この実行ファイルの代わりに <dir>/harness を置き場に置く。判定表が、振る舞いを壊した
-実行ファイルで落ちることを見るための口。
+派生リポジトリが自分で作るファイル（README・AGENTS.md・CI など）を前提にしていると、失敗する。
 
-mise が無いマシンでは 1 行知らせて 0 で終わる（道具が無いマシンで赤くしない）。ハーネスのリポジトリでだけ回る（入口の開発用の
-下位コマンド）。使う一時ディレクトリは終わったら消す（`--keep` なら残して場所を出す）。
+オプション:
+    --package-dir <dir>  この実行ファイルの代わりに <dir>/harness を置く
+    --keep               一時ディレクトリを残して、場所を出す
+
+出力は、結果の 1 行と、失敗した項目の出力。
+
+終了コード:
+    0  成功した。mise が無いマシンでは、実行していないことを 1 行出して 0
+    1  失敗した
+    2  引数の誤り、ハーネスのリポジトリでない
+
+詳細は docs/development.md#rust-のテスト。
 ```
 
 ### release-assets
@@ -1867,57 +1877,47 @@ mise が無いマシンでは 1 行知らせて 0 で終わる（道具が無い
 ```text
 release-assets — Release に添付するファイルを作る
 
-Release の資産を作る（docs/release.md#release-のアセットをビルドする）。
+Release のアセット（Linux と macOS の tar.gz と sha256）をビルドして、target/release-assets/<tag>/ に作る。
 
     src/agents_harness/bin/bootstrap release-assets <tag>             tag の commit から作る
-    src/agents_harness/bin/bootstrap release-assets <名前> --no-tag   tag を打たずに HEAD から作る（確認用）
+    src/agents_harness/bin/bootstrap release-assets <名前> --no-tag   tag を作らずに HEAD から作る（確認用）
     src/agents_harness/bin/bootstrap release-assets <tag> --target <target>   指定した target だけ作る（複数回指定できる）
 
-tag を打って push した後、Release を作る前に回す（Organizer が手元で回す。GitHub Actions では回さない。docs/release.md#公開する）。linux-gnu の x86_64・aarch64 と apple-darwin の aarch64（`--target` を付けたときは、指定した target だけ）を
-`mise exec -- cargo zigbuild --release --locked --target <target> --target-dir <clone>/target -p agents-harness` で build する。
-linux-gnu の target には glibc のバージョンを付ける（`x86_64-unknown-linux-gnu.<GLIBC_VERSION>`。zig がそのバージョンの glibc に対して link する。バージョンは GLIBC_VERSION が正本）。
-資産の名前と `--target` に渡す名前には付けない。
-build には `RUSTFLAGS` の代わりに `CARGO_ENCODED_RUSTFLAGS` を渡し、実行ファイルに build の置き場のパスが入らないようにする
-（cargo が取ってきた crate の置き場を `/cargo/registry/src` と `/cargo/git/checkouts` に書き換える。apple-darwin では zig に `-s` を渡す）。
+tag も Release も作らない。<名前> は - や . で始められず、/ を含められない。
 
-build した後、clone の target/release-assets/<tag>/ に次を書く（前の中身は消してから書く）。
+ビルドする内容:
+- target は x86_64-unknown-linux-gnu・aarch64-unknown-linux-gnu・aarch64-apple-darwin。
+- `mise exec -- cargo zigbuild --release --locked` でビルドする。
+- Linux の target は、コードの GLIBC_VERSION の glibc に対してリンクする。
+- RUSTFLAGS は使わない。実行ファイルにビルドしたマシンのパスが入らないように、CARGO_ENCODED_RUSTFLAGS を指定する。
 
-- harness-<target>.tar.gz — 直下に harness と、表示のファイル 3 つ（LICENSE・THIRD-PARTY-LICENSES.txt・RUST-STD-COPYRIGHT.html）。
-  aarch64-unknown-linux-gnu には、4 つ目の GLIBC-START-SOURCE.txt（実行ファイルに link する glibc の起動用の部品のソースと、変更して build し直す手順）も入れる
-  （ustar。所有者 0/0・harness は 0755 で表示は 0644・時刻は commit の committer の時刻）。
-  ustar を書き、`gzip -n -9` で縮める。同じ実行ファイル・表示・commit の時刻・gzip から同じバイト列になる。
-  名前に target が入るので、mise の github backend が OS と arch ごとに選ぶ。
-- harness-<target>.tar.gz.sha256 — sha256sum の形。Release には付けず、upload の後に GitHub の API の資産の digest と照らす。
+ビルドの前のチェック:
+- ワーキングツリーに変更が無い。
+- ローカルの tag の commit が HEAD と同じ。--no-tag ではチェックしない。
+- zig と cargo-zigbuild を `mise exec` で実行できる。
+- 第三者のライセンスの一覧（licenses.toml）が、依存する crate と合う。一覧の [toolchain] が rust-dev.toml の宣言と同じ。
+- Linux の target では、実行ファイルに入る glibc の起動用のコンポーネントが、一覧の [glibc] と合う。
 
-build の前に見るもの。どれか 1 つでも合わなければ、理由を並べて終了コード 1（何も build しない）。
+作るファイル（前の内容は消してから書く）:
+- harness-<target>.tar.gz。中身は harness と LICENSE・THIRD-PARTY-LICENSES.txt・RUST-STD-COPYRIGHT.html。
+  aarch64 の Linux には GLIBC-START-SOURCE.txt も入る。同じ入力からは同じバイト列になる。
+- harness-<target>.tar.gz.sha256。Release には付けず、upload の後に GitHub の API の digest と比較する。
 
-- 作業ツリーが clean（release-check と同じ）。
-- 手元の tag（refs/tags/<tag>）の commit が HEAD と同じ。--no-tag では見ず、HEAD から作る。tag が無いときに HEAD へ黙って
-  切り替えない（名前の打ち間違いで HEAD を作らないため）。名前の形とバージョンの照合は release-check の役目で、ここでは見ない。
-- build の道具（zig と cargo-zigbuild。.config/mise/conf.d/rust-dev.toml）を mise exec で起動できる。
-- 第三者のライセンスの一覧（crates/agents-harness/src/devtools/release_assets/licenses.toml）が、target ごとに
-  `cargo tree` の通常の依存（手続き的マクロを除く）と、名前・バージョン・ライセンスの式・crate の持つライセンスのファイルで合い、
-  一覧の [toolchain] が rust-dev.toml の rust と zig の宣言と同じ（docs/decisions/release.md#release-の資産に第三者のライセンスの表示を入れる）。
-- Linux の target を作るときは、実行ファイルに入る glibc の起動用の部品が一覧の [glibc] と合う。build の zig で、小さいプログラムを x86_64 と aarch64 の
-  Linux 向けに専用の cache で link し、zig が compile したファイル（aarch64 の start-2.33.S と include するファイルの組と、それ以外の C とアセンブリのソースの組）の
-  digest と、glibc の下限を照らす（docs/decisions/release.md#aarch64-の-linux-の資産には-glibc-の起動用の部品の表示とソースを入れる）。
+作った後のチェック:
+- tar.gz の中身が上のファイルだけで、順番・権限（harness は 0755、ほかは 0644）・所有者 0/0・commit の時刻が合う。
+- 実行ファイルに、clone と cargo のディレクトリのパスが入っていない。
+- Linux の実行ファイルが、GLIBC_VERSION より新しい GLIBC のバージョンを必要としない。
+- 実行ファイルが、実行するマシンの libc の malloc を使う。
+- このマシンの target の harness が --version に答え、名前のバージョンと同じ。--no-tag では比較せず、答えを出すだけ。--target でこのマシンの target を外したときは起動しない。
 
-すべて build できてから書き、書いた後に確認する。どれか 1 つでも合わなければ、書いた資産を消して終了コード 1。
+出力は、項目ごとの ✓ か ✗ の行と、アセットの sha256。
 
-- tar.gz の中身（ustar の見出しを読む）: harness と表示のファイル（aarch64 の Linux は 4 つ、ほかは 3 つ）だけがその順に在る・通常のファイル・harness は 0755 で
-  表示は 0644・所有者 0/0・時刻が commit の時刻・中身が build した harness と、build の前に作った表示と同じ。
-- 実行ファイルが、clone の置き場と cargo の置き場のパスを持たない（持つと、置き場が違う build と同じバイト列にならない）。
-- linux-gnu の実行ファイルが、GLIBC_VERSION より新しい GLIBC のバージョン（`GLIBC_2.34` のような文字列）を持たない（持つと、古い glibc のマシンで
-  起動しない）。実行ファイルの文字列表に在る名前（NUL に挟まれた `GLIBC_<数>.<数>`）のうち最も大きいものを読み、1 つも読めないときも落とす。
-- 実行ファイルが、`malloc` を動かすマシンの libc から取る（Linux は `libc.so.6` に動的に link して `malloc` を読み込む。macOS は `/usr/lib/libSystem.B.dylib` に link して
-  `_malloc` を読み込む。実行ファイルの文字列表に在る名前（NUL に挟まれた文字列）で見る）。無ければ、自前の libc と malloc を持つ形として落とす。
-  Linux の実行ファイルが ELF のときは、`.dynsym` で `malloc` が未定義（読み込み）であることも見る（実行ファイルが `malloc` を定義して export する形を落とす）。macOS は名前だけで見る。
-  自前の `malloc` を持つが export しない形（Rust の global allocator を替える変更など）は、見分けられない（docs/decisions/release.md#release-の資産に入る-malloc-を作るたびに確認する）。
-- このマシンの OS と arch の tar.gz を展開した harness が `--version` に答え、そのバージョンが名前から v を除いたものと同じ（--no-tag では
-  照らさず、答えだけを出す。このマシンの target を `--target` で外したときは起動しない）。
+終了コード:
+    0  アセットを作った
+    1  失敗した項目がある（ビルドの失敗を含む）。ビルドの前のチェックで失敗すると、何もビルドしない。作った後のチェックで失敗すると、作ったアセットを消す
+    2  引数の誤り（--target の知らない名前を含む）、ハーネスのリポジトリでない
 
-終了コードは 0（作った）・1（合わないものが在る・build に失敗した）・2（使い方の誤り。`--target` に TARGETS に無い名前を渡したときを含む）。ハーネスのリポジトリでだけ回る
-（入口の開発用の下位コマンド）。tag も Release も作らない。判定表は crates/agents-harness/tests/release_assets.rs。
+詳細は docs/release.md#release-のアセットをビルドする。
 ```
 
 ### template-ledger
@@ -1925,30 +1925,32 @@ build の前に見るもの。どれか 1 つでも合わなければ、理由�
 ```text
 template-ledger — テンプレートの seed の過去のバージョンの一覧を更新する
 
-テンプレートの seed を同梱する台帳を作り、同梱と食い違っていないかを確認する（→
-docs/adr/0003-bundle-template-seeds-in-harness.md#決定）。
+テンプレートの seed のマニフェストを同梱の内容に合わせて書き、食い違いを確認する。
 
-    src/agents_harness/bin/bootstrap template-ledger            台帳の [history.<言語>] を同梱の今の中身に合わせる
-    src/agents_harness/bin/bootstrap template-ledger --check    台帳と同梱の食い違いと、seed のリンク切れと目次の欠けを並べる（書かない）
+    src/agents_harness/bin/bootstrap template-ledger            マニフェストの [history.<言語>] を、同梱の今の内容に合わせる
+    src/agents_harness/bin/bootstrap template-ledger --check    食い違いと、seed のリンク切れと、目次の不足を出す（書かない）
 
-台帳は src/agents_harness/harness-template.toml で、単位（[[unit]]）と、言語ごとにパスごとの過去のバージョンの blob の名前
-（[history.<言語>]。新しい順で、先頭が同梱する今の中身）を持つ。同梱の置き場は src/agents_harness/template/ で、各ファイルは
-派生リポジトリでのパスに .seed を付けた名前で置く。seed の訳は src/agents_harness/locales/<言語>/template/ の下に同じ名前で
-置く。原文（ja）のバージョンの列は同梱の全部を、訳の言語のバージョンの列は訳の在るパスだけを持つ。同梱に数えるのは
-git が追跡しているファイル（build.rs が同梱するものと同じ）なので、書いたファイルは git add してから回す。blob の名前は git の
-SHA-1 の形で、中身から数える。
+対象:
+- マニフェストは src/agents_harness/harness-template.toml。単位（[[unit]]）と、言語ごとの過去の内容の blob の名前（[history.<言語>]）を持つ。
+- seed は src/agents_harness/template/ の下に、派生リポジトリでのパスに .seed を付けた名前で置く。訳は src/agents_harness/locales/<言語>/template/ に置く。
+- 同梱に数えるのは git が追跡するファイルだけなので、書いたファイルは git add してから実行する。
 
-- 引数なし: 言語ごとに、同梱する今の中身の blob の名前がバージョンの列の先頭と違えば先頭に足し、同梱に無いパスの行を外す。書き換える
-  のは [history.<言語>] の表だけで、ほかの表とコメントは残す（[history.<言語>] は台帳の最後の表に置く）。書いた後に食い違いが
-  残れば並べて 1。
-- --check: 単位と同梱と [history.<言語>] の食い違いと、seed のリンク切れと目次の欠けを並べて 1。無ければ 0。単位が 1 つも無い
-  台帳も落とす。seed のリンクと目次は、原文の言語と、seed の訳を持つ言語ごとに、空の clone に init を打った直後の clone（届けるファイルと
-  seed。その言語の訳が在れば訳）を作業ツリーから組んで見る。Markdown の seed はリンクを、それ以外の seed は注釈の中の、.md の
-  パスに # で見出しを付けた名指しを解き、行き先と見出しが在ることを見る。目次は、目次の seed（[docs] index の既定）が、届ける
-  文書の置き場の直下の .md の、# の見出しを全部指していることを見る（## 以下は求めない。派生リポジトリの
-  [docs] index_heading_depth の既定とは別）。check --harness の docs の lane が、文書だけの変更でも回す。
-終了コードは 0（合っている）・1（食い違いが在る）・2（使い方の誤り・ハーネスのリポジトリでない）。
-ハーネスのリポジトリでだけ回る（入口の開発用の下位コマンド）。
+引数の無い実行は、今の内容の blob の名前を [history.<言語>] の先頭に追加し、同梱に無いパスの行を外す。ほかの表とコメントは変えない。[history.<言語>] はマニフェストの最後の表に置く。
+
+--check と、引数の無い実行の書いた後のチェック:
+- 単位・同梱・[history.<言語>] が合う。単位が 1 つも無いマニフェストはエラーにする。
+- seed のディレクトリにあるファイルの名前に .seed が付いている。
+- 原文と、seed の訳がある言語ごとに、init の直後の clone を作り、seed のリンク先と見出しがある。
+- 目次の seed が、配布する文書の # の見出しをすべて指している（## より下は指さなくてよい）。
+
+出力は、リンクと見出しの数、追加した行と外した行、問題の一覧、まとめの 1 行。
+
+終了コード:
+    0  合っている
+    1  食い違いがある。マニフェストを読めない、書けない
+    2  引数の誤り、ハーネスのリポジトリでない
+
+詳細は docs/development.md#seed-を直す。
 ```
 
 ### issue-refs
@@ -1956,15 +1958,27 @@ SHA-1 の形で、中身から数える。
 ```text
 issue-refs — 追跡しているファイルの Issue 番号の参照を一覧にする
 
-追跡済みのファイルの中の Issue 番号の参照（# と数字の並び）を一覧にする（→ docs/development.md#決定の記録の保存先と-1-件の形式）。
+追跡するファイルにある Issue 番号の参照（# と数字の並び）を一覧にする。
 
-    issue-refs            1 件でも在れば exit 1
-    issue-refs --no-gate  一覧を出すだけ（exit 0）
+    issue-refs            参照が 1 件でもあれば失敗にする
+    issue-refs --no-gate  一覧を出すだけで、失敗にしない
 
-公開すると Issue が読めなくなるので、Issue 番号を書かず、決定は docs/decisions/ の下の決定の記録を指して書く。
-拾うのは、直前が英数字・_・& でない # に 1〜4 桁の数字が続き、その後ろが語の文字でないもの（HTML の数値文字参照・文書の
-見出しへのリンクの # と数字・`#12px` は拾わない）。除外はパスごとに理由つきでコードの表（EXCLUDED）に持つ（設定にしない）。
-ハーネスのリポジトリでだけ回る（入口の開発用の下位コマンド）。止める形が既定で、降りるほうを明示する（--no-gate）。
+参照として扱うもの:
+- 1〜4 桁の数字が続く #。直前が英数字・_・& なら扱わない。
+- 数字の直後に英字や日本語の文字などが続くものは扱わない（`#12px` など）。
+
+読まないもの:
+- シンボリックリンクと、UTF-8 のテキストでないファイル。
+- コードの表（EXCLUDED）にあるパス。表は理由つきで、設定では変えられない。
+
+出力は、件数の行と、1 件ずつの パス:行 と番号。番号の代わりに、docs/decisions/ の下の決定の記録を指して書く。
+
+終了コード:
+    0  参照が無い。--no-gate では参照があっても 0
+    1  参照がある、または git がファイルの一覧を返さない
+    2  引数の誤り、ハーネスのリポジトリでない
+
+詳細は docs/development.md#issue-番号を書かずに決定を指す。
 ```
 
 ### private-names
@@ -1972,19 +1986,30 @@ issue-refs — 追跡しているファイルの Issue 番号の参照を一覧�
 ```text
 private-names — 追跡しているファイルに公開してはいけない名前が無いかを確認する
 
-追跡済みのファイルに、公開してはいけない名前が無いかを、リポジトリの外の一覧と照らす（→ docs/development.md#公開してはいけない名前の一覧）。
+追跡するファイルに公開してはいけない名前が無いかを、リポジトリの外の一覧と比較する。
 
-    private-names    1 件でも当たれば exit 1
+    harness private-names
 
-一覧は、環境変数 AGENTS_HARNESS_PRIVATE_NAMES が指すファイル。無ければ $XDG_CONFIG_HOME（無ければ ~/.config）の下の
-agents-harness/private-names。1 行に 1 つの名前を書き、# で始まる行と空の行は飛ばす。一覧が無いか、名前が 1 つも無ければ、
-何も照らしていないと 1 行で言って exit 0。一覧が在って読めないとき、環境変数が指すファイルが無いときは exit 1。
-名前は、大文字と小文字を区別せず、名前の中の空白・-・_ で分けた語が、空白・-・_ のどれか 1 つでつながるか、続けて書かれた形に
-当たる。前後が ASCII の英字の所は当たらない（数字と日本語が続くのは当たる）。見るのは追跡しているファイルの作業ツリーの中身と
-パスで、commit のメッセージ・PR の本文・Issue は見ない。
-当たりは パス:行 と一覧の行番号だけを出し、名前と行の本文は出さない。普通の語と同じ 1 語の名前が普通の文に当たったときは、
-文を書き換えるか、一覧からその名前を外す。
-ハーネスのリポジトリでだけ回る（入口の開発用の下位コマンド）。
+一覧のファイル:
+- 環境変数 AGENTS_HARNESS_PRIVATE_NAMES が指すファイル。
+- 指していなければ、$XDG_CONFIG_HOME（無ければ ~/.config）の下の agents-harness/private-names。
+- 1 行に 1 つの名前を書く。# で始まる行と空の行は読まない。
+
+マッチのしかた:
+- 大文字と小文字を区別しない。
+- 名前を空白・-・_ で分けた語が、空白・-・_ のどれか 1 つでつながる形と、続けて書いた形にマッチする。
+- 前か後が ASCII の英字の箇所はマッチしない。数字や日本語の文字が続く箇所はマッチする。
+- 読むのは、追跡するファイルのワーキングツリーの内容とパス。commit のメッセージ・PR の本文・Issue は読まない。
+
+出力は、パス:行 と一覧の行番号だけ。名前と行の本文は出さない。普通の語と同じ名前が普通の文にマッチしたときは、文を書き換えるか、
+一覧からその名前を外す。
+
+終了コード:
+    0  マッチが無い。一覧のファイルが無いか、名前が 1 つも無いときは、比較していないことを 1 行出して 0
+    1  マッチがある。一覧やファイルを読めない。環境変数が指すファイルが無い
+    2  引数の誤り、ハーネスのリポジトリでない
+
+詳細は docs/development.md#公開してはいけない名前の一覧。
 ```
 
 ### comment-language
@@ -1992,21 +2017,32 @@ agents-harness/private-names。1 行に 1 つの名前を書き、# で始まる
 ```text
 comment-language — コードのコメントと失敗のメッセージに残る日本語を一覧にする
 
-追跡済みの Rust・TypeScript・TOML・YAML のコメントと、Rust の表明の類・panic! の類・expect の文の引数に在る日本語の文を一覧にする（コードのコメントと、開発する人だけが読む文は英語だけで書く）。
+追跡する Rust・TypeScript・TOML・YAML のコメントと、Rust の失敗の文にある日本語を一覧にする。コードのコメントと開発者だけが読む文は英語で書く。
 
-    comment-language            1 件でも在れば exit 1
-    comment-language --no-gate  一覧を出すだけ（exit 0）
+    comment-language            日本語の行が 1 行でもあれば失敗にする
+    comment-language --no-gate  一覧を出すだけで、失敗にしない
 
-文の引数は、assert!・debug_assert! の 2 番目以降、assert_eq!・assert_ne! とその debug_ の形の 3 番目以降、panic!・unreachable!・todo!・unimplemented! の全部、
-expect・expect_err の引数。比べる値と、文の引数の中のほかの呼び出し・配列・ブロックに渡す文字列は見ない。位置を決められないときは出さない。
+失敗の文として読む引数:
+- assert!・debug_assert! の 2 番目以降。
+- assert_eq!・assert_ne! と、その debug_ で始まる形の 3 番目以降。
+- panic!・unreachable!・todo!・unimplemented! のすべて。
+- expect・expect_err の引数。
+- 比較する値と、文の引数の中の別の呼び出し・配列・ブロックに渡す文字列は読まない。位置を特定できないときも読まない。
 
-見ないもの: shell（.sh）と .gitignore のコメント。束縛を通して文になる文字列（判定表の項の名前・表明の外で組み立てる文）と、試験を飛ばすときの知らせ
-（位置だけでは試験の入力や期待値と分けられない）。
+読まないもの:
+- shell（.sh）と .gitignore のコメント。
+- 変数を通して文になる文字列と、テストを飛ばすときの知らせ。
+- バッククォートか引用符（"…"・“…”・「…」）の中の文字列と、日本語の見出しへの参照（ファイル名に # と見出しを続けた形）。
+- コードの表（EXCLUDED）にあるディレクトリと、src/agents_harness/locales/en/ に訳があるファイルの原文。
 
-残してよい日本語は、引いたもの: バッククォートか引用符（"…"・“…”・「…」）の中の文字列と、日本語の見出しへの参照
-（ファイル名に # と見出しの文字列を続けた形）。言語ごとに届ける対の日本語の側と、前のバージョンの写しの試験のデータは、ファイルごと除く（理由つきで
-コードの表 EXCLUDED と、src/agents_harness/locales/en/ に訳が在るファイル）。ハーネスのリポジトリでだけ回る（入口の開発用の
-下位コマンド）。止める形が既定で、降りるほうを明示する（--no-gate）。
+出力は、件数の行と、1 行ずつの パス:行 とその行の内容。
+
+終了コード:
+    0  日本語の行が無い。--no-gate では行があっても 0
+    1  日本語の行がある、または git がファイルの一覧を返さない
+    2  引数の誤り、ハーネスのリポジトリでない
+
+詳細は docs/development.md#コードのコメントは英語だけで書く。
 ```
 
 ### help-comments
@@ -2014,19 +2050,27 @@ expect・expect_err の引数。比べる値と、文の引数の中のほかの
 ```text
 help-comments — コードのコメントにコピーしたサブコマンドの説明が、ヘルプの出力と一致するかを確認する
 
-下位コマンドの説明の写し（cli.rs のディスパッチャーのコメント）が `<下位コマンド> -h` の出力と一致するかを見る。
+cli.rs のコメントにコピーしたサブコマンドの説明が、-h の出力と一致するかをチェックする。
 
-    help-comments           一致を見る（食い違いが在れば exit 1）
-    help-comments --write   コメントを `-h` の出力から書き直す
+    help-comments           一致をチェックする
+    help-comments --write   コメントを -h の出力から書き直す
 
-下位コマンドの説明の正本は `-h` の出力（各下位コマンドの description()）で、crates/agents-harness/src/cli.rs の `ported()` の、
-下位コマンドごとの行の真上のコメントは、その英語の出力の写し（コードのコメントは英語だけで書く。開発用の下位コマンドは
--h を訳さないので写さない。説明は docs/commands.md で読む）。文書は説明を書き写さず、この写しを指す（配る文書は派生リポジトリに届くのでリンクにせず `harness <名前> -h` と名指す）。コメントは印の行
-`// harness <名前> -h` に英語の出力を続ける。出力は、この実行ファイルを `<名前> -h` で、AGENTS_HARNESS_LANG=en で起動して
-取る。行末の空白と末尾の空行は比べない。
-見るのは、cli.rs の下位コマンドの行（`COMMANDS` の module と dev の種類）のうち開発用でないものにコメントが在って `-h` の出力と
-同じこと、開発用の下位コマンドの行に写しが無いこと、`ported()` に表に無い名前が無いこと。食い違いは、下位コマンドごとに最初の違う行の期待と実際を出す。
-ハーネスのリポジトリでだけ回る（入口の開発用の下位コマンド）。
+対象は crates/agents-harness/src/cli.rs の `ported()` の行:
+- 開発用でないサブコマンドの行の真上に、`// harness <名前> -h` の行と、英語の -h の出力のコメントを置く。
+- 開発用のサブコマンドには、コピーを置かない。
+- `ported()` には、サブコマンドの表（COMMANDS）の module と dev の種類がすべてあり、ほかの名前が無いこと。
+- -h の出力は、この実行ファイルを AGENTS_HARNESS_LANG=en で実行して読む。行末の空白と末尾の空行は比較しない。
+
+--write はコメントだけを書き直す。`ported()` の行の追加と削除はしない。
+
+出力は、成功ならサブコマンドの数。一致しないサブコマンドは、最初に違う行の期待する内容と実際の内容を出す。
+
+終了コード:
+    0  一致している。--write では書いたか、書き直す所が無い
+    1  食い違いがある。cli.rs か -h の出力を読めない。--write では書けなかった
+    2  引数の誤り、ハーネスのリポジトリでない
+
+詳細は docs/development.md#commit-前のチェック。
 ```
 
 ### command-forms
@@ -2034,19 +2078,34 @@ help-comments — コードのコメントにコピーしたサブコマンド�
 ```text
 command-forms — 役割文と skill に書いたコマンドの形が、ヘルプの出力にあるかを確認する
 
-役割文と skill（と英語の訳）に書いたコマンドの形が、CLI に在るかを見る。
+役割文と skill に書いたコマンドの形（サブコマンド・動詞・フラグ）が、-h の出力にあるかをチェックする。
 
-    command-forms   食い違いを見る（食い違いが在れば exit 1）
+    harness command-forms
 
-見る文書: src/agents_harness/prompts/*.md・src/agents_harness/skills/*/SKILL.md と、それぞれの英語の訳（src/agents_harness/locales/en/ の下）。
-src/agents_harness/docs/ の文書と、派生リポジトリへ写す seed は見ない。
-見る形: バッククォートで囲んだ（コードブロックの外の）、harness・src/agents_harness/bin/bootstrap・.agents/harness/bin/bootstrap に空白と語が
-続くもの。バッククォートの外の名指しは読まない。読む前に、置き換えの書き方 <…>・引用符で囲んだ "…"・… と、[ ] の文字を落とす（[ ] の中身は読む）。
-最初の語が下位コマンドで、COMMANDS の表に在ること。次の語が小文字だけの素の語なら動詞で、その下位コマンドの -h の出力に語として在ること。
-- で始まる語は全部フラグで、その下位コマンドの -h の出力に在ること（=値は切る）。フラグの後ろの語は値なので読まない。
--h と --help は常に通す。照らす -h は、この実行ファイルを <下位コマンド> -h で、英語と日本語の両方で起動して取る。
-見るのは名前が -h の出力に在ることまでで、フラグがその動詞のものかは見ない。
-食い違いは、ファイル・行・形・理由を出す。ハーネスのリポジトリでだけ回る（入口の開発用の下位コマンド）。
+読む文書:
+- src/agents_harness/prompts/*.md と src/agents_harness/skills/*/SKILL.md。
+- それぞれの英語の訳（src/agents_harness/locales/en/ の下）。
+- src/agents_harness/docs/ の文書と、派生リポジトリにコピーする seed は読まない。
+
+コマンドの形として読むもの:
+- コードブロックの外で、バッククォートで囲んだもの。
+- harness・src/agents_harness/bin/bootstrap・.agents/harness/bin/bootstrap のどれかに、空白と語が続くもの。
+- <…>・"…"・… は読み飛ばす。[ ] は括弧の文字だけを読み飛ばし、中身は読む。
+
+チェックする内容:
+- 最初の語がサブコマンドの名前であること。
+- 次の語が小文字の語なら動詞として扱い、そのサブコマンドの -h の出力にあること。
+- - で始まる語はフラグとして扱い、そのサブコマンドの -h の出力にあること。= より後の値と、後ろに続く語は読まない。-h と --help は常に通す。
+- -h の出力は、この実行ファイルを英語と日本語で実行して読む。フラグがその動詞のものかはチェックしない。
+
+出力は、成功ならコマンドの形の数。問題があれば、ファイル・行・形・理由。
+
+終了コード:
+    0  すべてのコマンドの形が -h の出力にある
+    1  -h の出力に無い名前がある、または文書か -h の出力を読めない
+    2  引数の誤り、ハーネスのリポジトリでない
+
+詳細は docs/development.md#commit-前のチェック。
 ```
 
 ### commands-doc
@@ -2054,17 +2113,27 @@ src/agents_harness/docs/ の文書と、派生リポジトリへ写す seed は�
 ```text
 commands-doc — コマンドリファレンスがヘルプの出力と一致するかを確認する
 
-人が一覧で読むコマンドリファレンス docs/commands.md と、その英語版 docs/en/commands.md が `-h` の出力と一致するかを見る。
+コマンドリファレンス docs/commands.md と英語版の docs/en/commands.md が、-h の出力と一致するかをチェックする。
 
-    commands-doc           一致を見る（食い違いが在れば exit 1）
-    commands-doc --write   文書を `-h` の出力から書き直す
+    commands-doc           一致をチェックする
+    commands-doc --write   2 つの文書を -h の出力から生成し直す
 
-下位コマンドの説明の正本は `-h` の出力（各下位コマンドの description()）で、2 つの文書はその写しを `harness -h` と
-表の下位コマンドの順に並べた生成物。冒頭も含めて手では直さず、説明を直すときは `-h` の説明を直してから --write で生成し直す。
-出力は、この実行ファイルを `-h` で、AGENTS_HARNESS_LANG に文書の言語を入れて起動して取る。英語版は開発用の下位コマンドの節を
-持たず（開発用の下位コマンドの説明は日本語だけ）、届ける文書を指す参照は英語の訳を指す形にする。行末の空白と末尾の空行は比べない。
-見るのは、文書が生成し直した文と一字も違わないこと。食い違いは、最初に違う行と、その行が属する節の名前を出す。
-ハーネスのリポジトリでだけ回る（入口の開発用の下位コマンド）。
+生成する内容:
+- `harness -h` と、各サブコマンドの -h の出力を、`harness -h` のグループと順番で並べる。冒頭の説明も生成する。
+- -h の出力は、この実行ファイルを AGENTS_HARNESS_LANG に文書の言語を指定して実行して読む。
+- 英語版には開発用のサブコマンドの節が無い（開発用の -h には訳が無い）。配布する文書への参照は、英語の訳を指す形にする。
+- 行末の空白と末尾の空行は比較しない。
+
+文書は手動で直さない。説明は -h の文を直してから --write で生成し直す。
+
+出力は、文書ごとの結果。一致しない文書は、最初に違う行と、その節の名前を出す。
+
+終了コード:
+    0  一致している。--write では書いたか、書き直す所が無い
+    1  一致しない。-h の出力を読めない。--write では書けなかった
+    2  引数の誤り、ハーネスのリポジトリでない
+
+詳細は docs/development.md#人向けの文書のチェックと生成。
 ```
 
 ### doctor-doc
@@ -2072,21 +2141,26 @@ commands-doc — コマンドリファレンスがヘルプの出力と一致す
 ```text
 doctor-doc — doctor の項目の文書にある条件が、コードの宣言と一致するかを確認する
 
-doctor の項目の文書（docs/doctor.md と docs/en/doctor.md）にある条件の行が、コードで宣言した条件と一致するかを確認する。
+doctor の項目の文書にある条件の行が、コードの宣言と一致するかをチェックする。
 
-    doctor-doc           一致するかを確認する（書き換えない）
+    doctor-doc           一致をチェックする（書き換えない）
     doctor-doc --write   条件の行を、コードの宣言から書き直す
 
-対象は、各項目の節の「設定」「実体」「動作」の行と、その下のインデントした行。これらの行は、項目の宣言（Decl）から生成する。
-宣言の文は `harness doctor -v` も出力する。ほかの行（位置づけ・内容・状態など）は手動で書き、確認しない。
+対象は docs/doctor.md と docs/en/doctor.md:
+- 各項目の節の「設定」「実体」「動作」の行と、その下のインデントした行。項目の宣言（Decl）から生成する。
+- 宣言の文は `harness doctor -v` も出力する。
+- ほかの行（位置づけ・内容・状態など）は手動で書き、チェックしない。
 
-食い違いがあれば、項目の id と、最初に違う行の期待する内容と実際の内容を出力する。節に条件の行が無いときもエラーにする。
-ハーネスのリポジトリでだけ使う開発用のサブコマンド。
+--write は、条件の行がある節だけを書き直す。節か「- 設定:」の行が無い項目があると、その文書は書かない。
+
+出力は、成功なら文書ごとの項目の数。食い違いは、項目の id と、最初に違う行の期待する内容と実際の内容。
 
 終了コード:
-    0  一致している（--write では書き直した）
-    1  食い違いがある。--write では、書き直せなかった
-    2  引数の誤り
+    0  一致している。--write では書いたか、書き直す所が無い
+    1  食い違いがある。文書を読めない。--write では書けなかった
+    2  引数の誤り、ハーネスのリポジトリでない
+
+詳細は docs/development.md#人向けの文書のチェックと生成。
 ```
 
 ### translations
@@ -2094,41 +2168,41 @@ doctor の項目の文書（docs/doctor.md と docs/en/doctor.md）にある条�
 ```text
 translations — 配布する文書の訳と原文の節の対応表を書き直す
 
-届けるファイルの訳と、原文（日本語）の節の対応表を書き、食い違いを確認する（→
-src/agents_harness/docs/documentation.md#訳は原文の節と対で持つ）。
+配布するファイルと人向けの文書の訳を、原文（日本語）の節と対応させる表を書き、食い違いを確認する。
 
-    src/agents_harness/bin/bootstrap translations                 対応表を今の原文と訳から書き直す
-    src/agents_harness/bin/bootstrap translations <原文のパス>    そのファイルの行を対応表に足す
-    （例 src/agents_harness/docs/hooks.md）
-    src/agents_harness/bin/bootstrap translations --check         4 つの検査を回す（書かない）
+    src/agents_harness/bin/bootstrap translations                 対応表を、今の原文と訳から書き直す
+    src/agents_harness/bin/bootstrap translations <原文のパス>    そのファイルを対応表に追加する（例 src/agents_harness/docs/hooks.md）
+    src/agents_harness/bin/bootstrap translations --check         チェックする（書かない）
 
-訳は src/agents_harness/locales/<言語>/ の下に、原文と同じ相対パスで置く。対応表は同じ置き場の sections.toml で、
-訳したファイルの見出し 1 つに 1 表を、見出しの順に持つ（file・ja・<言語>・ja_hash・<言語>_hash）。原文と訳の見出しは
-位置で対にする。節は見出しの行から次の見出しの行の手前までで、hash はその本文の sha256 の先頭 12 桁。.md 以外の訳
-（package.fragment.json）はファイル全体を 1 つの節として、slug を空にした 1 行で持つ。テンプレートの seed（template/ の下の
-.seed）の訳も同じ表に持ち、Markdown の seed は見出しで、ほかの seed はファイル全体で対にする。
+対象と対応表:
+- 配布するファイルの訳は src/agents_harness/locales/<言語>/ の下に、原文と同じ相対パスで置く。対応表は同じディレクトリの sections.toml。
+- 人向けの文書の対は devtools/translations/human.rs の PAIRS で、対応表は docs/en/sections.toml。
+- 対応表は、見出しごとの原文と訳の slug と、節の本文の hash を持つ。原文と訳の見出しは位置で対応させる。
 
-- 引数なし: 対応表に載っているファイルの行を、今の原文と訳から書き直す（slug と hash）。見出しの並びと階層が原文と訳で
-  違うファイルがあれば、何も書かずに 1。原文の hash だけが変わり、訳の hash が変わっていない節を並べて出す（訳を直さずに
-  表だけを書き直していないかを確認する手がかり）。書いた後に検査が落ちれば並べて 1。
-- <原文のパス>: そのファイル（リポジトリルート相対）の行を対応表に足してから、引数なしと同じく書き直す。
-- --check: 次の 4 つを見て、食い違いを並べて 1。無ければ 0。
-  1. 対の実在と構造: 表のファイルの原文と訳がどちらも在り、見出しの並びと階層が同じ（JSON は _comment の外が同じ。
-     Markdown でない seed は注釈の外の行の数と、日本語を含まない行と、日本語を含む行の値の手前までが同じ）。
-     訳の置き場の訳は全部、原文が在り、表に載っている。届ける一覧の .md の全部と package.fragment.json と、原文が
-     日本語を含むテンプレートの seed は訳を持つ。
-  2. 対応表の一致: 表の行の数が見出しの数と同じで、各行の slug が同じ位置の見出しの slug と同じ。
-  3. 古さ: 表の hash が今の原文と訳の節の hash と同じ。原文が違えば、その節の訳が古い。
-  4. リンクの対応: 節ごとに、原文のリンク先（行き先に訳があれば訳のパスと訳の slug へ写したもの）の集まりと、訳の
-     リンク先の集まりが同じ。Markdown の seed のリンクは派生リポジトリの clone のパスで解き、パスは写さずアンカーだけを写す。
+書き直し:
+- 引数の無い実行は、2 つの表を書き直す。
+- 見出しの並びや階層が原文と訳で違うファイルがあると、その表は書かない。
+- 原文だけが変わった節は一覧にする。訳を直す必要が無いかを確認する。
+- <原文のパス> は src/agents_harness/ で始まるパスで、配布するファイルの表だけを書き直す。
 
-人向けの文書（README と docs/install.md）は、届ける文書とは別の対と表を持つ（対応表は docs/en/sections.toml、対の一覧は
-devtools/translations/human.rs の PAIRS。→ docs/development.md#人向けの文書は日本語が原文で英語の訳を持つ）。引数なしと
---check はこの表も書き直し、確認する。--check は上の 4 つ（リンクの対応の行き先は、訳の在る文書なら訳とその見出し）に、
-反対の言語へのリンクが最初の節に在ることと、打つ・貼るコードブロック（bash・sh・toml・yaml・json。注釈を除く）が同じことを
-足す。text と mermaid は出力と図なので比べず、ほかの言語と言語の無いブロックは食い違いにする。
+--check がチェックする内容:
+1. 原文と訳がどちらもあり、見出しの並びと階層が同じ。訳せない部分（JSON の _comment の外、コメントの外の行など）が同じ。訳が必要なファイルに訳がある。
+2. 対応表の行が見出しと合う。
+3. 対応表の hash が、今の原文と訳の節の hash と同じ。原文の hash が違う節は、訳が古い。
+4. 節ごとのリンク先が、原文と訳で対応する（訳があるリンク先は訳を指す）。
 
-読むのは作業ツリーのファイル（同梱は読まない）。check --harness の docs の lane が --check を回し、文書だけの commit でも
-止める。終了コードは 0（合っている）・1（食い違いが在る）・2（使い方の誤り・ハーネスのリポジトリでない）。
-ハーネスのリポジトリでだけ回る（入口の開発用の下位コマンド）。
+人向けの文書では、上の 4 つに加えて、次も確認する:
+- 各文書の最初の節に、もう一方の言語へのリンクがある。
+- bash・sh・toml・yaml・json のコードブロックが、コメントを除いて同じ。text と mermaid のブロックは出力と図なので比較しない。ほかの言語のブロックと、言語を指定していないブロックはエラーにする。
+
+読むのはワーキングツリーのファイルで、実行ファイルの同梱は読まない。
+
+出力は、表ごとの結果と、ファイル数と節の数。食い違いは 1 件ずつ出す。
+
+終了コード:
+    0  合っている
+    1  食い違いがある。表やファイルを読めない、書けない
+    2  引数の誤り、ハーネスのリポジトリでない
+
+詳細は docs/development.md#seed-と訳を直す。
 ```

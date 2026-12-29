@@ -26,17 +26,27 @@ use super::help_output::{help_exe, help_outputs, output_lines};
 pub fn description() -> String {
     msg!(
         "commands_doc.help",
-        "人が一覧で読むコマンドリファレンス docs/commands.md と、その英語版 docs/en/commands.md が `-h` の出力と一致するかを見る。
+        "コマンドリファレンス docs/commands.md と英語版の docs/en/commands.md が、-h の出力と一致するかをチェックする。
 
-    commands-doc           一致を見る（食い違いが在れば exit 1）
-    commands-doc --write   文書を `-h` の出力から書き直す
+    commands-doc           一致をチェックする
+    commands-doc --write   2 つの文書を -h の出力から生成し直す
 
-下位コマンドの説明の正本は `-h` の出力（各下位コマンドの description()）で、2 つの文書はその写しを `harness -h` と
-表の下位コマンドの順に並べた生成物。冒頭も含めて手では直さず、説明を直すときは `-h` の説明を直してから --write で生成し直す。
-出力は、この実行ファイルを `-h` で、AGENTS_HARNESS_LANG に文書の言語を入れて起動して取る。英語版は開発用の下位コマンドの節を
-持たず（開発用の下位コマンドの説明は日本語だけ）、届ける文書を指す参照は英語の訳を指す形にする。行末の空白と末尾の空行は比べない。
-見るのは、文書が生成し直した文と一字も違わないこと。食い違いは、最初に違う行と、その行が属する節の名前を出す。
-ハーネスのリポジトリでだけ回る（入口の開発用の下位コマンド）。"
+生成する内容:
+- `harness -h` と、各サブコマンドの -h の出力を、`harness -h` のグループと順番で並べる。冒頭の説明も生成する。
+- -h の出力は、この実行ファイルを AGENTS_HARNESS_LANG に文書の言語を指定して実行して読む。
+- 英語版には開発用のサブコマンドの節が無い（開発用の -h には訳が無い）。配布する文書への参照は、英語の訳を指す形にする。
+- 行末の空白と末尾の空行は比較しない。
+
+文書は手動で直さない。説明は -h の文を直してから --write で生成し直す。
+
+出力は、文書ごとの結果。一致しない文書は、最初に違う行と、その節の名前を出す。
+
+終了コード:
+    0  一致している。--write では書いたか、書き直す所が無い
+    1  一致しない。-h の出力を読めない。--write では書けなかった
+    2  引数の誤り、ハーネスのリポジトリでない
+
+詳細は {ref:docs/development.md#人向けの文書のチェックと生成}。"
     )
 }
 
@@ -49,9 +59,9 @@ const HEAD: &str = "# コマンドリファレンス
 
 [English](en/commands.md#command-reference)
 
-harness の下位コマンドの一覧と、それぞれの `-h` の出力。下位コマンドは意味ごとのグループに分け、グループの名前と並びは `harness -h` と同じ。下位コマンドの説明の正本は `harness <下位コマンド> -h` の出力で、この文書はその写し。
+harness のサブコマンドの一覧と、それぞれの `-h` の出力。サブコマンドは意味ごとのグループに分け、グループの名前と順番は `harness -h` と同じ。サブコマンドの説明の定義は `harness <サブコマンド> -h` の出力にあり、この文書はそのコピー。
 
-この文書は `harness commands-doc --write` が `-h` の出力から生成する（ハーネスのリポジトリでだけ回る）。手では直さない。説明を直すときは `-h` の説明を直して生成し直す。`-h` との食い違いは、`check --harness` の docs の lane の `commands-doc` が止める。
+この文書は `harness commands-doc --write` が `-h` の出力から生成する（ハーネスのリポジトリでだけ実行できる）。手動で直さない。説明を直すときは `-h` の説明を直して生成し直す。`-h` との食い違いは、`check --harness` の docs の lane の `commands-doc` が止める。
 ";
 
 /// The head of the English document.
@@ -258,7 +268,7 @@ fn rewrite(root: &Path, lang: Lang, output: &str, outputs: &[(Section, String)])
     let text = render(lang, outputs);
     if std::fs::read_to_string(&path).is_ok_and(|current| current == text) {
         println!(
-            "{output}: 書き直す所は無い（{} 節とも -h の出力と一致）",
+            "{output}: 書き直す箇所は無い（{} 節すべてが -h の出力と一致）",
             counted(outputs)
         );
     } else if let Err(why) = path

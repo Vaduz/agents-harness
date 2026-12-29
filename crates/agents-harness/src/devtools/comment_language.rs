@@ -26,21 +26,32 @@ use lex::{Language, Line};
 pub fn description() -> String {
     msg!(
         "comment_language.help",
-        "追跡済みの Rust・TypeScript・TOML・YAML のコメントと、Rust の表明の類・panic! の類・expect の文の引数に在る日本語の文を一覧にする（コードのコメントと、開発する人だけが読む文は英語だけで書く）。
+        "追跡する Rust・TypeScript・TOML・YAML のコメントと、Rust の失敗の文にある日本語を一覧にする。コードのコメントと開発者だけが読む文は英語で書く。
 
-    comment-language            1 件でも在れば exit 1
-    comment-language --no-gate  一覧を出すだけ（exit 0）
+    comment-language            日本語の行が 1 行でもあれば失敗にする
+    comment-language --no-gate  一覧を出すだけで、失敗にしない
 
-文の引数は、assert!・debug_assert! の 2 番目以降、assert_eq!・assert_ne! とその debug_ の形の 3 番目以降、panic!・unreachable!・todo!・unimplemented! の全部、
-expect・expect_err の引数。比べる値と、文の引数の中のほかの呼び出し・配列・ブロックに渡す文字列は見ない。位置を決められないときは出さない。
+失敗の文として読む引数:
+- assert!・debug_assert! の 2 番目以降。
+- assert_eq!・assert_ne! と、その debug_ で始まる形の 3 番目以降。
+- panic!・unreachable!・todo!・unimplemented! のすべて。
+- expect・expect_err の引数。
+- 比較する値と、文の引数の中の別の呼び出し・配列・ブロックに渡す文字列は読まない。位置を特定できないときも読まない。
 
-見ないもの: shell（.sh）と .gitignore のコメント。束縛を通して文になる文字列（判定表の項の名前・表明の外で組み立てる文）と、試験を飛ばすときの知らせ
-（位置だけでは試験の入力や期待値と分けられない）。
+読まないもの:
+- shell（.sh）と .gitignore のコメント。
+- 変数を通して文になる文字列と、テストを飛ばすときの知らせ。
+- バッククォートか引用符（\"…\"・“…”・「…」）の中の文字列と、日本語の見出しへの参照（ファイル名に # と見出しを続けた形）。
+- コードの表（EXCLUDED）にあるディレクトリと、src/agents_harness/locales/en/ に訳があるファイルの原文。
 
-残してよい日本語は、引いたもの: バッククォートか引用符（\"…\"・“…”・「…」）の中の文字列と、日本語の見出しへの参照
-（ファイル名に # と見出しの文字列を続けた形）。言語ごとに届ける対の日本語の側と、前のバージョンの写しの試験のデータは、ファイルごと除く（理由つきで
-コードの表 EXCLUDED と、src/agents_harness/locales/en/ に訳が在るファイル）。ハーネスのリポジトリでだけ回る（入口の開発用の
-下位コマンド）。止める形が既定で、降りるほうを明示する（--no-gate）。"
+出力は、件数の行と、1 行ずつの パス:行 とその行の内容。
+
+終了コード:
+    0  日本語の行が無い。--no-gate では行があっても 0
+    1  日本語の行がある、または git がファイルの一覧を返さない
+    2  引数の誤り、ハーネスのリポジトリでない
+
+詳細は {ref:docs/development.md#コードのコメントは英語だけで書く}。"
     )
 }
 
@@ -190,9 +201,9 @@ pub fn main(args: &[String]) -> i32 {
         count = hits.len(),
         files = files.len(),
         mode = if gate {
-            msg!("comment_language.gate", "止める形で回した")
+            msg!("comment_language.gate", "1 行でもあれば失敗")
         } else {
-            msg!("comment_language.no_gate", "止めない（--no-gate）")
+            msg!("comment_language.no_gate", "失敗にしない（--no-gate）")
         }
     );
     let rows: Vec<String> = hits
@@ -202,7 +213,7 @@ pub fn main(args: &[String]) -> i32 {
     report(&headline, &rows, gate, || {
         msg!(
             "comment_language.fix",
-            "コメントか失敗の文（表明・panic!・expect の引数）に日本語の文が {count} 行ある。コードのコメントと開発する人だけが読む文は英語で書く。日本語の文字列を引くときは、バッククォートか引用符で囲む",
+            "コメントか失敗の文（assert・panic!・expect の引数）に日本語の文が {count} 行ある。コードのコメントと開発者だけが読む文は英語で書く。日本語の文字列を引用するときは、バッククォートか引用符で囲む",
             count = hits.len()
         )
     })
