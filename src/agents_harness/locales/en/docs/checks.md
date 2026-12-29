@@ -123,7 +123,7 @@ The checker cannot tell which version of the instructions the host actually read
 cell that is not checked, and the reason is shown (it is not made `pass`). Moving the cells that are not checked to
 `n/a` is not adopted (the word `n/a` was removed). An item excluded by the language guard is `skipped` and an item
 disabled in the settings is `disabled`, and an item that would be read as "need not be run" (a check that needs to
-be run) is not put there (→ [Language guard](./languages.md#language-guard)).
+be run) is not put there (→ [Language guard and tools](./languages.md#language-guard-and-tools)).
 
 # A form in which doctor does not break itself
 
@@ -167,7 +167,7 @@ specification is too narrow and covers only part
 (measured with bun 1.4.2 in the agents-harness clone: `bun test ./tests` ran 4 files and 65 tests, and
 `bun test ./tests/code` ran 3 files and 45 tests, and both exited 0).
 The same applies when adding a tool: specify the targets explicitly, then break something to confirm (→
-[Where files are / Some tools skip directories that start with a dot](./layout.md#some-tools-skip-directories-that-start-with-a-dot)).
+[Language guard and tools / Targeting directories that start with a dot](./languages.md#targeting-directories-that-start-with-a-dot)).
 
 # Whether to block
 
@@ -223,7 +223,7 @@ this clone in an empty git clone, builds a clone with the seeds of the bundled t
 of a derived repository", and goes through check, doctor, and the first Node setup following the procedure in
 `docs/harness/overview.md` (building `package.json` at the root from the fragment, applying the Node seeds, installing, running
 `typecheck` / `lint` / `check:format`, and committing a `.ts` file from its example) (→
-[Language guard / Do not put package.json at the root](./languages.md#do-not-put-packagejson-at-the-root)).
+"派生リポジトリの形での確認" (checking in the form of a derived repository) in docs/development.md of agents-harness).
 It needs bun and the network, so it is not in the plan before a commit; it is placed as a tool run by hand when
 TypeScript, the fragment, the delivered files, or the seeds are touched (a run without `--language`, and a run
 with `--language en` that builds a clone with the English seeds applied). What it runs is in the description at the start of the tool.
@@ -333,7 +333,7 @@ If the runner knew languages, the checks before a commit would require a specifi
 depend on languages.
 
 The Node checks (`harness exports` and so on) run the command registered in `[node.commands]` if there is one, so writing `harness <name>` in `steps` uses the
-same registration as doctor. The runner only starts command strings and knows neither the registration nor languages (→ [Language guard / Judge a Node check by running the registered command](./languages.md#judge-a-node-check-by-running-the-registered-command)).
+same registration as doctor. The runner only starts command strings and knows neither the registration nor languages (→ [Language guard and tools / Registering a command for a Node check](./languages.md#registering-a-command-for-a-node-check)).
 
 It has only 4 mechanisms.
 

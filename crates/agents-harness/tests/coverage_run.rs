@@ -1,5 +1,5 @@
 //! Decision table for the test coverage guard (`harness coverage`. →
-//! src/agents_harness/docs/languages.md#テストのカバレッジ).
+//! src/agents_harness/docs/code-checks.md#テストのカバレッジ).
 //!
 //! The command is launched in a temporary git clone whose index holds a Rust source. Most rows judge a report that is
 //! given with `--lcov`, so no measuring tool is needed. The rows that measure put fake `cargo`, `cargo-llvm-cov` and `rustc`

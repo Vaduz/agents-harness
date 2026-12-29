@@ -1,5 +1,5 @@
 //! The decision: of the changed lines that can be counted, how many the tests ran (→
-//! src/agents_harness/docs/languages.md#テストのカバレッジ).
+//! src/agents_harness/docs/code-checks.md#テストのカバレッジ).
 
 use std::collections::{BTreeMap, BTreeSet};
 

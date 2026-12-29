@@ -29,8 +29,8 @@
 - `tests/` — TypeScript の単体テストと、その `package.json`・`bun.lock`。
   - 実行ファイルには入れない。
   - テストは `src/` の下の実体を相対パスで import する。
-  - ルートに `package.json` は置かない（→
-    [言語ガード / ルートに package.json を置かない](../src/agents_harness/docs/languages.md#ルートに-packagejson-を置かない)）。
+  - ルートに `package.json` は置かない。`[node] enabled = "auto"` はルートの `package.json` の有無で決めるので、置くと常に有効になり、
+    言語に依存しない中核という前提が成り立たなくなる。`tests/package.json` はルートではないので、言語ガードに影響しない。
   - `check --harness` の `ts-unit` のステップが実行する。
   - Rust のテストは `crates/agents-harness/tests/` にある。
 - `docs/` — このリポジトリ自身の文書。派生リポジトリへは配布せず、同梱もしない。
@@ -91,7 +91,9 @@ package に入るもの（コマンドとフック・bootstrap・配布する文
   [docs/decisions/template.md / テンプレートの seed は言語ごとに持ち、当てる言語は対象の clone の設定で決める](./decisions/template.md#テンプレートの-seed-は言語ごとに持ち当てる言語は対象の-clone-の設定で決める)。
 - `src/agents_harness/harness-tools.toml` — ハーネスに必要な CLI ツールの宣言。
   - このリポジトリの mise は、`.config/mise/conf.d/harness-tools.toml`（このファイルへの symlink）から読む。
-  - コメントが英語の `src/agents_harness/locales/en/harness-tools.toml` は、英語の派生リポジトリへ配布する。
+  - コメントが英語の `src/agents_harness/locales/en/harness-tools.toml` は、英語の派生リポジトリへ配布する。ツールのバージョンを変えるときは、
+    両方を直す。
+  - このリポジトリに mise が無いマシンでは、点検の C31 は実体と動作を確認しない欄にする（mise はあれば使う側）。
 - `src/agents_harness/package.fragment.json`・`src/agents_harness/tmuxp.yaml` — 派生リポジトリへ配布する Node の設定の一部と、tmux の配置。
   - このリポジトリは自分の配置（`.config/tmuxp.yaml`）を持たない。package の配置と役割プロンプトを読む。
 - 直接実行するファイルの shebang と実行権限の決まりは [crate の module の配置](#crate-の-module-の配置) にある。
@@ -138,6 +140,14 @@ package に入るもの（コマンドとフック・bootstrap・配布する文
   - `str()`・`repr()` の文字列の形: `pytext`。
   - シェルの引用: `pyshlex`。
   - `dirname`・`normpath`・`join`・`suffix`・`parts`・`parents`: `pypath`。
+
+言語に関する判定と表の定義は次の場所にある。配布する文書と、配布する設定には書き写さない。
+
+- 言語の有無と runner の判定: `crates/agents-harness/src/languages/node.rs` の `enabled` と `runner`。点検とフックは同じ関数を呼ぶ。
+  `enabled("node", root)` は可否と理由を返し、点検は理由を evidence に出す。
+- 拡張子ごとの linter の表（拡張子とディレクトリ → ツールとコマンド）: `crates/agents-harness/src/languages/linters.rs` の `LINTERS`。
+- カバレッジの測り方の表: `crates/agents-harness/src/languages/coverage.rs` の `COVERAGES`。
+- コードの大きさの数え方: Rust は `crates/agents-harness/src/size/rust/count.rs`、TypeScript は `src/agents_harness/code/sizeMeasure.ts`。
 
 `config` は設定ファイルをプロセスごとに 1 回だけ読む。複数のスレッドから同時に呼んでも、どのスレッドも読み終えた設定を受け取る
 （`crates/agents-harness/src/config/load.rs`）。

@@ -98,7 +98,7 @@ build に関する決定を残す。手順の本文は `docs/development.md`・`
   cargo clippy も同じ文面で落ちた（2026-10-02 の実測）。
 - 決定: `.config/mise/conf.d/rust-dev.toml` の rust の宣言に、profile を minimal にし、components に rustfmt と clippy を
   書く。工程が呼ぶ道具を、工程の起動する宣言そのものが持つ形にする（→
-  [呼び先の道具も宣言したバージョンにする](../../src/agents_harness/docs/languages.md#呼び先の道具も宣言したバージョンにする)）。
+  [呼び先の道具も宣言したバージョンにする](../../src/agents_harness/docs/languages.md#linter-が呼ぶツールのバージョン)）。
   新しい宣言では、cargo build・rust-fmt の工程・rust-clippy の工程のコマンドが 0 で終わった。component の無い toolchain が
   既に入ったマシンでも、宣言を取り込んだ後の次の mise の install か exec が、足りない 2 つの component だけを取り、
   toolchain は入れ直さない（ネットワークが要る）。component が揃った toolchain では何も取らない。CI でも

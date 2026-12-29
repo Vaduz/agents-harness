@@ -115,8 +115,8 @@ en_hash = "6d83167b7848"
 file = "src/agents_harness/docs/documentation.md"
 ja = "外の道具のふるまいは測った条件を添える"
 en = "attach-the-measurement-conditions-to-the-behavior-of-external-tools"
-ja_hash = "f6999034b8cc"
-en_hash = "9d7779574f18"
+ja_hash = "b33c364c4998"
+en_hash = "028840d9a49b"
 
 [[section]]
 file = "src/agents_harness/docs/documentation.md"
@@ -234,8 +234,8 @@ en_hash = "55dafb5ecc44"
 file = "src/agents_harness/docs/configuration.md"
 ja = "言語と-github-と文書"
 en = "languages-github-and-documents"
-ja_hash = "d31b1301996a"
-en_hash = "8142e1b7d8f0"
+ja_hash = "6a8bcb15c8fa"
+en_hash = "334f52e03d10"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
@@ -311,8 +311,8 @@ en_hash = "f5f62b79bfb7"
 file = "src/agents_harness/docs/checks.md"
 ja = "項目の状態"
 en = "the-states-of-the-items"
-ja_hash = "a13c3da71ed3"
-en_hash = "0391639701e0"
+ja_hash = "03bd1996d4bb"
+en_hash = "e4b5d68b55ac"
 
 [[section]]
 file = "src/agents_harness/docs/checks.md"
@@ -325,8 +325,8 @@ en_hash = "03504adaf28d"
 file = "src/agents_harness/docs/checks.md"
 ja = "判定表は落ちる例と落ちない例を対で持つ"
 en = "decision-tables-hold-failing-and-passing-examples-in-pairs"
-ja_hash = "bed64375d7ab"
-en_hash = "2b5b0432a727"
+ja_hash = "8375de06d931"
+en_hash = "aec6581c8b85"
 
 [[section]]
 file = "src/agents_harness/docs/checks.md"
@@ -339,8 +339,8 @@ en_hash = "a7667280cb7a"
 file = "src/agents_harness/docs/checks.md"
 ja = "止めない一覧には自動の読み手が居ない"
 en = "a-non-blocking-list-has-no-automatic-reader"
-ja_hash = "5f5412b72510"
-en_hash = "93f410386a2f"
+ja_hash = "105dbdb2199d"
+en_hash = "536a6c71cde8"
 
 [[section]]
 file = "src/agents_harness/docs/checks.md"
@@ -353,8 +353,8 @@ en_hash = "d9cffd6bdc6b"
 file = "src/agents_harness/docs/checks.md"
 ja = "commit-前の検査は言語を知らない"
 en = "the-checks-before-a-commit-do-not-know-languages"
-ja_hash = "b906dbfbe3ae"
-en_hash = "a1859284042c"
+ja_hash = "6b385ad0eb1d"
+en_hash = "e0f5b6ff4bab"
 
 [[section]]
 file = "src/agents_harness/docs/checks.md"
@@ -542,8 +542,8 @@ en_hash = "660ed02db0a1"
 file = "src/agents_harness/docs/layout.md"
 ja = "削除したファイルを参照するチェック"
 en = "checks-and-deleted-files"
-ja_hash = "c95a9cd35a20"
-en_hash = "6af8a80f43a3"
+ja_hash = "ad4409c7a3fc"
+en_hash = "45c6bd70bd55"
 
 [[section]]
 file = "src/agents_harness/docs/layout.md"
@@ -558,20 +558,6 @@ ja = "コマンドが対象にするリポジトリ"
 en = "which-repository-a-command-acts-on"
 ja_hash = "52b8df686789"
 en_hash = "1d9ecb056990"
-
-[[section]]
-file = "src/agents_harness/docs/layout.md"
-ja = "ハーネスが要る-cli-の道具は-mise-の-confd-に置く"
-en = "cli-tools-that-the-harness-needs-go-in-confd-of-mise"
-ja_hash = "b8f06046e75c"
-en_hash = "b482892e497a"
-
-[[section]]
-file = "src/agents_harness/docs/layout.md"
-ja = "ドットで始まるディレクトリを飛ばす道具がある"
-en = "some-tools-skip-directories-that-start-with-a-dot"
-ja_hash = "05c6aede923f"
-en_hash = "a89bf6011f30"
 
 [[section]]
 file = "src/agents_harness/docs/layout.md"
@@ -610,101 +596,87 @@ en_hash = "fedd2c3de86b"
 
 [[section]]
 file = "src/agents_harness/docs/languages.md"
-ja = "言語ガード"
-en = "language-guard"
-ja_hash = "d0e35d04cbf4"
-en_hash = "22e449bfec17"
+ja = "言語ガードとツール"
+en = "language-guard-and-tools"
+ja_hash = "f4a7ac4b685f"
+en_hash = "901b143c6ac4"
 
 [[section]]
 file = "src/agents_harness/docs/languages.md"
-ja = "判定は-1-か所"
-en = "the-decision-is-in-one-place"
-ja_hash = "74520e8c9d98"
-en_hash = "47e3d62deed5"
+ja = "言語の有無の判定"
+en = "how-a-language-is-detected"
+ja_hash = "232bc35a8134"
+en_hash = "6afc5b6a86c5"
 
 [[section]]
 file = "src/agents_harness/docs/languages.md"
-ja = "言語が無ければ黙って通す"
-en = "if-the-language-is-absent-pass-silently"
-ja_hash = "568f37b5665b"
-en_hash = "de34d94eacec"
+ja = "言語が無いとき"
+en = "when-the-language-is-absent"
+ja_hash = "8e294169108a"
+en_hash = "d75fb98c3321"
 
 [[section]]
 file = "src/agents_harness/docs/languages.md"
-ja = "node-の検査は登録したコマンドを回して判定する"
-en = "judge-a-node-check-by-running-the-registered-command"
-ja_hash = "189ac9cd9603"
-en_hash = "00d73822e47f"
+ja = "node-のチェックにコマンドを登録する"
+en = "registering-a-command-for-a-node-check"
+ja_hash = "d3a7c84e2db8"
+en_hash = "b4edcff93b1d"
 
 [[section]]
 file = "src/agents_harness/docs/languages.md"
-ja = "ルートに-packagejson-を置かない"
-en = "do-not-put-packagejson-at-the-root"
-ja_hash = "a88cfcd16e68"
-en_hash = "2bad04321a8b"
+ja = "packagejson-の断片"
+en = "the-packagejson-fragment"
+ja_hash = "d3d10bf7855d"
+en_hash = "04e9879af2f1"
 
 [[section]]
 file = "src/agents_harness/docs/languages.md"
 ja = "道具の置き場は消される前提で書く"
 en = "write-the-locations-of-tools-assuming-that-they-will-be-deleted"
-ja_hash = "415e9de28435"
-en_hash = "177667b265e9"
+ja_hash = "dc7cbcf6c3dc"
+en_hash = "61b43bbe8f0d"
 
 [[section]]
 file = "src/agents_harness/docs/languages.md"
-ja = "拡張子から-linter-を決める"
-en = "decide-linters-from-file-extensions"
-ja_hash = "98faa7ead172"
-en_hash = "23ae3527f8b6"
+ja = "拡張子ごとの-linter"
+en = "linters-by-file-extension"
+ja_hash = "2854dab0a0d4"
+en_hash = "296d320b4618"
 
 [[section]]
 file = "src/agents_harness/docs/languages.md"
-ja = "呼び先の道具も宣言したバージョンにする"
-en = "tools-that-are-called-also-use-the-declared-versions"
-ja_hash = "8de4278607a6"
-en_hash = "3710cdf4eb1f"
+ja = "cli-のツールのバージョン"
+en = "versions-of-cli-tools"
+ja_hash = "a77fc738209d"
+en_hash = "a464f2ad96ca"
 
 [[section]]
 file = "src/agents_harness/docs/languages.md"
-ja = "道具が無いマシンで赤くしない"
-en = "do-not-fail-on-machines-without-the-tools"
-ja_hash = "72b926c76b4f"
-en_hash = "a4112ea18138"
+ja = "linter-が呼ぶツールのバージョン"
+en = "versions-of-the-tools-a-linter-calls"
+ja_hash = "7eba4045e6ad"
+en_hash = "59761cac510a"
 
 [[section]]
 file = "src/agents_harness/docs/languages.md"
-ja = "道具を入れるのはセッションの頭だけ"
-en = "tools-are-installed-only-at-the-start-of-a-session"
-ja_hash = "4f5f393c609e"
-en_hash = "a5afa2b7028d"
+ja = "ツールのインストール"
+en = "installing-the-tools"
+ja_hash = "8446801f08f8"
+en_hash = "9300b263eab8"
 
 [[section]]
 file = "src/agents_harness/docs/languages.md"
-ja = "別の言語を足すとき"
-en = "when-adding-another-language"
-ja_hash = "0a62c941cf98"
-en_hash = "d98101d1dfa6"
+ja = "ツールが無いマシン"
+en = "machines-without-the-tools"
+ja_hash = "e5551dd2969c"
+en_hash = "74715bf52433"
 
 [[section]]
 file = "src/agents_harness/docs/languages.md"
-ja = "テストのカバレッジ"
-en = "test-coverage"
-ja_hash = "ed7d4758a105"
-en_hash = "cb914d8623e3"
-
-[[section]]
-file = "src/agents_harness/docs/languages.md"
-ja = "コードの大きさの検査"
-en = "code-size-check"
-ja_hash = "8bfd883219cf"
-en_hash = "64550f8a5f78"
-
-[[section]]
-file = "src/agents_harness/docs/languages.md"
-ja = "言語ガードの確認方法"
-en = "how-to-confirm-the-language-guard"
-ja_hash = "9a2b2f94c739"
-en_hash = "8b809a6f43d4"
+ja = "ドットで始まるディレクトリを対象にする"
+en = "targeting-directories-that-start-with-a-dot"
+ja_hash = "6a6bdc7065bd"
+en_hash = "07eea7019e44"
 
 [[section]]
 file = "src/agents_harness/docs/agent-rules.md"
@@ -1368,8 +1340,8 @@ en_hash = "17439e40c29c"
 file = "src/agents_harness/template/AGENTS.md.seed"
 ja = "ファイルの配置"
 en = "where-files-are"
-ja_hash = "3133cb1df05a"
-en_hash = "2994678f1c06"
+ja_hash = "6de2b3693cf7"
+en_hash = "b9ecdb5b2f8f"
 
 [[section]]
 file = "src/agents_harness/template/AGENTS.md.seed"
@@ -1394,10 +1366,17 @@ en_hash = "befd3a8885ba"
 
 [[section]]
 file = "src/agents_harness/template/AGENTS.md.seed"
-ja = "言語ガード"
-en = "language-guard"
-ja_hash = "97ed3bcc9580"
-en_hash = "33b7ba5a1671"
+ja = "言語ガードとツール"
+en = "language-guard-and-tools"
+ja_hash = "98a1d123078c"
+en_hash = "d4f0469f3c78"
+
+[[section]]
+file = "src/agents_harness/template/AGENTS.md.seed"
+ja = "コードのチェック"
+en = "code-checks"
+ja_hash = "5e0aeb5e0a88"
+en_hash = "9b73c85174ad"
 
 [[section]]
 file = "src/agents_harness/template/AGENTS.md.seed"
@@ -1452,8 +1431,8 @@ en_hash = "11f9546461c3"
 file = "src/agents_harness/template/docs/harness/overview.md.seed"
 ja = "機械が知らせる自動で動くもの"
 en = "what-the-machine-reports-and-runs-automatically"
-ja_hash = "28cfd2df911d"
-en_hash = "57c3589c1e67"
+ja_hash = "c895afc49b23"
+en_hash = "83e35de23271"
 
 [[section]]
 file = "src/agents_harness/template/docs/harness/overview.md.seed"
@@ -2000,3 +1979,38 @@ ja = "codex-の再起動"
 en = "restarting-codex"
 ja_hash = "4200b358c1a6"
 en_hash = "f53e1955b10b"
+
+[[section]]
+file = "src/agents_harness/docs/code-checks.md"
+ja = "コードのチェック"
+en = "code-checks"
+ja_hash = "e0979db52086"
+en_hash = "d1bb0d1b7d36"
+
+[[section]]
+file = "src/agents_harness/docs/code-checks.md"
+ja = "テストのカバレッジ"
+en = "test-coverage"
+ja_hash = "18e068e3d66a"
+en_hash = "dae97aa28278"
+
+[[section]]
+file = "src/agents_harness/docs/code-checks.md"
+ja = "カバレッジに数える行"
+en = "lines-that-are-counted"
+ja_hash = "303c8f1d18ea"
+en_hash = "50fff01f496a"
+
+[[section]]
+file = "src/agents_harness/docs/code-checks.md"
+ja = "カバレッジのツールと実行"
+en = "tools-and-runs-of-coverage"
+ja_hash = "4b971e7545b9"
+en_hash = "20111a446425"
+
+[[section]]
+file = "src/agents_harness/docs/code-checks.md"
+ja = "コードの大きさ"
+en = "code-size"
+ja_hash = "f869a5b74de5"
+en_hash = "f35c990ddfad"

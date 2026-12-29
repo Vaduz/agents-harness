@@ -13,7 +13,7 @@
 //! `.config/agent-harness.toml`; nothing is checked if either the command or the extensions are empty). The other is
 //! the harness's linter decided by extension (it launches `lint --json` of its own executable as a child and passes the
 //! edited files; if the answer cannot be read as JSON, it stays silent →
-//! src/agents_harness/docs/languages.md#拡張子から-linter-を決める). The latter, when a tool is missing, only returns one
+//! src/agents_harness/docs/languages.md#拡張子ごとの-linter). The latter, when a tool is missing, only returns one
 //! line with the install command and does not block.
 //!
 //! Checks that take no path arguments (such as document consistency, which looks at the whole repository) cannot be

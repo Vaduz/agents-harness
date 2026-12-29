@@ -1,6 +1,6 @@
 //! Resolving and installing the tools the linters and the coverage measurement run: the binary mise resolves, the tools that
 //! need a reinstall, the PATH the checks run with, and the install itself (→
-//! src/agents_harness/docs/languages.md#拡張子から-linter-を決める).
+//! src/agents_harness/docs/languages.md#拡張子ごとの-linter).
 
 use std::collections::BTreeSet;
 use std::env;
@@ -51,7 +51,7 @@ pub fn resolve(root: &Path, tool: &str) -> (String, &'static str) {
 /// What is counted is tool names, not linter names. The linter itself, the backend binary, and the callees are looked at together (`install_targets`).
 /// The purpose is to use the declared version, so the decision is made only by whether it is in mise. If being on PATH were counted as "sufficient", the version
 /// preinstalled on the machine would run as it is, and findings would differ between local and CI (the measurement is in
-/// src/agents_harness/docs/languages.md#拡張子から-linter-を決める). On a machine without mise, it returns empty. Nothing can be installed, so
+/// src/agents_harness/docs/languages.md#拡張子ごとの-linter). On a machine without mise, it returns empty. Nothing can be installed, so
 /// it is "nothing is needed" and it runs with the PATH version.
 pub fn missing_tools(root: &Path, names: &[String]) -> Vec<String> {
     if pin::exe::which("mise").is_none() {
@@ -114,7 +114,7 @@ pub fn path_with(binaries: &[String], base: &str) -> String {
 ///
 /// If all 3 are not installed, that linter runs but part of the check does not take effect. Without the backend binary (`requires`), the tool itself
 /// is not installed, and without the callee (`uses`), only the callee's check silently drops out. Even in a clone with no `.sh` at all, if actionlint is active,
-/// shellcheck is a target to install (→ src/agents_harness/docs/languages.md#呼び先の道具も宣言したバージョンにする). It only
+/// shellcheck is a target to install (→ src/agents_harness/docs/languages.md#linter-が呼ぶツールのバージョン). It only
 /// increases the names listed and does not turn into a bare `mise install` (so that tools written in the project's settings are not installed too).
 pub fn install_targets(names: &[String]) -> Vec<String> {
     let mut tools = BTreeSet::new();

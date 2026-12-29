@@ -15,7 +15,7 @@ pub const KEEP_SECTIONS: &[(&str, &str)] = &[];
 /// (document, part of a line that contains a mention) — mentions inside that string are not rewritten.
 pub const KEEP_SPOTS: &[(&str, &str)] = &[
     (
-        "src/agents_harness/docs/layout.md",
+        "src/agents_harness/docs/languages.md",
         "`src/agents_harness/` に在るのでこの clone では当たらない",
     ),
     (
@@ -43,7 +43,7 @@ const KEEP_SPOTS_TRANSLATED: &[(&str, &str, &str)] = &[
     ),
     (
         "en",
-        "src/agents_harness/docs/layout.md",
+        "src/agents_harness/docs/languages.md",
         "in `src/agents_harness/`, so this does not apply in this clone",
     ),
     (

@@ -1,4 +1,4 @@
-//! Which lines count (→ src/agents_harness/docs/languages.md#テストのカバレッジ): the lines of test code are left out,
+//! Which lines count (→ src/agents_harness/docs/code-checks.md#カバレッジに数える行): the lines of test code are left out,
 //! because a test line that the tests run would hide the lines of the program that they do not.
 
 use std::collections::BTreeMap;

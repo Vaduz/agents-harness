@@ -31,8 +31,7 @@
 ├── .agents/
 │   ├── harness/
 │   │   ├── bin/bootstrap
-│   │   ├── docs/                 （agent-rules.md・checks.md・configuration.md・documentation.md・hooks.md・
-│   │   │                          languages.md・layout.md・multi-agent.md・terms.md の 9 ファイル）
+│   │   ├── docs/                 （エージェントが読むハーネスの文書）
 │   │   ├── githooks/            （pre-commit・commit-msg・pre-push・names-list）
 │   │   ├── harness-pin.toml
 │   │   ├── package.fragment.json
@@ -249,7 +248,7 @@ mise settings set github.credential_command 'gh auth token --hostname github.com
 で終わります。C31 と C32、Rust のリポジトリでは C34 が該当します。
 
 ツールは Claude Code のセッションの開始時にもインストールされます（→
-[src/agents_harness/docs/languages.md / 道具を入れるのはセッションの頭だけ](../src/agents_harness/docs/languages.md#道具を入れるのはセッションの頭だけ)）。
+[src/agents_harness/docs/languages.md / ツールのインストール](../src/agents_harness/docs/languages.md#ツールのインストール)）。
 `init` の直後に `harness doctor` を通すには、次のコマンドでインストールします。
 
 - `mise install` — そのディレクトリに適用される mise の設定にあるツールを、すべてインストールします。ハーネスが宣言したツール

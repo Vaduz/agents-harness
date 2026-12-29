@@ -1,11 +1,11 @@
 //! Test coverage: which languages have their coverage measured, how, and the limits the measured share is judged by (→
-//! src/agents_harness/docs/languages.md#テストのカバレッジ).
+//! src/agents_harness/docs/code-checks.md#テストのカバレッジ).
 
 use std::path::Path;
 
 use crate::config::{self, defaults, typed, value::Value};
 
-/// One row of the coverage table (→ src/agents_harness/docs/languages.md#テストのカバレッジ).
+/// One row of the coverage table (→ src/agents_harness/docs/code-checks.md#テストのカバレッジ).
 pub struct Coverage {
     pub name: &'static str,
     /// File names that make the language present when a tracked file has one of them (at any depth).

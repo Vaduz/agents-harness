@@ -199,7 +199,7 @@ src/agents_harness/bin/bootstrap check --harness
   [docs/decisions/languages.md / check --harness のテストは実行ファイルを 8 個ずつ同時に回す](./decisions/languages.md#check---harness-のテストは実行ファイルを-8-個ずつ同時に回す)）。
   テストを追加しても、ステップの表は直さない。
   - カバレッジの計測ツールがあるマシンでは `rust-coverage` のステップになり、テストを通っていない変えた行があると commit を止める（→
-    [言語ガード / テストのカバレッジ](../src/agents_harness/docs/languages.md#テストのカバレッジ)）。
+    [コードのチェック / テストのカバレッジ](../src/agents_harness/docs/code-checks.md#テストのカバレッジ)）。
   - 計測ツールが無いマシンでは `rust-test` のステップになる。
 - `rust-fmt` — `cargo fmt --check`。フォーマットの設定はルートの `rustfmt.toml`。違いがあればエラーになるので、commit の前に
   `mise exec -- cargo fmt` を実行する。
@@ -212,6 +212,10 @@ src/agents_harness/bin/bootstrap check --harness
 - `size` — コードの大きさを測る（→
   [docs/architecture.md / ファイルとディレクトリは意味空間で分ける（階層的抽象化）](./architecture.md#ファイルとディレクトリは意味空間で分ける階層的抽象化)）。
 
+`rust-coverage` は、git の変数を渡して起動する唯一のステップである。変えた行を `git diff --cached` で読むためで、変数を渡さないと
+`.git/index` を読み、`git commit -- <パス>` が作る一時的な index（commit する内容）を読まない。`harness coverage` の `--parallel` は、この
+リポジトリの `check --harness` のためのもので、派生リポジトリは指定しない。
+
 mise が無いマシンでは、`rust` の lane は実行していないことを出力し、エラーにしない。
 
 ## Rust のテスト
@@ -220,6 +224,8 @@ mise が無いマシンでは、`rust` の lane は実行していないこと�
 - ハーネスを入れただけのディレクトリで check と doctor が通ることは `crates/agents-harness/tests/harness_only.rs` が、点検の項目は
   `crates/agents-harness/tests/doctor/` のテストが確認する。どちらも `check --harness` のテストのステップで実行する。同じ内容は、サブコマンドの
   `harness-only` と `doctor-cases` で単独でも実行できる。
+- テストで子プロセスの環境を空にする（`env_clear()`）ときは、直後に `common::profile_env()` を渡す。渡さないと、子プロセスのカバレッジの
+  計測データが失われる。`profile_env()` が無い `env_clear()` は `crates/agents-harness/tests/env_clear.rs` が失敗させる。
 - 共通の関数（閉じた mise と、派生の clone の作り方）は `crates/agents-harness/tests/common/mod.rs` にある。
 - 閉じた mise は、`MISE_*_DIR` と `MISE_OFFLINE=1` で作る。実行ファイルは、installs の下の `github-vaduz-agents-harness` の、tag の名前から
   先頭の `v` を除いた名前のディレクトリの直下に `harness` として置く。
@@ -259,6 +265,11 @@ mise exec -- cargo test --test bootstrap
 
 ## TypeScript のテストと doctor
 
+- このリポジトリはルートに `package.json` を置かないので、同梱の `.ts` の `typecheck`・`lint`・`check:format` はここでは実行されない。
+  `lint` の lane の `ts-syntax` のステップ（`crates/agents-harness/src/lint/ts_syntax.rs`）が、commit の前に構文だけを確認する。bun の
+  transpiler に本文を渡すだけなので、`bun install` もネットワークも要らず、bun が無ければ 1 行を出力して通る。型・様式・整形は
+  [派生リポジトリの形での確認](#派生リポジトリの形での確認) の `check-derived` が確認する。
+
 - TypeScript のチェッカーのテスト（`tests/` の下の `*.test.ts`）は、`lint` の lane の `ts-unit` のステップが実行する。依存を入れていない clone と
   bun が無いマシンでは、実行せず 1 行を出力して通る（→
   [docs/decisions/languages.md / TypeScript の判定表は tests/ に置き ts-unit の工程で回す](./decisions/languages.md#typescript-の判定表は-tests-に置き-ts-unit-の工程で回す)）。
@@ -286,6 +297,15 @@ mise exec -- cargo test --test bootstrap
 無いと、`rust` の lane のテスト（`crates/agents-harness/src/config/commented.rs`）が、言語とキーを示して commit を止める。このテストと点検の T09 は
 同じ読み取りの処理を使う。キーを意図してテンプレートに書かないときは、同じファイルの `LEFT_OUT` にキーと理由を書く。要らなくなった
 `LEFT_OUT` の行は、同じテストが止める。
+
+## 言語を追加する
+
+言語ごとに別のハーネスは作らない（→
+[docs/decisions/languages.md / 言語ごとに別のハーネスを作らない](./decisions/languages.md#言語ごとに別のハーネスを作らない)）。
+
+1. その言語のツールを、チェックする対象のディレクトリに置く（→
+   [docs/architecture.md / crate の module の配置](./architecture.md#crate-の-module-の配置)）。
+2. `crates/agents-harness/src/languages/node.rs` の `MARKERS` に、その言語があることを示す目印を追加する。
 
 ## root で実行するマシンと CI
 
@@ -329,6 +349,18 @@ src/agents_harness/bin/bootstrap check-derived --language en
   失敗することを確認する。node を条件にする単位は、置いた実行ファイルが同梱する seed の一覧で決まる。
 - seed の `docs/harness/overview.md` に `[git.pre_commit] steps` の例が見つからないときは、確認を飛ばさずに失敗にする。節を動かしたときに、
   例の確認が気付かれずに無くならないためである。
+
+## 言語ガードの確認
+
+- 言語が無い clone（`package.json` が無い）で、`harness doctor` が終了コード 0（`defect` も `partial` も無い）で終わり、Node の項目が
+  `skipped` になる。理由が evidence に記録され、`-v` で表示される。
+- `package.json` と `node_modules` を追加して `[node] checks` を設定した一時的なリポジトリで、同じ項目がチェックの終了コードで決まる
+  （0 なら `implemented`）。`node_modules` が無ければ `partial` になり、依存を入れるコマンドが表示される。
+- `[node] checks` と `[node.commands]` に未知の名前を書くと、点検が fail にする。
+- 拡張子から決まる linter の判定は、`crates/agents-harness/tests/lib_languages.rs` が固定する。一時的なリポジトリにその拡張子のファイルを
+  置き、期待した linter が有効になること（空の clone では 1 つも有効にならないこと）を確認する。ツールが入っているかには依存させない。
+- ツールが無いマシンでは、`harness lint`（`crates/agents-harness/src/lint/`）が、実行しなかった linter と、入れるコマンドを出力して
+  終了コード 0 で終わる。
 
 # seed と訳を直す
 
