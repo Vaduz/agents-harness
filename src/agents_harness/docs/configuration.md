@@ -305,7 +305,7 @@ clone グループの項目に誤りがあると、dashboard は停止せず、�
 - `start` を書くサーバは、`start`・`stop`・`probe` の 3 つを、空でない配列で書く。`build`・`pre_start`・`detached` は書けない。
 - `script` を書くサーバには、`stop` と `probe` を書けない。
 - `restart_paths` と `ignore_paths` は、同時に書けない。
-- `restart_paths` と `ignore_paths` のどちらも書かなければ、`ignore_paths` が空のときと同じで、テストのファイルとルートの文書を除くすべての変更で再起動する。
+- `restart_paths` と `ignore_paths` のどちらも書かなければ、`ignore_paths` が空のときと同じで、`*.test.ts`・`*.test.tsx` のファイルと、ルート直下の `.md` を除く、すべての変更で再起動する。
 - `id` は log と pid のファイル名になる。英数字と `.` `_` `-` だけにし、先頭を `.` にしない。
 - 同じ `id` は 2 つ書けない。
 
@@ -347,7 +347,7 @@ token は、送り先を限る。
 
 - フェーズは 4 つで、どれも既定ではコマンドが無い。
 - `worker_add` は、`workers add` が clone を用意した後、ペインを開く前に、追加する Worker の clone で実行する。
-- `worker_remove` は、`workers remove` がペインを閉じた後に、残る Worker の clone で実行する。
+- `worker_remove` は、`workers remove` がペインを閉じた後に、外した Worker の clone で実行する。clone はディスクに残る。
 - `task_accept` は、`tasks accept` が受け入れを記録した後に、担当だった Worker の clone で実行する。
 - `session_start` は、Claude のセッションの開始のフック（`session-start-tools`）の最後に、そのセッションの clone で実行する。Codex には SessionStart のフックの設定が無いので、実行しない。
 - `tasks assign` と `restart` の前のフェーズは無い。

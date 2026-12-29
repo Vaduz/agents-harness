@@ -214,7 +214,7 @@ file = "src/agents_harness/docs/configuration.md"
 ja = "ふるまいのオンとオフ"
 en = "turning-behaviour-on-and-off"
 ja_hash = "4f47877474b1"
-en_hash = "b3b9cdb4dbd9"
+en_hash = "02af04cbae9d"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
@@ -242,28 +242,28 @@ file = "src/agents_harness/docs/configuration.md"
 ja = "github-と-node-の節"
 en = "the-github-and-node-sections"
 ja_hash = "d9c062e78a1b"
-en_hash = "c6e2c1112cc9"
+en_hash = "2a1050790d2e"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
 ja = "docs-の節"
 en = "the-docs-section"
 ja_hash = "ce343f5540e5"
-en_hash = "596933d11b82"
+en_hash = "ca6de6e6dd1f"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
 ja = "watch-の節"
 en = "the-watch-section"
-ja_hash = "e128e0488bc8"
-en_hash = "4dea551bb711"
+ja_hash = "56aacbda7274"
+en_hash = "48f32c656889"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
 ja = "phase-の節"
 en = "the-phase-section"
-ja_hash = "d8f0b3eebeb1"
-en_hash = "df9f735b78af"
+ja_hash = "c1436b48cd3f"
+en_hash = "6f38e017ec12"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
@@ -298,7 +298,7 @@ file = "src/agents_harness/docs/configuration.md"
 ja = "エージェントの間のメッセージの言語"
 en = "the-language-of-messages-between-agents"
 ja_hash = "be0051046f16"
-en_hash = "abe8d9e61dfa"
+en_hash = "aa894d3eb126"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"

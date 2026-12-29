@@ -122,8 +122,8 @@ settings, with the code of the rules left in place.
   holds an API key has to be stopped also in a repository that wrote no setting.
 - So in a repository that wrote no setting, commits that add a line with the shape of an API key are stopped after an
   upgrade.
-- Switches of functions are outside this rule. Their defaults are decided one by one and some are on, so an upgrade
-  can bring a function that runs without a setting. Check the value in the list in
+- Switches of features are outside this rule. Their defaults are decided one by one and some are on, so an upgrade
+  can bring a feature that runs without a setting. Check the value in the list in
   [Keys and defaults](#keys-and-defaults) or with `harness config get <section>.<key>`.
 - What can be switched is only whether a rule applies. No setting that changes how strict it is when it applies (such
   as turning deny into ask) is made, because the repository that takes in the harness cannot judge how severe an
@@ -212,10 +212,10 @@ The runner does not depend on any language
 `[github] workflows` chooses whether to use the CI workflow that the harness manages
 (`.github/workflows/harness-checks.yml`).
 
-- When true (the default), sync delivers this workflow.
-- When false, sync does not deliver it, and the next sync deletes one that was delivered before. The item GH-token
+- When true (the default), sync distributes this workflow.
+- When false, sync does not distribute it, and the next sync deletes one that was distributed before. The item GH-token
   becomes `disabled`.
-- The delivered workflow is for github.com. With another GitHub, such as GitHub Enterprise, set `workflows = false`
+- The distributed workflow is for github.com. With another GitHub, such as GitHub Enterprise, set `workflows = false`
   and write your own workflow.
 - The vulnerabilities of dependencies are watched not by a workflow but by the Dependabot alerts and security updates
   of the repository. The item GH reads their state with the GitHub API, and doctor does not change them.
@@ -286,7 +286,7 @@ Names that need not exist are declared in the declaration tables.
 - `[docs.identifier_placeholders]` declares identifiers that need not be in the sources.
 - `[docs.script_placeholders]` declares command names that need not be in `scripts` of `package.json`.
 - In a repository without `package.json` at the root, the check that `script_placeholders` belongs to does not run.
-- The delivered harness documents are not checked in a derived repository, so the names in them need not be declared
+- The distributed harness documents are not checked in a derived repository, so the names in them need not be declared
   (→ [doctor and checks / Git hooks and steps](./checks.md#git-hooks-and-steps)).
 - An entry of an exclusion table or a declaration table cannot be added without a reason.
 
@@ -423,7 +423,7 @@ line with the reason. A server entry has the following rules.
 - A server with `script` cannot have `stop` or `probe`.
 - `restart_paths` and `ignore_paths` cannot both be written.
 - When neither `restart_paths` nor `ignore_paths` is written, it is the same as an empty `ignore_paths`: every change
-  other than to test files and root documents restarts the server.
+  other than to `*.test.ts` and `*.test.tsx` files and to `.md` files directly in the root restarts the server.
 - `id` becomes the name of the log and pid files. Use only letters, digits, `.`, `_` and `-`, and do not start with
   `.`.
 - The same `id` cannot be written twice.
@@ -483,7 +483,8 @@ decision record phases.
 - There are four phases, and by default none has a command.
 - `worker_add` runs after `workers add` has prepared the clone and before it opens the pane, in the clone of the
   Worker being added.
-- `worker_remove` runs after `workers remove` has closed the pane, in the clone of the Worker that remains.
+- `worker_remove` runs after `workers remove` has closed the pane, in the clone of the removed Worker. The clone
+  stays on disk.
 - `task_accept` runs after `tasks accept` has recorded the acceptance, in the clone of the Worker that had the
   assignment.
 - `session_start` runs at the end of the session start hook of Claude (`session-start-tools`), in the clone of that
@@ -688,7 +689,7 @@ The messages agents send to each other are written in the language of `[language
   [Content and recipients](./multi-agent.md#content-and-recipients).
 - A clone that writes in Japanese writes `message = "ja"`. Doctor's C33 shows that the default English applies when it
   is not written, and fails a value that is not a language.
-- There is no function that translates a received message. The receiver reads a message in another language as it is,
+- There is no feature that translates a received message. The receiver reads a message in another language as it is,
   and replies in the configured language rather than in the language received.
 
 The bodies that the harness composes are also in the language of this value.
