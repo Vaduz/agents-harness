@@ -83,7 +83,7 @@ const BOOTSTRAP: &str = "src/agents_harness/bin/bootstrap";
 const REL: &str = ".agents/harness/bin/bootstrap";
 /// Upper limit of the line count (the design's "around 30 lines"; if exceeded, check whether something that could move
 /// into the package has crept in).
-const MAX_LINES: usize = 43;
+const MAX_LINES: usize = 42;
 /// What follows the install command in every notice, so that a reader does not add anything to it (the guard passes the
 /// exact command only).
 const ON_OWN_EN: &str =
@@ -119,6 +119,7 @@ printf 'args=%s\n' "$*"
 printf 'pythonpath=%s\n' "${PYTHONPATH-unset}"
 printf 'versionshost=%s\n' "${MISE_USE_VERSIONS_HOST-unset}"
 printf 'noconfig=%s\n' "${MISE_NO_CONFIG-unset}"
+printf 'offline=%s\n' "${MISE_OFFLINE-unset}"
 printf 'cwd=%s\n' "$(pwd)"
 printf 'stdin=%s\n' "$(cat)"
 "#;
@@ -824,7 +825,9 @@ fn a_conflicted_pin_still_launches_the_version_of_its_first_line_without_the_clo
     common::write(&fake.root, CONF_D, &conflicted_pin("v1.2.3", "v1.2.4"));
     let done = fake.run(&["hook", "guard"], &guard_input("git rebase --abort"));
     assert!(
-        text(&done.stdout).contains("args=hook guard") && text(&done.stdout).contains("noconfig=unset"),
+        text(&done.stdout).contains("args=hook guard")
+            && text(&done.stdout).contains("noconfig=unset")
+            && text(&done.stdout).contains("offline=unset"),
         "does not pass the call on in a clone whose pin has conflict markers (or the variable reaches the target): {}",
         trail(&done)
     );

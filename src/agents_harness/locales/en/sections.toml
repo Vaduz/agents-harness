@@ -52,8 +52,8 @@ en_hash = "587b8304ca15"
 file = "src/agents_harness/docs/hooks.md"
 ja = "唯一の抜け道"
 en = "the-only-bypass"
-ja_hash = "15034e5de5d3"
-en_hash = "fc54cd4613de"
+ja_hash = "4957e8fc5342"
+en_hash = "90ea8afe28bb"
 
 [[section]]
 file = "src/agents_harness/docs/hooks.md"

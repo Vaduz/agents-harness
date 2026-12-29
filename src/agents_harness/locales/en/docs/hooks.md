@@ -203,8 +203,9 @@ harness can be started and 2 forms, and it does not copy the rules above.
   holds blocked and passed examples in pairs.
 - A conflict mark in the version pin file (a rebase or merge stopped on the pin line) does not by itself
   make this deny, even though mise cannot read the settings. After the usual way has failed, the bootstrap
-  looks up (and installs) the version read from the pin line without reading the settings, so the guard
-  starts and works by its rules. The pin file stays blocked from rewriting (including taking one side of
+  looks up the version read from the pin line without reading the settings, so the guard starts and
+  works by its rules when that version is installed (when it is not, the guard does not install it and
+  this deny applies). The pin file stays blocked from rewriting (including taking one side of
   the conflict with `git checkout` or `git restore`), and `git rebase --abort`, `git rebase --skip`, and
   `git merge --abort` pass.
 

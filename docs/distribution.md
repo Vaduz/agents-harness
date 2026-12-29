@@ -207,6 +207,7 @@ bootstrap は、`mise where` と `mise install` の両方に `conf.d` のバー�
 
 - 変数は mise を起動する副シェルの中だけに付け、起動する `harness` には引き継がない。
 - 読むのは最初の固定の行である（rebase では rebase 先の側、merge では自分の側）。
+- guard はこの形でもインストールしない。固定の行のバージョンが入っていなければ deny になる。
 - 起動した guard は通常の規則で止める。固定ファイルへの書き込みは止めたままで、`git rebase --abort`・`git rebase --skip`・
   `git merge --abort`・`git status` は通る。直し方は
   [docs/upgrade.md / バージョンの固定のファイルが衝突したとき](./upgrade.md#バージョンの固定のファイルが衝突したとき)。
@@ -466,7 +467,8 @@ guard は固定したバージョンをインストールしない。guard の t
 ほかの hook・CLI・`install` が行う。セッションの途中で固定が変わったときは、次のツールの呼び出しが deny になり、理由に出る
 コマンドを単独で実行すると直る（→
 [docs/decisions/hooks.md / guard を起動できないときは bootstrap が deny を返し、導入のコマンドだけを通す](./decisions/hooks.md#guard-を起動できないときは-bootstrap-が-deny-を返し導入のコマンドだけを通す)）。
-バージョンを付けない `mise where`（固定の行を読めない clone）と応答しない mise は、guard が 10 秒を超える原因として残る。
+次の形では、guard は今も 10 秒を超えることがある。入っていないバージョンの `mise where`（GitHub に問い合わせる。応答の無いネットワークでは 1 回
+約 6 秒で、guard は 2 回呼ぶ。mise 2026.10.17 で確認）と、応答しない mise である。
 
 ## core.hooksPath を向ける
 

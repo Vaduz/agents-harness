@@ -157,7 +157,8 @@ bootstrap の判定は起動できるかどうかと 2 つの形だけで、上�
 - 判定の形は bootstrap の冒頭の説明が正本で、止める例と通す例は bootstrap の判定表（agents-harness の
   crates/agents-harness/tests/bootstrap.rs）が対で持つ。
 - 固定のファイルに衝突の印（rebase や merge が固定の行で止まった形）が在っても、mise が設定を読めないだけでは、この deny にしない。
-  bootstrap は、今までの経路が失敗した後に、固定の行から読んだバージョンを設定を読まずに引く（と入れる）ので、guard は起動し、規則どおりに動く。
+  bootstrap は、今までの経路が失敗した後に、固定の行から読んだバージョンを設定を読まずに引くので、そのバージョンが入っていれば guard は起動し、規則どおりに動く（入っていなければ、
+  guard はインストールせず、この deny になる）。
   このとき固定のファイルの書き換え（`git checkout`・`git restore` で片側を取る形を含む）は止まったままで、`git rebase --abort`・`git rebase --skip`・
   `git merge --abort` は通る。
 
