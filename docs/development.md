@@ -1,129 +1,168 @@
 # ハーネスの開発
 
-ハーネス（このリポジトリ agents-harness）そのものを開発するときの手順と決まり。src/agents_harness/ の外の docs/ に在るので、
-ハーネスを入れたリポジトリへは届かない。使う側の手順は [docs/install.md / ハーネスのインストール](./install.md#ハーネスのインストール)と
-[docs/upgrade.md / バージョンアップ](./upgrade.md#バージョンアップ)にある。
-実物の Claude と Codex を、ユーザの設定と分けて測る手順は [docs/host-measurement.md / 実物の Claude と Codex を測る](./host-measurement.md#実物の-claude-と-codex-を測る)にある。
-Release を作る手順は [docs/release.md / Release の手順](./release.md#release-の手順) にある。
-派生リポジトリがハーネスを受け取って起動する仕組みは [docs/distribution.md / 派生リポジトリへの配布](./distribution.md#派生リポジトリへの配布) にある。
+ハーネス（このリポジトリ agents-harness）を開発するときの手順と決まり。この文書は `src/agents_harness/` の外の `docs/` にあるので、
+ハーネスを入れたリポジトリへは配布しない。
+
+- ハーネスを使う側の手順: [docs/install.md / ハーネスのインストール](./install.md#ハーネスのインストール)と
+  [docs/upgrade.md / バージョンアップ](./upgrade.md#バージョンアップ)。
+- 実物の Claude と Codex を、ユーザの設定と分けて測る手順:
+  [docs/host-measurement.md / 実物の Claude と Codex を測る](./host-measurement.md#実物の-claude-と-codex-を測る)。
+- Release を作る手順: [docs/release.md / Release の手順](./release.md#release-の手順)。
+- 派生リポジトリがハーネスを受け取って起動する仕組み:
+  [docs/distribution.md / 派生リポジトリへの配布](./distribution.md#派生リポジトリへの配布)。
 
 # このリポジトリのフックの設定
 
-このリポジトリでも、派生リポジトリと同じ hook と guard が動く。配線は `.claude/settings.json` と `.agents/hooks.json` に
-あり、どちらもこのリポジトリの bootstrap を起動し、bootstrap が cargo の build した harness（`target/debug/harness`）を起動する。
+このリポジトリでも、派生リポジトリと同じフックと guard が動く。設定は `.claude/settings.json`（Claude）と `.agents/hooks.json`（Codex）に
+ある。どちらも `src/agents_harness/bin/bootstrap` を起動し、bootstrap は cargo がビルドした `target/debug/harness` を起動する。
 
-ハーネスの道具は、このリポジトリでは bootstrap をパスで呼んで実行する。bootstrap の開発用の分岐が、cargo の build した harness を起動する。このリポジトリには mise の
-バージョンの固定を置かないので、名前だけの `harness` は、このリポジトリの中でもユーザの端末に入れた
-バージョンを起動する。
+## このリポジトリでのサブコマンドの実行
+
+このリポジトリでは、人もセッションも、サブコマンドを bootstrap のパスで実行する。
 
 ```bash
-src/agents_harness/bin/bootstrap <下位コマンド>
+src/agents_harness/bin/bootstrap <サブコマンド>
 ```
 
-下位コマンドの一覧は `--help` が出し、道具ごとの説明は `<下位コマンド> --help` が出す。
+- サブコマンドの一覧は `--help`、各サブコマンドの説明は `<サブコマンド> --help` で表示する。
+- 名前だけの `harness` は使わない。このリポジトリには mise のバージョンの固定が無いので、ユーザがグローバルに入れたバージョンが起動する。入れていなければ
+  見つからない。
+- 役割文と配布する文書は、派生リポジトリの形（`harness`）で書く。このリポジトリでの読み替えは
+  [複数エージェントで回す / 起動の形](../src/agents_harness/docs/multi-agent.md#起動の形)にある。
+- 決定は
+  [docs/decisions/architecture.md / ハーネスのリポジトリでは bootstrap の開発用の分岐を打つ（mise の env で PATH に足す案は採らない）](./decisions/architecture.md#ハーネスのリポジトリでは-bootstrap-の開発用の分岐を打つmise-の-env-で-path-に足す案は採らない)。
 
-- このリポジトリ自身の配線 — ソースを直接指す。形はホストが symlink と command 越しに読む形の実測（Claude Code 2.1.283・
-  codex-cli 0.157.0、2026-09-26。条件と結果は
-  [同梱物の置き場 / ホストごとの入口](../src/agents_harness/docs/layout.md#ホストごとの入口)）に合わせて決める。
-  - 決定 — skill の実体は package の中（src/agents_harness/skills/）に置き、`.claude/skills` と
-    `.agents/skills` をそこへの symlink にする。どちらのホストもルート直下の置き場を自分では読まないので、入口の
-    symlink は省けない。2 本とも実測で読まれた。Codex は `.agents/skills` を直接読むので、`.codex/skills` は要らない
-    （下の `.codex` の決定）。
-  - 決定（Organizer の判断、2026-09-27）— `.codex` は実ディレクトリにし、中に `.agents/hooks.json` への symlink の
-    `.codex/hooks.json` を 1 本だけ置く。それまでは `.codex` を `.agents` への symlink にしていたが、その形では
-    Codex の sandbox が workspace-write（ユーザの Codex の設定の既定）のとき、道具のコマンドが 1 つも走らなかった。
-    （→ [docs/decisions/hooks.md / Codex の hook の配線は .codex を実ディレクトリにし hooks.json だけ symlink にする](./decisions/hooks.md#codex-の-hook-の配線は-codex-を実ディレクトリにし-hooksjson-だけ-symlink-にする)）。
-  - 決定 — Claude の hook は `.claude/settings.json` の command から package の中の bootstrap
-    （src/agents_harness/bin/bootstrap）に `hook <名前>` を付けて
-    起動し、bootstrap は cargo が build した harness（target/debug/harness）を起動する。`.claude/hooks` の symlink は置かない（Claude Code は読まず、
-    hook は command のパスから起動される）。
-  - 決定 — Codex の hook の配線は `.agents/hooks.json`（`.codex/hooks.json` の symlink 越しに読まれる）に置き、
-    command は Claude と同じく bin/ の bootstrap を起動する。
-  - 決着 — 信頼を与えた clone では、この配線で guard が起き、deny が Codex に効く。Codex は hook の
-    信頼を配線ファイルのパスと内容のハッシュで記録するので、配線の中身が変われば信頼し直すことになる。
-    非対話の `exec` は信頼の無い hook を問い合わせずに走らせないので、信頼を与えていない clone で Codex を
-    非対話で使うと guard は効かない。信頼を与えた後の `exec` が hook を起動するかは測っていない。
-    （→ [docs/decisions/hooks.md / Codex は信頼を与えた clone でだけ配線の hook を起動する](./decisions/hooks.md#codex-は信頼を与えた-clone-でだけ配線の-hook-を起動する)）。
+## フックの設定ファイルと symlink
+
+設定と skill は、package の中の実体を直接参照する。
+
+- skill の実体は `src/agents_harness/skills/`。`.claude/skills` と `.agents/skills` をそこへの symlink にする。どちらのホストもルートの直下の
+  `skills/` を読まないので、symlink は省けない（Claude Code 2.1.283・codex-cli 0.157.0 の実測、2026-09-26。条件と結果は
+  [同梱物の置き場 / ホストごとの入口](../src/agents_harness/docs/layout.md#ホストごとの入口)）。
+- Codex は `.agents/skills` を直接読むので、`.codex/skills` は置かない。
+- `.codex` は実ディレクトリにし、中には `.agents/hooks.json` への symlink の `.codex/hooks.json` だけを置く。Codex はこの symlink を通して
+  フックの設定を読む。`.codex` を symlink にすると、Codex の sandbox が `workspace-write` のとき、コマンドが 1 つも実行できない（→
+  [docs/decisions/hooks.md / Codex の hook の配線は .codex を実ディレクトリにし hooks.json だけ symlink にする](./decisions/hooks.md#codex-の-hook-の配線は-codex-を実ディレクトリにし-hooksjson-だけ-symlink-にする)）。
+- Claude のフックは、`.claude/settings.json` の command のパスから起動する。`.claude/hooks` の symlink は置かない。Claude Code はこの
+  ディレクトリを読まない。
+
+## Codex の信頼
+
+- Codex は、信頼を与えた clone でだけ、このフックを起動する。guard を Codex に適用するには、先に対話の `codex` で信頼を与える。
+- Codex はフックの信頼を、設定ファイルのパスと内容のハッシュで記録する。設定の内容が変わったら、信頼を与え直す。
+- 非対話の `codex exec` は、信頼の無いフックを確認せずに飛ばす。信頼を与えていない clone では、guard が適用されない（codex-cli 0.157.0、
+  2026-09-27）。
+- 信頼を与えた後の `codex exec` がフックを起動するかは、測っていない（→
+  [docs/decisions/hooks.md / Codex は信頼を与えた clone でだけ配線の hook を起動する](./decisions/hooks.md#codex-は信頼を与えた-clone-でだけ配線の-hook-を起動する)）。
 
 # 環境
 
-clone したら、harness を build してから git の hook を向ける（最初の `mise install` は toolchain を取るためにネットワークが要る）。
-開発用の環境は mise の rust（.config/mise/conf.d/rust-dev.toml）だけである。
+## clone を準備する
+
+最初の `mise install` はツールを取得するので、ネットワークが必要になる。
+
+1. ツールを入れる。
+2. ハーネスをビルドする。
+3. git の hook を向ける。
+4. TypeScript の単体テストの依存を入れる。
 
 ```bash
 mise install
 mise exec -- cargo build
 src/agents_harness/bin/bootstrap git-hooks
+cd tests && bun install
 ```
 
-harness の crate（[docs/architecture.md / ソースと同梱データのディレクトリ](./architecture.md#ソースと同梱データのディレクトリ)）は `crates/agents-harness/` にあり、
-ルートの `Cargo.toml` が workspace。toolchain（rust と 3 つの target・zig・cargo-zigbuild）は、このリポジトリだけの
-mise の宣言 `.config/mise/conf.d/rust-dev.toml` が持ち、`mise install` で入る（rust は rustup ごと mise の既定の置き場
-`~/.cargo` と `~/.rustup` に入る。シェルの設定ファイルは書かない）。この宣言は `[env]` を持たない（信頼の要らない `[tools]` だけにする）。
-edition は 2024。build と判定表は cargo で実行する。
+4 の `bun install` は、ネットワークが必要になる。入れ方と、ルートの `node_modules` を symlink にする理由は
+[src/agents_harness/README.md / 単体テストの回し方](../src/agents_harness/README.md#単体テストの回し方)にある。
 
-rust の宣言は、`check --harness` の rust-fmt と rust-clippy の工程が呼ぶ rustfmt と clippy を component として持つ
-（`profile = "minimal"` に `components = "rustfmt,clippy,llvm-tools"` を足す形。llvm-tools は `harness coverage` が呼ぶ cargo-llvm-cov が使う。→ [docs/decisions/devtools.md / Rust の道具の component は mise の宣言に持たせ、CI の step に足さない](./decisions/devtools.md#rust-の道具の-component-は-mise-の宣言に持たせci-の-step-に足さない)）。
+## 開発用のツールのバージョン
 
-```bash
-mise install
-mise exec -- cargo build
-mise exec -- cargo test
-```
-
-cargo は mise が固定したバージョンで回す（`mise exec -- cargo ...`。`check --harness` と bootstrap はそうしている）。mise を通さない cargo は、rustup の既定の toolchain などの別のバージョンで回り、
-build.rs の出力の置き場の形が違う（置き場の形の違いと理由は、[docs/decisions/release.md / Release の資産は、build の置き場・cargo の置き場・macOS の UUID に依らず同じバイト列にする](./decisions/release.md#release-の資産はbuild-の置き場cargo-の置き場macos-の-uuid-に依らず同じバイト列にする)の追補「cargo 1.100.0 の置き方」）。
+- このリポジトリの mise のツールの宣言は、次の 2 つのファイル。
+  - `.config/mise/conf.d/rust-dev.toml` — rust（3 つの target を含む）・zig・cargo-zigbuild。このリポジトリだけで使う。
+  - `.config/mise/conf.d/harness-tools.toml` — ハーネスが使う CLI ツール（bun など）。
+- rust は rustup ごと、mise の既定のディレクトリ `~/.cargo` と `~/.rustup` に入る。シェルの設定ファイルは書き換えない。
+- `.config/mise/conf.d/rust-dev.toml` には `[env]` を書かない。`[tools]` だけなら `mise trust` が不要になる。
+- rust の宣言は `profile = "minimal"` にし、component の `rustfmt`・`clippy`・`llvm-tools` を書く。`llvm-tools` は `harness coverage` が使う（→
+  [docs/decisions/devtools.md / Rust の道具の component は mise の宣言に持たせ、CI の step に足さない](./decisions/devtools.md#rust-の道具の-component-は-mise-の宣言に持たせci-の-step-に足さない)）。
+- Rust の edition は 2024。
+- cargo は `mise exec -- cargo ...` で実行する。`check --harness` と bootstrap も同じ形で実行する。mise を通さない cargo は別のバージョンに
+  なることがあり、`crates/agents-harness/build.rs` の出力の場所が変わる（→
+  [docs/decisions/release.md / Release の資産は、build の置き場・cargo の置き場・macOS の UUID に依らず同じバイト列にする](./decisions/release.md#release-の資産はbuild-の置き場cargo-の置き場macos-の-uuid-に依らず同じバイト列にする)の追補
+  「cargo 1.100.0 の置き方」）。
 
 # 開発用のビルドと bootstrap
 
-工程の一覧は Rust の表（`crates/agents-harness/src/checks/harness.rs`）が持つ。「環境」の `mise install` と `mise exec -- cargo build` は harness
-（`target/debug/harness`）を作る。bootstrap
-（`src/agents_harness/bin/bootstrap`）は、このリポジトリではこの harness を起動する。CLI の呼び出しとセッションの頭
-（`hook session-start-tools`）では、Rust のソースや同梱するデータが実行ファイルより新しければ先に build し直すので、
-ソースを直した後に手で build しなくてもよい。ほかの hook は build せず、そのときの実行ファイルを起動する（ソースを
-直した直後の hook は古い実行ファイルで動く）。実行ファイルが無いと guard が止まるので、
-`src/agents_harness/bin/bootstrap install` を実行する（guard はこのコマンドと `mise exec -- cargo build` を通す）。bootstrap が
-build してから install を起動し、install は `bootstrap git-hooks` と同じ条件で git の hook を向ける（セッションの頭で build が無く
-向かなかった clone でも、そのセッションの commit が自己検査を通る。→ [docs/decisions/checks.md / ハーネスのリポジトリでは bootstrap install が build してから hooksPath を向ける](./decisions/checks.md#ハーネスのリポジトリでは-bootstrap-install-が-build-してから-hookspath-を向ける)）。手で `mise exec -- cargo build` を打ったときは向かない
-ので、`src/agents_harness/bin/bootstrap git-hooks` を打つ（doctor の C12 も同じ手順を出す）。`git-hooks` は、追跡している hook（`src/agents_harness/githooks/`）を
-core.hooksPath に向ける。この hook は、このリポジトリではハーネスの自己検査（`check --harness`）を起動する。
+このリポジトリでは、bootstrap が `target/debug/harness` を起動する。git の hook とフックの設定は、派生リポジトリと同じファイルを使う。違うのは
+パスだけ。決定は
+[docs/decisions/devtools.md / 開発用の分岐は build 済みの target/debug/harness を起動する](./decisions/devtools.md#開発用の分岐は-build-済みの-targetdebugharness-を起動する)。
 
-同梱したデータ（届けるファイルの元。正本は `src/agents_harness/` の下）の一覧は、`--help` の表に出ない開発用の
-下位コマンドで確認する。パスと sha256 を `sha256sum` と同じ形で並べる。同梱するのは git が追跡しているファイルだけである（→ [docs/decisions/devtools.md / 同梱ファイルの変更は git の index も見て build を回し直す](./decisions/devtools.md#同梱ファイルの変更は-git-の-index-も見て-build-を回し直す)）。bootstrap が build し直すかはファイルの時刻だけで決めるので、
-git add だけをした直後に bootstrap 越しに起動する実行ファイルは、そのファイルを同梱していないことがある。同梱の中身を
-読む下位コマンドを確認するときは、先に `mise exec -- cargo build` を打つ。
+## bootstrap がビルドする時点
+
+bootstrap は、次のサブコマンドを起動する前にだけ、必要ならビルドする。
+
+- CLI の呼び出し。git の pre-commit の `check hook` も含む。
+- フックの `hook session-start-tools`（セッションの開始時。タイムアウトは 600 秒）。
+
+ビルドするのは、実行ファイルが無いときと、次のファイルが実行ファイルより新しいとき。ソースを直した後に手動でビルドする必要は無い。
+
+- `crates/`・`src/agents_harness/` の下の通常のファイル。
+- `Cargo.toml`・`Cargo.lock`。
+
+ほかのフックはビルドせず、今ある実行ファイルを起動する。ソースを直した直後のフックは、古い実行ファイルで動く。guard のタイムアウトは 10 秒。
+
+ビルドでは `mise exec -- cargo build --quiet` を実行する。ツールチェーンは、`rust` の lane と同じ mise の宣言を使う。git の環境変数 `GIT_DIR`・`GIT_INDEX_FILE`・`GIT_WORK_TREE` は外す。pre-commit の
+一時的な index を、`crates/agents-harness/build.rs` の `git ls-files` に読ませないためである。
+
+## ハーネスをビルドできないとき
+
+mise が無いか、cargo build が失敗すると、bootstrap は直し方を出力する。直し方は `src/agents_harness/bin/bootstrap install`。
+
+- CLI の呼び出しは、終了コード 1 で終わる。commit も止まる。
+- `hook session-start-tools` は、知らせを出して、今ある実行ファイルで続ける。
+
+実行ファイルが無いときは、次のようになる。
+
+- guard は、次のコマンド以外を止める。
+  - `src/agents_harness/bin/bootstrap install`。`./` を付けた形と、clone のルートからの絶対パスの形も通す。
+  - `mise exec -- cargo build` と `cargo build`。
+  - 先頭に `AGENT_GUARD_OK=1` を付けたコマンド。
+- ほかのフックは、1 行の知らせを出して、終了コード 0 で終わる。
+
+## git の hook
+
+`git-hooks` は、git で追跡する `src/agents_harness/githooks/` を `core.hooksPath` に設定する。このリポジトリの git の hook は、ハーネス自身の
+チェック（`check --harness`）を実行する。
+
+- `src/agents_harness/bin/bootstrap install` は、ビルドしてから、`git-hooks` と同じ条件で `core.hooksPath` を設定する（→
+  [docs/decisions/checks.md / ハーネスのリポジトリでは bootstrap install が build してから hooksPath を向ける](./decisions/checks.md#ハーネスのリポジトリでは-bootstrap-install-が-build-してから-hookspath-を向ける)）。
+- `mise exec -- cargo build` を手動で実行した場合は、`core.hooksPath` は設定されない。`src/agents_harness/bin/bootstrap git-hooks` を実行する。点検の
+  C12 も同じ手順を出力する。
+
+## 同梱したデータを確認する
+
+同梱するのは、git が追跡するファイルだけである（→
+[docs/decisions/devtools.md / 同梱ファイルの変更は git の index も見て build を回し直す](./decisions/devtools.md#同梱ファイルの変更は-git-の-index-も見て-build-を回し直す)）。
+bootstrap はビルドし直すかをファイルの時刻だけで決めるので、`git add` しただけの直後の実行ファイルには、そのファイルが入っていないことがある。
+
+1. ビルドする。
+2. 開発用のサブコマンド `__bundled` で、同梱したファイルのパスと sha256 の一覧を `sha256sum` と同じ形で表示する。このサブコマンドは `--help` の
+   一覧に表示されない。
 
 ```bash
+mise exec -- cargo build
 target/debug/harness __bundled
 ```
 
-cargo も bootstrap も、build し直すかをファイルの時刻だけで決める。このため、時計が戻されるマシンでは、build.rs を起動した直後に
-書いたファイルの時刻が build より前になり、どちらも書き直しを見落として同梱が古いまま残る（→ [docs/decisions/devtools.md / 生成物を書き直したら時刻が build より前に戻らないよう進める](./decisions/devtools.md#生成物を書き直したら時刻が-build-より前に戻らないよう進める)）。build の直後に
-同梱する置き場へ書く開発用の下位コマンド（`template-ledger` の台帳と、`translations` の対応表）は、書いたファイルの時刻が
-build.rs を起動した時刻と実行ファイルの時刻の遅いほう以下なら、その 1 秒後に進める。それ以外の書き込みの直後に、同梱の中身を
-読む判定表が作業ツリーと合わない中身で落ちたときは、書いたファイルを `touch` してから build し直す。
+## 時刻が戻るマシン
 
-bootstrap の開発用の分岐（このリポジトリ）の決定は次のとおり。
+cargo も bootstrap も、ビルドし直すかをファイルの時刻だけで決める。時刻が戻されるマシンでは、`crates/agents-harness/build.rs` の起動の直後に書いたファイルがビルドより
+古い時刻になり、同梱が古いまま残る（→
+[docs/decisions/devtools.md / 生成物を書き直したら時刻が build より前に戻らないよう進める](./decisions/devtools.md#生成物を書き直したら時刻が-build-より前に戻らないよう進める)）。
 
-- 決定 — cargo が build した `target/debug/harness`。bootstrap の開発用の分岐が起動するので、git の hook と配線は
-  派生リポジトリと同じファイル（パスが違うだけ）を使う。自己検査は `src/agents_harness/bin/bootstrap check --harness`。
-  工程の一覧は Rust の表が持つ。
-- 決定 — 古い実行ファイルを起動しない形。hook のたびに cargo build は挟まない。CLI の呼び出し（git の
-  pre-commit の `check hook` を含む）と `hook session-start-tools`（セッションの頭。timeout 600 秒）でだけ、build の入力（crates/・
-  src/agents_harness/・Cargo.toml・Cargo.lock の通常のファイル）に実行ファイルより新しいものが在るか、
-  実行ファイルが無ければ、clone で `mise exec -- cargo build --quiet` を起動してから exec する。build の間は git の環境変数
-  （GIT_DIR・GIT_INDEX_FILE・GIT_WORK_TREE）を外す（pre-commit の一時 index を build.rs の `git ls-files` に読ませない）。ほかの hook
-  （guard の timeout は 10 秒）は build せず、古くても今の実行ファイルを起動する。build が失敗したら、CLI は直し方を出して 1 で
-  終わり（commit も止まる）、session-start-tools は知らせて今の実行ファイルで続ける。実行ファイルが無い hook は止める側に倒し、
-  guard は導入のコマンド（`src/agents_harness/bin/bootstrap install`）と `mise exec -- cargo build` と `cargo build` と
-  先頭の `AGENT_GUARD_OK=1` だけを通す。toolchain は rust の lane と同じ mise の宣言（`.config/mise/conf.d/rust-dev.toml`）。
-  mise が無いか build が失敗したときの直し方は、`bootstrap install`（build してから core.hooksPath を向ける）。
-- 決定 — このリポジトリの中では、人とセッションも bootstrap をパスで呼び、`src/agents_harness/bin/bootstrap <サブコマンド>` を
-  打つ（Organizer の判断、2026-09-30）。bootstrap の開発用の分岐が cargo の build した harness を起動する。mise の固定を置かないので、名前だけの `harness` は clone の中でもユーザの
-  グローバルのバージョンを起動する（入れていなければ見つからない）。役割文と届ける文書は派生リポジトリの形（`harness`）で書き、
-  このリポジトリでの読み替えは
-  [複数エージェントで回す / 起動の形](../src/agents_harness/docs/multi-agent.md#起動の形)に書く。
-
+- ビルドの直後に同梱するディレクトリへ書く開発用のサブコマンド（`template-ledger` と `translations`）は、書いたファイルの時刻が
+  「`crates/agents-harness/build.rs` を起動した時刻と実行ファイルの時刻の遅いほう」以下なら、その 1 秒後に進める。
+- それ以外の書き込みの直後に、同梱の内容を読むテーブルテストがワーキングツリーと合わずに失敗したら、書いたファイルを `touch` してビルドし直す。
 
 # commit 前のチェック
 
@@ -131,123 +170,186 @@ bootstrap の開発用の分岐（このリポジトリ）の決定は次のと�
 src/agents_harness/bin/bootstrap check --harness
 ```
 
-Rust の判定表（`rust`）・文書の検査（`docs`）・`doctor`・`lint` の lane をまとめて実行する。
-commit 前に hook が実行するのはこれ。lane ごとに何を実行するかは `check --harness --plan` で確認できる（計画はこの
-出力が正本）。ハーネス自身の検査はコードの側（`crates/agents-harness/src/checks/harness.rs` の表）で定義していて、
-設定ファイルには置いていない。文書の検査・`doctor`・`lint` の工程は、`check` を起動した実行ファイル自身の下位コマンドを
-起動する。
+commit 前の git の hook も、このコマンドを実行する。`rust`・`docs`・`doctor`・`lint` の 4 つの lane を実行する。
 
-root で動くマシン（クラウドのコンテナなど）では、書けないファイルとディレクトリを作るテストが落ちる。root はファイルの権限に
-関わらず書けるからである。そのマシンでは、権限を無視する capability を外したシェルの中で実行する。`git commit` も、hook が同じ検査を
-起動するので、同じ形で打つ。
+- 変更が文書（`.md` と `.txt`）だけの commit では、`docs` の lane だけを実行し、`rust`・`doctor`・`lint` の lane は実行しない。
+
+- 各 lane が何を実行するかは、`check --harness --plan` で表示する。
+- ハーネス自身のチェックのステップは、設定ファイルではなく `crates/agents-harness/src/checks/harness.rs` の表に定義する。
+- `docs`・`doctor`・`lint` の lane のステップは、`check` を起動した実行ファイル自身のサブコマンドを起動する。`ts-unit` だけは bun を起動する。
+
+## Rust のコードを直す
+
+1. `crates/` のコードを直す。
+2. フォーマットする。
+3. 直した内容のテストを実行する。`<名前>` は `crates/agents-harness/tests/` のファイルの名前。
+4. 変更を `git add` する。変えた行のカバレッジは、`git diff --cached` の行で判定される。
+5. `check --harness` を実行する。
+
+```bash
+mise exec -- cargo fmt
+mise exec -- cargo test --quiet --test <名前>
+git add -- <直したパス>
+src/agents_harness/bin/bootstrap check --harness
+```
+
+## Rust の lane が実行するもの
+
+- ワークスペースのすべてのテストを、1 つのステップで実行する。テストの実行ファイルは 8 個ずつ同時に起動する（→
+  [docs/decisions/languages.md / check --harness のテストは実行ファイルを 8 個ずつ同時に回す](./decisions/languages.md#check---harness-のテストは実行ファイルを-8-個ずつ同時に回す)）。
+  テストを追加しても、ステップの表は直さない。
+  - カバレッジの計測ツールがあるマシンでは `rust-coverage` のステップになり、テストを通っていない変えた行があると commit を止める（→
+    [言語ガード / テストのカバレッジ](../src/agents_harness/docs/languages.md#テストのカバレッジ)）。
+  - 計測ツールが無いマシンでは `rust-test` のステップになる。
+- `rust-fmt` — `cargo fmt --check`。フォーマットの設定はルートの `rustfmt.toml`。違いがあればエラーになるので、commit の前に
+  `mise exec -- cargo fmt` を実行する。
+- `rust-clippy` — `cargo clippy --all-targets --quiet -- -D warnings`。警告もエラーにする。
+  - clippy の既定ではない lint は、`crates/agents-harness/Cargo.toml` の `[lints.clippy]` にある。決定の記録:
+    [docs/decisions/checks.md / clippy の pedantic の 11 種類の lint は Cargo.toml の [lints.clippy] に置く](./decisions/checks.md#clippy-の-pedantic-の-11-種類の-lint-は-cargotoml-の-lintsclippy-に置く)・
+    [docs/decisions/checks.md / clippy の pedantic のうち件数の少ない 16 種類の lint も Cargo.toml の [lints.clippy] に置く](./decisions/checks.md#clippy-の-pedantic-のうち件数の少ない-16-種類の-lint-も-cargotoml-の-lintsclippy-に置く)・
+    [docs/decisions/checks.md / clippy の pedantic のうち件数が 6〜20 件の 5 種類の lint も Cargo.toml の [lints.clippy] に置く](./decisions/checks.md#clippy-の-pedantic-のうち件数が-620-件の-5-種類の-lint-も-cargotoml-の-lintsclippy-に置く)・
+    [docs/decisions/checks.md / clippy の cognitive_complexity は閾値 25 でテストを含めて Cargo.toml の [lints.clippy] に置く](./decisions/checks.md#clippy-の-cognitive_complexity-は閾値-25-でテストを含めて-cargotoml-の-lintsclippy-に置く)。
+- `size` — コードの大きさを測る（→
+  [docs/architecture.md / ファイルとディレクトリは意味空間で分ける（階層的抽象化）](./architecture.md#ファイルとディレクトリは意味空間で分ける階層的抽象化)）。
+
+mise が無いマシンでは、`rust` の lane は実行していないことを出力し、エラーにしない。
+
+## Rust のテスト
+
+- テストは `crates/agents-harness/tests/` にある。ビルドした実行ファイルを起動し、出力、終了コード、clone の変化を確認する。
+- ハーネスを入れただけのディレクトリで check と doctor が通ることは `crates/agents-harness/tests/harness_only.rs` が、点検の項目は
+  `crates/agents-harness/tests/doctor/` のテストが確認する。どちらも `check --harness` のテストのステップで実行する。同じ内容は、サブコマンドの
+  `harness-only` と `doctor-cases` で単独でも実行できる。
+- 共通の関数（閉じた mise と、派生の clone の作り方）は `crates/agents-harness/tests/common/mod.rs` にある。
+- 閉じた mise は、`MISE_*_DIR` と `MISE_OFFLINE=1` で作る。実行ファイルは、installs の下の `github-vaduz-agents-harness` の、tag の名前から
+  先頭の `v` を除いた名前のディレクトリの直下に `harness` として置く。
+- テストが実行ファイルを置くときは、次の関数を使う。
+  - ビルドした実行ファイル: `built::link_built`（ハードリンク。`ClosedMise::install` が使う）。置いたファイルは書き込み用に開かず、時刻と権限も
+    変えない。
+  - それ以外の実行ファイル: `copy_exec` か `write_exec`（単体テストでは `process::test_exec`）。自分のプロセスで書かず、子プロセスに書かせる。
+    理由は `copy_exec` のコメントにある（→
+    [docs/decisions/devtools.md / 判定表が置く実行ファイルは子プロセスに書かせる](./decisions/devtools.md#判定表が置く実行ファイルは子プロセスに書かせる)）。
+
+## TypeScript のテストと doctor
+
+- TypeScript のチェッカーのテスト（`tests/` の下の `*.test.ts`）は、`lint` の lane の `ts-unit` のステップが実行する。依存を入れていない clone と
+  bun が無いマシンでは、実行せず 1 行を出力して通る（→
+  [docs/decisions/languages.md / TypeScript の判定表は tests/ に置き ts-unit の工程で回す](./decisions/languages.md#typescript-の判定表は-tests-に置き-ts-unit-の工程で回す)）。
+- `doctor` の lane は、このリポジトリをハーネスのリポジトリの形として点検し（`doctor --local`）、fail が 0 であることを確認する。どの機能をどの
+  チェックが確認するかの一覧は、`src/agents_harness/harness-features.toml` と doctor の出力にある。
+
+## 設定に節を追加する
+
+設定ファイル（`.config/agent-harness.toml`）に節を追加するときは、次の変更を同じ commit に入れる。
+
+1. `crates/agents-harness/src/config/defaults.rs` の `section_defaults`。点検の「harness が知らないキーが無い」の判定もここを読む。キーが入れ子の
+   節は、`crates/agents-harness/src/config/paths.rs` の対応表にも追加する。
+2. 設定のテンプレートの seed（`src/agents_harness/template/.config/agent-harness.toml.seed`。全行がコメント）。
+3. 英訳（`src/agents_harness/locales/en/`）。
+4. テンプレートは seed なので、[seed を直す](#seed-を直す)の手順でマニフェストを更新する。更新していないと `template-ledger --check` が commit を止める。
+
+## root で実行するマシンと CI
+
+- root で動くマシン（クラウドのコンテナなど）では、書けないファイルとディレクトリを作るテストが失敗する。root はファイルの権限に関わらず
+  書けるためである。そのマシンでは、権限を無視する capability を外したシェルの中で実行する。
+- `git commit` も hook が同じチェックを実行するので、同じ形で実行する。
 
 ```bash
 capsh --drop=cap_dac_override,cap_dac_read_search -- -c 'src/agents_harness/bin/bootstrap check --harness'
 ```
 
-`harness-only`（このリポジトリから作った実行ファイルを入れて init しただけのディレクトリで、check と doctor が通るかを
-見る）と `doctor-cases`（点検の判定表）は、判定表（`crates/agents-harness/tests/harness_only.rs` と `crates/agents-harness/tests/doctor/`）が
-`check --harness` の計画に入っていて、commit 前に実行する。
-
-TypeScript の検査器の判定表（`tests/` の下の `*.test.ts`）は、lint の lane の `ts-unit` の工程が実行する。依存は
-`cd tests && bun install` で入れる（ネットワークが要る。入れ方と、ルートの `node_modules` を symlink にする理由は
-[src/agents_harness/README.md / 単体テストの回し方](../src/agents_harness/README.md#単体テストの回し方)）。入れていない clone では、この工程は
-回さずに 1 行出して通る（→ [docs/decisions/languages.md / TypeScript の判定表は tests/ に置き ts-unit の工程で回す](./decisions/languages.md#typescript-の判定表は-tests-に置き-ts-unit-の工程で回す)）。
-
-doctor はこのリポジトリでも、ハーネスのリポジトリの形として点検する。`check --harness` の doctor の工程は、fail が
-0 であることを commit 前に見る。どの機能をどの検査が守っているかの一覧は、`src/agents_harness/harness-features.toml`
-と doctor の出力が正本。
-
-`cargo build` の実行ファイルは `target/debug/harness`（CLI の名前は harness。→ [docs/decisions/architecture.md / CLI の名前は harness にする（package 名・conf.d の名前は agents-harness のまま）](./decisions/architecture.md#cli-の名前は-harness-にするpackage-名confd-の名前は-agents-harness-のまま)）。判定表は `crates/agents-harness/tests/` にあり、
-build した実行ファイルを起動して出力・終了コード・clone の変化で見る。共通の部品（閉じた mise と派生の clone の組み方）は
-`crates/agents-harness/tests/common/mod.rs` にある。閉じた mise は `MISE_*_DIR` と `MISE_OFFLINE=1` で組み、実行ファイルを installs の下の
-github-vaduz-agents-harness の、tag の名前（頭の v を外した名前）のディレクトリの直下の harness に置く。判定表が build した実行ファイルを置くときは、common の
-`built::link_built`（ハードリンク。`ClosedMise::install` が使う）で置き、置いたファイルは書き込みのために開かず、時刻と権限も変えない。ほかの実行ファイルを置くときは、自分のプロセスで書かずに common の
-`copy_exec` か `write_exec`（単体テストでは `process::test_exec`）で子プロセスに書かせる（理由の全文は `copy_exec` のコメント。→ [docs/decisions/devtools.md / 判定表が置く実行ファイルは子プロセスに書かせる](./decisions/devtools.md#判定表が置く実行ファイルは子プロセスに書かせる)）。
-`check --harness` の rust の lane は、workspace の全部のテストを 1 つの工程で回し、テストの実行ファイルを 8 個ずつ同時に起動する
-（工程は、計測の道具が在るマシンでは `rust-coverage`、無いマシンでは `rust-test`。→ [docs/decisions/languages.md / check --harness のテストは実行ファイルを 8 個ずつ同時に回す](./decisions/languages.md#check---harness-のテストは実行ファイルを-8-個ずつ同時に回す)）。
-判定表を足しても、工程の一覧は直さない。lane のテストの後の整形と clippy の工程は `cargo fmt --check`
-（Rust のソースの整形。ルートの `rustfmt.toml`）と `cargo clippy --all-targets -- -D warnings`（warning も落とす）。clippy の既定ではない lint は
-`crates/agents-harness/Cargo.toml` の `[lints.clippy]` に在る（一覧はそこが正本。→ [docs/decisions/checks.md / clippy の pedantic の 11 種類の lint は Cargo.toml の [lints.clippy] に置く](./decisions/checks.md#clippy-の-pedantic-の-11-種類の-lint-は-cargotoml-の-lintsclippy-に置く)・[docs/decisions/checks.md / clippy の pedantic のうち件数の少ない 16 種類の lint も Cargo.toml の [lints.clippy] に置く](./decisions/checks.md#clippy-の-pedantic-のうち件数の少ない-16-種類の-lint-も-cargotoml-の-lintsclippy-に置く)・[docs/decisions/checks.md / clippy の pedantic のうち件数が 6〜20 件の 5 種類の lint も Cargo.toml の [lints.clippy] に置く](./decisions/checks.md#clippy-の-pedantic-のうち件数が-620-件の-5-種類の-lint-も-cargotoml-の-lintsclippy-に置く)・[docs/decisions/checks.md / clippy の cognitive_complexity は閾値 25 でテストを含めて Cargo.toml の [lints.clippy] に置く](./decisions/checks.md#clippy-の-cognitive_complexity-は閾値-25-でテストを含めて-cargotoml-の-lintsclippy-に置く)）。
-整形の違いが在れば落ちるので、commit の前に `mise exec -- cargo fmt` を実行する。mise が無いマシンでは、rust の lane は
-実行していないと出して通る。
-
-設定（`.config/agent-harness.toml`）に節を足す変更は、設定の雛形（全行コメント）・doctor の未知のキーの判定・英訳の表
-（`locales/en`）を、同じ commit で合わせる。設定の雛形は template の seed（config の単位）でもあるので、節を足す変更は
-template の ledger の履歴を通す（`template-ledger --check` が止める）。
-
 このリポジトリの CI ではテストを実行しない（→ [docs/release.md / CI](./release.md#ci)）。
 
 # 派生リポジトリの形での確認
 
-`check-derived` は、空の git の clone にこのリポジトリから作った実行ファイルで init して、同梱したテンプレートの seed を
-当てた clone を、派生リポジトリの 1 回目として組み、check と doctor と、seed の docs/harness/overview.md の手順どおりの Node の 1 回目を
-実行する（→ [docs/decisions/template.md / check-derived は同梱した seed を空の clone に当てて組む](./decisions/template.md#check-derived-は同梱した-seed-を空の-clone-に当てて組む)）。bun とネットワークが要るので commit 前には実行せず、
-手元で ja の clone（引数なし）と en の clone（`--language en`。→ [docs/decisions/devtools.md / check-derived は言語ごとに空の clone を組んで確認する](./decisions/devtools.md#check-derived-は言語ごとに空の-clone-を組んで確認する)）で 1 回ずつ実行する。
-実行する人と時期は、下に書く。詳しくは道具の README の「派生リポジトリで通るかを見る」。
+`check-derived` は、空の git の clone にこのリポジトリの実行ファイルで `init` を実行し、同梱の seed を適用した clone を、派生リポジトリの
+最初の状態として作る。その clone で check、doctor と、seed の `docs/harness/overview.md` の手順の Node の初回を実行する（→
+[docs/decisions/template.md / check-derived は同梱した seed を空の clone に当てて組む](./decisions/template.md#check-derived-は同梱した-seed-を空の-clone-に当てて組む)）。
 
-`check-derived` は、次のとおり手元で実行する。ja と en の 2 回（`bootstrap check-derived` と
-`bootstrap check-derived --language en`）で、どちらも終了コード 0 で終わることを見る。
+bun とネットワークが必要なので、commit 前には実行しない。ja と en の 2 回を手動で実行し、どちらも終了コード 0 で終わることを確認する（→
+[docs/decisions/devtools.md / check-derived は言語ごとに空の clone を組んで確認する](./decisions/devtools.md#check-derived-は言語ごとに空の-clone-を組んで確認する)）。
 
-- seed（`src/agents_harness/template/`）・init・sync・template の実装を変えた Worker は、完了報告の前に実行し、結果を報告に書く。
-- Organizer は、バージョンの tag を打つ前に実行する。
+```bash
+src/agents_harness/bin/bootstrap check-derived
+src/agents_harness/bin/bootstrap check-derived --language en
+```
+
+実行する人と時期:
+
+- seed（`src/agents_harness/template/`）・`init`・`sync`・`template` の実装を変えた Worker は、完了報告の前に実行し、結果を報告に書く。
+- Organizer は、バージョンの tag を作成する前に実行する。
+
+詳しい説明は `src/agents_harness/README.md` の「派生リポジトリで通るかを見る」にある。
 
 # seed と訳を直す
 
-seed の置き場と単位は [docs/distribution.md / seed](./distribution.md#seed)、ユーザが打つ手順は
+seed のディレクトリと単位は [docs/distribution.md / seed](./distribution.md#seed)、ユーザが実行する手順は
 [docs/upgrade.md / バージョンアップ](./upgrade.md#バージョンアップ)にある。
 
-seed か seed の訳を直したら、git add してから
-開発用の下位コマンド `template-ledger` で台帳の `[history.<言語>]` を更新する。build.rs が同梱するのは git が追跡している
-ファイルだけなので、git add の前に回すと、直したファイルを同梱に数えない。
+配布するファイルと seed のうち文を持つものは、日本語が原文で、英語の訳を持つ。どのファイルが訳を持つかと、対応表の決まりは
+[文書の書き方 / 訳は原文の節と対で持つ](../src/agents_harness/docs/documentation.md#訳は原文の節と対で持つ)にある（→
+[docs/decisions/i18n.md / 文書の訳は対応表で原文の節と対にし、古さを検査で止める](./decisions/i18n.md#文書の訳は対応表で原文の節と対にし古さを検査で止める)）。
 
-```bash
-git add -- src/agents_harness/template/README.md.seed
-src/agents_harness/bin/bootstrap template-ledger
-src/agents_harness/bin/bootstrap template-ledger --check
-```
+## 配布する文書を直す
 
-単位を足す・分けるときは、台帳の `[[unit]]` を手で直す（同梱したファイルは、ちょうど 1 つの単位に入る）。更新の回し忘れと
-台帳の食い違いは、`check --harness` の docs の lane の template-ledger の工程と、rust の lane のテストの工程（実物の台帳を読む判定表）が
-止める。template-ledger の工程は、seed のリンクが届けるファイルと seed の見出しに着くかも見るので、届ける文書の見出しを直して
-seed の目次（`AGENTS.md.seed`）などのリンクが切れると、文書だけの commit でも止まる。そのときは seed のリンクを直し、
-`template-ledger` で台帳を更新する。同じ工程は、seed の目次が届ける文書の見出しを網羅しているかも、ハーネスのリポジトリ
-自身の目次の網羅と同じ決まりで見る（→ [docs/decisions/template.md / seed の目次は届ける文書の見出しを網羅する](./decisions/template.md#seed-の目次は届ける文書の見出しを網羅する)）。届ける文書に見出しを足したら、このリポジトリの `AGENTS.md` と一緒に、seed の
-目次（原文と、訳の在る言語の訳）にも行を足す。
-
-届けるファイルのうち文を持つもの（文書・役割文・skill・package.fragment.json）は全部、英語の訳を持つ（→ [docs/decisions/i18n.md / 文書の訳は対応表で原文の節と対にし、古さを検査で止める](./decisions/i18n.md#文書の訳は対応表で原文の節と対にし古さを検査で止める)）。
-原文を直すときは、原文を直してから訳を直し、開発用の下位コマンド `translations` で対応表を書き直す。届ける置き場に `.md` を
-足すときは、同じ commit で訳を置き、`translations <原文のパス>` で表に足す。決まりと手順は
-[文書の書き方 / 訳は原文の節と対で持つ](../src/agents_harness/docs/documentation.md#訳は原文の節と対で持つ)。訳と表の
-食い違いは、`check --harness` の docs の lane の translations の工程が、文書だけの commit でも止める。
-
-テンプレートの seed の訳（`src/agents_harness/locales/<言語>/template/` の下に同じ名前。→ [docs/decisions/template.md / テンプレートの seed は言語ごとに持ち、当てる言語は対象の clone の設定で決める](./decisions/template.md#テンプレートの-seed-は言語ごとに持ち当てる言語は対象の-clone-の設定で決める)）も同じ表に持つ。seed か
-その訳を直したら、`translations` で表を書き直し、`git add` してから `template-ledger` で台帳のバージョンの列も更新する。seed の
-訳が在る言語では、`template-ledger --check` がその言語の clone で seed のリンクと目次の網羅も見る。
+1. 原文を直す。
+2. 同じ節の訳（`src/agents_harness/locales/en/` の下の同じ相対パス）を直す。
+3. 配布するディレクトリに `.md` を追加するときは、同じ commit で訳を置き、`translations <原文のパス>` で対応表に追加する。
+4. 対応表を書き直し、確認する。
 
 ```bash
 src/agents_harness/bin/bootstrap translations
 src/agents_harness/bin/bootstrap translations --check
 ```
 
+訳と対応表の食い違いは、`check --harness` の `docs` の lane の `translations` のステップが、文書だけの commit でも止める。
+
+見出しを追加または変更したときは、次も行う。
+
+- このリポジトリの `AGENTS.md` の目次に反映する。
+- seed の目次（`AGENTS.md.seed`。原文と、訳がある言語の訳）にも反映し、[seed を直す](#seed-を直す)の手順を実行する。`template-ledger --check` は、seed の
+  リンクが切れているときと、seed の目次が配布する文書の見出しを網羅していないときに、文書だけの commit でも止める（→
+  [docs/decisions/template.md / seed の目次は届ける文書の見出しを網羅する](./decisions/template.md#seed-の目次は届ける文書の見出しを網羅する)）。
+
+## seed を直す
+
+1. seed（`src/agents_harness/template/` の下の `.seed`）を直す。訳がある seed は、`src/agents_harness/locales/<言語>/template/` の下の同じ名前の
+   訳も直す（→
+   [docs/decisions/template.md / テンプレートの seed は言語ごとに持ち、当てる言語は対象の clone の設定で決める](./decisions/template.md#テンプレートの-seed-は言語ごとに持ち当てる言語は対象の-clone-の設定で決める)）。
+2. 単位を追加または分割するときは、マニフェスト（`src/agents_harness/harness-template.toml`）の `[[unit]]` を手動で直す。同梱したファイルは、ちょうど 1 つの単位に入れる。
+3. 訳がある場合は、対応表を書き直す。
+4. 直したファイルを `git add` する。`crates/agents-harness/build.rs` は git が追跡するファイルだけを同梱するので、`git add` の前にマニフェストを更新すると、直したファイルが
+   同梱に数えられない。
+5. マニフェストの `[history.<言語>]` を更新し、確認する。
+
+```bash
+src/agents_harness/bin/bootstrap translations
+git add -- <直した seed と訳のパス>
+src/agents_harness/bin/bootstrap template-ledger
+src/agents_harness/bin/bootstrap template-ledger --check
+```
+
+マニフェストの更新の忘れと食い違いは、`check --harness` の `docs` の lane の `template-ledger` のステップと、`rust` の lane のテスト（実際のマニフェストを読む
+テーブルテスト）が止める。seed の訳がある言語では、`template-ledger --check` はその言語の clone で、seed のリンクと目次の網羅も確認する。
+
 # workflow の action の SHA を上げる
 
-ハーネスが届ける CI の workflow（`src/agents_harness/ci/harness-checks.yml` と、その訳 `src/agents_harness/locales/en/ci/harness-checks.yml`）は、
-`uses:` の action を 40 桁の commit の SHA で固定し、行の後ろの注釈に取った tag を書く（`# v7.0.1`）。派生リポジトリの Dependabot は
-この workflow を更新しない（version updates の seed を外した）ので、SHA はこのリポジトリの側で上げる。決定の理由は
-[docs/decisions/delivery.md / ハーネスが届ける workflow の action は commit の SHA で固定し tag を注釈で添える](./decisions/delivery.md#ハーネスが届ける-workflow-の-action-は-commit-の-sha-で固定し-tag-を注釈で添える)にある。
-SHA が tag 以外の形に戻っていないことは、`check --harness` のテストの工程の判定表 `crates/agents-harness/tests/ci_action_pins.rs` が止める。
+ハーネスが配布する CI の workflow は、原文 `src/agents_harness/ci/harness-checks.yml` と、訳
+`src/agents_harness/locales/en/ci/harness-checks.yml`。`uses:` の action は 40 桁の commit の SHA で固定し、行の後ろのコメントに、その SHA の
+tag を書く（`# v7.0.1` の形）。派生リポジトリの Dependabot はこの workflow を更新しないので、このリポジトリで SHA を上げる（→
+[docs/decisions/delivery.md / ハーネスが届ける workflow の action は commit の SHA で固定し tag を注釈で添える](./decisions/delivery.md#ハーネスが届ける-workflow-の-action-は-commit-の-sha-で固定し-tag-を注釈で添える)）。
 
-見る時期は次の 3 つ。
+確認する時期は次の 3 つ。
 
-- Organizer が tag を打つ前（[docs/release.md / tag の前のチェック](./release.md#tag-の前のチェック) の `release-check` の前）。毎回見る。
+- Organizer が tag を作成する前。毎回、`release-check`（[docs/release.md / tag の前のチェック](./release.md#tag-の前のチェック)）の前に確認する。
 - action の脆弱性の公表や、Release の通知を知ったとき。
-- 届ける workflow に action を足す・外すとき。
+- 配布する workflow に action を追加するとき、削除するとき。
 
-手順は次のとおり。
+手順:
 
-1. 書いてある SHA と、注釈の tag が今指す commit が同じかを照らす。tag は付け替えられるので、同じでなければ、tag が動いている。
-   annotated tag は、tag の object ではなく、`^{}` の行の commit の SHA を使う（lightweight tag は `^{}` の行が無く、無印の行が commit の SHA）。
+1. 書いてある SHA と、コメントの tag が今指す commit が同じかを比較する。tag は別の commit に付け替えられるので、同じでなければ tag が移動している。
+   - annotated tag は、tag の object ではなく、`^{}` の行の commit の SHA を使う。
+   - lightweight tag には `^{}` の行が無いので、接尾辞の無い行が commit の SHA。
 
 ```bash
 git grep -h "uses: " -- src/agents_harness/ci | sed -E 's/.*uses: ([^@ ]+)@([0-9a-f]{40}) # (v[^ ]+).*/\1 \2 \3/' |
@@ -258,161 +360,222 @@ git grep -h "uses: " -- src/agents_harness/ci | sed -E 's/.*uses: ([^@ ]+)@([0-9
   done
 ```
 
-2. 上げるかを決める。action ごとに最新の Release の tag を引き、今の注釈の tag と比べる。新しければ Release のノートを読み、破壊的変更が無いかを見る。
-   jdx/mise-action は、token の扱い（v5.1.1 から後の工程へ書き出さない）が doctor の GH-token の前提なので、ノートの token の項を読む。
-   注釈には、動く major の tag（`v7`）ではなく、固定する版の tag（`v7.0.1`）を書く。major の tag は、後の版に付け替わる。
+2. 上げるかを決める。action ごとに最新の Release の tag を取得し、今のコメントの tag と比較する。
+   - 新しければ、Release のノートを読み、破壊的変更が無いかを確認する。
+   - `jdx/mise-action` は、token を後のステップへ書き出さないふるまい（v5.1.1 以降）が、点検の GH-token の前提になっている。ノートの token の項を読む。
+   - コメントには、移動する major の tag（`v7`）ではなく、固定するバージョンの tag（`v7.0.1`）を書く。major の tag は、後のバージョンに付け替えられる。
 
 ```bash
 gh api repos/<owner>/<repo>/releases/latest --jq .tag_name
 git ls-remote https://github.com/<owner>/<repo> "refs/tags/<tag>" "refs/tags/<tag>^{}"
 ```
 
-3. 上げるときは、原文と訳の同じ行を、同じ SHA・同じ tag に書き換える。SHA は手で写さず、上の `git ls-remote` の出力から貼る。
-   書いた SHA が commit の object かは `gh api repos/<owner>/<repo>/git/commits/<sha>` で確認する（commit でなければ 404）。
-4. `mise exec -- cargo test --quiet --test ci_action_pins --test doctor` が通ることを確認する。判定表 `crates/agents-harness/tests/ci_action_pins.rs` は、形（40 桁の小文字の SHA と tag の注釈）と、
-   訳が原文と同じ SHA・同じ tag であることを見る。SHA が tag の指す commit と同じかは見ないので、1 で照らす。
-5. 上げた SHA は、次のバージョンの tag を打った後の派生リポジトリの `sync` が届ける。届く前の派生リポジトリは古い SHA のままで、動く中身は変わらない。
+3. 上げるときは、原文と訳の同じ行を、同じ SHA と同じ tag に書き換える。SHA は手動で書き写さず、上の `git ls-remote` の出力から貼り付ける。
+4. 書いた SHA が commit の object かを確認する。commit でなければ 404 になる。
 
-届ける workflow は、このリポジトリでは起動して確認しない（`gh workflow run` を打たない）。GitHub で起動した確認は、派生リポジトリで行う。
+```bash
+gh api repos/<owner>/<repo>/git/commits/<sha>
+```
+
+5. テストを実行する。`crates/agents-harness/tests/ci_action_pins.rs` は、形（40 桁の小文字の SHA と tag のコメント）と、訳が原文と同じ SHA・同じ tag
+   であることを確認する。SHA が tag の指す commit と同じかは確認しないので、1 で比較する。このテストは `check --harness` でも実行するので、SHA が
+   tag 以外の形に戻ると commit が止まる。
+
+```bash
+mise exec -- cargo test --quiet --test ci_action_pins --test doctor
+```
+
+- 上げた SHA は、次のバージョンの tag を作成した後の派生リポジトリの `sync` が配布する。それまでの派生リポジトリは古い SHA のままで、動く内容は
+  変わらない。
+- 配布する workflow は、このリポジトリでは起動して確認しない（`gh workflow run` を実行しない）。GitHub で起動する確認は、派生リポジトリで行う。
 
 # バージョンアップする人がすることは PR の本文に書く
 
-バージョンアップする人に何かを求める変更（操作が要る、ふるまいが変わって見える）の PR は、本文に `## After upgrading` の節を
-持たせ、何が見えるかと何をするかを、GitHub に書く文の言語（このリポジトリは英語）で書く。変更を作った人が書き、PR のレビューで一緒に見る。merge の commit の本文は PR の本文なので、
-Release の手順が前の tag からの commit の本文を集め、Release の本文に入れる（→ [docs/release.md / 公開する](./release.md#公開する)）。`docs/upgrade.md`
-には、バージョンごとの知らせを書かない（→ [docs/decisions/release.md / バージョンアップする人への知らせは Release の本文に置く](./decisions/release.md#バージョンアップする人への知らせは-release-の本文に置く)）。
+バージョンアップする人に何かを求める変更（操作が必要、ふるまいが変わって見える）の PR は、本文に `## After upgrading` の節を持たせる。
+
+- 何が変わって見えるかと、何をするかを書く。
+- 言語は、GitHub に書く文の言語にする。このリポジトリでは英語。
+- 変更を作った人が書き、PR のレビューで一緒に確認する。
+- merge の commit の本文は PR の本文なので、Release の手順が前の tag からの commit の本文を集め、Release の本文に入れる（→
+  [docs/release.md / 公開する](./release.md#公開する)）。
+- `docs/upgrade.md` には、バージョンごとの知らせを書かない（→
+  [docs/decisions/release.md / バージョンアップする人への知らせは Release の本文に置く](./decisions/release.md#バージョンアップする人への知らせは-release-の本文に置く)）。
 
 # 公開してはいけない名前の一覧
 
-非公開のリポジトリの名前などを、`${XDG_CONFIG_HOME:-~/.config}/agents-harness/private-names` に 1 行に 1 つ書く（`#` で始まる行は
-注記）。リポジトリに置くと、防ぎたい名前そのものを公開するので、clone の外に置き、持ち主が足し引きする。照らし方は
-`src/agents_harness/bin/bootstrap private-names -h`（→
-[公開しない名前の一覧はリポジトリの外に置いて照らす](./decisions/checks.md#公開しない名前の一覧はリポジトリの外に置いて照らす)）。
+非公開のリポジトリの名前などは、一覧のファイルに 1 行に 1 つ書く。`#` で始まる行はコメント。
 
-同じ一覧を、設定 `[guard] private_names = true` のリポジトリでは、GitHub へ送る文を確認する guard と、commit と push を確認する
-git の hook も使う（→
-[公開しない名前を含む gh の書き込みは実行の前に止める](./decisions/guard.md#公開しない名前を含む-gh-の書き込みは実行の前に止める)・
-[公開しない名前とアドレスは commit の時と push の前に git の hook が止める](./decisions/checks.md#公開しない名前とアドレスは-commit-の時と-push-の前に-git-の-hook-が止める)）。
+- ファイルは `${XDG_CONFIG_HOME:-~/.config}/agents-harness/private-names`。環境変数 `AGENTS_HARNESS_PRIVATE_NAMES` で別のファイルを指定できる。
+- 一覧は clone の外に置き、持ち主が追加と削除をする。リポジトリに置くと、公開したくない名前そのものを公開することになる。
+- 追跡するファイルとの比較の方法は `src/agents_harness/bin/bootstrap private-names -h` にある（→
+  [公開しない名前の一覧はリポジトリの外に置いて照らす](./decisions/checks.md#公開しない名前の一覧はリポジトリの外に置いて照らす)）。
+- 設定が `[guard] private_names = true` のリポジトリでは、GitHub へ送る文を確認する guard と、commit と push を確認する git の hook も、同じ一覧を使う
+  （→ [公開しない名前を含む gh の書き込みは実行の前に止める](./decisions/guard.md#公開しない名前を含む-gh-の書き込みは実行の前に止める)・
+  [公開しない名前とアドレスは commit の時と push の前に git の hook が止める](./decisions/checks.md#公開しない名前とアドレスは-commit-の時と-push-の前に-git-の-hook-が止める)）。
 
 # 決定の記録の保存先と 1 件の形式
 
-Issue に書いた決定は、リポジトリを公開すると読めなくなる。コードのコメントと文書が Issue 番号で指していた決定は、
-`docs/decisions/` の下の記録に移し、番号ではなく記録を指す。書き方の一般の規則は
+Issue に書いた決定は、リポジトリを公開すると読めなくなる。コードのコメントと文書が参照する決定は `docs/decisions/` の下の記録に書き、Issue
+番号ではなく記録を参照する。書き方の一般の規則は
 [文書の書き方 / Issue 番号は書かず、決定の記録を指す](../src/agents_harness/docs/documentation.md#issue-番号は書かず決定の記録を指す)
-にあり、ここにはハーネスのリポジトリ固有の置き場と形を書く。
+にある。この節は、ハーネスのリポジトリ固有の保存先と形式を定める。
 
-- 置き場は `docs/decisions/<意味空間>.md`。意味空間ごとに 1 ファイルで、空間は crate の module と届ける文書の主題に
-  合わせる。空間の一覧と 1 行の範囲は `docs/decisions/README.md` が持つ。空間を足すときは、README に 1 行足してから
-  ファイルを置く。
-- ADR（`docs/adr/`）との違い。ADR は大きな決定で、番号を採り、却下した案と確認方法まで書く。記録は Issue 1 本が
-  持っていた決定の粒度で、見出しで引く。記録の決定が大きくなったら ADR に昇格させ、記録には ADR を指す 1 行だけを残す。
-- 1 つの決定を 1 つの大見出し（`#`）にする。文書の規則は `##` を `#` の節の中だけで許すので、全件に `## 決定` のような
-  同名の小見出しを置くと slug が重複する。ファイルの先頭の `#` は空間の題で、直後に範囲を 1 段落で書く。
-- 見出しは、決定を言い切る句にする。実装の名前（関数名）ではなく決定の内容で付け、決定の内容が変わらない限り改名しない。見出しが消えると、
-  コードからの参照の検査（doctor の C21）が落ちる。1 つの決定を複数の Issue が持っていたときは、1 つの見出しにまとめる。
-- 効かなくなった決定は消す。一部だけが効かなくなった決定は、今も効く規則だけを残す形に書き直し、見出しも合わせて直す。
-  見出しを直した・消したときは、その見出しを指す参照（C21 が見るコードからの参照・文書のリンク・AGENTS.md の目次）を同じ commit で直す。
-- 見出しの下は 4 項目の list にする。表と太字は使えないので、項目の名前は行頭の文字列で書く。
-  - 症状（実測）。何が起きていたか。測った値には、測った条件を添える（→
+## 決定の記録の保存先
+
+- `docs/decisions/<意味空間>.md`。意味空間ごとに 1 ファイル。
+- 意味空間は、クレートのモジュールと、配布する文書の主題に合わせる。
+- 意味空間の一覧と 1 行の範囲は `docs/decisions/README.md` にある。追加するときは、README に 1 行追加してからファイルを置く。
+- ADR（`docs/adr/`）は、大きな決定に番号を付け、却下した案と確認方法まで書く。記録は、Issue 1 つ分の粒度の決定で、見出しで参照する。
+- 記録の決定が大きくなったら ADR に移し、記録には ADR を参照する 1 行だけを残す。
+
+## 決定の記録の形式
+
+- 1 つの決定を 1 つの見出し（`#`）にする。文書の規則は `##` を `#` の節の中でだけ許すので、すべての件に `## 決定` のような同じ小見出しを置くと
+  slug が重複する。
+- ファイルの先頭の `#` は意味空間の題名で、直後に範囲を 1 段落で書く。
+- 見出しは、決定を言い切る句にする。実装の名前（関数名）ではなく、決定の内容で付ける。
+- 決定の内容が変わらない限り、見出しは変えない。見出しが無くなると、コードからの参照のチェック（点検の C21）がエラーになる。
+- 1 つの決定を複数の Issue が持っていたときは、1 つの見出しにまとめる。
+- 適用されなくなった決定は削除する。一部だけが適用されなくなった決定は、今も適用される規則だけを残して書き直し、見出しも合わせて直す。
+- 見出しを直すか削除したら、その見出しを参照する箇所（コードからの参照、文書のリンク、`AGENTS.md` の目次）を同じ commit で直す。
+- 見出しの下は、次の 4 項目のリストにする。表と太字は使えないので、項目の名前は行の先頭の文字列で書く。
+  - 症状（実測）: 何が起きていたか。測った値には、測った条件を添える（→
     [文書の書き方 / 外の道具のふるまいは測った条件を添える](../src/agents_harness/docs/documentation.md#外の道具のふるまいは測った条件を添える)）。
-  - 決定。何を決めたか。
-  - 理由と却下した案。却下した案を必ず書く（同じ案が再提案されたときに、読み返せば済むようにするため）。
-  - 出どころ。決めた日付と、決めた人（ユーザ・Organizer・Worker）。Issue の番号と commit の hash は書かない。
-    公開するときに履歴を書き換える可能性があり、番号と hash は公開後に読めない。
-- 設定値と一覧は書き写さない。正本のファイルを指す（→
+  - 決定: 何を決めたか。
+  - 理由と却下した案: 却下した案は必ず書く。同じ案がまた提案されたときに、記録を読めば分かるようにする。
+  - 出どころ: 決めた日付と、決めた人（ユーザ・Organizer・Worker）。Issue の番号と commit の hash は書かない。公開するときに履歴を書き換える
+    可能性があり、番号と hash は公開後に読めない。
+- 設定値と一覧は書き写さず、定義があるファイルを参照する（→
   [文書の書き方 / 設定値と一覧は文書に書き写さない](../src/agents_harness/docs/documentation.md#設定値と一覧は文書に書き写さない)）。
 
-作業の結果を書いて残すもう 1 つの場所は `docs/reports/` である。
-
-報告は、作業の日付をファイル名の先頭に付け、その時点の実測を残すもので、後から書き換えない
-（例: [リファクタリングとテストの高速化の報告（2026-12-27）](./reports/2026-12-27-refactoring-and-test-speed.md#リファクタリングとテストの高速化の報告2026-12-27)）。
-
-記録の例（実在しない決定の形だけを示す）。
+記録の形の例（実在しない決定）。
 
 ```markdown
 # <決定を言い切る句>
 
-- 症状（実測）: <何が起きていたか。<日付> の <道具のバージョン> での実測>
+- 症状（実測）: <何が起きていたか。<日付> の <ツールのバージョン> での実測>
 - 決定: <何を決めたか>
 - 理由と却下した案: <なぜそうしたか>。却下した案: <案>（<却下した理由>）
 - 出どころ: <日付>。<決めた人>
 ```
 
+## 作業の結果の報告
+
+作業の結果は `docs/reports/` に残す。ファイル名の先頭に作業の日付を付け、その時点の実測を書き、後から書き換えない。例:
+[リファクタリングとテストの高速化の報告（2026-12-27）](./reports/2026-12-27-refactoring-and-test-speed.md#リファクタリングとテストの高速化の報告2026-12-27)。
+
 # Issue 番号を書かずに決定を指す
 
-ハーネスのリポジトリでは、追跡済みのファイルに Issue 番号（`#` と数字の並び）を書かない。指す先は、書く場所で決まる。
+ハーネスのリポジトリでは、git で追跡するファイルに Issue 番号（`#` と数字の並び）を書かない。参照する先は、書く場所で決まる。
 
-- コードのコメント（Rust・TypeScript・shell・設定の注釈）は、リポジトリルート相対で
-  `→ docs/decisions/<意味空間>.md#<見出し>` と書く。コードから文書を指す規則と同じで、行き先の実在は doctor の C21 が見る。
-- `docs/` の文書は、決定の記録へのリンクにする。
-- 届ける文書（`src/agents_harness/docs/`）・訳（`src/agents_harness/locales/`）・seed・役割文・bootstrap は、記録が
-  派生リポジトリへ届かないので、リンクにしない。決定の内容を文で説明する。名指すときは
-  `agents-harness の決定の記録 <意味空間>「<見出し>」` と書く（検査は追わないので、読み手が次に開く先に限る）。
-- 他のリポジトリ（sample-repo など）の Issue は、番号を書かず、内容を 1 文で書く。番号が agents-harness の
-  番号と重なるので、番号だけでは取り違える。
-- commit のメッセージは履歴の一部で、書き換えない。メッセージの中の番号は直さない。
+- コードのコメント（Rust・TypeScript・shell・設定のコメント）: リポジトリのルートからの相対で `→ docs/decisions/<意味空間>.md#<見出し>` と書く。
+  参照先があることは、点検の C21 が確認する。
+- `docs/` の文書: 決定の記録へのリンクにする。
+- 配布する文書（`src/agents_harness/docs/`）・訳（`src/agents_harness/locales/`）・seed・役割文・bootstrap: 記録は派生リポジトリへ配布しないので、
+  リンクにしない。決定の内容を文で説明する。
+  - 記録を参照するときは `agents-harness の決定の記録 <意味空間>「<見出し>」` と書く。チェックはこの参照を追わないので、読み手が次に開く先に限る。
+- 他のリポジトリ（sample-repo など）の Issue: 番号を書かず、内容を 1 文で書く。番号が agents-harness の番号と重なるので、番号だけでは
+  取り違える。
+- commit のメッセージ: 履歴の一部なので、書き換えない。メッセージの中の番号は直さない。
 
-検査は開発用の下位コマンド `issue-refs`。追跡済みのファイルの、直前が英数字・`_`・`&` でない `#` に 1〜4 桁の数字が
-続く形を一覧にし、1 件でもあれば終了コード 1 で止める。`--no-gate` は一覧だけを出す。除外の表（記法の例・判定表の期待値・引用）は、
-パスと理由の組でコード（`crates/agents-harness/src/devtools/issue_refs.rs` の `EXCLUDED`）に持つ。理由が空の行は単体テストが落とす。
-`docs` と `claims` に足さずに開発用の下位コマンドにした理由と、除外をコードに持つ理由は
-[docs/decisions/docs-checks.md / Issue 番号の検査は開発用の下位コマンドにし、除外の一覧はコードに持つ](./decisions/docs-checks.md#issue-番号の検査は開発用の下位コマンドにし除外の一覧はコードに持つ)にある。
+開発用のサブコマンド `issue-refs` が確認する。
 
-check --harness の docs の lane は `issue-refs` をフラグなしで回す（lane の定義は `crates/agents-harness/src/checks/harness.rs`）。
-新しい `#` と数字の混入は commit を止める。
+- 追跡するファイルの中の、直前が英数字・`_`・`&` でない `#` に 1〜4 桁の数字が続く形を一覧にし、1 件でもあれば終了コード 1 で終わる。
+- `--no-gate` は一覧を出力するだけで、終了コード 0 で終わる。
+- 除外（記法の例、テストの期待値、引用）は、パスと理由のペアで `crates/agents-harness/src/devtools/issue_refs.rs` の `EXCLUDED` に書く。理由が空の行は、
+  単体テストがエラーにする。
+- `check --harness` の `docs` の lane がフラグなしで実行するので、新しい `#` と数字が入ると commit が止まる。
+- 開発用のサブコマンドにした理由と、除外をコードに書く理由は
+  [docs/decisions/docs-checks.md / Issue 番号の検査は開発用の下位コマンドにし、除外の一覧はコードに持つ](./decisions/docs-checks.md#issue-番号の検査は開発用の下位コマンドにし除外の一覧はコードに持つ)にある。
 
 # コードのコメントは英語だけで書く
 
-コードのコメントは英語だけで書く。Rust（`//!`・`///`・`//`・行末）・TypeScript・設定（toml・`.gitignore` など）・workflow の
-どれも同じ。開発する人だけが読む文も英語にする: TypeScript の試験の名前と失敗のときだけ出る文、Rust の表明が失敗したときの文
-（表明の外で組み立てて失敗のときに出す文を含む）・`panic!` と `expect` の文・判定表の項の名前・試験を飛ばすときの知らせ。決定は
-[docs/decisions/i18n.md / コードのコメントは英語だけで書く](./decisions/i18n.md#コードのコメントは英語だけで書く) にある。
+コードのコメントは英語だけで書く。Rust（`//!`・`///`・`//`・行末）・TypeScript・設定（toml・`.gitignore` など）・workflow のどれも同じ。
+開発する人だけが読む次の文も英語にする（→
+[docs/decisions/i18n.md / コードのコメントは英語だけで書く](./decisions/i18n.md#コードのコメントは英語だけで書く)）。
 
-`check --harness` の docs の lane の工程 `comment-language` が、追跡している Rust・TypeScript・toml・yaml のコメントと、Rust の
-表明の類・`panic!` の類・`expect` の類の文の引数に日本語の文があると止める。文の引数の範囲は `comment-language -h` の出力にある。
-引いた日本語は、バッククォートか引用符（`"…"`・`“…”`・`「…」`）で囲むと残せる。
+- TypeScript のテストの名前と、失敗のときだけ出る文。
+- Rust のアサーションが失敗したときの文。アサーションの外で組み立てて失敗のときに出す文も含む。
+- `panic!` と `expect` の文。
+- テーブルテストの項目の名前と、テストを飛ばすときの知らせ。
 
-この工程が見ないものは、書くときに守る。
+`check --harness` の `docs` の lane の `comment-language` のステップは、追跡する Rust・TypeScript・toml・yaml のコメントと、Rust のアサーション・
+`panic!`・`expect` の類の文の引数に日本語の文があると、commit を止める。対象の引数の範囲は `comment-language -h` にある。
+
+このステップは次を確認しないので、書くときに守る。
 
 - shell と `.gitignore` のコメント。
-- 束縛を通して失敗の文になる文字列（判定表の項の名前と、表明の外で組み立てる文）と、試験を飛ばすときの知らせ。位置だけでは、試験の
-  入力や期待値と分けられない。
-- 文の引数の中で、ほかの呼び出し・配列・ブロックに渡す文字列と、比べる文字列。
+- 変数を通して失敗の文になる文字列（テーブルテストの項目の名前、アサーションの外で組み立てる文）と、テストを飛ばすときの知らせ。位置だけでは、
+  テストの入力や期待値と区別できない。
+- 文の引数の中で、ほかの呼び出し・配列・ブロックに渡す文字列と、比較する文字列。
 
-コメントに日本語を書いてよいのは、次の 3 つ。
+コメントに日本語を書いてよいのは、次の場合。
 
 - 日本語の見出しへの参照（`docs/development.md#…` の形）。
-- 説明のために引いた日本語の文字列（判定が読む語や、出力の文面など）。
-- 言語ごとに届ける対の、日本語の側のファイル（`src/agents_harness/template/` の seed など）。設定の言語が日本語のリポジトリに
-  届くもので、英語の版は `src/agents_harness/locales/en/` に在る。
+- 説明のために引用した日本語の文字列（判定が読む語、出力の文など）。バッククォートか引用符（`"…"`・`“…”`・`「…」`）で囲む。
+- 言語ごとに配布する対の、日本語の側のファイル（`src/agents_harness/template/` の seed など）。設定の言語が日本語のリポジトリに配布するもので、
+  英語版は `src/agents_harness/locales/en/` にある。
 
-次の日本語は、この決まりで変えない。`msg!` の原文（訳は `src/agents_harness/locales/` が持つ）・試験の入力と期待値（期待値と
-比べる文は、失敗の文の形をしていても含む）・`tests/fixtures/` の試験のデータ・設定の値。試験の入力を `panic!` に渡すと上の検査が
-止めるので、`std::panic::panic_any` のような文の引数でない形で渡す。
+次の日本語は、この決まりの対象外。
+
+- `msg!` の原文。訳は `src/agents_harness/locales/` にある。
+- テストの入力と期待値。期待値と比較する文は、失敗の文の形でも含む。
+- `tests/fixtures/` のテストのデータ。
+- 設定の値。
+
+テストの入力を `panic!` に渡すと上のステップがエラーにするので、`std::panic::panic_any` のように、文の引数でない形で渡す。
 
 # 人向けの文書は日本語が原文で英語の訳を持つ
 
-人向けの文書（→ [src/agents_harness/docs/documentation.md / 文書の書き方](../src/agents_harness/docs/documentation.md#文書の書き方)）は、
-日本語を原文、英語を訳として持つ。決定は
-[docs/decisions/i18n.md / 人向けの文書は日本語を原文にし英語の訳を対にする](./decisions/i18n.md#人向けの文書は日本語を原文にし英語の訳を対にする) にある。
+人向けの文書（→ [src/agents_harness/docs/documentation.md / 文書の書き方](../src/agents_harness/docs/documentation.md#文書の書き方)）は、日本語を
+原文、英語を訳にする（→
+[docs/decisions/i18n.md / 人向けの文書は日本語を原文にし英語の訳を対にする](./decisions/i18n.md#人向けの文書は日本語を原文にし英語の訳を対にする)）。
 
-- 置き場: リポジトリの入口は `README.md` が英語、`README.ja.md` が日本語。`docs/` の文書は日本語を今の場所に置き、英語を
-  `docs/en/<同じ名前>.md` に置く。どの文書も、最初の節で反対の言語の文書を指す。
-- 対を持つ文書の一覧の正本は、`crates/agents-harness/src/devtools/translations/human.rs` の `PAIRS`。英語の訳の無い文書は、
-  英語の文書から日本語の文書を指し、日本語であることを書く。
-- 直す手順: 日本語を直し、英語の同じ節を直して、`src/agents_harness/bin/bootstrap translations` を打ち、
-  `docs/en/sections.toml` の差分を同じ commit に入れる。英語の節だけを直したときも打つ。
-- 対を足す手順: `PAIRS` に 1 行足し、訳を置き（反対の言語へのリンクを両方の最初の節に書く）、この下位コマンドを打つ。
-  訳した文書を指す、ほかの対の英語の側のリンクは訳へ向ける（打つと並ぶ）。`[docs.markup_exempt]` に理由つきで足し、
-  このリポジトリの設定の `[docs] search_exclude` が英語の側を外していることを見る（`README.md` と `docs/en/`）。
-- `translations --check`（`check --harness` の docs の lane）が commit を止める食い違いは、対の片方が無い・見出しの並びが違う・
-  節が対応表の後に変わった・英語の側のリンクの行き先が違う（訳の在る文書は訳とその見出し、無ければ日本語）・反対の言語への
-  リンクが無い・打つ・貼るコードブロック（`bash`・`sh`・`toml`・`yaml`・`json`。注釈は違ってよい）が違う・コードブロックに
-  言語が無いか、決めた言語でない（出力や図には `text` か `mermaid` を付ける）。
-- 生成する部分のある対は、`PAIRS` にその部分を宣言する（`Generated`。`crates/agents-harness/src/devtools/translations/human/generated.rs`）。対応表の
-  hash は手で書いた部分だけを持ち、生成する部分の中身は生成の下位コマンドが両方の言語で照らす。
-  - `docs/commands.md` は全体が生成物で、英語版は開発用の下位コマンドの節を持たない。`-h` を直したら `commands-doc --write` を打つ。
-    下位コマンドを足した・消した（見出しが変わる）ときは、続けて `translations` を打つ。
-  - `docs/doctor.md` は各項目の条件の行だけが生成物。条件を直したら `doctor-doc --write` を打つ。手で書いた文を直したときは、
-    英語の同じ節も直して `translations` を打つ。
-- 訳は意味で書き、日本語の語順をなぞらない。語は `src/agents_harness/locales/en/docs/` の英語に合わせる。
+- リポジトリのトップの README は、`README.md` が英語、`README.ja.md` が日本語。
+- `docs/` の文書は、日本語を今の場所に置き、英語を `docs/en/<同じ名前>.md` に置く。
+- どの文書も、最初の節で反対の言語の文書にリンクする。
+- 対を持つ文書の一覧の定義は、`crates/agents-harness/src/devtools/translations/human.rs` の `PAIRS` にある。
+- 英語の訳が無い文書は、英語の文書から日本語の文書にリンクし、日本語の文書であることを書く。
+
+## 人向けの文書を直す
+
+1. 日本語を直す。
+2. 英語の同じ節を直す。
+3. 対応表を書き直し、`docs/en/sections.toml` の差分を同じ commit に入れる。英語の節だけを直したときも実行する。
+
+```bash
+src/agents_harness/bin/bootstrap translations
+```
+
+訳は意味で書き、日本語の語順をそのまま使わない。語は `src/agents_harness/locales/en/docs/` の英語に合わせる。
+
+## 人向けの文書の対を追加する
+
+1. `PAIRS` に 1 行追加する。
+2. 訳を置き、両方の最初の節に反対の言語へのリンクを書く。
+3. `translations` を実行する。
+4. 訳した文書を参照する、ほかの対の英語の側のリンクを訳に向ける。`translations` を実行すると、直す箇所が一覧に出る。
+5. 設定の `[docs.markup_exempt]` に理由を付けて追加する。
+6. このリポジトリの設定の `[docs] search_exclude` が英語の側を除外していることを確認する（`README.md` と `docs/en/`）。
+
+## 人向けの文書のチェックと生成
+
+`translations --check`（`check --harness` の `docs` の lane）は、次の食い違いがあると commit を止める。
+
+- 対の片方が無い。
+- 見出しの並びが違う。
+- 節が、対応表を書いた後に変わった。
+- 英語の側のリンク先が違う。訳がある文書は訳とその見出し、無い文書は日本語を指す。
+- 反対の言語へのリンクが無い。
+- 入力するか貼り付けるコードブロック（`bash`・`sh`・`toml`・`yaml`・`json`。コメントは違ってよい）が違う。
+- コードブロックに言語が無いか、決めた言語でない。出力や図には `text` か `mermaid` を付ける。
+
+生成する部分がある対は、`PAIRS` にその部分を宣言する（`Generated`。`crates/agents-harness/src/devtools/translations/human/generated.rs`）。対応表の
+hash は手動で書いた部分だけを持ち、生成する部分は、生成するサブコマンドが両方の言語で確認する。
+
+- `docs/commands.md` は全体が生成物で、英語版には開発用のサブコマンドの節が無い。
+  - `-h` を直したら `commands-doc --write` を実行する。
+  - サブコマンドを追加または削除して見出しが変わったときは、続けて `translations` を実行する。
+- `docs/doctor.md` は、各項目の条件の行だけが生成物。
+  - 条件を直したら `doctor-doc --write` を実行する。
+  - 手動で書いた文を直したら、英語の同じ節も直して `translations` を実行する。
