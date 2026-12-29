@@ -5,11 +5,12 @@ use std::cell::RefCell;
 use std::time::Duration;
 
 use super::pane::{
-    Io, REAL, SCREEN_WAIT, closed, picker_or_slider, press, press_when, result_of, screen, screen_tail, stop,
+    Io, REAL, SCREEN_WAIT, closed, picker_or_slider, press, press_when, result_of, screen, screen_tail, size, stop,
     type_line, wait_for, wait_within,
 };
 use super::screen::{
-    Picker, cursor_on, cursor_steps, effort_steps, has_switch_dialog, keys, line_names, parse_picker, parse_slider,
+    Picker, ScreenState, cursor_on, cursor_steps, effort_steps, has_switch_dialog, keys, line_names, parse_picker,
+    parse_slider, screen_state,
 };
 use crate::msg;
 
@@ -20,6 +21,29 @@ pub enum Outcome {
     Already,
     /// The choice was taken for this session only; the line the screen said.
     Set(String),
+}
+
+/// Why a change stopped.
+#[derive(Debug, PartialEq, Eq)]
+pub struct Stop {
+    pub reason: String,
+    /// The screen is open, or it cannot be confirmed that it is closed: whatever is typed into the pane now may be read as keys.
+    pub unclosed: bool,
+}
+
+/// The screen is open and cannot be read in this pane.
+fn cut_off(io: &Io, pane: &str) -> String {
+    msg!(
+        "workers.set_screen_cut_off",
+        "画面は開いたが、読めない（ペイン {pane} は {size}）。何も選ばずにやめた。小さいペインでは画面が切れるので、Organizer は `tmux resize-pane -Z -t {pane}` でペインを広げ、`harness workers set --worker <番号>` を打ち、同じ resize のコマンドで戻す",
+        pane = pane,
+        size = size(io, pane)
+    )
+}
+
+/// Whether the screen of the pane is read as open.
+fn is_open(io: &Io, pane: &str) -> bool {
+    screen(io, pane).is_some_and(|text| screen_state(&text) == ScreenState::Open)
 }
 
 /// Sends the arrow keys one by one, reading the screen before each (the picker or the scale must still be on it).
@@ -35,7 +59,7 @@ fn send_all(io: &Io, pane: &str, list: &[String]) -> Result<(), String> {
 fn wait_for_picker(io: &Io, pane: &str, wanted: impl Fn(&Picker) -> bool) -> Option<Picker> {
     let last = RefCell::new(None);
     let complete = wait_for(io, pane, |text| {
-        let picker = parse_picker(text).filter(|picker| wanted(picker))?;
+        let picker = parse_picker(text).filter(|picker| !closed(text) && wanted(picker))?;
         if picker.complete {
             return Some(picker);
         }
@@ -51,6 +75,9 @@ fn wait_for_picker(io: &Io, pane: &str, wanted: impl Fn(&Picker) -> bool) -> Opt
 /// and returns the picker as it is then, or the reason it could not.
 fn steer_picker(io: &Io, pane: &str, first: &Picker, model: &str, effort: Option<&str>) -> Result<Picker, String> {
     let Some(steps) = cursor_steps(first, model) else {
+        if first.scrolled {
+            return stop(cut_off(io, pane));
+        }
         let names: Vec<&str> = first.rows.iter().map(|row| row.name.as_str()).collect();
         return stop(msg!(
             "workers.set_no_model_row",
@@ -105,6 +132,9 @@ fn unreadable_effort(shown: &str, target: &str) -> String {
 fn through_picker(io: &Io, pane: &str, model: &str, effort: Option<&str>) -> Result<Outcome, String> {
     type_line(io, pane, "/model")?;
     let Some(first) = wait_for_picker(io, pane, |_| true) else {
+        if is_open(io, pane) {
+            return stop(cut_off(io, pane));
+        }
         return stop(msg!(
             "workers.set_no_picker",
             "/model を打ったが、選択画面が出なかった（{seconds} 秒）。何も選ばずにやめた",
@@ -145,7 +175,10 @@ fn through_picker(io: &Io, pane: &str, model: &str, effort: Option<&str>) -> Res
 /// Chooses the effort on the slider for this session only (`s`).
 fn through_slider(io: &Io, pane: &str, effort: &str) -> Result<Outcome, String> {
     type_line(io, pane, "/effort")?;
-    let Some(shown) = wait_for(io, pane, parse_slider) else {
+    let Some(shown) = wait_for(io, pane, |text| parse_slider(text).filter(|_| !closed(text))) else {
+        if is_open(io, pane) {
+            return stop(cut_off(io, pane));
+        }
         return stop(msg!(
             "workers.set_no_slider",
             "/effort を打ったが、目盛りが出なかった（{seconds} 秒）。何も選ばずにやめた",
@@ -197,13 +230,14 @@ const CLOSE_WAIT: Duration = Duration::from_secs(2);
 /// How many times `Escape` is sent to close the screen: the confirmation goes back to the picker with the first, and the picker closes with the next.
 const ESCAPES: usize = 3;
 
-/// What every way out of a change does, whatever the step ended with: read the screen, and when the picker, the scale or the confirmation is still open, close it with `Escape` (which chooses and saves nothing: measured with
-/// Claude Code 2.1.325), because once the lock of the target is released a notice typed into an open picker is read as keys, and a digit key would choose and save into the user's settings. A screen that cannot be read, or that does not close,
-/// is said so, with the last lines of the screen, and the result is an error. A stop is reported with the screen as it was when the step ended.
-fn finish(io: &Io, pane: &str, result: Result<Outcome, String>) -> Result<Outcome, String> {
-    let at_end = screen(io, pane);
-    let Some(first) = at_end.clone() else {
-        return Err(join_lines(
+/// What every way out of a change does, whatever the step ended with: read the screen, and while the picker, the scale or the confirmation is read as open, close it with `Escape` (which chooses and saves nothing: measured with
+/// Claude Code 2.1.325), because once the lock of the target is released a notice typed into an open picker is read as keys, and a digit key would choose and save into the user's settings. `Escape` is sent only to a screen
+/// that was just read as open (into a session that works on something it interrupts). A screen that cannot be read, that does not close, or that is not told to be open or closed is said so, with the last lines of the
+/// screen, and the result is an error with `unclosed`. A stop is reported with the screen as it was when the step ended.
+fn finish(io: &Io, pane: &str, result: Result<Outcome, String>) -> Result<Outcome, Stop> {
+    let unclosed = |reason: String| Stop { reason, unclosed: true };
+    let Some(first) = screen(io, pane) else {
+        return Err(unclosed(join_lines(
             result.err(),
             msg!(
                 "workers.set_pane_unreadable_end",
@@ -211,11 +245,15 @@ fn finish(io: &Io, pane: &str, result: Result<Outcome, String>) -> Result<Outcom
                 pane = pane
             ),
             None,
-        ));
+        )));
     };
     let mut now = Some(first.clone());
     let mut sent = 0;
-    while !now.as_deref().is_some_and(closed) && sent < ESCAPES {
+    while now
+        .as_deref()
+        .is_some_and(|text| screen_state(text) == ScreenState::Open)
+        && sent < ESCAPES
+    {
         let _ = press(io, pane, "Escape");
         sent += 1;
         now = wait_within(io, pane, CLOSE_WAIT, |text| closed(text).then(|| text.to_string()))
@@ -223,7 +261,7 @@ fn finish(io: &Io, pane: &str, result: Result<Outcome, String>) -> Result<Outcom
     }
     // A screen that cannot be read after the keys is not a closed screen: it is said that it cannot be confirmed (and the exit code is 1).
     let Some(now) = now else {
-        return Err(join_lines(
+        return Err(unclosed(join_lines(
             result.err(),
             msg!(
                 "workers.set_pane_unreadable_after",
@@ -231,26 +269,32 @@ fn finish(io: &Io, pane: &str, result: Result<Outcome, String>) -> Result<Outcom
                 pane = pane
             ),
             Some(screen_tail(&first)),
-        ));
+        )));
     };
-    if !closed(&now) {
-        return Err(join_lines(
-            result.err(),
-            msg!(
-                "workers.set_not_closed",
-                "Escape を送ったが、画面が開いたまま（ペイン {pane}）。このペインの画面を見て、閉じる",
-                pane = pane
-            ),
-            Some(screen_tail(&now)),
-        ));
-    }
-    result.map_err(|reason| {
-        join_lines(
-            Some(reason),
-            msg!("workers.set_screen_was", "止まったときの画面:"),
-            Some(screen_tail(&first)),
-        )
-    })
+    let sentence = match screen_state(&now) {
+        ScreenState::Closed => {
+            return result.map_err(|reason| Stop {
+                reason: join_lines(
+                    Some(reason),
+                    msg!("workers.set_screen_was", "止まったときの画面:"),
+                    Some(screen_tail(&first)),
+                ),
+                unclosed: false,
+            });
+        }
+        ScreenState::Open => msg!(
+            "workers.set_not_closed",
+            "Escape を送ったが、画面が開いたまま（ペイン {pane}）。このペインの画面を見て、閉じる",
+            pane = pane
+        ),
+        ScreenState::Unknown => msg!(
+            "workers.set_close_unknown",
+            "ペイン {pane}（{size}）の画面が閉じたと確認できない（入力欄も、開いた画面も読めない）。このペインにはこれ以上キーを送らない。画面を見て、開いていれば閉じる",
+            pane = pane,
+            size = size(io, pane)
+        ),
+    };
+    Err(unclosed(join_lines(result.err(), sentence, Some(screen_tail(&now)))))
 }
 
 /// The lines of a stop joined: the reason (when there is one), the sentence, and the screen.
@@ -264,12 +308,12 @@ fn join_lines(reason: Option<String>, sentence: String, screen: Option<String>) 
 
 /// Changes the model and the effort of the session in `pane` for this session only: the picker when a model is given, the slider when only an effort is. The caller holds the lock of the pane and has judged the facts.
 /// The screen is closed, or the failure says that it is open, whatever way this ends (`finish`).
-pub fn change(pane: &str, model: Option<&str>, effort: Option<&str>) -> Result<Outcome, String> {
+pub fn change(pane: &str, model: Option<&str>, effort: Option<&str>) -> Result<Outcome, Stop> {
     change_with(&REAL, pane, model, effort)
 }
 
 /// `change` with what it needs from outside given (`Io`): the same steps, so that a test can drive them against recorded screens.
-pub(super) fn change_with(io: &Io, pane: &str, model: Option<&str>, effort: Option<&str>) -> Result<Outcome, String> {
+pub(super) fn change_with(io: &Io, pane: &str, model: Option<&str>, effort: Option<&str>) -> Result<Outcome, Stop> {
     let result = match (model, effort) {
         (Some(model), effort) => through_picker(io, pane, model, effort),
         (None, Some(effort)) => through_slider(io, pane, effort),
@@ -319,7 +363,7 @@ mod tests {
             self
         }
 
-        fn change(&self, model: Option<&str>, effort: Option<&str>) -> Result<Outcome, String> {
+        fn change(&self, model: Option<&str>, effort: Option<&str>) -> Result<Outcome, Stop> {
             let base = Instant::now();
             let tmux = |args: &[&str]| -> Result<Option<String>, crate::process::tmux::Unanswered> {
                 Ok(match args {
@@ -329,6 +373,9 @@ mod tests {
                             self.at.set(*then);
                         }
                         Some(self.screens[at].clone())
+                    }
+                    ["display-message", "-p", "-t", "%7", "#{pane_width}x#{pane_height}"] => {
+                        Some("31x19\n".to_string())
                     }
                     ["send-keys", "-t", "%7", "-l", "--", line] => Some(self.key(&format!("-l {line}"))),
                     ["send-keys", "-t", "%7", key] => Some(self.key(key)),
@@ -502,7 +549,10 @@ mod tests {
         let stopped = pane
             .change(Some("Haiku"), Some("high"))
             .expect_err("half a picker was taken");
-        assert!(stopped.contains("選択画面が出なかった"), "{stopped}");
+        assert!(
+            stopped.reason.contains("画面は開いたが、読めない") && !stopped.unclosed,
+            "{stopped:?}"
+        );
         assert_eq!(pane.sent(), keys_of(&["-l /model", "Enter", "Escape"]));
     }
 
@@ -534,12 +584,13 @@ mod tests {
 
     #[test]
     fn a_picker_whose_title_changed_is_not_driven_and_no_key_goes_to_it() {
-        // Failing: the screen after `/model` is the real picker with its title reworded, as a host update could do. The reading finds no picker, so only the command and its `Enter` were sent.
+        // Failing: the screen after `/model` is the real picker with its title reworded, as a host update could do. The reading finds no picker, so no arrow and no `s` is sent. The line of the keys still says that the screen is open,
+        // so `Escape` closes it.
         let renamed = sample("claude", "2.1.332", "model-picker").replace("Select model", "Choose a model");
-        let pane = Script::new(vec![closed_screen(), renamed], &[(0, "Enter", 1)]);
+        let pane = Script::new(vec![closed_screen(), renamed], &[(0, "Enter", 1), (1, "Escape", 0)]);
         let outcome = pane.change(Some("Opus"), Some("high"));
-        assert!(outcome.is_err(), "{outcome:?}");
-        assert_eq!(pane.sent(), keys_of(&["-l /model", "Enter"]));
+        assert!(outcome.is_err_and(|stop| !stop.unclosed));
+        assert_eq!(pane.sent(), keys_of(&["-l /model", "Enter", "Escape"]));
         // The wait for the picker ended by its limit, on the clock of the script.
         assert!(pane.spent.get() >= SCREEN_WAIT);
     }
@@ -588,5 +639,58 @@ mod tests {
             assert!(said.contains(&expected), "{said}");
             assert_eq!(said.contains(&unanswered.to_string()), answer.is_err(), "{said}");
         }
+    }
+
+    // A pane of 31x19 (Claude Code 2.1.358): the picker that cannot be read is closed with `Escape` and the failure names the pane; a screen that stays open, or that is not told to be open or closed, is a failure with `unclosed`.
+    #[test]
+    fn a_screen_of_a_small_pane_is_closed_or_the_failure_says_that_it_is_not() {
+        let before = || sample("claude", "2.1.358", "model-closed-31x19");
+        // The title scrolled out (no picker is read), and the list scrolled with the wanted model not among the rows: both say the size, and `Escape` closes the screen.
+        for picker in [
+            sample("claude", "2.1.358", "model-picker-31x19-title-out"),
+            sample("claude", "2.1.358", "model-picker-31x19"),
+        ] {
+            let pane = Script::new(vec![before(), picker, before()], &[(0, "Enter", 1), (1, "Escape", 2)]);
+            let stopped = pane
+                .change(Some("Haiku"), None)
+                .expect_err("a picker that cannot be read");
+            assert!(
+                stopped.reason.contains("31x19") && stopped.reason.contains("resize-pane") && !stopped.unclosed,
+                "{stopped:?}"
+            );
+            assert_eq!(pane.sent(), keys_of(&["-l /model", "Enter", "Escape"]));
+        }
+        // The narrow slider.
+        let pane = Script::new(
+            vec![before(), sample("claude", "2.1.358", "effort-slider-31x19"), before()],
+            &[(0, "Enter", 1), (1, "Escape", 2)],
+        );
+        let stopped = pane
+            .change(None, Some("high"))
+            .expect_err("a slider that cannot be read");
+        assert!(stopped.reason.contains("31x19") && !stopped.unclosed, "{stopped:?}");
+        assert_eq!(pane.sent(), keys_of(&["-l /effort", "Enter", "Escape"]));
+        // The screen does not close: the failure says that it is open.
+        let pane = Script::new(
+            vec![before(), sample("claude", "2.1.358", "model-picker-31x19-title-out")],
+            &[(0, "Enter", 1)],
+        );
+        let stopped = pane.change(Some("Haiku"), None).expect_err("an open screen");
+        assert!(
+            stopped.unclosed && stopped.reason.contains("画面が開いたまま"),
+            "{stopped:?}"
+        );
+        assert_eq!(
+            pane.sent(),
+            keys_of(&["-l /model", "Enter", "Escape", "Escape", "Escape"])
+        );
+        // A screen with neither an input box nor a part of the picker: no `Escape` is sent to it, and it is not counted as closed.
+        let pane = Script::new(vec![before(), "● working on it\n".to_string()], &[(0, "Enter", 1)]);
+        let stopped = pane.change(Some("Haiku"), None).expect_err("an unknown screen");
+        assert!(
+            stopped.unclosed && stopped.reason.contains("閉じたと確認できない"),
+            "{stopped:?}"
+        );
+        assert_eq!(pane.sent(), keys_of(&["-l /model", "Enter"]));
     }
 }

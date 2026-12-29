@@ -8,6 +8,7 @@ use std::sync::LazyLock;
 use regex::Regex;
 
 use crate::launch::profile::EFFORTS;
+use crate::watch::core::sessions::auto_restart::draft::input_box_end;
 
 /// One model of the picker.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -29,12 +30,83 @@ pub struct Picker {
     pub effort: Option<String>,
     /// The picker is drawn to its last line, the one that names the keys (`s to use this session only`). On a loaded machine a screen can be read while the rows or the effort line are still to come.
     pub complete: bool,
+    /// The list is scrolled: rows above or below the shown ones are not drawn (`↑ 3 more`), so a model that is not among the rows may still be in the picker.
+    pub scrolled: bool,
 }
 
 static ROW_RE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^\s*(❯)?\s*(\d+)\.\s+(.+?)(?:\s+(✔))?(?:\s{2,}.*)?$").unwrap());
 static EFFORT_RE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?i)^\s*\S\s+(low|medium|high|xhigh|max) effort\b").unwrap());
+
+static MORE_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^\s*[↑↓] \d+ more\b").unwrap());
+/// The chosen level as a narrow pane draws the slider of `/effort` (`‹ medium ›`): the row of the five levels does not fit there.
+static NARROW_LEVEL_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"‹ (low|medium|high|xhigh|max) ›").unwrap());
+
+/// What a screen says about the picker, the confirmation and the slider.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ScreenState {
+    /// One of them is on the screen, so a key typed now goes to it.
+    Open,
+    /// The input box is drawn under whatever the screen holds, so none of them is open.
+    Closed,
+    /// Neither is read: it is not counted as closed, and no key is sent to it.
+    Unknown,
+}
+
+/// A line that begins a panel of the CLI that takes the place of the input box: its border (`▔▔▔…`) or a title.
+fn begins_panel(line: &str) -> bool {
+    let text = line.trim();
+    text.starts_with("▔▔▔▔▔▔▔▔▔▔") || text == "Select model" || text == "Switch model?"
+}
+
+/// Whether the lines show a part that only the picker, the confirmation or the slider draws. A small pane does not show the whole of them: the title scrolls out at the top, or the CLI cuts the bottom (`↓`), so more
+/// than one part is looked for (measured with Claude Code 2.1.358 in panes of 31 columns and 9 to 19 rows).
+fn shows_part(lines: &[&str]) -> bool {
+    let text = lines.join("\n");
+    if lines
+        .iter()
+        .any(|line| matches!(line.trim(), "Select model" | "Switch model?") || NARROW_LEVEL_RE.is_match(line))
+        || parse_picker(&text).is_some()
+        || parse_slider(&text).is_some()
+    {
+        return true;
+    }
+    // The last lines, joined: a narrow pane makes the CLI break the line of the keys.
+    let mut last: Vec<&str> = lines
+        .iter()
+        .rev()
+        .filter(|line| !line.trim().is_empty())
+        .take(6)
+        .copied()
+        .collect();
+    last.reverse();
+    let joined = last
+        .iter()
+        .flat_map(|line| line.split_whitespace())
+        .collect::<Vec<_>>()
+        .join(" ")
+        .to_lowercase();
+    joined.contains("use this session only")
+        || joined.contains("←/→ to adjust")
+        || (joined.contains("yes, switch to") && joined.contains("no, go back"))
+}
+
+/// The state of `screen` (a plain capture of the visible part of the pane). The input box wins over what is above it, so a transcript that quotes the picker is closed.
+pub fn screen_state(screen: &str) -> ScreenState {
+    let lines: Vec<&str> = screen.lines().collect();
+    let box_end = input_box_end(&lines);
+    if let Some(end) = box_end
+        && !lines[end + 1..].iter().any(|line| begins_panel(line))
+    {
+        return ScreenState::Closed;
+    }
+    if shows_part(&lines[box_end.map_or(0, |end| end + 1)..]) {
+        ScreenState::Open
+    } else {
+        ScreenState::Unknown
+    }
+}
 
 /// The picker on `screen`, None when the screen is not the picker.
 pub fn parse_picker(screen: &str) -> Option<Picker> {
@@ -43,6 +115,7 @@ pub fn parse_picker(screen: &str) -> Option<Picker> {
     let mut rows = Vec::new();
     let mut effort = None;
     let mut below_rows = start + 1;
+    let mut scrolled = false;
     for (at, line) in lines.iter().enumerate().skip(start + 1) {
         if let Some(found) = ROW_RE.captures(line) {
             below_rows = at + 1;
@@ -52,6 +125,8 @@ pub fn parse_picker(screen: &str) -> Option<Picker> {
                 cursor: found.get(1).is_some(),
                 current: found.get(4).is_some(),
             });
+        } else if MORE_RE.is_match(line) {
+            scrolled = true;
         } else if let Some(found) = EFFORT_RE.captures(line) {
             effort = Some(found[1].to_lowercase());
         }
@@ -62,7 +137,12 @@ pub fn parse_picker(screen: &str) -> Option<Picker> {
         .flat_map(|line| line.split_whitespace())
         .collect();
     let complete = keys.join(" ").contains("this session only");
-    (!rows.is_empty()).then_some(Picker { rows, effort, complete })
+    (!rows.is_empty()).then_some(Picker {
+        rows,
+        effort,
+        complete,
+        scrolled,
+    })
 }
 
 /// The level the slider of `/effort` has chosen, None when the screen is not the slider. The chosen level is the label under the `▲`.
@@ -290,14 +370,66 @@ mod tests {
         assert_eq!(row_named(&twice, "Opus 4.1"), Some(4));
     }
 
-    // A picker whose rows wrap (a pane of 39 columns) is not read as a picker, but it is not a closed screen: the title is on it. The closed screen (no title) is the passing example.
+    // A picker whose rows wrap (a pane of 39 columns) is not read as a picker, but it is not a closed screen: the title is on it. The closed screen (the input box) is the passing example.
     #[test]
     fn a_picker_that_cannot_be_read_is_not_a_closed_screen() {
         let wrapped = "  Select model\n  Switch between Claude models.\n    4. Sonnet              Sonnet 5.5\n                           ·\n                           Efficient\n  ❯ 5. Haiku ✔             Haiku 5.5\n  ○ Low effort ←/→ to adjust\n";
         assert!(!crate::workers::set::pane::closed(wrapped));
-        assert!(crate::workers::set::pane::closed(
-            "❯ /model\n  ⎿  Kept model as Haiku 5.5\n"
-        ));
+        assert_eq!(screen_state(wrapped), ScreenState::Open);
+        assert_eq!(
+            screen_state(&format!("❯ /model\n  ⎿  Kept model as Haiku 5.5\n{BOX}")),
+            ScreenState::Closed
+        );
+    }
+
+    /// The input box as Claude Code draws it under the transcript.
+    const BOX: &str = "───────────────────────────────\n❯ \n───────────────────────────────\n  ⏵⏵ auto mode on\n";
+
+    // The screens of Claude Code 2.1.358 in isolated panes of 31 columns (2026-12-29), and `model-picker-31x19-title-out`, the screen of the report of the defect, whose title scrolled out of the top of the pane.
+    #[test]
+    fn a_screen_of_a_small_pane_is_open_until_the_input_box_is_read() {
+        // Open: the title out at the top with the line of the keys below, the title in with the line of the keys last, the bottom cut off (`↓`), the narrow slider, the confirmation, and a wide pane.
+        let open = [
+            screen("claude", "2.1.358", "model-picker-31x19-title-out"),
+            screen("claude", "2.1.358", "model-picker-31x19"),
+            screen("claude", "2.1.358", "model-picker-31x19-haiku"),
+            screen("claude", "2.1.358", "model-picker-31x10"),
+            screen("claude", "2.1.358", "effort-slider-31x19"),
+            screen("claude", "2.1.358", "effort-slider-31x9"),
+            screen("claude", "2.1.358", "model-switch-dialog-31x19"),
+            screen("claude", "2.1.358", "model-picker-100"),
+        ];
+        for text in open {
+            assert_eq!(screen_state(&text), ScreenState::Open, "{text}");
+        }
+        // Closed: the screens after `Escape`, also when the transcript above the input box quotes the picker.
+        let closed = [
+            screen("claude", "2.1.358", "model-closed-31x19"),
+            screen("claude", "2.1.358", "effort-closed-31x19"),
+            screen("claude", "2.1.358", "model-closed-31x10"),
+        ];
+        for after in closed {
+            assert_eq!(screen_state(&after), ScreenState::Closed, "{after}");
+            let quoting = format!("  Select model\n  s to use this session only\n{after}");
+            assert_eq!(screen_state(&quoting), ScreenState::Closed, "{after}");
+        }
+        // Unknown: neither an input box nor a part of the screens. It is not counted as closed.
+        for text in [
+            "",
+            "● working\n  … 12 files\n",
+            "Do you want to proceed?\n❯ 1. Yes\n  esc to cancel\n",
+        ] {
+            assert_eq!(screen_state(text), ScreenState::Unknown, "{text:?}");
+        }
+        // A list that is scrolled is told apart from a picker that has no such model; the picker of a wide pane is not scrolled.
+        let small = parse_picker(&screen("claude", "2.1.358", "model-picker-31x19")).expect("the row that is shown");
+        assert!(small.scrolled && small.rows.len() == 1);
+        let wide = screen("claude", "2.1.358", "model-picker-100");
+        assert!(!parse_picker(&wide).expect("a picker").scrolled);
+        assert_eq!(
+            parse_picker(&screen("claude", "2.1.358", "model-picker-31x19-title-out")),
+            None
+        );
     }
 
     #[test]

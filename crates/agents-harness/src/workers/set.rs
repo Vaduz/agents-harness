@@ -221,16 +221,24 @@ pub(super) fn change_locked(
             outcome = match &outcome {
                 Ok(Outcome::Set(line)) => line.clone(),
                 Ok(Outcome::Already) => "-".to_string(),
-                Err(why) => why.clone(),
+                Err(stop) => stop.reason.clone(),
             }
         )));
     }
-    outcome.map_err(Failure::Other)
+    outcome.map_err(|stop| {
+        if stop.unclosed {
+            Failure::Unclosed(stop.reason)
+        } else {
+            Failure::Other(stop.reason)
+        }
+    })
 }
 
 /// Why a change failed. The user's own settings having changed is told apart from the rest: it is not a failure to drive the screen but a write that must not happen, and no advice to run the command again goes with it.
 pub(super) enum Failure {
     Settings(String),
+    /// The screen is open, or cannot be confirmed closed.
+    Unclosed(String),
     Other(String),
 }
 
@@ -245,7 +253,7 @@ fn send(worker: &WorkerPane, peer: &Peer, profile: &Profile) -> i32 {
     let store = Store::at(&dirs.store);
     let changed = change_locked(&worker.pane, &worker.clone, peer, &store, profile);
     let changed = changed.map_err(|failure| match failure {
-        Failure::Settings(what) | Failure::Other(what) => what,
+        Failure::Settings(what) | Failure::Unclosed(what) | Failure::Other(what) => what,
     });
     match changed {
         Ok(Outcome::Already) => {

@@ -9528,6 +9528,18 @@ text = "Closed the pane {pane} of Worker {number}. The clone {clone} remains."
 source = "56526b85d4c4"
 text = "Cannot look up the tmux session of the pane {pane} ({own_ref})"
 
+[workers.set_after_clear_unclosed]
+source = "bf4ee83a0b85"
+text = "workers: `/clear` took effect, but the screen of the pane of Worker {number} is not confirmed closed ({why}). Before typing anything, look at that pane and close the screen. After it is closed, apply the profile again with `harness workers set --worker {number}`"
+
+[workers.set_close_unknown]
+source = "4dc6595f18c3"
+text = "Cannot confirm that the screen of pane {pane} ({size}) is closed (neither the input box nor an open screen is read). No more keys are sent to this pane. Look at its screen and close it if it is open"
+
+[workers.set_screen_cut_off]
+source = "0628bd226d89"
+text = "The screen opened but cannot be read (pane {pane} is {size}). Stopped without choosing anything. A small pane cuts the screen off, so the Organizer enlarges the pane with `tmux resize-pane -Z -t {pane}`, runs `harness workers set --worker <number>`, and restores it with the same resize command"
+
 [workers.trust_claude_folder]
 source = "3be1b0865708"
 text = "The claude in pane {pane} is stopped at the folder trust confirmation ({heading}). The input prompt is not shown. How to answer is in the Organizer's role prompt, \"Claude folder trust confirmation\"."

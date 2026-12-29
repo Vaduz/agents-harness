@@ -50,9 +50,24 @@ pub fn apply_after_clear(pane: &str, org_root: &Path, clone: &Path, peer: &Peer,
             eprintln!("workers: {what}");
             return 1;
         }
+        // A pane with a screen that may be open reads the next line typed into it as keys: not a warning, the exit code is 1.
+        Err(Failure::Unclosed(why)) => {
+            eprintln!("{}", unclosed(number, &why));
+            return 1;
+        }
         Err(Failure::Other(why)) => println!("{}", skipped(number, &why)),
     }
     0
+}
+
+/// The failure that leaves a screen that may be open.
+fn unclosed(number: u32, why: &str) -> String {
+    msg!(
+        "workers.set_after_clear_unclosed",
+        "workers: `/clear` は効いたが、Worker {number} のペインの画面が閉じたと確認できない（{why}）。何も打つ前に、そのペインの画面を見て閉じる。閉じた後に `harness workers set --worker {number}` で当て直す",
+        number = number,
+        why = why
+    )
 }
 
 /// The warning that the profile was not applied.
