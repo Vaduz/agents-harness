@@ -2005,8 +2005,8 @@ en_hash = "d1bb0d1b7d36"
 file = "src/agents_harness/docs/code-checks.md"
 ja = "テストのカバレッジ"
 en = "test-coverage"
-ja_hash = "1568eb9fc4bd"
-en_hash = "799c54dae860"
+ja_hash = "a77ee3f25914"
+en_hash = "cd910c475ba9"
 
 [[section]]
 file = "src/agents_harness/docs/code-checks.md"

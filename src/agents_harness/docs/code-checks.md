@@ -24,7 +24,7 @@ commit 前に実行するコードのチェックのうち、テストのカバ�
 - `[git.pre_commit] steps` に `bootstrap coverage` のステップを書く。例は、配布する docs/harness/overview.md にある。commit 前の runner は
   言語を知らないので、書かなければ何も測らない。
 - このステップは測定がテストの実行を兼ねるので、同じテストを実行する別のステップ（`cargo test` など）は置かない。二重に実行される。
-  `--always` を付けないと、`.rs` の行を足さない commit ではテストを実行しない。
+  ただし `--always` を付けないと、`.rs` の行を足さない commit では何も測らず、テストを実行しない。何も stage していない CI も同じである。
 - CI には、ツールをインストールする `bootstrap coverage --install` のステップを置く。例は、配布する CI の workflow にある。置かないと、点検が
   `partial` になって CI が失敗する。
 

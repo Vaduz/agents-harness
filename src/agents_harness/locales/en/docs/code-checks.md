@@ -29,7 +29,8 @@ A derived repository sets up the following.
   docs/harness/overview.md. The runner before a commit does not know languages, so nothing is measured unless it is
   written.
 - This stage's measurement also serves as the run of the tests, so do not add another stage that runs the same tests
-  (such as `cargo test`). They would run twice. Without `--always`, a commit that adds no `.rs` line runs no test.
+  (such as `cargo test`). They would run twice. However, without `--always`, nothing is measured and no test runs for a commit that adds no `.rs` line. The same holds in
+  CI, where nothing is staged.
 - Place a `bootstrap coverage --install` stage in CI, which installs the tools. An example is in the delivered CI
   workflow. Without it, doctor becomes `partial` and CI fails.
 
