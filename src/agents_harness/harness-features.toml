@@ -445,14 +445,14 @@ prevents = "テストが実行していない処理が、気付かれないま�
 requires = ["git"]
 optional = ["mise", "cargo-llvm-cov", "llvm-tools"]
 network = false
-files = ["crates/agents-harness/src/coverage/mod.rs", "crates/agents-harness/src/coverage/run.rs", "crates/agents-harness/src/coverage/language.rs", "crates/agents-harness/src/coverage/launch.rs", "crates/agents-harness/src/coverage/report.rs", "crates/agents-harness/src/coverage/measure.rs", "crates/agents-harness/src/coverage/scope.rs", "crates/agents-harness/src/coverage/judge.rs", "crates/agents-harness/src/coverage/lcov.rs", "crates/agents-harness/src/coverage/diff.rs", "crates/agents-harness/src/agents/doctor/c/c34.rs", "crates/agents-harness/src/checks/harness.rs", "crates/agents-harness/src/languages.rs", "crates/agents-harness/src/languages/", "crates/agents-harness/src/hooks/session_start_tools.rs", ".config/mise/conf.d/harness-tools.toml", "src/agents_harness/docs/code-checks.md"]
+files = ["crates/agents-harness/src/coverage/mod.rs", "crates/agents-harness/src/coverage/run.rs", "crates/agents-harness/src/coverage/language.rs", "crates/agents-harness/src/coverage/launch.rs", "crates/agents-harness/src/coverage/report.rs", "crates/agents-harness/src/coverage/measure.rs", "crates/agents-harness/src/coverage/scope.rs", "crates/agents-harness/src/coverage/judge.rs", "crates/agents-harness/src/coverage/lcov.rs", "crates/agents-harness/src/coverage/diff.rs", "crates/agents-harness/src/agents/doctor/c/c34.rs", "crates/agents-harness/src/agents/doctor/c/c34/step.rs", "crates/agents-harness/src/checks/harness.rs", "crates/agents-harness/src/languages.rs", "crates/agents-harness/src/languages/", "crates/agents-harness/src/hooks/session_start_tools.rs", ".config/mise/conf.d/harness-tools.toml", "src/agents_harness/docs/code-checks.md"]
 template_files = []
 config = ["[coverage] enabled", "[coverage] min_changed", "[coverage] min_lines", "[coverage] exclude", "[coverage] install"]
 hosts = []
 doctor = ["C34"]
 cases = ["crates/agents-harness/tests/coverage_run.rs", "crates/agents-harness/tests/env_clear.rs"]
 manual = ["`src/agents_harness/bin/bootstrap coverage --always` を実行し、言語ごとのカバレッジの結果が出ることを確認する"]
-gaps = "ツールが無いマシンでは、何も測らずに成功する。bootstrap を経由する処理と、環境変数を空にして起動する子プロセスの中の行は測れない。"
+gaps = "ツールが無いマシンでは、何も測らずに成功し、`--always` の工程もテストを実行しない。テストを別の工程で実行しているかは、点検が `cargo test` と `cargo nextest` の形でだけ読む。bootstrap を経由する処理と、環境変数を空にして起動する子プロセスの中の行は測れない。"
 
 [[feature]]
 id = "code-size"
