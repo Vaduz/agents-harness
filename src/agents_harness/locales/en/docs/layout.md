@@ -5,7 +5,7 @@ that it bundles and delivers (the package). The data itself is
 under `src/agents_harness/` in the harness repository (agents-harness). The code of the
 executable is in the Rust crate in crates/agents-harness/ of the same repository.
 The decision on what to place in the clone of a derived repository is in "派生リポジトリが持つもの" (what a derived
-repository holds) in docs/package.md of agents-harness.
+repository holds) in docs/distribution.md of agents-harness.
 
 # Contents of each location
 
@@ -155,8 +155,8 @@ in and what they have not taken in yet by name rather than by SHA.
   with the user and tags). A created tag is not moved or deleted, because derived repositories point to that
   version by name.
 - The tag becomes the version of the executable, and it is placed on the commit to be released. The version is
-  written in `[package] version` of crates/agents-harness/Cargo.toml ("バージョンの固定と導入" (pinning and
-  installing the version) in docs/package.md of agents-harness). Before tagging, `harness release-check <tag>`
+  written in `[package] version` of crates/agents-harness/Cargo.toml ("バージョンと tag" (versions and
+  tags) in docs/release.md of agents-harness). Before tagging, `harness release-check <tag>`
   confirms the form of the name, that the version in Cargo.toml is the same as the name, that the tag does not
   exist yet, that it is newer than the existing tags, and that the working tree is clean and HEAD is on main of
   origin. It runs only in the harness repository (a development subcommand). It does not create the tag.
@@ -201,7 +201,7 @@ In the clone of a derived repository, what the harness brings in is confined to 
 unit of update is also the single `.agents/`.
 The files delivered to a derived repository (the bootstrap, the git hooks, the documents, the skills, the role
 prompts, and the Codex wiring) are placed under `.agents/` ("派生リポジトリが持つもの" (what a derived repository
-holds) in docs/package.md of agents-harness).
+holds) in docs/distribution.md of agents-harness).
 
 Splitting them causes 2 problems. `scripts/` of the derived repository becomes a mixture of what the harness owns
 and what it owns itself, and it cannot be read which ones may be updated. When updating the harness, the targets

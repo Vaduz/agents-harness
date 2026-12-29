@@ -53,7 +53,7 @@ pub fn base_env(root: &Path, name: &str) -> Env {
 }
 
 /// The directory of the harness's files (the layout and the role prompts), from the root of the clone, without a trailing `/`. In the harness repository it is
-/// the package `src/agents_harness`, and in a derived repository it is the location of delivered files `.agents/harness` (→ docs/package.md#派生リポジトリが持つもの).
+/// the package `src/agents_harness`, and in a derived repository it is the location of delivered files `.agents/harness` (→ docs/distribution.md#派生リポジトリが持つもの).
 pub fn harness_dir(root: &Path) -> String {
     if crate::config::repo_root::declares_harness(root) {
         crate::data::PACKAGE_PREFIX.trim_end_matches('/').to_string()
@@ -64,7 +64,7 @@ pub fn harness_dir(root: &Path) -> String {
 
 /// The path, from the root of the clone, of the role prompt (what the layout reads with `$(cat …)`). `start`, `restart`, `workers` and the dashboard's restart read the same one.
 /// In the harness repository it is src/agents_harness/prompts/ inside the package, and in a derived repository it is the location of delivered files
-/// `.agents/harness/prompts/` (→ docs/package.md#派生リポジトリが持つもの).
+/// `.agents/harness/prompts/` (→ docs/distribution.md#派生リポジトリが持つもの).
 pub fn role_rel(role: &str, root: &Path) -> String {
     format!("{}/prompts/{role}.md", harness_dir(root))
 }

@@ -2,7 +2,7 @@
 
 ハーネスが何を持ち、どこに置いているか。ハーネスは 1 つの実行ファイル（`harness`）と、それが同梱して届けるデータ
 （package）でできている。データの実体はハーネスのリポジトリ（agents-harness）の `src/agents_harness/` の下にある。実行ファイルのコードは同じリポジトリの crates/agents-harness/ の Rust の crate に在る。
-派生リポジトリの clone に何を置くかの決定は、agents-harness の docs/package.md の「派生リポジトリが持つもの」にある。
+派生リポジトリの clone に何を置くかの決定は、agents-harness の docs/distribution.md の「派生リポジトリが持つもの」にある。
 
 # 置き場ごとの中身
 
@@ -125,7 +125,7 @@ crates/agents-harness/src/agents/template/。ふるまいは `harness template -
   `git push origin <tag>` で送る（複数エージェントで回すときは、Organizer がユーザに確認して打つ）。
   打った tag は動かさず、消さない。派生リポジトリが名前でそのバージョンを指すため。
 - tag が実行ファイルのバージョンになり、tag はリリースする commit に打つ。バージョンは crates/agents-harness/Cargo.toml の
-  `[package] version` に書く（agents-harness の docs/package.md の「バージョンの固定と導入」）。tag を打つ前に、
+  `[package] version` に書く（agents-harness の docs/release.md の「バージョンと tag」）。tag を打つ前に、
   `harness release-check <tag>` で、名前の形・Cargo.toml のバージョンが名前と同じこと・
   その tag がまだ無いこと・既存の tag より新しいこと・作業ツリーが clean で HEAD が origin の main に在ることを
   確認する。ハーネスのリポジトリでだけ回る（開発用の下位コマンド）。tag は打たない。
@@ -164,7 +164,7 @@ crates/agents-harness/src/agents/template/。ふるまいは `harness template -
 派生リポジトリの clone では、ハーネスが持ち込むものを `.agents/` の 1 ディレクトリに閉じる。派生リポジトリの
 `scripts/` は派生リポジトリの持ち物で、ハーネスは触らない。更新の単位も `.agents/` の 1 つにする。
 派生リポジトリへ届けるファイル（bootstrap・git の hook・文書・skill・役割文・Codex の配線）は
-`.agents/` の下に置く（agents-harness の docs/package.md の「派生リポジトリが持つもの」）。
+`.agents/` の下に置く（agents-harness の docs/distribution.md の「派生リポジトリが持つもの」）。
 
 分かれていると 2 つ困る。派生リポジトリの `scripts/` がハーネスの持ち物と自分の持ち物の
 混在になり、どれを更新してよいのか読めない。ハーネスを更新するときも、対象が 2 か所に散る。

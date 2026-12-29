@@ -1,5 +1,5 @@
 //! What the harness delivers to a derived repository, and how a clone is matched against it (→
-//! docs/package.md#派生リポジトリが持つもの).
+//! docs/distribution.md#派生リポジトリが持つもの).
 //!
 //! This file holds the part that two or more children use: how the files inside a delivered location are counted. The rest
 //! is in the children, one per meaning space.

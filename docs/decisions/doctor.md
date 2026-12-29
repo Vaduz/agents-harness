@@ -124,7 +124,7 @@
 
 - 症状（実測）: 2026-09-27、agents-template がハーネスをバージョンアップしたとき、agents-template の Organizer が、新しい clone の doctor --json の evidence に
   src/agents_harness/ のパスが 7 種類残っていると報告した（C30 の writer・C16〜C19 の検査器のパス・C21 の消された置き場など）。
-  [ハーネスの文書の届け方](../package.md#ハーネスの文書の届け方)の決まりは、点検が出すコードの在り処は導入した環境の中のファイルのパスにする、である。
+  [届ける文書](../distribution.md#届ける文書)の決まりは、点検が出すコードの在り処は導入した環境の中のファイルのパスにする、である。
   導入方法（文書の節）は直されていたが、evidence の中のコードのパスは対象になっていなかった。
 - 決定: package の形の clone では、package の中のファイルの在り処を、固定したバージョンを入れた環境の中のパスにして evidence に出す。ハーネスのリポジトリと
   写しの形の clone は、これまでどおり src/agents_harness/ を出す。引き方は、hook の本体や lint の runner と同じ環境の site から引く。C30 の writer と、
@@ -320,7 +320,7 @@
   （隠れている間はバージョンアップしないのが設計）。mise を 2 回起動するので、この項目の所要時間には、最大で時間切れの秒数の 2 倍が入る。実測（2026-10-04、mise 2026.8.10）では、
   `mise latest` は 1.0.2、この変数を付けると 1.2.0 を答えた。
 - 理由と却下した案: 警告の文面（「N newer … releases hidden by minimum_release_age」の行）を読む形は、mise のバージョンで文面が変わると行が見つからず pass に戻るので採らない。変数を付けた
-  問い合わせなら、文面を読まないので、警告の文面が変わっても黙って pass に戻らない。この変数が隠れたバージョンも答えることは、[docs/package.md / バージョンの固定と導入](../package.md#バージョンの固定と導入)の
+  問い合わせなら、文面を読まないので、警告の文面が変わっても黙って pass に戻らない。この変数が隠れたバージョンも答えることは、[docs/package.md / Rust の実行ファイルの形](../package.md#rust-の実行ファイルの形)の
   minimum_release_age の実測（2026-09-30、mise 2026.8.10）に記録がある。
 - 出どころ: 2026-10-04。Worker の案を、Organizer が採った。
 - 追補: 上の 2026-10-04 の実測は、mise の置き場を作業ディレクトリに閉じ、資格情報だけユーザの HOME から読んだ。公開から 24 時間以内の Release が 3 つ在る時刻のもので、`mise ls-remote` の「3 newer … releases hidden by minimum_release_age」は `mise WARN` の行だった。点検の名前は「ハーネスのバージョンの遅れ（最新の Release との差）」。

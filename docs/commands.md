@@ -536,7 +536,7 @@ command・config・owner_config の中の ${guard.<キー>} は、この clone �
 書く。知らないキー・範囲の外の番号・型の違いは、表の形の誤りとして扱う。
 
 ハーネスの共通の行（ハーネスのリポジトリの crates/agents-harness/tests/hook_guard.rs の汎用の表）は回さない。正しさはハーネスの
-リポジトリの検査が持ち（→ docs/package.md#ハーネスの文書の届け方）、共通の行は既定の設定を前提にしているので、設定を
+リポジトリの検査が持ち（→ docs/distribution.md#届ける文書）、共通の行は既定の設定を前提にしているので、設定を
 変えた派生リポジトリでは正しく動いていても落ちる。汎用の規則が bootstrap を通して効いているかは、doctor の C05 が見る。
 
 [[config]] と [[codex]] を回すのは、.config/agent-harness.toml の [guard] name が空でなく、かつ 1 行以上書いてあるとき
@@ -1577,7 +1577,7 @@ release-check — 打つ tag の名前と crates/agents-harness/Cargo.toml の�
 
     src/agents_harness/bin/bootstrap release-check <tag> [--branch <名前>]
 
-package の形では tag が package のバージョンになる（→ docs/package.md#バージョンの固定と導入）。tag を打つ前に、打とうとして
+package の形では tag が package のバージョンになる（→ docs/release.md#バージョンと-tag）。tag を打つ前に、打とうとして
 いる名前でこれを回し、全部が合ってから打つ。打つのは人が確認してから（複数エージェントで回すときは、Organizer
 がユーザに確認してから）で、この道具は tag を打たない。
 

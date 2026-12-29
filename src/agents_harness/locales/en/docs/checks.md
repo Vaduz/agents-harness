@@ -233,8 +233,9 @@ its own clone, and holds them in the bundle location (`src/agents_harness/templa
 appended. The TypeScript code and the fragment are in the package of the harness, and the settings that check them
 (`tsconfig.json` and the lint and formatting settings) and the example of `docs/harness/overview.md` are in the bundled seeds of the
 template. This tool is the only one that runs both together, so when a code change requires a settings
-change, both the package and the seeds are changed. How it is built follows the decision "同梱した seed の形" (the
-form of the bundled seeds) in docs/package.md of agents-harness.
+change, both the package and the seeds are changed. How it is built follows the decision "check-derived は同梱した seed を空の clone に当てて組む"
+(check-derived builds its clone by applying the bundled seeds to an empty clone) in the decision records (template) of
+agents-harness.
 
 In the package form, the stage that runs check and doctor in a clone that has only the harness installed
 (`harness harness-only`) puts an executable built from this clone into an empty clone in a temporary directory,
@@ -306,8 +307,8 @@ If C12 were made `partial`, doctor would exit with 1 in a derived repository tha
   checks before a commit.
 - `--harness` is the run that checks the soundness of the harness repository, and it runs only in the harness
   repository. The documents of a derived repository itself are checked by the checks of that repository, and the
-  delivered harness documents are excluded from them ("ハーネスの文書の届け方" (how the harness documents are
-  delivered) in docs/package.md of agents-harness).
+  delivered harness documents are excluded from them ("届ける文書" (delivered
+  documents) in docs/distribution.md of agents-harness).
 - The `[docs]` values that the self-checks need (the targets of coverage of the table of contents, the `.md`
   files not to check, and the paths and identifiers that need not exist) are written, in the harness repository,
   in `[docs]` of that repository's own `.config/agent-harness.toml`. This file belongs to the

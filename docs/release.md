@@ -14,10 +14,18 @@
 そのときもバージョンは名前に揃える決まりで、新しさは semver の順で比べ、数の並びが同じなら prerelease の無いほうが新しい。ただし、公開の前の資産と導入の
 確認に、prerelease のバージョンの commit を作る rc の tag は使わない。`Cargo.toml` のバージョンが prerelease の commit は、commit 前の検査を通らない（→ [docs/decisions/release.md / 公開の前の資産と導入の確認は、バージョンを変えない試験用の Release で行う](./decisions/release.md#公開の前の資産と導入の確認はバージョンを変えない試験用の-release-で行う)）。
 
+- 決定 — バージョンの名前は tag（`v<メジャー>.<マイナー>.<パッチ>`、注釈付き）で、tag が package のバージョンになる。バージョンアップの方法の
+  目安（パッチ・マイナー・メジャー）は
+  [同梱物の置き場 / ハーネスの持ち物と派生リポジトリの持ち物](../src/agents_harness/docs/layout.md#ハーネスの持ち物と派生リポジトリの持ち物)。
+  tag はリリースする commit に打つ（派生リポジトリが受け取るのは tag を打ったバージョンだけのため）。
+  - 決まり — tag を打つときは、同じ名前の GitHub Release も作る（`gh release create <tag> --verify-tag`。Organizer が
+    作る。ユーザの決定、2026-09-29）。mise の github の backend は、Release の資産を取るため（理由と測定は
+    [docs/decisions/release.md / tag ごとに GitHub Release を作り、バージョンなしの導入と mise upgrade を最新へ向ける](./decisions/release.md#tag-ごとに-github-release-を作りバージョンなしの導入と-mise-upgrade-を最新へ向ける)）。
+
 # tag の前のチェック
 
 派生リポジトリはバージョンを mise の設定の 1 行に固定する
-（[docs/package.md / バージョンの固定と導入](./package.md#バージョンの固定と導入)）。tag を打つ前に、このリポジトリで
+（[docs/distribution.md / バージョンの固定](./distribution.md#バージョンの固定)）。tag を打つ前に、このリポジトリで
 次を実行し、全部が合っていることを確認してから打つ。
 
 ```bash

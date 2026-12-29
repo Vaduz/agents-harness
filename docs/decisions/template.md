@@ -3,7 +3,7 @@
 テンプレートの seed（派生リポジトリに初回に置き、その後は派生リポジトリが育てるファイル）の同梱・当て方・記録・台帳と、
 それを起動する入口（init・install・template・check-derived）についての決定を置く。ふるまいの正本は各下位コマンドの
 `--help` と、台帳 `src/agents_harness/harness-template.toml` で、ここには「なぜその形にしたか」だけを書く
-（→ [docs/package.md / 同梱した seed の形](../package.md#同梱した-seed-の形)）。
+（→ [docs/distribution.md / seed](../distribution.md#seed)）。
 
 seed の輸出元だった agents-template は 最後の push（2026-10-04）の後に archive され、今は使わない（seed はハーネスに同梱している）。
 seed を agents-template の checkout から当てていた時期の決定（init の `--template`・`template bootstrap` と `template merge`・
@@ -212,7 +212,7 @@ seed を agents-template の checkout から当てていた時期の決定（ini
 # テンプレートの seed はハーネスに同梱し、単位ごとに当て、当てた記録を派生リポジトリに持つ
 
 - ADR 0003 に書いた（→ [ADR 0003 / 決定](../adr/0003-bundle-template-seeds-in-harness.md#決定)）。実装後の形は
-  [docs/package.md / 同梱した seed の形](../package.md#同梱した-seed-の形)にある。
+  [docs/distribution.md / seed](../distribution.md#seed)にある。
 
 # seed は .seed の名前で同梱し、単位と台帳でバージョンを持つ
 

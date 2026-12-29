@@ -10,7 +10,7 @@
 ように呼ぶ）。実測の値は、持ち主のマシンで測ったものである。
 
 決定の中の agents-template は、seed の輸出元だったリポジトリで、最後の push（2026-10-04）の後に archive され、今は使わない。
-seed はハーネスに同梱している（→ [docs/package.md / 同梱した seed の形](../package.md#同梱した-seed-の形)）。
+seed はハーネスに同梱している（→ [docs/distribution.md / seed](../distribution.md#seed)）。
 
 ファイルの名前は `<意味空間>.md`。空間は次の一覧にある。空間を足すときは、この一覧に 1 行足してからファイルを置く。
 

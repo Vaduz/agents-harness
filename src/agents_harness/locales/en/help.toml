@@ -420,7 +420,7 @@ uses a tool that installs hooks (a provider). Doctor item C12 reports that the d
 it tried to write and could not.'''
 
 [guard_cases.help]
-source = "3a62f1ddec7d"
+source = "f3ff03d0b76c"
 text = '''
 Runs the guard case table specific to the derived repository (.config/agent-harness-cases.toml).
 
@@ -448,7 +448,7 @@ the index starts at 0). A literal ${{ is written as $${{. An unknown key, an ind
 as errors in the form of the table.
 
 The common rows of the harness (the generic table in crates/agents-harness/tests/hook_guard.rs of the harness repository) are
-not run. Their correctness is held by the checks of the harness repository (→ {ref:docs/package.md#ハーネスの文書の届け方}), and
+not run. Their correctness is held by the checks of the harness repository (→ {ref:docs/distribution.md#届ける文書}), and
 the common rows assume the default settings, so they fail in a derived repository that changed the settings even when it works
 correctly. Whether the generic rules take effect through the bootstrap is checked by doctor item C05.
 

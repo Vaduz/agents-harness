@@ -199,7 +199,7 @@ bun とネットワークが要るため、commit 前の計画には入れず、
 同梱の置き場（`src/agents_harness/template/`）に持つ。TypeScript のコードと断片はハーネスの package に在り、それを検査する設定
 （`tsconfig.json`・lint と整形の設定）と `docs/harness/overview.md` の例は、同梱したテンプレートの seed に在る。両者を合わせて回すのは
 この道具だけで、そのため、コードの変更に設定の変更が要るときは、package と seed の両方を直す。組み方は
-agents-harness の docs/package.md の「同梱した seed の形」の決定のとおり。
+agents-harness の決定の記録 template「check-derived は同梱した seed を空の clone に当てて組む」のとおり。
 
 ハーネスを入れただけの clone で check と点検を回す工程（`harness harness-only`）は、package の形では
 この clone から作った実行ファイルを一時ディレクトリの空の clone に入れて init し、その clone の bootstrap から `check hook` と
@@ -258,8 +258,8 @@ C12 を `partial` にすると、init しただけの派生リポジトリで do
   置くと、テンプレートから作った直後のリポジトリが、他人の検査を自分の commit 前の検査として
   受け取る。
 - `--harness` はハーネスのリポジトリの健全性を見る回で、ハーネスのリポジトリでだけ回る。派生リポジトリ自身の
-  文書はその repo の検査が見て、届けたハーネスの文書はその対象から外す（agents-harness の docs/package.md の
-  「ハーネスの文書の届け方」）。
+  文書はその repo の検査が見て、届けたハーネスの文書はその対象から外す（agents-harness の docs/distribution.md の
+  「届ける文書」）。
 - 自己検査に要る `[docs]` の値（目次の網羅の対象・検査しない `.md`・実在しなくてよいパスと識別子）は、
   ハーネスのリポジトリでは、そのリポジトリ自身の `.config/agent-harness.toml` の `[docs]` に書く。
   このファイルはハーネスのリポジトリの持ち物で派生リポジトリへ写さないので、
