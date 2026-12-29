@@ -231,7 +231,7 @@
     これで混ぜるキーが揃う。
 - 下位コマンドを通す permissions.allow の規則は、コマンドの文字列の前方一致なので、bootstrap を絶対パスで
   打った形には当たらない。bootstrap はリポジトリのルートからの相対の形で打つ（規則の形は[サブコマンドの実行方法](#サブコマンドの実行方法)）。
-  - 載せるもの — 一覧の正本は src/agents_harness/wiring/claude-settings.json。最初に載せたのは、止められた操作とバージョンアップの下位コマンドと、読むだけの点検と検査（Organizer の判断、2026-09-28）。後から足した下位コマンドは、足すときの決定の記録が理由を持つ。Worker の足し引きの workers は、`list` を含め、下位コマンド全体で 1 つの規則（ユーザの決定、2026-10-31）。install と sync が入れる package の
+  - 載せるもの — 一覧の正本は src/agents_harness/wiring/claude-settings.json。最初に載せたのは、止められた操作とバージョンアップの下位コマンドと、読むだけの点検と検査（Organizer の判断、2026-09-28）。Worker の足し引きの workers は、`list` を含め、下位コマンド全体で 1 つの規則（ユーザの決定、2026-10-31）。install と sync が入れる package の
     取得元は、道具の名前で守る（[取得元の制限](#取得元の制限)）。install は
     テンプレートの seed も当てるが、フラグを持たず、記録の無い clone と CI の中とクラウドのセッションでは当てない（確認なしに通るので、seed を全部置く 1 回目と
     上書きは template を人が打つ形に残す。[CLI の下位コマンド](./package.md#cli-の下位コマンド)の install の項）。
