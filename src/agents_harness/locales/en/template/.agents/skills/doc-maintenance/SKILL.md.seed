@@ -68,8 +68,8 @@ Add the commands to be run before a commit to `[git.pre_commit] steps` (→
 
 ## When adding a document or a heading
 
-1. `git add` a new document first. A check without arguments reads the tracked files, and treats an untracked link
-   target as missing.
+1. `git add` a new document first. A check without arguments does not read the contents of an untracked document. It
+   treats an untracked file named in backticks as missing.
 2. When the document is directly under `[docs] roots`, add a line to the table of contents (`[docs] index`) for each
    heading down to the depth of `[docs] index_heading_depth` (→
    [Writing documents / AGENTS.md holds only a table of contents](../../harness/docs/documentation.md#agentsmd-holds-only-a-table-of-contents)).

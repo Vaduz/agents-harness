@@ -1242,8 +1242,8 @@ en_hash = "c133180b0061"
 file = "src/agents_harness/template/.agents/skills/doc-maintenance/SKILL.md.seed"
 ja = "文書や見出しを追加するとき"
 en = "when-adding-a-document-or-a-heading"
-ja_hash = "5d186b2c38c1"
-en_hash = "352079326810"
+ja_hash = "49c6da616fab"
+en_hash = "475c752241ae"
 
 [[section]]
 file = "src/agents_harness/template/.agents/skills/doc-maintenance/SKILL.md.seed"
