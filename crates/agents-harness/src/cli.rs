@@ -1785,9 +1785,11 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //
         // Notification:
         // - The body is written to a file outside the clones (agents-harness/messages/ under XDG_STATE_HOME, or under ~/.local/state when it is not set). It is never typed into a pane.
-        // - When the target is idle, one notice line is typed into its pane.
-        // - The message is held when the target is not idle, its pane is in copy mode, or a person pressed a key in the pane within the last 10 seconds. A hook of the target notifies it of a held message later.
+        // - When the target is a Claude with a hook waiting for messages, nothing is typed into the pane and the message is held. The hook notifies it at once when the target is idle, within the running turn when it is busy, and after the dialog is closed while an AskUserQuestion dialog is open.
+        // - Otherwise, when the target is idle, one notice line is typed into its pane.
+        // - Otherwise, the message is held when the target is not idle, its pane is in copy mode, or a person pressed a key in the pane within the last 10 seconds. A hook of the target notifies it of a held message later.
         // - When an API error ends a turn of the target Claude, it is notified of the unread messages after 1, 5, 15 and 60 minutes. From the fifth failure in a row it is not notified.
+        // - In a non-interactive run (claude -p), a message that arrives during the run adds a turn and can change the text output.
         //
         // Replying:
         // - The receiver reads the id in the notice line with harness message read, and replies with harness message send --to <sender> --reply-to <id>.
