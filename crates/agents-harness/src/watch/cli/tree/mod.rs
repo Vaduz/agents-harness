@@ -1,7 +1,7 @@
 //! The clone group of `harness watch`: fetching and merging origin, and restarting the dev servers.
 //!
-//! The clone group is **off by default** and, even when on, refuses to pull into a clone an agent session of this machine works in (→ docs/watch-design.md#clone-グループ,
-//! 「clone の群は既定で off にし、エージェントの clone では拒む」). The work is split along the line the reader contract draws:
+//! The clone group is **off by default** and, even when on, refuses to pull into a clone an agent session of this machine works in (→ docs/watch-design.md#clone-グループ).
+//! The work is split along the line the reader contract draws:
 //!
 //! - **`observer`** (a `ReaderSpec`, so `harness watch --once` runs it too): fetches, reads HEAD and how far behind it is, decides the plan and the refusals, reads the servers' rows and
 //!   the access logs, and returns the whole `TreeSnapshot`. A fetch is an observation; nothing here merges, installs, or starts anything. `--once` ends with the dry-run
