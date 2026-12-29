@@ -455,6 +455,9 @@ seed のディレクトリと単位は [docs/distribution.md / seed](./distribut
 - ほかの seed はファイル全体を 1 つの節にし、コメントと、日本語を含む行の値の部分だけを訳す。
 - seed の訳は、コメントの外の行の数と、キーやコマンドの部分を原文と同じにする。設定の `[language]` の `repository` の行だけは、その言語の値を書く。
 
+機能のレジストリ（`src/agents_harness/harness-features.toml`）の `name` の英訳は、`src/agents_harness/locales/en/features.toml` に機能の id ごとに置く。
+`name` を足すか変えたら、この訳を直して `source` を書き換える（今の値は、失敗する単体テストが出す）。
+
 節の識別子は原文の `<パス>#<見出し>` だけにする。
 
 - コードのコメント、文面の `{ref:…}`、点検の導入方法は、原文の slug で書く。訳の slug は書かない。

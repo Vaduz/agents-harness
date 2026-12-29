@@ -1,0 +1,211 @@
+# English names of the features of the registry (src/agents_harness/harness-features.toml). **Owned by the harness.** Bundled into
+# the executable and not delivered to derived repositories. The text output of `harness doctor` prints them under "Overview";
+# `doctor --json` keeps the Japanese name. One table per feature id.
+#   source  the first 12 hex digits of the sha256 of the Japanese name at the time of translation. If the name in the registry
+#           changes, the test in crates/agents-harness/src/i18n/features.rs fails and prints the current value. Fix the
+#           translation, then rewrite it to that value
+#   text    the English name (a noun phrase, in the words of the English documents)
+
+[guard]
+source = "89e28637ffb9"
+text = "PreToolUse guard (stops operations)"
+
+[post-format]
+source = "41e0df85147b"
+text = "Automatic formatting and the record of edits right after an edit (PostToolUse)"
+
+[session-stop]
+source = "ad75b2a9e77c"
+text = "Checks at the end of a turn of only the files the session edited (Stop)"
+
+[session-start]
+source = "d2b81ccd8146"
+text = "Notices at session start (SessionStart)"
+
+[session-start-tools]
+source = "84899a4b0fe5"
+text = "Installation of linter tools (SessionStart)"
+
+[session-start-remote]
+source = "685b6fc798fd"
+text = "Initialization of a cloud container (SessionStart)"
+
+[session-title]
+source = "2f74ff2c1d5b"
+text = "Setting the session name (UserPromptSubmit)"
+
+[instructions-record]
+source = "acad512382f2"
+text = "Record of loaded instruction files (InstructionsLoaded)"
+
+[recall]
+source = "9f3f26ca5894"
+text = "Storage and search of messages (harness recall)"
+
+[host-forms]
+source = "7f6937633794"
+text = "Detection of host record formats that the harness can no longer read (doctor T18)"
+
+[phases]
+source = "83d96fd38e8d"
+text = "Commands run at fixed points (phases)"
+
+[schedule]
+source = "4bf7d88c7910"
+text = "Delivery of requests at fixed times (schedule)"
+
+[disk-alert]
+source = "9a7a94a7bc8c"
+text = "Notice of low free disk space (watch)"
+
+[config-file]
+source = "41a122d4aaf1"
+text = "One settings file"
+
+[boundary]
+source = "16232cbd34e6"
+text = "Boundary between the files of the harness and of the derived repository (use and checks of the seed list)"
+
+[sync]
+source = "d5af7a9727ae"
+text = "List of delivered files, and sync and init"
+
+[template]
+source = "86a22f7c8f6b"
+text = "Applying the bundled template seeds unit by unit (template apply)"
+
+[entry]
+source = "dbf115d7d10f"
+text = "Entry point of the shared instructions, and sharing of the hook and skill files"
+
+[harness-checks]
+source = "cf0ec6fde22a"
+text = "Settings of the harness's own checks"
+
+[language]
+source = "c14a10d36134"
+text = "Display language (Japanese and English)"
+
+[pre-commit-runner]
+source = "2a7786d9b45c"
+text = "Running the checks before a commit (harness check)"
+
+[harness-entry]
+source = "6c7b3cbdc427"
+text = "Ways to start the harness under unchanging names (agents-harness and bootstrap)"
+
+[git-hooks]
+source = "29396f32f9d2"
+text = "Tracked git hooks and core.hooksPath"
+
+[lint-by-extension]
+source = "5675034b1c64"
+text = "Linters chosen by file extension"
+
+[test-coverage]
+source = "fbba52495fe6"
+text = "Test coverage (before a commit)"
+
+[code-size]
+source = "4af0916ad0f2"
+text = "Check of code size (before a commit)"
+
+[ts-syntax]
+source = "0e0f3a777815"
+text = "Syntax check of the bundled TypeScript (before a commit)"
+
+[check-docs]
+source = "c592268d02c5"
+text = "Check of document paths, anchors and missing index entries"
+
+[check-markup]
+source = "94b42f6bd569"
+text = "Markup of documents"
+
+[check-terms]
+source = "2015f57df207"
+text = "Words not used in documents"
+
+[doc-claims]
+source = "dace785c9658"
+text = "Periodic review of documents (identifiers and countable claims)"
+
+[doc-drift]
+source = "6f93a00a605f"
+text = "Drift between documents and code changes (candidates to reread, in order)"
+
+[doc-search]
+source = "f29a69ab4706"
+text = "Search of document sections (harness doc-search)"
+
+[adr]
+source = "44c88a6b2bb2"
+text = "Detection and numbering of ADRs"
+
+[link-audit]
+source = "1a13b2862863"
+text = "Tool that audits the meaning of links between documents"
+
+[skills]
+source = "b36f76cfbc1e"
+text = "Skills (procedures with conditions for use)"
+
+[node-checks]
+source = "25ee0b2602ad"
+text = "Node and TypeScript checkers (exports, circular imports, mocks, dependencies)"
+
+[check-derived]
+source = "e824c7cd9968"
+text = "Checks in the shape of a derived repository"
+
+[harness-only]
+source = "1b98a33eb20f"
+text = "The harness's own checks in a clone that has only the harness"
+
+[release-check]
+source = "6ad571eae053"
+text = "Check before creating a tag (version of the package form)"
+
+[doctor]
+source = "de9c84f3eff3"
+text = "doctor (checks of the placement and behavior)"
+
+[features]
+source = "aded9089e7c8"
+text = "Feature registry"
+
+[github]
+source = "097d6d791f33"
+text = "GitHub settings (CI workflow and Dependabot)"
+
+[workspace]
+source = "b421fa1abe6b"
+text = "Separate directories for temporary files and logs (tmp/ and log/)"
+
+[launch]
+source = "c9d68fe81694"
+text = "Starting multiple agents (Organizer and Worker)"
+
+[restart]
+source = "83b7e310cc5f"
+text = "Restart of a session (restart)"
+
+[message]
+source = "018a50590d75"
+text = "Messages between sessions (message)"
+
+[config]
+source = "5e2246e21686"
+text = "Interactive settings, and get and set (config)"
+
+[watch]
+source = "0e28b0c1c813"
+text = "Dashboard (watch) and the list of sessions (sessions)"
+
+[secrets]
+source = "0427c61147cc"
+text = "Refusal to read secret files"
+
+[prompt-suggestion]
+source = "922ae02e4aaa"
+text = "No suggestion of the next prompt (prompt suggestion)"

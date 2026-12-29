@@ -15,6 +15,8 @@
 //!   everything else in messages.toml (so that long descriptions and short messages are read separately; → docs/decisions/i18n.md#--help-の訳は-helptoml-に分け開発用の下位コマンドは訳さない). The reading order is the order
 //!   of `messages::MESSAGE_FILES`, and when the same key is in both files, the one read first is used. The self-check fails on a misplaced key and on a
 //!   key that is in both files.
+//! - The English names of the features of the registry are in `src/agents_harness/locales/en/features.toml` (`features`), in the form of the message
+//!   translations; they are data, so they have no `msg!` mark.
 //! - Interpolation is by named `{name}` only. `{{` and `}}` are literal braces. When there is an interpolation named `count` and the translation
 //!   has `one` and `other`, `one` is used when `count` is 1 and `other` otherwise. A document reference `{ref:<path>#<Japanese slug>}` is
 //!   rendered by mapping it to the slug of the document in the configured language and to a path that can be opened in that clone (`refs`).
@@ -31,6 +33,7 @@
 
 #[cfg(test)]
 mod audit;
+pub mod features;
 pub mod language;
 pub mod lexer;
 pub mod messages;
