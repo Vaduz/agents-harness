@@ -151,7 +151,7 @@ bootstrap の開発用の分岐（このリポジトリ）の決定は次のと�
   [複数エージェントで回す / 起動の形](../src/agents_harness/docs/multi-agent.md#起動の形)に書く。
 
 - 決定 — ハーネスのリポジトリでも、build が無く止まったときの導入のコマンドを bootstrap の `install` にし、`install` が
-  core.hooksPath を向ける（Organizer の判断、2026-10-04。v1.3.0 の見込み）。
+  core.hooksPath を向ける（Organizer の判断、2026-10-04）。
   - 起きたこと — 新しい clone の最初のセッションで build できない（mise が無い・cargo build が失敗する）と、
     `session-start-tools` は 1 行出して 0 で終わり、core.hooksPath は向かない。その後セッションの途中で
     `mise exec -- cargo build` が通っても、向ける処理（`session-start-tools` の最初と `install`）はそのセッションでは走らず、

@@ -234,13 +234,12 @@
   Worker が Claude Code の auto mode の分類器に止められ、`install` や `sync --to` を打てずにバージョンアップのたびに
   停止した（輸出元のリポジトリの実測、2026-09-27〜28）ことの再発防止。一度届けた規則は後のバージョンで取り下げられない
   （和集合は派生リポジトリの規則と見分けない）が、ユーザはそれを承知で決めた。
-  - 規則の形は `Bash(agents-harness <下位コマンド>:*)` と、bootstrap をパスで呼ぶ形の
-    `Bash(.agents/harness/bin/harness <下位コマンド>:*)`。コマンドの文字列の前方一致なので、bootstrap を絶対パスで
+  - 規則の形は `Bash(harness <下位コマンド>:*)` と、bootstrap をパスで呼ぶ形の
+    `Bash(.agents/harness/bin/bootstrap <下位コマンド>:*)`。コマンドの文字列の前方一致なので、bootstrap を絶対パスで
     打った形には当たらない。bootstrap はリポジトリのルートからの相対の形で打つ。このリポジトリの規則は
-    `Bash(agents-harness <下位コマンド>:*)` と、bootstrap のパスをこのリポジトリの置き場にした
-    `Bash(src/agents_harness/bin/harness <下位コマンド>:*)`。
-  - 載せるもの — 止められた操作とバージョンアップの install・sync・version・restart と、Worker の足し引きの workers（`list` を含め、下位コマンド全体で 1 つの規則。ユーザの決定、2026-10-31）と、読むだけの点検と検査の doctor・
-    docs・markup・claims・drift・lint・ts-syntax（Organizer の判断、2026-09-28）。install と sync が入れる package の
+    `Bash(harness <下位コマンド>:*)` と、bootstrap のパスをこのリポジトリの置き場にした
+    `Bash(src/agents_harness/bin/bootstrap <下位コマンド>:*)`。
+  - 載せるもの — 一覧の正本は src/agents_harness/wiring/claude-settings.json。止められた操作とバージョンアップの下位コマンドと、Worker の足し引きの workers（`list` を含め、下位コマンド全体で 1 つの規則。ユーザの決定、2026-10-31）と、読むだけの点検と検査（Organizer の判断、2026-09-28）を載せる。install と sync が入れる package の
     取得元は、道具の名前で守る（[取得元の制限](#取得元の制限)）。install は
     テンプレートの seed も当てるが、フラグを持たず、記録の無い clone と CI の中とクラウドのセッションでは当てない（確認なしに通るので、seed を全部置く 1 回目と
     上書きは template を人が打つ形に残す。[CLI の下位コマンド](./package.md#cli-の下位コマンド)の install の項）。
