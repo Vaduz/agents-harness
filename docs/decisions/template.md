@@ -84,6 +84,9 @@ seed を agents-template の checkout から当てていた時期の決定（ini
   置き換える案を選んだ）。編集した設定は上書きしない側に倒す。確認（2026-09-27、seed の直しが入った agents-template の clone）: init した
   空の clone に bootstrap すると設定がテンプレートのものと同じ中身になり、その clone の doctor は fail 0 になった（直す前は T06・C21 が fail）。
   設定の `# [guard]` の 1 行を編集した clone では置き換えず、中身は変わらなかった。
+- 追補: init が雛形を書くようにした時点で、輸出元のリポジトリから作ったリポジトリには設定が既に在るので、書かない。雛形と一致するかは、
+  起動している package の雛形と比べる。init とバージョンが違って雛形が一致しないときは置き換えず、テンプレートのどのバージョンとも
+  一致しないので「当てない」になる。
 - 出どころ: 2026-09-27。Organizer の判断で Worker が実装した。
 
 # init は消す設定の宣言を並べて知らせ、派生の設定は書き換えない
@@ -243,6 +246,11 @@ seed を agents-template の checkout から当てていた時期の決定（ini
   置き場を文書の検査と linter の除外に足す形（入れ子の `.gitignore` と `AGENTS.md`・`CLAUDE.md` は除外では消えない）。台帳を
   harness-manifest.toml の名前のまま、`seed` を単位と履歴に置き換える案も採らない（名前が中身を表さなくなる）。条件 node を付けない案
   （今と同じくどの clone にも置く）は採らず、ふるまいが変わることを文書に書いた。
+- 追補（取り込んだ commit とその後の直し）: 取り込んだのは agents-template の main の 561adee である。取り込みの後に 1 か所だけ直した。
+  `.github/workflows/checks.yml` の seed のコメントが実測の出どころとして輸出元のリポジトリの名前を書いていて、このリポジトリの commit 前の
+  検査（当時の origin の工程）が止めたため、出どころを「agents-harness の実測」に言い換えた。台帳の `[history.ja]`（取り込んだ当時は
+  `[history]`）は、取り込んだ時点のバージョンをそのパスの列の 2 番目に持つ。過去のバージョンは、取り込んだ時点までの履歴から作った
+  （Organizer の判断、2026-10-04）。
 - 出どころ: 2026-10-04。ユーザの判断（seed を同梱する決定）の実装の 1 本目で、Worker の案に対して Organizer が、同梱の置き場・台帳の
   名前・単位 14 個と条件 node・記録の置き場を判断した。
 
@@ -372,6 +380,9 @@ seed を agents-template の checkout から当てていた時期の決定（ini
   prerelease の間は、init が固定を拒むので組めずに落ちる。確認（2026-10-04）: `--keep` で組んだ clone で、commit の並びが init → `.agents/*` を無視する
   → package.json と Node の単位 → .ts 2 本になり、記録の applied に 14 単位が入った。置き場のバージョンを v0.0.0 に戻すと「init が seed を当てなかった」で
   落ち、sync の前のパスの照合を外すと旧パスの判定表が落ちた。
+- 追補: 手を入れていない派生リポジトリの checks.yml は、install か template apply で「古いだけ」として置き換わる。前のパスの clone の
+  判定表は `crates/agents-harness/tests/agents_sync.rs` の `to_moves_a_tree_at_the_previous_path_to_bootstrap` で、転送の sh を外す確認は
+  同じファイルの `to_removes_the_forwarder_at_the_previous_path` である。
 - 出どころ: 2026-10-04。Worker の案に対して Organizer が、形 a・旧パスの判定表への移し替え・seed の README の題名を判断した。ユーザの操作として、
   deploy key の削除（GitHub の設定）が残った。
 
@@ -411,6 +422,11 @@ seed を agents-template の checkout から当てていた時期の決定（ini
   seed ごと当て、どちらも `docs`・`markup`・`claims` が 0、`doctor` は fail 0。en から ja へ言語を替える流れ（C33 が fail → `template apply` で手を入れていない
   seed が替わる → `--resolved` で C33 が 0）も判定表が見る。原文の seed の注釈に 1 文を足したのに英訳を直さず main に入れた回があり、translations の工程が
   数分落ちた。
+- 追補（理由）: 記録の形を変えないのは、記録の blob がどの言語の表に在るかで、どの言語で当てたかが分かり、記録にキーを足すと前の
+  バージョンの実行ファイルが記録を読めなくなるため。別の言語のバージョンから 3 方向マージを当てないのは、当てる言語の古いバージョンが
+  派生リポジトリの履歴に残っていると、それを基点に取り込み済みと読んでしまうため。seed のリンクを commit の前に見るのは、届ける文書の
+  見出しを直すと seed の目次が切れるのに、派生リポジトリの clone の doctor の C21 と、commit の前には回さない check-derived だけが
+  それを見ていたため。
 - 出どころ: 2026-10-04。ユーザの判断（環境変数の順・ja と en・設定 1 つ・文書と役割文も対象）と、Worker の案 7 点に対する Organizer の判断。
 
 # template apply --resolved は同梱の今のバージョンを記録する

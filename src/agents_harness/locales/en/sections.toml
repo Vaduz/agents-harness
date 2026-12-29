@@ -423,8 +423,8 @@ en_hash = "36ffe50d9a50"
 file = "src/agents_harness/docs/multi-agent.md"
 ja = "判断の落とし穴"
 en = "pitfalls-in-judgment"
-ja_hash = "b803b8442355"
-en_hash = "b9f71f46816c"
+ja_hash = "ce1b30be23b1"
+en_hash = "82bf96cb3f2c"
 
 [[section]]
 file = "src/agents_harness/docs/multi-agent.md"

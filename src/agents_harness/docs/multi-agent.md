@@ -236,7 +236,7 @@ Organizer が書く。項目は 5 つ。
 - 完了報告を検証せずに Issue を閉じる（PR の形では、検証せずに merge する）。閉じる側（Organizer）が、差分を読み（コードレビュー）、Issue の
   確認方法を自分の clone で実行してから（検収）閉じる（PR の形では merge する）。
 - Worker が停止したまま、誰も気づかない。バージョンアップした後と再起動した後は、Organizer が Worker 全員に
-  `harness version` を打たせ、答えない Worker のペインを再起動する。
+  `harness version` を打たせ、固定したバージョンと導入済みのバージョンが合っているかを見て、答えない Worker のペインを再起動する。
 - 止められた Worker が、自分で許可や設定を足して先へ進む。停止した事実（打ったコマンドと止められた文面）を
   Organizer へ送り、肩代わりに任せる。
 - 再起動した Worker の再起動を、通知を待って確認する。notify_when_idle の予約は古いプロセスに付くので、
