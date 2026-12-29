@@ -36,7 +36,7 @@
 [[feature]]
 id = "guard"
 name = "PreToolUse の guard（操作を止める）"
-prevents = "過去に事故に繋がったコマンドの形（git の誤操作・force push・全部ステージ・一時 index・pkill の同居・ユーザの tmux のサーバに届きうる kill-server と kill-session・素の runner・DB の持ち主でない clone からの書き込み・工程コマンドの上限抜け・外向きの不可逆操作・メモリ保存先への書き込み）を実行前に deny / ask で止める。deny の文面に固有の値を書き戻さないので、判定をそのまま他リポジトリへ持っていける"
+prevents = "これが無いと、過去に事故になった形のコマンドとファイルの書き込み（`git add -A`・force push・エージェントのメモリへの保存など）が、そのまま実行される。"
 requires = ["git"]
 optional = []
 network = false
@@ -59,14 +59,14 @@ hosts = ["claude", "codex"]
 doctor = ["C04-claude", "C04-codex", "C05", "C06", "C07", "T08", "H04"]
 cases = ["crates/agents-harness/tests/hook_guard.rs", "crates/agents-harness/tests/agents_guard_cases.rs", "crates/agents-harness/tests/hook_wiring.rs", ".config/agent-harness-cases.toml"]
 manual = []
-gaps = "Codex は PreToolUse で ask を扱えないので agent=codex のとき ask は deny に倒れる。唯一の抜け道は AGENT_GUARD_OK=1（人の許可があるときだけ）"
+gaps = "`bash -c` や `eval` に渡した文字列の中のコマンドは判定しない。実行するスクリプトの中のコマンドは判定しない。フックに渡らないツールと、ホストを通らない操作は判定しない。tmux の `kill-server` の対象を環境変数で指定した形は判定しない。Codex がこのフックを実行して判定に従うかは、どのチェックも確認しない。"
 
 # ---------------------------------------------------------------- non-blocking hooks
 
 [[feature]]
 id = "post-format"
 name = "編集直後の自動整形と編集の記録（PostToolUse）"
-prevents = "整形忘れの差分が commit に混ざるのを防ぐ。触ったパスをセッション別の台帳に残し、Stop hook が自分の編集分だけを検査できるようにする。整形器の名前は [advisory.format] のコマンドが決めるので、道具として名指しできない（prettier など）"
+prevents = "これが無いと、整形していない差分が commit に入る。編集したファイルの記録も残らず、Stop のフックが、このセッションの編集分だけをチェックできない。"
 requires = ["git"]
 optional = []
 network = false
@@ -77,12 +77,12 @@ hosts = ["claude"]
 doctor = ["C08", "C09"]
 cases = ["crates/agents-harness/tests/hook_advisory.rs"]
 manual = []
-gaps = "Codex では整形も台帳も動かない"
+gaps = "Bash のコマンドで書いたファイルは、整形も記録もしない。"
 
 [[feature]]
 id = "session-stop"
 name = "終了時に自分が編集したファイルだけをチェックする（Stop）"
-prevents = "他セッションの編集を巻き取って検査したり、逆に自分の編集の検査漏れを起動したりするのを防ぐ。拡張子から決まる linter もここで編集分に掛ける。検査器の名前は [advisory.lint] のコマンドが決めるので、道具として名指しできない。mise は linter の道具の解決に使う"
+prevents = "これが無いと、自分の編集のチェック漏れに commit の前まで気付かないか、ほかのセッションが編集中のファイルの問題を自分の失敗として受け取る。"
 requires = ["git"]
 optional = ["mise"]
 network = false
@@ -98,7 +98,7 @@ gaps = ""
 [[feature]]
 id = "session-start"
 name = "開始時の通知（SessionStart）"
-prevents = "同じマシンで動いている他のセッションの数と作業ツリーの汚れを知らずに作業を始めるのを防ぐ（他の clone を踏む事故の予防）。セッションの一覧は $XDG_RUNTIME_DIR/cc-socks から読むので、道具として名指しできない"
+prevents = "これが無いと、同じマシンで動いているほかのセッションと、前からある未 commit の変更に気付かずに作業を始める。役割を持つセッションは、メッセージの言語と作業の流れも知らないまま始める。"
 requires = ["git"]
 optional = []
 network = false
@@ -114,7 +114,7 @@ gaps = ""
 [[feature]]
 id = "session-start-tools"
 name = "linter のツールのインストール（SessionStart）"
-prevents = "拡張子から有効になった linter の道具が入っていないまま、検査が黙って飛ばされ続けるのを防ぐ。入れるのは判定に載った道具だけで、プロジェクトの .config/mise.toml の道具には触れない。mise が無ければ何もしない"
+prevents = "これが無いと、拡張子で有効になった linter のツールがインストールされず、そのチェックが実行されないまま commit が通る。"
 requires = ["git"]
 optional = ["mise"]
 network = true
@@ -125,12 +125,12 @@ hosts = ["claude"]
 doctor = ["C31", "C32"]
 cases = ["crates/agents-harness/tests/lib_languages.rs", "crates/agents-harness/tests/hook_advisory.rs"]
 manual = []
-gaps = "hook が入れるのは次に起動するセッションから。既に動いているセッションには効かず、そのセッションの残りの間は道具が無いまま検査が飛ばされ続ける"
+gaps = ""
 
 [[feature]]
 id = "session-start-remote"
 name = "クラウドのコンテナの初期化（SessionStart）"
-prevents = "Claude Code on the web の素の clone でツールチェーンが無く最初のコマンドが落ちるのを防ぐ。CLAUDE_CODE_REMOTE のときだけ [node] install を起動する。起動するコマンドは [node] install が決めるので、道具として名指しできない（bun install など）"
+prevents = "これが無いと、Claude Code on the web の clone に依存がインストールされておらず、最初のコマンドが失敗する。"
 requires = ["bash"]
 optional = []
 network = true
@@ -140,13 +140,13 @@ config = ["[node] install", "[node] enabled"]
 hosts = ["cloud"]
 doctor = []
 cases = ["crates/agents-harness/tests/hook_advisory.rs"]
-manual = ["クラウドのセッションを開始して最初の検査が通ることを見る"]
-gaps = "doctor の項目が無い。判定表は CLAUDE_CODE_REMOTE を立てて手元で起動するだけで、本物のクラウドのコンテナで通るかは手で見る"
+manual = ["クラウドのセッションを開始し、最初のチェックが成功することを確認する"]
+gaps = "本物のクラウドのコンテナで動くかは、どのチェックも確認しない。"
 
 [[feature]]
 id = "session-title"
 name = "セッション名の設定（UserPromptSubmit）"
-prevents = "ListAgents / SendMessage の宛先が clone と役割で見分けられない状態を防ぐ。<作業ツリー名>-<役割>-<session_id 先頭 8 桁> の形にする"
+prevents = "これが無いと、ListAgents の一覧と SendMessage の宛先で、どの clone のどの役割のセッションかを区別できない。"
 requires = []
 optional = []
 network = false
@@ -157,12 +157,12 @@ hosts = ["claude"]
 doctor = ["C11"]
 cases = ["crates/agents-harness/tests/hook_session_title.rs"]
 manual = []
-gaps = "C11 が見るのは配線だけ。名前の形は判定表が固定する"
+gaps = "本物の Claude Code がこのフックの返した名前をセッション名にするかは、どのチェックも確認しない。"
 
 [[feature]]
 id = "instructions-record"
 name = "指示ファイルの読み込みの記録（InstructionsLoaded）"
-prevents = "CLAUDE.md が AGENTS.md を取り込んでいるのに、ホストが AGENTS.md を読み込んでいない状態を、見えないままにしない。ホストの読み込みはホストしか知らないので、ホスト自身の hook が、clone の中のファイルの読み込みを log/agent/ にセッションごとに記録し、doctor の C01 が読む。止めない側で、何も出さず必ず 0 で終わる。Claude Code が AGENTS.md を直に読む形（CLAUDE.md が無い）では InstructionsLoaded が発火せず、記録は残らない。Codex は読み込みを記録するイベントが無く、観測しない"
+prevents = "これが無いと、CLAUDE.md が AGENTS.md を読み込む指定をしているのにホストが AGENTS.md を読んでいない状態に、誰も気付かない。"
 requires = ["git"]
 optional = []
 network = false
@@ -173,14 +173,14 @@ hosts = ["claude"]
 doctor = ["C01"]
 cases = ["crates/agents-harness/tests/hook_advisory.rs"]
 manual = []
-gaps = "Codex の読み込みは観測しない（記録するイベントが無い）。CLAUDE.md が無い形も観測しない"
+gaps = "CLAUDE.md が無く Claude Code が AGENTS.md を直接読む形では記録が残らず、読み込みを確認できない。"
 
 # ---------------------------------------------------------------- settings and boundaries
 
 [[feature]]
 id = "recall"
 name = "発言の保管と検索（harness recall）"
-prevents = "Claude が 30 日より古い会話の記録を消した後、過去のセッションで何を話し何を打ったかを、後から探す道が無くなることを防ぐ。hook が発言とコマンドだけを clone の外へ保管し（道具の出力と考えの過程は保管しない）、harness recall が語・期間・役割・clone・Issue で探す"
+prevents = "これが無いと、Claude が古い会話の記録を削除した後は、過去のセッションの発言と実行したコマンドを探せない。"
 requires = []
 optional = ["claude", "codex"]
 network = false
@@ -190,13 +190,13 @@ config = ["[recall] enabled", "[recall] keep_days"]
 hosts = ["claude", "codex"]
 doctor = []
 cases = ["crates/agents-harness/tests/recall.rs"]
-manual = ["隔離した環境（docs/host-measurement.md の手順）で実物の Claude と Codex のセッションを動かし、発言とコマンドが保管され、harness recall で出ること・道具の出力が保管されていないこと・kill したセッションの残りが次の recall か SessionStart で回収されることを見る"]
-gaps = "判定表は手で書いたホストの記録（本物と同じ形の行）で回すので、本物の Claude と Codex が出す行の形・再開・分岐・/clear・圧縮の後の識別子と記録のファイルの変わり方は、実物で確かめる。Codex の最初のターンが終わる前に kill したセッションは、保管の頭が無いので回収できない"
+manual = ["docs/host-measurement.md の手順で隔離した環境で、本物の Claude と Codex のセッションを実行する。発言とコマンドが `harness recall` で出ること、ツールの出力が保管されていないこと、kill したセッションの残りが次の recall か SessionStart で保管されることを確認する"]
+gaps = "テーブルテストは手動で書いたホストの記録を使うので、本物の Claude と Codex が本当にフックを実行して発言を保管することは確認しない。再開・分岐・`/clear`・圧縮でホストが記録のファイルと識別子をどう変えるかは、どのチェックも確認しない。"
 
 [[feature]]
 id = "host-forms"
 name = "ホストの記録の形式をハーネスが読み取れなくなったことの検出（doctor の T18）"
-prevents = "Claude Code と Codex が内部で書くファイルの形は公開されておらず、ホストの新しいバージョンで変わる。読み手は知らない形の行を黙って飛ばすので、発言の保管・トークンの集計・台帳の読みが、知らせの無いまま欠ける。ホストが最後に書いた実物のファイルを、読み手そのもので読み、取るものが在るのに何も取れなかった記録と、要る項目が無い行を数えて、注で知らせる。"
+prevents = "これが無いと、Claude Code か Codex が記録の形式を変えたとき、発言の保管・トークンの集計・セッションの一覧の読み取りが、知らせなく欠ける。"
 requires = []
 optional = ["claude", "codex"]
 network = false
@@ -206,8 +206,8 @@ config = []
 hosts = ["claude", "codex"]
 doctor = ["T18"]
 cases = ["crates/agents-harness/tests/doctor/t18.rs"]
-manual = ["読み手を新しいホストの形に合わせて直したとき、同じ commit で、表（crates/agents-harness/src/hostforms/core/table.rs）の測ったバージョンと行の種類を上げる。リリースの tag を打つ前に、harness doctor の T18 に注が無いことを見る"]
-gaps = "読むのは、このマシンにあるホストの記録の新しい順 8 本と台帳 20 件、watch の記録の末尾だけで、記録に出ない形の変化（quota の応答の形・tmux と ps の出力・記録に書かれない機能）は見ない。quota は、watch の記録に quota の行がまだ届いているか（読み手が取れない行が無いか）だけを見て、応答そのものは読まず、読めなかった理由は記録に残らないので出さない。粗い見方（発言の行が在る）が外れる形の変化は、取るものが在るのに何も取れなかった記録としては挙がらない"
+manual = ["Release の tag を付ける前に `harness doctor` を実行し、T18 に注が無いことを確認する"]
+gaps = "読むのは新しい記録の一部だけで、ほかの記録の形式は確認しない。記録に残らない形式の変化（クォータの応答・tmux と ps の出力）は検出しない。緩い規則でも対象があると判定できない形の変化は検出しない。"
 
 [[feature]]
 id = "phases"
