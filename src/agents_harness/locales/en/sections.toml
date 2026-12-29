@@ -1900,43 +1900,43 @@ en_hash = "23aa95e29050"
 file = "src/agents_harness/docs/sessions.md"
 ja = "セッションの開始時のバージョンアップ"
 en = "upgrading-at-the-start-of-a-session"
-ja_hash = "468681d031c4"
-en_hash = "5167920ef94c"
+ja_hash = "0e4fd92086bc"
+en_hash = "fa67ccb4c945"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"
 ja = "確認なしで実行できるサブコマンド"
 en = "subcommands-that-run-without-a-confirmation"
-ja_hash = "740b968a221c"
-en_hash = "7ce74ad75b29"
+ja_hash = "971de280a995"
+en_hash = "4d6b8e62959d"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"
 ja = "codex-のペイン"
 en = "codex-panes"
-ja_hash = "1544f4838c7a"
+ja_hash = "648fbad75e63"
 en_hash = "db66b9d49cbf"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"
 ja = "codex-の起動"
 en = "starting-codex"
-ja_hash = "140208eaa9a8"
-en_hash = "6f282ed747d4"
+ja_hash = "b69fb8dda9e0"
+en_hash = "7f964ff00713"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"
 ja = "codex-の信頼の画面"
 en = "the-trust-screens-of-codex"
-ja_hash = "b1519d399fe1"
-en_hash = "ea1744ca3367"
+ja_hash = "0df5db493c52"
+en_hash = "61344b8f9536"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"
 ja = "codex-の再起動"
 en = "restarting-codex"
-ja_hash = "4200b358c1a6"
-en_hash = "f53e1955b10b"
+ja_hash = "a10b8531382f"
+en_hash = "c3cf0084e4b2"
 
 [[section]]
 file = "src/agents_harness/docs/code-checks.md"

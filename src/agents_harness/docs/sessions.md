@@ -417,85 +417,86 @@ Codex のペインは、`auto` でも `clear` でも、上の条件を確認せ�
 
 # セッションの開始時のバージョンアップ
 
-- PR の形（設定 `[tasks] flow` の既定）では、どの clone も、セッションの開始時に自動ではバージョンアップしない。新しい Release があることを知らせるだけで、
-  commit を作らない。Organizer が、担当を受け入れた後に確認し、branch で `sync --to <tag>` を打って PR を出し、自分で merge する（手順は Organizer の役割文）。
-  Worker の clone は、次の担当の始めの `git pull --ff-only` で受け取る。Worker は `sync --to` を打たない。理由は agents-harness の docs/decisions/sync.md の
-  「PR の形ではセッションの開始時に自動ではバージョンアップせず、Organizer が PR で取り込む」。
-- push の形では、ハーネスのバージョンは、Claude のセッションの開始時に自動で最新の Release へバージョンアップされる。各 clone の
-  セッションの頭の hook（`session-start-tools`）が、ハーネスが触るファイルに未 commit の変更が無ければ
-  `sync --to <最新>` を起動し、変わったファイルだけを commit する（push はしない）。バージョンアップしたセッションは、知らせのとおり
-  自分で `src/agents_harness/bin/bootstrap restart --resume` を打って再起動し、Organizer は全 Worker の再起動を確認する（→
-  [再起動したことの確認](#再起動したことの確認)）。バージョンアップの後の再起動を bootstrap の形で打つ理由は、[バージョンアップの後の再起動](#バージョンアップの後の再起動)。設計は agents-harness の docs/distribution.md の「バージョンアップ」の
-  「最新への自動のバージョンアップ」。
-  - commit は commit 前の検査を通すので、検査の長いリポジトリでは、新しい Release の後の最初のセッションの開始がその分
-    待つ。commit できなかったときは、バージョンアップをステージごと戻し、理由の全文を git-dir の中の
-    agents-harness-auto-update.log に残す。同じバージョンは次のセッションで試さず、知らせるだけにする。新しい Release が出たら、また試す。手で上げるときは、
-    commit 前の検査が通る形にしてから `harness sync --to <tag>` を打つ。戻せなかったとき（`.git/index.lock` が在るなど）は、ファイルをステージしたまま残し、
-    次のセッションの開始時に、そのファイルがまだ未 commit なら知らせる。
-  - 起動係が全ペインを同時に起動すると、各 clone が同じ中身のバージョンアップの
-    commit を別々に作り、履歴が分かれるので `git merge --ff-only` と `git pull --ff-only` は止まる。main は rebase で取り込む
-    （先に main に入った同じ中身の commit と重なる自分の commit は、git が落とす）。
+PR の形（`[tasks] flow` の既定）:
+
+- どの clone も、セッションの開始時に自動ではバージョンアップしない。新しい Release があることを知らせるだけで、commit を作らない。
+- Organizer が、担当を受け入れた後に確認し、branch で `sync --to <tag>` を実行して PR を出し、自分で merge する（手順は Organizer の役割プロンプト）。
+- Worker の clone は、次の担当の始めの `git pull --ff-only` で受け取る。Worker は `sync --to` を実行しない。
+- 理由は agents-harness の docs/decisions/sync.md の「PR の形ではセッションの開始時に自動ではバージョンアップせず、Organizer が PR で取り込む」にある。
+
+push の形:
+
+- Claude のセッションの開始時に、ハーネスのバージョンが最新の Release へ自動でバージョンアップされる。
+- 各 clone のセッションの開始時のフック（`session-start-tools`）は、ハーネスが書き換えるファイルに未 commit の変更が無ければ、`sync --to <最新>` を実行し、変わったファイルだけを commit する（push はしない）。
+- バージョンアップしたセッションは、知らせのとおりに自分で `src/agents_harness/bin/bootstrap restart --resume` を実行し、Organizer は全部の Worker の再起動を確認する（→ [再起動したことの確認](#再起動したことの確認)。この形で実行する理由は [バージョンアップの後の再起動](#バージョンアップの後の再起動)）。
+- 設計は agents-harness の docs/distribution.md の「バージョンアップ」の「最新への自動のバージョンアップ」にある。
+
+commit できないとき:
+
+- commit は commit 前のチェックを通すので、チェックに時間のかかるリポジトリでは、新しい Release の後の最初のセッションの開始がその分待つ。
+- commit できなければ、バージョンアップをステージを含めて元に戻し、理由の全文を git-dir の agents-harness-auto-update.log に残す。
+- 同じバージョンは次のセッションで試さず、知らせるだけにする。新しい Release が出たら、また試す。
+- 手動でバージョンアップするときは、commit 前のチェックが通る状態にしてから `harness sync --to <tag>` を実行する。
+- 元に戻せないとき（`.git/index.lock` があるなど）は、ファイルをステージしたまま残す。次のセッションの開始時に、そのファイルがまだ未 commit なら知らせる。
+
+`harness start` が全部のペインを同時に起動すると、各 clone が同じ内容のバージョンアップの commit を別々に作り、履歴が分かれるので、`git merge --ff-only` と `git pull --ff-only` は失敗する。そのときは main に rebase する。先に main に入った同じ内容の commit と重なる自分の commit は、git が取り除く。
 
 # 確認なしで実行できるサブコマンド
 
-- `harness workers` の規則は、`.claude/settings.json` の `permissions.allow` に、下位コマンド全体で 1 つ（`harness workers:*`）届く。
-  理由は agents-harness の docs/decisions/restart.md の「Worker の数は設定の最小と最大の範囲で harness workers が足し引きする」。
-- Claude Code の auto mode の分類器は、セッションが tmux で自分を操作することや、`install`・`sync --to`
-  を止めることがある。restart を含む agents-harness の下位コマンドを通す規則は、
-  `.claude/settings.json` の `permissions.allow` に sync の配線が届ける（一度届けた規則は後のバージョンで取り下げられない。改名前の名前の規則だけは、sync が名指しで取り下げる）。載せる下位コマンドの一覧の正本は配線（`src/agents_harness/wiring/claude-settings.json`）。
-  リポジトリの設定が名指すコマンドやコードを走らせる下位コマンド（check・guard-cases）は、エージェントが設定に
-  任意のコマンドを書いて確認なしに走らせられるので載せない。git の操作の許可も載せない。
-  - 規則はコマンドの文字列の前方一致なので、`harness restart --resume` か、bootstrap をパスで呼ぶ形で打つ。
-    バージョンアップの後は後者にする（上）。bootstrap をパスで呼ぶときは、リポジトリのルートからの相対の形
-    （`.agents/harness/bin/bootstrap restart --resume`）で打つ。
-    絶対パスで打った形には当たらない。ハーネスのリポジトリの規則は、bootstrap のパスをこのリポジトリの置き場にした
-    同じ並び。
-  - 手で足してあった規則はそのまま残る（sync は和集合で混ぜる）。
+Claude Code の auto mode の分類器は、セッションが tmux で自分を操作することや、`install` と `sync --to` を止めることがある。
+
+- restart を含む agents-harness のサブコマンドを許可する規則は、sync が `.claude/settings.json` の `permissions.allow` に追加する。
+- 一度追加した規則は、後のバージョンで削除できない。改名前の名前の規則だけは、sync が名前を指定して削除する。
+- 許可するサブコマンドの一覧の定義は、agents-harness の `src/agents_harness/wiring/claude-settings.json` にある。
+- `harness workers` の規則は、サブコマンド全体で 1 つ（`harness workers:*`）である。理由は agents-harness の docs/decisions/restart.md の「Worker の数は設定の最小と最大の範囲で harness workers が足し引きする」にある。
+- リポジトリの設定が指定するコマンドやコードを実行するサブコマンド（check・guard-cases）は、一覧に含めない。エージェントが設定に任意のコマンドを書いて、確認なしに実行できるためである。git の操作の許可も含めない。
+- 規則はコマンドの文字列の前方一致なので、`harness restart --resume` か、bootstrap をパスで指定する形で実行する。バージョンアップの後は後者にする。
+  - bootstrap はリポジトリのルートからの相対パス（`.agents/harness/bin/bootstrap restart --resume`）で指定する。絶対パスで指定した形は規則にマッチしない。
+  - ハーネスのリポジトリの規則は、bootstrap のパスをこのリポジトリのディレクトリにした同じ一覧である。
+- 手動で追加してあった規則は残る（sync は和集合でマージする）。
 
 # Codex のペイン
 
-Codex のペインも起動できる。以下の Codex の実測のうち、ほかに条件を書いていないものは、codex-cli 0.157.1・tmux 3.4・2026-09-27 のもの。
+Codex のペインも起動できる。以下の Codex の実測のうち、ほかに条件を書いていないものは、codex-cli 0.157.1・tmux 3.4・2026-09-27 のものである。
 
 ## Codex の起動
 
-- 起動するのは Worker のペインだけにする。Organizer は `ListAgents` と SendMessage で割り当てと検証を回すが、
-  Codex はどちらも持たず、`ListAgents` の一覧にも載らない（セッション名の hook も動かない）。Codex の Worker には
-  指示も報告も SendMessage では届かないので、ユーザがペインで渡すか、Issue のコメントでやり取りする。
-  コードでは止めず、配置を書く側が守る。
-- 配置の行は `codex update && AGENT_ROLE=worker codex ${AGENT_CODEX_WORKER_FLAGS} -c developer_instructions="$(cat <役割文>)"`。
-  - 先に `codex update` を挟む。ネットワークに出られないときは
-    失敗して、`&&` なので codex は起きないと見込む（測っていない）。
-  - `AGENT_ROLE` は 2 つ目の codex の前に置く。シェルの前置きは 1 つのコマンドにだけ効く。
-  - 役割文は `-c developer_instructions` で渡す。claude の `--append-system-prompt` に当たる設定のキーである。
-- Codex に足す引数は `[launch]` の `codex_organizer_flags` と `codex_worker_flags`。claude とはフラグの体系が違うので
-  混ぜない。既定は空で、モデルや sandbox はユーザの Codex の設定に任せる。
-- ハーネスが組む新しく始める行（`harness workers add --agent codex`・`restart --new`・`--closed`・dashboard の新規）は、最後の位置引数に最初の
-  プロンプトを渡す（ツールを使わず、何もせずに、次の指示を待つ、という内容）。Codex は最初のターンまで rollout を作らず、
-  それまでは `harness sessions` に載らないので、`harness message send` は「当たる生きている対話のセッションが無い」で止まる。
-  最初のターンを走らせると rollout ができ、ターンの後は idle で載る。起動してから載るまでは、最初のターンの長さ（モデルの
-  呼び出し 1 回）と、信頼の確認の画面にユーザか Organizer が答えるまでの時間がかかる。載る前に `message send` が止まったら、少し待って
-  打ち直す。続ける行（`resume <会話の id>`）は rollout が在るので渡さない。Claude の行は変わらない。配置に書いた Codex のペインの行（上の従来の形）は、ハーネスが組む行でないので、プロンプトを渡さない。
-  `harness start` が `min_workers` の数だけ開く Worker は Claude だけである。理由は
-  agents-harness の docs/decisions/restart.md の「新しく始める Codex には最初のプロンプトを渡す」。
+起動するのは Worker のペインだけにする。
+
+- Organizer の役割プロンプトは、Worker を `ListAgents` で探し、バージョンアップや再起動の後は起動時刻を `ListAgents` で読む。Codex は `ListAgents` を持たない。
+- Codex の Worker は `ListAgents` の一覧に載らないので（セッション名のフックも動かない）、指示と報告は `harness message` で送る（→ [複数のエージェントで作業する / Codex とのメッセージ](./multi-agent.md#codex-とのメッセージ)）。
+- コードは Codex の Organizer を止めないので、配置を書く側が守る。配置が Codex の Organizer を持つ場合の引数は `codex_organizer_flags` に書く。
+
+配置に書く行は `codex update && AGENT_ROLE=worker codex ${AGENT_CODEX_WORKER_FLAGS} -c developer_instructions="$(cat <役割プロンプト>)"` である。
+
+- `codex update` を先に実行する。ネットワークに接続できないときは失敗し、`&&` でつないでいるので codex は起動しないと見込む（測っていない）。
+- `AGENT_ROLE` は 2 つ目の codex の前に置く。シェルの前置きは 1 つのコマンドにだけ適用される。
+- 役割プロンプトは `-c developer_instructions` で渡す。claude の `--append-system-prompt` に相当する設定のキーである。
+- Codex に追加する引数は `[launch]` の `codex_organizer_flags` と `codex_worker_flags` で、claude のフラグとは別に書く。既定は空で、モデルと sandbox はユーザの Codex の設定に従う。
+
+Codex の最初のプロンプト:
+
+- ハーネスが作る新しい会話の起動の行（`harness workers add --agent codex`・`restart --new`・`--closed`・dashboard の新規）は、最後の位置引数に最初のプロンプトを渡す。内容は、ツールを使わず、何もせずに、次の指示を待つ、である。
+- Codex は最初のターンまで rollout を作らず、`harness sessions` に載らないので、`harness message send` は、宛先に合う動いている対話のセッションが無いと出して止まる。
+- 最初のターンを実行すると rollout ができ、ターンの後は idle で載る。載るまでには、最初のターンの時間（モデルの呼び出し 1 回）と、信頼の画面にユーザか Organizer が答えるまでの時間がかかる。載る前に `message send` が止まったら、少し待ってもう一度実行する。
+- 会話を続ける行（`resume <会話の id>`）は、rollout があるので渡さない。
+- 配置に書いた Codex のペインの行は、ハーネスが作る行でないので、プロンプトを渡さない。
+- `harness start` が `min_workers` の数だけ開く Worker は Claude だけである。
+- 理由は agents-harness の docs/decisions/restart.md の「新しく始める Codex には最初のプロンプトを渡す」にある。
 
 ## Codex の信頼の画面
 
-- Codex の hook は、clone ごとにユーザが信頼を与えるまで動かない（信頼はユーザの Codex の設定に書かれ、ハーネスは
-  書かない）。hook を足すバージョン（`message-stop`）へ上げると、Codex は「Hooks need review」と信頼し直しを求める。信頼し直すまで、
-  Codex の送り箱は届かず、保留の通知は届かない（idle の宛先への `send` が打つ通知だけが届く）。
-- 信頼されていない clone で新しく始める Codex は、最初のプロンプトの前に 2 つの画面で止まる: フォルダの信頼（`Trust this folder?`）と、
-  続けて hook の信頼（`Hooks need review`）。`harness workers add --agent codex` と、Organizer が打つ `restart --worker <番号> --new`
-  （`--closed` を含む）は、起動の後にペインの画面を最大 45 秒読み、どちらかの画面で止まったことをペイン id と画面の名前つきで出力に出す
-  （最初のプロンプトが走ったときは、通ったと出す。終了コードは変えない）。ハーネスは画面に答えず、信頼も書かない。ハーネスが作った Worker の clone
-  では、Organizer が、ユーザの承認を得てから画面に答える。手順は Organizer の役割文の「Codex の信頼の画面」。理由と測った条件は
-  agents-harness の docs/decisions/restart.md の「新しく始める Codex が信頼の画面で止まったことを workers add と restart が出力に出す」。
+- Codex のフックは、clone ごとにユーザが信頼するまで動かない。信頼はユーザの Codex の設定に書かれ、ハーネスは書かない。
+- フックを追加するバージョン（`message-stop`）にバージョンアップすると、Codex は「Hooks need review」と信頼し直しを求める。信頼し直すまで、Codex の送り箱は届かず、保留の通知も届かない。届くのは、idle の宛先への `send` が入力する通知だけである。
+- 信頼されていない clone で新しい会話を始める Codex は、最初のプロンプトの前に 2 つの画面で止まる。フォルダの信頼（`Trust this folder?`）と、フックの信頼（`Hooks need review`）である。
+- `harness workers add --agent codex` と `open`、Organizer が実行する `restart --worker <番号>` の `--new` とペインを再起動する `--closed` は、起動の後にペインの画面を最大 45 秒読み、どちらかの画面で止まったことをペイン id と画面の名前と一緒に出力に出す。最初のプロンプトが実行されたときは、通ったと出す。終了コードは変えない。
+- ハーネスは画面に答えず、信頼も書かない。ハーネスが作った Worker の clone では、Organizer が、ユーザの承認を得てから画面に答える。手順は Organizer の役割プロンプトの「Codex の信頼の画面」にある。
+- 理由と測った条件は agents-harness の docs/decisions/restart.md の「新しく始める Codex が信頼の画面で止まったことを workers add と restart が出力に出す」にある。
 
 ## Codex の再起動
 
-- `harness restart` も Codex のペインで動く。親を辿って最初に在る claude か codex を、そのペインのエージェントとする。
-  - 共有の daemon も「codex」を名乗るので、見つけた codex がこのペインのシェルの子孫でなければ止める。
-  - フラグは codex の argv から使い回し、役割文（`-c developer_instructions=…`）・resume の選び方・位置引数を外す。
-    起動の行は配置と同じ形で、続けるときは後ろに `resume <会話の id>` を付ける。再起動したことの記録も同じく書く。
-  - Codex の sandbox の中からは動かせない。restart は sandbox の中から打たれたら、
-    sandbox の外で打つ（承認を求めて外で走らせる）よう理由を出して止める。
-  - Codex には SessionStart の知らせが無いので、再起動したかは `restart --status` で確認する。
+- `harness restart` は Codex のペインでも動く。親を辿って最初に見つかる claude か codex を、そのペインのエージェントとする。
+- 共有の daemon も「codex」の名前を持つので、見つけた codex がこのペインのシェルの子孫でなければ止まる。
+- フラグは codex の argv から使い回し、役割プロンプト（`-c developer_instructions=…`）、resume の指定、位置引数を外す。起動の行は配置と同じ形で、会話を続けるときは後ろに `resume <会話の id>` を付ける。再起動の記録も同じように書く。
+- Codex の sandbox の中からは実行できない。sandbox の中で実行すると、理由を出して止まる。sandbox の外で実行する（承認を求めて外で実行する）。
+- Codex には SessionStart の知らせが無いので、再起動されたかは `restart --status` で確認する。

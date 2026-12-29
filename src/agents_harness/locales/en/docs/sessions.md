@@ -419,43 +419,43 @@ The working directories (`tmp/claude-<8 characters>-*/`) of a Worker's clone who
 
 # Upgrading at the start of a session
 
-- In the PR flow (the default of the setting `[tasks] flow`), no clone upgrades automatically at the start of a session. It only reports that a new Release exists and
-  creates no commit. The Organizer checks after accepting a task, runs `sync --to <tag>` on a branch, opens a pull request and merges it itself (the steps are in the Organizer's role text).
-  A Worker clone receives it with the `git pull --ff-only` at the start of its next task. A Worker does not type `sync --to`. The reason is in "PR の形ではセッションの開始時に自動ではバージョンアップせず、Organizer が PR で取り込む"
-  (in the PR flow, no automatic upgrade at session start) in docs/decisions/sync.md of agents-harness.
-- In the push flow, the version of the harness is raised automatically to the latest Release at the start of a Claude session. The hook at the start of the session in each clone (`session-start-tools`) runs
-  `sync --to <latest>` if the files that the harness touches have no uncommitted changes, and commits only the
-  changed files (it does not push). The session that raised the version restarts itself with
-  `src/agents_harness/bin/bootstrap restart --resume` as the notice says, and the Organizer confirms that all Workers have come back (→
-  [Confirming a restart](#confirming-a-restart)). The reason for typing the restart after a version upgrade in the bootstrap form is in [Restarting after an upgrade](#restarting-after-an-upgrade). The design is "最新への自動のバージョンアップ" (automatic upgrade to the
-  latest) in "バージョンアップ" (upgrading) in docs/distribution.md of agents-harness.
-  - The commit goes through the checks before a commit, so in a repository with long checks, the start of the first
-    session after a new Release waits for that long. When it cannot commit, the upgrade is put back with its staging, and the full reason is left in
-    agents-harness-auto-update.log in the git-dir. The same version is not tried at the start of the next session; it is only reported.
-    A new Release is tried again. To upgrade by hand, first make the checks before the commit pass, and then run `harness sync --to <tag>`.
-    When it cannot be put back (for example a `.git/index.lock` exists), the files are left staged, and at the start of the next session,
-    if those files are still uncommitted, it reports it.
-  - When the launcher starts all panes at the same time, each clone creates an upgrade commit with the same
-    contents separately, and `git merge --ff-only` and `git pull --ff-only` stop because the histories have diverged. main is taken in with rebase
-    (git drops one's own commit that duplicates a commit with the same contents already merged into main).
+The PR flow (the default of `[tasks] flow`):
+
+- No clone upgrades automatically at the start of a session. It only reports that a new Release exists and creates no commit.
+- The Organizer checks after accepting a task, runs `sync --to <tag>` on a branch, opens a pull request and merges it itself (the steps are in the Organizer's role prompt).
+- A Worker clone receives it with the `git pull --ff-only` at the start of its next task. A Worker does not run `sync --to`.
+- The reason is in "PR の形ではセッションの開始時に自動ではバージョンアップせず、Organizer が PR で取り込む" (in the PR flow, no automatic upgrade at session start) in docs/decisions/sync.md of agents-harness.
+
+The push flow:
+
+- At the start of a Claude session, the version of the harness is upgraded automatically to the latest Release.
+- The hook at the start of the session in each clone (`session-start-tools`) runs `sync --to <latest>` if the files that the harness rewrites have no uncommitted changes, and commits only the changed files (it does not push).
+- The session that upgraded restarts itself with `src/agents_harness/bin/bootstrap restart --resume` as the notice says, and the Organizer confirms the restart of all Workers (→ [Confirming a restart](#confirming-a-restart); the reason for running it in this form is in [Restarting after an upgrade](#restarting-after-an-upgrade)).
+- The design is in "最新への自動のバージョンアップ" (automatic upgrade to the latest) in "バージョンアップ" (upgrading) in docs/distribution.md of agents-harness.
+
+When it cannot commit:
+
+- The commit goes through the checks before a commit, so in a repository whose checks take long, the start of the first session after a new Release waits for that long.
+- If it cannot commit, the upgrade is put back, including its staging, and the full reason is left in agents-harness-auto-update.log in the git-dir.
+- The same version is not tried at the next session; it is only reported. A new Release is tried again.
+- To upgrade by hand, first bring the repository into a state where the checks before a commit pass, then run `harness sync --to <tag>`.
+- When it cannot be put back (for example, `.git/index.lock` exists), the files are left staged. At the start of the next session, if those files are still uncommitted, it reports it.
+
+When `harness start` starts all panes at the same time, each clone creates a separate upgrade commit with the same contents, and because the histories diverge, `git merge --ff-only` and `git pull --ff-only` fail. In that case rebase onto main. git drops your own commit that duplicates a commit with the same contents already in main.
 
 # Subcommands that run without a confirmation
 
-- For `harness workers`, one rule for the whole subcommand (`harness workers:*`) reaches `permissions.allow` of `.claude/settings.json`. The reason is in "Worker の数は設定の最小と最大の範囲で harness workers が足し引きする" of docs/decisions/restart.md of agents-harness.
-- The auto mode classifier of Claude Code may stop a session from operating itself through tmux, or stop
-  `install` and `sync --to`. The rules that let the subcommands
-  of agents-harness, including restart, pass are delivered by the wiring of sync into `permissions.allow` of
-  `.claude/settings.json` (rules once delivered cannot be withdrawn in later versions; only the rules with the names before the rename are withdrawn by name by sync). The authoritative list of the subcommands included is
-  the wiring (`src/agents_harness/wiring/claude-settings.json`).
-  Subcommands that run commands or code named by the repository's settings (check and guard-cases) are not
-  included, because an agent could write arbitrary commands into the settings and run them without
-  confirmation. Permissions for git operations are not included either.
-  - The rules are prefix matches on the command string, so run it in the form `harness restart --resume`, or
-    by calling the bootstrap by its path (the latter after a version upgrade; see above). When calling the bootstrap by its path, use the form relative to the root of the repository
-    (`.agents/harness/bin/bootstrap restart --resume`). A form with an absolute path does not match. The rules
-    of the harness repository are the same list with the bootstrap path set to the location in this
-    repository.
-  - Rules added by hand remain as they are (sync merges them as a union).
+The auto mode classifier of Claude Code may stop a session from operating itself through tmux, or stop `install` and `sync --to`.
+
+- The rules that allow the subcommands of agents-harness, including restart, are added by sync to `permissions.allow` of `.claude/settings.json`.
+- A rule once added cannot be removed in a later version. Only the rules with the names from before the rename are removed, by sync, which names them.
+- The list of the allowed subcommands is defined in `src/agents_harness/wiring/claude-settings.json` of agents-harness.
+- The rule for `harness workers` is one for the whole subcommand (`harness workers:*`). The reason is in docs/decisions/restart.md of agents-harness, "Worker の数は設定の最小と最大の範囲で harness workers が足し引きする".
+- Subcommands that run commands or code specified by the repository's settings (check and guard-cases) are not in the list, because an agent could write an arbitrary command into the settings and run it without confirmation. Permissions for git operations are not included either.
+- The rules are prefix matches on the command string, so run a command as `harness restart --resume`, or in the form that specifies the bootstrap by its path. After a version upgrade, use the latter.
+  - Specify the bootstrap by the path relative to the root of the repository (`.agents/harness/bin/bootstrap restart --resume`). A form with an absolute path does not match the rules.
+  - The rules of the harness repository are the same list with the path of the bootstrap set to the directory in this repository.
+- Rules that were added by hand remain (sync merges them as a union).
 
 # Codex panes
 
@@ -463,51 +463,42 @@ Codex panes can also be started. Of the measurements of Codex below, those that 
 
 ## Starting Codex
 
-- Only Worker panes are started. The Organizer runs assignments and verification with `ListAgents` and
-  SendMessage, but Codex has neither and does not appear in the list of `ListAgents` (the session name hook does
-  not run either). Neither instructions nor reports reach a Codex Worker through SendMessage, so the user passes
-  them in the pane, or they are exchanged through Issue comments.
-  This is not stopped in code; the side that writes the layout observes it.
-- The line in the layout is
-  `codex update && AGENT_ROLE=worker codex ${AGENT_CODEX_WORKER_FLAGS} -c developer_instructions="$(cat <role prompt>)"`.
-  - `codex update` is placed first. Without network access it is expected to fail, and because of `&&`, codex would not
-    start (not measured).
-  - `AGENT_ROLE` is placed before the second codex. A prefix assignment in the shell applies to only one command.
-  - The role prompt is passed with `-c developer_instructions`. It is the settings key that corresponds to
-    `--append-system-prompt` of claude.
-- The arguments added for Codex are `codex_organizer_flags` and `codex_worker_flags` in `[launch]`. The flag system
-  differs from claude's, so they are not mixed. The default is empty, and the model and the sandbox are left to the
-  user's Codex settings.
-- A start line for a new Codex that the harness builds (`harness workers add --agent codex`, `restart --new`, `--closed`, and a new start from the dashboard) passes a
-  first prompt as the last positional argument (its content: do not use any tool, do nothing, and wait for the next instruction).
-  Codex makes no rollout until its first turn and is not listed in `harness sessions` until then, so `harness message send`
-  stops with "no live interactive session matches". Running the first turn makes the rollout, and after the turn the session is
-  listed as idle. The time from start to being listed is the length of the first turn (one model call) plus the time until the
-  user or the Organizer answers the trust screens. If `message send` stops before the session is listed, wait a little and send
-  again. A line that continues (`resume <conversation id>`) passes no prompt because the rollout exists. Claude's lines do not
-  change. A Codex pane written in the layout (the legacy form above) is not a line the harness builds, so it passes no prompt, and the Workers
-  that `harness start` opens for `min_workers` are Claude only. The reason is in docs/decisions/restart.md of agents-harness, "新しく始める Codex には最初のプロンプトを渡す".
+Start only Worker panes.
+
+- The Organizer's role prompt finds the Workers with `ListAgents` and reads their start time there after an upgrade or a restart. Codex does not have `ListAgents`.
+- A Codex Worker does not appear in the list of `ListAgents` (the session name hook does not run either), so instructions and reports are sent with `harness message` (→ [Working with multiple agents / Messages with Codex](./multi-agent.md#messages-with-codex)).
+- The code does not stop a Codex Organizer, so whoever writes the layout observes the rule. If a layout has a Codex Organizer, `codex_organizer_flags` holds its arguments.
+
+The line to write in the layout is `codex update && AGENT_ROLE=worker codex ${AGENT_CODEX_WORKER_FLAGS} -c developer_instructions="$(cat <role prompt>)"`.
+
+- `codex update` is run first. Without network access it fails, and since the two are joined with `&&`, codex is expected not to start (not measured).
+- `AGENT_ROLE` is placed before the second codex. A prefix assignment of the shell applies to only one command.
+- The role prompt is passed with `-c developer_instructions`. It is the settings key that corresponds to `--append-system-prompt` of claude.
+- The arguments added for Codex are `codex_organizer_flags` and `codex_worker_flags` in `[launch]`, written separately from the claude flags. The default is empty, and the model and the sandbox follow the user's Codex settings.
+
+The first prompt of Codex:
+
+- A launch line for a new conversation that the harness builds (`harness workers add --agent codex`, `restart --new`, `--closed`, and a new start from the dashboard) passes a first prompt as the last positional argument. Its content is: use no tool, do nothing, and wait for the next instruction.
+- Codex makes no rollout until its first turn and is not listed in `harness sessions`, so `harness message send` stops, saying that no live interactive session matches the target.
+- Running the first turn makes the rollout, and after the turn the session is listed as idle. Being listed takes the time of the first turn (one model call) plus the time until the user or the Organizer answers the trust screens. If `message send` stops before the session is listed, wait a little and run it again.
+- A line that continues a conversation (`resume <conversation id>`) passes no prompt because the rollout exists.
+- A Codex pane line written in the layout is not a line that the harness builds, so it passes no prompt.
+- The Workers that `harness start` opens for `min_workers` are Claude only.
+- The reason is in docs/decisions/restart.md of agents-harness, "新しく始める Codex には最初のプロンプトを渡す".
 
 ## The trust screens of Codex
 
-- Codex hooks do not run until the user grants trust for each clone (trust is written in the user's Codex
-  settings, and the harness does not write it). When the version is raised to one that adds a hook (`message-stop`), Codex asks to trust again with "Hooks need review". Until the user trusts again, the Codex outbox is not delivered and the notices of held messages do not arrive (only the notice that a `send` to an idle target types arrives).
-- A Codex that starts as a new session in a clone that has not been trusted stops at two screens before the first prompt: the folder trust (`Trust this folder?`),
-  and then the hook trust (`Hooks need review`). After starting, `harness workers add --agent codex` and the `restart --worker <number> --new` that an Organizer runs
-  (including `--closed`) read the pane's screen for up to 45 seconds, and print which screen it stopped at, with the pane id and the screen's name
-  (when the first prompt ran, they print that it passed; the exit code does not change). The harness does not answer the screens and does not write the trust. For a Worker clone
-  that the harness made, the Organizer answers the screens after it has the user's approval. The procedure is "Codex trust screens" in the Organizer's role prompt.
-  The reason and the measured conditions are in docs/decisions/restart.md of agents-harness, "A new Codex that stopped at a trust screen is reported in the output of workers add and restart".
+- A Codex hook does not run until the user trusts it for each clone. The trust is written in the user's Codex settings, and the harness does not write it.
+- When you upgrade to a version that adds a hook (`message-stop`), Codex asks to trust again with "Hooks need review". Until it is trusted again, the Codex outbox is not delivered and the notices of held messages do not arrive. Only the notice that a `send` to an idle target types arrives.
+- A Codex that starts a new conversation in a clone that is not trusted stops at two screens before the first prompt: the folder trust (`Trust this folder?`) and the hook trust (`Hooks need review`).
+- `harness workers add --agent codex` and `open`, and the `restart --worker <number>` that an Organizer runs with `--new` or with a `--closed` that restarts the pane, read the pane's screen for up to 45 seconds after starting, and print which screen it stopped at, with the pane id and the name of the screen. When the first prompt ran, they print that it passed. The exit code does not change.
+- The harness does not answer the screens and does not write the trust. For a Worker clone that the harness made, the Organizer answers the screens after it has the user's approval. The procedure is in "Codex trust screens" of the Organizer's role prompt.
+- The reason and the measured conditions are in docs/decisions/restart.md of agents-harness, "新しく始める Codex が信頼の画面で止まったことを workers add と restart が出力に出す".
 
 ## Restarting Codex
 
-- `harness restart` also works in Codex panes. The first claude or codex found by following the parents is taken
-  as the agent of that pane.
-  - The shared daemon also calls itself "codex", so if the codex found is not a descendant of this pane's shell, it
-    stops.
-  - The flags are reused from the argv of codex, with the role prompt (`-c developer_instructions=…`), the choice
-    of resume, and positional arguments removed. The start line has the same form as in the layout, with
-    `resume <conversation id>` appended when continuing. The record of the restart is written in the same way.
-  - It cannot be run from inside the Codex sandbox. When restart is run from inside the sandbox, it stops with the reason, saying to run it
-    outside the sandbox (to ask for approval and run it outside).
-  - Codex has no SessionStart notice, so whether it came back is confirmed with `restart --status`.
+- `harness restart` also works in a Codex pane. The first claude or codex found by following the parents is taken as the agent of that pane.
+- The shared daemon also has the name "codex", so it stops if the codex found is not a descendant of this pane's shell.
+- The flags are reused from the argv of codex, with the role prompt (`-c developer_instructions=…`), the resume selector and positional arguments removed. The launch line has the same form as in the layout, with `resume <conversation id>` appended when the conversation is continued. The record of the restart is written in the same way.
+- It cannot be run from inside the Codex sandbox. Run from inside the sandbox, it stops with the reason. Run it outside the sandbox (ask for approval and run it outside).
+- Codex has no SessionStart notice, so confirm whether it was restarted with `restart --status`.
