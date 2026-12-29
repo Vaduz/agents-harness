@@ -363,42 +363,44 @@ The settings keys are in
 
 A check blocks a commit only when, on failure, what to fix is uniquely determined.
 
-Some checks do not block. For a tool that is expected to report items that may be ignored, failing on the count
-makes the list itself stop being read. The second output of the periodic review (`harness claims`), the
-countable claims, is such a case; it cannot be matched by machine, so it does not fail on the count. doctor also
-looks only at whether the tool works and does not fail on the number of findings
+A tool that is expected to report items that may be ignored does not block a commit, because failing on the count makes
+the list stop being read. The output of the periodic review (`harness claims`) is treated as follows.
+
+- The first output (leftover identifiers) has a limited amount of noise and every case has a reason, so it fails when
+  something not in the declarations with reasons appears.
+- The second output (countable claims) cannot be compared by machine, so it does not fail on the count.
+
+doctor also confirms only that the tool works and does not `fail` on the number of findings
 (→ [the periodic review of documents](./documentation.md#only-identifiers-block-a-commit-in-the-periodic-review)).
-The first output (leftover identifiers) has finite noise, and every case has a reason, so it fails when something
-not in the declarations with reasons appears.
 
 # When to read the lists that do not block
 
-No machine reads the second output of the periodic review (`harness claims`). When placing a tool that only produces a list, deciding who reads it and when is part of the design.
+No machine reads the second output of the periodic review (`harness claims`). When placing a tool that only produces a
+list, decide who reads it and when.
 
-It is read before an Issue is completed, both in the harness repository and in a derived repository. Under "the
-periodic review of documents" in the completion summary, write the following.
+It is read before an Issue is completed, both in the harness repository and in a derived repository. Under "the periodic
+review of documents" in the completion summary, write the following.
 
-- You touched no `.md` file: write that you touched no documents.
-- You touched `.md` files: run `harness claims`, read the lines you touched in the second output (countable claims),
-  and write what you fixed, and what may stay as it is with the reason.
-  When `harness claims` says that `[docs] count_units` is empty (the default), it shows no list, so write that the
-  list was not shown because `count_units` is empty.
+- You changed no `.md` file: write that you changed no documents.
+- You changed `.md` files: run `harness claims`, read the lines you changed in the second output (countable claims), and
+  write what you fixed, and what may stay as it is with the reason. When `harness claims` says that `[docs] count_units`
+  is empty (the default), it shows no list, so write that the list was not shown because `count_units` is empty.
 
-It is not left as "read it when you notice": whether it was read cannot be confirmed afterwards. If it appears in the completion report, the fact that it was
-read remains on record.
+It is not left as "read it when you notice", because whether it was read cannot be confirmed afterwards. If it appears in
+the completion report, the fact that it was read remains on record.
 
 # Table tests hold failing and passing examples
 
-After touching a decision, always run the decision tables. The decision tables check not only failing examples
-but also that legitimate forms pass. Work stopped by a false positive costs more than a form that is let
-through.
+After changing a decision, always run the table tests. The table tests check not only failing examples but also that
+legitimate forms pass. Work stopped by a false positive costs more than a form that is let through.
 
-A failing example takes a form that only that rule hits. If one example fails in 2 ways, it becomes unclear
-which one is being checked.
+A failing example takes a form that only that rule hits. If one example fails for 2 reasons, it becomes unclear which one
+is being checked.
 
-Whether a decision table itself works is confirmed by breaking something on purpose and seeing it fail. Ending
-with exit 0 is not evidence that something is being checked. The exit code does not tell how much was checked,
-so check the number of targets as well. Some tools pass even with 0 targets, and they also pass when the target
-specification is too narrow and covers only part.
-The same applies when adding a tool: specify the targets explicitly, then break something to confirm (→
-[Language guard and tools / Targeting directories that start with a dot](./languages.md#targeting-directories-that-start-with-a-dot)).
+That a table test works is confirmed by breaking the target on purpose and seeing it fail.
+
+- Exit code 0 is not evidence that something is being checked. The exit code does not tell how much was examined, so
+  confirm the number of targets too.
+- Some tools pass with 0 targets, and some pass when the target specification is narrow and examines only part.
+- When adding a tool as well, specify the targets explicitly, then break something to confirm (→
+  [Language guard and tools / Targeting directories that start with a dot](./languages.md#targeting-directories-that-start-with-a-dot)).

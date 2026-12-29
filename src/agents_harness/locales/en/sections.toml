@@ -388,22 +388,22 @@ en_hash = "40217da90dd0"
 file = "src/agents_harness/docs/checks.md"
 ja = "commit-を止める条件"
 en = "when-a-check-blocks-a-commit"
-ja_hash = "0172139a06ac"
-en_hash = "06d970db39ef"
+ja_hash = "16f5cffe5c56"
+en_hash = "a10c9cb08fdf"
 
 [[section]]
 file = "src/agents_harness/docs/checks.md"
 ja = "commit-を止めない一覧を読む時点"
 en = "when-to-read-the-lists-that-do-not-block"
-ja_hash = "01b81b843f71"
-en_hash = "06df18429744"
+ja_hash = "e003e6ccba98"
+en_hash = "39e435263028"
 
 [[section]]
 file = "src/agents_harness/docs/checks.md"
 ja = "テーブルテストは失敗する例と通る例を持つ"
 en = "table-tests-hold-failing-and-passing-examples"
-ja_hash = "e1f25ad22a0b"
-en_hash = "9b8da455a4ff"
+ja_hash = "f2f881a90c57"
+en_hash = "a245a842316a"
 
 [[section]]
 file = "src/agents_harness/docs/multi-agent.md"
