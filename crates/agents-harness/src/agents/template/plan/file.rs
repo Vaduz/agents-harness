@@ -470,6 +470,7 @@ mod tests {
     /// first one. `git merge-file` cannot merge the comment with the written lines next to it.
     const S1: &[u8] = b"# [a]\n# one\n# k = 1\n";
     const S2: &[u8] = b"# [a]\n# two\n# k = 1\n";
+    const S3: &[u8] = b"# [a]\n# three\n# k = 1\n";
     const WRITTEN: &[u8] = b"[a]\n# one\nk = 2\n";
     const MERGED: &[u8] = b"[a]\n# two\nk = 2\n";
 
@@ -496,6 +497,43 @@ mod tests {
         );
         let plan = run(&tree, &changed, None, &Options::default());
         assert!(matches!(action(&plan, rels[0]), Action::Conflict(..)));
+    }
+
+    #[test]
+    fn a_merged_file_merges_again_where_the_recorded_version_can_be_read() {
+        let rel = config::load::CONFIG_REL;
+        let second = source(&[(rel, &[S2, S1])], &[("config", &[rel], None)]);
+        let third = source(&[(rel, &[S3, S2, S1])], &[("config", &[rel], None)]);
+        let merged_once = |format: &str| {
+            let tree = Tree::new(format);
+            tree.commit(&[(rel, S1)]);
+            write(&tree.root, rel, WRITTEN);
+            let plan = run(&tree, &second, None, &Options::default());
+            apply(&tree.root, &second, &plan).unwrap();
+            tree.commit(&[]);
+            let written = read_record(&tree.root).unwrap().unwrap();
+            (tree, written)
+        };
+        // Passing example: the apply that merged wrote the content of the recorded version to the object store, so the
+        // second change of the same comment merges.
+        let (tree, written) = merged_once("sha1");
+        assert_eq!(git(&tree.root, &["cat-file", "blob", &blob_of(S2)]), S2);
+        let plan = run(&tree, &third, Some(&written), &Options::default());
+        assert_eq!(*action(&plan, rel), Action::Merge(b"[a]\n# three\nk = 2\n".to_vec()));
+        // Failing example: in a clone without that object (another clone, or after `git gc`), the base is the version
+        // before, the comment changed twice, and the file is a conflict that writes nothing.
+        let other = Tree::new("sha1");
+        other.commit(&[(rel, S1)]);
+        other.commit(&[(rel, MERGED)]);
+        let plan = run(&other, &third, Some(&written), &Options::default());
+        assert!(matches!(action(&plan, rel), Action::Conflict(..)));
+        apply(&other.root, &third, &plan).unwrap();
+        assert_eq!(fs::read(other.root.join(rel)).unwrap(), MERGED);
+        // In a SHA-256 clone, the object is not written: it could not be found by the name in the record.
+        let (tree, _) = merged_once("sha256");
+        let objects = git(&tree.root, &["cat-file", "--batch-all-objects", "--batch"]);
+        let holds = |text: &[u8]| objects.windows(text.len()).any(|found| found == text);
+        assert!(holds(MERGED) && !holds(S2));
     }
 
     #[test]

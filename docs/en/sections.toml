@@ -468,8 +468,8 @@ en_hash = "80bd6f1ef314"
 file = "docs/upgrade.md"
 ja = "seed-の更新を受け取る"
 en = "receiving-seed-updates"
-ja_hash = "53eb0ccccd55"
-en_hash = "8e5708d7932e"
+ja_hash = "0b7c3ffedee5"
+en_hash = "e77e79bd7b99"
 
 [[section]]
 file = "docs/upgrade.md"
