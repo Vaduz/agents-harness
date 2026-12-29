@@ -104,95 +104,88 @@ This prefix applies only to the names on the Remote Control side and not to the 
 
 # The tmux layout
 
-- The tmux layout is `.agents/harness/tmuxp.yaml`. It belongs to the harness and becomes the new contents at every upgrade
-  (→ [What the harness owns and what the derived repository owns](./layout.md#what-the-harness-owns-and-what-the-derived-repository-owns)).
-  Do not edit it. The harness repository reads the layout inside the package directly. Directory names are not written there; the launcher passes
-  them through environment variables. It writes only the Organizer window and the dashboard window; the launcher builds the layout with
-  `tmuxp load -d`, opens as many Workers as `min_workers` with the same part as `harness workers add`, and then attaches (when typed with `-d`,
-  it does not attach). If a session with the same name already exists, it adds nothing and hands over to tmuxp as before.
+- The tmux layout is `.agents/harness/tmuxp.yaml`. It is a file that the harness manages and gets new contents at every upgrade (→ [What the harness owns and what the derived repository owns](./layout.md#what-the-harness-owns-and-what-the-derived-repository-owns)). Do not edit it.
+- The harness repository reads the layout inside the package directly.
+- Directory names are not written in the layout. `harness start` passes them through environment variables.
+- Only the Organizer window and the dashboard window are written in the layout. `harness start` builds the layout with `tmuxp load -d`, opens as many Workers as `min_workers` with the same processing as `harness workers add`, and then attaches. When run with `-d`, it does not attach.
+- If a session with the same name already exists, no Worker is added and it hands over to tmuxp. With `--web`, the `web` window is added if it is missing.
 
 ## Your own layout
 
-- A repository that wants its own layout places `.config/tmuxp.yaml`. If it exists, the launcher reads only that one and does not read the
-  harness's layout (`--check` prints the path of the layout it reads). Adding a window or removing the dashboard is done in this own layout.
-  Changes to the harness's layout do not reach an own layout, so the repository follows them. A copy that an earlier version placed as a seed
-  is deleted by sync if it was not edited (an edited copy is kept; delete it to switch to the harness's layout).
-- The old form that writes Worker panes in an own layout (panes with `start_directory: ${AGENT_REPO_ROOT}2`) still works. Then the launcher prepares only the clones with the numbers the layout names, opens the written panes as
-  they are, does not apply `min_workers`, and prints a one-line notice. Once the Worker window is removed from the layout, it starts
-  with `min_workers` Workers. A Worker pane written in the layout is counted as a Worker by the number of the clone it works in when an
-  agent runs in it and the agent's cwd is a clone `<name><number>`, so `harness workers` continues from it when adding and removing.
+- A repository that manages its own layout places `.config/tmuxp.yaml`. If this file exists, `harness start` reads only this one and does not read the harness's layout (`--check` prints the path of the layout it reads).
+- Adding a window and removing the dashboard are done in this own layout.
+- Changes to the harness's layout are not reflected in an own layout, so the repository follows them.
+- A copy that an earlier version placed as a seed is deleted by sync if it was not edited. An edited copy is kept. Delete it to switch to the harness's layout.
+- The old form that writes Worker panes in an own layout (panes with `start_directory: ${AGENT_REPO_ROOT}2`) still works.
+  - `harness start` prepares only the clones with the numbers the layout specifies and opens the written panes as they are. It does not apply `min_workers` and prints a one-line notice.
+  - Once the Worker window is removed from the layout, it starts with `min_workers` Workers.
+  - A Worker pane written in the layout counts as the Worker of that number when an agent runs in it and its cwd is a clone `<name><number>`. `harness workers` adds and removes from there.
 
-Do not write relative paths in the layout. Measured with tmuxp 1.74.0 (libtmux 0.61.0, tmux 3.4), a relative pane
-location is resolved from the window location, and if the window has none, loading fails entirely. Environment
+Do not write relative paths in the layout. Measured with tmuxp 1.74.0 (libtmux 0.61.0, tmux 3.4), a relative start_directory of a pane
+is resolved from the start_directory of the window, and if the window has none, loading fails. Environment
 variables are expanded in any of session, window, and pane, and do not depend on where the command was run (→
 [Writing documents / Attach the measurement conditions to the behavior of external tools](./documentation.md#attach-the-measurement-conditions-to-the-behavior-of-external-tools)).
 
 ## The dashboard window
 
-- The dashboard window (`watch`) runs not an agent but the dashboard (`harness watch`). It shows the agent sessions,
-  quota, CLI versions, status pages and ssh-agent of this machine on one screen. Its directory is inherited from the
-  session's (the Organizer's clone), and no arguments are written in the layout (the settings of each section are
-  `[watch]`). It starts no agent, so `AGENT_ROLE` is not attached and no role prompt is passed. If you do not use
-  it, delete this window from the layout.
-- The clone group (pull and dev servers) is off by default, and in an agent's clone it is refused even if the
-  settings turn it on. In a clone where only an Organizer is running, writing `[watch] pull_allow_roles = ["organizer"]`
-  allows the pull (a session whose role cannot be read still refuses it, whatever is written).
+- The `watch` window runs not an agent but the dashboard (`harness watch`). It shows the agent sessions, quota, CLI versions, status pages and ssh-agent of this machine on one screen.
+- Its directory is the directory of the session (the Organizer's clone), and no arguments are written in the layout. The settings of each section of the screen are in `[watch]`.
+- It starts no agent, so `AGENT_ROLE` is not attached and no role prompt is passed.
+- To do without the dashboard, delete this window from [your own layout](#your-own-layout).
+- The clone group (pull and dev servers) is off by default.
+- In a clone where an agent is running, the clone group is refused even if the settings turn it on.
+- In a clone where only an Organizer is running, writing `[watch] pull_allow_roles = ["organizer"]` allows the pull. If there is a session whose role cannot be read, it is refused whatever is written.
 
 ## Using the session from a browser
 
-- `harness start --web` adds to the repository's tmux session a window `web` that runs ttyd (a tool that opens a terminal in a browser). ttyd attaches to the
-  session, so the whole of tmux, including the Codex panes and the dashboard, can be operated from a browser. When the session already exists, the window is added if it is missing
-  (it is not added if it is there). Closing the window or ending the session ends ttyd.
-  - ttyd listens only on the loopback address `127.0.0.1`, accepts input from the browser, and refuses a WebSocket from another origin. It uses neither credentials nor URL arguments.
-    A client attached from the browser does not decide the size of a window (operating from a phone does not change the display on the PC). The route to open it from another terminal
-    (`tailscale serve`) is not set by the harness. It is a setting of the machine, and the steps are in "Operating the tmux session from a browser" in docs/en/dashboard.md of agents-harness.
-  - The port is `web_port` in `[launch]` (7681 by default). When several repositories use `--web`, change it for each repository. If another process uses the port,
-    the launcher prints the reason and stops, and it does not touch that process.
-  - When `--web` is given, the launcher looks at whether the version of ttyd the harness decided on is installed, and installs it with mise
-    if it is not (no mise setting file is written). If mise is absent, it prints how to install it and stops.
-    Installing it and trying the port happen before tmuxp runs, so a stop there leaves no half-built session.
-  - `--check` prints the window to add, how ttyd would be made available, the state of the port, and the command line, and writes nothing, installs nothing, and starts nothing. A `harness start` without `--web`
-    behaves as before.
+`harness start --web` adds to the session a window `web` that runs ttyd (a tool that opens a terminal in a browser). ttyd attaches to the session, so the whole of tmux, including the Codex panes and the dashboard, can be operated from a browser. The conditions are in `harness start -h`.
+
+- Closing the window or ending the session ends ttyd.
+- ttyd uses neither credentials nor URL arguments. It listens only on `127.0.0.1`.
+- When several repositories use `--web`, change `web_port` in `[launch]` for each repository.
+- If another process uses the port, `harness start` prints the reason and stops, and it does nothing to that process.
+- If ttyd has to be installed with mise and mise is absent, it prints how to install it and stops.
+- Installing ttyd and checking the port happen before tmuxp runs. A stop there leaves no half-built session.
+- The route to open it from another device (`tailscale serve`) is a setting of the machine. The steps are in "Operating the tmux session from a browser" in docs/en/dashboard.md of agents-harness.
 
 # Start flags and models
 
 ## Flags for each role
 
-- The role prompts are `src/agents_harness/prompts/organizer.md` and `src/agents_harness/prompts/worker.md`. Both
-  are owned by the harness and are added to the system prompt of each pane at start. They name only settings keys,
-  so there are no values to rewrite for each repository.
-- The arguments added when starting a pane are `organizer_flags` and `worker_flags` in `[launch]`. Things that
-  change with the role (the model to use and the depth of thinking) go here and are written neither in the layout
-  nor in the launcher. The defaults are defined authoritatively in the code
-  (→ [The code is the authoritative list of keys](./configuration.md#the-code-is-the-authoritative-list-of-keys)).
-  The launcher fills in `${AGENT_REPO_NAME}` in the values.
+- The role prompts are `src/agents_harness/prompts/organizer.md` and `src/agents_harness/prompts/worker.md`. Both are files that the harness manages and are added to the system prompt of each pane at start. They name only settings keys, so there are no values to rewrite for each repository.
+- The arguments added when starting a pane are `organizer_flags` and `worker_flags` in `[launch]`. Things that change with the role, such as the model and the depth of thinking, go here and are not written in the layout.
+- The defaults are defined in the code (→ [The code is the authoritative list of keys](./configuration.md#the-code-is-the-authoritative-list-of-keys)).
+- `harness start` replaces `${AGENT_REPO_NAME}` in the values.
 
 ## The advisor of the Organizer
 
-- When the Organizer's model is Fable (the `--model` of the flags is `fable` or an id that begins with `claude-fable-`), the launcher and
-  `harness restart` append `--settings '{"env":{"CLAUDE_CODE_DISABLE_ADVISOR_TOOL":"1"}}'` to the end of the Organizer's claude flags,
-  and that pane does not use the advisor (the only advisor a Fable main accepts is Fable, and when `advisorModel` in the user's settings points
-  at Fable the two become a pair). Nothing is appended to a Worker's flags. Nothing is appended when the flags carry
-  a `--settings` of their own (a second `--settings` replaces the first), so write the same value in the `env` of that one.
-  It takes effect from the next `harness start` and restart.
+- When the Organizer's model is Fable (the `--model` of the flags is `fable` or an id that begins with `claude-fable-`), `harness start` and `harness restart` append `--settings '{"env":{"CLAUDE_CODE_DISABLE_ADVISOR_TOOL":"1"}}'` to the end of the Organizer's claude flags, and that pane does not use the advisor. The only advisor a Fable main accepts is Fable, and when `advisorModel` in the user's settings points at Fable, the result is the combination of a Fable main and a Fable advisor.
+- Nothing is appended to a Worker's flags.
+- Nothing is appended when the flags carry a `--settings` of their own (a second `--settings` replaces the first). Write the same value in the `env` of that one.
+- It applies from the next `harness start` and restart.
 
 ## Model and effort for each Worker
 
-- The model and effort of a Worker can be a different pair (profile) for the odd-numbered Workers and the even-numbered Workers. They are `worker_odd_model`, `worker_odd_effort`,
-  `worker_even_model` and `worker_even_effort` in `[launch]` (empty by default; if not written, `worker_flags` is used as it is). A pair carries a model and an effort only, and no other flag can be added per Worker.
-  A written pair replaces the `--model` and `--effort` of `worker_flags` in `harness start`, `harness workers add`, the rebuilds of `restart` and `--resume` (the automatic restart of `harness watch` included).
-  The profile in the settings is the source of truth, and the values a restart applies are the ones committed in the Organizer's clone at that moment (not the settings the running process loaded when it started; with uncommitted changes `--resume` keeps the argv). A Worker restarting its own pane reuses its argv and does not read the settings. claude Workers only; Codex Workers are out of scope.
+The model and effort of a claude Worker can be a different pair (profile) for the odd-numbered Workers and the even-numbered Workers. Codex Workers are not covered.
+
+- The keys are `worker_odd_model`, `worker_odd_effort`, `worker_even_model` and `worker_even_effort` in `[launch]`. They are empty by default; if not written, `worker_flags` is used as it is.
+- A profile carries a model and an effort only. No other flag can be specified per Worker.
+- A written profile replaces the `--model` and `--effort` of `worker_flags` at the next start or restart by these: `harness start`, `harness workers add` and `open`, a restart of a Worker's pane that the Organizer runs (including `--resume`), and the automatic restart of `harness watch`.
+- When a Worker restarts its own pane, the profile is not applied.
+- The values applied are the ones committed in the Organizer's clone at that moment, not the ones the running process read when it started.
+- With uncommitted changes in the settings, a restart that reuses the flags of the argv keeps the argv.
 
 ## Changing the model of a running Worker
 
-- The Organizer changes the model and effort of a running Worker without rebuilding its pane with `harness workers set --worker <number> [--model <name>] [--effort <level>] [--check]`. Without values it uses the pair of that number in the settings.
-  The chosen values are used for this session only; the user's settings (`~/.claude/settings.json`) are not rewritten.
-  Do not type `/model <name>` or `/effort <level>` into the pane instead: that rewrites the user's settings and changes the default of new sessions.
-  Nothing is sent
-  while the task is being worked or reported, while the input box holds text, or while the session is not idle: the reason is printed and the exit code is 1. When the pane is too small to read the screen, nothing is chosen, the screen is closed, and the size of the pane is named with exit code 1 (the Organizer enlarges the pane with
-  `tmux resize-pane -Z -t <pane>`, types the command again, and restores it with the same command). When the screen cannot be confirmed closed (it stayed open, or whether it is open cannot be read), `restart --closed` also exits with 1. Nothing is typed into that pane until its screen has been looked at and closed. The change is temporary: the next rebuild, `--resume` restart or `--closed`
-  puts the profile of the settings back. When `restart --worker <number> --closed` sends `/clear`, the profile of the settings is applied after `/clear` took effect. `harness workers list` shows which Worker runs on which profile,
-  with the pair of the settings and the values of the last request. The measured conditions and the reasons are in docs/decisions/restart.md of agents-harness, "Worker のモデルと effort は番号が奇数か偶数かで設定のプロファイルを選ぶ".
+The Organizer changes the model and effort of a running Worker with `harness workers set`, without restarting the pane. The arguments, the conditions that stop it and the exit codes are in `harness workers -h`.
+
+- The changed values apply to that session only. The user's settings (`~/.claude/settings.json`) are not rewritten.
+- Do not type `/model <name>` or `/effort <level>` into the pane. That rewrites the user's settings and changes the default of new sessions.
+- When the pane is too small to read the screen, nothing is chosen, the screen is closed, and it prints the size of the pane and exits with 1. The Organizer enlarges the pane with `tmux resize-pane -Z -t <pane>`, runs the same command again, and restores it afterwards with the same `resize-pane`.
+- When the screen cannot be confirmed closed, the exit code is 1. Type nothing into that pane until its screen has been looked at and closed.
+- The changed values go back to the profile of the settings at the next restart of the pane, `--resume` restart or `--closed`. When `--closed` sends `/clear`, the profile of the settings is applied after `/clear`.
+- `harness workers list` shows which profile each Worker runs on, with the pair of the settings next to the values of the last request.
+- The measured conditions and the reasons are in docs/decisions/restart.md of agents-harness, "Worker のモデルと effort は番号が奇数か偶数かで設定のプロファイルを選ぶ".
 
 # The number of Workers
 

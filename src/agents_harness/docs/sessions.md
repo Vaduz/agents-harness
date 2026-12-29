@@ -104,92 +104,86 @@ WSL のディストリビューションの起動直後は、起動時の `/tmp`
 
 # tmux の配置
 
-- tmux の配置は `.agents/harness/tmuxp.yaml`。ハーネスの持ち物で、バージョンアップのたびに新しい中身になる（→
-  [ハーネスの持ち物と派生リポジトリの持ち物](./layout.md#ハーネスの持ち物と派生リポジトリの持ち物)）。編集しない。ハーネスの
-  リポジトリでは package の中の配置を直接読む。ディレクトリ名は書かず、起動係が環境変数で渡す。Organizer と dashboard の
-  window だけを書き、起動係は `tmuxp load -d` で配置を組み、`min_workers` の数の Worker を `harness workers add` と同じ部品で開いてから
-  attach する（`-d` を付けて打ったときは attach しない）。同名のセッションが既に在るときは何も足さず、今までどおり tmuxp に渡す。
+- tmux の配置は `.agents/harness/tmuxp.yaml` である。ハーネスが管理するファイルで、バージョンアップのたびに新しい内容になる（→ [ハーネスの持ち物と派生リポジトリの持ち物](./layout.md#ハーネスの持ち物と派生リポジトリの持ち物)）。編集しない。
+- ハーネスのリポジトリでは、package の中の配置を直接読む。
+- 配置にはディレクトリ名を書かない。`harness start` が環境変数で渡す。
+- 配置に書くのは Organizer と dashboard のウィンドウだけである。`harness start` は `tmuxp load -d` で配置を組み、`min_workers` の数の Worker を `harness workers add` と同じ処理で開いてから attach する。`-d` を付けて実行したときは attach しない。
+- 同名のセッションが既にあれば、Worker を追加せず、tmuxp に渡す。`--web` を付けていて `web` のウィンドウが無ければ追加する。
 
 ## 自前の配置
 
-- 配置を自分で持ちたいリポジトリは、`.config/tmuxp.yaml` を置く。在れば起動係はそちらだけを読み、ハーネスの配置は読まない
-  （`--check` は読む配置のパスを出す）。window を足す・dashboard を外すのは、この自前の配置で行う。ハーネスの配置の変更は
-  自前の配置に届かないので、リポジトリが追う。以前のバージョンが seed として置いた写しは、手を入れていなければ sync が消す
-  （手を入れた写しは残す。ハーネスの配置に替えるなら消す）。
-- 自前の配置に Worker のペインを書く従来の形（`start_directory: ${AGENT_REPO_ROOT}2` のペイン）も
-  動く。そのときは、配置が名指す番号の clone だけを用意して、書かれたペインをそのとおりに開き、`min_workers` は掛けない
-  （1 行の案内を出す）。配置から Worker の window を外すと、`min_workers` の数で起動する。配置に書いた Worker のペインは、
-  エージェントが動いていて、その cwd が `<名前><番号>` の clone なら、その番号で Worker と数えるので、`harness workers` は
-  その続きから足し引きする。
+- 配置を自分で管理するリポジトリは、`.config/tmuxp.yaml` を置く。このファイルがあれば、`harness start` はこちらだけを読み、ハーネスの配置は読まない（`--check` は読む配置のパスを出す）。
+- ウィンドウの追加と dashboard の削除は、この自前の配置で行う。
+- ハーネスの配置の変更は自前の配置に反映されないので、リポジトリが追う。
+- 以前のバージョンが seed として置いたコピーは、編集していなければ sync が削除する。編集したコピーは残す。ハーネスの配置に替えるときは削除する。
+- 自前の配置に Worker のペインを書く従来の形（`start_directory: ${AGENT_REPO_ROOT}2` のペイン）も動く。
+  - `harness start` は、配置が指定する番号の clone だけを用意し、書かれたペインをそのとおりに開く。`min_workers` は適用せず、1 行の案内を出す。
+  - 配置から Worker のウィンドウを削除すると、`min_workers` の数で起動する。
+  - 配置に書いた Worker のペインは、エージェントが動いていて、cwd が `<名前><番号>` の clone なら、その番号の Worker と数える。`harness workers` はその続きから追加と削除をする。
 
-配置に相対パスを書かない。tmuxp 1.74.0（libtmux 0.61.0・tmux 3.4）で測ると、pane の置き場を
-相対で書いた場合は window の置き場から解決し、window にそれが無いと読み込みごと落ちる。環境変数は
-session・window・pane のどこでも展開され、打った場所に依存しない（→
+配置に相対パスを書かない。tmuxp 1.74.0（libtmux 0.61.0・tmux 3.4）で測ると、ペインの start_directory を相対パスで書いた場合はウィンドウの start_directory から解決し、ウィンドウにそれが無ければ読み込みが失敗する。環境変数は session・window・pane のどこでも展開され、実行した場所に依存しない（→
 [文書の書き方 / 外の道具のふるまいは測った条件を添える](./documentation.md#外の道具のふるまいは測った条件を添える)）。
 
 ## dashboard のウィンドウ
 
-- dashboard の window（`watch`）は、エージェントではなく dashboard（`harness watch`）を動かす。このマシンのエージェントの
-  セッション・quota・CLI のバージョン・status ページ・ssh-agent を 1 枚の画面で見る。置き場は session の置き場（Organizer の
-  clone）を継ぎ、引数は配置に書かない（節ごとの設定は `[watch]`）。エージェントを起動しないので、`AGENT_ROLE` は付けず、
-  役割文も渡さない。使わないなら、配置からこの window を消せばよい。
-- clone の群（pull と dev サーバ）は既定で off で、エージェントの clone では、設定で on にしてあっても拒む。居るのが Organizer だけの
-  clone では、`[watch] pull_allow_roles = ["organizer"]` と書くと pull を許せる（役割が読めないセッションが居れば、書いても断る）。
+- `watch` のウィンドウは、エージェントではなく dashboard（`harness watch`）を動かす。このマシンのエージェントのセッション・quota・CLI のバージョン・status ページ・ssh-agent を 1 つの画面に表示する。
+- ディレクトリはセッションのディレクトリ（Organizer の clone）で、引数は配置に書かない。画面のセクションごとの設定は `[watch]` にある。
+- エージェントを起動しないので、`AGENT_ROLE` を付けず、役割プロンプトも渡さない。
+- dashboard を使わないときは、[自前の配置](#自前の配置)からこのウィンドウを削除する。
+- clone グループ（pull と dev サーバ）は既定で無効である。
+- エージェントが動いている clone では、設定で有効にしても clone グループを拒否する。
+- 動いているのが Organizer だけの clone では、`[watch] pull_allow_roles = ["organizer"]` を書くと pull を許可できる。役割を読めないセッションがあれば、書いても拒否する。
 
 ## ブラウザからの操作
 
-- `harness start --web` は、そのリポジトリの tmux のセッションに、ttyd（ブラウザから端末を開く道具）を動かす window `web` を足す。ttyd は
-  そのセッションに attach し、ブラウザから Codex のペインや dashboard も含めて tmux 全体を操作できる。セッションが既に在るときも、window が無ければ足す
-  （在れば足さない）。window を閉じる・セッションを終わらせると、ttyd も終わる。
-  - ttyd は loopback の `127.0.0.1` だけで待ち受け、ブラウザからの入力を許し、別の origin からの WebSocket を拒否する。資格情報も URL の引数も使わない。
-    ブラウザから attach したクライアントは window の大きさに関与しない（スマートフォンから操作しても、PC の側の表示を変えない）。別の端末から開く経路
-    （`tailscale serve`）はハーネスが設定しない。マシン全体の設定で、手順は agents-harness の docs/dashboard.md の「ブラウザから tmux のセッションを操作する」にある。
-  - port は `[launch]` の `web_port`（既定 7681）。複数のリポジトリで `--web` を使うときは、リポジトリごとに変える。port を別のプロセスが使っていれば、
-    理由を出して止まり、そのプロセスには触らない。
-  - `--web` を指定したときに、ハーネスが決めたバージョンの ttyd が入っているかを見て、
-    入っていなければ mise で入れる（mise の設定ファイルは書かない）。mise が無ければ入れ方を出して止まる。
-    入れることと port を試すのは tmuxp を動かす前なので、そこで止まってもできかけのセッションは残らない。
-  - `--check` は、足す window・ttyd の入り方・port の状態・起動の行を出し、何も書かず、何も入れず、何も起動しない。`--web` を付けない `harness start` の
-    ふるまいは変わらない。
+`harness start --web` は、セッションに ttyd（ブラウザからターミナルを開くツール）のウィンドウ `web` を追加する。ttyd はそのセッションに attach するので、ブラウザから Codex のペインや dashboard を含む tmux の全体を操作できる。条件は `harness start -h` を参照。
+
+- ウィンドウを閉じるか、セッションを終了すると、ttyd も終了する。
+- ttyd は資格情報も URL の引数も使わない。待ち受けは `127.0.0.1` だけである。
+- 複数のリポジトリで `--web` を使うときは、`[launch]` の `web_port` をリポジトリごとに変える。
+- ポートを別のプロセスが使っていれば、`harness start` は理由を出して止まり、そのプロセスには何もしない。
+- ttyd を mise でインストールする必要があるのに mise が無ければ、インストールの方法を出して止まる。
+- ttyd のインストールとポートの確認は tmuxp を実行する前に行う。そこで止まっても、途中まで作ったセッションは残らない。
+- 別のデバイスから開く経路（`tailscale serve`）は、マシン全体の設定である。手順は agents-harness の docs/dashboard.md の「ブラウザから tmux のセッションを操作する」にある。
 
 # 起動のフラグとモデル
 
 ## 役割ごとのフラグ
 
-- 役割文は `src/agents_harness/prompts/organizer.md` と `src/agents_harness/prompts/worker.md`。どちらもハーネスの持ち物で、
-  ペインごとに起動時の system prompt へ足して使う。中で名指ししているのは設定のキーだけなので、
-  リポジトリごとに書き換える値は無い。
-- ペインで起動するときに足す引数は `[launch]` の `organizer_flags` と `worker_flags`。役割で変える
-  もの（使うモデルや思考の深さ）はここに置き、配置にも起動係にも書かない。既定値はコードが正本
-  （→ [キーの一覧はコードが正本](./configuration.md#キーの一覧はコードが正本)）。値の中の
-  `${AGENT_REPO_NAME}` は起動係が入れる。
+- 役割プロンプトは `src/agents_harness/prompts/organizer.md` と `src/agents_harness/prompts/worker.md` である。どちらもハーネスが管理するファイルで、ペインごとに起動時の system prompt に追加する。指定しているのは設定のキーだけなので、リポジトリごとに書き換える値は無い。
+- ペインの起動に追加する引数は `[launch]` の `organizer_flags` と `worker_flags` である。モデルや思考の深さのように役割で変えるものはここに書き、配置には書かない。
+- 既定値の定義はコードにある（→ [キーの一覧はコードが正本](./configuration.md#キーの一覧はコードが正本)）。
+- 値の中の `${AGENT_REPO_NAME}` は `harness start` が置き換える。
 
 ## Organizer の advisor
 
-- Organizer のモデルが Fable（フラグの `--model` が `fable` か `claude-fable-` で始まる id）のとき、起動係と
-  `harness restart` は、Organizer の claude のフラグの末尾に `--settings '{"env":{"CLAUDE_CODE_DISABLE_ADVISOR_TOOL":"1"}}'`
-  を足し、そのペインは advisor を使わない（Fable の main が受け付ける advisor は Fable だけで、ユーザの settings の
-  `advisorModel` が Fable を指していると対になるため）。Worker のフラグは足さない。フラグが自分の
-  `--settings` を持つときは足さない（2 つ目の `--settings` は 1 つ目を置き換える）ので、その `env` に同じ値を書く。
-  効くのは次の `harness start` と再起動から。
+- Organizer のモデルが Fable（フラグの `--model` が `fable` か、`claude-fable-` で始まる id）のときは、`harness start` と `harness restart` が、Organizer の claude のフラグの末尾に `--settings '{"env":{"CLAUDE_CODE_DISABLE_ADVISOR_TOOL":"1"}}'` を追加し、そのペインは advisor を使わない。Fable の main が受け付ける advisor は Fable だけで、ユーザの settings の `advisorModel` が Fable を指していると、Fable の main と Fable の advisor の組み合わせになるためである。
+- Worker のフラグには追加しない。
+- フラグが自分の `--settings` を持つときは追加しない（2 つ目の `--settings` は 1 つ目を置き換える）。その `--settings` の `env` に同じ値を書く。
+- 次の `harness start` と再起動から適用される。
 
 ## Worker ごとのモデルと effort
 
-- Worker のモデルと effort は、番号が奇数の Worker と偶数の Worker で別の組（プロファイル）にできる。`[launch]` の `worker_odd_model`・`worker_odd_effort`・
-  `worker_even_model`・`worker_even_effort`（既定は空で、書かなければ `worker_flags` のまま）。組が持つのはモデルと effort だけで、ほかのフラグは Worker ごとに足せない。
-  書いた組は、`harness start`・`harness workers add`・`restart` の建て直しと `--resume`（`harness watch` の自動の再起動を含む）で、`worker_flags` の `--model` と `--effort` を置き換える。
-  設定のプロファイルが正本で、再起動が当てる値は、その時点で Organizer の clone に commit されているもの（動いているプロセスが起動のときに読んだ設定ではない。未 commit の変更があるときは、`--resume` は argv のまま）。Worker が自分のペインを再起動する形は、argv を使い回して設定を読まない。claude の Worker だけで、Codex の Worker は対象の外。
+claude の Worker のモデルと effort は、番号が奇数の Worker と偶数の Worker で別のペア（プロファイル）にできる。Codex の Worker は対象でない。
+
+- キーは `[launch]` の `worker_odd_model`・`worker_odd_effort`・`worker_even_model`・`worker_even_effort`。既定は空で、書かなければ `worker_flags` のままになる。
+- プロファイルが持つのはモデルと effort だけである。ほかのフラグは Worker ごとに指定できない。
+- プロファイルを書くと、次の起動と再起動で、`worker_flags` の `--model` と `--effort` を置き換える: `harness start`、`harness workers add` と `open`、Organizer が実行する Worker のペインの再起動（`--resume` を含む）、`harness watch` の自動の再起動。
+- Worker が自分のペインを再起動するときは、プロファイルを適用しない。
+- 適用する値は、その時点で Organizer の clone に commit されている値である。動いているプロセスが起動のときに読んだ値ではない。
+- 設定に commit していない変更があるとき、argv のフラグを使い回す再起動は argv のままにする。
 
 ## 動いている Worker のモデルを変える
 
-- 動いている Worker のモデルと effort は、Organizer が `harness workers set --worker <番号> [--model <名前>] [--effort <段階>] [--check]` で、ペインを建て直さずに替える。値を省くと、設定のその番号の組を使う。
-  選んだ値はこのセッションだけに使い、ユーザの設定（`~/.claude/settings.json`）は書き換えない。
-  `/model <名前>` と `/effort <段階>` をペインへ打つ形は、ユーザの設定を書き換えて新しいセッションの既定を替えるので使わない。
-  担当が作業中か報告済みのとき・
-  入力欄に文が在るとき・idle でないときは送らず、理由を出して終了コード 1。ペインが小さくて画面を読めないときは、何も選ばずに画面を閉じ、ペインの大きさを言って終了コード 1（Organizer は `tmux resize-pane -Z -t <ペイン>` で
-  広げて打ち直し、同じコマンドで戻す）。画面が閉じたと確認できない（開いたまま・開閉を読めない）ときは、`restart --closed` も終了コード 1。そのペインには、画面を見て閉じるまで何も打たない。この変更は一時のもので、次の建て直し・`--resume` の再起動・`--closed` で、設定のプロファイルに戻る。
-  `restart --worker <番号> --closed` が `/clear` を送る形では、`/clear` が効いた後に、設定のプロファイルを当てる。どの Worker がどのプロファイルで動いているかは `harness workers list` が、
-  設定の組と直近のリクエストの値を並べて出す。測った条件と理由は agents-harness の docs/decisions/restart.md の「Worker のモデルと effort は番号が奇数か偶数かで設定のプロファイルを選ぶ」。
+動いている Worker のモデルと effort は、Organizer が `harness workers set` で、ペインを再起動せずに変える。引数、止まる条件、終了コードは `harness workers -h` を参照。
+
+- 変えた値は、そのセッションだけに適用される。ユーザの設定（`~/.claude/settings.json`）は書き換えない。
+- `/model <名前>` と `/effort <段階>` をペインに入力しない。ユーザの設定を書き換えて、新しいセッションの既定が変わる。
+- ペインが小さくて画面を読めないときは、何も選ばずに画面を閉じ、ペインの大きさを出して終了コード 1 で終わる。Organizer は `tmux resize-pane -Z -t <ペイン>` で広げて同じコマンドをもう一度実行し、終わったら同じ `resize-pane` で戻す。
+- 画面が閉じたと確認できないときは終了コード 1 で終わる。画面を見て閉じるまで、そのペインには何も入力しない。
+- 変えた値は、次のペインの再起動、`--resume` の再起動、`--closed` で、設定のプロファイルに戻る。`--closed` が `/clear` を送るときは、`/clear` の後に設定のプロファイルを適用する。
+- 各 Worker がどのプロファイルで動いているかは、`harness workers list` が、設定のペアと直近のリクエストの値を並べて表示する。
+- 測った条件と理由は agents-harness の docs/decisions/restart.md の「Worker のモデルと effort は番号が奇数か偶数かで設定のプロファイルを選ぶ」にある。
 
 # Worker の数
 

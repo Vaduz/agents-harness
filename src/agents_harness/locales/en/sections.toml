@@ -1753,29 +1753,29 @@ en_hash = "e535eeef08ba"
 file = "src/agents_harness/docs/sessions.md"
 ja = "tmux-の配置"
 en = "the-tmux-layout"
-ja_hash = "707487118948"
-en_hash = "fffa4d19f5aa"
+ja_hash = "32f5f705f48f"
+en_hash = "b15513d417c4"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"
 ja = "自前の配置"
 en = "your-own-layout"
-ja_hash = "624e48b7d218"
-en_hash = "0ef8a1346cf9"
+ja_hash = "f7acabcfb3b2"
+en_hash = "d245145c22b6"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"
 ja = "dashboard-のウィンドウ"
 en = "the-dashboard-window"
-ja_hash = "b1e3fe52e2b0"
-en_hash = "f15859476f72"
+ja_hash = "d5f6ebca4fe8"
+en_hash = "fc057e1697a4"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"
 ja = "ブラウザからの操作"
 en = "using-the-session-from-a-browser"
-ja_hash = "821b34addbce"
-en_hash = "f5bffa119c93"
+ja_hash = "164f823c1e67"
+en_hash = "efdbd1c96298"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"
@@ -1788,29 +1788,29 @@ en_hash = "bf15f79c51ba"
 file = "src/agents_harness/docs/sessions.md"
 ja = "役割ごとのフラグ"
 en = "flags-for-each-role"
-ja_hash = "d7b0b9f30fce"
-en_hash = "6db7349981fd"
+ja_hash = "3922b93ccf47"
+en_hash = "84703741d0da"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"
 ja = "organizer-の-advisor"
 en = "the-advisor-of-the-organizer"
-ja_hash = "f9408efbb609"
-en_hash = "67c2b8b96ee5"
+ja_hash = "b259871edc31"
+en_hash = "c6903879e1b8"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"
 ja = "worker-ごとのモデルと-effort"
 en = "model-and-effort-for-each-worker"
-ja_hash = "fedbbcbf6c15"
-en_hash = "5aaab1f1c980"
+ja_hash = "e0ceb9569d02"
+en_hash = "62ae4091350a"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"
 ja = "動いている-worker-のモデルを変える"
 en = "changing-the-model-of-a-running-worker"
-ja_hash = "9d7097d48144"
-en_hash = "192ab931a468"
+ja_hash = "979a283734bb"
+en_hash = "e920c5ea58b8"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"
