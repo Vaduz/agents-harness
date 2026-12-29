@@ -253,7 +253,7 @@ fn run_checks(values: &[(String, Value)], targets: &[String], narrowed: bool, go
 }
 
 pub fn main(args: &[String]) -> i32 {
-    if let Some(code) = crate::args::refuse_unknown_flag("docs", args) {
+    if let Some(code) = crate::args::refuse_args("docs", args) {
         return code;
     }
     common::reset();

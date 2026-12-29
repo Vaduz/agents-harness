@@ -38,7 +38,7 @@ pub fn description() -> String {
 終了コード:
     0  書き出した
     1  ルートに AGENTS.md が無いか、出力先に書けない
-    2  出力先の指定が無い
+    2  出力先の指定が無い、知らないフラグ、余分な引数
 
 詳しくは {ref:src/agents_harness/skills/doc-link-audit/SKILL.md#文書間リンクの意味監査} を参照。"
     )
@@ -273,6 +273,9 @@ fn summary_lines(rows: &[Row], reached: usize) -> Vec<String> {
 /// standard error (`summary_lines`). A failure of a step before the writing is returned with its text on the standard
 /// error and the exit code 1, and nothing after it runs (the summary is not printed when the TSV cannot be written).
 pub fn main(args: &[String]) -> i32 {
+    if let Some(code) = crate::args::refuse_args("link-inventory", args) {
+        return code;
+    }
     // A missing output path is a usage error (exit code 2) and stops before anything is read or written.
     let (out_path, given) = match request(args) {
         Ok(found) => found,

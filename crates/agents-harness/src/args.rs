@@ -35,26 +35,71 @@ pub(crate) fn unknown_flag<'a>(args: &'a [String], known: &[&str], valued: &[&st
     None
 }
 
-/// Stops the subcommand `name` on a flag that is not in its list in `accepted::of` (see `refuse_unknown_flag_in`). A name that has no list there is a mistake in the code.
-pub(crate) fn refuse_unknown_flag(name: &str, args: &[String]) -> Option<i32> {
-    let (known, valued) = accepted::of(name).expect("a subcommand that has no list in accepted::of");
-    refuse_unknown_flag_in(name, args, known, valued)
+/// The first word past the `max` words that the subcommand takes. A word is an argument that is neither a flag (it does not start
+/// with `-`) nor the value of a flag in `valued`.
+pub(crate) fn surplus_word<'a>(args: &'a [String], valued: &[&str], max: usize) -> Option<&'a str> {
+    let mut skip = false;
+    let mut taken = 0;
+    for arg in args {
+        if skip {
+            skip = false;
+        } else if arg.starts_with('-') {
+            skip = valued.contains(&arg.as_str());
+        } else if taken == max {
+            return Some(arg);
+        } else {
+            taken += 1;
+        }
+    }
+    None
 }
 
-/// Stops a subcommand that reads only the flags it knows: when `args` holds an unknown flag, prints which one on standard error with
-/// how to see the usage and returns the exit code 2 (nothing is run and nothing is written). `None` when every flag is known.
-pub(crate) fn refuse_unknown_flag_in(name: &str, args: &[String], known: &[&str], valued: &[&str]) -> Option<i32> {
-    let arg = unknown_flag(args, known, valued)?;
-    eprintln!(
-        "{}",
-        crate::msg!(
-            "cli.unknown_flag",
-            "知らない引数: {arg}（使い方は harness {name} --help）",
-            arg = arg,
-            name = name
-        )
-    );
-    Some(2)
+/// Stops the subcommand `name` on an argument that its row of `accepted::of` does not take (see `refuse_args_in`). A name that has no row there is a mistake in the code.
+pub(crate) fn refuse_args(name: &str, args: &[String]) -> Option<i32> {
+    let (known, valued, words) = accepted::of(name).expect("a subcommand that has no row in accepted::of");
+    refuse_args_in(name, args, known, valued, words)
+}
+
+/// Stops a subcommand that reads only what it knows: when `args` holds an unknown flag, or more words than `words`, prints which one
+/// on standard error with how to see the usage and returns the exit code 2 (nothing is run and nothing is written). `None` when
+/// every argument is taken.
+pub(crate) fn refuse_args_in(
+    name: &str,
+    args: &[String],
+    known: &[&str],
+    valued: &[&str],
+    words: usize,
+) -> Option<i32> {
+    let arg = unknown_flag(args, known, valued).or_else(|| surplus_word(args, valued, words))?;
+    Some(refuse(name, arg))
+}
+
+/// Prints the refusal of `arg` by the subcommand `name` and returns the exit code 2.
+pub(crate) fn refuse(name: &str, arg: &str) -> i32 {
+    eprintln!("{}", refusal(name, arg));
+    2
+}
+
+/// The line that refuses `arg` of the subcommand `name`.
+fn refusal(name: &str, arg: &str) -> String {
+    crate::msg!(
+        "cli.unknown_flag",
+        "知らない引数: {arg}（使い方は harness {name} --help）",
+        arg = arg,
+        name = name
+    )
+}
+
+/// The refusal of the first word after the verb `help` of the subcommand `name`, whose verbs have their own usage only through `-h`.
+/// `Ok` when `args` do not start with `help`, or nothing but `-h` and `--help` follows it.
+pub(crate) fn nothing_after_help(name: &str, args: &[String]) -> Result<(), String> {
+    match args.split_first() {
+        Some((verb, rest)) if verb == "help" => match rest.iter().find(|arg| *arg != "-h" && *arg != "--help") {
+            Some(arg) => Err(refusal(name, arg)),
+            None => Ok(()),
+        },
+        _ => Ok(()),
+    }
 }
 
 #[cfg(test)]
@@ -94,6 +139,32 @@ mod tests {
         assert!(wants_help(&args(&["-h", "v1.0.0"])));
         assert!(!wants_help(&args(&["v1.0.0", "--help"])));
         assert!(!wants_help(&args(&[])));
+    }
+
+    #[test]
+    fn surplus_word_counts_what_is_neither_a_flag_nor_a_value() {
+        let valued = ["--top"];
+        // Passing examples: no word, as many words as taken, and the value of a flag (also after the last word taken).
+        for (given, max) in [
+            (&[][..], 0),
+            (&["--json"], 0),
+            (&["--top", "5"], 0),
+            (&["a", "--json", "b"], 2),
+            (&["a", "--top", "b"], 1),
+            (&["a", "b", "c"], usize::MAX),
+        ] {
+            assert_eq!(surplus_word(&args(given), &valued, max), None, "{given:?}");
+        }
+        // Failing examples: the first word past the number taken, a word after the value of a flag, and the `=` form, which takes no
+        // next argument.
+        for (given, max, want) in [
+            (&["x"][..], 0, "x"),
+            (&["a", "b", "c"], 1, "b"),
+            (&["--top", "5", "x"], 0, "x"),
+            (&["--top=5", "x"], 0, "x"),
+        ] {
+            assert_eq!(surplus_word(&args(given), &valued, max), Some(want), "{given:?}");
+        }
     }
 
     #[test]

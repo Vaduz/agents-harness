@@ -160,7 +160,7 @@ fn describe(entry: &Path, sessions: &HashMap<String, Session>, projects: Option<
 }
 
 pub fn main(args: &[String]) -> i32 {
-    if let Some(code) = crate::args::refuse_unknown_flag("tmp-owners", args) {
+    if let Some(code) = crate::args::refuse_args("tmp-owners", args) {
         return code;
     }
     let tmp = Path::new("tmp");

@@ -22,14 +22,14 @@ pub fn description() -> String {
 終了コード:
     0  向けた、もう向いている、または条件を満たさず向けなかった
     1  書こうとして書けなかった
-    2  知らないフラグ
+    2  引数の誤り（知らないフラグ、余分な引数）
 
 詳しくは、ハーネスのリポジトリの docs/install.md の「入れたリポジトリに置かれるファイル」を参照。"
     )
 }
 
 pub fn main(rest: &[String]) -> i32 {
-    if let Some(code) = crate::args::refuse_unknown_flag("git-hooks", rest) {
+    if let Some(code) = crate::args::refuse_args("git-hooks", rest) {
         return code;
     }
     let checking = rest.iter().any(|arg| arg == "--check");

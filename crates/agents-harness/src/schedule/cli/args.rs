@@ -44,6 +44,7 @@ pub fn wants_help(args: &[String]) -> bool {
 }
 
 pub fn read_request(args: &[String]) -> Result<Request, String> {
+    crate::args::nothing_after_help("schedule", args)?;
     if wants_help(args) {
         return Ok(Request::Help);
     }

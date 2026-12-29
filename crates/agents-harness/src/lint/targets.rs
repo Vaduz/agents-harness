@@ -3,7 +3,7 @@
 
 use std::path::Path;
 
-use crate::languages;
+use crate::{languages, msg};
 
 pub(super) fn parse_max_files(args: &[String]) -> usize {
     let Some(index) = args.iter().position(|arg| arg == "--max-files") else {
@@ -32,6 +32,20 @@ pub(super) fn positional(args: &[String]) -> Vec<String> {
         }
     }
     out
+}
+
+/// Names on standard error each given path that is no file under `root` (missing, or a directory), and returns whether there was one.
+/// The caller then runs nothing and ends with 1: what was not looked at is not a pass.
+pub(super) fn report_unreadable(root: &Path, given: &[String]) -> bool {
+    let mut found = false;
+    for rel in given.iter().filter(|rel| !root.join(rel).is_file()) {
+        eprintln!(
+            "{rel}  [unreadable] {}",
+            msg!("docs.unreadable", "ファイルを読み取れない")
+        );
+        found = true;
+    }
+    found
 }
 
 /// The paths to lint that exist as files. With no paths given, the tracked files; the count of tracked names that are not

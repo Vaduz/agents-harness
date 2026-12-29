@@ -317,6 +317,43 @@ fn a_bundled_checker_stops_on_an_unknown_flag_and_a_registered_command_does_not(
     assert_eq!(text(&done.stdout), "registered --bogus-flag\n");
 }
 
+// A surplus word that reaches the bundled checker inside the registered command stops it, and a second line names the registration,
+// whether the word is written in the setting or was typed. Failing example side: without a registration there is no such line.
+#[test]
+fn a_surplus_word_inside_a_registered_command_names_the_registration() {
+    let lab = Lab::new("node-checks-surplus");
+    lab.place("bun", FAKE_BUN);
+    place_typescript(&lab.tree.join("node_modules"), "5.9.3");
+    let hint = "[node.commands] の cycles に登録したコマンドから渡されている";
+    let done = lab.run(&["cycles", "typed"], &[]);
+    assert_eq!(done.status.code(), Some(2), "{}", text(&done.stderr));
+    assert!(!text(&done.stderr).contains(hint), "{}", text(&done.stderr));
+    // The value list written with a space instead of a comma, in the setting.
+    register(
+        &lab,
+        &[&format!("cycles = \"{} cycles --roots a b\"", common::bin().display())],
+    );
+    for (args, word) in [(&["cycles"][..], "b"), (&["cycles", "typed"][..], "b")] {
+        let done = lab.run(args, &[]);
+        let err = text(&done.stderr);
+        assert_eq!(done.status.code(), Some(2), "{args:?}: {err}");
+        assert!(
+            err.starts_with(&format!("知らない引数: {word}（")) && err.contains(hint),
+            "{args:?}: {err}"
+        );
+    }
+    // The setting is right and the word is typed.
+    register(
+        &lab,
+        &[&format!("cycles = \"{} cycles --roots a,b\"", common::bin().display())],
+    );
+    let done = lab.run(&["cycles", "typed"], &[]);
+    let err = text(&done.stderr);
+    assert_eq!(done.status.code(), Some(2), "{err}");
+    assert!(err.starts_with("知らない引数: typed（") && err.contains(hint), "{err}");
+    assert!(!lab.log().exists(), "started bun");
+}
+
 // A registered command that calls `harness <name>` again does not start itself again: while it runs, the name of the check is in the environment and
 // the registration of that name is not looked at, so the call reaches the bundled checker (the fake bun records it). Failing example side: without that,
 // the call starts the registered command again and again. `run_isolated` has no time limit, so the elapsed time is only looked at after the command has

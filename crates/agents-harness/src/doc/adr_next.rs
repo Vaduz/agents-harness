@@ -59,6 +59,12 @@ slug は kebab-case（英小文字・数字・ハイフン）で指定する。
 /// standard error); `reserve_slug` (reserves a number, checks the form of the slug and prints the result). `--list` and
 /// `--release` are looked for in this order and the first one found ends the run, so `--list` wins when both are given.
 pub fn main(args: &[String]) -> i32 {
+    let words = usize::from(!args.iter().any(|arg| arg == "--list" || arg == "--release"));
+    if let Some((known, valued, _)) = crate::args::accepted::of("adr-next")
+        && let Some(code) = crate::args::refuse_args_in("adr-next", args, known, valued, words)
+    {
+        return code;
+    }
     let root = common::root();
     let (dir, args) = operations::take_dir(args);
     let adr_dir = root.join(dir.unwrap_or_else(|| adr_rules::adr_dir(&common::settings())));

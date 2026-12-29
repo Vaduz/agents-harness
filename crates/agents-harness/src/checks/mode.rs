@@ -28,9 +28,22 @@ fn resolve_mode(mode: String, derived: bool, declares_harness: impl FnOnce() -> 
     }
 }
 
-/// Reads the mode from the arguments. If it is refused (`check --harness` outside the harness repository), prints the
-/// reason to standard error and returns the exit code 2.
+/// The words that name a mode.
+const MODES: [&str; 4] = ["pre-commit", "all", "hook", "harness"];
+
+/// The first word that names no mode.
+fn unknown_mode(args: &[String]) -> Option<&str> {
+    args.iter()
+        .map(String::as_str)
+        .find(|arg| !arg.starts_with('-') && !MODES.contains(arg))
+}
+
+/// Reads the mode from the arguments. If it is refused (a word that is no mode, or `check --harness` outside the harness
+/// repository), prints the reason to standard error and returns the exit code 2.
 pub(super) fn select(root: &Path, args: &[String]) -> Result<String, i32> {
+    if let Some(word) = unknown_mode(args) {
+        return Err(crate::args::refuse("check", word));
+    }
     let derived = root.join(pin::PATH).is_file();
     resolve_mode(parse_mode(args), derived, || config::repo_root::declares_harness(root)).ok_or_else(|| {
         eprintln!(
@@ -71,6 +84,24 @@ mod tests {
         assert_eq!(parse_mode(&strings(&[])), "pre-commit");
         assert_eq!(parse_mode(&strings(&["--json", "--plan"])), "pre-commit");
         assert_eq!(parse_mode(&strings(&["--json", "all", "hook"])), "all");
+    }
+
+    #[test]
+    fn unknown_mode_finds_a_word_that_is_no_mode() {
+        // Passing examples: no word, each mode, and flags.
+        for given in [
+            &[][..],
+            &["pre-commit"],
+            &["all"],
+            &["hook"],
+            &["harness"],
+            &["--plan", "all"],
+        ] {
+            assert_eq!(unknown_mode(&strings(given)), None, "{given:?}");
+        }
+        // Failing examples: a flag without its dashes, also next to `--harness`.
+        assert_eq!(unknown_mode(&strings(&["plan"])), Some("plan"));
+        assert_eq!(unknown_mode(&strings(&["--harness", "plan"])), Some("plan"));
     }
 
     #[test]

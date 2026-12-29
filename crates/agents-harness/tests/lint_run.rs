@@ -147,10 +147,14 @@ fn a_count_above_the_limit_is_not_run_and_a_count_at_the_limit_is() {
 }
 
 #[test]
-fn given_paths_are_the_only_targets_and_only_the_existing_files() {
+fn given_paths_are_the_only_targets_and_one_that_is_no_file_stops_the_run() {
     let (_scratch, root) = tracked("lint-run-paths", &["a.sh", "b.sh"]);
     tool(&root, "shellcheck", 0, "");
+    // A path that does not exist ends with 1, and nothing is run (not even on the paths that exist).
     let (code, out) = lint(&root, &["a.sh", "gone.sh", "--json"], true);
+    assert_eq!(code, 1, "{out}");
+    assert!(calls(&root, "shellcheck").is_empty(), "{out}");
+    let (code, out) = lint(&root, &["a.sh", "--json"], true);
     assert_eq!(code, 0, "{out}");
     assert_eq!(calls(&root, "shellcheck"), vec!["a.sh"], "{out}");
     let body: Value = serde_json::from_str(&out).unwrap();
