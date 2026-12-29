@@ -30,8 +30,9 @@ pub(crate) fn accepted(name: &str) -> Option<(&'static [&'static str], &'static 
 }
 
 /// Stops the bundled checker `name` on a flag it does not read or on a word that is no value of a flag (the exit code 2), or `None`
-/// when every argument is read or `name` is not a bundled checker here. Inside the registered command of `name`, the arguments come
-/// from the settings, so a second line says where to fix them.
+/// when every argument is read or `name` is not a bundled checker here. Inside the registered command of `name`, the argument is
+/// either written in the settings or was typed after `harness <name>` (the registered command gets those too), so a second line
+/// says where to look when it was not typed.
 pub(super) fn refuse(name: &str, rest: &[String]) -> Option<i32> {
     let (known, valued) = accepted(name)?;
     let code = crate::args::refuse_args_in(name, rest, known, valued, 0)?;
@@ -40,7 +41,7 @@ pub(super) fn refuse(name: &str, rest: &[String]) -> Option<i32> {
             "{}",
             crate::msg!(
                 "node_checks.from_settings",
-                "この引数は、[node.commands] の {name} に登録したコマンドから渡された。そのコマンドを .config/agent-harness.toml で直す",
+                "この引数を打っていないときは、[node.commands] の {name} に登録したコマンドから渡されている。そのコマンドを .config/agent-harness.toml で直す",
                 name = name
             )
         );
