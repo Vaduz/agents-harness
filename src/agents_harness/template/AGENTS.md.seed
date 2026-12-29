@@ -134,7 +134,6 @@ README.md と、そこから案内する文書だけで、本ファイルを含�
 - [言語が無いとき](./.agents/harness/docs/languages.md#言語が無いとき)
 - [Node のチェックにコマンドを登録する](./.agents/harness/docs/languages.md#node-のチェックにコマンドを登録する)
 - [package.json の断片](./.agents/harness/docs/languages.md#packagejson-の断片)
-- [道具の置き場は消される前提で書く](./.agents/harness/docs/languages.md#道具の置き場は消される前提で書く)
 - [拡張子ごとの linter](./.agents/harness/docs/languages.md#拡張子ごとの-linter)
 - [CLI のツールのバージョン](./.agents/harness/docs/languages.md#cli-のツールのバージョン)
 - [linter が呼ぶツールのバージョン](./.agents/harness/docs/languages.md#linter-が呼ぶツールのバージョン)

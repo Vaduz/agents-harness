@@ -542,8 +542,8 @@ en_hash = "660ed02db0a1"
 file = "src/agents_harness/docs/layout.md"
 ja = "削除したファイルを参照するチェック"
 en = "checks-and-deleted-files"
-ja_hash = "ad4409c7a3fc"
-en_hash = "45c6bd70bd55"
+ja_hash = "9ace7e74d2d1"
+en_hash = "494faaed6aa1"
 
 [[section]]
 file = "src/agents_harness/docs/layout.md"
@@ -628,13 +628,6 @@ ja = "packagejson-の断片"
 en = "the-packagejson-fragment"
 ja_hash = "d3d10bf7855d"
 en_hash = "04e9879af2f1"
-
-[[section]]
-file = "src/agents_harness/docs/languages.md"
-ja = "道具の置き場は消される前提で書く"
-en = "write-the-locations-of-tools-assuming-that-they-will-be-deleted"
-ja_hash = "dc7cbcf6c3dc"
-en_hash = "61b43bbe8f0d"
 
 [[section]]
 file = "src/agents_harness/docs/languages.md"
@@ -1368,8 +1361,8 @@ en_hash = "befd3a8885ba"
 file = "src/agents_harness/template/AGENTS.md.seed"
 ja = "言語ガードとツール"
 en = "language-guard-and-tools"
-ja_hash = "98a1d123078c"
-en_hash = "d4f0469f3c78"
+ja_hash = "8d0b5d4126fd"
+en_hash = "962342c4df36"
 
 [[section]]
 file = "src/agents_harness/template/AGENTS.md.seed"

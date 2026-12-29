@@ -98,7 +98,7 @@ A derived repository may delete the things copied only the first time. However, 
 name paths inside them, so the self-checks fail in a repository that deleted them. If a check fails as a result
 of deleting them as instructed, it is the check that is at fault, not the user. They are handled in the same way
 as the locations of tools
-(→ [Language guard and tools / Write the locations of tools assuming that they will be deleted](./languages.md#write-the-locations-of-tools-assuming-that-they-will-be-deleted)).
+(→ [Where files are / Checks and deleted files](#checks-and-deleted-files)).
 
 - The existence check of references (`harness docs`) excludes references that point to deleted things.
   The number of excluded references is shown in the summary line.
@@ -114,6 +114,58 @@ as the locations of tools
 
 The idea that "if a check fails as a result of deleting things as instructed, the check is at fault" also applies
 when doctor looks at the delivered files.
+
+The locations of language tools may not exist in the clone of a derived repository. The checkers are in the package
+and are not placed in the clone of a derived repository, and the Node settings (the lint and formatting settings,
+`tsconfig.json`, and so on) are seeds of the template that a derived repository not using that language does not
+place. The authoritative list of the locations is `PLACES` in crates/agents-harness/src/languages/node.rs of
+agents-harness, and it is not copied into documents.
+
+Documents name those locations in their explanations. Only the references remain in a clone without the locations,
+so if their existence were required, the existence check of references would fail in that clone. If a check fails
+as a result of deciding not to place them, it is the check that is at fault, not the user.
+
+- The existence check of references (`harness docs`) excludes references that point to deleted locations. The
+  number of excluded references is shown in the summary line (if they were skipped silently, it could not be read
+  whether the check works or there are no references).
+- The trigger is a fact of the clone, not a setting. Do not decide with the value of the language guard. The harness
+  repository does not place `package.json` at the root
+  (→ "ルートのディレクトリ" (the root directory) in docs/architecture.md of agents-harness), so the guard falls to disabled,
+  but all the tools exist. Deciding by the setting would treat existing tools as absent, and the document checks
+  would stay silent even when a checker is renamed.
+- If the location remains, the requirement does not change. If a file inside is renamed while the directory
+  remains, it fails as before. The requirement disappears only when the whole location is deleted.
+- doctor looks at the same facts. If all the locations exist, it behaves as before; if none exist, the item is
+  `skipped`; if only some are missing, it is `defect` (deleting too little or too much is a kind of breakage that
+  doctor should find). A mismatch in which `[node] enabled = true` is written but the locations do not exist is
+  also `defect`.
+
+The existence check of references treats 4 kinds of things as "deleted locations", including the tool locations in
+this section. All of them follow the 3 promises above (decide by the facts of the clone, show the count in the
+summary line, and keep requiring existence as before if the location remains).
+
+- The locations of language tools. The authoritative list is `PLACES` in crates/agents-harness/src/languages/node.rs of
+  agents-harness.
+- Seeds that the harness repository does not hold. The authoritative list is `paths` of the units in
+  `src/agents_harness/harness-template.toml` (the decision is `deleted_seed` in
+  crates/agents-harness/src/delivery/tree.rs of agents-harness).
+- Seeds of the units this clone does not take. A seed of one unit (such as AGENTS.md) may point to a file that only another
+  unit places, and a clone that declined that unit does not have the file, so its existence is not required. It applies
+  only to derived repositories: of the seeds of the units declined in the record (`.config/agent-harness-template.toml`) and
+  of the units whose condition for applying is not met (a README at the root, no language), those that the clone does not
+  have are excluded (the decision is `places` in crates/agents-harness/src/agents/template/withheld.rs of agents-harness). A
+  file the clone placed itself, and a file placed by a unit the clone does take and then deleted, are not excluded and still
+  fail as before. The reason is in "A reference to a seed of a unit that is not taken does not require existence in the
+  document check" in docs/decisions/docs-checks.md of agents-harness.
+- The locations that the harness had in an earlier form and no longer has. The ADRs and other files of derived
+  repositories name them as the form of that time, so their existence is not required. The authoritative list is
+  `RETIRED_PLACES` in crates/agents-harness/src/delivery/retired.rs of agents-harness, kept fixed. It
+  applies only to derived repositories (clones that have the version pin file and are not the harness repository;
+  the decision is `retired_places` in the same crates/agents-harness/src/delivery/tree.rs).
+  - For references written with only a file name (suffix matching with `[docs] allow_suffix_match`), only those that
+    match the end of a file that existed in the removed location (`RETIRED_FILES`) are excluded. A
+    directory prefix alone cannot decide whether a reference by file name points to that location. Names that were
+    not there fail as before.
 
 # How to call the subcommands
 

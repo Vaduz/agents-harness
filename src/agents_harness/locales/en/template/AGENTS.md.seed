@@ -135,7 +135,6 @@ The mechanism that keeps tools quiet in repositories without their language, and
 - [When the language is absent](./.agents/harness/docs/languages.md#when-the-language-is-absent)
 - [Registering a command for a Node check](./.agents/harness/docs/languages.md#registering-a-command-for-a-node-check)
 - [The package.json fragment](./.agents/harness/docs/languages.md#the-packagejson-fragment)
-- [Write the locations of tools assuming that they will be deleted](./.agents/harness/docs/languages.md#write-the-locations-of-tools-assuming-that-they-will-be-deleted)
 - [Linters by file extension](./.agents/harness/docs/languages.md#linters-by-file-extension)
 - [Versions of CLI tools](./.agents/harness/docs/languages.md#versions-of-cli-tools)
 - [Versions of the tools a linter calls](./.agents/harness/docs/languages.md#versions-of-the-tools-a-linter-calls)

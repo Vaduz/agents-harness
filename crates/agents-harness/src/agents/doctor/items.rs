@@ -36,7 +36,7 @@ pub const ITEMS: &[Item] = &[
     (
         "T05",
         |lang| msg_in!(lang, "doctor.item.t05", "チェッカーと package.fragment.json の整合性"),
-        "src/agents_harness/docs/languages.md#道具の置き場は消される前提で書く",
+        "src/agents_harness/docs/layout.md#削除したファイルを参照するチェック",
     ),
     (
         "T06",

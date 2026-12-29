@@ -16,7 +16,7 @@
 //! broken.
 //!
 //! The body of the check lives in the executable, so this step does not disappear even in a clone where the place for Node tools (`src/agents_harness/code/` etc.; delete
-//! it if Node is not used → src/agents_harness/docs/languages.md#道具の置き場は消される前提で書く) has been removed.
+//! it if Node is not used → src/agents_harness/docs/layout.md#削除したファイルを参照するチェック) has been removed.
 
 use std::path::Path;
 use std::process::Command;

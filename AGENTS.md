@@ -262,7 +262,6 @@ blocked は「clone グループ」に、バージョンアップで tmux の配
 - [言語が無いとき](./src/agents_harness/docs/languages.md#言語が無いとき)
 - [Node のチェックにコマンドを登録する](./src/agents_harness/docs/languages.md#node-のチェックにコマンドを登録する)
 - [package.json の断片](./src/agents_harness/docs/languages.md#packagejson-の断片)
-- [道具の置き場は消される前提で書く](./src/agents_harness/docs/languages.md#道具の置き場は消される前提で書く)
 - [拡張子ごとの linter](./src/agents_harness/docs/languages.md#拡張子ごとの-linter)
 - [CLI のツールのバージョン](./src/agents_harness/docs/languages.md#cli-のツールのバージョン)
 - [linter が呼ぶツールのバージョン](./src/agents_harness/docs/languages.md#linter-が呼ぶツールのバージョン)
