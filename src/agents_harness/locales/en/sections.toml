@@ -1704,50 +1704,50 @@ en_hash = "b04e8578a020"
 file = "src/agents_harness/docs/sessions.md"
 ja = "セッションの起動と管理"
 en = "starting-and-managing-sessions"
-ja_hash = "7b1f281e776f"
-en_hash = "166dc9b870e8"
+ja_hash = "41d136e7d34c"
+en_hash = "d8dcb49631d4"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"
 ja = "セッションの起動"
 en = "starting-the-sessions"
-ja_hash = "7335eb7096dc"
-en_hash = "bd918f4e01fa"
+ja_hash = "89a22c6aefa6"
+en_hash = "86c6868ef9f9"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"
 ja = "clone-の準備"
 en = "preparing-the-clones"
-ja_hash = "392b90e12488"
-en_hash = "8c981c8fb7fd"
+ja_hash = "5b04ad49145d"
+en_hash = "fdcee353aa8b"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"
 ja = "起動を止める条件"
 en = "when-start-stops"
-ja_hash = "4347f605fd6d"
-en_hash = "f771f11e708d"
+ja_hash = "155eae2a57a5"
+en_hash = "b341be88cd2e"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"
 ja = "worker-の-clone-へのファイルのコピー"
 en = "files-copied-to-worker-clones"
-ja_hash = "18b3a5edc161"
-en_hash = "13176a9bc3c5"
+ja_hash = "3c62db7117b9"
+en_hash = "ae7848660f28"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"
 ja = "wsl-の起動直後"
 en = "right-after-wsl-boots"
-ja_hash = "122070f505da"
-en_hash = "082ff5c6a0d9"
+ja_hash = "0c2d959883b9"
+en_hash = "ac4a9926c18c"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"
 ja = "セッション名と-remote-control"
 en = "session-names-and-remote-control"
-ja_hash = "9af63b103dad"
-en_hash = "c23bce0089d0"
+ja_hash = "94d08e42e486"
+en_hash = "e535eeef08ba"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"

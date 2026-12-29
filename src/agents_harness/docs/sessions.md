@@ -1,91 +1,106 @@
 # セッションの起動と管理
 
-この文書のコマンドは `harness <下位コマンド>` の形で書く。ハーネスのリポジトリでは、bootstrap をパスで呼ぶ形
+この文書のコマンドは `harness <サブコマンド>` の形で書く。ハーネスのリポジトリでは、bootstrap をパスで指定して実行する形
 （[同梱物の置き場 / エージェントの道具は .agents/ に閉じる](./layout.md#エージェントの道具は-agents-に閉じる)の例の
 3 つ目）と読み替える。
 
 # セッションの起動
 
-Organizer の clone のルートで `harness start` を打つと、雛形のままの配置では window が 2 つ立ち上がる。1 つ目が Organizer、
-2 つ目が dashboard。Worker のペインは配置に書かず、起動係が `[launch]` の `min_workers` の数だけ、配置を組んだ後に、
-3 つ目以降の window に開く（雛形では 2 面）。足し引きは起動した後に `harness workers` で行う（下）。
+Organizer の clone のルートで `harness start` を実行する。配置がテンプレートのままなら、次のように起動する。
 
-- 引数と、何も書かずに用意と起動を確認する形は `harness start -h`。clone を作るのは引数を解いたあとで、
-  フラグを打っただけで clone が増えない。まだ無い clone は、origin の HEAD が役割文を持つかで見る（確認する形も同じ）。
+1. 1 つ目のウィンドウに Organizer、2 つ目のウィンドウに dashboard を起動する。
+2. 3 つ目以降のウィンドウに、`[launch]` の `min_workers` の数（テンプレートでは 2）の Worker のペインを開く。Worker のペインは配置に書かない。
+
+起動した後の Worker の追加と削除は `harness workers` で行う（→ [Worker の数](#worker-の数)）。
+
+- 引数と、何も書かずに確認する `--check` は `harness start -h` を参照。
+- clone は引数を読んだ後に作る。引数の誤りで止まるときは、clone は増えない。
+- まだ無い clone が役割プロンプトを持つかは、origin の HEAD で判定する（`--check` も同じ）。
 
 ## clone の準備
 
-- 起動係が打った場所から名前を導く。その clone が Organizer で、同じ親の下の番号違い
-  （`<名前>2` …）が Worker の clone。無ければ origin から用意してから立ち上げる。既に在れば触らない。
-- `harness init` の直後は、置いたファイルが stage 済みで、commit も push もしていない。Worker の clone は origin から作るので、そのままでは
-  役割文も guard の配線も持たない。起動係は、Organizer の clone で HEAD に無いハーネスのファイル（届けた一覧・seed の記録に載る
-  seed・固定と設定のファイル）を、この回に作った Worker の clone の同じパスへ写し（シンボリックリンクはリンクのまま）、そのパスを
-  clone の `.git/info/exclude` に書く。既に在る clone には写さない。起動係は commit も push もしない。
-- ハーネスのファイルが 1 つでも HEAD と違うときは、起動係が毎回、tmux を起動する前に未 commit の警告を出す（`--check` も同じ）。
-  commit して push するまで、origin と既に在る clone にはそのファイルが無い。
+- 実行した clone が Organizer で、同じ親ディレクトリの番号違い（`<名前>2` …）が Worker の clone である。
+- 無い Worker の clone は、origin から作ってから起動する。
+- 既にある clone は、pull も作り直しもしない。[Worker の clone へのファイルのコピー](#worker-の-clone-へのファイルのコピー)のファイルだけは、既にある clone にもコピーする。
+
+`harness init` の直後は、置いたファイルが stage 済みで、commit も push もしていない。Worker の clone は origin から作るので、そのままでは役割プロンプトも guard のフックの設定も持たない。
+
+- `harness start` は、Organizer の clone で HEAD に無いハーネスのファイル（配布したファイルの一覧・seed の記録に載る seed・固定と設定のファイル）を、この実行で作る Worker の clone の同じパスへコピーする。シンボリックリンクはリンクのままにする。
+- コピーしたパスは、その clone の `.git/info/exclude` に書く。
+- このコピーは、既にある clone にはしない。
+- `harness start` は commit も push もしない。
+- ハーネスのファイルが 1 つでも HEAD と違えば、毎回、tmux を起動する前に未 commit の警告を出す（`--check` も同じ）。commit して push するまで、origin と既にある clone にはそのファイルが無い。
 
 ## 起動を止める条件
 
-- 既に在る clone が古いまま（`.agents/harness/prompts/worker.md` を持たない commit）だと、配置の
-  `$(cat …)` が空になり、そのペインは役割文なしの Worker になる。起動係はこれを見つけたら
-  tmux を起動せずに止める。直すのはその clone で `git pull --ff-only`（起動係は他の clone の
-  作業ツリーを書かない）。origin がまだ役割文を持っていないなら、先に Organizer の clone から
-  push する。
-- 起動係は、何かを作る前に、tmux と tmuxp が PATH に在るかを見て、無ければ入れ方を出して止まる（確認する形は見ない）。
-- `harness init` を打っていないリポジトリ（配置も、バージョンの固定も、届けたファイルの置き場も無い）では、起動係は同梱の
-  配置では起動しない。端末から打ったときは、
-  `harness init` を実行するかを聞き、はいなら実行してから続ける。端末でないとき・いいえ・`--check` のときは、打つもの
-  （`harness init`）を言って止まる。init 済みで配置だけが無いときは、`harness sync` を言って止まる。
-- `.gitignore` がハーネスの配線（`.claude/settings.json`・ホストの入口のリンクなど）を無視していると、そのファイルは commit も他の clone への
-  配布もされず、Worker の clone は guard の hook も許可の規則も持たずに動く（`git status` も無視されたファイルを出さないので、上の写しにも入らない）。
-  init は、何かを書く前に、どの行がどのファイルを無視しているかと直す行を示して止まる（端末なら、書き換え・足してよいかを聞き、はいなら直す）。起動係も、
-  配線が無視されている間は Worker の clone を作らず、tmux を起動せずに止まる（`--check` も）。ディレクトリを除外する行（`.claude/`）は、例外の行を足しても効かないので、
-  `.claude/*` に書き換えてから例外の行を足す。init が終了コード 1 で終わっても、起動に要るもの（配置・役割文・配線）が揃っていれば、起動係は続けて立ち上げる。
-  既に在る Worker の clone が配線を持たないときは、役割文を持たない clone と同じに止まる。
-- 既に在る Worker の clone の固定したバージョンが v2.39.0 より古いと、`harness start`（tmux を起動する前）・`harness workers add`・
-  `harness restart --worker <番号> --new` は、その clone のペインを開かずに止める（`--check` も。`--resume` は止めない）。
-  直すのはその clone で `git pull --ff-only` を打ち、もう 1 度打つこと。打つのはその clone のセッションか人で、命令を打った Organizer は他の clone を進めない（動いている Worker が居れば、その Worker に打たせる）。
-- 新しく用意した clone で始める Claude は、最初の入力欄の前にフォルダの信頼の確認（見出し `Trust this folder?`。以前の版の Claude Code では `Quick safety check`）で止まる。
-  `harness workers add`（Claude）と、Organizer が打つ `restart --worker <番号>` の `--new`・`--closed` は、起動の後にペインの画面を最大 45 秒読み、
-  この確認で止まったことをペイン id つきで出力に出す（起動の表示 `Claude Code v…` が出たときは、通ったと出す。終了コードは変えない）。
-  ハーネスは画面に答えず、信頼も書かない（信頼は Claude Code 自身が記録する）。ハーネスが作った Worker の clone では、Organizer が、ユーザの承認を得てから
-  画面に答える。手順は Organizer の役割文の「Claude のフォルダの信頼の確認」。理由と測った条件は
-  agents-harness の docs/decisions/restart.md の「新しく始める Claude がフォルダの信頼の確認で止まったことを workers add と restart が出力に出す」。
+条件の一覧は `harness start -h` にある。ここには、直し方と、誰が直すかを書く。
+
+役割プロンプトの無い Worker の clone があるとき:
+
+- 古い commit の clone は `.agents/harness/prompts/worker.md` を持たない。そのまま起動すると配置の `$(cat …)` が空になり、そのペインは役割プロンプトの無い Worker になるので、`harness start` は tmux を起動せずに止まる。
+- 直すには、その clone で `git pull --ff-only` を実行する。`harness start` は他の clone を pull しない。
+- origin にまだ役割プロンプトが無ければ、先に Organizer の clone から push する。
+
+`harness init` をしていないリポジトリ（配置も、バージョンの固定も、配布したファイルのディレクトリも無い）で実行したとき:
+
+- 同梱の配置では起動しない。
+- ターミナルから実行したときは、`harness init` を実行するかを聞き、はいなら実行してから続ける。
+- ターミナルでないとき、いいえのとき、`--check` のときは、`harness init` を案内して止まる。
+- init 済みで配置だけが無ければ、`harness sync` を案内して止まる。
+- init が終了コード 1 で終わっても、起動に必要なもの（配置・役割プロンプト・フックの設定）が揃っていれば、続けて起動する。
+
+`.gitignore` がハーネスのフックの設定（`.claude/settings.json`・ホストのリンクなど）を無視しているとき:
+
+- 無視されたファイルは commit されず、他の clone に配布されない。Worker の clone は、guard のフックも許可の規則も持たずに動く。`git status` は無視されたファイルを出さないので、上の未 commit のファイルのコピーにも入らない。
+- init は、何かを書く前に、どの行がどのファイルを無視しているかと直す行を示して止まる。ターミナルでは、書き換えと追加をしてよいかを聞き、はいなら直す。
+- `harness start` は、無視されている間は Worker の clone を作らず、tmux を起動せずに止まる（`--check` も）。
+- ディレクトリを除外する行（`.claude/`）は、例外の行を足しても適用されない。`.claude/*` に書き換えてから例外の行を足す。
+- 既にある Worker の clone がフックの設定を持たないときは、役割プロンプトを持たない clone と同じく止まる。
+
+既にある Worker の clone の固定したバージョンが v2.39.0 より古いとき:
+
+- `harness start`（tmux を起動する前）・`harness workers add`・`harness workers open`・Worker のペインの再起動（`--resume` を除く）は、その clone のペインを開かずに止まる（`--check` も）。
+- 直すには、その clone で `git pull --ff-only` を実行して、もう一度コマンドを実行する。
+- `git pull` を実行するのは、その clone のセッションか人である。コマンドを実行した Organizer は他の clone を進めない。その clone で Worker が動いていれば、その Worker に実行させる。
+
+新しい clone で始める Claude は、最初の入力欄の前に、フォルダの信頼の確認（見出し `Trust this folder?`。以前のバージョンの Claude Code では `Quick safety check`）で止まる。
+
+- `harness workers add`（Claude）・`harness workers open`・Organizer が実行する `restart --worker <番号>` の `--new` とペインを再起動する `--closed` は、起動の後にペインの画面を最大 45 秒読む。
+- この確認で止まったときは、ペイン id と一緒に出力に出す。起動の表示 `Claude Code v…` が出たときは、通ったと出す。終了コードは変えない。
+- ハーネスは画面に答えず、信頼も書かない。信頼は Claude Code が記録する。
+- ハーネスが作った Worker の clone では、Organizer が、ユーザの承認を得てから画面に答える。手順は Organizer の役割プロンプトの「Claude のフォルダの信頼の確認」にある。
+- 理由と測った条件は agents-harness の docs/decisions/restart.md の「新しく始める Claude がフォルダの信頼の確認で止まったことを workers add と restart が出力に出す」にある。
 
 ## Worker の clone へのファイルのコピー
 
-- Worker のペインを開く・再起動するとき（`harness start`・`harness workers add`・Organizer が打つ
-  `harness restart --worker <番号>` の `--new`・`--closed`・`--resume`）、Organizer の clone の追跡しない設定のファイル
-  （`.env` など）を、Worker の clone の同じパスへ写す。git で追跡しないので、pull でも clone の作成でも Worker に届かないためである。写すファイルは
-  `[launch]` の `worker_copy_files`（clone のルートからの相対のパスの一覧。既定は `.env` の 1 つ。空の一覧にすると写さない）。後から
-  Organizer の `.env` に足した行は、次にペインを開く・再起動するときに届く。
-  - 写し元は Organizer の clone の通常のファイル。symlink と、symlink のディレクトリの下のファイル、clone の外を指すパス、`..` を含むパスは写さない。写し元が無いファイルは何もしない。
-  - 写し先は Worker の clone の同じパス。その clone で git が無視していなければ（`git check-ignore` が無視と答えなければ）、commit に混ざるので写さず、理由を出す。
-    写し先に違う中身か権限があれば、写し元で上書きする（Worker の clone だけで足した行は消える）。権限は写し元に合わせる。
-  - 出力に出るのは、ファイルの名前と、写した・上書きした・同じなので触らなかった・写さなかった（と理由）だけで、値は出さない。`--check` は、写す予定を同じ形で出して何も書かない。
-    まだ無い clone の写し先は、用意した後に判定する。
-  - Worker が自分のペインを再起動するときは写さない。届くのは、Organizer の再起動と、起動の時である。
-  - 写した値は Worker から使える。エージェントが `.env` を Read で読むことは配線の `permissions.deny` が止めるが、この写しはハーネスのプロセスが行う。
-    Worker に渡したくない鍵は、一覧から外すか、Organizer の `.env` に置かない。
+追跡しない設定のファイル（`.env` など）は、pull でも clone の作成でも Worker に届かない。そのためハーネスが、Organizer の clone から Worker の clone の同じパスへコピーする。
+
+- コピーするのは、`harness start`・`harness workers add`・`harness workers open` がペインを開くときと、Organizer が `harness restart --worker <番号>` でペインを再起動するとき（`--new`・`--resume`・ペインを再起動する `--closed`）。
+- コピーするファイルは `[launch]` の `worker_copy_files`（clone のルートからの相対パスのリスト。既定は `.env` の 1 つ。空のリストならコピーしない）。
+- 後から Organizer の `.env` に足した行は、次にペインを開くか再起動するときに届く。
+- Worker が自分のペインを再起動するときは、コピーしない。
+- コピー元は Organizer の clone の通常のファイルである。symlink、symlink のディレクトリの下のファイル、clone の外を指すパス、`..` を含むパスはコピーしない。コピー元が無いファイルは何もしない。
+- コピー先をその clone で git が無視していなければ（`git check-ignore` が無視と答えなければ）、commit に混ざるのでコピーせず、理由を出す。
+- コピー先の内容か権限が違えば、コピー元で上書きする。Worker の clone だけで足した行は消える。権限はコピー元に合わせる。
+- 出力に出るのは、ファイルの名前と、コピーした・上書きした・同じなので変えなかった・コピーしなかった（と理由）だけである。値は出さない。
+- `--check` は、コピーする予定を同じ形で出して何も書かない。まだ無い clone のコピー先は、clone を作った後に判定する。
+- コピーした値は Worker が使える。エージェントが `.env` を Read で読むことは、フックの設定の `permissions.deny` が止めるが、このコピーはハーネスのプロセスが行う。Worker に渡したくない API キーは、リストから外すか、Organizer の `.env` に置かない。
 
 ## WSL の起動直後
 
-- WSL のディストリビューションの起動直後に、起動時の `/tmp` の掃除（`systemd-tmpfiles-setup.service`）が動いているときは、起動係は終わりを待ってから
-  起動する（待っていることを起動した端末に出し、上限の時間で打ち切って起動を続ける）。
-  `--check` は待たず、待つ状態のときにそう 1 行出す。WSL でないとき・起動直後でないとき・状態を読めないときは、何も変わらない。
+WSL のディストリビューションの起動直後は、起動時の `/tmp` の掃除（`systemd-tmpfiles-setup.service`）が終わるまで、`harness start` が起動を待つ。条件は `harness start -h` を参照。
 
 ## セッション名と Remote Control
 
-既定では、起動するエージェントの Remote Control を有効にしてある。Remote Control のセッション名の prefix も
-役割ごとに付ける。prefix の既定は hostname なので、付けないと 1 台の上の Organizer と Worker が
-名前で見分けられない。切りたいときは `[launch]` の値からその引数を外す。値の形は設定にあり、
-起動係は何も足さない。
+- 起動するエージェントの Remote Control は、起動のフラグの既定で有効になる。
+- 役割ごとに Remote Control のセッション名の prefix を付ける。prefix の既定は hostname なので、付けないと 1 台の上の Organizer と Worker を名前で区別できない。
+- 無効にするには、`[launch]` の値からその引数を外す。`harness start` は、Remote Control の引数を追加しない。
 
-この prefix が効くのは Remote Control の側の名前だけで、`ListAgents` が並べる名前（SendMessage の
-宛先）には効かない。宛先の名前は session-title の hook（agents-harness の
-crates/agents-harness/src/hooks/session_title.rs）が付け、役割は配置がペインのコマンドに付ける
-`AGENT_ROLE=<役割>` から読む（`[session]` の `role_format`。既定では
-`<作業ツリー名>-<役割>-<session_id の先頭 8 桁>`）。
+この prefix は Remote Control の側の名前だけに適用され、`ListAgents` が並べる名前（SendMessage の宛先）には適用されない。
+
+- 宛先の名前は session-title のフック（agents-harness の crates/agents-harness/src/hooks/session_title.rs）が付ける。
+- 役割は、配置がペインのコマンドに付ける `AGENT_ROLE=<役割>` から読む。
+- 名前の形は `[session]` の `role_format` で決まる。既定は `<ワーキングツリー名>-<役割>-<session_id の先頭 8 桁>`。
 
 # tmux の配置
 

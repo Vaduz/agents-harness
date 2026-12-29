@@ -1,93 +1,106 @@
 # Starting and managing sessions
 
 The commands in this document are written in the form `harness <subcommand>`. In the harness repository, read them
-as the form that calls the bootstrap by its path (the third example in
+as the form that specifies the bootstrap by its path (the third example in
 [Locations of bundled items / Agent tools are confined to .agents/](./layout.md#agent-tools-are-confined-to-agents)).
 
 # Starting the sessions
 
-Running `harness start` at the root of the Organizer's clone opens 2 windows with the template's layout. The first is the Organizer and the
-second is the dashboard. The Worker panes are not written in the layout. After building the layout, the launcher opens as many Worker panes as
-`min_workers` in `[launch]` (2 in the template), in the third and later windows. Adding and removing after the start is done with `harness workers` (below).
+Run `harness start` at the root of the Organizer's clone. With the layout as the template has it, the start goes like this.
 
-- The arguments, and the form that checks the preparation and the start without writing anything, are in
-  `harness start -h`. Clones are created only after the arguments are parsed, so just passing a flag does not add
-  clones. A clone that does not exist yet is judged by whether the HEAD of origin holds the role prompt (the checking form does the same).
+1. The Organizer is started in the first window and the dashboard in the second.
+2. In the third and later windows, as many Worker panes as `min_workers` in `[launch]` (2 in the template) are opened. The Worker panes are not written in the layout.
+
+After the start, Workers are added and removed with `harness workers` (→ [The number of Workers](#the-number-of-workers)).
+
+- The arguments, and `--check`, which checks without writing anything, are in `harness start -h`.
+- Clones are created after the arguments are read. When the command stops on a wrong argument, no clone is added.
+- Whether a clone that does not exist yet holds the role prompt is judged by the HEAD of origin (`--check` does the same).
 
 ## Preparing the clones
 
-- The launcher derives the names from the place where it was run. That clone is the Organizer, and the numbered
-  siblings under the same parent (`<name>2` …) are the Worker clones. Missing ones are prepared from origin before
-  starting. Existing ones are not touched.
-- Right after `harness init`, the files it placed are staged and neither committed nor pushed. A Worker clone is made from origin, so as it is
-  it has neither the role prompt nor the guard wiring. The launcher copies the harness files that are not in HEAD in the Organizer's clone (the delivered
-  list, the seeds named in the seed record, and the files for the pin and the settings) to the same paths in the Worker clones this run made (a symlink
-  stays a symlink), and writes those paths to the clone's `.git/info/exclude`. Clones that already exist are not given anything. The launcher commits and pushes nothing.
-- When any harness file differs from HEAD, the launcher prints a warning about the uncommitted files every time, before it starts tmux (`--check` does the same).
-  Until you commit and push, origin and the clones that already exist do not have the files.
+- The clone where the command is run is the Organizer, and the numbered siblings under the same parent directory (`<name>2` …) are the Worker clones.
+- A Worker clone that does not exist is made from origin before starting.
+- A clone that already exists is neither pulled nor made again. Only the files of [Files copied to Worker clones](#files-copied-to-worker-clones) are copied into existing clones too.
+
+Right after `harness init`, the files it placed are staged and neither committed nor pushed. A Worker clone is made from origin, so as it is it has neither the role prompt nor the hook settings of the guard.
+
+- `harness start` copies the harness files that are not in HEAD in the Organizer's clone (the list of delivered files, the seeds named in the seed record, and the files for the pin and the settings) to the same paths in the Worker clones that this run makes. A symbolic link stays a symbolic link.
+- The copied paths are written to the clone's `.git/info/exclude`.
+- This copy is not made into clones that already exist.
+- `harness start` neither commits nor pushes.
+- When any harness file differs from HEAD, a warning about the uncommitted files is printed every time, before tmux is started (`--check` does the same). Until you commit and push, origin and the clones that already exist do not have the files.
 
 ## When start stops
 
-- If an existing clone is outdated (at a commit without `.agents/harness/prompts/worker.md`), `$(cat …)` in the layout
-  becomes empty, and that pane becomes a Worker without a role prompt. When the launcher finds this, it stops
-  without starting tmux. The fix is `git pull --ff-only` in that clone (the launcher does not write to the working
-  trees of other clones). If origin does not have the role prompts yet, push from the Organizer's clone first.
-- Before anything is created, the launcher checks that tmux and tmuxp are on PATH, and if not it prints how to
-  install them and stops (the checking form does not look).
-- In a repository where `harness init` has not been run (no layout, no version pin, and no directory of delivered files), the launcher does not
-  start from the bundled layout. Typed on a terminal,
-  it asks whether to run `harness init`, and a yes runs it and goes on. Without a terminal, on a no, and with `--check`, it says what to type
-  (`harness init`) and stops. When the repository has been initialized and only lacks the layout, it says `harness sync` and stops.
-- When a `.gitignore` ignores the harness's wiring (`.claude/settings.json`, the links of the hosts, and so on), that file is neither committed nor given to the other clones, and a Worker clone
-  runs without the hook of the guard and without the permission rules (`git status` does not list an ignored file either, so it is not in the copy above). Before writing anything, init shows which line
-  ignores which file and the lines that fix it, and stops (on a terminal it asks whether to rewrite and add them, and fixes them on a yes). The launcher also makes no Worker clone and does not start
-  tmux while the wiring is ignored (`--check` too). A line that excludes a directory (`.claude/`) is not helped by an exception line, so it is rewritten to `.claude/*` first and the exception lines
-  follow. Even when init ends with exit code 1, the launcher goes on and starts if what the launch needs (the layout, the role prompts and the wiring) is in place. An existing Worker clone without the
-  wiring stops the launch in the same way as one without the role prompt.
-- When the pinned version of an existing Worker clone is older than v2.39.0, `harness start` (before it starts tmux), `harness workers add` and
-  `harness restart --worker <number> --new` stop without opening a pane for that clone (`--check` too; `--resume` is not stopped).
-  Fix it by typing `git pull --ff-only` in that clone and then typing the command again. The one who types it is the session of that clone or a person; the Organizer that typed the command does not advance another clone (it has a running Worker in that clone type it).
-- A Claude started in a newly prepared clone stops at the folder trust confirmation (heading `Trust this folder?`; `Quick safety check` in
-  older versions of Claude Code) before its first input prompt. `harness workers add` (Claude) and `--new` and `--closed` of `restart --worker <number>` that an Organizer runs read the pane's
-  screen for up to 45 seconds after starting, and print, with the pane id, that it stopped at this confirmation (when the banner
-  `Claude Code v…` appears, they print that it passed; the exit code does not change). The harness does not answer the screen and does
-  not write the trust (Claude Code itself records it). For a Worker clone that the harness made, the Organizer answers the screen after it has the user's
-  approval. The procedure is "Claude folder trust confirmation" in the Organizer's role prompt. The reason and the
-  measured conditions are in docs/decisions/restart.md of agents-harness, "新しく始める Claude がフォルダの信頼の確認で止まったことを workers add と restart が出力に出す".
+The list of conditions is in `harness start -h`. This section says how to fix them and who fixes them.
+
+When there is a Worker clone without the role prompt:
+
+- A clone at an old commit does not have `.agents/harness/prompts/worker.md`. Starting it as it is would leave `$(cat …)` in the layout empty, and that pane would become a Worker without a role prompt, so `harness start` stops without starting tmux.
+- To fix it, run `git pull --ff-only` in that clone. `harness start` does not pull other clones.
+- If origin does not have the role prompt yet, push from the Organizer's clone first.
+
+When it is run in a repository where `harness init` has not been run (no layout, no version pin, and no directory of delivered files):
+
+- It does not start from the bundled layout.
+- Run from a terminal, it asks whether to run `harness init`, and a yes runs it and goes on.
+- Without a terminal, on a no, and with `--check`, it says to run `harness init` and stops.
+- When the repository has been initialized and only lacks the layout, it says to run `harness sync` and stops.
+- Even when init ends with exit code 1, the start goes on if what it needs (the layout, the role prompts and the hook settings) is in place.
+
+When `.gitignore` ignores the harness's hook settings (`.claude/settings.json`, the links of the hosts, and so on):
+
+- An ignored file is not committed and does not reach the other clones. A Worker clone then runs without the hook of the guard and without the permission rules. `git status` does not list ignored files, so they are not in the copy of uncommitted files above either.
+- Before writing anything, init shows which line ignores which file and the lines that fix it, and stops. On a terminal it asks whether it may rewrite and add them, and fixes them on a yes.
+- While the files are ignored, `harness start` makes no Worker clone and stops without starting tmux (`--check` too).
+- A line that excludes a directory (`.claude/`) is not affected by an exception line. Rewrite it to `.claude/*`, then add the exception lines.
+- An existing Worker clone without the hook settings stops the start in the same way as one without the role prompt.
+
+When the pinned version of an existing Worker clone is older than v2.39.0:
+
+- `harness start` (before it starts tmux), `harness workers add`, `harness workers open` and a restart of a Worker's pane (except `--resume`) stop without opening a pane for that clone (`--check` too).
+- To fix it, run `git pull --ff-only` in that clone, then run the command again.
+- The one who runs `git pull` is the session of that clone or a person. The Organizer that ran the command does not advance another clone. If a Worker is running in that clone, have that Worker run it.
+
+A Claude started in a new clone stops at the folder trust confirmation (heading `Trust this folder?`; `Quick safety check` in older versions of Claude Code) before its first input prompt.
+
+- `harness workers add` (Claude), `harness workers open`, and the `restart --worker <number>` that an Organizer runs with `--new` or with a `--closed` that restarts the pane read the pane's screen for up to 45 seconds after starting.
+- When it stopped at this confirmation, they print that with the pane id. When the banner `Claude Code v…` appears, they print that it passed. The exit code does not change.
+- The harness does not answer the screen and does not write the trust. Claude Code records the trust.
+- For a Worker clone that the harness made, the Organizer answers the screen after it has the user's approval. The procedure is in "Claude folder trust confirmation" of the Organizer's role prompt.
+- The reason and the measured conditions are in docs/decisions/restart.md of agents-harness, "新しく始める Claude がフォルダの信頼の確認で止まったことを workers add と restart が出力に出す".
 
 ## Files copied to Worker clones
 
-- When a Worker's pane is opened or restarted (`harness start`, `harness workers add`, and the `--new`, `--closed` and `--resume` of the `harness restart --worker <number>`
-  an Organizer runs), the Organizer's untracked settings files (such as `.env`) are copied to the same paths in the Worker's clone. Git does not track them, so neither a pull nor creating a clone delivers them to a Worker. The files are listed in
-  `worker_copy_files` in `[launch]` (paths relative to the root of the clone; the default is the one entry `.env`; an empty list copies nothing). A line added
-  to the Organizer's `.env` afterwards arrives the next time a pane is opened or restarted.
-  - The source is a regular file in the Organizer's clone. A symlink, a file below a symlinked directory, a path that points outside the clone, and a path with `..` are not copied. A file with no source is left alone.
-  - The destination is the same path in the Worker's clone. If git does not ignore it in that clone (`git check-ignore` does not answer that it is ignored), it would get into a commit, so it is not copied and the reason is printed.
-    If the destination has other contents or another mode, it is overwritten from the source (a line added only in the Worker's clone is lost). The mode follows the source.
-  - The output carries only the file name and whether it was copied, overwritten, left alone because it was the same, or not copied (with the reason); never a value. `--check` prints what it would copy in the same form and writes nothing.
-    The destination in a clone that does not exist yet is judged after the clone is prepared.
-  - A Worker restarting its own pane does not copy. The files arrive with an Organizer's restart and at launch.
-  - A copied value can be used by the Worker. The `permissions.deny` of the wiring stops an agent from reading `.env` with Read, but the harness process does this copy.
-    Take a key you do not want to give a Worker off the list, or do not keep it in the Organizer's `.env`.
+Untracked settings files (such as `.env`) reach a Worker neither by a pull nor by creating a clone. So the harness copies them from the Organizer's clone to the same paths in the Worker's clone.
+
+- They are copied when `harness start`, `harness workers add` and `harness workers open` open a pane, and when the Organizer restarts a pane with `harness restart --worker <number>` (`--new`, `--resume`, and a `--closed` that restarts the pane).
+- The files copied are `worker_copy_files` in `[launch]` (a list of paths relative to the root of the clone; the default is the one entry `.env`; an empty list copies nothing).
+- A line added to the Organizer's `.env` afterwards arrives the next time a pane is opened or restarted.
+- When a Worker restarts its own pane, nothing is copied.
+- The source is a regular file in the Organizer's clone. A symlink, a file below a symlinked directory, a path that points outside the clone, and a path with `..` are not copied. A file with no source is left alone.
+- If git does not ignore the destination in that clone (`git check-ignore` does not answer that it is ignored), the file would get into a commit, so it is not copied and the reason is printed.
+- If the destination differs in contents or mode, it is overwritten from the source. A line added only in the Worker's clone is lost. The mode follows the source.
+- The output carries only the file name and whether it was copied, overwritten, left unchanged because it was the same, or not copied (with the reason). No value is printed.
+- `--check` prints what it would copy in the same form and writes nothing. The destination in a clone that does not exist yet is judged after the clone is made.
+- A Worker can use a copied value. The `permissions.deny` of the hook settings stops an agent from reading `.env` with Read, but the harness process makes this copy. Take an API key that you do not want to give a Worker off the list, or do not keep it in the Organizer's `.env`.
 
 ## Right after WSL boots
 
-- Right after a WSL distribution boots, while the boot-time cleanup of `/tmp` (`systemd-tmpfiles-setup.service`) is running, the launcher waits
-  for it to end before starting (it says on the terminal that it is waiting, and after a time limit it gives up and goes on with the launch).
-  `--check` does not wait, and prints one line when a launch would. Outside WSL, when it is not right after boot, and when the state cannot be read, nothing changes.
+Right after a WSL distribution boots, `harness start` waits to start until the boot-time cleanup of `/tmp` (`systemd-tmpfiles-setup.service`) has ended. The conditions are in `harness start -h`.
 
 ## Session names and Remote Control
 
-By default, Remote Control is enabled for the agents that are started. A prefix for the Remote Control session name is also added for each role.
-The default prefix is the hostname, so without it, the Organizer and the Workers on one machine could not be told
-apart by name. To turn it off, remove that argument from the values of `[launch]`. The form of the values is in
-the settings, and the launcher adds nothing.
+- Remote Control of the agents that are started is enabled by the defaults of the start flags.
+- A prefix for the Remote Control session name is added for each role. The default prefix is the hostname, so without it the Organizer and the Workers on one machine cannot be told apart by name.
+- To turn it off, remove that argument from the values of `[launch]`. `harness start` adds no Remote Control argument.
 
-This prefix applies only to the names on the Remote Control side and not to the names that `ListAgents` lists (the
-recipients of SendMessage). The recipient names are given by the session-title hook
-(crates/agents-harness/src/hooks/session_title.rs of agents-harness), and the role is read from
-`AGENT_ROLE=<role>`, which the layout adds to the command of each pane (`role_format` of
-`[session]`; by default `<working tree name>-<role>-<first 8 digits of session_id>`).
+This prefix applies only to the names on the Remote Control side and not to the names that `ListAgents` lists (the recipients of SendMessage).
+
+- The recipient names are given by the session-title hook (crates/agents-harness/src/hooks/session_title.rs of agents-harness).
+- The role is read from `AGENT_ROLE=<role>`, which the layout adds to the command of each pane.
+- The form of the name is set by `role_format` of `[session]`. The default is `<working tree name>-<role>-<first 8 digits of session_id>`.
 
 # The tmux layout
 
