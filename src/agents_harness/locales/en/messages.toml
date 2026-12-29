@@ -1987,7 +1987,7 @@ source = "0e97467a5b97"
 text = "some keys have a default but cannot be written in TOML: {keys}. Add them to the table in paths_for() of crates/agents-harness/src/config/mod.rs in the harness"
 
 [doctor.t02.absent_seed]
-source = "83e9b9c62ffa"
+source = "73ce757efaf8"
 text = "{path} is {placer} (not in this clone). It runs with the default values. To write values for this repository, place the file and git add it{hint}"
 
 [doctor.t02.place]
@@ -8757,7 +8757,7 @@ source = "207d6ad01495"
 text = "  The version of the host that wrote the records ({written}) is newer than the one the readers were checked against ({measured})"
 
 [doctor.t18.note.fix]
-source = "5c2deff2b615"
+source = "b707a8c35419"
 text = "Change the readers to the form the host has now, and in the same commit raise the measured version and the kinds of lines in the table (crates/agents-harness/src/hostforms/core/table.rs) (T18 of the decision record doctor; the Organizer reads this note before a tag is made)"
 
 [hostforms.list_separator]

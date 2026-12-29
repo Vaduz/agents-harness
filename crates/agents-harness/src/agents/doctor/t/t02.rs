@@ -308,7 +308,7 @@ fn remediation_of(reading: &ConfigReading, absent: &[String], configured: Verdic
     } else if !absent.is_empty() {
         msg!(
             "doctor.t02.absent_seed",
-            "{path} は{placer}（この clone には無い）。既定値で動いている。このリポジトリの値を書くなら、ファイルを置いて git add する{hint}",
+            "{path} は、{placer}（この clone には無い）。既定値で動いている。このリポジトリの値を書くなら、ファイルを置いて git add する{hint}",
             path = config::load::CONFIG_REL,
             placer = seed_placer(config::load::CONFIG_REL),
             hint = seed_fetch_hint(absent)

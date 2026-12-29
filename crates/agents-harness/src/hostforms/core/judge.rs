@@ -179,7 +179,7 @@ pub fn note(reports: &[Report]) -> Option<String> {
     }
     lines.push(msg!(
         "doctor.t18.note.fix",
-        "読み取り処理をホストの今の形式に合わせて直し、同じ commit で、表（crates/agents-harness/src/hostforms/core/table.rs）の測定したバージョンと行の種類を更新する（決定の記録 doctor の T18。tag を打つ前に、Organizer がこの注を読む）"
+        "読み取り処理をホストの今の形式に合わせて直し、同じ commit で、表（crates/agents-harness/src/hostforms/core/table.rs）の測定したバージョンと行の種類を更新する（決定の記録 doctor の T18。tag を付ける前に、Organizer がこの注を読む）"
     ));
     Some(lines.join("\n"))
 }
