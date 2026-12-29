@@ -15,49 +15,29 @@
 # (the executable prints --help before launching bun).
 
 [adr_next.help]
-source = "ce0b014e24b0"
+source = "b29bb08210e8"
 text = '''
-Takes the next ADR number without duplicates across sessions (C23).
+Reserves the next ADR number and prints the path of the file to create, so that sessions running at the same time do not take the same number.
 
-    harness adr-next <slug>     reserve a number and print <directory>/0005-<slug>.md
-    harness adr-next --list     show the numbers reserved now
-    harness adr-next --release 0005   return a number that was not used
+    harness adr-next <slug> [--dir <directory>]   reserve a number and print <directory>/0005-<slug>.md
+    harness adr-next --list                       print the reserved numbers and the largest existing ones
+    harness adr-next --release 0005               return a number that was not used
 
-Why it is needed: if each session decides "the next free number" by looking at `docs/adr/`, sessions running at the same time
-take the same number. Looking at the directory does not show the numbers that another session has not committed yet (in the
-repository this came from, two ADRs with the same number were actually created).
+How the number is chosen:
+- The number after the largest of the ADRs on disk, the reservations, and the ADRs on the default branch of origin (the remote-tracking ref fetched last). Nothing is sent over the network, so run `git fetch` first if the ref is old.
+- Reservations are kept in the temporary directory of the OS. Clones with the same origin and the same first commit see the same reservations.
+- Reservations are not deleted. Return an unused number with `--release`, or leave the gap.
+- `harness docs` reports a number used twice as an error.
 
-Reservations are kept in the temporary directory of the OS, and all clones look at the same place (the numbers form one
-sequence for the whole project, so separating them per clone would be meaningless). The directory name is made from the first
-12 characters of the SHA of **the first commit of the repository** (`git rev-list --max-parents=0 HEAD`; the smallest one if
-there are several) and the first 12 characters of the sha256 of **the identity of origin** (`adr-numbers-<SHA>-<origin>`). The identity of origin is `git remote get-url origin` (the value with insteadOf expanded) with the
-scheme, the user name and credentials, and the port removed, the scp form (`host:path`) rewritten to `host/path`, the trailing
-`/` and `.git` removed, and the result lowercased. Clones of the same repository get the same place regardless of the directory
-name of the clone or the form of the URL (ssh or https). Repositories with the same first commit but a different origin (a
-repository made from a template, a fork, a mirror) get different places, and so does a clone whose first commit changed because
-its history was rewritten. Previously the name was made from the first commit only, so a template and the repositories made from
-it shared one sequence of numbers. The previous place (`adr-numbers-<SHA>`) is not read.
+Options:
+    --dir <directory>  directory of the ADRs (default: `[docs] adr_dir` of the settings, whose default is docs/adr/)
 
-If origin is a local path (including `file://`), the origin of that repository is followed (up to a depth of 8). If the
-repository reached has no origin, the absolute path of its common git directory is used instead of the URL. A clone without
-origin and a clone cloned from it get the same place. Only a clone with no commit (before the first commit) makes the name from
-the directory name.
+The slug is in kebab-case (lowercase letters, digits and hyphens).
 
-A reservation is created in `x` mode (a creation that fails if the file already exists), so when two processes come at the same
-moment, only one of them wins. Reservations are not deleted. A number that was not used may be returned with `--release` or left
-as a gap (numbers are assigned in order and carry no meaning). Even if the temporary directory disappears, it continues from the
-largest ADR number on disk, so nothing breaks.
-
-The next number also continues from the largest ADR number on **the default branch of origin** (what `refs/remotes/origin/HEAD`
-points at; if there is none, `origin/main`, then `origin/master`), in addition to the largest on disk and the largest in the
-reservations. A number that another clone committed and pushed is not on disk until this clone pulls, and the reservations may not
-show it when they were made in another temporary directory (a session with a different `TMPDIR`) or were cleaned up. What is read
-is the remote-tracking ref last fetched; nothing is communicated (run `git fetch` first if it is old). A file name whose part after
-the number is not in the form of a slug (what `harness docs` counts as an ADR) does not get its number taken again. A collision
-of numbers from an ADR made without going through this reservation, an ADR made on another machine, or a number that arises after
-a rebase is stopped by the check of `harness docs`.
-
-The ADR directory is `[docs] adr_dir` in the config (default `docs/adr/`). `--dir` overrides the config.'''
+Exit codes:
+    0  reserved, listed, or returned (also for a number that was not reserved)
+    1  the reservation directory cannot be used, no number can be reserved, or one cannot be returned
+    2  wrong arguments (without a slug, this text is printed too)'''
 
 [check.help]
 source = "cdeb5ce75b7c"
@@ -99,44 +79,28 @@ Exit codes:
 For details, see {ref:src/agents_harness/docs/checks.md#commit-前の検査は言語を知らない}.'''
 
 [claims.help]
-source = "58ac0f7fe216"
+source = "a71facb10abe"
 text = '''
-A periodic review that lists the identifiers and the countable claims in documents
-(→ {ref:src/agents_harness/docs/documentation.md#定期精査のうち-commit-を止めるのは識別子だけ}).
+Lists the identifiers in the documents that are not in the source, and the countable claims, and ends with exit code 1 if an identifier is not declared.
 
-    harness claims            the identifier side stops the commit
-    harness claims <doc>.md   look at that .md file only
-    harness claims --no-gate  only print the lists
-    harness claims --json     machine-readable (always exit 0)
+    harness claims            check the tracked .md files
+    harness claims <doc>.md   check only the given .md files
+    harness claims --no-gate  only print the list, and do not fail
+    harness claims --json     print the list as JSON (always exit code 0)
 
-**The two lists differ in nature, so only the first one stops a commit.**
+What is listed:
+- Identifiers that are not in the source: words written in backquotes that do not occur once in the source (names left over from a rename or removal). The extensions of the source files are `[docs] identifier_source_extensions`. Declare a word that may stay, such as the name of another product or a constant of the OS, with a reason in `[docs.identifier_placeholders]`. An empty reason is not a declaration.
+- Countable claims: lines with a number and a unit, such as "3 tables" or "5 phases", and where they are. The reader counts; the command does not compare numbers. The unit words are `[docs] count_units`; if it is empty, this part is not printed.
 
-- The identifier side stops the commit. If even one identifier appears that is not in the declarations with reasons
-  (`[docs.identifier_placeholders]`), it exits 1. The noise is finite and every item gets a reason (names of other products,
-  POSIX constants, function names in examples). If an item appears for which no reason can be written, it is a real leftover.
-- The countable-claim side does not stop the commit. The source of N differs from claim to claim and cannot be matched by a
-  machine, so a count does not make it fail
-  (→ {ref:src/agents_harness/docs/documentation.md#定期精査のうち-commit-を止めるのは識別子だけ}).
+Without file arguments, the files excluded by the `[docs.exempt]` and `[docs.claims_exempt]` tables and the files delivered by the harness are not checked. The targets of file paths are checked by `harness docs`.
+With [docs] enabled = false, nothing is checked.
 
-Stopping is **the default**, and opting out is explicit (`--no-gate`). It avoids a form that silently passes when someone
-forgets to add a flag. `--json` has machine readers (doctor and the case tables), so it always exits 0 and reports on stderr
-that it does not stop.
+Exit codes:
+    0  no undeclared identifier, or --no-gate or --json
+    1  there is an undeclared identifier
+    2  unknown flag
 
-It outputs two lists.
-
-1. Identifiers that do not exist in the sources. Tokens inside backquotes that never appear anywhere in the sources (leftovers
-   of renames and removals). The source extensions used for matching are `[docs] identifier_source_extensions`. The tool
-   assumes that items to ignore will appear: names of other products, POSIX constants, and function names in examples keep
-   appearing every time.
-2. Countable claims. Claims that come with a number, such as `3 表` or `5 フェーズ`, listed with their positions.
-   **They are not matched by a machine.** The source of N differs from claim to claim, so false positives would outweigh
-   the gain. They are listed as an entry point for a person to count again. The unit words are `[docs] count_units`; when that
-   is empty, nothing is listed.
-
-Broken references to file paths are checked by ① of the check that references exist (`harness docs`), so they are not handled
-here. The target documents are the set shared by the 4 checks (tracked .md files minus the `[docs.exempt]` family), minus the
-exclusions of this tool only (the `[docs.claims_exempt]` family). It does not keep a separate list (the repository this came
-from listed only 3 documents here, so it never looked at the leftovers in the documents for each area).'''
+For details, see {ref:src/agents_harness/docs/documentation.md#定期精査のうち-commit-を止めるのは識別子だけ}.'''
 
 [cycles.help]
 source = "74df85516daf"
@@ -236,33 +200,27 @@ source = "4ec7f6f958ee"
 text = "Inspects the agent settings item by item and prints one line per item. An item that has a problem also gets the next step.\n\n    harness doctor [-v|--verbose] [--json] [--local] [--with-ai[=<id>,…]]\n\nWhat it inspects (the start of an id is the group; the numbers have gaps):\n- T: whether the settings, documents and checkers of the harness follow the rules of the harness\n- C: whether the settings of the agents are in effect: hooks, guard, shared instructions, skills, checks before commit and so on\n- GH: the settings of the GitHub repository and its workflows\n- H: checks that start the host agent; run only with --with-ai\nIt runs with the harness executable alone and needs none of Node, bun or Python.\n\nOptions:\n    -v, --verbose       also print the skipped items, with the reason; for an item in scope, print each condition that was checked on a line\n    --json              print the results to standard output as JSON; the summary lines go to standard error\n    --local             make no request to GitHub for the GH items (the checks before commit use it)\n    --with-ai[=<id>,…]  also run the H items; they call AI and spend the quota. Example: --with-ai=H01,H03. Cannot be used in CI\n\nOutput:\n- One line per item: the mark of the state, the severity (required, high, medium, low), the id and the name. An item that depends on the result of another is indented under it. At the same depth, the heavier severity comes first.\n- For a defect, partial or missing item, the next step, the overview, the source and the setup document follow.\n- Each item is inspected in 3 aspects (they are also the keys of --json):\n    configured   the setting is written and can be read\n    installed    the files and programs the setting points to exist\n    invocation   it is actually run and gives the expected result\n- The result of an aspect:\n    pass     as expected\n    fail     differs from what was expected\n    missing  does not hold until you write the setting, install the tool, or place the file\n    null     doctor does not check it (shown as —); -v, or notCheckedHere in the evidence of --json, gives the reason\n- The state of an item:\n    ✓ implemented  every checked aspect is pass\n    ✗ defect       an aspect is fail\n    ? partial      some aspects are pass and some are missing\n    ○ missing      every checked aspect is missing\n    ⊘ disabled     turned off in the settings\n    — skipped      out of scope for this repository, or not run because --with-ai was not given (shown with -v)\n- Right after harness init the settings are empty, so many items are missing or skipped; no item is defect or partial.\n\nExit codes:\n    0  no item is defect or partial\n    1  an item is defect or partial\n    2  wrong arguments (an unknown flag, or an id that is not an H item), or --with-ai in CI\n\nFor details, see {ref:src/agents_harness/docs/checks.md#欄の値と項目の状態}."
 
 [drift.help]
-source = "20ddedf3c304"
+source = "90ccc96101d6"
 text = '''
-Co-change drift between a section of a document and the code that the section references. It outputs **candidates in the
-order to reread**.
+Prints the sections of the documents in the order of how often only the code they refer to changed. Use it to decide what to reread first.
 
     harness drift [--min 20] [--top 25]
 
-What it outputs is not the sections that have rotted but a ranking of **the sections that had the most chances to rot**. It
-counts the commits that touched code referenced by a section without also fixing the document that contains the section. The
-reader decides what to act on.
+What is counted:
+- The commits that changed code a section refers to in backquotes without changing the document of that section. This is not evidence that the text is out of date, but the number of chances for it to become so.
+- The documents are the tracked .md files, except those excluded by the `[docs.exempt]` tables, the files delivered by the harness, and ADRs. Sections are separated by the headings `#` to `###`.
+- The code is the tracked files whose extension is in `[docs] drift_extensions`, except those that start with a prefix of `[docs] drift_exclude`.
+- Read the number, not the rate: when documents are fixed in separate commits, the rate is 100%. A section that refers to more paths ranks higher.
 
-It is not part of the checks before a commit. It is not a tool that stops on a count but an entry point for periodic reading
-(→ {ref:src/agents_harness/docs/documentation.md#定期精査のうち-commit-を止めるのは識別子だけ}).
+Options:
+    --min 20  print only the sections with at least this number
+    --top 25  number of sections to print
 
-How to read it.
+Exit codes:
+    0  printed (also when no section matched)
+    2  unknown flag
 
-- **Look at absolute counts, not rates.** When documents are fixed in separate commits, the rate stays at 100%.
-- Data and generated files are not counted. Mixing in files whose content changes every day keeps the sections that describe
-  policy at the top and breaks the ranking. The target extensions are `[docs] drift_extensions`.
-- Sections that reference more paths rank higher. They also have a larger area that can break, so this is mostly reasonable.
-- ADRs are not included. They are records of decisions, and a decision is changed by adding a new record instead of rewriting
-  the old one, so reporting "the code changed N times" leads to no action and only dilutes the ranking.
-
-Measuring by "the difference in last-modified dates" is not adopted. Comparing the last modification of a section with that of
-the code **becomes useless right after the documents are rewritten together** (every section gets that date). What it can
-measure is "the day the text was touched", not "the day the claim was verified". Co-change looks at the whole history, so it is
-not affected by this.'''
+For details, see {ref:src/agents_harness/docs/documentation.md#定期精査のうち-commit-を止めるのは識別子だけ}.'''
 
 [exports.help]
 source = "2741528e9442"
@@ -533,94 +491,81 @@ Exit codes:
     2  wrong arguments, or the file of --findings cannot be read or has the wrong form'''
 
 [link_inventory.help]
-source = "360cc93b7e41"
+source = "30f65ba36586"
 text = '''
-Traverses the `.md` links breadth-first from the table of contents as the root and writes a ledger with one line per link, as
-TSV.
+Follows the `.md` links from AGENTS.md and writes a TSV list with one line per link. It is used for the semantic audit of links between documents.
 
     harness link-inventory <output.tsv> [repository root]
 
-The default root is the working directory at run time. **Do not fix it to an absolute path.**
-If it is fixed, every clone reads the clone of the person who wrote it, so the check "rebuild it in your own clone and
-confirm that it matches the ledger" always matches and becomes meaningless.
+What is read:
+- The `.md` targets are followed breadth-first from AGENTS.md. Without a root, the current working directory is used.
+- Links inside code blocks and inline code are listed too (`harness docs` does not look there). `http` and `mailto` links, and links that are only `#`, are left out.
+- The command only makes the list; it judges nothing.
 
-The entry point of the semantic audit of links between documents
-(→ {ref:src/agents_harness/skills/doc-link-audit/SKILL.md#文書間リンクの意味監査}).
-This tool only builds the ledger and does not judge.
+Output:
+- The columns are `id`, `depth`, `src`, `line`, `target`, `anchor`, `nth` and `text`. `depth` is the distance from AGENTS.md, and `text` is the label of the link.
+- `nth` says which occurrence of the same `target`, `anchor` and `text` in the same file the row is.
+- `id` follows the order of the rows, so it changes when the list is made again. `line` also moves with edits. To identify a row, use `src`, `target`, `anchor`, `text` and `nth`.
+- A summary of the counts is printed to standard error.
 
-**It collects links differently from the check that references exist (`harness docs`).** That check does not look inside
-fences and inline code, but this tool does. The ledger is a complete survey of "things in the form of a link", and it keeps
-examples inside code blocks as lines too (the audit judges them as `例示`, an example).
-Not creating omissions at the ledger stage makes the counts agree later.
+Exit codes:
+    0  written
+    1  the root has no AGENTS.md, or the output cannot be written
+    2  no output file is given
 
-The columns are `id` / `depth` / `src` / `line` / `target` / `anchor` / `nth` / `text`.
-
-- `depth` is the distance from the root. `text` is the display text of the link (whitespace collapsed to one space).
-- `nth` is the position at which the same `(target, anchor, text)` appears in the file.
-- `line` is not used as a key. It shifts as soon as someone adds a line.
-- `(src, target, anchor, text)` is not a key either. The same combination appears many times in one file.
-  It becomes unique when `nth` is included.
-- `id` is assigned in order, so the numbers move when the ledger is rebuilt. Records do not rely on `id` alone.'''
+For details, see {ref:src/agents_harness/skills/doc-link-audit/SKILL.md#文書間リンクの意味監査}.'''
 
 [doc_search.help]
-source = "983b0e35a170"
+source = "57818c98dec8"
 text = '''
-Prints the sections of the tracked documents that hold terms of the query, the best first. Use it to find a past decision or rule without knowing its wording.
+Prints the sections of the tracked documents that hold the terms of a query, best first. Use it to search for past decisions and rules without knowing their wording.
 
-    harness doc-search <words>...                      search everything
-    harness doc-search --path docs/decisions <words>... print only the sections of that file or directory (may be repeated)
-    harness doc-search --limit 3 <words>...            the number to print (10 by default)
-    harness doc-search --json <words>...               the machine-readable form
-    harness doc-search -- <words>...                   search for words that start with `-` (everything after `--` is words)
+    harness doc-search <term>...                      search everything
+    harness doc-search --path docs/decisions <term>... print only the sections of that file or directory (repeatable)
+    harness doc-search --limit 3 <term>...            number of results (default 10)
+    harness doc-search --json <term>...               print the result as JSON
+    harness doc-search -- <term>...                   search for a term that starts with `-` (everything after `--` is a term)
 
-What is searched is every tracked .md of this repository (the content of the working tree; symlinks are left out). Paths that
-start with a prefix of the setting `[docs] search_exclude` are left out (tmp/ by default). Delivered documents and ADRs are
-included when they are tracked.
+What is searched:
+- All tracked .md files (read from the working tree; symlinks are left out). Delivered documents and ADRs are included if they are tracked.
+- Files that start with a prefix of `[docs] search_exclude` in the settings are left out (default: tmp/).
+- A section runs from a heading (of any depth) to the line before the next heading.
+- A run of letters, digits and `_` is one term, lowercased (scripts that separate words with spaces, such as Latin and Cyrillic). Other characters (kana, kanji and so on) are cut into pairs of neighbors. A single kana or kanji cannot be searched.
+- The order is decided by BM25. With `--path`, the statistics are still taken from everything.
+- No index is stored; the files are read at every run. The text of the documents is not sent out of the machine.
+- In a clone with `[docs] search_tokenizer = "sudachi"`, text is split into content words by the morphological analysis of Sudachi instead of pairs. `harness install` and the hook at the start of a session install the dictionary. If it is missing or cannot be read, a line on standard error says so, and pairs are used.
 
-The unit is a heading (of any level) up to the next heading. The output of one hit is `path:start-end  heading` and the line
-that holds the most terms of the query; the body is not printed. To read on, read that range of lines of the path. `--json` is
-an array of path, start, end, heading and line.
+Output:
+- For each result, `path:first-last  heading` and the one line with the most query terms. The text of the section is not printed.
+- --json prints an array of path, start, end, heading and line.
 
-A term is a run of letters, digits and `_` of the scripts that put spaces between words (Latin, Greek, Cyrillic and so on),
-in lower case. A run of other characters (kana, kanji, hangul, Thai and so on, and symbols) is taken 2 neighbouring characters
-at a time, so a single kana or kanji cannot be searched. The order is by BM25, and with `--path` the statistics are still of
-everything searched.
-There is no stored index: it is built at every run. The text of the documents is not sent off the machine.
-
-In a clone with the setting `[docs] search_tokenizer = "sudachi"`, Japanese text is split into content words by the morphological
-analysis of Sudachi instead of 2 characters at a time. doc-search does not fetch the dictionary (`harness install` and the hook
-at the start of a session do). When the dictionary is absent or cannot be loaded, one line on standard error says so and the
-search uses the way above.
-
-The exit code is 0 (searched, also when nothing matched), 1 (the tracked files cannot be listed, or no document to search is
-under `--path`) or 2 (usage error).'''
+Exit codes:
+    0  searched (also when nothing matched)
+    1  the tracked files cannot be listed, or there is no document under `--path`
+    2  wrong usage'''
 
 [link_sweep.help]
-source = "93e64a8d0eaa"
+source = "9e88bdf536a9"
 text = '''
-Sweeps the forms in the ledger that a machine can judge. Run this before reading by hand, to reduce the manual work.
+Prints the forms that a command can judge in the link list made by `harness link-inventory`. Run it before reading, to reduce what has to be read by hand.
 
-    harness link-sweep <ledger.tsv> [repository root]
+    harness link-sweep <list.tsv> [repository root]
 
-The ledger is made by `harness link-inventory`.
-This is the second stage of the semantic audit of links between documents
-(→ {ref:src/agents_harness/skills/doc-link-audit/SKILL.md#文書間リンクの意味監査}).
+Only what the label of a link names is compared with the target. Whether the content of the target matches the claim of the referring text is for a person to read.
 
-It looks only at whether "what the display text claims to be" matches "the destination". Whether the content of the
-destination agrees with the claim of the source cannot be checked by a machine. A person reads that part.
+Forms printed (A to C are mismatches, D and E are candidates to read):
+- A  the file name in the label differs from the file name of the target.
+- B  the ADR number in the label differs from the number of the target ADR. Links whose label is only a number are compared (not one followed by text, as in `the one after ADR NNNN`).
+- C  the section name in the label (`document / section`) differs from the anchor. A difference in numbers, or a label with only part of the section name, is not a mismatch.
+- D  the status of the target ADR has a word that marks it as withdrawn. The part that says it replaces another is left out. The number of ADRs without a status line is printed too.
+- E  links inside a section added later as an update (an addendum and the like). The first heading of a file does not count.
 
-It sweeps 5 forms. A to C are judgments, and D and E are **not judgments but a sorting of candidates to read**.
+Exit codes:
+    0  printed (also when there are mismatches)
+    1  the list cannot be read, or a line number is not a number
+    2  no list is given
 
-4 forms that fail although they are correct are excluded. **Before changing an exclusion condition, first confirm that a
-deliberately broken case fails** (rewriting one line of `text` in the ledger is enough to try it). Each form was excluded after
-it actually produced false positives in a derived repository.
-
-- A claim where text follows the number (the form `ADR NNNN の次`, "after ADR NNNN"). Form B is limited to the number alone.
-- A claim that uses only part of a heading or omits the number. Readers are not confused by it, so it is excluded from form C.
-- Mistaking the title of a file for an addendum section. That would pick up every link to a document whose title contains
-  `更新` (update). Excluding the first heading (= the title), it narrows to the words that claim to be an addendum.
-- Mistaking the side that **replaced** for the side that **was replaced**. It first drops the section that says "replaces …"
-  and then looks for the withdrawal words. Without dropping it, the active side gets mixed into the candidates.'''
+For details, see {ref:src/agents_harness/skills/doc-link-audit/SKILL.md#文書間リンクの意味監査}.'''
 
 [coverage.help]
 source = "4f23173509a5"

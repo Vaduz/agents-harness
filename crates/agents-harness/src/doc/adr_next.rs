@@ -6,7 +6,7 @@
 //! contains origin (→
 //! docs/decisions/docs-checks.md#adr-の番号の予約の置き場は-origin-の識別も鍵にする), so it is not shared with
 //! sessions of earlier versions. A reservation is created in a way that fails if the file
-//! already exists (create_new). The reason is in `description` (the description shown by `--help`).
+//! already exists (create_new) (→ docs/decisions/docs-checks.md#claimsdriftadr-nextlink-inventorylink-sweep-の--h-にあった理由).
 //!
 //! This file holds the entry point and the order of the stages. The rest is in the children.
 //!
@@ -27,44 +27,27 @@ use crate::msg;
 pub fn description() -> String {
     msg!(
         "adr_next.help",
-        "ADR の次の番号を、セッションをまたいで重複しないように取る（C23）。
+        "ADR の次の番号を予約して、作成するファイルのパスを出力する。同時に実行した複数のセッションが、同じ番号を取らないようにする。
 
-    harness adr-next <slug>     予約して <置き場>/0005-<slug>.md を出す
-    harness adr-next --list     いま予約されている番号を見る
-    harness adr-next --release 0005   使わなかった番号を返す
+    harness adr-next <slug> [--dir <ディレクトリ>]   予約して <ディレクトリ>/0005-<slug>.md を出力する
+    harness adr-next --list                          予約されている番号と、既にある最大の番号を出力する
+    harness adr-next --release 0005                  使わなかった番号を返す
 
-なぜ要るか: 「次の空き番号」を各自が `docs/adr/` を見て決めると、同時に走っているセッションが
-同じ番号を取る。ディレクトリを見るだけでは、相手がまだ commit していない番号が見えない
-（輸出元では実際に同じ番号の ADR が 2 本できた）。
+番号の決め方:
+- ディスクにある ADR、予約、origin の既定の branch（最後に取得した remote-tracking の ref）にある ADR の、最大の番号の次。通信はしないので、古ければ先に `git fetch` する。
+- 予約は、OS の一時ディレクトリに置く。同じ origin と同じ最初の commit を持つ clone は、同じ予約を見る。
+- 予約は削除しない。使わなかった番号は `--release` で返すか、欠番のままにする。
+- 番号の重複は `harness docs` がエラーにする。
 
-予約の置き場は OS の一時ディレクトリで、clone をまたいで同じ場所を見る（番号はプロジェクト
-全体で 1 本なので、clone ごとに分けると意味が無い）。ディレクトリ名は**リポジトリの最初の commit**
-（`git rev-list --max-parents=0 HEAD`。複数あれば最小）の SHA の先頭 12 桁と、**origin の識別**の sha256 の
-先頭 12 桁から作る（`adr-numbers-<SHA>-<origin>`）。origin の識別は
-`git remote get-url origin`（insteadOf を展開した値）から、scheme・ユーザ名と資格情報・port を除き、scp 形
-（`host:path`）を `host/path` に直し、末尾の `/` と `.git` を除き、小文字にしたもの。同じリポジトリの clone なら、
-clone のディレクトリ名・URL の形（ssh と https）に関わらず同じ置き場になる。最初の commit が同じでも origin の
-違うリポジトリ（テンプレートから作ったリポジトリ・fork・mirror）は別の置き場になり、履歴を書き換えて最初の
-commit が変わった clone も別の置き場になる。前は最初の commit だけから作っていて、テンプレートとそこから作った
-リポジトリが番号の列を共有した。前の置き場（`adr-numbers-<SHA>`）は読まない。
+オプション:
+    --dir <ディレクトリ>  ADR のディレクトリ（既定は設定の `[docs] adr_dir`、その既定は docs/adr/）
 
-origin が手元のパス（`file://` を含む）なら、そのリポジトリの origin を辿る（深さ 8 まで）。辿った先に origin が
-無ければ、URL の代わりにそのリポジトリの git の共通ディレクトリの絶対パスを使う。origin の無い clone と、そこから
-clone した clone は同じ置き場になる。commit が 1 つも無い clone（最初の commit の前）だけは、ディレクトリ名から作る。
+slug は kebab-case（英小文字・数字・ハイフン）で指定する。
 
-予約は `x` モード（既にあれば失敗する作り方）で作るので、同じ瞬間に 2 つのプロセスが来ても
-片方だけが勝つ。予約は消さない。使わなかった番号は `--release` で返すか、そのまま歯抜けに
-してよい（番号は採番順で意味を持たない）。一時ディレクトリが消えても、ディスクにある ADR の
-最大値から続きを取るので壊れない。
-
-次の番号は、ディスクにある ADR の最大値と予約の最大値のほかに、**origin の既定の branch**（`refs/remotes/origin/HEAD` の指す先。
-無ければ `origin/main`、`origin/master`）に在る ADR の最大値からも続ける。別の clone が commit して push した番号は、この clone が
-pull するまでディスクに無く、予約も別の一時ディレクトリ（`TMPDIR` が違うセッション）や掃除で見えないことがあるため。読むのは
-最後に取得した remote-tracking の ref で、通信はしない（古ければ先に `git fetch` する）。ファイル名は、番号の後ろが slug の形でなくても
-（`harness docs` が ADR に数えるもの）、番号を取り直さない。この予約を通さずに作られた ADR と、別のマシンで作られた ADR と、取り込みの
-後に生まれた番号の重なりは、`harness docs` の検査が止める。
-
-ADR の置き場は設定 `[docs] adr_dir`（既定は `docs/adr/`）。`--dir` を付けるとそれが設定に勝つ。"
+終了コード:
+    0  予約した、一覧を出力した、または番号を返した（予約されていない番号を含む）
+    1  予約のディレクトリを使えないか、予約できないか、返せない
+    2  引数の誤り（slug が無いときは、この説明も出力する）"
     )
 }
 

@@ -304,8 +304,8 @@ mod tests {
             at("docs.adr_no_index", 2, &[]),
             "there are 2 ADRs, but this list file cannot be read"
         );
-        assert!(at("claims.fix", 1, &[]).starts_with("1 identifier is not declared. If it is a leftover"));
-        assert!(at("claims.fix", 2, &[]).starts_with("2 identifiers are not declared. If they are leftovers"));
+        assert!(at("claims.fix", 1, &[]).starts_with("1 identifier is not declared. If it is a name left over"));
+        assert!(at("claims.fix", 2, &[]).starts_with("2 identifiers are not declared. If they are names left over"));
         assert_eq!(
             at("guard_cases.bad_shape", 1, &[("cases_rel", "c.toml")]),
             "the tables in c.toml have the wrong shape: 1 problem"
@@ -322,8 +322,8 @@ mod tests {
             at("lint.ran", 2, &[("name", "ruff"), ("source", "git")]),
             "ruff 2 files (git)"
         );
-        assert!(at("drift.head", 1, &[("minimum", "20")]).ends_with("Threshold --min 20 or more, up to 1 entry."));
-        assert!(at("drift.head", 25, &[("minimum", "20")]).ends_with("Threshold --min 20 or more, up to 25 entries."));
+        assert!(at("drift.head", 1, &[("minimum", "20")]).ends_with("Threshold --min 20 or more, up to 1 section."));
+        assert!(at("drift.head", 25, &[("minimum", "20")]).ends_with("Threshold --min 20 or more, up to 25 sections."));
         // A message with more than one number keeps the form of `other` for the numbers that are not `count`.
         assert!(
             at(
