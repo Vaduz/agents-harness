@@ -17,36 +17,36 @@
 file = "src/agents_harness/docs/hooks.md"
 ja = "止めるフックと止めないフック"
 en = "blocking-and-advisory-hooks"
-ja_hash = "22f733a3053a"
-en_hash = "3dfeb6344681"
+ja_hash = "d03a3668402b"
+en_hash = "b70222f36bb9"
 
 [[section]]
 file = "src/agents_harness/docs/hooks.md"
 ja = "操作を止めるフックは-pretooluse-の-guard-だけ"
 en = "only-the-pretooluse-guard-blocks"
-ja_hash = "84554f714513"
-en_hash = "9768118283fc"
+ja_hash = "5121a8657d20"
+en_hash = "3ec7e3f8ad5c"
 
 [[section]]
 file = "src/agents_harness/docs/hooks.md"
 ja = "guard-の固有の値は設定に書く"
 en = "repository-values-of-the-guard-are-in-the-settings"
-ja_hash = "6d59beb255b2"
-en_hash = "cbba1f996f29"
+ja_hash = "8feed3269f9c"
+en_hash = "89e17457c301"
 
 [[section]]
 file = "src/agents_harness/docs/hooks.md"
 ja = "guard-が止めないコマンドの形"
 en = "commands-the-guard-does-not-stop"
-ja_hash = "9f36ee60f6d8"
-en_hash = "34bd4bbf55b5"
+ja_hash = "65f3dd1c6b67"
+en_hash = "c0d897b3198c"
 
 [[section]]
 file = "src/agents_harness/docs/hooks.md"
 ja = "env-ファイルの読み取り"
 en = "reading-env-files"
-ja_hash = "d4a434f3232b"
-en_hash = "e081ed2b0b24"
+ja_hash = "5eaa73bb1756"
+en_hash = "0f92e88b9411"
 
 [[section]]
 file = "src/agents_harness/docs/hooks.md"

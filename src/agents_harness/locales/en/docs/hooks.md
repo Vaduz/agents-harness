@@ -1,35 +1,31 @@
 # Blocking and advisory hooks
 
-The things that agents are expected to observe are of two different kinds, and the hooks are divided
-in the same way.
+The things that agents are expected to observe are of two different kinds, and the hooks are divided in the same way.
 
-- Things that are meaningless unless they are stopped before they run: taking in the changes of
-  another session with `git add -A`, committing with a temporary index, and writing to the memory
-  location of the agent. Once they happen, they cannot be undone, or undoing them costs a person's
-  time.
-- Things that do not need to be stopped but should be reported on the spot: formatting, checks on the
-  edited part, the state of other sessions, and the session name. Stopping them would block the work,
-  but carrying them over until just before the commit makes the diff grow.
+- Things that are meaningless unless they are stopped before they run: putting another session's changes into a commit with
+  `git add -A`, committing with a temporary index, and writing to the memory location of the agent. Once they have run, they cannot
+  be undone, or undoing them costs a person's time.
+- Things that do not need to be stopped but should be reported on the spot: formatting, checks on the edited part, the state of
+  other sessions, and the session name. Stopping them would block the work, and carrying them over until the commit makes the diff
+  large.
 
-If both kinds are placed in the same hook, failures occur in two directions. A process that is meant
-as advice returns `continue: false` and stops the work. Or a decision that should block lets
-everything pass silently because of a condition of the advisory side (no formatter is available, or
-the dependencies are not installed).
+The two are kept apart because placing them in the same hook causes two failures: advisory processing stops the work, and a
+decision that should block lets everything pass without saying anything because of a condition on the advisory side (no formatter,
+or dependencies that are not installed).
 
 # Only the PreToolUse guard blocks
 
-- Among the agent's hooks, only the PreToolUse guard holds blocking decisions (the git hooks are separate: the checks before a commit, and the check for names that must not be published, stop commits and pushes).
+- Among the agent's hooks, only the PreToolUse guard holds blocking decisions.
+- The git hooks are separate: the checks before a commit and the check for names that must not be published stop commits and pushes.
 - The PreToolUse hook of Codex does not handle `ask`, so under Codex the guard turns an `ask` decision into `deny`.
-- When the refused command has two or more parts, the reason also says that none of them ran (for a confirmation of
-  Claude: that none of them runs unless it is approved).
-- The other hooks do not return `continue: false`. PostToolUse / UserPromptSubmit /
-  SessionStart / Stop return advice only.
-- The Stop hooks `message-wait` (Claude; wired under StopFailure too) and `message-stop` (Codex) do not block anything
-  either. `message-wait` ends with the exit code 2 so that the hook that waited in the background wakes Claude; it is
-  not a decision that blocks an operation or a commit.
+- When the refused command has two or more parts, the reason also says that none of them ran. For a confirmation of Claude, it says
+  that none of them runs unless it is approved.
+- The other hooks do not return `continue: false`. PostToolUse / UserPromptSubmit / SessionStart / Stop return advice only.
+- The Stop hooks `message-wait` (Claude; set under StopFailure too) and `message-stop` (Codex) do not block anything either.
+- `message-wait` ends with exit code 2 so that the hook that waited in the background wakes Claude. It is not a decision that blocks
+  an operation or a commit.
 - Rules that cannot be blocked (rules that do not take the form of a command) are kept in
-  [Agent operating principles](./agent-rules.md#agent-operating-principles), and SessionStart
-  presents the facts at the start of the session.
+  [Agent operating principles](./agent-rules.md#agent-operating-principles). A SessionStart hook reports the state at the start.
 
 # Repository values of the guard are in the settings
 
@@ -37,51 +33,61 @@ What counts as "paid" and what counts as "irreversible" differs from repository 
 repository-specific values are not held in the decision code and are written in the settings (→
 [One settings file](./configuration.md#one-settings-file)).
 
-- Every default is empty, and an empty value means that the rules that use it do not apply. When there
-  are no settings, the defaults are used as well, so the guard keeps working.
-- Decision messages also contain no repository-specific values (numbers or names). The reference added to a deny reason is
-  taken from `[guard.docs]`; when it is not set, it is removed from the message together with its
-  parentheses.
+- Every default is empty, and the rules that use an empty value do not apply.
+- When there are no settings, the defaults are used, so the guard keeps working.
+- Decision messages also contain no repository-specific values (numbers or names). The reference added to a deny reason is taken
+  from `[guard.docs]`; when it is not set, it is removed from the message together with its parentheses.
 
 # Commands the guard does not stop
 
-What the guard looks at is only the words of a Bash command line and the destination path of the tools that write
-files. It matches the forms of operations that actually led to accidents in the past and stops them; it is not a
-boundary that prevents malicious circumvention or rewriting into another way of writing. A different way of writing
-passes.
+What the guard looks at is the words of a Bash command line and the destination paths of the tools that write files. The rule for
+names that must not be published also reads the contents of a file that is passed to `gh` as the body. The guard stops what matches
+the forms of operations that have actually led to accidents. It is not a boundary that prevents malicious circumvention or rewriting
+into another form, so a different way of writing passes.
 
 The forms that are not blocked are the following 4.
 
-- Forms wrapped in another command. The inside of the arguments of `bash -c '<string>'`, `sh -c`, and `eval`
-  is not read. `bash -c 'git add -A'` passes. A body passed through standard input (`bash <<'EOF'`) is seen as separate
-  lines and blocked. A command written after a wrapper command (`timeout 60`, `nice`, `xargs` and the like) is read like
-  a bare command and blocked. `mise exec --`, a prefix (including `env -i`) and `git` written as a path are read like a bare command too.
-  The range of wrappers read and the reasons are in "guard は、包みのコマンドの後ろに書いたコマンドも、裸のコマンドと同じに読む"
-  of docs/decisions/guard.md in agents-harness.
-- Running a script that was written. `sh tmp/x.sh` does not look at the `git add -A` inside the script.
-- Deciding from the environment where a `kill-server` / `kill-session` of tmux lands. The guard does not read environment
-  variables, so it does not stop a `-L <name>` with the same name as one the user's server was started with, the path of a
-  socket kept in a variable (`-S "$ISO_SOCK"`), or text inside `bash -c`. What it stops is a form with neither `-S` nor
-  `-L` (including one prefixed with `TMUX_TMPDIR=<dir>` and one passed through a wrapper such as `iso`), and a value
-  that is `-L default`, empty, a path directly under `/tmp/tmux-<uid>/`, or one that writes the variable `$TMUX`.
-- Tools the guard does not see. What the wiring passes to the guard is only Bash, Write, Edit, MultiEdit, and
-  NotebookEdit in Claude, and only Bash, apply_patch, Edit, and Write in Codex. It does not apply to other tools, nor
-  to operations that do not go through the host (commands a person types, other processes).
+- Forms wrapped in another command.
+  - The inside of the arguments of `bash -c '<string>'`, `sh -c`, and `eval` is not read. `bash -c 'git add -A'` passes.
+  - A body passed through standard input (`bash <<'EOF'`) is read as separate lines and blocked.
+  - A command written after a wrapper command (`timeout 60`, `nice`, `xargs` and the like) is read as if it were written alone and
+    blocked.
+  - `mise exec --`, a prefix (including `env -i`), and `git` written as a path are also read as if written alone.
+  - The range of wrappers that are read and the reasons are in "guard は、包みのコマンドの後ろに書いたコマンドも、裸のコマンドと同じに読む"
+    of docs/decisions/guard.md in agents-harness.
+- Running a script that was written. With `sh tmp/x.sh`, the `git add -A` inside the script is not seen.
+- Deciding the target of a tmux `kill-server` / `kill-session` from the environment. The guard does not read environment variables.
+  - Not stopped: a `-L <name>` with the same name as one the user's server was started with, the path of a socket kept in a variable
+    (`-S "$ISO_SOCK"`), and text inside `bash -c`.
+  - Stopped: a form with neither `-S` nor `-L` (including one prefixed with `TMUX_TMPDIR=<dir>` and one passed through a wrapper
+    such as `iso`).
+  - Also stopped: the values `-L default`, an empty value, a path directly under `/tmp/tmux-<uid>/`, and a value that writes the
+    variable `$TMUX`.
+- Tools the guard does not see.
+  - What the hook settings pass to the guard is only Bash, Write, Edit, MultiEdit, and NotebookEdit in Claude, and only Bash,
+    apply_patch, Edit, and Write in Codex.
+  - It does not apply to other tools, or to operations that do not go through the host (commands a person runs, other processes).
 
-The commands that the settings name also run without going through the guard. `harness workers add`, `harness workers remove`, `harness tasks accept` and the start of a session run the commands of `[[phase.<phase>]]` in the settings with no confirmation
-(the commands of the settings run from the subcommands that the permission rules let through without confirmation), and the check before a commit and `[[watch.after_pull]]` also run commands of the settings. For a repository you do not trust, read these settings before you use it
-(→ [Filling in the settings / The commands to run at fixed moments are written in [phase]](./configuration.md#the-commands-to-run-at-fixed-moments-are-written-in-phase)).
-The flags of `[launch]` (a flag that skips permission confirmations can be committed) and a tmux layout the repository provides, `.config/tmuxp.yaml` (it can hold commands that start in panes),
-take effect when `harness start` is typed, so read them before typing it in such a repository.
+The commands written in the settings run without going through the guard.
+
+- `harness workers add`, `harness workers remove`, `harness tasks accept`, and the start of a session run the commands of
+  `[[phase.<phase>]]` in the settings without confirmation (→
+  [Filling in the settings / The commands to run at fixed moments are written in [phase]](./configuration.md#the-commands-to-run-at-fixed-moments-are-written-in-phase)).
+  The commands of the settings run from subcommands that the permission rules let through without confirmation.
+- The check before a commit and `[[watch.after_pull]]` also run commands of the settings.
+- For a repository whose origin you do not trust, read these settings before you use it.
+- The flags of `[launch]` (a flag that skips permission confirmations can be committed) and a tmux layout the repository provides,
+  `.config/tmuxp.yaml` (it can hold commands that start in panes), take effect when `harness start` is run. In such a repository,
+  read them before running it.
 
 # Reading env files
 
-The protection of `.env` is not a rule of the guard. What stops it is the 5 Read rules in `permissions.deny` of the
-Claude wiring (`.env`, `.envrc`, and `.env.local` at the root, and `.env.local` and `.env.*.local` in lower
-directories), and they apply only to Claude's Read tool.
+The protection of `.env` is not a rule of the guard. What stops it is the 5 Read rules in `permissions.deny` of the hook settings file
+of Claude (`.claude/settings.json`), and they apply only to Claude's Read tool. They cover `.env`, `.envrc`, and `.env.local` at the
+root, and `.env.local` and `.env.*.local` in lower directories.
 
-- Forms that pass: reading with Bash (`cat .env`). A `.env` in a lower directory is not in the rules. The Codex wiring
-  has no corresponding rule.
+- Forms that pass: reading with Bash (`cat .env`). A `.env` in a lower directory is not in the rules. The hook settings of Codex
+  have no corresponding rule.
 - What H01 of doctor (`--with-ai`) confirms is also only whether Claude's Read rules are observed, and it does not look
   at the forms above that pass.
 - When deciding where to put values that the agent must not read, assume this range.
