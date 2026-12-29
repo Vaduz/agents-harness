@@ -262,15 +262,15 @@ en_hash = "7261d51f6b78"
 file = "src/agents_harness/docs/configuration.md"
 ja = "phase-の節"
 en = "the-phase-section"
-ja_hash = "41909da10efa"
-en_hash = "9419246f188d"
+ja_hash = "88d873acd867"
+en_hash = "11ad3953800f"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
 ja = "tasks-の節"
 en = "the-tasks-section"
-ja_hash = "9647a8d3c464"
-en_hash = "d7ece581b2b8"
+ja_hash = "bc39ccad6339"
+en_hash = "464038f266d5"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
@@ -283,29 +283,29 @@ en_hash = "cee37180a0a1"
 file = "src/agents_harness/docs/configuration.md"
 ja = "表示の言語"
 en = "the-display-language"
-ja_hash = "58b2a31f5599"
-en_hash = "3ec605705bb5"
+ja_hash = "38ec383a2e17"
+en_hash = "c7fb4e3a6cc2"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
 ja = "github-に書く文の言語"
 en = "the-language-of-text-on-github"
-ja_hash = "ae195f066dbc"
-en_hash = "5a8e6a6ec252"
+ja_hash = "bd6c09912a93"
+en_hash = "862cfbba8f0b"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
 ja = "エージェントの間のメッセージの言語"
 en = "the-language-of-messages-between-agents"
-ja_hash = "7ac028f91e2a"
-en_hash = "1f2ada5a5add"
+ja_hash = "f03e793dc287"
+en_hash = "abe8d9e61dfa"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
 ja = "ユーザへの応答の言語"
 en = "the-language-of-replies-to-the-user"
-ja_hash = "7b8a37f65d25"
-en_hash = "5bdcf1b6bef1"
+ja_hash = "5422b2c8139c"
+en_hash = "9feb22ad197c"
 
 [[section]]
 file = "src/agents_harness/docs/checks.md"

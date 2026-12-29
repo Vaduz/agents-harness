@@ -339,146 +339,192 @@ token は、送り先を限る。
 
 # `[phase]` の節
 
-`harness workers add`・`harness workers remove`・`harness tasks accept` と、Claude のセッションの開始が、設定の `[[phase.<フェーズ>]]` のコマンドを回す。
-キーと既定値は書き写さず、[キーと既定値](#キーと既定値)の `section_defaults` の `phase` を見る。
-ここには、キーを読むだけでは分からない決定を置く。置き場・形・理由・測った値は、agents-harness の決定の記録 phases にある。
+`[phase]` は、決まった操作の後やセッションの開始時に実行するコマンドを設定する。コマンドは `[[phase.<フェーズ>]]` の行に書く。実行するのは、`harness workers add`・`harness workers remove`・`harness tasks accept` と、Claude のセッションの開始のフックである。
+キーと既定値は [キーと既定値](#キーと既定値) の一覧にあり、使い方は `harness phases -h` にある。保存先・形式・理由・測った値は、agents-harness の決定の記録 phases にある。
 
-- フェーズは 4 つで、既定はどれもコマンドが無い（何も回さない）。
-  - `worker_add` は、`workers add` が clone を用意した後、ペインを開く前に回す。ディレクトリは足す Worker の clone。
-  - `worker_remove` は、`workers remove` がペインを閉じた後に回す。ディレクトリは残る Worker の clone。
-  - `task_accept` は、`tasks accept` が受け入れを記録した後に回す。ディレクトリは担当だった Worker の clone で、その clone のセッションが全部 idle のときだけ回る。
-  - `session_start` は、Claude のセッションの開始の hook（`session-start-tools`）の最後に回す。そのセッション自身の clone で回る。Codex には SessionStart の hook の配線が無いので、Codex は回さない。
-  - `tasks assign` と `restart` の前には置かない。
-- 確認なしで回る。設定に書いたコマンドは、許可の規則で確認なしに通る下位コマンド（`harness workers`・`harness tasks`）から、また SessionStart の hook から回る。承認の仕組みは無い。信頼していない由来のリポジトリでは、`[[phase.*]]` を読んでから使う（ユーザの決定）。`harness phases list` が、回すものを出す。
-- 回す定義は、HEAD に commit した設定のものだけで、作業ツリーの書きかけは回さない。Organizer の側の 3 つは Organizer の clone の HEAD、`session_start` はそのセッションの clone の HEAD を読む。設定に誤りがあるフェーズは、理由を言って何も回さない。
-- 行は `command` と、`label`・`args`・`timeout_seconds`・`required` を持てる。`[[watch.after_pull]]` と同じ形（`label`・`command`・`args`）に、期限と失敗の扱いを足した。shell は通さず、`command` と `args` をそのまま起動する。環境は、その clone で `mise env` が解決するものと、`HARNESS_PHASE`・`HARNESS_PHASE_LABEL`・`HARNESS_PHASE_CLONE`・`HARNESS_PHASE_ORGANIZER_ROOT`（分かるときは `HARNESS_PHASE_WORKER`・`HARNESS_PHASE_ISSUE`）の変数。
-- 失敗は警告して続け、`required = true` の行の失敗だけが元の操作を止める（`worker_add` はペインを開かない。`worker_remove` と `task_accept` は済んでいるので終了コードを 1 にするだけ。`session_start` には書けない）。期限を過ぎたコマンドは、子と一緒に止める。
-- 動いているセッションのある clone では回さない。同じ clone で 2 つのフェーズは同時に回らない。出力の全文は、clone の外の `<state>/agents-harness/phases/<リポジトリ>/` に、新しい方から 20 件が残る。
-- 長い掃除のコマンドは、動いている clone を壊さないことを、コマンドを書く人が確認する。
+- フェーズは 4 つで、どれも既定ではコマンドが無い。
+- `worker_add` は、`workers add` が clone を用意した後、ペインを開く前に、追加する Worker の clone で実行する。
+- `worker_remove` は、`workers remove` がペインを閉じた後に、残る Worker の clone で実行する。
+- `task_accept` は、`tasks accept` が受け入れを記録した後に、担当だった Worker の clone で実行する。
+- `session_start` は、Claude のセッションの開始のフック（`session-start-tools`）の最後に、そのセッションの clone で実行する。Codex には SessionStart のフックの設定が無いので、実行しない。
+- `tasks assign` と `restart` の前のフェーズは無い。
+
+実行する条件は、フェーズごとに決まる。
+
+- `worker_add` は、clone にセッションがあると実行しない。
+- `task_accept` は、clone のセッションが全部 idle のときだけ実行する。
+- `session_start` は、clone にほかのセッションがあると実行しない。
+- `worker_remove` には、セッションの条件が無い。
+- 同じ clone で、2 つのフェーズは同時に実行しない。
+
+設定に書いたコマンドは、確認なしで実行される。
+
+- コマンドは、許可の規則で確認なしに通るサブコマンド（`harness workers`・`harness tasks`）と、SessionStart のフックから実行される。承認の仕組みは無い。
+- 信頼していない由来のリポジトリでは、`[[phase.*]]` を読んでから使う。
+- `harness phases list` は、実行する定義を表示する。
+- 実行するのは、HEAD に commit した設定の定義だけである。ワーキングツリーの未 commit の定義は実行しない。
+- `worker_add`・`worker_remove`・`task_accept` は Organizer の clone の HEAD を、`session_start` はそのセッションの clone の HEAD を読む。
+- `[phase]` のどこかに誤りがあると、実行しようとしたフェーズは何も実行せず、理由を表示する。
+
+行には、次の規則がある。
+
+- `command` は必須で、`label`・`args`・`timeout_seconds`・`required` を書ける。
+- shell を通さず、`command` と `args` をそのまま起動する。
+- 環境には、その clone で `mise env` が解決する変数と、`HARNESS_PHASE`・`HARNESS_PHASE_LABEL`・`HARNESS_PHASE_CLONE`・`HARNESS_PHASE_ORGANIZER_ROOT` がある。分かるときは、`HARNESS_PHASE_WORKER`・`HARNESS_PHASE_ISSUE` もある。
+- `timeout_seconds` は 1 から 3600 で、既定は 600 である。`session_start` では 1 から 300 で、既定は 60 である。
+- 期限を過ぎたコマンドは、子プロセスと一緒に停止する。
+- 行が失敗すると、警告して次の行を実行する。
+- `required = true`（既定は false）の行が失敗すると、後の行を実行せず、元の操作を失敗にする。`worker_add` はペインを開かない。`worker_remove` と `task_accept` は操作が済んでいるので、終了コードを 1 にする。
+- `session_start` には `required` を書けない。
+- 出力の全文は、clone の外の `<state>/agents-harness/phases/<リポジトリ>/` に、新しい方から 20 件が残る。
+- 時間のかかる掃除のコマンドは、動いている clone を壊さないことを、コマンドを書く人が確認する。
 
 # `[tasks]` の節
 
-Worker が作業を渡す流れ（既定のブランチへ push する形か、PR の形か）と、PR の merge の方法は、設定の `[tasks]` で選ぶ。
-キーと既定値は書き写さず、[キーと既定値](#キーと既定値)の `section_defaults` の `tasks` を見る。
-ここには、キーを読むだけでは分からない決定を置く。置き場・形・理由・測った値は、agents-harness の決定の記録 tasks にある。
+`[tasks]` は、Worker が作業を渡す流れと、PR の merge の方法と、Worker が push の前に実行するチェックを設定する。流れは、既定のブランチへ push する形と、PR の形の 2 つである（→ [複数のエージェントで作業する / 作業の流れ](./multi-agent.md#作業の流れ)）。
+キーと既定値は [キーと既定値](#キーと既定値) の一覧にある。保存先・形式・理由・測った値は、agents-harness の決定の記録 tasks にある。
 
-- 流れは 2 つある（→ [複数のエージェントで作業する / 作業の流れ](./multi-agent.md#作業の流れ)）。
-- 既定は PR の形。`[tasks] flow` を書かないリポジトリは PR の形で動く。push の形で動かすリポジトリは、`flow = "push"` と書いて commit する。
-  GitHub を使わないリポジトリ（origin が GitHub のリポジトリでない）は、`flow = "push"` を書くまで、PR の形の `harness tasks assign` が理由を出して止まる。
-- 流れは、clone の HEAD に commit した設定から読む（作業ツリーの未 commit の値は読まない）。`harness tasks assign` が読んだ値を担当の記録に書くので、担当は割り当てたときの流れのまま進む。Worker の clone が commit した値が記録と違えば、`harness tasks brief` と `report` が警告する。
-- PR の形で PR を作れないとき（origin が GitHub でない・`gh` が無い・ログインしていない）は、`harness tasks assign` と `report` が理由を出して止まる。push の形で動かすには、`[tasks] flow` に `push` を書く。
-- PR の形のとき、guard が、Worker の clone から既定のブランチへの push を止める。branch への push・tag の push・Organizer の clone からの push は止めない。force push の規則は変えない。branch が既定のブランチの先頭を持たないときは、既定のブランチを branch に merge して push する（rebase して force push はしない）。
-- GitHub への書き込み（PR を開く・review の comment・merge・branch を消す）は、役割が `gh` を自分で打つ。ハーネスは GitHub を読むだけで、書かない。review の状態（approve・request changes）には頼らず、担当の状態は `harness tasks` の記録だけが持つ。
-- `merge_method`（`squash` か `merge`）は、Organizer が `gh pr merge` に渡す方法。squash の commit の件名と本文は、Worker が書いた PR の title と本文を、Organizer が読んで明示する。
-- `push_check`（先頭にプログラムを書いた、文字列の並び）は、PR の形の Worker が push の前に回す検査。書かないときの値は、配る設定のコメントの行にある。clone の HEAD に commit した設定から読み、担当の記録には書かない。読めない値は、知らせが理由を言い、Worker に Organizer へ聞かせる。
-- 役割を持つセッションには、セッションの頭の知らせが、このリポジトリの流れと、PR の形では Worker が push の前に回す検査を言う。役割文は「知らせが名指した検査」と書き、既定の値は役割文に写さない。
+- `flow` は `pr` か `push` で、既定は `pr` である。`flow` を書かないリポジトリは、PR の形で動く。
+- push の形にするリポジトリは、`flow = "push"` を書いて commit する。
+- PR の形で PR を作れないとき（origin が GitHub のリポジトリでない・`gh` が無い・ログインしていない）は、`harness tasks assign` と `report` が理由を表示して止まる。GitHub を使わないリポジトリは、`flow = "push"` を書くまで割り当てができない。
+- 流れは、clone の HEAD に commit した設定から読む。ワーキングツリーの未 commit の値は読まない。
+- `harness tasks assign` は読んだ流れを担当の記録に書く。担当は、割り当てたときの流れのまま進む。
+- Worker の clone が commit した値が記録と違うと、`harness tasks brief` と `report` が警告する。
+- `flow` と `merge_method` に知らない値を書くと、エラーになる。
+- PR の形では、guard が、Worker の clone から既定のブランチへの push を止める。
+- branch への push・tag の push・Organizer の clone からの push は止めない。force push の規則は変わらない。
+- branch が既定のブランチの先頭を持たないときは、既定のブランチを branch に merge して push する。rebase して force push はしない。
+- GitHub への書き込み（PR を開く・review の comment・merge・branch の削除）は、役割のエージェントが `gh` を実行する。ハーネスは GitHub を読み取るだけである。
+- 担当の状態は、`harness tasks` の記録だけが持つ。review の状態（approve・request changes）は使わない。
+- `merge_method` は `squash` か `merge` で、既定は `squash` である。Organizer が `gh pr merge` に指定する。
+- squash の commit の件名と本文は、Worker が書いた PR の title と本文を Organizer が読んで指定する。
+- `push_check` は、PR の形の Worker が push の前に実行するチェックである。先頭をプログラム名にした文字列の配列で書き、既定は `["harness", "check"]` である。
+- `push_check` は、clone の HEAD に commit した設定から読み、担当の記録には書かない。
+- `push_check` の値が読み取れないときは、セッションの頭の知らせが理由を伝え、Worker に Organizer へ確認させる。
+- 役割のあるセッションには、セッションの頭の知らせが、このリポジトリの流れと、PR の形では Worker が push の前に実行するチェックを伝える。役割プロンプトはこの知らせを参照し、既定の値を書かない。
 
 # 言語の設定
 
 ## 表示の言語
 
-ハーネスの出力（CLI の説明と結果・deny の理由・hook の知らせ・点検の文）は、日本語と英語を持つ。訳がまだ無い文面は日本語で出るので、
-1 つの出力に 2 つの言語が混ざることがある。
+ハーネスの出力（CLI の説明と結果・deny の理由・フックの知らせ・点検の文）は、日本語と英語を持つ。訳がまだ無い文面は日本語で表示されるので、1 つの出力に 2 つの言語が混ざることがある。
 
-表示の言語は、上から順に見て最初に決まったものになる。決め方の正本は agents-harness の
-crates/agents-harness/src/i18n/language.rs。
+表示の言語は、次の順で最初に決まった値である。決め方の定義は、agents-harness の crates/agents-harness/src/i18n/language.rs にある。
 
 1. `AGENTS_HARNESS_LANG`（`ja` か `en`）。言語を示さない値は、無いものとして次へ進む。
-2. `LC_ALL` → `LC_MESSAGES` → `LANG` のうち、最初に空でないもの 1 つ（`ja_JP.UTF-8` なら ja、`en_US.UTF-8` なら en）。
-   `C`・`C.UTF-8`・`POSIX` と、対応していない言語は「指定なし」で、下位の変数へは降りずに次へ進む（POSIX の慣例）。
+2. `LC_ALL`・`LC_MESSAGES`・`LANG` のうち、この順で最初に空でないもの 1 つ（`ja_JP.UTF-8` なら ja、`en_US.UTF-8` なら en）。
+   `C`・`C.UTF-8`・`POSIX` と、対応していない言語は「指定なし」で、後の変数を見ずに次へ進む（POSIX の慣例）。
 3. `[language] repository`。
 4. コードの既定値（en）。
 
-実行ファイルを起動する前に動く bootstrap の知らせ（起動できない・build できない・mise を入れた）も同じ順で決める。
+- 実行ファイルを起動する前に動く bootstrap の知らせ（起動できない・build できない・mise を入れた）も、同じ順で決める。
+- 環境を設定より先に見るのは、設定がリポジトリで共有され、見る人ごとの表示の言語を決める場所でないためである。
+- 判定・値・終了コードと、点検の `--json` のキーと値は、言語で変えない。
 
-`[language] repository` は、リポジトリに残る文面（commit の文面・設定の雛形の注釈）と、届ける文書と役割文の言語も
-決める。こちらは環境では変えない。実行した人ごとに変えると、同じ
-リポジトリの履歴と文書に言語が混ざるため。既定値は en なので、日本語を
-使うリポジトリは `repository = "ja"` を書く。書いていなければ既定の言語が効いている旨を、点検（C33）が注で案内する。
+`[language] repository` は、リポジトリに残る文面と、配布する文書・役割プロンプトの言語も決める。
 
-キーの無い clone は、既定の言語（en）で読む。前に届けた言語（バージョンの固定ファイルの `language`）が既定と違っても、
-`sync --to`・自動のバージョンアップ・`sync`・`template apply`・`install`・`init` は止めずに進む。キーを書かずに ja で
-届けた clone は、sync を打つと en で届け直される。今の言語を保つなら、`repository` にその言語を書いてから sync を打つ。
-新しく init する clone は、init が設定に `repository` を書く。
+- この言語は、環境では変えない。実行した人ごとに変えると、同じリポジトリの履歴と文書に言語が混ざるためである。
+- 既定は en である。日本語を使うリポジトリは `repository = "ja"` を書く。
+- 書いていなければ、既定の言語が適用されていることを、点検の C33 が注で表示する。
+- キーの無い clone は、en で読む。
+- バージョンの固定ファイルの `language`（前に配布した言語）が既定と違っても、`sync --to`・自動のバージョンアップ・`sync`・`template apply`・`install`・`init` は止まらない。
+- キーを書かずに ja で配布した clone は、sync を実行すると en に置き換わる。今の言語を保つには、`repository` にその言語を書いてから sync を実行する。
+- 新しく init する clone には、init が設定に `repository` を書く。
 
-今この値で決まるリポジトリに残る文面は 6 つある。自動のバージョンアップの commit の文面（`[language] github` を書いた clone では、
-その言語）、init が
-書く設定の雛形の頭の注釈、自動のバージョンアップが commit できなかったときに git-dir に残す記録の頭の注釈、バージョンの固定
-（.config/mise/conf.d/agents-harness.toml）の頭の注釈、バージョンの固定ファイル（.agents/harness/harness-pin.toml）の頭の注釈、
-テンプレートを当てた記録（.config/agent-harness-template.toml）の頭の注釈。雛形とファイルのキーの行と、git-dir の記録の
-欄の名前（`時刻:`・`バージョンアップ:`・`理由:`・`パス:`・`出力:`）は形式なので言語で変えない。設定の言語の違うセッションが書いた
-記録も読めるようにするため。自動のバージョンアップの知らせと、記録の理由の欄の文は表示の言語で出る。
+この値で言語が決まる、リポジトリに残る文面は 6 つある。
 
-届ける文書・役割文・skill と package.fragment.json は、この値の言語の訳が在ればその訳を、無ければ原文を、同じ届け先に
-届ける。sync は届けた
-言語をバージョンの固定ファイル（.agents/harness/harness-pin.toml）の `language` に書く（この行の無い記録は ja で届けたものと
-して読む）。この値を変えると、sync を打つまで `sync --check` に差が出て（点検の T10）、点検の C33 が届けた言語と設定の
-言語の違いを fail で出す。sync を打てば直る。出力の中の文書の参照（文面の参照と点検の導入方法）も、表示の言語ではなく
-この値の言語の文書の見出しを、その clone で開けるパス（派生リポジトリでは届けた先）で指す。
+- 自動のバージョンアップの commit の文面。`[language] github` を書いた clone では、その言語になる。
+- init が書く設定ファイルの冒頭のコメント。
+- 自動のバージョンアップが commit できなかったときに git-dir に残す記録の冒頭のコメント。
+- バージョンの固定（.config/mise/conf.d/agents-harness.toml）の冒頭のコメント。
+- バージョンの固定ファイル（.agents/harness/harness-pin.toml）の冒頭のコメント。
+- テンプレートを適用した記録（.config/agent-harness-template.toml）の冒頭のコメント。
 
-seed（README・AGENTS.md・設定の雛形など、初回だけ置くもの）も、この値の言語の訳が在ればその訳を、無ければ原文を当てる。
-init は、リポジトリの言語を `--language` > 対象の clone の設定 > コードの既定値 の順に決め、設定の
-雛形・届けるファイル・seed の 3 つに同じ言語を使い、雛形に `repository` の行を書く。在る設定は書き換えないので、
-`--language` が設定の言語と違えば何も書かずに止まる。
+設定ファイルとこれらのファイルのキーの行と、git-dir の記録のフィールド名（`時刻:`・`バージョンアップ:`・`理由:`・`パス:`・`出力:`）は形式なので、言語で変えない。言語の設定が違うセッションが書いた記録も読めるようにするためである。
+自動のバージョンアップの知らせと、記録の理由のフィールドの文は、表示の言語で出力する。
+
+配布する文書・役割プロンプト・skill と package.fragment.json は、この値で決まる。
+
+- この値の言語の訳があれば訳を、無ければ原文を、同じ配布先に配布する。
+- sync は、配布した言語をバージョンの固定ファイル（.agents/harness/harness-pin.toml）の `language` に書く。この行が無い記録は、ja で配布したものとして読む。
+- この値を変えると、sync を実行するまで `sync --check` に差分が出て（点検の T10）、点検の C33 が、配布した言語と設定の言語の違いを fail にする。sync を実行すると直る。
+- 出力の中の文書の参照（文面の参照と点検の導入方法）は、表示の言語でなく、この値の言語の文書の見出しを指す。パスは、その clone で開けるパス（派生リポジトリでは配布先）である。
+
+seed（README・AGENTS.md・設定の seed など、初回だけ置くもの）も、この値で決まる。
+
+- この値の言語の訳があれば訳を、無ければ原文を適用する。
+- init は、リポジトリの言語を `--language`、対象の clone の設定、コードの既定値の順に決める。設定ファイル・配布するファイル・seed の 3 つに同じ言語を使い、設定ファイルに `repository` の行を書く。
+- init は、既にある設定ファイルを書き換えない。`--language` が設定の言語と違えば、何も書かずに止まる。
 
 作った後に言語を変える手順は、次のとおり。
 
 1. この値を書き換える。
-2. sync を打つ（届ける文書と役割文が替わる）。
-3. `template apply --check` で見る。
-4. `template apply` を打つ。
+2. sync を実行する（配布する文書と役割プロンプトが置き換わる）。
+3. `template apply --check` で確認する。
+4. `template apply` を実行する。
 
-seed を当てるまでの間は、seed の AGENTS.md の目次（前の言語の見出し）が届けた文書の見出しに着かず、文書の検査（点検の C21）が落ち、点検の C33 が前の言語のバージョンのままの seed を数えて fail で出す。
+seed を適用するまでの間は、seed の AGENTS.md の目次（前の言語の見出し）のリンク先が配布した文書に無いので、文書のチェック（点検の C21）が失敗する。点検の C33 は、前の言語のバージョンのままの seed を数えて fail にする。
 
-- 手を入れていない seed（当てた記録のバージョンのまま）は、古いだけとして新しい言語の今のバージョンに替わる。当てた記録の無い clone でも、
-  どれかの言語の過去のバージョンのままなら同じ。
-- 手を入れた seed は、当てた記録のバージョンが別の言語のバージョンなので 3 方向マージを当てず、「前に適用したバージョンが別の言語」として書かずに、
-  新しい言語の今のバージョンを `tmp/` の下に出す。それに自分の変更を写して `template apply --resolved <パス>` で記録するか、
-  `--overwrite <単位>` で単位ごと今のバージョンにそろえて、退避から自分の変更を写す。AGENTS.md（プロジェクト名と節を書き足す）と
-  設定（`repository` の行を書き換える）は、ほぼ必ずこちらになる。
+`template apply` は、言語を変えた後の seed を次のように扱う。
 
-環境を設定より先に見るのは、設定がリポジトリで共有されるもので、見る人ごとの表示の言語を決める場所ではないため。判定・値・終了コードと、点検の `--json` のキーと
-値は言語で変えない。
+- 適用した記録のバージョンのままの seed は、古いだけのものとして、新しい言語の今のバージョンに置き換える。適用した記録の無い clone でも、どれかの言語の過去のバージョンのままなら同じである。
+- 手を加えた seed は、適用した記録のバージョンが別の言語のバージョンなので、3 方向マージをしない。「前に適用したバージョンが別の言語」として書き換えずに、新しい言語の今のバージョンを `tmp/` の下に出力する。
+- 手を加えた seed は、出力されたファイルに自分の変更をコピーして `template apply --resolved <パス>` で記録するか、`--overwrite <単位>` で単位ごと今のバージョンにして、退避したファイルから自分の変更をコピーする。
+- AGENTS.md（プロジェクト名と節を追記する）と設定ファイル（`repository` の行を書き換える）は、ほぼ必ず手を加えた seed になる。
 
 ## GitHub に書く文の言語
 
-- `[language] github` — GitHub に書く文の言語（`ja` か `en`）。対象は、Issue と PR の title と本文と comment と review、commit の
-  メッセージ、Release の本文。書かない・空・言語でない値はリポジトリの言語で、言語でない値は点検（C33）が fail にする。書いた clone では、
-  セッションの頭の知らせが値を言い、セッションの開始時の自動のバージョンアップの commit の件名もこの言語になる。文書は、書いても
-  `[language] repository` の言語のまま。
+- `[language] github` は、GitHub に書く文の言語（`ja` か `en`）である。
+- 対象は、Issue と PR の title・本文・comment・review、commit のメッセージ、Release の本文である。
+- 書かない・空・言語でない値のときは、リポジトリの言語になる。言語でない値は、点検の C33 が fail にする。
+- 値を書いた clone では、セッションの頭の知らせが値を伝える。セッションの開始時の自動のバージョンアップの commit の件名も、この言語になる。
+- 文書は、値を書いても `[language] repository` の言語のままである。
 
 ## エージェントの間のメッセージの言語
 
-エージェントが互いに送るメッセージは、`[language] message`（`ja` か `en`。既定は `en`）の言語で書く。対象は、Organizer と Worker の間・
-リポジトリをまたぐ Organizer の間・割り当てと報告と差し戻しの本文。Issue・commit の文面・文書・PR の title と本文と comment は対象でない。
-文書はリポジトリの言語（`[language] repository`）で、ほかは `[language] github` の言語（書かないときはリポジトリの言語）で書く。ユーザへの応答の言語は別のキー（→ [ユーザへの応答の言語](#ユーザへの応答の言語)）。
+エージェントが互いに送るメッセージは、`[language] message`（`ja` か `en`。既定は `en`）の言語で書く。
 
-- 表示の言語（ユーザが読む画面と CLI の出力の言語）とは別のキーで、表示の言語は変えない。メッセージの言語は `[language] repository` と
-  同じく、環境では変えず、設定だけで決める。環境で変えると、同じリポジトリのエージェントの間で言語が揃わなくなる。
-- エージェントが書く本文は、役割文の規則で伝える。役割文は固定の文なので「設定の言語（既定は英語）」までを言い、このリポジトリの
-  値は、役割を持つセッションの頭と、会話の圧縮の後と、`/clear` の後の新しい会話に、セッションの頭の知らせが 1 文で言う。役割を持たないセッションと、
-  SessionStart の配線が無い Codex は、[メッセージの内容と宛先](./multi-agent.md#メッセージの内容と宛先)の規則で読む。
-- ハーネスが組み立てる本文も、この値の言語で書く: `harness tasks assign`・`report`・`reject` が付ける文、watch が Organizer へ送る
-  知らせ（担当が報告しないまま idle・担当のセッションが無い・ディスクの空きが少ない・予定の配信の 1 行）と、Codex の送り箱の件を届けられなかったときに `harness` が送り手へ返す答え。watch は 1 つのプロセスで複数の
-  リポジトリを扱うので、その知らせの言語は、知らせが扱うリポジトリの設定から読む。`harness schedule` でユーザが書いた依頼の本文は
-  訳さない。
-- 表示の言語に依らず英語で出すもの: ペインへ打つ通知の 1 行（`[harness message] m-… arrived from …`）と、動かされた Claude が受け取る同じ行（hook message-wait）。
-  `harness message` と `harness tasks` の下位コマンドの標準出力と標準エラー出力（`send`・`read`・`list` と、`assign`・`reject`・`accept`・`withdraw`・`report`・`list`・`brief` の結果・断り・引数の誤り。
-  `read` の頭の行と `list` の表を含む）。読み手はエージェントで、本文が英語（既定）のとき、枠だけが日本語だと 1 つの画面に 2 つの言語が混ざるため。`--json` のキーと値は、もともと言語で変えない。
-- 表示の言語のままのもの: この 2 つの下位コマンドの `--help`（使い方の文書）・`harness watch` の画面と `harness sessions`（人が読む画面）・hook の出力（上の通知の行を除く）・
-  セッションの頭の知らせ。
-- 日本語で書く clone は `message = "ja"` を書く。書かなければ既定の英語が効いている旨と、値が言語でないときの fail を、点検（C33）が見る。
+- 対象は、Organizer と Worker の間、リポジトリをまたぐ Organizer の間のメッセージと、割り当て・報告・差し戻しの本文である。
+- Issue・commit の文面・文書・PR の title と本文と comment は対象でない。文書はリポジトリの言語（`[language] repository`）で、ほかは `[language] github` の言語（書かないときはリポジトリの言語）で書く。
+- ユーザへの応答の言語は、別のキーで決める（→ [ユーザへの応答の言語](#ユーザへの応答の言語)）。
+- 表示の言語（ユーザが読む画面と CLI の出力の言語）とは別のキーで、このキーは表示の言語を変えない。
+- `[language] repository` と同じく、環境では変えず、設定だけで決める。環境で変えると、同じリポジトリのエージェントの間で言語が揃わなくなるためである。
+- エージェントが書く本文の言語は、役割プロンプトの規則で伝える。役割プロンプトは固定の文なので、「設定の言語（既定は英語）」とまで書く。
+- このリポジトリの値は、役割のあるセッションの開始時・会話の圧縮の後・`/clear` の後の新しい会話で、セッションの頭の知らせが 1 文で伝える。
+- 役割の無いセッションと、SessionStart のフックの設定が無い Codex は、[メッセージの内容と宛先](./multi-agent.md#メッセージの内容と宛先) の規則を読む。
+- 日本語で書く clone は `message = "ja"` を書く。点検の C33 は、書かなければ既定の英語が適用されていることを表示し、値が言語でなければ fail にする。
+- 届いたメッセージを翻訳する機能は無い。受け手は別の言語のメッセージもそのまま読み、返すときは届いた言語に合わせず、設定の言語で書く。
 
-届いたメッセージを訳す機能は持たない。受け手は別の言語のメッセージもそのまま読み、返すときは届いた言語に合わせず、設定の言語で書く。
+ハーネスが組み立てる本文も、この値の言語で書く。
+
+- 対象は、`harness tasks assign`・`report`・`reject` が付ける文、watch が Organizer へ送る通知（担当が報告しないまま idle・担当のセッションが無い・ディスクの空きが少ない・予定の配信の 1 行）、Codex の送り箱のメッセージを送れなかったときに `harness` が送り手へ返す答えである。
+- watch は 1 つのプロセスで複数のリポジトリを扱うので、通知の言語は、通知の対象のリポジトリの設定から読む。
+- `harness schedule` でユーザが書いた依頼の本文は、翻訳しない。
+
+表示の言語に依らず、次のものは英語で出す。
+
+- ペインへ入力する通知の 1 行（`[harness message] m-… arrived from …`）と、起動された Claude が受け取る同じ行（フック message-wait）。
+- `harness message` と `harness tasks` のサブコマンドの標準出力と標準エラー出力（`send`・`read`・`list` と、`assign`・`reject`・`accept`・`withdraw`・`report`・`list`・`brief` の結果・断り・引数の誤り。`read` の冒頭の行と `list` の表を含む）。
+- これらを読むのはエージェントで、本文が英語（既定）のときに周りの文だけが日本語だと、1 つの画面に 2 つの言語が混ざるためである。`--json` のキーと値は、もともと言語で変えない。
+
+次のものは、表示の言語のままである。
+
+- `harness message` と `harness tasks` の `--help`。
+- `harness watch` の画面と `harness sessions`。
+- 上の通知の行を除くフックの出力と、セッションの頭の知らせ。
 
 ## ユーザへの応答の言語
 
 Organizer と Worker がユーザへ書く応答は、役割ごとのキー `[language] organizer_reply`・`[language] worker_reply`（`ja` か `en`）の言語で書く。
 
-- 応答は、セッションが会話でユーザへ書く文: 答え・ユーザへの報告・ユーザへの質問（AskUserQuestion を含む）。応答でないもの: Issue と Issue の comment・commit の文面・
-  PR の title と本文と comment（`[language] github` の言語。書かないときはリポジトリの言語）と、文書・コードの注釈（リポジトリの言語）。エージェントの間のメッセージは `[language] message` で決まる。応答の中に引く道具の出力は訳さない。
-- 書かない・空・言語でない値: リポジトリの言語（`[language] repository`）。キーが無かったときの書き方と同じなので、何も書かない clone のふるまいは変わらない。言語でない値は、点検（C33）が値を理由にして fail にする
-  （黙ってリポジトリの言語が効くと、書き間違いが何も言われずに無視されるため）。メッセージの言語と同じく、環境では変えず、設定だけで決める。
-- 値は、役割を持つセッションの頭と、会話の圧縮の後と、`/clear` の後の新しい会話に、セッションの頭の知らせが 1 文で言う（自分の役割のキーの値だけ）。役割を持たないセッションと、SessionStart の配線が無い Codex は、
-  役割文とこの節で読む。
-- Organizer だけ日本語で、Worker は英語にするなら、リポジトリの言語が `en` のまま `organizer_reply = "ja"` と `worker_reply = "en"` を書く。
+- 応答は、セッションが会話でユーザへ書く文である。答え・ユーザへの報告・ユーザへの質問（AskUserQuestion を含む）がこれである。
+- Issue と Issue の comment・commit の文面・PR の title と本文と comment は、応答でない。`[language] github` の言語（書かないときはリポジトリの言語）で書く。
+- 文書とコードのコメントも応答でなく、リポジトリの言語で書く。
+- エージェントの間のメッセージの言語は、`[language] message` で決まる。
+- 応答に引用するツールの出力は、翻訳しない。
+- 書かない・空・言語でない値のときは、リポジトリの言語（`[language] repository`）になる。何も書かない clone のふるまいは、キーが無かったときと変わらない。
+- 言語でない値は、点検の C33 が値を示して fail にする。何も表示せずリポジトリの言語にすると、書き誤りに気付けないためである。
+- メッセージの言語と同じく、環境では変えず、設定だけで決める。
+- 値は、役割のあるセッションの開始時・会話の圧縮の後・`/clear` の後の新しい会話で、セッションの頭の知らせが 1 文で伝える。伝えるのは、自分の役割のキーの値だけである。
+- 役割の無いセッションと、SessionStart のフックの設定が無い Codex は、役割プロンプトとこの節を読む。
+- Organizer だけ日本語にして Worker は英語にするなら、リポジトリの言語を `en` のままにして、`organizer_reply = "ja"` と `worker_reply = "en"` を書く。

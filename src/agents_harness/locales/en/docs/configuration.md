@@ -464,168 +464,279 @@ Where tokens are sent is limited.
 
 # The `[phase]` section
 
-`harness workers add`, `harness workers remove`, `harness tasks accept` and the start of a Claude session run the commands of `[[phase.<phase>]]` in the settings.
-The keys and their defaults are not copied here; see `phase` in `section_defaults`, in [Keys and defaults](#keys-and-defaults).
-Here are the decisions that reading the keys does not tell. The place, the form, the reasons and the measured values are in the decision record phases of agents-harness.
+`[phase]` configures the commands run after certain operations or at the start of a session. A command is written in
+a `[[phase.<phase>]]` row. They are run by `harness workers add`, `harness workers remove`, `harness tasks accept` and
+the session start hook of Claude.
+The keys and defaults are in the list in [Keys and defaults](#keys-and-defaults), and the usage is in
+`harness phases -h`. Where things are stored, their form, the reasons and the measured values are in agents-harness's
+decision record phases.
 
-- There are four phases, and the default of each is no command (nothing runs).
-  - `worker_add` runs when `workers add` has prepared the clone, before the pane is opened. The directory is the clone of the Worker that is added.
-  - `worker_remove` runs when `workers remove` has closed the pane. The directory is the clone of the Worker that stays.
-  - `task_accept` runs when `tasks accept` has recorded the acceptance. The directory is the clone of the Worker that had the task, and it runs only when every session in that clone is idle.
-  - `session_start` runs last in the hook of the start of a Claude session (`session-start-tools`), in the clone of that session itself. Codex has no SessionStart hook wiring, so Codex does not run it.
-  - There is none before `tasks assign` or `restart`.
-- They run with no confirmation. The commands written in the settings run from the subcommands that the permission rules let through without confirmation (`harness workers` and `harness tasks`), and from the SessionStart hook. There is no approval. For a repository you do not trust, read `[[phase.*]]` before you use it (the user's decision). `harness phases list` shows what runs.
-- Only the definitions of the settings committed at HEAD run; what is half written in the working tree does not. The three phases on the Organizer's side read HEAD of the Organizer's clone, and `session_start` reads HEAD of the clone of the session. A phase whose settings have a mistake says why and runs nothing.
-- A row has `command`, and may have `label`, `args`, `timeout_seconds` and `required`. The form is that of `[[watch.after_pull]]` (`label`, `command`, `args`) with the limit and the handling of a failure added. No shell is used; `command` and `args` are started as they are. The environment is the one `mise env` resolves in that clone, and the variables `HARNESS_PHASE`, `HARNESS_PHASE_LABEL`, `HARNESS_PHASE_CLONE` and `HARNESS_PHASE_ORGANIZER_ROOT` (and, when known, `HARNESS_PHASE_WORKER` and `HARNESS_PHASE_ISSUE`).
-- A failure warns and the operation goes on; only the failure of a row with `required = true` stops it (`worker_add` does not open the pane; `worker_remove` and `task_accept` are already done, so the exit code only becomes 1; it cannot be written for `session_start`). A command past its limit is stopped with its children.
-- Nothing runs in a clone that has a running session. Two phases do not run in one clone at the same time. The whole output stays outside the clone, in `<state>/agents-harness/phases/<repository>/`, the newest 20.
-- Whoever writes a long cleanup command makes sure that it does not break a clone that is running.
+- There are four phases, and by default none has a command.
+- `worker_add` runs after `workers add` has prepared the clone and before it opens the pane, in the clone of the
+  Worker being added.
+- `worker_remove` runs after `workers remove` has closed the pane, in the clone of the Worker that remains.
+- `task_accept` runs after `tasks accept` has recorded the acceptance, in the clone of the Worker that had the
+  assignment.
+- `session_start` runs at the end of the session start hook of Claude (`session-start-tools`), in the clone of that
+  session. Codex does not run it, because it has no SessionStart hook set up.
+- There is no phase before `tasks assign` or `restart`.
+
+The condition for running is set for each phase.
+
+- `worker_add` does not run when the clone has a session.
+- `task_accept` runs only when all sessions of the clone are idle.
+- `session_start` does not run when the clone has another session.
+- `worker_remove` has no condition about sessions.
+- Two phases do not run in the same clone at the same time.
+
+The commands written in the settings run without confirmation.
+
+- They are run from subcommands that the permission rules let through without confirmation (`harness workers`,
+  `harness tasks`) and from the SessionStart hook. There is no approval step.
+- In a repository of an origin you do not trust, read `[[phase.*]]` before using it.
+- `harness phases list` shows the definitions that will run.
+- Only the definitions in the settings committed at HEAD run. Uncommitted definitions in the working tree do not run.
+- `worker_add`, `worker_remove` and `task_accept` read the HEAD of the Organizer's clone, and `session_start` reads
+  the HEAD of the clone of that session.
+- When there is a mistake anywhere in `[phase]`, the phase about to run runs nothing, and the reason is shown.
+
+A row has the following rules.
+
+- `command` is required, and `label`, `args`, `timeout_seconds` and `required` can be written.
+- No shell is used: `command` and `args` are started as they are.
+- The environment has the variables that `mise env` resolves in that clone, and `HARNESS_PHASE`,
+  `HARNESS_PHASE_LABEL`, `HARNESS_PHASE_CLONE` and `HARNESS_PHASE_ORGANIZER_ROOT`. When known, it also has
+  `HARNESS_PHASE_WORKER` and `HARNESS_PHASE_ISSUE`.
+- `timeout_seconds` is from 1 to 3600, with a default of 600. For `session_start` it is from 1 to 300, with a default
+  of 60.
+- A command past its limit is stopped together with its child processes.
+- When a row fails, a warning is shown and the next row runs.
+- When a row with `required = true` (the default is false) fails, the later rows do not run and the operation fails.
+  `worker_add` does not open the pane. `worker_remove` and `task_accept` have already done their operation, so they
+  set the exit code to 1.
+- `required` cannot be written for `session_start`.
+- The full output is kept outside the clone, in `<state>/agents-harness/phases/<repository>/`, the newest 20.
+- For a long cleanup command, the person who writes it makes sure that it does not break a running clone.
 
 # The `[tasks]` section
 
-The flow the Workers hand the work over in (a push to the default branch, or a pull request) and the way a pull request is merged are chosen in `[tasks]` of the settings.
-The keys and their defaults are not copied here; see `tasks` in `section_defaults`, in [Keys and defaults](#keys-and-defaults).
-What is here is what the keys do not say by themselves. Where it is, its shape, the reasons and what was measured are in the `tasks` record of agents-harness's decision records.
+`[tasks]` configures the flow by which a Worker hands over work, the way a PR is merged, and the check a Worker runs
+before a push. There are two flows: pushing to the default branch, and the PR flow (→
+[Working with multiple agents / Work flows](./multi-agent.md#work-flows)).
+The keys and defaults are in the list in [Keys and defaults](#keys-and-defaults). Where things are stored, their form,
+the reasons and the measured values are in agents-harness's decision record tasks.
 
-- There are two flows (→ [Working with multiple agents / Work flows](./multi-agent.md#work-flows)).
-- The default is the PR flow. A repository that does not write `[tasks] flow` works in the PR flow. A repository that works in the push flow writes `flow = "push"` and commits it.
-  A repository that does not use GitHub (its origin is not a GitHub repository) is stopped by `harness tasks assign` in the PR flow, with the reason, until it writes `flow = "push"`.
-- The flow is read from the settings committed at HEAD of the clone (a value that is only in the working tree is not read). `harness tasks assign` writes the value it read into the record of the task, so a task keeps the flow it was assigned under. When the value the Worker's clone has committed differs from the record, `harness tasks brief` and `report` warn.
-- In the PR flow, when a pull request cannot be made (the origin is not on GitHub, `gh` is missing, or it is not logged in), `harness tasks assign` and `report` stop with the reason. To work in the push flow, write `push` for `[tasks] flow`.
-- In the PR flow the guard stops a push from a Worker's clone to the default branch. A push of a branch, a push of a tag and a push from the Organizer's clone are not stopped. The rule about force push is not changed. When a branch does not hold the tip of the default branch, merge the default branch into the branch and push (do not rebase and force push).
-- The writes to GitHub (opening a pull request, a review comment, the merge, deleting a branch) are typed by a role itself with `gh`. The harness only reads from GitHub and writes nothing. The state of a review (approve, request changes) is not relied on; only the record of `harness tasks` holds the state of a task.
-- `merge_method` (`squash` or `merge`) is the way the Organizer passes to `gh pr merge`. The subject and the body of the squash commit are the title and the body of the pull request that the Worker wrote, which the Organizer reads and states.
-- `push_check` (a list of strings with the program first) is the check a Worker in the PR flow runs before a push. The value used when it is not written is the commented line of the delivered settings. It is read from the settings committed at HEAD of the clone and is not written into the record of the task. When the value cannot be read, the notice says why and sends the Worker to the Organizer.
-- A session that has a role is told by the notice at the start of the session the flow of this repository and, in the PR flow, the check a Worker runs before a push. The role text says "the check the notice names" and does not copy the default value.
+- `flow` is `pr` or `push`, and the default is `pr`. A repository that does not write `flow` works in the PR flow.
+- A repository that uses the push flow writes `flow = "push"` and commits it.
+- When a PR cannot be made in the PR flow (origin is not a GitHub repository, `gh` is missing, or you are not logged
+  in), `harness tasks assign` and `report` show the reason and stop. A repository that does not use GitHub cannot
+  assign work until it writes `flow = "push"`.
+- The flow is read from the settings committed at the HEAD of the clone. Uncommitted values in the working tree are
+  not read.
+- `harness tasks assign` writes the flow it read into the record of the assignment. The assignment goes on in the flow
+  it was assigned with.
+- When the value committed in the Worker's clone differs from the record, `harness tasks brief` and `report` warn.
+- An unknown value in `flow` or `merge_method` is an error.
+- In the PR flow, the guard stops a push from a Worker's clone to the default branch.
+- It does not stop a push to a branch, a push of a tag, or a push from the Organizer's clone. The force push rule does
+  not change.
+- When a branch does not have the head of the default branch, merge the default branch into the branch and push. Do not
+  rebase and force push.
+- Writes to GitHub (opening a PR, review comments, merging, deleting a branch) are made by the agent of the role
+  running `gh`. The harness only reads GitHub.
+- The state of an assignment is held only in the record of `harness tasks`. Review states (approve, request changes)
+  are not used.
+- `merge_method` is `squash` or `merge`, and the default is `squash`. The Organizer passes it to `gh pr merge`.
+- For the subject and body of a squash commit, the Organizer reads the title and body of the PR the Worker wrote and
+  passes them.
+- `push_check` is the check a Worker in the PR flow runs before a push. It is an array of strings whose first is the
+  program name, and the default is `["harness", "check"]`.
+- `push_check` is read from the settings committed at the HEAD of the clone, and is not written into the record of the
+  assignment.
+- When the value of `push_check` cannot be read, the session start notice tells the reason and has the Worker ask the
+  Organizer.
+- A session with a role is told by the session start notice the flow of this repository and, in the PR flow, the check
+  a Worker runs before a push. The role prompts refer to that notice and do not write the default value.
 
 # Language settings
 
 ## The display language
 
-The output of the harness (CLI descriptions and results, deny reasons, hook notices, and the text of doctor)
-exists in Japanese and English. Messages that do not have a translation yet are shown in Japanese, so one output can
-mix two languages.
+The harness's output (the descriptions and results of the CLI, the reasons for a deny, hook notices and the text of
+doctor) has Japanese and English. Text not yet translated is shown in Japanese, so one output can mix two languages.
 
-The display language is the first one that is decided when the following are checked from the top. The
-authoritative definition is crates/agents-harness/src/i18n/language.rs of agents-harness.
+The display language is the first value decided in the following order. The decision is defined in
+crates/agents-harness/src/i18n/language.rs of agents-harness.
 
-1. `AGENTS_HARNESS_LANG` (`ja` or `en`). A value that does not indicate a language is treated as absent, and
-   the next one is checked.
-2. The first non-empty one of `LC_ALL` → `LC_MESSAGES` → `LANG` (ja for `ja_JP.UTF-8`, en for `en_US.UTF-8`).
-   `C`, `C.UTF-8`, `POSIX`, and unsupported languages mean "not specified", and the next step is taken without
-   descending to the lower variables (the POSIX convention).
+1. `AGENTS_HARNESS_LANG` (`ja` or `en`). A value that names no language is treated as absent, and the next is used.
+2. The first one that is not empty of `LC_ALL`, `LC_MESSAGES` and `LANG`, in this order (`ja_JP.UTF-8` gives ja,
+   `en_US.UTF-8` gives en). `C`, `C.UTF-8`, `POSIX` and unsupported languages mean "not specified": the later
+   variables are not looked at and the next step is used (the POSIX convention).
 3. `[language] repository`.
 4. The default in the code (en).
 
-The notices of the bootstrap, which runs before the executable is started (it cannot start it, it cannot
-build it, or it installed mise), are decided in the same order.
+- The bootstrap's notices, which run before the executable starts (cannot start, cannot build, installed mise), are
+  decided in the same order.
+- The environment is looked at before the settings because the settings are shared by the repository and are not where
+  the display language of each viewer is decided.
+- Judgments, values, exit codes, and the keys and values of doctor's `--json` do not change with the language.
 
-`[language] repository` also decides the language of the text that remains in the repository (commit messages
-and the comments of the settings template) and of the delivered documents and role prompts.
-This one is not changed by the environment. If it changed
-with each person who runs the harness, languages would be mixed in the history and the documents of the same
-repository. The default is en, so a repository that uses
-Japanese writes `repository = "ja"`. If it is not written, doctor (C33) reports in a note that the default language is in effect.
+`[language] repository` also decides the language of the text that stays in the repository, and of the distributed
+documents and role prompts.
 
-A clone without the key is read in the default language (en). Even if the language delivered before (`language` in the version
-pin file) differs from the default, `sync --to`, the automatic update, `sync`, `template apply`, `install`, and `init` go on
-without stopping. A clone that was delivered in ja without writing the key is delivered again in en when sync is run. To keep
-the current language, write that language in `repository` and then run sync. A clone newly created by init has `repository`
-written into its settings by init.
+- This language is not changed by the environment, because changing it by the person who runs would mix languages in
+  the history and documents of one repository.
+- The default is en. A repository that uses Japanese writes `repository = "ja"`.
+- When it is not written, doctor's C33 shows in a note that the default language applies.
+- A clone without the key is read as en.
+- Even when the `language` of the version pin file (the language distributed before) differs from the default,
+  `sync --to`, automatic upgrades, `sync`, `template apply`, `install` and `init` do not stop.
+- A clone that had ja distributed without writing the key is replaced with en when sync runs. To keep the current
+  language, write that language in `repository` before running sync.
+- For a newly initialized clone, init writes `repository` in the settings.
 
-There are currently 6 kinds of text that remain in the repository and are decided by this value: the commit message of the automatic update (in a clone
-that writes `[language] github`, that language), the head comment of the settings
-template that init writes, the head comment of the record left in the git-dir when the automatic update cannot
-commit, the head comment of the version pin (.config/mise/conf.d/agents-harness.toml), the head comment of the
-version pin file (.agents/harness/harness-pin.toml), and the head comment of the record of applying the template
-(.config/agent-harness-template.toml). The key lines of the template and the files and the field names of the
-record in the git-dir (`時刻:`, `バージョンアップ:`, `理由:`, `パス:`, `出力:`) are formats, so they do not change with the
-language. This keeps records written by sessions with a different settings language readable. The notice of the
-automatic update and the text of the reason field of the record are shown in the display language.
+There are six texts that stay in the repository whose language this value decides.
 
-For the delivered documents, role prompts, skills, and package.fragment.json, the translation in the language of
-this value is delivered if it exists, and otherwise the original, to the same destination.
-sync writes the delivered language to `language` in the version pin file (.agents/harness/harness-pin.toml) (a
-record without this line is read as delivered in ja). When this value is changed, `sync --check` shows a
-difference until sync is run (doctor's T10), and doctor's C33 reports the difference between the delivered
-language and the settings language as fail. Running sync fixes it. References to documents in the output
-(references in messages and the setup instructions of doctor) also point to the headings of the documents in the
-language of this value, not the display language, with paths that can be opened in that clone (in a derived
-repository, the delivered location).
+- The message of an automatic upgrade commit. In a clone that writes `[language] github`, it is in that language.
+- The comment at the head of the settings file that init writes.
+- The comment at the head of the record left in the git-dir when an automatic upgrade could not commit.
+- The comment at the head of the version pin (.config/mise/conf.d/agents-harness.toml).
+- The comment at the head of the version pin file (.agents/harness/harness-pin.toml).
+- The comment at the head of the record of applied templates (.config/agent-harness-template.toml).
 
-The seeds (README, AGENTS.md, the settings template, and other things placed only the first time) are also
-applied from the translation in the language of this value if it exists, and otherwise from the original.
-init decides the language of the repository in the order `--language` > the settings of
-the target clone > the default in the code, uses the same language for the settings template, the delivered
-files, and the seeds, and writes the `repository` line in the template. It does not rewrite existing settings,
-so if `--language` differs from the language of the settings, it writes nothing and stops.
+The key lines of the settings file and of these files, and the field names of the git-dir record (`時刻:`,
+`バージョンアップ:`, `理由:`, `パス:`, `出力:`), are a format, so they do not change with the language, so that a record
+written by a session with another language setting can still be read.
+The notices of automatic upgrades and the text of the reason field of the record are output in the display language.
 
-To change the language after creating the repository:
+The distributed documents, role prompts, skills and package.fragment.json are decided by this value.
+
+- When there is a translation in the language of this value it is distributed, otherwise the original, to the same
+  destination.
+- sync writes the distributed language in `language` of the version pin file (.agents/harness/harness-pin.toml). A
+  record without this line is read as distributed in ja.
+- When this value changes, `sync --check` shows a difference until sync runs (doctor's T10), and doctor's C33 fails
+  the difference between the distributed language and the language of the settings. Running sync fixes it.
+- References to documents in output (references in messages and doctor's installation guidance) point to the headings
+  of the documents in the language of this value, not of the display language. The path is one that can be opened in
+  that clone (in a derived repository, the destination of distribution).
+
+Seeds (README, AGENTS.md, the settings seed and others placed only the first time) are also decided by this value.
+
+- When there is a translation in the language of this value it is applied, otherwise the original.
+- init decides the language of the repository in the order `--language`, the settings of the target clone, the default
+  in the code. It uses the same language for the settings file, the distributed files and the seeds, and writes the
+  `repository` line in the settings file.
+- init does not rewrite a settings file that exists. When `--language` differs from the language of the settings, it
+  stops and writes nothing.
+
+To change the language after the repository is made, do the following.
 
 1. Rewrite this value.
-2. Run sync (the delivered documents and role prompts change).
+2. Run sync (the distributed documents and role prompts are replaced).
 3. Check with `template apply --check`.
 4. Run `template apply`.
 
-Until the seeds are applied, the table of contents of the AGENTS.md seed (the headings of the previous language) does not reach the headings of the delivered documents, so the document check (doctor's C21) fails, and doctor's C33 counts the seeds that are still versions in the previous language and reports fail.
+Until the seeds are applied, the targets of the links in the table of contents of the seed AGENTS.md (headings of the
+previous language) are not in the distributed documents, so the document check (doctor's C21) fails. Doctor's C33
+counts the seeds still at a version of the previous language and fails.
 
-- Seeds that were not edited (still the version in the record of what was applied) are read as only outdated and
-  change to the current version in the new language. The same holds in a clone without the record, if the file is
-  still a past version in any language.
-- For an edited seed, the version in the record is a version in another language, so no 3-way merge is applied;
-  it is reported as "the version applied before is in another language", not written, and the current version
-  in the new language is written under `tmp/`. Copy your changes into it and record it with
-  `template apply --resolved <path>`, or align the unit with the current version with `--overwrite <unit>` and copy
-  your changes from the saved copy. AGENTS.md (where the project name and sections are added) and the settings
-  (where the `repository` line is rewritten) almost always fall here.
+`template apply` treats seeds after a change of language as follows.
 
-The environment is checked before the settings because the settings are shared within the repository and are
-not the place to decide the display language for each viewer. Decisions, values, exit
-codes, and the keys and values of doctor's `--json` do not change with the language.
+- A seed still at the version of the applied record is treated as merely old and replaced with the current version of
+  the new language. In a clone without an applied record, the same holds when the seed is still at a past version of
+  some language.
+- A seed that was edited is not three-way merged, because the version in the applied record is of another language. It
+  is not rewritten, as "the previously applied version is in another language", and the current version of the new
+  language is output under `tmp/`.
+- For an edited seed, copy your changes into the output file and record it with `template apply --resolved <path>`, or
+  make the whole unit the current version with `--overwrite <unit>` and copy your changes from the backup file.
+- AGENTS.md (the project name and sections are added to it) and the settings file (the `repository` line is rewritten)
+  are almost always edited seeds.
 
 ## The language of text on GitHub
 
-- `[language] github` — the language of the text written on GitHub (`ja` or `en`). It covers the titles, bodies, comments and reviews of
-  Issues and pull requests, commit messages, and Release notes. Not written, empty, or a value that is not a language gives the language
-  of the repository, and a value that is not a language fails doctor (C33). In a clone that writes it, the notice at the start of the
-  session says the value, and the subject of the commit of the automatic update at session start is in that language too. Documents stay
-  in the language of `[language] repository` even when it is written.
+- `[language] github` is the language of the text written on GitHub (`ja` or `en`).
+- It covers the titles, bodies, comments and reviews of Issues and PRs, commit messages, and the bodies of Releases.
+- When it is not written, empty or not a language, the language of the repository is used. A value that is not a
+  language is failed by doctor's C33.
+- In a clone that writes the value, the session start notice tells it. The subject of the automatic upgrade commit at
+  the start of a session is in this language too.
+- Documents stay in the language of `[language] repository` even when the value is written.
 
 ## The language of messages between agents
 
-The messages the agents send to each other are written in the language of `[language] message` (`ja` or `en`; the default is `en`). They cover
-the messages between an Organizer and a Worker, between the Organizers of different repositories, and the bodies of assignments, reports and
-rejections. Issues, commit messages, documents, and the titles, bodies and comments of pull requests are not covered. Documents are written in the language of the repository
-(`[language] repository`). The language of the replies to the user is a separate key (→ [The language of replies to the user](#the-language-of-replies-to-the-user)).
+The messages agents send to each other are written in the language of `[language] message` (`ja` or `en`, default
+`en`).
 
-- It is a key separate from the display language (the language of the screen and of the CLI output that the user reads), and the display language does not change. Like
-  `[language] repository`, the language of the messages is not changed by the environment and is decided by the settings alone. If the environment changed it, the language
-  would differ between the agents of the same repository.
-- The text an agent writes is told by the rule in the role text. The role text is a fixed text, so it says only "the configured language (the default is English)",
-  and the value for this repository is told in one sentence by the notice at the start of the session, at the start of a session that has a role, after a compaction of the conversation, and in the new conversation after `/clear`. A session without a role, and
-  Codex, which has no SessionStart wiring, read the rule in [Content and recipients](./multi-agent.md#content-and-recipients).
-- The bodies the harness builds are also written in this language: the sentences that `harness tasks assign`, `report` and `reject` add, and the notices the watch sends to the Organizer
-  (a Worker that is idle without reporting, a Worker whose session is gone, little free disk space, and the one line of a scheduled delivery) and the answer `harness` returns to the sender when an entry of Codex's outbox could not be delivered. The watch serves several repositories in one process, so
-  the language of its notice is read from the settings of the repository the notice is about. The text of a request that the user wrote with `harness schedule` is not
-  translated.
-- What is output in English whatever the display language is: the one line typed into the pane as a notice (`[harness message] m-… arrived from …`) and the same line a woken Claude receives (hook message-wait).
-  The standard output and standard error of the subcommands of `harness message` and `harness tasks` (the results, refusals and argument errors of `send`, `read` and `list`, and of `assign`, `reject`, `accept`, `withdraw`, `report`, `list` and `brief`,
-  including the head lines of `read` and the table of `list`). The reader is an agent, and when the body is English (the default), a frame that is only Japanese would mix two languages on one screen. The keys and values of `--json` do not change with the language to begin with.
-- What stays in the display language: the `--help` of these two subcommands (a usage document), the screen of `harness watch` and `harness sessions` (screens that people read), the output of hooks (except the notice line above), and
-  the notice at the start of the session.
-- A clone that writes in Japanese writes `message = "ja"`. Doctor (C33) checks that a value that is not a language fails, and says in a note that the default English applies when it is not written.
+- It covers the messages between the Organizer and Workers and between Organizers across repositories, and the bodies
+  of assignments, reports and rejections.
+- Issues, commit messages, documents, and PR titles, bodies and comments are not covered. Documents are written in the
+  language of the repository (`[language] repository`), and the others in the language of `[language] github` (the
+  language of the repository when not written).
+- The language of replies to the user is decided by another key (→
+  [The language of replies to the user](#the-language-of-replies-to-the-user)).
+- It is a key separate from the display language (of the screens the user reads and of the CLI output), and it does not
+  change the display language.
+- Like `[language] repository`, it is decided only by the settings and not by the environment, because with the
+  environment the agents of one repository would not share a language.
+- The language of what agents write is told by the rules of the role prompts. The role prompts are fixed text, so they
+  only say "the configured language (English by default)".
+- The value of this repository is told in one sentence by the session start notice to a session with a role, at the
+  start of the session, after the conversation is compacted, and in the new conversation after `/clear`.
+- A session without a role, and Codex, which has no SessionStart hook set up, read the rules in
+  [Content and recipients](./multi-agent.md#content-and-recipients).
+- A clone that writes in Japanese writes `message = "ja"`. Doctor's C33 shows that the default English applies when it
+  is not written, and fails a value that is not a language.
+- There is no function that translates a received message. The receiver reads a message in another language as it is,
+  and replies in the configured language rather than in the language received.
 
-There is no function to translate a message that arrived. The receiver reads a message in another language as it is, and when it replies, it does not match the language that arrived but writes in the
-language of the settings.
+The bodies that the harness composes are also in the language of this value.
+
+- They are the text that `harness tasks assign`, `report` and `reject` add, the notices watch sends to the Organizer
+  (an assignment idle without a report, a missing session of an assignment, little free disk space, the one line of a
+  scheduled delivery), and the answer `harness` returns to the sender when it could not send a message of the Codex
+  outbox.
+- One process of watch handles several repositories, so the language of a notice is read from the settings of the
+  repository the notice is about.
+- The body of a request the user wrote with `harness schedule` is not translated.
+
+The following are output in English whatever the display language is.
+
+- The one notification line typed into a pane (`[harness message] m-… arrived from …`), and the same line that a woken
+  Claude receives (the hook message-wait).
+- The standard output and standard error of the subcommands of `harness message` and `harness tasks` (the results,
+  refusals and argument errors of `send`, `read`, `list`, and `assign`, `reject`, `accept`, `withdraw`, `report`,
+  `list`, `brief`, including the first line of `read` and the table of `list`).
+- The reader of these is an agent, and with only the surrounding text in Japanese while the body is in English (the
+  default), one screen would mix two languages. The keys and values of `--json` do not change with the language anyway.
+
+The following stay in the display language.
+
+- `--help` of `harness message` and `harness tasks`.
+- The screen of `harness watch` and `harness sessions`.
+- Hook output other than the notification line above, and the session start notice.
 
 ## The language of replies to the user
 
-The replies that an Organizer and a Worker write to the user are written in the language of the key of their role, `[language] organizer_reply` or `[language] worker_reply` (`ja` or `en`).
+The replies that the Organizer and Workers write to the user are written in the language of the per-role keys
+`[language] organizer_reply` and `[language] worker_reply` (`ja` or `en`).
 
-- A reply is the text a session writes to the user in the conversation: its answers, its reports to the user and its questions to the user (including AskUserQuestion). What is not a reply:
-  Issues and their comments, commit messages, and the titles, bodies and comments of pull requests (in the language of `[language] github`, or of the repository when it is not written), and documents and comments in code (in the language of the repository). The messages between agents are decided by `[language] message`. The output of a tool quoted inside a reply is not translated.
-- Not written, empty, or a value that is not a language: the language of the repository (`[language] repository`). This is the same as how replies were written when the key did not exist, so a clone that writes nothing does not change its behavior.
-  A value that is not a language fails doctor (C33) with the value as the reason (if the language of the repository silently applied, a mistyped value would be ignored with nothing said). As with the language of the messages, the environment does not change it and the settings alone decide.
-- The value is told in one sentence by the notice at the start of the session, at the start of a session that has a role, after a compaction of the conversation, and in the new conversation after `/clear` (the value of the session's own role only). A session without a role, and Codex,
-  which has no SessionStart wiring, read the rule in the role text and in this section.
-- To make only the Organizer Japanese and the Worker English, write `organizer_reply = "ja"` and `worker_reply = "en"` while the language of the repository stays `en`.
+- A reply is text a session writes to the user in the conversation: answers, reports to the user and questions to the
+  user (including AskUserQuestion).
+- Issues and Issue comments, commit messages, and PR titles, bodies and comments are not replies. They are written in
+  the language of `[language] github` (the language of the repository when not written).
+- Documents and code comments are not replies either, and are written in the language of the repository.
+- The language of messages between agents is decided by `[language] message`.
+- Tool output quoted in a reply is not translated.
+- When it is not written, empty or not a language, the language of the repository (`[language] repository`) is used. A
+  clone that writes nothing behaves as before the keys existed.
+- A value that is not a language is failed by doctor's C33, which shows the value, because a silent fallback to the
+  language of the repository would leave a misspelling unnoticed.
+- Like the message language, it is decided only by the settings and not by the environment.
+- The value is told in one sentence by the session start notice to a session with a role, at the start of the session,
+  after the conversation is compacted, and in the new conversation after `/clear`. Only the value of the key of its own
+  role is told.
+- A session without a role, and Codex, which has no SessionStart hook set up, read the role prompt and this section.
+- For Japanese for the Organizer only and English for Workers, keep the language of the repository `en` and write
+  `organizer_reply = "ja"` and `worker_reply = "en"`.
