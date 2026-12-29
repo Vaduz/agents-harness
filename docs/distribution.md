@@ -500,7 +500,7 @@ git の pre-commit は `check hook` を実行する。`.agents/harness/harness-p
 - 訳は `src/agents_harness/locales/<言語>/template/` の下に同じ名前で置く。
 - 単位（まとめて適用するファイルのグループ）と、言語ごと・パスごとの過去のバージョンの blob の名前は、
   `src/agents_harness/harness-template.toml` にある。
-- seed の `AGENTS.md` の目次は、配布する文書の見出しを網羅する（→
+- seed の `AGENTS.md` の目次は、配布する文書の `#` の見出しを網羅する（→
   [docs/decisions/template.md / seed の目次は届ける文書の見出しを網羅する](./decisions/template.md#seed-の目次は届ける文書の見出しを網羅する)）。
 
 ## 適用のしかた

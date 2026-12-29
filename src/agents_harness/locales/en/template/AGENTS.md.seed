@@ -98,8 +98,6 @@ The values of the cells and the states of the items in doctor, how to make decis
 
 - [Report "placed" and "works" separately](./.agents/harness/docs/checks.md#report-placed-and-works-separately)
 - [The values of the cells and the states of the items](./.agents/harness/docs/checks.md#the-values-of-the-cells-and-the-states-of-the-items)
-- [The values of the cells](./.agents/harness/docs/checks.md#the-values-of-the-cells)
-- [The states of the items](./.agents/harness/docs/checks.md#the-states-of-the-items)
 - [A form in which doctor does not break itself](./.agents/harness/docs/checks.md#a-form-in-which-doctor-does-not-break-itself)
 - [Decision tables hold failing and passing examples in pairs](./.agents/harness/docs/checks.md#decision-tables-hold-failing-and-passing-examples-in-pairs)
 - [Whether to block](./.agents/harness/docs/checks.md#whether-to-block)
@@ -108,8 +106,6 @@ The values of the cells and the states of the items in doctor, how to make decis
 - [The checks before a commit do not know languages](./.agents/harness/docs/checks.md#the-checks-before-a-commit-do-not-know-languages)
 - [Running doctor](./.agents/harness/docs/checks.md#running-doctor)
 - [Items that start the host run only with --with-ai](./.agents/harness/docs/checks.md#items-that-start-the-host-run-only-with---with-ai)
-- [When the flag is not given](./.agents/harness/docs/checks.md#when-the-flag-is-not-given)
-- [When the flag is given](./.agents/harness/docs/checks.md#when-the-flag-is-given)
 
 ## Language guard
 

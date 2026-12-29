@@ -1112,6 +1112,26 @@ fn coverage_cases() {
 }
 
 #[test]
+fn coverage_at_depth_1_asks_for_level_1_only() {
+    const SETTINGS: &str = "[docs]\nrequire_index_coverage = true\nroots = [\"docs\"]\nindex_heading_depth = 1\n";
+    const INDEX: (&str, &str) = ("AGENTS.md", "# 目次\n\n- [原則](./docs/rules.md#原則)\n");
+    // Passing example: a heading of level 2 without a row.
+    let tree = docs_tree(&[INDEX, ("docs/rules.md", "# 原則\n\n## 細目\n\n本文\n")], "");
+    tree.config(SETTINGS);
+    let done = tree.run("docs", &[]);
+    assert_eq!(done.status.code(), Some(0), "{}", text(&done.stdout));
+    // Failing example: a heading of level 1 without a row.
+    let tree = docs_tree(&[INDEX, ("docs/rules.md", "# 原則\n\n# 行の無い節\n\n本文\n")], "");
+    tree.config(SETTINGS);
+    let done = tree.run("docs", &[]);
+    let out = text(&done.stdout);
+    assert!(
+        done.status.code() == Some(1) && out.contains("not-in-index") && out.contains("行の無い節"),
+        "does not catch a level-1 heading without a row: {out}"
+    );
+}
+
+#[test]
 fn disabled_case() {
     let tree = docs_tree(&[("a.md", "# 節\n\n[x](./missing.md)\n")], "");
     tree.config("[docs]\nenabled = false\n");

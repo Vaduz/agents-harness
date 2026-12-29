@@ -24,6 +24,11 @@ old content.
 - Only `# 説明の書き方` has body text. Rules for writing have to be read before writing.
 - Place body text under `docs/`, and divide it into headings that the table of contents can point to. Give one heading
   to one rule.
+- Keep the rows of the table of contents to shallow headings. The table is read in every session, so each added row
+  takes up more context. Rows for the harness documents point to `#` headings only. To find the steps and details under
+  `##` and below, open the document and read its headings, or run `harness doc-search <words>...`.
+- How deep the machine asks for rows for your own documents is decided by `[docs] index_heading_depth`. Set it to 1
+  to have `#` headings only.
 - People arrange the table of contents, and a machine checks only its coverage. Do not generate it by machine, because
   that creates two places: the one that generates and the one that is generated.
 

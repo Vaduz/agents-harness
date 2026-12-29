@@ -7,10 +7,9 @@
 //! compared as a whole and no hand-written part can drift. `## harness` holds the output of `harness -h`; then each group of
 //! the `--help` table (in the order of `Group::ALL`, named in the document's language as in `-h`) is a second-level heading
 //! `## <group>`, and each of its subcommands (in the order of the table) a third-level heading `### <name>` with the `-h` output
-//! in a fenced code block. The English document has no developer group. The subcommand headings are third-level so that the
-//! table of contents of `AGENTS.md` (which covers headings down to the second level) lists the groups but not every
-//! subcommand (→ docs/decisions/docs-checks.md#下位コマンドは意味ごとのグループに分けて--h-と-commandsmd-に見せる). The output is
-//! taken by starting this executable with `-h` and `AGENTS_HARNESS_LANG` set to the document's language. Trailing spaces and
+//! in a fenced code block. The English document has no developer group. The subcommand headings are third-level, under
+//! the heading of their group (→ docs/decisions/docs-checks.md#下位コマンドは意味ごとのグループに分けて--h-と-commandsmd-に見せる).
+//! The output is taken by starting this executable with `-h` and `AGENTS_HARNESS_LANG` set to the document's language. Trailing spaces and
 //! trailing blank lines of the output are dropped.
 
 use std::path::Path;

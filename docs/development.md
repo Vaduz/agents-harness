@@ -304,11 +304,11 @@ src/agents_harness/bin/bootstrap translations --check
 
 訳と対応表の食い違いは、`check --harness` の `docs` の lane の `translations` のステップが、文書だけの commit でも止める。
 
-見出しを追加または変更したときは、次も行う。
+`#` の見出しを追加または変更したときは、次も行う（`##` 以下の見出しは目次に載せない）。
 
 - このリポジトリの `AGENTS.md` の目次に反映する。
 - seed の目次（`AGENTS.md.seed`。原文と、訳がある言語の訳）にも反映し、[seed を直す](#seed-を直す)の手順を実行する。`template-ledger --check` は、seed の
-  リンクが切れているときと、seed の目次が配布する文書の見出しを網羅していないときに、文書だけの commit でも止める（→
+  リンクが切れているときと、seed の目次が配布する文書の `#` の見出しを網羅していないときに、文書だけの commit でも止める（→
   [docs/decisions/template.md / seed の目次は届ける文書の見出しを網羅する](./decisions/template.md#seed-の目次は届ける文書の見出しを網羅する)）。
 
 ## seed を直す

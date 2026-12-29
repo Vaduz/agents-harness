@@ -384,7 +384,7 @@ uncommitted changes, and in the middle of a merge or a rebase, it does not upgra
   new Release exists is still reported).
 - In the commit of an upgrade, check the table of contents of `AGENTS.md` against the headings of the harness
   documents (renames and removals are reported by `docs` of the entry point; additions are seen with
-  `git diff -- .agents/harness/docs/`).
+  `git diff -- .agents/harness/docs/`, and add the `#` headings).
 - In the push flow, when you use multiple clones, each clone makes the same upgrade commit. main is taken in with rebase. git drops your
   commits that overlap with a commit of the same content that reached main first. In a clone run by multiple agents,
   the Organizer has every restarted Worker run `harness version` to confirm the new version. Workers that cannot
