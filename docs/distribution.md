@@ -8,7 +8,7 @@
 [docs/decisions/architecture.md / 配布は mise 経由にし、派生には sh の bootstrap だけを届ける](./decisions/architecture.md#配布は-mise-経由にし派生には-sh-の-bootstrap-だけを届ける)、
 配布の方式の決定は
 [docs/decisions/architecture.md / ハーネスは Rust の実行ファイルで、配布は mise の github backend にする](./decisions/architecture.md#ハーネスは-rust-の実行ファイルで配布は-mise-の-github-backend-にする)。
-対象の OS は[配布の方式](#配布の方式)、名前は
+対象の OS は下の決定、名前は
 [docs/architecture.md / package の構成と名前](./architecture.md#package-の構成と名前)、Release の資産は
 [docs/release.md / Release のアセットをビルドする](./release.md#release-のアセットをビルドする)、配線で混ぜるキーは
 [.claude/settings.json でマージするキー](#claudesettingsjson-でマージするキー)、guard を起動できないときの扱いは
@@ -390,8 +390,7 @@ seed の輸出元だったテンプレートのリポジトリ（この文書で
   置き場の実行ファイルがいま起動している実行ファイルと違えば、その sync（`<置き場>/harness sync`）に渡し直す（Z の
   ファイルを Z のコードで届けるため）。同じかどうかは、バージョンの文字列ではなく、いま起動している実行ファイルと置き場の
   実行ファイルで比べる（`pin::exe::runs_from`）。入れられなければ何も書かない。入っているかは `mise where` の置き場の実行ファイルで見て、
-  入っていれば `mise install` を呼ばない（github backend は、v の付いた固定に対して、入っていても取得に行くため。
-  [バージョンの固定](#バージョンの固定)）。init も、固定したバージョンの置き場が違えば
+  入っていれば `mise install` を呼ばない（github backend は、v の付いた固定に対して、入っていても取得に行くため）。init も、固定したバージョンの置き場が違えば
   同じく渡し直す（Organizer の判断、2026-09-30）。init と install も、入っていれば `mise install` を呼ばない
   （[docs/decisions/sync.md / mise に置き場が在るときは mise install を呼ばない](./decisions/sync.md#mise-に置き場が在るときは-mise-install-を呼ばない)）。
 - init — 書く前に入れ、conf.d を書く。取得元は道具の名前で決まるので、取得元への問い合わせはしない。バージョンの既定は、

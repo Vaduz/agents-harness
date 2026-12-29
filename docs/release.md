@@ -240,7 +240,7 @@ tag の commit か build に原因があるなら、直して新しいバージ�
 
 Release の資産（Linux と macOS の arch 別の実行ファイル）は、cargo-zigbuild で作る。build から tar.gz までは開発用の下位コマンド
 `release-assets` が行い、Organizer が手元で回す（[公開する](#公開する)）。
-macOS の資産も cargo-zigbuild で作る。macOS の開発機でも同じ release-assets を使う。対象の target と glibc のバージョンは release-assets の
+macOS の開発機でも同じ release-assets を使う。対象の target と glibc のバージョンは release-assets の
 `TARGETS` と `GLIBC_VERSION` が正本。
 1 つの target だけを手で build するときは次の形。
 

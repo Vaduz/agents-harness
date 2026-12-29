@@ -60,9 +60,6 @@ build に関する決定を残す。手順の本文は `docs/development.md`・`
 - 出どころ: 2026-10-01。Organizer（Worker の案の設計を承認した）。
 - 追補: release の build を起動する案も採らない。build に別に 44 秒かかり、保つ build が 2 つになる。rust の lane は debug の build を使う。
 - 追記（2026-12-29。docs/package.md から移した実測と条件）:
-  2026-10-01。Ubuntu 24.04.4（WSL2）・mise 2026.8.10・rust 1.98.1（mise の rust）・zig 0.15.2・cargo-zigbuild 0.23.4・curl 8.5.0。mise の
-  設定・data・cache・state と CARGO_HOME・RUSTUP_HOME は、全部 tmp/ の下の作業ディレクトリに閉じ、ユーザの mise・cargo・`~/.local/bin`
-  には触らなかった。試験用の Release（tag probe-121。prerelease・Latest にしない。実測の後に消した）を Organizer が置いた。
   - ハーネスのリポジトリの開発用の分岐（2026-10-01、このマシン。ほかの Worker が並んで走っている状態）。変更の
     無い cargo build（10 回の平均）は、rustup の cargo を直接起動して 165 ミリ秒、mise exec 経由で 470 ミリ秒、mise の shim で
     570 ミリ秒（試験用の crate の 23 ミリ秒と 192 ミリ秒より大きい）。古さの確認（find -newer。入力 237 ファイル）は 1.6 ミリ秒。ソースを 1 つ

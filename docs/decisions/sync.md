@@ -161,9 +161,6 @@ tag と Release と資産は release に置く。固定と導入の今の形の�
   向けても、最初の起動の移行処理でユーザの config.toml を読みに行く（読むだけで、更新時刻と中身は変わらなかった）。
 - 出どころ: 2026-10-01。ユーザの判断。Organizer の承認。
 - 追記（2026-12-29。docs/package.md から移した実測と条件）:
-  2026-10-01。Ubuntu 24.04.4（WSL2）・mise 2026.8.10・rust 1.98.1（mise の rust）・zig 0.15.2・cargo-zigbuild 0.23.4・curl 8.5.0。mise の
-  設定・data・cache・state と CARGO_HOME・RUSTUP_HOME は、全部 tmp/ の下の作業ディレクトリに閉じ、ユーザの mise・cargo・`~/.local/bin`
-  には触らなかった。試験用の Release（tag probe-121。prerelease・Latest にしない。実測の後に消した）を Organizer が置いた。
   - mise の集約先への問い合わせ（2026-10-01、このマシンの WSL2）。mise.run から入れた mise 2026.9.17 と、ユーザの
     mise 2026.8.10 を、設定・data・cache・state・HOME・XDG を一時ディレクトリに閉じて起動した。要求は閉じた port（127.0.0.1:9）の
     proxy（HTTPS_PROXY ほか）で止め、マシンの外へ出していない。`MISE_VERBOSE=1` で、conf.d に `v1.0.0-rc.1` を固定した clone の
@@ -204,9 +201,6 @@ tag と Release と資産は release に置く。固定と導入の今の形の�
   食い違いを報告する形（手元の判断を待てない）。
 - 出どころ: 2026-10-01。Worker の確認の報告を受けた Organizer の判断。
 - 追記（2026-12-29。docs/package.md から移した実測と条件）:
-  2026-10-01。Ubuntu 24.04.4（WSL2）・mise 2026.8.10・rust 1.98.1（mise の rust）・zig 0.15.2・cargo-zigbuild 0.23.4・curl 8.5.0。mise の
-  設定・data・cache・state と CARGO_HOME・RUSTUP_HOME は、全部 tmp/ の下の作業ディレクトリに閉じ、ユーザの mise・cargo・`~/.local/bin`
-  には触らなかった。試験用の Release（tag probe-121。prerelease・Latest にしない。実測の後に消した）を Organizer が置いた。
   - 実測（mise 2026.8.10）— github backend の `mise where` は、prerelease の語の付くバージョン（v1.0.0-rc.1・-alpha・-beta.2・-pre）
     では、頭の v を残した名前の置き場だけを引き、v を外した名前の置き場は引かない。`-` の付かないバージョン（v1.0.0）と v1.0.0-probe は
     どちらの名前でも引ける。install は v を外した名前に入れるので、prerelease のバージョンは固定に使えない。

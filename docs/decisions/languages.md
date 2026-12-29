@@ -60,9 +60,6 @@ TypeScript の検査器（exports・cycles・mocks・deps）を bun で起動す
   却下した案: 検査器を `NODE_PATH` を足さない形で起動する案（typescript を引けない不具合が残る）。
 - 出どころ: 2026-10-01。Organizer（Worker の案を承認した）。
 - 追記（2026-12-29。docs/package.md から移した実測と条件）:
-  2026-10-01。Ubuntu 24.04.4（WSL2）・mise 2026.8.10・rust 1.98.1（mise の rust）・zig 0.15.2・cargo-zigbuild 0.23.4・curl 8.5.0。mise の
-  設定・data・cache・state と CARGO_HOME・RUSTUP_HOME は、全部 tmp/ の下の作業ディレクトリに閉じ、ユーザの mise・cargo・`~/.local/bin`
-  には触らなかった。試験用の Release（tag probe-121。prerelease・Latest にしない。実測の後に消した）を Organizer が置いた。
   - TS の検査器と node_modules（2026-10-01、このマシンの WSL2。bun 1.4.2）。typescript を node_modules に入れた
     仮の Node の clone（bun の導入の cache は一時ディレクトリに向けた）で、検査器の .ts（code・deps・_lib）を clone の外の置き場から起動すると、
     exports は「Cannot find package 'typescript'」で 1 になった。同じ置き場から
@@ -115,9 +112,6 @@ TypeScript の検査器（exports・cycles・mocks・deps）を bun で起動す
   typescript を要るとして扱う検査器は、これに size を加えた 4 つで、今の `docs/architecture.md` も 4 つと書く。size も、
   bun を起動する前にバージョンを見る対象である。範囲を広げない理由と、7 系への対応の決定は、次の記録にある。
 - 追記（2026-12-29。docs/package.md から移した実測と条件）:
-  2026-10-01。Ubuntu 24.04.4（WSL2）・mise 2026.8.10・rust 1.98.1（mise の rust）・zig 0.15.2・cargo-zigbuild 0.23.4・curl 8.5.0。mise の
-  設定・data・cache・state と CARGO_HOME・RUSTUP_HOME は、全部 tmp/ の下の作業ディレクトリに閉じ、ユーザの mise・cargo・`~/.local/bin`
-  には触らなかった。試験用の Release（tag probe-121。prerelease・Latest にしない。実測の後に消した）を Organizer が置いた。
   - clone に typescript が無い・7 系のときの TS の検査器（2026-10-04、このマシンの WSL2。bun 1.4.2。debug の build の
     1.1.0。HOME・XDG_CACHE_HOME・BUN_INSTALL_CACHE_DIR を一時ディレクトリに向け、registry に届く形）。
     - clone に node_modules が無いと、exports は bun の自動の導入で typescript 7.0.2（registry の latest。2026-07-08 公開）を

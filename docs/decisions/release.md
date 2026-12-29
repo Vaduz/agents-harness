@@ -132,9 +132,6 @@
   zig 0.15.2・cargo-zigbuild 0.23.4・rust 1.98.1 で、2026-10-01 に測った。build は終了コード 0 で終わる。
 - 出どころ: 2026-10-01。Organizer が案を承認し、Worker が実施した。
 - 追記（2026-12-29。docs/package.md から移した実測と条件）:
-  2026-10-01。Ubuntu 24.04.4（WSL2）・mise 2026.8.10・rust 1.98.1（mise の rust）・zig 0.15.2・cargo-zigbuild 0.23.4・curl 8.5.0。mise の
-  設定・data・cache・state と CARGO_HOME・RUSTUP_HOME は、全部 tmp/ の下の作業ディレクトリに閉じ、ユーザの mise・cargo・`~/.local/bin`
-  には触らなかった。試験用の Release（tag probe-121。prerelease・Latest にしない。実測の後に消した）を Organizer が置いた。
   - release-assets の資産の再現性（2026-10-01、このマシンの WSL2。GNU tar 1.35・gzip 1.12・zig 0.15.2・
     cargo-zigbuild 0.23.4・rust 1.98.1）。この clone を写した一時の clone で `release-assets v1.0.0-rc.1 --no-tag` を 2 回回し、
     2 回目の前に 2 つの target の build の置き場を消した（build し直し）。2 つの tar.gz の sha256 は 2 回とも同じだった。build は

@@ -218,11 +218,7 @@ package 化の全体の形・ロードマップ・配置・Rust の実行ファ�
     linux で動いた。
   - `mise install ubi:Vaduz/agents-harness@v0.3.2` が ubi の非推奨の警告を出した。`github:Vaduz/agents-harness` は同じ一覧と
     資格情報の扱いで、警告を出さなかった。private の Release の一覧は、GITHUB_TOKEN か HOME の gh の設定（hosts.yml）のどちらか
-    一方で取れ、どちらも無いと 404。追記（派生リポジトリの Organizer の実測、2026-10-02。mise 2026.8.10・
-    jdx/mise-action@v4）— mise は MISE_GITHUB_TOKEN を GITHUB_TOKEN より先に読む。mise-action は既定でその workflow 自身の
-    token を後の工程の MISE_GITHUB_TOKEN に書き出すので、工程の env の GITHUB_TOKEN に secret を渡しても workflow 自身の token が
-    使われ、Release の資産を取れなかった。工程の env の MISE_GITHUB_TOKEN に渡す形で取れた（CI での渡し方は
-    [設定を埋める / 言語と GitHub と文書](../../src/agents_harness/docs/configuration.md#言語と-github-と文書)）。
+    一方で取れ、どちらも無いと 404。
   - 試験用の crate（include_dir・toml 0.9・serde_json・regex・子プロセスの git）を、cargo-zigbuild で x86_64・aarch64 の
     linux-musl、x86_64-linux-gnu.2.17、aarch64・x86_64・universal2 の apple-darwin に build できた（1 つ 15〜24 秒。strip と lto で
     1.7〜2.1MB）。musl は静的リンク。git を起動しない起動は 0.74 ミリ秒。`| head` で Broken pipe の panic が出た。

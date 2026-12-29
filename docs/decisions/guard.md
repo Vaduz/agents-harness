@@ -79,9 +79,6 @@ guard の判定・判定表・deny の文面についての決定を、決めた
   だけで足りた。
 - 出どころ: 2026-10-01。Organizer の判断（Worker の案を承認）。点検の側の実装は同日の Worker。
 - 追記（2026-12-29。docs/package.md から移した実測と条件）:
-  2026-10-01。Ubuntu 24.04.4（WSL2）・mise 2026.8.10・rust 1.98.1（mise の rust）・zig 0.15.2・cargo-zigbuild 0.23.4・curl 8.5.0。mise の
-  設定・data・cache・state と CARGO_HOME・RUSTUP_HOME は、全部 tmp/ の下の作業ディレクトリに閉じ、ユーザの mise・cargo・`~/.local/bin`
-  には触らなかった。試験用の Release（tag probe-121。prerelease・Latest にしない。実測の後に消した）を Organizer が置いた。
   - guard が `git add -A` を deny するまでの時間（この clone で 20 回の平均。32 コアの WSL2・rust 1.98.1。toolchain は
     mise の既定の置き場）。release の build（x86_64-unknown-linux-gnu）で 1.8 ミリ秒、debug の build で 7.8 ミリ秒。どちらも
     bootstrap の `mise where` の分は含まない。派生の clone で bootstrap と `mise where` を含めた guard は 13〜20 ミリ秒
