@@ -136,7 +136,7 @@ fn t09_english_header_is_not_read() {
     write(&scratch.path, CONFIG, "[language]\nrepository = \"en\"\n");
     let body = template(&scratch);
     assert!(
-        body.starts_with("# Repository-specific values of the shared agent configuration."),
+        body.starts_with("# Values of the shared agent settings that are specific to this repository."),
         "{body}"
     );
     // The language line of the all-comment template shows the default value of the code (en since v2.0.0).
