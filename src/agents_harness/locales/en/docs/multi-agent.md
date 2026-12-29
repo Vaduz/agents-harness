@@ -55,45 +55,92 @@ The Worker implements per Issue.
 
 # Work flows
 
-There are 2 flows for handing over work, chosen by `[tasks] flow` of the settings (the PR flow when it is not written; for the keys and how they are read, see
+There are 2 flows for handing over work, chosen by the setting `[tasks] flow`. When it is not written, the flow is the
+PR flow (for the key and how it is read, see
 [Filling in the settings / The flow of the work is chosen in [tasks]](./configuration.md#the-flow-of-the-work-is-chosen-in-tasks)).
-The role prompts are fixed texts and cannot say which one the repository chose, so the note at the start of the session says it. A task proceeds in the flow it was assigned under.
+
+- The note at the start of the session tells which flow applies. The role prompts are fixed texts and cannot state the
+  choice of a repository.
+- A task proceeds in the flow it was assigned under.
 
 ## The PR flow
 
-The Worker makes a branch per Issue and works on it, pushes the branch, opens a pull request whose body says `Fix #<Issue number>`, and reports with `harness tasks report`.
-The Organizer reviews on the pull request and merges it when there is no problem. The merge closes the Issue, and `harness tasks accept` ends the task. The Worker does not merge the pull request and does not close the Issue.
+1. The Worker makes a branch per Issue, works on it and pushes the branch.
+2. The Worker opens a pull request whose body says `Fix #<Issue number>`, and reports with `harness tasks report`.
+3. The Organizer reviews on the pull request.
+4. When there is no problem, the Organizer merges it. The merge closes the Issue.
+5. The Organizer ends the task with `harness tasks accept`.
 
-In the PR flow, the writes to GitHub (opening a pull request, the comment of a review, the merge, deleting a branch) are typed by the roles themselves with `gh`. They are not wrapped in a subcommand of the harness
-(it would hide the writes from the classifier and the user). The harness only reads GitHub, and the record of `harness tasks` (the state of a task) does not rely on the state of a review (approve or request changes).
-The comments and reviews that the Organizer writes on a pull request, and the title and the body of the pull request that the Worker opens, are written in the language of the text on GitHub (→ [Filling in the settings / Languages, GitHub, and documents](./configuration.md#languages-github-and-documents)).
-The title of a pull request has the form of the subject of a commit (`type: summary (#<Issue number>)`), and it becomes the subject of the commit that enters the default branch at a squash merge. The body is written in the form of the body of a commit, with `Fix #<Issue number>` on its last line.
-The Organizer states the subject and the body of the squash commit with `--subject` and `--body-file` of `gh pr merge`, so even a pull request of several commits leaves one readable commit per Issue.
-The procedure of the Organizer's merge (the commands and their order) is in the role prompt of the Organizer.
+The Worker does not merge the pull request and does not close the Issue.
 
-In the PR flow, do not rebase; merge `origin/<default branch>` into the branch and push normally (the rule on force push is not changed).
-`harness tasks report` refuses when the branch does not have the tip of the default branch, so when it refuses, merge, run the checks again on the head after the merge, push in the same `&&` chain, and report again.
-Checks do not necessarily run automatically after a merge. A merge without conflicts does not run the hook before a commit (measured with git 2.43.0 in a throwaway derived repository with the harness's `pre-commit`).
-So the Worker types the checks after a merge. What they run is every step before a push when nothing is staged, because the narrowing of the checks reads only what is staged
-(→ [The approach to checks / The checks before a commit do not know languages](./checks.md#the-checks-before-a-commit-do-not-know-languages)).
+Writes to GitHub are handled as follows.
+
+- Each role runs `gh` itself to open a pull request, write the comment of a review, merge and delete a branch.
+- The harness does not make these writes into subcommands. A subcommand would hide the writes from the classifier and
+  the user.
+- The harness only reads GitHub. The state of a task that `harness tasks` records does not depend on the state of a
+  review (approve or request changes).
+
+The texts of a pull request have the following form.
+
+- The comments and reviews that the Organizer writes on a pull request, and the title and the body of the pull request
+  that the Worker opens, are written in the language of the text on GitHub (→
+  [Filling in the settings / Languages, GitHub, and documents](./configuration.md#languages-github-and-documents)).
+- The title of a pull request has the form of the subject of a commit (`type: summary (#<Issue number>)`). At a squash
+  merge, this title becomes the subject of the commit that enters the default branch.
+- The body of a pull request is written in the form of the body of a commit, with `Fix #<Issue number>` on its last
+  line.
+- The Organizer states the subject and the body of the squash commit with `--subject` and `--body-file` of
+  `gh pr merge`. Even a pull request of several commits leaves one readable commit per Issue.
+- The commands of the merge and their order are in the role prompt of the Organizer.
+
+In the PR flow, do not rebase. Merge `origin/<default branch>` into the branch and push normally (the rule on force
+push is not changed).
+
+`harness tasks report` fails when the branch does not contain the tip of the default branch. In that case, do the
+following in order.
+
+1. Merge.
+2. Run the checks again on the head after the merge, and go on to the push in the same `&&` chain.
+3. Report again.
+
+Checks do not necessarily run automatically after a merge. A merge without conflicts does not run the hook before a
+commit (measured with git 2.43.0 in a throwaway derived repository with the harness's `pre-commit`). The Worker runs
+the checks after a merge.
+Before a push nothing is staged, so every step runs, because the narrowing of the checks reads only what is staged (→
+[The approach to checks / The checks before a commit do not know languages](./checks.md#the-checks-before-a-commit-do-not-know-languages)).
 
 ## The push flow
 
-The Worker works on the default branch, pushes, and reports. The Organizer reads the pushed commits, leaves the comment of the acceptance check on the Issue, and closes it itself.
+The Worker works on the default branch, pushes and reports. The Organizer reads the pushed commits, leaves the comment
+of the acceptance check on the Issue, and closes the Issue.
 
-In the push flow, when a Worker pushes to main, it brings in origin/main and rebases, runs the checks again (`harness check` in a
-derived repository, `check --harness` in the harness repository), and pushes only when the exit code is 0. The
-checks before a commit run at commit time, but rebase does not run them, so the combination of the changes brought
-in and its own changes can be confirmed only by running them on the clone after the rebase. Do not write the checks
-and the push in one command joined by `;` or a newline. `;` and a newline do not look at the exit code of the
-previous command, so the push runs even after the checks fail. If they are
-written together, join them with `&&`.
+When a Worker pushes to the default branch, do the following in order.
+
+1. Fetch `origin/<default branch>` and rebase onto it.
+2. Run the checks again: `harness check` in a derived repository, `check --harness` in the harness repository.
+3. Push only when the exit code is 0.
+
+The checks before a commit run at commit time, but rebase does not run them. The combination of the changes added by the rebase
+and your own changes can be confirmed only by running the checks on the clone after the rebase.
+
+Do not join the checks and the push into one command with `;` or a newline. `;` and a newline do not look at the exit
+code of the previous command, so the push runs even when the checks fail. When you write them together, join them with
+`&&`.
 
 ## Environments without GraphQL
 
-Where GraphQL is refused (a cloud session of Claude Code), the subcommands of `gh pr` and `gh issue` fail with HTTP 403, and `gh auth status` says that you are not logged in. `gh api` (REST) passes.
-When the text of the 403 names GraphQL, the operation was not stopped; only that API is unavailable. Type the same operation in the form below (one command per call; `gh` fills in `{owner}` and `{repo}`, so write them as they are; write a `'` inside single quotes as `'\''`).
-This does not apply to a 403 that does not name GraphQL, nor to being stopped by the classifier of auto mode, a permission check or the guard. Do not rephrase those and type them again.
+Where GraphQL is unavailable (a cloud session of Claude Code), the subcommands of `gh pr` and `gh issue` fail with
+HTTP 403, and `gh auth status` says that you are not logged in. `gh api` (REST) works.
+
+- When the text of the 403 names GraphQL, the operation was not stopped; only that API is unavailable. Run the same
+  operation in the form below.
+- Write one command per call. `gh` fills in `{owner}` and `{repo}`, so write them as they are. Write a `'` inside
+  single quotes as `'\''`.
+- This does not apply to a 403 that does not name GraphQL, nor to being stopped by the classifier of auto mode, a
+  permission check or the guard. Do not rephrase the command and run it again.
+
+The form for each operation is as follows.
 
 - Read an Issue: `gh api repos/{owner}/{repo}/issues/<number>`. Its comments: `gh api repos/{owner}/{repo}/issues/<number>/comments`.
 - Create an Issue: `gh api repos/{owner}/{repo}/issues -f title='<title>' -F body=@<file>`.
@@ -103,7 +150,8 @@ This does not apply to a 403 that does not name GraphQL, nor to being stopped by
 - Read the diff of a pull request: `gh api repos/{owner}/{repo}/pulls/<number> -H "Accept: application/vnd.github.diff"`.
 - Merge a pull request: `gh api -X PUT repos/{owner}/{repo}/pulls/<number>/merge -f merge_method=<squash or merge> -f sha=<the 40 digits of the confirmed head> -f commit_title='<title of the pull request>' -F commit_message=@<file of the body>`. `sha` corresponds to `--match-head-commit`.
 
-This was measured in a cloud session on 2026-12-25 (gh 2.108.0, Claude Code 2.1.358). Only the merge was not typed; its form is the one in GitHub's REST documentation.
+This was measured in a cloud session on 2026-12-25 (gh 2.108.0, Claude Code 2.1.358). The merge was not run, so its
+form is the one in GitHub's REST documentation.
 
 # Assignment and reports
 

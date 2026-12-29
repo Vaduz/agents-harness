@@ -45,43 +45,72 @@ Worker は、Issue 単位で実装する。
 
 # 作業の流れ
 
-作業を渡す流れは 2 つあり、設定の `[tasks] flow` で選ぶ（書かなければ PR の形。キーと読み方は
+作業を渡す流れは 2 つあり、設定 `[tasks] flow` で選ぶ。書かないときは PR の形になる（キーと読み方は
 [設定を埋める / 作業の流れは [tasks] で選ぶ](./configuration.md#作業の流れは-tasks-で選ぶ)）。
-役割文は固定の文で、リポジトリがどちらを選んだかを言えないので、セッションの頭の知らせが言う。担当は、割り当てたときの流れのまま進む。
+
+- どちらの流れかは、セッションの冒頭の知らせが伝える。役割プロンプトは固定の文なので、リポジトリの選択を書けない。
+- 担当は、割り当てたときの流れのまま進む。
 
 ## PR の形
 
-Worker は Issue ごとに branch を切って作業し、branch を push して、本文に `Fix #<Issue 番号>` と書いた PR を出し、`harness tasks report` で報告する。
-Organizer は PR の上でレビューし、問題が無ければ merge する。merge で Issue が閉じ、`harness tasks accept` が担当を終える。Worker は PR を merge せず、Issue を閉じない。
+1. Worker は Issue ごとに branch を作って作業し、branch を push する。
+2. Worker は、本文に `Fix #<Issue 番号>` と書いた PR を出し、`harness tasks report` で報告する。
+3. Organizer は PR の上でレビューする。
+4. 問題が無ければ、Organizer が merge する。merge で Issue が閉じる。
+5. Organizer が `harness tasks accept` で担当を終了にする。
 
-PR の形の GitHub への書き込み（PR を開く・review の comment・merge・branch を消す）は、役割が `gh` を自分で打つ。ハーネスの下位コマンドには包まない
-（分類器とユーザから、書き込みが見えなくなるため）。ハーネスは GitHub を読むだけで、`harness tasks` の記録（担当の状態）は review の状態（approve・request changes）に頼らない。
-Organizer が PR の上で書く comment と review の本文、Worker が出す PR の title と本文は、GitHub に書く文の言語で書く（→ [設定を埋める / 言語と GitHub と文書](./configuration.md#言語と-github-と文書)）。
-PR の title は commit の件名の形（`type: 要約（#<Issue 番号>）`。英語なら `type: summary (#<Issue 番号>)`）で、squash の merge で既定のブランチに入る commit の件名になる。本文は commit の本文の形で書き、最後の行に `Fix #<Issue 番号>` を置く。
-squash の commit の件名と本文は、Organizer が `gh pr merge` の `--subject` と `--body-file` で明示するので、複数 commit の PR でも、Issue ごとに 1 つの読める commit が残る。
-Organizer の merge の手順（コマンドと順序）は、Organizer の役割文にある。
+Worker は PR を merge せず、Issue を閉じない。
 
-PR の形では、rebase せず、branch に `origin/<既定のブランチ>` を merge して普通に push する（force push の規則は変えない）。
-`harness tasks report` が、branch が既定のブランチの先頭を持つことを見て断るので、断られたら merge して、取り込んだ後の head で検査を回し直し、`&&` でつないだ push まで続けて打ち、もう一度報告する。
-merge の後に自動で検査が回るとは限らない。衝突の無い merge は、commit 前の hook を回さない（git 2.43.0 で、ハーネスの `pre-commit` を置いた使い捨ての派生リポジトリで測った）。
-だから merge の後の検査は Worker が打つ。何を回すかは、検査の絞り込みが staged だけを読むので、staged が空の push の前では全部の step になる
-（→ [検査の考え方 / commit 前の検査は言語を知らない](./checks.md#commit-前の検査は言語を知らない)）。
+GitHub への書き込みは次のように扱う。
+
+- PR の作成、review のコメント、merge、branch の削除は、それぞれの役割が `gh` を直接実行する。
+- ハーネスは、これらの書き込みをサブコマンドにしない。サブコマンドにすると、分類器とユーザから書き込みが見えなくなる。
+- ハーネスは GitHub を読むだけである。`harness tasks` が記録する担当の状態は、review の状態（approve・request changes）に依存しない。
+
+PR に書く文は次の形にする。
+
+- Organizer が PR に書くコメントと review の本文、Worker が出す PR の title と本文は、GitHub に書く文の言語で書く（→
+  [設定を埋める / 言語と GitHub と文書](./configuration.md#言語と-github-と文書)）。
+- PR の title は commit の件名の形にする（`type: 要約（#<Issue 番号>）`。英語なら `type: summary (#<Issue 番号>)`）。この title が、squash の merge で既定のブランチに入る commit の件名になる。
+- PR の本文は commit の本文の形で書き、最後の行に `Fix #<Issue 番号>` を置く。
+- Organizer は、`gh pr merge` の `--subject` と `--body-file` で、squash の commit の件名と本文を指定する。複数の commit を持つ PR でも、Issue ごとに 1 つの読める commit が残る。
+- merge のコマンドと順序は、Organizer の役割プロンプトにある。
+
+PR の形では rebase しない。branch に `origin/<既定のブランチ>` を merge して、通常の push をする（force push の規則は変えない）。
+
+branch が既定のブランチの先頭を含まないと、`harness tasks report` は失敗する。そのときは次の順で実行する。
+
+1. merge する。
+2. merge した後の head でチェックを実行し直し、`&&` でつないだ push まで続けて実行する。
+3. もう一度報告する。
+
+merge の後に、チェックが自動で実行されるとは限らない。衝突の無い merge は commit 前のフックを実行しない（git 2.43.0 で、ハーネスの `pre-commit` を置いた使い捨ての派生リポジトリで測った）。merge の後のチェックは Worker が実行する。
+push の前は staged が空なので、全部のステップが実行される。チェックの絞り込みは staged だけを読むためである（→
+[検査の考え方 / commit 前の検査は言語を知らない](./checks.md#commit-前の検査は言語を知らない)）。
 
 ## push の形
 
-Worker は既定のブランチで作業して push し、報告する。Organizer は push 済みの commit を読み、検収のコメントを Issue に残して、自分で閉じる。
+Worker は既定のブランチで作業して push し、報告する。Organizer は push 済みの commit を読み、検収のコメントを Issue に残して、Issue を閉じる。
 
-push の形で Worker が main に push するときは、origin/main を取り込んで rebase し、検査（派生リポジトリでは `harness check`、
-ハーネスのリポジトリでは `check --harness`）を回し直し、終了コードが 0 のときだけ push する。commit 前の検査は commit の
-ときに走るが、rebase は検査を回さないので、取り込んだ変更と自分の変更の組み合わせは、rebase の後の clone で回さないと
-確認できない。検査と push を `;` や改行で続けて 1 つのコマンドに書かない。`;` と改行は前のコマンドの終了コードを
-見ないので、落ちた検査の後でも push が走る。続けて書くなら `&&` でつなぐ。
+Worker が既定のブランチに push するときは、次の順で実行する。
+
+1. `origin/<既定のブランチ>` を取得し、その上に rebase する。
+2. チェックを実行し直す。派生リポジトリでは `harness check`、ハーネスのリポジトリでは `check --harness` を実行する。
+3. 終了コードが 0 のときだけ push する。
+
+commit 前のチェックは commit のときに実行されるが、rebase では実行されない。rebase で追加された変更と自分の変更の組み合わせは、rebase の後の clone でチェックを実行しないと確認できない。
+
+チェックと push を、`;` や改行で 1 つのコマンドにつながない。`;` と改行は前のコマンドの終了コードを見ないので、チェックが失敗しても push が実行される。続けて書くときは `&&` でつなぐ。
 
 ## GraphQL を使えない環境
 
-GraphQL を断られる環境（Claude Code のクラウドのセッション）では、`gh pr` と `gh issue` の下位コマンドが HTTP 403 で落ち、`gh auth status` もログインしていないと言う。`gh api`（REST）は通る。
-403 の文面が GraphQL を名指すときは、操作を止められたのではなく、その API が使えないだけなので、同じ操作を次の形で打つ（1 回の呼び出しに 1 コマンド。`{owner}` と `{repo}` は `gh` が埋めるので、そのまま書く。単引用符の中の `'` は `'\''` と書く）。
-GraphQL を名指さない 403 と、auto mode の分類器・権限の確認・guard に止められたときは、これに当たらない。言い換えて打ち直さない。
+GraphQL が使えない環境（Claude Code のクラウドのセッション）では、`gh pr` と `gh issue` のサブコマンドが HTTP 403 で失敗し、`gh auth status` もログインしていないと表示する。`gh api`（REST）は使える。
+
+- 403 の文面が GraphQL を指定しているときは、操作が止められたのではなく、その API が使えないだけである。同じ操作を下の形で実行する。
+- 1 回の呼び出しに 1 コマンドを書く。`{owner}` と `{repo}` は `gh` が埋めるので、そのまま書く。単引用符の中の `'` は `'\''` と書く。
+- GraphQL を指定しない 403 と、auto mode の分類器・権限の確認・guard に止められたときは、これに該当しない。コマンドを言い換えて実行し直さない。
+
+操作ごとの形は次のとおり。
 
 - Issue を読む — `gh api repos/{owner}/{repo}/issues/<番号>`。コメントは `gh api repos/{owner}/{repo}/issues/<番号>/comments`。
 - Issue を作る — `gh api repos/{owner}/{repo}/issues -f title='<title>' -F body=@<ファイル>`。
@@ -89,9 +118,9 @@ GraphQL を名指さない 403 と、auto mode の分類器・権限の確認・
 - PR を出す — `gh api repos/{owner}/{repo}/pulls -f title='<title>' -f head=<branch> -f base=<既定のブランチ> -F body=@<ファイル>`。
 - PR を読む — `gh api repos/{owner}/{repo}/pulls/<番号>`（head の 40 桁は `head.sha`、merge 済みかは `merged`）。コメントは上の Issue と同じ形、review の本文は `pulls/<番号>/reviews`、行に付いたコメントは `pulls/<番号>/comments`。
 - PR の差分を読む — `gh api repos/{owner}/{repo}/pulls/<番号> -H "Accept: application/vnd.github.diff"`。
-- PR を merge する — `gh api -X PUT repos/{owner}/{repo}/pulls/<番号>/merge -f merge_method=<squash か merge> -f sha=<確かめた head の 40 桁> -f commit_title='<PR の title>' -F commit_message=@<本文のファイル>`。`sha` が `--match-head-commit` に当たる。
+- PR を merge する — `gh api -X PUT repos/{owner}/{repo}/pulls/<番号>/merge -f merge_method=<squash か merge> -f sha=<確かめた head の 40 桁> -f commit_title='<PR の title>' -F commit_message=@<本文のファイル>`。`sha` が `--match-head-commit` に対応する。
 
-測った条件は、2026-12-25 のクラウドのセッション（gh 2.108.0、Claude Code 2.1.358）。merge だけは打っておらず、GitHub の REST の文書の形を書いた。
+測定の条件は、2026-12-25 のクラウドのセッション（gh 2.108.0、Claude Code 2.1.358）である。merge は実行していないので、GitHub の REST の文書の形を書いた。
 
 # 割り当てと報告
 
