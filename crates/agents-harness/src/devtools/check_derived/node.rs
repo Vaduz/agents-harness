@@ -244,7 +244,7 @@ fn commit_with_steps(built: &Built, base: &str, steps: &[toml::Table], probe: &s
     let missing: Vec<&String> = wanted.iter().filter(|id| !text.contains(&format!("/{id} "))).collect();
     if !missing.is_empty() {
         return vec![format!(
-            "{label}: commit は成功したが、フックが実行していない step がある: {missing:?}\n{}",
+            "{label}: commit は成功したが、git のフックが実行していない step がある: {missing:?}\n{}",
             tail(&text, 800)
         )];
     }

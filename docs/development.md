@@ -93,7 +93,7 @@ cd tests && bun install
 
 # 開発用のビルドと bootstrap
 
-このリポジトリでは、bootstrap が `target/debug/harness` を起動する。git のフックとフックの設定は、派生リポジトリと同じファイルを使う。違うのは
+このリポジトリでは、bootstrap が `target/debug/harness` を起動する。git のフックとホストのフックの設定は、派生リポジトリと同じファイルを使う。違うのは
 パスだけ。決定は
 [docs/decisions/devtools.md / 開発用の分岐は build 済みの target/debug/harness を起動する](./decisions/devtools.md#開発用の分岐は-build-済みの-targetdebugharness-を起動する)。
 
@@ -416,7 +416,7 @@ mise exec -- cargo test --quiet --test ci_action_pins --test doctor
   [公開しない名前の一覧はリポジトリの外に置いて照らす](./decisions/checks.md#公開しない名前の一覧はリポジトリの外に置いて照らす)）。
 - 設定が `[guard] private_names = true` のリポジトリでは、GitHub へ送る文を確認する guard と、commit と push を確認する git のフックも、同じ一覧を使う
   （→ [公開しない名前を含む gh の書き込みは実行の前に止める](./decisions/guard.md#公開しない名前を含む-gh-の書き込みは実行の前に止める)・
-  [公開しない名前とアドレスは commit の時と push の前に git のフックが止める](./decisions/checks.md#公開しない名前とアドレスは-commit-の時と-push-の前に-git-の-hook-が止める)）。
+  [公開しない名前とアドレスは commit の時と push の前に git の hook が止める](./decisions/checks.md#公開しない名前とアドレスは-commit-の時と-push-の前に-git-の-hook-が止める)）。
 
 # 決定の記録の保存先と 1 件の形式
 
