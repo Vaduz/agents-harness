@@ -59,7 +59,7 @@ fn a_copy_that_matches_passes_and_one_changed_character_fails() {
     assert_eq!(fs::read_to_string(root.join(CLI)).unwrap(), source);
     expect_exit_with_stderr(&run(&root, &[]), 0);
     let (out, _) = expect_exit_with_stderr(&run(&root, &["--write"]), 0);
-    assert!(out.contains("書き直す所は無い"), "{out}");
+    assert!(out.contains("書き直す箇所は無い"), "{out}");
 }
 
 #[test]
@@ -73,7 +73,7 @@ fn a_missing_block_fails() {
     let (_, tail) = rest.split_once("        \"lint\" =>").expect("there is no lint line");
     write(&root, CLI, &format!("{head}        \"lint\" =>{tail}"));
     let (_, err) = expect_exit_with_stderr(&run(&root, &[]), 1);
-    assert!(err.contains("lint の行の真上に -h の写しのコメントが無い"), "{err}");
+    assert!(err.contains("lint の行の真上に -h のコピーのコメントが無い"), "{err}");
     expect_exit_with_stderr(&run(&root, &["--write"]), 0);
     assert_eq!(fs::read_to_string(root.join(CLI)).unwrap(), source);
 }

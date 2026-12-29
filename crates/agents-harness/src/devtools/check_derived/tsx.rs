@@ -77,10 +77,10 @@ const CASES: &[Case] = &[
 /// The problem of one run. None if the exit code and the output are what the case expects.
 fn verdict(expect: Option<&str>, code: i32, text: &str) -> Option<String> {
     match expect {
-        None if code != 0 => Some(format!("通るはずが {code} で終わった")),
-        Some(_) if code == 0 => Some("落ちるはずが通った".to_string()),
+        None if code != 0 => Some(format!("成功するはずが {code} で終わった")),
+        Some(_) if code == 0 => Some("失敗するはずが成功した".to_string()),
         // A failure for another reason (a file outside the project, a broken config) does not count.
-        Some(needle) if !text.contains(needle) => Some(format!("{code} で落ちたが、出力に {needle} が無い")),
+        Some(needle) if !text.contains(needle) => Some(format!("{code} で失敗したが、出力に {needle} が無い")),
         _ => None,
     }
 }

@@ -75,13 +75,13 @@ fn a_bun_that_succeeds_passes_in_each_language() {
     for ((_, language), (code, out, left)) in runs.iter().zip(ran) {
         assert_eq!(code, Some(0), "{language}: {out}");
         assert!(
-            out.starts_with(&format!("check-derived --language {language}: 通った（")),
+            out.starts_with(&format!("check-derived --language {language}: 成功（")),
             "{language}: {out}"
         );
         for stage in [
-            "(a) ハーネス 通った",
-            "(c) .agents/* を無視する派生の形 通った",
-            "(b) Node の 1 回目 通った",
+            "(a) ハーネス 成功",
+            "(c) .agents/* を無視する派生リポジトリの形 成功",
+            "(b) Node の初回 成功",
         ] {
             assert!(out.contains(stage), "{language}: {stage} is missing: {out}");
         }
@@ -112,9 +112,9 @@ fn a_bun_that_fails_to_install_fails_only_the_node_stage() {
     let (code, out, left) = ran.next().unwrap();
     assert_eq!(code, Some(1), "{out}");
     for wanted in [
-        "(a) ハーネス 通った",
-        "(c) .agents/* を無視する派生の形 通った",
-        "(b) Node の 1 回目 落ちた",
+        "(a) ハーネス 成功",
+        "(c) .agents/* を無視する派生リポジトリの形 成功",
+        "(b) Node の初回 失敗",
         "bun install が 7 で終わった",
     ] {
         assert!(out.contains(wanted), "{wanted} is missing: {out}");
@@ -123,15 +123,15 @@ fn a_bun_that_fails_to_install_fails_only_the_node_stage() {
     let (code, out, left) = ran.next().unwrap();
     assert_eq!(code, Some(1), "{out}");
     assert!(
-        out.contains("(b) Node の 1 回目 落ちた") && out.contains("bun run lint が 5 で終わった"),
+        out.contains("(b) Node の初回 失敗") && out.contains("bun run lint が 5 で終わった"),
         "{out}"
     );
     assert!(left.is_empty(), "left a temporary directory behind: {left:?}");
     let (code, out, left) = ran.next().unwrap();
     assert_eq!(code, Some(1), "{out}");
     for wanted in [
-        "型の誤りがある .tsx: 落ちるはずが通った",
-        "層の規則に反する .tsx: 落ちるはずが通った",
+        "型の誤りがある .tsx: 失敗するはずが成功した",
+        "層の規則に反する .tsx: 失敗するはずが成功した",
     ] {
         assert!(out.contains(wanted), "{wanted} is missing: {out}");
     }
@@ -164,11 +164,11 @@ fn broken_executables_fail_at_the_stage_they_break() {
     .into_iter();
     let (code, out, left) = ran.next().unwrap();
     assert_eq!(code, Some(1), "{out}");
-    assert!(out.contains("(a) ハーネス 落ちた"), "{out}");
+    assert!(out.contains("(a) ハーネス 失敗"), "{out}");
     assert!(left.is_empty(), "left a temporary directory behind: {left:?}");
     let (code, out, left) = ran.next().unwrap();
     assert_eq!(code, Some(1), "{out}");
-    assert!(out.contains("--- 組めなかった ---"), "{out}");
+    assert!(out.contains("--- clone を作れなかった ---"), "{out}");
     assert!(left.is_empty(), "left a temporary directory behind: {left:?}");
 }
 

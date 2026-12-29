@@ -20,15 +20,27 @@ use crate::msg;
 pub fn description() -> String {
     msg!(
         "issue_refs.help",
-        "追跡済みのファイルの中の Issue 番号の参照（# と数字の並び）を一覧にする（→ {ref:docs/development.md#決定の記録の保存先と-1-件の形式}）。
+        "追跡するファイルにある Issue 番号の参照（# と数字の並び）を一覧にする。
 
-    issue-refs            1 件でも在れば exit 1
-    issue-refs --no-gate  一覧を出すだけ（exit 0）
+    issue-refs            参照が 1 件でもあれば失敗にする
+    issue-refs --no-gate  一覧を出すだけで、失敗にしない
 
-公開すると Issue が読めなくなるので、Issue 番号を書かず、決定は docs/decisions/ の下の決定の記録を指して書く。
-拾うのは、直前が英数字・_・& でない # に 1〜4 桁の数字が続き、その後ろが語の文字でないもの（HTML の数値文字参照・文書の
-見出しへのリンクの # と数字・`#12px` は拾わない）。除外はパスごとに理由つきでコードの表（EXCLUDED）に持つ（設定にしない）。
-ハーネスのリポジトリでだけ回る（入口の開発用の下位コマンド）。止める形が既定で、降りるほうを明示する（--no-gate）。"
+参照として扱うもの:
+- 1〜4 桁の数字が続く #。直前が英数字・_・& なら扱わない。
+- 数字の直後に英字や日本語の文字などが続くものは扱わない（`#12px` など）。
+
+読まないもの:
+- シンボリックリンクと、UTF-8 のテキストでないファイル。
+- コードの表（EXCLUDED）にあるパス。表は理由つきで、設定では変えられない。
+
+出力は、件数の行と、1 件ずつの パス:行 と番号。番号の代わりに、docs/decisions/ の下の決定の記録を指して書く。
+
+終了コード:
+    0  参照が無い。--no-gate では参照があっても 0
+    1  参照がある、または git がファイルの一覧を返さない
+    2  引数の誤り、ハーネスのリポジトリでない
+
+詳細は {ref:docs/development.md#issue-番号を書かずに決定を指す}。"
     )
 }
 
@@ -41,23 +53,23 @@ static REF_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?:^|[^0-9A-Za-z_
 const EXCLUDED: &[(&str, &str)] = &[
     (
         "crates/agents-harness/src/devtools/issue_refs.rs",
-        "the decision table of this check holds examples written as `#` and digits / この検査の判定表が、# と数字の例を持つ",
+        "the decision table of this check holds examples written as `#` and digits / このチェックのテーブルテストが、# と数字の例を持つ",
     ),
     (
         "crates/agents-harness/tests/title_table/mod.rs",
-        "the inputs of the session-title decision table are prompts that name an Issue as `#` and digits, so the form must stay / session-title の判定表の入力が、# と数字で Issue を指す形の prompt で、形を保つ必要がある",
+        "the inputs of the session-title decision table are prompts that name an Issue as `#` and digits, so the form must stay / session-title のテーブルテストの入力が、# と数字で Issue を指す形の prompt で、形を保つ必要がある",
     ),
     (
         "crates/agents-harness/src/tasks/core/pr/tests.rs",
-        "the inputs of the decision table of a pull request are titles and bodies that name an Issue as `#` and digits, so the form must stay / PR の判定表の入力が、# と数字で Issue を指す title と本文で、形を保つ必要がある",
+        "the inputs of the decision table of a pull request are titles and bodies that name an Issue as `#` and digits, so the form must stay / PR のテーブルテストの入力が、# と数字で Issue を指す title と本文で、形を保つ必要がある",
     ),
     (
         "crates/agents-harness/tests/tasks/pr_flow.rs",
-        "the pull requests of the cases name an Issue in the title and the body as `#` and digits, as a real pull request does, so the form must stay / 場面の PR が、本物と同じく title と本文で # と数字で Issue を指すので、形を保つ必要がある",
+        "the pull requests of the cases name an Issue in the title and the body as `#` and digits, as a real pull request does, so the form must stay / シナリオの PR が、本物と同じく title と本文で # と数字で Issue を指すので、形を保つ必要がある",
     ),
     (
         "crates/agents-harness/tests/issue_refs.rs",
-        "the cases that launch this check hold examples written as `#` and digits / この検査を起動する判定表が、# と数字の例を持つ",
+        "the cases that launch this check hold examples written as `#` and digits / このチェックを起動するテーブルテストが、# と数字の例を持つ",
     ),
 ];
 
@@ -100,9 +112,9 @@ pub fn main(args: &[String]) -> i32 {
         numbers = numbers.len(),
         files = files.len(),
         mode = if gate {
-            msg!("issue_refs.gate", "止める形で回した")
+            msg!("issue_refs.gate", "1 件でもあれば失敗")
         } else {
-            msg!("issue_refs.no_gate", "止めない（--no-gate）")
+            msg!("issue_refs.no_gate", "失敗にしない（--no-gate）")
         }
     );
     let rows: Vec<String> = hits
@@ -113,7 +125,7 @@ pub fn main(args: &[String]) -> i32 {
         msg!(
             "issue_refs.fix",
             "Issue 番号の参照が {count} 件ある。番号を書かず、決定の記録（docs/decisions/）を指す形に直す（→ \
-             {ref:docs/development.md#決定の記録の保存先と-1-件の形式}）",
+             {ref:docs/development.md#issue-番号を書かずに決定を指す}）",
             count = hits.len()
         )
     })

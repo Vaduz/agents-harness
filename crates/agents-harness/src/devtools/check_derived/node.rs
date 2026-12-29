@@ -98,21 +98,21 @@ fn node_unit_problem(before: &[String], after: &[String], check_code: i32) -> Op
     let lost: Vec<&String> = before.iter().filter(|name| !after.contains(name)).collect();
     if !lost.is_empty() {
         return Some(format!(
-            "package.json を置いた後の template apply で、前に当てた単位が記録から消えた: {lost:?}"
+            "package.json を置いた後の template apply で、前に適用した単位が記録から消えた: {lost:?}"
         ));
     }
     let added: Vec<&String> = after.iter().filter(|name| !before.contains(name)).collect();
     if added.is_empty() {
         return Some(
-            "package.json を置いて template apply を打っても、新しく当たる単位が無い（当てる条件 node の単位が、\
-             package.json の無い clone の init で当たったか、台帳に無い）"
+            "package.json を置いて template apply を実行しても、追加で適用される単位が無い（node を条件にする単位が、\
+             package.json の無い clone の init で適用されたか、マニフェストに無い）"
                 .to_string(),
         );
     }
     if check_code != 0 {
         return Some(format!(
-            "package.json を置いて当てた後の template apply --check が {check_code} で終わった（当てるものか当てられない\
-             ものが残っている。新しく当たった単位: {added:?}）"
+            "package.json を置いて適用した後の template apply --check が {check_code} で終わった（適用するものか適用できない\
+             ものが残っている。追加で適用された単位: {added:?}）"
         ));
     }
     None
@@ -175,7 +175,7 @@ fn readme_example_problems(built: &Built) -> Vec<String> {
         &base,
         &all,
         PROBES[1],
-        &format!("ハーネスの説明の文書の例に {id} の工程を足した形"),
+        &format!("ハーネスの説明の文書の例に {id} の step を追加した形"),
     )
 }
 
@@ -208,7 +208,7 @@ fn commit_with_steps(built: &Built, base: &str, steps: &[toml::Table], probe: &s
     });
     let Some(mut planned) = planned else {
         return vec![format!(
-            "{label}: 差し込んだ設定で計画が読めない（{code}）\n{}",
+            "{label}: 追加した設定で計画を読めない（{code}）\n{}",
             tail(&text, 800)
         )];
     };
@@ -217,7 +217,7 @@ fn commit_with_steps(built: &Built, base: &str, steps: &[toml::Table], probe: &s
     planned.sort();
     if planned != sorted_wanted {
         return vec![format!(
-            "{label}: 差し込んだ step が計画に出ない\n  設定: {wanted:?}\n  計画: {planned:?}"
+            "{label}: 追加した step が計画に出ない\n  設定: {wanted:?}\n  計画: {planned:?}"
         )];
     }
     if let Err(err) = std::fs::write(built.tree.join(probe), "export const probe = 1;\n") {
@@ -233,7 +233,7 @@ fn commit_with_steps(built: &Built, base: &str, steps: &[toml::Table], probe: &s
     let after = built.run(&["git", "rev-parse", "HEAD"]).1.trim().to_string();
     if code != 0 {
         return vec![format!(
-            "{label}を入れると .ts が commit できない\n{}",
+            "{label}を設定すると .ts を commit できない\n{}",
             tail(&text, 2000)
         )];
     }
@@ -244,7 +244,7 @@ fn commit_with_steps(built: &Built, base: &str, steps: &[toml::Table], probe: &s
     let missing: Vec<&String> = wanted.iter().filter(|id| !text.contains(&format!("/{id} "))).collect();
     if !missing.is_empty() {
         return vec![format!(
-            "{label}: commit は通ったが、hook が回していない step がある: {missing:?}\n{}",
+            "{label}: commit は成功したが、hook が実行していない step がある: {missing:?}\n{}",
             tail(&text, 800)
         )];
     }
@@ -309,7 +309,7 @@ mod tests {
         // Failing example: no newly applied unit (init applied it in the empty clone, or the ledger has no unit with
         // condition node).
         let why = node_unit_problem(&before, &before, 0).expect("passed although nothing was added");
-        assert!(why.contains("新しく当たる単位が無い"), "{why}");
+        assert!(why.contains("追加で適用される単位が無い"), "{why}");
         // Failing example: a previously applied unit disappeared.
         let why =
             node_unit_problem(&before, &names(&["readme", "node"]), 0).expect("passed although something disappeared");

@@ -69,6 +69,9 @@
   Organizer が承認し、Worker が実施した。
 - 追記（2026-12-29。docs/package.md から移した却下した案）:
   - バージョンは Cargo.toml に固定で書く。git の tag から導く形は採らない。
+- 追記（2026-12-30。`release-check -h` と `release-assets -h` から移した理由）:
+  - エントリーポイント（bootstrap の sh）は照合の対象にしない。`sync` が中身で一致させる配布するファイルで、バージョンを持たないため。
+  - `release-assets` は名前の形と Cargo.toml のバージョンを照合しない。照合は `release-check` が行う。
 
 # Release は、テスト用の Release を含めて、ユーザの承認を得てから公開する
 

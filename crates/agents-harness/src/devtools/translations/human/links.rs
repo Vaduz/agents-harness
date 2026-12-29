@@ -74,7 +74,7 @@ impl Human<'_> {
             }
         };
         Some(format!(
-            "{original}: 節 #{} のリンクが原文と合わない（訳 {translation} に要る: {}／訳にだけ在る: {}）",
+            "{original}: 節 #{} のリンクが原文と合わない（訳 {translation} に要る: {}／訳にだけある: {}）",
             en.slug,
             only(&want, &have),
             only(&have, &want)
@@ -103,7 +103,7 @@ pub(super) fn switch_links(original: &str, translation: &str, ja: &[Part], en: &
             let target = relpath(other, dirname(at));
             let head = if at == original { en } else { ja };
             let slug = head.first().map_or("", |part| part.slug.as_str());
-            format!("{at}: 最初の節に、反対の言語の {other} へのリンクが無い（見出しの下に [{label}]({target}#{slug}) の行を足す）")
+            format!("{at}: 最初の節に、反対の言語の {other} へのリンクが無い（見出しの下に [{label}]({target}#{slug}) の行を追加する）")
         })
         .collect()
 }

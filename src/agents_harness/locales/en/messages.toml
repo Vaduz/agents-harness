@@ -6116,15 +6116,15 @@ one = "{count} line of comments and failure messages with Japanese text (files: 
 other = "{count} lines of comments and failure messages with Japanese text ({files} files) - {mode}"
 
 [comment_language.gate]
-source = "6d31843ba757"
-text = "run in the stopping form"
+source = "c9d9ee54f157"
+text = "fails on even one line"
 
 [comment_language.no_gate]
-source = "45f901971222"
-text = "not stopping (--no-gate)"
+source = "e334e7a144e9"
+text = "does not fail (--no-gate)"
 
 [comment_language.fix]
-source = "09030643e0dd"
+source = "31015799fe19"
 one = "{count} line of a comment or a failure message (assertion, panic!, expect) has Japanese text. Write code comments, and what only developers read, in English. When citing a Japanese string, put it in backticks or quotation marks"
 other = "{count} lines of comments or failure messages (assertions, panic!, expect) have Japanese text. Write code comments, and what only developers read, in English. When citing a Japanese string, put it in backticks or quotation marks"
 
@@ -6134,17 +6134,17 @@ one = "{count} Issue-number reference (distinct numbers: {numbers}, files: {file
 other = "{count} Issue-number references ({numbers} distinct numbers, {files} files) - {mode}"
 
 [issue_refs.gate]
-source = "6d31843ba757"
-text = "run in the stopping form"
+source = "dc7511436488"
+text = "fails on even one reference"
 
 [issue_refs.no_gate]
-source = "45f901971222"
-text = "not stopping (--no-gate)"
+source = "e334e7a144e9"
+text = "does not fail (--no-gate)"
 
 [issue_refs.fix]
-source = "a34101c301de"
-one = "there is {count} Issue-number reference. Do not write the number; point to the decision record (docs/decisions/) instead (-> {ref:docs/development.md#決定の記録の保存先と-1-件の形式})"
-other = "there are {count} Issue-number references. Do not write the number; point to the decision record (docs/decisions/) instead (-> {ref:docs/development.md#決定の記録の保存先と-1-件の形式})"
+source = "65e9f97b3780"
+one = "there is {count} Issue-number reference. Do not write the number; point to the decision record (docs/decisions/) instead (-> {ref:docs/development.md#issue-番号を書かずに決定を指す})"
+other = "there are {count} Issue-number references. Do not write the number; point to the decision record (docs/decisions/) instead (-> {ref:docs/development.md#issue-番号を書かずに決定を指す})"
 
 [size.finding.missing_key]
 source = "9f1bb5bdcd93"
@@ -12084,7 +12084,7 @@ source = "25ab215b779c"
 text = "checks that the command forms (subcommand, verb, flags) written in the role texts and the skills exist in the output of -h (only in the harness repository)"
 
 [command_forms.no_subcommand]
-source = "3723dcffbe1d"
+source = "c34b25d112a8"
 text = "there is no subcommand {sub}"
 
 [command_forms.no_verb]
@@ -12096,7 +12096,7 @@ source = "213474aaddd4"
 text = "the -h of {sub} does not show the flag {flag}"
 
 [command_forms.ok]
-source = "314c6875d397"
+source = "cd851f94d1ae"
 text = "{count} command forms are written only with names that the CLI's -h shows"
 
 [command_forms.headline]
@@ -12180,7 +12180,7 @@ source = "3221786d8e73"
 text = "cannot read {path}: {why}"
 
 [private_names.nothing]
-source = "1d312cb30a25"
+source = "eec49187dfb5"
 text = "names that must not be published were not compared (no list, or an empty one: {path})"
 
 [private_names.usage]
@@ -12196,7 +12196,7 @@ source = "901b3f13c925"
 text = "private-names: line {entry} of the list cannot be compared (no word, or too long)"
 
 [private_names.compared]
-source = "6b54c6eda575"
+source = "89d0009b1528"
 text = "compared with the names that must not be published: names {names}, hits {hits}"
 
 [private_names.fix]
