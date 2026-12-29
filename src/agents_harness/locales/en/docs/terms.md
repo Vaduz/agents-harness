@@ -49,7 +49,7 @@ if needed. `harness terms` reads only the entries under "Terms", not the words o
 - `工程` → ステップ
 - `段` → ステップ, ステージ, セクション
   - One division of processing is a ステップ, a division of a pipeline is a ステージ, and an area of a screen is a セクション.
-- `配線` → hook の設定, or the name of the settings file
+- `配線` → フックの設定, or the name of the settings file
   - When the reader needs to know which file it is, write its name, such as `.claude/settings.json`.
 - `置き場` → ディレクトリ, 保存先
   - A place where files are put is a ディレクトリ, and where data is kept is a 保存先.
@@ -86,6 +86,31 @@ if needed. `harness terms` reads only the entries under "Terms", not the words o
 - `素の` → プレーンな, オプションなしの
 - `LLM` → AI
   - Identifiers in code do not change.
+- `下位コマンド` → サブコマンド
+- `判定表` → テーブルテスト
+  - `guard の判定表を回す` → `guard のテーブルテストを実行する`
+- `群` → グループ
+- `取り込む` → `merge する`, `pull する`, マージする
+  - A git operation is `merge する` or `pull する`; settings and data are マージする.
+  - To read records from outside and keep them is 「インポートする」, and to read the content of a file is 「読み込む」.
+- `雛形` → テンプレート
+- `台帳` → マニフェスト, 一覧
+  - A list of files with their hashes is a マニフェスト (manifest), and a list that a person keeps is 「一覧」.
+- `登録簿` → レジストリ
+- `名指し` → 指定する, 参照する
+- `照合` → 比較する, マッチする
+  - To see whether two values are the same is 「比較する」, and to see whether something fits a pattern is 「マッチする」.
+- `問い合わせ` → クエリ, リクエスト
+  - The condition of a search is a query, and a call to an API is a request.
+- `時間切れ` → タイムアウト
+- `標本` → サンプル
+- `字下げ` → インデント
+- `抜け道` → 回避手段
+- `持ち物` → 管理するファイル
+
+In a Japanese sentence, write an English word that has a common katakana form in katakana: `list` → リスト, `pane` → ペイン,
+`build` → ビルド, `cache` → キャッシュ, `log` → ログ. The words of git (commit, push, pull, branch, merge, rebase), names of
+commands, and identifiers stay in English.
 
 # Terms
 
@@ -180,7 +205,7 @@ they are in inline code, and only the explanations are translated.
   - Meaning: A PC. One computer on which the harness or an agent runs. This machine, another machine, once per machine, applies to the whole machine.
   - Not used: `同じ機械`・`その機械`・`この機械`・`別の機械`・`無い機械`・`在る機械`・`機械ごと`・`機械全体`・`機械の上`
   - Also checked in derived repositories: `無し`
-  - Note: The automatic senses, "機械で止める" (blocked automatically), "機械が読む" (read by a program), "機械可読", "機械照合", and "機械的に", and "状態機械" (state machine) stay. A derived repository may write a physical machine in another context, so it is not checked there.
+  - Note: The automatic senses, "機械で止める" (blocked automatically), "機械が読む" (read by a program), "機械可読", and "機械的に", and "状態機械" (state machine) stay. A derived repository may write a physical machine in another context, so it is not checked there.
 - `確認`
   - Meaning: To examine a fact or a state and learn that it holds. "確認する" (confirm), "確認できる" (can confirm), "確認させる" (have someone confirm), "確認方法" (how to confirm), and "確認しない欄" (the cell that is not confirmed).
   - Not used: `確かめ`

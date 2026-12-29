@@ -94,7 +94,7 @@ en_hash = "c758f32bf615"
 file = "src/agents_harness/docs/documentation.md"
 ja = "用語の正本は-termsmd-に置く"
 en = "keep-the-source-of-the-terms-in-termsmd"
-ja_hash = "0950bcc639b6"
+ja_hash = "3a226e40778e"
 en_hash = "6b16c5875531"
 
 [[section]]
@@ -1585,15 +1585,15 @@ en_hash = "5b1651ad2110"
 file = "src/agents_harness/docs/terms.md"
 ja = "文体"
 en = "writing-style"
-ja_hash = "68f4bb8667ae"
-en_hash = "38abd9c98124"
+ja_hash = "0c216b343cda"
+en_hash = "31bb972a8ca1"
 
 [[section]]
 file = "src/agents_harness/docs/terms.md"
 ja = "用語"
 en = "terms"
-ja_hash = "6b025271ac19"
-en_hash = "7bd0d907f196"
+ja_hash = "878e4fb76b00"
+en_hash = "7614b22db6f1"
 
 [[section]]
 file = "src/agents_harness/template/README.md.seed"
