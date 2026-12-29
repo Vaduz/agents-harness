@@ -47,7 +47,7 @@ pub(super) fn hand_over(opts: &Options, decision: &Decision) -> Handover {
     if let Err(why) = pin::mise::ensure_installed(root, version) {
         return Handover::Failed(msg!(
             "init.latest_install_failed",
-            "{tool}@{version} を mise で入れられない: {why}",
+            "mise で {tool}@{version} をインストールできない: {why}",
             tool = pin::TOOL,
             version = version,
             why = why
@@ -58,7 +58,7 @@ pub(super) fn hand_over(opts: &Options, decision: &Decision) -> Handover {
         Err(why) => {
             return Handover::Failed(msg!(
                 "init.latest_no_place",
-                "{version} の置き場を引けない: {why}",
+                "{version} のインストール先を取得できない: {why}",
                 version = version,
                 why = why
             ));
@@ -69,7 +69,7 @@ pub(super) fn hand_over(opts: &Options, decision: &Decision) -> Handover {
     let launched = pinned::launch(root, &place, &args, |name| {
         msg!(
             "init.handover",
-            "最新の Release（{name}）の init で、固定と seed を当てる",
+            "最新の Release（{name}）の init に続きを任せる。そのバージョンを固定し、その seed を適用する",
             name = name
         )
     });

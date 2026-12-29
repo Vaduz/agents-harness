@@ -41,7 +41,7 @@ pub(super) fn parse(rest: &[String]) -> Result<Options, String> {
             "--check" => {
                 return Err(msg!(
                     "init.check_renamed",
-                    "--check は --dry に改名した（書かずに、何をしようとして、どこで問題が出るかを出す。{usage}）",
+                    "--check は --dry に改名した。--dry は何も書かず、書く内容と問題のある箇所を表示する（{usage}）",
                     usage = usage()
                 ));
             }
@@ -49,8 +49,7 @@ pub(super) fn parse(rest: &[String]) -> Result<Options, String> {
             "--template" => {
                 return Err(msg!(
                     "init.template_removed",
-                    "--template は無くした（seed はハーネスに同梱した。docs/adr/0003-bundle-template-seeds-in-harness.md）。\
-                     init は同梱の seed を当てる。当てないなら --no-template（{usage}）",
+                    "--template は無くした（テンプレートのファイルはハーネスの実行ファイルに同梱した。docs/adr/0003-bundle-template-seeds-in-harness.md）。init は同梱のファイルを適用する。適用しないときは --no-template（{usage}）",
                     usage = usage()
                 ));
             }
@@ -69,7 +68,7 @@ pub(super) fn parse(rest: &[String]) -> Result<Options, String> {
                 let Some(lang) = Lang::from_code(value) else {
                     return Err(msg!(
                         "init.unknown_language",
-                        "--language の {value} は言語でない（ja か en。{usage}）",
+                        "--language の値 {value} は使えない。ja か en を指定する（{usage}）",
                         value = value,
                         usage = usage()
                     ));
@@ -130,7 +129,7 @@ mod tests {
         for given in [vec!["--template", "x"], vec!["--no-template", "--template"]] {
             let err = parse(&strings(&given)).err().unwrap();
             assert!(
-                err.starts_with("--template は無くした（seed はハーネスに同梱した。")
+                err.starts_with("--template は無くした（テンプレートのファイルは")
                     && err.ends_with(&format!("（{}）", usage())),
                 "{given:?} → {err}"
             );

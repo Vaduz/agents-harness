@@ -84,14 +84,16 @@ fn skip(case: &str) {
     );
 }
 
-/// The first item of "next steps" (the line after the numbered head `  1. `), or empty.
+/// The first item of "next steps" (the numbered head `  1. ` and the lines indented under it), or empty. "Next steps" is
+/// the last stage of init, so it is looked for from the end.
 fn first_next_step(stdout: &str) -> String {
-    let after = stdout.split_once("次にすること").map_or("", |(_, after)| after);
-    after
-        .lines()
-        .find_map(|line| line.trim_start().strip_prefix("1. "))
-        .unwrap_or_default()
-        .to_string()
+    let after = stdout.rsplit_once("次にすること").map_or("", |(_, after)| after);
+    let mut lines = after.lines().skip_while(|line| !line.starts_with("  1. "));
+    let head = lines
+        .next()
+        .map_or("", |line| line.trim_start().trim_start_matches("1. "));
+    let below: Vec<&str> = lines.take_while(|line| line.starts_with("     ")).collect();
+    std::iter::once(head).chain(below).collect::<Vec<_>>().join("\n")
 }
 
 fn args_of(root: &Path, extra: &[&str]) -> Vec<String> {
@@ -148,10 +150,12 @@ fn dry_shows_the_latest_release_without_installing_or_handing_over() {
     // latest Release is not installed here, and the closed mise could not install it anyway), and nothing is written. The seeds
     // item says that the writing run hands over. Passing example: the exit code is 1, as for any `--dry` with something to write.
     assert!(
-        said.contains(&format!("固定するバージョン: {NOT_INSTALLED}\n")),
+        said.contains(&format!(
+            "固定するバージョン（このリポジトリが使うハーネスのバージョン）: {NOT_INSTALLED}\n"
+        )),
         "{said}"
     );
-    assert!(said.contains("書く実行が、その版を入れて"), "{said}");
+    assert!(said.contains("書くときは、そのバージョンをインストールして"), "{said}");
     assert!(!lab.mise.place(NOT_INSTALLED).exists());
     assert!(lab.mise.calls().is_empty());
     assert_eq!(snapshot(&lab.tree), before);
@@ -170,7 +174,7 @@ fn the_latest_release_equal_to_the_running_version_is_pinned_with_its_seeds() {
     assert_eq!(done.status.code(), Some(0), "{}{}", said, text(&done.stderr));
     assert_eq!(common::pinned_version(&lab.tree), running());
     assert!(lab.recorded());
-    assert!(!said.contains("最新の Release を固定に使えなかった"), "{said}");
+    assert!(!said.contains("最新の Release を使えないので"), "{said}");
 }
 
 /// A latest Release older than the running version (what `mise latest` answers when newer Releases are hidden by
@@ -193,10 +197,16 @@ fn a_latest_release_older_than_the_running_version_does_not_lower_the_pin() {
     assert_eq!(common::pinned_version(&lab.tree), running());
     assert!(lab.recorded());
     assert!(lab.mise.calls().is_empty(), "handed over to the older latest");
-    assert!(!said.contains("最新の Release を固定に使えなかった"), "{said}");
+    assert!(!said.contains("最新の Release を使えないので"), "{said}");
     // The same with `--dry`: the version to pin shown is the running version.
     let dry = text(&lab.init(&["--dry", "--language", "ja"]).stdout);
-    assert!(dry.contains(&format!("固定するバージョン: {}\n", running())), "{dry}");
+    assert!(
+        dry.contains(&format!(
+            "固定するバージョン（このリポジトリが使うハーネスのバージョン）: {}\n",
+            running()
+        )),
+        "{dry}"
+    );
 }
 
 #[test]
@@ -213,11 +223,11 @@ fn an_unknown_latest_release_pins_the_running_version_and_says_why_in_the_next_s
     assert_eq!(done.status.code(), Some(0), "{}{}", said, text(&done.stderr));
     assert_eq!(common::pinned_version(&lab.tree), running());
     assert!(lab.recorded());
-    let note = "最新の Release を固定に使えなかったので、いま起動しているバージョン";
+    let note = "最新の Release を使えないので、固定するバージョンを実行中のバージョン";
     assert_eq!(said.matches(note).count(), 2, "{said}");
     let first = first_next_step(&said);
     assert!(
-        first.starts_with(note) && first.contains("最新の Release が分からない") && first.contains("--version <tag>"),
+        first.starts_with(note) && first.contains("最新の Release を調べられない") && first.contains("--version <tag>"),
         "{first}"
     );
     assert!(lab.mise.calls().is_empty());
@@ -234,7 +244,7 @@ fn a_latest_release_that_cannot_be_installed_or_started_is_not_used() {
     let said = text(&done.stdout);
     assert_eq!(done.status.code(), Some(0), "{}{}", said, text(&done.stderr));
     assert_eq!(common::pinned_version(&lab.tree), running());
-    assert!(first_next_step(&said).contains("mise で入れられない"), "{said}");
+    assert!(first_next_step(&said).contains("をインストールできない"), "{said}");
     assert!(lab.mise.calls().is_empty());
     // Failing example: a latest Release that is placed but cannot be started (no permission to execute) is not used either.
     let lab = Lab::new("init-latest-unstartable", LATEST).expect("mise");
@@ -245,7 +255,7 @@ fn a_latest_release_that_cannot_be_installed_or_started_is_not_used() {
     assert_eq!(done.status.code(), Some(0), "{}{}", said, text(&done.stderr));
     assert_eq!(common::pinned_version(&lab.tree), running());
     assert!(
-        first_next_step(&said).starts_with("最新の Release を固定に使えなかった"),
+        first_next_step(&said).starts_with("最新の Release を使えないので"),
         "{said}"
     );
     assert!(lab.mise.calls().is_empty());

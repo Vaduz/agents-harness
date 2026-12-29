@@ -38,6 +38,16 @@ fn missing(what: &str) -> String {
     )
 }
 
+/// How the usage lines and the errors write the key to give.
+fn key_placeholder() -> String {
+    msg!("configure.key_placeholder", "<節>.<キー>")
+}
+
+/// How they write the value to give.
+fn value_placeholder() -> String {
+    msg!("configure.value_placeholder", "<値>")
+}
+
 /// The arguments of `get`: the key.
 fn read_get(args: &[String]) -> Result<Request, String> {
     let mut spec = None;
@@ -51,7 +61,7 @@ fn read_get(args: &[String]) -> Result<Request, String> {
         spec = Some(arg.clone());
     }
     Ok(Request::Get {
-        spec: spec.ok_or_else(|| missing("<節>.<キー>"))?,
+        spec: spec.ok_or_else(|| missing(&key_placeholder()))?,
     })
 }
 
@@ -74,8 +84,8 @@ fn read_set(args: &[String]) -> Result<Request, String> {
         }
     }
     Ok(Request::Set {
-        spec: spec.ok_or_else(|| missing("<節>.<キー>"))?,
-        text: text.ok_or_else(|| missing("<値>"))?,
+        spec: spec.ok_or_else(|| missing(&key_placeholder()))?,
+        text: text.ok_or_else(|| missing(&value_placeholder()))?,
         check,
     })
 }

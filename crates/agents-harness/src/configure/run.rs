@@ -23,7 +23,7 @@ pub fn read_file(path: &Path) -> Result<String, String> {
         Ok(text) => Ok(text),
         Err(err) if err.kind() == std::io::ErrorKind::NotFound => Err(msg!(
             "configure.no_file",
-            "{path} が無い。harness init で雛形を置いてから書く",
+            "{path} が無い。harness init でテンプレートを置いてから書く",
             path = CONFIG_REL
         )),
         Err(err) => Err(crate::reasons::os_error(&err, path)),
@@ -97,12 +97,12 @@ pub fn unchanged_line(key: &Key, why: Why) -> String {
     match why {
         Why::SameAsWritten => msg!(
             "configure.unchanged_written",
-            "変更なし: {spec} はもうこの値で書かれている",
+            "変更なし: {spec} はすでにこの値で書かれている",
             spec = key.spec()
         ),
         Why::SameAsDefault => msg!(
             "configure.unchanged_default",
-            "変更なし: {spec} は書かれておらず、この値は既定値（{default}）。既定値は雛形のコメントが見せている",
+            "変更なし: {spec} は書かれていないが、この値は既定値（{default}）と同じ。既定値は設定ファイルのコメントの行にある",
             spec = key.spec(),
             default = shown(&key.default)
         ),
@@ -112,11 +112,11 @@ pub fn unchanged_line(key: &Key, why: Why) -> String {
 /// The sentence for what was done to the line of a key.
 pub fn done_line(key: &Key, how: How) -> String {
     match how {
-        How::Added => msg!("configure.done_added", "{spec}: 行を足す", spec = key.spec()),
+        How::Added => msg!("configure.done_added", "{spec}: 行を追加する", spec = key.spec()),
         How::Replaced => msg!("configure.done_replaced", "{spec}: 値を置き換える", spec = key.spec()),
         How::Removed => msg!(
             "configure.done_removed",
-            "{spec}: 既定値にするので、行を消す（既定値として読まれる）",
+            "{spec}: 既定値にするので、行を削除する（行が無ければ既定値になる）",
             spec = key.spec()
         ),
     }

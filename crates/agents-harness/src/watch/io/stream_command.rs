@@ -118,7 +118,7 @@ pub fn stream_command(program: &str, args: &[String], cwd: &Path, timeout: Durat
             seconds = timeout.as_secs()
         )),
         (Some(code), false) => StepResult::failed(msg!("watch.step.exited", "終了コード {code}", code = code)),
-        (None, false) => StepResult::failed(msg!("watch.step.signalled", "signal で終わった")),
+        (None, false) => StepResult::failed(msg!("watch.step.signalled", "シグナルで終了した")),
     }
 }
 

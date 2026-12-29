@@ -34,7 +34,7 @@ pub(super) fn resolve_root(target: &str) -> Result<PathBuf, String> {
         toplevel(&cwd).ok_or_else(|| {
             msg!(
                 "init.not_in_tree",
-                "cwd が git の作業ツリーの中でない（git init した clone で打つか、--target で clone を渡す）"
+                "今のディレクトリが git の clone の中でない。git init か git clone をしたディレクトリで実行するか、--target で clone を指定する"
             )
         })?
     } else {
@@ -48,7 +48,7 @@ pub(super) fn resolve_root(target: &str) -> Result<PathBuf, String> {
     if top.as_deref() != Some(root.as_path()) {
         return Err(msg!(
             "init.not_top",
-            "{root} は git の作業ツリーの最上位でない（init は clone の最上位に当てる）",
+            "{root} は clone の最上位のディレクトリでない。init は clone の最上位だけを対象にする",
             root = root.display()
         ));
     }
@@ -57,7 +57,7 @@ pub(super) fn resolve_root(target: &str) -> Result<PathBuf, String> {
 
 /// The word shown in the output when the language came from `--language`.
 fn language_given() -> String {
-    msg!("init.language_given", "--language から")
+    msg!("init.language_given", "--language の指定")
 }
 
 /// The language of the repository and where it came from (the word shown in the output), in the order `--language` >
@@ -70,7 +70,7 @@ fn decide_language(root: &Path, config_missing: bool, given: Option<Lang>) -> Re
             Some(lang) => (lang, language_given()),
             None => (
                 i18n::language::repository_lang(None),
-                msg!("init.language_default", "既定"),
+                msg!("init.language_default", "既定値"),
             ),
         });
     }
@@ -79,19 +79,21 @@ fn decide_language(root: &Path, config_missing: bool, given: Option<Lang>) -> Re
     match given {
         Some(lang) if lang != have => Err(msg!(
             "init.language_conflict",
-            "--language の {given} が、{config} の言語（{have}）と違う。init は在る設定を書き換えないので、設定の [language] の\
-             repository を書き換えてから打つか、--language を外す（何も書いていない）",
+            "--language の {given} が、{config} の言語（{have}）と違う。init はすでにある設定ファイルを書き換えないので、設定の [language] の repository を書き換えてから実行するか、--language を外す（何も書いていない）",
             given = lang.code(),
             config = config::load::CONFIG_REL,
             have = have.code()
         )),
         Some(lang) => Ok((lang, language_given())),
         None if written.as_deref().and_then(Lang::from_code).is_some() => {
-            Ok((have, msg!("init.language_config", "対象の clone の設定から")))
+            Ok((have, msg!("init.language_config", "対象の clone の設定ファイルから")))
         }
         None => Ok((
             have,
-            msg!("init.language_config_default", "対象の clone の設定に無いので既定"),
+            msg!(
+                "init.language_config_default",
+                "対象の clone の設定ファイルに書かれていないので既定値"
+            ),
         )),
     }
 }
@@ -143,19 +145,23 @@ impl Decision {
         self.origin == Origin::Latest && self.version != self.running
     }
 
-    /// The text that says the latest Release could not be used and the running version was pinned instead (None if it was
-    /// used).
-    pub(super) fn fallback_note(&self) -> Option<String> {
+    /// The lines that say the latest Release could not be used and the running version is pinned instead (None if it was
+    /// used): what happened and what init does first, then the reason, which can be the several lines of an error of mise.
+    pub(super) fn fallback_note(&self) -> Option<Vec<String>> {
         let Origin::Running(why) = &self.origin else {
             return None;
         };
-        Some(msg!(
+        let mut lines = vec![msg!(
             "init.latest_unused",
-            "最新の Release を固定に使えなかったので、いま起動しているバージョン（{running}）を固定した（{why}）。\
-             バージョンは --version <tag> で明示できる",
-            running = self.running,
-            why = why
-        ))
+            "最新の Release を使えないので、固定するバージョンを実行中のバージョン（{running}）にした。ほかのバージョンは --version <tag> で指定できる",
+            running = self.running
+        )];
+        lines.extend(
+            msg!("init.latest_reason", "理由: {why}", why = why)
+                .lines()
+                .map(str::to_string),
+        );
+        Some(lines)
     }
 
     /// Whether the pin written in the target clone differs from the version to pin (so init writes it).
@@ -257,7 +263,8 @@ fn decide_version(
 
 /// Asks for the latest Release the way `sync --to latest` does (`mise latest`, which follows the user's minimum_release_age).
 pub(super) fn ask_latest(root: &Path) -> Result<String, String> {
-    pin::mise::latest(root).map_err(|why| msg!("init.latest_unknown", "最新の Release が分からない: {why}", why = why))
+    pin::mise::latest(root)
+        .map_err(|why| msg!("init.latest_unknown", "最新の Release を調べられない: {why}", why = why))
 }
 
 /// How the seeds are handled. The seeds are the bundle of the running version. If it differs from the version to pin, they
@@ -380,13 +387,18 @@ mod tests {
         assert!(with(Origin::Latest, "v2.5.0").hands_over());
         // The note appears only for the fallback.
         assert!(with(Origin::Latest, "v2.5.0").fallback_note().is_none());
-        let note = with(Origin::Running("オフライン".to_string()), "v2.0.0")
-            .fallback_note()
-            .unwrap();
+        let note = with(
+            Origin::Running("オフライン\nhttps://example.invalid".to_string()),
+            "v2.0.0",
+        )
+        .fallback_note()
+        .unwrap();
+        // The first line says what happened and what init does, and the reason comes after it, one line of the error each.
         assert!(
-            note.contains("v2.0.0") && note.contains("オフライン") && note.contains("--version <tag>"),
-            "{note}"
+            note[0].contains("v2.0.0") && note[0].contains("--version <tag>") && !note[0].contains("オフライン"),
+            "{note:?}"
         );
+        assert_eq!(note[1..], ["理由: オフライン", "https://example.invalid"]);
     }
 
     #[test]

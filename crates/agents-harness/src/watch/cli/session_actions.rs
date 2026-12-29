@@ -79,7 +79,7 @@ fn check_session(row: &AgentSessionRow, procs: &[crate::watch::core::ps::ProcInf
     if own.contains(&row.pid) {
         return Err(msg!(
             "sessions.action.self",
-            "pid {pid} は、この watcher が動いているセッションなので触らない",
+            "pid {pid} は、この watch を実行しているセッションなので操作しない",
             pid = row.pid
         ));
     }
@@ -94,7 +94,7 @@ fn check_session(row: &AgentSessionRow, procs: &[crate::watch::core::ps::ProcInf
     if !is_signalable(row.pid) || !same_kind {
         return Err(msg!(
             "sessions.action.gone",
-            "pid {pid} は、もう {agent} のセッションではない（終わったか、pid が別のプロセスに渡った）",
+            "pid {pid} は、もう {agent} のセッションではない（終了したか、pid が別のプロセスに割り当てられた）",
             pid = row.pid,
             agent = row.agent
         ));
@@ -121,14 +121,14 @@ pub fn stop_session(row: &AgentSessionRow) -> Outcome {
     if !wait_gone(row.pid, SESSION_EXIT_TIMEOUT) {
         return outcome.failed(msg!(
             "sessions.action.stop_still",
-            "pid {pid} が SIGTERM の後も {seconds} 秒動いている（SIGKILL は送らない。端末の前に人が居る）",
+            "pid {pid} が SIGTERM の後も {seconds} 秒動いている（SIGKILL は送らない。ターミナルの前に人がいる）",
             pid = row.pid,
             seconds = SESSION_EXIT_TIMEOUT.as_secs()
         ));
     }
     outcome.step(
         Mark::Step,
-        msg!("sessions.action.stopped", "pid {pid} が終わった", pid = row.pid),
+        msg!("sessions.action.stopped", "pid {pid} が終了した", pid = row.pid),
     );
     outcome.ok = true;
     outcome
@@ -180,7 +180,7 @@ fn launch_for(row: &AgentSessionRow, argv: &[String]) -> Result<Launch, String> 
         let Some(root) = toplevel(cwd) else {
             return Err(msg!(
                 "sessions.action.not_git",
-                "pid {pid} の置き場（{cwd}）が git の clone でない",
+                "pid {pid} の作業ディレクトリ（{cwd}）が git の clone でない",
                 pid = row.pid,
                 cwd = row.cwd
             ));
@@ -222,7 +222,7 @@ fn launch_for(row: &AgentSessionRow, argv: &[String]) -> Result<Launch, String> 
         if !cwd.is_dir() {
             return Err(msg!(
                 "sessions.action.no_cwd",
-                "pid {pid} の置き場（{cwd}）が無い",
+                "pid {pid} の作業ディレクトリ（{cwd}）が無い",
                 pid = row.pid,
                 cwd = row.cwd
             ));
@@ -232,7 +232,7 @@ fn launch_for(row: &AgentSessionRow, argv: &[String]) -> Result<Launch, String> 
             root: cwd.to_path_buf(),
             source: msg!(
                 "sessions.action.source_resume",
-                "手で開始したセッションなので、会話の id で続ける行を使う"
+                "手動で開始したセッションなので、会話の id で続ける行を使う"
             ),
         })
     }

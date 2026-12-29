@@ -132,7 +132,7 @@ fn quota_rows(
     ];
     if card.error.is_some() || card.windows.is_empty() {
         head.push(Cell::dim(card.error.clone().unwrap_or_else(|| {
-            msg!("watch.blocks.quota_none", "使える quota の値が無い")
+            msg!("watch.blocks.quota_none", "使えるクォータの値が無い")
         })));
         return (head, Vec::new());
     }

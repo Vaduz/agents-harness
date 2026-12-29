@@ -201,7 +201,7 @@
 # pull = false
 # CLI（claude・codex）のバージョンと、GitHub の最新の Release を出す。
 # tools = true
-# true なら、遅れている CLI を harness watch が自分で更新する（`<command> update`。Release ごとに 1 回）。--once は更新しない。
+# true なら、遅れている CLI を harness watch が自分で更新する（`<command> update`。起動している watch ごとに、Release と更新前のバージョンの組み合わせにつき 1 回）。--once は更新しない。
 # tools_auto_update = true
 # 見張る CLI を "<command>=<owner>/<repo>"（Release を読むリポジトリ）で書く。空なら claude と codex。
 # tool_repos = []

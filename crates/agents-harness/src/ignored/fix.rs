@@ -112,7 +112,7 @@ fn listed(paths: &[String]) -> String {
 pub fn body(found: &[Ignored]) -> String {
     let mut lines = vec![msg!(
         "ignored.head",
-        "ハーネスの配線が .gitignore に無視されている。無視されたファイルは commit も他の clone への配布もされないので、Worker の clone は guard の hook も許可の規則も持たずに動く（`git add -f` では越えない）"
+        "ハーネスが置くフックの設定や指示文などを .gitignore が無視している。無視されたファイルは commit されず、ほかの clone に渡らないので、Worker の clone は guard のフックも権限の規則も無い状態で動く（`git add -f` で追加しても解決しない）"
     )];
     for fix in fixes(found) {
         let paths = listed(&fix.paths);
@@ -126,7 +126,7 @@ pub fn body(found: &[Ignored]) -> String {
             (Some(line), Some(new)) => {
                 lines.push(msg!(
                     "ignored.rewrite",
-                    "  {file} の {number} 行目 `{pattern}` が {paths} を無視している。git は、除外したディレクトリの中のファイルを後から含められないので、この行を `{new}` に書き換え、{file} の末尾に {add} を足す",
+                    "  {file} の {number} 行目 `{pattern}` が {paths} を無視している。git は、除外したディレクトリの中のファイルを後から対象に戻せないので、この行を `{new}` に書き換え、{file} の末尾に {add} を追加する",
                     file = fix.file,
                     number = line.number,
                     pattern = line.pattern,
@@ -138,7 +138,7 @@ pub fn body(found: &[Ignored]) -> String {
             (Some(line), None) => {
                 lines.push(msg!(
                     "ignored.add",
-                    "  {file} の {number} 行目 `{pattern}` が {paths} を無視している。{file} の末尾に {add} を足す",
+                    "  {file} の {number} 行目 `{pattern}` が {paths} を無視している。{file} の末尾に {add} を追加する",
                     file = fix.file,
                     number = line.number,
                     pattern = line.pattern,
@@ -149,7 +149,7 @@ pub fn body(found: &[Ignored]) -> String {
             (None, _) => {
                 lines.push(msg!(
                     "ignored.outside",
-                    "  {paths} は、このリポジトリの .gitignore の外（.git/info/exclude か全体の設定）の行で無視されている。{file} の末尾に {add} を足す",
+                    "  {paths} は、このリポジトリの .gitignore の外（.git/info/exclude か全体の設定）の行で無視されている。{file} の末尾に {add} を追加する",
                     paths = paths,
                     file = fix.file,
                     add = add
@@ -164,7 +164,7 @@ pub fn body(found: &[Ignored]) -> String {
 pub fn tail(again: &str) -> String {
     msg!(
         "ignored.tail",
-        "これらの行を足してよいかを決めて、足してから `{again}` を打ち直す",
+        "これらの行を追加してよいかを決めて、追加してから `{again}` をもう一度実行する",
         again = again
     )
 }

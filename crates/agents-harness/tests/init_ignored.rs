@@ -60,7 +60,7 @@ fn init_stops_before_writing_when_the_wiring_is_ignored_and_does_not_when_it_is_
         git(&root, &["init", "-q", "."]);
         for args in [&["--dry"][..], &[][..]] {
             let (code, said) = init(&root, args);
-            assert_eq!(said.contains("無視されている"), stops, "{label} {args:?}: {said}");
+            assert_eq!(said.contains("無視している"), stops, "{label} {args:?}: {said}");
             if stops {
                 assert_eq!(code, Some(1), "{label} {args:?}: {said}");
                 assert!(said.contains("git add -f"), "{label}: {said}");

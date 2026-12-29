@@ -33,7 +33,7 @@ const DETAIL_WIDTH: usize = 12;
 fn short_detail(failure: &QuotaSessionFailure) -> String {
     match failure.kind {
         QuotaFailureKind::Exited(code) => msg!("watch.quota.line.exit", "終了 {code}", code = code),
-        QuotaFailureKind::TimedOut => msg!("watch.quota.line.timed_out", "時間切れ"),
+        QuotaFailureKind::TimedOut => msg!("watch.quota.line.timed_out", "タイムアウト"),
         QuotaFailureKind::Other if failure.detail.chars().count() <= DETAIL_WIDTH => failure.detail.clone(),
         QuotaFailureKind::Other => format!("{}…", failure.detail.chars().take(DETAIL_WIDTH - 1).collect::<String>()),
     }
@@ -52,7 +52,7 @@ fn failure_detail(row: &QuotaSessionModeRow, offset_minutes: i32) -> Vec<String>
     if row.send.gave_up {
         return vec![
             msg!("watch.quota.line.failed", "失敗 {when}", when = when),
-            msg!("watch.quota.line.gave_up", "このウィンドウではもう試さない"),
+            msg!("watch.quota.line.gave_up", "このウィンドウでは再試行しない"),
         ];
     }
     let next = match row.send.retry_at_ms {
@@ -320,20 +320,20 @@ mod tests {
                     },
                     ..row(Auto)
                 },
-                "session: auto · 失敗 17:08（時間切れ） · 再試行 17:18",
+                "session: auto · 失敗 17:08（タイムアウト） · 再試行 17:18",
             ),
             (
                 "after too many in a row there is no next attempt to name",
                 QuotaSessionModeRow {
                     send: QuotaSessionSend {
                         window: closed(),
-                        last_failure: failure("17:08:00", QuotaFailureKind::TimedOut, "時間切れ"),
+                        last_failure: failure("17:08:00", QuotaFailureKind::TimedOut, "タイムアウト"),
                         gave_up: true,
                         ..Default::default()
                     },
                     ..row(Auto)
                 },
-                "session: auto · 失敗 17:08 · このウィンドウではもう試さない",
+                "session: auto · 失敗 17:08 · このウィンドウでは再試行しない",
             ),
             (
                 "a listed time that did not open the window replaces both the next time and the sent tail",

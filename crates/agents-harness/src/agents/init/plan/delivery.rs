@@ -51,38 +51,41 @@ fn section_item(section: Section) -> (Mark, String) {
             Mark::Write,
             msg!(
                 "init.delivery_delete",
-                "消す（前に届けて、このバージョンでは届けないもの）"
+                "消す（以前に置いたが、このバージョンには無いもの）"
             ),
         ),
         Section::Overwrite => (
             Mark::Write,
-            msg!("init.delivery_overwrite", "上書きする（中身か実行権限が違う）"),
+            msg!("init.delivery_overwrite", "上書きする（内容か実行権限が違う）"),
         ),
         Section::Create => (Mark::Write, create_label()),
-        Section::Symlink => (Mark::Write, msg!("init.delivery_symlink", "張る・張り直す symlink")),
+        Section::Symlink => (
+            Mark::Write,
+            msg!("init.delivery_symlink", "作る・作り直すシンボリックリンク"),
+        ),
         Section::Merge => (
             Mark::Write,
-            msg!("init.delivery_merge", "一部のキーだけ混ぜる（ハーネスが持つキー）"),
+            msg!("init.delivery_merge", "ハーネスが管理するキーだけを更新する"),
         ),
         Section::Blocked => (
             Mark::Problem,
             msg!(
                 "init.delivery_blocked",
-                "書けないもの（実体が在るか、親に symlink が挟まる。中身は消さない。整えてから打ち直す）"
+                "書けないもの（同じパスに通常のファイルがあるか、親ディレクトリがシンボリックリンク。消さないので、直してからもう一度実行する）"
             ),
         ),
         Section::Unsafe => (
             Mark::Ask,
             msg!(
                 "init.delivery_unsafe",
-                "記録に在るが消さないもの（絶対パス・.. ・.git の中。見て手で整える）"
+                "記録にあるが消さないもの（絶対パス・.. を含むパス・.git の中。確認して手動で直す）"
             ),
         ),
         Section::Stray => (
             Mark::Ask,
             msg!(
                 "init.delivery_stray",
-                "届ける置き場に在る、届けていないもの（消さない。見て要るか決める）"
+                "ハーネスのディレクトリにあるが、ハーネスが置いたものでないもの（消さない。要るかを確認する）"
             ),
         ),
         Section::KeptSeeds => (Mark::Ask, kept_seeds_label()),
@@ -97,7 +100,7 @@ fn hooks_path_item(plan: &sync::plan::Plan) -> (Mark, String) {
             Mark::Write,
             msg!(
                 "init.delivery_hooks_path",
-                "git の hook の置き場: この clone の core.hooksPath を {hooks_dir} にする",
+                "git のフックのディレクトリ: この clone の core.hooksPath を {hooks_dir} にする",
                 hooks_dir = githooks::HOOKS_DIR
             ),
         ),
@@ -105,7 +108,7 @@ fn hooks_path_item(plan: &sync::plan::Plan) -> (Mark, String) {
             Mark::Pass,
             msg!(
                 "init.delivery_hooks_path_set",
-                "git の hook の置き場: core.hooksPath はもう {hooks_dir} を指している",
+                "git のフックのディレクトリ: core.hooksPath はすでに {hooks_dir} を指している",
                 hooks_dir = githooks::HOOKS_DIR
             ),
         ),
@@ -113,7 +116,7 @@ fn hooks_path_item(plan: &sync::plan::Plan) -> (Mark, String) {
             Mark::Ask,
             msg!(
                 "init.delivery_hooks_path_skip",
-                "git の hook の置き場: 向けない（{reason}）。点検の C12 が手順を出す",
+                "git のフックのディレクトリ: 変えない（{reason}）。harness doctor の C12 が手順を表示する",
                 reason = plan.hooks_path_reason
             ),
         ),
@@ -129,7 +132,7 @@ fn record_items(plan: &sync::plan::Plan) -> Vec<(Mark, String)> {
             Mark::Write,
             msg!(
                 "init.delivery_record",
-                "最後に書く: {pin_file} の {delivered}（前に届けた一覧。{count} 件）",
+                "最後に書く: {pin_file} の {delivered}（置いたファイルの一覧。{count} 件）",
                 pin_file = pin::PATH,
                 delivered = pin::DELIVERED,
                 count = plan.record.len()
@@ -141,7 +144,7 @@ fn record_items(plan: &sync::plan::Plan) -> Vec<(Mark, String)> {
             Mark::Write,
             msg!(
                 "init.delivery_language",
-                "最後に書く: {pin_file} の {language}（届ける文書の言語。{code}）",
+                "最後に書く: {pin_file} の {language}（配布する文書の言語。{code}）",
                 pin_file = pin::PATH,
                 language = pin::LANGUAGE,
                 code = plan.language.code()
@@ -159,7 +162,10 @@ fn same_item(plan: &sync::plan::Plan) -> Option<(Mark, String)> {
     }
     Some((
         Mark::Pass,
-        msg!("init.delivery_same", "届けるファイルと配線は、もう一致している"),
+        msg!(
+            "init.delivery_same",
+            "ハーネスのファイルとフックの設定は、すでに一致している"
+        ),
     ))
 }
 
@@ -218,12 +224,12 @@ mod tests {
         plan.hooks_path = githooks::State::Set;
         let (mark, text) = hooks_path_item(&plan);
         assert_eq!(mark, Mark::Pass);
-        assert!(text.contains("もう") && text.contains(githooks::HOOKS_DIR));
+        assert!(text.contains("すでに") && text.contains(githooks::HOOKS_DIR));
         plan.hooks_path = githooks::State::Skip;
         plan.hooks_path_reason = "別の値が在る".to_string();
         let (mark, text) = hooks_path_item(&plan);
         assert_eq!(mark, Mark::Ask);
-        assert!(text.contains("向けない（別の値が在る）"));
+        assert!(text.contains("変えない（別の値が在る）"));
     }
 
     #[test]
@@ -261,7 +267,7 @@ mod tests {
         plan.unsafe_paths = strings(&["/abs"]);
         let (mark, text) = same_item(&plan).unwrap();
         assert_eq!(mark, Mark::Pass);
-        assert!(text.contains("もう一致している"));
+        assert!(text.contains("すでに一致している"));
         let with_create = {
             let mut plan = empty_plan();
             plan.create = strings(&["n"]);

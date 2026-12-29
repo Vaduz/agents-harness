@@ -16,7 +16,7 @@ pub fn server_verb(target: &WatchTarget, verb: &str, context: &ActionContext) ->
     let Some(rt) = apply::runtime() else {
         emit(
             Mark::Warn,
-            msg!("watch.verb.no_tree", "clone の群は動いていないので、サーバは無い"),
+            msg!("watch.verb.no_tree", "clone グループは動いていないので、サーバは無い"),
             None,
         );
         return false;
@@ -36,7 +36,11 @@ pub fn server_verb(target: &WatchTarget, verb: &str, context: &ActionContext) ->
         other => {
             emit(
                 Mark::Warn,
-                msg!("watch.verb.not_for_servers", "サーバに {verb} は打てない", verb = other),
+                msg!(
+                    "watch.verb.not_for_servers",
+                    "サーバには {verb} を実行できない",
+                    verb = other
+                ),
                 None,
             );
             false

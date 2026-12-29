@@ -174,7 +174,7 @@ fn pruned(writer: &Writer, now_ms: i64, keep_days: u64) -> Option<String> {
     }
     Some(msg!(
         "watch.events.log_pruned",
-        "{keep} 日を過ぎたイベントの記録のファイルを {count} 個消した: {names}",
+        "{keep} 日を過ぎたイベントの記録のファイルを {count} 個削除した: {names}",
         keep = keep_days,
         count = names.len(),
         names = names.join(&msg!("watch.events.list_separator", "、"))

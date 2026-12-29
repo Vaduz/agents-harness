@@ -255,8 +255,8 @@ en_hash = "60e991558bd8"
 file = "src/agents_harness/docs/configuration.md"
 ja = "表示の言語は環境と設定で決める"
 en = "the-display-language-is-decided-by-the-environment-and-the-settings"
-ja_hash = "bc816878af44"
-en_hash = "8784741b8b42"
+ja_hash = "70d672e05d0a"
+en_hash = "549597ae74a6"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
@@ -1207,8 +1207,8 @@ en_hash = "72bcbea07bc6"
 file = "src/agents_harness/template/.config/agent-harness.toml.seed"
 ja = ""
 en = ""
-ja_hash = "cfffcf73617a"
-en_hash = "8030a0637db6"
+ja_hash = "980ed3cb7c2b"
+en_hash = "6703de04ed55"
 
 [[section]]
 file = "src/agents_harness/template/.config/eslint.config.mjs.seed"

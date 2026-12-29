@@ -191,7 +191,7 @@ fn launch_line_with(
         } else {
             let sentence = msg!(
                 "restart.waiting_lock",
-                "codex の daemon が会話 {session} を放すのを待っている",
+                "codex の daemon が会話 {session} を解放するのを待っている",
                 session = session
             );
             (
@@ -506,7 +506,7 @@ mod tests {
             format!(
                 "codex update && sh -c {} sh u-1 {CODEX_WAIT_SECONDS} {} && AGENT_ROLE=worker codex -s read-only -c developer_instructions=\"$(cat .agents/harness/prompts/worker.md)\" resume u-1",
                 pyshlex::quote(&codex_wait_script()),
-                pyshlex::quote("codex の daemon が会話 u-1 を放すのを待っている")
+                pyshlex::quote("codex の daemon が会話 u-1 を解放するのを待っている")
             )
         );
         assert_eq!(

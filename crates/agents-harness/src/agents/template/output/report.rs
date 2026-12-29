@@ -33,9 +33,7 @@ pub fn stage_paths(plan: &Plan) -> Vec<String> {
 pub fn failure(why: &str) -> String {
     msg!(
         "template.write_stopped",
-        "{why}\n途中で止めた。書いたファイルは戻していない。記録（{record_file}）は書いていない。\n\
-         次にすること: 書けない原因を直して、harness template apply をもう一度打つ。書いたファイルは「パス」と読まれ、残りが置かれて、\
-         記録ができる（harness template apply --check で残りを見られる）",
+        "{why}\n途中で止めた。書いたファイルは戻していない。記録（{record_file}）は書いていない。\n次にすること: 書けない原因を直して、harness template apply をもう一度実行する。書いたファイルは変更なしと判定し、残りのファイルを置いて記録を作る（残りは harness template apply --check で確認できる）",
         why = why,
         record_file = RECORD
     )
@@ -55,14 +53,13 @@ pub fn error_step(plan: &Plan) -> Option<Vec<String>> {
     }
     let mut step = vec![msg!(
         "template.error_head",
-        "当てられなかったファイルを整える（単位: {units}）",
+        "適用できなかったファイルを直す（単位: {units}。単位は、まとめて適用するファイルのグループ）",
         units = names.join(&list_separator())
     )];
     if plan.files().any(|(_, action)| matches!(action, Action::Conflict(..))) {
         step.push(msg!(
             "template.error_conflict",
-            "- 衝突したファイルは、{folder}/ の下の印つきの結果を見て手で直し、harness template apply --resolved <パス> で記録する\
-             （テンプレートの行を採ったときは、記録しなくても次の回は取り込み済みとして通る）",
+            "- 衝突したファイルは、{folder}/ の下の衝突のマーカー付きの結果を参考に手動で直し、harness template apply --resolved <パス> で記録する（テンプレートの行をそのまま採ったときは、記録しなくても次の実行で反映済みになる）",
             folder = seed_merge_rel()
         ));
     }
@@ -72,8 +69,7 @@ pub fn error_step(plan: &Plan) -> Option<Vec<String>> {
     {
         step.push(msg!(
             "template.error_no_base",
-            "- 基点が無いファイルは、{folder}/ の下の同梱の今のバージョンと見比べて手で整え、harness template apply --resolved <パス> で\
-             記録する（手で直しただけでは基点が無いままなので、記録するまでエラーが続く）",
+            "- 基点（3 方向マージの基にする内容）が無いファイルは、{folder}/ の下の同梱のバージョンと比較して手動で直し、harness template apply --resolved <パス> で記録する（直すだけでは基点ができないので、記録するまでエラーが続く）",
             folder = seed_merge_rel()
         ));
     }
@@ -83,27 +79,24 @@ pub fn error_step(plan: &Plan) -> Option<Vec<String>> {
     {
         step.push(msg!(
             "template.error_other_language",
-            "- 設定の言語を替えた clone で手を入れたファイルは、{folder}/ の下の同梱の今のバージョン（新しい言語）に自分の変更を写して\
-             harness template apply --resolved <パス> で記録するか、単位ごと今のバージョンにそろえて（--overwrite）退避から写す",
+            "- 設定の言語を変えた clone で編集してあるファイルは、{folder}/ の下の同梱のバージョン（新しい言語）に自分の変更をコピーして harness template apply --resolved <パス> で記録するか、--overwrite で単位ごと同梱のバージョンにしてから、退避したファイルから変更をコピーする",
             folder = seed_merge_rel()
         ));
     }
     if plan.files().any(|(_, action)| matches!(action, Action::Broken(_))) {
         step.push(msg!(
             "template.error_broken",
-            "- マージの結果が TOML として読めないファイルは、{folder}/ の下の当てた結果を直して自分のファイルにし、\
-             harness template apply --resolved <パス> で記録する",
+            "- マージの結果が TOML として読めないファイルは、{folder}/ の下の結果を参考に手動で直し、harness template apply --resolved <パス> で記録する",
             folder = seed_merge_rel()
         ));
     }
     step.push(msg!(
         "template.error_decline",
-        "- 単位ごと断る（以後は置かない）: harness template apply --decline <単位>"
+        "- 単位を断る（以後は置かない）: harness template apply --decline <単位>"
     ));
     step.push(msg!(
         "template.error_overwrite",
-        "- 単位をテンプレートの今のバージョンにそろえる（手元の中身は {folder}/ に退避する。許可の確認を求められる）: \
-         harness template apply --overwrite <単位>",
+        "- 単位を同梱のバージョンにそろえる（この clone の内容は {folder}/ に退避する。ユーザの確認を求められる）: harness template apply --overwrite <単位>",
         folder = overwritten_rel()
     ));
     Some(step)
@@ -127,7 +120,7 @@ fn placed_line(plan: &Plan) -> String {
 fn stale_line(plan: &Plan) -> String {
     msg!(
         "template.done_stale",
-        "  上書きした（古いだけ・init の雛形のまま）: {stale} 件",
+        "  上書きした（編集していない古いバージョン・init が置いた設定ファイル）: {stale} 件",
         stale = count_actions(plan, |action| matches!(action, Action::Stale | Action::Scaffold))
     )
 }
@@ -138,7 +131,7 @@ fn overwritten_line(plan: &Plan) -> Option<String> {
     (overwritten > 0).then(|| {
         msg!(
             "template.done_overwritten",
-            "  上書きした（--overwrite。前の中身は {folder}/ の下）: {overwritten} 件",
+            "  上書きした（--overwrite。前の内容は {folder}/ の下）: {overwritten} 件",
             folder = overwritten_rel(),
             overwritten = overwritten
         )
@@ -149,7 +142,7 @@ fn overwritten_line(plan: &Plan) -> Option<String> {
 fn merged_line(plan: &Plan) -> String {
     msg!(
         "template.done_merged",
-        "  当てた（3 方向マージ）: {merged} 件",
+        "  適用した（3 方向マージ）: {merged} 件",
         merged = count_actions(plan, |action| matches!(action, Action::Merge(_)))
     )
 }
@@ -160,7 +153,7 @@ fn kept_line(plan: &Plan) -> Option<String> {
     (kept > 0).then(|| {
         msg!(
             "template.done_kept",
-            "  元を .orig に残して当てた（基点が無いファイルの上書き・マージ。init で選んだもの）: {count} 件",
+            "  元のファイルを .orig に残して適用した（基点が無いファイルの上書き・マージ。init で選んだもの）: {count} 件",
             count = kept
         )
     })
@@ -172,8 +165,7 @@ fn resolved_line(plan: &Plan) -> Option<String> {
     (resolved > 0).then(|| {
         msg!(
             "template.done_resolved",
-            "  手で整えたと記録した（--resolved。同梱の今のバージョンの中身は、次のバージョンの基点としてこの clone の git の object に書いた）: \
-             {resolved} 件",
+            "  手動で直したと記録した（--resolved。次のバージョンの基点にするため、同梱の内容をこの clone の git の object に書いた）: {resolved} 件",
             resolved = resolved
         )
     })
@@ -188,13 +180,13 @@ fn skipped_line(plan: &Plan) -> String {
     } else {
         msg!(
             "template.done_place",
-            "（{folder}/ の下に結果を出した。直すのは派生リポジトリのファイル）",
+            "（{folder}/ の下に確認用のファイルを出力した。直すのはこのリポジトリのファイル）",
             folder = seed_merge_rel()
         )
     };
     msg!(
         "template.done_skipped",
-        "  飛ばした（当てられない）: {skipped} 件{place}",
+        "  スキップした（適用できない）: {skipped} 件{place}",
         skipped = skipped,
         place = place
     )
@@ -247,18 +239,18 @@ fn stage_step(plan: &Plan, paths: &[String], staged: &Result<usize, String>) -> 
     Some(match staged {
         Ok(count) if resolved => vec![msg!(
             "template.staged_resolved",
-            "置いたもの・当てたもの・手で整えたもの・記録を、template apply が git add でステージした（{count} 個のファイル。commit はしていない）",
+            "置いた・適用した・手動で直したファイルと記録を、template apply が git add でステージした（{count} 個。commit はしていない）",
             count = count
         )],
         Ok(count) => vec![msg!(
             "template.staged",
-            "置いたもの・当てたもの・記録を、template apply が git add でステージした（{count} 個のファイル。commit はしていない）",
+            "置いた・適用したファイルと記録を、template apply が git add でステージした（{count} 個。commit はしていない）",
             count = count
         )],
         Err(why) => {
             let mut step = vec![msg!(
                 "template.stage_failed",
-                "template apply の git add が失敗した（{why}）。一部のパスはステージされていることがある。置いたもの・当てたもの・記録を、次の行でステージする",
+                "template apply の git add が失敗した（{why}）。一部のパスはステージされていることがある。次の行で、置いた・適用したファイルと記録をステージする",
                 why = why
             )];
             step.extend(sync::stage::stage_command(paths).split('\n').map(str::to_string));
@@ -279,7 +271,7 @@ pub(in crate::agents::template) fn report(plan: &Plan, staged: &Result<usize, St
     steps.extend(stage_step(plan, &paths, staged));
     steps.push(vec![msg!(
         "template.verify",
-        "git diff --cached で中身を確認し、harness check と harness doctor を回してから commit する"
+        "git diff --cached で内容を確認し、harness check と harness doctor を実行してから commit する"
     )]);
     sync::next::print_numbered(&steps);
 }
@@ -412,8 +404,8 @@ mod tests {
         let plain = plan_of(vec![("a.md", Action::Place)], true);
         let with = stage_step(&resolved, &stage_paths(&resolved), &Ok(1)).unwrap();
         let without = stage_step(&plain, &stage_paths(&plain), &Ok(1)).unwrap();
-        assert!(with[0].contains("手で整えた"), "{with:?}");
-        assert!(!without[0].contains("手で整えた"), "{without:?}");
+        assert!(with[0].contains("手動で直した"), "{with:?}");
+        assert!(!without[0].contains("手動で直した"), "{without:?}");
     }
 
     #[test]

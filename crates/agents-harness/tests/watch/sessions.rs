@@ -13,7 +13,7 @@ fn sessions_json_is_an_object_with_an_empty_list_and_the_text_says_none() {
     assert_eq!(json, serde_json::json!({ "sessions": [] }));
     assert_eq!(
         text(&run(&root, &["sessions"], &path, &home).stdout),
-        "生きているセッションはありません\n"
+        "動いているセッションは無い\n"
     );
     let english = command(&root, &["sessions"], &path, &home, "en").output().unwrap();
     assert_eq!(text(&english.stdout), "no live sessions\n");

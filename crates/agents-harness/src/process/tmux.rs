@@ -39,7 +39,7 @@ impl std::fmt::Display for Error {
                 sequence: false,
             } => msg!(
                 "tmux.timeout",
-                "tmux が答えない（{seconds} 秒で打ち切った）",
+                "tmux が応答しない（{seconds} 秒で中止した）",
                 seconds = seconds
             ),
             Error::Timeout {
@@ -47,7 +47,7 @@ impl std::fmt::Display for Error {
                 sequence: true,
             } => msg!(
                 "tmux.timeout_sequence",
-                "tmux が答えない（{seconds} 秒で打ち切った）。渡した列は、tmux の側で走り続けている場合がある。再起動したかは harness restart --status で確認する",
+                "tmux が応答しない（{seconds} 秒で中止した）。tmux に渡したコマンドは、tmux の側で実行が続いている場合がある。再起動したかは harness restart --status で確認する",
                 seconds = seconds
             ),
             Error::Refused {
@@ -56,7 +56,7 @@ impl std::fmt::Display for Error {
                 output,
             } => msg!(
                 "tmux.refused",
-                "tmux {subcommand} が受け付けなかった（{code}）: {output}",
+                "tmux {subcommand} が失敗した（{code}）: {output}",
                 subcommand = subcommand,
                 code = code.map_or_else(|| msg!("tmux.signaled", "シグナルで終わった"), |code| code.to_string()),
                 output = output

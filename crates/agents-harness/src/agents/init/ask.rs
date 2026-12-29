@@ -55,7 +55,7 @@ pub(super) fn ask_choices(
         "{}",
         msg!(
             "init.ask_head",
-            "基点が無いファイルを選ぶ（{count} 件。ファイルごとに答える）",
+            "基点の無いファイルの扱いを選ぶ（{count} 件。ファイルごとに答える）",
             count = files.len()
         )
     );
@@ -65,7 +65,7 @@ pub(super) fn ask_choices(
             Mark::Ask,
             &msg!(
                 "init.ask_file",
-                "{rel}（{number}/{count}）: 基点が無い。どうするか選ぶ",
+                "{rel}（{number}/{count}）: 基点が無い。扱いを選ぶ",
                 rel = rel,
                 number = index + 1,
                 count = files.len()
@@ -73,22 +73,22 @@ pub(super) fn ask_choices(
         );
         view.note(&msg!(
             "init.ask_overwrite",
-            "o  上書き: 手元の中身を {rel}.orig に退避して（在れば日付つきの名前）、同梱の今のバージョンにする",
+            "o  上書き: 元のファイルを {rel}.orig に残して（.orig があれば日付を付けた名前）、同梱のバージョンにする",
             rel = rel
         ));
         view.note(&msg!(
             "init.ask_merge",
-            "m  マージ: 手元の中身を {rel}.orig に退避して、両方に在る行を基点にマージして当てる（衝突が残れば手元は変えず、結果を {folder}/ に出す）",
+            "m  マージ: 元のファイルを {rel}.orig に残し、手元と同梱の両方にある行を基にしてマージする（衝突すれば手元は変えず、結果を {folder}/ に出力する）",
             rel = rel,
             folder = folder
         ));
         view.note(&msg!(
             "init.ask_skip",
-            "s  スキップ: 手元は変えない。同梱の今のバージョンを {folder}/ に出して知らせる",
+            "s  スキップ: 手元は変えない。同梱のバージョンを {folder}/ に出力する",
             folder = folder
         ));
         loop {
-            print!("{}", msg!("init.ask_prompt", "選ぶ [o/m/s]（何も入れなければ s）: "));
+            print!("{}", msg!("init.ask_prompt", "選ぶ [o/m/s]（何も入力しなければ s）: "));
             let _ = std::io::stdout().flush();
             let mut line = String::new();
             if !matches!(input.read_line(&mut line), Ok(count) if count > 0) {
@@ -97,7 +97,7 @@ pub(super) fn ask_choices(
                     "{}",
                     msg!(
                         "init.ask_eof",
-                        "入力が尽きたので、{rel} と残りはスキップにする",
+                        "入力が終わったので、{rel} と残りはスキップする",
                         rel = rel
                     )
                 );
@@ -109,7 +109,7 @@ pub(super) fn ask_choices(
             }
             println!(
                 "{}",
-                msg!("init.ask_again", "o・m・s のどれかを入れる（何も入れなければ s）")
+                msg!("init.ask_again", "o・m・s のどれかを入力する（何も入力しなければ s）")
             );
         }
     }

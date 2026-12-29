@@ -16,7 +16,7 @@ pub fn parse(key: &Key, text: &str) -> Result<toml::Value, String> {
     if matches!(key.default, Value::Table(_)) {
         return Err(msg!(
             "configure.table_key",
-            "{spec} は表のキーで、この下位コマンドでは書けない。設定のファイルを手で編集する",
+            "{spec} は表のキーで、このサブコマンドでは書けない。設定ファイルを手動で編集する",
             spec = key.spec()
         ));
     }
@@ -66,7 +66,7 @@ pub fn check(key: &Key, value: &toml::Value) -> Result<(), String> {
     if matches!(key.default, Value::List(_) | Value::Set(_)) && !value.is_array() {
         return Err(msg!(
             "configure.need_array",
-            "{spec} は一覧のキー。[\"a\", \"b\"] の形で書く",
+            "{spec} は配列のキー。[\"a\", \"b\"] の形で書く",
             spec = key.spec()
         ));
     }
@@ -194,7 +194,7 @@ mod tests {
         assert!(
             parsed("launch.worker_copy_files", "\".env\"")
                 .unwrap_err()
-                .contains("一覧")
+                .contains("配列")
         );
     }
 

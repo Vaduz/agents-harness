@@ -142,6 +142,6 @@ fn set_to_the_default_of_a_written_key_writes_it_and_a_declined_clone_removes_th
         set(&declined.path(), "launch.max_workers", "4", false, true, &mut out),
         0
     );
-    assert!(String::from_utf8(out).unwrap().contains("行を消す"));
+    assert!(String::from_utf8(out).unwrap().contains("行を削除する"));
     assert_eq!(declined.text(), "[launch]\n");
 }

@@ -54,9 +54,9 @@ pub(super) fn fetch_latest(
     let response = http::get(&url, &headers, RELEASE_TIMEOUT).map_err(|error| {
         failure(msg!(
             "watch.tools.github_unreachable",
-            "GitHub に届かない（{detail}）",
+            "GitHub に接続できない（{detail}）",
             detail = match error {
-                HttpFailure::Timeout => msg!("watch.tools.github_timeout", "時間切れ"),
+                HttpFailure::Timeout => msg!("watch.tools.github_timeout", "タイムアウト"),
                 HttpFailure::Transport(text) => text,
             }
         ))
@@ -65,7 +65,7 @@ pub(super) fn fetch_latest(
         403 | 429 => Err(LatestFailure {
             reason: msg!(
                 "watch.tools.github_backoff",
-                "GitHub HTTP {status}（待つ）",
+                "GitHub HTTP {status}（再試行まで待機する）",
                 status = response.status
             ),
             blocked_until_ms: Some(backoff_until_ms(

@@ -140,7 +140,7 @@ pub fn apply(dst: &Path, source: &Source, plan: &Plan) -> Result<(), String> {
         fs::remove_dir_all(&stale).map_err(|err| {
             msg!(
                 "template.cannot_remove",
-                "{stale} を消せない: {err}",
+                "{stale} を削除できない: {err}",
                 stale = stale.display(),
                 err = err
             )
@@ -166,8 +166,7 @@ pub fn apply(dst: &Path, source: &Source, plan: &Plan) -> Result<(), String> {
             "{}",
             msg!(
                 "template.sha256_tree",
-                "SHA-256 の clone なので、取り込んだバージョンの中身を git の object に書かなかった（記録の SHA-1 の名前では引けない）。\
-             テンプレートの次のバージョンでは、取り込んだバージョンの中身が無いと出る"
+                "SHA-256 の clone なので、反映したバージョンの内容を git の object に書いていない（記録にある SHA-1 の名前では参照できない）。次のバージョンでは「前に反映したバージョンの内容が無い」と表示する"
             )
         );
     }
@@ -185,7 +184,7 @@ fn keep_copy(dst: &Path, rel: &str, kept: &str) -> Result<(), String> {
     if to.symlink_metadata().is_ok() {
         return Err(msg!(
             "template.keep_exists",
-            "{kept} が既に在るので、{rel} の元を写せない（前の写しを潰さない。何も書いていない）",
+            "{kept} がすでにあるので、{rel} の元のファイルをコピーできない（前のコピーは上書きしない。何も書いていない）",
             kept = kept,
             rel = rel
         ));
@@ -193,7 +192,7 @@ fn keep_copy(dst: &Path, rel: &str, kept: &str) -> Result<(), String> {
     fs::copy(&from, &to).map(|_| ()).map_err(|err| {
         msg!(
             "template.keep_failed",
-            "{rel} の元を {kept} に写せない: {err}",
+            "{rel} の元のファイルを {kept} にコピーできない: {err}",
             rel = rel,
             kept = kept,
             err = err
@@ -229,7 +228,7 @@ fn keep_objects(dst: &Path, source: &Source, paths: &[&String]) -> Result<bool, 
         let out = git::git_bytes(dst, &["hash-object", "-w", "--no-filters", &file_arg]).ok_or_else(|| {
             msg!(
                 "template.object_write_failed",
-                "{rel} の同梱の今のバージョンを git の object に書けない（git hash-object -w が失敗した）",
+                "{rel} の同梱のバージョンを git の object に書けない（git hash-object -w が失敗した）",
                 rel = rel
             )
         })?;
@@ -237,7 +236,7 @@ fn keep_objects(dst: &Path, source: &Source, paths: &[&String]) -> Result<bool, 
         if written != blob_of(data) {
             return Err(msg!(
                 "template.object_name_mismatch",
-                "{rel} の同梱の今のバージョンの object の名前が合わない（git: {written}・台帳の形: {ledger}）",
+                "{rel} の同梱のバージョンの object の名前が、同梱の一覧と合わない（git: {written}・一覧: {ledger}）",
                 rel = rel,
                 written = written,
                 ledger = blob_of(data)

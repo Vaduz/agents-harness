@@ -103,27 +103,30 @@ impl Action {
     /// A short name of the handling (shown in the message for a usage error).
     fn describe(&self) -> String {
         match self {
-            Action::Place => msg!("template.describe_place", "手元に無い"),
-            Action::Deleted => msg!("template.describe_deleted", "記録上は当てたことがあり、消したファイル"),
-            Action::Same => msg!("template.describe_same", "同梱の今のバージョンと同じ"),
-            Action::Stale => msg!("template.describe_stale", "古いだけ"),
-            Action::Scaffold => msg!("template.describe_scaffold", "init の雛形のまま"),
+            Action::Place => msg!("template.describe_place", "この clone に無い"),
+            Action::Deleted => msg!("template.describe_deleted", "適用した記録があり、削除したファイル"),
+            Action::Same => msg!("template.describe_same", "同梱のバージョンと同じ"),
+            Action::Stale => msg!("template.describe_stale", "編集していない古いバージョン"),
+            Action::Scaffold => msg!("template.describe_scaffold", "init が置いた設定ファイルのまま"),
             Action::Overwrite => msg!("template.describe_overwrite", "--overwrite で上書き"),
-            Action::Taken => msg!("template.describe_taken", "取り込み済み"),
-            Action::Merge(_) => msg!("template.describe_merge", "3 方向マージがきれいに当たる"),
+            Action::Taken => msg!("template.describe_taken", "同梱のバージョンを反映済み"),
+            Action::Merge(_) => msg!("template.describe_merge", "衝突なしで 3 方向マージできる"),
             Action::Conflict(..) => msg!("template.describe_conflict", "衝突"),
             Action::NoBase => msg!("template.describe_no_base", "基点が無い"),
-            Action::LostBase => msg!("template.describe_lost_base", "取り込んだバージョンの中身が無い"),
-            Action::Unmergeable(why) => msg!("template.describe_unmergeable", "当てられない: {why}", why = why),
-            Action::Resolved => msg!("template.describe_resolved", "手で整えたと記録する"),
+            Action::LostBase => msg!("template.describe_lost_base", "前に反映したバージョンの内容が無い"),
+            Action::Unmergeable(why) => msg!("template.describe_unmergeable", "適用できない: {why}", why = why),
+            Action::Resolved => msg!("template.describe_resolved", "手動で直したと記録する"),
             Action::OtherLanguage(lang) => msg!(
                 "template.describe_other_language",
-                "前に当てたバージョンが別の言語（{code}）",
+                "前に適用したバージョンが別の言語（{code}）",
                 code = lang.code()
             ),
             Action::Broken(_) => msg!("template.describe_broken", "マージの結果が TOML として読めない"),
-            Action::ReplaceKeep(_) => msg!("template.describe_replace_keep", "上書き（元は .orig に残す）"),
-            Action::MergeKeep(..) => msg!("template.describe_merge_keep", "マージ（元は .orig に残す）"),
+            Action::ReplaceKeep(_) => msg!(
+                "template.describe_replace_keep",
+                "上書き（元のファイルは .orig に残す）"
+            ),
+            Action::MergeKeep(..) => msg!("template.describe_merge_keep", "マージ（元のファイルは .orig に残す）"),
         }
     }
 
@@ -304,5 +307,41 @@ impl Plan {
     /// All the files that were looked at (in the order of units).
     pub fn files(&self) -> impl Iterator<Item = &(String, Action)> {
         self.units.iter().flat_map(|unit| unit.files.iter())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::agents::template::output::list::file_label;
+    use std::collections::HashSet;
+
+    #[test]
+    fn every_handling_has_its_own_name_and_only_a_pass_is_left_out_of_the_list() {
+        // Passing examples: the handlings that leave a file as it is are not listed.
+        for action in [Action::Same, Action::Taken, Action::Deleted] {
+            assert!(file_label(&action).is_none(), "{action:?}");
+        }
+        // Failing examples: everything that writes or stops a file is listed, under a name no other handling has.
+        let listed = [
+            Action::Place,
+            Action::Stale,
+            Action::Scaffold,
+            Action::Overwrite,
+            Action::Merge(Vec::new()),
+            Action::Conflict(Vec::new(), 2),
+            Action::NoBase,
+            Action::LostBase,
+            Action::Resolved,
+            Action::OtherLanguage(Lang::ALL[0]),
+            Action::Broken(Vec::new()),
+            Action::Unmergeable("why".to_string()),
+            Action::ReplaceKeep("a.orig".to_string()),
+            Action::MergeKeep(Vec::new(), "a.orig".to_string()),
+        ];
+        let labels: HashSet<String> = listed.iter().filter_map(file_label).collect();
+        assert_eq!(labels.len(), listed.len(), "{labels:?}");
+        let names: HashSet<String> = listed.iter().map(Action::describe).collect();
+        assert_eq!(names.len(), listed.len(), "{names:?}");
     }
 }

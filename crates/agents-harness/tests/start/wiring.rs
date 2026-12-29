@@ -67,7 +67,7 @@ fn wiring_that_a_gitignore_ignores_stops_start_and_an_exception_that_works_lets_
         let done = run(&scratch, &root, &["--check"], &path);
         let said = format!("{}{}", text(&done.stdout), text(&done.stderr));
         assert_eq!(done.status.code(), Some(i32::from(stops)), "{label}: {said}");
-        assert_eq!(said.contains("無視されている"), stops, "{label}: {said}");
+        assert_eq!(said.contains("無視している"), stops, "{label}: {said}");
         if stops {
             assert!(
                 said.contains("`.claude/*` に書き換え") && said.contains("`!.claude/settings.json`"),

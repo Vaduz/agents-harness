@@ -48,7 +48,7 @@ fn check_target(dst: &Path) -> Result<(), (i32, String)> {
             2,
             msg!(
                 "template.harness_repository",
-                "{dst} はハーネスのリポジトリなので、template は何も書かない",
+                "{dst} はハーネスを配布する側のリポジトリなので、template は何も書かない",
                 dst = dst.display()
             ),
         ));
@@ -58,7 +58,7 @@ fn check_target(dst: &Path) -> Result<(), (i32, String)> {
             2,
             msg!(
                 "template.no_pin",
-                "{dst} にバージョンの固定ファイル（{pin_file}）が無い。派生リポジトリでだけ使う（先に harness init で入れる）",
+                "{dst} にバージョンの固定ファイル（{pin_file}）が無い。template は、ハーネスを導入したリポジトリで使う（先に harness init を実行する）",
                 dst = dst.display(),
                 pin_file = pin::PATH
             ),
@@ -82,8 +82,7 @@ fn check_pinned_version(fixed: Option<&str>, running: &str) -> Result<(), (i32, 
     let why = if without_apply {
         msg!(
             "template.version_mismatch_sync",
-            "いま起動しているバージョン（{running}）が固定したバージョン（{fixed}）と違うので、何も書かない。固定したバージョンの bootstrap からは \
-             template apply を打てない（apply は {since} から）ので、harness sync --to でバージョンを合わせてから打つ",
+            "実行中のバージョン（{running}）が固定したバージョン（{fixed}）と違うので、何も書かない。固定したバージョンの bootstrap では template apply を実行できない（apply は {since} から）ので、harness sync --to でバージョンをそろえてから実行する",
             running = running,
             fixed = fixed,
             since = APPLY_SINCE
@@ -91,8 +90,7 @@ fn check_pinned_version(fixed: Option<&str>, running: &str) -> Result<(), (i32, 
     } else {
         msg!(
             "template.version_mismatch",
-            "いま起動しているバージョン（{running}）が固定したバージョン（{fixed}）と違うので、何も書かない。固定したバージョンの同梱を当てるため、\
-             .agents/harness/bin/bootstrap template apply で打つか、harness sync --to でバージョンを合わせてから打つ",
+            "実行中のバージョン（{running}）が固定したバージョン（{fixed}）と違うので、何も書かない。.agents/harness/bin/bootstrap template apply で固定したバージョンを実行するか、harness sync --to でバージョンをそろえてから実行する",
             running = running,
             fixed = fixed
         )
@@ -123,7 +121,7 @@ fn check_units(source: &Source, options: &Options) -> Result<(), (i32, String)> 
             2,
             msg!(
                 "template.unknown_unit",
-                "知らない単位: {unknown}（単位は {units}）",
+                "知らない単位（まとめて適用するファイルのグループ）: {unknown}（指定できる単位は {units}）",
                 unknown = unknown,
                 units = names.join(&list_separator())
             ),
@@ -143,7 +141,7 @@ fn check_resolved(source: &Source, options: &Options) -> Result<(), (i32, String
             2,
             msg!(
                 "template.resolved_not_seed",
-                "--resolved {unknown}: 同梱した seed のパスでない（パスはリポジトリのルートからの相対で、--check の一覧に出る形で書く）",
+                "--resolved {unknown}: 同梱した seed のパスではない（リポジトリのルートからの相対パスを、--check の一覧の形で指定する）",
                 unknown = unknown
             ),
         ));
@@ -158,7 +156,7 @@ fn read_record_for_apply(dst: &Path) -> Result<Option<Record>, (i32, String)> {
             2,
             msg!(
                 "template.nothing_written",
-                "{why}（何も書いていない。直してから打ち直す）",
+                "{why}（何も書いていない。直してから、もう一度実行する）",
                 why = why
             ),
         )

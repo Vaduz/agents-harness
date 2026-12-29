@@ -200,7 +200,7 @@ fn empty_tree_gets_every_unit_once() {
     c.check(
         done.status.code() == Some(1)
             && out.starts_with(&format!(
-                "これから触るもの（template apply。同梱のテンプレート: {}）\n",
+                "適用の予定（template apply。同梱のテンプレート: {}。単位はまとめて適用するファイルのグループ）\n",
                 running()
             ))
             && out.contains(&format!("    置く: {README}\n"))
@@ -254,8 +254,7 @@ fn empty_tree_gets_every_unit_once() {
         || "the value for README.md in the record is not the blob name of the current bundled version".to_string(),
     );
     c.check(
-        text(&done.stdout).contains("template apply が git add でステージした（")
-            && staged(&dst).contains(&RECORD.to_string()),
+        text(&done.stdout).contains("git add でステージした（") && staged(&dst).contains(&RECORD.to_string()),
         || {
             format!(
                 "the `次にすること` section does not say the record was staged: {}",
@@ -336,7 +335,7 @@ fn the_readme_gets_the_project_name_once_and_is_left_alone_after() {
     c.check(
         done.status.code() == Some(0)
             && text(&done.stdout)
-                .contains("  readme: 対象外（当てる条件に合わない: リポジトリのルートに README.md が在る）\n")
+                .contains("  readme: 対象外（適用する条件に合わない: リポジトリのルートに README.md がある）\n")
             && fs::read(dst.join("README.md")).ok().as_deref() == Some(mine.as_bytes())
             && snapshot(&dst) == before,
         || {
@@ -454,7 +453,7 @@ fn declined_units_and_deleted_files_stay_away() {
     let done = run(&dst, &["apply", "--decline", "directories"]);
     c.check(
         done.status.code() == Some(0)
-            && text(&done.stdout).contains("  directories: 断る（--decline。記録の declined に足す）\n"),
+            && text(&done.stdout).contains("  directories: 断る（--decline。記録の declined に追加する）\n"),
         || format!("cannot apply with --decline: {}", said(&done)),
     );
     c.check(!dst.join(README).exists(), || {
@@ -476,7 +475,7 @@ fn declined_units_and_deleted_files_stay_away() {
     let done = run(&dst, &["apply"]);
     c.check(
         done.status.code() == Some(0)
-            && text(&done.stdout).contains("  directories: 断った（記録の declined。置き直さない）\n")
+            && text(&done.stdout).contains("  directories: 断った（記録の declined にある。置かない）\n")
             && text(&done.stdout).ends_with("\n差は無かった。\n"),
         || {
             format!(
@@ -548,14 +547,15 @@ fn a_record_that_names_the_retired_tmuxp_unit_still_works() {
         let done = run(&dst, &["apply", "--check"]);
         let out = text(&done.stdout);
         assert!(
-            out.contains("記録が名指す単位のうち、台帳に無いもの（記録には残す）: tmuxp")
+            out.contains("記録にある単位のうち、このバージョンに無いもの（記録には残す）: tmuxp")
                 && !out.contains("置く:")
                 && out.contains(if declined {
                     "  記録（.config/agent-harness-template.toml）: 変わらない\n"
                 } else {
                     "  記録（.config/agent-harness-template.toml）: 書き換える\n"
                 })
-                && out.contains("テンプレートから消えたもの（派生リポジトリには残し、記録から外す）") != declined,
+                && out.contains("テンプレートから削除されたファイル（このリポジトリには残し、記録から外す）")
+                    != declined,
             "{label}: the record that names a removed unit is not read without stopping: {}",
             said(&done)
         );
@@ -622,7 +622,7 @@ fn edited_files_are_kept_skipped_or_overwritten() {
     let done = run(&dst, &["apply"]);
     c.check(
         done.status.code() == Some(0)
-            && text(&done.stdout).contains("  directories: パス\n")
+            && text(&done.stdout).contains("  directories: 変更なし\n")
             && fs::read(dst.join(README)).ok() == Some(ours.clone()),
         || format!("rewrote the hand-edited README.md: {}", said(&done)),
     );
@@ -634,7 +634,7 @@ fn edited_files_are_kept_skipped_or_overwritten() {
     let done = run(&dst, &["apply"]);
     c.check(
         done.status.code() == Some(0)
-            && text(&done.stdout).contains(&format!("    上書き（古いだけ）: {README}\n"))
+            && text(&done.stdout).contains(&format!("    上書き（編集していない古いバージョン）: {README}\n"))
             && fs::read(dst.join(README)).ok() == Some(theirs.clone())
             && recorded_blob(&record(&dst), README) == Some(blob_of(&dst, &theirs)),
         || {
@@ -652,7 +652,7 @@ fn edited_files_are_kept_skipped_or_overwritten() {
     let done = run(&dst, &["apply"]);
     c.check(
         done.status.code() == Some(0)
-            && text(&done.stdout).contains("  directories: パス\n")
+            && text(&done.stdout).contains("  directories: 変更なし\n")
             && fs::read(dst.join(README)).ok().as_deref() == Some("# own!\n".as_bytes()),
         || {
             format!(
@@ -671,7 +671,8 @@ fn edited_files_are_kept_skipped_or_overwritten() {
     let done = run(&fresh, &["apply", "directories", "--check"]);
     c.check(
         done.status.code() == Some(1)
-            && text(&done.stdout).contains("  directories: エラー（当てられないファイルを飛ばし、ほかは当てる）\n")
+            && text(&done.stdout)
+                .contains("  directories: エラー（適用できないファイルをスキップし、ほかは適用する）\n")
             && snapshot(&fresh) == before,
         || {
             format!(
@@ -762,7 +763,7 @@ fn a_run_that_stops_halfway_is_typed_again_to_convergence() {
         done.status.code() == Some(1)
             && err.contains("docs/harness を書けない")
             && err.contains("書いたファイルは戻していない")
-            && err.contains("harness template apply をもう一度打つ"),
+            && err.contains("harness template apply をもう一度実行する"),
         || {
             format!(
                 "the stopped run does not print the reason and what to do and exit with 1: {}",
@@ -786,8 +787,8 @@ fn a_run_that_stops_halfway_is_typed_again_to_convergence() {
     let checked = run(&dst, &["apply", "--check"]);
     c.check(
         checked.status.code() == Some(1)
-            && text(&checked.stdout).contains("  agents-md: パス\n")
-            && text(&checked.stdout).contains("  adr: 当てる\n"),
+            && text(&checked.stdout).contains("  agents-md: 変更なし\n")
+            && text(&checked.stdout).contains("  adr: 適用する\n"),
         || {
             format!(
                 "--check after removing the cause does not report the written part as `パス` and the rest as `当てる`: {}",
@@ -838,7 +839,7 @@ fn resolved_records_a_hand_fixed_file() {
     c.check(
         done.status.code() == Some(1)
             && text(&done.stdout).contains(&format!(
-                "    手で整えたと記録する（--resolved。ファイルは変えない）: {README}\n"
+                "    手動で直したと記録する（--resolved。ファイルは変えない）: {README}\n"
             ))
             && snapshot(&dst) == before,
         || format!("--check --resolved does not exit with 1, or wrote: {}", said(&done)),
@@ -870,7 +871,7 @@ fn resolved_records_a_hand_fixed_file() {
     );
     c.check(
         // README.md is named and committed as it is, so only the record is new in the index.
-        staged(&dst) == [RECORD.to_string()] && text(&done.stdout).contains("手で整えたもの"),
+        staged(&dst) == [RECORD.to_string()] && text(&done.stdout).contains("手動で直したファイル"),
         || {
             format!(
                 "does not stage the record, or the `次にすること` section does not mention what was fixed by hand: {:?}\n{}",
@@ -885,7 +886,7 @@ fn resolved_records_a_hand_fixed_file() {
     let done = run(&dst, &["apply", "directories"]);
     c.check(
         done.status.code() == Some(0)
-            && text(&done.stdout).contains("  directories: パス\n")
+            && text(&done.stdout).contains("  directories: 変更なし\n")
             && snapshot(&dst) == before,
         || {
             format!(
@@ -934,9 +935,7 @@ fn apply_stages_what_it_wrote_and_nothing_else() {
     let index_before = fs::read(dst.join(".git/index")).expect("index");
     let done = run(&dst, &["apply", "--check"]);
     let out = text(&done.stdout);
-    let listed = out
-        .split("次のパスで git add してステージする（commit はしない）:\n")
-        .nth(1);
+    let listed = out.split("git add でステージする（commit はしない）:\n").nth(1);
     c.check(
         done.status.code() == Some(1)
             && listed.is_some_and(|list| list.contains(&format!("  {RECORD}\n")) && list.contains("  AGENTS.md\n"))
@@ -988,7 +987,7 @@ fn apply_stages_what_it_wrote_and_nothing_else() {
     );
     // "What to do next" says how many files are staged, which counts only the paths apply named (keep.txt is not in it).
     c.check(
-        text(&done.stdout).contains(&format!("（{} 個のファイル。commit はしていない）", index.len() - 1))
+        text(&done.stdout).contains(&format!("（{} 個。commit はしていない）", index.len() - 1))
             && !text(&done.stdout).contains("     git add -- "),
         || {
             format!(
@@ -1045,7 +1044,7 @@ fn refuses_without_writing() {
             }),
             vec!["apply"],
             2,
-            "ハーネスのリポジトリなので",
+            "ハーネスを配布する側のリポジトリなので",
         ),
         (
             "no version pin file",
@@ -1068,14 +1067,14 @@ fn refuses_without_writing() {
             Box::new(|tree: &Path| write(tree, CONF_D, &common::pin_line("1.0.2"))),
             vec!["apply", "--check"],
             2,
-            "固定したバージョン（v1.0.2）と違うので、何も書かない。固定したバージョンの bootstrap からは template apply を打てない（apply は v1.2.0 から）ので、harness sync --to でバージョンを合わせてから打つ",
+            "固定したバージョン（v1.0.2）と違うので、何も書かない。固定したバージョンの bootstrap では template apply を実行できない（apply は v1.2.0 から）ので、harness sync --to でバージョンをそろえてから実行する",
         ),
         (
             "the pinned version has apply",
             Box::new(|tree: &Path| write(tree, CONF_D, &common::pin_line("v9.0.0"))),
             vec!["apply", "--check"],
             2,
-            "固定したバージョン（v9.0.0）と違うので、何も書かない。固定したバージョンの同梱を当てるため、.agents/harness/bin/bootstrap template apply で打つか",
+            "固定したバージョン（v9.0.0）と違うので、何も書かない。.agents/harness/bin/bootstrap template apply で固定したバージョンを実行するか",
         ),
         (
             "no pinned version",
@@ -1096,28 +1095,28 @@ fn refuses_without_writing() {
             Box::new(|tree: &Path| write(tree, RECORD, "applied = [\"readme\"]\ndeclined = [\"readme\"]\n")),
             vec!["apply"],
             2,
-            "readme が applied と declined の両方に在る",
+            "readme が applied と declined の両方にある",
         ),
         (
             "unknown unit",
             Box::new(|_: &Path| {}),
             vec!["apply", "nothing"],
             2,
-            "知らない単位: nothing",
+            "知らない単位（まとめて適用するファイルのグループ）: nothing",
         ),
         (
             "--resolved with a path that is not bundled",
             Box::new(|_: &Path| {}),
             vec!["apply", "--resolved", "nothing.md"],
             2,
-            "--resolved nothing.md: 同梱した seed のパスでない",
+            "--resolved nothing.md: 同梱した seed のパスではない",
         ),
         (
             "--resolved with a file that can be applied",
             Box::new(|_: &Path| {}),
             vec!["apply", "--resolved", README],
             2,
-            "--resolved docs/directories.md: 基点が無いか衝突するファイルでない",
+            "--resolved docs/directories.md: 基点が無いファイルでも、衝突するファイルでもない",
         ),
         (
             "--resolved with a file of a declined unit",
@@ -1131,7 +1130,7 @@ fn refuses_without_writing() {
             Box::new(|_: &Path| {}),
             vec!["merge", "/x"],
             2,
-            "apply に替わった",
+            "template apply に置き換えた",
         ),
         ("no verb", Box::new(|_: &Path| {}), vec![], 2, "使い方: template apply"),
     ];

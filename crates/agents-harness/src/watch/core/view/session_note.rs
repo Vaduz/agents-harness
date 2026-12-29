@@ -26,12 +26,12 @@ fn no_record_note(elapsed: Option<&str>) -> String {
     match elapsed {
         Some(elapsed) => msg!(
             "watch.note.no_record_since",
-            "セッションの記録が無い · {elapsed} 前から動いている · resume するものが無いので (r)estart も無い",
+            "セッションの記録が無い · {elapsed} 前から動いている · resume する会話が無いので (r)estart も無い",
             elapsed = elapsed
         ),
         None => msg!(
             "watch.note.no_record",
-            "セッションの記録が無い · resume するものが無いので (r)estart も無い"
+            "セッションの記録が無い · resume する会話が無いので (r)estart も無い"
         ),
     }
 }

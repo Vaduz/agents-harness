@@ -689,7 +689,7 @@ fn template_messages_follow_the_language() {
     let [en, ja] = both(&root, &["template", "apply", "--check"]);
     assert_eq!((en.0, ja.0), (Some(1), Some(1)));
     for want in [
-        "what will be touched (template apply; bundled template: v",
+        "what apply will do (template apply; bundled template: v",
         "\n  agents-md: apply\n    place: AGENTS.md\n",
         "\n  node: not applicable (the condition for applying it is not met: auto: package.json does not exist)\n",
         "\n  record (.config/agent-harness-template.toml): create\nsummary: apply ",
@@ -698,10 +698,10 @@ fn template_messages_follow_the_language() {
         assert!(en.1.contains(want), "{want}\n{}", en.1);
     }
     for want in [
-        "これから触るもの（template apply。同梱のテンプレート: v",
-        "\n  agents-md: 当てる\n    置く: AGENTS.md\n",
-        "\n  node: 対象外（当てる条件に合わない: auto: package.json が無い）\n",
-        "\n  記録（.config/agent-harness-template.toml）: 作る\n要約: 当てる ",
+        "適用の予定（template apply。同梱のテンプレート: v",
+        "\n  agents-md: 適用する\n    置く: AGENTS.md\n",
+        "\n  node: 対象外（適用する条件に合わない: auto: package.json が無い）\n",
+        "\n  記録（.config/agent-harness-template.toml）: 作る\n要約: 適用する ",
         "\n\n--check なので何も書いていない。\n",
     ] {
         assert!(ja.1.contains(want), "{want}\n{}", ja.1);

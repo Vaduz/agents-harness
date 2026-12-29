@@ -41,7 +41,7 @@ impl QuotaSession {
                 Mark::Info,
                 msg!(
                     "watch.quota.session.not_installed",
-                    "quota: {cli} は入っていないので、{cli} の送信は無し",
+                    "クォータ: {cli} はインストールされていないので、{cli} の送信は無し",
                     cli = cli.name()
                 ),
                 None,
@@ -58,7 +58,7 @@ impl QuotaSession {
                     Mark::Info,
                     msg!(
                         "watch.quota.session.no_window",
-                        "quota: {cli} の quota に 5h のウィンドウが無い（plan にウィンドウが無い）ので、{cli} の送信は無し",
+                        "クォータ: {cli} のクォータに 5h のウィンドウが無い（plan にウィンドウが無い）ので、{cli} の送信は無し",
                         cli = cli.label()
                     ),
                     None,
@@ -102,7 +102,7 @@ impl QuotaSession {
             Mark::Prompt,
             msg!(
                 "watch.quota.session.closed",
-                "{label} の quota セッションが閉じている（{why}）。{said} で開ける ...",
+                "{label} のクォータセッションが閉じている（{why}）。{said} で開ける ...",
                 label = cli.label(),
                 why = start.why,
                 said = said
@@ -165,7 +165,7 @@ impl QuotaSession {
             Mark::Prompt,
             msg!(
                 "watch.quota.session.scheduled_open",
-                "quota: {cli} {when} — {said} でウィンドウを開ける ...",
+                "クォータ: {cli} {when} — {said} でウィンドウを開ける ...",
                 cli = cli.name(),
                 when = format_schedule_time(at),
                 said = command_text(cli)
@@ -190,7 +190,7 @@ impl QuotaSession {
             Mark::Info,
             msg!(
                 "watch.quota.session.skipped",
-                "quota: {cli} {when} — ウィンドウはすでに開いている{until}、送信なし",
+                "クォータ: {cli} {when} — ウィンドウはすでに開いている{until}、送信なし",
                 cli = cli.name(),
                 when = format_schedule_time(at),
                 until = until
@@ -215,7 +215,7 @@ impl QuotaSession {
             Mark::Info,
             msg!(
                 "watch.quota.session.next",
-                "quota: {cli} の次の指定の時刻 {at}{tomorrow}",
+                "クォータ: {cli} の次の指定の時刻 {at}{tomorrow}",
                 cli = cli.name(),
                 at = format_schedule_time(next),
                 tomorrow = tomorrow
