@@ -208,7 +208,7 @@
   パスだけが違い、それ以外が一致することを判定表（`crates/agents-harness/tests/agents_sync.rs`）が見る。
   - 混ぜ方は値の形で決まる（`crates/agents-harness/src/agents/sync/merge.rs` の `merge_key()`）。hooks は項目単位で、ハーネスの項目だけを入れ替える。
     ハーネスの項目は、
-    command が bootstrap か前のバージョンの bootstrap のパス（上の「フックの設定」の名前の決定）を指すもの。
+    command が bootstrap か前のバージョンの bootstrap のパス（[フックの設定](#フックの設定)の名前の決定）を指すもの。
     表（env）は 1 階層だけ混ぜ、同じキーはハーネスの値にする。リスト（permissions.allow・permissions.deny）は
     和集合で、派生リポジトリの項目（手で足した規則を含む）をその順のまま残し、ハーネスの項目のうち無いものを
     後ろに足す。それ以外（autoMemoryEnabled）はハーネスの値にする。

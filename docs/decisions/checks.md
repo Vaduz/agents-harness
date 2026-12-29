@@ -284,7 +284,7 @@ commit 前に回す検査の runner と、ハーネス自身の検査（`check -
   /usr/bin と /bin だけにした `session-start-tools` は、build できない旨と直し方を出して 0 で終わり、core.hooksPath は付かなかった。
   前の形では、その後 `mise exec -- cargo build` が通っても付かず、`install` は 1 行だけ出して 0 で終わり、doctor は fail 1（C12）だった。
   この変更の後の同じ clone では、mise の無い環境の guard が `git status` と `src/agents_harness/bin/bootstrap install && git add -A` を
-  deny にした。実行ファイルを消して mise の在る環境で `install` を打つと、build してから `src/agents_harness/githooks` に向けて 1.5 秒で
+  deny にし、導入のコマンドの 3 形と cargo build の 2 形は通した。実行ファイルを消して mise の在る環境で `install` を打つと、build してから `src/agents_harness/githooks` に向けて 1.5 秒で
   0 で終わり（依存の build は target に残した状態）、doctor は fail 0 になった。2 回目の `install` は build も向け直しもしなかった。
 - 出どころ: 2026-10-04。Organizer（Worker の案を承認し、検収した）。残った課題は、出る直し方が絶対パスの形で、許可の規則は
   ルート相対の形だけを持つので、そのまま打つと権限の確認が出ること。
