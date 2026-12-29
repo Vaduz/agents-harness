@@ -195,7 +195,7 @@ gaps = "判定表は手で書いたホストの記録（本物と同じ形の行
 
 [[feature]]
 id = "host-forms"
-name = "会話の記録の形式を読めなくなったことの検出（doctor の T18）"
+name = "ホストの記録の形式をハーネスが読み取れなくなったことの検出（doctor の T18）"
 prevents = "Claude Code と Codex が内部で書くファイルの形は公開されておらず、ホストの新しいバージョンで変わる。読み手は知らない形の行を黙って飛ばすので、発言の保管・トークンの集計・台帳の読みが、知らせの無いまま欠ける。ホストが最後に書いた実物のファイルを、読み手そのもので読み、取るものが在るのに何も取れなかった記録と、要る項目が無い行を数えて、注で知らせる。"
 requires = []
 optional = ["claude", "codex"]
@@ -275,7 +275,7 @@ gaps = ""
 
 [[feature]]
 id = "boundary"
-name = "ハーネスと派生リポジトリの区分（seed の一覧の利用と点検）"
+name = "ハーネスと派生リポジトリのファイルの境界（seed の一覧の利用と点検）"
 prevents = "ハーネスの持ち物と派生リポジトリの持ち物の境界が崩れるのを防ぐ。派生リポジトリの clone では、届けたファイルが固定したバージョンと一致するか（T10）と、環境に入ったバージョンが固定したバージョンと合うか（T13）を見る。テンプレートが置くもの（seed）の一覧はテンプレートの台帳（src/agents_harness/harness-template.toml の単位）が持ち、ハーネスのリポジトリの点検と文書の検査は、そこに挙がったパスが無いことを落とさない（読み手は crates/agents-harness/src/delivery/seed.rs）。seed の中身は src/agents_harness/template/ に .seed を付けた名前で同梱し（訳は locales/<言語>/template/ の下）、台帳の [history.<言語>] が言語ごとにパスごとの過去のバージョンを持つ。台帳と同梱の食い違い（seed を直して台帳を更新し忘れる形）は開発用の下位コマンド template-ledger と判定表が止める。seed のリンクが届けるファイルと seed の見出しに着くか（届ける文書の見出しを直して seed の目次が切れる形）も、template-ledger --check が言語ごとに組んだ clone で見て、文書だけの commit でも止める。同じ clone で、seed の目次（AGENTS.md）が届ける文書の見出しを網羅しているかも見る（届ける文書に見出しを足して seed の目次に足し忘れる形）。seed の変更は template が 3 方向マージで当てる"
 requires = ["git"]
 optional = []
@@ -487,7 +487,7 @@ gaps = "doctor の項目が無い。bun が無いマシンでは、構文を見�
 
 [[feature]]
 id = "check-docs"
-name = "文書の参照先があるかのチェック"
+name = "文書のパス・アンカー・登録漏れのチェック"
 prevents = "リンク先のファイル・見出し・バッククォートの中のパス（文書とコードのコメント）・コードから文書への参照・ADR の一覧掲載と印・ラベルと行き先の食い違い・目次の網羅・npm scripts の名指しが腐るのを防ぐ。判定は git ls-files との照合に一本化"
 requires = ["git"]
 optional = []
@@ -583,7 +583,7 @@ gaps = "Sudachi の組み込みの設定と実物の辞書の組は、検査で�
 
 [[feature]]
 id = "adr"
-name = "ADR の番号の割り当てと一覧"
+name = "ADR の検出と採番"
 prevents = "セッションをまたいで ADR の番号が重複するのを防ぐ（origin の既定の branch の番号も避ける）。同じ番号の ADR が 2 本在る・置き場に在って一覧に無い ADR・一覧が読めない clone・取り下げ済みへの参照を check-docs が落とす"
 requires = []
 optional = []
@@ -862,7 +862,7 @@ gaps = "配った permissions.deny の削除は T10 が不具合として見つ�
 
 [[feature]]
 id = "prompt-suggestion"
-name = "入力欄の指示の候補を出さない（prompt suggestion）"
+name = "次の指示の候補を出さない（prompt suggestion）"
 prevents = "Claude Code がターンの終わりに次の指示の候補を作って入力欄に出すのを、env の CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION を \"false\" にして止める。切ったのはユーザの判断。変数名と値の読み方は Claude Code 2.1.280 の実装で確認した"
 requires = []
 optional = []

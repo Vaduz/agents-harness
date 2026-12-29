@@ -153,7 +153,7 @@ pub fn install_hint(missing: &[Missing]) -> String {
             Missing::Bun => tools::install_hint(&["bun".to_string()]),
             Missing::Typescript => msg!(
                 "size.tools.typescript_hint",
-                "package.json の devDependencies に typescript（5 系か 6 系）を足して install する"
+                "package.json の devDependencies に typescript（5 系か 6 系）を追加してインストールする"
             ),
         });
     }

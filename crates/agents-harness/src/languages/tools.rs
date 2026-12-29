@@ -162,7 +162,7 @@ pub fn ask_version(
         Ok(done) if done.success() => Answer::Works,
         Ok(done) => Answer::Fails(msg!(
             "languages.probe_failed",
-            "{tool} が版の問い合わせで終了コード {code} を返した（道具が壊れている）: {output}",
+            "{tool} のバージョンを表示するコマンドが、終了コード {code} で終わった（ツールが壊れている）: {output}",
             tool = tool,
             code = done.code.map_or("signal".to_string(), |code| code.to_string()),
             output = done.stderr.trim().chars().take(200).collect::<String>()

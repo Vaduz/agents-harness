@@ -855,7 +855,7 @@
 ### C24 一時ディレクトリをチェックの対象から外す
 
 - 位置づけ: 重要度 3（中）、親 T01
-- 内容: 作業用のディレクトリ `tmp/` を、git と Node のツールが対象にしないようにしてあるか。してないと、使い捨てのコードがこのリポジトリのチェックでエラーになる。
+- 内容: 作業用のディレクトリ `tmp/` を、git と Node のツールが対象にしないようにしてあるか。していないと、使い捨てのコードがこのリポジトリのチェックでエラーになる。
 - 設定:
   - `tmp.ignored` — git が tmp/ の中のファイルを無視する（git check-ignore tmp/probe.ts が終了コード 0 で終わる）。missing: <パス> がこの clone に無い（テンプレートが置くファイル）。確認しない: <プロセス> が 60 秒以内に終了しなかったので、確認していない（doctor は 60 秒より長い処理を待たない）
   - `absent_seed.configured` — テンプレートが置くファイルがこの clone にある（すべて pass する clone には出ない）。missing: <パス> がこの clone に無い（テンプレートが置くファイル）
@@ -899,7 +899,7 @@
 - 観測の範囲:
   - 設定 `[node] install` の最初の語が runner の名前でないとき（`make` など）と、書いていないときは、一致するとみなす。
   - runner を探す順は、bun は mise、次に PATH。ハーネスが `[node.commands]` のコマンドを実行するときに、mise の bun のディレクトリを PATH の先頭に置くため。ほかの runner は PATH だけを探す。
-  - mise が runner を宣言していて、インストールしていなければ、PATH に shim があっても見つからないとみなす。同じ原因を C31 が missing で出力する。
+  - mise が runner を宣言していて、インストールしていなければ（`mise ls --current` の installed が false）、PATH に shim があっても見つからないとみなす。同じ原因を C31 が missing で出力する。
   - 見つからない runner は実行しない。
   - 設定 `[node] install` のコマンドは実行しない。clone の `node_modules` を書き換えるため。
 - 次にすること:
@@ -942,11 +942,11 @@
   - `tools.declared` — ツールが 1 つ以上宣言されている（派生リポジトリでは、conf.d に固定したハーネスも数える）。missing: ツールが 1 つも宣言されていない。確認しない: 宣言のファイルが無いか、読めない
 - 実体:
   - `installed.declaration_ready` — 宣言のファイルがあって読め、ツールが 1 つ以上宣言されている（「設定」と同じ前提）。missing: ツールが 1 つも宣言されていない
-  - `installed.mise_found` — mise が見つかる。確認しない: mise が PATH に無い（ハーネスのリポジトリでは必須ではない）
+  - `installed.mise_found` — mise が見つかる。確認しない: mise が見つからない（ハーネスのリポジトリでは必須ではない）
   - `<ツール>.installed` — <ツール> が mise でインストールされている（ツール ごとに 1 つ）。missing: インストールされていない（mise install <ツール>）。確認しない: mise ls --current が読めない（<原因>）
 - 動作:
   - `invocation.declaration_ready` — 宣言のファイルがあって読め、ツールが 1 つ以上宣言されている（「設定」と同じ前提）。missing: ツールが 1 つも宣言されていない
-  - `invocation.mise_found` — mise が見つかる。確認しない: mise が PATH に無い（ハーネスのリポジトリでは必須ではない）
+  - `invocation.mise_found` — mise が見つかる。確認しない: mise が見つからない（ハーネスのリポジトリでは必須ではない）
   - `mise.reads_declaration` — mise が .config/mise/conf.d/harness-tools.toml を読み込んでいる（mise config ls の一覧にある）。確認しない: mise config ls が読めない（<原因>）
   - `mise.reads_conf_d` — mise が、ハーネスのバージョンを固定した .config/mise/conf.d/agents-harness.toml を読み込んでいる（派生リポジトリでだけ出る）
 - 状態:

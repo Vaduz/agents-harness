@@ -2623,8 +2623,8 @@ source = "d303330bdc91"
 text = "the declared {runner} is not installed. Run mise install {tool}"
 
 [doctor.c25.not_on_path]
-source = "5d45c4fdacd7"
-text = "{runner} is installed with mise but is not on PATH. Put it on PATH with the mise shims or activate (the harness looks for mise and the runner on PATH)"
+source = "afc2ff069d87"
+text = "{runner} is installed with mise but is not on PATH. Put it on PATH with the mise shims or activate (the harness looks for the runner on PATH)"
 
 [doctor.c25.undeclared]
 source = "e97ffc0e1252"
@@ -2635,8 +2635,8 @@ source = "0a4ada3d3461"
 text = "{runner} cannot be run with --version ({path}, exit code {code}). Reinstall the runner. Output: {output}"
 
 [doctor.c25.mismatch]
-source = "eac6c0d42e4a"
-text = "[node] install uses {declared} but the harness uses the runner {runner}. Put the lockfile of {declared} at the root, or write the runner to use in [node] runner"
+source = "362fb46307b0"
+text = "[node] install uses {declared}, but the runner that the harness uses is {runner}. Write {declared} in [node] runner of .config/agent-harness.toml, or change the command in [node] install to one that uses {runner}"
 
 [doctor.c31.no_tools]
 source = "5ce36994d1da"
@@ -2671,12 +2671,16 @@ source = "90a8ee544346"
 text = "install mise (required in a derived repository: bootstrap starts the harness that mise installed. Steps: https://mise.jdx.dev/installing-mise.html)"
 
 [doctor.c31.no_mise_harness]
-source = "d02ec194b816"
-text = "mise is not on PATH (it is not required in the harness repository)"
+source = "ecd90012d16b"
+text = "mise is not found (not required in the harness repository)"
 
 [doctor.c31.config_ls]
 source = "cf39f8d467c5"
 text = "cannot read mise config ls ({why})"
+
+[doctor.c31.config_ls_next]
+source = "0dc1a1dd4478"
+text = "mise config ls cannot be read ({why}). Fix mise so that it runs, then run harness doctor again"
 
 [doctor.c31.unread]
 source = "7a520655ef1a"
@@ -4027,8 +4031,8 @@ source = "d8b0590d94fd"
 text = "could not install the tools ({why}). Install by hand: {install}"
 
 [languages.probe_failed]
-source = "50ffa3768ad7"
-text = "{tool} returned exit code {code} when asked its version (the tool is broken): {output}"
+source = "df26120eeb99"
+text = "the command that prints the version of {tool} ended with exit code {code} (the tool is broken): {output}"
 
 [languages.installed]
 source = "9dae2c67d675"
@@ -6270,8 +6274,8 @@ source = "176f54e32f09"
 text = "{tool} cannot be started: {err}"
 
 [size.tools.typescript_hint]
-source = "4491f71c276d"
-text = "add typescript (version 5 or 6) to devDependencies of package.json and install"
+source = "c49ed4f923e9"
+text = "add typescript (version 5 or 6) to devDependencies of package.json and install it"
 
 [sessions.none]
 source = "a0e2ebc9f18b"

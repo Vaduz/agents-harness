@@ -52,7 +52,7 @@ fn optional_mise_reason(lang: Lang, _: &str) -> String {
     msg_in!(
         lang,
         "doctor.c31.no_mise_harness",
-        "mise が PATH に無い（ハーネスのリポジトリでは必須ではない）"
+        "mise が見つからない（ハーネスのリポジトリでは必須ではない）"
     )
 }
 
@@ -432,9 +432,11 @@ fn check_invocation(draft: &mut Draft, mise: &Path, path: &Path, pinned: bool) {
     match declaration_read {
         None => {
             draft.put_not_checked(&READS_DECLARATION, "", "config_ls_unreadable", &config_error);
-            draft
-                .notes
-                .push(config_ls_reason(i18n::language::current(), &config_error));
+            draft.notes.push(msg!(
+                "doctor.c31.config_ls_next",
+                "mise config ls が読めない（{why}）。mise が動くように直してから、harness doctor をもう一度実行する",
+                why = config_error
+            ));
             return;
         }
         Some(false) => draft

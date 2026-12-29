@@ -899,7 +899,7 @@ Items that inspect whether the settings of the agents are in effect: hooks, guar
 - What is observed:
   - When the first word of `[node] install` is not the name of a runner (`make` and so on), or is not written, they are taken to agree.
   - bun is looked up in mise and then on PATH, because the harness puts the directory of the bun of mise at the head of PATH when it runs a command of `[node.commands]`. The other runners are looked up on PATH only.
-  - A runner that mise declares and has not installed is taken as not found, even with a shim on PATH. C31 reports the same cause as missing.
+  - A runner that mise declares and has not installed (installed is false in `mise ls --current`) is taken as not found, even with a shim on PATH. C31 reports the same cause as missing.
   - A runner that is not found is not run.
   - The command of `[node] install` is not run, because it rewrites `node_modules` of the clone.
 - Next step:
@@ -942,11 +942,11 @@ Items that inspect whether the settings of the agents are in effect: hooks, guar
   - `tools.declared` — at least one tool is declared (in a derived repository, the harness pinned in conf.d counts too). missing: no tool is declared. not checked: the declaration file is missing or unreadable
 - installed:
   - `installed.declaration_ready` — the declaration file exists, can be read, and declares at least one tool (the same precondition as configured). missing: no tool is declared
-  - `installed.mise_found` — mise is found. not checked: mise is not on PATH (it is not required in the harness repository)
+  - `installed.mise_found` — mise is found. not checked: mise is not found (not required in the harness repository)
   - `<tool>.installed` — <tool> is installed with mise (one for each tool). missing: not installed (mise install <tool>). not checked: mise ls --current could not be read (<cause>)
 - invocation:
   - `invocation.declaration_ready` — the declaration file exists, can be read, and declares at least one tool (the same precondition as configured). missing: no tool is declared
-  - `invocation.mise_found` — mise is found. not checked: mise is not on PATH (it is not required in the harness repository)
+  - `invocation.mise_found` — mise is found. not checked: mise is not found (not required in the harness repository)
   - `mise.reads_declaration` — mise reads .config/mise/conf.d/harness-tools.toml (it is in the list of mise config ls). not checked: cannot read mise config ls (<cause>)
   - `mise.reads_conf_d` — mise reads .config/mise/conf.d/agents-harness.toml, which pins the version of the harness (only in derived repositories)
 - State:
