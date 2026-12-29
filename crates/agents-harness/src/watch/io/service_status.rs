@@ -62,9 +62,9 @@ fn fetch_one(spec: &ServiceSpec) -> ServiceCard {
             &spec.page,
             &msg!(
                 "watch.services.unreachable",
-                "status ページに届かない（{detail}）",
+                "status ページに接続できない（{detail}）",
                 detail = match error {
-                    Failure::Timeout => msg!("watch.services.timeout", "時間切れ"),
+                    Failure::Timeout => msg!("watch.services.timeout", "タイムアウト"),
                     Failure::Transport(text) => text,
                 }
             ),

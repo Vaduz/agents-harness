@@ -171,7 +171,7 @@ fn read_access(options: &mut Options, value: Option<String>) -> Result<(), Strin
     options.access_lines = Some(parse_number::<usize>(value.as_deref()).ok_or_else(|| {
         msg!(
             "watch.args.bad_access",
-            "--access には 0 以上の整数（各 access の pane の行数。0 で隠す）を渡す: {value}",
+            "--access には 0 以上の整数（アクセスログの各ペインの行数。0 で隠す）を渡す: {value}",
             value = value.unwrap_or_default()
         )
     })?);
@@ -222,7 +222,7 @@ fn check_json(options: &Options) -> Result<(), String> {
     if options.json && !options.once {
         return Err(msg!(
             "watch.args.json_needs_once",
-            "--json は --once と一緒に渡す（見張りながら JSON は出さない）"
+            "--json は --once と一緒に渡す（監視中は JSON を出力しない）"
         ));
     }
     Ok(())
@@ -245,7 +245,7 @@ fn check_build(options: &Options) -> Result<(), String> {
     if options.tree.build.is_some() && options.tree.start.is_empty() {
         return Err(msg!(
             "watch.args.build_needs_start",
-            "--build は --start で名指した npm script のサーバに掛かる。--start が無い"
+            "--build は --start で指定した npm script のサーバに適用される。--start が無い"
         ));
     }
     Ok(())

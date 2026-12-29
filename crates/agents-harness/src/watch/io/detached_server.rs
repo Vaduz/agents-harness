@@ -242,7 +242,7 @@ impl Server for DetachedServer {
                 Mark::Info,
                 msg!(
                     "watch.server.adopted",
-                    "{id} はすでに detached で動いている（pid {pid}）。養子にした",
+                    "{id} はすでに detached で動いている（pid {pid}）。この watch が引き継いだ",
                     id = self.spec.id,
                     pid = note.pid
                 ),

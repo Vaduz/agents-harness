@@ -136,7 +136,7 @@ impl QuotaSettings {
     pub fn ignored_flags_message() -> String {
         msg!(
             "watch.quota.flags_ignored",
-            "--quota-session と --quota-session-at は無視する: 送信は `.config/agent-harness.toml` の [watch] の quota_session 系のキーが決める"
+            "--quota-session と --quota-session-at は無視する: 送信の設定は `.config/agent-harness.toml` の [watch] の quota_session 系のキーに従う"
         )
     }
 }
@@ -236,7 +236,7 @@ fn cache_refused(problem: Option<String>, told: &mut Option<String>, now_ms: i64
         mark: Mark::Warn,
         text: msg!(
             "watch.quota.cache_refused",
-            "quota の cache は使わず、数値はこのプロセスの中だけに持つ: {reason}",
+            "quota のキャッシュは使わず、数値はこのプロセスの中だけに持つ: {reason}",
             reason = problem?
         ),
         tone: None,

@@ -113,7 +113,7 @@ fn t15_does_not_check_the_configured_cell_when_the_two_cannot_be_ranked_or_the_l
     let error = evidence(&rows, "T15")["tools"][&command]["latestError"]
         .as_str()
         .expect("why GitHub was not read");
-    assert!(!error.contains("時間切れ"), "{error}");
+    assert!(!error.contains("タイムアウト"), "{error}");
     assert!(evidence(&rows, "T15")["notCheckedHere"]["configured"].is_string());
     assert!(!cell(&rows, "T15", "remediation").is_empty());
     // Failing example 3: GitHub takes the connection and never answers (a listener nobody accepts from), so the request waits out its time limit. It is the other way not to be reached: the cell is not checked all the same, and the reason says it timed out.
@@ -130,7 +130,7 @@ fn t15_does_not_check_the_configured_cell_when_the_two_cannot_be_ranked_or_the_l
     let error = evidence(&rows, "T15")["tools"][&tree.command]["latestError"]
         .as_str()
         .expect("why GitHub was not read");
-    assert!(error.contains("時間切れ"), "{error}");
+    assert!(error.contains("タイムアウト"), "{error}");
     assert!(evidence(&rows, "T15")["notCheckedHere"]["configured"].is_string());
 }
 

@@ -92,7 +92,7 @@ fn read_one(
             Some(release) => Ok((release.latest.clone(), false)),
             None if ask.blocked => Err(failure(msg!(
                 "watch.tools.backing_off",
-                "GitHub の制限中（待っている）"
+                "GitHub のレート制限中（再試行まで待機中）"
             ))),
             None => {
                 fetch_latest(ask.api, &tool.repo, ask.now_ms, ask.user_agent, ask.token).map(|latest| (latest, true))

@@ -1207,8 +1207,8 @@ en_hash = "72bcbea07bc6"
 file = "src/agents_harness/template/.config/agent-harness.toml.seed"
 ja = ""
 en = ""
-ja_hash = "cfffcf73617a"
-en_hash = "8030a0637db6"
+ja_hash = "980ed3cb7c2b"
+en_hash = "6703de04ed55"
 
 [[section]]
 file = "src/agents_harness/template/.config/eslint.config.mjs.seed"

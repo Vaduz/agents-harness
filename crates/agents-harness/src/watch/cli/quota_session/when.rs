@@ -41,7 +41,7 @@ impl QuotaSession {
                 Mark::Info,
                 msg!(
                     "watch.quota.session.not_installed",
-                    "quota: {cli} は入っていないので、{cli} の送信は無し",
+                    "quota: {cli} はインストールされていないので、{cli} の送信は無し",
                     cli = cli.name()
                 ),
                 None,

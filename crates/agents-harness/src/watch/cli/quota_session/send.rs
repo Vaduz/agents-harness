@@ -76,14 +76,14 @@ impl QuotaSession {
             ))),
             Some(None) => Some(Err((
                 QuotaFailureKind::Other,
-                msg!("watch.quota.session.signalled", "signal で終わった"),
+                msg!("watch.quota.session.signalled", "シグナルで終了した"),
             ))),
             None if took_ms >= SEND_TIMEOUT_MS => {
                 running.streaming.stop(STOP_GRACE);
                 self.take_lines(&mut running, now_ms);
                 Some(Err((
                     QuotaFailureKind::TimedOut,
-                    msg!("watch.quota.session.timed_out", "時間切れ"),
+                    msg!("watch.quota.session.timed_out", "タイムアウト"),
                 )))
             }
             None => None,
@@ -286,7 +286,7 @@ mod tests {
         let row = mode_row(&panel, "claude");
         assert_eq!(
             row.send.last_failure.map(|failure| failure.detail),
-            Some("時間切れ".to_string())
+            Some("タイムアウト".to_string())
         );
     }
 
@@ -315,7 +315,7 @@ mod tests {
             now,
             SEND_TIMEOUT_MS,
         );
-        assert!(timed_out.contains("（時間切れ）"), "{timed_out}");
+        assert!(timed_out.contains("（タイムアウト）"), "{timed_out}");
         let mut missing = fixture(vec![auto(QuotaSessionCli::Claude)], "exit 0");
         missing.session.start = Box::new(|_, _, _| Err(io::Error::from(io::ErrorKind::NotFound)));
         let not_started = failure_line(missing, now, 0);

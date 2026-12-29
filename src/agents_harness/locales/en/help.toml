@@ -1028,18 +1028,37 @@ It prints 3 lines.
   the harness installed, if that is not the executable in the location of the pinned version, it adds that restart in the bootstrap form starts it again.'''
 
 [sessions.help]
-source = "058f7d73c491"
+source = "8d8ab2a4c347"
 text = '''
-Prints the live agent sessions (Claude and Codex) and ends.
+Shows the list of the agent sessions (Claude and Codex) running on this machine, and ends.
 
     harness sessions            a table for a person
     harness sessions --json     JSON for a machine (an object with the list under the key sessions)
 
-For the Organizer to read as a supplement to ListAgents, it lists the pane, cwd, conversation id, resume line, status, model, context tokens, and version.
-A * at the end of the pid marks the session that ran this command. role is AGENT_ROLE (only a pane the launcher started has it).
-identifier in the JSON is the canonical identifier that can be written as the target of harness message (<claude or codex>-<conversation id>; null for a row whose conversation id cannot be read).
-It only reads, and sends and updates nothing. It looks at nothing but ps, tmux list-panes, /proc, ~/.claude, and ~/.codex, except that the version of a Codex row is read by running the executable the process is running (/proc/<pid>/exe) with --version (once per process).
-On an OS without /proc (macOS), the Codex rows, the Claude rows with no record, and role are not shown.'''
+What it shows:
+- The pane, cwd, conversation id, resume line, status, model, context tokens, and version.
+- A * at the end of the pid marks the session that ran this command.
+- role is the value of AGENT_ROLE. Only a pane the harness started has it.
+- identifier in the JSON is what can be given as the target of harness message (<claude or codex>-<conversation id>). It is null for a row whose conversation id cannot be read.
+
+What it reads:
+- ps, tmux list-panes, /proc, ~/.claude, and ~/.codex.
+- ss -x (only when both a Codex terminal and a Codex daemon are running).
+- The version of a Codex row is read by running the executable the process is running (/proc/<pid>/exe) with --version (once per process).
+
+It sends and updates nothing. On an OS without /proc (macOS), the Codex rows, the Claude rows with no record, and role are not shown.
+
+The Organizer uses it as a supplement to ListAgents.
+
+Options:
+    --json        print JSON
+    -h, --help    show this help
+
+Exit codes:
+    0  the list was shown
+    2  a mistake in the arguments
+
+For details, see {ref:docs/dashboard.md#セッションの行} in the harness repository.'''
 
 [message.help]
 source = "430820dd0401"
@@ -1067,43 +1086,58 @@ read and list only read, and work inside the sandbox too. On an OS without /proc
 Exit codes: 0 when it accepted (notified or held), 1 when it stopped, 2 for a mistake in the arguments.'''
 
 [watch.help]
-source = "b3d39e6ced33"
+source = "41a757224194"
 text = '''
-A dashboard that shows the agent sessions, quotas, CLI versions, status pages, and ssh-agent of this machine on one screen.
+Shows the agent sessions, quotas, CLI versions, status pages, and ssh-agent of this machine on one screen.
 
-    harness watch                       on a terminal, redraws the screen; off one, streams the events as lines. Ctrl-C stops it
-    harness watch --once --json         prints the panel data once as JSON and ends
-    harness watch --once                prints the screen once and ends
-    harness watch --sample <seconds>    how often the screen is redrawn and the local state is read (default 1)
-    harness watch --panel <seconds>     how often the panel is printed off a terminal (default 600; 0 prints none)
-    harness watch --log <rows>          rows of the event pane (default: fit to the terminal; 0 hides it)
-    harness watch --access <rows>       rows of each access pane (default: fit to the terminal; 0 hides them)
-    harness watch --interval <seconds>  how often the clone group checks git (default 60)
-    harness watch --start <script>      run this npm script as a server (repeatable; no pull)
-    harness watch --build <script>      the script that has to pass before a --start server is restarted
-    harness watch --dry-run             only report what a pull would do; no merge and no restart
-    harness watch --no-restart          after a pull, no install, no restart, and no afterPull
-    harness watch --verbose             also say when the clone is level with the remote
-    harness watch --quota-session       for this run only, turns on opening a closed quota window for both CLIs
-    harness watch --quota-session-at HH:MM,HH:MM   opens the window only at those times (this alone is the asking for the session)
+    harness watch [options]                  on a terminal, keeps updating the screen; off one, prints the events line by line. Ctrl-C ends it
+    harness watch --once [options]           prints the screen once and ends
+    harness watch --once --json [options]    prints the data of the screen once as JSON and ends
 
-On a terminal, Tab / Shift-Tab moves the cursor, and pressing the letter in ( ) runs that verb. h lists the keys and the verbs.
+What it reads:
+- The agent sessions, and the resources of the machine.
+- The quota, the CLI versions, the status pages, and the ssh-agent.
+- The events log.
+- The clone group: the git state of the clone the watch was started in, and the dev servers.
 
---once causes no sending, no update, and no merge, and writes nothing to the working tree or to HOME (in a clone where pull is on, it runs a fetch, which updates only the remote-tracking refs). The events are kept in watch.jsonl in `[watch] log_dir` (default log/), and
-the next start brings back at most 200 events from the last 12 hours. The per-section settings are `[watch]` in `.config/agent-harness.toml`.
+Keys on the screen:
+- Tab / Shift-Tab moves the cursor, and pressing the letter in ( ) runs that verb. h lists the keys and the verbs.
 
-Opening a quota window (`claude -p --setting-sources user --model haiku hi`, `codex exec --skip-git-repo-check -m gpt-6-luna hi`; it names the cheapest model, since all it does is open the window) is off by default and spends one message of the plan. What turns it on is the
-quota_session keys of `[watch]`; if even one key of that family is written, the two flags above are ignored.
+--once:
+- Sends no message, updates no CLI, merges nothing, and starts no server.
+- Writes nothing to HOME. In the working tree, the only thing it may do is delete the pid file of a detached server whose process has ended.
+- In a clone where pull is on, runs a fetch, which updates only the remote-tracking refs.
 
-The sections read are the sessions (and the resources of the machine), the quota, the CLI versions, the status pages, the ssh-agent, and the clone group (pull and the dev servers).
-The activity bar under each session is built from its conversation record (the right end is now; the length of one tick is `[watch] session_tick_minutes`, in minutes, default 20). --once and sessions only read the record and write nothing.
-The end of each quota window row shows its recent course in 12 columns (over the length the window's name says, `5h` or `7d`, or a day when it cannot be read; `·` where there is no value; a row too narrow for it has none). The past ticks of the session bars take the waiting that the events log saw. Both only read the events log, and `[watch] trend = false` stops them.
-The CPU, memory, load and free disk space of the machine go in one row above SESSION, and the CPU and memory of each session (the sum over the agent and every process running below it; 100% is one core) in the CPU and MEM columns of the table. They are read from `/proc` and switched off with `[watch] resources = false`; an OS with no `/proc` shows nothing. --once reads twice, 0.5 seconds apart, to have a difference to show. The disk is the one file system of the clone the watch was started in; when its free space falls under a tenth of the whole, the row turns yellow and the watch tells the Organizer of the repository it runs in, once, by a message (`[watch] disk = false` stops only the notice; nothing is deleted; --once tells nothing).
-Pulling (taking in origin) is off by default, and `[watch] pull = true` switches it on.
-Even when it is on, a pull is refused in a clone an agent session of this machine works in. --once goes as far as fetching that clone and only reports "N commit(s) would come in -> ..."; it does not merge.
-In a clone where every session is an Organizer, writing `[watch] pull_allow_roles = ["organizer"]` allows the pull (a session whose role cannot be read still refuses it, whatever is written).
-The dev servers (`[[watch.servers]]` and --start) are probed, given their verbs, and started at startup whether or not it pulls and whether or not an agent works in the clone.
-The conditions of a pull, the branch, blocked (`pull_blocked`), afterPull (`[[watch.after_pull]]`), and how to write the servers are in "Clone groups" of docs/en/dashboard.md in the harness repository.'''
+Pull and servers:
+- Pulling origin is off by default, and `[watch] pull = true` switches it on. The conditions of a pull are in "Clone groups" of the detailed document.
+- Dev servers are given by `[[watch.servers]]` or --start. They are handled whatever the pull setting is.
+
+Sending that opens a quota window:
+- Off by default. The quota_session keys of `[watch]`, or --quota-session and --quota-session-at, switch it on.
+- If even one quota_session key is written, the two flags are ignored.
+
+Options:
+    --sample <seconds>     how often the screen is updated and the state of this machine is read (default 1)
+    --panel <seconds>      how often the screen's contents are printed off a terminal (default 600; 0 prints none)
+    --log <rows>           rows of the event log (default: fit to the terminal; 0 hides it)
+    --access <rows>        rows of each access log pane (default: fit to the terminal; 0 hides them)
+    --interval <seconds>   how often the clone group checks git (default 60)
+    --start <script>       run this npm script as a server (repeatable; no pull)
+    --build <script>       the script that is run, and has to pass, before a --start server is restarted
+    --dry-run              only show what a pull would do; no merge and no restart
+    --no-restart           after a pull, no install, no restart, and no afterPull
+    --verbose              also report when the clone is level with the remote
+    --quota-session        for this run only, turns on opening a closed quota window for both CLIs
+    --quota-session-at HH:MM,HH:MM   opens the window only at those times (this flag alone switches the sending on)
+    -h, --help             show this help
+
+The settings are `[watch]` in `.config/agent-harness.toml`.
+
+Exit codes:
+    0  it ended
+    2  a mistake in the arguments or the settings
+
+For details, see {ref:docs/dashboard.md#dashboardharness-watch} in the harness repository.'''
 
 [workers.help]
 source = "944ed1a05cb7"

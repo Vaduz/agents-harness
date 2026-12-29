@@ -12,16 +12,35 @@ use crate::watch::io::sessions::SessionsReader;
 pub fn description() -> String {
     msg!(
         "sessions.help",
-        "生きているエージェント（Claude・Codex）のセッションの一覧を出して終わる。
+        "このマシンで動いているエージェント（Claude・Codex）のセッションの一覧を表示して終了する。
 
     harness sessions            人が読む表
     harness sessions --json     機械が読む JSON（キー sessions に一覧を持つ object）
 
-Organizer が ListAgents の補いに読む用に、ペイン・cwd・会話の id・resume の行・状態・モデル・文脈のトークン・バージョンを並べる。
-pid の末尾の * は、このコマンドを打ったセッション自身。role は AGENT_ROLE（起動係が起動したペインだけが持つ）。
-JSON の identifier は、harness message の宛先に書ける正規の識別子（<claude か codex>-<会話の id>。会話の id を読めない行は null）。
-読むだけで、送信も更新もしない。見るのは ps・tmux list-panes・/proc・~/.claude・~/.codex だけで、Codex の行のバージョンだけは、動いている実行ファイル（/proc/<pid>/exe）に --version を打って読む（プロセスごとに 1 度）。
-/proc の無い OS（macOS）では、Codex の行と、記録の無い Claude の行と、role は出ない。"
+表示するもの:
+- ペイン・cwd・会話の id・resume の行・状態・モデル・コンテキストのトークン・バージョン。
+- pid の末尾の * は、このコマンドを実行したセッション自身。
+- role は AGENT_ROLE の値。ハーネスが起動したペインだけが持つ。
+- JSON の identifier は、harness message の宛先に指定できる識別子（<claude か codex>-<会話の id>）。会話の id を読めない行は null。
+
+読むもの:
+- ps、tmux list-panes、/proc、~/.claude、~/.codex。
+- ss -x（Codex のターミナルと daemon の両方が動いているときだけ）。
+- Codex の行のバージョンは、動いている実行ファイル（/proc/<pid>/exe）を --version 付きで実行して読む（プロセスごとに 1 回）。
+
+送信も更新もしない。/proc が無い OS（macOS）では、Codex の行、記録の無い Claude の行、role は表示されない。
+
+Organizer は、ListAgents の補助として使う。
+
+オプション:
+    --json        JSON で出力する
+    -h, --help    この説明を表示する
+
+終了コード:
+    0  表示した
+    2  引数の誤り
+
+詳しくはハーネスのリポジトリの {ref:docs/dashboard.md#セッションの行} を参照。"
     )
 }
 
@@ -33,12 +52,12 @@ pub fn to_json(rows: &[AgentSessionRow]) -> serde_json::Value {
 /// The lines for a person: a header, then one tab-separated row per session (so `column -t` aligns it), with `-` for what is not known.
 fn to_text(rows: &[AgentSessionRow]) -> String {
     if rows.is_empty() {
-        return msg!("sessions.none", "生きているセッションはありません");
+        return msg!("sessions.none", "動いているセッションは無い");
     }
     let or_dash = |value: Option<&str>| value.filter(|value| !value.is_empty()).unwrap_or("-").to_string();
     let mut lines = vec![msg!(
         "sessions.columns",
-        "PID\t種類\t役割\t状態\tペイン\tモデル\t文脈\tバージョン\tclone\t会話の id\t置き場\tresume"
+        "PID\t種類\t役割\t状態\tペイン\tモデル\t文脈\tバージョン\tclone\t会話の id\tディレクトリ\tresume"
     )];
     for row in rows {
         lines.push(

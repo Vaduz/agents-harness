@@ -63,8 +63,8 @@ hook の配線と git の hook は、派生リポジトリでは bootstrap の .
     stats             watch のイベントの記録と担当の記録から、Issue ごとの所要・セッションの 1 日・ユーザ待ち・quota の推移を集計して表と HTML のファイルに出す
     tmp-owners        tmp/ の作業ディレクトリごとに、持ち主のセッションが生きているかを出す（tmp-workspace の skill が使う）
     tmp-clean         担当が終わった Worker の clone の作業用のディレクトリ（tmp/claude-*）のうち、会話が終わっているものを消す（--check は消すものを出すだけ）
-    watch             このマシンのエージェントのセッション・quota・CLI のバージョン・status・ssh-agent を 1 枚の画面で見る dashboard（--once --json で panel を JSON で 1 回出す）
-    sessions          生きているエージェントのセッションの一覧を出す（--json で機械が読む形。読むだけ）
+    watch             このマシンのエージェントのセッション・quota・CLI のバージョン・status・ssh-agent を 1 つの画面に表示する（--once --json で画面のデータを JSON で 1 回出力する）
+    sessions          動いているエージェントのセッションの一覧を表示する（--json で機械が読む形。読むだけ）
 
   ハーネスの開発:
     doctor-cases      点検の判定表（package を入れて init した clone を基準に回す。ハーネスのリポジトリでだけ）
@@ -1499,60 +1499,94 @@ tmp-clean — 担当が終わった Worker の clone の作業用のディレク
 ### watch
 
 ```text
-watch — このマシンのエージェントのセッション・quota・CLI のバージョン・status・ssh-agent を 1 枚の画面で見る dashboard（--once --json で panel を JSON で 1 回出す）
+watch — このマシンのエージェントのセッション・quota・CLI のバージョン・status・ssh-agent を 1 つの画面に表示する（--once --json で画面のデータを JSON で 1 回出力する）
 
-このマシンのエージェントのセッション・quota・CLI のバージョン・status・ssh-agent を 1 枚の画面で見る dashboard。
+このマシンのエージェントのセッション・quota・CLI のバージョン・status・ssh-agent を、1 つの画面に表示する。
 
-    harness watch                       端末では画面を描き直し、端末でないときはイベントを行で流す。Ctrl-C で停止する
-    harness watch --once --json         panel のデータを JSON で 1 回出して終わる
-    harness watch --once                画面を 1 回だけ出して終わる
-    harness watch --sample <秒>         画面を描き直す・手元の状態を読む間隔（既定 1）
-    harness watch --panel <秒>          端末でないとき panel を出す間隔（既定 600。0 で出さない）
-    harness watch --log <行>            イベントログの行数（既定は端末の高さに合わせる。0 で隠す）
-    harness watch --quota-session       閉じた quota のウィンドウを開ける送信を、この回だけ両方の CLI で on にする
-    harness watch --quota-session-at HH:MM,HH:MM   その時刻にだけウィンドウを開ける（これだけで送信を頼んだことになる）
-    harness watch --access <行>         各 access の pane の行数（既定は端末の高さに合わせる。0 で隠す）
-    harness watch --interval <秒>       clone の群が git を確認する間隔（既定 60）
-    harness watch --start <script>      この npm script をサーバとして走らせる（繰り返せる。pull はしない）
-    harness watch --build <script>      --start のサーバを再起動する前に通す script
-    harness watch --dry-run             pull で何が起きるかを報告するだけで、merge も再起動もしない
-    harness watch --no-restart          pull の後に install・再起動・afterPull をしない
-    harness watch --verbose             リモートと揃っているときも、そう言う
+    harness watch [オプション]                  ターミナルでは画面を更新し続け、ターミナルでなければイベントを 1 行ずつ出力する。Ctrl-C で終了する
+    harness watch --once [オプション]           画面を 1 回出力して終了する
+    harness watch --once --json [オプション]    画面のデータを JSON で 1 回出力して終了する
 
-端末では Tab / Shift-Tab でカーソルを動かし、( ) で括った文字を押すとその操作を実行する。h でキーと操作の一覧が出る。
+読むもの:
+- エージェントのセッションと、マシンの資源。
+- quota、CLI のバージョン、status ページ、ssh-agent。
+- イベントの記録。
+- clone グループ: watch を起動した clone の git の状態と、dev サーバ。
 
---once は送信も更新も merge も起動せず、作業ツリーにも HOME にも書かない（pull が on の clone では fetch を打ち、remote-tracking の ref だけが更新される）。イベントは `[watch] log_dir`（既定 log/）の watch.jsonl に残り、
-次の起動で 12 時間以内の最大 200 件を戻す。節ごとの設定は `.config/agent-harness.toml` の `[watch]`。
+画面のキー:
+- Tab / Shift-Tab でカーソルを動かし、( ) の中の文字を押すと、その操作を実行する。h でキーと操作の一覧を表示する。
 
-quota のウィンドウを開ける送信（`claude -p --setting-sources user --model haiku hi`・`codex exec --skip-git-repo-check -m gpt-6-luna hi`）は、ウィンドウを開けるだけなので一番安いモデルを名指して送る。既定で off で、plan の message を 1 通使う。on にするのは
-`[watch]` の quota_session 系のキーで、その系のキーが 1 つでも書いてあれば、上の 2 つのフラグは無視する。
+--once:
+- メッセージの送信、CLI の更新、merge、サーバの起動をしない。
+- HOME には書かない。ワーキングツリーの中では、プロセスが終了した detached サーバの pid ファイルを削除することだけがある。
+- pull が有効な clone では fetch し、remote-tracking の ref だけを更新する。
 
-読む節は、セッション（とマシンの資源）・quota・CLI のバージョン・status ページ・ssh-agent と、clone の群（pull と dev サーバ）。
-各セッションの下の活動の棒は、会話の記録から組む（右端が「いま」。1 目盛りの長さは `[watch] session_tick_minutes`、分。既定 20）。--once と sessions は記録を読むだけで、何も書かない。
-quota の各ウィンドウの行の末尾には、直近の推移を 12 桁で出す（期間はウィンドウの名前の `5h`・`7d` が言う長さで、読めなければ 1 日。値が無い区間は `·`。幅が足りない行には出さない）。セッションの棒の過去の目盛りには、イベントの記録が見た待ちを重ねる。どちらもイベントの記録を読むだけで、`[watch] trend = false` で止まる。
-マシンの CPU・メモリ・負荷・ディスクの空きは SESSION の上の 1 行に、各セッションの CPU とメモリ（エージェントと、その下で動く全プロセスの合計。100% が 1 コア）は表の CPU と MEM の桁に出る。`/proc` を読み、`[watch] resources = false` で止まる。`/proc` の無い OS では出さない。--once は差を取るため 0.5 秒空けて 2 回読む。ディスクは watch を起動した clone のファイルシステム 1 つで、空きが全体の 10% 未満になると行が黄になり、watch が、動いているリポジトリの Organizer へ 1 回だけメッセージで知らせる（`[watch] disk = false` で知らせだけ止まる。何も消さない。--once は知らせない）。
-origin の取り込み（pull）は既定で off で、`[watch] pull = true` で on になる。
-on にしても、このマシンのエージェントのセッションが作業している clone では pull を断る。--once はその clone の fetch までで、「N commit が入る → …」と報告するだけで merge しない。
-居るセッションが全部 Organizer の clone では、`[watch] pull_allow_roles = ["organizer"]` と書くと pull を許す（役割が読めないセッションが居れば、書いても断る）。
-dev サーバ（`[[watch.servers]]` と --start）は、pull の値にもエージェントが clone で作業しているかにも依らず、probe・操作・起動時の起動の対象になる。
-pull の条件・branch・blocked（`pull_blocked`）・afterPull（`[[watch.after_pull]]`）・サーバの書き方は、ハーネスの docs/dashboard.md の「clone グループ」にある。
+pull とサーバ:
+- origin の pull は既定で無効で、`[watch] pull = true` で有効になる。pull の条件は、詳しい説明の「clone グループ」にある。
+- dev サーバは `[[watch.servers]]` か --start で指定する。pull の設定に関係なく扱う。
+
+quota のウィンドウを開ける送信:
+- 既定で無効。`[watch]` の quota_session 系のキーか、--quota-session と --quota-session-at で有効になる。
+- quota_session 系のキーが 1 つでも書かれていれば、2 つのフラグは無視する。
+
+オプション:
+    --sample <秒>          画面の更新と、このマシンの状態の読み取りの間隔（既定 1）
+    --panel <秒>           ターミナルでないときに画面の内容を出力する間隔（既定 600。0 で出力しない）
+    --log <行>             イベントログの行数（既定はターミナルの高さに合わせる。0 で隠す）
+    --access <行>          アクセスログの各ペインの行数（既定はターミナルの高さに合わせる。0 で隠す）
+    --interval <秒>        clone グループが git を確認する間隔（既定 60）
+    --start <script>       この npm script をサーバとして実行する（繰り返し指定できる。pull はしない）
+    --build <script>       --start のサーバを再起動する前に実行し、成功を確認する script
+    --dry-run              pull で起きることを表示するだけで、merge も再起動もしない
+    --no-restart           pull の後の install・再起動・afterPull をしない
+    --verbose              リモートと同じ状態のときも表示する
+    --quota-session        閉じた quota のウィンドウを開ける送信を、この実行に限り両方の CLI で有効にする
+    --quota-session-at HH:MM,HH:MM   指定した時刻にだけウィンドウを開ける（このフラグだけで送信が有効になる）
+    -h, --help             この説明を表示する
+
+設定は `.config/agent-harness.toml` の `[watch]`。
+
+終了コード:
+    0  終了した
+    2  引数か設定の誤り
+
+詳しくはハーネスのリポジトリの docs/dashboard.md#dashboardharness-watch を参照。
 ```
 
 ### sessions
 
 ```text
-sessions — 生きているエージェントのセッションの一覧を出す（--json で機械が読む形。読むだけ）
+sessions — 動いているエージェントのセッションの一覧を表示する（--json で機械が読む形。読むだけ）
 
-生きているエージェント（Claude・Codex）のセッションの一覧を出して終わる。
+このマシンで動いているエージェント（Claude・Codex）のセッションの一覧を表示して終了する。
 
     harness sessions            人が読む表
     harness sessions --json     機械が読む JSON（キー sessions に一覧を持つ object）
 
-Organizer が ListAgents の補いに読む用に、ペイン・cwd・会話の id・resume の行・状態・モデル・文脈のトークン・バージョンを並べる。
-pid の末尾の * は、このコマンドを打ったセッション自身。role は AGENT_ROLE（起動係が起動したペインだけが持つ）。
-JSON の identifier は、harness message の宛先に書ける正規の識別子（<claude か codex>-<会話の id>。会話の id を読めない行は null）。
-読むだけで、送信も更新もしない。見るのは ps・tmux list-panes・/proc・~/.claude・~/.codex だけで、Codex の行のバージョンだけは、動いている実行ファイル（/proc/<pid>/exe）に --version を打って読む（プロセスごとに 1 度）。
-/proc の無い OS（macOS）では、Codex の行と、記録の無い Claude の行と、role は出ない。
+表示するもの:
+- ペイン・cwd・会話の id・resume の行・状態・モデル・コンテキストのトークン・バージョン。
+- pid の末尾の * は、このコマンドを実行したセッション自身。
+- role は AGENT_ROLE の値。ハーネスが起動したペインだけが持つ。
+- JSON の identifier は、harness message の宛先に指定できる識別子（<claude か codex>-<会話の id>）。会話の id を読めない行は null。
+
+読むもの:
+- ps、tmux list-panes、/proc、~/.claude、~/.codex。
+- ss -x（Codex のターミナルと daemon の両方が動いているときだけ）。
+- Codex の行のバージョンは、動いている実行ファイル（/proc/<pid>/exe）を --version 付きで実行して読む（プロセスごとに 1 回）。
+
+送信も更新もしない。/proc が無い OS（macOS）では、Codex の行、記録の無い Claude の行、role は表示されない。
+
+Organizer は、ListAgents の補助として使う。
+
+オプション:
+    --json        JSON で出力する
+    -h, --help    この説明を表示する
+
+終了コード:
+    0  表示した
+    2  引数の誤り
+
+詳しくはハーネスのリポジトリの docs/dashboard.md#セッションの行 を参照。
 ```
 
 ## ハーネスの開発

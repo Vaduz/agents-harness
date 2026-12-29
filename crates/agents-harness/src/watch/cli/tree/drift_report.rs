@@ -20,7 +20,7 @@ pub fn drifted(drift: &Drift, prefixed: bool) -> Vec<Said> {
         .join(", ");
     let head = msg!(
         "watch.tree.drifted",
-        "pull の外で HEAD が進み、build に入っていない変更がある → {ids} を build し直して再起動する（{head}）",
+        "pull の外で HEAD が進み、ビルドに含まれない変更がある → {ids} をビルドし直して再起動する（{head}）",
         ids = ids,
         head = short(&drift.head)
     );
@@ -34,14 +34,14 @@ pub fn drifted(drift: &Drift, prefixed: bool) -> Vec<Said> {
         match &stale.paths {
             None => said.push(detail(msg!(
                 "watch.tree.drift_base_gone",
-                "{id}: build の元の commit {base} がリポジトリに無い",
+                "{id}: ビルドに使った commit {base} がリポジトリに無い",
                 id = stale.id,
                 base = short(&stale.base)
             ))),
             Some(paths) => {
                 said.push(detail(msg!(
                     "watch.tree.drift_since",
-                    "{id}: {base} 以後に {count} file が変わった",
+                    "{id}: {base} 以後に {count} ファイルが変わった",
                     id = stale.id,
                     base = short(&stale.base),
                     count = paths.len()
@@ -56,7 +56,7 @@ pub fn drifted(drift: &Drift, prefixed: bool) -> Vec<Said> {
                 if rest > 0 {
                     said.push(detail(msg!(
                         "watch.tree.more_files",
-                        "... あと {count} file",
+                        "... あと {count} ファイル",
                         count = rest
                     )));
                 }

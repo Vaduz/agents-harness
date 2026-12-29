@@ -69,7 +69,7 @@ fn session_verb(target: &WatchTarget, verb: &str, context: &ActionContext) -> bo
             Mark::Warn,
             msg!(
                 "sessions.action.vanished",
-                "{key}: 一覧にもう居ない（終わったか、pid が別のプロセスに渡った）",
+                "{key}: 一覧に無い（終了したか、pid が別のプロセスに割り当てられた）",
                 key = target.key
             ),
             None,
@@ -118,7 +118,11 @@ fn open_service_page(target: &WatchTarget, _verb: &str, context: &ActionContext)
 fn add_ssh_key(_target: &WatchTarget, _verb: &str, context: &ActionContext) -> bool {
     match tool_actions::ssh_add() {
         Ok(()) => {
-            (context.emit)(Mark::Step, msg!("watch.verb.key_added", "ssh-add: 鍵を足した"), None);
+            (context.emit)(
+                Mark::Step,
+                msg!("watch.verb.key_added", "ssh-add: キーを追加した"),
+                None,
+            );
             true
         }
         Err(detail) => {
@@ -126,7 +130,7 @@ fn add_ssh_key(_target: &WatchTarget, _verb: &str, context: &ActionContext) -> b
                 Mark::Warn,
                 msg!(
                     "watch.verb.key_not_added",
-                    "ssh-add は鍵を足さなかった: {detail}",
+                    "ssh-add はキーを追加しなかった: {detail}",
                     detail = detail
                 ),
                 None,

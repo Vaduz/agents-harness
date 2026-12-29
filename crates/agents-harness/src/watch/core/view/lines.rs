@@ -105,7 +105,7 @@ pub fn repo_lines(panel: &WatchPanel, canvas: Canvas) -> Vec<String> {
     };
     let pulled = match &panel.last_pull {
         None => paint.paint(
-            &msg!("watch.lines.nothing_pulled", "この watch ではまだ何も取り込んでいない"),
+            &msg!("watch.lines.nothing_pulled", "この watch ではまだ pull していない"),
             Tone::Dim,
         ),
         Some(pull) => paint.paint(

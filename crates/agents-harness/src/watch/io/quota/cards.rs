@@ -153,7 +153,7 @@ fn fetch_claude(
             *blocked_until_ms = now_ms + retry_after_ms;
             Err(msg!(
                 "watch.quota.error.rate_limited",
-                "oauth/usage が HTTP 429（待っている）"
+                "oauth/usage が HTTP 429（再試行まで待機中）"
             ))
         }
         ClaudeUsage::HttpError(status) => Err(msg!(
@@ -190,12 +190,13 @@ fn codex_card_of(answer: CodexRateLimits, now_ms: i64) -> QuotaCard {
         CodexRateLimits::NoRateLimits => {
             failed_codex(msg!("watch.quota.error.no_rate_limits", "応答に rateLimits が無い"))
         }
-        CodexRateLimits::TimedOut => {
-            failed_codex(msg!("watch.quota.error.codex_timeout", "codex app-server が時間切れ"))
-        }
+        CodexRateLimits::TimedOut => failed_codex(msg!(
+            "watch.quota.error.codex_timeout",
+            "codex app-server がタイムアウトした"
+        )),
         CodexRateLimits::Ended => failed_codex(msg!(
             "watch.quota.error.codex_ended",
-            "codex app-server が答える前に終わった"
+            "codex app-server が応答する前に終了した"
         )),
         CodexRateLimits::CannotStart(message) => failed_codex(msg!(
             "watch.quota.error.codex_start",
@@ -428,8 +429,8 @@ mod tests {
                 .is_some_and(|error| error.contains("no codex here"))
         );
         for (answer, says) in [
-            (CodexRateLimits::TimedOut, "時間切れ"),
-            (CodexRateLimits::Ended, "終わった"),
+            (CodexRateLimits::TimedOut, "タイムアウト"),
+            (CodexRateLimits::Ended, "終了した"),
             (CodexRateLimits::NoRateLimits, "rateLimits"),
         ] {
             assert!(

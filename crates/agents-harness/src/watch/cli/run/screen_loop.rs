@@ -98,7 +98,7 @@ impl Loop {
             .or_else(|| {
                 self.tree
                     .is_running()
-                    .then(|| msg!("watch.loop.tree_work", "clone の群の作業（pull・再起動）"))
+                    .then(|| msg!("watch.loop.tree_work", "clone グループの処理（pull・再起動）"))
             })
     }
 
@@ -118,7 +118,7 @@ impl Loop {
             Mark::Prompt,
             msg!(
                 "watch.loop.ssh_offer",
-                "ssh-agent に鍵が無い。今足す（Ctrl-C でやめる）:"
+                "ssh-agent にキーが無い。今追加する（Ctrl-C で中止）:"
             ),
             None,
             now_ms(),
@@ -133,7 +133,7 @@ impl Loop {
             self.quit.insisted = true;
             self.screen.ui.status = Some(msg!(
                 "watch.loop.busy_quit",
-                "実行中: {busy} - もう一度 Ctrl-C（または quit）で、動かしたまま抜ける",
+                "実行中: {busy} - もう一度 Ctrl-C（または quit）で、実行したまま終了する",
                 busy = busy
             ));
             return Next::Go;
