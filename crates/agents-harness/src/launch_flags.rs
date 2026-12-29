@@ -10,7 +10,7 @@
 //! When an Organizer restarts another pane with `--new` or `--closed`, the flags are built from `[launch]` without using the argv (the Organizer's
 //! decision, 2026-10-05; → docs/decisions/restart.md#organizer-が他のペインを再起動するときは打った側の設定の-launch-からフラグを組む). What is read is the config of the clone of the side that ran the command (the Organizer), a Worker does not write other clones, and the side that ran the command
 //! is limited to `AGENT_ROLE=organizer`, so the form above does not apply. A change to `[launch]` takes effect at each restart on task completion.
-//! A change to organizer_flags takes effect at the next start or when launched by hand, since an Organizer can only restart itself.
+//! A change to organizer_flags takes effect at the next `harness start`, when launched by hand, and at a restart that builds from `[launch]` (`--from-config`, or an argv with no flag to reuse).
 //!
 //! With `--from-config` (on `--resume` or `--new`; → docs/decisions/restart.md#restart-はフラグの誤ったペインを設定から組み直せる--from-config) the argv flags are discarded and the flags are built from `[launch]` in the same way, for the pane itself and for a pane an
 //! Organizer points at (`Basis::Requested`). A Worker may not use it on its own pane, since the config it would read is its own clone's.

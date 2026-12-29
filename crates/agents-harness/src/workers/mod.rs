@@ -58,6 +58,8 @@ pub fn description() -> String {
 - 1 つのウィンドウに置く Worker のペインは 4 つまでで、超える分は次のウィンドウに置く。
 - 起動の行は `[launch]` の worker_flags（`--agent codex` は codex_worker_flags）から作る。
 - add と open は、ペインを開く前に、`[launch]` の worker_copy_files のファイルを Worker の clone にコピーする。
+- add と open は、起動の後にペインの画面を最大 45 秒読み、信頼の画面で止まったかを出力する。
+- add と open は、clone の固定したバージョンが v2.39.0 より古ければ、ペインを開かない。
 - add・remove・set・open は、Organizer のペインから実行する。設定のファイルに commit していない変更があれば実行しない。
 
 サブコマンド:
