@@ -199,10 +199,6 @@ src/agents_harness/bin/bootstrap translations
 src/agents_harness/bin/bootstrap translations --check
 ```
 
-CLI のほかの入れ方（mise の設定に書く形・uv tool）と、バージョンの固定の形は
-[docs/package.md / バージョンの固定と導入](./package.md#バージョンの固定と導入)と
-[docs/package.md / CLI の下位コマンド](./package.md#cli-の下位コマンド)にある。
-
 # workflow の action の SHA を上げる
 
 ハーネスが届ける CI の workflow（`src/agents_harness/ci/harness-checks.yml` と、その訳 `src/agents_harness/locales/en/ci/harness-checks.yml`）は、
