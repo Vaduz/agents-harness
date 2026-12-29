@@ -542,22 +542,22 @@ en_hash = "7ae1c5af3284"
 file = "src/agents_harness/docs/layout.md"
 ja = "削除したファイルを参照するチェック"
 en = "checks-and-deleted-files"
-ja_hash = "8ac81eb03aac"
-en_hash = "097f47661839"
+ja_hash = "4b15ac84bf44"
+en_hash = "c211a56c96d9"
 
 [[section]]
 file = "src/agents_harness/docs/layout.md"
 ja = "サブコマンドの呼び方"
 en = "how-to-call-the-subcommands"
-ja_hash = "50d0386a55a3"
-en_hash = "142d7755b65f"
+ja_hash = "a3e09308ea8f"
+en_hash = "73700e2f96c0"
 
 [[section]]
 file = "src/agents_harness/docs/layout.md"
 ja = "コマンドが対象にするリポジトリ"
 en = "which-repository-a-command-acts-on"
-ja_hash = "52b8df686789"
-en_hash = "1d9ecb056990"
+ja_hash = "557e407396ba"
+en_hash = "ad324548d75a"
 
 [[section]]
 file = "src/agents_harness/docs/layout.md"

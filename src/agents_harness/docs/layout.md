@@ -84,96 +84,96 @@ skill は役割で 2 つに分かれる。
 
 # 削除したファイルを参照するチェック
 
-初回だけ写すものは派生リポジトリが消してよい。ところがハーネスの文書とコードはその中の
-パスを名指ししているので、消したリポジトリで自己検査が赤くなる。案内どおりに消した結果として
-検査が落ちるなら、落ちているのはユーザではなく検査のほう。この節の後半の、道具の置き場と同じ形で扱う。
+派生リポジトリは seed を削除してよく、言語のツールのディレクトリのように clone に置かないものもある。ハーネスの文書とコードは、その中の
+パスを参照している。案内どおりに削除した、または置かなかった結果でチェックが失敗するなら、誤っているのはユーザではなくチェックのほうである。
+`harness docs` と `harness doctor` は、無いものを次のように扱う。
 
-- 参照の実在検査（`harness docs`）は、消された分を指す参照を対象外にする。
-  対象外にした件数は要約行に出す。
-- 点検（`harness doctor`）は、消したこと自体を fail にしない。
-  「置いていない」と「置いてあるが中身が食い違う」を分けて、後者だけを落とす。
-- 点検は、ハーネスのリポジトリでも派生リポジトリでも、初回だけ写すものが無いことは落とさずに `missing` にする。
-- 派生リポジトリの clone には seed の台帳（ハーネスのリポジトリでは `src/agents_harness/harness-template.toml`）が無い。点検は、届けるファイルの一覧に無いものを
-  派生リポジトリの持ち物として扱い、無いことを落とさずに理由つきの `missing`（実装されていない）にする。直し方には、`harness template apply`
-  で当てること（記録上は当てたことがあり消したものは `--overwrite <単位>` で置き直す。agents-harness の ADR 0003）を出す
-  （設定の雛形は init が置く）。
+`harness docs`（参照の実在の確認）は、次のように扱う。
 
-「案内どおりに消した結果で検査が落ちるなら、落ちているのは検査のほう」という考え方は、届けるファイルを
-点検が見るときにも当てはめる。
+- clone に無い 4 種類のもの（下の一覧）を指す参照は、対象外にする。
+- 対象外にした件数は、要約行に出す。出さないと、チェックが働いているのか、参照が無いのかを区別できないためである。
+- 対象外にするかは、設定ではなく、clone にそのファイルがあるかで判断する。言語ガードの値で判断してはいけない。
+  - ハーネスのリポジトリはルートに `package.json` を置かない（→ agents-harness の docs/architecture.md の「ルートのディレクトリ」）ので、
+    言語ガードは無効になるが、ツールはすべてある。
+  - 設定で判断すると、あるツールを「無いもの」として扱い、チェッカーの名前を変えても文書のチェックが何も知らせなくなる。
+- ディレクトリが残っていて中のファイルの名前を変えたときは、失敗する。対象外になるのは、ディレクトリごと削除したときだけである。
 
-言語の道具の置き場は、派生リポジトリの clone には無いことがある。検査器は package の中に在って派生リポジトリの clone に
-置かず、Node の設定（lint と整形の設定・`tsconfig.json` など）はテンプレートの seed で、その言語を使わない
-派生リポジトリは置かない。置き場の一覧は agents-harness の crates/agents-harness/src/languages/node.rs の `PLACES` が
-正本で、文書には書き写さない。
+対象外にする 4 種類は、次のとおり。
 
-文書はその置き場を名指しして説明している。置き場が無い clone にも参照だけが残るので、実在を要求すると、
-その clone で参照の実在検査が赤くなる。置かないと決めた結果として検査が落ちるなら、落ちているのはユーザではなく
-検査のほう。
+- 言語のツールのディレクトリ。
+  - 一覧の定義は、agents-harness の crates/agents-harness/src/languages/node.rs の `PLACES` にある。文書には書き写さない。
+  - チェッカーは package の中にあり、派生リポジトリの clone には置かない。
+  - Node の設定（lint と整形の設定・`tsconfig.json` など）はテンプレートの seed で、その言語を使わない派生リポジトリは置かない。
+- ハーネスのリポジトリが持たない seed と、seed の一覧から外した seed。
+  - 前者の一覧の定義は、`src/agents_harness/harness-template.toml` の単位の `paths` にある（判定は agents-harness の
+    crates/agents-harness/src/delivery/tree.rs の `deleted_seed`）。
+  - 後者は、派生リポジトリの clone でも対象外になる。
+- この clone が取らない単位の seed（派生リポジトリだけ）。
+  - 別の単位の seed（`AGENTS.md` など）は、その単位だけが置くファイルを指すことがあり、単位を断った clone にはそのファイルが無い。
+  - 対象は、記録（`.config/agent-harness-template.toml`）で断った単位と、適用する条件に合わない単位（ルートに README がある・言語が無い）の
+    seed のうち、clone に無いもの（判定は agents-harness の crates/agents-harness/src/agents/template/withheld.rs の `places`）。
+  - clone が自分で置いたファイルと、取っている単位が置いて clone が削除したファイルは、対象外にせず、無ければ失敗する。
+  - 理由は agents-harness の docs/decisions/docs-checks.md の「取らない単位の seed を指す参照は文書の検査で実在を要求しない」にある。
+- ハーネスが以前の構成で持っていて、今は無いディレクトリ（派生リポジトリだけ。バージョンの固定ファイルがあり、ハーネスのリポジトリでない clone）。
+  - 派生リポジトリの ADR などが当時の構成として参照するので、実在を要求しない。
+  - 一覧の定義は、agents-harness の crates/agents-harness/src/delivery/retired.rs の `RETIRED_PLACES` にある（判定は
+    crates/agents-harness/src/delivery/tree.rs の `retired_places`）。
+  - ファイル名だけで書いた参照（`[docs] allow_suffix_match` の末尾一致）は、削除したディレクトリにあったファイル（`RETIRED_FILES`）の末尾に
+    一致するものだけを対象外にする。ディレクトリの接頭辞だけでは、ファイル名だけの参照がそのディレクトリを指すかを決められないためである。
+  - そこに無かった名前は、失敗する。
 
-- 参照の実在検査（`harness docs`）は、消された置き場を指す参照を
-  対象外にする。対象外にした件数は要約行に出す（黙って飛ばすと、効いているのか参照が
-  無いのかが読めない）。
-- 引き金は設定ではなく clone の事実にする。言語ガードの値で判定してはいけない。ハーネスのリポジトリは
-  ルートに `package.json` を置かない（→ agents-harness の docs/architecture.md の「ルートのディレクトリ」）ので
-  ガードは無効に倒れるが、道具は全部在る。設定で判定すると、在る道具を「無いもの」として
-  扱い、検査器を改名しても文書の検査が黙るようになる。
-- 置き場が残っているなら要求は変わらない。ディレクトリはそのままで中のファイルを改名した
-  場合は、いままでどおり落ちる。消えるのは置き場ごと消したときだけ。
-- 点検も同じ事実を見る。置き場が全部在れば今までどおり、全部無ければその項目を `skipped`、
-  一部だけ無ければ `defect` にする（消し残しと消し過ぎは、点検が見つけるべき壊れ方）。
-  `[node] enabled = true` と書いてあるのに置き場が無い、という食い違いも `defect` にする。
+`harness doctor` は、次のように扱う。
 
-参照の実在検査が「消された置き場」として扱うものは、この節の道具の置き場を含めて 4 つある。どれも上の
-3 つの約束（clone の事実で決める・件数を要約行に出す・置き場が残っていれば今までどおり要求する）に従う。
-
-- 言語の道具の置き場。一覧の正本は agents-harness の crates/agents-harness/src/languages/node.rs の `PLACES`。
-- ハーネスのリポジトリが持たない seed。一覧の正本は `src/agents_harness/harness-template.toml` の単位の `paths`（判定は
-  agents-harness の crates/agents-harness/src/delivery/tree.rs の `deleted_seed`）。
-- この clone が取らない単位の seed。別の単位の seed（AGENTS.md など）は、その単位だけが置くファイルを指すことがあり、単位を断った
-  clone にはそのファイルが無いので、実在を要求しない。効くのは派生リポジトリだけで、記録（`.config/agent-harness-template.toml`）で
-  断った単位と、当てる条件に合わない単位（ルートに README が在る・言語が無い）の seed のうち、clone に無いものを外す
-  （判定は agents-harness の crates/agents-harness/src/agents/template/withheld.rs の `places`）。clone が自分で置いたファイルと、
-  取っている単位が置いて clone が消したファイルは外さず、今までどおり落とす。決めた理由は agents-harness の
-  docs/decisions/docs-checks.md の「取らない単位の seed を指す参照は文書の検査で実在を要求しない」にある。
-- ハーネスが前の形で持っていて、今は無い置き場。派生リポジトリの ADR などが当時の形として名指すので、
-  実在を要求しない。一覧の正本は agents-harness の crates/agents-harness/src/delivery/retired.rs の `RETIRED_PLACES` で、
-  固定して持つ。効くのは派生リポジトリだけ（バージョンの固定ファイルが在り、ハーネスのリポジトリでない clone。
-  判定は同じく crates/agents-harness/src/delivery/tree.rs の `retired_places`）。
-  - ファイル名だけで書いた参照（`[docs] allow_suffix_match` の末尾一致）は、消えた置き場の中に在った
-    ファイル（`RETIRED_FILES`）の末尾に一致するものだけを外す。ディレクトリの接頭辞だけでは、ファイル名だけの
-    参照がその置き場を指すのかを決められない。そこに無かった名前は今までどおり落ちる。
+- seed を削除したこと自体は fail にしない。「置いていない」と「置いてあるが中身が食い違う」を分け、後者だけを fail にする。
+- ハーネスのリポジトリでも派生リポジトリでも、seed が無いことは `missing` にする。
+- 派生リポジトリの clone には seed の一覧（`src/agents_harness/harness-template.toml`）が無い。点検は、配布するファイルの一覧に無いものを
+  派生リポジトリのものとして扱い、無ければ理由を付けた `missing`（実装されていない）にする。
+- その直し方には、`harness template apply` で適用することを表示する。適用した記録があるのに削除したファイルは `--overwrite <単位>` で
+  置き直す（agents-harness の ADR 0003）。設定ファイルは `harness init` が置く。
+- 配布するファイルを点検するときも、案内どおりの操作の結果は失敗にしない、という同じ原則を使う。
+- 言語のツールのディレクトリは、次のように扱う。
+  - すべてあれば、通常どおり点検する。
+  - すべて無ければ、その項目は `skipped` にする。
+  - 一部だけ無ければ `defect` にする。削除し残しと削除しすぎは、点検が見つけるべき壊れ方である。
+  - `[node] enabled = true` と書いてあるのにディレクトリが無いときも `defect` にする。
 
 # サブコマンドの呼び方
 
-ハーネスの道具を外から起動するときは、agents-harness の下位コマンドだけを名指す。初回だけ
-写すもの（README・設定・skill・CI の workflow）、git の hook、`package.json` の断片、派生リポジトリの設定
-（`[git.pre_commit] steps`）がこれに当たる。内部の置き場（`src/agents_harness/` の下の構成）は package の後ろに
-隠す。呼び方は、起動する側の PATH で分かれる（agents-harness の docs/distribution.md の「サブコマンドの実行方法」）。
+ハーネスのツールを外から起動するときは、agents-harness のサブコマンドだけを指定する。
+
+- 対象は、seed（README・設定・skill・CI の workflow）・git のフック・`package.json` の断片・派生リポジトリの設定
+  （`[git.pre_commit] steps`）である。
+- 内部の構成（`src/agents_harness/` の下）は、package の中に隠す。
+- 呼び方は、起動する側の PATH で変わる（agents-harness の docs/distribution.md の「サブコマンドの実行方法」）。
 
 ```bash
-# 人とエージェントのセッション（mise の shims か mise activate の PATH。clone の中では固定したバージョンが起きる）
-harness <下位コマンド>
-# hook の配線・git の hook・npm の scripts・CI の工程（PATH に mise の shims が在るとは限らないので、bootstrap をパスで呼ぶ）
-.agents/harness/bin/bootstrap <下位コマンド>
+# 人とエージェントのセッション（mise の shims か mise activate の PATH。clone の中では固定したバージョンが起動する）
+harness <サブコマンド>
+# フックの設定・git のフック・npm の scripts・CI のステップ（PATH に mise の shims があるとは限らないので、bootstrap をパスで呼ぶ）
+.agents/harness/bin/bootstrap <サブコマンド>
 ```
 
-- 下位コマンドの一覧は `harness --help` が正本で、各コマンドの説明は `<下位コマンド> --help` が出す。文書には書き写さない。
-- agents-harness を通らない参照は、呼び出しではなく場所を指すものだけ（断片を写す元、bun の preload に書く
-  パスの例）。人が写す元・bun が直接読むパスなので、下位コマンドでは置き換えられない。
+- サブコマンドの一覧は `harness --help` が表示し、各コマンドの説明は `<サブコマンド> --help` が表示する。文書には書き写さない。
+- サブコマンドを指定しない参照は、呼び出しではなく場所を指すものだけである（断片をコピーする元、bun の preload に書くパスの例）。
+  人がコピーする元と bun が直接読むパスなので、サブコマンドに置き換えられない。
 
 # コマンドが対象にするリポジトリ
 
-ルートは agents-harness の crates/agents-harness/src/config/repo_root.rs の `find_root` の 1 か所で対象リポジトリの clone から
-決め、道具も hook も同じファイルの `root`（hook の台帳などは crates/agents-harness/src/hooks/util.rs の `repo_root`
-経由）を受け取る。決め方は次の 3 つで、上が優先する。
+対象のリポジトリのルートは、agents-harness の crates/agents-harness/src/config/repo_root.rs の `find_root` の 1 か所で、対象の clone から決める。
 
-- 起点（プロセスの cwd。hook が台帳などに使う `repo_root` では payload の cwd）が
-  `CLAUDE_PROJECT_DIR` の clone の中にあれば、そのディレクトリ。
-- それ以外は、起点から上へ `.git` を探して最初に見つかったディレクトリ。
-- 起点がどの git の clone にも属さなければ、`CLAUDE_PROJECT_DIR`（無ければ決まらず、cwd をそのまま使う）。
+- ツールもフックも、同じファイルの `root` を受け取る。フックの編集の記録などは、crates/agents-harness/src/hooks/util.rs の `repo_root` を経由する。
+- 起点はプロセスの cwd である。フックが編集の記録などに使う `repo_root` では、payload の cwd が起点になる。
 
-ルートを指す引数は道具ごとには足さない。別の clone を対象にするときは、その clone を cwd にして起動できれば足りる（init の
-`--target` は、ハーネスを当てる先の clone を渡すためのもので、これとは別）。
+決め方は次の 3 つで、上が優先する。
+
+- 起点が `CLAUDE_PROJECT_DIR` の clone の中にあれば、そのディレクトリ。
+- それ以外は、起点から上へ `.git` を探し、最初に見つかったディレクトリ。
+- 起点がどの git の clone にも属さなければ、`CLAUDE_PROJECT_DIR`。それも無ければルートは決まらず、cwd をそのまま使う。
+
+ルートを指定する引数は、ツールごとには追加しない。
+
+- 別の clone を対象にするときは、その clone を cwd にして起動する。
+- `init` の `--target` は、ハーネスを適用する先の clone を指定する引数で、これとは別である。
 
 # ホストが読むファイル
 
