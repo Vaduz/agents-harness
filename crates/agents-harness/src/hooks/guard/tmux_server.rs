@@ -73,7 +73,7 @@ pub fn check_tmux_kill(guard: &Guard, command: &str) -> Verdict {
             ),
             _ => msg!(
                 "guard.tmux.users",
-                "tmux の kill-server / kill-session がユーザの tmux のサーバの socket を指定しているので、禁止（`-L default`・空の値・`/tmp/tmux-<uid>/` の直下の path・変数 `$TMUX`）。\
+                "tmux の kill-server / kill-session が、ユーザの tmux のサーバの socket（`-L default`・空の値・`/tmp/tmux-<uid>/` の直下の path・変数 `$TMUX`）を指定しているので禁止。\
                  自分が起動した使い捨てのサーバの socket を `-S <socket>` で指定する。ユーザのサーバは、ユーザが自分で終了する。検出したコマンド: {command}",
                 command = command
             ),

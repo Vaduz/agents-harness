@@ -214,8 +214,8 @@ pub fn check_db_owner_claim(guard: &Guard, seg: &[String]) -> Verdict {
     }
     guard.deny(msg!(
         "guard.dev.db_owner_claim",
-        "{script} は禁止（実行すると、この clone が DB の持ち主になる）。持ち主を変えるかどうかは、ユーザが決める{doc}。\
-         {hint}検出した部分: {segment}",
+        "{script} は禁止（実行すると、この clone が DB の持ち主になる。{hint}{doc}）。持ち主を変えるかどうかは、ユーザが決める。\
+         検出した部分: {segment}",
         script = script,
         hint = guard.text("DB_OWNER_HINT"),
         doc = guard.doc("db"),

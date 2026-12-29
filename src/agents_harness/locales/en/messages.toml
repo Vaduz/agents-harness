@@ -75,8 +75,8 @@ source = "45f06a483908"
 text = "{script} without `--owner {owner}` is forbidden (its default target is the developer's server, and the server the developer is using stops{doc}). Add `--owner {owner}` when you start a server and when you stop it. Detected segment: {segment}"
 
 [guard.dev.db_owner_claim]
-source = "c4fa5c5e2059"
-text = "{script} is forbidden (it makes this clone the owner of the DB). The user decides whether to change the owner{doc}. {hint}Detected segment: {segment}"
+source = "93b8a4af695c"
+text = "{script} is forbidden (running it makes this clone the owner of the DB. {hint}{doc}). The user decides whether to change the owner. Detected segment: {segment}"
 
 [guard.dev.owner]
 source = "0602dd463d91"
@@ -139,8 +139,8 @@ source = "408fc9c64cef"
 text = " The place for it is {place}."
 
 [guard.memory.reason]
-source = "71237632217c"
-text = "Writing to the memory feature of an agent is forbidden (knowledge belongs in the repository). Memory is outside the repository and neither a hook nor pre-commit reads it, so other agents do not get it and their decisions diverge. Write what has to be kept in a file of the repository and commit it.{place}"
+source = "05ab5c269f42"
+text = "Writing to the memory feature of an agent is forbidden (knowledge belongs in the repository). Memory is outside the repository and exists only in one environment, so other agents do not get it and their decisions diverge. Neither a hook nor pre-commit reads it. Write what has to be kept in a file of the repository and commit it.{place}"
 
 [guard.not_an_object]
 source = "7b79c9bf7d6e"
@@ -203,7 +203,7 @@ source = "3f7e8271ddac"
 text = "Running tmux kill-server / kill-session without naming the socket is forbidden (with neither `-S` nor `-L`, `$TMUX` wins inside a pane and every session of the user's tmux server ends, also with `TMUX_TMPDIR` in front or through `env -i`). For a throwaway server that you started, check the target with `tmux -S <socket> list-sessions`, then run `tmux -S <socket> kill-server` (or use `-L <name>`). The user ends their own server themself. Detected command: {command}"
 
 [guard.tmux.users]
-source = "a672d6c3acae"
+source = "85a033d81d32"
 text = "This tmux kill-server / kill-session names the socket of the user's tmux server (`-L default`, an empty value, a path directly under `/tmp/tmux-<uid>/`, or the variable `$TMUX`), so it is forbidden. Name the socket of a throwaway server that you started with `-S <socket>`. The user ends their own server themself. Detected command: {command}"
 
 [guard.git.push_default]
