@@ -306,7 +306,7 @@ Worker と数えるペイン:
 - `AGENT_ROLE` が無く、`--role` も指定しないときは、止まる。手動で claude を起動するときは、`--check` が出す起動の行をそのまま実行すると、`harness start` と同じ形になる。
 - `--resume` は、会話の id（`CLAUDE_CODE_SESSION_ID`。Codex のペインは `CODEX_THREAD_ID`）が無いと止まる。
 - restart は、`TMUX_PANE` のペイン id が指すサーバとペインを確認する。次のときは理由を出して止まる（自分のペイン・`--pane`・`--worker`・`--closed` の全部で、`--check` でも）。
-  - `TMUX` のソケットで接続できるサーバが、このセッションを起動した tmux サーバ（`TMUX` の第 2 欄の pid）と違う。
+  - `TMUX` のソケットで接続できるサーバが、このセッションを起動した tmux サーバ（`TMUX` の 2 番目のフィールドの pid）と違う。
   - tmux が答えない（Codex の sandbox のように tmux に接続できない場合を含む）。
   - 見つけたエージェント（Claude も Codex も）が、`TMUX_PANE` のペインのシェルの下に居ないか、ペインを読めない。
 - `restart --status` と SessionStart の知らせも、サーバとペインの 2 つを確認する。SessionStart の知らせは、確認に通らなければ何も出さない。
