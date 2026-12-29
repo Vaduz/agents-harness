@@ -200,6 +200,7 @@ blobs = [
 
 [history.ja]
 ".agents/skills/doc-maintenance/SKILL.md" = [
+  "5f20efa17a817a952a240a97e0bfed9f046f293a",
   "be2830b2c419c0116aaf0af2c10af425d708fd1b",
   "dfb0128e691c15654629bf0a85abc08c3a239a23",
   "bf7ff839003c24d2eb18d8517f8a6c6844f4037d",
@@ -259,6 +260,7 @@ blobs = [
   "94c4870e2875112c5a6f964c0dbbc4cbe2d6c2a0",
 ]
 ".agents/skills/function-extraction/SKILL.md" = [
+  "9f9507d53288b5eb7948bd4624e33e6518b1666c",
   "cd16f9e68d7d6eeb777ee718a573fc4bb886802f",
   "e373bf8bd58658838d28fccc3d098c1df49c9d3e",
   "ad89f375e19049fe6e91644e5064c866964cc963",
@@ -740,6 +742,7 @@ blobs = [
 
 [history.en]
 ".agents/skills/doc-maintenance/SKILL.md" = [
+  "267f37f5130f5c75ce57736a5fdfcb829b18ded8",
   "055d5da35e5b70ac65401193116c9cc39c1b665e",
   "d1175aef37ef94246948434b451750b2fc442ac1",
   "e2e425b39798c1d6c0cde7d788b4fc3eb2c314dd",
@@ -761,6 +764,7 @@ blobs = [
   "c03789a6b89d91519c5b935718a77db46518e03d",
 ]
 ".agents/skills/function-extraction/SKILL.md" = [
+  "946364aab97c57dd0ca1b46abb7eeac4996b34be",
   "509009da2af99ce9ad29977ac37b08a4317b811a",
 ]
 ".config/agent-harness-cases.toml" = [

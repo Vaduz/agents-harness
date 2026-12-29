@@ -1,149 +1,140 @@
 ---
 name: doc-maintenance
-description: Rules for writing, fixing, and creating documents (.md). Defines the markup that may be used (no tables, ASCII art, or emphasis), how to point to sections with anchors and the slug rule, where to draw the line so that contents are not duplicated, not writing in prose the items that a machine checks, and how to fix rot. Also read it when a document check fails.
+description: Read when writing, fixing, or creating a document (.md), when renaming a document or a heading, when a document check fails, when running the periodic review, and when adding an ADR.
 ---
 
 # Maintaining documents
 
-The readers are agents. Markup for appearance only consumes tokens, so do not use it.
-These rules are a generalization of the skill of the same name in the exporting repository, with the names of
-that repository's own check commands and its ADR numbers removed.
+The readers are agents. This skill gives the procedure for each occasion of working with documents. The detailed rules
+and the reasons for them are in
+[Writing documents](../../harness/docs/documentation.md#writing-documents).
 
 # Markup that may be used
 
-Six kinds: headings (`#` / `##` / `###`), lists, numbered lists, inline code, code blocks, and links.
+Six kinds of markup may be used: headings (`#` / `##` / `###`), lists, numbered lists, inline code, code blocks, and
+links.
 
-- Do not use tables. Make each row one item of a list, and line up the columns in the form "heading — value.
-  value.".
-  (In this template itself, the only place where a table remains is the document that describes the harness; it is a document
-  for humans, so it is excluded from the check with `[docs.markup_exempt]`.)
+- Do not use tables. Write each row of a table as one list item in the form `heading — value. value.`.
 - Do not use ASCII art for directory trees or pipelines. Express hierarchy with nested lists.
 - Do not use emphasis (bold, italics), strikethrough, block quotes, horizontal rules, images, raw HTML, or emoji.
   Express what you want to emphasize with headings or the hierarchy of lists.
-- Make every section a top-level heading (`#`). Do not make only the first title `#` and line up the rest with `##`
-  (use `##` / `###` only inside a `#` section). Do not skip levels, and go down to `###` at most. Start list lines
-  with `-`.
-- Arrows (`→`) may be used (they are punctuation, not markup).
-- When a symbol itself is the content (a glyph shown in a UI, the output of a log), put it in inline code.
-  The check does not look inside code, so this is the only way out.
+- Make every section a `#` heading. Use `##` and `###` only inside a `#` section, and do not skip levels.
+- Start list lines with `-`.
+- Arrows (`→`) may be used.
+- When a symbol itself is the content, such as a glyph shown in a UI or the output of a log, put it in inline code.
+- Add a symbol that is part of the content of prose, such as a unit symbol, to `[docs] markup_allow_symbols`.
+- The limits of this section do not apply to the documents for people that are listed in `[docs.markup_exempt]` and
+  `[docs.markup_exempt_dirs]` (→
+  [Writing documents / Allowed markup](../../harness/docs/documentation.md#allowed-markup)).
 
-# Conventions when writing
+# When writing or fixing a document
 
-- Do not duplicate contents. When pointing to a section of another file, write an anchor link instead of the name
-  of the section in prose
-  (not `.agents/harness/docs/agent-rules.md "principles"` but
-  `[.agents/harness/docs/agent-rules.md / Agent operating principles](../../harness/docs/agent-rules.md#agent-operating-principles)`).
-  If you have the document check in place, the existence of the anchor is also checked, so renaming a heading
-  does not leave broken references behind.
-- The slug follows the same rule as GitHub: "lowercase → drop everything other than letters / digits / `-` / `_`
-  → spaces to `-`".
-- Do not write descriptions of directories in AGENTS.md. Put them in the README.md of that directory, and point
-  to it only.
-- Remove "not yet", "not implemented", and "planned for the future" once it is implemented.
-  In the change that implements a feature, search the documents for "not implemented" and remove it.
-- For countable claims ("N tables", "N specs"), either do not write the number, or write the way to count it
-  (grep / ls) or its source of truth alongside it.
-- Do not copy setting values, thresholds, or lists. Point to the file that is their source of truth (the moment
-  you copy one, you end up fixing two places).
-
-# Do not write in prose the items that a machine checks
-
-The decision code of the check is the source of truth, and the message when it fails tells you how to redo the
-work. If you copy the procedure, you end up fixing two places, the check and the document. The line is drawn at
-"can it be fixed with only the message shown when the check fails".
-
-- Do not write — lists of places to register, spellings of anchors, places of markup violations.
-  In each case, the failure message names the target and how to fix it.
-- Keep — the range of choices and the reasons for it (that the markup that may be used is these 6, why tables and
-  emphasis are not used, that contents are not duplicated). The check only says "a table was used", so the range
-  and the reasons cannot be read from it.
-- Write the description of the check itself (what it looks at and how, and how to add exclusions) in this skill.
-  AGENTS.md only names it in the place of its trigger condition.
-
-# The document check
+1. Before writing, read the rules on words and style (→
+   [Terms and writing style / Writing style](../../harness/docs/terms.md#writing-style)).
+2. Do not duplicate content. Write one thing in one place, and link to it from elsewhere.
+3. To point to another section, write a link with the heading, not the name of the section in prose (→
+   [Writing documents / Write links with the file and the heading](../../harness/docs/documentation.md#write-links-with-the-file-and-the-heading)).
+4. Do not copy setting values, thresholds, or lists. Refer to the file that defines them (→
+   [Writing documents / Do not copy setting values and lists into documents](../../harness/docs/documentation.md#do-not-copy-setting-values-and-lists-into-documents)).
+5. Do not write what can be fixed with only the failure message of a check. Do write the range of choices and the
+   reason for it.
+6. Do not write descriptions of directories in `AGENTS.md`. Write one in the `README.md` of that directory, and only
+   point to it from `AGENTS.md`.
+7. For a countable claim such as "N tables", either do not write the number, or write how to count it (`grep`, `ls`)
+   or where it is defined.
+8. Search for and remove "not yet", "not implemented", and "planned for the future" in the change that implements the
+   feature.
+9. Fix an existing document that contradicts what you wrote in the same change (→
+   [Writing documents / Fix existing documents that contradict newly written text in the same change](../../harness/docs/documentation.md#fix-existing-documents-that-contradict-newly-written-text-in-the-same-change)).
+10. Before writing any of the following, read its rule. Each of these has its own way of writing.
+    - The behavior of an external tool (→
+      [Writing documents / State the measurement conditions of external tools](../../harness/docs/documentation.md#state-the-measurement-conditions-of-external-tools))
+    - An Issue number (→
+      [Writing documents / Do not write Issue numbers; point to the decision record](../../harness/docs/documentation.md#do-not-write-issue-numbers-point-to-the-decision-record))
+    - A file path (→
+      [Writing documents / Path references must match exactly](../../harness/docs/documentation.md#path-references-must-match-exactly))
+    - An ADR of another repository (→
+      [Writing documents / Write external ADRs with the repository name](../../harness/docs/documentation.md#write-external-adrs-with-the-repository-name))
+11. When you have finished writing, run the following commands.
 
 ```bash
 harness docs
+harness markup
+harness terms
+harness claims
 ```
 
-The source of truth for what it looks at is the description at the top of the checker, shown by `docs --help` of
-the entry point (→
-[Writing documents / AGENTS.md holds only a table of contents](../../harness/docs/documentation.md#agentsmd-holds-only-a-table-of-contents)).
-Roughly, it looks at the following.
+Add the commands to be run before a commit to `[git.pre_commit] steps` (→
+[doctor and checks / Git hooks and steps](../../harness/docs/checks.md#git-hooks-and-steps)).
 
-- File paths inside backquotes exist (mentions that are not links).
-  For paths that need not exist, write the path and the reason in `[docs.path_placeholders]`.
-- The target file of a link exists (resolved relative to the directory of the referring file).
-- The heading after `#` exists. If it is missing, close candidates are shown, so you do not need to build the
-  correct slug by hand (slugs of non-ASCII headings are hard to build by eye).
-- Links to `.md` files have a `#`. Pointing to a whole file makes "where it is written" vague.
-  External URLs, `mailto:`, and targets other than `.md` are out of scope (sources and settings have no headings).
-- References to documents from comments in code are also checked against the existence of the document and the
-  heading. Write them as `<document>#<heading>` (relative to the repository root).
-- Tokens that look like `.md` files exist. When citing an external document as a source, write it in
-  `[docs.path_placeholders]` with a reason.
-- External ADRs are written as `<repository name>'s ADR NNNN` (`[docs] require_adr_qualifier`).
-- If the label of a link has the form `<name of the target> / <heading>`, the name identifies the target and the heading
-  is the same as the heading the anchor points to.
-- A Rust source named in the form "`<name>` of `<file>`" defines that name.
-- The table of contents (`AGENTS.md`) does not miss the headings directly under `[docs] roots` (the default `roots` is `docs`).
+# When adding or renaming a document
 
-The markup check is done by another tool (`markup` of the entry point).
+## When adding a document or a heading
 
-The targets are all tracked `.md` files. To exclude one, write the path and the reason in `[docs.exempt]` of
-`.config/agent-harness.toml` (it is shaped so that you cannot add one without writing a reason). To exclude a
-whole location, write the prefix ending with `/` and the reason in `[docs.exempt_dirs]`.
-If you made it a form where you keep a list and add to it, files you forget to add would silently drop out of the
-check without failing.
+1. `git add` a new document first. Without `git add`, the following happens.
+   - A Markdown link to an untracked file passes the check, so a forgotten `git add` goes unnoticed.
+   - An untracked file named in backticks is treated as missing.
+   - Links, paths, and markup inside an untracked document are not checked by a check without arguments.
+2. When the document is directly under `[docs] roots`, add a line to the table of contents (`[docs] index`) for each
+   heading down to the depth of `[docs] index_heading_depth` (→
+   [Writing documents / AGENTS.md holds only a table of contents](../../harness/docs/documentation.md#agentsmd-holds-only-a-table-of-contents)).
 
-To run it before a commit, add it to `[git.pre_commit] steps`.
+## When renaming a document or a heading
 
-The non-blocking hook (Stop) can return one line to a session that edited `.md` files. Write what to return in
-`[advisory] doc_hint` (nothing is returned if it is empty).
+1. Do not rename a heading of a decision record (→
+   [Writing documents / Do not write Issue numbers; point to the decision record](../../harness/docs/documentation.md#do-not-write-issue-numbers-point-to-the-decision-record)).
+2. Fix the paths and headings of links, the labels of links, and the references in code comments.
+3. Run `harness docs` without arguments. References in comments, the coverage of the table of contents, and ADRs are
+   checked only without arguments.
+
+# When a document check fails
+
+The `-h` of each command says what it looks at. The failure message shows what to fix.
+
+1. Fix what was written before loosening a setting.
+2. When you exclude something, write the reason.
+3. End a key that excludes a directory with `/`.
+4. `[docs.exempt]` and `[docs.claims_exempt]` differ in what they exclude. Check this before adding to one (→
+   [Writing documents / The document checks](../../harness/docs/documentation.md#the-document-checks),
+   [Writing documents / Only identifiers block a commit in the periodic review](../../harness/docs/documentation.md#only-identifiers-block-a-commit-in-the-periodic-review)).
 
 # Periodic review (only identifiers block a commit)
 
+Run it periodically, or after rewriting documents in bulk.
+
 ```bash
-harness claims           check the tracked .md files
-harness claims --no-gate only print the list, and do not fail
+harness claims
+harness drift
 ```
 
-The 2 outputs differ in nature, so only the identifier side blocks a commit. If even one identifier that is not
-in the declarations with reasons (`[docs.identifier_placeholders]`) appears, it ends with exit 1. The countable
-claims side does not block (→
-[Writing documents / Only identifiers block a commit in the periodic review](../../harness/docs/documentation.md#only-identifiers-block-a-commit-in-the-periodic-review)).
+1. Handle each identifier that `harness claims` reports as absent from the sources.
+   - Fix the document for a name left over from a rename or a removal.
+   - For a name that may stay (a name of another product, an OS constant, a function name used as an example), declare
+     it with a reason in `[docs.identifier_placeholders]`. Without a declaration, `harness claims` ends with exit
+     code 1.
+2. Count the written number of each countable claim yourself, and fix the document if it does not match.
+3. Reread the sections in the order of the output of `harness drift`.
 
-Blocking is the default, and opting out is explicit (`--no-gate`). If it blocked only when a flag was added,
-forgetting to write the flag would silently disable it. `--json` has machine readers, so findings leave the exit code at 0, and it
-writes to stderr that it is not blocking. A named file that cannot be read ends it with 1.
-
-Run it periodically, or after rewriting documents in bulk. To also run it before a commit, add it to
-`[git.pre_commit] steps` (`check --harness` of the entry point, which runs the checks of the harness itself,
-already includes it).
-
-There are 2 outputs.
-
-- Identifiers that do not exist in the sources — candidates to fix. If it is an API name of your own repository,
-  it is a leftover of a rename or removal, so fix the document. If it is a name of another product, an OS constant,
-  or a function name used as an example, you may ignore it (it keeps appearing every time).
-- Countable claims — an entry point for counting again. They are not checked by a machine (the source of N differs
-  for each claim). Count the written number yourself, and fix the document if it does not match. The words of the
-  units it picks up are `[docs] count_units`, and if it is empty, this section is not shown.
-
-To exclude only this tool, write the path and the reason in `[docs.claims_exempt]` (directories in
-`[docs.claims_exempt_dirs]`). This is for things like decision records, where it is normal that the identifiers of
-the time remain but the link targets should still exist. Excluding with `[docs.exempt]` also removes them from the
-existence check of references.
+How to read the output and the exit codes are in
+[Writing documents / Only identifiers block a commit in the periodic review](../../harness/docs/documentation.md#only-identifiers-block-a-commit-in-the-periodic-review).
 
 # ADR
 
-When you record a decision, add it to `docs/adr/`. Do not decide the number by looking at the directory (another
-session running at the same time may take the same number).
+Choose where to record a decision as follows.
+
+- In a repository that has decision records besides the ADRs, write a decision of the size of one Issue in those
+  records, and write a large decision as an ADR.
+- In a repository that has only `docs/adr/`, write the decision as an ADR.
+
+Do not decide an ADR number by looking at the directory. Another session running at the same time may take the same
+number.
+
+1. Run `git fetch`.
+2. Reserve a number with the following command.
 
 ```bash
 harness adr-next <kebab-case-slug>
 ```
 
-If you do not use a reserved number, return it with `--release <number>`. You may also leave it unused without
-returning it (the numbers only follow the order of assignment and carry no meaning). How to write it is in
-[docs/adr/README.md](../../../docs/adr/README.md#adr--why-we-did-it).
+If you do not use a reserved number, return it with `--release <number>`, or leave the number unused. The form and the
+list are in [ADR — why we did it](../../../docs/adr/README.md#adr--why-we-did-it).

@@ -164,8 +164,8 @@ en_hash = "4396579b7ea0"
 file = "src/agents_harness/docs/documentation.md"
 ja = "文書の中で例を書くとき"
 en = "when-writing-examples-in-documents"
-ja_hash = "979523f6f249"
-en_hash = "63a4e0445c16"
+ja_hash = "b576faec54d9"
+en_hash = "817fceaa45e1"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
@@ -1228,50 +1228,64 @@ en_hash = "a43459c4bfb9"
 file = "src/agents_harness/template/.agents/skills/doc-maintenance/SKILL.md.seed"
 ja = "ドキュメントの手入れ"
 en = "maintaining-documents"
-ja_hash = "b29b1508e94d"
-en_hash = "c4716d4716de"
+ja_hash = "dc454cbca99c"
+en_hash = "fc5756184b78"
 
 [[section]]
 file = "src/agents_harness/template/.agents/skills/doc-maintenance/SKILL.md.seed"
 ja = "使ってよい記法"
 en = "markup-that-may-be-used"
-ja_hash = "41ae89c5588e"
-en_hash = "9fd028938255"
+ja_hash = "dfcdfb66c044"
+en_hash = "54f3cea33b80"
 
 [[section]]
 file = "src/agents_harness/template/.agents/skills/doc-maintenance/SKILL.md.seed"
-ja = "書くときの約束"
-en = "conventions-when-writing"
-ja_hash = "309058108907"
-en_hash = "4a65b619fe22"
+ja = "文書を書くとき直すとき"
+en = "when-writing-or-fixing-a-document"
+ja_hash = "b82301a36daa"
+en_hash = "cdf422b47ddf"
 
 [[section]]
 file = "src/agents_harness/template/.agents/skills/doc-maintenance/SKILL.md.seed"
-ja = "機械で検査している項目は散文に書かない"
-en = "do-not-write-in-prose-the-items-that-a-machine-checks"
-ja_hash = "a4e17ae29852"
-en_hash = "c33dc2680b58"
+ja = "文書を追加改名するとき"
+en = "when-adding-or-renaming-a-document"
+ja_hash = "a36d3f7adb80"
+en_hash = "c133180b0061"
 
 [[section]]
 file = "src/agents_harness/template/.agents/skills/doc-maintenance/SKILL.md.seed"
-ja = "文書の検査"
-en = "the-document-check"
-ja_hash = "0647ca984d83"
-en_hash = "e9d0a3f2cf5a"
+ja = "文書や見出しを追加するとき"
+en = "when-adding-a-document-or-a-heading"
+ja_hash = "6cc988ee3c35"
+en_hash = "5af9c508200b"
+
+[[section]]
+file = "src/agents_harness/template/.agents/skills/doc-maintenance/SKILL.md.seed"
+ja = "文書や見出しを改名するとき"
+en = "when-renaming-a-document-or-a-heading"
+ja_hash = "0589f3ad2531"
+en_hash = "d0acec25e0a2"
+
+[[section]]
+file = "src/agents_harness/template/.agents/skills/doc-maintenance/SKILL.md.seed"
+ja = "文書のチェックが失敗したとき"
+en = "when-a-document-check-fails"
+ja_hash = "410ae3c4e3bf"
+en_hash = "6fa467aab8c3"
 
 [[section]]
 file = "src/agents_harness/template/.agents/skills/doc-maintenance/SKILL.md.seed"
 ja = "定期精査commit-を止めるのは識別子だけ"
 en = "periodic-review-only-identifiers-block-a-commit"
-ja_hash = "f9213aff2344"
-en_hash = "063d78e41a26"
+ja_hash = "293c29e8db65"
+en_hash = "c32f1682da28"
 
 [[section]]
 file = "src/agents_harness/template/.agents/skills/doc-maintenance/SKILL.md.seed"
 ja = "adr"
 en = "adr"
-ja_hash = "e75a8e58e0ab"
-en_hash = "02fc301e2e26"
+ja_hash = "184b0716ceb7"
+en_hash = "a6884a8efc43"
 
 [[section]]
 file = "src/agents_harness/template/.agents/skills/fix-issue/SKILL.md.seed"
@@ -1676,36 +1690,36 @@ en_hash = "85c7ef43d79b"
 file = "src/agents_harness/template/.agents/skills/function-extraction/SKILL.md.seed"
 ja = "関数切り出し規約"
 en = "function-extraction-conventions"
-ja_hash = "042e28d49b72"
-en_hash = "e6dece0ad10a"
+ja_hash = "f5e8248fdf0a"
+en_hash = "947cfbbfb2c8"
 
 [[section]]
 file = "src/agents_harness/template/.agents/skills/function-extraction/SKILL.md.seed"
 ja = "切り出し方"
 en = "how-to-extract"
-ja_hash = "e1d40da77748"
-en_hash = "5a5e5df43e2e"
+ja_hash = "bb737e8b6e37"
+en_hash = "50dde72f8e43"
 
 [[section]]
 file = "src/agents_harness/template/.agents/skills/function-extraction/SKILL.md.seed"
 ja = "jsx-を子コンポーネントへ出すとき"
 en = "when-moving-jsx-into-a-child-component"
-ja_hash = "124f00b418e8"
-en_hash = "a65291f42c52"
+ja_hash = "d1275ca3d0e9"
+en_hash = "843c90d34143"
 
 [[section]]
 file = "src/agents_harness/template/.agents/skills/function-extraction/SKILL.md.seed"
-ja = "やらないこと"
-en = "what-not-to-do"
-ja_hash = "01e03437f28c"
-en_hash = "fd7028ccf58a"
+ja = "分割の範囲"
+en = "scope-of-a-split"
+ja_hash = "a48ff76d918f"
+en_hash = "1b8e4efc411f"
 
 [[section]]
 file = "src/agents_harness/template/.agents/skills/function-extraction/SKILL.md.seed"
 ja = "切り出したあと"
 en = "after-extracting"
-ja_hash = "eb34f9c12a0e"
-en_hash = "cf822b7b0e9b"
+ja_hash = "870e213c31a8"
+en_hash = "39a1155bdafd"
 
 [[section]]
 file = "src/agents_harness/template/.gitignore.seed"
