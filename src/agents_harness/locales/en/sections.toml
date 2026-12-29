@@ -710,8 +710,8 @@ en_hash = "b11739743453"
 file = "src/agents_harness/docs/agent-rules.md"
 ja = "commit-するパスを指定する"
 en = "name-the-paths-you-commit"
-ja_hash = "9b2fe221cf38"
-en_hash = "02cfb206bd4b"
+ja_hash = "0a381fbfba41"
+en_hash = "04a370f9f539"
 
 [[section]]
 file = "src/agents_harness/docs/agent-rules.md"
