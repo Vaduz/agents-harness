@@ -276,6 +276,9 @@ commit 前に回す検査の runner と、ハーネス自身の検査（`check -
 - 補足: C12 の案内を名前だけの `harness` でなくその clone の bootstrap のパス（`githooks::entry`）で組むのは、ハーネスのリポジトリ
   では名前だけの `harness` がこの clone の build ではなくユーザの端末に入れたバージョンを起動するため。`permissions.allow` には
   `src/agents_harness/bin/bootstrap install` の規則が既にあり、足していない。bootstrap の文面が変わるので、バージョンはマイナーにする。
+- 直し方の形: bootstrap の開発用の分岐の直し方（build が失敗したときと、起動できないときの CLI・guard の deny・ほかの hook の文面）を、
+  clone のルートからの絶対パスの `install` にした。guard が通す形には、ルート相対・`./` 付き・絶対パスの 3 形を足し、
+  `mise exec -- cargo build` と `cargo build` は残した。C12 の案内は、同じ関数の Skip の枝の `steps_for` にそろえる。
 - 判定表: crates/agents-harness/tests/bootstrap.rs が、実行ファイルの無いハーネスのリポジトリの形の clone で、`install` が build して
   から core.hooksPath を向ける例と、`.git/hooks` にほかの hook が在る clone で向けない例の対と、止まったときに guard が導入のコマンドの
   3 形と cargo build の 2 形を通し、後ろに別のコマンドを続けた形は止める組を持つ。C12 の案内の値は

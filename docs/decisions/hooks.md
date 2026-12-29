@@ -69,7 +69,7 @@ guard の記録（guard.md）が持つ。
     いれば何もしない。commit の前には取りに行かない。導入を起動する hook を session-start でなく session-start-tools にしたのは
     Organizer の判断。
 - 理由と却下した案: guard を起動できないときに通す Bash を、語が完全に一致する単独の導入のコマンドと、唯一の抜け道の 2 つに
-  限る形は、この決定の前のユーザの決定（2026-09-26）で決まっており、この決定でも変えていない。この決定で比べたほかの案は、導入の手段に関するもので、
+  限る形は、設計（[docs/distribution.md / フックの設定](../distribution.md#フックの設定)）で決まっており、この決定でも変えていない。この決定で比べたほかの案は、導入の手段に関するもので、
   今は当たらない。
 - 止めることの決定（ユーザの判断、2026-09-26）: guard を起動できないとき（mise が無い・固定したバージョンを入れられない）は
   止める。理由は、方針「設定を消せば規則が緩む形にしない」と同じ側に倒すこと。起動できないときに通す形にすると、固定した
@@ -109,8 +109,7 @@ guard の記録（guard.md）が持つ。
   symlink が 1 本減るが、Codex の配線の置き場を変えることになり、直す範囲が広い。今のまま sandbox の種類を文書で縛る案は、Codex の
   既定の sandbox で guard も道具も走らないので採らない。macOS の Seatbelt の sandbox で同じ扱いになるかは測っていない。
 - 測り方の追加: 「cannot enforce sandbox read-only path」の出どころは Codex の linux-sandbox/src/bwrap.rs。hook の配線として何を
-  読むかは app-server の hooks/list で確認した。`.codex` を symlink にする前の形は、ユーザの Codex の設定の既定が
-  workspace-write のとき、道具のコマンドが 1 つも走らなかった。
+  読むかは app-server の hooks/list で確認した。
 - 出どころ: 2026-09-27。Worker と Organizer の実測。決めたのは Organizer（Worker の案 A を了承した）。
 
 # core.hooksPath は導入後の session-start-tools が書く

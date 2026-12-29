@@ -171,7 +171,6 @@ sync の動作とバージョンの固定は sync、seed の当て方は templat
   リポジトリに書き換えると、`install` と `sync --to` が理由を出して終了コード 1 で拒んだ。
 - 追記: 読むだけの点検と検査（doctor・docs・markup・claims・drift・lint・ts-syntax）を載せるのは Organizer の判断（2026-09-28）。
   Worker の足し引きの workers は、`list` を含め下位コマンド全体で 1 つの規則にする（ユーザの決定、2026-10-31）。
-  一覧の後からの追加を含め、今の一覧の正本は `src/agents_harness/wiring/claude-settings.json` である。
 - 出どころ: 2026-09-28。ユーザの決定。載せる下位コマンドの一覧と取得元の制限は、Organizer の承認とユーザの決定を経た。
 
 # 届ける bootstrap の名前は CLI と分けて bootstrap にする

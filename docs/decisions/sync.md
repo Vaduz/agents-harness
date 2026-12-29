@@ -348,6 +348,9 @@ tag と Release と資産は release に置く。固定と導入の今の形の�
   install の 2 つになり、同時に書くと `.git/config.lock` で片方が失敗しうる（失敗した側は黙り、どちらか一方が向ける）。
 - 適用: v1.2.0 から（Organizer の判断、2026-10-04）。判定表は crates/agents-harness/tests/bootstrap.rs で、mise も curl も無い
   PATH で `install` が 1 で止まり、mise を足した後の `install` で core.hooksPath が向く対を持つ。
+- 後の決定が変えた点: ハーネスのリポジトリの `install` も core.hooksPath を向ける形に改めた（→
+  [ハーネスのリポジトリでは bootstrap install が build してから hooksPath を向ける](./checks.md#ハーネスのリポジトリでは-bootstrap-install-が-build-してから-hookspath-を向ける)）。
+- 起動できない原因には、mise も curl も無いことのほかに、ネットワークが無いことと資格情報が無いことがある。
 - 実測の条件（mise 2026.8.10・git 2.43.0・Linux（WSL2）、2026-10-04）: overlay の中で、輸出元のリポジトリの 561adee（固定 v1.1.0）の
   新しい clone を作り、固定したバージョンの置き場を overlay の中で消した。前半は HOME を空にし、PATH を mise も curl も無い道具だけの
   置き場にした。`session-start-tools` は 1 行出して 0、guard は `git status` を deny にして導入のコマンドを通し、`install` は理由と
