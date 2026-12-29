@@ -26,7 +26,7 @@
 
 - 派生リポジトリが受け取るのはハーネスのファイルだけで、派生リポジトリの設定は上書きしない。
 - 配布するファイルとマージするキーの一覧の定義は、ハーネスに同梱した `src/agents_harness/harness-delivery.toml` にある。ここには
-  書き写さない（→ [設定値と一覧は文書に書き写さない](./documentation.md#設定値と一覧は文書に書き写さない)）。
+  コピーしない（→ [設定値と一覧は文書に書き写さない](./documentation.md#設定値と一覧は文書に書き写さない)）。
 
 分け方は 3 通りある。
 
@@ -101,7 +101,7 @@ skill は役割で 2 つに分かれる。
 対象外にする 4 種類は、次のとおり。
 
 - 言語のツールのディレクトリ。
-  - 一覧の定義は、agents-harness の crates/agents-harness/src/languages/node.rs の `PLACES` にある。文書には書き写さない。
+  - 一覧の定義は、agents-harness の crates/agents-harness/src/languages/node.rs の `PLACES` にある。文書にはコピーしない。
   - チェッカーは package の中にあり、派生リポジトリの clone には置かない。
   - Node の設定（lint と整形の設定・`tsconfig.json` など）はテンプレートの seed で、その言語を使わない派生リポジトリは置かない。
 - ハーネスのリポジトリが持たない seed と、seed の一覧から外した seed。
@@ -153,7 +153,7 @@ harness <サブコマンド>
 .agents/harness/bin/bootstrap <サブコマンド>
 ```
 
-- サブコマンドの一覧は `harness --help` が表示し、各コマンドの説明は `<サブコマンド> --help` が表示する。文書には書き写さない。
+- サブコマンドの一覧は `harness --help` が表示し、各コマンドの説明は `<サブコマンド> --help` が表示する。文書にはコピーしない。
 - サブコマンドを指定しない参照は、呼び出しではなく場所を指すものだけである（断片をコピーする元、bun の preload に書くパスの例）。
   人がコピーする元と bun が直接読むパスなので、サブコマンドに置き換えられない。
 

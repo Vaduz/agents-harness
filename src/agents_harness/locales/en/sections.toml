@@ -59,7 +59,7 @@ en_hash = "adb439095920"
 file = "src/agents_harness/docs/hooks.md"
 ja = "guard-を起動できないとき"
 en = "when-the-guard-cannot-start"
-ja_hash = "0d70fb3583ef"
+ja_hash = "3af9579da7d1"
 en_hash = "8738c491c03b"
 
 [[section]]
@@ -535,7 +535,7 @@ en_hash = "d38f0b48ce85"
 file = "src/agents_harness/docs/layout.md"
 ja = "ハーネスが管理するファイルと派生リポジトリが管理するファイル"
 en = "files-the-harness-manages-and-files-you-manage"
-ja_hash = "4a4c21fe3eab"
+ja_hash = "25507e46ac84"
 en_hash = "511e446232f1"
 
 [[section]]
@@ -563,14 +563,14 @@ en_hash = "7ae1c5af3284"
 file = "src/agents_harness/docs/layout.md"
 ja = "削除したファイルを参照するチェック"
 en = "checks-and-deleted-files"
-ja_hash = "4b15ac84bf44"
+ja_hash = "43baad65d955"
 en_hash = "c211a56c96d9"
 
 [[section]]
 file = "src/agents_harness/docs/layout.md"
 ja = "サブコマンドの呼び方"
 en = "how-to-call-the-subcommands"
-ja_hash = "a3e09308ea8f"
+ja_hash = "99b4dce21caf"
 en_hash = "73700e2f96c0"
 
 [[section]]
@@ -717,7 +717,7 @@ en_hash = "02cfb206bd4b"
 file = "src/agents_harness/docs/agent-rules.md"
 ja = "作業用のファイルはリポジトリの-tmp-に置く"
 en = "put-working-files-in-tmp-of-the-repository"
-ja_hash = "dae77f30e821"
+ja_hash = "10a5c8cf17cc"
 en_hash = "bfbaff507a81"
 
 [[section]]
