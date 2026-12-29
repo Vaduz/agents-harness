@@ -171,106 +171,106 @@ en_hash = "11e6ed1c068b"
 file = "src/agents_harness/docs/configuration.md"
 ja = "設定"
 en = "settings"
-ja_hash = "35c9c696af66"
-en_hash = "ccdcebe2e4c7"
+ja_hash = "9ea03d9c0546"
+en_hash = "684c9caf2389"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
 ja = "設定ファイル"
 en = "the-settings-file"
-ja_hash = "9dab6226eaf3"
-en_hash = "8c16a2ab8f7a"
+ja_hash = "e48eed5031e5"
+en_hash = "4ce7ca9558cd"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
 ja = "キーと既定値"
 en = "keys-and-defaults"
-ja_hash = "f845033ceaf3"
-en_hash = "d95e69afcbf2"
+ja_hash = "721cd80e5b04"
+en_hash = "1300134f1218"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
 ja = "設定の編集"
 en = "editing-the-settings"
-ja_hash = "cdfe969b576b"
-en_hash = "9d81d116baf6"
+ja_hash = "50efa86e38c3"
+en_hash = "d8b7fe3e3fdb"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
 ja = "配布する設定のテンプレート"
 en = "the-distributed-settings-template"
-ja_hash = "f9d2cd67bfca"
-en_hash = "8240e2a22fdc"
+ja_hash = "1904715ae73f"
+en_hash = "3af8daf6b8f8"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
 ja = "guard-と-advisory-の節"
 en = "the-guard-and-advisory-sections"
-ja_hash = "fda4dc9f3047"
-en_hash = "0c7e948ed5d3"
+ja_hash = "69f251b6bfdb"
+en_hash = "9a05a1bc9535"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
 ja = "ふるまいのオンとオフ"
 en = "turning-behaviour-on-and-off"
-ja_hash = "a63f125af7b4"
-en_hash = "fe3835e924a3"
+ja_hash = "4f47877474b1"
+en_hash = "02af04cbae9d"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
 ja = "recall-の節"
 en = "the-recall-section"
-ja_hash = "15f666e79607"
-en_hash = "df8ff3545606"
+ja_hash = "2dd7127a0e77"
+en_hash = "a5bfb7025b7b"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
 ja = "sessiongitlaunch-の節"
 en = "the-session-git-and-launch-sections"
-ja_hash = "2b8f2d78f970"
-en_hash = "913fe524ff61"
+ja_hash = "d04ab870e824"
+en_hash = "4d144088c1b6"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
 ja = "gitpre_commit-の節"
 en = "the-gitpre_commit-section"
-ja_hash = "04de2b1ffd61"
-en_hash = "0a723ee750c2"
+ja_hash = "ec75e9077f1c"
+en_hash = "01bb651ebb0d"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
 ja = "github-と-node-の節"
 en = "the-github-and-node-sections"
-ja_hash = "6a9284c0ac1b"
-en_hash = "13fb3794367a"
+ja_hash = "d9c062e78a1b"
+en_hash = "2a1050790d2e"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
 ja = "docs-の節"
 en = "the-docs-section"
-ja_hash = "feeeeca83cfc"
-en_hash = "4e25cb96240f"
+ja_hash = "ce343f5540e5"
+en_hash = "ca6de6e6dd1f"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
 ja = "watch-の節"
 en = "the-watch-section"
-ja_hash = "35b87cd19cfe"
-en_hash = "9b0174b57828"
+ja_hash = "56aacbda7274"
+en_hash = "48f32c656889"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
 ja = "phase-の節"
 en = "the-phase-section"
-ja_hash = "41909da10efa"
-en_hash = "9419246f188d"
+ja_hash = "c1436b48cd3f"
+en_hash = "6f38e017ec12"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
 ja = "tasks-の節"
 en = "the-tasks-section"
-ja_hash = "9647a8d3c464"
-en_hash = "d7ece581b2b8"
+ja_hash = "2355025cf2db"
+en_hash = "e49ee83d5bff"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
@@ -283,29 +283,29 @@ en_hash = "cee37180a0a1"
 file = "src/agents_harness/docs/configuration.md"
 ja = "表示の言語"
 en = "the-display-language"
-ja_hash = "58b2a31f5599"
-en_hash = "3ec605705bb5"
+ja_hash = "38ec383a2e17"
+en_hash = "a67d289b02c5"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
 ja = "github-に書く文の言語"
 en = "the-language-of-text-on-github"
-ja_hash = "ae195f066dbc"
-en_hash = "5a8e6a6ec252"
+ja_hash = "bd6c09912a93"
+en_hash = "862cfbba8f0b"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
 ja = "エージェントの間のメッセージの言語"
 en = "the-language-of-messages-between-agents"
-ja_hash = "7ac028f91e2a"
-en_hash = "1f2ada5a5add"
+ja_hash = "be0051046f16"
+en_hash = "aa894d3eb126"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
 ja = "ユーザへの応答の言語"
 en = "the-language-of-replies-to-the-user"
-ja_hash = "7b8a37f65d25"
-en_hash = "5bdcf1b6bef1"
+ja_hash = "5422b2c8139c"
+en_hash = "9feb22ad197c"
 
 [[section]]
 file = "src/agents_harness/docs/checks.md"
@@ -710,8 +710,8 @@ en_hash = "b11739743453"
 file = "src/agents_harness/docs/agent-rules.md"
 ja = "commit-するパスを指定する"
 en = "name-the-paths-you-commit"
-ja_hash = "9b2fe221cf38"
-en_hash = "02cfb206bd4b"
+ja_hash = "0a381fbfba41"
+en_hash = "04a370f9f539"
 
 [[section]]
 file = "src/agents_harness/docs/agent-rules.md"
