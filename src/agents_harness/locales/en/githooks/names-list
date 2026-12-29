@@ -1,7 +1,8 @@
 # shellcheck shell=sh
-# Read by the harness's git hooks (not a hook itself, so git does not run it).
-# Returns 0 only when this machine has the list of names that must not be published. Without the list, the hooks pass without starting the bootstrap.
-# The place is decided as list_path of crates/agents-harness/src/private_names.rs of agents-harness does.
+# A function that commit-msg, pre-commit and pre-push read. This file is not a hook, so git does not run it.
+# `harness sync` overwrites this file, so do not edit it.
+# has_names_list returns 0 if this machine has the list of names that must not be published. On a machine without it, the hooks do not check names.
+# The list is the file named by the environment variable AGENTS_HARNESS_PRIVATE_NAMES, or ~/.config/agents-harness/private-names (under XDG_CONFIG_HOME if that is set).
 has_names_list() {
   [ -n "${AGENTS_HARNESS_PRIVATE_NAMES:-}" ] && return 0
   case ${XDG_CONFIG_HOME:-} in /*) config=$XDG_CONFIG_HOME ;; *) config=$HOME/.config ;; esac

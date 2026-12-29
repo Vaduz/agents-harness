@@ -1,7 +1,9 @@
 #!/bin/sh
-# Before a push, checks the commits the other side does not have yet and the refs that are sent (harness publish-check; setting [guard] private_names).
+# The git pre-push hook. It checks the commits that the remote does not have yet and the refs being pushed for names and addresses that must not be published (`harness publish-check`).
+# `harness sync` overwrites this file, so do not edit it.
+# It checks only in a repository whose settings say `[guard] private_names = true`, on a machine that has the list of names.
 . "$(dirname "$0")/names-list"
 has_names_list || exit 0
-# Read to the end first, so that a command the bootstrap starts (a build, for example) cannot read the ref lines.
+# All ref lines of the standard input are read before the bootstrap starts. A command that the bootstrap starts could otherwise read them, and they would not be checked.
 refs=$(cat)
 printf '%s\n' "$refs" | "$(dirname "$0")/../bin/bootstrap" publish-check push "$1" "$2"

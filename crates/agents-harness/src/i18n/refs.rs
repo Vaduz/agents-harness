@@ -49,7 +49,7 @@ fn render_with(reference: &str, lang: Lang, is_harness: bool, table: &[sections:
     if let Some(dest) = crate::delivery::rewrite::references::moved(rel, &ledger.deliver) {
         return format!("{dest}{mark}");
     }
-    // Things that are not delivered (hook and tool READMEs). The clone does not have them, so they are written as a location in the harness repository.
+    // Things that are not delivered (such as the README of the package). The clone does not have them, so they are written as a location in the harness repository.
     let at = if translated {
         sections::translated_path(lang, rel)
     } else {
@@ -146,38 +146,38 @@ mod tests {
             ),
             (
                 "a package file that is not delivered: repository name, version and path from the repository root (en)",
-                "src/agents_harness/hooks/README.md#配線",
+                "src/agents_harness/x/y.md#節",
                 Lang::En,
                 false,
-                &upstream_of("src/agents_harness/hooks/README.md#配線"),
+                &upstream_of("src/agents_harness/x/y.md#節"),
             ),
             (
                 "a package file that is not delivered has the same form even when the language is ja",
-                "src/agents_harness/hooks/README.md#配線",
+                "src/agents_harness/x/y.md#節",
                 Lang::Ja,
                 false,
-                &upstream_of("src/agents_harness/hooks/README.md#配線"),
+                &upstream_of("src/agents_harness/x/y.md#節"),
             ),
             (
                 "a package file that is not delivered keeps the package prefix even directly under the package",
-                "src/agents_harness/README.md#検査器と-doctor-の項目",
+                "src/agents_harness/y.md#節",
                 Lang::En,
                 false,
-                &upstream_of("src/agents_harness/README.md#検査器と-doctor-の項目"),
+                &upstream_of("src/agents_harness/y.md#節"),
             ),
             (
                 "a package file that is not delivered is only the path if there is no heading",
-                "src/agents_harness/hooks/README.md",
+                "src/agents_harness/x/y.md",
                 Lang::En,
                 false,
-                &upstream_of("src/agents_harness/hooks/README.md"),
+                &upstream_of("src/agents_harness/x/y.md"),
             ),
             (
                 "even for a package file that is not delivered, the harness repository keeps the path inside the package",
-                "src/agents_harness/hooks/README.md#配線",
+                "src/agents_harness/x/y.md#節",
                 Lang::En,
                 true,
-                "src/agents_harness/hooks/README.md#配線",
+                "src/agents_harness/x/y.md#節",
             ),
             (
                 "a document outside the package is not mapped",
@@ -196,9 +196,9 @@ mod tests {
     // bundled mark) does not remain. A location with a line (the Rust source shown as "What is checked" by doctor) gets the same prefix, and the line stays at the end.
     #[test]
     fn upstream_names_the_repository_and_the_version() {
-        let got = render("src/agents_harness/hooks/README.md#配線", Lang::En, false);
+        let got = render("src/agents_harness/x/y.md#節", Lang::En, false);
         assert!(got.starts_with("Vaduz/agents-harness@v"), "{got}");
-        assert!(got.ends_with(":src/agents_harness/hooks/README.md#配線"), "{got}");
+        assert!(got.ends_with(":src/agents_harness/x/y.md#節"), "{got}");
         assert!(!got.contains("に同梱"), "{got}");
         assert_eq!(
             upstream("crates/agents-harness/src/agents/doctor/node.rs:124"),

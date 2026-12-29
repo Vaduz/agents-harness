@@ -1,5 +1,7 @@
 #!/bin/sh
-# Checks the commit message and the addresses of the author and the committer (harness publish-check; setting [guard] private_names).
+# The git commit-msg hook. It checks the commit message and the addresses of the author and the committer for names that must not be published (`harness publish-check`).
+# `harness sync` overwrites this file, so do not edit it.
+# It checks only in a repository whose settings say `[guard] private_names = true`, on a machine that has the list of names.
 . "$(dirname "$0")/names-list"
 has_names_list || exit 0
 exec "$(dirname "$0")/../bin/bootstrap" publish-check message "$1"

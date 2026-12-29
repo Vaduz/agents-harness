@@ -524,6 +524,7 @@ count_units = ["つ", "本", "種", "系統", "群"]
 "LICENSE-ZLIB.md" = "同上"
 
 # --- Things this repository does not create ---
+"src/agents_harness/hooks/README.md" = "削除した、フックの README。docs/decisions/i18n.md の過去の実測が参照する"
 ".github/README.md" = "**作らない**ファイル。置くとルートの README.md の代わりに表示される（理由は src/agents_harness/docs/layout.md#置き場ごとの中身）"
 
 # --- Exists only in derived repository clones ---
@@ -588,7 +589,7 @@ count_units = ["つ", "本", "種", "系統", "群"]
 # In a repository that removed the Node tools, the next 2 disappear together with `src/agents_harness/code/exportGraph/conventions.ts`,
 # which holds them. In the template they exist, so they passed as before, but they passed because "another product's
 # convention names happen to be written in a bundled source", not because they are this repository's API.
-"generateStaticParams" = "Next.js の規約名。`src/agents_harness/README.md` が「名前だけで決まる規約」の例として挙げる"
+"generateStaticParams" = "Next.js の規約名。同梱のチェッカーのソースが持つ名前で、このリポジトリの API ではない"
 "onRequestGet" = "Cloudflare Pages Functions の規約名。同上"
 
 # --- Examples in documents ---

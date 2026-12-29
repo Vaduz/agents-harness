@@ -1,30 +1,22 @@
-# Organizer と dashboard の tmux の配置。ハーネスの持ち物で、バージョンアップのたびに新しい中身になる。
-# 編集しても次の sync で戻るので、編集しない。起動するのは `harness start`（同名のセッションが既にあれば attach だけ）。
+# `harness start` が起動する tmux の配置。Organizer のウィンドウと、dashboard（`harness watch`）のウィンドウを持つ。
+# このファイルは `harness sync` が上書きするので、編集しない。
+# - ペインやウィンドウを変えるときは、このファイルを `.config/tmuxp.yaml` にコピーして直す。そのファイルがあれば、`harness start` はそちらだけを読む。
+#   コピーは `harness sync` が更新しない。
+# - claude と codex に渡す引数は、`.config/agent-harness.toml` の `[launch]` で指定する。
+# - Worker はこのファイルに書かない。`harness start` が `[launch]` の `min_workers` の数だけ開く。起動した後は
+#   `harness workers add` / `remove` で増減する（最大は `max_workers`）。Codex の Worker は `harness workers add --agent codex` で追加する。
 #
-# ディレクトリ名も起動するときの引数もここに書かない。起動係が環境変数で渡す。
-#   AGENT_REPO_ROOT — Organizer の clone のパス。
-#   AGENT_REPO_NAME — そのディレクトリ名。
-#   AGENT_HARNESS_DIR — ハーネスの持ち物（役割文など）の置き場。clone のルートからの相対パス。
-#   AGENT_ORGANIZER_FLAGS / AGENT_WORKER_FLAGS — 役割ごとに足す引数（設定の `[launch]`）。
-#   AGENT_CODEX_ORGANIZER_FLAGS / AGENT_CODEX_WORKER_FLAGS — Codex のペインに足す引数（同じく `[launch]`）。
-# Worker はこのファイルに書かない。起動係が、設定の `[launch]` の `min_workers` の数だけ、このファイルを tmuxp で組んだあとに
-# 開く。Worker の clone は同じ親の下の番号違い（`<名前>2` …）で、無ければ起動係が origin から用意する。起動した後に Worker を
-# 足し引きするのは Organizer で、`harness workers add` / `remove`（最大は `max_workers`。1 つの window に 4 面まで）。
-# Codex の Worker は `harness workers add --agent codex` で足す（フラグは `[launch]` の `codex_worker_flags`）。
+# `harness start` は次の環境変数を渡す。
+#   AGENT_REPO_ROOT / AGENT_REPO_NAME — Organizer の clone のパスと、そのディレクトリ名。
+#   AGENT_HARNESS_DIR — ハーネスのファイル（役割プロンプトなど）のディレクトリ。clone のルートからの相対パス。
+#   AGENT_ORGANIZER_FLAGS / AGENT_WORKER_FLAGS / AGENT_CODEX_ORGANIZER_FLAGS / AGENT_CODEX_WORKER_FLAGS — `[launch]` の引数。
 #
-# 相対パスでは書かない。tmuxp 1.74.0（libtmux 0.61.0・tmux 3.4）では、pane の start_directory が
-# 相対のとき window の start_directory から解決し、window に無いと KeyError で落ちる（実測）。
-#
-# 各ペインはシェルを起動してからコマンドを打ち込むので、エージェントを終了してもペインは残る。
-#
-# `AGENT_ROLE=<役割>` はそのコマンドにだけ付ける（tmux サーバの環境には入れない）。
-# セッション名の hook（入口の `hook session-title`）がここから役割を読み、ListAgents の
-# 宛先に役割を載せる（設定は `[session]` の `role_format`）。
-#
-# `watch` の window は、エージェントではなく dashboard（`harness watch`）を動かす。このマシンのセッション・
-# quota・CLI のバージョン・status・ssh-agent を 1 枚の画面で見る。置き場は session の置き場（Organizer の clone）を継ぎ、
-# 引数は書かない（節ごとの設定は `[watch]`）。エージェントを起動しないので `AGENT_ROLE` は付けない
-# （→ .agents/harness/docs/sessions.md#dashboard-のウィンドウ）。
+# コピーを直すときの注意:
+# - ペインの start_directory を相対パスにしない。window に start_directory が無いと、KeyError で失敗する（tmuxp 1.74.0）。
+# - `AGENT_ROLE=<役割>` は、エージェントを起動する行にだけ書く。セッション名のフックがここから役割を読む。
+#   `harness watch` の行には付けない。
+# - 各ペインはシェルを起動してからコマンドを入力するので、エージェントを終了してもペインは残る。
+# （→ .agents/harness/docs/sessions.md#tmux-の配置）
 
 session_name: ${AGENT_REPO_NAME}
 start_directory: ${AGENT_REPO_ROOT}
@@ -32,7 +24,7 @@ start_directory: ${AGENT_REPO_ROOT}
 windows:
   - window_name: organizer
     panes:
-      # 役割文はペインごとに読み込ませる。
+      # 役割プロンプトは、ペインごとに読み込ませる。
       - shell_command: AGENT_ROLE=organizer claude ${AGENT_ORGANIZER_FLAGS} --append-system-prompt "$(cat ${AGENT_HARNESS_DIR}/prompts/organizer.md)"
 
   - window_name: watch

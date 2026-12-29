@@ -1,7 +1,9 @@
 #!/bin/sh
-# push の前に、相手にまだ無い commit と送る ref を確認する（harness publish-check。設定 [guard] private_names）。
+# git の pre-push のフック。remote にまだ無い commit と、push する ref に、公開しない名前とアドレスが無いかを確認する（`harness publish-check`）。
+# このファイルは `harness sync` が上書きするので、編集しない。
+# 確認するのは、設定が `[guard] private_names = true` のリポジトリで、名前の一覧があるマシンだけ。
 . "$(dirname "$0")/names-list"
 has_names_list || exit 0
-# 先に読み切る: bootstrap が build などで起動するコマンドに、ref の行を読ませない。
+# 標準入力の ref の行は、bootstrap を起動する前に全部読む。bootstrap が起動するコマンドに読まれると、確認する ref が失われる。
 refs=$(cat)
 printf '%s\n' "$refs" | "$(dirname "$0")/../bin/bootstrap" publish-check push "$1" "$2"
