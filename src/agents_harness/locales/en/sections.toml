@@ -1670,14 +1670,14 @@ file = "src/agents_harness/docs/sessions.md"
 ja = "clone-の準備"
 en = "preparing-the-clones"
 ja_hash = "392b90e12488"
-en_hash = "f2ee7b69c11b"
+en_hash = "8c981c8fb7fd"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"
 ja = "起動を止める条件"
 en = "when-start-stops"
 ja_hash = "4347f605fd6d"
-en_hash = "55cc28f0ae16"
+en_hash = "f771f11e708d"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"
@@ -1760,15 +1760,15 @@ en_hash = "5aaab1f1c980"
 file = "src/agents_harness/docs/sessions.md"
 ja = "動いている-worker-のモデルを変える"
 en = "changing-the-model-of-a-running-worker"
-ja_hash = "6464a18aa66e"
-en_hash = "cc4a61104be7"
+ja_hash = "9d7097d48144"
+en_hash = "192ab931a468"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"
 ja = "worker-の数"
 en = "the-number-of-workers"
 ja_hash = "1279878ff357"
-en_hash = "4aee03bc2bf0"
+en_hash = "be909d1bf04e"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"
@@ -1781,29 +1781,29 @@ en_hash = "cce9e7340916"
 file = "src/agents_harness/docs/sessions.md"
 ja = "セッションの再起動"
 en = "restarting-a-session"
-ja_hash = "f0366812a9be"
-en_hash = "4ab142223afc"
+ja_hash = "7a1f2bbef458"
+en_hash = "e11d1f6af8b1"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"
 ja = "バージョンアップの後の再起動"
 en = "restarting-after-an-upgrade"
 ja_hash = "38521b990db0"
-en_hash = "ecceba10e9da"
+en_hash = "8fea757d390f"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"
 ja = "設定のフラグで再起動する"
 en = "restarting-with-the-flags-of-the-settings"
 ja_hash = "66cd5311ba0f"
-en_hash = "d3569bd6dec4"
+en_hash = "fc50ec90f2e2"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"
 ja = "再起動できないペイン"
 en = "panes-that-cannot-be-restarted"
-ja_hash = "96767dcb6d35"
-en_hash = "35b91d34539b"
+ja_hash = "c39750d75570"
+en_hash = "e687c351c797"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"
@@ -1816,8 +1816,8 @@ en_hash = "52df377e9d8a"
 file = "src/agents_harness/docs/sessions.md"
 ja = "organizer-による-worker-の再起動"
 en = "restarting-a-worker-from-the-organizer"
-ja_hash = "8dff91e65ab5"
-en_hash = "48a273ee3f01"
+ja_hash = "50dbc53b4c13"
+en_hash = "edadc3f96ac5"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"
@@ -1831,60 +1831,60 @@ file = "src/agents_harness/docs/sessions.md"
 ja = "担当が終わった-worker"
 en = "a-worker-after-its-assignment-ends"
 ja_hash = "2aa9c6fb19a2"
-en_hash = "390eb8ed05b5"
+en_hash = "7c3288201185"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"
 ja = "会話の切り替えと再起動"
 en = "clearing-the-conversation-or-restarting"
-ja_hash = "2392f264a7c2"
-en_hash = "5c28f8c3125c"
+ja_hash = "d43266f68292"
+en_hash = "b9bc3fcfe485"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"
 ja = "作業用のディレクトリの削除"
 en = "removing-working-directories"
 ja_hash = "3376b31d4a59"
-en_hash = "2b76899cbaa4"
+en_hash = "d7cba26deefd"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"
 ja = "セッションの開始時のバージョンアップ"
 en = "upgrading-at-the-start-of-a-session"
-ja_hash = "ba7d8014d208"
-en_hash = "02da8eda5596"
+ja_hash = "b840bd88ff64"
+en_hash = "f16b398324fc"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"
 ja = "確認なしで実行できるサブコマンド"
 en = "subcommands-that-run-without-a-confirmation"
-ja_hash = "875ef5f7e4a5"
-en_hash = "eee90bd0e8ce"
+ja_hash = "740b968a221c"
+en_hash = "7ce74ad75b29"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"
 ja = "codex-のペイン"
 en = "codex-panes"
-ja_hash = "1f71256fe0e1"
-en_hash = "7771f5aecc83"
+ja_hash = "1544f4838c7a"
+en_hash = "db66b9d49cbf"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"
 ja = "codex-の起動"
 en = "starting-codex"
-ja_hash = "772058d1809f"
-en_hash = "10f1fc6761aa"
+ja_hash = "140208eaa9a8"
+en_hash = "6f282ed747d4"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"
 ja = "codex-の信頼の画面"
 en = "the-trust-screens-of-codex"
 ja_hash = "b1519d399fe1"
-en_hash = "460bbaade4c5"
+en_hash = "ea1744ca3367"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"
 ja = "codex-の再起動"
 en = "restarting-codex"
-ja_hash = "28f560fbfc04"
-en_hash = "f7d0e9396bcd"
+ja_hash = "4200b358c1a6"
+en_hash = "f53e1955b10b"

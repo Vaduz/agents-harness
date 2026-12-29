@@ -168,8 +168,9 @@ session・window・pane のどこでも展開され、打った場所に依存�
 ## 動いている Worker のモデルを変える
 
 - 動いている Worker のモデルと effort は、Organizer が `harness workers set --worker <番号> [--model <名前>] [--effort <段階>] [--check]` で、ペインを建て直さずに替える。値を省くと、設定のその番号の組を使う。
-  選んだ値はこのセッションだけに使い、ユーザの設定（`~/.claude/settings.json`）は書き換えない。担当が作業中か報告済みのとき・
+  選んだ値はこのセッションだけに使い、ユーザの設定（`~/.claude/settings.json`）は書き換えない。
   `/model <名前>` と `/effort <段階>` をペインへ打つ形は、ユーザの設定を書き換えて新しいセッションの既定を替えるので使わない。
+  担当が作業中か報告済みのとき・
   入力欄に文が在るとき・idle でないときは送らず、理由を出して終了コード 1。ペインが小さくて画面を読めないときは、何も選ばずに画面を閉じ、ペインの大きさを言って終了コード 1（Organizer は `tmux resize-pane -Z -t <ペイン>` で
   広げて打ち直し、同じコマンドで戻す）。画面が閉じたと確認できない（開いたまま・開閉を読めない）ときは、`restart --closed` も終了コード 1。そのペインには、画面を見て閉じるまで何も打たない。この変更は一時のもので、次の建て直し・`--resume` の再起動・`--closed` で、設定のプロファイルに戻る。
   `restart --worker <番号> --closed` が `/clear` を送る形では、`/clear` が効いた後に、設定のプロファイルを当てる。どの Worker がどのプロファイルで動いているかは `harness workers list` が、
@@ -226,23 +227,19 @@ session・window・pane のどこでも展開され、打った場所に依存�
     書き、確認なしに自分を再起動できるためである。このため
     `organizer_flags` の変更は、次に `harness start` で起動するときか、手で起動するときにだけ効く（Organizer は自分しか
     再起動できない）。
-
   - 担当が作業中の Worker の clone で新しい会話を始める再起動（`--new`・`--closed`。自分のペインでも、Organizer が打つときでも）は、
     起動の行の最後の位置引数に最初の入力を渡し、新しいセッションが入力なしで自分から着手する。SessionStart の hook が context に
     入れる担当の文だけでは、ターンが始まらないためである。入力は担当の記録から作り、clone の名前・Issue を言って、`harness tasks brief` で
     割り当て（差し戻しの後は差し戻しも）の内容を読ませる。メッセージの id・本文・着手条件・差し戻しの理由は入れない。読めなければ、担当の Issue を読む。`--resume`（会話が続く）と、担当が無い・報告済み・終了の clone には付けない。Codex は、何もしない最初の入力の
     代わりに渡す（agents-harness の docs/decisions/restart.md の「作業中の担当を持つ clone の新しい会話には担当を言う最初の入力を渡す」）。
-
   - 自分のペインと `--resume` での例外は、使い回すフラグが 1 つも無いペイン（ユーザが起動係の行を使わずに手で起動したもの）。そのときだけ、起動係と同じ `[launch]` の役割ごとのフラグで組み、`${AGENT_REPO_NAME}` は起動係と同じく Organizer の
     clone の名前で埋める。読むのは打った側の clone の設定で、そのファイルが HEAD と同じときに限る。commit していない
     変更があれば `--check` でも理由を出して止める（設定にフラグを書いてすぐ自分を再起動する形を止めるため）。残る形
     （設定を commit してから打つ）は、変えたフラグが履歴に残り、Organizer のレビューを通る。手で起動したペインには
     `AGENT_ROLE` が無いので、再起動する役割は `--role <organizer|worker>` で渡す。`--role` と `AGENT_ROLE` が両方あって
     食い違えば止める。
-
   - 役割の無いセッションが、tmux のペインの中の Worker の clone（と、Worker の clone を隣に持つ Organizer の clone）で動いているときは、`hook session-start` が、セッションの頭で
-  直し方（Organizer の clone は `harness restart --role organizer --resume --from-config`、Worker の clone は Organizer に `harness restart --worker <番号> --resume --from-config` を打ってもらう。どちらも会話を続け、ユーザに伝えて了承を得てから）を示す（`[advisory] role_notice` で切れる。Codex には SessionStart の配線が無いので届かない）。
-
+    直し方（Organizer の clone は `harness restart --role organizer --resume --from-config`、Worker の clone は Organizer に `harness restart --worker <番号> --resume --from-config` を打ってもらう。どちらも会話を続け、ユーザに伝えて了承を得てから）を示す（`[advisory] role_notice` で切れる。Codex には SessionStart の配線が無いので届かない）。
   - 終わらせることと起動し直すことは tmux サーバへ渡し、2 秒後に行う。役割文は起動し直すシェルが読むので、sync で届いた
     新しい役割文になる。背景で走っている作業（Monitor・背景の Bash）も一緒に止まる。
 
@@ -281,11 +278,11 @@ session・window・pane のどこでも展開され、打った場所に依存�
   - `TMUX` のソケットが今届くサーバが、このセッションを起動した tmux サーバ（`TMUX` の第 2 欄の pid）と違う。tmux が答えないとき
     （Codex の sandbox のように tmux に届かない場合を含む）も止める。
   - 見つけたエージェント（Claude も Codex も）が、`TMUX_PANE` のペインのシェルの下に居ない。ペインを読めないときも止める。
-  - `restart --status` と SessionStart の知らせも同じ 2 つを確認する。SessionStart の知らせは、通らなければ黙る。
-  - 直す先は、`TMUX` をこのセッションを起動したサーバのソケットに合わせること。ハーネスは `-S` で読み替えて続けない
-    （どのサーバを指すかは Organizer とユーザが決める）。Worker は、理由の「必要なら Organizer に頼む」に従って頼む。
-  - 点検（T16）、SessionStart の知らせ、`harness start` は、restart を打つ前にも、同じ食い違いを言う（点検は注つきの
-    pass で、終了コードを変えない。`harness start` は知らせて続ける）。
+- `restart --status` と SessionStart の知らせも同じ 2 つを確認する。SessionStart の知らせは、通らなければ黙る。
+- 直す先は、`TMUX` をこのセッションを起動したサーバのソケットに合わせること。ハーネスは `-S` で読み替えて続けない
+  （どのサーバを指すかは Organizer とユーザが決める）。Worker は、理由の「必要なら Organizer に頼む」に従って頼む。
+- 点検（T16）、SessionStart の知らせ、`harness start` は、restart を打つ前にも、同じ食い違いを言う（点検は注つきの
+  pass で、終了コードを変えない。`harness start` は知らせて続ける）。
 
 ## 再起動したことの確認
 
@@ -304,7 +301,7 @@ session・window・pane のどこでも展開され、打った場所に依存�
 - Organizer が Worker のペインを `--new` か `--closed` で再起動するときは（下）、argv のフラグを捨てて、打った側の
   clone の `[launch]` から組む。`worker_flags` の変更が、タスクの
   完了ごとの再起動で効く。読む設定は Organizer の clone のもので、Worker は他の clone を書かず、打った側は
-  `AGENT_ROLE` が organizer のペインに限るので、上の形には当たらない。`--resume` は会話を続けるための再起動で、
+  `AGENT_ROLE` が organizer のペインに限るので、設定にフラグを書いて自分を確認なしに再起動する形には当たらない。`--resume` は会話を続けるための再起動で、
   argv を使い回す。
 - Worker が guard（固定したバージョンを起動できない clone で `install` 以外を止める）や auto mode の分類器に止められて、自分では restart を
   打てないときは、Organizer がそのペインを再起動する。Worker の
@@ -313,7 +310,6 @@ session・window・pane のどこでも展開され、打った場所に依存�
   - 対象の役割は、`--worker N` なら worker に決まり、対象に `AGENT_ROLE` が無くても（手で起動したペインでも）
     再起動できる。`--pane <id>` なら `--role` の値か対象の `AGENT_ROLE` で、どちらも無ければ止める。
     打った側が Organizer かどうかは打った側の `AGENT_ROLE` だけで見るので、手で起動した Organizer は、先に
-
     `--role organizer` で自分を起動係の形に再起動してから Worker を指す。
   - フラグは、`--resume` なら相手のエージェントが動いているフラグを使い回し、`--new` と `--closed` なら打った側の clone の `[launch]` の
     役割ごとのフラグ（claude は `worker_flags`、codex は `codex_worker_flags`）から組む。読むのはそのファイルが HEAD と同じときだけで、
@@ -367,7 +363,6 @@ session・window・pane のどこでも展開され、打った場所に依存�
   そのセッション宛ての保留のメッセージが無い（ペインがコピーモードでなく、直近 10 秒にキーが押されていない）。合わなければ、送らずに理由を出して終了コード 1 で終わるので、
   条件が直ってから打ち直す。送った後は、会話の id が替わるまで（6 秒まで）確認し、`harness sessions`・`harness message`・`harness tasks` は約 1 秒で新しい会話を読む。
   前の identifier 宛てのメッセージは、送り手に断られる（保留にならない）。前の会話の id を冠した `tmp/claude-<8 桁>-*/` は、持ち主が終わったものとして読める。
-
 - `auto` が「遅れている」と決めるのは、セッションを起動したときのバージョンが、`<コマンド> --version` の導入済みの
   バージョンより古いときだけ（`harness watch` の自動の再起動と同じ判定）。どちらかが読めない・導入済みより新しい・順位をつけられないときは
   遅れていると決めず、`/clear` を送る。
@@ -400,14 +395,13 @@ session・window・pane のどこでも展開され、打った場所に依存�
     agents-harness-auto-update.log に残す。同じバージョンは次のセッションで試さず、知らせるだけにする。新しい Release が出たら、また試す。手で上げるときは、
     commit 前の検査が通る形にしてから `harness sync --to <tag>` を打つ。戻せなかったとき（`.git/index.lock` が在るなど）は、ファイルをステージしたまま残し、
     次のセッションの開始時に、そのファイルがまだ未 commit なら知らせる。
-
   - 起動係が全ペインを同時に起動すると、各 clone が同じ中身のバージョンアップの
     commit を別々に作り、履歴が分かれるので `git merge --ff-only` と `git pull --ff-only` は止まる。main は rebase で取り込む
     （先に main に入った同じ中身の commit と重なる自分の commit は、git が落とす）。
 
 # 確認なしで実行できるサブコマンド
 
-- 規則は `.claude/settings.json` の `permissions.allow` に、下位コマンド全体で 1 つ（`harness workers:*`）届く。
+- `harness workers` の規則は、`.claude/settings.json` の `permissions.allow` に、下位コマンド全体で 1 つ（`harness workers:*`）届く。
   理由は agents-harness の docs/decisions/restart.md の「Worker の数は設定の最小と最大の範囲で harness workers が足し引きする」。
 - Claude Code の auto mode の分類器は、セッションが tmux で自分を操作することや、`install`・`sync --to`
   を止めることがある。restart を含む agents-harness の下位コマンドを通す規則は、
@@ -423,7 +417,7 @@ session・window・pane のどこでも展開され、打った場所に依存�
 
 # Codex のペイン
 
-Codex のペインも起動できる。以下の Codex のふるまいは、codex-cli 0.157.1・tmux 3.4・2026-09-27 に測った。
+Codex のペインも起動できる。以下の Codex の実測のうち、ほかに条件を書いていないものは、codex-cli 0.157.1・tmux 3.4・2026-09-27 のもの。
 
 ## Codex の起動
 
@@ -438,7 +432,6 @@ Codex のペインも起動できる。以下の Codex のふるまいは、code
   - 役割文は `-c developer_instructions` で渡す。claude の `--append-system-prompt` に当たる設定のキーである。
 - Codex に足す引数は `[launch]` の `codex_organizer_flags` と `codex_worker_flags`。claude とはフラグの体系が違うので
   混ぜない。既定は空で、モデルや sandbox はユーザの Codex の設定に任せる。
-
 - ハーネスが組む新しく始める行（`harness workers add --agent codex`・`restart --new`・`--closed`・dashboard の新規）は、最後の位置引数に最初の
   プロンプトを渡す（ツールを使わず、何もせずに、次の指示を待つ、という内容）。Codex は最初のターンまで rollout を作らず、
   それまでは `harness sessions` に載らないので、`harness message send` は「当たる生きている対話のセッションが無い」で止まる。
@@ -468,5 +461,4 @@ Codex のペインも起動できる。以下の Codex のふるまいは、code
     起動の行は配置と同じ形で、続けるときは後ろに `resume <会話の id>` を付ける。再起動したことの記録も同じく書く。
   - Codex の sandbox の中からは動かせない。restart は sandbox の中から打たれたら、
     sandbox の外で打つ（承認を求めて外で走らせる）よう理由を出して止める。
-
   - Codex には SessionStart の知らせが無いので、再起動したかは `restart --status` で確認する。
