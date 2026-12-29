@@ -60,14 +60,14 @@ How sessions are started, stopped and restarted, and how their number and models
 
 ## Directory layout and roles
 
-A map of where the source of truth for each thing is. The derived repository fills in this one by itself
+A list of the role of each directory and where its definition is. This repository writes its contents
 (→ [docs/directories.md](./docs/directories.md#directory-layout-and-roles)).
 
 - [Directories of this repository](./docs/directories.md#directories-of-this-repository)
 
 ## Where files are
 
-What the harness brings in, and where it is
+The files the harness distributes, and their places
 (→ [.agents/harness/docs/layout.md](./.agents/harness/docs/layout.md#where-files-are)).
 
 - [Files the harness manages and files you manage](./.agents/harness/docs/layout.md#files-the-harness-manages-and-files-you-manage)
@@ -114,7 +114,7 @@ be moved as it is
 
 ## doctor and checks
 
-The values of the aspects and the states of the items in doctor, how to make decision tables, and whether to block a commit
+The values of the aspects and the states of the items in doctor, how to make table tests, and whether to block a commit
 (→ [.agents/harness/docs/checks.md](./.agents/harness/docs/checks.md#doctor-and-checks)).
 
 - [Aspects and item states of doctor](./.agents/harness/docs/checks.md#aspects-and-item-states-of-doctor)
@@ -128,7 +128,7 @@ The values of the aspects and the states of the items in doctor, how to make dec
 
 ## Language guard and tools
 
-The mechanism that keeps tools quiet in repositories without their language, and the versions and installation of the tools
+The mechanism that does not run tools in repositories without their language, and the versions and installation of the tools
 (→ [.agents/harness/docs/languages.md](./.agents/harness/docs/languages.md#language-guard-and-tools)).
 
 - [How a language is detected](./.agents/harness/docs/languages.md#how-a-language-is-detected)
@@ -144,7 +144,7 @@ The mechanism that keeps tools quiet in repositories without their language, and
 
 ## Code checks
 
-The per-language checks of the code that block a commit
+The per-language code checks that block a commit
 (→ [.agents/harness/docs/code-checks.md](./.agents/harness/docs/code-checks.md#code-checks)).
 
 - [Test coverage](./.agents/harness/docs/code-checks.md#test-coverage)
@@ -152,7 +152,7 @@ The per-language checks of the code that block a commit
 
 ## Terms and writing style
 
-The source of the words to use, and the rules of writing style
+The definitions of the words to use, and the rules of writing style
 (→ [.agents/harness/docs/terms.md](./.agents/harness/docs/terms.md#terms-and-writing-style)).
 
 - [Writing style](./.agents/harness/docs/terms.md#writing-style)
@@ -179,8 +179,8 @@ What to write where, and what not to write
 
 ## Decisions of this repository
 
-When you make a new decision, add it to [docs/adr/](./docs/adr/README.md#adr--why-we-did-it).
-The list of decisions and how to take a number are held by that README.
+The records of the decisions of this repository are in [docs/adr/](./docs/adr/README.md#adr--why-we-did-it).
+The list of decisions and how to take a number are in that README.
 
 # How to write explanations
 
@@ -188,4 +188,4 @@ Explain in standard, concrete English as used in general technical documentation
 and metaphors specific to engineers. The same applies to replies to the user, documentation, and commit messages.
 Follow the words in [Terms and writing style / Terms](./.agents/harness/docs/terms.md#terms), and do not write the words in its "Not used" lines.
 
-(You may add terms and ways of writing specific to this repository to this section. Do not copy the harness's terms, because the table that the sentence above points to holds them. Keep the sentences above.)
+(You may add terms and ways of writing specific to this repository to this section. Do not copy the harness's terms, because they are in the table that the sentence above points to. Keep the sentences above.)

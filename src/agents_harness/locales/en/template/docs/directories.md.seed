@@ -1,16 +1,15 @@
 # Directory layout and roles
 
-A map of where the source of truth for each thing is. The contents of each directory, its main files, and the
-rules that apply only there have their source of truth in the README.md of that directory, and this file only
-points to them. The directories are separated by meaning, so you do not need to know the contents of directories
-you do not touch.
+A list of the role of each directory and where its definition is. The contents of each directory, its main files,
+and the rules that apply only there are written in the README.md of that directory, and this file only refers to
+them. The directories are divided by role, so you do not need to read the contents of directories you do not change.
 
-The derived repository fills in this file by itself. The places of what the harness bundles are in
+The places of the files the harness distributes are in
 [Where files are](../.agents/harness/docs/layout.md#where-files-are).
 
 # Directories of this repository
 
-(When you create a new repository, fill in this list. One item per directory. Write "the source of truth of what
-is there", not "what is there".)
+(Write the directories of this repository in the list below, and delete this paragraph. One item per directory.
+Write what definition is there, not an explanation of what is in it.)
 
-- `<directory>` — its role in one line. The source of truth is `<the README.md of that directory, or similar>`.
+- `<directory>` — its role in one line. The definition is in `<the README.md of that directory, or similar>`.

@@ -1,10 +1,10 @@
 {
   "_comment": [
-    "**This file is live** (it does not need to be copied).",
-    "If you do not use Node, you may delete it. Adjust include / exclude to your own repository.",
+    "This file is applied as it is placed.",
+    "In a repository that does not use Node, you may delete it. Adjust include and exclude to your own repository.",
     "",
-    "The key point is that exclude contains tmp. If you forget it, the type check fails on throwaway code in the temporary area",
-    "(→ .agents/skills/tmp-workspace/SKILL.md). However, exclude does not stop code flowing in through imports,",
+    "Put tmp in exclude. Without it, the type check fails on throwaway code in the working directory",
+    "(→ .agents/skills/tmp-workspace/SKILL.md). A file in exclude is still type-checked when it is imported,",
     "so check separately that the main code does not import from tmp/.",
     "jsx is there to type-check .tsx files that contain JSX. preserve names no runtime (with noEmit it does not affect any output). Change it if React or another library needs another value."
   ],

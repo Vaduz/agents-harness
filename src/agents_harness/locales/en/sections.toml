@@ -1375,14 +1375,14 @@ en_hash = "d0be944b35f3"
 file = "src/agents_harness/template/.config/eslint.config.mjs.seed"
 ja = ""
 en = ""
-ja_hash = "e48e80f3aab1"
-en_hash = "9abd2913a247"
+ja_hash = "97613e8c6b53"
+en_hash = "664eaf48d72f"
 
 [[section]]
 file = "src/agents_harness/template/AGENTS.md.seed"
 ja = "プロジェクト名"
 en = "project-name"
-ja_hash = "1b83ffad1f43"
+ja_hash = "2818d65dbe37"
 en_hash = "edc0915d5277"
 
 [[section]]
@@ -1403,7 +1403,7 @@ en_hash = "ae8e230dd076"
 file = "src/agents_harness/template/AGENTS.md.seed"
 ja = "複数のエージェントで作業する"
 en = "working-with-multiple-agents"
-ja_hash = "67c29290b121"
+ja_hash = "cc4f410c3820"
 en_hash = "7e4538e43754"
 
 [[section]]
@@ -1417,15 +1417,15 @@ en_hash = "f8c14db65b2b"
 file = "src/agents_harness/template/AGENTS.md.seed"
 ja = "ディレクトリ構成と役割"
 en = "directory-layout-and-roles"
-ja_hash = "eeb373cd416a"
-en_hash = "17439e40c29c"
+ja_hash = "924f80d2fe53"
+en_hash = "ddc99bc72682"
 
 [[section]]
 file = "src/agents_harness/template/AGENTS.md.seed"
 ja = "ファイルの配置"
 en = "where-files-are"
-ja_hash = "6de2b3693cf7"
-en_hash = "b9ecdb5b2f8f"
+ja_hash = "cd75c6227967"
+en_hash = "ff05de751eb1"
 
 [[section]]
 file = "src/agents_harness/template/AGENTS.md.seed"
@@ -1445,29 +1445,29 @@ en_hash = "2e9f15fb822a"
 file = "src/agents_harness/template/AGENTS.md.seed"
 ja = "点検とチェック"
 en = "doctor-and-checks"
-ja_hash = "4394b8782363"
-en_hash = "df108b59051f"
+ja_hash = "3f84a707f844"
+en_hash = "6f5536cc13c0"
 
 [[section]]
 file = "src/agents_harness/template/AGENTS.md.seed"
 ja = "言語ガードとツール"
 en = "language-guard-and-tools"
-ja_hash = "8d0b5d4126fd"
-en_hash = "962342c4df36"
+ja_hash = "96188bf313b9"
+en_hash = "cbd6cd4772da"
 
 [[section]]
 file = "src/agents_harness/template/AGENTS.md.seed"
 ja = "コードのチェック"
 en = "code-checks"
-ja_hash = "5e0aeb5e0a88"
-en_hash = "9b73c85174ad"
+ja_hash = "e44afff4faa5"
+en_hash = "bbf115c8d140"
 
 [[section]]
 file = "src/agents_harness/template/AGENTS.md.seed"
 ja = "用語と文体"
 en = "terms-and-writing-style"
-ja_hash = "eb5d431b1888"
-en_hash = "34eb5c17e057"
+ja_hash = "d2c4d8daadf1"
+en_hash = "1a98ee3aebec"
 
 [[section]]
 file = "src/agents_harness/template/AGENTS.md.seed"
@@ -1480,15 +1480,15 @@ en_hash = "200f3567111a"
 file = "src/agents_harness/template/AGENTS.md.seed"
 ja = "このリポジトリの決定"
 en = "decisions-of-this-repository"
-ja_hash = "d792ecc8425d"
-en_hash = "5c77ec39a53b"
+ja_hash = "4daabd781cf5"
+en_hash = "c86664ea1120"
 
 [[section]]
 file = "src/agents_harness/template/AGENTS.md.seed"
 ja = "説明の書き方"
 en = "how-to-write-explanations"
-ja_hash = "e6204da5c9f3"
-en_hash = "18ef1ea6af79"
+ja_hash = "641d7153abe4"
+en_hash = "cf3c1d29973e"
 
 [[section]]
 file = "src/agents_harness/template/docs/harness/overview.md.seed"
@@ -1662,29 +1662,29 @@ en_hash = "fc0eef4921f6"
 file = "src/agents_harness/template/docs/adr/README.md.seed"
 ja = "adr--なぜそうしたか"
 en = "adr--why-we-did-it"
-ja_hash = "e215d3762a3b"
-en_hash = "1847045876fb"
+ja_hash = "8ed4adace3fb"
+en_hash = "a62556b9f0e5"
 
 [[section]]
 file = "src/agents_harness/template/docs/adr/README.md.seed"
 ja = "書き方"
 en = "how-to-write"
-ja_hash = "56f313311472"
-en_hash = "3397c5fb14df"
+ja_hash = "902486e71bb4"
+en_hash = "3e84a36923bd"
 
 [[section]]
 file = "src/agents_harness/template/docs/directories.md.seed"
 ja = "ディレクトリ構成と役割"
 en = "directory-layout-and-roles"
-ja_hash = "50f3544a8691"
-en_hash = "61a12ec12360"
+ja_hash = "e115810e7c1c"
+en_hash = "e30492537ccf"
 
 [[section]]
 file = "src/agents_harness/template/docs/directories.md.seed"
 ja = "このリポジトリのディレクトリ"
 en = "directories-of-this-repository"
-ja_hash = "4b57656760ce"
-en_hash = "85c7ef43d79b"
+ja_hash = "ec337cab3193"
+en_hash = "6f60038e991f"
 
 [[section]]
 file = "src/agents_harness/template/.agents/skills/function-extraction/SKILL.md.seed"
@@ -1725,29 +1725,29 @@ en_hash = "39a1155bdafd"
 file = "src/agents_harness/template/.gitignore.seed"
 ja = ""
 en = ""
-ja_hash = "b2e8d2ac9682"
-en_hash = "c7a6bbdc8a14"
+ja_hash = "a85470e35fd0"
+en_hash = "213ce7b3b3f9"
 
 [[section]]
 file = "src/agents_harness/template/bunfig.toml.seed"
 ja = ""
 en = ""
-ja_hash = "94c26f23ad2b"
-en_hash = "ee7e4acc516e"
+ja_hash = "4d367cfc9da8"
+en_hash = "164b50b8beaa"
 
 [[section]]
 file = "src/agents_harness/template/tsconfig.json.seed"
 ja = ""
 en = ""
-ja_hash = "f59ce5e931fd"
-en_hash = "96f01cc46df8"
+ja_hash = "d4b95be8a1b8"
+en_hash = "38c15f6b5a30"
 
 [[section]]
 file = "src/agents_harness/template/.config/prettierignore.seed"
 ja = ""
 en = ""
-ja_hash = "b61f9e458c52"
-en_hash = "fce8225035f0"
+ja_hash = "222a9777c848"
+en_hash = "7b3001fe5bcc"
 
 [[section]]
 file = "src/agents_harness/docs/terms.md"
