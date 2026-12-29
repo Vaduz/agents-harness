@@ -156,6 +156,9 @@ fn git() -> Defaults {
         ("PRE_COMMIT_STEPS", Value::List(Vec::new())),
         // The number run at the same time. If 0, it is left to the number of CPUs.
         ("PRE_COMMIT_PARALLEL", Value::Int(0)),
+        // Whether the added lines are checked for the shape of a key, and the exceptions as { path, rule, reason }.
+        ("PRE_COMMIT_KEY_CHECK", Value::Bool(true)),
+        ("PRE_COMMIT_KEY_CHECK_ALLOW", Value::List(Vec::new())),
     ]
 }
 

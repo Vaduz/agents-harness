@@ -6,7 +6,7 @@ use super::plan::at_once;
 use super::report::Format;
 use super::row::Row;
 use super::steps::Step;
-use super::wiring::{WIRING_ID, WIRING_LANE};
+use super::wiring::WIRING_LANE;
 use crate::msg;
 
 /// Where the progress lines (the plan, the start and the end of each stage) go. One line is one write, so the lines of
@@ -114,7 +114,7 @@ fn start_line(lane: &str, id: &str) -> String {
 
 /// The lines of the plan: one line for the mode and the number of lanes, then one line per lane (the wiring stage that the
 /// runner holds itself comes first) with its stages in the order they run.
-pub(super) fn plan_lines(mode: &str, lanes: &[(String, Vec<Step>)], parallel: usize) -> Vec<String> {
+pub(super) fn plan_lines(mode: &str, lanes: &[(String, Vec<Step>)], fixed: &[&str], parallel: usize) -> Vec<String> {
     let mut out = vec![msg!(
         "check.plan.head",
         "計画: {mode}（lane {count} 本。同時に {parallel} 本まで）",
@@ -122,7 +122,7 @@ pub(super) fn plan_lines(mode: &str, lanes: &[(String, Vec<Step>)], parallel: us
         count = lanes.len(),
         parallel = at_once(parallel, lanes.len())
     )];
-    out.push(format!("  {WIRING_LANE}: {WIRING_ID}"));
+    out.push(format!("  {WIRING_LANE}: {}", fixed.join(" → ")));
     for (name, steps) in lanes {
         let ids: Vec<&str> = steps.iter().map(|step| step.id.as_str()).collect();
         out.push(format!("  {name}: {}", ids.join(" → ")));
@@ -171,7 +171,7 @@ mod tests {
             ("two".to_string(), vec![step("other", "two")]),
         ];
         assert_eq!(
-            plan_lines("pre-commit", &lanes, 2),
+            plan_lines("pre-commit", &lanes, &["wiring-json"], 2),
             vec![
                 "計画: pre-commit（lane 2 本。同時に 2 本まで）".to_string(),
                 "  fixed: wiring-json".to_string(),
@@ -185,9 +185,12 @@ mod tests {
     fn plan_lines_never_say_more_lanes_at_a_time_than_there_are_lanes() {
         let lanes = vec![("one".to_string(), vec![step("first", "one")])];
         assert_eq!(
-            plan_lines("all", &lanes, 8)[0],
+            plan_lines("all", &lanes, &["wiring-json"], 8)[0],
             "計画: all（lane 1 本。同時に 1 本まで）"
         );
-        assert_eq!(plan_lines("all", &[], 0)[0], "計画: all（lane 0 本。同時に 1 本まで）");
+        assert_eq!(
+            plan_lines("all", &[], &["wiring-json"], 0)[0],
+            "計画: all（lane 0 本。同時に 1 本まで）"
+        );
     }
 }

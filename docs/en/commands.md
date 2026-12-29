@@ -493,6 +493,8 @@ commands written in steps through the shell as they are
 written, and different lanes run in parallel. When one step in a lane fails, the later steps of that lane do not start. Only the
 steps with docs_only = true run for a change to documents only. Even when steps is empty, it checks that the wiring JSON files
 that go into commits (.claude/settings.json and .agents/hooks.json) can be read.
+If an added line holds a value that looks like a key, the commit is stopped and no lane starts ([git.pre_commit]
+key_check = false turns this off; → src/agents_harness/locales/en/docs/checks.md#the-checks-before-a-commit-do-not-know-languages).
 `hook` is the form that the tracked git hook starts: pre-commit in a derived repository, and the same as --harness in the
 harness repository. `--plan` prints the plan without running anything. Durations are appended to log/test/times-<mode>.jsonl.
 While it runs, it prints the plan, the start of each step (▶) and the end of each step (✓ / ✗ / — and the duration), one line

@@ -137,7 +137,7 @@ fn c12_unused_or_unreadable_hooks_say_why() {
     let rows = doctor(&root);
     let (result, reason) = condition(&rows, "C12", "plan.built").unwrap();
     assert_eq!(result, PASS);
-    assert!(reason.contains("配線の読み取りの工程だけ"), "{reason}");
+    assert!(reason.contains("固定の工程だけ"), "{reason}");
 }
 
 #[test]

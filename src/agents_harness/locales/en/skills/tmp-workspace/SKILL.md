@@ -88,7 +88,10 @@ Whenever you add formatting, lint, type checking, or document checks to this rep
 `tmp/` each time. If you forget to add the exclusion, the checks of the main code start failing because of
 disposable code.
 
-Nobody checks the contents of `tmp/`, so do not copy them into the main code as they are.
+The one check that is not excluded is the check for the shape of a key before a commit: it also reads the files of
+`tmp/` that were added with `git add -f`.
+
+Formatting, lint, types and tests do not read the contents of `tmp/`, so do not copy them into the main code as they are.
 
 The blocking side has a similar treatment. If the root of the work area is written in `[guard] scratch_dirs` of
 `.config/agent-harness.toml`, segments whose write destinations all fall inside it are excluded from the decision
@@ -106,6 +109,12 @@ be read, so the relaxation does not apply, and it stops as before.
   It is ignored by default to keep `git status` from being filled with scratch
   (if the visual check of the index stops working, the practice of explicit staging breaks down).
   The prohibition of `git add -A` / `git add .` also applies here (the guard stops them).
+- Read the contents of a file before you track it. The output of a command, a log or a dump of a config can hold
+  the values of environment variables (such as API keys) as they are (for example, Playwright's `--reporter=json`
+  prints `webServer.env` of the config). The check before a commit stops a commit whose added lines hold a value that
+  looks like a key, in files under `tmp/` too. It works by shape, so a value of an unknown form passes (→
+  [The approach to checks / The checks before a commit do not know languages](../../docs/checks.md#the-checks-before-a-commit-do-not-know-languages)).
+  A value that was pushed cannot be taken back, so replace a key that has left the machine.
 - gitignore does not apply to a file once it is tracked. After that it keeps appearing in `git status` as an
   ordinary tracked file, so when it is no longer needed, wind it down with
   `git rm -r --cached tmp/<work directory>` (keeping the record) or

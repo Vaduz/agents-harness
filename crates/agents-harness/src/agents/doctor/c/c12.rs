@@ -117,7 +117,7 @@ static PLAN_BUILT: Decl = Decl {
         msg_in!(
             lang,
             "doctor.c12.cond.plan_built",
-            "hook が回す検査の計画を組める（steps が有れば `check all --plan --json` が終了コード 0 で計画を組む。steps が空で hook が自己検査を起動するなら `check --harness --plan --json` が計画を組む。起動しなければ回るのは runner が持つ配線の読み取りの工程だけで、確認するものは無い）"
+            "hook が回す検査の計画を組める（steps が有れば `check all --plan --json` が終了コード 0 で計画を組む。steps が空で hook が自己検査を起動するなら `check --harness --plan --json` が計画を組む。起動しなければ回るのは runner が持つ固定の工程だけで、確認するものは無い）"
         )
     },
     exceptions: &[
@@ -454,7 +454,7 @@ fn wiring_only_row(mut evidence: J, hook: &HookFacts, origin: Origin) -> Row {
         "note",
         msg!(
             "doctor.c12.wiring_only_note",
-            "hook は pre-commit を起動するが [git.pre_commit] steps が空。回るのは runner が持つ配線の読み取りの工程だけ"
+            "hook は pre-commit を起動するが [git.pre_commit] steps が空。回るのは runner が持つ固定の工程だけ"
         ),
     );
     let mut conds = hook.conds();
@@ -464,7 +464,7 @@ fn wiring_only_row(mut evidence: J, hook: &HookFacts, origin: Origin) -> Row {
         Outcome::Pass,
         msg!(
             "doctor.c12.cond.wiring_only",
-            "hook は検査を起動せず、回るのは runner が持つ配線の読み取りの工程だけ"
+            "hook は検査を起動せず、回るのは runner が持つ固定の工程だけ"
         ),
     );
     Row::new("C12", origin).judged(conds).evidence(evidence)

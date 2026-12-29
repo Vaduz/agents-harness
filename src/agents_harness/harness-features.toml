@@ -374,13 +374,13 @@ gaps = "英語に移した文面は、使い方の表・guard と hook の知ら
 [[feature]]
 id = "pre-commit-runner"
 name = "commit 前の検査 runner"
-prevents = "検査を回さずに commit するのを防ぐ。[git.pre_commit] steps を計画に組み、.md だけの commit では文書の検査だけに縮める。所要時間を JSONL に残し、遅い工程を後から追える。各 step が指す道具は設定が決めるので、道具として名指しできない"
+prevents = "検査を回さずに commit するのを防ぐ。[git.pre_commit] steps を計画に組み、.md だけの commit では文書の検査だけに縮める。所要時間を JSONL に残し、遅い工程を後から追える。各 step が指す道具は設定が決めるので、道具として名指しできない。鍵の形をした値を足す commit を止める（steps が空でも回る。形で見るので知らない形の鍵は通り、pre-commit を起動しない git の操作では回らない）"
 requires = ["git"]
 optional = []
 network = false
 files = ["crates/agents-harness/src/checks/", "crates/agents-harness/tests/checks.rs"]
 template_files = ["log/.gitkeep"]
-config = ["[git.pre_commit] enabled", "[git.pre_commit] steps"]
+config = ["[git.pre_commit] enabled", "[git.pre_commit] steps", "[git.pre_commit] key_check", "[git.pre_commit] key_check_allow"]
 hosts = []
 doctor = ["C12", "C13", "C30"]
 cases = ["crates/agents-harness/tests/checks.rs"]

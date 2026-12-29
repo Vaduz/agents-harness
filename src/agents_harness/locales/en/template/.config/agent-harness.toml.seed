@@ -130,6 +130,16 @@
 # steps = []
 # The number of steps run at the same time. If 0, it is left to the number of CPUs.
 # parallel = 0
+# If an added line of a commit holds a value that looks like a key, the commit is stopped (it runs with empty steps
+# too, and the value is not printed). It works by shape, so a key of an unknown form passes. It does not run for
+# the commits that git cherry-pick, revert, rebase and the like make.
+# key_check = true
+# Exceptions for lines that are not keys (for files that cannot hold a comment; where a line can, write
+# `harness:allow-key <rule>: <reason>` on it). An entry without a reason, or with a path
+# that the commit does not have, stops the commit. The value of the settings
+# file that goes into the commit is read.
+# One entry is { path = "tests/data/env.json", rule = "named-value", reason = "fixed values of a test" }.
+# key_check_allow = []
 
 # Starting when running with multiple agents (start of the entry point).
 # Arguments added for each role to the agents started in the panes. If empty, nothing is added.

@@ -420,3 +420,33 @@ commit 前に回す検査の runner と、ハーネス自身の検査（`check -
 - 数の理由: 読み手のうち、ホストの切り詰めがあるのはエージェントの文脈で、Claude Code 2.1.358 の Bash の道具は、ASCII 29,000 文字の出力を全部返し、ASCII 31,100 文字の出力と、日本語 10,500 文字（31,500 バイト）の出力は、ファイルに退避して先頭の 2KB だけを返した（2026-12-27 に測った。上限はバイトで数えるので、数も文字でなくバイトにする。`git commit` の hook の出力もこの道具が受ける）。`check --harness` は lane が 4 本で、同じ lane の後続は始めないので、落ちる工程は多くて 4 つ（ほかに runner の配線の工程が 1 つ）。6,000 バイトなら 4 つで 24,000 バイトに進行の行を足しても収まる。lane がこれより多い設定では超えうる。Codex のホストの上限は測っていない。
 - 却下した案: 上限を置かない（エージェントは読んだ量だけ文脈を使い、ホストの上限を超えると先頭しか残らない）。末尾を長くするだけ（印が無く、長ければ同じく押し出される）。2 つを 1 本の pipe にまとめる（書いた順にはなるが、後から書いた量で押し出される）。エラーの行を抜き出す（runner は言語を知らない）。phases と同じ状態のディレクトリに置く（Codex の sandbox の外への書き込みになり、使い捨てのリポジトリごとの残りが増える）。
 - 出どころ: 2026-12-27。テストの実行機の担当の Worker が気づき、形は Worker の案を Organizer が受け入れた。
+
+# 鍵の形をした行は commit 前の検査の固定の工程が止める
+
+- 症状（実測）: skill `tmp-workspace` は、残したい作業用のファイルを `git add -f` で追跡して push してよいとしていて、同じ skill は各検査の対象から `tmp/` を外すよう求めていた。コマンドの出力をそのまま追跡すると、環境変数の値（API の鍵）を誰も見ない。派生リポジトリで、Playwright の `--reporter=json` が config の `webServer.env` をそのまま出力し、親の環境に足した作り物の値が出力に入ることを確認した。
+- 決定:
+  - runner（`harness check`）が固定の工程 `key-check` を持ち、commit で足す行に鍵の形をした値があれば commit を停止する。`steps` が空でも、文書だけの変更でも、`tmp/` のファイルでも回る。当たったときは lane を始めない。
+  - 規則は自前で実行ファイルに持つ。サービスが鍵に付ける形の 8 つと、名前が secret などの語で終わる代入の値を見る `named-value`。
+  - 例外は、行に書く `harness:allow-key <規則>: <理由>` と、`[git.pre_commit] key_check_allow` の `{ path, rule, reason }` の 2 つ。後者は commit に入る設定ファイルから読む。使えない項目と、commit の中身に無い path の項目は、工程を失敗にする。
+  - `[git.pre_commit] key_check` の既定は true。設定を書かない限りふるまいが変わらないという決まりの例外にする。`enabled = false` は、この工程も止める。
+  - `pre-push` では確認しない。
+- binary も読む理由: 出力をそのまま保存したログは NUL を含むことがあり、内容の判定で binary になる。「公開しない名前とアドレス」の記録が `--text` を却下したのは、push が履歴の全部の binary を一度に読むためで、この工程が読むのは 1 つの commit の差分だけである。
+- 理由と却下した案:
+  - 既存の道具（gitleaks など）を使う案: 先に導入が要る道具は、全部の commit を確認できない。導入していないマシンと、mise の無いマシンでは何も確認しない。gitleaks 8.30.1 は、22 MB の実行ファイルで、このリポジトリの追跡済みのファイルに 0 件、作り物の 14 個の値を全部見つけた（2026-12-29 の測定）。
+  - 配る `pre-commit` の hook に足す案: `[git.pre_commit] provider` の道具が `check pre-commit` を呼ぶリポジトリで回らない。
+  - lane の 1 つにする案: 同時に回る linter やテストが、当たった行を出力と `log/test/output/` に書く。
+  - `enabled = false` でもこの工程だけを回す案: `enabled = false` は「commit 前に検査を回さない」として文書と点検の C30・C35 が扱っていて、書いたリポジトリが、バージョンアップの後に知らない検査で止まる。
+  - `pre-push` でも確認する案: 配る `pre-push` は、名前の一覧の無いマシンでは何もせずに通る。全部の派生リポジトリの push に、bootstrap の起動と `git ls-remote`（GitHub まで 1.8 秒）が足る。
+  - 足す行だけを読む代わりに全部の内容を読む案: 前から在る値で、無関係な commit が停止する。値を消す commit も停止する。
+- 測定（2026-12-29・git 2.43.0）:
+  - `named-value` の当たり方を、このマシンに在る公開のコードで測った（どれも全部の行を 1 つの commit で足す形）。
+    - cargo の registry の crate の source（9236 ファイル・約 505 万行）: `private-key` が 20 件（全部テスト用の鍵）。`named-value` は、直す前は 1 件（`generate_private_key: x25519_generate_private_key`）で、直した後は 0 件。
+    - npm の同梱の package（2020 ファイル・約 43 万行）: `named-value` が 1 件（README の例の password）。
+    - Python の dist-packages（10696 ファイル・約 170 万行）: `private-key` 90・`google-api-key` 10・`aws-access-key` 1・`named-value` 72。`private-key` の内訳は、テスト用の鍵 45、それを compile した `.pyc` の行 44、library の source に書かれた鍵の例 1。`named-value` の内訳は、動画の取得の道具に書き込まれた client の鍵 49、OAuth の library の例とテストの token 11、`.pyc` の行 12。
+  - 直した内容: 値が、自分の名前（10 文字以上）を含むときは通す（`private_key: PKCS8PrivateKeyTypes` のような型の名前と、関数の名前）。
+  - 100 MB の乱数の binary を足す commit は 1.2 秒・290 MB、書き換える commit は 1.9 秒・560 MB で、偶然の一致は 0 件（工程は `git diff --text` の出力を一度に持つ）。
+  - このリポジトリの追跡済みのファイル（1417 ファイル）: 当たりは 2 行（テストの作り物の値と、guard の抜け道の語）で、行の例外を書いた後は 0 件。
+  - 時間: 小さい commit で工程は約 0.03 秒。34 万行を足す commit で約 0.3 秒。505 万行で 2.8 秒。
+  - `pre-commit` が起動する操作は、`commit`・`commit --amend`・衝突を解いた merge を終える commit・`cherry-pick --continue`。起動しないのは、衝突の無い `merge`・`cherry-pick`・`rebase`、`revert`、`am`、衝突を解いた後の `rebase --continue`。
+- 範囲外: 派生リポジトリでの誤った当たりの数は測っていない。形を知らない鍵。
+- 出どころ: 2026-12-29。ユーザが配ることを決め、形は Worker の案を Organizer が受け入れた（`enabled = false` の扱いは Organizer が替えた）。

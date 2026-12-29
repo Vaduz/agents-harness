@@ -213,15 +213,15 @@ en_hash = "d23fef151541"
 file = "src/agents_harness/docs/configuration.md"
 ja = "ふるまいのオン--オフも設定に出す"
 en = "behavior-on--off-also-goes-in-the-settings"
-ja_hash = "5968c7615a3c"
-en_hash = "f81cf31bfbc1"
+ja_hash = "0f7bbab6f9c3"
+en_hash = "abe185246293"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
 ja = "セッションと-commit-前の検査"
 en = "sessions-and-the-checks-before-a-commit"
-ja_hash = "5322f89786e7"
-en_hash = "4028a44b9738"
+ja_hash = "ec897c37b615"
+en_hash = "774afde67a4c"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
@@ -339,15 +339,15 @@ en_hash = "050831882efb"
 file = "src/agents_harness/docs/checks.md"
 ja = "ハーネス自身の検査は配る設定に置かない"
 en = "the-checks-of-the-harness-itself-are-not-placed-in-the-distributed-settings"
-ja_hash = "674a974fc330"
-en_hash = "8ab78ddd0b49"
+ja_hash = "7930b15d686d"
+en_hash = "393e61d6be50"
 
 [[section]]
 file = "src/agents_harness/docs/checks.md"
 ja = "commit-前の検査は言語を知らない"
 en = "the-checks-before-a-commit-do-not-know-languages"
-ja_hash = "f252821ce9ae"
-en_hash = "c9b323006bf6"
+ja_hash = "4ec25b3b7ad5"
+en_hash = "b7ba0515a986"
 
 [[section]]
 file = "src/agents_harness/docs/checks.md"
@@ -1011,15 +1011,15 @@ en_hash = "00800c449387"
 file = "src/agents_harness/skills/tmp-workspace/SKILL.md"
 ja = "検査を-tmp-から外す"
 en = "exclude-tmp-from-the-checks"
-ja_hash = "99dcdaed85e6"
-en_hash = "82caf0cc2f34"
+ja_hash = "1c5f7aa0f08b"
+en_hash = "d5a052daa5e7"
 
 [[section]]
 file = "src/agents_harness/skills/tmp-workspace/SKILL.md"
 ja = "残したいものだけ追跡する"
 en = "track-only-what-you-want-to-keep"
-ja_hash = "c3914768c067"
-en_hash = "59505e2deab3"
+ja_hash = "8939752bb172"
+en_hash = "43b9c6e84395"
 
 [[section]]
 file = "src/agents_harness/skills/tmp-workspace/SKILL.md"
@@ -1207,8 +1207,8 @@ en_hash = "72bcbea07bc6"
 file = "src/agents_harness/template/.config/agent-harness.toml.seed"
 ja = ""
 en = ""
-ja_hash = "fc932665b770"
-en_hash = "ddafd7e2d4f0"
+ja_hash = "203b32326523"
+en_hash = "ce8c79cd4404"
 
 [[section]]
 file = "src/agents_harness/template/.config/eslint.config.mjs.seed"
