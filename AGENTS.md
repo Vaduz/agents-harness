@@ -77,6 +77,13 @@
 - [このリポジトリの配置](./docs/development.md#このリポジトリの配置)
 - [ファイルとディレクトリは意味空間で分ける（階層的抽象化）](./docs/development.md#ファイルとディレクトリは意味空間で分ける階層的抽象化)
 
+## ハーネスの構造
+
+サブコマンドが共通して守る規則
+（→ [docs/architecture.md](./docs/architecture.md#ハーネスの構造)）。
+
+- [サブコマンドの規則](./docs/architecture.md#サブコマンドの規則)
+
 ## 派生リポジトリへの配布
 
 派生リポジトリがハーネスを受け取り、固定したバージョンを起動し、バージョンアップする仕組み
@@ -185,7 +192,6 @@
 - [package と CLI の名前](./docs/package.md#package-と-cli-の名前)
 - [このリポジトリの配置](./docs/package.md#このリポジトリの配置)
 - [src/ の中の割り当て](./docs/package.md#src-の中の割り当て)
-- [CLI の下位コマンド](./docs/package.md#cli-の下位コマンド)
 - [役目を終えるものと形を変えるもの](./docs/package.md#役目を終えるものと形を変えるもの)
 - [このリポジトリ自身の決定の置き場](./docs/package.md#このリポジトリ自身の決定の置き場)
 - [Rust の実行ファイルの形](./docs/package.md#rust-の実行ファイルの形)

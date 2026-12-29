@@ -20,7 +20,7 @@ use crate::tempdir::TempDir;
 pub fn description() -> String {
     msg!(
         "harness_only.help",
-        "実行ファイルを入れて init しただけの clone で、check（hook）と doctor が通るかを見る（{ref:docs/package.md#cli-の下位コマンド}）。
+        "実行ファイルを入れて init しただけの clone で、check（hook）と doctor が通るかを見る（{ref:docs/development.md#commit-前のチェック}）。
 
     harness harness-only [--keep] [--package-dir <dir>]
 

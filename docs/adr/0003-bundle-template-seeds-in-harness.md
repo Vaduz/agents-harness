@@ -15,8 +15,7 @@
   seed を当てる（テンプレートの checkout と git の URL を渡す形）。バージョンは agents-template の conf.d から取る（バージョンの固定を conf.d の 1 行で持つ形）。
 - 同じく 3 つ目: agents-template の CI は、固定したバージョンを導入し、sync の `--check`・check・派生リポジトリの 1 回目の検査を回す。
 - 同じく 4 つ目: このリポジトリの CI の check-derived は、agents-template の checkout を使う。
-- `harness template` の「初回かどうかを clone に記録しない」「記録は増やさない」（docs/package.md の
-  [CLI の下位コマンド](../package.md#cli-の下位コマンド)の template の項と、`template --help` の説明）。
+- `harness template` の「初回かどうかを clone に記録しない」「記録は増やさない」（[docs/decisions/template.md / seed の 3 方向マージは template の下位コマンドが引き継ぐ](../decisions/template.md#seed-の-3-方向マージは-template-の下位コマンドが引き継ぐ)と、`template --help` の説明）。
 
 今の形で起きていること。
 
@@ -146,6 +145,6 @@
   clone では、記録の SHA-1 の名前で引けないので書かない。読めないときは、次のバージョンで「取り込んだバージョンの中身が無い」と出し、
   手で整えて記録し直す。
 - clone を問わず次のバージョンで当てたいファイルは、同梱の今のバージョンの中身を一度そのパスで commit して履歴に残す（手順は
-  `template --help` の `--resolved` の項と、[docs/package.md / CLI の下位コマンド](../package.md#cli-の下位コマンド)の template の項）。
+  `template --help` の `--resolved` の項と、[docs/decisions/template.md / template apply --resolved は同梱の今のバージョンを記録する](../decisions/template.md#template-apply---resolved-は同梱の今のバージョンを記録する)）。
 - 採らなかった案（辿れる形で残す・基点の写しを派生リポジトリに追跡する・過去のバージョンの中身を同梱する）は、この ADR の
-  決定（記録の形・同梱しないもの）を改めるので採らなかった。理由の詳細は同じ template の項。
+  決定（記録の形・同梱しないもの）を改めるので採らなかった。理由の詳細は同じ記録。
