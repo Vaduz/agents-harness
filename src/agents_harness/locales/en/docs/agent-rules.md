@@ -1,38 +1,40 @@
 # Agent operating principles
 
-The authoritative source of the rules to observe while working. Only rules that cannot be enforced by machine
-(rules that do not take the form of a command) are placed here.
-Those that take a form that can be stopped are stopped by the PreToolUse guard before they run, so they are not
-written here
+The rules to observe while working are defined in this document. It holds only rules that cannot be enforced by machine because
+they do not take the form of a command.
+Those that take a form that can be stopped are stopped by the PreToolUse guard before they run, so they are not written here
 (→ [Blocking and advisory hooks](./hooks.md#blocking-and-advisory-hooks)).
 
-All rules share one premise: the working tree does not belong to the agent. It may contain uncommitted changes
-made by a person or by another session.
+All rules share one premise: the working tree does not belong to the agent alone. It may contain uncommitted changes made by a
+person or by another session.
 
 # Do not commit changes you did not make
 
-If the working tree is dirty when the session starts, that is the work of another session or a person.
-Do not fix it, delete it, or pull it into a commit; decide the order with its owner.
-The SessionStart hook reports the state at the start.
+- If the working tree has changes when the session starts, they are the work of another session or a person.
+- Do not fix them, delete them, or include them in a commit. Decide the order with their owner.
+- A SessionStart hook reports the state at the start.
 
 # Name the paths you commit
 
-Do not use `git add -A` or `git add .` (the guard stops them). `git commit` does not pass without a pathspec
-either. What `-A` stages is not "what you touched" but "what is there", and it pulls in files that a person was
-editing in another area as they are.
+- Do not use `git add -A` or `git add .` (the guard stops them).
+- Run `git commit` with a pathspec. The guard stops a `git commit` without a pathspec, except in the middle of a merge, a rebase and
+  the like.
+- `-A` stages not the files you touched but all changes in the working tree. A file that a person is editing in another area also
+  goes into the commit as it is.
 
-A pathspec only narrows the range of effect; it does not eliminate it. Both `git add <path>` and
-`git commit -- <path>` take the whole working-tree state of that file. Uncommitted hunks of other sessions in the
-same file are included in full even when the path is listed explicitly.
-"It is safe because a pathspec was given" is not true.
+A pathspec only narrows what gets mixed in; it does not eliminate it.
 
-After staging, check down to the hunks with `git diff --cached` before committing. `git status` works per file,
-so it cannot reveal someone else's changes mixed into the same file.
+- Both `git add <path>` and `git commit -- <path>` take the whole working-tree state of that file.
+- Uncommitted hunks of other sessions in the same file are all included in the commit even when the path is named.
+- Having given a pathspec is no ground for calling it safe.
+- After staging, check down to the hunks with `git diff --cached` before committing. `git status` works per file, so it does not
+  reveal someone else's changes mixed into the same file.
 
 In a commit that moves a file, put both the destination and the source in the pathspec.
-`git mv` puts the deletion of the source and the addition of the destination into the index, but if the pathspec
-points only to the destination, the deletion is left out of the commit, and the same file remains tracked in 2
-places. In the working tree it appears to be gone, so the checks pass too, and it is found only after cloning.
+
+- `git mv` puts the deletion of the source and the addition of the destination into the index. If the pathspec points only to the
+  destination, the deletion does not go into the commit, and the same file remains tracked in 2 places.
+- In the working tree the source appears to be gone, so the checks pass too, and it is found only after cloning.
 
 The on / off switches of the rules are in `[git]` (→
 [Filling in the settings / The blocking side and the non-blocking side](./configuration.md#the-blocking-side-and-the-non-blocking-side)).

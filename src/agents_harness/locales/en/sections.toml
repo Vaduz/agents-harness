@@ -675,22 +675,22 @@ en_hash = "07eea7019e44"
 file = "src/agents_harness/docs/agent-rules.md"
 ja = "エージェント運用の原則"
 en = "agent-operating-principles"
-ja_hash = "9a706010c828"
-en_hash = "1e3482f57e9b"
+ja_hash = "ca0632118655"
+en_hash = "1a601acaa097"
 
 [[section]]
 file = "src/agents_harness/docs/agent-rules.md"
 ja = "自分が変更していないファイルを-commit-に含めない"
 en = "do-not-commit-changes-you-did-not-make"
-ja_hash = "ed7f391671b8"
-en_hash = "dbba86857e15"
+ja_hash = "e9a28363fb22"
+en_hash = "b11739743453"
 
 [[section]]
 file = "src/agents_harness/docs/agent-rules.md"
 ja = "commit-するパスを指定する"
 en = "name-the-paths-you-commit"
-ja_hash = "90584907937e"
-en_hash = "f184d4926867"
+ja_hash = "93acedea2266"
+en_hash = "65a67a326051"
 
 [[section]]
 file = "src/agents_harness/docs/agent-rules.md"
