@@ -359,7 +359,7 @@ following.
 - Do not rephrase it and do not run it again.
 - Report to the user that it was stopped, and show the stopped command and the message. Adding permission rules belongs to the
   owner of the repository.
-- When a review is stopped, you can still run `reject`. The message of `reject` carries the same text.
+- When a review is stopped, you can still run `reject`. The message of `reject` carries the same content.
 - When a merge is stopped, the user merges on GitHub or runs the same command. After that, `accept` reads MERGED.
 - Write on the Issue that you were stopped.
 
@@ -371,7 +371,7 @@ back before closing, in the same conversation.
 
 1. Write what to fix. In the push flow, comment on the Issue; in the PR flow, leave a comment on the pull request (the command
    of a comment is in step 4 of "Review and merge in the PR flow").
-2. Run `harness tasks reject <Issue number> --reason '…'`. Put the same text in the reason.
+2. Run `harness tasks reject <Issue number> --reason '…'`. Put the same content in the reason, in the language of the messages.
    - `reject` returns the record to working and sends it to the Worker. In the PR flow, it sends the number and the address of
      the pull request with it.
    - Do not send work back with a message only. The record stays reported, the Worker cannot report again, and the reported
@@ -526,8 +526,8 @@ When a screen cannot be driven, do the following.
 
 Changing the values of a running Worker to explicit values.
 
-- Only when the user says so, run
-  `src/agents_harness/bin/bootstrap workers set --worker <number> [--model <name>] [--effort <level>]`. Add `--check` first.
+- Change to explicit values only when the user says so.
+- Run `src/agents_harness/bin/bootstrap workers set --worker <number> [--model <name>] [--effort <level>]`. Add `--check` first.
   Without values it uses the pair of that number in the settings.
 - Do not type `/model` or `/effort` into a Worker's pane yourself. They rewrite the user's settings.
 - Nothing is sent while the task is being worked or reported. A change in the middle of a conversation makes the whole history
@@ -553,7 +553,7 @@ Changing the values of a running Worker to explicit values.
 Confirm that all Workers are running.
 
 1. See the list and the states with ListAgents.
-2. Have each Worker run `harness version` through SendMessage.
+2. Have each Worker run `harness version` through SendMessage. Send to a Codex Worker with `harness message`.
 3. Check whether an answer comes back and whether the pinned version and the installed version match.
 4. Restart the pane of a Worker that does not answer, by the steps of "When a Worker is stopped".
 
@@ -624,16 +624,15 @@ There are two screens: the folder trust screen `Trust this folder?`, and then th
 1. Read the screen with `tmux capture-pane -p -t <pane id>` and confirm these two.
    - The screen heading and the clone's path (on the screen's second line) match those in the output, and it is a Worker clone
      that the harness made.
-   - The options include `1. Trust and continue`. `Trust this folder?` is also the heading of the folder trust confirmation of
-     Claude Code (seen in 2.1.358), so the options are what shows that this is the screen of Codex. A screen with the options
-     `No, exit` and `Yes, I trust this folder` is the screen of Claude Code: follow "Claude folder trust confirmation" below.
-     `Enter` alone ends Claude Code.
-   - If any of these does not hold, send nothing and ask the user.
+   - On a screen with the heading `Trust this folder?`, the options include `1. Trust and continue`. The folder trust
+     confirmation of Claude Code has the same heading (seen in 2.1.358), so the options are what shows that this is the screen of
+     Codex. A screen with the options `No, exit` and `Yes, I trust this folder` is the screen of Claude Code: follow "Claude
+     folder trust confirmation" below. `Enter` alone ends Claude Code.
+   - Otherwise, if any check that applies to the screen does not hold, send nothing and ask the user.
 2. When you get the approval, show the pane id, the screen heading and the clone's path. For the hook screen, also show the
    number of hooks on the screen and the number of hooks in `.agents/hooks.json`.
 3. On the folder screen, choose `1. Trust and continue` with `tmux send-keys -t <pane id> Enter`. A digit key does not select
-   it (measured on codex-cli 0.166.0). After sending, read the screen and confirm that the hook screen is shown. Get a separate
-   approval for the hook screen.
+   it (measured on codex-cli 0.166.0). Get a separate approval for the hook screen that follows.
 4. Answer the hook screen in this order. The `›` starts on `1. Review hooks`, so `Enter` alone goes on to the screen that
    reviews the hooks.
    1. Send `tmux send-keys -t <pane id> Down`.
@@ -692,8 +691,8 @@ Worker cannot run".
 1. Confirm the target pane and the start line with `src/agents_harness/bin/bootstrap restart --worker <number> --resume --check`
    (`--pane <id>` to point by pane id). If it stops, read the reason shown and fix it, or confirm with the user.
 2. Run it without `--check`. claude with the same conversation id restarts in the Worker's pane. Your own pane does not change.
-3. Prompt the restarted Worker through SendMessage to confirm that `harness restart --status` shows that it was restarted from
-   the Organizer's pane.
+3. Prompt the restarted Worker through SendMessage to confirm that `harness restart --status` shows `restarted with harness
+   restart --resume from the organizer pane (pane id, session id)`.
 
 - A Worker started by hand without `AGENT_ROLE` can also be restarted with `--worker`. When pointing with `--pane`, add
   `--role worker`.

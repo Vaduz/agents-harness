@@ -299,7 +299,7 @@ PR の形では、PR の head の差分を読む（「PR の形のレビュー�
 
 - 言い換えず、もう一度実行しない。
 - 止められたことをユーザへ報告し、止められたコマンドと文面を示す。許可の規則を足すのは、リポジトリの持ち主である。
-- review が止められたときは、`reject` は実行できる。`reject` のメッセージが同じ文面を運ぶ。
+- review が止められたときは、`reject` は実行できる。`reject` のメッセージが同じ内容を運ぶ。
 - merge が止められたときは、ユーザが GitHub 上で merge するか、同じコマンドを実行する。その後、`accept` が MERGED を読む。
 - 止められたことは、Issue に書く。
 
@@ -309,7 +309,7 @@ PR の形では、PR の head の差分を読む（「PR の形のレビュー�
 進んでいるときである。Worker が既定のブランチを merge するだけでよいときも、差し戻す。閉じる前に、同じ会話のまま差し戻す。
 
 1. 直す点を書く。push の形では Issue にコメントし、PR の形では PR に comment を残す（comment のコマンドは「PR の形のレビューと merge」の 4 番）。
-2. `harness tasks reject <Issue 番号> --reason '…'` を実行する。理由には、同じ文面を入れる。
+2. `harness tasks reject <Issue 番号> --reason '…'` を実行する。理由には、同じ内容をメッセージの言語で入れる。
    - `reject` は、記録を作業中へ戻し、Worker に送る。PR の形では、PR の番号とアドレスを添えて送る。
    - 差し戻しをメッセージだけで送らない。記録が報告済みのままになり、Worker はもう一度報告できず、報告の commit が古いまま残る。
      branch を進めてほしいとき（既定のブランチへの追従など）も、`reject` で求める。
@@ -451,8 +451,9 @@ Worker だけを開き、担当の途中の clone は開かない。次の順で
 
 動いている Worker の値を、明示した値に替える。
 
-- ユーザの指示があるときだけ、`src/agents_harness/bin/bootstrap workers set --worker <番号> [--model <名前>] [--effort <段階>]` を実行する。
-  先に `--check` を付ける。値を省くと、設定のその番号のペアになる。
+- 明示した値に替えるのは、ユーザの指示があるときだけである。
+- `src/agents_harness/bin/bootstrap workers set --worker <番号> [--model <名前>] [--effort <段階>]` を実行する。先に `--check` を付ける。
+  値を省くと、設定のその番号のペアになる。
 - `/model` や `/effort` を、Worker のペインへ自分で入力しない。ユーザの設定を書き換える。
 - 担当が作業中か報告済みのときは、送られない。会話の途中で替えると、履歴の全部を読み直す。
 - 理由が出て終了コード 1 になったときは、直ってから、もう一度実行する。
@@ -474,7 +475,7 @@ Worker だけを開き、担当の途中の clone は開かない。次の順で
 Worker の全員が動いているかを確認する。
 
 1. ListAgents で、一覧と状態を見る。
-2. 各 Worker へ SendMessage で、`harness version` を実行させる。
+2. 各 Worker へ SendMessage で、`harness version` を実行させる。Codex の Worker には `harness message` で送る。
 3. 答えが返るかと、固定したバージョンと導入済みのバージョンが合っているかを確認する。
 4. 答えない Worker のペインは、「Worker が停止したとき」の手順で再起動する。
 
@@ -534,14 +535,14 @@ Worker の全員が動いているかを確認する。
 
 1. `tmux capture-pane -p -t <ペイン id>` で画面を読み、次の 2 つを確認する。
    - 画面の見出しと clone のパス（画面の 2 行目）が、出力に出たものと一致し、ハーネスが作った Worker の clone である。
-   - 選択肢に `1. Trust and continue` がある。`Trust this folder?` は Claude Code のフォルダの信頼の確認の見出しでもある
-     （2.1.358 で確認）ので、選択肢で Codex の画面だと確認する。選択肢が `No, exit` と `Yes, I trust this folder` の画面は
-     Claude Code のもので、下の「Claude のフォルダの信頼の確認」に従う。`Enter` だけを送ると、Claude Code は終了する。
-   - 1 つでも合わないときは、何も送らず、ユーザに聞く。
+   - 見出しが `Trust this folder?` の画面では、選択肢に `1. Trust and continue` がある。この見出しは Claude Code のフォルダの信頼の
+     確認にもある（2.1.358 で確認）ので、選択肢で Codex の画面だと確認する。選択肢が `No, exit` と `Yes, I trust this folder` の
+     画面は Claude Code のもので、下の「Claude のフォルダの信頼の確認」に従う。`Enter` だけを送ると、Claude Code は終了する。
+   - それ以外で、その画面に当てはまる確認が 1 つでも合わないときは、何も送らず、ユーザに聞く。
 2. 承認を得るときは、ペイン id・画面の見出し・clone のパスを示す。フックの画面では、画面のフックの数と、`.agents/hooks.json` の
    フックの数も示す。
 3. フォルダの画面は、`tmux send-keys -t <ペイン id> Enter` で `1. Trust and continue` を選ぶ。数字のキーでは選べない
-   （codex-cli 0.166.0 の実測）。送った後に画面を読み、フックの画面が出たことを確認する。フックの画面にも、別に承認を得る。
+   （codex-cli 0.166.0 の実測）。続けて出るフックの画面にも、別に承認を得る。
 4. フックの画面は、次の順で答える。最初に `›` があるのは `1. Review hooks` なので、`Enter` だけでは、フックを確認する画面へ進む。
    1. `tmux send-keys -t <ペイン id> Down` を送る。
    2. `tmux capture-pane` で、`›` が `2. Trust all and continue` に移ったことを読む。
@@ -594,7 +595,8 @@ Worker が guard や auto mode の分類器に止められて、自分では `ha
 1. `src/agents_harness/bin/bootstrap restart --worker <番号> --resume --check`（ペイン id で指定するなら `--pane <id>`）で、対象のペインと
    起動の行を確認する。止められたら、出た理由を読んで直すか、ユーザに確認する。
 2. `--check` を外して実行する。Worker のペインで、同じ会話の id の claude が再起動する。自分のペインは変わらない。
-3. 再起動した Worker に、`harness restart --status` で「Organizer のペインから再起動された」と出ることを確認するよう、SendMessage で促す。
+3. 再起動した Worker に、`harness restart --status` で「organizer のペイン（ペイン id・セッション id）から harness restart --resume で再起動された」と
+   出ることを確認するよう、SendMessage で促す。
 
 - 手動で起動されて `AGENT_ROLE` の無い Worker も、`--worker` で再起動できる。`--pane` で指定するなら、`--role worker` を付ける。
 - 指定の形と、止まる条件は `src/agents_harness/docs/sessions.md` の「Organizer による Worker の再起動」。

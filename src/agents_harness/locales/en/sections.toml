@@ -885,15 +885,15 @@ en_hash = "2f72dfd75c53"
 file = "src/agents_harness/prompts/organizer.md"
 ja = "止められたとき"
 en = "when-you-are-stopped"
-ja_hash = "a40ad32fd253"
-en_hash = "72b0b27d1778"
+ja_hash = "4c414d6b3502"
+en_hash = "ba78452b3f22"
 
 [[section]]
 file = "src/agents_harness/prompts/organizer.md"
 ja = "差し戻し"
 en = "sending-work-back"
-ja_hash = "85c2ae76f818"
-en_hash = "5234218e0f86"
+ja_hash = "bc72c643749a"
+en_hash = "980557e63181"
 
 [[section]]
 file = "src/agents_harness/prompts/organizer.md"
@@ -920,8 +920,8 @@ en_hash = "101464adb51f"
 file = "src/agents_harness/prompts/organizer.md"
 ja = "worker-のモデルと-effort"
 en = "the-model-and-effort-of-a-worker"
-ja_hash = "d117a4236832"
-en_hash = "64ad8635ed4b"
+ja_hash = "9166a5195f0a"
+en_hash = "e9a0a5eadbb0"
 
 [[section]]
 file = "src/agents_harness/prompts/organizer.md"
@@ -941,8 +941,8 @@ en_hash = "d214ffa73310"
 file = "src/agents_harness/prompts/organizer.md"
 ja = "バージョンアップした後と再起動した後"
 en = "after-a-version-upgrade-and-after-a-restart"
-ja_hash = "7fb80dff90cb"
-en_hash = "030f1545272c"
+ja_hash = "dd817d708979"
+en_hash = "b3c21621db53"
 
 [[section]]
 file = "src/agents_harness/prompts/organizer.md"
@@ -962,8 +962,8 @@ en_hash = "4967296e21b3"
 file = "src/agents_harness/prompts/organizer.md"
 ja = "codex-の信頼の画面"
 en = "codex-trust-screens"
-ja_hash = "c9be7023accb"
-en_hash = "d679f1adfea3"
+ja_hash = "e058ca03c86c"
+en_hash = "10f75b00312e"
 
 [[section]]
 file = "src/agents_harness/prompts/organizer.md"
@@ -976,8 +976,8 @@ en_hash = "7d3188229792"
 file = "src/agents_harness/prompts/organizer.md"
 ja = "worker-が停止したとき"
 en = "when-a-worker-is-stopped"
-ja_hash = "76957e9029d6"
-en_hash = "c129dba89774"
+ja_hash = "5e75fd9b56ff"
+en_hash = "3b43ed3c9709"
 
 [[section]]
 file = "src/agents_harness/prompts/organizer.md"
