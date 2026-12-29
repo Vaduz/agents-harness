@@ -67,7 +67,7 @@ fn look(root: &Path) -> Option<Found> {
 pub(super) fn unchecked() -> Vec<String> {
     vec![msg!(
         "init.documents_unchecked",
-        "このリポジトリの文書を harness docs と harness markup で確認する（指摘があると harness doctor が fail にする）"
+        "このリポジトリの文書を harness docs と harness markup で確認する（指摘があると harness doctor が失敗する）"
     )]
 }
 
@@ -154,7 +154,7 @@ fn ways_out(found: &Found, settings: &str) -> Vec<String> {
     }
     lines.push(msg!(
         "init.way_all",
-        "文書の確認を全部やめる: harness config set docs.enabled false（docs・markup・claims・drift の 4 本が止まる）"
+        "文書の確認を全部やめる: harness config set docs.enabled false（docs・markup・claims・drift の 4 つのチェックが止まる）"
     ));
     lines
 }
@@ -168,7 +168,7 @@ fn item(found: &Found, link_lines: &[String], settings: &str) -> Option<Vec<Stri
     let mut lines = vec![
         msg!(
             "init.documents_head",
-            "このリポジトリの文書に指摘がある（{counts}）。このままだと harness doctor が fail になる（配る CI の workflow も doctor を回す）",
+            "このリポジトリの文書に指摘がある（{counts}）。このままだと harness doctor が失敗する（配布する CI の workflow も doctor を実行する）",
             counts = counts(found)
         ),
         msg!(
@@ -229,7 +229,7 @@ mod tests {
         let text = lines.join("\n");
         assert!(text.contains("require_index_coverage false"), "{text}");
         assert!(text.contains("require_anchor false"), "{text}");
-        assert!(text.contains("\"docs/c.md\" = \"<reason>\""), "{text}");
+        assert!(text.contains("\"docs/c.md\" = \"<理由>\""), "{text}");
         assert!(!text.contains("行き先の無い参照"), "{text}");
         // The directory form names only the table of what was found.
         assert!(text.contains("[docs.markup_exempt_dirs]"), "{text}");
@@ -238,7 +238,7 @@ mod tests {
 
         let target = item(&found(&[(Kind::MissingTarget, "docs/m.md")], &[]), &[], "").expect("item");
         let text = target.join("\n");
-        assert!(text.contains("\"docs/m.md\" = \"<reason>\""), "{text}");
+        assert!(text.contains("\"docs/m.md\" = \"<理由>\""), "{text}");
         assert!(!text.contains("harness markup 0"), "{text}");
         assert!(!text.contains("require_anchor"), "{text}");
     }

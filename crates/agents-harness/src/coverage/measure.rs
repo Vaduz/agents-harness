@@ -153,7 +153,7 @@ const CLEAN_TIMEOUT: u64 = 120;
 fn component_failed(spec: &Coverage, why: &str) -> String {
     msg!(
         "coverage.component_failed",
-        "component {component} を足せなかった（{why}）。手で入れる: {install}",
+        "component {component} を追加できない（{why}）。手動でインストールする: {install}",
         component = spec.component,
         why = why,
         install = install_hint(spec, &[Missing::Component])
@@ -173,7 +173,7 @@ pub fn install(root: &Path, spec: &Coverage, timeout: u64) -> Vec<String> {
         if ok {
             lines.push(msg!(
                 "coverage.installed",
-                "カバレッジの道具を入れた: {tools}",
+                "カバレッジのツールをインストールした: {tools}",
                 tools = spec.mise_tool
             ));
         } else if !message.is_empty() {
@@ -188,14 +188,20 @@ pub fn install(root: &Path, spec: &Coverage, timeout: u64) -> Vec<String> {
         match process::timed::run_prepared(&mut add, std::time::Duration::from_secs(timeout)) {
             Ok(raw) if raw.code == Some(0) => lines.push(msg!(
                 "coverage.component_installed",
-                "toolchain に component を足した: {component}（rustup component add）",
+                "toolchain に component を追加した: {component}（rustup component add）",
                 component = spec.component
             )),
             Ok(raw) => lines.push(component_failed(
                 spec,
                 String::from_utf8_lossy(&raw.stderr).lines().last().unwrap_or("").trim(),
             )),
-            Err(_) => lines.push(component_failed(spec, "rustup を起動できない・時間切れ")),
+            Err(_) => lines.push(component_failed(
+                spec,
+                &msg!(
+                    "coverage.rustup_failed",
+                    "rustup を起動できないか、制限時間内に終わらない"
+                ),
+            )),
         }
     }
     lines

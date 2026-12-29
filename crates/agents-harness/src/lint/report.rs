@@ -28,7 +28,7 @@ fn print_text(rows: &[Row], missing: &[&'static str], over_limit: usize, unreada
             "{}",
             msg!(
                 "lint.over_limit",
-                "検査に渡す対象が {count} 件で上限を超えたので回していない。手で回すこと",
+                "linter に渡すファイルが {count} 件で --max-files を超えたので、実行していない。手動で harness lint を実行する",
                 count = over_limit
             )
         );
@@ -53,7 +53,7 @@ fn print_text(rows: &[Row], missing: &[&'static str], over_limit: usize, unreada
                 "— {}",
                 msg!(
                     "lint.linked_missing",
-                    "{name} の {tool} 連携は道具が無いので回していない。入れる: {install}",
+                    "{name} の {tool} 連携は、ツールが無いので実行していない。インストールする: {install}",
                     name = row.name,
                     tool = tool,
                     install = languages::tools::install_hint(std::slice::from_ref(tool))
@@ -67,7 +67,7 @@ fn print_text(rows: &[Row], missing: &[&'static str], over_limit: usize, unreada
             "— {}",
             msg!(
                 "lint.tool_missing",
-                "{name} は道具が無いので回していない。入れる: {install}",
+                "{name} は、ツールが無いので実行していない。インストールする: {install}",
                 name = name,
                 install = languages::tools::install_hint(&targets)
             )
@@ -78,7 +78,7 @@ fn print_text(rows: &[Row], missing: &[&'static str], over_limit: usize, unreada
             "— {}",
             msg!(
                 "lint.unreadable_names",
-                "UTF-8 でない名前のファイル {count} 件は lint の対象から外した（git ls-files -z で確認する）",
+                "名前が UTF-8 でないファイル {count} 件は、lint の対象にしていない（git ls-files -z で確認する）",
                 count = unreadable
             )
         );
@@ -88,7 +88,7 @@ fn print_text(rows: &[Row], missing: &[&'static str], over_limit: usize, unreada
             "{}",
             msg!(
                 "lint.nothing",
-                "回す linter が無い（対象の拡張子の追跡ファイルが無いか、設定で切ってある）"
+                "実行する linter が無い（対象の拡張子の追跡ファイルが無いか、設定で無効にしている）"
             )
         );
     }

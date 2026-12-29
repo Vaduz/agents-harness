@@ -51,7 +51,7 @@ pub(super) fn run_language(root: &Path, spec: &Coverage, options: &Options, scop
             "— {}",
             msg!(
                 "coverage.git_failed",
-                "{language}: commit の差分を読めないので、カバレッジは判定していない",
+                "{language}: commit の差分を読めないので、カバレッジを判定していない",
                 language = spec.name
             )
         );
@@ -63,7 +63,7 @@ pub(super) fn run_language(root: &Path, spec: &Coverage, options: &Options, scop
             "· {}",
             msg!(
                 "coverage.nothing_changed",
-                "{language}: 変えた {extensions} のファイルが無いので、カバレッジは測っていない",
+                "{language}: 変えた {extensions} のファイルが無いので、カバレッジを測っていない",
                 language = spec.name,
                 extensions = spec.extensions.join(&msg!("coverage.list_separator", "・"))
             )

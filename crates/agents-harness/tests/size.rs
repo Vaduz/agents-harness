@@ -73,7 +73,7 @@ fn a_file_over_the_limit_stops_with_its_path_and_lines() {
     assert!(out.contains(&format!("{big}  301 行（限度 300）")), "{out}");
     assert!(!out.contains(&edge), "{out}");
     assert!(
-        out.contains("— rust: 関数の長さと引数は測っていない（cargo clippy が無い）"),
+        out.contains("— rust: cargo clippy が無いので、関数の行数と引数を測っていない"),
         "{out}"
     );
     assert!(text(&done.stderr).contains("意味空間"), "{}", text(&done.stderr));
@@ -89,7 +89,10 @@ fn a_missing_tool_does_not_stop_a_clean_repository() {
     let scratch = Scratch::new("size-no-tool");
     let root = repo(&scratch, "", &[(&format!("{SRC}/a.rs"), code(10))]);
     let out = expect(&run(&root, &[]), 0);
-    assert!(out.contains("— rust: 関数の長さと引数は測っていない"), "{out}");
+    assert!(
+        out.contains("— rust: cargo clippy が無いので、関数の行数と引数を測っていない"),
+        "{out}"
+    );
     assert!(out.contains("限度を超えるファイル 0 件"), "{out}");
     write(&root, &format!("{SRC}/a.rs"), &code(301));
     expect(&run(&root, &[]), 1);
@@ -290,6 +293,6 @@ fn usage_errors_exit_with_2() {
     for args in [&["--bogus"][..], &["--no-gate", "x"][..], &["--findings"][..]] {
         let done = run(&root, args);
         expect(&done, 2);
-        assert!(text(&done.stderr).contains("使い方: size"), "{args:?}");
+        assert!(text(&done.stderr).contains("使い方: harness size"), "{args:?}");
     }
 }

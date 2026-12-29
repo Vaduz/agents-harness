@@ -1746,7 +1746,7 @@ fn init_reports_the_documents_that_do_not_pass_and_changes_no_setting() {
         "目次に無い見出し 3",
         "harness markup 1 件（1 ファイル）",
         "harness config set docs.require_index_coverage false",
-        "\"docs/guide.md\" = \"<reason>\"",
+        "\"docs/guide.md\" = \"<理由>\"",
         "harness config set docs.enabled false",
         placed_line,
     ] {

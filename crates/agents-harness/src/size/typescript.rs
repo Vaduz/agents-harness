@@ -73,7 +73,7 @@ fn read(output: &str) -> Result<Vec<Finding>, Outcome> {
             "✗ {}",
             msg!(
                 "size.typescript.bad_output",
-                "typescript: 検査器の出力を読めない: {err}",
+                "typescript: チェッカーの出力を読めない: {err}",
                 err = err
             )
         )],

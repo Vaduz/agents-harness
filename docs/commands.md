@@ -30,14 +30,14 @@ hook の配線と git の hook は、派生リポジトリでは bootstrap の .
     hook              hook の本体を起動する（hook <名前>。名前の一覧は hook --help）
 
   コードの検査:
-    lint              拡張子から決まる linter
-    coverage          在る言語のテストのカバレッジを測り、変えた行が通っていなければ止める
-    size              在る言語のコードの大きさ（ファイルの大きさ・関数の長さ・引数の数）を測り、限度を超えるものを止める
-    ts-syntax         同梱の TypeScript が構文として読めるか
-    exports           未使用の値 export（Node）
-    cycles            親子の循環参照（Node）
-    mocks             無効になった mock（Node）
-    deps              宣言していない依存（Node）
+    lint              拡張子から決まる linter を実行する
+    coverage          テストのカバレッジを測り、変えた行のテストが足りなければ失敗にする
+    size              ファイルの行数・関数の行数・引数の数が限度を超えるものをエラーにする
+    ts-syntax         追跡している TypeScript が構文として読めるかをチェックする
+    exports           import されていない export を検出する（Node）
+    cycles            親子のファイルの循環 import を検出する（Node）
+    mocks             無効になった mock を検出する（Node）
+    deps              宣言していない依存を検出する（Node）
 
   文書:
     docs              文書内のパス・リンク・見出しが実在するかをチェックする
@@ -213,8 +213,8 @@ Release が隠れているなど）は、下げず、起動しているバージ
      まとめた 1 行の `git add` を出して使う人に任せる。
    - 「次にすること」は、ステージしたファイルの数と、当てられなかったファイルの整え方（見比べて手で直す・単位を断る・単位を
      上書きする）を案内する（`template::output::report::error_step()`）。
-   - ステージしたファイルが在れば、書き終えた clone で `harness docs` と `harness markup` を回し（1 本の上限 60 秒）、指摘が
-     在れば「次にすること」に、件数・直し方・確認のやめ方を出す。何も聞かず、設定は書き換えず、終了コードも変えない。回せない
+   - ステージしたファイルが在れば、書き終えた clone で `harness docs` と `harness markup` を実行し（1 つの上限 60 秒）、指摘が
+     在れば「次にすること」に、件数・直し方・確認のやめ方を出す。何も聞かず、設定は書き換えず、終了コードも変えない。実行できない
      とき・seed を固定したバージョンに任せるとき・`--dry` は、コマンドの名前だけを出す。
 
 置くファイルのうち、配線・役割文・配置・固定とその記録（文書を除く届けるファイル）を `.gitignore` が無視していると、init は何かを書く前に、どの行がどのファイルを無視しているかと直す行を示す（`git add -f` では越えない）。標準入力が端末のときは、その行を書き換え・足してよいかを [y/N] で聞き、はいなら `.gitignore` を直して（stage も commit もしない）、無視されなくなったことを確かめてから続ける。端末でない・いいえ・`--dry` のときは、直し方を示して 1 で止まる。
@@ -598,169 +598,232 @@ hook の名前:
 ### lint
 
 ```text
-lint — 拡張子から決まる linter
+lint — 拡張子から決まる linter を実行する
 
-追跡ファイルの拡張子から決まる linter を回す。
+追跡ファイルの拡張子から決まる linter を実行し、指摘があれば終了コード 1 で終わる。
 
     harness lint [パス...] [--json] [--max-files N] [--install]
 
-どの拡張子でどれを回すかは言語ガードの表（src/agents_harness/docs/languages.md#拡張子から-linter-を決める）が正本。
-パスを渡さなければ追跡ファイル全部。道具が無いことでは落ちず、入れるコマンドを 1 行出して 0 で終わる。落ちるのは
-linter が指摘を返したときだけ。`--max-files` は 1 回に掛ける件数の上限（超えたら回さない。0 なら上限なし）。
-`--install` は、回す前に足りない道具を入れる（`[linters] install = false` なら何もしない）。
+実行する linter:
+- 拡張子と linter の対応の定義は、言語ガードの表（src/agents_harness/docs/languages.md#拡張子から-linter-を決める）にある。
+- パスを指定しなければ、追跡ファイルの全部が対象。
+- 設定の `[linters] skip` に書いた linter は実行しない。
+- ツールが無い linter は実行せず、インストールするコマンドを出力する。これは失敗にしない。
+
+オプション:
+    --install       実行する前に、無いツールをインストールする（[linters] install = false なら何もしない）
+    --max-files N   linter に渡すファイル数の合計が N を超えたら、何も実行せず、その件数を出力する。0 か指定なしは上限なし
+    --json          結果を JSON で出力する
+
+終了コード:
+    0  指摘が無い（ツールが無い場合と、上限を超えた場合も含む）
+    1  linter が指摘を返した、起動できない、または 300 秒で終わらない
+    2  知らないフラグ
 ```
 
 ### coverage
 
 ```text
-coverage — 在る言語のテストのカバレッジを測り、変えた行が通っていなければ止める
+coverage — テストのカバレッジを測り、変えた行のテストが足りなければ失敗にする
 
-在る言語のテストのカバレッジを測り、変えた行をテストが通っていない commit を止める。
+リポジトリにある言語のテストのカバレッジを測り、commit で変えた行のテストが足りなければ終了コード 1 で終わる。
 
     harness coverage [--always] [--strict] [--install] [--parallel] [--lcov <ファイル>]
 
-言語ごとの測り方は言語ガードの表（src/agents_harness/docs/languages.md#テストのカバレッジ）が正本。変えた行は
-`git diff --cached` が足した行で、そのうち数えられる行（計測した行。テストのコードと `[coverage] exclude` に当たるファイルを除く）の
-通った割合が `[coverage] min_changed` 未満なら 1 で終わり、通っていない行を出す。数えられる変えた行が `[coverage] min_lines` に
-満たなければ判定しない。全体の割合は参考に出すだけで、前の値は保存しない。その言語が無いリポジトリでは何も出さない。
-道具（cargo-llvm-cov と llvm-tools）が無いことでは落ちず、測っていないことと入れるコマンドを 1 行出して 0 で終わる。
-`--always` は、変えた行が無くても測る（この工程がテストの実行を兼ねるとき）。`--strict` は、道具が無いときも 1 で終わる
-（道具を入れた CI 向け）。`--install` は、測る前に足りない道具を入れる（`[coverage] install = false` なら何もしない）。
-`--lcov` は、測らずに、渡したレポートで判定する。
-`--parallel` は、このリポジトリ自身の `check --harness` のためのもので、Rust のテストの実行ファイルを複数同時に回して測る。
+判定すること:
+- 変えた行は、`git diff --cached` が追加した行。このうち、計測した行を数える。テストのコードと `[coverage] exclude` に当たるファイルは数えない。
+- 数えた行のうちテストが実行した割合が `[coverage] min_changed` 未満なら、実行していない行を出力する。
+- 数えた行が `[coverage] min_lines` より少なければ判定しない。
+- 全体の割合は参考として出力する。前の値は保存しない。
+- 言語ごとの測り方の定義は、言語ガードの表（src/agents_harness/docs/languages.md#テストのカバレッジ）にある。その言語が無いリポジトリでは何も出力しない。
+- ツール（cargo-llvm-cov と llvm-tools）が無ければ測らず、インストールするコマンドを出力する。
+
+オプション:
+    --always          変えた行が無くても測る（このコマンドがテストの実行を兼ねるとき）
+    --strict          ツールが無いときと、commit の差分を読めないときも失敗にする（ツールを入れた CI 向け）
+    --install         測る前に、無いツールをインストールする（[coverage] install = false なら何もしない）
+    --lcov <ファイル>  測らずに、渡した lcov のレポートで判定する
+    --parallel        Rust のテストの実行ファイルを複数同時に実行して測る（ハーネス自身の check --harness 用）
+
+終了コード:
+    0  下限を満たす、または判定しない
+    1  下限を満たさない、測定が失敗した、レポートか `[coverage] exclude` の正規表現を読めない。--strict では、ツールが無いときと差分を読めないときも
+    2  引数の誤り
 ```
 
 ### size
 
 ```text
-size — 在る言語のコードの大きさ（ファイルの大きさ・関数の長さ・引数の数）を測り、限度を超えるものを止める
+size — ファイルの行数・関数の行数・引数の数が限度を超えるものをエラーにする
 
-在る言語のコードの大きさ（ファイルの大きさ・関数の長さ・引数の数）を測り、限度を超えるものを止める。
+リポジトリにある言語のコードの大きさを測り、限度を超えるものがあれば終了コード 1 で終わる。
 
     harness size [--no-gate] [--findings <ファイル>]
 
-項目と限度は `[size]` の `file_lines`・`function_lines`・`arguments`（既定は 300 行・100 行・7 つ）で、言語ごとの限度は
-`[size.<言語>]` に書く（0 は共通の限度に従い、負の数はその言語でその項目を判定しない）。どの言語をどう測るかは言語ごとの
-測り方の表（`languages::size::SIZES`）が正本で、その言語が在るリポジトリで自動で動く。無い言語のリポジトリでは何も出さない。
-ファイルの大きさは、空白の行とコメントの行を除いた行を数え、テストだけのファイルは数えない。意味空間が 1 つで分けないファイルは、
-`[size.exempt]` にパスと理由を書いて通す。理由が空の行と、ファイルが限度を超えていない・無い・数えない行は、
-表に要らない行として止める。
-道具が無いことでは落ちず、測っていないものを 1 行出して 0 で終わる。限度を超えたものがある・表に要らない行がある・測定が
-落ちた、のどれかで 1 で終わる。`--no-gate` は、除外のものも含めて一覧にして 0 で終わる。`--findings` は、測らずに、渡した JSON
-（測り方が渡す形の配列）を言語ごとの限度で判定する。
+測るもの:
+- ファイルの行数、関数の行数、関数の引数の数。限度は設定の `[size]` の `file_lines`・`function_lines`・`arguments` で、既定は 300 行・100 行・7 つ。
+- 言語ごとの限度は `[size.<言語>]` に書く。0 は共通の限度を使い、負の数はその言語でその項目を判定しない。
+- ファイルの行数には、空白の行とコメントの行を数えない。テストだけのファイルは数えない。
+- 意味空間が 1 つで分けないファイルは、`[size.exempt]` にパスと理由を書けば除外する。理由が空の行と、ファイルが無い・限度を超えていない・数えないファイルの行は、不要な行としてエラーにする。
+- 言語ごとの測り方の定義は `languages::size::SIZES` にある。その言語が無いリポジトリでは何も出力しない。ツールが無ければ、測っていないものを出力する。
+
+オプション:
+    --no-gate           除外したものも含めて一覧を出力し、失敗にしない
+    --findings <ファイル>  測らずに、渡した JSON（測定結果の配列）を言語ごとの限度で判定する
+
+終了コード:
+    0  限度を超えるものが無い、または --no-gate
+    1  限度を超えるものがある、`[size.exempt]` に不要な行がある、または測定が失敗した
+    2  引数の誤り。--findings のファイルを読めないか、形が違う
 ```
 
 ### ts-syntax
 
 ```text
-ts-syntax — 同梱の TypeScript が構文として読めるか
+ts-syntax — 追跡している TypeScript が構文として読めるかをチェックする
 
-同梱の TypeScript が構文として読めるかだけを見る。
+追跡している TypeScript のファイルが構文として読めるかをチェックし、読めないファイルがあれば終了コード 1 で終わる。
 
     harness ts-syntax [パス...] [--json]
 
-見るのは構文だけで、型も様式も見ない（それは派生リポジトリの typecheck と lint）。bun の transpiler に本文を渡すだけなので、
-ネットワークも bun install も要らない。bun が無ければ 1 行出して 0 で終わる。落ちるのは、bun が在って構文が壊れている
-ときだけ（理由は src/agents_harness/docs/languages.md#ルートに-packagejson-を置かない）。
+チェックすること:
+- 対象は `.ts` と `.tsx`。パスを指定しなければ、追跡ファイルの全部が対象。
+- 見るのは構文だけで、型とコードの書き方は見ない。
+- bun の transpiler を使う。ネットワークと `bun install` は要らない。bun が無ければ、その旨を出力して何もチェックしない。
+
+オプション:
+    --json  結果を JSON で出力する
+
+終了コード:
+    0  読めないファイルが無い（bun が無いか起動できない場合も含む）
+    1  読めないファイルがある
+    2  知らないフラグ
+
+詳しくは src/agents_harness/docs/languages.md#ルートに-packagejson-を置かない を参照。
 ```
 
 ### exports
 
 ```text
-exports — 未使用の値 export（Node）
+exports — import されていない export を検出する（Node）
 
-どこからも import されていない export を検出する。
+どこからも import されていない export を検出し、値の export があれば終了コード 1 で終わる。
 
-harness exports             # = bun run check:exports（値が 1 件でもあれば exit 1）
-harness exports --list      # 1 件ずつ並べる
-harness exports --no-fail   # 報告だけして exit 0（型の一覧を見たいとき）
+    harness exports [--roots a,b] [--next-dirs a,b] [--pages-functions-dir d] [--allow パス:名前=理由] [--list] [--no-fail]
 
-引数（派生リポジトリでは入口 `.agents/harness/bin/bootstrap` から打つ）:
---roots a,b              走査するディレクトリ（既定: 追跡ファイル全部）
---next-dirs web,admin    Next.js のアプリの置き場。その下の規約の名前（GET・metadata・dynamic など）は数えない
---pages-functions-dir f  Cloudflare Pages Functions の置き場。`onRequest*` は数えない
---allow path:name=理由   文字列経由で引かれる export を許す。理由が要る。繰り返せる
+チェックすること:
+- 対象は追跡ファイルの TypeScript。テストからの import も、使っているものとして数える。
+- 型と、種別が分からない export は報告するだけで、失敗にしない（型は構造が一致すれば渡せるので、import されないことがある）。
+- typescript の 5 系か 6 系と bun が要る。
 
-引数は、`.config/agent-harness.toml` の `[node.commands]` の exports にコマンドとして書いて登録する
-（例: `exports = ".agents/harness/bin/bootstrap exports --next-dirs web,admin"`）。登録があれば、
-`harness exports` と doctor はそのコマンドを回す。登録したコマンドの中から呼んだ `harness exports` は、同梱のこの検査器を回す。
+オプション:
+    --roots a,b              スキャンするディレクトリ（既定: 追跡ファイルの全部）
+    --next-dirs web,admin    Next.js のアプリのディレクトリ。その下で規約が決めた名前（GET・metadata・dynamic など）は数えない
+    --pages-functions-dir d  Cloudflare Pages Functions のディレクトリ。`onRequest*` は数えない
+    --allow パス:名前=理由   文字列で参照される export を許す。理由が必須で、複数回指定できる
+    --list                   検出した export を 1 件ずつ出力する
+    --no-fail                報告だけして、値の export があっても失敗にしない
 
-commit 前の検査に入れるなら `.config/agent-harness.toml` の `[git.pre_commit] steps` に `harness exports` を足す。
-落ちるのは値だけで、型と種別不明は報告のみ（型は構造的に渡るので import されない）。
+登録:
+- 引数は、`.config/agent-harness.toml` の `[node.commands]` の exports にコマンドとして登録する（例: `exports = ".agents/harness/bin/bootstrap exports --next-dirs web,admin"`）。
+- 登録があれば、`harness exports` と doctor はそのコマンドを実行する。登録したコマンドの中の `harness exports` は、同梱のチェッカーを実行する。
+- commit 前のチェックに加えるには、`[git.pre_commit] steps` に `harness exports` を足す。
 
-判定ロジックは `src/agents_harness/code/exportGraph.ts` の子（単体テストの対象）。走査は `src/agents_harness/code/repoScan.ts`。
-道具の比較（knip・eslint-plugin-import-x との一致率と速度）は、agents-harness の決定の記録 languages「未使用 export の検査は import の辺で見て、テストからの利用も数える」にある。
+終了コード（コマンドを登録していれば、そのコマンドの終了コード）:
+    0  値の export が無い、または --no-fail
+    1  値の export がある。typescript が 7 系など、チェッカーを実行できない
+    2  知らないフラグ、理由の無い --allow
+    127  bun か typescript が無い
 ```
 
 ### cycles
 
 ```text
-cycles — 親子の循環参照（Node）
+cycles — 親子のファイルの循環 import を検出する（Node）
 
-親 `<名前>.ts` と子 `<名前>/<意味空間>.ts` の双方向 import を検出する。
+親のファイル `<名前>.ts` と子のファイル `<名前>/<意味空間>.ts` が互いに import しているペアを検出し、あれば終了コード 1 で終わる。
 
-harness cycles        # = bun run check:cycles（1 組でもあれば exit 1）
+    harness cycles [--roots a,b]
 
-引数（派生リポジトリでは入口 `.agents/harness/bin/bootstrap` から打つ）:
---roots a,b        走査するディレクトリ（既定: 追跡ファイル全部）
+チェックすること:
+- 対象は追跡ファイルの TypeScript。型だけの import も数える。
+- 見るのは親子のペアだけで、兄弟どうしと、3 ファイル以上の循環は見ない。
+- typescript の 5 系か 6 系と bun が要る。
 
-引数は、`.config/agent-harness.toml` の `[node.commands]` の cycles にコマンドとして書いて登録する
-（例: `cycles = ".agents/harness/bin/bootstrap cycles --roots src"`）。登録があれば、
-`harness cycles` と doctor はそのコマンドを回す。登録したコマンドの中から呼んだ `harness cycles` は、同梱のこの検査器を回す。
+オプション:
+    --roots a,b  スキャンするディレクトリ（既定: 追跡ファイルの全部）
 
-commit 前の検査に入れるなら `.config/agent-harness.toml` の `[git.pre_commit] steps` に足す。全ファイルの
-import グラフが要るので eslint ルールにはできない（`check:exports` と同じ理由）。
+登録:
+- 引数は、`.config/agent-harness.toml` の `[node.commands]` の cycles にコマンドとして登録する（例: `cycles = ".agents/harness/bin/bootstrap cycles --roots src"`）。
+- 登録があれば、`harness cycles` と doctor はそのコマンドを実行する。登録したコマンドの中の `harness cycles` は、同梱のチェッカーを実行する。
+- commit 前のチェックに加えるには、`[git.pre_commit] steps` に `harness cycles` を足す。
 
-判定ロジックは `src/agents_harness/code/moduleCycles.ts`（単体テストの対象・なぜ止めるかもそこ）。
-ここは走査の呼び出しと報告だけ。
+終了コード（コマンドを登録していれば、そのコマンドの終了コード）:
+    0  互いに import しているペアが無い
+    1  ペアがある。typescript が 7 系など、チェッカーを実行できない
+    2  知らないフラグ
+    127  bun か typescript が無い
 ```
 
 ### mocks
 
 ```text
-mocks — 無効になった mock（Node）
+mocks — 無効になった mock を検出する（Node）
 
-`vi.mock` の factory が返す名前が、その相手に実在するかを検査する。
+`vi.mock` の factory が返す名前が、差し替える相手のモジュールの export にあるかをチェックし、無い名前があれば終了コード 1 で終わる。
 
-harness mocks        # = bun run check:mocks（1 件でもあれば exit 1）
+    harness mocks [--roots a,b]
 
-引数（派生リポジトリでは入口 `.agents/harness/bin/bootstrap` から打つ）:
---roots a,b        走査するディレクトリ（既定: 追跡ファイル全部）
+チェックすること:
+- 対象は、追跡ファイルの `.test.ts` と `.test.tsx` の `vi.mock`。
+- 返す名前が静的に決まらない factory と、factory を渡さない mock は対象にしない。
+- export に無い名前の mock は何も差し替えない。テストは実物を実行するので、mock が無効になってもテストは失敗しないことがある。
+- typescript の 5 系か 6 系と bun が要る。
 
-引数は、`.config/agent-harness.toml` の `[node.commands]` の mocks にコマンドとして書いて登録する
-（例: `mocks = ".agents/harness/bin/bootstrap mocks --roots src"`）。登録があれば、
-`harness mocks` と doctor はそのコマンドを回す。登録したコマンドの中から呼んだ `harness mocks` は、同梱のこの検査器を回す。
+オプション:
+    --roots a,b  スキャンするディレクトリ（既定: 追跡ファイルの全部）
 
-commit 前の検査に入れるなら `.config/agent-harness.toml` の `[git.pre_commit] steps` に足す。
-分割で関数が別モジュールへ移ると mock は当たらなくなるだけで落ちないことがあり、
-その場合 `npm test` が green のまま検証だけが抜ける（→ `src/agents_harness/code/mockTargets.ts`）。
+登録:
+- 引数は、`.config/agent-harness.toml` の `[node.commands]` の mocks にコマンドとして登録する（例: `mocks = ".agents/harness/bin/bootstrap mocks --roots src"`）。
+- 登録があれば、`harness mocks` と doctor はそのコマンドを実行する。登録したコマンドの中の `harness mocks` は、同梱のチェッカーを実行する。
+- commit 前のチェックに加えるには、`[git.pre_commit] steps` に `harness mocks` を足す。
 
-判定ロジックは `src/agents_harness/code/mockTargets.ts`（単体テストの対象）。走査と解決は
-`src/agents_harness/code/repoScan.ts` を `check:exports` / `check:cycles` と共有する。
+終了コード（コマンドを登録していれば、そのコマンドの終了コード）:
+    0  無い名前が無い
+    1  無い名前がある。typescript が 7 系など、チェッカーを実行できない
+    2  知らないフラグ
+    127  bun か typescript が無い
 ```
 
 ### deps
 
 ```text
-deps — 宣言していない依存（Node）
+deps — 宣言していない依存を検出する（Node）
 
-宣言されていない import（phantom dependency）を検出する。
+package.json に宣言せずに import しているパッケージ（phantom dependency）を検出し、あれば終了コード 1 で終わる。
 
-harness deps        # = bun run check:deps
+    harness deps [--roots a,b] [--provided 名前]
 
-引数（派生リポジトリでは入口 `.agents/harness/bin/bootstrap` から打つ）:
---roots a,b        走査するディレクトリ（既定: 追跡ファイル全部）
---provided name    bundler が解決する仮想モジュール名を、宣言漏れに数えない。繰り返せる
+チェックすること:
+- 対象は追跡ファイルの `.ts`・`.tsx`・`.mjs`・`.js`。
+- 相対パス、tsconfig のエイリアス（`@/`・`~/`）、Node の組み込みモジュール、`server-only`・`client-only`・`vitest` は、宣言が要らないものとする。bundler が解決するほかの仮想モジュールは `--provided` で指定する。
+- package.json が無いリポジトリでは何もチェックしない。
+- bun が要る。
 
-引数は、`.config/agent-harness.toml` の `[node.commands]` の deps にコマンドとして書いて登録する
-（例: `deps = ".agents/harness/bin/bootstrap deps --provided my-virtual-module"`）。登録があれば、
-`harness deps` と doctor はそのコマンドを回す。登録したコマンドの中から呼んだ `harness deps` は、同梱のこの検査器を回す。
+オプション:
+    --roots a,b      スキャンするディレクトリ（既定: 追跡ファイルの全部）
+    --provided 名前  bundler が解決する仮想モジュールの名前を、宣言漏れにしない。複数回指定できる
 
-宣言漏れは lint / test / 型検査のいずれにも掛からない。ローカルの node_modules に
-transitive で存在するかぎり通ってしまい、提供元の依存が変わった瞬間に壊れる
-（実例: `@next/eslint-plugin-next` が未宣言のまま import され、提供元を消した瞬間に lint が停止）。
+登録:
+- 引数は、`.config/agent-harness.toml` の `[node.commands]` の deps にコマンドとして登録する（例: `deps = ".agents/harness/bin/bootstrap deps --provided my-virtual-module"`）。
+- 登録があれば、`harness deps` と doctor はそのコマンドを実行する。登録したコマンドの中の `harness deps` は、同梱のチェッカーを実行する。
+- commit 前のチェックに加えるには、`[git.pre_commit] steps` に `harness deps` を足す。
 
-判定ロジックは phantomDeps.ts（単体テストの対象）。ここは I/O だけ。
+終了コード（コマンドを登録していれば、そのコマンドの終了コード）:
+    0  宣言の無い import が無い
+    1  宣言の無い import がある。チェッカーを実行できない
+    2  知らないフラグ
+    127  bun が無い
 ```
 
 ## 文書

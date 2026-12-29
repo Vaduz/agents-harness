@@ -416,7 +416,7 @@ mod tests {
         let order = [
             at("docs.require_index_coverage false"),
             at("docs.require_anchor false"),
-            at("\"docs/m.md\" = \"<reason>\""),
+            at("\"docs/m.md\" = \"<理由>\""),
             at("そのほか（1 件）"),
         ];
         assert!(order.windows(2).all(|pair| pair[0] < pair[1]), "{text}");

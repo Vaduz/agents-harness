@@ -258,10 +258,10 @@ mod tests {
     #[test]
     fn fix_remediation_names_the_row_of_the_first_file() {
         let written = fix_remediation("[docs.markup_exempt]\n", &["docs/a.md"]);
-        assert!(written.contains("\"docs/a.md\" = \"<reason>\""), "{written}");
+        assert!(written.contains("\"docs/a.md\" = \"<理由>\""), "{written}");
         assert!(written.contains("にある [docs.markup_exempt] の下に"), "{written}");
         assert_eq!(written.lines().count(), 3, "{written}");
-        assert!(written.contains("\"docs/\" = \"<reason>\""), "{written}");
+        assert!(written.contains("\"docs/\" = \"<理由>\""), "{written}");
         assert_eq!(fix_remediation("", &["a.md"]).lines().count(), 2);
         let absent = fix_remediation("# [docs.markup_exempt]\n", &["docs/a.md"]);
         assert!(absent.contains("の見出しを足して"), "{absent}");

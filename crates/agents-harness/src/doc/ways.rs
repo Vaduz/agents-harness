@@ -97,7 +97,8 @@ fn header_written(settings: &str, table: &str) -> bool {
 /// The row to write so that `file` is left out, the table it belongs under, and whether that header is there already (a
 /// second header of the same table is a TOML error).
 pub fn table_row(settings: &str, table: &str, file: &str) -> String {
-    let row = format!("\"{file}\" = \"<reason>\"");
+    let reason = msg!("docs.way_reason", "<理由>");
+    let row = format!("\"{file}\" = \"{reason}\"");
     let path = config::load::CONFIG_REL;
     if header_written(settings, table) {
         msg!(

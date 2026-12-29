@@ -30,7 +30,7 @@ pub(super) fn measure_report(
             "— {}",
             msg!(
                 "coverage.tool_missing",
-                "{language}: カバレッジは測っていない（{names} が無い）。入れる: {install}",
+                "{language}: {names} が無いので、カバレッジを測っていない。インストールする: {install}",
                 language = spec.name,
                 names = measure::missing_names(spec, &missing),
                 install = measure::install_hint(spec, &missing)
@@ -50,7 +50,7 @@ pub(super) fn measure_report(
             "· {}",
             msg!(
                 "coverage.stale_removed",
-                "{language}: 古い build の実行ファイルを消した（{files} 個。レポートに古い行を載せないため）",
+                "{language}: 古いビルドの実行ファイルを削除した（{files} 個。レポートに古い行が残らないようにする）",
                 language = spec.name,
                 files = removed
             )
@@ -120,7 +120,7 @@ fn report_failed(spec: &Coverage, code: Option<i32>) {
         "✗ {}",
         msg!(
             "coverage.measure_failed",
-            "{language}: 測定の中でビルドかテストが落ちた（終了コード {code}）ので、判定していない",
+            "{language}: 測定中のビルドかテストが失敗した（終了コード {code}）ので、判定していない",
             language = spec.name,
             code = code.map_or("signal".to_string(), |code| code.to_string())
         )
