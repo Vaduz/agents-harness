@@ -406,8 +406,8 @@ package 化の全体の形・ロードマップ・配置・Rust の実行ファ�
   i18n を読むため）。見出しの slug の規則（6 関数）は doc の slug に移す（doc の common は冒頭で判定を置かないと書いているため）。
   言語の切り替えは agents の sync の下に移し（読み手が全部 agents のため）、pin の実行ファイル名の定数は、葉の module の data に移して、
   pin と i18n の両方がそこを読む形にする（process は子を起動する意味で、名前の定数の置き場にならないため）。msg! の描画を通る delivery と
-  i18n、config と i18n の循環は、1 方向の意味（文面の描画が台帳を読み、台帳と書き換えが訳の置き場の規則を読む）なので、解かずに docs の
-  未決の一覧に記録する。
+  i18n、config と i18n の循環は、1 方向の意味（文面の描画が台帳を読み、台帳と書き換えが訳の置き場の規則を読む）なので、解かずに残す
+  （残る辺と解くのに要る形は docs/package.md の「src/ の中の割り当て」にある）。
 - 理由と却下した案: 共有部品を葉の置き場に出すと、辺の向きが 1 方向になる。確認した結果（2026-10-06）: crates の全 .rs から use の辺（単体
   テストの中を除く）を集め、4 組のうち 3 組は消えたことを辺の集計で示した。残る組は delivery と i18n・config と i18n・agents と cli・
   agents と hooks。却下した案は、delivery と i18n を完全に解くために、i18n が delivery を読まない形（描画側へ台帳の引き方を渡す、
@@ -477,15 +477,17 @@ package 化の全体の形・ロードマップ・配置・Rust の実行ファ�
 - 症状（実測）: `harness watch` の dashboard は、1 つの画面でそのマシンのエージェントのセッション（Claude・Codex）・quota のウィンドウ・CLI のバージョン・status
   ページ・ssh-agent・dev サーバを見て、再起動する端末の画面である。ハーネスの restart は
   同じ `~/.claude/sessions/<pid>.json` と `/proc` を 3 か所で別々に読み、codex の会話の id は引けないとしていたが、codex が開いている
-  rollout の 1 行目から thread の id を読めば引ける。
+  rollout の 1 行目から thread の id を読めば引ける。また、pid の再利用で、死んだセッションが数か月生きて見えた（測った条件は
+  記録に残っていない）。セッションの生死の判定の 3 工程（[セッションの読み取り](../watch-design.md#セッションの読み取り)）は、この実測から来ている。
 - 決定: dashboard はハーネスの Rust の実行ファイルの中で動かし（ユーザの決定、2026-10-16。設計は
-  [docs/package.md / watch と sessions の設計](../package.md#watch-と-sessions-の設計)）、bun などの別の実行時を足さない。
+  [docs/watch-design.md / watch と sessions の設計](../watch-design.md#watch-と-sessions-の設計)）、bun などの別の実行時を足さない。
   設定は `.config/agent-harness.toml` の `[watch]` に置く。clone の群（pull と dev サーバ）は既定で off にし、エージェントの clone
   では拒む（merge が、エージェントの編集中のファイルを変えるため）。セッションの再起動はハーネスの restart の仕組みに寄せ、起動の行だけを
   出どころで選ぶ。セッションの読み手は `watch::io::sessions` の 1 つにし、`harness sessions`・`harness restart`・`harness tmp-owners` がその上に乗る。
 - 理由と却下した案: dashboard の機能の多くがエージェントの運用（セッションの一覧と再起動・quota・CLI のバージョン）で、ハーネスの関心と
-  重なり、読み手を 1 つにすると restart と tmp-owners の判定が強くなる。却下した案: TypeScript で書いて
-  bun で起動する（bun の無いマシンで動かず、実行ファイルだけで動く前提を壊す）。ハーネスの外の dashboard を隣の window で動かすだけの構成は、
+  重なり、読み手を 1 つにすると restart と tmp-owners の判定が強くなる。却下した案: TypeScript の
+  dashboard をそのまま同梱して bun で起動する（派生リポジトリに bun が無いマシンで動かず、実行ファイルだけで動く前提を壊し、言語ガードの前提とも
+  食い違う）。ハーネスの外の dashboard を隣の window で動かすだけの構成は、
   2026-10-16 に根拠が薄いとしてユーザが退けた。
 - 出どころ: 2026-10-16。ユーザの決定。設計は Organizer が書き、ユーザが同じ日に承認した（HTTPS はプロセスの中の crate、clone の群も
   範囲に入れる）。
@@ -509,8 +511,10 @@ package 化の全体の形・ロードマップ・配置・Rust の実行ファ�
   警告するが、Finished で終わる（release の資産は macOS の runner で作る）。測った時点の実 crate は HTTPS の caller が無く link で除かれるので、同じ feature の
   探針の crate（`ureq::get` を呼ぶ）でも 4 target を build し、x86_64-musl の実行ファイルが api.anthropic.com と TLS の接続を張って HTTP 404 を受けた。
   実行ファイルの大きさは、探針で呼び出しの有無の差が strip と lto ありで +1.73MB（x86_64-musl）。却下した案: `curl` を子で起動する案 2（上の約束を
-  守るには token を `--config` でパイプから渡すしかなく、curl の無いマシンでは行を落とす。案 1 が build できたので採らない）、termios を手で
+  守るには token を `--config` でパイプから渡すしかなく、curl の無いマシンでは quota・services・tools の行を落とす。案 1 が build できたので採らない）、termios を手で
   宣言する案（OS ごとの構造体の配置の誤り）、端末の crate（crossterm など。読む鍵が少なく、ESC の列は手で書ける）、tokio（thread と mpsc で足りる）。
+  - git の fetch を画面の loop から外すのは、同期の fetch が画面を約 2 秒止めたため（取り込む前の
+    TypeScript の実装での実測、2026-08-21）。
 - 出どころ: 2026-10-16。ユーザの決定（HTTPS はプロセスの中の crate）と、Worker の build の実測。
 - 追記（2026-12-24）: ureq 3.6.0 は、feature `rustls` の暗号の実装を aws-lc-rs に替えた。ring に留めるため、次の形にする。
   - ureq の feature は `rustls-no-provider` と `rustls-webpki-roots`。`rustls`（0.23.48 以上、`default-features = false`、feature は `ring`）を直接の依存に足す。
@@ -544,7 +548,7 @@ package 化の全体の形・ロードマップ・配置・Rust の実行ファ�
   （`| head` で黙って終わる）を保ったままにする。却下した案: 往復を 1 回ごとの子の起動に分ける（app-server は起動に時間が掛かり、初期化の往復も
   毎回やり直しになる）、名前付きパイプ（pipe と同じ SIGPIPE の問題が残り、置き場が要る）。判定表は、パイプで渡っていること（`/proc/self/fd/0` が
   `pipe:`）と、終わった子への書き込みが EPIPE として返ることを見る。
-- 出どころ: 2026-10-16。設計（[docs/package.md / watch と sessions の設計](../package.md#watch-と-sessions-の設計)）の例外の決定を、Worker が実装で記録した。
+- 出どころ: 2026-10-16。設計（[docs/watch-design.md / 子プロセスと依存](../watch-design.md#子プロセスと依存)）の例外の決定を、Worker が実装で記録した。
 
 # clone の群は fetch までを読み手が観察し、merge・install・再起動は loop が呼ぶ動かす側が持つ
 
@@ -560,6 +564,8 @@ package 化の全体の形・ロードマップ・配置・Rust の実行ファ�
 - 理由と却下した案: 読み手の契約に例外を作らないことと、子が同時に 1 つという `busy` の持ち主を loop の 1 つにすることが理由。却下した案: 動かす側を
   `--once` でない回にだけ足す別の `ReaderSpec` にする（読み手が動く例外になり、`busy` の持ち主が 2 つになる）、`--once` で merge する（約束と
   `--help` の文面を変える）、`remote` の ref を merge する（観察した plan と別のものを merge しうるので、観察が読んだ sha を merge する）。
+  `pull` を dev サーバの操作に掛けないのは、dashboard が dev サーバを再起動する形が、もともとエージェントが編集する clone のためのもので、
+  作業ツリーを書くのは merge だけだから。
   セッションの一覧が無い OS では、読み手が空の一覧を返すので、待ちは続かない。
 - 出どころ: 2026-10-16。Organizer の判断（実装の着手前の相談）と、Worker の実装。
 
@@ -1653,3 +1659,14 @@ package 化の全体の形・ロードマップ・配置・Rust の実行ファ�
   quota のウィンドウを開ける送信の Codex が、親のディレクトリの指示を読むかは、確認していない。このフラグを付けた送信で 5 時間のウィンドウが開くことは、認証が要るので確認していない。
 - 出どころ: 2026-12-26。公開前の洗い出し（Organizer）と、Worker の実測。
 
+# watch は停止の signal をフラグで受け、後始末をしてから終わる
+
+- 症状（実測）: tmux の別のサーバ・WSL2 x86_64・debug build で、npm script のサーバと detached のサーバを持つ仮のリポジトリで
+  watch を起動し、tmux のサーバを終わらせた。4 秒後、npm script のサーバは居らず、detached のサーバは動いたまま、`watch.jsonl` に
+  停止の記録が残った。SIGTERM・SIGINT・q でも、同じく npm script のサーバが停止し、detached のサーバが残り、停止の記録が残った。
+- 決定: SIGINT・SIGTERM・SIGHUP は、その場でプロセスを終わらせず、loop が読むフラグを立てる。3 つの signal で watch が停止を記録して
+  終わり、起動した npm script のサーバが残らないことは、`crates/agents-harness/tests/watch/watch.rs` が確認する。
+- 理由と却下した案: 停止したことの記録・端末の復元・起動した npm script のサーバへの signal を先に済ませるため。サーバは自分の
+  プロセスグループに居て、端末から SIGHUP を受けないので、SIGHUP を既定の扱いのままにすると、端末を閉じたときにサーバが残る。
+  却下した案は、記録に無い。
+- 出どころ: 測った日と決めた日、決めた人は、記録に残っていない。

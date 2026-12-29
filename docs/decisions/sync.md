@@ -242,7 +242,7 @@ tag と Release と資産は release に置く。固定と導入の今の形の�
   `github_attestations = false` のどれでも工程が走らず通った。却下した案: 工程の env で確認を切る形を主にする（権限は増えないが、
   ユーザが PAT に権限を足す形で通った実測があり、確認を生かしたまま通る側を主にした）。配る pin に `github_attestations = false` を持たせる形
   （派生リポジトリの手元の環境にも効き、CI の工程に依らず確認を外す）。release.yml で Release に attestations を付ける形（この account の
-  private のリポジトリで作れる裏が取れていない。未決の一覧に残した）。`MISE_PROVENANCE_API_FAILURES_FATAL=false`（確認は試しつつ失敗を
+  private のリポジトリで作れる裏が取れていない。未決として残した）。`MISE_PROVENANCE_API_FAILURES_FATAL=false`（確認は試しつつ失敗を
   警告にするが、権限の不足を黙って通す）。403 の再現は、秘密の値を Worker に渡さない規則により手元では行わず、上の 2 つの run の実測と
   mise のソースの読みを根拠にした。
 - 出どころ: 2026-10-07。派生リポジトリの Organizer の報告（上の 2 つの run）。Worker の調査と、Organizer の判断（PAT に権限を足す形を主にする）。

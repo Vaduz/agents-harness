@@ -3,7 +3,7 @@
 //!
 //! **A restart goes through the harness's own mechanism** (`crate::restart`), not through a second one: the pane is handed to tmux as `respawn-pane -k`, then a fresh interactive shell, then the launch line typed in
 //! (`restart::assemble`, `restart::record::tmux_args`). The session is stopped, the pane returns to a shell, and the resume line is typed, all in one sequence the tmux server runs, and a record is left on the pane.
-//! Two differences from `harness restart` run by an agent, both on purpose (→ docs/package.md#watch-と-sessions-の設計):
+//! Two differences from `harness restart` run by an agent, both on purpose (→ docs/watch-design.md#セッションの再起動と停止):
 //!
 //! - Who ran it. The dashboard is a tool the user types at, so the rule "stop unless the side that ran it is an Organizer" is not applied (a user's instruction at the pane is the user's judgement about that operation). The rule for
 //!   `harness restart` run by an agent is unchanged: this module does not call `restart::main`.
