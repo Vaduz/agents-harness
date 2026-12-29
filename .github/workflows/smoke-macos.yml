@@ -10,7 +10,10 @@
 # In a public repository, standard GitHub-hosted runners (macos-15 included) are free with no minute limit.
 #
 # What is checked. All of it is done with the unpacked executable alone: no checkout, no install of declared tools, no mise.
-# - `harness version` ends with exit code 0 and its answer contains the version of the tag without the leading v (the line `running package: agents-harness <version>`).
+# - `harness version` ends with exit code 0 and its answer names the version (the line `running package: agents-harness <version>`).
+#   The form of the tag decides what is compared. A real tag (`v` and a digit) has to have its version, without the leading v,
+#   in the answer. A test Release (`probe-<number>-<n>`, docs/release.md#テスト用の-release) does not change the version, so any
+#   version passes. A tag of any other form fails.
 # - `harness doctor --json` runs to the end with exit code 0 or 1 and returns one or more items as JSON. It runs in a working
 #   directory that is not the harness repository, so the exit code may be 1 (1 if there are defect or partial; on a runner without tools 1 is normal).
 #   When it cannot start or crashes because of a signature or dyld failure, the code is other than 0 and 1 (a signal above 128, a panic 101, and so on).
@@ -57,8 +60,16 @@ jobs:
           set -euo pipefail
           got="$("$RUNNER_TEMP/smoke/harness" version)"
           echo "$got"
-          # The answer contains the version without the v of the name.
-          case "$got" in *"${TAG#v}"*) ;; *) echo "version の答えに ${TAG#v} が無い" >&2; exit 1 ;; esac
+          # A test Release has the version of the commit, so its name says nothing about the version. A real tag does.
+          if [[ "$TAG" =~ ^probe-[0-9]+-[0-9]+$ ]]; then
+            [[ "$got" =~ agents-harness\ [0-9]+\.[0-9]+\.[0-9]+ ]] || { echo "version の答えにバージョンが無い" >&2; exit 1; }
+          elif [[ "$TAG" == v[0-9]* ]]; then
+            # The answer contains the version without the v of the name.
+            case "$got" in *"${TAG#v}"*) ;; *) echo "version の答えに ${TAG#v} が無い" >&2; exit 1 ;; esac
+          else
+            echo "tag の名前が v<バージョン> でも probe-<番号>-<連番> でもない: $TAG" >&2
+            exit 1
+          fi
 
       - name: doctor
         run: |
