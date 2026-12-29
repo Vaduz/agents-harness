@@ -290,10 +290,12 @@ package の同梱データの置き場（[このリポジトリの配置](#こ�
   消すものは無い。README の `git rm` の手順と、それを見る点検は役目を終えた。動かすかどうかは言語ガードが決める。
   - 決定 — 検査器を起動するときに、clone のルートの node_modules を `NODE_PATH` で渡す。package（バージョンごとの cache の
     置き場）の中の検査器は、派生リポジトリの node_modules の typescript を引けない（bun はファイルの位置から node_modules を探す。
-    実測 R-14）。typescript を import するのは code/repoScan.ts・code/exportGraph/scan.ts・code/mockTargets.ts・code/sizeMeasure.ts の 4 つ。
+    →
+    [docs/decisions/languages.md / TypeScript の検査器は同梱の .ts をバージョンごとの cache に書き出して bun で起動する](./decisions/languages.md#typescript-の検査器は同梱の-ts-をバージョンごとの-cache-に書き出して-bun-で起動する)）。typescript を import するのは code/repoScan.ts・code/exportGraph/scan.ts・code/mockTargets.ts・code/sizeMeasure.ts の 4 つ。
   - 決定 — clone に typescript が無い・使えないバージョンのときは、bun を起動する前に止めて入れ方を出す（Organizer の判断、2026-10-04）。
     引けないと bun の自動の導入が registry の最新（7.0.2）をユーザの bun の cache に入れ、7 系は検査器が使う JS の API を持たない
-    ので TypeError で落ち、入れ方が出なかった（実測 R-15）。
+    ので TypeError で落ち、入れ方が出なかった（→
+    [docs/decisions/languages.md / typescript を要る検査器は bun を起動する前にバージョンを見る](./decisions/languages.md#typescript-を要る検査器は-bun-を起動する前にバージョンを見る)）。
     - typescript を import する exports・cycles・mocks・size は、bun と同じ順（書き出した入口の祖先の node_modules、次に NODE_PATH）で
       typescript の package.json を探してバージョンを見る。無ければ入れ方を出して 127、5 系か 6 系でなければ引いた場所とバージョンを出して 1。
     - どの検査器も `bun --no-install` で起動する。上の探し方と bun の解決が食い違っても registry へ取りに行かず、cache に書かない。

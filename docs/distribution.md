@@ -5,9 +5,12 @@
 # 配布の方式
 
 ハーネスは mise で固定したバージョンを入れ、派生リポジトリに届けた sh の bootstrap から起動する。設計は
-[docs/decisions/architecture.md / 配布は mise 経由にし、派生には sh の bootstrap だけを届ける](./decisions/architecture.md#配布は-mise-経由にし派生には-sh-の-bootstrap-だけを届ける)。
-配布の方式（github backend・実行ファイルの名前・Release の資産）は
-[配布の方式](#配布の方式)、配線で混ぜるキーは
+[docs/decisions/architecture.md / 配布は mise 経由にし、派生には sh の bootstrap だけを届ける](./decisions/architecture.md#配布は-mise-経由にし派生には-sh-の-bootstrap-だけを届ける)、
+配布の方式の決定は
+[docs/decisions/architecture.md / ハーネスは Rust の実行ファイルで、配布は mise の github backend にする](./decisions/architecture.md#ハーネスは-rust-の実行ファイルで配布は-mise-の-github-backend-にする)。
+対象の OS は[配布の方式](#配布の方式)、名前は
+[docs/architecture.md / package の構成と名前](./architecture.md#package-の構成と名前)、Release の資産は
+[docs/release.md / Release のアセットをビルドする](./release.md#release-のアセットをビルドする)、配線で混ぜるキーは
 [.claude/settings.json でマージするキー](#claudesettingsjson-でマージするキー)、guard を起動できないときの扱いは
 [フックの設定](#フックの設定)、tag と Release の決まりは
 [docs/release.md / バージョンと tag](./release.md#バージョンと-tag)、CLI の入れ方は
@@ -16,7 +19,7 @@
 - 決定 — 人の操作もエージェントのセッションも `harness <サブコマンド>` を呼ぶ。実装は全部 harness（Rust の実行ファイル）に置き、
   派生リポジトリに届けるのは、固定したバージョンの harness を mise から引いて起動するだけの bootstrap
   （`.agents/harness/bin/bootstrap`。POSIX の sh）にする（ユーザの決定、2026-09-30）。導入は mise の github backend
-  （`github:Vaduz/agents-harness`）。
+  （`github:Vaduz/agents-harness`）。GitHub の Release に置いたビルド済みのバイナリを mise が入れる。
 - 決定 — 派生リポジトリでは mise を必須にする（ユーザの決定、2026-09-30）。bootstrap は sh と mise だけで動き、mise が
   無ければ bootstrap が入れる（下の「bootstrap」）。harness は単体の実行ファイルで、Node や bun などの実行環境を前提にしない。
 - 決定 — CLI（`harness`）をユーザの環境に入れる手段の正は、mise の github の backend にする（手順は
@@ -27,23 +30,14 @@
   [docs/decisions/sync.md / CI でハーネスを入れる工程は job の token を渡し、secret を使わない](./decisions/sync.md#ci-でハーネスを入れる工程は-job-の-token-を渡しsecret-を使わない)・
   [docs/decisions/release.md / GitHub の immutable releases を有効にし、公開した Release の tag と資産は変えない](./decisions/release.md#github-の-immutable-releases-を有効にし公開した-release-の-tag-と資産は変えない)・
   [設定を埋める / 言語と GitHub と文書](../src/agents_harness/docs/configuration.md#言語と-github-と文書)）。
-
-ハーネスは Rust の実行ファイル（`harness`）で、ビルド済みのバイナリの形で動かす。配布は mise の github backend で、
-派生リポジトリは mise で固定したバージョンを届けた bootstrap から起動する。配布の方式の決定は
-[docs/decisions/architecture.md / ハーネスは Rust の実行ファイルで、配布は mise の github backend にする](./decisions/architecture.md#ハーネスは-rust-の実行ファイルで配布は-mise-の-github-backend-にする)。
-配布の仕組みは [docs/distribution.md / 派生リポジトリへの配布](#派生リポジトリへの配布) にも書いてある。
-
-- 決定 — 配布は mise の github backend（`github:Vaduz/agents-harness`）。GitHub の Release に置いたビルド済みのバイナリを
-  mise が入れる。ubi backend は使わない（mise 2026.8.10 は ubi に「deprecated … Use the github backend instead … This will be
-  removed in mise 2027.1.0」と出す。実測 R-1）。
 - 決定 — 対象は linux（x86_64・aarch64 の gnu。glibc は、release-assets の `GLIBC_VERSION` が固定したバージョン以上）と macOS（aarch64 の apple-darwin）。Windows は対象にしない。x86_64 の macOS の
-  資産は付けない。Linux の資産は musl の静的リンクから glibc への動的リンクへ替えた（[docs/decisions/release.md / Linux の Release の資産は glibc 2.17 以上向けの動的リンクにする](./decisions/release.md#linux-の-release-の資産は-glibc-217-以上向けの動的リンクにする)）。
+  資産は付けない（→ [docs/decisions/release.md / Linux の Release の資産は glibc 2.17 以上向けの動的リンクにする](./decisions/release.md#linux-の-release-の資産は-glibc-217-以上向けの動的リンクにする)）。
 
 # バージョンの固定
 
 - 決定 — 派生リポジトリのバージョンの固定は、mise のプロジェクトの設定 .config/mise/conf.d/agents-harness.toml の
   `[tools]` の 1 行（`"github:Vaduz/agents-harness" = "<tag>"`）に置く。届けるファイルではなく、init と `sync --to` が書く
-  記録にする。書き形（tag の名前のまま、v 付き）はこの節の下にある。
+  記録にする。書き形は下の決定。
 - 人とセッションが `harness` を名前で呼んでも、clone の中では固定したバージョンで動く。
 - バージョンの固定ファイル — .agents/harness/harness-pin.toml に残るのは `delivered`（前に届けた一覧）と `language`
   （届けた文書の言語）だけ。形の正本は `crates/agents-harness/src/pin/files.rs`。sync はほかのキーとコメントを残し、`delivered` の
@@ -51,46 +45,12 @@
   mise がマシンごとに入れたバージョンを使う（ユーザの決定、2026-09-30）。
 - ハーネスのリポジトリには、この 1 行を置かない（置くと、名前で呼ぶ `harness` が開発中の clone ではなく出したバージョンを起動する）。
 
-- 決定 — conf.d の行は `"github:Vaduz/agents-harness" = "<tag>"`。bootstrap は道具の名前を `github:Vaduz/agents-harness` にし、
-  `mise where` の置き場の直下の harness を exec する（github backend は tar.gz の直下をそのまま置く。実測 R-5）。mise の自動導入と
-  止め方は、[docs/distribution.md / bootstrap](#bootstrap) のとおり。
-- 決定 — conf.d に書く値は、tag の文字列のまま（`v1.0.0`）にする。mise は v の付いた値も付かない値も同じ Release に
-  解き（先に v の付いた tag を引く）、置き場のディレクトリの名前と `mise current` の答えは v を外した形（1.0.0）になる。conf.d の
-  固定と入ったバージョンを比べる判定（doctor の T13 など）は、頭の v を外して比べる（実測 R-8）。
-  - 固定を書く口は 3 つ（セッションの開始時の自動のバージョンアップ・`sync --to`・init）で、どれも `pin::version::tag_form` で書き形をそろえる
-    （数字で始まるバージョンの頭に v を足す。[docs/decisions/sync.md / conf.d の固定のバージョンは tag の名前（v 付き）にそろえて書く](./decisions/sync.md#confd-の固定のバージョンは-tag-の名前v-付きにそろえて書く)）。github backend の `mise latest` は v を外して答える
-    （1.0.2。輸出元のリポジトリでの実測、2026-10-04）ので、そろえないと、自動のバージョンアップと tag を省いた `sync --to` が v の無い形を
-    書き、tag を渡した `sync --to` と init は v 付き（v1.0.2）を書く。複数の clone のバージョンアップの commit が固定の 1 行だけ違い、
-    rebase で落ちずに衝突した（同じ実測）。release-check は v の付いた tag しか作らないので、v を足しても別の Release を指さない。
-  - そろえる箇所は `pin::mise::latest` の戻り・`pin::files::write_version`・`sync --to` の入口・init の使うバージョンの 4 つ。`sync --to` の `--check`
-    と init の「変わらない」の判定も、そろえた形と今の固定の文字列を比べる。
-  - 同じバージョンで書き形だけが違う固定（v1.0.2 と 1.0.2）は、自動のバージョンアップでは書き直さない。バージョンアップの commit が衝突するのは別々の clone が
-    同じバージョンへバージョンアップするときだけなので、3 つの口が同じ形を書けば足り、次のバージョンへのバージョンアップで 1 度にそろう。`sync --to <同じバージョン>` と init は
-    書き直す（`--check` は 1）。
-- 決定 — prerelease のバージョン（頭の v と数の並びの直後に `-` が続くバージョン。v1.0.0-rc.1）は固定に使わない
-  （[docs/decisions/sync.md / prerelease のバージョンは固定に使えず、sync と init が拒む](./decisions/sync.md#prerelease-のバージョンは固定に使えずsync-と-init-が拒む)）。mise は prerelease のバージョンを、install では頭の v を外した名前の置き場に入れるが、conf.d の値は v を残した名前の置き場に
-  結び付けるので、届けた bootstrap のバージョンなしの `mise where` が入っていないと答え、harness を起動できない（実測 R-13）。
-  - `sync --to <tag>`（`--check` でも）・init（`--version`・テンプレートの固定・今の固定のどこから来たバージョンでも）は、
-    prerelease のバージョンを理由を出して 1 で拒み、何も書かず、mise も起動しない。conf.d を書く口（`pin::files::write_version`）も書かない。
-    判定は `pin::version::prerelease_refusal` の 1 か所。自動のバージョンアップは、最新が prerelease ならバージョンアップしない。
-  - release-check は prerelease の名前を受け続ける。prerelease のバージョンは tag を明示すれば導入できるが、固定には使えない。
-    公開の前の資産と導入の確認には rc の tag を使わない（下の「Release の資産と Organizer の手順」）。
-  - 判定表が手で置く置き場は、mise の install と同じく頭の v を外した名前にする（tests/common の `ClosedMise::place`）。
-- 決定 — mise の集約先（mise-versions.jdx.dev）への問い合わせを止める（[docs/decisions/sync.md / mise の versions host への問い合わせを止め、private の名前を送らない](./decisions/sync.md#mise-の-versions-host-への問い合わせを止めprivate-の名前を送らない)）。新しい mise
-  （2026.9.17）は、github backend の道具を入れる前に、リポジトリ名と tag をそこへ問い合わせる（実測 R-12）。派生リポジトリが private の道具を
-  宣言していると、その名前が外へ出る。mise の設定
-  use_versions_host を false にする形を 3 つ重ねる。どれも、効く範囲がほかで覆えない。
-  - 届けた bootstrap が `MISE_USE_VERSIONS_HOST=false` を export する（`unset PYTHONPATH` と同じ行。行数は変えない）。bootstrap
-    自身の mise where・install と、bootstrap が起動する harness とその子に効く。
-  - harness は、process の頭で同じ変数を環境に置く（`pin::mise::keep_versions_host_off()`）。mise を起動する箇所ごとに付けず、全部の子に
-    受け継がせる。ユーザのグローバルの CLI（mise の shim）から起動した init・`sync --to` は bootstrap を通らないため。
-  - README の導入の手順で、ユーザのグローバルの設定（`mise settings set use_versions_host false`）を `mise use -g` の前に案内する。
-    `mise use -g`・`mise upgrade` と、ユーザがリポジトリの中で手で打つ mise に効くのはこれだけで、ハーネスはユーザの設定を書かない。
-  - 届ける道具の宣言（.config/mise/conf.d/harness-tools.toml）には `[settings]` を書かない。プロジェクトの設定ファイルに
-    `[settings]` が在ると、mise はそのファイルの trust を求め、trust していない clone では mise where・mise ls が 1 で終わる
-    （2026.8.10 と 2026.9.17。実測 R-12）。届けた bootstrap が harness を起動できなくなるため。届ける中身が [tools] だけで
-    あることは判定表（crates/agents-harness/tests/lib_delivery.rs）が見る。バージョンの固定（agents-harness.toml）にも同じ理由で書かない。
-  - ユーザの環境の値（true）も上書きする。
+- 決定 — conf.d に書く値は、tag の文字列のまま（`v1.0.0`）にする。固定を書く口（セッションの開始時の自動のバージョンアップ・`sync --to`・init）は
+  `pin::version::tag_form` で書き形をそろえ、conf.d の固定と入ったバージョンを比べる判定は、頭の v を外して比べる
+  （[docs/decisions/sync.md / conf.d の固定のバージョンは tag の名前（v 付き）にそろえて書く](./decisions/sync.md#confd-の固定のバージョンは-tag-の名前v-付きにそろえて書く)）。
+- 決定 — prerelease のバージョン（頭の v と数の並びの直後に `-` が続くバージョン。v1.0.0-rc.1）は固定に使わない。`sync --to`（`--check` でも）と
+  init は理由を出して 1 で拒み、何も書かない。判定は `pin::version::prerelease_refusal` の 1 か所
+  （[docs/decisions/sync.md / prerelease のバージョンは固定に使えず、sync と init が拒む](./decisions/sync.md#prerelease-のバージョンは固定に使えずsync-と-init-が拒む)）。
 
 # 取得元の制限
 
@@ -162,7 +122,11 @@
   ハーネスのリポジトリの経路も同じく外す。cwd にハーネスの名前のディレクトリが在っても、固定したバージョンが起動する
   ことは判定表が確認する。
 - 決定 — mise の集約先（mise-versions.jdx.dev）への問い合わせを止める。bootstrap は `MISE_USE_VERSIONS_HOST=false` を
-  export し、harness は process の頭で同じ変数を環境に置く（根拠と実測は[バージョンの固定](#バージョンの固定)）。
+  export し、harness は process の頭で同じ変数を環境に置く（`pin::mise::keep_versions_host_off()`。→
+  [docs/decisions/sync.md / mise の versions host への問い合わせを止め、private の名前を送らない](./decisions/sync.md#mise-の-versions-host-への問い合わせを止めprivate-の名前を送らない)）。
+  届ける conf.d（.config/mise/conf.d/harness-tools.toml）と固定のファイルには `[settings]` を書かない。在ると mise がそのファイルの trust を求め、
+  trust していない clone で bootstrap が harness を起動できなくなる。ユーザが手で打つ mise には、
+  [docs/install.md / ハーネスの CLI を入れる](./install.md#ハーネスの-cli-を入れる)がユーザのグローバルの設定を案内する。
 
 - bootstrap と harness の分担（[docs/decisions/architecture.md / 配布は mise 経由にし、派生には sh の bootstrap だけを届ける](./decisions/architecture.md#配布は-mise-経由にし派生には-sh-の-bootstrap-だけを届ける)）
 
@@ -181,9 +145,6 @@
 - クラウドのセッション（session-start-remote）の hook は mise を入れず、`[node] install` のコマンドを起動するだけで、mise の導入は
   bootstrap が行う。クラウドのセッションで bootstrap が mise の導入と固定したバージョンの取得を通せるかは、確認していない。
 
-- ハーネスのリポジトリの開発用の分岐は、cargo が build した target/ の下の
-  harness（無ければ cargo build を案内して止める）に切り替える（[docs/decisions/devtools.md / 開発用の分岐は build 済みの target/debug/harness を起動する](./decisions/devtools.md#開発用の分岐は-build-済みの-targetdebugharness-を起動する)）。
-
 # サブコマンドの実行方法
 
 - 決定 — `harness <サブコマンド>`（mise の shims か `mise activate` の PATH）。clone の中では固定したバージョンが起動する。
@@ -193,21 +154,13 @@
   bootstrap をパスで呼ぶ形（`Bash(.agents/harness/bin/bootstrap <サブコマンド>:*)`）も並べる（shims の無いセッションの呼び方）。
   このリポジトリの規則は `Bash(harness <サブコマンド>:*)` と、bootstrap のパスをこのリポジトリの置き場にした
   `Bash(src/agents_harness/bin/bootstrap <サブコマンド>:*)`（配線の照合の置き換えが 1 回で成り立つ形）。前の名前
-  （`agents-harness`）の規則は、sync が名指しで取り下げる（下の決定）。
+  （`agents-harness`）の規則は、sync が名指しで取り下げる（[.claude/settings.json でマージするキー](#claudesettingsjson-でマージするキー)）。
 - Claude Code の auto mode の分類器がこれらの規則を通すかは、確認していない。
 - 決定 — npm の scripts（package.fragment.json の `check:*`）と CI の工程は、hook と同じく bootstrap をパスで呼ぶ
   （Organizer の判断、2026-09-30）。どちらも CI と人の両方から起動し、PATH に mise の shims が在るとは限らないため。
 - 注意 — Claude の Bash の PATH は、セッションを開始した時点の `mise activate` の結果で固まる（測った claude の PATH には、
   起動した clone の conf.d の道具の置き場が並んでいた）。セッションの途中で `sync --to` でバージョンアップしたら、restart で起動し
   直すか、bootstrap のパスで呼ぶ。
-
-- 決定 — 人とセッションは `harness <サブコマンド>` で呼ぶ（mise の shims か `mise activate` の PATH）。permissions.allow の規則は
-  `Bash(harness <サブコマンド>:*)` と、bootstrap をパスで呼ぶ形。
-- 決定 — 前の名前の規則（`Bash(agents-harness <サブコマンド>:*)` の 11 個）は、sync が派生リポジトリの permissions.allow から
-  名指しで取り下げる。一覧は delivery の module に持つ。混ぜるリストは和集合なので、配線から外しても残り、その名前が固定した
-  バージョンを指さず、ユーザのグローバルの別の CLI を確認なしに通しうるため。消すのは今の配線がもう持たない規則だけで、ユーザが
-  手で足したほかの規則は残す。取り下げは `sync --check` の差に数える。
-- 分類器が permissions.allow の規則（`Bash(harness <サブコマンド>:*)`）を通すか（[docs/distribution.md / サブコマンドの実行方法](#サブコマンドの実行方法)）。
 
 # 派生リポジトリが持つもの
 
@@ -261,15 +214,6 @@
   有無で古い clone を見分けるのにも使う（→ [複数エージェントで回す / 起動の形](../src/agents_harness/docs/multi-agent.md#起動の形)・
   [docs/decisions/delivery.md / 役割文はハーネスの置き場の下に届ける](./decisions/delivery.md#役割文はハーネスの置き場の下に届ける)）。
 
-- 決定 — guard-cases の固有の判定表はデータの形（TOML）にする。
-  - 置き場は `.config/agent-harness-cases.toml`（派生リポジトリの持ち物の seed。sync は上書きしない）。表は `[[config]]`
-    （Claude の経路）・`[[codex]]`（`agent=codex`）・`[[owner]]`（持ち主の印の行）の 3 つ。
-    config と codex の行は `expect`（allow・ask・deny）と `command`、owner の行は `expect`・`owner`（true・false・"other"）・
-    `command`・`description` と省いてよい `config`（その行の仮リポジトリの設定。省けば最上位の `owner_config`）。
-  - 文字列の中の `${guard.<キー>}` と `${guard.<キー>[<番号>]}` が、その clone の `[guard]` の値（既定値を含む）を引く。文字列は
-    そのまま、配列は TOML の配列の書き方で埋める。文字どおりの `${` は `$${` と書く。知らないキーや範囲の外は「表の形が違う」で
-    止める（1）。知らない表と行のキーも「表の形が違う」で止める（綴りの誤りが既定へ黙って落ちないため）。
-
 # .claude/settings.json でマージするキー
 
 - キー単位で混ぜるファイル — `.claude/settings.json` の hooks・env・autoMemoryEnabled・permissions.allow・
@@ -291,7 +235,7 @@
   - 限界 — ハーネスが後のバージョンで permissions.allow・permissions.deny から外した項目は、派生リポジトリに残る。
     和集合は派生リポジトリの項目とハーネスが前に届けた項目を見分けないため。外した項目を消すには、派生
     リポジトリで手で消す。例外は、前の名前の規則（`Bash(agents-harness <サブコマンド>:*)` の
-    11 個）で、sync が今の配線に無ければ名指しで取り下げる（[サブコマンドの実行方法](#サブコマンドの実行方法)）。
+    11 個）で、sync が今の配線に無ければ名指しで取り下げる。取り下げは `sync --check` の差に数える。
     bootstrap の改名の前のパスの規則（12 個）も、転送の sh を外した v1.3.0 から同じ形で取り下げる（`delivery::retired::RETIRED_ALLOW`）。
     どちらも、ハーネスが届けなくなったものを規則が指し続けると、後から
     そこに別のものが置かれたときに確認なしに通るため。
@@ -448,7 +392,8 @@ seed の輸出元だったテンプレートのリポジトリ（この文書で
   実行ファイルで比べる（`pin::exe::runs_from`）。入れられなければ何も書かない。入っているかは `mise where` の置き場の実行ファイルで見て、
   入っていれば `mise install` を呼ばない（github backend は、v の付いた固定に対して、入っていても取得に行くため。
   [バージョンの固定](#バージョンの固定)）。init も、固定したバージョンの置き場が違えば
-  同じく渡し直す（Organizer の判断、2026-09-30）。
+  同じく渡し直す（Organizer の判断、2026-09-30）。init と install も、入っていれば `mise install` を呼ばない
+  （[docs/decisions/sync.md / mise に置き場が在るときは mise install を呼ばない](./decisions/sync.md#mise-に置き場が在るときは-mise-install-を呼ばない)）。
 - init — 書く前に入れ、conf.d を書く。取得元は道具の名前で決まるので、取得元への問い合わせはしない。バージョンの既定は、
   `--version`、対象の clone の conf.d、最新の Release（分からない・起動しているバージョンより古ければ、いま起動しているバージョン）の順。
 - doctor が固定したバージョンについて見る内容は [docs/doctor.md / T 群（ハーネス自身の整合）](./doctor.md#t-群ハーネス自身の整合) の T13 にある。
@@ -543,10 +488,3 @@ seed の輸出元だったテンプレートのリポジトリ（この文書で
   [docs/decisions/sync.md / 素の sync は固定したバージョンと違う実行ファイルでは何も書かず止める](./decisions/sync.md#素の-sync-は固定したバージョンと違う実行ファイルでは何も書かず止める)）。固定より新しい実行ファイル（ユーザの環境の harness や開発中の build）を
   派生の clone で直に打つと、固定は古いまま届けるファイルだけがそのバージョンの中身になり、固定したバージョンの bootstrap 越しの sync --check が
   差を出すため。
-
-- 決定 — init・`sync --to`・install は、入っていれば mise install を呼ばない（[docs/decisions/sync.md / mise に置き場が在るときは mise install を呼ばない](./decisions/sync.md#mise-に置き場が在るときは-mise-install-を呼ばない)）。入っているかは、`mise where` が
-  置き場を返し、その直下の harness を起動できるかで見る。github backend では、v の付いた固定に対して、入っている置き場（v を外した
-  名前）が在っても mise install が取得に行き、ネットワークの無いマシンでは 1 で終わる（実測、mise 2026.8.10）。入っていない
-  バージョンの `mise where` は、ネットワークの無い閉じた mise でもすぐ理由つきで 1 を返す（実測、lib_pin の組で全体 0.22 秒）。
-- 決定 — 固定したバージョンの置き場は、`mise where` の置き場の harness の実在と、その `version` の答えで見る。守り B
-  （`mise bin-paths` で harness を持つ道具が 1 つだけか）は、名前を harness にして続ける。

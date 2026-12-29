@@ -63,7 +63,7 @@ TypeScript の検査器（exports・cycles・mocks・deps）を bun で起動す
   2026-10-01。Ubuntu 24.04.4（WSL2）・mise 2026.8.10・rust 1.98.1（mise の rust）・zig 0.15.2・cargo-zigbuild 0.23.4・curl 8.5.0。mise の
   設定・data・cache・state と CARGO_HOME・RUSTUP_HOME は、全部 tmp/ の下の作業ディレクトリに閉じ、ユーザの mise・cargo・`~/.local/bin`
   には触らなかった。試験用の Release（tag probe-121。prerelease・Latest にしない。実測の後に消した）を Organizer が置いた。
-  - 実測 R-14 — TS の検査器と node_modules（2026-10-01、このマシンの WSL2。bun 1.4.2）。typescript を node_modules に入れた
+  - TS の検査器と node_modules（2026-10-01、このマシンの WSL2。bun 1.4.2）。typescript を node_modules に入れた
     仮の Node の clone（bun の導入の cache は一時ディレクトリに向けた）で、検査器の .ts（code・deps・_lib）を clone の外の置き場から起動すると、
     exports は「Cannot find package 'typescript'」で 1 になった。同じ置き場から
     `NODE_PATH=<clone>/node_modules` を付けて起動すると解けて、1 件の未使用の export を正しく出した。clone の node_modules/.cache の下に
@@ -112,13 +112,13 @@ TypeScript の検査器（exports・cycles・mocks・deps）を bun で起動す
 - 出どころ: 2026-10-04。Organizer（Worker の案に対して判断した）。
 - 補足（2026-11-17。上の 2026-10-04 の記録は直さず、読み方だけを足す）: 上の「3 つ」は、2026-10-04 に測った時点の
   exports・cycles・mocks を指す。コード（`crates/agents-harness/src/node_checks.rs` の `NEEDS_TYPESCRIPT`）が
-  typescript を要るとして扱う検査器は、これに size を加えた 4 つで、今の `docs/package.md` も 4 つと書く。size も、
+  typescript を要るとして扱う検査器は、これに size を加えた 4 つで、今の `docs/architecture.md` も 4 つと書く。size も、
   bun を起動する前にバージョンを見る対象である。範囲を広げない理由と、7 系への対応の決定は、次の記録にある。
 - 追記（2026-12-29。docs/package.md から移した実測と条件）:
   2026-10-01。Ubuntu 24.04.4（WSL2）・mise 2026.8.10・rust 1.98.1（mise の rust）・zig 0.15.2・cargo-zigbuild 0.23.4・curl 8.5.0。mise の
   設定・data・cache・state と CARGO_HOME・RUSTUP_HOME は、全部 tmp/ の下の作業ディレクトリに閉じ、ユーザの mise・cargo・`~/.local/bin`
   には触らなかった。試験用の Release（tag probe-121。prerelease・Latest にしない。実測の後に消した）を Organizer が置いた。
-  - 実測 R-15 — clone に typescript が無い・7 系のときの TS の検査器（2026-10-04、このマシンの WSL2。bun 1.4.2。debug の build の
+  - clone に typescript が無い・7 系のときの TS の検査器（2026-10-04、このマシンの WSL2。bun 1.4.2。debug の build の
     1.1.0。HOME・XDG_CACHE_HOME・BUN_INSTALL_CACHE_DIR を一時ディレクトリに向け、registry に届く形）。
     - clone に node_modules が無いと、exports は bun の自動の導入で typescript 7.0.2（registry の latest。2026-07-08 公開）を
       BUN_INSTALL_CACHE_DIR に入れ、code/repoScan.ts の「TypeError: ts.parseConfigFileTextToJson is not a function」で 1 になった。

@@ -172,6 +172,8 @@ sync の動作とバージョンの固定は sync、seed の当て方は templat
 - 追記: 読むだけの点検と検査（doctor・docs・markup・claims・drift・lint・ts-syntax）を載せるのは Organizer の判断（2026-09-28）。
   Worker の足し引きの workers は、`list` を含め下位コマンド全体で 1 つの規則にする（ユーザの決定、2026-10-31）。
 - 出どころ: 2026-09-28。ユーザの決定。載せる下位コマンドの一覧と取得元の制限は、Organizer の承認とユーザの決定を経た。
+- 追記（2026-12-29。docs/package.md から移した理由）: 前の名前（`agents-harness`）の規則を sync が名指しで取り下げるのは、混ぜるリストが
+  和集合なので配線から外しても残り、その名前が固定したバージョンを指さず、ユーザのグローバルの別の CLI を確認なしに通しうるため。
 
 # 届ける bootstrap の名前は CLI と分けて bootstrap にする
 

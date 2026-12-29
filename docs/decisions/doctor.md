@@ -1421,16 +1421,20 @@
 
 # ハーネスのリポジトリの点検は判定表を起動しない
 
-- 決定 — 点検は判定表を起動しない。ハーネスのリポジトリの分岐の項目 T02・T06・T07・C03・C07・C11・C21 は、判定表を起動せず、
-  判定表のファイルとそれを回す `check --harness` の工程を evidence に出す。対応は T02 → tests/doc_common.rs・
-  T06 → tests/doc_markup.rs・T07 → tests/doc_claims.rs・C21 → tests/doc_docs.rs、C03 →
-  src/skill/frontmatter.rs の単体テスト、C11 → tests/hook_session_title.rs・C07 → tests/hook_guard.rs。どれもテストの工程が回す。
-  パスは crates/agents-harness/ の下。
-  - 動作の欄 — 判定表の結果を外す。判定表の結果だけで決まっていた C07 は、この clone では確認しない unknown にし、回す工程を理由
-    （notCheckedHere）に出す（回す必要のある検査なので n/a にはしない。checks.md の「4 つの値」）。設定の欄は、判定表のファイル（tests/hook_guard.rs）が在るかを見る。
-    ほかの 6 項目は、動作の欄に検査器を実際に動かした結果（T02 の知らないキー・T06 の記法の検査・T07 の対象の件数・C21 の
-    文書の検査・C03 の frontmatter の検査・C11 の仮の dirty clone の知らせ）も含むので、n/a にはせず、その結果で決める（n/a に
-    すると、このリポジトリでそれらを見るものが無くなる）。
-  - 根拠 — 判定表は `check --harness` の rust の lane が回す。点検が同じ判定表を起動すると（`mise exec -- cargo test --test <名前>`）、
-    cargo の錠を rust の lane と取り合って遅くなる。
-  - 派生の clone の分岐は、判定表が届かないことを `casesNotRun` に出す。
+- 症状（実測）: 測った値は記録に無い。点検が `check --harness` と同じ判定表を起動すると（`mise exec -- cargo test --test <名前>`）、cargo の錠を
+  rust の lane と取り合って遅くなる。
+- 決定: ハーネスのリポジトリの点検の項目 T02・T06・T07・C03・C07・C11・C21 は、判定表を起動せず、判定表のファイルと、それを回す
+  `check --harness` の工程を evidence に出す。対応は crates/agents-harness/ の下の、T02 → tests/doc_common.rs、T06 → tests/doc_markup.rs、
+  T07 → tests/doc_claims.rs、C21 → tests/doc_docs.rs、C03 → src/skill/frontmatter.rs の単体テスト、C11 → tests/hook_session_title.rs、
+  C07 → tests/hook_guard.rs で、どれもテストの工程が回す。
+  - 判定表の結果だけで決まる C07 の動作の欄は、確認しない欄にして、回す工程を理由（`notCheckedHere`）に出す。設定の欄は、判定表のファイル
+    （tests/hook_guard.rs）が在るかを見る。
+  - ほかの 6 項目の動作の欄は、検査器を実際に動かした結果（T02 の知らないキー・T06 の記法の検査・T07 の対象の件数・C21 の文書の検査・
+    C03 の frontmatter の検査・C11 の仮の dirty clone の知らせ）で決める。
+  - 派生リポジトリの clone は、判定表が届かないことを `casesNotRun` に出す（→
+    [判定表が届かない clone では判定表を回さず、検査器の結果と届けた一覧で決める](#判定表が届かない-clone-では判定表を回さず検査器の結果と届けた一覧で決める)）。
+- 理由と却下した案: 判定表は `check --harness` の rust の lane が回すので、点検が重ねて回さない。C07 を「回す必要の無い項目」にしないのは、
+  回す必要のある検査だから（→
+  [検査の考え方 / 欄の値](../../src/agents_harness/docs/checks.md#欄の値)）。ほかの 6 項目を同じ扱いで対象から外すと、このリポジトリで
+  それらを見るものが無くなる。
+- 出どころ: 2026-12-29 に docs/package.md から移した。決めた日付と決めた人は、移す前の文に書かれていない。

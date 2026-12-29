@@ -5,7 +5,7 @@
 members = ["crates/agents-harness"]
 resolver = "3"
 
-# Release assets are made small with strip and lto (measured R-2: 1.7-2.1MB).
+# Release assets are made small with strip and lto (measured 1.7-2.1MB: docs/decisions/architecture.md#ハーネスは-rust-の実行ファイルで配布は-mise-の-github-backend-にする).
 [profile.release]
 strip = true
 lto = true

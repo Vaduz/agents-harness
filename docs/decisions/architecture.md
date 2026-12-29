@@ -214,32 +214,32 @@ package 化の全体の形・ロードマップ・配置・Rust の実行ファ�
   2026-10-01。Ubuntu 24.04.4（WSL2）・mise 2026.8.10・rust 1.98.1（mise の rust）・zig 0.15.2・cargo-zigbuild 0.23.4・curl 8.5.0。mise の
   設定・data・cache・state と CARGO_HOME・RUSTUP_HOME は、全部 tmp/ の下の作業ディレクトリに閉じ、ユーザの mise・cargo・`~/.local/bin`
   には触らなかった。試験用の Release（tag probe-121。prerelease・Latest にしない。実測の後に消した）を Organizer が置いた。
-  - 根拠（実測 R-2）— 試験用の crate で、include_dir・toml・serde_json・regex の crate と子プロセスが、全部の target で build でき、
+  - 根拠 — 試験用の crate で、include_dir・toml・serde_json・regex の crate と子プロセスが、全部の target で build でき、
     linux で動いた。
-  - 実測 R-1 — `mise install ubi:Vaduz/agents-harness@v0.3.2` が ubi の非推奨の警告を出した。`github:Vaduz/agents-harness` は同じ一覧と
+  - `mise install ubi:Vaduz/agents-harness@v0.3.2` が ubi の非推奨の警告を出した。`github:Vaduz/agents-harness` は同じ一覧と
     資格情報の扱いで、警告を出さなかった。private の Release の一覧は、GITHUB_TOKEN か HOME の gh の設定（hosts.yml）のどちらか
     一方で取れ、どちらも無いと 404。追記（派生リポジトリの Organizer の実測、2026-10-02。mise 2026.8.10・
     jdx/mise-action@v4）— mise は MISE_GITHUB_TOKEN を GITHUB_TOKEN より先に読む。mise-action は既定でその workflow 自身の
     token を後の工程の MISE_GITHUB_TOKEN に書き出すので、工程の env の GITHUB_TOKEN に secret を渡しても workflow 自身の token が
     使われ、Release の資産を取れなかった。工程の env の MISE_GITHUB_TOKEN に渡す形で取れた（CI での渡し方は
     [設定を埋める / 言語と GitHub と文書](../../src/agents_harness/docs/configuration.md#言語と-github-と文書)）。
-  - 実測 R-2 — 試験用の crate（include_dir・toml 0.9・serde_json・regex・子プロセスの git）を、cargo-zigbuild で x86_64・aarch64 の
+  - 試験用の crate（include_dir・toml 0.9・serde_json・regex・子プロセスの git）を、cargo-zigbuild で x86_64・aarch64 の
     linux-musl、x86_64-linux-gnu.2.17、aarch64・x86_64・universal2 の apple-darwin に build できた（1 つ 15〜24 秒。strip と lto で
     1.7〜2.1MB）。musl は静的リンク。git を起動しない起動は 0.74 ミリ秒。`| head` で Broken pipe の panic が出た。
-  - 実測 R-4 — mise の rust の宣言（バージョン 1.98.1 と targets）で、rustup ごと 10 秒で入り、targets も足された。zig と cargo-zigbuild
+  - mise の rust の宣言（バージョン 1.98.1 と targets）で、rustup ごと 10 秒で入り、targets も足された。zig と cargo-zigbuild
     （公開の Release のバイナリ）は 18 秒。
-  - 実測 R-5 — probe-121 の 4 つの資産のうち、linux-x64 では mise が x86_64-unknown-linux-musl の資産を選んだ。tag の
+  - probe-121 の 4 つの資産のうち、linux-x64 では mise が x86_64-unknown-linux-musl の資産を選んだ。tag の
     明示で 2.2 秒で入った。private なので、ブラウザの URL ではなく API の資産の endpoint から取った。置き場は
     installs の下の github-vaduz-agents-harness/probe-121/agents-harness（bin/ は挟まらない。当時のバイナリの名前）。
-  - 実測 R-7 — 試験用の crate で、変更の無い cargo build を 10 回打った平均。cargo を直接起動して 23 ミリ秒、mise exec 経由で 192 ミリ秒。
-  - 実測 R-8 — v の付いた試験用の tag（v0.0.0-probe121。prerelease・Latest にしない。実測の後に消した）を Organizer が置いた。
+  - 試験用の crate で、変更の無い cargo build を 10 回打った平均。cargo を直接起動して 23 ミリ秒、mise exec 経由で 192 ミリ秒。
+  - v の付いた試験用の tag（v0.0.0-probe121。prerelease・Latest にしない。実測の後に消した）を Organizer が置いた。
     conf.d に `"v0.0.0-probe121"` を書いた clone でも `"0.0.0-probe121"` を書いた clone でも、mise は `releases/tags/v0.0.0-probe121` を引いて入れ、
     置き場の名前は installs の下の github-vaduz-agents-harness/0.0.0-probe121（隣に 0・0.0・latest の symlink）、`mise current` の答えは
     0.0.0-probe121 だった。ls-remote には出なかった（prerelease）。
-  - 根拠（実測 R-5）— tag の明示（conf.d の固定でも）なら、公開から 24 時間以内でも prerelease でも入る。一覧（ls-remote）には
+  - 根拠 — tag の明示（conf.d の固定でも）なら、公開から 24 時間以内でも prerelease でも入る。一覧（ls-remote）には
     prerelease は出ず、24 時間以内の Release は minimum_release_age で隠れる。clone の中の `mise where`（バージョン無し）が固定の置き場を
     返し、where と exec は 10 回の平均で 20 ミリ秒。照合は GitHub の API の資産の digest（sha256）で、checksums.txt は使わない。
-  - 根拠（実測 R-2）— Linux から cargo-zigbuild で linux-musl の 2 つも apple-darwin の 2 つも build できた（1 つ 15〜24 秒）。
+  - 根拠 — Linux から cargo-zigbuild で linux-musl の 2 つも apple-darwin の 2 つも build できた（1 つ 15〜24 秒）。
     aarch64-apple-darwin には ad-hoc の署名が付く（minos 13.0）。mac で起きるかは macOS の開発機で release-assets の実行確認と mise の導入確認を行う。
 
 # 同梱は追跡ファイルだけを build.rs で写す
@@ -377,8 +377,6 @@ package 化の全体の形・ロードマップ・配置・Rust の実行ファ�
   却下の理由と再開の条件を記録に残す。確認した結果（2026-10-04）: 読むだけの 26 コマンドの出力が、変更の前後で byte 一致した。
 - 出どころ: 2026-10-04。Worker の設計案と Organizer の判断（今は移さない）。Organizer が検収して閉じた。
 - 追記（2026-12-29。docs/package.md から移した理由と再開の条件）:
-  - 決定 — 届けるデータの置き場（src/agents_harness/）は、crates/agents-harness/ の下へ移さずに保留にした
-    （[docs/decisions/architecture.md / 届けるデータの置き場は移さず、定数を 1 か所にする](./architecture.md#届けるデータの置き場は移さず定数を-1-か所にする)）。
     - 移して得られるもの — 名前がそろい、Rust のコードを持たないルートの src/ が無くなる。crate の中に置けば build.rs が crate の外を
       読まなくなるが、crate は publish = false で配布は GitHub の Release なので、crate の中に閉じることの実利は小さい。
     - 移さない理由 — 移す時点に次の 3 つの危険があり、どれにも専用の手当てが要る。加えて、名指しが多く（2026-10-04 の main 8fcd664

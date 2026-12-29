@@ -135,12 +135,14 @@
   2026-10-01。Ubuntu 24.04.4（WSL2）・mise 2026.8.10・rust 1.98.1（mise の rust）・zig 0.15.2・cargo-zigbuild 0.23.4・curl 8.5.0。mise の
   設定・data・cache・state と CARGO_HOME・RUSTUP_HOME は、全部 tmp/ の下の作業ディレクトリに閉じ、ユーザの mise・cargo・`~/.local/bin`
   には触らなかった。試験用の Release（tag probe-121。prerelease・Latest にしない。実測の後に消した）を Organizer が置いた。
-  - 実測 R-11 — release-assets の資産の再現性（2026-10-01、このマシンの WSL2。GNU tar 1.35・gzip 1.12・zig 0.15.2・
+  - release-assets の資産の再現性（2026-10-01、このマシンの WSL2。GNU tar 1.35・gzip 1.12・zig 0.15.2・
     cargo-zigbuild 0.23.4・rust 1.98.1）。この clone を写した一時の clone で `release-assets v1.0.0-rc.1 --no-tag` を 2 回回し、
     2 回目の前に 2 つの target の build の置き場を消した（build し直し）。2 つの tar.gz の sha256 は 2 回とも同じだった。build は
     1 つ 54〜60 秒、全体で 1 分 49 秒。tar.gz は x86_64 が 2.2MB（中の harness は 5.2MB）、aarch64 が 2.0MB（4.4MB）。GNU tar で
     読むと、どちらも直下に harness の 1 本・-rwxr-xr-x・0/0・時刻が commit の時刻で、展開した x86_64 の harness は `--version` に
     答えた。先立って、別々の target の置き場で x86_64 の実行ファイルを 2 回 build しても sha256 は同じだった。
+- 追記（2026-12-29。docs/package.md から移した事実）: ustar は Rust で書き、`gzip -n -9` で圧縮する（Rust の依存を足さず、GNU tar に
+  依存しない）。
 
 # Release の資産は tag の push で GitHub Actions が build して draft の Release に付ける
 

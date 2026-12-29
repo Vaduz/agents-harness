@@ -240,6 +240,8 @@ tag の commit か build に原因があるなら、直して新しいバージ�
 
 Release の資産（Linux と macOS の arch 別の実行ファイル）は、cargo-zigbuild で作る。build から tar.gz までは開発用の下位コマンド
 `release-assets` が行い、Organizer が手元で回す（[公開する](#公開する)）。
+macOS の資産も cargo-zigbuild で作る。macOS の開発機でも同じ release-assets を使う。対象の target と glibc のバージョンは release-assets の
+`TARGETS` と `GLIBC_VERSION` が正本。
 1 つの target だけを手で build するときは次の形。
 
 ```bash
@@ -263,40 +265,11 @@ commit の時刻）と、sha256sum の形の `.sha256` を、clone の target �
 同じ実行ファイル・表示・commit の時刻・gzip から同じバイト列になる（→ [docs/decisions/release.md / Release の資産は、build の置き場・cargo の置き場・macOS の UUID に依らず同じバイト列にする](./decisions/release.md#release-の資産はbuild-の置き場cargo-の置き場macos-の-uuid-に依らず同じバイト列にする)）。`.sha256` は Release に付けず、upload の後に GitHub の API の資産の digest と
 照らす。書いた後に中身と、このマシンの OS と arch の tar.gz を展開した harness の `--version` を確認し（このマシンの target を `--target` で
 外したときは起動しない）。`malloc` の取り先も確認する（→ [docs/decisions/release.md / Release の資産に入る malloc を、作るたびに確認する](./decisions/release.md#release-の資産に入る-malloc-を作るたびに確認する)）。合わなければ書いた資産を消して終了コード 1 で終わる。tag を打たずに確認するときは
-`release-assets <名前> --no-tag` で、HEAD から作り、バージョンは照らさない。tag も Release も作らない。設計は下のとおり。
+`release-assets <名前> --no-tag` で、HEAD から作り、バージョンは照らさない。tag も Release も作らない。
 
 第三者のライセンスの表示は、`crates/agents-harness/src/devtools/release_assets/licenses.toml` の一覧から作る。依存を足す・外す・バージョンを変えるか、
 rust か zig の固定を変えると、単体テスト（`check --harness`）と `release-assets` の build の前の確認が落ちる。落ちた行のとおりに一覧を直す。crate がライセンスのファイルを持たないときは、
 上流の文を `release_assets/license_texts/` に置き、`texts` と、取った URL と commit を `source` に書く（→ [docs/decisions/release.md / Release の資産に第三者のライセンスの表示を入れる](./decisions/release.md#release-の資産に第三者のライセンスの表示を入れる)）。
-
-- 決定 — 資産は「harness-（target の名前）.tar.gz」（直下に harness と、LICENSE・THIRD-PARTY-LICENSES.txt・RUST-STD-COPYRIGHT.html。aarch64 の Linux は GLIBC-START-SOURCE.txt も。所有者 0/0。[docs/decisions/release.md / Release の資産に第三者のライセンスの表示を入れる](./decisions/release.md#release-の資産に第三者のライセンスの表示を入れる)）。Linux は glibc への動的リンク
-  （x86_64・aarch64 の gnu。`GLIBC_VERSION` が固定したバージョン以上の glibc で動く。名前に glibc のバージョンは入れない）、macOS は apple-darwin を arch 別に作る。
-  対象と glibc のバージョンは release-assets の TARGETS と GLIBC_VERSION が正本。musl の資産は置かない。glibc のバージョンを固定する理由と、
-  失うもの（静的リンク・glibc の無い Linux・固定したバージョンより古い glibc）は、[docs/decisions/release.md / Linux の Release の資産は glibc 2.17 以上向けの動的リンクにする](./decisions/release.md#linux-の-release-の資産は-glibc-217-以上向けの動的リンクにする)。
-  universal2 は置かない（mise は arch ごとに選ぶ）。
-- 決定 — release-check は Cargo.toml の version と tag の照合を行う。
-- 決定 — release-check は semver の prerelease を付けた名前（`v1.0.0-rc.1`）を受ける。rc の tag でもバージョンは
-  tag に揃え（Cargo.toml は 1.0.0-rc.1）、rc の build の `harness --version` が後の v1.0.0 の build と見分けられるようにする。
-  既存の tag より新しいかは semver の順で比べ、数の並びが同じなら prerelease の無いほうが新しい。
-- 手順 — バージョンの数字を進める（Cargo.toml）→ release-check → tag を打って push → Organizer が tag の commit の clean な clone で
-  `release-assets <tag>` を回し（build と tar.gz と .sha256。下の決定）、3 つの tar.gz を draft の Release に付けて API の digest を
-  .sha256 と照らす → notes を付けて公開する（`gh release edit <tag> --draft=false --notes-file <file>`。名前に prerelease の識別子が付く
-  tag は prerelease のまま Latest にしない。付かない名前の tag は `--latest`）→ Linux と macOS のマシンで
-  `mise install github:Vaduz/agents-harness@<tag>` と `version` を確認する。公開した後は tag と資産を変えられず、直すときは新しいバージョンを出す
-  （release attestation の確認を含め、コマンドは docs/release.md の「公開する」にある）。
-- 決定 — Release の資産の build と Release の作成は、GitHub Actions で行わない。Release の公開で起動する workflow
-  （`.github/workflows/smoke-macos.yml`）は、公開した後のリポジトリでだけ、macos-15 で aarch64-apple-darwin の資産を展開して
-  `version` と `doctor --json` を確認する。[docs/decisions/release.md / Release の資産は手元で作り、macOS の起動の確認だけを公開リポジトリの GitHub Actions で行う](./decisions/release.md#release-の資産は手元で作りmacos-の起動の確認だけを公開リポジトリの-github-actions-で行う)。
-- 決定 — 資産は開発用の下位コマンド `release-assets <tag>`（devtools。[docs/decisions/release.md / Release の資産は cargo zigbuild で作り、同じ commit から同じバイト列になる形にする](./decisions/release.md#release-の資産は-cargo-zigbuild-で作り同じ-commit-から同じバイト列になる形にする)）で作る。build の前に作業ツリーが
-  clean で、手元の tag の commit が HEAD と同じで、build の道具（zig と cargo-zigbuild。.config/mise/conf.d/rust-dev.toml）を
-  起動できることを見る。対象の target を `mise exec -- cargo zigbuild --release --locked` で build し、すべて build できてから、
-  clone の target の下の release-assets/（tag の名前）/ に、tar.gz と、sha256sum の形の .sha256（Release には付けない手元の記録）を書く。
-  ustar は Rust で書き、`gzip -n -9` で圧縮する（Rust の依存を足さず、GNU tar に依存しない）。書いた後に ustar の見出しを読んで、harness（0755）と表示のファイル（0644。aarch64 の Linux は 4 つ、ほかは 3 つ）だけ・所有者 0/0・
-  時刻・中身を確認し、このマシンの OS と arch の tar.gz を展開した harness の `--version` を tag のバージョンと照らす。合わなければ書いた資産を消す。
-  tag を打たずに確認するときは `release-assets <名前> --no-tag`（HEAD から作り、バージョンは照らさない）。tag が無いときに HEAD へ黙って
-  切り替えない。手順の詳細は [docs/release.md / 公開する](#公開する)。
-- 決定 — 公開の前の資産と導入の確認は、rc の tag でなく、バージョンを変えない試験用の Release で行う
-  （→ [docs/decisions/release.md / 公開の前の資産と導入の確認は、バージョンを変えない試験用の Release で行う](./decisions/release.md#公開の前の資産と導入の確認はバージョンを変えない試験用の-release-で行う)）。
 
 # glibc のコンポーネントを測り直す
 
@@ -337,9 +310,3 @@ dependabot.yml も足す（→ [docs/decisions/release.md / Release の資産は
 
 smoke-macos.yml の起動は、Release の公開（`release: published`）と、公開済みの Release の tag を渡す手動の起動（workflow_dispatch）。tag の push では起動しない。
 手動の起動（`gh workflow run`）は、ユーザに確認してから行う。
-
-- 決定 — Rust のテストは CI で回さない。このリポジトリに検査の workflow を置かず、検査は commit 前の hook が手元で回す
-  （[docs/decisions/release.md / このリポジトリの CI ではテストを実行せず、検査の workflow を置かない](./decisions/release.md#このリポジトリの-ci-ではテストを実行せず検査の-workflow-を置かない)）。
-  Release の資産は手元で作り、tag の push で起動する workflow は置かない。GitHub Actions に残すのは、macOS の runner で
-  Release の資産を展開して起動を確認する workflow だけである（下の「Release の資産と
-  Organizer の手順」。[docs/decisions/release.md / Release の資産は手元で作り、macOS の起動の確認だけを公開リポジトリの GitHub Actions で行う](./decisions/release.md#release-の資産は手元で作りmacos-の起動の確認だけを公開リポジトリの-github-actions-で行う)）。macOS の資産も cargo-zigbuild で作る。macOS の開発機でも同じ release-assets を使う。
