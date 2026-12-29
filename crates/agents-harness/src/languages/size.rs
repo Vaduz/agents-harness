@@ -19,7 +19,7 @@ pub enum Presence {
     /// A tracked file has one of these names (at any depth).
     Markers(&'static [&'static str]),
     /// The language guard of Node says the Node tools may be run (`languages::node::enabled`), so that the decision is the one
-    /// the other Node checks use (→ src/agents_harness/docs/languages.md#判定は-1-か所).
+    /// the other Node checks use (→ src/agents_harness/docs/languages.md#言語の有無の判定).
     Node,
 }
 

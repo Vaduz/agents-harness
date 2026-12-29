@@ -1,5 +1,5 @@
 //! The language guard of Node: whether the Node tools may be run, which runner they run with, and where they live (→
-//! src/agents_harness/docs/languages.md#言語ガード).
+//! src/agents_harness/docs/languages.md#言語ガードとツール).
 //!
 //! The Node tools (the templates in `src/agents_harness/` and `.config/`) are not run if the target repository does not have that language. If they are
 //! run when it is absent, the checkers return "failure" instead of "not applicable", and a repository just created from the template turns fully red. Hooks also

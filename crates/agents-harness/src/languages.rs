@@ -1,5 +1,5 @@
 //! Language guard: decides in one place whether the tools of a language may be run (→
-//! src/agents_harness/docs/languages.md#言語ガード).
+//! src/agents_harness/docs/languages.md#言語ガードとツール).
 //!
 //! This file holds what more than one of the children below reads: the tracked files of the clone. A caller names a child
 //! itself (`languages::node::enabled`, `languages::linters::group`).

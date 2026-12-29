@@ -132,7 +132,7 @@ const TABLE: &[Entry] = &[
     // `--local`: the observation of the latest run on GitHub (network, and the result of a run that this commit may be
     // fixing) is not taken before a commit.
     entry("doctor", Cmd::Own("doctor --local"), "doctor"),
-    // --- Linters decided by extension (→ src/agents_harness/docs/languages.md#拡張子から-linter-を決める) ---
+    // --- Linters decided by extension (→ src/agents_harness/docs/languages.md#拡張子ごとの-linter) ---
     // If the tools are missing, it outputs the command to install them and ends with 0, so on a machine without the
     // tools installed, this stage does not stop a commit.
     entry("lint", Cmd::Own("lint"), "lint"),
@@ -150,7 +150,7 @@ const TABLE: &[Entry] = &[
 ];
 
 /// Whether the single measured stage can replace the Rust test stages here: the language's coverage is on and its tools are
-/// present (→ src/agents_harness/docs/languages.md#テストのカバレッジ). The test stages run again when the tools are
+/// present (→ src/agents_harness/docs/code-checks.md#カバレッジのツールと実行). The test stages run again when the tools are
 /// absent, so a machine that cannot measure still runs every test.
 fn coverage_ready(root: &Path) -> bool {
     languages::coverage::active(root)

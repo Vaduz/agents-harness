@@ -1,5 +1,5 @@
 //! Linters decided by file extension: the table, which linters are active in a repository, and how the given paths are divided
-//! by linter (→ src/agents_harness/docs/languages.md#拡張子から-linter-を決める).
+//! by linter (→ src/agents_harness/docs/languages.md#拡張子ごとの-linter).
 //!
 //! The same idea as the language guard of Node is used for the linters chosen by extension. The linters made active by the extensions of tracked
 //! files (`active`) and the table that divides the given paths by linter (`group`) are decided in this one place. The tool binaries
@@ -38,11 +38,11 @@ pub struct Probe {
 /// Extension (and location) → that linter. This table is the source of truth and is not copied into documents or the distributed settings
 /// (→ src/agents_harness/docs/documentation.md#設定値と一覧は文書に書き写さない). The versions of the tools are held by
 /// `.config/mise/conf.d/harness-tools.toml`
-/// (→ src/agents_harness/docs/layout.md#ハーネスが要る-cli-の道具は-mise-の-confd-に置く).
+/// (→ src/agents_harness/docs/languages.md#cli-のツールのバージョン).
 ///
 /// `command` is written to apply the harness's minimal set. With the default, some tools produce a flood of style findings, and turning a repository red with a style it
 /// did not choose gets the tool itself switched off (the measurement is in
-/// src/agents_harness/docs/languages.md#拡張子から-linter-を決める). No ready-made tool is applied to `.md`. The document checks are held by
+/// src/agents_harness/docs/languages.md#拡張子ごとの-linter). No ready-made tool is applied to `.md`. The document checks are held by
 /// the 3 in `crates/agents-harness/src/doc/`.
 pub const LINTERS: &[Linter] = &[
     Linter {

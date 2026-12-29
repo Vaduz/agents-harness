@@ -10,7 +10,7 @@
 //! tests/agents_init.rs (`bundled_seeds_are_applied_in_one_run`).
 //!
 //! On a machine without mise, every case reports one line and is skipped (→
-//! src/agents_harness/docs/languages.md#道具が無いマシンで赤くしない).
+//! src/agents_harness/docs/languages.md#ツールが無いマシン).
 
 mod common;
 

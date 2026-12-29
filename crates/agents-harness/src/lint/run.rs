@@ -1,5 +1,5 @@
 //! Runs the linters chosen by the extensions of tracked files (`harness lint`. →
-//! src/agents_harness/docs/languages.md#拡張子から-linter-を決める).
+//! src/agents_harness/docs/languages.md#拡張子ごとの-linter).
 //!
 //! Which linter runs for which extension is defined by `LINTERS` in `crates/agents-harness/src/languages/linters.rs`. This module only
 //! collects the targets, resolves the tools, launches them, and reports what was run and what was skipped. With no paths, all tracked files are targets.
@@ -31,7 +31,7 @@ pub fn description() -> String {
     harness lint [パス...] [--json] [--max-files N] [--install]
 
 実行する linter:
-- 拡張子と linter の対応の定義は、言語ガードの表（{ref:src/agents_harness/docs/languages.md#拡張子から-linter-を決める}）にある。
+- 拡張子と linter の対応の定義は、言語ガードの表（{ref:src/agents_harness/docs/languages.md#拡張子ごとの-linter}）にある。
 - パスを指定しなければ、追跡ファイルの全部が対象。
 - 設定の `[linters] skip` に書いた linter は実行しない。
 - ツールが無い linter は実行せず、インストールするコマンドを出力する。これは失敗にしない。
