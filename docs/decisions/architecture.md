@@ -165,6 +165,8 @@ package 化の全体の形・ロードマップ・配置・Rust の実行ファ�
     「Continue without trusting」では hook が動かない）。Review からこの hook だけを信頼し、モデルに `git add -A --dry-run` を 1 回だけ打たせると、「Blocked by hook」で guard の deny の理由が出た（bootstrap の開発用の分岐から guard が起動した。モデルの発言は 1 回）。
 - 追補（bootstrap と harness の分担）: bootstrap にバージョンの文字列を持たせない（2026-09-30）のは、bootstrap は sync が中身で一致させる届けるファイルで、バージョンの文字列で追う必要が無いため。doctor は届けた bootstrap と同梱の bootstrap の中身が一致することを見て、release-check は Cargo.toml の version と tag を照合する。
   SessionStart の知らせは、Organizer が 2026-09-30 に、起動している実行ファイルと固定の置き場が違うときの 1 行だけと決めた。同時の導入は mise の置き場の錠に任せるが、github backend の同時の導入は測っていない。
+- 追記（2026-12-29。docs/distribution.md から移した事実）: npm の scripts（package.fragment.json の `check:*`）と CI の工程も、hook と同じく
+  bootstrap をパスで呼ぶのは、Organizer の判断（2026-09-30）である。
 
 # ハーネスのリポジトリでは bootstrap の開発用の分岐を打つ（mise の env で PATH に足す案は採らない）
 

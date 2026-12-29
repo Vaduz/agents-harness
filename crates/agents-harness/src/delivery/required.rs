@@ -20,8 +20,8 @@
 //! - Named skills (`SKILLS`; the 3 harness skills that are delivered), symlinks of the host entry points (`LINKS`), and
 //!   the keys of the merged wiring (`MERGED`).
 //!
-//! When adding or removing a kind, fix this, the list, and the design decision (docs/distribution.md#派生リポジトリが持つもの) together.
-//! The aim is to fail when only the list is fixed.
+//! When adding or removing a kind, fix this and the list together; the aim is to fail when only the list is fixed. The rule
+//! for what is delivered at all is in docs/distribution.md#派生リポジトリが持つもの.
 
 use std::fs;
 use std::path::Path;
