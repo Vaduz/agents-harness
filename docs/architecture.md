@@ -2,231 +2,338 @@
 
 # package の構成と名前
 
-- 決定 — CLI の名前（バイナリの名前）は harness にする。crate の名前・conf.d の道具の名前（`github:Vaduz/agents-harness`）・
-  GitHub のリポジトリの名前は agents-harness のまま変えない。
-
-- 変えないもの — 設定ファイルの名前（`.config/agent-harness.toml`）・環境変数の接頭辞（`AGENT_<名前>` の形）・
-  guard の抜け道（`AGENT_GUARD_OK`）。どれも派生リポジトリの持ち物か、ユーザが打つものの中に
-  書かれていて、名前を変えると全部の派生リポジトリで書き換えが要る。
+- CLI の名前（バイナリの名前）は `harness`（→
+  [docs/decisions/architecture.md / CLI の名前は harness にする（package 名・conf.d の名前は agents-harness のまま）](./decisions/architecture.md#cli-の名前は-harness-にするpackage-名confd-の名前は-agents-harness-のまま)）。
+- クレートの名前、GitHub のリポジトリの名前は `agents-harness`。mise の conf.d に書くツールの名前は `github:Vaduz/agents-harness`。
+- 次の名前は変えない。派生リポジトリが管理するファイルか、ユーザが入力するコマンドに書かれているので、変えるとすべての派生リポジトリで
+  書き換えが必要になる。
+  - 設定ファイルの名前 `.config/agent-harness.toml`。
+  - 環境変数の接頭辞。環境変数の名前は `AGENT_<名前>` の形。
+  - guard の回避手段 `AGENT_GUARD_OK`。
 
 # ソースと同梱データのディレクトリ
 
-- 決定 — ルートに Cargo の workspace（ルートの Cargo.toml）を置き、バイナリの crate は crates/agents-harness/ に置く。Cargo.lock は
-  追跡し、target/ は ignore する。
-
-- 決定 — 届けるデータ（文書・役割文・skill・配線・githooks・bootstrap・届ける一覧と道具の宣言の toml・package.fragment.json・
-  TS の検査器）は、バイナリに同梱する（include_dir の crate）。正本は src/agents_harness/ の下に置き、Rust の build がそこを
-  読む（2 つの写しを持たない）。
-
-- 決定 — このリポジトリは src 型にする。package に入るもの（道具と hook・bootstrap・届ける文書・skill・
-  役割文・git の hook・台帳の TOML・道具の宣言）は、全部 src/agents_harness/ の下の実体にする。ルート直下には
-  package に入らないもの（このリポジトリ自身の文書 docs/・判定表 tests/・設定 .config/ など）
-  だけを置く。
-
-build.rs が実行ファイルへ写すのは追跡ファイルで（[docs/decisions/architecture.md / 同梱は追跡ファイルだけを build.rs で写す](./decisions/architecture.md#同梱は追跡ファイルだけを-buildrs-で写す)）、
-package の外（docs/・tests/・.config/ の下の自己検査の設定）は同梱されない。
-
-- 置き場を名指すコードは、crates/agents-harness/src/data.rs の `PACKAGE_DIR`・`PACKAGE_PREFIX` と、定数のパスを組む
-  macro の 1 か所にまとめた。build.rs と bootstrap（sh）は crate の module を読めないので、同じ値を自分で持つ。文書への参照
-  （コードから文書を指す名指しと、文面の参照の印）・書き換えない箇所の表（delivery/rewrite/keeps.rs の `KEEP_SECTIONS`・`KEEP_SPOTS`。文書の
-  文面の記録で、置き場とずれると `stale_keeps` が空でなくなり、単体テストの `bundled_docs_rewrite_cleanly` が落ちる）・過去のパスの記録（githooks.rs の
-  `PREVIOUS_ENTRY_MARKS`）は、まとめずにそのまま書く。
-
-ディレクトリごとに書く。置き場ごとの中身と理由は
+ディレクトリごとの中身の説明と理由は
 [同梱物の置き場 / 置き場ごとの中身](../src/agents_harness/docs/layout.md#置き場ごとの中身)にある。
 
-- `crates/agents-harness/` — 実行ファイルの crate。crates/agents-harness/Cargo.toml が crate の名前（`agents-harness`）とバージョンを持つ。バージョンは Cargo.toml に
-  固定で書き、tag の名前との一致はリリースの前に `release-check <tag>` が見る（→
-  [docs/release.md / tag の前のチェック](./release.md#tag-の前のチェック)）。
-  crates の中の分け方は
-  [道具は検査する対象ごとに分ける](../src/agents_harness/docs/layout.md#道具は検査する対象ごとに分ける)の意味空間に従う。
-  割り当ては [crate の module の配置](#crate-の-module-の配置)。
-- `src/agents_harness/` — 派生リポジトリへ届けるファイルの元と、実行ファイルが同梱するデータ、TypeScript の検査器を持つ。
-  中は次のとおり。
-  - src/agents_harness/bin/ — bootstrap 1 本（src/agents_harness/bin/bootstrap。中身は
-    [docs/distribution.md / bootstrap](./distribution.md#bootstrap)。hook の配線・git の hook・
-    npm の scripts が名指すのはこちら）。sync が派生リポジトリへ届ける元。
-  - src/agents_harness/docs/ — ハーネスの文書。派生リポジトリへ届ける（[docs/distribution.md / 届ける文書](./distribution.md#届ける文書)）。このリポジトリ自身の決定（docs/）は入れない。
-  - src/agents_harness/skills/ — skill。このリポジトリだけの skill（fix-issue と doc-maintenance）も同梱され、どれを届けるかは台帳が決める。
-  - src/agents_harness/prompts/ — 役割文。
-  - src/agents_harness/githooks/ — git の hook。
-  - src/agents_harness/wiring/ — 派生の形の配線（Claude と Codex）。sync が混ぜる元。
-  - src/agents_harness/template/ — テンプレートの seed の中身。派生リポジトリでのパスに .seed を付けた名前で置く。seed の訳は
-    src/agents_harness/locales/<言語>/template/ の下に同じ名前で置く。
-  - src/agents_harness/ci/ — ハーネスが管理して派生リポジトリへ届ける CI の workflow。
-  - src/agents_harness/code/・src/agents_harness/deps/ — TypeScript の検査器。src/agents_harness/_lib/ はその 2 つが共有する部品。
-    実行ファイルにデータとして同梱する（→ [TypeScript のチェッカー](#typescript-のチェッカー)）。
-  - src/agents_harness/hooks/ — hook の README だけを置く。hook の本体は `crates/agents-harness/src/hooks/` に在る。
-  - src/agents_harness/schema/ — 記録（message・task・watch のイベント）の JSON Schema。実行ファイルには同梱しない。
-  - src/agents_harness/locales/ — 出力の文面の訳（言語ごとの messages.toml と、`--help` の説明の help.toml。英語は
-    `src/agents_harness/locales/en/` の下）。実行ファイルが同梱して読むだけで、派生リポジトリへは届けない（→
-    [設定を埋める / 表示の言語は環境と設定で決める](../src/agents_harness/docs/configuration.md#表示の言語は環境と設定で決める)）。
-    届けるファイルの訳（文書・役割文・skill・package.fragment.json・CI の workflow・tmuxp.yaml・harness-tools.toml・git の hook。
-    原文と同じ相対パス）と、その節の対応表 sections.toml も
-    同じ置き場に置く。訳は、設定の言語が
-    その言語の clone で、原文の代わりに原文の届け先へ届く（→
-    [文書の書き方 / 訳は原文の節と対で持つ](../src/agents_harness/docs/documentation.md#訳は原文の節と対で持つ)）。
-  - src/agents_harness/harness-features.toml — 機能の登録簿。点検が在り処を引く。
-    - `files` — 機能を成すこのリポジトリのソースのパス（src/・docs/・tests/ など）。
-    - `template_files` — 機能が使う、テンプレートが置くファイル。
-    - 点検の T12 は、登録簿とこの clone・doctor の項目の食い違いを見る。見る中身の正本は `crates/agents-harness/src/agents/doctor/t/t12.rs` の `check_t12()` の説明。
-  - src/agents_harness/harness-delivery.toml — 派生リポジトリへ届けるファイルの一覧と、キー単位で混ぜる配線
-    （[docs/distribution.md / 派生リポジトリが持つもの](./distribution.md#派生リポジトリが持つもの)）。
-  - src/agents_harness/harness-template.toml — テンプレートの seed の単位と、言語ごとにパスごとの過去のバージョンの blob の名前
-    （`[history.<言語>]`。[docs/decisions/template.md / seed は .seed の名前で同梱し、単位と台帳でバージョンを持つ](./decisions/template.md#seed-は-seed-の名前で同梱し単位と台帳でバージョンを持つ)。言語ごとにした決定は [docs/decisions/template.md / テンプレートの seed は言語ごとに持ち、当てる言語は対象の clone の設定で決める](./decisions/template.md#テンプレートの-seed-は言語ごとに持ち当てる言語は対象の-clone-の設定で決める)）。文書の検査と点検が、
-    このリポジトリが持たない seed を見分けるためにも読む。
-  - src/agents_harness/harness-tools.toml — ハーネスが要る CLI の道具の宣言。このリポジトリの mise は
-    `.config/mise/conf.d/harness-tools.toml`（この実体への symlink）から読む。注釈が英語の写し
-    src/agents_harness/locales/en/harness-tools.toml は、英語の派生リポジトリへ届ける。
-  - src/agents_harness/package.fragment.json・src/agents_harness/tmuxp.yaml — 派生リポジトリへ届ける Node の断片と tmux の配置。
-  - 直接起動するものの shebang と実行権限の決まりは
-    [道具は検査する対象ごとに分ける](../src/agents_harness/docs/layout.md#道具は検査する対象ごとに分ける)にある。
-  - README は src/agents_harness/ と src/agents_harness/hooks/ の 2 本で、コードの隣に置く。ハーネスの文書からのリンクは docs/ の中だけにする
-    決まり（[docs/distribution.md / 届ける文書](./distribution.md#届ける文書)）なので、文書からは名前で名指す。
-- tests/ — TypeScript の単体テスト。実行ファイルには入れない。判定表は crates/agents-harness/tests/ に在る。まとめて回す計画は
-  `check --harness` の工程の表（crates/agents-harness/src/checks/harness.rs）が持つ（[サブコマンドの規則](#サブコマンドの規則)の
-  開発用の下位コマンド）。
-  TypeScript の単体テストを回す package.json・bun.lock も tests/ の側に置き（ルートに package.json を置かない決まりは
-  [言語ガード / ルートに package.json を置かない](../src/agents_harness/docs/languages.md#ルートに-packagejson-を置かない)）、
-  テストは src/ の下の実体を相対パスで import する。
-- `docs/` — このリポジトリ自身の文書。ユーザ向けの文書と、開発の手順（`docs/development.md`）、ハーネスの構造（この文書）、配布の仕組み（`docs/distribution.md`）、`harness watch` の設計（`docs/watch-design.md`）、
-  決定の記録（`docs/decisions/`）、ADR（`docs/adr/`）、まとまった作業の報告（`docs/reports/`）を置く。派生リポジトリへは届けない。
-  package の外なので同梱されない（→ [docs/development.md / 決定の記録の保存先と 1 件の形式](./development.md#決定の記録の保存先と-1-件の形式)）。
-- `.config/` — このリポジトリ自身の設定と、mise の道具の宣言。`.config/agent-harness.toml` には自己検査の値（文書の検査の `[docs]`）も
-  書く。届けないので package の外に在る。
-- `.agents/`・`.claude/`・`.codex/` — このリポジトリ自身のホストの配線と、skill への symlink（→
+## ルートのディレクトリ
+
+- ルートの `Cargo.toml` が Cargo の workspace。`Cargo.lock` は git で追跡し、`target/` は ignore する。
+- `crates/agents-harness/` — 実行ファイルのクレート。
+  - `crates/agents-harness/Cargo.toml` がクレートの名前（`agents-harness`）とバージョンを持つ。バージョンは固定の値で書く。
+  - tag の名前とバージョンが一致することは、Release の前に `release-check <tag>` で確認する（→
+    [docs/release.md / tag の前のチェック](./release.md#tag-の前のチェック)）。
+  - クレートの中の分け方は
+    [道具は検査する対象ごとに分ける](../src/agents_harness/docs/layout.md#道具は検査する対象ごとに分ける)の意味空間に従う。割り当ては
+    [crate の module の配置](#crate-の-module-の配置)。
+- `src/agents_harness/` — package に入るものの実体。派生リポジトリへ配布するファイル、実行ファイルが同梱するデータ、TypeScript のチェッカー。
+- `tests/` — TypeScript の単体テストと、その `package.json`・`bun.lock`。
+  - 実行ファイルには入れない。
+  - テストは `src/` の下の実体を相対パスで import する。
+  - ルートに `package.json` は置かない（→
+    [言語ガード / ルートに package.json を置かない](../src/agents_harness/docs/languages.md#ルートに-packagejson-を置かない)）。
+  - Rust のテストは `crates/agents-harness/tests/` にある。
+- `docs/` — このリポジトリ自身の文書。派生リポジトリへは配布せず、同梱もしない。
+  - ユーザ向けの文書。
+  - 開発の手順（`docs/development.md`）、ハーネスの構造（この文書）、配布の仕組み（`docs/distribution.md`）、`harness watch` の設計
+    （`docs/watch-design.md`）。
+  - 決定の記録（`docs/decisions/`。→
+    [docs/development.md / 決定の記録の保存先と 1 件の形式](./development.md#決定の記録の保存先と-1-件の形式)）、ADR（`docs/adr/`）、
+    まとまった作業の報告（`docs/reports/`）。
+- `.config/` — このリポジトリ自身の設定と、mise のツールの宣言。同梱しない。`.config/agent-harness.toml` には、ハーネス自身のチェックの値
+  （文書のチェックの `[docs]` など）も書く。
+- `.agents/`・`.claude/`・`.codex/` — このリポジトリ自身のフックの設定と、skill への symlink（→
   [docs/development.md / このリポジトリのフックの設定](./development.md#このリポジトリのフックの設定)）。
-- `.github/` — Issue の雛形と、macOS の起動を確認する workflow（→ [docs/release.md / CI](./release.md#ci)）。
-- `log/`・`tmp/` — 実行中のログと作業用のファイルの置き場。追跡するのは `.gitkeep` だけ。
+- `.github/` — Issue のテンプレートと、macOS で起動を確認する workflow（→ [docs/release.md / CI](./release.md#ci)）。
+- `log/`・`tmp/` — 実行中のログと作業用のファイルのディレクトリ。git で追跡するのは `.gitkeep` だけ。
+
+## src/agents_harness/ の中
+
+package に入るもの（コマンドとフック・bootstrap・配布する文書・skill・役割文・git の hook・TOML の一覧・ツールの宣言）の実体は、
+`src/agents_harness/` の下に置く。ルートの直下には、package に入らないものだけを置く。
+
+- `src/agents_harness/bin/` — bootstrap（`src/agents_harness/bin/bootstrap`）。フックの設定・git の hook・npm の scripts はこのファイルを起動する。
+  `sync` が派生リポジトリへ配布する。中身は [docs/distribution.md / bootstrap](./distribution.md#bootstrap)。
+- `src/agents_harness/docs/` — 派生リポジトリへ配布するハーネスの文書（→ [docs/distribution.md / 届ける文書](./distribution.md#届ける文書)）。
+  このリポジトリ自身の決定は入れない。
+- `src/agents_harness/skills/` — skill。すべて同梱する。このリポジトリだけで使う skill（fix-issue と doc-maintenance）も含む。どの skill を
+  配布するかは配布の一覧で決まる。
+- `src/agents_harness/prompts/` — 役割文。
+- `src/agents_harness/githooks/` — git の hook。
+- `src/agents_harness/wiring/` — 派生リポジトリのフックの設定（Claude と Codex）。`sync` がこの内容を派生リポジトリの設定にマージする。
+- `src/agents_harness/template/` — テンプレートの seed。派生リポジトリでのパスに `.seed` を付けた名前で置く。訳は
+  `src/agents_harness/locales/<言語>/template/` の下に同じ名前で置く。
+- `src/agents_harness/ci/` — ハーネスが管理し、派生リポジトリへ配布する CI の workflow。
+- `src/agents_harness/code/`・`src/agents_harness/deps/` — TypeScript のチェッカー。`src/agents_harness/_lib/` は 2 つに共通の関数。実行ファイルが
+  データとして同梱する（→ [TypeScript のチェッカー](#typescript-のチェッカー)）。
+- `src/agents_harness/hooks/` — フックの README だけを置く。フックの本体は `crates/agents-harness/src/hooks/` にある。
+- `src/agents_harness/schema/` — 記録（message・task・watch のイベント）の JSON Schema。同梱しない。
+- `src/agents_harness/locales/` — 訳。実行ファイルが同梱する。
+  - 出力の文の訳と `--help` の説明の訳。英語は `src/agents_harness/locales/en/messages.toml` と `src/agents_harness/locales/en/help.toml`。この 2 つは
+    派生リポジトリへ配布しない（→
+    [設定を埋める / 表示の言語は環境と設定で決める](../src/agents_harness/docs/configuration.md#表示の言語は環境と設定で決める)）。
+  - 配布するファイルの訳（文書・役割文・skill・Node の設定の一部・CI の workflow・tmux の配置・ツールの宣言・git の hook）は、
+    原文と同じ相対パスで置く。節の対応表は `src/agents_harness/locales/en/sections.toml`。
+  - 設定の言語の訳がある clone には、原文の代わりに訳を、原文の配布先に置く（→
+    [文書の書き方 / 訳は原文の節と対で持つ](../src/agents_harness/docs/documentation.md#訳は原文の節と対で持つ)）。
+- `src/agents_harness/harness-features.toml` — 機能のレジストリ。点検がここから機能のファイルを取得する。
+  - `files` — 機能を構成する、このリポジトリのソースのパス（`src/`・`docs/`・`tests/` など）。
+  - `template_files` — 機能が使う、テンプレートが置くファイル。
+  - 点検の T12 は、レジストリと、この clone と doctor の項目との食い違いを調べる。調べる内容は
+    `crates/agents-harness/src/agents/doctor/t/t12.rs` の `check_t12()` の説明にある。
+- `src/agents_harness/harness-delivery.toml` — 派生リポジトリへ配布するファイルの一覧と、キー単位でマージする設定（→
+  [docs/distribution.md / 派生リポジトリが持つもの](./distribution.md#派生リポジトリが持つもの)）。
+- `src/agents_harness/harness-template.toml` — テンプレートの seed の単位と、言語ごとの、パスごとの過去のバージョンの blob の名前
+  （`[history.<言語>]`）。文書のチェックと点検も、このリポジトリに無い seed を見分けるために読む。決定は
+  [docs/decisions/template.md / seed は .seed の名前で同梱し、単位と台帳でバージョンを持つ](./decisions/template.md#seed-は-seed-の名前で同梱し単位と台帳でバージョンを持つ)と
+  [docs/decisions/template.md / テンプレートの seed は言語ごとに持ち、当てる言語は対象の clone の設定で決める](./decisions/template.md#テンプレートの-seed-は言語ごとに持ち当てる言語は対象の-clone-の設定で決める)。
+- `src/agents_harness/harness-tools.toml` — ハーネスに必要な CLI ツールの宣言。
+  - このリポジトリの mise は、`.config/mise/conf.d/harness-tools.toml`（このファイルへの symlink）から読む。
+  - コメントが英語の `src/agents_harness/locales/en/harness-tools.toml` は、英語の派生リポジトリへ配布する。
+- `src/agents_harness/package.fragment.json`・`src/agents_harness/tmuxp.yaml` — 派生リポジトリへ配布する Node の設定の一部と、tmux の配置。
+- 直接実行するファイルの shebang と実行権限の決まりは
+  [道具は検査する対象ごとに分ける](../src/agents_harness/docs/layout.md#道具は検査する対象ごとに分ける)にある。
+- README は `src/agents_harness/` と `src/agents_harness/hooks/` の 2 つで、コードと同じディレクトリに置く。配布する文書は、配布する文書の
+  外へリンクしないので、README は名前で参照する（→ [docs/distribution.md / 届ける文書](./distribution.md#届ける文書)）。
+
+## 同梱のしかた
+
+- 実行ファイルは、配布するデータ（文書・役割文・skill・フックの設定・git の hook・bootstrap・配布の一覧とツールの宣言の TOML・
+  Node の設定の一部・TypeScript のチェッカーなど）を include_dir のクレートで同梱する。
+- 同梱するデータの定義は `src/agents_harness/` にある。ビルドはそこを読むので、コピーを別に持たない。
+- `crates/agents-harness/build.rs` は、git が追跡するファイルだけを実行ファイルに入れる（→
+  [docs/decisions/architecture.md / 同梱は追跡ファイルだけを build.rs で写す](./decisions/architecture.md#同梱は追跡ファイルだけを-buildrs-で写す)）。
+  `docs/`・`tests/`・`.config/` のハーネス自身の設定は同梱しない。
+- `src/agents_harness` のディレクトリをコードに書くときは、`crates/agents-harness/src/data.rs` の `PACKAGE_DIR`・`PACKAGE_PREFIX` と、定数のパスを
+  組み立てる `package_dir!` マクロを使う。
+- 次の場所は、このパスを直接書く。
+  - `crates/agents-harness/build.rs` と bootstrap（sh）。クレートのモジュールを読めないので、同じ値をそれぞれが持つ。
+  - コードから文書を参照するパスと、出力の文の中の参照の書式。
+  - 書き換えない箇所の表（`crates/agents-harness/src/delivery/rewrite/keeps.rs` の `KEEP_SECTIONS`・`KEEP_SPOTS`）。配布する文書の文面を
+    記録した表なので、ディレクトリと合わなくなると `stale_keeps` が空でなくなり、単体テスト `bundled_docs_rewrite_cleanly` が失敗する。
+  - 過去のパスの記録（`crates/agents-harness/src/githooks.rs` の `PREVIOUS_ENTRY_MARKS`）。
 
 # crate の module の配置
 
-実行ファイルのコードは `crates/agents-harness/` に在る。module の割り当ては、`crates/agents-harness/src/main.rs` の `mod` の並びと
-各 module の冒頭のコメントを正とし、ここには module の一覧を写さない。写すと module を動かす変更のたびに
-2 か所を直すことになり、片方が黙って腐る（→
+実行ファイルのコードは `crates/agents-harness/` にある。モジュールの割り当ての定義は、`crates/agents-harness/src/main.rs` の `mod` の並びと、
+各モジュールの冒頭のコメントにある。モジュールの一覧はこの文書に書き写さない（→
 [文書の書き方 / 設定値と一覧は文書に書き写さない](../src/agents_harness/docs/documentation.md#設定値と一覧は文書に書き写さない)）。
 
-- 共有部品（crate の直下）に入れるのは、2 つ以上の意味空間から読まれるものだけ（→
+- 共通の関数をクレートの直下に置くのは、2 つ以上の意味空間が使うときだけ（→
   [同梱物の置き場 / 道具は検査する対象ごとに分ける](../src/agents_harness/docs/layout.md#道具は検査する対象ごとに分ける)）。
-- Python の標準 library のふるまいを仕様としてまねる再現は
-  1 か所ずつにする（JSON の読み書きは `pyjson`、`str()`・`repr()` の文字列の形は `pytext`、シェルの引用は `pyshlex`、
-  `dirname`・`normpath`・`join`・`suffix`・`parts`・`parents` は `pypath`）。同じ再現を別の場所に写さない。写すと、片方だけが仕様とずれる。
-- 意味空間を持たない module は crate の直下に置く。
+- 意味空間を持たないモジュールは、クレートの直下に置く。
+- Python の標準ライブラリのふるまいを仕様としてまねる実装は、次の 1 か所ずつに置く。別の場所にコピーすると、片方だけが仕様と合わなくなる。
+  - JSON の読み書き: `pyjson`。
+  - `str()`・`repr()` の文字列の形: `pytext`。
+  - シェルの引用: `pyshlex`。
+  - `dirname`・`normpath`・`join`・`suffix`・`parts`・`parents`: `pypath`。
 
 # module の依存の向き
 
-- 点検（doctor）は、ほかの意味空間の答えを読む側である。読まれる側を共有部品に動かさず、点検の側の例外として扱う
-  （→ [docs/decisions/architecture.md / module の間の依存は、数え方を決めて測り直し、後続の候補に分ける](./decisions/architecture.md#module-の間の依存は数え方を決めて測り直し後続の候補に分ける)）。
-  読む先の一覧は doctor の `use crate::` が正で、ここには写さない。
-- hookutil は hook と点検だけが読むので、上の例外により hooks に置く。
-- `msg!` 由来の module の循環は、循環を解く決定（[docs/decisions/architecture.md / module の循環は共有部品を葉の置き場へ出して解く](./decisions/architecture.md#module-の循環は共有部品を葉の置き場へ出して解く)）では解かずに残す。残るのは `config` と `i18n` の循環（config が `msg!` で文面を作り、
-  i18n が設定の言語を読む）と `delivery` と `i18n` の循環。
+- 点検（doctor）は、ほかの意味空間の結果を読む側になる。読まれる側を共通の関数へ移さず、点検の側を例外として扱う（→
+  [docs/decisions/architecture.md / module の間の依存は、数え方を決めて測り直し、後続の候補に分ける](./decisions/architecture.md#module-の間の依存は数え方を決めて測り直し後続の候補に分ける)）。
+  doctor が読むモジュールは、doctor の `use crate::` の行で分かる。
+- フックの共通の関数（`crates/agents-harness/src/hooks/util.rs`）を使うのはフックと点検だけなので、上の例外により `hooks` に置く。
+- `msg!` が原因のモジュールの循環のうち、次の 2 つは残す。ほかの循環の解き方は
+  [docs/decisions/architecture.md / module の循環は共有部品を葉の置き場へ出して解く](./decisions/architecture.md#module-の循環は共有部品を葉の置き場へ出して解く)にある。
+  - `config` と `i18n`。`config` は `msg!` で文を作り、`i18n` は設定の言語を読む。
+  - `delivery` と `i18n`。
 
 # TypeScript のチェッカー
 
-- 決定 — TS の検査器（exports・cycles・mocks・deps・size）は、起動するときに同梱の .ts（code/・deps/ と、それらが import する
-  _lib/ の .ts）を、バイナリのバージョンごとの cache の置き場（環境変数 XDG_CACHE_HOME の置き場、無ければ HOME の下の .cache の下の
-  agents-harness/<バージョン>/）に書き出し、`bun <書き出した入口> <引数>` を exec する（[docs/decisions/languages.md / TypeScript の検査器は同梱の .ts をバージョンごとの cache に書き出して bun で起動する](./decisions/languages.md#typescript-の検査器は同梱の-ts-をバージョンごとの-cache-に書き出して-bun-で起動する)）。
-  - 中身が違うファイルだけを書き直す（開発用の build はバージョンが同じでも中身が変わる）。一時ファイルから rename するので、並んで
-    起動しても壊れない。
-  - bun は宣言したバージョン（mise）を先に見て PATH に落とす。無ければ入れ方を出して 127。`--help` は bun を要らず、
-    一行説明と、`crates/agents-harness/src/node_checks/help.rs` が持つ検査器の説明を出す。
-  - clone のルートの node_modules を `NODE_PATH` の先頭に足して渡す（→ [docs/decisions/languages.md / TypeScript の検査器は同梱の .ts をバージョンごとの cache に書き出して bun で起動する](./decisions/languages.md#typescript-の検査器は同梱の-ts-をバージョンごとの-cache-に書き出して-bun-で起動する)）。
-  - bun は `--no-install` で起動し、typescript を import する検査器（exports・cycles・mocks・size）は起動する前に typescript のバージョンを見る（[docs/decisions/languages.md / typescript を要る検査器は bun を起動する前にバージョンを見る](./decisions/languages.md#typescript-を要る検査器は-bun-を起動する前にバージョンを見る)）。
-  - 入口から相対の import をたどった先が全部同梱されていることは、crate の単体テスト（src/node_checks.rs）が見る。doctor の
-    C16〜C19 は、検査を実際に回して終了コードで判定する（→ [docs/decisions/doctor.md / doctor は Node の検査を実際に回して終了コードで判定する](./decisions/doctor.md#doctor-は-node-の検査を実際に回して終了コードで判定する)）。
+同梱する TypeScript のチェッカーは exports・cycles・mocks・deps・size の 5 つで、bun で実行する。
+
+- 実行するときに、同梱の `.ts`（`code/`・`deps/` と、そこから import する `_lib/`）を、実行ファイルのバージョンごとのキャッシュの
+  ディレクトリに書き出す。ディレクトリは `$XDG_CACHE_HOME/agents-harness/<バージョン>/`。`XDG_CACHE_HOME` が無ければ
+  `~/.cache/agents-harness/<バージョン>/`（→
+  [docs/decisions/languages.md / TypeScript の検査器は同梱の .ts をバージョンごとの cache に書き出して bun で起動する](./decisions/languages.md#typescript-の検査器は同梱の-ts-をバージョンごとの-cache-に書き出して-bun-で起動する)）。
+- 内容が違うファイルだけを書き直す。開発用のビルドは、バージョンが同じでも内容が変わる。
+- 一時ファイルに書いてから rename するので、同時に実行してもファイルは壊れない。
+- bun は、mise で宣言したバージョンを先に探し、無ければ PATH で探す。
+- clone のルートの `node_modules` を `NODE_PATH` の先頭に追加して渡す。
+- bun は `--no-install` を付けて起動する。
+- typescript を import するチェッカー（exports・cycles・mocks・size）は、bun を起動する前に typescript のバージョンを確認する（→
+  [docs/decisions/languages.md / typescript を要る検査器は bun を起動する前にバージョンを見る](./decisions/languages.md#typescript-を要る検査器は-bun-を起動する前にバージョンを見る)）。
+- エントリーポイントの `.ts` から相対パスの import をたどった先がすべて同梱されていることは、クレートの単体テスト
+  （`crates/agents-harness/src/node_checks.rs`）が確認する。
+
+exports・cycles・mocks・deps は、それぞれ同じ名前のサブコマンドで、bun を `exec` する。
+
+- bun が無ければ、インストールの方法を出して終了コード 127 で終わる。
+- `--help` は bun が無くても動き、1 行の説明と、`crates/agents-harness/src/node_checks/help.rs` にあるチェッカーの説明を出す。
+- 点検の C16〜C19 は、チェックを実際に実行し、終了コードで判定する（→
+  [docs/decisions/doctor.md / doctor は Node の検査を実際に回して終了コードで判定する](./decisions/doctor.md#doctor-は-node-の検査を実際に回して終了コードで判定する)）。
+
+size は Rust のサブコマンドで、TypeScript のファイルがあるときに `src/agents_harness/code/check-size.ts` を子プロセスとして実行する。bun か typescript が
+無ければ、測っていないことを 1 行出し、エラーにしない。
 
 # サブコマンドの規則
 
-下位コマンドの一覧の正本は `harness --help`（`crates/agents-harness/src/cli.rs` の `COMMANDS`）で、各下位コマンドの使い方・引数・何をするかの正本は `<下位コマンド> -h` の出力である。その写しは
-[crates/agents-harness/src/cli.rs](../crates/agents-harness/src/cli.rs) のディスパッチャー（`ported()`）の、下位コマンドごとの行の上のコメントに英語の出力で置き、`help-comments` が
-出力との一致を見る（開発用の下位コマンドは `-h` を訳さないので写しを置かない）（→ [docs/decisions/docs-checks.md / 下位コマンドの説明の正本は -h であり、コードのディスパッチャーのコメントに写す](./decisions/docs-checks.md#下位コマンドの説明の正本は--h-でありコードのディスパッチャーのコメントに写す)）。
-人が一覧で読む形は [docs/commands.md / コマンドリファレンス](./commands.md#コマンドリファレンス)で、`commands-doc` が `-h` の出力から生成し、食い違いを止める
-（→ [docs/decisions/docs-checks.md / 人が一覧で読むコマンドリファレンスは -h から生成し、食い違いは commands-doc が止める](./decisions/docs-checks.md#人が一覧で読むコマンドリファレンスは--h-から生成し食い違いは-commands-doc-が止める)）。
+## 一覧と説明の定義
 
-- 使い方の誤り（知らないフラグ・足りない引数・読めない値の形）— 下位コマンドを問わず、何も実行せず何も書かずに終了コード 2 で止める（`start` だけは引数を `tmuxp load` に渡すので例外）。
-  1 は指摘・失敗・書き損じと、`sync --check`・`init --dry`・`template apply --check` の「書くものが在る」に使うので、終了コードで区別できる。
-  引数が指すものがハーネスの外に無いか使えないとき（init の `--target` の clone が無い、など）は、対象の誤りとして 1 を返す。
-  受け付けるフラグの一覧は `crates/agents-harness/src/args/accepted.rs` の 1 つの表に置き、単体テストが `-h` の載せるフラグと照らす（同梱の TypeScript の検査器 4 本の一覧だけは
-  `node_checks::flags` にあり、`src/agents_harness/_lib/options.ts` と照らす）。下位コマンドの表の全部が知らないフラグで 2 で止まることは `crates/agents-harness/tests/unknown_flag_all.rs` が見る。決めた理由と却下した案は
+- サブコマンドの一覧の定義は、`crates/agents-harness/src/cli.rs` の `COMMANDS` にある。`harness --help` で表示される。
+- 各サブコマンドの使い方・引数・何をするかの定義は、`<サブコマンド> -h` の出力にある。
+- `crates/agents-harness/src/cli.rs` の `ported()` は、サブコマンドの名前から実装を取得する関数。各行の上のコメントに、`-h` の出力の英語版の
+  コピーを置く。一致は `help-comments` が確認する。開発用のサブコマンドは `-h` を訳さないので、コピーを置かない（→
+  [docs/decisions/docs-checks.md / 下位コマンドの説明の正本は -h であり、コードのディスパッチャーのコメントに写す](./decisions/docs-checks.md#下位コマンドの説明の正本は--h-でありコードのディスパッチャーのコメントに写す)）。
+- 一覧で読むための [docs/commands.md / コマンドリファレンス](./commands.md#コマンドリファレンス)は、`commands-doc` が `-h` の出力から生成する。
+  食い違いは `commands-doc` がエラーにする（→
+  [docs/decisions/docs-checks.md / 人が一覧で読むコマンドリファレンスは -h から生成し、食い違いは commands-doc が止める](./decisions/docs-checks.md#人が一覧で読むコマンドリファレンスは--h-から生成し食い違いは-commands-doc-が止める)）。
+
+## サブコマンドを追加する
+
+1. `crates/agents-harness/src/cli.rs` の `COMMANDS` に行を追加し、`ported()` に実装を登録する。
+2. `-h` の説明を書き、出力の文の英訳を `src/agents_harness/locales/en/help.toml` と `src/agents_harness/locales/en/messages.toml` に追加する。
+3. フラグを読むサブコマンドは、[使い方の誤りと終了コード](#使い方の誤りと終了コード)のとおりにする。
+4. `crates/agents-harness/tests/unknown_flag_all.rs` の表に行を追加する。行の無いサブコマンドがあると、このテストが失敗する。
+5. 次のコマンドで、コメントのコピーとコマンドリファレンスを書き直し、対応表を更新する。開発用のサブコマンドにはコメントのコピーが無い。
+
+```bash
+src/agents_harness/bin/bootstrap help-comments --write
+src/agents_harness/bin/bootstrap commands-doc --write
+src/agents_harness/bin/bootstrap translations
+```
+
+6. [docs/development.md / commit 前のチェック](./development.md#commit-前のチェック)を実行する。
+
+## 使い方の誤りと終了コード
+
+- 知らないフラグ、引数の不足、読めない形の値は、使い方の誤りになる。何も実行せず、何も書かずに、終了コード 2 で終わる。
+- `start` だけは例外で、引数を `tmuxp load` に渡す。
+- 終了コード 1 は、指摘、失敗、書き込みの失敗と、`sync --check`・`init --dry`・`template apply --check` の「書くものがある」に使う。
+- 引数が指す対象がハーネスの外に無いか使えないときは、対象の誤りとして終了コード 1 を返す。例: `init` の `--target` の clone が無い。
+- 読み取りか実行だけを行うサブコマンドが受け付けるフラグは、`crates/agents-harness/src/args/accepted.rs` の表に書く。同じファイルの単体テストが、
+  表と `-h` に載るフラグを比較する。サブコマンドを表に追加するときは、テストの `NAMES` にも追加する。
+- 同梱の TypeScript のチェッカー 4 つ（exports・cycles・mocks・deps）のフラグは `node_checks::flags` にあり、単体テストが
+  `src/agents_harness/_lib/options.ts` と比較する。
+- すべてのサブコマンドが知らないフラグで終了コード 2 を返すことは、`crates/agents-harness/tests/unknown_flag_all.rs` が確認する。
+- 決定の記録:
   [docs/decisions/architecture.md / 読むだけの下位コマンドは知らないフラグを使い方の誤りとして終了コード 2 で止める](./decisions/architecture.md#読むだけの下位コマンドは知らないフラグを使い方の誤りとして終了コード-2-で止める)・
   [docs/decisions/architecture.md / 受け付けるフラグの一覧は 1 つの表に置き、-h が載せるフラグと照らす](./decisions/architecture.md#受け付けるフラグの一覧は-1-つの表に置き-h-が載せるフラグと照らす)・
   [docs/decisions/architecture.md / 使い方の誤りの終了コードは 2 にそろえる](./decisions/architecture.md#使い方の誤りの終了コードは-2-にそろえる)・
   [docs/decisions/architecture.md / 全部の下位コマンドの使い方の誤りは 1 つの判定表で 2 を見る](./decisions/architecture.md#全部の下位コマンドの使い方の誤りは-1-つの判定表で-2-を見る)。
-- 開発用の下位コマンドは、ハーネスのリポジトリでだけ回す。一覧はユーザ向けの下位コマンドと 1 つに保ち（起動するコマンドは 1 つ
-  という決まりを崩さない）、ハーネスのリポジトリの clone でなければ「このリポジトリでだけ回す」と出して
-  終わる。見分けは crates/agents-harness/Cargo.toml の `[package] name` で行い、
-  package の置き場からは探さない（→ [docs/decisions/devtools.md / 開発用の下位コマンドは、ハーネスのリポジトリでだけ回す](./decisions/devtools.md#開発用の下位コマンドはハーネスのリポジトリでだけ回す)）。
-- 決定 — 標準出力が先に閉じた（`| head`）ときは、SIGPIPE を既定の扱いに戻して黙って終わる。Rust の println は既定で
-  「failed printing to stdout: Broken pipe」で panic する。
+
+## 開発用のサブコマンド
+
+- 開発用のサブコマンドは、ハーネスのリポジトリの clone でだけ実行できる。ほかの場所では、このリポジトリでだけ実行できることを出して終わる。
+- 一覧は、ユーザ向けのサブコマンドと同じ 1 つにする。実行するコマンドは `harness` の 1 つにする。
+- ハーネスのリポジトリかどうかは、`crates/agents-harness/Cargo.toml` の `[package] name` で判定する。package のディレクトリからは判定しない（→
+  [docs/decisions/devtools.md / 開発用の下位コマンドは、ハーネスのリポジトリでだけ回す](./decisions/devtools.md#開発用の下位コマンドはハーネスのリポジトリでだけ回す)）。
+
+## 出力先が閉じたとき
+
+`head` に渡したときのように標準出力が先に閉じたら、何も出さずに終了する。そのために、起動時に SIGPIPE を既定の扱いに戻している。戻さないと、
+Rust の `println!` が「Broken pipe」で panic する。
 
 # 入出力の規則
 
-- CLI の界面は、下位コマンドの名前・フラグ・標準出力と標準エラー出力の文面・終了コードである。hook の入出力は、stdin の JSON・
-  stdout の JSON・終了コードである。判定表は実行ファイルを外から見る形（黒箱）で書く。
-- 決定 — hook の stdin の JSON と doctor の C04・C11 が読む配線は、serde_json で読めなければ pyjson の読み手で読み直す
-  （[docs/decisions/guard.md / hook の入力は serde_json で読めなければ pyjson の読み手で読み直す](./decisions/guard.md#hook-の入力は-serde_json-で読めなければ-pyjson-の読み手で読み直す)）。
-  読み手は pyjson の `serde_value::loads_value` の 1 か所で、serde_json で読めればその値、読めなければ pyjson の読み手で読み直して
-  serde_json の値に変える。
-- 読めない payload を判定せずに通す契約は変えない（空の stdin・UTF-8 でないバイト列・BOM は通し、object でない JSON は 1 で終わる）。
+- CLI のインターフェースは、サブコマンドの名前、フラグ、標準出力と標準エラー出力の文、終了コード。
+- フックの入出力は、標準入力の JSON、標準出力の JSON、終了コード。
+- テストは、実行ファイルを外から実行して確認する形（ブラックボックス）で書く。
+- フックの標準入力の JSON と、doctor の C04・C11 が読むフックの設定は、`pyjson` の `serde_value::loads_value` で読む。`serde_json` で読めれば
+  その値を使い、読めなければ `pyjson` の読み手で読み直して `serde_json` の値に変換する（→
+  [docs/decisions/guard.md / hook の入力は serde_json で読めなければ pyjson の読み手で読み直す](./decisions/guard.md#hook-の入力は-serde_json-で読めなければ-pyjson-の読み手で読み直す)）。
+- guard は、読めない入力を判定せずに通す。この仕様は変えない。
+  - 空の標準入力、UTF-8 でないバイト列、BOM の付いた入力は通す。
+  - JSON の object でない入力は、終了コード 1 で終わる。
 
 # ファイルとディレクトリは意味空間で分ける（階層的抽象化）
 
-crate の module は意味空間で分けている（[docs/architecture.md / crate の module の配置](#crate-の-module-の配置)）。
-ファイルとディレクトリの縮尺でも、同じ見方を当てる。各層は 1 つ上の層にとっての言語で、下の複雑さを隠した
-単純な部品の集まりにする。module の縮尺の決まりは変えない。この節は、module の下のファイルをいつ・どう分けるかを決める。
-出どころは別のリポジトリの規則（そのリポジトリの開発の文書の「階層的抽象化」と、その決定の記録）で、Rust に読み替えた。
-決定と却下した案は
+クレートのモジュールは意味空間で分ける（[crate の module の配置](#crate-の-module-の配置)）。ファイルとディレクトリも同じ考え方で分ける。
+各層は、1 つ上の層に対して、下の複雑さを隠した単純な要素の集まりにする。モジュールの分け方の決まりはそのままで、この節は、モジュールの下の
+ファイルをいつ、どう分けるかを決める。決定と却下した案は
 [docs/decisions/architecture.md / ファイルは 1 つの意味空間だけを持ち、意味空間が 2 つ以上で読み通せない大きさのときだけ親と子に分ける](./decisions/architecture.md#ファイルは-1-つの意味空間だけを持ち意味空間が-2-つ以上で読み通せない大きさのときだけ親と子に分ける)にある。
 
-規則は 4 つの部分でできている。
+規則は、原則・合図・形・上限の 4 つ。
 
-1. 原則 — 1 ファイルに置くのは 1 つの意味空間だけ。意味空間は「同じ理由で、同じときに変わるもののまとまり」で、
-   扱う対象・工程・変更の動機がそろっているかで見る。
-2. 合図 — 分けるのは、意味空間が 2 つ以上あり、かつ 1 度に読み通せない大きさのときだけ。片方だけなら分けない。
-   意味空間が 1 つの長いファイルは分けず、意味空間が 2 つあっても小さいファイルは分けない。分ける線は、誰が呼ぶかや
-   処理の順ではなく、何が一緒に変わるかで引く。大きさの目安の値の正本は下位コマンド `size` の既定（`crates/agents-harness/src/config/defaults.rs`
-   の `[size]`）、Rust の数え方の正本は `crates/agents-harness/src/size/rust/count.rs` で、check --harness の rust の lane が回す。目安を超えるファイルは止まる。
-   意味空間が 1 つで分けないファイルだけが、理由つきの除外の表（`.config/agent-harness.toml` の `[size.exempt]`）で通る。
-   大きさや分ける手間は除外の理由にならない。
-3. 形 — 分け先は元の名前の下の `<名前>` と `<名前>/<意味空間>` にする。親は 1 つ上の層に向いた面で、
-   まとまりの説明と共通部品だけを持ち、中身そのものは持たない。共通部品に上げてよいのは、2 つ以上の子から使うものか、
-   まとまり全体に掛かる不変条件を守るものだけ。子が育ったら、その中でも 1 から 3 を同じように当てる。Rust では次のとおり読み替える。
-   - 親は `<名前>.rs` か `<名前>/mod.rs`、子は `<名前>/<意味空間>.rs`。
-   - 外へ出す面は、上の層が使う分だけにする。`pub(super)` などで狭め、1 つの子の中だけで効くものは公開しない。
-   - 単体テストは、テストする関数のある子へ置く。
-   - 再輸出だけの入口は作らない。親から `pub use` で子の名前を出し直さず、呼ぶ側が子を直接名指す。すでにある再輸出は、
-     そのファイルを分けるときに、呼ぶ側を子の直接の指定に直して消す。
-   - 子が親の共通部品を `super::` で読むことと、親が子を呼ぶことは、どちらもよい。子から親を参照させない規則は採らない。
-4. 上限 — 1 関数、または 1 型ごとに 1 ファイルになるところまでは分けない。薄い単位を量産しても、面が増えるだけで
-   隠す量は増えない。合図の 2 つがそろっていないのに分けない。
+## 原則と合図
 
-統合テスト（`crates/agents-harness/tests/`）の合図は、2 の「2 つ以上あり、かつ読み通せない大きさ」ではなく、テスト対象の数だけにする
-（→ [docs/decisions/architecture.md / 統合テストは、テスト対象が 2 つ以上のときだけ対象ごとのファイルに分ける](./decisions/architecture.md#統合テストはテスト対象が-2-つ以上のときだけ対象ごとのファイルに分ける)）。
-テスト対象が 1 つなら、長くても分けない。2 つ以上なら、大きさに関わらず対象ごとに分ける。分けるかどうかは次の手順で決める。
+1. 原則 — 1 つのファイルには、1 つの意味空間だけを置く。
+   - 意味空間は、同じ理由で、同じときに変わるもののまとまり。
+   - 扱う対象、処理のステップ、変更の動機がそろっているかで判断する。
+2. 合図 — 次の 2 つがそろったときだけ分ける。
+   - 意味空間が 2 つ以上ある。
+   - 1 度に読み通せない大きさである。
 
-- テスト対象 — テスト関数が確認する src/ の単位。数え方は次のとおり。
-  - 数える単位はテスト関数。1 つの関数は 1 つのファイルに置き、分けない。
-  - 下位コマンド（hook の下位コマンドを含む）の振る舞いを確認する関数の対象は、その下位コマンド 1 つ。下位コマンドの中の src/ のファイル
-    （検査ごとの子など）では数えない。
-  - 点検（doctor）の項目を確認する関数の対象は、その項目を実装する src/ の 1 ファイル。1 つのファイルに複数の項目が入っているもの
-    （`crates/agents-harness/src/agents/doctor/c/c09_c10.rs`）は、その組を 1 つの対象とする。
-  - 1 つの場面で 2 つ以上の対象を一緒に確認する関数（共有の clone で C01〜C06 を回すもの、1 回のホストの起動で H01〜H04 を判定するものなど）は、
-    その組を 1 つの対象とする。組ごとのファイルか親のファイルに残し、対象ごとに割らない。割ると、場面と assert の値が変わる。
-    1 つの項目だけを確認する関数があれば、その項目のファイルへ分ける。
-  - 道具は対象ではない。一時の clone を組む・偽の道具を置く・出力を読む、といった起動の補助は、対象に数えない。
-- 対象の数 — ファイルの中の関数が指す対象の種類の数。1 なら分けない。2 以上なら、対象ごとのファイルに分ける。
-- 形 — 親は元のパスのまま残す。子は `tests/<名前>/<対象>.rs` に置き、親から `#[path = "<名前>"] mod cases { mod <対象>; … }` で読む
-  （`crates/agents-harness/tests/doctor.rs` が見本）。Cargo はテストの実行ファイルを親のファイルだけから作るので、実行ファイルの数も、
-  リンクの時間も、`cargo test --test <名前>` の指定も変わらない。変わるのは、テストの完全な名前の頭に module の道が付くことだけで、
-  関数の名前・assert の値・場面は変えない。子の名前は、対象の src/ のファイルの名前に合わせる。組（1 つの場面で複数の対象を確認する関数）を子に置くときは、組の対象がどれも src/ のファイルに当たるなら、そのファイルの名前を `_` でつなぐ（`crates/agents-harness/tests/doctor/c01_c06.rs`。src/ の `crates/agents-harness/src/agents/doctor/c/c09_c10.rs` と同じ形）。当たらないなら、組が確認する場面を表す名前にする（`crates/agents-harness/tests/translations/delivered_language.rs`）。
-  - 親が持つのは、まとまりの説明（`//!`）と、2 つ以上の子から使う共通の道具だけ。共通の道具が多いときは、子の 1 つ
-    `support`（`crates/agents-harness/tests/doctor/support.rs` が見本）にまとめてよい。1 つの子しか使わない道具は、その子へ置く。
-  - 子は親の道具を `crate::` か `super::support` で読む。親から子の関数を再輸出しない。
-- 道具だけのファイル（`tests/common/`・`tests/doc_tree/`・`tests/guard_table/`・`tests/title_table/` など、それ自体が実行ファイルにならず、
-  テスト関数を持たないもの）にはテスト対象が無く、この手順を当てない。2 の意味空間の見方で、道具が別の理由で変わる 2 つ以上のまとまりに
-  分かれるなら、そのときに分ける。
-- 2 つ以上のテストの実行ファイルが使う道具は、`tests/common/` に 1 つだけ置く。大きく、使う実行ファイルが一部に限られる道具は、道具だけのディレクトリ
-  （`tests/<名前>/mod.rs`）にして、使う実行ファイルだけが `mod <名前>;` で読む。ある実行ファイルのテストのディレクトリを、別の実行ファイルが
-  `#[path]` で読まない。同じ道具の写しを、ファイルごとに持たない
-  （→ [docs/decisions/architecture.md / 統合テストの共通の道具は tests/common/ か道具だけのディレクトリに 1 つだけ置き、別の実行ファイルのディレクトリを読まない](./decisions/architecture.md#統合テストの共通の道具は-testscommon-か道具だけのディレクトリに-1-つだけ置き別の実行ファイルのディレクトリを読まない)）。
+片方だけのときは分けない。
+
+- 意味空間が 1 つのファイルは、長くても分けない。
+- 意味空間が 2 つあっても、小さいファイルは分けない。
+- 分ける境界は、何が一緒に変わるかで決める。誰が呼ぶかや、処理の順では決めない。
+
+大きさの目安:
+
+- 値の定義は、サブコマンド `size` の既定値（`crates/agents-harness/src/config/defaults.rs` の `[size]`）にある。
+- Rust の行の数え方の定義は、`crates/agents-harness/src/size/rust/count.rs` にある。
+- `check --harness` の rust の lane の size のステップが測る。目安を超えるファイルはエラーになる。
+- 目安を超えても通るのは、意味空間が 1 つなので分けないファイルだけ。`.config/agent-harness.toml` の `[size.exempt]` に、理由を付けて書く。
+- 大きさや、分ける手間は、除外の理由にならない。
+
+## 形と上限
+
+3. 形 — 分けた先は、元の名前の `<名前>` と `<名前>/<意味空間>` にする。
+   - 親は、1 つ上の層に向けたインターフェース。まとまりの説明と共通の関数だけを持ち、中身は持たない。
+   - 親に移してよい共通の関数は、次のどちらかに当たるものだけ。
+     - 2 つ以上の子が使う。
+     - まとまり全体に関わる不変条件を守る。
+   - 子が大きくなったら、子の中にも 1〜3 の規則を同じように適用する。
+4. 上限 — 1 つの関数、または 1 つの型だけを持つファイルになるまでは分けない。小さいファイルを増やしても、インターフェースが増えるだけで、隠せる量は
+   増えない。合図の 2 つがそろっていないファイルは分けない。
+
+Rust では、形を次のようにする。
+
+- 親は `<名前>.rs` か `<名前>/mod.rs`、子は `<名前>/<意味空間>.rs`。
+- 外へ公開するのは、上の層が使うものだけにする。`pub(super)` などで範囲を狭め、1 つの子の中だけで使うものは公開しない。
+- 単体テストは、テストする関数がある子に置く。
+- 再エクスポートだけのモジュールは作らない。親は子の名前を `pub use` で公開し直さず、呼ぶ側が子を直接指定する。
+- すでにある再エクスポートは、そのファイルを分けるときに、呼ぶ側を子の直接の指定に直してから削除する。
+- 子が親の共通の関数を `super::` で使うことと、親が子を呼ぶことは、どちらもしてよい。
+
+## 統合テストの分け方
+
+統合テスト（`crates/agents-harness/tests/`）の合図は、テスト対象の数だけにする。上の合図の「読み通せない大きさ」は使わない（→
+[docs/decisions/architecture.md / 統合テストは、テスト対象が 2 つ以上のときだけ対象ごとのファイルに分ける](./decisions/architecture.md#統合テストはテスト対象が-2-つ以上のときだけ対象ごとのファイルに分ける)）。
+
+- ファイルの中の関数が指すテスト対象の種類が 1 つなら、長くても分けない。
+- 2 つ以上なら、大きさに関わらず、対象ごとのファイルに分ける。
+
+テスト対象は、テスト関数が確認する `src/` の単位。次のように数える。
+
+- 数える単位はテスト関数。1 つの関数は 1 つのファイルに置き、分割しない。
+- サブコマンド（フックのサブコマンドを含む）のふるまいを確認する関数の対象は、そのサブコマンド 1 つ。サブコマンドの中の `src/` のファイル
+  （チェックごとの子など）の単位では数えない。
+- 点検（doctor）の項目を確認する関数の対象は、その項目を実装する `src/` の 1 ファイル。複数の項目が入ったファイル
+  （`crates/agents-harness/src/agents/doctor/c/c09_c10.rs`）は、その項目のグループを 1 つの対象にする。
+- 1 つの場面で 2 つ以上の対象をまとめて確認する関数は、その組み合わせを 1 つの対象にする。例: 共有の clone で C01〜C06 を実行する関数、ホストを 1 回
+  起動して H01〜H04 を判定する関数。
+  - 組み合わせごとのファイルか親のファイルに残し、対象ごとに分割しない。分割すると、場面と assert の値が変わる。
+  - 1 つの項目だけを確認する関数があれば、その項目のファイルに移す。
+- テストの補助（一時の clone を作る、偽のツールを置く、出力を読むなど）は、対象に数えない。
+
+分けたときの形:
+
+- 親は元のパスのままにする。
+- 子は `tests/<名前>/<対象>.rs` に置き、親から `#[path = "<名前>"] mod cases { mod <対象>; … }` で読み込む。
+  `crates/agents-harness/tests/doctor.rs` がこの形になっている。
+- Cargo は親のファイルだけからテストの実行ファイルを作る。実行ファイルの数、リンクの時間、`cargo test --test <名前>` の指定は変わらない。
+  テストの完全な名前の先頭にモジュールのパスが付くだけで、関数の名前、assert の値、場面は変えない。
+- 子の名前は、対象の `src/` のファイルの名前に合わせる。
+- 組み合わせを子に置くときは、組み合わせの対象がすべて `src/` のファイルに当たれば、ファイルの名前を `_` でつなぐ。例:
+  `crates/agents-harness/tests/doctor/c01_c06.rs`。
+- 当たらないものがあれば、その組み合わせが確認する場面を表す名前にする。例: `crates/agents-harness/tests/translations/delivered_language.rs`。
+- 親が持つのは、まとまりの説明（`//!`）と、2 つ以上の子が使う共通の関数だけ。
+- 共通の関数が多いときは、`support` という子にまとめてよい。例: `crates/agents-harness/tests/doctor/support.rs`。
+- 1 つの子だけが使う関数は、その子に置く。
+- 子は親の関数を `crate::` か `super::support` で参照する。親は子の関数を再エクスポートしない。
+
+## テストの共通の関数
+
+- 補助の関数だけのファイル（`tests/common/`・`tests/doc_tree/`・`tests/guard_table/`・`tests/title_table/` など。実行ファイルにならず、テスト関数が
+  無いもの）にはテスト対象が無いので、上の数え方を適用しない。別の理由で変わる 2 つ以上のまとまりがあるときに分ける。
+- 2 つ以上のテストの実行ファイルが使う関数は、`tests/common/` に 1 つだけ置く。
+- 大きく、一部の実行ファイルだけが使う関数は、補助の関数だけのディレクトリ（`tests/<名前>/mod.rs`）に置き、使う実行ファイルだけが
+  `mod <名前>;` で読み込む。
+- 別の実行ファイルのテストのディレクトリを `#[path]` で読み込まない。
+- 同じ関数のコピーを、ファイルごとに持たない。
+- 決定は
+  [docs/decisions/architecture.md / 統合テストの共通の道具は tests/common/ か道具だけのディレクトリに 1 つだけ置き、別の実行ファイルのディレクトリを読まない](./decisions/architecture.md#統合テストの共通の道具は-testscommon-か道具だけのディレクトリに-1-つだけ置き別の実行ファイルのディレクトリを読まない)。
