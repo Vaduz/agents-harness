@@ -26,7 +26,7 @@ Subcommands:
   Checks, inspection, and hooks:
     check             runs the checks before a commit
     doctor            inspects which settings are in effect and which are not
-    guard-cases       runs the guard case table that this clone adds
+    guard-cases       runs the guard table tests that this clone adds
     publish-check     stops names and addresses that must not be published from getting into commits and pushes
     hook              runs the body of the named hook
 
@@ -470,7 +470,7 @@ For details, see src/agents_harness/locales/en/docs/checks.md#the-values-of-the-
 ### guard-cases
 
 ```text
-guard-cases — runs the guard case table that this clone adds
+guard-cases — runs the guard table tests that this clone adds
 
 Runs the guard table tests of a derived repository, and ends with exit code 1 if a row is decided differently from its expectation.
 

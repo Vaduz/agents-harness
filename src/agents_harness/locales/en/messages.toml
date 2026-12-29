@@ -1067,7 +1067,7 @@ text = "inspects which settings are in effect and which are not"
 
 [cli.command.guard_cases]
 source = "517f8fbc4db4"
-text = "runs the guard case table that this clone adds"
+text = "runs the guard table tests that this clone adds"
 
 [cli.command.sync]
 source = "dbc5c557ead6"

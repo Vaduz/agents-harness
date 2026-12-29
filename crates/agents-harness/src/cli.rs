@@ -1189,7 +1189,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         // For details, see src/agents_harness/skills/doc-link-audit/SKILL.md#文書間リンクの意味監査.
         "link-sweep" => Some((doc::link_sweep::description, doc::link_sweep::main)),
         // harness guard-cases -h
-        // guard-cases — runs the guard case table that this clone adds
+        // guard-cases — runs the guard table tests that this clone adds
         //
         // Runs the guard table tests of a derived repository, and ends with exit code 1 if a row is decided differently from its expectation.
         //
