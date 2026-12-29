@@ -34,15 +34,15 @@ en_hash = "7656ee23f5fb"
 file = "README.ja.md"
 ja = "危険な操作を実行前に止める"
 en = "block-dangerous-operations-before-they-run"
-ja_hash = "6da897181feb"
-en_hash = "6941df7bb65c"
+ja_hash = "ba0dbf822296"
+en_hash = "3ffe80fb3a00"
 
 [[section]]
 file = "README.ja.md"
 ja = "整形と-lint-を自動で実行する"
 en = "format-and-lint-automatically"
-ja_hash = "e1e148c6fd51"
-en_hash = "7e1eb392fa1d"
+ja_hash = "83032c3cc6e6"
+en_hash = "6f5875cc7326"
 
 [[section]]
 file = "README.ja.md"
@@ -433,8 +433,8 @@ en_hash = "1de231dbaf15"
 file = "docs/upgrade.md"
 ja = "バージョンアップの前に読むもの"
 en = "what-to-read-before-upgrading"
-ja_hash = "18dbe1846384"
-en_hash = "8abeb538ed00"
+ja_hash = "1239d715ee71"
+en_hash = "1843659cdf23"
 
 [[section]]
 file = "docs/upgrade.md"

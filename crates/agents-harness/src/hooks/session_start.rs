@@ -1,8 +1,8 @@
 //! At the start of a session, presents the state of other sessions and of the working tree (SessionStart →
-//! src/agents_harness/docs/hooks.md#止める権限は-1-か所に閉じる).
+//! src/agents_harness/docs/hooks.md#操作を止めるフックは-pretooluse-の-guard-だけ).
 //!
 //! A SessionStart hook (matchers: `startup|resume`, and `compact` and `clear` as separate blocks that run only this hook; see below).
-//! src/agents_harness/docs/agent-rules.md#自分が触っていない変更を巻き取らない = not silently carrying forward and not
+//! src/agents_harness/docs/agent-rules.md#自分が変更していないファイルを-commit-に含めない = not silently carrying forward and not
 //! taking over changes one did not touch, which does not take the form of a command and so cannot be blocked by
 //! PreToolUse. Even if it is written in a document, whether it is read depends on the mood of that session. If the
 //! facts (who is running and what is dirty) are put in as context at the start, at least "I did not know" is gone.

@@ -65,50 +65,6 @@ package.fragment.json）から写す。バージョンアップして断片が�
 写すのは scripts と依存だけなので、断片の scripts は設定の置き場（lint と整形の `.config/` の下の設定と
 `tsconfig.json`）を引数で名指し、断片の最上位にほかのキーを置かない。
 
-# 道具の置き場は消される前提で書く
-
-言語の道具の置き場は、派生リポジトリの clone には無いことがある。検査器は package の中に在って派生リポジトリの clone に
-置かず、Node の設定（lint と整形の設定・`tsconfig.json` など）はテンプレートの seed で、その言語を使わない
-派生リポジトリは置かない。置き場の一覧は agents-harness の crates/agents-harness/src/languages/node.rs の `PLACES` が
-正本で、文書には書き写さない。
-
-文書はその置き場を名指しして説明している。置き場が無い clone にも参照だけが残るので、実在を要求すると、
-その clone で参照の実在検査が赤くなる。置かないと決めた結果として検査が落ちるなら、落ちているのはユーザではなく
-検査のほう。
-
-- 参照の実在検査（`harness docs`）は、消された置き場を指す参照を
-  対象外にする。対象外にした件数は要約行に出す（黙って飛ばすと、効いているのか参照が
-  無いのかが読めない）。
-- 引き金は設定ではなく clone の事実にする。言語ガードの値で判定してはいけない。ハーネスのリポジトリは
-  ルートに `package.json` を置かない（→ agents-harness の docs/architecture.md の「ルートのディレクトリ」）ので
-  ガードは無効に倒れるが、道具は全部在る。設定で判定すると、在る道具を「無いもの」として
-  扱い、検査器を改名しても文書の検査が黙るようになる。
-- 置き場が残っているなら要求は変わらない。ディレクトリはそのままで中のファイルを改名した
-  場合は、いままでどおり落ちる。消えるのは置き場ごと消したときだけ。
-- 点検も同じ事実を見る。置き場が全部在れば今までどおり、全部無ければその項目を `skipped`、
-  一部だけ無ければ `defect` にする（消し残しと消し過ぎは、点検が見つけるべき壊れ方）。
-  `[node] enabled = true` と書いてあるのに置き場が無い、という食い違いも `defect` にする。
-
-参照の実在検査が「消された置き場」として扱うものは、この節の道具の置き場を含めて 4 つある。どれも上の
-3 つの約束（clone の事実で決める・件数を要約行に出す・置き場が残っていれば今までどおり要求する）に従う。
-
-- 言語の道具の置き場。一覧の正本は agents-harness の crates/agents-harness/src/languages/node.rs の `PLACES`。
-- ハーネスのリポジトリが持たない seed。一覧の正本は `src/agents_harness/harness-template.toml` の単位の `paths`（判定は
-  agents-harness の crates/agents-harness/src/delivery/tree.rs の `deleted_seed`）。
-- この clone が取らない単位の seed。別の単位の seed（AGENTS.md など）は、その単位だけが置くファイルを指すことがあり、単位を断った
-  clone にはそのファイルが無いので、実在を要求しない。効くのは派生リポジトリだけで、記録（`.config/agent-harness-template.toml`）で
-  断った単位と、当てる条件に合わない単位（ルートに README が在る・言語が無い）の seed のうち、clone に無いものを外す
-  （判定は agents-harness の crates/agents-harness/src/agents/template/withheld.rs の `places`）。clone が自分で置いたファイルと、
-  取っている単位が置いて clone が消したファイルは外さず、今までどおり落とす。決めた理由は agents-harness の
-  docs/decisions/docs-checks.md の「取らない単位の seed を指す参照は文書の検査で実在を要求しない」にある。
-- ハーネスが前の形で持っていて、今は無い置き場。派生リポジトリの ADR などが当時の形として名指すので、
-  実在を要求しない。一覧の正本は agents-harness の crates/agents-harness/src/delivery/retired.rs の `RETIRED_PLACES` で、
-  固定して持つ。効くのは派生リポジトリだけ（バージョンの固定ファイルが在り、ハーネスのリポジトリでない clone。
-  判定は同じく crates/agents-harness/src/delivery/tree.rs の `retired_places`）。
-  - ファイル名だけで書いた参照（`[docs] allow_suffix_match` の末尾一致）は、消えた置き場の中に在った
-    ファイル（`RETIRED_FILES`）の末尾に一致するものだけを外す。ディレクトリの接頭辞だけでは、ファイル名だけの
-    参照がその置き場を指すのかを決められない。そこに無かった名前は今までどおり落ちる。
-
 # 拡張子ごとの linter
 
 言語ガードが見るのは Node の道具を動かすかどうかだけで、`.sh` や `.py` を持つリポジトリには
@@ -145,7 +101,7 @@ mise はそれを `.config/mise/conf.d/harness-tools.toml` から読む。その
 
 - ハーネスが持つのはファイル 1 本で、`.config/mise/conf.d/` を clone ごとは持たない。clone ごと
   一致させると、派生リポジトリが同じ置き場に足したファイルを更新のたびに消すことになる（→
-  [同梱物の置き場 / ハーネスの持ち物と派生リポジトリの持ち物](./layout.md#ハーネスの持ち物と派生リポジトリの持ち物)）。
+  [ファイルの配置 / ハーネスが管理するファイルと派生リポジトリが管理するファイル](./layout.md#ハーネスが管理するファイルと派生リポジトリが管理するファイル)）。
 - バージョンを変えたい派生リポジトリは、ハーネスのファイルを編集せず、同じ道具をプロジェクト側に書く。
   両方に在るときはプロジェクト側が勝つ（mise 2026.8.10・2026-09-21 の実測）。
 - 派生リポジトリでは mise が必須（bootstrap が固定したバージョンの harness を mise から起動するため。
@@ -204,7 +160,7 @@ commit も点検も止まる。それは「道具を入れていない」とい�
 そのリポジトリのコードの話ではない。
 
 - hook は 1 行返すだけで止めない（止める判定を持つのは PreToolUse の guard だけ →
-  [hook は止める側と止めない側に分ける](./hooks.md#止める権限は-1-か所に閉じる)）。
+  [止めるフックと止めないフック](./hooks.md#操作を止めるフックは-pretooluse-の-guard-だけ)）。
 - commit 前の検査は、道具が無い linter を飛ばして exit 0 で終わる。
 - 点検は、宣言してあるのに入っていない道具の欄を `missing` にして、入れるコマンドを出す。項目は一部実装がある（`partial`）に
   なり、終了コードは 1 になる。点検の終了コードは commit を止める判定ではない（hook と commit 前の検査は上のとおり落とさない）

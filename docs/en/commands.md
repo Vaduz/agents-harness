@@ -510,7 +510,7 @@ Exit codes:
     1  a row differs, or the file is broken (not TOML, wrong shape of a table, wrong placeholder)
     2  an argument was given
 
-Details: src/agents_harness/locales/en/docs/hooks.md#running-the-guard-decision-tables.
+Details: src/agents_harness/locales/en/docs/hooks.md#your-own-guard-table-tests.
 ```
 
 ### publish-check
@@ -545,7 +545,7 @@ Hook names:
   message-wait
   message-stop
 
-The hook settings of the host call these. Only guard stops an operation; the others return notes. Details: src/agents_harness/locales/en/docs/hooks.md#the-authority-to-block-is-confined-to-one-place.
+The hook settings of the host call these. Only guard stops an operation; the others return notes. Details: src/agents_harness/locales/en/docs/hooks.md#only-the-pretooluse-guard-blocks.
 ```
 
 ## Code checks
@@ -1605,7 +1605,7 @@ Exit codes:
     0  shown (also when there is no tmp/)
     2  a mistake in the arguments
 
-For details, see src/agents_harness/locales/en/docs/agent-rules.md#do-not-interfere-with-the-working-directories-of-other-sessions.
+For details, see src/agents_harness/locales/en/docs/agent-rules.md#do-not-use-the-working-directories-of-other-sessions.
 ```
 
 ### tmp-clean

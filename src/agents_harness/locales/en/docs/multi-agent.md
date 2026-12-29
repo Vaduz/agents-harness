@@ -22,7 +22,7 @@ Separate clones separate these 3 things per clone.
   per task" of the tmp-workspace skill).
 - Guard decisions: they depend on the state of the working tree that runs the command. Whether a clone owns a shared
   resource is also taken from that clone (→
-  [Decisions hold no repository-specific values and can be moved as they are](./hooks.md#decisions-hold-no-repository-specific-values-and-can-be-moved-as-they-are)).
+  [Repository values of the guard are in the settings](./hooks.md#repository-values-of-the-guard-are-in-the-settings)).
 
 Do not separate the workplaces with `git worktree`. Worktrees share one `.git`, while the records of tasks, the guard
 decisions and `tmp/` take the clone as their unit.

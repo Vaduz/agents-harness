@@ -248,7 +248,7 @@ MADR のように形が違う ADR の置き場は、置き場ごと外すと ADR
 - この検査は `[docs] require_adr_qualifier` で切れる。
 
 検査の対象はコメントだけ。deny の文面のような表示する文字列には、書き方の規約を適用しない（→
-[hooks.md / deny の文面に固有の値を書き戻さない](./hooks.md#deny-の文面に固有の値を書き戻さない)）。
+[hooks.md / guard の固有の値は設定に書く](./hooks.md#guard-の固有の値は設定に書く)）。
 
 # 定期精査のうち commit を止めるのは識別子だけ
 

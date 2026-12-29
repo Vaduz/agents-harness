@@ -453,9 +453,12 @@ mod tests {
     // translations).
     #[test]
     fn links_follow_the_delivered_language() {
-        let text = "[a](./hooks.md#唯一の抜け道) [b](./x.md#節) [c](./hooks.md)";
+        let text = "[a](./hooks.md#agent_guard_ok1-で外せる規則) [b](./x.md#節) [c](./hooks.md)";
         let (got, left) = rewrite_in("docs/t.md", text, &rule_pairs(), Lang::En);
-        assert_eq!(got, "[a](./hooks.md#the-only-bypass) [b](./x.md#節) [c](./hooks.md)");
+        assert_eq!(
+            got,
+            "[a](./hooks.md#rules-that-agent_guard_ok1-lifts) [b](./x.md#節) [c](./hooks.md)"
+        );
         assert!(left.is_empty(), "{left:?}");
         let (got, _) = rewrite_in("docs/t.md", text, &rule_pairs(), Lang::Ja);
         assert_eq!(got, text, "mapped the anchor when delivering in the original language");
@@ -465,12 +468,12 @@ mod tests {
         assert!(left.is_empty(), "{left:?}");
         // A link inside a section that is not rewritten also gets only its anchor made the slug of the language at the
         // destination (the path and the mention are kept).
-        let body = "# 残す節\n\n[a](./hooks.md#唯一の抜け道) `src/agents_harness/docs/a.md`\n";
+        let body = "# 残す節\n\n[a](./hooks.md#agent_guard_ok1-で外せる規則) `src/agents_harness/docs/a.md`\n";
         let sections = [("src/agents_harness/docs/t.md", "残す節")];
         let (got, _) = rewrite_with("docs/t.md", body, &rule_pairs(), Lang::En, keeps(&sections, &[]));
         assert_eq!(
             got,
-            "# 残す節\n\n[a](./hooks.md#the-only-bypass) `src/agents_harness/docs/a.md`\n"
+            "# 残す節\n\n[a](./hooks.md#rules-that-agent_guard_ok1-lifts) `src/agents_harness/docs/a.md`\n"
         );
     }
 
