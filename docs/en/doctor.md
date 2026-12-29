@@ -1039,7 +1039,7 @@ Items that inspect whether the settings of the agents are in effect: hooks, guar
   - An exit code other than 0 is a fail. If it does not end within the time limit, invocation is not checked.
   - When a tool is missing and no tool failed to start, invocation is missing, also when what is missing is a component such as llvm-tools of Rust.
 - Missing tools: installed at the start of a session, and not if `[coverage] install = false`.
-- Next step: the tools missing from `[tools]`, the invalid setting values, and the install command.
+- Next step: the tools missing from `[tools]`, the invalid setting values, and the install command. Also, to add `--always`, if the checks before commit of a derived repository have a `coverage` step without it and no step runs `cargo test` or `cargo nextest` (the state of the item and the exit code do not change).
 - Source: `crates/agents-harness/src/agents/doctor/c/c34.rs`
 
 ### C35 the code size check

@@ -128,9 +128,11 @@ steps = [
   { id = "lint",   cmd = "bun run lint",      lane = "static" },
   # テストのカバレッジ。Rust のリポジトリ（Cargo.toml を追跡している）でだけ動き、commit が変えた行をテストが通っていなければ
   # 止めます（下限は [coverage] min_changed）。測定そのものがテストの実行を兼ねるので、同じテストを回す別の工程（cargo test など）は
-  # 置きません（二重に回ります）。Rust が無いリポジトリでは何も出さず、道具（cargo-llvm-cov と llvm-tools）が無いときは
-  # 測っていないと 1 行出して通します。
-  { id = "coverage", cmd = ".agents/harness/bin/bootstrap coverage", lane = "heavy" },
+  # 置きません（二重に回ります）。--always は、.rs の行を足さない commit（Cargo.toml だけ・行の削除だけ・テストが読むファイルだけ）と、
+  # 何も stage していない CI でもテストを実行するために付けます。文書（.md と .txt）だけの commit では、この工程は省かれます。
+  # Rust が無いリポジトリでは何も出さず、道具（cargo-llvm-cov と llvm-tools）が無いときは、測っておらずテストも実行していないと
+  # 1 行出して通します。[coverage] enabled = false ではテストを実行しないので、テストの工程を自分で置きます。
+  { id = "coverage", cmd = ".agents/harness/bin/bootstrap coverage --always", lane = "heavy" },
   # コードの大きさ（ファイルの大きさ・関数の長さ・引数の数）。Rust のリポジトリ（Cargo.toml を追跡している）と、Node の言語ガードが有効な
   # リポジトリ（TypeScript）でだけ動き、限度（[size] の節）を超えるものを止めます。言語が無い
   # リポジトリでは何も出さず、道具（Rust の関数の長さと引数は cargo の clippy、TypeScript は bun と typescript の package）が無いときは

@@ -19,23 +19,18 @@ pub(super) const MISSING: i32 = -1;
 
 /// Runs the measuring tool and reads its report. Err(`MISSING`) when a tool is missing (after saying so), and Err(1)
 /// when the run failed (after saying why). `in_parallel` runs the Rust test executables several at a time (`super::parallel`).
+/// `tests_expected` (`--always`) says that this run was to stand for the tests, so a missing tool says that none ran.
 pub(super) fn measure_report(
     root: &Path,
     spec: &Coverage,
     in_parallel: bool,
+    tests_expected: bool,
 ) -> Result<BTreeMap<String, lcov::Lines>, i32> {
     let missing = measure::missing(root, spec);
     if !missing.is_empty() {
-        println!(
-            "— {}",
-            msg!(
-                "coverage.tool_missing",
-                "{language}: {names} が無いので、カバレッジを測っていない。インストールする: {install}",
-                language = spec.name,
-                names = measure::missing_names(spec, &missing),
-                install = measure::install_hint(spec, &missing)
-            )
-        );
+        let names = measure::missing_names(spec, &missing);
+        let install = measure::install_hint(spec, &missing);
+        println!("— {}", missing_line(spec.name, &names, &install, tests_expected));
         return Err(MISSING);
     }
     let Ok(work) = tempdir::TempDir::new("agents-harness-coverage-") else {
@@ -114,6 +109,27 @@ pub(super) fn measure_report(
     }
 }
 
+/// The line for missing tools.
+fn missing_line(language: &str, names: &str, install: &str, tests_expected: bool) -> String {
+    if tests_expected {
+        msg!(
+            "coverage.tool_missing_no_tests",
+            "{language}: {names} が無いので、カバレッジを測っておらず、テストも実行していない。インストールする: {install}",
+            language = language,
+            names = names,
+            install = install
+        )
+    } else {
+        msg!(
+            "coverage.tool_missing",
+            "{language}: {names} が無いので、カバレッジを測っていない。インストールする: {install}",
+            language = language,
+            names = names,
+            install = install
+        )
+    }
+}
+
 /// Says that the measuring run failed, so nothing is judged.
 fn report_failed(spec: &Coverage, code: Option<i32>) {
     println!(
@@ -175,6 +191,21 @@ mod tests {
         assert!(!shown.contains("test a ... ok") && !shown.contains("test c"), "{shown}");
         // Without a report (a build error), the end of stderr comes first and then the end of stdout.
         assert_eq!(failure_excerpt("out\n", "err1\nerr2\n"), "err1\nerr2\nout");
+    }
+
+    /// Only the run that was to stand for the tests says that no test ran.
+    #[test]
+    fn the_line_for_missing_tools_says_that_no_test_ran_only_with_always() {
+        let with = missing_line("rust", "cargo-llvm-cov", "mise install x", true);
+        let without = missing_line("rust", "cargo-llvm-cov", "mise install x", false);
+        assert!(
+            with.contains("テストも実行していない") && with.contains("mise install x"),
+            "{with}"
+        );
+        assert!(
+            !without.contains("テストも") && without.contains("mise install x"),
+            "{without}"
+        );
     }
 
     #[test]

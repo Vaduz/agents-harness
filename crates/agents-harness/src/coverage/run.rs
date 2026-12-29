@@ -30,7 +30,7 @@ pub fn description() -> String {
 - 数えた行が `[coverage] min_lines`（既定 10）より少なければ判定しない。
 - 全体の割合は参考として出力する。前の値は保存しない。
 - 言語ごとの測り方の定義は、言語ガードの表（{ref:src/agents_harness/docs/code-checks.md#テストのカバレッジ}）にある。その言語が無いリポジトリでは何も出力しない。
-- ツール（cargo-llvm-cov と llvm-tools）が無ければ測らず、インストールするコマンドを出力する。
+- ツール（cargo-llvm-cov と llvm-tools）が無ければ測らず、インストールするコマンドを出力する。テストも実行しないので、`--always` を付けているときはそのことも出力する。
 
 オプション:
     --always          変えた行が無くても測る（このコマンドがテストの実行を兼ねるとき）

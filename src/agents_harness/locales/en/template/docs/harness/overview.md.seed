@@ -137,9 +137,12 @@ steps = [
   { id = "lint",   cmd = "bun run lint",      lane = "static" },
   # Test coverage. It runs only in a Rust repository (one that tracks Cargo.toml), and stops a commit whose changed lines the tests do not
   # run (the limit is [coverage] min_changed). The measurement itself also serves as the run of the tests, so do not put another stage that
-  # runs the same tests (such as cargo test), which would run them twice. In a repository without Rust it prints nothing, and when the tools
-  # (cargo-llvm-cov and llvm-tools) are missing it prints in one line that nothing was measured and lets the commit pass.
-  { id = "coverage", cmd = ".agents/harness/bin/bootstrap coverage", lane = "heavy" },
+  # runs the same tests (such as cargo test), which would run them twice. --always is there so that the tests also run for a commit that
+  # adds no .rs line (only Cargo.toml, only removed lines, only a file the tests read) and in CI, where nothing is staged. A commit of only
+  # documents (.md and .txt) skips this stage. In a repository without Rust it prints nothing, and when the tools (cargo-llvm-cov and
+  # llvm-tools) are missing it prints in one line that nothing was measured and no test was run, and lets the commit pass. With
+  # [coverage] enabled = false it runs no test, so put a test stage of your own.
+  { id = "coverage", cmd = ".agents/harness/bin/bootstrap coverage --always", lane = "heavy" },
   # Code size (the size of a file, the length of a function, the number of arguments). It runs only in a Rust repository (one that tracks
   # Cargo.toml) and in a repository where the language guard of Node is on (TypeScript), and stops what is over its limit (the limits of
   # [size]). In a repository without such a language it prints nothing, and when the tools (cargo clippy
