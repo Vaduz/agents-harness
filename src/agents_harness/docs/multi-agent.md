@@ -393,7 +393,8 @@ Organizer の clone のルートで `harness start` を打つと、雛形のま�
   設定のプロファイルが正本で、再起動が当てる値は、その時点で Organizer の clone に commit されているもの（動いているプロセスが起動のときに読んだ設定ではない。未 commit の変更があるときは、`--resume` は argv のまま）。Worker が自分のペインを再起動する形は、argv を使い回して設定を読まない。claude の Worker だけで、Codex の Worker は対象の外。
 - 動いている Worker のモデルと effort は、Organizer が `harness workers set --worker <番号> [--model <名前>] [--effort <段階>] [--check]` で、ペインを建て直さずに替える。値を省くと、設定のその番号の組を使う。
   `/model <名前>` と `/effort <段階>` は、ユーザの設定（`~/.claude/settings.json`）を書き換えるので打たず、選択画面と目盛りを、このセッションだけに使う形（`s`）で操作する。担当が作業中か報告済みのとき・
-  入力欄に文が在るとき・idle でないときは送らず、理由を出して終了コード 1。この変更は一時のもので、次の建て直し・`--resume` の再起動・`--closed` で、設定のプロファイルに戻る。
+  入力欄に文が在るとき・idle でないときは送らず、理由を出して終了コード 1。ペインが小さくて画面を読めないときは、何も選ばずに画面を閉じ、ペインの大きさを言って終了コード 1（Organizer は `tmux resize-pane -Z -t <ペイン>` で
+  広げて打ち直し、同じコマンドで戻す）。画面が閉じたと確認できない（開いたまま・開閉を読めない）ときは、`restart --closed` も終了コード 1。そのペインには、画面を見て閉じるまで何も打たない。この変更は一時のもので、次の建て直し・`--resume` の再起動・`--closed` で、設定のプロファイルに戻る。
   `restart --worker <番号> --closed` が `/clear` を送る形では、`/clear` が効いた後に、設定のプロファイルを当てる。どの Worker がどのプロファイルで動いているかは `harness workers list` が、
   設定の組と直近のリクエストの値を並べて出す。測った条件と理由は agents-harness の docs/decisions/restart.md の「Worker のモデルと effort は番号が奇数か偶数かで設定のプロファイルを選ぶ」。
 - PR の形（設定 `[tasks] flow` の既定）では、どの clone も、セッションの開始時に自動ではバージョンアップしない。新しい Release があることを知らせるだけで、
