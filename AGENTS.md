@@ -61,16 +61,20 @@
 ハーネスそのものを開発するときの手順
 （→ [docs/development.md](./docs/development.md#ハーネスの開発)）。
 
-- [このリポジトリの配置](./docs/development.md#このリポジトリの配置)
-- [開発用の環境と自己検査](./docs/development.md#開発用の環境と自己検査)
-- [公開してはいけない名前の一覧](./docs/development.md#公開してはいけない名前の一覧)
+- [このリポジトリのフックの設定](./docs/development.md#このリポジトリのフックの設定)
+- [環境](./docs/development.md#環境)
+- [開発用のビルドと bootstrap](./docs/development.md#開発用のビルドと-bootstrap)
+- [commit 前のチェック](./docs/development.md#commit-前のチェック)
+- [派生リポジトリの形での確認](./docs/development.md#派生リポジトリの形での確認)
+- [seed と訳を直す](./docs/development.md#seed-と訳を直す)
+- [workflow の action の SHA を上げる](./docs/development.md#workflow-の-action-の-sha-を上げる)
 - [バージョンアップする人がすることは PR の本文に書く](./docs/development.md#バージョンアップする人がすることは-pr-の本文に書く)
-- [派生リポジトリへ届ける](./docs/development.md#派生リポジトリへ届ける)
-- [届ける workflow の action の SHA を上げる](./docs/development.md#届ける-workflow-の-action-の-sha-を上げる)
-- [決定の記録の置き場と 1 件の形](./docs/development.md#決定の記録の置き場と-1-件の形)
+- [公開してはいけない名前の一覧](./docs/development.md#公開してはいけない名前の一覧)
+- [決定の記録の保存先と 1 件の形式](./docs/development.md#決定の記録の保存先と-1-件の形式)
 - [Issue 番号を書かずに決定を指す](./docs/development.md#issue-番号を書かずに決定を指す)
 - [コードのコメントは英語だけで書く](./docs/development.md#コードのコメントは英語だけで書く)
 - [人向けの文書は日本語が原文で英語の訳を持つ](./docs/development.md#人向けの文書は日本語が原文で英語の訳を持つ)
+- [このリポジトリの配置](./docs/development.md#このリポジトリの配置)
 - [ファイルとディレクトリは意味空間で分ける（階層的抽象化）](./docs/development.md#ファイルとディレクトリは意味空間で分ける階層的抽象化)
 
 ## 派生リポジトリへの配布
@@ -84,6 +88,7 @@
 - [bootstrap](./docs/distribution.md#bootstrap)
 - [サブコマンドの実行方法](./docs/distribution.md#サブコマンドの実行方法)
 - [フックの設定](./docs/distribution.md#フックの設定)
+- [seed](./docs/distribution.md#seed)
 - [バージョンアップ](./docs/distribution.md#バージョンアップ)
 
 ## Release の手順

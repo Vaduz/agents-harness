@@ -1,7 +1,7 @@
 # guard — 決定の記録
 
 guard の判定・判定表・deny の文面についての決定を、決めた順ではなく話題ごとに並べる。置き場と 1 件の形は
-[docs/development.md / 決定の記録の置き場と 1 件の形](../development.md#決定の記録の置き場と-1-件の形)にある。
+[docs/development.md / 決定の記録の保存先と 1 件の形式](../development.md#決定の記録の保存先と-1-件の形式)にある。
 
 # 派生リポジトリ固有の guard の判定表を回す口を入口の下位コマンド guard-cases として持つ
 

@@ -1,4 +1,4 @@
-//! Decision table for issue-refs (→ docs/development.md#決定の記録の置き場と-1-件の形).
+//! Decision table for issue-refs (→ docs/development.md#決定の記録の保存先と-1-件の形式).
 //!
 //! In a temporary directory it builds a stand-in for the harness repository (a git clone that holds only the crate's
 //! Cargo.toml and some files) and launches issue-refs of the built binary. It holds failing examples and passing

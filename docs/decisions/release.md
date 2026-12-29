@@ -31,7 +31,7 @@
 - 決定: checks.yml を置かない。このリポジトリの CI ではテストを実行しない。検査は commit 前の hook（`check --harness`）が手元で実行する。
   Issue を閉じる条件や tag の前の確認に、CI の結果を置かない。
   - `check-derived` は手元で実行する。seed・init・sync・template の実装を変えた Worker が完了報告の前に、Organizer が tag を打つ前に、ja と en の 2 回実行する
-    （手順は docs/development.md の「開発用の環境と自己検査」）。
+    （手順は docs/development.md の「派生リポジトリの形での確認」）。
   - Dependabot の action の更新 PR（`.github/dependabot.yml` は残す）は、action のリリースノートを読み、破壊的変更が無ければ merge する。
     major の更新は、ユーザに確認してから、その branch で release.yml の試し run を 1 回起動し、通ってから merge する。
     major でない更新で release.yml が壊れたかは、次の tag の push の run で分かる。tag の push の run は tag が指す commit の workflow の定義で動くので、
@@ -278,6 +278,8 @@
   単体テストの実行ファイルは `deps/` ではなく `<profile>/build/agents-harness/<ハッシュ>/out/` の中に作られる。旧い置き方を探したままでは何も見つからず、
   時刻を進める処理が何もしなくなるので（単体テスト `build_outputs_find_the_output_that_cargo_placed` と `build_script_watches_the_git_index` が落ちた）、
   `build_outputs` は新しい置き方だけを探す形にした。決定の中身（`env!("OUT_DIR")` を使わず、動いている実行ファイルのパスから探す）は変えていない。
+  この形にした後は、古いバージョン（cargo 1.99.1）で作った `target/` のほうで、build.rs の出力を読む `data` の単体テスト 2 件が落ちる。
+  落ちた文面は原因と `mise exec -- cargo test` を言う。
 - 追補（zig 0.17.1・cargo-zigbuild 0.24.1 での測り直し。2026-11-17、WSL2 x86_64・mise 2026.10.17・rust 1.100.0。Worker）: 開発用の道具の固定を zig 0.17.0 から 0.17.1、cargo-zigbuild 0.23.4 から 0.24.1 に上げた。
   上の決定が前提にした cargo-zigbuild の wrapper のふるまいは、0.24.1 でも変わっていない。wrapper は `~/.cache/cargo-zigbuild/0.24.1/wrappers/<ハッシュ>/zigcc-<target>-<ハッシュ>.sh`
   （`zigcxx-` も同じ）にあり、中身は `cargo-zigbuild zig cc -- -g '-fno-sanitize=all' -target <zig の target>` の形で、`zig cc` に `-g` を必ず渡す。

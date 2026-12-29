@@ -1665,7 +1665,7 @@ SHA-1 の形で、中身から数える。
 ```text
 issue-refs — 追跡済みのファイルの中の Issue 番号の参照を一覧にする（--no-gate で一覧だけ。ハーネスのリポジトリでだけ）
 
-追跡済みのファイルの中の Issue 番号の参照（# と数字の並び）を一覧にする（→ docs/development.md#決定の記録の置き場と-1-件の形）。
+追跡済みのファイルの中の Issue 番号の参照（# と数字の並び）を一覧にする（→ docs/development.md#決定の記録の保存先と-1-件の形式）。
 
     issue-refs            1 件でも在れば exit 1
     issue-refs --no-gate  一覧を出すだけ（exit 0）

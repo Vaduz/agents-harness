@@ -1,7 +1,7 @@
 # 文書の検索（harness doc-search）の決定
 
 追跡している文書の節を、問い合わせの語で探す下位コマンドの決定を置く。置き場と 1 件の形は
-[docs/development.md / 決定の記録の置き場と 1 件の形](../development.md#決定の記録の置き場と-1-件の形)にあり、使い方は
+[docs/development.md / 決定の記録の保存先と 1 件の形式](../development.md#決定の記録の保存先と-1-件の形式)にあり、使い方は
 [docs/commands.md / doc-search](../commands.md#doc-search)にある。
 
 # 文書の検索は下位コマンド doc-search にする

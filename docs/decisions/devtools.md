@@ -99,6 +99,9 @@ build に関する決定を残す。手順の本文は `docs/development.md`・`
   rustup component add を打つ形（知識が CI にだけ載り、rustup の既定の profile が minimal の新しいマシンで同じ落ち方が
   残る）。mise install の強制の入れ直し（toolchain を消して入れ直すので、要らない）。
 - 出どころ: 2026-10-02。Organizer（Worker の案を承認し、CI で確認した後に閉じた。確認の run はユーザの合図の後に 1 回だけ回した）。
+- 追記（2026-12-29）: rustup の toolchain の設定ファイル（rust-toolchain の名前のファイル）を置いて、mise の外の rustup にも同じバージョンを
+  選ばせる案は採らない。バージョンの写しが `.config/mise/conf.d/rust-dev.toml` の宣言と 2 か所になり、食い違うからである。
+  `docs/development.md` の説明にあった却下した案を、2026-12-29 の文書の書き直しで移した。
 
 # 判定表が置く実行ファイルは子プロセスに書かせる
 
@@ -115,7 +118,7 @@ build に関する決定を残す。手順の本文は `docs/development.md`・`
   （写すときは cp の子、書くときは sh の cat の子）。判定表のプロセスは、置く実行ファイルを書き込みのために開かない。
   判定表の側は `crates/agents-harness/tests/common/mod.rs` の `copy_exec` と `write_exec` を使い、単体テストの側は
   `crates/agents-harness/src/process/test_exec.rs` のテスト用のモジュール `test_exec` を使う。この決まりは `docs/development.md` の
-  自己検査の節に 1 文で置く。直した後は、同じ繰り返しで ETXTBSY が 0 回（判定表 400 回、単体テスト 160 回）になった。
+  「commit 前のチェック」の節に 1 文で置く。直した後は、同じ繰り返しで ETXTBSY が 0 回（判定表 400 回、単体テスト 160 回）になった。
   inode の再利用による不安定さは、入れ替わった lock の例を、同時に在る別のファイルの識別子で作る形に直した。
 - 理由と却下した案: 競合の正体は、書いたスレッドと別のスレッドの子が fd を受け継ぐことで、パスの共有ではない。却下した案:
   並行の度合いを下げて隠す形（競合は残る）。close-on-exec を確認する形（標準ライブラリは既に付けて開いており、別スレッドの

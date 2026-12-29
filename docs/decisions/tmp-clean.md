@@ -2,7 +2,7 @@
 
 Worker の clone の `tmp/` の作業用のディレクトリを、担当が終わった後に破棄する仕組みと、置き場の規則を役割文に入れる決定を置く。
 置き場と 1 件の形は
-[docs/development.md / 決定の記録の置き場と 1 件の形](../development.md#決定の記録の置き場と-1-件の形)にあり、作業用のファイルの規則は
+[docs/development.md / 決定の記録の保存先と 1 件の形式](../development.md#決定の記録の保存先と-1-件の形式)にあり、作業用のファイルの規則は
 [src/agents_harness/docs/agent-rules.md / 作業用のファイルはリポジトリの tmp/ に置く](../../src/agents_harness/docs/agent-rules.md#作業用のファイルはリポジトリの-tmp-に置く)、
 伝え方（セッションの頭と圧縮の後）は
 [docs/decisions/hooks.md / 作業用のファイルの置き場はセッションの頭で伝え、圧縮の後にも伝える](./hooks.md#作業用のファイルの置き場はセッションの頭で伝え圧縮の後にも伝える)にある。

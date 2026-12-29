@@ -5,7 +5,7 @@
 //! commit afterwards, so a workflow that points at an action by tag runs contents different from what the harness checked.
 //! Nothing fails when that happens, so it is stopped here. Each rule has a pair of examples: one the scan stops, and one
 //! it lets through. This table does not ask GitHub whether the SHA is the commit the annotated tag points at; that is
-//! compared by hand when the SHA is raised (→ docs/development.md#届ける-workflow-の-action-の-sha-を上げる).
+//! compared by hand when the SHA is raised (→ docs/development.md#workflow-の-action-の-sha-を上げる).
 
 use std::fs;
 use std::path::{Path, PathBuf};
