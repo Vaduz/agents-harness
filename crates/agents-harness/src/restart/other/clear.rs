@@ -35,21 +35,21 @@ fn gate_text(hold: &Hold) -> String {
     match hold {
         Hold::TaskNotEnded(phase) => msg!(
             "restart.clear_hold_task",
-            "担当が終了していない（{phase}）。`tasks accept` か `tasks withdraw` で終えてから打つ",
-            phase = phase.map_or_else(|| msg!("restart.clear_no_task", "担当が無い"), Phase::label)
+            "担当が終了していない（{phase}）。担当があれば `harness tasks accept` か `harness tasks withdraw` で終了させてから実行する。担当の記録が無ければ、`harness restart --worker <番号> --new` を使う",
+            phase = phase.map_or_else(|| msg!("restart.clear_no_task", "担当の記録が無い"), Phase::label)
         ),
         Hold::PendingMessages(count) => msg!(
             "restart.clear_hold_pending",
-            "このセッション宛ての保留のメッセージが {count} 件ある（会話が替わると、前の会話宛てのものは読めなくなる）。届いてから打つ",
+            "このセッション宛ての保留のメッセージが {count} 件ある（会話が替わると、前の会話宛てのメッセージは読めなくなる）。届いてから実行し直す",
             count = count
         ),
         Hold::Draft => msg!(
             "restart.clear_hold_draft",
-            "入力欄に文が入っている（/clear はその文と一緒にモデルへ送られ、clear されない）。空になってから打つ"
+            "入力欄に文字がある（/clear がその文字と一緒にモデルに送られ、会話は消去されない）。入力欄が空になってから実行し直す"
         ),
         Hold::DraftUnreadable => msg!(
             "restart.clear_hold_draft_unreadable",
-            "画面から入力欄を読めない（読めないものは、空と見なさない）"
+            "画面から入力欄を読めないので、空と判断しない。そのペインの画面を確認する"
         ),
     }
 }
@@ -110,7 +110,7 @@ fn print_target(target: &TargetPane, peer: &Peer) {
         "{}",
         msg!(
             "restart.plan_target",
-            "対象のペイン: {target}（{target_ref}・{agent} の pid {pid}・置き場 {root}・役割 {role}）",
+            "対象のペイン: {target}（{target_ref}・{agent} の pid {pid}・ディレクトリ {root}・役割 {role}）",
             target = target.pane,
             target_ref = target.pane_ref,
             agent = target.agent,
@@ -150,7 +150,7 @@ pub(in crate::restart) fn clear_or_restart(
             "{}",
             msg!(
                 "restart.clear_codex",
-                "対象は Codex のペイン。Codex の /new は、2 段の操作（作業ツリーの選択）と、新しいチャットで 1 ターン回すまで会話の id が替わらない読みと、最初の Enter の取りこぼしがあるので送らず、`--new` と同じく再起動する"
+                "対象は Codex のペイン。Codex には /new を送らず、--new と同じように再起動する。/new は 2 ステップの操作（ワーキングツリーの選択）で、新しいチャットで 1 ターン実行するまで会話の id が変わらず、最初の Enter が受け付けられないことがあるため"
             )
         );
         return restart_other(options, target_pane, caller, root);
@@ -159,7 +159,7 @@ pub(in crate::restart) fn clear_or_restart(
     let Some(peer) = sessions.peer_of(target.pid, &target.pane) else {
         return refuse(&msg!(
             "restart.clear_no_session",
-            "対象のペイン {pane} の {agent} が、生きている対話のセッションの中に居ない（`harness sessions` で確認する）",
+            "対象のペイン {pane} の {agent} が、生きている対話セッションの一覧に無い（`harness sessions` で確認する）",
             pane = target.pane,
             agent = target.agent
         ));
@@ -168,7 +168,7 @@ pub(in crate::restart) fn clear_or_restart(
     let Ok(dirs) = crate::message::io::dirs::current() else {
         return refuse(&msg!(
             "restart.clear_no_store",
-            "メッセージの置き場を決められない（保留のメッセージを数えられないので、/clear は送らない）"
+            "メッセージの保存先が決まらない（保留のメッセージを数えられないので、/clear は送らない）"
         ));
     };
     let store = Store::at(&dirs.store);
@@ -222,7 +222,7 @@ fn send_clear(target: &TargetPane, org_root: &Path, peer: &Peer, store: &Store, 
                 "\n{}",
                 msg!(
                     "restart.cleared",
-                    "/clear を送った。会話の id が {old} から {new} に替わった（同じプロセスが続く）。",
+                    "/clear を送った。会話の id が {old} から {new} に変わった（同じプロセスが続く）。",
                     old = peer.session_id,
                     new = new
                 )
@@ -247,7 +247,7 @@ fn settle(typed: Typed, old: &str, changed: impl FnOnce() -> Option<String>) -> 
         Typed::Sent => changed().ok_or_else(|| {
             msg!(
                 "restart.clear_unchanged",
-                "/clear を打ち、セッションは受け取ったが、{seconds} 秒たっても会話の id が {old} のまま。`harness sessions` で確認する",
+                "/clear を入力し、セッションは受け取ったが、{seconds} 秒たっても会話の id が {old} のまま。`harness sessions` で確認する",
                 seconds = ID_WAIT.as_secs(),
                 old = old
             )
@@ -255,7 +255,7 @@ fn settle(typed: Typed, old: &str, changed: impl FnOnce() -> Option<String>) -> 
         Typed::Unconfirmed(_) | Typed::Unknown(_) => changed().ok_or_else(|| {
             msg!(
                 "restart.clear_unconfirmed",
-                "/clear を打ったが、セッションが受け取った確認も、会話の id の変化も、{seconds} 秒たっても見えなかった（id は {old} のまま）。`harness sessions` で確認する",
+                "/clear を入力したが、{seconds} 秒たっても、セッションが受け取ったことも会話の id の変化も確認できない（id は {old} のまま）。`harness sessions` で確認する",
                 seconds = ID_WAIT.as_secs(),
                 old = old
             )
@@ -285,7 +285,7 @@ fn check_only(target: &TargetPane, peer: &Peer, store: &Store) -> i32 {
             "\n{}",
             msg!(
                 "restart.clear_check_hold",
-                "--check なので何もしていない。今打つと、/clear を送らない: {reason}",
+                "--check なので何もしていない。今実行すると、次の理由で /clear を送らない: {reason}",
                 reason = reason
             )
         );
@@ -295,7 +295,7 @@ fn check_only(target: &TargetPane, peer: &Peer, store: &Store) -> i32 {
         "\n{}",
         msg!(
             "restart.clear_check_send",
-            "--check なので何もしていない。今打つと、ペイン {pane} へ /clear を打ち、会話の id が替わるのを待つ。",
+            "--check なので何もしていない。今実行すると、ペイン {pane} に /clear を入力し、会話の id が変わるのを待つ。",
             pane = target.pane
         )
     );

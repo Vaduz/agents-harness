@@ -61,7 +61,7 @@ fn plan_lines(plan: &Plan) -> Vec<String> {
 fn candidate_lines(plan: &Plan) -> Vec<String> {
     let mut lines = Vec::new();
     if plan.found.is_empty() {
-        lines.push(msg!("workers.plan_no_candidates", "候補: 無し（指した id で開く）"));
+        lines.push(msg!("workers.plan_no_candidates", "候補: 無し（指定した id で開く）"));
     } else {
         lines.push(msg!("workers.plan_candidates", "候補（新しい順）:"));
         let mut hidden = 0;
@@ -79,7 +79,7 @@ fn candidate_lines(plan: &Plan) -> Vec<String> {
         if hidden > 0 {
             lines.push(msg!(
                 "workers.plan_candidates_rest",
-                "  ほか {count} 件（指すときは --resume <会話の id>）",
+                "  ほか {count} 件（指定するときは --resume <会話の id>）",
                 count = hidden
             ));
         }

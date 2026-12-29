@@ -88,7 +88,7 @@ fn other_plan(
     Ok(Plan {
         header: msg!(
             "restart.plan_target",
-            "対象のペイン: {target}（{target_ref}・{agent} の pid {pid}・置き場 {root}・役割 {role}）",
+            "対象のペイン: {target}（{target_ref}・{agent} の pid {pid}・ディレクトリ {root}・役割 {role}）",
             target = target.pane,
             target_ref = target.pane_ref,
             agent = target.agent,
@@ -102,7 +102,7 @@ fn other_plan(
         check_tmux: false,
         done: msg!(
             "restart.restarted_other",
-            "対象のペイン {target} の {agent} を終わらせて、上の行で再起動した。再起動した側は harness restart --status で確認できる。",
+            "対象のペイン {target} の {agent} を終了させて、上の行で再起動した。再起動した側は harness restart --status で確認できる。",
             target = target.pane,
             agent = target.agent
         ),

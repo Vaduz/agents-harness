@@ -13,16 +13,16 @@ fn why_text(why: &Why) -> String {
         Why::BadName => msg!("workers.copy_why_name", "名前が空か、絶対パスか、`..` や `.` を含む"),
         Why::SourceLink => msg!(
             "workers.copy_why_source_link",
-            "写し元か、その上のディレクトリが symlink"
+            "コピー元か、その上のディレクトリが symlink"
         ),
-        Why::SourceKind => msg!("workers.copy_why_source_kind", "写し元が通常のファイルでない"),
+        Why::SourceKind => msg!("workers.copy_why_source_kind", "コピー元が通常のファイルでない"),
         Why::DestBlocked => msg!(
             "workers.copy_why_dest_blocked",
-            "写し先か、その上のディレクトリが symlink か、ファイルを置けない種類"
+            "コピー先か、その上のディレクトリが symlink か、ファイルを置けない種類"
         ),
         Why::NotIgnored => msg!(
             "workers.copy_why_not_ignored",
-            "写し先がその clone で git に無視されていない（commit に混ざる）"
+            "その clone で git がコピー先を無視していない（commit に含まれる）"
         ),
         Why::CheckFailed => msg!("workers.copy_why_check_failed", "git check-ignore が答えられなかった"),
         Why::Io(kind) => msg!("workers.copy_why_io", "読み書きに失敗した（{kind}）", kind = kind),
@@ -36,19 +36,19 @@ pub fn line(clone: &Path, entry: &Entry, writing: bool) -> Option<String> {
         (Outcome::NoSource, _) => return None,
         (Outcome::Pending, _) => msg!(
             "workers.copy_pending",
-            "{clone} へ {name} を写す。写し先の判定は clone を用意した後",
+            "{clone} に {name} をコピーする。コピー先は clone を用意した後に確認する",
             clone = clone,
             name = name
         ),
         (Outcome::Copy, true) => msg!(
             "workers.copy_done",
-            "{clone} へ {name} を写した",
+            "{clone} に {name} をコピーした",
             clone = clone,
             name = name
         ),
         (Outcome::Copy, false) => msg!(
             "workers.copy_plan",
-            "{clone} へ {name} を写す",
+            "{clone} に {name} をコピーする",
             clone = clone,
             name = name
         ),
@@ -66,26 +66,26 @@ pub fn line(clone: &Path, entry: &Entry, writing: bool) -> Option<String> {
         ),
         (Outcome::Same, true) => msg!(
             "workers.copy_same",
-            "{clone} の {name} は同じなので触らなかった",
+            "{clone} の {name} は同じなので変更しなかった",
             clone = clone,
             name = name
         ),
         (Outcome::Same, false) => msg!(
             "workers.copy_same_plan",
-            "{clone} の {name} は同じなので触らない",
+            "{clone} の {name} は同じなので変更しない",
             clone = clone,
             name = name
         ),
         (Outcome::Skip(why), true) => msg!(
             "workers.copy_skipped",
-            "{clone} へ {name} を写さなかった: {why}",
+            "{clone} に {name} をコピーしなかった: {why}",
             clone = clone,
             name = name,
             why = why_text(why)
         ),
         (Outcome::Skip(why), false) => msg!(
             "workers.copy_skip_plan",
-            "{clone} へ {name} を写さない: {why}",
+            "{clone} に {name} をコピーしない: {why}",
             clone = clone,
             name = name,
             why = why_text(why)

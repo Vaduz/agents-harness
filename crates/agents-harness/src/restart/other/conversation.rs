@@ -37,7 +37,7 @@ fn claude_session(pid: i64, pane_ref: &str, claude_home: &Path) -> Result<String
     if !live_flags(std::slice::from_ref(&record), &snapshot.procs, snapshot.error.is_some())[0] {
         return Err(msg!(
             "restart.session_not_live",
-            "{path} のセッションが動いていない（pid に signal できない・procStart がプロセスの起動時刻と違う（pid が再利用された記録）・ps のコマンドが claude でない、のどれか）",
+            "{path} のセッションが動いていない（pid にシグナルを送れない・procStart がプロセスの起動時刻と違う（pid が再利用された記録）・ps のコマンドが claude でない、のどれか）",
             path = file
         ));
     }
@@ -45,7 +45,7 @@ fn claude_session(pid: i64, pane_ref: &str, claude_home: &Path) -> Result<String
         let found = record.tmux.as_deref().unwrap_or("None");
         return Err(msg!(
             "restart.session_other_pane",
-            "{path} の tmux の欄（{found}）が対象のペイン（{pane_ref}）と違う",
+            "{path} の tmux のフィールド（{found}）が対象のペイン（{pane_ref}）と違う",
             path = file,
             found = found,
             pane_ref = pane_ref
@@ -69,7 +69,7 @@ fn codex_session(pid: i64) -> Result<String, String> {
         TerminalThread::Exact(thread) => Ok(thread.meta.thread_id),
         TerminalThread::Guess { competing, .. } => Err(msg!(
             "restart.codex_many_threads",
-            "{agent}（pid {pid}）の会話が、cwd の合う {count} 個の候補から決まらない（同じ cwd で別の端末が動いている・端末の終わった会話が残っている、のどちらか）",
+            "{agent}（pid {pid}）の会話を、cwd が一致する {count} 個の候補から 1 つに決められない（同じ cwd で別のターミナルが動いているか、終了したターミナルの会話が残っている）。--new で再起動する",
             agent = CODEX,
             pid = pid,
             count = competing
@@ -84,7 +84,7 @@ fn codex_session(pid: i64) -> Result<String, String> {
         )),
         TerminalThread::Nothing => Err(msg!(
             "restart.codex_no_rollout",
-            "{agent}（pid {pid}）と、それが繋ぐ app-server が開いている人の会話の rollout が無い（会話がまだ始まっていない・/proc か ss を読めない、のどちらか）",
+            "{agent}（pid {pid}）と、その接続先の app-server は、ユーザとの会話の rollout を開いていない（会話がまだ始まっていないか、/proc か ss を読めない）",
             agent = CODEX,
             pid = pid
         )),

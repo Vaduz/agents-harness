@@ -22,7 +22,7 @@ pub(super) fn check_worker_role(options: &Options) -> Result<(), String> {
     {
         return Err(msg!(
             "restart.worker_with_role",
-            "--worker は役割を {target_role} に決める（--role {given} とは一緒に使えない）",
+            "--worker を指定すると役割は {target_role} になるので、--role {given} とは一緒に指定できない",
             target_role = TARGET_ROLE,
             given = given
         ));
@@ -46,7 +46,7 @@ pub(super) fn route(options: &Options, running: &Running, root: &Path) -> Result
     let Some(own_ref) = here().pane_ref(pane)? else {
         return Err(msg!(
             "restart.own_pane_unknown",
-            "このペイン（{pane}）を tmux から引けない",
+            "このペイン（{pane}）の情報を tmux から取得できない",
             pane = pane
         ));
     };
@@ -62,7 +62,7 @@ pub(super) fn route(options: &Options, running: &Running, root: &Path) -> Result
     if options.mode == Mode::Closed {
         return Err(msg!(
             "restart.closed_self",
-            "--closed は自分のペイン（{pane}）には効かない。Issue を担当していた Worker のペインを --worker か --pane で指す",
+            "--closed は自分のペイン（{pane}）には使えない。Issue を担当していた Worker のペインを --worker か --pane で指定する",
             pane = pane
         ));
     }

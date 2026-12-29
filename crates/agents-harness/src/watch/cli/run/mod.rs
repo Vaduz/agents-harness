@@ -57,7 +57,7 @@ origin の取り込み（pull）は既定で off で、`[watch] pull = true` で
 on にしても、このマシンのエージェントのセッションが作業している clone では pull を断る。--once はその clone の fetch までで、「N commit が入る → …」と報告するだけで merge しない。
 居るセッションが全部 Organizer の clone では、`[watch] pull_allow_roles = [\"organizer\"]` と書くと pull を許す（役割が読めないセッションが居れば、書いても断る）。
 dev サーバ（`[[watch.servers]]` と --start）は、pull の値にもエージェントが clone で作業しているかにも依らず、probe・操作・起動時の起動の対象になる。
-pull の条件・branch・blocked（`pull_blocked`）・afterPull（`[[watch.after_pull]]`）・サーバの書き方は、ハーネスの README の「clone の群」にある。"
+pull の条件・branch・blocked（`pull_blocked`）・afterPull（`[[watch.after_pull]]`）・サーバの書き方は、ハーネスの docs/dashboard.md の「clone グループ」にある。"
     )
 }
 

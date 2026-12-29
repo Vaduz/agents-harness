@@ -44,7 +44,7 @@ pub(super) fn before_layout(root: &Path, layout_rel: &str, outside: &mut Outside
         "{}",
         msg!(
             "start.ask_init",
-            "このリポジトリにはハーネスが入っていない（{layout} が無い）。`harness init` を実行して、続けて立ち上げるか [y/N] ",
+            "このリポジトリにはハーネスが入っていない（{layout} が無い）。`harness init` を実行して、続けて起動するか [y/N] ",
             layout = layout_rel
         )
     );
@@ -60,7 +60,7 @@ pub(super) fn before_layout(root: &Path, layout_rel: &str, outside: &mut Outside
             "{}",
             msg!(
                 "start.init_partial",
-                "`harness init` が終了コード {code} で終わったが、起動に要るもの（配置・役割文・配線）は揃っているので、続けて立ち上げる。init が出した失敗は、起動の後に直す",
+                "`harness init` は終了コード {code} で終了したが、起動に必要なもの（配置・役割文・設定ファイル）はそろっているので、起動を続ける。init が出した失敗は、起動の後に直す",
                 code = code
             )
         );
@@ -71,13 +71,13 @@ pub(super) fn before_layout(root: &Path, layout_rel: &str, outside: &mut Outside
             "{}",
             msg!(
                 "start.init_failed",
-                "`harness init` が終了コード {code} で終わったので、起動しない。直してから `harness start` を打ち直す",
+                "`harness init` が終了コード {code} で終了したので、起動しない。init が出した失敗を直してから `harness start` を実行し直す",
                 code = code
             )
         );
         return Err(code);
     }
-    eprintln!("{}", msg!("start.after_init", "init が終わった。続けて立ち上げる"));
+    eprintln!("{}", msg!("start.after_init", "init が終了した。続けて起動する"));
     Err((outside.again)())
 }
 
@@ -89,7 +89,11 @@ pub(super) fn start_again(args: &[String]) -> i32 {
         Err(err) => {
             eprintln!(
                 "{}",
-                msg!("start.again_failed", "`harness start` を打ち直せない: {err}", err = err)
+                msg!(
+                    "start.again_failed",
+                    "`harness start` を実行し直せない: {err}",
+                    err = err
+                )
             );
             1
         }
@@ -100,7 +104,7 @@ pub(super) fn start_again(args: &[String]) -> i32 {
 fn not_initialized(layout_rel: &str) -> String {
     msg!(
         "start.not_initialized",
-        "このリポジトリにはハーネスが入っていない（{layout} も {pin} も無い）ので、起動しない。`harness init` で入れる（書くものは `harness init --dry` で先に見られる。言語は `--language ja|en`、既定は en）。端末から打った `harness start` は、init を実行するかを聞く",
+        "このリポジトリにはハーネスが入っていない（{layout} も {pin} も無い）ので、起動しない。`harness init` でインストールする（書くファイルは `harness init --dry` で先に確認できる。言語は `--language ja|en`、既定は en）。ターミナルから `harness start` を実行すると、init を実行するかを聞く",
         layout = layout_rel,
         pin = crate::pin::CONF_D
     )

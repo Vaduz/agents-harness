@@ -127,13 +127,13 @@ fn clone_reason(pane: &str, clone: &Path, clone_of: &dyn Fn(&Path) -> CloneState
         Ok((changes, unpushed)) => match clone_hold(&changes, unpushed)? {
             Unsaved::Changes => msg!(
                 "stop.clone_dirty",
-                "clone {clone} に commit していない変更がある（ペイン {pane}）。commit して push してから打つ",
+                "clone {clone} に commit していない変更がある（ペイン {pane}）。commit して push してから実行し直す",
                 clone = clone.display(),
                 pane = pane
             ),
             Unsaved::Unpushed(count) => msg!(
                 "stop.clone_unpushed",
-                "clone {clone} に、どの remote にも無い commit が {count} 件ある（ペイン {pane}）。push してから打つ",
+                "clone {clone} に、どの remote にも無い commit が {count} 件ある（ペイン {pane}）。push してから実行し直す",
                 clone = clone.display(),
                 count = count,
                 pane = pane
@@ -151,14 +151,14 @@ fn held_text(pane: &str, agent: &str, held: &Held) -> String {
     match held {
         Held::Active(status) => msg!(
             "stop.agent_busy",
-            "ペイン {pane} の {agent} の状態が {status} で、作業中か入力を待っている。idle になってから打つ",
+            "ペイン {pane} の {agent} の状態が {status} で、作業中か入力待ち。idle になってから実行し直す",
             pane = pane,
             agent = agent,
             status = status
         ),
         Held::Unreadable(status) => msg!(
             "stop.agent_unknown",
-            "ペイン {pane} の {agent} の状態を読めない（{status}）ので、idle と確認できない。確認してから打つ",
+            "ペイン {pane} の {agent} の状態を読めない（{status}）ので、idle と確認できない。画面を確認し、終了させてよければ --force を付ける",
             pane = pane,
             agent = agent,
             status = status.as_ref().map_or("-", |status| status.as_str())

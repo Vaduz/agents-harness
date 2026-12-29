@@ -121,13 +121,13 @@ fn an_existing_worker_clone_without_the_wiring_is_found_and_one_with_it_is_not()
     let said = text(&done.stdout);
     assert_eq!(done.status.code(), Some(1), "{said}{}", text(&done.stderr));
     assert!(
-        said.contains("配線を持たない clone: 1 件") && said.contains("repo2"),
+        said.contains("設定ファイルを持たない clone: 1 件") && said.contains("repo2"),
         "{said}"
     );
     let done = run(&scratch, &root, &["-d"], &path);
     assert_eq!(done.status.code(), Some(1), "{}", text(&done.stderr));
     assert!(
-        text(&done.stderr).contains("配線（guard の hook と許可の規則）を持たない clone")
+        text(&done.stderr).contains("設定ファイル（guard の hook と許可のルール）を持たない clone")
             && text(&done.stderr).contains(".claude/settings.json"),
         "{}",
         text(&done.stderr)

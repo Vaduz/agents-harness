@@ -20,11 +20,11 @@ pub(super) fn show_reasons(reasons: &[Reason], force: bool) -> bool {
         return true;
     }
     let head = if force {
-        msg!("stop.forced", "--force なので、次を越えて終わらせる:")
+        msg!("stop.forced", "--force なので、次の理由があっても終了させる:")
     } else {
         msg!(
             "stop.held",
-            "止める理由がある。解消してから打つか、--force を付けて越える。何もしていない:"
+            "次の理由で何もしていない。解消してから実行し直すか、--force を付けて実行する:"
         )
     };
     if force {
@@ -58,7 +58,7 @@ pub(super) fn show_plan(session: &str, members: &[Member], own: Option<&str>) {
             || {
                 msg!(
                     "stop.plan_no_agent",
-                    "エージェントなし（セッションを閉じるときに終わる）"
+                    "エージェントなし（セッションを閉じるときに終了する）"
                 )
             },
             |(pid, agent)| msg!("stop.plan_agent", "{agent}（pid {pid}）", agent = agent, pid = pid),
@@ -67,7 +67,7 @@ pub(super) fn show_plan(session: &str, members: &[Member], own: Option<&str>) {
             "  {}",
             msg!(
                 "stop.plan_pane",
-                "ペイン {pane}・window {window}・{what}",
+                "ペイン {pane}・ウィンドウ {window}・{what}",
                 pane = member.pane,
                 window = member.window,
                 what = what
@@ -78,7 +78,7 @@ pub(super) fn show_plan(session: &str, members: &[Member], own: Option<&str>) {
         "{}",
         msg!(
             "stop.plan_how",
-            "終わらせ方: 各エージェントに Escape と Ctrl-C を送り、{cutoff} 秒まで待つ。残ったものは kill せず、セッションを残す。全部が終わったらセッションを閉じる",
+            "終了の手順: 各エージェントに Escape と Ctrl-C を送り、{cutoff} 秒まで待つ。終了しないものは kill せず、セッションを残す。全部が終了したらセッションを閉じる",
             cutoff = CUTOFF
         )
     );
@@ -87,7 +87,7 @@ pub(super) fn show_plan(session: &str, members: &[Member], own: Option<&str>) {
             "{}",
             msg!(
                 "stop.plan_own",
-                "このペイン（{pane}）は、ほかを終わらせた後に tmux サーバへ渡して終わらせ、最後にセッションを閉じる",
+                "このペイン（{pane}）の終了は、ほかが終了した後に tmux サーバに任せ、最後にセッションを閉じる",
                 pane = pane
             )
         );

@@ -32,7 +32,7 @@ pub(crate) fn sandbox_hint() -> Option<String> {
     }
     Some(msg!(
         "restart.sandbox_hint",
-        "Codex の sandbox の中から打った場合、sandbox はプロセスの名前空間を分け、tmux のソケットにも届かない（codex-cli 0.157.1 で実測）。sandbox の外で打つ（承認を求めて外で走らせる）"
+        "Codex の sandbox の中で実行した場合、sandbox はプロセスの名前空間を分け、tmux のソケットにも接続できない（codex-cli 0.157.1 で実測）。承認を求めて、sandbox の外で実行する"
     ))
 }
 
@@ -128,7 +128,7 @@ pub(crate) fn current_pane() -> Result<String, String> {
     if pane.is_empty() || env("TMUX").is_empty() {
         return Err(msg!(
             "restart.not_in_pane",
-            "tmux のペインの中ではない（TMUX_PANE が無い）。起動係の start で起動したペインから打つ"
+            "tmux のペインの中ではない（TMUX_PANE が無い）。harness start で起動したペインから実行する"
         ));
     }
     Ok(pane)
@@ -154,7 +154,7 @@ pub(crate) fn find_running(pane: String) -> Result<Running, NoRunning> {
     let Some(OwnAgent { pid, agent, terminal }) = own_agent(&pane) else {
         let text = msg!(
             "restart.no_agent",
-            "親を辿っても {agents} も無い。セッションの中の Bash から打つ",
+            "親プロセスをたどっても {agents} が無い。セッションの中の Bash から実行する",
             agents = AGENTS.join(&msg!("restart.nor", " も "))
         );
         return Err(NoRunning::Agent(with_hint(text, sandbox_hint())));
@@ -178,7 +178,7 @@ pub(crate) fn check_codex(running: &Running) -> Result<(), String> {
     if running.agent == CODEX && running.daemon {
         return Err(msg!(
             "restart.codex_daemon",
-            "見つけた codex（pid {pid}）は共有の daemon（app-server）で、このペイン（{pane}）の端末の codex に読み替えられない（ペインのシェルの下で、この daemon に繋ぐ端末がちょうど 1 つでない）。端末の codex の Bash から打つ",
+            "見つかった codex（pid {pid}）は共有の daemon（app-server）で、このペイン（{pane}）のターミナルの codex を特定できない（ペインのシェルの下で、この daemon に接続するターミナルがちょうど 1 つではない）。ターミナルの codex の Bash から実行する",
             pid = running.pid,
             pane = running.pane
         ));
@@ -199,7 +199,7 @@ pub(crate) fn check_in_pane(
     }
     Err(msg!(
         "restart.agent_outside",
-        "見つけた {agent}（pid {pid}）が、このペイン（{pane}。TMUX のソケットの先）の中に無い。ペインの中の {agent} の Bash から打つ",
+        "見つかった {agent}（pid {pid}）は、このペイン（TMUX のソケットのサーバの {pane}）の中に無い。ペインの中の {agent} の Bash から実行する",
         agent = running.agent,
         pid = running.pid,
         pane = running.pane
