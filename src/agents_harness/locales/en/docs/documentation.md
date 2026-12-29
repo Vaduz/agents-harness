@@ -1,83 +1,80 @@
 # Writing documents
 
-The readers are agents. The documents for humans are `README.md` at the root and the documents it points to (in the
-harness repository, `docs/install.md`, `docs/upgrade.md`, `docs/dashboard.md`, `docs/commands.md`, `docs/doctor.md`, `CONTRIBUTING.md`, and `SECURITY.md`, plus the Japanese
-`README.ja.md` and the English translations under `docs/en/`), and all other documents are written for agents.
+The readers are agents. The documents for humans are `README.md` at the root and the documents it points to, and
+agents read all other documents.
 
-The procedure for writing is in `src/agents_harness/skills/doc-maintenance/SKILL.md` (in a derived repository,
-the one of that repository).
-This document holds the forms and their reasons, and that skill holds the procedure together with the
-conditions under which it is used.
+In the harness repository, the documents it points to are `docs/install.md`, `docs/upgrade.md`, `docs/dashboard.md`,
+`docs/commands.md`, `docs/doctor.md`, `CONTRIBUTING.md`, and `SECURITY.md`, plus the Japanese `README.ja.md` and the
+English translations under `docs/en/`.
+
+The procedure for writing is in `src/agents_harness/skills/doc-maintenance/SKILL.md` (in a derived repository, the one
+of that repository). This document holds the forms and their reasons, and that skill holds the procedure together
+with the conditions under which it is used.
 
 # AGENTS.md holds only a table of contents
 
-`AGENTS.md` is loaded in every session as the entry point of the common instructions. If body text is placed
-there, it always consumes context, including the instructions that the session does not use.
+`AGENTS.md` is the entry point of the common instructions and is loaded in every session. Body text placed there takes
+up context even for instructions that the session does not use.
 
-The other problem is that it becomes unclear where a given thing is written. When a rule can be written both
-in `AGENTS.md` and in `docs/`, it gets written in both, and one of them goes out of date.
+Also, when a rule can be written both in `AGENTS.md` and in `docs/`, it gets written in both, and one copy keeps the
+old content.
 
-- Do not write instructions in `AGENTS.md`. It holds 3 things: the title and its position, the table of
-  contents (`# 目次`), and how to write explanations (`# 説明の書き方`). Only the section on how to write
-  explanations has body text (rules for writing have no effect unless they are read before writing).
-- Place body text under `docs/`, and divide it into headings at a granularity that the table of contents can
-  point to. One rule = one heading.
-- People arrange the table of contents, and only its coverage is checked by machine. Generating the table of
-  contents by machine is not adopted, because it would mean holding two places: the generator and the
-  generated output.
+- Do not write instructions in `AGENTS.md`. It holds three things: the title and its position, `# 目次` (the table of
+  contents), and `# 説明の書き方` (how to write explanations).
+- Only `# 説明の書き方` has body text. Rules for writing have to be read before writing.
+- Place body text under `docs/`, and divide it into headings that the table of contents can point to. Give one heading
+  to one rule.
+- People arrange the table of contents, and a machine checks only its coverage. Do not generate it by machine, because
+  that creates two places: the one that generates and the one that is generated.
 
 # Write links with the file and the heading
 
-A link that points to a whole file is vague about where the thing is written. The reader has to read the
-whole text to find it, and the writer can avoid thinking about which part of the document is meant.
+A link to a whole file does not say where the thing is written, so the reader has to search the whole text.
+When a heading is required, the writer also decides which section is meant before writing.
 
-Requiring a heading makes the writer think once about which section is meant. That is where the value lies.
-
-- Add `#` to links to `.md` files. External URLs, `mailto:`, and anything other than `.md` are excluded
-  (sources and settings have no headings).
-- When code points to a document, write the path relative to the repository root. The location of a comment
-  can move, so a path relative to the referring file breaks at every move.
+- Add `#` to links to `.md` files. External URLs, `mailto:`, and anything other than `.md` are excluded. Sources and
+  settings have no headings.
+- When code points to a document, write the path relative to the repository root. A path relative to the referring
+  file breaks every time the comment moves.
 - Do not write "that section of that document" in prose. It cannot follow renames.
-- Mentions of the entry files do not require `#`. These are the table of contents (`[docs] index`), the entry
-  for humans (`README.md` at the root), and the entry for Claude (`CLAUDE.md` at the root, which has only the
-  line `@AGENTS.md` and no headings). Such a mention points to the document as a whole and does not cite
-  anything inside it. If `#` were required, the writer would pick an arbitrary section, and the rule itself
-  would create the "reference that is vague about where things are written" that it is meant to prevent. In
-  fact, in all 3 cases, the writer avoided the rule by rephrasing without writing the file name, and the text
-  became worse.
-- Mentions and links are treated separately. A link (the form `[text](../../../docs/README.md)`) is a
-  commitment about its destination, so a heading is required even for entry files. The checker holds the set
-  of entry files as a closed set, and it cannot be extended by settings. Anyone can claim "this is a mention,
-  not a citation", so limiting the exception to a small closed set is the condition that keeps it from
-  eroding.
 
-The sources and documents bundled with the harness do not name headings of documents that a derived
-repository writes itself. These are files whose contents are rewritten after they are copied, such as
-`AGENTS.md`, `README.md`, and `docs/directories.md`. If a heading that exists in the template is named, the
-reference breaks in a derived repository that does not have that heading. Moreover, only the naming side,
-that is, the harness, can fix it, and the derived repository has no way around it. The exclusion tables apply
-only to the repository's own documents and do not reach the checks that scan sources. Entry files can be named
-without a heading, so write them in that form. When something that is not an entry file needs to be pointed
-to, stop naming it and describe it instead.
+A mention of one of the following entry files does not require `#`, because it points to the document as a whole and
+cites nothing inside it.
 
-Links from the documents delivered by the harness (under `docs/`) point only to documents in the same
-location. Things outside that location (skills, the hook README, the tool README, and the documents of the
-derived repository) are not linked but named. A skill is named by its skill name, and a README is called by
-what it is the README of, such as the hook README or the tool README. When a section is meant, the heading text
-is enclosed in quotation marks as it is. Commands that start tools are treated in the same way: the body text
-writes them in the form `harness <subcommand>`, and the bootstrap path is written only inside examples in code
-blocks. The reason is that the locations of the documents and of the bootstrap in this repository differ from
-those in a derived repository, so neither the relative paths from the location to the outside nor the
-bootstrap path match in both. This is an exception to the rule above of not writing "that section of that
-document" in prose, and the checks do not follow renames of the named headings, so naming something outside
-the location is limited to what the reader opens next.
+- The table of contents (`[docs] index`).
+- The entry for humans (`README.md` at the root).
+- The entry for Claude (`CLAUDE.md` at the root). It has only the line `@AGENTS.md` and no headings.
 
-When a label is written in the form `<destination name> / <heading>`, what it names must also match the
-destination. Even when the destination is correct, the label may name a different document, and because the
-path and the anchor are correct, the other checks do not notice it. This always happens when documents are
-split or renamed.
+A link (the form `[text](../../../docs/README.md)`) requires a heading even to an entry file, because a link promises a
+destination. The checker holds the list of entry files, and settings cannot add to it. Anyone can claim "this is a
+mention, not a citation" for any reference, so the exception is fixed to a small number.
 
-The name must be something that identifies the destination uniquely. It is one of the following.
+The sources and documents bundled with the harness do not name headings of documents that a derived repository writes
+itself. These are documents whose content is rewritten after they are copied, such as `AGENTS.md`, `README.md`, and
+`docs/directories.md`.
+
+- The reference breaks in a derived repository without that heading. Only the harness can fix it, and the exclusion
+  tables do not apply to the checks that scan sources.
+- Entry files can be named without a heading.
+- To point to a file that is not an entry file, do not name it; describe the content in words.
+
+Links from the documents delivered by the harness (under `docs/`) point only to documents in the same location.
+Paths to things outside that location do not match in a derived repository, so name them instead of linking.
+
+- Things outside that location are skills, the hook README, the tool README, and the documents of the derived
+  repository.
+- Call a skill by its skill name. Call a README by what it is the README of, such as "the hook README" or "the tool
+  README". To point to a section, put the heading text in quotation marks.
+- In body text, write a command that starts a tool in the form `harness <subcommand>`. Write the bootstrap path only in
+  examples inside code blocks.
+- The checks do not follow a rename of a heading, so name a heading outside that location only when it is what the
+  reader opens next.
+
+When you write a label in the form `<destination name> / <heading>`, make the name and the heading match the
+destination. If the path and the anchor are correct but the label keeps the name of another document, the other checks
+do not notice it. This happens when documents are split or renamed.
+
+The name is something that identifies the destination uniquely, and is one of the following.
 
 - The H1 of the destination.
 - A path relative to the repository root (`src/agents_harness/docs/layout.md`).
@@ -85,94 +82,94 @@ The name must be something that identifies the destination uniquely. It is one o
 - A skill name (the directory name when pointing to a `SKILL.md`, such as `tmp-workspace`).
 - `ADR NNNN` (when pointing under `docs/adr/`. The number is taken from the file name).
 
-The heading part is the same text as the heading that the anchor points to. Do not shorten it. If shortening
-were allowed, a label naming another heading that shares words would pass, and the gap that this rule is meant
-to close would remain.
+The heading part is the same text as the heading that the anchor points to. Do not shorten it. If shortening were
+allowed, a label naming another heading that shares words would pass.
 
-Labels that are not in the form `A / B` are not checked. The rule applies only to the form that carries this
-commitment. When the heading itself contains ` / ` (`Behavior on / off also goes in the settings`), the whole
-label matches the heading, so it is not checked.
+This check does not apply to labels that are not in the form `A / B`. When the heading itself contains ` / `
+(`Behavior on / off also goes in the settings`), the whole label matches the heading, so it is not checked.
 
 # Do not write Issue numbers; point to the decision record
 
-An Issue lives outside the repository. When the repository is published, moved, or its Issues are tidied away, only the number
-remains and the content can no longer be read, so a reference written as the grounds of a decision stops working as grounds. Write
-the symptom, the content, and the reason of a decision in a decision record inside the repository, and have comments and documents
-point to that record instead of to a number. Each repository decides where its decision records live. An ADR is a record of a large
-decision, and a decision record has the granularity of what one Issue held, so the two have separate places.
+An Issue lives outside the repository. When the repository is published or moved, or Issues are tidied away, only the
+number remains and the grounds of a decision can no longer be read.
 
-- A code comment points with `→ <record location>/<file>.md#<heading>`, relative to the repository root. This is the same rule as
-  pointing from code to a document (the section above), and a check looks at whether the target exists.
+Write the symptom, the content, and the reason of a decision in a decision record inside the repository, and have
+comments and documents point to that record instead of a number.
+
+Each repository decides where its decision records live. An ADR records a large decision, and a decision record holds
+what one Issue held, so the two have separate places.
+
+- A code comment points with `→ <record location>/<file>.md#<heading>`, relative to the repository root. A check looks
+  at whether the target exists.
 - A document in the same location as the records uses a link.
-- The documents, translations, seeds, role prompts, and bootstrap that the harness delivers do not use a link. The decision records
-  are in a location that is not delivered, so a link would break in a derived repository. Explain the content of the decision in
-  words. When naming one, write the repository name and the heading string of the record as they are. A check does not follow a
-  rename of a named heading, so name one only when it is where the reader opens next.
-- For an Issue of another repository, do not write the number; write the content in one sentence. When the number overlaps with a
-  number of the repository itself, the two get mixed up.
-- Make the heading of a record a phrase that states the decision, and do not rename it. A heading named after an implementation
-  name (a function name) rots with every refactoring.
+- The documents, translations, seeds, role prompts, and bootstrap that the harness delivers do not use a link. The
+  decision records are not delivered, so a link would break in a derived repository.
+- In a delivered file, explain the content of the decision in words.
+- To name a record in a delivered file, write the repository name and the heading text of the record as they are. Name
+  one only when it is what the reader opens next.
+- For an Issue of another repository, do not write the number; write the content in one sentence. A number that
+  overlaps with one of your own repository gets mixed up.
+- Make the heading of a record a phrase that states the decision, and do not rename it. A heading named after a
+  function stops matching at each refactoring.
 
-The location and the shape of one entry are decided for each repository. How the harness repository itself decides them is in the
+Each repository decides the location and the form of one entry. How the harness repository decides them is in the
 documents for developing the harness.
 
 # Keep the source of the terms in terms.md
 
 The words to use when more than one word can name the same thing are held by one file, terms.md, in the harness
 documents (→ [Terms and writing style / Terms](./terms.md#terms)). The role prompts and the "How to write
-explanations" section of `AGENTS.md` do not copy the words; they point to terms.md. If the words were also written
-in a role prompt or in `AGENTS.md`, there would be two places to fix, and one of them would silently rot.
+explanations" section of `AGENTS.md` point to terms.md instead of copying the words.
+
+With the words in two places, one copy keeps the old content.
 
 - When you decide on a term, write the decision in the decision records, add an entry to "Terms" in terms.md, and
-  run an Issue that replaces the existing wording. Add one sentence to the end of the decision that points to the
-  entry in terms.md. The history is in the decision records, and the current list is in terms.md.
-- The form of an entry is at the head of "Terms" in terms.md. Write a word that is not used as a phrase long
-  enough not to be contained in a word of another meaning, and put it in inline code instead of writing it bare in
-  prose. The check does not look inside inline code, so terms.md itself does not fail the check.
-- Put only the words that are limited to the harness's meaning in the "also checked in derived repositories" field.
-  Do not put a word that can have another meaning in a derived repository.
-- Terms specific to a derived repository are held by the derived repository in its own documents. Do not add them to
-  terms.md.
+  create an Issue that replaces the existing wording.
+- Add one sentence to the end of the decision record that points to the entry in terms.md. The decision records hold
+  the history, and terms.md holds the current list.
+- The form of an entry is at the head of "Terms" in terms.md.
+- Make a word that is not used a phrase long enough not to be contained in a word of another meaning.
+- Put a word that is not used in inline code. The check does not look inside inline code, so terms.md does not fail
+  the check.
+- Put only words limited to the harness's meaning in the "also checked in derived repositories" field. Do not put in a
+  word that can have another meaning in a derived repository.
+- A derived repository holds its own terms in its own documents. Do not add them to terms.md.
 
 # Do not copy setting values and lists into documents
 
-When setting values, thresholds, or lists of keys are copied, two places have to be fixed from that moment on,
-and one of them silently goes out of date. Point to the authoritative file instead. To change them, edit the
-code.
+Copying setting values, thresholds, or lists of keys creates two places to fix, and one copy keeps the old content.
+Point to the authoritative file. To change a value, edit the code.
 
-For the same reason, procedures for items that are checked by machine are not written in prose either. The
-dividing line is whether the problem can be fixed with the failure message of the check alone. Do not write
-lists of where to register things or the spelling of anchors (the failure message names the target and how to
-fix it). Keep the range of choices and the reasons for it (a check only says "a table was used", so the range
-and the reasons cannot be read from it).
+Do not write in prose the procedures for items that a machine checks, either. Leave out what can be fixed with the
+message of the failed check alone.
+
+- Do not write lists of where to register things or the spelling of anchors. The message of the failure shows the
+  target and how to fix it.
+- Write the range of choices and the reasons. The message of a check shows only the violation, such as "a table was
+  used", so the range and the reasons cannot be learned from it.
 
 # Attach the measurement conditions to the behavior of external tools
 
-When writing about the behavior of tools outside this repository, such as `git` / `gh` / `bun` / Claude Code /
-Codex, attach the conditions under which it was measured. The conditions are "based on what, as of when", and
-they cover both what you measured yourself and what you read in the official documentation.
+When writing about the behavior of a tool outside this repository, such as `git` / `gh` / `bun` / Claude Code / Codex,
+attach the conditions under which it was measured.
 
-The difference from the rule above is whether there is something to point to. Internal values have an
-authoritative file, so it can be pointed to. External tools have nothing to point to, so the only option is
-to write the conditions. External tools change independently of the commits of this repository, so the
-checks cannot follow them either.
+The conditions say "based on what, as of when", both for what you measured yourself and for what you read in official
+documentation.
 
-- If you measured it yourself, write either the version of the tool or the date of the measurement.
-  Put the version and the observed result side by side, as in `measured with bun 1.4.2: exit 1 when there are 0 items`.
-  For services that do not state a version (such as calling GitHub through `gh`), use the date.
-- If you only read the official documentation, write its URL and the date you read it. The source is also
-  part of the conditions, and it serves the same purpose as a measurement. The page will be rewritten at some
-  point, so a date is needed in the same way.
-- Distinguish between what was measured and what was read. Do not call something "measured" if it was not
-  measured. If you only read it, you have not confirmed that it actually behaves that way with the version at
-  hand. If the distinction is lost, it can no longer be read what needs to be confirmed again when measuring
-  later.
-- Do not leave assertions without conditions. When a reader tries to confirm them, they cannot do so without
-  knowing when and on what basis.
-- For things that cannot be measured again, do not assert them; write "not confirmed". Knowing that something
-  is unknown is more useful to the reader than a number whose origin is unknown.
-- When the version changes and the result changes too, write both without deleting the old observation. The
-  version in which it changed is a useful clue
+A value inside the repository has an authoritative file to point to. An outside tool has nothing to point to, and it
+changes independently of the commits of this repository, so the checks cannot follow it.
+
+- If you measured it yourself, write the version of the tool or the date of the measurement.
+- Put the version and the observed result side by side, as in `measured with bun 1.4.2: exit 1 when there are 0 items`.
+- For a service that does not state a version (such as calling GitHub through `gh`), write the date.
+- If you only read official documentation, write its URL and the date you read it. The page can be rewritten.
+- Distinguish what was measured from what was read. Do not call something "measured" if it was not. Without the
+  distinction, nobody knows what to measure again.
+- Treat behavior that you only read about as not confirmed with the version at hand.
+- Do not leave an assertion without conditions. The reader cannot confirm what it is based on, or as of when.
+- For what cannot be measured again, do not assert it; write "not confirmed".
+- When the version changes and so does the result, keep the old observation next to the new one. The version at which
+  it changed is a clue
   (→ [Locations of bundled items / Some tools skip directories that start with a dot](./layout.md#some-tools-skip-directories-that-start-with-a-dot)).
 
 # Fix existing documents that contradict newly written text in the same change
@@ -182,293 +179,278 @@ against the new text, fix that passage in the same change. The fix is inside the
 not name the document. Fix only the contradicting passages, and list the fixed documents and the reasons in the body of the
 pull request and in the report (in the report only, in the push flow).
 
-The reason. Someone who writes later may write the new document correctly and still leave the earlier one as it is. Then
-what a reader does depends on which one they opened (in an experiment that had documents written one conversation at a
-time, the older document was the wrong or insufficient side in most of the contradicting pairs). Whether this rule reduces
-contradictions has not been measured.
+The reason is that someone who writes later may get the new document right and leave the earlier one as it is, and then
+what a reader does depends on which one they opened.
 
-Fix only the contradicting passages. These do not count: missing detail, wording, style, and other subjects nearby.
+Do not fix missing detail, wording, style, or other subjects nearby under this rule.
 
-- Before fixing, find out which side is wrong. You can say the new text "describes the implementation correctly" only after
-  checking it against the code or a measurement, not against memory. When you cannot decide, ask the Organizer (the user
-  when there is none).
-- When the implementation is what is wrong, or you notice a stale passage on a subject you did not write about, do not fix
-  it under this rule; make it a separate Issue. This rule only edits documents, never code.
-- Revise a decision record by the rules of that record. When the new text contradicts the decision itself, send it to the
-  Organizer before editing.
+- Before fixing, find out which side is wrong. You can say the new text "describes the implementation correctly" only
+  after checking it against the code or a measurement. Text written from memory does not count. When you cannot decide,
+  ask the Organizer (the user when there is none).
+- When the implementation is what is wrong, or you notice a stale passage on a subject you did not write about, make it
+  a separate Issue. This rule only edits documents, never code.
+- Revise a decision record by the rules of that record. When the new text contradicts the decision itself, send it to
+  the Organizer before editing.
 - Do not edit files that the harness delivered (the ones `sync` overwrites); report them to the Organizer.
 - Tell the Organizer before editing a file that another task holds.
 
 # Only 6 kinds of markup are allowed
 
-Headings (`#` / `##` / `###`), lists, numbered lists, inline code, code blocks, and links.
+The allowed markup is headings (`#` / `##` / `###`), lists, numbered lists, inline code, code blocks, and links.
 
-The readers are agents, yet formatting for humans keeps increasing. Tables, ASCII-art directory trees, bold
-text, and warning icons have no effect on the readers and only consume tokens. ASCII art in particular is a
-sequence of ruled lines and arrows, and there is no guarantee that its meaning can be recovered. Bold text
-stops working as emphasis once everything is emphasized.
+Tables, ASCII-art directory trees, bold text, and warning icons do not help an agent that reads the document, and they
+consume tokens. There is no guarantee that the meaning of ASCII art can be recovered from its lines and arrows. Bold
+text on many places does not work as emphasis.
 
 - The authoritative source for the names of the blocking rules is `RULES` in
-  crates/agents-harness/src/doc/check_markup.rs of agents-harness, and for the body of their decisions it is the
-  directory of the same name, crates/agents-harness/src/doc/check_markup/.
-- All sections use top-level headings (`#`). `##` / `###` are used only inside a `#` section, and levels are
-  not skipped.
-- List items start with `-`. Hierarchy is expressed with nested lists, and each row of a table becomes one list
-  item.
-- Arrows (`→`) are not rejected. They are punctuation rather than markup, they are used often in prose, and
-  forbidding them would cost more in rephrasing.
-- When a symbol itself is the content (a glyph shown in a UI, or log output), put it in inline code. The check
-  does not look inside code, so this is the way out.
-- If specific symbols are used as content in prose, such as unit symbols, add them to `markup_allow_symbols`
-  in `[docs]`. Only the symbol rule is lifted, and the other rules for that file remain (an exclusion per file
-  would remove all markup checks for that file).
+  crates/agents-harness/src/doc/check_markup.rs of agents-harness. For the body of their decisions it is the directory
+  of the same name, crates/agents-harness/src/doc/check_markup/.
+- Make sections with top-level headings (`#`). Use `##` / `###` only inside a `#` section, and do not skip levels.
+- Start list items with `-`. Express hierarchy with nested lists, and make each row of a table one list item.
+- Arrows (`→`) are allowed. They are used often as punctuation.
+- When a symbol itself is the content, such as a glyph shown in a UI or log output, put it in inline code. The check
+  does not look inside code.
+- Add symbols that prose uses as content, such as unit symbols, to `markup_allow_symbols` in `[docs]`. Only the symbol
+  rule is lifted, and the other rules for that file remain. Excluding a whole file removes all markup checks from it.
 
-Rejected alternatives. Forbidding only tables and keeping bold text is not adopted. The problem is the state
-in which everything is emphasized, so keeping part of it leads back to the same state. Writing the markup
-rules as recommendations without checking them by machine is not adopted either. A rule that is written down
-is not followed if violations are not reported by machine.
+Only the documents for humans are excluded from the markup check. Their readers are humans, so the reason of saving
+tokens does not apply.
 
-Only the documents for humans are excluded. `README.md` at the root is the entry point for humans, and in the harness
-repository `docs/install.md`, `docs/upgrade.md`, `docs/dashboard.md`, `docs/commands.md`, `docs/doctor.md`, `CONTRIBUTING.md`, and `SECURITY.md`, which it points to, as well as `README.ja.md` and the
-translations under `docs/en/`, are excluded for the same reason. Their readers are humans, so the reason of saving tokens does not apply. A document is excluded by writing it,
-with a reason, in `[docs.markup_exempt]`. The README.md in each directory is pointed to from the table of contents and
-from documents, and its readers are agents, so it remains a target.
+- `README.md` at the root is the entry point for humans.
+- In the harness repository, the documents it points to are also excluded: `docs/install.md`, `docs/upgrade.md`,
+  `docs/dashboard.md`, `docs/commands.md`, `docs/doctor.md`, `CONTRIBUTING.md`, and `SECURITY.md`, as well as
+  `README.ja.md` and the translations under `docs/en/`.
+- Write an excluded document, with a reason, in `[docs.markup_exempt]` of the settings.
+- The README.md of each directory remains a target. The table of contents and documents point to it, and its readers
+  are agents.
 
 # Define symbols by Unicode category
 
-The set of symbols is defined by the Unicode general category, not by listing characters one by one. A list
-misses each new symbol that is added. Characters whose category is `So` (other symbol) are rejected, and only
-the ranges that `So` misses are added (`SYMBOL_RE` and `SYMBOL_RANGES` in
-crates/agents-harness/src/doc/check_markup/line.rs of agents-harness).
+The set of symbols is defined by the Unicode general category, not by listing characters one by one. A list misses
+each new symbol.
+
+Characters whose category is `So` (other symbol) are rejected, and what `So` does not cover is added as ranges
+(`SYMBOL_RE` and `SYMBOL_RANGES` in crates/agents-harness/src/doc/check_markup/line.rs of agents-harness).
 
 - `U+2192` (rightwards arrow) is `Sm`, so it passes. It is used as punctuation.
 - `U+2713` (check mark), `U+2588` (full block), and emoji are `So`, so they are rejected.
-- Some geometric shapes are `Sm` (such as `U+25FB`) and are missed by `So`. They are added as ranges.
-- New emoji that are newer than the Unicode tables built into the checker (determined by the version of the
-  regex crate) become `Cn` (unassigned) and are also missed. They are added as ranges.
-- `U+FE0F` (variation selector-16) is `Mn`, so it is rejected explicitly (`VARIATION_SELECTOR_16` in the same
-  file).
+- Some geometric shapes are `Sm` (such as `U+25FB`) and are not covered by `So`. They are added as ranges.
+- Emoji newer than the Unicode tables of the checker (set by the version of the regex crate) are `Cn` (unassigned).
+  They are also added as ranges.
+- `U+FE0F` (variation selector-16) is `Mn`, so it is named and rejected (`VARIATION_SELECTOR_16` in the same file).
 
-Heading slugs also look at the category of each character for the same reason (`L` / `N` / `M` are kept.
-`slugify_heading` in crates/agents-harness/src/doc/slug.rs of agents-harness).
+Heading slugs also look at the category of each character and keep `L` / `N` / `M`
+(`slugify_heading` in crates/agents-harness/src/doc/slug.rs of agents-harness).
 
 # There are 4 document checks
 
-They are separate because their roles differ.
+The four have different roles.
 
-- `harness docs` (crates/agents-harness/src/doc/check_docs/ of agents-harness): existence of references. A
-  gate.
-- `harness markup` (crates/agents-harness/src/doc/check_markup.rs, also of agents-harness): markup. A gate.
-- `harness terms` (crates/agents-harness/src/doc/check_terms.rs, also of agents-harness): old terms. The list of words
-  is the source of truth for the terms (→ [Keep the source of the terms in terms.md](./documentation.md#keep-the-source-of-the-terms-in-termsmd)).
-  A gate.
-- `harness claims` (crates/agents-harness/src/doc/doc_claims.rs, also of agents-harness): periodic review.
-  Only the identifier side is a gate.
+- `harness docs` (crates/agents-harness/src/doc/check_docs/ of agents-harness): existence of references. It blocks a
+  commit.
+- `harness markup` (crates/agents-harness/src/doc/check_markup.rs, also of agents-harness): markup. It blocks a commit.
+- `harness terms` (crates/agents-harness/src/doc/check_terms.rs, also of agents-harness): old terms. It blocks a commit.
+  The list of words is the source of the terms
+  (→ [Keep the source of the terms in terms.md](./documentation.md#keep-the-source-of-the-terms-in-termsmd)).
+- `harness claims` (crates/agents-harness/src/doc/doc_claims.rs, also of agents-harness): periodic review. Only the
+  identifier side blocks a commit.
 
-What each tool checks and how is defined authoritatively by the description of each tool (the description
-shown by `--help`). The way the 4 tools read the shared settings and the set of target documents are in
-crates/agents-harness/src/doc/common.rs of agents-harness, and the decisions are not shared (if the decisions
-were moved to the shared part, fixing one tool would change the results of all 4).
+The description of each tool (`--help`) is authoritative for what it checks. The four share
+crates/agents-harness/src/doc/common.rs for reading the settings and for the set of target documents. They do not share
+decisions, because a fix for one tool would then change the results of all four.
 
-The first tool, which checks the existence of references, also checks the ADR conventions. The form defined by
-`docs/adr/README.md` (the status, the source, and the referrers at the top; a replacement is written in the
-status) is not kept by promises in prose alone. It checks 2 things, neither of which is the decision itself; each
-is whether what is written holds. These are the consistency between the status and the index (including a status
-that points to a withdrawn ADR) and back links from the documents named as referrers. Besides the ADRs, it also checks
-whether the command names listed in procedure documents exist in `scripts` of `package.json` (inside the language
-guard).
+The check of the existence of references (`harness docs`) also checks the ADR conventions, so that the form defined by
+`docs/adr/README.md` is not kept by prose alone.
 
-Files excluded by `[docs.exempt]` and `[docs.exempt_dirs]` drop out not only of the checks of .md files but also of the
-other checks of this first tool. These are the references to documents and the named names inside the comments of code
-and config files, and the ADR checks (the status, the match with the list, and back links from referrers). A location of
-ADRs whose status or list differs from the form the harness reads, as with MADR, stops the ADR checks when the whole
-location is excluded. When only the file of the list is excluded, only the match with the list drops out, and the
-checks of the ADR bodies remain.
+- The status and the index agree. This includes a status that points to a withdrawn ADR.
+- The documents named as referrers have back links to the ADR.
+- The command names listed in procedure documents exist in `scripts` of `package.json` (inside the language guard).
 
-The same first tool also checks the naming of names in code. Documents and comments name a name in the form
-`<file>` の `<name>` (in English, `<name>` in/of `<file>`). The existence of the named file is checked by the
-existence of references, and whether an identifier is anywhere in the source is checked by the periodic audit, but
-when a name is moved to another file, both pass. So the first tool checks whether the named `.rs` file has a
-definition of the name, and stops the commit if it does not. As with the existence of references, a machine can say
-for certain whether what is written holds, and the fix on a failure is one thing (change the naming to where the
-name is now), so it is on the blocking side. It is not put in the periodic audit: only identifiers block there, and
-adding the check of namings would rewrite that rule. The shape of a definition differs per language, so only the
-languages with a row in the table (now Rust) are checked. A file that is not in the table and a file that is not
-tracked (the check of paths reports whether it exists) are counted as out of scope.
+Files excluded by `[docs.exempt]` and `[docs.exempt_dirs]` also drop out of these checks of `harness docs`.
 
-doctor has no separate item for this. C21 is the item that checks whether this checker works, and the
-decisions themselves belong to the checker. If the items were split, two items would report the result of one
-tool, and it would be unclear which one to look at.
+- The check of references to documents and of named names in the comments of code and config files.
+- The ADR checks (the status, the match with the list, and back links from referrers).
 
-The targets of the checks are all tracked `.md` files minus the exclusion tables. If a list were kept and files
-were added to it, a file that someone forgot to add would silently drop out of the checks without failing. An
-exclusion cannot be added without a reason.
+For a location of ADRs with another form, such as MADR, excluding the whole location also stops the ADR checks.
+Excluding only the file of the list drops only the match with the list, and the checks of the ADR bodies remain.
 
-The targets are collected with `git ls-files`, so the harness documents are not excluded even when placed
-under a location that starts with a dot (`.agents/harness/docs/`) (even after the location was changed, the numbers of documents, paths, and
-references that the first tool checks were the same as before the move). For the harness documents, coverage of
-the table of contents (whether the table of contents points to every heading directly under `[docs] roots`) is
-checked through `roots` in `[docs]` of the harness repository's own settings (`.config/agent-harness.toml`).
-The default `roots` is for the derived repository's own documents, and the harness documents were not covered
-by the default even before the move.
+`harness docs` also checks the naming of names in code. Documents and comments name a name in the form `<file>` の
+`<name>` (in English, `<name>` in/of `<file>`).
+
+- When the named `.rs` file has no definition of the name, the commit is stopped. A name that has only moved to another
+  file passes the other checks.
+- The targets are files of the languages whose shape of definition is in a table (now Rust). A file that is not in the
+  table and a file that is not tracked are counted as out of scope.
+- There is one fix: change the naming to where the definition is now. This check is not in the periodic review, where
+  only identifiers block a commit.
+
+C21 of doctor checks whether this checker works. The decisions belong to the checker.
+
+The targets of the checks are all tracked `.md` files minus the exclusion tables. With a list that files are added to,
+a file that someone forgot to add is not checked. An exclusion needs a reason and cannot be added without one.
+
+The targets are collected with `git ls-files`, so documents in a location that starts with a dot
+(`.agents/harness/docs/`) are also targets.
+
+For the harness documents, `roots` in `[docs]` of the harness repository's settings (`.config/agent-harness.toml`)
+checks the coverage of the table of contents. The default `roots` points to the derived repository's own documents and
+does not include the harness documents.
 
 # Matching is exact by default
 
-File paths inside backquotes are matched as exact paths relative to the repository root. Allowing suffix
-matches makes it ambiguous which file is meant. `[docs] allow_suffix_match` remains as a way out, but its
-default is false, and when the check fails, fix the written side before relaxing the settings.
+A file path inside backquotes is matched exactly, relative to the repository root. With suffix matching, which file is
+meant is not determined. Suffix matching can be turned on with `[docs] allow_suffix_match`, which is false by default.
 
-Paths that need not exist are written in `[docs.path_placeholders]` with a reason. Citing an external
-document as a source is a legitimate way of writing, so it is declared rather than forbidden.
+When the check fails, fix the written side before relaxing the settings.
 
-The existence check applies to the whole source text, and the anchor requirement applies only to comments. A
-heading cannot be demanded for default setting values (values that hold the file name of the table of
-contents), but strings that show the reader where to go next, such as `remediation`, lose their destination
-when the heading is renamed.
+Write a path that need not exist in `[docs.path_placeholders]` with a reason. Use this when citing an outside document
+as a source.
+
+The existence check applies to the whole source text, and anchors are required only in comments. A heading cannot be
+added to a default setting value (such as the file name of the table of contents).
+
+A string such as `remediation`, which shows where to go next, loses its destination when the heading is renamed.
 
 # Write external ADRs with the repository name
 
-A mention that has only a number has no file name, so path matching cannot pick it up. If a number from the
-exporting repository remains as it is, the reader looks for the decision in this repository and does not find
-it.
+A mention with only a number has no file name, so matching of paths does not find it. When a number of another
+repository remains, the reader looks for it in their own repository and does not find it.
 
-Instead of forbidding it, one way of writing is fixed. Write an external ADR as `<repository name>'s ADR NNNN`.
-When writing in Japanese, write `<リポジトリ名> の ADR NNNN`. The check accepts both forms at all times,
-regardless of the language of the settings.
-When listing numbers, do not add `ADR` to the second and later ones. It can be turned off with
-`[docs] require_adr_qualifier`.
+- Write an external ADR as `<repository name>'s ADR NNNN`. In Japanese, write `<リポジトリ名> の ADR NNNN`.
+- The check accepts both forms whatever the language of the settings.
+- When listing numbers, do not add `ADR` to the second and later ones.
+- This check can be turned off with `[docs] require_adr_qualifier`.
 
-It applies only to comments. The convention is not applied to display strings such as deny messages (→
-[hooks.md / Do not write repository-specific values back into deny messages](./hooks.md#do-not-write-repository-specific-values-back-into-deny-messages)).
+The check applies only to comments. The convention does not apply to displayed strings such as deny messages
+(→ [hooks.md / Do not write repository-specific values back into deny messages](./hooks.md#do-not-write-repository-specific-values-back-into-deny-messages)).
 
 # Of the periodic review, only identifiers block a commit
 
-What does not block is the side of countable claims. The two things that the periodic review (`harness claims`)
-reports differ in nature, so they are handled separately, and only the identifier side blocks a commit.
+The periodic review (`harness claims`) reports two things that differ in nature. Only the identifier side blocks a
+commit.
 
-- Leftover identifiers block a commit. The noise is finite, and every case has a reason (names of other
-  products, OS constants, function names used as examples). Anything not in the declarations with reasons
-  (`[docs.identifier_placeholders]`) fails. If something appears for which no reason can be written, it is a
-  real leftover, so fix the document. A declaration with an empty reason is not treated as a declaration. This
-  follows the same practice as `[docs.exempt]` and `[docs.path_placeholders]`.
-- Claims that include numbers do not block. The source of N differs for each claim and cannot be matched by
-  machine, and trying to match them produces more false positives than benefit. If the check failed on counts,
-  the list itself would stop being read.
+- Leftover identifiers block a commit. Their number is limited, and a reason can be written for those that may stay
+  (names of other products, OS constants, function names used as examples).
+- An identifier that is not in the declarations with reasons (`[docs.identifier_placeholders]`) fails. One for which no
+  reason can be written is a leftover, so fix the document.
+- A declaration with an empty reason is not a declaration. The same holds for `[docs.exempt]` and
+  `[docs.path_placeholders]`.
+- Claims with numbers do not block. The source of a number differs for each claim, and matching them by machine would
+  produce many false positives.
 
-There are two ways to exclude a file, and they exclude different ranges. Excluding it with the shared
-`[docs.exempt]` family also removes it from the existence check of references. For files such as decision
-records, where it is normal that the identifiers of that time remain but the link destinations should still
-exist today, write them in the `[docs.claims_exempt]` family, which excludes them only from this tool. Both
-identifiers and countable claims are excluded; the measured values recorded at that time are not something to
-recount either, so excluding them from the whole tool fits the actual situation better.
+There are two ways to exclude a file, and they exclude different ranges.
 
-Blocking is the default, and opting out is explicit (`--no-gate`). A form that blocks only when a flag is added
-is not adopted. If the flag were forgotten, the check would silently stop working (→
-[The approach to checks / Whether to block](./checks.md#whether-to-block)).
-`--json` has machine readers, so it always exits 0 and reports on stderr that it does not block.
+- The `[docs.exempt]` family also excludes it from the check of the existence of references.
+- The `[docs.claims_exempt]` family excludes it only from this tool, for both identifiers and countable claims.
+- Write in `[docs.claims_exempt]` documents such as decision records, where old identifiers remain and the link
+  destinations should still exist.
 
-There are two ways to read the output. Identifiers that do not exist in the sources are candidates for fixing;
-if one is an API name of your own repository, it is a leftover, so fix the document. Countable claims are a
-starting point for recounting; recount the written numbers yourself.
+Blocking is the default, and `--no-gate` is added when it should not block. With a form that blocks only when a flag
+is added, a forgotten flag means the check does not work (→ [The approach to checks / Whether to
+block](./checks.md#whether-to-block)).
 
-The unit words to pick up are specific to each repository, so the default is empty. When it is empty, that
-section is not shown.
+`--json` is read by machines, so it always exits 0 and reports on stderr that it does not block.
 
-There is one more tool to read periodically. `harness drift` (crates/agents-harness/src/doc/doc_drift.rs of
-agents-harness) counts, for each section, the commits that touched the code the section refers to without
-fixing the document that contains the section, and lists the sections in descending order of that count. What
-it shows is not evidence that a section is out of date but a ranking of how many chances it had to go out of
-date, and it is a starting point for deciding the order of rereading. It does not block commits.
+The two outputs are read differently.
 
-There are three points for reading it. Look at absolute numbers, not rates (if documents are fixed in separate
-commits, the rate stays at 100%). ADRs are not included (they are records of decisions, so showing how many
-times the code changed does not lead to any action). Sections with more referenced paths rank higher (they also
-have more places that can break, so this is generally reasonable).
+- An identifier that is not in the sources is a candidate for fixing. If it is an API name of your own repository, it
+  is a leftover, so fix the document.
+- Countable claims are things to count again. Count the written numbers yourself.
 
-The history before a rename is also counted (`git log --follow`). Otherwise, for documents whose location was
-moved, every commit that changed only the code before the move would be counted as "a time the document
-was not fixed", and the ranking would be distorted.
+The unit words to count are specific to each repository, so the default is empty. When it is empty, the section of
+countable claims is not shown.
 
-Comparing the last update of a section with the last update of the code is not adopted. It becomes useless
-right after documents are rewritten in bulk. What can be measured is the date the text was touched, not the
-date the claim was confirmed.
+There is one more thing to read periodically.
 
-The effect was measured in the exporting repository. In the run on 2026-09-21, 5 outdated statements (in 4
-sections) were found in the top 10 sections, and 0 were found in the 5 sections just at the threshold. All 5
-were omissions in enumerations or moved locations, which are outside the kinds of problems that the existence
-check of references and the identifier side of the periodic review look at in every commit.
+`harness drift` (crates/agents-harness/src/doc/doc_drift.rs of agents-harness) counts, for each section, the commits
+that changed the code the section refers to without fixing the document of the section, and lists the sections from
+the highest count.
+
+The list does not show that the content is out of date. It ranks how often the content had a chance to go out of date,
+and is used to decide the order of rereading. It does not block commits.
+
+- Look at counts, not rates. If documents are fixed in separate commits, the rate is 100%.
+- ADRs are not included. They record decisions, so the number of code changes leads to no fix.
+- Sections that refer to more paths rank higher. They also have a wider range that can stop matching, so this is
+  acceptable.
+- The history before a file was renamed is also counted (`git log --follow`). Otherwise the ranking of a moved
+  document is wrong.
 
 # When writing examples in documents
 
-Documents that discuss paths and references fail the checks because of their own examples. This has actually
-happened many times.
+A document that explains paths and references can fail the checks because of its own examples.
 
-Do not use names that look real in examples. If they are written in angle-bracket form (`<name>.ts`,
-`<document>#<heading>`), the checks already exclude them, so they pass as they are. When pointing to a real
-thing, write the full path relative to the repository root.
+Do not use names that look real in examples. The angle-bracket form (`<name>.ts`, `<document>#<heading>`) is not
+checked, so it passes. When pointing to a real thing, write it in full, relative to the repository root.
 
-When pointing to a newly created file from a document, run `git add` first. The existence of references is
-matched against tracked files, so a file that exists only in the working tree is treated as nonexistent.
+When a document points to a newly created file, run `git add` first. The existence of references is matched against
+tracked files, so an untracked file is treated as not existing.
 
 # Translations are kept in pairs with the sections of the original
 
-The delivered files that contain text (the documents, the role prompts, the skills, and package.fragment.json), the
-comments of the tool declaration harness-tools.toml and of the git hook, and
-the seeds of the template are written in Japanese as the original, and English is kept as a translation. A
-derived repository receives the translation in the language of `[language] repository` in the settings if one
-exists, and otherwise the original (→
-[Filling in the settings / The display language is decided by the environment and the settings](./configuration.md#the-display-language-is-decided-by-the-environment-and-the-settings)).
-The only comments that are not translated are those of the bootstrap (its comments are in English, and its messages
-have both languages) and of the wiring, which has none.
+A file with a translation has Japanese as the original and English as the translation. These are the targets.
 
-- Translations are placed under the location for each language, `src/agents_harness/locales/<language>/`, at
-  the same relative path as the original. Documents are fixed on the original side, and a translation is not
-  fixed ahead of the original.
-- Every `.md` file in the delivery list, package.fragment.json, harness-tools.toml, the git hook
-  (`githooks/pre-commit`), and the seeds of the template whose original
-  contains Japanese must have a translation. When adding a `.md` file to a delivered location, and when adding a
-  seed that contains Japanese, place its translation in the same commit and add it to the table with
-  `translations <path of the original>`.
-- A translation that is not `.md` (package.fragment.json) has no headings, so the whole file is one section, held
-  in the table as one row with empty slugs. For JSON, the part outside `_comment` (scripts and devDependencies) is
-  kept the same as the original. harness-tools.toml and the git hook take the same form, and the lines outside
-  comments (tool versions, command lines, the shebang) are kept the same as the original. A version or command is
-  changed in both the original and the translation.
-- The seeds of the template (the `.seed` files under `src/agents_harness/template/`) also have translations in the
-  same form, placed under `src/agents_harness/locales/<language>/template/` with the same names.
-  A Markdown seed is divided into sections by headings, and its links are written with the paths of the clone of a
-  derived repository (they point to the delivered locations and to other seeds; when the destination has a
-  translation, to the slug of the translation). Any other seed is one section for the whole file, and only the
-  comments and the value parts of the lines that contain Japanese are translated (the number of lines outside the
-  comments and the parts for keys and commands are kept the same as the original; only the `repository` line of
-  `[language]` in the settings holds the value of its own language). After adding or fixing a translation of a
-  seed, run `git add` and then `template-ledger` to update the version columns of the ledger as well.
-- The identifier of a section is only `<path>#<heading>` of the original. Code comments, `{ref:…}` in messages,
-  and the setup instructions of doctor are written with the slug of the original, never with the slug of a
-  translation. When a translation is delivered and when a reference is rendered, the slug is mapped to the slug
-  of the translation with the table below.
-- Links in a translation are written so that they resolve in the clone of the harness repository. If the
-  destination has a translation, they point to that translation and its slug; otherwise, to the original and
-  the slug of the original. On delivery, they are rewritten into a form that points to the same document in
-  the destination.
-- The table `src/agents_harness/locales/<language>/sections.toml` holds, for each heading of a translated file
-  and in the order of the headings, the slugs of the original and the translation and the hashes of the
-  sections. The headings of the original and the translation are paired by position, so their order and levels
-  must match. The table is not written by hand; the development subcommand `translations` writes it. To add a
-  translated file, run `translations <path of the original>`.
-- After fixing a section of the original, fix the section of the translation as well, then run `translations`
-  and include the diff of the table in the same commit. Run it even for fixes that do not require changing the
-  translation (such as typos). It lists the sections where only the original changed, so confirm there that the
-  translation does not need to be changed.
+- The delivered files that contain text (documents, role prompts, skills, and package.fragment.json).
+- The comments of the tool declaration harness-tools.toml and of the git hook.
+- The seeds of the template.
 
-`translations --check` (in the docs lane of the checks of the harness itself, which runs even for commits that
-change only documents) blocks the commit when a section of the original or the translation differs from the
-table, when the order of the headings no longer matches, when the link destinations of a translation do not match
-the original, or when a file that should have a translation has none. If these were put in a non-blocking list,
-translations would silently go out of date (→
-[The approach to checks / A non-blocking list has no automatic reader](./checks.md#a-non-blocking-list-has-no-automatic-reader)).
+A derived repository receives the translation in the language of `[language] repository` in the settings if there is
+one, and the original otherwise (→ [Filling in the settings / The display language is decided by the environment and
+the settings](./configuration.md#the-display-language-is-decided-by-the-environment-and-the-settings)).
 
-Rejected alternatives. Giving headings language-independent ids (such as HTML `<a id>`) is not adopted. It falls
-outside the allowed markup. Placing translations under `src/agents_harness/docs/` is not adopted either. The
-delivery list copies whole directories, so the translations would be mixed into the destination of the
-originals.
+The comments that are not translated are those of the bootstrap (its comments are in English, and its messages have
+both languages) and of the wiring, which has none.
+
+- Place translations under `src/agents_harness/locales/<language>/`, at the same relative path as the original.
+- Fix a document from the original. Do not fix only the translation first.
+- These files must have a translation: every `.md` file in the delivery list, package.fragment.json,
+  harness-tools.toml, the git hook (`githooks/pre-commit`), and the seeds of the template whose original contains
+  Japanese.
+- When adding a `.md` file to a delivered location, or a seed that contains Japanese, place its translation in the same
+  commit and add it to the table with `translations <path of the original>`.
+- A translation that is not `.md` (package.fragment.json) has no headings, so the whole file is one section, held in
+  the table as one row with empty slugs.
+- In JSON, keep the part outside `_comment` (scripts and devDependencies) the same as the original.
+- harness-tools.toml and the git hook take the same form: keep the lines outside comments (tool versions, command
+  lines, the shebang) the same as the original. Change a version or a command in both the original and the translation.
+
+Translations of the seeds of the template (the `.seed` files under `src/agents_harness/template/`) take this form.
+
+- Place them under `src/agents_harness/locales/<language>/template/` with the same names.
+- Divide a Markdown seed into sections by headings. Write its links with the paths of the clone of a derived repository
+  (they point to the delivered locations and to other seeds; when the destination has a translation, use its slug).
+- Treat other seeds as one section for the whole file, and translate only the comments and the value parts of lines
+  that contain Japanese.
+- Keep the number of lines outside comments, and the key and command parts, the same as the original. Only the
+  `repository` line of `[language]` in the settings has the value of that language.
+- After adding or fixing a translation of a seed, run `git add` and then `template-ledger` to update the version column
+  of the ledger too.
+
+The identifier of a section is only `<path>#<heading>` of the original.
+
+- Write code comments, `{ref:…}` in messages, and the introduction methods of checks with the slug of the original. Do
+  not write the slug of a translation.
+- The table maps them to the slug of the translation when a translation is delivered and when a reference is drawn.
+- Write links in a translation in a form that resolves in a clone of the harness repository. Point to the translation
+  and its slug if the destination has one, and to the original and its slug if not. On delivery they are rewritten to
+  point to the same document at the delivered location.
+
+The table is `src/agents_harness/locales/<language>/sections.toml`. For each heading of a translated file it holds, in
+heading order, the slugs of the original and the translation and the hashes of the sections.
+
+- The headings of the original and the translation are paired by position, so keep their order and levels the same.
+- Do not write the table by hand; the development subcommand `translations` writes it. When adding a translated file,
+  run `translations <path of the original>`.
+- After fixing a section of the original, fix the section of the translation, run `translations`, and put the diff of
+  the table in the same commit.
+- Run it also when the translation needs no fix, as with a typo. The sections where only the original changed are
+  listed, so you can confirm that the translation needs no fix.
+
+`translations --check` (the docs lane of the harness's own checks, which also runs for commits of documents only) stops
+a commit in the following cases. On a list that does not block, an old translation would go unnoticed
+(→ [The approach to checks / A non-blocking list has no automatic reader](./checks.md#a-non-blocking-list-has-no-automatic-reader)).
+
+- A section of the original or the translation differs from the table.
+- The order of headings does not match.
+- The link destinations of a translation do not match the original.
+- A file that should have a translation has none.
