@@ -180,7 +180,7 @@ fn c34_has_a_condition_for_each_language() {
 // Cargo.toml is tracked (the row stops before the note).
 #[test]
 fn c34_tells_a_derived_rust_repository_to_add_always_to_its_step() {
-    const NOTE: &str = "coverage の step に --always が無い";
+    const NOTE: &str = "coverage のステップに --always が無い";
     let tools = package_file("src/agents_harness/harness-tools.toml");
     let step =
         |flag: &str| format!("[git.pre_commit]\nsteps = [{{ id = \"coverage\", cmd = \"harness coverage{flag}\" }}]\n");

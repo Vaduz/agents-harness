@@ -16,7 +16,7 @@ pub const KEEP_SECTIONS: &[(&str, &str)] = &[];
 pub const KEEP_SPOTS: &[(&str, &str)] = &[
     (
         "src/agents_harness/docs/languages.md",
-        "`src/agents_harness/` に置くので、ハーネスのリポジトリには当てはまらない",
+        "TypeScript を `src/agents_harness/` に置くからである",
     ),
     (
         "src/agents_harness/docs/layout.md",
@@ -44,7 +44,7 @@ const KEEP_SPOTS_TRANSLATED: &[(&str, &str, &str)] = &[
     (
         "en",
         "src/agents_harness/docs/languages.md",
-        "in `src/agents_harness/`, so this does not apply to the harness repository",
+        "which keeps its TypeScript in `src/agents_harness/`",
     ),
     (
         "en",

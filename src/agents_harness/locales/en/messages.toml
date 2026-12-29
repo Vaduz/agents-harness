@@ -8127,7 +8127,7 @@ source = "e4faffbe8e95"
 text = "the tools needed to measure coverage are not installed. Install them: {install}"
 
 [doctor.c34.no_always]
-source = "da1bdbcf3f75"
+source = "1b5c4f9e6727"
 text = "the coverage step of [git.pre_commit] steps has no --always, so no test runs for a commit that adds no .rs line, or in CI. If this step stands for the tests, add --always to its command. If another step runs the tests, there is nothing to do"
 
 [doctor.c35.disabled]

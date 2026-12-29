@@ -58,7 +58,8 @@ jobs:
           .agents/harness/bin/bootstrap lint --install
           .agents/harness/bin/bootstrap lint
 
-      # In a repository that has Rust, installs the coverage tools. Without them doctor ends with exit code 1 (C34).
+      # In a repository that has Rust, installs the coverage tools. Without them the coverage stage passes without running a test. doctor
+      # ends with exit code 1 (C34) only if a tool is still missing when it runs.
       - name: coverage tools
         run: .agents/harness/bin/bootstrap coverage --install
 

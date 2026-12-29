@@ -37,7 +37,10 @@ A derived repository sets up the following.
 - A commit that changes only `.md` or `.txt` files that a test reads skips this stage. CI, which runs every stage,
   catches it.
 - Place a `bootstrap coverage --install` stage in CI, which installs the tools. An example is in the delivered CI
-  workflow. Without it, doctor becomes `partial` and CI fails.
+  workflow.
+- Without that stage, the coverage stage passes without running a test. C34 of doctor is `partial` only if a tool is
+  still missing when doctor runs. When mise installs cargo-llvm-cov during the run, CI passes although no test ran.
+  `--strict` makes the stage itself fail.
 
 C34 of doctor prints a note, without changing the exit code, for a repository that has the stage without `--always`
 and no stage that runs `cargo test` or `cargo nextest`. It also makes a clone without the tools `partial` and prints

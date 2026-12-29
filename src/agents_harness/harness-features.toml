@@ -452,7 +452,7 @@ hosts = []
 doctor = ["C34"]
 cases = ["crates/agents-harness/tests/coverage_run.rs", "crates/agents-harness/tests/env_clear.rs"]
 manual = ["`src/agents_harness/bin/bootstrap coverage --always` を実行し、言語ごとのカバレッジの結果が出ることを確認する"]
-gaps = "ツールが無いマシンでは、何も測らずに成功し、`--always` の工程もテストを実行しない。テストを別の工程で実行しているかは、点検が `cargo test` と `cargo nextest` の形でだけ読む。bootstrap を経由する処理と、環境変数を空にして起動する子プロセスの中の行は測れない。"
+gaps = "ツールが無いマシンでは、何も測らずに成功し、`--always` のステップもテストを実行しない。テストを別のステップで実行しているかは、点検が `cargo test` と `cargo nextest` の形でだけ読む。bootstrap を経由する処理と、環境変数を空にして起動する子プロセスの中の行は測れない。"
 
 [[feature]]
 id = "code-size"

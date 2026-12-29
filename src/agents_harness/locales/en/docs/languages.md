@@ -198,7 +198,8 @@ The treatment by path is as follows.
 - A CLI that a machine happens to have (claude and codex, which T15 of doctor looks at) is not a tool declared by the
   repository. Its absence does not make the item `partial`; the CLI is left out of the targets and shown in a note.
 - CI: place a step that installs the tools. Without it, the linter and coverage steps pass without running what has no
-  tool, and a step that judges doctor by its exit code fails. Code size is in
+  tool. A step that judges doctor by its exit code fails only if the tool is still missing when doctor runs (mise can
+  install it during the run). Code size is in
   [Code checks / Code size](./code-checks.md#code-size).
 
 What was run and what was skipped is always printed. Without that output, a pass in a clone without a single tool could
@@ -209,8 +210,8 @@ be read as "the checks passed", while in fact nothing was checked.
 `.agents/` starts with a dot, so some scanning tools leave it out without printing anything.
 
 - When you add a tool, specify the targets explicitly and confirm that it fails when something is broken on purpose.
-- The harness repository keeps its TypeScript in `src/agents_harness/`, so this does not apply to the harness repository.
-  It applies when files in `.agents/` of a derived repository are included in a scan.
+- This does not apply to the harness repository, which keeps its TypeScript in `src/agents_harness/`. It applies when
+  files in `.agents/` of a derived repository are included in a scan.
 
 The measured results are as follows.
 

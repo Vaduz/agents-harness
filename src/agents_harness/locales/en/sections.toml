@@ -682,15 +682,15 @@ en_hash = "6534f14a67e2"
 file = "src/agents_harness/docs/languages.md"
 ja = "ツールが無いマシン"
 en = "machines-without-the-tools"
-ja_hash = "a8fdc6e0f222"
-en_hash = "8386618db9ec"
+ja_hash = "61a576e94ab2"
+en_hash = "53ae606d8e2c"
 
 [[section]]
 file = "src/agents_harness/docs/languages.md"
 ja = "ドットで始まるディレクトリを対象にする"
 en = "targeting-directories-that-start-with-a-dot"
-ja_hash = "f06166e769a9"
-en_hash = "4c24eaa19001"
+ja_hash = "f45e34e9acd5"
+en_hash = "0d51c94432d9"
 
 [[section]]
 file = "src/agents_harness/docs/agent-rules.md"
@@ -1704,8 +1704,8 @@ en_hash = "ee2a43daedfb"
 file = "src/agents_harness/ci/harness-checks.yml"
 ja = ""
 en = ""
-ja_hash = "10793aa0a0ef"
-en_hash = "4446bde25c6c"
+ja_hash = "bcb9f2e3a711"
+en_hash = "b6f7ff3e4529"
 
 [[section]]
 file = "src/agents_harness/tmuxp.yaml"
@@ -1998,8 +1998,8 @@ en_hash = "d1bb0d1b7d36"
 file = "src/agents_harness/docs/code-checks.md"
 ja = "テストのカバレッジ"
 en = "test-coverage"
-ja_hash = "643ab526cb90"
-en_hash = "d6c9c1e03a72"
+ja_hash = "f7af150df6d2"
+en_hash = "a76862fcb562"
 
 [[section]]
 file = "src/agents_harness/docs/code-checks.md"

@@ -267,7 +267,7 @@ fn step_note(harness: bool, enabled: bool, steps: &[Value]) -> Option<String> {
     (!harness && enabled && step::lacks_always(steps)).then(|| {
         msg!(
             "doctor.c34.no_always",
-            "[git.pre_commit] steps の coverage の step に --always が無いので、.rs の行を足さない commit と CI ではテストを実行しない。この step がテストの実行を兼ねるなら、コマンドに --always を足す。ほかの step がテストを実行するなら、何もしなくてよい"
+            "[git.pre_commit] steps の coverage のステップに --always が無いので、.rs の行を足さない commit と CI ではテストを実行しない。このステップがテストの実行を兼ねるなら、コマンドに --always を足す。ほかのステップがテストを実行するなら、何もしなくてよい"
         )
     })
 }
