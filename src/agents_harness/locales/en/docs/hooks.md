@@ -41,7 +41,8 @@ repository-specific values are not held in the decision code and are written in 
 # Commands the guard does not stop
 
 What the guard looks at is the words of a Bash command line and the destination paths of the tools that write files. The rule for
-names that must not be published also reads the contents of a file that is passed to `gh` as the body. The guard stops what matches
+names that must not be published (with `[guard] private_names = true`) also reads the contents of a file that is passed to `gh` as
+the body. The guard stops what matches
 the forms of operations that have actually led to accidents. It is not a boundary that prevents malicious circumvention or rewriting
 into another form, so a different way of writing passes.
 

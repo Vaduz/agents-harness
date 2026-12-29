@@ -38,8 +38,8 @@ en_hash = "287881c5cb48"
 file = "src/agents_harness/docs/hooks.md"
 ja = "guard-が止めないコマンドの形"
 en = "commands-the-guard-does-not-stop"
-ja_hash = "0d291025adbf"
-en_hash = "aa342f5c09c9"
+ja_hash = "bb56e885935b"
+en_hash = "c920c4d744c4"
 
 [[section]]
 file = "src/agents_harness/docs/hooks.md"
@@ -696,8 +696,8 @@ en_hash = "07eea7019e44"
 file = "src/agents_harness/docs/agent-rules.md"
 ja = "エージェント運用の原則"
 en = "agent-operating-principles"
-ja_hash = "ca0632118655"
-en_hash = "1a601acaa097"
+ja_hash = "f4a38090f64f"
+en_hash = "6577affb1f58"
 
 [[section]]
 file = "src/agents_harness/docs/agent-rules.md"
@@ -717,8 +717,8 @@ en_hash = "02cfb206bd4b"
 file = "src/agents_harness/docs/agent-rules.md"
 ja = "作業用のファイルはリポジトリの-tmp-に置く"
 en = "put-working-files-in-tmp-of-the-repository"
-ja_hash = "10a5c8cf17cc"
-en_hash = "bfbaff507a81"
+ja_hash = "9950a3119eb6"
+en_hash = "47a2a4e4a741"
 
 [[section]]
 file = "src/agents_harness/docs/agent-rules.md"

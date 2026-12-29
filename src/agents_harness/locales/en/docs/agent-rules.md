@@ -5,8 +5,8 @@ they do not take the form of a command.
 Those that take a form that can be stopped are stopped by the PreToolUse guard before they run, so they are not written here
 (→ [Blocking and advisory hooks](./hooks.md#blocking-and-advisory-hooks)).
 
-All rules share one premise: the working tree does not belong to the agent alone. It may contain uncommitted changes made by a
-person or by another session.
+All rules share one premise: the working tree does not belong to the agent. It may contain uncommitted changes made by a person or
+by another session.
 
 # Do not commit changes you did not make
 
@@ -61,7 +61,8 @@ How this rule is told differs by host.
 
 The working directories of a Worker's clone are deleted after the task is over.
 
-- The command that deletes them is `harness tmp-clean`; what it deletes and under what conditions are in `harness tmp-clean -h`.
+- The command that deletes them is `harness tmp-clean`, and the Organizer runs it. What it deletes and under what conditions are in
+  `harness tmp-clean -h`.
 - They are not deleted while the task is being worked. A restart after a crash carries on from `tmp/claude-*` of this clone.
 - The `tmp/` of the Organizer is not deleted automatically.
 
