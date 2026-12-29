@@ -475,14 +475,14 @@ en_hash = "95a4bd9d2355"
 file = "docs/upgrade.md"
 ja = "harness-install-で適用する"
 en = "applying-with-harness-install"
-ja_hash = "2430d955be3c"
-en_hash = "59a6657bcb77"
+ja_hash = "9cf6e9e68613"
+en_hash = "3ed4ffb2f5c6"
 
 [[section]]
 file = "docs/upgrade.md"
 ja = "廃止された-seed-のコピー"
 en = "copies-of-dropped-seeds"
-ja_hash = "6acc09e70c54"
+ja_hash = "1483c7919426"
 en_hash = "e25452f8d82c"
 
 [[section]]
@@ -648,7 +648,7 @@ en_hash = "e3b0c44298fc"
 
 [[section]]
 file = "docs/commands.md"
-ja = "検査点検hook"
+ja = "チェック点検フック"
 en = "checks-inspection-and-hooks"
 ja_hash = "e3b0c44298fc"
 en_hash = "e3b0c44298fc"
@@ -690,7 +690,7 @@ en_hash = "e3b0c44298fc"
 
 [[section]]
 file = "docs/commands.md"
-ja = "コードの検査"
+ja = "コードのチェック"
 en = "code-checks"
 ja_hash = "e3b0c44298fc"
 en_hash = "e3b0c44298fc"

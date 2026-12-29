@@ -78,8 +78,7 @@ fn handover_notice(target: &Target, running: &str, entry: &Path) -> String {
     match target {
         Target::Pinned(fixed) => msg!(
             "handover.pinned",
-            "この harness（{running}、{built}）は、この clone の固定したバージョン（{fixed}）と違うので、{entry} へ引き継いで実行する。\
-             セッションの PATH に古い実行ファイルが残っている。セッションを再起動すると（{restart}）、この知らせは出なくなる。",
+            "この harness（{running}、{built}）は、この clone の固定したバージョン（{fixed}）と違うので、{entry} へ引き継いで実行する。セッションの PATH に古い実行ファイルが残っている。セッションを再起動すると（{restart}）、この知らせは出なくなる。",
             running = running,
             built = env!("CARGO_PKG_VERSION"),
             fixed = fixed,
@@ -90,8 +89,7 @@ fn handover_notice(target: &Target, running: &str, entry: &Path) -> String {
         // this notice; the form to type is the bootstrap.
         Target::Build => msg!(
             "handover.build",
-            "この harness（{running}、{built}）は、この clone の開発用の build ではないので、{entry} へ引き継いで実行する。\
-             名前で引いた実行ファイルが、この clone の開発用の build ではないためで、{entry} <下位コマンド> の形で打つと、この知らせは出ない。",
+            "この harness（{running}、{built}）は、この clone の開発用のビルドではないので、{entry} へ引き継いで実行する。名前で実行した実行ファイルが開発用のビルドではないためで、{entry} <サブコマンド> の形で実行すると、この知らせは出ない。",
             running = running,
             built = env!("CARGO_PKG_VERSION"),
             entry = entry.display()
@@ -103,8 +101,7 @@ fn handover_notice(target: &Target, running: &str, entry: &Path) -> String {
 fn failure_notice(running: &str, entry: &Path, why: &str) -> String {
     msg!(
         "handover.failed",
-        "この harness（{running}、{built}）は、この clone が求める実行ファイルと違うが、{entry} へ引き継げない（{why}）。このまま {built} で続ける。\
-         固定したバージョンで打ち直すには、{entry} を使う。",
+        "この harness（{running}、{built}）は、この clone が使う実行ファイルと違うが、{entry} へ引き継げない（{why}）。このまま {built} で続ける。固定したバージョンで実行し直すには、{entry} を使う。",
         running = running,
         built = env!("CARGO_PKG_VERSION"),
         entry = entry.display(),
@@ -281,11 +278,11 @@ mod tests {
             "/old/harness",
             Path::new("/clone/src/agents_harness/bin/bootstrap"),
         );
-        assert!(text.contains("開発用の build"), "{text}");
+        assert!(text.contains("開発用のビルド"), "{text}");
         // The harness repository's notice does not recommend a restart (it would not stop the notice), and names the bootstrap form.
         assert!(!text.contains("再起動"), "{text}");
         assert!(
-            text.contains("/clone/src/agents_harness/bin/bootstrap <下位コマンド>"),
+            text.contains("/clone/src/agents_harness/bin/bootstrap <サブコマンド>"),
             "{text}"
         );
         let text = failure_notice("/old/harness", entry, "理由");

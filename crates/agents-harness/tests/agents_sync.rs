@@ -50,7 +50,7 @@ fn to_harness_paths(text: &str) -> String {
 }
 const HOOKS_DIR: &str = ".agents/harness/githooks";
 const CODEX_HOOKS: &str = ".codex/hooks.json";
-const CODEX_NOTICE: &str = "hook の review で信頼し直す";
+const CODEX_NOTICE: &str = "フックの review で信頼し直す";
 const HARNESS_CARGO: &str = "[package]\nname = \"agents-harness\"\nversion = \"0\"\n";
 const CONFIG: &str = ".config/agent-harness.toml";
 /// Settings with the repository language set to ja (written by `Tree::synced`).
@@ -438,7 +438,7 @@ fn hooks_path_is_shown_but_not_counted() {
     assert_eq!(done.status.code(), Some(0), "{}", stdout(&done));
     assert!(
         stdout(&done).contains(
-            "  git の hook の置き場: この clone の core.hooksPath を .agents/harness/githooks にする\n    \
+            "  git のフックの場所: この clone の core.hooksPath を .agents/harness/githooks にする\n    \
              （clone ごとの設定なので --check の終了コードには数えない。向いているかは点検の C12 が見る）\n"
         ),
         "{}",
@@ -624,12 +624,12 @@ fn retired_files_are_deleted_and_others_kept() {
         "a file that is in the record and not delivered is not listed for removal: {out}"
     );
     assert!(
-        out.contains("  記録に在るが消さないもの（絶対パス・.. ・.git の中）: 1 件\n    ../outside.txt\n"),
+        out.contains("  記録にあるが削除しないもの（絶対パス・.. ・.git の中）: 1 件\n    ../outside.txt\n"),
         "a path containing .. in the record is not listed as one not to be removed: {out}"
     );
     assert!(
         out.contains(&format!(
-            "  届ける置き場に在る、届けていないもの（消さない）: 1 件\n    {mine}\n"
+            "  配布先のディレクトリにある、配布していないもの（削除しない）: 1 件\n    {mine}\n"
         )),
         "a file that is in a delivery directory but not delivered is not listed: {out}"
     );
@@ -673,12 +673,12 @@ fn sync_deleting_worker_prompt(label: &str, tmuxp: Option<&str>) -> String {
 /// (the launch line names the deleted file) and the passing examples (the new place, no file) are in pairs.
 #[test]
 fn next_steps_tell_to_fix_the_launch_file_that_names_a_deleted_file() {
-    let notice = "の起動の行が、sync が消したファイルを指している";
+    let notice = "の起動の行が、sync が削除したファイルを指定している";
     let old = "session_name: x\nwindows:\n  - panes:\n      - shell_command: claude --append-system-prompt \"$(cat .agents/prompts/worker.md)\"\n";
     let out = sync_deleting_worker_prompt("sync-launch-old", Some(old));
     assert!(
         out.contains(&format!(
-            "  3. .config/tmuxp.yaml {notice}: .agents/prompts/worker.md（新しい届け先は .agents/harness/prompts/worker.md）。"
+            "  3. .config/tmuxp.yaml {notice}: .agents/prompts/worker.md（新しい配布先は .agents/harness/prompts/worker.md）。"
         )),
         "a launch line that points to the old location is not reported in `次にすること`: {out}"
     );
@@ -708,7 +708,7 @@ fn emptied_directories_are_pruned() {
     );
     write(&tree.root, RECORD, &record);
     let done = tree.sync(&[]);
-    assert!(stdout(&done).contains("  消した: 2 件\n"), "{}", stdout(&done));
+    assert!(stdout(&done).contains("  削除した: 2 件\n"), "{}", stdout(&done));
     assert!(
         !tree.path(".agents/old").exists(),
         "does not remove the directory that became empty"
@@ -749,9 +749,9 @@ fn record_rewrites_only_the_delivered_block() {
     // A record written for the first time has a comment at its head.
     let fresh = Tree::synced("sync-record-fresh");
     assert!(
-        fresh
-            .read(RECORD)
-            .starts_with("# ハーネスが前に届けた一覧（delivered）と、届けた文書の言語（language）。sync が書く。\n")
+        fresh.read(RECORD).starts_with(
+            "# ハーネスが前に配布した一覧（delivered）と、配布した文書の言語（language）。sync が書く。\n"
+        )
     );
 }
 
@@ -763,7 +763,7 @@ fn unreadable_records_and_settings_stop() {
             "delivered in the record is not an array",
             RECORD,
             "delivered = \"x\"\n",
-            ".agents/harness/harness-pin.toml の delivered が配列でない（消す対象を決められないので止める）\n"
+            ".agents/harness/harness-pin.toml の delivered が配列でない（削除する対象を決められないので終了する）\n"
                 .to_string(),
         ),
         (
@@ -798,8 +798,8 @@ fn unreadable_records_and_settings_stop() {
     let err = text(&done.stderr);
     assert_eq!(done.status.code(), Some(1));
     assert!(
-        err.starts_with(".agents/harness/harness-pin.toml が読めない: ")
-            && err.ends_with("（消す対象を決められないので止める）\n"),
+        err.starts_with(".agents/harness/harness-pin.toml を読めない: ")
+            && err.ends_with("（削除する対象を決められないので終了する）\n"),
         "{err}"
     );
     // Passing example: even if the way of writing outside the block differs, a block in the form that sync writes can
@@ -834,13 +834,11 @@ fn symlinks_are_relinked_and_real_dirs_kept() {
     assert_eq!(done.status.code(), Some(1));
     let out = stdout(&done);
     assert!(
-        out.contains(
-            "  書けないもの（実体が在るか、親に symlink が挟まる。中身は消さない）: 1 件\n    .claude/skills\n"
-        ),
+        out.contains("  書けないもの（実体があるか、親が symlink。中身は削除しない）: 1 件\n    .claude/skills\n"),
         "{out}"
     );
     assert!(
-        out.ends_with("  書けなかったもの 1 件は、上の一覧を見て手で片付ける（sync は中身を消さない）\n"),
+        out.ends_with("  書けなかったもの 1 件は、上の一覧を確認して手動で片付ける（sync は中身を削除しない）\n"),
         "{out}"
     );
 }
@@ -1169,7 +1167,7 @@ fn harness_repo_is_refused() {
         assert_eq!(
             text(&done.stderr),
             format!(
-                "{} はハーネスのリポジトリ（届ける元）なので、sync は何も書かない\n",
+                "{} はハーネスのリポジトリ（配布元）なので、sync は何も書かない\n",
                 tree.root.display()
             )
         );
@@ -1398,7 +1396,7 @@ fn uncommitted_records_are_staged() {
         let out = stdout(&done);
         assert!(
             out.contains(&format!(
-                "\n届けるファイルと配線の差は無かった。{rel} に commit していない変更が在る。\n\n次にすること:\n"
+                "\nハーネスのファイルとフックの設定に差は無かった。{rel} に commit していない変更がある。\n\n次にすること:\n"
             )),
             "{out}"
         );
@@ -1487,7 +1485,7 @@ fn sync_check_stages_nothing_and_lists_the_paths_it_would_stage() {
     assert_eq!(tree.staged(), BTreeSet::from(["notes/staged.txt".to_string()]));
     let out = stdout(&done);
     assert!(
-        out.contains("\n--check なしで打つと、届けた・書き換えた・消したものを、sync が次のパスで git add してステージする（commit はしない）:\n")
+        out.contains("\n--check を付けずに実行すると、配布・書き換え・削除するファイルを、sync が次のパスで git add してステージする（commit はしない）:\n")
             && out.contains("\n  .agents/harness/docs\n\n--check なので何も書いていない。\n"),
         "{out}"
     );
@@ -1588,7 +1586,7 @@ fn unreadable_names_are_listed() {
     let out = stdout(&tree.sync(&["--check"]));
     assert!(
         out.contains(
-            "  届ける置き場に在る、届けていないもの（消さない）: 3 件\n    .agents/harness/docs/bad\u{fffd}.md\n    \
+            "  配布先のディレクトリにある、配布していないもの（削除しない）: 3 件\n    .agents/harness/docs/bad\u{fffd}.md\n    \
              .agents/harness/docs/ok.md\n    .agents/harness/docs/other\u{fffd}.md\n"
         ),
         "unreadable names, both tracked and not yet tracked, in a delivery directory are not listed among the leftovers: {out}"
@@ -1653,7 +1651,7 @@ fn to_refuses_a_prerelease() {
         assert_eq!(done.status.code(), Some(1), "{args:?}: {}", stdout(&done));
         assert_eq!(
             text(&done.stderr),
-            "v1.0.0-rc.1 は prerelease のバージョンで、固定に使えない（mise は install の置き場と conf.d の値を別の名前に結び付け、届けた bootstrap が harness を起動できない）（何も書いていない）\n"
+            "v1.0.0-rc.1 は prerelease のバージョンで、固定に使えない（mise は、インストール先のディレクトリと conf.d の値を別の名前に対応付けるので、配布した bootstrap が harness を起動できない）（何も書いていない）\n"
         );
         assert_eq!(stdout(&done), "", "{args:?}");
     }
@@ -1695,7 +1693,7 @@ fn to_installs_writes_and_hands_over() {
     let done = sync_in(&tree, &mise, &["--to", "v0.0.9"]);
     assert_eq!(done.status.code(), Some(1), "{}", stdout(&done));
     assert!(
-        text(&done.stderr).starts_with("github:Vaduz/agents-harness@v0.0.9 を mise で入れられない: ")
+        text(&done.stderr).starts_with("github:Vaduz/agents-harness@v0.0.9 を mise でインストールできない: ")
             && text(&done.stderr).ends_with("（何も書いていない）\n"),
         "{}",
         text(&done.stderr)
@@ -1712,8 +1710,7 @@ fn to_installs_writes_and_hands_over() {
     assert_eq!(
         stdout(&done),
         format!(
-            "バージョンの固定\n  {CONF_D}: v0.0.1 → v0.0.2\n  github:Vaduz/agents-harness@v0.0.2 を mise で\
-             入れてから、そのバージョンで届けるファイルと配線を合わせる\n\n--check なので何も書いていない。\n"
+            "バージョンの固定\n  {CONF_D}: v0.0.1 → v0.0.2\n  github:Vaduz/agents-harness@v0.0.2 を mise でインストールしてから、そのバージョンでハーネスのファイルとフックの設定を一致させる\n\n--check なので何も書いていない。\n"
         )
     );
     assert!(
@@ -1735,7 +1732,7 @@ fn to_installs_writes_and_hands_over() {
     );
     assert_eq!(
         text(&done.stderr),
-        "固定したバージョン（0.0.2）の sync で、届けるファイルと配線を合わせる\n"
+        "固定したバージョン（0.0.2）の sync で、ハーネスのファイルとフックの設定を一致させる\n"
     );
     // For a version in the same location (the running executable), it aligns on the spot without handing over, and
     // stages conf.d.
@@ -1745,7 +1742,7 @@ fn to_installs_writes_and_hands_over() {
     assert_eq!(mise.calls().len(), 1, "handed over to the same location");
     assert_eq!(tree.staged(), BTreeSet::from([CONF_D.to_string()]), "{}", stdout(&done));
     assert!(
-        !text(&done.stderr).contains("の sync で、届けるファイルと配線を合わせる"),
+        !text(&done.stderr).contains("の sync で、ハーネスのファイルとフックの設定を一致させる"),
         "{}",
         text(&done.stderr)
     );
@@ -1954,11 +1951,8 @@ const HEADS: [(&str, &str, &str, &str); 2] = [
     (
         "ja",
         "en",
-        "# ハーネスが前に届けた一覧（delivered）と、届けた文書の言語（language）。sync が書く。\n\
-         # バージョンの固定は .config/mise/conf.d/agents-harness.toml に在る。\n",
-        "# agents-harness のバージョンの固定。書くのは agents-harness の init と sync --to だけ（guard \
-         が止める）。\n\
-         # 道具の名前は package が固定で持ち、ここからはバージョン（tag）だけを読む。\n",
+        "# ハーネスが前に配布した一覧（delivered）と、配布した文書の言語（language）。sync が書く。\n# バージョンの固定は .config/mise/conf.d/agents-harness.toml にある。\n",
+        "# agents-harness のバージョンの固定。書くのは agents-harness の init と sync --to だけ（guard が止める）。\n# ツールの名前は package が持ち、ここからはバージョン（tag）だけを読む。\n",
     ),
 ];
 
@@ -2000,9 +1994,7 @@ fn heads_follow_the_repository_language() {
 fn other_version_refusal(fixed: &str) -> String {
     let running = common::running();
     format!(
-        "いま起動しているバージョン（{running}）が固定したバージョン（{fixed}）と違うので、何も書かない（違うバージョンの同梱を届けると、固定したバージョンの \
-         sync --check が差を出す）。固定したバージョンで届けるなら harness sync --to {fixed}、いま起動しているバージョンにバージョンアップするなら \
-         harness sync --to {running} を打つ\n"
+        "実行中のバージョン（{running}）が固定したバージョン（{fixed}）と違うので、何も書かない（違うバージョンのファイルを配布すると、固定したバージョンの sync --check で差が出る）。固定したバージョンで配布するなら harness sync --to {fixed}、固定するバージョンを実行中のものに替えるなら harness sync --to {running} を実行する\n"
     )
 }
 
@@ -2087,7 +2079,7 @@ fn plain_sync_passes_from_the_pinned_place() {
     assert_eq!(pinned(&tree), "v0.0.2");
     assert_eq!(
         text(&done.stderr),
-        "固定したバージョン（0.0.2）の sync で、届けるファイルと配線を合わせる\n"
+        "固定したバージョン（0.0.2）の sync で、ハーネスのファイルとフックの設定を一致させる\n"
     );
 }
 
@@ -2341,8 +2333,7 @@ fn handover_returns_the_exit_code_after_our_output() {
     assert_eq!(
         stdout(&done),
         format!(
-            "バージョンの固定\n  {CONF_D}: v0.0.1 → v0.0.4\n  github:Vaduz/agents-harness@v0.0.4 を mise で\
-             入れてから、そのバージョンで届けるファイルと配線を合わせる\n渡し直した先 sync\n"
+            "バージョンの固定\n  {CONF_D}: v0.0.1 → v0.0.4\n  github:Vaduz/agents-harness@v0.0.4 を mise でインストールしてから、そのバージョンでハーネスのファイルとフックの設定を一致させる\n渡し直した先 sync\n"
         )
     );
     assert_eq!(pinned(&tree), "v0.0.4");
@@ -2432,7 +2423,7 @@ fn to_latest_follows_the_newest_release() {
     assert_eq!(done.status.code(), Some(1));
     assert_eq!(
         text(&done.stderr),
-        "最新の Release が分からない（mise ERROR probe: latest is unknown）。何も書いていない（sync --to <tag> で明示する）\n"
+        "最新の Release を確認できない（mise ERROR probe: latest is unknown）。何も書いていない。mise が使えなければ、先に mise を使えるようにする。使えるなら、sync --to <tag> でバージョンを指定する\n"
     );
     assert_eq!(stdout(&done), "");
     assert!(
@@ -2536,13 +2527,13 @@ fn retired_seed_copies_are_deleted_only_when_nobody_edited_them() {
     );
     assert!(
         out.contains(&format!(
-            "  消す（前に届けて、このバージョンでは届けないもの）: 1 件\n    {dependabot}\n"
+            "  削除する（前に配布して、このバージョンでは配布しないもの）: 1 件\n    {dependabot}\n"
         )),
         "an unedited copy is not listed for removal: {out}"
     );
     assert!(
         out.contains(
-            "前の seed の写しで、手を入れてあるか、単位を断ってあるもの（消さない。要らなければ手で消す）: 2 件"
+            "前の seed のコピーで、編集してあるか、単位を断ってあるもの（削除しない。要らなければ手動で削除する）: 2 件"
         ),
         "does not report an edited copy: {out}"
     );

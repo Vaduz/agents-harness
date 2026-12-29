@@ -26,7 +26,7 @@ fn git_hooks_points_only_when_allowed() {
     assert_eq!(done.status.code(), Some(0));
     assert!(
         text(&done.stdout)
-            .starts_with("書かなかった理由: 追跡する hook（.agents/harness/githooks/pre-commit）が無い。"),
+            .starts_with("書かなかった理由: 追跡するフック（.agents/harness/githooks/pre-commit）が無い。"),
         "{}",
         text(&done.stdout)
     );
@@ -44,7 +44,7 @@ fn git_hooks_points_only_when_allowed() {
     assert_eq!(done.status.code(), Some(0));
     assert_eq!(
         text(&done.stdout).trim_end(),
-        "core.hooksPath を .agents/harness/githooks にした（この clone だけ。git の hook はそこから起きる）"
+        "core.hooksPath を .agents/harness/githooks にした（この clone だけ。git のフックはそこから実行される）"
     );
     assert_eq!(hooks_path(&tree), ".agents/harness/githooks");
     let done = tree.run(None, &["git-hooks"]);
@@ -67,7 +67,7 @@ fn git_hooks_leaves_other_hooks_alone() {
     let done = tree.run(None, &["git-hooks"]);
     assert_eq!(done.status.code(), Some(0));
     assert!(
-        text(&done.stdout).contains(".git/hooks にほかの hook（commit-msg）がある。書くとそれらが動かなくなる"),
+        text(&done.stdout).contains(".git/hooks にほかのフック（commit-msg）がある。書くとそれらが実行されなくなる"),
         "{}",
         text(&done.stdout)
     );

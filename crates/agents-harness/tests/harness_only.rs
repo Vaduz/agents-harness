@@ -155,7 +155,7 @@ fn plain_binary_passes_and_broken_ones_fail() {
     }
     // Failing example: an executable that returns 3 immediately.
     let Ran { code, out, left } = ran.next().unwrap();
-    if code != Some(1) || !out.contains("失敗") || !left.is_empty() {
+    if code != Some(1) || !out.contains("harness-only: 失敗") || !left.is_empty() {
         failures.push(format!(
             "an executable that returns 3 immediately does not fail: {code:?} {out}"
         ));

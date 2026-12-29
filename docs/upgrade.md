@@ -162,7 +162,8 @@ seed はリポジトリが管理するファイルです。ハーネスをバー
 - Claude Code のクラウドのセッション（環境変数 `CLAUDE_CODE_REMOTE` が `true`）。
 
 記録が無いリポジトリでの 1 回目は、無い seed をすべて置きます。`harness install` はエージェントが確認なしに実行できるので、この 1 回目は人が行います。
-`harness template apply --check` で確認し、不要な単位を断ってから、`harness template apply` を実行します。
+`harness template apply --check` で確認します。全部を適用するなら `harness template apply` を実行します。
+不要な単位があれば `harness template apply --decline <単位>` を実行します。ほかの単位は、その実行で適用されます。
 `harness init` で seed を適用して作ったリポジトリ（`--no-template` を付けなかったもの）には、記録があります。
 
 ## 廃止された seed のコピー
@@ -173,7 +174,7 @@ seed はリポジトリが管理するファイルです。ハーネスをバー
 - 編集したコピーと、その seed の単位を断ったリポジトリのコピーは、残します。
 - リポジトリが自分で作った同じ名前のファイルも、残します。
 
-残したコピーは、sync の一覧の「前の seed の写しで、手を入れてあるか、単位を断ってあるもの」に出ます。不要なら手動で削除します。
+残したコピーは、sync の一覧の「前の seed のコピーで、編集してあるか、単位を断ってあるもの」に出ます。不要なら手動で削除します。
 
 ## tmux の配置
 

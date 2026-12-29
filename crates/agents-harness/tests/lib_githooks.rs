@@ -54,7 +54,7 @@ fn outside_git_and_without_tracked_hook_skip() {
     let got = judge(&root, &[]);
     assert_eq!(
         got["decide"],
-        json!(["skip", format!("追跡する hook（{HOOKS_DIR}/pre-commit）が無い")])
+        json!(["skip", format!("追跡するフック（{HOOKS_DIR}/pre-commit）が無い")])
     );
     // If it is about to be placed (when sync and init make the plan), go ahead even if it is absent. The sample from
     // git init is not counted.
@@ -103,7 +103,7 @@ fn other_value_provider_and_unreadable_config_skip() {
                     "[git.pre_commit]\nprovider = \"lefthook\"\n",
                 );
             },
-            "[git.pre_commit] provider に lefthook が書かれている（hook はそのツールが設定する）",
+            "[git.pre_commit] provider に lefthook が書かれている（フックはそのツールが設定する）",
         ),
         (
             "the settings cannot be read",
@@ -116,7 +116,7 @@ fn other_value_provider_and_unreadable_config_skip() {
                 write(root, ".git/hooks/commit-msg", "#!/bin/sh\n");
                 write(root, ".git/hooks/pre-commit", "#!/bin/sh\nnpx lint-staged\n");
             },
-            ".git/hooks にほかの hook（commit-msg・pre-commit）がある。書くとそれらが動かなくなる",
+            ".git/hooks にほかのフック（commit-msg・pre-commit）がある。書くとそれらが実行されなくなる",
         ),
         (
             // The bootstrap is matched by the whole path. Even if the end is bin/harness, a hook that launches
@@ -129,7 +129,7 @@ fn other_value_provider_and_unreadable_config_skip() {
                     "#!/bin/sh\nexec tools/bin/harness check\n",
                 );
             },
-            ".git/hooks にほかの hook（pre-commit）がある。書くとそれらが動かなくなる",
+            ".git/hooks にほかのフック（pre-commit）がある。書くとそれらが実行されなくなる",
         ),
     ];
     for (label, setup, reason) in rows {

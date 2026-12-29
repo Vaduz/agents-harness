@@ -19,7 +19,7 @@ pub fn read_record(root: &Path) -> Result<Option<Vec<String>>, String> {
     let stop = |why: String| {
         msg!(
             "sync.record_unreadable",
-            "{pin_file} が読めない: {why}（消す対象を決められないので止める）",
+            "{pin_file} を読めない: {why}（削除する対象を決められないので終了する）",
             pin_file = pin::PATH,
             why = why
         )
@@ -35,7 +35,7 @@ pub fn read_record(root: &Path) -> Result<Option<Vec<String>>, String> {
         Some(toml::Value::Array(items)) => Ok(Some(items.iter().map(errors::toml_str).collect())),
         Some(_) => Err(msg!(
             "sync.record_not_array",
-            "{pin_file} の {delivered} が配列でない（消す対象を決められないので止める）",
+            "{pin_file} の {delivered} が配列でない（削除する対象を決められないので終了する）",
             pin_file = pin::PATH,
             delivered = pin::DELIVERED
         )),

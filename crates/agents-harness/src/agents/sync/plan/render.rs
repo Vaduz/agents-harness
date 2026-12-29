@@ -31,7 +31,7 @@ pub fn render(plan: &Plan, checking: bool, title: &str, stage: &[String]) {
                 "{}",
                 msg!(
                     "sync.check_stage",
-                    "--check なしで打つと、届けた・書き換えた・消したものを、sync が次のパスで git add してステージする（commit はしない）:"
+                    "--check を付けずに実行すると、配布・書き換え・削除するファイルを、sync が次のパスで git add してステージする（commit はしない）:"
                 )
             );
             for rel in stage {
@@ -115,7 +115,7 @@ pub fn create_label() -> String {
 pub fn kept_seeds_label() -> String {
     msg!(
         "sync.section.kept_seeds",
-        "前の seed の写しで、手を入れてあるか、単位を断ってあるもの（消さない。要らなければ手で消す）"
+        "前の seed のコピーで、編集してあるか、単位を断ってあるもの（削除しない。要らなければ手動で削除する）"
     )
 }
 
@@ -125,7 +125,7 @@ fn section_label(section: Section) -> (String, bool) {
         Section::Delete => (
             msg!(
                 "sync.section.delete",
-                "消す（前に届けて、このバージョンでは届けないもの）"
+                "削除する（前に配布して、このバージョンでは配布しないもの）"
             ),
             true,
         ),
@@ -134,27 +134,33 @@ fn section_label(section: Section) -> (String, bool) {
             true,
         ),
         Section::Create => (create_label(), true),
-        Section::Symlink => (msg!("sync.section.symlink", "張る・張り直す symlink"), true),
+        Section::Symlink => (msg!("sync.section.symlink", "作る・作り直す symlink"), true),
         Section::Merge => (
-            msg!("sync.section.merge", "一部のキーだけ混ぜる（ハーネスが持つキー）"),
+            msg!(
+                "sync.section.merge",
+                "一部のキーだけマージする（ハーネスが管理するキー）"
+            ),
             true,
         ),
         Section::Blocked => (
             msg!(
                 "sync.section.blocked",
-                "書けないもの（実体が在るか、親に symlink が挟まる。中身は消さない）"
+                "書けないもの（実体があるか、親が symlink。中身は削除しない）"
             ),
             false,
         ),
         Section::Unsafe => (
             msg!(
                 "sync.section.unsafe",
-                "記録に在るが消さないもの（絶対パス・.. ・.git の中）"
+                "記録にあるが削除しないもの（絶対パス・.. ・.git の中）"
             ),
             false,
         ),
         Section::Stray => (
-            msg!("sync.section.stray", "届ける置き場に在る、届けていないもの（消さない）"),
+            msg!(
+                "sync.section.stray",
+                "配布先のディレクトリにある、配布していないもの（削除しない）"
+            ),
             false,
         ),
         Section::KeptSeeds => (kept_seeds_label(), false),
@@ -186,7 +192,7 @@ fn hooks_path_lines(plan: &Plan, checking: bool) -> Vec<String> {
         githooks::State::Write => {
             let mut lines = vec![msg!(
                 "sync.plan_hooks_path",
-                "  git の hook の置き場: この clone の core.hooksPath を {hooks_dir} にする",
+                "  git のフックの場所: この clone の core.hooksPath を {hooks_dir} にする",
                 hooks_dir = githooks::HOOKS_DIR
             )];
             if checking {
@@ -199,12 +205,12 @@ fn hooks_path_lines(plan: &Plan, checking: bool) -> Vec<String> {
         }
         githooks::State::Set => vec![msg!(
             "sync.plan_hooks_path_set",
-            "  git の hook の置き場: core.hooksPath はもう {hooks_dir} を指している",
+            "  git のフックの場所: core.hooksPath はもう {hooks_dir} を指している",
             hooks_dir = githooks::HOOKS_DIR
         )],
         githooks::State::Skip => vec![msg!(
             "sync.plan_hooks_path_skip",
-            "  git の hook の置き場: 向けない（{reason}）。点検の C12 が手順を出す",
+            "  git のフックの場所: 向けない（{reason}）。点検の C12 が手順を表示する",
             reason = plan.hooks_path_reason
         )],
     }
@@ -215,7 +221,7 @@ fn record_line(plan: &Plan) -> Option<String> {
     plan.record_changed.then(|| {
         msg!(
             "sync.plan_record",
-            "  最後に書く: {pin_file} の {delivered}（前に届けた一覧。{count} 件）",
+            "  最後に書く: {pin_file} の {delivered}（前に配布した一覧。{count} 件）",
             pin_file = pin::PATH,
             delivered = pin::DELIVERED,
             count = plan.record.len()
@@ -228,7 +234,7 @@ fn language_line(plan: &Plan) -> Option<String> {
     plan.language_changed.then(|| {
         msg!(
             "sync.plan_language",
-            "  最後に書く: {pin_file} の {language}（届ける文書の言語。{code}）",
+            "  最後に書く: {pin_file} の {language}（配布する文書の言語。{code}）",
             pin_file = pin::PATH,
             language = pin::LANGUAGE,
             code = plan.language.code()

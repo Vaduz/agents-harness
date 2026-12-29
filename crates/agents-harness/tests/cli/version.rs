@@ -45,18 +45,18 @@ fn version_in_derived_tree() {
     let outside = text(&tree.run(None, &["version"]).stdout);
     let lines: Vec<&str> = outside.lines().collect();
     let want = format!(
-        "入っているバージョン: agents-harness {}（置き場 {}）",
+        "入っているバージョン: agents-harness {}（インストール先 {}）",
         env!("CARGO_PKG_VERSION"),
         placed.parent().unwrap().display()
     );
     assert_eq!(lines[1], want, "{outside}");
     assert!(
-        lines[2].ends_with("置き場の実行ファイルではない（.agents/harness/bin/bootstrap restart --resume で再起動するか、.agents/harness/bin/bootstrap のパスで呼ぶ）"),
+        lines[2].ends_with("固定したバージョンの実行ファイルではない（エージェントのペインなら .agents/harness/bin/bootstrap restart --resume で再起動する。ほかのターミナルでは .agents/harness/bin/bootstrap のパスで実行する）"),
         "{outside}"
     );
     let inside = text(&tree.run(Some(&placed), &["version"]).stdout);
     assert!(
-        !inside.contains("置き場の実行ファイルではない"),
+        !inside.contains("固定したバージョンの実行ファイルではない"),
         "the note is added even when started from the install location: {inside}"
     );
 }

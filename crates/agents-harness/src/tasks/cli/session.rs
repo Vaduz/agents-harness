@@ -117,7 +117,14 @@ pub fn join_body(own: &str, extra: Option<&str>) -> String {
 
 /// The text of a message: what the command writes, and the extra the user gave (`--body-file`, `--stdin`) after a blank line.
 pub fn body_with(own: &str, common: &Common) -> Result<String, String> {
-    Ok(join_body(own, extra_text(common)?.as_deref()))
+    sendable(join_body(own, extra_text(common)?.as_deref()))
+}
+
+/// `body` as it is when it can be sent, or why not (empty, too large, a character that is refused). A command asks before the
+/// send, so that it says that nothing was sent; a failure of `tell` says to look for the message and to run the command again,
+/// which cannot help with a body that is never accepted.
+pub fn sendable(body: String) -> Result<String, String> {
+    check_body(&body, BODY_MAX_BYTES).map(|()| body)
 }
 
 /// The error for a command whose message was sent but whose record could not be written: which stage is done, and how to mend it without sending again (a retyped command would send the message twice).
