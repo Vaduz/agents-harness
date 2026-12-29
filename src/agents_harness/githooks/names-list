@@ -1,7 +1,8 @@
 # shellcheck shell=sh
-# ハーネスの git の hook が読み込む（hook ではないので、git は起動しない）。
-# 公開しない名前の一覧がこのマシンに在るときだけ 0。一覧の無いマシンでは、hook は bootstrap を起動せずに通る。
-# 場所の決め方は crates/agents-harness/src/private_names.rs の list_path と同じ。
+# commit-msg・pre-commit・pre-push が読み込む関数。フックではないので、git は実行しない。
+# このファイルは `harness sync` が上書きするので、編集しない。
+# has_names_list は、公開しない名前の一覧がこのマシンにあれば 0 を返す。無いマシンでは、フックは名前を確認しない。
+# 一覧は、環境変数 AGENTS_HARNESS_PRIVATE_NAMES で指定したファイルか、~/.config/agents-harness/private-names（XDG_CONFIG_HOME があれば、その下）。
 has_names_list() {
   [ -n "${AGENTS_HARNESS_PRIVATE_NAMES:-}" ] && return 0
   case ${XDG_CONFIG_HOME:-} in /*) config=$XDG_CONFIG_HOME ;; *) config=$HOME/.config ;; esac

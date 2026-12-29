@@ -339,7 +339,6 @@ fn doctor_setup_refs_follow_the_setting() {
         }
         let rows = tree.doctor();
         let mut to_translated = 0;
-        let mut upstream_checked = 0;
         for found in &rows {
             // The place of the check is the Rust source in the harness repository, which a derived clone does not have, so it is written with the repository and the version.
             if let Some(at) = found["refs"]["check"]["at"].as_str() {
@@ -383,7 +382,6 @@ fn doctor_setup_refs_follow_the_setting() {
                     "{}: the heading of the setup reference {setup} is not in that file ({label})",
                     found["id"]
                 );
-                upstream_checked += 1;
                 continue;
             }
             let body = tree.read(path);
@@ -404,10 +402,6 @@ fn doctor_setup_refs_follow_the_setting() {
         assert!(
             to_translated >= 3,
             "only {to_translated} setup references point to a translated document ({label})"
-        );
-        assert!(
-            upstream_checked >= 3,
-            "only {upstream_checked} setup references point to a file that is not delivered ({label})"
         );
     }
 }

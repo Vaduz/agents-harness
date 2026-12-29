@@ -1,13 +1,8 @@
 #!/bin/sh
-# ハーネスの commit 前の検査。core.hooksPath がこの置き場を指すと、git が起動する
-# （向け方と条件は agents-harness の crates/agents-harness/src/githooks.rs）。起動するのは入口（bootstrap）だけで、内部の置き場は名指さない。
-# 派生リポジトリならそのリポジトリ自身の検査、ハーネスのリポジトリならハーネスの自己検査になる。
-#
-# 入口はこのファイルの位置からの相対（../bin/bootstrap）で起動する。このリポジトリのルートの src/agents_harness/githooks/ と、
-# 派生リポジトリの .agents/harness/githooks/ は、どちらも入口（src/agents_harness/bin/bootstrap）と同じ並びなので、同じ
-# ファイルがどちらでも入口に届く（→ docs/distribution.md#フックの設定）。
-# 公開しない名前とアドレスは、時間のかかる検査の前に確認する（commit-msg も同じ確認をする。cherry-pick などの
-# pre-commit が起動しない操作は、pre-push が止める）。
+# git の pre-commit のフック。commit の前に、ハーネスのチェックと、このリポジトリのチェック（`harness check hook`）を実行する。
+# このファイルは `harness sync` が上書きするので、編集しない。チェックを追加するときは、`.config/agent-harness.toml` の `[git.pre_commit] steps` に書く。
+# core.hooksPath がこのディレクトリを指している間、`.git/hooks/` のフックは実行されない。
+# 公開しない名前とアドレスは、時間のかかるチェックより先に確認する。
 . "$(dirname "$0")/names-list"
 if has_names_list; then
   "$(dirname "$0")/../bin/bootstrap" publish-check identity || exit 1
