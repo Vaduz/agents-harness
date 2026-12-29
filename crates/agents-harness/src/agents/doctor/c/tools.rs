@@ -70,7 +70,7 @@ fn keys_in_file_order(text: &str, table: &str, keys: Vec<String>) -> Vec<String>
 pub(super) fn undeclared_problem(tools: &str) -> String {
     msg!(
         "doctor.c_tools.undeclared",
-        "表に在る道具が {path} に宣言されていない: {tools}",
+        "表にあるツールが {path} に宣言されていない: {tools}",
         path = HARNESS_TOOLS_REL,
         tools = tools
     )
@@ -86,7 +86,7 @@ pub(super) static TOOL_DECLARED: Decl = Decl {
         msg_in!(
             lang,
             "doctor.c_tools.cond.declared",
-            "表に在る道具 {tool} が {path} に宣言されている",
+            "表にあるツール {tool} が {path} に宣言されている",
             tool = tool,
             path = HARNESS_TOOLS_REL
         )

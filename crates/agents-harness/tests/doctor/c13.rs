@@ -7,7 +7,7 @@ use crate::common::*;
 fn c13_plan_contains_declared_steps() {
     // Passing example: a declared step is in the plan, and each cell lists its conditions as passing: the step is declared, the
     // cell with nothing to check, the plan is built, and one condition for the step. The document lists the same ones.
-    // Failing example: with `steps` empty every cell is missing, for the reason that no step is declared, and there is no condition
+    // Failing example: with `steps` empty every cell is missing, for the reason that no step is written, and there is no condition
     // for a step.
     let rows = templated_rows("doctor-c13", &[], |body| uncomment(&body, "steps = []", STEPS));
     assert_eq!(cells(&rows, "C13"), [PASS, PASS, PASS], "{}", evidence(&rows, "C13"));
@@ -42,7 +42,7 @@ fn c13_plan_contains_declared_steps() {
         condition(&rows, "C13", "steps.declared")
             .unwrap()
             .1
-            .contains("step が 1 つも宣言されていない")
+            .contains("step が 1 つも書かれていない")
     );
 }
 
@@ -55,14 +55,14 @@ fn c13_conditions_are_shown_by_v_in_the_display_language() {
     let root = git_tree(&scratch, &[(CONFIG, body.as_str())]);
     let run = |args: &[&str], lang: &str| text(&run_isolated(&root, args, &[(LANG_ENV, lang.to_string())]).stdout);
     let plain = run(&["doctor", "--local"], "ja");
-    assert!(!plain.contains("が計画の lane に載っている"), "{plain}");
+    assert!(!plain.contains("が実行計画の lane にある"), "{plain}");
     let ja = run(&["doctor", "-v", "--local"], "ja");
-    assert!(ja.contains("✓ step own が計画の lane に載っている"), "{ja}");
+    assert!(ja.contains("✓ step own が実行計画の lane にある"), "{ja}");
     assert!(ja.contains("✓ この観点で確認するものは無い（常に pass）"), "{ja}");
     let en = run(&["doctor", "-v", "--local"], "en");
     assert!(en.contains("✓ step own is in a lane of the plan"), "{en}");
     assert!(en.contains("✓ nothing is checked in this aspect (always pass)"), "{en}");
-    assert!(!en.contains("が計画の lane に載っている"), "{en}");
+    assert!(!en.contains("が実行計画の lane にある"), "{en}");
 }
 
 #[test]

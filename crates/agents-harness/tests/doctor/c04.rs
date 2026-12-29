@@ -20,7 +20,7 @@ fn c04_conditions_of_a_wiring_that_cannot_be_read_are_not_checked_with_the_reaso
     }
     assert_eq!(cells(&rows, "C04-claude"), [PASS, PASS, PASS]);
     let reason = condition(&rows, "C04-codex", "hooks.targets").unwrap().1;
-    assert!(reason.contains("配線の欄が fail"), "{reason}");
+    assert!(reason.contains("「設定」が fail"), "{reason}");
 
     let rows = c0_clone("doctor-c04-no-pretooluse", C0_GUARD, |root| {
         write(root, ".agents/hooks.json", "{}\n");

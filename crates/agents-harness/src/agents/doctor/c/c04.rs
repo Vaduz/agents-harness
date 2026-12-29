@@ -91,7 +91,7 @@ fn no_wiring_reason(lang: Lang, _: &str) -> String {
     msg_in!(
         lang,
         "doctor.c04.cond.no_wiring",
-        "配線の JSON が読めない、または PreToolUse の配線が無いので、確認していない"
+        "フックの設定ファイルが読めないか、PreToolUse のフックが無いので、確認していない"
     )
 }
 
@@ -99,7 +99,7 @@ fn cascade_wiring_reason(lang: Lang, _: &str) -> String {
     msg_in!(
         lang,
         "doctor.c04.cascade_wiring",
-        "配線の欄が fail なので、実体と動作は確認していない"
+        "「設定」が fail なので、「実体」と「動作」は確認していない"
     )
 }
 
@@ -107,7 +107,7 @@ fn cascade_installed_reason(lang: Lang, _: &str) -> String {
     msg_in!(
         lang,
         "doctor.c04.cascade_installed",
-        "実体の欄が fail なので、guard を起動して確認していない"
+        "「実体」が fail なので、guard を実行して確認していない"
     )
 }
 
@@ -161,7 +161,7 @@ macro_rules! wiring {
                 id: "wiring.pretooluse",
                 cell: CellOf::One("configured"),
                 per: Per::One,
-                text: |lang, _| msg_in!(lang, "doctor.c04.cond.block", "PreToolUse にブロックが在る"),
+                text: |lang, _| msg_in!(lang, "doctor.c04.cond.block", "PreToolUse にブロックがある"),
                 exceptions: &[NO_WIRING],
                 reach: Reach::Always,
             };
@@ -173,7 +173,7 @@ macro_rules! wiring {
                     msg_in!(
                         lang,
                         "doctor.c04.cond.matcher",
-                        "対象のブロックの matcher が {tool} を挙げている",
+                        "点検するブロックの matcher が {tool} を含む",
                         tool = tool
                     )
                 },
@@ -185,7 +185,7 @@ macro_rules! wiring {
                 cell: CellOf::One("configured"),
                 per: Per::One,
                 text: |lang, _| {
-                    msg_in!(lang, "doctor.c04.cond.hooks", "対象のブロックに対象の hook が 1 つ以上ある")
+                    msg_in!(lang, "doctor.c04.cond.hooks", "点検するブロックに、点検するフックが 1 つ以上ある")
                 },
                 exceptions: &[NO_WIRING],
                 reach: Reach::Always,
@@ -198,7 +198,7 @@ macro_rules! wiring {
                     msg_in!(
                         lang,
                         "doctor.c04.cond.targets",
-                        "対象の hook の呼び先が全部、bootstrap をパスで呼ぶ既知の形で、実在する"
+                        "点検するフックの command がすべて、bootstrap をパスで呼ぶ決まった形で、呼び出し先がある"
                     )
                 },
                 exceptions: &[CASCADE_WIRING],
@@ -226,7 +226,7 @@ macro_rules! wiring {
                     msg_in!(
                         lang,
                         "doctor.c04.cond.guard",
-                        "対象の最初の hook に、Bash の `git add -A` を渡すと deny になる"
+                        "点検する最初のフックに、Bash の `git add -A` を渡すと deny になる"
                     )
                 },
                 exceptions: &[
@@ -300,7 +300,7 @@ fn unreadable_row(w: &Wiring, evidence: J, error: String, origin: Origin) -> Row
     put_without_wiring(&mut draft, w, true);
     draft
         .row(w.ident, origin)
-        .remediation(msg!("doctor.c04.unreadable", "配線の JSON が読めない"))
+        .remediation(msg!("doctor.c04.unreadable", "{file} が JSON として読めないので、JSON の書式を直す。ファイルが無ければ、ハーネスを入れたリポジトリでは harness sync を実行する", file = w.file))
 }
 
 /// The row when there is no PreToolUse wiring (the cells are fail, not checked, not checked).
@@ -311,7 +311,7 @@ fn no_wiring_row(w: &Wiring, evidence: J, origin: Origin) -> Row {
     put_without_wiring(&mut draft, w, false);
     draft
         .row(w.ident, origin)
-        .remediation(msg!("doctor.c04.no_wiring", "PreToolUse の配線が無い"))
+        .remediation(msg!("doctor.c04.no_wiring", "{file} に PreToolUse のフックが無い。ハーネスを入れたリポジトリでは harness sync を実行する。ハーネスのリポジトリでは、bootstrap の hook guard を呼ぶフックを {file} に書く", file = w.file))
 }
 
 /// Whether a hook definition is the harness's own (its command points to the bootstrap or a previous version's bootstrap).
@@ -425,18 +425,20 @@ fn shown_command(script: &str, args: &[String]) -> String {
 
 /// What to fix: the matcher and call target (when the first or second cell is not pass) and the guard (when it does not deny; `decided` is
 /// its decision).
-fn problems_of(configured: Verdict, installed: Verdict, invocation: Verdict, decided: &str) -> Vec<String> {
+fn problems_of(file: &str, configured: Verdict, installed: Verdict, invocation: Verdict, decided: &str) -> Vec<String> {
     let mut problems = Vec::new();
     if configured != PASS || installed != PASS {
         problems.push(msg!(
             "doctor.c04.fix",
-            "PreToolUse の matcher と呼び出し先を直す（呼び出し先は bootstrap をパスで呼ぶ形）"
+            "{file} の PreToolUse の matcher と command を直す（command は bootstrap をパスで呼ぶ。満たしていない条件は `harness doctor -v` で確認する）",
+            file = file
         ));
     }
     if invocation == FAIL {
         problems.push(msg!(
             "doctor.c04.not_denied",
-            "配線した guard が `git add -A` を deny にしない（判定: {decision}）",
+            "{file} に設定した guard が `git add -A` を deny にしない（判定: {decision}）。PreToolUse の command が bootstrap の hook guard を呼ぶように直す",
+            file = file,
             decision = decided
         ));
     }
@@ -528,7 +530,7 @@ fn check_pretooluse(w: &Wiring) -> Vec<Row> {
     }
     let invocation = draft.conds.verdict("invocation");
     debug_assert_eq!(draft.conds.verdict("configured"), configured);
-    let mut problems = problems_of(configured, target_exists, invocation, &decided);
+    let mut problems = problems_of(w.file, configured, target_exists, invocation, &decided);
     if !env_problems.is_empty() {
         problems.push(env_remediation(&env_problems));
     }
@@ -552,7 +554,7 @@ fn put_targets(conds: &mut Conds, w: &Wiring, inspected: &[HookEntry], ok: bool)
         })
         .collect();
     let reason = if inspected.is_empty() {
-        msg!("doctor.c04.cond.no_hooks", "hook が 1 つも無い")
+        msg!("doctor.c04.cond.no_hooks", "フックが 1 つも無い")
     } else {
         list(&bad)
     };
@@ -598,7 +600,7 @@ pub fn check_c04_claude() -> Vec<Row> {
         if !stale.is_empty() {
             let note = msg!(
                 "doctor.c04.previous_allow",
-                "{file} の permissions.allow に、前のバージョンの bootstrap のパスを名指す規則が {count} 行残っている（evidence の previousPathAllow）。そのパスにハーネスはもう何も届けず、後から置かれたファイルを確認なしに通すので、手で消す",
+                "{file} の permissions.allow に、以前のバージョンの bootstrap のパスを指定した規則が {count} 行残っている（一覧は --json の evidence の previousPathAllow）。そのパスにハーネスはもうファイルを配布しないので、後から置かれたファイルが確認なしで実行される。手動で削除する",
                 file = SETTINGS,
                 count = stale.len()
             );
@@ -669,16 +671,16 @@ mod tests {
 
     #[test]
     fn nothing_needs_fixing_when_wired_installed_and_denied() {
-        assert!(problems_of(PASS, PASS, PASS, "deny").is_empty());
-        assert!(problems_of(PASS, PASS, UNCHECKED, "").is_empty());
+        assert!(problems_of("wiring.json", PASS, PASS, PASS, "deny").is_empty());
+        assert!(problems_of("wiring.json", PASS, PASS, UNCHECKED, "").is_empty());
     }
 
     #[test]
     fn the_wiring_and_the_guard_are_each_a_problem() {
-        assert_eq!(problems_of(FAIL, PASS, UNCHECKED, "").len(), 1);
-        assert_eq!(problems_of(PASS, FAIL, UNCHECKED, "").len(), 1);
-        assert_eq!(problems_of(PASS, PASS, FAIL, "allow").len(), 1);
-        assert_eq!(problems_of(FAIL, FAIL, FAIL, "allow").len(), 2);
+        assert_eq!(problems_of("wiring.json", FAIL, PASS, UNCHECKED, "").len(), 1);
+        assert_eq!(problems_of("wiring.json", PASS, FAIL, UNCHECKED, "").len(), 1);
+        assert_eq!(problems_of("wiring.json", PASS, PASS, FAIL, "allow").len(), 1);
+        assert_eq!(problems_of("wiring.json", FAIL, FAIL, FAIL, "allow").len(), 2);
     }
 
     // A row without a readable wiring fails the first cell and leaves the others unchecked, with the reason for each in

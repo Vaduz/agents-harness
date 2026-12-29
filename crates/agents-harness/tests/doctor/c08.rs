@@ -137,7 +137,7 @@ fn c08_lists_the_conditions_of_its_cells() {
         condition(&rows, "C08", "formatter.started")
             .unwrap()
             .1
-            .contains("doctor は起動しない")
+            .contains("doctor は実行しない")
     );
     assert_listed_conditions("C08", &rows, None);
 
@@ -188,7 +188,7 @@ fn c08_lists_the_conditions_of_its_cells() {
         condition(&rows, "C08", "format.configured")
             .unwrap()
             .1
-            .contains("FORMAT_COMMAND か FORMAT_EXTENSIONS が空")
+            .contains("command か extensions が空")
     );
 }
 
