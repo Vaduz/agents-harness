@@ -333,6 +333,7 @@ build に関する決定を残す。手順の本文は `docs/development.md` と
     （Claude Code 2.1.358、2026-12-26）。
   - 隔離した `HOME` の `~/.claude.json` に、`hasCompletedOnboarding`・`theme`・フォルダの `hasTrustDialogAccepted` の 3 つの欄を書いておくと、
     初回の確認は出ない（Claude Code 2.1.358、2026-12-24）。
+  - Codex の `auth.json` の写しの `refresh_token` に無効な値を入れた形では、Codex が応答し、token の更新は起きなかった。
 - 理由と却下した案: `HOME` を替えると、`~/.claude` と `~/.claude.json` が同時に隔離の中に入り、`harness sessions` と
   watch の読み手（`CLAUDE_CONFIG_DIR` が無ければ `$HOME/.claude` を、`CODEX_HOME` が無ければ `$HOME/.codex` を読む）がコードの変更なしで隔離の中を読む。access token だけを渡す形は、
   更新が起きないので、もとの refresh token を動かさない。代償は、access token の有効期間（測定の時点で約 105 分）を超えると
