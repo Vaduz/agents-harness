@@ -28,7 +28,7 @@ pub fn description() -> String {
 1. 一時ディレクトリに隔離した mise のディレクトリを作り（ネットワークに接続しない）、固定するバージョンのディレクトリに実行ファイルを置く。
 2. 空の git の clone で、その実行ファイルから `init --no-template` を実行する。
 3. init が置いたファイルを commit し、その clone の bootstrap から check hook と doctor を実行する。
-4. 必ず失敗する step を設定に追加した commit が、git の hook で止まることを確認する。
+4. 必ず失敗する step を設定に追加した commit が、git のフックで止まることを確認する。
 
 成功の条件:
 - check hook が 0 で終わり、doctor に defect が無く、どちらも clone を変更しない。

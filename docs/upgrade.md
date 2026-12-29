@@ -211,7 +211,7 @@ tmux の配置 `.agents/harness/tmuxp.yaml` はハーネスが管理するファ
 CLI（`claude`・`codex`）を更新した後に残る古いセッションは、`harness watch` が再起動します
 （→ [docs/dashboard.md / 遅れたセッションの自動の再起動](./dashboard.md#遅れたセッションの自動の再起動)）。
 
-## codex の hook を信頼し直す
+## codex のフックを信頼し直す
 
 sync で `.agents/hooks.json` が変わったときは、次に Codex を起動したときのフックの確認画面で、信頼し直します。
 内容が変わると信頼のハッシュが一致しなくなり、Codex が確認を求めます。

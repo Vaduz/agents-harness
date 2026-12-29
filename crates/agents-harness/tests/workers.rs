@@ -114,8 +114,12 @@ impl Scene {
         common::write_exec(&base.join("bin/claude"), MOCK);
         common::write_exec(&base.join("bin/codex"), MOCK_CODEX);
         let (_, org) = scene::origin_and_clone(&base);
-        write(&org, ".agents/harness/prompts/organizer.md", "organizer の役割文\n");
-        write(&org, ".agents/harness/prompts/worker.md", "worker の役割文\n");
+        write(
+            &org,
+            ".agents/harness/prompts/organizer.md",
+            "organizer の役割プロンプト\n",
+        );
+        write(&org, ".agents/harness/prompts/worker.md", "worker の役割プロンプト\n");
         write(&org, ".config/tmuxp.yaml", layout);
         write(&org, ".config/agent-harness.toml", settings);
         // The Workers' clones come from here, so `.env` is ignored in them (the destination of the copy must be).
@@ -986,7 +990,7 @@ fn add_says_which_trust_screen_a_new_codex_stopped_at_and_that_it_passed_when_th
         ),
         (
             "  Hooks need review\n  2 hooks are new or changed.\n› 1. Review hooks\n  2. Trust all and continue\n",
-            "hook の信頼の画面（Hooks need review）で止まっている",
+            "フックの信頼の画面（Hooks need review）で止まっている",
         ),
         (
             "› wait\n◦ Working (0s • esc to interrupt)\n› Ask Codex to do anything\n",

@@ -118,6 +118,11 @@ if needed. `harness terms` reads only the entries under "Terms", not the words o
 - `字下げ` → インデント
 - `抜け道` → 回避手段
 - `持ち物` → 管理するファイル
+- `役割文` → 役割プロンプト
+  - In English it is a "role prompt".
+- `hook` as a word in a Japanese sentence → フック
+  - Names of commands, keys, file names, event names, and quotations of what another program prints stay in English, such as `harness hook` and `core.hooksPath`.
+  - Where the sentence does not say which hook it is, write 「git のフック」 or 「ホストのフック」.
 
 In a Japanese sentence, write an English word that has a common katakana form in katakana: `list` → リスト, `pane` → ペイン,
 `build` → ビルド, `cache` → キャッシュ, `log` → ログ. The words of git (commit, push, pull, branch, merge, rebase), names of

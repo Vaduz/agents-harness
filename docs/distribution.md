@@ -11,11 +11,11 @@
    [バージョンの固定](#バージョンの固定)）。
 3. 固定したバージョンがマシンに無ければ、mise が Release からダウンロードしてインストールする。同じマシンの clone は、インストールした
    1 つを共有する。
-4. hook と git の hook は bootstrap を起動し、bootstrap が固定したバージョンの実行ファイルを起動する（→ [bootstrap](#bootstrap)）。
+4. ホストのフックと git のフックは bootstrap を起動し、bootstrap が固定したバージョンの実行ファイルを起動する（→ [bootstrap](#bootstrap)）。
    人とエージェントは `harness` を名前で実行する（→ [サブコマンドの実行方法](#サブコマンドの実行方法)）。
 5. `sync` が、そのバージョンに同梱したファイルを clone に書く。派生リポジトリはそれを commit する（→
    [派生リポジトリが持つもの](#派生リポジトリが持つもの)）。
-6. 新しい Release が出ると、セッションの開始時の hook が、push の形ではバージョンアップし、PR の形では知らせる（→
+6. 新しい Release が出ると、セッションの開始時のフックが、push の形ではバージョンアップし、PR の形では知らせる（→
    [バージョンアップ](#バージョンアップ)）。
 
 # 配布の方式
@@ -118,8 +118,8 @@ bootstrap は、固定したバージョンの `harness` を起動する POSIX �
    [衝突のマーカーがある固定ファイル](#衝突のマーカーがある固定ファイル)）。呼び出しが `hook guard` のときは、どちらの場合も
    `mise install` を実行せず、`mise where` だけを行う（→ [起動できないときの guard](#起動できないときの-guard)）。呼び出しが
    `install` で、ディレクトリはあるがその中の `harness` が無いか実行できないときは、`mise install --force` でインストールし直す。
-7. 呼び出しが `hook message-*` で、実行ファイルがその hook を持たなければ、何もせず終了コード 0 で終わる。これらの hook は終了
-   コード 2 でエージェントの次のターンを始めるので、知らない hook の名前に 2 を返すバージョンには渡さない。
+7. 呼び出しが `hook message-*` で、実行ファイルがそのフックを持たなければ、何もせず終了コード 0 で終わる。これらのフックは終了
+   コード 2 でエージェントの次のターンを始めるので、知らないフックの名前に 2 を返すバージョンには渡さない。
 8. 実行ファイルを実行できれば、`AGENTS_HARNESS_PINNED=1` を付けて exec する。この変数があると、起動した `harness` は
    bootstrap へもう一度引き継がない。
 9. 実行できなければ、次の[起動できないとき](#起動できないとき)の扱いをする。
@@ -148,8 +148,8 @@ bootstrap は、固定したバージョンの `harness` を起動する POSIX �
     止める。
   - `AGENT_GUARD_OK=1 ` で始まる Bash のコマンド。人に確認して許可が出たときだけ使う（→
     [hook は止める側と止めない側に分ける / 唯一の抜け道](../src/agents_harness/docs/hooks.md#唯一の抜け道)）。
-- ほかの hook — 理由と、導入のコマンドを単独で実行することを 1 行、標準エラー出力に出して、終了コード 0 で終わる。
-- それ以外（ターミナルのコマンド・git の hook・npm の scripts・CI のステップ） — 同じ 1 行を出して、終了コード 1 で終わる。
+- ほかのフック — 理由と、導入のコマンドを単独で実行することを 1 行、標準エラー出力に出して、終了コード 0 で終わる。
+- それ以外（ターミナルのコマンド・git のフック・npm の scripts・CI のステップ） — 同じ 1 行を出して、終了コード 1 で終わる。
   - git の pre-commit は commit を止める。
   - commit-msg と pre-push は、公開しない名前の一覧があるマシンでだけ bootstrap を起動する。一覧の無いマシンでは、push は
     止まらない。
@@ -161,7 +161,7 @@ guard を止める側にする理由は、固定したバージョンを消す�
 ハーネスのリポジトリでは、ビルドに失敗したときのふるまいが加わる。
 
 - CLI は、古い実行ファイルが残っていても、直し方を出して終了コード 1 で終わる。
-- hook は、古い実行ファイルがあればそれで続け、無ければ上の扱いになる。
+- フックは、古い実行ファイルがあればそれで続け、無ければ上の扱いになる。
 
 ## mise の導入
 
@@ -172,14 +172,14 @@ bootstrap が mise をインストールするのは、次の 3 つがそろう�
 - `curl` がある。
 
 インストールは公式のインストーラ（`curl -fsSL https://mise.run | MISE_INSTALL_HELP=0 sh`）で行う。インストール先は
-`${MISE_INSTALL_PATH:-~/.local/bin/mise}` である。インストーラの出力は標準エラー出力に流し（hook の標準出力は JSON を返すのに使う）、
+`${MISE_INSTALL_PATH:-~/.local/bin/mise}` である。インストーラの出力は標準エラー出力に流し（フックの標準出力は JSON を返すのに使う）、
 インストールしたことを 1 行出す。`curl` が無いかインストールに失敗すれば、[起動できないとき](#起動できないとき)の扱いになる。
 Codex の sandbox にはネットワークが無いので、そこでも同じになる。
 
-guard とほかの短い hook は mise をインストールしない。固定したバージョンの `mise install` は、mise があれば `hook guard` を除く
+guard とほかの短いフックは mise をインストールしない。固定したバージョンの `mise install` は、mise があれば `hook guard` を除く
 どの呼び出しでも行う。通常は、セッションの開始時の `session-start-tools` が先にインストールする。
 
-クラウドのセッションの hook（`session-start-remote`）は mise をインストールせず、`[node] install` のコマンドを実行する。クラウドの
+クラウドのセッションのフック（`session-start-remote`）は mise をインストールせず、`[node] install` のコマンドを実行する。クラウドの
 セッションで bootstrap が mise と固定したバージョンをインストールできるかは、確認していない。
 
 ## バージョンを明示して取得する
@@ -251,11 +251,11 @@ bootstrap の文面（起動できないときの知らせ・guard の deny・mi
 - `harness install` は、固定したバージョンをインストールし、`core.hooksPath` を向け、seed を適用する（→ `install -h`・
   [seed](#seed)）。bootstrap も `install` を `harness` に渡す（→
   [docs/decisions/sync.md / bootstrap の install も harness へ渡す](./decisions/sync.md#bootstrap-の-install-も-harness-へ渡す)）。
-- 派生リポジトリのセッションの開始時の hook は、起動している実行ファイルが固定したバージョンのものでなければ、再起動を促す 1 行を出す。
+- 派生リポジトリのセッションの開始時のフックは、起動している実行ファイルが固定したバージョンのものでなければ、再起動を促す 1 行を出す。
 
 # サブコマンドの実行方法
 
-人とエージェントは `harness <サブコマンド>` を実行する。役割文・README・案内の文面・doctor と sync が示す直し方も、この形で書く。
+人とエージェントは `harness <サブコマンド>` を実行する。役割プロンプト・README・案内の文面・doctor と sync が示す直し方も、この形で書く。
 mise の shims か `mise activate` の PATH があれば、clone の中では固定したバージョンが起動する。
 
 ## 古い実行ファイルからの引き継ぎ
@@ -273,8 +273,8 @@ mise の shims か `mise activate` の PATH があれば、clone の中では固
 
 ## bootstrap をパスで呼ぶもの
 
-hook・git の hook・package.fragment.json の npm の scripts・CI のステップは、bootstrap をパスで呼ぶ。起動する側の PATH に mise の
-shims があるとは限らないためである。hook が実行するコマンドは[フックの設定](#フックの設定)にある。
+ホストのフック・git のフック・package.fragment.json の npm の scripts・CI のステップは、bootstrap をパスで呼ぶ。起動する側の PATH に mise の
+shims があるとは限らないためである。フックが実行するコマンドは[フックの設定](#フックの設定)にある。
 
 確認なしに実行できるコマンドの規則は[.claude/settings.json でマージするキー](#claudesettingsjson-でマージするキー)の
 [permissions.allow に入れる規則](#permissionsallow-に入れる規則)にある。
@@ -306,7 +306,7 @@ shims があるとは限らないためである。hook が実行するコマン
   派生リポジトリでは doctor の T10、このリポジトリでは harness-only が実行する。
 - CI の workflow（`.github/workflows/harness-checks.yml`）は、設定の `[github] workflows` が false の clone には配布せず、配布済み
   なら次の `sync` が消す。
-- 役割文は、tmux の配置（`.agents/harness/tmuxp.yaml`）がパスで読み、`harness start` が古い clone の判定にも使うので配布する（→
+- 役割プロンプトは、tmux の配置（`.agents/harness/tmuxp.yaml`）がパスで読み、`harness start` が古い clone の判定にも使うので配布する（→
   [複数エージェントで回す / 起動の形](../src/agents_harness/docs/multi-agent.md#起動の形)・
   [docs/decisions/delivery.md / 役割文はハーネスの置き場の下に届ける](./decisions/delivery.md#役割文はハーネスの置き場の下に届ける)）。
 - .agents/harness/package.fragment.json は、派生リポジトリが自分の package.json にコピーする元である。
@@ -356,7 +356,7 @@ shims があるとは限らないためである。hook が実行するコマン
 
 方法は値の形で決まる（`crates/agents-harness/src/agents/sync/merge.rs` の `merge_key()`）。
 
-- hooks は項目単位でマージし、ハーネスの項目だけを入れ替える。ハーネスの項目は、command が bootstrap を指すものである。前の
+- `hooks` は項目単位でマージし、ハーネスの項目だけを入れ替える。ハーネスの項目は、command が bootstrap を指すものである。前の
   バージョンの bootstrap のパス（`.agents/harness/bin/harness`）を指す項目も、今のパスの項目に入れ替える。
 - env は 1 階層だけマージし、同じキーはハーネスの値にする。
 - permissions.allow と permissions.deny は和集合にする。派生リポジトリの項目はその順で残し、無いハーネスの項目を後ろに足す。
@@ -414,7 +414,7 @@ shims があるとは限らないためである。hook が実行するコマン
 
 ## 配布する文書を書くときの規則
 
-- リンクは `docs/` の中だけにする。skill・hook の README・ツールの README は名前で指す。`docs/` の外への相対パスは、この
+- リンクは `docs/` の中だけにする。skill・フックの README・ツールの README は名前で指す。`docs/` の外への相対パスは、この
   リポジトリと派生リポジトリで一致しないためである。
 - サブコマンドは `harness <サブコマンド>` の形で書き、bootstrap のパスはコードブロックの例の中だけに書く。パスは 2 つの
   リポジトリで違い、インラインコードのパスは文書のチェックが実在を確認する。
@@ -424,7 +424,7 @@ shims があるとは限らないためである。hook が実行するコマン
 
 ## パスとリンクの書き換え
 
-配布する `.md`（文書・役割文・skill）の中の `src/agents_harness/…` のパスとリンクは、`sync` が派生リポジトリの clone で開ける形に
+配布する `.md`（文書・役割プロンプト・skill）の中の `src/agents_harness/…` のパスとリンクは、`sync` が派生リポジトリの clone で開ける形に
 書き換える。規則は `crates/agents-harness/src/delivery/rewrite/references.rs` の `rewrite()` にある（→
 [docs/decisions/delivery.md / 届ける .md の package 内のパスは届け先のパスに書き換える](./decisions/delivery.md#届ける-md-の-package-内のパスは届け先のパスに書き換える)）。
 
@@ -444,19 +444,19 @@ doctor が、インストールしたバージョンと同じ中身かを確認�
 
 # フックの設定
 
-Claude の `.claude/settings.json`、Codex の `.agents/hooks.json`、git の hook（`.agents/harness/githooks/`）は、どれも bootstrap を
+Claude の `.claude/settings.json`、Codex の `.agents/hooks.json`、git のフック（`.agents/harness/githooks/`）は、どれも bootstrap を
 パスで呼び、`harness` を名前では呼ばない（理由は
 [bootstrap をパスで呼ぶもの](#bootstrap-をパスで呼ぶもの)）。
 
-## hook が実行するコマンド
+## フックが実行するコマンド
 
 - Claude — `"$CLAUDE_PROJECT_DIR/.agents/harness/bin/bootstrap" hook guard` など。
 - Codex — `"$(git rev-parse --show-toplevel)/.agents/harness/bin/bootstrap" hook guard agent=codex` など。
-- git の hook（pre-commit・commit-msg・pre-push） — 自分の位置からの相対パス（`../bin/bootstrap`）で呼ぶ。このリポジトリの
+- git のフック（pre-commit・commit-msg・pre-push） — 自分の位置からの相対パス（`../bin/bootstrap`）で呼ぶ。このリポジトリの
   `src/agents_harness/` と派生リポジトリの `.agents/harness/` は、`bin/` と `githooks/` が同じ並びなので、同じファイルがどちらでも
   動く。
 
-hook の本体はすべて実行ファイルの中にある。クラウドのセッションの初期化も `hook session-start-remote` で起動する。設定の JSON が
+フックの本体はすべて実行ファイルの中にある。クラウドのセッションの初期化も `hook session-start-remote` で起動する。設定の JSON が
 読めない状態は、commit 前のチェックが止める（→
 [検査の考え方 / commit 前の検査は言語を知らない](../src/agents_harness/docs/checks.md#commit-前の検査は言語を知らない)・
 [docs/decisions/checks.md / 配線の JSON が読めない状態は commit 前に止める](./decisions/checks.md#配線の-json-が読めない状態は-commit-前に止める)）。
@@ -466,10 +466,10 @@ hook の本体はすべて実行ファイルの中にある。クラウドのセ
 `harness` を起動できないとき、guard は止める側になり、導入のコマンドと `AGENT_GUARD_OK=1` で始まるコマンドだけを通す（→
 [起動できないとき](#起動できないとき)）。
 
-guard は固定したバージョンをインストールしない。guard の timeout は 10 秒で、timeout で打ち切られた hook はツールの呼び出しを
+guard は固定したバージョンをインストールしない。guard の timeout は 10 秒で、timeout で打ち切られたフックはツールの呼び出しを
 止めない（Claude Code 2.1.358 と Codex 0.180.0 で確認）。インストールはダウンロードを待つので、10 秒を超えることがある（応答の
 無いネットワークでは 1 回の `mise install` が約 170 秒で失敗した。mise 2026.10.17 で確認）。インストールは `session-start-tools`・
-ほかの hook・CLI・`install` が行う。セッションの途中で固定が変わったときは、次のツールの呼び出しが deny になり、理由に出る
+ほかのフック・CLI・`install` が行う。セッションの途中で固定が変わったときは、次のツールの呼び出しが deny になり、理由に出る
 コマンドを単独で実行すると直る（→
 [docs/decisions/hooks.md / guard を起動できないときは bootstrap が deny を返し、導入のコマンドだけを通す](./decisions/hooks.md#guard-を起動できないときは-bootstrap-が-deny-を返し導入のコマンドだけを通す)）。
 guard がバージョンを付けて呼ぶ `mise where` は、ネットワークに問い合わせない（→
@@ -478,28 +478,28 @@ guard がバージョンを付けて呼ぶ `mise where` は、ネットワーク
 
 ## core.hooksPath を向ける
 
-git の hook は、clone の `core.hooksPath` がハーネスの hook のディレクトリを指すと実行される。判定は
+git のフックは、clone の `core.hooksPath` がハーネスの git のフックのディレクトリを指すと実行される。判定は
 `crates/agents-harness/src/githooks.rs` にある。
 
-- 向けるのは、次のすべてが当てはまるときだけである。`core.hooksPath` を書くと、`.git/hooks/` の hook がすべて実行されなくなる
+- 向けるのは、次のすべてが当てはまるときだけである。`core.hooksPath` を書くと、`.git/hooks/` のフックがすべて実行されなくなる
   （git 2.43.0 で確認）。
   - `core.hooksPath` が未設定である（ハーネスが以前に書いた値は書き直す）。
   - 設定の `[git.pre_commit] provider` が空である（設定が読めなければ向けない）。
-  - `.git/hooks/` に、`*.sample` とハーネス自身の pre-commit のほかの hook が無い。
-- ハーネス自身の pre-commit かは、bootstrap のパス全体を呼んでいるかで判定する。末尾の名前だけで判定すると、ユーザ自身の hook に
-  一致して、その hook を動かなくしうる。
+  - `.git/hooks/` に、`*.sample` とハーネス自身の pre-commit のほかのフックが無い。
+- ハーネス自身の pre-commit かは、bootstrap のパス全体を呼んでいるかで判定する。末尾の名前だけで判定すると、ユーザ自身の git のフックに
+  一致して、そのフックを動かなくしうる。
 - 新しい clone では、`session-start-tools` が最初（自動のバージョンアップの前）に向ける。`session-start` は向けない（timeout が短く、
   導入を待てない。→
   [docs/decisions/hooks.md / core.hooksPath は導入後の session-start-tools が書く](./decisions/hooks.md#corehookspath-は導入後の-session-start-tools-が書く)）。
 - セッションの途中でインストールできた clone では、`install` が向ける。`sync`・`init`・`git-hooks` も同じ判定で向ける。
 - 向いていない理由と手順は、doctor の C12 が出す。
 
-## Codex の hook
+## Codex のフック
 
-- `.agents/hooks.json` の内容が変わると、Codex は hook の信頼の hash が合わず、次の起動で review を求める。信頼し直すまで guard は
+- `.agents/hooks.json` の内容が変わると、Codex はフックの信頼の hash が合わず、次の起動で review を求める。信頼し直すまで guard は
   動かない。`sync` は、内容を書き換えたときに「次にすること」で知らせる（→
-  [docs/upgrade.md / codex の hook を信頼し直す](./upgrade.md#codex-の-hook-を信頼し直す)）。
-- Codex の sandbox の中ではインストールできないので、Claude のセッションの開始時の hook か人がインストールする。
+  [docs/upgrade.md / codex のフックを信頼し直す](./upgrade.md#codex-のフックを信頼し直す)）。
+- Codex の sandbox の中ではインストールできないので、Claude のセッションの開始時のフックか人がインストールする。
 
 ## commit 前のチェックの選び方
 
@@ -616,7 +616,7 @@ doctor の T13 は、固定と最新の Release の差を含めて固定を確�
 - 固定を上げるのは push の形（`[tasks] flow = "push"`）だけである。PR の形（既定）では知らせるだけにし、Organizer が branch で
   バージョンアップして PR で merge する（→
   [docs/decisions/sync.md / PR の形ではセッションの開始時に自動ではバージョンアップせず、Organizer が PR で取り込む](./decisions/sync.md#pr-の形ではセッションの開始時に自動ではバージョンアップせずorganizer-が-pr-で取り込む)）。
-- Codex の設定には SessionStart の hook が無いので、Codex のセッションでは行わない。
+- Codex の設定には SessionStart のフックが無いので、Codex のセッションでは行わない。
 - ハーネスのリポジトリ、固定ファイル（`.agents/harness/harness-pin.toml`）の無い clone、`conf.d` に固定の無い clone では、何も
   しない。
 - `[harness] auto_update`（既定 true。定義は `crates/agents-harness/src/config/defaults.rs`）が false なら、固定を上げずに知らせる。
@@ -656,7 +656,7 @@ doctor の T13 は、固定と最新の Release の差を含めて固定を確�
 
 ### commit できなかったとき
 
-commit は clone の git の hook（commit 前のチェック）を通す。
+commit は clone の git のフック（commit 前のチェック）を通す。
 
 - 失敗すれば、バージョンアップをステージごと戻し、理由を知らせる。戻せなければ、ステージしたまま残して知らせる（→
   [docs/decisions/sync.md / 自動のバージョンアップが commit できなかったときは、変更をステージごと戻し、同じバージョンは次のセッションで試さない](./decisions/sync.md#自動のバージョンアップが-commit-できなかったときは変更をステージごと戻し同じバージョンは次のセッションで試さない)）。
@@ -680,7 +680,7 @@ commit は clone の git の hook（commit 前のチェック）を通す。
 ### 知らせ
 
 - 固定を上げたときは、新旧のバージョンと commit を示し、`.agents/harness/bin/bootstrap restart --resume` で再起動することを知らせる。
-  この hook は前のバージョンの `harness` で動いているので、新しいバージョンで動くには再起動が要る。Organizer は全 Worker の
+  このフックは前のバージョンの `harness` で動いているので、新しいバージョンで動くには再起動が要る。Organizer は全 Worker の
   再起動を確認する（→ [複数エージェントで回す / 判断の落とし穴](../src/agents_harness/docs/multi-agent.md#判断の落とし穴)）。
 - 上げないときは、新しい Release があることと、上げない理由と、すること（`harness sync --to <最新>`・pull・PR）を知らせる。
   `auto_update` が false でも知らせる。

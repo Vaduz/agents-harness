@@ -122,7 +122,7 @@ pub(super) fn run_check(setup: &Setup, passthrough: &[String]) -> i32 {
     print_paths(
         msg!(
             "start.plan_without_role",
-            "役割文を持たない clone: {count} 件（まだ無い clone は origin の内容で決まるので、ここでは確認しない）",
+            "役割プロンプトを持たない clone: {count} 件（まだ無い clone は origin の内容で決まるので、ここでは確認しない）",
             count = without_role.len()
         ),
         &without_role,
@@ -176,7 +176,7 @@ pub(super) fn run_check(setup: &Setup, passthrough: &[String]) -> i32 {
     if !without_role.is_empty() {
         tail.push_str(&msg!(
             "start.checked_without_role",
-            "役割文を持たない clone があるので、--check を外して実行すると tmux を起動せずに終了する。"
+            "役割プロンプトを持たない clone があるので、--check を外して実行すると tmux を起動せずに終了する。"
         ));
     }
     if lacking_wiring {

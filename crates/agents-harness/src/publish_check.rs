@@ -18,7 +18,7 @@ use findings::Findings;
 pub fn description() -> String {
     msg!(
         "publish_check.help",
-        "publish-check — 公開しない名前とアドレスが commit と push に入るのを止める。git の hook が起動する
+        "publish-check — 公開しない名前とアドレスが commit と push に入るのを止める。git のフックが起動する
 
     harness publish-check identity            これから作る commit の作者とコミッター
     harness publish-check message <ファイル>  commit のメッセージと、作者とコミッター

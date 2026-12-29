@@ -545,7 +545,7 @@ pub const COMMANDS: &[Command] = &[
         text: || {
             msg!(
                 "cli.command.command_forms",
-                "役割文と skill に書いたコマンドの形が、ヘルプの出力にあるかを確認する"
+                "役割プロンプトと skill に書いたコマンドの形が、ヘルプの出力にあるかを確認する"
             )
         },
     },

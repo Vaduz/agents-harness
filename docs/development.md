@@ -27,7 +27,7 @@ src/agents_harness/bin/bootstrap <サブコマンド>
 - サブコマンドの一覧は `--help`、各サブコマンドの説明は `<サブコマンド> --help` で表示する。
 - 名前だけの `harness` は使わない。このリポジトリには mise のバージョンの固定が無いので、ユーザがグローバルに入れたバージョンが起動する。入れていなければ
   見つからない。
-- 役割文と配布する文書は、派生リポジトリの形（`harness`）で書く。このリポジトリでの読み替えは
+- 役割プロンプトと配布する文書は、派生リポジトリの形（`harness`）で書く。このリポジトリでの読み替えは
   [複数エージェントで回す / 起動の形](../src/agents_harness/docs/multi-agent.md#起動の形)にある。
 - 決定は
   [docs/decisions/architecture.md / ハーネスのリポジトリでは bootstrap の開発用の分岐を打つ（mise の env で PATH に足す案は採らない）](./decisions/architecture.md#ハーネスのリポジトリでは-bootstrap-の開発用の分岐を打つmise-の-env-で-path-に足す案は採らない)。
@@ -63,7 +63,7 @@ src/agents_harness/bin/bootstrap <サブコマンド>
 
 1. ツールを入れる。
 2. ハーネスをビルドする。
-3. git の hook を向ける。
+3. git のフックを向ける。
 4. TypeScript の単体テストの依存を入れる。
 
 ```bash
@@ -93,7 +93,7 @@ cd tests && bun install
 
 # 開発用のビルドと bootstrap
 
-このリポジトリでは、bootstrap が `target/debug/harness` を起動する。git の hook とフックの設定は、派生リポジトリと同じファイルを使う。違うのは
+このリポジトリでは、bootstrap が `target/debug/harness` を起動する。git のフックとホストのフックの設定は、派生リポジトリと同じファイルを使う。違うのは
 パスだけ。決定は
 [docs/decisions/devtools.md / 開発用の分岐は build 済みの target/debug/harness を起動する](./decisions/devtools.md#開発用の分岐は-build-済みの-targetdebugharness-を起動する)。
 
@@ -129,9 +129,9 @@ mise が無いか、cargo build が失敗すると、bootstrap は直し方を�
   - 先頭に `AGENT_GUARD_OK=1` を付けたコマンド。
 - ほかのフックは、1 行の知らせを出して、終了コード 0 で終わる。
 
-## git の hook
+## git のフック
 
-`git-hooks` は、git で追跡する `src/agents_harness/githooks/` を `core.hooksPath` に設定する。このリポジトリの git の hook は、ハーネス自身の
+`git-hooks` は、git で追跡する `src/agents_harness/githooks/` を `core.hooksPath` に設定する。このリポジトリの git のフックは、ハーネス自身の
 チェック（`check --harness`）を実行する。
 
 - `src/agents_harness/bin/bootstrap install` は、ビルドしてから、`git-hooks` と同じ条件で `core.hooksPath` を設定する（→
@@ -170,7 +170,7 @@ cargo も bootstrap も、ビルドし直すかをファイルの時刻だけで
 src/agents_harness/bin/bootstrap check --harness
 ```
 
-commit 前の git の hook も、このコマンドを実行する。`rust`・`docs`・`doctor`・`lint` の 4 つの lane を実行する。
+commit 前の git のフックも、このコマンドを実行する。`rust`・`docs`・`doctor`・`lint` の 4 つの lane を実行する。
 
 - 変更が文書（`.md` と `.txt`）だけの commit では、`docs` の lane だけを実行し、`rust`・`doctor`・`lint` の lane は実行しない。
 
@@ -257,7 +257,7 @@ mise が無いマシンでは、`rust` の lane は実行していないこと�
 
 - root で動くマシン（クラウドのコンテナなど）では、書けないファイルとディレクトリを作るテストが失敗する。root はファイルの権限に関わらず
   書けるためである。そのマシンでは、権限を無視する capability を外したシェルの中で実行する。
-- `git commit` も hook が同じチェックを実行するので、同じ形で実行する。
+- `git commit` も git のフックが同じチェックを実行するので、同じ形で実行する。
 
 ```bash
 capsh --drop=cap_dac_override,cap_dac_read_search -- -c 'src/agents_harness/bin/bootstrap check --harness'
@@ -414,7 +414,7 @@ mise exec -- cargo test --quiet --test ci_action_pins --test doctor
 - 一覧は clone の外に置き、持ち主が追加と削除をする。リポジトリに置くと、公開したくない名前そのものを公開することになる。
 - 追跡するファイルとの比較の方法は `src/agents_harness/bin/bootstrap private-names -h` にある（→
   [公開しない名前の一覧はリポジトリの外に置いて照らす](./decisions/checks.md#公開しない名前の一覧はリポジトリの外に置いて照らす)）。
-- 設定が `[guard] private_names = true` のリポジトリでは、GitHub へ送る文を確認する guard と、commit と push を確認する git の hook も、同じ一覧を使う
+- 設定が `[guard] private_names = true` のリポジトリでは、GitHub へ送る文を確認する guard と、commit と push を確認する git のフックも、同じ一覧を使う
   （→ [公開しない名前を含む gh の書き込みは実行の前に止める](./decisions/guard.md#公開しない名前を含む-gh-の書き込みは実行の前に止める)・
   [公開しない名前とアドレスは commit の時と push の前に git の hook が止める](./decisions/checks.md#公開しない名前とアドレスは-commit-の時と-push-の前に-git-の-hook-が止める)）。
 
@@ -476,7 +476,7 @@ Issue に書いた決定は、リポジトリを公開すると読めなくな�
 - コードのコメント（Rust・TypeScript・shell・設定のコメント）: リポジトリのルートからの相対で `→ docs/decisions/<意味空間>.md#<見出し>` と書く。
   参照先があることは、点検の C21 が確認する。
 - `docs/` の文書: 決定の記録へのリンクにする。
-- 配布する文書（`src/agents_harness/docs/`）・訳（`src/agents_harness/locales/`）・seed・役割文・bootstrap: 記録は派生リポジトリへ配布しないので、
+- 配布する文書（`src/agents_harness/docs/`）・訳（`src/agents_harness/locales/`）・seed・役割プロンプト・bootstrap: 記録は派生リポジトリへ配布しないので、
   リンクにしない。決定の内容を文で説明する。
   - 記録を参照するときは `agents-harness の決定の記録 <意味空間>「<見出し>」` と書く。チェックはこの参照を追わないので、読み手が次に開く先に限る。
 - 他のリポジトリ（sample-repo など）の Issue: 番号を書かず、内容を 1 文で書く。番号が agents-harness の番号と重なるので、番号だけでは

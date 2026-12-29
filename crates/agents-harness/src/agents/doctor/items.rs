@@ -237,7 +237,7 @@ pub const ITEMS: &[Item] = &[
     ),
     (
         "C02",
-        |lang| msg_in!(lang, "doctor.item.c02", "hook と skill の実体共有"),
+        |lang| msg_in!(lang, "doctor.item.c02", "フックと skill の実体共有"),
         "src/agents_harness/docs/layout.md#ホストごとの入口",
     ),
     (
