@@ -598,29 +598,29 @@ en_hash = "fedd2c3de86b"
 file = "src/agents_harness/docs/languages.md"
 ja = "言語ガードとツール"
 en = "language-guard-and-tools"
-ja_hash = "f4a7ac4b685f"
-en_hash = "901b143c6ac4"
+ja_hash = "04db20ac2eba"
+en_hash = "7deb5b092198"
 
 [[section]]
 file = "src/agents_harness/docs/languages.md"
 ja = "言語の有無の判定"
 en = "how-a-language-is-detected"
-ja_hash = "232bc35a8134"
-en_hash = "6afc5b6a86c5"
+ja_hash = "ec530092ffef"
+en_hash = "ccf8da1f114f"
 
 [[section]]
 file = "src/agents_harness/docs/languages.md"
 ja = "言語が無いとき"
 en = "when-the-language-is-absent"
-ja_hash = "8e294169108a"
-en_hash = "d75fb98c3321"
+ja_hash = "8aa5bc6de6e8"
+en_hash = "4b3e9dfcfe7c"
 
 [[section]]
 file = "src/agents_harness/docs/languages.md"
 ja = "node-のチェックにコマンドを登録する"
 en = "registering-a-command-for-a-node-check"
-ja_hash = "d3a7c84e2db8"
-en_hash = "b4edcff93b1d"
+ja_hash = "40f195442997"
+en_hash = "09670576c6e6"
 
 [[section]]
 file = "src/agents_harness/docs/languages.md"

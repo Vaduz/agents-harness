@@ -2,64 +2,72 @@
 
 The core of the harness (the hooks, the guard, doctor, and the skills) does not depend on languages. It runs as a
 single executable (`harness`) and assumes neither Node, bun, nor Python, because there is no guarantee that
-toolchains are resolved on the PATH of the hooks. The only thing a derived repository is assumed to have is mise,
-which the bootstrap uses to start the pinned version of agents-harness ("bootstrap" in
-docs/distribution.md of agents-harness).
+toolchains are resolved on the PATH of the hooks.
+The only thing a derived repository is assumed to have is mise. The bootstrap uses mise to start the pinned version of
+agents-harness ("bootstrap" in docs/distribution.md of agents-harness).
 
-On the other hand, language-dependent tools (the Node / TypeScript checkers) are also bundled. If they were placed
-as they are, doctor would be full of failures in a repository without that language, and the real `fail`s would be
-buried.
-
-So the language guard decides whether a tool may run.
+The harness also bundles language-dependent tools (the Node / TypeScript checkers). The language guard decides
+whether they may run. Without that decision, doctor would fail in a repository without that language, and the real
+`fail`s would be buried.
 
 # How a language is detected
 
-doctor and the hooks use the same decision, so they never disagree.
-doctor shows the reason of the decision as it is in the evidence (to show people why something is not a target).
+doctor and the hooks use the same decision. doctor prints the reason of the decision as it is in the evidence, so that
+people can read why something is not a target.
 
-- `[node] enabled = "auto"` (the default): decided by whether `package.json` exists at the root.
-- `true` / `false`: fixed.
-- `[node] runner = "auto"`: decides `bun` / `pnpm` / `yarn` / `npm` from the kind of lockfile.
+- `[node] enabled = "auto"` (the default) decides by whether `package.json` exists at the root.
+- When `[node] enabled` is `true` or `false`, that value is fixed.
+- `[node] runner = "auto"` decides `bun` / `pnpm` / `yarn` / `npm` from the kind of lockfile.
 
 # When the language is absent
 
-- Hooks and scripts neither deny nor fail when the language is absent. They pass silently.
-- doctor returns items excluded by the language guard as `skipped`, and items disabled in the settings as
-  `disabled`. They are states separate from `missing` (not implemented; works once filled in). If they were mixed,
-  "things that work once the settings are filled in" and "things unrelated to this repository" could not be read
-  apart. `skipped` is not shown in the default display, and is shown with its reason only with `-v` (it is always
-  in `--json`). The meanings of the states are in
+- When the language is absent, hooks and scripts neither deny nor fail. They pass without printing anything.
+- doctor returns an item that the language guard excluded as `skipped`.
+- doctor returns an item that the settings disabled as `disabled`.
+- `skipped` and `disabled` are states separate from `missing` (not implemented; works once the settings are filled in).
+  If they were the same state, "items that work once the settings are filled in" and "items unrelated to this
+  repository" could not be told apart. The meanings of the states are in
   [The approach to checks / The values of the cells and the states of the items](./checks.md#the-values-of-the-cells-and-the-states-of-the-items).
-- Item numbers are not removed from doctor. Items that are not targets are also kept with a reason as `skipped` or
-  `disabled` (`--json` and `-v`). If they were removed, they could not be told apart from "checked and no problem".
+- `skipped` is not in the default display. `-v` shows it with its reason, and `--json` always has it.
+- An item that is not a target stays, with its reason, as `skipped` or `disabled`, and its item number is not removed
+  from doctor (`--json` and `-v`). If it were removed, it could not be told apart from "checked and no problem".
 
 # Registering a command for a Node check
 
-Writing a name (exports, cycles, mocks, deps) in `[node] checks` runs that check with the bundled checker and no arguments. What differs
-from repository to repository, such as the conventions of a framework (`GET` and `metadata` of Next.js), names looked up through a string,
-and virtual modules that the bundler resolves, is adjusted on the side of the derived repository. The bundled checkers are not in the clone of
-the derived repository and cannot be imported, so the adjustment is made in one of two ways.
+Writing the name `exports`, `cycles`, `mocks` or `deps` in `[node] checks` runs the bundled checker with no arguments.
 
-- Pass flags to the bundled checker: `--roots`, `--next-dirs`, `--pages-functions-dir`, `--allow <path>:<name>=<reason>` (exports; it is refused if the
-  reason is empty) and `--provided <name>` (deps). The list is in `harness <name> --help`.
+What differs from repository to repository, such as the conventions of a framework (`GET` and `metadata` of Next.js),
+names referred to through a string, and virtual modules that the bundler resolves, is adjusted on the side of the
+derived repository. The bundled checkers are not in the clone of the derived repository and cannot be imported, so
+there are two ways to adjust.
+
+- Pass flags to the bundled checker. The flags are in `harness <name> --help`.
 - Run your own implementation.
 
-Either way, register it in `[node.commands]` of `.config/agent-harness.toml` as check name → shell command. A registered name counts as run even
-if it is not written in `[node] checks`. T04 fails on an empty value or an unknown name.
+Either way, register it in `[node.commands]` of `.config/agent-harness.toml` as a pair of the check name and a shell
+command. How a registered command is run is in `harness <name> --help`.
 
-- `harness exports`, `cycles`, `mocks` and `deps` run the registered command if there is one (`/bin/sh -c`; the arguments the subcommand received are passed as
-  positional parameters), and run the bundled checker if there is not. A registered command that calls `harness <name>` again does not start itself: while
-  the environment variable `AGENTS_HARNESS_NODE_COMMAND` holds the name of the check, the registration of that name is not looked at and the bundled checker runs. The
-  pre-commit `steps` use the same registration as doctor by writing `harness <name>` (the same command is not written in 2 places →
-  [One settings file](./configuration.md#one-settings-file)). The pre-commit runner still does not know languages (→
+- A registered name counts as a check that is run even if it is not written in `[node] checks`.
+- T04 of doctor makes a registration with an empty value, and one with an unknown name, `fail`.
+- Writing `harness <name>` in the `steps` before a commit uses the same registration as doctor, so the same command is
+  not written in 2 places (→ [One settings file](./configuration.md#one-settings-file)). The runner before a commit
+  does not know languages here either (→
   [The approach to checks / The checks before a commit do not know languages](./checks.md#the-checks-before-a-commit-do-not-know-languages)).
-- C16 to C19 of doctor actually run the registered command or the bundled checker and judge by the exit code. 0 is implemented (`implemented`), 127 is a
-  missing command, bun or typescript (`missing`; `partial`), and anything else is a finding (`defect`). The result depends on the state of the code, so after a commit
-  that produces a finding the exit code of doctor becomes 1. If the clone has no `node_modules`, it does not run and shows the command that installs the dependencies
-  (`[node] install`, or `<runner> install` if empty) (`partial`). One check is cut off at 120 seconds, and a timeout is a cell that is not checked with a note (because the
-  result changes with the load of the machine; the same as the mise timeouts of C08 and C31). The 4 checks run side by side. They run with standard input
-  closed, without `GIT_*`, and with the declared version of bun at the head of PATH.
-- They run only when the language guard is enabled. The harness repository has no package.json at its root, so it stays `skipped` and runs nothing.
+
+C16 to C19 of doctor actually run the registered command or the bundled checker and judge by the exit code.
+
+- Exit code 0 means implemented (`implemented`).
+- 127 means that the command, bun or typescript is missing. The aspect is `missing` and the item `partial`.
+- Anything else means that there is a finding, and the item is `defect`. The result changes with the state of the
+  code, so after a commit that produces a finding the exit code of doctor becomes 1.
+- When the clone has no `node_modules`, the check is not run, and the command that installs the dependencies is printed
+  (`[node] install`, or `<runner> install` if empty). The item is `partial`.
+- One check times out at 120 seconds. A timeout makes the aspect not checked, with a note, because the result changes
+  with the load of the machine (the mise timeouts of C08 and C31 are treated the same way).
+- The 4 checks run side by side.
+- They run with standard input closed, without `GIT_*`, and with the declared version of bun at the head of PATH.
+- They run only when the language guard is enabled. The harness repository has no `package.json` at its root, so it
+  stays `skipped` and runs nothing.
 
 # The package.json fragment
 
