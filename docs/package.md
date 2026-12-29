@@ -17,9 +17,6 @@
 - 決定 3 — このリポジトリ自身の hook と skill の配線は、ソースの置き場を直接指す。書き出した写しは
   追跡しない。
 
-決めきれない項目は、その節に「未決」として選択肢と判断材料を書き、
-[未決の一覧](#未決の一覧)に集める。
-
 # package と CLI の名前
 
 - 決定 — package の名前は `agents-harness`（リポジトリ名と同じ）、CLI の名前は `harness`
@@ -188,7 +185,7 @@ package の同梱データの置き場（[このリポジトリの配置](#こ�
   rewrite/keeps.rs・template_ledger.rs の `use crate::i18n::{Lang, sections}`（その下の ledger.rs・problems.rs・record.rs も `Lang` を読む）。どちらも意味は 1 方向で、
   文面の描画（`msg!`）が文書の参照 `{ref:…}` を届け先のパスに写すために台帳を読み、台帳と書き換えは訳の置き場の規則を読む。
   完全に解くには i18n が delivery を読まない形（描画側へ台帳の引き方を渡す、seed かどうかの判定を delivery 側へ寄せる、
-  など）が要り、`msg!` の描画の経路を変える設計変更になる。必要になったときに Issue を切る（[未決の一覧](#未決の一覧)）。
+  など）が要り、`msg!` の描画の経路を変える設計変更になる。必要になったときに Issue を切る。
 - クラウドの初期化（hooks/session_start_remote.sh）は、package に移したときは `.sh` のまま置いた。移動と
   書き直しを同じ commit の列に混ぜないため。今の本体は `crates/agents-harness/src/hooks/session_start_remote.rs`。クラウドのセッションで mise を入れる形は
   [docs/distribution.md / bootstrap](./distribution.md#bootstrap)。
@@ -930,15 +927,3 @@ package の同梱データの置き場（[このリポジトリの配置](#こ�
     - typescript を引く順は、書き出した入口の祖先の node_modules（その下に 7.0.2 を置くと、NODE_PATH の 5.9.3 より先に引いた）、
       次に NODE_PATH の先頭からだった。
     - typescript-eslint の latest（8.71.0）の peerDependencies の typescript は `>=4.8.4 <6.1.0` だった。
-
-# 未決の一覧
-
-各節に書いた未決を集める。判断材料はそれぞれの節にある。
-
-- 届けるデータの置き場（src/agents_harness/）を crates/agents-harness/ の下へ移すか（[Rust の実行ファイルの形](#rust-の実行ファイルの形)の
-  「データの同梱」の未決）— 今は移さずに保留にした（[docs/decisions/architecture.md / 届けるデータの置き場は移さず、定数を 1 か所にする](./decisions/architecture.md#届けるデータの置き場は移さず定数を-1-か所にする)）。移さない理由・再開の条件・移すときに同じ Issue で入れるものは、
-  その項にある。
-- `msg!` 由来の module の循環（`config` と `i18n`・`delivery` と `i18n`）を解くか（[src/ の中の割り当て](#src-の中の割り当て)の
-  「判断に迷ったもの」）— 意味が 1 方向であることと設計変更の大きさから、今は残した。残る辺と、解くのに要る形は
-  その項にある。
-- module の間の依存の向きと共有部品の置き場の見直し（[docs/decisions/architecture.md / module の間の依存は、数え方を決めて測り直し、後続の候補に分ける](./decisions/architecture.md#module-の間の依存は数え方を決めて測り直し後続の候補に分ける)）— 測り直し（2026-11-27）で出た候補（`watch` の共有部品を crate の直下へ・`core` から `watch` の `io`・`cli` を読む 2 本・状態の置き場の規則・セッションの状態の語彙・役割の決め方・生きているセッションの読み）は、後続の Issue を切ってから直す。向きの検査を全 module へひろげるのは、`core` から `watch` を読む 2 本を直した後。

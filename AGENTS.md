@@ -189,7 +189,6 @@
 - [役目を終えるものと形を変えるもの](./docs/package.md#役目を終えるものと形を変えるもの)
 - [このリポジトリ自身の決定の置き場](./docs/package.md#このリポジトリ自身の決定の置き場)
 - [Rust の実行ファイルの形](./docs/package.md#rust-の実行ファイルの形)
-- [未決の一覧](./docs/package.md#未決の一覧)
 
 ## watch と sessions の設計
 
