@@ -212,7 +212,7 @@
 # true なら、ssh-agent にキーが無いときに、キーを追加するか（ssh-add）を 1 回だけ聞く。ターミナルでだけ聞き、--once では聞かない。
 # ssh_agent_ask = false
 # true なら、インストール済みの CLI より古いバージョンで 5 分 idle のセッションを、会話を続けたまま再起動する。
-# 入力欄に文がある、tmux のペインに無いなどのセッションは再起動しない。tools が false なら何も再起動しない。
+# プロンプトに入力中の文がある、tmux のペインに無いなどのセッションは再起動しない。tools が false なら何も再起動しない。
 # sessions_auto_restart = true
 # セッションの下の活動のバーの、1 目盛りの長さ（分）。0 と 1440 を超える値は 20 と読む。
 # session_tick_minutes = 20
@@ -451,7 +451,7 @@
 # ソースに無くても文書に書いてよい識別子（識別子と理由の表）。無い識別子は harness claims がエラーにする。
 # 別の製品の名前・仕様の語・例の名前だけを書く。改名や廃止で残った名前は、ここに書かず文書を直す。
 [docs.identifier_placeholders]
-# 例: "InstructionsLoaded" = "ホストの hook イベント名"
+# 例: "InstructionsLoaded" = "ホストのフックのイベント名"
 #
 # 初回だけコピーされた skill（.agents/skills/ の、このリポジトリが管理するもの）が使う名前は、ここで宣言する
 # （→ .agents/harness/docs/checks.md#git-のフックと-steps）。
