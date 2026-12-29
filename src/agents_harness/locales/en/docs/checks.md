@@ -250,7 +250,8 @@ What it reads:
 
 - The added lines of what goes into the commit (the index). It does not read removed lines or lines that were there
   before.
-- When a file was renamed, it reads all the lines of that file as added lines.
+- A renamed file is read as removed and added. Every line counts as added, so a value that was already there also stops
+  the commit that renames the file.
 - Files under `tmp/` that were added with `git add -f`, and commits that hold only documents.
 - Logs that hold a NUL byte and files that an attribute marks as binary.
 

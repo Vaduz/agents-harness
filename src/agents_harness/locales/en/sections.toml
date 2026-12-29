@@ -374,8 +374,8 @@ en_hash = "7624b9e5247e"
 file = "src/agents_harness/docs/checks.md"
 ja = "追加した行の-api-キーと秘密鍵の確認"
 en = "checking-added-lines-for-keys"
-ja_hash = "6ec646e4f8d9"
-en_hash = "ce21891e534e"
+ja_hash = "2c4d62413580"
+en_hash = "c3f246e25cb1"
 
 [[section]]
 file = "src/agents_harness/docs/checks.md"
