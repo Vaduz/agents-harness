@@ -9,6 +9,7 @@
 - 判定の定義はコードにある。この文書は、コードを読む前に項目の内容を把握するための案内で、判定を決めない。項目の判定を変えるときは、同じ commit でこの文書の節も直す（`crates/agents-harness/src/agents/doctor/items.rs` の `ITEMS` のコメントにも書いてある。`TREE` のコメントには、重要度と親がこの文書の「位置づけ」の行にもあることを書いている）。
 - 項目の id・名前・重要度・親は、単体テスト（`crates/agents-harness/src/agents/doctor/items.rs` の `tests`。`check --harness` のテストのステップが実行する）が `ITEMS` と `TREE` と比較する。項目の追加や削除、名前・重要度・親の変更がこの文書に反映されていなければ、commit の前にそのテストが失敗する。このテストが比較するのは、見出しと「位置づけ」の行だけ。設定・実体・動作の行は、条件を宣言している項目について、`harness doctor-doc`（`check --harness` の docs の lane のステップ）が宣言と比較する。
 - 観点ごとの結果（pass・fail・missing・確認しない）と、項目の状態（implemented・defect・partial・missing・disabled・skipped）の意味、観点を確認しないことにしてよい理由の定義は [src/agents_harness/docs/checks.md / 欄の値と項目の状態](../src/agents_harness/docs/checks.md#欄の値と項目の状態) にあり、ここには書き写さない。観点ごとの結果から状態が決まる規則も同じ文書にある。以下の「状態」の行は、その規則に加えて、項目ごとの例外（対象外になる条件、3 つの観点がすべて missing になる条件）を書く。
+- `--json` の各行は、項目の参照先（`refs`）・親（`parent`）・重要度（`severity`）・状態（`state`）・条件（`conditions`）も持つ。skipped と disabled の行の `conditions` は空の配列。`-v` を付けても `--json` の出力は変わらず、`--local` は `--json` と併用できる。
 - 重要度（必須・高・中・低）の意味と、親（この項目が結果を前提にする項目）の意味の定義は、`crates/agents-harness/src/agents/doctor/tree.rs` の `TREE` のコメントにある。出力は、親の下に子をインデントして並べる。
 - 各項目の節は、次の行を持つ。
   - 位置づけ — 重要度と親。

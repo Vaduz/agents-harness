@@ -790,8 +790,8 @@ en_hash = "560d6bf8e9a2"
 file = "docs/doctor.md"
 ja = "読み方"
 en = "how-to-read-this"
-ja_hash = "0c20339633c3"
-en_hash = "b6b1f86973bc"
+ja_hash = "cbf1d3ff9cc4"
+en_hash = "f9e5fcf062fc"
 
 [[section]]
 file = "docs/doctor.md"
