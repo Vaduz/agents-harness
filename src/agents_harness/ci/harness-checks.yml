@@ -1,16 +1,11 @@
-# ハーネスが管理する CI の workflow。ハーネスのバージョンアップ（harness sync）のたびに、固定したバージョンの中身に書き換わるので、
-# 編集しない。使う action は commit の SHA で固定し（行の後ろの注釈が取った tag）、SHA もハーネスの側で上げる。リポジトリごとに変わる値も secret も持たない。
-# リポジトリ自前の CI は別のファイルに書く（checks.yml などの名前はハーネスの seed の写しだったので、手を入れた写しは sync が消さずに残す）。
-# この workflow を置かないときは、設定の `[github] workflows = false` にする（次の sync が消す）。
-#
-# 1. mise のプロジェクト設定（.config/mise/conf.d/agents-harness.toml）で固定したバージョンの harness（github:Vaduz/agents-harness の Release）を
-#    mise で入れる。工程は bootstrap（.agents/harness/bin/bootstrap <下位コマンド>）で起動する。
-# 2. 届けたファイルと配線が、そのバージョンと一致しているかを sync --check で見る（差があれば落ちる）。
-# 3. このリポジトリ自身の検査（[git.pre_commit] steps）と doctor を回す。
-# ハーネスそのものの検査（判定表・doctor の判定表）と、ハーネスに同梱した seed から組んだ派生リポジトリの 1 回目の検査
-# （check-derived）は agents-harness の CI が回すので、ここでは回さない。
-#
-# この workflow は github.com 向け。GitHub Enterprise など他の GitHub を使うなら、`[github] workflows = false` にして自分で書く。
+# ハーネスが管理する CI の workflow。固定したバージョンのハーネスをインストールし、ハーネスのファイルがそのバージョンと一致するかの確認、linter、
+# このリポジトリの commit 前のチェック、doctor を実行する。手動（workflow_dispatch）でだけ起動する。
+# このファイルは `harness sync` が上書きするので、編集しない。
+# - このリポジトリのチェックを追加するときは、`.config/agent-harness.toml` の `[git.pre_commit] steps` に書く。
+# - ほかの CI は、別のファイルに書く。
+# - この workflow を使わないときは、設定を `[github] workflows = false` にする。次の sync が削除する。
+# - github.com 向け。GitHub Enterprise などでは `[github] workflows = false` にして、自分で書く。
+# `uses:` の action は commit の SHA で固定している（行の後ろのコメントはその tag）。SHA はハーネスのバージョンアップで変わる。
 
 name: harness-checks
 
@@ -30,18 +25,16 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # 道具のバージョンは .config/mise/conf.d/harness-tools.toml が持つ（届けたファイル）。mise 自体のバージョンは action に任せる。
+      # ツールのバージョンは .config/mise/conf.d/harness-tools.toml にある。mise 自体のバージョンは action に任せる。
       - uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
         with:
           install: false
 
-      # 固定したバージョン（.config/mise/conf.d/agents-harness.toml。github の backend）と道具のバージョン（同 harness-tools.toml）を
-      # 入れる。github の backend は Release の資産を GitHub API で取る。token の無い問い合わせは IP ごとに 1 時間 60 回までで、
-      # GitHub の用意した runner は IP を共有するので、job の token を渡す。渡す変数は MISE_GITHUB_TOKEN
-      # （mise-action は v5.1.1 から、この workflow の token を後の工程へ書き出さない既定になった。後の工程には token が無いので、
-      # この工程の env に必ず置く。mise は MISE_GITHUB_TOKEN を GITHUB_TOKEN より優先する。mise 2026.8.10 の実測）。
-      # 集約先（mise-versions.jdx.dev）への問い合わせは止める（bootstrap も同じ値を環境変数で渡す）。uv は yamllint
-      # （pipx の backend）の実体なので、mise install より先に入れる（宣言は harness-tools.toml）。
+      # 固定したバージョンのハーネス（.config/mise/conf.d/agents-harness.toml）と、ツールをインストールする。
+      # - MISE_GITHUB_TOKEN: ハーネスは Release から GitHub API で取得する。token の無いリクエストは IP ごとに 1 時間 60 回までなので、job の token を渡す。
+      #   この step の env に書く。前の step の jdx/mise-action は token を後の step に渡さず、mise は GITHUB_TOKEN より MISE_GITHUB_TOKEN を優先する。
+      # - MISE_USE_VERSIONS_HOST: mise のバージョン一覧のサーバ（mise-versions.jdx.dev）には接続しない。
+      # - uv は yamllint のインストールに必要なので、先にインストールする。
       - name: install the pinned harness and tools
         env:
           MISE_GITHUB_TOKEN: ${{ github.token }}
@@ -51,21 +44,20 @@ jobs:
           dirname "$(mise which uv)" >> "$GITHUB_PATH"
           mise install
 
-      # CI は「正しく設定した clone」の代わりなので、core.hooksPath を届けた hook へ向ける（sync --check と doctor の C12 が見る。sync --check より前に回す）。
+      # core.hooksPath を、配布した git のフックに向ける。sync --check と doctor の C12 が向き先を確認するので、それより前に実行する。
       - name: point git hooks
         run: .agents/harness/bin/bootstrap git-hooks
 
       - name: delivered files match the pinned version
         run: .agents/harness/bin/bootstrap sync --check
 
-      # 拡張子から決まる linter の道具を入れて回す。入れないと「道具が無いので回していない」で通る。
+      # linter をインストールしてから実行する。インストールしないと、ツールが無い linter は実行されずに成功になる。
       - name: linters
         run: |
           .agents/harness/bin/bootstrap lint --install
           .agents/harness/bin/bootstrap lint
 
-      # テストのカバレッジの道具を入れる（Rust があるリポジトリでだけ。無ければ何もしない）。入れないと、doctor の C34 が partial になって
-      # 終了コード 1 を返す。
+      # Rust があるリポジトリでは、カバレッジのツールをインストールする。無いと doctor が終了コード 1 になる（C34）。
       - name: coverage tools
         run: .agents/harness/bin/bootstrap coverage --install
 

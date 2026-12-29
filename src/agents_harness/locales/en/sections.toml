@@ -1123,8 +1123,8 @@ en_hash = "147601e378d5"
 file = "src/agents_harness/package.fragment.json"
 ja = ""
 en = ""
-ja_hash = "9b855a80cd81"
-en_hash = "bd8410594f27"
+ja_hash = "2787fe702de7"
+en_hash = "a43459c4bfb9"
 
 [[section]]
 file = "src/agents_harness/template/.agents/skills/doc-maintenance/SKILL.md.seed"
@@ -1606,47 +1606,47 @@ en_hash = "ee2a43daedfb"
 file = "src/agents_harness/ci/harness-checks.yml"
 ja = ""
 en = ""
-ja_hash = "e3ec0194efd9"
-en_hash = "2d724ff047d4"
+ja_hash = "10793aa0a0ef"
+en_hash = "4446bde25c6c"
 
 [[section]]
 file = "src/agents_harness/tmuxp.yaml"
 ja = ""
 en = ""
-ja_hash = "53b6832dd81b"
-en_hash = "413c39e37e06"
+ja_hash = "ffb72f86d8c4"
+en_hash = "2d526c4b2b7a"
 
 [[section]]
 file = "src/agents_harness/harness-tools.toml"
 ja = ""
 en = ""
-ja_hash = "a37482433856"
-en_hash = "de9a0fe9dd28"
+ja_hash = "4d5b6ffb7495"
+en_hash = "3aecf58bbe3a"
 
 [[section]]
 file = "src/agents_harness/githooks/pre-commit"
 ja = ""
 en = ""
-ja_hash = "89fccdbdd16a"
-en_hash = "f6b5222e8481"
+ja_hash = "12294e6a5b94"
+en_hash = "171dcc1684a4"
 
 [[section]]
 file = "src/agents_harness/githooks/commit-msg"
 ja = ""
 en = ""
-ja_hash = "a3eeccffb0a9"
-en_hash = "12da49a83a38"
+ja_hash = "6f6194afc090"
+en_hash = "695147abce97"
 
 [[section]]
 file = "src/agents_harness/githooks/pre-push"
 ja = ""
 en = ""
-ja_hash = "8755846a14bc"
-en_hash = "38d2083379c1"
+ja_hash = "d4b57773eab3"
+en_hash = "40ce5b7a255c"
 
 [[section]]
 file = "src/agents_harness/githooks/names-list"
 ja = ""
 en = ""
-ja_hash = "046ca673ae4d"
-en_hash = "1497b393760b"
+ja_hash = "4dbb24234e6a"
+en_hash = "b04e8578a020"

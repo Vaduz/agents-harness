@@ -1,33 +1,22 @@
-# The tmux layout of the Organizer and the dashboard. It belongs to the harness and becomes the new content at every upgrade.
-# Do not edit it: the next sync puts it back. Started by `harness start` (if a session with the same name already exists, it only attaches).
+# The tmux layout that `harness start` starts: a window for the Organizer and a window for the dashboard (`harness watch`).
+# `harness sync` overwrites this file, so do not edit it.
+# - To change panes or windows, copy this file to `.config/tmuxp.yaml` and edit the copy. If that file exists, `harness start` reads only it.
+#   `harness sync` does not update the copy.
+# - Set the arguments for claude and codex in `[launch]` of `.config/agent-harness.toml`.
+# - Workers are not written in this file. `harness start` opens as many as `min_workers` in `[launch]`. After the start, add and remove
+#   them with `harness workers add` / `remove` (up to `max_workers`). Add a Codex Worker with `harness workers add --agent codex`.
 #
-# Neither directory names nor the arguments for starting are written here. The launcher passes them as environment
-# variables.
-#   AGENT_REPO_ROOT — the path of the Organizer's clone.
-#   AGENT_REPO_NAME — its directory name.
-#   AGENT_HARNESS_DIR — the location of the harness's files (the role prompts and so on), relative to the root of the clone.
-#   AGENT_ORGANIZER_FLAGS / AGENT_WORKER_FLAGS — arguments added for each role (`[launch]` of the settings).
-#   AGENT_CODEX_ORGANIZER_FLAGS / AGENT_CODEX_WORKER_FLAGS — arguments added to Codex panes (also `[launch]`).
-# Workers are not written in this file. After tmuxp has built this file, the launcher opens as many Workers as `min_workers` in `[launch]`
-# of the settings. The clones of the Workers are under the same parent with different numbers (`<name>2` …), and the launcher
-# prepares a missing one from origin. After the launch, the Organizer adds and removes Workers with `harness workers add` / `remove`
-# (up to `max_workers`, at most 4 panes in a window).
-# Add a Codex Worker with `harness workers add --agent codex` (its flags are `codex_worker_flags` in `[launch]`).
+# `harness start` passes these environment variables.
+#   AGENT_REPO_ROOT / AGENT_REPO_NAME — the path of the Organizer's clone and its directory name.
+#   AGENT_HARNESS_DIR — the directory of the harness's files (the role prompts and so on), relative to the root of the clone.
+#   AGENT_ORGANIZER_FLAGS / AGENT_WORKER_FLAGS / AGENT_CODEX_ORGANIZER_FLAGS / AGENT_CODEX_WORKER_FLAGS — the arguments of `[launch]`.
 #
-# Do not write relative paths. In tmuxp 1.74.0 (libtmux 0.61.0, tmux 3.4), when the start_directory of a pane is
-# relative, it is resolved from the start_directory of the window, and fails with KeyError if the window has none
-# (measured).
-#
-# Each pane starts a shell and then types in the command, so the pane remains even after the agent exits.
-#
-# Attach `AGENT_ROLE=<role>` only to that command (do not put it in the environment of the tmux server).
-# The session name hook (`hook session-title` of the entry point) reads the role from it, and puts the role in the
-# destination of ListAgents (the setting is `role_format` of `[session]`).
-#
-# The `watch` window runs not an agent but the dashboard (`harness watch`). It shows this machine's sessions, quota,
-# CLI versions, status and ssh-agent on one screen. Its directory is inherited from the session's (the Organizer's
-# clone), and no arguments are written (the settings of each section are `[watch]`). It starts no agent, so
-# `AGENT_ROLE` is not attached (→ .agents/harness/docs/multi-agent.md#how-sessions-are-started).
+# When you edit a copy:
+# - Do not give a pane a relative start_directory. If the window has no start_directory, it fails with KeyError (tmuxp 1.74.0).
+# - Put `AGENT_ROLE=<role>` only on a line that starts an agent. The session name hook reads the role from it.
+#   Do not put it on the `harness watch` line.
+# - Each pane starts a shell and then types the command, so the pane remains after the agent exits.
+# (-> .agents/harness/docs/multi-agent.md#how-sessions-are-started)
 
 session_name: ${AGENT_REPO_NAME}
 start_directory: ${AGENT_REPO_ROOT}

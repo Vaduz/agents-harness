@@ -1,5 +1,7 @@
 #!/bin/sh
-# commit のメッセージと、作者とコミッターのアドレスを確認する（harness publish-check。設定 [guard] private_names）。
+# git の commit-msg のフック。commit のメッセージと、作者とコミッターのアドレスに、公開しない名前が無いかを確認する（`harness publish-check`）。
+# このファイルは `harness sync` が上書きするので、編集しない。
+# 確認するのは、設定が `[guard] private_names = true` のリポジトリで、名前の一覧があるマシンだけ。
 . "$(dirname "$0")/names-list"
 has_names_list || exit 0
 exec "$(dirname "$0")/../bin/bootstrap" publish-check message "$1"
