@@ -163,6 +163,9 @@
 [ADR 0003 / 決定](./adr/0003-bundle-template-seeds-in-harness.md#決定)・
 [docs/package.md / 同梱した seed の形](./package.md#同梱した-seed-の形)）。
 
+単位ごとに当てる形は `template -h`（→ [docs/decisions/template.md / テンプレートは単位ごとに記録を見て当て、断った単位は置き直さない](./decisions/template.md#テンプレートは単位ごとに記録を見て当て断った単位は置き直さない)）、`install` が当てる条件は
+`install -h`（→ [docs/decisions/template.md / install はテンプレートの判定をフラグなしで起動するが、CI では seed を書かない](./decisions/template.md#install-はテンプレートの判定をフラグなしで起動するがci-では-seed-を書かない)）。
+
 # バージョンアップ
 
 - `sync --to Z` — Z が入っていなければ `mise install github:Vaduz/agents-harness@Z` で入れてから conf.d を Z に書き、Z の

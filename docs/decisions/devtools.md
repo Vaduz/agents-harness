@@ -99,6 +99,9 @@ build に関する決定を残す。手順の本文は `docs/development.md`・`
   rustup component add を打つ形（知識が CI にだけ載り、rustup の既定の profile が minimal の新しいマシンで同じ落ち方が
   残る）。mise install の強制の入れ直し（toolchain を消して入れ直すので、要らない）。
 - 出どころ: 2026-10-02。Organizer（Worker の案を承認し、CI で確認した後に閉じた。確認の run はユーザの合図の後に 1 回だけ回した）。
+- 追記（2026-12-29）: rustup の toolchain の設定ファイル（rust-toolchain の名前のファイル）を置いて、mise の外の rustup にも同じバージョンを
+  選ばせる案は採らない。バージョンの写しが `.config/mise/conf.d/rust-dev.toml` の宣言と 2 か所になり、食い違うからである。
+  `docs/development.md` の説明にあった却下した案を、2026-12-29 の文書の書き直しで移した。
 
 # 判定表が置く実行ファイルは子プロセスに書かせる
 

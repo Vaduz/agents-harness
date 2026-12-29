@@ -38,11 +38,7 @@ mise の宣言 `.config/mise/conf.d/rust-dev.toml` が持ち、`mise install` �
 `~/.cargo` と `~/.rustup` に入る。シェルの設定ファイルは書かない）。build と判定表は cargo で実行する。
 
 rust の宣言は、`check --harness` の rust-fmt と rust-clippy の工程が呼ぶ rustfmt と clippy を component として持つ
-（`profile = "minimal"` に `components = "rustfmt,clippy,llvm-tools"` を足す形。llvm-tools は `harness coverage` が呼ぶ cargo-llvm-cov が使う。→ [docs/decisions/devtools.md / Rust の道具の component は mise の宣言に持たせ、CI の step に足さない](./decisions/devtools.md#rust-の道具の-component-は-mise-の宣言に持たせci-の-step-に足さない)）。書かないと、mise は rustup に設定された既定の
-profile で toolchain を入れ、それが minimal のマシン（GitHub の runner）では rustfmt・clippy・llvm-tools が入らず、rust-fmt と rust-clippy の工程が落ちる。宣言を足す前に
-component の無い toolchain が入ったマシンでも、次の `mise install` か `mise exec` が足りない component を入れる（mise 2026.8.10
-で測った。toolchain は入れ直さず、rustup が 2 つだけを取る。ネットワークが要る）。component が揃った toolchain では
-何も取らない。
+（`profile = "minimal"` に `components = "rustfmt,clippy,llvm-tools"` を足す形。llvm-tools は `harness coverage` が呼ぶ cargo-llvm-cov が使う。→ [docs/decisions/devtools.md / Rust の道具の component は mise の宣言に持たせ、CI の step に足さない](./decisions/devtools.md#rust-の道具の-component-は-mise-の宣言に持たせci-の-step-に足さない)）。
 
 ```bash
 mise install
@@ -51,8 +47,7 @@ mise exec -- cargo test
 ```
 
 cargo は mise が固定したバージョンで回す（`mise exec -- cargo ...`。`check --harness` と bootstrap はそうしている）。mise を通さない cargo は、rustup の既定の toolchain などの別のバージョンで回り、
-build.rs の出力の置き場の形が違う。cargo 1.99.1 の `target/` では、build.rs の出力を読む `data` の単体テスト 2 件が落ちる（置き場の形の違いと理由は、[docs/decisions/release.md / Release の資産は、build の置き場・cargo の置き場・macOS の UUID に依らず同じバイト列にする](./decisions/release.md#release-の資産はbuild-の置き場cargo-の置き場macos-の-uuid-に依らず同じバイト列にする)の追補「cargo 1.100.0 の置き方」。落ちた文面は原因と `mise exec -- cargo test` を言う）。
-rustup の toolchain の設定ファイル（rust-toolchain の名前のファイル）を置いて mise の外の rustup にも同じバージョンを選ばせる案は採らない。バージョンの写しが `.config/mise/conf.d/rust-dev.toml` の宣言と 2 か所になり、食い違うからである。
+build.rs の出力の置き場の形が違う（置き場の形の違いと理由は、[docs/decisions/release.md / Release の資産は、build の置き場・cargo の置き場・macOS の UUID に依らず同じバイト列にする](./decisions/release.md#release-の資産はbuild-の置き場cargo-の置き場macos-の-uuid-に依らず同じバイト列にする)の追補「cargo 1.100.0 の置き方」）。
 
 # 開発用のビルドと bootstrap
 
@@ -69,9 +64,7 @@ build してから install を起動し、install は `bootstrap git-hooks` と�
 core.hooksPath に向ける。この hook は、このリポジトリではハーネスの自己検査（`check --harness`）を起動する。
 
 同梱したデータ（届けるファイルの元。正本は `src/agents_harness/` の下）の一覧は、`--help` の表に出ない開発用の
-下位コマンドで確認する。パスと sha256 を `sha256sum` と同じ形で並べる。同梱するのは git が追跡しているファイルだけで、
-build.rs は置き場のファイルの時刻に加えて git の index も cargo に回し直しの条件として渡す（前の build より前から在る
-ファイルを git add しただけで同梱し直すため。→ [docs/decisions/devtools.md / 同梱ファイルの変更は git の index も見て build を回し直す](./decisions/devtools.md#同梱ファイルの変更は-git-の-index-も見て-build-を回し直す)）。bootstrap が build し直すかはファイルの時刻だけで決めるので、
+下位コマンドで確認する。パスと sha256 を `sha256sum` と同じ形で並べる。同梱するのは git が追跡しているファイルだけである（→ [docs/decisions/devtools.md / 同梱ファイルの変更は git の index も見て build を回し直す](./decisions/devtools.md#同梱ファイルの変更は-git-の-index-も見て-build-を回し直す)）。bootstrap が build し直すかはファイルの時刻だけで決めるので、
 git add だけをした直後に bootstrap 越しに起動する実行ファイルは、そのファイルを同梱していないことがある。同梱の中身を
 読む下位コマンドを確認するときは、先に `mise exec -- cargo build` を打つ。
 
@@ -79,12 +72,8 @@ git add だけをした直後に bootstrap 越しに起動する実行ファイ�
 target/debug/harness __bundled
 ```
 
-cargo も bootstrap も、build し直すかをファイルの時刻だけで決める。cargo は、入力の時刻が build.rs を起動した時刻（cargo が
-OUT_DIR の隣に置く build.rs の出力のファイルの時刻）より新しいときだけ build.rs を回し直す（cargo 1.98.1 の実測。2026-10-04）。
-bootstrap は、入力が実行ファイルより新しいときだけ build し直す。このため、時計が戻されるマシンでは、build.rs を起動した直後に
-書いたファイルの時刻が build より前になり、どちらも書き直しを見落として同梱が古いまま残る（→ [docs/decisions/devtools.md / 生成物を書き直したら時刻が build より前に戻らないよう進める](./decisions/devtools.md#生成物を書き直したら時刻が-build-より前に戻らないよう進める)）。開発に使っている WSL2 の
-マシン（kernel 6.6.87.2・clocksource は tsc）では、systemd-timesyncd が 32 秒ごとに時計を合わせ直し、そのたびに約 2.1 秒戻す
-ことを 2026-10-04 に測った（その日の 20 時 22 分までの journal に、時計の変更が 1871 件、時計の戻りが 37 件）。build の直後に
+cargo も bootstrap も、build し直すかをファイルの時刻だけで決める。このため、時計が戻されるマシンでは、build.rs を起動した直後に
+書いたファイルの時刻が build より前になり、どちらも書き直しを見落として同梱が古いまま残る（→ [docs/decisions/devtools.md / 生成物を書き直したら時刻が build より前に戻らないよう進める](./decisions/devtools.md#生成物を書き直したら時刻が-build-より前に戻らないよう進める)）。build の直後に
 同梱する置き場へ書く開発用の下位コマンド（`template-ledger` の台帳と、`translations` の対応表）は、書いたファイルの時刻が
 build.rs を起動した時刻と実行ファイルの時刻の遅いほう以下なら、その 1 秒後に進める。それ以外の書き込みの直後に、同梱の中身を
 読む判定表が作業ツリーと合わない中身で落ちたときは、書いたファイルを `touch` してから build し直す。
@@ -146,10 +135,8 @@ doctor はこのリポジトリでも、ハーネスのリポジトリの形と�
 `cargo build` の実行ファイルは `target/debug/harness`（CLI の名前は harness。→ [docs/decisions/architecture.md / CLI の名前は harness にする（package 名・conf.d の名前は agents-harness のまま）](./decisions/architecture.md#cli-の名前は-harness-にするpackage-名confd-の名前は-agents-harness-のまま)）。判定表は `crates/agents-harness/tests/` にあり、
 build した実行ファイルを起動して出力・終了コード・clone の変化で見る。共通の部品（閉じた mise と派生の clone の組み方）は
 `crates/agents-harness/tests/common/mod.rs` にある。判定表が build した実行ファイルを置くときは、common の
-`built::link_built`（ハードリンク。`ClosedMise::install` が使う）で置き、置いたファイルは書き込みのために開かず、時刻と権限も変えない
-（build した実行ファイルと 1 つのファイルになる。変わっていれば、`Scratch` を捨てる時点でそのテストが落ちる）。ほかの実行ファイルを置くときは、自分のプロセスで書かずに common の
-`copy_exec` か `write_exec`（単体テストでは `process::test_exec`）で子プロセスに書かせる（並んで走る別のテストの子が書き込みの
-fd を受け継ぎ、そのファイルの exec が ETXTBSY で落ちる。理由の全文は `copy_exec` のコメント。→ [docs/decisions/devtools.md / 判定表が置く実行ファイルは子プロセスに書かせる](./decisions/devtools.md#判定表が置く実行ファイルは子プロセスに書かせる)）。
+`built::link_built`（ハードリンク。`ClosedMise::install` が使う）で置き、置いたファイルは書き込みのために開かず、時刻と権限も変えない。ほかの実行ファイルを置くときは、自分のプロセスで書かずに common の
+`copy_exec` か `write_exec`（単体テストでは `process::test_exec`）で子プロセスに書かせる（理由の全文は `copy_exec` のコメント。→ [docs/decisions/devtools.md / 判定表が置く実行ファイルは子プロセスに書かせる](./decisions/devtools.md#判定表が置く実行ファイルは子プロセスに書かせる)）。
 `check --harness` の rust の lane は、workspace の全部のテストを 1 つの工程で回し、テストの実行ファイルを 8 個ずつ同時に起動する
 （工程は、計測の道具が在るマシンでは `rust-coverage`、無いマシンでは `rust-test`。→ [docs/decisions/languages.md / check --harness のテストは実行ファイルを 8 個ずつ同時に回す](./decisions/languages.md#check---harness-のテストは実行ファイルを-8-個ずつ同時に回す)）。
 判定表を足しても、工程の一覧は直さない。lane のテストの後の整形と clippy の工程は `cargo fmt --check`
@@ -164,7 +151,7 @@ fd を受け継ぎ、そのファイルの exec が ETXTBSY で落ちる。理�
 
 `check-derived` は、空の git の clone にこのリポジトリから作った実行ファイルで init して、同梱したテンプレートの seed を
 当てた clone を、派生リポジトリの 1 回目として組み、check と doctor と、seed の docs/harness/overview.md の手順どおりの Node の 1 回目を
-実行する（前はテンプレートの checkout から組んでいた。→ [docs/decisions/template.md / check-derived は同梱した seed を空の clone に当てて組む](./decisions/template.md#check-derived-は同梱した-seed-を空の-clone-に当てて組む)）。bun とネットワークが要るので commit 前には実行せず、
+実行する（→ [docs/decisions/template.md / check-derived は同梱した seed を空の clone に当てて組む](./decisions/template.md#check-derived-は同梱した-seed-を空の-clone-に当てて組む)）。bun とネットワークが要るので commit 前には実行せず、
 手元で ja の clone（引数なし）と en の clone（`--language en`。→ [docs/decisions/devtools.md / check-derived は言語ごとに空の clone を組んで確認する](./decisions/devtools.md#check-derived-は言語ごとに空の-clone-を組んで確認する)）で 1 回ずつ実行する。
 実行する人と時期は、下に書く。詳しくは道具の README の「派生リポジトリで通るかを見る」。
 
@@ -176,22 +163,8 @@ fd を受け継ぎ、そのファイルの exec が ETXTBSY で落ちる。理�
 
 # seed と訳を直す
 
-派生リポジトリは、使うバージョンを mise の設定（.config/mise/conf.d/agents-harness.toml）の 1 行に固定し、その
-バージョンの agents-harness を mise で入れて使う。同じマシンのほかの clone は、mise が入れたものを使う。派生
-リポジトリに置くもの（bootstrap・git の hook・ハーネスの文書・skill・役割文・配線など）の一覧の正本は
-`src/agents_harness/harness-delivery.toml` で、考え方は
-[docs/package.md / 派生リポジトリが持つもの](./package.md#派生リポジトリが持つもの)にある。
-
-届ける道具は、どれも agents-harness の下位コマンド。ユーザが打つ手順（自動のバージョンアップ・`sync --to`・seed の更新・
-CLI のバージョンアップ）は [docs/upgrade.md / バージョンアップ](./upgrade.md#バージョンアップ)にあり、ここには書かない。
-
-- `init` — ハーネスをまだ入れていないリポジトリに入れる。実行ファイルに同梱したテンプレートの seed も当てる（`--no-template` で当てない）。
-- `sync` — 届けたファイルと配線を、固定したバージョンに合わせる。`--to <tag>` を付けると、バージョンアップしてから
-  合わせる。
-- `template` — 実行ファイルに同梱したテンプレートの seed を、単位ごとに当てる（`template apply`。→ [docs/decisions/template.md / テンプレートは単位ごとに記録を見て当て、断った単位は置き直さない](./decisions/template.md#テンプレートは単位ごとに記録を見て当て断った単位は置き直さない)）。
-  書いたファイルと記録は、パスを名指しして自分で `git add` する（commit はしない）。
-- `install` — 固定したバージョンを入れ、git の hook の置き場を向け、記録の在る clone には同梱した seed の更新を
-  `template apply` と同じ判定で当てる（CI の中とクラウドのセッションでは当てない。→ [docs/decisions/template.md / install はテンプレートの判定をフラグなしで起動するが、CI では seed を書かない](./decisions/template.md#install-はテンプレートの判定をフラグなしで起動するがci-では-seed-を書かない)）。当てたファイルと記録は、`template apply` と同じく自分でステージする（commit はしない）。
+seed の置き場と単位は [docs/distribution.md / seed](./distribution.md#seed)、ユーザが打つ手順は
+[docs/upgrade.md / バージョンアップ](./upgrade.md#バージョンアップ)にある。
 
 seed か seed の訳を直したら、git add してから
 開発用の下位コマンド `template-ledger` で台帳の `[history.<言語>]` を更新する。build.rs が同梱するのは git が追跡している
@@ -348,14 +321,13 @@ Issue に書いた決定は、リポジトリを公開すると読めなくな�
 - commit のメッセージは履歴の一部で、書き換えない。メッセージの中の番号は直さない。
 
 検査は開発用の下位コマンド `issue-refs`。追跡済みのファイルの、直前が英数字・`_`・`&` でない `#` に 1〜4 桁の数字が
-続く形を一覧にし、1 件でもあれば終了コード 1 で止める。`--no-gate` は一覧だけを出す。`docs` と `claims` に足さなかったのは、
-この 2 つが派生リポジトリにも届き、そこでは自分の Issue を指す `#` と数字が正当な書き方で、オン / オフの設定が要るため。
-開発用の下位コマンドならハーネスのリポジトリでだけ回り、設定が要らない。除外の表（記法の例・判定表の期待値・引用）は、
-パスと理由の組でコード（`crates/agents-harness/src/devtools/issue_refs.rs` の `EXCLUDED`）に持つ。設定にしない理由は、除外を広げる口を設定に置くと、
-書き手が検査を黙らせる側に倒れやすいため。理由が空の行は単体テストが落とす。
+続く形を一覧にし、1 件でもあれば終了コード 1 で止める。`--no-gate` は一覧だけを出す。除外の表（記法の例・判定表の期待値・引用）は、
+パスと理由の組でコード（`crates/agents-harness/src/devtools/issue_refs.rs` の `EXCLUDED`）に持つ。理由が空の行は単体テストが落とす。
+`docs` と `claims` に足さずに開発用の下位コマンドにした理由と、除外をコードに持つ理由は
+[docs/decisions/docs-checks.md / Issue 番号の検査は開発用の下位コマンドにし、除外の一覧はコードに持つ](./decisions/docs-checks.md#issue-番号の検査は開発用の下位コマンドにし除外の一覧はコードに持つ)にある。
 
 check --harness の docs の lane は `issue-refs` をフラグなしで回す（lane の定義は `crates/agents-harness/src/checks/harness.rs`）。
-参照の置き換えは終わっているので、新しい `#` と数字の混入は commit を止める。
+新しい `#` と数字の混入は commit を止める。
 
 # コードのコメントは英語だけで書く
 
