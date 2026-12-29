@@ -229,6 +229,7 @@ mise settings set github.credential_command 'gh auth token --hostname github.com
 4. 前からあるファイルの内容によっては、`harness doctor` が終了コード 1 で終わります。次に当てはまる場合は、手動で対応します。
    - 前からある `.gitignore` を残し（スキップ・衝突・単位を断る場合）、`log/` と `tmp/` の中身を無視していないときは、`log/*`・`!log/.gitkeep`・`tmp/*`・`!tmp/.gitkeep` の 4 行を追加します。
    - `AGENTS.md` の目次に無い見出しがあるとき（doctor の C21）は、`harness docs` が表示する見出しへのリンクを目次に追加します。前からある `AGENTS.md` を残した場合のほか、`docs/` の直下に自分の文書がある場合は、seed の `AGENTS.md` を適用していても該当します。リンクしない場合は、`.config/agent-harness.toml` の `[docs]` に `require_index_coverage = false` を書きます。
+   - `harness docs` がほかの問題を表示するとき（doctor の C21。見出しを指定していない `.md` へのリンクなど）は、表示される箇所を直します。見出しを指定しないリンクを残す場合は、`[docs]` に `require_anchor = false` を書きます。
    - 自分の `.md` がハーネスの記法の規則に合わないとき（doctor の T06。表や太字を使う文書、先頭の見出しだけが `#` で以降が `##` の文書など）は、`harness markup` が表示する箇所を直します。直さない場合は、`[docs.markup_exempt]` にファイルのパスと理由を書いて対象から外します。ディレクトリごと外すときは `[docs.markup_exempt_dirs]` に書きます。
 5. 適用できなかったファイルは、次のどちらかにします。「次にすること」にも同じ手順が出ます。
    - 手動で直してから、`harness template apply --resolved <パス>` で記録します。直しただけでは、テンプレートとの共通の基点が無いので、記録するまでエラーが続きます。

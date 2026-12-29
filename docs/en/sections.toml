@@ -181,8 +181,8 @@ en_hash = "a154827d245d"
 file = "docs/install.md"
 ja = "既存のリポジトリに適用する"
 en = "apply-to-an-existing-repository"
-ja_hash = "fe4da12756db"
-en_hash = "79174b8a9df0"
+ja_hash = "f8bfa978d6b0"
+en_hash = "105c43943701"
 
 [[section]]
 file = "docs/install.md"
