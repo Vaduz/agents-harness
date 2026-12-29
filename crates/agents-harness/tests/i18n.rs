@@ -470,7 +470,7 @@ fn tool_messages_follow_the_language() {
     let [en, ja] = both(&root, &["lint"]);
     assert_eq!((en.0, ja.0), (Some(0), Some(0)));
     assert!(en.1.starts_with("no linter to run ("), "{}", en.1);
-    assert!(ja.1.starts_with("回す linter が無い（"), "{}", ja.1);
+    assert!(ja.1.starts_with("実行する linter が無い（"), "{}", ja.1);
 
     let scratch = Scratch::new("i18n-config-type");
     let root = tree(

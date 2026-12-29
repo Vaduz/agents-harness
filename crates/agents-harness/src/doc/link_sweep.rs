@@ -26,28 +26,25 @@ use crate::pytext;
 pub fn description() -> String {
     msg!(
         "link_sweep.help",
-        "台帳のうち、機械で判定できる形を掃く。手で読む前にここを通して、手作業の範囲を削る。
+        "`harness link-inventory` が作ったリンクの一覧から、コマンドで判定できる形を出力する。手動で読む範囲を減らすために、読む前に実行する。
 
-    harness link-sweep <台帳.tsv> [リポジトリのルート]
+    harness link-sweep <一覧.tsv> [リポジトリのルート]
 
-台帳は `harness link-inventory` が作る。
-文書間リンクの意味監査（→ {ref:src/agents_harness/skills/doc-link-audit/SKILL.md#文書間リンクの意味監査}）の 2 工程目。
+比較するのは、リンクの表示文字列が示すものと、リンク先だけ。リンク先の内容が参照元の主張と合うかは、人が読んで判定する。
 
-見るのは「表示文字列が名乗っているもの」と「行き先」の対応だけ。行き先の中身が参照元の
-主張と合っているかは機械では見られない。そこは人が読む。
+出力する形（A〜C は食い違い、D と E は読むべき候補）:
+- A  表示文字列のファイル名が、リンク先のファイル名と違う。
+- B  表示文字列の ADR の番号が、リンク先の ADR の番号と違う。表示が番号だけのリンクを比較する（`ADR NNNN の次` のように文が続くものは比較しない）。
+- C  表示文字列の節の名前（`文書 / 節` の形）が、アンカーと違う。番号の違いと、節の名前の一部だけを書いたものは食い違いにしない。
+- D  リンク先の ADR のステータスに、取り下げを示す語がある。`…を置き換える` のように、置き換えた側を示す部分は除く。ステータス行の無い ADR の数も出力する。
+- E  後から追加した更新の節（追記など）の中にあるリンク。ファイルの最初の見出しは数えない。
 
-掃く形は 5 つ。A〜C は判定で、D と E は**判定ではなく読むべき候補の振り分け**。
+終了コード:
+    0  出力した（食い違いがあっても）
+    1  一覧を読めないか、行番号が数でない
+    2  一覧の指定が無い
 
-正常なのに落ちる形を 4 つ外してある。**外す条件を変えるときは、わざと壊すと落ちることを
-先に確認すること**（台帳の `text` を 1 行書き換えれば試せる）。どれも派生リポジトリで
-実際に誤検出を出してから外したもの。
-
-- 番号の後ろに文が続く名乗り（`ADR NNNN の次` の形）。形 B は番号だけの形に限る。
-- 見出しの一部だけ・番号を落として名乗る形。読み手は迷わないので形 C から外す。
-- ファイルの題を追記節と取り違える形。題に「更新」を含む文書のリンクを全部拾ってしまう。
-  先頭の見出し（＝題）を除き、追記を名乗る語に絞る。
-- 置き換え**た**側を置き換え**られた**側と取り違える形。「…を置き換える」の節を先に落として
-  から取り下げの語を見る。落とさずに書くと、現役の側が候補に混ざる。"
+詳しくは {ref:src/agents_harness/skills/doc-link-audit/SKILL.md#文書間リンクの意味監査} を参照。"
     )
 }
 
@@ -93,7 +90,7 @@ fn request(args: &[String]) -> Result<(&str, &str), String> {
     let Some(ledger) = given.next() else {
         return Err(msg!(
             "link_sweep.usage",
-            "使い方: harness link-sweep <台帳.tsv> [リポジトリのルート]"
+            "使い方: harness link-sweep <一覧.tsv> [リポジトリのルート]"
         ));
     };
     Ok((ledger, given.next().map_or(".", String::as_str)))
@@ -103,7 +100,7 @@ fn request(args: &[String]) -> Result<(&str, &str), String> {
 fn read_rows(ledger: &str) -> Result<Vec<Entry>, String> {
     common::read_text(Path::new(ledger))
         .map(|body| read_ledger(&body))
-        .ok_or_else(|| msg!("link_sweep.unreadable", "台帳を読めない: {ledger}", ledger = ledger))
+        .ok_or_else(|| msg!("link_sweep.unreadable", "一覧を読めない: {ledger}", ledger = ledger))
 }
 
 /// The line that closes the report.
@@ -112,7 +109,7 @@ fn done_lines(count: usize) -> Vec<String> {
         String::new(),
         msg!(
             "link_sweep.done",
-            "台帳 {count} 本。機械で判定できるのはここまで。",
+            "リンク {count} 本。コマンドで判定できるのはここまで。",
             count = count
         ),
     ]
@@ -187,7 +184,7 @@ mod tests {
     fn request_without_a_ledger_returns_the_usage() {
         assert_eq!(
             request(&args(&["--help"])),
-            Err("使い方: harness link-sweep <台帳.tsv> [リポジトリのルート]".to_string())
+            Err("使い方: harness link-sweep <一覧.tsv> [リポジトリのルート]".to_string())
         );
         assert!(request(&[]).is_err());
     }
@@ -209,13 +206,16 @@ mod tests {
             read_rows(missing.to_str().unwrap())
                 .err()
                 .unwrap()
-                .starts_with("台帳を読めない: ")
+                .starts_with("一覧を読めない: ")
         );
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]
     fn done_lines_show_the_number_of_rows_after_a_blank_line() {
-        assert_eq!(done_lines(18), vec!["", "台帳 18 本。機械で判定できるのはここまで。"]);
+        assert_eq!(
+            done_lines(18),
+            vec!["", "リンク 18 本。コマンドで判定できるのはここまで。"]
+        );
     }
 }

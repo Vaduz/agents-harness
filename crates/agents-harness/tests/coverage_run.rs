@@ -190,7 +190,7 @@ fn a_repository_without_the_language_is_told_nothing() {
     let (code, out) = coverage(&root, &[], false);
     assert_eq!(code, 0, "{out}");
     assert!(
-        out.contains("· rust: 変えた .rs のファイルが無いので、カバレッジは測っていない"),
+        out.contains("· rust: 変えた .rs のファイルが無いので、カバレッジを測っていない"),
         "{out}"
     );
     // Switched off in the settings: silent again.
@@ -220,10 +220,10 @@ fn a_share_below_the_limit_stops_the_commit_and_one_at_the_limit_does_not() {
         "{out}"
     );
     assert!(
-        out.contains("テストが通っていない行:\n  src/lib.rs: 8, 9, 10\n"),
+        out.contains("テストが実行していない行:\n  src/lib.rs: 8, 9, 10\n"),
         "{out}"
     );
-    assert!(out.contains("直し方: これらの行を通すテストを足す"), "{out}");
+    assert!(out.contains("直すには、これらの行を実行するテストを追加する"), "{out}");
 }
 
 #[test]
@@ -234,7 +234,7 @@ fn too_few_changed_lines_are_not_judged_and_the_minimum_number_is() {
     let (code, out) = judged(&root, &given);
     assert_eq!(code, 0, "{out}");
     assert!(
-        out.contains("· rust: 数えられる変えた行が 9 行（下限 10 行）なので判定しない。通った 0"),
+        out.contains("· rust: 数える変えた行が 9 行で、下限の 10 行より少ないので判定しない。テストが実行した行 0"),
         "{out}"
     );
     // Pair: 10 changed lines, none run: judged, and stopped.
@@ -277,7 +277,7 @@ fn only_lines_that_were_changed_and_instrumented_are_counted() {
     let (code, out) = judged(&root, &given);
     assert_eq!(code, 0, "{out}");
     assert!(
-        out.contains("変えた行 7/7（100.0%）") || out.contains("数えられる変えた行が 7 行"),
+        out.contains("変えた行 7/7（100.0%）") || out.contains("数える変えた行が 7 行"),
         "{out}"
     );
     assert!(out.contains("全体 "), "{out}");
@@ -315,7 +315,7 @@ fn test_code_is_not_counted_and_the_same_lines_outside_it_are() {
     let (code, out) = judged(&root, &given);
     assert_eq!(code, 0, "{out}");
     assert!(
-        out.contains("#[cfg(test)] の項目の終わりが見つからず、除かなかった: src/lib.rs:11"),
+        out.contains("#[cfg(test)] の項目の終わりが見つからないので、除外していない: src/lib.rs:11"),
         "{out}"
     );
 }
@@ -392,7 +392,9 @@ fn a_file_that_differs_from_the_index_is_set_aside_and_said_so() {
     let (code, out) = judged(&root, &given);
     assert_eq!(code, 0, "{out}");
     assert!(
-        out.contains("index と作業ツリーが違う 1 件のファイルは、行番号が合わないので判定から外した: src/lib.rs"),
+        out.contains(
+            "index とワーキングツリーの内容が違う 1 件のファイルは、行番号が合わないので判定していない: src/lib.rs"
+        ),
         "{out}"
     );
     assert!(out.contains("✓ rust: 変えた行 10/10（100.0%）"), "{out}");
@@ -500,7 +502,7 @@ fn a_missing_tool_is_told_and_does_not_fail_the_run_unless_strict() {
     assert_eq!(code, 0, "failed only because a tool is missing: {out}");
     assert!(
         out.contains(
-            "— rust: カバレッジは測っていない（cargo-llvm-cov・llvm-tools が無い）。入れる: mise install github:taiki-e/cargo-llvm-cov && rustup component add llvm-tools"
+            "— rust: cargo-llvm-cov・llvm-tools が無いので、カバレッジを測っていない。インストールする: mise install github:taiki-e/cargo-llvm-cov && rustup component add llvm-tools"
         ),
         "{out}"
     );
@@ -514,7 +516,9 @@ fn a_missing_tool_is_told_and_does_not_fail_the_run_unless_strict() {
     let (code, out) = coverage(&root, &[], true);
     assert_eq!(code, 0, "{out}");
     assert!(
-        out.contains("カバレッジは測っていない（llvm-tools が無い）。入れる: rustup component add llvm-tools"),
+        out.contains(
+            "llvm-tools が無いので、カバレッジを測っていない。インストールする: rustup component add llvm-tools"
+        ),
         "{out}"
     );
     assert!(calls(&root).is_empty(), "started cargo although tools are missing");
@@ -601,7 +605,7 @@ fn the_lines_of_an_old_build_do_not_count_and_the_lines_of_this_build_that_did_n
     assert_eq!(code, 0, "{out}");
     assert!(out.contains("✓ rust: 変えた行 10/10（100.0%）"), "{out}");
     assert!(
-        out.contains("· rust: 古い build の実行ファイルを消した（1 個。レポートに古い行を載せないため）"),
+        out.contains("· rust: 古いビルドの実行ファイルを削除した（1 個。レポートに古い行が残らないようにする）"),
         "{out}"
     );
     assert!(!old.exists(), "the executable from the old build remains");
@@ -613,7 +617,7 @@ fn the_lines_of_an_old_build_do_not_count_and_the_lines_of_this_build_that_did_n
     // Pair: a run with nothing old left says nothing about removing, and judges the same.
     let (code, out) = coverage(&root, &[], true);
     assert_eq!(code, 0, "{out}");
-    assert!(!out.contains("古い build"), "{out}");
+    assert!(!out.contains("古いビルド"), "{out}");
 
     // Failing example: a line of this build that the tests did not run still counts, with the old executable present
     // again. Only the 3 lines are listed, and the 10 comments are not.
@@ -655,7 +659,7 @@ fn an_old_executable_that_is_not_a_target_of_the_workspace_is_not_removed_and_it
         "removed something that is not the target of the workspace"
     );
     assert!(out.contains("変えた行 10/20（50.0%）"), "{out}");
-    assert!(!out.contains("古い build"), "{out}");
+    assert!(!out.contains("古いビルド"), "{out}");
 }
 
 #[test]
@@ -666,7 +670,7 @@ fn a_failing_measurement_fails_the_run_and_shows_the_end_of_its_output() {
     let (code, out) = coverage(&root, &[], true);
     assert_eq!(code, 1, "{out}");
     assert!(
-        out.contains("✗ rust: 測定の中でビルドかテストが落ちた（終了コード 101）ので、判定していない"),
+        out.contains("✗ rust: 測定中のビルドかテストが失敗した（終了コード 101）ので、判定していない"),
         "{out}"
     );
     assert!(out.contains("test a_test ... FAILED"), "{out}");
@@ -722,7 +726,7 @@ fn always_measures_even_when_nothing_changed_and_otherwise_it_does_not() {
     assert_eq!(code, 0, "{out}");
     assert_eq!(measured(&root).len(), 1, "{out}");
     assert!(
-        out.contains("· rust: 数えられる変えた行が 0 行（下限 10 行）なので判定しない"),
+        out.contains("· rust: 数える変えた行が 0 行で、下限の 10 行より少ないので判定しない"),
         "{out}"
     );
     // A failing test run fails `--always` even with nothing changed: the step is also the test run.
@@ -767,17 +771,17 @@ fn install_adds_the_missing_tool_and_component_and_install_false_adds_nothing() 
         "{out}"
     );
     assert!(
-        out.contains("カバレッジの道具を入れた: github:taiki-e/cargo-llvm-cov"),
+        out.contains("カバレッジのツールをインストールした: github:taiki-e/cargo-llvm-cov"),
         "{out}"
     );
-    assert!(out.contains("toolchain に component を足した: llvm-tools"), "{out}");
+    assert!(out.contains("toolchain に component を追加した: llvm-tools"), "{out}");
     // Pair: switched off, nothing is installed (and the missing tools are still told). Without `--install` neither.
     fs::remove_file(&log).unwrap();
     settings(&root, "install = false");
     let (code, out) = coverage(&root, &["--install"], true);
     assert_eq!(code, 0, "{out}");
     assert!(calls(&root).is_empty(), "{:?}", calls(&root));
-    assert!(out.contains("カバレッジは測っていない"), "{out}");
+    assert!(out.contains("カバレッジを測っていない"), "{out}");
     settings(&root, "");
     let (_code, _out) = coverage(&root, &[], true);
     assert!(calls(&root).is_empty(), "installed without --install");
@@ -875,7 +879,7 @@ fn with_parallel_a_failing_test_is_named_and_nothing_is_judged() {
     assert_eq!(code, 1, "{out}");
     assert!(out.contains("bin x（終了コード 101）"), "{out}");
     assert!(
-        out.contains("測定の中でビルドかテストが落ちた（終了コード 1）ので、判定していない"),
+        out.contains("測定中のビルドかテストが失敗した（終了コード 1）ので、判定していない"),
         "{out}"
     );
     let all = crate::calls(&root);
@@ -933,7 +937,11 @@ fn with_parallel_a_signal_during_a_step_of_the_tool_ends_it_and_nothing_is_judge
 fn with_parallel_a_step_of_the_tool_that_fails_is_told_and_nothing_is_judged() {
     // What is broken in the fake `cargo`, and what is said of it.
     let rows = [
-        ("metadata ]; then ", "exit 1; ", "cargo の target の場所が分からない"),
+        (
+            "metadata ]; then ",
+            "exit 1; ",
+            "cargo の target ディレクトリが分からない",
+        ),
         (
             "'llvm-cov show-env') ",
             "exit 0; ",
@@ -942,12 +950,12 @@ fn with_parallel_a_step_of_the_tool_that_fails_is_told_and_nothing_is_judged() {
         (
             "'llvm-cov clean') ",
             "echo 'clean broke' >&2; exit 1; ",
-            "cargo llvm-cov clean が落ちた: clean broke",
+            "cargo llvm-cov clean が失敗した: clean broke",
         ),
         (
             "'llvm-cov report') ",
             "echo 'report broke' >&2; exit 1; ",
-            "cargo llvm-cov report が落ちた: report broke",
+            "cargo llvm-cov report が失敗した: report broke",
         ),
     ];
     for (at, (step, broken, said)) in rows.into_iter().enumerate() {

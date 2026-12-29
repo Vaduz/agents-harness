@@ -29,7 +29,7 @@ function main(): number {
   // No package.json = not a target of this check. Say "not applicable" and leave without failing
   // (it may be run directly from outside the language guard).
   if (!fs.existsSync('package.json')) {
-    console.log(say('package.json が無いので check:deps は対象外', 'check:deps does not apply because there is no package.json'));
+    console.log(say('package.json が無いので、check:deps はチェックしません', 'there is no package.json, so check:deps checks nothing'));
     return 0;
   }
   const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8')) as {

@@ -26,14 +26,25 @@ use crate::msg;
 pub fn description() -> String {
     msg!(
         "lint.help",
-        "追跡ファイルの拡張子から決まる linter を回す。
+        "追跡ファイルの拡張子から決まる linter を実行し、指摘があれば終了コード 1 で終わる。
 
     harness lint [パス...] [--json] [--max-files N] [--install]
 
-どの拡張子でどれを回すかは言語ガードの表（{ref:src/agents_harness/docs/languages.md#拡張子から-linter-を決める}）が正本。
-パスを渡さなければ追跡ファイル全部。道具が無いことでは落ちず、入れるコマンドを 1 行出して 0 で終わる。落ちるのは
-linter が指摘を返したときだけ。`--max-files` は 1 回に掛ける件数の上限（超えたら回さない。0 なら上限なし）。
-`--install` は、回す前に足りない道具を入れる（`[linters] install = false` なら何もしない）。"
+実行する linter:
+- 拡張子と linter の対応の定義は、言語ガードの表（{ref:src/agents_harness/docs/languages.md#拡張子から-linter-を決める}）にある。
+- パスを指定しなければ、追跡ファイルの全部が対象。
+- 設定の `[linters] skip` に書いた linter は実行しない。
+- ツールが無い linter は実行せず、インストールするコマンドを出力する。これは失敗にしない。
+
+オプション:
+    --install       実行する前に、無いツールをインストールする（[linters] install = false なら何もしない）
+    --max-files N   linter に渡すファイル数の合計が N を超えたら、何も実行せず、その件数を出力する。0 か指定なしは上限なし
+    --json          結果を JSON で出力する
+
+終了コード:
+    0  指摘が無い（ツールが無い場合と、上限を超えた場合も含む）
+    1  linter が指摘を返した、起動できない、または 300 秒で終わらない
+    2  知らないフラグ"
     )
 }
 

@@ -30,25 +30,25 @@ Subcommands:
     hook              starts the body of a hook (hook <name>. hook --help for the list of names)
 
   Code checks:
-    lint              linters chosen by file extension
-    coverage          measures the tests of the languages that are present, and stops a commit whose changed lines the tests do not run
-    size              measures the code size (file size, function length, number of arguments) of the languages that are present, and stops what is over its limit
-    ts-syntax         whether the bundled TypeScript parses
-    exports           unused value exports (Node)
-    cycles            circular references between parent and child (Node)
-    mocks             mocks that no longer take effect (Node)
-    deps              undeclared dependencies (Node)
+    lint              runs the linters chosen by file extension
+    coverage          measures test coverage, and fails when the tests do not cover enough of the changed lines
+    size              reports files, functions and argument lists that are over their limit as errors
+    ts-syntax         checks that the tracked TypeScript parses
+    exports           finds exports that nothing imports (Node)
+    cycles            finds circular imports between a parent and its child file (Node)
+    mocks             finds mocks that no longer take effect (Node)
+    deps              finds undeclared dependencies (Node)
 
   Documents:
     docs              check that the paths, links and headings in the documents exist
     markup            check the Markdown notation of the documents
     terms             check the documents for old terms (--staged for only the .md files being committed)
-    claims            leftover identifiers and the list of countable claims
-    drift             co-change drift between a section and the code it refers to
+    claims            lists identifiers that are not in the source, and countable claims
+    drift             orders sections by how often only the code they refer to changed
     doc-search        searches the sections of the documents for the terms of a query
-    adr-next          takes the next ADR number
-    link-inventory    the ledger of links between documents (used by the doc-link-audit skill)
-    link-sweep        sweeps the forms in the ledger that can be judged by machine (used by the doc-link-audit skill)
+    adr-next          reserves the next ADR number
+    link-inventory    makes the list of links between documents (used by the doc-link-audit skill)
+    link-sweep        prints the forms in the link list that a command can judge (used by the doc-link-audit skill)
 
   Agent sessions:
     start             the launcher that starts the Organizer and the Workers
@@ -659,173 +659,232 @@ Hook names:
 ### lint
 
 ```text
-lint — linters chosen by file extension
+lint — runs the linters chosen by file extension
 
-Runs the linters chosen by the extensions of the tracked files.
+Runs the linters chosen by the extensions of the tracked files, and ends with exit code 1 if there is a finding.
 
     harness lint [path...] [--json] [--max-files N] [--install]
 
-The language guard table (src/agents_harness/locales/en/docs/languages.md#decide-linters-from-file-extensions) is the source of truth for which
-linter runs on which extension. Without paths, it lints all tracked files. A missing tool does not make it fail: it prints the
-command that installs the tool on one line and exits 0. It fails only when a linter reports findings. `--max-files` is the
-upper limit on the number of files per run (above it, nothing runs; 0 means no limit). `--install` installs the missing tools
-before running (it does nothing when `[linters] install = false`).
+Linters that run:
+- Which linter goes with which extension is defined by the language guard table (src/agents_harness/locales/en/docs/languages.md#decide-linters-from-file-extensions).
+- Without paths, all tracked files are linted.
+- A linter named in `[linters] skip` of the settings is not run.
+- A linter whose tool is missing is not run, and the command that installs the tool is printed. This is not a failure.
+
+Options:
+    --install       install the missing tools before running (nothing happens with [linters] install = false)
+    --max-files N   if the number of files handed to the linters is over N in total, run nothing and print the number. 0, or no option, means no limit
+    --json          print the result as JSON
+
+Exit codes:
+    0  no finding (also when a tool is missing, and when the limit is exceeded)
+    1  a linter reported a finding, could not be started, or did not finish in 300 seconds
+    2  unknown flag
 ```
 
 ### coverage
 
 ```text
-coverage — measures the tests of the languages that are present, and stops a commit whose changed lines the tests do not run
+coverage — measures test coverage, and fails when the tests do not cover enough of the changed lines
 
-Measures the tests of the languages that are present, and stops a commit whose changed lines the tests do not run.
+Measures the test coverage of the languages in the repository, and ends with exit code 1 if the tests do not cover enough of the lines the commit changes.
 
     harness coverage [--always] [--strict] [--install] [--parallel] [--lcov <file>]
 
-How each language is measured is defined by the language guard table (src/agents_harness/locales/en/docs/languages.md#test-coverage).
-The changed lines are the lines added by `git diff --cached`. Of those, the lines that can be counted (instrumented lines, without
-test code and without files that match `[coverage] exclude`) are looked at: if the share the tests ran is below `[coverage] min_changed`,
-the command exits 1 and lists the lines that were not run. If the countable changed lines are fewer than `[coverage] min_lines`, the share
-is not judged. The share of the whole is only shown for reference, and no earlier value is stored. In a repository without the language,
-it prints nothing. A missing tool (cargo-llvm-cov and llvm-tools) does not make it fail: it prints on one line that nothing was measured
-and the command that installs the tool, and exits 0. `--always` measures even when no line changed (when this step also serves as the
-test run). `--strict` exits 1 also when a tool is missing (for a CI that has the tools). `--install` installs the missing tools before
-measuring (it does nothing when `[coverage] install = false`). `--lcov` does not measure, and judges by the given report.
-`--parallel` is for this repository's own `check --harness`: it measures with several Rust test executables run at a time.
+What is judged:
+- The changed lines are the lines that `git diff --cached` adds. Of those, the instrumented lines are counted. Test code and files that match `[coverage] exclude` are not counted.
+- If the share of the counted lines that the tests run is below `[coverage] min_changed`, the lines that were not run are printed.
+- With fewer counted lines than `[coverage] min_lines`, nothing is judged.
+- The share of the whole is printed for reference. No earlier value is stored.
+- How each language is measured is defined by the language guard table (src/agents_harness/locales/en/docs/languages.md#test-coverage). In a repository without the language, nothing is printed.
+- Without the tools (cargo-llvm-cov and llvm-tools), nothing is measured, and the command that installs them is printed.
+
+Options:
+    --always          measure also when no line changed (when this command also serves as the test run)
+    --strict          also fail when a tool is missing or the diff of the commit cannot be read (for a CI that has the tools)
+    --install         install the missing tools before measuring (nothing happens with [coverage] install = false)
+    --lcov <file>     do not measure, and judge by the given lcov report
+    --parallel        measure while running several Rust test executables at a time (for the harness's own check --harness)
+
+Exit codes:
+    0  the limit is met, or nothing is judged
+    1  the limit is not met, the measurement failed, or the report or a regular expression of `[coverage] exclude` cannot be read. With --strict, also when a tool is missing or the diff cannot be read
+    2  wrong arguments
 ```
 
 ### size
 
 ```text
-size — measures the code size (file size, function length, number of arguments) of the languages that are present, and stops what is over its limit
+size — reports files, functions and argument lists that are over their limit as errors
 
-Measures the code size (the size of a file, the length of a function, the number of arguments of a function) of the languages that are present, and stops what is over its limit.
+Measures the code size of the languages in the repository, and ends with exit code 1 if anything is over its limit.
 
     harness size [--no-gate] [--findings <file>]
 
-The items and their limits are `file_lines`, `function_lines` and `arguments` of `[size]` (the defaults are 300 lines, 100 lines and 7), and the limits of
-a language are written in `[size.<language>]` (0 follows the common limit, and a negative number does not judge that item for the language). Which languages are
-measured, and how, is decided by the table of the measurers of the languages (`languages::size::SIZES`), and it runs by itself in a repository that has the language.
-In a repository without the language it prints nothing. The size of a file counts the lines without blank lines and comment lines, and a file that only holds
-tests is not counted. A file that holds one semantic space and is not split passes by a path and a reason in `[size.exempt]`. A row with an empty reason, and a row whose file
-is not over the limit, is missing or is not counted, is stopped as a row the table does not need.
-A missing tool does not make it fail: it prints one line saying what was not measured, and exits 0. It exits 1 when something is over its limit, when the table has a row it does not
-need, or when the measuring failed. `--no-gate` lists everything, exempt files too, and exits 0. `--findings` does not measure: it judges the given JSON (an array in the form the
-measurers hand over) by the limits of each language.
+What is measured:
+- The lines of a file, the lines of a function, and the number of arguments of a function. The limits are `file_lines`, `function_lines` and `arguments` of `[size]` in the settings; the defaults are 300 lines, 100 lines and 7.
+- The limits of one language go in `[size.<language>]`. 0 uses the common limit, and a negative number means the item is not judged for that language.
+- Blank lines and comment lines do not count as lines of a file. A file that only holds tests is not counted.
+- A file that holds one semantic space and is not split is exempted by writing its path and a reason in `[size.exempt]`. A row with an empty reason, and a row whose file is missing, is not over the limit or is not counted, is an error as a row that is not needed.
+- How each language is measured is defined in `languages::size::SIZES`. In a repository without the language, nothing is printed. Without a tool, what was not measured is printed.
+
+Options:
+    --no-gate           print the list, exempt files included, and do not fail
+    --findings <file>   do not measure; judge the given JSON (an array of measurements) by the limits of each language
+
+Exit codes:
+    0  nothing is over its limit, or --no-gate
+    1  something is over its limit, `[size.exempt]` has a row that is not needed, or the measurement failed
+    2  wrong arguments, or the file of --findings cannot be read or has the wrong form
 ```
 
 ### ts-syntax
 
 ```text
-ts-syntax — whether the bundled TypeScript parses
+ts-syntax — checks that the tracked TypeScript parses
 
-Checks only that the bundled TypeScript parses.
+Checks that the tracked TypeScript files parse, and ends with exit code 1 if a file does not.
 
     harness ts-syntax [path...] [--json]
 
-It checks syntax only, not types or style (those belong to the typecheck and lint of the derived repository). It only passes
-the source to the bun transpiler, so it needs neither the network nor bun install. Without bun, it prints one line and exits 0.
-It fails only when bun is present and the syntax is broken (the reason is in
-src/agents_harness/locales/en/docs/languages.md#do-not-put-packagejson-at-the-root).
+What is checked:
+- The targets are `.ts` and `.tsx`. Without paths, all tracked files are targets.
+- Only the syntax is checked, not types or coding style.
+- It uses the transpiler of bun, and needs neither the network nor `bun install`. Without bun, it says so and checks nothing.
+
+Options:
+    --json  print the result as JSON
+
+Exit codes:
+    0  every file parses (also when bun is missing or cannot be started)
+    1  a file does not parse
+    2  unknown flag
+
+For details, see src/agents_harness/locales/en/docs/languages.md#do-not-put-packagejson-at-the-root.
 ```
 
 ### exports
 
 ```text
-exports — unused value exports (Node)
+exports — finds exports that nothing imports (Node)
 
-Finds exports that are not imported from anywhere.
+Finds exports that nothing imports, and ends with exit code 1 if there is a value export among them.
 
-harness exports             # = bun run check:exports (exit 1 if there is even one value)
-harness exports --list      # list them one by one
-harness exports --no-fail   # report only and exit 0 (when you want to see the list of types)
+    harness exports [--roots a,b] [--next-dirs a,b] [--pages-functions-dir d] [--allow path:name=reason] [--list] [--no-fail]
 
-Arguments (in a derived repository, run it from the entry point `.agents/harness/bin/bootstrap`):
---roots a,b              directories to scan (default: all tracked files)
---next-dirs web,admin    directories of Next.js apps. The names of the conventions under them (GET, metadata, dynamic and so on) are not counted
---pages-functions-dir f  directory of Cloudflare Pages Functions. `onRequest*` is not counted
---allow path:name=reason allow an export that is looked up through a string. A reason is required. It can be repeated
+What is checked:
+- The targets are the tracked TypeScript files. An import from a test counts as a use.
+- Types, and exports of an unknown kind, are only reported and do not fail the check (a type can be passed by its structure, so it may never be imported).
+- It needs typescript 5 or 6, and bun.
 
-Register the arguments as a command in exports of `[node.commands]` in `.config/agent-harness.toml`
-(example: `exports = ".agents/harness/bin/bootstrap exports --next-dirs web,admin"`). If it is registered,
-`harness exports` and doctor run that command. A `harness exports` called from inside the registered command runs this bundled checker.
+Options:
+    --roots a,b              directories to scan (default: all tracked files)
+    --next-dirs web,admin    directories of Next.js apps. Names fixed by the conventions under them (GET, metadata, dynamic and so on) are not counted
+    --pages-functions-dir d  directory of Cloudflare Pages Functions. `onRequest*` is not counted
+    --allow path:name=reason allow an export that is referred to by a string. A reason is required; repeatable
+    --list                   print the exports found, one per line
+    --no-fail                only report, and do not fail even with value exports
 
-To include it in the pre-commit checks, add `harness exports` to `[git.pre_commit] steps` in `.config/agent-harness.toml`.
-Only values fail; types and unknown kinds are only reported (types are passed structurally, so they are not imported).
+Registration:
+- Register the arguments as a command in exports of `[node.commands]` in `.config/agent-harness.toml` (for example `exports = ".agents/harness/bin/bootstrap exports --next-dirs web,admin"`).
+- When a command is registered, `harness exports` and doctor run it. Inside the registered command, `harness exports` runs the bundled checker.
+- To add it to the checks before a commit, add `harness exports` to `[git.pre_commit] steps`.
 
-The decision logic is in the children of `src/agents_harness/code/exportGraph.ts` (covered by unit tests). The scan is
-`src/agents_harness/code/repoScan.ts`.
-The comparison of tools (agreement rate and speed against knip and eslint-plugin-import-x) is in the agents-harness decision record languages, "未使用 export の検査は import の辺で見て、テストからの利用も数える".
+Exit codes:
+    0  no value export, or --no-fail
+    1  there is a value export, or the checker cannot run (for example with typescript 7)
+    2  unknown flag, or --allow without a reason
+    127  bun or typescript is missing
 ```
 
 ### cycles
 
 ```text
-cycles — circular references between parent and child (Node)
+cycles — finds circular imports between a parent and its child file (Node)
 
-Finds two-way imports between a parent `<name>.ts` and its child `<name>/<semantic area>.ts`.
+Finds pairs of a parent file `<name>.ts` and a child file `<name>/<semantic space>.ts` that import each other, and ends with exit code 1 if there is one.
 
-harness cycles        # = bun run check:cycles (exit 1 if there is even one pair)
+    harness cycles [--roots a,b]
 
-Arguments (in a derived repository, run it from the entry point `.agents/harness/bin/bootstrap`):
---roots a,b        directories to scan (default: all tracked files)
+What is checked:
+- The targets are the tracked TypeScript files. Type-only imports count too.
+- Only pairs of a parent and a child are looked at, not siblings, and not cycles of three or more files.
+- It needs typescript 5 or 6, and bun.
 
-Register the arguments as a command in cycles of `[node.commands]` in `.config/agent-harness.toml`
-(example: `cycles = ".agents/harness/bin/bootstrap cycles --roots src"`). If it is registered,
-`harness cycles` and doctor run that command. A `harness cycles` called from inside the registered command runs this bundled checker.
+Options:
+    --roots a,b  directories to scan (default: all tracked files)
 
-To include it in the pre-commit checks, add it to `[git.pre_commit] steps` in `.config/agent-harness.toml`. It needs the
-import graph of all files, so it cannot be an eslint rule (the same reason as `check:exports`).
+Registration:
+- Register the arguments as a command in cycles of `[node.commands]` in `.config/agent-harness.toml` (for example `cycles = ".agents/harness/bin/bootstrap cycles --roots src"`).
+- When a command is registered, `harness cycles` and doctor run it. Inside the registered command, `harness cycles` runs the bundled checker.
+- To add it to the checks before a commit, add `harness cycles` to `[git.pre_commit] steps`.
 
-The decision logic is in `src/agents_harness/code/moduleCycles.ts` (covered by unit tests; why it fails is also there).
-This file only calls the scan and reports.
+Exit codes:
+    0  no pair imports each other
+    1  there is such a pair, or the checker cannot run (for example with typescript 7)
+    2  unknown flag
+    127  bun or typescript is missing
 ```
 
 ### mocks
 
 ```text
-mocks — mocks that no longer take effect (Node)
+mocks — finds mocks that no longer take effect (Node)
 
-Checks that the names returned by a `vi.mock` factory exist in the module it mocks.
+Checks that the names a `vi.mock` factory returns are exports of the module it replaces, and ends with exit code 1 if one is not.
 
-harness mocks        # = bun run check:mocks (exit 1 if there is even one)
+    harness mocks [--roots a,b]
 
-Arguments (in a derived repository, run it from the entry point `.agents/harness/bin/bootstrap`):
---roots a,b        directories to scan (default: all tracked files)
+What is checked:
+- The targets are the `vi.mock` calls in the tracked `.test.ts` and `.test.tsx` files.
+- A factory whose names cannot be determined statically, and a mock without a factory, are not looked at.
+- A mock of a name that is not exported replaces nothing. The test runs the real code, so it may not fail when the mock stops taking effect.
+- It needs typescript 5 or 6, and bun.
 
-Register the arguments as a command in mocks of `[node.commands]` in `.config/agent-harness.toml`
-(example: `mocks = ".agents/harness/bin/bootstrap mocks --roots src"`). If it is registered,
-`harness mocks` and doctor run that command. A `harness mocks` called from inside the registered command runs this bundled checker.
+Options:
+    --roots a,b  directories to scan (default: all tracked files)
 
-To include it in the pre-commit checks, add it to `[git.pre_commit] steps` in `.config/agent-harness.toml`.
-When a split moves a function to another module, the mock may only stop taking effect without failing,
-and then `npm test` stays green while only the verification is lost (→ `src/agents_harness/code/mockTargets.ts`).
+Registration:
+- Register the arguments as a command in mocks of `[node.commands]` in `.config/agent-harness.toml` (for example `mocks = ".agents/harness/bin/bootstrap mocks --roots src"`).
+- When a command is registered, `harness mocks` and doctor run it. Inside the registered command, `harness mocks` runs the bundled checker.
+- To add it to the checks before a commit, add `harness mocks` to `[git.pre_commit] steps`.
 
-The decision logic is in `src/agents_harness/code/mockTargets.ts` (covered by unit tests). The scan and the resolution
-share `src/agents_harness/code/repoScan.ts` with `check:exports` / `check:cycles`.
+Exit codes:
+    0  no such name
+    1  there is such a name, or the checker cannot run (for example with typescript 7)
+    2  unknown flag
+    127  bun or typescript is missing
 ```
 
 ### deps
 
 ```text
-deps — undeclared dependencies (Node)
+deps — finds undeclared dependencies (Node)
 
-Finds imports that are not declared (phantom dependencies).
+Finds packages that are imported without being declared in package.json (phantom dependencies), and ends with exit code 1 if there is one.
 
-harness deps        # = bun run check:deps
+    harness deps [--roots a,b] [--provided name]
 
-Arguments (in a derived repository, run it from the entry point `.agents/harness/bin/bootstrap`):
---roots a,b        directories to scan (default: all tracked files)
---provided name    do not count the name of a virtual module that the bundler resolves as an undeclared import. It can be repeated
+What is checked:
+- The targets are the tracked `.ts`, `.tsx`, `.mjs` and `.js` files.
+- Relative paths, tsconfig aliases, built-in modules of Node, and virtual modules that the bundler or runner resolves need no declaration.
+- In a repository without package.json, nothing is checked.
+- It needs bun.
 
-Register the arguments as a command in deps of `[node.commands]` in `.config/agent-harness.toml`
-(example: `deps = ".agents/harness/bin/bootstrap deps --provided my-virtual-module"`). If it is registered,
-`harness deps` and doctor run that command. A `harness deps` called from inside the registered command runs this bundled checker.
+Options:
+    --roots a,b      directories to scan (default: all tracked files)
+    --provided name  do not count the name of a virtual module that the bundler resolves as undeclared; repeatable
 
-A missing declaration is caught by none of lint, test, or type checking. It passes as long as the package exists
-transitively in the local node_modules, and breaks the moment the dependencies of the package that provides it change
-(Example: `@next/eslint-plugin-next` was imported without being declared, and lint stopped the moment the provider was removed).
+Registration:
+- Register the arguments as a command in deps of `[node.commands]` in `.config/agent-harness.toml` (for example `deps = ".agents/harness/bin/bootstrap deps --provided my-virtual-module"`).
+- When a command is registered, `harness deps` and doctor run it. Inside the registered command, `harness deps` runs the bundled checker.
+- To add it to the checks before a commit, add `harness deps` to `[git.pre_commit] steps`.
 
-The decision logic is in phantomDeps.ts (covered by unit tests). This file does only I/O.
+Exit codes:
+    0  no undeclared import
+    1  there is an undeclared import, or the checker cannot run
+    2  unknown flag
+    127  bun is missing
 ```
 
 ## Documents
@@ -943,76 +1002,54 @@ For details, see src/agents_harness/locales/en/docs/documentation.md#keep-the-so
 ### claims
 
 ```text
-claims — leftover identifiers and the list of countable claims
+claims — lists identifiers that are not in the source, and countable claims
 
-A periodic review that lists the identifiers and the countable claims in documents
-(→ src/agents_harness/locales/en/docs/documentation.md#of-the-periodic-review-only-identifiers-block-a-commit).
+Lists the identifiers in the documents that are not in the source, and the countable claims, and ends with exit code 1 if an identifier is not declared.
 
-    harness claims            the identifier side stops the commit
-    harness claims <doc>.md   look at that .md file only
-    harness claims --no-gate  only print the lists
-    harness claims --json     machine-readable (always exit 0)
+    harness claims            check the tracked .md files
+    harness claims <doc>.md   check only the given .md files
+    harness claims --no-gate  only print the list, and do not fail
+    harness claims --json     print the list as JSON (always exit code 0)
 
-**The two lists differ in nature, so only the first one stops a commit.**
+What is listed:
+- Identifiers that are not in the source: words written in backquotes that do not occur once in the source (names left over from a rename or removal). The extensions of the source files are `[docs] identifier_source_extensions`. Declare a word that may stay, such as the name of another product or a constant of the OS, with a reason in `[docs.identifier_placeholders]`. An empty reason is not a declaration.
+- Countable claims: lines with a number and a unit, such as "3 tables" or "5 phases", and where they are. The reader counts; the command does not compare numbers. The unit words are `[docs] count_units`; if it is empty, this part is not printed.
 
-- The identifier side stops the commit. If even one identifier appears that is not in the declarations with reasons
-  (`[docs.identifier_placeholders]`), it exits 1. The noise is finite and every item gets a reason (names of other products,
-  POSIX constants, function names in examples). If an item appears for which no reason can be written, it is a real leftover.
-- The countable-claim side does not stop the commit. The source of N differs from claim to claim and cannot be matched by a
-  machine, so a count does not make it fail
-  (→ src/agents_harness/locales/en/docs/documentation.md#of-the-periodic-review-only-identifiers-block-a-commit).
+Without file arguments, the files excluded by the `[docs.exempt]` and `[docs.claims_exempt]` tables are not checked. The targets of file paths are checked by `harness docs`.
+With [docs] enabled = false, nothing is checked.
 
-Stopping is **the default**, and opting out is explicit (`--no-gate`). It avoids a form that silently passes when someone
-forgets to add a flag. `--json` has machine readers (doctor and the case tables), so it always exits 0 and reports on stderr
-that it does not stop.
+Exit codes:
+    0  no undeclared identifier, or --no-gate or --json
+    1  there is an undeclared identifier
+    2  unknown flag
 
-It outputs two lists.
-
-1. Identifiers that do not exist in the sources. Tokens inside backquotes that never appear anywhere in the sources (leftovers
-   of renames and removals). The source extensions used for matching are `[docs] identifier_source_extensions`. The tool
-   assumes that items to ignore will appear: names of other products, POSIX constants, and function names in examples keep
-   appearing every time.
-2. Countable claims. Claims that come with a number, such as `3 表` or `5 フェーズ`, listed with their positions.
-   **They are not matched by a machine.** The source of N differs from claim to claim, so false positives would outweigh
-   the gain. They are listed as an entry point for a person to count again. The unit words are `[docs] count_units`; when that
-   is empty, nothing is listed.
-
-Broken references to file paths are checked by ① of the check that references exist (`harness docs`), so they are not handled
-here. The target documents are the set shared by the 4 checks (tracked .md files minus the `[docs.exempt]` family), minus the
-exclusions of this tool only (the `[docs.claims_exempt]` family). It does not keep a separate list (the repository this came
-from listed only 3 documents here, so it never looked at the leftovers in the documents for each area).
+For details, see src/agents_harness/locales/en/docs/documentation.md#of-the-periodic-review-only-identifiers-block-a-commit.
 ```
 
 ### drift
 
 ```text
-drift — co-change drift between a section and the code it refers to
+drift — orders sections by how often only the code they refer to changed
 
-Co-change drift between a section of a document and the code that the section references. It outputs **candidates in the
-order to reread**.
+Prints the sections of the documents in the order of how often only the code they refer to changed. Use it to decide what to reread first.
 
     harness drift [--min 20] [--top 25]
 
-What it outputs is not the sections that have rotted but a ranking of **the sections that had the most chances to rot**. It
-counts the commits that touched code referenced by a section without also fixing the document that contains the section. The
-reader decides what to act on.
+What is counted:
+- The commits that changed code a section refers to in backquotes without changing the document of that section. This is not evidence that the text is out of date, but the number of chances for it to become so.
+- The documents are the tracked .md files, except those excluded by the `[docs.exempt]` tables and ADRs. Sections are separated by the headings `#` to `###`.
+- The code is the tracked files whose extension is in `[docs] drift_extensions`, except those that start with a prefix of `[docs] drift_exclude`.
+- Read the number, not the rate: when documents are fixed in separate commits, the rate is 100%. A section that refers to more paths ranks higher.
 
-It is not part of the checks before a commit. It is not a tool that stops on a count but an entry point for periodic reading
-(→ src/agents_harness/locales/en/docs/documentation.md#of-the-periodic-review-only-identifiers-block-a-commit).
+Options:
+    --min 20  print only the sections with at least this number
+    --top 25  number of sections to print
 
-How to read it.
+Exit codes:
+    0  printed (also when no section matched)
+    2  unknown flag
 
-- **Look at absolute counts, not rates.** When documents are fixed in separate commits, the rate stays at 100%.
-- Data and generated files are not counted. Mixing in files whose content changes every day keeps the sections that describe
-  policy at the top and breaks the ranking. The target extensions are `[docs] drift_extensions`.
-- Sections that reference more paths rank higher. They also have a larger area that can break, so this is mostly reasonable.
-- ADRs are not included. They are records of decisions, and a decision is changed by adding a new record instead of rewriting
-  the old one, so reporting "the code changed N times" leads to no action and only dilutes the ranking.
-
-Measuring by "the difference in last-modified dates" is not adopted. Comparing the last modification of a section with that of
-the code **becomes useless right after the documents are rewritten together** (every section gets that date). What it can
-measure is "the day the text was touched", not "the day the claim was verified". Co-change looks at the whole history, so it is
-not affected by this.
+For details, see src/agents_harness/locales/en/docs/documentation.md#of-the-periodic-review-only-identifiers-block-a-commit.
 ```
 
 ### doc-search
@@ -1020,146 +1057,113 @@ not affected by this.
 ```text
 doc-search — searches the sections of the documents for the terms of a query
 
-Prints the sections of the tracked documents that hold terms of the query, the best first. Use it to find a past decision or rule without knowing its wording.
+Prints the sections of the tracked documents that hold the terms of a query, best first. Use it to search for past decisions and rules without knowing their wording.
 
-    harness doc-search <words>...                      search everything
-    harness doc-search --path docs/decisions <words>... print only the sections of that file or directory (may be repeated)
-    harness doc-search --limit 3 <words>...            the number to print (10 by default)
-    harness doc-search --json <words>...               the machine-readable form
-    harness doc-search -- <words>...                   search for words that start with `-` (everything after `--` is words)
+    harness doc-search <term>...                      search everything
+    harness doc-search --path docs/decisions <term>... print only the sections of that file or directory (repeatable)
+    harness doc-search --limit 3 <term>...            number of results (default 10)
+    harness doc-search --json <term>...               print the result as JSON
+    harness doc-search -- <term>...                   search for a term that starts with `-` (everything after `--` is a term)
 
-What is searched is every tracked .md of this repository (the content of the working tree; symlinks are left out). Paths that
-start with a prefix of the setting `[docs] search_exclude` are left out (tmp/ by default). Delivered documents and ADRs are
-included when they are tracked.
+What is searched:
+- All tracked .md files (read from the working tree; symlinks are left out). Delivered documents and ADRs are included if they are tracked.
+- Files that start with a prefix of `[docs] search_exclude` in the settings are left out (default: tmp/).
+- A section runs from a heading (of any depth) to the line before the next heading.
+- A run of letters, digits and `_` is one term, lowercased (scripts that separate words with spaces, such as Latin and Cyrillic). Other characters (kana, kanji and so on) are cut into pairs of neighbors. A single kana or kanji cannot be searched.
+- The order is decided by BM25. With `--path`, the statistics are still taken from everything.
+- No index is stored; the files are read at every run. The text of the documents is not sent out of the machine.
+- In a clone with `[docs] search_tokenizer = "sudachi"`, text is split into content words by the morphological analysis of Sudachi instead of pairs. `harness install` and the hook at the start of a session install the dictionary. If it is missing or cannot be read, a line on standard error says so, and pairs are used.
 
-The unit is a heading (of any level) up to the next heading. The output of one hit is `path:start-end  heading` and the line
-that holds the most terms of the query; the body is not printed. To read on, read that range of lines of the path. `--json` is
-an array of path, start, end, heading and line.
+Output:
+- For each result, `path:first-last  heading` and the one line with the most query terms. The text of the section is not printed.
+- --json prints an array of path, start, end, heading and line.
 
-A term is a run of letters, digits and `_` of the scripts that put spaces between words (Latin, Greek, Cyrillic and so on),
-in lower case. A run of other characters (kana, kanji, hangul, Thai and so on, and symbols) is taken 2 neighbouring characters
-at a time, so a single kana or kanji cannot be searched. The order is by BM25, and with `--path` the statistics are still of
-everything searched.
-There is no stored index: it is built at every run. The text of the documents is not sent off the machine.
-
-In a clone with the setting `[docs] search_tokenizer = "sudachi"`, Japanese text is split into content words by the morphological
-analysis of Sudachi instead of 2 characters at a time. doc-search does not fetch the dictionary (`harness install` and the hook
-at the start of a session do). When the dictionary is absent or cannot be loaded, one line on standard error says so and the
-search uses the way above.
-
-The exit code is 0 (searched, also when nothing matched), 1 (the tracked files cannot be listed, or no document to search is
-under `--path`) or 2 (usage error).
+Exit codes:
+    0  searched (also when nothing matched)
+    1  the tracked files cannot be listed, or there is no document under `--path`
+    2  wrong usage
 ```
 
 ### adr-next
 
 ```text
-adr-next — takes the next ADR number
+adr-next — reserves the next ADR number
 
-Takes the next ADR number without duplicates across sessions (C23).
+Reserves the next ADR number and prints the path of the file to create, so that sessions running at the same time do not take the same number.
 
-    harness adr-next <slug>     reserve a number and print <directory>/0005-<slug>.md
-    harness adr-next --list     show the numbers reserved now
-    harness adr-next --release 0005   return a number that was not used
+    harness adr-next <slug> [--dir <directory>]   reserve a number and print <directory>/0005-<slug>.md
+    harness adr-next --list                       print the reserved numbers and the largest existing ones
+    harness adr-next --release 0005               return a number that was not used
 
-Why it is needed: if each session decides "the next free number" by looking at `docs/adr/`, sessions running at the same time
-take the same number. Looking at the directory does not show the numbers that another session has not committed yet (in the
-repository this came from, two ADRs with the same number were actually created).
+How the number is chosen:
+- The number after the largest of the ADRs on disk, the reservations, and the ADRs on the default branch of origin (the remote-tracking ref fetched last). Nothing is sent over the network, so run `git fetch` first if the ref is old.
+- Reservations are kept in the temporary directory of the OS. Clones with the same origin and the same first commit see the same reservations.
+- Reservations are not deleted. Return an unused number with `--release`, or leave the gap.
+- `harness docs` reports a number used twice as an error.
 
-Reservations are kept in the temporary directory of the OS, and all clones look at the same place (the numbers form one
-sequence for the whole project, so separating them per clone would be meaningless). The directory name is made from the first
-12 characters of the SHA of **the first commit of the repository** (`git rev-list --max-parents=0 HEAD`; the smallest one if
-there are several) and the first 12 characters of the sha256 of **the identity of origin** (`adr-numbers-<SHA>-<origin>`). The identity of origin is `git remote get-url origin` (the value with insteadOf expanded) with the
-scheme, the user name and credentials, and the port removed, the scp form (`host:path`) rewritten to `host/path`, the trailing
-`/` and `.git` removed, and the result lowercased. Clones of the same repository get the same place regardless of the directory
-name of the clone or the form of the URL (ssh or https). Repositories with the same first commit but a different origin (a
-repository made from a template, a fork, a mirror) get different places, and so does a clone whose first commit changed because
-its history was rewritten. Previously the name was made from the first commit only, so a template and the repositories made from
-it shared one sequence of numbers. The previous place (`adr-numbers-<SHA>`) is not read.
+Options:
+    --dir <directory>  directory of the ADRs (default: `[docs] adr_dir` of the settings, whose default is docs/adr/)
 
-If origin is a local path (including `file://`), the origin of that repository is followed (up to a depth of 8). If the
-repository reached has no origin, the absolute path of its common git directory is used instead of the URL. A clone without
-origin and a clone cloned from it get the same place. Only a clone with no commit (before the first commit) makes the name from
-the directory name.
+The slug is in kebab-case (lowercase letters, digits and hyphens).
 
-A reservation is created in `x` mode (a creation that fails if the file already exists), so when two processes come at the same
-moment, only one of them wins. Reservations are not deleted. A number that was not used may be returned with `--release` or left
-as a gap (numbers are assigned in order and carry no meaning). Even if the temporary directory disappears, it continues from the
-largest ADR number on disk, so nothing breaks.
-
-The next number also continues from the largest ADR number on **the default branch of origin** (what `refs/remotes/origin/HEAD`
-points at; if there is none, `origin/main`, then `origin/master`), in addition to the largest on disk and the largest in the
-reservations. A number that another clone committed and pushed is not on disk until this clone pulls, and the reservations may not
-show it when they were made in another temporary directory (a session with a different `TMPDIR`) or were cleaned up. What is read
-is the remote-tracking ref last fetched; nothing is communicated (run `git fetch` first if it is old). A file name whose part after
-the number is not in the form of a slug (what `harness docs` counts as an ADR) does not get its number taken again. A collision
-of numbers from an ADR made without going through this reservation, an ADR made on another machine, or a number that arises after
-a rebase is stopped by the check of `harness docs`.
-
-The ADR directory is `[docs] adr_dir` in the config (default `docs/adr/`). `--dir` overrides the config.
+Exit codes:
+    0  reserved, listed, or returned (also for a number that was not reserved)
+    1  the reservation cannot be written or returned
+    2  wrong arguments (without a slug, this text is printed too)
 ```
 
 ### link-inventory
 
 ```text
-link-inventory — the ledger of links between documents (used by the doc-link-audit skill)
+link-inventory — makes the list of links between documents (used by the doc-link-audit skill)
 
-Traverses the `.md` links breadth-first from the table of contents as the root and writes a ledger with one line per link, as
-TSV.
+Follows the `.md` links from AGENTS.md and writes a TSV list with one line per link. It is used for the semantic audit of links between documents.
 
     harness link-inventory <output.tsv> [repository root]
 
-The default root is the working directory at run time. **Do not fix it to an absolute path.**
-If it is fixed, every clone reads the clone of the person who wrote it, so the check "rebuild it in your own clone and
-confirm that it matches the ledger" always matches and becomes meaningless.
+What is read:
+- The `.md` targets are followed breadth-first from AGENTS.md. Without a root, the current working directory is used.
+- Links inside code blocks and inline code are listed too (`harness docs` does not look there). `http` and `mailto` links, and links that are only `#`, are left out.
+- The command only makes the list; it judges nothing.
 
-The entry point of the semantic audit of links between documents
-(→ src/agents_harness/locales/en/skills/doc-link-audit/SKILL.md#semantic-audit-of-links-between-documents).
-This tool only builds the ledger and does not judge.
+Output:
+- The columns are `id`, `depth`, `src`, `line`, `target`, `anchor`, `nth` and `text`. `depth` is the distance from AGENTS.md, and `text` is the label of the link.
+- `nth` says which occurrence of the same `target`, `anchor` and `text` in the same file the row is.
+- `id` follows the order of the rows, so it changes when the list is made again. `line` also moves with edits. To identify a row, use `src`, `target`, `anchor`, `text` and `nth`.
+- A summary of the counts is printed to standard error.
 
-**It collects links differently from the check that references exist (`harness docs`).** That check does not look inside
-fences and inline code, but this tool does. The ledger is a complete survey of "things in the form of a link", and it keeps
-examples inside code blocks as lines too (the audit judges them as `例示`, an example).
-Not creating omissions at the ledger stage makes the counts agree later.
+Exit codes:
+    0  written
+    1  the root has no AGENTS.md, or the output cannot be written
+    2  no output file is given
 
-The columns are `id` / `depth` / `src` / `line` / `target` / `anchor` / `nth` / `text`.
-
-- `depth` is the distance from the root. `text` is the display text of the link (whitespace collapsed to one space).
-- `nth` is the position at which the same `(target, anchor, text)` appears in the file.
-- `line` is not used as a key. It shifts as soon as someone adds a line.
-- `(src, target, anchor, text)` is not a key either. The same combination appears many times in one file.
-  It becomes unique when `nth` is included.
-- `id` is assigned in order, so the numbers move when the ledger is rebuilt. Records do not rely on `id` alone.
+For details, see src/agents_harness/locales/en/skills/doc-link-audit/SKILL.md#semantic-audit-of-links-between-documents.
 ```
 
 ### link-sweep
 
 ```text
-link-sweep — sweeps the forms in the ledger that can be judged by machine (used by the doc-link-audit skill)
+link-sweep — prints the forms in the link list that a command can judge (used by the doc-link-audit skill)
 
-Sweeps the forms in the ledger that a machine can judge. Run this before reading by hand, to reduce the manual work.
+Prints the forms that a command can judge in the link list made by `harness link-inventory`. Run it before reading, to reduce what has to be read by hand.
 
-    harness link-sweep <ledger.tsv> [repository root]
+    harness link-sweep <list.tsv> [repository root]
 
-The ledger is made by `harness link-inventory`.
-This is the second stage of the semantic audit of links between documents
-(→ src/agents_harness/locales/en/skills/doc-link-audit/SKILL.md#semantic-audit-of-links-between-documents).
+Only what the label of a link names is compared with the target. Whether the content of the target matches the claim of the referring text is for a person to read.
 
-It looks only at whether "what the display text claims to be" matches "the destination". Whether the content of the
-destination agrees with the claim of the source cannot be checked by a machine. A person reads that part.
+Forms printed (A to C are mismatches, D and E are candidates to read):
+- A  the file name in the label differs from the file name of the target.
+- B  the ADR number in the label differs from the number of the target ADR. Links whose label is only a number are compared (not one followed by text, as in `the one after ADR NNNN`).
+- C  the section name in the label (`document / section`) differs from the anchor. A difference in numbers, or a label with only part of the section name, is not a mismatch.
+- D  the status of the target ADR has a word that marks it as withdrawn. The part that says it replaces another is left out. The number of ADRs without a status line is printed too.
+- E  links inside a section added later as an update (an addendum and the like). The first heading of a file does not count.
 
-It sweeps 5 forms. A to C are judgments, and D and E are **not judgments but a sorting of candidates to read**.
+Exit codes:
+    0  printed (also when there are mismatches)
+    1  the list cannot be read, or a line number is not a number
+    2  no list is given
 
-4 forms that fail although they are correct are excluded. **Before changing an exclusion condition, first confirm that a
-deliberately broken case fails** (rewriting one line of `text` in the ledger is enough to try it). Each form was excluded after
-it actually produced false positives in a derived repository.
-
-- A claim where text follows the number (the form `ADR NNNN の次`, "after ADR NNNN"). Form B is limited to the number alone.
-- A claim that uses only part of a heading or omits the number. Readers are not confused by it, so it is excluded from form C.
-- Mistaking the title of a file for an addendum section. That would pick up every link to a document whose title contains
-  `更新` (update). Excluding the first heading (= the title), it narrows to the words that claim to be an addendum.
-- Mistaking the side that **replaced** for the side that **was replaced**. It first drops the section that says "replaces …"
-  and then looks for the withdrawal words. Without dropping it, the active side gets mixed into the candidates.
+For details, see src/agents_harness/locales/en/skills/doc-link-audit/SKILL.md#semantic-audit-of-links-between-documents.
 ```
 
 ## Agent sessions

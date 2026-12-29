@@ -101,8 +101,13 @@ pub fn write_out(dir: &Path) -> io::Result<()> {
 
 /// The description of a checker shown by `<subcommand> --help` (`help`). A notice to that effect if it has none.
 pub fn describe(name: &str) -> String {
-    help::description(name)
-        .unwrap_or_else(|| msg!("node_checks.no_description", "{name} の検査器の説明が無い", name = name))
+    help::description(name).unwrap_or_else(|| {
+        msg!(
+            "node_checks.no_description",
+            "{name} のチェッカーの説明が無い",
+            name = name
+        )
+    })
 }
 
 /// The value of `NODE_PATH`. Puts the clone root's node_modules first and keeps the original value after it.
@@ -136,7 +141,7 @@ fn check_typescript(name: &str, entry: &Path, root: &Path, node_path: &std::ffi:
         return Err((
             msg!(
                 "node_checks.no_typescript",
-                "{name} は typescript の 5 系か 6 系が要る（{dir} に無い。入れる: package.json の devDependencies に typescript を足して install する）",
+                "{name} には typescript の 5 系か 6 系が必要（{dir} に無い。package.json の devDependencies に typescript を追加してインストールする）",
                 name = name,
                 dir = root.join("node_modules").display()
             ),
@@ -154,7 +159,7 @@ fn check_typescript(name: &str, entry: &Path, root: &Path, node_path: &std::ffi:
     Err((
         msg!(
             "node_checks.typescript_version",
-            "{name} は typescript の 5 系か 6 系で動く。引いたのは {version}（{file}）。7 系は検査器が使う JS の API（createSourceFile など）を持たない。直す: package.json の devDependencies の typescript を 5 系か 6 系にして install し直す",
+            "{name} は typescript の 5 系か 6 系で動く。見つかったのは {version}（{file}）。7 系には、チェッカーが使う JS の API（createSourceFile など）が無い。package.json の devDependencies の typescript を 5 系か 6 系にして、インストールし直す",
             name = name,
             version = version.as_deref().unwrap_or("?"),
             file = file.display()
@@ -180,7 +185,7 @@ fn checker_body(name: &str, target: &str) -> Result<&'static str, Refusal> {
         (
             msg!(
                 "node_checks.no_target",
-                "{name} の行き先が無い: {target}（ハーネスの package が壊れている）",
+                "{name} のチェッカーのファイルが無い: {target}（ハーネスの package が壊れている）",
                 name = name,
                 target = target
             ),
@@ -201,7 +206,7 @@ fn find_bun(name: &str, root: &Path) -> Result<String, Refusal> {
         return Err((
             msg!(
                 "node_checks.no_bun",
-                "{name} は bun が要る（入れる: mise install bun）",
+                "{name} には bun が必要（インストールする: mise install bun）",
                 name = name
             ),
             127,
@@ -216,7 +221,7 @@ fn cache_dir_or_refuse(name: &str) -> Result<PathBuf, Refusal> {
         (
             msg!(
                 "node_checks.no_cache_dir",
-                "{name} の検査器を書き出す置き場が分からない（XDG_CACHE_HOME も HOME も無い）",
+                "{name} のチェッカーを書き出すディレクトリが分からない（XDG_CACHE_HOME も HOME も無い）",
                 name = name
             ),
             1,
@@ -244,7 +249,7 @@ fn write_checkers(name: &str, dir: &Path) -> Result<(), Refusal> {
         (
             msg!(
                 "node_checks.cannot_write",
-                "{name} の検査器を書き出せない（{dir}）: {err}",
+                "{name} のチェッカーを書き出せない（{dir}）: {err}",
                 name = name,
                 dir = dir.display(),
                 err = err
@@ -313,7 +318,7 @@ fn launch(name: &str, target: &str, text: &str, rest: &[String]) -> Result<i32, 
             help.push_str("\n\n");
             help.push_str(&msg!(
                 "node_checks.registered",
-                "[node.commands] に登録されたコマンドを回す: {command}",
+                "[node.commands] に登録されたコマンドを実行する: {command}",
                 command = command
             ));
         }

@@ -15,7 +15,7 @@ use std::process::{Command, Stdio};
 
 use common::{Scratch, bare_path, git, run_isolated, text, write};
 
-const PLACE_LINE: &str = "予約の置き場: ";
+const PLACE_LINE: &str = "予約のディレクトリ: ";
 
 fn new_repo(path: &Path, commit: bool, body: &str) -> PathBuf {
     fs::create_dir_all(path).expect("clone");

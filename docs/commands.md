@@ -30,25 +30,25 @@ hook の配線と git の hook は、派生リポジトリでは bootstrap の .
     hook              hook の本体を起動する（hook <名前>。名前の一覧は hook --help）
 
   コードの検査:
-    lint              拡張子から決まる linter
-    coverage          在る言語のテストのカバレッジを測り、変えた行が通っていなければ止める
-    size              在る言語のコードの大きさ（ファイルの大きさ・関数の長さ・引数の数）を測り、限度を超えるものを止める
-    ts-syntax         同梱の TypeScript が構文として読めるか
-    exports           未使用の値 export（Node）
-    cycles            親子の循環参照（Node）
-    mocks             無効になった mock（Node）
-    deps              宣言していない依存（Node）
+    lint              拡張子から決まる linter を実行する
+    coverage          テストのカバレッジを測り、変えた行のテストが足りなければ失敗にする
+    size              ファイルの行数・関数の行数・引数の数が限度を超えるものをエラーにする
+    ts-syntax         追跡している TypeScript が構文として読めるかをチェックする
+    exports           import されていない export を検出する（Node）
+    cycles            親子のファイルの循環 import を検出する（Node）
+    mocks             無効になった mock を検出する（Node）
+    deps              宣言していない依存を検出する（Node）
 
   文書:
     docs              文書内のパス・リンク・見出しが実在するかをチェックする
     markup            文書の Markdown 記法をチェックする
     terms             文書に古い用語が無いかをチェックする（--staged で commit に入る .md だけ）
-    claims            識別子の残骸と、数えられる主張の一覧
-    drift             節が参照するコードと節の共変更ずれ
-    doc-search        文書の節を、問い合わせの語で探す
-    adr-next          ADR の次の番号を取る
-    link-inventory    文書間リンクの台帳（doc-link-audit の skill が使う）
-    link-sweep        台帳のうち機械で判定できる形を掃く（doc-link-audit の skill が使う）
+    claims            ソースに無い識別子と、数えられる主張を一覧にする
+    drift             節を、参照するコードだけが変わった回数の順に並べる
+    doc-search        文書の節をクエリの語で検索する
+    adr-next          ADR の次の番号を予約する
+    link-inventory    文書間リンクの一覧を作る（doc-link-audit の skill が使う）
+    link-sweep        リンクの一覧からコマンドで判定できる形を出力する（doc-link-audit の skill が使う）
 
   エージェントのセッション:
     start             Organizer と Worker を立ち上げる起動係
@@ -595,169 +595,232 @@ hook の名前:
 ### lint
 
 ```text
-lint — 拡張子から決まる linter
+lint — 拡張子から決まる linter を実行する
 
-追跡ファイルの拡張子から決まる linter を回す。
+追跡ファイルの拡張子から決まる linter を実行し、指摘があれば終了コード 1 で終わる。
 
     harness lint [パス...] [--json] [--max-files N] [--install]
 
-どの拡張子でどれを回すかは言語ガードの表（src/agents_harness/docs/languages.md#拡張子から-linter-を決める）が正本。
-パスを渡さなければ追跡ファイル全部。道具が無いことでは落ちず、入れるコマンドを 1 行出して 0 で終わる。落ちるのは
-linter が指摘を返したときだけ。`--max-files` は 1 回に掛ける件数の上限（超えたら回さない。0 なら上限なし）。
-`--install` は、回す前に足りない道具を入れる（`[linters] install = false` なら何もしない）。
+実行する linter:
+- 拡張子と linter の対応の定義は、言語ガードの表（src/agents_harness/docs/languages.md#拡張子から-linter-を決める）にある。
+- パスを指定しなければ、追跡ファイルの全部が対象。
+- 設定の `[linters] skip` に書いた linter は実行しない。
+- ツールが無い linter は実行せず、インストールするコマンドを出力する。これは失敗にしない。
+
+オプション:
+    --install       実行する前に、無いツールをインストールする（[linters] install = false なら何もしない）
+    --max-files N   linter に渡すファイル数の合計が N を超えたら、何も実行せず、その件数を出力する。0 か指定なしは上限なし
+    --json          結果を JSON で出力する
+
+終了コード:
+    0  指摘が無い（ツールが無い場合と、上限を超えた場合も含む）
+    1  linter が指摘を返した、起動できない、または 300 秒で終わらない
+    2  知らないフラグ
 ```
 
 ### coverage
 
 ```text
-coverage — 在る言語のテストのカバレッジを測り、変えた行が通っていなければ止める
+coverage — テストのカバレッジを測り、変えた行のテストが足りなければ失敗にする
 
-在る言語のテストのカバレッジを測り、変えた行をテストが通っていない commit を止める。
+リポジトリにある言語のテストのカバレッジを測り、commit で変えた行のテストが足りなければ終了コード 1 で終わる。
 
     harness coverage [--always] [--strict] [--install] [--parallel] [--lcov <ファイル>]
 
-言語ごとの測り方は言語ガードの表（src/agents_harness/docs/languages.md#テストのカバレッジ）が正本。変えた行は
-`git diff --cached` が足した行で、そのうち数えられる行（計測した行。テストのコードと `[coverage] exclude` に当たるファイルを除く）の
-通った割合が `[coverage] min_changed` 未満なら 1 で終わり、通っていない行を出す。数えられる変えた行が `[coverage] min_lines` に
-満たなければ判定しない。全体の割合は参考に出すだけで、前の値は保存しない。その言語が無いリポジトリでは何も出さない。
-道具（cargo-llvm-cov と llvm-tools）が無いことでは落ちず、測っていないことと入れるコマンドを 1 行出して 0 で終わる。
-`--always` は、変えた行が無くても測る（この工程がテストの実行を兼ねるとき）。`--strict` は、道具が無いときも 1 で終わる
-（道具を入れた CI 向け）。`--install` は、測る前に足りない道具を入れる（`[coverage] install = false` なら何もしない）。
-`--lcov` は、測らずに、渡したレポートで判定する。
-`--parallel` は、このリポジトリ自身の `check --harness` のためのもので、Rust のテストの実行ファイルを複数同時に回して測る。
+判定すること:
+- 変えた行は、`git diff --cached` が追加した行。このうち、計測した行を数える。テストのコードと `[coverage] exclude` に当たるファイルは数えない。
+- 数えた行のうちテストが実行した割合が `[coverage] min_changed` 未満なら、実行していない行を出力する。
+- 数えた行が `[coverage] min_lines` より少なければ判定しない。
+- 全体の割合は参考として出力する。前の値は保存しない。
+- 言語ごとの測り方の定義は、言語ガードの表（src/agents_harness/docs/languages.md#テストのカバレッジ）にある。その言語が無いリポジトリでは何も出力しない。
+- ツール（cargo-llvm-cov と llvm-tools）が無ければ測らず、インストールするコマンドを出力する。
+
+オプション:
+    --always          変えた行が無くても測る（このコマンドがテストの実行を兼ねるとき）
+    --strict          ツールが無いときと、commit の差分を読めないときも失敗にする（ツールを入れた CI 向け）
+    --install         測る前に、無いツールをインストールする（[coverage] install = false なら何もしない）
+    --lcov <ファイル>  測らずに、渡した lcov のレポートで判定する
+    --parallel        Rust のテストの実行ファイルを複数同時に実行して測る（ハーネス自身の check --harness 用）
+
+終了コード:
+    0  下限を満たす、または判定しない
+    1  下限を満たさない、測定が失敗した、レポートか `[coverage] exclude` の正規表現を読めない。--strict では、ツールが無いときと差分を読めないときも
+    2  引数の誤り
 ```
 
 ### size
 
 ```text
-size — 在る言語のコードの大きさ（ファイルの大きさ・関数の長さ・引数の数）を測り、限度を超えるものを止める
+size — ファイルの行数・関数の行数・引数の数が限度を超えるものをエラーにする
 
-在る言語のコードの大きさ（ファイルの大きさ・関数の長さ・引数の数）を測り、限度を超えるものを止める。
+リポジトリにある言語のコードの大きさを測り、限度を超えるものがあれば終了コード 1 で終わる。
 
     harness size [--no-gate] [--findings <ファイル>]
 
-項目と限度は `[size]` の `file_lines`・`function_lines`・`arguments`（既定は 300 行・100 行・7 つ）で、言語ごとの限度は
-`[size.<言語>]` に書く（0 は共通の限度に従い、負の数はその言語でその項目を判定しない）。どの言語をどう測るかは言語ごとの
-測り方の表（`languages::size::SIZES`）が正本で、その言語が在るリポジトリで自動で動く。無い言語のリポジトリでは何も出さない。
-ファイルの大きさは、空白の行とコメントの行を除いた行を数え、テストだけのファイルは数えない。意味空間が 1 つで分けないファイルは、
-`[size.exempt]` にパスと理由を書いて通す。理由が空の行と、ファイルが限度を超えていない・無い・数えない行は、
-表に要らない行として止める。
-道具が無いことでは落ちず、測っていないものを 1 行出して 0 で終わる。限度を超えたものがある・表に要らない行がある・測定が
-落ちた、のどれかで 1 で終わる。`--no-gate` は、除外のものも含めて一覧にして 0 で終わる。`--findings` は、測らずに、渡した JSON
-（測り方が渡す形の配列）を言語ごとの限度で判定する。
+測るもの:
+- ファイルの行数、関数の行数、関数の引数の数。限度は設定の `[size]` の `file_lines`・`function_lines`・`arguments` で、既定は 300 行・100 行・7 つ。
+- 言語ごとの限度は `[size.<言語>]` に書く。0 は共通の限度を使い、負の数はその言語でその項目を判定しない。
+- ファイルの行数には、空白の行とコメントの行を数えない。テストだけのファイルは数えない。
+- 意味空間が 1 つで分けないファイルは、`[size.exempt]` にパスと理由を書けば除外する。理由が空の行と、ファイルが無い・限度を超えていない・数えないファイルの行は、不要な行としてエラーにする。
+- 言語ごとの測り方の定義は `languages::size::SIZES` にある。その言語が無いリポジトリでは何も出力しない。ツールが無ければ、測っていないものを出力する。
+
+オプション:
+    --no-gate           除外したものも含めて一覧を出力し、失敗にしない
+    --findings <ファイル>  測らずに、渡した JSON（測定結果の配列）を言語ごとの限度で判定する
+
+終了コード:
+    0  限度を超えるものが無い、または --no-gate
+    1  限度を超えるものがある、`[size.exempt]` に不要な行がある、または測定が失敗した
+    2  引数の誤り。--findings のファイルを読めないか、形が違う
 ```
 
 ### ts-syntax
 
 ```text
-ts-syntax — 同梱の TypeScript が構文として読めるか
+ts-syntax — 追跡している TypeScript が構文として読めるかをチェックする
 
-同梱の TypeScript が構文として読めるかだけを見る。
+追跡している TypeScript のファイルが構文として読めるかをチェックし、読めないファイルがあれば終了コード 1 で終わる。
 
     harness ts-syntax [パス...] [--json]
 
-見るのは構文だけで、型も様式も見ない（それは派生リポジトリの typecheck と lint）。bun の transpiler に本文を渡すだけなので、
-ネットワークも bun install も要らない。bun が無ければ 1 行出して 0 で終わる。落ちるのは、bun が在って構文が壊れている
-ときだけ（理由は src/agents_harness/docs/languages.md#ルートに-packagejson-を置かない）。
+チェックすること:
+- 対象は `.ts` と `.tsx`。パスを指定しなければ、追跡ファイルの全部が対象。
+- 見るのは構文だけで、型とコードの書き方は見ない。
+- bun の transpiler を使う。ネットワークと `bun install` は要らない。bun が無ければ、その旨を出力して何もチェックしない。
+
+オプション:
+    --json  結果を JSON で出力する
+
+終了コード:
+    0  読めないファイルが無い（bun が無いか起動できない場合も含む）
+    1  読めないファイルがある
+    2  知らないフラグ
+
+詳しくは src/agents_harness/docs/languages.md#ルートに-packagejson-を置かない を参照。
 ```
 
 ### exports
 
 ```text
-exports — 未使用の値 export（Node）
+exports — import されていない export を検出する（Node）
 
-どこからも import されていない export を検出する。
+どこからも import されていない export を検出し、値の export があれば終了コード 1 で終わる。
 
-harness exports             # = bun run check:exports（値が 1 件でもあれば exit 1）
-harness exports --list      # 1 件ずつ並べる
-harness exports --no-fail   # 報告だけして exit 0（型の一覧を見たいとき）
+    harness exports [--roots a,b] [--next-dirs a,b] [--pages-functions-dir d] [--allow パス:名前=理由] [--list] [--no-fail]
 
-引数（派生リポジトリでは入口 `.agents/harness/bin/bootstrap` から打つ）:
---roots a,b              走査するディレクトリ（既定: 追跡ファイル全部）
---next-dirs web,admin    Next.js のアプリの置き場。その下の規約の名前（GET・metadata・dynamic など）は数えない
---pages-functions-dir f  Cloudflare Pages Functions の置き場。`onRequest*` は数えない
---allow path:name=理由   文字列経由で引かれる export を許す。理由が要る。繰り返せる
+チェックすること:
+- 対象は追跡ファイルの TypeScript。テストからの import も、使っているものとして数える。
+- 型と、種別が分からない export は報告するだけで、失敗にしない（型は構造が一致すれば渡せるので、import されないことがある）。
+- typescript の 5 系か 6 系と bun が要る。
 
-引数は、`.config/agent-harness.toml` の `[node.commands]` の exports にコマンドとして書いて登録する
-（例: `exports = ".agents/harness/bin/bootstrap exports --next-dirs web,admin"`）。登録があれば、
-`harness exports` と doctor はそのコマンドを回す。登録したコマンドの中から呼んだ `harness exports` は、同梱のこの検査器を回す。
+オプション:
+    --roots a,b              スキャンするディレクトリ（既定: 追跡ファイルの全部）
+    --next-dirs web,admin    Next.js のアプリのディレクトリ。その下で規約が決めた名前（GET・metadata・dynamic など）は数えない
+    --pages-functions-dir d  Cloudflare Pages Functions のディレクトリ。`onRequest*` は数えない
+    --allow パス:名前=理由   文字列で参照される export を許す。理由が必須で、複数回指定できる
+    --list                   検出した export を 1 件ずつ出力する
+    --no-fail                報告だけして、値の export があっても失敗にしない
 
-commit 前の検査に入れるなら `.config/agent-harness.toml` の `[git.pre_commit] steps` に `harness exports` を足す。
-落ちるのは値だけで、型と種別不明は報告のみ（型は構造的に渡るので import されない）。
+登録:
+- 引数は、`.config/agent-harness.toml` の `[node.commands]` の exports にコマンドとして登録する（例: `exports = ".agents/harness/bin/bootstrap exports --next-dirs web,admin"`）。
+- 登録があれば、`harness exports` と doctor はそのコマンドを実行する。登録したコマンドの中の `harness exports` は、同梱のチェッカーを実行する。
+- commit 前のチェックに加えるには、`[git.pre_commit] steps` に `harness exports` を足す。
 
-判定ロジックは `src/agents_harness/code/exportGraph.ts` の子（単体テストの対象）。走査は `src/agents_harness/code/repoScan.ts`。
-道具の比較（knip・eslint-plugin-import-x との一致率と速度）は、agents-harness の決定の記録 languages「未使用 export の検査は import の辺で見て、テストからの利用も数える」にある。
+終了コード:
+    0  値の export が無い、または --no-fail
+    1  値の export がある。typescript が 7 系など、チェッカーを実行できない
+    2  知らないフラグ、理由の無い --allow
+    127  bun か typescript が無い
 ```
 
 ### cycles
 
 ```text
-cycles — 親子の循環参照（Node）
+cycles — 親子のファイルの循環 import を検出する（Node）
 
-親 `<名前>.ts` と子 `<名前>/<意味空間>.ts` の双方向 import を検出する。
+親のファイル `<名前>.ts` と子のファイル `<名前>/<意味空間>.ts` が互いに import しているペアを検出し、あれば終了コード 1 で終わる。
 
-harness cycles        # = bun run check:cycles（1 組でもあれば exit 1）
+    harness cycles [--roots a,b]
 
-引数（派生リポジトリでは入口 `.agents/harness/bin/bootstrap` から打つ）:
---roots a,b        走査するディレクトリ（既定: 追跡ファイル全部）
+チェックすること:
+- 対象は追跡ファイルの TypeScript。型だけの import も数える。
+- 見るのは親子のペアだけで、兄弟どうしと、3 ファイル以上の循環は見ない。
+- typescript の 5 系か 6 系と bun が要る。
 
-引数は、`.config/agent-harness.toml` の `[node.commands]` の cycles にコマンドとして書いて登録する
-（例: `cycles = ".agents/harness/bin/bootstrap cycles --roots src"`）。登録があれば、
-`harness cycles` と doctor はそのコマンドを回す。登録したコマンドの中から呼んだ `harness cycles` は、同梱のこの検査器を回す。
+オプション:
+    --roots a,b  スキャンするディレクトリ（既定: 追跡ファイルの全部）
 
-commit 前の検査に入れるなら `.config/agent-harness.toml` の `[git.pre_commit] steps` に足す。全ファイルの
-import グラフが要るので eslint ルールにはできない（`check:exports` と同じ理由）。
+登録:
+- 引数は、`.config/agent-harness.toml` の `[node.commands]` の cycles にコマンドとして登録する（例: `cycles = ".agents/harness/bin/bootstrap cycles --roots src"`）。
+- 登録があれば、`harness cycles` と doctor はそのコマンドを実行する。登録したコマンドの中の `harness cycles` は、同梱のチェッカーを実行する。
+- commit 前のチェックに加えるには、`[git.pre_commit] steps` に `harness cycles` を足す。
 
-判定ロジックは `src/agents_harness/code/moduleCycles.ts`（単体テストの対象・なぜ止めるかもそこ）。
-ここは走査の呼び出しと報告だけ。
+終了コード:
+    0  互いに import しているペアが無い
+    1  ペアがある。typescript が 7 系など、チェッカーを実行できない
+    2  知らないフラグ
+    127  bun か typescript が無い
 ```
 
 ### mocks
 
 ```text
-mocks — 無効になった mock（Node）
+mocks — 無効になった mock を検出する（Node）
 
-`vi.mock` の factory が返す名前が、その相手に実在するかを検査する。
+`vi.mock` の factory が返す名前が、差し替える相手のモジュールの export にあるかをチェックし、無い名前があれば終了コード 1 で終わる。
 
-harness mocks        # = bun run check:mocks（1 件でもあれば exit 1）
+    harness mocks [--roots a,b]
 
-引数（派生リポジトリでは入口 `.agents/harness/bin/bootstrap` から打つ）:
---roots a,b        走査するディレクトリ（既定: 追跡ファイル全部）
+チェックすること:
+- 対象は、追跡ファイルの `.test.ts` と `.test.tsx` の `vi.mock`。
+- 返す名前が静的に決まらない factory と、factory を渡さない mock は対象にしない。
+- export に無い名前の mock は何も差し替えない。テストは実物を実行するので、mock が無効になってもテストは失敗しないことがある。
+- typescript の 5 系か 6 系と bun が要る。
 
-引数は、`.config/agent-harness.toml` の `[node.commands]` の mocks にコマンドとして書いて登録する
-（例: `mocks = ".agents/harness/bin/bootstrap mocks --roots src"`）。登録があれば、
-`harness mocks` と doctor はそのコマンドを回す。登録したコマンドの中から呼んだ `harness mocks` は、同梱のこの検査器を回す。
+オプション:
+    --roots a,b  スキャンするディレクトリ（既定: 追跡ファイルの全部）
 
-commit 前の検査に入れるなら `.config/agent-harness.toml` の `[git.pre_commit] steps` に足す。
-分割で関数が別モジュールへ移ると mock は当たらなくなるだけで落ちないことがあり、
-その場合 `npm test` が green のまま検証だけが抜ける（→ `src/agents_harness/code/mockTargets.ts`）。
+登録:
+- 引数は、`.config/agent-harness.toml` の `[node.commands]` の mocks にコマンドとして登録する（例: `mocks = ".agents/harness/bin/bootstrap mocks --roots src"`）。
+- 登録があれば、`harness mocks` と doctor はそのコマンドを実行する。登録したコマンドの中の `harness mocks` は、同梱のチェッカーを実行する。
+- commit 前のチェックに加えるには、`[git.pre_commit] steps` に `harness mocks` を足す。
 
-判定ロジックは `src/agents_harness/code/mockTargets.ts`（単体テストの対象）。走査と解決は
-`src/agents_harness/code/repoScan.ts` を `check:exports` / `check:cycles` と共有する。
+終了コード:
+    0  無い名前が無い
+    1  無い名前がある。typescript が 7 系など、チェッカーを実行できない
+    2  知らないフラグ
+    127  bun か typescript が無い
 ```
 
 ### deps
 
 ```text
-deps — 宣言していない依存（Node）
+deps — 宣言していない依存を検出する（Node）
 
-宣言されていない import（phantom dependency）を検出する。
+package.json に宣言せずに import しているパッケージ（phantom dependency）を検出し、あれば終了コード 1 で終わる。
 
-harness deps        # = bun run check:deps
+    harness deps [--roots a,b] [--provided 名前]
 
-引数（派生リポジトリでは入口 `.agents/harness/bin/bootstrap` から打つ）:
---roots a,b        走査するディレクトリ（既定: 追跡ファイル全部）
---provided name    bundler が解決する仮想モジュール名を、宣言漏れに数えない。繰り返せる
+チェックすること:
+- 対象は追跡ファイルの `.ts`・`.tsx`・`.mjs`・`.js`。
+- 相対パス、tsconfig のエイリアス、Node の組み込みモジュール、bundler か runner が解決する仮想モジュールは、宣言が要らないものとする。
+- package.json が無いリポジトリでは何もチェックしない。
+- bun が要る。
 
-引数は、`.config/agent-harness.toml` の `[node.commands]` の deps にコマンドとして書いて登録する
-（例: `deps = ".agents/harness/bin/bootstrap deps --provided my-virtual-module"`）。登録があれば、
-`harness deps` と doctor はそのコマンドを回す。登録したコマンドの中から呼んだ `harness deps` は、同梱のこの検査器を回す。
+オプション:
+    --roots a,b      スキャンするディレクトリ（既定: 追跡ファイルの全部）
+    --provided 名前  bundler が解決する仮想モジュールの名前を、宣言漏れにしない。複数回指定できる
 
-宣言漏れは lint / test / 型検査のいずれにも掛からない。ローカルの node_modules に
-transitive で存在するかぎり通ってしまい、提供元の依存が変わった瞬間に壊れる
-（実例: `@next/eslint-plugin-next` が未宣言のまま import され、提供元を消した瞬間に lint が停止）。
+登録:
+- 引数は、`.config/agent-harness.toml` の `[node.commands]` の deps にコマンドとして登録する（例: `deps = ".agents/harness/bin/bootstrap deps --provided my-virtual-module"`）。
+- 登録があれば、`harness deps` と doctor はそのコマンドを実行する。登録したコマンドの中の `harness deps` は、同梱のチェッカーを実行する。
+- commit 前のチェックに加えるには、`[git.pre_commit] steps` に `harness deps` を足す。
 
-判定ロジックは phantomDeps.ts（単体テストの対象）。ここは I/O だけ。
+終了コード:
+    0  宣言の無い import が無い
+    1  宣言の無い import がある。チェッカーを実行できない
+    2  知らないフラグ
+    127  bun が無い
 ```
 
 ## 文書
@@ -875,206 +938,168 @@ terms — 文書に古い用語が無いかをチェックする（--staged で 
 ### claims
 
 ```text
-claims — 識別子の残骸と、数えられる主張の一覧
+claims — ソースに無い識別子と、数えられる主張を一覧にする
 
-文書の識別子と数えられる主張を洗い出す定期精査（→ src/agents_harness/docs/documentation.md#定期精査のうち-commit-を止めるのは識別子だけ）。
+文書にある、ソースに無い識別子と数えられる主張を一覧にし、宣言の無い識別子があれば終了コード 1 で終わる。
 
-    harness claims            識別子の側は commit を止める
-    harness claims <doc>.md   その .md だけを見る
-    harness claims --no-gate  一覧を出すだけ
-    harness claims --json     機械可読（常に exit 0）
+    harness claims            追跡している .md をチェックする
+    harness claims <doc>.md   指定した .md だけをチェックする
+    harness claims --no-gate  一覧を出力するだけで、失敗にしない
+    harness claims --json     一覧を JSON で出力する（常に終了コード 0）
 
-**出す 2 つは性質が違うので、commit を止めるのは 1 つ目だけ。**
+一覧にするもの:
+- ソースに無い識別子。バッククォートで書いた語のうち、ソースに 1 回も出てこないもの（改名か廃止で残った名前）。ソースとするファイルの拡張子は `[docs] identifier_source_extensions`。別の製品の名前や OS の定数のように残してよい語は、`[docs.identifier_placeholders]` に理由を書いて宣言する。理由が空なら宣言と見なさない。
+- 数えられる主張。「3 表」「5 フェーズ」のように数を含む行と、その位置。数えるのは読む人で、コマンドは数を比較しない。単位の語は `[docs] count_units` で、空なら出力しない。
 
-- 識別子の側は commit を止める。理由つきの宣言（`[docs.identifier_placeholders]`）に無いものが 1 つでも
-  出たら exit 1。雑音は有限で、全部に理由が付く（別プロダクトの名前・POSIX の定数・例示の
-  関数名）。理由が書けないものが出たら、それは本物の残骸。
-- 数えられる主張の側は commit を止めない。N の出所が主張ごとに違って機械照合できないので、件数では
-  落とさない（→ src/agents_harness/docs/documentation.md#定期精査のうち-commit-を止めるのは識別子だけ）。
+ファイルを指定しないときは、`[docs.exempt]` と `[docs.claims_exempt]` の系統で外したファイルをチェックしない。ファイルパスの参照先は `harness docs` がチェックする。
+[docs] enabled = false なら何もチェックしない。
 
-止める形が**既定**で、降りるほうを明示する（`--no-gate`）。フラグを足し忘れて黙って通る形を作らない。
-`--json` には機械の読み手（点検・判定表）が居るので常に exit 0 で、止めないことを stderr に出す。
+終了コード:
+    0  宣言の無い識別子が無い、または --no-gate か --json
+    1  宣言の無い識別子がある
+    2  知らないフラグ
 
-出すものは 2 つ。
-
-1. ソースに存在しない識別子。バッククォートの中のトークンのうち、ソース全体に 1 度も
-   出てこないもの（改名・廃止の残骸）。照合に使うソースの拡張子は
-   `[docs] identifier_source_extensions`。無視してよい項目が出る前提の道具で、
-   別プロダクトの名前・POSIX の定数・例示の関数名は毎回出続ける。
-2. 数えられる主張。「3 表」「5 フェーズ」のような、数を伴う主張を出現位置つきで並べる。
-   **機械照合はしない**。N の出所が主張ごとに違うので、誤検出が利得を上回る。
-   人が数え直すための入口として出す。単位の語は `[docs] count_units` で、空なら出さない。
-
-ファイルパスの参照切れは参照の実在の検査（`harness docs`）の①が見るので、ここでは扱わない。
-対象の文書は 4 本が共有する集合（追跡済みの .md − `[docs.exempt]` 系）から、さらにこの道具
-だけの除外（`[docs.claims_exempt]` 系）を引いたもの。一覧を別に持たない（輸出元はここで 3 つ
-だけを列挙していたため、領域別の文書の残骸を 1 度も見ていなかった）。
+詳しくは src/agents_harness/docs/documentation.md#定期精査のうち-commit-を止めるのは識別子だけ を参照。
 ```
 
 ### drift
 
 ```text
-drift — 節が参照するコードと節の共変更ずれ
+drift — 節を、参照するコードだけが変わった回数の順に並べる
 
-文書の節と、その節が参照するコードの共変更ずれ。**読み直す順の候補**を出す。
+文書の節を、その節が参照するコードだけが変わった回数の多い順に出力する。読み直す順を決めるために使う。
 
     harness drift [--min 20] [--top 25]
 
-出すのは腐っている節ではなく、**腐る機会が多かった節**の順位。節が参照するコードを触った
-commit のうち、その節のある文書を一緒に直さなかった回数を数える。採否は読む人が決める。
+数えるもの:
+- 節がバッククォートで参照するコードを変えた commit のうち、その節の文書を変えなかったものの数。内容が古くなった証拠ではなく、古くなる機会の数。
+- 文書は追跡している .md で、`[docs.exempt]` の系統と ADR は対象にしない。節は `#` から `###` の見出しで区切る。
+- コードは、拡張子が `[docs] drift_extensions` にある追跡ファイル。`[docs] drift_exclude` の接頭辞で始まるものは数えない。
+- 率ではなく回数で読む。文書を別の commit で直す運用では、率が 100% になる。参照するパスが多い節ほど上位になる。
 
-commit 前の検査には入れない。件数で止める道具ではなく、定期的に読む入口
-（→ src/agents_harness/docs/documentation.md#定期精査のうち-commit-を止めるのは識別子だけ）。
+オプション:
+    --min 20  回数がこれ以上の節だけを出力する
+    --top 25  出力する節の数
 
-読み方。
+終了コード:
+    0  出力した（該当する節が無いときも）
+    2  知らないフラグ
 
-- **率ではなく絶対数で見る。** 文書を別の commit で直す運用だと率は 100% に張り付く。
-- データと生成物は数えない。中身が毎日変わるものを混ぜると、方針を書いた節が上位に張り付いて
-  順位が壊れる。対象の拡張子は `[docs] drift_extensions`。
-- 参照パスが多い節ほど上位に来る。そのぶん壊れる面積も広いので、これは概ね妥当。
-- ADR は対象に入れない。決定の記録で、決定を変えるときは書き換えず新しいものを足す形なので、
-  「コードが N 回変わった」を出しても行動につながらず、順位を薄めるだけ。
-
-「最終更新日の差」で測る案は採らない。節の最終更新とコードの最終更新を比べる形は、**文書を
-まとめて書き直した直後に無力になる**（全節の更新日がその日になる）。測れるのは「文字が触られた
-日」であって「主張が確認できた日」ではない。共変更は履歴全体を見るので、この影響を受けない。
+詳しくは src/agents_harness/docs/documentation.md#定期精査のうち-commit-を止めるのは識別子だけ を参照。
 ```
 
 ### doc-search
 
 ```text
-doc-search — 文書の節を、問い合わせの語で探す
+doc-search — 文書の節をクエリの語で検索する
 
-追跡している文書の節のうち、問い合わせの語を持つものを、良い順に出す。過去の決定や規則を、言い回しを知らずに探すときに使う。
+追跡している文書の節のうち、クエリの語を含むものを、順位の高い順に出力する。過去の決定や規則を、言い回しを知らずに検索するときに使う。
 
-    harness doc-search <語>...                      対象の全部から探す
-    harness doc-search --path docs/decisions <語>... そのファイルかディレクトリの節だけを出す（複数回指定できる）
-    harness doc-search --limit 3 <語>...            出す件数（既定は 10）
-    harness doc-search --json <語>...               機械可読な形
-    harness doc-search -- <語>...                   `-` で始まる語を探す（`--` より後ろは全部が語）
+    harness doc-search <語>...                      対象の全部から検索する
+    harness doc-search --path docs/decisions <語>... そのファイルかディレクトリの節だけを出力する（複数回指定できる）
+    harness doc-search --limit 3 <語>...            出力する件数（既定は 10）
+    harness doc-search --json <語>...               結果を JSON で出力する
+    harness doc-search -- <語>...                   `-` で始まる語を検索する（`--` より後ろは全部が語）
 
-対象は、このリポジトリの追跡している .md の全部（作業ツリーの中身を読む。symlink は除く）。設定 `[docs] search_exclude`
-の接頭辞で始まるものは除く（既定は tmp/）。届けた文書と ADR も、追跡していれば入る。
+検索するもの:
+- 対象は、追跡している .md の全部（ワーキングツリーの内容を読む。symlink は除く）。配布した文書と ADR も、追跡していれば含む。
+- 設定の `[docs] search_exclude` の接頭辞で始まるものは除く（既定は tmp/）。
+- 節は、見出し（深さは問わない）から次の見出しの前まで。
+- 語は、英字・数字と `_` の連続を 1 語とし、小文字にする（ラテン文字やキリル文字のように、語の間を空白で区切る文字）。そのほかの文字（かな・漢字など）は、隣り合う 2 文字ずつにする。かな・漢字などは 1 文字では検索できない。
+- 順位は BM25 で決める。`--path` を付けても、統計は対象の全部から取る。
+- インデックスは作って保存しない。実行のたびに読む。文書の本文はマシンの外へ送らない。
+- 設定 `[docs] search_tokenizer = "sudachi"` の clone では、2 文字ずつの代わりに、Sudachi の形態素解析で内容語に分ける。辞書は `harness install` とセッション開始時のフックがインストールする。辞書が無いか読めなければ、その旨を標準エラー出力に出して、2 文字ずつで検索する。
 
-単位は、見出し（深さは問わない）から次の見出しの前まで。出力は 1 件につき `パス:開始行-終了行  見出し` と、問い合わせの語が
-最も多い 1 行で、本文は出さない。続きは、そのパスの行の範囲を読む。`--json` は path・start・end・heading・line の配列。
+出力:
+- 1 件につき `パス:開始行-終了行  見出し` と、クエリの語が最も多い 1 行。本文は出力しない。
+- --json は、path・start・end・heading・line の配列。
 
-語は、語の間を空白で区切る文字（ラテン文字・ギリシア文字・キリル文字など）の英字・数字と `_` の連続を 1 語（小文字にする）、
-そのほかの文字（かな・漢字・ハングル・タイ文字などと記号）の連続を隣り合う 2 文字ずつにする。かな・漢字などは 1 文字だけでは
-探せない。順位は BM25 で、`--path` を付けても統計は対象の全部から取る。
-索引は持たず、実行のたびに作る。文書の本文はマシンの外へ送らない。
-
-設定 `[docs] search_tokenizer = "sudachi"` の clone では、2 文字ずつの代わりに、Sudachi の形態素解析で内容語に分ける。辞書は
-doc-search は取得しない（`harness install` と、セッションの開始時の hook が入れる）。辞書が無いか読めないときは、標準エラー出力に
-1 行出して、上の分け方で探す。
-
-終了コードは 0（探した。該当が無いときも）・1（追跡ファイルを一覧できない・`--path` の下に対象の文書が無い）・
-2（使い方の誤り）。
+終了コード:
+    0  検索した（該当が無いときも）
+    1  追跡ファイルを一覧できないか、`--path` の下に対象の文書が無い
+    2  使い方の誤り
 ```
 
 ### adr-next
 
 ```text
-adr-next — ADR の次の番号を取る
+adr-next — ADR の次の番号を予約する
 
-ADR の次の番号を、セッションをまたいで重複しないように取る（C23）。
+ADR の次の番号を予約して、作成するファイルのパスを出力する。同時に実行した複数のセッションが、同じ番号を取らないようにする。
 
-    harness adr-next <slug>     予約して <置き場>/0005-<slug>.md を出す
-    harness adr-next --list     いま予約されている番号を見る
-    harness adr-next --release 0005   使わなかった番号を返す
+    harness adr-next <slug> [--dir <ディレクトリ>]   予約して <ディレクトリ>/0005-<slug>.md を出力する
+    harness adr-next --list                          予約されている番号と、既にある最大の番号を出力する
+    harness adr-next --release 0005                  使わなかった番号を返す
 
-なぜ要るか: 「次の空き番号」を各自が `docs/adr/` を見て決めると、同時に走っているセッションが
-同じ番号を取る。ディレクトリを見るだけでは、相手がまだ commit していない番号が見えない
-（輸出元では実際に同じ番号の ADR が 2 本できた）。
+番号の決め方:
+- ディスクにある ADR、予約、origin の既定の branch（最後に取得した remote-tracking の ref）にある ADR の、最大の番号の次。通信はしないので、古ければ先に `git fetch` する。
+- 予約は、OS の一時ディレクトリに置く。同じ origin と同じ最初の commit を持つ clone は、同じ予約を見る。
+- 予約は削除しない。使わなかった番号は `--release` で返すか、欠番のままにする。
+- 番号の重複は `harness docs` がエラーにする。
 
-予約の置き場は OS の一時ディレクトリで、clone をまたいで同じ場所を見る（番号はプロジェクト
-全体で 1 本なので、clone ごとに分けると意味が無い）。ディレクトリ名は**リポジトリの最初の commit**
-（`git rev-list --max-parents=0 HEAD`。複数あれば最小）の SHA の先頭 12 桁と、**origin の識別**の sha256 の
-先頭 12 桁から作る（`adr-numbers-<SHA>-<origin>`）。origin の識別は
-`git remote get-url origin`（insteadOf を展開した値）から、scheme・ユーザ名と資格情報・port を除き、scp 形
-（`host:path`）を `host/path` に直し、末尾の `/` と `.git` を除き、小文字にしたもの。同じリポジトリの clone なら、
-clone のディレクトリ名・URL の形（ssh と https）に関わらず同じ置き場になる。最初の commit が同じでも origin の
-違うリポジトリ（テンプレートから作ったリポジトリ・fork・mirror）は別の置き場になり、履歴を書き換えて最初の
-commit が変わった clone も別の置き場になる。前は最初の commit だけから作っていて、テンプレートとそこから作った
-リポジトリが番号の列を共有した。前の置き場（`adr-numbers-<SHA>`）は読まない。
+オプション:
+    --dir <ディレクトリ>  ADR のディレクトリ（既定は設定の `[docs] adr_dir`、その既定は docs/adr/）
 
-origin が手元のパス（`file://` を含む）なら、そのリポジトリの origin を辿る（深さ 8 まで）。辿った先に origin が
-無ければ、URL の代わりにそのリポジトリの git の共通ディレクトリの絶対パスを使う。origin の無い clone と、そこから
-clone した clone は同じ置き場になる。commit が 1 つも無い clone（最初の commit の前）だけは、ディレクトリ名から作る。
+slug は kebab-case（英小文字・数字・ハイフン）で指定する。
 
-予約は `x` モード（既にあれば失敗する作り方）で作るので、同じ瞬間に 2 つのプロセスが来ても
-片方だけが勝つ。予約は消さない。使わなかった番号は `--release` で返すか、そのまま歯抜けに
-してよい（番号は採番順で意味を持たない）。一時ディレクトリが消えても、ディスクにある ADR の
-最大値から続きを取るので壊れない。
-
-次の番号は、ディスクにある ADR の最大値と予約の最大値のほかに、**origin の既定の branch**（`refs/remotes/origin/HEAD` の指す先。
-無ければ `origin/main`、`origin/master`）に在る ADR の最大値からも続ける。別の clone が commit して push した番号は、この clone が
-pull するまでディスクに無く、予約も別の一時ディレクトリ（`TMPDIR` が違うセッション）や掃除で見えないことがあるため。読むのは
-最後に取得した remote-tracking の ref で、通信はしない（古ければ先に `git fetch` する）。ファイル名は、番号の後ろが slug の形でなくても
-（`harness docs` が ADR に数えるもの）、番号を取り直さない。この予約を通さずに作られた ADR と、別のマシンで作られた ADR と、取り込みの
-後に生まれた番号の重なりは、`harness docs` の検査が止める。
-
-ADR の置き場は設定 `[docs] adr_dir`（既定は `docs/adr/`）。`--dir` を付けるとそれが設定に勝つ。
+終了コード:
+    0  予約した、一覧を出力した、または番号を返した（予約されていない番号を含む）
+    1  予約を書けないか、返せない
+    2  引数の誤り（slug が無いときは、この説明も出力する）
 ```
 
 ### link-inventory
 
 ```text
-link-inventory — 文書間リンクの台帳（doc-link-audit の skill が使う）
+link-inventory — 文書間リンクの一覧を作る（doc-link-audit の skill が使う）
 
-目次を根に `.md` のリンクを幅優先で辿り、リンク 1 本 1 行の台帳を TSV で書く。
+AGENTS.md から `.md` のリンクをたどり、リンク 1 本を 1 行にした一覧を TSV で書き出す。文書間リンクの意味監査に使う。
 
     harness link-inventory <出力先.tsv> [リポジトリのルート]
 
-ルートの既定は実行時の作業ディレクトリ。**ここを絶対パスで固定してはいけない。**
-固定すると、どの clone で回しても書いた人の clone を読むので、「自分の clone で
-作り直して台帳と一致するか確認する」という検査が必ず一致して意味を失う。
+読むもの:
+- AGENTS.md から、リンク先の `.md` を幅優先でたどる。ルートを省略すると、実行した作業ディレクトリ。
+- コードブロックとインラインコードの中のリンクも 1 行にする（`harness docs` はそこを見ない）。`http`・`mailto` のリンクと、`#` だけのリンクは含めない。
+- このコマンドは一覧を作るだけで、判定はしない。
 
-文書間リンクの意味監査（→ src/agents_harness/skills/doc-link-audit/SKILL.md#文書間リンクの意味監査）の入口。
-この道具は台帳を作るだけで、判定はしない。
+出力:
+- 列は `id`・`depth`・`src`・`line`・`target`・`anchor`・`nth`・`text`。`depth` は AGENTS.md からの距離、`text` はリンクの表示文字列。
+- `nth` は、同じファイルの中で、同じ `target`・`anchor`・`text` の組み合わせが何番目かを示す。
+- `id` は並び順で付けるので、作り直すと変わる。`line` も編集でずれる。行を識別するには `src`・`target`・`anchor`・`text`・`nth` を使う。
+- 件数の要約は標準エラー出力に出す。
 
-**リンクの拾い方は参照の実在の検査（`harness docs`）と違う。** あちらはフェンスと
-インラインコードの中を見ないが、こちらは見る。台帳は「リンクの形をしたもの」の全数調査で、
-コードブロックの中の見本も 1 行として残す（監査の側で `例示` と判定する）。
-見落としを台帳の時点で作らないほうが、あとから数が合う。
+終了コード:
+    0  書き出した
+    1  ルートに AGENTS.md が無いか、出力先に書けない
+    2  出力先の指定が無い
 
-列は `id` / `depth` / `src` / `line` / `target` / `anchor` / `nth` / `text`。
-
-- `depth` は根からの距離。`text` はリンクの表示文字列（空白は 1 つに畳む）。
-- `nth` は同じ `(target, anchor, text)` がそのファイルの中で何番目に出たか。
-- `line` は鍵にしない。誰かが 1 行足した時点でずれる。
-- `(src, target, anchor, text)` も鍵にならない。同じ組が 1 ファイルに何度も出る。
-  `nth` まで入れて一意になる。
-- `id` は並び順で振るので、作り直すと番号が動く。記録側は `id` だけに頼らない。
+詳しくは src/agents_harness/skills/doc-link-audit/SKILL.md#文書間リンクの意味監査 を参照。
 ```
 
 ### link-sweep
 
 ```text
-link-sweep — 台帳のうち機械で判定できる形を掃く（doc-link-audit の skill が使う）
+link-sweep — リンクの一覧からコマンドで判定できる形を出力する（doc-link-audit の skill が使う）
 
-台帳のうち、機械で判定できる形を掃く。手で読む前にここを通して、手作業の範囲を削る。
+`harness link-inventory` が作ったリンクの一覧から、コマンドで判定できる形を出力する。手動で読む範囲を減らすために、読む前に実行する。
 
-    harness link-sweep <台帳.tsv> [リポジトリのルート]
+    harness link-sweep <一覧.tsv> [リポジトリのルート]
 
-台帳は `harness link-inventory` が作る。
-文書間リンクの意味監査（→ src/agents_harness/skills/doc-link-audit/SKILL.md#文書間リンクの意味監査）の 2 工程目。
+比較するのは、リンクの表示文字列が示すものと、リンク先だけ。リンク先の内容が参照元の主張と合うかは、人が読んで判定する。
 
-見るのは「表示文字列が名乗っているもの」と「行き先」の対応だけ。行き先の中身が参照元の
-主張と合っているかは機械では見られない。そこは人が読む。
+出力する形（A〜C は食い違い、D と E は読むべき候補）:
+- A  表示文字列のファイル名が、リンク先のファイル名と違う。
+- B  表示文字列の ADR の番号が、リンク先の ADR の番号と違う。表示が番号だけのリンクを比較する（`ADR NNNN の次` のように文が続くものは比較しない）。
+- C  表示文字列の節の名前（`文書 / 節` の形）が、アンカーと違う。番号の違いと、節の名前の一部だけを書いたものは食い違いにしない。
+- D  リンク先の ADR のステータスに、取り下げを示す語がある。`…を置き換える` のように、置き換えた側を示す部分は除く。ステータス行の無い ADR の数も出力する。
+- E  後から追加した更新の節（追記など）の中にあるリンク。ファイルの最初の見出しは数えない。
 
-掃く形は 5 つ。A〜C は判定で、D と E は**判定ではなく読むべき候補の振り分け**。
+終了コード:
+    0  出力した（食い違いがあっても）
+    1  一覧を読めないか、行番号が数でない
+    2  一覧の指定が無い
 
-正常なのに落ちる形を 4 つ外してある。**外す条件を変えるときは、わざと壊すと落ちることを
-先に確認すること**（台帳の `text` を 1 行書き換えれば試せる）。どれも派生リポジトリで
-実際に誤検出を出してから外したもの。
-
-- 番号の後ろに文が続く名乗り（`ADR NNNN の次` の形）。形 B は番号だけの形に限る。
-- 見出しの一部だけ・番号を落として名乗る形。読み手は迷わないので形 C から外す。
-- ファイルの題を追記節と取り違える形。題に「更新」を含む文書のリンクを全部拾ってしまう。
-  先頭の見出し（＝題）を除き、追記を名乗る語に絞る。
-- 置き換え**た**側を置き換え**られた**側と取り違える形。「…を置き換える」の節を先に落として
-  から取り下げの語を見る。落とさずに書くと、現役の側が候補に混ざる。
+詳しくは src/agents_harness/skills/doc-link-audit/SKILL.md#文書間リンクの意味監査 を参照。
 ```
 
 ## エージェントのセッション

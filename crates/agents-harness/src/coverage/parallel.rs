@@ -56,7 +56,7 @@ fn step(mut command: Command, name: &str) -> Result<Vec<u8>, i32> {
         "✗ {}",
         msg!(
             "coverage.step_failed",
-            "cargo llvm-cov {name} が落ちた: {why}",
+            "cargo llvm-cov {name} が失敗した: {why}",
             name = name,
             why = why.trim()
         )
@@ -82,7 +82,7 @@ pub(super) fn measure(root: &Path, output: &Path) -> Result<(), i32> {
     let Some(cargo_target) = testrun::target_dir(root) else {
         testrun::say(&format!(
             "✗ {}",
-            msg!("coverage.no_target_dir", "cargo の target の場所が分からない")
+            msg!("coverage.no_target_dir", "cargo の target ディレクトリが分からない")
         ));
         return Err(1);
     };

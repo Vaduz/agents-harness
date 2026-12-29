@@ -70,7 +70,7 @@ fn inventory_cases() {
         (
             "a link with a missing target is also kept as a row",
             &[("AGENTS.md", "# 目次\n\n[x](./missing.md#節)\n")],
-            |rows, err| rows.len() == 1 && err.contains("行き先が無い 1"),
+            |rows, err| rows.len() == 1 && err.contains("リンク先が無い 1"),
         ),
         (
             "links inside fences and inline code are collected too (unlike the checker)",

@@ -74,7 +74,7 @@ fn run_bun(
             let tail = lines[lines.len().saturating_sub(FAILURE_TAIL)..].join("\n");
             let head = msg!(
                 "node_checks.capture_failed",
-                "{name} の検査器が落ちた（終了コード {code}）",
+                "{name} のチェッカーが失敗した（終了コード {code}）",
                 name = name,
                 code = raw.code.map_or("signal".to_string(), |code| code.to_string())
             );
