@@ -1,5 +1,6 @@
 //! References to documents that do not exist (⑤): tokens that look like `.md` that neither exist nor are declared.
 
+use crate::doc::check_docs::reason;
 use std::collections::BTreeSet;
 use std::sync::LazyLock;
 
@@ -92,7 +93,7 @@ pub(super) fn check_unknown_docs(
                 rel,
                 number,
                 token,
-                "unknown-doc",
+                reason::UNKNOWN_DOC,
                 &msg!(
                     "docs.unknown_doc",
                     "{token} が存在しない。外部の文書の名前なら、理由を添えて [docs.path_placeholders] に追加する",

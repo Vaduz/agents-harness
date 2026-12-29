@@ -3,6 +3,7 @@
 use crate::agents::doctor::common::cases::{Cases, cases_evidence};
 use crate::agents::doctor::common::cell::{timed_out_cell_after, timed_out_reason_after_in};
 use crate::agents::doctor::common::draft::Draft;
+use crate::agents::doctor::common::root;
 use crate::agents::doctor::common::settings::{docs_disabled_reason, docs_settings, value_json};
 use crate::agents::doctor::common::spawn::own_command;
 use crate::agents::doctor::conditions::conds::Conds;
@@ -12,6 +13,7 @@ use crate::agents::doctor::conditions::words::Arg;
 use crate::agents::doctor::row::{Origin, Row, disabled, skipped};
 use crate::config::typed;
 use crate::doc::common::TRACKED_TIMEOUT;
+use crate::doc::ways;
 use crate::here;
 use crate::pyjson::value::Json as J;
 use crate::{msg, msg_in};
@@ -91,7 +93,38 @@ pub fn check_markup() -> Vec<Row> {
         )];
     }
     let collected = crate::doc::check_markup::collect();
-    result_row(evidence, collected.exit_code(), collected.headline(), origin)
+    let files: Vec<&str> = collected.problems.iter().map(|problem| problem.from.as_str()).collect();
+    let remediation = if files.is_empty() {
+        String::new()
+    } else {
+        fix_remediation(&ways::settings_text(root()), &files)
+    };
+    result_row(
+        evidence,
+        collected.exit_code(),
+        collected.headline(),
+        remediation,
+        origin,
+    )
+}
+
+/// The guidance for a failed check: fix the notation, or leave a file or a directory out (`files` holds the file of each
+/// finding).
+fn fix_remediation(settings: &str, files: &[&str]) -> String {
+    let mut lines = vec![msg!("doctor.t06.fix", "harness markup を実行し、指摘された記法を直す")];
+    lines.extend(files.first().map(|file| {
+        msg!(
+            "doctor.t06.fix_exempt",
+            "直さないファイルは、{row}（1 ファイルに 1 行。そのファイルの記法を確認しなくなる）",
+            row = ways::table_row(settings, "docs.markup_exempt", file)
+        )
+    }));
+    lines.extend(ways::directory_row(
+        settings,
+        "docs.markup_exempt_dirs",
+        files.iter().copied(),
+    ));
+    lines.join("\n")
 }
 
 /// The row for a listing of the targets that did not end in time: the targets are not known, so "there is no .md" cannot be said
@@ -137,18 +170,13 @@ fn markup_evidence(docs: &[(String, crate::config::value::Value)], targets: &[St
     evidence
 }
 
-/// The T06 row after the checker ran: `exit` 0 passes, any other exit fails with the remediation. `headline` is the
-/// summary line of the checker. The evidence from `markup_evidence` gets the exit, the headline and the note on the
+/// The T06 row after the checker ran: `exit` 0 passes, any other exit fails with `remediation` (empty when there is no
+/// finding). `headline` is the summary line of the checker. The evidence from `markup_evidence` gets the exit, the headline and the note on the
 /// decision table.
-fn result_row(mut evidence: J, exit: i32, headline: String, origin: Origin) -> Vec<Row> {
+fn result_row(mut evidence: J, exit: i32, headline: String, remediation: String, origin: Origin) -> Vec<Row> {
     evidence.set("exit", i64::from(exit)).set("headline", vec![headline]);
     cases_evidence(&mut evidence, &T06_CASES);
     let ok = exit == 0;
-    let remediation = if ok {
-        String::new()
-    } else {
-        msg!("doctor.t06.fix", "harness markup を実行し、指摘された記法を直す")
-    };
     let mut conds = fixed_conds();
     conds.check(&MARKUP_CLEAN, "", ok);
     vec![
@@ -211,7 +239,7 @@ mod tests {
     // cells passing and put the exit and the headline in the evidence.
     #[test]
     fn the_row_follows_the_exit_of_the_checker() {
-        let pass = result_row(J::obj(), 0, "ok".to_string(), origin()).remove(0);
+        let pass = result_row(J::obj(), 0, "ok".to_string(), String::new(), origin()).remove(0);
         assert_eq!(pass.id, "T06");
         assert_eq!((pass.configured, pass.installed, pass.invocation), (PASS, PASS, PASS));
         assert!(pass.remediation.is_empty());
@@ -219,10 +247,24 @@ mod tests {
         assert_eq!(pass.evidence.get("headline"), Some(&J::from(vec!["ok".to_string()])));
         assert!(pass.evidence.get("casesNotRun").is_some());
 
-        let fail = result_row(J::obj(), 1, "bad".to_string(), origin()).remove(0);
+        let fail = result_row(J::obj(), 1, "bad".to_string(), fix_remediation("", &["a.md"]), origin()).remove(0);
         assert_eq!((fail.configured, fail.installed, fail.invocation), (PASS, PASS, FAIL));
         assert!(!fail.remediation.is_empty());
         assert_eq!(fail.evidence.get("exit"), Some(&J::from(1_i64)));
+    }
+
+    // The guidance has the way to fix and the row that leaves the first file out; the header is said to be there only when
+    // it is.
+    #[test]
+    fn fix_remediation_names_the_row_of_the_first_file() {
+        let written = fix_remediation("[docs.markup_exempt]\n", &["docs/a.md"]);
+        assert!(written.contains("\"docs/a.md\" = \"<理由>\""), "{written}");
+        assert!(written.contains("にある [docs.markup_exempt] の下に"), "{written}");
+        assert_eq!(written.lines().count(), 3, "{written}");
+        assert!(written.contains("\"docs/\" = \"<理由>\""), "{written}");
+        assert_eq!(fix_remediation("", &["a.md"]).lines().count(), 2);
+        let absent = fix_remediation("# [docs.markup_exempt]\n", &["docs/a.md"]);
+        assert!(absent.contains("の見出しを足して"), "{absent}");
     }
 
     // A listing that did not end in time leaves the invocation cell not checked, with the process as the reason, and the other
@@ -243,7 +285,7 @@ mod tests {
         // The reason names the limit of the listing the checker reads, not the 60 seconds of the other processes of doctor.
         assert!(last.reason.contains(&TRACKED_TIMEOUT.to_string()), "{}", last.reason);
         assert!(!last.reason.contains("60"), "{}", last.reason);
-        let ran = result_row(J::obj(), 1, "bad".to_string(), origin()).remove(0);
+        let ran = result_row(J::obj(), 1, "bad".to_string(), String::new(), origin()).remove(0);
         let ids: Vec<(&str, Outcome)> = ran.conditions.iter().map(|c| (c.id.as_str(), c.outcome)).collect();
         assert_eq!(
             ids,

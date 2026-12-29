@@ -38,6 +38,32 @@ pub fn places(root: &Path) -> Vec<String> {
     out
 }
 
+/// The paths of the units that the record of the clone says were applied: files, and directories with a trailing `/`.
+/// Empty in a clone without a record.
+pub fn applied_paths(root: &Path) -> Vec<String> {
+    let Some(ledger) = data::text(ledger::LEDGER).and_then(|text| ledger::parse_ledger(text).ok()) else {
+        return Vec::new();
+    };
+    let record = read_record(root).ok().flatten().unwrap_or_default();
+    paths_of(&ledger, &record)
+}
+
+fn paths_of(ledger: &Ledger, record: &Record) -> Vec<String> {
+    ledger
+        .units
+        .iter()
+        .filter(|unit| record.applied.contains(&unit.name))
+        .flat_map(|unit| unit.paths.iter().cloned())
+        .collect()
+}
+
+/// Whether `file` is one of `paths` (`applied_paths`).
+pub fn among(paths: &[String], file: &str) -> bool {
+    paths
+        .iter()
+        .any(|path| path == file || (path.ends_with('/') && file.starts_with(path.as_str())))
+}
+
 /// The units this clone does not take: declined in the record, or the condition for applying is not met (the same decision
 /// as `template apply`).
 fn withheld_units<'a>(ledger: &'a Ledger, root: &Path, record: &Record) -> Vec<&'a Unit> {
@@ -101,4 +127,31 @@ fn highest_absent_directory(root: &Path, rel: &str) -> Option<String> {
     (1..parts.len())
         .map(|count| parts[..count].join("/"))
         .find(|dir| !present(root, dir))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // The seeds of a unit that was applied stay the harness's own after another unit is declined later: the table of
+    // contents (`agents-md`) declined, the map (`directories`) applied.
+    #[test]
+    fn applied_paths_keep_the_map_after_the_table_of_contents_is_declined() {
+        let ledger = data::text(ledger::LEDGER)
+            .and_then(|text| ledger::parse_ledger(text).ok())
+            .expect("ledger");
+        let record = Record {
+            applied: vec!["directories".to_string(), "adr".to_string()],
+            declined: vec!["agents-md".to_string()],
+            ..Record::default()
+        };
+        let paths = paths_of(&ledger, &record);
+        // Passing examples: the file of an applied unit, and a file inside an applied directory.
+        assert!(among(&paths, "docs/directories.md"));
+        assert!(among(&paths, "docs/adr/README.md"));
+        // Failing examples: the file of the declined unit, a document of the repository, and a path that only begins the same.
+        assert!(!among(&paths, "AGENTS.md"));
+        assert!(!among(&paths, "docs/guide.md"));
+        assert!(!among(&paths, "docs/directories.md.orig"));
+    }
 }
