@@ -46,7 +46,7 @@ Hooks that run right after an edit and at the start and end of a session never s
 
 ## 4. Inspect whether the configuration takes effect
 
-`harness doctor` inspects, separately, whether the wiring, settings, hooks and checkers are *in place* and whether they *work*. Each item gets one of these states: implemented, defect (something is wrong), partial (partly implemented), missing (not implemented), disabled (turned off in the configuration) or skipped (not applicable). The exit code is 1 when there is a defect or partial item. Broken wiring does not pass silently. With `--json`, other tools can read the result. With `-v`, it prints the conditions each cell of an item checks, one per line, with the result of each. What each item does is in [docs/en/doctor.md](./docs/en/doctor.md#doctor-items).
+`harness doctor` inspects, separately, whether the wiring, settings, hooks and checkers are *in place* and whether they *work*. Each item gets one of these states: implemented, defect (something is wrong), partial (partly implemented), missing (not implemented), disabled (turned off in the configuration) or skipped (not applicable). The exit code is 1 when there is a defect or partial item. Broken wiring does not pass silently. With `--json`, other tools can read the result. With `-v`, it prints the conditions each aspect of an item checks, one per line, with the result of each. What each item does is in [docs/en/doctor.md](./docs/en/doctor.md#doctor-items).
 
 ## 5. Keep documents from going stale
 
@@ -230,7 +230,7 @@ Report bugs, make proposals and ask questions in [GitHub Issues](https://github.
 - [docs/en/upgrade.md / Upgrading](./docs/en/upgrade.md#upgrading): what to read before upgrading, automatic upgrades, upgrading at once, updating seeds, and upgrading the CLI.
 - [docs/en/dashboard.md / dashboard (harness watch)](./docs/en/dashboard.md#dashboard-harness-watch): usage, what you see, keys and operations, groups of clones, and outbound traffic.
 - [docs/en/commands.md / Command reference](./docs/en/commands.md#command-reference): the list of harness subcommands and the `-h` output of each (a generated document).
-- [docs/en/doctor.md / doctor items](./docs/en/doctor.md#doctor-items): what each item run by `harness doctor` does, what its three cells look at and the conditions for each state.
+- [docs/en/doctor.md / doctor items](./docs/en/doctor.md#doctor-items): what each item run by `harness doctor` does, what its three aspects check and the conditions for each state.
 - [docs/development.md / ハーネスの開発](./docs/development.md#ハーネスの開発) (in Japanese): steps for people who develop the harness itself.
 
 Apart from the documents listed here and under "When something goes wrong", the documents are written on the assumption that agents read them.

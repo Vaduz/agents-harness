@@ -49,7 +49,7 @@ file = "README.ja.md"
 ja = "4-設定が効いているかを点検する"
 en = "4-inspect-whether-the-configuration-takes-effect"
 ja_hash = "890b2f0be393"
-en_hash = "7efc6f1f41c4"
+en_hash = "fcb631553f3a"
 
 [[section]]
 file = "README.ja.md"
@@ -118,8 +118,8 @@ en_hash = "e05a3e2bb9b4"
 file = "README.ja.md"
 ja = "文書"
 en = "documents"
-ja_hash = "da25951b9cef"
-en_hash = "71a9e0975a91"
+ja_hash = "ef640aa817b9"
+en_hash = "e306b1d26468"
 
 [[section]]
 file = "README.ja.md"
@@ -888,7 +888,7 @@ en_hash = "6d07e4b7388b"
 file = "docs/doctor.md"
 ja = "t13-ハーネスのバージョンの遅れ最新の-release-との差"
 en = "t13-lag-of-the-harness-version-difference-from-the-latest-release"
-ja_hash = "5c233045cf92"
+ja_hash = "908c6a8d6716"
 en_hash = "9c8ae3be742b"
 
 [[section]]

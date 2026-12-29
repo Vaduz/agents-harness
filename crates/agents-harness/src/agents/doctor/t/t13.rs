@@ -110,7 +110,7 @@ static LATEST: Decl = Decl {
         msg_in!(
             lang,
             "doctor.t13.cond.latest",
-            "固定したバージョンが最新の Release である（minimum_release_age で隠れた Release も含めて問い合わせる）"
+            "固定したバージョンが最新の Release である（minimum_release_age で隠れた Release も含めて取得する）"
         )
     },
     exceptions: &[

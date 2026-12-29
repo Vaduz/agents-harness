@@ -111,12 +111,12 @@ impl Phrase {
             Phrase::UsableHost => msg_in!(
                 lang,
                 "doctor.doc.when.usable_host",
-                "配線が在り、ホストを使える clone でだけ出る"
+                "フックの設定があり、ホストを使える clone でだけ出る"
             ),
             Phrase::SecretPassed => msg_in!(
                 lang,
                 "doctor.doc.when.secret_passed",
-                "secret を渡す工程が在る clone でだけ出る"
+                "secret を渡すステップがある clone でだけ出る"
             ),
             Phrase::DeclinedConfig => msg_in!(
                 lang,

@@ -132,7 +132,7 @@ fn with_ai_lines(rows: &[Row]) -> Vec<String> {
     if !flagged.is_empty() {
         out.push(msg!(
             "doctor.summary_with_ai",
-            "{flag} で回せる項目 {count}: {ids}（ホストのエージェントを起動し、AI を呼ぶ）",
+            "{flag} で実行できる項目 {count}: {ids}（ホストのエージェントを起動し、AI を呼ぶ）",
             flag = h::host::with_ai::FLAG,
             count = flagged.len(),
             ids = list(&flagged)

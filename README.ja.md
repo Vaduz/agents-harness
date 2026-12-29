@@ -230,7 +230,7 @@ harness doctor
 - [docs/upgrade.md / バージョンアップ](./docs/upgrade.md#バージョンアップ) — バージョンアップの前に読むもの、自動のバージョンアップ、すぐに上げる手順、seed の更新、CLI のバージョンアップ。
 - [docs/dashboard.md / dashboard（harness watch）](./docs/dashboard.md#dashboardharness-watch) — 使い方、見えるもの、キーと操作、clone の群、外へ出る通信。
 - [docs/commands.md / コマンドリファレンス](./docs/commands.md#コマンドリファレンス) — harness の下位コマンドの一覧と、それぞれの `-h` の出力（生成した文書）。
-- [docs/doctor.md / doctor の項目](./docs/doctor.md#doctor-の項目) — `harness doctor` が回す項目ごとの内容と、3 欄の見るものと状態の決まる条件。
+- [docs/doctor.md / doctor の項目](./docs/doctor.md#doctor-の項目) — `harness doctor` が点検する項目ごとの内容、3 つの観点がそれぞれ確認するもの、状態が決まる条件。
 - [docs/development.md / ハーネスの開発](./docs/development.md#ハーネスの開発) — ハーネスそのものを開発する人向けの手順。
 
 ここと「困ったとき」に挙げた文書以外は、エージェントが読む前提で書いています。

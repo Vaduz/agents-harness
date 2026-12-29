@@ -7866,7 +7866,7 @@ one = "started the host agent {count} time (calls AI; spends the quota)"
 other = "started the host agent {count} times (calls AI; spends the quota)"
 
 [doctor.summary_with_ai]
-source = "e832c43b77fd"
+source = "a756db086680"
 text = "items that {flag} runs {count}: {ids} (starts the host agent and calls AI)"
 
 [doctor.h04.refused]
@@ -8637,7 +8637,7 @@ source = "2b773dc6773f"
 text = "the version of {tool} is pinned in {conf}"
 
 [doctor.t13.cond.latest]
-source = "e26e8f6afde4"
+source = "b2278d3c290d"
 text = "the pinned version is the latest Release (the query includes the Releases hidden by minimum_release_age)"
 
 [doctor.t13.cond.installed]
@@ -12399,7 +12399,7 @@ source = "e658242f3544"
 text = "only in a clone that has the template record"
 
 [doctor.doc.when.usable_host]
-source = "623e4ac11938"
+source = "ae38045950bb"
 text = "only in a clone that has the wiring and can use the host"
 
 [doctor.doc.when.declined_config]
@@ -12407,7 +12407,7 @@ source = "26b17b65b407"
 text = "only in a clone that declined the settings unit config"
 
 [doctor.doc.when.secret_passed]
-source = "7f6f97031831"
+source = "aa53dd132d0d"
 text = "only in a clone where a step passes a secret"
 
 [doctor.doc.form.harness]

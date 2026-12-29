@@ -150,10 +150,8 @@ fn doctor_notes_under_the_rows_follow_the_language() {
         "{english}"
     );
     assert!(
-        japanese
-            .lines()
-            .any(|line| line
-                == "--with-ai で回せる項目 4: H01・H02・H03・H04（ホストのエージェントを起動し、AI を呼ぶ）"),
+        japanese.lines().any(|line| line
+            == "--with-ai で実行できる項目 4: H01・H02・H03・H04（ホストのエージェントを起動し、AI を呼ぶ）"),
         "{japanese}"
     );
 }

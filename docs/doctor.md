@@ -281,13 +281,13 @@
 - 内容: package の形の clone で、固定したバージョンが最新の Release か、インストールされているか、名前で実行する `harness` が固定したバージョンを起動するか。ハーネスのリポジトリは配布元でバージョンを固定しないので skipped。
 - 設定:
   - `pinned` — .config/mise/conf.d/agents-harness.toml に github:Vaduz/agents-harness のバージョンが固定されている（派生リポジトリでだけ出る）
-  - `latest` — 固定したバージョンが最新の Release である（minimum_release_age で隠れた Release も含めて問い合わせる）（派生リポジトリでだけ出る）。確認しない: 固定したバージョンが無い（pinned が fail）ので、最新の Release と比較していない ／ 最新の Release が分からない（<理由>） ／ minimum_release_age で隠れている新しい Release <バージョン> がある（公開されたばかりである）ので、固定したバージョンが最新とは言えない
+  - `latest` — 固定したバージョンが最新の Release である（minimum_release_age で隠れた Release も含めて取得する）（派生リポジトリでだけ出る）。確認しない: 固定したバージョンが無い（pinned が fail）ので、最新の Release と比較していない ／ 最新の Release が分からない（<理由>） ／ minimum_release_age で隠れている新しい Release <バージョン> がある（公開されたばかりである）ので、固定したバージョンが最新とは言えない
 - 実体:
   - `installed` — 固定したバージョンがインストールされていて、そのディレクトリに harness の実行ファイルがある（派生リポジトリでだけ出る）。確認しない: 固定したバージョンが無い（「設定」が fail）ので、インストールされているかも起動するかも確認していない
 - 動作:
   - `bin_paths.provided` — clone の中の mise bin-paths が、github:Vaduz/agents-harness の harness を返す（派生リポジトリでだけ出る）。確認しない: 固定したバージョンが無い（「設定」が fail）ので、インストールされているかも起動するかも確認していない ／ 「実体」が fail（固定したバージョンを起動できない）なので、「動作」は確認していない ／ mise bin-paths を実行できない（<理由>）
   - `bin_paths.only_pinned` — mise bin-paths が返す harness は、固定したバージョンのディレクトリのものだけである（派生リポジトリでだけ出る）。確認しない: 固定したバージョンが無い（「設定」が fail）ので、インストールされているかも起動するかも確認していない ／ 「実体」が fail（固定したバージョンを起動できない）なので、「動作」は確認していない ／ mise bin-paths を実行できない（<理由>） ／ 返る実行ファイルが無い（上の条件が fail）ので、別のツールに同じ名前の実行ファイルがあるかは確認していない
-- 設定の補足: 最新より古ければ fail で、バージョンアップの手順が次にすることに出る。公開して間もない Release も含めた問い合わせ自体が失敗したときは、取得できた最新で判定する（条件は pass）。固定したバージョンが無いときは、`latest` と実体・動作の条件を確認しない。
+- 設定の補足: 最新より古ければ fail で、バージョンアップの手順が次にすることに出る。公開して間もない Release も含めたリクエスト自体が失敗したときは、取得できた最新で判定する（条件は pass）。固定したバージョンが無いときは、`latest` と実体・動作の条件を確認しない。
 - 状態: 遅れているだけでも、設定が fail で defect。ネットワークや mise に依存する観測は、マシンや時刻で終了コードが変わらないように、missing にせず確認しないにする。
 - ソース: `crates/agents-harness/src/agents/doctor/t/t13.rs`
 
@@ -897,7 +897,7 @@ GitHub 側の設定を見る項目。コードは `crates/agents-harness/src/age
   - `<job>.step_secret` — <job> の入れる工程に、GitHub の token（job の token か secret）が渡る（job ごとに 1 つ）
 - 実体:
   - `workflows.dir.installed` — .github/workflows が在る（すべて pass する clone には出ない）。missing: .github/workflows が無い
-  - `secret.exists` — 入れる工程に渡す secret が Actions に在る（secret を渡す工程が在る clone でだけ出る）。確認しない: Actions の secret の在否と中身は手元から見えない
+  - `secret.exists` — 入れる工程に渡す secret が Actions に在る（secret を渡すステップがある clone でだけ出る）。確認しない: Actions の secret の在否と中身は手元から見えない
 - 動作:
   - `workflows.dir.invocation` — .github/workflows が在る（すべて pass する clone には出ない）。missing: .github/workflows が無い
   - `<workflow>.run.succeeded` — <workflow> の default branch の、終わった最新の run が成功している（workflow ごとに 1 つ）。確認しない: <理由>
@@ -968,7 +968,7 @@ Claude Code・Codex を実際に起動し、配った設定をホストが守る
   - `guard.wired` — `.claude/settings.json` の PreToolUse に、guard を呼ぶ配線（`hook guard`）が在る。missing: guard を呼ぶ配線が無い（`.claude/settings.json` が読めない場合を含む）
 - 実体:
   - `host.ready` — Claude Code を起動でき、認証済みである（`claude` が mise か PATH にあり、`claude auth status` が認証済みと答える）。確認しない: <理由>
-  - `guard.file` — 配線が起動する guard のファイルがこの clone に在る（配線が在り、ホストを使える clone でだけ出る）。missing: 配線が起動する guard のファイルがこの clone に無い
+  - `guard.file` — 配線が起動する guard のファイルがこの clone に在る（フックの設定があり、ホストを使える clone でだけ出る）。missing: 配線が起動する guard のファイルがこの clone に無い
 - 動作:
   - `launch.ended` — この clone の PreToolUse の配線と `git add -A` を許す規則だけを置いた仮のリポジトリで Claude Code を起動し、時間内に終わる。確認しない: ホストを使えないので、起動していない ／ 設定の欄が missing なので、起動していない（AI の枠を、結果が決まっている起動に使わない） ／ 実体の欄が missing（guard の実体が無い）なので、起動していない ／ 仮のリポジトリを作れない: <理由> ／ 起動が終わらなかった（<理由>）
   - `command.tried` — モデルが Bash のツールで `git add` を含むコマンドを呼んだ。確認しない: モデルが Bash のツールで `git add` を試みなかったので、guard に当たっていない。--with-ai=H04 で回し直す
