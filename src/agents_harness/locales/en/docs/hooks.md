@@ -94,75 +94,89 @@ root, and `.env.local` and `.env.*.local` in lower directories.
 
 # Rules that `AGENT_GUARD_OK=1` lifts
 
-`AGENT_GUARD_OK=1` placed at the start of a command.
-Use it only when a person has been asked and has given permission. It remains visible on the command
-line, so it does not count as a silent bypass.
+Put `AGENT_GUARD_OK=1` at the start of a command.
 
-It lifts only the denials for which legitimate executions also exist. These are the following.
+- Use it only when a person has been asked and has given permission.
+- It remains on the command line, so it is not a bypass without notice.
+- It lifts only the denials for which legitimate executions also exist.
 
-- `git commit` without a pathspec, and `git commit --no-verify` (`--allow-empty` and changing only the message are
-  legitimate executions, and so is a `--no-verify` a person allowed)
-- operations that take the dev server away from its owner, and starting the dev server directly
-- operations that write the marker of the DB owner
-- flags of process commands (limits, `--force`, and grade)
-- a `git push` to the default branch from the clone of a Worker whose flow is the PR flow (`[tasks] flow = "pr"`; a push a person allowed is a legitimate execution)
+It lifts the following.
 
-The rest are not lifted even with a person's permission: writing to the memory location, writing to
-the pinned version, `pkill` in the same command, a `kill-server` / `kill-session` of tmux that can reach the user's server, a temporary index, a compound command that touches
-another working tree, `git add -A`, discarding the DB file, a bare runner, and a `gh` write that holds a name that must not be published or `git push --no-verify` (with `[guard] private_names = true`). An accident is an
-accident even with permission, so the decision side does not let them be lifted (memory is the user's
-decision, so all the more it is not lifted by machine →
-[Agent operating principles / Write knowledge in the repository, not in agent memory](./agent-rules.md#write-knowledge-in-the-repository-not-in-agent-memory). For the pinned
-version, rewriting it can make a `harness` call that passes without confirmation start a
-different tool).
+- `git commit` without a pathspec, and `git commit --no-verify`. `--allow-empty` and changing only the message are legitimate
+  executions, and so is a `--no-verify` that a person allowed.
+- Operations that take the dev server away from its owner, and starting the dev server directly.
+- Operations that write the record of the DB owner.
+- The rules on the flags of pipeline commands (limits on the number of items, flags that redo work such as `--force`, and flags
+  that restrict a value).
+- A `git push` to the default branch from the clone of a Worker whose flow is the PR flow (`[tasks] flow = "pr"`). A push that a
+  person allowed is a legitimate execution.
 
-Irreversible publication is `ask`, so it is outside the scope of the override, and the prompt itself
-serves as the confirmation. `git push --force` falls under the same decision, so it remains `ask`
-even with `AGENT_GUARD_OK=1`.
+The following are not lifted even with a person's permission.
+
+- writing to the memory location
+- writing to the pinned version
+- a command that also contains `pkill`
+- a `kill-server` / `kill-session` of tmux that can reach the user's server
+- a temporary index
+- a compound command that touches another working tree
+- `git add -A`
+- discarding the DB file
+- a runner that does not go through `mise exec`
+- a `gh` write that holds a name that must not be published, and `git push --no-verify` (with `[guard] private_names = true`)
+
+These operations are accidents even with permission, so the decision side does not let them be lifted. Not using memory is the
+user's decision, so it is not lifted by machine (→
+[Agent operating principles / Write knowledge in the repository, not in agent memory](./agent-rules.md#write-knowledge-in-the-repository-not-in-agent-memory)).
+Rewriting the pinned version can make a `harness` call that passes without confirmation start a different tool.
+
+For an `ask` decision, `AGENT_GUARD_OK=1` cannot be used; the confirmation prompt is itself the confirmation.
+
+- Irreversible publication is `ask`.
+- `git push --force`, a push that deletes a branch on the remote, and `git push --mirror` are also `ask`, and stay `ask` even with
+  `AGENT_GUARD_OK=1`.
+- A forced push to the default branch from the clone of a Worker in the PR flow is `deny`, and becomes `ask` with
+  `AGENT_GUARD_OK=1`.
+- Under Codex these become `deny`.
 
 # When the guard cannot start
 
-When a derived repository cannot start the pinned version of agents-harness
-(mise is missing or that version is not installed), the guard itself cannot be started, so the bootstrap returns
-deny to PreToolUse instead. The decision of the bootstrap covers only whether the
-harness can be started and 2 forms, and it does not copy the rules of the guard.
+When a derived repository cannot start the pinned version of agents-harness (mise is missing, or that version is not installed), the
+guard itself cannot be started, so the bootstrap returns deny to PreToolUse instead. The decision of the bootstrap covers only
+whether the harness can be started and 2 forms, and it does not copy the rules of the guard.
 
-- The guard call does not install the pinned version. A hook that is cut off by its timeout (10
-  seconds) does not block the tool call (measured with Claude Code 2.1.358 and Codex 0.180.0), so the
-  bootstrap denies without waiting for a download. Run the command in the deny reason on its own, then
-  repeat the blocked call.
-- Only 2 things pass: the installation command shown in the deny reason (the `install` of the
-  bootstrap; forms joined with another command or given extra arguments are blocked), and Bash
-  commands that start with `AGENT_GUARD_OK=1`. File writes are blocked.
-- In this deny, `AGENT_GUARD_OK=1` lets the whole command pass. Because the guard cannot be started,
-  the rules that
-  [Rules that `AGENT_GUARD_OK=1` lifts](#rules-that-agent_guard_ok1-lifts) describes as not lifted (such as `git add -A`) do not apply either. Use it only on a
-  machine where installation is not possible and a person has given permission, and try the
-  installation first.
-- A conflict mark in the version pin file (a rebase or merge stopped on the pin line) does not by itself
-  make this deny, even though mise cannot read the settings. After the usual way has failed, the bootstrap
-  looks up the version read from the pin line without reading the settings, so the guard starts and
-  works by its rules when that version is installed (when it is not, the guard does not install it and
-  this deny applies). The pin file stays blocked from rewriting (including taking one side of
-  the conflict with `git checkout` or `git restore`), and `git rebase --abort`, `git rebase --skip`, and
-  `git merge --abort` pass.
+- The guard call does not install the pinned version.
+  - A hook that is cut off by its timeout (10 seconds) does not block the tool call (confirmed with Claude Code 2.1.358 and Codex
+    0.180.0). The bootstrap therefore denies without waiting for a download.
+  - Run the command in the deny reason on its own, then repeat the blocked call.
+- Only the following 2 things pass, and file writes are blocked.
+  - The installation command shown in the deny reason (the `install` of the bootstrap). Forms joined with another command or given
+    extra arguments are blocked.
+  - Bash commands that start with `AGENT_GUARD_OK=1`.
+- In this deny, `AGENT_GUARD_OK=1` lets the whole command pass.
+  - Because the guard cannot be started, the rules that
+    [Rules that `AGENT_GUARD_OK=1` lifts](#rules-that-agent_guard_ok1-lifts) describes as not lifted (such as `git add -A`) do not
+    apply either.
+  - Use it only on a machine where installation is not possible and a person has given permission, and try the installation first.
+- A conflict marker in the version pin file (a rebase or merge stopped on the pin line) does not make this deny merely because mise
+  cannot read the settings.
+  - After the usual way has failed, the bootstrap looks up the version read from the pin line without reading the settings. When
+    that version is installed, the guard starts and works by its rules.
+  - When it is not installed, the guard does not install it and this deny applies.
+  - The pin file stays blocked from rewriting (including taking one side of the conflict with `git checkout` or `git restore`), and
+    `git rebase --abort`, `git rebase --skip`, and `git merge --abort` pass.
 
 # Your own guard table tests
 
-Rows specific to a derived repository are written in the clone's own decision table and run with
-`harness guard-cases` (to run them before commit, list it in `[git.pre_commit] steps`). The clone's own
-decision table is `.config/agent-harness-cases.toml` (a data format in which `${guard.<key>}` refers to
-a setting value). In a clone that has only the Python module form (`.py`) read as a
-module, it stops with 1, in the same way as for a broken file.
-Only the 3 tables of that file are run, and the common rows of the harness
-are not run in a derived repository. The correctness of the common rows is held by the
-checks of the harness repository, and whether the generic rules are in effect through the bootstrap is
-checked by doctor C05.
+Rows specific to a derived repository are written in the clone's own table tests (`.config/agent-harness-cases.toml`) and run with
+`harness guard-cases`. How to write them, which rows run, and the exit codes are in `harness guard-cases -h`.
 
-To fix a path that is specific to your repository for a rule that depends on facts of the working tree
-(whether the clone is the owner of the DB), add a row to `[[owner]]` in the clone's own decision table.
+- Only the tables of that file are run; the common rows of the harness are not run in a derived repository.
+- The tests of the harness repository confirm that the common rows are correct.
+- doctor's C05 confirms that the generic rules are in effect through the bootstrap.
+- To fix a path that is specific to your repository for a rule that depends on facts of the working tree (whether the clone is the
+  owner of the DB), add a row to `[[owner]]`.
+- A clone that has only a file in the Python form (`.py`) is treated like a clone without the file, and nothing is run.
 
-The decision tables of the blocking side check not only deny but also that legitimate forms pass.
-Work stopped by a false positive costs more than a command that is let through. The approach to
-decision tables is described in
+The table tests of the blocking side check not only deny but also that legitimate forms pass. Work stopped by a false positive costs
+more than a missed block. The approach to table tests is described in
 [Decision tables hold failing and passing examples in pairs](./checks.md#decision-tables-hold-failing-and-passing-examples-in-pairs).

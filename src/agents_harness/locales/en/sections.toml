@@ -52,22 +52,22 @@ en_hash = "0f92e88b9411"
 file = "src/agents_harness/docs/hooks.md"
 ja = "agent_guard_ok1-で外せる規則"
 en = "rules-that-agent_guard_ok1-lifts"
-ja_hash = "b55fe7787282"
-en_hash = "c9095c617792"
+ja_hash = "d8a3e0850805"
+en_hash = "adb439095920"
 
 [[section]]
 file = "src/agents_harness/docs/hooks.md"
 ja = "guard-を起動できないとき"
 en = "when-the-guard-cannot-start"
-ja_hash = "baf8f1a1178a"
-en_hash = "d28802448c37"
+ja_hash = "0d70fb3583ef"
+en_hash = "8738c491c03b"
 
 [[section]]
 file = "src/agents_harness/docs/hooks.md"
 ja = "固有のテーブルテスト"
 en = "your-own-guard-table-tests"
-ja_hash = "8e1f514a5624"
-en_hash = "cfda5c751164"
+ja_hash = "dbd3d793ef42"
+en_hash = "c229a9438f75"
 
 [[section]]
 file = "src/agents_harness/docs/documentation.md"
