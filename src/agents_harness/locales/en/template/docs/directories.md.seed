@@ -6,7 +6,7 @@ points to them. The directories are separated by meaning, so you do not need to 
 you do not touch.
 
 The derived repository fills in this file by itself. The places of what the harness bundles are in
-[Locations of bundled items](../.agents/harness/docs/layout.md#locations-of-bundled-items).
+[Where files are](../.agents/harness/docs/layout.md#where-files-are).
 
 # Directories of this repository
 

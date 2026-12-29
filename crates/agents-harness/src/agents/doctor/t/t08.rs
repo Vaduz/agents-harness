@@ -21,7 +21,7 @@ use crate::pyjson::value::Json as J;
 use crate::{msg, msg_in};
 
 /// The forms that, if written directly in the text of deny / ask, point to nothing in a derived repository (`\s` is a
-/// Python set). For now only ADR numbers are looked at (→ src/agents_harness/docs/hooks.md#deny-の文面に固有の値を書き戻さない).
+/// Python set). For now only ADR numbers are looked at (→ src/agents_harness/docs/hooks.md#guard-の固有の値は設定に書く).
 fn foreign_ref_re() -> regex::Regex {
     regex::Regex::new(&format!(r"ADR{}*\d{{4}}", crate::pytext::SPACE)).expect("regex")
 }

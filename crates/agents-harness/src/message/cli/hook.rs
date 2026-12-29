@@ -1,7 +1,7 @@
 //! The hooks of `harness message` at the end of a turn: `message-wait` for Claude (after `Stop`, and after `StopFailure` when an API error ended the turn) and `message-stop` for Codex (after `Stop`)
 //! (→ docs/decisions/message.md#保留の通知は-claude-の-asyncrewake-と-codex-の-stop-の-hook-で届ける).
 //!
-//! Neither blocks anything (→ src/agents_harness/docs/hooks.md#止める権限は-1-か所に閉じる). `message-wait` is wired with `asyncRewake`: it runs in the background, and its exit code 2 with a text on the standard error
+//! Neither blocks anything (→ src/agents_harness/docs/hooks.md#操作を止めるフックは-pretooluse-の-guard-だけ). `message-wait` is wired with `asyncRewake`: it runs in the background, and its exit code 2 with a text on the standard error
 //! wakes Claude with that text; every other way out is 0. In a non-interactive run (`claude -p`) it does not wait (`core::noninteractive`). `message-stop` is wired as an `async` hook: its exit code means nothing, and it ends with 0. They read the conversation id from the `session_id` of
 //! the standard input, as both hosts pass it, and never from the environment, since a hook is not a command of the session and need not see its variables. Telling a non-interactive run reads two variables
 //! the host sets, as a sign that may be absent: without them the hook waits.

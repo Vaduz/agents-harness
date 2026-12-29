@@ -39,14 +39,14 @@ PreToolUse guard が、コマンドの実行とファイルの書き込みの前
 - このリポジトリ固有の規則を足したら、止める例と止めない例を `.config/agent-harness-cases.toml` に書き、
   `harness guard-cases` で確認します。このコマンドが回すのは、そのファイルの例だけです。
 - `harness doctor` は、guard の配線と、guard が実際に `deny` を返すことを確認します。
-- 判定の順序と考え方は、[hooks.md / 止める権限は 1 か所に閉じる](../../.agents/harness/docs/hooks.md#止める権限は-1-か所に閉じる)と
-  [hooks.md / 判定は固有の値を持たず、そのまま持っていける](../../.agents/harness/docs/hooks.md#判定は固有の値を持たずそのまま持っていける)にあります。
+- 判定の順序と考え方は、[hooks.md / 操作を止めるフックは PreToolUse の guard だけ](../../.agents/harness/docs/hooks.md#操作を止めるフックは-pretooluse-の-guard-だけ)と
+  [hooks.md / guard の固有の値は設定に書く](../../.agents/harness/docs/hooks.md#guard-の固有の値は設定に書く)にあります。
 
 例外として実行を認める方法は 1 つだけです。人に確認して許可が出たときに、`AGENT_GUARD_OK=1 <コマンド>` と書いて実行します。
 コマンド行に記録が残るので、無断で回避したことにはなりません。これで止める対象から外れるのは、正当な実行もある `deny` の
 一部（pathspec 無しの `git commit` など）だけで、残りは許可があっても外れません。`ask` はプロンプトそのものが確認なので、
 関係がありません。どれが外れるかは
-[hooks.md / 唯一の抜け道](../../.agents/harness/docs/hooks.md#唯一の抜け道)にあります。
+[hooks.md / AGENT_GUARD_OK=1 で外せる規則](../../.agents/harness/docs/hooks.md#agent_guard_ok1-で外せる規則)にあります。
 
 固定したバージョンのハーネスを起動できない間（mise が無い・入れられないなど）は、上の規則とは別に、Bash とファイルの
 書き込みを止めます。通るのは、止めた理由に表示される導入のコマンドと、先頭に `AGENT_GUARD_OK=1` を付けた Bash の
@@ -63,7 +63,7 @@ guard は、過去に実際の事故につながった操作の形を、コマ�
 別の書き方への書き換えを防ぐ境界ではありません。たとえば、`bash -c 'git add -A'` のように別のコマンドの引数の文字列に
 入れた形と、書いたスクリプトの中の操作は止まりません。guard が見ない道具と、ホストを通らない操作（人が打つコマンド・
 別のプロセス）にも当たりません。止まらない形は
-[hooks.md / guard は事故になりやすい形を止める仕組みで、境界ではない](../../.agents/harness/docs/hooks.md#guard-は事故になりやすい形を止める仕組みで境界ではない)にあります。
+[hooks.md / guard が止めないコマンドの形](../../.agents/harness/docs/hooks.md#guard-が止めないコマンドの形)にあります。
 
 `.env` の保護は guard の規則ではありません。止めているのは、Claude Code の設定（`.claude/settings.json` の
 `permissions.deny`）にある Read の 5 つの規則（ルートの `.env`・`.envrc`・`.env.local`、下の階層の `.env.local`・

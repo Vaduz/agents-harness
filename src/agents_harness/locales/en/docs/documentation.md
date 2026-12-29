@@ -175,7 +175,7 @@ changes independently of the commits of this repository, so the checks cannot fo
 - For what cannot be measured again, do not assert it; write "not confirmed".
 - When the version changes and so does the result, keep the old observation next to the new one. The version at which
   it changed is a clue
-  (→ [Locations of bundled items / Some tools skip directories that start with a dot](./layout.md#some-tools-skip-directories-that-start-with-a-dot)).
+  (→ [Where files are / Some tools skip directories that start with a dot](./layout.md#some-tools-skip-directories-that-start-with-a-dot)).
 
 # Fix existing documents that contradict newly written text in the same change
 
@@ -329,7 +329,7 @@ repository remains, the reader looks for it in their own repository and does not
 - This check can be turned off with `[docs] require_adr_qualifier`.
 
 The check applies only to comments. The convention does not apply to displayed strings such as deny messages
-(→ [hooks.md / Do not write repository-specific values back into deny messages](./hooks.md#do-not-write-repository-specific-values-back-into-deny-messages)).
+(→ [hooks.md / Repository values of the guard are in the settings](./hooks.md#repository-values-of-the-guard-are-in-the-settings)).
 
 # Of the periodic review, only identifiers block a commit
 

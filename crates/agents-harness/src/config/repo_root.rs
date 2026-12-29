@@ -4,7 +4,7 @@
 //! their own files. The location of the executable is where the tools are placed, and is not necessarily the target of
 //! checks or updates (→ docs/decisions/architecture.md#リポジトリのルートは対象の-clone-から-1-か所で決める). The reasons
 //! for what is taken as the ground and which takes precedence are in the document (→
-//! src/agents_harness/docs/layout.md#道具は検査する対象ごとに分ける).
+//! src/agents_harness/docs/layout.md#コマンドが対象にするリポジトリ).
 
 use std::env;
 use std::fs;

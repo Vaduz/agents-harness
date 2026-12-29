@@ -4,18 +4,18 @@ The authoritative source of the rules to observe while working. Only rules that 
 (rules that do not take the form of a command) are placed here.
 Those that take a form that can be stopped are stopped by the PreToolUse guard before they run, so they are not
 written here
-(→ [Hooks are divided into the blocking side and the non-blocking side](./hooks.md#hooks-are-divided-into-the-blocking-side-and-the-non-blocking-side)).
+(→ [Blocking and advisory hooks](./hooks.md#blocking-and-advisory-hooks)).
 
 All rules share one premise: the working tree does not belong to the agent. It may contain uncommitted changes
 made by a person or by another session.
 
-# Do not take in changes you did not make
+# Do not commit changes you did not make
 
 If the working tree is dirty when the session starts, that is the work of another session or a person.
 Do not fix it, delete it, or pull it into a commit; decide the order with its owner.
 The SessionStart hook reports the state at the start.
 
-# Commit with only the touched paths listed explicitly
+# Name the paths you commit
 
 Do not use `git add -A` or `git add .` (the guard stops them). `git commit` does not pass without a pathspec
 either. What `-A` stages is not "what you touched" but "what is there", and it pulls in files that a person was
@@ -44,7 +44,7 @@ repository, not to the place outside the repository that the host names. The out
 To the user it is no different from the memory storage of an agent, and a note put there to be read again after the conversation is summarized (one that holds a decision, for example) is
 checked by nobody (Claude Code 2.1.323 tells the session to put temporary files in `/tmp/claude-<uid>/<project>/<session-id>/scratchpad`; 2026-11-13).
 
-Content that has to be kept (decisions, reasons, procedures) goes to docs or an Issue, not to a working file (→ [Keep knowledge in the repository](#keep-knowledge-in-the-repository)).
+Content that has to be kept (decisions, reasons, procedures) goes to docs or an Issue, not to a working file (→ [Write knowledge in the repository, not in agent memory](#write-knowledge-in-the-repository-not-in-agent-memory)).
 
 For Claude, `hook session-start` says this at the start of a session, after the conversation has been compacted, and in the new conversation after `/clear` (`[advisory] tmp_notice` turns it off). Codex has no
 SessionStart wiring, so it reads this section by following the common instructions. The naming, how to tell whether an owner is alive, and how to track a file are in the tmp-workspace skill. The reasons for
@@ -53,7 +53,7 @@ the place, and for the way of telling it, are in docs/decisions/hooks.md of agen
 The working directories of a Worker's clone are deleted after the task is over, when the Organizer runs `harness tmp-clean`: those whose 8 characters are not the start of the id of any conversation that is running now (a directory with a
 file that git tracks is not deleted). They stay while the task is being worked, and a restart after a crash carries on from `tmp/claude-*` of this clone. The `tmp/` of the Organizer is not deleted automatically.
 
-# Do not interfere with the working directories of other sessions
+# Do not use the working directories of other sessions
 
 Several sessions may touch the same repository at the same time. If they share a temporary work area, one
 session reads the other's disposable files as if they were real.
@@ -61,7 +61,7 @@ session reads the other's disposable files as if they were real.
 How to find the owner of `tmp/` and whether it is still alive is in "Do not interfere with the work of other
 sessions" of the tmp-workspace skill.
 
-# Keep knowledge in the repository
+# Write knowledge in the repository, not in agent memory
 
 Do not write to the memory features of agents (such as `~/.claude/**/memory`) (the guard stops it).
 It creates knowledge that can be read only from that environment and that nobody checks. Agents with the memory

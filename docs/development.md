@@ -38,7 +38,7 @@ src/agents_harness/bin/bootstrap <サブコマンド>
 
 - skill の実体は `src/agents_harness/skills/`。`.claude/skills` と `.agents/skills` をそこへの symlink にする。どちらのホストもルートの直下の
   `skills/` を読まないので、symlink は省けない（Claude Code 2.1.283・codex-cli 0.157.0 の実測、2026-09-26。条件と結果は
-  [同梱物の置き場 / ホストごとの入口](../src/agents_harness/docs/layout.md#ホストごとの入口)）。
+  [ファイルの配置 / フックの設定の読み込み](../src/agents_harness/docs/layout.md#フックの設定の読み込み)）。
 - Codex は `.agents/skills` を直接読むので、`.codex/skills` は置かない。
 - `.codex` は実ディレクトリにし、中には `.agents/hooks.json` への symlink の `.codex/hooks.json` だけを置く。Codex はこの symlink を通して
   フックの設定を読む。`.codex` を symlink にすると、Codex の sandbox が `workspace-write` のとき、コマンドが 1 つも実行できない（→

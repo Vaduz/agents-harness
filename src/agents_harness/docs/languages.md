@@ -157,7 +157,7 @@ package.fragment.json）から写す。バージョンアップして断片が�
   判定はどちらも同じ表を引く。
 - 道具の実体は mise を先に、次に PATH で解決する。PATH を先に見ると、バージョンを固定するために
   宣言している意味が無くなる（→
-  [同梱物の置き場 / ハーネスが要る CLI の道具は mise の conf.d に置く](./layout.md#ハーネスが要る-cli-の道具は-mise-の-confd-に置く)）。
+  [ファイルの配置 / ハーネスが要る CLI の道具は mise の conf.d に置く](./layout.md#ハーネスが要る-cli-の道具は-mise-の-confd-に置く)）。
 - 入れ直しが要るかは、mise に在るかだけで決める。PATH に在ることを「足りている」と数えると、
   マシンに最初から入っている道具がそのまま走り、宣言したバージョンにならない。実測（2026-09-22・
   派生リポジトリの CI）: GitHub の runner には shellcheck と yamllint が最初から入っていて、
@@ -219,7 +219,7 @@ commit も点検も止まる。それは「道具を入れていない」とい�
 そのリポジトリのコードの話ではない。
 
 - hook は 1 行返すだけで止めない（止める判定を持つのは PreToolUse の guard だけ →
-  [hook は止める側と止めない側に分ける](./hooks.md#止める権限は-1-か所に閉じる)）。
+  [止めるフックと止めないフック](./hooks.md#操作を止めるフックは-pretooluse-の-guard-だけ)）。
 - commit 前の検査は、道具が無い linter を飛ばして exit 0 で終わる。
 - 点検は、宣言してあるのに入っていない道具の欄を `missing` にして、入れるコマンドを出す。項目は一部実装がある（`partial`）に
   なり、終了コードは 1 になる。点検の終了コードは commit を止める判定ではない（hook と commit 前の検査は上のとおり落とさない）
@@ -256,7 +256,7 @@ commit も点検も止まる。それは「道具を入れていない」とい�
 # 別の言語を足すとき
 
 その言語の道具を、検査する対象のディレクトリへ置く（→
-[同梱物の置き場 / 道具は検査する対象ごとに分ける](./layout.md#道具は検査する対象ごとに分ける)）。
+agents-harness の docs/architecture.md の「crate の module の配置」）。
 そのうえで agents-harness の crates/agents-harness/src/languages/node.rs の `MARKERS` に、その言語が在ることを示す目印を足す。
 
 言語ごとに別のハーネスを持つ形は採らない。核は言語に依らず同じで、そこが本体。
@@ -309,7 +309,7 @@ bootstrap 越しに起動する経路（計測していない通常の build を
 定数の評価（`const fn` をコンパイル時に呼ぶ）でしか実行されない行は、実行時には通らないので、通っていない行に出る。
 
 道具は 2 つ。cargo-llvm-cov は mise の conf.d に宣言し（→
-[同梱物の置き場 / ハーネスが要る CLI の道具は mise の conf.d に置く](./layout.md#ハーネスが要る-cli-の道具は-mise-の-confd-に置く)）、
+[ファイルの配置 / ハーネスが要る CLI の道具は mise の conf.d に置く](./layout.md#ハーネスが要る-cli-の道具は-mise-の-confd-に置く)）、
 LLVM の道具は rustup の component の llvm-tools で、その clone の toolchain に足す。
 
 - 入れるのは、在る言語の clone だけで、セッションの頭だけ（→ [道具を入れるのはセッションの頭だけ](#道具を入れるのはセッションの頭だけ)）。

@@ -68,7 +68,7 @@ private_names = true
 # the contents). If empty, they are removed from the message together with the parentheses, so leaving them out
 # breaks nothing. The keys that the exported decisions use are 2: dev (the owner of the dev server and how to start
 # it) and db (the owner of the DB). If you add specific rules, you may decide their keys yourself.
-# e.g.: memory = "src/agents_harness/docs/agent-rules.md#知識はリポジトリに置く"
+# e.g.: memory = "src/agents_harness/docs/agent-rules.md#知識はエージェントのメモリでなくリポジトリに書く"
 # [guard.docs]
 
 # Script name → the array of maximum flags required for that command.
@@ -525,7 +525,7 @@ count_units = ["つ", "本", "種", "系統", "群"]
 
 # --- Things this repository does not create ---
 "src/agents_harness/hooks/README.md" = "削除した、フックの README。docs/decisions/i18n.md の過去の実測が参照する"
-".github/README.md" = "**作らない**ファイル。置くとルートの README.md の代わりに表示される（理由は src/agents_harness/docs/layout.md#置き場ごとの中身）"
+".github/README.md" = "**作らない**ファイル。置くとルートの README.md の代わりに表示される（理由は src/agents_harness/docs/layout.md#ハーネスが管理するファイルと派生リポジトリが管理するファイル）"
 
 # --- Exists only in derived repository clones ---
 ".agents/harness/prompts/worker.md" = "派生リポジトリに届ける役割文の置き場（この clone では src/agents_harness/prompts/ に在る）。複数エージェントの文書が名指す"

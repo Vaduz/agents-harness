@@ -2,7 +2,7 @@
 
 There are 3 kinds of checks in this repository. All of them are subcommands of the harness executable
 (`harness`), and their code is placed under crates/agents-harness/src/ of agents-harness, divided by what they
-check (→ [Locations of bundled items / Tools are divided by what they check](./layout.md#tools-are-divided-by-what-they-check)).
+check (→ "crate の module の配置" (the layout of the crate's modules) in docs/architecture.md of agents-harness).
 
 - doctor (`harness doctor`, crates/agents-harness/src/agents/doctor/ of agents-harness): checks whether the
   agent configuration itself is in effect.
@@ -135,7 +135,7 @@ be run) is not put there (→ [Language guard](./languages.md#language-guard)).
   and the checker, and observe that.
 - When using a temporary repository, point both the cwd and `CLAUDE_PROJECT_DIR` to it. The root is decided from
   the cwd, and `CLAUDE_PROJECT_DIR` takes precedence when the cwd is inside it
-  (→ [Locations of bundled items / Tools are divided by what they check](./layout.md#tools-are-divided-by-what-they-check)).
+  (→ [Where files are / Which repository a command acts on](./layout.md#which-repository-a-command-acts-on)).
   If only one of them is set, the settings of the real repository are read and its ledger is written.
 - When starting checks from a git hook, remove `GIT_*`. git passes `GIT_DIR` and `GIT_INDEX_FILE`, and if they
   are inherited as they are, `git ls-files` in the checker looks at the repository that the environment
@@ -167,7 +167,7 @@ specification is too narrow and covers only part
 (measured with bun 1.4.2 in the agents-harness clone: `bun test ./tests` ran 4 files and 65 tests, and
 `bun test ./tests/code` ran 3 files and 45 tests, and both exited 0).
 The same applies when adding a tool: specify the targets explicitly, then break something to confirm (→
-[Locations of bundled items / Some tools skip directories that start with a dot](./layout.md#some-tools-skip-directories-that-start-with-a-dot)).
+[Where files are / Some tools skip directories that start with a dot](./layout.md#some-tools-skip-directories-that-start-with-a-dot)).
 
 # Whether to block
 
@@ -243,7 +243,7 @@ runs init, runs `check hook` and doctor from the bootstrap of that clone, and ch
 that always fails is stopped by the git hook.
 What runs inside the clone is the check of the derived repository side (pre-commit), so it is not nested. The plan
 of `check --harness` includes it as a decision table stage that runs harness-only and also checks that it fails
-with a broken executable, so it runs before a commit as well (→ [Locations of bundled items / Write self-checks assuming that the things copied only the first time have been deleted](./layout.md#write-self-checks-assuming-that-the-things-copied-only-the-first-time-have-been-deleted)).
+with a broken executable, so it runs before a commit as well (→ [Where files are / Checks and deleted files](./layout.md#checks-and-deleted-files)).
 
 # The checks of the harness itself are not placed in the distributed settings
 
@@ -488,11 +488,11 @@ On the harness repository itself, it ends with 0 `defect`s and `partial`s, and w
 empty settings become `missing`, and items for languages that are not present become `skipped` (shown with their
 reasons by `-v`). The harness repository does not hold the things copied only the first time (seeds), and the absence
 of seeds becomes `missing` with a reason, the same as in a derived repository (→
-[Locations of bundled items / Write self-checks assuming that the things copied only the first time have been deleted](./layout.md#write-self-checks-assuming-that-the-things-copied-only-the-first-time-have-been-deleted)).
+[Where files are / Checks and deleted files](./layout.md#checks-and-deleted-files)).
 T14 is an item checked only in the harness repository; it checks that the shebangs and the executable permissions
 agree in the tracked package and decision table files, and that `executable` in the list of delivered files
 matches the actual modes (`skipped` in a derived repository. The rule is in
-[Locations of bundled items / Tools are divided by what they check](./layout.md#tools-are-divided-by-what-they-check)). How the
+"crate の module の配置" (the layout of the crate's modules) in docs/architecture.md of agents-harness). How the
 decision tables are run together is described in
 [The checks of the harness itself are not placed in the distributed settings](#the-checks-of-the-harness-itself-are-not-placed-in-the-distributed-settings),
 and the authoritative list is the table in crates/agents-harness/src/checks/harness.rs of agents-harness.

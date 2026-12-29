@@ -1,4 +1,4 @@
-# hook は止める側と止めない側に分ける
+# 止めるフックと止めないフック
 
 エージェントに守らせたいことには性質の違う 2 種類があり、hook もその 2 つに分かれている。
 
@@ -15,13 +15,14 @@
 フックの本体は agents-harness の crates/agents-harness/src/hooks/ にある。Stop の `message-wait` と `message-stop` の本体だけは
 crates/agents-harness/src/message/cli/hook.rs にある。各ファイルの役割は、ファイルの冒頭のコメントにある。
 
-# 止める権限は 1 か所に閉じる
+# 操作を止めるフックは PreToolUse の guard だけ
 
 - エージェントの hook のうち、止める判定を持つのは PreToolUse の guard だけ（git の hook は別で、commit 前の検査と公開しない名前の確認で commit と push を停止する）。入口は agents-harness の crates/agents-harness/src/hooks/guard/mod.rs の
   `evaluate` の 1 本で、判定は同じディレクトリ（crates/agents-harness/src/hooks/guard/）の下に意味空間ごとに置く
   （common・git・memory・mise_pin・protected・dev_server・pipeline・tmux_server）。memory と mise_pin が共有する、1 つのパスを守る
   判定の形は protected に置く。
 - どの規則がどの工程か（override が効くか・`ask` か `deny` か）は `evaluate` と `evaluate_command` の呼び出し位置が正本。散文には置かない。
+- Codex の PreToolUse は `ask` を扱わないので、Codex では、guard は `ask` の判定を `deny` にする。
 - 止めたコマンドが 2 つ以上の部分を持つときは、どの部分も実行されていないことを理由に足す（Claude の確認には、承認されなければ実行されないと足す）。
   足すのは crates/agents-harness/src/hooks/guard/parts.rs の 1 か所で、規則ごとの文面には書かない。
 - それ以外の hook は `continue: false` を返さない。agents-harness の crates/agents-harness/src/hooks/util.rs の `emit` が
@@ -41,7 +42,7 @@ crates/agents-harness/src/message/cli/hook.rs にある。各ファイルの役�
 整形器や検査器を hook に直接書く形も採らない。言語と道具に依存してテンプレートにならない。
 設定の argv を起動する形にし、空なら何もしない。
 
-# 判定は固有の値を持たず、そのまま持っていける
+# guard の固有の値は設定に書く
 
 止める判定そのもの（全部ステージ・一時 index・pathspec 無しの commit・`cd` との複合・
 pkill の同居・メモリの保存先・force push・commit 前の検査を飛ばす `--no-verify`・remote の branch を消す push）は、どのリポジトリでも同じ事故の形をしている。
@@ -67,8 +68,6 @@ pkill の同居・メモリの保存先・force push・commit 前の検査を飛
 空の設定をエラーにする形も採らない。空のまま動いて汎用の規則だけが効く状態は、移植の途中として
 正常で、埋めていないことは [doctor が `missing`（実装されていない）として報告する](./checks.md#欄の値と項目の状態)。
 
-# deny の文面に固有の値を書き戻さない
-
 文面から固有の値を外すのは輸出のたびに探して直す手間を無くすためで、番号や名前を文面に
 書き戻すと同じ問題が戻る。輸出元の ADR 番号が接頭辞として残っていた実例があり、派生
 リポジトリではその番号が何も指さなかった。
@@ -83,7 +82,7 @@ crates/agents-harness/src/hooks/ の `.rs`）の文字列リテラルを読み�
 判定表は決定（deny / ask / allow）だけで照合し、文面では照合しない。文面で照合すると、
 文言を直すたびに判定表が落ちて、文面を凍結しておく意味が無くなる。
 
-# guard は事故になりやすい形を止める仕組みで、境界ではない
+# guard が止めないコマンドの形
 
 guard が見るのは、Bash のコマンド行の語と、ファイルを書くツールの書き込み先のパスだけ。過去に実際の事故につながった
 操作の形を照合して止めるもので、悪意のある回避や、別の書き方への書き換えを防ぐ境界ではない。書き方を変えれば通る。
@@ -111,6 +110,8 @@ guard が見るのは、Bash のコマンド行の語と、ファイルを書く
 `[launch]` のフラグ（権限の確認を飛ばすフラグも commit できる）と、リポジトリが置く tmux の配置 `.config/tmuxp.yaml`（ペインで起動するコマンドを書ける）は、
 `harness start` を打つと効くので、そうしたリポジトリでは、打つ前に読む。
 
+# env ファイルの読み取り
+
 `.env` の保護も、guard の規則ではない。止めているのは、Claude の配線の `permissions.deny` にある Read の 5 つの規則
 （ルートの `.env`・`.envrc`・`.env.local`、下の階層の `.env.local`・`.env.*.local`）で、Claude の Read の道具だけに当たる。
 
@@ -118,7 +119,7 @@ guard が見るのは、Bash のコマンド行の語と、ファイルを書く
 - doctor の H01（`--with-ai`）が確認するのも、Claude の Read の規則が守られるかどうかだけで、上の通る形は見ない。
 - エージェントに読ませたくない値の置き場所を決めるときは、この範囲を前提にする。
 
-# 唯一の抜け道
+# AGENT_GUARD_OK=1 で外せる規則
 
 コマンドの先頭に置く `AGENT_GUARD_OK=1`（agents-harness の crates/agents-harness/src/hooks/guard/mod.rs の
 `OVERRIDE_TOKEN`）。
@@ -137,13 +138,14 @@ guard が見るのは、Bash のコマンド行の語と、ファイルを書く
 一時 index・別の作業ツリーを触る複合コマンド・`git add -A`・DB ファイルの捨て操作・素の runner・公開しない名前を含む `gh` の書き込みと `git push --no-verify`（`[guard] private_names = true` のとき）。
 許可があっても事故は事故なので、判定の側では外させない（メモリはユーザの決定なので、
 なおさら機械では外させない →
-[エージェント運用の原則 / 知識はリポジトリに置く](./agent-rules.md#知識はリポジトリに置く)。バージョンの固定は、
+[エージェント運用の原則 / 知識はエージェントのメモリでなくリポジトリに書く](./agent-rules.md#知識はエージェントのメモリでなくリポジトリに書く)。バージョンの固定は、
 書き換えると確認なしに通る `harness` の呼び出しが別の道具を起動しうる →
 agents-harness の crates/agents-harness/src/hooks/guard/mise_pin.rs の冒頭の説明）。
 
 不可逆な公開は `ask` なので override の対象外で、プロンプトそのものが確認になる。
 `git push --force` は同じ判定に入るので、`AGENT_GUARD_OK=1` を付けても `ask` のまま。
-Codex の PreToolUse は `ask` を扱わないので、Codex では、guard は `ask` の判定を `deny` にする。
+
+# guard を起動できないとき
 
 例外が 1 つある。派生リポジトリで固定したバージョンの agents-harness を起動できない（mise が無い・そのバージョンが入っていない）
 ときは、guard そのものを起動できないので、bootstrap が代わりに PreToolUse に deny を返す。
@@ -164,7 +166,7 @@ bootstrap の判定は起動できるかどうかと 2 つの形だけで、上�
   このとき固定のファイルの書き換え（`git checkout`・`git restore` で片側を取る形を含む）は止まったままで、`git rebase --abort`・`git rebase --skip`・
   `git merge --abort` は通る。
 
-# guard の判定表を回す
+# 固有のテーブルテスト
 
 判定表は agents-harness の crate の統合テスト（crates/agents-harness/tests/）で、ハーネスのリポジトリで回す。
 

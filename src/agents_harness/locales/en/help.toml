@@ -278,7 +278,7 @@ Exit codes:
 For details, see "Files placed in an installed repository" of docs/en/install.md in the harness repository.'''
 
 [guard_cases.help]
-source = "81733561a77f"
+source = "0dc5d74a5baa"
 text = '''
 Runs the guard table tests of a derived repository, and ends with exit code 1 if a row is decided differently from its expectation.
 
@@ -312,7 +312,7 @@ Exit codes:
     1  a row differs, or the file is broken (not TOML, wrong shape of a table, wrong placeholder)
     2  an argument was given
 
-Details: {ref:src/agents_harness/docs/hooks.md#guard-の判定表を回す}.'''
+Details: {ref:src/agents_harness/docs/hooks.md#固有のテーブルテスト}.'''
 
 [init.help]
 source = "69a2019e867a"
@@ -846,7 +846,7 @@ Exit codes:
 For the details, see "Receiving seed updates" of docs/en/upgrade.md in the harness repository.'''
 
 [tmp_owners.help]
-source = "05da9b4d8c6f"
+source = "5c5d3f575a37"
 text = '''
 Shows, for each working directory under tmp/, whether the session that owns it is alive.
 
@@ -865,7 +865,7 @@ Exit codes:
     0  shown (also when there is no tmp/)
     2  a mistake in the arguments
 
-For details, see {ref:src/agents_harness/docs/agent-rules.md#他のセッションの作業ディレクトリを踏まない}.'''
+For details, see {ref:src/agents_harness/docs/agent-rules.md#他のセッションの作業ディレクトリを使わない}.'''
 
 [ts_syntax.help]
 source = "62969051e637"

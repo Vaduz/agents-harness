@@ -1,4 +1,4 @@
-# Locations of bundled items
+# Where files are
 
 What the harness holds and where it places it. The harness consists of one executable (`harness`) and the data
 that it bundles and delivers (the package). The data itself is
@@ -7,7 +7,23 @@ executable is in the Rust crate in crates/agents-harness/ of the same repository
 The decision on what to place in the clone of a derived repository is in "派生リポジトリが持つもの" (what a derived
 repository holds) in docs/distribution.md of agents-harness.
 
-# Contents of each location
+# Files the harness manages and files you manage
+
+In the clone of a derived repository, what the harness brings in is confined to one directory, `.agents/`.
+`scripts/` of the derived repository belongs to the derived repository, and the harness does not touch it. The
+unit of update is also the single `.agents/`.
+The files delivered to a derived repository (the bootstrap, the git hooks, the documents, the skills, the role
+prompts, and the Codex wiring) are placed under `.agents/` ("派生リポジトリが持つもの" (what a derived repository
+holds) in docs/distribution.md of agents-harness).
+
+Splitting them causes 2 problems. `scripts/` of the derived repository becomes a mixture of what the harness owns
+and what it owns itself, and it cannot be read which ones may be updated. When updating the harness, the targets
+are also scattered over 2 places.
+
+In the harness repository, the tools themselves are placed in the package (`src/agents_harness/`).
+What remains in `.agents/` is only what the hosts read from fixed locations (the
+`.agents/skills` symlink and `.agents/hooks.json`). In either location, the hosts read through the entry
+symlinks and the wiring (→ [Files each host reads](#files-each-host-reads)).
 
 The locations in the harness repository. The code of the executable is placed in crates/agents-harness/,
 everything the executable bundles (the package) is placed under `src/agents_harness/`, and only things that fit
@@ -15,23 +31,23 @@ in neither are placed directly under the root.
 
 - crates/agents-harness/: the crate of the executable (`harness`). The code (under src/) is divided into the hook
   bodies (`hooks/`; there are 2 kinds, the blocking side and the non-blocking side, and they are not mixed →
-  [Hooks are divided into the blocking side and the non-blocking side](./hooks.md#hooks-are-divided-into-the-blocking-side-and-the-non-blocking-side))
-  and tools for each target of checking (→ [Tools are divided by what they check](#tools-are-divided-by-what-they-check)).
+  [Blocking and advisory hooks](./hooks.md#blocking-and-advisory-hooks))
+  and tools for each target of checking (→ [Which repository a command acts on](#which-repository-a-command-acts-on)).
   The decision tables are the integration tests of the crate (under tests/) and the unit tests in the same files.
   Which hook is on the blocking side is written in
-  [The authority to block is confined to one place](./hooks.md#the-authority-to-block-is-confined-to-one-place).
+  [Only the PreToolUse guard blocks](./hooks.md#only-the-pretooluse-guard-blocks).
 - `src/agents_harness/`: the package. What the executable takes in and bundles at build time (the delivered
   documents, the settings, and the TypeScript checkers). It reaches derived repositories and development builds,
   and is read in the same way in both.
   - `src/agents_harness/bin/bootstrap`: the bootstrap (a POSIX sh). It is delivered to derived repositories as
     `.agents/harness/bin/bootstrap`, and the hook wiring, the git hooks, and the npm scripts call it by its path.
     In the harness repository, it starts the harness built by cargo (`target/debug/harness`)
-    (→ [Agent tools are confined to .agents/](#agent-tools-are-confined-to-agents)).
+    (→ [How to call the subcommands](#how-to-call-the-subcommands)).
   - `src/agents_harness/docs/`: the harness documents. The forms and their reasons are here. `AGENTS.md` holds
     only a table of contents and points here by heading
     (→ [AGENTS.md holds only a table of contents](./documentation.md#agentsmd-holds-only-a-table-of-contents)).
   - `src/agents_harness/skills/`: procedure documents with conditions for when they are used
-    (→ [How skills are placed](#how-skills-are-placed)).
+    (→ [Writing and placing skills](#writing-and-placing-skills)).
   - `src/agents_harness/prompts/`: role prompts that are added to the system prompt at start. There are ones for
     the Organizer and the Worker for running with multiple agents
     (→ [Starting and managing sessions / Flags for each role](./sessions.md#flags-for-each-role)).
@@ -48,12 +64,12 @@ in neither are placed directly under the root.
   - Ledgers: the feature registry (`src/agents_harness/harness-features.toml`), the list of files delivered to
     derived repositories (`src/agents_harness/harness-delivery.toml`), and the ledger of the units and past
     versions of the template seeds (`src/agents_harness/harness-template.toml`.
-    → [What the harness owns and what the derived repository owns](#what-the-harness-owns-and-what-the-derived-repository-owns)).
+    → [Files the harness manages and files you manage](#files-the-harness-manages-and-files-you-manage)).
   - `src/agents_harness/ci/`: the CI workflow that the harness manages and delivers (harness-checks.yml; it is
     `.github/workflows/harness-checks.yml` in a derived repository).
   - `src/agents_harness/template/`: the contents of the template seeds. They are placed under the path in the
     derived repository with `.seed` appended, and sync does not deliver them
-    (→ [What the harness owns and what the derived repository owns](#what-the-harness-owns-and-what-the-derived-repository-owns)).
+    (→ [Files the harness manages and files you manage](#files-the-harness-manages-and-files-you-manage)).
   - `src/agents_harness/harness-tools.toml`: the declaration of the CLI tools that the harness needs (→
     [CLI tools that the harness needs go in conf.d of mise](#cli-tools-that-the-harness-needs-go-in-confd-of-mise)).
 - `tests/`: the unit tests of the TypeScript checkers (run with bun). They are not included in the executable.
@@ -63,7 +79,7 @@ in neither are placed directly under the root.
 - `.config/`: the location of the settings. `.config/agent-harness.toml` is the authoritative source of the
   specific values for the hooks and the checkers (→ [One settings file](./configuration.md#one-settings-file)).
 - `.agents/`, `.claude/`, `.codex`: the entry points that the hosts read from fixed locations
-  (→ [Entry points for each host](#entry-points-for-each-host)).
+  (→ [Files each host reads](#files-each-host-reads)).
 - `.github/`: the workflow of the harness repository itself (which extracts the Release asset and checks that it starts on macOS). Do not create `.github/README.md`.
   GitHub looks for the README of a repository in the order `.github/` → the root → `docs/`, so if one is placed
   there, it is shown instead of `README.md` at the root.
@@ -80,66 +96,6 @@ when present, the files that make it work, the keys that enable it, the hosts it
 confirmed along with the gaps in that confirmation. This list is not copied here. The list above is by location,
 and it does not correspond one-to-one with features (one feature spans several locations, and one location
 contains several features).
-
-# What the harness owns and what the derived repository owns
-
-The files of a derived repository are divided into those that the harness makes match at every update and those
-that the derived repository develops itself. Only the files of the harness are received, and the settings are
-not overwritten. The authoritative list of the delivered files and the merged keys is
-`src/agents_harness/harness-delivery.toml`, and it is not copied here (→
-[Do not copy setting values and lists into documents](./documentation.md#do-not-copy-setting-values-and-lists-into-documents)).
-
-There are 3 ways of dividing them.
-
-- Delivered files (owned by the harness): `harness sync` makes them match the pinned version. The bootstrap, the
-  git hooks, the harness documents and skills, the role prompts, the tmux layout, the wiring, the CI workflow
-  (`.github/workflows/harness-checks.yml`; it is not delivered to a repository with `[github] workflows = false` in
-  the settings), and so on. The derived repository
-  does not edit them. Even if they are edited, they return at the next sync.
-  Files that the harness no longer delivers are also removed from the derived repository. Otherwise unused files
-  accumulate at every update, and document references and doctor items keep pointing to old things.
-- Things copied only the first time (seeds): things the derived repository develops itself (the settings,
-  `AGENTS.md`, the README, and so on). sync does not deliver them
-  (→ [Write self-checks assuming that the things copied only the first time have been deleted](#write-self-checks-assuming-that-the-things-copied-only-the-first-time-have-been-deleted)).
-  The authoritative source is the contents bundled in `src/agents_harness/template/` of the harness repository
-  (named by the path in the derived repository with `.seed` appended), and the units and past versions are held
-  by `src/agents_harness/harness-template.toml` (agents-harness's ADR 0003). They are received with `harness template apply` and `harness install` (see `harness template -h` and
-  `harness install -h` for how to use them). The first time in a clone without the record, a person runs
-  `template apply`.
-  A copy of a seed that the harness stopped using by moving it to a file it manages (the CI workflow and the tmux layout) or by dropping it
-  (the dependency audit and update workflows) is deleted by sync if it equals a past version held by the ledger
-  (`[[retired]]` of `src/agents_harness/harness-template.toml`), that is, if nobody edited it. A copy that was edited is neither rewritten
-  nor deleted, and appears in the list (the reason is in docs/decisions/sync.md of agents-harness, "外した seed の写しは手を入れていなければ消す"). The translations of the seeds are placed under `src/agents_harness/locales/<language>/template/`
-  with the same names, and the translation in the language of `[language] repository` of the settings is applied if
-  it exists (for what happens when the language is changed, see
-  [Filling in the settings / The display language is decided by the environment and the settings](./configuration.md#the-display-language-is-decided-by-the-environment-and-the-settings)).
-- Things merged only partly: `[[merge]]` in harness-delivery.toml lists the file and the keys that the harness
-  owns (such as `hooks` and `env` of `.claude/settings.json`). Keys that are not listed belong to the derived
-  repository.
-
-The skills are split into 2 groups because their roles differ. `tmp-workspace`, `_template`, and
-`doc-link-audit` describe the behavior of the harness (how to use the temporary area, how to write a new skill,
-and how to audit links between documents), and their contents change when the harness changes. `doc-maintenance`
-and `fix-issue` are starting points that a derived repository rewrites to fit its own check commands and its own
-process. If the latter were overwritten by updates, what was developed would be lost every time.
-
-`.claude/settings.json` is handled per key because one file contains things with different owners. `hooks` is the
-wiring of the harness, and `permissions` is the repository's judgment of what to allow. If the whole file belonged
-to the harness, `permissions` would be lost, and if it belonged to the derived repository, the hook wiring would
-not be updated. Both are to be avoided, so it is divided by key.
-
-Even the keys that the harness owns are not replaced as a whole but merged per entry. If they were replaced as a
-whole, the entries added by the derived repository would be lost at every update (hook wiring was actually
-removed this way).
-
-- `hooks`: only the wiring of the harness is replaced, and hooks added by the derived repository remain. The
-  wiring of the harness is the entries whose command points to the bootstrap.
-- Other keys such as `env`: only the entries that exist in the harness are overwritten, and the entries added by
-  the derived repository remain. The cost is that entries removed from the harness are not removed from the
-  derived repository, because which entries belonged to the harness is not recorded.
-
-The decision applied to the things copied only the first time belongs to `harness template apply`
-(crates/agents-harness/src/agents/template/ of agents-harness; its behavior is in `harness template -h`).
 
 Versions are given names (tags), so that users of a derived repository can read which version they took
 in and what they have not taken in yet by name rather than by SHA.
@@ -160,7 +116,81 @@ in and what they have not taken in yet by name rather than by SHA.
   exist yet, that it is newer than the existing tags, and that the working tree is clean and HEAD is on main of
   origin. It runs only in the harness repository (a development subcommand). It does not create the tag.
 
-# Write self-checks assuming that the things copied only the first time have been deleted
+The files of a derived repository are divided into those that the harness makes match at every update and those
+that the derived repository develops itself. Only the files of the harness are received, and the settings are
+not overwritten. The authoritative list of the delivered files and the merged keys is
+`src/agents_harness/harness-delivery.toml`, and it is not copied here (→
+[Do not copy setting values and lists into documents](./documentation.md#do-not-copy-setting-values-and-lists-into-documents)).
+
+There are 3 ways of dividing them.
+
+## Distributed files
+
+- Delivered files (owned by the harness): `harness sync` makes them match the pinned version. The bootstrap, the
+  git hooks, the harness documents and skills, the role prompts, the tmux layout, the wiring, the CI workflow
+  (`.github/workflows/harness-checks.yml`; it is not delivered to a repository with `[github] workflows = false` in
+  the settings), and so on. The derived repository
+  does not edit them. Even if they are edited, they return at the next sync.
+  Files that the harness no longer delivers are also removed from the derived repository. Otherwise unused files
+  accumulate at every update, and document references and doctor items keep pointing to old things.
+
+The skills are split into 2 groups because their roles differ. `tmp-workspace`, `_template`, and
+`doc-link-audit` describe the behavior of the harness (how to use the temporary area, how to write a new skill,
+and how to audit links between documents), and their contents change when the harness changes. `doc-maintenance`
+and `fix-issue` are starting points that a derived repository rewrites to fit its own check commands and its own
+process. If the latter were overwritten by updates, what was developed would be lost every time.
+
+The role prompts of the derived repository (delivered files) are placed in `.agents/harness/prompts/`, not directly
+under `.agents/`, so that everything the harness delivers stays inside `.agents/harness/`. The layout
+(`.agents/harness/tmuxp.yaml`) reads the role prompts, and the launcher uses them to identify old clones. The layout is
+also a delivered file, so when the location of the role prompts changes, it changes together in the same upgrade. When a repository places
+its own layout (`.config/tmuxp.yaml`), the launcher reads only that one. That layout belongs to the derived repository, and the repository fixes
+it when the location of the role prompts changes. The harness repository has no own layout and reads the layout and the role prompts in
+the package.
+
+## Seeds
+
+- Things copied only the first time (seeds): things the derived repository develops itself (the settings,
+  `AGENTS.md`, the README, and so on). sync does not deliver them
+  (→ [Checks and deleted files](#checks-and-deleted-files)).
+  The authoritative source is the contents bundled in `src/agents_harness/template/` of the harness repository
+  (named by the path in the derived repository with `.seed` appended), and the units and past versions are held
+  by `src/agents_harness/harness-template.toml` (agents-harness's ADR 0003). They are received with `harness template apply` and `harness install` (see `harness template -h` and
+  `harness install -h` for how to use them). The first time in a clone without the record, a person runs
+  `template apply`.
+  A copy of a seed that the harness stopped using by moving it to a file it manages (the CI workflow and the tmux layout) or by dropping it
+  (the dependency audit and update workflows) is deleted by sync if it equals a past version held by the ledger
+  (`[[retired]]` of `src/agents_harness/harness-template.toml`), that is, if nobody edited it. A copy that was edited is neither rewritten
+  nor deleted, and appears in the list (the reason is in docs/decisions/sync.md of agents-harness, "外した seed の写しは手を入れていなければ消す"). The translations of the seeds are placed under `src/agents_harness/locales/<language>/template/`
+  with the same names, and the translation in the language of `[language] repository` of the settings is applied if
+  it exists (for what happens when the language is changed, see
+  [Filling in the settings / The display language is decided by the environment and the settings](./configuration.md#the-display-language-is-decided-by-the-environment-and-the-settings)).
+
+The decision applied to the things copied only the first time belongs to `harness template apply`
+(crates/agents-harness/src/agents/template/ of agents-harness; its behavior is in `harness template -h`).
+
+## Files with merged keys
+
+- Things merged only partly: `[[merge]]` in harness-delivery.toml lists the file and the keys that the harness
+  owns (such as `hooks` and `env` of `.claude/settings.json`). Keys that are not listed belong to the derived
+  repository.
+
+`.claude/settings.json` is handled per key because one file contains things with different owners. `hooks` is the
+wiring of the harness, and `permissions` is the repository's judgment of what to allow. If the whole file belonged
+to the harness, `permissions` would be lost, and if it belonged to the derived repository, the hook wiring would
+not be updated. Both are to be avoided, so it is divided by key.
+
+Even the keys that the harness owns are not replaced as a whole but merged per entry. If they were replaced as a
+whole, the entries added by the derived repository would be lost at every update (hook wiring was actually
+removed this way).
+
+- `hooks`: only the wiring of the harness is replaced, and hooks added by the derived repository remain. The
+  wiring of the harness is the entries whose command points to the bootstrap.
+- Other keys such as `env`: only the entries that exist in the harness are overwritten, and the entries added by
+  the derived repository remain. The cost is that entries removed from the harness are not removed from the
+  derived repository, because which entries belonged to the harness is not recorded.
+
+# Checks and deleted files
 
 A derived repository may delete the things copied only the first time. However, the harness documents and code
 name paths inside them, so the self-checks fail in a repository that deleted them. If a check fails as a result
@@ -193,23 +223,7 @@ as the locations of tools
 The idea that "if a check fails as a result of deleting things as instructed, the check is at fault" also applies
 when doctor looks at the delivered files.
 
-# Agent tools are confined to `.agents/`
-
-In the clone of a derived repository, what the harness brings in is confined to one directory, `.agents/`.
-`scripts/` of the derived repository belongs to the derived repository, and the harness does not touch it. The
-unit of update is also the single `.agents/`.
-The files delivered to a derived repository (the bootstrap, the git hooks, the documents, the skills, the role
-prompts, and the Codex wiring) are placed under `.agents/` ("派生リポジトリが持つもの" (what a derived repository
-holds) in docs/distribution.md of agents-harness).
-
-Splitting them causes 2 problems. `scripts/` of the derived repository becomes a mixture of what the harness owns
-and what it owns itself, and it cannot be read which ones may be updated. When updating the harness, the targets
-are also scattered over 2 places.
-
-In the harness repository, the tools themselves are placed in the package (`src/agents_harness/`).
-What remains in `.agents/` is only what the hosts read from fixed locations (the
-`.agents/skills` symlink and `.agents/hooks.json`). In either location, the hosts read through the entry
-symlinks and the wiring (→ [Entry points for each host](#entry-points-for-each-host)).
+# How to call the subcommands
 
 When the tools of the harness are started from outside, only subcommands of agents-harness are named.
 This applies to the things copied only the first time (the README, the settings, the skills, and the CI
@@ -239,23 +253,7 @@ src/agents_harness/bin/bootstrap <subcommand>
   (the source from which the fragment is copied, and the example path written in the preload of bun). They are a
   source that people copy from and a path that bun reads directly, so they cannot be replaced with subcommands.
 
-Only things read from fixed locations are placed directly under `.agents/`. If they were moved, the readers could
-not find them.
-
-- `.agents/skills/`: the very location that Codex scans, and the `.claude/skills` symlink also points here
-  (→ [Entry points for each host](#entry-points-for-each-host)).
-- `.agents/hooks.json`: the hook wiring of Codex, which Codex reads through `.codex/hooks.json` (`.codex` is a
-  real directory that holds only one symlink, to this file) (→ [Entry points for each host](#entry-points-for-each-host)).
-
-The role prompts of the derived repository (delivered files) are placed in `.agents/harness/prompts/`, not directly
-under `.agents/`, so that everything the harness delivers stays inside `.agents/harness/`. The layout
-(`.agents/harness/tmuxp.yaml`) reads the role prompts, and the launcher uses them to identify old clones. The layout is
-also a delivered file, so when the location of the role prompts changes, it changes together in the same upgrade. When a repository places
-its own layout (`.config/tmuxp.yaml`), the launcher reads only that one. That layout belongs to the derived repository, and the repository fixes
-it when the location of the role prompts changes. The harness repository has no own layout and reads the layout and the role prompts in
-the package.
-
-# Tools are divided by what they check
+# Which repository a command acts on
 
 There are 4 things to observe.
 
@@ -345,7 +343,7 @@ harness's file, they would be lost at the next update.
 
 - The harness owns one file, not the whole `.config/mise/conf.d/` tree. If the whole clone were made to match,
   files added to the same location by the derived repository would be deleted at every update (→
-  [What the harness owns and what the derived repository owns](#what-the-harness-owns-and-what-the-derived-repository-owns)).
+  [Files the harness manages and files you manage](#files-the-harness-manages-and-files-you-manage)).
 - A derived repository that wants a different version does not edit the harness's file but writes the same tool
   on the project side. When it is in both, the project side wins.
 - mise is required in a derived repository (because the bootstrap starts the pinned version of the harness
@@ -397,33 +395,19 @@ This pitfall could not be prevented by adding explanations. Even though it was w
 derived repository, up to actually committing with the delivered hook (run by hand. →
 [The approach to checks / Whether to block](./checks.md#whether-to-block)).
 
-# Entry points for each host
+# Files each host reads
 
 The actual files are placed in one location, and each host reads them through symlinks and wiring that point
 there. The worst case is two copies of the same rule going out of date separately, in which "blocked in Claude but
 not in Codex" happens silently.
 
-`.agents/skills` is not an arbitrary name but the location that Codex actually scans. With one set of actual files
-there, Codex reads from it, and Claude Code reads the same files through a symlink. Inside a repository, Codex
-looked for skills in `skills` and `.codex/skills`, and Claude Code looked in `.claude/skills` (within the range of
-locations tried; measured on 2026-09-26, at the end of this section).
+Only things read from fixed locations are placed directly under `.agents/`. If they were moved, the readers could
+not find them.
 
-- Claude: the `skills` symlink inside the real directory `.claude/`, and `.claude/settings.json`.
-  Hooks are started from the paths written in the commands of `.claude/settings.json`, and Claude Code does not
-  read `.claude/hooks`. No `.claude/hooks` symlink is placed.
-- Codex: skills are read directly from `.agents/skills`. For the hook wiring, Codex reads only
-  `.codex/hooks.json`, so `.codex` is a real directory containing only one symlink to `.agents/hooks.json`
-  (`.codex/hooks.json`). `.codex` itself is not made a symlink (the workspace-write sandbox of Codex cannot be
-  built; measured on 2026-09-27, at the end of this section).
-- The harness repository: the skill bodies are placed in `src/agents_harness/skills/`, and `.claude/skills` and
-  `.agents/skills` are symlinks to it. Hooks are started by the commands in `.claude/settings.json` and
-  `.agents/hooks.json`, which call the bootstrap with `hook <name>`, and the bootstrap starts the harness
-  built by cargo. No `.claude/hooks` is placed.
-- Symlinks are tracked by git, so they resolve as they are in a clone. A fresh clone needs no additional steps.
-- Host-specific wiring is not shared (the tool names in matchers differ by host).
-
-The only content of `.codex` is the one hooks.json symlink, and what is under `.agents/` is not visible under
-`.codex/`. Codex reads skills from `.agents/skills`, so `.codex/skills` is not needed.
+- `.agents/skills/`: the very location that Codex scans, and the `.claude/skills` symlink also points here
+  (→ [Files each host reads](#files-each-host-reads)).
+- `.agents/hooks.json`: the hook wiring of Codex, which Codex reads through `.codex/hooks.json` (`.codex` is a
+  real directory that holds only one symlink, to this file) (→ [Files each host reads](#files-each-host-reads)).
 
 The original observations of host behavior in this section have no recorded versions. As of 2026-09-19, Claude
 Code 2.1.278 and codex-cli 0.155.1 were installed, and the entry points on the Claude side (reading through the
@@ -432,6 +416,23 @@ sides were measured again with Claude Code 2.1.283 and codex-cli 0.157.0 (at the
 hooks were measured on 2026-09-27 in a clone to which the user had granted trust (also at the end).
 Both change independently of the commits of this repository, so if something disagrees, measure again (→
 [Writing documents / Attach the measurement conditions to the behavior of external tools](./documentation.md#attach-the-measurement-conditions-to-the-behavior-of-external-tools)).
+
+- Role prompts: the hosts do not read them by themselves. The launcher's layout (`.agents/harness/tmuxp.yaml`) names the
+  path with `$(cat …)` and passes it to `--append-system-prompt`, so when moving the location, adjust the layout
+  side.
+
+## How skills are read
+
+`.agents/skills` is not an arbitrary name but the location that Codex actually scans. With one set of actual files
+there, Codex reads from it, and Claude Code reads the same files through a symlink. Inside a repository, Codex
+looked for skills in `skills` and `.codex/skills`, and Claude Code looked in `.claude/skills` (within the range of
+locations tried; measured on 2026-09-26, at the end of this section).
+
+- Claude: the `skills` symlink inside the real directory `.claude/`.
+- Codex: skills are read directly from `.agents/skills`.
+- The harness repository: the skill bodies are placed in `src/agents_harness/skills/`, and `.claude/skills` and
+  `.agents/skills` are symlinks to it.
+- Symlinks are tracked by git, so they resolve as they are in a clone. A fresh clone needs no additional steps.
 
 Do not make `.claude` itself a symlink. Claude Code itself opens the parent directory with `O_NOFOLLOW` and
 `O_DIRECTORY` only when writing project settings, and refuses (`ENOTDIR`). Reading goes through realpath, so both
@@ -444,28 +445,22 @@ not been measured again
 Personal settings are not tracked. `.claude/settings.local.json` differs by environment, so it is put in
 `.gitignore`.
 
-`CLAUDE.md` at the root is distributed with only the line `@AGENTS.md`. This reverses an earlier decision to
-delete it, because the settings of the destination cannot be determined from the template. Whether Claude Code
-reads `AGENTS.md` directly depends on the user's `/config` and the version, and nothing is reported when it does
-not read it. With a one-line `CLAUDE.md`, `AGENTS.md` is reached either way. When it was deleted, only the side
-"it is read if absent" was considered, and the distributing side had not covered the conditions under which it is
-not read.
+## How hook settings are read
 
-It is treated as a thing copied only the first time (a seed), so it is not placed again by updates in
-repositories that already have the harness. A derived repository that decided not to place it can stay as it is.
-Adding content to it makes `AGENTS.md` drop out, so doctor fails on that.
+- Claude: `.claude/settings.json`.
+  Hooks are started from the paths written in the commands of `.claude/settings.json`, and Claude Code does not
+  read `.claude/hooks`. No `.claude/hooks` symlink is placed.
+- Codex: for the hook wiring, Codex reads only
+  `.codex/hooks.json`, so `.codex` is a real directory containing only one symlink to `.agents/hooks.json`
+  (`.codex/hooks.json`). `.codex` itself is not made a symlink (the workspace-write sandbox of Codex cannot be
+  built; measured on 2026-09-27, at the end of this section).
+- The harness repository: Hooks are started by the commands in `.claude/settings.json` and
+  `.agents/hooks.json`, which call the bootstrap with `hook <name>`, and the bootstrap starts the harness
+  built by cargo. No `.claude/hooks` is placed.
+- Host-specific wiring is not shared (the tool names in matchers differ by host).
 
-`CLAUDE.local.md` is not placed. Adding it as untracked personal instructions makes `AGENTS.md` drop out entirely.
-This is the easiest mistake to make, and doctor's C01 checks this too. Whether a file was read appears in neither
-`/memory` nor `/context`, so confirm it with the lines of the files loaded as project instructions at session
-start.
-
-The sources of these 2 points (that `AGENTS.md` drops out when `CLAUDE.md` exists, and that both are read when it
-has only one line) are written separately. The former is from reading the official documentation ("When AGENTS.md
-support is unavailable" and "When Claude Code reads AGENTS.md" in
-[Manage Claude's memory](https://code.claude.com/docs/en/memory)) on 2026-09-19, and it has not been measured
-locally. The latter was confirmed with Claude Code 2.1.278 on 2026-09-21 (→
-[Writing documents / Attach the measurement conditions to the behavior of external tools](./documentation.md#attach-the-measurement-conditions-to-the-behavior-of-external-tools)).
+The only content of `.codex` is the one hooks.json symlink, and what is under `.agents/` is not visible under
+`.codex/`. Codex reads skills from `.agents/skills`, so `.codex/skills` is not needed.
 
 Measurement on 2026-09-26. It was confirmed whether the hosts read the sources when they are moved outside
 `.agents/`. Conditions: Claude Code 2.1.283, codex-cli 0.157.0, Linux (WSL2), a clone of this repository
@@ -595,11 +590,33 @@ first form for skills and the form for hooks (Claude).
   and deny took effect in Codex (measured by the user on 2026-09-27). The trust record is tied to the path and the
   hash of the contents of the wiring, so if the contents of the wiring change, trust has to be granted again
   (granting trust again after repointing has not been measured).
-- Role prompts: the hosts do not read them by themselves. The launcher's layout (`.agents/harness/tmuxp.yaml`) names the
-  path with `$(cat …)` and passes it to `--append-system-prompt`, so when moving the location, adjust the layout
-  side.
 
-# How skills are placed
+## CLAUDE.md and AGENTS.md
+
+`CLAUDE.md` at the root is distributed with only the line `@AGENTS.md`. This reverses an earlier decision to
+delete it, because the settings of the destination cannot be determined from the template. Whether Claude Code
+reads `AGENTS.md` directly depends on the user's `/config` and the version, and nothing is reported when it does
+not read it. With a one-line `CLAUDE.md`, `AGENTS.md` is reached either way. When it was deleted, only the side
+"it is read if absent" was considered, and the distributing side had not covered the conditions under which it is
+not read.
+
+It is treated as a thing copied only the first time (a seed), so it is not placed again by updates in
+repositories that already have the harness. A derived repository that decided not to place it can stay as it is.
+Adding content to it makes `AGENTS.md` drop out, so doctor fails on that.
+
+`CLAUDE.local.md` is not placed. Adding it as untracked personal instructions makes `AGENTS.md` drop out entirely.
+This is the easiest mistake to make, and doctor's C01 checks this too. Whether a file was read appears in neither
+`/memory` nor `/context`, so confirm it with the lines of the files loaded as project instructions at session
+start.
+
+The sources of these 2 points (that `AGENTS.md` drops out when `CLAUDE.md` exists, and that both are read when it
+has only one line) are written separately. The former is from reading the official documentation ("When AGENTS.md
+support is unavailable" and "When Claude Code reads AGENTS.md" in
+[Manage Claude's memory](https://code.claude.com/docs/en/memory)) on 2026-09-19, and it has not been measured
+locally. The latter was confirmed with Claude Code 2.1.278 on 2026-09-21 (→
+[Writing documents / Attach the measurement conditions to the behavior of external tools](./documentation.md#attach-the-measurement-conditions-to-the-behavior-of-external-tools)).
+
+# Writing and placing skills
 
 - Do not keep a list. The hosts that read skills read the `description` of each SKILL.md at start, so a separate
   list would be a second place.
@@ -607,7 +624,7 @@ first form for skills and the form for hooks (Claude).
 - The actual files are placed in `src/agents_harness/skills/` in the harness repository and in `.agents/skills/`
   in a derived repository. The hosts read only the locations that can be reached from the entry symlinks
   (`.claude/skills` and `.agents/skills`), and a skill placed where it cannot be reached is never used (→
-  [Entry points for each host](#entry-points-for-each-host)).
+  [Files each host reads](#files-each-host-reads)).
 - Write the prerequisites (that the language is needed, that GitHub is needed) in the `description` and at the
   start of the body.
 - The skeleton for writing a new one and the rules for frontmatter are in "Rules for frontmatter" of the

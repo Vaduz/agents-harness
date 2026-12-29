@@ -40,7 +40,7 @@ guard は事故を減らすためのもので、意図した回避は防げま�
 
 人が確認して許可した操作は、コマンドの先頭に `AGENT_GUARD_OK=1` を付けて実行します。コマンドに残るので、許可を使ったことが後から分かります。
 
-詳しくは [src/agents_harness/docs/hooks.md / guard は事故になりやすい形を止める仕組みで、境界ではない](./src/agents_harness/docs/hooks.md#guard-は事故になりやすい形を止める仕組みで境界ではない)。
+詳しくは [src/agents_harness/docs/hooks.md / guard が止めないコマンドの形](./src/agents_harness/docs/hooks.md#guard-が止めないコマンドの形)。
 
 ## 整形と lint を自動で実行する
 
@@ -51,7 +51,7 @@ guard は事故を減らすためのもので、意図した回避は防げま�
 - セッションの開始時に、同じマシンで動いているほかのセッションの数と、commit していない変更を知らせます。
 - シェル・Python・YAML・TOML・GitHub のワークフローは、拡張子に応じたリンターでチェックします。不足しているツールは mise でインストールします。
 
-詳しくは [src/agents_harness/docs/hooks.md / hook は止める側と止めない側に分ける](./src/agents_harness/docs/hooks.md#hook-は止める側と止めない側に分ける)。
+詳しくは [src/agents_harness/docs/hooks.md / 止めるフックと止めないフック](./src/agents_harness/docs/hooks.md#止めるフックと止めないフック)。
 
 ## commit の前にチェックする
 

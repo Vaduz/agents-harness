@@ -1,28 +1,40 @@
-# 同梱物の置き場
+# ファイルの配置
 
 ハーネスが何を持ち、どこに置いているか。ハーネスは 1 つの実行ファイル（`harness`）と、それが同梱して届けるデータ
 （package）でできている。データの実体はハーネスのリポジトリ（agents-harness）の `src/agents_harness/` の下にある。実行ファイルのコードは同じリポジトリの crates/agents-harness/ の Rust の crate に在る。
 派生リポジトリの clone に何を置くかの決定は、agents-harness の docs/distribution.md の「派生リポジトリが持つもの」にある。
 
-# 置き場ごとの中身
+# ハーネスが管理するファイルと派生リポジトリが管理するファイル
+
+派生リポジトリの clone では、ハーネスが持ち込むものを `.agents/` の 1 ディレクトリに閉じる。派生リポジトリの
+`scripts/` は派生リポジトリの持ち物で、ハーネスは触らない。更新の単位も `.agents/` の 1 つにする。
+派生リポジトリへ届けるファイル（bootstrap・git の hook・文書・skill・役割文・Codex の配線）は
+`.agents/` の下に置く（agents-harness の docs/distribution.md の「派生リポジトリが持つもの」）。
+
+分かれていると 2 つ困る。派生リポジトリの `scripts/` がハーネスの持ち物と自分の持ち物の
+混在になり、どれを更新してよいのか読めない。ハーネスを更新するときも、対象が 2 か所に散る。
+
+ハーネスのリポジトリでは、道具の実体を package（`src/agents_harness/`）に置く。
+`.agents/` に残るのは、ホストが決まった場所から読むもの（`.agents/skills` の symlink と `.agents/hooks.json`）だけ。
+ホストはどちらの置き場でも入口の symlink と配線から読む（→ [ホストが読むファイル](#ホストが読むファイル)）。
 
 ハーネスのリポジトリの置き場。実行ファイルのコードは crates/agents-harness/ に、実行ファイルが同梱するもの
 （package）は全部 `src/agents_harness/` の下に置き、ルート直下にはそのどちらにも入らないものだけを置く。
 
 - crates/agents-harness/ — 実行ファイル（`harness`）の crate。コード（src/ の下）は hook の本体（`hooks/`。
   止める側と止めない側の 2 系統があり、混ぜない →
-  [hook は止める側と止めない側に分ける](./hooks.md#hook-は止める側と止めない側に分ける)）と、検査する対象ごとの
-  道具に分かれる（→ [道具は検査する対象ごとに分ける](#道具は検査する対象ごとに分ける)）。判定表は crate の
+  [止めるフックと止めないフック](./hooks.md#止めるフックと止めないフック)）と、検査する対象ごとの
+  道具に分かれる（→ [コマンドが対象にするリポジトリ](#コマンドが対象にするリポジトリ)）。判定表は crate の
   統合テスト（tests/ の下）と、同じファイルの単体テスト。どのフックが止める側かは
-  [止める権限は 1 か所に閉じる](./hooks.md#止める権限は-1-か所に閉じる)にある。
+  [操作を止めるフックは PreToolUse の guard だけ](./hooks.md#操作を止めるフックは-pretooluse-の-guard-だけ)にある。
 - `src/agents_harness/` — package。実行ファイルが build のときに取り込んで同梱するもの（届ける文書と設定と、
   TypeScript の検査器）。派生リポジトリにも開発用の build にも同じ読み方で届く。
   - `src/agents_harness/bin/bootstrap` — bootstrap（POSIX の sh）。派生リポジトリへ `.agents/harness/bin/bootstrap` として
     届き、hook の配線・git の hook・npm の scripts はこれをパスで呼ぶ。ハーネスのリポジトリでは cargo が build した
-    harness（`target/debug/harness`）を起動する（→ [エージェントの道具は .agents/ に閉じる](#エージェントの道具は-agents-に閉じる)）。
+    harness（`target/debug/harness`）を起動する（→ [サブコマンドの呼び方](#サブコマンドの呼び方)）。
   - `src/agents_harness/docs/` — ハーネスの文書。形とその理由はここにある。`AGENTS.md` は目次だけを
     持ち、見出し単位でここを指す（→ [AGENTS.md は目次だけを持つ](./documentation.md#agentsmd-は目次だけを持つ)）。
-  - `src/agents_harness/skills/` — 発動条件つきの手順書（→ [skill の置き方](#skill-の置き方)）。
+  - `src/agents_harness/skills/` — 発動条件つきの手順書（→ [skill の書き方と保存先](#skill-の書き方と保存先)）。
   - `src/agents_harness/prompts/` — 起動時に system prompt へ足して使う役割文。複数のエージェントで
     回すときの Organizer と Worker の分が在る（→ [セッションの起動と管理 / 役割ごとのフラグ](./sessions.md#役割ごとのフラグ)）。
   - `src/agents_harness/githooks/` — git の hook。clone ごとの設定（core.hooksPath）でここを指す。
@@ -35,11 +47,11 @@
     原文の代わりに届く（→ [文書の書き方 / 訳は原文の節と対で持つ](./documentation.md#訳は原文の節と対で持つ)）。
   - 台帳 — 機能の登録簿（`src/agents_harness/harness-features.toml`）と、派生リポジトリへ届けるファイルの一覧
     （`src/agents_harness/harness-delivery.toml`）と、テンプレートの seed の単位と過去のバージョンの台帳
-    （`src/agents_harness/harness-template.toml`。→ [ハーネスの持ち物と派生リポジトリの持ち物](#ハーネスの持ち物と派生リポジトリの持ち物)）。
+    （`src/agents_harness/harness-template.toml`。→ [ハーネスが管理するファイルと派生リポジトリが管理するファイル](#ハーネスが管理するファイルと派生リポジトリが管理するファイル)）。
   - `src/agents_harness/ci/` — ハーネスが管理して届ける CI の workflow（harness-checks.yml。派生リポジトリでは
     `.github/workflows/harness-checks.yml`）。
   - `src/agents_harness/template/` — テンプレートの seed の中身。派生リポジトリでのパスに `.seed` を付けた名前で置き、
-    sync は届けない（→ [ハーネスの持ち物と派生リポジトリの持ち物](#ハーネスの持ち物と派生リポジトリの持ち物)）。
+    sync は届けない（→ [ハーネスが管理するファイルと派生リポジトリが管理するファイル](#ハーネスが管理するファイルと派生リポジトリが管理するファイル)）。
   - `src/agents_harness/harness-tools.toml` — ハーネスが要る CLI の道具の宣言（→
     [ハーネスが要る CLI の道具は mise の conf.d に置く](#ハーネスが要る-cli-の道具は-mise-の-confd-に置く)）。
 - `tests/` — TypeScript の検査器の単体テスト（bun で回す）。実行ファイルには入らない。
@@ -47,7 +59,7 @@
   （`docs/decisions/`）、ADR（`docs/adr/`）を置く。派生リポジトリへは届けない。
 - `.config/` — 設定の置き場。`.config/agent-harness.toml` が hook と検査器の固有値の正本（→
   [設定は 1 ファイル](./configuration.md#設定は-1-ファイル)）。
-- `.agents/`・`.claude/`・`.codex` — ホストが決まった場所から読む入口（→ [ホストごとの入口](#ホストごとの入口)）。
+- `.agents/`・`.claude/`・`.codex` — ホストが決まった場所から読む入口（→ [ホストが読むファイル](#ホストが読むファイル)）。
 - `.github/` — ハーネスのリポジトリ自身の workflow（Release の資産を展開して macOS で起動を確認する）。`.github/README.md` は作らない。
   GitHub はリポジトリの README を `.github/` → ルート → `docs/` の順に探すので、置くとルートの
   `README.md` の代わりに表示される。
@@ -62,56 +74,6 @@
 無いと動かない前提と在れば使う前提・成り立たせているファイル・有効化のキー・効くホスト・
 確認方法とその欠けを持つ。この一覧はここに書き写さない。上の並びは置き場で、機能とは 1 対 1 に
 ならない（1 つの機能が複数の置き場にまたがり、1 つの置き場に複数の機能が入る）。
-
-# ハーネスの持ち物と派生リポジトリの持ち物
-
-派生リポジトリのファイルは、ハーネスが更新のたびに一致させるものと、派生リポジトリが自分で育てるものに
-分かれる。受け取るのはハーネスのファイルだけで、設定は上書きされない。届けるファイルと混ぜるキーの一覧は
-`src/agents_harness/harness-delivery.toml` が正本で、ここには書き写さない（→
-[設定値と一覧は文書に書き写さない](./documentation.md#設定値と一覧は文書に書き写さない)）。
-
-分け方は 3 通り。
-
-- 届けるファイル（ハーネスの持ち物）— `harness sync` が、固定したバージョンと一致させる。bootstrap・git の
-  hook・ハーネスの文書と skill・役割文・tmux の配置・配線・CI の workflow（`.github/workflows/harness-checks.yml`。設定の
-  `[github] workflows = false` のリポジトリへは届けない）など。派生リポジトリはここを編集しない。編集しても次の sync で戻る。
-  ハーネスで届けなくなったファイルは派生リポジトリからも消す。消さないと、使われないファイルが更新のたびに溜まり、
-  文書の参照や点検の項目が古いものを指したまま残る。
-- 初回だけ写すもの（seed）— 派生リポジトリが自分で育てるもの（設定・`AGENTS.md`・README など）。sync は届けない（→ [初回だけ写すものは、消された前提で自己検査を書く](#初回だけ写すものは消された前提で自己検査を書く)）。
-  正本は、ハーネスのリポジトリの `src/agents_harness/template/` に同梱した中身（派生リポジトリでのパスに `.seed` を
-  付けた名前）で、単位と過去のバージョンは `src/agents_harness/harness-template.toml` が持つ（agents-harness の
-  ADR 0003）。受け取り方は `harness template apply` と `harness install`（使い方は `harness template -h` と `harness install -h`）。
-  記録の無い clone の 1 回目は人が `template apply` を打つ。
-  seed をやめてハーネスの管理下のファイルに移したもの（CI の workflow と tmux の配置）や、なくしたもの（依存の監査と更新の workflow）の写しは、
-  台帳（`src/agents_harness/harness-template.toml` の `[[retired]]`）が持つ過去のバージョンと同じ（手を入れていない）なら、sync が消す。手を入れた
-  写しは書き換えも削除もせず、一覧に出す（理由は agents-harness の docs/decisions/sync.md の「外した seed の写しは手を入れていなければ消す」）。
-  seed の訳は `src/agents_harness/locales/<言語>/template/` に同じ名前で置き、設定の `[language] repository` の言語の訳が
-  在ればその訳を当てる（言語を替えたときの扱いは
-  [設定を埋める / 表示の言語は環境と設定で決める](./configuration.md#表示の言語は環境と設定で決める)）。
-- ファイルの一部だけ混ぜるもの — harness-delivery.toml の `[[merge]]` に、ファイルとハーネスが持つキーを挙げる
-  （`.claude/settings.json` の `hooks` や `env`）。挙げていないキーは派生リポジトリの持ち物。
-
-skill が 2 つに割れているのは、役割が違うため。`tmp-workspace`・`_template`・`doc-link-audit` は
-ハーネスのふるまい（一時領域の使い方・新しい skill の書き方・文書間リンクの監査）を説明するもので、
-ハーネスが変われば中身も変わる。`doc-maintenance` と `fix-issue` は出発点で、派生リポジトリが自分の
-検査コマンドや自分の工程に合わせて書き換える。後者を更新で上書きすると、育てたものが毎回消える。
-
-`.claude/settings.json` をキー単位で扱うのは、1 つのファイルに持ち主の違うものが同居して
-いるため。`hooks` はハーネスの配線で、`permissions` はそのリポジトリが何を許すかの判断。
-ファイル単位で「ハーネスの持ち物」にすると `permissions` が消え、「派生リポジトリの持ち物」に
-すると hook の配線が更新されない。どちらも避けたいので、キーで分ける。
-
-ハーネスが持つキーも丸ごとは差し替えず、項目単位で混ぜる。丸ごと差し替えると、派生リポジトリが
-足した項目が更新のたびに消える（hook の配線が実際に外れた）。
-
-- `hooks` — ハーネスの配線だけを入れ替え、派生リポジトリが足した hook は残す。ハーネスの配線は、
-  command が bootstrap を指す項目。
-- `env` などのほかのキー — ハーネスにある項目だけを上書きし、派生リポジトリが足した項目は
-  残す。代償として、ハーネスから外した項目は派生リポジトリから消えない。どの項目が
-  ハーネスのものだったかを記録していないため。
-
-初回だけ写すものに当てる判定は `harness template apply`（agents-harness の
-crates/agents-harness/src/agents/template/。ふるまいは `harness template -h`）が持つ。
 
 バージョンには名前（tag）を付ける。派生リポジトリのユーザが、どのバージョンを取り込んだか・何をまだ取り込んで
 いないかを、SHA ではなく名前で読めるようにするため。
@@ -130,7 +92,69 @@ crates/agents-harness/src/agents/template/。ふるまいは `harness template -
   その tag がまだ無いこと・既存の tag より新しいこと・作業ツリーが clean で HEAD が origin の main に在ることを
   確認する。ハーネスのリポジトリでだけ回る（開発用の下位コマンド）。tag は打たない。
 
-# 初回だけ写すものは、消された前提で自己検査を書く
+派生リポジトリのファイルは、ハーネスが更新のたびに一致させるものと、派生リポジトリが自分で育てるものに
+分かれる。受け取るのはハーネスのファイルだけで、設定は上書きされない。届けるファイルと混ぜるキーの一覧は
+`src/agents_harness/harness-delivery.toml` が正本で、ここには書き写さない（→
+[設定値と一覧は文書に書き写さない](./documentation.md#設定値と一覧は文書に書き写さない)）。
+
+分け方は 3 通り。
+
+## 配布するファイル
+
+- 届けるファイル（ハーネスの持ち物）— `harness sync` が、固定したバージョンと一致させる。bootstrap・git の
+  hook・ハーネスの文書と skill・役割文・tmux の配置・配線・CI の workflow（`.github/workflows/harness-checks.yml`。設定の
+  `[github] workflows = false` のリポジトリへは届けない）など。派生リポジトリはここを編集しない。編集しても次の sync で戻る。
+  ハーネスで届けなくなったファイルは派生リポジトリからも消す。消さないと、使われないファイルが更新のたびに溜まり、
+  文書の参照や点検の項目が古いものを指したまま残る。
+
+skill が 2 つに割れているのは、役割が違うため。`tmp-workspace`・`_template`・`doc-link-audit` は
+ハーネスのふるまい（一時領域の使い方・新しい skill の書き方・文書間リンクの監査）を説明するもので、
+ハーネスが変われば中身も変わる。`doc-maintenance` と `fix-issue` は出発点で、派生リポジトリが自分の
+検査コマンドや自分の工程に合わせて書き換える。後者を更新で上書きすると、育てたものが毎回消える。
+
+派生リポジトリの役割文（届けるファイル）は、`.agents/` の直下ではなく `.agents/harness/prompts/` に置く。ハーネスが
+届けるものを `.agents/harness/` の下に閉じるため。配置（`.agents/harness/tmuxp.yaml`）が役割文を読み、起動係が古い clone を
+見分けるのに使う。配置も届けるファイルなので、役割文の置き場が変わっても同じバージョンアップで一緒に変わる。リポジトリが
+自前の配置（`.config/tmuxp.yaml`）を置くと、起動係はそちらだけを読む。その配置は派生リポジトリの持ち物で、役割文の
+置き場が変わったときは、リポジトリが直す。ハーネスのリポジトリは、自前の配置を持たず、package の中の配置と役割文を読む。
+
+## seed
+
+- 初回だけ写すもの（seed）— 派生リポジトリが自分で育てるもの（設定・`AGENTS.md`・README など）。sync は届けない（→ [削除したファイルを参照するチェック](#削除したファイルを参照するチェック)）。
+  正本は、ハーネスのリポジトリの `src/agents_harness/template/` に同梱した中身（派生リポジトリでのパスに `.seed` を
+  付けた名前）で、単位と過去のバージョンは `src/agents_harness/harness-template.toml` が持つ（agents-harness の
+  ADR 0003）。受け取り方は `harness template apply` と `harness install`（使い方は `harness template -h` と `harness install -h`）。
+  記録の無い clone の 1 回目は人が `template apply` を打つ。
+  seed をやめてハーネスの管理下のファイルに移したもの（CI の workflow と tmux の配置）や、なくしたもの（依存の監査と更新の workflow）の写しは、
+  台帳（`src/agents_harness/harness-template.toml` の `[[retired]]`）が持つ過去のバージョンと同じ（手を入れていない）なら、sync が消す。手を入れた
+  写しは書き換えも削除もせず、一覧に出す（理由は agents-harness の docs/decisions/sync.md の「外した seed の写しは手を入れていなければ消す」）。
+  seed の訳は `src/agents_harness/locales/<言語>/template/` に同じ名前で置き、設定の `[language] repository` の言語の訳が
+  在ればその訳を当てる（言語を替えたときの扱いは
+  [設定を埋める / 表示の言語は環境と設定で決める](./configuration.md#表示の言語は環境と設定で決める)）。
+
+初回だけ写すものに当てる判定は `harness template apply`（agents-harness の
+crates/agents-harness/src/agents/template/。ふるまいは `harness template -h`）が持つ。
+
+## 一部のキーをマージするファイル
+
+- ファイルの一部だけ混ぜるもの — harness-delivery.toml の `[[merge]]` に、ファイルとハーネスが持つキーを挙げる
+  （`.claude/settings.json` の `hooks` や `env`）。挙げていないキーは派生リポジトリの持ち物。
+
+`.claude/settings.json` をキー単位で扱うのは、1 つのファイルに持ち主の違うものが同居して
+いるため。`hooks` はハーネスの配線で、`permissions` はそのリポジトリが何を許すかの判断。
+ファイル単位で「ハーネスの持ち物」にすると `permissions` が消え、「派生リポジトリの持ち物」に
+すると hook の配線が更新されない。どちらも避けたいので、キーで分ける。
+
+ハーネスが持つキーも丸ごとは差し替えず、項目単位で混ぜる。丸ごと差し替えると、派生リポジトリが
+足した項目が更新のたびに消える（hook の配線が実際に外れた）。
+
+- `hooks` — ハーネスの配線だけを入れ替え、派生リポジトリが足した hook は残す。ハーネスの配線は、
+  command が bootstrap を指す項目。
+- `env` などのほかのキー — ハーネスにある項目だけを上書きし、派生リポジトリが足した項目は
+  残す。代償として、ハーネスから外した項目は派生リポジトリから消えない。どの項目が
+  ハーネスのものだったかを記録していないため。
+
+# 削除したファイルを参照するチェック
 
 初回だけ写すものは派生リポジトリが消してよい。ところがハーネスの文書とコードはその中の
 パスを名指ししているので、消したリポジトリで自己検査が赤くなる。案内どおりに消した結果として
@@ -159,19 +183,7 @@ crates/agents-harness/src/agents/template/。ふるまいは `harness template -
 「案内どおりに消した結果で検査が落ちるなら、落ちているのは検査のほう」という考え方は、届けるファイルを
 点検が見るときにも当てはめる。
 
-# エージェントの道具は `.agents/` に閉じる
-
-派生リポジトリの clone では、ハーネスが持ち込むものを `.agents/` の 1 ディレクトリに閉じる。派生リポジトリの
-`scripts/` は派生リポジトリの持ち物で、ハーネスは触らない。更新の単位も `.agents/` の 1 つにする。
-派生リポジトリへ届けるファイル（bootstrap・git の hook・文書・skill・役割文・Codex の配線）は
-`.agents/` の下に置く（agents-harness の docs/distribution.md の「派生リポジトリが持つもの」）。
-
-分かれていると 2 つ困る。派生リポジトリの `scripts/` がハーネスの持ち物と自分の持ち物の
-混在になり、どれを更新してよいのか読めない。ハーネスを更新するときも、対象が 2 か所に散る。
-
-ハーネスのリポジトリでは、道具の実体を package（`src/agents_harness/`）に置く。
-`.agents/` に残るのは、ホストが決まった場所から読むもの（`.agents/skills` の symlink と `.agents/hooks.json`）だけ。
-ホストはどちらの置き場でも入口の symlink と配線から読む（→ [ホストごとの入口](#ホストごとの入口)）。
+# サブコマンドの呼び方
 
 ハーネスの道具を外から起動するときは、agents-harness の下位コマンドだけを名指す。初回だけ
 写すもの（README・設定・skill・CI の workflow）、git の hook、`package.json` の断片、派生リポジトリの設定
@@ -197,20 +209,7 @@ src/agents_harness/bin/bootstrap <下位コマンド>
 - agents-harness を通らない参照は、呼び出しではなく場所を指すものだけ（断片を写す元、bun の preload に書く
   パスの例）。人が写す元・bun が直接読むパスなので、下位コマンドでは置き換えられない。
 
-`.agents/` の直下に置くのは、決まった場所から読まれるものだけ。動かすと、読む側が見つけられなくなる。
-
-- `.agents/skills/` — Codex が走査する場所そのもので、`.claude/skills` の symlink もここを指す（→
-  [ホストごとの入口](#ホストごとの入口)）。
-- `.agents/hooks.json` — Codex の hook の配線で、Codex は `.codex/hooks.json`（`.codex` は実ディレクトリで、この
-  ファイルへの symlink を 1 本だけ持つ）越しに読む（→ [ホストごとの入口](#ホストごとの入口)）。
-
-派生リポジトリの役割文（届けるファイル）は、`.agents/` の直下ではなく `.agents/harness/prompts/` に置く。ハーネスが
-届けるものを `.agents/harness/` の下に閉じるため。配置（`.agents/harness/tmuxp.yaml`）が役割文を読み、起動係が古い clone を
-見分けるのに使う。配置も届けるファイルなので、役割文の置き場が変わっても同じバージョンアップで一緒に変わる。リポジトリが
-自前の配置（`.config/tmuxp.yaml`）を置くと、起動係はそちらだけを読む。その配置は派生リポジトリの持ち物で、役割文の
-置き場が変わったときは、リポジトリが直す。ハーネスのリポジトリは、自前の配置を持たず、package の中の配置と役割文を読む。
-
-# 道具は検査する対象ごとに分ける
+# コマンドが対象にするリポジトリ
 
 守ることは 4 つ。
 
@@ -288,7 +287,7 @@ package の中の実体への symlink（mise 2026.8.10 が symlink 越しに読�
 
 - ハーネスが持つのはファイル 1 本で、`.config/mise/conf.d/` を clone ごとは持たない。clone ごと
   一致させると、派生リポジトリが同じ置き場に足したファイルを更新のたびに消すことになる（→
-  [ハーネスの持ち物と派生リポジトリの持ち物](#ハーネスの持ち物と派生リポジトリの持ち物)）。
+  [ハーネスが管理するファイルと派生リポジトリが管理するファイル](#ハーネスが管理するファイルと派生リポジトリが管理するファイル)）。
 - バージョンを変えたい派生リポジトリは、ハーネスのファイルを編集せず、同じ道具をプロジェクト側に書く。
   両方に在るときはプロジェクト側が勝つ。
 - 派生リポジトリでは mise が必須（bootstrap が固定したバージョンの harness を mise から起動するため。
@@ -336,31 +335,17 @@ package の中の実体への symlink（mise 2026.8.10 が symlink 越しに読�
 使って実際に commit するところまで機械で見る（手元で回す。→
 [検査の考え方 / 止めるかどうか](./checks.md#止めるかどうか)）。
 
-# ホストごとの入口
+# ホストが読むファイル
 
 実体は 1 か所に置き、各ホストはそこを指す symlink と配線から読む。同じ規則の 2 つの写しが
 別々に腐るのが最悪の形で、「Claude では止まるが Codex では止まらない」が黙って起きる。
 
-`.agents/skills` は思いつきの名前ではなく、Codex が実際に走査する場所。実体を 1 つ置けば、
-Codex はそこから読み、Claude Code は symlink 越しに同じものを読む。リポジトリの中で
-Codex が skill を探すのは `skills` と `.codex/skills` で、Claude Code が探すのは
-`.claude/skills` だった（試した置き場の範囲。この節の末尾の 2026-09-26 の実測）。
+`.agents/` の直下に置くのは、決まった場所から読まれるものだけ。動かすと、読む側が見つけられなくなる。
 
-- Claude — 実ディレクトリ `.claude/` の中の `skills` の symlink と `.claude/settings.json`。
-  hook は `.claude/settings.json` の command に書いたパスから起動され、Claude Code は `.claude/hooks` を
-  読まない。`.claude/hooks` の symlink は置かない。
-- Codex — skill は `.agents/skills` を直接読む。hook の配線は `.codex/hooks.json` だけを読むので、`.codex` を
-  実ディレクトリにし、中に `.agents/hooks.json` への symlink（`.codex/hooks.json`）を 1 本だけ置く。`.codex` そのものを
-  symlink にしない（Codex の workspace-write の sandbox が組めない。この節の末尾の 2026-09-27 の実測）。
-- ハーネスのリポジトリ — skill の実体は `src/agents_harness/skills/` に置き、`.claude/skills` と
-  `.agents/skills` をそこへの symlink にする。hook は `.claude/settings.json` と `.agents/hooks.json` の
-  command が bootstrap に `hook <名前>` を付けて起動し、bootstrap は cargo が build した harness を起動する。
-  `.claude/hooks` は置かない。
-- symlink は git が追跡するので、clone 先でもそのまま解決する。fresh clone に追加の手順は要らない。
-- ホスト固有の配線は共有しない（matcher のツール名がホストごとに違う）。
-
-`.codex` の中身は hooks.json の symlink 1 本だけで、`.agents/` の下は `.codex/` の下に見えない。Codex は skill を
-`.agents/skills` から読むので、`.codex/skills` は要らない。
+- `.agents/skills/` — Codex が走査する場所そのもので、`.claude/skills` の symlink もここを指す（→
+  [ホストが読むファイル](#ホストが読むファイル)）。
+- `.agents/hooks.json` — Codex の hook の配線で、Codex は `.codex/hooks.json`（`.codex` は実ディレクトリで、この
+  ファイルへの symlink を 1 本だけ持つ）越しに読む（→ [ホストが読むファイル](#ホストが読むファイル)）。
 
 この節のホストのふるまいは、元の観測にバージョンが残っていない。2026-09-19 時点で入っていたのは
 Claude Code 2.1.278 と codex-cli 0.155.1 で、Claude 側の入口（`.claude/` の symlink 越しの
@@ -369,6 +354,22 @@ Claude Code 2.1.283 と codex-cli 0.157.0 で両方の側を測り直した（�
 2026-09-27 にユーザが信頼を与えた clone で測った（同じく末尾）。
 どちらもこのリポジトリの commit と無関係に変わるので、食い違ったら測り直すこと（→
 [文書の書き方 / 外の道具のふるまいは測った条件を添える](./documentation.md#外の道具のふるまいは測った条件を添える)）。
+
+- 役割文 — ホストは自分では読まない。起動係の配置（`.agents/harness/tmuxp.yaml`）が `$(cat …)` で
+  パスを名指しして `--append-system-prompt` に渡すので、置き場を動かすときは配置の側を合わせる。
+
+## skill の読み込み
+
+`.agents/skills` は思いつきの名前ではなく、Codex が実際に走査する場所。実体を 1 つ置けば、
+Codex はそこから読み、Claude Code は symlink 越しに同じものを読む。リポジトリの中で
+Codex が skill を探すのは `skills` と `.codex/skills` で、Claude Code が探すのは
+`.claude/skills` だった（試した置き場の範囲。この節の末尾の 2026-09-26 の実測）。
+
+- Claude — 実ディレクトリ `.claude/` の中の `skills` の symlink。
+- Codex — skill は `.agents/skills` を直接読む。
+- ハーネスのリポジトリ — skill の実体は `src/agents_harness/skills/` に置き、`.claude/skills` と
+  `.agents/skills` をそこへの symlink にする。
+- symlink は git が追跡するので、clone 先でもそのまま解決する。fresh clone に追加の手順は要らない。
 
 `.claude` 自体を symlink にしてはいけない。Claude Code 本体が、プロジェクト設定の
 書き込みだけを親ディレクトリの `O_NOFOLLOW` かつ `O_DIRECTORY` で開いて拒否する（`ENOTDIR`）。
@@ -380,27 +381,21 @@ Claude Code のバージョンが残っておらず、測り直していない�
 
 個人設定は追跡しない。`.claude/settings.local.json` は環境ごとに違うので `.gitignore` に入れる。
 
-ルートの `CLAUDE.md` は `@AGENTS.md` の 1 行だけを置いて配る。一度は消した判断を戻したもので、
-理由は、派生先の設定がテンプレートからは決められないこと。Claude Code が `AGENTS.md` を
-そのまま読むかどうかはユーザの `/config` とバージョンに依り、読まなくても何も言わない。
-1 行の `CLAUDE.md` を置けば、どちらでも `AGENTS.md` に行き着く。消したときは
-「無ければ読まれる」側だけを見ていて、読まれない側の条件を配る側で塞げていなかった。
+## フックの設定の読み込み
 
-初回だけ写す扱い（seed）にしてあるので、すでにハーネスを持っているリポジトリには
-更新で置き直されない。置かない判断をした派生リポジトリはそのままでいられる。
-中身を書き足すと `AGENTS.md` が落ちるので、そこは点検が止める。
+- Claude — `.claude/settings.json`。
+  hook は `.claude/settings.json` の command に書いたパスから起動され、Claude Code は `.claude/hooks` を
+  読まない。`.claude/hooks` の symlink は置かない。
+- Codex — hook の配線は `.codex/hooks.json` だけを読むので、`.codex` を
+  実ディレクトリにし、中に `.agents/hooks.json` への symlink（`.codex/hooks.json`）を 1 本だけ置く。`.codex` そのものを
+  symlink にしない（Codex の workspace-write の sandbox が組めない。この節の末尾の 2026-09-27 の実測）。
+- ハーネスのリポジトリ — hook は `.claude/settings.json` と `.agents/hooks.json` の
+  command が bootstrap に `hook <名前>` を付けて起動し、bootstrap は cargo が build した harness を起動する。
+  `.claude/hooks` は置かない。
+- ホスト固有の配線は共有しない（matcher のツール名がホストごとに違う）。
 
-`CLAUDE.local.md` は置かない。追跡しない自分用の指示を足したつもりで `AGENTS.md` が丸ごと
-落ちる。これが一番踏みやすく、点検の C01 はこれも見る。読まれたかどうかは `/memory` にも
-`/context` にも出ないので、セッション開始時に project instructions として読み込まれた
-ファイルの行で確認する。
-
-この 2 つ（`CLAUDE.md` が在ると `AGENTS.md` が落ちること・1 行だけなら両方が読まれること）の
-出どころを分けて書く。前者は公式ドキュメント（[Manage Claude's memory](https://code.claude.com/docs/en/memory)
-の "When AGENTS.md support is unavailable" と "When Claude Code reads AGENTS.md"）を
-2026-09-19 に読んだもので、手元では測っていない。後者は Claude Code 2.1.278 で
-2026-09-21 に確認した（→
-[文書の書き方 / 外の道具のふるまいは測った条件を添える](./documentation.md#外の道具のふるまいは測った条件を添える)）。
+`.codex` の中身は hooks.json の symlink 1 本だけで、`.agents/` の下は `.codex/` の下に見えない。Codex は skill を
+`.agents/skills` から読むので、`.codex/skills` は要らない。
 
 2026-09-26 の実測。ソースを `.agents/` の外へ移したときにホストが読むかを確認した。条件は
 Claude Code 2.1.283・codex-cli 0.157.0・Linux（WSL2）、このリポジトリの clone（HEAD c7508ef）。
@@ -515,15 +510,37 @@ Codex の hook は、信頼の無い clone（2026-09-26）と、信頼を与え�
   置き場を指す。信頼を与えた clone では起き、
   deny が Codex に効いた（2026-09-27 のユーザの実測）。信頼の記録は配線のパスと内容のハッシュに結び付くので、
   配線の中身が変われば信頼し直すことになる（付け替えた後に信頼し直すところは測っていない）。
-- 役割文 — ホストは自分では読まない。起動係の配置（`.agents/harness/tmuxp.yaml`）が `$(cat …)` で
-  パスを名指しして `--append-system-prompt` に渡すので、置き場を動かすときは配置の側を合わせる。
 
-# skill の置き方
+## CLAUDE.md と AGENTS.md
+
+ルートの `CLAUDE.md` は `@AGENTS.md` の 1 行だけを置いて配る。一度は消した判断を戻したもので、
+理由は、派生先の設定がテンプレートからは決められないこと。Claude Code が `AGENTS.md` を
+そのまま読むかどうかはユーザの `/config` とバージョンに依り、読まなくても何も言わない。
+1 行の `CLAUDE.md` を置けば、どちらでも `AGENTS.md` に行き着く。消したときは
+「無ければ読まれる」側だけを見ていて、読まれない側の条件を配る側で塞げていなかった。
+
+初回だけ写す扱い（seed）にしてあるので、すでにハーネスを持っているリポジトリには
+更新で置き直されない。置かない判断をした派生リポジトリはそのままでいられる。
+中身を書き足すと `AGENTS.md` が落ちるので、そこは点検が止める。
+
+`CLAUDE.local.md` は置かない。追跡しない自分用の指示を足したつもりで `AGENTS.md` が丸ごと
+落ちる。これが一番踏みやすく、点検の C01 はこれも見る。読まれたかどうかは `/memory` にも
+`/context` にも出ないので、セッション開始時に project instructions として読み込まれた
+ファイルの行で確認する。
+
+この 2 つ（`CLAUDE.md` が在ると `AGENTS.md` が落ちること・1 行だけなら両方が読まれること）の
+出どころを分けて書く。前者は公式ドキュメント（[Manage Claude's memory](https://code.claude.com/docs/en/memory)
+の "When AGENTS.md support is unavailable" と "When Claude Code reads AGENTS.md"）を
+2026-09-19 に読んだもので、手元では測っていない。後者は Claude Code 2.1.278 で
+2026-09-21 に確認した（→
+[文書の書き方 / 外の道具のふるまいは測った条件を添える](./documentation.md#外の道具のふるまいは測った条件を添える)）。
+
+# skill の書き方と保存先
 
 - 一覧を置かない。skill を読むホストは起動時に各 SKILL.md の `description` を読むので、
   別に一覧を持つと 2 か所目になる。
 - 発動条件に当たったら必ず本文を読む。`description` だけで済ませない。
 - 実体は、ハーネスのリポジトリでは `src/agents_harness/skills/`、派生リポジトリでは `.agents/skills/` に
-  置く。ホストが読むのは入口の symlink（`.claude/skills`・`.agents/skills`）から辿れる場所だけで、辿れない場所に置くと永久に発動しない（→ [ホストごとの入口](#ホストごとの入口)）。
+  置く。ホストが読むのは入口の symlink（`.claude/skills`・`.agents/skills`）から辿れる場所だけで、辿れない場所に置くと永久に発動しない（→ [ホストが読むファイル](#ホストが読むファイル)）。
 - 前提（その言語が要る・GitHub が要る）は `description` と本文の冒頭に書く。
 - 新しく書くときの雛形と frontmatter の規則は、_template の skill の「frontmatter の規則」。

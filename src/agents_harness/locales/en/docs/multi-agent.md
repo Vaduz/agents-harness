@@ -19,7 +19,7 @@ To add an agent, add a clone. Do not share one working tree between 2 sessions.
 - The decisions of the blocking side are determined by the facts of the working tree that runs them. Whether a
   clone owns a shared resource is also taken from that clone, so once the clones are separated, the decisions are
   separated too (→
-  [Decisions hold no repository-specific values and can be moved as they are](./hooks.md#decisions-hold-no-repository-specific-values-and-can-be-moved-as-they-are)).
+  [Repository values of the guard are in the settings](./hooks.md#repository-values-of-the-guard-are-in-the-settings)).
 
 Separating with worktrees is not adopted. The working trees are separate, but there is one `.git`, so branches
 and refs are shared. In the push flow (the flow in which the work is done on the default branch and pushed), the same branch cannot be checked out in 2 places, which does not fit the form in which
@@ -229,7 +229,7 @@ databases, settings that affect the whole machine (such as crontab), and outward
     `send` inside Codex's sandbox left has its `--to` resolved and is written to the store at this time. An entry whose
     target cannot be decided is answered with a message from the sender `harness` that returns the reason to the
     sender.
-  - Neither blocks anything (→ [Hooks are divided into the blocking side and the non-blocking side / The authority to block is confined to one place](./hooks.md#the-authority-to-block-is-confined-to-one-place)).
+  - Neither blocks anything (→ [Blocking and advisory hooks / Only the PreToolUse guard blocks](./hooks.md#only-the-pretooluse-guard-blocks)).
   Rather than writing the body on the command line, hand it as a file written with Write through `--body-file`, or on
   standard input. Between Claude sessions keep using SendMessage as before (it reaches a busy side in order, and shows
   the receiver that the text is not the user's). Inside Codex's sandbox the target can be neither resolved nor

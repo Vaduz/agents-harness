@@ -1,5 +1,5 @@
 //! Small helpers shared by the hooks other than the PreToolUse guard (→
-//! src/agents_harness/docs/hooks.md#止める権限は-1-か所に閉じる).
+//! src/agents_harness/docs/hooks.md#操作を止めるフックは-pretooluse-の-guard-だけ).
 //!
 //! They are not placed together with guard because the purposes differ. Guard is closed around "blocking" only, while
 //! this module holds only the ledger for passing "what that session touched" to later hooks, and what surrounds it

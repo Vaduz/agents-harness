@@ -1,4 +1,4 @@
-# Hooks are divided into the blocking side and the non-blocking side
+# Blocking and advisory hooks
 
 The things that agents are expected to observe are of two different kinds, and the hooks are divided
 in the same way.
@@ -20,7 +20,7 @@ The bodies of the hooks are in crates/agents-harness/src/hooks/ of agents-harnes
 `message-wait` and `message-stop` are in crates/agents-harness/src/message/cli/hook.rs. The role of each file is
 described in the comment at the start of the file.
 
-# The authority to block is confined to one place
+# Only the PreToolUse guard blocks
 
 - Among the agent's hooks, only the PreToolUse guard holds blocking decisions (the git hooks are separate: the checks before a commit, and the check for names that must not be published, stop commits and pushes). Its single entry point is `evaluate` in
   crates/agents-harness/src/hooks/guard/mod.rs of agents-harness, and the decisions are placed in the
@@ -29,6 +29,7 @@ described in the comment at the start of the file.
   mise_pin share for protecting one path).
 - Which rule belongs to which stage (whether the override applies, and whether it is `ask` or `deny`)
   is defined by the place where `evaluate` and `evaluate_command` call it. It is not described in prose.
+- The PreToolUse hook of Codex does not handle `ask`, so under Codex the guard turns an `ask` decision into `deny`.
 - When the refused command has two or more parts, the reason also says that none of them ran (for a confirmation of
   Claude: that none of them runs unless it is approved). It is added in one place,
   crates/agents-harness/src/hooks/guard/parts.rs, and is not written into the texts of the rules.
@@ -53,7 +54,7 @@ Writing formatters and checkers directly into the hooks is also rejected. It dep
 tools and cannot serve as a template. The hooks start the argv given in the settings, and do nothing
 when it is empty.
 
-# Decisions hold no repository-specific values and can be moved as they are
+# Repository values of the guard are in the settings
 
 The blocking decisions themselves (staging everything, a temporary index, a commit without a pathspec,
 a compound command with `cd`, `pkill` in the same command, the memory location, force push, `--no-verify` that skips the checks before a commit, and a push that deletes a remote branch)
@@ -87,8 +88,6 @@ settings and only the generic rules in effect is a normal state in the middle of
 that the values are not filled in is reported by
 [doctor as `missing` (not implemented)](./checks.md#the-values-of-the-cells-and-the-states-of-the-items).
 
-# Do not write repository-specific values back into deny messages
-
 Repository-specific values are removed from the messages so that they do not have to be found and
 fixed at every export, and writing numbers or names back into the messages brings the same problem
 back. In an actual case, an ADR number of the exporting repository remained as a prefix, and in the
@@ -108,7 +107,7 @@ The decision tables compare only the decision (deny / ask / allow), not the mess
 were compared, every change of wording would make the decision tables fail, and the messages would in
 effect be frozen without any benefit.
 
-# The guard stops forms that tend to cause accidents; it is not a boundary
+# Commands the guard does not stop
 
 What the guard looks at is only the words of a Bash command line and the destination path of the tools that write
 files. It matches the forms of operations that actually led to accidents in the past and stops them; it is not a
@@ -142,6 +141,8 @@ The commands that the settings name also run without going through the guard. `h
 The flags of `[launch]` (a flag that skips permission confirmations can be committed) and a tmux layout the repository provides, `.config/tmuxp.yaml` (it can hold commands that start in panes),
 take effect when `harness start` is typed, so read them before typing it in such a repository.
 
+# Reading env files
+
 The protection of `.env` is also not a rule of the guard. What stops it is the 5 Read rules in `permissions.deny` of the
 Claude wiring (`.env`, `.envrc`, and `.env.local` at the root, and `.env.local` and `.env.*.local` in lower
 directories), and they apply only to Claude's Read tool.
@@ -152,7 +153,7 @@ directories), and they apply only to Claude's Read tool.
   at the forms above that pass.
 - When deciding where to put values that the agent must not read, assume this range.
 
-# The only bypass
+# Rules that `AGENT_GUARD_OK=1` lifts
 
 `AGENT_GUARD_OK=1` placed at the start of a command (`OVERRIDE_TOKEN` in
 crates/agents-harness/src/hooks/guard/mod.rs of agents-harness).
@@ -174,7 +175,7 @@ the pinned version, `pkill` in the same command, a `kill-server` / `kill-session
 another working tree, `git add -A`, discarding the DB file, a bare runner, and a `gh` write that holds a name that must not be published or `git push --no-verify` (with `[guard] private_names = true`). An accident is an
 accident even with permission, so the decision side does not let them be lifted (memory is the user's
 decision, so all the more it is not lifted by machine →
-[Agent operating principles / Keep knowledge in the repository](./agent-rules.md#keep-knowledge-in-the-repository). For the pinned
+[Agent operating principles / Write knowledge in the repository, not in agent memory](./agent-rules.md#write-knowledge-in-the-repository-not-in-agent-memory). For the pinned
 version, rewriting it can make a `harness` call that passes without confirmation start a
 different tool → the explanation at the start of crates/agents-harness/src/hooks/guard/mise_pin.rs of
 agents-harness).
@@ -182,7 +183,8 @@ agents-harness).
 Irreversible publication is `ask`, so it is outside the scope of the override, and the prompt itself
 serves as the confirmation. `git push --force` falls under the same decision, so it remains `ask`
 even with `AGENT_GUARD_OK=1`.
-The PreToolUse hook of Codex does not handle `ask`, so under Codex the guard turns an `ask` decision into `deny`.
+
+# When the guard cannot start
 
 There is one exception. When a derived repository cannot start the pinned version of agents-harness
 (mise is missing or that version is not installed), the guard itself cannot be started, so the bootstrap returns
@@ -211,7 +213,7 @@ harness can be started and 2 forms, and it does not copy the rules above.
   the conflict with `git checkout` or `git restore`), and `git rebase --abort`, `git rebase --skip`, and
   `git merge --abort` pass.
 
-# Running the guard decision tables
+# Your own guard table tests
 
 The decision tables are integration tests of the agents-harness crate (crates/agents-harness/tests/),
 and they are run in the harness repository.

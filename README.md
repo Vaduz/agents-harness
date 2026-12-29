@@ -40,7 +40,7 @@ Claude Code's Read tool cannot read secret files such as `.env` (`.env`, `.envrc
 
 When a person has checked an operation and allowed it, run it with `AGENT_GUARD_OK=1` in front of the command. It stays in the command, so you can see later that the permission was used.
 
-Details: [src/agents_harness/locales/en/docs/hooks.md / The guard stops forms that tend to cause accidents; it is not a boundary](./src/agents_harness/locales/en/docs/hooks.md#the-guard-stops-forms-that-tend-to-cause-accidents-it-is-not-a-boundary).
+Details: [src/agents_harness/locales/en/docs/hooks.md / Commands the guard does not stop](./src/agents_harness/locales/en/docs/hooks.md#commands-the-guard-does-not-stop).
 
 ## Format and lint automatically
 
@@ -51,7 +51,7 @@ These run by themselves and do not stop the agent's work.
 - When a session starts, you are told how many other sessions are running on the machine and what is not committed.
 - Shell, Python, YAML, TOML and GitHub workflow files are checked with a linter chosen by the file extension. Missing tools are installed with mise.
 
-Details: [src/agents_harness/locales/en/docs/hooks.md / Hooks are divided into the blocking side and the non-blocking side](./src/agents_harness/locales/en/docs/hooks.md#hooks-are-divided-into-the-blocking-side-and-the-non-blocking-side).
+Details: [src/agents_harness/locales/en/docs/hooks.md / Blocking and advisory hooks](./src/agents_harness/locales/en/docs/hooks.md#blocking-and-advisory-hooks).
 
 ## Check before each commit
 

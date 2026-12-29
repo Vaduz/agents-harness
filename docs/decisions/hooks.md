@@ -24,7 +24,7 @@ guard の記録（guard.md）が持つ。
 - 決定: 配線は `.agents/` の外のソースを直接指してよい。skill の入口は symlink にする（`.claude/skills` と `.agents/skills`。Codex は
   `.agents/skills` を直接読むので `.codex/skills` は要らない）。Claude の hook は設定の command のパスから起動し、`.claude/hooks` の
   symlink は置かない。測った条件と手順は
-  [同梱物の置き場 / ホストごとの入口](../../src/agents_harness/docs/layout.md#ホストごとの入口)に書いた。Codex の hook を信頼を与えた
+  [ファイルの配置 / ホストが読むファイル](../../src/agents_harness/docs/layout.md#ホストが読むファイル)に書いた。Codex の hook を信頼を与えた
   clone で測ることは、配線を作る段階へ未決として残した（次の見出しで決着した）。
 - 理由と却下した案: これは配置の案を比べた決定ではなく、ホストのふるまいの測定で、却下した案は無い。測定の結果、ソースを
   `.agents/` の外へ置く配置が成り立つことが分かった。
@@ -130,7 +130,7 @@ guard の記録（guard.md）が持つ。
   ハッシュは変わらないので、与えた信頼はそのまま当たる。派生リポジトリでは、バージョンアップして sync を 1 回回すと、前のバージョンが届けた `.codex` の
   symlink が消え、実ディレクトリと `.codex/hooks.json` の symlink に置き換わる（記録に `.codex` が無い clone は、symlink を `git rm` で
   外してから回し直す）。測った条件と結果は
-  [同梱物の置き場 / ホストごとの入口](../../src/agents_harness/docs/layout.md#ホストごとの入口)にある。点検（doctor）は、`.codex` が
+  [ファイルの配置 / ホストが読むファイル](../../src/agents_harness/docs/layout.md#ホストが読むファイル)にある。点検（doctor）は、`.codex` が
   symlink の clone を理由つきの fail にする。配線の全体は
   [docs/development.md / このリポジトリのフックの設定](../development.md#このリポジトリのフックの設定)にある。
 - 理由と却下した案: 却下した案は 2 つ。`.codex/hooks.json` を実ファイルとして届け、`.agents/hooks.json` を届けるのをやめる案は、

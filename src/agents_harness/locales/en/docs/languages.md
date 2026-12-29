@@ -177,7 +177,7 @@ The language guard looks only at whether to run the Node tools, and nothing appl
   session). Both look up the same table.
 - Tools are resolved through mise first, then through the PATH. If the PATH came first, declaring the tools to pin
   their versions would be meaningless (→
-  [Locations of bundled items / CLI tools that the harness needs go in conf.d of mise](./layout.md#cli-tools-that-the-harness-needs-go-in-confd-of-mise)).
+  [Where files are / CLI tools that the harness needs go in conf.d of mise](./layout.md#cli-tools-that-the-harness-needs-go-in-confd-of-mise)).
 - Whether reinstallation is needed is decided only by whether the tool is in mise. If being on the PATH counted as
   "sufficient", tools preinstalled on the machine would run as they are, and the declared versions would not be
   used. Measured (2026-09-22, the CI of a derived repository): the GitHub runner had shellcheck and yamllint
@@ -241,7 +241,7 @@ machines where the tools cannot be installed. That is a matter of the environmen
 not of the repository's code.
 
 - Hooks only return one line and do not block (only the PreToolUse guard holds blocking decisions →
-  [Hooks are divided into the blocking side and the non-blocking side](./hooks.md#the-authority-to-block-is-confined-to-one-place)).
+  [Blocking and advisory hooks](./hooks.md#only-the-pretooluse-guard-blocks)).
 - The checks before a commit skip linters whose tools are missing and end with exit 0.
 - doctor makes the cell of a declared but uninstalled tool `missing` and shows the command to install it. The item
   becomes partly implemented (`partial`), and the exit code becomes 1. The exit code of doctor is not a decision
@@ -285,7 +285,7 @@ installed at the start of a session.
 # When adding another language
 
 Place the tools for that language in the directory for what they check (→
-[Locations of bundled items / Tools are divided by what they check](./layout.md#tools-are-divided-by-what-they-check)).
+"crate の module の配置" (the layout of the crate's modules) in docs/architecture.md of agents-harness).
 Then add a marker that indicates the presence of that language to `MARKERS` in
 crates/agents-harness/src/languages/node.rs of agents-harness.
 
@@ -347,7 +347,7 @@ a child with an emptied environment, pass `LLVM_PROFILE_FILE` again in the same 
 through the bootstrap (it starts an ordinary build that is not instrumented) and in the children that the harness itself starts with an emptied environment. Lines that run only in constant evaluation (a `const fn` called at compile time) do not run at run time, so they appear among the lines that were not run.
 
 There are two tools. cargo-llvm-cov is declared in conf.d of mise (→
-[Locations of bundled items / CLI tools that the harness needs go in conf.d of mise](./layout.md#cli-tools-that-the-harness-needs-go-in-confd-of-mise)),
+[Where files are / CLI tools that the harness needs go in conf.d of mise](./layout.md#cli-tools-that-the-harness-needs-go-in-confd-of-mise)),
 and the LLVM tools are the llvm-tools component of rustup, which is added to the toolchain of the clone.
 
 - They are installed only in a clone that has the language, and only at the start of a session (→

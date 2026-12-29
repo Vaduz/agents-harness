@@ -14,7 +14,7 @@
 //! on the same server (the shell turns `\;` and `';'` into the word `;`, the same as a real `;`, so they cannot be told
 //! apart). A subcommand name is read as tmux reads it: any unambiguous prefix (`kill-ser`, `kill-ses` and longer).
 //!
-//! What is not read (→ src/agents_harness/docs/hooks.md#guard-は事故になりやすい形を止める仕組みで境界ではない): the
+//! What is not read (→ src/agents_harness/docs/hooks.md#guard-が止めないコマンドの形): the
 //! environment (the socket in `$TMUX`, a name that the user's server was started with by `-L`), a value kept in a
 //! variable, and text inside `bash -c`. The override `AGENT_GUARD_OK=1` does not lift this decision.
 

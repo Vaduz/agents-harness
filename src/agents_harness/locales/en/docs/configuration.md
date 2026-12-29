@@ -10,7 +10,7 @@ Repository-specific values exist only in `.config/agent-harness.toml`. They are 
 (crates/agents-harness/src/config/mod.rs of agents-harness), which reads the settings file under the root of the
 target repository. The root is not determined by the location of the reader but by `find_root` in
 crates/agents-harness/src/config/repo_root.rs, from the cwd and `CLAUDE_PROJECT_DIR`
-(→ [Locations of bundled items / Tools are divided by what they check](./layout.md#tools-are-divided-by-what-they-check)).
+(→ [Where files are / Which repository a command acts on](./layout.md#which-repository-a-command-acts-on)).
 
 When the settings were code, there were two locations, and the settings file was also code (an import could
 have side effects). TOML was chosen for 3 reasons.
@@ -108,7 +108,7 @@ what can be written.
 
 - `[guard]`: the blocking side. Paid or irreversible commands, limit flags, paths that must not be discarded,
   and so on. The generic rules work even when it is empty (→
-  [hooks.md / Decisions hold no repository-specific values and can be moved as they are](./hooks.md#decisions-hold-no-repository-specific-values-and-can-be-moved-as-they-are)).
+  [hooks.md / Repository values of the guard are in the settings](./hooks.md#repository-values-of-the-guard-are-in-the-settings)).
 - `[advisory]`: the non-blocking side (formatting, checks, ledgers, and notifications). Both formatting and
   checks start the argv in the settings as it is. When it is empty, nothing is done.
 

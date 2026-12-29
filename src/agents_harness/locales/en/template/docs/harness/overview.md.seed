@@ -47,15 +47,15 @@ document is not updated automatically. Check the state of this repository as fol
   that file.
 - `harness doctor` checks the wiring of the guard, and that the guard actually returns `deny`.
 - The order of the decisions and the thinking behind them are in
-  [hooks.md / The authority to block is confined to one place](../../.agents/harness/docs/hooks.md#the-authority-to-block-is-confined-to-one-place) and
-  [hooks.md / Decisions hold no repository-specific values and can be moved as they are](../../.agents/harness/docs/hooks.md#decisions-hold-no-repository-specific-values-and-can-be-moved-as-they-are).
+  [hooks.md / Only the PreToolUse guard blocks](../../.agents/harness/docs/hooks.md#only-the-pretooluse-guard-blocks) and
+  [hooks.md / Repository values of the guard are in the settings](../../.agents/harness/docs/hooks.md#repository-values-of-the-guard-are-in-the-settings).
 
 There is only one way to allow an exception. When a person has been asked and has given permission, write and run
 `AGENT_GUARD_OK=1 <command>`. A record remains on the command line, so it is not a bypass without permission. This lifts
 only some of the `deny` rules that also have legitimate uses (`git commit` without a pathspec, for example); the rest
 are not lifted even with permission. An `ask` is itself a confirmation by prompt, so the override has nothing to do with
 it. Which rules are lifted is in
-[hooks.md / The only bypass](../../.agents/harness/docs/hooks.md#the-only-bypass).
+[hooks.md / Rules that AGENT_GUARD_OK=1 lifts](../../.agents/harness/docs/hooks.md#rules-that-agent_guard_ok1-lifts).
 
 While the pinned version of the harness cannot be started (mise is missing, the version cannot be installed, and so
 on), all Bash commands and file writes are blocked, apart from the rules above. The only things that pass are the install
@@ -73,7 +73,7 @@ past, and blocks them. It is not a boundary that prevents malicious circumventio
 writing. For example, a form put into a string argument of another command, such as `bash -c 'git add -A'`, and the
 operations inside a script that was written are not blocked. Nor does the guard apply to tools it does not see, or to
 operations that do not go through the host (commands a person types, other processes). The forms that pass are in
-[hooks.md / The guard stops forms that tend to cause accidents; it is not a boundary](../../.agents/harness/docs/hooks.md#the-guard-stops-forms-that-tend-to-cause-accidents-it-is-not-a-boundary).
+[hooks.md / Commands the guard does not stop](../../.agents/harness/docs/hooks.md#commands-the-guard-does-not-stop).
 
 The protection of `.env` is not a rule of the guard. What stops it is the 5 Read rules in the settings of Claude Code
 (`permissions.deny` in `.claude/settings.json`) (`.env`, `.envrc`, and `.env.local` at the root, and `.env.local` and

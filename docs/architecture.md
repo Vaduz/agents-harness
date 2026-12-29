@@ -14,7 +14,7 @@
 # ソースと同梱データのディレクトリ
 
 ディレクトリごとの中身の説明と理由は
-[同梱物の置き場 / 置き場ごとの中身](../src/agents_harness/docs/layout.md#置き場ごとの中身)にある。
+[ファイルの配置 / ハーネスが管理するファイルと派生リポジトリが管理するファイル](../src/agents_harness/docs/layout.md#ハーネスが管理するファイルと派生リポジトリが管理するファイル)にある。
 
 ## ルートのディレクトリ
 
@@ -24,7 +24,7 @@
   - tag の名前とバージョンが一致することは、Release の前に `release-check <tag>` で確認する（→
     [docs/release.md / tag の前のチェック](./release.md#tag-の前のチェック)）。
   - クレートの中の分け方は
-    [道具は検査する対象ごとに分ける](../src/agents_harness/docs/layout.md#道具は検査する対象ごとに分ける)の意味空間に従う。割り当ては
+    [コマンドが対象にするリポジトリ](../src/agents_harness/docs/layout.md#コマンドが対象にするリポジトリ)の意味空間に従う。割り当ては
     [crate の module の配置](#crate-の-module-の配置)。
 - `src/agents_harness/` — package に入るものの実体。派生リポジトリへ配布するファイル、実行ファイルが同梱するデータ、TypeScript のチェッカー。
 - `tests/` — TypeScript の単体テストと、その `package.json`・`bun.lock`。
@@ -92,7 +92,7 @@ package に入るもの（コマンドとフック・bootstrap・配布する文
   - コメントが英語の `src/agents_harness/locales/en/harness-tools.toml` は、英語の派生リポジトリへ配布する。
 - `src/agents_harness/package.fragment.json`・`src/agents_harness/tmuxp.yaml` — 派生リポジトリへ配布する Node の設定の一部と、tmux の配置。
 - 直接実行するファイルの shebang と実行権限の決まりは
-  [道具は検査する対象ごとに分ける](../src/agents_harness/docs/layout.md#道具は検査する対象ごとに分ける)にある。
+  [コマンドが対象にするリポジトリ](../src/agents_harness/docs/layout.md#コマンドが対象にするリポジトリ)にある。
 - README は `src/agents_harness/` に 1 つだけ置く。配布する文書は、配布する文書の
   外へリンクしないので、README は名前で参照する（→ [docs/distribution.md / 届ける文書](./distribution.md#届ける文書)）。
 
@@ -120,7 +120,7 @@ package に入るもの（コマンドとフック・bootstrap・配布する文
 [文書の書き方 / 設定値と一覧は文書に書き写さない](../src/agents_harness/docs/documentation.md#設定値と一覧は文書に書き写さない)）。
 
 - 共通の関数をクレートの直下に置くのは、2 つ以上の意味空間が使うときだけ（→
-  [同梱物の置き場 / 道具は検査する対象ごとに分ける](../src/agents_harness/docs/layout.md#道具は検査する対象ごとに分ける)）。
+  [ファイルの配置 / コマンドが対象にするリポジトリ](../src/agents_harness/docs/layout.md#コマンドが対象にするリポジトリ)）。
 - 意味空間を持たないモジュールは、クレートの直下に置く。
 - Python の標準ライブラリのふるまいを仕様としてまねる実装は、次の 1 か所ずつに置く。別の場所にコピーすると、片方だけが仕様と合わなくなる。
   - JSON の読み書き: `pyjson`。

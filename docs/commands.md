@@ -501,7 +501,7 @@ guard-cases — この clone が追加した guard のテーブルテストを�
     1  違う行がある。またはファイルが壊れている（TOML として読めない・表の形の誤り・プレースホルダの誤り）
     2  引数がある
 
-詳しくは src/agents_harness/docs/hooks.md#guard-の判定表を回す を参照。
+詳しくは src/agents_harness/docs/hooks.md#固有のテーブルテスト を参照。
 ```
 
 ### publish-check
@@ -536,7 +536,7 @@ publish-check — 公開しない名前とアドレスが commit と push に入
   message-wait
   message-stop
 
-フックは、ホストのフックの設定が呼ぶ。操作を止めるのは guard だけで、ほかは知らせを返す。詳しくは src/agents_harness/docs/hooks.md#止める権限は-1-か所に閉じる を参照。
+フックは、ホストのフックの設定が呼ぶ。操作を止めるのは guard だけで、ほかは知らせを返す。詳しくは src/agents_harness/docs/hooks.md#操作を止めるフックは-pretooluse-の-guard-だけ を参照。
 ```
 
 ## コードのチェック
@@ -1596,7 +1596,7 @@ tmp/ の作業ディレクトリごとに、持ち主のセッションが生き
     0  表示した（tmp/ が無いときも）
     2  引数の誤り
 
-詳しくは src/agents_harness/docs/agent-rules.md#他のセッションの作業ディレクトリを踏まない を参照。
+詳しくは src/agents_harness/docs/agent-rules.md#他のセッションの作業ディレクトリを使わない を参照。
 ```
 
 ### tmp-clean

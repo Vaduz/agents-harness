@@ -1262,14 +1262,14 @@ source = "378e0c5c9853"
 text = "Usage: harness <subcommand> [args...]\n\nThe hook settings and the git hooks start the same subcommands from .agents/harness/bin/bootstrap in a repository with the harness installed, and from src/agents_harness/bin/bootstrap in the harness repository.\n\nSubcommands:\n{rows}\n\nArguments are passed to the subcommand as they are. harness <subcommand> --help describes that subcommand."
 
 [cli.hook_usage]
-source = "e0d571996178"
+source = "b9b19a295626"
 text = '''
 Usage: harness hook <name> [args...]
 
 Hook names:
 {names}
 
-The hook settings of the host call these. Only guard stops an operation; the others return notes. Details: {ref:src/agents_harness/docs/hooks.md#止める権限は-1-か所に閉じる}.'''
+The hook settings of the host call these. Only guard stops an operation; the others return notes. Details: {ref:src/agents_harness/docs/hooks.md#操作を止めるフックは-pretooluse-の-guard-だけ}.'''
 
 [cli.not_ported]
 source = "2f344fa3dae6"

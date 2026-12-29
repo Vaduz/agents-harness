@@ -147,7 +147,7 @@ bootstrap は、固定したバージョンの `harness` を起動する POSIX �
     の形の 3 つである。ハーネスのリポジトリでは、`mise exec -- cargo build` と `cargo build` も通す。`&&` や `;` で続けた形は
     止める。
   - `AGENT_GUARD_OK=1 ` で始まる Bash のコマンド。人に確認して許可が出たときだけ使う（→
-    [hook は止める側と止めない側に分ける / 唯一の抜け道](../src/agents_harness/docs/hooks.md#唯一の抜け道)）。
+    [止めるフックと止めないフック / guard を起動できないとき](../src/agents_harness/docs/hooks.md#guard-を起動できないとき)）。
 - ほかのフック — 理由と、導入のコマンドを単独で実行することを 1 行、標準エラー出力に出して、終了コード 0 で終わる。
 - それ以外（ターミナルのコマンド・git のフック・npm の scripts・CI のステップ） — 同じ 1 行を出して、終了コード 1 で終わる。
   - git の pre-commit は commit を止める。
