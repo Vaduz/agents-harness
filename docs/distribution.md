@@ -115,7 +115,9 @@ bootstrap は、固定したバージョンの `harness` を起動する POSIX �
    ディレクトリを取得する（→ [バージョンを明示して取得する](#バージョンを明示して取得する)）。
 6. 取得に失敗すれば、同じバージョンで `mise install` を実行し、`mise where` をやり直す。これも失敗し、固定の行からバージョンを
    読めていれば、手順 5 と 6 を mise の設定を読まずにもう一度行う（→
-   [衝突のマーカーがある固定ファイル](#衝突のマーカーがある固定ファイル)）。
+   [衝突のマーカーがある固定ファイル](#衝突のマーカーがある固定ファイル)）。呼び出しが `hook guard` のときは、どちらの場合も
+   `mise install` を実行せず、`mise where` だけを行う（→ [起動できないときの guard](#起動できないときの-guard)）。呼び出しが
+   `install` で、ディレクトリはあるがその中の `harness` が無いか実行できないときは、`mise install --force` でインストールし直す。
 7. 呼び出しが `hook message-*` で、実行ファイルがその hook を持たなければ、何もせず終了コード 0 で終わる。これらの hook は終了
    コード 2 でエージェントの次のターンを始めるので、知らない hook の名前に 2 を返すバージョンには渡さない。
 8. 実行ファイルを実行できれば、`AGENTS_HARNESS_PINNED=1` を付けて exec する。この変数があると、起動した `harness` は
@@ -133,20 +135,20 @@ bootstrap は、固定したバージョンの `harness` を起動する POSIX �
 - 固定したバージョンがマシンに無く、`mise install` が失敗した（ネットワークが無い・GitHub のリクエストの上限に達した・その tag が
   無い）。
 - 固定の行からバージョンを読めず、mise も clone の設定からバージョンを決められない。
-- インストール先のディレクトリはあるが、その中の `harness` が無いか、実行できない。このとき bootstrap は `mise install` を実行
-  しないので、`bootstrap install` でも直らない。ターミナルで `mise uninstall github:Vaduz/agents-harness@<バージョン>` を実行して
-  ディレクトリを消してから、`install` を実行する（消せることは mise 2026.10.17 で確認）。
+- 固定したバージョンがマシンに無く、呼び出しが `hook guard` である。guard はインストールしない。
+- インストール先のディレクトリはあるが、その中の `harness` が無いか、実行できない。mise はこのディレクトリをインストール済みと
+  数えるので、`bootstrap install` だけが `mise install --force` でインストールし直す。ほかの呼び出しはディレクトリに触れない。
 
 `mise install` が失敗した理由は mise が標準エラー出力に出す。その後の扱いは呼び出しごとに違う。
 
-- `hook guard` — PreToolUse に deny を返して終了コード 0 で終わる。deny の理由には導入のコマンドを書く。Bash・Write・Edit の
-  どれも止める。通すのは次の 2 つだけで、何も出さずに終了コード 0 で終わる。
+- `hook guard` — PreToolUse に deny を返して終了コード 0 で終わる。deny の理由には、導入のコマンド、そのコマンドを単独で実行する
+  こと、実行した後に止められた操作をやり直すことを書く。Bash・Write・Edit のどれも止める。通すのは次の 2 つだけで、何も出さずに終了コード 0 で終わる。
   - 導入のコマンドと完全に一致する Bash のコマンド。`.agents/harness/bin/bootstrap install`、その先頭に `./` を付けた形、絶対パス
     の形の 3 つである。ハーネスのリポジトリでは、`mise exec -- cargo build` と `cargo build` も通す。`&&` や `;` で続けた形は
     止める。
   - `AGENT_GUARD_OK=1 ` で始まる Bash のコマンド。人に確認して許可が出たときだけ使う（→
     [hook は止める側と止めない側に分ける / 唯一の抜け道](../src/agents_harness/docs/hooks.md#唯一の抜け道)）。
-- ほかの hook — 理由と導入のコマンドを 1 行、標準エラー出力に出して、終了コード 0 で終わる。
+- ほかの hook — 理由と、導入のコマンドを単独で実行することを 1 行、標準エラー出力に出して、終了コード 0 で終わる。
 - それ以外（ターミナルのコマンド・git の hook・npm の scripts・CI のステップ） — 同じ 1 行を出して、終了コード 1 で終わる。
   - git の pre-commit は commit を止める。
   - commit-msg と pre-push は、公開しない名前の一覧があるマシンでだけ bootstrap を起動する。一覧の無いマシンでは、push は
@@ -174,9 +176,8 @@ bootstrap が mise をインストールするのは、次の 3 つがそろう�
 インストールしたことを 1 行出す。`curl` が無いかインストールに失敗すれば、[起動できないとき](#起動できないとき)の扱いになる。
 Codex の sandbox にはネットワークが無いので、そこでも同じになる。
 
-guard とほかの短い hook は mise をインストールしない。guard の timeout は 10 秒で、ダウンロードを待つと hook が打ち切られ、止める
-側が適用されなくなる。固定したバージョンの `mise install` は、mise があればどの呼び出しでも行う。通常は、セッションの開始時の
-`session-start-tools` が先にインストールする。
+guard とほかの短い hook は mise をインストールしない。固定したバージョンの `mise install` は、mise があれば `hook guard` を除く
+どの呼び出しでも行う。通常は、セッションの開始時の `session-start-tools` が先にインストールする。
 
 クラウドのセッションの hook（`session-start-remote`）は mise をインストールせず、`[node] install` のコマンドを実行する。クラウドの
 セッションで bootstrap が mise と固定したバージョンをインストールできるかは、確認していない。
@@ -459,6 +460,14 @@ hook の本体はすべて実行ファイルの中にある。クラウドのセ
 `harness` を起動できないとき、guard は止める側になり、導入のコマンドと `AGENT_GUARD_OK=1` で始まるコマンドだけを通す（→
 [起動できないとき](#起動できないとき)）。
 
+guard は固定したバージョンをインストールしない。guard の timeout は 10 秒で、timeout で打ち切られた hook はツールの呼び出しを
+止めない（Claude Code 2.1.358 と Codex 0.180.0 で確認）。インストールはダウンロードを待つので、10 秒を超えることがある（応答の
+無いネットワークでは 1 回の `mise install` が約 170 秒で失敗した。mise 2026.10.17 で確認）。インストールは `session-start-tools`・
+ほかの hook・CLI・`install` が行う。セッションの途中で固定が変わったときは、次のツールの呼び出しが deny になり、理由に出る
+コマンドを単独で実行すると直る（→
+[docs/decisions/hooks.md / guard を起動できないときは bootstrap が deny を返し、導入のコマンドだけを通す](./decisions/hooks.md#guard-を起動できないときは-bootstrap-が-deny-を返し導入のコマンドだけを通す)）。
+バージョンを付けない `mise where`（固定の行を読めない clone）と応答しない mise は、guard が 10 秒を超える原因として残る。
+
 ## core.hooksPath を向ける
 
 git の hook は、clone の `core.hooksPath` がハーネスの hook のディレクトリを指すと実行される。判定は
@@ -561,7 +570,8 @@ git の pre-commit は `check hook` を実行する。`.agents/harness/harness-p
 1. tag を省くか `latest` にすると、最新の Release を `mise latest` で取得する。分からなければ、理由を出して終了コード 1 で終わり、
    何も書かない。
 2. そのバージョンがインストールされていなければ `mise install` する。失敗すれば何も書かない。インストール先の `harness` を実行
-   できれば、`mise install` は呼ばない（`init` と `install` も同じ）。github backend は、`v` の付いた固定に対して、インストール済みでも取得しに行く（mise 2026.8.10 で確認。→
+   できれば、`mise install` は呼ばない（`init` と `install` も同じ）。ディレクトリはあるがその中の `harness` が無いか実行できないときは、
+   `mise install --force` でインストールし直す。github backend は、`v` の付いた固定に対して、インストール済みでも取得しに行く（mise 2026.8.10 で確認。→
    [docs/decisions/sync.md / mise に置き場が在るときは mise install を呼ばない](./decisions/sync.md#mise-に置き場が在るときは-mise-install-を呼ばない)）。
 3. `conf.d` をそのバージョンに書き換える。
 4. そのバージョンの実行ファイルが起動している実行ファイルと違えば、そのバージョンの `sync` に引き継ぐ。そのバージョンのファイルを、

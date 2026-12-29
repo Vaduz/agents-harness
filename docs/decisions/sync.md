@@ -141,6 +141,12 @@ tag と Release と資産は release に置く。固定と導入の今の形の�
 - 理由と却下した案: 入っているバージョンに install を呼ぶと、offline で失敗するだけで得るものが無い。判定表の組み方も、手で置いた置き場に
   対して install を呼ばない形にそろえた。この判断は Organizer が承認した。
 - 出どころ: 2026-10-01。Organizer。
+- 追補（2026-12-29）: 置き場が在るのに、その直下の harness が無いか実行できないときは、`mise install --force` で入れ直す（`pin::mise::ensure_installed`。
+  bootstrap の `install` も同じ）。mise はその置き場を「入っている」と数えるので、フラグの無い `mise install` は終了コード 0 で終わって何も直さず、
+  init・`sync --to`・install が成功と扱っていた（mise 2026.10.17 で、実行ファイルを消した置き場と mode 644 にした置き場を、隔離した mise で測った。
+  どちらも `--force` で直った）。展開の途中で SIGKILL を送った置き場は、`mise where` が 1 を返し、次の `mise install` が入れ直したので、この形には
+  当たらない（mise 2026.10.17）。bootstrap で入れ直すのは `install` だけで、guard とほかの呼び出しは置き場に触れない。置き場は clone の間で共有で、
+  timeout の短い呼び出しの途中で打ち切られないようにするためである。
 
 # mise の versions host への問い合わせを止め、private の名前を送らない
 
@@ -510,6 +516,10 @@ tag と Release と資産は release に置く。固定と導入の今の形の�
   限界: 最初の行（rebase のときは取り込む側の、merge のときは自分の側）のバージョンが入っていない clone は、`mise install` が要る（最後の手が入れる。
   guard の timeout の 10 秒より長くかかると、その呼び出しは今までどおり止まり、bootstrap の `install` の形だけが通る）。
 - 出どころ: 2026-11-13。派生リポジトリの Organizer の報告と、Worker の実測。
+- 追補（2026-12-29）: 上の限界の「10 秒より長くかかると、その呼び出しは今までどおり止まり」は誤りで、timeout で打ち切られた guard は呼び出しを
+  止めない。guard は固定したバージョンをインストールしないようにした（→
+  [guard を起動できないときは bootstrap が deny を返し、導入のコマンドだけを通す](./hooks.md#guard-を起動できないときは-bootstrap-が-deny-を返し導入のコマンドだけを通す)）。
+  衝突の印が在る clone でも guard は両方の形で `mise where` を行うので、インストール済みなら起動し、入っていなければ deny になる。
 
 # 自動のバージョンアップが commit できなかったときは、変更をステージごと戻し、同じバージョンは次のセッションで試さない
 

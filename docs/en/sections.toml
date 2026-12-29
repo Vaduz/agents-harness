@@ -557,6 +557,13 @@ en_hash = "89ba2761e5eb"
 
 [[section]]
 file = "docs/upgrade.md"
+ja = "固定したバージョンが入っていないとき"
+en = "when-the-pinned-version-is-not-installed"
+ja_hash = "b9c4699fc678"
+en_hash = "971db01e928a"
+
+[[section]]
+file = "docs/upgrade.md"
 ja = "古い実行ファイルが-path-に残っている間"
 en = "while-an-old-executable-remains-on-path"
 ja_hash = "3fa56f97b62e"

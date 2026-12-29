@@ -82,6 +82,22 @@ guard の記録（guard.md）が持つ。
   済ませるので、そうなるのは導入に失敗したときと SessionStart を通らない起動方法のときに限られる。クラウドや CI で Release を
   取れない場合は、この状態が続く。
 - 出どころ: 2026-09-27。案は Worker が出し、Organizer が了承した。
+- 追補（2026-12-29。Organizer の判断）: `hook guard` は固定したバージョンをインストールしない。上の決定の「導入は `install` と
+  `hook session-start-tools` だけが行う」に対して、それまでのコードは、mise があれば `hook guard` を含むどの呼び出しでも `mise install` を
+  実行していた。今インストールするのは `hook guard` 以外の呼び出し（`session-start`・`session-start-remote`・ほかの hook・CLI・git の hook）で、
+  変えたのは guard だけである。`session-start` を残すのは、`session-start-tools` と並んで起動し、固定が変わった後の最初のセッションで出力が
+  欠けるのを防ぐためである。
+  - 実測（現行の配線の guard の timeout 10 秒、固定したバージョンが無く `mise install` が 40 秒かかる偽の mise、代わりの API、隔離した
+    `HOME` と `CODEX_HOME`）: Claude Code 2.1.358（`-p` と対話の画面）と Codex 0.180.0（`codex exec`。対話の画面は測っていない）のどちらも、
+    hook を打ち切った後にツールの呼び出しを実行した。Claude の対話の画面には知らせが出なかった。`codex exec` は
+    「hook: PreToolUse Failed」を出した。すぐに失敗する `mise install` では deny、インストール済みなら実行した。mise 2026.10.17 で、接続を
+    受けて応答しないプロキシでの `mise install` は約 170 秒で失敗した（HTTP の 20 秒の上限と再試行）。
+  - 却下した案: 上限を付けて待つ形（約 7 秒）は、遅いダウンロードが呼び出しのたびに打ち切られて最初からになり、macOS に `timeout` が無いので
+    bootstrap に監視を足すことになる。guard の timeout を延ばす形は、全部の派生リポジトリの配線が変わり、応答の無いネットワークでは呼び出し
+    ごとに数分待ち、新しい上限を超えれば通る。deny してから背景でインストールする形は、プロセスが残り、インストールが重なりうる。今のままの
+    形は、インストールが 10 秒を超える間の呼び出しに guard が効かない。
+  - 代償: セッションの途中で固定が変わると、次の呼び出しが 1 回 deny になり、エージェントが導入のコマンドを単独で実行する。ダウンロードが
+    10 秒より短いマシンでは、それまで自動で直っていた。
 
 # Codex の hook の配線は .codex を実ディレクトリにし hooks.json だけ symlink にする
 

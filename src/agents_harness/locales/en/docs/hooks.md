@@ -183,10 +183,14 @@ serves as the confirmation. `git push --force` falls under the same decision, so
 even with `AGENT_GUARD_OK=1`.
 
 There is one exception. When a derived repository cannot start the pinned version of agents-harness
-(mise is missing or cannot install it), the guard itself cannot be started, so the bootstrap returns
+(mise is missing or that version is not installed), the guard itself cannot be started, so the bootstrap returns
 deny to PreToolUse instead. The decision of the bootstrap covers only whether the
 harness can be started and 2 forms, and it does not copy the rules above.
 
+- The guard call does not install the pinned version. A hook that is cut off by its timeout (10
+  seconds) does not block the tool call (measured with Claude Code 2.1.358 and Codex 0.180.0), so the
+  bootstrap denies without waiting for a download. Run the command in the deny reason on its own, then
+  repeat the blocked call.
 - Only 2 things pass: the installation command shown in the deny reason (the `install` of the
   bootstrap; forms joined with another command or given extra arguments are blocked), and Bash
   commands that start with `AGENT_GUARD_OK=1`. File writes are blocked.

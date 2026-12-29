@@ -241,6 +241,7 @@ package の名前・ソースの置き場・TypeScript のチェッカー・サ�
 - [自動のバージョンアップの commit ができないとき](./docs/upgrade.md#自動のバージョンアップの-commit-ができないとき)
 - [ステージに失敗したとき](./docs/upgrade.md#ステージに失敗したとき)
 - [バージョンの固定のファイルが衝突したとき](./docs/upgrade.md#バージョンの固定のファイルが衝突したとき)
+- [固定したバージョンが入っていないとき](./docs/upgrade.md#固定したバージョンが入っていないとき)
 - [古い実行ファイルが PATH に残っている間](./docs/upgrade.md#古い実行ファイルが-path-に残っている間)
 - [新しく起動した Worker のペインの PATH](./docs/upgrade.md#新しく起動した-worker-のペインの-path)
 - [使い方](./docs/dashboard.md#使い方)

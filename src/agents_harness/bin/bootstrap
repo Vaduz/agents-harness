@@ -1,17 +1,19 @@
 #!/bin/sh
 # The harness bootstrap (-> docs/distribution.md#bootstrap). It only launches the pinned version of harness (github:Vaduz/agents-harness).
-# In a derived repository it launches the harness from mise's install location (the pinned version in conf.d is passed explicitly). In the harness repository it launches target/debug/harness built by cargo (for the CLI and the session-start-tools hook, it builds first if the binary is older than the build inputs or missing). If mise is missing, it installs mise with the official installer (https://mise.run), only for the CLI and the session-start-tools hook (not for guard, whose timeout is short).
+# In a derived repository it launches the harness from mise's install location (the pinned version in conf.d is passed explicitly). In the harness repository it launches target/debug/harness built by cargo (for the CLI and the session-start-tools hook, it builds first if the binary is older than the build inputs or missing). If mise is missing, it installs mise with the official installer (https://mise.run), only for the CLI and the session-start-tools hook (not for guard, whose timeout is short). Guard does not install the pinned version either; install repairs a location without the executable.
 # If harness cannot be launched, guard gets a deny (only the install command (bootstrap install; in the harness repository, also cargo build) and a leading AGENT_GUARD_OK=1 pass), other hooks get a one-line notice and exit 0, and the CLI prints the install command and exits 1.
 # Queries to mise's aggregation host are disabled. If mise cannot read the clone's settings (a conflict mark in conf.d), the pinned version is looked up and installed without them, only after the usual way failed.
 root=$(cd "$(dirname "$0")/../../.." && pwd) || exit 1
 unset PYTHONPATH; export MISE_USE_VERSIONS_HOST=false
 # Whether the display language is English. Same order as the executable: AGENTS_HARNESS_LANG (anything other than ja or en counts as unset) -> LC_ALL -> LC_MESSAGES -> LANG (the first non-empty one only; if it names no language, do not fall through) -> [language] repository in the config (read with sed from the single line in the form init writes. The default is en, so without reading it, only the notice for when launching fails and the guard deny would be English in a ja clone.) -> default en.
 en() { case $AGENTS_HARNESS_LANG in [Ee][Nn]|[Ee][Nn][_.@-]*) return 0;; [Jj][Aa]|[Jj][Aa][_.@-]*) return 1;; esac; for v in "$LC_ALL" "$LC_MESSAGES" "$LANG"; do [ -n "$v" ] && { case $v in [Ee][Nn]|[Ee][Nn][_.@-]*) return 0;; [Jj][Aa]|[Jj][Aa][_.@-]*) return 1;; esac; break; }; done; [ "$(sed -n '/^\[language\]/,/^\[/{s/^[[:space:]]*repository[[:space:]]*=[[:space:]]*"\([a-z]*\)"[[:space:]]*\(#.*\)\{0,1\}$/\1/p;}' "$root/.config/agent-harness.toml" 2>/dev/null | head -n 1)" != ja ]; }
+# The install command as the notices name it: the guard passes it only when nothing is added to it.
+how() { if en; then echo "$fix (run it on its own: the guard stops it with cd, &&, ;, a pipe, a redirection or an environment variable added)"; else echo "${fix}（このコマンドは単独で実行する。前後に cd・&&・;・パイプ・リダイレクト・環境変数の前置きを付けると guard が止める）"; fi; }
 mise=$(command -v mise) || for m in "$HOME/.local/bin/mise" /usr/local/bin/mise /usr/bin/mise; do [ -x "$m" ] && mise=$m && break; done
 if grep -q '^name = "agents-harness"' "$root/crates/agents-harness/Cargo.toml" 2>/dev/null; then
   bin=$root/target/debug/harness fix="$root/src/agents_harness/bin/bootstrap install" forms="src/agents_harness/bin/bootstrap install|./src/agents_harness/bin/bootstrap install|$root/src/agents_harness/bin/bootstrap install|mise exec -- cargo build|cargo build" # install builds first and then points core.hooksPath
   if { [ "$1" != hook ] || [ "$2" = session-start-tools ]; } && { [ ! -x "$bin" ] || [ -n "$(find "$root/crates" "$root/src/agents_harness" "$root/Cargo.toml" "$root/Cargo.lock" -name __pycache__ -prune -o -type f -newer "$bin" -print -quit 2>/dev/null)" ]; }; then
-    { [ -n "$mise" ] && (unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE; cd "$root" && "$mise" exec -- cargo build --quiet >&2); } || { if en; then echo "cannot build harness (mise is missing, or cargo build failed). To fix: $fix"; else echo "harness を build できない（mise が無いか、cargo build が失敗した）。直し方: $fix"; fi >&2; [ "$1" = hook ] || exit 1; }
+    { [ -n "$mise" ] && (unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE; cd "$root" && "$mise" exec -- cargo build --quiet >&2); } || { if en; then echo "cannot build harness (mise is missing, or cargo build failed). To fix: $(how)"; else echo "harness を build できない（mise が無いか、cargo build が失敗した）。直し方: $(how)"; fi >&2; [ "$1" = hook ] || exit 1; }
   fi
 else
   new=${MISE_INSTALL_PATH:-$HOME/.local/bin/mise}
@@ -21,18 +23,19 @@ else
   fix="$root/.agents/harness/bin/bootstrap install"; forms=".agents/harness/bin/bootstrap install|./.agents/harness/bin/bootstrap install|$fix"
   pin=$(sed -n '/^"github:Vaduz\/agents-harness" *=/{s/^[^=]*= *"\([^"\\ ]\{1,\}\)" *$/@\1/p;q;}' "$root/.config/mise/conf.d/agents-harness.toml" 2>/dev/null) # The version of the single pin line in conf.d (the form init and sync write). A where without a version resolves all tools of the clone and leaves it. If unreadable, no version
   nc=; m() { [ -n "$mise" ] && (cd "$root" && { [ -z "$nc" ] || export MISE_NO_CONFIG=1; "$mise" "$@"; }); } # Runs mise in the clone (nc set: without reading the clone's mise settings, in the subshell only). Last resort of the dir line: mise fails on a conf.d with a conflict mark even with a version named, so the pinned version is looked up and installed without the settings.
-  where() { m where "github:Vaduz/agents-harness$pin" 2>/dev/null; }; inst() { m install "github:Vaduz/agents-harness$pin" >&2; }
+  where() { m where "github:Vaduz/agents-harness$pin" 2>/dev/null; }; g=; [ "$1 $2" != "hook guard" ] || g=1; inst() { [ -z "$g" ] && m install "$@" "github:Vaduz/agents-harness$pin" >&2; } # The guard never installs: its timeout is short, and a hook that is cut off lets the call through
   dir=$(where) || { inst && dir=$(where); } || { [ -n "$pin" ] && nc=1 && { dir=$(where) || { inst && dir=$(where); }; }; }; bin=$dir/harness
+  [ "$1" != install ] || [ -z "$dir" ] || [ -x "$bin" ] || { inst --force && dir=$(where) && bin=$dir/harness; } # mise counts a directory without the executable as installed
 fi
 case "$1 $2" in "hook message-"*) [ -x "$bin" ] && { "$bin" hook -h 2>/dev/null | grep -qx "  $2" || exit 0; };; esac # A hook that wakes the agent by its exit code 2 is not passed to an executable that does not list it (it would answer 2 to an unknown hook name and wake the agent at every turn).
 [ -x "$bin" ] && { export AGENTS_HARNESS_PINNED=1; exec "$bin" "$@"; } # The executable the bootstrap resolved is the one this clone calls for, so it does not hand the command over to a bootstrap again (it reads the variable and removes it from its own environment).
-if en; then why="cannot start harness (mise is missing, or the pinned version cannot be installed). Install command: $fix"; else why="harness を起動できない（mise が無いか、固定したバージョンを入れられない）。導入のコマンド: $fix"; fi
+if en; then why="cannot start harness (mise is missing, or the pinned version is not installed). Install command: $(how)" again=" Then repeat this call."; else why="harness を起動できない（mise が無いか、固定したバージョンが入っていない）。導入のコマンド: $(how)" again="実行した後、この呼び出しをやり直す。"; fi
 if [ "$1 $2" = "hook guard" ]; then
   input=$(sed 's/"command" *: *"/"command":"/g')
   printf '%s' "$input" | grep -qF '"command":"AGENT_GUARD_OK=1 ' && exit 0
   IFS='|'
   for form in $forms; do printf '%s' "$input" | grep -qF "\"command\":\"$form\"" && exit 0; done
-  printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"%s"}}\n' "$why"
+  printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"%s%s"}}\n' "$why" "$again"
   exit 0
 fi
 echo "$why" >&2

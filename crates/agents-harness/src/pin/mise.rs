@@ -129,7 +129,19 @@ pub fn where_place(root: &Path, version: &str) -> Result<PathBuf, String> {
 /// Installs the pinned version (the given version if `version` is passed) with mise. Returns Ok(()) or Err(reason it is not installed). If no version is passed,
 /// the conf.d version is specified explicitly when installing (`spec_in`. It looks at the same version as `where_place`).
 pub fn install(root: &Path, version: &str) -> Result<(), String> {
-    let Some(done) = run_mise(root, &["install", &spec_in(root, version)], INSTALL_TIMEOUT) else {
+    install_with(root, version, &[])
+}
+
+/// `install` with `flags` put before the tool.
+fn install_with(root: &Path, version: &str, flags: &[&str]) -> Result<(), String> {
+    let spec = spec_in(root, version);
+    let args: Vec<&str> = ["install"]
+        .iter()
+        .chain(flags)
+        .copied()
+        .chain([spec.as_str()])
+        .collect();
+    let Some(done) = run_mise(root, &args, INSTALL_TIMEOUT) else {
         return Err(msg!(
             "pin.mise_unavailable",
             "mise が無いか起動できない（{help}）",
@@ -144,11 +156,15 @@ pub fn install(root: &Path, version: &str) -> Result<(), String> {
 /// It first checks whether it is installed (`mise where` returns a location and the harness directly under it can be started), and if installed does not
 /// call mise install (→ docs/decisions/sync.md#mise-に置き場が在るときは-mise-install-を呼ばない). With the github backend, for a pin with a v, even if an installed location (named without the v)
 /// exists, mise install goes to fetch, and on a machine without a network it exits with 1 (measured with mise 2026.8.10).
+///
+/// A location without an executable harness is installed again with `--force`, as the bootstrap does for `install`: mise counts it as installed, so a
+/// plain install exits with 0 and changes nothing (measured with mise 2026.10.17).
 pub fn ensure_installed(root: &Path, version: &str) -> Result<(), String> {
-    if where_place(root, version).is_ok_and(|place| is_executable(&place_executable(&place))) {
-        return Ok(());
+    match where_place(root, version) {
+        Ok(place) if is_executable(&place_executable(&place)) => Ok(()),
+        Ok(_) => install_with(root, version, &["--force"]),
+        Err(_) => install(root, version),
     }
-    install(root, version)
 }
 
 /// The version of the latest Release (`mise latest` with an upper limit of `LATEST_TIMEOUT` seconds). Returns Ok(version) or Err(reason it is unknown).
