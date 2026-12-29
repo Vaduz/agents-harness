@@ -58,6 +58,8 @@ pub fn description() -> String {
 - 1 つのウィンドウに置く Worker のペインは 4 つまでで、超える分は次のウィンドウに置く。
 - 起動の行は `[launch]` の worker_flags（`--agent codex` は codex_worker_flags）から作る。
 - add と open は、ペインを開く前に、`[launch]` の worker_copy_files のファイルを Worker の clone にコピーする。
+- add と open は、起動の後にペインの画面を最大 45 秒読み、信頼の画面で止まったかを出力する。
+- add と open は、clone の固定したバージョンが v2.39.0 より古ければ、ペインを開かない。
 - add・remove・set・open は、Organizer のペインから実行する。設定のファイルに commit していない変更があれば実行しない。
 
 サブコマンド:
@@ -77,7 +79,7 @@ open の会話:
 - --new は新しい会話で開く。続けない方がよい会話があるときに使う。Codex の Worker は --new だけ。
 - --resume は、その clone の会話の記録（`~/.claude/projects/` の下の `<id>.jsonl`）のうち、最後に書かれたものを開く。
 - --resume <会話の id> は、指定した会話を開く。id は小文字の UUID で、その clone の記録が必要。
-- --check は、候補を新しい順に表示する。
+- --check は、候補を新しい順に表示し、担当の記録が持つ会話と一致するかも表示する。
 
 set の値:
 - --model と --effort を両方省くと、`[launch]` の worker_odd_* か worker_even_* のうち、番号に対応する値を使う。
