@@ -129,7 +129,7 @@ in a clone in real operation, in a form that writes nothing (`--check`, `--once`
 The decision tables pass on the arrangements and the record forms made for the tests, so whether things work in the
 arrangement of real operation cannot be known without running them.
 
-Just before the merge, the Organizer also confirms that the branch has the tip of the default branch. When the default branch moved ahead after the report, it asks with `reject` to merge it again.
+In the PR flow, just before the merge, the Organizer confirms that the branch has the tip of the default branch. When the default branch moved ahead after the report, it asks with `reject` to merge it again.
 
 A check passes even with 0 targets, so do not read "something that should fail passed" as "fixed" (→
 [Decision tables hold failing and passing examples in pairs](./checks.md#decision-tables-hold-failing-and-passing-examples-in-pairs)).
@@ -225,7 +225,7 @@ A request at a fixed time (`harness schedule`) is delivered by the watch to the 
   shell, state unknown), is in copy mode, or had a key pressed by a person a moment ago gets nothing typed, and the
   message is held. A held message is notified later by a Stop hook of the target: `harness hook message-wait` for
   Claude (wired as `asyncRewake`) and `harness hook message-stop` for Codex (wired as `async`).
-  - It reaches Claude at once while idle, within the running turn while busy, and after the dialog is closed while an AskUserQuestion dialog is open. A `send` to a Claude that has a waiting hook types nothing into the pane and only writes the message as pending.
+  - The notice of a held message reaches Claude at once while idle, within the running turn while busy, and after the dialog is closed while an AskUserQuestion dialog is open. A `send` to a Claude for which `message-wait` is waiting types nothing into the pane and only writes the message as pending.
   - In a non-interactive run (`claude -p`), a message that arrives during the run adds a turn and can change the text output.
   - For Codex, at the end of a turn `message-stop` delivers the session's own outbox and types the notice line for what is pending for it into its own pane.
   Rather than writing the body on the command line, hand it as a file written with Write through `--body-file`, or on

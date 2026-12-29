@@ -273,7 +273,7 @@ The installed version is read in the same way as for the CLI versions on the scr
 
 Write `sessions_auto_restart = false` in `[watch]` of `.config/agent-harness.toml`. With `tools = false`, versions are not read, so nothing is restarted either. `harness watch --once` does not restart. A `harness watch` that is already running keeps its behavior until you start it again.
 
-Apart from this feature, the Organizer runs `harness restart --worker <number> --closed` for a Worker whose assignment has ended. With the default setting (`worker_on_close = "auto"`), it starts the pane again when the CLI is old, and sends `/clear` when it is not. A Codex pane is started again (→ [src/agents_harness/locales/en/docs/multi-agent.md / Organizer and Worker](../../src/agents_harness/locales/en/docs/multi-agent.md#organizer-and-worker)).
+Apart from this feature, the Organizer runs `harness restart --worker <number> --closed` for a Worker whose assignment has ended. With the default setting (`worker_on_close = "auto"`), it starts the pane again when the CLI is old, and sends `/clear` when it is not. A Codex pane is started again (→ [src/agents_harness/locales/en/docs/sessions.md / A Worker after its assignment ends](../../src/agents_harness/locales/en/docs/sessions.md#a-worker-after-its-assignment-ends)).
 
 # Clone groups
 

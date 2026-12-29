@@ -295,7 +295,7 @@ session・window・pane のどこでも展開され、打った場所に依存�
     `harness restart --status` で、同じ判定をいつでも出す（名乗れれば 0、名乗れなければ理由を出して 1）。コンパクションで
     知らせが会話から落ちた後や、SessionStart の知らせが無い Codex のセッションでは、`--status` が唯一の経路。
     [確認なしで実行できるサブコマンド](#確認なしで実行できるサブコマンド)の許可の規則（`restart:*`）で確認なしに通る。
-- notify_when_idle の予約は古いプロセスに付き、新しいプロセスの起動を知らせないので、再起動した Worker は、ListAgents の起動時刻を自分で見に行って確認する。`harness watch` が遅れたセッションを再起動した場合（`[watch] sessions_auto_restart`）も同じ。
+- notify_when_idle の予約は古いプロセスに付き、新しいプロセスの起動を知らせないので、再起動した Worker は、自分で再起動した場合も `harness watch` が再起動した場合（`[watch] sessions_auto_restart`）も、ListAgents の起動時刻を自分で見に行って確認する。
 
 # Organizer による Worker の再起動
 

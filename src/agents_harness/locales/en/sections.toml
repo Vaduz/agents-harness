@@ -437,8 +437,8 @@ en_hash = "c47b1f64c302"
 file = "src/agents_harness/docs/multi-agent.md"
 ja = "レビューと受け入れ"
 en = "review-and-acceptance"
-ja_hash = "3b800a113504"
-en_hash = "50e2720d56d6"
+ja_hash = "f9e2d2c14448"
+en_hash = "d0ee932c37ee"
 
 [[section]]
 file = "src/agents_harness/docs/multi-agent.md"
@@ -486,8 +486,8 @@ en_hash = "9978a7fb3496"
 file = "src/agents_harness/docs/multi-agent.md"
 ja = "codex-とのメッセージ"
 en = "messages-with-codex"
-ja_hash = "23b813ce9479"
-en_hash = "d79d0a1fc6fc"
+ja_hash = "b0caad648f68"
+en_hash = "7152be5b16b4"
 
 [[section]]
 file = "src/agents_harness/docs/multi-agent.md"
@@ -1879,8 +1879,8 @@ en_hash = "e687c351c797"
 file = "src/agents_harness/docs/sessions.md"
 ja = "再起動したことの確認"
 en = "confirming-a-restart"
-ja_hash = "e0d1199fe930"
-en_hash = "f4ef99cf8165"
+ja_hash = "180f3e484534"
+en_hash = "913d10c6a86b"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"
