@@ -122,8 +122,8 @@ bootstrap は、固定したバージョンの `harness` を起動する POSIX �
    bootstrap へもう一度引き継がない。
 9. 実行できなければ、次の[起動できないとき](#起動できないとき)の扱いをする。
 
-`<ディレクトリ>/harness` は直接起動し、`mise exec` は使わない。`mise exec` は mise の設定にあるツール全体を解決するので、guard の
-呼び出しごとの時間が長くなる（mise 2026.8.10 で確認）。
+`<ディレクトリ>/harness` は直接起動し、`mise exec` は使わない。`mise exec` は呼び出しごとの時間が長く、固定したバージョンが
+無ければインストールに進むためである（mise 2026.10.17 で確認）。
 
 ## 起動できないとき
 
@@ -135,7 +135,7 @@ bootstrap は、固定したバージョンの `harness` を起動する POSIX �
 - 固定の行からバージョンを読めず、mise も clone の設定からバージョンを決められない。
 - インストール先のディレクトリはあるが、その中の `harness` が無いか、実行できない。このとき bootstrap は `mise install` を実行
   しないので、`bootstrap install` でも直らない。ターミナルで `mise uninstall github:Vaduz/agents-harness@<バージョン>` を実行して
-  ディレクトリを消してから、`install` を実行する。
+  ディレクトリを消してから、`install` を実行する（消せることは mise 2026.10.17 で確認）。
 
 `mise install` が失敗した理由は mise が標準エラー出力に出す。その後の扱いは呼び出しごとに違う。
 
@@ -147,8 +147,10 @@ bootstrap は、固定したバージョンの `harness` を起動する POSIX �
   - `AGENT_GUARD_OK=1 ` で始まる Bash のコマンド。人に確認して許可が出たときだけ使う（→
     [hook は止める側と止めない側に分ける / 唯一の抜け道](../src/agents_harness/docs/hooks.md#唯一の抜け道)）。
 - ほかの hook — 理由と導入のコマンドを 1 行、標準エラー出力に出して、終了コード 0 で終わる。
-- それ以外（ターミナルのコマンド・git の hook・npm の scripts・CI のステップ） — 同じ 1 行を出して、終了コード 1 で終わる。git の
-  hook では commit と push が止まる。
+- それ以外（ターミナルのコマンド・git の hook・npm の scripts・CI のステップ） — 同じ 1 行を出して、終了コード 1 で終わる。
+  - git の pre-commit は commit を止める。
+  - commit-msg と pre-push は、公開しない名前の一覧があるマシンでだけ bootstrap を起動する。一覧の無いマシンでは、push は
+    止まらない。
 
 guard を止める側にする理由は、固定したバージョンを消すか壊すだけで、止める規則がすべて適用されなくなることを防ぐためである（→
 [設定を埋める / 設定は 1 ファイル](../src/agents_harness/docs/configuration.md#設定は-1-ファイル)・
@@ -163,7 +165,7 @@ guard を止める側にする理由は、固定したバージョンを消す�
 
 bootstrap が mise をインストールするのは、次の 3 つがそろうときだけである。
 
-- mise が、PATH にも上の 3 つのパスにも無い。
+- mise が、PATH にも[起動の順](#起動の順)の 3 つのパスにも無い。
 - 呼び出しが CLI か `hook session-start-tools`（timeout 600 秒）である。
 - `curl` がある。
 
@@ -184,13 +186,14 @@ guard とほかの短い hook は mise をインストールしない。guard �
 bootstrap は、`mise where` と `mise install` の両方に `conf.d` のバージョンを付ける（→
 [docs/decisions/sync.md / bootstrap は conf.d の固定のバージョンを mise where に渡す](./decisions/sync.md#bootstrap-は-confd-の固定のバージョンを-mise-where-に渡す)）。
 バージョンの無い `mise where` は、mise の設定にあるツール全体のバージョンを解決する。インストールしていないツールがあるとネット
-ワークに出ることがあり、guard の timeout の 10 秒を超える（mise 2026.8.10〜2026.10.0 で確認）。
+ワークに出ることがあり、guard の timeout の 10 秒を超えることがある（mise 2026.8.10〜2026.10.0 で確認）。
 
 - bootstrap が読むのは、`init` と `sync` が書く 1 行の形だけである。
-- ほかの形（固定の行が無い場合を含む）では、バージョンを付けずに mise に決めさせる。インストール済みのバージョンがあればそれを
-  起動し、無ければ最新をインストールしようとする（mise 2026.10.17 で確認）。
-- `{ version = … }` の表の形は、mise がその clone の設定を trust していなければ、mise が読めずに失敗する（mise 2026.10.17 で
-  確認）。
+- ほかの形（表や配列）と、固定の行が無い場合は、バージョンを付けずに `mise where` と `mise install` を呼ぶ。
+- 固定の行が無い clone では、インストール済みのバージョンがあればそれを起動し、無ければ最新をインストールしようとする
+  （mise 2026.10.17 で確認）。
+- `{ version = … }` の表の形は、mise がその clone の設定を trust していなければ、バージョンの無い `mise where` が失敗する
+  （mise 2026.10.17 で、ネットワークの無い状態で確認）。
 - `harness` の `mise where` と `mise install`（`pin::mise`）も、バージョンを渡されなければ `conf.d` のバージョンを付ける。こちらは
   表と配列の形も読む。
 
@@ -217,7 +220,7 @@ bootstrap は、`mise where` と `mise install` の両方に `conf.d` のバー�
   送らない（→
   [docs/decisions/sync.md / mise の versions host への問い合わせを止め、private の名前を送らない](./decisions/sync.md#mise-の-versions-host-への問い合わせを止めprivate-の名前を送らない)）。
   - 配布する `.config/mise/conf.d/` のファイルと固定ファイルには `[settings]` を書かない。書くと mise がそのファイルの trust を
-    求め、trust していない clone で起動できなくなる（mise 2026.9.17 で確認）。
+    求め、trust していない clone で起動できなくなる（mise 2026.8.10 と 2026.9.17 で確認）。
   - ユーザが手動で実行する mise には、[docs/install.md / ハーネスの CLI を入れる](./install.md#ハーネスの-cli-を入れる)の
     グローバルの設定が適用される。
 - `MISE_OFFLINE` は bootstrap が設定しない。設定しなくても、ネットワークの無いマシンの `mise install` は待たずに失敗する（mise 2026.10.17 で確認）。
@@ -303,8 +306,9 @@ shims があるとは限らないためである。hook が実行するコマン
   - 内容が変わると `sync` の一覧に出るので、派生リポジトリは自分の package.json を合わせる（→
     [docs/decisions/delivery.md / Node の断片は届けるファイルとして .agents/harness/ に置く](./decisions/delivery.md#node-の断片は届けるファイルとして-agentsharness-に置く)）。
   - その devDependencies の typescript は、ハーネスのチェッカー（exports・cycles・mocks・size）も `NODE_PATH` で派生リポジトリの
-    node_modules から読み込む（対応するバージョンは
-    [docs/architecture.md / TypeScript のチェッカー](./architecture.md#typescript-のチェッカー)）。
+    node_modules から読み込む。チェッカーは typescript の 5 系と
+    6 系で動く（→
+    [docs/decisions/languages.md / typescript を要る検査器は bun を起動する前にバージョンを見る](./decisions/languages.md#typescript-を要る検査器は-bun-を起動する前にバージョンを見る)）。
 
 ## sync が書くときと消すとき
 
@@ -567,10 +571,11 @@ git の pre-commit は `check hook` を実行する。`.agents/harness/harness-p
 
 1. `init` は、`--version`、対象の clone の `conf.d`、最新の Release の順にバージョンを決める。最新が分からないか、起動している
    バージョンより古ければ、起動しているバージョンにする。
-2. 固定するバージョンがインストールされていなければインストールしてから、`conf.d` に書く。
-3. 最新の Release を固定する場合で、起動しているバージョンより新しければ、そのバージョンの `init` に引き継ぐ。固定するバージョンが
-   起動しているバージョンと違えば、そのバージョンの `sync` で配布し直す（→
+2. 最新の Release を固定する場合で、起動しているバージョンより新しければ、何も出力せず書かないうちに、そのバージョンをインストール
+   して、そのバージョンの `init` に引き継ぐ。インストールか引き継ぎができなければ、起動しているバージョンを固定し、理由を出す（→
    [docs/decisions/sync.md / バージョンを省いた init は最新の Release を固定し、その版の seed を当てる](./decisions/sync.md#バージョンを省いた-init-は最新の-release-を固定しその版の-seed-を当てる)）。
+3. 引き継がないときは、固定するバージョンがインストールされていなければインストールしてから、`conf.d` を書き、ファイルを配布する。
+   固定するバージョンが起動しているバージョンと違えば、そのバージョンの `sync` で配布し直す。
 
 doctor の T13 は、固定と最新の Release の差を含めて固定を確認する（→
 [docs/doctor.md / T グループ（ハーネス自身の整合）](./doctor.md#t-グループハーネス自身の整合)）。
@@ -620,7 +625,8 @@ doctor の T13 は、固定と最新の Release の差を含めて固定を確�
    固定ファイルの `delivered`、マージする設定ファイル、固定ファイル、`conf.d` である。ほかのファイルの変更は見ず、commit にも
    入れない。
 9. 起動している実行ファイルで `sync --to <最新>` を別のプロセスとして実行する。失敗するか上限に達したら、最後の出力を添えて
-   知らせる。
+   知らせて終わる。このとき、`sync` が書いた変更は戻さず、ワーキングツリーに残る。戻すのは、後の `git add` か commit が失敗した
+   ときだけである。
 10. 変わったパスだけを `git add` し、パスを指定して commit する。push はしない。commit のメッセージの言語は、`[language] github`
     を書いていればその言語、無ければ `[language] repository` である。
 
