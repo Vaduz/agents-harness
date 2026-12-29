@@ -55,7 +55,7 @@ if needed. `harness terms` reads only the entries under "Terms", not the words o
   - A place where files are put is a ディレクトリ, and where data is kept is a 保存先.
 - `道具` → ツール
 - `落ちる`, `落とす` → 失敗する, エラーにする
-  - A test or a command that does not succeed 「失敗する」. A check that finds a problem and refuses 「エラーにする」: `docs のチェックが落とす` → `docs のチェックがエラーにする`.
+  - A test or a command that does not succeed 「失敗する」. A check that reports a problem it found as a failure 「エラーにする」, and not letting an operation or a commit through is 「止める」: `docs のチェックが落とす` → `docs のチェックがエラーにする`.
   - A process that ends unintentionally 「異常終了する」.
 - `引く` → 取得する, 参照する, 検索する
   - To read a value is 取得する, to read a document is 参照する, and to look for words is 検索する.
@@ -130,7 +130,7 @@ they are in inline code, and only the explanations are translated.
   - Also checked in derived repositories: `無し`
   - Note: The name of the command `harness tasks` and the names in the record's Schema and keys are not changed. 「タスク」 used for a unit of work or a conversation (not the Issue that a Worker's clone holds) is outside this term.
 - `発言の保管`
-  - Meaning: What a hook copies of a session's words (the text of a person and of the agent, and the commands the agent typed) and keeps outside the clone. `harness recall` searches it. One item of it is a 「保管した件」.
+  - Meaning: What a hook copies of a session's words (the text of a person and of the agent, and the commands the agent ran) and keeps outside the clone. `harness recall` searches it. One item of it is a 「保管した件」.
   - Not used: `発言のログ`・`会話の履歴`
   - Also checked in derived repositories: `無し`
   - Note: What the host keeps of the same (Claude's `~/.claude/projects`, Codex's `~/.codex/sessions`) is called the 「会話の記録」, to tell it from this term. The name of the command `harness recall` and of the settings section `[recall]` are not changed.

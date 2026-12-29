@@ -1585,15 +1585,15 @@ en_hash = "5b1651ad2110"
 file = "src/agents_harness/docs/terms.md"
 ja = "文体"
 en = "writing-style"
-ja_hash = "7ca2ce2f353f"
-en_hash = "b342f58c1649"
+ja_hash = "68f4bb8667ae"
+en_hash = "38abd9c98124"
 
 [[section]]
 file = "src/agents_harness/docs/terms.md"
 ja = "用語"
 en = "terms"
-ja_hash = "d3a3f73e5828"
-en_hash = "76d22842e318"
+ja_hash = "6b025271ac19"
+en_hash = "7bd0d907f196"
 
 [[section]]
 file = "src/agents_harness/template/README.md.seed"
