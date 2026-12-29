@@ -72,11 +72,11 @@ package に入るもの（コマンドとフック・bootstrap・配布する文
 - `src/agents_harness/locales/` — 訳。実行ファイルが同梱する。
   - 出力の文の訳と `--help` の説明の訳。英語は `src/agents_harness/locales/en/messages.toml` と `src/agents_harness/locales/en/help.toml`。この 2 つは
     派生リポジトリへ配布しない（→
-    [設定を埋める / 表示の言語は環境と設定で決める](../src/agents_harness/docs/configuration.md#表示の言語は環境と設定で決める)）。
+    [設定 / 表示の言語](../src/agents_harness/docs/configuration.md#表示の言語)）。
   - 配布するファイルの訳（文書・役割プロンプト・skill・Node の設定の一部・CI の workflow・tmux の配置・ツールの宣言・git のフック）は、
     原文と同じ相対パスで置く。節の対応表は `src/agents_harness/locales/en/sections.toml`。
   - 設定の言語の訳がある clone には、原文の代わりに訳を、原文の配布先に置く（→
-    [文書の書き方 / 訳は原文の節と対で持つ](../src/agents_harness/docs/documentation.md#訳は原文の節と対で持つ)）。
+    [docs/development.md / 訳の対応表の決まり](./development.md#訳の対応表の決まり)）。
 - `src/agents_harness/harness-features.toml` — 機能のレジストリ。点検がここから機能のファイルを取得する。
   - `files` — 機能を構成する、このリポジトリのソースのパス（`src/`・`docs/`・`tests/` など）。
   - `template_files` — 機能が使う、テンプレートが置くファイル。
@@ -93,7 +93,7 @@ package に入るもの（コマンドとフック・bootstrap・配布する文
   - このリポジトリの mise は、`.config/mise/conf.d/harness-tools.toml`（このファイルへの symlink）から読む。
   - コメントが英語の `src/agents_harness/locales/en/harness-tools.toml` は、英語の派生リポジトリへ配布する。ツールのバージョンを変えるときは、
     両方を直す。
-  - このリポジトリに mise が無いマシンでは、点検の C31 は実体と動作を確認しない欄にする（mise はあれば使う側）。
+  - このリポジトリに mise が無いマシンでは、点検の C31 は実体と動作を確認しない観点にする（mise はあれば使う側）。
 - `src/agents_harness/package.fragment.json`・`src/agents_harness/tmuxp.yaml` — 派生リポジトリへ配布する Node の設定の一部と、tmux の配置。
   - このリポジトリは自分の配置（`.config/tmuxp.yaml`）を持たない。package の配置と役割プロンプトを読む。
 - 直接実行するファイルの shebang と実行権限の決まりは [crate の module の配置](#crate-の-module-の配置) にある。
@@ -152,6 +152,23 @@ package に入るもの（コマンドとフック・bootstrap・配布する文
 `config` は設定ファイルをプロセスごとに 1 回だけ読む。複数のスレッドから同時に呼んでも、どのスレッドも読み終えた設定を受け取る
 （`crates/agents-harness/src/config/load.rs`）。
 
+- 設定の値は、読み手（`crates/agents-harness/src/config/coerce.rs`）で既定値の型へ戻す（配列は並び（`List`）か集合（`Set`）、表は表（`Table`）、
+  数は整数か小数）。TOML の配列には並びと集合の区別が無いので、戻すのは 1 か所にする。
+- ふるまいのオン / オフは、判定の文面と規則のコードを変えず、分岐だけを呼び出し側に置く。規則そのものの差分が無いままになる。
+- 表の配列の行のキーも点検の T02 が確認する。T02 のスキャンは配列の中を読まないので、行のキーは `config` の `ROW_KEYS` に別に持つ。これが行のキーの
+  定義で、`watch` の読み手も同じ一覧で行を読むので、点検と読み手が食い違わない。綴りの誤りは `watch.servers[2].restart_pathes` の形
+  （番号は 1 から）で報告する。
+- 表示の言語のうち、bootstrap の sh の知らせは `[language] repository` を、init が書く形の 1 行（`[language]` の節の `repository = "ja"` か
+  `"en"`）だけを sed で読み、読めない形なら既定の en にする。読まないと、ja の clone で起動できないときの知らせと guard の deny の文面だけが
+  英語になる。TypeScript のチェッカーは `repository` を読まない。実行ファイルのサブコマンドから起動するときは、決めた言語を
+  `AGENTS_HARNESS_LANG` で渡すので、直接起動したときだけ環境と既定値で決まる。
+- `harness message` と `harness tasks` のサブコマンドは、出力の前に表示の言語を英語に固定する（環境と設定の表示の言語は変えない）。
+
+- 記法のチェックの規則の名前の定義は `crates/agents-harness/src/doc/check_markup.rs` の `RULES`、判定の本体は同じ名前のディレクトリ
+  `crates/agents-harness/src/doc/check_markup/`。
+- 文書のチェックの 4 つ（`docs`・`markup`・`terms`・`claims`）は、設定の読み方と対象の文書の集合を `crates/agents-harness/src/doc/common.rs` で共有し、
+  判定は共有しない。判定を共有すると、1 つの直しで 4 つの結果が変わる。
+
 # module の依存の向き
 
 - 点検（doctor）は、ほかの意味空間の結果を読む側になる。読まれる側を共通の関数へ移さず、点検の側を例外として扱う（→
@@ -190,6 +207,10 @@ exports・cycles・mocks・deps は、それぞれ同じ名前のサブコマン
 
 size は Rust のサブコマンドで、TypeScript のファイルがあるときに `src/agents_harness/code/check-size.ts` を子プロセスとして実行する。bun か typescript が
 無ければ、測っていないことを 1 行出し、エラーにしない。
+
+同梱の TypeScript のチェッカーは、どれも設定ファイルを読まない。固有の値（スキャンする範囲・フレームワークのディレクトリ）は
+コマンドライン引数で受ける（引数は `harness exports --help` などで表示する）。設定の読み手を言語ごとに増やすと、設定の定義が 2 つに
+なる。文書のチェックのサブコマンドは設定の `[docs]` を読む。
 
 # サブコマンドの規則
 
@@ -251,6 +272,17 @@ src/agents_harness/bin/bootstrap translations
   `crates/agents-harness/src/config/repo_root.rs` の `declares_harness`）。点検もこの判定で、ハーネスのリポジトリと派生リポジトリを区別する。
   package のディレクトリからは判定しない（→
   [docs/decisions/devtools.md / 開発用の下位コマンドは、ハーネスのリポジトリでだけ回す](./decisions/devtools.md#開発用の下位コマンドはハーネスのリポジトリでだけ回す)）。
+
+## doctor の項目の規則
+
+- チェックするのは doctor で、ユーザに確認する作業や実行する作業を渡さない。`implemented` の項目の `remediation` は空で、注を持ってよい項目は
+  T03 の `NOTE_ITEMS` に書く。それ以外の `implemented` の項目が持てば、T03 が fail にする。実行しないと得られない状態は、init と sync が
+  当てるフックの設定が記録を残して doctor が読む（C01 の InstructionsLoaded の記録）か、doctor が仮のリポジトリで実行して観測する（C30・C32）。
+- どの観点でも次の行動を出す（`fail` は直し方、`missing` は次にすること、確認しない観点は理由）。doctor の T03 が全項目を確認し、
+  欠けていれば fail にする。
+- 親と重要度の定義は `crates/agents-harness/src/agents/doctor/tree.rs` の `TREE`、段階の意味はその説明、親子を決めた理由は
+  `docs/decisions/doctor.md` にある。T03 と T12 はほかの全項目の結果を読むので、ツリーでそれらより後ろの行は、全項目が終わるまで出力できない
+  （`--json` の並びは変えない）。
 
 ## guard の判定のコード
 

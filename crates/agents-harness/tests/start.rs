@@ -1,6 +1,6 @@
 //! The decision table of the launcher (`start`) and checks of how it launches.
 //! Failing and passing examples are kept in pairs
-//! (→ src/agents_harness/docs/checks.md#判定表は落ちる例と落ちない例を対で持つ).
+//! (→ src/agents_harness/docs/checks.md#テーブルテストは失敗する例と通る例を持つ).
 //!
 //! How the layout is read, the numbers of Workers, clones to which the role prompt has not been delivered, and the
 //! pairs of keys of Codex flags are covered by the crate's unit tests. Here, with a temporary clone (the Organizer's

@@ -16,7 +16,7 @@ to the table (`COVERAGES` in crates/agents-harness/src/languages/coverage.rs of 
 - The only condition that stops is the share of changed lines. Of the lines the commit adds (the added lines of `git diff --cached`), the
   instrumented ones are counted, and the commit is stopped if the share the tests ran is below `[coverage] min_changed` (80 by default). The lines
   that were not run are listed as file:line, and the place to fix is decided as "add a test that runs that line", which fits
-  [The approach to checks / Whether to block](./checks.md#whether-to-block). If the countable changed lines are fewer than `[coverage] min_lines`
+  [doctor and checks / When a check blocks a commit](./checks.md#when-a-check-blocks-a-commit). If the countable changed lines are fewer than `[coverage] min_lines`
   (10 by default), the share is not judged (in a small commit, one line that is not run moves the share a lot). The share of the whole is only
   printed as one line for reference, and is used neither for the decision nor for storing.
 - How the changed lines are read. It reads `git diff --cached`, so this step is started in the environment of the git hook. The checks of a
@@ -67,7 +67,7 @@ and the LLVM tools are the llvm-tools component of rustup, which is added to the
   component stays in the toolchain.
 - A missing tool is not a failure (→ [Language guard and tools / Machines without the tools](./languages.md#machines-without-the-tools)). It prints in one line that
   nothing was measured and the command that installs the tool, and lets the commit pass. It never prints "passed". The line begins with `— `, and the runner of
-  the checks before a commit prints that line even for a stage that passed (→ [The checks before a commit do not know languages](./checks.md#the-checks-before-a-commit-do-not-know-languages)),
+  the checks before a commit prints that line even for a stage that passed (→ [Output while running and on failure](./checks.md#output-while-running-and-on-failure)),
   so it appears in the output of the hook at the commit. The two lines for the normal cases, no changed line and too few changed lines to judge, begin with `· `, and the runner does not print them.
   A CI that has the tools makes a missing tool a failure too with `harness coverage --strict`.
 - The measurement is `cargo llvm-cov --workspace --no-fail-fast --lcov`, and it also serves as the run of the tests. The build directory for measuring

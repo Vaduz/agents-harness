@@ -63,7 +63,7 @@ If you use the tmux layout of `harness start` as the template provides it, `harn
 
 The list of flags is in [docs/en/commands.md / watch](./commands.md#watch) and [docs/en/commands.md / sessions](./commands.md#sessions).
 
-Write the settings in `[watch]` of `.config/agent-harness.toml`. The keys and their default values are written as comments in the template of the settings that `harness init` places (→ [src/agents_harness/locales/en/docs/configuration.md / The settings of the dashboard are written in the [watch] section](../../src/agents_harness/locales/en/docs/configuration.md#the-settings-of-the-dashboard-are-written-in-the-watch-section)).
+Write the settings in `[watch]` of `.config/agent-harness.toml`. The keys and their default values are written as comments in the template of the settings that `harness init` places (→ [src/agents_harness/locales/en/docs/configuration.md / The [watch] section](../../src/agents_harness/locales/en/docs/configuration.md#the-watch-section)).
 
 # What you see
 
@@ -282,7 +282,7 @@ For the clone where the watch started, the dashboard shows the difference from o
 - Pulling origin: off by default. `[watch] pull = true` turns it on.
 - Managing dev servers: on when you write `[[watch.servers]]` or pass `--start`. It depends neither on the value of `pull` nor on whether an agent is working in that clone. Showing the state, the operations `start`, `stop`, and `restart`, the access log panes, and starting the servers at startup work the same way.
 
-The keys you can write and their default values are written as comments in the template of the settings (→ [src/agents_harness/locales/en/docs/configuration.md / The settings of the dashboard are written in the [watch] section](../../src/agents_harness/locales/en/docs/configuration.md#the-settings-of-the-dashboard-are-written-in-the-watch-section)). A misspelling inside a row (such as `restart_pathes`) is reported by T02 of `harness doctor` in the form `watch.servers[2].restart_pathes`.
+The keys you can write and their default values are written as comments in the template of the settings (→ [src/agents_harness/locales/en/docs/configuration.md / The [watch] section](../../src/agents_harness/locales/en/docs/configuration.md#the-watch-section)). A misspelling inside a row (such as `restart_pathes`) is reported by T02 of `harness doctor` in the form `watch.servers[2].restart_pathes`.
 
 When a settings item is wrong, only that item is ignored, and the reason is shown in the event log. The dashboard keeps running.
 

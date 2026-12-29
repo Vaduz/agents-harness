@@ -1,5 +1,5 @@
 //! Renders a document reference in a form that can be opened in that clone (→
-//! src/agents_harness/docs/documentation.md#訳は原文の節と対で持つ, docs/decisions/i18n.md#文書の訳は対応表で原文の節と対にし古さを検査で止める).
+//! docs/development.md#訳の対応表の決まり, docs/decisions/i18n.md#文書の訳は対応表で原文の節と対にし古さを検査で止める).
 //!
 //! The text's `{ref:<path>#<Japanese slug>}` and the setup section of doctor (`ITEMS` and `refs.setup` of `--json`) go through here.
 //!

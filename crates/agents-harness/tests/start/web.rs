@@ -1,6 +1,6 @@
 //! The decision table of `harness start --web`: the window that runs ttyd (→ docs/decisions/restart.md#harness-start---web-は-ttyd-の-window-を足す).
 //! Failing and passing examples are kept in pairs
-//! (→ src/agents_harness/docs/checks.md#判定表は落ちる例と落ちない例を対で持つ).
+//! (→ src/agents_harness/docs/checks.md#テーブルテストは失敗する例と通る例を持つ).
 //!
 //! ttyd and mise are fakes (shell scripts that record how they were called; the fake ttyd listens on the port it is given, with `python3`). The tmux server is a throwaway one
 //! (its socket is under the scratch directory through `TMUX_TMPDIR`), so the user's tmux servers and ports are never touched. A table that needs the machine's tmux, python3 or tmuxp says so and passes when one is absent.

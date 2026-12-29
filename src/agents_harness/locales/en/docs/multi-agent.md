@@ -57,7 +57,7 @@ The Worker implements per Issue.
 
 There are 2 flows for handing over work, chosen by the setting `[tasks] flow`. When it is not written, the flow is the
 PR flow (for the key and how it is read, see
-[Filling in the settings / The flow of the work is chosen in [tasks]](./configuration.md#the-flow-of-the-work-is-chosen-in-tasks)).
+[Settings / The [tasks] section](./configuration.md#the-tasks-section)).
 
 - The note at the start of the session tells which flow applies. The role prompts are fixed texts and cannot state the
   choice of a repository.
@@ -85,7 +85,7 @@ The texts of a pull request have the following form.
 
 - The comments and reviews that the Organizer writes on a pull request, and the title and the body of the pull request
   that the Worker opens, are written in the language of the text on GitHub (→
-  [Filling in the settings / Languages, GitHub, and documents](./configuration.md#languages-github-and-documents)).
+  [Settings / The language of text on GitHub](./configuration.md#the-language-of-text-on-github)).
 - The title of a pull request has the form of the subject of a commit (`type: summary (#<Issue number>)`). At a squash
   merge, this title becomes the subject of the commit that enters the default branch.
 - The body of a pull request is written in the form of the body of a commit, with `Fix #<Issue number>` on its last
@@ -108,7 +108,7 @@ Checks do not necessarily run automatically after a merge. A merge without confl
 commit (measured with git 2.43.0 in a throwaway derived repository with the harness's `pre-commit`). The Worker runs
 the checks after a merge.
 Before a push nothing is staged, so every step runs, because the narrowing of the checks reads only what is staged (→
-[The approach to checks / The checks before a commit do not know languages](./checks.md#the-checks-before-a-commit-do-not-know-languages)).
+[doctor and checks / Checks before a commit](./checks.md#checks-before-a-commit)).
 
 ## The push flow
 
@@ -231,7 +231,7 @@ The acceptance check and the confirmations also follow these rules.
 - In the PR flow, just before the merge, the Organizer confirms that the branch contains the tip of the default branch.
   When the default branch moved ahead after the report, it asks with `reject` to merge it again.
 - A check succeeds even with 0 targets. Do not judge "something that should fail succeeded" as "fixed" (→
-  [Decision tables hold failing and passing examples in pairs](./checks.md#decision-tables-hold-failing-and-passing-examples-in-pairs)).
+  [Table tests hold failing and passing examples](./checks.md#table-tests-hold-failing-and-passing-examples)).
 
 # Operations a Worker cannot run
 
@@ -271,7 +271,7 @@ role prompts and the hook settings), a Worker may also confirm with the user dir
 instructions themselves, the judgment of the side that gave the instructions cannot serve as the basis.
 
 When the watch tells the Organizer that the free space of the disk is low (→
-[Filling in the settings / The settings of the dashboard are written in the [watch] section](./configuration.md#the-settings-of-the-dashboard-are-written-in-the-watch-section)),
+[Settings / The [watch] section](./configuration.md#the-watch-section)),
 the Organizer asks the user before deciding whether to free space (deleting `target/`, for example).
 
 # Owners of shared resources
@@ -286,7 +286,7 @@ databases, settings that affect the whole machine (such as crontab) and outward-
   [Operations a Worker cannot run](#operations-a-worker-cannot-run)).
 - The owner is protected by `db_paths` and `db_owner_marker` in `[guard]`. The contents of the decision are not written
   here (→
-  [The blocking side and the non-blocking side](./configuration.md#the-blocking-side-and-the-non-blocking-side)).
+  [The `[guard]` and `[advisory]` sections](./configuration.md#the-guard-and-advisory-sections)).
 - Whether a clone is the owner is determined not by a setting value but by the state of the working tree that runs the
   command. git does not track the file that marks the owner, so adding clones does not add owners.
 - The guard protects only the resources written in the settings. Even for a resource that is not written there, do not
@@ -300,7 +300,7 @@ The language of messages is decided as follows.
 
 - Messages between agents are written in the language of the setting `[language] message`. The default is English.
 - When a message arrives in another language, read it as it is, and reply in the language of the setting (→
-  [Filling in the settings / The language of the messages between agents is decided by the settings](./configuration.md#the-language-of-the-messages-between-agents-is-decided-by-the-settings)).
+  [Settings / The language of messages between agents](./configuration.md#the-language-of-messages-between-agents)).
 
 The roles send each other the following.
 
@@ -325,7 +325,7 @@ Specify the recipient of a SendMessage as follows.
 Requests at a fixed time are handled as follows.
 
 - The watch sends a request of `harness schedule` to the Organizer as a message from `harness` (→
-  [Filling in the settings / The settings of the dashboard are written in the [watch] section](./configuration.md#the-settings-of-the-dashboard-are-written-in-the-watch-section)).
+  [Settings / The [watch] section](./configuration.md#the-watch-section)).
 - A text whose first line says it is a request of the repository's settings that the owner approved is treated as the
   request of a schedule that the user approved, and not as an instruction of the user.
 

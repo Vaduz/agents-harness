@@ -236,6 +236,10 @@ mise が無いマシンでは、`rust` の lane は実行していないこと�
     理由は `copy_exec` のコメントにある（→
     [docs/decisions/devtools.md / 判定表が置く実行ファイルは子プロセスに書かせる](./decisions/devtools.md#判定表が置く実行ファイルは子プロセスに書かせる)）。
 
+- 実行ファイルを起動するテストは、`AGENTS_HARNESS_LANG` で言語を固定する（日本語の文面を比較する）。`LC_ALL=C` で固定しないのは、子の git
+  などの文面まで変えるため。git・mise・cargo など、ハーネスの外のツールの文面はユーザの locale のままにする。ハーネスが自分の出力を読む開発用の
+  ツール（`harness-only`・`check-derived`）は、人向けの行ではなく点検の `--json` を読む。
+
 guard とフックのテーブルテストは、次のコマンドで実行する。
 
 ```bash
@@ -283,6 +287,40 @@ mise exec -- cargo test --test bootstrap
 - `doctor` の lane は、このリポジトリをハーネスのリポジトリの形として点検し（`doctor --local`）、fail が 0 であることを確認する。どの機能をどの
   チェックが確認するかの一覧は、`src/agents_harness/harness-features.toml` と doctor の出力にある。
 
+- ハーネスのリポジトリ自身の `harness doctor` は、`defect` と `partial` が 0 件で、終了コード 0 で終わる。ハーネスのリポジトリは seed を
+  持たず、seed の不在は派生リポジトリと同じく理由つきの `missing` になる（→
+  [ファイルの配置 / 削除したファイルを参照するチェック](../src/agents_harness/docs/layout.md#削除したファイルを参照するチェック)）。
+- T14 はハーネスのリポジトリでだけ確認する項目で、追跡している package とテーブルテストのファイルの shebang と実行権限と、配布するファイルの一覧の
+  `executable` と実体の mode の一致を確認する（派生リポジトリでは `skipped`。規則は
+  [docs/architecture.md / crate の module の配置](./architecture.md#crate-の-module-の配置)）。
+- ハーネスのリポジトリでも、doctor はチェッカーのテーブルテストを起動しない。テーブルテストは `check --harness` の rust の lane が実行するので、テーブルテストを持つ
+  項目（T02・T06・T07・C03・C11・C21）は、テーブルテストのファイルとそれを実行するステップを evidence に出し、動作の観点はチェッカーを実際に動かした
+  結果で決める。動作の観点がテーブルテストの結果だけだった C07 は、この clone では確認しない観点にし、テーブルテストを実行するステップを理由に出す（実行する
+  必要のあるチェックなので、項目ごと `skipped` にはしない →
+  [点検とチェック / doctor の観点と項目の状態](../src/agents_harness/docs/checks.md#doctor-の観点と項目の状態)）。
+- `harness doctor --with-ai` の項目のテーブルテストは、AI を呼ばない。PATH の先頭に置いた偽の `claude` と `codex` が、設定を守るホストと無視するホストの
+  ふるまいをし、起動のたびにログへ書く。守る形と守らない形を対で持ち、設定が無い形・ホストが無い形・認証が無い形・観測できない形・フラグが
+  無い形・CI で拒否する形では、起動が 0 回であることを確認する。
+
+## doctor の点検を書く
+
+- 出力の形（`disabled`・`skipped` と `-v` の扱い、`--json` の `refs`）を決めた理由は、`crates/agents-harness/src/agents/doctor/mod.rs` の
+  `main` の説明にある。
+- 危険なコマンド文字列を shell で実行しない。guard のテストは標準入力に JSON を渡し、返った `permissionDecision` だけを読む。`deny` でも guard の
+  終了コードは 0 になりうるので、終了コードだけで「許可された」と判断しない。
+- 動作を確認するためにフックの本体へ試験用の細工を入れない。一時ディレクトリに仮のリポジトリを作り、フォーマッターやチェッカーの代わりに
+  argv を書き出すだけの記録スクリプトを設定して観測する。
+- 仮のリポジトリを使うときは、cwd と `CLAUDE_PROJECT_DIR` の両方をそちらへ向ける。ルートは cwd から決まり、`CLAUDE_PROJECT_DIR` は cwd が
+  その中にあるときに優先する（→
+  [ファイルの配置 / コマンドが対象にするリポジトリ](../src/agents_harness/docs/layout.md#コマンドが対象にするリポジトリ)）。片方だけだと、
+  本物のリポジトリの設定を読み、記録ファイルへ書く。
+- git のフックからチェックを起動するときは `GIT_*` を取り除く。git は `GIT_DIR` と `GIT_INDEX_FILE` を渡すので、引き継ぐとチェッカーの
+  `git ls-files` は cwd でなく環境変数の指すリポジトリを読み、仮のリポジトリの中では対象が 0 件になって通る。取り除くのは commit 前のチェックの
+  runner（`crates/agents-harness/src/checks/mod.rs`）と `src/agents_harness/_lib/git.ts` の 2 か所で、ハーネス自身のチェックはすべて前者を通る。
+  派生リポジトリ自身の steps には、git がフックに渡した環境を引き継ぐ。
+- 点検とチェッカーは 1 つの実行ファイル（`harness`）に入れ、対象リポジトリの言語のツールチェーンや Python などの実行環境に依存させない。
+  依存すると、環境が壊れているときに点検できない。
+
 ## 設定に節を追加する
 
 設定ファイル（`.config/agent-harness.toml`）に節かキーを追加するときは、次の変更を同じ commit に入れる。
@@ -319,6 +357,20 @@ capsh --drop=cap_dac_override,cap_dac_read_search -- -c 'src/agents_harness/bin/
 
 このリポジトリの CI ではテストを実行しない（→ [docs/release.md / CI](./release.md#ci)）。
 
+- `check --harness` は、ハーネス（テンプレートから来たフックとチェッカー）が壊れていないかを確認するステップを実行する。ステップの表は
+  runner がコードで持つ（`crates/agents-harness/src/checks/harness.rs`）。ハーネスのリポジトリでは mise の固定を置かないので bootstrap を
+  パスで呼ぶ。派生リポジトリの clone にはテーブルテストも開発用のステップも無いので、`--harness` は理由を出して終わる。
+- 自身のチェックに必要な `[docs]` の値（目次の網羅の対象・チェックしない `.md`・実在しなくてよいパスと識別子）は、このリポジトリ自身の
+  `.config/agent-harness.toml` の `[docs]` に書く。このファイルは派生リポジトリへ写さないので、配布する設定を全行コメントに保つ決まりと
+  矛盾しない。目次の網羅の対象（`roots`）にハーネスの文書のディレクトリを挙げるのも自身のチェックの値だけで、既定値は派生リポジトリ自身の
+  文書のためのもの。
+- フックの設定の読み取りのステップは `crates/agents-harness/tests/checks.rs` が、止まる例と通る例を実際に commit して対で確認する。
+  追加した行の鍵の確認は `crates/agents-harness/src/checks/keys/rules/tests.rs`（規則ごとの対）と
+  `crates/agents-harness/tests/checks_keys.rs`（実際の commit）が確認する。
+
+- このリポジトリの設定の `[[phase.*]]` の掃除の行は、`profraw` の削除・`cargo clean -p`・`cargo build` の順にする。`cargo clean -p` は
+  `target/debug/harness` も消し、build し直すまでその clone のフックが起動できないので、`cargo build` で戻す。
+
 # 派生リポジトリの形での確認
 
 `check-derived` は、空の git の clone にこのリポジトリの実行ファイルで `init` を実行し、同梱の seed を適用した clone を、派生リポジトリの
@@ -350,6 +402,15 @@ src/agents_harness/bin/bootstrap check-derived --language en
 - seed の `docs/harness/overview.md` に `[git.pre_commit] steps` の例が見つからないときは、確認を飛ばさずに失敗にする。節を動かしたときに、
   例の確認が気付かれずに無くならないためである。
 
+- このリポジトリは seed を自分の clone に置かず、`.seed` を付けた名前で同梱のディレクトリ（`src/agents_harness/template/`）に持つ。
+  TypeScript のコードと断片はハーネスの package にあり、それをチェックする設定（`tsconfig.json`・lint と整形の設定）と
+  `docs/harness/overview.md` の例は seed にある。両方を合わせて実行するのは `check-derived` だけなので、コードの変更に設定の変更が必要なときは、
+  package と seed の両方を直す。
+- ハーネスを入れただけの clone で check と doctor が通ることを確認する `harness harness-only` は、この clone から作った実行ファイルを一時
+  ディレクトリの空の clone に入れて init し、その clone の bootstrap から `check hook` と doctor を実行し、必ず失敗する step を足した commit が
+  git のフックで止まることも確認する。実行するのは派生リポジトリの側の check（pre-commit）なので、入れ子にならない。`check --harness` の
+  計画には、壊した実行ファイルで失敗することも確認するテーブルテストのステップとして入っている。
+
 ## 言語ガードの確認
 
 - 言語が無い clone（`package.json` が無い）で、`harness doctor` が終了コード 0（`defect` も `partial` も無い）で終わり、Node の項目が
@@ -367,23 +428,66 @@ src/agents_harness/bin/bootstrap check-derived --language en
 seed のディレクトリと単位は [docs/distribution.md / seed](./distribution.md#seed)、ユーザが実行する手順は
 [docs/upgrade.md / バージョンアップ](./upgrade.md#バージョンアップ)にある。
 
-配布するファイルと seed のうち文を持つものは、日本語が原文で、英語の訳を持つ。どのファイルが訳を持つかと、対応表の決まりは
-[文書の書き方 / 訳は原文の節と対で持つ](../src/agents_harness/docs/documentation.md#訳は原文の節と対で持つ)にある（→
-[docs/decisions/i18n.md / 文書の訳は対応表で原文の節と対にし、古さを検査で止める](./decisions/i18n.md#文書の訳は対応表で原文の節と対にし古さを検査で止める)）。
+配布するファイルと seed のうち文を持つものは、日本語が原文で、英語の訳を持つ。文書を直すのは原文からで、訳だけを先に直さない。決定の理由は
+[docs/decisions/i18n.md / 文書の訳は対応表で原文の節と対にし、古さを検査で止める](./decisions/i18n.md#文書の訳は対応表で原文の節と対にし古さを検査で止める)にある。
+
+## 訳の対応表の決まり
+
+訳を持つのは次のもの。
+
+- 配布するファイルのうち、文を持つもの。配布する一覧の `.md` の全部（文書・役割プロンプト・skill）、package.fragment.json、ツールの宣言
+  harness-tools.toml のコメント、git のフック（`githooks/pre-commit`）のコメント。
+- 原文が日本語を含むテンプレートの seed。
+
+派生リポジトリには、設定の `[language] repository` の言語の訳があればそれを配布し、無ければ原文を配布する（→
+[設定 / 表示の言語](../src/agents_harness/docs/configuration.md#表示の言語)）。bootstrap のコメント（英語で、出力の文面は両方の言語を持つ）と、
+コメントの無いフックの設定は訳さない。
+
+訳の置き方と形は次のとおり。
+
+- 訳は `src/agents_harness/locales/<言語>/` の下に、原文と同じ相対パスで置く。seed の訳は `locales/<言語>/template/` の下に同じ名前で置く。
+- 配布するディレクトリに `.md` を足すときと、日本語を含む seed を足すときは、同じ commit で訳を置き、`translations <原文のパス>` で対応表に足す。
+- `.md` 以外の訳（package.fragment.json）は見出しが無いので、ファイル全体を 1 つの節にし、対応表に slug が空の 1 行で持つ。
+- JSON は `_comment` の外（scripts と devDependencies）を原文と同じにする。
+- harness-tools.toml と git のフックは、コメントの外の行（ツールのバージョン・コマンドの行・shebang）を原文と同じにする。バージョンやコマンドを
+  変えるときは、原文と訳の両方を直す。
+- Markdown の seed は見出しで節に分ける。リンクは派生リポジトリの clone のパスで書く（配布先と seed を指す。参照先に訳があれば訳の slug）。
+- ほかの seed はファイル全体を 1 つの節にし、コメントと、日本語を含む行の値の部分だけを訳す。
+- seed の訳は、コメントの外の行の数と、キーやコマンドの部分を原文と同じにする。設定の `[language]` の `repository` の行だけは、その言語の値を書く。
+
+節の識別子は原文の `<パス>#<見出し>` だけにする。
+
+- コードのコメント、文面の `{ref:…}`、点検の導入方法は、原文の slug で書く。訳の slug は書かない。
+- 訳を配布するときと参照を出力するときに、対応表で訳の slug に変換する。
+- 訳の中のリンクは、ハーネスのリポジトリの clone で解決できる形で書く。参照先に訳があれば訳とその slug、無ければ原文とその slug を指す。配布する
+  ときに、配布先で同じ文書を指す形に書き換わる。
+
+対応表は `src/agents_harness/locales/<言語>/sections.toml` で、訳したファイルの見出しごとに、原文と訳の slug と節の hash を見出しの順に持つ。
+
+- 原文と訳の見出しは位置で対にするので、見出しの並びと階層をそろえる。
+- 対応表は手動で書かず、開発用のサブコマンド `translations` が書く。原文の節を直したら、訳の節を直してから `translations` を実行し、表の差分を
+  同じ commit に入れる。
+- 誤字の修正のように訳を直さない場合も実行する。原文だけが変わった節が一覧に出るので、訳を直さなくてよいかを確認する。
+
+`translations --check`（`check --harness` の `docs` の lane の `translations` のステップ。文書だけの commit でも実行する）は、次の場合に commit を
+止める。止めない一覧に入れると、古い訳に気づけないためである（→
+[点検とチェック / commit を止めない一覧を読む時点](../src/agents_harness/docs/checks.md#commit-を止めない一覧を読む時点)）。
+
+- 原文か訳の節が対応表と違う。
+- 見出しの並びがずれている。
+- 訳のリンク先が原文と合わない。
+- 訳を持つべきファイルに訳が無い。
 
 ## 配布する文書を直す
 
 1. 原文を直す。
 2. 同じ節の訳（`src/agents_harness/locales/en/` の下の同じ相対パス）を直す。
-3. 配布するディレクトリに `.md` を追加するときは、同じ commit で訳を置き、`translations <原文のパス>` で対応表に追加する。
-4. 対応表を書き直し、確認する。
+3. 対応表を書き直し、確認する。
 
 ```bash
 src/agents_harness/bin/bootstrap translations
 src/agents_harness/bin/bootstrap translations --check
 ```
-
-訳と対応表の食い違いは、`check --harness` の `docs` の lane の `translations` のステップが、文書だけの commit でも止める。
 
 `#` の見出しを追加または変更したときは、次も行う（`##` 以下の見出しは目次に載せない）。
 
@@ -391,6 +495,16 @@ src/agents_harness/bin/bootstrap translations --check
 - seed の目次（`AGENTS.md.seed`。原文と、訳がある言語の訳）にも反映し、[seed を直す](#seed-を直す)の手順を実行する。`template-ledger --check` は、seed の
   リンクが切れているときと、seed の目次が配布する文書の `#` の見出しを網羅していないときに、文書だけの commit でも止める（→
   [docs/decisions/template.md / seed の目次は届ける文書の見出しを網羅する](./decisions/template.md#seed-の目次は届ける文書の見出しを網羅する)）。
+
+配布するソースと文書を書くときの、参照の決まり。
+
+- 派生リポジトリが自分で書く文書（`AGENTS.md`・`README.md`・`docs/directories.md` のように、コピーした先で内容が書き換わるもの）の見出しを参照しない。
+  その見出しを持たない派生リポジトリでは参照が切れ、直せるのはハーネスだけで、除外の表はソースをスキャンするチェックに効かない。入口のファイルは
+  見出し無しで参照できる。入口でないファイルは、参照をやめて内容を文で説明する。
+- 配布する文書（`src/agents_harness/docs/`）からのリンクは、同じディレクトリの文書にだけ張る。ディレクトリの外（skill・README・派生リポジトリの
+  文書）はパスが一致しないので、リンクにせず参照する。skill は skill 名で呼び、README は「`src/agents_harness/` の README」のように何の README かで
+  呼ぶ。節まで指すときは見出しの文字列を「」で括る。見出しの改名はチェックが追わないので、参照するのは読み手が次に開く先に限る。
+- ツールを起動するコマンドは、本文では `harness <サブコマンド>` の形で書く。bootstrap のパスは、コードブロックの例の中にだけ書く。
 
 ## seed を直す
 
@@ -524,7 +638,7 @@ Issue に書いた決定は、リポジトリを公開すると読めなくな�
 - 見出しを直すか削除したら、その見出しを参照する箇所（コードからの参照、文書のリンク、`AGENTS.md` の目次）を同じ commit で直す。
 - 見出しの下は、次の 4 項目のリストにする。表と太字は使えないので、項目の名前は行の先頭の文字列で書く。
   - 症状（実測）: 何が起きていたか。測った値には、測った条件を添える（→
-    [文書の書き方 / 外の道具のふるまいは測った条件を添える](../src/agents_harness/docs/documentation.md#外の道具のふるまいは測った条件を添える)）。
+    [文書の書き方 / 外部ツールのふるまいには測定の条件を書く](../src/agents_harness/docs/documentation.md#外部ツールのふるまいには測定の条件を書く)）。
   - 決定: 何を決めたか。
   - 理由と却下した案: 却下した案は必ず書く。同じ案がまた提案されたときに、記録を読めば分かるようにする。
   - 出どころ: 決めた日付と、決めた人（ユーザ・Organizer・Worker）。Issue の番号と commit の hash は書かない。公開するときに履歴を書き換える
@@ -622,6 +736,12 @@ Issue に書いた決定は、リポジトリを公開すると読めなくな�
 - 英語の訳が無い文書は、英語の文書から日本語の文書にリンクし、日本語の文書であることを書く。
 
 ## 人向けの文書を直す
+
+このリポジトリの人向けの文書は、ルートの `README.md`、`docs/install.md`・`docs/upgrade.md`・`docs/dashboard.md`・`docs/commands.md`・
+`docs/doctor.md`・`CONTRIBUTING.md`・`SECURITY.md` と、それらの別の言語の版（`README.ja.md`・`docs/en/`）。人向けの文書は、doctor の観点の値と
+項目の状態の意味のコピーを持ってよい（→
+[点検とチェック / doctor の観点と項目の状態](../src/agents_harness/docs/checks.md#doctor-の観点と項目の状態)）。意味を変えるときは、同じ変更で
+コピーも直す。
 
 1. 日本語を直す。
 2. 英語の同じ節を直す。

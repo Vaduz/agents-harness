@@ -58,7 +58,7 @@ pub fn description() -> String {
   行を特定できない書き方（インライン表など）、設定ファイルが無い（get は既定値を表示する）、対話なのにターミナルでない。
 - 2: 引数の誤り。
 
-詳しくは、{ref:src/agents_harness/docs/configuration.md#設定は-1-ファイル} を参照。"
+詳しくは、{ref:src/agents_harness/docs/configuration.md#設定ファイル} を参照。"
     )
 }
 

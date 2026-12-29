@@ -1,5 +1,5 @@
 //! A periodic review that lists the identifiers and the countable claims in documents (`harness claims`. →
-//! src/agents_harness/docs/documentation.md#定期精査のうち-commit-を止めるのは識別子だけ).
+//! src/agents_harness/docs/documentation.md#定期精査で-commit-を止めるのは識別子だけ).
 //!
 //! The identifier side stops the commit (`--no-gate` opts out), and the countable-claims side does not. `--json` always
 //! exits 0.
@@ -45,7 +45,7 @@ pub fn description() -> String {
     1  宣言の無い識別子がある、または指定したファイルを読み取れない（--no-gate と --json でも）
     2  知らないフラグ
 
-詳しくは {ref:src/agents_harness/docs/documentation.md#定期精査のうち-commit-を止めるのは識別子だけ} を参照。"
+詳しくは {ref:src/agents_harness/docs/documentation.md#定期精査で-commit-を止めるのは識別子だけ} を参照。"
     )
 }
 

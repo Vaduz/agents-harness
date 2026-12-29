@@ -5,7 +5,7 @@
 
 画面に表示するもの、操作、設定の使い方は [docs/dashboard.md / dashboard（harness watch）](./dashboard.md#dashboardharness-watch) にある。
 `[watch]` のキーと既定値の定義は `crates/agents-harness/src/config/defaults.rs` の `watch` にある
-（→ [src/agents_harness/docs/configuration.md / キーの一覧はコードが正本](../src/agents_harness/docs/configuration.md#キーの一覧はコードが正本)）。
+（→ [src/agents_harness/docs/configuration.md / キーと既定値](../src/agents_harness/docs/configuration.md#キーと既定値)）。
 
 # 範囲と構成
 
@@ -92,7 +92,7 @@
 - 動作に影響しないフラグは足さない。ユーザは、`--help` にあるフラグは適用されると判断するためである。
 - 読めない引数があるときは、終了コード 2 で終了する（テストは `crates/agents-harness/tests/watch.rs` のテーブルテスト）。
 - 設定は 1 ファイルなので、設定ファイルを指定するフラグは持たない
-  （→ [src/agents_harness/docs/configuration.md / 設定は 1 ファイル](../src/agents_harness/docs/configuration.md#設定は-1-ファイル)）。
+  （→ [src/agents_harness/docs/configuration.md / 設定ファイル](../src/agents_harness/docs/configuration.md#設定ファイル)）。
 
 ## harness sessions
 
@@ -127,7 +127,7 @@
 
 設定は `.config/agent-harness.toml` の `[watch]` に書く。ユーザごとの設定ファイルは足さない。設定は、派生リポジトリが持つ 1 ファイルにする
 （→ [docs/distribution.md / 派生リポジトリが持つもの](./distribution.md#派生リポジトリが持つもの)、
-[src/agents_harness/docs/configuration.md / dashboard の設定は [watch] の節に書く](../src/agents_harness/docs/configuration.md#dashboard-の設定は-watch-の節に書く)）。
+[src/agents_harness/docs/configuration.md / [watch] の節](../src/agents_harness/docs/configuration.md#watch-の節)）。
 
 - 値は文字列、数値、真偽値と、その配列と表だけで、条件式や関数は書けない。Rust の実行ファイルは、設定に書かれた式を評価できないためである。
   文字列と配列の表なら、`harness doctor` の T02 がキーの綴りの誤りを行ごとに報告できる。
@@ -396,7 +396,7 @@ module の循環は、共有する部分をどの module にも依存しない m
 ## テスト
 
 - `core` の判定はテーブルテストで確認する
-  （→ [src/agents_harness/docs/checks.md / 判定表は落ちる例と落ちない例を対で持つ](../src/agents_harness/docs/checks.md#判定表は落ちる例と落ちない例を対で持つ)）。
+  （→ [src/agents_harness/docs/checks.md / テーブルテストは失敗する例と通る例を持つ](../src/agents_harness/docs/checks.md#テーブルテストは失敗する例と通る例を持つ)）。
 - 実物の形式のサンプルは、テストの中の定数にする。`/proc/<pid>/stat` の行、`ps -A -o` の行、`~/.claude/sessions/<pid>.json` の記録、
   Codex の rollout の行が当たる。
 - サンプルは crate の単体テストと `crates/agents-harness/tests/watch/` にある。
@@ -429,4 +429,4 @@ token の扱いは [docs/dashboard.md / トークンの扱い](./dashboard.md#�
   `crates/agents-harness/src/watch/core/quota/credentials.rs` にある。
 - `[watch] github_api` はリポジトリ自身の設定なので、GitHub の token の送り先を限る。別のホストに送ると、派生リポジトリが自分のサーバを
   書いて、`harness doctor` を実行したユーザの token を受け取れる
-  （→ [src/agents_harness/docs/configuration.md / dashboard の設定は [watch] の節に書く](../src/agents_harness/docs/configuration.md#dashboard-の設定は-watch-の節に書く)）。
+  （→ [src/agents_harness/docs/configuration.md / [watch] の節](../src/agents_harness/docs/configuration.md#watch-の節)）。

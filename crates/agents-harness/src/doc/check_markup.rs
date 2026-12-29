@@ -1,5 +1,5 @@
 //! A check that limits the notation in documents to 6 kinds (`harness markup`. →
-//! src/agents_harness/docs/documentation.md#使ってよい記法は-6-つ).
+//! src/agents_harness/docs/documentation.md#使ってよい記法).
 //!
 //! Three bodies of text are made for the decisions (a version with frontmatter flattened to blank lines, a version with
 //! only fences flattened, and a version with both fences and inline code flattened), and mixing them up gives false
@@ -59,7 +59,7 @@ pub fn description() -> String {
     1  問題がある、または指定したファイルを読み取れない
     2  知らないフラグ
 
-詳しくは {ref:src/agents_harness/docs/documentation.md#使ってよい記法は-6-つ} を参照。"
+詳しくは {ref:src/agents_harness/docs/documentation.md#使ってよい記法} を参照。"
     )
 }
 

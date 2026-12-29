@@ -70,7 +70,7 @@ The first 8 digits of session ids had 0 collisions in 77 sessions measured in th
 The contents of `~/.claude/` and the behavior of Claude Code above were measured with Claude Code 2.1.278
 (2026-09-19). Updates of Claude Code can change the locations of files and the names of keys, so if
 `src/agents_harness/bin/bootstrap tmp-owners` starts returning only "unknown", measure this again (→
-[Writing documents / Attach the measurement conditions to the behavior of external tools](../../docs/documentation.md#attach-the-measurement-conditions-to-the-behavior-of-external-tools)).
+[Writing documents / State the measurement conditions of external tools](../../docs/documentation.md#state-the-measurement-conditions-of-external-tools)).
 
 This tool reads `/proc` of Linux and `~/.claude/` of Claude Code. In an environment without either, everything
 becomes "unknown" (saying that it does not know is better than giving false information).
@@ -113,7 +113,7 @@ be read, so the relaxation does not apply, and it stops as before.
   the values of environment variables (such as API keys) as they are (for example, Playwright's `--reporter=json`
   prints `webServer.env` of the config). The check before a commit stops a commit whose added lines hold a value that
   looks like a key, in files under `tmp/` too. It works by shape, so a value of an unknown form passes (→
-  [The approach to checks / The checks before a commit do not know languages](../../docs/checks.md#the-checks-before-a-commit-do-not-know-languages)).
+  [doctor and checks / Checking added lines for keys](../../docs/checks.md#checking-added-lines-for-keys)).
   A value that was pushed cannot be taken back, so replace a key that has left the machine.
 - gitignore does not apply to a file once it is tracked. After that it keeps appearing in `git status` as an
   ordinary tracked file, so when it is no longer needed, wind it down with

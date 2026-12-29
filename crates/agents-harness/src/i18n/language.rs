@@ -1,4 +1,4 @@
-//! Deciding the display language (→ src/agents_harness/docs/configuration.md#表示の言語は環境と設定で決める, docs/decisions/i18n.md#表示の言語は環境変数設定既定の順で実行ごとに-1-回決める).
+//! Deciding the display language (→ src/agents_harness/docs/configuration.md#表示の言語, docs/decisions/i18n.md#表示の言語は環境変数設定既定の順で実行ごとに-1-回決める).
 //!
 //! The order of the decision (the harness-specific variable → `LC_ALL` → `LC_MESSAGES` → `LANG` → the config → the default) is written at the head of the parent module.
 //! This file holds the decision (`decide`), the language of this process (`init`, `current`), and the language of messages that remain in the repository (`repository`).

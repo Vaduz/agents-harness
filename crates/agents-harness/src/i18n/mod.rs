@@ -1,4 +1,4 @@
-//! Display language and the message marker `msg!` (→ src/agents_harness/docs/configuration.md#表示の言語は環境と設定で決める, docs/decisions/i18n.md#表示の言語は環境変数設定既定の順で実行ごとに-1-回決める).
+//! Display language and the message marker `msg!` (→ src/agents_harness/docs/configuration.md#表示の言語, docs/decisions/i18n.md#表示の言語は環境変数設定既定の順で実行ごとに-1-回決める).
 //!
 //! - The language is decided once, in `main()` (`language::init`). Before it is decided (unit tests), it is treated as Japanese, so that unit tests
 //!   do not depend on the developer's `LANG`. This is a value separate from the config default (`language::default_lang`; en since v2.0.0):
