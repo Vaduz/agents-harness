@@ -31,6 +31,21 @@ static REGISTRY_READ: Decl = Decl {
     reach: Reach::Only(Form::Harness),
 };
 
+static IDS_UNIQUE: Decl = Decl {
+    id: "ids.unique",
+    cell: CellOf::One("configured"),
+    per: Per::One,
+    text: |lang, _| {
+        msg_in!(
+            lang,
+            "doctor.t12.cond.ids_unique",
+            "レジストリの機能の id は、それぞれ 1 つの機能だけが持つ"
+        )
+    },
+    exceptions: &[],
+    reach: Reach::Only(Form::Harness),
+};
+
 static FILES_EXIST: Decl = Decl {
     id: "files.exist",
     cell: CellOf::One("installed"),
@@ -77,7 +92,13 @@ static ITEMS_CLAIMED: Decl = Decl {
 };
 
 /// The declarations of T12, in the order they are shown.
-pub static DECLS: &[&Decl] = &[&REGISTRY_READ, &FILES_EXIST, &ITEMS_RESOLVE, &ITEMS_CLAIMED];
+pub static DECLS: &[&Decl] = &[
+    &REGISTRY_READ,
+    &IDS_UNIQUE,
+    &FILES_EXIST,
+    &ITEMS_RESOLVE,
+    &ITEMS_CLAIMED,
+];
 
 /// The conditions of a registry that could not be read (it is missing, cannot be read, or lists no feature): all 3 cells fail.
 /// `why` is what was found.
@@ -183,6 +204,18 @@ fn feature_ident(feature: &toml::Table) -> String {
         .get("id")
         .and_then(toml::Value::as_str)
         .map_or_else(String::new, str::to_string)
+}
+
+/// The ids that more than one feature has, in name order. A second feature with an id would replace the first in
+/// `byFeature`, so T12 would say nothing about the first.
+fn duplicate_ids(features: &[toml::Table]) -> Vec<String> {
+    let mut seen = std::collections::BTreeSet::new();
+    let repeated: std::collections::BTreeSet<String> = features
+        .iter()
+        .map(feature_ident)
+        .filter(|ident| !seen.insert(ident.clone()))
+        .collect();
+    repeated.into_iter().collect()
 }
 
 /// The row for a registry that is missing or lists no feature: all cells fail, with what to do.
@@ -358,12 +391,20 @@ fn first5(items: &[String]) -> String {
 
 /// The problem sentences, one for each group that is not empty, in the order of the remediation.
 fn problem_sentences(
+    duplicates: &[String],
     gone: &[String],
     unknown_items: &[String],
     unclaimed: &[String],
     unverified: &[String],
 ) -> Vec<String> {
     let mut problems = Vec::new();
+    if !duplicates.is_empty() {
+        problems.push(msg!(
+            "doctor.t12.duplicate_ids",
+            "複数の機能が同じ id を持っている: {ids}",
+            ids = first5(duplicates)
+        ));
+    }
     if !gone.is_empty() {
         problems.push(msg!(
             "doctor.t12.missing_files",
@@ -397,10 +438,12 @@ fn problem_sentences(
 
 /// T12: whether the feature registry disagrees with this clone.
 ///
-/// The stages: read the registry, or return at once if there is nothing to compare (`load_registry`), collect the ids
+/// The stages: read the registry, or return at once if there is nothing to compare (`load_registry`), find the ids that
+/// more than one feature has (`duplicate_ids`), collect the ids
 /// that can be listed (`known_items`), compare each feature (`audit_features`, which uses `missing_files` and
 /// `unknown_items_of`), find the items no feature lists (`unclaimed_items`), arrange the evidence (`tools_evidence`,
-/// `unverified_features`), and write the problems (`problem_sentences`). The cells are decided here: the registry's
+/// `unverified_features`), and write the problems (`problem_sentences`). The cells are decided here: the features' ids
+/// for the configured cell, the registry's
 /// files for the installed cell, and the doctor items for the invocation cell.
 pub fn check_t12(rows: &[Row]) -> Row {
     let origin = here!("check_t12");
@@ -408,20 +451,23 @@ pub fn check_t12(rows: &[Row]) -> Row {
         Ok(registry) => registry,
         Err(row) => return *row,
     };
+    let duplicates = duplicate_ids(&features);
     let known = known_items(rows);
     let audit = audit_features(&features, &known);
     let unclaimed = unclaimed_items(&features, &known);
     let unverified = unverified_features(&audit.per_feature);
     evidence
+        .set("duplicateIds", duplicates.clone())
         .set("missingFiles", audit.gone.clone())
         .set("absentSeed", audit.seed_absent)
         .set("unknownItems", audit.unknown_items.clone())
         .set("unclaimedItems", unclaimed.clone())
         .set("byFeature", audit.per_feature)
         .set("tools", tools_evidence(audit.cache));
-    let problems = problem_sentences(&audit.gone, &audit.unknown_items, &unclaimed, &unverified);
+    let problems = problem_sentences(&duplicates, &audit.gone, &audit.unknown_items, &unclaimed, &unverified);
     let mut conds = Conds::new(DECLS);
     conds.check(&REGISTRY_READ, "", true);
+    conds.put(&IDS_UNIQUE, "", outcome(duplicates.is_empty()), first5(&duplicates));
     conds.put(&FILES_EXIST, "", outcome(audit.gone.is_empty()), first5(&audit.gone));
     conds.put(
         &ITEMS_RESOLVE,
@@ -439,8 +485,8 @@ pub fn check_t12(rows: &[Row]) -> Row {
 #[cfg(test)]
 mod tests {
     use super::{
-        STATUS_SKIPPED, STATUS_UNVERIFIED, feature_ident, feature_status, missing_files, problem_sentences,
-        registry_row, tools_evidence, unclaimed_items, unknown_items_of, unverified_features,
+        STATUS_SKIPPED, STATUS_UNVERIFIED, duplicate_ids, feature_ident, feature_status, missing_files,
+        problem_sentences, registry_row, tools_evidence, unclaimed_items, unknown_items_of, unverified_features,
     };
     use crate::agents::doctor::row::{FAIL, State, item_state};
     use crate::here;
@@ -484,6 +530,18 @@ mod tests {
     fn a_feature_without_an_id_has_an_empty_ident() {
         assert_eq!(feature_ident(&feature("id = \"guard\"")), "guard");
         assert_eq!(feature_ident(&feature("name = \"guard\"")), "");
+    }
+
+    #[test]
+    fn an_id_that_two_features_have_is_listed_once_and_distinct_ids_are_not() {
+        let features = [
+            feature("id = \"config\""),
+            feature("id = \"sync\""),
+            feature("id = \"config\""),
+            feature("id = \"config\""),
+        ];
+        assert_eq!(duplicate_ids(&features), strings(&["config"]));
+        assert!(duplicate_ids(&features[..2]).is_empty());
     }
 
     #[test]
@@ -559,17 +617,17 @@ mod tests {
     #[test]
     fn one_sentence_is_written_for_each_group_that_is_not_empty() {
         let none: Vec<String> = Vec::new();
-        assert!(problem_sentences(&none, &none, &none, &none).is_empty());
+        assert!(problem_sentences(&none, &none, &none, &none, &none).is_empty());
         let one = strings(&["x"]);
-        assert_eq!(problem_sentences(&one, &none, &none, &none).len(), 1);
-        assert_eq!(problem_sentences(&one, &one, &one, &one).len(), 4);
+        assert_eq!(problem_sentences(&one, &none, &none, &none, &none).len(), 1);
+        assert_eq!(problem_sentences(&one, &one, &one, &one, &one).len(), 5);
     }
 
     #[test]
     fn a_sentence_names_the_first_five_only() {
         let many = strings(&["a", "b", "c", "d", "e", "f"]);
         let none: Vec<String> = Vec::new();
-        let sentences = problem_sentences(&many, &none, &none, &none);
+        let sentences = problem_sentences(&none, &many, &none, &none, &none);
         assert!(sentences[0].contains('e'));
         assert!(!sentences[0].contains('f'));
     }

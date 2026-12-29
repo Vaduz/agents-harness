@@ -264,9 +264,10 @@ Items that look at whether the settings, documents and checkers that the harness
 
 - Placement: severity 3 (medium), parent none
 - Content: whether the feature registry of the harness (`src/agents_harness/harness-features.toml`) agrees with what is really in this clone and with the items of doctor. For each feature the registry lists the files it owns, the doctor items that check it and the tools it needs. Only the harness repository has it, so it is skipped in a clone of the package form. It looks at the rows of the other items, so it is evaluated before T03 and after all the other items. In the output for people it appears at its position in `TREE`.
-- What it looks at: whether the registry exists, can be read and lists at least one feature. Whether every file that the registry lists as owned by the harness really exists (a file that the template places and this clone does not have is not a problem; it is left in the evidence as a fact). Whether every doctor item id the registry lists exists, and whether no existing doctor item is left out by all features. If the registry cannot be read, there is nothing to compare the other aspects with, and all three fail.
+- What it looks at: whether the registry exists, can be read and lists at least one feature. Whether no two features have the same id. Whether every file that the registry lists as owned by the harness really exists (a file that the template places and this clone does not have is not a problem; it is left in the evidence as a fact). Whether every doctor item id the registry lists exists, and whether no existing doctor item is left out by all features. If the registry cannot be read, there is nothing to compare the other aspects with, and all three fail.
 - configured:
   - `registry.read.configured` — the feature registry (src/agents_harness/harness-features.toml) exists, can be read, and lists at least one feature (only in the harness repository)
+  - `ids.unique` — every feature id of the registry belongs to one feature only (only in the harness repository)
 - installed:
   - `registry.read.installed` — the feature registry (src/agents_harness/harness-features.toml) exists, can be read, and lists at least one feature (only in the harness repository)
   - `files.exist` — every file the registry lists as owned by the harness exists (only in the harness repository)

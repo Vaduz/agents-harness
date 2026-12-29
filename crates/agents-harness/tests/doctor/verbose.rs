@@ -98,6 +98,7 @@ fn verbose_shows_the_conditions_of_t09_t10_and_t12_in_english_and_in_japanese() 
         "the list of boundaries (the template manifest) exists and can be read",
         "the delivered files match the pinned version",
         "the feature registry (src/agents_harness/harness-features.toml) exists, can be read, and lists at least one feature",
+        "every feature id of the registry belongs to one feature only",
         "every doctor item id the registry lists exists",
         "no feature leaves out a doctor item that exists",
     ] {
@@ -109,6 +110,7 @@ fn verbose_shows_the_conditions_of_t09_t10_and_t12_in_english_and_in_japanese() 
         "境界の一覧（テンプレートのマニフェスト）があり、読める",
         "機能のレジストリ（",
         "どれもいずれかの機能に書かれている",
+        "それぞれ 1 つの機能だけが持つ",
     ] {
         assert!(!english.contains(sentence), "{sentence}\n{english}");
     }
@@ -118,6 +120,7 @@ fn verbose_shows_the_conditions_of_t09_t10_and_t12_in_english_and_in_japanese() 
         "コメントを外した行が、テーブルごとに TOML として読める",
         "境界の一覧（テンプレートのマニフェスト）があり、読める",
         "存在する doctor の項目は、どれもいずれかの機能に書かれている",
+        "レジストリの機能の id は、それぞれ 1 つの機能だけが持つ",
     ] {
         assert!(japanese.contains(sentence), "{sentence}\n{japanese}");
     }
