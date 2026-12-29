@@ -79,8 +79,10 @@ pub fn check_push_to_default(guard: &Guard, seg: &[String]) -> Verdict {
     }
     guard.deny(msg!(
         "guard.git.push_default",
-        "この clone は PR の形（設定 [tasks] flow = \"pr\"）で動く Worker の clone なので、既定のブランチへの push は禁止（作業は、branch への push と PR を通って、Organizer が merge して既定のブランチに届く）。\
-         branch を切って push し、`gh pr create` で PR を出すこと{doc}。既定のブランチへ push する形で動かすなら、設定の [tasks] flow に \"push\" を書く。",
+        "この clone は PR の形（設定 [tasks] flow = \"pr\"）の Worker の clone なので、既定のブランチへの push は禁止（作業は branch と PR を経て、Organizer が merge する）。\
+         既定のブランチに居るときは、先に `git switch -c <branch>` を実行する。\
+         `git push -u origin <branch>` で branch を push し、`gh pr create` で PR を出す{doc}。\
+         作業の流れを変えるかどうかは、ユーザが決める。",
         doc = guard.doc("git")
     ))
 }

@@ -236,7 +236,7 @@ guard の判定・判定表・deny の文面についての決定を、決めた
 - 決定: guard に、既定のブランチへの push を止める規則を足す。止めるのは、Worker の clone（`harness tasks` と同じ読み手で決める）で、その clone が commit した設定の `[tasks] flow` が `pr` のときだけ。止める形は、refspec の行き先が既定のブランチになる push: 名前だけ・`<src>:<dst>`・`HEAD` と `HEAD:<dst>`・`refs/heads/<dst>`・先頭の `+`・削除（`--delete` と `:<dst>`）・`--all`・`--mirror`・refspec が無くて既定のブランチに居る素の `git push`。branch への push・tag の push（`--tags`・`refs/tags/...`・`tag <名前>`）・Organizer の clone からの push・流れが `push` の clone からの push は止めない。
   - 事実は、既存の作業ツリーの事実を読む module（`crates/agents-harness/src/hooks/guard/worktree.rs`）が、`git push` の区切りのときだけ、判定の前に 1 回読む。`git -C <dir>` があればその clone、無ければ呼び出しの cwd の clone を、`-C` のディレクトリを鍵に持つ。判定の関数は I/O を持たない。事実の型は `crates/agents-harness/src/hooks/guard/common.rs` に置く。
   - 読めない事実（役割・流れ・既定のブランチ）があれば止めない側に倒す。guard は事故を止める仕組みで、境界ではない。既定のブランチは `origin/HEAD`、無ければ `origin/main` か `origin/master` から決める。
-  - 判定は deny（Codex も同じ）。PR の形の Worker が、自分の判断で既定のブランチへ push する正当な場面は無いので、確認でなく止める（人が許した push だけが、次の項の抜け道で通る）。文面は、PR を作る手順（branch を push して `gh pr create`）と、main へ push する形にする設定（`[tasks] flow` に `push`）を言う。ブランチの名前は文面に書かず「既定のブランチ」と書く。
+  - 判定は deny（Codex も同じ）。PR の形の Worker が、自分の判断で既定のブランチへ push する正当な場面は無いので、確認でなく止める（人が許した push だけが、次の項の抜け道で通る）。文面は、PR を作る手順（branch を push して `gh pr create`）を言う（→ [guard の拒否の文は、次に実行するコマンドか、判断する人を書く](#guard-の拒否の文は次に実行するコマンドか判断する人を書く)）。ブランチの名前は文面に書かず「既定のブランチ」と書く。
   - 抜け道は増やさない。この規則は、pathspec の無い commit と同じ段に置いたので、既存の `AGENT_GUARD_OK=1` で外れる（この抜け道で通るのは、人が許した push だけ）。force push の規則（確認を求める。抜け道でも ask のまま）は変えない。
   - 流れが `pr` の clone で、`git push --force origin <branch>` の形は、今まで通り force push の規則が確認する。branch の追従は merge で行うので、この規則と衝突しない。
   - 2026-12-05 のユーザ決定で、force push の書き方（`--force`・`-f`・`-uf`・`--force-with-lease`・`+<ref>`）に関係なく、PR の形の Worker から既定のブランチへの force push は deny にする。force push の確認は、この規則の deny より後ろに置く。上の「force push の規則は変えない」は、branch への force push と、抜け道が deny を外した後の確認についてだけ当たる。
@@ -417,3 +417,32 @@ guard の判定・判定表・deny の文面についての決定を、決めた
 - 理由と却下した案: 表を残し、判定と食い違うと落ちる検査で結ぶ案は採らない。判定の規則は呼び出しの並びで、表の行と対応させる名前の一覧が
   コードに無く、結ぶには一覧の定数と行ごとの対応の 2 つが要る。seed はリポジトリの持ち物で、ハーネスのバージョンアップでは変わらないので、
   seed の中の表は、ハーネスの側で結んでも、派生に置かれた写しが古くなる。
+
+# guard の拒否の文は、次に実行するコマンドか、判断する人を書く
+
+- 症状: `crates/agents-harness/src/hooks/guard/` の拒否の文には、何を代わりに実行するかが無いものと、guard を通る別の手段を示すもの（既定のブランチへの push の拒否が、
+  設定の `[tasks] flow` を書き換える方法を書いていた）があった。事故の日付と件数を含む文は、派生リポジトリでは何も指さなかった。
+- 決定: 拒否の文は、止める操作・理由・代わりに実行するコマンドを書く。代わりが無いときは、判断する人（ユーザか Organizer）を
+  書く。設定を変えて通す方法と `AGENT_GUARD_OK` は書かない。事故の日付と件数は書かない。
+- 経緯（文面から外した事実）: 2026-08-14 に、一時 index を使った commit で別のセッションのファイルが消え、再現も取れている。
+  2026-08-19 に、pathspec の無い commit で別のセッションのステージしたファイルが混ざる事故が 2 件起きた。`cd` と
+  `git merge` / `git push` をつないだコマンドが別のワーキングツリーで実行される事故は、複数回起きた。
+- 理由と却下した案: 拒否の文を読むのは、作業を続けようとするエージェントである。通す方法を書くと、エージェントが自分で
+  その方法を使う。却下した案: 設定や override の使い方を「ユーザに確認してから」の条件つきで書く形。確認を飛ばして使われうる。
+- 出どころ: 2026-12-30。Issue の指示を受けて Worker が書き直した。
+
+# guard-cases の -h に書かない、実行の仕組みと理由
+
+- guard は、`guard-cases` を起動した実行ファイルの `hook guard`（Codex の行は `hook guard agent=codex`）で起動し、cwd を判定させる
+  clone にする。ルートは cwd の clone から決まる。
+- [[config]] と [[codex]] の行では、受け継いだ `CLAUDE_PROJECT_DIR` を外す。[[owner]] の行では、`CLAUDE_PROJECT_DIR` に
+  一時リポジトリを指させる。
+- `guard.name` が空のときや行が無いときに「実行した」とすると、固有の規則を確認したと誤って報告することになる。壊れた
+  ファイルを 0 件で通さないのも同じ理由。
+- `${guard.<キー>}` のキーは、`[guard]` に書く名前のまま。文字列の値は、そのまま入る。
+- [[config]] と [[codex]] を実行する条件は、ハーネスのテーブルテストと同じ。[[owner]] は、行ごとに自分の TOML を持つので、
+  常に実行する。
+- ハーネスの共通の行は、ハーネスのリポジトリの `crates/agents-harness/tests/hook_guard.rs` の汎用の表にある。
+- 理由と却下した案: `-h` は、使う人が行を書くのに要ることを持つ。起動の仕組みと、こうした理由は、行の書き方を変えないので
+  ここに置く。却下した案: `-h` に残す形。読む量が増え、使う人の行動は変わらない。
+- 出どころ: 2026-12-30。`-h` を短くするときに、ここへ移した。

@@ -51,8 +51,8 @@ source = "ea638e6da7af"
 text = "(The pane is {width} columns wide. A narrow pane can make the rule above the box unreadable)"
 
 [guard.codex_ask]
-source = "c31d60808a02"
-text = "{reason} Codex's PreToolUse does not handle ask, so this call was stopped."
+source = "d82ba0313dce"
+text = "{reason} Codex's PreToolUse does not handle ask, so this call was stopped. If it is needed, the user runs it themself."
 
 [guard.detected_command]
 source = "2962964bac92"
@@ -67,80 +67,80 @@ source = "11eb8cc49be3"
 text = "{reason} Detected {tool} write target: {path}"
 
 [guard.dev.bare_runner]
-source = "9c98db6c4577"
-text = "Bare `{runner}` is forbidden (in an environment where mise is not activated, the toolchain is not resolved). Replace it with `mise exec -- {segment}`."
+source = "b4ea0b4476c4"
+text = "`{runner}` without mise is forbidden (where mise is not activated, the pinned version of the tool is not used). Run `mise exec -- {segment}`."
 
 [guard.dev.bare_stop]
-source = "15e5a818f3d1"
-text = "Bare {script} is forbidden (its default target is the developer's server, and the server the developer is using in the foreground goes down{doc}). AI must add `--owner {owner}` both when starting and when stopping. Detected segment: {segment}"
+source = "45f06a483908"
+text = "{script} without `--owner {owner}` is forbidden (its default target is the developer's server, and the server the developer is using stops{doc}). Add `--owner {owner}` when you start a server and when you stop it. Detected segment: {segment}"
 
 [guard.dev.db_owner_claim]
-source = "bc3e1c0e37fe"
-text = "{script} is forbidden ({hint}{doc}). Detected segment: {segment}"
+source = "93b8a4af695c"
+text = "{script} is forbidden (running it makes this clone the owner of the DB. {hint}{doc}). The user decides whether to change the owner. Detected segment: {segment}"
 
 [guard.dev.owner]
-source = "ed5765260308"
-text = "A dev server started by AI must always have `--owner {owner}` (without it, the server is recorded as the developer's and can no longer be told apart from the developer's own servers{doc}). {hint}Detected segment: {segment}"
+source = "0602dd463d91"
+text = "A dev server started by AI needs `--owner {owner}` (without it, the server is recorded as the developer's and cannot be told apart{doc}). Run it with `--owner {owner}`. {hint}Detected segment: {segment}"
 
 [guard.dev.pkill_mixed]
-source = "3f7c7ee595b8"
-text = "Putting pkill in the same Bash call as other commands is forbidden (the pattern matches the argv of the calling shell and kills it / exit 144{doc}). Run pkill alone in its own Bash call. Detected command: {command}"
+source = "740d6e41df05"
+text = "pkill in the same Bash call as other commands is forbidden (the pattern matches the arguments of the calling shell, and the shell itself ends with exit code 144{doc}). Run pkill in a call of its own. Detected command: {command}"
 
 [guard.dev.unmanaged]
-source = "4829cf2c9a55"
-text = "Start the dev server only through the management command (starting next dev directly, nohup, running it in the background, and starting it outside the management command are forbidden. The same applies whether the runner is npm or bun{doc}). {hint}Detected segment: {segment}"
+source = "fa3a79946b7b"
+text = "Start the dev server through the management command (starting next dev directly, nohup, running it in the background, and any other start outside the management command are forbidden, with npm and bun alike{doc}). {hint}If you do not know the management command, ask the user. Detected segment: {segment}"
 
 [guard.doc]
 source = "08c722106b25"
 text = " (→ {doc})"
 
 [guard.git.add_all]
-source = "796104b6e023"
-text = "Staging everything at once with git is forbidden (unrelated files get mixed in{doc}). List the paths you touched explicitly and run `git add <path> <path>` again. Detected argument: {arg}"
+source = "500d92298cf8"
+text = "Staging everything at once with git is forbidden (unrelated files get mixed in{doc}). Run `git add <path> <path>` with the paths you changed. Detected argument: {arg}"
 
 [guard.git.cd_compound]
-source = "893fdf66499f"
-text = "A compound command that chains cd with git {sub}{doc} causes accidental operations on another working tree (this has happened several times). A `&&` chain stays under the effect of cd, so run merge / push as a standalone command with your own working tree as the current directory, and use `git -C <absolute path>` for operations on other clones."
+source = "a0974d6e16c0"
+text = "A command that chains cd with git {sub} is forbidden (the {sub} can run in another working tree){doc}. In your own working tree, run `git {sub}` without `cd`, in a call of its own. To operate on another clone, run `git -C <absolute path> {sub}`."
 
 [guard.git.commit_all]
-source = "012c866719c2"
-text = "git commit -a is forbidden (it takes every tracked change, so changes by other sessions working in the same working tree also go into the commit). List the paths you touched explicitly and run `git commit -- <path> <path>` again{doc}."
+source = "787c9772c433"
+text = "git commit -a is forbidden (it takes every change to tracked files, so changes by other sessions in the same working tree also go into the commit). Run `git commit -m <message> -- <path> <path>` with the paths you changed{doc}."
 
 [guard.git.commit_no_verify]
-source = "8eef041155bb"
-text = "git commit --no-verify (and its short form -n) is forbidden (it skips the checks before the commit, so a change that fails the checks enters the history). Fix what made the checks fail, then commit again without `--no-verify`{doc}."
+source = "667c66a7db66"
+text = "git commit --no-verify (and its short form -n) is forbidden (the checks before the commit do not run, so a change that fails them enters the history). Fix what made the checks fail, then run `git commit -m <message> -- <path> <path>`{doc}. If you cannot fix it, the user or the Organizer decides."
 
 [guard.git.commit_pathspec]
-source = "159fbcb8eab2"
-text = "git commit without a pathspec is forbidden (it takes the whole index, so files that other sessions have staged are silently mixed in; this happened twice on 2026-08-19). Use the form `git commit -- <path> <path>` and list the paths for this commit explicitly{doc}. Keep `-F -` or `-m` as they are and only append `-- <paths>` at the end."
+source = "a4600b397a36"
+text = "git commit without a pathspec is forbidden (it takes the whole index, so files that other sessions have staged also go into the commit). Run `git commit -m <message> -- <path> <path>` with the paths for this commit{doc}. Keep `-F <file>` or `-m` as it is and append `-- <paths>`. For a new file, run `git add <path>` first."
 
 [guard.git.delete_push]
 source = "bf0a905e8d33"
 text = "A push that deletes a branch or tag on the remote, and a push with --mirror, cannot be taken back. Confirm whether it may be run."
 
 [guard.git.discard]
-source = "0ad869e7a2a8"
-text = "Discarding this path with git is forbidden (the discarded changes cannot be restored from git). For binary files, git diff --stat cannot tell churn from real changes. To roll back, ask a person first{doc}. Detected target: {target}"
+source = "ad3eff454ead"
+text = "Discarding the changes of this path with git is forbidden (git cannot restore discarded changes). For a binary file, the output of git diff --stat does not tell whether the content really changed. If it has to be rolled back, tell the user, who runs the command themself{doc}. Detected target: {target}"
 
 [guard.git.force_push]
 source = "621fb35f4f0b"
 text = "A force push can break shared history. Confirm whether it may be run."
 
 [guard.git.temp_index]
-source = "e628a2ed536b"
-text = "Do not create a temporary index with GIT_INDEX_FILE and commit{doc} (on 2026-08-14 this caused an accident in which files of another session disappeared, and it has been reproduced). To avoid the shared index, commit with explicit paths."
+source = "660dbd367083"
+text = "Running git with a temporary index named by GIT_INDEX_FILE is forbidden (the shared index is left at an old HEAD, and files of another session can be committed as deleted{doc}). Remove GIT_INDEX_FILE, and to commit run `git commit -m <message> -- <path> <path>`."
 
 [guard.git.whole_repository]
 source = "65831215518c"
 text = "the whole repository"
 
 [guard.memory.place]
-source = "ff6a716ffb82"
-text = " Write what should be remembered in {place} and commit it."
+source = "408fc9c64cef"
+text = " The place for it is {place}."
 
 [guard.memory.reason]
-source = "85d186f5f736"
-text = "Do not use the memory feature of the agent (knowledge belongs in the repository). A local store in the environment is outside the repository, so no hook, pre-commit, or check sees it; knowledge readable only from that environment remains, and agents with memory and agents without it make conflicting decisions.{place}"
+source = "05ab5c269f42"
+text = "Writing to the memory feature of an agent is forbidden (knowledge belongs in the repository). Memory is outside the repository and exists only in one environment, so other agents do not get it and their decisions diverge. Neither a hook nor pre-commit reads it. Write what has to be kept in a file of the repository and commit it.{place}"
 
 [guard.not_an_object]
 source = "7b79c9bf7d6e"
@@ -151,64 +151,64 @@ source = "c54eda420991"
 text = "the payload is not a JSON object"
 
 [guard.pin.reason]
-source = "b69e141031cb"
-text = "Agents do not rewrite the version pin (.config/mise/conf.d/agents-harness.toml). Only init and sync write it; to change the version, run harness sync --to <tag>. If another tool is written into this file, a harness call that passes without confirmation could start that tool."
+source = "4e9f64b7360e"
+text = "Writing to the version pin (.config/mise/conf.d/agents-harness.toml) is forbidden (with another tool written there, a harness call that runs without confirmation could start that tool). Only init and sync write it. To change the version, run `harness sync --to <tag>`."
 
 [guard.parts.denied]
-source = "8340aec36be0"
-text = "{reason}\nNo part of this command ran, including the parts before the refused one; run the ones you still need too."
+source = "700b18e7a5e1"
+text = "{reason}\nNo part of this command ran, including the parts before the refused one; run the ones you still need again."
 
 [guard.parts.asked]
 source = "979f26a99b6f"
 text = "{reason}\nIf this call is not approved, no part of this command runs."
 
 [guard.pipeline.force]
-source = "5312dd5cf202"
-text = "Do not use `{flag}` with a pipeline command{doc} (it throws away processed results and redoes the same work, wasting time and cost). The correct behavior is to add only the unprocessed items each time. Detected command: {cmd}"
+source = "19b9e28f5df0"
+text = "`{flag}` is forbidden on a pipeline command{doc} (it throws away processed results and repeats the same work, at a cost in time and money). Run it without `{flag}`, which adds only the unprocessed items. Detected command: {cmd}"
 
 [guard.pipeline.grades_missing]
-source = "873c971747a4"
-text = "During development, only `{flag} {allowed}` is allowed{doc}. If it is omitted, the default processes all categories, which costs extra time and money. Add `{flag} {allowed}` (all categories only when the user explicitly instructs it). Detected command: {cmd}"
+source = "03e12a104902"
+text = "During development, give `{flag}` only one of {allowed}{doc}. Without it, all categories are processed, at extra time and money. Add `{flag}` and run it. The user decides whether to process all categories. Detected command: {cmd}"
 
 [guard.pipeline.grades_value]
-source = "f279a8eb4f8e"
-text = "During development, only `{flag} {allowed}` is allowed{doc}. Processing all categories is only for an explicit instruction. Detected: {cmd} {flag} {value}"
+source = "649ac241a369"
+text = "During development, give `{flag}` only one of {allowed}{doc}. Run it with one of them. The user decides whether to process all categories. Detected: {cmd} {flag} {value}"
 
 [guard.pipeline.irreversible]
-source = "80476bd15538"
-text = "`{script}` goes out to an external destination{targets}, and posting or publishing cannot be undone{doc}. Confirm whether it may be run."
+source = "e1bb00e622d6"
+text = "`{script}` acts on an external destination{targets}, and posting or publishing cannot be undone{doc}. Confirm whether it may be run."
 
 [guard.pipeline.limit_exceeded]
-source = "f4f500aa7bf4"
-text = "The item limit is {max} or less{doc}. Never raise it. Detected: {cmd} {flag} {value}"
+source = "f325981d19a2"
+text = "The item limit is {max}{doc}. Run it with `{flag}` at {max} or less. The user decides whether the limit changes. Detected: {cmd} {flag} {value}"
 
 [guard.pipeline.limit_unreadable]
-source = "68cff42b8ab9"
-text = "Write the value of an item-limit flag with ASCII decimal digits only{doc} (an exponent, hexadecimal, a sign, or a variable is denied because it cannot be checked here how the pipeline command reads it). The item limit is {max} or less. Detected: {cmd} {flag} {value}"
+source = "894648da3f96"
+text = "Write the value of an item-limit flag with ASCII decimal digits only{doc} (an exponent, hexadecimal, a sign, or a variable is stopped, because how the command reads it cannot be checked). Give `{flag}` a number of {max} or less and run it. Detected: {cmd} {flag} {value}"
 
 [guard.pipeline.limit_missing]
-source = "af8cdd26962a"
-text = "Run `{cmd}` within the item limit of {max}{doc}. Without `{flag}`, it runs with a default that leans toward accidents (many items). Add `{flag} {max}` and run it again."
+source = "21cd15f8c705"
+text = "Run `{cmd}` within the item limit of {max}{doc}. Without `{flag}`, it runs with a default of many items. Add `{flag} {max}` and run it."
 
 [guard.pipeline.limit_missing_unset]
-source = "534b93845317"
-text = "Run `{cmd}` with `{flag}`{doc}. Without `{flag}`, it runs with a default that leans toward accidents. Decide the number of items, add `{flag}`, and run it again."
+source = "a1a598ab9351"
+text = "Run `{cmd}` with `{flag}`{doc}. Without `{flag}`, its default can be more items than intended. Decide the number of items, add `{flag}`, and run it."
 
 [guard.pipeline.targets]
 source = "5a0701bd2a7f"
 text = " ({targets})"
 
 [guard.tmux.unnamed]
-source = "5943d285c261"
-text = "Running tmux kill-server / kill-session without naming the socket it reaches is forbidden (a form with neither `-S` nor `-L` lands on the user's tmux server inside a pane, because `$TMUX` wins, even when it is prefixed with `TMUX_TMPDIR` or passed through a wrapper such as `env -i`, and every session ends). For a throwaway server, first run `tmux -S <socket> list-sessions` on the same socket to see where it lands, then name the socket with `tmux -S <socket> kill-server` (or `-L <name>`). If you want the user's server ended, the user types it themself. Detected command: {command}"
+source = "3f7e8271ddac"
+text = "Running tmux kill-server / kill-session without naming the socket is forbidden (with neither `-S` nor `-L`, `$TMUX` wins inside a pane and every session of the user's tmux server ends, also with `TMUX_TMPDIR` in front or through `env -i`). For a throwaway server that you started, check the target with `tmux -S <socket> list-sessions`, then run `tmux -S <socket> kill-server` (or use `-L <name>`). The user ends their own server themself. Detected command: {command}"
 
 [guard.tmux.users]
-source = "6d7b269cf2fd"
-text = "This tmux kill-server / kill-session names the socket of the user's tmux server (`-L default`, an empty value, a path directly under `/tmp/tmux-<uid>/`, or the variable `$TMUX`), so it is forbidden. Name the socket of a throwaway server. If you want the user's server ended, the user types it themself. Detected command: {command}"
+source = "85a033d81d32"
+text = "This tmux kill-server / kill-session names the socket of the user's tmux server (`-L default`, an empty value, a path directly under `/tmp/tmux-<uid>/`, or the variable `$TMUX`), so it is forbidden. Name the socket of a throwaway server that you started with `-S <socket>`. The user ends their own server themself. Detected command: {command}"
 
 [guard.git.push_default]
-source = "751afa23cea7"
-text = "This clone is a Worker's clone in the PR flow (setting [tasks] flow = \"pr\"), so a push to the default branch is forbidden (the work reaches the default branch through a push to a branch and a PR that the Organizer merges). Push a branch and open a PR with gh pr create{doc}. To work by pushing to the default branch, write \"push\" for [tasks] flow in the settings."
+source = "df772f761b86"
+text = "This clone is a Worker's clone in the PR flow (setting [tasks] flow = \"pr\"), so a push to the default branch is forbidden (the work goes through a branch and a PR that the Organizer merges). If you are on the default branch, run `git switch -c <branch>` first. Push the branch with `git push -u origin <branch>` and open a PR with `gh pr create`{doc}. The user decides whether to change the flow."
 
 [handover.build]
 source = "370c659726b9"
@@ -283,15 +283,15 @@ source = "06f8c545c557"
 text = "the formatting command failed"
 
 [post_format.formatted]
-source = "be60298fa264"
-text = "Formatting was applied right after this edit: {paths}. The content on disk has changed, so read the file again before editing it next."
+source = "bad176a0716d"
+text = "The formatter rewrote the file right after this edit: {paths}. Read it again before you edit it next."
 
 [post_format.not_passed]
-source = "ca02082360c8"
-text = "Formatting did not pass: {paths}"
+source = "f8e6d77604b6"
+text = "Formatting failed: {paths}"
 
 [post_format.timeout]
-source = "a8127c58e3cb"
+source = "f63e8473fb4a"
 text = "formatting did not finish within {seconds} seconds"
 
 [restart.absent]
@@ -783,24 +783,24 @@ source = "e55048afd179"
 text = "--role {given} cannot be given with --worker, which sets the role to {target_role}"
 
 [session_start.dirty]
-source = "32e1a9a9184a"
-text = "The working tree was already dirty when the session started (excluding pipeline output): {paths}{more}. This is not the work of this session. Do not fix it, delete it, or include it in a commit; talk with the owning session and decide the order ({ref:src/agents_harness/docs/agent-rules.md#エージェント運用の原則}). In a commit, list only the paths you touched explicitly."
+source = "c8d94146cd30"
+text = "The working tree had uncommitted changes when the session started (pipeline output excluded): {paths}{more}. They are not from this session: do not fix, delete or commit them, and decide the order with the session that owns them ({ref:src/agents_harness/docs/agent-rules.md#エージェント運用の原則}). Name only the paths you changed in a commit."
 
 [session_start.more]
 source = "6a0a9cffe4b9"
 text = " ({count} more)"
 
 [session_start.not_pinned]
-source = "c4cb8815fe7b"
-text = "The harness of this session (executable {running}) is not running from the version pinned for this clone ({fixed}, location {place}). Restart with {entry} restart --resume (a harness called by name is fixed to the PATH at the time the session started, and a harness of an older version looks for the old location and stops)."
+source = "8acf01eb3342"
+text = "The harness of this session ({running}) is not the version pinned for this clone ({fixed}, directory {place}). Restart with {entry} restart --resume (a harness called by name keeps the PATH of the session start, and an older version looks for its old directory and fails)."
 
 [session_start.peers]
-source = "ef0a6032eaf6"
-text = "{peers} Claude Code sessions are running on this machine (including this session). Check the others with ListAgents, and if your areas overlap, decide the order first with SendMessage."
+source = "db515f475d52"
+text = "{peers} Claude Code sessions are running on this machine, this one included. Check the others with ListAgents; if your areas overlap, decide the order with SendMessage first."
 
 [session_start.tmp]
-source = "a7c7cd5f6351"
-text = "Put working files (notes, drafts, throwaway scripts, intermediate data) in {dir} of this repository, not in the scratchpad outside the repository that the host names. Content that has to be kept (decisions, reasons, procedures) goes to docs or an Issue, not to a working file. The rule is in the skill tmp-workspace."
+source = "40a9c671e3bd"
+text = "Put working files (notes, drafts, throwaway scripts, intermediate data) in {dir} of this repository, not in the scratchpad outside the repository that the host names. Write what has to be kept (decisions, reasons, procedures) in docs or an Issue. The rule is in the skill tmp-workspace."
 
 [session_start.tmp_id]
 source = "573ddea537b3"
@@ -819,45 +819,45 @@ source = "9b05585829e2"
 text = "cannot start bash: {err}"
 
 [session_start_remote.nothing]
-source = "642c842bf8b7"
-text = "[node] install is empty (or node is disabled), so nothing is prepared for the cloud"
+source = "c42d0201d5cf"
+text = "[node] install is empty (or node is disabled), so nothing is prepared for the cloud session"
 
 [session_stop.failed]
-source = "8be4aab5fab9"
+source = "eab2a78522fd"
 text = "The check fails on the edits of this session:\n{failure}"
 
 [session_stop.headline]
-source = "21c97ae6cbf4"
+source = "d183a7b85553"
 one = "the end-of-turn check returned {count} note"
 other = "the end-of-turn check returned {count} notes"
 
 [session_stop.lint_failed]
-source = "4df95b014b13"
+source = "c50345fcacb3"
 text = "the check failed"
 
 [session_stop.lint_timeout]
-source = "237c10a9bf4f"
+source = "3c6635fec818"
 text = "The check did not finish within {seconds} seconds. Run it by hand."
 
 [session_stop.linter_failed]
-source = "fc9c6d6ba595"
+source = "1cb556aed3ba"
 text = "{name} fails on the edits of this session:\n{output}"
 
 [session_stop.linter_skipped]
-source = "1abda4e4f72d"
+source = "64b6220f4a94"
 text = "The {tool} integration of {linter} was not run because the tool is not available. Install: {install}"
 
 [session_stop.linters_missing]
-source = "4c0f8e82d6a0"
+source = "1710ac71f79d"
 text = "The tools for {names} are not available, so those files were not checked. Install: {install}"
 
 [session_stop.linters_over_limit]
-source = "1a9dac460efc"
+source = "27864c847407"
 one = "The per-extension checks have {count} target, so they are not run automatically. Run them by hand."
 other = "The per-extension checks have {count} targets, so they are not run automatically. Run them by hand."
 
 [session_stop.linters_timeout]
-source = "498a7088ff04"
+source = "fa67e1da0e05"
 text = "The per-extension checks did not finish within {seconds} seconds. Run them by hand."
 
 [session_stop.list_separator]
@@ -865,7 +865,7 @@ source = "2a21905f43e5"
 text = ", "
 
 [session_stop.over_limit]
-source = "5352ae6a83df"
+source = "bf6875d7a08a"
 one = "This session edited {count} file subject to the check, so it is not run automatically. Run it by hand."
 other = "This session edited {count} files subject to the check, so it is not run automatically. Run it by hand."
 
@@ -1066,8 +1066,8 @@ source = "0bff0dca16ed"
 text = "inspect the settings (what is in effect and what is not)"
 
 [cli.command.guard_cases]
-source = "d1dd3cc84d15"
-text = "runs the guard case table specific to this clone (.config/agent-harness-cases.toml)"
+source = "bba8b37ca16f"
+text = "runs the guard table tests of this clone (.config/agent-harness-cases.toml)"
 
 [cli.command.sync]
 source = "ba6f6861f7e4"
@@ -1262,8 +1262,14 @@ source = "48cbb8d2a5b2"
 text = "Usage: harness <subcommand> [args...]\nThe hook wiring and the git hooks start the same subcommands from the bootstrap .agents/harness/bin/bootstrap in a derived repository, and from src/agents_harness/bin/bootstrap in the harness repository\n\nSubcommands:\n{rows}\n\nArguments are passed to the destination as they are. <subcommand> --help prints the description at the head of the destination tool (what it looks at and how to use it) and exits."
 
 [cli.hook_usage]
-source = "35cc25189e23"
-text = "Usage: harness hook <name> [args...]\n\nHook names:\n{names}"
+source = "df1eea70da8a"
+text = '''
+Usage: harness hook <name> [args...]
+
+Hook names:
+{names}
+
+The hook settings of the host call these. Only guard stops an operation; the others return notes. Details: {ref:src/agents_harness/docs/hooks.md#止める権限は-1-か所に閉じる}.'''
 
 [cli.not_ported]
 source = "2f344fa3dae6"
@@ -4316,7 +4322,7 @@ one = "the index of {whole} is out of range ({key} has {count} item)"
 other = "the index of {whole} is out of range ({key} has {count} items)"
 
 [guard_cases.no_executable]
-source = "60348c34fd08"
+source = "e0e10f18df34"
 text = "error(cannot start): cannot find the location of the executable"
 
 [guard_cases.spawn]
@@ -4328,12 +4334,12 @@ source = "87d09c57272c"
 text = "error(cannot start): {program}: {err}"
 
 [guard_cases.no_cases]
-source = "bf6daf303e03"
-text = "; {path} does not exist, so the repository-specific guard cases were not run"
+source = "fc214434d0d4"
+text = "; {path} does not exist, so the guard table tests of this repository were not run"
 
 [guard_cases.config_skipped]
-source = "3f0514c8335e"
-text = "; config-dependent cases were not run (guard.name in the TOML is empty)"
+source = "acc2c3f1bb49"
+text = "; rows that depend on the settings were not run (guard.name in the TOML is empty)"
 
 [guard_cases.cases_file]
 source = "d4841e559e87"
@@ -11678,16 +11684,16 @@ source = "8dabc0a0b331"
 text = "Japanese (ja)"
 
 [session_start.no_role]
-source = "d194aa9e7263"
-text = "The pane of this session has no role ({env}) and was not given the role text either ({clone}: {place}). Operations that work by role, such as harness workers add and harness workers remove, cannot be used. How to repair it: {fix}."
+source = "91928483d7f7"
+text = "The pane of this session has no role ({env}) and was not given the role text ({clone}: {place}). Operations that need a role, such as harness workers add and harness workers remove, cannot be used. To repair it: {fix}."
 
 [session_start.role_fix_organizer]
-source = "8e53450992a1"
-text = "tell the user, and once they agree, start it again, continuing the conversation, with the role text and the flags of the committed settings, by harness restart --role organizer --resume --from-config"
+source = "1eb0590b9644"
+text = "tell the user, and once they agree, run harness restart --role organizer --resume --from-config (it restarts with the role text and the flags of the committed settings and continues the conversation)"
 
 [session_start.role_fix_worker]
-source = "867be02b7c5f"
-text = "tell the user, and once they agree, ask the Organizer to run harness restart --worker {number} --resume --from-config (it starts it again, continuing the conversation, with the role text and the flags of the committed settings. A Worker cannot restart its own pane with --from-config)"
+source = "bca249b97cf7"
+text = "tell the user, and once they agree, ask the Organizer to run harness restart --worker {number} --resume --from-config (it restarts with the role text and the flags of the committed settings and continues the conversation; a Worker cannot restart its own pane with --from-config)"
 
 [session_start.role_place_organizer]
 source = "3594bcb2172a"
@@ -11698,20 +11704,20 @@ source = "89a5624ba031"
 text = "Worker clone"
 
 [session_start.flow_push]
-source = "0cca6b6a88d4"
-text = "The flow of the work in this repository is the push flow (setting [tasks] flow): the Worker works on the default branch, pushes to it, and reports with harness tasks report. The Organizer reads the pushed commits and accepts them."
+source = "d2926865c8b1"
+text = "This repository uses the push flow (setting [tasks] flow): the Worker works on the default branch, pushes, and reports with harness tasks report. The Organizer reads the pushed commits and accepts them."
 
 [session_start.flow_pr]
-source = "1f3ec51b71f0"
-text = "The flow of the work in this repository is the PR flow (setting [tasks] flow): the Worker works on a branch, pushes it, opens a PR with Fix #<Issue number> in the body, and reports with harness tasks report (the guard stops a push to the default branch). The Organizer reviews on the PR, merges it by {method}, and then accepts it with harness tasks accept."
+source = "3c0378e1aa55"
+text = "This repository uses the PR flow (setting [tasks] flow): the Worker works on a branch, pushes it, opens a PR with Fix #<Issue number> in the body, and reports with harness tasks report (the guard stops a push to the default branch). The Organizer reviews the PR, merges it by {method}, and accepts it with harness tasks accept."
 
 [session_start.flow_pr_check]
-source = "e89eec0f6e2b"
-text = " The check a Worker runs before a push is {check} (setting [tasks] push_check)."
+source = "55eded1c2b46"
+text = " Before a push, a Worker runs the check {check} (setting [tasks] push_check)."
 
 [session_start.flow_pr_check_invalid]
-source = "6b964b379cd4"
-text = " The check a Worker runs before a push cannot be named, because the setting cannot be read: {why}. Do not pick a check by guess; ask the Organizer."
+source = "dcbec858206a"
+text = " The check a Worker runs before a push is unknown, because the setting cannot be read: {why}. Do not guess one; ask the Organizer."
 
 [tmp_clean.keep_alive]
 source = "f2797c1c2a65"
@@ -12222,7 +12228,7 @@ source = "64b5ea6292bb"
 text = "the path of the body file cannot be told"
 
 [guard.publish.why_written]
-source = "5aa5c8c25da9"
+source = "080cb7efb48c"
 text = "another command or script of the same line writes or rewrites the body file, so what will be sent cannot be read; run what writes the file first, in a call of its own, then run gh in the next call"
 
 [guard.publish.why_stdin]
@@ -12238,24 +12244,24 @@ source = "2e53dba8bad4"
 text = "the body file {path} cannot be read"
 
 [guard.publish.no_verify]
-source = "f0e48ebce5e4"
-text = "Stopped: `git push --no-verify` skips the pre-push hook that checks for names and addresses that must not be published. Run it without `--no-verify`."
+source = "160fa0fef8bc"
+text = "Stopped: with `git push --no-verify`, the pre-push hook that checks for names and addresses that must not be published does not run. Run `git push` without `--no-verify`."
 
 [guard.publish.more]
 source = "39d2ec6b3388"
 text = " and {count} more"
 
 [guard.publish.found]
-source = "d2dd201c4234"
+source = "42c08194bb0a"
 text = "Stopped: the text to be sent to GitHub has a word of the list of names that must not be published: {places}. The word is not shown. Rewrite those lines and run it again."
 
 [guard.publish.unreadable]
-source = "5a3de0bd5382"
+source = "72f431e16570"
 text = "Stopped: the text to be sent to GitHub cannot be read before the command runs: {why}. Write the body to a file first, and pass it with `--body-file <path>` (`--notes-file` for a release, `-F <key>=@<path>` for `gh api`), with the path written as it is."
 
 [guard.publish.email]
-source = "90df7205347e"
-text = "Stopped: `--author-email` takes only a GitHub noreply address (`<ID>+<user>@users.noreply.github.com`)."
+source = "3a85d77d6b23"
+text = "Stopped: `--author-email` takes only a GitHub noreply address (`<ID>+<user>@users.noreply.github.com`). Run it with that address."
 
 [cli.command.publish_check]
 source = "f9fe120a18fa"

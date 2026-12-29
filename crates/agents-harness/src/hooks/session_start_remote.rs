@@ -46,7 +46,7 @@ pub fn main() -> i32 {
             "{}",
             msg!(
                 "session_start_remote.nothing",
-                "[node] install が空（か node が無効）なので、クラウドの準備は何もしない"
+                "[node] install が空（か node が無効）なので、クラウドのセッションの準備はしない"
             )
         );
         return 0;

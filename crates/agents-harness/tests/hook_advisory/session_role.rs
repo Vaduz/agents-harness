@@ -6,7 +6,7 @@ use serde_json::json;
 use std::path::{Path, PathBuf};
 
 /// What the sentence starts with (the words of the first clause).
-const MARK: &str = "このセッションの pane は役割（AGENT_ROLE）を持たず、役割文も渡っていない";
+const MARK: &str = "このセッションのペインには役割（AGENT_ROLE）が無く、役割文も渡されていない";
 
 /// The Organizer's clone `repo` with a remote and one commit, and (when `workers` is true) the Worker clone `repo2` cloned from that remote next to it.
 fn clones(scratch: &Scratch, workers: bool) -> (PathBuf, Option<PathBuf>) {
@@ -66,8 +66,8 @@ fn a_pane_without_a_role_in_a_worker_clone_or_an_organizer_clone_with_a_worker_i
     assert!(got.contains(MARK), "{got}");
     assert!(got.contains("（repo2 は Worker の clone）"), "{got}");
     assert!(
-        got.contains("Organizer に harness restart --worker 2 --resume --from-config を打ってもらう")
-            && got.contains("ユーザに伝え、了承を得てから")
+        got.contains("Organizer に harness restart --worker 2 --resume --from-config の実行を依頼する")
+            && got.contains("ユーザに伝えて了承を得てから")
             && !got.contains("--role worker")
             && !got.contains("--new"),
         "{got}"
@@ -75,7 +75,7 @@ fn a_pane_without_a_role_in_a_worker_clone_or_an_organizer_clone_with_a_worker_i
     let got = said(&organizer, &[pane()]);
     assert!(got.contains(MARK), "{got}");
     assert!(
-        got.contains("ユーザに伝え、了承を得てから、harness restart --role organizer --resume --from-config")
+        got.contains("ユーザに伝えて了承を得てから、harness restart --role organizer --resume --from-config")
             && !got.contains("引き継がれない")
             && !got.contains("--new"),
         "{got}"

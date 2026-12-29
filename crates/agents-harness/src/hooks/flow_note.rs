@@ -21,24 +21,25 @@ pub fn sentence(role: &str, setting: Setting, check: &Result<Vec<String>, String
     match setting.flow {
         Flow::Push => msg!(
             "session_start.flow_push",
-            "このリポジトリの作業の流れは push の形（設定 [tasks] flow）: Worker は既定のブランチで作業して push し、harness tasks report で報告する。Organizer は push 済みの commit を読んで検収する。"
+            "このリポジトリの作業の流れは push の形（設定 [tasks] flow）: Worker は既定のブランチで作業して push し、harness tasks report で報告する。\
+             Organizer は push 済みの commit を読んで受け入れる。"
         ),
         Flow::Pr => {
             let flow = msg!(
                 "session_start.flow_pr",
                 "このリポジトリの作業の流れは PR の形（設定 [tasks] flow）: Worker は branch で作業して push し、本文に Fix #<Issue 番号> と書いた PR を出して harness tasks report で報告する（既定のブランチへの push は guard が止める）。\
-                 Organizer は PR の上でレビューし、{method} で merge してから harness tasks accept で受け入れる。",
+                 Organizer は PR をレビューし、{method} で merge してから harness tasks accept で受け入れる。",
                 method = setting.merge_method.as_str()
             );
             let check = match check {
                 Ok(words) => msg!(
                     "session_start.flow_pr_check",
-                    "Worker が push の前に回す検査は {check}（設定 [tasks] push_check）。",
+                    "Worker が push の前に実行するチェックは {check}（設定 [tasks] push_check）。",
                     check = words.join(" ")
                 ),
                 Err(why) => msg!(
                     "session_start.flow_pr_check_invalid",
-                    "Worker が push の前に回す検査は、設定を読めないので名指せない: {why}。推測で検査を選ばず、Organizer へ聞く。",
+                    "Worker が push の前に実行するチェックは、設定を読めないので分からない: {why}。推測で選ばず、Organizer に聞く。",
                     why = why
                 ),
             };
@@ -92,7 +93,7 @@ mod tests {
         assert_eq!(sentence("  ", Setting::default(), &Ok(vec![])), "");
         // The check is named in the PR flow only (the push flow has no such step), and an unreadable value says why and sends the Worker to the Organizer instead of naming a check.
         assert!(
-            pr.contains("make check") && !pr.contains("検査は harness check"),
+            pr.contains("make check") && !pr.contains("チェックは harness check"),
             "{pr}"
         );
         assert!(!push.contains("push_check"), "{push}");

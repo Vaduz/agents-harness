@@ -91,7 +91,7 @@ fn run_lint(advisory: &Advisory, root: &Path, paths: &[String]) -> String {
         Err(process::Failure::Timeout) => {
             return msg!(
                 "session_stop.lint_timeout",
-                "検査が {seconds} 秒で終わらなかった。手で回すこと。",
+                "チェックが {seconds} 秒で終了しなかった。手動で実行する。",
                 seconds = LINT_TIMEOUT
             );
         }
@@ -107,7 +107,7 @@ fn run_lint(advisory: &Advisory, root: &Path, paths: &[String]) -> String {
         done.stdout.trim()
     };
     if body.is_empty() {
-        return msg!("session_stop.lint_failed", "検査が失敗した");
+        return msg!("session_stop.lint_failed", "チェックが失敗した");
     }
     let chars: Vec<char> = body.chars().collect();
     chars[chars.len().saturating_sub(1800)..].iter().collect()
@@ -162,7 +162,7 @@ fn run_lint_json(exe: &Path, root: &Path, paths: &[String], max_files: i64) -> R
     match process::timed::run(exe, &args, root, LINT_TIMEOUT) {
         Err(process::Failure::Timeout) => Err(vec![msg!(
             "session_stop.linters_timeout",
-            "拡張子ごとの検査が {seconds} 秒で終わらなかった。手で回すこと。",
+            "拡張子ごとのチェックが {seconds} 秒で終了しなかった。手動で実行する。",
             seconds = LINT_TIMEOUT
         )]),
         Err(process::Failure::Spawn(_)) => Err(Vec::new()),
@@ -198,7 +198,7 @@ fn over_limit_note(body: &serde_json::Value) -> Option<String> {
     truthy_field(body, "overLimit").then(|| {
         msg!(
             "session_stop.linters_over_limit",
-            "拡張子ごとの検査に渡す対象が {count} 件あるので自動では検査しない。手で回すこと。",
+            "拡張子ごとのチェックの対象が {count} 件あるので、自動では実行しない。手動で実行する。",
             count = field(body, "overLimit")
         )
     })
@@ -211,7 +211,7 @@ fn failed_notes(body: &serde_json::Value) -> Vec<String> {
         .map(|row| {
             msg!(
                 "session_stop.linter_failed",
-                "{name} がこのセッションの編集分で落ちている:\n{output}",
+                "このセッションの編集で {name} が失敗する:\n{output}",
                 name = field(row, "name"),
                 output = field(row, "output")
             )
@@ -228,7 +228,7 @@ fn missing_note(body: &serde_json::Value) -> Option<String> {
     (!missing.is_empty()).then(|| {
         msg!(
             "session_stop.linters_missing",
-            "{names} の道具が無いので、その分は検査していない。入れる: {install}",
+            "{names} のツールが無いので、その分はチェックしていない。インストール: {install}",
             names = missing.join(&msg!("session_stop.list_separator", "・")),
             install = field(body, "install")
         )
@@ -241,7 +241,7 @@ fn skipped_notes(body: &serde_json::Value) -> Vec<String> {
         .map(|row| {
             msg!(
                 "session_stop.linter_skipped",
-                "{linter} の {tool} 連携は道具が無いので回していない。入れる: {install}",
+                "{linter} の {tool} 連携は、ツールが無いので実行していない。インストール: {install}",
                 linter = field(row, "linter"),
                 tool = field(row, "tool"),
                 install = field(row, "install")
@@ -276,7 +276,7 @@ pub fn main() -> i32 {
         if max_files != 0 && paths.len() as i64 > max_files {
             notes.push(msg!(
                 "session_stop.over_limit",
-                "このセッションで編集した検査対象が {count} 件あるので自動では検査しない。手で回すこと。",
+                "このセッションで編集したチェックの対象が {count} 件あるので、自動では実行しない。手動で実行する。",
                 count = paths.len()
             ));
         } else {
@@ -284,7 +284,7 @@ pub fn main() -> i32 {
             if !failure.is_empty() {
                 notes.push(msg!(
                     "session_stop.failed",
-                    "検査がこのセッションの編集分で落ちている:\n{failure}",
+                    "このセッションの編集でチェックが失敗する:\n{failure}",
                     failure = failure
                 ));
             }
@@ -302,7 +302,7 @@ pub fn main() -> i32 {
     } else {
         msg!(
             "session_stop.headline",
-            "turn の終わりの検査で {count} 件返した",
+            "turn の終わりのチェックの指摘が {count} 件ある",
             count = notes.len()
         )
     };

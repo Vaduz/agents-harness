@@ -424,12 +424,12 @@ mod tests {
     fn headline_note_reads_both_languages() {
         let cases = [
             (
-                "0 config + 0 owner cases, 0 failures（.config/agent-harness-cases.toml）・config 依存のケースは回していない（TOML の guard.name が空）",
-                "config 依存のケースは回していない（TOML の guard.name が空）",
+                "0 config + 0 owner cases, 0 failures（.config/agent-harness-cases.toml）・設定に依存する行は実行していない（TOML の guard.name が空）",
+                "設定に依存する行は実行していない（TOML の guard.name が空）",
             ),
             (
-                "0 config + 0 owner cases, 0 failures (.config/agent-harness-cases.toml); config-dependent cases were not run (guard.name in the TOML is empty)",
-                "config-dependent cases were not run (guard.name in the TOML is empty)",
+                "0 config + 0 owner cases, 0 failures (.config/agent-harness-cases.toml); rows that depend on the settings were not run (guard.name in the TOML is empty)",
+                "rows that depend on the settings were not run (guard.name in the TOML is empty)",
             ),
             (
                 "0 config + 0 owner cases, 0 failures（.config/agent-harness-cases.toml）",

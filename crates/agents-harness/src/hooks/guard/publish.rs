@@ -237,7 +237,8 @@ fn unreadable(plan: &Plan, published: &Published, names: &[Name]) -> Option<Stri
             Why::Path => msg!("guard.publish.why_path", "本文のファイルのパスを決められない"),
             Why::Written => msg!(
                 "guard.publish.why_written",
-                "本文のファイルを同じ行の別のコマンドや script が書くか書き換えるので、送る中身を読めない。ファイルを書くほうを先に単独の呼び出しで実行し、その後の呼び出しで gh を打つ"
+                "本文のファイルを同じ行の別のコマンドや script が書くか書き換えるので、送る中身を読めない。\
+                 ファイルを書くほうを先に単独の呼び出しで実行し、その後の呼び出しで gh を実行する"
             ),
             Why::Stdin => msg!("guard.publish.why_stdin", "標準入力の中身がコマンドの行に無い"),
             Why::Editor => msg!(
@@ -269,7 +270,8 @@ pub fn check(guard: &Guard, command: &str, plan: &Plan) -> Verdict {
     if plan.skips_push_hook {
         return guard.deny(msg!(
             "guard.publish.no_verify",
-            "`git push --no-verify` は、公開しない名前とアドレスを確認する pre-push の hook を飛ばすので停止した。`--no-verify` を付けずに打つ。"
+            "`git push --no-verify` は、公開しない名前とアドレスを確認する pre-push の hook が実行されないので止めた。\
+             `--no-verify` を付けずに `git push` を実行する。"
         ));
     }
     if !plan.sends {
@@ -287,14 +289,15 @@ pub fn check(guard: &Guard, command: &str, plan: &Plan) -> Verdict {
         }
         return guard.deny(msg!(
             "guard.publish.found",
-            "GitHub へ送る文に、公開しない名前の一覧に当たる語があるので停止した: {places}。語は表示しない。該当の行を書き直してから打ち直す。",
+            "GitHub へ送る文に、公開しない名前の一覧に当たる語があるので止めた: {places}。語は表示しない。該当の行を書き直してから、もう一度実行する。",
             places = listed
         ));
     }
     if let Some(why) = unreadable(plan, published, names) {
         return guard.deny(msg!(
             "guard.publish.unreadable",
-            "GitHub へ送る文を、実行の前に読めないので停止した: {why}。本文は先にファイルに書き、`--body-file <パス>`（release は `--notes-file`、`gh api` は `-F <キー>=@<パス>`）で、パスをそのまま書いて渡す。",
+            "GitHub へ送る文を実行の前に読めないので止めた: {why}。\
+             本文は先にファイルに書き、`--body-file <パス>`（release は `--notes-file`、`gh api` は `-F <キー>=@<パス>`）で、パスをそのまま書いて渡す。",
             why = why
         ));
     }
@@ -302,7 +305,8 @@ pub fn check(guard: &Guard, command: &str, plan: &Plan) -> Verdict {
     if address.into_iter().any(|text| !private_names::is_noreply(text)) {
         return guard.deny(msg!(
             "guard.publish.email",
-            "`--author-email` に使えるのは GitHub の noreply のアドレス（`<ID>+<ユーザ名>@users.noreply.github.com`）だけなので停止した。"
+            "`--author-email` に指定できるのは GitHub の noreply のアドレス（`<ID>+<ユーザ名>@users.noreply.github.com`）だけなので止めた。\
+             そのアドレスを指定して実行する。"
         ));
     }
     Ok(())

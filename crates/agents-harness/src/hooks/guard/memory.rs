@@ -43,18 +43,14 @@ const MEMORY_CLEANUP: &[&str] = &["rm", "rmdir"];
 fn memory_reason(guard: &Guard) -> String {
     let place = match guard.entry("DOCS", "memory") {
         Some(found) if found.truthy() => {
-            msg!(
-                "guard.memory.place",
-                "覚えておくべきことは {place} に書いて commit すること。",
-                place = found.python_str()
-            )
+            msg!("guard.memory.place", "保存先は {place} 。", place = found.python_str())
         }
         _ => String::new(),
     };
     msg!(
         "guard.memory.reason",
-        "エージェントのメモリ機能は使わない（知識はリポジトリに置く）。環境ローカルな保存先はリポジトリ外なので hook も pre-commit も\
-         検査も見ず、その環境からしか読めない知識が残って、メモリを持つエージェントと持たないエージェントで判断が食い違う。{place}",
+        "エージェントのメモリ機能への書き込みは禁止（知識はリポジトリに置く）。メモリはリポジトリの外の、その環境にしか無いので、ほかのエージェントに伝わらず、判断が食い違う。\
+         hook も pre-commit も読まない。残す内容は、リポジトリのファイルに書いて commit する。{place}",
         place = place
     )
 }

@@ -160,9 +160,8 @@ fn pinned_note(root: &Path) -> String {
     let running = pin::exe::current_exe().map_or(String::new(), |exe| exe.display().to_string());
     msg!(
         "session_start.not_pinned",
-        "このセッションの harness（実行ファイル {running}）は、この clone の固定したバージョン（{fixed}・置き場 {place}）で動いていない。\
-         {entry} restart --resume で再起動する（名前で呼ぶ harness は、セッションを開始した時点の PATH で固まり、\
-         旧のバージョンのままだと旧の置き場を探して止まる）。",
+        "このセッションの harness（{running}）は、この clone が固定したバージョン（{fixed}・ディレクトリ {place}）ではない。\
+         {entry} restart --resume で再起動する（名前で呼ぶ harness は開始の時点の PATH を使い続け、古いバージョンのディレクトリを探して失敗する）。",
         running = running,
         fixed = fixed,
         place = place.display(),
@@ -184,9 +183,8 @@ fn tmp_note(advisory: &Advisory, root: &Path, payload: &serde_json::Value) -> St
     };
     msg!(
         "session_start.tmp",
-        "作業用のファイル（メモ・下書き・使い捨てのスクリプト・中間データ）は、ホストが示すリポジトリの外の scratchpad ではなく、\
-         このリポジトリの {dir} に置く。残す必要のある内容（決定・理由・手順）は、作業用のファイルに留めず、docs か Issue に書く。\
-         規則は skill tmp-workspace にある。",
+        "作業用のファイル（メモ・下書き・使い捨てのスクリプト・中間データ）は、ホストが示すリポジトリの外の scratchpad に置かず、このリポジトリの {dir} に置く。\
+         残す内容（決定・理由・手順）は docs か Issue に書く。規則は skill tmp-workspace。",
         dir = format!("tmp/claude-{id}-<{}>/", msg!("session_start.tmp_name", "作業名"))
     )
 }
@@ -200,8 +198,8 @@ fn build_context(peers: usize, paths: &[String], notes: &[&str; 4]) -> String {
     if peers > 1 {
         lines.push(msg!(
             "session_start.peers",
-            "このマシンで Claude Code のセッションが {peers} 本動いている（このセッションを含む）。\
-             ListAgents で相手を確認し、担当範囲が重なるなら SendMessage で先に順番を決めること。",
+            "このマシンで Claude Code のセッションが {peers} 個動いている（このセッションを含む）。\
+             ListAgents で相手を確認し、担当の範囲が重なるなら、SendMessage で先に順番を決める。",
             peers = peers
         ));
     }
@@ -218,9 +216,9 @@ fn build_context(peers: usize, paths: &[String], notes: &[&str; 4]) -> String {
         };
         lines.push(msg!(
             "session_start.dirty",
-            "セッション開始時点で作業ツリーが汚れている（パイプライン出力を除く）: {paths}{more}。これはこのセッションの成果ではない。\
-             直したり消したり commit に巻き込んだりせず、持ち主のセッションと話して順番を決める\
-             （{ref:src/agents_harness/docs/agent-rules.md#エージェント運用の原則}）。commit は触ったパスだけを明示列挙すること。",
+            "セッションの開始の時点で、ワーキングツリーに commit していない変更がある（パイプラインの出力を除く）: {paths}{more}。\
+             このセッションの変更ではないので、直さず、消さず、commit に入れず、持ち主のセッションと順番を決める（{ref:src/agents_harness/docs/agent-rules.md#エージェント運用の原則}）。\
+             commit には、触ったパスだけを指定する。",
             paths = shown.join(" / "),
             more = more
         ));
