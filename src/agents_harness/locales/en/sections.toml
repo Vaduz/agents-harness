@@ -1984,22 +1984,22 @@ en_hash = "d1bb0d1b7d36"
 file = "src/agents_harness/docs/code-checks.md"
 ja = "テストのカバレッジ"
 en = "test-coverage"
-ja_hash = "18e068e3d66a"
-en_hash = "dae97aa28278"
+ja_hash = "1568eb9fc4bd"
+en_hash = "799c54dae860"
 
 [[section]]
 file = "src/agents_harness/docs/code-checks.md"
 ja = "カバレッジに数える行"
 en = "lines-that-are-counted"
-ja_hash = "303c8f1d18ea"
-en_hash = "50fff01f496a"
+ja_hash = "c00c2e18ec3f"
+en_hash = "598cec535de6"
 
 [[section]]
 file = "src/agents_harness/docs/code-checks.md"
 ja = "カバレッジのツールと実行"
 en = "tools-and-runs-of-coverage"
-ja_hash = "4b971e7545b9"
-en_hash = "20111a446425"
+ja_hash = "36c6d38eaa4d"
+en_hash = "7ac697cc2597"
 
 [[section]]
 file = "src/agents_harness/docs/code-checks.md"
