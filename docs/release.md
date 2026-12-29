@@ -247,7 +247,12 @@ gh run view <run の databaseId> --log
 ```
 
 `headBranch` が `<probe>` の run を読み、ログに `running package: agents-harness <今のバージョン>` があることも確認する。run が失敗したときと、
-この行が無いときは、不具合として調べ、直した後に次の連番の名前でアセットを作るところからやり直す。
+この行が無いときは、原因を調べる。原因が一時的なもの（GitHub の API の失敗、ランナーの失敗）のときは、ユーザに確認してから、同じ `<probe>` で手動起動し、
+成功することを確認する。原因がアセットか `<sha>` の commit にあるときは、直した後に次の連番の名前でアセットを作るところからやり直す。
+
+```bash
+gh workflow run smoke-macos.yml -f tag=<probe>
+```
 
 ## テスト用の Release を消す
 

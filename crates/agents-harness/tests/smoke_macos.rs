@@ -121,7 +121,8 @@ fn the_version_step_compares_by_the_form_of_the_tag() {
     let rc = answer("2.56.0-rc.1");
     let none = "running package: agents-harness unknown".to_string();
 
-    // `refused` is the message the step ends with; `None` means that the step passes.
+    // `refused` is the message the step ends with. `None` means that no message of the step appears; the step then passes
+    // only when `code` is 0.
     let check = |tag: &str, answer: &str, code: i32, refused: Option<&str>| {
         let done = run(root, answer, code, Some(tag));
         let out = String::from_utf8_lossy(&done.stdout);
