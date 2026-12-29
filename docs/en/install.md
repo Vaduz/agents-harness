@@ -229,9 +229,9 @@ mise settings set github.credential_command 'gh auth token --hostname github.com
    those edits are included when `init` adds the hook settings and stages the file.
 4. Depending on the files you already had, `harness doctor` exits with code 1. Handle the cases that apply by hand.
    - If you keep your own `.gitignore` (skipped, conflicted, or its unit declined) and it does not ignore the contents of `log/` and `tmp/`, add the four lines `log/*`, `!log/.gitkeep`, `tmp/*` and `!tmp/.gitkeep`.
-   - If there are headings that are not in the table of contents of `AGENTS.md` (C21 of doctor), add links to the headings that `harness docs` shows. This applies when you keep your own `AGENTS.md`, and also when you have your own documents directly under `docs/`, even if the seed `AGENTS.md` was applied. If you do not link them, write `require_index_coverage = false` under `[docs]` in `.config/agent-harness.toml`.
-   - If `harness docs` shows other problems (C21 of doctor; for example links to a `.md` file that name no heading), fix the places it shows. If you keep links that name no heading, write `require_anchor = false` under `[docs]`.
-   - If your own `.md` files do not follow the markup rules of the harness (T06 of doctor; for example documents with tables or bold, or documents whose first heading alone is `#` and the rest `##`), fix the places that `harness markup` shows. If you do not fix them, exclude them by writing the file path and a reason in `[docs.markup_exempt]`. To exclude a whole directory, write it in `[docs.markup_exempt_dirs]`.
+   - If your own documents do not follow the harness's rules for documents (C21 and T06 of doctor), "next steps" of `init` shows the number of findings, how to fix them and how to stop the check.
+     `init` does not stop any check on its own. To see this later, read "Next step" of C21 and T06 in `harness doctor`.
+     While findings remain, CI fails, because the CI workflow the harness places runs `harness doctor` too.
 5. Do one of the following with the files that could not be applied. "next steps" shows the same steps.
    - Fix the file by hand and then record it with `harness template apply --resolved <path>`. Fixing it alone leaves no common base with the template, so the error continues until you record it.
    - Decline the unit with `harness template apply --decline <unit>`.

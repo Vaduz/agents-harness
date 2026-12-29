@@ -1,5 +1,6 @@
 //! Whether the table of contents points to all the headings of `[docs] roots`.
 
+use crate::doc::check_docs::reason;
 use std::collections::BTreeSet;
 use std::fs;
 
@@ -34,7 +35,7 @@ pub fn check_index_coverage(values: &[(String, Value)]) -> Vec<Problem> {
             &index_rel,
             0,
             "",
-            "missing-index",
+            reason::MISSING_INDEX,
             &msg!("docs.missing_index", "目次のファイルを読み取れない"),
         )];
     };
@@ -80,7 +81,7 @@ pub fn check_index_coverage(values: &[(String, Value)]) -> Vec<Problem> {
                         &index_rel,
                         0,
                         &format!("{rel}#{anchor}"),
-                        "not-in-index",
+                        reason::NOT_IN_INDEX,
                         &msg!(
                             "docs.not_in_index",
                             "{rel} の見出し「{title}」へのリンクが目次に無い",

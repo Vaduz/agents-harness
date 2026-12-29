@@ -1,6 +1,7 @@
 //! The existence of file paths inside backticks (the same decision that ① of the check of the existence of references
 //! and ⑥ go through).
 
+use crate::doc::check_docs::reason;
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::LazyLock;
 
@@ -173,7 +174,7 @@ pub fn judge_paths(
                 matches = matches.join(" / ")
             );
         }
-        problems.push(problem(rel, *line, token, "missing-path", &detail));
+        problems.push(problem(rel, *line, token, reason::MISSING_PATH, &detail));
     }
     (problems, skipped)
 }

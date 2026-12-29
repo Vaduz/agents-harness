@@ -30,7 +30,9 @@
 //! (`usage_and_target_errors`), the first step's "(now <version>)" note and `--dry` for a bootstrap-only difference
 //! and a core.hooksPath-only difference (`version_change_and_hooks_path_are_counted`), the exit code when the
 //! handed-over sync fails (`failing_handover_makes_init_fail`), and common's `DerivedTree::init` itself
-//! (`derived_tree_init_builds_a_committed_tree`), and that init stages by itself (`init_stages_what_it_placed_and_nothing_else`).
+//! (`derived_tree_init_builds_a_committed_tree`), that init stages by itself
+//! (`init_stages_what_it_placed_and_nothing_else`), and what init and C21 say in a repository with documents of its own
+//! (`init_reports_the_documents_that_do_not_pass_and_changes_no_setting`).
 
 mod common;
 
@@ -1711,6 +1713,64 @@ fn init_stages_what_it_placed_and_nothing_else() {
     git_as(&locked, WHO, &args);
     assert!(staged(&locked).contains(&CONF_D.to_string()));
     assert_eq!(unstaged(&locked), Vec::<String>::new());
+}
+
+#[test]
+fn init_reports_the_documents_that_do_not_pass_and_changes_no_setting() {
+    let Some(lab) = Lab::new("init-documents") else {
+        return skip("what init says about the documents");
+    };
+    let placed_line = "- [このリポジトリのディレクトリ](./docs/directories.md#このリポジトリのディレクトリ)";
+    let head = "このリポジトリの文書に指摘がある";
+    // Passing example: a new repository passes both checks, and there is no item about the documents.
+    let new = lab.tree("new");
+    let done = lab.run(&new, &["init", "--language", "ja"], &[]);
+    assert_eq!(done.status.code(), Some(0), "{}{}", stdout(&done), stderr(&done));
+    assert!(!stdout(&done).contains(head), "{}", tail(&stdout(&done), 1500));
+
+    // Failing example: a repository with its own table of contents and document. The item has the counts, the way out of
+    // each kind, and the lines for the headings of the seed init placed; no setting is switched off.
+    let own = lab.tree("own");
+    commit_all(
+        &own,
+        &[
+            ("AGENTS.md", "# 前からある指示\n"),
+            ("docs/guide.md", "# 手引き\n\n**大事**\n"),
+        ],
+        "前から",
+    );
+    let done = lab.run(&own, &["init", "--language", "ja"], &[]);
+    let said = stdout(&done);
+    for part in [
+        head,
+        "目次に無い見出し 3",
+        "harness markup 1 件（1 ファイル）",
+        "harness config set docs.require_index_coverage false",
+        "\"docs/guide.md\" = \"<理由>\"",
+        "harness config set docs.enabled false",
+        placed_line,
+    ] {
+        assert!(said.contains(part), "{part}: {}", tail(&said, 2500));
+    }
+    assert!(!said.contains("require_anchor"), "{}", tail(&said, 2500));
+    let settings = fs::read_to_string(own.join(CONFIG)).expect("settings");
+    assert!(
+        !settings.lines().any(|line| line.starts_with("require_index_coverage")),
+        "init switched a check off"
+    );
+
+    // The table of contents is declined later and the map stays: C21 still names the lines that link it.
+    git_as(&own, WHO, &["commit", "-q", "--no-verify", "-m", "init"]);
+    let declined = lab.run(&own, &["template", "apply", "--decline", "agents-md"], &[]);
+    assert!(
+        own.join("docs/directories.md").is_file(),
+        "{}{}",
+        stdout(&declined),
+        stderr(&declined)
+    );
+    let doctor = stdout(&lab.run(&own, &["doctor"], &[]));
+    assert!(doctor.contains(placed_line), "{doctor}");
+    assert!(doctor.contains("docs.require_index_coverage false"), "{doctor}");
 }
 
 // // --- --dry, the staged display, and the choices for files with no base  ---------------------

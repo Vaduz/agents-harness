@@ -6,6 +6,7 @@
 //! The existence of the file itself is the business of `paths`, so a file that is not tracked is counted as out of scope
 //! here and not reported.
 
+use crate::doc::check_docs::reason;
 use std::collections::BTreeSet;
 use std::sync::LazyLock;
 
@@ -300,7 +301,7 @@ fn judge_namings(
         };
         check
             .problems
-            .push(problem(rel, one.line, &one.raw, "missing-name", &detail));
+            .push(problem(rel, one.line, &one.raw, reason::MISSING_NAME, &detail));
     }
     check
 }
