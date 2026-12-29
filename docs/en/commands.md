@@ -1069,13 +1069,13 @@ What is searched:
 - All tracked .md files (read from the working tree; symlinks are left out). Delivered documents and ADRs are included if they are tracked.
 - Files that start with a prefix of `[docs] search_exclude` in the settings are left out (default: tmp/).
 - A section runs from a heading (of any depth) to the line before the next heading.
-- A run of letters, digits and `_` is one term, lowercased (scripts that separate words with spaces, such as Latin and Cyrillic). Other characters (kana, kanji and so on) are cut into pairs of neighbors. A single kana or kanji cannot be searched.
+- A run of letters, digits and `_` is one term, lowercased (scripts that separate words with spaces, such as Latin and Cyrillic). Other characters (kana, kanji, hangul, Thai and so on, and symbols) are cut into pairs of neighbors. A single kana or kanji cannot be searched.
 - The order is decided by BM25. With `--path`, the statistics are still taken from everything.
 - No index is stored; the files are read at every run. The text of the documents is not sent out of the machine.
-- In a clone with `[docs] search_tokenizer = "sudachi"`, text is split into content words by the morphological analysis of Sudachi instead of pairs. `harness install` and the hook at the start of a session install the dictionary. If it is missing or cannot be read, a line on standard error says so, and pairs are used.
+- In a clone with `[docs] search_tokenizer = "sudachi"`, text is split into content words by the morphological analysis of Sudachi instead of pairs. doc-search does not fetch the dictionary; `harness install` and the hook at the start of a session install it. If it is missing or cannot be read, a line on standard error says so, and pairs are used.
 
 Output:
-- For each result, `path:first-last  heading` and the one line with the most query terms. The text of the section is not printed.
+- For each result, `path:first-last  heading` and the one line with the most query terms. The text of the section is not printed; to read on, open the printed range of lines.
 - --json prints an array of path, start, end, heading and line.
 
 Exit codes:
@@ -1097,7 +1097,7 @@ Reserves the next ADR number and prints the path of the file to create, so that 
 
 How the number is chosen:
 - The number after the largest of the ADRs on disk, the reservations, and the ADRs on the default branch of origin (the remote-tracking ref fetched last). Nothing is sent over the network, so run `git fetch` first if the ref is old.
-- Reservations are kept in the temporary directory of the OS. Clones with the same origin and the same first commit see the same reservations.
+- Reservations are kept in the temporary directory of the OS. Clones with the same origin and the same first commit see the same reservations. A session with another `TMPDIR` does not see them.
 - Reservations are not deleted. Return an unused number with `--release`, or leave the gap.
 - `harness docs` reports a number used twice as an error.
 
@@ -1123,11 +1123,11 @@ Follows the `.md` links from AGENTS.md and writes a TSV list with one line per l
 
 What is read:
 - The `.md` targets are followed breadth-first from AGENTS.md. Without a root, the current working directory is used.
-- Links inside code blocks and inline code are listed too (`harness docs` does not look there). `http` and `mailto` links, and links that are only `#`, are left out.
+- Links inside code blocks and inline code are listed too (`harness docs` does not look there). `http` and `mailto` links, and links that start with `#` (to a heading of the same file), are left out.
 - The command only makes the list; it judges nothing.
 
 Output:
-- The columns are `id`, `depth`, `src`, `line`, `target`, `anchor`, `nth` and `text`. `depth` is the distance from AGENTS.md, and `text` is the label of the link.
+- The columns are `id`, `depth`, `src`, `line`, `target`, `anchor`, `nth` and `text`. `depth` is the distance from AGENTS.md, and `text` is the label of the link, with each run of whitespace made one space.
 - `nth` says which occurrence of the same `target`, `anchor` and `text` in the same file the row is.
 - `id` follows the order of the rows, so it changes when the list is made again. `line` also moves with edits. To identify a row, use `src`, `target`, `anchor`, `text` and `nth`.
 - A summary of the counts is printed to standard error.

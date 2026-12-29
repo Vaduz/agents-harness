@@ -26,11 +26,11 @@ pub fn description() -> String {
 
 読むもの:
 - AGENTS.md から、リンク先の `.md` を幅優先でたどる。ルートを省略すると、実行した作業ディレクトリ。
-- コードブロックとインラインコードの中のリンクも 1 行にする（`harness docs` はそこを見ない）。`http`・`mailto` のリンクと、`#` だけのリンクは含めない。
+- コードブロックとインラインコードの中のリンクも 1 行にする（`harness docs` はそこを見ない）。`http`・`mailto` のリンクと、`#` で始まるリンク（同じファイルの見出しへのリンク）は含めない。
 - このコマンドは一覧を作るだけで、判定はしない。
 
 出力:
-- 列は `id`・`depth`・`src`・`line`・`target`・`anchor`・`nth`・`text`。`depth` は AGENTS.md からの距離、`text` はリンクの表示文字列。
+- 列は `id`・`depth`・`src`・`line`・`target`・`anchor`・`nth`・`text`。`depth` は AGENTS.md からの距離、`text` はリンクの表示文字列で、連続する空白は 1 つにする。
 - `nth` は、同じファイルの中で、同じ `target`・`anchor`・`text` の組み合わせが何番目かを示す。
 - `id` は並び順で付けるので、作り直すと変わる。`line` も編集でずれる。行を識別するには `src`・`target`・`anchor`・`text`・`nth` を使う。
 - 件数の要約は標準エラー出力に出す。
