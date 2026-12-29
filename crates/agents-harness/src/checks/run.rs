@@ -9,6 +9,7 @@ use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::thread;
 use std::time::Duration;
 
+use super::keys;
 use super::launch::run_step;
 use super::plan::{at_once, lane_parallel};
 use super::progress::{Progress, plan_lines};
@@ -119,10 +120,20 @@ fn run_with_ticker(root: &Path, lanes: &[(String, Vec<Step>)], parallel: usize, 
     })
 }
 
-/// Runs the stages and returns the results in the order of `--json`: the wiring stage first, then the lanes.
+/// The stages that the runner holds itself, in the order they run.
+pub(super) fn fixed_ids(values: &[(String, Value)]) -> Vec<&'static str> {
+    let mut ids = vec![wiring::WIRING_ID];
+    if keys::enabled(values) {
+        ids.push(keys::KEY_ID);
+    }
+    ids
+}
+
+/// Runs the stages and returns the results in the order of `--json`: the stages the runner holds itself, then the
+/// lanes.
 ///
-/// The stage that the runner holds itself (the wiring JSON; →
-/// docs/decisions/checks.md#配線の-json-が読めない状態は-commit-前に止める) runs even if steps is empty. The elapsed time record is written only when a stage ran.
+/// The stages the runner holds itself (`fixed_ids`) run even if steps is empty. A finding of the key check starts no
+/// lane: a linter or a test could print the line. The elapsed time record is written only when a step ran.
 pub(super) fn run_stages(
     root: &Path,
     mode: &str,
@@ -131,13 +142,29 @@ pub(super) fn run_stages(
     progress: &Progress,
 ) -> Vec<Row> {
     let parallel = lane_parallel(values, lanes.len());
-    for line in plan_lines(mode, lanes, parallel) {
+    for line in plan_lines(mode, lanes, &fixed_ids(values), parallel) {
         progress.line(&line);
     }
     progress.started(wiring::WIRING_LANE, wiring::WIRING_ID);
     let wiring = wiring::step(root);
     progress.finished(&wiring);
     let mut results = vec![wiring];
+    if keys::enabled(values) {
+        progress.started(wiring::WIRING_LANE, keys::KEY_ID);
+        let found = keys::step(root, wiring::WIRING_LANE);
+        progress.finished(&found);
+        let stopped = found.failed();
+        results.push(found);
+        if stopped {
+            for step in lanes.iter().flat_map(|(_, steps)| steps) {
+                let row = Row::not_started(step);
+                progress.finished(&row);
+                results.push(row);
+            }
+            progress.end();
+            return results;
+        }
+    }
     if !lanes.is_empty() {
         let rows = run_with_ticker(root, lanes, parallel, progress);
         progress.end();

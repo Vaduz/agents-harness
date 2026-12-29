@@ -291,13 +291,13 @@ runner directly, so when the location moved, every clone had to reinstall them.
   setting that someone wrote on purpose, and having no hook there is a broken setting; also, when `steps` is
   written later, it would silently not run. A clone where core.hooksPath is unset (the default `.git/hooks/`) and
   there is no pre-commit for git to start is also failed if a hook exists in the tracked location, even when
-  `steps` is empty. The hook runs the self-checks of the harness or the runner's own stage
-  that reads the wiring, so some checks run even when `steps` is empty. Right after creation, a clone is pointed
+  `steps` is empty. The hook runs the self-checks of the harness or the runner's own fixed stages
+  (reading the wiring and checking for the shape of a key), so some checks run even when `steps` is empty. Right after creation, a clone is pointed
   by init, sync, and `session-start-tools`, so it does not end up in this form. A clone that has no tracked hook
   either (a clone where nothing has been placed yet) is `missing` (not implemented).
 
 A derived repository runs its own checks (`pre-commit`, not `--harness`). In either clone, if the hook starts
-`pre-commit` and `steps` is empty, the only thing that runs is the runner's own stage that reads the wiring.
+`pre-commit` and `steps` is empty, the only things that run are the runner's own fixed stages.
 doctor's C12 makes it `implemented`, as a form in which the hook works, and C13 says as `missing` that `steps` is empty (it shows where to fill in `steps`).
 If C12 were made `partial`, doctor would exit with 1 in a derived repository that has only just been through init, and CI would turn red.
 
@@ -381,7 +381,11 @@ owner only, git ignores them, and the newest 20 stay. In CI (the file would be d
 (a read-only clone, a sandbox), all of the output is printed. The `output` of `--json` follows the same rule. The reasons are in the agents-harness
 decision record checks "長い出力は標準出力と標準エラー出力を別々に切って全文を log/ に残す".
 
-The runner holds exactly one stage of its own. It checks that the wiring of the harness that goes into the commit
+The runner holds 2 stages of its own. Both run before the lanes, also when `steps` is empty and when the stages
+are narrowed down for a change of documents only. The first reads the wiring, and the second checks the added lines
+for the shape of a key.
+
+The stage that reads the wiring checks that the wiring of the harness that goes into the commit
 (`.claude/settings.json` and `.agents/hooks.json`, which the hosts read as project settings; in the harness
 repository, also the 2 files in `src/agents_harness/wiring/` in the package) can be read as JSON objects.
 
@@ -412,6 +416,58 @@ repository, also the 2 files in `src/agents_harness/wiring/` in the package) can
   while it cannot be read.
 - Decision table: crates/agents-harness/tests/checks.rs of agents-harness actually commits blocked and passing
   examples and checks them in pairs.
+
+The check for the shape of a key (stage `key-check`) stops a commit whose added lines hold a value that looks like a
+key.
+
+- What it reads: the added lines of what goes into the commit (the index). It does not read removed lines or lines
+  that were there before. It reads files under `tmp/` that were added with `git add -f`, and commits that hold only
+  documents. It reads logs that hold a NUL byte and files that an attribute marks as binary.
+- Rules: there are 2 kinds. The source of the rule names and forms is crates/agents-harness/src/checks/keys/rules.rs
+  of agents-harness.
+  - The forms that services give their keys (a private key block, and keys of AWS, GitHub, Anthropic, OpenAI, Slack,
+    Google and Stripe). For a private key, it looks for a line that ends with the header, or a line where the header
+    is followed by an escaped newline and base64.
+  - `named-value`: a line that gives a value of 16 or more characters with letters and digits to a name that ends in
+    secret, token, password, api_key, access_key, private_key or the like. It reads the forms of JSON, `NAME=value`,
+    YAML and code.
+- What `named-value` lets through: references that start with `$` (such as `${{ secrets.X }}`), field accesses such as
+  `process.env.X`, function calls, URLs, file paths, names of environment variables (upper case and `_`), names made
+  of words joined by `-`, `_` or `.`, hashes that start with `sha256-` or `sha512-`, and placeholders that hold
+  `example`, `dummy`, `changeme`, `your_`, `xxxx` or the like, and values that hold their own name of 10 or more
+  letters (`private_key: PKCS8PrivateKeyTypes`). A name that does not end in a word such as secret
+  (`secretName`, `password_hash`, `api_key_env`) passes too.
+- What it does not see: these values pass.
+  - Keys of an unknown form.
+  - In the assignments that `named-value` reads, values shorter than 16 characters, values without a digit, and values
+    that hold a space.
+  - In the same assignments, values that hold `<>{}()` or `://` (a password written in a URL included), and values that
+    start with `/`, `$` or `%` (a base64 secret can start with `/`).
+  - A name and a value on separate lines (such as `name:` and `value:` in a manifest), and `Authorization: Bearer …`.
+- Clones and commits it does not run in: `git commit --no-verify`, a clone where the hook is not wired, and a hook of a
+  `[git.pre_commit] provider` that does not call `check pre-commit`.
+- Operations it does not run in: the commits that git makes without starting `pre-commit` are not checked. Measured
+  with git 2.43.0, these are a `merge`, `cherry-pick` or `rebase` without a conflict, `revert`, `am`, and
+  `rebase --continue` after a conflict. `commit`, `commit --amend`, the commit that concludes a merge with a conflict
+  and `cherry-pick --continue` are checked. The `pre-push` hook does not check either.
+- The range of the diff: in a commit that concludes a merge, only lines that no parent has are stopped. `--amend`
+  reads the difference from the commit being replaced, so a value that commit already holds is not seen.
+- Output: the file name, the line number, the rule name and how to go on. The value is written to no output and no
+  record. If a file name has the shape of a key, that part is shown as `***`. When git fails, the stage prints only
+  the name of the git command that failed and stops the commit.
+- On a finding: no stage of a lane starts, so that no linter or test writes the line to its output or to
+  `log/test/output/`.
+- Exceptions: a line that is not a key is let through with a rule name and a reason.
+  - Write `harness:allow-key <rule>: <reason>` on that line.
+  - For a file that cannot hold a comment, write `{ path, rule, reason }` in `[git.pre_commit] key_check_allow`. The
+    value is read from the settings file that goes into the commit, so put the settings file in the same commit.
+  - An exception with no rule name, an unknown rule name or no reason does not let the line through.
+  - If `key_check_allow` has an entry that cannot be used, or an entry whose path is not in the contents of the
+    commit, the stage fails. This prevents a leftover entry from letting through a file added later at that path.
+- Switches: `[git.pre_commit] key_check = false` stops only this stage. It does not run in a clone with
+  `enabled = false` either.
+- Decision tables: crates/agents-harness/src/checks/keys/rules/tests.rs (a pair for each rule) and
+  crates/agents-harness/tests/checks_keys.rs (real commits) of agents-harness.
 
 The runner is started by a git hook, and `.git/` is not included in a clone, so it is reinstalled for each clone.
 Even if `steps` is filled in, without the hook the commit succeeds with nothing run, so doctor's C12 fails that

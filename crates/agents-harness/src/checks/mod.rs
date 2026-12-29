@@ -21,10 +21,11 @@
 //! - docs_only — narrows the steps run when the change is documentation-only. A step with `docs_only = true` runs even
 //!   for a documentation-only change. A step without it is skipped.
 //!
-//! There is only one stage that the runner, which does not know languages, holds itself: it checks whether the
-//! harness's wiring JSON can be read from the contents going into the commit (`wiring::WIRING_ID`. It runs even if
-//! steps is empty; →
-//! docs/decisions/checks.md#配線の-json-が読めない状態は-commit-前に止める).
+//! The runner, which does not know languages, holds 2 stages itself, run before the lanes and even if steps is empty:
+//! whether the harness's wiring JSON can be read from the contents going into the commit (`wiring::WIRING_ID`; →
+//! docs/decisions/checks.md#配線の-json-が読めない状態は-commit-前に止める), and whether the added lines look like they
+//! hold a key (`keys::KEY_ID`; a finding starts no lane, so that no step prints the line; →
+//! docs/decisions/checks.md#鍵の形をした行は-commit-前の検査の固定の工程が止める).
 //!
 //! The elapsed time is appended to `log/test/times-<mode>.jsonl`, one step per line (C30). With `--json`, the result of
 //! that run is output as JSON.
@@ -70,6 +71,7 @@
 mod excerpt;
 mod harness;
 mod kept;
+mod keys;
 mod launch;
 mod live;
 mod mode;
@@ -96,6 +98,8 @@ pub fn description() -> String {
 そのまま shell で起動する（→ {ref:src/agents_harness/docs/checks.md#commit-前の検査は言語を知らない}）。同じ lane の工程は書いた順に
 直列、違う lane は並列。同じ lane で 1 つ落ちたら、その lane の後続は始めない。docs_only = true の工程だけが文書だけの変更で
 回る。steps が空でも、commit に入る配線の JSON（.claude/settings.json・.agents/hooks.json）は読めるかを見る。
+足す行に鍵の形をした値があれば commit を停止し、lane は始めない（[git.pre_commit] key_check = false で止める。
+→ {ref:src/agents_harness/docs/checks.md#commit-前の検査は言語を知らない}）。
 `hook` は追跡する git の hook が起動する形で、派生リポジトリなら pre-commit、ハーネスのリポジトリなら --harness と同じ。
 `--plan` は実行せずに計画だけを出す。所要時間は log/test/times-<mode>.jsonl に追記する。
 回している間は、計画・各工程の開始（▶）・各工程の終了（✓ / ✗ / — と所要時間）を 1 行ずつ標準出力に出す。終了の行がそのまま
@@ -146,7 +150,7 @@ pub fn main(args: &[String]) -> i32 {
     }
     let lanes = plan::group_lanes(chosen.steps);
     if planning {
-        println!("{}", report::plan_text(&mode, &lanes, format));
+        println!("{}", report::plan_text(&mode, &lanes, &run::fixed_ids(&values), format));
         return 0;
     }
     let progress = progress::Progress::new(progress::Sink::of(format, quiet), &lanes, live::terminal_size());

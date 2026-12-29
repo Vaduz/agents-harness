@@ -431,6 +431,8 @@ commit 前に回す検査の runner。
 そのまま shell で起動する（→ src/agents_harness/docs/checks.md#commit-前の検査は言語を知らない）。同じ lane の工程は書いた順に
 直列、違う lane は並列。同じ lane で 1 つ落ちたら、その lane の後続は始めない。docs_only = true の工程だけが文書だけの変更で
 回る。steps が空でも、commit に入る配線の JSON（.claude/settings.json・.agents/hooks.json）は読めるかを見る。
+足す行に鍵の形をした値があれば commit を停止し、lane は始めない（[git.pre_commit] key_check = false で止める。
+→ src/agents_harness/docs/checks.md#commit-前の検査は言語を知らない）。
 `hook` は追跡する git の hook が起動する形で、派生リポジトリなら pre-commit、ハーネスのリポジトリなら --harness と同じ。
 `--plan` は実行せずに計画だけを出す。所要時間は log/test/times-<mode>.jsonl に追記する。
 回している間は、計画・各工程の開始（▶）・各工程の終了（✓ / ✗ / — と所要時間）を 1 行ずつ標準出力に出す。終了の行がそのまま

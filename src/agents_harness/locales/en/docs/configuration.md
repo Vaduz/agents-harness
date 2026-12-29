@@ -125,6 +125,9 @@ require modifying the source.
 
 - On / off goes into the same `.config/agent-harness.toml` as the values (no new location for settings).
 - The default is "the same as now". If nothing is written in the settings, not a single bit changes.
+  The exception is `[git.pre_commit] key_check`, which is on by default, because a commit that holds a key has to be
+  stopped also in a repository that wrote no setting. After an upgrade, a repository that wrote no setting has its
+  commits stopped when they add a line with the shape of a key.
 - The decision messages and the rule code are not changed. Only an on / off branch is added, and the branch is
   placed on the calling side. This keeps the rules themselves without any diff.
 - What can be turned off is whether a rule applies, not how strict it is when it applies. No setting such as
@@ -181,6 +184,11 @@ when neither is written the hooks keep what a session said.
   even in the form `git commit -- <path>`, `git diff --cached` in a step reads the contents that go into that
   commit (the stages of the checks of the harness itself run with `GIT_*` removed →
   [The approach to checks / A form in which doctor does not break itself](./checks.md#a-form-in-which-doctor-does-not-break-itself)).
+  - `key_check` (default true) decides whether the added lines are checked for the shape of a key.
+    `key_check_allow` holds its exceptions (→
+    [The approach to checks / The checks before a commit do not know languages](./checks.md#the-checks-before-a-commit-do-not-know-languages)).
+  - `enabled = false` stops all the checks before a commit, the check for keys included. `key_check = false` stops
+    only the check for keys.
 
 # Languages, GitHub, and documents
 
