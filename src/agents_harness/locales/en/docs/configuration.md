@@ -1,82 +1,103 @@
 # Settings
 
-This is the authoritative description of how to fill in the values specific to a repository. Right after a
-repository is created from the template, all specific values are empty. Nothing breaks while they are empty,
-but the rules that use those values do not apply.
+This document defines how the values specific to a repository are given to the harness. The settings file that
+`harness init` writes holds no repository-specific value. The harness works with nothing written, but the rules that
+use those values do not apply.
 
 # The settings file
 
-Repository-specific values exist only in `.config/agent-harness.toml`. They are also read in only one place
-(crates/agents-harness/src/config/mod.rs of agents-harness), which reads the settings file under the root of the
-target repository. The root is not determined by the location of the reader but by `find_root` in
-crates/agents-harness/src/config/repo_root.rs, from the cwd and `CLAUDE_PROJECT_DIR`
-(→ [Where files are / Which repository a command acts on](./layout.md#which-repository-a-command-acts-on)).
-
-When the file is missing or broken, the harness runs with the defaults and reports it in one line.
-It does not deny. It does not take a form in which deleting the settings loosens the rules.
+- Repository-specific values are written only in `.config/agent-harness.toml`.
+- The harness reads this file under the root of the target repository. It is read in one place,
+  crates/agents-harness/src/config/mod.rs of agents-harness.
+- The root is decided from the cwd and `CLAUDE_PROJECT_DIR`
+  (→ [Where files are / Which repository a command acts on](./layout.md#which-repository-a-command-acts-on)).
+  The place that decides it is `find_root` in crates/agents-harness/src/config/repo_root.rs.
+- When the file is missing, cannot be read, or is broken as TOML, everything runs with the defaults and one line says so.
+- A key whose value has the wrong type runs with its default, and the same line says so.
+- A missing or broken file is never a reason to deny.
+- Deleting the settings must not loosen the rules.
 
 # Keys and defaults
 
-The authoritative source for the keys that can be written in `.config/agent-harness.toml` and for their values
-when they are not written is `section_defaults` in crates/agents-harness/src/config/defaults.rs of
-agents-harness. The meaning of each key is also written there. It is copied neither into TOML nor into
-documents. Once it is copied, two places have to be fixed, and one of them silently goes out of date.
+The keys that can be written in `.config/agent-harness.toml`, their values when not written, and their meanings are
+defined in `section_defaults` in crates/agents-harness/src/config/defaults.rs of agents-harness.
 
-All sections are listed in one table, and the hooks, the checkers, doctor and init read the same table.
-
-doctor fails a key that is in the TOML but not in the defaults, as an "unknown key". Silently falling back to
-the default on a misspelling results in "written but has no effect". It does not descend into keys whose
-default is a table (tables whose names the user chooses freely).
+- In a derived repository, the commented lines of its own settings file show the keys and the defaults.
+  `harness config get <section>.<key>` prints the value in effect.
+- The list of keys and the defaults are copied neither into TOML nor into documents. With a copy, one of the two
+  stays out of date.
+- The hooks, the checkers, doctor and init read the same list.
+- When a key written in the TOML is not in the list, doctor fails it as an "unknown key", so that a misspelled key
+  does not stay without effect.
+- The names inside a key whose value is a table (a table whose names you choose) are not treated as unknown keys.
 
 # Editing the settings
 
-To fill them in, edit the file by hand or use `harness config`. `harness config` (no argument) works on a terminal and asks, one by one, only about the keys
-a person often decides when the harness is introduced, each with its current value, its default and its meaning. The keys it asks about are in one place in the code
-(`ASKED` in crates/agents-harness/src/configure/keys.rs of agents-harness) and are not copied into this document. `harness config get <section>.<key>` prints the value in effect and whether it is
-written in the settings or is the default, and `harness config set <section>.<key> <value>` writes one key.
+Write the settings by editing the file by hand or with `harness config`. The usage is in `harness config -h`.
 
-- Every way of writing replaces, adds or removes only the line of the key that was answered or given, and does not change the other lines (comments, the order, the line endings). It shows the lines that
-  change before it writes, and `--check` only shows them. It reads the written result back and, unless only that key has changed,
-  stops and writes nothing.
-- An unknown key, a value that would return to the type of the default, and a table key are not written; the reason is printed and it stops.
-- A value equal to the value in effect is not written, and neither is the default for a key that is not written (the template's comment shows the default, and in a clone that declined the settings unit `config`, doctor
-  makes a copy of the default a `defect`). When a written key is set to its default, it is written with that value (so the intention stays when the default changes), but in a clone that declined `config` the line is removed. Only `repository` of `[language]` is written even when it is not written and the value is the default.
-- When standard input is not a terminal (where an agent or CI runs it), the dialogue asks nothing and stops with the reason. An agent uses `get` and `set`.
-- When the settings file does not exist, it stops (init places the template). The usage is in `harness config -h`.
+- `harness config` (no argument) works on a terminal and asks, one by one, about the keys often decided when the
+  harness is introduced. For each key it shows the current value, the default and the meaning.
+- The list of the keys it asks about is `ASKED` in crates/agents-harness/src/configure/keys.rs of agents-harness. It
+  is not copied into this document.
+- `harness config get <section>.<key>` prints the value in effect and whether it is written in the settings file or
+  is the default.
+- `harness config set <section>.<key> <value>` writes one key.
+- A write replaces, adds or removes only the line of the given key. The other lines (comments, the order, the line
+  endings) do not change.
+- The lines that change are shown before the write. With `--check`, they are only shown and nothing is written.
+- It reads the result back, and unless exactly the given key has changed, it stops and writes nothing.
+- An unknown key, a value whose type differs from the default's, and a table key are not written: the reason is
+  printed and it stops.
+- A value equal to the value in effect is not written.
+- Giving the default to a key that is not written adds no line. The line of `[language] repository` is the exception:
+  it is added.
+- Setting a written key to its default writes that value, so the given value stays when the default of the harness
+  changes.
+- In a clone that declined the settings unit `config`, setting a written key to its default removes the line, because
+  doctor makes a line that holds the default a `defect` in such a clone.
+- When standard input is not a terminal, `harness config` (no argument) asks nothing, prints the reason and stops. An
+  agent uses `get` and `set`.
+- When the settings file does not exist, `harness config` and `set` print the reason and stop; init is what places
+  the file. `get` prints the default.
 
-After filling them in, confirm with `harness doctor`.
+After writing, confirm with `harness doctor`.
 
 # The distributed settings template
 
-`.config/agent-harness.toml` is a file that the user writes. What init places is a skeleton in
-which every line is a comment. Each key has one line `# key = <default>`, and when the comment is removed, the
-behavior follows that value.
+`.config/agent-harness.toml` is a file that the user writes. init places a file that has one line
+`# key = <default>` for each key. The value of a line applies once its comment is removed.
 
-- The authoritative source of the defaults is the code
-  (→ [Keys and defaults](#keys-and-defaults)). The distributed
-  file only shows the same values as comments and is not where the values come from.
-- doctor checks that the commented-out lines match the defaults in the code. If they differed, "just removing
-  the comment changes the behavior", and the template would state something false.
-- For a key that is in the code defaults but has no line (one added by an update), the line to add is shown (as a
-  note; the item stays `implemented`). It is made neither `defect` nor `partial` (users should not have to touch the
-  settings at every update).
-- For tables (such as `[docs.path_placeholders]`), the skeleton places only the commented section header. The user
-  writes the contents. The settings seed (the contents that `harness template apply` applies) holds, as real values in
-  the tables, declarations of the names mentioned by the documents of the seeds (such as `docs/harness/overview.md`), so that the
-  document checks do not fail on the seed documents right after they are applied.
-- Values that only the checks of the harness repository itself need are not placed in this file.
-- The only line that is active in the skeleton is the one `repository` line of `[language]`: init makes this line
-  active and writes the language of the repository in it, and the settings seed also holds it active. The language
-  of the repository is a value decided when the repository is created, so that the language of the documents and
-  seeds of a created clone does not change even when the default language of the harness changes.
-- A clone that has the settings unit (`config`) in `declined` of its seed record (`.config/agent-harness-template.toml`)
-  does not use the distributed template. A key that is not written falls back to the default value in the code, so
-  the check does not look at keys that have no line, tables that have no section header, or the values of commented
-  lines (it gives neither guidance nor `defect`). It makes `defect` (the invocation aspect is `fail`) in only one case: a key that was uncommented and
-  written has the same value as the default in the code. The guidance names that key as `section.key`; deleting the
-  line gives the default value used when nothing is written. The `repository` line of `[language]` is the exception
-  above, so it is not counted. The judgment does not change for the harness repository and for a clone that has not
-  declined the settings unit.
+- The only active line is the `repository` line of `[language]`. init writes the language of the repository in it.
+- The settings seed (the contents that `harness template apply` applies) holds this line active too, so that the
+  language of the documents and seeds of a created clone does not change when the default language of the harness
+  changes.
+- The values in the comments only show the defaults in the code (→ [Keys and defaults](#keys-and-defaults)).
+- doctor checks that the commented lines match the defaults in the code. If they differed, removing a comment alone
+  would change the behavior.
+- When a key is in the code defaults and has no line (a key added by an upgrade), doctor shows the line to add as a
+  note. The item stays `implemented`; it is made neither `defect` nor `partial`, so that an upgrade does not force you
+  to edit the settings.
+- For a table (such as `[docs.path_placeholders]`), the file that init places has only the commented section header.
+  You write the contents.
+- The settings seed declares, as real values in the tables, the names that the seed documents (such as
+  `docs/harness/overview.md`) refer to, so that the document checks do not fail on the seed documents right after it
+  is applied.
+- A value that only the checks of the harness repository itself need is written neither in the distributed settings
+  template nor in the seed.
+
+A clone that has the settings unit `config` in `declined` of its seed record
+(`.config/agent-harness-template.toml`) does not use the distributed settings template. In such a clone, doctor
+behaves as follows.
+
+- It does not check keys that have no line, tables that have no section header, or the values of commented lines. It
+  shows no line to add and gives no `defect` for them.
+- It gives `defect` (the invocation aspect is `fail`) only when a key written without the comment has the same value
+  as the default in the code.
+- The guidance names that key as `section.key`. Removing the line gives the default used when nothing is written.
+- The `repository` line of `[language]` is not subject to this condition.
+
+The judgment for the harness repository and for a clone that has not declined the settings unit is not changed by
+this.
 
 # The `[guard]` and `[advisory]` sections
 

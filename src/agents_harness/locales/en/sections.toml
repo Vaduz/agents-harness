@@ -171,36 +171,36 @@ en_hash = "11e6ed1c068b"
 file = "src/agents_harness/docs/configuration.md"
 ja = "設定"
 en = "settings"
-ja_hash = "35c9c696af66"
-en_hash = "ccdcebe2e4c7"
+ja_hash = "9ea03d9c0546"
+en_hash = "684c9caf2389"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
 ja = "設定ファイル"
 en = "the-settings-file"
-ja_hash = "9dab6226eaf3"
-en_hash = "8c16a2ab8f7a"
+ja_hash = "e48eed5031e5"
+en_hash = "4ce7ca9558cd"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
 ja = "キーと既定値"
 en = "keys-and-defaults"
-ja_hash = "f845033ceaf3"
-en_hash = "d95e69afcbf2"
+ja_hash = "aa19608001c2"
+en_hash = "527cb2d88c27"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
 ja = "設定の編集"
 en = "editing-the-settings"
-ja_hash = "cdfe969b576b"
-en_hash = "9d81d116baf6"
+ja_hash = "50efa86e38c3"
+en_hash = "d8b7fe3e3fdb"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
 ja = "配布する設定のテンプレート"
 en = "the-distributed-settings-template"
-ja_hash = "f9d2cd67bfca"
-en_hash = "8240e2a22fdc"
+ja_hash = "1904715ae73f"
+en_hash = "3af8daf6b8f8"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
