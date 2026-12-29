@@ -1585,8 +1585,8 @@ en_hash = "40535b41a282"
 file = "src/agents_harness/docs/terms.md"
 ja = "文体"
 en = "writing-style"
-ja_hash = "8b338c50ba6b"
-en_hash = "400ad39217b8"
+ja_hash = "b53db051f92a"
+en_hash = "396db0edb534"
 
 [[section]]
 file = "src/agents_harness/docs/terms.md"

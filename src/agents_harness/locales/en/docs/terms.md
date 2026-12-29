@@ -10,6 +10,28 @@ Write in standard technical language, avoiding colloquial expressions and metaph
 list, use a general technical term. Terms specific to a derived repository are held by the derived repository in its
 own documents.
 
+Follow these seven rules. Each example is a sentence before and after the change. The examples are Japanese, so they
+are kept as they are in inline code.
+
+- Use no metaphor and no personification for programs, checks, and documents. Say what happens.
+  - `片方が腐る` → `片方だけが古い内容のまま残る`
+  - `赤くしない` → `失敗にしない`
+- Write no sentence that only judges, stresses, sums up, or announces.
+  - `そこに価値がある。` → Delete the sentence, or say what happens.
+- Use a contrast ("not A but B") only when the reader would otherwise take A.
+  - `これは推測ではなく実測の値です。` → `この値は実測です。`
+- State one thing in one sentence, and put the condition before the result.
+  - `固定を上げます。ただし origin が新しいときは上げません。` → `origin の固定が新しくなければ、固定を上げます。`
+- Do not nest parentheses. Do not put a condition that the reader needs inside parentheses.
+  - `再起動します（idle（5 分以上）のセッションだけ）。` → `5 分以上 idle のセッションを再起動します。`
+- Put one rule or one behavior in one list item.
+  - `固定を上げ、失敗したら戻し、次の開始では試さない。` → Split it into three items.
+- A document keeps the current rule or behavior, and one sentence of reason where the reader would act differently
+  without it. Write rejected options, earlier forms, and records of measurements in the decision records. The
+  conditions of a measurement that go with the behavior of an outside tool stay in the document (→
+  [Writing documents / Attach the measurement conditions to the behavior of external tools](./documentation.md#attach-the-measurement-conditions-to-the-behavior-of-external-tools)).
+  - `以前は表も使えたが、今は使わない。` → `表は使わない。`
+
 # Terms
 
 One entry is one word. The head of an entry is the word to use, and the lines below it are the meaning, the words
