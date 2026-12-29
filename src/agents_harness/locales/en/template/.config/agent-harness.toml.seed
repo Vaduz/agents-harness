@@ -283,6 +283,7 @@
 # pull_remote = ""
 # Roles that allow a pull ("organizer", "worker"). It pulls only when the roles of all sessions in the clone are in
 # this list. While empty, any session prevents the pull. A session without a role prevents it.
+# With worker in the list, a merge changes files that a Worker is editing.
 # pull_allow_roles = []
 # Paths that stop the pull when they arrive, as an array of "<prefix>=<reason>".
 # pull_blocked = []
@@ -385,6 +386,7 @@
 
 # Test coverage (harness coverage): the share of the lines a commit changes that the tests run
 # (→ .agents/harness/docs/code-checks.md#test-coverage).
+# It measures only when [git.pre_commit] steps holds a step that runs bootstrap coverage --always.
 # [coverage]
 # If false, nothing is measured.
 # enabled = true
@@ -399,6 +401,7 @@
 
 # Code size (harness size): a commit is blocked when a file or a function is too long or has too many arguments
 # (→ .agents/harness/docs/code-checks.md#code-size).
+# It checks only when [git.pre_commit] steps holds a step that runs bootstrap size.
 # [size]
 # If false, nothing is measured.
 # enabled = true

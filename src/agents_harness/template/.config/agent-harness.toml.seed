@@ -128,11 +128,11 @@
 # フックを入れるツール（simple-git-hooks / lefthook / husky）。空なら手動で入れる。
 # provider = ""
 # 実行するステップ。{ id = "lint", cmd = "...", lane = "static", docs_only = false } の配列。
-# 同じ lane のステップは書いた順に 1 つずつ実行し、1 つ失敗すると後続は実行しない。違う lane は並列に実行する。
+# 同じレーンのステップは書いた順に 1 つずつ実行し、1 つ失敗すると後続は実行しない。違うレーンは並列に実行する。
 # docs_only = true のステップは、文書だけの commit でも実行する。
 # ここにはこのリポジトリ自身のチェックだけを書く。空なら固定のステップだけを実行する。
 # steps = []
-# 並列に実行する lane の数の上限。0 なら lane の数。
+# 並列に実行するレーンの数の上限。0 ならレーンの数。
 # parallel = 0
 # true なら、追加する行に API キーや秘密鍵の形の値があると commit を止める（steps が空でも実行する）。知らない形は通る。
 # git の cherry-pick・revert・rebase が作る commit では実行しない。
@@ -252,6 +252,7 @@
 # pull_remote = ""
 # pull を許可する役割（"organizer"・"worker"）。clone にいる全部のセッションの役割がこの中にあるときだけ pull する。
 # 空なら、セッションが 1 つでもあれば pull しない。役割の無いセッションがいれば pull しない。
+# worker を入れると、Worker が編集中のファイルが merge で変わる。
 # pull_allow_roles = []
 # pull で届いたら止めるパスを "<接頭辞>=<理由>" の配列で書く。
 # pull_blocked = []
@@ -343,6 +344,7 @@
 
 # テストのカバレッジ（harness coverage）。commit で変更した行のうちテストが通った割合を確認する
 # （→ .agents/harness/docs/code-checks.md#テストのカバレッジ）。
+# 測定するのは、[git.pre_commit] steps に bootstrap coverage --always のステップを書いたときだけ。
 # [coverage]
 # false なら測定しない。
 # enabled = true
@@ -357,6 +359,7 @@
 
 # コードの大きさ（harness size）。ファイル・関数の長さと引数の数の上限を超えると commit を止める
 # （→ .agents/harness/docs/code-checks.md#コードの大きさ）。
+# 確認するのは、[git.pre_commit] steps に bootstrap size のステップを書いたときだけ。
 # [size]
 # false なら測定しない。
 # enabled = true
@@ -526,7 +529,7 @@
 # 1 ファイルの整形の上限の秒数。超えたら停止して 1 行返す。
 # timeout_seconds = 15
 
-# turn の終わりの lint。command の末尾にこのセッションが編集したパスを並べて起動する。command が空なら何もしない。
+# ターンの終わりの lint。command の末尾にこのセッションが編集したパスを並べて起動する。command が空なら何もしない。
 # 例 command = ["node_modules/.bin/eslint", "--max-warnings", "0", "--"] / ["ruff", "check"]
 # [advisory.lint]
 # command = []

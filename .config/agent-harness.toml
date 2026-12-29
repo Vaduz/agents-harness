@@ -289,6 +289,7 @@ worker_on_close = "clear"
 # pull_remote = ""
 # Roles that allow a pull ("organizer", "worker"). It pulls only when the roles of all sessions in the clone are in
 # this list. While empty, any session prevents the pull. A session without a role prevents it.
+# With worker in the list, a merge changes files that a Worker is editing.
 # pull_allow_roles = []
 # Paths that stop the pull when they arrive, as an array of "<prefix>=<reason>".
 # pull_blocked = []
@@ -427,6 +428,7 @@ push_check = ["src/agents_harness/bin/bootstrap", "check", "--harness"]
 
 # Test coverage (harness coverage): the share of the lines a commit changes that the tests run
 # (→ src/agents_harness/locales/en/docs/code-checks.md#test-coverage).
+# It measures only when [git.pre_commit] steps holds a step that runs bootstrap coverage --always.
 # [coverage]
 # If false, nothing is measured.
 # enabled = true
@@ -441,6 +443,7 @@ push_check = ["src/agents_harness/bin/bootstrap", "check", "--harness"]
 
 # Code size (harness size): a commit is blocked when a file or a function is too long or has too many arguments
 # (→ src/agents_harness/locales/en/docs/code-checks.md#code-size).
+# It checks only when [git.pre_commit] steps holds a step that runs bootstrap size.
 # [size]
 # If false, nothing is measured.
 # enabled = true
@@ -545,7 +548,6 @@ drift_extensions = ["py", "rs", "sh", "ts", "tsx", "mjs", "cjs", "js", "sql", "j
 search_exclude = ["tmp/", "src/agents_harness/locales/", "README.md", "docs/en/"]
 # How words are split for the search. "bigram" needs nothing installed. "sudachi" is morphological analysis of
 # Japanese, and installs a dictionary (about 110 MB) with mise.
-# Here: this repository keeps the default.
 # search_tokenizer = "bigram"
 # Unit words that harness claims picks up as "a number of 2 or more + this word", a countable claim. While empty, that
 # section is not shown.
@@ -592,7 +594,7 @@ count_units = ["つ", "本", "種", "系統", "群"]
 "LICENSE-MIT.md" = "同上"
 "LICENSE-ZLIB.md" = "同上"
 # Here: Exists only in derived repository clones
-".agents/harness/docs/configuration.md" = "派生リポジトリに届ける設定の文書の保存先（この clone では src/agents_harness/docs/ に在る）。init が書く設定の冒頭の注記が挙げる"
+".agents/harness/docs/configuration.md" = "派生リポジトリに配布する設定の文書の保存先（この clone では src/agents_harness/docs/ にある）。init が書く設定の冒頭の注記が挙げる"
 ".agents/harness/prompts/worker.md" = "派生リポジトリに届ける役割文の置き場（この clone では src/agents_harness/prompts/ に在る）。複数エージェントの文書が名指す"
 ".agents/harness/tmuxp.yaml" = "派生リポジトリに届ける tmux の配置の置き場（この clone では src/agents_harness/tmuxp.yaml に在る）。複数エージェントの文書が名指す"
 ".agents/harness/harness-pin.toml" = "派生リポジトリにだけ在る、前に届けたファイルの一覧と届けた文書の言語の記録（sync と init が書く。この clone には無い）。`harness start` が、まだ commit していないハーネスのファイルを見つける範囲として読む"
@@ -748,7 +750,6 @@ repository = "ja"
 # organizer_reply = ""
 # Here: the Worker replies to the user in English (the user's decision).
 worker_reply = "en"
-# Here: organizer_reply is not written; it stays the language of repository.
 # The language of text written to GitHub (Issues, PRs, comments, commit messages, Release bodies). While empty, the
 # language of the repository. Documents stay in the language of repository.
 # Here: text on GitHub is in English (the user's decision); documents stay in the language of repository.

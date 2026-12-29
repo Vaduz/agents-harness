@@ -86,8 +86,8 @@ fn wrote_below_the_default(base: &str) -> String {
 }
 
 /// A repository that took the commented line of a key out and wrote the key under another table. The key stands between
-/// two keys,
-/// so no comment is next to the line it left (a line next to a changed comment that is taken out stops the merge).
+/// two keys, so no comment is next to the line it left (a line next to a changed comment that is taken out stops the
+/// merge).
 fn moved_to_github(base: &str) -> String {
     let taken = sub(base, "# worker_odd_effort = \"\"\n", "");
     sub(&taken, "# [github]\n", "[github]\nworker_odd_effort = \"own\"\n")
