@@ -173,145 +173,145 @@ sent, not the display in the input field of the interactive screen.
 
 # Checks before a commit
 
-The runner of the checks run before a commit is `harness check` (crates/agents-harness/src/checks/ of
-agents-harness).
-What to run is the command strings written in the settings, and the runner only starts them in a shell. For a
-Node repository it is `bun run lint`, for Python `ruff check`, and tools that are neither can be written in the
-same form. The stages do not receive standard input (they are started with a closed standard input). This keeps
-a stage that reads standard input from waiting for EOF and hanging even when the caller's standard input is a
-pipe that does not close.
+The runner of the checks before a commit is `harness check`. Its arguments, modes, output and exit codes are in
+`harness check -h`.
 
-If the runner knew languages, the checks before a commit would require a specific language, and the core would
-depend on languages.
+The runner only starts the command strings written in the settings in a shell, so it does not care about the language.
+How a Node check is registered as a command is in
+[Language guard and tools / Registering a command for a Node check](./languages.md#registering-a-command-for-a-node-check).
+The steps are given a closed standard input, so a step that reads standard input does not hang waiting for EOF.
 
-How a Node check runs through a registered command is in [Language guard and tools / Registering a command for a Node check](./languages.md#registering-a-command-for-a-node-check).
+It has only the following 4 mechanisms.
 
-It has only 4 mechanisms.
-
-- lane: steps in the same lane run in series in the written order, and different lanes run in parallel. If
-  heavy and light checks are placed in different lanes, the light ones fail first.
-- failFast: when one step in a lane fails, the following steps in that lane do not start. Other lanes are not
-  stopped.
-- docs_only: narrows down the steps to run when only documents change. Always set it on the document checks.
-  Otherwise, a commit that changes only documents skips the document checks entirely.
+- lane: steps in the same lane run in series in the written order, and different lanes run in parallel. If heavy and
+  light checks are placed in different lanes, the light ones fail first.
+- failFast: when one step in a lane fails, the following steps in that lane do not run. Other lanes are not stopped.
+- docs_only: narrows down the steps to run when the files going into the commit are only `.md` and `.txt`. Always set it
+  on the document checks. Otherwise, the document checks do not run for a commit that changes only documents.
 - parallel: the upper limit of the lanes run at the same time (`[git.pre_commit] parallel`; 0 means the number of lanes).
 
-The narrowing of `docs_only` reads only the changes going into the commit (the staged paths, `git diff --cached --name-only`); it does not read the upstream (`@{upstream}`), the merge-base, or the difference from HEAD.
-When nothing is staged (after a commit and before a push, or after merging `origin/<default branch>`; a merge without conflicts does not run the hook before a commit), the narrowing does not apply
-and every step runs (the same non-narrowing side as when the changes cannot be obtained). So the `harness check` typed before a push is never narrower than the one at the commit, and a narrower range
-belongs to the step itself (the command of a step can read the upstream with `git rev-parse @{u}`, but it does not exist before the first push of a branch, and after the push it is `origin/<branch>`, not the default branch).
-Measured with git 2.43.0.
-The reason is in the decision record checks of agents-harness, "The narrowing and the judgement of the checks read only the staged paths, and do not narrow when it is empty".
+The narrowing of `docs_only` applies as follows.
 
-The runner holds 2 stages of its own. Both run before the lanes, also when `steps` is empty and when the stages
-are narrowed down for a change of documents only. The first reads the wiring, and the second checks the added lines
-for the shape of a key.
+- It reads only the changes going into the commit (the staged paths, `git diff --cached --name-only`). It does not read
+  the difference from the upstream (`@{upstream}`), the merge-base, or HEAD.
+- When nothing is staged (after a commit, before a push, after merging `origin/<default branch>`, and so on), and when
+  the changes cannot be obtained, it does not narrow and runs every step. A merge without conflicts does not run the
+  hook before a commit (measured with git 2.43.0).
+- So the `harness check` run before a push is never narrower than the one at the commit.
+- A step that needs a narrower range decides it in its own command. The upstream of `git rev-parse @{u}` does not exist
+  before the first push of a branch, and after the push it is `origin/<branch>`, not the default branch.
+
+The runner holds 2 steps of its own: reading the hook settings (`wiring-json`) and checking added lines for keys
+(`key-check`). Both run before the lanes, also when `steps` is empty and when the steps are narrowed down for a change of
+documents only.
 
 ## Output while running and on failure
 
-While it runs, it prints the plan, the start of each stage and the end of each stage (`✓` / `✗` / `—` and the duration),
-one line each, to standard output. The end line is the line of the result: the same line is
-not printed again at the end, and only the blocks of output of the failed stages follow. `-q` prints no progress and
-prints only the lines of the result and the blocks of output of the failed stages at the end. `--json` keeps
-standard output to the JSON of the results only, so the progress goes to standard error (it is not printed with
-`-q`). When standard output is a terminal tall enough for the lanes, one row per lane (the running stage, the time it
-has taken, and the number of finished stages) is rewritten in place every second, and the end lines stay above it as
-fixed lines. Off a terminal (a git hook, a pipe), nothing is
-rewritten and only the start and end lines are printed. The output of the stages themselves is not passed through (the lines would mix across parallel lanes). The
-reason is in the decision record of agents-harness, checks, "commit 前の検査は回している間の進行を標準出力に出す".
+The display while running, the output of `-q` and `--json`, and how long output is cut are in `harness check -h`. The
+output of the steps itself is not shown while they run, because the lines would mix across parallel lanes.
 
-Of the output of a stage that passed, only the lines that begin with `— ` (lines that say what a stage did not do although it passed, such as a missing
-tool) are printed, after the lines of the result, in the form `— <lane>/<id>: <text>` (also with `-q`; not with `--json`). No other line is
-printed. The output of a failed stage is printed by the rule of length below. The runner reads only the mark at the start of the line, and knows neither a language nor what is inside a stage.
-A line that says the normal case begins with `· ` so that it does not appear in every commit. The reason is in the decision record of agents-harness, languages,
-"commit 前の検査の runner は、通った工程の行頭が「— 」の行を出す".
+Of the output of a step that passed, only the lines that begin with `— ` are printed, after the lines of the result, in
+the form `— <lane>/<id>: <text>`. They are printed also with `-q`, and not with `--json`. A `— ` line says what a step
+did not do although it passed, such as a missing tool. The runner reads only the characters at the start of the line, so
+begin a normal line that does not need to appear in every commit with `· `.
 
-The output of a stage is printed as it is, standard output and then standard error, while the two together are at most 6,000 bytes. Above
-that they are cut separately (3,000 bytes each, and what one does not use goes to the other): the start and the end of each are kept at line
-boundaries, with a line between them that says how many lines and characters were left out. For a failed stage, the whole output is written to a file
-under `log/test/output/` of the clone, and that line gives its absolute path, so it can be read without a second run. The files are readable by the
-owner only, git ignores them, and the newest 20 stay. In CI (the file would be discarded with the runner), and when the file cannot be written
-(a read-only clone, a sandbox), all of the output is printed. The `output` of `--json` follows the same rule. The reasons are in the agents-harness
-decision record checks "長い出力は標準出力と標準エラー出力を別々に切って全文を log/ に残す".
+When the output of a failed step is over 6,000 bytes, the whole output is written to a file under `log/test/output/` of
+the clone, and the line that reports the omission gives its absolute path, so it can be read without a second run. The
+newest 20 files stay, and git ignores them. In CI, and when the file cannot be written (a read-only clone, a sandbox),
+all of the output is printed.
 
 ## Reading the hook settings
 
-The stage that reads the wiring checks that the wiring of the harness that goes into the commit
-(`.claude/settings.json` and `.agents/hooks.json`, which the hosts read as project settings; in the harness
-repository, also the 2 files in `src/agents_harness/wiring/` in the package) can be read as JSON objects.
+`wiring-json` checks that the hook settings of the harness that go into the commit can be read as JSON objects. The
+targets are `.claude/settings.json` and `.agents/hooks.json`, which the hosts read as project settings, and in the
+harness repository also the 2 files in `src/agents_harness/wiring/` in the package. While the hook settings cannot be
+read as JSON, the host does not read that file, and the guard does not work.
 
-- Why it exists: while the wiring cannot be read as JSON, the host does not read that file, and the guard does
-  not work.
-- Not a language check: the wiring is the settings of the hosts (Claude Code and Codex) and has nothing to do
-  with the language of the repository. It is read by the runner's own JSON reader
-  (crates/agents-harness/src/checks/wiring.rs of agents-harness), so the checks before a commit do not come to
-  require a specific language.
-- When it runs: it runs even when steps is empty and even when the stages are narrowed down for a change of
-  documents only. It does not run in a clone with `[git.pre_commit] enabled = false` (it follows the switch for not
-  installing the checks before a commit →
-  [Settings / Turning behaviour on and off](./configuration.md#turning-behaviour-on-and-off)).
-  When wiring that cannot be read is committed in such a clone, doctor's C04 (the wiring of Claude and Codex) and
-  C11 (the notice at start) fail.
-- What it reads: the contents that go into the commit (the index). It reads the index that git passes to the hook
-  as it is, so even in the form `git commit -- <path>`, it looks at the contents about to be committed. When a
-  broken version exists only in the working tree and a different path is committed, it does not block.
-  The targets are derived from the entries in the list of delivered files whose source is
-  `src/agents_harness/wiring/` in the package.
-- Decision: it can be read as JSON, and the top level is an object. This is the same criterion that sync uses
-  when reading before merging. When it blocks, it shows the file, the line, the column, and what stops working
-  while it cannot be read.
+- It is not a language check: the runner reads the JSON itself, so no specific language is required.
+- It runs even when `steps` is empty and even when the steps are narrowed down for a change of documents only.
+- It does not run in a clone with `[git.pre_commit] enabled = false`
+  (→ [Settings / Turning behaviour on and off](./configuration.md#turning-behaviour-on-and-off)). When settings that
+  cannot be read are committed in such a clone, doctor's C04 (the hook settings of Claude and Codex) and C11 (the notice
+  at start) are `fail`.
+- It reads the contents that go into the commit (the index). It reads the index that git passes to the hook as it is, so
+  even with `git commit -- <path>` it looks at the contents about to be committed. When broken contents exist only in the
+  working tree and a different path is committed, it does not stop the commit.
+- To pass, the file can be read as JSON and the top level is an object. This is the same condition sync uses when
+  reading before merging.
+- When it stops a commit, it prints the file, the line, the column, and what stops working while it cannot be read.
 
 ## Checking added lines for keys
 
-The check for the shape of a key (stage `key-check`) stops a commit whose added lines hold a value that looks like a
-key.
+`key-check` stops a commit whose added lines hold a value that looks like an API key or a private key.
 
-- What it reads: the added lines of what goes into the commit (the index). It does not read removed lines or lines
-  that were there before. It reads files under `tmp/` that were added with `git add -f`, and commits that hold only
-  documents. It reads logs that hold a NUL byte and files that an attribute marks as binary.
-- Rules: there are 2 kinds. The source of the rule names and forms is crates/agents-harness/src/checks/keys/rules.rs
-  of agents-harness.
-  - The forms that services give their keys (a private key block, and keys of AWS, GitHub, Anthropic, OpenAI, Slack,
-    Google and Stripe). For a private key, it looks for a line that ends with the header, or a line where the header
-    is followed by an escaped newline and base64.
-  - `named-value`: a line that gives a value of 16 or more characters with letters and digits to a name that ends in
-    secret, token, password, api_key, access_key, private_key or the like. It reads the forms of JSON, `NAME=value`,
-    YAML and code.
-- What `named-value` lets through: references that start with `$` (such as `${{ secrets.X }}`), field accesses such as
-  `process.env.X`, function calls, URLs, file paths, names of environment variables (upper case and `_`), names made
-  of words joined by `-`, `_` or `.`, hashes that start with `sha256-` or `sha512-`, and placeholders that hold
-  `example`, `dummy`, `changeme`, `your_`, `xxxx` or the like, and values that hold their own name of 10 or more
-  letters (`private_key: PKCS8PrivateKeyTypes`). A name that does not end in a word such as secret
-  (`secretName`, `password_hash`, `api_key_env`) passes too.
-- What it does not see: these values pass.
-  - Keys of an unknown form.
-  - In the assignments that `named-value` reads, values shorter than 16 characters, values without a digit, and values
-    that hold a space.
-  - In the same assignments, values that hold `<>{}()` or `://` (a password written in a URL included), and values that
-    start with `/`, `$` or `%` (a base64 secret can start with `/`).
-  - A name and a value on separate lines (such as `name:` and `value:` in a manifest), and `Authorization: Bearer …`.
-- Clones and commits it does not run in: `git commit --no-verify`, a clone where the hook is not wired, and a hook of a
-  `[git.pre_commit] provider` that does not call `check pre-commit`.
-- Operations it does not run in: the commits that git makes without starting `pre-commit` are not checked. Measured
-  with git 2.43.0, these are a `merge`, `cherry-pick` or `rebase` without a conflict, `revert`, `am`, and
-  `rebase --continue` after a conflict. `commit`, `commit --amend`, the commit that concludes a merge with a conflict
-  and `cherry-pick --continue` are checked. The `pre-push` hook does not check either.
-- The range of the diff: in a commit that concludes a merge, only lines that no parent has are stopped. `--amend`
-  reads the difference from the commit being replaced, so a value that commit already holds is not seen.
-- Output: the file name, the line number, the rule name and how to go on. The value is written to no output and no
-  record. If a file name has the shape of a key, that part is shown as `***`. When git fails, the stage prints only
-  the name of the git command that failed and stops the commit.
-- On a finding: no stage of a lane starts, so that no linter or test writes the line to its output or to
-  `log/test/output/`.
-- Exceptions: a line that is not a key is let through with a rule name and a reason.
-  - Write `harness:allow-key <rule>: <reason>` on that line.
-  - For a file that cannot hold a comment, write `{ path, rule, reason }` in `[git.pre_commit] key_check_allow`. The
-    value is read from the settings file that goes into the commit, so put the settings file in the same commit.
-  - An exception with no rule name, an unknown rule name or no reason does not let the line through.
-  - If `key_check_allow` has an entry that cannot be used, or an entry whose path is not in the contents of the
-    commit, the stage fails. This prevents a leftover entry from letting through a file added later at that path.
-- Switches: `[git.pre_commit] key_check = false` stops only this stage. It does not run in a clone with
-  `enabled = false` either.
+What it reads:
+
+- The added lines of what goes into the commit (the index). It does not read removed lines or lines that were there
+  before.
+- When a file was renamed, it reads all the lines of that file as added lines.
+- Files under `tmp/` that were added with `git add -f`, and commits that hold only documents.
+- Logs that hold a NUL byte and files that an attribute marks as binary.
+
+There are 2 kinds of rules. The definition of the rule names and forms is in
+crates/agents-harness/src/checks/keys/rules.rs of agents-harness.
+
+- The forms that services give their keys (a private key block, and keys of AWS, GitHub, Anthropic, OpenAI, Slack, Google
+  and Stripe). For a private key, the target is a line that ends with the header, or a line where the header is followed
+  by an escaped newline and base64.
+- `named-value` — a line that gives a value of 16 or more characters with letters and digits to a name that ends in
+  secret, token, password, api_key, access_key, private_key or the like. It reads the forms of JSON, `NAME=value`, YAML
+  and code.
+
+`named-value` lets the following through.
+
+- References that start with `$` (such as `${{ secrets.X }}`), field accesses such as `process.env.X`, and function calls.
+- URLs, file paths, names of environment variables (upper case and `_`), and names made of words joined by `-`, `_` or
+  `.`.
+- Hashes that start with `sha256-` or `sha512-`.
+- Placeholders that hold `example`, `dummy`, `changeme`, `your_`, `xxxx` or the like.
+- Values that hold their own name of 10 or more letters (`private_key: PKCS8PrivateKeyTypes`).
+- Assignments to a name that does not end in a word such as secret (`secretName`, `password_hash`, `api_key_env`).
+
+The following values are not found and pass.
+
+- Keys of an unknown form.
+- In the assignments that `named-value` reads, values shorter than 16 characters, values without a digit, and values that
+  hold a space.
+- In the same assignments, values that hold `<>{}()` or `://` (a password written in a URL included), and values that
+  start with `/`, `$` or `%` (a base64 secret can start with `/`).
+- A name and a value on separate lines (such as `name:` and `value:` in a manifest), and `Authorization: Bearer …`.
+
+It does not check in the following clones, commits and operations.
+
+- `git commit --no-verify`, a clone where the hook is not set up, and a hook of a `[git.pre_commit] provider` that does
+  not call `check pre-commit`.
+- The commits that git makes without starting `pre-commit`. Measured with git 2.43.0, these are a `merge`, `cherry-pick`
+  or `rebase` without a conflict, `revert`, `am`, and `rebase --continue` after a conflict. `commit`, `commit --amend`,
+  the commit that concludes a merge with a conflict and `cherry-pick --continue` are checked.
+- The `pre-push` hook does not check either.
+
+The range of the diff is as follows.
+
+- In a commit that concludes a merge, only lines that no parent has are targets.
+- `--amend` reads the difference from the commit being replaced, so a value that commit already holds is not checked.
+
+On a finding:
+
+- It prints the file name, the line number, the rule name and how to go on. The value is written to no output and no
+  record. If a file name has the shape of a key, that part is shown as `***`.
+- No step of a lane runs, so that no linter or test writes the line to its output or to `log/test/output/`.
+- When git fails, it prints only the name of the git command that failed and stops the commit.
+
+A line that is not a key is let through with a rule name and a reason.
+
+- Write `harness:allow-key <rule>: <reason>` on that line.
+- For a file that cannot hold a comment, write `{ path, rule, reason }` in `[git.pre_commit] key_check_allow`. The value
+  is read from the settings file that goes into the commit, so put the settings file in the same commit.
+- An exception with no rule name, an unknown rule name or no reason does not let the line through.
+- If `key_check_allow` has an entry that cannot be used, or an entry whose path is not in the contents of the commit, the
+  step fails. This prevents a leftover entry from letting through a file added later at that path.
+
+`[git.pre_commit] key_check = false` disables only this step. It does not run in a clone with `enabled = false` either.
 
 # Git hooks and steps
 

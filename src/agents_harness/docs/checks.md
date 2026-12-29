@@ -144,113 +144,127 @@ Bash で `cat` した場合は確認しない。H02 が確認するのは、ホ�
 
 # commit 前のチェック
 
-commit 前に回す検査の runner は `harness check`（agents-harness の crates/agents-harness/src/checks/）。
-何を回すかは設定に書かれたコマンド文字列で、runner はそれを shell で起動するだけ。Node のリポジトリなら `bun run lint`、
-Python なら `ruff check`、どちらでもない道具でも同じ形で書ける。工程には標準入力を渡さない（閉じた標準入力で
-起動する）。起動した側の標準入力が閉じない pipe でも、標準入力を読む工程が EOF を待って停止しないようにするため。
+commit 前のチェックを実行する runner は `harness check` である。引数・モード・出力・終了コードは `harness check -h` にある。
 
-runner が言語を知っていると、commit 前の検査に特定の言語が要ることになり、核が言語に依存する。
+runner は、設定に書かれたコマンドの文字列を shell で起動するだけなので、言語を問わない。Node のチェックをコマンドとして登録する方法は
+[言語ガードとツール / Node のチェックにコマンドを登録する](./languages.md#node-のチェックにコマンドを登録する)にある。ステップには閉じた標準入力を
+渡すので、標準入力を読むステップも EOF を待って停止しない。
 
-Node の検査をコマンドの登録で回す形は [言語ガードとツール / Node のチェックにコマンドを登録する](./languages.md#node-のチェックにコマンドを登録する)にある。
+仕組みは次の 4 つだけである。
 
-持っている仕組みは 4 つだけ。
+- lane — 同じ lane のステップは書いた順に直列に実行し、違う lane は並列に実行する。重いチェックと軽いチェックを別の lane に置くと、軽いほうが
+  先に失敗する。
+- failFast — 同じ lane で 1 つ失敗すると、その lane の後続は実行しない。違う lane は止めない。
+- docs_only — commit に入るファイルが `.md` と `.txt` だけのときに実行するステップを絞る。文書のチェックには必ず付ける。付けないと、文書だけを
+  直す commit で文書のチェックが実行されない。
+- parallel — 同時に実行する lane の数の上限（`[git.pre_commit] parallel`。0 なら lane の数）。
 
-- lane — 同じ lane の step は書いた順に直列、違う lane は並列。重い検査と軽い検査を別の lane に
-  置くと、軽いほうが先に落ちる。
-- failFast — 同じ lane で 1 つ落ちたら、その lane の後続は始めない。違う lane は止めない。
-- docs_only — 文書だけの変更のときに回す step を絞る。文書の検査には必ず付ける。
-  付けないと、文書だけを直す commit で文書の検査が丸ごと飛ぶ。
-- parallel — 同時に回す lane の数の上限（`[git.pre_commit] parallel`。0 なら lane の数）。
+`docs_only` の絞り込みは、次のように適用する。
 
-`docs_only` の絞り込みが読むのは、commit に入る変更（staged のパス。`git diff --cached --name-only`）だけで、上流（`@{upstream}`）・merge-base・HEAD との差は読まない。
-staged が空のとき（commit の後・push の前や、`origin/<既定のブランチ>` を merge した後。衝突の無い merge は commit 前の hook を回さない）は、
-絞り込みが当たらず、全部の step が回る（変更が取れないときと同じ、縮小しない側）。そのため、push の前に打つ `harness check` は commit のときより狭くならず、
-絞り込みを持つのは step 自身になる（step のコマンドは `git rev-parse @{u}` で上流を読めるが、branch の最初の push の前は無く、push の後は `origin/<branch>` で、既定のブランチではない）。
-git 2.43.0 で測った。
-理由は agents-harness の決定の記録 checks「検査の絞り込みと判定は staged のパスだけを読み、空なら絞らない」にある。
+- 読むのは commit に入る変更（staged のパス。`git diff --cached --name-only`）だけである。上流（`@{upstream}`）・merge-base・HEAD との差は
+  読まない。
+- staged が空のとき（commit の後、push の前、`origin/<既定のブランチ>` を merge した後など）と、変更を取得できないときは、絞り込まず、全部の
+  ステップを実行する。衝突の無い merge は commit 前のフックを実行しない（git 2.43.0 で測った）。
+- そのため、push の前に実行する `harness check` は、commit のときより狭くならない。
+- 範囲を狭くする必要があるステップは、そのステップのコマンドで範囲を決める。`git rev-parse @{u}` の上流は、branch の最初の push の前には無く、
+  push の後は `origin/<branch>` であって既定のブランチではない。
 
-runner が自分で持つ工程は 2 つある。どちらも lane より先に回り、`steps` が空でも、文書だけの変更で工程が絞られても回る。
-1 つ目は配線の読み取り、2 つ目は足す行の鍵の形の確認である。
+runner が自分で持つステップは 2 つある。フックの設定の読み取り（`wiring-json`）と、追加した行のキーの確認（`key-check`）である。どちらも lane より
+先に実行し、`steps` が空でも、文書だけの変更でステップが絞られていても実行する。
 
 ## 実行中と失敗の出力
 
-回している間は、計画・各工程の開始・各工程の終了（`✓` / `✗` / `—` と所要時間）を 1 行ずつ標準出力に出す。終了の行がそのまま結果の行で、
-最後に同じ行は出し直さず、落ちた工程の出力の塊だけを続ける。`-q` は進行を出さず、最後に結果の行と落ちた工程の出力の塊だけを
-出す。`--json` は標準出力を結果の JSON だけに保つので、進行は標準エラー出力へ出す（`-q` を付ければ出さない）。標準出力が端末で、
-lane の数に収まる高さのときは、lane ごとに 1 行（回っている工程・経過・終えた数）を 1 秒ごとにその場で書き換え、終了の行は
-その上に確定した行として残す。端末でないとき（git の hook・pipe）は書き換えず、
-開始と終了の行だけを出す。工程の出力そのものは流さない（並列の lane で行が混ざるため）。agents-harness の決定の記録 checks「commit 前の検査は回している間の進行を標準出力に
-出す」に理由がある。
+実行中の表示、`-q`・`--json` の出力、長い出力の切り方は `harness check -h` にある。ステップの出力そのものは、並列の lane で行が混ざるので、
+実行中は表示しない。
 
-通った工程の出力は、行頭が `— ` の行（道具が無いなど、通ったがしなかったことを言う行）だけを、結果の行の後に `— <lane>/<id>: <本文>` の形で出す
-（`-q` でも出す。`--json` では出さない）。それ以外の行は出さない。落ちた工程の出力は、下の長さの規則で出す。runner が見るのは行頭の印だけで、言語も工程の中身も知らない。通常の場合を言う行は `· ` で
-始めて、commit のたびには出ないようにする。agents-harness の決定の記録 languages「commit 前の検査の runner は、通った工程の行頭が「— 」の行を出す」に理由がある。
+通ったステップの出力は、行頭が `— ` の行だけを、結果の行の後に `— <lane>/<id>: <本文>` の形で出す。`-q` でも出し、`--json` では出さない。
+`— ` の行は、ツールが無いなど、通ったが実行しなかったことを伝える行である。runner が見るのは行頭の文字だけなので、毎回の commit に出る必要の
+ない通常の行は `· ` で始める。
 
-工程の出力は、標準出力と標準エラー出力を合わせて 6,000 バイトまでは、標準出力・標準エラー出力の順にそのまま出す。超えると、2 つを
-別々に切り（3,000 バイトずつで、一方が使わない分は他方が使う）、それぞれの先頭と末尾を行の境目で残して、省いた行数と文字数を言う行を
-間に置く。落ちた工程は、全文を clone の `log/test/output/` のファイルに書き、その行が絶対パスを言うので、もう一度回さずに読める。
-ファイルは所有者だけが読め、git は無視し、新しい方から 20 件を残す。CI（runner と一緒にファイルが消える）と、ファイルを書けないとき
-（読み取り専用の clone や sandbox）は、全部を出す。`--json` の `output` も同じ規則になる。agents-harness の決定の記録 checks「長い出力は標準出力と標準エラー出力を別々に切って全文を log/ に残す」に理由がある。
+失敗したステップの出力が 6,000 バイトを超えるときは、全文を clone の `log/test/output/` のファイルに書き、省略の行がその絶対パスを示すので、
+もう一度実行せずに読める。ファイルは新しい順に 20 件を残し、git は無視する。CI と、ファイルを書けないとき（読み取り専用の clone や sandbox）は、
+全文を出力する。
 
 ## フックの設定の読み取り
 
-配線の読み取りの工程は、commit に入るハーネスの配線（ホストがプロジェクトの設定として読む
-`.claude/settings.json` と `.agents/hooks.json`。ハーネスのリポジトリでは、package の中の
-`src/agents_harness/wiring/` の 2 本も）が、JSON のオブジェクトとして読めるかを見る。
+`wiring-json` は、commit に入るハーネスのフックの設定が JSON のオブジェクトとして読めるかを確認する。対象は、ホストがプロジェクトの設定として
+読む `.claude/settings.json` と `.agents/hooks.json` で、ハーネスのリポジトリでは package の中の `src/agents_harness/wiring/` の 2 つのファイルも
+対象にする。フックの設定が JSON として読めないと、ホストはそのファイルを読まず、guard が動かない。
 
-- 置いた理由 — 配線が JSON として読めない間、ホストはそのファイルを読まず、guard が効かない。
-- 言語の検査ではない — 配線はホスト（Claude Code・Codex）の設定で、リポジトリの言語と関係が無い。読むのは
-  runner 自身の JSON の読み手（agents-harness の crates/agents-harness/src/checks/wiring.rs）なので、commit 前の検査に
-  特定の言語が要ることにはならない。
-- 回るとき — steps が空でも、文書だけの変更で工程が絞られても回る。`[git.pre_commit] enabled = false` の clone では
-  回さない（commit 前の検査を入れない、の切り替えに従う →
-  [設定 / ふるまいのオンとオフ](./configuration.md#ふるまいのオンとオフ)）。
-  その clone で読めない配線が commit されたときは、点検の C04（Claude と Codex の配線）と C11（開始時の通知）が fail にする。
-- 読むもの — commit に入る中身（index）。git が hook に渡す index をそのまま読むので、`git commit -- <パス>` の
-  形でも、これから commit する中身を見る。壊れたバージョンが作業ツリーにだけ在り、別のパスを commit するときは止めない。
-  対象は届けるファイルの一覧のうち、package の中の `src/agents_harness/wiring/` を出どころに持つ項目から導く。
-- 判定 — JSON として読めて、最上位がオブジェクトであること。sync が混ぜる前に読む基準と同じ。止めたときは、
-  ファイル・行・列と、読めない間に効かなくなるものを出す。
+- 言語のチェックではなく、runner 自身が JSON を読むので、特定の言語は要らない。
+- `steps` が空でも、文書だけの変更でステップが絞られていても実行する。
+- `[git.pre_commit] enabled = false` の clone では実行しない（→
+  [設定 / ふるまいのオンとオフ](./configuration.md#ふるまいのオンとオフ)）。その clone で読めない設定が commit されたときは、点検の C04（Claude と
+  Codex のフックの設定）と C11（開始時の通知）が `fail` にする。
+- 読むのは commit に入る中身（index）である。git がフックに渡す index をそのまま読むので、`git commit -- <パス>` でも commit する中身を確認する。
+  壊れた内容がワーキングツリーにだけあり、別のパスを commit するときは、止めない。
+- 合格の条件は、JSON として読めて、最上位がオブジェクトであること。sync がマージの前に読むときの条件と同じである。
+- 止めたときは、ファイル・行・列と、読めない間に有効でなくなるものを出力する。
 
 ## 追加した行の API キーと秘密鍵の確認
 
-足す行の鍵の形の確認（工程 `key-check`）は、commit で足す行に鍵の形をした値があれば commit を停止する。
+`key-check` は、commit で追加する行に API キーや秘密鍵の形をした値があると、commit を止める。
 
-- 読むもの — commit に入る中身（index）の足す行。消す行と、前から在る行は読まない。`tmp/` のファイルを `git add -f` したものも、
-  文書だけの commit も読む。NUL を含むログと、属性で binary とされたファイルも読む。
-- 規則 — 2 種類ある。規則の名前と形の正本は agents-harness の crates/agents-harness/src/checks/keys/rules.rs。
-  - サービスが鍵に付ける形（秘密鍵のブロック、AWS・GitHub・Anthropic・OpenAI・Slack・Google・Stripe の鍵）。秘密鍵は、
-    見出しが行の末尾に在るか、エスケープした改行と base64 が続く行を見る。
-  - `named-value`: 名前が secret・token・password・api_key・access_key・private_key などで終わる代入に、16 文字以上で
-    英字と数字を含む値を書いた行。JSON・`NAME=value`・YAML・コードの形を見る。
-- `named-value` が通すもの — `$` で始まる参照（`${{ secrets.X }}` など）、`process.env.X` のような field の参照、関数の呼び出し、
-  URL、ファイルのパス、環境変数の名前（大文字と `_`）、単語を `-`・`_`・`.` でつないだ名前、`sha256-`・`sha512-` で始まる hash、
-  `example`・`dummy`・`changeme`・`your_`・`xxxx` などを含む仮の値、10 文字以上の自分の名前を含む値（`private_key: PKCS8PrivateKeyTypes`）。名前が secret などの語で終わらないもの
-  （`secretName`・`password_hash`・`api_key_env`）も通る。
-- 見ないもの — 次の値は通る。
-  - 形を知らない鍵。
-  - `named-value` が見る代入のうち、16 文字より短い値、数字の無い値、空白を含む値。
-  - `named-value` が見る代入のうち、`<>{}()` か `://` を含む値（URL に書いた password を含む）と、`/`・`$`・`%` で始まる値
-    （base64 の秘密は `/` で始まることがある）。
-  - 名前と値が別の行に在る形（manifest の `name:` と `value:` など）と、`Authorization: Bearer …`。
-- 回らない clone と commit — `git commit --no-verify`、hook を配線していない clone、`check pre-commit` を呼ばない
-  `[git.pre_commit] provider` の hook。
-- 回らない操作 — git が `pre-commit` を起動しない操作が作る commit は確認しない。git 2.43.0 で測ったのは、衝突の無い
-  `merge`・`cherry-pick`・`rebase`、`revert`、`am`、衝突を解いた後の `rebase --continue`。`commit`・`commit --amend`・
-  衝突を解いた merge を終える commit・`cherry-pick --continue` は確認する。`pre-push` の hook も確認しない。
-- 差分の範囲 — merge を終える commit では、どの親にも無い行だけを止める。`--amend` は直す前の commit との差を読むので、
-  直す前の commit に在る値は見ない。
-- 出力 — ファイル名・行番号・規則の名前と、進め方を出す。値は出力にも記録にも書かない。ファイル名に鍵の形があれば、
-  その部分を `***` にする。git が失敗したときは、失敗した git のコマンドの名前だけを出して停止する。
-- 当たったとき — lane の工程は 1 つも始めない。linter やテストが、その行を出力と `log/test/output/` に書くのを防ぐため。
-- 例外 — 鍵でない行は、規則の名前と理由を書いて通す。
-  - その行に `harness:allow-key <規則>: <理由>` を書く。
-  - 注釈を書けないファイルは、`[git.pre_commit] key_check_allow` に `{ path, rule, reason }` を書く。値は commit に入る
-    設定ファイルから読むので、設定ファイルも同じ commit に入れる。
-  - 規則の名前が無いか知らないもの、理由が無いものは、行を通さない。
-  - `key_check_allow` に、使えない項目か、commit の中身に無い path の項目があると、工程は失敗する。残った項目が、後で同じ
-    path に足すファイルを通すのを防ぐため。
-- 切り替え — `[git.pre_commit] key_check = false` はこの工程だけを止める。`enabled = false` の clone でも回らない。
+読むもの:
+
+- commit に入る中身（index）の追加する行。削除する行と、前からある行は読まない。
+- ファイル名を変えたときは、そのファイルの行を全部、追加する行として読む。
+- `tmp/` のファイルを `git add -f` したものと、文書だけの commit も読む。
+- NUL を含むログと、属性で binary とされたファイルも読む。
+
+規則は 2 種類ある。規則の名前と形の定義は agents-harness の crates/agents-harness/src/checks/keys/rules.rs にある。
+
+- サービスがキーに付ける形（秘密鍵のブロックと、AWS・GitHub・Anthropic・OpenAI・Slack・Google・Stripe のキー）。秘密鍵は、見出しが行の末尾にあるか、
+  見出しの後にエスケープした改行と base64 が続く行を対象にする。
+- `named-value` — 名前が secret・token・password・api_key・access_key・private_key などで終わる代入に、16 文字以上で英字と数字を含む値を書いた
+  行。JSON・`NAME=value`・YAML・コードの形を読む。
+
+`named-value` は次の値を通す。
+
+- `$` で始まる参照（`${{ secrets.X }}` など）、`process.env.X` のようなフィールドの参照、関数の呼び出し。
+- URL、ファイルのパス、環境変数の名前（大文字と `_`）、単語を `-`・`_`・`.` でつないだ名前。
+- `sha256-`・`sha512-` で始まる hash。
+- `example`・`dummy`・`changeme`・`your_`・`xxxx` などを含む仮の値。
+- 10 文字以上の自分の名前を含む値（`private_key: PKCS8PrivateKeyTypes`）。
+- 名前が secret などの語で終わらない代入（`secretName`・`password_hash`・`api_key_env`）。
+
+次の値は見つけられず、通る。
+
+- 形を知らないキー。
+- `named-value` が読む代入のうち、16 文字より短い値、数字の無い値、空白を含む値。
+- `named-value` が読む代入のうち、`<>{}()` か `://` を含む値（URL に書いた password を含む）と、`/`・`$`・`%` で始まる値（base64 の秘密は `/` で
+  始まることがある）。
+- 名前と値が別の行にある形（manifest の `name:` と `value:` など）と、`Authorization: Bearer …`。
+
+次の clone・commit・操作では確認しない。
+
+- `git commit --no-verify`、フックを設定していない clone、`check pre-commit` を呼ばない `[git.pre_commit] provider` のフック。
+- git が `pre-commit` を起動しない操作が作る commit。git 2.43.0 で測ったのは、衝突の無い `merge`・`cherry-pick`・`rebase`、`revert`、`am`、
+  衝突を解いた後の `rebase --continue` である。`commit`・`commit --amend`・衝突を解いた merge を終える commit・`cherry-pick --continue` は
+  確認する。
+- `pre-push` のフックも確認しない。
+
+差分の範囲は次のとおり。
+
+- merge を終える commit では、どの親にも無い行だけを対象にする。
+- `--amend` は直す前の commit との差を読むので、直す前の commit にある値は確認しない。
+
+見つけたときは、次のようになる。
+
+- ファイル名・行番号・規則の名前と、進め方を出力する。値は、出力にも記録にも書かない。ファイル名にキーの形があれば、その部分を `***` にする。
+- lane のステップは 1 つも実行しない。linter やテストが、その行を出力と `log/test/output/` に書かないようにするためである。
+- git が失敗したときは、失敗した git のコマンドの名前だけを出力して止める。
+
+キーでない行は、規則の名前と理由を書いて通す。
+
+- その行に `harness:allow-key <規則>: <理由>` を書く。
+- コメントを書けないファイルは、`[git.pre_commit] key_check_allow` に `{ path, rule, reason }` を書く。値は commit に入る設定ファイルから読むので、
+  設定ファイルも同じ commit に入れる。
+- 規則の名前が無いか知らないもの、理由が無いものは、行を通さない。
+- `key_check_allow` に、使えない項目か、commit の中身に無い path の項目があると、ステップは失敗する。残った項目が、後で同じ path に追加するファイルを
+  通さないようにするためである。
+
+`[git.pre_commit] key_check = false` はこのステップだけを無効にする。`enabled = false` の clone でも実行しない。
 
 # git のフックと steps
 

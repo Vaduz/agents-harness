@@ -353,29 +353,29 @@ en_hash = "a6ba71432bce"
 file = "src/agents_harness/docs/checks.md"
 ja = "commit-前のチェック"
 en = "checks-before-a-commit"
-ja_hash = "13e8c08a8a3a"
-en_hash = "024e40ab3597"
+ja_hash = "a1d92e0ebb01"
+en_hash = "04bc6da039fc"
 
 [[section]]
 file = "src/agents_harness/docs/checks.md"
 ja = "実行中と失敗の出力"
 en = "output-while-running-and-on-failure"
-ja_hash = "361ac748c12a"
-en_hash = "2dd7b5a3ed59"
+ja_hash = "ecf10c16a582"
+en_hash = "06dc9b048aaa"
 
 [[section]]
 file = "src/agents_harness/docs/checks.md"
 ja = "フックの設定の読み取り"
 en = "reading-the-hook-settings"
-ja_hash = "3bb860fd7369"
-en_hash = "92dc087a00bc"
+ja_hash = "f3f17b6a154c"
+en_hash = "7624b9e5247e"
 
 [[section]]
 file = "src/agents_harness/docs/checks.md"
 ja = "追加した行の-api-キーと秘密鍵の確認"
 en = "checking-added-lines-for-keys"
-ja_hash = "3f695109abd0"
-en_hash = "7ed4e0cba172"
+ja_hash = "663761e69353"
+en_hash = "ce21891e534e"
 
 [[section]]
 file = "src/agents_harness/docs/checks.md"
