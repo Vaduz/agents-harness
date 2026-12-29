@@ -109,32 +109,50 @@ Ctrl-C while `ssh-add` is asking for a passphrase only cancels adding the key, a
 
 ## Automatic restart of sessions that are behind
 
-`harness watch` also restarts, by itself, sessions that run a version older than the installed CLI. It restarts the sessions of this repository (that clone and
-the neighboring Worker clones) that have been idle for 5 minutes or more and are in a tmux pane. It uses the same mechanism as `restart` of the dashboard, and the conversation continues
-(the conversation id, the pane and the startup flags are kept, and the running executable becomes the same version as the installed one. The VER column shows the version of the running process for both Claude and Codex).
-A session is not restarted, and the reason is written once to the event log, when any of these holds: the input box has text, a message is held, the session has no role and has startup flags that a restart would lose, or the start command of the pane includes a line that starts `claude` or `codex` (the form `zsh -ic "claude …; exec zsh"`).
-`restart` of the dashboard likewise does not restart a pane whose start command includes the start line, and shows the reason.
-Sessions that are busy or waiting, and sessions with a background shell, monitor or subagent running (state `shell` or `busy`), are not targets. The same conversation is not restarted twice for the same installed version.
-The installed version is read the same way as the CLI versions section (only when `[watch] tools` is on; at most every 10 minutes and right after the watch updates), so when `tools` is false nothing is restarted. To stop this, use `[watch] sessions_auto_restart`. `--once` does not restart. After a restart, a notify_when_idle reservation in the old process is no longer delivered.
+`harness watch` restarts sessions that run a version older than the installed CLI (`claude`, `codex`). The conversation
+continues. This covers the sessions that are left after you upgrade a CLI. The feature is on by default.
 
-`harness watch` restarts, keeping the conversation, sessions that keep running an old version after the CLI (`claude`, `codex`) was upgraded, once they
-have been idle for 5 minutes. The targets are the sessions of the repository of that watch (that clone and the neighboring Worker clones),
-both Claude and Codex. It is on by default.
-A `harness watch` that is already running keeps behaving as the version it started with until you start it again.
+A session is a target when all of the following hold.
 
-- To stop it, set `sessions_auto_restart = false` in `[watch]` of `.config/agent-harness.toml`. `harness watch --once` does not restart.
-- The restart skips, and writes the reason to the event log, a session whose input box has unfinished text, one with a held message, one without a role that has startup flags a restart would lose,
-  one whose pane start command includes a line that starts `claude` or `codex` (the form `zsh -ic "claude …; exec zsh"`; a restart would run that command again without the role's environment variables), and
-  one that is busy or waiting (including while a background shell, monitor or subagent is running).
-  A session skipped for its start command is restarted at the next review once you change it to start the pane with an interactive shell and then type the start line
-  (→ [src/agents_harness/locales/en/docs/multi-agent.md / How sessions are started](../../src/agents_harness/locales/en/docs/multi-agent.md#how-sessions-are-started)).
-- Apart from this automatic restart, for a Worker whose assignment has ended, when the Organizer runs `harness restart --worker <number> --closed`, by default (`worker_on_close = "auto"`)
-  the pane is rebuilt if that Worker's CLI version is behind the installed one (this renews the Remote Control session and sends the notification of the new session to your phone),
-  and otherwise only the conversation is renewed with `/clear` (also `/clear` when it cannot be decided whether it is behind). The judgment of being behind is the same as the watch of this section. The delay is fixed at the end of the assignment, so
-  a Worker that was behind is less likely to get one more restart from the watch after the assignment ends. To always use `/clear`, write `worker_on_close = "clear"` under
-  `[harness]` in `.config/agent-harness.toml`, and `"restart"` to always rebuild, and commit (the key `restart_worker_on_close` is read too).
-- After a restart, a notify_when_idle reservation in the old process is no longer delivered. The side that goes to look checks the start time without waiting for the notification
-  (→ [src/agents_harness/locales/en/docs/multi-agent.md / Pitfalls in judgment](../../src/agents_harness/locales/en/docs/multi-agent.md#pitfalls-in-judgment)).
+- It belongs to the repository of that watch (that clone and the neighboring Worker clones).
+- It runs in a tmux pane.
+- It has been idle for 5 minutes or more.
+
+Sessions that are busy or waiting are not targets. The same applies to a session with a background shell, monitor, or
+subagent running (state `shell` or `busy`).
+
+The following sessions are not restarted, and the reason is written once to the event log.
+
+- The input box has unfinished text.
+- A message is held for the session.
+- The session has no role and has startup flags that a restart would lose.
+- The start command of the pane includes a line that starts `claude` or `codex` (the form `zsh -ic "claude …; exec zsh"`).
+
+In a pane of the last form, a restart would run the start command again without the environment variables of the role.
+`restart` of the dashboard also refuses such a pane and shows the reason.
+
+Once you change it to start the pane with an
+interactive shell and then type the start line, the watch restarts it at its next review
+(→ [src/agents_harness/locales/en/docs/multi-agent.md / How sessions are started](../../src/agents_harness/locales/en/docs/multi-agent.md#how-sessions-are-started)).
+
+The restart uses the same mechanism as `restart` of the dashboard.
+
+- The conversation id, the pane, and the startup flags stay the same.
+- After the restart, the session runs the executable of the installed version. The VER column shows the version of the
+  running process for both Claude and Codex.
+- The same conversation is not restarted twice for the same installed version.
+- A notify_when_idle reservation made in the old process is not delivered.
+
+The installed version is read in the same way as in the CLI versions section. It is read only when `[watch] tools` is
+on, at most every 10 minutes and right after the watch updates a CLI. When `tools` is false, nothing is restarted.
+
+To stop the feature, write `sessions_auto_restart = false` in `[watch]` of `.config/agent-harness.toml`.
+`harness watch --once` does not restart. A `harness watch` that is already running keeps behaving as the version it
+started with until you start it again.
+
+Apart from this feature, the pane of a Worker whose assignment has ended can also be rebuilt by
+`harness restart --worker <number> --closed`, which the Organizer runs
+(→ [src/agents_harness/locales/en/docs/multi-agent.md / Organizer and Worker](../../src/agents_harness/locales/en/docs/multi-agent.md#organizer-and-worker)).
 
 ## Groups of clones
 

@@ -110,32 +110,43 @@ window で `harness watch` が動いています。
 
 ## 遅れたセッションの自動の再起動
 
-`harness watch` は、導入済みの CLI より古いバージョンで動いているセッションも、自分で再起動します。再起動するのは、このリポジトリ（その clone と、
-隣の Worker の clone）のセッションのうち、5 分以上 idle で、tmux のペインに居るものです。dashboard の `restart` と同じ仕組みで、会話は続きます
-（会話の id・ペイン・起動時のフラグが保たれ、動いている実行ファイルが導入済みと同じバージョンになります。VER の欄は、Claude も Codex も、動いているプロセスのバージョンを出します）。
-入力欄に文がある・保留のメッセージがある・役割が無く、再起動で失う起動時のフラグがある・ペインの起動コマンドが `claude` か `codex` を起動する行を含む（`zsh -ic "claude …; exec zsh"` の形）、のいずれかのセッションは、再起動せず、理由をイベントログに 1 度出します。
-dashboard の `restart` も、起動コマンドが起動の行を含むペインは再起動せず、理由を出します。
-busy・waiting のセッションと、背景の shell・monitor・subagent が動いているセッション（状態が `shell` か `busy`）は、対象に入りません。同じ会話を、同じ導入済みのバージョンで 2 度は再起動しません。
-導入済みのバージョンは CLI のバージョンの欄と同じ読み（`[watch] tools` が on のときだけ。最大 10 分おきと、watch が更新した直後）なので、`tools` が false のときは何も再起動しません。止めるのは `[watch] sessions_auto_restart`。`--once` は再起動しません。再起動すると、古いプロセスの中の、notify_when_idle の予約は届かなくなります。
+`harness watch` は、導入済みの CLI（`claude`・`codex`）より古いバージョンで動いているセッションを再起動します。会話は続きます。
+CLI を新しくした後のセッションがこれに当たります。この機能は既定で有効です。
 
-`harness watch` は、CLI（`claude`・`codex`）を新しくした後も古いバージョンで動き続けているセッションを、5 分 idle が続いた時点で、
-会話を続けて自分で再起動します。対象は、その watch のリポジトリ（その clone と、隣の Worker の clone）のセッションで、
-Claude と Codex の両方です。既定で有効です。
+対象は、次の条件を全部満たすセッションです。
+
+- その watch のリポジトリ（その clone と、隣の Worker の clone）のセッションである。
+- tmux のペインで動いている。
+- idle の状態が 5 分以上続いている。
+
+busy と waiting のセッションは対象にしません。背景の shell・monitor・subagent が動いているセッション（状態が `shell` か `busy`）も同じです。
+
+次のセッションは再起動せず、理由をイベントログに 1 度出します。
+
+- 入力欄に書きかけの文がある。
+- 保留のメッセージがある。
+- 役割が無く、再起動すると失う起動時のフラグがある。
+- ペインの起動コマンドが、`claude` か `codex` を起動する行を含む（`zsh -ic "claude …; exec zsh"` の形）。
+
+最後の形のペインは、再起動すると、起動コマンドが役割の環境変数なしで実行し直されます。dashboard の `restart` も、このペインは再起動せず、理由を出します。
+ペインを対話シェルで起動し直して起動の行を打つ形にすると、次の見直しで再起動します
+（→ [src/agents_harness/docs/multi-agent.md / 起動の形](../src/agents_harness/docs/multi-agent.md#起動の形)）。
+
+再起動の仕組みは、dashboard の `restart` と同じです。
+
+- 会話の id・ペイン・起動時のフラグは変わりません。
+- 再起動後は、導入済みと同じバージョンの実行ファイルで動きます。VER の欄には、Claude も Codex も、動いているプロセスのバージョンが出ます。
+- 同じ会話を、同じ導入済みのバージョンで 2 度は再起動しません。
+- 古いプロセスで予約した notify_when_idle の通知は届きません。
+
+導入済みのバージョンは、CLI のバージョンの欄と同じ方法で読みます。読むのは `[watch] tools` が on のときだけで、最大 10 分おきと、watch が更新した直後です。
+`tools` が false のときは、何も再起動しません。
+
+止めるには、`.config/agent-harness.toml` の `[watch]` に `sessions_auto_restart = false` を書きます。`harness watch --once` は再起動しません。
 すでに動いている `harness watch` は、起動し直すまで、起動した時のバージョンのふるまいのままです。
 
-- 止めるのは `.config/agent-harness.toml` の `[watch]` の `sessions_auto_restart = false`。`harness watch --once` は再起動しません。
-- 再起動は、入力欄に書きかけの文があるセッション、保留のメッセージがあるセッション、役割が無く再起動で失う起動時のフラグがあるセッション、
-  ペインの起動コマンドが `claude` か `codex` を起動する行を含むセッション（`zsh -ic "claude …; exec zsh"` の形。再起動すると、そのコマンドが役割の環境変数なしで実行し直されます）、
-  busy・waiting の（背景の shell・monitor・subagent が動いている間を含む）セッションを見送り、理由をイベントログに出します。
-  起動コマンドの見送りは、ペインを対話シェルで起動し直して起動の行を打つ形にすると、次の見直しで再起動します
-  （→ [src/agents_harness/docs/multi-agent.md / 起動の形](../src/agents_harness/docs/multi-agent.md#起動の形)）。
-- 担当が終わった Worker は、この自動の再起動とは別に、Organizer が `harness restart --worker <番号> --closed` を打つと、既定（`worker_on_close = "auto"`）では、
-  その Worker の CLI のバージョンが導入済みより遅れていればペインを建て直し（Remote Control のセッションを新しくして、スマートフォンへ新しいセッションの通知を送る）、
-  遅れていなければ `/clear` で会話だけを新しくします（遅れているかを決められないときも `/clear`）。遅れの判定は、この節の watch と同じです。担当の終わりに遅れを直すので、
-  遅れた Worker が、担当の終わりの後に、もう 1 回、watch の再起動を受けることは起きにくくなります。いつも `/clear` にするには、`.config/agent-harness.toml` の
-  `[harness]` に `worker_on_close = "clear"` を、いつも建て直すには `"restart"` を書いて commit します（キー `restart_worker_on_close` も読みます）。
-- 再起動すると、古いプロセスの中の、notify_when_idle の予約は届かなくなります。見に行く側が、通知を待たずに起動時刻を見ます
-  （→ [src/agents_harness/docs/multi-agent.md / 判断の落とし穴](../src/agents_harness/docs/multi-agent.md#判断の落とし穴)）。
+担当が終わった Worker のペインは、この機能とは別に、Organizer の `harness restart --worker <番号> --closed` でも建て直されます
+（→ [src/agents_harness/docs/multi-agent.md / Organizer と Worker](../src/agents_harness/docs/multi-agent.md#organizer-と-worker)）。
 
 ## clone の群
 
