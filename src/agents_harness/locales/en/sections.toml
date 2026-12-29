@@ -1284,15 +1284,15 @@ en_hash = "fdc4da1d0a55"
 file = "src/agents_harness/template/.config/agent-harness-cases.toml.seed"
 ja = ""
 en = ""
-ja_hash = "6d400f78d77c"
-en_hash = "72bcbea07bc6"
+ja_hash = "a0a41efef429"
+en_hash = "34d1614ad6e5"
 
 [[section]]
 file = "src/agents_harness/template/.config/agent-harness.toml.seed"
 ja = ""
 en = ""
-ja_hash = "9973facf94d9"
-en_hash = "ab71a7a6e285"
+ja_hash = "c45a8a3ddb69"
+en_hash = "becb4f596e2b"
 
 [[section]]
 file = "src/agents_harness/template/.config/eslint.config.mjs.seed"

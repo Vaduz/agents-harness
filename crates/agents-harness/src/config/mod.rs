@@ -35,6 +35,8 @@ pub mod load;
 pub mod other;
 pub mod paths;
 pub mod repo_root;
+#[cfg(test)]
+mod repo_settings;
 pub mod section;
 pub mod template;
 pub mod typed;

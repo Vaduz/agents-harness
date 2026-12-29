@@ -75,6 +75,24 @@ fn wrote_five(base: &str) -> String {
     text
 }
 
+/// A repository that wrote a value below the commented default of its key, in `[git]`.
+fn wrote_below_the_default(base: &str) -> String {
+    let headed = sub(base, "# [git]\n", "[git]\n");
+    sub(
+        &headed,
+        "# forbid_add_all = true\n",
+        "# forbid_add_all = true\nforbid_add_all = false\n",
+    )
+}
+
+/// A repository that took the commented line of a key out and wrote the key under another table. The key stands between
+/// two keys,
+/// so no comment is next to the line it left (a line next to a changed comment that is taken out stops the merge).
+fn moved_to_github(base: &str) -> String {
+    let taken = sub(base, "# worker_odd_effort = \"\"\n", "");
+    sub(&taken, "# [github]\n", "[github]\nworker_odd_effort = \"own\"\n")
+}
+
 // The three rows of the Issue: what git leaves as conflicts merges, and the written values are the same afterwards.
 #[test]
 fn written_keys_merge_with_changed_comments() {
@@ -112,16 +130,11 @@ fn own_lines_and_other_forms_are_kept() {
             STEPS,
             "steps = [\n  # why\n  { id = \"lint\", cmd = \"true\" },\n]\n",
         );
-        let kept_default = sub(
-            base,
-            "# [git]\n# forbid_add_all = true\n",
-            "[git]\n# forbid_add_all = true\nforbid_add_all = false\n",
-        );
+        let kept_default = wrote_below_the_default(base);
         let inline = sub(base, "# [guard]\n", "session = { rename = false }\n# [guard]\n");
         let dotted = sub(base, "# [guard]\n", "session.rename = false\n# [guard]\n");
         // A key written under another table, where the template did not change its line.
-        let moved = sub(base, "# flow = \"pr\"\n", "");
-        let moved = sub(&moved, "# [github]\n", "[github]\nflow = \"push\"\n");
+        let moved = moved_to_github(base);
         let tables = format!("{base}\n[[git.pre_commit.steps]]\nid = \"lint\"\ncmd = \"true\"\n");
         for ours in [several, kept_default, inline, dotted, moved, tables] {
             let out = merged(&ours, base, &theirs).unwrap_or_else(|| panic!("{lang}: not merged:\n{ours}"));
@@ -162,14 +175,9 @@ fn a_changed_default_or_name_of_a_written_key_stops() {
         let steps = wrote_steps(base);
         let new_default = sub(&theirs, "# steps = []\n", "# steps = [\"x\"]\n");
         let several = sub(&steps, STEPS, "steps = [\n  { id = \"lint\", cmd = \"true\" },\n]\n");
-        let kept_default = sub(
-            base,
-            "# [git]\n# forbid_add_all = true\n",
-            "[git]\n# forbid_add_all = true\nforbid_add_all = false\n",
-        );
+        let kept_default = wrote_below_the_default(base);
         let inline = sub(base, "# [guard]\n", "session = { rename = false }\n# [guard]\n");
-        let moved = sub(base, "# flow = \"pr\"\n", "");
-        let moved = sub(&moved, "# [github]\n", "[github]\nflow = \"push\"\n");
+        let moved = moved_to_github(base);
         let rows = [
             ("default changed", steps.clone(), new_default.clone()),
             ("default changed, value over several lines", several, new_default),
@@ -186,7 +194,7 @@ fn a_changed_default_or_name_of_a_written_key_stops() {
             (
                 "default changed, written under another table",
                 moved,
-                sub(&theirs, "# flow = \"pr\"\n", "# flow = \"push\"\n"),
+                sub(&theirs, "# worker_odd_effort = \"\"\n", "# worker_odd_effort = \"x\"\n"),
             ),
             ("renamed", steps, sub(&theirs, "# steps = []\n", "# checks = []\n")),
         ];
@@ -230,11 +238,16 @@ fn changes_of_both_to_the_same_place_stop() {
             ),
             (
                 "own line and new key between two keys",
-                sub(base, "# forbid_add_all = true\n", "# forbid_add_all = true\n# mine\n"),
+                // Two keys of the seeds with no comment between them.
+                sub(
+                    base,
+                    "# codex_organizer_flags = \"\"\n",
+                    "# codex_organizer_flags = \"\"\n# mine\n",
+                ),
                 sub(
                     &theirs,
-                    "# forbid_add_all = true\n",
-                    "# forbid_add_all = true\n# new_key = 1\n",
+                    "# codex_organizer_flags = \"\"\n",
+                    "# codex_organizer_flags = \"\"\n# new_key = 1\n",
                 ),
             ),
             (

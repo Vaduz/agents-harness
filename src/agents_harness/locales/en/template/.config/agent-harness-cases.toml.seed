@@ -1,38 +1,27 @@
-# Written out from .config/agent-harness-cases.py with agents-harness guard-cases --to-toml.
-# The values are literally the results of loading. Values taken from the settings ([guard] of .config/agent-harness.toml)
-# are to be fixed by hand into ${guard.<key>} (one element of an array is ${guard.<key>[<index>]}). Write a literal ${ as $${.
-# No settings were taken during the loading.
+# The guard table tests specific to this repository. This repository manages this file (sync does not overwrite it).
 #
-# The guard cases specific to this repository. **This file belongs to this repository.**
+# If this file exists, harness guard-cases runs only the rows of the 3 tables below. It does not run the shared rows of
+# the harness. To run it before a commit, add it to [git.pre_commit] steps of .config/agent-harness.toml.
 #
-# `harness guard-cases` loads it if it exists, and runs only these 3 tables (it does not run the shared rows of the
-# harness). sync of the harness does not overwrite this file (it is not among the delivered files). It is only copied
-# the first time. To run it before a commit, list it in `[git.pre_commit] steps` of `.config/agent-harness.toml`.
+# Each table can be left out, and a missing one is treated as empty. An unknown table or row key stops with an error.
+# - [[config]]  the Claude case. The row keys are expect (allow, ask, deny) and command.
+# - [[codex]]   the Codex case (agent=codex). The keys are those of [[config]].
+# - [[owner]]   rules whose result depends on whether the clone owns the DB. The row keys are expect,
+#               owner (true, false, "other"), command, description, and the optional config (the settings of the
+#               temporary repository of that row; if left out, the top-level owner_config).
 #
-# There are 3 tables. None of them is required, and a missing one is treated as empty. Unknown tables and row keys
-# stop with "the shape of the table is wrong" (so that misspellings do not silently fall back to the defaults).
+# The rows of [[config]] and [[codex]] run only when [guard] name of .config/agent-harness.toml is not empty and there is
+# at least 1 row. While either is missing, the specific rules are not checked (C07 of harness doctor tells them apart).
 #
-# - `[[config]]` — the Claude route. The row keys are `expect` (allow, ask, deny) and `command`. Fixes the rules that
-#   depend on the values of `[guard]`.
-# - `[[codex]]` — the same shape, for the Codex route (`agent=codex`).
-# - `[[owner]]` — rules that differ depending on whether the clone is the owner of the DB. The row keys are `expect`,
-#   `owner` (true, false, "other"), `command`, `description`, and the optional `config` (the settings of the temporary
-#   repository for that row. If omitted, the top-level `owner_config`).
+# Refer to the values of the settings and do not copy them here (→ .agents/harness/docs/documentation.md#do-not-copy-setting-values-and-lists-into-documents).
+# In a string, ${guard.<key>} and ${guard.<key>[<index>]} are replaced by the values of [guard] of that clone (defaults
+# included). A string is put in as it is, and an array in the form of a TOML array. Write $${ for a literal ${.
 #
-# `[[config]]` and `[[codex]]` run only when `[guard] name` of `.config/agent-harness.toml` is not empty and at least
-# 1 row is written. If it were treated as run while either is missing, the specific rules would be wrongly reported
-# as confirmed (doctor's C07 reads this distinction).
-#
-# **Take the values from the settings. Do not copy them here** (→ .agents/harness/docs/documentation.md#do-not-copy-setting-values-and-lists-into-documents).
-# `${guard.<key>}` and `${guard.<key>[<index>]}` in a string take the values of `[guard]` of that clone (including the
-# defaults). Strings are filled in as they are, and arrays in the TOML array notation. If you copy them, you end up
-# fixing two places, `.config/agent-harness.toml` and this file.
-#
-# An example of how to write it. To use it, uncomment it and replace it with your own values. The command is not
-# run; only the decision is checked.
+# An example. To use it, remove the # and put in your own values. The command is not run; only the decision of the guard
+# is checked.
 #
 #     [[config]]
 #     expect = "ask"
 #     command = "mise exec -- npm run ${guard.irreversible_scripts[0]}"
 #
-# If it is broken, `harness guard-cases` ends with 1. The form that silently passes with 0 cases is not taken.
+# If the file is broken, harness guard-cases ends with exit code 1.

@@ -1,689 +1,456 @@
-# The values specific to this repository in the shared agent settings. The hooks and the checkers read only this file.
+# Values of the shared agent settings that are specific to this repository. This is the only settings file the harness reads.
 #
-# An empty value means that the rule does not apply (the hook itself still runs). Each value you fill in takes effect.
-# Only one place reads it: crates/agents-harness/src/config/mod.rs.
-# When this file is missing or broken, the harness runs with the defaults and reports it in one line (it does not block).
-#
-# The source of truth for the meaning of each key and its value when not written is crates/agents-harness/src/config/defaults.rs.
-#
-# doctor fails on unknown keys (so that misspellings do not silently fall back to the defaults).
-# Check with `harness doctor`.
+# To set a value, remove the # from both the line of the key and the line of its table heading above it (the line in
+# square brackets), then change the value. A commented key line only shows the default in the code and has no effect.
+# When this file is missing or broken, everything runs with the defaults and one line says so (nothing is blocked).
+# harness doctor fails on an unknown key. Check with harness doctor after you write.
+# The keys are explained in src/agents_harness/docs/configuration.md.
 
-# The blocking side (PreToolUse guard). Filling this in applies the specific rules in addition to the generic ones.
+# Values of the guard (PreToolUse), which blocks operations. While a value is empty, the rules that use it do not apply.
+# The general rules always apply (→ src/agents_harness/docs/configuration.md#guard-と-advisory-の節).
 [guard]
-# Stops private names and addresses from entering text sent to GitHub and commits (the list of names is this machine's ~/.config/agents-harness/private-names). Enabled because this repository is going public.
-private_names = true
-
-# A marker for running the specific cases of the decision table. If empty, only the generic cases run.
+# A name of this repository that turns on its own guard table tests (the [[config]] and [[codex]] rows of
+# .config/agent-harness-cases.toml). While empty, those rows do not run.
 # name = ""
 
-# Runners that must not be called bare (their version is not fixed, so another version runs). e.g. ["npm", "bunx"]
+# Commands that are blocked when run without mise, because their version is not pinned. e.g.: ["npm", "bunx"]
 # bare_runners = []
 
-# How the names of pipeline commands are decided. If empty, the rules around pipelines do not apply.
+# How pipeline commands are recognised. The pipeline_* keys, the count limit, force_flags and grades_* apply to the
+# commands recognised here.
+# A regular expression that matches the name.
 # pipeline_name_pattern = ""
+# A regular expression that matches the path of the implementation file. The first group is the group name and the
+# second the script name, and the command name is "group:script".
 # pipeline_path_pattern = ""
+# When the script name equals this value, the command name is the group name alone.
 # pipeline_parent_script = ""
 
-# The maximum number of items one run may touch. If 0, the rule for a value over the maximum does not apply (the rule that stops a forgotten required flag still applies at 0).
+# The count limit. A run whose limit_flags value exceeds it is blocked. 0 turns this rule off (the rule of
+# required_limits applies even at 0).
 # max_items = 0
-# Flags that express the maximum. Write the value with decimal digits only (an exponent, hexadecimal, a sign, or a variable is stopped). Every value is checked, however many times the flag is written.
-# e.g.: ["--limit", "--check-limit"]
+# Flags that give the limit. e.g.: ["--limit", "--check-limit"]
+# Write the value with decimal digits only. An exponent, hexadecimal, a sign or a variable is blocked. Every value is
+# checked, however many times the flag is written.
 # limit_flags = []
-# Commands that do not need the maximum flag.
+# Commands whose limit value is not checked. The flags of required_limits are still needed for them.
 # limit_value_exempt = []
 
-# Flags that make an operation irreversible. e.g. ["--force"]
+# Flags that are blocked on a pipeline command. e.g.: ["--force"]
 # force_flags = []
 
-# Flags whose values should be limited, such as grades or categories.
+# A flag whose values are restricted, such as a grade or a category. A command of grades_commands is blocked unless it
+# passes grades_flag with one of allowed_grades.
 # grades_flag = ""
 # grades_commands = []
 # allowed_grades = []
 
-# Irreversible scripts (posting, publishing, deploying) that become ask. In Codex they become deny.
+# Scripts that cannot be undone (posting, publishing, deploying). You are asked before they run (Codex blocks them).
+# A run with --dry-run passes.
 # irreversible_scripts = []
-# A marker for treating only specific targets of the scripts above as irreversible.
+# The name of where the operation goes, shown in the question.
 # irreversible_targets = ""
 
-# The owner of the dev server. Rules so that agents do not take over the developer's server.
+# The rules about the owner of the dev server, so that agents do not take the developer's server.
+# A script of dev_owner_scripts is blocked without --owner <dev_owner_value>. dev_stop_scripts holds the ones among
+# them that stop the server.
 # dev_owner_scripts = []
 # dev_stop_scripts = []
 # dev_owner_value = ""
+# Scripts that are blocked because they start a dev server without the managing command.
 # unmanaged_dev_scripts = []
+# How to start the dev server, added to the reason of the block.
 # dev_hint = ""
 
-# The roots of throwaway work areas (the first element of a repository-relative path). e.g. ["tmp"]
-# Writes only to these places are not blocked even if a memory path appears in them as data.
-# If empty, the relaxation does not apply (it blocks as soon as a memory path appears).
+# Directories for throwaway files (names directly under the repository root). e.g.: ["tmp"]
+# A command that writes only there is not blocked even if an agent memory path appears in it as data. While empty, it
+# is blocked as soon as the path appears.
 # scratch_dirs = []
 
-# The owner of the DB, and the paths that must not be thrown away.
+# If true, posts to GitHub and commits that hold a private name or address are blocked.
+# Names are compared with the list of this machine (~/.config/agents-harness/private-names, one per line). On a machine
+# without the list, names are not checked. Only GitHub noreply addresses pass as the author and committer of a commit.
+# Checking a push needs git 2.36 or later (an older git blocks every push that has new commits).
+# Here: enabled because this repository is public.
+private_names = true
+
+# Rules of the DB.
+# Scripts that are blocked because running them makes this clone the owner of the DB.
 # db_owner_claiming_scripts = []
+# An explanation added to the reason above.
 # db_owner_hint = ""
+# Paths that git checkout and git restore must not discard. In a clone that is not the owner, only discarding the whole
+# repository (.) is blocked.
 # db_paths = []
+# The name of the file that records the owner (kept in the common git directory). While empty, every clone is treated
+# as the owner.
 # db_owner_marker = ""
 
-# Where to point in the reasons of deny. Write headings of your own documents as the values (doctor does not check
-# the contents). If empty, they are removed from the message together with the parentheses, so leaving them out
-# breaks nothing. The keys that the exported decisions use are 2: dev (the owner of the dev server and how to start
-# it) and db (the owner of the DB). If you add specific rules, you may decide their keys yourself.
+# Where the reason of a block points. Write a heading of your own document (the content is not checked). While empty,
+# nothing is added.
+# The keys the rules of the harness use are limits (count limits and flags), post (operations that cannot be undone),
+# dev (the dev server), db (the DB), git, and memory (where knowledge is kept).
 # e.g.: memory = "src/agents_harness/docs/agent-rules.md#知識はエージェントのメモリでなくリポジトリに書く"
 # [guard.docs]
 
-# Script name → the array of maximum flags required for that command.
+# A table from a command name to the array of limit flags that command must have.
 # e.g.: "write-article" = ["--limit"]
 # [guard.required_limits]
 
-# Maximum flag → the "skip" flag with which that flag is no longer needed. The value is a string.
-# A required flag with no entry has no skip flag (it is stopped when forgotten).
+# A table from a limit flag to the flag that makes it unnecessary. A required flag not in the table is always blocked
+# when left out.
 # e.g.: "--check-limit" = "--skip-check"
 # [guard.skip_for_limit]
 
-# The session name (UserPromptSubmit). The name is also the destination in ListAgents.
+# The session name. The name is also the destination in ListAgents
+# (→ src/agents_harness/docs/configuration.md#sessiongitlaunch-の節).
 # [session]
-# If false, the session does not name itself.
+# If false, the harness does not name the session.
 # rename = true
-# The form of the name. {root}=the name of the working tree, {id}=the first id_chars digits of session_id,
-# {task}=a summary of the first request. The summary is made only when {task} is included.
+# The form of the name. {root} is the working tree name, {id} the first id_chars characters of the session id, {task}
+# a summary of the first request. The summary is made only when {task} is present.
 # format = "{root}-{id}"
 # id_chars = 8
-# The session renames itself only once per session. If false, it renames itself at every prompt.
+# If true, a session is named only once. If false, it is named at every prompt.
 # rename_once = true
+# The maximum number of characters of {task}.
 # task_max_chars = 100
-# The form of the name when there is a role. {role} is replaced by its value. If empty, format is used as it is.
+# The form of the name of a session that has a role. {role} is the role. While empty, format is used.
 # role_format = "{root}-{role}-{id}"
 
-# Turning the git rules on / off. The defaults are all true, meaning the generic rules apply as they are.
-# Setting one to false makes only that rule stop applying (**the wording of the decisions does not change**).
+# The git rules on / off. The defaults are true, and a rule set to false does not apply
+# (→ src/agents_harness/docs/configuration.md#sessiongitlaunch-の節).
 # [git]
+# Blocks git add that stages everything.
 # forbid_add_all = true
+# Blocks git commit without paths and git commit -a.
 # require_commit_pathspec = true
+# Blocks force push.
 # forbid_force_push = true
+# Blocks git commit --no-verify.
 # forbid_no_verify = true
+# Blocks a push that deletes a remote branch, and a mirror push.
 # forbid_delete_push = true
+# Blocks operations that use a temporary index.
 # forbid_temp_index = true
 
-# The checks run before a commit. The runner is `harness check`.
-# If you fill in steps, also install .git/hooks/pre-commit. Without the hook, the commit succeeds with not a single
-# check run. However, a clone that points core.hooksPath at the tracked hooks (src/agents_harness/githooks/) does not
-# need it. core.hooksPath is not included in a clone, but the copying tool and the SessionStart hook write it when the conditions
-# are met. When it cannot be written, doctor's C12 gives the reason and the procedure.
-# If you do not use the checks before a commit, set enabled = false instead of emptying steps.
+# The checks before a commit (harness check). List the steps in steps
+# (→ src/agents_harness/docs/configuration.md#gitpre_commit-の節).
+# Without the git hook, a commit succeeds and no step runs. init and the SessionStart hook point core.hooksPath at the
+# tracked hooks. When they cannot, C12 of harness doctor shows the procedure.
 # [git.pre_commit]
+# If false, no check before a commit runs, the key check included. To use no checks, set this to false instead of
+# emptying steps.
 # enabled = true
-# The name of the tool that installs the hook (simple-git-hooks / lefthook / husky). If empty, install it by hand.
-# doctor looks for this name or bootstrap in the body of the hook, and checks that it starts the checks.
+# The tool that installs the hook (simple-git-hooks / lefthook / husky). While empty, install it by hand.
 # provider = ""
-# The check plan. An array of { id = "lint", cmd = "...", lane = "static", docs_only = false }.
-# If empty, no plan is made. Steps with the same lane run side by side, and the successors of a lane that failed first are not started.
-# With docs_only = true, the step also runs for a change to documents only.
-#
-# **Write here only the checks of this repository itself.** The code holds the steps that see whether the harness (the hooks and
-# checkers that came from the template) is broken, and they run with `harness check --harness`.
-# Examples of how to write it are in README.md (the heading of the section differs per repo, so it is not named).
+# The steps to run. An array of { id = "lint", cmd = "...", lane = "static", docs_only = false }.
+# Steps of one lane run one at a time in the written order, and after one fails the rest do not run. Different lanes
+# run in parallel. A step with docs_only = true runs also for a commit of documents only.
+# Write only the checks of this repository. While empty, only the fixed steps run.
+# Here: the checks of the harness itself are run by harness check --harness, so none are listed.
 # steps = []
-# The number of steps run at the same time. If 0, it is left to the number of CPUs.
+# The maximum number of lanes that run at once. 0 means the number of lanes.
 # parallel = 0
+# If true, a commit whose added lines hold a value shaped like an API key or a private key is blocked (also when steps
+# is empty). Unknown shapes pass. It does not run for commits made by git cherry-pick, revert or rebase.
+# key_check = true
+# Exceptions for lines that are not keys. In a file that allows comments, write harness:allow-key <rule>: <reason> on
+# the line instead. One entry is { path = "tests/data/env.json", rule = "named-value", reason = "a fixed test value" }.
+# An entry without a reason, or with a path that is not in the commit, blocks the commit.
+# key_check_allow = []
 
-# Starting when running with multiple agents (`harness start`).
-# Arguments added for each role to the agents started in the panes. If empty, nothing is added.
-# The commands themselves (which agent to start) are on the side of .config/tmuxp.yaml.
-# ${AGENT_REPO_NAME} in the values is filled in by the launcher (the directory name of the Organizer's clone).
-# To turn off Remote Control, remove --remote-control and what follows from these values.
+# Starting several agents (harness start) (→ src/agents_harness/docs/sessions.md#役割ごとのフラグ).
 [launch]
+# The arguments of claude for each role. While empty, nothing is added. The command that is started is written in
+# .agents/harness/tmuxp.yaml. ${AGENT_REPO_NAME} becomes the directory name of the Organizer's clone. To use no Remote
+# Control, delete from --remote-control on.
 # organizer_flags = "--model opus --effort xhigh --advisor fable --remote-control --remote-control-session-name-prefix ${AGENT_REPO_NAME}-organizer"
 # worker_flags = "--model sonnet --effort high --advisor opus --remote-control --remote-control-session-name-prefix ${AGENT_REPO_NAME}-worker"
-# Arguments added to Codex panes (codex update && codex …). Do not mix them with the flags of claude. If empty, the
-# model and the sandbox are left to the user's ~/.codex/config.toml.
+# Arguments added to Codex panes. While empty, the settings of ~/.codex/config.toml are used.
 # codex_organizer_flags = ""
 # codex_worker_flags = ""
-# Split the Worker's model and effort by whether the number is odd or even (→ docs/decisions/restart.md#worker-のモデルと-effort-は番号が奇数か偶数かで設定のプロファイルを選ぶ). Odd is as before (sonnet, high); even lowers effort by one step (sonnet, medium).
-# A setting for comparison; the values may change on the user's instruction. A profile holds only the model and effort. Change a running Worker with harness workers set --worker <number>.
+# The model and the effort of claude Workers, split into odd-numbered and even-numbered Workers. When written, they
+# replace --model and --effort of worker_flags. While empty, worker_flags is used. effort is low / medium / high /
+# xhigh / max.
+# Here: odd and even Workers are set for comparison; the values may change on the user's instruction.
 worker_odd_model = "sonnet"
 worker_odd_effort = "high"
 worker_even_model = "sonnet"
 worker_even_effort = "medium"
-# The range of the number of Workers. min_workers is the number that start launches and that harness workers remove does not go below. max_workers is the number that harness workers add does not go above.
-# 1 <= min_workers <= max_workers. The Organizer adds and removes Worker panes within this range with harness workers (→ src/agents_harness/docs/sessions.md#worker-の数).
+# The minimum and maximum number of Workers. 1 <= min_workers <= max_workers. start starts min_workers, and add and
+# remove of harness workers stay in this range (→ src/agents_harness/docs/sessions.md#worker-の数).
 # min_workers = 2
-# This repository increases up to 8 (the user's instruction, 2026-11-02). One window holds at most 4; from the fifth they go in the next window.
+# Here: up to 8 Workers (the user's instruction). One window holds at most 4; from the fifth they go in the next window.
 max_workers = 8
+# Files that git does not track (relative to the clone root), copied from the Organizer's clone to the Worker's clone
+# when a Worker's pane is opened or restarted. Nothing is copied to a place that git does not ignore. [] copies none.
+# worker_copy_files = [".env"]
+# The port the ttyd of harness start --web listens on (127.0.0.1 only). Change it when several repositories use it.
+# web_port = 7681
 
-# Automatic upgrades of the harness version. The meaning depends on [tasks] flow.
-# Push flow: if true, at the start of a session, if the latest Release is newer than the pinned version and the files the harness
-# touches have no uncommitted changes, it upgrades with sync --to and commits only the changed files (it does not push). If false,
-# it only reports that a new Release exists.
-# PR flow (the default): with either value, the start of a session only reports and commits nothing. If true, the Organizer brings
-# the Release in through a pull request; if false, it does so only when the user asks. It does not upgrade in the harness repository.
+# The behaviour of the harness itself (→ src/agents_harness/docs/sessions.md#担当が終わった-worker).
 [harness]
+# What to do with a new Release of the harness. When [tasks] flow is push: true upgrades and commits at the start of a
+# session (no push), and false only reports. When it is pr, it always only reports; with true the Organizer applies it
+# through a PR, and with false only when the user asks.
 # auto_update = true
-# What the harness restart --worker <number> --closed that the Organizer runs after closing an Issue does to the pane of the Worker that was in charge
-# (so that the previous task's conversation is not carried into the next task). auto (default) starts the pane again when the CLI the session runs is behind the installed one (the Remote Control session becomes new),
-# and sends /clear when it is not (the restart too only when the same conditions as for /clear hold). clear always sends /clear to the idle Worker's session (only the conversation id becomes new; only when the task has ended, the session is idle, the input box is empty and no message is pending;
-# a Codex pane is started again), restart always starts the pane again, and none does nothing. The earlier key restart_worker_on_close (true is restart, false is none) is read only when this is not written.
-# This repository writes clear explicitly (the user's decision, 2026-11-13. A Worker of this repository receives /clear at the end of a task even if it is behind).
+# What happens to the pane of the Worker in charge at restart --worker <number> --closed, which the Organizer runs
+# after closing an Issue. "auto" restarts the pane when the CLI is older than the installed one, and sends /clear
+# otherwise. "clear" sends /clear. "restart" restarts. "none" does nothing. A Codex pane is restarted also with auto
+# and clear.
+# Here: the user's decision. A Worker of this repository receives /clear at the end of a task even if its CLI is behind.
 worker_on_close = "clear"
-# The earlier key (read only when worker_on_close is not written; true is restart and false is none).
+# Read only when worker_on_close is not written (true is "restart", false is "none").
 # restart_worker_on_close = true
+# If true, the directories tmp/claude-*/ of the clone of a Worker whose task is over, which belong to no running
+# conversation, are deleted (harness tmp-clean, and when the Worker is restarted into a new conversation). A directory
+# with a file that git tracks is kept.
+# worker_tmp_clean = true
+# Days that a message file of harness message is kept. ~/.local/state/agents-harness/messages/ is shared by all clones
+# of the machine, and the value of the sending clone decides what is deleted.
+# message_keep_days = 14
+# Lines kept in the record of harness message (messages.jsonl).
+# message_log_lines = 1000
 
-# Language ("ja" or "en"). The display language is decided by the environment (AGENTS_HARNESS_LANG → LC_ALL → LC_MESSAGES → LANG),
-# and this value is used when the environment names no language. The language of the text that stays in the repository and of delivered documents and role prompts is also decided by this value.
-# This repository writes the language of the original documents (so that the display does not change even if the default is switched to en).
-# worker_reply is the language of the Worker's replies to the user. It is English by the user's decision (2026-11-26).
-# organizer_reply is not written (it stays ja, the repository's language).
-# github is the language of the text on GitHub (Issues, pull requests, comments, commit messages, Release notes). It is English by the user's decision (2026-12-26); documents stay in the repository's language.
-[language]
-repository = "ja"
-worker_reply = "en"
-github = "en"
-
-# The dashboard (harness watch). Shows the agent sessions, quotas, CLI versions, status pages, and ssh-agent of this machine on one screen.
-# Pulling (taking in origin) is off by default. Even when on, it is refused in a clone where an agent session of this machine is running (the merge would change the clone
-# the agent is editing). The place meant for it is a separate checkout for serving, which no one edits.
-# The dev servers (servers below, and --start) are probed, given their verbs, and started at startup whether or not it pulls.
+# harness watch, which shows the sessions, quota and CLIs of this machine on one screen
+# (→ src/agents_harness/docs/configuration.md#watch-の節).
 # [watch]
-# The directory (relative to the repository root) for the event log watch.jsonl. It should be a place that git ignores.
+# The directory (relative to the repository root) of the event log watch.jsonl. Name a place that git ignores.
 # log_dir = "log"
-# Whether to take in origin (fetch and merge). Whether the dev servers are looked after does not depend on it.
+# If true, origin is fetched and merged. In a clone where an agent session is running, it is not merged unless
+# pull_allow_roles allows it. Looking after dev servers does not depend on this value.
 # pull = false
-# Show the versions of the CLIs (claude, codex) and the newest release on GitHub.
+# If false, the versions of the CLIs (claude, codex) and the newest release on GitHub are not shown.
 # tools = true
-# If true, harness watch updates a CLI that is behind by itself (`<command> update`, once for each running watch and each pair of release and version before the update). --once never updates.
+# If true, watch updates an old CLI (<command> update). --once does not update.
 # tools_auto_update = true
-# The CLIs to watch, as "<command>=<owner>/<repo>" (the repository whose releases are read). Empty means claude and codex.
+# The CLIs to watch, as an array of "<command>=<owner>/<repo>" (the repository whose releases are read). While empty,
+# claude and codex.
 # tool_repos = []
-# The API the newest release is read from. Change it for a GitHub Enterprise server.
+# The API the newest release is read from. Change it for GitHub Enterprise.
 # github_api = "https://api.github.com"
-# Show the status pages (statuspage.io) of the services.
+# If false, the status pages of the services are not shown.
 # services = true
-# The status pages to watch, as "<name>=<URL>" (the final URL of the page, not of its summary). Empty means Claude and OpenAI.
+# The status pages to watch, as an array of "<name>=<URL>". The URL is that of the page, not of its summary. While
+# empty, Claude and OpenAI.
 # service_pages = []
-# Show whether the ssh-agent holds a key (ssh-add -l).
+# If false, whether the ssh-agent holds a key is not shown.
 # ssh_agent = true
-# If true, harness watch asks once whether to add an ssh key (ssh-add) when the ssh-agent holds no key. It also asks when the agent could not be reached at the start and is found empty later.
-# Only on a terminal, and never under --once. The add verb on the screen works even when this is false. If ssh_agent is false, nothing is asked.
+# If true, when the ssh-agent holds no key, watch asks once whether to add one (ssh-add). It asks only on a terminal,
+# never with --once.
 # ssh_agent_ask = false
-# If true, harness watch restarts an agent session of this repository (its clone and the Worker clones beside it) that runs an older version of its CLI than the installed one, continuing the conversation, once it has been idle for five minutes.
-# A session is left alone when it is not idle, has text in its input box, is not in a tmux pane, or has no role and was started with flags a restart would lose. A restart discards what lives in the old process: the text in the input box, background shells, monitors and subagents, and reservations to be told when the session is idle.
-# The installed version is read the same way as the tools section, so nothing is restarted when tools is false. --once never restarts. The restart verb on the screen works even when this is false.
+# If true, a session that runs a CLI older than the installed one and has been idle for 5 minutes is restarted,
+# keeping the conversation. A session with text in its input box, or not in a tmux pane, is left alone, among others.
+# Nothing is restarted when tools is false.
 # sessions_auto_restart = true
-# The length of one tick of the activity bar under each session on the panel, in minutes. The bar's right end is now, and each tick says whether the session worked in that time.
-# The number of ticks follows the terminal's width, so a longer tick shows a longer stretch. It is built from the conversation records of the live sessions, and nothing is written. 0 or more than 1440 (a day) is read as 20.
+# Minutes of one tick of the activity bar under a session. 0 and values over 1440 are read as 20.
 # session_tick_minutes = 20
-# If true, the panel shows the CPU, memory and load of the machine in one row above the sessions, and the CPU and memory each session (the agent and every process below it) uses as two columns of the session table. 100% is one core, as top shows it.
-# It only reads /proc of the sessions' processes (a few dozen small files) once per sample and writes nothing. Where there is no /proc (macOS) nothing is shown. --once reads twice, 0.5 seconds apart, to have a difference to show.
+# If true, the CPU and memory of the machine and of the sessions are shown. Nothing on an OS without /proc (macOS).
 # resources = true
-# If true, the session table shows each Worker's task (harness tasks: the Issue its clone holds and the phase) in one column, and the watch tells the Organizer of the repository, once per phase, when the session of a Worker that holds a task has been gone for three minutes without a break,
-# and when the Worker has stayed idle for task_idle_minutes minutes without reporting. It never reassigns or restarts. A repository with no tasks has neither the column nor the notices.
+# If true, the tasks of the Workers (harness tasks) are shown, and the Organizer is told when the session of a Worker
+# with a task is missing or stays idle.
 # tasks = true
-# How many minutes a Worker with a task that is not reported may stay idle before the watch tells the Organizer. 0 turns off this notice only (the notice for a missing session stays).
+# Minutes a Worker with an unreported task may stay idle before the Organizer is told. 0 turns off this notice only.
 # task_idle_minutes = 30
-# If true, the watch delivers the requests of [schedule] that the owner of the machine approved (harness schedule approve) to the Organizer of the repository at their times. The watch only writes a message; it runs no command and no script. --once delivers nothing.
-# With no request written in [schedule], nothing is delivered whatever this says.
+# If true, the requests of [schedule] approved with harness schedule approve are sent to the Organizer at their times.
 # schedule = true
-# If true, the watch tells the Organizer of the repository it runs in, once and by a message, when the free space of the file system the resources read (the one the directory the watch was started in is on) falls under a tenth of the whole (the line at which the MACHINE row turns yellow).
-# When the space has been back at the line or over it and falls under it again, it tells once an hour has passed since the last notice if the space is still under the line then (no more than one notice an hour). It only tells: nothing is deleted. With resources false nothing is read and nothing is told. --once tells nothing.
+# If true, the Organizer is told when the free space of the disk falls under 10% (at most once an hour). Nothing is
+# told when resources is false.
 # disk = true
-# If true, the watch writes the events log: each session's changes of state, the movements of the quota windows and a sign that the writer is alive, as fields, in month files outside every clone (under XDG_STATE_HOME, or ~/.local/state when unset: agents-harness/events/). harness stats totals them up.
-# Only one watch on the machine writes at a time, and what it records follows that watch's own settings (a watch that reads no quota writes no quota). Sessions whose process has another HOME (the tests' fakes, an isolated measurement) are not written. --once writes nothing.
+# If true, changes of the sessions' states and of the quota are recorded in monthly files outside the clones
+# (harness stats totals them).
 # events = true
-# How many days after a month ends its file is kept. The watch deletes a file whose whole month is older than this and shows how many and which on the screen's events (the month the boundary falls in is kept whole).
+# Days that the file of a month is kept after the month ends.
 # events_keep_days = 90
-# If true, the screen draws the recent course of each quota window (12 columns at the end of its row, over the length its name gives: `5h` is 5 hours, `7d` is 7 days, a name that cannot be read is a day) and the past waiting in the sessions' activity bars. Both only read the events log (`events` above) and write nothing.
-# If false, the columns, the past waiting and the reading of the log all stop (the sessions' bars are then what their record says). The columns are drawn only where the row with them fits the terminal's width, and add no row. --once --json carries the same in quotas[].windows[].trend.
+# If true, the recent course of the quota and the past waiting in the activity bars are shown (the record is only read).
 # trend = true
-# Shows the quota (the usage windows of Claude and Codex). Reads the credentials on disk, and asks the usage endpoint at most once a minute.
-# If a quota_session setting below is on, the quota is read even when this is false.
+# If false, the quota (the usage of Claude and Codex) is not shown. It is still read when quota_session below is set.
 # quota = true
-# Sending that opens a closed five-hour window (`claude -p --setting-sources user --model haiku hi`, `codex exec --skip-git-repo-check -m gpt-6-luna hi`, from an empty directory; it names the cheapest model, since all it does is open the window). **Off by default. It spends one message of the plan.**
-# true opens the window of both CLIs whenever it is closed. For a CLI whose quota was read and has no five-hour window (some plans have none), no key of this family sends anything, since there is nothing to open. --once never sends. The --quota-session and --quota-session-at flags count only when none of these keys is written.
+# If true, a closed five-hour window is opened by sending a short message to claude and codex. It spends a message of
+# the plan, so it is off by default. --once does not send.
 # quota_session = false
-# The times to open the window at (24-hour HH:MM), for both CLIs. Writing them turns the automatic mode off, and between the listed times a closed window stays closed.
+# Times to open a window at (an array of "HH:MM"), for both CLIs. When written, windows are opened only at these times,
+# not each time they close.
 # quota_session_at = []
-# The directory the message is sent from (relative to the repository root). Empty is an empty directory, agents-harness/quota-session/<repository name>, under XDG_CACHE_HOME (~/.cache if unset). Nothing is sent unless the directory is yours and closed for writing to the group and others.
+# The directory to send from (relative to the repository root). While empty, an empty directory of its own under the
+# cache directory.
 # quota_session_cwd = ""
-# Settings per CLI. "" follows the setting above, "on" turns on that CLI alone (it does not turn the other on), and "off" turns it off. _at is the times for that CLI only (not allowed beside "off").
+# Per CLI. "" follows the settings above, "on" turns on only that CLI, "off" turns it off. _at holds times for that
+# CLI only, and cannot be written together with "off".
 # quota_session_claude = ""
 # quota_session_claude_at = []
 # quota_session_codex = ""
 # quota_session_codex_at = []
-# The branch the clone group watches and may merge into. On any other branch it does not pull.
+# The branch that watch watches and may merge into. It does not pull on any other branch.
 # pull_branch = "main"
-# The remote branch, as "<remote>/<branch>". Empty means "origin/<pull_branch>".
+# The remote branch ("<remote>/<branch>"). While empty, "origin/<pull_branch>".
 # pull_remote = ""
-# The roles (AGENT_ROLE: organizer, worker) that allow a pull. Empty (the default) refuses the pull when any agent session is running in the clone.
-# With ["organizer"], it pulls when every session in the clone is an Organizer (a role that does not implement the Workers' tasks). A session whose role cannot be read
-# (no AGENT_ROLE, as with one started by hand) is never allowed, whatever is written. Writing worker is the user's responsibility: the merge changes the files the Worker is editing.
-# Uncommitted changes that the merge would overwrite still stop the pull in an allowed clone.
+# Roles that allow a pull ("organizer", "worker"). It pulls only when the roles of all sessions in the clone are in
+# this list. While empty, any session prevents the pull. A session without a role prevents it.
 # pull_allow_roles = []
-# Paths that must never arrive from the remote, as "<prefix>=<reason>" (anything this checkout is the one that writes). One incoming path under a prefix stops the pull.
+# Paths that stop the pull when they arrive, as an array of "<prefix>=<reason>".
 # pull_blocked = []
-# Paths (whole, not prefixes) that mean the dependencies moved. When one arrives `<package manager> install` runs and every server restarts. Empty means package.json and the lockfile.
+# Paths whose arrival runs an install of the dependencies and a restart of all servers. While empty, package.json and
+# the lockfile.
 # pull_dependency_paths = []
-# Commands to run after a pull, as [[watch.after_pull]] tables (label, command, args, run_on; run_on is compared with the incoming paths as whole paths, and empty means every pull). Every one is tried, even after one failed.
-# Example: in a [[watch.after_pull]] table write label = "cron:restore", command = "npm", args = ["run", "cron:restore"], run_on = ["cron/schedule.json"].
+# Commands to run after a pull, written as [[watch.after_pull]] tables (label, command, args, run_on). run_on is
+# compared with the paths that arrived; while empty, the command runs every time.
+# e.g.: in a [[watch.after_pull]] table: label = "cron:restore", command = "npm", args = ["run", "cron:restore"], run_on = ["cron/schedule.json"]
 # after_pull = []
-# The dev servers, as [[watch.servers]] tables (id, script, label, build, pre_start, detached, restart_paths, ignore_paths). script is the name of an npm script, and the package manager is read from the lockfile.
-# build is a script that has to pass before anything is stopped, and pre_start one that runs before every start; if either fails the old server is left running. restart_paths (restart only for paths under these prefixes) and ignore_paths (restart for anything else) cannot both be written.
-# Write start, stop, and probe (argv lists; probe exits 0 when the server is up) instead of script for a server the harness does not spawn, such as one under systemd or pm2.
-# Example: in a [[watch.servers]] table write id = "web", script = "dev", build = "build", restart_paths = ["web/", "package.json"].
+# The dev servers, written as [[watch.servers]] tables (id, and either script or start, stop and probe). There are also
+# label, build, pre_start, detached, restart_paths and ignore_paths. See
+# src/agents_harness/docs/configuration.md#watch-の節 for how to write them.
+# e.g.: in a [[watch.servers]] table: id = "web", script = "dev", build = "build", restart_paths = ["web/", "package.json"]
 # servers = []
 
-# The keeping of what sessions said. The hooks keep what a session said (the text of a person and of the agent, and the commands the agent typed; not the output of tools, nor its thinking) in a file outside the clone
-# (under XDG_STATE_HOME; agents-harness/recall/ under ~/.local/state when it is not set; only the owner can read it). It can be searched with harness recall after the host has deleted its own record (Claude deletes
-# records older than 30 days). A secret that was typed or pasted (a token, for instance) can be in it. Nothing is sent out, and no secret is looked for or removed. The default is to keep.
-# If true, it is kept. If false, nothing is kept (what was kept stays until keep_days has passed).
+# Keeping what sessions said (searched with harness recall)
+# (→ src/agents_harness/docs/configuration.md#recall-の節).
 # [recall]
+# The words of the person and the agent and the commands run are kept outside the clone
+# (~/.local/state/agents-harness/recall/). They can hold a token that was typed. Nothing is sent out. If false,
+# nothing is kept.
 # enabled = true
-# How many days after the last write of a session its file is kept. 0 never deletes. The days are counted from the last item added, so the older items of a session that goes on stay past this number of days.
+# Days that a file is kept after the last write of its session. 0 never deletes.
 # keep_days = 365
 
-# Requests at fixed times. The watch delivers the text of a request as a message to the Organizer of the repository at the times given. What is delivered is a text only; the harness runs no command and no script.
-# The default is no request at all (nothing is delivered). The text of a request is committed, so only a definition that the owner of the machine approved on a terminal (harness schedule approve) is delivered, and a request whose text or time was changed is approved again.
-# How many hours past its time a request may still be delivered. A round older than this is not delivered and is only recorded as missed. Only the newest due round of a request is ever a candidate, so the rounds missed before it are never made up one by one. 0 delivers only a round that is not late.
+# Requests at fixed times. watch sends the text of an approved request to the Organizer (it runs no command)
+# (→ src/agents_harness/docs/configuration.md#watch-の節).
 # [schedule]
+# Hours after its time that a request may still be sent. An older round is not sent, only recorded. 0 sends only a
+# round that is not late.
 # late_hours = 12
-# Write the requests as [[schedule.items]] tables (name, message, and one of at or every_hours). name is letters, digits, _ and - up to 32 characters, and message is up to 4 KiB. at is "HH:MM" in local time, and days, a list of "mon" to "sun", limits it to those days. every_hours is 1, 2, 3, 4, 6, 8 or 12, counted from 00:00 of the local day.
-# Example: in a [[schedule.items]] table write name = "daily-check", at = "09:00", message = "Run today's checks and report the result".
+# The requests. A [[schedule.items]] table has name, message, and one of at or every_hours. There is none by default.
+# at is "HH:MM" (with days, a list of "mon" to "sun", only on those days). every_hours is 1, 2, 3, 4, 6, 8 or 12.
+# Only requests approved on a terminal with harness schedule approve are sent, and a changed request needs approval again.
+# e.g.: in a [[schedule.items]] table: name = "daily-check", at = "09:00", message = "Run today's checks and report the results"
 # items = []
 
-# The commands that the harness runs at fixed moments (phases) of the agents' work. There are four phases: worker_add (harness workers add, after the clone is prepared and before the pane is opened), worker_remove (harness workers remove, after the pane is closed), task_accept (harness tasks accept, after the acceptance is recorded) and session_start (the start of a Claude session).
-# The default is no command in any phase (nothing runs). **They run with no confirmation, from the settings committed at HEAD. Read the [[phase.*]] of a repository you do not trust before you use it.** A failure warns and the operation goes on; only the failure of a row with required = true stops it.
-# Write the commands that harness workers add runs as [[phase.worker_add]] tables (command, and label, args, timeout_seconds (1 to 3600; 600 by default; past it the command is stopped with its children) and required (false by default)). They run one by one in the order written, in the root of the Worker's clone.
-# Example: write label = "warm", command = "cp" and args = ["-r", "--reflink=auto", "../site/target", "target"] in a [[phase.worker_add]] table.
+# Commands run after fixed operations and at the start of a session. There is none by default.
+# They run without confirmation from the settings committed at HEAD, so read the commands of a repository you do not
+# trust before you use it (→ src/agents_harness/docs/configuration.md#phase-の節).
 # [phase]
+# Run by harness workers add after the clone is prepared and before the pane is opened. Written as [[phase.worker_add]]
+# tables (command, and label, args, timeout_seconds, required). A failure warns and goes on; only a failure with
+# required = true stops the operation.
+# e.g.: in a [[phase.worker_add]] table: label = "warm", command = "cp", args = ["-r", "--reflink=auto", "../site/target", "target"]
 # worker_add = []
-# Write the commands that harness workers remove runs as [[phase.worker_remove]] tables (the keys, the order and the confirmation are those of worker_add; the directory is the Worker's clone that stays).
+# Run after harness workers remove closes the pane ([[phase.worker_remove]]; same keys as worker_add).
 # worker_remove = []
-# Write the commands that harness tasks accept runs as [[phase.task_accept]] tables (the keys, the order and the confirmation are those of worker_add; the directory is the clone of the Worker that had the task, and they run only when every session in that clone is idle).
+# Run after harness tasks accept records the acceptance, in the clone of the Worker that had the task
+# ([[phase.task_accept]]).
 # task_accept = []
-# Write the commands that the start of a Claude session runs as [[phase.session_start]] tables (the keys and the confirmation are those of worker_add; they run in that clone, from the settings at HEAD of the clone of the session itself; required cannot be written, and timeout_seconds is 1 to 300, 60 by default). Codex does not run them.
+# Run at the start of a Claude session, in its clone ([[phase.session_start]]; required cannot be written). Codex does
+# not run them.
 # session_start = []
 
-# How Workers and the Organizer hand the work over. flow is "pr" (the Worker works on a branch and opens a pull request whose body says Fix #<Issue number>, and the Organizer reviews it on the pull request and merges it; the default) or "push" (the Worker works on the default branch and pushes to it, and the Organizer reads the pushed commits).
-# The flow is read from the settings committed at HEAD of the clone. harness tasks assign writes the value it read into the task, so a task keeps the flow it was assigned under. With "pr", harness tasks assign and report stop with the reason when a pull request cannot be made (the origin is not on GitHub, gh is missing, or gh is not logged in), and the guard stops a push from a Worker's clone to the default branch.
-# merge_method is how the Organizer merges a pull request when the flow is "pr": "squash" (the default; one commit per Issue on the default branch) or "merge" (a merge commit). It is read at assignment and written into the task, as the flow is.
+# Here: cleanup of this repository, the same 3 rows in task_accept and worker_remove. The first deletes the *.profraw files of
+# Here: coverage runs. The second deletes the build products of the agents-harness crate, target/debug/harness included, so the
+# Here: hooks of that clone cannot start until the third rebuilds. The third is not required: the next build makes it again.
+[[phase.task_accept]]
+label = "profraw"
+command = "find"
+args = ["target/llvm-cov-target", "-maxdepth", "1", "-name", "*.profraw", "-delete"]
+
+[[phase.task_accept]]
+label = "clean"
+command = "cargo"
+args = ["clean", "-p", "agents-harness"]
+
+[[phase.task_accept]]
+label = "rebuild"
+command = "cargo"
+args = ["build"]
+timeout_seconds = 900
+
+[[phase.worker_remove]]
+label = "profraw"
+command = "find"
+args = ["target/llvm-cov-target", "-maxdepth", "1", "-name", "*.profraw", "-delete"]
+
+[[phase.worker_remove]]
+label = "clean"
+command = "cargo"
+args = ["clean", "-p", "agents-harness"]
+
+[[phase.worker_remove]]
+label = "rebuild"
+command = "cargo"
+args = ["build"]
+timeout_seconds = 900
+
+# How work passes between Worker and Organizer (→ src/agents_harness/docs/configuration.md#tasks-の節).
 [tasks]
+# "pr": the Worker works on a branch and opens a PR, and the Organizer reviews and merges it. "push": the Worker pushes
+# to the default branch. The value committed at HEAD is read.
 flow = "pr"
+# How a PR is merged. "squash" is one commit per Issue, "merge" is a merge commit.
 # merge_method = "squash"
-# The check a Worker of this repository runs before push. The harness repository runs it from bootstrap, not through the development build.
+# The check a Worker runs before pushing in the PR flow. An array of strings with the program first (no shell).
+# Here: the harness repository runs its check from bootstrap, not through the development build.
 push_check = ["src/agents_harness/bin/bootstrap", "check", "--harness"]
 
-# Cleanup of this repository. The same 3 lines are written in task_accept (after accepting a task, when that clone's sessions are idle) and worker_remove (after closing the Worker's pane).
-# Line 1 deletes the *.profraw left by coverage runs (together close to 10 GB). Line 2 deletes the agents-harness crate's build products and incremental cache in the build location (third-party build products remain).
-# Line 3 rebuilds. Line 2 also deletes target/debug/harness, so meanwhile the hooks of that clone (bootstrap launches target/debug/harness) cannot start and Bash is refused. Build right away to restore it.
-# Line 3 is not made required (even if it fails, the next first build makes it again). It is assumed that no session of that clone runs during this time (about 30 seconds) (the idle condition of task_accept, and after worker_remove).
-
-[[phase.task_accept]]
-label = "profraw"
-command = "find"
-args = ["target/llvm-cov-target", "-maxdepth", "1", "-name", "*.profraw", "-delete"]
-
-[[phase.task_accept]]
-label = "clean"
-command = "cargo"
-args = ["clean", "-p", "agents-harness"]
-
-[[phase.task_accept]]
-label = "rebuild"
-command = "cargo"
-args = ["build"]
-timeout_seconds = 900
-
-[[phase.worker_remove]]
-label = "profraw"
-command = "find"
-args = ["target/llvm-cov-target", "-maxdepth", "1", "-name", "*.profraw", "-delete"]
-
-[[phase.worker_remove]]
-label = "clean"
-command = "cargo"
-args = ["clean", "-p", "agents-harness"]
-
-[[phase.worker_remove]]
-label = "rebuild"
-command = "cargo"
-args = ["build"]
-timeout_seconds = 900
-
-# Workflows on the GitHub side. The files are in .github/workflows/.
-# When true (the default), sync delivers the CI workflow that the harness manages (.github/workflows/harness-checks.yml), and
-# the item GH-token looks at its token. When false, sync does not deliver it (and the next sync deletes it if it was delivered
-# before), and GH-token becomes disabled.
-# The vulnerabilities of the dependencies are watched not by a workflow but by Dependabot alerts and security updates of the
-# repository (the item GH reads them with the GitHub API).
-# The retired keys (dependabot, audit_runner, audit_level) are ignored even when written. You may delete them.
+# The CI workflow on GitHub (→ src/agents_harness/docs/configuration.md#github-と-node-の節).
 # [github]
+# If false, the workflow of the harness (.github/workflows/harness-checks.yml) is not delivered, and sync deletes one
+# delivered before.
 # workflows = true
 
-# Whether to run the Node tools (the TypeScript checkers of the harness and the skeletons in .config/).
-# If disabled, doctor reports skipped (not applicable) or disabled (disabled in the settings), and the hooks and scripts pass silently.
+# Whether to use the Node tools (the TypeScript checkers and the templates of .config/)
+# (→ src/agents_harness/docs/configuration.md#github-と-node-の節).
 # [node]
-# "auto" (decided by whether package.json exists) / true / false.
+# "auto" (decided by whether package.json exists), true or false.
 # enabled = "auto"
-# "auto" (decided by the kind of lockfile) / bun / npm / pnpm.
+# "auto" (decided by the lockfile), "bun", "npm" or "pnpm".
 # runner = "auto"
-# Checks run inside the language guard. Available: exports / cycles / mocks / deps.
-# doctor fails on unknown names (misspellings). Runs the bundled checker with no arguments.
-# To run with arguments or your own implementation, register it in [node.commands] below.
+# The bundled checks to run (exports, cycles, mocks, deps). They run without arguments.
 # checks = []
-# The command that installs the dependencies (used by the session preparation hook in the cloud). If empty, nothing.
+# The command that installs dependencies (used in preparing cloud sessions). While empty, nothing is done.
 # install = ""
 
-# Checks that the repository runs itself (check name → shell command. The names are exports / cycles / mocks / deps).
-# A registered name counts as run without being written in checks. `harness <name>` and doctor run the registered
-# command in a shell and judge by its exit code (if there is none, they run the bundled checker). When you use the bundled
-# checker with flags, write the command here too (`harness exports --help` lists the arguments). doctor fails on an empty value or an unknown name.
+# Checks run by your own command. The keys are exports, cycles, mocks and deps, and the values are shell commands.
+# A registered command counts as run without being written in checks.
 # e.g.: exports = ".agents/harness/bin/bootstrap exports --next-dirs web,admin --pages-functions-dir web/functions"
 # [node.commands]
 
-# Linters decided by the extensions of tracked files (.sh / .py / .yml / .toml and GitHub workflows).
-# If there is not a single file with that extension, that linter is not enabled.
-# The tools are held, with their versions, by .config/mise/conf.d/harness-tools.toml. If mise exists, missing tools
-# are installed at the start of the session by default (install below). Tools that are neither in mise nor in PATH
-# are only reported in one line, and the check does not fail. They stay missing on machines without mise, when they
-# could not be installed, and when install is set to false. Which linter runs for which extension has its source of
-# truth in LINTERS in crates/agents-harness/src/languages/linters.rs, so it is not written here.
+# Linters chosen by the extensions of tracked files (.sh, .py, .yml, .toml and the GitHub workflows)
+# (→ src/agents_harness/docs/languages.md#拡張子ごとの-linter).
 # [linters]
-# If false, none of them runs.
+# If false, none runs.
 # enabled = true
-# Names of linters not to run (e.g. ["yamllint"]). doctor fails on unknown names.
+# Names of linters not to run. e.g.: ["yamllint"]
 # skip = []
-# At the start of the session, install with mise the tools of the enabled linters that are not installed.
-# Only the tools enabled by the decision are installed; the tools of the project's .config/mise.toml are not.
-# If mise is not in PATH, nothing is done. If false, it only reports in one line without installing.
+# If true, missing tools of the enabled linters are installed with mise at the start of a session. If false, one line
+# only reports them.
 # install = true
 
-# Test coverage (Rust and so on; `harness coverage`). Of the lines a commit changes, the share that the tests run is looked at,
-# and the check before the commit stops it when the share is below the limit. Nothing is done unless a marker file of the language
-# (Cargo.toml for Rust) is tracked. When the tools (cargo-llvm-cov and llvm-tools) are missing, it prints in one line that nothing was
-# measured and lets the commit pass. The tools are declared by .config/mise/conf.d/harness-tools.toml and installed at the start of the
-# session (install below). How each language is measured has its source of truth in COVERAGES in crates/agents-harness/src/languages/coverage.rs, so it is not written here.
+# Test coverage (harness coverage): the share of the lines a commit changes that the tests run
+# (→ src/agents_harness/docs/code-checks.md#テストのカバレッジ).
 # [coverage]
 # If false, nothing is measured.
 # enabled = true
-# Stop the commit when the share of the changed lines that the tests run (percent) is below this. If 0, it only measures and shows.
+# A commit whose coverage of changed lines is below this (percent) is blocked. 0 only shows it.
 # min_changed = 80
-# A commit with fewer countable changed lines than this is not judged on the share (it is only shown).
+# A commit with fewer countable changed lines than this is not judged.
 # min_lines = 10
-# Regular expressions on the paths of files to leave out of the measurement (relative to the repository root). For generated code and the like.
+# Regular expressions (relative to the repository root) of paths left out of the measurement.
 # exclude = []
-# At the start of the session, install the tools of a language that are not installed. The llvm-tools of Rust is added to the
-# toolchain of the clone with rustup. If false, it only reports in one line without installing.
+# If true, missing tools are installed at the start of a session.
 # install = true
 
-# The existence check of document link targets (`harness docs`).
-# The values needed for checking this repository's own documents are uncommented (→ docs/decisions/config.md#ハーネス自身の検査の値は自身の設定の-docs-に置き派生へ届けない).
-# This file is not copied to derived repositories, so the values of the harness's self-checks may be placed here
-# (→ src/agents_harness/docs/checks.md#git-のフックと-steps).
-[docs]
-# enabled = true
-# The file that holds the table of contents.
-# index = "AGENTS.md"
-# The places where the link targets of the table of contents are placed (the targets of the coverage check). The default is docs only; this repository also puts the
-# harness document location into the table of contents coverage.
-roots = ["docs", "src/agents_harness/docs"]
-# Write links to .md with the heading. Pointing to a whole file makes "where it is written" vague.
-# require_anchor = true
-# Fail if `ADR NNNN` in a comment is a number not in docs/adr/
-# (write external ADRs as `<repository name>'s ADR NNNN`). If you do not call ADRs by number, false.
-# require_adr_qualifier = true
-# Check that the table of contents points to all the headings directly under roots.
-# The coverage of the table of contents itself is not something the user asked for, so set it to false if not needed.
-# require_index_coverage = true
-# The depth of the headings covered (2 means `#` and `##`).
-# index_heading_depth = 2
-# Every session reads AGENTS.md, so its table has the `#` headings only (→ docs/decisions/docs-checks.md#agentsmd-の目次には大見出しだけを載せる).
-index_heading_depth = 1
-# The extensions treated as paths (the existence check inside backquotes).
-# path_extensions = ["ts", "tsx", "mjs", "cjs", "js", "json", "sql", "sh", "md", "yml", "yaml", "py", "toml"]
-# This repository has Rust sources, so the next 4 are written with rs added. It is not added to the defaults:
-# the settings template of derived repositories copies the defaults as comments, and changing a default would make doctor's T09 fail there.
-path_extensions = ["ts", "tsx", "mjs", "cjs", "js", "json", "sql", "sh", "md", "yml", "yaml", "py", "rs", "toml"]
-# If true, suffix matches also pass. The default is an exact match relative to the repository root.
-# allow_suffix_match = false
-# The extensions of the sources searched for references from code to documents.
-# code_extensions = ["py", "sh", "ts", "tsx", "mjs", "cjs", "js"]
-code_extensions = ["py", "rs", "sh", "ts", "tsx", "mjs", "cjs", "js"]
-# The extensions of the sources used for matching identifiers.
-# identifier_source_extensions = ["py", "sh", "ts", "tsx", "mjs", "cjs", "js", "json"]
-identifier_source_extensions = ["py", "rs", "sh", "ts", "tsx", "mjs", "cjs", "js", "json"]
-# The place of the ADRs and the file that holds their list. If the list is empty, <place>/README.md is looked at.
-# adr_dir = "docs/adr"
-# adr_index = ""
-# The extensions that the co-change drift (`harness drift`) counts as reference paths.
-# Only sources and specifications. Mixing in generated files or data pulls the ranking toward things whose contents
-# change every day.
-# drift_extensions = ["py", "sh", "ts", "tsx", "mjs", "cjs", "js", "sql", "json", "toml", "yml", "yaml"]
-drift_extensions = ["py", "rs", "sh", "ts", "tsx", "mjs", "cjs", "js", "sql", "json", "toml", "yml", "yaml"]
-# Prefixes of paths not counted by the co-change drift (places of generated files and data).
-# drift_exclude = []
-# Prefixes of paths that the search of the documents (`harness doc-search`) does not search. Translations have the same content as the original sections, so they are excluded.
-# search_exclude = ["tmp/"]
-search_exclude = ["tmp/", "src/agents_harness/locales/", "README.md", "docs/en/"]
-# How document search splits into words ("bigram" or "sudachi"). This repository keeps the default.
-# search_tokenizer = "bigram"
-# The periodic review (`harness claims`) picks up "a number of 2 or more + this word" as a countable claim.
-# The words of the units are specific to the repository, so the default is empty, meaning that section is not shown.
-# Try them against your own documents, and put in only the words worth reading. What is written here is the result measured on this template's own documents.
-# Words removed: `件` / `行` / `箇所` / `ファイル` (mostly records of measured values in ADRs, not things to recount).
-# This list is a starting point. These are common Japanese counters, so a repository written in English just gets 0 results.
-# Remove and add according to the language and writing style of your documents.
-# `つ` is noisy (it even picks up idioms such as 「2 つの写し」), but it has actually found rot,
-# so it is kept. Do not drop the whole tool looking only at the noise.
-count_units = ["つ", "本", "種", "系統", "群"]
-
-# Characters excluded only from the symbol rule of the markup check (`harness markup`).
-# A way out so that symbols that are content rather than decoration, such as units, are not failed.
-# Unlike excluding by file ([docs.markup_exempt] below), the other rules for that file remain.
-# Strings are split into single characters and collected, so ["℃°"] and ["℃", "°"] are the same.
-# The default is empty, meaning the current set as it is. Place this line before the tables ([docs.xxx]) (placed
-# after them, it becomes a key of that table).
-# e.g.: ["℃", "°"]
-# markup_allow_symbols = []
-
-# .md files not checked (path → reason). **They cannot be added without writing a reason**.
-# The targets are "all tracked .md files minus these". If you made it a form where you keep a list and add to it,
-# files you forget to add would silently drop out of the check without failing.
-# The files excluded here and by [docs.exempt_dirs] below also drop out of the check of references to documents inside
-# the comments of code and config files, and of the checks of ADRs (the status field and the match with the list).
-# [docs.exempt]
-
-# Directories not checked (a prefix ending with `/` → reason). Same as above.
-# Places whose contents increase and decrease every day (places for manuscripts, throwaway work directories, and so
-# on) are excluded here as whole directories. If you keep listing them file by file, the added files silently enter
-# the check.
-# If you do not write the trailing `/`, other files that start with that string are also excluded.
-# [docs.exempt_dirs]
-# e.g.: "tmp/" = "a throwaway work directory"
-
-# Paths that do not exist but may be written inside backquotes (path → reason).
-# **They cannot be added without writing a reason**. Paths not here fail unless they exist relative to the
-# repository root.
-[docs.path_placeholders]
-# e.g.: "package.json" = "the manifest at the root of the target repository"
-
-# --- Things that exist only on the side of the target repository ---
-"package.json" = "対象リポジトリのルートの manifest。テンプレートのルートには置かない（置くと [node] enabled = \"auto\" が常に true になる）"
-".config/mise.toml" = "対象リポジトリの mise 設定（プロジェクトの持ち物）。ハーネスは別ファイル（.config/mise/conf.d/harness-tools.toml）を持つので、テンプレートのルートには置かない"
-"SKILL.md" = "skill のファイル名そのものの言及。実体は .agents/skills/<名前>/SKILL.md"
-"CLAUDE.md" = "seed。ルートに置いて配るが、派生リポジトリは置かないと決めてよい（消しても更新で戻らない）。在る clone でも無い clone でもハーネスの文書が名指しするので、実在を要求しない"
-"CLAUDE.local.md" = "同上（追跡しない個人用の指示。置くと AGENTS.md が読まれなくなる）"
-".claude/settings.local.json" = "追跡しない個人設定。環境ごとに違うので置かない。実在を .gitignore（テンプレートが置くもの）に頼らない"
-".config/agent-harness-template.toml" = "テンプレートの seed を当てた記録（派生リポジトリの持ち物。template apply・init・install が書く）。ハーネスのリポジトリには seed を当てないので置かない"
-
-# --- Links that commands-doc writes into a generated document, relative to that document ---
-"en/commands.md" = "commands-doc が docs/commands.md の冒頭に書く英語版へのリンク。文書の置き場からの相対パス"
-"../commands.md" = "commands-doc が docs/en/commands.md の冒頭に書く日本語版へのリンク。文書の置き場からの相対パス"
-
-# --- Licence files of third-party crates (the release-assets list licenses.toml names them relative to the crate directory) ---
-"LICENSE.md" = "第三者の crate が持つファイル。このリポジトリには置かない"
-"LICENSE-APACHE.md" = "同上"
-"LICENSE-MIT.md" = "同上"
-"LICENSE-ZLIB.md" = "同上"
-
-# --- Things this repository does not create ---
-"src/agents_harness/hooks/README.md" = "削除した、フックの README。docs/decisions/i18n.md の過去の実測が参照する"
-".github/README.md" = "**作らない**ファイル。置くとルートの README.md の代わりに表示される（理由は docs/architecture.md#ルートのディレクトリ）"
-
-# --- Exists only in derived repository clones ---
-".agents/harness/prompts/worker.md" = "派生リポジトリに届ける役割文の置き場（この clone では src/agents_harness/prompts/ に在る）。複数エージェントの文書が名指す"
-".agents/harness/tmuxp.yaml" = "派生リポジトリに届ける tmux の配置の置き場（この clone では src/agents_harness/tmuxp.yaml に在る）。複数エージェントの文書が名指す"
-
-".agents/harness/harness-pin.toml" = "派生リポジトリにだけ在る、前に届けたファイルの一覧と届けた文書の言語の記録（sync と init が書く。この clone には無い）。`harness start` が、まだ commit していないハーネスのファイルを見つける範囲として読む"
-"harness-pin.toml" = "同上のファイル名そのものの言及"
-
-".github/workflows/harness-checks.yml" = "派生リポジトリの clone にだけ在る、ハーネスが管理して届ける CI の workflow（この clone では src/agents_harness/ci/harness-checks.yml に在る）"
-
-# --- Locations from the era of the copy form (v0.1.x) (named by RETIRED_FILES in crates/agents-harness/src/delivery/retired.rs) ---
-".agents/hooks/README.md" = "写しの形の頃の hook の説明の置き場。消えた置き場の一覧（RETIRED_FILES）が名指す"
-".agents/harness/scripts/README.md" = "写しの形の頃の道具の説明の置き場。消えた置き場の一覧（RETIRED_FILES）が名指す"
-
-# --- The locations of the settings and credentials of Claude and Codex on the user's machine (named by the procedures and decision records for measuring real agents) ---
-"~/.claude/settings.json" = "ユーザの Claude の設定。測定が書き換えないことを確かめる対象で、リポジトリには無い"
-"~/.claude.json" = "ユーザの Claude の状態（信頼の記録など）。同上"
-"~/.claude/.credentials.json" = "ユーザの Claude の認証。測定は access token だけを読み、書き換えない。リポジトリには無い"
-"~/.codex/config.toml" = "ユーザの Codex の設定。測定が書き換えないことを確かめる対象で、リポジトリには無い"
-"~/.codex/auth.json" = "ユーザの Codex の認証。測定は写しを作って渡し、もとは書き換えない。リポジトリには無い"
-"settings.json" = "Claude の設定のファイル名そのものの言及（隔離した HOME の下のもの）。実体はユーザのマシンにあり、リポジトリには無い"
-"config.toml" = "Codex の設定のファイル名そのものの言及（隔離した CODEX_HOME の下のもの）。同上"
-"auth.json" = "Codex の認証のファイル名そのものの言及（隔離した CODEX_HOME の下の写し）。同上"
-".credentials.json" = "Claude の認証のファイル名そのものの言及。同上"
-
-# Identifiers that may be written in documents while not existing in the sources (identifier → reason). **They cannot
-# be added without writing a reason** (one with an empty reason is not considered a declaration). If an identifier
-# not here appears, the periodic review (harness claims) fails.
-# Put in only names of other products, terms of specifications, and names used as examples. Do not create "put it in
-# because I am not sure". Things you are not sure about are dealt with by fixing the documents as leftovers of
-# renames or removals.
-[docs.identifier_placeholders]
-# e.g.: "InstructionsLoaded" = "the name of a hook event of the host"
-#
-# Names written by the skills copied only the first time (those under .agents/skills/ that became owned by this
-# repository) are declared here. The declarations of the harness take effect only inside the files owned by the
-# harness, and once copied, the skills belong to this repository
-# (→ src/agents_harness/docs/checks.md#git-のフックと-steps).
-# In a clone that received an old version, the following 4 may apply.
-# e.g.: "Fixes" = "GitHub's auto-close keyword. The fix-issue skill names it as not to be used"
-# e.g.: "Closes" = "same as above"
-# e.g.: "Resolves" = "same as above"
-# e.g.: "processOne" = "an example name of an extracted function, given by the function-extraction skill"
-# The new version of the skills has been fixed to write these 4 in a way that is not picked up as identifiers, so no declaration is needed.
-
-# --- API names and setting keys of the host (Claude Code) ---
-"InstructionsLoaded" = "Claude Code の hook イベント名。このリポジトリのソースには無い"
-"disableAllHooks" = "Claude Code の設定キー。AGENTS.md が読まれなくなる条件として README が挙げる"
-"allowManagedHooksOnly" = "同上"
-"refresh_token" = "Codex の認証のファイルの欄の名前。実物のエージェントを測る手順が、写しでこの欄を無効な値に替えると説明する。このリポジトリのソースには無い"
-"ANTHROPIC_BASE_URL" = "Claude Code が API の接続先として読む環境変数。実物の Claude を代わりの API に向けて測る手順（docs/host-measurement.md）が説明する"
-"loggedIn" = "claude auth status --json が出す JSON のキー。ホストの出力の名前で、このリポジトリのソースには文字列としてしか無い"
-"CLAUDECODE" = "Claude Code のセッションが子に渡す環境変数。H の項目が子に渡さない変数の例として src/agents_harness/docs/checks.md が挙げる"
-
-# --- Terms of external specifications ---
-"O_NOFOLLOW" = "POSIX の open フラグ。symlink 越しの書き込みを拒む形の説明に出る"
-"O_DIRECTORY" = "同上"
-"GITHUB_ACTIONS" = "GitHub Actions が設定する環境変数。CI の中かの判定が見る名前として src/agents_harness/docs/checks.md が挙げる"
-"ENOTDIR" = "POSIX の errno。symlink 越しの書き込みを拒む形の説明に出る"
-"delete_branch_on_merge" = "GitHub のリポジトリの設定の名前（`gh api repos/{owner}/{repo}` が返す欄）。PR の形で、merge の後に remote の branch が消えるかを読む欄として、Organizer の役割文が挙げる。このリポジトリのソースには無い"
-# In a repository that removed the Node tools, the next 2 disappear together with `src/agents_harness/code/exportGraph/conventions.ts`,
-# which holds them. In the template they exist, so they passed as before, but they passed because "another product's
-# convention names happen to be written in a bundled source", not because they are this repository's API.
-"generateStaticParams" = "Next.js の規約名。同梱のチェッカーのソースが持つ名前で、このリポジトリの API ではない"
-"onRequestGet" = "Cloudflare Pages Functions の規約名。同上"
-
-# --- Examples in documents ---
-"source_quote" = "意味監査の記録の列名。監査のたびに作る TSV の列で、このリポジトリのソースには無い"
-"target_quote" = "同上"
-
-# --- Setting keys of this repository whose lowercase spelling is not in the sources ---
-# The [watch] keys are written as uppercase constants in the config defaults (PULL_REMOTE and others), and the lowercase spelling does not appear in the sources.
-"pull_remote" = "[watch] の設定キー。config の defaults では PULL_REMOTE。文書が、取り込み元のリモートを替えるキーとして名指す"
-"pull_dependency_paths" = "[watch] の設定キー。config の defaults では PULL_DEPENDENCY_PATHS。文書が、依存が動いたことを意味するパスを書くキーとして名指す"
-
-# Of the command names that procedure documents mention, those that need not be in the scripts of package.json
-# (file → name → reason). **They cannot be added without writing a reason**.
-# Inside the language guard, this check does not run if there is no package.json at the root.
-# Do not classify by file, as in "it is an ADR, so it is history". An ADR has 2 kinds of content, the record at the
-# time of the decision and updates added later, and excluding it entirely makes missed rewrites in the updates look
-# normal.
-# [docs.script_placeholders]
-# e.g.: "docs/adr/<number>-<slug>.md" = { <script name> = "the name at the time. Renamed to <new name>" }
-
-# .md files and directories that only the periodic review (`harness claims`) does not look at.
-# **They cannot be added without writing a reason**. [docs.exempt] above also excludes them from the existence check
-# of references, so things like decision records, where "it is normal that the identifiers of the time remain, but
-# the link targets should still exist", are excluded here. Both identifiers and countable claims are excluded.
-# [docs.claims_exempt]
-
-# To exclude whole directories, write prefixes ending with `/`.
-[docs.claims_exempt_dirs]
-# e.g.: "docs/adr/" = "decision records. It is normal that the identifiers of the time remain"
-"docs/decisions/" = "決定の記録。廃止した名前など、当時の識別子が残っているのが正常"
-
-# .md files whose markup is not checked (path → reason). **They cannot be added without writing a reason**.
-# The targets are "all tracked .md files minus these".
-[docs.markup_exempt]
-# e.g.: "README.md" = "the only entry point for humans"
-"README.md" = "人間向けの入口（英語）。トークン節約のための記法制限は読み手が違う"
-"README.ja.md" = "人間向けの入口（日本語の原文）。トークン節約のための記法制限は読み手が違う"
-"docs/en/install.md" = "docs/install.md の英語の訳。人間向けなので記法制限は読み手が違う"
-"docs/en/commands.md" = "docs/commands.md の英語版。`harness commands-doc --write` が英語の -h の出力から生成する"
-"docs/en/doctor.md" = "docs/doctor.md の英語の訳。人間向けなので記法制限は読み手が違う"
-"docs/install.md" = "人間向けの導入の手順。README.md から案内する。トークン節約のための記法制限は読み手が違う"
-"docs/en/dashboard.md" = "docs/dashboard.md の英語の訳。人間向けなので記法制限は読み手が違う"
-"docs/upgrade.md" = "人間向けのバージョンアップの手順。README.md から案内する。トークン節約のための記法制限は読み手が違う"
-"docs/en/upgrade.md" = "docs/upgrade.md の英語の訳。人間向けなので記法制限は読み手が違う"
-"docs/dashboard.md" = "人間向けの dashboard の使い方と参照。README.md から案内する。トークン節約のための記法制限は読み手が違う"
-"docs/commands.md" = "人間向けのコマンドリファレンス。`harness commands-doc --write` が -h の出力から生成する。README.md から案内する。トークン節約のための記法制限は読み手が違う（地の文は冒頭だけで、節は -h の出力をコードブロックに入れたもの）"
-"docs/doctor.md" = "人間向けの doctor の項目ごとの内容と詳細。README.md から案内する。トークン節約のための記法制限は読み手が違う"
-"CONTRIBUTING.md" = "人間向けの、変更の受け付け方と Issue の書き方。README.md から案内する。トークン節約のための記法制限は読み手が違う"
-"SECURITY.md" = "人間向けの脆弱性の知らせ方。README.md から案内する。トークン節約のための記法制限は読み手が違う"
-
-# Directories whose markup is not checked (a prefix ending with `/` → reason). Same as above.
-# [docs.markup_exempt_dirs]
-
-# Words that the terms check (`harness terms`) does not look for (word → reason). **They cannot be added without
-# writing a reason** (an empty reason is not regarded as a declaration, and that word is checked). This repository looks for all the 「使わない」 words of the source of truth for the terms.
-# [docs.terms_exempt]
-# e.g.: "起こし直" = "used in another meaning"
-
-# Directories whose prose the terms check does not look at (a prefix ending with `/` → reason). Same as above. A named .md
-# (`harness terms <doc>.md`) does not go through this table.
-[docs.terms_exempt_dirs]
-"docs/decisions/" = "決定の記録。置き換える前の語が、決定の内容として散文に残っているのが正常"
-
-# The code size check (`harness size`). It stops a file, a function or an argument list over its limit. Nothing is done unless a marker of the language is there (Cargo.toml for
-# Rust, the language guard of Node for TypeScript). When the tools are missing (cargo clippy for the length and the arguments of a function
-# in Rust, bun and the typescript package for TypeScript), it prints in one line that nothing was measured and lets the commit pass. How each
-# language is measured has its source of truth in SIZES in crates/agents-harness/src/languages/size.rs, so it is not written here.
+# Code size (harness size): a commit is blocked when a file or a function is too long or has too many arguments
+# (→ src/agents_harness/docs/code-checks.md#コードの大きさ).
 # [size]
 # If false, nothing is measured.
 # enabled = true
-# A file with more lines than this is stopped. A blank line and a comment line are not counted, nor is a file that only holds tests. 0 or less: not judged.
+# Maximum lines of a file (blank and comment lines and test-only files are not counted). 0 or less: not checked.
 # file_lines = 300
-# A function with more lines than this is stopped. 0 or less: not judged.
+# Maximum lines of a function. 0 or less: not checked.
 # function_lines = 100
-# A function with more arguments than this is stopped. 0 or less: not judged.
+# Maximum number of arguments of a function. 0 or less: not checked.
 # arguments = 7
-# Rust: the limits of the language. 0 follows the common limit above, and a negative number does not judge that item for the language.
-# [size.rust]
-# file_lines = 0
-# function_lines = 0
-# arguments = 0
-# Arguments added to `cargo clippy` (for example ["--all-targets"] to measure the test code too).
-# args = []
-# TypeScript: the limits of the language. 0 follows the common limit above, and a negative number does not judge that item for the language.
-# [size.typescript]
-# file_lines = 0
-# function_lines = 0
-# arguments = 0
-# Arguments added to the checker (for example ["--roots", "src"] to measure only a directory).
-# args = []
-# Files that stay over the file limit (path → reason). The only reason is that the file holds one semantic space and splitting it
-# would only make files of one function or one type each (→ docs/decisions/architecture.md#ファイルは-1-つの意味空間だけを持ち意味空間が-2-つ以上で読み通せない大きさのときだけ親と子に分ける).
-# **A row without a reason stops the check**, and so does a row whose file is
-# no longer over the limit, missing, or not counted.
+# A table of files that stay over the limit, with the reason. The only reason accepted is that splitting would make
+# files of one function or one type. A row without a reason, or of a file not over the limit, blocks the commit.
 [size.exempt]
 "crates/agents-harness/src/agents/doctor/t/t09.rs" = "doctor の 1 つの項目の宣言と判定だけで、一緒に変わる"
 "crates/agents-harness/src/agents/doctor/t/t03.rs" = "doctor の 1 つの項目の宣言と判定だけで、一緒に変わる"
@@ -716,44 +483,270 @@ count_units = ["つ", "本", "種", "系統", "群"]
 "crates/agents-harness/src/watch/cli/screen.rs" = "watcher が出すもの全部の口 1 つで、`Screen` の 1 つの型とその実装"
 "crates/agents-harness/src/config/defaults.rs" = "配る設定の全部の節の既定値の一覧 1 つで、点検と init が同じ一覧を読むので 1 か所に置く（ファイルの頭の説明）。節を足すだけで限度を超える"
 
-# The non-blocking side (PostToolUse / Stop / SessionStart). It only returns advice and does not stop the work.
+# Limits of Rust. 0 follows the values above, and a negative number does not check that item.
+# [size.rust]
+# file_lines = 0
+# function_lines = 0
+# arguments = 0
+# Arguments added to cargo clippy. e.g.: ["--all-targets"]
+# args = []
+# Limits of TypeScript. 0 follows the values above, and a negative number does not check that item.
+# [size.typescript]
+# file_lines = 0
+# function_lines = 0
+# arguments = 0
+# Arguments added to the checker. e.g.: ["--roots", "src"]
+# args = []
+
+# Settings shared by the document checks (harness docs, markup, terms, claims, drift)
+# (→ src/agents_harness/docs/configuration.md#docs-の節).
+[docs]
+# If false, all document checks stop.
+# Here: the values needed to check this repository's own documents are written here; this file is not delivered.
+# enabled = true
+# The file that holds the table of contents.
+# index = "AGENTS.md"
+# The directories of the documents the table of contents links to.
+# Here: the documents of the harness are covered by the table of contents too.
+roots = ["docs", "src/agents_harness/docs"]
+# If true, links to .md files need a heading.
+# require_anchor = true
+# If true, an ADR NNNN in a comment whose number is not in docs/adr/ fails (write an external ADR as <repository
+# name>'s ADR NNNN).
+# require_adr_qualifier = true
+# If true, checks that the table of contents points to every heading directly under roots.
+# require_index_coverage = true
+# The heading depth covered by that check (2 means # and ##).
+# Here: every session reads AGENTS.md, so its table has the # headings only.
+index_heading_depth = 1
+# The extensions read as paths inside backquotes.
+# Here: rs is added in this and the other lists of extensions. It is not added to the defaults, which derived repositories copy.
+path_extensions = ["ts", "tsx", "mjs", "cjs", "js", "json", "sql", "sh", "md", "yml", "yaml", "py", "rs", "toml"]
+# If true, a match of the end of a path counts as existing. false means an exact match from the root.
+# allow_suffix_match = false
+# The extensions of the sources searched for references to documents.
+code_extensions = ["py", "rs", "sh", "ts", "tsx", "mjs", "cjs", "js"]
+# The extensions of the sources searched for whether identifiers exist.
+identifier_source_extensions = ["py", "rs", "sh", "ts", "tsx", "mjs", "cjs", "js", "json"]
+# The directory of the ADRs and the file of their list. While the list is empty, README.md of the directory.
+# adr_dir = "docs/adr"
+# adr_index = ""
+# The extensions harness drift counts as referenced paths. Leave out generated files and data.
+drift_extensions = ["py", "rs", "sh", "ts", "tsx", "mjs", "cjs", "js", "sql", "json", "toml", "yml", "yaml"]
+# Path prefixes harness drift does not count.
+# drift_exclude = []
+# Path prefixes harness doc-search does not search.
+# Here: translations hold the same content as the originals.
+search_exclude = ["tmp/", "src/agents_harness/locales/", "README.md", "docs/en/"]
+# How words are split for the search. "bigram" needs nothing installed. "sudachi" is morphological analysis of
+# Japanese, and installs a dictionary (about 110 MB) with mise.
+# search_tokenizer = "bigram"
+# Unit words that harness claims picks up as "a number of 2 or more + this word", a countable claim. While empty, that
+# section is not shown.
+# Here: measured on the documents of this repository. `件`, `行`, `箇所` and `ファイル` are left out: they are mostly measured values in ADRs.
+# Here: `つ` picks up idioms too, but it has found outdated text, so it stays.
+count_units = ["つ", "本", "種", "系統", "群"]
+
+# Characters left out of the symbol rule of harness markup, for symbols that carry content, such as units. e.g.: ["℃", "°"]
+# Write this line before the tables below ([docs.xxx]). After them, it becomes a key of that table.
+# markup_allow_symbols = []
+
+# The tables below are exclusions and declarations. An entry needs a reason
+# (→ src/agents_harness/docs/configuration.md#docs-の節).
+
+# .md files not checked (a table of path and reason). They are left out of the reference check, claims and the ADR check.
+# [docs.exempt]
+
+# Directories not checked (a table of prefix ending in / and reason). For places whose contents change every day, write
+# them here instead of listing files.
+# e.g.: "tmp/" = "a throwaway working directory"
+# [docs.exempt_dirs]
+
+# Paths that do not exist and may be written inside backquotes (a table of path and reason).
+[docs.path_placeholders]
+# e.g.: "package.json" = "The manifest at the root of the target repository"
+
+# Things that exist only in a repository the template is applied to.
+# What this repository does not create.
+# Here: Things that exist only on the side of the target repository
+"package.json" = "対象リポジトリのルートの manifest。テンプレートのルートには置かない（置くと [node] enabled = \"auto\" が常に true になる）"
+".config/mise.toml" = "対象リポジトリの mise 設定（プロジェクトの持ち物）。ハーネスは別ファイル（.config/mise/conf.d/harness-tools.toml）を持つので、テンプレートのルートには置かない"
+"SKILL.md" = "skill のファイル名そのものの言及。実体は .agents/skills/<名前>/SKILL.md"
+"CLAUDE.md" = "seed。ルートに置いて配るが、派生リポジトリは置かないと決めてよい（消しても更新で戻らない）。在る clone でも無い clone でもハーネスの文書が名指しするので、実在を要求しない"
+"CLAUDE.local.md" = "同上（追跡しない個人用の指示。置くと AGENTS.md が読まれなくなる）"
+".claude/settings.local.json" = "追跡しない個人設定。環境ごとに違うので置かない。実在を .gitignore（テンプレートが置くもの）に頼らない"
+".config/agent-harness-template.toml" = "テンプレートの seed を当てた記録（派生リポジトリの持ち物。template apply・init・install が書く）。ハーネスのリポジトリには seed を当てないので置かない"
+# Here: Links that commands-doc writes into a generated document, relative to that document
+"en/commands.md" = "commands-doc が docs/commands.md の冒頭に書く英語版へのリンク。文書の置き場からの相対パス"
+"../commands.md" = "commands-doc が docs/en/commands.md の冒頭に書く日本語版へのリンク。文書の置き場からの相対パス"
+# Here: Licence files of third-party crates (the release-assets list licenses.toml names them relative to the crate directory)
+"LICENSE.md" = "第三者の crate が持つファイル。このリポジトリには置かない"
+"LICENSE-APACHE.md" = "同上"
+"LICENSE-MIT.md" = "同上"
+"LICENSE-ZLIB.md" = "同上"
+# Here: Things this repository does not create
+"src/agents_harness/hooks/README.md" = "削除した、フックの README。docs/decisions/i18n.md の過去の実測が参照する"
+".github/README.md" = "**作らない**ファイル。置くとルートの README.md の代わりに表示される（理由は docs/architecture.md#ルートのディレクトリ）"
+# Here: Exists only in derived repository clones
+".agents/harness/docs/configuration.md" = "派生リポジトリに届ける設定の文書の置き場（この clone では src/agents_harness/docs/ に在る）。init が書く設定の冒頭の注記が名指す"
+".agents/harness/prompts/worker.md" = "派生リポジトリに届ける役割文の置き場（この clone では src/agents_harness/prompts/ に在る）。複数エージェントの文書が名指す"
+".agents/harness/tmuxp.yaml" = "派生リポジトリに届ける tmux の配置の置き場（この clone では src/agents_harness/tmuxp.yaml に在る）。複数エージェントの文書が名指す"
+".agents/harness/harness-pin.toml" = "派生リポジトリにだけ在る、前に届けたファイルの一覧と届けた文書の言語の記録（sync と init が書く。この clone には無い）。`harness start` が、まだ commit していないハーネスのファイルを見つける範囲として読む"
+"harness-pin.toml" = "同上のファイル名そのものの言及"
+".github/workflows/harness-checks.yml" = "派生リポジトリの clone にだけ在る、ハーネスが管理して届ける CI の workflow（この clone では src/agents_harness/ci/harness-checks.yml に在る）"
+# Here: Locations from the era of the copy form (v0.1.x) (named by RETIRED_FILES in crates/agents-harness/src/delivery/retired.rs)
+".agents/hooks/README.md" = "写しの形の頃の hook の説明の置き場。消えた置き場の一覧（RETIRED_FILES）が名指す"
+".agents/harness/scripts/README.md" = "写しの形の頃の道具の説明の置き場。消えた置き場の一覧（RETIRED_FILES）が名指す"
+# Here: The locations of the settings and credentials of Claude and Codex on the user's machine (named by the procedures and decision records for measuring real agents)
+"~/.claude/settings.json" = "ユーザの Claude の設定。測定が書き換えないことを確かめる対象で、リポジトリには無い"
+"~/.claude.json" = "ユーザの Claude の状態（信頼の記録など）。同上"
+"~/.claude/.credentials.json" = "ユーザの Claude の認証。測定は access token だけを読み、書き換えない。リポジトリには無い"
+"~/.codex/config.toml" = "ユーザの Codex の設定。測定が書き換えないことを確かめる対象で、リポジトリには無い"
+"~/.codex/auth.json" = "ユーザの Codex の認証。測定は写しを作って渡し、もとは書き換えない。リポジトリには無い"
+"settings.json" = "Claude の設定のファイル名そのものの言及（隔離した HOME の下のもの）。実体はユーザのマシンにあり、リポジトリには無い"
+"config.toml" = "Codex の設定のファイル名そのものの言及（隔離した CODEX_HOME の下のもの）。同上"
+"auth.json" = "Codex の認証のファイル名そのものの言及（隔離した CODEX_HOME の下の写し）。同上"
+".credentials.json" = "Claude の認証のファイル名そのものの言及。同上"
+
+# Identifiers that may be written in documents although no source has them (a table of identifier and reason).
+# harness claims fails on any other. Write only names of other products, words of specifications and names of examples.
+# Fix the document for a name left over from a rename or a removal.
+[docs.identifier_placeholders]
+# e.g.: "InstructionsLoaded" = "The name of a hook event of the host"
+#
+# Names used by skills copied only once (the ones of .agents/skills/ that this repository manages) are declared here
+# (→ src/agents_harness/docs/checks.md#git-のフックと-steps).
+
+# API names and setting keys of the host (Claude Code).
+
+# Words of external specifications.
+# Names inside the package of the harness (no source in this clone).
+# Here: API names and setting keys of the host (Claude Code)
+"InstructionsLoaded" = "Claude Code の hook イベント名。このリポジトリのソースには無い"
+"disableAllHooks" = "Claude Code の設定キー。AGENTS.md が読まれなくなる条件として README が挙げる"
+"allowManagedHooksOnly" = "同上"
+"refresh_token" = "Codex の認証のファイルの欄の名前。実物のエージェントを測る手順が、写しでこの欄を無効な値に替えると説明する。このリポジトリのソースには無い"
+"ANTHROPIC_BASE_URL" = "Claude Code が API の接続先として読む環境変数。実物の Claude を代わりの API に向けて測る手順（docs/host-measurement.md）が説明する"
+"loggedIn" = "claude auth status --json が出す JSON のキー。ホストの出力の名前で、このリポジトリのソースには文字列としてしか無い"
+"CLAUDECODE" = "Claude Code のセッションが子に渡す環境変数。H の項目が子に渡さない変数の例として src/agents_harness/docs/checks.md が挙げる"
+# Here: Terms of external specifications
+"O_NOFOLLOW" = "POSIX の open フラグ。symlink 越しの書き込みを拒む形の説明に出る"
+"O_DIRECTORY" = "同上"
+"GITHUB_ACTIONS" = "GitHub Actions が設定する環境変数。CI の中かの判定が見る名前として src/agents_harness/docs/checks.md が挙げる"
+"ENOTDIR" = "POSIX の errno。symlink 越しの書き込みを拒む形の説明に出る"
+"delete_branch_on_merge" = "GitHub のリポジトリの設定の名前（`gh api repos/{owner}/{repo}` が返す欄）。PR の形で、merge の後に remote の branch が消えるかを読む欄として、Organizer の役割文が挙げる。このリポジトリのソースには無い"
+"generateStaticParams" = "Next.js の規約名。同梱のチェッカーのソースが持つ名前で、このリポジトリの API ではない"
+"onRequestGet" = "Cloudflare Pages Functions の規約名。同上"
+# Here: Examples in documents
+"source_quote" = "意味監査の記録の列名。監査のたびに作る TSV の列で、このリポジトリのソースには無い"
+"target_quote" = "同上"
+# Here: Setting keys of this repository whose lowercase spelling is not in the sources
+"pull_remote" = "[watch] の設定キー。config の defaults では PULL_REMOTE。文書が、取り込み元のリモートを替えるキーとして名指す"
+"pull_dependency_paths" = "[watch] の設定キー。config の defaults では PULL_DEPENDENCY_PATHS。文書が、依存が動いたことを意味するパスを書くキーとして名指す"
+
+# Examples in documents.
+
+# Command names that documents of procedures mention and that package.json need not have in scripts (a table of
+# file → name → reason). In a repository without package.json at the root, this check does not run.
+# e.g.: "docs/adr/<number>-<slug>.md" = { <script name> = "its name at the time. Renamed to <new name>" }
+# [docs.script_placeholders]
+
+# .md files left out of harness claims only. The reference check still applies. For documents where names of the time
+# may remain, such as decision records.
+# [docs.claims_exempt]
+
+# The same for directories (a prefix ending in /).
+# e.g.: "docs/adr/" = "Records of decisions. It is normal that identifiers of the time remain"
+[docs.claims_exempt_dirs]
+"docs/decisions/" = "決定の記録。廃止した名前など、当時の識別子が残っているのが正常"
+
+# .md files whose markup is not checked (a table of path and reason).
+[docs.markup_exempt]
+# e.g.: "README.md" = "A document for humans"
+"README.md" = "人間向けの入口（英語）。トークン節約のための記法制限は読み手が違う"
+"README.ja.md" = "人間向けの入口（日本語の原文）。トークン節約のための記法制限は読み手が違う"
+"docs/en/install.md" = "docs/install.md の英語の訳。人間向けなので記法制限は読み手が違う"
+"docs/en/commands.md" = "docs/commands.md の英語版。`harness commands-doc --write` が英語の -h の出力から生成する"
+"docs/en/doctor.md" = "docs/doctor.md の英語の訳。人間向けなので記法制限は読み手が違う"
+"docs/install.md" = "人間向けの導入の手順。README.md から案内する。トークン節約のための記法制限は読み手が違う"
+"docs/en/dashboard.md" = "docs/dashboard.md の英語の訳。人間向けなので記法制限は読み手が違う"
+"docs/upgrade.md" = "人間向けのバージョンアップの手順。README.md から案内する。トークン節約のための記法制限は読み手が違う"
+"docs/en/upgrade.md" = "docs/upgrade.md の英語の訳。人間向けなので記法制限は読み手が違う"
+"docs/dashboard.md" = "人間向けの dashboard の使い方と参照。README.md から案内する。トークン節約のための記法制限は読み手が違う"
+"docs/commands.md" = "人間向けのコマンドリファレンス。`harness commands-doc --write` が -h の出力から生成する。README.md から案内する。トークン節約のための記法制限は読み手が違う（地の文は冒頭だけで、節は -h の出力をコードブロックに入れたもの）"
+"docs/doctor.md" = "人間向けの doctor の項目ごとの内容と詳細。README.md から案内する。トークン節約のための記法制限は読み手が違う"
+"CONTRIBUTING.md" = "人間向けの、変更の受け付け方と Issue の書き方。README.md から案内する。トークン節約のための記法制限は読み手が違う"
+"SECURITY.md" = "人間向けの脆弱性の知らせ方。README.md から案内する。トークン節約のための記法制限は読み手が違う"
+
+# Directories whose markup is not checked (a table of prefix ending in / and reason).
+# [docs.markup_exempt_dirs]
+
+# Words harness terms does not look for (a table of word and reason). A row with an empty reason does not count.
+# By default a derived repository looks only for the words of the bundled list that are marked to be checked there.
+# e.g.: "起こし直" = "This repository uses it with another meaning"
+# [docs.terms_exempt]
+
+# Directories whose text harness terms does not read (a table of prefix ending in / and reason). It does not apply to a
+# document named as harness terms <doc>.md.
+# e.g.: "docs/adr/" = "Records of decisions. It is normal that the words of the time remain"
+[docs.terms_exempt_dirs]
+"docs/decisions/" = "決定の記録。置き換える前の語が、決定の内容として散文に残っているのが正常"
+
+# Settings of the hooks that do not block (PostToolUse, Stop, SessionStart)
+# (→ src/agents_harness/docs/configuration.md#guard-と-advisory-の節).
 # [advisory]
-# The place of the per-session edit ledgers (relative to the repository). Make it a gitignored place.
+# The directory (relative to the repository) of the record of edited files. Name a place that git ignores.
 # ledger_dir = "log/agent"
 
-# Prefixes of paths that SessionStart does not count as "dirty". Places that are always dirty, such as generated
-# files and logs. e.g. ["dist/", "log/"]
+# Path prefixes SessionStart does not count as uncommitted changes (generated files, logs, and so on). e.g.: ["dist/", "log/"]
 # noise_prefixes = []
 
-# Whether SessionStart (and the start after a compaction) says that working files go to tmp/ of the repository, and not to the place outside it that the host names.
-# It is said only when the repository has tmp/. false turns it off.
+# If true, SessionStart says to put working files in tmp/ of the repository (only where tmp/ exists).
 # tmp_notice = true
 
-# Whether SessionStart says, to a session that runs in a tmux pane in a Worker's clone (or in an Organizer's clone with a Worker clone next to it) without a role (no AGENT_ROLE variable, so the
-# role text was not given either), that it has none and how to start it again with one. false turns it off.
+# If true, a session without a role in a tmux pane, in a Worker's clone (or the Organizer's clone next to it), is told
+# that it has no role and how to start again with one.
 # role_notice = true
 
-# The one line returned at Stop to a session that edited .md files. If empty, nothing is returned.
+# One line returned at Stop of a session that edited .md files. While empty, nothing is returned.
 # doc_hint = ""
 
-# Formatting right after an edit. Started with one repository-relative path added at the end of argv.
+# Formatting right after an edit. The command is started with one path relative to the repository added at its end.
+# While command is empty, nothing is formatted.
 # e.g.: command = ["node_modules/.bin/prettier", "--write", "--"] / ["ruff", "format"]
 # [advisory.format]
 # command = []
+# Extensions to format. While empty, nothing is formatted.
 # extensions = []
-# An additional exclusion file in the same format as gitignore (relative to the repository).
-# Paths already gitignored are excluded regardless of the setting, so this is only for things "tracked but not
-# formatted".
+# A file, in gitignore format (relative to the repository), of files that are tracked but not formatted.
 # ignore_path = ""
-# The seconds the formatter is given for one file. If it does not finish, it is stopped and one line says so. A value that
-# is not a positive integer is read as the default.
+# The maximum seconds for formatting one file. After that it is stopped and one line says so.
 # timeout_seconds = 15
 
-# The checks at the end of a turn. Started with the paths this session edited listed at the end of argv.
+# Lint at the end of a turn. The command is started with the paths this session edited added at its end. While command
+# is empty, nothing runs.
 # e.g.: command = ["node_modules/.bin/eslint", "--max-warnings", "0", "--"] / ["ruff", "check"]
 # [advisory.lint]
 # command = []
 # extensions = []
-# The maximum number of files checked at once. If exceeded, it does not run automatically and returns one line
-# asking to run it by hand.
+# The maximum number of files passed at once. Above it, nothing runs and one line asks you to run it by hand.
 # max_files = 20
+
+# The language of the repository ("ja" or "en"). Commit messages, comments of templates, and the delivered documents
+# and seeds follow it. The display language is decided by the environment, and this value is used only when the
+# environment indicates none.
+# See src/agents_harness/docs/configuration.md#言語の設定 to change it after the repository is created.
+[language]
+# Here: the language of the original documents, written so that a change of the default does not change them.
+repository = "ja"
+# The language of the replies of the Organizer and the Workers to the user ("ja" or "en"). While empty, the language of
+# the repository.
+# organizer_reply = ""
+# Here: the Worker replies to the user in English (the user's decision).
+worker_reply = "en"
+# The language of text written to GitHub (Issues, PRs, comments, commit messages, Release bodies). While empty, the
+# language of the repository. Documents stay in the language of repository.
+# Here: text on GitHub is in English (the user's decision); documents stay in the language of repository.
+github = "en"
+# The language of the messages agents send each other.
+# message = "en"

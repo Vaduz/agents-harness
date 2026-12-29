@@ -105,9 +105,12 @@ fn template_header_follows_the_repository_language() {
         default, en,
         "the template of a clone without settings is not rendered in the default language (en)"
     );
-    assert!(ja.starts_with("# エージェント共有設定の固有値。"), "{ja}");
     assert!(
-        en.starts_with("# Repository-specific values of the shared agent configuration."),
+        ja.starts_with("# エージェント共有設定の、このリポジトリ固有の値。"),
+        "{ja}"
+    );
+    assert!(
+        en.starts_with("# Values of the shared agent settings that are specific to this repository."),
         "{en}"
     );
     assert!(
