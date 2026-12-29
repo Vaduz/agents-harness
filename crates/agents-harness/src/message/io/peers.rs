@@ -1,5 +1,5 @@
 //! The live sessions as `--to` sees them. The reader is the one the dashboard and `harness sessions` run, so the three never disagree about which sessions are alive
-//! (→ docs/package.md#watch-と-sessions-の設計); nothing is read here that it does not read.
+//! (→ docs/watch-design.md#セッションの読み取り); nothing is read here that it does not read.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};

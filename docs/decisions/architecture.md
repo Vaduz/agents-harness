@@ -479,7 +479,7 @@ package 化の全体の形・ロードマップ・配置・Rust の実行ファ�
   同じ `~/.claude/sessions/<pid>.json` と `/proc` を 3 か所で別々に読み、codex の会話の id は引けないとしていたが、codex が開いている
   rollout の 1 行目から thread の id を読めば引ける。
 - 決定: dashboard はハーネスの Rust の実行ファイルの中で動かし（ユーザの決定、2026-10-16。設計は
-  [docs/package.md / watch と sessions の設計](../package.md#watch-と-sessions-の設計)）、bun などの別の実行時を足さない。
+  [docs/watch-design.md / watch と sessions の設計](../watch-design.md#watch-と-sessions-の設計)）、bun などの別の実行時を足さない。
   設定は `.config/agent-harness.toml` の `[watch]` に置く。clone の群（pull と dev サーバ）は既定で off にし、エージェントの clone
   では拒む（merge が、エージェントの編集中のファイルを変えるため）。セッションの再起動はハーネスの restart の仕組みに寄せ、起動の行だけを
   出どころで選ぶ。セッションの読み手は `watch::io::sessions` の 1 つにし、`harness sessions`・`harness restart`・`harness tmp-owners` がその上に乗る。
@@ -544,7 +544,7 @@ package 化の全体の形・ロードマップ・配置・Rust の実行ファ�
   （`| head` で黙って終わる）を保ったままにする。却下した案: 往復を 1 回ごとの子の起動に分ける（app-server は起動に時間が掛かり、初期化の往復も
   毎回やり直しになる）、名前付きパイプ（pipe と同じ SIGPIPE の問題が残り、置き場が要る）。判定表は、パイプで渡っていること（`/proc/self/fd/0` が
   `pipe:`）と、終わった子への書き込みが EPIPE として返ることを見る。
-- 出どころ: 2026-10-16。設計（[docs/package.md / watch と sessions の設計](../package.md#watch-と-sessions-の設計)）の例外の決定を、Worker が実装で記録した。
+- 出どころ: 2026-10-16。設計（[docs/watch-design.md / 子プロセスと依存](../watch-design.md#子プロセスと依存)）の例外の決定を、Worker が実装で記録した。
 
 # clone の群は fetch までを読み手が観察し、merge・install・再起動は loop が呼ぶ動かす側が持つ
 

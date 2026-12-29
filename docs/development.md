@@ -412,7 +412,7 @@ check --harness の docs の lane は `issue-refs` をフラグなしで回す�
   skill・役割文・git の hook・届けるファイルの一覧）と、実行ファイルが同梱するデータ、TypeScript の検査器（`code/`・`deps/`）を持つ。
   実行ファイルのコードは `crates/agents-harness/` に在る。
 - `tests/` — TypeScript の単体テストと、その実行に使う設定。実行ファイルには入らない。判定表は `crates/agents-harness/tests/` に在る。
-- `docs/` — このリポジトリ自身の文書。ユーザ向けの文書と、開発の手順（この文書）、package 化の設計（`docs/package.md`）、配布の仕組み（`docs/distribution.md`）、
+- `docs/` — このリポジトリ自身の文書。ユーザ向けの文書と、開発の手順（この文書）、package 化の設計（`docs/package.md`）、配布の仕組み（`docs/distribution.md`）、`harness watch` の設計（`docs/watch-design.md`）、
   決定の記録（`docs/decisions/`）、ADR（`docs/adr/`）、まとまった作業の報告（`docs/reports/`）を置く。派生リポジトリへは届けない。
   報告は、作業の日付をファイル名の先頭に付け、その時点の実測を残すもので、後から書き換えない
   （例: [リファクタリングとテストの高速化の報告（2026-12-27）](./reports/2026-12-27-refactoring-and-test-speed.md#リファクタリングとテストの高速化の報告2026-12-27)）。

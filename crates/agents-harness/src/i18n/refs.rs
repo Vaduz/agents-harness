@@ -181,10 +181,10 @@ mod tests {
             ),
             (
                 "a document outside the package is not mapped",
-                "docs/package.md#未決の一覧",
+                "docs/watch-design.md#範囲と構成",
                 Lang::En,
                 false,
-                "docs/package.md#未決の一覧",
+                "docs/watch-design.md#範囲と構成",
             ),
         ];
         for (label, reference, lang, is_harness, want) in rows {

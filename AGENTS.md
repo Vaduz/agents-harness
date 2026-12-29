@@ -189,8 +189,24 @@
 - [役目を終えるものと形を変えるもの](./docs/package.md#役目を終えるものと形を変えるもの)
 - [このリポジトリ自身の決定の置き場](./docs/package.md#このリポジトリ自身の決定の置き場)
 - [Rust の実行ファイルの形](./docs/package.md#rust-の実行ファイルの形)
-- [watch と sessions の設計](./docs/package.md#watch-と-sessions-の設計)
 - [未決の一覧](./docs/package.md#未決の一覧)
+
+## watch と sessions の設計
+
+`harness watch`（dashboard）と `harness sessions` がどう動くかと、その理由
+（→ [docs/watch-design.md](./docs/watch-design.md#watch-と-sessions-の設計)）。
+
+- [範囲と構成](./docs/watch-design.md#範囲と構成)
+- [設定](./docs/watch-design.md#設定)
+- [clone グループ](./docs/watch-design.md#clone-グループ)
+- [セッションの読み取り](./docs/watch-design.md#セッションの読み取り)
+- [セッションの再起動と停止](./docs/watch-design.md#セッションの再起動と停止)
+- [アクティビティバー](./docs/watch-design.md#アクティビティバー)
+- [quota と CLI のバージョン](./docs/watch-design.md#quota-と-cli-のバージョン)
+- [子プロセスと依存](./docs/watch-design.md#子プロセスと依存)
+- [ターミナルと signal](./docs/watch-design.md#ターミナルと-signal)
+- [crate 内の配置とテーブルテスト](./docs/watch-design.md#crate-内の配置とテーブルテスト)
+- [外へ出る通信](./docs/watch-design.md#外へ出る通信)
 
 ## 設定を埋める
 

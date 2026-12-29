@@ -1,6 +1,6 @@
 //! The settings of the clone group, read from `[watch]`: the branch and remote, the pull policy, the commands after a pull, and the servers.
 //!
-//! They are tables of strings, not predicates or closures (→ docs/package.md#watch-と-sessions-の設計, `設定`). A mistyped entry
+//! They are tables of strings, not predicates or closures (→ docs/watch-design.md#設定). A mistyped entry
 //! **costs that entry, not the dashboard**: it is left out and one line says why (`problems`), the same rule as the tools and services sections.
 //!
 //! The parts: **`server`** (how a server is run and when it restarts), **`pull`** (the blocked paths, the allowed roles, and the afterPull commands), and **`fields`** (reading the fields
