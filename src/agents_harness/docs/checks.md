@@ -268,45 +268,41 @@ runner が自分で持つステップは 2 つある。フックの設定の読�
 
 # git のフックと steps
 
-git の hook は、追跡する置き場（`.agents/harness/githooks/`）に置き、clone ごとの設定（core.hooksPath）で
-そこを指す。`pre-commit` が起動するのは bootstrap の `check hook` で、派生リポジトリ（バージョンの固定ファイルが
-在る）ならそのリポジトリ自身の検査、ハーネスのリポジトリならハーネスの自己検査になる。hook の中身は
-どちらでも同じなので、どちらを回すかは runner が決める。
+git のフックは、追跡するディレクトリ（`.agents/harness/githooks/`）に置き、clone ごとの設定（`core.hooksPath`）でそこを指す。`pre-commit` は
+bootstrap の `check hook` を起動する。runner は、派生リポジトリ（バージョンの固定ファイルがある）ではそのリポジトリのチェックを、ハーネスの
+リポジトリではハーネスの自己チェックを実行する。
 
-- `[guard] private_names = true` のリポジトリでは、公開しない名前の一覧のあるマシンで、`pre-commit`・`commit-msg`・`pre-push` が
-  bootstrap の `publish-check` も起動し、公開しない名前か、GitHub の noreply でないアドレスが入る commit と push を停止する。
-  一覧の有無は hook が先に確認し、一覧の無いマシンでは `publish-check` を起動しない。
-- core.hooksPath は clone に付いてこない。`harness sync`・`init` と SessionStart hook（`session-start-tools`）が書く。
-  SessionStart で書くのが `session-start-tools` なのは、固定したバージョンの導入を待てる hook だから
-  （導入が要る最初のセッションでも書ける）。セッションの頭で harness を起動できず、途中で
-  導入が通った clone では、そのとき打つ導入のコマンド（bootstrap の `install`）が書く。書くのは、未設定で、`[git.pre_commit] provider` が空で、`.git/hooks/` にサンプル以外の hook が無いか
-  ハーネス自身の pre-commit だけのとき。設定を読めないときは、provider が空だと確認できないので
-  書かない。判定は agents-harness の crates/agents-harness/src/githooks.rs の 1 か所で、点検の C12 も同じものを呼ぶ。
-- core.hooksPath を書くと、`.git/hooks/` の hook はどれも動かなくなる（git 2.43.0 で実測。pre-commit
-  だけでなく commit-msg も止まった）。ほかの hook が在る clone・provider を使う clone・別の値が入っている clone では
-  書かず、C12 が理由と手順を出す。
-- 手で向けるなら `harness git-hooks`。`.git/hooks/` に直接入れるなら、中身から bootstrap を起動する
-  （ハーネスのリポジトリなら `check --harness`、派生リポジトリなら `check pre-commit`）。
-- 明示の core.hooksPath が無い置き場を指すとき、git は hook を起動せずに commit を通す（実測、git 2.43.0、2026-09-26）。C12 は、明示の core.hooksPath の先に hook が無い clone と、
-  core.hooksPath が未設定で git が起動する pre-commit が無いが追跡する置き場に hook が在る clone を、`steps` の有無に関わらず落とし、追跡する hook も無い clone は `missing`（実装されていない）にする。
+`[guard] private_names = true` のリポジトリで、公開しない名前の一覧があるマシンでは、`pre-commit`・`commit-msg`・`pre-push` が bootstrap の
+`publish-check` も起動し、公開しない名前か、GitHub の noreply でないアドレスを含む commit と push を止める。一覧が無いマシンでは起動しない。
 
-派生リポジトリは自分の検査を回す形（`--harness` ではなく `pre-commit`）にする。どちらの clone でも、
-hook が `pre-commit` を起動して `steps` が空なら、回るのは runner が持つ固定の工程だけになる。点検の C12 は
-hook が動く形として `implemented` にし、`steps` が空であることは C13 が `missing` として言う（`steps` を埋める先を案内する）。
-C12 を `partial` にすると、init しただけの派生リポジトリで doctor が終了コード 1 になり、CI が赤くなる。
+`core.hooksPath` は clone に付いてこないので、clone ごとに書く必要がある。
 
-- `[git.pre_commit] steps` は、そのリポジトリ自身の検査を書く場所。ここにハーネスの自己検査を
-  置くと、テンプレートから作った直後のリポジトリが、他人の検査を自分の commit 前の検査として
-  受け取る。
-- `--harness` はハーネスのリポジトリの健全性を見る回で、ハーネスのリポジトリでだけ回る。派生リポジトリ自身の
-  文書はその repo の検査が見て、届けたハーネスの文書はその対象から外す（agents-harness の docs/distribution.md の
-  「届ける文書」）。
+- 書くのは `harness sync`・`init` と、SessionStart のフック（`session-start-tools`）である。セッションの開始時に harness を起動できず、途中で導入が
+  通った clone では、そのときに実行する導入のコマンド（bootstrap の `install`）が書く。
+- 書く条件は `harness git-hooks -h` にある。条件を満たさないときは書かず、点検の C12 が理由と手順を出す。
+- `core.hooksPath` を書くと、`.git/hooks/` のフックはどれも実行されなくなる（git 2.43.0 で実測。pre-commit だけでなく commit-msg も実行
+  されなかった）。ほかのフックがある clone に書かないのは、このためである。
+- 手動で向けるときは `harness git-hooks` を実行する。`.git/hooks/` に直接入れるときは、フックから bootstrap を起動する（ハーネスの
+  リポジトリでは `check --harness`、派生リポジトリでは `check pre-commit`）。
 
-runner を起動するのは git の hook で、`.git/` は clone に含まれないので clone ごとに入れ直す。
-`steps` を埋めても hook が無ければ 1 つも回らないまま commit が成功するので、点検の C12 が
-その状態を fail にする。
+明示した `core.hooksPath` が無いディレクトリを指すとき、git はフックを起動せずに commit を通す（git 2.43.0 で実測、2026-09-26）。点検の C12 は、
+`steps` の有無に関わらず次のように判定する。
 
-設定のキーは [設定 / [git.pre_commit] の節](./configuration.md#gitpre_commit-の節)。
+- 明示した `core.hooksPath` の先にフックが無い clone は `fail`。
+- `core.hooksPath` が未設定で、git が起動する pre-commit は無いが、追跡するディレクトリにフックがある clone は `fail`。
+- 追跡するフックも無い clone は `missing`。
+
+`pre-commit` を起動するフックがあれば、`steps` が空でも C12 は `implemented` で、実行されるのは runner が持つ 2 つのステップだけである。`steps` が
+空であることは、C13 が `missing` として示し、`steps` を書く場所を案内する。
+
+`[git.pre_commit] steps` は、そのリポジトリ自身のチェックを書く場所である。ハーネスの自己チェックは書かない。書くと、テンプレートから作った直後の
+リポジトリが、ハーネスのリポジトリ向けのチェックを自分の commit 前のチェックとして実行する。`--harness` はハーネスのリポジトリでだけ実行する。派生
+リポジトリ自身の文書はそのリポジトリのチェックが確認し、配布したハーネスの文書は対象から外す（agents-harness の docs/distribution.md の
+「届ける文書」）。
+
+`steps` を書いてもフックが無ければ、1 つも実行されないまま commit が成功する。点検の C12 がこの状態を `fail` にする。
+
+設定のキーは [設定 / [git.pre_commit] の節](./configuration.md#gitpre_commit-の節)にある。
 
 # commit を止める条件
 

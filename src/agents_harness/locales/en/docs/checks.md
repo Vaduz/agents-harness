@@ -315,51 +315,46 @@ A line that is not a key is let through with a rule name and a reason.
 
 # Git hooks and steps
 
-The git hooks are placed in a tracked location (`.agents/harness/githooks/`), and a per-clone setting
-(core.hooksPath) points there. `pre-commit` starts `check hook` of the bootstrap, which becomes the
-repository's own checks in a derived repository (which has the version pin file) and the self-checks of the
-harness in the harness repository. The hook is the same in both, so the runner decides which to run.
+The git hooks are placed in a tracked directory (`.agents/harness/githooks/`), and a per-clone setting
+(`core.hooksPath`) points there. `pre-commit` starts `check hook` of the bootstrap. The runner runs the repository's own
+checks in a derived repository (which has the version pin file), and the self-checks of the harness in the harness
+repository.
 
-- In a repository with `[guard] private_names = true`, on a machine that has the list of names that must not be
-  published, `pre-commit`, `commit-msg` and `pre-push` also start `publish-check` of the bootstrap, which stops a commit
-  or a push that would take in a listed name or an address that is not a GitHub noreply address. The hooks look for the list first; on a machine without it `publish-check` is not started.
-- core.hooksPath does not come with a clone. `harness sync`, `init`, and the SessionStart hook
-  (`session-start-tools`) write it.
-  It is `session-start-tools` that writes it at SessionStart because that hook can wait for the installation of
-  the pinned version (it can write it even in the first session that needs the
-  installation). In a clone where the harness could not be started at the beginning of the session and the
-  installation succeeded later, the installation command run at that point (the `install` of the bootstrap)
-  writes it. It is written only when it is unset, `[git.pre_commit] provider` is empty, and
-  `.git/hooks/` has no hooks other than samples or only the harness's own pre-commit. When the settings cannot be
-  read, it is not written, because it cannot be confirmed that the provider is empty. The decision is in one
-  place, crates/agents-harness/src/githooks.rs of agents-harness, and doctor's C12 calls the same code.
-- Once core.hooksPath is written, none of the hooks in `.git/hooks/` run (measured with git 2.43.0; not only
-  pre-commit but also commit-msg stopped). In a clone that has other hooks, a clone that uses a provider, or a clone
-  where another value is set, it is not written, and C12 shows the reason and the procedure.
-- To point it by hand, use `harness git-hooks`. To install directly in `.git/hooks/`, make the hook start the
-  bootstrap (`check --harness` in the harness repository, `check pre-commit` in a derived repository).
-- When an explicit core.hooksPath points to a location that does not exist, git lets the commit through without
-  starting any hook (measured with git 2.43.0, 2026-09-26). C12 fails a clone with no hook at the destination of an
-  explicit core.hooksPath, and a clone where core.hooksPath is unset, git has no pre-commit to start and a hook exists
-  in the tracked location, whether or not `steps` exists; a clone with no tracked hook either is `missing` (not
-  implemented).
+In a repository with `[guard] private_names = true`, on a machine that has the list of names that must not be published,
+`pre-commit`, `commit-msg` and `pre-push` also start `publish-check` of the bootstrap, which stops a commit or a push
+that holds a listed name or an address that is not a GitHub noreply address. On a machine without the list it is not
+started.
 
-A derived repository runs its own checks (`pre-commit`, not `--harness`). In either clone, if the hook starts
-`pre-commit` and `steps` is empty, the only things that run are the runner's own fixed stages.
-doctor's C12 makes it `implemented`, as a form in which the hook works, and C13 says as `missing` that `steps` is empty (it shows where to fill in `steps`).
-If C12 were made `partial`, doctor would exit with 1 in a derived repository that has only just been through init, and CI would turn red.
+`core.hooksPath` does not come with a clone, so it has to be written in each clone.
 
-- `[git.pre_commit] steps` is where the repository's own checks are written. If the self-checks of the harness
-  were placed there, a repository just created from the template would receive someone else's checks as its own
-  checks before a commit.
-- `--harness` is the run that checks the soundness of the harness repository, and it runs only in the harness
-  repository. The documents of a derived repository itself are checked by the checks of that repository, and the
-  delivered harness documents are excluded from them ("届ける文書" (delivered
-  documents) in docs/distribution.md of agents-harness).
+- `harness sync`, `init` and the SessionStart hook (`session-start-tools`) write it. In a clone where the harness could
+  not be started at the beginning of the session and the installation succeeded later, the installation command run at
+  that point (the `install` of the bootstrap) writes it.
+- The conditions for writing it are in `harness git-hooks -h`. When they are not met, it is not written, and doctor's C12
+  shows the reason and the procedure.
+- Once `core.hooksPath` is written, none of the hooks in `.git/hooks/` run (measured with git 2.43.0; not only
+  pre-commit but also commit-msg did not run). This is why it is not written in a clone that has other hooks.
+- To point it by hand, run `harness git-hooks`. To install directly in `.git/hooks/`, make the hook start the bootstrap
+  (`check --harness` in the harness repository, `check pre-commit` in a derived repository).
 
-The runner is started by a git hook, and `.git/` is not included in a clone, so it is reinstalled for each clone.
-Even if `steps` is filled in, without the hook the commit succeeds with nothing run, so doctor's C12 fails that
-state.
+When an explicit `core.hooksPath` points to a directory that does not exist, git lets the commit through without starting
+any hook (measured with git 2.43.0, 2026-09-26). doctor's C12 decides as follows, whether or not `steps` exists.
+
+- A clone with no hook at the destination of an explicit `core.hooksPath` is `fail`.
+- A clone where `core.hooksPath` is unset, git has no pre-commit to start and a hook exists in the tracked directory is
+  `fail`.
+- A clone with no tracked hook either is `missing`.
+
+When there is a hook that starts `pre-commit`, C12 is `implemented` even if `steps` is empty, and only the 2 steps the
+runner holds run. C13 shows as `missing` that `steps` is empty, and tells where to write `steps`.
+
+`[git.pre_commit] steps` is where the repository's own checks are written. Do not write the self-checks of the harness
+there. If you do, a repository just created from the template runs checks meant for the harness repository as its own
+checks before a commit. `--harness` runs only in the harness repository. The documents of a derived repository itself
+are checked by the checks of that repository, and the distributed harness documents are excluded from them
+("届ける文書" (delivered documents) in docs/distribution.md of agents-harness).
+
+Even if `steps` is written, without the hook the commit succeeds with nothing run. doctor's C12 makes this state `fail`.
 
 The settings keys are in
 [Settings / The [git.pre_commit] section](./configuration.md#the-gitpre_commit-section).
