@@ -24,8 +24,8 @@ defined in `section_defaults` in crates/agents-harness/src/config/defaults.rs of
 
 - In a derived repository, the commented lines of its own settings file show the keys and the defaults.
   `harness config get <section>.<key>` prints the value in effect.
-- The list of keys and the defaults are copied neither into TOML nor into documents. With a copy, one of the two
-  stays out of date.
+- The list of keys is copied neither into TOML nor into documents. With a copy, one of the two stays out of date.
+  This document writes a default only where it is needed to decide whether to write the key.
 - The hooks, the checkers, doctor and init read the same list.
 - When a key written in the TOML is not in the list, doctor fails it as an "unknown key", so that a misspelled key
   does not stay without effect.
@@ -268,13 +268,17 @@ The item GH-token of doctor checks whether the token is passed.
 The `.md` files and directories that are not checked are listed in the exclusion tables.
 
 - The exclusion tables are `[docs.exempt]`, `[docs.exempt_dirs]`, `[docs.claims_exempt]`,
-  `[docs.claims_exempt_dirs]`, `[docs.markup_exempt]` and `[docs.markup_exempt_dirs]`.
+  `[docs.claims_exempt_dirs]`, `[docs.markup_exempt]`, `[docs.markup_exempt_dirs]` and
+  `[docs.terms_exempt_dirs]`.
 - A `_dirs` table names a directory by a prefix that ends with `/`.
 - List a directory whose contents increase and decrease every day in a `_dirs` table. When files are listed one by
   one, the added files are checked.
 - `[docs.exempt]` and `[docs.exempt_dirs]` apply to both the check that references exist and the periodic review.
 - The two `claims_exempt` tables apply only to the periodic review, and the two `markup_exempt` tables only to the
   markup check.
+- `[docs.terms_exempt_dirs]` applies only to the terminology check. It does not apply to a document given by
+  `harness terms <path>`.
+- `[docs.terms_exempt]` names words, not directories, that the terminology check does not look for.
 
 Names that need not exist are declared in the declaration tables.
 
@@ -302,7 +306,9 @@ The display of the state of the machine and the update of the CLIs work with not
 - `sessions_auto_restart` is on by default. When an idle session of the repository that watch was started in runs a
   version older than the installed CLI, watch restarts it.
 - With `tools = false`, no version is read, so no CLI is updated and no session is restarted.
-- `harness watch --once` sends no requests, gives no disk notice and records no events.
+- `harness watch --once` prints the screen once and exits. It sends no messages (requests, the notices about assignments
+  and disk space, the send that opens a quota window), updates no CLI, restarts no session, merges nothing, starts no
+  server and records no events.
 
 The activity bar of a session appears together with the sessions display.
 
@@ -409,7 +415,7 @@ How a key of the clone group is written depends on the form of its value.
   `probe`).
 
 When an entry of the clone group is wrong, the dashboard does not stop: it leaves out only that entry and shows one
-line with the reason. The lists of tools and services behave the same way. A server entry has the following rules.
+line with the reason. A server entry has the following rules.
 
 - Write either `script` or `start`.
 - A server with `start` needs `start`, `stop` and `probe`, each as an array that is not empty. It cannot have
@@ -425,7 +431,9 @@ line with the reason. The lists of tools and services behave the same way. A ser
 The event log and the things watched are given by the following keys.
 
 - The event log `watch.jsonl` is placed under `log_dir`. Point `log_dir` to a place git ignores.
-- `tool_repos` and `service_pages` are arrays of `<name>=<value>` strings.
+- `tool_repos` and `service_pages` are arrays of `<name>=<value>` strings. An entry that is not in this form is left
+  out, and no reason is shown.
+- When no valid entry remains, it is the same as an empty array.
 - When `tool_repos` is empty, claude and codex are watched. The value is the `<owner>/<repo>` whose Releases are
   read.
 - When `service_pages` is empty, the status pages of Claude and OpenAI are watched. The value is not the URL of the
@@ -508,11 +516,10 @@ A row has the following rules.
 - The environment has the variables that `mise env` resolves in that clone, and `HARNESS_PHASE`,
   `HARNESS_PHASE_LABEL`, `HARNESS_PHASE_CLONE` and `HARNESS_PHASE_ORGANIZER_ROOT`. When known, it also has
   `HARNESS_PHASE_WORKER` and `HARNESS_PHASE_ISSUE`.
-- `timeout_seconds` is from 1 to 3600, with a default of 600. For `session_start` it is from 1 to 300, with a default
-  of 60.
+- The range and default of `timeout_seconds` are in `harness phases -h`.
 - A command past its limit is stopped together with its child processes.
 - When a row fails, a warning is shown and the next row runs.
-- When a row with `required = true` (the default is false) fails, the later rows do not run and the operation is stopped.
+- When a row with `required = true` fails, the later rows do not run and the operation is stopped.
   `worker_add` does not open the pane. `worker_remove` and `task_accept` have already done their operation, so they
   set the exit code to 1.
 - `required` cannot be written for `session_start`.
@@ -541,17 +548,9 @@ the reasons and the measured values are in agents-harness's decision record task
 - In the PR flow, the guard stops a push from a Worker's clone to the default branch.
 - It does not stop a push to a branch, a push of a tag, or a push from the Organizer's clone. The force push rule does
   not change.
-- When a branch does not have the head of the default branch, merge the default branch into the branch and push. Do not
-  rebase and force push.
-- Writes to GitHub (opening a PR, review comments, merging, deleting a branch) are made by the agent of the role
-  running `gh`. The harness only reads GitHub.
-- The state of an assignment is held only in the record of `harness tasks`. Review states (approve, request changes)
-  are not used.
 - `merge_method` is `squash` or `merge`, and the default is `squash`. The Organizer passes it to `gh pr merge`.
-- For the subject and body of a squash commit, the Organizer reads the title and body of the PR the Worker wrote and
-  passes them.
 - `push_check` is the check a Worker in the PR flow runs before a push. It is an array of strings whose first is the
-  program name, and the default is `["harness", "check"]`.
+  program name. The value used when it is not written is in the commented line of the settings file.
 - `push_check` is read from the settings committed at the HEAD of the clone, and is not written into the record of the
   assignment.
 - When the value of `push_check` cannot be read, the session start notice tells the reason and has the Worker ask the
@@ -648,7 +647,7 @@ counts the seeds still at a version of the previous language and fails.
   the new language. In a clone without an applied record, the same holds when the seed is still at a past version of
   some language.
 - A seed that was edited is not three-way merged, because the version in the applied record is of another language. It
-  is not rewritten, as "the previously applied version is in another language", and the current version of the new
+  is not rewritten, as "the version applied before is in another language", and the current version of the new
   language is output under `tmp/`.
 - For an edited seed, copy your changes into the output file and record it with `template apply --resolved <path>`, or
   make the whole unit the current version with `--overwrite <unit>` and copy your changes from the backup file.

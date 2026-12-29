@@ -185,8 +185,8 @@ en_hash = "4ce7ca9558cd"
 file = "src/agents_harness/docs/configuration.md"
 ja = "キーと既定値"
 en = "keys-and-defaults"
-ja_hash = "aa19608001c2"
-en_hash = "527cb2d88c27"
+ja_hash = "721cd80e5b04"
+en_hash = "1300134f1218"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
@@ -248,29 +248,29 @@ en_hash = "c6e2c1112cc9"
 file = "src/agents_harness/docs/configuration.md"
 ja = "docs-の節"
 en = "the-docs-section"
-ja_hash = "6e1ea62d6c3c"
-en_hash = "456f1a8b47a6"
+ja_hash = "ce343f5540e5"
+en_hash = "596933d11b82"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
 ja = "watch-の節"
 en = "the-watch-section"
-ja_hash = "efc466caf1b4"
-en_hash = "6db197ecf355"
+ja_hash = "e128e0488bc8"
+en_hash = "4dea551bb711"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
 ja = "phase-の節"
 en = "the-phase-section"
-ja_hash = "d56ba7e3fd5c"
-en_hash = "a16550c1d898"
+ja_hash = "d8f0b3eebeb1"
+en_hash = "df9f735b78af"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
 ja = "tasks-の節"
 en = "the-tasks-section"
-ja_hash = "bc39ccad6339"
-en_hash = "464038f266d5"
+ja_hash = "2355025cf2db"
+en_hash = "e49ee83d5bff"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
@@ -284,7 +284,7 @@ file = "src/agents_harness/docs/configuration.md"
 ja = "表示の言語"
 en = "the-display-language"
 ja_hash = "38ec383a2e17"
-en_hash = "c7fb4e3a6cc2"
+en_hash = "a67d289b02c5"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
@@ -297,7 +297,7 @@ en_hash = "862cfbba8f0b"
 file = "src/agents_harness/docs/configuration.md"
 ja = "エージェントの間のメッセージの言語"
 en = "the-language-of-messages-between-agents"
-ja_hash = "f03e793dc287"
+ja_hash = "be0051046f16"
 en_hash = "abe8d9e61dfa"
 
 [[section]]

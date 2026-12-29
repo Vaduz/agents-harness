@@ -20,7 +20,7 @@
 crates/agents-harness/src/config/defaults.rs の `section_defaults` にある。
 
 - 派生リポジトリでは、自分の設定ファイルのコメントの行がキーと既定値を示す。`harness config get <節>.<キー>` は、適用される値を表示する。
-- キーの一覧と既定値は、TOML にも文書にもコピーしない。コピーすると、片方だけが古い内容のまま残る。
+- キーの一覧は、TOML にも文書にもコピーしない。コピーすると、片方だけが古い内容のまま残る。この文書が既定値を書くのは、キーを書くかを決めるのに要る場合だけである。
 - フック・チェッカー・点検・init は、同じ一覧を読む。
 - TOML に書いたキーが一覧に無ければ、点検はそのキーを「知らないキー」として fail にする。綴りを誤ったキーが、適用されないまま残らないようにするためである。
 - 値が表のキー（名前を自由に付ける表）の中の名前は、知らないキーとして扱わない。
@@ -193,11 +193,13 @@ doctor の項目 GH-token は、token が渡っているかを確認する。
 
 チェックしない `.md` とディレクトリは、除外の表に指定する。
 
-- 除外の表は、`[docs.exempt]`・`[docs.exempt_dirs]`・`[docs.claims_exempt]`・`[docs.claims_exempt_dirs]`・`[docs.markup_exempt]`・`[docs.markup_exempt_dirs]` である。
+- 除外の表は、`[docs.exempt]`・`[docs.exempt_dirs]`・`[docs.claims_exempt]`・`[docs.claims_exempt_dirs]`・`[docs.markup_exempt]`・`[docs.markup_exempt_dirs]`・`[docs.terms_exempt_dirs]` である。
 - `_dirs` の表は、末尾が `/` の接頭辞でディレクトリを指定する。
 - 中身が毎日増減するディレクトリは、`_dirs` の表に指定する。ファイルを 1 つずつ並べると、増えたファイルがチェックの対象になる。
 - `[docs.exempt]` と `[docs.exempt_dirs]` は、参照の実在のチェックと定期精査の両方に適用する。
 - `claims_exempt` の 2 つの表は定期精査だけに、`markup_exempt` の 2 つの表は記法のチェックだけに適用する。
+- `[docs.terms_exempt_dirs]` は用語のチェックだけに適用する。`harness terms <パス>` で指定した文書には適用しない。
+- `[docs.terms_exempt]` は、ディレクトリでなく、用語のチェックが探さない語を指定する。
 
 実在しなくてよい名前は、宣言の表に指定する。
 
@@ -219,7 +221,7 @@ doctor の項目 GH-token は、token が渡っているかを確認する。
 - `tools_auto_update` は既定で on である。インストール済みの CLI が最新の Release より古いと、watch が `claude update` か `codex update` を実行する。
 - `sessions_auto_restart` は既定で on である。watch を起動したリポジトリの idle のセッションが、インストール済みの CLI より古いバージョンで動いていると、watch が再起動する。
 - `tools = false` のときは、バージョンを読まないので、CLI の更新もセッションの再起動もしない。
-- `harness watch --once` は、依頼の送信、ディスクの通知、イベントの記録をしない。
+- `harness watch --once` は、画面を 1 回出力して終了する。メッセージの送信（依頼・担当とディスクの通知・quota のウィンドウを開ける送信）、CLI の更新、セッションの再起動、merge、サーバの起動をせず、イベントも記録しない。
 
 セッションの活動のバーは、sessions の表示と一緒に出る。
 
@@ -297,7 +299,7 @@ clone グループのキーは、値の形で書き方が違う。
 - `pull_blocked` の項目は `<接頭辞>=<理由>` の文字列で、最初の `=` より前が接頭辞である。接頭辞と理由の両方が要る。
 - フィールドを持つ項目は、表の配列で書く（`[[watch.after_pull]]`・`[[watch.servers]]`）。条件は接頭辞の配列（`restart_paths`・`ignore_paths`）で、コマンドは argv の配列（`start`・`stop`・`probe`）で書く。
 
-clone グループの項目に誤りがあると、dashboard は停止せず、その項目だけを除いて、理由を 1 行表示する。tools と services の一覧も同じである。サーバの項目には、次の規則がある。
+clone グループの項目に誤りがあると、dashboard は停止せず、その項目だけを除いて、理由を 1 行表示する。サーバの項目には、次の規則がある。
 
 - `script` か `start` のどちらか一方を書く。
 - `start` を書くサーバは、`start`・`stop`・`probe` の 3 つを、空でない配列で書く。`build`・`pre_start`・`detached` は書けない。
@@ -310,7 +312,8 @@ clone グループの項目に誤りがあると、dashboard は停止せず、�
 イベントログと監視の対象は、次のキーで指定する。
 
 - イベントログ `watch.jsonl` は、`log_dir` の下に置く。`log_dir` は、git が無視する場所を指定する。
-- `tool_repos` と `service_pages` は、`<名前>=<値>` の文字列の配列である。
+- `tool_repos` と `service_pages` は、`<名前>=<値>` の文字列の配列である。この形でない項目は、理由を表示せずに除く。
+- 有効な項目が 1 つも無いときは、空の配列と同じである。
 - `tool_repos` が空なら、claude と codex を監視する。値は、Release を読む `<owner>/<repo>` である。
 - `service_pages` が空なら、Claude と OpenAI の status ページを監視する。値は summary の URL でなく、ページの最終の URL である。
 - `github_api` は、最新の Release を読む API である。GitHub Enterprise のサーバでは変える。
@@ -371,10 +374,10 @@ token は、送り先を限る。
 - `command` は必須で、`label`・`args`・`timeout_seconds`・`required` を書ける。
 - shell を通さず、`command` と `args` をそのまま起動する。
 - 環境には、その clone で `mise env` が解決する変数と、`HARNESS_PHASE`・`HARNESS_PHASE_LABEL`・`HARNESS_PHASE_CLONE`・`HARNESS_PHASE_ORGANIZER_ROOT` がある。分かるときは、`HARNESS_PHASE_WORKER`・`HARNESS_PHASE_ISSUE` もある。
-- `timeout_seconds` は 1 から 3600 で、既定は 600 である。`session_start` では 1 から 300 で、既定は 60 である。
+- `timeout_seconds` の範囲と既定値は、`harness phases -h` にある。
 - 期限を過ぎたコマンドは、子プロセスと一緒に停止する。
 - 行が失敗すると、警告して次の行を実行する。
-- `required = true`（既定は false）の行が失敗すると、後の行を実行せず、元の操作を止める。`worker_add` はペインを開かない。`worker_remove` と `task_accept` は操作が済んでいるので、終了コードを 1 にする。
+- `required = true` の行が失敗すると、後の行を実行せず、元の操作を止める。`worker_add` はペインを開かない。`worker_remove` と `task_accept` は操作が済んでいるので、終了コードを 1 にする。
 - `session_start` には `required` を書けない。
 - 出力の全文は、clone の外の `<state>/agents-harness/phases/<リポジトリ>/` に、新しい方から 20 件が残る。
 - 時間のかかる掃除のコマンドは、動いている clone を壊さないことを、コマンドを書く人が確認する。
@@ -393,12 +396,8 @@ token は、送り先を限る。
 - `flow` と `merge_method` に知らない値を書くと、エラーになる。
 - PR の形では、guard が、Worker の clone から既定のブランチへの push を止める。
 - branch への push・tag の push・Organizer の clone からの push は止めない。force push の規則は変わらない。
-- branch が既定のブランチの先頭を持たないときは、既定のブランチを branch に merge して push する。rebase して force push はしない。
-- GitHub への書き込み（PR を開く・review の comment・merge・branch の削除）は、役割のエージェントが `gh` を実行する。ハーネスは GitHub を読み取るだけである。
-- 担当の状態は、`harness tasks` の記録だけが持つ。review の状態（approve・request changes）は使わない。
 - `merge_method` は `squash` か `merge` で、既定は `squash` である。Organizer が `gh pr merge` に指定する。
-- squash の commit の件名と本文は、Worker が書いた PR の title と本文を Organizer が読んで指定する。
-- `push_check` は、PR の形の Worker が push の前に実行するチェックである。先頭をプログラム名にした文字列の配列で書き、既定は `["harness", "check"]` である。
+- `push_check` は、PR の形の Worker が push の前に実行するチェックである。先頭をプログラム名にした文字列の配列で書く。書かないときの値は、設定ファイルのコメントの行にある。
 - `push_check` は、clone の HEAD に commit した設定から読み、担当の記録には書かない。
 - `push_check` の値が読み取れないときは、セッションの頭の知らせが理由を伝え、Worker に Organizer へ確認させる。
 - 役割のあるセッションには、セッションの頭の知らせが、このリポジトリの流れと、PR の形では Worker が push の前に実行するチェックを伝える。役割プロンプトはこの知らせを参照し、既定の値を書かない。
@@ -503,7 +502,7 @@ seed を適用するまでの間は、seed の AGENTS.md の目次（前の言�
 
 表示の言語に依らず、次のものは英語で出す。
 
-- ペインへ入力する通知の 1 行（`[harness message] m-… arrived from …`）と、起動された Claude が受け取る同じ行（フック message-wait）。
+- ペインへ入力する通知の 1 行（`[harness message] m-… arrived from …`）と、通知で再開した Claude が受け取る同じ行（フック message-wait）。
 - `harness message` と `harness tasks` のサブコマンドの標準出力と標準エラー出力（`send`・`read`・`list` と、`assign`・`reject`・`accept`・`withdraw`・`report`・`list`・`brief` の結果・断り・引数の誤り。`read` の冒頭の行と `list` の表を含む）。
 - これらを読むのはエージェントで、本文が英語（既定）のときに周りの文だけが日本語だと、1 つの画面に 2 つの言語が混ざるためである。`--json` のキーと値は、もともと言語で変えない。
 
