@@ -227,7 +227,7 @@ mise settings set github.credential_command 'gh auth token --hostname github.com
 3. `init` stages the files it placed and rewrote with `git add`, naming their paths. It does not commit.
    It does not touch changes you had staged before `init`. When `.claude/settings.json` has uncommitted edits,
    those edits are included when `init` adds the hook settings and stages the file.
-4. If you keep a `.gitignore` and `AGENTS.md` you already had, add the following by hand. This applies when you did not overwrite or merge them, and when you decline the unit. Without it, `harness doctor` exits with code 1.
+4. If you keep a `.gitignore` and `AGENTS.md` you already had, add the following by hand. This applies when the file was not applied (skipped or conflicted), and when you decline its unit. Without it, `harness doctor` exits with code 1.
    - If `.gitignore` does not ignore the contents of `log/` and `tmp/`, add the four lines `log/*`, `!log/.gitkeep`, `tmp/*` and `!tmp/.gitkeep`.
    - In the table of contents of `AGENTS.md`, add links to the headings that `harness docs` reports as missing.
 5. Do one of the following with the files that could not be applied. "next steps" shows the same steps.

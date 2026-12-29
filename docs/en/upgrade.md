@@ -339,12 +339,13 @@ executable even after you raise the pin.
 When the old executable has no `tasks`, the `harness tasks report` in the assignment message fails with an unknown
 subcommand error for `tasks`.
 
-When a clone has a pin older than v2.39.0, these commands end as follows. v2.39.0 is the first version that hands over
+When a clone has a pin older than v2.39.0, these three commands exit without opening a pane. v2.39.0 is the first version that hands over
 commands run by name.
 
 - `harness workers add` and `harness restart --worker <number> --new` open no pane for that clone, and show the clone, the pin and how to fix it. The same applies to `--check`.
 - `harness start` exits without starting tmux, and shows the clones concerned, their pins and how to fix them. `harness start --check` lists the clones concerned and exits with code 1.
-- `harness restart --resume` is not stopped by this condition.
+
+`harness restart --resume` is not stopped by this condition.
 
 To fix it, run `git pull --ff-only` in that clone to raise the pin, and run the command again.
 The session of that clone or a person runs it. The Organizer does not change other clones. If that clone has a running

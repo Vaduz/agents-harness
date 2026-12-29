@@ -181,8 +181,8 @@ en_hash = "a154827d245d"
 file = "docs/install.md"
 ja = "既存のリポジトリに適用する"
 en = "apply-to-an-existing-repository"
-ja_hash = "4bbb661d0cba"
-en_hash = "c660580cf63c"
+ja_hash = "051346994a5a"
+en_hash = "4b600849a96d"
 
 [[section]]
 file = "docs/install.md"
@@ -412,7 +412,7 @@ en_hash = "b73b505b7b59"
 file = "docs/upgrade.md"
 ja = "自動のバージョンアップの-commit-ができないとき"
 en = "when-the-automatic-upgrade-cannot-be-committed"
-ja_hash = "628608938d25"
+ja_hash = "8b1109ebdccd"
 en_hash = "34f19fe0d531"
 
 [[section]]
@@ -440,8 +440,8 @@ en_hash = "1eacd253b8ce"
 file = "docs/upgrade.md"
 ja = "新しく起動した-worker-のペインの-path"
 en = "path-of-a-newly-started-worker-pane"
-ja_hash = "110d02641549"
-en_hash = "85959d0b409b"
+ja_hash = "84682cd95664"
+en_hash = "0aa4ed57d8eb"
 
 [[section]]
 file = "docs/commands.md"

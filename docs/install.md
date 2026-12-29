@@ -226,7 +226,7 @@ mise settings set github.credential_command 'gh auth token --hostname github.com
 3. `init` は、置いたファイルと書き換えたファイルを、パスを指定して `git add` でステージします。commit はしません。
    `init` の前からステージしていた変更には触れません。`.claude/settings.json` に commit していない編集があると、
    `init` がフックの設定を追加してステージするときに、その編集も含まれます。
-4. 前からある `.gitignore` と `AGENTS.md` を残す場合は、次の内容を手動で追加します。上書きやマージをしなかった場合と、単位を断る場合が該当します。追加しないと、`harness doctor` が終了コード 1 で終わります。
+4. 前からある `.gitignore` と `AGENTS.md` を残す場合は、次の内容を手動で追加します。ファイルが適用されなかった場合（スキップ・衝突）と、単位を断る場合が該当します。追加しないと、`harness doctor` が終了コード 1 で終わります。
    - `.gitignore` が `log/` と `tmp/` の中身を無視していなければ、`log/*`・`!log/.gitkeep`・`tmp/*`・`!tmp/.gitkeep` の 4 行を追加します。
    - `AGENTS.md` の目次に、`harness docs` が不足と表示する見出しへのリンクを追加します。
 5. 適用できなかったファイルは、次のどちらかにします。「次にすること」にも同じ手順が出ます。
