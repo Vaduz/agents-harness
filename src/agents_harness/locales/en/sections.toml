@@ -857,8 +857,8 @@ en_hash = "36a967c42114"
 file = "src/agents_harness/prompts/organizer.md"
 ja = "issue-を割り当てる"
 en = "assigning-an-issue"
-ja_hash = "5f1e1aaab08a"
-en_hash = "0db6a6717a8a"
+ja_hash = "4f9c996b5438"
+en_hash = "a54bff5d4331"
 
 [[section]]
 file = "src/agents_harness/prompts/organizer.md"
@@ -871,15 +871,15 @@ en_hash = "1ef0fdff609b"
 file = "src/agents_harness/prompts/organizer.md"
 ja = "検収"
 en = "acceptance-check"
-ja_hash = "09daf6afc619"
-en_hash = "1a298a6ebbce"
+ja_hash = "c92163dc49fb"
+en_hash = "c6e6c473e76d"
 
 [[section]]
 file = "src/agents_harness/prompts/organizer.md"
 ja = "pr-の形のレビューと-merge"
 en = "review-and-merge-in-the-pr-flow"
-ja_hash = "8bbfdd4df0b6"
-en_hash = "37a5e7e45b62"
+ja_hash = "d3f33f2096c2"
+en_hash = "2f72dfd75c53"
 
 [[section]]
 file = "src/agents_harness/prompts/organizer.md"
@@ -913,8 +913,8 @@ en_hash = "81334eaa9bfd"
 file = "src/agents_harness/prompts/organizer.md"
 ja = "worker-の数"
 en = "the-number-of-workers"
-ja_hash = "bd9741ef6c91"
-en_hash = "dbec83cf6d08"
+ja_hash = "f8d812229b83"
+en_hash = "101464adb51f"
 
 [[section]]
 file = "src/agents_harness/prompts/organizer.md"
@@ -962,8 +962,8 @@ en_hash = "4967296e21b3"
 file = "src/agents_harness/prompts/organizer.md"
 ja = "codex-の信頼の画面"
 en = "codex-trust-screens"
-ja_hash = "f838aeeae409"
-en_hash = "8dc78877bb46"
+ja_hash = "c9be7023accb"
+en_hash = "d679f1adfea3"
 
 [[section]]
 file = "src/agents_harness/prompts/organizer.md"
