@@ -298,6 +298,11 @@ src/agents_harness/bin/bootstrap check-derived --language en
 
 コマンドが何を確認するかとオプションは、`check-derived -h` で表示する。
 
+- `--package-dir <dir>` は、このコマンド自体が失敗を検出できるかを確認するためのオプションである。変異を入れた実行ファイルを置いて実行し、
+  失敗することを確認する。node を条件にする単位は、置いた実行ファイルが同梱する seed の一覧で決まる。
+- seed の `docs/harness/overview.md` に `[git.pre_commit] steps` の例が見つからないときは、確認を飛ばさずに失敗にする。節を動かしたときに、
+  例の確認が気付かれずに無くならないためである。
+
 # seed と訳を直す
 
 seed のディレクトリと単位は [docs/distribution.md / seed](./distribution.md#seed)、ユーザが実行する手順は

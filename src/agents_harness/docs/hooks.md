@@ -12,7 +12,8 @@
 `continue: false` を返して作業を止める。あるいは止めたい判定が助言の都合（整形器が無い・
 依存が入っていない）で黙って素通しする。
 
-フックの本体は agents-harness の crates/agents-harness/src/hooks/ にあり、各ファイルの役割は、ファイルの冒頭のコメントにある。
+フックの本体は agents-harness の crates/agents-harness/src/hooks/ にある。Stop の `message-wait` と `message-stop` の本体だけは
+crates/agents-harness/src/message/cli/hook.rs にある。各ファイルの役割は、ファイルの冒頭のコメントにある。
 
 # 止める権限は 1 か所に閉じる
 

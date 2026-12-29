@@ -17,8 +17,8 @@
 file = "src/agents_harness/docs/hooks.md"
 ja = "hook-は止める側と止めない側に分ける"
 en = "hooks-are-divided-into-the-blocking-side-and-the-non-blocking-side"
-ja_hash = "9549a3fc1ec5"
-en_hash = "8c701987c3f1"
+ja_hash = "46a5a72fc340"
+en_hash = "0ec9650d0447"
 
 [[section]]
 file = "src/agents_harness/docs/hooks.md"

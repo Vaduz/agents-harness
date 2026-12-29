@@ -16,7 +16,8 @@ as advice returns `continue: false` and stops the work. Or a decision that shoul
 everything pass silently because of a condition of the advisory side (no formatter is available, or
 the dependencies are not installed).
 
-The bodies of the hooks are in crates/agents-harness/src/hooks/ of agents-harness, and the role of each file is
+The bodies of the hooks are in crates/agents-harness/src/hooks/ of agents-harness. Only the bodies of the Stop hooks
+`message-wait` and `message-stop` are in crates/agents-harness/src/message/cli/hook.rs. The role of each file is
 described in the comment at the start of the file.
 
 # The authority to block is confined to one place
