@@ -52,7 +52,7 @@ pub fn resolve(new: Option<&toml::Value>, old: Option<&toml::Value>) -> Result<(
             _ => {
                 return Err(msg!(
                     "restart.close_mode_value",
-                    "[harness] の worker_on_close は auto・clear・restart・none のどれか（{value}）",
+                    "[harness] の worker_on_close は auto・clear・restart・none のどれかにする（{value}）",
                     value = value
                 ));
             }
@@ -65,7 +65,7 @@ pub fn resolve(new: Option<&toml::Value>, old: Option<&toml::Value>) -> Result<(
             Some(false) => Ok((Mode::None, Source::EarlierKey(false))),
             None => Err(msg!(
                 "restart.close_earlier_value",
-                "[harness] の restart_worker_on_close は true か false（{value}）",
+                "[harness] の restart_worker_on_close は true か false にする（{value}）",
                 value = value
             )),
         };

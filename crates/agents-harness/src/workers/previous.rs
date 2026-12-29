@@ -69,7 +69,7 @@ pub fn choose(
         return found.first().map(|candidate| candidate.id.clone()).ok_or_else(|| {
             msg!(
                 "workers.open_no_candidate",
-                "clone {clone} の会話の記録（~/.claude/projects/ の下の、clone の project のディレクトリの <id>.jsonl）が無い。--new で新しい会話として開くか、--resume <会話の id> で指す",
+                "clone {clone} の会話の記録（~/.claude/projects/ の下の、clone の project のディレクトリの <id>.jsonl）が無い。--new で新しい会話を開くか、--resume <会話の id> で指定する",
                 clone = clone
             )
         });
@@ -77,14 +77,14 @@ pub fn choose(
     if !is_conversation_id(id) {
         return Err(msg!(
             "workers.open_bad_id",
-            "会話の id の形でない: {id}（小文字の UUID を書く。harness workers open --check で候補を見る）",
+            "会話の id の形式ではない: {id}。小文字の UUID を指定する（候補は harness workers open --worker <番号> --resume --check で表示する）",
             id = id.chars().take(60).collect::<String>()
         ));
     }
     if running.iter().any(|live| live == id) {
         return Err(msg!(
             "workers.open_id_running",
-            "会話 {id} は、生きているセッションが動かしている。同じ会話を 2 つで開かない",
+            "会話 {id} は、生きているセッションが使っている。同じ会話を 2 つで開かない",
             id = id
         ));
     }
@@ -181,7 +181,7 @@ mod tests {
         assert!(
             choose(&found, Some("x; rm"), &has, &[], "/w/r")
                 .unwrap_err()
-                .contains("形でない")
+                .contains("形式ではない")
         );
         assert!(
             choose(&found, Some(OTHER), &has, &[], "/w/r")

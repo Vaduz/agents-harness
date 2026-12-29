@@ -28,8 +28,7 @@ pub(super) fn stop_for(old: &[(PathBuf, String)]) {
         "{}",
         msg!(
             "start.old_pin",
-            "固定したバージョンが、名前で打った harness を clone の bootstrap へ引き継ぐ最初の版（{since}）より古い clone があるので、tmux を起動せずに止める。\
-             このまま起動すると、そのペインの PATH は古い版のまま残り、clone の固定が上がった後も、ハーネスが案内するコマンド（harness tasks report など）がその版で動いて落ちる",
+            "固定したバージョンが {since} より古い clone があるので、tmux を起動しない。このバージョンより前は、名前を指定して実行した harness を clone の bootstrap に引き継がない。起動すると、そのペインの PATH は古いバージョンのままになり、clone の固定を上げた後も、ハーネスが案内するコマンド（harness tasks report など）がそのバージョンで実行されて失敗する",
             since = HANDOVER_SINCE
         )
     );
@@ -48,7 +47,7 @@ pub(super) fn stop_for(old: &[(PathBuf, String)]) {
         "{}",
         msg!(
             "start.old_pin_fix",
-            "直し方: その clone のセッションか人が、その clone で git pull --ff-only を打つ（起動係は他の clone の作業ツリーを書かない）。固定が上がった後にもう 1 度打つ"
+            "直し方: その clone のセッションか人が、その clone で git pull --ff-only を実行する（harness start は他の clone のワーキングツリーを変更しない）。固定が上がった後に、harness start を実行し直す"
         )
     );
 }
@@ -61,7 +60,7 @@ pub(super) fn print_plan(setup: &Setup) -> bool {
         super::check::print_paths(
             msg!(
                 "start.plan_old_pin",
-                "固定が、引き継ぎを持つ最初の版（{since}）より古い clone: {count} 件",
+                "固定したバージョンが {since} より古い clone: {count} 件",
                 since = HANDOVER_SINCE,
                 count = clones.len()
             ),
@@ -76,7 +75,7 @@ pub(super) fn checked_note(old: bool) -> String {
     if old {
         msg!(
             "start.checked_old_pin",
-            "固定が古い clone が在るので、--check なしで打つと tmux を起動せずに止まる。"
+            "固定したバージョンが古い clone があるので、--check を外して実行すると tmux を起動せずに終了する。"
         )
     } else {
         String::new()

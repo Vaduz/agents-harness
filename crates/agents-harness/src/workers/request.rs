@@ -40,7 +40,7 @@ pub(super) fn read_request(args: &[String]) -> Result<Request, String> {
     let Some((verb, rest)) = args.split_first() else {
         return Err(msg!(
             "workers.no_verb",
-            "list・add・remove・set・open のどれかを書く（harness workers --help）"
+            "list・add・remove・set・open のどれかを指定する（使い方は harness workers --help）"
         ));
     };
     let mut check = false;
@@ -80,14 +80,14 @@ pub(super) fn read_request(args: &[String]) -> Result<Request, String> {
             ("remove" | "set" | "open", "--worker") if value.is_some() => {
                 number = value.and_then(|text| text.parse().ok()).filter(|number| *number >= 1);
                 if number.is_none() {
-                    return Err(msg!("workers.bad_number", "--worker には 1 以上の番号を書く"));
+                    return Err(msg!("workers.bad_number", "--worker には 1 以上の番号を指定する"));
                 }
                 index += 1;
             }
             _ => {
                 return Err(msg!(
                     "workers.unknown_arg",
-                    "{verb} が知らない引数: {arg}（harness workers --help）",
+                    "{verb} に指定できない引数か、値の無いフラグ: {arg}（使い方は harness workers --help）",
                     verb = verb,
                     arg = arg
                 ));
@@ -98,10 +98,10 @@ pub(super) fn read_request(args: &[String]) -> Result<Request, String> {
     match verb.as_str() {
         "list" if !check => Ok(Request::List),
         "add" if add::AGENTS.contains(&agent.as_str()) => Ok(Request::Add { agent, check }),
-        "add" => Err(msg!("workers.bad_agent", "--agent は claude か codex")),
+        "add" => Err(msg!("workers.bad_agent", "--agent には claude か codex を指定する")),
         "remove" => number
             .map(|number| Request::Remove { number, check })
-            .ok_or_else(|| msg!("workers.need_worker", "remove には --worker <番号> を書く")),
+            .ok_or_else(|| msg!("workers.need_worker", "remove には --worker <番号> を指定する")),
         "open" => open_request(number, agent, (resume, resume_id, new), check),
         "set" => number
             .map(|number| Request::Set {
@@ -110,10 +110,10 @@ pub(super) fn read_request(args: &[String]) -> Result<Request, String> {
                 effort,
                 check,
             })
-            .ok_or_else(|| msg!("workers.need_worker_set", "set には --worker <番号> を書く")),
+            .ok_or_else(|| msg!("workers.need_worker_set", "set には --worker <番号> を指定する")),
         _ => Err(msg!(
             "workers.unknown_verb",
-            "list・add・remove・set・open のどれかを書く（{verb} は知らない）",
+            "{verb} の指定が正しくない。サブコマンドは list（引数なし）・add・remove・set・open（使い方は harness workers --help）",
             verb = verb
         )),
     }
@@ -129,13 +129,13 @@ fn open_request(
     if resume == new {
         return Err(msg!(
             "workers.open_need_mode",
-            "open には --resume（前の会話を続ける）か --new（新しい会話）のどちらか 1 つを書く"
+            "open には --resume（前の会話を続ける）か --new（新しい会話）のどちらか 1 つを指定する"
         ));
     }
     if !add::AGENTS.contains(&agent.as_str()) {
-        return Err(msg!("workers.bad_agent", "--agent は claude か codex"));
+        return Err(msg!("workers.bad_agent", "--agent には claude か codex を指定する"));
     }
-    let number = number.ok_or_else(|| msg!("workers.need_worker_open", "open には --worker <番号> を書く"))?;
+    let number = number.ok_or_else(|| msg!("workers.need_worker_open", "open には --worker <番号> を指定する"))?;
     let mode = if new {
         open::Mode::New
     } else {

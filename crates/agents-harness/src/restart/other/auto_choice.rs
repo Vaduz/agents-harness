@@ -55,7 +55,7 @@ fn version_text(version: Option<&str>) -> String {
 pub fn versions_line(agent: &str, choice: &Choice) -> String {
     msg!(
         "restart.auto_versions",
-        "{agent} のバージョン: 動いているもの {running}・導入済み {installed}",
+        "{agent} のバージョン: 動いているもの {running}・インストール済み {installed}",
         agent = agent,
         running = version_text(choice.running.as_deref()),
         installed = version_text(choice.installed.as_deref())
@@ -67,15 +67,15 @@ pub fn decision_line(choice: &Choice) -> String {
     match (choice.restart, choice.standing) {
         (true, _) => msg!(
             "restart.auto_behind",
-            "動いているものが導入済みより遅れているので、ペインを再起動する（watch の、遅れたセッションの自動の再起動と同じ判定）"
+            "動いているバージョンがインストール済みより古いので、ペインを再起動する（watch の、遅れたセッションの自動の再起動と同じ判定）"
         ),
         (false, Standing::Current) => msg!(
             "restart.auto_current",
-            "動いているものは導入済みと同じなので、ペインは再起動せず、/clear を送る"
+            "動いているバージョンはインストール済みと同じなので、ペインは再起動せず、/clear を送る"
         ),
         (false, _) => msg!(
             "restart.auto_unjudged",
-            "遅れているかを決められない（片方が読めないか、導入済みより新しいか、順位をつけられない）ので、遅れていないものとして /clear を送る"
+            "古いかを判定できない（片方を読めないか、インストール済みより新しいか、順序を決められない）ので、古くないとみなして /clear を送る"
         ),
     }
 }
@@ -123,11 +123,11 @@ mod tests {
         assert!(
             versions_line("claude", &behind).contains("2.1.9") && versions_line("claude", &behind).contains("2.1.10")
         );
-        assert!(decision_line(&behind).contains("遅れているので"));
+        assert!(decision_line(&behind).contains("古いので"));
         let current = choose(Some("2.1.10"), Some("2.1.10"));
         assert!(decision_line(&current).contains("同じなので") && decision_line(&current).contains("/clear"));
         let unread = choose(None, Some("2.1.10"));
         assert!(versions_line("claude", &unread).contains("読めない"));
-        assert!(decision_line(&unread).contains("決められない") && decision_line(&unread).contains("/clear"));
+        assert!(decision_line(&unread).contains("判定できない") && decision_line(&unread).contains("/clear"));
     }
 }

@@ -303,44 +303,44 @@ source = "77248018e9e1"
 text = "Nothing was done because of --check."
 
 [restart.clear_check_hold]
-source = "5367e8b3d09c"
-text = "--check, so nothing was done. If run now, /clear would not be sent: {reason}"
+source = "d660dd575d8f"
+text = "Nothing was done because of --check. If run now, /clear is not sent, for this reason: {reason}"
 
 [restart.clear_check_send]
-source = "486541cb84a9"
-text = "--check, so nothing was done. If run now, /clear would be typed into pane {pane} and the change of the conversation id awaited."
+source = "93718633f7f1"
+text = "Nothing was done because of --check. If run now, /clear is typed into pane {pane} and it waits for the conversation id to change."
 
 [restart.clear_codex]
-source = "ec17d24dc0ae"
-text = "The target is a Codex pane. Codex's /new is not sent, because it takes two steps (the choice of a worktree), the conversation id does not change until the new chat has run one turn, and the first Enter is sometimes lost; the pane is restarted the same as with --new"
+source = "6164278e5757"
+text = "The target is a Codex pane. Codex's /new is not sent; the pane is restarted the same as with --new. /new takes two steps (the choice of a worktree), the conversation id does not change until the new chat has run one turn, and the first Enter is sometimes lost"
 
 [restart.clear_hold_draft]
-source = "96a3b8a2e2bb"
-text = "There is text in the input box (/clear would be sent to the model together with it, and nothing would be cleared). Run this again when it is empty"
+source = "c687bbf5801d"
+text = "The input box holds text (/clear would be sent to the model together with it, and nothing would be cleared). Run this again when the box is empty"
 
 [restart.clear_hold_draft_unreadable]
-source = "b275a4189c5f"
-text = "The input box cannot be read from the screen (what cannot be read is not taken for empty)"
+source = "b13e356d5d80"
+text = "The input box cannot be read from the screen, so it is not taken as empty. Look at the screen of the pane"
 
 [restart.clear_hold_pending]
-source = "04f13ba298f4"
-text = "{count} messages are pending for this session (when the conversation changes, the ones addressed to the earlier conversation can no longer be read). Run this again after they arrive"
+source = "83f3d0d6aeba"
+text = "{count} messages are pending for this session (after the conversation changes, messages to the earlier conversation can no longer be read). Run this again after they arrive"
 
 [restart.clear_hold_task]
-source = "327d4d64e596"
-text = "The task has not ended ({phase}). End it with `tasks accept` or `tasks withdraw`, then run this again"
+source = "f594af4625a8"
+text = "The task has not ended ({phase}). If there is a task, end it with `harness tasks accept` or `harness tasks withdraw`, then run this again. If there is no task record, use `harness restart --worker <number> --new`"
 
 [restart.clear_no_session]
-source = "ed6b9b1c66e1"
+source = "c07450900c51"
 text = "The {agent} in the target pane {pane} is not among the live interactive sessions (check with `harness sessions`)"
 
 [restart.clear_no_store]
-source = "c0929055f051"
-text = "The place of the messages cannot be decided (pending messages cannot be counted, so /clear is not sent)"
+source = "e001f14bc31b"
+text = "Cannot decide where the messages are kept (the pending messages cannot be counted, so /clear is not sent)"
 
 [restart.clear_no_task]
-source = "188d28d6bec1"
-text = "there is no task"
+source = "996d21f858af"
+text = "there is no task record"
 
 [restart.clear_not_sent]
 source = "3c9023d44e16"
@@ -355,47 +355,47 @@ source = "ccdcf8ee8621"
 text = "Conversation: {session} (state {status})"
 
 [restart.clear_unconfirmed]
-source = "48c48e7da920"
-text = "/clear was typed, but neither the session taking it nor a change of the conversation id was seen within {seconds} seconds (the id is still {old}). Check with `harness sessions`"
+source = "33fa1e2f9f59"
+text = "/clear was typed, but after {seconds} seconds neither the session taking it nor a change of the conversation id is seen (the id is still {old}). Check with `harness sessions`"
 
 [restart.clear_unchanged]
-source = "a39c322601c3"
+source = "34b2bba3adfd"
 text = "/clear was typed and the session took it, but the conversation id is still {old} after {seconds} seconds. Check with `harness sessions`"
 
 [restart.cleared]
-source = "cac6b0e0d240"
+source = "011a0c005bd6"
 text = "/clear was sent. The conversation id changed from {old} to {new} (the same process goes on)."
 
 [restart.close_earlier_value]
-source = "d053ac594116"
-text = "restart_worker_on_close in [harness] is true or false ({value})"
+source = "c09d21f480b5"
+text = "restart_worker_on_close in [harness] must be true or false ({value})"
 
 [restart.close_mode_value]
-source = "a9eb939080e2"
-text = "worker_on_close in [harness] is auto, clear, restart or none ({value})"
+source = "e8a782c85c14"
+text = "worker_on_close in [harness] must be auto, clear, restart or none ({value})"
 
 [restart.closed_from_config]
-source = "51a8962851b9"
-text = "--closed always builds from [launch] in the committed settings, so --from-config cannot be added. {usage}"
+source = "b95f81439f5e"
+text = "--from-config cannot be given with --closed, which always builds the arguments from [launch] in the committed settings. {usage}"
 
 [restart.closed_needs_target]
-source = "8b4e96afb84f"
-text = "--closed points at a Worker pane with --worker <number> or --pane <pane id>. {usage}"
+source = "2d1568d84e4d"
+text = "give --closed a Worker pane with --worker <number> or --pane <pane id>. {usage}"
 
 [restart.closed_none]
-source = "de65fbe0952e"
+source = "210bdb8c5547"
 text = "It is none, so nothing is done to the target pane."
 
 [restart.closed_self]
-source = "c5ef21adc18c"
-text = "--closed has no effect on your own pane ({pane}). Point at the pane of the Worker that handled the Issue with --worker or --pane"
+source = "f046bdf45107"
+text = "--closed cannot be used on your own pane ({pane}). Give the pane of the Worker that had the Issue with --worker or --pane"
 
 [restart.closed_setting_default]
 source = "4b48d202ce47"
 text = "Setting: {key} is not written in [{section}] of {path} (the default, {mode})"
 
 [restart.closed_setting_earlier]
-source = "6081bf4d527f"
+source = "33bd1543fde3"
 text = "Setting: [{section}] {earlier} = {value} in {path} (the earlier key. {key} is not written, so it is read as {mode})"
 
 [restart.closed_setting_written]
@@ -407,40 +407,40 @@ source = "099ec9b4cd1e"
 text = "Target pane: {target}"
 
 [restart.closed_uncommitted]
-source = "f89c2c647045"
-text = "--closed would read {key} in [{section}], but {changed}. Commit it, then run this again"
+source = "2227e14ae1f5"
+text = "--closed uses {key} in [{section}], but {changed}. Commit it and run this again"
 
 [restart.closed_unreadable]
-source = "92617f66badd"
-text = "--closed would read {key} in [{section}], but the settings cannot be read ({why})"
+source = "5d3308346bf5"
+text = "--closed uses {key} in [{section}], but the settings cannot be read ({why})"
 
 [restart.codex_daemon]
-source = "e9817bd8050c"
-text = "the codex that was found (pid {pid}) is the shared daemon (app-server) and cannot be read over to the terminal codex of this pane ({pane}) (there is not exactly one terminal below the pane's shell that connects to this daemon). Run this from the Bash of the terminal codex"
+source = "e49082eb1980"
+text = "The codex that was found (pid {pid}) is the shared daemon (app-server), and the terminal codex of this pane ({pane}) cannot be determined (there is not exactly one terminal below the pane's shell that connects to this daemon). Run this from the Bash of the terminal codex"
 
 [restart.agent_outside]
-source = "bba6422229cb"
-text = "the {agent} that was found (pid {pid}) is not inside this pane ({pane}, on the socket in TMUX). Run this from the Bash of the {agent} in the pane"
+source = "de3be7d9274d"
+text = "The {agent} that was found (pid {pid}) is not inside this pane ({pane}, on the server of the socket in TMUX). Run this from the Bash of the {agent} in the pane"
 
 [restart.codex_first_prompt]
 source = "27836dfc5253"
 text = "This is a startup check. Do not use any tool and do nothing; wait for the next instruction. Reply with the one word \"standby\"."
 
 [restart.flags_requested_need_commit]
-source = "0b12693e0aac"
-text = "--from-config would build the flags from {key} in [launch], but {changed}. Commit it, then run this again (this stops the form of restarting at once with a flag just written in the settings)"
+source = "e7ee46b3fae0"
+text = "--from-config builds the flags from {key} in [launch], but {changed}. Commit it and run this again (so that a flag just written cannot be used to restart at once)"
 
 [restart.flags_requested_unreadable]
-source = "76fd8261d5e2"
-text = "--from-config would build the flags from {key} in [launch], but the settings cannot be read ({why})"
+source = "2674ac349441"
+text = "--from-config builds the flags from {key} in [launch], but the settings cannot be read ({why})"
 
 [restart.from_config_once]
-source = "9753c64006d4"
-text = "--from-config can be given only once"
+source = "2ad81c9ca9bb"
+text = "give --from-config only once"
 
 [restart.from_config_worker_self]
-source = "eaec07b8e0ee"
-text = "A Worker may not restart its own pane with --from-config (it would restart itself without a confirmation, with flags written in the settings of its own clone). The Organizer restarts it with --worker <number> --resume --from-config"
+source = "b68088da8b4a"
+text = "A Worker cannot use --from-config on its own pane (it could restart itself, without a confirmation, with flags written in the settings of its own clone). The Organizer runs `harness restart --worker <number> --resume --from-config`"
 
 [restart.list_separator]
 source = "c4a40ea8fe35"
@@ -475,12 +475,12 @@ source = "76eb83044383"
 text = "ask the Organizer if needed"
 
 [restart.codex_many_threads]
-source = "8b4d9b567a71"
-text = "the conversation of {agent} (pid {pid}) cannot be decided among {count} candidates whose cwd matches (another terminal runs in the same cwd, or the conversation of a terminal that has ended is left)"
+source = "c01961ad5aa4"
+text = "the conversation of {agent} (pid {pid}) cannot be chosen from {count} candidates whose cwd matches (another terminal runs in the same cwd, or the conversation of a terminal that has ended remains). Restart with --new"
 
 [restart.codex_no_rollout]
-source = "acf4518703d4"
-text = "{agent} (pid {pid}) and the app-server it is connected to hold no rollout of a conversation with a person (the conversation has not started, or /proc or ss cannot be read)"
+source = "b199789ec365"
+text = "{agent} (pid {pid}) and the app-server it connects to hold no rollout of a conversation with a person (the conversation has not started, or /proc or ss cannot be read)"
 
 [restart.codex_other_cwd]
 source = "130fe7600f5e"
@@ -495,67 +495,67 @@ source = "5aef98e80d41"
 text = "cannot read the state of {path} with git ({why})"
 
 [restart.flags_advisor_off]
-source = "29fee2855667"
-text = ". The model of this Organizer is Fable, so the flag --settings that turns off the advisor tool is added"
+source = "061ad1eaaf28"
+text = ". This Organizer's model is Fable, so the flag --settings that turns off the advisor tool is added"
 
 [restart.flags_from_config]
-source = "b8eae0a649c8"
-text = "No flags to reuse, so they are built from {key} in [launch] of {path}"
+source = "c2115116da8c"
+text = "there are no flags to reuse, so they are built from {key} in [launch] of {path}"
 
 [restart.flags_need_commit]
-source = "19a78bd91ce7"
-text = "No flags to reuse, so they would be built from {key} in [launch], but {changed}. Commit it, then run this again (to prevent restarting yourself immediately with flags just written in the settings)"
+source = "933548d41827"
+text = "There are no flags to reuse, so they are built from {key} in [launch], but {changed}. Commit it and run this again (so that a flag just written cannot be used to restart yourself at once)"
 
 [restart.flags_other_from_config]
-source = "e79419b5470a"
-text = "built from {key} in [launch] of {path} (the argv of the running agent has no flags to drop)"
+source = "07e0062342c4"
+text = "built from {key} in [launch] of {path} (the argv of the running agent has no flag that is left out)"
 
 [restart.flags_other_need_commit]
-source = "243f8145ec4c"
-text = "when starting another pane again with --new or --closed, the flags would be built from {key} in [launch], but {changed}. Commit it, then run this again"
+source = "76432dc006fd"
+text = "Restarting another pane with --new or --closed builds the flags from {key} in [launch], but {changed}. Commit it and run this again"
 
 [restart.flags_other_replace]
-source = "c9e67d8c2f00"
+source = "0502334896a9"
 text = "built from {key} in [launch] of {path} (the flags {dropped} in the argv of the running agent are not used)"
 
 [restart.flags_other_unreadable]
-source = "5338ea92bf4f"
-text = "when starting another pane again with --new or --closed, the flags would be built from {key} in [launch], but the settings cannot be read ({why})"
+source = "4ce7928d5407"
+text = "Restarting another pane with --new or --closed builds the flags from {key} in [launch], but the settings cannot be read ({why})"
 
 [restart.flags_reused]
 source = "55e39325bed8"
 text = "reused from the argv of the running agent"
 
 [restart.flags_unsplittable]
-source = "ab3706bec2a7"
-text = "cannot split {key} in [launch] ({err})"
+source = "abd14841737f"
+text = "cannot split {key} in [launch] into arguments ({err}). Check that the quotes are paired"
 
 [restart.no_agent]
-source = "cb57aeaf1557"
-text = "found neither {agents} among the parent processes. Run this from the Bash inside the session"
+source = "42785283b7c8"
+text = "There is no {agents} among the parent processes. Run this from the Bash inside the session"
 
 [restart.no_conversation]
 source = "4e9c4089edd3"
 text = "the conversation to continue cannot be determined ({problem}). Restart with --new"
 
 [restart.no_proc]
-source = "74aa5000c762"
-text = "on an OS without /proc, the flags of the running agent cannot be read, so this stops"
+source = "faffc21ee565"
+text = "Nothing is restarted: on an OS without /proc, the flags of the running agent cannot be read"
 
 [restart.no_role_file]
 source = "088d3f8493fd"
 text = "no role prompt: {path}"
 
 [restart.not_pinned]
-source = "60434dcee477"
-text = "This harness (executable {running}, {built}) differs from the version pinned for this clone ({fixed}, location {place}). The location of the role prompts and other files changes with the version, so running it as it is would look for the old location and stop. Type it again with the pinned version: {entry} {subcommand} {args}"
+source = "4554ee1a6b74"
+text = "This harness (executable {running}, {built}) differs from the version pinned for this clone ({fixed}, directory {place}). The directory of the role prompts and other files changes with the version, so running it as it is would look in the old directory and fail. Run it again with the pinned version: {entry} {subcommand} {args}"
 
 [restart.unknown]
 source = "bd5a8814a363"
 text = "unknown"
 
 [restart.no_session]
-source = "079a40e55c8a"
+source = "44e8b49e9723"
 text = "{variable} is not set, so the conversation to continue cannot be determined. Restart with --new, or have the user start it by hand"
 
 [restart.no_tmux]
@@ -571,8 +571,8 @@ source = "ce165354c2f7"
 text = " nor "
 
 [restart.not_in_pane]
-source = "5c4976d3c07c"
-text = "not inside a tmux pane (TMUX_PANE is not set). Run this from a pane started by the launcher (start)"
+source = "3bf136197b60"
+text = "This is not inside a tmux pane (TMUX_PANE is not set). Run it from a pane started by harness start"
 
 [restart.only_by_role]
 source = "bac3d05fe568"
@@ -583,16 +583,16 @@ source = "a6ad34916395"
 text = " or "
 
 [restart.own_pane_unknown]
-source = "7b20b26a8b96"
-text = "cannot look up this pane ({pane}) in tmux"
+source = "d07f4759c2d1"
+text = "cannot get the information of this pane ({pane}) from tmux"
 
 [restart.pane_or_worker]
-source = "ec4bab189897"
-text = "use only one of --pane and --worker"
+source = "51d26ebd7cc9"
+text = "give only one of --pane and --worker"
 
 [restart.pane_value]
-source = "64cdd42802f6"
-text = "the value of --pane is a pane id (%<number>): {value}"
+source = "816465608b89"
+text = "the value of --pane must be a pane id (%<number>): {value}"
 
 [restart.plan_flags]
 source = "e7c699c4312b"
@@ -603,15 +603,15 @@ source = "6a26fd2d2272"
 text = "Launch line: {line}"
 
 [restart.plan_pane]
-source = "a2a9fb6349df"
-text = "Pane: {pane} ({agent} pid {pid}, location {root}, role {role})"
+source = "a5648567cddb"
+text = "Pane: {pane} ({agent} pid {pid}, directory {root}, role {role})"
 
 [restart.plan_target]
-source = "c99fcc2de8d3"
-text = "Target pane: {target} ({target_ref}, {agent} pid {pid}, location {root}, role {role})"
+source = "919c236e16f9"
+text = "Target pane: {target} ({target_ref}, {agent} pid {pid}, directory {root}, role {role})"
 
 [restart.restarted_other]
-source = "d16c0ced9991"
+source = "2f14e2ec0f79"
 text = "Ended {agent} in the target pane {target} and restarted it with the line above. The restarted side can check with harness restart --status."
 
 [restart.role_conflict]
@@ -619,39 +619,39 @@ source = "73ffa2145edf"
 text = "--role {given} conflicts with the AGENT_ROLE of the agent ({env_role})"
 
 [restart.role_hint_other]
-source = "10c6e54700df"
-text = "if the pane was started by hand, pass the role with --role worker"
+source = "546db9d8480f"
+text = "if the pane was started by hand, give the role with --role worker"
 
 [restart.role_hint_self]
-source = "92d2b1563319"
-text = "if the pane was started by hand, pass the role with --role, or run this from a pane started by the launcher (start)"
+source = "337d71a646da"
+text = "if the pane was started by hand, give the role with --role, or run this from a pane started by harness start"
 
 [restart.role_once]
-source = "9db75e09e452"
-text = "--role can be given only once"
+source = "76ec0fff6456"
+text = "give --role only once"
 
 [restart.role_unknown]
 source = "0cbe0b88a06d"
 text = "AGENT_ROLE is not {roles} ({shown}). {hint}"
 
 [restart.start_command]
-source = "8e22906c3ee0"
-text = "the start command of pane {pane} ({start}) contains a line that launches an agent. A restart would make tmux run this command again without the environment variable of the role (AGENT_ROLE), and the start line it types would be left in the input box of that new agent, so it is not restarted. Start the pane again as an interactive shell (tmux respawn-pane -k -t {pane} <shell>), type the start line to launch the agent, and then restart"
+source = "533750c46142"
+text = "The pane {pane} is not restarted, because its start command ({start}) has a line that launches an agent. A restart would make tmux run this command again without the environment variable of the role (AGENT_ROLE), and the launch line it types would stay in the input box of that new agent. Start the pane again as an interactive shell (tmux respawn-pane -k -t {pane} <shell>), type the launch line there to start the agent, and then restart"
 
 [restart.start_command_line]
-source = "1e10de07b702"
-text = "{reason}. The start line to type: {line}"
+source = "877cbed5a16b"
+text = "{reason}. The launch line to type: {line}"
 
 [restart.role_value]
-source = "313b5a61f6a6"
-text = "the value of --role is {roles}: {role}"
+source = "b3dccda216b1"
+text = "the value of --role must be {roles}: {role}"
 
 [restart.sandbox_hint]
-source = "e7c424a4ffed"
-text = "If this was run inside the Codex sandbox, the sandbox separates the process namespace and does not reach the tmux socket either (measured with codex-cli 0.157.1). Run it outside the sandbox (ask for approval and run it outside)"
+source = "844f6f01a1b4"
+text = "If this was run inside the Codex sandbox: the sandbox separates the process namespace and cannot connect to the tmux socket (measured with codex-cli 0.157.1). Ask for approval and run it outside the sandbox"
 
 [restart.scheduled]
-source = "48a70b2e8892"
+source = "9fc04cf2faba"
 text = "In {seconds} seconds, {agent} in this pane is ended and restarted with the line above. Work running in the background also stops. Responses after this point may not remain in the conversation record. After the restart, check with harness restart --status."
 
 [restart.session_no_id]
@@ -659,11 +659,11 @@ source = "edcdcfe0332f"
 text = "{path} has no sessionId"
 
 [restart.session_other_pane]
-source = "320db7850b7c"
+source = "bc3e09d6caf3"
 text = "the tmux field of {path} ({found}) differs from the target pane ({pane_ref})"
 
 [restart.session_not_live]
-source = "4089d71cdbc3"
+source = "3cdcbb55c456"
 text = "the session of {path} is not running (one of: the pid cannot be signalled; procStart differs from the start time of the process (a record of a reused pid); the ps command is not claude)"
 
 [restart.session_unreadable]
@@ -679,7 +679,7 @@ source = "fc70815eb41f"
 text = "this pane has no harness restart record ({option}), or it cannot be read"
 
 [restart.status_no_start]
-source = "c4dfc97cc084"
+source = "6d6925b007f6"
 text = "cannot read the start time of the agent in this pane"
 
 [restart.status_none]
@@ -687,7 +687,7 @@ source = "cf1211da3395"
 text = "none"
 
 [restart.status_not_in_pane]
-source = "5306526ea041"
+source = "2db27c4b264c"
 text = "not inside a tmux pane (TMUX_PANE is not set). The record is attached to the pane, so run this from inside the pane"
 
 [restart.status_other_role]
@@ -699,44 +699,44 @@ source = "3ae69b6f9823"
 text = "the record is restart --resume at {when}, but the conversation id differs (record {recorded}, now {current})"
 
 [restart.status_outside_window]
-source = "78fe1695f7ae"
-text = "the record is restart --{mode} at {when}, but the agent in this pane did not start within those {seconds} seconds (it was restarted by other means, or the record is old)"
+source = "3e3f916449a5"
+text = "the record is restart --{mode} at {when}, but the agent in this pane did not start within {seconds} seconds of it (it was restarted by other means, or the record is old)"
 
 [restart.status_restarted]
-source = "0a932e1ecf62"
-text = "This session was restarted with harness restart --{mode}{by} (run at {when}, previous session id {previous}, previous agent pid {pid}, location {root}, role {role})"
+source = "4f3d10e75eae"
+text = "This session was restarted with harness restart --{mode}{by} (run at {when}, previous session id {previous}, previous agent pid {pid}, directory {root}, role {role})"
 
 [restart.status_unknown]
 source = "bd5a8814a363"
 text = "unknown"
 
 [restart.target_agents]
-source = "6ceb8ab6073b"
-text = "the number of {agents} processes in the target pane {target} is {found} (not 1)"
+source = "8672fbed01b0"
+text = "the target pane {target} has {found} {agents} processes, and exactly one is needed"
 
 [restart.target_missing]
 source = "eec4244d1706"
 text = "the target pane {target} does not exist"
 
 [restart.target_no_role_file]
-source = "ebcb50f6bdb5"
-text = "no role prompt in the target location: {path}"
+source = "554f3708976d"
+text = "no role prompt in the target directory: {path}"
 
 [restart.target_not_clone]
-source = "08808f321277"
-text = "the target location {target_root} is not a clone of this repository ({root}) (the first commit differs)"
+source = "200bda8c107c"
+text = "the target directory {target_root} is not a clone of this repository ({root}) (the first commit differs)"
 
 [restart.target_not_git]
-source = "23547b74f9fc"
-text = "the location of the target {agent} (pid {pid}) is not a git clone"
+source = "ecfb0f7d50a9"
+text = "the directory of the target {agent} (pid {pid}) is not a git clone"
 
 [restart.target_not_worker]
-source = "b7b430fa76cb"
+source = "dbefd4a2b320"
 text = "the role of the target pane {target} is not {target_role} ({role}). Only Worker panes can be restarted"
 
 [restart.target_other_session]
-source = "3bb21a24187f"
-text = "the target pane {target} is in a different tmux session from the caller ({caller})"
+source = "35acb378a959"
+text = "the target pane {target} is in a different tmux session from the pane that runs the command ({caller})"
 
 [restart.target_role_unknown]
 source = "994aab323328"
@@ -747,8 +747,8 @@ source = "d42d6a135988"
 text = "TMUX_PANE ({found}) of the target {agent} (pid {pid}) differs from {target}"
 
 [restart.usage]
-source = "73e59500196f"
-text = "Usage: restart --resume or restart --new (exactly one; add --check to do nothing), or restart --status (checks whether the session was restarted by harness restart). An Organizer adds --pane <pane id> or --worker <number> to restart a Worker pane. After closing an Issue, use --worker <number> --closed (does nothing when the setting is off). For a pane started by hand (without AGENT_ROLE), pass the role with --role <organizer|worker>. When the flags of the running agent are wrong, add --from-config to --resume or --new to drop the flags in the argv and build them from [launch] in the committed settings. --help for the description"
+source = "6182db61a82e"
+text = "Usage: restart --resume or restart --new (exactly one; --check only shows the plan), or restart --status (shows whether this pane was restarted by harness restart). An Organizer restarts a Worker pane with --pane <pane id> or --worker <number>, and uses --worker <number> --closed after closing an Issue. For a pane started by hand (without AGENT_ROLE), give the role with --role <organizer|worker>. For a pane whose flags are wrong, add --from-config to --resume or --new. See --help"
 
 [restart.waiting_lock]
 source = "6a345af74ffc"
@@ -763,24 +763,24 @@ source = "3edb5a673a98"
 text = "{problem}. {usage}"
 
 [restart.worker_elsewhere]
-source = "8a9b7dc33636"
-text = "the {agent} (pid {pid}) in pane {pane} of Worker {value} works outside the clone {clone} ({place}). To restart it on purpose, point at the pane with --pane"
+source = "f38a55f1ceef"
+text = "the {agent} (pid {pid}) in pane {pane} of Worker {value} works outside the clone {clone} ({place}). To restart that pane anyway, give it with --pane"
 
 [restart.worker_panes]
-source = "8bf2ba4a3ef6"
-text = "the number of panes with an agent running in Worker {value} ({clone}) is {found} (not 1)"
+source = "1f852b4b176a"
+text = "Worker {value} ({clone}) has {found} panes with an agent running, and exactly one is needed. Check with harness workers list"
 
 [restart.worker_panes_several]
-source = "df9f35f2ff15"
-text = "Worker {value} ({clone}) has {found} panes (not 1): {panes}. Point at the pane with --pane"
+source = "2ad99fd17f92"
+text = "Worker {value} ({clone}) has {found} panes: {panes}. Choose one with --pane"
 
 [restart.worker_value]
-source = "d877718efa53"
-text = "the value of --worker is a clone number (digits): {value}"
+source = "9b22949a1e6b"
+text = "the value of --worker must be a clone number (digits): {value}"
 
 [restart.worker_with_role]
-source = "82fe4f87b1a3"
-text = "--worker sets the role to {target_role} (cannot be combined with --role {given})"
+source = "e55048afd179"
+text = "--role {given} cannot be given with --worker, which sets the role to {target_role}"
 
 [session_start.dirty]
 source = "32e1a9a9184a"
@@ -874,19 +874,19 @@ source = "77248018e9e1"
 text = "Nothing was done because of --check."
 
 [start.checked_without_role]
-source = "6127e2b63122"
-text = " Because there is a clone without the role prompt, running without --check stops without starting tmux."
+source = "c993177ae56d"
+text = " A clone lacks the role prompt, so without --check this exits without starting tmux."
 
 [start.checked_without_wiring]
-source = "0077e0521a8e"
-text = " Because there is a clone without the wiring, running without --check stops without starting tmux."
+source = "5c0023d91702"
+text = " A clone lacks the settings files, so without --check this exits without starting tmux."
 
 [start.from_session]
-source = "0a0c191891a1"
+source = "d5876ab4fb5f"
 text = " (from session)"
 
 [start.from_window]
-source = "f7232d5d3316"
+source = "32c24f1e1d49"
 text = " (from window)"
 
 [start.git_spawn]
@@ -894,92 +894,92 @@ source = "7e3f44e3bcfe"
 text = "cannot start git: {err}"
 
 [start.init_partial]
-source = "1ecdb44a7945"
-text = "`harness init` ended with exit code {code}, but what the launch needs (the layout, the role prompts and the wiring) is in place, so this goes on and starts. Fix the failure init printed after the start"
+source = "5bdd93a817d6"
+text = "`harness init` ended with exit code {code}, but what the start needs (the layout, the role prompts and the settings files) is in place, so the start continues. Fix the failure that init printed after the start"
 
 [start.plan_copy]
-source = "ccd3f6945b28"
-text = "untracked files to copy to the Worker clones (worker_copy_files in [launch])"
+source = "a61f9a54fd92"
+text = "Untracked files to copy to the Worker clones (worker_copy_files in [launch])"
 
 [start.plan_layout]
 source = "d1a6fd253f65"
 text = "Layout to read: {path}"
 
 [start.no_config]
-source = "8e179e2f9f10"
-text = "{path} does not exist (the harness's layout; `harness sync` delivers it)"
+source = "42447e9f1765"
+text = "{path} (the harness's layout) does not exist. `harness sync` delivers it"
 
 [start.ask_init]
-source = "abaecea02d3b"
-text = "This repository does not have the harness ({layout} does not exist). Run `harness init` and then go on to launch? [y/N] "
+source = "c4578a284bb2"
+text = "This repository does not have the harness ({layout} does not exist). Run `harness init` and then start? [y/N] "
 
 [start.init_failed]
-source = "86ffb1031881"
-text = "`harness init` ended with exit code {code}, so nothing is launched. Fix it and type `harness start` again"
+source = "7b88641e9b05"
+text = "Nothing is started, because `harness init` ended with exit code {code}. Fix the failure that init printed, then run `harness start` again"
 
 [start.after_init]
-source = "5a82bf76f4f6"
-text = "init is done. Going on to launch"
+source = "8390b8762763"
+text = "init is done. Continuing with the start"
 
 [start.not_initialized]
-source = "4b741d605afb"
-text = "This repository does not have the harness ({layout} and {pin} do not exist), so nothing is launched. Introduce it with `harness init` (`harness init --dry` shows what it writes first; the language is `--language ja|en`, and the default is en). A `harness start` typed on a terminal asks whether to run init"
+source = "dc8d57a9c58e"
+text = "Nothing is started, because this repository does not have the harness ({layout} and {pin} do not exist). Install it with `harness init` (`harness init --dry` shows what it writes first; the language is `--language ja|en`, and the default is en). A `harness start` run on a terminal asks whether to run init"
 
 [start.again_failed]
-source = "aa865df04df4"
+source = "c0e5622c0ec9"
 text = "cannot run `harness start` again: {err}"
 
 [start.plan_without_wiring]
-source = "2677f5ed2ce9"
-text = "Clones without the wiring: {count} (clones that do not exist yet depend on the content of origin, so they are not checked here)"
+source = "2e566914891a"
+text = "Clones without the settings files: {count} (a clone that does not exist yet depends on the content of origin, so it is not checked here)"
 
 [start.uncommitted]
 source = "425763e23d0a"
 text = "{count} harness files are not committed ({examples}{more}). Until you commit and push, origin and the clones that already exist do not have them"
 
 [start.uncommitted_given]
-source = "fc53bdce0d1c"
-text = ". They were copied into the Worker clones made this time ({names}), outside git's tracking because they are written in .git/info/exclude. After you commit and push, `git pull --ff-only` in that clone moves them into tracking"
+source = "d0b53a94c128"
+text = ". They were copied into the Worker clones made by this run ({names}); git does not track them there, because they are written in .git/info/exclude. After you commit and push, `git pull --ff-only` in that clone makes them tracked"
 
 [start.give_failed]
-source = "b65a04cf6b55"
+source = "05feff30184d"
 text = "cannot copy the harness files into the Worker clone {path}: {err}"
 
 [start.plan_give]
-source = "df98895b3f40"
-text = "Into the clones to prepare, the {count} harness files that are not in HEAD are copied (and written to .git/info/exclude)"
+source = "1e9e229f1ecd"
+text = "The {count} harness files that are not in HEAD are copied into the clones to prepare (and written to .git/info/exclude)"
 
 [start.no_tmux]
-source = "22999635b1a4"
-text = "tmux is not available (not on PATH). Install it with the package manager of your OS (apt install tmux, brew install tmux, and so on)"
+source = "56935ff39e31"
+text = "tmux is not on PATH. Install it with the package manager of your OS (apt install tmux, brew install tmux, and so on)"
 
 [start.no_tmuxp]
-source = "da3225ad0800"
-text = "tmuxp is not available (the tool that reads the tmux layout). Install: mise use -g uv pipx:tmuxp (other ways: https://tmuxp.git-pull.com/installation/ )"
+source = "21e27ea5c89b"
+text = "tmuxp (the tool that loads the tmux layout) is not available. Install it: mise use -g uv pipx:tmuxp (other ways: https://tmuxp.git-pull.com/installation/ )"
 
 [start.plan]
 source = "e687dd8104e4"
 text = "What will be done"
 
 [start.plan_env]
-source = "388defe7b450"
+source = "93ba28ef3324"
 text = "Values passed to the layout"
 
 [start.plan_existing]
-source = "e73fc3ddca23"
-text = "Existing clones: {count} (not touched)"
+source = "655ea0e66d43"
+text = "Existing clones: {count} (not changed)"
 
 [start.plan_panes]
-source = "0f5c15ff2495"
-text = "Panes to open (for a pane without its own location, where it is inherited from is noted)"
+source = "e278e7ce8111"
+text = "Panes to open (for a pane without its own directory, where the directory comes from is noted)"
 
 [start.plan_to_clone]
 source = "3fc6cd9d27fb"
 text = "Clones to prepare: {count}"
 
 [start.plan_without_role]
-source = "52755fb2380a"
-text = "Clones without the role prompt: {count} (clones that do not exist yet depend on the content of origin, so they are not checked here)"
+source = "9da643dac81a"
+text = "Clones without the role prompt: {count} (a clone that does not exist yet depends on the content of origin, so it is not checked here)"
 
 [start.preparing]
 source = "5f208b368b39"
@@ -1006,20 +1006,20 @@ source = "3cd23dff1b66"
 text = "  {clone} ({paths})"
 
 [start.without_role]
-source = "d258294cb2d3"
-text = "There is a clone without the role prompt ({role}), so this stops without starting tmux. Starting it as is would make that pane a Worker without the role prompt"
+source = "989055d337ee"
+text = "tmux is not started, because a clone lacks the role prompt ({role}). Its pane would be a Worker without the role prompt"
 
 [start.without_role_fix]
-source = "cf0e967ef6db"
-text = "To fix: the session of that clone or a person types git pull --ff-only in that clone (the launcher does not write to the working trees of other clones). If origin does not have the role prompt yet, push it from this clone first"
+source = "b8d4087f1d46"
+text = "To fix: the session of that clone or a person runs git pull --ff-only in that clone (harness start does not change the working tree of another clone). If origin does not have the role prompt yet, push it from this clone first"
 
 [start.without_wiring]
-source = "5b3133ede965"
-text = "There is a clone without the wiring (the hook of the guard and the permission rules), so this stops without starting tmux. Starting it as is would make that Worker run without the hook of the guard and without the permission rules"
+source = "948d50ddd774"
+text = "tmux is not started, because a clone lacks the settings files (the guard hook and the permission rules). Its Worker would run without the guard hook and without the permission rules"
 
 [start.without_wiring_fix]
-source = "7e5ab2d0f6ca"
-text = "To fix it: type git pull --ff-only in that clone (the launcher does not write the working tree of another clone). If origin does not have the wiring yet, commit and push it from this clone first"
+source = "1e4972b4ffd2"
+text = "To fix: the session of that clone or a person runs git pull --ff-only in that clone (harness start does not change the working tree of another clone). If origin does not have the settings files yet, commit and push them from this clone first"
 
 [tmp_owners.alive]
 source = "d6214a06c451"
@@ -1138,12 +1138,12 @@ source = "7484658c2969"
 text = "prints the forms in the link list that a command can judge (used by the doc-link-audit skill)"
 
 [cli.command.start]
-source = "158c82555ba1"
-text = "the launcher that starts the Organizer and the Workers"
+source = "3e52e71baea8"
+text = "starts the tmux session of the Organizer and the Workers"
 
 [cli.command.restart]
-source = "f8a2a86573e5"
-text = "a session restarts itself in its own pane (--resume or --new. --check to only look. --status to check whether it was restarted by harness restart. An Organizer restarts a Worker pane with --pane or --worker)"
+source = "15eb08b0cb27"
+text = "a session restarts claude or codex in its own pane, and an Organizer can restart Worker panes too (--check only shows the plan)"
 
 [cli.command.tmp_owners]
 source = "c363bdcb56e8"
@@ -9076,8 +9076,8 @@ source = "9600ac4a04d3"
 text = "the JSON is not written correctly (line {line}, column {column})"
 
 [cli.command.workers]
-source = "b3235ca4fc5e"
-text = "an Organizer adds and removes Worker panes within the range of the minimum and maximum in the settings, and changes the model and effort of a running Worker (list, add, remove, set. --check to only look)"
+source = "a4d628c226b5"
+text = "adds, removes and reopens Worker panes, and changes the model and effort of a running Worker (--check only shows the plan)"
 
 [start.attach_failed]
 source = "c2ae00214f73"
@@ -9088,16 +9088,16 @@ source = "42221b9dc1d8"
 text = "-d was given, so it does not attach. To attach: tmux attach-session -t {name}"
 
 [start.legacy_workers]
-source = "f58dac23827b"
-text = "The layout names {count} Worker panes, so they are started as written (min_workers in [launch] is not applied). If the Worker window is removed from the layout, it starts with min_workers Workers, and they can be added and removed with harness workers"
+source = "c8289ec7b06c"
+text = "The layout names {count} Worker panes, so they are started as written (min_workers in [launch] is not applied). If you remove the Worker window from the layout, it starts with min_workers Workers, and harness workers can add and remove them"
 
 [start.plan_added]
-source = "6e862c77e985"
-text = "The layout names no Worker, so min_workers Workers are added after tmuxp: {count}"
+source = "6f37da180799"
+text = "The layout names no Worker pane, so min_workers Workers are added after tmuxp: {count}"
 
 [start.session_exists]
-source = "615152cce937"
-text = "The session {name} already exists, so no Worker is added (tmuxp asks whether to attach)"
+source = "88ed6270866f"
+text = "No Worker is added, because the session {name} already exists (tmuxp asks whether to attach)"
 
 [start.worker_added]
 source = "f85c305747aa"
@@ -9108,27 +9108,27 @@ source = "ccf780b682cc"
 text = "web_port in [launch] ({port}) must be an integer from 1 to 65535"
 
 [start.web_port_unreadable]
-source = "3367494cd7ef"
-text = "About to read web_port in [launch], but the settings cannot be read ({why})"
+source = "1cb46daf48ab"
+text = "web_port in [launch] is unknown, because the settings cannot be read ({why})"
 
 [start.web_semicolon]
-source = "fe50483c8d9c"
-text = "An argument that ends with `;` ({part}) cannot be passed to the command of the ttyd window (tmux reads it as the separator of commands)"
+source = "25f23cbe7680"
+text = "An argument that ends with `;` ({part}) cannot be passed to the command of the ttyd window (tmux reads it as a command separator)"
 
 [start.web_port_in_use]
-source = "80590f634c28"
-text = "Port {port} is used by another process, so ttyd is not started (that process is not touched). Change web_port in [launch], or end the process that uses it, and run it again"
+source = "fa90f4425776"
+text = "ttyd is not started, because another process uses port {port} (that process is not touched). Change web_port in [launch], or end that process, then run it again"
 
 [start.web_port_unusable]
-source = "678a4cf341ef"
-text = "ttyd cannot listen on port {port}, so it is not started: {err}"
+source = "005068a6d582"
+text = "ttyd is not started, because it cannot listen on port {port}: {err}"
 
 [start.web_no_mise]
-source = "7b40fa379086"
-text = "ttyd is not installed and there is no mise to install it, so --web cannot be used ({help})"
+source = "5b64f20e7d24"
+text = "--web cannot be used: ttyd is not installed, and there is no mise to install it with ({help})"
 
 [start.web_installing]
-source = "fe122b21cb4d"
+source = "c4cec1e0d058"
 text = "Installing ttyd {version} with mise (mise install {spec}; no mise.toml is written)"
 
 [start.web_install_unavailable]
@@ -9136,124 +9136,124 @@ source = "731b79215931"
 text = "mise cannot be started ({help})"
 
 [start.web_install_failed]
-source = "435e1eae56fe"
+source = "fb8d48d550be"
 text = "ttyd {version} could not be installed with mise: {why}"
 
 [start.web_install_missing]
-source = "1fd24db3b0fe"
-text = "mise install finished, but the executable of ttyd was not found (mise where {spec})"
+source = "e8736c556abd"
+text = "mise install finished, but there is no ttyd executable (check with mise where {spec})"
 
 [start.web_present]
-source = "eb37bfe433e9"
+source = "7ef2251ec1d1"
 text = "The ttyd window {window} already exists, so it is not added. Open it in a browser: {url}"
 
 [start.web_opened]
-source = "a79049aa1db4"
+source = "e988ed259320"
 text = "Added the ttyd window {window}. Open it in a browser: {url}"
 
 [start.web_ended]
-source = "71980ff1c373"
+source = "a09fe9eb03b7"
 text = "ttyd ended right after it started (the window {window} is gone). Check port {port} and the version of ttyd"
 
 [start.web_no_listen]
-source = "eec885e5487f"
-text = "The ttyd window was added, but nothing listens on port {port} after {seconds} seconds"
+source = "957d093859e8"
+text = "The ttyd window was added, but nothing listens on port {port} after {seconds} seconds. Look at what the window shows"
 
 [start.web_no_session]
 source = "63b1b648ceb4"
-text = "The layout has no session_name, so --web cannot be used (the session that ttyd attaches to is not decided)"
+text = "--web cannot be used, because the layout has no session_name (the session that ttyd attaches to is unknown)"
 
 [start.plan_web]
-source = "2cc589097363"
-text = "--web: the ttyd window (it only adds the window; nothing is installed and nothing is started here)"
+source = "f8c8af60cd29"
+text = "--web: the ttyd window (only the plan is shown here; nothing is installed or started)"
 
 [start.plan_web_no_session]
 source = "63b1b648ceb4"
-text = "The layout has no session_name, so --web cannot be used (the session that ttyd attaches to is not decided)"
+text = "--web cannot be used, because the layout has no session_name (the session that ttyd attaches to is unknown)"
 
 [start.plan_web_session_exists]
-source = "e11422bb11f7"
+source = "57298fe35e92"
 text = "Session {name}: exists"
 
 [start.plan_web_session_new]
-source = "547bde20be8a"
+source = "510c483ad6a5"
 text = "Session {name}: does not exist yet (the window is added after tmuxp builds it)"
 
 [start.plan_web_window_present]
-source = "0092fe7e6749"
+source = "f8acd35d6f9e"
 text = "Window {window}: exists, so it is not added. Open it in a browser: {url}"
 
 [start.plan_web_window_add]
-source = "c5a880cf1b6d"
+source = "a8f431684b9b"
 text = "Window {window}: to be added (ttyd attaches to {name}; open it in a browser: {url})"
 
 [start.plan_web_ttyd_ready]
-source = "40f9fddc2824"
+source = "cd44e3f7981f"
 text = "ttyd: installed ({path})"
 
 [start.plan_web_ttyd_install]
-source = "1fc29ad0ed1f"
+source = "d49cfbe52010"
 text = "ttyd: not installed. It is installed with mise when starting (mise install {spec}; no mise setting is written)"
 
 [start.plan_web_ttyd_no_mise]
-source = "89ce0bad7b9f"
-text = "ttyd: not installed and there is no mise to install it, so --web cannot be used ({help})"
+source = "f93fc8ee8a43"
+text = "ttyd: not installed, and there is no mise to install it with, so --web cannot be used ({help})"
 
 [start.plan_web_port_free]
-source = "73d9f5f453c7"
+source = "54231e405b90"
 text = "Port {port}: free"
 
 [start.plan_web_command]
-source = "10ff668eea51"
-text = "The command of the window (loopback only, input allowed, the origin is checked, the size of the window is not decided by the client): {line}"
+source = "3a3a5748fc32"
+text = "The command of the window (loopback only, input accepted, the origin checked, the size of a window not changed): {line}"
 
 [workers.added]
-source = "e322495cb565"
-text = "Added Worker {number} (pane {pane}). The Worker that started appears in harness sessions --json with the role worker."
+source = "33deea25edfc"
+text = "Added Worker {number} (pane {pane}). The started Worker appears in harness sessions --json with the role worker."
 
 [workers.agent_busy]
-source = "74b9980df7b7"
-text = "The state of {agent} is {status}: it is working or waiting for input. Remove it after it becomes idle"
+source = "1ab82b383796"
+text = "{agent} is {status}: it is working or waiting for input. Remove it after it becomes idle"
 
 [workers.agent_unknown]
-source = "821ef0c0c7c9"
-text = "The state of {agent} cannot be read ({status}), so it cannot be confirmed idle"
+source = "2cf1a1dc2fe5"
+text = "The state of {agent} cannot be read ({status}), so it is not confirmed idle. Look at the screen of its pane"
 
 [workers.at_max]
-source = "a32fe59a3347"
-text = "There are {count} Workers now, which has reached the maximum (max_workers = {max}). Cannot add"
+source = "995cd6be9b75"
+text = "Cannot add, because there are {count} Workers, which is the maximum (max_workers = {max}). To have more, change max_workers in the settings and commit it"
 
 [workers.plan_candidates_rest]
-source = "59714207dff1"
-text = "  {count} more (name one with --resume <conversation id>)"
+source = "75970298e350"
+text = "  {count} more (choose one with --resume <conversation id>)"
 
 [workers.plan_logged_absent]
 source = "bf7c96489d0e"
 text = "Task log: the conversations the log holds ({ids}) are in none of the candidates"
 
 [workers.open_no_task]
-source = "1daa81fab060"
-text = "There is no task that is not finished"
+source = "b72148e4e9f5"
+text = "There is no task that has not ended"
 
 [workers.open_task]
 source = "b578016580d5"
 text = "Issue {issue} ({phase})"
 
 [workers.open_codex_resume]
-source = "d686e44bd640"
-text = "The conversation of a Codex Worker cannot be continued this way (--new only). Reading Codex threads is out of scope"
+source = "dd9058d9a804"
+text = "open cannot continue the conversation of a Codex Worker (Codex threads are not read). Open it with --new"
 
 [workers.open_held]
-source = "ae6959e032ae"
-text = "The Worker with number {number} is already in pane {pane}. Only a clone that has no pane is opened again (to restart a running conversation, use harness restart --worker {number})"
+source = "caafa0e11149"
+text = "Worker {number} is already in pane {pane}. open only opens a clone that has no pane. To restart the running conversation, run harness restart --worker {number} --resume"
 
 [workers.open_no_clone]
-source = "09cdd75bd5e9"
-text = "Clone {clone} does not exist. workers open opens only a clone that exists (a new clone is made with workers add)"
+source = "f36629f81c38"
+text = "The clone {clone} does not exist. workers open only opens an existing clone. Make a new clone with workers add"
 
 [workers.open_live]
-source = "1539bd71d733"
-text = "A live session (pid {pid}) is running in clone {clone}. Stopping without opening"
+source = "97205a6db2c5"
+text = "Not opened, because a live session (pid {pid}) is running in clone {clone}"
 
 [workers.open_mark_chosen]
 source = "3aa692fcaae4"
@@ -9268,8 +9268,8 @@ source = "c68c07e3830b"
 text = "{id}, name {name}, last state {status}, transcript updated {when}{marks}"
 
 [workers.opened]
-source = "63ef3f954872"
-text = "Opened Worker {number} (pane {pane}). The Worker that started appears in harness sessions --json with the role worker."
+source = "819ed9cb46ca"
+text = "Opened Worker {number} (pane {pane}). The started Worker appears in harness sessions --json with the role worker."
 
 [workers.plan_open]
 source = "87343c31a61c"
@@ -9284,8 +9284,8 @@ source = "7216625352a3"
 text = "Conversation: open on a new conversation"
 
 [workers.plan_no_candidates]
-source = "0b6ede85b2bf"
-text = "Candidates: none (open with the id given)"
+source = "040792e926d0"
+text = "Candidates: none (the given id is opened)"
 
 [workers.plan_candidates]
 source = "cd525371ad4e"
@@ -9300,39 +9300,39 @@ source = "1426370b4749"
 text = "Task log: the conversation to open is none of the conversations the log holds ({ids})"
 
 [workers.open_no_candidate]
-source = "536324189217"
-text = "There is no transcript of clone {clone} (<id>.jsonl in the clone's project directory under ~/.claude/projects/). Open it as a new conversation with --new, or name one with --resume <conversation id>"
+source = "300ef8061c8a"
+text = "There is no transcript of clone {clone} (<id>.jsonl in the clone's project directory under ~/.claude/projects/). Open a new conversation with --new, or choose one with --resume <conversation id>"
 
 [workers.open_bad_id]
-source = "453f24fcd5a1"
-text = "Not the shape of a conversation id: {id} (write a lower-case UUID. See the candidates with harness workers open --check)"
+source = "8a4172e800a2"
+text = "Not the form of a conversation id: {id}. Give a lower-case UUID (harness workers open --worker <number> --resume --check shows the candidates)"
 
 [workers.open_id_running]
-source = "d6c59a1d7dbf"
-text = "Conversation {id} is run by a live session. The same conversation is not opened in two places"
+source = "0e17291961ed"
+text = "Conversation {id} is used by a live session. A conversation is not opened twice"
 
 [workers.open_id_no_transcript]
 source = "ed3bdc813075"
 text = "The transcript of conversation {id} is not under the project directory of clone {clone}. A conversation of another clone is not opened"
 
 [workers.open_need_mode]
-source = "2afd70daf869"
-text = "Write one of --resume (continue the previous conversation) and --new (a new conversation) for open"
+source = "62ca9879bf31"
+text = "Give open one of --resume (continue the previous conversation) and --new (a new conversation)"
 
 [workers.need_worker_open]
-source = "525d369a40bb"
-text = "Write --worker <number> for open"
+source = "66af68b796c0"
+text = "Give open --worker <number>"
 
 [workers.at_min]
-source = "b29c00bfa95d"
-text = "There are {count} Workers now, which has reached the minimum (min_workers = {min}). Cannot remove"
+source = "694d86d5efd0"
+text = "Cannot remove, because there are {count} Workers, which is the minimum (min_workers = {min}). To have fewer, change min_workers in the settings and commit it"
 
 [workers.bad_agent]
-source = "5cb809731a2e"
-text = "--agent is claude or codex"
+source = "f98babc49464"
+text = "--agent takes claude or codex"
 
 [workers.bad_number]
-source = "65a6863918ae"
+source = "aaf229bc0998"
 text = "Give --worker a number of 1 or more"
 
 [workers.checked]
@@ -9356,31 +9356,31 @@ source = "f3e297ad856b"
 text = " and {count} more"
 
 [workers.hold.next_operation]
-source = "b423d8d0d6de"
-text = "Next: the agent of that clone types git rebase --abort (git merge --abort in the middle of a merge; git rebase --skip if the conflicting commit is the automatic version-up commit). If the agent cannot act, a person types it in that clone (the Organizer does not write another clone's working tree)"
+source = "8298bbb28586"
+text = "Next: the agent of that clone runs git rebase --abort (git merge --abort in the middle of a merge; git rebase --skip if the conflicting commit is the automatic version-up commit). If the agent cannot act, a person runs it in that clone (the Organizer does not change the working tree of another clone)"
 
 [workers.hold.next_changes]
-source = "b051b5d1d71e"
+source = "00d516cfc9b5"
 text = "Next: the agent of that clone commits and pushes. A person decides whether to discard the changes (there is no option that deletes or reverts the contents of the clone)"
 
 [workers.clone_dirty]
-source = "9a44fb539d73"
-text = "The clone {clone} has uncommitted changes. Remove after committing and pushing"
+source = "ec797850110a"
+text = "The clone {clone} has changes that are not committed. Commit and push them, then remove it"
 
 [workers.clone_exists]
-source = "f77636f428a2"
-text = "it exists; not touched"
+source = "7880088bc42f"
+text = "it exists and is not changed"
 
 [workers.clone_prepare]
 source = "b9e4c6c6c81a"
 text = "it does not exist, so it is prepared from origin"
 
 [workers.clone_unpushed]
-source = "a21f91ef9545"
-text = "The clone {clone} has {count} commit(s) that are on no remote. Remove after pushing"
+source = "9269b454ff32"
+text = "The clone {clone} has {count} commit(s) that are on no remote. Push them, then remove it"
 
 [workers.copy_done]
-source = "2dec5f39e5a0"
+source = "b9d107bcf213"
 text = "copied {name} to {clone}"
 
 [workers.copy_not_strings]
@@ -9396,40 +9396,40 @@ source = "c5a3b6df3fec"
 text = "overwrote {name} in {clone} (the contents or the mode differed)"
 
 [workers.copy_pending]
-source = "b574d44665ac"
-text = "copy {name} to {clone}. The destination is judged after the clone is prepared"
+source = "89a5871db7e6"
+text = "copy {name} to {clone}. The destination is checked after the clone is prepared"
 
 [workers.copy_plan]
-source = "dd2f0a9cc9a9"
+source = "bc1d88c8f9a2"
 text = "copy {name} to {clone}"
 
 [workers.copy_same]
-source = "0782eac2c0d3"
-text = "left {name} in {clone} alone because it is the same"
+source = "a58eb41f5ae1"
+text = "left {name} in {clone} unchanged because it is the same"
 
 [workers.copy_same_plan]
-source = "605fe4871a32"
-text = "leave {name} in {clone} alone because it is the same"
+source = "94ac18564d63"
+text = "leave {name} in {clone} unchanged because it is the same"
 
 [workers.copy_skip_plan]
-source = "439a4b3bd62a"
+source = "1a292bcefa1e"
 text = "do not copy {name} to {clone}: {why}"
 
 [workers.copy_skipped]
-source = "b035a235de98"
+source = "f1f645d5e28c"
 text = "did not copy {name} to {clone}: {why}"
 
 [workers.copy_unreadable]
-source = "cbdc1b3d3375"
-text = "reading worker_copy_files in [launch], but the settings cannot be read ({why})"
+source = "9189838d6b9a"
+text = "worker_copy_files in [launch] is unknown, because the settings cannot be read ({why})"
 
 [workers.copy_why_check_failed]
 source = "25b1452f8faa"
 text = "git check-ignore could not answer"
 
 [workers.copy_why_dest_blocked]
-source = "302469fd495c"
-text = "the destination, or a directory above it, is a symlink or of a kind a file cannot be put in"
+source = "a3286a075140"
+text = "the destination, or a directory above it, is a symlink or of a kind that cannot hold a file"
 
 [workers.copy_why_io]
 source = "294bc11e4642"
@@ -9440,15 +9440,15 @@ source = "a7fcff97fb85"
 text = "the name is empty, absolute, or has `..` or `.`"
 
 [workers.copy_why_not_ignored]
-source = "ed3c480c2fd9"
+source = "d9870b617755"
 text = "git does not ignore the destination in that clone (it would get into a commit)"
 
 [workers.copy_why_source_kind]
-source = "622fac5b5efa"
+source = "019f392058a6"
 text = "the source is not a regular file"
 
 [workers.copy_why_source_link]
-source = "301dfde42892"
+source = "2114bd00bce9"
 text = "the source, or a directory above it, is a symlink"
 
 [workers.git_failed]
@@ -9460,8 +9460,8 @@ source = "8f1024a1c8d5"
 text = "min_workers ({min}) and max_workers ({max}) in [launch] must both be 1 or more, with min_workers <= max_workers"
 
 [workers.limits_unreadable]
-source = "840f87ea481f"
-text = "About to read min_workers and max_workers in [launch], but the settings cannot be read ({why})"
+source = "6eea14ff9bdb"
+text = "min_workers and max_workers in [launch] are unknown, because the settings cannot be read ({why})"
 
 [workers.list_head]
 source = "7563ad6da858"
@@ -9480,35 +9480,35 @@ source = "97a5fc0e04ad"
 text = "no agent"
 
 [workers.list_row]
-source = "c56029a6cd0e"
+source = "7b640a11557e"
 text = "Worker {number}: pane {pane}, window {window}, {agent}, state {status}, {clone}"
 
 [workers.need_worker]
-source = "eb968d5d3507"
+source = "9439ea24ad03"
 text = "Give remove --worker <number>"
 
 [workers.no_verb]
-source = "ed5192ed2282"
-text = "Write one of list, add, remove, set and open (harness workers --help)"
+source = "7683542b9057"
+text = "Give one of list, add, remove, set and open (for the usage, see harness workers --help)"
 
 [workers.only_by_role]
-source = "5ece1e0e9fcf"
-text = "Only the pane of {by_role} can type add, remove, set and open of workers (the role of this pane is {shown})"
+source = "a32ccb529de7"
+text = "add, remove, set and open of workers cannot be run here, because the role of this pane is {shown}. Run them in a pane of {by_role}"
 
 [workers.own_pane_unknown]
-source = "7b20b26a8b96"
-text = "Cannot look up this pane ({pane}) in tmux"
+source = "d07f4759c2d1"
+text = "cannot get the information of this pane ({pane}) from tmux"
 
 [workers.place_split]
-source = "c35601dc6377"
+source = "e8d87e3e1972"
 text = "split after {after} in the window {window}"
 
 [workers.place_window]
-source = "12f77f2bfec8"
+source = "b894945e42f6"
 text = "open a new window {name}"
 
 [workers.plan_add]
-source = "6009a7168f14"
+source = "b3e81d9c8397"
 text = "Worker to add: number {number} (clone {clone}; {state})"
 
 [workers.plan_flags]
@@ -9520,27 +9520,27 @@ source = "6a26fd2d2272"
 text = "Launch line: {line}"
 
 [workers.plan_place]
-source = "380be4b48112"
+source = "6c869f25faf5"
 text = "Placement: {place}"
 
 [workers.plan_remove]
-source = "0b916c0f404f"
+source = "d3e229eacbd2"
 text = "Worker to remove: number {number} (pane {pane}, window {window}, clone {clone}; the clone is not deleted)"
 
 [workers.remove_target]
-source = "7907923c0955"
-text = "There is not exactly one pane (other than your own) for Worker {number} ({found} found)"
+source = "8c462b8a9f08"
+text = "Cannot choose the pane of Worker {number}: there are {found} panes, and exactly one (not your own) is needed. Check with harness workers list"
 
 [workers.removed]
 source = "c77075dd254c"
 text = "Closed the pane {pane} of Worker {number}. The clone {clone} remains."
 
 [workers.session_unknown]
-source = "56526b85d4c4"
-text = "Cannot look up the tmux session of the pane {pane} ({own_ref})"
+source = "a464a6813fa8"
+text = "cannot get the tmux session of the pane {pane} ({own_ref})"
 
 [workers.set_after_clear_unclosed]
-source = "bf4ee83a0b85"
+source = "c8ba47120b83"
 text = "workers: `/clear` took effect, but the screen of the pane of Worker {number} is not confirmed closed ({why}). Before typing anything, look at that pane and close the screen. After it is closed, apply the profile again with `harness workers set --worker {number}`"
 
 [workers.set_close_unknown]
@@ -9548,7 +9548,7 @@ source = "4dc6595f18c3"
 text = "Cannot confirm that the screen of pane {pane} ({size}) is closed (neither the input box nor an open screen is read). No more keys are sent to this pane. Look at its screen and close it if it is open"
 
 [workers.set_screen_cut_off]
-source = "0628bd226d89"
+source = "33ed85ec6a97"
 text = "The screen opened but cannot be read (pane {pane} is {size}). Stopped without choosing anything. A small pane cuts the screen off, so the Organizer enlarges the pane with `tmux resize-pane -Z -t {pane}`, runs `harness workers set --worker <number>`, and restores it with the same resize command"
 
 [workers.trust_claude_folder]
@@ -9556,44 +9556,44 @@ source = "3be1b0865708"
 text = "The claude in pane {pane} is stopped at the folder trust confirmation ({heading}). The input prompt is not shown. How to answer is in the Organizer's role prompt, \"Claude folder trust confirmation\"."
 
 [workers.trust_claude_nothing]
-source = "614ffe92925e"
-text = "Within {seconds} seconds, the claude in pane {pane} showed neither the folder trust confirmation nor its banner. Read the screen with tmux capture-pane -p -t {pane} to check."
+source = "23b74d3bff3f"
+text = "Within {seconds} seconds, the claude in pane {pane} showed neither the folder trust confirmation nor its banner. Check the screen with tmux capture-pane -p -t {pane}."
 
 [workers.trust_claude_passed]
 source = "0a32b0e66c48"
 text = "The claude in pane {pane} did not stop at the folder trust confirmation and reached its banner."
 
 [workers.trust_folder]
-source = "3d1b5c553ef7"
-text = "The codex in pane {pane} is stopped at the folder trust screen ({heading}). The first prompt has not run. After this screen is answered, the hook trust screen ({next}) follows. How to answer is in the Organizer's role prompt, \"Codex trust screens\"."
+source = "9c5a9f2ea687"
+text = '''The codex in pane {pane} is stopped at the folder trust screen ({heading}). The first prompt has not run. After this screen is answered, the hook trust screen ({next}) follows. How to answer is in the Organizer's role prompt, "Codex trust screens".'''
 
 [workers.trust_hooks]
-source = "d052c2460b39"
-text = "The codex in pane {pane} is stopped at the hook trust screen ({heading}). The first prompt has not run. How to answer is in the Organizer's role prompt, \"Codex trust screens\"."
+source = "5e704fc369a8"
+text = '''The codex in pane {pane} is stopped at the hook trust screen ({heading}). The first prompt has not run. How to answer is in the Organizer's role prompt, "Codex trust screens".'''
 
 [workers.trust_nothing]
-source = "3d2692b1d440"
-text = "Within {seconds} seconds, the codex in pane {pane} showed neither a trust screen nor the first prompt running. Read the screen with tmux capture-pane -p -t {pane} to check."
+source = "5b2ea12fac85"
+text = "Within {seconds} seconds, the codex in pane {pane} showed neither a trust screen nor the first prompt running. Check the screen with tmux capture-pane -p -t {pane}."
 
 [workers.trust_passed]
 source = "d5a9966c698d"
 text = "The codex in pane {pane} did not stop at a trust screen and reached the first prompt."
 
 [workers.unknown_arg]
-source = "1f0fe037ccf0"
-text = "{verb} does not know the argument: {arg} (harness workers --help)"
+source = "be64ef55eeaf"
+text = "{verb} does not take the argument, or the flag lacks its value: {arg} (for the usage, see harness workers --help)"
 
 [workers.unknown_verb]
-source = "94e0c678e197"
-text = "Write one of list, add, remove, set and open ({verb} is unknown)"
+source = "87da44544e8a"
+text = "Wrong use of {verb}. The subcommands are list (no arguments), add, remove, set and open (for the usage, see harness workers --help)"
 
 [workers.without_role]
-source = "dae60e30d105"
-text = "The clone {clone} lacks the role prompt ({role}). Stopping without opening a pane. Run git pull --ff-only in that clone (the working trees of other clones are not written)"
+source = "63cd9eacb904"
+text = "No pane is opened, because the clone {clone} lacks the role prompt ({role}). The session of that clone or a person runs git pull --ff-only in that clone (this command does not change the working tree of another clone)"
 
 [workers.config_uncommitted]
-source = "bcf6806e5f76"
-text = "About to read min_workers and max_workers in [launch], but {changed}. Commit it before typing this"
+source = "885297dd55fd"
+text = "workers uses min_workers and max_workers in [launch], but {changed}. Commit it and run this again"
 
 [message.unknown_arg]
 source = "194b15e29fae"
@@ -10172,68 +10172,68 @@ source = "cd1ab39c48ea"
 text = "What harness restart --worker <number> --closed, typed after the Organizer closes an Issue, does to the pane of the Worker that was in charge. auto starts the pane again when the CLI version is behind and sends /clear when it is not, clear always sends /clear, restart always starts the pane again, and none does nothing"
 
 [cli.command.stop]
-source = "21470d92980a"
-text = "ends the agents of the repository's tmux session gently, then closes the session (--force goes past a busy agent and uncommitted work. --check to only look)"
+source = "83e20e92fc4e"
+text = "ends the agents of the repository's tmux session and closes the session (--force goes past the stop conditions, --check only shows the plan)"
 
 [start.no_session_name]
-source = "42decfac7383"
-text = "the layout has no session_name, so the session that the launcher builds is not decided"
+source = "62a9657ea581"
+text = "The layout has no session_name, so the name of the session that harness start builds is unknown"
 
 [stop.agent_busy]
-source = "738936284568"
-text = "The {agent} in pane {pane} is {status}: it is working or waiting for input. Type it after it becomes idle"
+source = "1bea65041dc9"
+text = "The {agent} in pane {pane} is {status}: it is working or waiting for input. Run stop again after it becomes idle"
 
 [stop.agent_unknown]
-source = "bb0c87c83ac7"
-text = "The state of the {agent} in pane {pane} cannot be read ({status}), so it is not confirmed idle. Type it after confirming"
+source = "dd7490b4b85e"
+text = "The state of the {agent} in pane {pane} cannot be read ({status}), so it is not confirmed idle. Look at its screen, and add --force if it may be ended"
 
 [stop.checked]
 source = "77248018e9e1"
 text = "Nothing was done because of --check."
 
 [stop.clone_dirty]
-source = "f8390333880a"
-text = "The clone {clone} has changes that are not committed (pane {pane}). Type it after committing and pushing"
+source = "4f4802d9b9d9"
+text = "The clone {clone} has changes that are not committed (pane {pane}). Commit and push them, then run stop again"
 
 [stop.clone_unpushed]
-source = "6572552313cb"
-text = "The clone {clone} has {count} commit(s) that are on no remote (pane {pane}). Type it after pushing"
+source = "d8003e4b4134"
+text = "The clone {clone} has {count} commit(s) that are on no remote (pane {pane}). Push them, then run stop again"
 
 [stop.closed]
-source = "b8d9a53bd141"
-text = "The agents have ended. Closing the session {session}. The clones remain. To continue, run claude --resume or codex resume after harness start"
+source = "b8762f2bc1bf"
+text = "The agents have ended. Closing the session {session}. The clones remain. Continue a conversation with claude --resume or codex resume after harness start"
 
 [stop.forced]
-source = "c53517955d1e"
-text = "Because of --force, ending past these:"
+source = "3b97ea56c3ea"
+text = "Because of --force, ending in spite of these:"
 
 [stop.held]
-source = "47086bb73037"
-text = "Something holds it back. Type it after resolving it, or go past it with --force. Nothing was done:"
+source = "84e951cfbb21"
+text = "Nothing was done, for these reasons. Resolve them and run stop again, or add --force:"
 
 [stop.left]
-source = "7ac56559fb84"
-text = "Some agents did not end within {cutoff} seconds. The session is left open (nothing was killed):"
+source = "62edd370a1e2"
+text = "Some agents did not end within {cutoff} seconds. Nothing was killed, and the session stays open:"
 
 [stop.left_next]
-source = "b5022945c15d"
-text = "Typing harness stop again continues with the ones that have not ended. Look at the screen with tmux attach"
+source = "a97ad918b2c4"
+text = "Look at the screen with tmux attach, then run harness stop again. The agents that have ended are left out"
 
 [stop.left_pane]
 source = "7cc022f79fb5"
 text = "Pane {pane} ({agent})"
 
 [stop.no_session]
-source = "6eaa562ac24d"
-text = "The tmux session {session} does not exist ({server}). Nothing was done"
+source = "1d6310f671ae"
+text = "Nothing was done: the tmux session {session} does not exist ({server}). Select a session started on another tmux server with -L or -S"
 
 [stop.only_by_role]
-source = "9faa27b37383"
-text = "stop can be typed only in a pane of {by_role}, or in a terminal outside the session (the role of this pane is {shown})"
+source = "d334284e9b01"
+text = "stop cannot be used here because the role of this pane is {shown}. Run it in a pane of {by_role}, or in a terminal outside the session"
 
 [stop.own_handed]
-source = "2fc6e6419300"
-text = "The other agents have ended. The {agent} of this pane was handed to the tmux server: it is ended from {first} seconds later, and the session {session} is closed {close} seconds later. The clones remain. To continue, run claude --resume or codex resume after harness start"
+source = "704c0a4f0425"
+text = "The other agents have ended. The end of the {agent} in this pane was handed to the tmux server: it starts after {first} seconds, and the session {session} is closed after {close} seconds. The clones remain. Continue a conversation with claude --resume or codex resume after harness start"
 
 [stop.plan_agent]
 source = "93b281583a96"
@@ -10244,19 +10244,19 @@ source = "7ebf495be808"
 text = "Session to close: {session} ({count} panes. The clones are not removed)"
 
 [stop.plan_how]
-source = "72a928bf1e1b"
-text = "How it ends: each agent is sent Escape and Ctrl-C, and waited for up to {cutoff} seconds. What is left is not killed, and the session is left open. When all of them have ended, the session is closed"
+source = "96715b15fd0b"
+text = "How it ends: each agent is sent Escape and Ctrl-C, and waited for up to {cutoff} seconds. What does not end is not killed, and the session stays open. When all of them have ended, the session is closed"
 
 [stop.plan_no_agent]
-source = "e2b0fd597f69"
+source = "138566090c29"
 text = "no agent (ends when the session is closed)"
 
 [stop.plan_own]
-source = "5373eab223bf"
-text = "This pane ({pane}) is handed to the tmux server after the others have ended, and the session is closed last"
+source = "58a825a7a5d6"
+text = "The end of this pane ({pane}) is left to the tmux server after the others have ended, and the session is closed last"
 
 [stop.plan_pane]
-source = "9bf2d2286645"
+source = "1b5ea064c61b"
 text = "Pane {pane}, window {window}, {what}"
 
 [stop.server_default]
@@ -10264,8 +10264,8 @@ source = "aac803fe8d0d"
 text = "the server TMUX names, or the default server"
 
 [stop.unknown_arg]
-source = "72398eb72a08"
-text = "stop does not know the argument: {arg} (harness stop --help)"
+source = "2fe754e68ac1"
+text = "stop has no argument {arg} (for the usage, see harness stop --help)"
 
 [tasks.sandboxed]
 source = "1b80f78ce550"
@@ -11650,8 +11650,8 @@ source = "6be966b257de"
 text = "Phase {phase}: the settings cannot be read, so nothing runs ({why})"
 
 [workers.phase_stopped]
-source = "c9da2e9aa016"
-text = "A required row of worker_add failed, so the pane is not opened (clone {clone} stays)"
+source = "75b54c75de12"
+text = "The pane is not opened, because a required row of worker_add failed (clone {clone} stays). Fix what the output of the row reports, then run this again"
 
 [session_start.message_language]
 source = "e9a89409f5ab"
@@ -11802,20 +11802,20 @@ source = "c61fd52dc357"
 text = "unreadable"
 
 [restart.auto_versions]
-source = "b02fd26e7da5"
-text = "Version of {agent}: the one that runs {running}, the installed one {installed}"
+source = "f2631d080026"
+text = "Version of {agent}: running {running}, installed {installed}"
 
 [restart.auto_behind]
-source = "be88198bb1cd"
-text = "The one that runs is behind the installed one, so the pane is restarted (the same judgment as the watcher's automatic restart of a behind session)"
+source = "0ccfe26f1b40"
+text = "The running version is older than the installed one, so the pane is restarted (the same judgment as the watcher's automatic restart of a behind session)"
 
 [restart.auto_current]
-source = "18e377da3bf5"
-text = "The one that runs is the same as the installed one, so the pane is not restarted and /clear is sent"
+source = "3e0e82084302"
+text = "The running version is the same as the installed one, so the pane is not restarted and /clear is sent"
 
 [restart.auto_unjudged]
-source = "586fb10d7bcf"
-text = "Whether it is behind cannot be decided (one of the two cannot be read, it is newer than the installed one, or they cannot be ranked), so it is taken as not behind and /clear is sent"
+source = "0e7e1e9b6860"
+text = "Whether it is older cannot be judged (one of the two cannot be read, it is newer than the installed one, or they cannot be ordered), so it is taken as not older and /clear is sent"
 
 [restart.auto_not_restarted]
 source = "83ee69268e33"
@@ -11830,15 +11830,15 @@ source = "b928a07cabc7"
 text = "{place} is {value} (write a model as one word, an alias or an id; no whitespace and no leading -)"
 
 [restart.flags_profile]
-source = "46442b8a4275"
-text = ". Apply the profile of Worker {number} ({profile})"
+source = "f14a6ea2a625"
+text = ". The profile of Worker {number} is applied ({profile})"
 
 [restart.flags_profile_uncommitted]
-source = "ba3cf94f3656"
+source = "d6671254b97d"
 text = ". The profile of Worker {number} is not applied ({changed})"
 
 [restart.flags_profile_unreadable]
-source = "64b2cae53d91"
+source = "a3ef77f02d66"
 text = ". The profile of Worker {number} is not applied ({why})"
 
 [start.plan_worker_line]
@@ -11846,8 +11846,8 @@ source = "e634971236f1"
 text = "Launch line of Worker {number}: {line}"
 
 [workers.need_worker_set]
-source = "ea89745cc69f"
-text = "write --worker <number> for set"
+source = "07e8e16f319e"
+text = "Give set --worker <number>"
 
 [workers.list_profile]
 source = "51c66f75270b"
@@ -11862,11 +11862,11 @@ source = "f9ad5f314ac9"
 text = "Worker {number} already runs on the profile of the settings ({profile})."
 
 [workers.set_after_clear_done]
-source = "71ef15660b08"
+source = "65d734420178"
 text = "Applied the profile of the settings ({profile}) to Worker {number} (screen: {line})."
 
 [workers.set_after_clear_skipped]
-source = "274aa0b165a3"
+source = "b5bfb20964b3"
 text = "warning: could not apply the profile of the settings to Worker {number} ({why}). Apply it again with `harness workers set --worker {number}`"
 
 [workers.set_already]
@@ -11874,92 +11874,92 @@ source = "cda996c4c8f7"
 text = "Worker {number} already runs on those values ({profile}). Nothing was chosen."
 
 [workers.set_check_hold]
-source = "a9802a4142fa"
-text = "Because of --check nothing was done. If typed now, nothing is sent: {reason}"
+source = "9ac31191513e"
+text = "Nothing was done because of --check. If run now, no key is sent, for this reason: {reason}"
 
 [workers.set_check_send]
-source = "b0f250356d5d"
-text = "Because of --check nothing was done. If typed now, it operates the /{screen} screen of pane {pane} so that the choice is used for this session only."
+source = "d1ada7949aeb"
+text = "Nothing was done because of --check. If run now, it operates the /{screen} screen of pane {pane} and uses the value for this session only."
 
 [workers.set_cursor_lost]
-source = "b326f507f595"
-text = "Could not move the cursor to the row of the model {model}. Closed without choosing anything"
+source = "31bb1479fb79"
+text = "Could not move the cursor to the row of the model {model}. Stopped without choosing anything"
 
 [workers.set_done]
-source = "84e8b5c9230b"
-text = "Changed for this session only (screen: {line}). It takes effect from the next request. It is the value until the pane is rebuilt; a `--resume` restart goes back to the profile of the settings (or the launch flags when there is none)."
+source = "f050f7bfbb1c"
+text = "Changed for this session only (screen: {line}). It applies from the next request. It lasts until the pane is rebuilt; a `--resume` restart goes back to the profile of the settings (or to the launch flags when there is none)."
 
 [workers.set_effort_unknown]
-source = "dbb3cb18e7cb"
-text = "Cannot read the level of the effort (screen {shown}, wanted {target}). Closed without choosing anything"
+source = "fd1decf6b0b1"
+text = "Cannot read the level of the effort (screen {shown}, wanted {target}). Stopped without choosing anything"
 
 [workers.set_effort_unreachable]
-source = "68f9b5814939"
-text = "Could not make the effort {effort} (it is not on the scale of this model, or the screen did not change). Closed without choosing anything"
+source = "328019cd6912"
+text = "Could not set the effort to {effort} (this model does not offer it, or the screen did not change). Stopped without choosing anything"
 
 [workers.set_hold_draft]
-source = "878ad82d89db"
-text = "The input box holds text (the keys would go into that text). Type it again when the box is empty"
+source = "bbceb37c21c1"
+text = "The input box holds text (the keys would be typed into it). Run this after the box is empty"
 
 [workers.set_hold_draft_unreadable]
-source = "b275a4189c5f"
-text = "The input box cannot be read from the screen (what cannot be read is not taken as empty)"
+source = "b13e356d5d80"
+text = "The input box cannot be read from the screen, so it is not taken as empty. Look at the screen of the pane"
 
 [workers.set_hold_task]
-source = "cd059f94bc35"
-text = "The task is {phase} (changing the model in the middle of a conversation makes the next request read the whole history again). Type it after ending it with `tasks accept` or `tasks withdraw`"
+source = "7096b544d968"
+text = "The task is {phase} (changing the model in the middle of a conversation makes the next request read the whole history again). End the task with `harness tasks accept` or `harness tasks withdraw`, then run this"
 
 [workers.set_key_failed]
-source = "11c36b37ece2"
-text = "tmux send-keys was refused (pane {pane}, key {key})"
+source = "7e590f9c02d6"
+text = "tmux send-keys failed (pane {pane}, key {key})"
 
 [workers.set_mismatch]
-source = "b8becd1fce42"
-text = "What the screen said does not match the wanted value: {line}"
+source = "5362b2b9e4c1"
+text = "What the screen shows does not match the wanted value: {line}"
 
 [workers.set_no_agent]
-source = "5892eac25718"
+source = "07cda7aab36d"
 text = "There is no agent in pane {pane} of Worker {number}"
 
 [workers.set_no_model_row]
-source = "b82d2e2ee859"
-text = "The model {model} is not on the picker (models on the screen: {names}). Closed without choosing anything"
+source = "8e210e40099c"
+text = "The model {model} is not on the picker (models on the screen: {names}). Stopped without choosing anything. Give --model a name that is on the screen"
 
 [workers.set_no_picker]
-source = "4023177075ea"
-text = "Typed /model, but the picker did not appear ({seconds} seconds). Closed without choosing anything"
+source = "fecce35281ce"
+text = "Typed /model, but the picker did not appear ({seconds} seconds). Stopped without choosing anything"
 
 [workers.set_no_profile]
-source = "cc51e79db7b5"
-text = "There is no --model and no --effort, and the settings write no profile for Worker {number} (the {side} keys of [launch])"
+source = "a209ba69499e"
+text = "Neither --model nor --effort is given, and the settings have no profile for Worker {number} (the {side} keys of [launch]). Give one of them, or write the profile in the settings and commit it"
 
 [workers.set_no_session]
-source = "aaed2193f9a5"
+source = "a7a63b412289"
 text = "The claude of pane {pane} of Worker {number} is not among the live interactive sessions (check with `harness sessions`)"
 
 [workers.set_no_slider]
-source = "825a0ddf84be"
-text = "Typed /effort, but the scale did not appear ({seconds} seconds). Closed without choosing anything"
+source = "3b0413950123"
+text = "Typed /effort, but its screen did not appear ({seconds} seconds). Stopped without choosing anything"
 
 [workers.set_no_store]
-source = "80f1ca25b2fa"
-text = "Cannot decide the place of the messages (the lock of the target cannot be taken, so no key is typed)"
+source = "b558f21e2274"
+text = "Cannot decide where the messages are kept (the lock of the target cannot be taken, so no key is sent)"
 
 [workers.set_no_worker]
-source = "6c1735302f4d"
-text = "Exactly one pane of Worker {number} was not found (check with `harness workers list`)"
+source = "07fd5f39a5de"
+text = "Cannot choose exactly one pane of Worker {number} (check with `harness workers list`)"
 
 [workers.set_not_claude]
-source = "18cb7743f69b"
-text = "The agent of Worker {number} is {agent}. The model and effort can be changed only for claude Workers (Codex is out of scope)"
+source = "c4de5c876b41"
+text = "The agent of Worker {number} is {agent}. The model and effort can be changed only for claude Workers"
 
 [workers.set_not_closed]
 source = "33614f149b77"
 text = "Sent Escape, but the screen stayed open (pane {pane}). Look at the screen of this pane and close it"
 
 [workers.set_not_sent]
-source = "bb7e301fca15"
-text = "No key is typed: {reason}"
+source = "d5030ec6172c"
+text = "No key is sent: {reason}"
 
 [workers.set_nothing]
 source = "6f06ea92cf77"
@@ -11970,20 +11970,20 @@ source = "9ca5c059de2d"
 text = "The state of the pane cannot be read"
 
 [workers.set_screen_was]
-source = "cadc28030043"
+source = "5cb3bb57f3ff"
 text = "The screen when it stopped:"
 
 [workers.set_settings_changed]
-source = "64e9c2586dd9"
-text = "The user's settings {path} changed between before and after this operation. This command should not write it, so check its contents (result of the operation: {outcome})"
+source = "9b59779abf16"
+text = "The user's settings {path} changed during this operation. This command is not supposed to write it, so check its contents (result of the operation: {outcome})"
 
 [workers.set_target]
 source = "b0794003b78a"
 text = "Target: Worker {number} (pane {pane}, conversation {session}, state {status}). Values to set: {profile}"
 
 [workers.set_unconfirmed]
-source = "d39b45e3dffa"
-text = "Pressed s, but no line saying the choice was taken for this session only appeared on the screen (pane {pane}). Check by looking at the screen"
+source = "db0103b42c96"
+text = "Sent the key s, but no line saying that the choice applies to this session only appeared on the screen (pane {pane}). Look at the screen"
 
 [launch.profile_place_key]
 source = "bd22a9ebbb28"
@@ -11994,27 +11994,27 @@ source = "392160cda447"
 text = "the argument {flag}"
 
 [workers.set_screen_gone]
-source = "e4a4e928a4c3"
-text = "Read the screen before sending the key {key}, but the screen that takes that key (the picker, the scale or the confirmation) is not on it. Stopped without sending anything"
+source = "6fbafe4b474a"
+text = "Read the screen before sending the key {key}, but the screen that takes that key (the model picker, the effort screen or the confirmation) is not shown. Stopped without sending anything"
 
 [workers.set_pane_unreadable]
-source = "3456444285a1"
+source = "f963e510bf1d"
 text = "Cannot read the screen of pane {pane} before sending the key {key}. Stopped without sending anything"
 
 [workers.set_pane_unreadable_end]
-source = "1eb258b6b6d5"
-text = "Cannot read the screen of pane {pane} when it ended. Cannot tell whether the picker is left open"
+source = "f1eb6274beb2"
+text = "Cannot read the screen of pane {pane} after the operation. Cannot tell whether the picker is left open"
 
 [config.committed_unreadable]
 source = "17bd64a65af5"
 text = "Cannot read {path} at HEAD of {root}"
 
 [workers.set_after_clear_unsettled]
-source = "1ce6e06b2621"
+source = "12f0c24b862e"
 text = "warning: did not apply the profile of the settings to Worker {number} ({why}). What to fix is the settings of the Organizer's clone (committed, and the values correct)"
 
 [workers.set_pane_unreadable_after]
-source = "a1e21f5a6bb2"
+source = "e5a04b88f064"
 text = "Cannot read the screen of pane {pane} after Escape. Cannot tell whether the screen closed (it may be left open)"
 
 [pin.launch_gate]
@@ -12022,24 +12022,24 @@ source = "6e5884b9dbc6"
 text = "The pinned version of the clone {clone} is {pin}, older than the first release ({since}) that hands a harness typed by name over to the clone's bootstrap. Stopping without opening a pane. The PATH of this pane would keep that version, and even after the clone's pin is raised, the commands that the harness tells the Worker to type (harness tasks report and the like) would run on it and fail. Fix: type git pull --ff-only in that clone, and then type this again. The one who types it is the session of that clone or a person; the side that typed this command does not advance a clone that is not its own (the working trees of other clones are not written). For restart --new, a Worker running in that clone can type it first"
 
 [start.old_pin]
-source = "2ccf536137a4"
-text = "There is a clone whose pinned version is older than the first release ({since}) that hands a harness typed by name over to the clone's bootstrap, so this stops without starting tmux. Starting it as is would leave that pane's PATH on the old version, and even after the clone's pin is raised, the commands that the harness tells the Worker to type (harness tasks report and the like) would run on it and fail"
+source = "540563436bed"
+text = "tmux is not started, because a clone has a pinned version older than {since}. Before that release, a harness typed by name is not handed over to the clone's bootstrap. The PATH of its pane would stay on the old version, and even after the clone's pin is raised, the commands that the harness tells the Worker to run (harness tasks report and the like) would run on that version and fail"
 
 [start.old_pin_clone]
 source = "f2de69429408"
 text = "  {clone} (pin {pin})"
 
 [start.old_pin_fix]
-source = "408dcc7d0197"
-text = "To fix: the session of that clone or a person types git pull --ff-only in that clone (the launcher does not write the working trees of other clones). Type this again after the pin has been raised"
+source = "0d96f633a82f"
+text = "To fix: the session of that clone or a person runs git pull --ff-only in that clone (harness start does not change the working tree of another clone). After the pin has been raised, run harness start again"
 
 [start.plan_old_pin]
-source = "ee1d51efd4a5"
-text = "Clones whose pin is older than the first release ({since}) that has the handover: {count}"
+source = "62d947165ea1"
+text = "Clones whose pinned version is older than {since}: {count}"
 
 [start.checked_old_pin]
-source = "c3c33d4a09f7"
-text = "There is a clone with an old pin, so typing this without --check stops without starting tmux."
+source = "9e81e939fcd6"
+text = " A clone has an old pinned version, so without --check this exits without starting tmux."
 
 [watch.server.owner_unmanaged]
 source = "899a5eeeca7e"
@@ -12050,12 +12050,12 @@ source = "8d889d803379"
 text = "{id} is run by a process outside the watch (pid {pid}). The watch does not stop it"
 
 [workers.number_not_accepted]
-source = "4f963a086c74"
-text = "The number {number} to add is not accepted as a clone number for max_workers = {max}. Cannot add"
+source = "8b11d41e021b"
+text = "Cannot add, because the number {number} is not accepted as a clone number for max_workers = {max}"
 
 [workers.plan_assign]
-source = "83bf0caf1b60"
-text = "Assignment: harness tasks assign --worker {number} is accepted"
+source = "676f896fa09b"
+text = "Assignment: harness tasks assign --worker {number} accepts this number"
 
 [tasks.brief_block]
 source = "36db22b57459"
@@ -12126,19 +12126,19 @@ source = "d69cda9bc4e0"
 text = "cannot install the Sudachi dictionary of the document search: {why}"
 
 [start.boot_cleanup_waiting]
-source = "d92c965583f7"
-text = "WSL has just booted, and the boot-time cleanup of /tmp (systemd-tmpfiles-setup.service) is running. The cleanup removes the tmux socket, so the launch waits for it to end (at most {limit} seconds; Ctrl-C cancels)"
+source = "c389b0b1a445"
+text = "WSL has just booted, and the boot-time cleanup of /tmp (systemd-tmpfiles-setup.service) is running. The cleanup removes the tmux socket, so the start waits for it to end (at most {limit} seconds; Ctrl-C cancels)"
 
 [start.boot_cleanup_ended]
-source = "04473c477e93"
-text = "The cleanup of /tmp has ended (waited {waited} seconds). Going on with the launch"
+source = "b1feb8326be2"
+text = "The cleanup of /tmp has ended (waited {waited} seconds). Continuing the start"
 
 [start.boot_cleanup_unconfirmed]
-source = "a7b0cf70e128"
-text = "Waited {waited} seconds, but the end of the cleanup of /tmp could not be confirmed; going on with the launch. If the launch stops halfway, type it again after the cleanup has ended"
+source = "dc44a226d5fe"
+text = "The end of the cleanup of /tmp could not be confirmed after {waited} seconds; continuing the start anyway. If the start stops halfway, run it again after the cleanup has ended"
 
 [start.plan_boot_cleanup]
-source = "2e9882ef345a"
+source = "32e77b6fc4a2"
 text = "WSL has just booted, and the boot-time cleanup of /tmp is running. harness start would wait for it to end before starting (--check does not wait)"
 
 [private_dir.not_dir]
@@ -12470,16 +12470,16 @@ source = "d64753d4201a"
 text = "{unanswered}. Nothing was done; the command can be run again"
 
 [restart.screen_not_watched]
-source = "9578aa569964"
-text = "{unanswered}. The screen of pane {pane} was not checked (read it with tmux capture-pane -p -t {pane})"
+source = "80a2ed69175f"
+text = "{unanswered}. The screen of pane {pane} was not checked (check it with tmux capture-pane -p -t {pane})"
 
 [workers.trust_unanswered]
 source = "9578aa569964"
 text = "{unanswered}. The screen of pane {pane} was not checked (read it with tmux capture-pane -p -t {pane})"
 
 [workers.set_key_unanswered]
-source = "8619d4978340"
-text = "{unanswered}. It is not known whether the key {key} was typed into pane {pane}"
+source = "71b0fe0b28f3"
+text = "{unanswered}. It is not known whether the key {key} was sent to pane {pane}"
 
 [message.hold_unanswered]
 source = "932a3fdf6a52"

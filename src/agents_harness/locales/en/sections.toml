@@ -745,7 +745,7 @@ en_hash = "1a541fd88d97"
 file = "src/agents_harness/prompts/organizer.md"
 ja = "worker-のモデルと-effort"
 en = "the-model-and-effort-of-a-worker"
-ja_hash = "212cc47795db"
+ja_hash = "4d3612589bf8"
 en_hash = "932a3ef0ba88"
 
 [[section]]

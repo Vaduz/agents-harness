@@ -53,7 +53,7 @@ pub fn read_port() -> Result<u16, String> {
     let values = config::section::values_strict("launch", &defaults::defaults("launch")).map_err(|why| {
         msg!(
             "start.web_port_unreadable",
-            "[launch] の web_port を読むところだが、設定を読めない（{why}）",
+            "設定を読めないので、[launch] の web_port が分からない（{why}）",
             why = why
         )
     })?;
@@ -86,7 +86,7 @@ pub fn window_argv(ttyd: &str, port: u16, socket: &[String], session: &str) -> R
     match argv.iter().find(|part| part.ends_with(';')) {
         Some(part) => Err(msg!(
             "start.web_semicolon",
-            "ttyd の window のコマンドに、`;` で終わる引数（{part}）は渡せない（tmux がコマンドの区切りとして読む）",
+            "ttyd のウィンドウのコマンドに、`;` で終わる引数（{part}）は渡せない（tmux がコマンドの区切りと解釈する）",
             part = part
         )),
         None => Ok(argv),
@@ -98,13 +98,13 @@ pub fn listen_problem(port: u16, error: &std::io::Error) -> String {
     if error.kind() == std::io::ErrorKind::AddrInUse {
         msg!(
             "start.web_port_in_use",
-            "port {port} は別のプロセスが使っているので、ttyd を起動しない（そのプロセスには触らない）。[launch] の web_port を変えるか、使っているプロセスを終わらせてから打つ",
+            "ポート {port} を別のプロセスが使っているので、ttyd を起動しない（そのプロセスは変更しない）。[launch] の web_port を変えるか、そのプロセスを終了させてから実行し直す",
             port = port
         )
     } else {
         msg!(
             "start.web_port_unusable",
-            "port {port} で待ち受けられないので、ttyd を起動しない: {err}",
+            "ポート {port} で待ち受けられないので、ttyd を起動しない: {err}",
             port = port,
             err = error
         )
@@ -154,7 +154,7 @@ pub fn ensure(root: &Path) -> Result<PathBuf, String> {
         Ttyd::NoMise => {
             return Err(msg!(
                 "start.web_no_mise",
-                "ttyd が入っておらず、入れる mise も無いので、--web は使えない（{help}）",
+                "ttyd が無く、インストールに使う mise も無いので、--web は使えない（{help}）",
                 help = mise_help()
             ));
         }
@@ -164,7 +164,7 @@ pub fn ensure(root: &Path) -> Result<PathBuf, String> {
         "{}",
         msg!(
             "start.web_installing",
-            "ttyd {version} を mise で入れる（mise install {spec}。設定の mise.toml は書かない）",
+            "ttyd {version} を mise でインストールする（mise install {spec}。mise.toml は書かない）",
             version = VERSION,
             spec = spec()
         )
@@ -179,7 +179,7 @@ pub fn ensure(root: &Path) -> Result<PathBuf, String> {
     if !done.success() {
         return Err(msg!(
             "start.web_install_failed",
-            "ttyd {version} を mise で入れられなかった: {why}",
+            "mise で ttyd {version} をインストールできない: {why}",
             version = VERSION,
             why = last_line(&done)
         ));
@@ -188,7 +188,7 @@ pub fn ensure(root: &Path) -> Result<PathBuf, String> {
         Ttyd::Ready(path) => Ok(path),
         _ => Err(msg!(
             "start.web_install_missing",
-            "mise install は終わったが、ttyd の実行ファイルが見つからない（mise where {spec}）",
+            "mise install は終了したが、ttyd の実行ファイルが無い（mise where {spec} で確認する）",
             spec = spec()
         )),
     }
@@ -218,7 +218,7 @@ pub fn prepare(root: &Path, tmux: &Tmux, session: &str, port: u16, session_exist
             "{}",
             msg!(
                 "start.web_present",
-                "ttyd の window {window} は既に在るので、足さない。ブラウザで開く: {url}",
+                "ttyd のウィンドウ {window} はすでにあるので、追加しない。ブラウザで開く: {url}",
                 window = WINDOW,
                 url = url(port)
             )
@@ -255,7 +255,7 @@ pub fn open(tmux: &Tmux, root: &Path, session: &str, port: u16, ttyd: &Path) -> 
                 "{}",
                 msg!(
                     "start.web_opened",
-                    "ttyd の window {window} を足した。ブラウザで開く: {url}",
+                    "ttyd のウィンドウ {window} を追加した。ブラウザで開く: {url}",
                     window = WINDOW,
                     url = url(port)
                 )
@@ -266,7 +266,7 @@ pub fn open(tmux: &Tmux, root: &Path, session: &str, port: u16, ttyd: &Path) -> 
         if matches!(window_exists(tmux, session), Ok(false)) {
             return Err(msg!(
                 "start.web_ended",
-                "ttyd が起動してすぐに終わった（window {window} が消えた）。port {port} と ttyd のバージョンを確認する",
+                "ttyd が起動の直後に終了した（ウィンドウ {window} が無い）。ポート {port} と ttyd のバージョンを確認する",
                 window = WINDOW,
                 port = port
             ));
@@ -275,7 +275,7 @@ pub fn open(tmux: &Tmux, root: &Path, session: &str, port: u16, ttyd: &Path) -> 
     }
     Err(msg!(
         "start.web_no_listen",
-        "ttyd の window を足したが、{seconds} 秒たっても port {port} で待ち受けない",
+        "ttyd のウィンドウを追加したが、{seconds} 秒たってもポート {port} で待ち受けない。ウィンドウの表示を確認する",
         seconds = LISTEN_WAIT.as_secs(),
         port = port
     ))

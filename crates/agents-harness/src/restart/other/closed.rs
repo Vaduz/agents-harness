@@ -26,7 +26,7 @@ fn close_mode(root: &Path) -> Result<(Mode, Source), String> {
     if let Some(changed) = config_changed(root) {
         return Err(msg!(
             "restart.closed_uncommitted",
-            "--closed は [{section}] の {key} を読むところだが、{changed}。commit してから打つ",
+            "--closed は [{section}] の {key} を使うが、{changed}。commit してから実行し直す",
             section = CLOSED_SECTION,
             key = key,
             changed = changed
@@ -36,7 +36,7 @@ fn close_mode(root: &Path) -> Result<(Mode, Source), String> {
     config::section::values_strict(CLOSED_SECTION, &defaults::defaults(CLOSED_SECTION)).map_err(|why| {
         msg!(
             "restart.closed_unreadable",
-            "--closed は [{section}] の {key} を読むところだが、設定を読めない（{why}）",
+            "--closed は [{section}] の {key} を使うが、設定を読めない（{why}）",
             section = CLOSED_SECTION,
             key = key,
             why = why
@@ -61,7 +61,7 @@ fn setting_line(mode: Mode, source: Source, config_path: &Path) -> String {
         ),
         Source::EarlierKey(value) => msg!(
             "restart.closed_setting_earlier",
-            "設定: {path} の [{section}] {earlier} = {value}（前のキー。{key} が書かれていないので {mode} と読む）",
+            "設定: {path} の [{section}] {earlier} = {value}（以前のキー。{key} が書かれていないので {mode} と解釈する）",
             path = config_path.display(),
             section = CLOSED_SECTION,
             earlier = EARLIER_KEY.to_lowercase(),
@@ -98,7 +98,7 @@ pub(in crate::restart) fn restart_closed(options: &Options, target: &str, caller
             println!("{line}");
             println!(
                 "\n{}",
-                msg!("restart.closed_none", "none なので、対象のペインに何もしない。")
+                msg!("restart.closed_none", "none なので、対象のペインには何もしない。")
             );
             0
         }

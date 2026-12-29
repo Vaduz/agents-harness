@@ -49,13 +49,13 @@ fn sent(io: &Io, args: &[&str], pane: &str, key: &str) -> Result<(), String> {
         Ok(Some(_)) => Ok(()),
         Ok(None) => Err(msg!(
             "workers.set_key_failed",
-            "tmux send-keys が断られた（ペイン {pane}、キー {key}）",
+            "tmux send-keys が失敗した（ペイン {pane}、キー {key}）",
             pane = pane,
             key = key
         )),
         Err(unanswered) => Err(msg!(
             "workers.set_key_unanswered",
-            "{unanswered}。ペイン {pane} にキー {key} を打てたかどうかは分からない",
+            "{unanswered}。ペイン {pane} にキー {key} を送れたかは分からない",
             unanswered = unanswered,
             pane = pane,
             key = key
@@ -132,12 +132,12 @@ pub(super) fn press_when(io: &Io, pane: &str, key: &str, wanted: impl Fn(&str) -
         Some(text) if wanted(&text) => press(io, pane, key),
         Some(_) => stop(msg!(
             "workers.set_screen_gone",
-            "キー {key} を送る前に画面を読んだが、そのキーを受ける画面（選択画面・目盛り・確認）が出ていない。何も送らずにやめた",
+            "キー {key} を送る前に画面を読んだが、そのキーを受け付ける画面（モデルの選択・effort の選択・確認）が表示されていない。何も送らずに中止した",
             key = key
         )),
         None => stop(msg!(
             "workers.set_pane_unreadable",
-            "キー {key} を送る前にペイン {pane} の画面を読めない。何も送らずにやめた",
+            "キー {key} を送る前にペイン {pane} の画面を読めない。何も送らずに中止した",
             key = key,
             pane = pane
         )),

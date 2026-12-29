@@ -51,10 +51,10 @@ hook の配線と git の hook は、派生リポジトリでは bootstrap の .
     link-sweep        リンクの一覧からコマンドで判定できる形を出力する（doc-link-audit の skill が使う）
 
   エージェントのセッション:
-    start             Organizer と Worker を立ち上げる起動係
-    stop              リポジトリの tmux セッションのエージェントを穏やかに終わらせてから、セッションを閉じる（--force で busy や未 commit を越える。--check で見るだけ）
-    restart           セッションが自分のペインで自分を再起動する（--resume か --new。--check で見るだけ。--status で harness restart で再起動したかを確認する。Organizer は --pane か --worker で Worker のペインを再起動する）
-    workers           Organizer が Worker のペインを、設定の最小と最大の範囲で足し引きし、動いている Worker のモデルと effort を替える（list・add・remove・set。--check で見るだけ）
+    start             Organizer と Worker の tmux セッションを起動する
+    stop              リポジトリの tmux セッションのエージェントを終了させて、セッションを閉じる（--force は停止条件を無視する。--check は予定の表示だけ）
+    restart           セッションが自分のペインで claude か codex を再起動する。Organizer は Worker のペインも再起動できる（--check は予定の表示だけ）
+    workers           Worker のペインを追加・削除・開き直し、動いている Worker のモデルと effort を変える（--check は予定の表示だけ）
     message           Claude と Codex のセッションの間でメッセージを送る（send・read・list。宛先が idle なら通知の 1 行をペインへ打つ）
     tasks             Worker の担当（どの clone がどの Issue を持つか）を記録する（assign・reject・accept・withdraw・report・list・brief。割り当てと報告は Worker への伝達と一緒に行う）
     recall            hook が clone の外に保管した、セッションの発言と打ったコマンドを探す（search・show・list・sweep・import。ホストが元の会話の記録を消した後も探せる）
@@ -1111,115 +1111,207 @@ link-sweep — リンクの一覧からコマンドで判定できる形を出�
 ### start
 
 ```text
-start — Organizer と Worker を立ち上げる起動係
+start — Organizer と Worker の tmux セッションを起動する
 
-Organizer と Worker を 1 コマンドで立ち上げる起動係。
+Organizer と Worker の tmux セッションを 1 コマンドで起動する。
 
-    harness start [tmuxp load への追加の引数]
-    harness start --web     tmux のセッションをブラウザから操作する ttyd の window を足す
-    harness start --check   何をするかを列挙して何もしない
-    harness start --help    この説明を出して何もしない
+    harness start [--web] [--check] [tmuxp load への引数]
 
-打った場所の clone が Organizer で、そのディレクトリ名の番号違い（`<名前>2` …）を Worker の clone として扱う。
-無ければ origin から用意してから立ち上げる（→ src/agents_harness/docs/multi-agent.md#起動の形）。引数は clone より
-先に解き、`--check` は 1 バイトも書かずに、用意する clone と起動するペインを出して終わる。起動は、何かを作る前に、tmux と tmuxp が PATH に在るかを見て、無ければ入れ方を出して 1 で終わる（`--check` は見ない）。役割文を持たない clone が
-在れば tmux を起動しない。配線（`.claude/settings.json`・ホストの入口のリンク）を持たない既存の clone も同じ。ハーネスの配線を `.gitignore` が無視しているとき（無視したファイルは他の clone に届かない）も、Worker の clone を作らず tmux を起動せずに止まる（`--check` も）。ハーネスのファイル（届けたファイル・seed・固定と設定）が commit されていないとき（`harness init` の後、commit の前）は、HEAD に無いものを、この回に作る Worker の clone へ写し（`.git/info/exclude` に書く。既に在る clone には触らない）、HEAD と違うファイルが在るかぎり、毎回、警告を出す（start は commit も push もしない）。
+実行すること:
+- 実行した clone を Organizer にする。Worker の clone は、同じ親ディレクトリにある番号違い（`<名前>2` …）。無い clone は origin から作る。
+- 配置 `.agents/harness/tmuxp.yaml`（ハーネスのリポジトリでは `src/agents_harness/tmuxp.yaml`）を tmuxp で読み込む。リポジトリに `.config/tmuxp.yaml` があれば、そちらだけを読み込む。
+- 役割ごとの引数を、設定の `[launch]` の organizer_flags・worker_flags（Codex は codex_organizer_flags・codex_worker_flags）から加える。
+- 配置が Worker のペインを書いていなければ、min_workers の数の Worker を追加する。
+- Worker のペインを開く前に、worker_copy_files（既定は `.env`）のファイルを Worker の clone にコピーする。git が無視していないコピー先にはコピーしない。
+- commit していないハーネスのファイルがあれば、この実行で作る Worker の clone にコピーして `.git/info/exclude` に書き、警告を出す。すでにある clone は変更しない。commit と push はしない。
+- WSL の起動直後は、`/tmp` の掃除が終わるのを待ってから起動する。掃除は tmux のソケットを消す。待つ時間には上限がある。--check は待たない。
 
-harness init を打っていないリポジトリ（配置も固定の設定も届けたファイルの置き場も無い）では、端末から打つと `harness init` を実行するかを聞き、はいなら実行してから続ける。端末でない・いいえ・`--check` のときは、打つものを言って止まる。init 済みで配置だけが無いリポジトリは、`harness sync` を打つよう言って止まる。同梱の配置だけでは起動しない（役割文と guard の配線が無い Organizer になるため）。init が終了コード 1 で終わっても、起動に要るもの（配置・役割文・配線）が揃っていれば、続けて立ち上げる。
+起動しない条件:
+- tmux か tmuxp が PATH に無い（--check は確認しない）。
+- 役割文か、設定ファイル（`.claude/settings.json` とホストのリンク）を持たない Worker の clone がある。
+- ハーネスが必要とする設定ファイルを `.gitignore` が無視している。
+- Worker の clone の固定したバージョンが古く、名前を指定して実行した harness をその clone の bootstrap に引き継がない。
+- 配置が無い。`harness init` を実行していないリポジトリでは、ターミナルから実行すると実行するかを聞く。init 済みで配置だけが無ければ、`harness sync` を実行するように案内する。init が終了コード 1 でも、起動に必要なもの（配置・役割文・設定ファイル）が揃っていれば、続けて起動する。
 
-Worker のペインを開く前に、設定の `[launch]` の worker_copy_files（既定は `.env`）のファイルを、Organizer の clone から Worker の clone へ写す（写し先を git が無視していなければ写さない。`--check` は予定を出すだけで、値は出さない）。
+オプション:
+    --web        セッションに ttyd のウィンドウ `web` を追加し、ブラウザからセッションを操作できるようにする
+    --check      実行することを表示するだけで何もしない
+    -h, --help   この説明を表示する
+    その他の引数は `tmuxp load` に渡す（`-d`、`-L <名前>`、`-S <パス>` など）。
 
-`--web` は、そのリポジトリのセッションに、ttyd（ブラウザから端末を開く道具）を動かす window `web` を足し、ttyd をそのセッションに attach させる（セッションが既に在るときも、window が無ければ足す）。ttyd は loopback の `127.0.0.1` だけで待ち受け（port は設定の `[launch]` の web_port、既定 7681。使われていれば理由を出して止まる）、ブラウザからの入力を許し、別の origin からの WebSocket を拒否する。ブラウザから attach したクライアントは window の大きさに関与しない。ttyd が無ければ、ハーネスが決めたバージョンを mise で入れる（mise の設定は書かない）。別の端末から開く経路（`tailscale serve`）は設定しない。`--check` は足す window と起動の行と入れるかどうかを出すだけで、何も入れない。
+`--web` の条件:
+- ttyd は `127.0.0.1` だけで待ち受ける。ポートは `[launch]` の web_port（既定は 7681）で、使われていれば起動しない。
+- ブラウザからの入力を受け付け、別の origin からの WebSocket を拒否する。ブラウザの接続は、ウィンドウの大きさを変えない。
+- ttyd が無ければ、ハーネスが指定するバージョンを mise でインストールする。mise の設定ファイルは書かない。
+- セッションがすでにあるときは、ウィンドウが無ければ追加する。
+- 別のデバイスから開くための設定（`tailscale serve`）はしない。
 
-WSL のディストリビューションの起動直後に、起動時の `/tmp` の掃除が動いているときは、tmux のソケットが消されないように、終わりを待ってから起動する（待っていることを端末に出し、上限の時間で打ち切って続ける。`--check` は待たず、そう言うだけ）。
+終了コード:
+    0  起動した。--check では起動を止める条件が無い
+    1  起動しない条件に該当した、または失敗した
+    tmuxp が失敗したときは、その終了コード
 
-配置は `.agents/harness/tmuxp.yaml`（ハーネスのリポジトリでは `src/agents_harness/tmuxp.yaml`）が持ち、リポジトリが自前の `.config/tmuxp.yaml` を置いていればそれを読む。この道具はそこへ値を環境変数で渡すだけ。役割ごとに足す引数は設定の `[launch]`
-（organizer_flags / worker_flags、Codex は codex_organizer_flags / codex_worker_flags）から読む。
+詳しくは src/agents_harness/docs/multi-agent.md#起動の形 を参照。
 ```
 
 ### stop
 
 ```text
-stop — リポジトリの tmux セッションのエージェントを穏やかに終わらせてから、セッションを閉じる（--force で busy や未 commit を越える。--check で見るだけ）
+stop — リポジトリの tmux セッションのエージェントを終了させて、セッションを閉じる（--force は停止条件を無視する。--check は予定の表示だけ）
 
-リポジトリの tmux セッションのエージェントを穏やかに終わらせてから、セッションを閉じる。`harness start` の対。
+リポジトリの tmux セッションのエージェントを終了させてから、セッションを閉じる。`harness start` の逆の操作。
 
-    harness stop [-L <名前> | -S <パス>]   セッション全体（Organizer・Worker・watch・web の window）を終わらせて閉じる
-    harness stop --force                   busy・waiting のエージェントと、commit していない変更や remote に無い commit がある clone を越えて終わらせる
-    harness stop --check                   何をするかを出して何もしない
-    harness stop --help                    この説明を出して何もしない
+    harness stop [-L <名前> | -S <パス>] [--force] [--check]
 
-打った clone のために `harness start` が組むセッション（配置の session_name）を、端末か Organizer のペインから終わらせる。`-L` と `-S` は `start` と同じで、tmux のサーバを選ぶ（無ければ `TMUX` が指すサーバか既定のサーバ）。
-エージェントが busy か waiting のとき、clone に commit していない変更かどの remote にも無い commit があるときは、ペインと理由を出して何もしない（`harness workers remove` と同じ判定。`--check` でも）。`--force` は越え、変更は clone に残る。
-終わらせ方は、各エージェントに Escape と Ctrl-C を送り（Claude も Codex も同じ。会話の記録は回ごとに書かれていて、次の `harness start` の後に `claude --resume` か `codex resume` で続けられる）、30 秒まで待つ。
-その後も終わらないエージェントが居れば、何も kill せず、セッションを残して理由を出し、終了コード 1 で終わる。全部が終わったらセッションを閉じる（watch と web の window も閉じる）。Organizer のペインから打ったときは、
-ほかを終わらせた後、このペインを tmux サーバへ渡して終わらせ、最後にセッションを閉じる（`harness restart` と同じ渡し方）。セッションが無いときは、何もせずに理由を出して 1 で終わる。clone は消さず、共有の Codex の daemon には触れない
-（→ src/agents_harness/docs/multi-agent.md#起動の形）。
+対象:
+- 実行した clone のために `harness start` が作るセッション（配置の session_name）。Organizer・Worker・watch・web のウィンドウをすべて閉じる。
+- 実行できるのは、Organizer のペインか、セッションの外のターミナル。
+
+止める条件（`--check` でも判定する）:
+- エージェントが busy か waiting。状態を読めない Claude のエージェントも含む。stop を実行したペインの状態は見ない。
+- clone に commit していない変更か、どの remote にも無い commit がある。git の状態を読めない clone も含む。
+
+終了の手順:
+- 各エージェントに Escape と Ctrl-C を送り、30 秒まで待つ。
+- 終了しないエージェントがあれば、何も kill せず、セッションを残す。
+- 全部が終了したら、セッションを閉じる。
+- Organizer のペインから実行したときは、そのペインの終了を tmux サーバに任せ、サーバがその後でセッションを閉じる。
+
+clone は消さない。共有の Codex の daemon には触れない。会話は、次の `harness start` の後に `claude --resume` か `codex resume` で続けられる。
+
+オプション:
+    -L <名前>, -S <パス>   tmux のサーバを選ぶ。書かなければ TMUX が指すサーバか既定のサーバ
+    --force                止める条件があっても終了させる。変更と commit は clone に残る
+    --check                予定を表示するだけで何もしない
+    -h, --help             この説明を表示する
+
+終了コード:
+    0  セッションを閉じた（Organizer のペインからは、閉じる操作を tmux サーバに渡した）。--check では止める理由が無い
+    1  セッションが無い、止める理由がある、終了しないエージェントがある、tmux が失敗した
+    2  引数の誤り
+
+詳しくは src/agents_harness/docs/multi-agent.md#起動の形 を参照。
 ```
 
 ### restart
 
 ```text
-restart — セッションが自分のペインで自分を再起動する（--resume か --new。--check で見るだけ。--status で harness restart で再起動したかを確認する。Organizer は --pane か --worker で Worker のペインを再起動する）
+restart — セッションが自分のペインで claude か codex を再起動する。Organizer は Worker のペインも再起動できる（--check は予定の表示だけ）
 
-Organizer / Worker のセッションが、自分のペインで自分を再起動する。
+Organizer と Worker のペインの claude か codex を再起動する。
 
-    harness restart --resume   今の会話を続けて再起動する
-    harness restart --new      役割文だけで新しく再起動する
-    harness restart --resume --check   何をするかを出すだけで何もしない
-    harness restart --status   このセッションが harness restart で再起動したかを確認する
-    harness restart --pane <ペイン id> --resume   Organizer が Worker のペインを再起動する
-    harness restart --worker <番号> --new       同じ（Worker の clone の番号で指す）
-    harness restart --worker <番号> --closed    Organizer が Issue を閉じた後に、担当していた Worker のペインの会話を新しくする
-                                               （設定の [harness] worker_on_close が auto なら、CLI のバージョンが導入済みより遅れていれば再起動し、
-                                               遅れていなければ /clear を送る・clear ならいつも /clear を送る・restart ならいつも再起動する・
-                                               none なら何もしない。既定は auto）
-    harness restart --resume --from-config   argv のフラグを捨て、commit した設定の [launch] から組んで、会話を続けて再起動する
-    harness restart --role <organizer|worker> --resume   手で起動したペイン（AGENT_ROLE が無い）の役割を渡す（--new とも組める）
+    harness restart --resume|--new [--from-config] [--role organizer|worker] [--check]
+    harness restart --resume|--new (--worker <番号> | --pane <ペイン id> [--role worker]) [--from-config] [--check]
+    harness restart --closed (--worker <番号> | --pane <ペイン id> [--role worker]) [--check]
+    harness restart --status
 
-セッションの中（Bash）から打つ。自分のペインと --resume では、再起動するフラグは動いているエージェントの argv を使い
-回し、設定の `[launch]` は読み直さない（使い回すフラグが無いときだけ、commit した設定から組む）。Organizer が --pane か
---worker で指したペインを --new か --closed で再起動するときは、argv のフラグを捨てて commit した設定の `[launch]` から
-組む。この再起動の前に、設定の `[launch]` の worker_copy_files のファイルを Organizer の clone から Worker の clone へ写す（--check は予定を出すだけ）。--worker で指したペインを --new か --closed で再起動したときは、ペインを tmux へ渡した後に、その Worker の clone の tmp/claude-<8 桁>-*/ のうち、名前の 8 桁が、動いているどの会話の id の先頭 8 桁とも違うものを消す（harness tmp-clean と同じ。担当が終わった clone だけ。git が追跡するファイルを含むものは残す。--check は消すものを出すだけ。設定の [harness] worker_tmp_clean が false なら消さない）。organizer_flags の変更は、次の start か手で起動するときにだけ効く。手で付けたフラグを保つなら --resume を使うか、
-設定に書く。--from-config は --resume か --new に付けて、動いているエージェントの argv のフラグを捨て、commit した設定の `[launch]`（役割に応じて organizer_flags・worker_flags・Codex の codex_*_flags）から組む（argv のフラグが誤っているか足りないペインを直す）。会話の id は、argv の --resume の値でなく、ハーネスが読んだ全体を使う。自分のペインでも、Organizer が --pane か --worker で指した Worker のペインでも使える。Worker が自分のペインに打つことは止める（自分の clone の設定に書いたフラグで、確認なしに自分を再起動する形になるため）。設定のファイルが HEAD と違えば --check でも止める。--check は、捨てるフラグと組んだ行を出す。Organizer のモデルが Fable（フラグの --model が fable か claude-fable- で始まる id）のときは、argv に無ければ、
-advisor の道具を止めるフラグ --settings を足す（Worker と Codex は足さない）。ペインの起動コマンドが claude か codex を起動する行を含むとき
-（zsh -ic 'claude …; exec zsh' の形）は、再起動すると、そのコマンドが役割の環境変数なしで実行し直されるので、理由を出して止める。--new と --closed で新しく始める会話は、再起動する clone が Worker の clone で、担当が作業中なら、最初の入力に担当の Issue と、割り当て（差し戻しの後は差し戻しも）の内容を読む harness tasks brief を言い、新しいセッションが自分から着手する（--resume と、担当が無い・報告済み・終了の clone には付けない。Codex は何もしない最初の入力の代わりに渡す）。--closed が clear のとき（と、auto で、セッションの CLI が導入済みより遅れていないか遅れを決められないとき）は、担当が終了・セッションが idle・入力欄が空・保留のメッセージが無いときだけ /clear をペインへ打ち、会話の id が替わるのを確認する（合わなければ理由を出して終了コード 1 で終わる。--check は何も打たずに同じ判断を出す）。auto は、比べた 2 つのバージョン（動いているものと導入済みのもの）と、どちらを選んだかの理由を先に出す（遅れを決められないときは /clear の側に倒す）。auto で再起動する側も、/clear と同じ条件（担当が終了・idle・入力欄が空・保留のメッセージが無い）を満たすときだけ再起動し、合わなければ再起動せずに理由を出して終了コード 1 で終わる（restart を書いた設定は、この条件を見ない）。Codex のペインは auto でも clear でも再起動する。終わらせることと再起動することは tmux サーバへ渡し、
-再起動したことはペインの tmux のオプション（@agents-harness-restart）に記録する。再起動した側は --status と
-SessionStart の知らせで確認できる（→ src/agents_harness/docs/multi-agent.md#起動の形）。
+モード:
+    --resume   今の会話を続けて再起動する
+    --new      新しい会話で再起動する
+    --closed   Organizer が Issue を閉じた後に、担当していた Worker のペインの会話を新しくする
+    --status   このペインが harness restart で再起動されたかを表示する
+
+対象:
+- --worker も --pane も書かなければ、実行したセッションのペイン。セッションの中の Bash から実行する。
+- --worker <番号> か --pane <ペイン id> は Worker のペイン。Organizer のペインだけが指定できる。
+- ペインの起動コマンドに claude か codex を起動する行があるときは、再起動しない。
+
+起動の引数:
+- 自分のペインと --resume では、動いているエージェントの argv のフラグを使い回す。使い回すフラグが無いときは、commit した設定の `[launch]` から作る。
+- 設定から引数を作るときに、設定のファイルに commit していない変更があれば、再起動しない（--check でも）。
+- ほかのペインの --new と --closed では、commit した設定の `[launch]` から作る。
+- --new と --closed で、再起動する clone の担当が作業中なら、新しい会話の最初の入力に、担当の Issue と `harness tasks brief` を入れる。
+- --from-config を --resume か --new に付けると、argv のフラグを使わず、commit した設定の `[launch]` から作る。フラグが誤っているか足りないペインを直すときに使う。
+- Worker は自分のペインに --from-config を使えない。Organizer が --worker を指定して実行する。
+- 使う設定は、役割に応じて organizer_flags・worker_flags・codex_organizer_flags・codex_worker_flags。
+- モデルが Fable の claude の Organizer には、argv に無ければ、advisor ツールを無効にする --settings を追加する。
+- --resume の会話の id は、ハーネスが読み取った id の全体を使う。
+
+ほかのペインを再起動するときの追加の処理:
+- 再起動の前に、`[launch]` の worker_copy_files のファイルを Organizer の clone から Worker の clone にコピーする。
+- --new と --closed では、その clone の `tmp/claude-<8 桁>-*/` のうち、動いている会話のものでないディレクトリを削除する。対象は担当が終了した clone だけで、git が追跡するファイルのあるディレクトリは残す。`[harness] worker_tmp_clean = false` なら削除しない。
+
+--closed の動き（`[harness] worker_on_close`。既定は auto）:
+    auto      エージェントのバージョンが、インストール済みのバージョンより古ければ再起動し、そうでなければ /clear を送る
+    clear     /clear を送る
+    restart   条件を確認せずに再起動する
+    none      何もしない
+- Codex のペインは、auto でも clear でも、条件を確認せずに再起動する。
+- claude のペインに /clear を送るのと、auto で再起動するのは、担当が終了し、セッションが idle で、入力欄が空で、保留のメッセージが無いときだけ。満たさなければ終了コード 1。
+- /clear の後は、会話の id が変わったことを確認し、`[launch]` のプロファイル（モデルと effort）を Worker に適用する。
+- モデルの画面が閉じたと確認できなければ、終了コード 1 で終わる。
+
+再起動は tmux サーバに任せる。記録はペインの tmux のオプション（@agents-harness-restart）に残り、--status と SessionStart の知らせで確認できる。
+
+オプション:
+    --role <organizer|worker>   手動で起動したペイン（AGENT_ROLE が無い）の役割を指定する
+    --check                     予定を表示するだけで何もしない
+    -h, --help                  この説明を表示する
+
+終了コード:
+    0  再起動を tmux サーバに渡した。/clear を送った。--check では止める理由が無い。--status では再起動されている
+    1  止める理由がある、または失敗した。--status では再起動の記録が無いか一致しない
+    2  引数の誤り
+
+詳しくは src/agents_harness/docs/multi-agent.md#起動の形 を参照。
 ```
 
 ### workers
 
 ```text
-workers — Organizer が Worker のペインを、設定の最小と最大の範囲で足し引きし、動いている Worker のモデルと effort を替える（list・add・remove・set。--check で見るだけ）
+workers — Worker のペインを追加・削除・開き直し、動いている Worker のモデルと effort を変える（--check は予定の表示だけ）
 
-Organizer が Worker のペインを、設定の最小と最大の範囲で足し引きする。
+Worker のペインを追加・削除・開き直し、動いている Worker のモデルと effort を変える。
 
-    harness workers list                          今の Worker と数を、最小と最大と並べて出す
-    harness workers add [--agent claude|codex]    Worker の clone を用意し、ペインを作って Worker を起動する
-    harness workers remove --worker <番号>        指した Worker のエージェントを終わらせ、そのペインを閉じる
-    harness workers set --worker <番号> [--model <名前>] [--effort <段階>]
-                                                  動いている Worker のモデルと effort を、ペインを建て直さずに、そのセッションだけ替える
-    harness workers open --worker <番号> --resume [<会話の id>] [--agent claude|codex]
-                                                  在る clone（担当の途中の clone など）のペインを、前の会話を続けて開く
-    harness workers open --worker <番号> --new [--agent claude|codex]
-                                                  同じ clone を、新しい会話で開く
-    harness workers add --check                   何をするかを出して何もしない（remove・set・open も同じ）
+    harness workers list
+    harness workers add [--agent claude|codex] [--check]
+    harness workers remove --worker <番号> [--check]
+    harness workers open --worker <番号> --resume [<会話の id>] [--agent claude|codex] [--check]
+    harness workers open --worker <番号> --new [--agent claude|codex] [--check]
+    harness workers set --worker <番号> [--model <名前>] [--effort <段階>] [--check]
 
-範囲は設定の `[launch]` の min_workers（既定 2）と max_workers（既定 4）。最大を超える add と、最小を割る remove は止める。
-1 つの window に置く Worker のペインは 4 つまでで、5 つ目からは次の window に置く。起動の行は commit した設定の `[launch]`
-（worker_flags。--agent codex は codex_worker_flags）から組む。add は、clone を用意した後、ペインを開く前に、worker_copy_files のファイルを Organizer の clone から写す。remove は、エージェントが busy か waiting のとき、clone に commit
-していない変更かどの remote にも無い commit があるときに止め、clone は消さない。add・remove・set・open は Organizer のペインから打つ
-（→ src/agents_harness/docs/multi-agent.md#起動の形）。
+使う設定:
+- `[launch]` の min_workers（既定 2）と max_workers（既定 4）が Worker の数の範囲。
+- 1 つのウィンドウに置く Worker のペインは 4 つまでで、超える分は次のウィンドウに置く。
+- 起動の行は `[launch]` の worker_flags（`--agent codex` は codex_worker_flags）から作る。
+- add と open は、ペインを開く前に、`[launch]` の worker_copy_files のファイルを Worker の clone にコピーする。
+- add・remove・set・open は、Organizer のペインから実行する。設定のファイルに commit していない変更があれば実行しない。
 
-open は、全部のセッションが終わった後など、ペインが無くなった clone を開き直す（clone は用意せず、在る clone だけ。ペインの数は add と同じ範囲と置き場で数える）。--resume か --new のどちらか 1 つを必ず付ける。
-続けない方がよい会話（最後の操作が事故の原因だった会話など）は --new を選ぶ。--resume は、~/.claude/projects/ の下の、その clone の project のディレクトリの会話の記録（<id>.jsonl）のうち、最後に書いたものを開き
-（tmux のサーバが終わると Claude Code は自分のセッションの記録を消すので、会話の記録が残る。--check が候補を新しい順に並べる）、会話の id を書けばそれを開く（形は UUID だけ。その clone の project のディレクトリに会話の記録が無ければ止める）。
---check は、候補の一覧・開く会話・担当の記録が持つ会話との一致・起動の行を出す。clone で生きているセッションが在るとき・同じ番号のペインが在るときは止める。Codex の Worker は --new だけ。
+サブコマンド:
+    list     Worker の一覧と数を、最小と最大と一緒に表示する。
+    add      Worker の clone を用意し、ペインを作って Worker を起動する。
+    remove   Worker のエージェントを終了させて、ペインを閉じる。clone は残す。
+    open     ペインの無い clone を開き直す。新しい clone は作らない。
+    set      動いている claude の Worker のモデルと effort を、そのセッションだけ変える。
 
-set は、`/model` の選択画面と `/effort` の目盛りへキーを打って、値をこのセッションだけに使う（`/model <名前>` の形は、ユーザの既定のモデルを書き換えるので使わない）。--model と --effort の両方を
-省くと、設定の `[launch]` の worker_odd_* / worker_even_* のうち、その番号のものを当てる。担当が作業中か受け入れ待ちのとき・入力欄に文が在るとき・idle でないときは、送らず理由を出して終了コード 1。
-Codex の Worker は対象の外。
+止める条件:
+- add は最大を超えるとき、remove は最小を下回るときに止まる。
+- remove は、エージェントが busy か waiting のとき、状態を読めない claude のエージェントのとき、clone に commit していない変更かどの remote にも無い commit があるときに止まる。
+- open は、最大を超えるとき、同じ番号のペインがあるとき、clone で生きているセッションがあるときに止まる。
+- set は、担当が作業中か報告済みのとき、入力欄に文字があるか入力欄を読めないとき、セッションが idle でないときなどに、キーを送らずに止まる。
+
+open の会話:
+- --new は新しい会話で開く。続けない方がよい会話があるときに使う。Codex の Worker は --new だけ。
+- --resume は、その clone の会話の記録（`~/.claude/projects/` の下の `<id>.jsonl`）のうち、最後に書かれたものを開く。
+- --resume <会話の id> は、指定した会話を開く。id は小文字の UUID で、その clone の記録が必要。
+- --check は、候補を新しい順に表示する。
+
+set の値:
+- --model と --effort を両方省くと、`[launch]` の worker_odd_* か worker_even_* のうち、番号に対応する値を使う。
+- `/model` と `/effort` の画面を操作して、このセッションだけに値を使う。ユーザの既定のモデルは変えない。
+- 画面が閉じたと確認できなければ、終了コード 1 で終わる。そのペインには何も入力せず、画面を見る。
+- `harness restart --closed` は、`/clear` を送った後に、この設定の値を Worker に適用する。
+
+オプション:
+    --check      予定を表示するだけで何もしない（list には使えない）
+    -h, --help   この説明を表示する
+
+終了コード:
+    0  成功した。--check では止める理由が無い
+    1  止める理由がある、または失敗した
+    2  引数の誤り
+
+詳しくは src/agents_harness/docs/multi-agent.md#起動の形 を参照。
 ```
 
 ### message
@@ -1443,7 +1535,7 @@ origin の取り込み（pull）は既定で off で、`[watch] pull = true` で
 on にしても、このマシンのエージェントのセッションが作業している clone では pull を断る。--once はその clone の fetch までで、「N commit が入る → …」と報告するだけで merge しない。
 居るセッションが全部 Organizer の clone では、`[watch] pull_allow_roles = ["organizer"]` と書くと pull を許す（役割が読めないセッションが居れば、書いても断る）。
 dev サーバ（`[[watch.servers]]` と --start）は、pull の値にもエージェントが clone で作業しているかにも依らず、probe・操作・起動時の起動の対象になる。
-pull の条件・branch・blocked（`pull_blocked`）・afterPull（`[[watch.after_pull]]`）・サーバの書き方は、ハーネスの README の「clone の群」にある。
+pull の条件・branch・blocked（`pull_blocked`）・afterPull（`[[watch.after_pull]]`）・サーバの書き方は、ハーネスの docs/dashboard.md の「clone グループ」にある。
 ```
 
 ### sessions

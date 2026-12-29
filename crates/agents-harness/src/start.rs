@@ -38,28 +38,45 @@ use crate::role;
 pub fn description() -> String {
     msg!(
         "start.help",
-        "Organizer と Worker を 1 コマンドで立ち上げる起動係。
+        "Organizer と Worker の tmux セッションを 1 コマンドで起動する。
 
-    harness start [tmuxp load への追加の引数]
-    harness start --web     tmux のセッションをブラウザから操作する ttyd の window を足す
-    harness start --check   何をするかを列挙して何もしない
-    harness start --help    この説明を出して何もしない
+    harness start [--web] [--check] [tmuxp load への引数]
 
-打った場所の clone が Organizer で、そのディレクトリ名の番号違い（`<名前>2` …）を Worker の clone として扱う。
-無ければ origin から用意してから立ち上げる（→ {ref:src/agents_harness/docs/multi-agent.md#起動の形}）。引数は clone より
-先に解き、`--check` は 1 バイトも書かずに、用意する clone と起動するペインを出して終わる。起動は、何かを作る前に、tmux と tmuxp が PATH に在るかを見て、無ければ入れ方を出して 1 で終わる（`--check` は見ない）。役割文を持たない clone が
-在れば tmux を起動しない。配線（`.claude/settings.json`・ホストの入口のリンク）を持たない既存の clone も同じ。ハーネスの配線を `.gitignore` が無視しているとき（無視したファイルは他の clone に届かない）も、Worker の clone を作らず tmux を起動せずに止まる（`--check` も）。ハーネスのファイル（届けたファイル・seed・固定と設定）が commit されていないとき（`harness init` の後、commit の前）は、HEAD に無いものを、この回に作る Worker の clone へ写し（`.git/info/exclude` に書く。既に在る clone には触らない）、HEAD と違うファイルが在るかぎり、毎回、警告を出す（start は commit も push もしない）。
+実行すること:
+- 実行した clone を Organizer にする。Worker の clone は、同じ親ディレクトリにある番号違い（`<名前>2` …）。無い clone は origin から作る。
+- 配置 `.agents/harness/tmuxp.yaml`（ハーネスのリポジトリでは `src/agents_harness/tmuxp.yaml`）を tmuxp で読み込む。リポジトリに `.config/tmuxp.yaml` があれば、そちらだけを読み込む。
+- 役割ごとの引数を、設定の `[launch]` の organizer_flags・worker_flags（Codex は codex_organizer_flags・codex_worker_flags）から加える。
+- 配置が Worker のペインを書いていなければ、min_workers の数の Worker を追加する。
+- Worker のペインを開く前に、worker_copy_files（既定は `.env`）のファイルを Worker の clone にコピーする。git が無視していないコピー先にはコピーしない。
+- commit していないハーネスのファイルがあれば、この実行で作る Worker の clone にコピーして `.git/info/exclude` に書き、警告を出す。すでにある clone は変更しない。commit と push はしない。
+- WSL の起動直後は、`/tmp` の掃除が終わるのを待ってから起動する。掃除は tmux のソケットを消す。待つ時間には上限がある。--check は待たない。
 
-harness init を打っていないリポジトリ（配置も固定の設定も届けたファイルの置き場も無い）では、端末から打つと `harness init` を実行するかを聞き、はいなら実行してから続ける。端末でない・いいえ・`--check` のときは、打つものを言って止まる。init 済みで配置だけが無いリポジトリは、`harness sync` を打つよう言って止まる。同梱の配置だけでは起動しない（役割文と guard の配線が無い Organizer になるため）。init が終了コード 1 で終わっても、起動に要るもの（配置・役割文・配線）が揃っていれば、続けて立ち上げる。
+起動しない条件:
+- tmux か tmuxp が PATH に無い（--check は確認しない）。
+- 役割文か、設定ファイル（`.claude/settings.json` とホストのリンク）を持たない Worker の clone がある。
+- ハーネスが必要とする設定ファイルを `.gitignore` が無視している。
+- Worker の clone の固定したバージョンが古く、名前を指定して実行した harness をその clone の bootstrap に引き継がない。
+- 配置が無い。`harness init` を実行していないリポジトリでは、ターミナルから実行すると実行するかを聞く。init 済みで配置だけが無ければ、`harness sync` を実行するように案内する。init が終了コード 1 でも、起動に必要なもの（配置・役割文・設定ファイル）が揃っていれば、続けて起動する。
 
-Worker のペインを開く前に、設定の `[launch]` の worker_copy_files（既定は `.env`）のファイルを、Organizer の clone から Worker の clone へ写す（写し先を git が無視していなければ写さない。`--check` は予定を出すだけで、値は出さない）。
+オプション:
+    --web        セッションに ttyd のウィンドウ `web` を追加し、ブラウザからセッションを操作できるようにする
+    --check      実行することを表示するだけで何もしない
+    -h, --help   この説明を表示する
+    その他の引数は `tmuxp load` に渡す（`-d`、`-L <名前>`、`-S <パス>` など）。
 
-`--web` は、そのリポジトリのセッションに、ttyd（ブラウザから端末を開く道具）を動かす window `web` を足し、ttyd をそのセッションに attach させる（セッションが既に在るときも、window が無ければ足す）。ttyd は loopback の `127.0.0.1` だけで待ち受け（port は設定の `[launch]` の web_port、既定 7681。使われていれば理由を出して止まる）、ブラウザからの入力を許し、別の origin からの WebSocket を拒否する。ブラウザから attach したクライアントは window の大きさに関与しない。ttyd が無ければ、ハーネスが決めたバージョンを mise で入れる（mise の設定は書かない）。別の端末から開く経路（`tailscale serve`）は設定しない。`--check` は足す window と起動の行と入れるかどうかを出すだけで、何も入れない。
+`--web` の条件:
+- ttyd は `127.0.0.1` だけで待ち受ける。ポートは `[launch]` の web_port（既定は 7681）で、使われていれば起動しない。
+- ブラウザからの入力を受け付け、別の origin からの WebSocket を拒否する。ブラウザの接続は、ウィンドウの大きさを変えない。
+- ttyd が無ければ、ハーネスが指定するバージョンを mise でインストールする。mise の設定ファイルは書かない。
+- セッションがすでにあるときは、ウィンドウが無ければ追加する。
+- 別のデバイスから開くための設定（`tailscale serve`）はしない。
 
-WSL のディストリビューションの起動直後に、起動時の `/tmp` の掃除が動いているときは、tmux のソケットが消されないように、終わりを待ってから起動する（待っていることを端末に出し、上限の時間で打ち切って続ける。`--check` は待たず、そう言うだけ）。
+終了コード:
+    0  起動した。--check では起動を止める条件が無い
+    1  起動しない条件に該当した、または失敗した
+    tmuxp が失敗したときは、その終了コード
 
-配置は `.agents/harness/tmuxp.yaml`（ハーネスのリポジトリでは `src/agents_harness/tmuxp.yaml`）が持ち、リポジトリが自前の `.config/tmuxp.yaml` を置いていればそれを読む。この道具はそこへ値を環境変数で渡すだけ。役割ごとに足す引数は設定の `[launch]`
-（organizer_flags / worker_flags、Codex は codex_organizer_flags / codex_worker_flags）から読む。"
+詳しくは {ref:src/agents_harness/docs/multi-agent.md#起動の形} を参照。"
     )
 }
 
@@ -88,7 +105,7 @@ pub fn session_of(root: &Path) -> Result<String, String> {
     if name.is_empty() {
         return Err(msg!(
             "start.no_session_name",
-            "配置に session_name が無いので、起動係が組むセッションが決まらない"
+            "配置に session_name が無いので、harness start が作るセッションの名前が決まらない"
         ));
     }
     Ok(name)

@@ -275,11 +275,11 @@ fn check_lists_the_window_and_the_ttyd_state_and_writes_nothing() {
     let ttyd = scene.place.join("ttyd");
     // The window, the ttyd that would be used, the port, and the command line (loopback, input allowed, origin checked, `ignore-size`).
     for want in [
-        "  --web: ttyd の window".to_string(),
-        "    window web: 足す（ttyd が repo に attach する。ブラウザで開く: ".to_string()
+        "  --web: ttyd のウィンドウ".to_string(),
+        "    ウィンドウ web: 追加する（ttyd が repo に attach する。ブラウザで開く: ".to_string()
             + &format!("http://127.0.0.1:{}/）", scene.port),
-        format!("    ttyd: 入っている（{}）", ttyd.display()),
-        format!("    port {}: 空いている", scene.port),
+        format!("    ttyd: インストール済み（{}）", ttyd.display()),
+        format!("    ポート {}: 空いている", scene.port),
         format!(
             "{} -i 127.0.0.1 -p {} -W -O tmux attach-session -f ignore-size -t =repo",
             ttyd.display(),
@@ -309,7 +309,7 @@ fn check_says_it_would_install_ttyd_but_installs_nothing() {
     assert_eq!(done.status.code(), Some(0), "{out}{}", text(&done.stderr));
     assert!(
         out.contains(&format!(
-            "    ttyd: 入っていない。起動のときに mise で入れる（mise install {SPEC}"
+            "    ttyd: 未インストール。起動のときに mise でインストールする（mise install {SPEC}"
         )),
         "{out}"
     );
@@ -332,7 +332,7 @@ fn without_mise_and_ttyd_it_stops_and_says_how_to_install_mise() {
     let bare = crate::common::bare_path(&scene.scratch.path);
     let check = run_env(&scene.scratch, &scene.root, &["--web", "--check"], &bare, &[]);
     assert_eq!(check.status.code(), Some(1));
-    assert!(text(&check.stdout).contains("入れる mise も無いので、--web は使えない"));
+    assert!(text(&check.stdout).contains("インストールに使う mise も無いので、--web は使えない"));
     // The launch itself needs tmux and tmuxp on PATH (checked before --web is prepared): stand-ins that say no session exists.
     let stand_ins = scene.scratch.path.join("standins");
     fake_bin(
@@ -346,7 +346,7 @@ fn without_mise_and_ttyd_it_stops_and_says_how_to_install_mise() {
     assert_eq!(done.status.code(), Some(1));
     let err = text(&done.stderr);
     assert!(
-        err.contains("入れる mise も無いので、--web は使えない（入れ方: "),
+        err.contains("インストールに使う mise も無いので、--web は使えない（入れ方: "),
         "{err}"
     );
 }
@@ -412,7 +412,7 @@ fn a_port_that_another_process_uses_stops_before_anything_is_added() {
     let err = text(&done.stderr);
     assert!(
         err.contains(&format!(
-            "port {} は別のプロセスが使っているので、ttyd を起動しない",
+            "ポート {} を別のプロセスが使っているので、ttyd を起動しない",
             scene.port
         )),
         "{err}"
@@ -441,7 +441,7 @@ fn it_adds_the_window_to_an_existing_session_once() {
     assert_eq!(done.status.code(), Some(0), "{out}{}", text(&done.stderr));
     assert!(
         out.contains(&format!(
-            "ttyd の window web を足した。ブラウザで開く: http://127.0.0.1:{}/",
+            "ttyd のウィンドウ web を追加した。ブラウザで開く: http://127.0.0.1:{}/",
             scene.port
         )),
         "{out}"
@@ -465,7 +465,7 @@ fn it_adds_the_window_to_an_existing_session_once() {
     let again = scene.start(&["--web"]);
     assert_eq!(again.status.code(), Some(0), "{}", text(&again.stderr));
     assert!(
-        text(&again.stdout).contains("ttyd の window web は既に在るので、足さない"),
+        text(&again.stdout).contains("ttyd のウィンドウ web はすでにあるので、追加しない"),
         "{}",
         text(&again.stdout)
     );
@@ -512,7 +512,7 @@ fn it_installs_the_decided_version_with_mise_and_writes_no_mise_setting() {
     let failed = scene.start(&["--web"]);
     assert_eq!(failed.status.code(), Some(1));
     assert!(
-        text(&failed.stderr).contains("ttyd 1.7.7 を mise で入れられなかった: mise ERROR no network"),
+        text(&failed.stderr).contains("mise で ttyd 1.7.7 をインストールできない: mise ERROR no network"),
         "{}",
         text(&failed.stderr)
     );
@@ -578,15 +578,18 @@ fn check_reads_the_session_and_says_the_window_is_there() {
     // Failing example: a session without the window says it will add one. Passing example: with the window, `--check` says it is not added, and exits with 0.
     let without = text(&scene.start(&["--web", "--check"]).stdout);
     assert!(
-        without.contains("セッション repo: 在る") && without.contains("window web: 足す"),
+        without.contains("セッション repo: ある") && without.contains("ウィンドウ web: 追加する"),
         "{without}"
     );
     scene.tmux(&["new-window", "-d", "-t", "=repo:", "-n", "web", "sleep 120"]);
     let done = scene.start(&["--web", "--check"]);
     let out = text(&done.stdout);
     assert_eq!(done.status.code(), Some(0), "{out}");
-    assert!(out.contains("window web: 在るので足さない。ブラウザで開く: "), "{out}");
-    assert!(!out.contains("window web: 足す"), "{out}");
+    assert!(
+        out.contains("ウィンドウ web: あるので追加しない。ブラウザで開く: "),
+        "{out}"
+    );
+    assert!(!out.contains("ウィンドウ web: 追加する"), "{out}");
 }
 
 #[test]
@@ -624,7 +627,7 @@ fn a_ttyd_that_ends_at_once_or_never_listens_is_reported() {
     let done = scene.start(&["--web"]);
     assert_eq!(done.status.code(), Some(1));
     assert!(
-        text(&done.stderr).contains("ttyd が起動してすぐに終わった"),
+        text(&done.stderr).contains("ttyd が起動の直後に終了した"),
         "{}",
         text(&done.stderr)
     );
@@ -633,5 +636,5 @@ fn a_ttyd_that_ends_at_once_or_never_listens_is_reported() {
     fake_bin(&scene.place, "ttyd", "exec sleep 120");
     let done = scene.start(&["--web"]);
     assert_eq!(done.status.code(), Some(1));
-    assert!(text(&done.stderr).contains("たっても port"), "{}", text(&done.stderr));
+    assert!(text(&done.stderr).contains("たってもポート"), "{}", text(&done.stderr));
 }

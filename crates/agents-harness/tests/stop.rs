@@ -289,7 +289,10 @@ fn typed_in_the_organizers_pane_it_ends_the_others_first_and_itself_last() {
     let (organizer, worker) = scene.all_are("idle");
     let (code, out) = scene.stop_inside("");
     assert_eq!(code, 0, "{out}");
-    assert!(out.contains("このペインの claude は、tmux サーバへ渡した"), "{out}");
+    assert!(
+        out.contains("このペインの claude の終了は tmux サーバに渡した"),
+        "{out}"
+    );
     // When the command returns, the others have ended and this pane has not (the tmux server does it later).
     assert!(!alive(worker), "{out}");
     assert!(alive(organizer), "{out}");
@@ -321,7 +324,7 @@ fn a_role_that_is_not_utf8_refuses_and_shows_the_replaced_text() {
     let (code, out) = scene.stop_inside(&format!("-S {}", scene.sock().display()));
     assert_eq!(code, 1, "{out}");
     assert!(
-        out.contains("stop を打てるのは organizer のペインか、セッションの外の端末だけ（このペインの役割は \u{fffd}）"),
+        out.contains("このペインの役割は \u{fffd} なので stop できない。organizer のペインか、セッションの外のターミナルで実行する"),
         "{out}"
     );
     assert!(alive(organizer) && alive(worker) && scene.session_exists());
@@ -336,7 +339,7 @@ fn an_agent_that_does_not_end_is_left_with_the_session_and_nothing_is_killed() {
     let (code, out) = scene.stop(&[]);
     assert_eq!(code, 1, "{out}");
     assert!(
-        out.contains("終わらないエージェント") && out.contains("何も kill していない"),
+        out.contains("終了しないエージェント") && out.contains("何も kill せず"),
         "{out}"
     );
     // The agent that ended is gone, the one that did not is still there, and so is the session.

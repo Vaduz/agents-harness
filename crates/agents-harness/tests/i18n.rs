@@ -204,20 +204,20 @@ fn short_messages_follow_the_language() {
     assert_eq!((en.0, ja.0), (Some(1), Some(1)));
     assert_eq!(
         en.2,
-        "This repository does not have the harness (.agents/harness/tmuxp.yaml and .config/mise/conf.d/agents-harness.toml do not exist), so nothing is launched. Introduce it with `harness init` (`harness init --dry` shows what it writes first; the language is `--language ja|en`, and the default is en). A `harness start` typed on a terminal asks whether to run init\n"
+        "Nothing is started, because this repository does not have the harness (.agents/harness/tmuxp.yaml and .config/mise/conf.d/agents-harness.toml do not exist). Install it with `harness init` (`harness init --dry` shows what it writes first; the language is `--language ja|en`, and the default is en). A `harness start` run on a terminal asks whether to run init\n"
     );
-    assert!(ja.2.starts_with("このリポジトリにはハーネスが入っていない（.agents/harness/tmuxp.yaml も .config/mise/conf.d/agents-harness.toml も無い）ので、起動しない。`harness init` で入れる"), "{}", ja.2);
+    assert!(ja.2.starts_with("このリポジトリにはハーネスが入っていない（.agents/harness/tmuxp.yaml も .config/mise/conf.d/agents-harness.toml も無い）ので、起動しない。`harness init` でインストールする"), "{}", ja.2);
     std::fs::create_dir_all(root.join(".config/mise/conf.d")).unwrap();
     std::fs::write(root.join(".config/mise/conf.d/agents-harness.toml"), "").unwrap();
     let [en, ja] = both(&root, &["start", "--check"]);
     assert_eq!((en.0, ja.0), (Some(1), Some(1)));
     assert_eq!(
         en.2,
-        ".agents/harness/tmuxp.yaml does not exist (the harness's layout; `harness sync` delivers it)\n"
+        ".agents/harness/tmuxp.yaml (the harness's layout) does not exist. `harness sync` delivers it\n"
     );
     assert_eq!(
         ja.2,
-        ".agents/harness/tmuxp.yaml が無い（ハーネスの配置。`harness sync` で届く）\n"
+        ".agents/harness/tmuxp.yaml（ハーネスの配置）が無い。`harness sync` を実行すると配布される\n"
     );
 }
 
@@ -341,7 +341,7 @@ fn representative_help_follows_the_language() {
     assert!(text(&fixed.stdout).contains("\n\nエージェントの設定を項目ごとに点検し、"));
     let start = text(&run_lang(&root, &["start", "--check", "--help"], &en).stdout);
     assert!(
-        start.starts_with("The launcher that starts the Organizer and the Workers with one command"),
+        start.starts_with("Starts the tmux session of the Organizer and the Workers with one command"),
         "{start}"
     );
 }

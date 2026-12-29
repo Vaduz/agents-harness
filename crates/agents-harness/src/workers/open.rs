@@ -48,7 +48,7 @@ fn plan(ctx: &Ctx, number: u32, agent: &str, mode: &Mode) -> Result<Plan, String
     if agent == CODEX && matches!(mode, Mode::Resume(_)) {
         return Err(msg!(
             "workers.open_codex_resume",
-            "Codex の Worker の会話は、この道では続けられない（--new だけ）。Codex の thread の読みは対象の外"
+            "Codex の Worker の会話は open で続けられない（Codex の thread は読まない）。--new で開く"
         ));
     }
     let limits = read_limits()?;
@@ -57,7 +57,7 @@ fn plan(ctx: &Ctx, number: u32, agent: &str, mode: &Mode) -> Result<Plan, String
     if let Some(held) = workers.iter().find(|worker| worker.number == number) {
         return Err(msg!(
             "workers.open_held",
-            "番号 {number} の Worker は、ペイン {pane} に既に居る。開き直すのは、ペインが無い clone だけ（動いている会話の再起動は harness restart --worker {number}）",
+            "番号 {number} の Worker は、ペイン {pane} にある。open はペインの無い clone だけを開く。動いている会話の再起動は harness restart --worker {number} --resume",
             number = number,
             pane = held.pane
         ));
@@ -67,7 +67,7 @@ fn plan(ctx: &Ctx, number: u32, agent: &str, mode: &Mode) -> Result<Plan, String
     if !clone.is_dir() {
         return Err(msg!(
             "workers.open_no_clone",
-            "clone {clone} が無い。workers open は在る clone だけを開く（新しい clone は workers add）",
+            "clone {clone} が無い。workers open はすでにある clone だけを開く。新しい clone は workers add で作る",
             clone = clone.display()
         ));
     }
@@ -126,7 +126,7 @@ pub fn open(ctx: &Ctx, number: u32, agent: &str, mode: &Mode, checking: bool) ->
     finish(ctx, &plan.agent, opened, |pane| {
         msg!(
             "workers.opened",
-            "Worker {number} を開いた（ペイン {pane}）。起動した Worker は harness sessions --json に役割 worker で載る。",
+            "Worker {number} を開いた（ペイン {pane}）。起動した Worker は、harness sessions --json に役割 worker で表示される。",
             number = plan.number,
             pane = pane
         )

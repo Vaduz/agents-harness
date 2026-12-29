@@ -214,7 +214,7 @@ fn no_record_text() -> String {
 fn no_start_text() -> String {
     msg!(
         "restart.status_no_start",
-        "このペインのエージェントの起きた時刻を読めない"
+        "このペインのエージェントの起動時刻を読めない"
     )
 }
 
@@ -233,7 +233,7 @@ fn in_window(record: &Record, started: f64) -> bool {
 fn outside_window_text(record: &Record, when: &str) -> String {
     msg!(
         "restart.status_outside_window",
-        "記録は {when} の restart --{mode} だが、このペインのエージェントはその {seconds} 秒の間に起きていない（別の手段で再起動したか、記録が古い）",
+        "記録は {when} の restart --{mode} だが、このペインのエージェントは記録から {seconds} 秒の間に起動していない（別の方法で再起動したか、記録が古い）",
         when = when,
         mode = record.mode,
         seconds = record.delay + WINDOW
@@ -281,8 +281,7 @@ fn by_pane_text(record: &Record, pane: &str) -> String {
 fn restarted_text(record: &Record, by: &str, when: &str) -> String {
     msg!(
         "restart.status_restarted",
-        "このセッションは{by} harness restart --{mode} で再起動された（打った時刻 {when}・前のセッション id {previous}・\
-         前のエージェントの pid {pid}・置き場 {root}・役割 {role}）",
+        "このセッションは{by} harness restart --{mode} で再起動された（実行した時刻 {when}・前のセッション id {previous}・前のエージェントの pid {pid}・ディレクトリ {root}・役割 {role}）",
         by = by,
         mode = record.mode,
         when = when,
@@ -676,7 +675,7 @@ mod tests {
         assert!(or_fallback("", none_text()) == "無し" && or_fallback("x", none_text()) == "x");
         let text = restarted_text(&record, "", "T");
         assert!(
-            text.contains("前のセッション id 無し") && text.contains("打った時刻 T"),
+            text.contains("前のセッション id 無し") && text.contains("実行した時刻 T"),
             "{text}"
         );
         let text = other_session_text(&record, "", "T");
@@ -686,7 +685,7 @@ mod tests {
         );
         let text = outside_window_text(&record, "T");
         assert!(
-            text.contains("その 62 秒の間") && text.contains("restart --resume"),
+            text.contains("62 秒の間") && text.contains("restart --resume"),
             "{text}"
         );
     }

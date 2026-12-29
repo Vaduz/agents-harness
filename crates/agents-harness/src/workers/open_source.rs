@@ -15,7 +15,7 @@ use super::previous::{Candidate, candidates, choose, logged_ids};
 
 /// The task of the clone as the log says (the Issue and the phase) and the conversation ids it holds, from the assignment and the last report. Reads only.
 pub(super) fn task_of(clone: &Path) -> (String, Vec<String>) {
-    let none = msg!("workers.open_no_task", "終わっていない担当は無い");
+    let none = msg!("workers.open_no_task", "終了していない担当は無い");
     let Ok(dirs) = crate::message::io::dirs::current() else {
         return (none, Vec::new());
     };
@@ -77,7 +77,7 @@ impl Known {
         {
             Some((record, _)) => Err(msg!(
                 "workers.open_live",
-                "clone {clone} で、生きているセッション（pid {pid}）が動いている。開かずに止める",
+                "clone {clone} で、生きているセッション（pid {pid}）が動いているので、開かない",
                 clone = clone_text,
                 pid = record.pid
             )),

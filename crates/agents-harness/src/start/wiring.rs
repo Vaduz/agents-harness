@@ -60,7 +60,7 @@ pub(super) fn stop_without(lacking: &[(PathBuf, Vec<String>)]) {
         "{}",
         msg!(
             "start.without_wiring",
-            "配線（guard の hook と許可の規則）を持たない clone があるので、tmux を起動せずに止める。このまま起動すると、その Worker は guard の hook も許可の規則も持たずに動く"
+            "設定ファイル（guard の hook と許可のルール）を持たない clone があるので、tmux を起動しない。起動すると、その Worker は guard の hook も許可のルールも無しで動く"
         )
     );
     for (clone, paths) in lacking {
@@ -78,7 +78,7 @@ pub(super) fn stop_without(lacking: &[(PathBuf, Vec<String>)]) {
         "{}",
         msg!(
             "start.without_wiring_fix",
-            "直し方: その clone で git pull --ff-only を打つ（起動係は他の clone の作業ツリーを書かない）。origin がまだ配線を持っていないなら、先にこの clone で配線を commit して push する"
+            "直し方: その clone のセッションか人が、その clone で git pull --ff-only を実行する（harness start は他の clone のワーキングツリーを変更しない）。origin に設定ファイルがまだ無ければ、先にこの clone で commit して push する"
         )
     );
 }
