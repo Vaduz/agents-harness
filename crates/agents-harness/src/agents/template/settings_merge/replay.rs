@@ -4,9 +4,9 @@
 //! Each of those lines is merged on its own, and so is the text between two of them (below, a gap). A new key of the
 //! template and a key or table of the repository's own are part of a gap.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
-use super::lines::{Item, Slot};
+use super::lines::{Item, Slot, items};
 
 /// The three texts, and where each heading and key of the base stands in the other two.
 pub(super) struct Sides<'a> {
@@ -75,7 +75,22 @@ impl<'a> Sides<'a> {
         )?);
         // A line without a newline is the last line of its file, and may not end up before another line.
         let joined = out.iter().rev().skip(1).any(|text| !text.ends_with('\n'));
-        (!joined).then(|| out.concat())
+        let merged = (!joined).then(|| out.concat())?;
+        self.places_new_slots(&merged).then_some(merged)
+    }
+
+    /// Whether every heading and key that the template added stands under the same table in `merged`. Lines of the
+    /// repository kept before them may hold a heading of its own, and a new key is a comment line, so the values do not
+    /// show this.
+    fn places_new_slots(&self, merged: &str) -> bool {
+        fn slots<'a>(items: &'a [Item]) -> BTreeSet<&'a Slot> {
+            items.iter().filter_map(|item| item.slot.as_ref()).collect()
+        }
+        let Some(found) = items(merged) else {
+            return false;
+        };
+        let (found, base) = (slots(&found), slots(&self.base));
+        slots(&self.theirs).difference(&base).all(|slot| found.contains(*slot))
     }
 }
 

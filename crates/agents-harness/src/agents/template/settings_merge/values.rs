@@ -41,13 +41,15 @@ pub(super) fn hold(sides: &Sides, texts: [&str; 4]) -> bool {
     merged == wanted
 }
 
-/// Whether the new template has the line of the base for every key of the base that `path` is, or is inside of.
+/// Whether the new template has the line of the base for every key of the base that `path` is, or is inside of, and
+/// still has every table of the base that `path` is inside of (a table whose keys the repository names has no key lines).
 fn same_line(sides: &Sides, path: &[String]) -> bool {
     sides.base.iter().enumerate().all(|(index, item)| match &item.slot {
         Some(Slot::Key(key)) if path.starts_with(key) => sides
             .in_theirs
             .get(&index)
             .is_some_and(|at| sides.theirs[*at].text == item.text),
+        Some(Slot::Head(head)) if path.starts_with(head) => sides.in_theirs.contains_key(&index),
         _ => true,
     })
 }

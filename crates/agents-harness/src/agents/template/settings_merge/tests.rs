@@ -321,3 +321,32 @@ fn rows_of_the_cases_file_are_kept() {
         stops(lang, &[("rows inside a changed comment block", inside, theirs)], base);
     }
 }
+
+// A new key of the template is a comment line, so the values do not show where it ended up.
+#[test]
+fn a_new_key_of_the_template_stays_in_its_table() {
+    let base = "# [a]\n# k = 1\n\n# about b\n# [b]\n# j = 1\n";
+    let ours = "# [a]\n# k = 1\n\n[own]\nx = 1\n\n# about b\n# [b]\n# j = 1\n";
+    let reworded = "# [a]\n# k = 1\n\n# about b, reworded\n# [b]\n# j = 1\n";
+    let added = "# [a]\n# k = 1\n# new = 1\n\n# about b, reworded\n# [b]\n# j = 1\n";
+    // Passing example: without a new key, the own table stays where it is.
+    assert!(merged(ours, base, reworded).is_some_and(|out| out.contains("[own]\nx = 1\n")));
+    // Failing example: the new key of [a] would stand under the own table.
+    assert_eq!(merged(ours, base, added), None);
+}
+
+// A table whose keys the repository names has a heading in the seed and no key lines.
+#[test]
+fn a_renamed_table_with_a_written_key_stops() {
+    let base = "# about t\n# [t]\n\n# [b]\n# j = 1\n";
+    let ours = format!("{base}\n[t]\nx = 1\n");
+    // Passing example: only the comment changed.
+    assert!(merged(&ours, base, "# about t, reworded\n# [t]\n\n# [b]\n# j = 1\n").is_some());
+    // Failing examples: the table is renamed, and it is gone.
+    for theirs in [
+        "# about t, reworded\n# [t2]\n\n# [b]\n# j = 1\n",
+        "# about t, reworded\n\n# [b]\n# j = 1\n",
+    ] {
+        assert_eq!(merged(&ours, base, theirs), None);
+    }
+}
