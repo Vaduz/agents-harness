@@ -4,10 +4,10 @@
 # square brackets), then change the value. A commented key line only shows the default in the code and has no effect.
 # When this file is missing or broken, everything runs with the defaults and one line says so (nothing is blocked).
 # harness doctor fails on an unknown key. Check with harness doctor after you write.
-# The keys are explained in src/agents_harness/docs/configuration.md.
+# The keys are explained in src/agents_harness/locales/en/docs/configuration.md.
 
 # Values of the guard (PreToolUse), which blocks operations. While a value is empty, the rules that use it do not apply.
-# The general rules always apply (→ src/agents_harness/docs/configuration.md#guard-と-advisory-の節).
+# The general rules always apply (→ src/agents_harness/locales/en/docs/configuration.md#the-guard-and-advisory-sections).
 [guard]
 # A name of this repository that turns on its own guard table tests (the [[config]] and [[codex]] rows of
 # .config/agent-harness-cases.toml). While empty, those rows do not run.
@@ -90,7 +90,7 @@ private_names = true
 # nothing is added.
 # The keys the rules of the harness use are limits (count limits and flags), post (operations that cannot be undone),
 # dev (the dev server), db (the DB), git, and memory (where knowledge is kept).
-# e.g.: memory = "src/agents_harness/docs/agent-rules.md#知識はエージェントのメモリでなくリポジトリに書く"
+# e.g.: memory = "src/agents_harness/locales/en/docs/agent-rules.md#write-knowledge-in-the-repository-not-in-agent-memory"
 # [guard.docs]
 
 # A table from a command name to the array of limit flags that command must have.
@@ -103,7 +103,7 @@ private_names = true
 # [guard.skip_for_limit]
 
 # The session name. The name is also the destination in ListAgents
-# (→ src/agents_harness/docs/configuration.md#sessiongitlaunch-の節).
+# (→ src/agents_harness/locales/en/docs/configuration.md#the-session-git-and-launch-sections).
 # [session]
 # If false, the harness does not name the session.
 # rename = true
@@ -119,7 +119,7 @@ private_names = true
 # role_format = "{root}-{role}-{id}"
 
 # The git rules on / off. The defaults are true, and a rule set to false does not apply
-# (→ src/agents_harness/docs/configuration.md#sessiongitlaunch-の節).
+# (→ src/agents_harness/locales/en/docs/configuration.md#the-session-git-and-launch-sections).
 # [git]
 # Blocks git add that stages everything.
 # forbid_add_all = true
@@ -135,7 +135,7 @@ private_names = true
 # forbid_temp_index = true
 
 # The checks before a commit (harness check). List the steps in steps
-# (→ src/agents_harness/docs/configuration.md#gitpre_commit-の節).
+# (→ src/agents_harness/locales/en/docs/configuration.md#the-gitpre_commit-section).
 # Without the git hook, a commit succeeds and no step runs. init and the SessionStart hook point core.hooksPath at the
 # tracked hooks. When they cannot, C12 of harness doctor shows the procedure.
 # [git.pre_commit]
@@ -160,7 +160,7 @@ private_names = true
 # An entry without a reason, or with a path that is not in the commit, blocks the commit.
 # key_check_allow = []
 
-# Starting several agents (harness start) (→ src/agents_harness/docs/sessions.md#役割ごとのフラグ).
+# Starting several agents (harness start) (→ src/agents_harness/locales/en/docs/sessions.md#flags-for-each-role).
 [launch]
 # The arguments of claude for each role. While empty, nothing is added. The command that is started is written in
 # .agents/harness/tmuxp.yaml. ${AGENT_REPO_NAME} becomes the directory name of the Organizer's clone. To use no Remote
@@ -180,7 +180,7 @@ worker_odd_effort = "high"
 worker_even_model = "sonnet"
 worker_even_effort = "medium"
 # The minimum and maximum number of Workers. 1 <= min_workers <= max_workers. start starts min_workers, and add and
-# remove of harness workers stay in this range (→ src/agents_harness/docs/sessions.md#worker-の数).
+# remove of harness workers stay in this range (→ src/agents_harness/locales/en/docs/sessions.md#the-number-of-workers).
 # min_workers = 2
 # Here: up to 8 Workers (the user's instruction). One window holds at most 4; from the fifth they go in the next window.
 max_workers = 8
@@ -190,7 +190,7 @@ max_workers = 8
 # The port the ttyd of harness start --web listens on (127.0.0.1 only). Change it when several repositories use it.
 # web_port = 7681
 
-# The behaviour of the harness itself (→ src/agents_harness/docs/sessions.md#担当が終わった-worker).
+# The behaviour of the harness itself (→ src/agents_harness/locales/en/docs/sessions.md#a-worker-after-its-assignment-ends).
 [harness]
 # What to do with a new Release of the harness. When [tasks] flow is push: true upgrades and commits at the start of a
 # session (no push), and false only reports. When it is pr, it always only reports; with true the Organizer applies it
@@ -215,7 +215,7 @@ worker_on_close = "clear"
 # message_log_lines = 1000
 
 # harness watch, which shows the sessions, quota and CLIs of this machine on one screen
-# (→ src/agents_harness/docs/configuration.md#watch-の節).
+# (→ src/agents_harness/locales/en/docs/configuration.md#the-watch-section).
 # [watch]
 # The directory (relative to the repository root) of the event log watch.jsonl. Name a place that git ignores.
 # log_dir = "log"
@@ -301,12 +301,12 @@ worker_on_close = "clear"
 # after_pull = []
 # The dev servers, written as [[watch.servers]] tables (id, and either script or start, stop and probe). There are also
 # label, build, pre_start, detached, restart_paths and ignore_paths. See
-# src/agents_harness/docs/configuration.md#watch-の節 for how to write them.
+# src/agents_harness/locales/en/docs/configuration.md#the-watch-section for how to write them.
 # e.g.: in a [[watch.servers]] table: id = "web", script = "dev", build = "build", restart_paths = ["web/", "package.json"]
 # servers = []
 
 # Keeping what sessions said (searched with harness recall)
-# (→ src/agents_harness/docs/configuration.md#recall-の節).
+# (→ src/agents_harness/locales/en/docs/configuration.md#the-recall-section).
 # [recall]
 # The words of the person and the agent and the commands run are kept outside the clone
 # (~/.local/state/agents-harness/recall/). They can hold a token that was typed. Nothing is sent out. If false,
@@ -316,7 +316,7 @@ worker_on_close = "clear"
 # keep_days = 365
 
 # Requests at fixed times. watch sends the text of an approved request to the Organizer (it runs no command)
-# (→ src/agents_harness/docs/configuration.md#watch-の節).
+# (→ src/agents_harness/locales/en/docs/configuration.md#the-watch-section).
 # [schedule]
 # Hours after its time that a request may still be sent. An older round is not sent, only recorded. 0 sends only a
 # round that is not late.
@@ -329,7 +329,7 @@ worker_on_close = "clear"
 
 # Commands run after fixed operations and at the start of a session. There is none by default.
 # They run without confirmation from the settings committed at HEAD, so read the commands of a repository you do not
-# trust before you use it (→ src/agents_harness/docs/configuration.md#phase-の節).
+# trust before you use it (→ src/agents_harness/locales/en/docs/configuration.md#the-phase-section).
 # [phase]
 # Run by harness workers add after the clone is prepared and before the pane is opened. Written as [[phase.worker_add]]
 # tables (command, and label, args, timeout_seconds, required). A failure warns and goes on; only a failure with
@@ -380,7 +380,7 @@ command = "cargo"
 args = ["build"]
 timeout_seconds = 900
 
-# How work passes between Worker and Organizer (→ src/agents_harness/docs/configuration.md#tasks-の節).
+# How work passes between Worker and Organizer (→ src/agents_harness/locales/en/docs/configuration.md#the-tasks-section).
 [tasks]
 # "pr": the Worker works on a branch and opens a PR, and the Organizer reviews and merges it. "push": the Worker pushes
 # to the default branch. The value committed at HEAD is read.
@@ -391,14 +391,14 @@ flow = "pr"
 # Here: the harness repository runs its check from bootstrap, not through the development build.
 push_check = ["src/agents_harness/bin/bootstrap", "check", "--harness"]
 
-# The CI workflow on GitHub (→ src/agents_harness/docs/configuration.md#github-と-node-の節).
+# The CI workflow on GitHub (→ src/agents_harness/locales/en/docs/configuration.md#the-github-and-node-sections).
 # [github]
 # If false, the workflow of the harness (.github/workflows/harness-checks.yml) is not delivered, and sync deletes one
 # delivered before.
 # workflows = true
 
 # Whether to use the Node tools (the TypeScript checkers and the templates of .config/)
-# (→ src/agents_harness/docs/configuration.md#github-と-node-の節).
+# (→ src/agents_harness/locales/en/docs/configuration.md#the-github-and-node-sections).
 # [node]
 # "auto" (decided by whether package.json exists), true or false.
 # enabled = "auto"
@@ -415,7 +415,7 @@ push_check = ["src/agents_harness/bin/bootstrap", "check", "--harness"]
 # [node.commands]
 
 # Linters chosen by the extensions of tracked files (.sh, .py, .yml, .toml and the GitHub workflows)
-# (→ src/agents_harness/docs/languages.md#拡張子ごとの-linter).
+# (→ src/agents_harness/locales/en/docs/languages.md#linters-by-file-extension).
 # [linters]
 # If false, none runs.
 # enabled = true
@@ -426,7 +426,7 @@ push_check = ["src/agents_harness/bin/bootstrap", "check", "--harness"]
 # install = true
 
 # Test coverage (harness coverage): the share of the lines a commit changes that the tests run
-# (→ src/agents_harness/docs/code-checks.md#テストのカバレッジ).
+# (→ src/agents_harness/locales/en/docs/code-checks.md#test-coverage).
 # [coverage]
 # If false, nothing is measured.
 # enabled = true
@@ -440,7 +440,7 @@ push_check = ["src/agents_harness/bin/bootstrap", "check", "--harness"]
 # install = true
 
 # Code size (harness size): a commit is blocked when a file or a function is too long or has too many arguments
-# (→ src/agents_harness/docs/code-checks.md#コードの大きさ).
+# (→ src/agents_harness/locales/en/docs/code-checks.md#code-size).
 # [size]
 # If false, nothing is measured.
 # enabled = true
@@ -502,7 +502,7 @@ push_check = ["src/agents_harness/bin/bootstrap", "check", "--harness"]
 # args = []
 
 # Settings shared by the document checks (harness docs, markup, terms, claims, drift)
-# (→ src/agents_harness/docs/configuration.md#docs-の節).
+# (→ src/agents_harness/locales/en/docs/configuration.md#the-docs-section).
 [docs]
 # If false, all document checks stop.
 # Here: the values needed to check this repository's own documents are written here; this file is not delivered
@@ -558,7 +558,7 @@ count_units = ["つ", "本", "種", "系統", "群"]
 # markup_allow_symbols = []
 
 # The tables below are exclusions and declarations. An entry needs a reason
-# (→ src/agents_harness/docs/configuration.md#docs-の節).
+# (→ src/agents_harness/locales/en/docs/configuration.md#the-docs-section).
 
 # .md files not checked (a table of path and reason). They are left out of the reference check, claims and the ADR check.
 # [docs.exempt]
@@ -592,7 +592,7 @@ count_units = ["つ", "本", "種", "系統", "群"]
 "LICENSE-MIT.md" = "同上"
 "LICENSE-ZLIB.md" = "同上"
 # Here: Exists only in derived repository clones
-".agents/harness/docs/configuration.md" = "派生リポジトリに届ける設定の文書の保存先（この clone では src/agents_harness/docs/ に在る）。init が書く設定の冒頭の注記が名指す"
+".agents/harness/docs/configuration.md" = "派生リポジトリに届ける設定の文書の保存先（この clone では src/agents_harness/docs/ に在る）。init が書く設定の冒頭の注記が挙げる"
 ".agents/harness/prompts/worker.md" = "派生リポジトリに届ける役割文の置き場（この clone では src/agents_harness/prompts/ に在る）。複数エージェントの文書が名指す"
 ".agents/harness/tmuxp.yaml" = "派生リポジトリに届ける tmux の配置の置き場（この clone では src/agents_harness/tmuxp.yaml に在る）。複数エージェントの文書が名指す"
 ".agents/harness/harness-pin.toml" = "派生リポジトリにだけ在る、前に届けたファイルの一覧と届けた文書の言語の記録（sync と init が書く。この clone には無い）。`harness start` が、まだ commit していないハーネスのファイルを見つける範囲として読む"
@@ -619,7 +619,7 @@ count_units = ["つ", "本", "種", "系統", "群"]
 # e.g.: "InstructionsLoaded" = "The name of a hook event of the host"
 #
 # Names used by skills copied only once (the ones of .agents/skills/ that this repository manages) are declared here
-# (→ src/agents_harness/docs/checks.md#git-のフックと-steps).
+# (→ src/agents_harness/locales/en/docs/checks.md#git-hooks-and-steps).
 
 # API names and setting keys of the host (Claude Code).
 "InstructionsLoaded" = "Claude Code の hook イベント名。このリポジトリのソースには無い"
@@ -697,7 +697,7 @@ count_units = ["つ", "本", "種", "系統", "群"]
 "docs/decisions/" = "決定の記録。置き換える前の語が、決定の内容として散文に残っているのが正常"
 
 # Settings of the hooks that do not block (PostToolUse, Stop, SessionStart)
-# (→ src/agents_harness/docs/configuration.md#guard-と-advisory-の節).
+# (→ src/agents_harness/locales/en/docs/configuration.md#the-guard-and-advisory-sections).
 # [advisory]
 # The directory (relative to the repository) of the record of edited files. Name a place that git ignores.
 # ledger_dir = "log/agent"
@@ -739,7 +739,7 @@ count_units = ["つ", "本", "種", "系統", "群"]
 # The language of the repository ("ja" or "en"). Commit messages, comments of templates, and the delivered documents
 # and seeds follow it. The display language is decided by the environment, and this value is used only when the
 # environment indicates none.
-# See src/agents_harness/docs/configuration.md#言語の設定 to change it after the repository is created.
+# See src/agents_harness/locales/en/docs/configuration.md#language-settings to change it after the repository is created.
 [language]
 # Here: the language of the original documents, written so that a change of the default does not change them.
 repository = "ja"
