@@ -10296,8 +10296,8 @@ source = "b78b29151966"
 text = "The Organizer's clone cannot be decided (the directory this session works in is not inside a repository)"
 
 [tasks.not_organizer]
-source = "892a5c426881"
-text = "Run harness tasks {verb} in the Organizer's clone. This is {clone} (a Worker of a sibling clone)"
+source = "51ef56abc03d"
+text = "Run harness tasks {verb} in the Organizer's clone. This is {clone}, which is not the Organizer's clone"
 
 [tasks.no_such_worker]
 source = "c5161405feca"
@@ -10480,8 +10480,8 @@ source = "ad47512a04fc"
 text = "{clone}: sent back because: {reason}"
 
 [tasks.outbox_not_recorded]
-source = "1beba3cafe5c"
-text = "tasks: the message {id} of the report was delivered, but the record of the task could not be written: {why}. To add only the record, run this in the Worker's clone outside the sandbox: harness tasks report {issue} --record-only {id}"
+source = "a3715aeeff29"
+text = "tasks: the message {id} of the report was delivered, but the record of the task could not be written: {why}. To add only the record, run this in the Worker's clone outside the sandbox: {mend}"
 
 [tasks.issue_form]
 source = "9e293d1f4521"
@@ -10504,28 +10504,28 @@ source = "8f26d438109c"
 text = "done"
 
 [tasks.refuse_busy]
-source = "c0c6ae1dfef8"
-text = "{clone} holds Issue {issue}, which is not done ({phase}). Accept it or withdraw it, then assign"
+source = "24713e57aa4b"
+text = "{clone} holds Issue {issue}, which is not done ({phase}). Withdraw it with harness tasks withdraw {issue}, or accept its report with harness tasks accept {issue}, then assign"
 
 [tasks.refuse_issue_held]
-source = "bd69644d2c44"
-text = "Issue {issue} is held by {clone}. Accept it or withdraw it, then assign"
+source = "c1799dce7e0a"
+text = "Issue {issue} is held by {clone}. Withdraw it with harness tasks withdraw {issue}, or accept its report with harness tasks accept {issue}, then assign"
 
 [tasks.refuse_issue_not_held]
 source = "00458a1280f3"
 text = "No clone holds Issue {issue} (it has no task, or it is done; see harness tasks list)"
 
 [tasks.refuse_no_task]
-source = "52cc96a63725"
-text = "{clone} has no task that is not done"
+source = "5b0202acd1be"
+text = "{clone} holds no task that is not done. Check with harness tasks brief (the Organizer assigns)"
 
 [tasks.refuse_wrong_issue]
-source = "a8e7c1bd4d98"
-text = "The task of {clone} is Issue {open}, not {given}"
+source = "ff505810d72f"
+text = "The task of {clone} is Issue {open}, not {given}. Run the command without the Issue, or with {open}"
 
 [tasks.refuse_wrong_phase]
-source = "c11ff646b595"
-text = "Issue {issue} of {clone} is {phase}, and this command is only for a task that is {need}"
+source = "fa67b7bb5e06"
+text = "Issue {issue} of {clone} is {phase}; this command is for a task that is {need}. Check the stage with harness tasks list"
 
 [tasks.note_reason]
 source = "62d317021a7f"
@@ -10740,16 +10740,16 @@ source = "95f251286d3b"
 text = "Branch {branch} is still on origin. To delete it, the Organizer runs: git push origin --delete {branch}"
 
 [tasks.accept_no_pr]
-source = "2fc00e637d38"
-text = "Cannot find the PR of Issue {issue}. The report has neither a PR number nor a branch, and the Worker's clone is not on a branch. Look for the pull request with gh pr list --state all"
+source = "11a66f84db46"
+text = "Cannot find the PR of Issue {issue}. The report has neither a PR number nor a branch, and the Worker's clone is not on a branch. Ask the Worker to open the PR or to switch to its branch (harness message send --to worker:{worker}), then accept again. To give the task up, run harness tasks withdraw {issue}"
 
 [tasks.accept_no_pr_for_branch]
-source = "4b300900ec90"
-text = "Branch {branch} has no PR. Look with gh pr list --state all, and if there is none, send the report back with harness tasks reject"
+source = "0067bf0d4eff"
+text = "Branch {branch} has no PR. Ask the Worker to open one (harness message send --to worker:{worker}), then accept again. To give the task up, run harness tasks withdraw {issue}"
 
 [tasks.reject_no_pr]
-source = "06de96931f5d"
-text = "Cannot find the PR of Issue {issue}: there is no PR, or the branch cannot be decided. Check with gh pr list --state all, then send it back"
+source = "1150138c436e"
+text = "Cannot find the PR of Issue {issue}: there is no open PR, or the branch cannot be decided. Ask the Worker to open one (harness message send --to worker:{worker}), then send the report back, or withdraw the task with harness tasks withdraw {issue}"
 
 [tasks.assign_body_pr]
 source = "8c452632fe60"
@@ -12626,8 +12626,8 @@ source = "4e587e092440"
 text = "Nothing was sent or recorded."
 
 [tasks.send_failed]
-source = "0725edea65f1"
-text = "Nothing was recorded in the record of tasks. Check with harness message list whether the message is there before you run the command again."
+source = "a4ddb9150484"
+text = "Nothing was recorded in the record of tasks. Check with harness message list whether the message is there. If it is, run the same command with --record-only <its id>. If not, run the same command again."
 
 [message.send_failed]
 source = "7bb0d7c09e68"

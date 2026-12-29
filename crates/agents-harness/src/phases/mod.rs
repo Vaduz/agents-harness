@@ -11,7 +11,7 @@ use cli::args::{Request, read_request};
 pub fn description() -> String {
     msg!(
         "phases.help",
-        "設定に書いたコマンドを、決まった時点（フェーズ）で、確認を求めずに実行する。
+        "設定に書いたコマンドを、決まった時点（フェーズ）で、確認を求めずに実行する。phases list は、各フェーズで実行するコマンドを表示し、何も実行しない。
 
     harness phases list [--json] [--check]
 

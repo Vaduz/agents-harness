@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 
 use crate::agent_world::{Agent, Kind, World, wait_until};
 use crate::common::git;
-use crate::organizer_clone::{commit, events, names, organizer_clone, worker_clone};
+use crate::organizer_clone::{commit, events, log_file, names, organizer_clone, worker_clone};
 
 /// Like the `gh` of a cloud session: what asks GraphQL (`gh auth status`, `gh pr …`, `gh issue …`) is refused, and `gh api` answers over REST, for `--hostname github.com` and the repository of the origin only.
 const FAKE_GH: &str = r#"#!/bin/sh
@@ -539,4 +539,46 @@ fn the_push_flow_reports_rejects_and_accepts_as_it_always_did_and_never_asks_git
     assert_eq!(pr.asked_of_gh(), "", "the push flow does not ask GitHub");
     let on = String::from_utf8(git(&pr.site2, &["branch", "--show-current"]).stdout).unwrap();
     assert_eq!(on.trim(), "side");
+}
+
+#[test]
+fn a_task_whose_pull_request_cannot_be_found_is_refused_with_steps_that_can_be_run() {
+    let Some(pr) = pr_world("pr-missing", "[tasks]\nflow = \"pr\"\n", true) else {
+        return;
+    };
+    assign(&pr);
+    pr.work_on("issue-712", "a.txt");
+    let head = pr.head();
+    pr.say_pr("issue-712", 5, "OPEN", &head, TITLE, BODY);
+    let (code, out) = pr.worker.run("tasks report --summary 終わった");
+    assert_eq!(code, 0, "{out}");
+    assert!(wait_until(|| pr.organizer.received().len() == 1));
+    // A record that names neither the pull request nor the branch, and GitHub naming none for the branch of the clone.
+    let file = log_file(&pr.world).unwrap();
+    let mut lines = String::new();
+    for mut line in events(&pr.world) {
+        let object = line.as_object_mut().unwrap();
+        object.remove("pr");
+        object.remove("branch");
+        lines.push_str(&line.to_string());
+        lines.push('\n');
+    }
+    fs::write(file, lines).unwrap();
+    fs::remove_file(pr.gh_state().join("list-issue-712.json")).unwrap();
+    let refused = |command: &str| {
+        let (code, out) = pr.organizer.run(command);
+        assert_eq!(code, 1, "{out}");
+        assert!(
+            out.contains("harness message send --to worker:2") && out.contains("harness tasks withdraw 712"),
+            "{out}"
+        );
+        assert!(out.contains("Nothing was sent or recorded"), "{out}");
+    };
+    refused("tasks accept 712");
+    refused("tasks reject 712 --reason 足りない");
+    // The clone is on no branch, so there is no name to ask GitHub about.
+    git(&pr.site2, &["switch", "-q", "--detach"]);
+    refused("tasks accept 712");
+    refused("tasks reject 712 --reason 足りない");
+    assert_eq!(names(&pr.world), ["assigned", "reported"]);
 }

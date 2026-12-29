@@ -164,7 +164,7 @@ pub fn send_failed(reason: &str) -> i32 {
         "{}",
         msg!(
             "tasks.send_failed",
-            "担当の記録には何も書いていない。メッセージが残っているかは harness message list で確認してから、もう一度実行する。"
+            "担当の記録には何も書いていない。harness message list で、メッセージが残っているかを確認する。残っていれば、同じコマンドに --record-only <その id> を付けて実行する。無ければ、同じコマンドをもう一度実行する。"
         )
     );
     1

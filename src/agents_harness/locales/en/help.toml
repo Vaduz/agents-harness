@@ -1270,7 +1270,7 @@ Exit codes:
     2  a mistake in the arguments'''
 
 [recall.help]
-source = "bdbc24713cb5"
+source = "de56fe76f6f3"
 text = '''
 Searches the words of sessions and the commands their agents ran, as the hooks kept them. It works after the host has deleted the conversation records.
 
@@ -1284,7 +1284,7 @@ Subcommands:
 - search: shows the items that hold every word, newest first.
 - show: shows one session in order of time.
 - list: shows the kept sessions and the state of the keeping.
-- sweep: keeps what has not been kept yet and deletes the items past their time. Only the repository where it runs.
+- sweep: keeps what has not been kept yet and deletes the sessions past their time. Only the repository where it runs.
 - import: imports the host's records from before the hooks kept them. Only those of the clones of the repository where it runs.
 
 What is kept:
@@ -1305,7 +1305,7 @@ Narrowing:
     --session <identifier or its start>  a session
     --who <user|notice|agent|command>  the kind of item (may be given several times)
     --issue <Issue>                    by the record of tasks: what the clone that held the Issue said while it held it
-    --all                              every repository on this machine (not together with --issue)
+    --all                              every repository on this machine, with its name added to the output (not together with --issue)
 A word matches as a substring, and the letters A to Z are compared without regard to case.
 
 Output:
@@ -1317,7 +1317,7 @@ Where and when it is kept:
 - agents-harness/recall/<repository>/<identifier>.jsonl outside the clones (under XDG_STATE_HOME, or under ~/.local/state when it is not set). Only the owner can read it.
 - The hooks (Claude's Stop and SessionStart, Codex's Stop) keep what comes after the position read last time.
 - What a session that ended without a Stop left is collected by SessionStart, before every subcommand, and by a Stop once a day.
-- The settings enabled of [recall] (default true) and keep_days (default 365; 0 never deletes). The days are counted from the last item added to the session.
+- The settings enabled of [recall] (default true) and keep_days (default 365; 0 never deletes). The days are counted from the last item added to the session, so the older items of a session that goes on stay past them.
 
 import:
 - Nothing is imported automatically. Claude deletes conversation records older than 30 days by default, so run it before they go.
@@ -1375,9 +1375,9 @@ Exit codes:
 For details, see {ref:src/agents_harness/docs/multi-agent.md#organizer-と-worker}.'''
 
 [phases.help]
-source = "82dc4bd0232d"
+source = "99cbbf14bf6f"
 text = '''
-Runs the commands named in the settings at set points (phases), with no confirmation.
+Runs the commands named in the settings at set points (phases), with no confirmation. phases list shows what each phase would run, and runs nothing.
 
     harness phases list [--json] [--check]
 

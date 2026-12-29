@@ -27,7 +27,7 @@ pub(super) fn organizer_setup(verb: &str) -> Result<Setup, String> {
         Place::Organizer => Ok(setup),
         _ => Err(msg!(
             "tasks.not_organizer",
-            "harness tasks {verb} は Organizer の clone で実行する。ここは {clone}（隣の clone の Worker の clone）",
+            "harness tasks {verb} は Organizer の clone で実行する。ここは {clone}（Organizer の clone ではない）",
             verb = verb,
             clone = setup.here.name
         )),

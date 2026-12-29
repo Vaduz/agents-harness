@@ -107,8 +107,9 @@ fn merged_pr(setup: &super::session::Setup, task: &Task, head: Option<&str>) -> 
                 .ok_or_else(|| {
                     msg!(
                         "tasks.accept_no_pr",
-                        "Issue {issue} の PR を見つけられない。報告に PR の番号も branch も無く、Worker の clone は branch に居ない。gh pr list --state all で PR を確認する",
-                        issue = task.issue.clone()
+                        "Issue {issue} の PR を見つけられない。報告に PR の番号も branch も無く、Worker の clone は branch に居ない。Worker に PR を開くか PR の branch に切り替えるよう伝えて（harness message send --to worker:{worker}）から、もう一度受け入れる。受け入れないなら harness tasks withdraw {issue} で取り下げる",
+                        issue = task.issue.clone(),
+                        worker = task.worker
                     )
                 })?;
         let mut found = prs_of_branch(root, &branch)?;
@@ -116,8 +117,10 @@ fn merged_pr(setup: &super::session::Setup, task: &Task, head: Option<&str>) -> 
         found.into_iter().next().ok_or_else(|| {
             msg!(
                 "tasks.accept_no_pr_for_branch",
-                "branch {branch} の PR が無い。gh pr list --state all で PR を確認し、無ければ harness tasks reject で差し戻す",
-                branch = branch
+                "branch {branch} の PR が無い。Worker に PR を開くよう伝えて（harness message send --to worker:{worker}）から、もう一度受け入れる。受け入れないなら harness tasks withdraw {issue} で取り下げる",
+                branch = branch,
+                worker = task.worker,
+                issue = task.issue.clone()
             )
         })?
     };

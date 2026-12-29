@@ -186,14 +186,14 @@ impl Refusal {
         match self {
             Refusal::Busy { clone, issue, phase } => msg!(
                 "tasks.refuse_busy",
-                "{clone} は、まだ終わっていない Issue {issue}（{phase}）を持っている。受け入れるか取り下げてから割り当てる",
+                "{clone} は、まだ終わっていない Issue {issue}（{phase}）を持っている。harness tasks withdraw {issue} で取り下げるか、報告を harness tasks accept {issue} で受け入れてから割り当てる",
                 clone = clone,
                 issue = issue,
                 phase = phase.label()
             ),
             Refusal::IssueHeld { issue, clone } => msg!(
                 "tasks.refuse_issue_held",
-                "Issue {issue} は、{clone} が持っている。受け入れるか取り下げてから割り当てる",
+                "Issue {issue} は、{clone} が持っている。harness tasks withdraw {issue} で取り下げるか、報告を harness tasks accept {issue} で受け入れてから割り当てる",
                 issue = issue,
                 clone = clone
             ),
@@ -204,12 +204,12 @@ impl Refusal {
             ),
             Refusal::NoTask { clone } => msg!(
                 "tasks.refuse_no_task",
-                "{clone} には、終わっていない担当が無い",
+                "{clone} には、終わっていない担当が無い。harness tasks brief で確認する（割り当ては Organizer が行う）",
                 clone = clone
             ),
             Refusal::WrongIssue { clone, open, given } => msg!(
                 "tasks.refuse_wrong_issue",
-                "{clone} の担当は Issue {open} で、{given} ではない",
+                "{clone} の担当は Issue {open} で、{given} ではない。Issue を省くか、{open} を指定して実行する",
                 clone = clone,
                 open = open,
                 given = given
@@ -221,7 +221,7 @@ impl Refusal {
                 need,
             } => msg!(
                 "tasks.refuse_wrong_phase",
-                "{clone} の Issue {issue} は{phase}で、このコマンドは{need}の担当にだけ使える",
+                "{clone} の Issue {issue} は{phase}で、このコマンドは{need}の担当にだけ使える。harness tasks list で段階を確認する",
                 clone = clone,
                 issue = issue,
                 phase = phase.label(),
