@@ -21,14 +21,21 @@ commit 前に実行するコードのチェックのうち、テストのカバ�
 
 派生リポジトリが設定するものは次のとおりである。
 
-- `[git.pre_commit] steps` に `bootstrap coverage` のステップを書く。例は、配布する docs/harness/overview.md にある。commit 前の runner は
+- `[git.pre_commit] steps` に `bootstrap coverage --always` のステップを書く。例は、配布する docs/harness/overview.md にある。commit 前の runner は
   言語を知らないので、書かなければ何も測らない。
 - このステップは測定がテストの実行を兼ねるので、同じテストを実行する別のステップ（`cargo test` など）は置かない。二重に実行される。
-  ただし `--always` を付けないと、`.rs` の行を足さない commit では何も測らず、テストを実行しない。何も stage していない CI も同じである。
-- CI には、ツールをインストールする `bootstrap coverage --install` のステップを置く。例は、配布する CI の workflow にある。置かないと、点検が
-  `partial` になって CI が失敗する。
+- `--always` を付けるのは、付けないと `.rs` の行を足さない commit と、何も stage していない CI で、テストを実行しないからである。付けると、
+  文書（`.md` と `.txt`）だけではない commit のたびに、測定つきでテストを実行する。
+- テストを別のステップで実行するリポジトリは、`--always` を付けない。
+- `[coverage] enabled = false` のステップはテストを実行しないので、そのリポジトリはテストのステップを自分で置く。
+- テストが読む `.md`・`.txt` だけを変える commit では、このステップは省かれる。全部のステップを実行する CI が検出する。
+- CI には、ツールをインストールする `bootstrap coverage --install` のステップを置く。例は、配布する CI の workflow にある。
+- このステップを置かないと、coverage のステップは、テストを実行せずに成功する。点検の C34 が `partial` になるのは、点検の時点でもツールが
+  無いときだけである。mise が実行の途中で cargo-llvm-cov をインストールすると、テストを 1 件も実行していない CI が成功する。ステップ自体を
+  失敗させるには、`--strict` を付ける。
 
-点検の C34 は、ツールが無い clone を `partial` にして、インストールするコマンドを出力する（→
+点検の C34 は、`--always` の無いステップがあり、`cargo test` か `cargo nextest` を実行するステップが無いリポジトリに、注を出力する（終了コードは
+変えない）。また、ツールが無い clone を `partial` にして、インストールするコマンドを出力する（→
 [言語ガードとツール / ツールが無いマシン](./languages.md#ツールが無いマシン)）。
 
 ## カバレッジに数える行

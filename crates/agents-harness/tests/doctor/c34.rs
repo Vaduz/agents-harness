@@ -174,3 +174,32 @@ fn c34_has_a_condition_for_each_language() {
     );
     assert!(condition(&rows, "C34", "rust.works").expect("rust").1.contains("boom"));
 }
+
+// The note on a `coverage` step without `--always` is for a derived repository that has Rust. Failing example (the note):
+// a tracked Cargo.toml and the bare step. Passing examples: the step with `--always`, and the bare step where no
+// Cargo.toml is tracked (the row stops before the note).
+#[test]
+fn c34_tells_a_derived_rust_repository_to_add_always_to_its_step() {
+    const NOTE: &str = "coverage のステップに --always が無い";
+    let tools = package_file("src/agents_harness/harness-tools.toml");
+    let step =
+        |flag: &str| format!("[git.pre_commit]\nsteps = [{{ id = \"coverage\", cmd = \"harness coverage{flag}\" }}]\n");
+    let remediation = |label: &str, rust: bool, flag: &str| {
+        let scratch = Scratch::new(label);
+        let config = step(flag);
+        let mut files = vec![(C31_DECLARATION, tools.as_str()), (CONFIG, config.as_str())];
+        if rust {
+            files.push(("Cargo.toml", "[package]\nname = \"derived\"\n"));
+        }
+        let root = git_tree(&scratch, &files);
+        let path = fake_llvm_cov_path(&scratch, &root, "exit 0", true);
+        let rows = rows_of(&run_isolated(&root, &["doctor", "--json"], &[("PATH", path)]));
+        cell(&rows, "C34", "remediation")
+    };
+    let told = remediation("doctor-c34-note", true, "");
+    assert!(told.contains(NOTE), "{told}");
+    let with_always = remediation("doctor-c34-note-always", true, " --always");
+    assert!(!with_always.contains(NOTE), "{with_always}");
+    let no_rust = remediation("doctor-c34-note-no-rust", false, "");
+    assert!(!no_rust.contains(NOTE), "{no_rust}");
+}

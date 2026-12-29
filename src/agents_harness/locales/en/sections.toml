@@ -661,8 +661,8 @@ en_hash = "9ffa9ff37bd5"
 file = "src/agents_harness/docs/languages.md"
 ja = "cli-のツールのバージョン"
 en = "versions-of-cli-tools"
-ja_hash = "222d87cc2bf3"
-en_hash = "6d235fe3369b"
+ja_hash = "04ad2348541d"
+en_hash = "60f1037075e8"
 
 [[section]]
 file = "src/agents_harness/docs/languages.md"
@@ -682,15 +682,15 @@ en_hash = "6534f14a67e2"
 file = "src/agents_harness/docs/languages.md"
 ja = "ツールが無いマシン"
 en = "machines-without-the-tools"
-ja_hash = "eba800e7ba0c"
-en_hash = "ce18780eeb27"
+ja_hash = "61a576e94ab2"
+en_hash = "53ae606d8e2c"
 
 [[section]]
 file = "src/agents_harness/docs/languages.md"
 ja = "ドットで始まるディレクトリを対象にする"
 en = "targeting-directories-that-start-with-a-dot"
-ja_hash = "6eb845d4593d"
-en_hash = "476c07e7d14d"
+ja_hash = "f45e34e9acd5"
+en_hash = "0d51c94432d9"
 
 [[section]]
 file = "src/agents_harness/docs/agent-rules.md"
@@ -1445,8 +1445,8 @@ en_hash = "83e35de23271"
 file = "src/agents_harness/template/docs/harness/overview.md.seed"
 ja = "commit-前と-ci-で回るもの"
 en = "what-runs-before-a-commit-and-in-ci"
-ja_hash = "ce69b694821a"
-en_hash = "320ed510e1c7"
+ja_hash = "71dea91c8424"
+en_hash = "b1d693273825"
 
 [[section]]
 file = "src/agents_harness/template/docs/harness/overview.md.seed"
@@ -1704,8 +1704,8 @@ en_hash = "ee2a43daedfb"
 file = "src/agents_harness/ci/harness-checks.yml"
 ja = ""
 en = ""
-ja_hash = "10793aa0a0ef"
-en_hash = "4446bde25c6c"
+ja_hash = "bcb9f2e3a711"
+en_hash = "b6f7ff3e4529"
 
 [[section]]
 file = "src/agents_harness/tmuxp.yaml"
@@ -1998,8 +1998,8 @@ en_hash = "d1bb0d1b7d36"
 file = "src/agents_harness/docs/code-checks.md"
 ja = "テストのカバレッジ"
 en = "test-coverage"
-ja_hash = "a77ee3f25914"
-en_hash = "cd910c475ba9"
+ja_hash = "f7af150df6d2"
+en_hash = "a76862fcb562"
 
 [[section]]
 file = "src/agents_harness/docs/code-checks.md"
