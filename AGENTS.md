@@ -186,7 +186,6 @@
 - [このリポジトリの配置](./docs/package.md#このリポジトリの配置)
 - [src/ の中の割り当て](./docs/package.md#src-の中の割り当て)
 - [CLI の下位コマンド](./docs/package.md#cli-の下位コマンド)
-- [hook の配線](./docs/package.md#hook-の配線)
 - [役目を終えるものと形を変えるもの](./docs/package.md#役目を終えるものと形を変えるもの)
 - [このリポジトリ自身の決定の置き場](./docs/package.md#このリポジトリ自身の決定の置き場)
 - [Rust の実行ファイルの形](./docs/package.md#rust-の実行ファイルの形)

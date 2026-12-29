@@ -9,7 +9,7 @@
 配布の方式（github backend・実行ファイルの名前・Release の資産）は
 [Rust の実行ファイルの形](./package.md#rust-の実行ファイルの形)、配線で混ぜるキーは
 [.claude/settings.json でマージするキー](#claudesettingsjson-でマージするキー)、guard を起動できないときの扱いは
-[hook の配線](./package.md#hook-の配線)、tag と Release の決まりは
+[フックの設定](#フックの設定)、tag と Release の決まりは
 [docs/release.md / バージョンと tag](./release.md#バージョンと-tag)、CLI の入れ方は
 [docs/install.md / ハーネスの CLI を入れる](./install.md#ハーネスの-cli-を入れる)に書く。
 
@@ -201,12 +201,14 @@
 # .claude/settings.json でマージするキー
 
 - キー単位で混ぜるファイル — `.claude/settings.json` の hooks・env・autoMemoryEnabled・permissions.allow・
-  permissions.deny（[hook の配線](./package.md#hook-の配線)。autoMemoryEnabled と permissions.deny を足した決定は [docs/decisions/delivery.md / autoMemoryEnabled と permissions.deny は配線で届け、seed にしない](./decisions/delivery.md#automemoryenabled-と-permissionsdeny-は配線で届けseed-にしない)、
+  permissions.deny（autoMemoryEnabled と permissions.deny を足した決定は [docs/decisions/delivery.md / autoMemoryEnabled と permissions.deny は配線で届け、seed にしない](./decisions/delivery.md#automemoryenabled-と-permissionsdeny-は配線で届けseed-にしない)、
   permissions.allow を足した決定は [docs/decisions/delivery.md / 入口の下位コマンドを通す permissions.allow は配線で届ける](./decisions/delivery.md#入口の下位コマンドを通す-permissionsallow-は配線で届ける)）。混ぜるキーの正本は一覧の `[[merge]]` の keys で、
   入れ子のキーは `.` でつないだパスで書く。混ぜる元は package のデータに置いた派生の形の配線
   （src/agents_harness/wiring/ の下。Codex の配線もここから届ける）。このリポジトリ自身の配線とは bootstrap の
   パスだけが違い、それ以外が一致することを判定表（`crates/agents-harness/tests/agents_sync.rs`）が見る。
   - 混ぜ方は値の形で決まる（`crates/agents-harness/src/agents/sync/merge.rs` の `merge_key()`）。hooks は項目単位で、ハーネスの項目だけを入れ替える。
+    ハーネスの項目は、
+    command が bootstrap か前のバージョンの bootstrap のパス（[フックの設定](#フックの設定)の名前の決定）を指すもの。
     表（env）は 1 階層だけ混ぜ、同じキーはハーネスの値にする。リスト（permissions.allow・permissions.deny）は
     和集合で、派生リポジトリの項目（手で足した規則を含む）をその順のまま残し、ハーネスの項目のうち無いものを
     後ろに足す。それ以外（autoMemoryEnabled）はハーネスの値にする。
@@ -218,9 +220,26 @@
     和集合は派生リポジトリの項目とハーネスが前に届けた項目を見分けないため。外した項目を消すには、派生
     リポジトリで手で消す。例外は、前の名前の規則（`Bash(agents-harness <サブコマンド>:*)` の
     11 個）で、sync が今の配線に無ければ名指しで取り下げる（[Rust の実行ファイルの形](./package.md#rust-の実行ファイルの形)）。
-    bootstrap の改名の前のパスの規則（12 個）も、転送の sh を外した v1.3.0 から同じ形で取り下げる（[hook の配線](./package.md#hook-の配線)）。
+    bootstrap の改名の前のパスの規則（12 個）も、転送の sh を外した v1.3.0 から同じ形で取り下げる（`delivery::retired::RETIRED_ALLOW`）。
+    どちらも、ハーネスが届けなくなったものを規則が指し続けると、後から
+    そこに別のものが置かれたときに確認なしに通るため。
+  - 前のパスを名指す許可の規則のうち、配線に無い形（手で足したもの）は sync が取り下げない（名指しは完全一致）。点検の
+    C04-claude が evidence の `previousPathAllow` に並べて消すよう出し、欄は落とさない（Organizer の判断、2026-10-04）。
+    派生リポジトリの持ち物で、点検は派生リポジトリの CI でも回るため。照合は `Bash(` の直後（`./` を除く）が前のパスで、その
+    後が空白・`:`・`)` のどれかの形に限る。前のパスに拡張子が続く別のファイルの規則（以前の名前など）には当てない。
   - `.claude/settings.json` が無い clone では、sync が配線の混ぜるキーだけを持つファイルを作る。init した空の clone にも、
     これで混ぜるキーが揃う。
+- 下位コマンドを通す permissions.allow の規則は、コマンドの文字列の前方一致なので、bootstrap を絶対パスで
+  打った形には当たらない。bootstrap はリポジトリのルートからの相対の形で打つ（規則の形は[サブコマンドの実行方法](#サブコマンドの実行方法)）。
+  - 載せるもの — 一覧の正本は src/agents_harness/wiring/claude-settings.json。最初に載せたのは、止められた操作とバージョンアップの下位コマンドと、読むだけの点検と検査（Organizer の判断、2026-09-28）。Worker の足し引きの workers は、`list` を含め、下位コマンド全体で 1 つの規則（ユーザの決定、2026-10-31）。install と sync が入れる package の
+    取得元は、道具の名前で守る（[取得元の制限](#取得元の制限)）。install は
+    テンプレートの seed も当てるが、フラグを持たず、記録の無い clone と CI の中とクラウドのセッションでは当てない（確認なしに通るので、seed を全部置く 1 回目と
+    上書きは template を人が打つ形に残す。[CLI の下位コマンド](./package.md#cli-の下位コマンド)の install の項）。
+  - 載せないもの — check と guard-cases（リポジトリの設定が名指すコマンドやコードを走らせるので、エージェントが
+    設定に任意のコマンドを書いて確認なしに走らせられる。restart が `[launch]` を読み直さないのと同じ理由）・
+    hook（配線からホストが起動するもので Bash からは要らない）・start・init・template・git-hooks（人が打つか
+    広く書くもの）・ハーネスのリポジトリでだけ動くもの。git の操作の許可は載せない（分類器が止めた `git status`
+    なども対象外）。
 
 # 届ける文書
 
@@ -266,11 +285,49 @@
 - 前のバージョンの bootstrap のパス（`.agents/harness/bin/harness`）を呼ぶ配線の項目は、sync がハーネスの項目として今のパスの
   項目に入れ替える。そのパスの許可の規則（12 個）は名指しで取り下げる。見分ける目印（`PREVIOUS_ENTRIES`・
   `PREVIOUS_ENTRY_MARKS`・`RETIRED_ALLOW`）は、v1.1.0 より前の clone から直接バージョンアップする sync のために今も持つ
-  （[hook の配線](./package.md#hook-の配線)の bootstrap の名前の決定）。
+  （下の bootstrap の名前の決定）。
 - Codex の配線（.agents/hooks.json）の中身が変わると、Codex は hook の command ごとの信頼の hash が合わず、起動時に
   review を求める。信頼し直さないと Codex では guard が動かない。sync は中身を書き換えたとき、
   「次にすること」に、codex を次に起動したら hook の review で信頼し直すことを出す。
 - Codex の sandbox の中からは導入できないので、導入はセッションの頭の hook と人が行う。
+- 決定 — hook の本体は全部 package の中に置き、配線はどれも bootstrap だけを名指す。クラウドの初期化も
+  `hook session-start-remote` で起動する（本体は `crates/agents-harness/src/hooks/session_start_remote.rs`）。
+- 決定 — bootstrap の名前は、CLI の名前（`harness`）と分けて `bootstrap` にする（`.agents/harness/bin/bootstrap`。ハーネスのリポジトリでは
+  `src/agents_harness/bin/bootstrap`）（→
+  [docs/decisions/delivery.md / 届ける bootstrap の名前は CLI と分けて bootstrap にする](./decisions/delivery.md#届ける-bootstrap-の名前は-cli-と分けて-bootstrap-にする)・
+  [docs/decisions/delivery.md / 改名前の bootstrap のパスは 1 バージョンだけ転送して取り下げる](./decisions/delivery.md#改名前の-bootstrap-のパスは-1-バージョンだけ転送して取り下げる)）。
+  - bootstrap を起動しているかは全体のパスで見る。`.git/hooks/pre-commit` がハーネス自身のものかの目印（githooks の
+    `ENTRY_MARKS`。前のバージョンの pre-commit を写したものも自身のものと見なすため、前のパスの目印 `PREVIOUS_ENTRY_MARKS` も持つ）と、
+    点検の C04 が配線の command を bootstrap の呼び出しと見なす条件がこれに当たる。末尾（`bin/harness`）で見ると、ユーザ
+    自身の hook に当たって core.hooksPath を書き、その hook を動かなくしうる。
+- 配線の JSON が読めない状態は、commit 前の検査が止める。形と理由は
+  [検査の考え方 / commit 前の検査は言語を知らない](../src/agents_harness/docs/checks.md#commit-前の検査は言語を知らない)と
+  [docs/decisions/checks.md / 配線の JSON が読めない状態は commit 前に止める](./decisions/checks.md#配線の-json-が読めない状態は-commit-前に止める)。
+- 決定 — guard を起動できないとき（mise が無い・固定したバージョンを入れられない）は止める（ユーザの判断、
+  2026-09-26）。bootstrap が PreToolUse に deny を返し、理由に導入のコマンドを出す。通すのは 2 つだけ。
+  - 導入のコマンド — bootstrap が deny の理由に出したものと同じ形の、bootstrap の `install` を起動する Bash のコマンド。
+  - 先頭に `AGENT_GUARD_OK=1` を付けた Bash のコマンド（唯一の抜け道と同じ印。人に確認して許可が出たときだけ使う）。
+    この deny は [hook は止める側と止めない側に分ける / 唯一の抜け道](../src/agents_harness/docs/hooks.md#唯一の抜け道)に
+    例外として書いてある。
+  - それ以外は、Bash も、guard の配線が受ける Write と Edit も止まる。止めない hook は 1 行出して通す。
+- 理由 — 方針「設定を消せば規則が緩む形にしない」と同じ側に倒す（→
+  [設定を埋める / 設定は 1 ファイル](../src/agents_harness/docs/configuration.md#設定は-1-ファイル)）。設定が無い・壊れている
+  ときも guard は既定値で動き続け、汎用の規則は効いている。起動できないときに通す形にすると、固定したバージョンを
+  消すか壊すだけで止める規則が 1 つも当たらなくなり、同じ方針が崩れる。
+  代償と判定表の考え方は
+  [docs/decisions/hooks.md / guard を起動できないときは bootstrap が deny を返し、導入のコマンドだけを通す](./decisions/hooks.md#guard-を起動できないときは-bootstrap-が-deny-を返し導入のコマンドだけを通す)。
+- guard の deny の文面と SessionStart の案内には、導入のコマンドを単独で打つことを添える（→
+  [docs/decisions/guard.md / deny の文面は導入のコマンドを単独で打つよう案内する](./decisions/guard.md#deny-の文面は導入のコマンドを単独で打つよう案内する)）。
+- 決定 — 新しい clone の core.hooksPath を向ける SessionStart の hook は `session-start-tools` にする（Organizer の
+  判断、2026-10-04。v1.2.0 から）。v1.1.0 までは `session-start` が向けていた。
+  - 判定は crates/agents-harness/src/githooks.rs の 1 か所。`session-start-tools` の最初、自動のバージョンアップより前で向け、
+    `session-start` は向けない（→ [docs/decisions/hooks.md / core.hooksPath は導入後の session-start-tools が書く](./decisions/hooks.md#corehookspath-は導入後の-session-start-tools-が書く)）。
+- 決定 — セッションの途中で導入が通った clone では、bootstrap の `install` を harness の `install` に渡し、`install` が
+  core.hooksPath を向ける（Organizer の判断、2026-10-04。v1.2.0 から）。
+  - harness の `install` は、入っていることを確認した後で、`session-start-tools` と同じ判定（crates/agents-harness/src/githooks.rs の `ensure`）で向け、向けたら
+    1 行出す。向けないときは黙る（理由と手順は C12 が出す）（→
+    [docs/decisions/sync.md / bootstrap の install も harness へ渡す](./decisions/sync.md#bootstrap-の-install-も-harness-へ渡す)）。ハーネスのリポジトリは
+    [docs/development.md / 開発用のビルドと bootstrap](./development.md#開発用のビルドと-bootstrap)。
 
 # seed
 
