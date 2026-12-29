@@ -104,7 +104,7 @@ fn c32_names_the_missing_pin_like_python() {
     // launched, so the configured cell is fail, and the fix includes the note that conf.d is missing and the guidance
     // for init.
     let tools = package_file("src/agents_harness/harness-tools.toml");
-    let missing = format!("{CONF_D} が無い（init で導入する）");
+    let missing = format!("{CONF_D} が無い。harness init で導入する");
     let scratch = Scratch::new("doctor-c32-no-pin");
     let rows = doctor(&git_tree(
         &scratch,

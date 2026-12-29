@@ -26,7 +26,7 @@ fn absent_reason(lang: Lang, path: &str) -> String {
     msg_in!(
         lang,
         "doctor.t09.cond.absent",
-        "{path} が無い（配る形は全行コメントの雛形）",
+        "{path} が無い（配布する形は、全行をコメントにした設定ファイル）",
         path = path
     )
 }
@@ -35,7 +35,7 @@ fn absent_not_checked(lang: Lang, path: &str) -> String {
     msg_in!(
         lang,
         "doctor.t09.not_checked_absent",
-        "{path} が無く、コメントの既定値と照らす対象が無い",
+        "{path} が無いので、コメントの既定値を比較する対象が無い",
         path = path
     )
 }
@@ -55,7 +55,7 @@ static CONFIG_READABLE: Decl = Decl {
         msg_in!(
             lang,
             "doctor.t09.cond.config_readable",
-            "配る設定のファイル（{path}）が在って読める",
+            "配布する設定ファイル（{path}）があり、読める",
             path = config::load::CONFIG_REL
         )
     },
@@ -78,7 +78,7 @@ static INSTALLED_READY: Decl = Decl {
         msg_in!(
             lang,
             "doctor.t09.cond.file_ready",
-            "配る設定のファイルを読めた（読めなければ、コメントの行へ進めない）"
+            "配布する設定ファイルを読める（読めなければ、コメントの行は確認しない）"
         )
     },
     exceptions: &[ABSENT_UNCHECKED],
@@ -93,7 +93,7 @@ static COMMENTED_PARSES: Decl = Decl {
         msg_in!(
             lang,
             "doctor.t09.cond.commented_parses",
-            "コメントを外した行が、表ごとに TOML として読める"
+            "コメントを外した行が、テーブルごとに TOML として読める"
         )
     },
     exceptions: &[],
@@ -110,7 +110,7 @@ static INVOCATION_READY: Decl = Decl {
         msg_in!(
             lang,
             "doctor.t09.cond.commented_ready",
-            "配る設定のコメントの行を TOML として読めた（読めなければ、既定値と照らせない）"
+            "配布する設定ファイルのコメントの行を TOML として読める（読めなければ、既定値と比較しない）"
         )
     },
     exceptions: &[ABSENT_UNCHECKED],
@@ -152,7 +152,7 @@ static DECLINED_NO_DEFAULT_COPY: Decl = Decl {
         msg_in!(
             lang,
             "doctor.t09.cond.no_default_copy",
-            "コメントを外して書いたキーに、値がコードの既定値と同じものが無い"
+            "コメントを外して書いたキーに、コードの既定値と同じ値のものが無い"
         )
     },
     exceptions: &[],
@@ -314,7 +314,7 @@ fn template_row(origin: Origin, evidence: J, absent: bool) -> Row {
         draft.put_not_checked(&INVOCATION_READY, "", "absent", config::load::CONFIG_REL);
         return draft.row("T09", origin).remediation(msg!(
             "doctor.t09.absent",
-            "{path} が無い（配る形は全行コメントの雛形。置くとコメントが示す既定値をコードと照らせる）",
+            "{path} が無い（配布する形は、全行をコメントにした設定ファイル。置くと、コメントの既定値をコードと比較できる）",
             path = config::load::CONFIG_REL
         ));
     }
@@ -329,7 +329,7 @@ fn template_row(origin: Origin, evidence: J, absent: bool) -> Row {
     }
     draft.row("T09", origin).remediation(msg!(
         "doctor.t09.unreadable",
-        "{path} が読めない（配る形は全行コメントの雛形）",
+        "{path} が読めない（配布する形は、全行をコメントにした設定ファイル）",
         path = config::load::CONFIG_REL
     ))
 }
@@ -437,7 +437,7 @@ fn mismatched_row(origin: Origin, evidence: J, mismatched: &[String]) -> Row {
         .evidence(evidence)
         .remediation(msg!(
             "doctor.t09.mismatched",
-            "配る設定のコメントがコードの既定値とずれている: {keys}",
+            "配布する設定ファイルのコメントが、コードの既定値と違う: {keys}",
             keys = list(&shown)
         ))
 }
@@ -456,14 +456,14 @@ fn missing_tables_hint(missing_tables: &[String]) -> Option<String> {
     Some(if missing_tables.len() > 3 {
         msg!(
             "doctor.t09.missing_tables_more",
-            "既定値が表のキーのうち、配る設定に節見出しが無いものが {count} 件ある（全件は doctor --json の evidence の missingTables）。足す行の先頭の 3 件: {lines}",
+            "既定値がテーブルのキーのうち、配布する設定ファイルにセクションの見出しが無いものが {count} 件ある（全件は doctor --json の evidence の missingTables）。追加する行の先頭の 3 件: {lines}",
             count = missing_tables.len(),
             lines = list(&heads)
         )
     } else {
         msg!(
             "doctor.t09.missing_tables",
-            "既定値が表のキーのうち、配る設定に節見出しが無いものが {count} 件ある。足す行: {lines}",
+            "既定値がテーブルのキーのうち、配布する設定ファイルにセクションの見出しが無いものが {count} 件ある。追加する行: {lines}",
             count = missing_tables.len(),
             lines = list(&heads)
         )
@@ -492,7 +492,7 @@ fn missing_lines_hint(missing: &[String]) -> Option<String> {
     Some(if missing.len() > 3 {
         msg!(
             "doctor.t09.missing_lines_more",
-            "コードの既定値にあって配る設定に行が無いキーが {count} 件ある（{sections} 節。更新で増えた分。全件は doctor --json の evidence の missingLines）。足す行の先頭の 3 件: {lines}",
+            "コードの既定値にあって、配布する設定ファイルに行が無いキーが {count} 件ある（{sections} セクション。バージョンアップで増えた分。全件は doctor --json の evidence の missingLines）。追加する行の先頭の 3 件: {lines}",
             count = missing.len(),
             sections = sections.len(),
             lines = list(&lines)
@@ -500,7 +500,7 @@ fn missing_lines_hint(missing: &[String]) -> Option<String> {
     } else {
         msg!(
             "doctor.t09.missing_lines",
-            "コードの既定値にあって配る設定に行が無いキーが {count} 件ある（{sections} 節。更新で増えた分）。足す行: {lines}",
+            "コードの既定値にあって、配布する設定ファイルに行が無いキーが {count} 件ある（{sections} セクション。バージョンアップで増えた分）。追加する行: {lines}",
             count = missing.len(),
             sections = sections.len(),
             lines = list(&lines)
@@ -587,7 +587,7 @@ fn check_declined(origin: Origin, mut evidence: J) -> Row {
         .evidence(evidence)
         .remediation(msg!(
             "doctor.t09.same_as_default",
-            "設定の単位 config を断った clone で、コメントを外して書いたキーの値がコードの既定値と同じ（行を消すと、書かないときの既定値になる）: {keys}",
+            "設定の単位 config を断った clone で、コメントを外して書いたキーの値が、コードの既定値と同じ（行を削除すると既定値が適用される）: {keys}",
             keys = list(&shown)
         ))
 }

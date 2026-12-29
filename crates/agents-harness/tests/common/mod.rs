@@ -944,7 +944,7 @@ pub fn listed_conditions(item: &str) -> Vec<(String, Reached)> {
         .filter(|line| line.starts_with("  - `"))
         .map(|line| {
             let id = line["  - `".len()..].split('`').next().unwrap().to_string();
-            let reached = if line.contains("（全部が通る clone には出ない）") {
+            let reached = if line.contains("（すべて pass する clone には出ない）") {
                 Reached::Branch
             } else if line.contains("（ハーネスのリポジトリでだけ出る）") {
                 Reached::OnlyHarness

@@ -92,12 +92,12 @@ fn skipped_rows_are_shown_only_with_v_and_json_has_every_item() {
     );
     assert!(
         plain.contains(&format!(
-            "skipped の {} 項目は出していない（-v で理由つきで出す）",
+            "skipped の {} 項目は出力していない（-v で理由と一緒に出力する）",
             skipped.len()
         )),
         "{plain}"
     );
-    assert!(!verbose.contains("項目は出していない"), "{verbose}");
+    assert!(!verbose.contains("項目は出力していない"), "{verbose}");
     // The items that are not skipped are shown either way.
     for id in rows.keys().filter(|id| rows[*id]["state"] != "skipped") {
         assert!(shown(&plain, id) && shown(&verbose, id), "{id}");

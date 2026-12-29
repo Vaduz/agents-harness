@@ -131,7 +131,7 @@ static LOADER_WARNING: Decl = Decl {
         msg_in!(
             lang,
             "doctor.t02.cond.loader_warning",
-            "設定を読んだときに、ローダが警告を出していない"
+            "設定を読み込んだとき、警告が出ない"
         )
     },
     exceptions: &[Exc {
@@ -155,7 +155,7 @@ static UNKNOWN_KEYS: Decl = Decl {
     id: "settings.unknown_keys",
     cell: CellOf::One("invocation"),
     per: Per::One,
-    text: |lang, _| msg_in!(lang, "doctor.t02.cond.unknown_keys", "コードが知らないキーが無い"),
+    text: |lang, _| msg_in!(lang, "doctor.t02.cond.unknown_keys", "harness が知らないキーが無い"),
     exceptions: &[NO_FILE_TO_LOOK_UP],
     reach: Reach::Always,
 };
@@ -168,7 +168,7 @@ static UNMAPPED_KEYS: Decl = Decl {
         msg_in!(
             lang,
             "doctor.t02.cond.unmapped_keys",
-            "既定値にあるのに TOML から書けないキーが無い"
+            "既定値があるキーは、すべて TOML に書ける"
         )
     },
     exceptions: &[NO_FILE_TO_LOOK_UP],
@@ -271,7 +271,7 @@ fn not_checked_installed_in(lang: Lang) -> String {
     msg_in!(
         lang,
         "doctor.t02.not_checked_installed",
-        "読む設定ファイルが無く、ローダの警告を確認する対象が無い（既定値で動いている）"
+        "読み込む設定ファイルが無く、読み込みの警告を確認する対象が無い（既定値で動いている）"
     )
 }
 
@@ -285,7 +285,7 @@ fn not_checked_invocation_in(lang: Lang) -> String {
     msg_in!(
         lang,
         "doctor.t02.not_checked_invocation",
-        "読む設定ファイルが無く、知らないキー・書けないキーを確認する対象が無い（既定値で動いている）"
+        "読み込む設定ファイルが無く、知らないキーと書けないキーを確認する対象が無い（既定値で動いている）"
     )
 }
 
@@ -296,19 +296,19 @@ fn remediation_of(reading: &ConfigReading, absent: &[String], configured: Verdic
     if !reading.unknown.is_empty() {
         msg!(
             "doctor.t02.unknown_keys",
-            "知らないキーがある（綴り間違い）: {keys}",
+            ".config/agent-harness.toml に、harness が知らないキーがある: {keys}。綴りを直すか、その行を削除する。使えるキーは、harness init が置く設定ファイルのコメントの行にある（harness config -h）",
             keys = list(&reading.unknown)
         )
     } else if !reading.unmapped.is_empty() {
         msg!(
             "doctor.t02.unmapped_keys",
-            "既定値にあるのに TOML から書けないキーがある（ハーネスの crates/agents-harness/src/config/mod.rs の paths_for() の対応表に足す）: {keys}",
+            "既定値があるのに TOML に書けないキーがある: {keys}。ハーネスの crates/agents-harness/src/config/mod.rs の paths_for() の対応表に追加する",
             keys = list(&reading.unmapped)
         )
     } else if !absent.is_empty() {
         msg!(
             "doctor.t02.absent_seed",
-            "{path} は{placer}（この clone には無い）。既定値で動いている。固有の値を書くなら置いて追跡する{hint}",
+            "{path} は、{placer}（この clone には無い）。既定値で動いている。このリポジトリの値を書くなら、ファイルを置いて git add する{hint}",
             path = config::load::CONFIG_REL,
             placer = seed_placer(config::load::CONFIG_REL),
             hint = seed_fetch_hint(absent)
@@ -318,7 +318,7 @@ fn remediation_of(reading: &ConfigReading, absent: &[String], configured: Verdic
     } else if configured == FAIL {
         msg!(
             "doctor.t02.place",
-            "{path} を置いて追跡する（無いと既定値だけで動く）",
+            "{path} を置いて git add する（無いと既定値だけで動く）",
             path = config::load::CONFIG_REL
         )
     } else {

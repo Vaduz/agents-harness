@@ -92,14 +92,24 @@ fn hand_written_lines_fail_and_write_generates_them_from_the_declarations() {
     assert!(out.contains("書き直した"), "{out}");
     let generated = fs::read_to_string(root.join(DOC)).unwrap();
     assert_eq!(generated, format!("{}\n\n{UNDECLARED}", real_document(DOC).trim_end()));
-    assert!(generated.contains("  - `log.exists` — log/ が在る"), "{generated}");
+    assert!(
+        generated.contains("  - `log.exists` — log/ ディレクトリがある"),
+        "{generated}"
+    );
     assert!(generated.contains("  - `settings.tracked` — "), "{generated}");
     let (out, _) = expect_exit_with_stderr(&run(&root, &[]), 0);
     assert!(out.contains("項目の条件の行が宣言と一致"), "{out}");
 
-    write(&root, DOC, &generated.replacen("log/ が在る", "log/ が在り", 1));
+    write(
+        &root,
+        DOC,
+        &generated.replacen("log/ ディレクトリがある", "log/ ディレクトリがあり", 1),
+    );
     let (_, err) = expect_exit_with_stderr(&run(&root, &[]), 1);
-    assert!(err.contains("T01 の節") && err.contains("log/ が在り"), "{err}");
+    assert!(
+        err.contains("T01 の節") && err.contains("log/ ディレクトリがあり"),
+        "{err}"
+    );
     expect_exit_with_stderr(&run(&root, &["--write"]), 0);
     assert_eq!(fs::read_to_string(root.join(DOC)).unwrap(), generated);
     let (out, _) = expect_exit_with_stderr(&run(&root, &["--write"]), 0);

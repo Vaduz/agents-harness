@@ -30,7 +30,7 @@ fn t10_reads_the_template_ledger_in_harness_tree() {
         condition(&rows, "T10", "harness.sync.compared")
             .unwrap()
             .1
-            .contains("届ける元")
+            .contains("配布元")
     );
     // Failing example: no boundary ledger.
     let other = Scratch::new("doctor-t10-gone");

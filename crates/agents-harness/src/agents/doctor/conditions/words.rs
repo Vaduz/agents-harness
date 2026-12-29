@@ -44,11 +44,11 @@ impl Arg {
             Arg::InstallSteps => msg_in!(lang, "doctor.doc.arg.install_steps", "入れる手順"),
             Arg::Cause => msg_in!(lang, "doctor.doc.arg.cause", "原因"),
             Arg::Name => msg_in!(lang, "doctor.doc.arg.name", "名前"),
-            Arg::Refusal => msg_in!(lang, "doctor.doc.arg.refusal", "断り"),
+            Arg::Refusal => msg_in!(lang, "doctor.doc.arg.refusal", "拒否"),
             Arg::Reason => msg_in!(lang, "doctor.doc.arg.reason", "理由"),
-            Arg::Location => msg_in!(lang, "doctor.doc.arg.location", "置き場"),
-            Arg::AddedStep => msg_in!(lang, "doctor.doc.arg.added_step", "足す工程"),
-            Arg::Tool => msg_in!(lang, "doctor.doc.arg.tool", "道具"),
+            Arg::Location => msg_in!(lang, "doctor.doc.arg.location", "ディレクトリ"),
+            Arg::AddedStep => msg_in!(lang, "doctor.doc.arg.added_step", "追加するステップ"),
+            Arg::Tool => msg_in!(lang, "doctor.doc.arg.tool", "ツール"),
         }
     }
 }
@@ -78,7 +78,7 @@ impl Label {
             Label::Workflow => "workflow".to_string(),
             Label::Name => msg_in!(lang, "doctor.doc.label.name", "名前"),
             Label::Language => msg_in!(lang, "doctor.doc.label.language", "言語"),
-            Label::Tool => msg_in!(lang, "doctor.doc.label.tool", "道具"),
+            Label::Tool => msg_in!(lang, "doctor.doc.label.tool", "ツール"),
         }
     }
 }
@@ -100,7 +100,7 @@ impl Phrase {
             Phrase::BundledChecker => msg_in!(
                 lang,
                 "doctor.doc.when.bundled_checker",
-                "[node.commands] に登録せず、同梱の検査器を回す検査器でだけ出る"
+                "[node.commands] に登録せず、同梱のチェッカーを実行する項目でだけ出る"
             ),
             Phrase::EmptySteps => msg_in!(lang, "doctor.doc.when.empty_steps", "steps が空の clone でだけ出る"),
             Phrase::TemplateRecord => msg_in!(
@@ -111,12 +111,12 @@ impl Phrase {
             Phrase::UsableHost => msg_in!(
                 lang,
                 "doctor.doc.when.usable_host",
-                "配線が在り、ホストを使える clone でだけ出る"
+                "フックの設定があり、ホストを使える clone でだけ出る"
             ),
             Phrase::SecretPassed => msg_in!(
                 lang,
                 "doctor.doc.when.secret_passed",
-                "secret を渡す工程が在る clone でだけ出る"
+                "secret を渡すステップがある clone でだけ出る"
             ),
             Phrase::DeclinedConfig => msg_in!(
                 lang,

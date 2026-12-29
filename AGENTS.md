@@ -179,10 +179,10 @@
 - [ハーネスの開発](./docs/commands.md#ハーネスの開発)
 - [読み方](./docs/doctor.md#読み方)
 - [項目ごとの内容と詳細](./docs/doctor.md#項目ごとの内容と詳細)
-- [T 群（ハーネス自身の整合）](./docs/doctor.md#t-群ハーネス自身の整合)
-- [C 群（エージェント設定そのものの検査）](./docs/doctor.md#c-群エージェント設定そのものの検査)
-- [GH 群（GitHub 側の hook）](./docs/doctor.md#gh-群github-側の-hook)
-- [H 群（ホストのエージェントを起動して確認する項目）](./docs/doctor.md#h-群ホストのエージェントを起動して確認する項目)
+- [T グループ（ハーネス自身の整合）](./docs/doctor.md#t-グループハーネス自身の整合)
+- [C グループ（エージェント設定そのものの検査）](./docs/doctor.md#c-グループエージェント設定そのものの検査)
+- [GH グループ（GitHub 側の hook）](./docs/doctor.md#gh-グループgithub-側の-hook)
+- [H グループ（ホストのエージェントを起動して確認する項目）](./docs/doctor.md#h-グループホストのエージェントを起動して確認する項目)
 
 ## package 化した後の形
 

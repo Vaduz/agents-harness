@@ -537,7 +537,7 @@ relative to the repository, pointing to the registry and the code by line number
 
 - Overview: the line of the feature in the feature registry that lists the item under `doctor`. What it prevents
   is in `prevents`.
-- What is checked: the line of the doctor function that returns the item. What it checks is in the docstring.
+- Source: the line of the doctor function that returns the item. What it checks is in the docstring.
 - Setup: the section of a document that explains what to write or install to make it work. The authoritative
   mapping to items is `ITEMS` in crates/agents-harness/src/agents/doctor/items.rs of agents-harness, and the
   document checks match the existence of the headings.

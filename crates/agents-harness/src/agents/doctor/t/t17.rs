@@ -17,7 +17,7 @@ fn unreadable_reason(lang: crate::i18n::Lang, reason: &str) -> String {
     msg_in!(
         lang,
         "doctor.t17.cond.unreadable",
-        "PATH の harness を引けない、またはバージョンを読めない（{reason}）",
+        "PATH の harness が見つからないか、バージョンを読めない（{reason}）",
         reason = reason
     )
 }
@@ -32,7 +32,7 @@ static PATH_READ: Decl = Decl {
         msg_in!(
             lang,
             "doctor.t17.cond.examined",
-            "PATH で引いた harness のバージョンを読めた（固定と違うことは注で言い、fail にしない）"
+            "PATH の harness のバージョンを読める（固定したバージョンと違うことは注で示し、fail にしない）"
         )
     },
     exceptions: &[Exc {
@@ -90,9 +90,7 @@ fn judge(reading: &Reading) -> (Conds, Option<String>) {
             conds.check(&PATH_READ, "", true);
             let note = crate::msg!(
                 "doctor.t17.note",
-                "名前で打つ harness（{running}、{version}）は、この clone の固定したバージョン（{fixed}）と違う。引き継ぎを持つバージョンなら、打った下位コマンドを {entry} へ引き継ぐ。\
-                 持たない古いバージョンなら、古い実行ファイルのまま動く。セッションの PATH に古い置き場が残っているので、セッションを再起動する（{entry} restart --resume）。\
-                 それまでは {entry} <下位コマンド> の形で打つ",
+                "名前で実行する harness（{running}、{version}）は、この clone の固定したバージョン（{fixed}）と違う。引き継ぎ機能のあるバージョンは、実行したサブコマンドを {entry} へ引き継ぐ。その機能が無い古いバージョンは、古い実行ファイルのまま動く。セッションの PATH に古いバージョンのディレクトリが残っているので、セッションを再起動する（{entry} restart --resume）。それまでは {entry} <サブコマンド> の形で実行する",
                 running = running,
                 version = version,
                 fixed = fixed,

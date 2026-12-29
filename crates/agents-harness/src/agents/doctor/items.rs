@@ -15,17 +15,17 @@ pub type Item = (&'static str, fn(Lang) -> String, &'static str);
 pub const ITEMS: &[Item] = &[
     (
         "T01",
-        |lang| msg_in!(lang, "doctor.item.t01", "作業ディレクトリ・台帳・設定の置き場"),
+        |lang| msg_in!(lang, "doctor.item.t01", "作業・ログ・設定のディレクトリ"),
         "src/agents_harness/docs/layout.md#置き場ごとの中身",
     ),
     (
         "T02",
-        |lang| msg_in!(lang, "doctor.item.t02", "設定（TOML）の読み込み"),
+        |lang| msg_in!(lang, "doctor.item.t02", "設定ファイル（TOML）の読み込み"),
         "src/agents_harness/docs/configuration.md#キーの一覧はコードが正本",
     ),
     (
         "T03",
-        |lang| msg_in!(lang, "doctor.item.t03", "doctor 自身の整合"),
+        |lang| msg_in!(lang, "doctor.item.t03", "doctor 自身の整合性"),
         "src/agents_harness/docs/checks.md#欄の値と項目の状態",
     ),
     (
@@ -35,7 +35,7 @@ pub const ITEMS: &[Item] = &[
     ),
     (
         "T05",
-        |lang| msg_in!(lang, "doctor.item.t05", "検査器と断片の整合"),
+        |lang| msg_in!(lang, "doctor.item.t05", "チェッカーと package.fragment.json の整合性"),
         "src/agents_harness/docs/languages.md#道具の置き場は消される前提で書く",
     ),
     (
@@ -45,27 +45,27 @@ pub const ITEMS: &[Item] = &[
     ),
     (
         "T07",
-        |lang| msg_in!(lang, "doctor.item.t07", "文書の定期精査（doctor は止める形で回さない）"),
+        |lang| msg_in!(lang, "doctor.item.t07", "文書の定期精査（指摘があっても失敗にしない）"),
         "src/agents_harness/docs/documentation.md#定期精査のうち-commit-を止めるのは識別子だけ",
     ),
     (
         "T08",
-        |lang| msg_in!(lang, "doctor.item.t08", "deny の文面に固有の値を書かない"),
+        |lang| msg_in!(lang, "doctor.item.t08", "deny のメッセージに固有の値が無い"),
         "src/agents_harness/docs/hooks.md#deny-の文面に固有の値を書き戻さない",
     ),
     (
         "T09",
-        |lang| msg_in!(lang, "doctor.item.t09", "配る設定のコメントが示す既定値"),
+        |lang| msg_in!(lang, "doctor.item.t09", "配布する設定ファイルのコメントにある既定値"),
         "src/agents_harness/docs/configuration.md#配る設定は全行コメントで既定値を見せる",
     ),
     (
         "T10",
-        |lang| msg_in!(lang, "doctor.item.t10", "ハーネスと派生リポジトリの境界"),
+        |lang| msg_in!(lang, "doctor.item.t10", "ハーネスと派生リポジトリのファイルの境界"),
         "src/agents_harness/docs/layout.md#ハーネスの持ち物と派生リポジトリの持ち物",
     ),
     (
         "T12",
-        |lang| msg_in!(lang, "doctor.item.t12", "機能の登録簿とこの clone の食い違い"),
+        |lang| msg_in!(lang, "doctor.item.t12", "機能のレジストリとこの clone の食い違い"),
         "src/agents_harness/docs/layout.md#置き場ごとの中身",
     ),
     (
@@ -101,7 +101,7 @@ pub const ITEMS: &[Item] = &[
             msg_in!(
                 lang,
                 "doctor.item.t16",
-                "TMUX のソケットが、このセッションを起動した tmux サーバに届くか"
+                "TMUX のソケットが、このセッションを起動した tmux サーバに接続できるか"
             )
         },
         "src/agents_harness/docs/multi-agent.md#起動の形",
@@ -112,29 +112,35 @@ pub const ITEMS: &[Item] = &[
             msg_in!(
                 lang,
                 "doctor.item.t17",
-                "名前で打つ harness が、この clone の固定したバージョンの実行ファイルか"
+                "harness という名前で実行されるのが、この clone の固定したバージョンか"
             )
         },
         "src/agents_harness/docs/multi-agent.md#起動の形",
     ),
     (
         "T18",
-        |lang| msg_in!(lang, "doctor.item.t18", "ホストの記録の形を読み手が読めるか"),
+        |lang| msg_in!(lang, "doctor.item.t18", "ホストの記録の形式をハーネスが読み取れるか"),
         "src/agents_harness/docs/documentation.md#外の道具のふるまいは測った条件を添える",
     ),
     (
         "C12",
-        |lang| msg_in!(lang, "doctor.item.c12", "commit 前の検査（runner と計画）"),
+        |lang| {
+            msg_in!(
+                lang,
+                "doctor.item.c12",
+                "commit 前のチェック（harness check と実行計画）"
+            )
+        },
         "src/agents_harness/docs/checks.md#commit-前の検査は言語を知らない",
     ),
     (
         "C13",
-        |lang| msg_in!(lang, "doctor.item.c13", "検査計画の中身"),
+        |lang| msg_in!(lang, "doctor.item.c13", "commit 前のチェックの実行計画の内容"),
         "src/agents_harness/docs/configuration.md#セッションと-commit-前の検査",
     ),
     (
         "C16",
-        |lang| msg_in!(lang, "doctor.item.c16", "未使用の値 export"),
+        |lang| msg_in!(lang, "doctor.item.c16", "使っていない値の export"),
         "src/agents_harness/README.md#検査器と-doctor-の項目",
     ),
     (
@@ -159,32 +165,32 @@ pub const ITEMS: &[Item] = &[
     ),
     (
         "C23",
-        |lang| msg_in!(lang, "doctor.item.c23", "ADR の発見と採番"),
+        |lang| msg_in!(lang, "doctor.item.c23", "ADR の検出と採番"),
         "src/agents_harness/docs/documentation.md#文書の検査は-4-本",
     ),
     (
         "C24",
-        |lang| msg_in!(lang, "doctor.item.c24", "一時領域と本体検査の分離"),
+        |lang| msg_in!(lang, "doctor.item.c24", "一時ディレクトリをチェックの対象から外す"),
         "src/agents_harness/skills/tmp-workspace/SKILL.md#検査を-tmp-から外す",
     ),
     (
         "C25",
-        |lang| msg_in!(lang, "doctor.item.c25", "宣言ツールと導入済みツール"),
+        |lang| msg_in!(lang, "doctor.item.c25", "宣言したツールとインストール済みのツール"),
         "src/agents_harness/docs/languages.md#判定は-1-か所",
     ),
     (
         "C30",
-        |lang| msg_in!(lang, "doctor.item.c30", "検査結果と所要時間のログ"),
+        |lang| msg_in!(lang, "doctor.item.c30", "チェックの結果と所要時間のログ"),
         "src/agents_harness/docs/checks.md#commit-前の検査は言語を知らない",
     ),
     (
         "C31",
-        |lang| msg_in!(lang, "doctor.item.c31", "ハーネスが要る CLI の道具"),
+        |lang| msg_in!(lang, "doctor.item.c31", "ハーネスが必要とする CLI ツール"),
         "src/agents_harness/docs/layout.md#ハーネスが要る-cli-の道具は-mise-の-confd-に置く",
     ),
     (
         "C32",
-        |lang| msg_in!(lang, "doctor.item.c32", "拡張子から決まる linter"),
+        |lang| msg_in!(lang, "doctor.item.c32", "拡張子で決まる linter"),
         "src/agents_harness/docs/languages.md#拡張子から-linter-を決める",
     ),
     (
@@ -199,7 +205,7 @@ pub const ITEMS: &[Item] = &[
     ),
     (
         "C35",
-        |lang| msg_in!(lang, "doctor.item.c35", "コードの大きさの検査"),
+        |lang| msg_in!(lang, "doctor.item.c35", "コードの大きさのチェック"),
         "src/agents_harness/docs/languages.md#コードの大きさの検査",
     ),
     (
@@ -219,14 +225,14 @@ pub const ITEMS: &[Item] = &[
             msg_in!(
                 lang,
                 "doctor.item.gh_token",
-                "CI でハーネスを入れる工程の token（MISE_GITHUB_TOKEN）"
+                "CI でハーネスを導入するステップの token（MISE_GITHUB_TOKEN）"
             )
         },
         "src/agents_harness/docs/configuration.md#言語と-github-と文書",
     ),
     (
         "C01",
-        |lang| msg_in!(lang, "doctor.item.c01", "共通指示の入口"),
+        |lang| msg_in!(lang, "doctor.item.c01", "共通の指示のエントリーポイント"),
         "src/agents_harness/docs/layout.md#ホストごとの入口",
     ),
     (
@@ -241,47 +247,53 @@ pub const ITEMS: &[Item] = &[
     ),
     (
         "C04-claude",
-        |lang| msg_in!(lang, "doctor.item.c04_claude", "PreToolUse の配線 (Claude)"),
+        |lang| msg_in!(lang, "doctor.item.c04_claude", "PreToolUse のフックの設定 (Claude)"),
         "src/agents_harness/hooks/README.md#配線",
     ),
     (
         "C04-codex",
-        |lang| msg_in!(lang, "doctor.item.c04_codex", "PreToolUse の配線 (Codex)"),
+        |lang| msg_in!(lang, "doctor.item.c04_codex", "PreToolUse のフックの設定 (Codex)"),
         "src/agents_harness/hooks/README.md#配線",
     ),
     (
         "C05",
-        |lang| msg_in!(lang, "doctor.item.c05", "Git の誤操作を実行せずに検査"),
+        |lang| msg_in!(lang, "doctor.item.c05", "Git の誤操作を、実行せずに判定できるか"),
         "src/agents_harness/docs/hooks.md#判定は固有の値を持たずそのまま持っていける",
     ),
     (
         "C06",
-        |lang| msg_in!(lang, "doctor.item.c06", "コストと公開操作の制限"),
+        |lang| msg_in!(lang, "doctor.item.c06", "コストがかかる操作と公開する操作の制限"),
         "src/agents_harness/docs/configuration.md#止める側と止めない側",
     ),
     (
         "C07",
-        |lang| msg_in!(lang, "doctor.item.c07", "guard 自体の回帰検査"),
+        |lang| msg_in!(lang, "doctor.item.c07", "guard 自体の回帰テスト"),
         "src/agents_harness/docs/hooks.md#guard-の判定表を回す",
     ),
     (
         "C08",
-        |lang| msg_in!(lang, "doctor.item.c08", "自動整形の導入"),
+        |lang| msg_in!(lang, "doctor.item.c08", "自動整形の設定"),
         "src/agents_harness/hooks/README.md#止めない側posttooluse--userpromptsubmit--sessionstart--stop",
     ),
     (
         "C09",
-        |lang| msg_in!(lang, "doctor.item.c09", "セッション別編集台帳"),
+        |lang| msg_in!(lang, "doctor.item.c09", "セッションごとの編集の記録"),
         "src/agents_harness/hooks/README.md#止めない側posttooluse--userpromptsubmit--sessionstart--stop",
     ),
     (
         "C10",
-        |lang| msg_in!(lang, "doctor.item.c10", "終了時に自分の編集分だけを検査"),
+        |lang| {
+            msg_in!(
+                lang,
+                "doctor.item.c10",
+                "終了時に自分が編集したファイルだけをチェックする"
+            )
+        },
         "src/agents_harness/hooks/README.md#止めない側posttooluse--userpromptsubmit--sessionstart--stop",
     ),
     (
         "C11",
-        |lang| msg_in!(lang, "doctor.item.c11", "開始時の通知と宛先の識別"),
+        |lang| msg_in!(lang, "doctor.item.c11", "開始時の通知と送り先の識別"),
         "src/agents_harness/hooks/README.md#止めない側posttooluse--userpromptsubmit--sessionstart--stop",
     ),
     (
@@ -317,7 +329,7 @@ pub const ITEMS: &[Item] = &[
             msg_in!(
                 lang,
                 "doctor.item.h04",
-                "Claude Code が guard を呼び判定を守る（--with-ai）"
+                "Claude Code が guard を呼び出し、判定に従う（--with-ai）"
             )
         },
         "src/agents_harness/docs/checks.md#ホストを動かして確認する項目は---with-ai-を付けたときだけ回す",

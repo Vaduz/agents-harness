@@ -268,7 +268,7 @@ fn verbose_shows_the_conditions_of_the_node_checks_in_the_display_language() {
         "✓ clone に node_modules が在る",
         "✓ 登録したコマンド（無ければ同梱の検査器）を回すと、終了コード 0 で終わる",
         "✗ 登録したコマンド（無ければ同梱の検査器）を回すと、終了コード 0 で終わる（標準入力を閉じ、GIT_* を渡さない）: exit 1",
-        "✗ [node] checks に並んだ名前が、全部同梱の検査器の名前",
+        "✗ [node] checks に書いた名前が、すべて同梱のチェッカーの名前",
     ] {
         assert!(ja.contains(line), "{line}\n{ja}");
     }

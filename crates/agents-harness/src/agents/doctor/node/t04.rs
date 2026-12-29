@@ -19,7 +19,7 @@ static CHECKS_KNOWN: Decl = Decl {
         msg_in!(
             lang,
             "doctor.t04.cond.checks_known",
-            "[node] checks に並んだ名前が、全部同梱の検査器の名前（exports・cycles・mocks・deps）"
+            "[node] checks に書いた名前が、すべて同梱のチェッカーの名前である（exports・cycles・mocks・deps）"
         )
     },
     exceptions: &[],
@@ -34,7 +34,7 @@ static COMMANDS_KNOWN: Decl = Decl {
         msg_in!(
             lang,
             "doctor.t04.cond.commands_known",
-            "[node.commands] の名前が全部同梱の検査器の名前で、値が空でない文字列"
+            "[node.commands] の名前がすべて同梱のチェッカーの名前で、値が空でない文字列である"
         )
     },
     exceptions: &[],
@@ -97,7 +97,7 @@ pub(super) fn unknown_names_row(unknown: &[String], bad_commands: &[String], ori
         evidence.set("unknownChecks", unknown.to_vec());
         problems.push(msg!(
             "doctor.t04.unknown_names",
-            "[node] checks に知らない名前がある（綴り間違い）: {names}",
+            "[node] checks に知らない名前がある: {names}。綴りを直すか、その名前を削除する",
             names = list(unknown)
         ));
     }
@@ -105,7 +105,7 @@ pub(super) fn unknown_names_row(unknown: &[String], bad_commands: &[String], ori
         evidence.set("unknownCommands", bad_commands.to_vec());
         problems.push(msg!(
             "doctor.t04.unknown_commands",
-            "[node.commands] に知らない名前か空のコマンドがある（綴り間違い）: {names}",
+            "[node.commands] に知らない名前か空のコマンドがある: {names}。名前を直すか、コマンドを書くか、その行を削除する",
             names = list(bad_commands)
         ));
     }

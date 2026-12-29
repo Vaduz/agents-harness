@@ -234,7 +234,7 @@ package の同梱データの置き場（[このリポジトリの配置](#こ�
     外す形では落ちる。外さずに宣言を届ける形は採らない。
 - 点検の項目。
   - T13（ハーネスのバージョンの遅れ）— conf.d のバージョンと最新の Release との差を見る
-    （[docs/doctor.md / T 群（ハーネス自身の整合）](./doctor.md#t-群ハーネス自身の整合)）。
+    （[docs/doctor.md / T グループ（ハーネス自身の整合）](./doctor.md#t-グループハーネス自身の整合)）。
   - C12（git の hook）— 派生リポジトリの core.hooksPath は `.agents/harness/githooks` を、このリポジトリでは
     src/agents_harness/githooks を指す。
     - 決定（Organizer の判断、2026-10-04）— core.hooksPath が未設定で git が起動する pre-commit が無く、追跡する

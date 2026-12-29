@@ -379,7 +379,7 @@ seed の輸出元だったテンプレートのリポジトリ（この文書で
   同じく渡し直す（Organizer の判断、2026-09-30）。
 - init — 書く前に入れ、conf.d を書く。取得元は道具の名前で決まるので、取得元への問い合わせはしない。バージョンの既定は、
   `--version`、対象の clone の conf.d、最新の Release（分からない・起動しているバージョンより古ければ、いま起動しているバージョン）の順。
-- doctor が固定したバージョンについて見る内容は [docs/doctor.md / T 群（ハーネス自身の整合）](./doctor.md#t-群ハーネス自身の整合) の T13 にある。
+- doctor が固定したバージョンについて見る内容は [docs/doctor.md / T グループ（ハーネス自身の整合）](./doctor.md#t-グループハーネス自身の整合) の T13 にある。
 
 - 最新への自動のバージョンアップ（[docs/decisions/sync.md / バージョンはセッションの開始時に最新の Release へ自動でバージョンアップし、届いたファイルだけを commit する](./decisions/sync.md#バージョンはセッションの開始時に最新の-release-へ自動でバージョンアップし届いたファイルだけを-commit-する)）
 
@@ -457,7 +457,7 @@ seed の輸出元だったテンプレートのリポジトリ（この文書で
     - commit — 各 clone が同じ中身の commit を別々に作る。push はしないので origin では競合しない。main を取り込むときに
       rebase すれば、先に main に入った同じ中身の commit と重なる自分の commit は git が落とす。
       `git merge --ff-only` と `git pull --ff-only` は、履歴が分かれているので止まる。
-  - doctor の T13 は、固定と最新の Release の差を見る（[docs/doctor.md / T 群（ハーネス自身の整合）](./doctor.md#t-群ハーネス自身の整合)）。
+  - doctor の T13 は、固定と最新の Release の差を見る（[docs/doctor.md / T グループ（ハーネス自身の整合）](./doctor.md#t-グループハーネス自身の整合)）。
   - 設定 — `[harness] auto_update`（既定 true。キーの正本は `crates/agents-harness/src/config/defaults.rs`。流れごとの意味はそのコメント）。オフでも知らせは出す。
   - 判定表 — 最新は、閉じた mise の PATH の先頭に置いた包み（`mise latest` にだけ決めたバージョンで答え、ほかは本物の mise に
     渡す sh）で模擬する（tests/common の `ClosedMise::fake_latest`）。自動のバージョンアップは
