@@ -27,8 +27,8 @@ Only the documents for humans may hold a copy of the meanings, so that their rea
 without moving to this document. In a derived repository they are `README.md` at the root and
 `docs/harness/overview.md`, and `[docs.markup_exempt]` excludes them from the markup checks
 (→ [Writing documents / Allowed markup](./documentation.md#allowed-markup)). The seed
-`docs/harness/overview.md.seed` that the harness distributes (src/agents_harness/template/ and
-src/agents_harness/locales/en/template/ of agents-harness) holds a copy of this as a table. When you change the meaning
+`docs/harness/overview.md.seed` in `src/agents_harness/template/` and `src/agents_harness/locales/en/template/`, which
+are bundled with the harness, holds a copy of this as a table. When you change the meaning
 of this section, fix that table in the same change. The wording may differ, but the meanings must match.
 
 ## Aspect results
