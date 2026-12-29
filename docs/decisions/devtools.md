@@ -278,7 +278,7 @@ build に関する決定を残す。手順の本文は `docs/development.md` と
   - `harness sessions` と `harness watch --once --json` を、隔離した `HOME`・`CODEX_HOME`・`TMUX_TMPDIR` で打つと、Claude と Codex の
     行がペイン・モデル・バージョン・状態つきで出る。コードは変えていない。ペインの根が Claude 自身だと、ペインの列は `-` になる
     （自分のペインで再起動できない形の規則。後で、ペインの列は出し、再起動の対象にしない形に変えた。→ [docs/decisions/message.md / ペインのコマンドとして起動したセッションもペインを持ち、再起動の対象にはしない](./message.md#ペインのコマンドとして起動したセッションもペインを持ち再起動の対象にはしない)）。ユーザの環境で打つと、隔離したセッションの行が出る（Codex は、モデルまで読める。
-    Claude は記録が無く、ペインも役割も `-`）。ListAgents には出なかった。`watch --once` の Claude の quota は
+    Claude は記録が無く、ペインも役割も `-`。後で、`HOME` の違う行は一覧から除く形に変えた。→ [docs/decisions/events.md / セッションの一覧は、プロセスの HOME が違う走査の行を除き、分からないものは載せる](./events.md#セッションの一覧はプロセスの-home-が違う走査の行を除き分からないものは載せる)）。ListAgents には出なかった。`watch --once` の Claude の quota は
     `cannot read credentials` になる（認証のファイルを作らないため）。Codex の quota は、隔離した `auth.json` で読めた。
   - Codex の隔離した `CODEX_HOME` に、常駐の daemon（`codex app-server --managed-daemon`）と自分の写しの実行ファイル（約 516 MB）が
     できる。tmux のサーバを終えても daemon は残る。`CODEX_HOME` が `/tmp` の下だと、`codex exec` は

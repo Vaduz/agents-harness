@@ -9,7 +9,7 @@ guard と許可の規則は、tmux へ文字を送る
 
 # 隔離する対象
 
-隔離の中身は 4 つ。
+隔離の中身は 5 つ。
 
 - `HOME` を作業用のディレクトリに替える。`~/.claude` と `~/.claude.json` の両方がその下に作られる。`harness sessions` と
   `harness watch` も `HOME` の下を読むので、同じ環境で打てば隔離したセッションを読める。
@@ -234,9 +234,9 @@ rm -rf "$ISO" "$SOCK"
 - 初回の確認（テーマ・信頼）と、Claude の auto mode の案内が出る。
 - Claude の認証が環境変数の token なので、`harness watch` の Claude の quota は `cannot read credentials` になる。Codex の
   quota は、隔離した `auth.json` で読める。
-- 隔離したセッションは ListAgents に出ない。`harness message` の宛先にも出なかった（隔離したセッションの `harness sessions` の行に役割が無い）。
-- `harness sessions` をユーザの環境で打つと、隔離したセッションの行が出る（`ps` がマシン全体を見るため）。Claude の行は記録が
-  無く、ペインと役割が `-`。Codex の行はモデルが出る。置き場の列が隔離のディレクトリを指す。
+- 隔離したセッションは ListAgents に出ない。`harness message` の宛先にも出ない（宛先は `harness sessions` と同じ一覧から解決する）。
+- `harness sessions` をユーザの環境で打っても、隔離したセッションの行は出ない（`HOME` が違う行を除くため。`/proc` の無い macOS では
+  `HOME` を読めないので出る。→ [docs/decisions/events.md / セッションの一覧は、プロセスの HOME が違う走査の行を除き、分からないものは載せる](./decisions/events.md#セッションの一覧はプロセスの-home-が違う走査の行を除き分からないものは載せる)）。
 
 # ホストの画面の標本を採り直す
 
