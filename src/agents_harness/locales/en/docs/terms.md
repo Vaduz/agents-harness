@@ -56,6 +56,15 @@ if needed. `harness terms` reads only the entries under "Terms", not the words o
 - `道具` → ツール
 - `届ける` → 配布する
   - Putting a file of the harness into a clone is 「配布する」: `届けたファイル` → `配布したファイル`.
+- `枠組み` → フレームワーク
+- `端末` → ターミナル, デバイス
+  - The program or screen in which commands run is 「ターミナル」, and a phone or another computer is 「デバイス」.
+- `部品` → コンポーネント, 共通の関数
+  - For a module, the name of the module can be written instead.
+- `走査` → スキャン
+- `突き合わせ` → 比較する
+- `目印` → マーカー
+- `腐る`, `腐り` → 古くなる
 - `落ちる`, `落とす` → 失敗する, エラーにする
   - A test or a command that does not succeed 「失敗する」. A check that reports a problem it found as a failure 「エラーにする」, and not letting an operation or a commit through is 「止める」: `docs のチェックが落とす` → `docs のチェックがエラーにする`.
   - A process that ends unintentionally 「異常終了する」.
