@@ -507,36 +507,36 @@ en_hash = "9e7460228e18"
 file = "src/agents_harness/docs/layout.md"
 ja = "ファイルの配置"
 en = "where-files-are"
-ja_hash = "3a42dac73be0"
-en_hash = "ab0adc0ed2f8"
+ja_hash = "551bab8bf96a"
+en_hash = "d38f0b48ce85"
 
 [[section]]
 file = "src/agents_harness/docs/layout.md"
 ja = "ハーネスが管理するファイルと派生リポジトリが管理するファイル"
 en = "files-the-harness-manages-and-files-you-manage"
-ja_hash = "faf421ea0d3e"
-en_hash = "a700d92d878e"
+ja_hash = "c1a67b1bdb80"
+en_hash = "1f947686c1f6"
 
 [[section]]
 file = "src/agents_harness/docs/layout.md"
 ja = "配布するファイル"
 en = "distributed-files"
-ja_hash = "cd4c733ae208"
-en_hash = "1e435fbdebb8"
+ja_hash = "7625855755f0"
+en_hash = "fc452c068032"
 
 [[section]]
 file = "src/agents_harness/docs/layout.md"
 ja = "seed"
 en = "seeds"
-ja_hash = "9b27a0ee0786"
-en_hash = "c98ae7b11df3"
+ja_hash = "909172a547cd"
+en_hash = "ee61fd7f1b03"
 
 [[section]]
 file = "src/agents_harness/docs/layout.md"
 ja = "一部のキーをマージするファイル"
 en = "files-with-merged-keys"
-ja_hash = "cdc52226b03c"
-en_hash = "660ed02db0a1"
+ja_hash = "fb330b7584fe"
+en_hash = "7ae1c5af3284"
 
 [[section]]
 file = "src/agents_harness/docs/layout.md"

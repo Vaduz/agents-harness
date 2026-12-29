@@ -1,82 +1,86 @@
 # ファイルの配置
 
-ハーネスが何を持ち、どこに置いているか。ハーネスは 1 つの実行ファイル（`harness`）と、それが同梱して届けるデータ
+ハーネスが管理するファイルと、その保存先を説明する。ハーネスは、1 つの実行ファイル（`harness`）と、実行ファイルに同梱して配布するデータ
 （package）でできている。
 派生リポジトリの clone に何を置くかの決定は、agents-harness の docs/distribution.md の「派生リポジトリが持つもの」にある。
 
 # ハーネスが管理するファイルと派生リポジトリが管理するファイル
 
-派生リポジトリの clone では、ハーネスが持ち込むものを `.agents/` の 1 ディレクトリに閉じる。派生リポジトリの
-`scripts/` は派生リポジトリの持ち物で、ハーネスは触らない。更新の単位も `.agents/` の 1 つにする。
-派生リポジトリへ届けるファイル（bootstrap・git の hook・文書・skill・役割文・Codex の配線）は
-`.agents/` の下に置く（agents-harness の docs/distribution.md の「派生リポジトリが持つもの」）。
+派生リポジトリへ配布するファイル（bootstrap・git のフック・文書・skill・役割プロンプト・Codex のフックの設定）は、`.agents/` の下に置く
+（agents-harness の docs/distribution.md の「派生リポジトリが持つもの」）。
 
-どのリポジトリにもある置き場は、次のとおり。
+- ハーネスのファイルは `.agents/` の 1 ディレクトリにまとめ、更新の単位も同じにする。
+- ホストやツールが決まったパスで読むファイルは、そのパスに置く（`.claude/`・`.codex/`・`.config/mise/conf.d/`・`.github/workflows/`）。
+- 派生リポジトリの `scripts/` は派生リポジトリのもので、ハーネスは変更しない。
 
-- `.config/` — 設定の置き場。`.config/agent-harness.toml` が hook と検査器の固有値の正本（→
+どのリポジトリにもあるディレクトリは、次のとおり。
+
+- `.config/` — 設定のディレクトリ。フックとチェッカーの固有の値は `.config/agent-harness.toml` に定義する（→
   [設定は 1 ファイル](./configuration.md#設定は-1-ファイル)）。
-- `.agents/`・`.claude/`・`.codex` — ホストが決まった場所から読む入口（→ [ホストが読むファイル](#ホストが読むファイル)）。
-- `log/` — 実行時に出るログ（`agent/` = セッションごとの編集台帳）。中身は gitignore で、
-  `.gitkeep` だけを追跡してディレクトリを保つ。
-- `tmp/` — 一時作業領域。中身は gitignore（`.gitkeep` だけ追跡）。規則は
-  tmp-workspace の skill の「1 作業 1 ディレクトリ」。
+- `.agents/`・`.claude/`・`.codex` — ホストが決まった場所から読むエントリーポイント（→ [ホストが読むファイル](#ホストが読むファイル)）。
+- `log/` — 実行時のログ（`agent/` はセッションごとの編集の記録）。中身は gitignore し、`.gitkeep` だけを追跡してディレクトリを残す。
+- `tmp/` — 一時的な作業のディレクトリ。中身は gitignore し、`.gitkeep` だけを追跡する。規則は tmp-workspace の skill の
+  「1 作業 1 ディレクトリ」にある。
 
-派生リポジトリのファイルは、ハーネスが更新のたびに一致させるものと、派生リポジトリが自分で育てるものに
-分かれる。受け取るのはハーネスのファイルだけで、設定は上書きされない。届けるファイルと混ぜるキーの一覧は
-`src/agents_harness/harness-delivery.toml` が正本で、ここには書き写さない（→
-[設定値と一覧は文書に書き写さない](./documentation.md#設定値と一覧は文書に書き写さない)）。
+派生リポジトリのファイルは、ハーネスが更新のたびに一致させるものと、派生リポジトリが自分で編集していくものに分かれる。
 
-分け方は 3 通り。
+- 派生リポジトリが受け取るのはハーネスのファイルだけで、派生リポジトリの設定は上書きしない。
+- 配布するファイルとマージするキーの一覧の定義は、ハーネスに同梱した `src/agents_harness/harness-delivery.toml` にある。ここには
+  書き写さない（→ [設定値と一覧は文書に書き写さない](./documentation.md#設定値と一覧は文書に書き写さない)）。
+
+分け方は 3 通りある。
 
 ## 配布するファイル
 
-- 届けるファイル（ハーネスの持ち物）— `harness sync` が、固定したバージョンと一致させる。bootstrap・git の
-  hook・ハーネスの文書と skill・役割文・tmux の配置・配線・CI の workflow（`.github/workflows/harness-checks.yml`。設定の
-  `[github] workflows = false` のリポジトリへは届けない）など。派生リポジトリはここを編集しない。編集しても次の sync で戻る。
-  ハーネスで届けなくなったファイルは派生リポジトリからも消す。消さないと、使われないファイルが更新のたびに溜まり、
-  文書の参照や点検の項目が古いものを指したまま残る。
+- `harness sync` は、配布するファイルを、固定したバージョンと一致させる。
+- 配布するのは、bootstrap・git のフック・ハーネスの文書と skill・役割プロンプト・tmux の配置・ホストのフックの設定・CI の workflow などである。
+- CI の workflow（`.github/workflows/harness-checks.yml`）は、設定の `[github] workflows = false` のリポジトリへは配布しない。
+- 派生リポジトリは、配布されたファイルを編集しない。編集しても、次の sync で戻る。
+- ハーネスが配布をやめたファイルは、sync が派生リポジトリからも削除する。残すと、使わないファイルが増え、文書の参照と点検の項目が
+  古いファイルを指し続けるためである。
 
-skill は役割で 2 つに分かれる。`tmp-workspace`・`_template`・`doc-link-audit` はハーネスのふるまいの説明なので、ハーネスが変われば
-中身も変わり、`doc-maintenance` と `fix-issue` は派生リポジトリが自分の工程に合わせて書き換える出発点なので、更新で上書きしない。
+skill は役割で 2 つに分かれる。
 
-派生リポジトリの役割文（届けるファイル）は `.agents/harness/prompts/` に置く。配置（`.agents/harness/tmuxp.yaml`）が役割文を読み、起動係が古い clone を
-見分けるのに使う。配置も届けるファイルなので、役割文の置き場が変わっても同じバージョンアップで一緒に変わる。リポジトリが
-自前の配置（`.config/tmuxp.yaml`）を置くと、起動係はそちらだけを読む。その配置は派生リポジトリの持ち物で、役割文の
-置き場が変わったときは、リポジトリが直す。
+- `tmp-workspace`・`_template`・`doc-link-audit` はハーネスのふるまいの説明なので、ハーネスが変われば中身も変わる。
+- `doc-maintenance` と `fix-issue` は、派生リポジトリが自分の作業の進め方に合わせて書き換える出発点なので、更新で上書きしない。
+
+派生リポジトリの役割プロンプトは配布するファイルで、`.agents/harness/prompts/` にある。
+
+- tmux の配置（`.agents/harness/tmuxp.yaml`）が役割プロンプトを読み、`harness start` が古い clone の判定にも使う。
+- 配置も配布するファイルなので、役割プロンプトのディレクトリが変わるときは、同じバージョンアップで配置も変わる。
+- リポジトリが自分の配置（`.config/tmuxp.yaml`）を置くと、`harness start` はそちらだけを読む。
+- 自分の配置は派生リポジトリのもので、役割プロンプトのディレクトリが変わったときは、リポジトリが直す。
 
 ## seed
 
-- 初回だけ写すもの（seed）— 派生リポジトリが自分で育てるもの（設定・`AGENTS.md`・README など）。sync は届けない（→ [削除したファイルを参照するチェック](#削除したファイルを参照するチェック)）。
-  正本は、ハーネスのリポジトリの `src/agents_harness/template/` に同梱した中身（派生リポジトリでのパスに `.seed` を
-  付けた名前）で、単位と過去のバージョンは `src/agents_harness/harness-template.toml` が持つ。受け取り方は
-  `harness template apply` と `harness install`（使い方は `harness template -h` と `harness install -h`）。
-  記録の無い clone の 1 回目は人が `template apply` を打つ。
-  seed をやめてハーネスの管理下のファイルに移したもの（CI の workflow と tmux の配置）や、なくしたもの（依存の監査と更新の workflow）の写しは、
-  台帳（`src/agents_harness/harness-template.toml` の `[[retired]]`）が持つ過去のバージョンと同じ（手を入れていない）なら、sync が消す。手を入れた
-  写しは書き換えも削除もせず、一覧に出す。
-  seed の訳は `src/agents_harness/locales/<言語>/template/` に同じ名前で置き、設定の `[language] repository` の言語の訳が
-  在ればその訳を当てる（言語を替えたときの扱いは
+- seed は、最初の 1 回だけコピーし、その後は派生リポジトリが編集していくファイルである（設定・`AGENTS.md`・README など）。
+- sync は seed を配布しない（→ [削除したファイルを参照するチェック](#削除したファイルを参照するチェック)）。
+- seed の中身は、ハーネスに同梱した `src/agents_harness/template/` にある。名前は、派生リポジトリでのパスに `.seed` を付けたもの。
+- まとめて適用する単位と過去のバージョンは、ハーネスに同梱した `src/agents_harness/harness-template.toml` が持つ。
+- seed は `harness template apply` と `harness install` で受け取る（→ `harness template -h`・`harness install -h`）。
+- 適用の記録が無い clone では `harness install` は seed を適用しないので、1 回目は人が `harness template apply` を実行する。
+- 適用する訳の言語は、設定の `[language] repository` で決まる（言語を替えたときの扱いは
   [設定を埋める / 表示の言語は環境と設定で決める](./configuration.md#表示の言語は環境と設定で決める)）。
-
-初回だけ写すものに当てる判定は `harness template apply`（agents-harness の
-crates/agents-harness/src/agents/template/。ふるまいは `harness template -h`）が持つ。
+- 配布をやめた seed のコピーは、編集していなければ sync が削除し、編集していれば変えずに表示する（→ `harness sync -h`）。
 
 ## 一部のキーをマージするファイル
 
-- ファイルの一部だけ混ぜるもの — harness-delivery.toml の `[[merge]]` に、ファイルとハーネスが持つキーを挙げる
-  （`.claude/settings.json` の `hooks` や `env`）。挙げていないキーは派生リポジトリの持ち物。
+- ハーネスに同梱した `src/agents_harness/harness-delivery.toml` の `[[merge]]` に、ファイルと、ハーネスが管理するキーを挙げる
+  （`.claude/settings.json` の `hooks` や `env` など）。
+- 挙げていないキーは、派生リポジトリが管理する。
 
-`.claude/settings.json` をキー単位で扱うのは、`hooks` はハーネスの配線で `permissions` にはそのリポジトリが許すものが入るというように、
-1 つのファイルに持ち主の違うものが同居しているため。
+`.claude/settings.json` をキー単位で扱うのは、1 つのファイルと 1 つのキーの中に、ハーネスの項目と派生リポジトリの項目が同居するためである。
+たとえば `permissions.allow` には、ハーネスが配布する規則と、そのリポジトリが許可する規則が入る。
 
-ハーネスが持つキーも丸ごとは差し替えず、項目単位で混ぜる。丸ごと差し替えると、派生リポジトリが
-足した項目が更新のたびに消える。
+ハーネスが管理するキーも、丸ごと差し替えず、項目単位でマージする。丸ごと差し替えると、派生リポジトリが足した項目が更新のたびに消える。
 
-- `hooks` — ハーネスの配線だけを入れ替え、派生リポジトリが足した hook は残す。ハーネスの配線は、
-  command が bootstrap を指す項目。
-- `env` などのほかのキー — ハーネスにある項目だけを上書きし、派生リポジトリが足した項目は
-  残す。代償として、ハーネスから外した項目は派生リポジトリから消えない。どの項目が
-  ハーネスのものだったかを記録していないため。
+- `hooks` — ハーネスのフックだけを入れ替え、派生リポジトリが足したフックは残す。ハーネスのフックは、command が bootstrap を指す項目である。
+- `env` — ハーネスにある項目だけを上書きし、派生リポジトリが足した項目は残す。
+- `permissions.allow`・`permissions.deny` — ハーネスの項目を足し、派生リポジトリの項目は残す。
+- `autoMemoryEnabled` — ハーネスの値にする。
+- ハーネスが後で `env`・`permissions.allow`・`permissions.deny` から外した項目は、派生リポジトリに残る。どの項目がハーネスのものだったかを
+  記録していないためである。
+- 以前の名前の許可の規則は例外で、sync が削除する（agents-harness の docs/distribution.md の「sync が取り下げる規則」）。
 
 # 削除したファイルを参照するチェック
 

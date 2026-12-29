@@ -1,96 +1,107 @@
 # Where files are
 
-What the harness holds and where it places it. The harness consists of one executable (`harness`) and the data
-that it bundles and delivers (the package).
+This document describes the files that the harness manages and where they are stored. The harness consists of one executable (`harness`)
+and the data that it bundles and distributes (the package).
 The decision on what to place in the clone of a derived repository is in "派生リポジトリが持つもの" (what a derived
 repository holds) in docs/distribution.md of agents-harness.
 
 # Files the harness manages and files you manage
 
-In the clone of a derived repository, what the harness brings in is confined to one directory, `.agents/`.
-`scripts/` of the derived repository belongs to the derived repository, and the harness does not touch it. The
-unit of update is also the single `.agents/`.
-The files delivered to a derived repository (the bootstrap, the git hooks, the documents, the skills, the role
-prompts, and the Codex wiring) are placed under `.agents/` ("派生リポジトリが持つもの" (what a derived repository
+The files distributed to a derived repository (the bootstrap, the git hooks, the documents, the skills, the role
+prompts, and the hook settings of Codex) are placed under `.agents/` ("派生リポジトリが持つもの" (what a derived repository
 holds) in docs/distribution.md of agents-harness).
 
-The following locations exist in every repository.
+- The files of the harness are gathered in one directory, `.agents/`, and that is also the unit of update.
+- A file that a host or a tool reads from a fixed path is placed at that path (`.claude/`, `.codex/`, `.config/mise/conf.d/`,
+  `.github/workflows/`).
+- `scripts/` of the derived repository belongs to the derived repository, and the harness does not change it.
 
-- `.config/`: the location of the settings. `.config/agent-harness.toml` is the authoritative source of the
-  specific values for the hooks and the checkers (→ [One settings file](./configuration.md#one-settings-file)).
+The following directories exist in every repository.
+
+- `.config/`: the directory of the settings. The repository-specific values of the hooks and the checkers are defined in
+  `.config/agent-harness.toml` (→ [One settings file](./configuration.md#one-settings-file)).
 - `.agents/`, `.claude/`, `.codex`: the entry points that the hosts read from fixed locations
   (→ [Files each host reads](#files-each-host-reads)).
-- `log/`: logs produced at run time (`agent/` = the edit ledger for each session). The contents are gitignored,
+- `log/`: logs written at run time (`agent/` holds the record of the edits of each session). The contents are gitignored,
   and only `.gitkeep` is tracked to keep the directory.
-- `tmp/`: the temporary work area. The contents are gitignored (only `.gitkeep` is tracked). The rules are in
+- `tmp/`: the directory for temporary work. The contents are gitignored, and only `.gitkeep` is tracked. The rules are in
   "One directory per task" of the tmp-workspace skill.
 
 The files of a derived repository are divided into those that the harness makes match at every update and those
-that the derived repository develops itself. Only the files of the harness are received, and the settings are
-not overwritten. The authoritative list of the delivered files and the merged keys is
-`src/agents_harness/harness-delivery.toml`, and it is not copied here (→
-[Do not copy setting values and lists into documents](./documentation.md#do-not-copy-setting-values-and-lists-into-documents)).
+that the derived repository goes on editing itself.
+
+- A derived repository receives only the files of the harness, and its settings are not overwritten.
+- The list of the distributed files and the merged keys is defined in `src/agents_harness/harness-delivery.toml`, which is bundled
+  with the harness. It is not copied here (→
+  [Do not copy setting values and lists into documents](./documentation.md#do-not-copy-setting-values-and-lists-into-documents)).
 
 There are 3 ways of dividing them.
 
 ## Distributed files
 
-- Delivered files (owned by the harness): `harness sync` makes them match the pinned version. The bootstrap, the
-  git hooks, the harness documents and skills, the role prompts, the tmux layout, the wiring, the CI workflow
-  (`.github/workflows/harness-checks.yml`; it is not delivered to a repository with `[github] workflows = false` in
-  the settings), and so on. The derived repository
-  does not edit them. Even if they are edited, they return at the next sync.
-  Files that the harness no longer delivers are also removed from the derived repository. Otherwise unused files
-  accumulate at every update, and document references and doctor items keep pointing to old things.
+- `harness sync` makes the distributed files match the pinned version.
+- The distributed files are the bootstrap, the git hooks, the documents and skills of the harness, the role prompts, the tmux
+  layout, the hook settings of the hosts, the CI workflow, and so on.
+- The CI workflow (`.github/workflows/harness-checks.yml`) is not distributed to a repository with `[github] workflows = false` in
+  the settings.
+- A derived repository does not edit the distributed files. If they are edited, they return at the next sync.
+- sync also removes from a derived repository the files that the harness no longer distributes. If they stayed, unused files would
+  accumulate, and document references and doctor items would keep pointing to old files.
 
-The skills are split into 2 groups by role. `tmp-workspace`, `_template`, and `doc-link-audit` describe the behavior
-of the harness, so their contents change when the harness changes, while `doc-maintenance` and `fix-issue` are
-starting points that a derived repository rewrites to fit its own process, so updates do not overwrite them.
+The skills are split into 2 groups by role.
 
-The role prompts of the derived repository (delivered files) are placed in `.agents/harness/prompts/`. The layout
-(`.agents/harness/tmuxp.yaml`) reads the role prompts, and the launcher uses them to identify old clones. The layout is
-also a delivered file, so when the location of the role prompts changes, it changes together in the same upgrade. When a
-repository places its own layout (`.config/tmuxp.yaml`), the launcher reads only that one. That layout belongs to the
-derived repository, and the repository fixes it when the location of the role prompts changes.
+- `tmp-workspace`, `_template`, and `doc-link-audit` describe the behavior of the harness, so their contents change when the
+  harness changes.
+- `doc-maintenance` and `fix-issue` are starting points that a derived repository rewrites to fit its own way of working, so
+  updates do not overwrite them.
+
+The role prompts of a derived repository are distributed files and are in `.agents/harness/prompts/`.
+
+- The tmux layout (`.agents/harness/tmuxp.yaml`) reads the role prompts, and `harness start` also uses them to identify old clones.
+- The layout is a distributed file too, so when the directory of the role prompts changes, the layout changes in the same upgrade.
+- When a repository places its own layout (`.config/tmuxp.yaml`), `harness start` reads only that one.
+- Its own layout belongs to the derived repository, and the repository fixes it when the directory of the role prompts changes.
 
 ## Seeds
 
-- Things copied only the first time (seeds): things the derived repository develops itself (the settings,
-  `AGENTS.md`, the README, and so on). sync does not deliver them
-  (→ [Checks and deleted files](#checks-and-deleted-files)).
-  The authoritative source is the contents bundled in `src/agents_harness/template/` of the harness repository
-  (named by the path in the derived repository with `.seed` appended), and the units and past versions are held
-  by `src/agents_harness/harness-template.toml`. They are received with `harness template apply` and
-  `harness install` (see `harness template -h` and `harness install -h` for how to use them). The first time in a
-  clone without the record, a person runs `template apply`.
-  A copy of a seed that the harness stopped using by moving it to a file it manages (the CI workflow and the tmux layout) or by dropping it
-  (the dependency audit and update workflows) is deleted by sync if it equals a past version held by the ledger
-  (`[[retired]]` of `src/agents_harness/harness-template.toml`), that is, if nobody edited it. A copy that was edited is neither rewritten
-  nor deleted, and appears in the list. The translations of the seeds are placed under `src/agents_harness/locales/<language>/template/`
-  with the same names, and the translation in the language of `[language] repository` of the settings is applied if
-  it exists (for what happens when the language is changed, see
+- A seed is a file that is copied only the first time and that the derived repository goes on editing (the settings, `AGENTS.md`,
+  the README, and so on).
+- sync does not distribute seeds (→ [Checks and deleted files](#checks-and-deleted-files)).
+- The contents of the seeds are in `src/agents_harness/template/`, which is bundled with the harness. A file there is named by the path in
+  the derived repository with `.seed` appended.
+- The units that are applied together and the past versions are held by `src/agents_harness/harness-template.toml`, which is bundled
+  with the harness.
+- Seeds are received with `harness template apply` and `harness install` (→ `harness template -h`, `harness install -h`).
+- In a clone that has no record of applying, `harness install` does not apply seeds, so a person runs `harness template apply` the
+  first time.
+- The language of the translation that is applied follows `[language] repository` of the settings (for what happens when the language is
+  changed, see
   [Filling in the settings / The display language is decided by the environment and the settings](./configuration.md#the-display-language-is-decided-by-the-environment-and-the-settings)).
-
-The decision applied to the things copied only the first time belongs to `harness template apply`
-(crates/agents-harness/src/agents/template/ of agents-harness; its behavior is in `harness template -h`).
+- A copy of a seed that is no longer distributed is deleted by sync if it was not edited, and is left unchanged and listed if it was edited
+  (→ `harness sync -h`).
 
 ## Files with merged keys
 
-- Things merged only partly: `[[merge]]` in harness-delivery.toml lists the file and the keys that the harness
-  owns (such as `hooks` and `env` of `.claude/settings.json`). Keys that are not listed belong to the derived
-  repository.
+- `[[merge]]` of `src/agents_harness/harness-delivery.toml`, which is bundled with the harness, lists a file and the keys that the harness
+  manages in it (such as `hooks` and `env` of `.claude/settings.json`).
+- A key that is not listed is managed by the derived repository.
 
-`.claude/settings.json` is handled per key because one file contains things with different owners: `hooks` is the
-wiring of the harness, while `permissions` holds what that repository allows.
+`.claude/settings.json` is handled per key because one file, and even one key, holds entries of the harness next to entries of
+the derived repository. For example, `permissions.allow` holds the rules that the harness distributes and the rules that the
+repository allows.
 
-Even the keys that the harness owns are not replaced as a whole but merged per entry. If they were replaced as a
-whole, the entries added by the derived repository would be lost at every update.
+Even a key that the harness manages is not replaced as a whole but merged per entry. If it were replaced as a whole, the entries added
+by the derived repository would be lost at every update.
 
-- `hooks`: only the wiring of the harness is replaced, and hooks added by the derived repository remain. The
-  wiring of the harness is the entries whose command points to the bootstrap.
-- Other keys such as `env`: only the entries that exist in the harness are overwritten, and the entries added by
-  the derived repository remain. The cost is that entries removed from the harness are not removed from the
-  derived repository, because which entries belonged to the harness is not recorded.
+- `hooks`: only the hooks of the harness are replaced, and hooks added by the derived repository remain. A hook of the harness is an
+  entry whose command points to the bootstrap.
+- `env`: only the entries that exist in the harness are overwritten, and the entries added by the derived repository remain.
+- `permissions.allow` and `permissions.deny`: the entries of the harness are added, and the entries of the derived repository remain.
+- `autoMemoryEnabled`: set to the value of the harness.
+- An entry that the harness later removes from `env`, `permissions.allow`, or `permissions.deny` remains in the derived repository,
+  because which entries belonged to the harness is not recorded.
+- The permission rules of earlier names are an exception: sync removes them ("sync が取り下げる規則" (the rules that sync withdraws)
+  in docs/distribution.md of agents-harness).
 
 # Checks and deleted files
 
