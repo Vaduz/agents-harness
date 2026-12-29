@@ -171,7 +171,7 @@ pub const ITEMS: &[Item] = &[
     (
         "C24",
         |lang| msg_in!(lang, "doctor.item.c24", "一時ディレクトリをチェックの対象から外す"),
-        "src/agents_harness/skills/tmp-workspace/SKILL.md#検査を-tmp-から外す",
+        "src/agents_harness/skills/tmp-workspace/SKILL.md#tmp-をチェックの対象から外す",
     ),
     (
         "C25",
