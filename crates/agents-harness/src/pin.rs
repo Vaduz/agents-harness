@@ -1,4 +1,4 @@
-//! Pinning the version, and the location of the pinned version (→ docs/package.md#rust-の実行ファイルの形).
+//! Pinning the version, and the location of the pinned version (→ docs/distribution.md#バージョンの固定).
 //!
 //! The tool name is the github backend (`github:Vaduz/agents-harness`). The location is the directory that `mise where` returns,
 //! and the executable is the harness directly under it (the github backend places the top level of the tar.gz as it is).

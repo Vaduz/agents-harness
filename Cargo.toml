@@ -1,4 +1,4 @@
-# The harness's workspace (→ docs/package.md#rust-の実行ファイルの形, docs/decisions/architecture.md#同梱は追跡ファイルだけを-buildrs-で写す).
+# The harness's workspace (→ docs/architecture.md#ソースと同梱データのディレクトリ, docs/decisions/architecture.md#同梱は追跡ファイルだけを-buildrs-で写す).
 #
 # The binary crate is in crates/agents-harness/. The delivered data is in src/agents_harness/, and build.rs bundles it into the binary
 [workspace]

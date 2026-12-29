@@ -3,8 +3,7 @@
 届けるファイルを派生リポジトリの clone に合わせる sync と、ハーネスのバージョンの固定（conf.d の 1 行）・導入（mise）・自動のバージョンアップ・
 bootstrap が固定したバージョンを引く形の決定を置く。届けるファイルの一覧そのものは delivery、seed を当てる template は template、
 tag と Release と資産は release に置く。固定と導入の今の形の全体は
-[docs/distribution.md / 派生リポジトリへの配布](../distribution.md#派生リポジトリへの配布)と
-[docs/package.md / Rust の実行ファイルの形](../package.md#rust-の実行ファイルの形)にある。
+[docs/distribution.md / 派生リポジトリへの配布](../distribution.md#派生リポジトリへの配布)にある。
 
 # 届けるファイルは中身と実行権限の両方を同梱したバージョンに一致させる
 
@@ -161,6 +160,26 @@ tag と Release と資産は release に置く。固定と導入の今の形の�
   グローバルの設定でだけ止まる（ユーザに伝えた）。別の観察: mise 2026.9.17 は、設定・data・cache・HOME をすべて一時ディレクトリに
   向けても、最初の起動の移行処理でユーザの config.toml を読みに行く（読むだけで、更新時刻と中身は変わらなかった）。
 - 出どころ: 2026-10-01。ユーザの判断。Organizer の承認。
+- 追記（2026-12-29。docs/package.md から移した実測と条件）:
+  2026-10-01。Ubuntu 24.04.4（WSL2）・mise 2026.8.10・rust 1.98.1（mise の rust）・zig 0.15.2・cargo-zigbuild 0.23.4・curl 8.5.0。mise の
+  設定・data・cache・state と CARGO_HOME・RUSTUP_HOME は、全部 tmp/ の下の作業ディレクトリに閉じ、ユーザの mise・cargo・`~/.local/bin`
+  には触らなかった。試験用の Release（tag probe-121。prerelease・Latest にしない。実測の後に消した）を Organizer が置いた。
+  - 実測 R-12 — mise の集約先への問い合わせ（2026-10-01、このマシンの WSL2）。mise.run から入れた mise 2026.9.17 と、ユーザの
+    mise 2026.8.10 を、設定・data・cache・state・HOME・XDG を一時ディレクトリに閉じて起動した。要求は閉じた port（127.0.0.1:9）の
+    proxy（HTTPS_PROXY ほか）で止め、マシンの外へ出していない。`MISE_VERBOSE=1` で、conf.d に `v1.0.0-rc.1` を固定した clone の
+    `mise install github:Vaduz/agents-harness@v1.0.0-rc.1` が試みた URL を数えた。
+    - 2026.9.17 で何も無い場合: 集約先の 2 つの URL（releases/v1.0.0-rc.1 と releases?page=1）を試みた（proxy で止まるので、
+      再試行を含めて要求の行は 20）。api.github.com の行は 16。
+    - 2026.9.17 で変数 `MISE_USE_VERSIONS_HOST=false`・trust した clone のプロジェクトの conf.d の `[settings]`・グローバルの設定・変数を
+      export した bootstrap の経由: 集約先は 0 回。api.github.com の行は 16 のまま。
+    - 2026.8.10: 何も無い場合も 0 回。use_versions_host は読み、trust した clone のプロジェクトの conf.d の値を `mise settings get` で
+      false と答えた。
+    - trust していない clone（閉じた state を新しく作った clone）の conf.d に `[settings]` を足すと、どちらのバージョンも「Config files in … are not
+      trusted」で、`mise where`・`mise ls --current` が 1 で終わった。`[tools]` だけの conf.d では trust を求めない。
+    - `mise settings set use_versions_host false` は、どちらのバージョンでもグローバルの設定（閉じた MISE_GLOBAL_CONFIG_FILE）に
+      `[settings]` の 1 行を書いた。
+    - 2026.9.17 を一時ディレクトリに入れた後、ユーザの mise の置き場（~/.config/mise・~/.local/state/mise・~/.local/share/mise・
+      ~/.cache/mise）に変わったファイルは無かった。
 
 # prerelease のバージョンは固定に使えず、sync と init が拒む
 
@@ -179,6 +198,19 @@ tag と Release と資産は release に置く。固定と導入の今の形の�
   そのまま残る）。prerelease の固定を v を外して書く形（conf.d に書く値は tag の文字列のままにする、という記録済みの決定と食い違う）。mise の上流に
   食い違いを報告する形（手元の判断を待てない）。
 - 出どころ: 2026-10-01。Worker の確認の報告を受けた Organizer の判断。
+- 追記（2026-12-29。docs/package.md から移した実測と条件）:
+  2026-10-01。Ubuntu 24.04.4（WSL2）・mise 2026.8.10・rust 1.98.1（mise の rust）・zig 0.15.2・cargo-zigbuild 0.23.4・curl 8.5.0。mise の
+  設定・data・cache・state と CARGO_HOME・RUSTUP_HOME は、全部 tmp/ の下の作業ディレクトリに閉じ、ユーザの mise・cargo・`~/.local/bin`
+  には触らなかった。試験用の Release（tag probe-121。prerelease・Latest にしない。実測の後に消した）を Organizer が置いた。
+  - 実測（mise 2026.8.10）— github backend の `mise where` は、prerelease の語の付くバージョン（v1.0.0-rc.1・-alpha・-beta.2・-pre）
+    では、頭の v を残した名前の置き場だけを引き、v を外した名前の置き場は引かない。`-` の付かないバージョン（v1.0.0）と v1.0.0-probe は
+    どちらの名前でも引ける。install は v を外した名前に入れるので、prerelease のバージョンは固定に使えない（実測 R-13）。
+  - 実測 R-13 — prerelease のバージョンの置き場の食い違い（v1.0.0-rc.1 の確認、agents-harness3、2026-10-01）。
+    mise 2026.8.10 と 2026.9.17 のどちらも、`mise install github:Vaduz/agents-harness@v1.0.0-rc.1` は頭の v を外した名前の置き場
+    （installs の下の github-vaduz-agents-harness/1.0.0-rc.1）に入れた。conf.d に `"v1.0.0-rc.1"` を固定した clone では、届けた
+    bootstrap のバージョンなしの `mise where github:Vaduz/agents-harness` が not installed を返し、harness を起動できなかった（guard が全部を
+    止め、doctor も起きない）。`@<tag>` を付けた `mise where` は、バージョンの一覧の cache で解けて引けた。prerelease でないバージョン（固定
+    v1.0.0・置き場 1.0.0）は、ネットワークに出ない実験で、どちらのバージョンでも bootstrap が起きた。
 
 # conf.d の固定のバージョンは tag の名前（v 付き）にそろえて書く
 

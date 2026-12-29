@@ -210,6 +210,37 @@ package 化の全体の形・ロードマップ・配置・Rust の実行ファ�
   した（ユーザに報告）。mac のバイナリを CI で tag ごとに作る案は、macOS の runner が無料枠を 10 倍で数えるため採らず、Linux からの
   クロスビルドか、ユーザの mac での作成を候補にした。
 - 出どころ: 2026-10-01。ユーザの決定と、設計の承認（Organizer の判断で ubi を github に替え、ユーザに報告）。2026-10-04 に Organizer が閉じた。
+- 追記（2026-12-29。docs/package.md から移した実測と条件）:
+  2026-10-01。Ubuntu 24.04.4（WSL2）・mise 2026.8.10・rust 1.98.1（mise の rust）・zig 0.15.2・cargo-zigbuild 0.23.4・curl 8.5.0。mise の
+  設定・data・cache・state と CARGO_HOME・RUSTUP_HOME は、全部 tmp/ の下の作業ディレクトリに閉じ、ユーザの mise・cargo・`~/.local/bin`
+  には触らなかった。試験用の Release（tag probe-121。prerelease・Latest にしない。実測の後に消した）を Organizer が置いた。
+  - 根拠（実測 R-2）— 試験用の crate で、include_dir・toml・serde_json・regex の crate と子プロセスが、全部の target で build でき、
+    linux で動いた。
+  - 実測 R-1 — `mise install ubi:Vaduz/agents-harness@v0.3.2` が ubi の非推奨の警告を出した。`github:Vaduz/agents-harness` は同じ一覧と
+    資格情報の扱いで、警告を出さなかった。private の Release の一覧は、GITHUB_TOKEN か HOME の gh の設定（hosts.yml）のどちらか
+    一方で取れ、どちらも無いと 404。追記（派生リポジトリの Organizer の実測、2026-10-02。mise 2026.8.10・
+    jdx/mise-action@v4）— mise は MISE_GITHUB_TOKEN を GITHUB_TOKEN より先に読む。mise-action は既定でその workflow 自身の
+    token を後の工程の MISE_GITHUB_TOKEN に書き出すので、工程の env の GITHUB_TOKEN に secret を渡しても workflow 自身の token が
+    使われ、Release の資産を取れなかった。工程の env の MISE_GITHUB_TOKEN に渡す形で取れた（CI での渡し方は
+    [設定を埋める / 言語と GitHub と文書](../../src/agents_harness/docs/configuration.md#言語と-github-と文書)）。
+  - 実測 R-2 — 試験用の crate（include_dir・toml 0.9・serde_json・regex・子プロセスの git）を、cargo-zigbuild で x86_64・aarch64 の
+    linux-musl、x86_64-linux-gnu.2.17、aarch64・x86_64・universal2 の apple-darwin に build できた（1 つ 15〜24 秒。strip と lto で
+    1.7〜2.1MB）。musl は静的リンク。git を起動しない起動は 0.74 ミリ秒。`| head` で Broken pipe の panic が出た。
+  - 実測 R-4 — mise の rust の宣言（バージョン 1.98.1 と targets）で、rustup ごと 10 秒で入り、targets も足された。zig と cargo-zigbuild
+    （公開の Release のバイナリ）は 18 秒。
+  - 実測 R-5 — probe-121 の 4 つの資産のうち、linux-x64 では mise が x86_64-unknown-linux-musl の資産を選んだ。tag の
+    明示で 2.2 秒で入った。private なので、ブラウザの URL ではなく API の資産の endpoint から取った。置き場は
+    installs の下の github-vaduz-agents-harness/probe-121/agents-harness（bin/ は挟まらない。当時のバイナリの名前）。
+  - 実測 R-7 — 試験用の crate で、変更の無い cargo build を 10 回打った平均。cargo を直接起動して 23 ミリ秒、mise exec 経由で 192 ミリ秒。
+  - 実測 R-8 — v の付いた試験用の tag（v0.0.0-probe121。prerelease・Latest にしない。実測の後に消した）を Organizer が置いた。
+    conf.d に `"v0.0.0-probe121"` を書いた clone でも `"0.0.0-probe121"` を書いた clone でも、mise は `releases/tags/v0.0.0-probe121` を引いて入れ、
+    置き場の名前は installs の下の github-vaduz-agents-harness/0.0.0-probe121（隣に 0・0.0・latest の symlink）、`mise current` の答えは
+    0.0.0-probe121 だった。ls-remote には出なかった（prerelease）。
+  - 根拠（実測 R-5）— tag の明示（conf.d の固定でも）なら、公開から 24 時間以内でも prerelease でも入る。一覧（ls-remote）には
+    prerelease は出ず、24 時間以内の Release は minimum_release_age で隠れる。clone の中の `mise where`（バージョン無し）が固定の置き場を
+    返し、where と exec は 10 回の平均で 20 ミリ秒。照合は GitHub の API の資産の digest（sha256）で、checksums.txt は使わない。
+  - 根拠（実測 R-2）— Linux から cargo-zigbuild で linux-musl の 2 つも apple-darwin の 2 つも build できた（1 つ 15〜24 秒）。
+    aarch64-apple-darwin には ad-hoc の署名が付く（minos 13.0）。mac で起きるかは macOS の開発機で release-assets の実行確認と mise の導入確認を行う。
 
 # 同梱は追跡ファイルだけを build.rs で写す
 
@@ -345,6 +376,28 @@ package 化の全体の形・ロードマップ・配置・Rust の実行ファ�
   増加。移す場合は ADR が要る（決定 1 とパッケージのデータの置き場を改めるため）。移さない場合も、同じ提案が再び出たときに読み返せるよう、
   却下の理由と再開の条件を記録に残す。確認した結果（2026-10-04）: 読むだけの 26 コマンドの出力が、変更の前後で byte 一致した。
 - 出どころ: 2026-10-04。Worker の設計案と Organizer の判断（今は移さない）。Organizer が検収して閉じた。
+- 追記（2026-12-29。docs/package.md から移した理由と再開の条件）:
+  - 決定 — 届けるデータの置き場（src/agents_harness/）は、crates/agents-harness/ の下へ移さずに保留にした
+    （[docs/decisions/architecture.md / 届けるデータの置き場は移さず、定数を 1 か所にする](./architecture.md#届けるデータの置き場は移さず定数を-1-か所にする)）。
+    - 移して得られるもの — 名前がそろい、Rust のコードを持たないルートの src/ が無くなる。crate の中に置けば build.rs が crate の外を
+      読まなくなるが、crate は publish = false で配布は GitHub の Release なので、crate の中に閉じることの実利は小さい。
+    - 移さない理由 — 移す時点に次の 3 つの危険があり、どれにも専用の手当てが要る。加えて、名指しが多く（2026-10-04 の main 8fcd664
+      で、`git grep -l src/agents_harness` が 145 ファイル、`git grep -o src/agents_harness` が 1,080 箇所）、開いている branch の
+      全部で rebase の衝突を起動する。
+      1. bootstrap はルートを自分の位置から 3 階層上として求める。このリポジトリの src/agents_harness/bin/ と派生リポジトリの
+         .agents/harness/bin/ がどちらも 3 階層なので、同じファイルで両方に着く。届けたファイルは同梱と一致するかを doctor の T10 が
+         見るので、2 つの変種は持てない。crates/agents-harness/data/ では 4 階層になり、ルートの求め方を変える必要がある。
+      2. このリポジトリで PATH から起動する harness はユーザの mise の global のバージョンで、役割文・機能の登録簿・台帳・git の hook の
+         置き場のパスをそのバージョンのコードに持つ。移した後のバージョンを release して global をバージョンアップするまで、そのバージョンの restart と start が役割文を
+         見つけられず、doctor が登録簿を読めない。
+      3. 動いているセッションの hook の配線（.claude/settings.json と .agents/hooks.json の command）と、clone ごとの
+         core.hooksPath が今の置き場を指す。pull した後、セッションが配線を読み直すまで hook を起動できず、guard が止めずに通る
+         おそれがある（セッションが配線を読み直す時機と、無い置き場を指す core.hooksPath での git のふるまいは測っていない）。
+    - 再開の条件 — 開いている branch が少なく、続けて release を打てるとき。移す先は crates/agents-harness/data/ にする（data.rs と
+      OUT_DIR/data に名前がそろい、名指しの頭が crate のソースの名指し crates/agents-harness/src/… と重ならない）。1 本の Issue で、
+      git mv・名指しの置換・build.rs・bootstrap のルートの求め方・symlink・配線・githooks.rs の `PREVIOUS_HOOKS_DIRS` への今の
+      置き場の追加・今の bootstrap のパスに 1 バージョンだけ残す転送の sh（bootstrap の名前を替えたときの前例。[docs/decisions/delivery.md / 届ける bootstrap の名前は CLI と分けて bootstrap にする](./delivery.md#届ける-bootstrap-の名前は-cli-と分けて-bootstrap-にする)）を同時に入れ、直後に release して global をバージョンアップする。
+      届けない同梱物を届けた文書の中で名指す頭（delivery/rewrite/references.rs の `PACKAGE_NAME`）は論理名として残し、派生リポジトリの文面を変えない。
 
 # 子プロセスの runner・一時ディレクトリ・git の包みは crate 直下に 1 本
 

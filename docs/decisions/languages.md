@@ -59,6 +59,15 @@ TypeScript の検査器（exports・cycles・mocks・deps）を bun で起動す
   typescript を import する 3 つを本物の typescript で回す組は、ネットワークが要るので入れなかった（手での確認が根拠）。
   却下した案: 検査器を `NODE_PATH` を足さない形で起動する案（typescript を引けない不具合が残る）。
 - 出どころ: 2026-10-01。Organizer（Worker の案を承認した）。
+- 追記（2026-12-29。docs/package.md から移した実測と条件）:
+  2026-10-01。Ubuntu 24.04.4（WSL2）・mise 2026.8.10・rust 1.98.1（mise の rust）・zig 0.15.2・cargo-zigbuild 0.23.4・curl 8.5.0。mise の
+  設定・data・cache・state と CARGO_HOME・RUSTUP_HOME は、全部 tmp/ の下の作業ディレクトリに閉じ、ユーザの mise・cargo・`~/.local/bin`
+  には触らなかった。試験用の Release（tag probe-121。prerelease・Latest にしない。実測の後に消した）を Organizer が置いた。
+  - 実測 R-14 — TS の検査器と node_modules（2026-10-01、このマシンの WSL2。bun 1.4.2）。typescript を node_modules に入れた
+    仮の Node の clone（bun の導入の cache は一時ディレクトリに向けた）で、検査器の .ts（code・deps・_lib）を clone の外の置き場から起動すると、
+    exports は「Cannot find package 'typescript'」で 1 になった。同じ置き場から
+    `NODE_PATH=<clone>/node_modules` を付けて起動すると解けて、1 件の未使用の export を正しく出した。clone の node_modules/.cache の下に
+    置いても解けた。deps は typescript を import しないので、どの置き場からも動いた。
 
 # TypeScript の判定表は tests/ に置き ts-unit の工程で回す
 
@@ -105,6 +114,21 @@ TypeScript の検査器（exports・cycles・mocks・deps）を bun で起動す
   exports・cycles・mocks を指す。コード（`crates/agents-harness/src/node_checks.rs` の `NEEDS_TYPESCRIPT`）が
   typescript を要るとして扱う検査器は、これに size を加えた 4 つで、今の `docs/package.md` も 4 つと書く。size も、
   bun を起動する前にバージョンを見る対象である。範囲を広げない理由と、7 系への対応の決定は、次の記録にある。
+- 追記（2026-12-29。docs/package.md から移した実測と条件）:
+  2026-10-01。Ubuntu 24.04.4（WSL2）・mise 2026.8.10・rust 1.98.1（mise の rust）・zig 0.15.2・cargo-zigbuild 0.23.4・curl 8.5.0。mise の
+  設定・data・cache・state と CARGO_HOME・RUSTUP_HOME は、全部 tmp/ の下の作業ディレクトリに閉じ、ユーザの mise・cargo・`~/.local/bin`
+  には触らなかった。試験用の Release（tag probe-121。prerelease・Latest にしない。実測の後に消した）を Organizer が置いた。
+  - 実測 R-15 — clone に typescript が無い・7 系のときの TS の検査器（2026-10-04、このマシンの WSL2。bun 1.4.2。debug の build の
+    1.1.0。HOME・XDG_CACHE_HOME・BUN_INSTALL_CACHE_DIR を一時ディレクトリに向け、registry に届く形）。
+    - clone に node_modules が無いと、exports は bun の自動の導入で typescript 7.0.2（registry の latest。2026-07-08 公開）を
+      BUN_INSTALL_CACHE_DIR に入れ、code/repoScan.ts の「TypeError: ts.parseConfigFileTextToJson is not a function」で 1 になった。
+    - 同じ入口を `bun --no-install` で起動すると「Cannot find package 'typescript'」で 1 になり、cache に何も書かなかった。
+    - clone の node_modules に 5.9.3 か 6.0.3 を入れると exports・cycles・mocks の 3 つとも動き、7.0.2 では 3 つとも TypeError で 1 になった。
+      7.0.2 の package の入口（package.json の exports の `.` は lib/version.cjs）は createSourceFile と parseConfigFileTextToJson を
+      持たない（5.9.3 と 6.0.3 は持つ）。
+    - typescript を引く順は、書き出した入口の祖先の node_modules（その下に 7.0.2 を置くと、NODE_PATH の 5.9.3 より先に引いた）、
+      次に NODE_PATH の先頭からだった。
+    - typescript-eslint の latest（8.71.0）の peerDependencies の typescript は `>=4.8.4 <6.1.0` だった。
 
 # typescript 7 系へは対応せず、7 系で動くようになるまで今のままにする
 

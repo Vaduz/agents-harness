@@ -56,7 +56,7 @@ mise exec -- cargo build
 src/agents_harness/bin/bootstrap git-hooks
 ```
 
-harness の crate（[docs/package.md / Rust の実行ファイルの形](./package.md#rust-の実行ファイルの形)）は `crates/agents-harness/` にあり、
+harness の crate（[docs/architecture.md / ソースと同梱データのディレクトリ](./architecture.md#ソースと同梱データのディレクトリ)）は `crates/agents-harness/` にあり、
 ルートの `Cargo.toml` が workspace。toolchain（rust と 3 つの target・zig・cargo-zigbuild）は、このリポジトリだけの
 mise の宣言 `.config/mise/conf.d/rust-dev.toml` が持ち、`mise install` で入る（rust は rustup ごと mise の既定の置き場
 `~/.cargo` と `~/.rustup` に入る。シェルの設定ファイルは書かない）。build と判定表は cargo で実行する。
@@ -72,6 +72,11 @@ mise exec -- cargo test
 
 cargo は mise が固定したバージョンで回す（`mise exec -- cargo ...`。`check --harness` と bootstrap はそうしている）。mise を通さない cargo は、rustup の既定の toolchain などの別のバージョンで回り、
 build.rs の出力の置き場の形が違う（置き場の形の違いと理由は、[docs/decisions/release.md / Release の資産は、build の置き場・cargo の置き場・macOS の UUID に依らず同じバイト列にする](./decisions/release.md#release-の資産はbuild-の置き場cargo-の置き場macos-の-uuid-に依らず同じバイト列にする)の追補「cargo 1.100.0 の置き方」）。
+
+- 決定 — Rust の toolchain は mise で入れる。このリポジトリだけの道具の宣言（届けない）として、mise の conf.d に別の
+  ファイルを置き、rust（バージョンと targets）・zig・cargo-zigbuild（公開の Release のバイナリ）を宣言する。`[env]` は持たない（信頼の
+  要らない `[tools]` だけにする）。mise の rust は rustup ごと CARGO_HOME・RUSTUP_HOME に入れる（実測 R-4）。
+- edition は 2024。
 
 # 開発用のビルドと bootstrap
 
@@ -175,6 +180,20 @@ build した実行ファイルを起動して出力・終了コード・clone �
 template の ledger の履歴を通す（`template-ledger --check` が止める）。
 
 このリポジトリの CI ではテストを実行しない（→ [docs/release.md / CI](./release.md#ci)）。
+
+- 決定 — Rust の判定表は crates/agents-harness/tests/ の統合テストにし、build したバイナリ（cargo が統合テストに渡す実行ファイルのパス）を
+  起動して、出力・終了コード・clone の変化で見る。落ちる例と落ちない例を対で持つ。
+- 組み方の部品は crates/agents-harness/tests/common にある。閉じた mise の形（MISE_*_DIR・MISE_OFFLINE=1・installs に置いた
+  バイナリ）を使う。置き場の形は、installs の下の github-vaduz-agents-harness の、tag の名前（頭の v を外した名前）のディレクトリの直下の harness。
+- 決定 — `check --harness`（このリポジトリの commit 前の検査）は、判定表を 1 本ずつ工程にし、cargo test の 1 つの
+  テストとして起動する。このリポジトリでだけ回るので、cargo は開発用の mise の宣言から引く。
+
+- 決定 — `check --harness` の工程の一覧の正本は、Rust の表（checks の harness。crates/agents-harness/src/checks/harness.rs）に
+  ある。中身は、cargo test の工程（判定表の束ごと。lane は rust。mise が無いマシンでは回していないと出して通す）と、
+  自分の実行ファイル（`check` を起動した実行ファイル）の docs・markup・claims（lane は docs、docs_only）・origin・doctor・lint・ts-syntax。
+- 決定 — doctor の T10 の evidence の repoCases（`CASES_REL`）は、guard-cases が読む `.config/agent-harness-cases.toml` と同じ値を使う。定義は
+  `crates/agents-harness/src/agents/guard_cases.rs` の 1 か所で、doctor の T の群（agents/doctor/t）はそれを `use` して読む
+  （[docs/decisions/architecture.md / 固定のパスのリテラルは定数 1 か所にし、ハーネス自身の定数は判定が参照してよい](./decisions/architecture.md#固定のパスのリテラルは定数-1-か所にしハーネス自身の定数は判定が参照してよい)）。
 
 # 派生リポジトリの形での確認
 

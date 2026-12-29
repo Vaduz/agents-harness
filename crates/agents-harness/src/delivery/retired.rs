@@ -2,7 +2,7 @@
 //! left, and the files that were inside them in the copy form (v0.1.0).
 
 /// Rules that sync withdraws by name from a derived repository's permissions.allow (→
-/// docs/package.md#rust-の実行ファイルの形).
+/// docs/distribution.md#サブコマンドの実行方法).
 ///
 /// A merged list is a union, so a rule removed from the wiring remains in the derived repository. A rule whose target
 /// has left the harness's management would pass without confirmation if something else were later placed there, so sync

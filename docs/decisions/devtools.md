@@ -59,6 +59,18 @@ build に関する決定を残す。手順の本文は `docs/development.md`・`
   呼び出しの形のほうが、手で打つ check にも効く）。
 - 出どころ: 2026-10-01。Organizer（Worker の案の設計を承認した）。
 - 追補: release の build を起動する案も採らない。build に別に 44 秒かかり、保つ build が 2 つになる。rust の lane は debug の build を使う。
+- 追記（2026-12-29。docs/package.md から移した実測と条件）:
+  2026-10-01。Ubuntu 24.04.4（WSL2）・mise 2026.8.10・rust 1.98.1（mise の rust）・zig 0.15.2・cargo-zigbuild 0.23.4・curl 8.5.0。mise の
+  設定・data・cache・state と CARGO_HOME・RUSTUP_HOME は、全部 tmp/ の下の作業ディレクトリに閉じ、ユーザの mise・cargo・`~/.local/bin`
+  には触らなかった。試験用の Release（tag probe-121。prerelease・Latest にしない。実測の後に消した）を Organizer が置いた。
+  - 実測 R-10 — ハーネスのリポジトリの開発用の分岐（2026-10-01、このマシン。ほかの Worker が並んで走っている状態）。変更の
+    無い cargo build（10 回の平均）は、rustup の cargo を直接起動して 165 ミリ秒、mise exec 経由で 470 ミリ秒、mise の shim で
+    570 ミリ秒（試験用の crate の実測 R-7 より大きい）。古さの確認（find -newer。入力 237 ファイル）は 1.6 ミリ秒。ソースを 1 つ
+    触った後の差分 build（mise exec）は .rs で 1.37 秒、src/agents_harness の .md で 1.25 秒。release の build は debug の後から
+    44 秒（4.7MB。debug は 61MB）。試作の bootstrap 越しの時間（20 回の平均）は、guard の deny が 11 ミリ秒、CLI の version が
+    5 ミリ秒（どちらも開発用の分岐の値で、`mise where` を通らない。派生の clone の基準は実測 R-9 の 13〜20 ミリ秒）。触った直後の
+    CLI の 1 回は差分 build を含めて 1.1 秒。cargo build は、入力の置き場に追跡していないファイルが増えたときも実行ファイルを
+    作り直す（作り直した後の find は何も返さない）。
 
 # 判定表と開発用の道具はユーザの mise の state に書かない
 

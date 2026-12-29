@@ -1576,7 +1576,7 @@ mise が無いマシンでは 1 行知らせて 0 で終わる（道具が無い
 ```text
 release-assets — tag の commit から Release の資産（Linux・macOS の tar.gz と sha256）を target/release-assets/<tag>/ に作る（--no-tag で tag を打たずに作る。ハーネスのリポジトリでだけ）
 
-Release の資産を作る（docs/package.md#rust-の実行ファイルの形 の「Release の資産と Organizer の手順」）。
+Release の資産を作る（docs/release.md#release-のアセットをビルドする）。
 
     src/agents_harness/bin/bootstrap release-assets <tag>             tag の commit から作る
     src/agents_harness/bin/bootstrap release-assets <名前> --no-tag   tag を打たずに HEAD から作る（確認用）

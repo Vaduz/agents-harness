@@ -1,5 +1,5 @@
-//! release-assets (the Release assets → the section "Release の資産と Organizer の手順" in
-//! docs/package.md#rust-の実行ファイルの形). Builds the linux-gnu (glibc, from the version `GLIBC_VERSION` pins) and apple-darwin targets from the tag's commit with cargo
+//! release-assets (the Release assets →
+//! docs/release.md#release-のアセットをビルドする). Builds the linux-gnu (glibc, from the version `GLIBC_VERSION` pins) and apple-darwin targets from the tag's commit with cargo
 //! zigbuild, and writes the tar.gz to attach to the Release and the .sha256 in sha256sum format. A developer subcommand.
 //! The decision table is crates/agents-harness/tests/release_assets.rs.
 //!
@@ -32,7 +32,7 @@ use crate::{config, msg, pin};
 pub fn description() -> String {
     msg!(
         "release_assets.help",
-        "Release の資産を作る（{ref:docs/package.md#rust-の実行ファイルの形} の「Release の資産と Organizer の手順」）。
+        "Release の資産を作る（{ref:docs/release.md#release-のアセットをビルドする}）。
 
     src/agents_harness/bin/bootstrap release-assets <tag>             tag の commit から作る
     src/agents_harness/bin/bootstrap release-assets <名前> --no-tag   tag を打たずに HEAD から作る（確認用）

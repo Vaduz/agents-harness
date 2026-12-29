@@ -1418,3 +1418,19 @@
   却下した案: C06 のために `crates/agents-harness/src/hooks/guard/pipeline.rs` に正規表現を作る関数を足して読む案は、guard の側を doctor のために広げることになるので採らない。
   C04 の matcher を実行時に配る配線から読む案は、clone の配線との比較にならないので採らない。`crates/agents-harness/src/configure/mod.rs` に `pub(crate) use` で出し直す案は、名前を出し直さない決まりに合わないので採らない。
 - 出どころ: 2026-12-05。コード全体の検査での指摘を Organizer が確認し、方針（C06 は試験で結ぶ、C13 の `lanes` も範囲に入れる）を Organizer が決めた。実装は Worker 5。
+
+# ハーネスのリポジトリの点検は判定表を起動しない
+
+- 決定 — 点検は判定表を起動しない。ハーネスのリポジトリの分岐の項目 T02・T06・T07・C03・C07・C11・C21 は、判定表を起動せず、
+  判定表のファイルとそれを回す `check --harness` の工程を evidence に出す。対応は T02 → tests/doc_common.rs・
+  T06 → tests/doc_markup.rs・T07 → tests/doc_claims.rs・C21 → tests/doc_docs.rs、C03 →
+  src/skill/frontmatter.rs の単体テスト、C11 → tests/hook_session_title.rs・C07 → tests/hook_guard.rs。どれもテストの工程が回す。
+  パスは crates/agents-harness/ の下。
+  - 動作の欄 — 判定表の結果を外す。判定表の結果だけで決まっていた C07 は、この clone では確認しない unknown にし、回す工程を理由
+    （notCheckedHere）に出す（回す必要のある検査なので n/a にはしない。checks.md の「4 つの値」）。設定の欄は、判定表のファイル（tests/hook_guard.rs）が在るかを見る。
+    ほかの 6 項目は、動作の欄に検査器を実際に動かした結果（T02 の知らないキー・T06 の記法の検査・T07 の対象の件数・C21 の
+    文書の検査・C03 の frontmatter の検査・C11 の仮の dirty clone の知らせ）も含むので、n/a にはせず、その結果で決める（n/a に
+    すると、このリポジトリでそれらを見るものが無くなる）。
+  - 根拠 — 判定表は `check --harness` の rust の lane が回す。点検が同じ判定表を起動すると（`mise exec -- cargo test --test <名前>`）、
+    cargo の錠を rust の lane と取り合って遅くなる。
+  - 派生の clone の分岐は、判定表が届かないことを `casesNotRun` に出す。
