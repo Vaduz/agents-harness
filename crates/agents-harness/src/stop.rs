@@ -1,5 +1,5 @@
 //! `harness stop`: ends the agents of the repository's tmux session gently and closes the session, the pair of `harness start`
-//! (→ docs/decisions/restart.md#harness-stop-はエージェントを穏やかに終わらせてから-tmux-のセッションを閉じる, src/agents_harness/docs/multi-agent.md#起動の形).
+//! (→ docs/decisions/restart.md#harness-stop-はエージェントを穏やかに終わらせてから-tmux-のセッションを閉じる, src/agents_harness/docs/sessions.md#セッションの停止).
 //!
 //! The session is the one `harness start` builds for the clone the command is typed in (the `session_name` of the layout), on the server `TMUX` names or the one `-L` / `-S` select (the same arguments as `start`). It is typed from
 //! a terminal or from the Organizer's pane. What stops it, even with `--check`: an agent that is `busy` or `waiting`, and a clone that has changes that are not committed or commits that are on no remote (`members`, the judgement of
@@ -64,7 +64,7 @@ clone は消さない。共有の Codex の daemon には触れない。会話�
     1  セッションが無い、止める理由がある、終了しないエージェントがある、tmux が失敗した
     2  引数の誤り
 
-詳しくは {ref:src/agents_harness/docs/multi-agent.md#起動の形} を参照。",
+詳しくは {ref:src/agents_harness/docs/sessions.md#セッションの停止} を参照。",
         cutoff = CUTOFF
     )
 }

@@ -164,16 +164,16 @@ when neither is written the hooks keep what a session said.
   the default form and still names the session (a session left unnamed because of a mistake in the settings is
   worse). `{role}` is the value of the environment variable `AGENT_ROLE`, and the layout of the
   launcher adds it to the command of each pane
-  (→ [Running with multiple agents / How sessions are started](./multi-agent.md#how-sessions-are-started)). When there is a role, the session is
+  (→ [Starting and managing sessions / Session names and Remote Control](./sessions.md#session-names-and-remote-control)). When there is a role, the session is
   named in the `role_format` form; otherwise `format` is used as it is. Turning rules off with environment
   variables is not adopted (the rejected alternative above), but the name is an address rather than a rule, and
   the role is decided for each pane at every start, so only this value is read from the environment. The retired key `role_env` (the name of the variable the role is read from; it is now always `AGENT_ROLE`) is ignored even when written (you may delete it).
 - `[git]`: on / off of the 6 git rules (staging everything, pathspec, force push, `--no-verify`, a push that deletes a remote branch or mirrors, and a temporary index).
 - `worker_copy_files` in `[launch]`: the list of untracked files copied from the Organizer's clone to a Worker's clone when a Worker pane is opened or restarted (relative to the
   root of the clone; the default is `.env`, and an empty list copies nothing). A file whose destination git does not ignore is not copied. The behavior is in
-  [Running with multiple agents / How sessions are started](./multi-agent.md#how-sessions-are-started).
+  [Starting and managing sessions / Files copied to Worker clones](./sessions.md#files-copied-to-worker-clones).
 - `web_port` in `[launch]`: the port that `harness start --web` makes ttyd listen on (the loopback address `127.0.0.1` only; 7681 by default). When several repositories use `--web`,
-  change it for each repository. The behavior is in [Running with multiple agents / How sessions are started](./multi-agent.md#how-sessions-are-started).
+  change it for each repository. The behavior is in [Starting and managing sessions / Using the session from a browser](./sessions.md#using-the-session-from-a-browser).
 - `[git.pre_commit]`: the checks run before a commit. `steps` lists ids and cmds. The runner does not know
   languages
   (→ [The approach to checks / The checks before a commit do not know languages](./checks.md#the-checks-before-a-commit-do-not-know-languages)).

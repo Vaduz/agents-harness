@@ -220,8 +220,8 @@ en_hash = "abe185246293"
 file = "src/agents_harness/docs/configuration.md"
 ja = "セッションと-commit-前の検査"
 en = "sessions-and-the-checks-before-a-commit"
-ja_hash = "ec897c37b615"
-en_hash = "774afde67a4c"
+ja_hash = "fa6636dabc76"
+en_hash = "55dafb5ecc44"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
@@ -395,8 +395,8 @@ en_hash = "94556059268e"
 file = "src/agents_harness/docs/multi-agent.md"
 ja = "organizer-と-worker"
 en = "organizer-and-worker"
-ja_hash = "9847f9d67db2"
-en_hash = "e94087b4ca02"
+ja_hash = "30d63a322e6a"
+en_hash = "b1318aacbf27"
 
 [[section]]
 file = "src/agents_harness/docs/multi-agent.md"
@@ -409,8 +409,8 @@ en_hash = "ead3c1a0cb43"
 file = "src/agents_harness/docs/multi-agent.md"
 ja = "メッセージの流れ"
 en = "the-flow-of-messages"
-ja_hash = "1c445aa5d090"
-en_hash = "f7942b3d473d"
+ja_hash = "432cc52b60f9"
+en_hash = "0b367a3f58bf"
 
 [[section]]
 file = "src/agents_harness/docs/multi-agent.md"
@@ -427,13 +427,6 @@ ja_hash = "ce1b30be23b1"
 en_hash = "82bf96cb3f2c"
 
 [[section]]
-file = "src/agents_harness/docs/multi-agent.md"
-ja = "起動の形"
-en = "how-sessions-are-started"
-ja_hash = "374b97ba9786"
-en_hash = "c9da22be1c5c"
-
-[[section]]
 file = "src/agents_harness/docs/layout.md"
 ja = "同梱物の置き場"
 en = "locations-of-bundled-items"
@@ -444,8 +437,8 @@ en_hash = "e9ee2210dacd"
 file = "src/agents_harness/docs/layout.md"
 ja = "置き場ごとの中身"
 en = "contents-of-each-location"
-ja_hash = "efc8f27def58"
-en_hash = "031a054344a9"
+ja_hash = "0d857e61d33b"
+en_hash = "653e81f960ea"
 
 [[section]]
 file = "src/agents_harness/docs/layout.md"
@@ -829,8 +822,8 @@ en_hash = "c7b15c4bfb34"
 file = "src/agents_harness/prompts/organizer.md"
 ja = "worker-が停止したとき"
 en = "when-a-worker-is-stopped"
-ja_hash = "23bb5c4abe32"
-en_hash = "17b9e5c1444b"
+ja_hash = "03c749a16eb8"
+en_hash = "0c30d4fb6f21"
 
 [[section]]
 file = "src/agents_harness/prompts/organizer.md"
@@ -1207,8 +1200,8 @@ en_hash = "72bcbea07bc6"
 file = "src/agents_harness/template/.config/agent-harness.toml.seed"
 ja = ""
 en = ""
-ja_hash = "980ed3cb7c2b"
-en_hash = "6703de04ed55"
+ja_hash = "003d1b39beee"
+en_hash = "0101b3475a11"
 
 [[section]]
 file = "src/agents_harness/template/.config/eslint.config.mjs.seed"
@@ -1242,8 +1235,15 @@ en_hash = "0bff4f243a19"
 file = "src/agents_harness/template/AGENTS.md.seed"
 ja = "複数エージェントで回す"
 en = "running-with-multiple-agents"
-ja_hash = "6e411346eccd"
-en_hash = "a552a5589622"
+ja_hash = "97ddab70153e"
+en_hash = "54bde8525a14"
+
+[[section]]
+file = "src/agents_harness/template/AGENTS.md.seed"
+ja = "セッションの起動と管理"
+en = "starting-and-managing-sessions"
+ja_hash = "5091db383a33"
+en_hash = "f8c14db65b2b"
 
 [[section]]
 file = "src/agents_harness/template/AGENTS.md.seed"
@@ -1613,8 +1613,8 @@ en_hash = "2d724ff047d4"
 file = "src/agents_harness/tmuxp.yaml"
 ja = ""
 en = ""
-ja_hash = "53b6832dd81b"
-en_hash = "413c39e37e06"
+ja_hash = "ec0a1b52a60f"
+en_hash = "293576c94cbc"
 
 [[section]]
 file = "src/agents_harness/harness-tools.toml"
@@ -1650,3 +1650,241 @@ ja = ""
 en = ""
 ja_hash = "046ca673ae4d"
 en_hash = "1497b393760b"
+
+[[section]]
+file = "src/agents_harness/docs/sessions.md"
+ja = "セッションの起動と管理"
+en = "starting-and-managing-sessions"
+ja_hash = "7b1f281e776f"
+en_hash = "166dc9b870e8"
+
+[[section]]
+file = "src/agents_harness/docs/sessions.md"
+ja = "セッションの起動"
+en = "starting-the-sessions"
+ja_hash = "7335eb7096dc"
+en_hash = "bd918f4e01fa"
+
+[[section]]
+file = "src/agents_harness/docs/sessions.md"
+ja = "clone-の準備"
+en = "preparing-the-clones"
+ja_hash = "392b90e12488"
+en_hash = "8c981c8fb7fd"
+
+[[section]]
+file = "src/agents_harness/docs/sessions.md"
+ja = "起動を止める条件"
+en = "when-start-stops"
+ja_hash = "4347f605fd6d"
+en_hash = "f771f11e708d"
+
+[[section]]
+file = "src/agents_harness/docs/sessions.md"
+ja = "worker-の-clone-へのファイルのコピー"
+en = "files-copied-to-worker-clones"
+ja_hash = "18b3a5edc161"
+en_hash = "13176a9bc3c5"
+
+[[section]]
+file = "src/agents_harness/docs/sessions.md"
+ja = "wsl-の起動直後"
+en = "right-after-wsl-boots"
+ja_hash = "122070f505da"
+en_hash = "082ff5c6a0d9"
+
+[[section]]
+file = "src/agents_harness/docs/sessions.md"
+ja = "セッション名と-remote-control"
+en = "session-names-and-remote-control"
+ja_hash = "9af63b103dad"
+en_hash = "c23bce0089d0"
+
+[[section]]
+file = "src/agents_harness/docs/sessions.md"
+ja = "tmux-の配置"
+en = "the-tmux-layout"
+ja_hash = "707487118948"
+en_hash = "fffa4d19f5aa"
+
+[[section]]
+file = "src/agents_harness/docs/sessions.md"
+ja = "自前の配置"
+en = "your-own-layout"
+ja_hash = "624e48b7d218"
+en_hash = "0ef8a1346cf9"
+
+[[section]]
+file = "src/agents_harness/docs/sessions.md"
+ja = "dashboard-のウィンドウ"
+en = "the-dashboard-window"
+ja_hash = "b1e3fe52e2b0"
+en_hash = "f15859476f72"
+
+[[section]]
+file = "src/agents_harness/docs/sessions.md"
+ja = "ブラウザからの操作"
+en = "using-the-session-from-a-browser"
+ja_hash = "821b34addbce"
+en_hash = "f5bffa119c93"
+
+[[section]]
+file = "src/agents_harness/docs/sessions.md"
+ja = "起動のフラグとモデル"
+en = "start-flags-and-models"
+ja_hash = "30d148c8bdac"
+en_hash = "bf15f79c51ba"
+
+[[section]]
+file = "src/agents_harness/docs/sessions.md"
+ja = "役割ごとのフラグ"
+en = "flags-for-each-role"
+ja_hash = "d7b0b9f30fce"
+en_hash = "6db7349981fd"
+
+[[section]]
+file = "src/agents_harness/docs/sessions.md"
+ja = "organizer-の-advisor"
+en = "the-advisor-of-the-organizer"
+ja_hash = "f9408efbb609"
+en_hash = "67c2b8b96ee5"
+
+[[section]]
+file = "src/agents_harness/docs/sessions.md"
+ja = "worker-ごとのモデルと-effort"
+en = "model-and-effort-for-each-worker"
+ja_hash = "fedbbcbf6c15"
+en_hash = "5aaab1f1c980"
+
+[[section]]
+file = "src/agents_harness/docs/sessions.md"
+ja = "動いている-worker-のモデルを変える"
+en = "changing-the-model-of-a-running-worker"
+ja_hash = "9d7097d48144"
+en_hash = "192ab931a468"
+
+[[section]]
+file = "src/agents_harness/docs/sessions.md"
+ja = "worker-の数"
+en = "the-number-of-workers"
+ja_hash = "1279878ff357"
+en_hash = "be909d1bf04e"
+
+[[section]]
+file = "src/agents_harness/docs/sessions.md"
+ja = "セッションの停止"
+en = "stopping-the-sessions"
+ja_hash = "290855a5ca57"
+en_hash = "cce9e7340916"
+
+[[section]]
+file = "src/agents_harness/docs/sessions.md"
+ja = "セッションの再起動"
+en = "restarting-a-session"
+ja_hash = "7a1f2bbef458"
+en_hash = "e11d1f6af8b1"
+
+[[section]]
+file = "src/agents_harness/docs/sessions.md"
+ja = "バージョンアップの後の再起動"
+en = "restarting-after-an-upgrade"
+ja_hash = "38521b990db0"
+en_hash = "8fea757d390f"
+
+[[section]]
+file = "src/agents_harness/docs/sessions.md"
+ja = "設定のフラグで再起動する"
+en = "restarting-with-the-flags-of-the-settings"
+ja_hash = "66cd5311ba0f"
+en_hash = "fc50ec90f2e2"
+
+[[section]]
+file = "src/agents_harness/docs/sessions.md"
+ja = "再起動できないペイン"
+en = "panes-that-cannot-be-restarted"
+ja_hash = "c39750d75570"
+en_hash = "e687c351c797"
+
+[[section]]
+file = "src/agents_harness/docs/sessions.md"
+ja = "再起動したことの確認"
+en = "confirming-a-restart"
+ja_hash = "26bf6b50abe2"
+en_hash = "52df377e9d8a"
+
+[[section]]
+file = "src/agents_harness/docs/sessions.md"
+ja = "organizer-による-worker-の再起動"
+en = "restarting-a-worker-from-the-organizer"
+ja_hash = "50dbc53b4c13"
+en_hash = "edadc3f96ac5"
+
+[[section]]
+file = "src/agents_harness/docs/sessions.md"
+ja = "worker-のペインを開き直す"
+en = "opening-a-worker-pane-again"
+ja_hash = "908e1705227d"
+en_hash = "a6015f6d23a4"
+
+[[section]]
+file = "src/agents_harness/docs/sessions.md"
+ja = "担当が終わった-worker"
+en = "a-worker-after-its-assignment-ends"
+ja_hash = "2aa9c6fb19a2"
+en_hash = "7c3288201185"
+
+[[section]]
+file = "src/agents_harness/docs/sessions.md"
+ja = "会話の切り替えと再起動"
+en = "clearing-the-conversation-or-restarting"
+ja_hash = "d43266f68292"
+en_hash = "b9bc3fcfe485"
+
+[[section]]
+file = "src/agents_harness/docs/sessions.md"
+ja = "作業用のディレクトリの削除"
+en = "removing-working-directories"
+ja_hash = "3376b31d4a59"
+en_hash = "d7cba26deefd"
+
+[[section]]
+file = "src/agents_harness/docs/sessions.md"
+ja = "セッションの開始時のバージョンアップ"
+en = "upgrading-at-the-start-of-a-session"
+ja_hash = "b840bd88ff64"
+en_hash = "f16b398324fc"
+
+[[section]]
+file = "src/agents_harness/docs/sessions.md"
+ja = "確認なしで実行できるサブコマンド"
+en = "subcommands-that-run-without-a-confirmation"
+ja_hash = "740b968a221c"
+en_hash = "7ce74ad75b29"
+
+[[section]]
+file = "src/agents_harness/docs/sessions.md"
+ja = "codex-のペイン"
+en = "codex-panes"
+ja_hash = "1544f4838c7a"
+en_hash = "db66b9d49cbf"
+
+[[section]]
+file = "src/agents_harness/docs/sessions.md"
+ja = "codex-の起動"
+en = "starting-codex"
+ja_hash = "140208eaa9a8"
+en_hash = "6f282ed747d4"
+
+[[section]]
+file = "src/agents_harness/docs/sessions.md"
+ja = "codex-の信頼の画面"
+en = "the-trust-screens-of-codex"
+ja_hash = "b1519d399fe1"
+en_hash = "ea1744ca3367"
+
+[[section]]
+file = "src/agents_harness/docs/sessions.md"
+ja = "codex-の再起動"
+en = "restarting-codex"
+ja_hash = "4200b358c1a6"
+en_hash = "f53e1955b10b"

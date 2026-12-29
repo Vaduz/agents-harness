@@ -483,8 +483,8 @@ another repository, in an upgrade). In that case, handle it as follows.
   together with the conversation and makes the Worker run the same operation again, so it is not used as a means
   to get through an operation that the classifier stopped.
 
-The form and the conditions for stopping are in "How sessions are started" in
-`src/agents_harness/docs/multi-agent.md`.
+The form and the conditions for stopping are in "Restarting a session" in
+`src/agents_harness/docs/sessions.md`.
 
 # Confirming with the user
 

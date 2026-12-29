@@ -319,13 +319,13 @@ mod tests {
     #[test]
     fn references_to_delivered_documents_point_at_the_translations_in_english() {
         let got = english_references(
-            "(→ src/agents_harness/docs/multi-agent.md#起動の形). (→ docs/watch-design.md#範囲と構成).",
+            "(→ src/agents_harness/docs/sessions.md#セッションの起動). (→ docs/watch-design.md#範囲と構成).",
         );
         assert!(
-            got.starts_with("(→ src/agents_harness/locales/en/docs/multi-agent.md#"),
+            got.starts_with("(→ src/agents_harness/locales/en/docs/sessions.md#"),
             "{got}"
         );
-        assert!(!got.contains("起動の形"), "{got}");
+        assert!(!got.contains("セッションの起動"), "{got}");
         assert!(got.ends_with("(→ docs/watch-design.md#範囲と構成)."), "{got}");
     }
 

@@ -200,10 +200,10 @@ fn delivered_tree_lacks_nothing() {
         !organizer.contains("src/agents_harness"),
         "the harness source path remains in organizer.md"
     );
-    let multi = fs::read_to_string(root.join(".agents/harness/docs/multi-agent.md")).unwrap();
+    let sessions = fs::read_to_string(root.join(".agents/harness/docs/sessions.md")).unwrap();
     assert!(
-        multi.contains("`.agents/harness/bin/bootstrap restart --resume`"),
-        "the restart command in multi-agent.md is not in the derived repository form"
+        sessions.contains("`.agents/harness/bin/bootstrap restart --resume`"),
+        "the restart command in sessions.md is not in the derived repository form"
     );
 }
 

@@ -1,4 +1,4 @@
-//! harness restart (→ src/agents_harness/docs/multi-agent.md#起動の形, docs/decisions/restart.md#restart-は-tmux-に渡して自分を再起動しフラグは動いている-argv-を使い回す).
+//! harness restart (→ src/agents_harness/docs/sessions.md#セッションの再起動, docs/decisions/restart.md#restart-は-tmux-に渡して自分を再起動しフラグは動いている-argv-を使い回す).
 //! An Organizer / Worker session restarts itself in its own pane.
 //!
 //! Run from inside a session (Bash) as `harness restart` (for usage, see `DESCRIPTION`). A tool for restarting with the new harness and role prompt after the harness
@@ -117,7 +117,7 @@ pub fn description() -> String {
     1  止める理由がある、または失敗した。--status では再起動の記録が無いか一致しない
     2  引数の誤り
 
-詳しくは {ref:src/agents_harness/docs/multi-agent.md#起動の形} を参照。"
+詳しくは {ref:src/agents_harness/docs/sessions.md#セッションの再起動} を参照。"
     )
 }
 

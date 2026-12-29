@@ -1,5 +1,5 @@
 //! `harness workers`: the Worker manager. An Organizer adds and removes Worker panes within the range of the settings
-//! (→ docs/decisions/restart.md#worker-の数は設定の最小と最大の範囲で-harness-workers-が足し引きする, src/agents_harness/docs/multi-agent.md#起動の形).
+//! (→ docs/decisions/restart.md#worker-の数は設定の最小と最大の範囲で-harness-workers-が足し引きする, src/agents_harness/docs/sessions.md#worker-の数).
 //!
 //! It handles clones and tmux only. A Worker is a pane in the Organizer's tmux session whose agent works in a clone next to the Organizer's (`<name><number>`).
 //! `add` and `remove` take the same stops as `restart` toward another pane, and all of them stop even with `--check`: the side that typed it is an Organizer; the tmux server `TMUX` names
@@ -94,7 +94,7 @@ set の値:
     1  止める理由がある、または失敗した
     2  引数の誤り
 
-詳しくは {ref:src/agents_harness/docs/multi-agent.md#起動の形} を参照。"
+詳しくは {ref:src/agents_harness/docs/sessions.md#worker-の数} を参照。"
     )
 }
 

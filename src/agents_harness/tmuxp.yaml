@@ -24,7 +24,7 @@
 # `watch` の window は、エージェントではなく dashboard（`harness watch`）を動かす。このマシンのセッション・
 # quota・CLI のバージョン・status・ssh-agent を 1 枚の画面で見る。置き場は session の置き場（Organizer の clone）を継ぎ、
 # 引数は書かない（節ごとの設定は `[watch]`）。エージェントを起動しないので `AGENT_ROLE` は付けない
-# （→ .agents/harness/docs/multi-agent.md#起動の形）。
+# （→ .agents/harness/docs/sessions.md#dashboard-のウィンドウ）。
 
 session_name: ${AGENT_REPO_NAME}
 start_directory: ${AGENT_REPO_ROOT}
