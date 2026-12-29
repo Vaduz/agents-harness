@@ -102,7 +102,7 @@ fn t12_invocation_fails_for_a_doctor_id_that_resolves_to_nothing_even_when_every
     let rows = t12_rows("doctor-t12-listed", &real);
     assert_eq!(cell(&rows, "T12", "invocation"), PASS, "{}", rows["T12"]);
     assert!(strings(&evidence(&rows, "T12")["unclaimedItems"]).is_empty());
-    // Every condition passes (the six of the three cells), and the document lists them: T12 is skipped in a derived clone, which
+    // Every condition passes (the seven of the three cells), and the document lists them: T12 is skipped in a derived clone, which
     // has none of them.
     //
     // The files the registry lists are not in this clone, so a registry with the same doctor items and a file that is there is used.
@@ -128,7 +128,7 @@ fn t12_invocation_fails_for_a_doctor_id_that_resolves_to_nothing_even_when_every
             (cell, id)
         })
         .collect();
-    assert_eq!(ids.len(), 6, "{ids:?}");
+    assert_eq!(ids.len(), 7, "{ids:?}");
     let derived = Scratch::new("doctor-t12-listed-derived");
     let derived_rows = doctor(&git_tree(&derived, &[("README.md", "# probe\n")]));
     assert_eq!(state(&derived_rows, "T12"), "skipped");
@@ -150,4 +150,19 @@ fn t12_invocation_fails_for_a_doctor_id_that_resolves_to_nothing_even_when_every
     );
     assert_eq!(condition(&rows, "T12", "items.resolve").unwrap().1, "extra: T99");
     assert!(strings(&evidence(&rows, "T12")["unclaimedItems"]).is_empty());
+}
+
+#[test]
+fn t12_fails_for_an_id_that_two_features_have_and_passes_when_the_ids_differ() {
+    let registry = "[[feature]]\nid = \"config\"\nfiles = [\"README.md\"]\n\n[[feature]]\nid = \"config\"\nfiles = [\"README.md\"]\n";
+    let rows = t12_rows("doctor-t12-duplicate", registry);
+    assert_eq!(cell(&rows, "T12", "configured"), FAIL, "{}", rows["T12"]);
+    assert_eq!(state(&rows, "T12"), "defect");
+    assert_eq!(condition(&rows, "T12", "ids.unique").unwrap().1, "config");
+    assert_eq!(strings(&evidence(&rows, "T12")["duplicateIds"]), ["config"]);
+    assert!(rows["T12"]["remediation"].to_string().contains("config"));
+    let distinct = registry.replacen("\"config\"", "\"config-file\"", 1);
+    let rows = t12_rows("doctor-t12-distinct", &distinct);
+    assert_eq!(cell(&rows, "T12", "configured"), PASS, "{}", rows["T12"]);
+    assert!(strings(&evidence(&rows, "T12")["duplicateIds"]).is_empty());
 }
