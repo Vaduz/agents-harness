@@ -71,7 +71,7 @@ The working directories of a Worker's clone are deleted after the task is over.
 Several sessions may touch the same repository at the same time. If they share a directory for temporary work, one session reads the
 other's disposable files as if they were real.
 
-How to find the owner of `tmp/` and whether the owner is alive is in "Do not interfere with the work of other sessions" of the
+How to find the owner of `tmp/` and whether the owner is alive is in "Do not change the working directories of other sessions" of the
 tmp-workspace skill.
 
 # Write knowledge in the repository, not in agent memory

@@ -406,6 +406,7 @@ blobs = [
   "db149960cf07002c0ed7af54c47f6baf0e94c693",
 ]
 ".config/eslint.config.mjs" = [
+  "c40367e8a394af63e146ac4dfecd5dc223d2ce7c",
   "239b49d09e2cd5fa82a3cf14dcced58b44edd60f",
   "21a4abbf8f97d5b7e089bc9e947e2dbb2811af39",
   "f7f789ad8e304eed031a4068cdfb2a6fc0d347b6",
