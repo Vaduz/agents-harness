@@ -8,7 +8,9 @@ use crate::pyjson::value::Json;
 /// The document of the harness' description that the template places (it holds the example of `[git.pre_commit] steps`).
 const HARNESS_DOC: &str = "docs/harness/overview.md";
 
-/// What is run after adding one's own `.ts` (a comment line in the steps example of the harness document).
+/// What is added after the Node preparation and after adding one's own `.ts` (comment lines in the steps example of the
+/// harness document).
+pub(super) const LINT: &str = "lint";
 pub(super) const TYPECHECK: &str = "typecheck";
 
 /// The toml code block in the harness document that contains `[git.pre_commit]`. Returns Ok(body) or Err(the reason it could not

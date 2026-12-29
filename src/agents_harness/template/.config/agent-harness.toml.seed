@@ -462,7 +462,7 @@
 # ホスト（Claude Code）の API 名と設定キー。
 
 # 外部の仕様の語。
-"NO_COLOR" = "色を付けない環境変数の慣習（no-color.org）。ハーネスの説明の文書が doctor の出力の説明で挙げる"
+"NO_COLOR" = "色を付けない環境変数の慣習（no-color.org）"
 "devDependencies" = "package.json の鍵。ハーネスの説明の文書が Node の手順で挙げる"
 "hooksPath" = "git の設定 core.hooksPath の鍵。ハーネスの説明の文書が git の hook の説明で挙げる"
 
