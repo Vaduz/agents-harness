@@ -319,6 +319,37 @@ probe = ["systemctl", "--user", "is-active", "--quiet", "worker"]
 To see what a pull would do without merging or restarting servers, use `--dry-run`, `--no-restart` and `--once`.
 How each behaves is in [docs/en/commands.md / watch](./commands.md#watch).
 
+## Operating the tmux session from a browser
+
+Claude panes can be operated from claude.ai/code or a phone through Remote Control, but Codex panes, the dashboard (the `watch` window) and tmux as a whole are operated from a terminal on that machine.
+`harness start --web` adds to the repository's tmux session a window `web` that runs ttyd (a tool that opens a terminal in a browser). ttyd attaches to the session, so you can operate the whole of tmux from a browser.
+
+```bash
+harness start --web          # create the session if there is none, add the ttyd window and attach
+harness start --web --check  # only print the window to add, how to install ttyd, the port and the start line
+```
+
+- If the session already exists, the `web` window is added when it is missing. Closing the window or ending the session ends ttyd.
+- ttyd listens only inside that machine (`127.0.0.1`). The port is `web_port` in `[launch]` of the configuration (7681 by default).
+- If you use `--web` in several repositories, give each one its own `web_port`.
+- If another process uses the port, the command prints the reason and exits without touching that process.
+- **There is no authentication.** Other users of the same machine who open it can operate every pane of the session. Setting up `tailscale serve` as below gives the same access to the devices in your tailnet.
+- Input from the browser is accepted, and a WebSocket from another origin is refused.
+- A client attached from a browser does not change the window size, so operating from a phone does not change the display on your PC.
+- If ttyd is not installed, the harness installs the version it specifies with mise. It does not write a mise configuration file. Without mise, it prints how to install it and exits.
+
+To open it from another device (such as a phone), set up `tailscale serve` once on that machine. The harness does not set it up. Because ttyd listens only on `127.0.0.1`, you publish it to the devices in your tailnet (your Tailscale network) as a TCP forward that terminates TLS.
+
+```bash
+sudo tailscale serve --bg --tls-terminated-tcp=8443 tcp://127.0.0.1:7681   # set it up (7681 is the value of web_port)
+tailscale serve status                                                      # show the setting
+tailscale serve reset                                                       # remove all settings
+```
+
+Setting it up needs root: an ordinary user without `sudo` is refused. If you run `sudo tailscale set --operator=$USER` once, you can set it up without `sudo` from then on. With the `--tls-terminated-tcp` form above, ttyd's origin check has been measured to pass (Tailscale 1.104.4, 2026-11-03).
+
+After setting it up, open `https://<tailnet name of this machine>:8443/` in a browser on the other device. `tailscale status` shows the tailnet name. Do not use `tailscale funnel`, because it publishes to the internet outside your tailnet.
+
 ## Outbound traffic
 
 What leaves the machine, and its limits. None of these stops the screen, and a failure stays within its own part.

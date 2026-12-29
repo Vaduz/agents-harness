@@ -345,7 +345,7 @@ second is the dashboard. The Worker panes are not written in the layout. After b
   (it is not added if it is there). Closing the window or ending the session ends ttyd.
   - ttyd listens only on the loopback address `127.0.0.1`, accepts input from the browser, and refuses a WebSocket from another origin. It uses neither credentials nor URL arguments.
     A client attached from the browser does not decide the size of a window (operating from a phone does not change the display on the PC). The route to open it from another terminal
-    (`tailscale serve`) is not set by the harness. It is a setting of the machine, and the steps are in "Operating the tmux session from a browser" in README.md of agents-harness.
+    (`tailscale serve`) is not set by the harness. It is a setting of the machine, and the steps are in "Operating the tmux session from a browser" in docs/en/dashboard.md of agents-harness.
   - The port is `web_port` in `[launch]` (7681 by default). When several repositories use `--web`, change it for each repository. If another process uses the port,
     the launcher prints the reason and stops, and it does not touch that process.
   - ttyd is not among the tools the harness declares (`.config/mise/conf.d/harness-tools.toml`). When `--web` is given, the launcher looks at whether the version the harness decided on is installed, and installs it with mise

@@ -172,6 +172,7 @@ package の名前・ソースの置き場・TypeScript のチェッカー・サ�
 - [キーと操作](./docs/dashboard.md#キーと操作)
 - [遅れたセッションの自動の再起動](./docs/dashboard.md#遅れたセッションの自動の再起動)
 - [clone の群](./docs/dashboard.md#clone-の群)
+- [ブラウザから tmux のセッションを操作する](./docs/dashboard.md#ブラウザから-tmux-のセッションを操作する)
 - [外へ出る通信](./docs/dashboard.md#外へ出る通信)
 - [コマンドリファレンス](./docs/commands.md#コマンドリファレンス)
 - [harness](./docs/commands.md#harness)

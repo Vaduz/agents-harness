@@ -251,14 +251,14 @@ fn t14_remediation(scan: &ModeScan, ledger_problems: &LedgerProblems) -> String 
     if !scan.without_exec.is_empty() {
         fixes.push(msg!(
             "doctor.t14.without_exec",
-            "shebang があるのに実行権限が無い。直接起動するファイルなら実行権限を付け（git update-index --chmod=+x）、部品なら shebang を削除する: {paths}",
+            "shebang があるのに実行権限が無い。直接起動するファイルなら実行権限を付け（git update-index --chmod=+x）、ほかから読み込むコンポーネントなら shebang を削除する: {paths}",
             paths = head(&scan.without_exec)
         ));
     }
     if !scan.without_shebang.is_empty() {
         fixes.push(msg!(
             "doctor.t14.without_shebang",
-            "実行権限があるのに shebang が無い。直接起動するファイルなら shebang を付け、部品なら実行権限を外す（git update-index --chmod=-x）: {paths}",
+            "実行権限があるのに shebang が無い。直接起動するファイルなら shebang を付け、ほかから読み込むコンポーネントなら実行権限を外す（git update-index --chmod=-x）: {paths}",
             paths = head(&scan.without_shebang)
         ));
     }
