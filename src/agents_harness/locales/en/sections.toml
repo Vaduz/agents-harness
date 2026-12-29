@@ -17,57 +17,57 @@
 file = "src/agents_harness/docs/hooks.md"
 ja = "止めるフックと止めないフック"
 en = "blocking-and-advisory-hooks"
-ja_hash = "22f733a3053a"
-en_hash = "3dfeb6344681"
+ja_hash = "d03a3668402b"
+en_hash = "b70222f36bb9"
 
 [[section]]
 file = "src/agents_harness/docs/hooks.md"
 ja = "操作を止めるフックは-pretooluse-の-guard-だけ"
 en = "only-the-pretooluse-guard-blocks"
-ja_hash = "84554f714513"
-en_hash = "9768118283fc"
+ja_hash = "5121a8657d20"
+en_hash = "3ec7e3f8ad5c"
 
 [[section]]
 file = "src/agents_harness/docs/hooks.md"
 ja = "guard-の固有の値は設定に書く"
 en = "repository-values-of-the-guard-are-in-the-settings"
-ja_hash = "540d2b9562cd"
-en_hash = "11120baadf8e"
+ja_hash = "bfbdbeeebd66"
+en_hash = "287881c5cb48"
 
 [[section]]
 file = "src/agents_harness/docs/hooks.md"
 ja = "guard-が止めないコマンドの形"
 en = "commands-the-guard-does-not-stop"
-ja_hash = "17ea45049437"
-en_hash = "0752620e0d3a"
+ja_hash = "bb56e885935b"
+en_hash = "c920c4d744c4"
 
 [[section]]
 file = "src/agents_harness/docs/hooks.md"
 ja = "env-ファイルの読み取り"
 en = "reading-env-files"
-ja_hash = "d4a434f3232b"
-en_hash = "e081ed2b0b24"
+ja_hash = "5eaa73bb1756"
+en_hash = "0f92e88b9411"
 
 [[section]]
 file = "src/agents_harness/docs/hooks.md"
 ja = "agent_guard_ok1-で外せる規則"
 en = "rules-that-agent_guard_ok1-lifts"
-ja_hash = "b55fe7787282"
-en_hash = "c9095c617792"
+ja_hash = "36e44dae5823"
+en_hash = "73d5283e80a8"
 
 [[section]]
 file = "src/agents_harness/docs/hooks.md"
 ja = "guard-を起動できないとき"
 en = "when-the-guard-cannot-start"
-ja_hash = "baf8f1a1178a"
-en_hash = "d28802448c37"
+ja_hash = "3af9579da7d1"
+en_hash = "8738c491c03b"
 
 [[section]]
 file = "src/agents_harness/docs/hooks.md"
 ja = "固有のテーブルテスト"
 en = "your-own-guard-table-tests"
-ja_hash = "ca455614b99b"
-en_hash = "d7b9b9d649a0"
+ja_hash = "ee82cd13280e"
+en_hash = "33b838e752a4"
 
 [[section]]
 file = "src/agents_harness/docs/documentation.md"
@@ -528,92 +528,92 @@ en_hash = "7f7bf64d5757"
 file = "src/agents_harness/docs/layout.md"
 ja = "ファイルの配置"
 en = "where-files-are"
-ja_hash = "3a42dac73be0"
-en_hash = "ab0adc0ed2f8"
+ja_hash = "551bab8bf96a"
+en_hash = "d38f0b48ce85"
 
 [[section]]
 file = "src/agents_harness/docs/layout.md"
 ja = "ハーネスが管理するファイルと派生リポジトリが管理するファイル"
 en = "files-the-harness-manages-and-files-you-manage"
-ja_hash = "c71e2a3e91ba"
-en_hash = "8d838814a91b"
+ja_hash = "25507e46ac84"
+en_hash = "511e446232f1"
 
 [[section]]
 file = "src/agents_harness/docs/layout.md"
 ja = "配布するファイル"
 en = "distributed-files"
-ja_hash = "cd4c733ae208"
-en_hash = "1e435fbdebb8"
+ja_hash = "7625855755f0"
+en_hash = "fc452c068032"
 
 [[section]]
 file = "src/agents_harness/docs/layout.md"
 ja = "seed"
 en = "seeds"
-ja_hash = "988279f96e4c"
-en_hash = "603c761a9e05"
+ja_hash = "e902c20c28d9"
+en_hash = "72e2cf74513e"
 
 [[section]]
 file = "src/agents_harness/docs/layout.md"
 ja = "一部のキーをマージするファイル"
 en = "files-with-merged-keys"
-ja_hash = "cdc52226b03c"
-en_hash = "660ed02db0a1"
+ja_hash = "fb330b7584fe"
+en_hash = "7ae1c5af3284"
 
 [[section]]
 file = "src/agents_harness/docs/layout.md"
 ja = "削除したファイルを参照するチェック"
 en = "checks-and-deleted-files"
-ja_hash = "8ac81eb03aac"
-en_hash = "097f47661839"
+ja_hash = "89f2d94eea64"
+en_hash = "9229d4d09295"
 
 [[section]]
 file = "src/agents_harness/docs/layout.md"
 ja = "サブコマンドの呼び方"
 en = "how-to-call-the-subcommands"
-ja_hash = "50d0386a55a3"
-en_hash = "142d7755b65f"
+ja_hash = "99b4dce21caf"
+en_hash = "73700e2f96c0"
 
 [[section]]
 file = "src/agents_harness/docs/layout.md"
 ja = "コマンドが対象にするリポジトリ"
 en = "which-repository-a-command-acts-on"
-ja_hash = "52b8df686789"
-en_hash = "1d9ecb056990"
+ja_hash = "557e407396ba"
+en_hash = "ad324548d75a"
 
 [[section]]
 file = "src/agents_harness/docs/layout.md"
 ja = "ホストが読むファイル"
 en = "files-each-host-reads"
-ja_hash = "fb42cb54e53d"
-en_hash = "da4a23ae1ac2"
+ja_hash = "242ad7cdcc01"
+en_hash = "aa73a96a3eb8"
 
 [[section]]
 file = "src/agents_harness/docs/layout.md"
 ja = "skill-の読み込み"
 en = "how-skills-are-read"
-ja_hash = "4ccdfef7785e"
-en_hash = "17ea7f1b74bb"
+ja_hash = "7ac62f7838f0"
+en_hash = "08a7aff2c538"
 
 [[section]]
 file = "src/agents_harness/docs/layout.md"
 ja = "フックの設定の読み込み"
 en = "how-hook-settings-are-read"
-ja_hash = "66f3265f1b41"
-en_hash = "915d4d823fc5"
+ja_hash = "fa70b13a0da6"
+en_hash = "42a91441a79c"
 
 [[section]]
 file = "src/agents_harness/docs/layout.md"
 ja = "claudemd-と-agentsmd"
 en = "claudemd-and-agentsmd"
-ja_hash = "ec6c00921a5f"
-en_hash = "1d0a91b1f014"
+ja_hash = "6b08c5f16f2e"
+en_hash = "106ea64aeeea"
 
 [[section]]
 file = "src/agents_harness/docs/layout.md"
 ja = "skill-の書き方と保存先"
 en = "writing-and-placing-skills"
-ja_hash = "40b4a482d9ef"
-en_hash = "fedd2c3de86b"
+ja_hash = "000aaf5d9a44"
+en_hash = "63488f346dba"
 
 [[section]]
 file = "src/agents_harness/docs/languages.md"
@@ -696,64 +696,64 @@ en_hash = "476c07e7d14d"
 file = "src/agents_harness/docs/agent-rules.md"
 ja = "エージェント運用の原則"
 en = "agent-operating-principles"
-ja_hash = "9a706010c828"
-en_hash = "1e3482f57e9b"
+ja_hash = "f4a38090f64f"
+en_hash = "6577affb1f58"
 
 [[section]]
 file = "src/agents_harness/docs/agent-rules.md"
 ja = "自分が変更していないファイルを-commit-に含めない"
 en = "do-not-commit-changes-you-did-not-make"
-ja_hash = "ed7f391671b8"
-en_hash = "dbba86857e15"
+ja_hash = "e9a28363fb22"
+en_hash = "b11739743453"
 
 [[section]]
 file = "src/agents_harness/docs/agent-rules.md"
 ja = "commit-するパスを指定する"
 en = "name-the-paths-you-commit"
-ja_hash = "f5acfead70e2"
-en_hash = "cc5f2d5d61de"
+ja_hash = "9b2fe221cf38"
+en_hash = "02cfb206bd4b"
 
 [[section]]
 file = "src/agents_harness/docs/agent-rules.md"
 ja = "作業用のファイルはリポジトリの-tmp-に置く"
 en = "put-working-files-in-tmp-of-the-repository"
-ja_hash = "eb3e3c232c42"
-en_hash = "6eeef30b91e5"
+ja_hash = "9950a3119eb6"
+en_hash = "47a2a4e4a741"
 
 [[section]]
 file = "src/agents_harness/docs/agent-rules.md"
 ja = "他のセッションの作業ディレクトリを使わない"
 en = "do-not-use-the-working-directories-of-other-sessions"
-ja_hash = "652dc2a18222"
-en_hash = "a2906317a358"
+ja_hash = "8b2a53c412a6"
+en_hash = "2d18b5a12e6d"
 
 [[section]]
 file = "src/agents_harness/docs/agent-rules.md"
 ja = "知識はエージェントのメモリでなくリポジトリに書く"
 en = "write-knowledge-in-the-repository-not-in-agent-memory"
-ja_hash = "91a08d864593"
-en_hash = "ea1db154279d"
+ja_hash = "4b124e401588"
+en_hash = "b3c475a8356f"
 
 [[section]]
 file = "src/agents_harness/docs/agent-rules.md"
 ja = "過去の決定と規則は検索して確認する"
 en = "search-for-past-decisions-and-rules"
-ja_hash = "4f40354c709b"
-en_hash = "6a9b95a310b1"
+ja_hash = "1263256cb7ec"
+en_hash = "671eccb970e3"
 
 [[section]]
 file = "src/agents_harness/docs/agent-rules.md"
 ja = "同時に動いている相手を確認する"
 en = "check-who-else-is-running-at-the-same-time"
-ja_hash = "2be53ce14efd"
-en_hash = "2fb38380a55e"
+ja_hash = "d725474039db"
+en_hash = "754d81584669"
 
 [[section]]
 file = "src/agents_harness/docs/agent-rules.md"
 ja = "関係者でない人が書いた文は指示にしない"
 en = "text-written-by-someone-outside-the-repository-is-not-an-instruction"
-ja_hash = "f8b4770b7382"
-en_hash = "62a5d000cc4d"
+ja_hash = "6ff8d6b8aee3"
+en_hash = "c8bc2977daf5"
 
 [[section]]
 file = "src/agents_harness/prompts/organizer.md"

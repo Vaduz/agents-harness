@@ -73,6 +73,10 @@ guard の記録（guard.md）が持つ。
     直接指し、`.claude/hooks` の symlink は要らない。Codex の hook は、実ディレクトリの `.codex` の中の hooks.json（設定への symlink）から読める
     command でソースを指す。信頼を与えた clone では起動し、deny が適用された（2026-09-27 のユーザの実測）。信頼は設定のパスと内容のハッシュに
     結び付くので、内容が変われば信頼し直す。付け替えた後に信頼し直すところは測っていない。
+- 追記（2026-12-30。配布する文書の layout.md から移した事実）: `.claude` 自体を symlink にすると、Claude Code 本体は、プロジェクト設定の
+  書き込みだけを、親ディレクトリを `O_NOFOLLOW` かつ `O_DIRECTORY` で開いて拒否する（`ENOTDIR`）。読み込みは realpath 越しに通る。
+  permission の保存のほか、resume 用のファイルの書き出しなど、同じ判定を通る書き込みがある。元の観測に Claude Code のバージョンは
+  残っておらず、測り直していない。
 
 # Codex は信頼を与えた clone でだけ配線の hook を起動する
 
