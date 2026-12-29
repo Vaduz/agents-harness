@@ -16,7 +16,7 @@ tag と Release と資産は release に置く。固定と導入の今の形の�
   import されるだけの部品はどちらも持たない。19 本に実行権限を付け、部品 8 本の shebang を外した。食い違いは doctor の T14 が
   git の index の mode とファイルの先頭 2 バイトを比べて挙げる（ハーネスのリポジトリでは fail、派生リポジトリでは unknown。
   直すのはハーネス側のため）。sync は、中身が同じでも実行権限が違えば上書きの対象に数える。規則の今の正本は
-  [同梱物の置き場 / 道具は検査する対象ごとに分ける](../../src/agents_harness/docs/layout.md#道具は検査する対象ごとに分ける)。
+  [docs/architecture.md / crate の module の配置](../architecture.md#crate-の-module-の配置)。
 - 理由と却下した案: hook・CI・package.json・入口の内側は、どれもインタープリタにパスを渡して起動するので、実行権限が効くのは
   人が直接起動するときだけ。部品に shebang があると起動できるように見えるが、起動しても何もしない。規則を書いても、破ったことが
   機械で出ないなら守られないので T14 を足した。却下した案: 既製の linter の EXE001・EXE002（上の実測のとおり、マシンによって
@@ -511,7 +511,7 @@ tag と Release と資産は release に置く。固定と導入の今の形の�
 - 理由と却下した案: 最後の手にしたのは、今の経路の mise.log の並びと、clone の mise の設定（`minimum_release_age` など）を読む今のふるまいを、印が無い clone では
   変えないため。`MISE_NO_CONFIG` と cwd を `/` にする形は、どちらも置き場を答えたので、clone の中の cwd を保つ今の呼び出しの形にそろえる
   `MISE_NO_CONFIG` を選んだ。却下した案: guard を止めて素通しにする形（止める側が落ちると何でも通る形になる。→
-  [guard は事故になりやすい形を止める仕組みで、境界ではない](../../src/agents_harness/docs/hooks.md#guard-は事故になりやすい形を止める仕組みで境界ではない)）。
+  [guard が止めないコマンドの形](../../src/agents_harness/docs/hooks.md#guard-が止めないコマンドの形)）。
   固定のファイルの規則に、印が在るときだけ書き込みを通す形（印を消すついでに別の道具を書ける。規則の理由は、固定のファイルに別の道具を書かせないこと）。
   限界: 最初の行（rebase のときは取り込む側の、merge のときは自分の側）のバージョンが入っていない clone は、`mise install` が要る（最後の手が入れる。
   guard の timeout の 10 秒より長くかかると、その呼び出しは今までどおり止まり、bootstrap の `install` の形だけが通る）。

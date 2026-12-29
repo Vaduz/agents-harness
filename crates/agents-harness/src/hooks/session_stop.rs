@@ -1,5 +1,5 @@
 //! At the end of a turn, checks only the files edited by this session (Stop →
-//! src/agents_harness/docs/hooks.md#止める権限は-1-か所に閉じる).
+//! src/agents_harness/docs/hooks.md#操作を止めるフックは-pretooluse-の-guard-だけ).
 //!
 //! A Stop hook. It reads the paths that post-format put in the ledger and applies the checks only to the targets this
 //! session touched. The purpose is to return the result on the spot without carrying it over to the pre-commit check.
@@ -7,7 +7,7 @@
 //! Narrowing the targets to the session's ledger is the key point. A check that looks at the whole repository also
 //! looks at files that other concurrently running sessions are editing. Reporting someone else's unfinished changes as
 //! one's own failure is exactly the mix-up that
-//! src/agents_harness/docs/agent-rules.md#自分が触っていない変更を巻き取らない forbids.
+//! src/agents_harness/docs/agent-rules.md#自分が変更していないファイルを-commit-に含めない forbids.
 //!
 //! There are two kinds of checks. One is the repository's own check (`[advisory.lint]` of
 //! `.config/agent-harness.toml`; nothing is checked if either the command or the extensions are empty). The other is

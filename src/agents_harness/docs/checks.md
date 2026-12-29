@@ -2,7 +2,7 @@
 
 このリポジトリの検査は 3 種類ある。どれもハーネスの実行ファイル（`harness`）の下位コマンドで、コードは
 agents-harness の crates/agents-harness/src/ の下に、検査する対象ごとに置いてある（→
-[同梱物の置き場 / 道具は検査する対象ごとに分ける](./layout.md#道具は検査する対象ごとに分ける)）。
+agents-harness の docs/architecture.md の「crate の module の配置」）。
 
 - 点検（`harness doctor`。agents-harness の crates/agents-harness/src/agents/doctor/）— エージェント設定そのものが
   効いているかを見る。

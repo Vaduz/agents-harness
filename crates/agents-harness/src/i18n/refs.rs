@@ -88,13 +88,13 @@ mod tests {
     fn references_follow_language_and_tree() {
         let table = vec![sections::Section {
             file: "docs/hooks.md".to_string(),
-            ja: "唯一の抜け道".to_string(),
-            translated: "the-only-bypass".to_string(),
+            ja: "agent_guard_ok1-で外せる規則".to_string(),
+            translated: "rules-that-agent_guard_ok1-lifts".to_string(),
             ja_hash: String::new(),
             translated_hash: String::new(),
         }];
         let draw = |reference: &str, lang: Lang, is_harness: bool| render_with(reference, lang, is_harness, &table);
-        let hooks = "src/agents_harness/docs/hooks.md#唯一の抜け道";
+        let hooks = "src/agents_harness/docs/hooks.md#agent_guard_ok1-で外せる規則";
         let rules = "src/agents_harness/docs/x.md#節";
         // (description, reference, language, whether harness repository, expected)
         //
@@ -107,7 +107,7 @@ mod tests {
                 hooks,
                 Lang::En,
                 true,
-                "src/agents_harness/locales/en/docs/hooks.md#the-only-bypass",
+                "src/agents_harness/locales/en/docs/hooks.md#rules-that-agent_guard_ok1-lifts",
             ),
             (
                 "a document without a translation stays as is even with en in the harness repository",
@@ -121,14 +121,14 @@ mod tests {
                 hooks,
                 Lang::Ja,
                 false,
-                ".agents/harness/docs/hooks.md#唯一の抜け道",
+                ".agents/harness/docs/hooks.md#agent_guard_ok1-で外せる規則",
             ),
             (
                 "en in a derived clone uses the delivered location and the translated slug",
                 hooks,
                 Lang::En,
                 false,
-                ".agents/harness/docs/hooks.md#the-only-bypass",
+                ".agents/harness/docs/hooks.md#rules-that-agent_guard_ok1-lifts",
             ),
             (
                 "a document without a translation uses the Japanese slug even with en in a derived clone",
@@ -212,7 +212,7 @@ mod tests {
     // With the bundled mapping table, the section of hooks.md that doctor points to maps to the English slug.
     #[test]
     fn bundled_table_maps_doctor_references() {
-        let got = render("src/agents_harness/docs/hooks.md#guard-の判定表を回す", Lang::En, false);
-        assert_eq!(got, ".agents/harness/docs/hooks.md#running-the-guard-decision-tables");
+        let got = render("src/agents_harness/docs/hooks.md#固有のテーブルテスト", Lang::En, false);
+        assert_eq!(got, ".agents/harness/docs/hooks.md#your-own-guard-table-tests");
     }
 }

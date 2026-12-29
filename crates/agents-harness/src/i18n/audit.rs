@@ -342,7 +342,7 @@ fn f(name: &str) -> String {
             "msg!(\"a.b\", \"{x} と {y}\", y = 2, x = 1)",
             "msg_in!(lang, \"a.b\", \"{x}\", x = 1,)",
             "msg!(\"a.b\", \"差し込みなし\")",
-            "msg!(\"a.b\", \"{{x}} {ref:src/agents_harness/docs/hooks.md#唯一の抜け道} {y}\", y = 1)",
+            "msg!(\"a.b\", \"{{x}} {ref:src/agents_harness/docs/hooks.md#agent_guard_ok1-で外せる規則} {y}\", y = 1)",
         ] {
             assert!(audit_messages(&source(text), "").is_empty(), "{text}");
         }
@@ -448,16 +448,23 @@ fn f(name: &str) -> String {
 
     #[test]
     fn doc_refs_stay_inside_the_marker() {
-        let ja = "→ {ref:src/agents_harness/docs/hooks.md#唯一の抜け道}";
+        let ja = "→ {ref:src/agents_harness/docs/hooks.md#agent_guard_ok1-で外せる規則}";
         let code = source(&format!("msg!(\"guard.escape\", \"{ja}\")"));
         let with = |text: &str| entry("guard.escape", ja, &format!("text = \"{text}\""));
-        assert!(audit_messages(&code, &with("→ {ref:src/agents_harness/docs/hooks.md#唯一の抜け道}")).is_empty());
+        assert!(
+            audit_messages(
+                &code,
+                &with("→ {ref:src/agents_harness/docs/hooks.md#agent_guard_ok1-で外せる規則}")
+            )
+            .is_empty()
+        );
         assert_eq!(
             audit_messages(&code, &with("→ src/agents_harness/docs/hooks.md#the-only-escape")).len(),
             1
         );
         // The same for the Japanese text.
-        let bare = source("msg!(\"guard.escape\", \"→ src/agents_harness/docs/hooks.md#唯一の抜け道\")");
+        let bare =
+            source("msg!(\"guard.escape\", \"→ src/agents_harness/docs/hooks.md#agent_guard_ok1-で外せる規則\")");
         assert_eq!(audit_messages(&bare, "").len(), 1);
     }
 

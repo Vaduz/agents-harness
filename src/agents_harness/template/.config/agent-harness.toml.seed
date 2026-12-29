@@ -72,7 +72,7 @@
 # 空なら文面から括弧ごと消えるので、書かなくても壊れない。
 # 輸出した判定が引くキーは dev（dev サーバの持ち主と起動方法）と db（DB の持ち主）の 2 つ。
 # 固有の規則を足すなら、そのキーは自分で決めてよい。
-# 例: memory = ".agents/harness/docs/agent-rules.md#知識はリポジトリに置く"
+# 例: memory = ".agents/harness/docs/agent-rules.md#知識はエージェントのメモリでなくリポジトリに書く"
 # [guard.docs]
 
 # スクリプト名 → そのコマンドに必須の上限フラグの配列。

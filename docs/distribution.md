@@ -147,7 +147,7 @@ bootstrap は、固定したバージョンの `harness` を起動する POSIX �
     の形の 3 つである。ハーネスのリポジトリでは、`mise exec -- cargo build` と `cargo build` も通す。`&&` や `;` で続けた形は
     止める。
   - `AGENT_GUARD_OK=1 ` で始まる Bash のコマンド。人に確認して許可が出たときだけ使う（→
-    [hook は止める側と止めない側に分ける / 唯一の抜け道](../src/agents_harness/docs/hooks.md#唯一の抜け道)）。
+    [止めるフックと止めないフック / guard を起動できないとき](../src/agents_harness/docs/hooks.md#guard-を起動できないとき)）。
 - ほかのフック — 理由と、導入のコマンドを単独で実行することを 1 行、標準エラー出力に出して、終了コード 0 で終わる。
 - それ以外（ターミナルのコマンド・git のフック・npm の scripts・CI のステップ） — 同じ 1 行を出して、終了コード 1 で終わる。
   - git の pre-commit は commit を止める。
@@ -529,7 +529,9 @@ git の pre-commit は `check hook` を実行する。`.agents/harness/harness-p
 - 適用する言語は、対象の clone の設定の `[language] repository` で決まる。訳の無い seed は原文を適用する（→
   [docs/decisions/template.md / テンプレートの seed は言語ごとに持ち、当てる言語は対象の clone の設定で決める](./decisions/template.md#テンプレートの-seed-は言語ごとに持ち当てる言語は対象の-clone-の設定で決める)）。
 - 手を入れていない古い seed は、今のバージョンで上書きする。
-- 手を入れた seed は 3 方向マージする。マージできなければ、書かずにエラーにする。
+- 手を入れた seed は 3 方向マージする。マージできなければ、書かずにエラーにする。設定の 2 ファイルは、衝突したら見出しとキーごとの
+  マージを試す（→
+  [docs/decisions/template.md / 設定ファイルの衝突は見出しとキーごとのマージで解く](./decisions/template.md#設定ファイルの衝突は見出しとキーごとのマージで解く)）。
 - 断った単位と、適用した後に派生リポジトリが消したファイルは、置き直さない。
 - Node の lint と整形の設定の単位と、function-extraction の skill の単位は、条件 node を持つ。package.json の無い clone には
   置かず、後で package.json を置いて適用すると置く。

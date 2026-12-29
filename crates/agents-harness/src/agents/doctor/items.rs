@@ -16,7 +16,7 @@ pub const ITEMS: &[Item] = &[
     (
         "T01",
         |lang| msg_in!(lang, "doctor.item.t01", "作業・ログ・設定のディレクトリ"),
-        "src/agents_harness/docs/layout.md#置き場ごとの中身",
+        "src/agents_harness/docs/layout.md#ハーネスが管理するファイルと派生リポジトリが管理するファイル",
     ),
     (
         "T02",
@@ -36,7 +36,7 @@ pub const ITEMS: &[Item] = &[
     (
         "T05",
         |lang| msg_in!(lang, "doctor.item.t05", "チェッカーと package.fragment.json の整合性"),
-        "src/agents_harness/docs/languages.md#道具の置き場は消される前提で書く",
+        "src/agents_harness/docs/layout.md#削除したファイルを参照するチェック",
     ),
     (
         "T06",
@@ -51,7 +51,7 @@ pub const ITEMS: &[Item] = &[
     (
         "T08",
         |lang| msg_in!(lang, "doctor.item.t08", "deny のメッセージに固有の値が無い"),
-        "src/agents_harness/docs/hooks.md#deny-の文面に固有の値を書き戻さない",
+        "src/agents_harness/docs/hooks.md#guard-の固有の値は設定に書く",
     ),
     (
         "T09",
@@ -61,12 +61,12 @@ pub const ITEMS: &[Item] = &[
     (
         "T10",
         |lang| msg_in!(lang, "doctor.item.t10", "ハーネスと派生リポジトリのファイルの境界"),
-        "src/agents_harness/docs/layout.md#ハーネスの持ち物と派生リポジトリの持ち物",
+        "src/agents_harness/docs/layout.md#ハーネスが管理するファイルと派生リポジトリが管理するファイル",
     ),
     (
         "T12",
         |lang| msg_in!(lang, "doctor.item.t12", "機能のレジストリとこの clone の食い違い"),
-        "src/agents_harness/docs/layout.md#置き場ごとの中身",
+        "src/agents_harness/docs/checks.md#doctor-の実行と出力",
     ),
     (
         "T13",
@@ -77,12 +77,12 @@ pub const ITEMS: &[Item] = &[
                 "ハーネスのバージョンの遅れ（最新の Release との差）"
             )
         },
-        "src/agents_harness/docs/layout.md#ハーネスの持ち物と派生リポジトリの持ち物",
+        "src/agents_harness/docs/sessions.md#セッションの開始時のバージョンアップ",
     ),
     (
         "T14",
         |lang| msg_in!(lang, "doctor.item.t14", "直接起動するファイルの実行権限"),
-        "src/agents_harness/docs/layout.md#道具は検査する対象ごとに分ける",
+        "src/agents_harness/docs/checks.md#doctor-の実行と出力",
     ),
     (
         "T15",
@@ -233,32 +233,32 @@ pub const ITEMS: &[Item] = &[
     (
         "C01",
         |lang| msg_in!(lang, "doctor.item.c01", "共通の指示のエントリーポイント"),
-        "src/agents_harness/docs/layout.md#ホストごとの入口",
+        "src/agents_harness/docs/layout.md#claudemd-と-agentsmd",
     ),
     (
         "C02",
         |lang| msg_in!(lang, "doctor.item.c02", "フックと skill の実体共有"),
-        "src/agents_harness/docs/layout.md#ホストごとの入口",
+        "src/agents_harness/docs/layout.md#ホストが読むファイル",
     ),
     (
         "C03",
         |lang| msg_in!(lang, "doctor.item.c03", "skill の frontmatter"),
-        "src/agents_harness/docs/layout.md#skill-の置き方",
+        "src/agents_harness/docs/layout.md#skill-の書き方と保存先",
     ),
     (
         "C04-claude",
         |lang| msg_in!(lang, "doctor.item.c04_claude", "PreToolUse のフックの設定 (Claude)"),
-        "src/agents_harness/docs/layout.md#ホストごとの入口",
+        "src/agents_harness/docs/layout.md#フックの設定の読み込み",
     ),
     (
         "C04-codex",
         |lang| msg_in!(lang, "doctor.item.c04_codex", "PreToolUse のフックの設定 (Codex)"),
-        "src/agents_harness/docs/layout.md#ホストごとの入口",
+        "src/agents_harness/docs/layout.md#フックの設定の読み込み",
     ),
     (
         "C05",
         |lang| msg_in!(lang, "doctor.item.c05", "Git の誤操作を、実行せずに判定できるか"),
-        "src/agents_harness/docs/hooks.md#判定は固有の値を持たずそのまま持っていける",
+        "src/agents_harness/docs/hooks.md#guard-の固有の値は設定に書く",
     ),
     (
         "C06",
@@ -268,7 +268,7 @@ pub const ITEMS: &[Item] = &[
     (
         "C07",
         |lang| msg_in!(lang, "doctor.item.c07", "guard 自体の回帰テスト"),
-        "src/agents_harness/docs/hooks.md#guard-の判定表を回す",
+        "src/agents_harness/docs/hooks.md#固有のテーブルテスト",
     ),
     (
         "C08",

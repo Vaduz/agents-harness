@@ -38,7 +38,7 @@ src/agents_harness/bin/bootstrap <サブコマンド>
 
 - skill の実体は `src/agents_harness/skills/`。`.claude/skills` と `.agents/skills` をそこへの symlink にする。どちらのホストもルートの直下の
   `skills/` を読まないので、symlink は省けない（Claude Code 2.1.283・codex-cli 0.157.0 の実測、2026-09-26。条件と結果は
-  [同梱物の置き場 / ホストごとの入口](../src/agents_harness/docs/layout.md#ホストごとの入口)）。
+  [docs/decisions/hooks.md / ホストは symlink と command 越しにソースを読む（実測）](./decisions/hooks.md#ホストは-symlink-と-command-越しにソースを読む実測)）。
 - Codex は `.agents/skills` を直接読むので、`.codex/skills` は置かない。
 - `.codex` は実ディレクトリにし、中には `.agents/hooks.json` への symlink の `.codex/hooks.json` だけを置く。Codex はこの symlink を通して
   フックの設定を読む。`.codex` を symlink にすると、Codex の sandbox が `workspace-write` のとき、コマンドが 1 つも実行できない（→
@@ -240,6 +240,33 @@ mise が無いマシンでは、`rust` の lane は実行していないこと�
   などの文面まで変えるため。git・mise・cargo など、ハーネスの外のツールの文面はユーザの locale のままにする。ハーネスが自分の出力を読む開発用の
   ツール（`harness-only`・`check-derived`）は、人向けの行ではなく点検の `--json` を読む。
 
+guard とフックのテーブルテストは、次のコマンドで実行する。
+
+```bash
+mise exec -- cargo test --test hook_guard
+mise exec -- cargo test --test hook_session_title
+mise exec -- cargo test --test hook_advisory
+mise exec -- cargo test --test bootstrap
+```
+
+- 拒否しない側のフックのテーブルテストも同じ場所にある（`hook_advisory`）。session-stop の行は、チェックに渡す対象（gitignore 済みの作業領域を
+  渡さないこと）と、本物の失敗で通知することを確認する。通知を減らす変更をするときは、通知する側の確認と対で書く。
+- 作業ツリーの事実で分かれる規則（DB の持ち主の clone かどうか）は、テストを実行する作業ツリーでは固定できない（実行する clone によって期待値が
+  変わる）。`crates/agents-harness/tests/guard_table/mod.rs` の `OWNER` は、行ごとに仮のリポジトリを作り、持ち主のマーカーを置くか置かないかを指定する。
+- bootstrap が返す deny の判定の形は、bootstrap の冒頭の説明が定義する。拒否する例と通す例は `crates/agents-harness/tests/bootstrap.rs` が対で持つ。
+
+## guard の文面
+
+- guard の deny と ask の文面には、固有の値（番号や名前）を書かない（→
+  [src/agents_harness/docs/hooks.md / guard の固有の値は設定に書く](../src/agents_harness/docs/hooks.md#guard-の固有の値は設定に書く)）。
+- doctor の T08 は、実行ファイルに同梱したフックの本体（`crates/agents-harness/src/hooks/` の `.rs`）の文字列リテラルを読み、`ADR` と 4 桁の番号が
+  入っていたら fail にする。コメントは除く（派生リポジトリでは、固定したバージョンの実行ファイルが持つ表を読む）。コメントは
+  [文書の検査](../src/agents_harness/docs/documentation.md#外部の-adr-はリポジトリ名を付けて書く)が別に確認する。
+- フックの文面の英語の訳（実行ファイルに同梱した訳のうち、フックの本体の文面のキーのもの）も、同じ表に入れて読む。訳の側に古い文面が残っても
+  見つけるためである。
+- テーブルテストは判定（deny / ask / allow）だけを照合し、文面は照合しない。文面を照合すると、文言を直すたびにテストが失敗し、文面を固定しておく
+  意味が無くなる。
+
 ## TypeScript のテストと doctor
 
 - このリポジトリはルートに `package.json` を置かないので、同梱の `.ts` の `typecheck`・`lint`・`check:format` はここでは実行されない。
@@ -262,10 +289,10 @@ mise が無いマシンでは、`rust` の lane は実行していないこと�
 
 - ハーネスのリポジトリ自身の `harness doctor` は、`defect` と `partial` が 0 件で、終了コード 0 で終わる。ハーネスのリポジトリは seed を
   持たず、seed の不在は派生リポジトリと同じく理由つきの `missing` になる（→
-  [同梱物の置き場 / 初回だけ写すものは、消された前提で自己検査を書く](../src/agents_harness/docs/layout.md#初回だけ写すものは消された前提で自己検査を書く)）。
+  [ファイルの配置 / 削除したファイルを参照するチェック](../src/agents_harness/docs/layout.md#削除したファイルを参照するチェック)）。
 - T14 はハーネスのリポジトリでだけ確認する項目で、追跡している package とテーブルテストのファイルの shebang と実行権限と、配布するファイルの一覧の
   `executable` と実体の mode の一致を確認する（派生リポジトリでは `skipped`。規則は
-  [同梱物の置き場 / 道具は検査する対象ごとに分ける](../src/agents_harness/docs/layout.md#道具は検査する対象ごとに分ける)）。
+  [docs/architecture.md / crate の module の配置](./architecture.md#crate-の-module-の配置)）。
 - ハーネスのリポジトリでも、doctor はチェッカーのテーブルテストを起動しない。テーブルテストは `check --harness` の rust の lane が実行するので、テーブルテストを持つ
   項目（T02・T06・T07・C03・C11・C21）は、テーブルテストのファイルとそれを実行するステップを evidence に出し、動作の観点はチェッカーを実際に動かした
   結果で決める。動作の観点がテーブルテストの結果だけだった C07 は、この clone では確認しない観点にし、テーブルテストを実行するステップを理由に出す（実行する
@@ -285,7 +312,7 @@ mise が無いマシンでは、`rust` の lane は実行していないこと�
   argv を書き出すだけの記録スクリプトを設定して観測する。
 - 仮のリポジトリを使うときは、cwd と `CLAUDE_PROJECT_DIR` の両方をそちらへ向ける。ルートは cwd から決まり、`CLAUDE_PROJECT_DIR` は cwd が
   その中にあるときに優先する（→
-  [同梱物の置き場 / 道具は検査する対象ごとに分ける](../src/agents_harness/docs/layout.md#道具は検査する対象ごとに分ける)）。片方だけだと、
+  [ファイルの配置 / コマンドが対象にするリポジトリ](../src/agents_harness/docs/layout.md#コマンドが対象にするリポジトリ)）。片方だけだと、
   本物のリポジトリの設定を読み、記録ファイルへ書く。
 - git のフックからチェックを起動するときは `GIT_*` を取り除く。git は `GIT_DIR` と `GIT_INDEX_FILE` を渡すので、引き継ぐとチェッカーの
   `git ls-files` は cwd でなく環境変数の指すリポジトリを読み、仮のリポジトリの中では対象が 0 件になって通る。取り除くのは commit 前のチェックの
@@ -315,7 +342,7 @@ mise が無いマシンでは、`rust` の lane は実行していないこと�
 [docs/decisions/languages.md / 言語ごとに別のハーネスを作らない](./decisions/languages.md#言語ごとに別のハーネスを作らない)）。
 
 1. その言語のツールを、チェックする対象のディレクトリに置く（→
-   [同梱物の置き場 / 道具は検査する対象ごとに分ける](../src/agents_harness/docs/layout.md#道具は検査する対象ごとに分ける)）。
+   [docs/architecture.md / crate の module の配置](./architecture.md#crate-の-module-の配置)）。
 2. `crates/agents-harness/src/languages/node.rs` の `MARKERS` に、その言語があることを示す目印を追加する。
 
 ## root で実行するマシンと CI

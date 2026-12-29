@@ -13,7 +13,7 @@
 //! first check, so it does no harm. It used to be left for "the user to add by hand", but when the wiring is in the
 //! harness-owned `.claude/settings.json`, it has to be added again at every update, and in practice it was dropped
 //! every time in derived repositories
-//! (→ src/agents_harness/docs/layout.md#ハーネスの持ち物と派生リポジトリの持ち物).
+//! (→ src/agents_harness/docs/layout.md#一部のキーをマージするファイル).
 
 use std::env;
 use std::os::fd::AsFd;

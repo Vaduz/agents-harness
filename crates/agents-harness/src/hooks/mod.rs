@@ -1,7 +1,7 @@
 //! The hook bodies (including guard). The wiring names only bootstrap's `hook <name>`.
 //!
 //! The only blocking hook is guard (PreToolUse); the others never block (they return advice only. →
-//! src/agents_harness/docs/hooks.md#止める権限は-1-か所に閉じる). The entry point `hook <name>` launches `run()`. The list
+//! src/agents_harness/docs/hooks.md#操作を止めるフックは-pretooluse-の-guard-だけ). The entry point `hook <name>` launches `run()`. The list
 //! of names is authoritative in `HOOKS` of cli.
 
 pub mod flow_note;

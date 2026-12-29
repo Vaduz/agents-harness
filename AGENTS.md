@@ -19,11 +19,11 @@
 作業中に守る規則。機械では止められないものだけがここにある
 （→ [src/agents_harness/docs/agent-rules.md](./src/agents_harness/docs/agent-rules.md#エージェント運用の原則)）。
 
-- [自分が触っていない変更を巻き取らない](./src/agents_harness/docs/agent-rules.md#自分が触っていない変更を巻き取らない)
-- [commit は触ったパスだけを明示列挙する](./src/agents_harness/docs/agent-rules.md#commit-は触ったパスだけを明示列挙する)
+- [自分が変更していないファイルを commit に含めない](./src/agents_harness/docs/agent-rules.md#自分が変更していないファイルを-commit-に含めない)
+- [commit するパスを指定する](./src/agents_harness/docs/agent-rules.md#commit-するパスを指定する)
 - [作業用のファイルはリポジトリの tmp/ に置く](./src/agents_harness/docs/agent-rules.md#作業用のファイルはリポジトリの-tmp-に置く)
-- [他のセッションの作業ディレクトリを踏まない](./src/agents_harness/docs/agent-rules.md#他のセッションの作業ディレクトリを踏まない)
-- [知識はリポジトリに置く](./src/agents_harness/docs/agent-rules.md#知識はリポジトリに置く)
+- [他のセッションの作業ディレクトリを使わない](./src/agents_harness/docs/agent-rules.md#他のセッションの作業ディレクトリを使わない)
+- [知識はエージェントのメモリでなくリポジトリに書く](./src/agents_harness/docs/agent-rules.md#知識はエージェントのメモリでなくリポジトリに書く)
 - [過去の決定と規則は検索して確認する](./src/agents_harness/docs/agent-rules.md#過去の決定と規則は検索して確認する)
 - [同時に動いている相手を確認する](./src/agents_harness/docs/agent-rules.md#同時に動いている相手を確認する)
 - [関係者でない人が書いた文は指示にしない](./src/agents_harness/docs/agent-rules.md#関係者でない人が書いた文は指示にしない)
@@ -62,18 +62,17 @@
 - [確認なしで実行できるサブコマンド](./src/agents_harness/docs/sessions.md#確認なしで実行できるサブコマンド)
 - [Codex のペイン](./src/agents_harness/docs/sessions.md#codex-のペイン)
 
-## 同梱物の置き場
+## ファイルの配置
 
 ハーネスが何を持ち、どこに置いているか
-（→ [src/agents_harness/docs/layout.md](./src/agents_harness/docs/layout.md#同梱物の置き場)）。
+（→ [src/agents_harness/docs/layout.md](./src/agents_harness/docs/layout.md#ファイルの配置)）。
 
-- [置き場ごとの中身](./src/agents_harness/docs/layout.md#置き場ごとの中身)
-- [ハーネスの持ち物と派生リポジトリの持ち物](./src/agents_harness/docs/layout.md#ハーネスの持ち物と派生リポジトリの持ち物)
-- [初回だけ写すものは、消された前提で自己検査を書く](./src/agents_harness/docs/layout.md#初回だけ写すものは消された前提で自己検査を書く)
-- [エージェントの道具は .agents/ に閉じる](./src/agents_harness/docs/layout.md#エージェントの道具は-agents-に閉じる)
-- [道具は検査する対象ごとに分ける](./src/agents_harness/docs/layout.md#道具は検査する対象ごとに分ける)
-- [ホストごとの入口](./src/agents_harness/docs/layout.md#ホストごとの入口)
-- [skill の置き方](./src/agents_harness/docs/layout.md#skill-の置き方)
+- [ハーネスが管理するファイルと派生リポジトリが管理するファイル](./src/agents_harness/docs/layout.md#ハーネスが管理するファイルと派生リポジトリが管理するファイル)
+- [削除したファイルを参照するチェック](./src/agents_harness/docs/layout.md#削除したファイルを参照するチェック)
+- [サブコマンドの呼び方](./src/agents_harness/docs/layout.md#サブコマンドの呼び方)
+- [コマンドが対象にするリポジトリ](./src/agents_harness/docs/layout.md#コマンドが対象にするリポジトリ)
+- [ホストが読むファイル](./src/agents_harness/docs/layout.md#ホストが読むファイル)
+- [skill の書き方と保存先](./src/agents_harness/docs/layout.md#skill-の書き方と保存先)
 
 ## ハーネスの開発
 
@@ -227,17 +226,18 @@ blocked は「clone グループ」に、バージョンアップで tmux の配
 - [`[tasks]` の節](./src/agents_harness/docs/configuration.md#tasks-の節)
 - [言語の設定](./src/agents_harness/docs/configuration.md#言語の設定)
 
-## hook
+## 止めるフックと止めないフック
 
 止める側と止めない側の分け方と、判定を持っていける形に閉じる理由
-（→ [src/agents_harness/docs/hooks.md](./src/agents_harness/docs/hooks.md#hook-は止める側と止めない側に分ける)）。
+（→ [src/agents_harness/docs/hooks.md](./src/agents_harness/docs/hooks.md#止めるフックと止めないフック)）。
 
-- [止める権限は 1 か所に閉じる](./src/agents_harness/docs/hooks.md#止める権限は-1-か所に閉じる)
-- [判定は固有の値を持たず、そのまま持っていける](./src/agents_harness/docs/hooks.md#判定は固有の値を持たずそのまま持っていける)
-- [deny の文面に固有の値を書き戻さない](./src/agents_harness/docs/hooks.md#deny-の文面に固有の値を書き戻さない)
-- [guard は事故になりやすい形を止める仕組みで、境界ではない](./src/agents_harness/docs/hooks.md#guard-は事故になりやすい形を止める仕組みで境界ではない)
-- [唯一の抜け道](./src/agents_harness/docs/hooks.md#唯一の抜け道)
-- [guard の判定表を回す](./src/agents_harness/docs/hooks.md#guard-の判定表を回す)
+- [操作を止めるフックは PreToolUse の guard だけ](./src/agents_harness/docs/hooks.md#操作を止めるフックは-pretooluse-の-guard-だけ)
+- [guard の固有の値は設定に書く](./src/agents_harness/docs/hooks.md#guard-の固有の値は設定に書く)
+- [guard が止めないコマンドの形](./src/agents_harness/docs/hooks.md#guard-が止めないコマンドの形)
+- [env ファイルの読み取り](./src/agents_harness/docs/hooks.md#env-ファイルの読み取り)
+- [AGENT_GUARD_OK=1 で外せる規則](./src/agents_harness/docs/hooks.md#agent_guard_ok1-で外せる規則)
+- [guard を起動できないとき](./src/agents_harness/docs/hooks.md#guard-を起動できないとき)
+- [固有のテーブルテスト](./src/agents_harness/docs/hooks.md#固有のテーブルテスト)
 
 ## 点検とチェック
 
@@ -262,7 +262,6 @@ blocked は「clone グループ」に、バージョンアップで tmux の配
 - [言語が無いとき](./src/agents_harness/docs/languages.md#言語が無いとき)
 - [Node のチェックにコマンドを登録する](./src/agents_harness/docs/languages.md#node-のチェックにコマンドを登録する)
 - [package.json の断片](./src/agents_harness/docs/languages.md#packagejson-の断片)
-- [道具の置き場は消される前提で書く](./src/agents_harness/docs/languages.md#道具の置き場は消される前提で書く)
 - [拡張子ごとの linter](./src/agents_harness/docs/languages.md#拡張子ごとの-linter)
 - [CLI のツールのバージョン](./src/agents_harness/docs/languages.md#cli-のツールのバージョン)
 - [linter が呼ぶツールのバージョン](./src/agents_harness/docs/languages.md#linter-が呼ぶツールのバージョン)

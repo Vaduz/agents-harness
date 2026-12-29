@@ -1,8 +1,8 @@
 # Starting and managing sessions
 
 The commands in this document are written in the form `harness <subcommand>`. In the harness repository, read them
-as the form that calls the bootstrap by its path (the third example in
-[Locations of bundled items / Agent tools are confined to .agents/](./layout.md#agent-tools-are-confined-to-agents)).
+as the form that calls the bootstrap by its path ("このリポジトリでのサブコマンドの実行" (running subcommands in this
+repository) in docs/development.md of agents-harness).
 
 # Starting the sessions
 
@@ -92,7 +92,7 @@ recipients of SendMessage). The recipient names are given by the session-title h
 # The tmux layout
 
 - The tmux layout is `.agents/harness/tmuxp.yaml`. It belongs to the harness and becomes the new contents at every upgrade
-  (→ [What the harness owns and what the derived repository owns](./layout.md#what-the-harness-owns-and-what-the-derived-repository-owns)).
+  (→ [Distributed files](./layout.md#distributed-files)).
   Do not edit it. The harness repository reads the layout inside the package directly. Directory names are not written there; the launcher passes
   them through environment variables. It writes only the Organizer window and the dashboard window; the launcher builds the layout with
   `tmuxp load -d`, opens as many Workers as `min_workers` with the same part as `harness workers add`, and then attaches (when typed with `-d`,

@@ -48,7 +48,7 @@ pub fn description() -> String {
     0  表示した（tmp/ が無いときも）
     2  引数の誤り
 
-詳しくは {ref:src/agents_harness/docs/agent-rules.md#他のセッションの作業ディレクトリを踏まない} を参照。"
+詳しくは {ref:src/agents_harness/docs/agent-rules.md#他のセッションの作業ディレクトリを使わない} を参照。"
     )
 }
 

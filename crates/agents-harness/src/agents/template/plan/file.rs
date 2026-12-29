@@ -9,6 +9,7 @@ use super::{Action, Choice};
 use crate::agents::template::git::{self, history_blobs, index_blobs};
 use crate::agents::template::merge3::{common_lines_base, merge_bytes, seed_base};
 use crate::agents::template::place;
+use crate::agents::template::settings_merge;
 use crate::agents::template::source::Source;
 use crate::blob::ObjectFormat;
 use crate::config;
@@ -216,7 +217,19 @@ fn merge(file: FileCtx, ours: &[u8], ours_name: &str, current: &str, recorded: O
     let base_text = lookup(&base);
     let short: String = base.chars().take(12).collect();
     let label = msg!("template.label_base", "基点 {short}", short = short);
-    Ok(sort_merge(rel, ours, (&label, &base_text), theirs, Action::Merge))
+    let action = sort_merge(rel, ours, (&label, &base_text), theirs, Action::Merge);
+    // A settings file that git cannot merge is merged by its headings and keys. None keeps the conflict.
+    if matches!(action, Action::Conflict(..))
+        && settings_merge::covers(rel)
+        && let Some(merged) = settings_merge::merge(ours, &base_text, theirs)
+    {
+        return Ok(if merged == ours {
+            Action::Taken
+        } else {
+            Action::Merge(merged)
+        });
+    }
+    Ok(action)
 }
 
 /// Applies the three-way merge to `ours` and `theirs` over `base` (the label of the base in the markers and its content)
@@ -451,6 +464,76 @@ mod tests {
         // applied).
         assert_eq!(plan.record.blob("extra.md"), Some(blob_of(b"extra\n").as_str()));
         assert!(plan.has_errors() && plan.has_diff());
+    }
+
+    /// Three versions of a settings file that differ in the comment above a key, and what a repository writes into the
+    /// first one. `git merge-file` cannot merge the comment with the written lines next to it.
+    const S1: &[u8] = b"# [a]\n# one\n# k = 1\n";
+    const S2: &[u8] = b"# [a]\n# two\n# k = 1\n";
+    const S3: &[u8] = b"# [a]\n# three\n# k = 1\n";
+    const WRITTEN: &[u8] = b"[a]\n# one\nk = 2\n";
+    const MERGED: &[u8] = b"[a]\n# two\nk = 2\n";
+
+    #[test]
+    fn a_settings_file_is_merged_by_its_keys_where_git_conflicts() {
+        let rels = [config::load::CONFIG_REL, "other.toml"];
+        let template = source(
+            &[(rels[0], &[S2, S1]), (rels[1], &[S2, S1])],
+            &[("config", &rels, None)],
+        );
+        let tree = Tree::new("sha1");
+        tree.commit(&[(rels[0], S1), (rels[1], S1)]);
+        write(&tree.root, rels[0], WRITTEN);
+        write(&tree.root, rels[1], WRITTEN);
+        let plan = run(&tree, &template, None, &Options::default());
+        // Passing example: the settings file merges and keeps the written value.
+        assert_eq!(*action(&plan, rels[0]), Action::Merge(MERGED.to_vec()));
+        // Failing example: the same content in another file stays the conflict of git.
+        assert!(matches!(action(&plan, rels[1]), Action::Conflict(..)));
+        // Failing example: with a changed default of the written key, the settings file stays a conflict too.
+        let changed = source(
+            &[(rels[0], &[b"# [a]\n# two\n# k = 3\n", S1]), (rels[1], &[S2, S1])],
+            &[("config", &rels, None)],
+        );
+        let plan = run(&tree, &changed, None, &Options::default());
+        assert!(matches!(action(&plan, rels[0]), Action::Conflict(..)));
+    }
+
+    #[test]
+    fn a_merged_file_merges_again_where_the_recorded_version_can_be_read() {
+        let rel = config::load::CONFIG_REL;
+        let second = source(&[(rel, &[S2, S1])], &[("config", &[rel], None)]);
+        let third = source(&[(rel, &[S3, S2, S1])], &[("config", &[rel], None)]);
+        let merged_once = |format: &str| {
+            let tree = Tree::new(format);
+            tree.commit(&[(rel, S1)]);
+            write(&tree.root, rel, WRITTEN);
+            let plan = run(&tree, &second, None, &Options::default());
+            apply(&tree.root, &second, &plan).unwrap();
+            tree.commit(&[]);
+            let written = read_record(&tree.root).unwrap().unwrap();
+            (tree, written)
+        };
+        // Passing example: the apply that merged wrote the content of the recorded version to the object store, so the
+        // second change of the same comment merges.
+        let (tree, written) = merged_once("sha1");
+        assert_eq!(git(&tree.root, &["cat-file", "blob", &blob_of(S2)]), S2);
+        let plan = run(&tree, &third, Some(&written), &Options::default());
+        assert_eq!(*action(&plan, rel), Action::Merge(b"[a]\n# three\nk = 2\n".to_vec()));
+        // Failing example: in a clone without that object (another clone, or after `git gc`), the base is the version
+        // before, the comment changed twice, and the file is a conflict that writes nothing.
+        let other = Tree::new("sha1");
+        other.commit(&[(rel, S1)]);
+        other.commit(&[(rel, MERGED)]);
+        let plan = run(&other, &third, Some(&written), &Options::default());
+        assert!(matches!(action(&plan, rel), Action::Conflict(..)));
+        apply(&other.root, &third, &plan).unwrap();
+        assert_eq!(fs::read(other.root.join(rel)).unwrap(), MERGED);
+        // In a SHA-256 clone, the object is not written: it could not be found by the name in the record.
+        let (tree, _) = merged_once("sha256");
+        let objects = git(&tree.root, &["cat-file", "--batch-all-objects", "--batch"]);
+        let holds = |text: &[u8]| objects.windows(text.len()).any(|found| found == text);
+        assert!(holds(MERGED) && !holds(S2));
     }
 
     #[test]

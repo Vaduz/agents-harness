@@ -72,7 +72,7 @@
 # the contents). If empty, they are removed from the message together with the parentheses, so leaving them out
 # breaks nothing. The keys that the exported decisions use are 2: dev (the owner of the dev server and how to start
 # it) and db (the owner of the DB). If you add specific rules, you may decide their keys yourself.
-# e.g.: memory = ".agents/harness/docs/agent-rules.md#keep-knowledge-in-the-repository"
+# e.g.: memory = ".agents/harness/docs/agent-rules.md#write-knowledge-in-the-repository-not-in-agent-memory"
 # [guard.docs]
 
 # Script name → the array of maximum flags required for that command.

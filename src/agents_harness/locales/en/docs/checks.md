@@ -2,7 +2,7 @@
 
 There are 3 kinds of checks in this repository. All of them are subcommands of the harness executable
 (`harness`), and their code is placed under crates/agents-harness/src/ of agents-harness, divided by what they
-check (→ [Locations of bundled items / Tools are divided by what they check](./layout.md#tools-are-divided-by-what-they-check)).
+check (→ "crate の module の配置" (the layout of the crate's modules) in docs/architecture.md of agents-harness).
 
 - doctor (`harness doctor`, crates/agents-harness/src/agents/doctor/ of agents-harness): checks whether the
   agent configuration itself is in effect.

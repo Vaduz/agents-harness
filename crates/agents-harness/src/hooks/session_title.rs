@@ -1,5 +1,5 @@
 //! At the first prompt, sets the session name to `<clone name>-<first 8 characters of session_id>` (UserPromptSubmit →
-//! src/agents_harness/docs/hooks.md#止める権限は-1-か所に閉じる).
+//! src/agents_harness/docs/hooks.md#操作を止めるフックは-pretooluse-の-guard-だけ).
 //!
 //! When `hookSpecificOutput.sessionTitle` is returned, Claude Code appends `custom-title` to the transcript and at the
 //! same time replaces the registered name in `$XDG_RUNTIME_DIR/cc-socks` (the name that ListAgents lists and that

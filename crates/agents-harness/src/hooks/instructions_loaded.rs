@@ -1,4 +1,4 @@
-//! Records which instruction files the host loaded (InstructionsLoaded → src/agents_harness/docs/hooks.md#止める権限は-1-か所に閉じる).
+//! Records which instruction files the host loaded (InstructionsLoaded → src/agents_harness/docs/hooks.md#操作を止めるフックは-pretooluse-の-guard-だけ).
 //!
 //! An observe-only hook: Claude Code discards its output and it cannot block the loading, and this one prints nothing and
 //! always ends with 0. It is called when a `CLAUDE.md` or `.claude/rules/*.md` file is loaded (at the start of the session,
