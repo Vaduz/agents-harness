@@ -223,7 +223,7 @@ this clone in an empty git clone, builds a clone with the seeds of the bundled t
 of a derived repository", and goes through check, doctor, and the first Node setup following the procedure in
 `docs/harness/overview.md` (building `package.json` at the root from the fragment, applying the Node seeds, installing, running
 `typecheck` / `lint` / `check:format`, and committing a `.ts` file from its example) (→
-[Language guard and tools / The package.json fragment](./languages.md#the-packagejson-fragment)).
+"派生リポジトリの形での確認" (checking in the form of a derived repository) in docs/development.md of agents-harness).
 It needs bun and the network, so it is not in the plan before a commit; it is placed as a tool run by hand when
 TypeScript, the fragment, the delivered files, or the seeds are touched (a run without `--language`, and a run
 with `--language en` that builds a clone with the English seeds applied). What it runs is in the description at the start of the tool.

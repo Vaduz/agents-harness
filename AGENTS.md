@@ -265,8 +265,6 @@ blocked は「clone グループ」に、バージョンアップで tmux の配
 - [ツールのインストール](./src/agents_harness/docs/languages.md#ツールのインストール)
 - [ツールが無いマシン](./src/agents_harness/docs/languages.md#ツールが無いマシン)
 - [ドットで始まるディレクトリを対象にする](./src/agents_harness/docs/languages.md#ドットで始まるディレクトリを対象にする)
-- [別の言語を足すとき](./src/agents_harness/docs/languages.md#別の言語を足すとき)
-- [言語ガードの確認方法](./src/agents_harness/docs/languages.md#言語ガードの確認方法)
 
 ## コードのチェック
 

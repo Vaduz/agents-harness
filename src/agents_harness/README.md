@@ -111,7 +111,7 @@ src/agents_harness/bin/bootstrap check-derived
 このリポジトリには、派生リポジトリに置く seed（README・設定・`tsconfig.json`・eslint の設定など）が、実行ファイルに
 同梱する元（`src/agents_harness/template/` の `.seed` の名前のファイル）としてしか無い。ルートに `package.json` も
 無いので、`lint` と `typecheck` と `check:format` はこの clone では走らない（→
-[言語ガードとツール / package.json の断片](docs/languages.md#packagejson-の断片)）。ハーネスの
+[docs/development.md / TypeScript のテストと doctor](../../docs/development.md#typescript-のテストと-doctor)）。ハーネスの
 変更が、seed を当てた派生リポジトリで通るかは、この clone だけでは見えない。
 
 この道具は、その「派生リポジトリの 1 回目」をそのまま作って回す。一時ディレクトリに空の git の clone を

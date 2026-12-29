@@ -1392,6 +1392,11 @@ package 化の全体の形・ロードマップ・配置・Rust の実行ファ�
 - 決定: 解決（`mise env` を回し、環境を `Command` に重ねる）を crate 直下の `mise_env` に移し、言うことは `Level`（警告か step か）と文で返す。`crates/agents-harness/src/watch/io/mise_env.rs` は、それをイベントの印と調子にする薄い層だけを持つ。`phases` は標準エラー出力の 1 行にする。文面の id は `watch.mise_env.` の接頭辞のまま。
 - 理由と却下した案: `process` の下に置く案（却下）: `mise_env` は `pin` を読み、`pin` は `process` を読むので、`process` から `pin` へ向かう辺が増え、循環が増える。読み手は `watch` と `phases` の 2 つの意味空間なので、crate 直下に独立して置く。`phases` はなお `watch::io::sessions::SessionsReader` を読む（セッションの読みは `watch` の下に残す決定、2026-11-27）。
 - 出どころ: 2026-12-05 のコード全体の検査。
+- 追記: mise がツールを解決する経路の実測（mise 2026.8.10・2026-09-21）。`.config/mise.toml` と conf.d の両方にツールを書くと、`mise config ls` に
+  両方のファイルが並び、`mise ls --current` は両方のツールを出す。プロジェクト側の設定が無い clone でも、conf.d だけでツールは解決する。
+  プロジェクトの設定をリポジトリのルートに置く形と併用しても同じで、サブディレクトリから起動しても解決する。同じツールを両方に書くと、
+  `.config/mise.toml` 側のバージョンが `mise ls --current` に出る。`mise trust --show` が untrusted のディレクトリでも、ここに挙げた経路では
+  ツールが解決した。
 
 # 検査の道具と開発用の道具の写しは、読む所を 1 つにして残りはそこを読む
 

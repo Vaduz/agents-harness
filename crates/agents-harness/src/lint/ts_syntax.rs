@@ -4,7 +4,7 @@
 //!
 //! This step is needed because the harness repository has no `package.json` at its root, so `typecheck` / `lint` / `check:format`
 //! never run in the harness repository (→
-//! src/agents_harness/docs/languages.md#packagejson-の断片). Even if a bundled `.ts` is syntactically broken, nobody in a derived
+//! docs/development.md#typescript-のテストと-doctor). Even if a bundled `.ts` is syntactically broken, nobody in a derived
 //! repository notices until they `bun install`. In fact a glob written inside `/** … */` closed the comment, the derived repository's
 //! pre-commit failed with a SyntaxError, and the import was reverted.
 //!
@@ -46,9 +46,7 @@ pub fn description() -> String {
 終了コード:
     0  読めないファイルが無い（bun が無いか起動できない場合も含む）
     1  読めないファイルがある、または指定したパスのファイルを読み取れない
-    2  知らないフラグ
-
-詳しくは {ref:src/agents_harness/docs/languages.md#packagejson-の断片} を参照。"
+    2  知らないフラグ"
     )
 }
 

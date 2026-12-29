@@ -138,8 +138,6 @@ The mechanism that keeps tools quiet in repositories without their language, and
 - [Installing the tools](./.agents/harness/docs/languages.md#installing-the-tools)
 - [Machines without the tools](./.agents/harness/docs/languages.md#machines-without-the-tools)
 - [Targeting directories that start with a dot](./.agents/harness/docs/languages.md#targeting-directories-that-start-with-a-dot)
-- [When adding another language](./.agents/harness/docs/languages.md#when-adding-another-language)
-- [How to confirm the language guard](./.agents/harness/docs/languages.md#how-to-confirm-the-language-guard)
 
 ## Code checks
 

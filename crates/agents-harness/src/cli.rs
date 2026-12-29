@@ -934,8 +934,6 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //     0  every file parses (also when bun is missing or cannot be started)
         //     1  a file does not parse, or a given path cannot be read
         //     2  unknown flag
-        //
-        // For details, see src/agents_harness/docs/languages.md#packagejson-の断片.
         "ts-syntax" => Some((lint::ts_syntax::description, lint::ts_syntax::main)),
         // harness docs -h
         // docs — checks that the paths, links and headings in the documents exist

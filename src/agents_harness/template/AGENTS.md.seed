@@ -137,8 +137,6 @@ README.md と、そこから案内する文書だけで、本ファイルを含�
 - [ツールのインストール](./.agents/harness/docs/languages.md#ツールのインストール)
 - [ツールが無いマシン](./.agents/harness/docs/languages.md#ツールが無いマシン)
 - [ドットで始まるディレクトリを対象にする](./.agents/harness/docs/languages.md#ドットで始まるディレクトリを対象にする)
-- [別の言語を足すとき](./.agents/harness/docs/languages.md#別の言語を足すとき)
-- [言語ガードの確認方法](./.agents/harness/docs/languages.md#言語ガードの確認方法)
 
 ## コードのチェック
 

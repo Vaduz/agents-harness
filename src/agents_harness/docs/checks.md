@@ -191,7 +191,7 @@ crates/agents-harness/src/devtools/check_derived.rs）は、空の git の clone
 同梱したテンプレートの seed を当てた clone を「派生リポジトリの 1 回目」として
 組み、check と点検と、`docs/harness/overview.md` の手順どおりの Node の 1 回目（断片からルートの `package.json` を組んで Node の seed を
 当て、install し、`typecheck` / `lint` / `check:format` を回し、その例で `.ts` を commit する）を踏む（→
-[言語ガードとツール / package.json の断片](./languages.md#packagejson-の断片)）。
+agents-harness の docs/development.md の「派生リポジトリの形での確認」）。
 bun とネットワークが要るため、commit 前の計画には入れず、TypeScript や断片や届けるファイルや seed を
 触ったときに手で回す道具として置いた（`--language` を付けない実行と、英訳の seed を当てた clone を組む `--language en` の実行）。何を回すかは道具の冒頭の説明。
 

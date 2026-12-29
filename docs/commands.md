@@ -644,8 +644,6 @@ ts-syntax — 追跡している TypeScript の構文をチェックする
     0  読めないファイルが無い（bun が無いか起動できない場合も含む）
     1  読めないファイルがある、または指定したパスのファイルを読み取れない
     2  知らないフラグ
-
-詳しくは src/agents_harness/docs/languages.md#packagejson-の断片 を参照。
 ```
 
 ### exports

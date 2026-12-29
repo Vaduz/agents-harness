@@ -647,8 +647,6 @@ Exit codes:
     0  every file parses (also when bun is missing or cannot be started)
     1  a file does not parse, or a given path cannot be read
     2  unknown flag
-
-For details, see src/agents_harness/locales/en/docs/languages.md#the-packagejson-fragment.
 ```
 
 ### exports
