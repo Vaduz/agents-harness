@@ -294,4 +294,6 @@ A document that explains paths and references can fail the checks because of its
 - Do not use names that look real in examples.
 - The angle-bracket form (`<name>.ts`, `<document>#<heading>`) is not checked, so it passes.
 - When pointing to a real thing, write it in full, relative to the repository root.
-- When a document points to a newly created file, run `git add` first. Targets of references are compared with tracked files, so an untracked file is treated as not existing.
+- When a document points to a newly created file, run `git add` first.
+  - Paths in backticks are compared with tracked files, so an untracked file is treated as not existing.
+  - A Markdown link to an untracked file passes, so a forgotten `git add` goes unnoticed.
