@@ -12,95 +12,44 @@
 `continue: false` を返して作業を止める。あるいは止めたい判定が助言の都合（整形器が無い・
 依存が入っていない）で黙って素通しする。
 
-フックの本体は agents-harness の crates/agents-harness/src/hooks/ にある。Stop の `message-wait` と `message-stop` の本体だけは
-crates/agents-harness/src/message/cli/hook.rs にある。各ファイルの役割は、ファイルの冒頭のコメントにある。
-
 # 操作を止めるフックは PreToolUse の guard だけ
 
-- エージェントの hook のうち、止める判定を持つのは PreToolUse の guard だけ（git の hook は別で、commit 前の検査と公開しない名前の確認で commit と push を停止する）。入口は agents-harness の crates/agents-harness/src/hooks/guard/mod.rs の
-  `evaluate` の 1 本で、判定は同じディレクトリ（crates/agents-harness/src/hooks/guard/）の下に意味空間ごとに置く
-  （common・git・memory・mise_pin・protected・dev_server・pipeline・tmux_server）。memory と mise_pin が共有する、1 つのパスを守る
-  判定の形は protected に置く。
-- どの規則がどの工程か（override が効くか・`ask` か `deny` か）は `evaluate` と `evaluate_command` の呼び出し位置が正本。散文には置かない。
+- エージェントの hook のうち、止める判定を持つのは PreToolUse の guard だけ（git の hook は別で、commit 前の検査と公開しない名前の確認で commit と push を停止する）。
 - Codex の PreToolUse は `ask` を扱わないので、Codex では、guard は `ask` の判定を `deny` にする。
 - 止めたコマンドが 2 つ以上の部分を持つときは、どの部分も実行されていないことを理由に足す（Claude の確認には、承認されなければ実行されないと足す）。
-  足すのは crates/agents-harness/src/hooks/guard/parts.rs の 1 か所で、規則ごとの文面には書かない。
-- それ以外の hook は `continue: false` を返さない。agents-harness の crates/agents-harness/src/hooks/util.rs の `emit` が
-  そもそも返せない形にしてある。PostToolUse / UserPromptSubmit / SessionStart / Stop は
-  助言だけを返す。
-- Stop の `message-wait`（Claude。`asyncRewake`。StopFailure にも配線する）と `message-stop`（Codex。`async`）も何も止めない。`message-wait` が
-  終了コード 2 で終わるのは、背景で待っていた hook が標準エラー出力の文を渡して Claude を動かすため（asyncRewake の文書にある動かし方）
-  で、操作や commit を止める判定ではない。`decision: block` も `continue: false` も返さない。2 で終わるのは、保留のメッセージを見つけたときと、API の失敗の後に読んでいないメッセージが残るときだけで、
-  引数や設定が誤りでも、置き場を作れなくても、lock が取れなくても 0 で終わる。
+- それ以外の hook は `continue: false` を返さない。PostToolUse / UserPromptSubmit / SessionStart / Stop は助言だけを返す。
+- Stop の `message-wait`（Claude。StopFailure にも配線する）と `message-stop`（Codex）も何も止めない。`message-wait` が終了コード 2 で終わるのは、背景で待っていた hook が Claude を動かすためで、操作や commit を止める判定ではない。
 - 止められない規則（コマンドの形をしていないもの）は
   [エージェント運用の原則](./agent-rules.md#エージェント運用の原則)に置き、SessionStart が
   開始時に事実を突きつける。
 
-却下した案。助言 hook でも重大なら止める形は採らない。「重大かどうか」を助言側が判断し始めると、
-どの hook が何を止めうるかが読めなくなる。止める権限が 1 か所に閉じていることそのものに意味がある。
-
-整形器や検査器を hook に直接書く形も採らない。言語と道具に依存してテンプレートにならない。
-設定の argv を起動する形にし、空なら何もしない。
-
 # guard の固有の値は設定に書く
 
-止める判定そのもの（全部ステージ・一時 index・pathspec 無しの commit・`cd` との複合・
-pkill の同居・メモリの保存先・force push・commit 前の検査を飛ばす `--no-verify`・remote の branch を消す push）は、どのリポジトリでも同じ事故の形をしている。
-一方で、何が「有料」で何が「不可逆」かはリポジトリごとに違う。
+何が「有料」で何が「不可逆」かはリポジトリごとに違うので、固有の値は判定のコードに持たず、設定に書く（→
+[設定は 1 ファイル](./configuration.md#設定は-1-ファイル)）。
 
-固有の値が判定のコードに散っていると、別のリポジトリへ持っていくときにどのファイルの何行目を
-書き換えるか読み解くことになり、書き換え漏れは「止まると思っていたものが止まらない」形で出る。
-これは最も気づきにくい壊れ方で、事故が起きるまで分からない。
-
-- 判定のコードはスクリプト名もパスもリポジトリ名も持たない。固有の値は agents-harness の
-  crates/agents-harness/src/hooks/guard/common.rs の `Guard::cfg` 経由でだけ読む。置き場は
-  [設定は 1 ファイル](./configuration.md#設定は-1-ファイル)。
-- ハーネス自身が決める定数（バージョンの固定の置き場 `pin::CONF_D` のように、派生リポジトリによって変わらない値）は、
-  判定が参照してよい。リテラルを判定の中にもう 1 つ書かず、定数の定義を 1 か所にして参照する。
-- キーの一覧と書かなかったときの値は、agents-harness の crates/agents-harness/src/config/defaults.rs が正本
-  （止める側は `guard`、止めない側は `advisory`）。文書には書き写さない。
 - 既定は全部空で、空＝その値を使う規則が当たらない。設定が無いときも既定へ倒すので、
   guard は動き続ける。
-- 判定の文面にも固有の値を書かない。deny の理由に添える行き先は `[guard.docs]` から引き、
+- 判定の文面にも固有の値（番号や名前）を書かない。deny の理由に添える行き先は `[guard.docs]` から引き、
   未設定なら文面から括弧ごと消える。
-
-却下した案。判定ごと各リポジトリで書き直す形は採らない。同じ事故の形を何度も再発見することになる。
-空の設定をエラーにする形も採らない。空のまま動いて汎用の規則だけが効く状態は、移植の途中として
-正常で、埋めていないことは [doctor が `missing`（実装されていない）として報告する](./checks.md#欄の値と項目の状態)。
-
-文面から固有の値を外すのは輸出のたびに探して直す手間を無くすためで、番号や名前を文面に
-書き戻すと同じ問題が戻る。輸出元の ADR 番号が接頭辞として残っていた実例があり、派生
-リポジトリではその番号が何も指さなかった。
-
-再発は機械で止める。doctor の T08 が、実行ファイルに同梱した hook の本体（agents-harness の
-crates/agents-harness/src/hooks/ の `.rs`）の文字列リテラルを読み、`ADR` と 4 桁の番号が入っていたら fail にする。
-注釈は除く（派生リポジトリでは固定したバージョンの置き場の実行ファイルが持つ表を読む）。注釈は
-そちらの[文書の検査](./documentation.md#外部の-adr-はリポジトリ名を付けて書く)が別に見る。hook の文面の
-英語の訳（実行ファイルに同梱した訳のうち、hook の本体の文面のキーのもの）も同じ表に入れて読む。訳の側に古い文面が
-残っても見つけるため。
-
-判定表は決定（deny / ask / allow）だけで照合し、文面では照合しない。文面で照合すると、
-文言を直すたびに判定表が落ちて、文面を凍結しておく意味が無くなる。
 
 # guard が止めないコマンドの形
 
 guard が見るのは、Bash のコマンド行の語と、ファイルを書くツールの書き込み先のパスだけ。過去に実際の事故につながった
 操作の形を照合して止めるもので、悪意のある回避や、別の書き方への書き換えを防ぐ境界ではない。書き方を変えれば通る。
-通る形は、判定表が「止めない」と決めた行（agents-harness の crates/agents-harness/tests/guard_table/mod.rs の
-`GENERIC`）で持つ。guard が中を見るようになれば、その行が落ちて気付ける。
 
 止めない形は次の 4 つ。
 
 - 別のコマンドに包んだ形。`bash -c '<文字列>'`・`sh -c`・`eval` の引数の中は読まない。`bash -c 'git add -A'` は通る。
   標準入力に渡した本文（`bash <<'EOF'`）は、別の行として見て止める。
   包みのコマンド（`timeout 60`・`nice`・`xargs` など）の後ろに書いたコマンドは、裸で書いたときと同じに読んで止める。
-  走らせるコマンドの読みは `crates/agents-harness/src/hooks/guard/common.rs` の `peel` の 1 か所で、`mise exec --`・前置き（`env -i` を含む）・パスで書いた `git` も、裸と同じに読む。
+  `mise exec --`・前置き（`env -i` を含む）・パスで書いた `git` も、裸と同じに読む。
   読む包みの範囲と理由は、agents-harness の docs/decisions/guard.md の「guard は、包みのコマンドの後ろに書いたコマンドも、裸のコマンドと同じに読む」にある。
 - 書いたスクリプトの実行。`sh tmp/x.sh` は、スクリプトの中にある `git add -A` を見ない。
 - tmux の `kill-server` / `kill-session` の届く先を、環境から決める形。guard は環境変数を読まないので、ユーザのサーバが `-L <名前>` で立てられているときの
   同じ名前の `-L <名前>`、変数に入れた socket の path（`-S "$ISO_SOCK"`）、`bash -c` の中の文字は止めない。止めるのは、`-S` も `-L` も無い形
   （`TMUX_TMPDIR=<dir>` を前に付けた形と `iso` のような包みを通した形を含む）と、`-L default`・空の値・`/tmp/tmux-<uid>/` の直下の path・変数 `$TMUX` を書いた
-  値。判定は agents-harness の crates/agents-harness/src/hooks/guard/tmux_server.rs の冒頭の説明が正本。
+  値。
 - guard が見ない道具。配線が guard に渡すのは、Claude では Bash・Write・Edit・MultiEdit・NotebookEdit、Codex では
   Bash・apply_patch・Edit・Write だけ。それ以外の道具と、ホストを通らない操作（人が打つコマンド・別のプロセス）には当たらない。
 
@@ -121,12 +70,10 @@ guard が見るのは、Bash のコマンド行の語と、ファイルを書く
 
 # AGENT_GUARD_OK=1 で外せる規則
 
-コマンドの先頭に置く `AGENT_GUARD_OK=1`（agents-harness の crates/agents-harness/src/hooks/guard/mod.rs の
-`OVERRIDE_TOKEN`）。
+コマンドの先頭に置く `AGENT_GUARD_OK=1`。
 人に確認して許可が出たときだけ使う。コマンド行に痕跡が残るので、黙って回避したことにはならない。
 
-外れるのは、正当な実行もある deny だけ。同じファイルの `evaluate_command` が `override_ok` を見て飛ばす 6 つが
-これに当たる。
+外れるのは、正当な実行もある deny だけで、次のものがこれに当たる。
 
 - pathspec 無しの `git commit` と、`--no-verify` を付けた `git commit`（`--allow-empty` やメッセージだけの直しは正当な実行。人が許した `--no-verify` も正当な実行）
 - dev サーバの持ち主を奪う操作と、dev サーバの直起動
@@ -139,8 +86,7 @@ guard が見るのは、Bash のコマンド行の語と、ファイルを書く
 許可があっても事故は事故なので、判定の側では外させない（メモリはユーザの決定なので、
 なおさら機械では外させない →
 [エージェント運用の原則 / 知識はエージェントのメモリでなくリポジトリに書く](./agent-rules.md#知識はエージェントのメモリでなくリポジトリに書く)。バージョンの固定は、
-書き換えると確認なしに通る `harness` の呼び出しが別の道具を起動しうる →
-agents-harness の crates/agents-harness/src/hooks/guard/mise_pin.rs の冒頭の説明）。
+書き換えると確認なしに通る `harness` の呼び出しが別の道具を起動しうる）。
 
 不可逆な公開は `ask` なので override の対象外で、プロンプトそのものが確認になる。
 `git push --force` は同じ判定に入るので、`AGENT_GUARD_OK=1` を付けても `ask` のまま。
@@ -158,8 +104,6 @@ bootstrap の判定は起動できるかどうかと 2 つの形だけで、上�
   止まる）と、先頭に `AGENT_GUARD_OK=1` を付けた Bash のコマンドの 2 つだけ。ファイルの書き込みは止まる。
 - この deny では、`AGENT_GUARD_OK=1` がコマンド全体を通す。guard を起動できないので、上で「外れない」とした
   規則（`git add -A` など）も当たらない。導入できないマシンで人が許可したときだけ使い、まず導入を試す。
-- 判定の形は bootstrap の冒頭の説明が正本で、止める例と通す例は bootstrap の判定表（agents-harness の
-  crates/agents-harness/tests/bootstrap.rs）が対で持つ。
 - 固定のファイルに衝突の印（rebase や merge が固定の行で止まった形）が在っても、mise が設定を読めないだけでは、この deny にしない。
   bootstrap は、今までの経路が失敗した後に、固定の行から読んだバージョンを設定を読まずに引くので、そのバージョンが入っていれば guard は起動し、規則どおりに動く（入っていなければ、
   guard はインストールせず、この deny になる）。
@@ -168,30 +112,15 @@ bootstrap の判定は起動できるかどうかと 2 つの形だけで、上�
 
 # 固有のテーブルテスト
 
-判定表は agents-harness の crate の統合テスト（crates/agents-harness/tests/）で、ハーネスのリポジトリで回す。
-
-```bash
-mise exec -- cargo test --test hook_guard
-mise exec -- cargo test --test hook_session_title
-mise exec -- cargo test --test hook_advisory
-mise exec -- cargo test --test bootstrap
-```
-
-止めない側の判定表も同じ場所に置いてある（hook_advisory）。session-stop の行が見るのは、
-検査に渡す対象（gitignore 済みの作業領域を渡さないこと）と、本物の失敗でちゃんと鳴ること。
-黙らせる変更を入れるときは、鳴るほうの確認と対で書く。
-
-作業ツリーの事実で分かれる規則（DB の持ち主 clone かどうか）は、走らせている作業ツリーでは
-固定できない。回す clone によって期待値が変わるため。guard の判定表の `OWNER`（agents-harness の
-crates/agents-harness/tests/guard_table/mod.rs）が行ごとに仮リポジトリを作り、持ち主の印を置く / 置かないを
-指定する。移植先の固有のパスを固定したいときは、その clone の固有の判定表の `[[owner]]` に行を足す（次の段落）。
-
 派生リポジトリ固有の行は、その clone の固有の判定表に書き、`harness guard-cases` で回す（commit 前に回すなら
 `[git.pre_commit] steps` に並べる）。固有の判定表は `.config/agent-harness-cases.toml`（データの形。`${guard.<キー>}` で設定の
 値を引く）。Python の module の形（`.py`）だけが在る clone では、壊れた
 ファイルと同じく 1 で止める。回すのはそのファイルの 3 つの表だけで、
-上の判定表の共通の行は派生リポジトリでは回さない。共通の行の正しさはハーネスのリポジトリの検査が持ち、
+ハーネスの共通の行は派生リポジトリでは回さない。共通の行の正しさはハーネスのリポジトリの検査が持ち、
 汎用の規則が bootstrap を通して効いているかは doctor の C05 が見る。
+
+作業ツリーの事実で分かれる規則（DB の持ち主 clone かどうか）で、固有のパスを固定したいときは、固有の判定表の
+`[[owner]]` に行を足す。
 
 止める側の判定表は deny だけでなく「正当な形が素通しすること」も見る。誤検知で作業が止まるほうが、
 素通しより高くつく。判定表の考え方は

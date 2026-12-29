@@ -230,6 +230,33 @@ mise が無いマシンでは、`rust` の lane は実行していないこと�
     理由は `copy_exec` のコメントにある（→
     [docs/decisions/devtools.md / 判定表が置く実行ファイルは子プロセスに書かせる](./decisions/devtools.md#判定表が置く実行ファイルは子プロセスに書かせる)）。
 
+guard とフックのテーブルテストは、次のコマンドで実行する。
+
+```bash
+mise exec -- cargo test --test hook_guard
+mise exec -- cargo test --test hook_session_title
+mise exec -- cargo test --test hook_advisory
+mise exec -- cargo test --test bootstrap
+```
+
+- 拒否しない側のフックのテーブルテストも同じ場所にある（`hook_advisory`）。session-stop の行は、チェックに渡す対象（gitignore 済みの作業領域を
+  渡さないこと）と、本物の失敗で通知することを確認する。通知を減らす変更をするときは、通知する側の確認と対で書く。
+- 作業ツリーの事実で分かれる規則（DB の持ち主の clone かどうか）は、テストを実行する作業ツリーでは固定できない（実行する clone によって期待値が
+  変わる）。`crates/agents-harness/tests/guard_table/mod.rs` の `OWNER` は、行ごとに仮のリポジトリを作り、持ち主の印を置くか置かないかを指定する。
+- bootstrap が返す deny の判定の形は、bootstrap の冒頭の説明が定義する。拒否する例と通す例は `crates/agents-harness/tests/bootstrap.rs` が対で持つ。
+
+## guard の文面
+
+- guard の deny と ask の文面には、固有の値（番号や名前）を書かない（→
+  [src/agents_harness/docs/hooks.md / guard の固有の値は設定に書く](../src/agents_harness/docs/hooks.md#guard-の固有の値は設定に書く)）。
+- doctor の T08 は、実行ファイルに同梱したフックの本体（`crates/agents-harness/src/hooks/` の `.rs`）の文字列リテラルを読み、`ADR` と 4 桁の番号が
+  入っていたら fail にする。コメントは除く（派生リポジトリでは、固定したバージョンの実行ファイルが持つ表を読む）。コメントは
+  [文書の検査](../src/agents_harness/docs/documentation.md#外部の-adr-はリポジトリ名を付けて書く)が別に確認する。
+- フックの文面の英語の訳（実行ファイルに同梱した訳のうち、フックの本体の文面のキーのもの）も、同じ表に入れて読む。訳の側に古い文面が残っても
+  見つけるためである。
+- テーブルテストは判定（deny / ask / allow）だけを照合し、文面は照合しない。文面を照合すると、文言を直すたびにテストが失敗し、文面を固定しておく
+  意味が無くなる。
+
 ## TypeScript のテストと doctor
 
 - TypeScript のチェッカーのテスト（`tests/` の下の `*.test.ts`）は、`lint` の lane の `ts-unit` のステップが実行する。依存を入れていない clone と

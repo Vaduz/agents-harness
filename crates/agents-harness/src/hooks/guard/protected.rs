@@ -1,7 +1,7 @@
 //! The form shared by the decisions that protect one path: the agent's memory location
 //! (`crates/agents-harness/src/hooks/guard/memory.rs`) and the version pin
 //! (`crates/agents-harness/src/hooks/guard/mise_pin.rs`)
-//! (→ src/agents_harness/docs/hooks.md#操作を止めるフックは-pretooluse-の-guard-だけ).
+//! (→ docs/architecture.md#guard-の判定のコード).
 //!
 //! Both decisions look at the same three routes: the segments of a Bash command, the write target of a Write / Edit
 //! tool, and the headers of Codex's apply_patch. If each kept its own copy of the three, fixing a gap in one would

@@ -46,7 +46,7 @@ document is not updated automatically. Check the state of this repository as fol
   `.config/agent-harness-cases.toml`, and confirm them with `harness guard-cases`. This command runs only the examples of
   that file.
 - `harness doctor` checks the wiring of the guard, and that the guard actually returns `deny`.
-- The order of the decisions and the thinking behind them are in
+- The thinking behind the guard is in
   [hooks.md / Only the PreToolUse guard blocks](../../.agents/harness/docs/hooks.md#only-the-pretooluse-guard-blocks) and
   [hooks.md / Repository values of the guard are in the settings](../../.agents/harness/docs/hooks.md#repository-values-of-the-guard-are-in-the-settings).
 

@@ -42,7 +42,7 @@ The on / off switches of the rules are in `[git]` (→
 Working files (notes, drafts, throwaway scripts, intermediate data) go to `tmp/claude-<the first 8 characters of the session id>-<the task>/` of the
 repository, not to the place outside the repository that the host names. The outside place is not visible to the user and is not listed by `harness tmp-owners`.
 To the user it is no different from the memory storage of an agent, and a note put there to be read again after the conversation is summarized (one that holds a decision, for example) is
-checked by nobody (Claude Code 2.1.323 tells the session to put temporary files in `/tmp/claude-<uid>/<project>/<session-id>/scratchpad`; 2026-11-13).
+checked by nobody (Claude Code 2.1.323 tells the session to put temporary files in a scratchpad outside the repository; 2026-11-13).
 
 Content that has to be kept (decisions, reasons, procedures) goes to docs or an Issue, not to a working file (→ [Write knowledge in the repository, not in agent memory](#write-knowledge-in-the-repository-not-in-agent-memory)).
 

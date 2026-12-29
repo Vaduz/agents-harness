@@ -39,7 +39,7 @@ PreToolUse guard が、コマンドの実行とファイルの書き込みの前
 - このリポジトリ固有の規則を足したら、止める例と止めない例を `.config/agent-harness-cases.toml` に書き、
   `harness guard-cases` で確認します。このコマンドが回すのは、そのファイルの例だけです。
 - `harness doctor` は、guard の配線と、guard が実際に `deny` を返すことを確認します。
-- 判定の順序と考え方は、[hooks.md / 操作を止めるフックは PreToolUse の guard だけ](../../.agents/harness/docs/hooks.md#操作を止めるフックは-pretooluse-の-guard-だけ)と
+- guard の考え方は、[hooks.md / 操作を止めるフックは PreToolUse の guard だけ](../../.agents/harness/docs/hooks.md#操作を止めるフックは-pretooluse-の-guard-だけ)と
   [hooks.md / guard の固有の値は設定に書く](../../.agents/harness/docs/hooks.md#guard-の固有の値は設定に書く)にあります。
 
 例外として実行を認める方法は 1 つだけです。人に確認して許可が出たときに、`AGENT_GUARD_OK=1 <コマンド>` と書いて実行します。

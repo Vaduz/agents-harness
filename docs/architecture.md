@@ -242,6 +242,28 @@ src/agents_harness/bin/bootstrap translations
   package のディレクトリからは判定しない（→
   [docs/decisions/devtools.md / 開発用の下位コマンドは、ハーネスのリポジトリでだけ回す](./decisions/devtools.md#開発用の下位コマンドはハーネスのリポジトリでだけ回す)）。
 
+## guard の判定のコード
+
+- フックの本体は `crates/agents-harness/src/hooks/` にある。Stop の `message-wait` と `message-stop` の本体だけは
+  `crates/agents-harness/src/message/cli/hook.rs` にある。各ファイルの役割は、ファイルの冒頭のコメントにある。
+- guard の入口は `crates/agents-harness/src/hooks/guard/mod.rs` の `evaluate` の 1 本で、判定は同じディレクトリの下の、意味空間ごとの
+  モジュールに置く。複数の判定が共有する形もモジュールに分ける（例: メモリの保存先とバージョンの固定が共有する、1 つのパスを守る判定は
+  `protected`）。
+- どの規則がどの工程か（`AGENT_GUARD_OK=1` で外れるか、`ask` か `deny` か）は、`evaluate` と `evaluate_command` の呼び出し位置で定義する。
+  文章に書き写さない。`AGENT_GUARD_OK=1` の定数は `crates/agents-harness/src/hooks/guard/mod.rs` の `OVERRIDE_TOKEN`。
+- 拒否したコマンドが 2 つ以上の部分を持つときの「どの部分も実行されていない」は、`crates/agents-harness/src/hooks/guard/parts.rs` の 1 か所で足す。規則ごとの文面には
+  書かない。
+- 走らせるコマンドの読みは、`crates/agents-harness/src/hooks/guard/common.rs` の `peel` の 1 か所にする。tmux のサーバとセッションを終了させる形の判定は、
+  `crates/agents-harness/src/hooks/guard/tmux_server.rs` の冒頭の説明が定義する。
+- 判定のコードは、スクリプト名、パス、リポジトリ名を持たない。固有の値は `crates/agents-harness/src/hooks/guard/common.rs` の `Guard::cfg` 経由でだけ読む。
+- ハーネス自身が決める定数（バージョンの固定のディレクトリ `pin::CONF_D` のように、派生リポジトリによって変わらない値）は、判定が参照してよい。
+  リテラルを判定の中にもう 1 つ書かず、定数の定義を 1 か所にする。
+- 設定のキーの一覧と、書かなかったときの値は、`crates/agents-harness/src/config/defaults.rs` が定義する（拒否する側は `guard`、拒否しない側は
+  `advisory`）。文書には書き写さない。
+- guard 以外のフックは `continue: false` を返さない。`crates/agents-harness/src/hooks/util.rs` の `emit` は、返せない形にしてある。
+- guard が拒否しないコマンドの形は、テーブルテストが「拒否しない」と決めた行（`crates/agents-harness/tests/guard_table/mod.rs` の `GENERIC`）で
+  持つ。guard がその形の中を読むようになると、行が失敗するので気付ける。
+
 ## 標準出力が先に閉じたとき
 
 `head` に渡したときのように標準出力が先に閉じたら、何も出さずに終了する。そのために、起動時に SIGPIPE を既定の扱いに戻している。戻さないと、

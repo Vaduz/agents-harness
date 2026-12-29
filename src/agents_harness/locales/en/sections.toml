@@ -17,29 +17,29 @@
 file = "src/agents_harness/docs/hooks.md"
 ja = "止めるフックと止めないフック"
 en = "blocking-and-advisory-hooks"
-ja_hash = "8cc9b6b4168b"
-en_hash = "d58bd492e047"
+ja_hash = "22f733a3053a"
+en_hash = "3dfeb6344681"
 
 [[section]]
 file = "src/agents_harness/docs/hooks.md"
 ja = "操作を止めるフックは-pretooluse-の-guard-だけ"
 en = "only-the-pretooluse-guard-blocks"
-ja_hash = "583b3b6e4491"
-en_hash = "1ed339a834c9"
+ja_hash = "84554f714513"
+en_hash = "9768118283fc"
 
 [[section]]
 file = "src/agents_harness/docs/hooks.md"
 ja = "guard-の固有の値は設定に書く"
 en = "repository-values-of-the-guard-are-in-the-settings"
-ja_hash = "ad1fec8dfb62"
-en_hash = "af4ec75e70f2"
+ja_hash = "6d59beb255b2"
+en_hash = "cbba1f996f29"
 
 [[section]]
 file = "src/agents_harness/docs/hooks.md"
 ja = "guard-が止めないコマンドの形"
 en = "commands-the-guard-does-not-stop"
-ja_hash = "094e9112ba50"
-en_hash = "2f56d9e6e90c"
+ja_hash = "9f36ee60f6d8"
+en_hash = "34bd4bbf55b5"
 
 [[section]]
 file = "src/agents_harness/docs/hooks.md"
@@ -52,22 +52,22 @@ en_hash = "9321fa746833"
 file = "src/agents_harness/docs/hooks.md"
 ja = "agent_guard_ok1-で外せる規則"
 en = "rules-that-agent_guard_ok1-lifts"
-ja_hash = "fc0099e2cdc2"
-en_hash = "106cdcf9ed5a"
+ja_hash = "b55fe7787282"
+en_hash = "c9095c617792"
 
 [[section]]
 file = "src/agents_harness/docs/hooks.md"
 ja = "guard-を起動できないとき"
 en = "when-the-guard-cannot-start"
-ja_hash = "11290af5e987"
-en_hash = "8e2fc43c2f57"
+ja_hash = "dfc04cf43c6f"
+en_hash = "fc876d90eba6"
 
 [[section]]
 file = "src/agents_harness/docs/hooks.md"
 ja = "固有のテーブルテスト"
 en = "your-own-guard-table-tests"
-ja_hash = "e6676ab7d6d7"
-en_hash = "64052b2f3e3c"
+ja_hash = "8e1f514a5624"
+en_hash = "cfda5c751164"
 
 [[section]]
 file = "src/agents_harness/docs/documentation.md"
@@ -731,8 +731,8 @@ en_hash = "f184d4926867"
 file = "src/agents_harness/docs/agent-rules.md"
 ja = "作業用のファイルはリポジトリの-tmp-に置く"
 en = "put-working-files-in-tmp-of-the-repository"
-ja_hash = "4de26e9778f4"
-en_hash = "5a0f7536534e"
+ja_hash = "eb3e3c232c42"
+en_hash = "6eeef30b91e5"
 
 [[section]]
 file = "src/agents_harness/docs/agent-rules.md"
@@ -1438,8 +1438,8 @@ en_hash = "45f36c16a21c"
 file = "src/agents_harness/template/docs/harness/overview.md.seed"
 ja = "機械が止めるもの"
 en = "what-the-machine-blocks"
-ja_hash = "4bd000cecbb6"
-en_hash = "b4e70d46d780"
+ja_hash = "62c8d93017c1"
+en_hash = "bdfbea19b16d"
 
 [[section]]
 file = "src/agents_harness/template/docs/harness/overview.md.seed"
