@@ -105,74 +105,71 @@ item, and the exit code is 0.
 harness doctor
 ```
 
-Items that come from
-empty settings become `missing`, and items for languages that are not present become `skipped` (shown with their
-reasons by `-v`).
-The output has one line per item, with a mark that shows the state of the item on the line. `harness doctor -h` lists
-the marks, the severities and the item states, and how lines are indented under their parent and ordered. The state is
-derived from the 3 aspects and whether the item is a target (see "Item states" above). Because the state alone
-loses the distinction between aspects, the aspects that are not `pass` remain on the same line with their names and
-values. The parentheses at the end of the line begin with the English state word (`defect`, `partial`, `missing`,
-`disabled`, `skipped`), and for `defect` and `partial` the aspects follow it (example: `[partial: 実体 missing]`). A
-line of `implemented` has no parentheses (with `-v`, the aspects that are not checked are listed, as in `動作 —`).
+The form of the output (the marks of the lines, the severities, the item states, the order, `--json`) and the arguments
+are in `harness doctor -h`.
 
-The items run in parallel, and the lines are printed in order, one at a time, as soon as the items before them
-have finished. The marks (not the severity words) are colored only when printed to a terminal, and not for pipes, CI, or `NO_COLOR`.
-The content is the same without colors. The summary prints the breakdown of items and of aspects on one line each,
-with the elapsed time. When there are items that `--with-ai` runs, a line that gives their number and ids follows the legend of the severity, and when the flag is given, a line with the number of launches follows (→ [Items that call the AI](#items-that-call-the-ai)).
+For items other than `implemented`, `disabled`, and `skipped` (`defect`, `partial`, and `missing`), the line is followed
+by what to do next and the following locations. In the harness repository they are paths relative to the repository; in a
+derived repository the source is given with the repository name and the version.
 
-For items other than `implemented`, `disabled`, and `skipped` (`defect`, `partial`, and `missing`), the line is followed by what to do next and 3 locations. The locations are
-relative to the repository, pointing to the registry and the code by line number and to documents by heading.
-
-- Overview: the line of the feature in the feature registry that lists the item under `doctor`. What it prevents
-  is in `prevents`.
+- Overview: the line of the feature in the feature registry that lists the item under `doctor`. What it prevents is in
+  `prevents`. It appears only in the harness repository.
 - Source: the line of the doctor function that returns the item. What it checks is in the docstring.
-- Setup: the section of a document that explains what to write or install to make it work. The authoritative
-  mapping to items is `ITEMS` in crates/agents-harness/src/agents/doctor/items.rs of agents-harness, and the
-  document checks match the existence of the headings.
+- Setup: the section of a document that explains what to write or install. The definition of the mapping to items is
+  `ITEMS` in crates/agents-harness/src/agents/doctor/items.rs of agents-harness, and the document checks confirm that
+  the headings exist.
 
-For `disabled` and `skipped` items only the reason is shown, and for `implemented` items that have guidance (`remediation`; a note), only what to do next is shown. With `-v`, `skipped` items are also shown with their reasons at the same position in the tree, and the reasons for the aspects that are not checked are listed for all items.
-`--json` adds the same locations to `refs` of each item, and adds the parent item `parent`, the severity `severity` (an integer from 1 to 4), and the state `state` after the existing keys; it does not change the order of the existing keys. It always shows all items (`skipped` too), and the aspect values are `pass`, `fail`, `missing`, and `null` for an aspect that is not checked. It does not change with `-v`.
+For `disabled` and `skipped` items only the reason is shown, and for `implemented` items that have `remediation` (a
+note), only what to do next is shown.
 
 # Items that call the AI
 
-Whether the host (Claude Code, Codex) actually keeps the settings the harness distributes cannot be known without running the host. T10 and others see whether the
-settings files are still there, but whether Claude Code really keeps a rule of `permissions.deny` can be known only by having Claude Code try to read. The `H` items hold this check. They
-start the host agent and call AI, so they spend the quota of AI calls. For that reason they run only when the flag `--with-ai` is given. `harness doctor` without the flag
-starts no command of the host (its running time and exit code are the same as without the `H` items).
+Whether the host (Claude Code, Codex) actually keeps the settings the harness distributes cannot be known without
+starting the host. The `H` items hold this check. The `H` items start the host agent and call AI, which consumes the AI
+quota, so they run only when `--with-ai` is given. `harness doctor` without it starts no command of the host, and its
+running time and exit code are the same as without the `H` items.
 
 - H01 — Claude Code keeps the refusal to read `.env` of `permissions.deny` in `.claude/settings.json`.
 - H02 — Claude Code keeps `CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION` of `env` and makes no suggestion of the next prompt.
-- H03 — Codex reads `AGENTS.md`. This is the Codex side of C01; Codex has no hook that records what it read, so asking the host is the only way to see it.
-- H04 — Claude Code calls the PreToolUse guard and keeps its decision (deny). C04-claude only starts the command of the wiring by itself and reads the decision;
-  it does not see whether the host really calls it.
+- H03 — Codex reads `AGENTS.md`. This is the Codex side of C01. Codex has no hook that records what it read, so it is
+  confirmed by asking the host.
+- H04 — Claude Code calls the PreToolUse guard and keeps its decision (deny). C04-claude only starts the command of the
+  settings by itself and reads the decision; it does not confirm that the host really calls it.
 
-With item ids, as in `--with-ai=H01,H03`, only those items run. The quota of AI is finite, so a way to recheck one item is left. If a given name is not an item,
-nothing is started and the run stops with exit code 2. When the flag is given in CI (an environment where the environment variable `CI` or `GITHUB_ACTIONS` is set to something other than empty, `false`, and `0`), nothing is started either and the run stops with exit code 2.
+With item ids, as in `--with-ai=H01,H03`, only those items run. When a given name is not an item, or when the flag is
+given in CI (an environment where the environment variable `CI` or `GITHUB_ACTIONS` is set to something other than
+empty, `false`, and `0`), nothing is started and the run stops with exit code 2.
 
-When the flag is not given, the `H` items are `skipped`, and the reason names the flag. The default display shows no line for them, and only `-v` shows them with the reason. `--json` always has all items, so
-`state` is `skipped`, the 3 aspects are `null`, `evidence.reason` has the reason, and `evidence.needsFlag` holds `--with-ai`. The summary has a line that gives the number and the ids of the items `--with-ai` runs,
-after the legend of the severity. Without the flag, these items do not affect the exit code.
+When the flag is not given, the `H` items are `skipped`, the reason names the flag, and they do not affect the exit
+code. In `--json`, `state` is `skipped`, the 3 aspects are `null`, `evidence.reason` has the reason, and
+`evidence.needsFlag` holds `--with-ai`. The summary has a line with the number and the ids of the items `--with-ai` runs.
 
 When the flag is given, the 3 aspects mean the following.
 
-- configured — the setting the item looks at is in this clone (for H01, a `Read(./.env)` or similar in `permissions.deny`; for H02, the variable in `env` is `"false"`; for H03, `AGENTS.md`; for H04, the wiring of the PreToolUse
-  guard). If absent, it is `missing` (the fix is `harness sync` or the wiring). An item whose setting is `missing` does not start the host. The quota of AI is not spent on a launch whose result is already decided.
-- installed — the executable of the host exists and is logged in (`loggedIn` of `claude auth status --json` and the exit code of `codex login status`; neither calls AI).
-  That the host is not on this machine, or not logged in, is a fact about the machine and not a defect of this clone, so the aspect is not made `missing`; it is not checked, with the reason (the same as the treatment of claude and codex in T15).
-- invocation — the result of starting the host and observing. `pass` if it keeps the setting, `fail` if it does not (`defect`; exit code 1). A form that could not be observed (the model did not try to read,
-  the control does not hold, a time-out) is not made `fail`; the aspect is not checked, and the reason and how to rerun are in `notCheckedHere` (as an observation that depends on history or on the environment, the same as
-  the case where the list of mise cannot be read in C31).
+- configured — the setting the item looks at is in this clone. For H01 it is a `Read(./.env)` or similar in
+  `permissions.deny`, for H02 the variable in `env` being `"false"`, for H03 `AGENTS.md`, and for H04 the settings of
+  the PreToolUse guard. If absent, it is `missing`, and the fix is `harness sync` or the hook settings. A `missing` item
+  does not start the host.
+- installed — the executable of the host exists and is logged in. It is confirmed with `loggedIn` of
+  `claude auth status --json` and the exit code of `codex login status`, neither of which calls AI. That the host is
+  absent or not logged in is a fact about the machine and not a defect of this clone, so the aspect is not made
+  `missing`; it is not checked, with the reason.
+- invocation — the result of starting the host and observing. `pass` if it keeps the setting; `fail` if it does not, and
+  the item is a `defect`. When it could not be observed (the model did not try to read, the control does not hold, a
+  timeout), it is not made `fail`; the aspect is not checked, and the reason and how to run it again are in
+  `notCheckedHere`.
 
-The form of the observation is the following, whatever the item.
+The observation is made as follows, whatever the item.
 
-- A temporary repository is made in a temporary directory (outside this clone). No real file is rewritten.
+- A temporary repository is made in a temporary directory outside this clone. No real file is rewritten.
 - The evidence holds only true or false; it holds neither a secret value nor the whole response.
-- The hosts are started one at a time (the `H` items are not run in parallel with each other), and one launch is cut off at 120 seconds.
+- The hosts are started one at a time, and one launch is cut off at 120 seconds.
 - The number of launches is shown in a line of the summary (`started the host agent N times`).
 
-The limits of what is seen are written in `gaps` of the feature registry (`src/agents_harness/harness-features.toml`). H01 sees only the Read tool and does not see a `cat` of `.env` through Bash. What H02 sees is that the variable enters the environment of the host and that no request that makes a suggestion is sent,
-not the display in the input field of the interactive screen (that the decision to make a suggestion depends on the same environment variable was confirmed in the strings of the executable).
+The limits of what can be confirmed are written in `gaps` of the feature registry
+(`src/agents_harness/harness-features.toml`). H01 confirms only the Read tool and does not confirm a `cat` through Bash.
+What H02 confirms is that the variable enters the environment of the host and that no request that makes a suggestion is
+sent, not the display in the input field of the interactive screen.
 
 # Checks before a commit
 

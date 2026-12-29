@@ -339,15 +339,15 @@ en_hash = "7ed8b631c81d"
 file = "src/agents_harness/docs/checks.md"
 ja = "doctor-の実行と出力"
 en = "running-doctor"
-ja_hash = "d9ede1a1b8fd"
-en_hash = "d44a04f05ec9"
+ja_hash = "e7b174153e6b"
+en_hash = "aa4a506b2f49"
 
 [[section]]
 file = "src/agents_harness/docs/checks.md"
 ja = "ai-を呼ぶ項目"
 en = "items-that-call-the-ai"
-ja_hash = "e54d3566f571"
-en_hash = "7d1d726c1595"
+ja_hash = "be345a88467e"
+en_hash = "a6ba71432bce"
 
 [[section]]
 file = "src/agents_harness/docs/checks.md"
