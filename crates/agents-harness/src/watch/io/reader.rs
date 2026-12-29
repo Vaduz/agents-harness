@@ -19,8 +19,9 @@ const STOP_STEP: Duration = Duration::from_millis(50);
 /// both without the loop being rebuilt.
 ///
 /// **`read` only observes.** It may start a tool, but only to read (`--version`, `ssh-add -l`, `ss -x`, `codex app-server`, a git fetch). It never sends a message, updates,
-/// merges, installs, restarts, or writes to HOME, because `--once` runs it too and must not cause any of those. The one reader that writes into the working tree is the reader of the clone group, under `[watch] log_dir`: it removes
-/// the pid file of a detached server whose process is gone, in `--once` too. A cache is written only in the loop, to a file of the reader's own, and `--once` writes none. Actions belong to the verbs and the passes the screen loop starts.
+/// merges, installs, restarts, or writes to HOME, because `--once` runs it too and must not cause any of those. The reader of the clone group is the one that writes into the working tree, under `[watch] log_dir`: it removes the pid file of
+/// a detached server whose process is gone, in `--once` too; in the loop it also writes the built marks and the state of the access log rows, and `--once` writes neither.
+/// A cache is written only in the loop, to a file of the reader's own, and `--once` writes none. Actions belong to the verbs and the passes the screen loop starts.
 /// A git fetch counts as observing: it writes only the remote-tracking refs under `.git` and does not touch the working tree (`--once --dry-run` fetches
 /// and shows the difference too). A merge, an install, a restart, a send, and an update are not observing.
 pub struct ReaderSpec {

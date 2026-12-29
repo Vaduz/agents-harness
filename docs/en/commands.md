@@ -1781,11 +1781,12 @@ Keys on the screen:
 - In a clone where pull is on, runs a fetch, which updates only the remote-tracking refs.
 
 Pull and servers:
-- Pulling origin is off by default, and `[watch] pull = true` switches it on. The conditions of a pull are in "Clone groups" of the detailed document.
+- Pulling origin is off by default, and `[watch] pull = true` switches it on. Nothing is pulled in a clone an agent session of this machine works in. The conditions of a pull are in "Clone groups" of the detailed document.
 - Dev servers are given by `[[watch.servers]]` or --start. They are handled whatever the pull setting is.
 
 Sending that opens a quota window:
-- Off by default. The quota_session keys of `[watch]`, or --quota-session and --quota-session-at, switch it on.
+- Off by default. A send spends one message of the plan.
+- The quota_session keys of `[watch]`, or --quota-session and --quota-session-at, switch it on.
 - If even one quota_session key is written, the two flags are ignored.
 
 Options:

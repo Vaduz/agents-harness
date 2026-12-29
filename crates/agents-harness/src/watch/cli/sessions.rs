@@ -57,7 +57,7 @@ fn to_text(rows: &[AgentSessionRow]) -> String {
     let or_dash = |value: Option<&str>| value.filter(|value| !value.is_empty()).unwrap_or("-").to_string();
     let mut lines = vec![msg!(
         "sessions.columns",
-        "PID\t種類\t役割\t状態\tペイン\tモデル\t文脈\tバージョン\tclone\t会話の id\tディレクトリ\tresume"
+        "PID\t種類\t役割\t状態\tペイン\tモデル\tコンテキスト\tバージョン\tclone\t会話の id\tディレクトリ\tresume"
     )];
     for row in rows {
         lines.push(

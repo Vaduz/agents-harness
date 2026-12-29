@@ -6365,7 +6365,7 @@ source = "9f2c597f62cb"
 text = "pane {pane} would close if pid {pid} were stopped (not restarting)"
 
 [sessions.columns]
-source = "e07be7095ea3"
+source = "f519377a2651"
 text = "PID\tAGENT\tROLE\tSTATUS\tPANE\tMODEL\tCTX\tVER\tCLONE\tSESSION\tCWD\tRESUME"
 
 [tmux.spawn]
@@ -6413,7 +6413,7 @@ source = "452ec3b0bbcb"
 text = "--log takes an integer of 0 or more (rows of the event pane, 0 hides it): {value}"
 
 [watch.args.bad_panel]
-source = "97326ce5363b"
+source = "8d5c520f8589"
 text = "--panel takes an integer of 0 or more (seconds, 0 prints no panel): {value}"
 
 [watch.args.bad_sample]
@@ -6545,7 +6545,7 @@ source = "8b3220ad127a"
 text = "session (r)estart = SIGTERM, then type its resume command back"
 
 [watch.help_line.restart_2]
-source = "c181f660d828"
+source = "df360ada6c2e"
 text = "into the same tmux pane; a session not in tmux says so on its row"
 
 [watch.help_line.server]
@@ -6849,7 +6849,7 @@ source = "a17396a54775"
 text = "cannot connect to ssh-agent"
 
 [watch.ssh.empty]
-source = "31771eef9e72"
+source = "496ab6b57c66"
 text = "ssh-agent: no key loaded · git over SSH will fail"
 
 [watch.ssh.exited]

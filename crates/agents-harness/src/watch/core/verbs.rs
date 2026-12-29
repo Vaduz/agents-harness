@@ -145,7 +145,7 @@ pub fn help_lines() -> Vec<String> {
         ),
         msg!(
             "watch.help_line.restart_2",
-            "ペインに入力し直す。tmux の外のセッションは、その行に表示する"
+            "ペインに入力し直す。tmux の外では使えない（その行に表示する）"
         ),
         msg!(
             "watch.help_line.focus",

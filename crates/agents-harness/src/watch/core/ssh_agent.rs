@@ -58,10 +58,7 @@ pub fn ssh_agent_summary(card: &SshAgentCard) -> String {
             "ssh-agent: キーが {keys} 個登録されている",
             keys = card.keys
         ),
-        SshState::Empty => msg!(
-            "watch.ssh.empty",
-            "ssh-agent: キーが登録されていない · SSH 経由の git は失敗する"
-        ),
+        SshState::Empty => msg!("watch.ssh.empty", "ssh-agent: キーが未登録 · SSH 経由の git は失敗する"),
         SshState::NoAgent => msg!(
             "watch.ssh.no_agent",
             "ssh-agent: 接続できない（{reason}）",

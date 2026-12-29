@@ -147,7 +147,7 @@ fn read_panel(options: &mut Options, value: Option<String>) -> Result<(), String
     options.panel_seconds = parse_number::<u64>(value.as_deref()).ok_or_else(|| {
         msg!(
             "watch.args.bad_panel",
-            "--panel には 0 以上の整数（秒。0 で panel を出さない）を渡す: {value}",
+            "--panel には 0 以上の整数（秒。0 で画面の内容を出力しない）を渡す: {value}",
             value = value.unwrap_or_default()
         )
     })?;

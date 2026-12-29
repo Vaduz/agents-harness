@@ -44,11 +44,12 @@ pub fn description() -> String {
 - pull が有効な clone では fetch し、remote-tracking の ref だけを更新する。
 
 pull とサーバ:
-- origin の pull は既定で無効で、`[watch] pull = true` で有効になる。pull の条件は、詳しい説明の「clone グループ」にある。
+- origin の pull は既定で無効で、`[watch] pull = true` で有効になる。このマシンのエージェントのセッションが作業している clone では pull しない。pull の条件は、詳しい説明の「clone グループ」にある。
 - dev サーバは `[[watch.servers]]` か --start で指定する。pull の設定に関係なく扱う。
 
 quota のウィンドウを開ける送信:
-- 既定で無効。`[watch]` の quota_session 系のキーか、--quota-session と --quota-session-at で有効になる。
+- 既定で無効。送信は、プランのメッセージを 1 通使う。
+- `[watch]` の quota_session 系のキーか、--quota-session と --quota-session-at で有効にする。
 - quota_session 系のキーが 1 つでも書かれていれば、2 つのフラグは無視する。
 
 オプション:
