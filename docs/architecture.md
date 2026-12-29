@@ -32,6 +32,7 @@
   - テストは `src/` の下の実体を相対パスで import する。
   - ルートに `package.json` は置かない（→
     [言語ガード / ルートに package.json を置かない](../src/agents_harness/docs/languages.md#ルートに-packagejson-を置かない)）。
+  - `check --harness` の `ts-unit` のステップが実行する。
   - Rust のテストは `crates/agents-harness/tests/` にある。
 - `docs/` — このリポジトリ自身の文書。派生リポジトリへは配布せず、同梱もしない。
   - ユーザ向けの文書。
@@ -96,7 +97,7 @@ package に入るもの（コマンドとフック・bootstrap・配布する文
 - README は `src/agents_harness/` と `src/agents_harness/hooks/` の 2 つで、コードと同じディレクトリに置く。配布する文書は、配布する文書の
   外へリンクしないので、README は名前で参照する（→ [docs/distribution.md / 届ける文書](./distribution.md#届ける文書)）。
 
-## 同梱のしかた
+## 実行ファイルへの同梱のしかた
 
 - 実行ファイルは、配布するデータ（文書・役割文・skill・フックの設定・git の hook・bootstrap・配布の一覧とツールの宣言の TOML・
   Node の設定の一部・TypeScript のチェッカーなど）を include_dir のクレートで同梱する。
@@ -169,7 +170,7 @@ size は Rust のサブコマンドで、TypeScript のファイルがあると�
 
 # サブコマンドの規則
 
-## 一覧と説明の定義
+## サブコマンドの一覧と説明の定義
 
 - サブコマンドの一覧の定義は、`crates/agents-harness/src/cli.rs` の `COMMANDS` にある。`harness --help` で表示される。
 - 各サブコマンドの使い方・引数・何をするかの定義は、`<サブコマンド> -h` の出力にある。
@@ -183,7 +184,8 @@ size は Rust のサブコマンドで、TypeScript のファイルがあると�
 ## サブコマンドを追加する
 
 1. `crates/agents-harness/src/cli.rs` の `COMMANDS` に行を追加し、`ported()` に実装を登録する。
-2. `-h` の説明を書き、出力の文の英訳を `src/agents_harness/locales/en/help.toml` と `src/agents_harness/locales/en/messages.toml` に追加する。
+2. `-h` の説明を書き、出力の文の英訳を `src/agents_harness/locales/en/help.toml` と `src/agents_harness/locales/en/messages.toml` に追加する。開発用の
+   サブコマンドの `-h` の説明は訳さない。訳を追加するとテストが失敗する。
 3. フラグを読むサブコマンドは、[使い方の誤りと終了コード](#使い方の誤りと終了コード)のとおりにする。
 4. `crates/agents-harness/tests/unknown_flag_all.rs` の表に行を追加する。行の無いサブコマンドがあると、このテストが失敗する。
 5. 次のコマンドで、コメントのコピーとコマンドリファレンスを書き直し、対応表を更新する。開発用のサブコマンドにはコメントのコピーが無い。
@@ -220,7 +222,7 @@ src/agents_harness/bin/bootstrap translations
 - ハーネスのリポジトリかどうかは、`crates/agents-harness/Cargo.toml` の `[package] name` で判定する。package のディレクトリからは判定しない（→
   [docs/decisions/devtools.md / 開発用の下位コマンドは、ハーネスのリポジトリでだけ回す](./decisions/devtools.md#開発用の下位コマンドはハーネスのリポジトリでだけ回す)）。
 
-## 出力先が閉じたとき
+## 標準出力が先に閉じたとき
 
 `head` に渡したときのように標準出力が先に閉じたら、何も出さずに終了する。そのために、起動時に SIGPIPE を既定の扱いに戻している。戻さないと、
 Rust の `println!` が「Broken pipe」で panic する。
@@ -246,7 +248,7 @@ Rust の `println!` が「Broken pipe」で panic する。
 
 規則は、原則・合図・形・上限の 4 つ。
 
-## 原則と合図
+## ファイルを分ける原則と合図
 
 1. 原則 — 1 つのファイルには、1 つの意味空間だけを置く。
    - 意味空間は、同じ理由で、同じときに変わるもののまとまり。
@@ -269,7 +271,7 @@ Rust の `println!` が「Broken pipe」で panic する。
 - 目安を超えても通るのは、意味空間が 1 つなので分けないファイルだけ。`.config/agent-harness.toml` の `[size.exempt]` に、理由を付けて書く。
 - 大きさや、分ける手間は、除外の理由にならない。
 
-## 形と上限
+## ファイルを分ける形と上限
 
 3. 形 — 分けた先は、元の名前の `<名前>` と `<名前>/<意味空間>` にする。
    - 親は、1 つ上の層に向けたインターフェース。まとまりの説明と共通の関数だけを持ち、中身は持たない。
@@ -277,7 +279,7 @@ Rust の `println!` が「Broken pipe」で panic する。
      - 2 つ以上の子が使う。
      - まとまり全体に関わる不変条件を守る。
    - 子が大きくなったら、子の中にも 1〜3 の規則を同じように適用する。
-4. 上限 — 1 つの関数、または 1 つの型だけを持つファイルになるまでは分けない。小さいファイルを増やしても、インターフェースが増えるだけで、隠せる量は
+4. 上限 — 1 関数ごと、または 1 型ごとに 1 ファイルにするほど細かくは分けない。小さいファイルを増やしても、インターフェースが増えるだけで、隠せる量は
    増えない。合図の 2 つがそろっていないファイルは分けない。
 
 Rust では、形を次のようにする。

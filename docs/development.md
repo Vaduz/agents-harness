@@ -16,7 +16,7 @@
 このリポジトリでも、派生リポジトリと同じフックと guard が動く。設定は `.claude/settings.json`（Claude）と `.agents/hooks.json`（Codex）に
 ある。どちらも `src/agents_harness/bin/bootstrap` を起動し、bootstrap は cargo がビルドした `target/debug/harness` を起動する。
 
-## サブコマンドの実行
+## このリポジトリでのサブコマンドの実行
 
 このリポジトリでは、人もセッションも、サブコマンドを bootstrap のパスで実行する。
 
@@ -32,7 +32,7 @@ src/agents_harness/bin/bootstrap <サブコマンド>
 - 決定は
   [docs/decisions/architecture.md / ハーネスのリポジトリでは bootstrap の開発用の分岐を打つ（mise の env で PATH に足す案は採らない）](./decisions/architecture.md#ハーネスのリポジトリでは-bootstrap-の開発用の分岐を打つmise-の-env-で-path-に足す案は採らない)。
 
-## 設定ファイルと symlink
+## フックの設定ファイルと symlink
 
 設定と skill は、package の中の実体を直接参照する。
 
@@ -76,7 +76,7 @@ cd tests && bun install
 4 の `bun install` は、ネットワークが必要になる。入れ方と、ルートの `node_modules` を symlink にする理由は
 [src/agents_harness/README.md / 単体テストの回し方](../src/agents_harness/README.md#単体テストの回し方)にある。
 
-## ツールのバージョン
+## 開発用のツールのバージョン
 
 - このリポジトリの mise のツールの宣言は、次の 2 つのファイル。
   - `.config/mise/conf.d/rust-dev.toml` — rust（3 つの target を含む）・zig・cargo-zigbuild。このリポジトリだけで使う。
@@ -97,7 +97,7 @@ cd tests && bun install
 パスだけ。決定は
 [docs/decisions/devtools.md / 開発用の分岐は build 済みの target/debug/harness を起動する](./decisions/devtools.md#開発用の分岐は-build-済みの-targetdebugharness-を起動する)。
 
-## ビルドする時点
+## bootstrap がビルドする時点
 
 bootstrap は、次のサブコマンドを起動する前にだけ、必要ならビルドする。
 
@@ -111,10 +111,10 @@ bootstrap は、次のサブコマンドを起動する前にだけ、必要な�
 
 ほかのフックはビルドせず、今ある実行ファイルを起動する。ソースを直した直後のフックは、古い実行ファイルで動く。guard のタイムアウトは 10 秒。
 
-ビルドでは `mise exec -- cargo build --quiet` を実行する。git の環境変数 `GIT_DIR`・`GIT_INDEX_FILE`・`GIT_WORK_TREE` は外す。pre-commit の
+ビルドでは `mise exec -- cargo build --quiet` を実行する。ツールチェーンは、`rust` の lane と同じ mise の宣言を使う。git の環境変数 `GIT_DIR`・`GIT_INDEX_FILE`・`GIT_WORK_TREE` は外す。pre-commit の
 一時的な index を、`crates/agents-harness/build.rs` の `git ls-files` に読ませないためである。
 
-## ビルドできないとき
+## ハーネスをビルドできないとき
 
 mise が無いか、cargo build が失敗すると、bootstrap は直し方を出力する。直し方は `src/agents_harness/bin/bootstrap install`。
 
@@ -171,6 +171,8 @@ src/agents_harness/bin/bootstrap check --harness
 ```
 
 commit 前の git の hook も、このコマンドを実行する。`rust`・`docs`・`doctor`・`lint` の 4 つの lane を実行する。
+
+- 変更が文書（`.md` と `.txt`）だけの commit では、`docs` の lane だけを実行し、`rust`・`doctor`・`lint` の lane は実行しない。
 
 - 各 lane が何を実行するかは、`check --harness --plan` で表示する。
 - ハーネス自身のチェックのステップは、設定ファイルではなく `crates/agents-harness/src/checks/harness.rs` の表に定義する。
@@ -240,7 +242,8 @@ mise が無いマシンでは、`rust` の lane は実行していないこと�
 
 設定ファイル（`.config/agent-harness.toml`）に節を追加するときは、次の変更を同じ commit に入れる。
 
-1. `crates/agents-harness/src/config/defaults.rs` の `section_defaults`。点検の「harness が知らないキーが無い」の判定もここを読む。
+1. `crates/agents-harness/src/config/defaults.rs` の `section_defaults`。点検の「harness が知らないキーが無い」の判定もここを読む。キーが入れ子の
+   節は、`crates/agents-harness/src/config/paths.rs` の対応表にも追加する。
 2. 設定のテンプレートの seed（`src/agents_harness/template/.config/agent-harness.toml.seed`。全行がコメント）。
 3. 英訳（`src/agents_harness/locales/en/`）。
 4. テンプレートは seed なので、[seed を直す](#seed-を直す)の手順でマニフェストを更新する。更新していないと `template-ledger --check` が commit を止める。
@@ -283,7 +286,7 @@ src/agents_harness/bin/bootstrap check-derived --language en
 seed のディレクトリと単位は [docs/distribution.md / seed](./distribution.md#seed)、ユーザが実行する手順は
 [docs/upgrade.md / バージョンアップ](./upgrade.md#バージョンアップ)にある。
 
-配布するファイルと seed は、日本語が原文で、英語の訳を持つ。どのファイルが訳を持つかと、対応表の決まりは
+配布するファイルと seed のうち文を持つものは、日本語が原文で、英語の訳を持つ。どのファイルが訳を持つかと、対応表の決まりは
 [文書の書き方 / 訳は原文の節と対で持つ](../src/agents_harness/docs/documentation.md#訳は原文の節と対で持つ)にある（→
 [docs/decisions/i18n.md / 文書の訳は対応表で原文の節と対にし、古さを検査で止める](./decisions/i18n.md#文書の訳は対応表で原文の節と対にし古さを検査で止める)）。
 
@@ -417,7 +420,7 @@ Issue に書いた決定は、リポジトリを公開すると読めなくな�
 [文書の書き方 / Issue 番号は書かず、決定の記録を指す](../src/agents_harness/docs/documentation.md#issue-番号は書かず決定の記録を指す)
 にある。この節は、ハーネスのリポジトリ固有の保存先と形式を定める。
 
-## 保存先
+## 決定の記録の保存先
 
 - `docs/decisions/<意味空間>.md`。意味空間ごとに 1 ファイル。
 - 意味空間は、クレートのモジュールと、配布する文書の主題に合わせる。
@@ -425,7 +428,7 @@ Issue に書いた決定は、リポジトリを公開すると読めなくな�
 - ADR（`docs/adr/`）は、大きな決定に番号を付け、却下した案と確認方法まで書く。記録は、Issue 1 つ分の粒度の決定で、見出しで参照する。
 - 記録の決定が大きくなったら ADR に移し、記録には ADR を参照する 1 行だけを残す。
 
-## 1 件の形式
+## 決定の記録の形式
 
 - 1 つの決定を 1 つの見出し（`#`）にする。文書の規則は `##` を `#` の節の中でだけ許すので、すべての件に `## 決定` のような同じ小見出しを置くと
   slug が重複する。
@@ -456,7 +459,7 @@ Issue に書いた決定は、リポジトリを公開すると読めなくな�
 - 出どころ: <日付>。<決めた人>
 ```
 
-## 作業の報告
+## 作業の結果の報告
 
 作業の結果は `docs/reports/` に残す。ファイル名の先頭に作業の日付を付け、その時点の実測を書き、後から書き換えない。例:
 [リファクタリングとテストの高速化の報告（2026-12-27）](./reports/2026-12-27-refactoring-and-test-speed.md#リファクタリングとテストの高速化の報告2026-12-27)。
@@ -534,7 +537,7 @@ Issue に書いた決定は、リポジトリを公開すると読めなくな�
 - 対を持つ文書の一覧の定義は、`crates/agents-harness/src/devtools/translations/human.rs` の `PAIRS` にある。
 - 英語の訳が無い文書は、英語の文書から日本語の文書にリンクし、日本語の文書であることを書く。
 
-## 文書を直す
+## 人向けの文書を直す
 
 1. 日本語を直す。
 2. 英語の同じ節を直す。
@@ -546,7 +549,7 @@ src/agents_harness/bin/bootstrap translations
 
 訳は意味で書き、日本語の語順をそのまま使わない。語は `src/agents_harness/locales/en/docs/` の英語に合わせる。
 
-## 対を追加する
+## 人向けの文書の対を追加する
 
 1. `PAIRS` に 1 行追加する。
 2. 訳を置き、両方の最初の節に反対の言語へのリンクを書く。
@@ -555,7 +558,7 @@ src/agents_harness/bin/bootstrap translations
 5. 設定の `[docs.markup_exempt]` に理由を付けて追加する。
 6. このリポジトリの設定の `[docs] search_exclude` が英語の側を除外していることを確認する（`README.md` と `docs/en/`）。
 
-## チェックと生成
+## 人向けの文書のチェックと生成
 
 `translations --check`（`check --harness` の `docs` の lane）は、次の食い違いがあると commit を止める。
 
