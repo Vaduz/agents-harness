@@ -1,8 +1,7 @@
 # Starting and managing sessions
 
 The commands in this document are written in the form `harness <subcommand>`. In the harness repository, read them
-as the form that specifies the bootstrap by its path (the third example in
-[Locations of bundled items / Agent tools are confined to .agents/](./layout.md#agent-tools-are-confined-to-agents)).
+as the form that specifies the bootstrap by its path ("このリポジトリでのサブコマンドの実行" (running subcommands in this repository) in docs/development.md of agents-harness).
 
 # Starting the sessions
 
@@ -104,7 +103,7 @@ This prefix applies only to the names on the Remote Control side and not to the 
 
 # The tmux layout
 
-- The tmux layout is `.agents/harness/tmuxp.yaml`. It is a file that the harness manages and gets new contents at every upgrade (→ [What the harness owns and what the derived repository owns](./layout.md#what-the-harness-owns-and-what-the-derived-repository-owns)). Do not edit it.
+- The tmux layout is `.agents/harness/tmuxp.yaml`. It is a file that the harness manages and gets new contents at every upgrade (→ [Distributed files](./layout.md#distributed-files)). Do not edit it.
 - The harness repository reads the layout inside the package directly.
 - Directory names are not written in the layout. `harness start` passes them through environment variables.
 - Only the Organizer window and the dashboard window are written in the layout. `harness start` builds the layout with `tmuxp load -d`, opens as many Workers as `min_workers` with the same processing as `harness workers add`, and then attaches. When run with `-d`, it does not attach.
@@ -433,11 +432,11 @@ The push flow:
 - At the start of a Claude session, the version of the harness is upgraded automatically to the latest Release.
 - The hook at the start of the session in each clone (`session-start-tools`) runs `sync --to <latest>` if the files that the harness rewrites have no uncommitted changes, and commits only the changed files (it does not push).
 - The session that upgraded restarts itself with `src/agents_harness/bin/bootstrap restart --resume` as the notice says, and the Organizer confirms the restart of all Workers (→ [Confirming a restart](#confirming-a-restart); the reason for running it in this form is in [Restarting after an upgrade](#restarting-after-an-upgrade)).
+- The commit goes through the checks before a commit, so in a repository whose checks take long, the start of the first session after a new Release waits for that long.
 - The design is in "最新への自動のバージョンアップ" (automatic upgrade to the latest) in "バージョンアップ" (upgrading) in docs/distribution.md of agents-harness.
 
 When it cannot commit:
 
-- The commit goes through the checks before a commit, so in a repository whose checks take long, the start of the first session after a new Release waits for that long.
 - If it cannot commit, the upgrade is put back, including its staging, and the full reason is left in agents-harness-auto-update.log in the git-dir.
 - The same version is not tried at the next session; it is only reported. A new Release is tried again.
 - To upgrade by hand, first bring the repository into a state where the checks before a commit pass, then run `harness sync --to <tag>`.

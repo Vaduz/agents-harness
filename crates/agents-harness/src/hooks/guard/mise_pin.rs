@@ -6,7 +6,7 @@
 //! `harness sync --to <tag>`). The `harness` called by name selects, on mise's shims, the tool that has an executable
 //! of that name. If an agent wrote a different tool in this file, `harness <subcommand>`, which passes without
 //! confirmation through permissions.allow, could launch that tool, so it is closed off here. It is not exempted even by
-//! `AGENT_GUARD_OK=1` (→ src/agents_harness/docs/hooks.md#唯一の抜け道).
+//! `AGENT_GUARD_OK=1` (→ src/agents_harness/docs/hooks.md#agent_guard_ok1-で外せる規則).
 //!
 //! The routes looked at are the same three as the memory decision (`crates/agents-harness/src/hooks/guard/memory.rs`),
 //! and the form that looks at them is shared (`crates/agents-harness/src/hooks/guard/protected.rs`). For Bash, among the segments in which this path appears, it blocks those other than a redirect whose destination is

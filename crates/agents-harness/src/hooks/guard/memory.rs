@@ -1,5 +1,5 @@
 //! Blocks writes to the agent's memory location (→
-//! src/agents_harness/docs/agent-rules.md#知識はリポジトリに置く).
+//! src/agents_harness/docs/agent-rules.md#知識はエージェントのメモリでなくリポジトリに書く).
 //!
 //! The rule itself is "do not use the agent's memory feature". An environment-local location is outside the
 //! repository, so neither hooks, pre-commit, nor the document checks look at it. If writing there were possible,

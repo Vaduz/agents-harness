@@ -329,7 +329,7 @@ repository remains, the reader looks for it in their own repository and does not
 - This check can be turned off with `[docs] require_adr_qualifier`.
 
 The check applies only to comments. The convention does not apply to displayed strings such as deny messages
-(→ [hooks.md / Do not write repository-specific values back into deny messages](./hooks.md#do-not-write-repository-specific-values-back-into-deny-messages)).
+(→ [hooks.md / Repository values of the guard are in the settings](./hooks.md#repository-values-of-the-guard-are-in-the-settings)).
 
 # Of the periodic review, only identifiers block a commit
 

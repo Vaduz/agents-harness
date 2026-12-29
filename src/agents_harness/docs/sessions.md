@@ -1,8 +1,7 @@
 # セッションの起動と管理
 
 この文書のコマンドは `harness <サブコマンド>` の形で書く。ハーネスのリポジトリでは、bootstrap をパスで指定して実行する形
-（[同梱物の置き場 / エージェントの道具は .agents/ に閉じる](./layout.md#エージェントの道具は-agents-に閉じる)の例の
-3 つ目）と読み替える。
+（agents-harness の docs/development.md の「このリポジトリでのサブコマンドの実行」）と読み替える。
 
 # セッションの起動
 
@@ -104,7 +103,7 @@ WSL のディストリビューションの起動直後は、起動時の `/tmp`
 
 # tmux の配置
 
-- tmux の配置は `.agents/harness/tmuxp.yaml` である。ハーネスが管理するファイルで、バージョンアップのたびに新しい内容になる（→ [ハーネスの持ち物と派生リポジトリの持ち物](./layout.md#ハーネスの持ち物と派生リポジトリの持ち物)）。編集しない。
+- tmux の配置は `.agents/harness/tmuxp.yaml` である。ハーネスが管理するファイルで、バージョンアップのたびに新しい内容になる（→ [配布するファイル](./layout.md#配布するファイル)）。編集しない。
 - ハーネスのリポジトリでは、package の中の配置を直接読む。
 - 配置にはディレクトリ名を書かない。`harness start` が環境変数で渡す。
 - 配置に書くのは Organizer と dashboard のウィンドウだけである。`harness start` は `tmuxp load -d` で配置を組み、`min_workers` の数の Worker を `harness workers add` と同じ処理で開いてから attach する。`-d` を付けて実行したときは attach しない。
@@ -431,11 +430,11 @@ push の形:
 - Claude のセッションの開始時に、ハーネスのバージョンが最新の Release へ自動でバージョンアップされる。
 - 各 clone のセッションの開始時のフック（`session-start-tools`）は、ハーネスが書き換えるファイルに未 commit の変更が無ければ、`sync --to <最新>` を実行し、変わったファイルだけを commit する（push はしない）。
 - バージョンアップしたセッションは、知らせのとおりに自分で `src/agents_harness/bin/bootstrap restart --resume` を実行し、Organizer は全部の Worker の再起動を確認する（→ [再起動したことの確認](#再起動したことの確認)。この形で実行する理由は [バージョンアップの後の再起動](#バージョンアップの後の再起動)）。
+- commit は commit 前のチェックを通すので、チェックに時間のかかるリポジトリでは、新しい Release の後の最初のセッションの開始がその分待つ。
 - 設計は agents-harness の docs/distribution.md の「バージョンアップ」の「最新への自動のバージョンアップ」にある。
 
 commit できないとき:
 
-- commit は commit 前のチェックを通すので、チェックに時間のかかるリポジトリでは、新しい Release の後の最初のセッションの開始がその分待つ。
 - commit できなければ、バージョンアップをステージを含めて元に戻し、理由の全文を git-dir の agents-harness-auto-update.log に残す。
 - 同じバージョンは次のセッションで試さず、知らせるだけにする。新しい Release が出たら、また試す。
 - 手動でバージョンアップするときは、commit 前のチェックが通る状態にしてから `harness sync --to <tag>` を実行する。

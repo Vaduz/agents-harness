@@ -242,8 +242,12 @@ mod tests {
         assert_eq!(fill("a {name} b {count}", &args, same), "a x b 2");
         assert_eq!(fill("{{name}} と }} {", &args, same), "{name} と } {");
         assert_eq!(
-            fill("→ {ref:src/agents_harness/docs/hooks.md#唯一の抜け道}", &args, same),
-            "→ src/agents_harness/docs/hooks.md#唯一の抜け道"
+            fill(
+                "→ {ref:src/agents_harness/docs/hooks.md#agent_guard_ok1-で外せる規則}",
+                &args,
+                same
+            ),
+            "→ src/agents_harness/docs/hooks.md#agent_guard_ok1-で外せる規則"
         );
         // An unknown name is left as written.
         assert_eq!(fill("{other}", &args, same), "{other}");

@@ -59,7 +59,7 @@ pub fn agent_from_args(args: &[String]) -> String {
 // The working tree facts that a decision reads.
 //
 // A decision in this directory is a function of the command line, the settings, and these facts, and it does no I/O
-// (src/agents_harness/docs/layout.md#道具は検査する対象ごとに分ける). The facts are read in one place, `worktree::read`,
+// (docs/architecture.md#crate-の-module-の配置). The facts are read in one place, `worktree::read`,
 // before the decisions run, and are carried on `Guard::facts`. They are plain data, so that a decision (and its unit
 // test) can be given any fact by hand. Every value that stands for "could not be determined" has its own variant, so
 // that which side a decision falls on in that case is written in the decision, not in the reader.

@@ -1,5 +1,5 @@
 //! Formats the edited file on the spot and records the touched path in the ledger (PostToolUse →
-//! src/agents_harness/docs/hooks.md#止める権限は-1-か所に閉じる).
+//! src/agents_harness/docs/hooks.md#操作を止めるフックは-pretooluse-の-guard-だけ).
 //!
 //! A PostToolUse hook. It is called after Edit / Write / MultiEdit / NotebookEdit and reads the path of the write
 //! target from the JSON on stdin. The purpose is to make "formatting is not debated and not fixed by hand" take effect

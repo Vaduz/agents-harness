@@ -19,7 +19,7 @@ To add an agent, add a clone. Do not share one working tree between 2 sessions.
 - The decisions of the blocking side are determined by the facts of the working tree that runs them. Whether a
   clone owns a shared resource is also taken from that clone, so once the clones are separated, the decisions are
   separated too (→
-  [Decisions hold no repository-specific values and can be moved as they are](./hooks.md#decisions-hold-no-repository-specific-values-and-can-be-moved-as-they-are)).
+  [Repository values of the guard are in the settings](./hooks.md#repository-values-of-the-guard-are-in-the-settings)).
 
 Separating with worktrees is not adopted: worktrees share one `.git`, while the records of tasks, the decisions of the blocking side and `tmp/` take the clone as their unit.
 

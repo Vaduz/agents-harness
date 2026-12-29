@@ -18,7 +18,7 @@ use crate::msg;
 pub const MARKERS: &[(&str, &[&str])] = &[("node", &["package.json"])];
 
 /// The locations of the tools of that language (relative to the repository root; a trailing `/` means a directory). This list is the source of truth, and the things a
-/// derived repository that does not use that language does not have (→ src/agents_harness/docs/languages.md#道具の置き場は消される前提で書く). A reference to a location that has been
+/// derived repository that does not use that language does not have (→ src/agents_harness/docs/layout.md#削除したファイルを参照するチェック). A reference to a location that has been
 /// removed is not required to exist by the document checks. If the location remains, it is required as before, so renaming
 /// a file inside it makes the check fail.
 pub const PLACES: &[(&str, &[&str])] = &[(
@@ -202,7 +202,7 @@ pub fn command(language: &str, name: &str) -> Option<String> {
 ///
 /// The trigger is a fact about the clone, not the settings (`enabled`). The harness repository places no `package.json` at its root, so
 /// `enabled = "auto"` falls to the false side, but all the tools are present. Deciding by the settings would treat tools that exist as
-/// "absent" (→ src/agents_harness/docs/languages.md#道具の置き場は消される前提で書く).
+/// "absent" (→ src/agents_harness/docs/layout.md#削除したファイルを参照するチェック).
 pub fn missing_places(root: &Path, language: Option<&str>) -> Vec<&'static str> {
     PLACES
         .iter()
