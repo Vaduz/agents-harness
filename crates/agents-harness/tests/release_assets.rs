@@ -838,12 +838,9 @@ fn the_documents_name_the_pinned_glibc_version() {
     let version = version.rsplit_once("gnu.").unwrap().1;
     for (file, phrase) in [
         ("install.md", format!("glibc {version} 以上")),
-        ("development.md", format!("glibc {version} 以上")),
-        ("development.md", format!("--target x86_64-unknown-linux-gnu.{version}")),
-        (
-            "development.md",
-            format!("--target aarch64-unknown-linux-gnu.{version}"),
-        ),
+        ("release.md", format!("glibc {version} 以上")),
+        ("release.md", format!("--target x86_64-unknown-linux-gnu.{version}")),
+        ("release.md", format!("--target aarch64-unknown-linux-gnu.{version}")),
     ] {
         let text = fs::read_to_string(docs.join(file)).unwrap();
         assert!(text.contains(&phrase), "`{phrase}` is missing from docs/{file}");

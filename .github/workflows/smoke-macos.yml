@@ -1,5 +1,5 @@
 # Unpack the aarch64-apple-darwin asset attached to a Release on a macOS runner and launch it. Release assets are made locally
-# (the procedure is in docs/development.md#バージョンと-tag). This workflow makes no assets and no Release. No ubuntu job either.
+# (the procedure is in docs/release.md#公開する). This workflow makes no assets and no Release. No ubuntu job either.
 # The decision and its reason → docs/decisions/release.md#release-の資産は手元で作りmacos-の起動の確認だけを公開リポジトリの-github-actions-で行う
 #
 # Two triggers. A tag push does not start it.

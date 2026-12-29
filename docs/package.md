@@ -1748,7 +1748,7 @@ mise の github の backend での導入）は [mise による配布と bootstra
     .sha256 と照らす → notes を付けて公開する（`gh release edit <tag> --draft=false --notes-file <file>`。名前に prerelease の識別子が付く
     tag は prerelease のまま Latest にしない。付かない名前の tag は `--latest`）→ Linux と macOS のマシンで
     `mise install github:Vaduz/agents-harness@<tag>` と `version` を確認する。公開した後は tag と資産を変えられず、直すときは新しいバージョンを出す
-    （release attestation の確認を含め、コマンドは docs/development.md の「バージョンと tag」にある）。
+    （release attestation の確認を含め、コマンドは docs/release.md の「公開する」にある）。
   - 決定 — Release の資産の build と Release の作成は、GitHub Actions で行わない。Release の公開で起動する workflow
     （`.github/workflows/smoke-macos.yml`）は、公開した後のリポジトリでだけ、macos-15 で aarch64-apple-darwin の資産を展開して
     `version` と `doctor --json` を確認する。[docs/decisions/release.md / Release の資産は手元で作り、macOS の起動の確認だけを公開リポジトリの GitHub Actions で行う](./decisions/release.md#release-の資産は手元で作りmacos-の起動の確認だけを公開リポジトリの-github-actions-で行う)。
@@ -1759,7 +1759,7 @@ mise の github の backend での導入）は [mise による配布と bootstra
     ustar は Rust で書き、`gzip -n -9` で圧縮する（Rust の依存を足さず、GNU tar に依存しない）。書いた後に ustar の見出しを読んで、harness（0755）と表示のファイル（0644。aarch64 の Linux は 4 つ、ほかは 3 つ）だけ・所有者 0/0・
     時刻・中身を確認し、このマシンの OS と arch の tar.gz を展開した harness の `--version` を tag のバージョンと照らす。合わなければ書いた資産を消す。
     tag を打たずに確認するときは `release-assets <名前> --no-tag`（HEAD から作り、バージョンは照らさない）。tag が無いときに HEAD へ黙って
-    切り替えない。手順の詳細は [docs/development.md / バージョンと tag](./development.md#バージョンと-tag)。
+    切り替えない。手順の詳細は [docs/release.md / 公開する](./release.md#公開する)。
   - 決定 — 公開の前の資産と導入の確認は、rc の tag でなく、バージョンを変えない試験用の Release で行う
     （→ [docs/decisions/release.md / 公開の前の資産と導入の確認は、バージョンを変えない試験用の Release で行う](./decisions/release.md#公開の前の資産と導入の確認はバージョンを変えない試験用の-release-で行う)）。
   - 根拠（実測 R-2）— Linux から cargo-zigbuild で linux-musl の 2 つも apple-darwin の 2 つも build できた（1 つ 15〜24 秒）。

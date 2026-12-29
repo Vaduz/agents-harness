@@ -38,7 +38,7 @@ pub fn description() -> String {
     src/agents_harness/bin/bootstrap release-assets <名前> --no-tag   tag を打たずに HEAD から作る（確認用）
     src/agents_harness/bin/bootstrap release-assets <tag> --target <target>   指定した target だけ作る（複数回指定できる）
 
-tag を打って push した後、Release を作る前に回す（Organizer が手元で回す。GitHub Actions では回さない。{ref:docs/development.md#バージョンと-tag}）。linux-gnu の x86_64・aarch64 と apple-darwin の aarch64（`--target` を付けたときは、指定した target だけ）を
+tag を打って push した後、Release を作る前に回す（Organizer が手元で回す。GitHub Actions では回さない。{ref:docs/release.md#公開する}）。linux-gnu の x86_64・aarch64 と apple-darwin の aarch64（`--target` を付けたときは、指定した target だけ）を
 `mise exec -- cargo zigbuild --release --locked --target <target> --target-dir <clone>/target -p agents-harness` で build する。
 linux-gnu の target には glibc のバージョンを付ける（`x86_64-unknown-linux-gnu.<GLIBC_VERSION>`。zig がそのバージョンの glibc に対して link する。バージョンは GLIBC_VERSION が正本）。
 資産の名前と `--target` に渡す名前には付けない。
