@@ -15,6 +15,7 @@
 //! - `repo_root` — the root of the target repository, and whether it is the harness repository.
 //! - `load` — reading the settings file once, and the problems found while reading (`warning()`).
 //! - `paths` — the TOML path of each name in `defaults` (the correspondence table).
+//! - `commented` — the keys that have no line in a settings file (T09 of doctor, and the test of the template seeds).
 //! - `coerce` — returning a value read from TOML to the type of the default.
 //! - `other` — one section of another repository's settings, as written (the watch serves every repository).
 //! - `section` — the values of one section, and whether it was written.
@@ -27,6 +28,7 @@
 
 pub mod audit;
 pub mod coerce;
+pub mod commented;
 pub mod committed;
 pub mod defaults;
 pub mod load;

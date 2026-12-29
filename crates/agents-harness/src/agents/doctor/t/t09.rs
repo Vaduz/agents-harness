@@ -1,8 +1,11 @@
 //! T09: the default values shown by the comments of the distributed settings.
 //!
 //! `check_t09` calls the stage functions in this order: `base_evidence` (1) → `read_template` (2) → `load_commented`
-//! (3) → `collect_missing` (4) and `collect_mismatched` (5) for each section → `mismatched_row` (6) when a value
+//! (3) → `commented::gaps` (4) and `collect_mismatched` (5) for each section → `mismatched_row` (6) when a value
 //! differs, or else `missing_tables_hint` (7) and `missing_lines_hint` (8) → `guidance_row` (9).
+//!
+//! The reading of the lines and the search for the keys that have none are in `crates/agents-harness/src/config/commented.rs`, which the test of the
+//! template seeds also calls.
 //!
 //! A clone that has declined the settings unit (`config`) in its seed record does not use the distributed form, so it
 //! is judged by `check_declined` alone (→ docs/decisions/doctor.md#設定の単位を断った-clone-の-t09-はコメントを外して書いた既定値だけを-fail-にする).
@@ -14,6 +17,7 @@ use crate::agents::doctor::conditions::decl::{CellOf, Decl, Exc, Per, Reach, fix
 use crate::agents::doctor::conditions::words::{Arg, Phrase};
 use crate::agents::doctor::row::{Origin, Row};
 use crate::agents::doctor::words::{list, notes};
+use crate::config::commented::{self, Rows, commented_tables, written_keys};
 use crate::config::defaults::Defaults;
 use crate::here;
 use crate::i18n::Lang;
@@ -187,72 +191,6 @@ fn parsed_conds() -> Conds {
     conds
 }
 
-/// Keys that the user uncommented and wrote (section → key name).
-fn written_keys(text: &str) -> Vec<(String, std::collections::BTreeSet<String>)> {
-    let head = regex::Regex::new(r"^\[([A-Za-z_][\w.]*)\]\s*$").expect("regex");
-    let key = regex::Regex::new(r"^([A-Za-z_][\w-]*)\s*=").expect("regex");
-    let mut out: Vec<(String, std::collections::BTreeSet<String>)> = Vec::new();
-    let mut table = String::new();
-    for line in text.split('\n') {
-        let stripped = line.trim();
-        if let Some(found) = head.captures(stripped) {
-            table = found[1].to_string();
-            if !out.iter().any(|(name, _)| *name == table) {
-                out.push((table.clone(), std::collections::BTreeSet::default()));
-            }
-            continue;
-        }
-        if stripped.starts_with('#') || table.is_empty() {
-            continue;
-        }
-        if let Some(found) = key.captures(stripped)
-            && let Some(slot) = out.iter_mut().find(|(name, _)| *name == table)
-        {
-            slot.1.insert(found[1].to_string());
-        }
-    }
-    out
-}
-
-/// Picks up `key = value` for each section from commented-out lines (only those that can be read as TOML on one line).
-fn commented_tables(text: &str) -> Vec<(String, Vec<String>)> {
-    let commented_head = regex::Regex::new(r"^#\s*\[([A-Za-z_][\w.]*)\]\s*$").expect("regex");
-    let commented_key = regex::Regex::new(r"^#\s*([A-Za-z_][\w-]*\s*=\s*.+?)\s*$").expect("regex");
-    let written_head = regex::Regex::new(r"^\[([A-Za-z_][\w.]*)\]\s*$").expect("regex");
-    let mut tables: Vec<(String, Vec<String>)> = Vec::new();
-    let mut table = String::new();
-    let open = |name: &str, tables: &mut Vec<(String, Vec<String>)>| {
-        if !tables.iter().any(|(known, _)| known == name) {
-            tables.push((name.to_string(), Vec::new()));
-        }
-    };
-    for line in text.split('\n') {
-        let stripped = line.trim();
-        if let Some(found) = commented_head
-            .captures(stripped)
-            .or_else(|| written_head.captures(stripped))
-        {
-            table = found[1].to_string();
-            open(&table, &mut tables);
-            continue;
-        }
-        let Some(found) = commented_key.captures(stripped) else {
-            continue;
-        };
-        if table.is_empty() {
-            continue;
-        }
-        let row = found[1].to_string();
-        if toml::from_str::<toml::Table>(&row).is_err() {
-            continue;
-        }
-        if let Some(slot) = tables.iter_mut().find(|(known, _)| *known == table) {
-            slot.1.push(row);
-        }
-    }
-    tables
-}
-
 /// What the comparison with the defaults in the code found: keys whose commented value differs, keys that have no line,
 /// and tables that have no heading.
 #[derive(Default)]
@@ -260,19 +198,6 @@ struct Findings {
     mismatched: Vec<String>,
     missing: Vec<String>,
     missing_tables: Vec<String>,
-}
-
-/// The rows of one commented table (an empty list when the table is not in the template).
-fn rows_of(tables: &[(String, Vec<String>)], name: &str) -> Vec<String> {
-    tables
-        .iter()
-        .find(|(known, _)| known == name)
-        .map_or_default(|(_, rows)| rows.clone())
-}
-
-/// The key name of a `key = value` row.
-fn key_of(row: &str) -> String {
-    row.split_once('=').map_or(row, |(k, _)| k).trim().to_string()
 }
 
 /// The section is the part before the last "." (git.pre_commit.enabled is `enabled` of [git.pre_commit]).
@@ -336,7 +261,7 @@ fn template_row(origin: Origin, evidence: J, absent: bool) -> Row {
 
 /// Stage 3: reads the commented-out lines as TOML, joined table by table. When they cannot be read, returns the row of
 /// the outcome (fail).
-fn load_commented(origin: Origin, evidence: &mut J, tables: &[(String, Vec<String>)]) -> Result<toml::Table, Vec<Row>> {
+fn load_commented(origin: Origin, evidence: &mut J, tables: &Rows) -> Result<toml::Table, Vec<Row>> {
     let joined: Vec<String> = tables
         .iter()
         .map(|(name, rows)| format!("[{name}]\n{}", rows.join("\n")))
@@ -358,50 +283,6 @@ fn load_commented(origin: Origin, evidence: &mut J, tables: &[(String, Vec<Strin
                 )),
         ]
     })
-}
-
-/// Stage 4: finds the keys of one section whose line is in neither the commented lines nor the written keys, and
-/// sorts them into keys and tables.
-fn collect_missing(
-    section: &str,
-    defaults: &Defaults,
-    tables: &[(String, Vec<String>)],
-    written_tables: &[(String, std::collections::BTreeSet<String>)],
-    found: &mut Findings,
-) {
-    let mut written: std::collections::BTreeSet<String> =
-        rows_of(tables, section).iter().map(|row| key_of(row)).collect();
-    for (name, keys) in written_tables {
-        if name == section || name.starts_with(&format!("{section}.")) {
-            written.extend(keys.iter().cloned());
-        }
-    }
-    for (path_name, name) in crate::config::paths::paths_for(section, defaults) {
-        let key = path_name.rsplit('.').next().unwrap_or(&path_name).to_string();
-        let nested = path_name != key;
-        if written.contains(&key) {
-            continue;
-        }
-        let first = path_name.split('.').next().unwrap_or("");
-        if nested
-            && rows_of(tables, &format!("{section}.{first}"))
-                .iter()
-                .any(|row| key_of(row) == key)
-        {
-            continue;
-        }
-        let default = crate::config::defaults::find(defaults, &name);
-        if matches!(default, Some(crate::config::value::Value::Table(_))) {
-            let head = format!("{section}.{path_name}");
-            let in_tables = tables.iter().any(|(known, _)| *known == head);
-            let in_written = written_tables.iter().any(|(known, _)| *known == head);
-            if !in_tables && !in_written {
-                found.missing_tables.push(head);
-            }
-        } else {
-            found.missing.push(format!("{section}.{path_name}"));
-        }
-    }
 }
 
 /// Stage 5: collects the keys of one section whose commented value differs from the default in the code.
@@ -611,9 +492,13 @@ pub fn check_t09() -> Vec<Row> {
         Ok(loaded) => loaded,
         Err(rows) => return rows,
     };
-    let mut found = Findings::default();
+    let gaps = commented::gaps(&sections, &tables, &written_tables, commented::LEFT_OUT);
+    let mut found = Findings {
+        missing: gaps.lines,
+        missing_tables: gaps.tables,
+        ..Findings::default()
+    };
     for (section, defaults) in &sections {
-        collect_missing(section, defaults, &tables, &written_tables, &mut found);
         collect_mismatched(section, defaults, &loaded, &mut found);
     }
     let keys: usize = tables.iter().map(|(_, rows)| rows.len()).sum();
@@ -640,24 +525,6 @@ mod tests {
     use super::*;
     use crate::agents::doctor::row::{FAIL, MISSING, NOT_CHECKED, PASS, UNCHECKED};
 
-    // What T09 picks up is the commented-out lines that can be read as TOML on one line (commented prose is not picked
-    // up).
-    #[test]
-    fn commented_tables_skip_prose() {
-        let text = "# [docs]\n# index = \"AGENTS.md\"\n# docs_only = true は「文書だけの変更でも回す」。\n[git]\n# enabled = true\n";
-        let tables = commented_tables(text);
-        assert_eq!(
-            tables,
-            [
-                ("docs".to_string(), vec!["index = \"AGENTS.md\"".to_string()]),
-                ("git".to_string(), vec!["enabled = true".to_string()])
-            ]
-        );
-        let written = written_keys("[docs]\nindex = \"README.md\"\n# roots = []\n");
-        assert_eq!(written.len(), 1);
-        assert!(written[0].1.contains("index"));
-    }
-
     // The section is the part before the last "." (a path with no "." has an empty section).
     #[test]
     fn split_path_cuts_at_the_last_dot() {
@@ -667,13 +534,6 @@ mod tests {
         );
         assert_eq!(split_path("docs.index"), ("docs".to_string(), "index".to_string()));
         assert_eq!(split_path("index"), (String::new(), "index".to_string()));
-    }
-
-    #[test]
-    fn key_of_takes_the_name_before_the_equal_sign() {
-        assert_eq!(key_of("enabled = true"), "enabled");
-        assert_eq!(key_of("roots=[]"), "roots");
-        assert_eq!(key_of("bare"), "bare");
     }
 
     // Pairs of the examples that give no guidance and the examples that give it. Up to 3 items use the form without
