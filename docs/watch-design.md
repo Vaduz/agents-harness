@@ -68,7 +68,7 @@ clone の群は既定で off にし、エージェントの clone では拒む�
   corepack の `packageManager` は見ない）。lockfile が複数ある clone は普通で、npm から bun に移って package-lock.json を消さなかった
   リポジトリも bun で install するため、順が中身の全部になる。
 - 決定 — サーバとコマンドは、起動のたびに、その clone で mise が解決する環境で起動し、解決できなかったことと、受け継いだ環境とのバージョンの差は
-  イベントログに出す（`crates/agents-harness/src/mise_env.rs`。環境変数の値は出さない）。
+  イベントログに出す（`crates/agents-harness/src/mise_env.rs`。環境変数の値は出さない）
   （→ [docs/decisions/architecture.md / watch が起動するサーバとコマンドは、いま clone の設定から mise が解決する環境で起動し、解決できなかったこととバージョンの差はイベントログに出す](./decisions/architecture.md#watch-が起動するサーバとコマンドはいま-clone-の設定から-mise-が解決する環境で起動し解決できなかったこととバージョンの差はイベントログに出す)）。
 
 # セッションの読み取り
@@ -115,7 +115,7 @@ clone の群は既定で off にし、エージェントの clone では拒む�
 # アクティビティバー
 
 セッションの下に、会話の記録から組む活動の棒を出す（理由と形は
-[docs/decisions/architecture.md / watch の活動の棒は会話の記録から組み、目盛りは busy・idle・無しの 3 つにして、待ちは右端だけが言う](./decisions/architecture.md#watch-の活動の棒は会話の記録から組み目盛りは-busyidle無しの-3-つにして待ちは右端だけが言う)）
+[docs/decisions/architecture.md / watch の活動の棒は会話の記録から組み、目盛りは busy・idle・無しの 3 つにして、待ちは右端だけが言う](./decisions/architecture.md#watch-の活動の棒は会話の記録から組み目盛りは-busyidle無しの-3-つにして待ちは右端だけが言う)）。
 
 - 決定 — SESSION の節の各セッションに、題と metadata の下の 3 行目として足す。1 目盛りの長さは `[watch] session_tick_minutes`（分。既定 20）で、
   棒の右端が「いま」。目盛りの数は quota の棒と同じく端末の幅で決まる。

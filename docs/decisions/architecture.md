@@ -485,8 +485,8 @@ package 化の全体の形・ロードマップ・配置・Rust の実行ファ�
   では拒む（merge が、エージェントの編集中のファイルを変えるため）。セッションの再起動はハーネスの restart の仕組みに寄せ、起動の行だけを
   出どころで選ぶ。セッションの読み手は `watch::io::sessions` の 1 つにし、`harness sessions`・`harness restart`・`harness tmp-owners` がその上に乗る。
 - 理由と却下した案: dashboard の機能の多くがエージェントの運用（セッションの一覧と再起動・quota・CLI のバージョン）で、ハーネスの関心と
-  重なり、読み手を 1 つにすると restart と tmp-owners の判定が強くなる。却下した案: TypeScript で書いて
-  bun で起動する（派生リポジトリに bun が無いマシンで動かず、実行ファイルだけで動く前提を壊し、言語ガードの前提とも
+  重なり、読み手を 1 つにすると restart と tmp-owners の判定が強くなる。却下した案: TypeScript の
+  dashboard をそのまま同梱して bun で起動する（派生リポジトリに bun が無いマシンで動かず、実行ファイルだけで動く前提を壊し、言語ガードの前提とも
   食い違う）。ハーネスの外の dashboard を隣の window で動かすだけの構成は、
   2026-10-16 に根拠が薄いとしてユーザが退けた。
 - 出どころ: 2026-10-16。ユーザの決定。設計は Organizer が書き、ユーザが同じ日に承認した（HTTPS はプロセスの中の crate、clone の群も
@@ -511,9 +511,9 @@ package 化の全体の形・ロードマップ・配置・Rust の実行ファ�
   警告するが、Finished で終わる（release の資産は macOS の runner で作る）。測った時点の実 crate は HTTPS の caller が無く link で除かれるので、同じ feature の
   探針の crate（`ureq::get` を呼ぶ）でも 4 target を build し、x86_64-musl の実行ファイルが api.anthropic.com と TLS の接続を張って HTTP 404 を受けた。
   実行ファイルの大きさは、探針で呼び出しの有無の差が strip と lto ありで +1.73MB（x86_64-musl）。却下した案: `curl` を子で起動する案 2（上の約束を
-  守るには token を `--config` でパイプから渡すしかなく、curl の無いマシンでは行を落とす。案 1 が build できたので採らない）、termios を手で
+  守るには token を `--config` でパイプから渡すしかなく、curl の無いマシンでは quota・services・tools の行を落とす。案 1 が build できたので採らない）、termios を手で
   宣言する案（OS ごとの構造体の配置の誤り）、端末の crate（crossterm など。読む鍵が少なく、ESC の列は手で書ける）、tokio（thread と mpsc で足りる）。
-  - git の fetch を画面の loop から外し、読み手を thread に分けるのは、同期の fetch が画面を約 2 秒止めたため（取り込む前の
+  - git の fetch を画面の loop から外すのは、同期の fetch が画面を約 2 秒止めたため（取り込む前の
     TypeScript の実装での実測、2026-08-21）。
 - 出どころ: 2026-10-16。ユーザの決定（HTTPS はプロセスの中の crate）と、Worker の build の実測。
 - 追記（2026-12-24）: ureq 3.6.0 は、feature `rustls` の暗号の実装を aws-lc-rs に替えた。ring に留めるため、次の形にする。
