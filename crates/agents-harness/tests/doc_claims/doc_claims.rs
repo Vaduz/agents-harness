@@ -153,3 +153,19 @@ fn seed_declaration() {
     }
     report(failures);
 }
+
+/// A named document that cannot be read fails also with `--json`, which then names it on standard error instead of saying that
+/// it does not fail. The pair: a document that can be read keeps the note and ends with 0.
+#[test]
+fn json_on_a_missing_document_fails_and_names_it() {
+    let tree = Tree::new(&[("a.md", DOC), ("src.py", SOURCE)], BASE);
+    let note = "--json は一覧を出力するだけで、失敗にしない";
+    let done = tree.run("claims", &["no-such.md", "--json"]);
+    let err = common::text(&done.stderr);
+    assert_eq!(done.status.code(), Some(1), "{err}");
+    assert!(err.contains("no-such.md  [unreadable]") && !err.contains(note), "{err}");
+    let done = tree.run("claims", &["a.md", "--json"]);
+    let err = common::text(&done.stderr);
+    assert_eq!(done.status.code(), Some(0), "{err}");
+    assert!(err.contains(note), "{err}");
+}

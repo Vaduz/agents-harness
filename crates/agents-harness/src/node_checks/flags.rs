@@ -41,7 +41,7 @@ pub(super) fn refuse(name: &str, rest: &[String]) -> Option<i32> {
             "{}",
             crate::msg!(
                 "node_checks.from_settings",
-                "この引数を打っていないときは、[node.commands] の {name} に登録したコマンドから渡されている。そのコマンドを .config/agent-harness.toml で直す",
+                "この引数を入力していないときは、[node.commands] の {name} に登録したコマンドから渡されている。そのコマンドを .config/agent-harness.toml で直す",
                 name = name
             )
         );

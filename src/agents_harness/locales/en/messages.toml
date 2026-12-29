@@ -4084,7 +4084,7 @@ source = "9864ff4212bd"
 text = "reason it was not written: {reason}. To run the harness checks before commit, start bootstrap from the hook ({here} check hook), or remove that reason and then run {here} git-hooks"
 
 [node_checks.from_settings]
-source = "7f0aa3a6c745"
+source = "31056208fb95"
 text = "if you did not type this argument, it comes from the command registered in [node.commands] {name}; fix that command in .config/agent-harness.toml"
 
 [node_checks.no_description]

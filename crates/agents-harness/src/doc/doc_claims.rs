@@ -178,7 +178,14 @@ pub fn main(args: &[String]) -> i32 {
     let read_all = i32::from(!unreadable.is_empty());
     if args.iter().any(|arg| arg == "--json") {
         println!("{}", pyjson::dump::dumps_with(&report, Some(2), false));
-        eprintln!("{}", list::json_note());
+        // The note says that this form does not fail, which is not so when a named document cannot be read.
+        if unreadable.is_empty() {
+            eprintln!("{}", list::json_note());
+        } else {
+            for line in list::unreadable_lines(unreadable) {
+                eprintln!("{line}");
+            }
+        }
         return read_all;
     }
     let missing = list::rows(&report, "missing");

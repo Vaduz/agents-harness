@@ -67,7 +67,7 @@ pub fn check_doc_claims() -> Vec<Row> {
         _ => 0,
     };
     let documents = count("docs");
-    // `claims --json` always ends with 0 (it is not run in a form that stops a commit).
+    // `claims --json` without a named file always ends with 0 (it is not run in a form that stops a commit).
     evidence
         .set("exit", 0i64)
         .set("docs", documents)
