@@ -102,7 +102,7 @@ fn syntax_is_judged_by_bun() {
         if *should_fail {
             let out = text(&plain.stdout);
             assert!(
-                out.starts_with("1 ts, 1 broken（bun: ")
+                out.starts_with("TypeScript の 1 ファイルのうち、構文として読めないのは 1 ファイル（bun: ")
                     && out.contains("  a.ts  ")
                     && out.contains("山括弧の形で書く"),
                 "{out}"
@@ -181,7 +181,10 @@ fn bun_that_exits_without_reading_a_long_list() {
         text(&done.stdout),
         text(&done.stderr)
     );
-    assert_eq!(text(&done.stdout), "3000 ts, 0 broken（bun: PATH）\n");
+    assert_eq!(
+        text(&done.stdout),
+        "TypeScript の 3000 ファイルのうち、構文として読めないのは 0 ファイル（bun: PATH）\n"
+    );
 }
 
 /// Even if bun outputs more than the pipe capacity (64KB), ts-syntax waits for the end while reading the output, so it
@@ -223,5 +226,8 @@ fn bun_that_prints_more_than_the_pipe_holds() {
         text(&done.stdout),
         text(&done.stderr)
     );
-    assert_eq!(text(&done.stdout), "1 ts, 0 broken（bun: PATH）\n");
+    assert_eq!(
+        text(&done.stdout),
+        "TypeScript の 1 ファイルのうち、構文として読めないのは 0 ファイル（bun: PATH）\n"
+    );
 }

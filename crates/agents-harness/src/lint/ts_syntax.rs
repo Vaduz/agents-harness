@@ -197,7 +197,10 @@ pub fn main(args: &[String]) -> i32 {
         if as_json {
             println!("{}", answer(0, &[], ""));
         } else {
-            println!("{}", msg!("ts_syntax.no_targets", "0 ts, 0 broken（対象が無い）"));
+            println!(
+                "{}",
+                msg!("ts_syntax.no_targets", "チェックする TypeScript のファイルが無い")
+            );
         }
         return 0;
     }
@@ -225,7 +228,7 @@ pub fn main(args: &[String]) -> i32 {
             "{}",
             msg!(
                 "ts_syntax.summary",
-                "{count} ts, {broken} broken（bun: {place}）",
+                "TypeScript の {count} ファイルのうち、構文として読めないのは {broken} ファイル（bun: {place}）",
                 count = names.len(),
                 broken = broken.len(),
                 place = place
@@ -239,8 +242,8 @@ pub fn main(args: &[String]) -> i32 {
                 "\n{}",
                 msg!(
                     "ts_syntax.glob_hint",
-                    "ブロックコメントの中に glob（アスタリスク 2 つと `/`）を書くと、そこで\n\
-                     コメントが閉じる。例のパスは山括弧の形で書く。"
+                    "よくある原因は、ブロックコメントの中に書いた glob（アスタリスク 2 つと `/`）で、そこでコメントが\n\
+                     閉じる。例のパスは山括弧の形で書く。"
                 )
             );
         }

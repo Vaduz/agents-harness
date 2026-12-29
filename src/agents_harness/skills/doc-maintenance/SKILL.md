@@ -92,8 +92,8 @@ commit 前に回すなら `[git.pre_commit] steps` に足す（このリポジ�
 # 定期精査（commit を止めるのは識別子だけ）
 
 ```bash
-src/agents_harness/bin/bootstrap claims           識別子の側は commit を止める
-src/agents_harness/bin/bootstrap claims --no-gate 一覧を出すだけ
+src/agents_harness/bin/bootstrap claims           追跡している .md をチェックする
+src/agents_harness/bin/bootstrap claims --no-gate 一覧を出力するだけで、失敗にしない
 ```
 
 出す 2 つは性質が違うので、commit を止めるのは識別子の側だけ。理由つきの宣言

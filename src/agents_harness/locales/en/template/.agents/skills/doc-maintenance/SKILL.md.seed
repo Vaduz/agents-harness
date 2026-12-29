@@ -104,8 +104,8 @@ The non-blocking hook (Stop) can return one line to a session that edited `.md` 
 # Periodic review (only identifiers block a commit)
 
 ```bash
-harness claims           the identifier side blocks a commit
-harness claims --no-gate only prints the lists
+harness claims           check the tracked .md files
+harness claims --no-gate only print the list, and do not fail
 ```
 
 The 2 outputs differ in nature, so only the identifier side blocks a commit. If even one identifier that is not
