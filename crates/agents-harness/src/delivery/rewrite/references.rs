@@ -589,4 +589,52 @@ mod tests {
             }
         }
     }
+
+    /// The skills that the repository has for its own use and also ships as a seed. The seed is what the delivery's
+    /// rewrite makes of the repository's copy, once the skill's own place counts as delivered. To tie another pair, add
+    /// its name.
+    const TIED_SKILLS: &[&str] = &["fix-issue"];
+
+    /// The first line (from 1) in which `seed` differs from the rewritten `own`, with the two lines. None when they agree.
+    fn seed_difference(skill: &str, own: &str, seed: &str, moves: &[(String, String)]) -> Option<String> {
+        let mut pairs = vec![(format!("skills/{skill}/"), format!(".agents/skills/{skill}/"))];
+        pairs.extend_from_slice(moves);
+        let (expected, _) = rewrite(&format!("skills/{skill}/SKILL.md"), own, &pairs);
+        if expected == seed {
+            return None;
+        }
+        let (mut wanted, mut found) = (expected.split('\n'), seed.split('\n'));
+        (1..).find_map(|number| {
+            let (a, b) = (wanted.next(), found.next());
+            (a != b).then(|| format!("line {number}: from the repository's copy {a:?}, in the seed {b:?}"))
+        })
+    }
+
+    #[test]
+    fn repository_skills_match_their_seeds() {
+        let ledger = crate::delivery::list::ledger().expect("bundled list");
+        let moves = crate::delivery::list::moves(&ledger);
+        for skill in TIED_SKILLS {
+            let read = |path: String| crate::data::text(&path).unwrap_or_else(|| panic!("not bundled: {path}"));
+            let own = read(format!("skills/{skill}/SKILL.md"));
+            let seed = read(format!("template/.agents/skills/{skill}/SKILL.md.seed"));
+            assert_eq!(
+                seed_difference(skill, own, seed, &moves),
+                None,
+                "the copies of the skill {skill} differ in more than the paths; change both"
+            );
+        }
+    }
+
+    #[test]
+    fn a_seed_may_differ_from_the_copy_only_in_paths() {
+        let own = "[a](../../docs/a.md) `src/agents_harness/docs/a.md`\nStop.\n";
+        let seed = "[a](../../harness/docs/a.md) `.agents/harness/docs/a.md`\nStop.\n";
+        // Passing example: the paths are those of the destination. Failing examples: one word, and one more line.
+        assert_eq!(seed_difference("x", own, seed, &rule_pairs()), None);
+        for changed in [seed.replace("Stop.", "Wait."), format!("{seed}More.\n")] {
+            let found = seed_difference("x", own, &changed, &rule_pairs()).expect("differs");
+            assert!(found.starts_with("line "), "{found}");
+        }
+    }
 }

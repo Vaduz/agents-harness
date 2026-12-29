@@ -231,6 +231,7 @@ blobs = [
   "6b566a8fc42d5d519bac533551e29fa88776f35f",
 ]
 ".agents/skills/fix-issue/SKILL.md" = [
+  "ee23b919b1808bf40e8793f8dd0bcc55c87271bb",
   "bf2e91dd912ca7d4f903f8511dba8cdbb35158bb",
   "c312ef91926259355aa1f6111619fc738e8dec59",
   "0f200b9f408691c3e4c55be451228bbb169782d9",
@@ -747,6 +748,7 @@ blobs = [
   "8de4adb46f050453971c3d31b25b5441e1de97a1",
 ]
 ".agents/skills/fix-issue/SKILL.md" = [
+  "d5e5b8631c56acd4dc56520006caf5e9672aef1f",
   "fc9250a66087c6474f8a4d22900ce3ecb8913c42",
   "816185685c72b13cedb9327c6b43f19a3d883ff1",
   "8e4af958a8dcd6dad81a50f0b33661f1185621eb",

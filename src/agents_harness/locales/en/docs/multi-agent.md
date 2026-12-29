@@ -118,6 +118,9 @@ of the acceptance check on the Issue, and closes the Issue.
 When a Worker pushes to the default branch, do the following in order.
 
 1. Fetch `origin/<default branch>` and rebase onto it.
+   - When tracked files have uncommitted changes (staged ones included), `git rebase` refuses, so merge with `git merge --no-autostash origin/<default branch>`.
+   - Do not `git stash` or discard those changes.
+   - When the merge is refused too, stop and ask the Organizer.
 2. Run the checks again: `harness check` in a derived repository, `check --harness` in the harness repository.
 3. Push only when the exit code is 0.
 
