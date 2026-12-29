@@ -942,108 +942,108 @@ en_hash = "4f9af74fac19"
 
 [[section]]
 file = "docs/doctor.md"
-ja = "c-グループエージェント設定そのものの検査"
-en = "the-c-group-checks-of-the-agent-settings-themselves"
-ja_hash = "ef044574f23c"
-en_hash = "757ccf33c2c0"
+ja = "c-グループエージェントの設定の点検"
+en = "the-c-group-inspecting-the-settings-of-the-agents"
+ja_hash = "b658cfc26df5"
+en_hash = "e46360371d0a"
 
 [[section]]
 file = "docs/doctor.md"
 ja = "c01-共通の指示のエントリーポイント"
 en = "c01-entry-point-of-the-shared-instructions"
-ja_hash = "e960e0d65e61"
-en_hash = "c4fb2268b02b"
+ja_hash = "f23113343579"
+en_hash = "1b838e533939"
 
 [[section]]
 file = "docs/doctor.md"
 ja = "c02-hook-と-skill-の実体共有"
 en = "c02-shared-bodies-of-hooks-and-skills"
-ja_hash = "b87fd4b394dd"
-en_hash = "a46f3712e166"
+ja_hash = "cf2aaec62642"
+en_hash = "e44c36d5168e"
 
 [[section]]
 file = "docs/doctor.md"
 ja = "c03-skill-の-frontmatter"
 en = "c03-skill-frontmatter"
-ja_hash = "c1d5d10f2536"
-en_hash = "c00f7514c830"
+ja_hash = "e00fd6a704d4"
+en_hash = "52987e72b9c1"
 
 [[section]]
 file = "docs/doctor.md"
 ja = "c04-claude-pretooluse-のフックの設定-claude"
 en = "c04-claude-pretooluse-hook-settings-claude"
-ja_hash = "1d6e45f2d660"
-en_hash = "695a9e907956"
+ja_hash = "62a1e087ee65"
+en_hash = "aa8a79312320"
 
 [[section]]
 file = "docs/doctor.md"
 ja = "c04-codex-pretooluse-のフックの設定-codex"
 en = "c04-codex-pretooluse-hook-settings-codex"
-ja_hash = "696305b4d938"
-en_hash = "05237c5c59e7"
+ja_hash = "a345915a52a1"
+en_hash = "3fca200e60b6"
 
 [[section]]
 file = "docs/doctor.md"
 ja = "c05-git-の誤操作を実行せずに判定できるか"
 en = "c05-judging-git-misoperations-without-running-them"
-ja_hash = "3df0473ab9b3"
-en_hash = "6e89e920cdf5"
+ja_hash = "bcc44694e766"
+en_hash = "91b0e50e464e"
 
 [[section]]
 file = "docs/doctor.md"
 ja = "c06-コストがかかる操作と公開する操作の制限"
 en = "c06-limits-on-operations-that-cost-money-or-publish"
-ja_hash = "3d633536e075"
-en_hash = "aad08d22a240"
+ja_hash = "7d251f391e1a"
+en_hash = "228d0131a302"
 
 [[section]]
 file = "docs/doctor.md"
 ja = "c07-guard-自体の回帰テスト"
 en = "c07-regression-tests-of-the-guard-itself"
-ja_hash = "d490875adce7"
-en_hash = "6b660ffa8b6d"
+ja_hash = "9353cb649846"
+en_hash = "cb07d114654b"
 
 [[section]]
 file = "docs/doctor.md"
 ja = "c08-自動整形の設定"
 en = "c08-automatic-formatting"
-ja_hash = "d7d54018786e"
-en_hash = "1f056f979598"
+ja_hash = "4601c9c51881"
+en_hash = "b5b62bde30bb"
 
 [[section]]
 file = "docs/doctor.md"
 ja = "c09-セッションごとの編集の記録"
 en = "c09-record-of-edits-per-session"
-ja_hash = "42d15970815b"
-en_hash = "13ccd8f912b1"
+ja_hash = "63f125bf98ae"
+en_hash = "3fd5f70eeb65"
 
 [[section]]
 file = "docs/doctor.md"
 ja = "c10-終了時に自分が編集したファイルだけをチェックする"
 en = "c10-checking-only-the-files-you-edited-when-you-finish"
-ja_hash = "a63c52647b27"
-en_hash = "b62a06723e5d"
+ja_hash = "b09cea443b77"
+en_hash = "f2952ec3de4e"
 
 [[section]]
 file = "docs/doctor.md"
 ja = "c11-開始時の通知と送り先の識別"
 en = "c11-notices-at-start-and-identification-of-destinations"
-ja_hash = "3b97e61ead4f"
-en_hash = "c3ca73faf77f"
+ja_hash = "55b58bf353ca"
+en_hash = "9321478339a2"
 
 [[section]]
 file = "docs/doctor.md"
 ja = "c12-commit-前のチェックharness-check-と実行計画"
 en = "c12-checks-before-commit-harness-check-and-its-plan"
-ja_hash = "b9bccd3f9158"
-en_hash = "1fe39618e798"
+ja_hash = "e7351ca9743b"
+en_hash = "7b6c1da413f7"
 
 [[section]]
 file = "docs/doctor.md"
 ja = "c13-commit-前のチェックの実行計画の内容"
 en = "c13-contents-of-the-plan-of-the-checks-before-commit"
-ja_hash = "6bfcc3d17beb"
-en_hash = "4c2d9888a567"
+ja_hash = "fe7769a1e192"
+en_hash = "d3319414f17f"
 
 [[section]]
 file = "docs/doctor.md"
