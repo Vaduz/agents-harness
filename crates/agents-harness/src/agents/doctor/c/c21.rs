@@ -53,7 +53,7 @@ static DOCS_EXIT: Decl = Decl {
         msg_in!(
             lang,
             "doctor.c21.cond.exit_zero",
-            "子として harness docs を起動すると、終了コード 0 で終わる"
+            "harness docs を実行すると、終了コード 0 で終わる"
         )
     },
     exceptions: &[NO_INDEX, PROCESS_TIMED_OUT],
@@ -101,12 +101,12 @@ fn registry_note(has_delivered: bool) -> String {
     if has_delivered {
         msg!(
             "doctor.c21.registry_without_delivered",
-            "一覧を持たない（追跡済みの .md 全部 - [docs.exempt] - 届けたファイル）"
+            "一覧は使わない（対象は、git が追跡するすべての .md から、[docs.exempt] と配布したファイルを除いたもの）"
         )
     } else {
         msg!(
             "doctor.c21.registry",
-            "一覧を持たない（追跡済みの .md 全部 - [docs.exempt]）"
+            "一覧は使わない（対象は、git が追跡するすべての .md から、[docs.exempt] を除いたもの）"
         )
     }
 }
@@ -118,15 +118,15 @@ fn covers() -> Vec<String> {
         msg!("doctor.c21.covers_headings", "②リンクの見出し"),
         msg!(
             "doctor.c21.covers_code",
-            "③コードからの参照（実在は本文全体・アンカーの必須化はコメントだけ）"
+            "③コードからの参照（参照先があるかはファイル全体を、アンカーが必須かはコメントだけをチェックする）"
         ),
-        msg!("doctor.c21.covers_missing_docs", "実在しない文書への参照"),
+        msg!("doctor.c21.covers_missing_docs", "存在しない文書への参照"),
         msg!("doctor.c21.covers_external_adr", "外部の ADR の書き方"),
-        msg!("doctor.c21.covers_adr_status", "ADR のステータスと一覧の整合"),
-        msg!("doctor.c21.covers_adr_backlinks", "ADR の参照元の逆リンク"),
+        msg!("doctor.c21.covers_adr_status", "ADR のステータスが一覧と一致するか"),
+        msg!("doctor.c21.covers_adr_backlinks", "ADR を参照する側への逆リンク"),
         msg!(
             "doctor.c21.covers_scripts",
-            "手順書のスクリプト名の実在（言語ガードの内側）"
+            "手順の文書に書いたスクリプト名があるか（Node の言語ガードが有効なときだけ）"
         ),
     ]
 }
@@ -184,7 +184,7 @@ fn no_index_row(origin: Origin, mut evidence: J) -> Row {
         evidence,
         msg!(
             "doctor.c21.write_index",
-            "{path} の [docs] index に目次のファイルを書く",
+            "目次の文書を作り、そのパスを {path} の [docs] index に書く",
             path = config::load::CONFIG_REL
         ),
         origin,
@@ -199,7 +199,7 @@ fn fix_remediation(ok: bool) -> String {
     } else {
         msg!(
             "doctor.c21.fix",
-            "harness docs の指摘を直す（リンク先か見出しが実在しない）"
+            "harness docs を実行し、出力された指摘に従って文書かコードの参照を直す"
         )
     }
 }

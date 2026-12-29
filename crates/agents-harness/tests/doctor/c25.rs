@@ -187,14 +187,14 @@ fn assert_runner_conditions(rows: &Rows, label: &str, want: [&str; 3]) {
     let (started, not_started) = condition(rows, "C25", "runner.version").unwrap();
     if want[1] == MISSING {
         let expected = match label {
-            "absent" => "mise の宣言にも無い",
-            "npm" => "PATH から見つからない",
-            _ => "宣言されているが入っていない",
+            "absent" => "mise にも宣言されていない",
+            "npm" => "PATH に無い",
+            _ => "宣言されているが、インストールされていない",
         };
         assert_eq!(found, MISSING, "{label}");
         assert!(why.contains(expected), "{label}: {why}");
         assert_eq!(started, MISSING, "{label}");
-        assert!(not_started.contains("起動していない"), "{label}: {not_started}");
+        assert!(not_started.contains("実行していない"), "{label}: {not_started}");
     } else {
         assert_eq!((found.as_str(), started.as_str()), (PASS, PASS), "{label}");
     }

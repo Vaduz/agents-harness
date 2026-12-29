@@ -24,7 +24,7 @@ fn not_installed_reason(lang: Lang, hint: &str) -> String {
     msg_in!(
         lang,
         "doctor.c_language.cond.not_installed",
-        "足りない（{hint}）",
+        "ツールが足りない（{hint}）",
         hint = hint
     )
 }
@@ -33,7 +33,7 @@ fn tool_missing_reason(lang: Lang, hint: &str) -> String {
     msg_in!(
         lang,
         "doctor.c_language.cond.tool_missing",
-        "測る道具が足りないので、全部は動かない（{hint}）",
+        "計測に必要なツールが足りないので、すべては動かない（{hint}）",
         hint = hint
     )
 }
@@ -42,7 +42,7 @@ fn cut_off_elsewhere_reason(lang: Lang, _: &str) -> String {
     msg_in!(
         lang,
         "doctor.c_language.cond.cut_off_elsewhere",
-        "別の言語の版の問い合わせが上限で終わらなかったので、確認していない"
+        "別の言語のツールのバージョンを表示するコマンドが制限時間内に終わらなかったので、確認していない"
     )
 }
 

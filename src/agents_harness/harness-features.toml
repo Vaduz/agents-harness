@@ -35,7 +35,7 @@
 
 [[feature]]
 id = "guard"
-name = "PreToolUse guard（止める側）"
+name = "PreToolUse の guard（操作を止める）"
 prevents = "過去に事故に繋がったコマンドの形（git の誤操作・force push・全部ステージ・一時 index・pkill の同居・ユーザの tmux のサーバに届きうる kill-server と kill-session・素の runner・DB の持ち主でない clone からの書き込み・工程コマンドの上限抜け・外向きの不可逆操作・メモリ保存先への書き込み）を実行前に deny / ask で止める。deny の文面に固有の値を書き戻さないので、判定をそのまま他リポジトリへ持っていける"
 requires = ["git"]
 optional = []
@@ -65,7 +65,7 @@ gaps = "Codex は PreToolUse で ask を扱えないので agent=codex のとき
 
 [[feature]]
 id = "post-format"
-name = "編集直後の整形と編集台帳（PostToolUse）"
+name = "編集直後の自動整形と編集の記録（PostToolUse）"
 prevents = "整形忘れの差分が commit に混ざるのを防ぐ。触ったパスをセッション別の台帳に残し、Stop hook が自分の編集分だけを検査できるようにする。整形器の名前は [advisory.format] のコマンドが決めるので、道具として名指しできない（prettier など）"
 requires = ["git"]
 optional = []
@@ -81,7 +81,7 @@ gaps = "Codex では整形も台帳も動かない"
 
 [[feature]]
 id = "session-stop"
-name = "終了時に自分の編集分だけを検査（Stop）"
+name = "終了時に自分が編集したファイルだけをチェックする（Stop）"
 prevents = "他セッションの編集を巻き取って検査したり、逆に自分の編集の検査漏れを起動したりするのを防ぐ。拡張子から決まる linter もここで編集分に掛ける。検査器の名前は [advisory.lint] のコマンドが決めるので、道具として名指しできない。mise は linter の道具の解決に使う"
 requires = ["git"]
 optional = ["mise"]
@@ -113,7 +113,7 @@ gaps = ""
 
 [[feature]]
 id = "session-start-tools"
-name = "linter の道具の導入（SessionStart）"
+name = "linter のツールのインストール（SessionStart）"
 prevents = "拡張子から有効になった linter の道具が入っていないまま、検査が黙って飛ばされ続けるのを防ぐ。入れるのは判定に載った道具だけで、プロジェクトの .config/mise.toml の道具には触れない。mise が無ければ何もしない"
 requires = ["git"]
 optional = ["mise"]
@@ -145,7 +145,7 @@ gaps = "doctor の項目が無い。判定表は CLAUDE_CODE_REMOTE を立てて
 
 [[feature]]
 id = "session-title"
-name = "セッション名の付与（UserPromptSubmit）"
+name = "セッション名の設定（UserPromptSubmit）"
 prevents = "ListAgents / SendMessage の宛先が clone と役割で見分けられない状態を防ぐ。<作業ツリー名>-<役割>-<session_id 先頭 8 桁> の形にする"
 requires = []
 optional = []
@@ -161,7 +161,7 @@ gaps = "C11 が見るのは配線だけ。名前の形は判定表が固定す�
 
 [[feature]]
 id = "instructions-record"
-name = "指示のファイルの読み込みの記録（InstructionsLoaded）"
+name = "指示ファイルの読み込みの記録（InstructionsLoaded）"
 prevents = "CLAUDE.md が AGENTS.md を取り込んでいるのに、ホストが AGENTS.md を読み込んでいない状態を、見えないままにしない。ホストの読み込みはホストしか知らないので、ホスト自身の hook が、clone の中のファイルの読み込みを log/agent/ にセッションごとに記録し、doctor の C01 が読む。止めない側で、何も出さず必ず 0 で終わる。Claude Code が AGENTS.md を直に読む形（CLAUDE.md が無い）では InstructionsLoaded が発火せず、記録は残らない。Codex は読み込みを記録するイベントが無く、観測しない"
 requires = ["git"]
 optional = []
@@ -179,7 +179,7 @@ gaps = "Codex の読み込みは観測しない（記録するイベントが無
 
 [[feature]]
 id = "recall"
-name = "発言の保管と検索（recall）"
+name = "発言の保管と検索（harness recall）"
 prevents = "Claude が 30 日より古い会話の記録を消した後、過去のセッションで何を話し何を打ったかを、後から探す道が無くなることを防ぐ。hook が発言とコマンドだけを clone の外へ保管し（道具の出力と考えの過程は保管しない）、harness recall が語・期間・役割・clone・Issue で探す"
 requires = []
 optional = ["claude", "codex"]
@@ -195,7 +195,7 @@ gaps = "判定表は手で書いたホストの記録（本物と同じ形の行
 
 [[feature]]
 id = "host-forms"
-name = "ホストの記録の形を読めなくなったことの検出（doctor の T18）"
+name = "会話の記録の形式を読めなくなったことの検出（doctor の T18）"
 prevents = "Claude Code と Codex が内部で書くファイルの形は公開されておらず、ホストの新しいバージョンで変わる。読み手は知らない形の行を黙って飛ばすので、発言の保管・トークンの集計・台帳の読みが、知らせの無いまま欠ける。ホストが最後に書いた実物のファイルを、読み手そのもので読み、取るものが在るのに何も取れなかった記録と、要る項目が無い行を数えて、注で知らせる。"
 requires = []
 optional = ["claude", "codex"]
@@ -211,7 +211,7 @@ gaps = "読むのは、このマシンにあるホストの記録の新しい順
 
 [[feature]]
 id = "phases"
-name = "決まった時点（フェーズ）で回すコマンド（phases）"
+name = "決まった時点（フェーズ）で実行するコマンド（phases）"
 prevents = "Worker の clone の build の置き場が、動いている間に増え続け、誰も消さないことを防ぐ（言語を知らないハーネスが、特定の言語の置き場を決め打ちで消さずに済む）。リポジトリが設定の [[phase.<フェーズ>]] に書いたコマンドを、ハーネスが、決まった時点（harness workers add の clone を用意した後・workers remove のペインを閉じた後・tasks accept の受け入れを記録した後・Claude のセッションの開始）で、対象の clone のルートで、書いた順に 1 つずつ、確認なしで回す。回すのは HEAD に commit した設定の定義だけで、失敗は警告して続け、required = true の行の失敗だけが元の操作を止める。期限を過ぎたコマンドは子ごと止める。その clone に動いているセッションが居るとき（task_accept は idle でないとき）は回さない。harness phases が、回すものを出す"
 requires = []
 optional = []
@@ -243,7 +243,7 @@ gaps = "端末を持たない人の代わり（script で作る擬似端末・tm
 
 [[feature]]
 id = "disk-alert"
-name = "ディスクの空きが少ないことの知らせ（watch）"
+name = "ディスクの空き容量が少ないことの通知（watch）"
 prevents = "ディスクの空きが減っても、エージェントは watch の画面を見ないので、検査や build が No space left on device で落ちるまで気付かないことを防ぐ。watch が、動いているリポジトリの clone のファイルシステムの空きが全体の 10% 未満になったとき、そのリポジトリの Organizer へ、送り主 harness のメッセージで 1 回だけ知らせる。事実（空き・全体・割合・線）だけを言い、何も消さない。空きは MACHINE の行が出す値で、10% 未満で行が黄になる"
 requires = []
 optional = ["tmux"]
@@ -259,7 +259,7 @@ gaps = "対象は watch を起動した clone のファイルシステム 1 つ�
 
 [[feature]]
 id = "config"
-name = "設定は 1 ファイル"
+name = "1 つの設定ファイル"
 prevents = "リポジトリ固有の値が散らばって片方が腐るのを防ぐ。読む場所を crates/agents-harness/src/config/mod.rs の 1 か所に閉じ、知らないキーは doctor が落とす（綴り間違いが既定値に倒れない）。配る設定は全行コメントで既定値を見せ、コードの既定値とのずれを doctor が見る。同じプロセスの複数のスレッドから同時に読んでも、全員が読み終えた設定を受け取る。設定が読めないときは既定値で動いて 1 行知らせる"
 requires = []
 optional = []
@@ -275,7 +275,7 @@ gaps = ""
 
 [[feature]]
 id = "boundary"
-name = "ハーネスと派生リポジトリの境界（seed の一覧の読み手と点検）"
+name = "ハーネスと派生リポジトリの区分（seed の一覧の利用と点検）"
 prevents = "ハーネスの持ち物と派生リポジトリの持ち物の境界が崩れるのを防ぐ。派生リポジトリの clone では、届けたファイルが固定したバージョンと一致するか（T10）と、環境に入ったバージョンが固定したバージョンと合うか（T13）を見る。テンプレートが置くもの（seed）の一覧はテンプレートの台帳（src/agents_harness/harness-template.toml の単位）が持ち、ハーネスのリポジトリの点検と文書の検査は、そこに挙がったパスが無いことを落とさない（読み手は crates/agents-harness/src/delivery/seed.rs）。seed の中身は src/agents_harness/template/ に .seed を付けた名前で同梱し（訳は locales/<言語>/template/ の下）、台帳の [history.<言語>] が言語ごとにパスごとの過去のバージョンを持つ。台帳と同梱の食い違い（seed を直して台帳を更新し忘れる形）は開発用の下位コマンド template-ledger と判定表が止める。seed のリンクが届けるファイルと seed の見出しに着くか（届ける文書の見出しを直して seed の目次が切れる形）も、template-ledger --check が言語ごとに組んだ clone で見て、文書だけの commit でも止める。同じ clone で、seed の目次（AGENTS.md）が届ける文書の見出しを網羅しているかも見る（届ける文書に見出しを足して seed の目次に足し忘れる形）。seed の変更は template が 3 方向マージで当てる"
 requires = ["git"]
 optional = []
@@ -291,7 +291,7 @@ gaps = "seed の変更は、派生リポジトリがテンプレートから取�
 
 [[feature]]
 id = "sync"
-name = "届けるファイルの一覧と sync・init"
+name = "配布するファイルの一覧と sync・init"
 prevents = "package の形の派生リポジトリで、届けるファイル（bootstrap・git の hook・ハーネスの文書と skill・役割文・Codex の配線・道具の宣言・ホストの入口の symlink）が導入したバージョンとずれたまま残るのを防ぐ。一覧は package の中の harness-delivery.toml の 1 か所で、中身と実行権限の両方を比べる。前のバージョンで届けて今のバージョンで届けないものは、派生リポジトリの clone に置く記録（前に届けた一覧。名前は仮置き）から引いて消し、届ける置き場に在る届けていないファイルは消さずに並べる。.claude/settings.json は hooks と env だけを項目単位で混ぜる。--check は 1 バイトも書かない。ハーネスのリポジトリ自身では書かずに止める。init は新しい clone にバージョンの固定・届けるファイル・配線・core.hooksPath・環境・設定の雛形を置く。まだ bootstrap の無い clone には、ユーザの環境に入れた agents-harness から --target を付けて外から起動する。init はバージョンの固定（mise の conf.d の 1 行）を書いて mise install を起動し、sync --to は conf.d のバージョンを書き換えて mise install を起動する"
 requires = ["git"]
 optional = []
@@ -307,7 +307,7 @@ gaps = "doctor の T10 が一致を見るのは、固定したバージョンの
 
 [[feature]]
 id = "template"
-name = "同梱したテンプレートの seed を単位ごとに当てる template apply"
+name = "同梱したテンプレートの seed を単位ごとに適用する（template apply）"
 prevents = "派生リポジトリが、テンプレートの seed（README・AGENTS.md・設定の雛形・一部の skill・CI の workflow など）の変更を受け取れない状態と、受け取るたびに消した seed が置き直される状態を防ぐ。seed は実行ファイルに同梱し（台帳は harness-template.toml）、テンプレートを取りに行かない。単位ごとに、手元に無ければ置き、同じならパス、古いだけなら上書きし、手を入れたものには 3 方向マージを当て、当てられないファイルは書かずに飛ばして単位をエラーにする。当てた記録（.config/agent-harness-template.toml）で、断った単位と消したファイルを置き直さない。--check は 1 バイトも書かず、書くもの・記録の変化・当てられないファイルが在れば 1。上書きのフラグは届ける allow の規則で通らない。基点が無いか衝突するファイルは、手で整えて --resolved で同梱の今のバージョンを取り込み済みと記録でき、次のバージョンの 3 方向マージの基点にするため、そのバージョンの中身をこの clone の git の object に書く。install もフラグなしで当てる。CI の中（環境変数 CI）と記録の無い clone では当てない（記録の無い clone の 1 回目は無い seed を全部置くので、確認なしに通る install では起動せず、人が template apply を打つ）。いま起動している実行ファイルが固定したバージョンの置き場のものでなければ、置き場の template apply に渡す"
 requires = ["git"]
 optional = []
@@ -323,7 +323,7 @@ gaps = "doctor の項目が無い（seed は派生リポジトリの持ち物で
 
 [[feature]]
 id = "entry"
-name = "共通指示の入口と hook / skill の実体共有"
+name = "共通の指示のエントリーポイントと hook・skill の実体共有"
 prevents = "AGENTS.md と CLAUDE.md で指示が 2 か所に分かれて片方が腐るのを防ぐ（CLAUDE.md は @AGENTS.md の 1 行）。.claude/skills と .agents/skills は src/agents_harness/skills/ への symlink、.codex は実ディレクトリで中の hooks.json だけが .agents/hooks.json への symlink で、ホストごとに実体を持たない。hook は配線の command が bootstrap を起動するので、hook の置き場への symlink は持たない"
 requires = []
 optional = []
@@ -339,7 +339,7 @@ gaps = "CLAUDE.local.md を置くと AGENTS.md が読まれなくなる（docs/h
 
 [[feature]]
 id = "harness-checks"
-name = "ハーネス自身の検査設定"
+name = "ハーネス自身のチェックの設定"
 prevents = "配る設定をユーザのものとして全行コメントに保ちつつ、ハーネス自身の文書の検査に要る除外と宣言を持つ。ハーネスのリポジトリでは派生へ届けない自身の .config/agent-harness.toml の [docs] に書く"
 requires = []
 optional = []
@@ -373,7 +373,7 @@ gaps = "英語に移した文面は、使い方の表・guard と hook の知ら
 
 [[feature]]
 id = "pre-commit-runner"
-name = "commit 前の検査 runner"
+name = "commit 前のチェックの実行（harness check）"
 prevents = "検査を回さずに commit するのを防ぐ。[git.pre_commit] steps を計画に組み、.md だけの commit では文書の検査だけに縮める。所要時間を JSONL に残し、遅い工程を後から追える。各 step が指す道具は設定が決めるので、道具として名指しできない。鍵の形をした値を足す commit を止める（steps が空でも回る。形で見るので知らない形の鍵は通り、pre-commit を起動しない git の操作では回らない）"
 requires = ["git"]
 optional = []
@@ -389,7 +389,7 @@ gaps = "派生リポジトリが自前の runner を持つ場合、その runner
 
 [[feature]]
 id = "harness-entry"
-name = "名前を変えないハーネスの呼び方（agents-harness と bootstrap）"
+name = "名前を変えないハーネスの起動方法（agents-harness と bootstrap）"
 prevents = "初回だけ写すもの・CI・git の hook・package.json の断片・派生リポジトリの設定が内部の置き場を名指して、置き場を移すたびに派生リポジトリの持ち物と clone ごとの hook を書き換えることになるのを防ぐ（置き場を移した実績がある）。呼ぶ側は agents-harness の下位コマンドだけを名指し、内部の構成は package の対応表に閉じる。人とセッションは harness を名前で呼び（clone の中では mise が固定したバージョンを起動する）、hook の配線・git の hook・npm の scripts・CI の工程は bootstrap（.agents/harness/bin/bootstrap。POSIX の sh）をパスで呼ぶ。下位コマンドの一覧は harness --help が正本で、<下位コマンド> --help が道具の説明を出す。Node の検査は bun で起動する（宣言したバージョンを先に見る）。bootstrap と git の hook のように直接起動するファイルは、shebang と実行権限を両方持つ（ほかから読まれるだけのファイルはどちらも持たない。食い違いと、届けるファイルの一覧の executable と実体の mode の食い違いは T14 が見る）。bootstrap は、派生リポジトリでは mise where github:Vaduz/agents-harness@<conf.d の固定したバージョン>（バージョンを明示して clone の道具の全部を解かせない。固定の 1 行が読めなければバージョンなし）の置き場の harness を、ハーネスのリポジトリでは cargo が build した harness（target/debug/harness。古いか無ければ CLI と session-start-tools で先に build する）を起動する。固定したバージョンが入っていなければ同じバージョンで mise install を起動し、入れられないときは guard を止め（通すのは導入のコマンドと先頭の AGENT_GUARD_OK=1 だけ）、ほかの hook は 1 行出して抜け、CLI は 1 で抜ける"
 requires = []
 optional = ["bun", "mise"]
@@ -421,7 +421,7 @@ gaps = ""
 
 [[feature]]
 id = "lint-by-extension"
-name = "拡張子から決まる linter"
+name = "拡張子で決まる linter"
 prevents = "追跡ファイルに .sh / .py / .yml / .toml / workflow が在るのに誰も検査していない状態を防ぐ。判定は crates/agents-harness/src/languages/linters.rs の LINTERS の 1 か所。道具が無ければ入れ方を 1 行出して止めない"
 requires = ["git"]
 optional = ["mise", "shellcheck", "ruff", "yamllint", "taplo", "actionlint"]
@@ -453,7 +453,7 @@ gaps = "道具が無いマシンでは「測っていない」と出して緑に
 
 [[feature]]
 id = "code-size"
-name = "コードの大きさの検査（commit 前）"
+name = "コードの大きさのチェック（commit 前）"
 prevents = "ファイル・関数・引数の数が限度を超えたコードが、commit 前の検査にも点検にも CI にも出ないまま増えるのを防ぐ。限度を超えるものを止める（ファイル 300 行・関数 100 行・引数 7 つが既定）。言語ごとの測り方は crates/agents-harness/src/languages/size.rs の SIZES の 1 か所。言語が無ければ黙って通し、道具が無ければ「測っていない」と入れ方を 1 行出して止めない。派生リポジトリは [git.pre_commit] steps に工程を書き、点検が書いたかを見る"
 requires = ["git"]
 optional = ["mise", "cargo-clippy", "bun", "typescript"]
@@ -469,7 +469,7 @@ gaps = "道具が無いマシンでは「測っていない」と出して緑に
 
 [[feature]]
 id = "ts-syntax"
-name = "同梱 TS の構文検査（commit 前）"
+name = "同梱する TypeScript の構文チェック（commit 前）"
 prevents = "ルートに package.json が無いテンプレートで、同梱の .ts がコメントの書き方などで壊れたまま commit され、派生の全員の pre-commit が落ちるのを防ぐ。bun が無ければ「回さなかった」で通す"
 requires = []
 optional = ["bun"]
@@ -487,7 +487,7 @@ gaps = "doctor の項目が無い。bun が無いマシンでは、構文を見�
 
 [[feature]]
 id = "check-docs"
-name = "文書の参照の実在"
+name = "文書の参照先があるかのチェック"
 prevents = "リンク先のファイル・見出し・バッククォートの中のパス（文書とコードのコメント）・コードから文書への参照・ADR の一覧掲載と印・ラベルと行き先の食い違い・目次の網羅・npm scripts の名指しが腐るのを防ぐ。判定は git ls-files との照合に一本化"
 requires = ["git"]
 optional = []
@@ -519,7 +519,7 @@ gaps = ""
 
 [[feature]]
 id = "check-terms"
-name = "文書の旧語"
+name = "文書の使わない語"
 prevents = "用語の正本（src/agents_harness/docs/terms.md）で使わないと決めた語が、文書の散文に戻るのを防ぐ。ハーネスのリポジトリは使わない語の全部を、派生リポジトリは「派生でも検査」の語だけを見る。commit 前は --staged で、その commit に入る .md だけを見る"
 requires = ["git"]
 optional = []
@@ -551,7 +551,7 @@ gaps = ""
 
 [[feature]]
 id = "doc-drift"
-name = "文書とコードの共変更ずれ（読み直す順の候補）"
+name = "文書とコードの変更のずれ（読み直す順の候補）"
 prevents = "コードだけが直り文書が置き去りになった節を、commit 履歴から順位付けして読み直す入口にする。門ではない"
 requires = ["git"]
 optional = []
@@ -583,7 +583,7 @@ gaps = "Sudachi の組み込みの設定と実物の辞書の組は、検査で�
 
 [[feature]]
 id = "adr"
-name = "ADR の採番と一覧"
+name = "ADR の番号の割り当てと一覧"
 prevents = "セッションをまたいで ADR の番号が重複するのを防ぐ（origin の既定の branch の番号も避ける）。同じ番号の ADR が 2 本在る・置き場に在って一覧に無い ADR・一覧が読めない clone・取り下げ済みへの参照を check-docs が落とす"
 requires = []
 optional = []
@@ -599,7 +599,7 @@ gaps = "docs/adr/ は seed なので、一覧の書き方（README）の修正�
 
 [[feature]]
 id = "link-audit"
-name = "文書間リンクの意味監査の道具"
+name = "文書間のリンクの意味を監査するツール"
 prevents = "リンク先が参照元の主張と合っているかを 1 本ずつ読む重い作業で、台帳の作成と機械で掃ける分の除去を機械に任せ、手作業の範囲を削る。年に数回で、門ではない"
 requires = []
 optional = []
@@ -617,7 +617,7 @@ gaps = "doctor の項目が無い（門ではないので妥当）"
 
 [[feature]]
 id = "skills"
-name = "skill（発動条件つきの手順書）"
+name = "skill（使う条件を持つ手順書）"
 prevents = "手順が読まれずに事故る（tmp/ の踏み合い・Issue の閉じ方・長い関数の切り出し・文書の書き方）のを防ぐ。frontmatter がホストに読まれる形かを検査する（description に # を含むと落ちる形）。gh は fix-issue の手順が、bun は function-extraction の手順が使う"
 requires = []
 optional = ["gh", "bun"]
@@ -635,7 +635,7 @@ gaps = "doc-maintenance・fix-issue・function-extraction は seed（派生の�
 
 [[feature]]
 id = "node-checks"
-name = "Node / TypeScript の検査器（export・循環・mock・依存）"
+name = "Node・TypeScript のチェッカー（export・循環参照・mock・依存）"
 prevents = "使われない値 export・親子の循環 import・無効になった vi.mock・宣言していない依存（phantom dependency）が溜まるのを防ぐ。言語ガードで Node が無ければ skipped。ルートの package.json は src/agents_harness/package.fragment.json から写して作る（テンプレートのルートには置かない）"
 requires = ["bun", "package.json", "git"]
 optional = []
@@ -651,7 +651,7 @@ gaps = "判定の本体の判定表は tests/ の下の bun test の単体テス
 
 [[feature]]
 id = "check-derived"
-name = "派生リポジトリの形での検査"
+name = "派生リポジトリの形でのチェック"
 prevents = "ハーネスの変更が、同梱した seed を当てた派生リポジトリで実際に通るかを、派生の 1 回目を組んで確認する。一時ディレクトリの空の git の clone に、閉じた mise のいま起動しているバージョンの置き場に置いたこの実行ファイルで init を --language で選んだ言語（既定は ja）で打って届けるファイルとその言語の seed を当て（新しいリポジトリの作り方と同じ）、sync --check・check hook・doctor（.agents/* を無視する派生の形でも）と、docs/harness/overview.md の手順どおりの Node の 1 回目（断片から package.json・template apply で Node の seed・bun install・typecheck / lint / check:format）を回し、docs/harness/overview.md の commit 前の検査の例を実際に打って commit するところまで見る（例の腐りを止める）"
 requires = ["git", "bun", "mise"]
 optional = []
@@ -667,7 +667,7 @@ gaps = "doctor の項目が無い。commit 前には回さない（bun・ネッ�
 
 [[feature]]
 id = "harness-only"
-name = "ハーネスだけを入れた clone での自己検査"
+name = "ハーネスだけを入れた clone でのハーネス自身のチェック"
 prevents = "ハーネスの検査と点検が、派生リポジトリが自分で置くもの（seed に当たる README・AGENTS.md・CI など）を前提にするのを防ぐ。一時ディレクトリに閉じた mise の固定するバージョンの置き場にこの実行ファイルを置き、その実行ファイルで一時ディレクトリの空の git の clone に init し、届けたものを commit して、その clone の bootstrap から check（hook）と doctor が通ることを commit 前に見る。mise の置き場は一時ディレクトリに閉じ、ネットワークに出ない"
 requires = ["git", "mise"]
 optional = []
@@ -683,7 +683,7 @@ gaps = "doctor の項目は無い。mise が無いマシンでは回さない（
 
 [[feature]]
 id = "release-check"
-name = "tag を打つ前の照合（package の形のバージョン）"
+name = "tag を作る前の確認（package の形のバージョン）"
 prevents = "package の形では tag が package のバージョンになる。打とうとしている tag の名前の形（v<メジャー>.<マイナー>.<パッチ>）と、HEAD の crates/agents-harness/Cargo.toml のバージョンの食い違い、既に在る tag の打ち直し、ほかの v の形の tag より古いバージョン、clean でない clone や origin の main に無い commit への tag を、打つ前に見つけて理由つきで 1 で終わる。origin は git ls-remote で問い合わせるだけで、fetch もせず tag も打たない。打つのは人が確認してから"
 requires = ["git"]
 optional = []
@@ -717,7 +717,7 @@ gaps = "mise が在る clone ではバージョンの解決がレジストリに
 
 [[feature]]
 id = "features"
-name = "機能の登録簿"
+name = "機能のレジストリ"
 prevents = "機能が何で、何を防ぎ、何を前提にし、どのファイルで成り立ち、どう確認するかが 1 か所で読めない状態を防ぐ。この登録簿そのものが腐らないように doctor の T12 が読み、挙げたファイルの実在・doctor の項目 id の解決・機能ごとの前提の在否を見る。前提の在否は crates/agents-harness/src/languages/tools.rs の resolve を名前ごとに 1 回引くだけで、doctor は道具を導入しない"
 requires = []
 optional = []
@@ -733,7 +733,7 @@ gaps = "文面（prevents と gaps）の腐りは機械で見ていない。人�
 
 [[feature]]
 id = "github"
-name = "GitHub 側の設定（CI の workflow と Dependabot）"
+name = "GitHub の設定（CI の workflow と Dependabot）"
 prevents = "派生リポジトリの CI で、届けたファイルの一致（sync --check）・lint・検査・doctor が回らない状態と、依存の脆弱性の見逃しを防ぐ。CI の workflow（.github/workflows/harness-checks.yml）はハーネスが管理して届け、sync が中身と action のバージョンを更新する（設定の [github] workflows = false の clone へは届けない）。依存の脆弱性は、リポジトリの Dependabot alerts と security updates が見るので、依存の監査の workflow と dependabot.yml は届けない。GH は、この 2 つの設定が有効かを GitHub の API（gh api）で読み、書かない。派生の 1 回目を組む check-derived は、ハーネスのリポジトリの CI が回す。CI でハーネスを入れる工程に GitHub の token が渡らない workflow（token の無い問い合わせは IP ごとの上限に当たったときだけ落ち、jdx/mise-action の cache が当たる run は token が無くても通るので、CI の結果からは見つけにくい）を、doctor の GH-token が見つける。GitHub Actions が在るかどうかは手元では決められない"
 requires = ["GitHub Actions"]
 optional = ["mise", "gh"]
@@ -751,7 +751,7 @@ gaps = "GH は管理者の権限が無いと 2 つの設定を読めず、確認
 
 [[feature]]
 id = "workspace"
-name = "一時領域と台帳の分離（tmp/ と log/）"
+name = "一時ファイルとログのディレクトリの分離（tmp/ と log/）"
 prevents = "一時ファイルが検査の対象に混ざる・他セッションの作業ディレクトリを踏む・ログが commit に入るのを防ぐ。中身は gitignore で .gitkeep だけ追跡。持ち主の生死判別の道具を持つ"
 requires = ["git"]
 optional = []
@@ -767,7 +767,7 @@ gaps = ""
 
 [[feature]]
 id = "launch"
-name = "複数エージェントの起動係（Organizer と Worker）"
+name = "複数のエージェントの起動（Organizer と Worker）"
 prevents = "clone の用意とペインの起動を手で繰り返す手間と、役割文なしで Worker が立ち上がる事故を防ぐ。--check は 1 バイトも書かない。Worker の数は設定の最小と最大の範囲で、起動係が最小の数を開き、Organizer が harness workers で足し引きする（作業が 1 本のときに Worker が余って起動したままになることと、配置を書き換えて start し直さないと数を増やせないことを防ぐ）。remove は、エージェントが作業中・clone に commit していない変更や push していない commit があるときに止まり、clone は消さない。Organizer の clone の追跡しない設定のファイル（.env など）は、Worker の clone を用意・起動するときに、git が無視している写し先にだけ写す（Worker の clone に鍵が届かず作業が止まることを防ぐ。出力に値は出さない）。--web を付けると、tmux のセッションをブラウザから操作する ttyd の window を足す（Codex のペインや dashboard はこのマシンの端末からしか操作できないことを防ぐ。ttyd は loopback だけで待ち受け、origin を照合し、資格情報も URL の引数も使わず、port が使われていれば止まる。道具は --web のときだけ mise で入れる）。起動の行は commit した設定の [launch] から組み、配置の shell_command は読まない（許可された workers add が、配置の書き換えで任意のコマンドを走らせない）"
 requires = ["git", "tmux", "tmuxp", "claude"]
 optional = ["codex"]
@@ -814,7 +814,7 @@ gaps = "判定表は偽のエージェント（本物の claude と codex は起
 
 [[feature]]
 id = "config"
-name = "設定の対話と get / set（config）"
+name = "設定の対話と get・set（config）"
 prevents = "設定（.config/agent-harness.toml）を書く手段がファイルの手編集だけで、導入のときに決めるキーを探すのにコードを読むことになることを防ぐ。答えた・指定したキーの行だけを置き換える・足す・消し、ほかのバイトは変えない。書いた結果を toml で読み戻し、そのキーだけが変わっていなければ何も書かずに止める。知らないキー・設定が既定値に戻す型の値・表のキー・Worker の数の順の誤りは、書かずに理由を出して止める。書く前に変わる行を出し、--check は出すだけで書かない。標準入力が端末でないときの対話は、聞かずに終了コード 1 で止まる（エージェントや CI が答えを待って止まらない）。設定の単位 config を断った clone では、既定値と同じ値の写し（点検 T09 の defect）を作らない"
 requires = []
 optional = []
@@ -846,7 +846,7 @@ gaps = "doctor の T15 は claude と codex の導入済みのバージョンと
 
 [[feature]]
 id = "secrets"
-name = "秘密ファイルの読み取り拒否"
+name = "秘密ファイルの読み取りの拒否"
 prevents = ".env 系のファイルをエージェントが読むのを permissions.deny で防ぐ"
 requires = []
 optional = []

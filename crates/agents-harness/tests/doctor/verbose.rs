@@ -240,26 +240,26 @@ fn verbose_shows_the_failing_condition_of_c21_c23_c24_c25_in_the_display_languag
         |lang: &str| text(&run_isolated(&root, &["doctor", "-v", "--local"], &[(LANG_ENV, lang.to_string())]).stdout);
     let ja = run("ja");
     for line in [
-        "✗ 子として harness docs を起動すると、終了コード 0 で終わる",
+        "✗ harness docs を実行すると、終了コード 0 で終わる",
         "✗ ADR の番号が重複していない",
-        "✓ ADR のファイル名が全部、索引",
-        "✗ tmp/ の中のファイルを git が無視する",
-        "✗ [node] install の先頭の語が既知の runner",
+        "✓ すべての ADR のファイル名が、インデックス",
+        "✗ git が tmp/ の中のファイルを無視する",
+        "✗ [node] install の最初の語が runner の名前",
     ] {
         assert!(ja.contains(line), "{line}\n{ja}");
     }
     let en = run("en");
     for line in [
-        "✗ harness docs, started as a child, ends with exit code 0",
-        "✗ no ADR number is duplicated",
-        "✓ every ADR file name is in the text of the index",
-        "✗ the contents of tmp/ are gitignored",
-        "✗ if the first word of [node] install is a known runner",
+        "✗ harness docs ends with exit code 0",
+        "✗ no two ADRs have the same number",
+        "✓ the name of every ADR file is written in the index",
+        "✗ git ignores the files in tmp/",
+        "✗ if the first word of [node] install is the name of a runner",
     ] {
         assert!(en.contains(line), "{line}\n{en}");
     }
     assert!(
-        !en.contains("が重複していない") && !en.contains("の中身が gitignore"),
+        !en.contains("が重複していない") && !en.contains("中のファイルを無視する"),
         "{en}"
     );
 }
@@ -284,17 +284,17 @@ fn verbose_shows_the_failing_condition_of_c31_to_c34_in_the_display_language() {
         |lang: &str| text(&run_isolated(&root, &["doctor", "-v", "--local"], &[(LANG_ENV, lang.to_string())]).stdout);
     let ja = run("ja");
     assert!(
-        ja.contains("✗ 表にあるツール shellcheck が .config/mise/conf.d/harness-tools.toml に宣言されている"),
+        ja.contains("✗ shellcheck が .config/mise/conf.d/harness-tools.toml に宣言されている"),
         "{ja}"
     );
     assert!(
-        ja.contains("✓ 表にあるツール ruff が .config/mise/conf.d/harness-tools.toml に宣言されている"),
+        ja.contains("✓ ruff が .config/mise/conf.d/harness-tools.toml に宣言されている"),
         "{ja}"
     );
     assert!(ja.contains("✗ [coverage] min_changed が 0 から 100 までの整数"), "{ja}");
     let en = run("en");
     assert!(
-        en.contains("✗ the tool shellcheck of the table is declared in .config/mise/conf.d/harness-tools.toml"),
+        en.contains("✗ shellcheck is declared in .config/mise/conf.d/harness-tools.toml"),
         "{en}"
     );
     assert!(

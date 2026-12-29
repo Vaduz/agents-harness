@@ -106,7 +106,7 @@ impl Phrase {
             Phrase::TemplateRecord => msg_in!(
                 lang,
                 "doctor.doc.when.template_record",
-                "テンプレートの記録が在る clone でだけ出る"
+                "テンプレートの記録がある clone でだけ出る"
             ),
             Phrase::UsableHost => msg_in!(
                 lang,

@@ -51,7 +51,7 @@ fn c31_unreadable_list_of_installed_tools_is_not_checked_and_not_partial() {
     );
     assert_eq!(state(&rows, "C31"), "implemented");
     assert!(evidence(&rows, "C31")["notCheckedHere"]["installed"].is_string());
-    assert!(cell(&rows, "C31", "remediation").contains("もう一度回す"));
+    assert!(cell(&rows, "C31", "remediation").contains("もう一度実行する"));
     let (rows, _) = clean.rows_without_the_tools();
     assert_eq!(cells(&rows, "C31"), [PASS, MISSING, PASS]);
     assert_eq!(state(&rows, "C31"), "partial");

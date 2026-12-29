@@ -31,7 +31,7 @@ static REPOSITORY_VALID: Decl = Decl {
         msg_in!(
             lang,
             "doctor.c33.cond.repository",
-            "[language] repository が、書いていないか、言語（ja か en）である"
+            "[language] repository は、書かれていないか、ja か en"
         )
     },
     exceptions: &[],
@@ -46,7 +46,7 @@ static MESSAGE_VALID: Decl = Decl {
         msg_in!(
             lang,
             "doctor.c33.cond.message",
-            "[language] message が、書いていないか、言語（ja か en）である"
+            "[language] message は、書かれていないか、ja か en"
         )
     },
     exceptions: &[],
@@ -61,7 +61,7 @@ static ORGANIZER_REPLY_VALID: Decl = Decl {
         msg_in!(
             lang,
             "doctor.c33.cond.organizer_reply",
-            "[language] organizer_reply が、書いていないか、空か、言語（ja か en）である"
+            "[language] organizer_reply は、書かれていないか、空か、ja か en"
         )
     },
     exceptions: &[],
@@ -76,7 +76,7 @@ static WORKER_REPLY_VALID: Decl = Decl {
         msg_in!(
             lang,
             "doctor.c33.cond.worker_reply",
-            "[language] worker_reply が、書いていないか、空か、言語（ja か en）である"
+            "[language] worker_reply は、書かれていないか、空か、ja か en"
         )
     },
     exceptions: &[],
@@ -91,7 +91,7 @@ static GITHUB_VALID: Decl = Decl {
         msg_in!(
             lang,
             "doctor.c33.cond.github",
-            "[language] github が、書いていないか、空か、言語（ja か en）である"
+            "[language] github は、書かれていないか、空か、ja か en"
         )
     },
     exceptions: &[],
@@ -106,7 +106,7 @@ static TRANSLATION_READABLE: Decl = Decl {
         msg_in!(
             lang,
             "doctor.c33.cond.readable",
-            "同梱した {language} の訳が読める",
+            "実行ファイルに同梱した {language} の訳を読める",
             language = language
         )
     },
@@ -122,7 +122,7 @@ static DELIVERED_LANGUAGE: Decl = Decl {
         msg_in!(
             lang,
             "doctor.c33.cond.delivered",
-            "届けた文書の言語が、設定の言語と同じ（固定のファイルの記録が在るとき）"
+            "配布した文書の言語が、設定の言語と同じ（固定のファイルに記録があるとき）"
         )
     },
     exceptions: &[],
@@ -137,7 +137,7 @@ static SEED_LANGUAGE: Decl = Decl {
         msg_in!(
             lang,
             "doctor.c33.cond.seed",
-            "当てた seed が、設定の言語のバージョンのままである（テンプレートの記録が在る派生リポジトリ）"
+            "適用した seed が、設定の言語のバージョンである（テンプレートの記録がある派生リポジトリ）"
         )
     },
     exceptions: &[],
@@ -152,7 +152,7 @@ static TRANSLATION_RENDERS: Decl = Decl {
         msg_in!(
             lang,
             "doctor.c33.cond.renders",
-            "同梱した {language} の訳から文面を描ける",
+            "同梱した {language} の訳から、文を生成できる",
             language = language
         )
     },
@@ -210,7 +210,7 @@ pub fn check_c33() -> Vec<Row> {
         let reason = if differs {
             msg!(
                 "doctor.c33.cond.delivered_reason",
-                "届けた文書の言語は {delivered}（設定の言語は {repository}）",
+                "配布した文書の言語は {delivered}（設定の言語は {repository}）",
                 delivered = found,
                 repository = repository.code()
             )
@@ -231,7 +231,7 @@ pub fn check_c33() -> Vec<Row> {
         let reason = if differs {
             msg!(
                 "doctor.c33.cond.seed_reason",
-                "{count} 件が別の言語（{langs}）のバージョンのまま（設定の言語は {repository}）",
+                "{count} 件が別の言語（{langs}）のバージョン（設定の言語は {repository}）",
                 count = others.len(),
                 langs = list(&seed_langs(others)),
                 repository = repository.code()
@@ -303,11 +303,11 @@ fn configured_cell(draft: &mut Draft, written: Option<&toml::Value>) {
     match note {
         Some(ConfiguredNote::BadValue) => draft.notes.push(msg!(
             "doctor.c33.bad_value",
-            "[language] repository は \"ja\" か \"en\" で書く"
+            "[language] repository には \"ja\" か \"en\" を書く"
         )),
         Some(ConfiguredNote::Write) => draft.notes.push(msg!(
             "doctor.c33.write",
-            "[language] repository を書いていないので、既定の言語（{default}）で届ける。別の言語を使うなら \"ja\" か \"en\" で書く",
+            "[language] repository が書かれていないので、既定の言語（{default}）でファイルを配布する。別の言語を使うなら \"ja\" か \"en\" を書く",
             default = i18n::language::default_lang().code()
         )),
         None => {}
@@ -331,7 +331,7 @@ fn message_cell(draft: &mut Draft, written: Option<&toml::Value>) {
     if is_language == Some(false) {
         draft.notes.push(msg!(
             "doctor.c33.bad_message",
-            "[language] message は \"ja\" か \"en\" で書く"
+            "[language] message には \"ja\" か \"en\" を書く"
         ));
         draft
             .conds
@@ -352,7 +352,7 @@ fn reply_cell(draft: &mut Draft, decl: &'static Decl, key: &str, written: Option
     if is_language == Some(false) {
         draft.notes.push(msg!(
             "doctor.c33.bad_reply",
-            "[language] {key} は \"ja\" か \"en\" で書く（空か、行を消せばリポジトリの言語になる）",
+            "[language] {key} には \"ja\" か \"en\" を書く。空にするか行を削除すると、リポジトリの言語になる",
             key = key
         ));
         draft
@@ -380,7 +380,7 @@ fn translation_cells(draft: &mut Draft) {
                     .put(&TRANSLATION_READABLE, lang.code(), Outcome::Fail, why.as_str());
                 draft.notes.push(msg!(
                     "doctor.c33.unreadable",
-                    "同梱した {lang} の訳を読めない（{why}。ハーネスの不具合として報告する）",
+                    "同梱した {lang} の訳を読めない（{why}）。ハーネスの不具合として報告する",
                     lang = lang.code(),
                     why = why
                 ));
@@ -394,7 +394,7 @@ fn translation_cells(draft: &mut Draft) {
                     .put(&TRANSLATION_RENDERS, lang.code(), Outcome::Fail, why.as_str());
                 draft.notes.push(msg!(
                     "doctor.c33.cannot_render",
-                    "{lang} の訳から文面を描けない（{why}。ハーネスの不具合として報告する）",
+                    "{lang} の訳から文を生成できない（{why}）。ハーネスの不具合として報告する",
                     lang = lang.code(),
                     why = why
                 ));
@@ -424,7 +424,7 @@ fn note_delivered_differs(draft: &mut Draft, delivered: Option<&str>, repository
     };
     draft.notes.push(msg!(
         "doctor.c33.delivered_differs",
-        "届けた文書の言語 {delivered} が設定の言語 {repository} と違う（harness sync を打って届け直す）",
+        "配布した文書の言語 {delivered} が、設定の言語 {repository} と違う。harness sync を実行して配布し直す",
         delivered = found,
         repository = repository.code()
     ));
@@ -475,9 +475,7 @@ fn note_seed_differs(draft: &mut Draft, others: &[(String, Lang)], repository: L
     }
     draft.notes.push(msg!(
         "doctor.c33.seed_differs",
-        "当てた seed のうち {count} 件が別の言語（{langs}）のバージョンのまま（設定の言語は {repository}）。harness template apply --check で\
-         見てから harness template apply で当て直す（手を入れていないファイルは今のバージョンに替わり、手を入れたファイルは\
-         --resolved か --overwrite で整える）",
+        "適用した seed のうち {count} 件が別の言語（{langs}）のバージョン（設定の言語は {repository}）。harness template apply --check で内容を確認してから、harness template apply を実行する。変更していないファイルは今のバージョンに置き換わる。変更したファイルには --resolved か --overwrite を指定する",
         count = others.len(),
         langs = list(&seed_langs(others)),
         repository = repository.code()

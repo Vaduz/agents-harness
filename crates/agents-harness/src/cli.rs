@@ -604,7 +604,7 @@ pub const COMMANDS: &[Command] = &[
         text: || {
             msg!(
                 "cli.command.doctor_doc",
-                "docs/doctor.md と英語版の各欄が確認している条件の行が、項目の宣言した条件と一致するかを見る（--write で書き直す。ハーネスのリポジトリでだけ）"
+                "doctor の項目の文書にある条件の行が、コードの宣言と一致するかを確認する（--write で書き直す。ハーネスのリポジトリでだけ）"
             )
         },
     },

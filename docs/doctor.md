@@ -746,230 +746,330 @@
 ### C16 使っていない値の export
 
 - 位置づけ: 重要度 2（高）、親 T05
-- 内容: Node の検査器 `exports`。値として export されているのに、どこからも使われていないものを見つける。検査器の内容は `src/agents_harness/README.md` の「検査器と doctor の項目」、回し方は `src/agents_harness/docs/languages.md` の「Node の検査は登録したコマンドを回して判定する」にある。
+- 内容: 値を export しているのに、どこからも使われていないものが無いか。Node のチェッカー `exports` で調べる。チェッカーの内容は `src/agents_harness/README.md` の「検査器と doctor の項目」、実行のしかたは `src/agents_harness/docs/languages.md` の「Node の検査は登録したコマンドを回して判定する」にある。
 - 設定:
-  - `listed` — この検査器の名前が [node] checks に並んでいるか、[node.commands] に登録してある。missing: [node] checks が空で、[node.commands] にも登録が無い（まだ何も設定していない）
+  - `listed` — このチェッカーの名前が [node] checks にあるか、[node.commands] にコマンドがある。missing: [node] checks が空で、[node.commands] にもコマンドが無い（まだ何も設定していない）
 - 実体:
-  - `checker.file` — 同梱の検査器が package に在る（派生リポジトリでは実行ファイルへの同梱、ハーネスのリポジトリでは clone の中のファイル）（[node.commands] に登録せず、同梱のチェッカーを実行する項目でだけ出る）
-  - `node_modules.present` — clone に node_modules が在る（依存を入れてある。登録したコマンドを回すときも要る）。missing: node_modules が無い（依存を入れていない） ／ [node] checks が空で、[node.commands] にも登録が無い（まだ何も設定していない）。確認しない: 同梱の検査器が無いので、見ていない
+  - `checker.file` — 同梱のチェッカーがある（派生リポジトリでは実行ファイルに同梱、ハーネスのリポジトリでは clone の中のファイル）（[node.commands] に登録せず、同梱のチェッカーを実行する項目でだけ出る）
+  - `node_modules.present` — clone に node_modules がある（依存パッケージをインストールしてある。[node.commands] のコマンドを実行するときも必要）。missing: node_modules が無い（依存パッケージをインストールしていない） ／ [node] checks が空で、[node.commands] にもコマンドが無い（まだ何も設定していない）。確認しない: 同梱のチェッカーが無いので、確認していない
 - 動作:
-  - `exit.zero` — 登録したコマンド（無ければ同梱の検査器）を回すと、終了コード 0 で終わる（標準入力を閉じ、GIT_* を渡さない）。missing: <コマンド> が見つからないか、bun・typescript が無い（終了コード 127） ／ [node] checks が空で、[node.commands] にも登録が無い（まだ何も設定していない）。確認しない: 同梱の検査器が無いので、回していない ／ node_modules が無いので、回していない ／ <コマンド> が 120 秒で終わらなかったので、動作は確認していない（doctor は 120 秒より長い検査を待たない。doctor に確認させるなら、120 秒以内に終わる範囲へ絞ったコマンドを、この検査器の名前で [node.commands] に登録する）
-- 状態: 3 欄が pass なら implemented（時間切れで動作が確認しない欄のときも implemented）。指摘が出れば defect（コードの状態で変わるので、指摘が出る commit の後は doctor の終了コードが 1 になる）。同梱の検査器が無ければ defect（`node_modules` も無いときも、検査器が無いほうが先で defect）。`node_modules` が無い・127 のときは pass と missing の欄が混ざり partial。`[node] checks` も `[node.commands]` も空なら、3 欄とも missing（書き方を直し方に出す）。`[node] checks` か `[node.commands]` に何かが並び、この検査器だけが無いときは disabled（回さない設定）。言語ガードが Node を無効にしているときは skipped（`package.json` が無い。言語ガードを読めないときも skipped）、`[node] enabled = false` なら disabled。回すときは、登録したコマンドを `/bin/sh -c` で、無ければ同梱の検査器を、標準入力を閉じ、`GIT_*` を渡さずに回す。終了コード 127 は、コマンドや bun・typescript が無いとき（起動自体に失敗したときも 127 に丸める）で、missing。それ以外（信号で終わったときを含む）の 0 でない終了コードは fail。回せない状態（実体が fail か missing）のときと、120 秒で終わらなかったときは、動作を確認しない欄にする（時間切れはマシンの負荷で結果が変わるので、fail にしない。登録するコマンドを 120 秒以内に終わる範囲へ絞る作業は、確認しない欄の理由に出る）。同梱の検査器を回すときの置き場は、派生リポジトリでは実行ファイルへの同梱、ハーネスのリポジトリでは clone の中のファイル。
-- ソース: `crates/agents-harness/src/agents/doctor/node.rs`（`check_node_checks` が返す）、条件は `crates/agents-harness/src/agents/doctor/node/decls.rs`、行は `crates/agents-harness/src/agents/doctor/node/rows.rs`
+  - `exit.zero` — [node.commands] のコマンド（無ければ同梱のチェッカー）を実行すると、終了コード 0 で終わる（標準入力を閉じ、GIT_* を渡さない）。missing: <コマンド> か、bun か typescript が見つからない（終了コード 127） ／ [node] checks が空で、[node.commands] にもコマンドが無い（まだ何も設定していない）。確認しない: 同梱のチェッカーが無いので、実行していない ／ node_modules が無いので、実行していない ／ <コマンド> が 120 秒以内に終了しなかったので、確認していない（doctor は 120 秒より長いチェックを待たない。doctor に確認させるには、120 秒以内に終わる範囲に絞ったコマンドを、このチェッカーの名前で [node.commands] に書く）
+- 状態:
+  - 3 つが pass なら implemented。
+  - 指摘が出れば defect。結果はコードの状態で変わるので、指摘の出る commit の後は doctor の終了コードが 1 になる。
+  - 同梱のチェッカーが無ければ defect。`node_modules` も無いときも defect。
+  - ディレクトリ `node_modules` が無いとき、終了コード 127 のときは、pass の観点と missing の観点があり partial。
+  - 設定の `[node] checks` が空で `[node.commands]` にもコマンドが無ければ、3 つとも missing。
+  - 設定の `[node] checks` か `[node.commands]` にほかの名前だけがあるときは disabled（実行しない設定）。
+  - Node の言語ガードが無効なときは skipped（`package.json` が無い。言語ガードを読めないときも同じ）。
+  - 設定が `[node] enabled = false` なら disabled。
+  - コマンドが制限時間内に終わらないときは、「動作」を確認しない。項目は implemented のまま。結果はマシンの負荷で変わるので、fail にしない。
+- 実行のしかた:
+  - 設定の `[node.commands]` にコマンドがあれば `/bin/sh -c` で実行し、無ければ同梱のチェッカーを実行する。どちらも標準入力を閉じ、`GIT_*` を渡さない。
+  - 終了コード 127 は、コマンドか bun か typescript が見つからないときで、missing。起動に失敗したときも 127 にする。
+  - 0 と 127 以外の終了コードは fail。シグナルで終了したときも fail。
+  - 同梱のチェッカーは、派生リポジトリでは実行ファイルの中に、ハーネスのリポジトリでは clone の中のファイルにある。
+- 次にすること: 空の設定には書き方を、インストールしていない依存パッケージにはインストールのコマンドを出力する。指摘があるときは、出力の末尾を付けて、直すように出力する。制限時間の超過は、次にすることではなく「確認しない」の理由に、コマンドを絞る方法を出力する。
+- ソース: `crates/agents-harness/src/agents/doctor/node.rs`（`check_node_checks` が返す）。条件は `crates/agents-harness/src/agents/doctor/node/decls.rs`、行は `crates/agents-harness/src/agents/doctor/node/rows.rs`。
 
 ### C17 親子の循環参照
 
 - 位置づけ: 重要度 2（高）、親 T05
-- 内容: Node の検査器 `cycles`。モジュール間の親子の循環参照を見つける。
+- 内容: モジュール間に、親子の循環参照が無いか。Node のチェッカー `cycles` で調べる。
 - 設定:
-  - `listed` — この検査器の名前が [node] checks に並んでいるか、[node.commands] に登録してある。missing: [node] checks が空で、[node.commands] にも登録が無い（まだ何も設定していない）
+  - `listed` — このチェッカーの名前が [node] checks にあるか、[node.commands] にコマンドがある。missing: [node] checks が空で、[node.commands] にもコマンドが無い（まだ何も設定していない）
 - 実体:
-  - `checker.file` — 同梱の検査器が package に在る（派生リポジトリでは実行ファイルへの同梱、ハーネスのリポジトリでは clone の中のファイル）（[node.commands] に登録せず、同梱のチェッカーを実行する項目でだけ出る）
-  - `node_modules.present` — clone に node_modules が在る（依存を入れてある。登録したコマンドを回すときも要る）。missing: node_modules が無い（依存を入れていない） ／ [node] checks が空で、[node.commands] にも登録が無い（まだ何も設定していない）。確認しない: 同梱の検査器が無いので、見ていない
+  - `checker.file` — 同梱のチェッカーがある（派生リポジトリでは実行ファイルに同梱、ハーネスのリポジトリでは clone の中のファイル）（[node.commands] に登録せず、同梱のチェッカーを実行する項目でだけ出る）
+  - `node_modules.present` — clone に node_modules がある（依存パッケージをインストールしてある。[node.commands] のコマンドを実行するときも必要）。missing: node_modules が無い（依存パッケージをインストールしていない） ／ [node] checks が空で、[node.commands] にもコマンドが無い（まだ何も設定していない）。確認しない: 同梱のチェッカーが無いので、確認していない
 - 動作:
-  - `exit.zero` — 登録したコマンド（無ければ同梱の検査器）を回すと、終了コード 0 で終わる（標準入力を閉じ、GIT_* を渡さない）。missing: <コマンド> が見つからないか、bun・typescript が無い（終了コード 127） ／ [node] checks が空で、[node.commands] にも登録が無い（まだ何も設定していない）。確認しない: 同梱の検査器が無いので、回していない ／ node_modules が無いので、回していない ／ <コマンド> が 120 秒で終わらなかったので、動作は確認していない（doctor は 120 秒より長い検査を待たない。doctor に確認させるなら、120 秒以内に終わる範囲へ絞ったコマンドを、この検査器の名前で [node.commands] に登録する）
-- 状態: C16 と同じ。名前は `cycles`。
-- ソース: `crates/agents-harness/src/agents/doctor/node.rs`（`check_node_checks` が返す）、条件は `crates/agents-harness/src/agents/doctor/node/decls.rs`、行は `crates/agents-harness/src/agents/doctor/node/rows.rs`
+  - `exit.zero` — [node.commands] のコマンド（無ければ同梱のチェッカー）を実行すると、終了コード 0 で終わる（標準入力を閉じ、GIT_* を渡さない）。missing: <コマンド> か、bun か typescript が見つからない（終了コード 127） ／ [node] checks が空で、[node.commands] にもコマンドが無い（まだ何も設定していない）。確認しない: 同梱のチェッカーが無いので、実行していない ／ node_modules が無いので、実行していない ／ <コマンド> が 120 秒以内に終了しなかったので、確認していない（doctor は 120 秒より長いチェックを待たない。doctor に確認させるには、120 秒以内に終わる範囲に絞ったコマンドを、このチェッカーの名前で [node.commands] に書く）
+- 状態: C16 と同じ。チェッカーの名前は `cycles`。
+- ソース: `crates/agents-harness/src/agents/doctor/node.rs`（`check_node_checks` が返す）。条件は `crates/agents-harness/src/agents/doctor/node/decls.rs`、行は `crates/agents-harness/src/agents/doctor/node/rows.rs`。
 
 ### C18 無効になった mock
 
 - 位置づけ: 重要度 2（高）、親 T05
-- 内容: Node の検査器 `mocks`。テストの mock が、もう存在しない対象を指していないか。
+- 内容: テストの mock が、存在しない対象を指していないか。Node のチェッカー `mocks` で調べる。
 - 設定:
-  - `listed` — この検査器の名前が [node] checks に並んでいるか、[node.commands] に登録してある。missing: [node] checks が空で、[node.commands] にも登録が無い（まだ何も設定していない）
+  - `listed` — このチェッカーの名前が [node] checks にあるか、[node.commands] にコマンドがある。missing: [node] checks が空で、[node.commands] にもコマンドが無い（まだ何も設定していない）
 - 実体:
-  - `checker.file` — 同梱の検査器が package に在る（派生リポジトリでは実行ファイルへの同梱、ハーネスのリポジトリでは clone の中のファイル）（[node.commands] に登録せず、同梱のチェッカーを実行する項目でだけ出る）
-  - `node_modules.present` — clone に node_modules が在る（依存を入れてある。登録したコマンドを回すときも要る）。missing: node_modules が無い（依存を入れていない） ／ [node] checks が空で、[node.commands] にも登録が無い（まだ何も設定していない）。確認しない: 同梱の検査器が無いので、見ていない
+  - `checker.file` — 同梱のチェッカーがある（派生リポジトリでは実行ファイルに同梱、ハーネスのリポジトリでは clone の中のファイル）（[node.commands] に登録せず、同梱のチェッカーを実行する項目でだけ出る）
+  - `node_modules.present` — clone に node_modules がある（依存パッケージをインストールしてある。[node.commands] のコマンドを実行するときも必要）。missing: node_modules が無い（依存パッケージをインストールしていない） ／ [node] checks が空で、[node.commands] にもコマンドが無い（まだ何も設定していない）。確認しない: 同梱のチェッカーが無いので、確認していない
 - 動作:
-  - `exit.zero` — 登録したコマンド（無ければ同梱の検査器）を回すと、終了コード 0 で終わる（標準入力を閉じ、GIT_* を渡さない）。missing: <コマンド> が見つからないか、bun・typescript が無い（終了コード 127） ／ [node] checks が空で、[node.commands] にも登録が無い（まだ何も設定していない）。確認しない: 同梱の検査器が無いので、回していない ／ node_modules が無いので、回していない ／ <コマンド> が 120 秒で終わらなかったので、動作は確認していない（doctor は 120 秒より長い検査を待たない。doctor に確認させるなら、120 秒以内に終わる範囲へ絞ったコマンドを、この検査器の名前で [node.commands] に登録する）
-- 状態: C16 と同じ。名前は `mocks`。
-- ソース: `crates/agents-harness/src/agents/doctor/node.rs`（`check_node_checks` が返す）、条件は `crates/agents-harness/src/agents/doctor/node/decls.rs`、行は `crates/agents-harness/src/agents/doctor/node/rows.rs`
+  - `exit.zero` — [node.commands] のコマンド（無ければ同梱のチェッカー）を実行すると、終了コード 0 で終わる（標準入力を閉じ、GIT_* を渡さない）。missing: <コマンド> か、bun か typescript が見つからない（終了コード 127） ／ [node] checks が空で、[node.commands] にもコマンドが無い（まだ何も設定していない）。確認しない: 同梱のチェッカーが無いので、実行していない ／ node_modules が無いので、実行していない ／ <コマンド> が 120 秒以内に終了しなかったので、確認していない（doctor は 120 秒より長いチェックを待たない。doctor に確認させるには、120 秒以内に終わる範囲に絞ったコマンドを、このチェッカーの名前で [node.commands] に書く）
+- 状態: C16 と同じ。チェッカーの名前は `mocks`。
+- ソース: `crates/agents-harness/src/agents/doctor/node.rs`（`check_node_checks` が返す）。条件は `crates/agents-harness/src/agents/doctor/node/decls.rs`、行は `crates/agents-harness/src/agents/doctor/node/rows.rs`。
 
 ### C19 宣言していない依存
 
 - 位置づけ: 重要度 2（高）、親 T05
-- 内容: Node の検査器 `deps`。import しているのに `package.json` に宣言していない依存を見つける。
+- 内容: `package.json` に宣言していない依存パッケージを import していないか。Node のチェッカー `deps` で調べる。
 - 設定:
-  - `listed` — この検査器の名前が [node] checks に並んでいるか、[node.commands] に登録してある。missing: [node] checks が空で、[node.commands] にも登録が無い（まだ何も設定していない）
+  - `listed` — このチェッカーの名前が [node] checks にあるか、[node.commands] にコマンドがある。missing: [node] checks が空で、[node.commands] にもコマンドが無い（まだ何も設定していない）
 - 実体:
-  - `checker.file` — 同梱の検査器が package に在る（派生リポジトリでは実行ファイルへの同梱、ハーネスのリポジトリでは clone の中のファイル）（[node.commands] に登録せず、同梱のチェッカーを実行する項目でだけ出る）
-  - `node_modules.present` — clone に node_modules が在る（依存を入れてある。登録したコマンドを回すときも要る）。missing: node_modules が無い（依存を入れていない） ／ [node] checks が空で、[node.commands] にも登録が無い（まだ何も設定していない）。確認しない: 同梱の検査器が無いので、見ていない
+  - `checker.file` — 同梱のチェッカーがある（派生リポジトリでは実行ファイルに同梱、ハーネスのリポジトリでは clone の中のファイル）（[node.commands] に登録せず、同梱のチェッカーを実行する項目でだけ出る）
+  - `node_modules.present` — clone に node_modules がある（依存パッケージをインストールしてある。[node.commands] のコマンドを実行するときも必要）。missing: node_modules が無い（依存パッケージをインストールしていない） ／ [node] checks が空で、[node.commands] にもコマンドが無い（まだ何も設定していない）。確認しない: 同梱のチェッカーが無いので、確認していない
 - 動作:
-  - `exit.zero` — 登録したコマンド（無ければ同梱の検査器）を回すと、終了コード 0 で終わる（標準入力を閉じ、GIT_* を渡さない）。missing: <コマンド> が見つからないか、bun・typescript が無い（終了コード 127） ／ [node] checks が空で、[node.commands] にも登録が無い（まだ何も設定していない）。確認しない: 同梱の検査器が無いので、回していない ／ node_modules が無いので、回していない ／ <コマンド> が 120 秒で終わらなかったので、動作は確認していない（doctor は 120 秒より長い検査を待たない。doctor に確認させるなら、120 秒以内に終わる範囲へ絞ったコマンドを、この検査器の名前で [node.commands] に登録する）
-- 状態: C16 と同じ。名前は `deps`。同梱の検査器の置き場だけが `deps/` の下にある。
-- ソース: `crates/agents-harness/src/agents/doctor/node.rs`（`check_node_checks` が返す）、条件は `crates/agents-harness/src/agents/doctor/node/decls.rs`、行は `crates/agents-harness/src/agents/doctor/node/rows.rs`
+  - `exit.zero` — [node.commands] のコマンド（無ければ同梱のチェッカー）を実行すると、終了コード 0 で終わる（標準入力を閉じ、GIT_* を渡さない）。missing: <コマンド> か、bun か typescript が見つからない（終了コード 127） ／ [node] checks が空で、[node.commands] にもコマンドが無い（まだ何も設定していない）。確認しない: 同梱のチェッカーが無いので、実行していない ／ node_modules が無いので、実行していない ／ <コマンド> が 120 秒以内に終了しなかったので、確認していない（doctor は 120 秒より長いチェックを待たない。doctor に確認させるには、120 秒以内に終わる範囲に絞ったコマンドを、このチェッカーの名前で [node.commands] に書く）
+- 状態: C16 と同じ。チェッカーの名前は `deps`。同梱のチェッカーのディレクトリだけが `deps/` の下にある。
+- ソース: `crates/agents-harness/src/agents/doctor/node.rs`（`check_node_checks` が返す）。条件は `crates/agents-harness/src/agents/doctor/node/decls.rs`、行は `crates/agents-harness/src/agents/doctor/node/rows.rs`。
 
 ### C21 文書のパス・アンカー・登録漏れ
 
 - 位置づけ: 重要度 3（中）、親 なし
-- 内容: 文書のリンクが実在する先と見出しを指しているか、目次が文書を網羅しているか。検査器（`harness docs`）が持つ判定の本体は、バッククォートの中のパス・リンクの見出し・コードからの参照・実在しない文書への参照・外部の ADR の書き方・ADR のステータスと一覧の整合・ADR の参照元の逆リンク・手順書のスクリプト名の実在。doctor は、検査器が動くかと終了コードを見る。
+- 内容: 文書のリンク先と見出しがあるか、目次にすべての文書があるか。判定するのは `harness docs` で、doctor は `harness docs` を実行して終了コードを確認する。`harness docs` は、バッククォートの中のパス、リンクの見出し、コードからの参照、存在しない文書への参照、外部の ADR の書き方、ADR のステータスと一覧の一致、ADR を参照する側への逆リンク、手順の文書に書いたスクリプト名をチェックする。
 - 設定:
   - `configured.fixed` — この観点で確認するものは無い（常に pass）。missing: [docs] index のファイルが無い（未設定）
 - 実体:
   - `installed.fixed` — この観点で確認するものは無い（常に pass）。missing: [docs] index のファイルが無い（未設定）
 - 動作:
-  - `docs.exit_zero` — 子として harness docs を起動すると、終了コード 0 で終わる。missing: [docs] index のファイルが無い（未設定）。確認しない: <プロセス> が 60 秒以内に終了しなかったので、確認していない（doctor は 60 秒より長い処理を待たない）
-- 状態: implemented か defect。`[docs] enabled = false` なら disabled。`[docs] index` のファイルが無い・未設定なら、3 欄とも missing（目次のファイルを書く作業を直し方に出す）。`harness docs` が時間切れなら、動作は確認しない欄にする。
+  - `docs.exit_zero` — harness docs を実行すると、終了コード 0 で終わる。missing: [docs] index のファイルが無い（未設定）。確認しない: <プロセス> が 60 秒以内に終了しなかったので、確認していない（doctor は 60 秒より長い処理を待たない）
+- 状態:
+  - implemented か defect。
+  - 設定が `[docs] enabled = false` なら disabled。
+  - 設定の `[docs] index` が未設定か、そのファイルが無ければ、3 つとも missing。
+  - コマンド `harness docs` がタイムアウトしたときは、「動作」を確認しない。
+- 次にすること: 目次の文書が無いときは、作って `[docs] index` に書くように出力する。`harness docs` が失敗したときは、実行して指摘に従って直すように出力する。
 - ソース: `crates/agents-harness/src/agents/doctor/c/c21.rs`
 
 ### C23 ADR の検出と採番
 
 - 位置づけ: 重要度 3（中）、親 C21
-- 内容: ADR の置き場（`[docs] adr_dir`。既定は `docs/adr/`）の ADR の番号が重複していないか、ADR のファイル名が索引（`[docs] adr_index`。空なら置き場の `README.md`）に載っているか、採番の道具（`adr-next --list`）が動くか。
+- 内容: ADR の番号が重複していないか、ADR のファイル名がインデックスにあるか、番号を割り当てるコマンド `adr-next --list` が動くか。ADR のディレクトリは `[docs] adr_dir`（既定は `docs/adr/`）、インデックスは `[docs] adr_index`（空ならそのディレクトリの `README.md`）。
 - 設定:
-  - `configured.fixed` — この観点で確認するものは無い（常に pass）。missing: <ディレクトリ>/ を置いていない（seed を消した派生リポジトリか、seed を持たないハーネスのリポジトリ）
+  - `configured.fixed` — この観点で確認するものは無い（常に pass）。missing: <ディレクトリ>/ が無い（seed を削除した派生リポジトリか、seed を持たないハーネスのリポジトリ）
 - 実体:
-  - `installed.fixed` — この観点で確認するものは無い（常に pass）。missing: <ディレクトリ>/ を置いていない（seed を消した派生リポジトリか、seed を持たないハーネスのリポジトリ）
+  - `installed.fixed` — この観点で確認するものは無い（常に pass）。missing: <ディレクトリ>/ が無い（seed を削除した派生リポジトリか、seed を持たないハーネスのリポジトリ）
 - 動作:
-  - `numbers.unique` — ADR の番号が重複していない（ADR の置き場にある、名前の頭が 4 桁の数字と - の .md を数える）。missing: <ディレクトリ>/ を置いていない（seed を消した派生リポジトリか、seed を持たないハーネスのリポジトリ）
-  - `index.listed` — ADR のファイル名が全部、索引（[docs] adr_index。空なら置き場の README.md）の本文に含まれる（索引を読めないときは満たす）。missing: <ディレクトリ>/ を置いていない（seed を消した派生リポジトリか、seed を持たないハーネスのリポジトリ）
-  - `adr_next.list` — 採番の道具 adr-next --list が終了コード 0 で終わる。missing: <ディレクトリ>/ を置いていない（seed を消した派生リポジトリか、seed を持たないハーネスのリポジトリ）。確認しない: <プロセス> が 60 秒以内に終了しなかったので、確認していない（doctor は 60 秒より長い処理を待たない）
-- 状態: implemented か defect。索引に載っているかは、索引の本文にファイル名が含まれるかだけで、リンクかは見ない。置き場が無ければ（既定の `docs/adr/` は seed なので、seed を消した派生リポジトリか、seed を持たないハーネスのリポジトリ）3 欄とも missing（置く手順を直し方に出す）。`adr-next --list` が時間切れなら、番号の重複と索引の漏れが無い限り、動作は確認しない欄にする（有れば fail）。
+  - `numbers.unique` — ADR の番号が重複していない（ADR のディレクトリにある .md のうち、名前が 4 桁の数字と - で始まるものを数える）。missing: <ディレクトリ>/ が無い（seed を削除した派生リポジトリか、seed を持たないハーネスのリポジトリ）
+  - `index.listed` — すべての ADR のファイル名が、インデックス（[docs] adr_index。空なら ADR のディレクトリの README.md）に書かれている（インデックスを読めないときは pass）。missing: <ディレクトリ>/ が無い（seed を削除した派生リポジトリか、seed を持たないハーネスのリポジトリ）
+  - `adr_next.list` — 番号を割り当てるコマンド adr-next の --list が、終了コード 0 で終わる。missing: <ディレクトリ>/ が無い（seed を削除した派生リポジトリか、seed を持たないハーネスのリポジトリ）。確認しない: <プロセス> が 60 秒以内に終了しなかったので、確認していない（doctor は 60 秒より長い処理を待たない）
+- 状態:
+  - implemented か defect。
+  - ADR のディレクトリが無ければ、3 つとも missing。既定の `docs/adr/` は seed なので、seed を削除した派生リポジトリと、seed を持たないハーネスのリポジトリが当たる。
+  - コマンド `adr-next --list` がタイムアウトしたとき、番号の重複もインデックスの漏れも無ければ「動作」を確認しない。あれば fail。
+- 観測の範囲: インデックスは、本文にファイル名が含まれるかだけを確認する。リンクかどうかは確認しない。
+- 次にすること: ディレクトリが無いときは配置の方法を出力する。それ以外は、番号の重複とインデックスの漏れを直し、どちらも無ければ `harness adr-next --list` のエラーを直すように出力する。
 - ソース: `crates/agents-harness/src/agents/doctor/c/c23.rs`
 
 ### C24 一時ディレクトリをチェックの対象から外す
 
 - 位置づけ: 重要度 3（中）、親 T01
-- 内容: 使い捨ての作業領域 `tmp/` が、git の追跡と、Node の道具の検査の対象から外れているか。外れていないと、使い捨てのコードが本体の検査で落ちる。
+- 内容: 作業用のディレクトリ `tmp/` を、git と Node のツールが対象にしないようにしてあるか。してないと、使い捨てのコードがこのリポジトリのチェックでエラーになる。
 - 設定:
-  - `tmp.ignored` — tmp/ の中身が gitignore されている（tmp/probe.ts を git check-ignore に掛けると終了コード 0）。missing: <パス> がこの clone に無い（テンプレートが置くファイル）。確認しない: <プロセス> が 60 秒以内に終了しなかったので、確認していない（doctor は 60 秒より長い処理を待たない）
+  - `tmp.ignored` — git が tmp/ の中のファイルを無視する（git check-ignore tmp/probe.ts が終了コード 0 で終わる）。missing: <パス> がこの clone に無い（テンプレートが置くファイル）。確認しない: <プロセス> が 60 秒以内に終了しなかったので、確認していない（doctor は 60 秒より長い処理を待たない）
   - `absent_seed.configured` — テンプレートが置くファイルがこの clone にある（すべて pass する clone には出ない）。missing: <パス> がこの clone に無い（テンプレートが置くファイル）
 - 実体:
-  - `prettierignore.excludes_tmp` — .config/prettierignore の本文に tmp が含まれる（Node の道具を置き場ごと消した clone では見ない）
-  - `tsconfig.excludes_tmp` — tsconfig.json の本文に tmp が含まれる（Node の道具を置き場ごと消した clone では見ない）
-  - `bunfig.excludes_tmp` — bunfig.toml の本文に tmp が含まれる（Node の道具を置き場ごと消した clone では見ない）
-  - `eslint.excludes_tmp` — .config/eslint.config.mjs の本文に tmp が含まれる（Node の道具を置き場ごと消した clone では見ない）
+  - `prettierignore.excludes_tmp` — .config/prettierignore に tmp と書かれている（Node のツールをディレクトリごと削除した clone では確認しない）
+  - `tsconfig.excludes_tmp` — tsconfig.json に tmp と書かれている（Node のツールをディレクトリごと削除した clone では確認しない）
+  - `bunfig.excludes_tmp` — bunfig.toml に tmp と書かれている（Node のツールをディレクトリごと削除した clone では確認しない）
+  - `eslint.excludes_tmp` — .config/eslint.config.mjs に tmp と書かれている（Node のツールをディレクトリごと削除した clone では確認しない）
   - `absent_seed.installed` — テンプレートが置くファイルがこの clone にある（すべて pass する clone には出ない）。missing: <パス> がこの clone に無い（テンプレートが置くファイル）
 - 動作:
-  - `invocation.same_as_configured` — 設定の欄と同じ条件（git check-ignore の終了コードで決まる）
+  - `invocation.same_as_configured` — 「設定」と同じ条件（git check-ignore の終了コードで決まる）
   - `absent_seed.invocation` — テンプレートが置くファイルがこの clone にある（すべて pass する clone には出ない）。missing: <パス> がこの clone に無い（テンプレートが置くファイル）
-- 状態: implemented か defect。雛形の除外が揃っていて、`.gitignore` がテンプレートの seed としてこの clone に無いことだけが理由なら、3 欄とも missing（置く手順を直し方に出す）。`git check-ignore` が時間切れなら、設定と動作は確認しない欄にする（雛形の実体は続けて見る）。雛形のファイルが無ければ、その雛形の条件は満たさない（fail）。`git check-ignore` が 0 以外で終わるのは、git のエラーも含めて fail。除外の書式までは見ない。
+- 状態:
+  - implemented か defect。
+  - Node のツールの設定がそろっていて、seed の `.gitignore` がこの clone に無いことだけが原因なら、3 つとも missing。
+  - コマンド `git check-ignore` がタイムアウトしたときは、「設定」と「動作」を確認しない。Node のツールの設定ファイルは確認する。
+- 観測の範囲:
+  - Node のツールの設定ファイルが無ければ、そのファイルの条件は fail。
+  - コマンド `git check-ignore` が 0 以外で終わったときは、git のエラーも含めて fail。
+  - 設定ファイルは `tmp` の文字があるかだけを確認し、除外の書き方は確認しない。
+- 次にすること: `.gitignore` が無いときは、行を書くように出力し、配置の方法を添える。それ以外は、`tmp/` を対象から外していないファイルを出力する。そのようなファイルが無ければ、`.gitignore` に行を追加するように出力する。
 - ソース: `crates/agents-harness/src/agents/doctor/c/c24.rs`
 
 ### C25 宣言したツールとインストール済みのツール
 
 - 位置づけ: 重要度 3（中）、親 なし
-- 内容: Node の runner（npm・bun・pnpm など。lockfile から決まる）が入っていて、起動でき、`[node] install` の runner と食い違っていないか。Node の言語ガードが有効なときだけ見る。
+- 内容: Node の runner（npm・bun・pnpm など）がインストールされていて起動でき、`[node] install` が使う runner と一致するか。runner は、設定 `[node] runner` に書いてあればそれ、無ければルートの lockfile で決まり、lockfile も無ければ npm。Node の言語ガードが有効なときだけ点検する。
 - 設定:
-  - `install.agrees` — [node] install の先頭の語が既知の runner（bun・pnpm・yarn・npm）なら、解決される runner と同じ
+  - `install.agrees` — [node] install の最初の語が runner の名前（bun・pnpm・yarn・npm）なら、使う runner と同じ
 - 実体:
-  - `runner.found` — runner が、ハーネスが起動するときの順（bun は mise が先、無ければ PATH。ほかは PATH）で見つかる。missing: <runner> が mise に宣言されているが入っていない ／ <runner> は mise に入っているが PATH から見つからない ／ <runner> が PATH に無く、mise の宣言にも無い
+  - `runner.found` — runner が見つかる（ハーネスと同じ順で探す。bun は mise、次に PATH。ほかは PATH）。missing: <runner> は mise に宣言されているが、インストールされていない ／ <runner> は mise でインストールされているが、PATH に無い ／ <runner> が PATH に無く、mise にも宣言されていない
 - 動作:
-  - `runner.version` — 見つけた runner を --version で起動すると、終了コード 0 でバージョンを出す。missing: runner が見つからないので、起動していない。確認しない: <プロセス> が 60 秒以内に終了しなかったので、確認していない（doctor は 60 秒より長い処理を待たない）
-- 状態: implemented・partial・defect。runner が入っていなければ、実体と動作が missing で partial。直し方は、mise が宣言していれば `mise install <道具>`（npm は node）、mise に入っているが PATH から見つからない runner なら PATH に出す手順（mise 自体が PATH に無いときの bun を含む）、宣言が無ければ `.config/mise.toml` に宣言して入れる案内（`mise install` のコマンドは出さない）。defect は、設定の食い違い、または見つけた runner が `--version` で起動できないとき。言語ガードが Node を無効にしているときは skipped（`package.json` が無い。言語ガードを読めないときも skipped）、`[node] enabled = false` なら disabled。runner の `--version` が時間切れなら、動作は確認しない欄にする（起動できないとは言わない）。設定の食い違いは、`[node] install` の先頭の語がほかの名前（`make` など）なら数えず、書いていなくても満たす。解決される runner は、`[node] runner` の明示を優先し、無ければ lockfile で決まり、lockfile も無ければ npm。runner を見つける順は、bun は mise が先、無ければ PATH（ハーネスが登録したコマンドを回すとき、mise が解決した bun の置き場を PATH の先頭に置く）で、ほかの runner は PATH だけ。mise が runner を宣言していて入っていなければ（`mise ls --current` で installed が false）、PATH に shim などが在っても見つからないものとして扱う（C31 が同じ原因を missing で報告する）。見つからないときは起動せず、実体と動作が missing。`[node] install` 自体は、clone の `node_modules` を書くので起動しない。
+  - `runner.version` — 見つかった runner を --version で実行すると、終了コード 0 で終わり、バージョンを出力する。missing: runner が見つからないので、実行していない。確認しない: <プロセス> が 60 秒以内に終了しなかったので、確認していない（doctor は 60 秒より長い処理を待たない）
+- 状態:
+  - implemented・partial・defect のどれか。
+  - runner がインストールされていなければ、「実体」と「動作」が missing で partial。
+  - 設定と runner が一致しないとき、見つかった runner を `--version` で実行できないときは defect。
+  - Node の言語ガードが無効なときは skipped（`package.json` が無い。言語ガードを読めないときも同じ）。
+  - 設定が `[node] enabled = false` なら disabled。
+  - runner の `--version` がタイムアウトしたときは、「動作」を確認しない。起動できないとは判定しない。
+- 観測の範囲:
+  - 設定 `[node] install` の最初の語が runner の名前でないとき（`make` など）と、書いていないときは、一致するとみなす。
+  - runner を探す順は、bun は mise、次に PATH。ハーネスが `[node.commands]` のコマンドを実行するときに、mise の bun のディレクトリを PATH の先頭に置くため。ほかの runner は PATH だけを探す。
+  - mise が runner を宣言していて、インストールしていなければ、PATH に shim があっても見つからないとみなす。同じ原因を C31 が missing で出力する。
+  - 見つからない runner は実行しない。
+  - 設定 `[node] install` のコマンドは実行しない。clone の `node_modules` を書き換えるため。
+- 次にすること:
+  - mise が宣言しているときは `mise install <ツール>`。npm のツールは node。
+  - mise でインストールしてあるのに PATH に無いときは、PATH に追加する方法。mise 自体が PATH に無いときの bun も同じ。
+  - どこにも宣言が無いときは、`.config/mise.toml` に宣言してインストールする方法。`mise install` のコマンドは出力しない。
 - ソース: `crates/agents-harness/src/agents/doctor/c/c25.rs`
 
 ### C30 チェックの結果と所要時間のログ
 
 - 位置づけ: 重要度 4（低）、親 C12
-- 内容: commit 前の検査の所要時間が、`log/test/times-<mode>.jsonl` に JSONL で残るか。残らなければ、検査のどこが遅いかを後から見られない。
+- 内容: commit 前のチェックの所要時間が、`log/test/times-<mode>.jsonl` に JSONL で残るか。残らなければ、チェックのどの部分が遅いかを後から調べられない。
 - 設定:
-  - `set_up` — [git.pre_commit] steps を設定しているか、log/test/ にハーネスの自己検査の記録（times-*.jsonl）が在る。missing: steps が空で、まだ 1 度も回していない
+  - `set_up` — [git.pre_commit] steps に step があるか、log/test/ にハーネス自身のチェックの記録（times-*.jsonl）がある。missing: steps が空で、commit 前のチェックをまだ一度も実行していない
 - 実体:
-  - `installed.same_as_configured` — 設定の欄と同じ条件（回す道具はこの実行ファイル自身で、別に確認する実体は無い）
+  - `installed.same_as_configured` — 「設定」と同じ条件（チェックを実行するのはこの実行ファイルなので、ほかに確認するファイルは無い）
 - 動作:
-  - `probe.records` — 仮のリポジトリで commit 前の検査を起動すると、終了コード 0 で、所要時間の記録が 1 行以上残る（steps を設定しているとき）。確認しない: <プロセス> が 60 秒以内に終了しなかったので、確認していない（doctor は 60 秒より長い処理を待たない）
-  - `invocation.same_as_configured` — 設定の欄と同じ条件（steps が空のときは、動かして確認するものが無い）（steps が空の clone でだけ出る）
-- 観測の範囲: steps が有るとき、仮のリポジトリに成功する工程を 1 つ置いて `check pre-commit` を起動し、そこに残った記録を見る。この clone の `log/` は、git に入らず、clone した直後には無いので、観測に使わない（evidence に並べるだけ）。steps が空のときは、`log/test/` に `times-*.jsonl` というファイルが在るか（ハーネスの自己検査の記録）だけを見て、中身は見ない。設定の欄は steps を設定しているか記録が在るかで決まり、実体の欄は設定の欄と同じ値を取る（回す道具はこの実行ファイル自身で、別に確認する実体は無い）。
-- 状態: implemented か defect。steps が空で記録がまだ無ければ、3 欄とも missing（steps を埋める、または `check --harness` を回すと記録が始まる旨を直し方に出す）。`[git.pre_commit] enabled = false` なら disabled。仮のリポジトリの git か `check pre-commit` が時間切れなら、動作は確認しない欄にする。
+  - `probe.records` — 一時リポジトリで commit 前のチェックを実行すると、終了コード 0 で終わり、所要時間の記録が 1 行以上残る（steps に step があるとき）。確認しない: <プロセス> が 60 秒以内に終了しなかったので、確認していない（doctor は 60 秒より長い処理を待たない）
+  - `invocation.same_as_configured` — 「設定」と同じ条件（steps が空のときは、実行して確認するものが無い）（steps が空の clone でだけ出る）
+- 状態:
+  - implemented か defect。
+  - 設定の `steps` が空で記録がまだ無ければ、3 つとも missing。
+  - 設定が `[git.pre_commit] enabled = false` なら disabled。
+  - 一時リポジトリの git か `check pre-commit` がタイムアウトしたときは、「動作」を確認しない。
+- 観測の範囲:
+  - 設定の `steps` があるときは、成功する step を 1 つ書いた一時リポジトリで `check pre-commit` を実行し、そこに記録が残るかを確認する。
+  - この clone の `log/` は判定に使わず、evidence に出力する。`log/` の中身は git が追跡せず、clone した直後には無いため。
+  - 設定の `steps` が空のときは、`log/test/` に `times-*.jsonl`（ハーネス自身のチェックの記録）があるかだけを確認し、中身は読まない。
+  - 「実体」は「設定」と同じ結果になる。チェックを実行するのはこの実行ファイルなので、ほかに確認するファイルが無い。
+- 次にすること: 記録がまだ無いときは、`steps` に step を書くように出力する。ハーネスのリポジトリでは `check --harness` の実行も挙げる。記録が残らなかったときは、終了コードと出力を付けて出力する。
 - ソース: `crates/agents-harness/src/agents/doctor/c/c30.rs`
 
 ### C31 ハーネスが必要とする CLI ツール
 
 - 位置づけ: 重要度 3（中）、親 なし
-- 内容: ハーネスが要る CLI の道具（linter など）を、プロジェクトの mise 設定とは別のファイル `.config/mise/conf.d/harness-tools.toml` で宣言し、mise がそれを読み、宣言した道具が入っているか。package の形の clone では、ハーネス自身の固定（conf.d）も同じ見方で宣言に数える。
+- 内容: ハーネスが使う CLI ツール（linter など）が `.config/mise/conf.d/harness-tools.toml` に宣言され、mise がそのファイルを読み込み、ツールがインストールされているか。このファイルは、プロジェクトの mise の設定とは別のもの。派生リポジトリでは、conf.d に固定したハーネス自身も、宣言したツールと同じように点検する。
 - 設定:
   - `declaration.exists` — .config/mise/conf.d/harness-tools.toml がある
   - `declaration.readable` — .config/mise/conf.d/harness-tools.toml が TOML として読め、[tools] が表になっている。確認しない: ファイルが無い
-  - `tools.declared` — 道具が 1 つ以上宣言されている（package の形の clone では、conf.d の固定も数える）。missing: 宣言した道具が 1 つも無い。確認しない: 宣言のファイルが無いか、読めない
+  - `tools.declared` — ツールが 1 つ以上宣言されている（派生リポジトリでは、conf.d に固定したハーネスも数える）。missing: ツールが 1 つも宣言されていない。確認しない: 宣言のファイルが無いか、読めない
 - 実体:
-  - `installed.declaration_ready` — 宣言のファイルが在って読め、道具が 1 つ以上宣言されている（設定の欄と同じ前提）。missing: 宣言した道具が 1 つも無い
-  - `installed.mise_found` — mise が見つかる。確認しない: mise が PATH に無い（在れば使う側）
-  - `<ツール>.installed` — <ツール> が mise に入っている（ツール ごとに 1 つ）。missing: 入っていない（mise install <ツール>）。確認しない: mise ls --current が読めない（<原因>）
+  - `installed.declaration_ready` — 宣言のファイルがあって読め、ツールが 1 つ以上宣言されている（「設定」と同じ前提）。missing: ツールが 1 つも宣言されていない
+  - `installed.mise_found` — mise が見つかる。確認しない: mise が PATH に無い（ハーネスのリポジトリでは必須ではない）
+  - `<ツール>.installed` — <ツール> が mise でインストールされている（ツール ごとに 1 つ）。missing: インストールされていない（mise install <ツール>）。確認しない: mise ls --current が読めない（<原因>）
 - 動作:
-  - `invocation.declaration_ready` — 宣言のファイルが在って読め、道具が 1 つ以上宣言されている（設定の欄と同じ前提）。missing: 宣言した道具が 1 つも無い
-  - `invocation.mise_found` — mise が見つかる。確認しない: mise が PATH に無い（在れば使う側）
-  - `mise.reads_declaration` — mise が .config/mise/conf.d/harness-tools.toml を読んでいる（mise config ls の設定の一覧に入っている）。確認しない: mise config ls が読めない（<原因>）
-  - `mise.reads_conf_d` — mise がハーネスの固定 .config/mise/conf.d/agents-harness.toml を読んでいる（派生リポジトリでだけ出る）
-- 観測の範囲: 宣言のファイルが無い・TOML として読めない・`[tools]` が表でないときは、3 欄とも fail（実体と動作の欄の前提の条件が fail になる）。`[tools]` が空の表で固定も無く、道具が 1 つも宣言されていなければ、3 欄とも missing。package の形の clone では、ハーネス自身の固定（conf.d）も宣言した道具に数え、動作の欄は mise が conf.d も読んでいるかを見る。
-- 状態: 宣言した道具が入っていなければ、設定と動作が pass で実体が missing になり partial。mise が見つからないとき（PATH に無く、決まった置き場にも無いとき）、派生リポジトリでは実体と動作が fail（mise は必須）、ハーネスのリポジトリでは実体と動作を確認しない欄（在れば使う側）。`[tools]` が空の表で、固定も無く、道具が 1 つも宣言されていなければ、3 欄とも missing。
+  - `invocation.declaration_ready` — 宣言のファイルがあって読め、ツールが 1 つ以上宣言されている（「設定」と同じ前提）。missing: ツールが 1 つも宣言されていない
+  - `invocation.mise_found` — mise が見つかる。確認しない: mise が PATH に無い（ハーネスのリポジトリでは必須ではない）
+  - `mise.reads_declaration` — mise が .config/mise/conf.d/harness-tools.toml を読み込んでいる（mise config ls の一覧にある）。確認しない: mise config ls が読めない（<原因>）
+  - `mise.reads_conf_d` — mise が、ハーネスのバージョンを固定した .config/mise/conf.d/agents-harness.toml を読み込んでいる（派生リポジトリでだけ出る）
+- 状態:
+  - 宣言のファイルが無いとき、TOML として読めないとき、`[tools]` が表でないときは、3 つとも fail。
+  - 宣言したツールが 1 つも無ければ（`[tools]` が空で、固定も無い）、3 つとも missing。
+  - 宣言したツールがインストールされていなければ、「設定」と「動作」が pass で「実体」が missing になり、partial。
+  - mise が PATH にも通常のインストール先にも無いとき、派生リポジトリでは「実体」と「動作」が fail。mise が必須のため。ハーネスのリポジトリでは確認しない。
+  - コマンド `mise ls --current` を読めないときは「実体」のツールの条件を、`mise config ls` を読めないときは「動作」を確認しない。
+- 観測の範囲: 派生リポジトリでは、mise が conf.d の固定も読み込んでいるかを「動作」で確認する。
+- 次にすること: ファイルが無いか読めないときは、元に戻す方法か配布する方法を出力する。それ以外は、mise のインストール、`[tools]` への追加、`mise install` のコマンドのうち、当てはまるものを出力する。
 - ソース: `crates/agents-harness/src/agents/doctor/c/c31.rs`
 
 ### C32 拡張子で決まる linter
 
 - 位置づけ: 重要度 2（高）、親 C31
-- 内容: 追跡しているファイルの拡張子から有効になる linter（`.sh`・`.py`・`.yml`・`.toml` と GitHub の workflow）について、道具が宣言され、入っていて、起動して指摘を出せるか。どの拡張子でどれを回すかは `crates/agents-harness/src/languages/linters.rs` の `LINTERS` が正本。
+- 内容: git が追跡するファイルの拡張子（`.sh`・`.py`・`.yml`・`.toml` と GitHub の workflow）で有効になる linter が、宣言され、インストールされ、起動して指摘を出せるか。どの拡張子にどの linter を実行するかの定義は、`crates/agents-harness/src/languages/linters.rs` の `LINTERS` にある。
 - 設定:
-  - `<ツール>.declared` — 表にあるツール <ツール> が .config/mise/conf.d/harness-tools.toml に宣言されている（ツール ごとに 1 つ）
-  - `skip.known` — [linters] skip の名前が全部表に在る（綴り間違いが無い）
-  - `install.launchable` — 固定したバージョンの実行ファイルを起動できる（派生リポジトリでだけ出る）
+  - `<ツール>.declared` — <ツール> が .config/mise/conf.d/harness-tools.toml に宣言されている（ツール ごとに 1 つ）
+  - `skip.known` — [linters] skip に書いた名前が、すべて linter の一覧にある
+  - `install.launchable` — ハーネスの固定したバージョンの実行ファイルを起動できる（派生リポジトリでだけ出る）
 - 実体:
-  - `installed.has_target` — 対象の拡張子の追跡ファイルが 1 件以上あり、有効な linter が 1 つ以上ある。確認しない: 対象の拡張子の追跡ファイルが 1 件も無い（有効な linter が無い）
-  - `<linter>.tool` — <linter> の道具が解決できる（linter ごとに 1 つ）。missing: 道具が入っていない（<入れる手順>）
+  - `installed.has_target` — 対象の拡張子のファイルを git が 1 件以上追跡していて、有効な linter が 1 つ以上ある。確認しない: 対象の拡張子のファイルを git が 1 件も追跡していない（有効な linter が無い）
+  - `<linter>.tool` — <linter> のツールが見つかる（linter ごとに 1 つ）。missing: ツールがインストールされていない（<入れる手順>）
 - 動作:
-  - `invocation.has_target` — 対象の拡張子の追跡ファイルが 1 件以上あり、有効な linter が 1 つ以上ある。確認しない: 対象の拡張子の追跡ファイルが 1 件も無い（有効な linter が無い）
-  - `<linter>.works` — <linter> が、指摘の無い試験用のファイルを通し、指摘が出る試験用のファイルを指摘する（linter ごとに 1 つ）。missing: 道具が入っていないので、試し打ちをしていない。確認しない: 別の linter の試し打ちが上限で終わらなかったので、確認していない ／ <linter> が 20 秒以内に終了しなかったので、確認していない（doctor は 20 秒より長い処理を待たない）
-- 観測の範囲: 動作の欄は、解決できた各 linter を、仮のディレクトリで、指摘の無いファイルと指摘が出るファイルに掛ける。前者で終了コードが 0 でない（壊れている）、または後者で 0 のまま（指摘を出せない）なら fail。この clone のファイルは検査しない。試し打ちが上限（20 秒）で終わらなかった回は、終了コードを持たず、linter の不具合とは言わない。もう一方の回が不具合を示していれば（指摘の無いファイルが 0 でない終了コードで終わった）、その不具合は数えて fail。不具合が無く、終わらなかった回が 1 つでもあれば、動作の欄を確認しない欄にして、終わらなかった linter の名前と上限を理由に出す（evidence の `probe` ではその linter は `timedOut: true` で、終了コードと `works` を持たない）。入っていない道具が在っても、これが先になる（実体の欄が missing なので、項目は missing のまま）。試し打ちのファイルを仮のディレクトリに用意できず、起動しなかった linter があれば、その名前と失敗した場所を直し方に出して fail（動いたとは報告しない。仮のディレクトリそのものを作れないときは、解決した linter の全部がこの形で fail）。入っていない道具が在り、試し打ちで失敗したものが無い場合の動作は missing（失敗が 1 つでも在れば fail）。
-- 状態: `[linters] enabled = false` なら disabled。有効な linter が 1 つも無ければ（対象の拡張子の追跡ファイルが 1 つも無い、または `[linters] skip` で全部を外したとき）skipped。ただし設定の欄がすでに fail なら、実体と動作を確認しない欄にして defect にする。
+  - `invocation.has_target` — 対象の拡張子のファイルを git が 1 件以上追跡していて、有効な linter が 1 つ以上ある。確認しない: 対象の拡張子のファイルを git が 1 件も追跡していない（有効な linter が無い）
+  - `<linter>.works` — <linter> が、問題の無いテスト用のファイルには指摘を出さず、問題のあるテスト用のファイルには指摘を出す（linter ごとに 1 つ）。missing: ツールがインストールされていないので、テスト用のファイルで実行していない。確認しない: 別の linter のテスト実行が制限時間内に終わらなかったので、確認していない ／ <linter> が 20 秒以内に終了しなかったので、確認していない（doctor は 20 秒より長い処理を待たない）
+- 状態:
+  - 設定が `[linters] enabled = false` なら disabled。
+  - 有効な linter が 1 つも無ければ skipped。対象の拡張子のファイルが無いときと、`[linters] skip` ですべて外したとき。
+  - ただし「設定」が fail なら、「実体」と「動作」を確認せず、defect。
+- 観測の範囲:
+  - 「動作」は、見つかった linter を、一時ディレクトリに作った、問題の無いファイルと問題のあるファイルに実行する。この clone のファイルは使わない。
+  - 問題の無いファイルで終了コードが 0 でないとき、問題のあるファイルで終了コードが 0 のときは fail。
+  - 制限時間内に終わらない実行は、linter の不具合とは判定しない。もう一方の実行が不具合を示していれば fail。
+  - 不具合が無く、終わらない実行が 1 つでもあれば、「動作」を確認しない。理由に linter の名前と制限時間を出力する。evidence の `probe` では、その linter は `timedOut: true` で、`works` を持たない。インストールしていないツールがあっても同じで、「実体」が missing なので項目は missing。
+  - テスト用のファイルを作れず、linter を実行できないときは fail。一時ディレクトリを作れないときは、見つかった linter のすべてが fail。
+  - インストールしていないツールがあり、失敗した実行が無ければ、「動作」は missing。失敗が 1 つでもあれば fail。
+- 次にすること: `[tools]` に無いツール、`[linters] skip` の知らない名前、linter ごとの失敗、インストールのコマンドのうち、当てはまるものを出力する。
 - ソース: `crates/agents-harness/src/agents/doctor/c/c32.rs`
 
 ### C33 表示の言語と設定の言語
 
 - 位置づけ: 重要度 3（中）、親 T02
-- 内容: `[language] repository`（リポジトリに残る文面と、届ける文書と役割文の言語）と、`[language] message`・`organizer_reply`・`worker_reply`・`github` が妥当で、同梱の訳が読めて、届けた文書と当てた seed の言語が設定と合っているか。表示の言語は環境から決まり、3 欄の判定には使わない（evidence と要約の行にだけ出る）。
+- 内容: 設定の `[language]` の `repository`（リポジトリに残る文と、配布する文書と役割文の言語）・`message`・`organizer_reply`・`worker_reply`・`github` の値が正しく、実行ファイルに同梱した訳を読め、配布した文書と適用した seed の言語が設定と一致するか。
 - 設定:
-  - `repository.valid` — [language] repository が、書いていないか、言語（ja か en）である
-  - `message.valid` — [language] message が、書いていないか、言語（ja か en）である
-  - `organizer_reply.valid` — [language] organizer_reply が、書いていないか、空か、言語（ja か en）である
-  - `worker_reply.valid` — [language] worker_reply が、書いていないか、空か、言語（ja か en）である
-  - `github.valid` — [language] github が、書いていないか、空か、言語（ja か en）である
+  - `repository.valid` — [language] repository は、書かれていないか、ja か en
+  - `message.valid` — [language] message は、書かれていないか、ja か en
+  - `organizer_reply.valid` — [language] organizer_reply は、書かれていないか、空か、ja か en
+  - `worker_reply.valid` — [language] worker_reply は、書かれていないか、空か、ja か en
+  - `github.valid` — [language] github は、書かれていないか、空か、ja か en
 - 実体:
-  - `en.translation.readable` — 同梱した en の訳が読める
-  - `delivered.language` — 届けた文書の言語が、設定の言語と同じ（固定のファイルの記録が在るとき）（派生リポジトリでだけ出る）
-  - `seed.language` — 当てた seed が、設定の言語のバージョンのままである（テンプレートの記録が在る派生リポジトリ）（テンプレートの記録が在る clone でだけ出る）
+  - `en.translation.readable` — 実行ファイルに同梱した en の訳を読める
+  - `delivered.language` — 配布した文書の言語が、設定の言語と同じ（固定のファイルに記録があるとき）（派生リポジトリでだけ出る）
+  - `seed.language` — 適用した seed が、設定の言語のバージョンである（テンプレートの記録がある派生リポジトリ）（テンプレートの記録がある clone でだけ出る）
 - 動作:
-  - `en.translation.renders` — 同梱した en の訳から文面を描ける
-- 観測の範囲: 設定の欄は、`[language] repository` を書いていないときも pass（既定の言語が当たる。別の言語を使うなら書く、という注を出す）。実体の欄の、届けた文書の言語の照合は、固定のファイルの記録が在る派生リポジトリだけで行い（記録に `language` の行が無ければ ja）、記録が無い clone とハーネスのリポジトリでは照合しない。当てた seed の言語の照合は、テンプレートの記録が在る派生リポジトリだけで行う。表示の言語は環境から決まり、3 欄の判定には使わない（evidence と要約の行にだけ出る）。
+  - `en.translation.renders` — 同梱した en の訳から、文を生成できる
 - 状態: implemented か defect。
+- 観測の範囲:
+  - キー `[language] repository` が書かれていないときも pass。既定の言語を使う。別の言語を使うなら書くように、次にすることに出力する。
+  - 配布した文書の言語は、固定のファイルに記録がある派生リポジトリでだけ比較する。記録に `language` の行が無ければ ja とする。
+  - 適用した seed の言語は、テンプレートの記録がある派生リポジトリでだけ比較する。
+  - 表示の言語は環境で決まり、判定に使わない。evidence と集計の行にだけ出力する。
+- 次にすること: 正しくない値のキー、配布し直すコマンド、seed を適用し直すコマンドを出力する。訳を読めないか文を生成できないときは、ハーネスの不具合として報告するように出力する。
 - ソース: `crates/agents-harness/src/agents/doctor/c/c33.rs`
 
 ### C34 テストのカバレッジ
 
 - 位置づけ: 重要度 2（高）、親 C31
-- 内容: 追跡ファイルに言語の目印（Rust なら `Cargo.toml`）が在る clone で、`harness coverage` が測れる状態か。どの言語をどう測るかは `crates/agents-harness/src/languages/coverage.rs` の `COVERAGES` が正本。
+- 内容: git が言語のマーカーのファイル（Rust は `Cargo.toml`）を追跡している clone で、`harness coverage` がカバレッジを計測できるか。どの言語をどう計測するかの定義は、`crates/agents-harness/src/languages/coverage.rs` の `COVERAGES` にある。
 - 設定:
-  - `<ツール>.declared` — 表にあるツール <ツール> が .config/mise/conf.d/harness-tools.toml に宣言されている（ツール ごとに 1 つ）
-  - `exclude.readable` — [coverage] exclude の正規表現を全部読める
+  - `<ツール>.declared` — <ツール> が .config/mise/conf.d/harness-tools.toml に宣言されている（ツール ごとに 1 つ）
+  - `exclude.readable` — [coverage] exclude の正規表現が、すべて正しい
   - `min_changed.valid` — [coverage] min_changed が 0 から 100 までの整数
   - `min_lines.valid` — [coverage] min_lines が 0 以上の整数
-  - `install.launchable` — 固定したバージョンの実行ファイルを起動できる（派生リポジトリでだけ出る）
+  - `install.launchable` — ハーネスの固定したバージョンの実行ファイルを起動できる（派生リポジトリでだけ出る）
 - 実体:
-  - `installed.has_language` — カバレッジを測る言語の目印のファイルが追跡されている。確認しない: カバレッジを測る言語の目印のファイル（Rust なら Cargo.toml）の追跡ファイルが 1 件も無い
-  - `<言語>.tools` — <言語> のカバレッジを測る道具が全部在る（言語 ごとに 1 つ）。missing: 足りない（<入れるコマンド>）
+  - `installed.has_language` — カバレッジを計測する言語のマーカーのファイルを git が追跡している。確認しない: カバレッジを計測する言語のマーカーのファイル（Rust は Cargo.toml）を、git が 1 件も追跡していない
+  - `<言語>.tools` — <言語> のカバレッジの計測に必要なツールがすべてある（言語 ごとに 1 つ）。missing: ツールが足りない（<入れるコマンド>）
 - 動作:
-  - `invocation.has_language` — カバレッジを測る言語の目印のファイルが追跡されている。確認しない: カバレッジを測る言語の目印のファイル（Rust なら Cargo.toml）の追跡ファイルが 1 件も無い
-  - `<言語>.works` — <言語> のカバレッジを測る道具が、版を聞かれて起動する（言語 ごとに 1 つ）。missing: 測る道具が足りないので、全部は動かない（<入れるコマンド>）。確認しない: 別の言語の版の問い合わせが上限で終わらなかったので、確認していない ／ <ツール> が 20 秒以内に終了しなかったので、確認していない（doctor は 20 秒より長い処理を待たない）
-- 観測の範囲: 動作の欄は、解決できた測る道具に版を聞いて起動できるかを見る。測定そのもの（テストの実行）はしない。終了コードが 0 でなければ fail。上限（20 秒）で終わらなければ、動作の欄を確認しない欄にする。足りない道具が在り、起動して失敗したものが無い場合の動作は missing（足りないのが Rust の llvm-tools のように道具そのもの以外でも missing）。足りない道具を入れるのはセッションの頭で、`[coverage] install = false` なら入れない。
-- 状態: `[coverage] enabled = false` なら disabled。在る言語が無ければ（言語の目印の追跡ファイルが無ければ）skipped。ただし設定の欄がすでに fail なら、実体と動作を確認しない欄にして defect にする。道具が入っていなければ partial になり、終了コードは 1 になる（commit 前の検査は、道具が無いことを失敗にしない）。
+  - `invocation.has_language` — カバレッジを計測する言語のマーカーのファイルを git が追跡している。確認しない: カバレッジを計測する言語のマーカーのファイル（Rust は Cargo.toml）を、git が 1 件も追跡していない
+  - `<言語>.works` — <言語> のカバレッジを計測するツールが、バージョンの表示を求めると起動する（言語 ごとに 1 つ）。missing: 計測に必要なツールが足りないので、すべては動かない（<入れるコマンド>）。確認しない: 別の言語のツールのバージョンを表示するコマンドが制限時間内に終わらなかったので、確認していない ／ <ツール> が 20 秒以内に終了しなかったので、確認していない（doctor は 20 秒より長い処理を待たない）
+- 状態:
+  - 設定が `[coverage] enabled = false` なら disabled。
+  - マーカーのファイルが無ければ skipped。ただし「設定」が fail なら、「実体」と「動作」を確認せず、defect。
+  - ツールがインストールされていなければ partial で、終了コードは 1。commit 前のチェックは、ツールが無いことでは失敗しない。
+- 観測の範囲:
+  - 「動作」は、見つかったツールにバージョンの表示を求めて、起動できるかを確認する。テストの実行と計測はしない。
+  - 終了コードが 0 でなければ fail。制限時間内に終わらなければ、「動作」を確認しない。
+  - 足りないツールがあり、起動に失敗したツールが無ければ、「動作」は missing。足りないものが Rust の llvm-tools のような付属のコンポーネントでも同じ。
+- 足りないツール: セッションの開始時にインストールする。設定が `[coverage] install = false` ならインストールしない。
+- 次にすること: `[tools]` に無いツール、正しくない設定の値、インストールのコマンドを出力する。
 - ソース: `crates/agents-harness/src/agents/doctor/c/c34.rs`
 
 ### C35 コードの大きさのチェック
 
 - 位置づけ: 重要度 2（高）、親 C31
-- 内容: Rust の目印（`Cargo.toml`）が追跡されているか、Node の言語ガードが有効（TypeScript）な clone で、`harness size`（ファイルの大きさ・関数の長さ・引数の数）が測れる状態か。派生リポジトリでは、commit 前の検査（`[git.pre_commit] steps`）に size を回す工程が在るかも見る。どの言語をどう測るかは `crates/agents-harness/src/languages/size.rs` の `SIZES` が正本。
+- 内容: コードの大きさを計測する言語がある clone で、`harness size`（ファイルの大きさ・関数の長さ・引数の数）が計測できるか。言語があるのは、git が `Cargo.toml` を追跡しているとき（Rust）と、Node の言語ガードが有効なとき（TypeScript）。派生リポジトリでは、commit 前のチェック（`[git.pre_commit] steps`）に size を実行する step があるかも確認する。どの言語をどう計測するかの定義は、`crates/agents-harness/src/languages/size.rs` の `SIZES` にある。
 - 設定:
-  - `exempt.valid` — [size.exempt] の行が全部、空でない文字列の理由を持つ
-  - `args.valid` — [size.<言語>] の args が全部、文字列の並び
-  - `step.present` — [git.pre_commit] steps に、size を回して止める工程が在る（派生リポジトリでだけ出る）。missing: size を回す工程が無い（足す: <追加するステップ>）。確認しない: [git.pre_commit] steps が空で、見る工程が無い（steps が空なことは C13 が言う） ／ [git.pre_commit] enabled = false（設定で無効）で、commit 前の検査を回さない
-  - `install.launchable` — 固定したバージョンの実行ファイルを起動できる（派生リポジトリでだけ出る）
+  - `exempt.valid` — [size.exempt] のすべての行に、空でない文字列の理由がある
+  - `args.valid` — [size.<言語>] の args が、すべて文字列の配列
+  - `step.present` — [git.pre_commit] steps に、size を実行して commit を止める step がある（派生リポジトリでだけ出る）。missing: size を実行する step が無い（追加する: <追加するステップ>）。確認しない: [git.pre_commit] steps が空なので、確認する step が無い（steps が空であることは C13 が出力する） ／ [git.pre_commit] enabled = false（設定で無効）なので、commit 前のチェックを実行しない
+  - `install.launchable` — ハーネスの固定したバージョンの実行ファイルを起動できる（派生リポジトリでだけ出る）
 - 実体:
-  - `installed.has_language` — コードの大きさを測る言語が在る。確認しない: コードの大きさを測る言語（Rust は Cargo.toml、TypeScript は Node の言語ガードが有効）が 1 つも無い
-  - `<言語>.tools` — <言語> のコードの大きさを測る道具が全部在る（言語 ごとに 1 つ）。missing: 足りない（<入れるコマンド>）
+  - `installed.has_language` — コードの大きさを計測する言語がある。確認しない: コードの大きさを計測する言語が 1 つも無い（Rust は Cargo.toml があること、TypeScript は Node の言語ガードが有効なことが条件）
+  - `<言語>.tools` — <言語> のコードの大きさの計測に必要なツールがすべてある（言語 ごとに 1 つ）。missing: ツールが足りない（<入れるコマンド>）
 - 動作:
-  - `invocation.has_language` — コードの大きさを測る言語が在る。確認しない: コードの大きさを測る言語（Rust は Cargo.toml、TypeScript は Node の言語ガードが有効）が 1 つも無い
-  - `<言語>.works` — <言語> のコードの大きさを測る道具が、版を聞かれて起動する（言語 ごとに 1 つ）。missing: 測る道具が足りないので、全部は動かない（<入れるコマンド>）。確認しない: 別の言語の版の問い合わせが上限で終わらなかったので、確認していない ／ <ツール> が 20 秒以内に終了しなかったので、確認していない（doctor は 20 秒より長い処理を待たない）
-- 観測の範囲: 設定の欄は、除外の表の理由と、言語ごとの `args` を見る。限度（`file_lines`・`function_lines`・`arguments`）は見ない。型の違う値は既定値に倒れ、T02 が指摘する。動作の欄は、道具に版を聞いて起動できるかを見る（Rust は `cargo clippy --version`、TypeScript は `bun --version` と、clone の `typescript` が 5 系か 6 系か）。測定そのもの（clippy や検査器の実行）はしない。上限（20 秒）で終わらなければ、動作の欄を確認しない欄にする。Rust の関数の長さと引数を判定しない設定（ファイルの大きさだけ）では cargo が要らず、その言語は道具の条件を持たない（TypeScript は、どの項目を判定するにも道具が要る）。clippy が答えないときは、cargo が在っても `clippy` の component が無いものとして `missing` にする（`size` の測り方も同じに言う）。工程は、`bootstrap` か `harness` の直後に語 `size` が在る `cmd` を数え、`--no-gate`（一覧にして 0 で終わる）は数えない。工程の条件は派生リポジトリだけが持ち、ハーネスのリポジトリは自分の検査（`check --harness`）が工程を持つ。`[git.pre_commit] steps` が空のとき（C13 が言う）と、commit 前の検査を切っているときは、工程の条件を確認しない欄にする。
-- 状態: `[size] enabled = false` なら disabled。測る言語が無ければ skipped。ただし設定の欄がすでに fail なら、実体と動作を確認しない欄にして defect にする。道具が入っていないとき、と派生リポジトリで工程が無いときは partial になり、終了コードは 1 になる（commit 前の検査は、これを失敗にしない）。
+  - `invocation.has_language` — コードの大きさを計測する言語がある。確認しない: コードの大きさを計測する言語が 1 つも無い（Rust は Cargo.toml があること、TypeScript は Node の言語ガードが有効なことが条件）
+  - `<言語>.works` — <言語> のコードの大きさを計測するツールが、バージョンの表示を求めると起動する（言語 ごとに 1 つ）。missing: 計測に必要なツールが足りないので、すべては動かない（<入れるコマンド>）。確認しない: 別の言語のツールのバージョンを表示するコマンドが制限時間内に終わらなかったので、確認していない ／ <ツール> が 20 秒以内に終了しなかったので、確認していない（doctor は 20 秒より長い処理を待たない）
+- 状態:
+  - 設定が `[size] enabled = false` なら disabled。
+  - 計測する言語が無ければ skipped。ただし「設定」が fail なら、「実体」と「動作」を確認せず、defect。
+  - ツールがインストールされていないとき、派生リポジトリで step が無いときは partial で、終了コードは 1。commit 前のチェックは、これでは失敗しない。
+- 観測の範囲:
+  - 「設定」は、除外の表の理由と、言語ごとの `args` を確認する。上限（`file_lines`・`function_lines`・`arguments`）は確認しない。型の違う値には既定値が適用され、T02 が出力する。
+  - 「動作」は、ツールにバージョンの表示を求めて、起動できるかを確認する。Rust は `cargo clippy --version`、TypeScript は `bun --version` と、clone の `typescript` が 5 系か 6 系か。clippy やチェッカーによる計測はしない。
+  - 制限時間内に終わらなければ、「動作」を確認しない。
+  - Rust で関数の長さと引数の数を判定しない設定（ファイルの大きさだけ）では、cargo は要らず、Rust のツールの条件は無い。TypeScript は、どの判定にもツールが要る。
+  - コマンド `cargo clippy` が応答しないときは、cargo があっても、`clippy` のコンポーネントが無いものとして missing。`harness size` も同じように判定する。
+- step の数え方:
+  - 対象は、`bootstrap` か `harness` の直後に語 `size` がある `cmd`。`--no-gate` を付けた step は、一覧を出力して 0 で終わるので数えない。
+  - step の条件は派生リポジトリにだけある。ハーネスのリポジトリでは、`check --harness` が size を実行する。
+  - 設定の `steps` が空のときと、commit 前のチェックを無効にしているときは、step の条件を確認しない。
+- 次にすること: 理由の無い除外の行、文字列でない `args`、追加する step、インストールのコマンドのうち、当てはまるものを出力する。
 - ソース: `crates/agents-harness/src/agents/doctor/c/c35.rs`
 
 ## GH グループ（GitHub 側の hook）

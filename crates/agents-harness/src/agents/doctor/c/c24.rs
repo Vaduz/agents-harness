@@ -35,7 +35,7 @@ static IGNORED: Decl = Decl {
         msg_in!(
             lang,
             "doctor.c24.cond.ignored",
-            "tmp/ の中身が gitignore されている（tmp/probe.ts を git check-ignore に掛けると終了コード 0）"
+            "git が tmp/ の中のファイルを無視する（git check-ignore tmp/probe.ts が終了コード 0 で終わる）"
         )
     },
     exceptions: &[SEED_ABSENT, PROCESS_TIMED_OUT],
@@ -50,7 +50,7 @@ static EXCLUDES_TMP: Decl = Decl {
         msg_in!(
             lang,
             "doctor.c24.cond.excludes_tmp",
-            "{path} の本文に tmp が含まれる（Node の道具を置き場ごと消した clone では見ない）",
+            "{path} に tmp と書かれている（Node のツールをディレクトリごと削除した clone では確認しない）",
             path = path_of(name)
         )
     },
@@ -65,7 +65,7 @@ static SAME_AS_CONFIGURED: Decl = same_as_configured(
         msg_in!(
             lang,
             "doctor.c24.cond.same_as_configured",
-            "設定の欄と同じ条件（git check-ignore の終了コードで決まる）"
+            "「設定」と同じ条件（git check-ignore の終了コードで決まる）"
         )
     },
     Reach::Always,
@@ -89,7 +89,7 @@ pub fn check_c24() -> Vec<Row> {
     let gone = crate::languages::node::missing_places(root, Some("node"));
     let removed = msg!(
         "doctor.c24.removed",
-        "消してある（Node の道具を置き場ごと消した clone）"
+        "削除されている（Node のツールをディレクトリごと削除した clone）"
     );
     let mut missing = Vec::new();
     for (name, rel) in TEMPLATES {
@@ -123,7 +123,7 @@ pub fn check_c24() -> Vec<Row> {
                 draft.evidence,
                 msg!(
                     "doctor.c24.absent_seed",
-                    "tmp/ を無視する .gitignore は{placer}（この clone には無い）。tmp/ を使うなら、中身を無視する規則を置く{hint}",
+                    "tmp/ を無視する .gitignore は{placer}（この clone には無い）。tmp/ を使うなら、.gitignore に tmp/ の中のファイルを無視する行を書く{hint}",
                     placer = seed_placer(""),
                     hint = seed_fetch_hint(&absent)
                 ),
@@ -137,11 +137,14 @@ pub fn check_c24() -> Vec<Row> {
     } else if !missing.is_empty() {
         msg!(
             "doctor.c24.missing",
-            "tmp/ の除外が抜けている雛形がある: {paths}",
+            "次の設定ファイルに、tmp/ を対象から外す指定を追加する: {paths}",
             paths = list(&missing)
         )
     } else {
-        msg!("doctor.c24.not_ignored", "tmp/ が gitignore されていない")
+        msg!(
+            "doctor.c24.not_ignored",
+            ".gitignore に、tmp/ の中のファイルを無視する行を追加する"
+        )
     };
     if timed_out {
         draft.put_timed_out(&IGNORED, "", shown);

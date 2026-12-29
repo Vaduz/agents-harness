@@ -54,6 +54,6 @@ fn c30_conditions_follow_the_steps_and_the_records() {
     );
     let (result, reason) = condition(&rows, "C30", "set_up").expect("set_up");
     assert_eq!(result, MISSING);
-    assert!(reason.contains("まだ 1 度も回していない"), "{reason}");
+    assert!(reason.contains("まだ一度も実行していない"), "{reason}");
     assert_eq!(ids_with(&rows, "C30", MISSING).len(), 3);
 }

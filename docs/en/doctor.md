@@ -127,7 +127,7 @@ Items that look at whether the settings, documents and checkers that the harness
 - Content: whether the names written in `[node] checks` and the names registered in `[node.commands]` are names of the bundled Node checkers (exports, cycles, mocks, deps), so that a misspelling does not silently mean "do not run".
 - When a row appears: only when `[node] checks` has an unknown name, or `[node.commands]` has an unknown name, an empty value or a value that is not a string. Otherwise the T04 row appears neither in the output nor in the JSON (the C16 to C19 side runs the listed checkers).
 - configured:
-  - `checks.known` — every name listed in [node] checks is the name of a bundled checker (exports, cycles, mocks, deps)
+  - `checks.known` — every name in [node] checks is the name of a bundled checker (exports, cycles, mocks, deps)
   - `commands.known` — every name in [node.commands] is the name of a bundled checker, and its value is a non-empty string
 - installed:
   - `installed.same_as_configured` — the same conditions as configured (the 3 aspects have one result)
@@ -746,230 +746,330 @@ Items that inspect whether the settings of the agents are in effect: hooks, guar
 ### C16 unused value exports
 
 - Placement: severity 2 (high), parent T05
-- Content: the Node checker `exports`. It finds what is exported as a value and used nowhere. The content of the checkers is in "検査器と doctor の項目" of `src/agents_harness/README.md` (in Japanese), and how they are run in "Judge a Node check by running the registered command" of `src/agents_harness/locales/en/docs/languages.md`.
+- Content: whether there is a value that is exported and used nowhere. The Node checker `exports` looks for it. What the checkers do is in "検査器と doctor の項目" of `src/agents_harness/README.md` (in Japanese), and how they are run in "Judge a Node check by running the registered command" of `src/agents_harness/locales/en/docs/languages.md`.
 - configured:
-  - `listed` — the name of this checker is listed in [node] checks, or registered in [node.commands]. missing: [node] checks is empty and nothing is registered in [node.commands] (nothing is set up yet)
+  - `listed` — the name of this checker is in [node] checks, or [node.commands] has a command for it. missing: [node] checks is empty and [node.commands] has no command (nothing is set up yet)
 - installed:
-  - `checker.file` — the bundled checker is in the package (bundled in the executable in a derived repository, a file in the clone in the harness repository) (only for a checker that runs the bundled checker without being registered in [node.commands])
-  - `node_modules.present` — the clone has node_modules (the dependencies are installed; also needed to run a registered command). missing: node_modules is missing (the dependencies are not installed) / [node] checks is empty and nothing is registered in [node.commands] (nothing is set up yet). not checked: not looked at, because the bundled checker is missing
+  - `checker.file` — the bundled checker exists (bundled in the executable in a derived repository, a file in the clone in the harness repository) (only for a checker that runs the bundled checker without being registered in [node.commands])
+  - `node_modules.present` — the clone has node_modules (the dependencies are installed; also needed to run a command in [node.commands]). missing: node_modules does not exist (the dependencies are not installed) / [node] checks is empty and [node.commands] has no command (nothing is set up yet). not checked: not checked, because the bundled checker does not exist
 - invocation:
-  - `exit.zero` — running the registered command (or the bundled checker when there is none) ends with exit code 0 (standard input is closed and GIT_* is not passed). missing: <command> cannot be found, or bun or typescript is missing (exit code 127) / [node] checks is empty and nothing is registered in [node.commands] (nothing is set up yet). not checked: not run, because the bundled checker is missing / not run, because node_modules is missing / <command> did not end in 120 seconds, so the behavior is not checked (doctor does not wait for a check longer than 120 seconds; to have doctor check it, register a command narrowed to what ends within 120 seconds in [node.commands] under the name of this checker)
-- State: implemented if all three cells pass (also when invocation is left unchecked by a timeout). Findings make it a defect (they change with the state of the code, so after a commit that produces findings the exit code of doctor is 1). Without the bundled checker it is a defect (also when there is no `node_modules`: the missing checker comes first, and it is a defect). With no `node_modules` or exit code 127, pass and missing cells are mixed and it is partial. If both `[node] checks` and `[node.commands]` are empty, all three cells are missing (how to write them is given in the remediation). If `[node] checks` or `[node.commands]` lists something and only this checker is absent, it is disabled (a setting that does not run it). skipped when the language guard disables Node (there is no `package.json`; also skipped when the language guard cannot be read), and disabled if `[node] enabled = false`. When run, the registered command is run with `/bin/sh -c`, or the bundled checker if none is registered, with standard input closed and without passing `GIT_*`. Exit code 127 means that the command, bun or typescript is missing (a failure to start is also rounded to 127), and is missing. Any other non-zero exit code (including ending by a signal) is a fail. When it cannot be run (installed is fail or missing) and when it does not end in 120 seconds, invocation is left unchecked (a timeout depends on the load of the machine, so it is not a fail; the work of narrowing the registered command to a range that ends within 120 seconds appears in the reason of the unchecked cell). The place of the bundled checker is the bundle in the executable in a derived repository, and a file in the clone in the harness repository.
-- Source: `crates/agents-harness/src/agents/doctor/node.rs` (returned by `check_node_checks`); the conditions are in `crates/agents-harness/src/agents/doctor/node/decls.rs`, the rows in `crates/agents-harness/src/agents/doctor/node/rows.rs`
+  - `exit.zero` — running the command in [node.commands] (or the bundled checker when there is none) ends with exit code 0 (standard input is closed and GIT_* is not passed). missing: <command>, bun or typescript was not found (exit code 127) / [node] checks is empty and [node.commands] has no command (nothing is set up yet). not checked: not run, because the bundled checker does not exist / not run, because node_modules does not exist / <command> did not end in 120 seconds, so it is not checked (doctor does not wait for a check longer than 120 seconds; to have doctor check it, write in [node.commands], under the name of this checker, a command narrowed to what ends within 120 seconds)
+- State:
+  - implemented if all three aspects pass.
+  - defect if there are findings. The result depends on the state of the code, so after a commit that produces findings the exit code of doctor is 1.
+  - defect if the bundled checker does not exist, also when there is no `node_modules`.
+  - With no `node_modules`, or with exit code 127, some aspects are pass and some are missing, and it is partial.
+  - If `[node] checks` is empty and `[node.commands]` has no command, all three aspects are missing.
+  - disabled when `[node] checks` or `[node.commands]` has only other names (set not to run).
+  - skipped when the Node language guard is off (there is no `package.json`; also when the language guard cannot be read).
+  - disabled if `[node] enabled = false`.
+  - When the command does not end within the time limit, invocation is not checked and the item stays implemented. The result depends on the load of the machine, so it is not a fail.
+- How it is run:
+  - The command in `[node.commands]` is run with `/bin/sh -c`; if there is none, the bundled checker is run. In both cases standard input is closed and `GIT_*` is not passed.
+  - Exit code 127 means that the command, bun or typescript was not found, and is missing. A failure to start also counts as 127.
+  - Any exit code other than 0 and 127 is a fail, and so is ending by a signal.
+  - The bundled checker is inside the executable in a derived repository, and a file in the clone in the harness repository.
+- Next step: how to write an empty setting, or the command that installs missing dependencies. For findings, it says to fix them and gives the end of the output. For a time limit, the way to narrow the command is in the reason of the unchecked aspect, not in the next step.
+- Source: `crates/agents-harness/src/agents/doctor/node.rs` (returned by `check_node_checks`); the conditions are in `crates/agents-harness/src/agents/doctor/node/decls.rs`, the rows in `crates/agents-harness/src/agents/doctor/node/rows.rs`.
 
 ### C17 circular references between parent and child
 
 - Placement: severity 2 (high), parent T05
-- Content: the Node checker `cycles`. It finds circular references between parent and child across modules.
+- Content: whether there is a circular reference between parent and child across modules. The Node checker `cycles` looks for it.
 - configured:
-  - `listed` — the name of this checker is listed in [node] checks, or registered in [node.commands]. missing: [node] checks is empty and nothing is registered in [node.commands] (nothing is set up yet)
+  - `listed` — the name of this checker is in [node] checks, or [node.commands] has a command for it. missing: [node] checks is empty and [node.commands] has no command (nothing is set up yet)
 - installed:
-  - `checker.file` — the bundled checker is in the package (bundled in the executable in a derived repository, a file in the clone in the harness repository) (only for a checker that runs the bundled checker without being registered in [node.commands])
-  - `node_modules.present` — the clone has node_modules (the dependencies are installed; also needed to run a registered command). missing: node_modules is missing (the dependencies are not installed) / [node] checks is empty and nothing is registered in [node.commands] (nothing is set up yet). not checked: not looked at, because the bundled checker is missing
+  - `checker.file` — the bundled checker exists (bundled in the executable in a derived repository, a file in the clone in the harness repository) (only for a checker that runs the bundled checker without being registered in [node.commands])
+  - `node_modules.present` — the clone has node_modules (the dependencies are installed; also needed to run a command in [node.commands]). missing: node_modules does not exist (the dependencies are not installed) / [node] checks is empty and [node.commands] has no command (nothing is set up yet). not checked: not checked, because the bundled checker does not exist
 - invocation:
-  - `exit.zero` — running the registered command (or the bundled checker when there is none) ends with exit code 0 (standard input is closed and GIT_* is not passed). missing: <command> cannot be found, or bun or typescript is missing (exit code 127) / [node] checks is empty and nothing is registered in [node.commands] (nothing is set up yet). not checked: not run, because the bundled checker is missing / not run, because node_modules is missing / <command> did not end in 120 seconds, so the behavior is not checked (doctor does not wait for a check longer than 120 seconds; to have doctor check it, register a command narrowed to what ends within 120 seconds in [node.commands] under the name of this checker)
-- State: the same as C16. The name is `cycles`.
-- Source: `crates/agents-harness/src/agents/doctor/node.rs` (returned by `check_node_checks`); the conditions are in `crates/agents-harness/src/agents/doctor/node/decls.rs`, the rows in `crates/agents-harness/src/agents/doctor/node/rows.rs`
+  - `exit.zero` — running the command in [node.commands] (or the bundled checker when there is none) ends with exit code 0 (standard input is closed and GIT_* is not passed). missing: <command>, bun or typescript was not found (exit code 127) / [node] checks is empty and [node.commands] has no command (nothing is set up yet). not checked: not run, because the bundled checker does not exist / not run, because node_modules does not exist / <command> did not end in 120 seconds, so it is not checked (doctor does not wait for a check longer than 120 seconds; to have doctor check it, write in [node.commands], under the name of this checker, a command narrowed to what ends within 120 seconds)
+- State: the same as C16. The name of the checker is `cycles`.
+- Source: `crates/agents-harness/src/agents/doctor/node.rs` (returned by `check_node_checks`); the conditions are in `crates/agents-harness/src/agents/doctor/node/decls.rs`, the rows in `crates/agents-harness/src/agents/doctor/node/rows.rs`.
 
 ### C18 mocks that no longer take effect
 
 - Placement: severity 2 (high), parent T05
-- Content: the Node checker `mocks`. Whether a test's mock points at a target that no longer exists.
+- Content: whether a mock of a test points at a target that does not exist. The Node checker `mocks` looks for it.
 - configured:
-  - `listed` — the name of this checker is listed in [node] checks, or registered in [node.commands]. missing: [node] checks is empty and nothing is registered in [node.commands] (nothing is set up yet)
+  - `listed` — the name of this checker is in [node] checks, or [node.commands] has a command for it. missing: [node] checks is empty and [node.commands] has no command (nothing is set up yet)
 - installed:
-  - `checker.file` — the bundled checker is in the package (bundled in the executable in a derived repository, a file in the clone in the harness repository) (only for a checker that runs the bundled checker without being registered in [node.commands])
-  - `node_modules.present` — the clone has node_modules (the dependencies are installed; also needed to run a registered command). missing: node_modules is missing (the dependencies are not installed) / [node] checks is empty and nothing is registered in [node.commands] (nothing is set up yet). not checked: not looked at, because the bundled checker is missing
+  - `checker.file` — the bundled checker exists (bundled in the executable in a derived repository, a file in the clone in the harness repository) (only for a checker that runs the bundled checker without being registered in [node.commands])
+  - `node_modules.present` — the clone has node_modules (the dependencies are installed; also needed to run a command in [node.commands]). missing: node_modules does not exist (the dependencies are not installed) / [node] checks is empty and [node.commands] has no command (nothing is set up yet). not checked: not checked, because the bundled checker does not exist
 - invocation:
-  - `exit.zero` — running the registered command (or the bundled checker when there is none) ends with exit code 0 (standard input is closed and GIT_* is not passed). missing: <command> cannot be found, or bun or typescript is missing (exit code 127) / [node] checks is empty and nothing is registered in [node.commands] (nothing is set up yet). not checked: not run, because the bundled checker is missing / not run, because node_modules is missing / <command> did not end in 120 seconds, so the behavior is not checked (doctor does not wait for a check longer than 120 seconds; to have doctor check it, register a command narrowed to what ends within 120 seconds in [node.commands] under the name of this checker)
-- State: the same as C16. The name is `mocks`.
-- Source: `crates/agents-harness/src/agents/doctor/node.rs` (returned by `check_node_checks`); the conditions are in `crates/agents-harness/src/agents/doctor/node/decls.rs`, the rows in `crates/agents-harness/src/agents/doctor/node/rows.rs`
+  - `exit.zero` — running the command in [node.commands] (or the bundled checker when there is none) ends with exit code 0 (standard input is closed and GIT_* is not passed). missing: <command>, bun or typescript was not found (exit code 127) / [node] checks is empty and [node.commands] has no command (nothing is set up yet). not checked: not run, because the bundled checker does not exist / not run, because node_modules does not exist / <command> did not end in 120 seconds, so it is not checked (doctor does not wait for a check longer than 120 seconds; to have doctor check it, write in [node.commands], under the name of this checker, a command narrowed to what ends within 120 seconds)
+- State: the same as C16. The name of the checker is `mocks`.
+- Source: `crates/agents-harness/src/agents/doctor/node.rs` (returned by `check_node_checks`); the conditions are in `crates/agents-harness/src/agents/doctor/node/decls.rs`, the rows in `crates/agents-harness/src/agents/doctor/node/rows.rs`.
 
 ### C19 undeclared dependencies
 
 - Placement: severity 2 (high), parent T05
-- Content: the Node checker `deps`. It finds dependencies that are imported and not declared in `package.json`.
+- Content: whether a dependency that is not declared in `package.json` is imported. The Node checker `deps` looks for it.
 - configured:
-  - `listed` — the name of this checker is listed in [node] checks, or registered in [node.commands]. missing: [node] checks is empty and nothing is registered in [node.commands] (nothing is set up yet)
+  - `listed` — the name of this checker is in [node] checks, or [node.commands] has a command for it. missing: [node] checks is empty and [node.commands] has no command (nothing is set up yet)
 - installed:
-  - `checker.file` — the bundled checker is in the package (bundled in the executable in a derived repository, a file in the clone in the harness repository) (only for a checker that runs the bundled checker without being registered in [node.commands])
-  - `node_modules.present` — the clone has node_modules (the dependencies are installed; also needed to run a registered command). missing: node_modules is missing (the dependencies are not installed) / [node] checks is empty and nothing is registered in [node.commands] (nothing is set up yet). not checked: not looked at, because the bundled checker is missing
+  - `checker.file` — the bundled checker exists (bundled in the executable in a derived repository, a file in the clone in the harness repository) (only for a checker that runs the bundled checker without being registered in [node.commands])
+  - `node_modules.present` — the clone has node_modules (the dependencies are installed; also needed to run a command in [node.commands]). missing: node_modules does not exist (the dependencies are not installed) / [node] checks is empty and [node.commands] has no command (nothing is set up yet). not checked: not checked, because the bundled checker does not exist
 - invocation:
-  - `exit.zero` — running the registered command (or the bundled checker when there is none) ends with exit code 0 (standard input is closed and GIT_* is not passed). missing: <command> cannot be found, or bun or typescript is missing (exit code 127) / [node] checks is empty and nothing is registered in [node.commands] (nothing is set up yet). not checked: not run, because the bundled checker is missing / not run, because node_modules is missing / <command> did not end in 120 seconds, so the behavior is not checked (doctor does not wait for a check longer than 120 seconds; to have doctor check it, register a command narrowed to what ends within 120 seconds in [node.commands] under the name of this checker)
-- State: the same as C16. The name is `deps`. Only the place of the bundled checker is under `deps/`.
-- Source: `crates/agents-harness/src/agents/doctor/node.rs` (returned by `check_node_checks`); the conditions are in `crates/agents-harness/src/agents/doctor/node/decls.rs`, the rows in `crates/agents-harness/src/agents/doctor/node/rows.rs`
+  - `exit.zero` — running the command in [node.commands] (or the bundled checker when there is none) ends with exit code 0 (standard input is closed and GIT_* is not passed). missing: <command>, bun or typescript was not found (exit code 127) / [node] checks is empty and [node.commands] has no command (nothing is set up yet). not checked: not run, because the bundled checker does not exist / not run, because node_modules does not exist / <command> did not end in 120 seconds, so it is not checked (doctor does not wait for a check longer than 120 seconds; to have doctor check it, write in [node.commands], under the name of this checker, a command narrowed to what ends within 120 seconds)
+- State: the same as C16. The name of the checker is `deps`. Only the directory of the bundled checker is under `deps/`.
+- Source: `crates/agents-harness/src/agents/doctor/node.rs` (returned by `check_node_checks`); the conditions are in `crates/agents-harness/src/agents/doctor/node/decls.rs`, the rows in `crates/agents-harness/src/agents/doctor/node/rows.rs`.
 
 ### C21 paths, anchors, and missing registrations in the documents
 
 - Placement: severity 3 (medium), parent none
-- Content: whether the links of the documents point at targets and headings that exist, and whether the table of contents covers the documents. The verdicts that the checker (`harness docs`) holds are: paths in backticks, headings of links, references from code, references to documents that do not exist, how external ADRs are written, consistency between ADR status and the list, back links from the places that refer to an ADR, and whether script names in procedures exist. doctor looks at whether the checker runs and at its exit code.
+- Content: whether the link targets and headings of the documents exist, and whether the table of contents lists every document. `harness docs` judges this; doctor runs `harness docs` and checks its exit code. `harness docs` checks paths in backticks, headings in links, references from code, references to documents that do not exist, how external ADRs are written, whether ADR statuses match the list, backlinks from an ADR to the documents that refer to it, and the script names written in procedures.
 - configured:
-  - `configured.fixed` — nothing is checked in this aspect (always pass). missing: the file of [docs] index is missing (not set)
+  - `configured.fixed` — nothing is checked in this aspect (always pass). missing: the file named by [docs] index does not exist (or the key is not set)
 - installed:
-  - `installed.fixed` — nothing is checked in this aspect (always pass). missing: the file of [docs] index is missing (not set)
+  - `installed.fixed` — nothing is checked in this aspect (always pass). missing: the file named by [docs] index does not exist (or the key is not set)
 - invocation:
-  - `docs.exit_zero` — harness docs, started as a child, ends with exit code 0. missing: the file of [docs] index is missing (not set). not checked: <process> did not end in 60 seconds, so it is not checked (doctor does not wait for a process longer than 60 seconds)
-- State: implemented or defect. disabled if `[docs] enabled = false`. If the `[docs] index` file is missing or not set, all three cells are missing (the work of writing the table-of-contents file is given as the remediation). If `harness docs` times out, invocation is left unchecked.
+  - `docs.exit_zero` — harness docs ends with exit code 0. missing: the file named by [docs] index does not exist (or the key is not set). not checked: <process> did not end in 60 seconds, so it is not checked (doctor does not wait for a process longer than 60 seconds)
+- State:
+  - implemented or defect.
+  - disabled if `[docs] enabled = false`.
+  - If `[docs] index` is not set or its file does not exist, all three aspects are missing.
+  - When `harness docs` times out, invocation is not checked.
+- Next step: with no table-of-contents document, to create one and write it in `[docs] index`. When `harness docs` fails, to run it and fix what it reports.
 - Source: `crates/agents-harness/src/agents/doctor/c/c21.rs`
 
 ### C23 finding and numbering ADRs
 
 - Placement: severity 3 (medium), parent C21
-- Content: whether the numbers of the ADRs in the ADR place (`[docs] adr_dir`; `docs/adr/` by default) are unique, whether the ADR file names appear in the index (`[docs] adr_index`; if empty, the `README.md` of the place), and whether the numbering tool (`adr-next --list`) runs.
+- Content: whether no two ADRs have the same number, whether the ADR file names are in the index, and whether `adr-next --list`, the command that assigns numbers, works. The ADR directory is `[docs] adr_dir` (`docs/adr/` by default), and the index is `[docs] adr_index` (if empty, the `README.md` of that directory).
 - configured:
-  - `configured.fixed` — nothing is checked in this aspect (always pass). missing: <directory>/ is not in this clone (a derived repository that removed the seed, or a harness repository that has no seed)
+  - `configured.fixed` — nothing is checked in this aspect (always pass). missing: <directory>/ does not exist (a derived repository that deleted the seed, or the harness repository, which has no seed)
 - installed:
-  - `installed.fixed` — nothing is checked in this aspect (always pass). missing: <directory>/ is not in this clone (a derived repository that removed the seed, or a harness repository that has no seed)
+  - `installed.fixed` — nothing is checked in this aspect (always pass). missing: <directory>/ does not exist (a derived repository that deleted the seed, or the harness repository, which has no seed)
 - invocation:
-  - `numbers.unique` — no ADR number is duplicated (the .md files in the ADR place whose name starts with 4 digits and a - are counted). missing: <directory>/ is not in this clone (a derived repository that removed the seed, or a harness repository that has no seed)
-  - `index.listed` — every ADR file name is in the text of the index ([docs] adr_index, or README.md in the ADR place when it is empty; satisfied when the index cannot be read). missing: <directory>/ is not in this clone (a derived repository that removed the seed, or a harness repository that has no seed)
-  - `adr_next.list` — the numbering tool adr-next --list ends with exit code 0. missing: <directory>/ is not in this clone (a derived repository that removed the seed, or a harness repository that has no seed). not checked: <process> did not end in 60 seconds, so it is not checked (doctor does not wait for a process longer than 60 seconds)
-- State: implemented or defect. Appearing in the index is only whether the body of the index contains the file name; whether it is a link is not looked at. If there is no ADR place (the default `docs/adr/` is a seed, so this is a derived repository that removed the seed, or the harness repository, which has none), all three cells are missing (the steps to place it are given as the remediation). If `adr-next --list` times out, invocation is left unchecked unless there is a duplicate number or a missing index entry (in which case it fails).
+  - `numbers.unique` — no two ADRs have the same number (the .md files in the ADR directory whose names start with 4 digits and a - are counted). missing: <directory>/ does not exist (a derived repository that deleted the seed, or the harness repository, which has no seed)
+  - `index.listed` — the name of every ADR file is written in the index ([docs] adr_index, or README.md in the ADR directory when it is empty; pass when the index cannot be read). missing: <directory>/ does not exist (a derived repository that deleted the seed, or the harness repository, which has no seed)
+  - `adr_next.list` — adr-next --list, the command that assigns ADR numbers, ends with exit code 0. missing: <directory>/ does not exist (a derived repository that deleted the seed, or the harness repository, which has no seed). not checked: <process> did not end in 60 seconds, so it is not checked (doctor does not wait for a process longer than 60 seconds)
+- State:
+  - implemented or defect.
+  - With no ADR directory, all three aspects are missing. The default `docs/adr/` is a seed, so this is a derived repository that deleted the seed, or the harness repository, which has none.
+  - When `adr-next --list` times out, invocation is not checked if there is no duplicate number and no name missing from the index; otherwise it fails.
+- What is observed: for the index, only whether its text contains the file name. Whether it is a link is not checked.
+- Next step: with no directory, how to place it. Otherwise, to fix duplicate numbers and names missing from the index, and, if neither applies, to fix the error of `harness adr-next --list`.
 - Source: `crates/agents-harness/src/agents/doctor/c/c23.rs`
 
 ### C24 keeping the temporary directory out of the checks
 
 - Placement: severity 3 (medium), parent T01
-- Content: whether the throwaway working area `tmp/` is left out of git tracking and of the targets of the checks of the Node tools. If it is not, throwaway code fails the checks of the project.
+- Content: whether git and the Node tools are set not to look at the working directory `tmp/`. If they are not, throwaway code fails the checks of the repository.
 - configured:
-  - `tmp.ignored` — the contents of tmp/ are gitignored (git check-ignore on tmp/probe.ts exits 0). missing: <path> is not in this clone (the template places it). not checked: <process> did not end in 60 seconds, so it is not checked (doctor does not wait for a process longer than 60 seconds)
+  - `tmp.ignored` — git ignores the files in tmp/ (git check-ignore tmp/probe.ts ends with exit code 0). missing: <path> is not in this clone (the template places it). not checked: <process> did not end in 60 seconds, so it is not checked (doctor does not wait for a process longer than 60 seconds)
   - `absent_seed.configured` — the files that the template places are in this clone (not shown in a clone where everything passes). missing: <path> is not in this clone (the template places it)
 - installed:
-  - `prettierignore.excludes_tmp` — the text of .config/prettierignore mentions tmp (not looked at in a clone that removed the Node tools with their place)
-  - `tsconfig.excludes_tmp` — the text of tsconfig.json mentions tmp (not looked at in a clone that removed the Node tools with their place)
-  - `bunfig.excludes_tmp` — the text of bunfig.toml mentions tmp (not looked at in a clone that removed the Node tools with their place)
-  - `eslint.excludes_tmp` — the text of .config/eslint.config.mjs mentions tmp (not looked at in a clone that removed the Node tools with their place)
+  - `prettierignore.excludes_tmp` — .config/prettierignore contains tmp (not checked in a clone that deleted the Node tools together with their directory)
+  - `tsconfig.excludes_tmp` — tsconfig.json contains tmp (not checked in a clone that deleted the Node tools together with their directory)
+  - `bunfig.excludes_tmp` — bunfig.toml contains tmp (not checked in a clone that deleted the Node tools together with their directory)
+  - `eslint.excludes_tmp` — .config/eslint.config.mjs contains tmp (not checked in a clone that deleted the Node tools together with their directory)
   - `absent_seed.installed` — the files that the template places are in this clone (not shown in a clone where everything passes). missing: <path> is not in this clone (the template places it)
 - invocation:
-  - `invocation.same_as_configured` — the same condition as the settings cell (decided by the exit code of git check-ignore)
+  - `invocation.same_as_configured` — the same condition as configured (decided by the exit code of git check-ignore)
   - `absent_seed.invocation` — the files that the template places are in this clone (not shown in a clone where everything passes). missing: <path> is not in this clone (the template places it)
-- State: implemented or defect. If the only reason is that the template exclusions are all there and `.gitignore` is not in this clone as a seed of the template, all three cells are missing (the steps to place it are given as the remediation). If `git check-ignore` times out, configured and invocation are left unchecked (the real template files are still looked at). If a template file is missing, the condition of that file is not met (fail). `git check-ignore` ending with anything but 0, git errors included, is a fail. The form of the exclusion is not looked at.
+- State:
+  - implemented or defect.
+  - If the settings of the Node tools are complete and the only cause is that the seed `.gitignore` is not in this clone, all three aspects are missing.
+  - When `git check-ignore` times out, configured and invocation are not checked. The configuration files of the Node tools are still checked.
+- What is observed:
+  - If a configuration file of a Node tool does not exist, the condition of that file fails.
+  - `git check-ignore` ending with anything but 0 is a fail, errors of git included.
+  - In the configuration files only the presence of the text `tmp` is checked, not how the exclusion is written.
+- Next step: with no `.gitignore`, to write the line, with how to place the file. Otherwise the files that do not exclude `tmp/`; if there is none, to add a line to `.gitignore`.
 - Source: `crates/agents-harness/src/agents/doctor/c/c24.rs`
 
 ### C25 declared tools and installed tools
 
 - Placement: severity 3 (medium), parent none
-- Content: whether the Node runner (npm, bun, pnpm and so on; decided by the lockfile) is installed, can be started and agrees with the runner of `[node] install`. Looked at only when the language guard of Node is on.
+- Content: whether the Node runner (npm, bun, pnpm and so on) is installed, starts, and is the runner that `[node] install` uses. The runner is the one written in `[node] runner`; otherwise the lockfile at the root decides it, and it is npm when there is no lockfile. Inspected only when the Node language guard is on.
 - configured:
-  - `install.agrees` — if the first word of [node] install is a known runner (bun, pnpm, yarn, npm), it is the same as the runner that is resolved
+  - `install.agrees` — if the first word of [node] install is the name of a runner (bun, pnpm, yarn, npm), it is the runner that is used
 - installed:
-  - `runner.found` — the runner is found in the order the harness starts it (bun: mise first, then PATH; the others: PATH). missing: <runner> is declared in mise but not installed / <runner> is in mise but cannot be found on PATH / <runner> is not on PATH and not declared in mise
+  - `runner.found` — the runner is found (looked up in the same order as the harness: for bun, mise and then PATH; for the others, PATH). missing: <runner> is declared in mise but is not installed / <runner> is installed with mise but is not on PATH / <runner> is not on PATH and is not declared in mise
 - invocation:
-  - `runner.version` — the runner that was found, started with --version, ends with exit code 0 and prints a version. missing: the runner cannot be found, so it is not started. not checked: <process> did not end in 60 seconds, so it is not checked (doctor does not wait for a process longer than 60 seconds)
-- State: implemented, partial or defect. If the runner is not installed, installed and invocation are missing and it is partial. The remediation is `mise install <tool>` if mise declares it (npm is node); the steps to put it on PATH if it is a runner that is installed with mise and not found on PATH (including bun when mise itself is not on PATH); and, if nothing declares it, the guidance to declare it in `.config/mise.toml` and install it (no `mise install` command is given). A defect is a mismatch of the settings, or a found runner that cannot be started with `--version`. skipped when the language guard disables Node (there is no `package.json`; also when the language guard cannot be read), and disabled if `[node] enabled = false`. If the runner's `--version` times out, invocation is left unchecked (it is not said that it cannot be started). A mismatch of the settings is not counted when the first word of `[node] install` is another name (`make` and so on), and is met when it is not written. The runner that is resolved prefers an explicit `[node] runner`; otherwise the lockfile decides, and npm if there is no lockfile. The order in which the runner is found is mise first for bun, then PATH (when the harness runs a registered command, it puts the place of the bun that mise resolved at the head of PATH); other runners are looked for on PATH only. If mise declares a runner and it is not installed (`installed` is false in `mise ls --current`), it is treated as not found even with a shim or the like on PATH (C31 reports the same cause as missing). When it is not found, it is not started, and installed and invocation are missing. `[node] install` itself is not started, because it writes the clone's `node_modules`.
+  - `runner.version` — the runner that was found, run with --version, ends with exit code 0 and prints a version. missing: the runner was not found, so it is not run. not checked: <process> did not end in 60 seconds, so it is not checked (doctor does not wait for a process longer than 60 seconds)
+- State:
+  - implemented, partial or defect.
+  - If the runner is not installed, installed and invocation are missing and it is partial.
+  - defect when the setting and the runner do not agree, or when the runner that was found cannot be run with `--version`.
+  - skipped when the Node language guard is off (there is no `package.json`; also when the language guard cannot be read).
+  - disabled if `[node] enabled = false`.
+  - When `--version` of the runner times out, invocation is not checked. It is not judged that the runner cannot start.
+- What is observed:
+  - When the first word of `[node] install` is not the name of a runner (`make` and so on), or is not written, they are taken to agree.
+  - bun is looked up in mise and then on PATH, because the harness puts the directory of the bun of mise at the head of PATH when it runs a command of `[node.commands]`. The other runners are looked up on PATH only.
+  - A runner that mise declares and has not installed is taken as not found, even with a shim on PATH. C31 reports the same cause as missing.
+  - A runner that is not found is not run.
+  - The command of `[node] install` is not run, because it rewrites `node_modules` of the clone.
+- Next step:
+  - `mise install <tool>` when mise declares it. The tool of npm is node.
+  - How to put it on PATH when it is installed with mise and not on PATH. This includes bun when mise itself is not on PATH.
+  - How to declare it in `.config/mise.toml` and install it when nothing declares it. No `mise install` command is given.
 - Source: `crates/agents-harness/src/agents/doctor/c/c25.rs`
 
 ### C30 log of check results and durations
 
 - Placement: severity 4 (low), parent C12
-- Content: whether the durations of the checks before commit are kept as JSONL in `log/test/times-<mode>.jsonl`. Without them one cannot see later which part of the check is slow.
+- Content: whether the durations of the checks before commit are kept as JSONL in `log/test/times-<mode>.jsonl`. Without them one cannot find later which part of the checks is slow.
 - configured:
-  - `set_up` — [git.pre_commit] steps is set, or log/test/ has records of the harness's self-check (times-*.jsonl). missing: steps is empty, and the checks have never run
+  - `set_up` — [git.pre_commit] steps has a step, or log/test/ has records of the checks of the harness itself (times-*.jsonl). missing: steps is empty, and the checks before commit have never run
 - installed:
-  - `installed.same_as_configured` — the same condition as configured (the tool that runs is this executable itself; there is no separate entity to check)
+  - `installed.same_as_configured` — the same condition as configured (this executable runs the checks, so there is no other file to check)
 - invocation:
-  - `probe.records` — starting the checks before commit in a temporary repository ends with exit code 0 and leaves at least one line of duration records (when steps is set). not checked: <process> did not end in 60 seconds, so it is not checked (doctor does not wait for a process longer than 60 seconds)
-  - `invocation.same_as_configured` — the same condition as configured (when steps is empty there is nothing to run and check) (only in a clone whose steps are empty)
-- What is observed: when there are steps, one succeeding step is placed in a temporary repository, `check pre-commit` is started, and the record left there is looked at. The clone's own `log/` is not in git and does not exist right after a clone, so it is not used for the observation (only listed in the evidence). When steps is empty, it only looks at whether there is a file `times-*.jsonl` in `log/test/` (the record of the harness's self-check), not at its content. configured is decided by whether steps is set or a record exists, and installed takes the same value as configured (the tool that runs it is this executable itself, and there is no separate thing to check).
-- State: implemented or defect. If steps is empty and there is no record yet, all three cells are missing (the remediation says that filling steps, or running `check --harness`, starts the record). disabled if `[git.pre_commit] enabled = false`. If the git of the temporary repository or `check pre-commit` times out, invocation is left unchecked.
+  - `probe.records` — running the checks before commit in a temporary repository ends with exit code 0 and leaves at least one line of duration records (when steps has a step). not checked: <process> did not end in 60 seconds, so it is not checked (doctor does not wait for a process longer than 60 seconds)
+  - `invocation.same_as_configured` — the same condition as configured (when steps is empty there is nothing to run) (only in a clone whose steps are empty)
+- State:
+  - implemented or defect.
+  - If `steps` is empty and there is no record yet, all three aspects are missing.
+  - disabled if `[git.pre_commit] enabled = false`.
+  - When git in the temporary repository or `check pre-commit` times out, invocation is not checked.
+- What is observed:
+  - With `steps`, `check pre-commit` is run in a temporary repository that has one step that succeeds, and it is checked whether a record is left there.
+  - `log/` of this clone is not used for the verdict and is listed in the evidence, because git does not track its files and it does not exist right after a clone.
+  - With empty `steps`, it is only checked whether `log/test/` has `times-*.jsonl` (the records of the checks of the harness itself); they are not read.
+  - installed has the same result as configured, because this executable runs the checks and there is no other file to check.
+- Next step: with no record yet, to write a step in `steps`; in the harness repository `check --harness` is named too. When no record was left, the exit code and the output.
 - Source: `crates/agents-harness/src/agents/doctor/c/c30.rs`
 
 ### C31 CLI tools the harness needs
 
 - Placement: severity 3 (medium), parent none
-- Content: whether the CLI tools the harness needs (linters and so on) are declared in `.config/mise/conf.d/harness-tools.toml`, a file separate from the project's mise settings, whether mise reads it, and whether the declared tools are installed. In a clone of the package form, the pin of the harness itself (conf.d) counts as a declaration in the same way.
+- Content: whether the CLI tools that the harness uses (linters and so on) are declared in `.config/mise/conf.d/harness-tools.toml`, whether mise reads that file, and whether the tools are installed. The file is separate from the mise settings of the project. In a derived repository the harness pinned in conf.d is inspected in the same way as a declared tool.
 - configured:
   - `declaration.exists` — .config/mise/conf.d/harness-tools.toml exists
   - `declaration.readable` — .config/mise/conf.d/harness-tools.toml is readable as TOML and [tools] is a table. not checked: the file is missing
-  - `tools.declared` — at least one tool is declared (in a clone in the package form, the pin in conf.d counts too). missing: no tool is declared. not checked: the declaration file is missing or unreadable
+  - `tools.declared` — at least one tool is declared (in a derived repository, the harness pinned in conf.d counts too). missing: no tool is declared. not checked: the declaration file is missing or unreadable
 - installed:
-  - `installed.declaration_ready` — the declaration file exists, is readable, and declares at least one tool (the same premise as configured). missing: no tool is declared
-  - `installed.mise_found` — mise is found. not checked: mise is not on PATH (used if present)
-  - `<tool>.installed` — <tool> is installed in mise (one for each tool). missing: not installed (mise install <tool>). not checked: mise ls --current could not be read (<cause>)
+  - `installed.declaration_ready` — the declaration file exists, can be read, and declares at least one tool (the same precondition as configured). missing: no tool is declared
+  - `installed.mise_found` — mise is found. not checked: mise is not on PATH (it is not required in the harness repository)
+  - `<tool>.installed` — <tool> is installed with mise (one for each tool). missing: not installed (mise install <tool>). not checked: mise ls --current could not be read (<cause>)
 - invocation:
-  - `invocation.declaration_ready` — the declaration file exists, is readable, and declares at least one tool (the same premise as configured). missing: no tool is declared
-  - `invocation.mise_found` — mise is found. not checked: mise is not on PATH (used if present)
-  - `mise.reads_declaration` — mise reads .config/mise/conf.d/harness-tools.toml (it is in the list of settings files of mise config ls). not checked: cannot read mise config ls (<cause>)
-  - `mise.reads_conf_d` — mise reads the pin of the harness .config/mise/conf.d/agents-harness.toml (only in derived repositories)
-- What is observed: if there is no declaration file, it cannot be read as TOML, or `[tools]` is not a table, all three cells fail (the precondition of installed and invocation becomes fail). If `[tools]` is an empty table, there is no pin and not a single tool is declared, all three cells are missing. In a clone of the package form the harness's own pin (conf.d) also counts as a declared tool, and invocation looks at whether mise also reads conf.d.
-- State: if a declared tool is not installed, configured and invocation pass and installed is missing, so it is partial. When mise is not found (not on PATH and not in the known places), installed and invocation fail in a derived repository (mise is required), and are left unchecked in the harness repository (which uses it if present). If `[tools]` is an empty table, there is no pin and not a single tool is declared, all three cells are missing.
+  - `invocation.declaration_ready` — the declaration file exists, can be read, and declares at least one tool (the same precondition as configured). missing: no tool is declared
+  - `invocation.mise_found` — mise is found. not checked: mise is not on PATH (it is not required in the harness repository)
+  - `mise.reads_declaration` — mise reads .config/mise/conf.d/harness-tools.toml (it is in the list of mise config ls). not checked: cannot read mise config ls (<cause>)
+  - `mise.reads_conf_d` — mise reads .config/mise/conf.d/agents-harness.toml, which pins the version of the harness (only in derived repositories)
+- State:
+  - If the declaration file does not exist or cannot be read as TOML, or `[tools]` is not a table, all three aspects fail.
+  - With no declared tool (`[tools]` is empty and there is no pin), all three aspects are missing.
+  - If a declared tool is not installed, configured and invocation pass, installed is missing, and it is partial.
+  - When mise is neither on PATH nor in the usual places of installation, installed and invocation fail in a derived repository, where mise is required. In the harness repository they are not checked.
+  - When `mise ls --current` cannot be read, the conditions of the tools in installed are not checked; when `mise config ls` cannot be read, invocation is not checked.
+- What is observed: in a derived repository, invocation also checks that mise reads the pin in conf.d.
+- Next step: for a missing or unreadable file, how to restore or distribute it. Otherwise, whichever applies of installing mise, adding to `[tools]`, and the `mise install` command.
 - Source: `crates/agents-harness/src/agents/doctor/c/c31.rs`
 
 ### C32 linters chosen by file extension
 
 - Placement: severity 2 (high), parent C31
-- Content: for the linters that become active from the extensions of the tracked files (`.sh`, `.py`, `.yml`, `.toml` and GitHub workflows), whether the tool is declared, installed, can be started and can produce findings. Which is run for which extension is defined by `LINTERS` in `crates/agents-harness/src/languages/linters.rs`.
+- Content: whether the linters enabled by the extensions of the files that git tracks (`.sh`, `.py`, `.yml`, `.toml` and GitHub workflows) are declared, installed, start and can report findings. Which linter is run for which extension is defined by `LINTERS` in `crates/agents-harness/src/languages/linters.rs`.
 - configured:
-  - `<tool>.declared` — the tool <tool> of the table is declared in .config/mise/conf.d/harness-tools.toml (one for each tool)
-  - `skip.known` — every name in [linters] skip is in the table (no misspelling)
-  - `install.launchable` — the executable of the pinned version can be started (only in derived repositories)
+  - `<tool>.declared` — <tool> is declared in .config/mise/conf.d/harness-tools.toml (one for each tool)
+  - `skip.known` — every name in [linters] skip is in the list of linters
+  - `install.launchable` — the executable of the pinned version of the harness can be started (only in derived repositories)
 - installed:
-  - `installed.has_target` — at least one tracked file has a target extension, and at least one linter is enabled. not checked: there is not a single tracked file with a target extension (no linter is active)
-  - `<linter>.tool` — the tool of <linter> resolves (one for each linter). missing: the tool is not installed (<install steps>)
+  - `installed.has_target` — git tracks at least one file with a target extension, and at least one linter is enabled. not checked: git tracks no file with a target extension (no linter is enabled)
+  - `<linter>.tool` — the tool of <linter> is found (one for each linter). missing: the tool is not installed (<install steps>)
 - invocation:
-  - `invocation.has_target` — at least one tracked file has a target extension, and at least one linter is enabled. not checked: there is not a single tracked file with a target extension (no linter is active)
-  - `<linter>.works` — <linter> passes a probe file with no finding and reports a probe file with a finding (one for each linter). missing: the tool is not installed, so it was not probed. not checked: the probe of another linter did not end within the limit, so this is not checked / <linter> did not end in 20 seconds, so it is not checked (doctor does not wait for a process longer than 20 seconds)
-- What is observed: invocation runs each resolved linter, in a temporary directory, on a file without findings and on a file with findings. It fails if the former exits with a code other than 0 (broken) or the latter stays 0 (cannot report). The files of this clone are not checked. A trial run that did not end within the limit (20 seconds) has no exit code and is not called a defect of the linter. If the other run shows a defect (the file without findings ended with a non-zero code), that defect counts and it fails. If there is no defect and even one run did not end, invocation is left unchecked and the reason gives the names of the linters that did not end and the limit (in `probe` of the evidence that linter has `timedOut: true` and no exit code or `works`). This comes first even when there are tools that are not installed (installed is missing, so the item stays missing). If a trial file could not be prepared in the temporary directory and a linter was not started, it fails with its name and the place of the failure in the remediation (it is not reported as working; if the temporary directory itself cannot be created, all resolved linters fail in this way). When there are tools that are not installed and nothing failed in a trial run, invocation is missing (fail if there is even one failure).
-- State: disabled if `[linters] enabled = false`. skipped if there is no active linter (no tracked file with a target extension, or all are removed with `[linters] skip`). But if configured already fails, installed and invocation are left unchecked and it is a defect.
+  - `invocation.has_target` — git tracks at least one file with a target extension, and at least one linter is enabled. not checked: git tracks no file with a target extension (no linter is enabled)
+  - `<linter>.works` — <linter> reports nothing for a test file without a problem and reports a finding for a test file with one (one for each linter). missing: the tool is not installed, so it was not run on the test files. not checked: the test run of another linter did not end within the time limit, so this is not checked / <linter> did not end in 20 seconds, so it is not checked (doctor does not wait for a process longer than 20 seconds)
+- State:
+  - disabled if `[linters] enabled = false`.
+  - skipped if no linter is enabled: there is no file with a target extension, or `[linters] skip` removes all of them.
+  - But if configured fails, installed and invocation are not checked and it is a defect.
+- What is observed:
+  - invocation runs each linter that was found on a file without a problem and on a file with one, both made in a temporary directory. The files of this clone are not used.
+  - It fails if the exit code for the file without a problem is not 0, or the exit code for the file with a problem is 0.
+  - A run that does not end within the time limit is not judged a defect of the linter. If the other run shows a defect, it fails.
+  - If there is no defect and even one run did not end, invocation is not checked, and the reason names the linters and the time limit. In `probe` of the evidence that linter has `timedOut: true` and no `works`. This holds also when a tool is not installed; installed is missing, so the item is missing.
+  - If the test files cannot be made and a linter cannot be run, it fails. If the temporary directory cannot be made, every linter that was found fails.
+  - When a tool is not installed and no run failed, invocation is missing; if even one run failed, it fails.
+- Next step: whichever applies of the tools missing from `[tools]`, unknown names in `[linters] skip`, the failure of each linter, and the install command.
 - Source: `crates/agents-harness/src/agents/doctor/c/c32.rs`
 
 ### C33 display language and repository language
 
 - Placement: severity 3 (medium), parent T02
-- Content: whether `[language] repository` (the language of the text that stays in the repository and of the delivered documents and role texts) and `[language] message`, `organizer_reply`, `worker_reply` and `github` are valid, the bundled translations can be read, and the language of the delivered documents and the applied seeds agrees with the settings. The display language is decided by the environment and is not used in the verdict of the three cells (it appears only in the evidence and the summary line).
+- Content: whether the values of `repository` (the language of the text that stays in the repository and of the distributed documents and role texts), `message`, `organizer_reply`, `worker_reply` and `github` in `[language]` are valid, whether the translations bundled in the executable can be read, and whether the distributed documents and the applied seeds are in the configured language.
 - configured:
-  - `repository.valid` — [language] repository is not written, or is a language (ja or en)
-  - `message.valid` — [language] message is not written, or is a language (ja or en)
-  - `organizer_reply.valid` — [language] organizer_reply is not written, is empty, or is a language (ja or en)
-  - `worker_reply.valid` — [language] worker_reply is not written, is empty, or is a language (ja or en)
-  - `github.valid` — [language] github is not written, is empty, or is a language (ja or en)
+  - `repository.valid` — [language] repository is not written, or is ja or en
+  - `message.valid` — [language] message is not written, or is ja or en
+  - `organizer_reply.valid` — [language] organizer_reply is not written, is empty, or is ja or en
+  - `worker_reply.valid` — [language] worker_reply is not written, is empty, or is ja or en
+  - `github.valid` — [language] github is not written, is empty, or is ja or en
 - installed:
-  - `en.translation.readable` — the bundled en translation can be read
-  - `delivered.language` — the language of the delivered documents is the same as the configured language (when the record of the pinned files exists) (only in derived repositories)
-  - `seed.language` — the applied seeds are still the version in the configured language (a derived repository with a template record) (only in a clone that has the template record)
+  - `en.translation.readable` — the en translation bundled in the executable can be read
+  - `delivered.language` — the distributed documents are in the configured language (when the pin file has the record) (only in derived repositories)
+  - `seed.language` — the applied seeds are the versions in the configured language (a derived repository that has a template record) (only in a clone that has the template record)
 - invocation:
-  - `en.translation.renders` — messages can be rendered from the bundled en translation
-- What is observed: configured passes also when `[language] repository` is not written (the default language applies; a note says to write it to use another language). In installed, the language of the delivered documents is matched only in a derived repository that has the record of the pin file (ja if the record has no `language` line); it is not matched in a clone without the record or in the harness repository. The language of the applied seeds is matched only in a derived repository that has the template record. The display language is decided by the environment and is not used in the verdict of the three cells (it appears only in the evidence and the summary line).
+  - `en.translation.renders` — messages can be generated from the bundled en translation
 - State: implemented or defect.
+- What is observed:
+  - It passes also when `[language] repository` is not written, and the default language is used. The next step says to write it to use another language.
+  - The language of the distributed documents is compared only in a derived repository whose pin file has the record. It is ja if the record has no `language` line.
+  - The language of the applied seeds is compared only in a derived repository that has a template record.
+  - The display language is decided by the environment and is not used in the verdict. It appears only in the evidence and the summary line.
+- Next step: the keys with invalid values, the command that distributes again, and the command that applies the seeds again. When a translation cannot be read or a message cannot be generated, to report it as a bug of the harness.
 - Source: `crates/agents-harness/src/agents/doctor/c/c33.rs`
 
 ### C34 test coverage
 
 - Placement: severity 2 (high), parent C31
-- Content: in a clone whose tracked files carry a language marker (`Cargo.toml` for Rust), whether `harness coverage` can measure. Which language is measured how is defined by `COVERAGES` in `crates/agents-harness/src/languages/coverage.rs`.
+- Content: in a clone where git tracks a marker file of a language (`Cargo.toml` for Rust), whether `harness coverage` can measure the coverage. Which language is measured how is defined by `COVERAGES` in `crates/agents-harness/src/languages/coverage.rs`.
 - configured:
-  - `<tool>.declared` — the tool <tool> of the table is declared in .config/mise/conf.d/harness-tools.toml (one for each tool)
-  - `exclude.readable` — every regular expression of [coverage] exclude can be read
+  - `<tool>.declared` — <tool> is declared in .config/mise/conf.d/harness-tools.toml (one for each tool)
+  - `exclude.readable` — every regular expression in [coverage] exclude is valid
   - `min_changed.valid` — [coverage] min_changed is an integer from 0 to 100
   - `min_lines.valid` — [coverage] min_lines is an integer of 0 or more
-  - `install.launchable` — the executable of the pinned version can be started (only in derived repositories)
+  - `install.launchable` — the executable of the pinned version of the harness can be started (only in derived repositories)
 - installed:
-  - `installed.has_language` — a tracked file marks a language whose coverage is measured. not checked: there is not a single tracked marker file of a language whose coverage is measured (Cargo.toml for Rust)
-  - `<language>.tools` — every tool that measures the coverage of <language> is there (one for each language). missing: missing (<install command>)
+  - `installed.has_language` — git tracks a marker file of a language whose coverage is measured. not checked: git tracks no marker file of a language whose coverage is measured (Cargo.toml for Rust)
+  - `<language>.tools` — every tool needed to measure the coverage of <language> exists (one for each language). missing: tools are missing (<install command>)
 - invocation:
-  - `invocation.has_language` — a tracked file marks a language whose coverage is measured. not checked: there is not a single tracked marker file of a language whose coverage is measured (Cargo.toml for Rust)
-  - `<language>.works` — the tool that measures the coverage of <language> starts when asked its version (one for each language). missing: a measuring tool is missing, so not everything runs (<install command>). not checked: the version query of another language did not end within the limit, so this is not checked / <tool> did not end in 20 seconds, so it is not checked (doctor does not wait for a process longer than 20 seconds)
-- What is observed: invocation asks each resolved measuring tool for its version to see that it can be started. The measurement itself (running the tests) is not done. An exit code other than 0 is a fail. If it does not end within the limit (20 seconds), invocation is left unchecked. When there are missing tools and nothing failed at start, invocation is missing (also when what is missing is something other than the tool itself, such as Rust's llvm-tools). Missing tools are installed at the start of a session, and not if `[coverage] install = false`.
-- State: disabled if `[coverage] enabled = false`. skipped if no language is present (no tracked language marker). But if configured already fails, installed and invocation are left unchecked and it is a defect. If a tool is not installed it is partial and the exit code is 1 (the check before commit does not fail because a tool is missing).
+  - `invocation.has_language` — git tracks a marker file of a language whose coverage is measured. not checked: git tracks no marker file of a language whose coverage is measured (Cargo.toml for Rust)
+  - `<language>.works` — the tool that measures the coverage of <language> starts when asked for its version (one for each language). missing: a tool needed to measure is missing, so not everything runs (<install command>). not checked: asking the tool of another language for its version did not end within the time limit, so this is not checked / <tool> did not end in 20 seconds, so it is not checked (doctor does not wait for a process longer than 20 seconds)
+- State:
+  - disabled if `[coverage] enabled = false`.
+  - skipped if there is no marker file. But if configured fails, installed and invocation are not checked and it is a defect.
+  - If a tool is not installed it is partial and the exit code is 1. The checks before commit do not fail because a tool is missing.
+- What is observed:
+  - invocation asks each tool that was found for its version, to see that it starts. No test is run and nothing is measured.
+  - An exit code other than 0 is a fail. If it does not end within the time limit, invocation is not checked.
+  - When a tool is missing and no tool failed to start, invocation is missing, also when what is missing is a component such as llvm-tools of Rust.
+- Missing tools: installed at the start of a session, and not if `[coverage] install = false`.
+- Next step: the tools missing from `[tools]`, the invalid setting values, and the install command.
 - Source: `crates/agents-harness/src/agents/doctor/c/c34.rs`
 
 ### C35 the code size check
 
 - Placement: severity 2 (high), parent C31
-- Content: in a clone where the Rust marker (`Cargo.toml`) is tracked or the language guard of Node is on (TypeScript), whether `harness size` (file size, function length, number of arguments) can measure. In a derived repository it also looks at whether the checks before commit (`[git.pre_commit] steps`) have a step that runs size. Which language is measured how is defined by `SIZES` in `crates/agents-harness/src/languages/size.rs`.
+- Content: in a clone that has a language whose code size is measured, whether `harness size` (file size, function length, number of arguments) can measure. There is such a language when git tracks `Cargo.toml` (Rust) or the Node language guard is on (TypeScript). In a derived repository it also checks that the checks before commit (`[git.pre_commit] steps`) have a step that runs size. Which language is measured how is defined by `SIZES` in `crates/agents-harness/src/languages/size.rs`.
 - configured:
   - `exempt.valid` — every row of [size.exempt] has a reason that is a non-empty string
-  - `args.valid` — args of [size.<language>] is, everywhere, a list of strings
-  - `step.present` — [git.pre_commit] steps has a stage that runs size and stops (only in derived repositories). missing: there is no stage that runs size (add: <step to add>). not checked: [git.pre_commit] steps is empty, so there is no stage to look at (C13 says that steps is empty) / [git.pre_commit] enabled = false (disabled in the settings), so the checks before a commit are not run
-  - `install.launchable` — the executable of the pinned version can be started (only in derived repositories)
+  - `args.valid` — every args of [size.<language>] is an array of strings
+  - `step.present` — [git.pre_commit] steps has a step that runs size and stops the commit (only in derived repositories). missing: no step runs size (add: <step to add>). not checked: [git.pre_commit] steps is empty, so there is no step to check (C13 reports that steps is empty) / [git.pre_commit] enabled = false (disabled in the settings), so the checks before commit do not run
+  - `install.launchable` — the executable of the pinned version of the harness can be started (only in derived repositories)
 - installed:
-  - `installed.has_language` — a language whose code size is measured is present. not checked: there is not a single language whose code size is measured (Cargo.toml for Rust, the language guard of Node being on for TypeScript)
-  - `<language>.tools` — all the tools that measure the code size of <language> are present (one for each language). missing: missing (<install command>)
+  - `installed.has_language` — there is a language whose code size is measured. not checked: there is no language whose code size is measured (Rust needs a Cargo.toml; TypeScript needs the Node language guard to be on)
+  - `<language>.tools` — every tool needed to measure the code size of <language> exists (one for each language). missing: tools are missing (<install command>)
 - invocation:
-  - `invocation.has_language` — a language whose code size is measured is present. not checked: there is not a single language whose code size is measured (Cargo.toml for Rust, the language guard of Node being on for TypeScript)
-  - `<language>.works` — the tool that measures the code size of <language> starts when asked its version (one for each language). missing: a measuring tool is missing, so not everything runs (<install command>). not checked: the version query of another language did not end within the limit, so this is not checked / <tool> did not end in 20 seconds, so it is not checked (doctor does not wait for a process longer than 20 seconds)
-- What is observed: configured looks at the reasons in the exemption table and at `args` of each language. The limits (`file_lines`, `function_lines`, `arguments`) are not looked at. A value of the wrong type falls back to the default, and T02 reports it. invocation asks the tools for their versions to see that they can be started (Rust: `cargo clippy --version`; TypeScript: `bun --version` and whether the clone's `typescript` is 5.x or 6.x). The measurement itself (running clippy or the checker) is not done. If it does not end within the limit (20 seconds), invocation is left unchecked. With settings that judge neither the function length nor the arguments of Rust (file size only), cargo is not needed and that language has no tool condition (TypeScript needs the tool to judge any item). When clippy does not answer, it is `missing` as a clone without the `clippy` component even if there is cargo (the way `size` measures says the same). As steps it counts a `cmd` that has the word `size` right after `bootstrap` or `harness`; `--no-gate` (which lists and ends with 0) is not counted. The step condition exists only in a derived repository; the harness repository has the step in its own check (`check --harness`). When `[git.pre_commit] steps` is empty (which C13 says), and when the check before commit is turned off, the step condition is left unchecked.
-- State: disabled if `[size] enabled = false`. skipped if there is no language to measure. But if configured already fails, installed and invocation are left unchecked and it is a defect. When a tool is not installed, or a derived repository has no step, it is partial and the exit code is 1 (the check before commit does not fail because of this).
+  - `invocation.has_language` — there is a language whose code size is measured. not checked: there is no language whose code size is measured (Rust needs a Cargo.toml; TypeScript needs the Node language guard to be on)
+  - `<language>.works` — the tool that measures the code size of <language> starts when asked for its version (one for each language). missing: a tool needed to measure is missing, so not everything runs (<install command>). not checked: asking the tool of another language for its version did not end within the time limit, so this is not checked / <tool> did not end in 20 seconds, so it is not checked (doctor does not wait for a process longer than 20 seconds)
+- State:
+  - disabled if `[size] enabled = false`.
+  - skipped if there is no language to measure. But if configured fails, installed and invocation are not checked and it is a defect.
+  - When a tool is not installed, or a derived repository has no step, it is partial and the exit code is 1. The checks before commit do not fail because of this.
+- What is observed:
+  - configured checks the reasons in the exemption table and `args` of each language. The limits (`file_lines`, `function_lines`, `arguments`) are not checked. A value of the wrong type is replaced by the default, and T02 reports it.
+  - invocation asks the tools for their versions, to see that they start: `cargo clippy --version` for Rust; `bun --version`, and whether `typescript` of the clone is 5.x or 6.x, for TypeScript. Nothing is measured with clippy or the checker.
+  - If it does not end within the time limit, invocation is not checked.
+  - With settings that judge neither the function length nor the number of arguments of Rust (file size only), cargo is not needed and Rust has no tool condition. TypeScript needs the tool for any verdict.
+  - When `cargo clippy` does not answer, it is missing, as a clone without the `clippy` component, even if there is cargo. `harness size` judges the same way.
+- How steps are counted:
+  - A `cmd` counts when the word `size` comes right after `bootstrap` or `harness`. A step with `--no-gate` prints the list and ends with 0, so it does not count.
+  - Only a derived repository has the step condition. In the harness repository `check --harness` runs size.
+  - When `steps` is empty, or the checks before commit are turned off, the step condition is not checked.
+- Next step: whichever applies of the exemption rows without a reason, `args` that is not a string, the step to add, and the install command.
 - Source: `crates/agents-harness/src/agents/doctor/c/c35.rs`
 
 ## The GH group (hooks on the GitHub side)
