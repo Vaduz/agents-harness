@@ -509,7 +509,7 @@ Exit codes:
 For details, see {ref:src/agents_harness/skills/doc-link-audit/SKILL.md#文書間リンクの意味監査}.'''
 
 [coverage.help]
-source = "4f23173509a5"
+source = "40c028b7261a"
 text = '''
 Measures the test coverage of the languages in the repository, and ends with exit code 1 if the tests do not cover enough of the lines the commit changes.
 
@@ -520,7 +520,7 @@ What is judged:
 - If the share of the counted lines that the tests run is below `[coverage] min_changed`, the lines that were not run are printed.
 - With fewer counted lines than `[coverage] min_lines`, nothing is judged.
 - The share of the whole is printed for reference. No earlier value is stored.
-- How each language is measured is defined by the language guard table ({ref:src/agents_harness/docs/languages.md#テストのカバレッジ}). In a repository without the language, nothing is printed.
+- How each language is measured is defined by the language guard table ({ref:src/agents_harness/docs/code-checks.md#テストのカバレッジ}). In a repository without the language, nothing is printed.
 - Without the tools (cargo-llvm-cov and llvm-tools), nothing is measured, and the command that installs them is printed.
 
 Options:
@@ -536,14 +536,14 @@ Exit codes:
     2  wrong arguments'''
 
 [lint.help]
-source = "9962c5c095df"
+source = "fbb803c30f4d"
 text = '''
 Runs the linters chosen by the extensions of the tracked files, and ends with exit code 1 if there is a finding.
 
     harness lint [path...] [--json] [--max-files N] [--install]
 
 Linters that run:
-- Which linter goes with which extension is defined by the language guard table ({ref:src/agents_harness/docs/languages.md#拡張子から-linter-を決める}).
+- Which linter goes with which extension is defined by the language guard table ({ref:src/agents_harness/docs/languages.md#拡張子ごとの-linter}).
 - Without paths, all tracked files are linted.
 - A linter named in `[linters] skip` of the settings is not run.
 - A linter whose tool is missing is not run, and the command that installs the tool is printed. This is not a failure.
@@ -868,7 +868,7 @@ Exit codes:
 For details, see {ref:src/agents_harness/docs/agent-rules.md#他のセッションの作業ディレクトリを踏まない}.'''
 
 [ts_syntax.help]
-source = "62969051e637"
+source = "233119ac697e"
 text = '''
 Checks that the tracked TypeScript files parse, and ends with exit code 1 if a file does not.
 
@@ -887,7 +887,7 @@ Exit codes:
     1  a file does not parse, or a given path cannot be read
     2  unknown flag
 
-For details, see {ref:src/agents_harness/docs/languages.md#ルートに-packagejson-を置かない}.'''
+For details, see {ref:src/agents_harness/docs/languages.md#packagejson-の断片}.'''
 
 [version.help]
 source = "5f16d658d84f"

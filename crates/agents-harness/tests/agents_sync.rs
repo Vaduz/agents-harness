@@ -1305,6 +1305,7 @@ fn delivered_docs_open_in_the_synced_tree() {
         ".agents/harness/docs/layout.md",
         ".agents/harness/docs/checks.md",
         ".agents/harness/docs/documentation.md",
+        ".agents/harness/docs/languages.md",
     ];
     for dest in ledger.files() {
         // The delivered content is the same as the bundled content after rewriting (the rules themselves are in the

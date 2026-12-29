@@ -554,7 +554,7 @@ Runs the linters chosen by the extensions of the tracked files, and ends with ex
     harness lint [path...] [--json] [--max-files N] [--install]
 
 Linters that run:
-- Which linter goes with which extension is defined by the language guard table (src/agents_harness/locales/en/docs/languages.md#decide-linters-from-file-extensions).
+- Which linter goes with which extension is defined by the language guard table (src/agents_harness/locales/en/docs/languages.md#linters-by-file-extension).
 - Without paths, all tracked files are linted.
 - A linter named in `[linters] skip` of the settings is not run.
 - A linter whose tool is missing is not run, and the command that installs the tool is printed. This is not a failure.
@@ -584,7 +584,7 @@ What is judged:
 - If the share of the counted lines that the tests run is below `[coverage] min_changed`, the lines that were not run are printed.
 - With fewer counted lines than `[coverage] min_lines`, nothing is judged.
 - The share of the whole is printed for reference. No earlier value is stored.
-- How each language is measured is defined by the language guard table (src/agents_harness/locales/en/docs/languages.md#test-coverage). In a repository without the language, nothing is printed.
+- How each language is measured is defined by the language guard table (src/agents_harness/locales/en/docs/code-checks.md#test-coverage). In a repository without the language, nothing is printed.
 - Without the tools (cargo-llvm-cov and llvm-tools), nothing is measured, and the command that installs them is printed.
 
 Options:
@@ -648,7 +648,7 @@ Exit codes:
     1  a file does not parse, or a given path cannot be read
     2  unknown flag
 
-For details, see src/agents_harness/locales/en/docs/languages.md#do-not-put-packagejson-at-the-root.
+For details, see src/agents_harness/locales/en/docs/languages.md#the-packagejson-fragment.
 ```
 
 ### exports

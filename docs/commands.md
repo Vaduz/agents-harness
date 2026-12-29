@@ -551,7 +551,7 @@ lint — 拡張子に対応する linter を実行する
     harness lint [パス...] [--json] [--max-files N] [--install]
 
 実行する linter:
-- 拡張子と linter の対応の定義は、言語ガードの表（src/agents_harness/docs/languages.md#拡張子から-linter-を決める）にある。
+- 拡張子と linter の対応の定義は、言語ガードの表（src/agents_harness/docs/languages.md#拡張子ごとの-linter）にある。
 - パスを指定しなければ、追跡ファイルの全部が対象。
 - 設定の `[linters] skip` に書いた linter は実行しない。
 - ツールが無い linter は実行せず、インストールするコマンドを出力する。これは失敗にしない。
@@ -581,7 +581,7 @@ coverage — テストのカバレッジを測り、変えた行のテストが�
 - 数えた行のうちテストが実行した割合が `[coverage] min_changed` 未満なら、実行していない行を出力する。
 - 数えた行が `[coverage] min_lines` より少なければ判定しない。
 - 全体の割合は参考として出力する。前の値は保存しない。
-- 言語ごとの測り方の定義は、言語ガードの表（src/agents_harness/docs/languages.md#テストのカバレッジ）にある。その言語が無いリポジトリでは何も出力しない。
+- 言語ごとの測り方の定義は、言語ガードの表（src/agents_harness/docs/code-checks.md#テストのカバレッジ）にある。その言語が無いリポジトリでは何も出力しない。
 - ツール（cargo-llvm-cov と llvm-tools）が無ければ測らず、インストールするコマンドを出力する。
 
 オプション:
@@ -645,7 +645,7 @@ ts-syntax — 追跡している TypeScript の構文をチェックする
     1  読めないファイルがある、または指定したパスのファイルを読み取れない
     2  知らないフラグ
 
-詳しくは src/agents_harness/docs/languages.md#ルートに-packagejson-を置かない を参照。
+詳しくは src/agents_harness/docs/languages.md#packagejson-の断片 を参照。
 ```
 
 ### exports

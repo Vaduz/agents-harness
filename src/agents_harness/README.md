@@ -37,7 +37,7 @@ git hook から走ると cwd ではなく環境変数の指すリポジトリを
 
 未使用の値 export・親子の循環参照・無効になった mock・宣言していない依存を見る
 （`code/` と `deps/`）。実行ファイルの下位コマンド（`harness exports` など）が bun で起動する。
-対象リポジトリに Node が無ければ動かない（→ [言語ガード](docs/languages.md#言語ガード)）。
+対象リポジトリに Node が無ければ動かない（→ [言語ガードとツール](docs/languages.md#言語ガードとツール)）。
 言語ガードの判定は `crates/agents-harness/src/languages/node.rs` の 1 か所にあり、doctor も hook も同じ判定を使う。
 対象外のときは doctor が `skipped`（`-v` で理由つきで出す）、設定で無効にしたときは `disabled` と報告し、どちらも終了コードを 1 にしない。
 
@@ -49,7 +49,7 @@ git hook から走ると cwd ではなく環境変数の指すリポジトリを
 固有の値（層の名前・対象のディレクトリ）はコマンドライン引数へ逃がしてある。
 検査器自身は設定ファイルを読まない（言語をまたぐ設定の読み手を 2 つ持たないため）。引数は、派生リポジトリが
 `.config/agent-harness.toml` の `[node.commands]` にコマンドとして登録し、実行ファイルがそのコマンドを回す
-（→ [言語ガード / Node の検査は登録したコマンドを回して判定する](docs/languages.md#node-の検査は登録したコマンドを回して判定する)）。
+（→ [言語ガードとツール / Node のチェックにコマンドを登録する](docs/languages.md#node-のチェックにコマンドを登録する)）。
 
 - `src/agents_harness/code/check-exports.ts` — doctor の C16。判定は `src/agents_harness/code/exportGraph.ts`、走査は `src/agents_harness/code/repoScan.ts`。
 - `src/agents_harness/code/check-cycles.ts` — doctor の C17。判定は `src/agents_harness/code/moduleCycles.ts`。
@@ -111,7 +111,7 @@ src/agents_harness/bin/bootstrap check-derived
 このリポジトリには、派生リポジトリに置く seed（README・設定・`tsconfig.json`・eslint の設定など）が、実行ファイルに
 同梱する元（`src/agents_harness/template/` の `.seed` の名前のファイル）としてしか無い。ルートに `package.json` も
 無いので、`lint` と `typecheck` と `check:format` はこの clone では走らない（→
-[言語ガード / ルートに package.json を置かない](docs/languages.md#ルートに-packagejson-を置かない)）。ハーネスの
+[言語ガードとツール / package.json の断片](docs/languages.md#packagejson-の断片)）。ハーネスの
 変更が、seed を当てた派生リポジトリで通るかは、この clone だけでは見えない。
 
 この道具は、その「派生リポジトリの 1 回目」をそのまま作って回す。一時ディレクトリに空の git の clone を

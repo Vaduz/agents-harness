@@ -85,7 +85,7 @@ guard は、過去に実際の事故につながった操作の形を、コマ�
 拡張子から決まる linter は、設定を書かなくても動作します。追跡しているファイルに `.sh` / `.py` /
 `.yml` / `.toml` があれば、その拡張子の linter が有効になります。適用するのは最小限の規則の集合で、
 書式に関する規則は適用しません（→
-[言語ガード / 拡張子から linter を決める](../../.agents/harness/docs/languages.md#拡張子から-linter-を決める)）。
+[言語ガードとツール / 拡張子ごとの linter](../../.agents/harness/docs/languages.md#拡張子ごとの-linter)）。
 
 linter のツールが無いことを理由に、検査や commit が止まることはありません。ツールのバージョンは
 `.config/mise/conf.d/harness-tools.toml` で管理しており、mise の有無によって次のように分かれます。
@@ -94,12 +94,12 @@ linter のツールが無いことを理由に、検査や commit が止まる�
   インストールされていないものをインストールします。インストールするのはそのツールだけで、
   プロジェクトの mise の設定に書かれたツールはインストールしません。無効にするときは
   `[linters] install` を false にします（→
-  [言語ガード / 道具を入れるのはセッションの頭だけ](../../.agents/harness/docs/languages.md#道具を入れるのはセッションの頭だけ)）。
+  [言語ガードとツール / ツールのインストール](../../.agents/harness/docs/languages.md#ツールのインストール)）。
 - mise が無い環境では何もインストールせず、PATH にあるツールで実行します。
 - mise にも PATH にも無いツールは、インストールするためのコマンドを 1 行で知らせ、そのツールの
   実行を省略します。ツールが無いままになるのは、mise が無い環境の場合と、mise があっても
   インストールできなかった場合、`[linters] install` を無効にした場合です（→
-  [言語ガード / 道具が無いマシンで赤くしない](../../.agents/harness/docs/languages.md#道具が無いマシンで赤くしない)）。
+  [言語ガードとツール / ツールが無いマシン](../../.agents/harness/docs/languages.md#ツールが無いマシン)）。
 
 上の表の hook は Claude Code でだけ動作し、Codex では動作しません。Codex の配線（`.agents/hooks.json`）が起動するのは、
 コマンドとファイルの編集の前の guard と、応答の終わりのエージェントの間のメッセージの配送です。いまの配線は、

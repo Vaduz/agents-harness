@@ -71,8 +71,6 @@ README.md と、そこから案内する文書だけで、本ファイルを含�
 - [初回だけ写すものは、消された前提で自己検査を書く](./.agents/harness/docs/layout.md#初回だけ写すものは消された前提で自己検査を書く)
 - [エージェントの道具は .agents/ に閉じる](./.agents/harness/docs/layout.md#エージェントの道具は-agents-に閉じる)
 - [道具は検査する対象ごとに分ける](./.agents/harness/docs/layout.md#道具は検査する対象ごとに分ける)
-- [ハーネスが要る CLI の道具は mise の conf.d に置く](./.agents/harness/docs/layout.md#ハーネスが要る-cli-の道具は-mise-の-confd-に置く)
-- [ドットで始まるディレクトリを飛ばす道具がある](./.agents/harness/docs/layout.md#ドットで始まるディレクトリを飛ばす道具がある)
 - [ホストごとの入口](./.agents/harness/docs/layout.md#ホストごとの入口)
 - [skill の置き方](./.agents/harness/docs/layout.md#skill-の置き方)
 
@@ -123,24 +121,32 @@ README.md と、そこから案内する文書だけで、本ファイルを含�
 - [点検の回し方](./.agents/harness/docs/checks.md#点検の回し方)
 - [ホストを動かして確認する項目は --with-ai を付けたときだけ回す](./.agents/harness/docs/checks.md#ホストを動かして確認する項目は---with-ai-を付けたときだけ回す)
 
-## 言語ガード
+## 言語ガードとツール
 
-その言語が無いリポジトリで道具を黙らせる仕組み
-（→ [.agents/harness/docs/languages.md](./.agents/harness/docs/languages.md#言語ガード)）。
+その言語が無いリポジトリで道具を黙らせる仕組みと、道具のバージョンと導入
+（→ [.agents/harness/docs/languages.md](./.agents/harness/docs/languages.md#言語ガードとツール)）。
 
-- [判定は 1 か所](./.agents/harness/docs/languages.md#判定は-1-か所)
-- [言語が無ければ黙って通す](./.agents/harness/docs/languages.md#言語が無ければ黙って通す)
-- [Node の検査は登録したコマンドを回して判定する](./.agents/harness/docs/languages.md#node-の検査は登録したコマンドを回して判定する)
-- [ルートに package.json を置かない](./.agents/harness/docs/languages.md#ルートに-packagejson-を置かない)
+- [言語の有無の判定](./.agents/harness/docs/languages.md#言語の有無の判定)
+- [言語が無いとき](./.agents/harness/docs/languages.md#言語が無いとき)
+- [Node のチェックにコマンドを登録する](./.agents/harness/docs/languages.md#node-のチェックにコマンドを登録する)
+- [package.json の断片](./.agents/harness/docs/languages.md#packagejson-の断片)
 - [道具の置き場は消される前提で書く](./.agents/harness/docs/languages.md#道具の置き場は消される前提で書く)
-- [拡張子から linter を決める](./.agents/harness/docs/languages.md#拡張子から-linter-を決める)
-- [呼び先の道具も宣言したバージョンにする](./.agents/harness/docs/languages.md#呼び先の道具も宣言したバージョンにする)
-- [道具が無いマシンで赤くしない](./.agents/harness/docs/languages.md#道具が無いマシンで赤くしない)
-- [道具を入れるのはセッションの頭だけ](./.agents/harness/docs/languages.md#道具を入れるのはセッションの頭だけ)
+- [拡張子ごとの linter](./.agents/harness/docs/languages.md#拡張子ごとの-linter)
+- [CLI のツールのバージョン](./.agents/harness/docs/languages.md#cli-のツールのバージョン)
+- [linter が呼ぶツールのバージョン](./.agents/harness/docs/languages.md#linter-が呼ぶツールのバージョン)
+- [ツールのインストール](./.agents/harness/docs/languages.md#ツールのインストール)
+- [ツールが無いマシン](./.agents/harness/docs/languages.md#ツールが無いマシン)
+- [ドットで始まるディレクトリを対象にする](./.agents/harness/docs/languages.md#ドットで始まるディレクトリを対象にする)
 - [別の言語を足すとき](./.agents/harness/docs/languages.md#別の言語を足すとき)
-- [テストのカバレッジ](./.agents/harness/docs/languages.md#テストのカバレッジ)
-- [コードの大きさの検査](./.agents/harness/docs/languages.md#コードの大きさの検査)
 - [言語ガードの確認方法](./.agents/harness/docs/languages.md#言語ガードの確認方法)
+
+## コードのチェック
+
+言語ごとのコードの検査で、commit を止めるもの
+（→ [.agents/harness/docs/code-checks.md](./.agents/harness/docs/code-checks.md#コードのチェック)）。
+
+- [テストのカバレッジ](./.agents/harness/docs/code-checks.md#テストのカバレッジ)
+- [コードの大きさ](./.agents/harness/docs/code-checks.md#コードの大きさ)
 
 ## 用語と文体
 

@@ -192,8 +192,8 @@ when neither is written the hooks keep what a session said.
 
 # Languages, GitHub, and documents
 
-- `[node]`: whether to run the Node tools, and the checks the repository runs (`[node.commands]`) (→ [Language guard](./languages.md#language-guard),
-  [Language guard / Judge a Node check by running the registered command](./languages.md#judge-a-node-check-by-running-the-registered-command)).
+- `[node]`: whether to run the Node tools, and the checks the repository runs (`[node.commands]`) (→ [Language guard and tools](./languages.md#language-guard-and-tools),
+  [Language guard and tools / Registering a command for a Node check](./languages.md#registering-a-command-for-a-node-check)).
 - `[language] github` — the language of the text written on GitHub (`ja` or `en`). It covers the titles, bodies, comments and reviews of
   Issues and pull requests, commit messages, and Release notes. Not written, empty, or a value that is not a language gives the language
   of the repository, and a value that is not a language fails doctor (C33). In a clone that writes it, the notice at the start of the

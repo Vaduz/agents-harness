@@ -250,7 +250,7 @@ same version. `harness doctor` shows items whose tools are missing as `partial` 
 and C34 in a Rust repository.
 
 The tools are also installed at the start of a Claude Code session (→
-[src/agents_harness/locales/en/docs/languages.md / Tools are installed only at the start of a session](../../src/agents_harness/locales/en/docs/languages.md#tools-are-installed-only-at-the-start-of-a-session)).
+[src/agents_harness/locales/en/docs/languages.md / Installing the tools](../../src/agents_harness/locales/en/docs/languages.md#installing-the-tools)).
 To get `harness doctor` to pass right after `init`, install them with the following commands.
 
 - `mise install`: installs all the tools in the mise settings that apply to that directory. Besides the tools the harness declares

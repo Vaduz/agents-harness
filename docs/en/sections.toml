@@ -188,8 +188,8 @@ en_hash = "ed66c1c8caaa"
 file = "docs/install.md"
 ja = "ツールを入れる"
 en = "install-the-tools"
-ja_hash = "d3c7be6dfc8d"
-en_hash = "2ad70ae83905"
+ja_hash = "f036e88c2d15"
+en_hash = "8f79bd8a98d5"
 
 [[section]]
 file = "docs/install.md"
@@ -1182,8 +1182,8 @@ en_hash = "5f66a130ad10"
 file = "docs/doctor.md"
 ja = "c16-使っていない値の-export"
 en = "c16-unused-value-exports"
-ja_hash = "3e48b7078592"
-en_hash = "2cf008eadbad"
+ja_hash = "0c15f91bf599"
+en_hash = "b3060ee201ca"
 
 [[section]]
 file = "docs/doctor.md"

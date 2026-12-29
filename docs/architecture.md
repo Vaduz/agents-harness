@@ -31,7 +31,7 @@
   - 実行ファイルには入れない。
   - テストは `src/` の下の実体を相対パスで import する。
   - ルートに `package.json` は置かない（→
-    [言語ガード / ルートに package.json を置かない](../src/agents_harness/docs/languages.md#ルートに-packagejson-を置かない)）。
+    [言語ガードとツール / package.json の断片](../src/agents_harness/docs/languages.md#packagejson-の断片)）。
   - `check --harness` の `ts-unit` のステップが実行する。
   - Rust のテストは `crates/agents-harness/tests/` にある。
 - `docs/` — このリポジトリ自身の文書。派生リポジトリへは配布せず、同梱もしない。

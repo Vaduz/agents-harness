@@ -199,7 +199,7 @@ src/agents_harness/bin/bootstrap check --harness
   [docs/decisions/languages.md / check --harness のテストは実行ファイルを 8 個ずつ同時に回す](./decisions/languages.md#check---harness-のテストは実行ファイルを-8-個ずつ同時に回す)）。
   テストを追加しても、ステップの表は直さない。
   - カバレッジの計測ツールがあるマシンでは `rust-coverage` のステップになり、テストを通っていない変えた行があると commit を止める（→
-    [言語ガード / テストのカバレッジ](../src/agents_harness/docs/languages.md#テストのカバレッジ)）。
+    [コードのチェック / テストのカバレッジ](../src/agents_harness/docs/code-checks.md#テストのカバレッジ)）。
   - 計測ツールが無いマシンでは `rust-test` のステップになる。
 - `rust-fmt` — `cargo fmt --check`。フォーマットの設定はルートの `rustfmt.toml`。違いがあればエラーになるので、commit の前に
   `mise exec -- cargo fmt` を実行する。

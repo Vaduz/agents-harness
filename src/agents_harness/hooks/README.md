@@ -47,7 +47,7 @@ hook の本体は実行ファイル（`harness`）が持ち、コードは `crat
 - `crates/agents-harness/src/hooks/session_start.rs` — SessionStart。他セッションの数と作業ツリーの汚れを知らせる。
 - `crates/agents-harness/src/hooks/session_start_tools.rs` — SessionStart。拡張子から有効になった linter の道具の
   うち、入っていないものを入れる（→
-  [languages.md / 道具を入れるのはセッションの頭だけ](../docs/languages.md#道具を入れるのはセッションの頭だけ)）。
+  [languages.md / ツールのインストール](../docs/languages.md#ツールのインストール)）。
   待ち時間の性格が違うので `crates/agents-harness/src/hooks/session_start.rs` と分けてある。新しい clone の
   core.hooksPath を向けるのもこの hook（固定したバージョンの導入を待てるため）。この hook が
   harness を起動できなかったセッションで、途中で導入が通ったときは、`install` が同じ判定で向ける。

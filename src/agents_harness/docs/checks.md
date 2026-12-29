@@ -105,7 +105,7 @@ doctor は各項目について 3 つの値を別々に返す。
 終了コードを 1 にしない。ホストが実際にどのバージョンの指示を読んだかは検査器から分からないので、分からないものは
 確認しない欄にして理由を出す（`pass` にしない）。確認しない欄を `n/a` に寄せる形は採らない（`n/a` の語を無くした）。
 言語ガードで外れた項目は `skipped`、設定で無効にした項目は `disabled` で、「回さなくてよい」と読まれる項目（回す必要のある
-検査）を入れない（→ [言語ガード](./languages.md#言語ガード)）。
+検査）を入れない（→ [言語ガードとツール](./languages.md#言語ガードとツール)）。
 
 # 点検が自分で壊れない形
 
@@ -143,7 +143,7 @@ doctor は各項目について 3 つの値を別々に返す。
 （bun 1.4.2 の実測: agents-harness の clone で `bun test ./tests` は 4 ファイル 65 件、
 `bun test ./tests/code` は 3 ファイル 45 件で、どちらも exit 0）。
 道具を足すときも同じで、対象指定を明示したうえで壊して確認する（→
-[同梱物の置き場 / ドットで始まるディレクトリを飛ばす道具がある](./layout.md#ドットで始まるディレクトリを飛ばす道具がある)）。
+[言語ガードとツール / ドットで始まるディレクトリを対象にする](./languages.md#ドットで始まるディレクトリを対象にする)）。
 
 # 止めるかどうか
 
@@ -191,7 +191,7 @@ crates/agents-harness/src/devtools/check_derived.rs）は、空の git の clone
 同梱したテンプレートの seed を当てた clone を「派生リポジトリの 1 回目」として
 組み、check と点検と、`docs/harness/overview.md` の手順どおりの Node の 1 回目（断片からルートの `package.json` を組んで Node の seed を
 当て、install し、`typecheck` / `lint` / `check:format` を回し、その例で `.ts` を commit する）を踏む（→
-[言語ガード / ルートに package.json を置かない](./languages.md#ルートに-packagejson-を置かない)）。
+[言語ガードとツール / package.json の断片](./languages.md#packagejson-の断片)）。
 bun とネットワークが要るため、commit 前の計画には入れず、TypeScript や断片や届けるファイルや seed を
 触ったときに手で回す道具として置いた（`--language` を付けない実行と、英訳の seed を当てた clone を組む `--language en` の実行）。何を回すかは道具の冒頭の説明。
 
@@ -278,7 +278,7 @@ Python なら `ruff check`、どちらでもない道具でも同じ形で書け
 runner が言語を知っていると、commit 前の検査に特定の言語が要ることになり、核が言語に依存する。
 
 Node の検査（`harness exports` など）は、`[node.commands]` に登録があればそのコマンドを回すので、`steps` に `harness <名前>` を書けば、doctor と同じ
-登録を使える。runner はコマンド文字列を起動するだけで、登録も言語も知らない（→ [言語ガード / Node の検査は登録したコマンドを回して判定する](./languages.md#node-の検査は登録したコマンドを回して判定する)）。
+登録を使える。runner はコマンド文字列を起動するだけで、登録も言語も知らない（→ [言語ガードとツール / Node のチェックにコマンドを登録する](./languages.md#node-のチェックにコマンドを登録する)）。
 
 持っている仕組みは 4 つだけ。
 

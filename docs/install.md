@@ -249,7 +249,7 @@ mise settings set github.credential_command 'gh auth token --hostname github.com
 で終わります。C31 と C32、Rust のリポジトリでは C34 が該当します。
 
 ツールは Claude Code のセッションの開始時にもインストールされます（→
-[src/agents_harness/docs/languages.md / 道具を入れるのはセッションの頭だけ](../src/agents_harness/docs/languages.md#道具を入れるのはセッションの頭だけ)）。
+[src/agents_harness/docs/languages.md / ツールのインストール](../src/agents_harness/docs/languages.md#ツールのインストール)）。
 `init` の直後に `harness doctor` を通すには、次のコマンドでインストールします。
 
 - `mise install` — そのディレクトリに適用される mise の設定にあるツールを、すべてインストールします。ハーネスが宣言したツール

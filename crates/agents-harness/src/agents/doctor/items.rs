@@ -176,7 +176,7 @@ pub const ITEMS: &[Item] = &[
     (
         "C25",
         |lang| msg_in!(lang, "doctor.item.c25", "宣言したツールとインストール済みのツール"),
-        "src/agents_harness/docs/languages.md#判定は-1-か所",
+        "src/agents_harness/docs/languages.md#言語の有無の判定",
     ),
     (
         "C30",
@@ -186,12 +186,12 @@ pub const ITEMS: &[Item] = &[
     (
         "C31",
         |lang| msg_in!(lang, "doctor.item.c31", "ハーネスが必要とする CLI ツール"),
-        "src/agents_harness/docs/layout.md#ハーネスが要る-cli-の道具は-mise-の-confd-に置く",
+        "src/agents_harness/docs/languages.md#cli-のツールのバージョン",
     ),
     (
         "C32",
         |lang| msg_in!(lang, "doctor.item.c32", "拡張子で決まる linter"),
-        "src/agents_harness/docs/languages.md#拡張子から-linter-を決める",
+        "src/agents_harness/docs/languages.md#拡張子ごとの-linter",
     ),
     (
         "C33",
@@ -201,12 +201,12 @@ pub const ITEMS: &[Item] = &[
     (
         "C34",
         |lang| msg_in!(lang, "doctor.item.c34", "テストのカバレッジ"),
-        "src/agents_harness/docs/languages.md#テストのカバレッジ",
+        "src/agents_harness/docs/code-checks.md#テストのカバレッジ",
     ),
     (
         "C35",
         |lang| msg_in!(lang, "doctor.item.c35", "コードの大きさのチェック"),
-        "src/agents_harness/docs/languages.md#コードの大きさの検査",
+        "src/agents_harness/docs/code-checks.md#コードの大きさ",
     ),
     (
         "GH",

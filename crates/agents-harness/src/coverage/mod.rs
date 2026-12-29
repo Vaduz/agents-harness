@@ -1,4 +1,4 @@
-//! The test coverage guard (`harness coverage`; → src/agents_harness/docs/languages.md#テストのカバレッジ): measure the
+//! The test coverage guard (`harness coverage`; → src/agents_harness/docs/code-checks.md#テストのカバレッジ): measure the
 //! tests of the languages that are present, and stop a commit whose changed lines the tests do not run.
 //!
 //! - `lcov` — reads the report (the format all the measuring tools write or convert to).

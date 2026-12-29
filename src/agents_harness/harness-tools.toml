@@ -3,7 +3,7 @@
 #
 # プロジェクトが使う道具は、そのリポジトリの持ち物である `.config/mise.toml` に書く。
 # 置き場を分けるのは持ち主が違うためで、混ぜると一方を更新のたびに壊す。理由と実測は
-# src/agents_harness/docs/layout.md#ハーネスが要る-cli-の道具は-mise-の-confd-に置く。
+# src/agents_harness/docs/languages.md#cli-のツールのバージョン。
 #
 # mise が無い clone では読まれないだけで、何も起きない。ハーネスの核（hook・検査器・判定表）は
 # ハーネスの実行ファイル（harness）だけで動き、mise は在れば使う側。
@@ -43,5 +43,5 @@ bun = "1.5"
 # Rust のテストのカバレッジを測る道具（`harness coverage`。agents-harness の `crates/agents-harness/src/languages/coverage.rs` の
 # `COVERAGES` が表）。入れるのは、追跡した Cargo.toml が在る clone だけ。バージョンの解決は他の道具と同じ。
 # LLVM の道具（rustup の component の llvm-tools）はここに書けない。その clone の toolchain に足すものなので、セッションの頭に
-# ハーネスが `rustup component add` で足す（→ src/agents_harness/docs/languages.md#テストのカバレッジ）。
+# ハーネスが `rustup component add` で足す（→ src/agents_harness/docs/code-checks.md#カバレッジのツールと実行）。
 "github:taiki-e/cargo-llvm-cov" = "0.9"

@@ -3,7 +3,7 @@
 #
 # The tools that the project uses go into `.config/mise.toml`, which belongs to that repository.
 # The files are separate because their owners differ; mixed together, every update breaks one of them. For the reason and the
-# measurements, see, in agents-harness, src/agents_harness/locales/en/docs/layout.md#cli-tools-that-the-harness-needs-go-in-confd-of-mise.
+# measurements, see, in agents-harness, src/agents_harness/locales/en/docs/languages.md#versions-of-cli-tools.
 #
 # In a clone without mise nothing happens; the file is just not read. The core of the harness (the hooks, the checkers and the
 # decision tables) runs with the harness's executable (harness) alone, and uses mise if it is there.
@@ -43,5 +43,5 @@ bun = "1.5"
 # The tool that measures Rust test coverage (`harness coverage`. The table is `COVERAGES` in
 # crates/agents-harness/src/languages/coverage.rs of agents-harness). It is installed only in a clone with a tracked Cargo.toml. Versions resolve as for the other tools.
 # The LLVM tools (the llvm-tools component of rustup) cannot be written here. They are added to the clone's toolchain, so the harness
-# adds them with `rustup component add` at the start of a session (-> in agents-harness, src/agents_harness/locales/en/docs/languages.md#test-coverage).
+# adds them with `rustup component add` at the start of a session (-> in agents-harness, src/agents_harness/locales/en/docs/code-checks.md#tools-and-runs-of-coverage).
 "github:taiki-e/cargo-llvm-cov" = "0.9"

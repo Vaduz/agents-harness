@@ -9,7 +9,7 @@
 //! (bootstrap's behavior is covered by tests/bootstrap.rs and tests/hook_wiring.rs, and the checks that go through
 //! bootstrap and the commit cases are in tests/doctor.rs and tests/harness_only.rs).
 //! On a machine without mise, each group reports one line and is skipped (→
-//! src/agents_harness/docs/languages.md#道具が無いマシンで赤くしない).
+//! src/agents_harness/docs/languages.md#ツールが無いマシン).
 //!
 //! The child's environment is cleared and rebuilt (the closed mise's environment, plus a setting that keeps the user's
 //! git system config from being read). git is not allowed any way of fetching other than file (GIT_ALLOW_PROTOCOL),

@@ -4,7 +4,7 @@
 //!
 //! This step is needed because the harness repository has no `package.json` at its root, so `typecheck` / `lint` / `check:format`
 //! never run in the harness repository (→
-//! src/agents_harness/docs/languages.md#ルートに-packagejson-を置かない). Even if a bundled `.ts` is syntactically broken, nobody in a derived
+//! src/agents_harness/docs/languages.md#packagejson-の断片). Even if a bundled `.ts` is syntactically broken, nobody in a derived
 //! repository notices until they `bun install`. In fact a glob written inside `/** … */` closed the comment, the derived repository's
 //! pre-commit failed with a SyntaxError, and the import was reverted.
 //!
@@ -12,7 +12,7 @@
 //! This one needs neither the network nor `bun install` (it only passes the source to bun's transpiler), so it can be placed before commit.
 //!
 //! A missing tool does not fail the run. If bun is missing it prints one line and exits 0
-//! (→ src/agents_harness/docs/languages.md#道具が無いマシンで赤くしない). It fails only when bun is present and the syntax is
+//! (→ src/agents_harness/docs/languages.md#ツールが無いマシン). It fails only when bun is present and the syntax is
 //! broken.
 //!
 //! The body of the check lives in the executable, so this step does not disappear even in a clone where the place for Node tools (`src/agents_harness/code/` etc.; delete
@@ -48,7 +48,7 @@ pub fn description() -> String {
     1  読めないファイルがある、または指定したパスのファイルを読み取れない
     2  知らないフラグ
 
-詳しくは {ref:src/agents_harness/docs/languages.md#ルートに-packagejson-を置かない} を参照。"
+詳しくは {ref:src/agents_harness/docs/languages.md#packagejson-の断片} を参照。"
     )
 }
 

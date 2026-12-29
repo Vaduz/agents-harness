@@ -8083,8 +8083,8 @@ source = "2539d8298fa2"
 text = "{count} more line(s)"
 
 [coverage.fix]
-source = "bd783a2d2dc8"
-text = "To fix: add tests that run these lines. If they still do not run, see {ref:src/agents_harness/docs/languages.md#テストのカバレッジ}."
+source = "59b3f2817d53"
+text = "To fix: add tests that run these lines. If they still do not run, see {ref:src/agents_harness/docs/code-checks.md#テストのカバレッジ}."
 
 [doctor.item.c34]
 source = "e414b4598b38"
