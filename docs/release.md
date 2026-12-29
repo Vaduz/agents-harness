@@ -18,12 +18,14 @@
 
 - バージョンの tag の作成と push（[ユーザに確認する](#ユーザに確認する)）。
 - GitHub Actions の workflow の手動起動（`gh workflow run`）。
-- 公開した Release の削除。
+- 不具合のある公開済みの Release の削除（[テスト用の Release を消す](#テスト用の-release-を消す) は、確認なしで行う）。
 
 この文書のコマンドで使う置き換えの語は次のとおり。
 
 - `<tag>` — 公開する tag の名前（`v<メジャー>.<マイナー>.<パッチ>`）。
 - `<バージョン>` — `<tag>` から `v` を除いたもの。
+- `<前の tag>` — 1 つ前のバージョンの tag。`<tag>` を作る前は `git describe --tags --abbrev=0 --match 'v*' HEAD`、作った後は
+  `git describe --tags --abbrev=0 --match 'v*' '<tag>^'` の出力。
 - `<repo>` — `gh repo view --json nameWithOwner --jq .nameWithOwner` の出力。
 
 # バージョンと tag
@@ -47,8 +49,8 @@
 ## 使えなくなる tag の名前
 
 - 公開した Release の tag の名前は、Release と tag を消した後も二度と使えない。
-- push したバージョンの tag は、Release を公開する前でも、消さず、動かさない。例外は 1 つで、アップロードしたアセットだけが原因のやり直しは、
-  同じ tag のまま draft を作り直す（→ [公開の前の不具合](#公開の前の不具合)）。
+- push したバージョンの tag は、Release を公開する前でも、消さず、動かさない。アップロードしたアセットだけが原因のやり直しでは、draft だけを
+  作り直し、tag はそのまま使う（→ [公開の前の不具合](#公開の前の不具合)）。
 - テスト用の Release の tag（`probe-` で始まる名前）は、確認の後に消す。消した名前は使わず、次は連番を進める。
 
 ## prerelease の名前
@@ -274,12 +276,16 @@ Organizer が main に commit して push する（guard が既定のブラン�
 
 ## 手順 2: tag を作って push する
 
-[tag の前のチェック](#tag-の前のチェック) が全部合い、ユーザの確認を得てから行う。直前にもう一度 `release-check` を実行し、終了コードが 0 で
-なければ、後の 2 行は実行しない。
+[tag の前のチェック](#tag-の前のチェック) が全部合い、ユーザの確認を得てから行う。直前にもう一度 `release-check` を実行する。
 
 ```bash
 src/agents_harness/bin/bootstrap release-check <tag>
-git tag -a <tag> -m <tag>
+```
+
+終了コードが 0 でなければ、tag を作らない。0 のときだけ、次を実行する。
+
+```bash
+git tag -a <tag> -m <tag> &&
 git push origin <tag>
 ```
 
@@ -293,8 +299,11 @@ tag の commit を checkout した、変更の無い clone で実行する。
 src/agents_harness/bin/bootstrap release-assets <tag>
 ```
 
-終了コード 0 で、`target/release-assets/<tag>/` に 3 つの tar.gz と `.sha256` ができる。終了コード 1 のときは、出た理由を読み、
-[公開の前の不具合](#公開の前の不具合) に従う。
+終了コード 0 で、`target/release-assets/<tag>/` に 3 つの tar.gz と `.sha256` ができる。終了コード 1 のときは、出た理由を読む。
+
+- 原因がこのマシンにあるとき（変更のある clone、起動できないツールなど）は、直して、もう一度実行する。ツールは `mise install` で入る（→
+  [docs/development.md / clone を準備する](./development.md#clone-を準備する)）。
+- 原因が tag の commit かビルドにあるときは、[公開の前の不具合](#公開の前の不具合) に従う。
 
 ## 手順 4: draft の Release を作る
 
