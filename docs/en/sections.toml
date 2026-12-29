@@ -1203,8 +1203,8 @@ en_hash = "025664bee6e1"
 file = "docs/doctor.md"
 ja = "c21-文書のパスアンカー登録漏れ"
 en = "c21-paths-anchors-and-missing-registrations-in-the-documents"
-ja_hash = "9ad3402e0816"
-en_hash = "a0f6dc16e70b"
+ja_hash = "d61b99ffdaac"
+en_hash = "532f5ef3bc15"
 
 [[section]]
 file = "docs/doctor.md"
@@ -1217,8 +1217,8 @@ en_hash = "ae5c0ab0178f"
 file = "docs/doctor.md"
 ja = "c24-一時ディレクトリをチェックの対象から外す"
 en = "c24-keeping-the-temporary-directory-out-of-the-checks"
-ja_hash = "2abe94c40670"
-en_hash = "52145ac82b7e"
+ja_hash = "cf0f407de325"
+en_hash = "9bcb5e738b39"
 
 [[section]]
 file = "docs/doctor.md"
@@ -1245,8 +1245,8 @@ en_hash = "6254d9e0b743"
 file = "docs/doctor.md"
 ja = "c32-拡張子で決まる-linter"
 en = "c32-linters-chosen-by-file-extension"
-ja_hash = "8c5bfc004c1e"
-en_hash = "6eedff3c04d3"
+ja_hash = "93431e89147f"
+en_hash = "1a3e36ef4d86"
 
 [[section]]
 file = "docs/doctor.md"

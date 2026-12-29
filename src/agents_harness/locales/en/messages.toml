@@ -2499,8 +2499,8 @@ source = "a98b58f32f5f"
 text = "whether ADR statuses match the list"
 
 [doctor.c21.covers_adr_backlinks]
-source = "31e59ff388cb"
-text = "backlinks from an ADR to the documents that refer to it"
+source = "a98c4c178e92"
+text = "backlinks to an ADR from the documents that it lists as referring to it"
 
 [doctor.c21.covers_scripts]
 source = "a159e612de87"

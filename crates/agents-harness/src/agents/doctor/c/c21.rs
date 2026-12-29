@@ -123,7 +123,10 @@ fn covers() -> Vec<String> {
         msg!("doctor.c21.covers_missing_docs", "存在しない文書への参照"),
         msg!("doctor.c21.covers_external_adr", "外部の ADR の書き方"),
         msg!("doctor.c21.covers_adr_status", "ADR のステータスが一覧と一致するか"),
-        msg!("doctor.c21.covers_adr_backlinks", "ADR を参照する側への逆リンク"),
+        msg!(
+            "doctor.c21.covers_adr_backlinks",
+            "ADR の参照元に挙げた文書から ADR への逆リンク"
+        ),
         msg!(
             "doctor.c21.covers_scripts",
             "手順の文書に書いたスクリプト名があるか（Node の言語ガードが有効なときだけ）"

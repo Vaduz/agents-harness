@@ -817,7 +817,7 @@ Items that inspect whether the settings of the agents are in effect: hooks, guar
 ### C21 paths, anchors, and missing registrations in the documents
 
 - Placement: severity 3 (medium), parent none
-- Content: whether the link targets and headings of the documents exist, and whether the table of contents lists every document. `harness docs` judges this; doctor runs `harness docs` and checks its exit code. `harness docs` checks paths in backticks, headings in links, references from code, references to documents that do not exist, how external ADRs are written, whether ADR statuses match the list, backlinks from an ADR to the documents that refer to it, and the script names written in procedures.
+- Content: whether the link targets and headings of the documents exist, and whether the table of contents lists every document. `harness docs` judges this; doctor runs `harness docs` and checks its exit code. `harness docs` checks paths in backticks, headings in links, references from code, references to documents that do not exist, how external ADRs are written, whether ADR statuses match the list, backlinks to an ADR from the documents that it lists as referring to it, and the script names written in procedures.
 - configured:
   - `configured.fixed` — nothing is checked in this aspect (always pass). missing: the file named by [docs] index does not exist (or the key is not set)
 - installed:
@@ -876,7 +876,7 @@ Items that inspect whether the settings of the agents are in effect: hooks, guar
   - If a configuration file of a Node tool does not exist, the condition of that file fails.
   - `git check-ignore` ending with anything but 0 is a fail, errors of git included.
   - In the configuration files only the presence of the text `tmp` is checked, not how the exclusion is written.
-- Next step: with no `.gitignore`, to write the line, with how to place the file. Otherwise the files that do not exclude `tmp/`; if there is none, to add a line to `.gitignore`.
+- Next step: when every configuration file of the Node tools contains `tmp` and there is no `.gitignore`, to write the line, with how to place the file. Otherwise the files that do not exclude `tmp/`; if there is none, to add a line to `.gitignore`.
 - Source: `crates/agents-harness/src/agents/doctor/c/c24.rs`
 
 ### C25 declared tools and installed tools
@@ -980,7 +980,7 @@ Items that inspect whether the settings of the agents are in effect: hooks, guar
 - What is observed:
   - invocation runs each linter that was found on a file without a problem and on a file with one, both made in a temporary directory. The files of this clone are not used.
   - It fails if the exit code for the file without a problem is not 0, or the exit code for the file with a problem is 0.
-  - A run that does not end within the time limit is not judged a defect of the linter. If the other run shows a defect, it fails.
+  - A run that does not end within the time limit is not judged a defect of the linter. If the other run shows a defect (the run on the file without a problem ended with an exit code other than 0), it fails.
   - If there is no defect and even one run did not end, invocation is not checked, and the reason names the linters and the time limit. In `probe` of the evidence that linter has `timedOut: true` and no `works`. This holds also when a tool is not installed; installed is missing, so the item is missing.
   - If the test files cannot be made and a linter cannot be run, it fails. If the temporary directory cannot be made, every linter that was found fails.
   - When a tool is not installed and no run failed, invocation is missing; if even one run failed, it fails.
