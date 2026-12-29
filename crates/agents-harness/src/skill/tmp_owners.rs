@@ -48,8 +48,8 @@ pub fn description() -> String {
 - 持ち主の記録が無いディレクトリは「終了している」と「(記録なし)」を表示する。
 - 動いている Codex のセッションのディレクトリは、生きていると表示する。
 - セッションの記録を読めないときは、生きていると分かったもの以外を「不明」と表示し、読めないものを 1 行で表示する。当たるのは、次のいずれかである。
-  Claude のホームが決まらない、sessions のディレクトリを一覧できない、ps が失敗した、動いている claude の記録を読めない、動いているセッションの記録が 1 件も読めない。
-  最後の条件だけに当たるときは、記録があってそのプロセスが動いていない持ち主は「終了している」と表示する。
+  Claude のホームが決まらない、sessions のディレクトリを一覧できない、ps が失敗した、動いている claude の記録を読めない、別の HOME の claude が動いていてこの HOME には動いているセッションの記録が無い。
+  動いているエージェントが 1 つも無いときは、読めている。最後の条件だけに当たるときは、記録があってそのプロセスが動いていない持ち主は「終了している」と表示する。
 - 最終更新は、持ち主の会話のファイルを最後に書いた時刻。claude- の形でない名前は、ディレクトリの更新時刻。入力待ちのセッションは、時刻が古くなる。
 - 生きているセッションのディレクトリは、変更も削除もしない。削除するディレクトリは、人が決める。
 
@@ -174,23 +174,19 @@ fn describe(
         ];
     }
     // A running session of another host (Codex), which the records above do not have. The Claude rows are not asked: the records above judge each of them, and the list takes every record of a live pid, a reused one too.
-    let running = reading
-        .rows
-        .iter()
-        .filter(|(row, _)| row.agent != "claude")
-        .find_map(|(row, _)| {
-            let id = row.session_id.as_deref()?;
-            let start: String = id.chars().take(8).collect();
-            start.eq_ignore_ascii_case(&prefix).then_some((row, id))
-        });
+    let running = reading.rows.iter().filter(|row| row.agent != "claude").find_map(|row| {
+        let id = row.session_id.as_deref()?;
+        let start: String = id.chars().take(8).collect();
+        start.eq_ignore_ascii_case(&prefix).then_some((row, id))
+    });
     if let Some((row, id)) = running {
         return [name.clone(), alive(row.status.as_str()), seen, owner_of(id, row.pid)];
     }
-    // A record whose process is not running says by itself that the session ended. Where the only gap is that no running session is read, that still holds: a resumed copy of it under this `HOME` would be a running `claude` with
+    // A record whose process is not running says by itself that the session ended. Where the only gap is that the running `claude` processes are of another `HOME`, that still holds: a resumed copy of it under this `HOME` would be a running `claude` with
     // no record, which is another gap. A name with no record has no such evidence.
     let over = match &reading.gap {
         None => true,
-        Some(Gap::NothingRunning { .. }) => session.is_some(),
+        Some(Gap::OtherHome { .. }) => session.is_some(),
         Some(_) => false,
     };
     let state = if over { dead() } else { unknown() };
@@ -216,7 +212,7 @@ pub fn main(args: &[String]) -> i32 {
         .as_ref()
         .map_or_default(|home| sessions_by_prefix(&home.join("sessions"), &snapshot.procs, snapshot.error.is_some()));
     let projects = claude_home.as_ref().map(|home| home.join("projects"));
-    let reading = crate::tmp_clean::io::owners::read_now(Path::new("."), -1);
+    let reading = crate::tmp_clean::io::owners::read_now(-1);
     let mut rows: Vec<[String; 4]> = fs::read_dir(tmp).map_or_default(|entries| {
         entries
             .flatten()
@@ -283,7 +279,8 @@ mod tests {
         row.pid = 7;
         row.status = crate::session_status::Status::Busy;
         let mut reading = Reading {
-            rows: vec![(row, false)],
+            rows: vec![row],
+            unlisted_sessions: Vec::new(),
             gap: None,
         };
         let state =

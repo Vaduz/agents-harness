@@ -22,6 +22,7 @@ Worker の clone の `tmp/` の作業用のディレクトリを、担当が終�
   - 消す直前に、パスを見直す（読んだ後に symlink になったものを辿らない）。`remove_dir_all` は中の symlink を辿らずに消す。消せなくても再起動は止めない（警告を出す）。`--check` は消すものを出すだけで消さない。消した数と残したものは、実行の出力に出る。
   - 設定は `[harness] worker_tmp_clean`（既定 true。false なら消さない。`tmp-clean` も `restart` も従う）。
   - Codex の Worker: 会話の id は Codex の thread id も同じ集合に入るので、Codex のセッションが `claude-<8 桁>-*` の名前のディレクトリを作っていて、その thread id が動いていれば残り、動いていなければ消える。名前の規則（`claude-` の接頭辞）は Claude 向けなので、Codex が別の名前で作ったディレクトリは対象外（残る）。
+- 追記（2026-12-30）: この決定の「その clone の中のセッションに読める id が無いときは、何も消さない」は、clone の外のセッションの id が読めないことを無視していた。測ると、記録を読めない状態で、別の clone で動いている会話のディレクトリが削除の対象になった。clone の中と外を区別せず、記録を読めないと判定したときは何も消さない形に改めた（→ [記録を読めないときは終了と判定せず何も削除しない](#記録を読めないときは終了と判定せず何も削除しない)）。
 - 却下した案: `tasks accept` の時点で消す（前のセッションがまだ読むことがある）。担当の記録だけで消す（動いている会話のディレクトリを消すおそれ）。プロセスの生死で持ち主を決める（`/clear` の後に決められない）。再起動の中だけに置く（建て直しをしない運用で使えない）。
 - 確認（2026-11-13）: 判定表を、純粋な判定（`crates/agents-harness/src/tmp_clean/core/judge.rs`）・名前の形（`crates/agents-harness/src/tmp_clean/core/name.rs`）・会話の id の集合（`crates/agents-harness/src/tmp_clean/io/owners.rs`）・読み（`crates/agents-harness/src/tmp_clean/io/scan.rs`）・消す処理（`crates/agents-harness/src/tmp_clean/io/remove.rs`）・引数（`crates/agents-harness/src/tmp_clean/cli/args.rs`）・決める処理（`crates/agents-harness/src/tmp_clean/cli/run.rs`）と、使い捨ての tmux のサーバと clone の実物（`crates/agents-harness/tests/restart/restart.rs` の `closed_clears_the_directories_of_ended_owners_only_when_the_task_is_over` と `tmp_clean_clears_the_directories_of_a_worker_whose_task_is_over_as_a_command_of_its_own`）で、落ちる例と落ちない例の対で持つ。
   - 担当が終わった clone で、動いているどの会話にも無い名前の、追跡しないディレクトリだけが消え、追跡するファイルを含むもの・動いている会話のもの（別の clone で動く模擬の会話の id を持つもの）・日付の形・人が置いたものは残る。
@@ -53,14 +54,16 @@ Worker の clone の `tmp/` の作業用のディレクトリを、担当が終�
   - `harness tmp-clean --check` は、担当が終了した使い捨ての Worker の clone で、`CLAUDE_CONFIG_DIR` を空のディレクトリにすると、別の clone で動いている会話のディレクトリを削除の対象に含めた。
   - コードの読みでは、記録の無い動いている `claude` は、削除する clone の中にあるときだけ削除を止め、外にあるときは無視されていた。`restart` の `--new` と `--closed` は同じ処理を呼ぶ。`tasks accept` と `tasks withdraw` は `tmp/` を削除しない。
 - 決定:
-  - 次のどれかに当たるとき、セッションの記録を読めないと判定する（`crates/agents-harness/src/tmp_clean/core/reading.rs`。`tmp-owners` と `tmp-clean` が使う）。Claude のホームが決まらない・在る `sessions` のディレクトリを一覧できない・`ps` が失敗した・動いている `claude` に会話の id が無い（記録が無い・読めない・壊れている）・会話の id を持つ動いているセッションが 1 件も無い。
-  - 読めないとき、`tmp-owners` は、生きていると分かったもの以外を「不明」と表示し、理由を 1 行で表示する。`tmp-clean` は、何も削除せず理由を表示する。
-  - 例外は 1 つ。当たるのが「会話の id を持つ動いているセッションが 1 件も無い」だけのとき、`tmp-owners` は、記録があってそのプロセスが動いていない持ち主を「終了している」と表示する。普通の `HOME` で、何も動いていないターミナルから打つ形の表示を変えないためである。`tmp-clean` はこのときも何も削除しない。
-  - 壊れた記録のファイルがあるだけでは、読めないと判定しない。
+  - 次のどれかに当たるとき、セッションの記録を読めないと判定する（`crates/agents-harness/src/tmp_clean/core/reading.rs`。`tmp-owners` と `tmp-clean` が使う）。Claude のホームが決まらない・在る `sessions` のディレクトリを一覧できない・`ps` が失敗した・動いている `claude` の記録を読めない・別の `HOME` の `claude` が動いていて、この `HOME` に会話の id を持つ動いているセッションが 1 件も無い。
+  - 会話の id が分からないセッションの種類ごとの扱い。起動した直後の `claude`、記録が壊れた `claude`、別の `CLAUDE_CONFIG_DIR` の `claude` は、削除を止める。thread を持つ前の Codex は、止めない（その id を持つディレクトリは無く、一覧にも入らない）。`claude -p` は、記録があれば id を動いている会話に数え、無ければセッションと数えない。
+  - 読めないとき、`tmp-owners` は、生きていると分かったもの以外を「不明」と表示し、理由を 1 行で表示する。`tmp-clean` は、何も削除せず、当たったセッションの pid とディレクトリを表示する。`restart` は、削除しなくても止まらない。
+  - 当たるのが別の `HOME` の条件だけのとき、`tmp-owners` は、記録があってそのプロセスが動いていない持ち主を「終了している」と表示する。
+  - 動いているエージェントが 1 つも無いときは、読めていると判定する（マシンを再起動した後や、エージェントを止めた後のターミナルから片付ける形）。空の `HOME` でも同じで、`ps` に `claude` が無ければ、失われる動いている会話が無い。
   - 読めたときの、記録が無い持ち主の表示は「終了している」と「(記録なし)」のままにする。「動いているセッションを全部読み、その 8 桁を持つものが無い」という、`tmp-clean` が削除するときと同じ判定になる。Claude Code 以外のホストでもこの判定が成り立つように、`tmp-owners` も、動いている Codex の会話の id を持ち主に数える。
 - 理由と却下した案:
-  - 壊れた記録のファイルを読めないと数える案は採らない。測ったマシンには、解析できない記録が 13 件あり（全部が終了したプロセスのもの、うち 12 件は空）、数えると削除が恒久的に止まる。動いているセッションの壊れた記録は、会話の id が無いセッションとして分かる。
-  - `sessions` のディレクトリが無いことを、それだけで読めないと数える案は採らない。Codex だけを使うマシンで、削除が常に止まる。
-- 制限: `harness sessions` の一覧に入らないセッションは、ここでも読めない。当たるのは、別の `HOME` で起動したセッション、`claude -p` などの非対話のセッション（記録の `entrypoint` が `sdk-cli`。コードの読みで、測っていない）、持ち主の thread を決められない Codex のターミナルである。
-- 確認（2026-12-30）: 判定の対（`crates/agents-harness/src/tmp_clean/core/reading.rs`）・Codex の持ち主の対（`crates/agents-harness/src/skill/tmp_owners.rs`）・空の `HOME`（`crates/agents-harness/tests/tmp_owners.rs`）・動いているセッションを 1 件も読めない形と、clone の外に記録の無い `claude` がある形（`crates/agents-harness/tests/restart/tmp_clean.rs`）。後の 2 つは、判定を外すと落ちることを確認した。
-- 出どころ: 2026-12-30。Worker の測定と実装。
+  - 壊れた記録のファイルがあることを読めないと数える案は採らない。測ったマシンには、解析できない記録が 13 件あり（全部が終了したプロセスのもの、うち 12 件は空）、数えると削除が恒久的に止まる。
+  - 動いているセッションが 1 件も読めないことを、それだけで読めないと数える案は採らない。何も動いていない状態で、全部が「不明」になり、削除できなくなる。
+  - 別の `HOME` の `claude` を常に読めないと数える案は採らない。実物を隔離して測るセッションが動いている間、削除が止まる。
+- 制限: 次は読めない。会話の id を持つセッションが読めているときの、別の `HOME` の `claude`。非対話の Codex と、持ち主の thread を決められない Codex のターミナル。
+- 確認（2026-12-30）: 判定と行の種類の対（`crates/agents-harness/src/tmp_clean/core/reading.rs`）・`claude -p` の対（`crates/agents-harness/src/tmp_clean/io/owners.rs`）・Codex の持ち主の対（`crates/agents-harness/src/skill/tmp_owners.rs`）・空の `HOME` と一覧できないディレクトリ（`crates/agents-harness/tests/tmp_owners.rs`）・clone の外に記録の無い `claude` がある形（`crates/agents-harness/tests/restart/tmp_clean.rs`）。
+- 出どころ: 2026-12-30。Worker の測定と実装、Organizer の条件。

@@ -256,29 +256,62 @@ fn the_claude_home_that_claude_config_dir_names_is_the_one_read() {
     }
 }
 
+/// A directory that holds a `ps` which shows only `pid`, so that what else runs on the machine does not decide.
+fn ps_of(scratch: &Scratch, pid: u32) -> String {
+    let bin_dir = scratch.path.join("bin");
+    fs::create_dir_all(&bin_dir).unwrap();
+    let real = ["/usr/bin/ps", "/bin/ps"]
+        .into_iter()
+        .find(|path| Path::new(path).is_file())
+        .expect("ps");
+    common::fake_bin(
+        &bin_dir,
+        "ps",
+        &format!("[ \"$1\" = -A ] && shift\nexec {real} -q {pid} \"$@\""),
+    );
+    format!("{}:/usr/bin:/bin", bin_dir.display())
+}
+
 #[test]
-fn an_owner_is_not_called_dead_when_the_records_cannot_be_read() {
-    // `HOME` is an empty directory: no record of any running session. Failing example (before): both rows said dead. Passing: a record of a session that ended and a name with no record are unknown, and one line says why.
+fn an_empty_home_calls_nothing_dead_while_a_claude_runs_and_everything_dead_when_none_does() {
+    use std::os::unix::process::CommandExt;
     let scratch = Scratch::new("tmp-owners-unread");
     let cwd = scratch.path.join("work");
     fs::create_dir_all(cwd.join("tmp/claude-aaaaaaaa-nobody")).unwrap();
-    let done = run(&scratch, &cwd);
-    let out = text(&done.stdout);
-    assert_eq!(done.status.code(), Some(0), "{}", text(&done.stderr));
-    assert!(!out.contains("終了している"), "{out}");
-    assert!(
-        out.lines()
-            .any(|line| line.starts_with("claude-aaaaaaaa-nobody") && line.contains("不明")),
-        "{out}"
+    // A process that goes by the name `claude`, under another `HOME`: the running session of a command typed with a wrong `HOME`.
+    let claude = Sleeper(
+        Command::new("sleep")
+            .arg0("claude")
+            .arg("60")
+            .env_clear()
+            .envs(crate::common::profile_env())
+            .env("PATH", "/usr/bin:/bin")
+            .env("HOME", scratch.path.join("another"))
+            .spawn()
+            .unwrap(),
     );
-    let records = scratch.path.join(".claude/sessions");
+    let other = Sleeper(Command::new("sleep").arg("60").spawn().unwrap());
+    let line = |pid: u32| {
+        let path = ps_of(&scratch, pid);
+        let done = run_with(&scratch, &cwd, &[("PATH", Path::new(&path))]);
+        assert_eq!(done.status.code(), Some(0), "{}", text(&done.stderr));
+        text(&done.stdout)
+    };
+    // Failing: the `claude` runs, so nothing is called dead and one line names it.
+    let out = line(claude.0.id());
+    assert!(!out.contains("終了している"), "{out}");
+    assert!(out.contains("不明"), "{out}");
     assert!(
         out.contains(&format!(
-            "セッションの記録を読めない: 動いているセッションの記録が 1 件も読めない（Claude の記録の場所: {}）。",
-            records.display()
+            "別の HOME の claude が動いていて、この HOME には動いているセッションの記録が無い（pid {}",
+            claude.0.id()
         )),
         "{out}"
     );
+    // Passing: no agent runs, so the reading is whole.
+    let out = line(other.0.id());
+    assert!(out.contains("終了している"), "{out}");
+    assert!(!out.contains("セッションの記録を読めない"), "{out}");
 }
 
 #[test]

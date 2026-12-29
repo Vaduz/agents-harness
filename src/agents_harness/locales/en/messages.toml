@@ -11805,10 +11805,6 @@ text = "deletes the leftover working directories of a Worker clone whose task is
 source = "c94b78b18af2"
 text = "A working directory could not be deleted: {name} ({why})"
 
-[tmp_clean.no_session_id]
-source = "354d0dbcf8df"
-text = "No working directory is deleted: the id of a conversation of a session in the clone cannot be read, so it cannot be said whether the owners are running"
-
 [tmp_clean.no_such_worker]
 source = "e7556c3b27de"
 text = "The clone of Worker {number} is not next to this clone ({name})"
@@ -12702,12 +12698,8 @@ source = "a0e96187e18a"
 text = "ps failed"
 
 [tmp_clean.gap_unrecorded]
-source = "962ae99700c1"
-text = "the record of a running claude cannot be read (pid {pids})"
-
-[tmp_clean.gap_nothing_running]
-source = "76ba12a4bde8"
-text = "no record of any running session can be read (Claude keeps them in {dir})"
+source = "4fcc9c7b285b"
+text = "the record of a running claude cannot be read ({sessions})"
 
 [tmp_clean.records_unread]
 source = "ccac108101e2"
@@ -12716,3 +12708,7 @@ text = "Deleting no working directory: the records of the sessions cannot be rea
 [tmp_owners.records_unread]
 source = "650ea281d3e2"
 text = "The records of the sessions cannot be read: {why}. Do not delete a directory shown as \"unknown\"."
+
+[tmp_clean.gap_other_home]
+source = "bd473246c91e"
+text = "a claude of another HOME is running, and this HOME has no record of a running session ({sessions}; records in {dir})"

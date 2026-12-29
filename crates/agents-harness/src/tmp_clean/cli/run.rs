@@ -105,7 +105,7 @@ pub fn run(clone: &Path, ending_pid: i64, apply: bool) -> i32 {
         );
         return 0;
     }
-    let reading = owners::read_now(clone, ending_pid);
+    let reading = owners::read_now(ending_pid);
     if let Some(gap) = &reading.gap {
         println!(
             "{}",
@@ -117,16 +117,7 @@ pub fn run(clone: &Path, ending_pid: i64, apply: bool) -> i32 {
         );
         return 1;
     }
-    let Some(ids) = owners::running_ids(&reading.seen(), ending_pid) else {
-        println!(
-            "{}",
-            msg!(
-                "tmp_clean.no_session_id",
-                "作業用のディレクトリは消さない: その clone のセッションの会話の id を読めないので、持ち主が動いているかが分からない"
-            )
-        );
-        return 1;
-    };
+    let ids = owners::running_ids(&reading.seen(), ending_pid);
     match decide(clone, &|prefix| owners::owner_of(&ids, prefix)) {
         Ok(decided) => report(clone, &decided, apply),
         Err(problem) => {
