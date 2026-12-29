@@ -1565,7 +1565,7 @@ file = "src/agents_harness/template/docs/harness/overview.md.seed"
 ja = "ライセンス"
 en = "license"
 ja_hash = "534b7055dcfd"
-en_hash = "633bd5ad0b72"
+en_hash = "7951938e89f4"
 
 [[section]]
 file = "src/agents_harness/template/docs/adr/0001-agents-md-points-to-harness-headings.md.seed"
