@@ -182,7 +182,7 @@ The Organizer changes the model and effort of a running Worker with `harness wor
 - The changed values apply to that session only. The user's settings (`~/.claude/settings.json`) are not rewritten.
 - Do not type `/model <name>` or `/effort <level>` into the pane. That rewrites the user's settings and changes the default of new sessions.
 - When the pane is too small to read the screen, nothing is chosen, the screen is closed, and it prints the size of the pane and exits with 1. The Organizer enlarges the pane with `tmux resize-pane -Z -t <pane>`, runs the same command again, and restores it afterwards with the same `resize-pane`.
-- When the screen cannot be confirmed closed, the exit code is 1. Type nothing into that pane until its screen has been looked at and closed.
+- When the screen cannot be confirmed closed, the exit code is 1 (also when `restart --closed` applies the values). Type nothing into that pane until its screen has been looked at and closed.
 - The changed values go back to the profile of the settings at the next restart of the pane, `--resume` restart or `--closed`. When `--closed` sends `/clear`, the profile of the settings is applied after `/clear`.
 - `harness workers list` shows which profile each Worker runs on, with the pair of the settings next to the values of the last request.
 - The measured conditions and the reasons are in docs/decisions/restart.md of agents-harness, "Worker のモデルと effort は番号が奇数か偶数かで設定のプロファイルを選ぶ".
@@ -359,6 +359,7 @@ After every session has ended, the pane of a Worker with a task in progress is o
 
 - `open` only opens the pane of a clone that already exists. The number, the directory, the launch line and the check of the trust screen are the same processing as `add`.
 - Whether to continue the conversation or start a new one is chosen by the one who runs it, with `--resume` or `--new`. There is no default. A conversation whose last action caused the accident is opened with `--new`.
+- A Codex Worker takes only `--new`.
 
 # A Worker after its assignment ends
 

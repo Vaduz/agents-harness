@@ -1809,8 +1809,8 @@ en_hash = "62ae4091350a"
 file = "src/agents_harness/docs/sessions.md"
 ja = "動いている-worker-のモデルを変える"
 en = "changing-the-model-of-a-running-worker"
-ja_hash = "979a283734bb"
-en_hash = "e920c5ea58b8"
+ja_hash = "f0a1f474066a"
+en_hash = "6a97fcfac925"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"
@@ -1872,8 +1872,8 @@ en_hash = "7f88bb14c0ae"
 file = "src/agents_harness/docs/sessions.md"
 ja = "worker-のペインを開き直す"
 en = "opening-a-worker-pane-again"
-ja_hash = "10cd07961e6b"
-en_hash = "42036c447c7f"
+ja_hash = "29ee3256ff08"
+en_hash = "dcea34301853"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"
