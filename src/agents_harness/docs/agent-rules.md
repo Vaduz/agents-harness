@@ -33,7 +33,7 @@ pathspec は混ざる範囲を小さくするだけで、無くすわけでは�
 - ワーキングツリーでは移動元が消えて見えるのでチェックも通り、clone して初めて分かる。
 
 規則のオン / オフは `[git]` にある（→
-[設定 / [guard] と [advisory] の節](./configuration.md#guard-と-advisory-の節)）。
+[設定 / [session]・[git]・[launch] の節](./configuration.md#sessiongitlaunch-の節)）。
 
 # 作業用のファイルはリポジトリの tmp/ に置く
 
