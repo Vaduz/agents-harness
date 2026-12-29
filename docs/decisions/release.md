@@ -70,6 +70,16 @@
 - 追記（2026-12-29。docs/package.md から移した却下した案）:
   - バージョンは Cargo.toml に固定で書く。git の tag から導く形は採らない。
 
+# Release は、テスト用の Release を含めて、ユーザの承認を得てから公開する
+
+- 症状（実測）: 2026-12-29 の時点で、手順の文書には、テスト用の Release の公開に承認が要ることが書かれておらず、「Release は毎回ユーザの承認を得てから
+  公開する」という決定の記録も無かった。
+- 決定: Release は、テスト用のものも含めて、ユーザが承認した後にだけ公開する。承認は Release ごとに、公開になる最初の操作（tag の push。テスト用の Release では `gh release create`）の前に得る。アセットを作るだけなら
+  承認は要らない。公開の後の Organizer のマシンの固定の書き換えは、今のまま聞き直さない（→
+  [Organizer のマシンの固定は公開の後にユーザに聞き直さずに書き換える](#organizer-のマシンの固定は公開の後にユーザに聞き直さずに書き換える)）。
+- 理由と却下した案: テスト用の Release を承認の対象から外す案は採らない。テスト用でも公開され、公開した tag の名前は二度と使えない。
+- 出どころ: ユーザの決定（Release の公開の承認は 2026-11-08）。2026-12-29 に Organizer が伝え、Worker が記録した。
+
 # tag ごとに GitHub Release を作り、バージョンなしの導入と mise upgrade を最新へ向ける
 
 - 後の決定が変えた点: ユーザの CLI は、バージョンを指定した `mise use -g github:Vaduz/agents-harness@<バージョン>` で入れ、同じ形でバージョンアップする。以下のバージョンなしの導入と `mise upgrade` の形は、当時の決定（→ [docs/upgrade.md / CLI をバージョンアップする](../upgrade.md#cli-をバージョンアップする)）。
@@ -132,6 +142,8 @@
   無くなった（macOS の資産を足したとき）。prerelease の tag の Release には prerelease の印を付け、Latest にしない（rc の Release で確認するのは資産と導入だけ）。
 - 追補（zig の linker の警告）: cargo-zigbuild の build は、zig の linker の `warning: linker stderr: ignoring deprecated linker optimization setting '1'` を cargo の警告として出す。
   zig 0.15.2・cargo-zigbuild 0.23.4・rust 1.98.1 で、2026-10-01 に測った。build は終了コード 0 で終わる。
+- 追記（2026-12-29。zig の linker の警告）: zig 0.17.1・cargo-zigbuild 0.25.1・rust 1.101.0 の `release-assets <名前> --no-tag`（3 つの target）では、
+  上の linker の警告は出なかった。出た警告は、aarch64-apple-darwin の build の MacOSX.sdk が見つからない警告だけで、build は終了コード 0 で終わった。
 - 出どころ: 2026-10-01。Organizer が案を承認し、Worker が実施した。
 - 追記（2026-12-29。docs/package.md から移した実測と条件）:
   - release-assets の資産の再現性（2026-10-01、このマシンの WSL2。GNU tar 1.35・gzip 1.12・zig 0.15.2・
