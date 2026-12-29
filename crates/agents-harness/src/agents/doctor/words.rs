@@ -27,7 +27,7 @@ pub fn list<S: AsRef<str>>(items: &[S]) -> String {
 
 /// Joins remediations or problem sentences (with the list separator of the display language).
 pub fn notes<S: AsRef<str>>(items: &[S]) -> String {
-    joined(items, &msg!("doctor.note_separator", "・"))
+    joined(items, &msg!("doctor.note_separator", "。"))
 }
 
 /// Joins sentences (with the sentence separator of the display language).

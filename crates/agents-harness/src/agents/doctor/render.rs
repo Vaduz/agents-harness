@@ -18,7 +18,7 @@ fn detail_heads() -> [String; 8] {
         msg!("doctor.head.next", "次にすること"),
         msg!("doctor.head.not_checked", "確認しない理由"),
         msg!("doctor.head.overview", "概要"),
-        msg!("doctor.head.check", "検査内容"),
+        msg!("doctor.head.check", "ソース"),
         msg!("doctor.head.setup", "導入方法"),
         cell_name("configured"),
         cell_name("installed"),
@@ -423,7 +423,7 @@ mod tests {
         assert!(line(1).starts_with("  ○ 高   C16"), "{}", line(1));
         assert_eq!(
             description_column(&child),
-            display_width(&line(1)[..line(1).find("未使用").unwrap_or(0)])
+            display_width(&line(1)[..line(1).find("使っていない").unwrap_or(0)])
         );
     }
 

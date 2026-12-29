@@ -57,7 +57,11 @@ pub fn doc_lines(declared: &[&Decl], lang: Lang) -> Vec<String> {
                 match decl.reach {
                     Reach::Always => {}
                     Reach::Branch => {
-                        line.push_str(&msg_in!(lang, "doctor.doc.branch", "（全部が通る clone には出ない）"));
+                        line.push_str(&msg_in!(
+                            lang,
+                            "doctor.doc.branch",
+                            "（すべて pass する clone には出ない）"
+                        ));
                     }
                     Reach::Only(form) => line.push_str(&form.note(lang)),
                     Reach::When(phrase) => {
@@ -98,7 +102,7 @@ pub fn doc_lines(declared: &[&Decl], lang: Lang) -> Vec<String> {
             out.push(msg_in!(
                 lang,
                 "doctor.doc.no_condition",
-                "- {cell}: 条件を持たない（確認しない欄）",
+                "- {cell}: 条件を持たない（確認しない観点）",
                 cell = word
             ));
         } else {
@@ -164,19 +168,19 @@ mod tests {
             "- 設定:",
             "  - `a` — 条件 。missing: <パス> が無い",
             "  - `b` — 条件 ",
-            "  - `seed.configured` — 条件 （全部が通る clone には出ない）。missing: <パス> が無い",
+            "  - `seed.configured` — 条件 （すべて pass する clone には出ない）。missing: <パス> が無い",
             "- 実体:",
-            "  - `x.dir` — 条件 x。確認しない: <プロセス> が無い ／ <置き場> が無い",
-            "  - `y.dir` — 条件 y。確認しない: <プロセス> が無い ／ <置き場> が無い",
-            "  - `seed.installed` — 条件 （全部が通る clone には出ない）。missing: <パス> が無い",
+            "  - `x.dir` — 条件 x。確認しない: <プロセス> が無い ／ <ディレクトリ> が無い",
+            "  - `y.dir` — 条件 y。確認しない: <プロセス> が無い ／ <ディレクトリ> が無い",
+            "  - `seed.installed` — 条件 （すべて pass する clone には出ない）。missing: <パス> が無い",
             "- 動作:",
-            "  - `<道具>.tool` — 条件 <道具>（道具 ごとに 1 つ）",
-            "  - `seed.invocation` — 条件 （全部が通る clone には出ない）。missing: <パス> が無い",
+            "  - `<ツール>.tool` — 条件 <ツール>（ツール ごとに 1 つ）",
+            "  - `seed.invocation` — 条件 （すべて pass する clone には出ない）。missing: <パス> が無い",
         ];
         assert_eq!(lines, want);
         assert_eq!(
             doc_lines(&[&CONFIG_B], Lang::Ja)[2],
-            "- 実体: 条件を持たない（確認しない欄）"
+            "- 実体: 条件を持たない（確認しない観点）"
         );
         assert!(doc_block("no-such-item", Lang::Ja).is_none());
     }
@@ -236,7 +240,7 @@ mod tests {
         assert_eq!(lines[3], "  - `package_only` — 条件 （派生リポジトリでだけ出る）");
         assert_eq!(
             lines[5],
-            "  - `invocation.fixed` — この欄で確認するものは無い（常に pass）"
+            "  - `invocation.fixed` — この観点で確認するものは無い（常に pass）"
         );
         // Built at run time too (the one above is evaluated by the compiler).
         let built = fixed_pass("again", "installed", &[]);

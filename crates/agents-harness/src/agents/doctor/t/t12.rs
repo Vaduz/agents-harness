@@ -23,7 +23,7 @@ static REGISTRY_READ: Decl = Decl {
         msg_in!(
             lang,
             "doctor.t12.cond.registry_read",
-            "機能の登録簿（{path}）が在って読め、機能を 1 つ以上挙げている",
+            "機能のレジストリ（{path}）があり、読めて、機能が 1 つ以上ある",
             path = crate::agents::doctor::refs::FEATURES_REL
         )
     },
@@ -39,7 +39,7 @@ static FILES_EXIST: Decl = Decl {
         msg_in!(
             lang,
             "doctor.t12.cond.files_exist",
-            "登録簿が「ハーネスの持ち物」として挙げたファイルが全部実在する"
+            "レジストリがハーネスの管理するファイルとして挙げたファイルが、すべて存在する"
         )
     },
     exceptions: &[],
@@ -54,7 +54,7 @@ static ITEMS_RESOLVE: Decl = Decl {
         msg_in!(
             lang,
             "doctor.t12.cond.items_resolve",
-            "登録簿が挙げた doctor の項目 id がすべて実在する"
+            "レジストリに書いた doctor の項目の id が、すべて存在する"
         )
     },
     exceptions: &[],
@@ -69,7 +69,7 @@ static ITEMS_CLAIMED: Decl = Decl {
         msg_in!(
             lang,
             "doctor.t12.cond.items_claimed",
-            "実在する doctor の項目を、どの機能も挙げ漏らしていない"
+            "存在する doctor の項目は、どれもいずれかの機能に書かれている"
         )
     },
     exceptions: &[],
@@ -139,7 +139,10 @@ fn feature_status(feature: &toml::Table, cache: &mut Vec<(String, Option<bool>)>
     } else if !verified {
         let gaps = feature.get("gaps").and_then(toml::Value::as_str).unwrap_or("");
         out.set("status", STATUS_UNVERIFIED)
-            .set("why", msg!("doctor.t12.unverified", "doctor の項目も判定表も無い"))
+            .set(
+                "why",
+                msg!("doctor.t12.unverified", "doctor の項目もテーブルテストも無い"),
+            )
             .set("gaps", gaps);
     } else {
         // A feature that has a doctor item or a decision table is verified. That the seed files are not in this clone (the
@@ -200,7 +203,7 @@ fn load_registry(origin: Origin) -> Result<Registry, Box<Row>> {
             "T12",
             &msg!(
                 "doctor.t12.not_delivered",
-                "機能の登録簿は package の形の clone には届かない（ハーネスのリポジトリの T12 が見る）"
+                "機能のレジストリは package の形の clone には配布されない（ハーネスのリポジトリの T12 が点検する）"
             ),
             None,
             origin,
@@ -213,7 +216,7 @@ fn load_registry(origin: Origin) -> Result<Registry, Box<Row>> {
             evidence,
             msg!(
                 "doctor.t12.no_registry_fix",
-                "機能の登録簿（{path}）が無い。ハーネスのリポジトリに置く",
+                "機能のレジストリ（{path}）が無い。ハーネスのリポジトリに置く",
                 path = features_rel
             ),
             origin,
@@ -230,7 +233,7 @@ fn load_registry(origin: Origin) -> Result<Registry, Box<Row>> {
                 .evidence(evidence)
                 .remediation(msg!(
                     "doctor.t12.unreadable",
-                    "{path} が読めない（ハーネス所有の機能の登録簿）",
+                    "{path}（ハーネスが管理する機能のレジストリ）を読めない",
                     path = features_rel
                 )),
         ));
@@ -240,7 +243,7 @@ fn load_registry(origin: Origin) -> Result<Registry, Box<Row>> {
             evidence,
             msg!(
                 "doctor.t12.empty_fix",
-                "登録簿（{path}）に機能が 1 つも書かれていない。機能を書く",
+                "レジストリ（{path}）に機能が 1 つも無い。機能を書く",
                 path = features_rel
             ),
             origin,
@@ -364,28 +367,28 @@ fn problem_sentences(
     if !gone.is_empty() {
         problems.push(msg!(
             "doctor.t12.missing_files",
-            "実在しないファイルを挙げている: {files}",
+            "存在しないファイルが書かれている: {files}",
             files = first5(gone)
         ));
     }
     if !unknown_items.is_empty() {
         problems.push(msg!(
             "doctor.t12.unknown_items",
-            "解決しない doctor の項目 id: {ids}",
+            "存在しない doctor の項目の id が書かれている: {ids}",
             ids = first5(unknown_items)
         ));
     }
     if !unclaimed.is_empty() {
         problems.push(msg!(
             "doctor.t12.unclaimed",
-            "どの機能も挙げていない doctor の項目（登録簿に足す）: {ids}",
+            "どの機能にも書かれていない doctor の項目がある（レジストリに追加する）: {ids}",
             ids = first5(unclaimed)
         ));
     }
     if !unverified.is_empty() {
         problems.push(msg!(
             "doctor.t12.unverified_features",
-            "確認方法が無い機能（doctor の項目も判定表も無い）: {features}",
+            "確認方法が無い機能がある（doctor の項目もテーブルテストも無い）: {features}",
             features = list(unverified)
         ));
     }

@@ -38,7 +38,7 @@ pub fn harness_install() -> &'static Install {
                 "",
                 msg!(
                     "doctor.pin.no_conf",
-                    "{path} が無い（init で導入する）",
+                    "{path} が無い。harness init で導入する",
                     path = pin::CONF_D
                 ),
             );
@@ -48,7 +48,7 @@ pub fn harness_install() -> &'static Install {
                 "",
                 msg!(
                     "doctor.pin.conflict",
-                    "{path} に衝突の印（<<<<<<<）が在り、TOML として読めない",
+                    "{path} に衝突のマーカー（<<<<<<<）があり、TOML として読めない",
                     path = pin::CONF_D
                 ),
             );
@@ -83,7 +83,7 @@ pub fn harness_install() -> &'static Install {
         } else {
             vec![msg!(
                 "doctor.pin.no_executable",
-                "置き場（{place}）に {executable} の実行ファイルが無い",
+                "ディレクトリ（{place}）に {executable} の実行ファイルが無い",
                 place = place.display(),
                 executable = data::EXECUTABLE
             )]
@@ -108,18 +108,17 @@ pub fn env_remediation(problems: &[String]) -> String {
         None => joined,
         Some(fixed) if fixed.is_empty() && pin::files::has_conflict_mark(root()) => msg!(
             "doctor.pin.conflict_fix",
-            "{problems}。git rebase --skip（衝突した commit が自動のバージョンアップの commit のとき）か git rebase --abort\
-             （merge の途中は git merge --abort）で戻す。固定のファイルは guard が止めるので直接直さない",
+            "{problems}。rebase の途中で、衝突した commit が自動のバージョンアップの commit なら git rebase --skip を実行し、それ以外なら git rebase --abort を実行する。merge の途中なら git merge --abort を実行する。バージョンの固定のファイルは guard が編集を止めるので、直接編集しない",
             problems = joined
         ),
         Some(fixed) if fixed.is_empty() => msg!(
             "doctor.pin.written_by",
-            "{problems}。init か sync --to <tag> が書く",
+            "{problems}。harness init か harness sync --to <tag> で書き込む",
             problems = joined
         ),
         Some(_) => msg!(
             "doctor.pin.cannot_start",
-            "固定したバージョンを起動できない（{problems}）。clone の中で {command} を打つ",
+            "固定したバージョンを起動できない（{problems}）。clone の中で {command} を実行する",
             problems = joined,
             command = install_command()
         ),
@@ -151,7 +150,7 @@ pub fn previous_bootstrap_fix() -> Option<String> {
         .find(|rel| root.join(rel).is_file())?;
     Some(msg!(
         "doctor.bootstrap.previous",
-        "固定したバージョン（{fixed}）の bootstrap は前の名前の {previous}。固定したバージョンで見るなら {previous} doctor を打ち、バージョンを合わせるなら harness sync --to を打つ",
+        "固定したバージョン（{fixed}）の bootstrap は、以前の名前の {previous} である。固定したバージョンで点検するなら {previous} doctor を実行し、バージョンをそろえるなら harness sync --to を実行する",
         fixed = pin::version::tag_form(fixed),
         previous = previous
     ))
@@ -164,7 +163,7 @@ pub fn bootstrap_missing() -> Option<String> {
     if root().join(crate::githooks::ENTRY).is_file() {
         return None;
     }
-    let fix = previous_bootstrap_fix().unwrap_or_else(|| msg!("doctor.bootstrap.deliver", "sync で届ける"));
+    let fix = previous_bootstrap_fix().unwrap_or_else(|| msg!("doctor.bootstrap.deliver", "harness sync で配布する"));
     Some(msg!(
         "doctor.bootstrap.missing",
         "bootstrap（{path}）が無いので起動しない（{fix}）",
@@ -183,7 +182,7 @@ fn env_cascade_reason_in(lang: Lang) -> String {
     msg_in!(
         lang,
         "doctor.env_problem.cascade",
-        "実体の欄が fail（固定したバージョンを起動できない）なので、動作は確認していない"
+        "「実体」が fail（固定したバージョンを起動できない）なので、「動作」は確認していない"
     )
 }
 

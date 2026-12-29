@@ -105,7 +105,7 @@ fn t08_derived_tree_reads_the_place_binary() {
     };
     // Passing example (fake version): a table with no ADR number. The number of files read is the number of files that
     // appear in the table.
-    place(&literals_answer(GIT_RS, "行き先は [guard.docs] から引く"));
+    place(&literals_answer(GIT_RS, "行き先は [guard.docs] から取得する"));
     let rows = t08();
     assert_eq!(cells(&rows, "T08"), [PASS, PASS, PASS], "{}", evidence(&rows, "T08"));
     assert_eq!(evidence(&rows, "T08")["scanned"], 2);
@@ -129,12 +129,12 @@ fn t08_derived_tree_reads_the_place_binary() {
             condition(&rows, "T08", "hook_table.read").map(|c| c.0),
             Some(PASS.to_string())
         );
-        assert!(cell(&rows, "T08", "remediation").contains("[guard.docs] から引く"));
+        assert!(cell(&rows, "T08", "remediation").contains("[guard.docs] から取得する"));
     }
     // A binary in the location that does not answer (exit code 1, and exit 0 with no output).
     for (body, why) in [
         ("exit 1", "__hooks literals が終了コード 1 で終わった"),
-        ("exit 0", "__hooks literals の答えが表の JSON でない"),
+        ("exit 0", "__hooks literals の出力が、想定した JSON ではない"),
     ] {
         place(body);
         let rows = t08();
@@ -156,10 +156,10 @@ fn t08_derived_tree_reads_the_place_binary() {
         );
         let (outcome, reason) = condition(&rows, "T08", "deny.no_adr_number").expect("condition");
         assert_eq!(outcome, UNCHECKED);
-        assert!(reason.contains("実体が fail"), "{reason}");
+        assert!(reason.contains("「実体」が fail"), "{reason}");
         let remediation = cell(&rows, "T08", "remediation");
         assert!(
-            remediation.contains(why) && remediation.ends_with("で入れ直す"),
+            remediation.contains(why) && remediation.ends_with("でインストールし直す"),
             "{body}: {remediation}"
         );
     }

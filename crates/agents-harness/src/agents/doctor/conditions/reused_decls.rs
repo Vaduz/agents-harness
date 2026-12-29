@@ -24,7 +24,7 @@ pub fn same_values_text(lang: Lang, _: &str) -> String {
     msg_in!(
         lang,
         "doctor.cond.same_values",
-        "設定の欄と同じ条件（3 欄は同じ値を持つ）"
+        "「設定」と同じ条件（3 つは同じ結果になる）"
     )
 }
 
@@ -70,7 +70,7 @@ fn absent_template_reason(lang: Lang, path: &str) -> String {
     msg_in!(
         lang,
         "doctor.cond.absent_template",
-        "{path} がこの clone に無い（テンプレートが置くもの）",
+        "{path} がこの clone に無い（テンプレートが置くファイル）",
         path = path
     )
 }
@@ -103,7 +103,7 @@ pub static SEED_PLACED: Decl = Decl {
         msg_in!(
             lang,
             "doctor.cond.seed_placed",
-            "テンプレートが置くファイルがこの clone に在る"
+            "テンプレートが置くファイルがこの clone にある"
         )
     },
     exceptions: &[ABSENT],
@@ -117,7 +117,7 @@ pub fn tracked_text(lang: Lang, path: &str) -> String {
 
 /// The sentence of a condition that a file (`path`) exists.
 pub fn exists_text(lang: Lang, path: &str) -> String {
-    msg_in!(lang, "doctor.cond.exists", "{path} が在る", path = path)
+    msg_in!(lang, "doctor.cond.exists", "{path} がある", path = path)
 }
 
 /// The sentence of a condition that the executable of the pinned version can be launched (the sentence has no argument).

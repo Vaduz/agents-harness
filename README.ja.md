@@ -46,7 +46,7 @@ guard は、事故になりやすい形を止める仕組みで、悪意のあ�
 
 ## 4. 設定が効いているかを点検する
 
-`harness doctor` は、配線・設定・hook・検査器が「置いてある」ことと「動く」ことを分けて点検します。項目ごとに implemented（実装されている）・defect（不具合がある）・partial（一部実装がある）・missing（実装されていない）・disabled（設定で無効）・skipped（対象外）のいずれかの状態で返し、defect と partial があれば終了コード 1 です。壊れた配線を黙って通しません。`--json` を付けると、ほかの道具から読めます。`-v` を付けると、各項目の欄が確認している条件を、結果の印つきで 1 行ずつ出します。項目ごとの内容は [docs/doctor.md / doctor の項目](./docs/doctor.md#doctor-の項目)にあります。
+`harness doctor` は、配線・設定・hook・検査器が「置いてある」ことと「動く」ことを分けて点検します。項目ごとに implemented（実装されている）・defect（不具合がある）・partial（一部実装がある）・missing（実装されていない）・disabled（設定で無効）・skipped（対象外）のいずれかの状態で返し、defect と partial があれば終了コード 1 です。壊れた配線を黙って通しません。`--json` を付けると、ほかの道具から読めます。`-v` を付けると、各項目の観点が確認している条件を、結果の記号つきで 1 行ずつ出します。項目ごとの内容は [docs/doctor.md / doctor の項目](./docs/doctor.md#doctor-の項目)にあります。
 
 ## 5. 文書を腐らせない
 
@@ -230,7 +230,7 @@ harness doctor
 - [docs/upgrade.md / バージョンアップ](./docs/upgrade.md#バージョンアップ) — バージョンアップの前に読むもの、自動のバージョンアップ、すぐに上げる手順、seed の更新、CLI のバージョンアップ。
 - [docs/dashboard.md / dashboard（harness watch）](./docs/dashboard.md#dashboardharness-watch) — 使い方、見えるもの、キーと操作、clone の群、外へ出る通信。
 - [docs/commands.md / コマンドリファレンス](./docs/commands.md#コマンドリファレンス) — harness の下位コマンドの一覧と、それぞれの `-h` の出力（生成した文書）。
-- [docs/doctor.md / doctor の項目](./docs/doctor.md#doctor-の項目) — `harness doctor` が回す項目ごとの内容と、3 欄の見るものと状態の決まる条件。
+- [docs/doctor.md / doctor の項目](./docs/doctor.md#doctor-の項目) — `harness doctor` が点検する項目ごとの内容、3 つの観点がそれぞれ確認するもの、状態が決まる条件。
 - [docs/development.md / ハーネスの開発](./docs/development.md#ハーネスの開発) — ハーネスそのものを開発する人向けの手順。
 
 ここと「困ったとき」に挙げた文書以外は、エージェントが読む前提で書いています。

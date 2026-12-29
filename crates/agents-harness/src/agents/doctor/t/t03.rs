@@ -41,7 +41,7 @@ static UNIQUE_IDS: Decl = Decl {
     id: "ids.unique",
     cell: CellOf::One("configured"),
     per: Per::One,
-    text: |lang, _| msg_in!(lang, "doctor.t03.cond.ids_unique", "項目 id が重複していない"),
+    text: |lang, _| msg_in!(lang, "doctor.t03.cond.ids_unique", "項目の id が重複していない"),
     exceptions: &[],
     reach: Reach::Always,
 };
@@ -54,7 +54,7 @@ static FAIL_HAS_REMEDIATION: Decl = Decl {
         msg_in!(
             lang,
             "doctor.t03.cond.fail_has_remediation",
-            "fail の欄がある項目は、直し方を持つ"
+            "fail の観点がある項目には、次にすることがある"
         )
     },
     exceptions: &[],
@@ -69,7 +69,7 @@ static MISSING_HAS_NEXT_STEP: Decl = Decl {
         msg_in!(
             lang,
             "doctor.t03.cond.missing_has_next_step",
-            "missing の欄がある項目は、次にすることを持つ"
+            "missing の観点がある項目には、次にすることがある"
         )
     },
     exceptions: &[],
@@ -84,7 +84,7 @@ static UNCHECKED_HAS_REASON: Decl = Decl {
         msg_in!(
             lang,
             "doctor.t03.cond.unchecked_has_reason",
-            "確認しない欄は、確認しない理由（evidence の notCheckedHere）を持つ"
+            "確認しない観点には、理由（evidence の notCheckedHere）がある"
         )
     },
     exceptions: &[],
@@ -99,7 +99,7 @@ static OUT_OF_SCOPE_HAS_REASON: Decl = Decl {
         msg_in!(
             lang,
             "doctor.t03.cond.out_of_scope_has_reason",
-            "対象から外れた項目（disabled・skipped）は、理由を持つ"
+            "対象外の項目（disabled・skipped）には、理由がある"
         )
     },
     exceptions: &[],
@@ -114,7 +114,7 @@ static HAS_CHECKED_CELL: Decl = Decl {
         msg_in!(
             lang,
             "doctor.t03.cond.checked_cell_exists",
-            "確認した欄が 1 つも無い項目が無い（時間切れの行を除く）"
+            "確認した観点が 1 つも無い項目が無い（タイムアウトの行を除く）"
         )
     },
     exceptions: &[],
@@ -129,7 +129,7 @@ static HAS_CHECKED_CELL_UNLESS_TIMED_OUT: Decl = Decl {
         msg_in!(
             lang,
             "doctor.t03.cond.checked_cell_timed_out",
-            "外のプロセスの時間切れで確認した欄が 1 つも無い項目が無い"
+            "外部のプロセスのタイムアウトで、確認した観点が 1 つも無くなった項目が無い"
         )
     },
     exceptions: &[],
@@ -144,7 +144,7 @@ static NO_TASK_ON_IMPLEMENTED: Decl = Decl {
         msg_in!(
             lang,
             "doctor.t03.cond.implemented_no_task",
-            "実装されている項目が、ユーザに作業を渡す直し方を持たない（注を持ってよい項目を除く）"
+            "implemented の項目の次にすることは、ユーザに作業を求めない（注を持てる項目を除く）"
         )
     },
     exceptions: &[],
@@ -159,7 +159,7 @@ static CONDITIONS_DECLARED: Decl = Decl {
         msg_in!(
             lang,
             "doctor.t03.cond.conditions_declared",
-            "条件は、その項目の宣言から出ている"
+            "条件は、その項目の宣言にある"
         )
     },
     exceptions: &[],
@@ -174,7 +174,7 @@ static CONDITIONS_PRESENT: Decl = Decl {
         msg_in!(
             lang,
             "doctor.t03.cond.conditions_present",
-            "対象にある項目は、条件を持つ（例外で止まった行を除く）"
+            "対象の項目には条件がある（例外で停止した行を除く）"
         )
     },
     exceptions: &[],
@@ -189,7 +189,7 @@ static CONDITION_IDS_UNIQUE: Decl = Decl {
         msg_in!(
             lang,
             "doctor.t03.cond.conditions_ids_unique",
-            "条件の id が項目の中で重複していない"
+            "項目の中で条件の id が重複していない"
         )
     },
     exceptions: &[],
@@ -204,7 +204,7 @@ static CELLS_AGREE: Decl = Decl {
         msg_in!(
             lang,
             "doctor.t03.cond.conditions_cells_agree",
-            "欄の値が、その欄の条件から決まる値と同じ"
+            "観点の結果が、その観点の条件から決まる結果と一致する"
         )
     },
     exceptions: &[],
@@ -403,7 +403,7 @@ impl Findings {
         if !self.silent_fail.is_empty() {
             problems.push(msg!(
                 "doctor.t03.silent_fail",
-                "fail なのに直し方が無い: {cells}",
+                "fail なのに次にすることが無い: {cells}",
                 cells = list(&self.silent_fail)
             ));
         }
@@ -417,35 +417,35 @@ impl Findings {
         if !self.silent_unchecked.is_empty() {
             problems.push(msg!(
                 "doctor.t03.silent_unchecked",
-                "確認しない欄なのに確認しない理由が無い: {cells}",
+                "確認しない観点なのに理由が無い: {cells}",
                 cells = list(&self.silent_unchecked)
             ));
         }
         if !self.silent_scope.is_empty() {
             problems.push(msg!(
                 "doctor.t03.silent_scope",
-                "対象から外れた項目（disabled・skipped）なのに理由が無い: {items}",
+                "対象外の項目（disabled・skipped）なのに理由が無い: {items}",
                 items = list(&self.silent_scope)
             ));
         }
         if !self.no_checked_cell.is_empty() {
             problems.push(msg!(
                 "doctor.t03.no_checked_cell",
-                "確認した欄が 1 つも無い（実装の誤り）: {ids}",
+                "確認した観点が 1 つも無い（実装の誤り）: {ids}",
                 ids = list(&self.no_checked_cell)
             ));
         }
         if !self.no_checked_cell_timed_out.is_empty() {
             problems.push(msg!(
                 "doctor.t03.no_checked_cell_timed_out",
-                "外のプロセスの時間切れで確認した欄が 1 つも無い（実装の誤りではない。マシンの負荷が下がってから回し直す）: {ids}",
+                "外部のプロセスのタイムアウトで、確認した観点が 1 つも無い（実装の誤りではない。マシンの負荷が下がってから doctor をもう一度実行する）: {ids}",
                 ids = list(&self.no_checked_cell_timed_out)
             ));
         }
         if !self.task_on_implemented.is_empty() {
             problems.push(msg!(
                 "doctor.t03.task_on_implemented",
-                "実装されている項目なのに、ユーザに作業を渡す直し方を持つ（確認するのは doctor。注を持ってよい項目の一覧にも無い）: {ids}",
+                "implemented の項目なのに、次にすることがユーザに作業を求めている（確認するのは doctor。注を持てる項目の一覧にも無い）: {ids}",
                 ids = list(&self.task_on_implemented)
             ));
         }
@@ -473,14 +473,14 @@ impl Findings {
         if !self.duplicated_conditions.is_empty() {
             problems.push(msg!(
                 "doctor.t03.duplicated_conditions",
-                "条件の id が項目の中で重複している（実装の誤り）: {ids}",
+                "項目の中で条件の id が重複している（実装の誤り）: {ids}",
                 ids = list(&self.duplicated_conditions)
             ));
         }
         if !self.conditions_disagree.is_empty() {
             problems.push(msg!(
                 "doctor.t03.conditions_disagree",
-                "欄の値が、その欄の条件から決まる値と違う（実装の誤り）: {cells}",
+                "観点の結果が、その観点の条件から決まる結果と違う（実装の誤り）: {cells}",
                 cells = list(&self.conditions_disagree)
             ));
         }
@@ -659,12 +659,12 @@ mod tests {
         assert_eq!(wrong.invocation, FAIL);
         assert_eq!(strings(&wrong, "noCheckedCell"), ["ZZ-probe"]);
         assert!(strings(&wrong, "noCheckedCellTimedOut").is_empty());
-        assert!(wrong.remediation.contains("実装の誤り") && !wrong.remediation.contains("時間切れ"));
+        assert!(wrong.remediation.contains("実装の誤り") && !wrong.remediation.contains("タイムアウト"));
         let cut = check_t03(&[timed]);
         assert_eq!(cut.invocation, FAIL);
         assert!(strings(&cut, "noCheckedCell").is_empty());
         assert_eq!(strings(&cut, "noCheckedCellTimedOut"), ["ZZ-timed"]);
-        assert!(cut.remediation.contains("時間切れ"));
+        assert!(cut.remediation.contains("タイムアウト"));
         assert!(cut.remediation.contains("実装の誤りではない"));
     }
 

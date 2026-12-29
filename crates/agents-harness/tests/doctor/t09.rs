@@ -277,13 +277,13 @@ fn t09_three_missing_lines_are_all_listed_with_sections() {
     assert_eq!(cells(&rows, "T09"), [PASS, PASS, PASS]);
     assert_eq!(
         cell(&rows, "T09", "remediation"),
-        "コードの既定値にあって配る設定に行が無いキーが 3 件ある（3 節。更新で増えた分）。足す行: \
+        "コードの既定値にあって、配布する設定ファイルに行が無いキーが 3 件ある（3 セクション。バージョンアップで増えた分）。追加する行: \
          [guard] # max_items = <既定値>・[advisory.format] # ignore_path = <既定値>・[advisory.lint] # max_files = <既定値>"
     );
     let rows = t09_rows(&comment_drop(&body, "[docs.script_placeholders]"));
     assert_eq!(
         cell(&rows, "T09", "remediation"),
-        "既定値が表のキーのうち、配る設定に節見出しが無いものが 1 件ある。足す行: # [docs.script_placeholders]"
+        "既定値がテーブルのキーのうち、配布する設定ファイルにセクションの見出しが無いものが 1 件ある。追加する行: # [docs.script_placeholders]"
     );
 }
 
@@ -304,10 +304,10 @@ fn t09_many_missing_lines_point_to_evidence() {
     assert_eq!(strings(&evidence(&rows, "T09")["missingTables"]).len(), 4);
     assert_eq!(
         cell(&rows, "T09", "remediation"),
-        "既定値が表のキーのうち、配る設定に節見出しが無いものが 4 件ある（全件は doctor --json の evidence の missingTables）。\
-         足す行の先頭の 3 件: # [docs.exempt]・# [docs.exempt_dirs]・# [docs.path_placeholders]・\
-         コードの既定値にあって配る設定に行が無いキーが 5 件ある（4 節。更新で増えた分。全件は doctor --json の evidence の missingLines）。\
-         足す行の先頭の 3 件: [guard] # max_items = <既定値>・[advisory.format] # ignore_path = <既定値>・[advisory.lint] # max_files = <既定値>"
+        "既定値がテーブルのキーのうち、配布する設定ファイルにセクションの見出しが無いものが 4 件ある（全件は doctor --json の evidence の missingTables）。\
+         追加する行の先頭の 3 件: # [docs.exempt]・# [docs.exempt_dirs]・# [docs.path_placeholders]。\
+         コードの既定値にあって、配布する設定ファイルに行が無いキーが 5 件ある（4 セクション。バージョンアップで増えた分。全件は doctor --json の evidence の missingLines）。\
+         追加する行の先頭の 3 件: [guard] # max_items = <既定値>・[advisory.format] # ignore_path = <既定値>・[advisory.lint] # max_files = <既定値>"
     );
     let english = rows_of(&run_isolated(
         &root,

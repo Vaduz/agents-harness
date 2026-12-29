@@ -434,7 +434,7 @@ crates/agents-harness/src/agents/doctor/tree.rs の `TREE` が正本で、段階
 リポジトリ相対で、登録簿とコードは行番号、文書は見出しで指す。
 
 - 概要 — 機能の登録簿のうち、その項目を `doctor` に挙げた機能の行。何を防ぐかは `prevents` にある。
-- 検査内容 — その項目を返す doctor の関数の行。何を確認しているかは docstring にある。
+- ソース — その項目を返す doctor の関数の行。何を確認しているかは docstring にある。
 - 導入方法 — 何を書けば・入れれば動くかを説明した文書の節。項目との対応は
   agents-harness の crates/agents-harness/src/agents/doctor/items.rs の `ITEMS` が正本で、見出しの実在は文書の検査が
   照合する。

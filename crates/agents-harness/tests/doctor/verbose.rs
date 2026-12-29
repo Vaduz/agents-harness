@@ -16,18 +16,18 @@ fn verbose_shows_the_conditions_of_each_cell_and_without_it_the_output_is_as_bef
     write(&root, CONFIG, &body);
     let run = |args: &[&str], lang: &str| text(&run_isolated(&root, args, &[(LANG_ENV, lang.to_string())]).stdout);
     let plain = run(&["doctor", "--local"], "ja");
-    assert!(!plain.contains("の中身が gitignore されている"), "{plain}");
+    assert!(!plain.contains("の中のファイルを git が無視する"), "{plain}");
     assert!(plain.contains("次にすること"), "{plain}");
     let verbose = run(&["doctor", "-v", "--local"], "ja");
-    assert!(verbose.contains("✓ log/ の中身が gitignore されている"), "{verbose}");
+    assert!(verbose.contains("✓ log/ の中のファイルを git が無視する"), "{verbose}");
     assert!(
         verbose.contains("✗ .config/agent-harness.toml を git が追跡している"),
         "{verbose}"
     );
     let english = run(&["doctor", "-v", "--local"], "en");
-    assert!(english.contains("✓ the contents of log/ are gitignored"), "{english}");
+    assert!(english.contains("✓ git ignores the files in log/"), "{english}");
     assert!(english.contains("✗ git tracks .config/agent-harness.toml"), "{english}");
-    assert!(!english.contains("の中身が gitignore されている"), "{english}");
+    assert!(!english.contains("の中のファイルを git が無視する"), "{english}");
 }
 
 #[test]
@@ -43,7 +43,7 @@ fn verbose_shows_the_conditions_of_t03_t05_t06_t07_and_t08_in_english_and_in_jap
     for sentence in [
         "item ids are not duplicated",
         "the file of the checker exports exists",
-        "nothing is checked in this cell (always pass)",
+        "nothing is checked in this aspect (always pass)",
         "ends with exit code 0",
         "took at least one .md as its target",
         "no pair of `ADR` and a 4-digit number",
@@ -51,20 +51,20 @@ fn verbose_shows_the_conditions_of_t03_t05_t06_t07_and_t08_in_english_and_in_jap
         assert!(english.contains(sentence), "{sentence}\n{english}");
     }
     for sentence in [
-        "項目 id が重複していない",
-        "検査器 exports のファイルが在る",
-        "終了コードが 0 である",
+        "項目の id が重複していない",
+        "チェッカー exports のファイルがある",
+        "終了コードが 0 になる",
         "が 1 件以上ある",
-        "の組が無い",
+        "の組み合わせが無い",
     ] {
         assert!(!english.contains(sentence), "{sentence}\n{english}");
     }
     let japanese = run("ja");
     for sentence in [
-        "項目 id が重複していない",
-        "検査器 exports のファイルが在る",
-        "この欄で確認するものは無い（常に pass）",
-        "終了コードが 0 である",
+        "項目の id が重複していない",
+        "チェッカー exports のファイルがある",
+        "この観点で確認するものは無い（常に pass）",
+        "終了コードが 0 になる",
     ] {
         assert!(japanese.contains(sentence), "{sentence}\n{japanese}");
     }
@@ -95,7 +95,7 @@ fn verbose_shows_the_conditions_of_t09_t10_and_t12_in_english_and_in_japanese() 
         "the distributed settings file (.config/agent-harness.toml) exists and can be read",
         "the uncommented lines can be read as TOML, table by table",
         "the values in the comments are the same as the defaults in the code",
-        "the list of boundaries (the template's ledger) exists and can be read",
+        "the list of boundaries (the template manifest) exists and can be read",
         "the delivered files match the pinned version",
         "the feature registry (src/agents_harness/harness-features.toml) exists, can be read, and lists at least one feature",
         "every doctor item id the registry lists exists",
@@ -104,20 +104,20 @@ fn verbose_shows_the_conditions_of_t09_t10_and_t12_in_english_and_in_japanese() 
         assert!(english.contains(sentence), "{sentence}\n{english}");
     }
     for sentence in [
-        "配る設定のファイル（",
+        "配布する設定ファイル（",
         "TOML として読める",
-        "境界の一覧（テンプレートの台帳）が在って読める",
-        "機能の登録簿（",
-        "どの機能も挙げ漏らしていない",
+        "境界の一覧（テンプレートのマニフェスト）があり、読める",
+        "機能のレジストリ（",
+        "どれもいずれかの機能に書かれている",
     ] {
         assert!(!english.contains(sentence), "{sentence}\n{english}");
     }
     let japanese = run("ja");
     for sentence in [
-        "配る設定のファイル（.config/agent-harness.toml）が在って読める",
-        "コメントを外した行が、表ごとに TOML として読める",
-        "境界の一覧（テンプレートの台帳）が在って読める",
-        "実在する doctor の項目を、どの機能も挙げ漏らしていない",
+        "配布する設定ファイル（.config/agent-harness.toml）があり、読める",
+        "コメントを外した行が、テーブルごとに TOML として読める",
+        "境界の一覧（テンプレートのマニフェスト）があり、読める",
+        "存在する doctor の項目は、どれもいずれかの機能に書かれている",
     ] {
         assert!(japanese.contains(sentence), "{sentence}\n{japanese}");
     }
@@ -145,11 +145,15 @@ fn verbose_shows_the_conditions_of_t13_t14_and_t15_in_english_and_in_japanese() 
     ] {
         assert!(english.contains(sentence), "{sentence}\n{english}");
     }
-    japanese_left(&english, &["届けるファイルの一覧", "shebang が有る", "実行権限が無い"]);
+    japanese_left(
+        &english,
+        &["配布するファイルの一覧", "shebang のある", "実行権限が無い"],
+    );
     let japanese = run("ja");
     assert!(
-        japanese
-            .contains("✓ 届けるファイルの一覧（harness-delivery.toml）の executable と、git の index の mode が合う"),
+        japanese.contains(
+            "✓ 配布するファイルの一覧（harness-delivery.toml）の executable と、git の index の mode が一致する"
+        ),
         "{japanese}"
     );
     assert!(
@@ -204,8 +208,8 @@ fn verbose_shows_the_conditions_of_t13_t14_and_t15_in_english_and_in_japanese() 
     ] {
         assert!(english.contains(sentence), "{sentence}\n{english}");
     }
-    japanese_left(&english, &["見張る CLI", "比べられる", "バージョンを出す"]);
-    assert!(verbose("ja").contains("--version がバージョンを出す"));
+    japanese_left(&english, &["見張る CLI", "比べられる", "バージョンを出力する"]);
+    assert!(verbose("ja").contains("--version がバージョンを出力する"));
 }
 
 #[test]
@@ -239,7 +243,7 @@ fn verbose_shows_the_failing_condition_of_c21_c23_c24_c25_in_the_display_languag
         "✗ 子として harness docs を起動すると、終了コード 0 で終わる",
         "✗ ADR の番号が重複していない",
         "✓ ADR のファイル名が全部、索引",
-        "✗ tmp/ の中身が gitignore されている",
+        "✗ tmp/ の中のファイルを git が無視する",
         "✗ [node] install の先頭の語が既知の runner",
     ] {
         assert!(ja.contains(line), "{line}\n{ja}");

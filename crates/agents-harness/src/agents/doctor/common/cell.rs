@@ -47,7 +47,7 @@ pub fn timed_out_reason_after_in(lang: Lang, shown: &str, seconds: u64) -> Strin
     msg_in!(
         lang,
         "doctor.run.timed_out",
-        "{command} が {seconds} 秒で終わらなかったので、確認していない（doctor は {seconds} 秒より長い処理を待たない）",
+        "{command} が {seconds} 秒以内に終了しなかったので、確認していない（doctor は {seconds} 秒より長い処理を待たない）",
         command = shown,
         seconds = seconds
     )
@@ -74,7 +74,11 @@ pub fn unknown_text() -> String {
 /// The short reason of an external process that did not end within `seconds` (the full sentence, which names the process, is
 /// `timed_out_reason_after()`).
 pub fn timeout_reason(seconds: u64) -> String {
-    msg!("doctor.run.timeout", "{seconds} 秒で終わらなかった", seconds = seconds)
+    msg!(
+        "doctor.run.timeout",
+        "{seconds} 秒以内に終了しなかった",
+        seconds = seconds
+    )
 }
 
 /// The text for a setting that is not set.

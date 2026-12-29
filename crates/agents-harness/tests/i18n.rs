@@ -134,9 +134,8 @@ fn short_messages_follow_the_language() {
     assert_eq!((en.0, ja.0), (Some(0), Some(0)));
     assert!(en.1.starts_with("Usage: harness <subcommand> [args...]\n"), "{}", en.1);
     assert!(
-        en.1.lines()
-            .any(|line| line.starts_with("    doctor ")
-                && line.ends_with("inspection (what is in effect and what is not)")),
+        en.1.lines().any(|line| line.starts_with("    doctor ")
+            && line.ends_with("inspect the settings (what is in effect and what is not)")),
         "{}",
         en.1
     );
@@ -154,12 +153,12 @@ fn short_messages_follow_the_language() {
     );
     let [en, ja] = both(&root, &["doctor", "--help"]);
     assert!(
-        en.1.starts_with("doctor — inspection (what is in effect and what is not)\n"),
+        en.1.starts_with("doctor — inspect the settings (what is in effect and what is not)\n"),
         "{}",
         en.1
     );
     assert!(
-        ja.1.starts_with("doctor — 点検（何が効いていて何が効いていないか）\n"),
+        ja.1.starts_with("doctor — 設定を点検する（何が有効で、何が有効でないか）\n"),
         "{}",
         ja.1
     );
@@ -310,15 +309,16 @@ fn representative_help_follows_the_language() {
     let ja = [("LANG", "ja_JP.UTF-8")];
     let doctor = help_body(&root, "doctor", &en);
     assert!(
-        doctor.starts_with(
-            "The checker of the agent settings. It reports \"is it in place\" and \"does it work\" separately.\n"
-        ),
+        doctor.starts_with("Inspects the agent settings item by item and prints one line per item."),
         "{doctor}"
     );
-    assert!(doctor.ends_with("that does not stop commits is `T07`.\n"), "{doctor}");
+    assert!(
+        doctor.ends_with("For details, see .agents/harness/docs/checks.md#欄の値と項目の状態.\n"),
+        "{doctor}"
+    );
     assert!(
         help_body(&root, "doctor", &ja)
-            .starts_with("エージェント設定の検査器。「配置されているか」と「動くか」を分けて返す。\n")
+            .starts_with("エージェントの設定を項目ごとに点検し、結果を 1 項目 1 行で出力する。")
     );
     let check = help_body(&root, "check", &en);
     assert!(
@@ -338,7 +338,7 @@ fn representative_help_follows_the_language() {
     assert!(guard_cases.contains("A literal ${ is written as $${."), "{guard_cases}");
     // The pin of the decision tables (the default of run_isolated) is Japanese even if the developer has LC_ALL.
     let fixed = run_isolated(&root, &["doctor", "--help"], &[("LC_ALL", "en_US.UTF-8".to_string())]);
-    assert!(text(&fixed.stdout).contains("\n\nエージェント設定の検査器。"));
+    assert!(text(&fixed.stdout).contains("\n\nエージェントの設定を項目ごとに点検し、"));
     let start = text(&run_lang(&root, &["start", "--check", "--help"], &en).stdout);
     assert!(
         start.starts_with("The launcher that starts the Organizer and the Workers with one command"),

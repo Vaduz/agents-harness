@@ -65,8 +65,8 @@ fn a_reader_that_takes_nothing_from_a_changed_form_is_a_note_and_the_item_stays_
     assert_eq!(state(&rows, "T18"), "implemented");
     let said = note(&rows);
     for word in [
-        "Codex の rollout の、発言の読み",
-        "1 本のうち",
+        "Codex の rollout から発言を読み取る処理",
+        "1 ファイルのうち",
         "01a1c8fc",
         "BrandNewMessage",
         "0.999.0",
@@ -148,7 +148,9 @@ fn the_records_of_claude_are_read_and_a_ledger_file_without_its_ids_is_a_note() 
     );
     let said = note(&rows_at(&root));
     assert!(
-        said.contains("Claude のセッションの台帳の読み") && said.contains("2 本のうち") && said.contains("（102）"),
+        said.contains("Claude のセッションの一覧を読み取る処理")
+            && said.contains("2 ファイルのうち")
+            && said.contains("（102）"),
         "{said}"
     );
 }

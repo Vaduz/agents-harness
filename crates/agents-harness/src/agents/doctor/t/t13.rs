@@ -25,7 +25,7 @@ fn unpinned_reason(lang: Lang, _: &str) -> String {
     msg_in!(
         lang,
         "doctor.t13.not_checked_unpinned",
-        "固定したバージョンが無い（設定の欄が fail）ので、入っているかも起動するかも確認していない"
+        "固定したバージョンが無い（「設定」が fail）ので、インストールされているかも起動するかも確認していない"
     )
 }
 
@@ -34,7 +34,7 @@ fn unpinned_latest_reason(lang: Lang, _: &str) -> String {
     msg_in!(
         lang,
         "doctor.t13.cond.unpinned_latest",
-        "固定したバージョンが無い（pinned が fail）ので、最新の Release と比べていない"
+        "固定したバージョンが無い（pinned が fail）ので、最新の Release と比較していない"
     )
 }
 
@@ -42,7 +42,7 @@ fn hidden_reason(lang: Lang, hidden: &str) -> String {
     msg_in!(
         lang,
         "doctor.t13.cond.hidden",
-        "minimum_release_age で隠れている新しい Release {hidden} が在る（公開から間が無い）ので、固定したバージョンが最新とは言えない",
+        "minimum_release_age で隠れている新しい Release {hidden} がある（公開されたばかりである）ので、固定したバージョンが最新とは言えない",
         hidden = hidden
     )
 }
@@ -51,7 +51,7 @@ fn bin_paths_reason(lang: Lang, why: &str) -> String {
     msg_in!(
         lang,
         "doctor.t13.bin_paths",
-        "mise bin-paths を引けない（{why}）",
+        "mise bin-paths を実行できない（{why}）",
         why = why
     )
 }
@@ -60,7 +60,7 @@ fn none_provided_reason(lang: Lang, _: &str) -> String {
     msg_in!(
         lang,
         "doctor.t13.cond.none_provided",
-        "返す実行ファイルが無い（上の条件が fail）ので、別の道具が同じ名前の実行ファイルを持つかは見ていない"
+        "返る実行ファイルが無い（上の条件が fail）ので、別のツールに同じ名前の実行ファイルがあるかは確認していない"
     )
 }
 
@@ -110,7 +110,7 @@ static LATEST: Decl = Decl {
         msg_in!(
             lang,
             "doctor.t13.cond.latest",
-            "固定したバージョンが最新の Release である（minimum_release_age で隠れた Release も含めて問い合わせる）"
+            "固定したバージョンが最新の Release である（minimum_release_age で隠れた Release も含めて取得する）"
         )
     },
     exceptions: &[
@@ -139,7 +139,7 @@ static INSTALLED: Decl = Decl {
         msg_in!(
             lang,
             "doctor.t13.cond.installed",
-            "固定したバージョンが入っていて、置き場に {executable} の実行ファイルが在る",
+            "固定したバージョンがインストールされていて、そのディレクトリに {executable} の実行ファイルがある",
             executable = data::EXECUTABLE
         )
     },
@@ -172,7 +172,7 @@ static ONLY_PINNED: Decl = Decl {
         msg_in!(
             lang,
             "doctor.t13.cond.only_pinned",
-            "mise bin-paths が返す {executable} の実行ファイルは、固定したバージョンの置き場のものだけである",
+            "mise bin-paths が返す {executable} は、固定したバージョンのディレクトリのものだけである",
             executable = data::EXECUTABLE
         )
     },
@@ -321,7 +321,7 @@ fn configured_cell(
         Ok(version) if pin::version::newer(version, pinned) => {
             draft.notes.push(msg!(
                 "doctor.t13.behind",
-                "最新の Release {version} より古い（固定 {pinned}）。push の形では harness sync --to でバージョンアップする（[harness] auto_update が効いていれば、次のセッションの開始時にバージョンアップされる）。PR の形では Organizer が PR で取り込む",
+                "最新の Release {version} より古い（固定は {pinned}）。push の形では harness sync --to でバージョンアップする（[harness] auto_update が有効なら、次のセッションの開始時にバージョンアップされる）。PR の形では Organizer がバージョンアップの PR を出して merge する",
                 version = version,
                 pinned = pinned
             ));
@@ -351,14 +351,14 @@ fn hidden_cell(draft: &mut Draft, hidden: Result<String, String>, pinned: &str) 
                 "configured",
                 msg!(
                     "doctor.t13.hidden",
-                    "minimum_release_age で隠れている新しい Release {hidden} が在る（公開から間が無い）ので、固定 {pinned} が最新とは言えない",
+                    "minimum_release_age で隠れている新しい Release {hidden} がある（公開されたばかりである）ので、固定 {pinned} が最新とは言えない",
                     hidden = hidden,
                     pinned = pinned
                 ),
             );
             draft.notes.push(msg!(
                 "doctor.t13.hidden_next",
-                "時間が経てば自動でバージョンアップされる。すぐバージョンアップするなら harness sync --to {hidden}",
+                "時間が経てば自動でバージョンアップされる。すぐにするには harness sync --to {hidden} を実行する",
                 hidden = hidden
             ));
             draft.conds.put_exc(&LATEST, "", "hidden", &hidden);
@@ -453,7 +453,7 @@ fn invocation_note(others: &[&PathBuf], pinned: &str) -> String {
     if others.is_empty() {
         msg!(
             "doctor.t13.not_provided",
-            "clone の中の mise bin-paths に {tool} の {executable} が無い。doctor は原因を見分けられない（mise が conf.d を読んでいない形と、入れた中身に欠けがある形）。C31 が mise の読み込みで fail なら、その直し方に従う。C31 が通っているなら、入れ直す: mise install --force {spec}",
+            "clone の中の mise bin-paths に {tool} の {executable} が無い。doctor は原因を区別できない（mise が conf.d を読んでいないか、インストールした内容が欠けている）。C31 が mise の読み込みで fail なら、C31 の次にすることに従う。C31 が pass なら、mise install --force {spec} でインストールし直す",
             tool = pin::TOOL,
             executable = data::EXECUTABLE,
             spec = pin::mise::spec(pinned)
@@ -462,7 +462,7 @@ fn invocation_note(others: &[&PathBuf], pinned: &str) -> String {
         let listed: Vec<String> = others.iter().map(|path| path.display().to_string()).collect();
         msg!(
             "doctor.t13.other_providers",
-            "{executable} という実行ファイルを持つ道具が {tool} のほかに在る（{paths}）。mise の設定からその道具を外す（名前で呼ぶ {executable} がそちらを起動しうる）",
+            "{tool} のほかに、{executable} という実行ファイルを持つツールがある（{paths}）。名前で実行する {executable} がそちらになることがあるので、そのツールを mise の設定から削除する",
             executable = data::EXECUTABLE,
             tool = pin::TOOL,
             paths = list(&listed)
@@ -487,7 +487,7 @@ pub fn check_t13() -> Vec<Row> {
         "T13",
         &msg!(
             "doctor.t13.harness",
-            "ハーネスのリポジトリ（{marker} の [package] name が {name}）。バージョンの固定は派生リポジトリにだけ在る",
+            "ハーネスのリポジトリ（{marker} の [package] name が {name}）。バージョンの固定は派生リポジトリにだけある",
             marker = config::repo_root::HARNESS_MARKER,
             name = config::repo_root::HARNESS_DIST
         ),

@@ -74,7 +74,7 @@ fn c07_guard_cases_forms() {
     let reason = evidence(&rows, "C07")["notCheckedHere"]["invocation"]
         .as_str()
         .unwrap_or("");
-    assert!(reason.contains("check --harness の rust-test の工程"), "{reason}");
+    assert!(reason.contains("check --harness の rust-test のステップ"), "{reason}");
     // Failing example: in a derived clone, if only the .py form exists, it is the same as having no decision table:
     // missing with the seed named (the .py is not looked at).
     let py = Scratch::new("doctor-c07-py");

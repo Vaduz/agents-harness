@@ -51,7 +51,7 @@ fn t13_harness_tree_is_skipped() {
     assert_eq!(state(&rows, "T13"), "defect");
     let fix = cell(&rows, "T13", "remediation");
     assert!(
-        fix.contains("衝突の印") && fix.contains("git rebase --skip") && fix.contains("git rebase --abort"),
+        fix.contains("衝突のマーカー") && fix.contains("git rebase --skip") && fix.contains("git rebase --abort"),
         "{fix}"
     );
 }
@@ -152,9 +152,8 @@ fn t13_sees_releases_hidden_by_the_release_age() {
     );
     let remediation = cell(&rows, "T13", "remediation");
     assert!(
-        remediation.contains(
-            "時間が経てば自動でバージョンアップされる。すぐバージョンアップするなら harness sync --to v99.0.0"
-        ),
+        remediation
+            .contains("時間が経てば自動でバージョンアップされる。すぐにするには harness sync --to v99.0.0 を実行する"),
         "{remediation}"
     );
     // Passing example: pass if it is the same version even without the filtering.

@@ -155,23 +155,29 @@ fn derived_tree_without_bootstrap_does_not_start_hooks() {
         why.contains(&format!("{previous} doctor")) && why.contains("harness sync --to"),
         "{why}"
     );
-    assert!(!why.contains("sync で届ける"), "{why}");
+    assert!(!why.contains("sync で配布する"), "{why}");
     let remedy = rows["T10"]["remediation"].as_str().unwrap_or("").to_string();
     assert!(remedy.contains(&format!("{previous} doctor")), "{remedy}");
-    assert!(!remedy.contains("harness sync で届ける"), "{remedy}");
+    assert!(!remedy.contains("harness sync で配布する"), "{remedy}");
     // Even if a file under the previous name exists, if the pinned version is v1.1.0 or later it is a forwarding sh, so
     // deliver with sync.
     mise.install("v9.0.0");
     write(&tree.root, CONF_D, &format!("[tools]\n\"{TOOL}\" = \"v9.0.0\"\n"));
     let rows = rows_of(&tree.run(None, &["doctor", "--json"]));
     let why = same_reason(&rows);
-    assert!(why.contains("sync で届ける") && !why.contains("doctor を打ち"), "{why}");
+    assert!(
+        why.contains("sync で配布する") && !why.contains("doctor を打ち"),
+        "{why}"
+    );
     // Even if the pinned version is before v1.1.0, if there is no bootstrap under the previous name, deliver with sync.
     write(&tree.root, CONF_D, &format!("[tools]\n\"{TOOL}\" = \"{VERSION}\"\n"));
     fs::remove_file(tree.root.join(previous)).expect("cannot delete the bootstrap under the previous name");
     let rows = rows_of(&tree.run(None, &["doctor", "--json"]));
     let why = same_reason(&rows);
-    assert!(why.contains("sync で届ける") && !why.contains("doctor を打ち"), "{why}");
+    assert!(
+        why.contains("sync で配布する") && !why.contains("doctor を打ち"),
+        "{why}"
+    );
 }
 
 /// The delivered wiring, symlinks and hooks of an initialized derived clone pass in every cell of T10, C02, C04, C07, C11

@@ -48,25 +48,25 @@ impl Reader {
         match self {
             Reader::ClaudeSpeech => msg!(
                 "doctor.t18.reader.claude_speech",
-                "Claude の会話の記録の、発言の読み（recall）"
+                "Claude の会話の記録から発言を読み取る処理（recall）"
             ),
             Reader::ClaudeTokens => msg!(
                 "doctor.t18.reader.claude_tokens",
-                "Claude の会話の記録の、トークンの読み（stats）"
+                "Claude の会話の記録からトークンを読み取る処理（stats）"
             ),
             Reader::ClaudeLedger => msg!(
                 "doctor.t18.reader.claude_ledger",
-                "Claude のセッションの台帳の読み（watch）"
+                "Claude のセッションの一覧を読み取る処理（watch）"
             ),
             Reader::CodexSpeech => msg!(
                 "doctor.t18.reader.codex_speech",
-                "Codex の rollout の、発言の読み（recall）"
+                "Codex の rollout から発言を読み取る処理（recall）"
             ),
             Reader::CodexTokens => msg!(
                 "doctor.t18.reader.codex_tokens",
-                "Codex の rollout の、トークンの読み（stats）"
+                "Codex の rollout からトークンを読み取る処理（stats）"
             ),
-            Reader::Quota => msg!("doctor.t18.reader.quota", "watch の記録の、quota の読み"),
+            Reader::Quota => msg!("doctor.t18.reader.quota", "watch の記録から quota を読み取る処理"),
         }
     }
 }
@@ -146,7 +146,7 @@ pub fn note(reports: &[Report]) -> Option<String> {
         let ids: Vec<String> = report.lost.iter().take(NAMED).map(|id| first_of(id, 8)).collect();
         lines.push(msg!(
             "doctor.t18.note.head",
-            "{reader}: 新しい順に読んだ {files} 本のうち、取るものが在るのに何も取れなかったのが {lost} 本{ids}。要る項目が無い行が {missing} 行",
+            "{reader}: 新しい順に読んだ {files} ファイルのうち、読み取る内容があるのに何も読み取れなかったのが {lost} ファイル{ids}。必要な項目が無い行が {missing} 行",
             reader = report.reader.label(),
             files = report.files,
             lost = report.lost.len(),
@@ -168,7 +168,7 @@ pub fn note(reports: &[Report]) -> Option<String> {
         if report.host_is_newer() {
             lines.push(msg!(
                 "doctor.t18.note.newer",
-                "  記録を書いたホストのバージョン（{written}）が、読み手を確かめたバージョン（{measured}）より新しい",
+                "  記録を書いたホストのバージョン（{written}）が、読み取りを確認したバージョン（{measured}）より新しい",
                 written = report.version.as_deref().unwrap_or(""),
                 measured = report.reader.host().map_or("", Host::measured)
             ));
@@ -179,7 +179,7 @@ pub fn note(reports: &[Report]) -> Option<String> {
     }
     lines.push(msg!(
         "doctor.t18.note.fix",
-        "読み手を、ホストの今の形に合わせて直し、同じ commit で、表（crates/agents-harness/src/hostforms/core/table.rs）の測ったバージョンと行の種類を上げる（決定の記録 doctor の T18。tag を打つ前に、Organizer がこの注を読む）"
+        "読み取り処理をホストの今の形式に合わせて直し、同じ commit で、表（crates/agents-harness/src/hostforms/core/table.rs）の測定したバージョンと行の種類を更新する（決定の記録 doctor の T18。tag を付ける前に、Organizer がこの注を読む）"
     ));
     Some(lines.join("\n"))
 }
@@ -228,7 +228,7 @@ mod tests {
         assert!(report.speaks());
         let note = note(&[report]).expect("there is a note");
         assert!(
-            note.contains("1 本のうち") && note.contains("要る項目が無い行が 1 行"),
+            note.contains("1 ファイルのうち") && note.contains("必要な項目が無い行が 1 行"),
             "{note}"
         );
         assert!(note.contains("table.rs"), "{note}");

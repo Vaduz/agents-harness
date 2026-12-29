@@ -101,7 +101,7 @@ fn fixed_pass_text(lang: Lang, _: &str) -> String {
     msg_in!(
         lang,
         "doctor.cond.fixed_pass",
-        "この欄で確認するものは無い（常に pass）"
+        "この観点で確認するものは無い（常に pass）"
     )
 }
 

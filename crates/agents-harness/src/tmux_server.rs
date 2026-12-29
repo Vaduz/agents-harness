@@ -177,7 +177,7 @@ pub fn sentence(standing: &Standing, found: &[PathBuf], role: &str) -> Option<St
         let paths: Vec<String> = found.iter().map(|path| path.display().to_string()).collect();
         msg!(
             "restart.server.path",
-            "pid {started} のサーバには {paths} で届く。tmux はそのパスを -S で明示して打つ",
+            "pid {started} のサーバには {paths} で接続できる。tmux のコマンドは、そのパスを -S で指定して実行する",
             started = started,
             paths = paths.join(" / ")
         )

@@ -51,7 +51,7 @@ fn undeclared_reason(lang: Lang, name: &str) -> String {
     msg_in!(
         lang,
         "doctor.t05.cond.undeclared",
-        "断片に check:{name} が無いので、確認していない",
+        "package.fragment.json に check:{name} が無いので、確認していない",
         name = name
     )
 }
@@ -64,7 +64,7 @@ static PLACES_INTACT: Decl = Decl {
         msg_in!(
             lang,
             "doctor.t05.cond.places_intact",
-            "Node の道具の置き場が欠けていない（一部だけ無いのでも、[node] enabled = true なのに無いのでもない）"
+            "Node のツールのディレクトリがそろっている（一部だけが無い状態でも、[node] enabled = true なのに無い状態でもない）"
         )
     },
     exceptions: &[],
@@ -93,7 +93,7 @@ static INSTALLED_SAME_AS_CONFIGURED: Decl = same_as_configured(
         msg_in!(
             lang,
             "doctor.t05.cond.installed_same_as_configured",
-            "設定の欄の条件を満たしている（満たさなければ、検査器の条件へ進めない）"
+            "「設定」の条件をすべて満たしている（満たさなければ、チェッカーの条件は確認しない）"
         )
     },
     Reach::Only(Form::Harness),
@@ -107,7 +107,7 @@ static CHECKER_FILE: Decl = Decl {
         msg_in!(
             lang,
             "doctor.t05.cond.checker_file",
-            "検査器 {name} のファイルが在る",
+            "チェッカー {name} のファイルがある",
             name = name
         )
     },
@@ -123,7 +123,7 @@ static SCRIPT_DECLARED: Decl = Decl {
         msg_in!(
             lang,
             "doctor.t05.cond.script_declared",
-            "断片に check:{name} の script が在る",
+            "package.fragment.json に check:{name} のスクリプトがある",
             name = name
         )
     },
@@ -139,7 +139,7 @@ static SCRIPT_CALLS: Decl = Decl {
         msg_in!(
             lang,
             "doctor.t05.cond.script_calls",
-            "断片の check:{name} が下位コマンド（{entry} {name}）を呼んでいる",
+            "package.fragment.json の check:{name} がサブコマンド（{entry} {name}）を呼び出している",
             name = name,
             entry = crate::githooks::ENTRY
         )
@@ -161,7 +161,7 @@ static TABLE_POINTS: Decl = Decl {
         msg_in!(
             lang,
             "doctor.t05.cond.table_points",
-            "下位コマンド {name} の対応表の行き先が、検査器を指している",
+            "サブコマンド {name} の対応表の行き先が、チェッカーである",
             name = name
         )
     },
@@ -178,7 +178,7 @@ static CHECKS_KNOWN: Decl = Decl {
         msg_in!(
             lang,
             "doctor.t05.cond.checks_known",
-            "[node] checks の {name} に対応する検査器が在る",
+            "[node] checks の {name} に対応するチェッカーがある",
             name = name
         )
     },
@@ -194,7 +194,7 @@ static INVOCATION_SAME_AS_INSTALLED: Decl = Decl {
         msg_in!(
             lang,
             "doctor.t05.cond.invocation_same_as_installed",
-            "実体の欄と同じ条件（検査器そのものは回さない）"
+            "「実体」と同じ条件（チェッカー自体は実行しない）"
         )
     },
     exceptions: &[],
@@ -310,7 +310,7 @@ fn package_row(origin: Origin) -> Row {
         "T05",
         &msg!(
             "doctor.t05.package",
-            "package の形の clone には、Node の検査器・断片（package.fragment.json）・下位コマンドの対応表が無い（package の中に在る）。整合はハーネスのリポジトリの T05 が見る"
+            "package の形の clone には、Node のチェッカー・package.fragment.json・サブコマンドの対応表が無い（package の中にある）。整合性はハーネスのリポジトリの T05 が点検する"
         ),
         Some(extra),
         origin,
@@ -349,7 +349,7 @@ fn places_row(places: &[&str], gone: &[&str], origin: Origin) -> Option<Row> {
             "T05",
             &msg!(
                 "doctor.t05.removed",
-                "Node の道具を置き場ごと消してある（docs/harness/overview.md の「使わないなら消す」を実行した clone）"
+                "Node のツールをディレクトリごと削除している（docs/harness/overview.md の「使わないなら消す」を実行した clone）"
             ),
             Some(extra),
             origin,
@@ -363,13 +363,13 @@ fn places_row(places: &[&str], gone: &[&str], origin: Origin) -> Option<Row> {
     let remediation = if forced {
         msg!(
             "doctor.t05.enabled_without_tools",
-            "[node] enabled = true なのに Node の道具が無い（設定か clone のどちらかを直す）: {places}",
+            "[node] enabled = true なのに Node のツールが無い（設定か clone のどちらかを直す）: {places}",
             places = list(gone)
         )
     } else {
         msg!(
             "doctor.t05.partly_removed",
-            "Node の道具の置き場が一部だけ無い（消し残しか消し過ぎ）: {places}",
+            "Node のツールのディレクトリの一部だけが無い（削除を完了するか、削除しすぎたものを戻す）: {places}",
             places = list(gone)
         )
     };
@@ -425,13 +425,13 @@ fn declared_problems(name: &str, declared: &str) -> Vec<String> {
     if declared.is_empty() {
         vec![msg!(
             "doctor.t05.undeclared",
-            "fragment に check:{name} が無い",
+            "package.fragment.json に check:{name} が無い",
             name = name
         )]
     } else if !declared.contains(&call) {
         vec![msg!(
             "doctor.t05.not_calling",
-            "fragment の check:{name} が下位コマンド（{call}）を呼んでいない: {declared}",
+            "package.fragment.json の check:{name} がサブコマンド（{call}）を呼び出していない: {declared}",
             name = name,
             call = call,
             declared = declared
@@ -476,7 +476,7 @@ fn target_problem(name: &str, rel: &str, target: &str, scripts_dir: &Path, path:
     }
     Some(msg!(
         "doctor.t05.wrong_target",
-        "下位コマンド {name} が {path} を指していない: {target}",
+        "サブコマンド {name} の行き先が {path} ではない: {target}",
         name = name,
         path = rel,
         target = shown_target(target)
@@ -498,7 +498,7 @@ fn unknown_check_problems(wanted: &[crate::config::value::Value]) -> Vec<String>
             };
             msg!(
                 "doctor.t05.no_checker",
-                "[node] checks の {name} に対応する検査器が無い",
+                "[node] checks の {name} に対応するチェッカーが無い",
                 name = shown_name
             )
         })

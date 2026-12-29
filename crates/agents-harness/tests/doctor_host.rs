@@ -284,7 +284,10 @@ fn the_summary_names_the_items_the_flag_runs() {
         ],
     );
     let out = text(&done.stdout);
-    assert!(out.contains("--with-ai で回せる項目 4: H01・H02・H03・H04"), "{out}");
+    assert!(
+        out.contains("--with-ai で実行できる項目 4: H01・H02・H03・H04"),
+        "{out}"
+    );
     assert!(!out.contains("回起動した"), "{out}");
     assert!(setup.launches().is_empty());
 }
