@@ -129,8 +129,8 @@ en_hash = "44d583c1e77b"
 file = "src/agents_harness/docs/documentation.md"
 ja = "文書のチェック"
 en = "the-document-checks"
-ja_hash = "8ee2ed79c01a"
-en_hash = "bc615fbf50b2"
+ja_hash = "68ca4bbb7e03"
+en_hash = "973b9df5efcf"
 
 [[section]]
 file = "src/agents_harness/docs/documentation.md"
@@ -332,7 +332,7 @@ en_hash = "c4ddf9293a22"
 file = "src/agents_harness/docs/checks.md"
 ja = "doctor-の実行と出力"
 en = "running-doctor"
-ja_hash = "59ff06a99ed8"
+ja_hash = "73c790ee6f6c"
 en_hash = "c580d4c2562c"
 
 [[section]]
@@ -1438,7 +1438,7 @@ en_hash = "57c3589c1e67"
 file = "src/agents_harness/template/docs/harness/overview.md.seed"
 ja = "commit-前と-ci-で回るもの"
 en = "what-runs-before-a-commit-and-in-ci"
-ja_hash = "c31cd9865294"
+ja_hash = "ce69b694821a"
 en_hash = "a5835c03767f"
 
 [[section]]

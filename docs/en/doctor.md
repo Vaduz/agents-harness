@@ -1174,7 +1174,7 @@ Items that check settings on the GitHub side. The code is under `crates/agents-h
 
 ## The H group (items that start a host agent to check)
 
-Items that actually start Claude Code and Codex and check whether the host follows the distributed settings. The code is under `crates/agents-harness/src/agents/doctor/h/`. The meaning of the aspects, how the observation is made (a temporary repository, a fake secret, one launch at a time, a 120-second timeout), leaving a result that cannot be judged unchecked, and starting nothing in CI with exit code 2 are defined in "Items that call the AI" of `src/agents_harness/locales/en/docs/checks.md`. This section gives the differences between the items.
+Items that actually start Claude Code and Codex and check whether the host follows the distributed settings. The code is under `crates/agents-harness/src/agents/doctor/h/`. The meaning of the aspects, how the observation is made (a temporary repository, one launch at a time, a 120-second timeout), leaving a result that cannot be judged unchecked, and starting nothing in CI with exit code 2 are defined in "Items that call the AI" of `src/agents_harness/locales/en/docs/checks.md`. This section gives the differences between the items.
 
 - They call AI and spend the quota, so they run only with `harness doctor --with-ai`. Without it they are skipped and no host is started.
 - Naming ids, as in `--with-ai=H01,H03`, runs only those items.

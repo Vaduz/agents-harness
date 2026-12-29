@@ -251,7 +251,7 @@ a file that someone forgot to add is not checked. An exclusion needs a reason an
 The targets are collected with `git ls-files`, so documents in a location that starts with a dot
 (`.agents/harness/docs/`) are also targets.
 
-The default `roots` points to the derived repository's own documents and
+The default of `[docs] roots`, the targets of the table of contents coverage, points to the derived repository's own documents and
 does not include the harness documents.
 
 # Path references must match exactly

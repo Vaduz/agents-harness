@@ -1174,7 +1174,7 @@ GitHub 側の設定を点検する項目。コードは `crates/agents-harness/s
 
 ## H グループ（ホストのエージェントを起動して確認する項目）
 
-Claude Code と Codex を実際に起動し、配布した設定にホストが従うかを確認する項目。コードは `crates/agents-harness/src/agents/doctor/h/` の下にある。観点の意味、観測のしかた（一時リポジトリ・偽の秘密の値・起動は 1 度に 1 つ・120 秒のタイムアウト）、判定できない結果を確認しないにすること、CI で起動せず終了コード 2 になることの定義は、`src/agents_harness/docs/checks.md` の「AI を呼ぶ項目」にある。この節には、項目ごとの違いを書く。
+Claude Code と Codex を実際に起動し、配布した設定にホストが従うかを確認する項目。コードは `crates/agents-harness/src/agents/doctor/h/` の下にある。観点の意味、観測のしかた（一時リポジトリ・起動は 1 度に 1 つ・120 秒のタイムアウト）、判定できない結果を確認しないにすること、CI で起動せず終了コード 2 になることの定義は、`src/agents_harness/docs/checks.md` の「AI を呼ぶ項目」にある。この節には、項目ごとの違いを書く。
 
 - AI を呼んで利用枠を消費するので、`harness doctor --with-ai` を付けた場合だけ実行する。付けなければ skipped で、ホストを 1 つも起動しない。
 - `--with-ai=H01,H03` のように id を指定すると、その項目だけを実行する。

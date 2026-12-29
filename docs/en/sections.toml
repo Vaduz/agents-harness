@@ -1301,8 +1301,8 @@ en_hash = "8dd502afa8d5"
 file = "docs/doctor.md"
 ja = "h-グループホストのエージェントを起動して確認する項目"
 en = "the-h-group-items-that-start-a-host-agent-to-check"
-ja_hash = "ce1e8b9feabe"
-en_hash = "894467364187"
+ja_hash = "c01fa53fd3e2"
+en_hash = "27ef3093472e"
 
 [[section]]
 file = "docs/doctor.md"
