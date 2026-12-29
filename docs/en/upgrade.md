@@ -298,6 +298,20 @@ Agents cannot edit the pin file directly.
 If the conflicting commit is an automatic upgrade commit, skip it with `git rebase --skip`, and origin's pin remains.
 The notice at the start of a session and item T13 of `harness doctor` also say how to fix it.
 
+## When the pinned version is not installed
+
+While the pinned version is missing from the machine, the guard denies tool calls. The guard does not install it.
+When the pin changes inside a running session (for example, right after `git pull`), the next tool call gets this deny.
+
+Run the command in the deny reason on its own, then repeat the blocked call.
+
+```bash
+.agents/harness/bin/bootstrap install
+```
+
+The guard stops this command when `cd`, `&&`, `;`, a pipe, a redirection or an environment variable is added to it.
+When the install directory exists but `harness` in it is missing or cannot be run, the same command installs it again.
+
 ## While an old executable remains on PATH
 
 A session that runs for a long time keeps the `PATH` of the time it started. `mise activate` puts the directory of the

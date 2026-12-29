@@ -143,10 +143,13 @@ agents-harness の crates/agents-harness/src/hooks/guard/mise_pin.rs の冒頭�
 不可逆な公開は `ask` なので override の対象外で、プロンプトそのものが確認になる。
 `git push --force` は同じ判定に入るので、`AGENT_GUARD_OK=1` を付けても `ask` のまま。
 
-例外が 1 つある。派生リポジトリで固定したバージョンの agents-harness を起動できない（mise が無い・入れられない）
+例外が 1 つある。派生リポジトリで固定したバージョンの agents-harness を起動できない（mise が無い・そのバージョンが入っていない）
 ときは、guard そのものを起動できないので、bootstrap が代わりに PreToolUse に deny を返す。
 bootstrap の判定は起動できるかどうかと 2 つの形だけで、上の規則は写していない。
 
+- guard の呼び出しは固定したバージョンをインストールしない。timeout（10 秒）で打ち切られた hook はツールの呼び出しを止めないので
+  （Claude Code 2.1.358 と Codex 0.180.0 で確認）、ダウンロードを待たずに deny を返す。deny の理由に出るコマンドを単独で実行し、
+  止められた操作をやり直す。
 - 通るのは、deny の理由に出る導入のコマンド（bootstrap の `install`。別のコマンドをつないだ形・引数を足した形は
   止まる）と、先頭に `AGENT_GUARD_OK=1` を付けた Bash のコマンドの 2 つだけ。ファイルの書き込みは止まる。
 - この deny では、`AGENT_GUARD_OK=1` がコマンド全体を通す。guard を起動できないので、上で「外れない」とした
@@ -154,7 +157,8 @@ bootstrap の判定は起動できるかどうかと 2 つの形だけで、上�
 - 判定の形は bootstrap の冒頭の説明が正本で、止める例と通す例は bootstrap の判定表（agents-harness の
   crates/agents-harness/tests/bootstrap.rs）が対で持つ。
 - 固定のファイルに衝突の印（rebase や merge が固定の行で止まった形）が在っても、mise が設定を読めないだけでは、この deny にしない。
-  bootstrap は、今までの経路が失敗した後に、固定の行から読んだバージョンを設定を読まずに引く（と入れる）ので、guard は起動し、規則どおりに動く。
+  bootstrap は、今までの経路が失敗した後に、固定の行から読んだバージョンを設定を読まずに引くので、そのバージョンが入っていれば guard は起動し、規則どおりに動く（入っていなければ、
+  guard はインストールせず、この deny になる）。
   このとき固定のファイルの書き換え（`git checkout`・`git restore` で片側を取る形を含む）は止まったままで、`git rebase --abort`・`git rebase --skip`・
   `git merge --abort` は通る。
 

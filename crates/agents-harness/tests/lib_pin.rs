@@ -10,6 +10,7 @@
 mod common;
 
 use std::fs;
+use std::os::unix::fs::PermissionsExt as _;
 use std::path::Path;
 use std::process::Command;
 
@@ -271,6 +272,48 @@ fn where_and_install_name_the_pinned_version() {
             "{label}"
         );
     }
+}
+
+#[test]
+fn a_location_without_the_executable_is_installed_again() {
+    // mise counts such a directory as installed, so a plain install changes nothing (the same repair as the bootstrap's
+    // install). The fake mise answers `where` with `place`, and records what it is called with.
+    let calls = |label: &str, mode: Option<u32>| -> Vec<String> {
+        let scratch = Scratch::new(label);
+        let fakebin = scratch.path.join("bin");
+        let place = scratch.path.join("place");
+        fs::create_dir_all(&fakebin).unwrap();
+        fs::create_dir_all(&place).unwrap();
+        if let Some(mode) = mode {
+            write_exec(&place.join("harness"), "#!/bin/sh\n");
+            fs::set_permissions(place.join("harness"), fs::Permissions::from_mode(mode)).unwrap();
+        }
+        let record = scratch.path.join("calls.txt");
+        write_exec(
+            &fakebin.join("mise"),
+            &format!(
+                "#!/bin/sh\necho \"$*\" >> '{}'\n[ \"$1\" != where ] || echo '{}'\n",
+                record.display(),
+                place.display()
+            ),
+        );
+        let tree = git_tree(&scratch, &[("README.md", "# probe\n")]);
+        let path = format!("{}:/usr/bin:/bin", fakebin.display());
+        let done = run_isolated(&tree, &["__pin", "ensure", "v1.2.3"], &[("PATH", path)]);
+        assert!(done.status.success(), "{label}: {}", text(&done.stderr));
+        fs::read_to_string(&record)
+            .unwrap()
+            .lines()
+            .map(str::to_string)
+            .collect()
+    };
+    let found = format!("where {TOOL}@v1.2.3");
+    let forced = format!("install --force {TOOL}@v1.2.3");
+    for (label, mode) in [("ensure-missing", None), ("ensure-mode", Some(0o644))] {
+        assert_eq!(calls(label, mode), [found.clone(), forced.clone()], "{label}");
+    }
+    // Passing example: a location with an executable is not installed again.
+    assert_eq!(calls("ensure-present", Some(0o755)), [found]);
 }
 
 #[test]
