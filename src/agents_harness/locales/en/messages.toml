@@ -2119,11 +2119,11 @@ source = "4c7f02d62300"
 text = "{dest} (listed but not delivered)"
 
 [doctor.t14.without_exec]
-source = "3b1dec1ea0ff"
+source = "3da333fa0d3c"
 text = "shebang without execute permission. If it is started directly, add the permission (git update-index --chmod=+x); if it is a part, remove the shebang: {paths}"
 
 [doctor.t14.without_shebang]
-source = "26b46a62e088"
+source = "4661cf089fc5"
 text = "execute permission without a shebang. If it is started directly, add a shebang; if it is a part, remove the permission (git update-index --chmod=-x): {paths}"
 
 [doctor.t14.ledger_mismatch]

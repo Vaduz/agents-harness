@@ -312,6 +312,37 @@ probe = ["systemctl", "--user", "is-active", "--quiet", "worker"]
 pull で何が起きるかを merge もサーバの再起動もせずに確認するには、`--dry-run`・`--no-restart`・`--once` を使います。
 それぞれのふるまいは、[docs/commands.md / watch](./commands.md#watch) にあります。
 
+## ブラウザから tmux のセッションを操作する
+
+Claude のペインは Remote Control で claude.ai/code やスマートフォンから操作できますが、Codex のペイン・ダッシュボード（`watch` の window）・tmux 全体は、そのマシンのターミナルから操作します。
+`harness start --web` は、そのリポジトリの tmux のセッションに、ttyd（ブラウザからターミナルを開くツール）を動かす window `web` を足します。ttyd はそのセッションにアタッチするので、ブラウザから tmux 全体を操作できます。
+
+```bash
+harness start --web          # セッションが無ければ作り、ttyd の window を足して attach する
+harness start --web --check  # 足す window・ttyd のインストール方法・port・起動の行を表示するだけ
+```
+
+- セッションが既にあるときは、window `web` が無ければ足します。window を閉じるか、セッションを終了すると、ttyd も終了します。
+- ttyd は、そのマシンの中（`127.0.0.1`）だけで待ち受けます。ポートは設定の `[launch]` の `web_port`（既定 7681）です。
+- 複数のリポジトリで `--web` を使うときは、リポジトリごとに `web_port` を変えます。
+- ポートを別のプロセスが使っていれば、理由を表示して終了し、そのプロセスは変更しません。
+- **認証はありません。** 同じマシンのほかのユーザも、開けばセッションの全部のペインを操作できます。下の `tailscale serve` を設定すると、tailnet の中のデバイスでも同じ操作ができます。
+- ブラウザからの入力を受け付け、別のオリジンからの WebSocket は拒否します。
+- ブラウザからアタッチしたクライアントは window の大きさを変えないので、スマートフォンから操作しても、PC の表示は変わりません。
+- ttyd が無ければ、ハーネスが指定するバージョンを mise でインストールします。mise の設定ファイルは書きません。mise が無ければ、インストール方法を表示して終了します。
+
+別のデバイス（スマートフォンなど）から開くには、そのマシンで `tailscale serve` を一度設定します。ハーネスは設定しません。ttyd は `127.0.0.1` だけで待ち受けるので、tailnet（Tailscale のネットワーク）の中のデバイスに、TLS を終端する TCP の転送として公開します。
+
+```bash
+sudo tailscale serve --bg --tls-terminated-tcp=8443 tcp://127.0.0.1:7681   # 設定する（7681 は web_port の値）
+tailscale serve status                                                      # 設定を表示する
+tailscale serve reset                                                       # 設定を全部削除する
+```
+
+設定には root の権限が必要です。一般のユーザが `sudo` なしで実行すると拒否されます。一度だけ `sudo tailscale set --operator=$USER` を実行すると、以後は `sudo` なしで設定できます。上の `--tls-terminated-tcp` の形で、ttyd のオリジンの確認が通ることを測定しています（Tailscale 1.104.4、2026-11-03）。
+
+設定したら、別のデバイスのブラウザで `https://<このマシンの tailnet の名前>:8443/` を開きます。tailnet の名前は `tailscale status` で確認します。`tailscale funnel` は tailnet の外のインターネットへ公開するので、使いません。
+
 ## 外へ出る通信
 
 何がマシンの外に出るかと、その上限です。どれも、画面を止めずに、失敗は自分の節だけに留めます。

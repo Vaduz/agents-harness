@@ -4,61 +4,88 @@
 
 AI Agent Fleet Framework
 
-agents-harness is a framework for running several AI agents, such as Claude Code and Codex, on one repository at the same time.
+agents-harness is a framework for running several AI coding agents, such as Claude Code and Codex, on one Git repository at the same time. It also works with a single agent.
 
-Agents make far more changes, far faster, than people do. When several of them work in parallel, you are more likely to see irreversible operations, one agent's work mixed into another's, uneven quality, and configuration that stopped working without anyone noticing. agents-harness judges each operation of an agent before it runs and blocks the dangerous ones, formats and checks automatically on every edit and commit, and inspects whether your configuration actually takes effect and whether your documents still match the code. It gives your agents separate roles, one to coordinate and others to implement, and takes work from assignment to verification through a fixed flow. You can see the state of everything on one screen, and you are told at the start of a session when a new version of the harness is out.
+It comes as one executable, `harness`, and each repository pins the version it uses.
 
-All of this comes in one executable, `harness`. You install it with its version pinned per repository.
+# The problem it solves
+
+Agents make far more changes, far faster, than people do. Especially when several of them work in parallel, these problems become more likely:
+
+- An operation that cannot be undone, such as a force push or a publication, runs without anyone confirming it.
+- One agent's unfinished change ends up in another agent's commit.
+- The quality of the code is uneven.
+- Nobody notices that a setting stopped working, or that a document no longer matches the code.
 
 # What it does
 
-The list starts with preventing accidents by a single agent, then moves on to keeping quality, inspecting state, scaling to several agents, and running it over time.
+## Block dangerous operations before they run
 
-## 1. Block dangerous operations before they run
+The guard, a PreToolUse hook of Claude Code and Codex, checks each command and file write of an agent before it runs. It covers the forms of operations that have led to real accidents.
 
-A PreToolUse guard judges each command and file write before it runs. What it blocks are the forms of operations that have led to real accidents.
+- It blocks `git add -A` and `git add .`, which stage everything, and `git commit` without a pathspec, so that another session's changes do not get into the commit.
+- It asks a person to confirm operations that cannot be undone, such as `git push --force`, posting, publishing and deploying.
+- It blocks discarding a database file, `pkill` on the same command line as other commands, and running `npm` or `bunx` directly.
 
-- `git add -A` and `git add .`, which stage everything, and `git commit` without a pathspec. Changes of another session are not swept in.
-- `git push --force`, and operations that cannot be undone later, such as posting, publishing and deploying. These ask a person for confirmation.
-- Discarding a database file, `pkill` in the same command line as other commands, and bare `npm` or `bunx`.
-- Reading secret `.env` files with Claude Code's Read tool (`.env`, `.envrc` and `.env.local` at the root, and `.env.local` and `.env.*.local` in lower directories). The guard does not do this; `permissions.deny` in Claude Code's settings does.
+The guard reduces accidents. It cannot stop a deliberate way around it. These are not stopped:
 
-The guard blocks the forms that tend to cause accidents. It is not a boundary against deliberate evasion. It does not see a command inside a string handed to another shell (`bash -c '...'`, `eval`), the contents of a script the agent wrote and runs, arguments that reach `xargs` through standard input (`echo . | xargs git add`), or tools the guard does not watch. A command written after a wrapper such as `timeout` or `xargs` is judged like a bare command. `cat .env` run through Bash and a `.env` in a lower directory are not stopped either, and Codex has no rule that blocks `.env`. Decide where to keep your secrets with this scope in mind (→ [src/agents_harness/locales/en/docs/hooks.md / The guard stops forms that tend to cause accidents; it is not a boundary](./src/agents_harness/locales/en/docs/hooks.md#the-guard-stops-forms-that-tend-to-cause-accidents-it-is-not-a-boundary)).
+- A command inside a string passed to `bash -c '...'` or `eval`
+- A command inside a script the agent wrote
+- Arguments that reach `xargs` through standard input, as in `echo . | xargs git add`
+- Operations through a tool the guard does not cover
 
-Only when a person has checked a command and allowed it, run it with `AGENT_GUARD_OK=1`. It stays on the command line, so it is not a silent bypass.
+A command written after `timeout` or `xargs` is judged like the bare command.
 
-## 2. Format, lint and notify automatically
+Claude Code's Read tool cannot read secret files such as `.env` (`.env`, `.envrc` and `.env.local` at the root, and `.env.local` and `.env.*.local` in lower directories). The guard does not do this: `permissions.deny` in Claude Code's settings does. It does not deny `cat .env` through Bash, or a `.env` in a lower directory. Codex has no rule that protects `.env`. Decide where to keep secrets with this in mind.
 
-Hooks that run right after an edit and at the start and end of a session never stop the work. They only format, check and notify.
+When a person has checked an operation and allowed it, run it with `AGENT_GUARD_OK=1` in front of the command. It stays in the command, so you can see later that the permission was used.
 
-- Right after an edit, the file is formatted and its path is recorded in a per-session ledger.
-- At the end of a session, only the files that session edited, as recorded in the ledger, are checked. Other sessions' edits are not pulled in.
-- At the start of a session, you are told how many other sessions are running on the same machine and whether the working tree has uncommitted changes.
-- The linter for shell, Python, YAML, TOML and GitHub workflow files is chosen by extension and run. Missing tools are installed with mise.
+Details: [src/agents_harness/locales/en/docs/hooks.md / The guard stops forms that tend to cause accidents; it is not a boundary](./src/agents_harness/locales/en/docs/hooks.md#the-guard-stops-forms-that-tend-to-cause-accidents-it-is-not-a-boundary).
 
-## 3. Check before commit
+## Format and lint automatically
 
-`harness check` runs the checks you configured before a commit. For a commit that changes only Markdown, it narrows them to the document checks. It records how long each step took, so you can find slow ones later.
+These run by themselves and do not stop the agent's work.
 
-- It measures test coverage and blocks the commit when the share of changed lines that tests ran is below the minimum.
-- It measures code size in Rust and TypeScript (file size, function length, number of arguments) and blocks what is over the limit. Exclusions are written in the configuration with a reason.
-- For Node / TypeScript, the bundled checkers find unused exports, circular imports, mocks that no longer take effect, and undeclared dependencies.
+- A file is formatted right after it is edited.
+- When a session ends, only the files that session edited are checked. Other sessions' edits are left alone.
+- When a session starts, you are told how many other sessions are running on the machine and what is not committed.
+- Shell, Python, YAML, TOML and GitHub workflow files are checked with a linter chosen by the file extension. Missing tools are installed with mise.
 
-## 4. Inspect whether the configuration takes effect
+Details: [src/agents_harness/locales/en/docs/hooks.md / Hooks are divided into the blocking side and the non-blocking side](./src/agents_harness/locales/en/docs/hooks.md#hooks-are-divided-into-the-blocking-side-and-the-non-blocking-side).
 
-`harness doctor` inspects, separately, whether the wiring, settings, hooks and checkers are *in place* and whether they *work*. Each item gets one of these states: implemented, defect (something is wrong), partial (partly implemented), missing (not implemented), disabled (turned off in the configuration) or skipped (not applicable). The exit code is 1 when there is a defect or partial item. Broken wiring does not pass silently. With `--json`, other tools can read the result. With `-v`, it prints the conditions each aspect of an item checks, one per line, with the result of each. What each item does is in [docs/en/doctor.md](./docs/en/doctor.md#doctor-items).
+## Check before each commit
 
-## 5. Keep documents from going stale
+A git pre-commit hook runs `harness check`, and a failure stops the commit.
 
-The document checkers look for links whose target does not exist, headings, gaps in the table of contents, markup, and identifiers that no longer exist. `AGENTS.md`, which agents read, stays a table of contents only, and each entry jumps straight to the section that holds the text. Numbering and listing of decision records (ADRs) are checked too. You can look up past decisions and rules with `harness doc-search <word>`. It returns the sections of tracked documents, in order of how well they match the query, with their location and heading. For Japanese documents you can also choose morphological analysis (Sudachi) in the configuration (→ [docs/en/commands.md / doc-search](./docs/en/commands.md#doc-search)).
+- A line you add that holds a value shaped like an API key or a private key is an error. This is on by default.
+- Tests, linters and other commands run if you list them in `[git.pre_commit] steps` of `.config/agent-harness.toml`. None is listed by default.
+- A commit of only `.md` and `.txt` files runs only the steps marked `docs_only = true`.
+- As steps you can also check test coverage (the share of changed lines that the tests run), code size in Rust and TypeScript, and, for Node / TypeScript, unused exports, circular imports, mocks that no longer take effect and undeclared dependencies.
 
-## 6. Run one repository with several agents
+Details: [docs/en/commands.md / check](./docs/en/commands.md#check).
 
-You keep one agent per clone, split into the Organizer, which creates Issues and reviews Pull Requests, and Workers, which implement them. `harness start` prepares the clones and the tmux layout and starts each agent with its role prompt. After you upgrade the harness or close an Issue, `harness restart` restarts the pane.
+## Inspect whether the configuration works
 
-The Organizer can list, add and remove Worker panes with `list`, `add` and `remove` of `harness workers`, within the minimum and maximum you set (→ [docs/en/commands.md / workers](./docs/en/commands.md#workers)). Untracked configuration files named in `worker_copy_files` of `[launch]` (by default `.env`) are copied from the Organizer's clone to a Worker's clone when the Organizer opens or restarts that Worker's pane. A file is not copied when git does not ignore its destination (→ [src/agents_harness/locales/en/docs/configuration.md / Sessions and the checks before a commit](./src/agents_harness/locales/en/docs/configuration.md#sessions-and-the-checks-before-a-commit)).
+`harness doctor` inspects hooks, settings and checkers item by item. It looks at whether the files are there and also whether they work, and exits with code 1 when something is wrong or incomplete, such as a tool that is not installed.
 
-The GitHub origin holds main, Issues and Pull Requests. On your machine, each agent has its own clone, and no two agents share a working tree. The harness delivers the same guard, hooks, doctor and documents to every clone.
+Details: [docs/en/doctor.md / doctor items](./docs/en/doctor.md#doctor-items).
+
+## Find where documents and code disagree
+
+The document checkers look for links and paths that do not exist, gaps in the table of contents, markup that breaks the rules and identifiers that are not in the code. They also check the numbers and the list of decision records (ADRs). The `AGENTS.md` that `harness init` places holds only a table of contents, so agents read the sections they need. `harness doc-search <word>` searches past decisions and rules.
+
+Details: [docs/en/commands.md / Documents](./docs/en/commands.md#documents).
+
+## Share work among several agents
+
+Each agent gets its own clone, and there are two roles.
+
+- The Organizer creates Issues, assigns them to Workers, and reviews and merges their Pull Requests.
+- A Worker implements the Issue it is assigned.
+
+`harness start` prepares the Workers' clones and starts each agent with the instructions for its role in a tmux session. The Organizer can add and remove Workers with `harness workers`.
+
+The GitHub origin holds main, Issues and Pull Requests. Agents do not share a working tree, and every clone gets the same guard, hooks, doctor and documents.
 
 ```mermaid
 flowchart TB
@@ -68,14 +95,14 @@ flowchart TB
     c2["clone: myrepo2<br/>Worker 2 (claude or codex)"]
     c3["clone: myrepo3<br/>Worker 3 (claude or codex)"]
   end
-  hn["What the harness delivers to each clone<br/>guard, hooks<br/>doctor, documents"]
+  hn["What the harness puts in each clone<br/>guard, hooks<br/>doctor, documents"]
   c1 <-->|"create Issues<br/>review and merge PRs"| origin
   c2 <-->|"push branches<br/>open PRs"| origin
   c3 <-->|"push branches<br/>open PRs"| origin
   hn -.-> machine
 ```
 
-You talk only to the Organizer. The Organizer creates Issues and assigns them to Workers, reviews and merges each Worker's Pull Request, and then reports to you. When a Worker is unsure, its question also goes to the Organizer, who decides whether you need to be asked.
+You talk to the Organizer. A Worker's question also goes to the Organizer, who decides whether you need to be asked.
 
 ```mermaid
 sequenceDiagram
@@ -90,45 +117,26 @@ sequenceDiagram
   W->>O: report completion (or ask when unsure)
   O->>G: review and merge (the Issue closes)
   O->>U: report (and confirm if needed)
-  Note over U,W: you never deal with a Worker directly
+  Note over U,W: you do not deal with Workers directly
 ```
 
-This is the default flow (the Pull Request form). You can also choose a form in which Workers push straight to the default branch (→ [src/agents_harness/locales/en/docs/configuration.md / The flow of the work is chosen in [tasks]](./src/agents_harness/locales/en/docs/configuration.md#the-flow-of-the-work-is-chosen-in-tasks)).
+This is the default, the Pull Request flow. You can also choose to have Workers push to the default branch.
 
-### Operating the tmux session from a browser
+Details: [src/agents_harness/locales/en/docs/multi-agent.md / Organizer and Worker](./src/agents_harness/locales/en/docs/multi-agent.md#organizer-and-worker).
 
-Claude panes can be operated from claude.ai/code or a phone through Remote Control, but Codex panes, the dashboard (the `watch` window) and tmux as a whole can be operated only from a terminal on that machine. `harness start --web` adds to the repository's tmux session a window `web` that runs ttyd (a tool that opens a terminal in a browser). ttyd attaches to the session, so you can operate the whole of tmux from a browser.
+## Operate tmux from a browser
 
-```bash
-harness start --web          # create the session if there is none, add the ttyd window and attach
-harness start --web --check  # only print the window to add, how to get ttyd, the port and the start line
-```
+You can operate Claude panes from claude.ai/code or a phone through Remote Control. With `harness start --web` you can operate the whole tmux session from a browser, Codex panes and the dashboard included.
 
-- If the session already exists, the `web` window is added when it is missing (not when it is there). Closing the window or ending the session ends ttyd.
-- ttyd listens only inside that machine (`127.0.0.1`). The port is `web_port` in `[launch]` of the configuration (7681 by default). If you use `--web` in several repositories, change it for each one. If another process uses the port, the command prints the reason and stops without touching that process.
-- There is no authentication. ttyd listens only inside the machine, but other users of the same machine who open it can also operate every pane of the session. Setting up `tailscale serve` as below gives the same access to the devices in your tailnet.
-- Input from the browser is allowed, and a WebSocket from another origin is refused. A client attached from a browser does not affect the window size, so operating from a phone does not change the display on your PC.
-- If ttyd is not installed, the harness installs the version it has decided on with mise (it does not write a mise configuration file). Without mise, it prints how to install it and stops.
+**There is no authentication.** It listens only inside the machine (`127.0.0.1`), but other users of that machine can operate it. If you publish it with `tailscale serve`, devices in your tailnet can too.
 
-To open it from another device (such as a phone), set up `tailscale serve` once on that machine. The harness does not set it up. Because ttyd listens only on `127.0.0.1`, you publish it to the devices in your tailnet (your Tailscale network) as a TCP forward that terminates TLS.
+Details: [docs/en/dashboard.md / Operating the tmux session from a browser](./docs/en/dashboard.md#operating-the-tmux-session-from-a-browser).
 
-```bash
-sudo tailscale serve --bg --tls-terminated-tcp=8443 tcp://127.0.0.1:7681   # set it up (7681 is the value of web_port)
-tailscale serve status                                                      # show the setting
-tailscale serve reset                                                       # remove all settings
-```
+## See everything on one screen
 
-Setting it up needs root. On a machine with Tailscale 1.104.4, `tailscale serve --bg --https=8443 http://127.0.0.1:7681` run by an ordinary user exited with code 1 and "Access denied: serve config denied", and nothing was set (2026-11-03). The example above is the form run with `sudo`. If you run `sudo tailscale set --operator=$USER` once, you can set it up without `sudo` from then on.
+`harness watch` shows the agent sessions on this machine, usage quotas, CLI versions, service status and ssh-agent on one screen. So you notice before a quota runs out. You can also restart panes and development servers from the screen.
 
-The `--tls-terminated-tcp` form above was measured with Tailscale 1.104.4 (2026-11-03). After setting it up, `https://<tailnet name>:8443/` returned 200, and a WebSocket to ttyd (`/ws`) was accepted with 101 when its Origin was `https://<tailnet name>:8443`. A connection whose Origin had no port, another origin, or no Origin was closed without a response. Whether ttyd's origin check passes with the `--https=8443 http://127.0.0.1:7681` form has not been measured.
-
-After setting it up, open `https://<tailnet name of this machine>:8443/` in a browser on the other device. `tailscale status` shows the tailnet name. Do not use `tailscale funnel`, because it publishes to the internet outside your tailnet.
-
-## 7. See the state on one screen
-
-`harness watch` shows the agent sessions running on this machine, usage quotas, CLI versions, service status and ssh-agent on one screen. You notice before you use up a quota, and you can restart panes and dev servers from the screen.
-
-Below is an example of the `harness watch` screen. The names, plans and values are made up, and part of the event log is omitted. The text is what the English display shows.
+This is an example of the screen. The names, plans and values are made up, and part of the event log is left out. The text is what the English display shows.
 
 ```text
 ╭─ harness watch 2.54.1  10:00:00  up 1m ────────────────────────────────────────────────────────────────────────────╮
@@ -167,15 +175,21 @@ Below is an example of the `harness watch` screen. The names, plans and values a
   ⠋ Tab select · up/down scroll · (h)elp · (q)uit
 ```
 
-The whole display and how to use it are in [docs/en/dashboard.md / dashboard (harness watch)](./docs/en/dashboard.md#dashboard-harness-watch).
+Details: [docs/en/dashboard.md / dashboard (harness watch)](./docs/en/dashboard.md#dashboard-harness-watch).
 
-## 8. Receive new versions
+## Receive new versions
 
-A repository that uses the harness pins its version in one line. When a new Release is out, you are told at the start of a Claude session. With the default Pull Request flow you are only told, and nothing is rewritten. The Organizer (or the owner, in a repository without one) takes it in on a branch and brings it in with a Pull Request. In a repository that uses the push flow, the harness upgrades itself and commits only the files that changed. For seed files, which your repository owns and edits, such as the README, `AGENTS.md` and the configuration template, you can receive the changes of a new version with a three-way merge that keeps your edits. The steps are in [docs/en/upgrade.md / Upgrading](./docs/en/upgrade.md#upgrading).
+A repository that uses the harness pins its version. When a new Release is out, you are told at the start of a Claude session.
 
-## 9. Find what was said in past sessions
+- In the default Pull Request flow, nothing is rewritten at session start. The Organizer (or you, in a repository without one) upgrades on a branch and brings it in with a Pull Request.
+- In the push flow, the harness upgrades by itself and commits only the files that changed.
+- For files your repository edits after they are placed (seeds), such as the README, `AGENTS.md` and the configuration template, you can merge a new version's changes and keep your own.
 
-Hooks keep what was said in agent sessions, and the commands the agents typed, outside the clone. Claude deletes conversation records older than 30 days, but the kept copy stays, so you can later find "what did we say then, and what did we run?" with `harness recall`.
+Details: [docs/en/upgrade.md / Upgrading](./docs/en/upgrade.md#upgrading).
+
+## Search what was said in past sessions
+
+Hooks keep what was said in sessions and the commands that ran. You can search them with `harness recall`, even after Claude has deleted its old conversation records.
 
 ```bash
 harness recall search tmux --role worker --since 2026-11-01   # items that contain all words, newest first
@@ -183,57 +197,60 @@ harness recall show claude-0a1b2c3d                           # one session in t
 harness recall list                                           # the kept sessions and the state of the store
 ```
 
-- **It keeps them by default.** What is kept is the text of what people and agents said, and the commands the agents typed. Tool output and reasoning are not kept. Long text is cut at 4000 bytes. Not only sessions the harness started but also sessions you started by hand, with no role, are included.
-- **The store is outside the clone** (`agents-harness/recall/` under `XDG_STATE_HOME`), and only the owner can read it. Nothing is sent outside.
-- **Items are kept for 365 days** (counted from the last addition). In `[recall]` of `.config/agent-harness.toml`, you can change `keep_days` or turn it off with `enabled = false`.
-- **Secrets you typed or pasted (such as tokens) can end up in it as they are.** They cannot be reliably told apart and removed, so this is not attempted. Turn it off for a repository where you do not want this.
-- **Older conversation records can be imported once, by hand.** `harness recall import --check` only counts the sessions and items that would be imported (it writes nothing), and `harness recall import` imports them. It covers the records of sessions that ran in clones of the repository you run it in, so run it before Claude deletes them. Records older than the retention period are not imported. Running it twice does not add the same item again.
-- Filtering (by period, role, clone, Issue, agent and speaker) and `--all`, which includes other repositories, are in [docs/en/commands.md / recall](./docs/en/commands.md#recall).
+- **It keeps them by default.** This covers sessions you started yourself, not only the ones the harness started.
+- **What is kept** is what you and the agents said, task notifications and messages from other sessions, the commands the agents ran, the paths of files they edited and the messages they sent to other sessions. Tool output and reasoning are not kept.
+- **The store is outside the clone** (`agents-harness/recall/` under `XDG_STATE_HOME`, or `~/.local/state` when it is not set), and only the owner can read it. Nothing is sent out.
+- **A session is kept for 365 days after its last addition.** In `[recall]` of `.config/agent-harness.toml`, change `keep_days`, or turn it off with `enabled = false`.
+- **Secrets you typed or pasted (such as tokens) can be kept as they are**, because they cannot be reliably recognized and removed. Turn it off in a repository where you do not want this.
+- **Conversation records from before the harness can be imported with `harness recall import`.** With `--check` it shows the counts and writes nothing. Run it before Claude deletes the records.
+
+Details: [docs/en/commands.md / recall](./docs/en/commands.md#recall).
 
 # Getting started
 
-The harness is distributed as one executable, `harness`, with the data it delivers bundled in it. It needs no runtime such as Node or Python. It runs on glibc Linux (including WSL2) and on macOS on Apple Silicon. It does not run on Intel Macs or Windows. Some features are not available on macOS.
+It runs on Linux with glibc (WSL2 included) and on macOS on Apple Silicon, not on Intel Macs or Windows. Some features are not available on macOS. No runtime such as Node or Python is needed.
 
-You need the following (details in [docs/en/install.md / Requirements and supported environments](./docs/en/install.md#requirements-and-supported-environments)).
+What you need depends on what you use ([docs/en/install.md / Requirements and supported environments](./docs/en/install.md#requirements-and-supported-environments)).
 
-- Always: [mise](https://mise.jdx.dev/getting-started.html).
-- To start several agents (`harness start`): tmux, tmuxp, and the CLIs you start (Claude Code, Codex).
-- To hand off work with the default Pull Request flow: a GitHub origin and a logged-in `gh`.
+- Always: git and [mise](https://mise.jdx.dev/getting-started.html).
+- To start several agents: tmux, tmuxp and the CLIs you start (Claude Code, Codex).
+- To share work through Pull Requests: a GitHub origin and a logged-in `gh`.
+
+Steps:
 
 1. Install the harness CLI ([docs/en/install.md / Install the harness CLI](./docs/en/install.md#install-the-harness-cli)).
-2. In an empty or existing repository, run `harness init`.
-3. Check with `harness doctor` that the configuration takes effect.
+2. In a Git repository, empty or existing, run `harness init`. Documents and instructions are in English; add `--language ja` for Japanese. Run it with `--dry` first to see the files it will place.
+3. Install the tools the harness uses with `mise install`. In a Rust repository, also run `harness coverage --install` ([docs/en/install.md / Install the tools](./docs/en/install.md#install-the-tools)).
+4. Check with `harness doctor` that the configuration works.
+5. Commit the files that `harness init` staged.
+6. Start your agents. For one agent, start Claude Code in the repository. For several, push the commit and run `harness start`. Read the next section first.
 
-```bash
-harness init
-harness doctor
-```
+Details: [docs/en/install.md / Installing the harness](./docs/en/install.md#installing-the-harness).
 
-The commands and cautions are in [docs/en/install.md / Installing the harness](./docs/en/install.md#installing-the-harness), and the files placed by `harness init` and what they do are in [docs/en/install.md / The files and their roles after init](./docs/en/install.md#the-files-and-their-roles-after-init). The display language can be English or Japanese.
+# What it changes, and what it does by default
 
-# Defaults you should know
-
-- The arguments of the Claude that `harness start` launches set the model, effort and Remote Control (operation from claude.ai). This affects your usage ([How sessions are started](./src/agents_harness/locales/en/docs/multi-agent.md#how-sessions-are-started)).
-- The dashboard that `harness start` opens sends Claude Code's authentication token to `api.anthropic.com` to read your usage. When the dashboard and `harness doctor` ask `api.github.com` for the latest Release, they attach a GitHub token (`GITHUB_TOKEN`, or `gh auth token` when it is not set) ([docs/en/dashboard.md / Outbound traffic](./docs/en/dashboard.md#outbound-traffic)).
-- The dashboard updates an old `claude` or `codex`, and restarts idle sessions of this repository that run an old version ([docs/en/dashboard.md / Keys and operations](./docs/en/dashboard.md#keys-and-operations)).
-- `harness start` creates several Worker clones in sibling directories and copies `.env` to them ([Sessions and the checks before a commit](./src/agents_harness/locales/en/docs/configuration.md#sessions-and-the-checks-before-a-commit)).
-- `harness init` changes Claude Code's settings, and places a `LICENSE` that grants no rights in a repository that has no license ([The files and their roles after init](./docs/en/install.md#the-files-and-their-roles-after-init)).
-- On a machine without mise, the harness entry point downloads and runs mise's official install script ([Requirements and supported environments](./docs/en/install.md#requirements-and-supported-environments)).
-
-# When something goes wrong
-
-Report bugs, make proposals and ask questions in [GitHub Issues](https://github.com/Vaduz/agents-harness/issues), choosing a template. For the time being, Pull Requests from people who are not collaborators are not accepted (→ [CONTRIBUTING.md / Contributing](./CONTRIBUTING.md#contributing)). Do not report a vulnerability in an Issue; report it privately (→ [SECURITY.md / Reporting a vulnerability](./SECURITY.md#reporting-a-vulnerability)).
+- `harness init` adds hooks and permission rules to Claude Code's settings (`.claude/settings.json`) and turns auto memory off. It also changes git's `core.hooksPath`. In a repository without a license, it places a `LICENSE` that grants no rights ([The files and their roles after init](./docs/en/install.md#the-files-and-their-roles-after-init)).
+- `harness start` launches Claude with arguments for the model, the effort and Remote Control (operation from claude.ai). This affects your usage ([How sessions are started](./src/agents_harness/locales/en/docs/multi-agent.md#how-sessions-are-started)).
+- `harness start` makes two Worker clones in sibling directories and copies `.env` to them, when git ignores it ([Sessions and the checks before a commit](./src/agents_harness/locales/en/docs/configuration.md#sessions-and-the-checks-before-a-commit)).
+- The dashboard that `harness start` opens sends Claude Code's authentication token to `api.anthropic.com` to read your usage. When the dashboard and `harness doctor` get the latest Release from `api.github.com`, they attach a GitHub token (`GITHUB_TOKEN`, or `gh auth token`) ([Outbound traffic](./docs/en/dashboard.md#outbound-traffic)).
+- The dashboard updates an old `claude` or `codex`, and restarts sessions of this repository that run an old version and have been idle for 5 minutes ([Automatic restart of sessions that are behind](./docs/en/dashboard.md#automatic-restart-of-sessions-that-are-behind)).
+- What is said in sessions and the commands that run are kept outside the clone ([Search what was said in past sessions](#search-what-was-said-in-past-sessions)).
+- On a machine without mise, the harness's start script downloads and runs mise's official install script ([Requirements and supported environments](./docs/en/install.md#requirements-and-supported-environments)).
 
 # Documents
 
-- [docs/en/install.md / Installing the harness](./docs/en/install.md#installing-the-harness): install the CLI, create a new repository, apply it to an existing one, install the tools, and check the result.
-- [docs/en/upgrade.md / Upgrading](./docs/en/upgrade.md#upgrading): what to read before upgrading, automatic upgrades, upgrading at once, updating seeds, and upgrading the CLI.
-- [docs/en/dashboard.md / dashboard (harness watch)](./docs/en/dashboard.md#dashboard-harness-watch): usage, what you see, keys and operations, groups of clones, and outbound traffic.
-- [docs/en/commands.md / Command reference](./docs/en/commands.md#command-reference): the list of harness subcommands and the `-h` output of each (a generated document).
-- [docs/en/doctor.md / doctor items](./docs/en/doctor.md#doctor-items): what each item run by `harness doctor` does, what its three aspects check and the conditions for each state.
-- [docs/development.md / ハーネスの開発](./docs/development.md#ハーネスの開発) (in Japanese): steps for people who develop the harness itself.
+- [docs/en/install.md / Installing the harness](./docs/en/install.md#installing-the-harness): install the CLI, add the harness to a new or existing repository, and check the result.
+- [docs/en/upgrade.md / Upgrading](./docs/en/upgrade.md#upgrading): automatic and manual upgrades, seed updates, and upgrading the CLI.
+- [docs/en/dashboard.md / dashboard (harness watch)](./docs/en/dashboard.md#dashboard-harness-watch): the screen and its operations, operation from a browser, and outbound traffic.
+- [docs/en/commands.md / Command reference](./docs/en/commands.md#command-reference): the subcommands and the `-h` output of each.
+- [docs/en/doctor.md / doctor items](./docs/en/doctor.md#doctor-items): what `harness doctor` inspects.
+- [docs/development.md / ハーネスの開発](./docs/development.md#ハーネスの開発) (in Japanese): for people who develop the harness.
 
-Apart from the documents listed here and under "When something goes wrong", the documents are written on the assumption that agents read them.
+Apart from the documents listed here and under "When something goes wrong", the documents are mainly for agents to read.
+
+# When something goes wrong
+
+Report bugs, make proposals and ask questions in [GitHub Issues](https://github.com/Vaduz/agents-harness/issues), choosing a template. For now, Pull Requests from people who are not collaborators are not accepted ([CONTRIBUTING.md / Contributing](./CONTRIBUTING.md#contributing)). Do not report a vulnerability in an Issue; report it privately ([SECURITY.md / Reporting a vulnerability](./SECURITY.md#reporting-a-vulnerability)).
 
 # License
 
