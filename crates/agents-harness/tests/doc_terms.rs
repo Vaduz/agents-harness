@@ -287,7 +287,7 @@ fn output_shape() {
     assert_eq!(lines.first().copied(), Some("2 docs, 1 problems"), "{stdout}");
     let second = lines.get(1).copied().unwrap_or("");
     assert!(
-        second.starts_with("  a.md:3  [term] 「起こし直」は使わない。「再起動」を使う: "),
+        second.starts_with("  a.md:3  [term] 「起こし直」ではなく「再起動」を使う: "),
         "{stdout}"
     );
     assert!(second.ends_with("リリースの起こし直しをする。"), "{stdout}");

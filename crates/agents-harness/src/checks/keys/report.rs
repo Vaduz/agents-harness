@@ -45,16 +45,19 @@ pub fn shown(path: &str) -> String {
 
 fn why(fault: Fault) -> String {
     match fault {
-        Fault::Form => msg!("check.keys.fault_form", "path・rule・reason の文字列だけを持つ表でない"),
+        Fault::Form => msg!(
+            "check.keys.fault_form",
+            "path・rule・reason だけを文字列で持つテーブルになっていない"
+        ),
         Fault::UnknownRule => msg!(
             "check.keys.fault_rule",
-            "規則の名前が無いか、知らない名前。規則の名前: {rules}",
+            "ルール名が無いか、存在しないルール名。指定できる名前: {rules}",
             rules = rules::names().join(", ")
         ),
-        Fault::NoReason => msg!("check.keys.fault_reason", "理由が無い"),
+        Fault::NoReason => msg!("check.keys.fault_reason", "reason が無い"),
         Fault::NoFile => msg!(
             "check.keys.fault_file",
-            "path のファイルが commit の中身に無い（ファイルを消したか移したなら、この項目も直す）"
+            "path のファイルが commit の内容に無い。ファイルを削除か移動したなら、この項目も直す"
         ),
     }
 }
@@ -80,7 +83,7 @@ fn place(finding: &Finding) -> String {
     if let Some(fault) = finding.marker {
         text.push_str(&msg!(
             "check.keys.marker_fault",
-            "（この行の例外は効かない: {why}）",
+            "（この行の例外は適用されない: {why}）",
             why = why(fault)
         ));
     }
@@ -93,7 +96,7 @@ pub fn text(findings: &[Finding], entries: &[String]) -> String {
     if !findings.is_empty() {
         lines.push(msg!(
             "check.keys.stopped",
-            "鍵の形をした行を足しているので、commit を停止した（値は出さない）:"
+            "追加した行に API キーや秘密鍵の形をした値があるので、commit を止めた（値は表示しない）:"
         ));
         lines.extend(
             findings
@@ -109,14 +112,14 @@ pub fn text(findings: &[Finding], entries: &[String]) -> String {
         }
         lines.push(msg!(
             "check.keys.how",
-            "鍵なら、その値を消してステージし直す。外へ出た可能性があるなら、鍵を作り直す。\n鍵でないなら、その行に `{marker} <規則>: <理由>` を書く。注釈を書けないファイルは、設定ファイルの [git.pre_commit] key_check_allow に {{ path, rule, reason }} を足し、設定ファイルも同じ commit に入れる。\nこの検査を使わないなら [git.pre_commit] key_check = false。",
+            "実際のキーなら、値を削除してからステージし直す。外部に漏れた可能性があるなら、キーを再発行する。\nキーでないなら、その行に `{marker} <ルール名>: <理由>` を書く。コメントを書けないファイルは、設定ファイルの [git.pre_commit] key_check_allow に {{ path, rule, reason }} を追加し、設定ファイルも同じ commit に入れる。\nこのチェックを使わないなら、[git.pre_commit] key_check = false にする。",
             marker = MARKER
         ));
     }
     if !entries.is_empty() {
         lines.push(msg!(
             "check.keys.entries",
-            "使えない例外の項目があるので、commit を停止した:"
+            "key_check_allow に使えない項目があるので、commit を止めた:"
         ));
         lines.extend(entries.iter().map(|entry| format!("  {entry}")));
     }

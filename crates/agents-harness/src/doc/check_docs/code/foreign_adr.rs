@@ -68,8 +68,7 @@ pub(super) fn check_adr_mentions(
                 "foreign-adr",
                 &msg!(
                     "docs.foreign_adr",
-                    "ADR {number} はこのリポジトリに無い。外部の ADR は `<リポジトリ名> の ADR {number}`（英語では \
-`<リポジトリ名>'s ADR {number}`）と書く",
+                    "ADR {number} はこのリポジトリに無い。別のリポジトリの ADR は `<リポジトリ名> の ADR {number}`（英語では `<リポジトリ名>'s ADR {number}`）と書く",
                     number = number
                 ),
             ));

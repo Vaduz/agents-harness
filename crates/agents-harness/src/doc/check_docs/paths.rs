@@ -158,7 +158,7 @@ pub fn judge_paths(
             skipped += 1;
             continue;
         }
-        let mut detail = msg!("docs.missing_path", "{token} が実在しない", token = token);
+        let mut detail = msg!("docs.missing_path", "{token} が存在しない", token = token);
         if !allow_suffix && suffixed(key) {
             let matches: Vec<&str> = tracked
                 .iter()
@@ -168,7 +168,7 @@ pub fn judge_paths(
                 .collect();
             detail = msg!(
                 "docs.relative_path",
-                "{token} はリポジトリルート相対で書く: {matches}",
+                "{token} はリポジトリのルートからのパスで書く: {matches}",
                 token = token,
                 matches = matches.join(" / ")
             );

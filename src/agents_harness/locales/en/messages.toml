@@ -1058,8 +1058,8 @@ source = "bd5a8814a363"
 text = "unknown"
 
 [cli.command.check]
-source = "a246b7dc5b0a"
-text = "checks before commit (--harness for the checks of the harness itself, --plan for the plan only)"
+source = "f650a225a689"
+text = "run the checks before a commit (--harness for the checks of the harness itself, --plan for the plan only)"
 
 [cli.command.doctor]
 source = "f4121b043eef"
@@ -1102,16 +1102,16 @@ source = "9d44fc09de85"
 text = "whether the bundled TypeScript parses"
 
 [cli.command.docs]
-source = "0fb27e26d60a"
-text = "existence of the paths, links, and headings in the documents"
+source = "eb60de98e650"
+text = "check that the paths, links and headings in the documents exist"
 
 [cli.command.markup]
-source = "94b42f6bd569"
-text = "notation of the documents"
+source = "0119bf974674"
+text = "check the Markdown notation of the documents"
 
 [cli.command.terms]
-source = "451a07ec5b79"
-text = "old terms in the documents (--staged checks only the .md files going into the commit)"
+source = "a8bf7b5b58c3"
+text = "check the documents for old terms (--staged for only the .md files being committed)"
 
 [cli.command.claims]
 source = "46fcdae2ce51"
@@ -3193,109 +3193,109 @@ source = "f2ea362fbdd0"
 text = "(reserved: {path}. If unused, release it with --release {number})"
 
 [docs.adr_no_status]
-source = "a52d54776fc2"
-text = "there is no status field (Status, ステータス, or 状態)"
+source = "a4cb9b648f8f"
+text = "there is no status line (Status, ステータス or 状態)"
 
 [docs.adr_no_index]
-source = "2f7ead3c3f16"
-one = "there is {count} ADR, but this list cannot be read"
-other = "there are {count} ADRs, but this list cannot be read"
+source = "971068b44869"
+one = "there is {count} ADR, but this list file cannot be read"
+other = "there are {count} ADRs, but this list file cannot be read"
 
 [docs.adr_duplicate_number]
-source = "d33252137697"
-text = "{count} ADRs carry the number {number}: {paths}. Renumber the one that came in later with a number taken again by `harness adr-next <slug>` (fix the file name, the heading, the back links, and the list too)"
+source = "dd457454f7ea"
+text = "{count} ADRs have the number {number}: {paths}. Take a new number with `harness adr-next <slug>` for the one added later (update its file name, heading, back links and the list too)"
 
 [docs.adr_unlisted]
 source = "620e55bbe91e"
 text = "{number} ({path}) is not in the list"
 
 [docs.adr_unmarked]
-source = "48911fc00af0"
-text = "the body of {number} is withdrawn, but its line in the list has no mark"
+source = "7249645918bc"
+text = "the status of {number} says it is withdrawn, but its line in the list does not"
 
 [docs.adr_wrongly_marked]
-source = "53b52aca6f0c"
-text = "the body of {number} is current, but its line in the list has a withdrawal mark"
+source = "01095aa8e57d"
+text = "the status of {number} says it is current, but its line in the list says it is withdrawn"
 
 [docs.adr_dead_pointer]
-source = "36fcb40beaf5"
-text = "the status points to the withdrawn {number} as \"the current answer\""
+source = "21f50723f710"
+text = "the status refers to {number} as the current decision, but {number} is withdrawn"
 
 [docs.adr_no_backlink]
-source = "de8c528267b6"
-text = "the referrer {referrer} listed here does not refer to this ADR"
+source = "cf8316699991"
+text = "{referrer}, listed as a referrer, has no reference to this ADR"
 
 [docs.missing_script]
-source = "f763e8b3e2a3"
-text = "`{name}` is not in the scripts of package.json"
+source = "c442ab883d2d"
+text = "package.json has no script `{name}`"
 
 [docs.unknown_doc]
-source = "9226df37e44e"
-text = "{token} does not exist. To cite an external document as a source, add it to [docs.path_placeholders] with a reason"
+source = "084231d03cdc"
+text = "{token} does not exist. If it is the name of an external document, add it to [docs.path_placeholders] with a reason"
 
 [docs.foreign_adr]
-source = "d8d7a71b3bf8"
-text = "ADR {number} is not in this repository. Write an external ADR as `<repository name>'s ADR {number}` (in Japanese, `<リポジトリ名> の ADR {number}`)"
+source = "6c8e918120b3"
+text = "ADR {number} is not in this repository. Write an ADR of another repository as `<repository name>'s ADR {number}` (in Japanese, `<リポジトリ名> の ADR {number}`)"
 
 [docs.missing_anchor]
-source = "190cf6503cd3"
-text = "{doc} has no `#{anchor}`"
+source = "e08f2e5a7ddc"
+text = "{doc} has no heading `#{anchor}`"
 
 [docs.missing_file]
-source = "8aa2c89c1af3"
+source = "589890f753c2"
 text = "{doc} does not exist"
 
 [docs.no_anchor]
-source = "182e0b469c44"
-text = "write which heading of {doc} with `#`"
+source = "8d028bb55578"
+text = "the link to {doc} names no heading. Add the heading after `#`"
 
 [docs.unreadable]
-source = "c61fd52dc357"
-text = "cannot read"
+source = "d1f0661fe1b5"
+text = "cannot read the file"
 
 [docs.anchor_on_non_markdown]
-source = "3e495c1bf241"
-text = "{doc} has no headings"
+source = "0f75cb549c7e"
+text = "{doc} has no headings, so do not add `#`"
 
 [docs.label_heading]
-source = "ae93ab0b41b8"
-text = "the heading part of the label does not match `#{anchor}` (the heading is {title})"
+source = "71d4e5ace438"
+text = "the heading in the link text does not match `#{anchor}` (the heading is {title})"
 
 [docs.label_file]
-source = "0c152d2d8a85"
-text = "the label does not name {doc} (it can name {names})"
+source = "474bc4a7625f"
+text = "the link text does not name the target {doc} (names you can use: {names})"
 
 [docs.list_separator]
 source = "2a21905f43e5"
 text = ", "
 
 [docs.missing_index]
-source = "d3dcf4990f6d"
-text = "cannot read the index"
+source = "ff02e2b3d2b6"
+text = "cannot read the table of contents file"
 
 [docs.not_in_index]
-source = "5e9d582a24aa"
-text = "the heading \"{title}\" of {rel} is not pointed to from the index"
+source = "77d7976865ce"
+text = "the table of contents has no link to the heading \"{title}\" of {rel}"
 
 [docs.disabled]
-source = "b64508edce8c"
-text = "[docs] enabled = false, so the document checks are not run"
+source = "43f78967b685"
+text = "[docs] enabled = false, so the documents are not checked"
 
 [docs.gone_summary]
-source = "e5060bcee6f7"
-text = "removed locations {places}, removed seed {seed}, locations of the previous form {retired}, references excluded {skipped}"
+source = "3bde0f65ce9c"
+text = "removed directories {places}, removed seeds {seed}, directories of the old layout {retired}, references not checked {skipped}"
 
 [docs.excluded]
 source = "dc0e6ddef985"
 text = ", excluded {count}"
 
 [docs.retired_places]
-source = "1fef70f926e4"
-text = " / locations of the previous form {count}"
+source = "57cc7ac596ce"
+text = " / directories of the old layout {count}"
 
 [docs.skipped]
-source = "1cb3eb39bdff"
-text = ", out of scope {skipped} (removed locations {places} / removed seed {seed}{retired})"
+source = "b91ec824e6a7"
+text = ", references not checked {skipped} (removed directories {places} / removed seeds {seed}{retired})"
 
 [docs.code_breakdown]
 source = "6fe205b7a397"
@@ -3310,68 +3310,68 @@ source = "3c84130572f3"
 text = "candidates: {anchors}"
 
 [docs.missing_path]
-source = "5f21fa08d2b2"
+source = "222cf7e87a22"
 text = "{token} does not exist"
 
 [docs.relative_path]
-source = "9b987862de82"
-text = "write {token} relative to the repository root: {matches}"
+source = "d39cc1c267a3"
+text = "write {token} as a path from the repository root: {matches}"
 
 [docs.names]
-source = "1db1bd1846a1"
-text = "{looked} names (out of scope {skipped})"
+source = "aaa3821765d2"
+text = "{looked} names (not checked {skipped})"
 
 [docs.name_gone]
-source = "2bfd2896ff6f"
-text = "{path} does not define {name}, and no other tracked file does either. The name was renamed or removed, so fix the naming to the current name"
+source = "6b9c14fe93cf"
+text = "{path} does not define {name}, and no other tracked file does. It was renamed or removed: update this mention"
 
 [docs.name_moved]
-source = "ff6772ff1921"
-text = "{path} does not define {name}. It is defined now in: {places}. Fix the file that is named to that one"
+source = "8a0345499515"
+text = "{path} does not define {name}. It is defined in {places}: correct the file name in this mention"
 
 [markup.allowed]
-source = "27e556ffadb5"
-text = "headings (#/##/###) / list / numbered list / inline code / code blocks / links"
+source = "466c4eb3f10e"
+text = "headings (# / ## / ###), lists, numbered lists, inline code, code blocks and links"
 
 [markup.heading_top_level]
-source = "0e800b93ce9b"
-text = "make every section a top-level heading (#) (only the first is # and the rest are ##)"
+source = "7a11a7e45ecb"
+text = "only the first heading is # and the rest are ##. Use # for every section heading"
 
 [markup.heading_start]
-source = "0c97d1f00278"
-text = "start the document with a top-level heading (#)"
+source = "77aeea069a54"
+text = "start the document with a # heading"
 
 [markup.heading_depth]
 source = "6c9348145a18"
 text = "use headings only down to ### (do not use {marks})"
 
 [markup.heading_skip]
-source = "899de5a523c7"
-text = "do not skip heading levels ({marks} after {previous})"
+source = "dc5ba9d9dbf3"
+text = "do not skip heading levels ({marks} comes after {previous})"
 
 [markup.blockquote]
-source = "0850ed8db928"
+source = "f274e05f06f5"
 text = "do not use block quotes (>)"
 
 [markup.list_marker]
-source = "efcf5af9a6f4"
+source = "eb26865616b0"
 text = "start list lines with -"
 
 [markup.thematic_break]
-source = "259cdb9ec784"
-text = "do not use horizontal rules (separate with headings)"
+source = "49d04d18fea3"
+text = "do not use horizontal rules; separate with headings"
 
 [markup.table]
-source = "2891738ba925"
-text = "do not use tables (write lists)"
+source = "3d4c84c8694b"
+text = "do not use tables; write lists"
 
 [markup.bold]
-source = "acf5f5e9622d"
-text = "do not use bold (express emphasis with headings, lists, and code): {found}"
+source = "c8e4b8276da5"
+text = "do not use bold. Show what matters with headings, lists or code: {found}"
 
 [markup.loose_bold]
-source = "6c5c428d2547"
-text = "there are unpaired emphasis marks (do not use bold that spans lines either)"
+source = "41a9a930dd9d"
+text = "there is an unpaired emphasis mark (bold across lines is not allowed either)"
 
 [markup.italic]
 source = "735bee3a59b1"
@@ -3382,88 +3382,98 @@ source = "9304609b867b"
 text = "do not use strikethrough"
 
 [markup.image]
-source = "f97338024d1b"
-text = "do not embed images (write links)"
+source = "cb3aa2acaea0"
+text = "do not embed images; write links"
 
 [markup.html]
 source = "308e3874a020"
 text = "do not use HTML: {found}"
 
 [markup.symbol]
-source = "4497ceb3570f"
+source = "9efe2b5d9d80"
 text = "do not use symbols, icons, or ASCII art: {ch}"
 
 [markup.disabled]
-source = "c853dc22db92"
-text = "[docs] enabled = false, so the notation check is not run"
+source = "d01ed63346b7"
+text = "[docs] enabled = false, so the notation is not checked"
 
 [markup.guide]
-source = "784854dd1a26"
-text = "Only {allowed} are allowed.\n  - turn tables and directory trees into lists (express the hierarchy by nesting)\n  - express emphasis with headings, lists, and inline code\n  - to exclude a file, add it to [docs.markup_exempt] with a reason\n  - add symbols that are content, such as units, to markup_allow_symbols in [docs]\n    (only the symbol rule is lifted; the other rules for that file remain)"
+source = "d8af83c817a2"
+text = '''
+Only these can be used: {allowed}
+  - write tables and directory trees as nested lists
+  - show what matters with headings, lists or inline code
+  - to skip a file, add it to [docs.markup_exempt] with a reason
+  - add symbols that are part of the content, such as units, to markup_allow_symbols in [docs]
+    (only those symbols are allowed; the other rules still apply)'''
 
 [terms.disabled]
-source = "24bb5b4904e1"
-text = "[docs] enabled = false, so the terms check is not run"
+source = "79dc641571fe"
+text = "[docs] enabled = false, so the terms are not checked"
 
 [terms.found]
-source = "7460fdcfecc0"
-text = "do not use \"{banned}\"; use \"{used}\": {text}"
+source = "940f3beebf3c"
+text = "use \"{used}\" instead of \"{banned}\": {text}"
 
 [terms.empty_reason]
-source = "db0c17b070a5"
-text = "\"{word}\" in [docs.terms_exempt] has an empty reason, so it is not regarded as a declaration (the word is checked)"
+source = "8c6e42e6c8f1"
+text = "\"{word}\" in [docs.terms_exempt] has no reason, so the entry is ignored and the word is checked"
 
 [terms.no_index]
-source = "81699c5c6db0"
-text = "git cannot read the index, so the .md files going into the commit were not checked"
+source = "dd382f8a7876"
+text = "the git index cannot be read, so the .md files being committed were not checked"
 
 [terms.nothing_staged]
-source = "a12fa8b69ca5"
-text = "no .md file that is a target is going into the commit, so nothing is checked"
+source = "15af7bf699b2"
+text = "no .md file being committed is subject to this check, so nothing is checked"
 
 [terms.staged_and_named]
-source = "b97202694ada"
-text = "--staged and naming files cannot be used together (--staged looks at the .md files going into the commit, and naming looks at the given .md files)"
+source = "917c0a1a0e15"
+text = "--staged cannot be used with file names (--staged checks the .md files being committed; file names check those files)"
 
 [terms.guide]
-source = "6dd7107adc66"
-text = "The list of words to use is {ref:src/agents_harness/docs/terms.md#用語}.\n  - rewrite the old term into the word to use (put a word you keep as a quotation or as history inside inline code)\n  - to exclude the word itself, add it to [docs.terms_exempt] with a reason\n  - to exclude a document that keeps old terms as history, add it to [docs.terms_exempt_dirs] with a reason"
+source = "7fabda57e46e"
+text = '''
+The words to use are listed in {ref:src/agents_harness/docs/terms.md#用語}.
+  - replace an old word with the word to use; put a word you keep as a quotation or as history in inline code
+  - to stop checking a word, add it to [docs.terms_exempt] with a reason
+  - to skip documents that keep old words as history, add them to [docs.terms_exempt_dirs] with a reason'''
 
 [terms.list.no_used]
-source = "2aac6fe5c105"
-text = "the item has no word to use in inline code at the start of the line"
+source = "5c1c9b48352f"
+text = "the item does not start with the word to use in inline code"
 
 [terms.list.no_banned]
-source = "5df07c9f5b28"
-text = "the item \"{used}\" has no line of `- 使わない: ` (write the words in inline code)"
+source = "47f30730d4a1"
+text = "the item \"{used}\" has no `- 使わない: ` line. Write the words in inline code"
 
 [terms.list.no_derived]
-source = "6c8248eccf36"
-text = "the item \"{used}\" has no line of `- 派生でも検査: ` (write the words in inline code; `無し` if there is none)"
+source = "68c72a003d03"
+text = "the item \"{used}\" has no `- 派生でも検査: ` line. Write the words in inline code, or `無し` if there is none"
 
 [terms.list.derived_outside]
-source = "cea5b0b5549f"
+source = "7e85d28ff6e3"
 text = "the word \"{word}\" of `派生でも検査` in the item \"{used}\" is not in `使わない`"
 
 [terms.list.no_section]
-source = "f10e9bc8ab24"
-text = "there is no section \"{section}\""
+source = "87a253f57892"
+text = "there is no \"{section}\" heading"
 
 [terms.list.no_item]
-source = "c638f539a047"
-text = "the section \"{section}\" has no item"
+source = "7db62ff15710"
+text = "there is no item under \"{section}\""
 
 [terms.list.missing]
-source = "8053eedae471"
-text = "the list of the terms is not bundled. This executable cannot look for any word"
+source = "c31cdbcafcfe"
+text = "the list of terms is not in this executable, so no word can be checked"
 
 [docs.delivered_note]
-source = "ae859dfa51b8"
-one = ", {count} delivered file not checked"
-other = ", {count} delivered files not checked"
+source = "13fe90d5e607"
+one = ", {count} file delivered by the harness not checked"
+other = ", {count} files delivered by the harness not checked"
 
 [docs.unreadable_note]
-source = "72ac74a33349"
+source = "176480465823"
 one = ", {count} file with a non-UTF-8 name not checked"
 other = ", {count} files with non-UTF-8 names not checked"
 
@@ -3669,11 +3679,11 @@ one = "{count} ledger entry. This is as far as a machine can judge."
 other = "{count} ledger entries. This is as far as a machine can judge."
 
 [check.bad_step]
-source = "63022730f753"
-text = "the step has the wrong form (it needs id and cmd): {step}"
+source = "1159fba645fe"
+text = "skipping a step that lacks id or cmd: {step}"
 
 [check.plan.head]
-source = "adddc83b6697"
+source = "e2b67e47a0e0"
 one = "plan: {mode} ({count} lane, up to {parallel} at a time)"
 other = "plan: {mode} ({count} lanes, up to {parallel} at a time)"
 
@@ -3687,14 +3697,14 @@ text = " (cut inside a line)"
 
 [check.excerpt_kept]
 source = "2924597cd30b"
-text = "The whole output: {path}"
+text = "Full output: {path}"
 
 [check.excerpt_not_kept]
-source = "faf033aab41c"
-text = "The whole output of a stage that passed is not kept"
+source = "3a51133a154e"
+text = "The full output of a step that passed is not saved"
 
 [check.excerpt_left_out]
-source = "770d7141b3b6"
+source = "d7844ec046aa"
 text = "…… Left out {lines} lines ({chars} characters) of {stream}{within}. {whole_at} ……"
 
 [check.excerpt_stdout]
@@ -3706,88 +3716,88 @@ source = "cd3eb5c892c1"
 text = "standard error"
 
 [check.no_steps]
-source = "6ec67be3cf14"
-text = "[git.pre_commit] steps is empty, so there is no check to run"
+source = "0d877b02d619"
+text = "[git.pre_commit] steps is empty, so there is no step other than the fixed ones"
 
 [check.no_steps_docs_only]
-source = "9643f1aad655"
-text = "This is a change to documents alone, and narrowing the steps to those with docs_only = true left no check to run"
+source = "4a2b9a28cce2"
+text = "Only documents are being committed and no step has docs_only = true, so there is no step other than the fixed ones"
 
 [check.harness_only]
-source = "e0e110cd4e72"
-text = "check --harness runs only in the harness repository ({name}). Run the checks of this clone with harness check ([git.pre_commit] steps)"
+source = "ec1021cfd866"
+text = "check --harness runs only in the harness repository ({name}). Run the checks of this repository with harness check; write the commands to run in [git.pre_commit] steps"
 
 [check.disabled]
-source = "5abfb9c7c210"
-text = "[git.pre_commit] enabled = false, so the checks are not run"
+source = "3aaa4c813749"
+text = "[git.pre_commit] enabled = false, so no check is run"
 
 [check.wiring.effect_settings]
-source = "2fa36a12c98f"
-text = "while it cannot be read, Claude Code does not read this file, and the guard hook wiring, permissions (allow / deny), and autoMemoryEnabled do not take effect"
+source = "de5498b0b554"
+text = "While this file cannot be read, Claude Code ignores it, so the guard hooks, permissions (allow / deny) and autoMemoryEnabled are not applied"
 
 [check.wiring.effect_codex]
-source = "c268b6d17e03"
-text = "while it cannot be read, Codex starts none of the hooks in this file (read through .codex/hooks.json), and the guard does not take effect"
+source = "3eb83c88c1ad"
+text = "While this file cannot be read, Codex runs none of its hooks, so the guard does not work (Codex reads it through .codex/hooks.json)"
 
 [check.wiring.effect_other]
-source = "8f32bc536d41"
-text = "while it cannot be read, the host does not read the wiring in this file, and the guard does not take effect"
+source = "2d0767fce579"
+text = "While this file cannot be read, the agent gets none of its settings, so the guard does not work"
 
 [check.wiring.effect_source]
-source = "1f35b45767e6"
-text = "sync cannot read this file and stops, so the wiring cannot be delivered to derived repositories"
+source = "f33331759083"
+text = "While this file cannot be read, sync fails, so the settings cannot be delivered to derived repositories"
 
 [check.wiring.index_unreadable]
-source = "a9f4eeb7ff46"
-text = "cannot read {rel} from the index: {why}"
+source = "dc40aa0147ee"
+text = "cannot read {rel} from the git index: {why}"
 
 [check.wiring.not_utf8]
-source = "e8ddfc086b28"
-text = "cannot read {rel} as UTF-8: {reason}"
+source = "249192b0f5a7"
+text = "{rel} is not UTF-8: {reason}"
 
 [check.wiring.not_json]
-source = "037b6a250d43"
-text = "cannot read {rel} as JSON (line {line}, column {column}: {why})"
+source = "cabdee5a346e"
+text = "{rel} is not valid JSON (line {line}, column {column}: {why})"
 
 [check.wiring.not_object]
 source = "2ad2b295fc6e"
 text = "the top level of {rel} is not a JSON object"
 
 [check.wiring.no_index]
-source = "2c40e722fc67"
-text = "cannot read the git index, so the wiring JSON was not read"
+source = "8557e66f4602"
+text = "the git index cannot be read, so the settings JSON was not checked"
 
 [check.wiring.problem]
 source = "abca094e46c4"
 text = "{problem}.\n  {effect}."
 
 [check.wiring.nothing_staged]
-source = "0a584457cafd"
-text = "no wiring file goes into the commit"
+source = "193db5aa3df5"
+text = "no settings JSON is being committed"
 
 [check.wiring.read]
-source = "169d8dd62b1f"
-text = "read: {paths}"
+source = "38825b8f1934"
+text = "checked: {paths}"
 
 [check.keys.git_failed]
-source = "45ea69bd6ca4"
-text = "`git {verb}` failed, so the added lines could not be checked for the shape of a key. The commit is stopped"
+source = "7b4c50bb97a1"
+text = "`git {verb}` failed, so the added lines could not be checked for keys. The commit was stopped"
 
 [check.keys.fault_form]
-source = "a0c8294eab65"
-text = "not a table that holds only the strings path, rule and reason"
+source = "4120ae651553"
+text = "it is not a table with only the strings path, rule and reason"
 
 [check.keys.fault_rule]
-source = "96ac685cca91"
-text = "no rule name, or an unknown one. Rule names: {rules}"
+source = "788fa77aa90e"
+text = "the rule name is missing or unknown. Valid names: {rules}"
 
 [check.keys.fault_reason]
-source = "c5ba48f53336"
-text = "no reason"
+source = "ad1d9a8bf20b"
+text = "it has no reason"
 
 [check.keys.fault_file]
-source = "5d208a49ed1c"
-text = "the commit has no file at path (if the file was removed or moved, correct this entry too)"
+source = "8e3bb71bbae0"
+text = "the commit has no file at path. If you removed or moved the file, update this entry too"
 
 [check.keys.entry]
 source = "70efeb92b326"
@@ -3798,47 +3808,47 @@ source = "db57df8225bf"
 text = "{path} line {line}: {rule}"
 
 [check.keys.marker_fault]
-source = "91078c0e5901"
-text = " (the exception on this line has no effect: {why})"
+source = "316283e9a682"
+text = " (the exception on this line is not applied: {why})"
 
 [check.keys.stopped]
-source = "35e1ef3a6c00"
-text = "The commit adds a line that looks like it holds a key, so it is stopped (the value is not shown):"
+source = "3c384cdaf9cb"
+text = "Added lines hold values that look like API keys or private keys, so the commit was stopped (the values are not shown):"
 
 [check.keys.more]
 source = "97436d49be07"
 text = "{count} more"
 
 [check.keys.how]
-source = "20d8910f9ecc"
+source = "da8cf660e29c"
 text = '''
-If it is a key, remove the value and stage again. If it may have left this machine, replace the key.
-If it is not a key, write `{marker} <rule>: <reason>` on that line. For a file that cannot hold a comment, add {{ path, rule, reason }} to [git.pre_commit] key_check_allow in the settings file, and put the settings file in the same commit.
-To stop using this check, set [git.pre_commit] key_check = false.'''
+If it is a real key, remove the value and stage the file again. If the key may have leaked, issue a new one.
+If it is not a key, write `{marker} <rule>: <reason>` on that line. For a file that cannot have comments, add {{ path, rule, reason }} to [git.pre_commit] key_check_allow in the settings file, and include the settings file in the same commit.
+To turn this check off, set [git.pre_commit] key_check = false.'''
 
 [check.keys.entries]
-source = "c5262957230d"
-text = "An exception entry cannot be used, so the commit is stopped:"
+source = "eb130afd2495"
+text = "key_check_allow has entries that cannot be used, so the commit was stopped:"
 
 [check.keys.settings_unreadable]
-source = "5374e984f37c"
-text = "[git.pre_commit] key_check_allow of the {path} that goes into the commit cannot be read (not TOML, or not an array). The commit is stopped"
+source = "bf31939d730c"
+text = "[git.pre_commit] key_check_allow in the {path} being committed cannot be read, so the commit was stopped. Write an array, in valid TOML"
 
 [check.keys.cmd]
-source = "1b951ba44e4a"
-text = "a fixed stage of the runner (the shape of a key in added lines)"
+source = "4022f0b0cefb"
+text = "fixed step (keys in added lines)"
 
 [check.list_separator]
 source = "2a21905f43e5"
 text = ", "
 
 [check.wiring.fix]
-source = "f2b0cdc46293"
-text = "fix it and commit again. If you ran git add before, stage it again after fixing (this stage reads the content that goes into the commit)."
+source = "365c32afac07"
+text = "Fix the file, stage it again and commit again (this step reads the content being committed)."
 
 [check.wiring.cmd]
-source = "de59cb1940c5"
-text = "fixed stage of the runner (wiring JSON)"
+source = "9cd4adb0b815"
+text = "fixed step (settings JSON)"
 
 [config.unreadable]
 source = "ea99e61b2c4c"

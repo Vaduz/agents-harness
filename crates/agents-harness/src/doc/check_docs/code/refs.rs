@@ -123,7 +123,7 @@ pub(super) fn check_doc_ref(
             *line,
             doc,
             "missing-file",
-            &msg!("docs.missing_file", "{doc} が実在しない", doc = doc),
+            &msg!("docs.missing_file", "{doc} が存在しない", doc = doc),
         ));
     }
     match anchor.as_deref() {

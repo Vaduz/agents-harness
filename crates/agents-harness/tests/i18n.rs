@@ -322,7 +322,7 @@ fn representative_help_follows_the_language() {
     );
     let check = help_body(&root, "check", &en);
     assert!(
-        check.contains("(→ .agents/harness/docs/checks.md#commit-前の検査は言語を知らない)"),
+        check.contains("For details, see .agents/harness/docs/checks.md#commit-前の検査は言語を知らない."),
         "{check}"
     );
     let sync = help_body(&root, "sync", &en);
@@ -357,22 +357,22 @@ fn doc_checks_follow_the_language() {
     let [en, ja] = both(&root, &["markup"]);
     assert_eq!((en.0, ja.0), (Some(1), Some(1)));
     assert!(
-        en.1.contains("README.md:3  [table] do not use tables (write lists)"),
+        en.1.contains("README.md:3  [table] do not use tables; write lists"),
         "{}",
         en.1
     );
     assert!(
-        en.1.contains("\n  - turn tables and directory trees into lists"),
+        en.1.contains("\n  - write tables and directory trees as nested lists"),
         "{}",
         en.1
     );
     assert!(
-        ja.1.contains("README.md:3  [table] 表は使わない（list で書く）"),
+        ja.1.contains("README.md:3  [table] 表は使わず、リストで書く"),
         "{}",
         ja.1
     );
     assert!(
-        ja.1.contains("\n  ・表とディレクトリツリーは list に落とす（ネストで階層を表す）"),
+        ja.1.contains("\n  ・表とディレクトリツリーは、入れ子のリストで書く"),
         "{}",
         ja.1
     );
@@ -381,8 +381,16 @@ fn doc_checks_follow_the_language() {
     for out in [&en.1, &ja.1] {
         assert!(out.contains("README.md:5  [missing-file] missing.md"), "{out}");
     }
-    assert!(en.1.contains("[missing-index] cannot read the index"), "{}", en.1);
-    assert!(ja.1.contains("[missing-index] 目次が読めない"), "{}", ja.1);
+    assert!(
+        en.1.contains("[missing-index] cannot read the table of contents file"),
+        "{}",
+        en.1
+    );
+    assert!(
+        ja.1.contains("[missing-index] 目次のファイルを読み取れない"),
+        "{}",
+        ja.1
+    );
 }
 
 // A settings warning is built after the display language is decided (commit 580e8a8). On a clone with no
@@ -455,8 +463,8 @@ fn tool_messages_follow_the_language() {
     assert_eq!(
         (en.1.as_str(), ja.1.as_str()),
         (
-            "[git.pre_commit] steps is empty, so there is no check to run\n",
-            "[git.pre_commit] steps が空なので回す検査が無い\n"
+            "[git.pre_commit] steps is empty, so there is no step other than the fixed ones\n",
+            "[git.pre_commit] steps が空なので、固定のステップ以外に実行するステップは無い\n"
         )
     );
     let [en, ja] = both(&root, &["lint"]);

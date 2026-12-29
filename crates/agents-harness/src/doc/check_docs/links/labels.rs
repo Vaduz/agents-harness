@@ -192,14 +192,14 @@ fn label_detail(wrong: &str, shown: &str, names: &BTreeSet<String>, anchor: &str
     if wrong == "label-heading" {
         msg!(
             "docs.label_heading",
-            "ラベルの見出し側が `#{anchor}` と合わない（見出しは {title}）",
+            "リンクの文字列の見出し名が `#{anchor}` と一致しない（見出しは {title}）",
             anchor = anchor,
             title = crate::pytext::py_repr_str(title)
         )
     } else {
         msg!(
             "docs.label_file",
-            "ラベルが {doc} を名指していない（名乗れるのは {names}）",
+            "リンクの文字列がリンク先の {doc} を示していない（使える名前: {names}）",
             doc = shown,
             names = names
                 .iter()

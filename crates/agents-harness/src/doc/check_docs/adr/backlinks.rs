@@ -58,7 +58,7 @@ pub fn check_adr_backlinks(values: &[(String, Value)]) -> Vec<Problem> {
                 "adr-no-backlink",
                 &msg!(
                     "docs.adr_no_backlink",
-                    "参照元に挙げた {referrer} が、この ADR を参照していない",
+                    "参照元に挙げた {referrer} に、この ADR への参照が無い",
                     referrer = resolved
                 ),
             ));

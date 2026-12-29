@@ -82,9 +82,12 @@ pub(super) fn no_steps(why: Idle) -> String {
     match why {
         Idle::NarrowedAway => msg!(
             "check.no_steps_docs_only",
-            "文書だけの変更なので、回す step を docs_only = true のものに絞ったところ、回す検査が無い"
+            "commit するのが文書だけで、docs_only = true のステップが無いので、固定のステップ以外に実行するステップは無い"
         ),
-        Idle::NoSteps => msg!("check.no_steps", "[git.pre_commit] steps が空なので回す検査が無い"),
+        Idle::NoSteps => msg!(
+            "check.no_steps",
+            "[git.pre_commit] steps が空なので、固定のステップ以外に実行するステップは無い"
+        ),
     }
 }
 

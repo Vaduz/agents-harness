@@ -134,7 +134,7 @@ fn lanes_fail_fast_and_settings() {
         (done.status.code(), text(&done.stdout)),
         (
             Some(0),
-            "[git.pre_commit] enabled = false なので検査を回さない\n".to_string()
+            "[git.pre_commit] enabled = false なので、チェックを実行しない\n".to_string()
         )
     );
     // If steps is empty, the steps of the settings do not run. Only the wiring JSON step that the runner holds itself
@@ -154,7 +154,10 @@ fn lanes_fail_fast_and_settings() {
     let repo = fixture(&scratch, "broken", STEPS_BROKEN);
     let done = run(&repo, &[]);
     assert_eq!(done.status.code(), Some(0));
-    assert_eq!(text(&done.stderr), "step の形が違う（id と cmd が要る）: {'id': 'a'}\n");
+    assert_eq!(
+        text(&done.stderr),
+        "id か cmd が無いステップは実行しない: {'id': 'a'}\n"
+    );
     // When a step runs, its elapsed time is recorded.
     let log = fs::read_to_string(repo.join("log/test/times-pre-commit.jsonl")).unwrap();
     assert!(
@@ -181,7 +184,7 @@ fn plan_forms() {
     let repo = fixture(&scratch, "plan-empty", STEPS_EMPTY);
     assert_eq!(
         text(&run(&repo, &["--plan"]).stdout),
-        "[git.pre_commit] steps が空なので回す検査が無い\n"
+        "[git.pre_commit] steps が空なので、固定のステップ以外に実行するステップは無い\n"
     );
 }
 
@@ -190,8 +193,9 @@ fn plan_forms() {
 #[test]
 fn no_steps_after_narrowing_is_told_apart_from_empty_steps() {
     let scratch = Scratch::new("checks-narrowed");
-    let narrowed = "文書だけの変更なので、回す step を docs_only = true のものに絞ったところ、回す検査が無い";
-    let empty = "[git.pre_commit] steps が空なので回す検査が無い";
+    let narrowed =
+        "commit するのが文書だけで、docs_only = true のステップが無いので、固定のステップ以外に実行するステップは無い";
+    let empty = "[git.pre_commit] steps が空なので、固定のステップ以外に実行するステップは無い";
     let steps_all_heavy = "[git.pre_commit]\nenabled = true\nsteps = [\n  { id = \"a\", cmd = \"true\", lane = \"one\" },\n  { id = \"b\", cmd = \"true\", lane = \"two\" },\n  { id = \"c\", cmd = \"true\", lane = \"two\" },\n]\n";
     // Falls: steps is not empty, but none carries docs_only and only a document is staged.
     let repo = fixture(&scratch, "heavy", steps_all_heavy);
@@ -701,7 +705,7 @@ fn wiring_json_stops_unreadable_wiring_in_the_commit() {
     let (passed, output) = commit(&repo, &[SETTINGS], false);
     assert!(!passed);
     assert!(
-        output.contains(".claude/settings.json が JSON として読めない（5 行 7 列: 区切りの , が要る）")
+        output.contains(".claude/settings.json が JSON として正しくない（5 行 7 列: 区切りの , が要る）")
             && output.contains("guard")
             && output.contains("permissions"),
         "{output}"
@@ -772,8 +776,8 @@ fn json_output_has_python_shape() {
     let done = run(&repo, &["--json"]);
     let out = text(&done.stdout);
     // The order of fields and the indentation are the same as Python's json.dump (indent=2, ensure_ascii=False).
-    assert!(out.starts_with("[\n  {\n    \"id\": \"wiring-json\",\n    \"lane\": \"fixed\",\n    \"cmd\": \"runner の固定の工程（配線の JSON）\",\n    \"ok\": true,\n    \"exit\": 0,\n    \"wall\": "), "{out}");
-    assert!(out.contains("\"note\": \"commit に入る配線のファイルが無い\""), "{out}");
+    assert!(out.starts_with("[\n  {\n    \"id\": \"wiring-json\",\n    \"lane\": \"fixed\",\n    \"cmd\": \"固定のステップ（設定の JSON の確認）\",\n    \"ok\": true,\n    \"exit\": 0,\n    \"wall\": "), "{out}");
+    assert!(out.contains("\"note\": \"commit に入る設定の JSON が無い\""), "{out}");
     assert!(out.contains("    \"id\": \"second\",\n    \"cmd\": \"true\",\n    \"lane\": \"one\",\n    \"docs_only\": false,\n    \"git_env\": true,\n    \"ok\": false,\n    \"exit\": null,\n    \"wall\": 0.0,\n    \"output\": \"\",\n    \"skipped\": true\n"), "{out}");
     let _ = std::io::stdout().flush();
 }
@@ -792,7 +796,7 @@ fn progress_lines_are_the_lines_of_the_result_and_are_not_repeated_at_the_end() 
     assert_eq!(text(&done.stderr), "", "progress goes to standard output");
     // The plan comes first, then the wiring stage, and a started stage is shown with ▶.
     assert!(
-        out.starts_with("計画: pre-commit（lane 2 本。同時に 2 本まで）\n  fixed: wiring-json → key-check\n  one: first → second\n  two: other\n▶ fixed/wiring-json\n✓ fixed/wiring-json  "),
+        out.starts_with("実行計画: pre-commit（レーン 2 本、並行して実行するのは 2 本まで）\n  fixed: wiring-json → key-check\n  one: first → second\n  two: other\n▶ fixed/wiring-json\n✓ fixed/wiring-json  "),
         "{out}"
     );
     assert!(out.contains("▶ one/first\n") && out.contains("▶ two/other\n"), "{out}");
@@ -883,7 +887,7 @@ fn json_keeps_standard_output_to_the_results_and_sends_the_progress_to_standard_
     assert_eq!(json(&done).as_array().map(Vec::len), Some(5));
     let err = text(&done.stderr);
     assert!(
-        err.starts_with("計画: pre-commit（lane 2 本。同時に 2 本まで）\n"),
+        err.starts_with("実行計画: pre-commit（レーン 2 本、並行して実行するのは 2 本まで）\n"),
         "{err}"
     );
     assert!(err.contains("▶ one/first\n") && err.contains("✗ one/first  "), "{err}");
@@ -1124,7 +1128,7 @@ fn a_long_output_says_what_was_left_out_and_keeps_the_whole_of_a_failed_stage() 
     ] {
         let shown = row(id);
         assert!(shown.contains(reason) && !shown.contains(noise), "{id}: {shown}");
-        assert!(shown.contains("行（") && shown.contains("を省いた"), "{id}: {shown}");
+        assert!(shown.contains("行（") && shown.contains("を省略した"), "{id}: {shown}");
         assert!(shown.chars().count() < 6600, "{id}");
         let file = whole_output_file(&shown);
         assert!(file.starts_with(repo.canonicalize().unwrap()), "{}", file.display());
@@ -1135,7 +1139,7 @@ fn a_long_output_says_what_was_left_out_and_keeps_the_whole_of_a_failed_stage() 
     assert_eq!(row("short"), "out\nerr\n");
     // A passed stage is cut too, names no file and leaves none.
     assert!(
-        row("chatty").contains("通った工程の全文は残さない"),
+        row("chatty").contains("成功したステップの全文は保存しない"),
         "{}",
         row("chatty")
     );
@@ -1180,10 +1184,10 @@ fn the_whole_output_is_shown_in_ci_and_when_the_file_cannot_be_written() {
         text(&out.stdout)
     };
     let out = run_with("CI", "true");
-    assert!(out.contains("warning 01000") && !out.contains("を省いた"), "{out}");
+    assert!(out.contains("warning 01000") && !out.contains("を省略した"), "{out}");
     assert!(!repo.join("log/test/output").exists());
     // Passing example of the CI rule: `CI=false` is not CI.
-    assert!(run_with("CI", "false").contains("を省いた"));
+    assert!(run_with("CI", "false").contains("を省略した"));
     // A file stands where the directory goes: the failed stages show everything.
     fs::remove_dir_all(repo.join("log/test/output")).unwrap();
     fs::write(repo.join("log/test/output"), "").unwrap();

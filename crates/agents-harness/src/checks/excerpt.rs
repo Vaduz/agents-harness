@@ -77,11 +77,11 @@ fn marker(stream: &str, left: &str, inside_a_line: bool, kept: Option<&str>) -> 
     };
     let whole_at = match kept {
         Some(path) => msg!("check.excerpt_kept", "全文: {path}", path = path),
-        None => msg!("check.excerpt_not_kept", "通った工程の全文は残さない"),
+        None => msg!("check.excerpt_not_kept", "成功したステップの全文は保存しない"),
     };
     msg!(
         "check.excerpt_left_out",
-        "…… {stream}の {lines} 行（{chars} 文字）を省いた{within}。{whole_at} ……",
+        "…… {stream}の {lines} 行（{chars} 文字）を省略した{within}。{whole_at} ……",
         stream = stream,
         lines = lines,
         chars = chars,
@@ -203,7 +203,7 @@ mod tests {
     #[test]
     fn a_stage_that_passed_names_no_file_and_no_marker_looks_like_a_notice() {
         let shown = excerpt(&numbered("line", 1000), "", None);
-        assert!(shown.contains(&msg!("check.excerpt_not_kept", "通った工程の全文は残さない")));
+        assert!(shown.contains(&msg!("check.excerpt_not_kept", "成功したステップの全文は保存しない")));
         assert!(!shown.lines().any(|line| line.starts_with("— ")));
     }
 }

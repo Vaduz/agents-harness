@@ -298,11 +298,11 @@ mod tests {
         );
         assert_eq!(
             at("docs.adr_no_index", 1, &[]),
-            "there is 1 ADR, but this list cannot be read"
+            "there is 1 ADR, but this list file cannot be read"
         );
         assert_eq!(
             at("docs.adr_no_index", 2, &[]),
-            "there are 2 ADRs, but this list cannot be read"
+            "there are 2 ADRs, but this list file cannot be read"
         );
         assert!(at("claims.fix", 1, &[]).starts_with("1 identifier is not declared. If it is a leftover"));
         assert!(at("claims.fix", 2, &[]).starts_with("2 identifiers are not declared. If they are leftovers"));

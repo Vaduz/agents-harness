@@ -63,7 +63,7 @@ pub fn check_npm_scripts(targets: &[String], values: &[(String, Value)]) -> Vec<
                     "missing-script",
                     &msg!(
                         "docs.missing_script",
-                        "`{name}` は package.json の scripts に無い",
+                        "package.json の scripts に `{name}` が無い",
                         name = name
                     ),
                 ));

@@ -23,7 +23,7 @@ hook の配線と git の hook は、派生リポジトリでは bootstrap の .
     git-hooks         この clone の git の hook の置き場（core.hooksPath）を向ける
 
   検査・点検・hook:
-    check             commit 前の検査（--harness でハーネス自身の検査、--plan で計画だけ）
+    check             commit 前のチェックを実行する（--harness でハーネス自身のチェック、--plan で実行計画だけ）
     doctor            点検（何が効いていて何が効いていないか）
     guard-cases       この clone の固有の guard の判定表（.config/agent-harness-cases.toml）を回す
     publish-check     公開しない名前とアドレスが commit と push に入るのを止める（git の hook が起動する）
@@ -40,9 +40,9 @@ hook の配線と git の hook は、派生リポジトリでは bootstrap の .
     deps              宣言していない依存（Node）
 
   文書:
-    docs              文書のパス・リンク・見出しの実在
-    markup            文書の記法
-    terms             文書の旧語（--staged で commit に入る .md だけ見る）
+    docs              文書内のパス・リンク・見出しが実在するかをチェックする
+    markup            文書の Markdown 記法をチェックする
+    terms             文書に古い用語が無いかをチェックする（--staged で commit に入る .md だけ）
     claims            識別子の残骸と、数えられる主張の一覧
     drift             節が参照するコードと節の共変更ずれ
     doc-search        文書の節を、問い合わせの語で探す
@@ -421,27 +421,43 @@ git-hooks — この clone の git の hook の置き場（core.hooksPath）を�
 ### check
 
 ```text
-check — commit 前の検査（--harness でハーネス自身の検査、--plan で計画だけ）
+check — commit 前のチェックを実行する（--harness でハーネス自身のチェック、--plan で実行計画だけ）
 
-commit 前に回す検査の runner。
+commit の前に、設定ファイルに書いたコマンド（ステップ）を実行し、1 つでも失敗すれば終了コード 1 で終わる。
 
     harness check [pre-commit|all|hook] [--harness] [--plan] [--json] [-q]
 
-何を回すかは .config/agent-harness.toml の [git.pre_commit] steps。この runner は言語を知らず、steps に書かれたコマンドを
-そのまま shell で起動する（→ src/agents_harness/docs/checks.md#commit-前の検査は言語を知らない）。同じ lane の工程は書いた順に
-直列、違う lane は並列。同じ lane で 1 つ落ちたら、その lane の後続は始めない。docs_only = true の工程だけが文書だけの変更で
-回る。steps が空でも、commit に入る配線の JSON（.claude/settings.json・.agents/hooks.json）は読めるかを見る。
-足す行に鍵の形をした値があれば commit を停止し、lane は始めない（[git.pre_commit] key_check = false で止める。
-→ src/agents_harness/docs/checks.md#commit-前の検査は言語を知らない）。
-`hook` は追跡する git の hook が起動する形で、派生リポジトリなら pre-commit、ハーネスのリポジトリなら --harness と同じ。
-`--plan` は実行せずに計画だけを出す。所要時間は log/test/times-<mode>.jsonl に追記する。
-回している間は、計画・各工程の開始（▶）・各工程の終了（✓ / ✗ / — と所要時間）を 1 行ずつ標準出力に出す。終了の行がそのまま
-結果の行で、最後に同じ行は出さず、落ちた工程の出力だけを続ける。`-q`（`--quiet` も同じ）は進行を出さず、最後に結果の行と落ちた工程の出力だけを出す。
-`--json` は標準出力を結果の JSON だけに保つので、進行は標準エラー出力へ出す（`-q` なら出さない）。
-標準出力が端末で、lane の数に収まる高さのときは、lane ごとに 1 行（回っている工程・経過・終えた数）を 1 秒ごとにその場で書き換え、
-終了の行はその上に確定した行として残す（開始の行は出さない）。端末でないとき（git の hook・pipe）は書き換えず、開始と終了の行だけを出す。
-工程の出力（`--json` の output も）は 6,000 バイトまでそのまま出す。超える分は標準出力と標準エラー出力の先頭と末尾を出し、省いた量と、
-落ちた工程の全文を書いたファイル（log/test/output/）を言う。CI と、そのファイルを書けないときは、全部を出す。
+実行するステップ:
+- .config/agent-harness.toml の [git.pre_commit] steps に書いたコマンドを、そのままシェルで実行する。言語やツールは問わない。
+- レーンは、設定の `lane` が同じステップのグループ。同じレーンのステップは書いた順に 1 つずつ実行し、違うレーンは並行して実行する。1 つ失敗すると、そのレーンの残りは実行しない。
+- ほかに、固定のステップを先に 2 つ実行する。steps が空でも実行する。
+  - wiring-json: commit に入る .claude/settings.json と .agents/hooks.json が JSON として読めるかを確認する。
+  - key-check: 追加する行に API キーや秘密鍵の形をした値があれば、エラーにする。このときレーンは実行しない。[git.pre_commit] key_check = false で無効にできる。
+- [git.pre_commit] enabled = false なら、固定のステップも含めて何も実行しない。--harness には適用されない。
+
+モード（書かなければ pre-commit）:
+    pre-commit   commit するファイルが .md と .txt だけなら、docs_only = true のステップだけを実行する
+    all          常にすべてのステップを実行する
+    hook         git のフックが使う。ハーネスを入れたリポジトリでは pre-commit、ハーネスのリポジトリでは --harness と同じ
+
+オプション:
+    --harness    ハーネス自身のチェックを実行する（ハーネスのリポジトリでだけ）。pre-commit と同じく、.md と .txt だけの commit ではステップを絞る
+    --plan       何も実行せず、実行するレーンとステップを出力する
+    --json       結果を JSON で標準出力に出す。進行状況は標準エラー出力に出る
+    -q, --quiet  進行状況を出さず、最後に結果と、失敗したステップの出力だけを出す
+
+出力:
+- ステップの開始（▶）と終了（✓ 成功、✗ 失敗、— 実行していない、と所要時間）を 1 行ずつ出し、最後に失敗したステップの出力を出す。
+- 端末の高さがレーンの数に足りるときは、開始の行の代わりに、レーンごとの 1 行をその場で更新する。
+- ステップの出力（--json の output も同じ）が 6,000 バイトを超えるときは、先頭と末尾だけを出し、全文を保存したファイル（log/test/output/）の名前を示す。CI と、そのファイルを書けないときは、全文を出す。
+- 所要時間は log/test/times-<モード>.jsonl に追記する。
+
+終了コード:
+    0  失敗したステップが無い
+    1  失敗したステップがある
+    2  引数の誤り（知らないフラグ、ハーネスのリポジトリ以外での --harness）
+
+詳しくは src/agents_harness/docs/checks.md#commit-前の検査は言語を知らない を参照。
 ```
 
 ### doctor
@@ -761,192 +777,111 @@ transitive で存在するかぎり通ってしまい、提供元の依存が変
 ### docs
 
 ```text
-docs — 文書のパス・リンク・見出しの実在
+docs — 文書内のパス・リンク・見出しが実在するかをチェックする
 
-文書のリンク先の実在を検査する（→ src/agents_harness/docs/documentation.md#agentsmd-は目次だけを持つ）。
+文書のパス・リンク・見出しの参照先が存在するかをチェックし、問題があれば一覧を出して終了コード 1 で終わる。
 
-    harness docs            追跡済みの .md を全部見る
-    harness docs <doc>.md   指定したファイルだけ見る
-    harness docs --json     機械可読な形
+    harness docs              追跡している .md をすべてチェックする
+    harness docs <doc>.md...  指定したファイルをチェックする
+    harness docs --json       問題の一覧を JSON で出力する
 
-ハーネスの実行ファイルだけで動き、対象リポジトリの言語の道具を要らない。核は言語非依存という前提を崩さないため
-（commit 前の検査の runner と同じ理由 → src/agents_harness/docs/languages.md#言語ガード）。
+文書について確認すること:
+- バッククォートで書いたファイルのパスが存在する。パスはリポジトリのルートから書く。末尾の一致でもよくするには [docs] allow_suffix_match = true にする。
+- リンク先のファイルと `#` の見出しが存在する。見出しが違うときは、近い候補を出す。
+- .md へのリンクには `#` で見出しを指定する（[docs] require_anchor、既定は true）。
+- リンクの文字列が `名前 / 見出し` の形なら、リンク先のファイルと見出しを示している。名前には、H1、ルートからのパス、ファイル名、skill 名、`ADR NNNN` を使える。
+- 「<ファイル> の `<名前>`」の形で指した名前が、そのファイルに定義されている（Rust のファイルだけ）。
+- Node.js のリポジトリでは、`bun run <名前>` などの <名前> が package.json の scripts にある。
 
-見るものは 10 個。
+ファイルを指定しないときは、次も確認する:
+- コードに書いた `<文書>#<見出し>` の参照先が存在する。コードと設定ファイルのコメントでは、バッククォートのパス、.md の名前、指した名前も存在する。コメントで文書を指すときは見出しも書く（目次 [docs] index とルートの README.md を指すだけなら不要）。コードの対象は [docs] code_extensions。
+- コメントの `ADR NNNN` がこのリポジトリに無ければ、`<リポジトリ名> の ADR NNNN` と書いてある（[docs] require_adr_qualifier、既定は true）。
+- [docs] roots（既定は docs）の直下の .md の見出しが、すべて目次（[docs] index、既定は AGENTS.md）からリンクされている（[docs] require_index_coverage、既定は true）。
+- ADR（[docs] adr_dir、既定は docs/adr）について、ステータスと一覧が一致し、参照元からの逆リンクがあり、番号が重複していない。重複は `harness adr-next <slug>` で番号を取り直して直す。
 
-0. **バッククォートの中のファイルパスが実在する**（リンクになっていない言及）。
-   照合は**リポジトリルート相対の完全一致**が既定（`[docs] allow_suffix_match` で緩められる）。
-   実在しなくてよいものは `[docs.path_placeholders]` にパスと理由を書く。
-   **掛ける先は文書と、コードの*コメント*（⑥）の 2 つ**で、判定は同じものを通る
-   （`judge_paths`）。コード本体は見ない（メソッド呼び出しやテンプレートリテラルを拾う）。
-1. **リンク先のファイルが実在する。** 参照元ファイルのディレクトリからの相対で解決する。
-2. **`#` 以下の見出しが実在する。** GitHub 互換の slug で照合し、外れたときは近い候補を出す
-   （日本語の slug は手で組み立てにくいので候補は必須）。
-3. **`.md` を指すリンクには `#` がある**（`[docs] require_anchor`）。
-   ファイル全体を指すと「どこに書いてあるか」が甘くなる。
-   対象外: 外部 URL・`mailto:`・`.md` 以外（ソースや設定には見出しが無い）。
-4. **コードから文書への参照**（③）。`<文書>#<見出し>` の形で書いてもらい、文書と見出しの
-   実在を照合する。解決は**リポジトリルート相対**（②の相対解決とは別）。
-   走査するソースの拡張子は `[docs] code_extensions`。
-   **実在の照合はソース本文全体、アンカーの必須化はコメントだけ**に掛ける
-   （→ src/agents_harness/docs/documentation.md#照合は既定で完全一致にする）。
-   入口のファイル（`[docs] index` と ルートの `README.md`）の名指しにはアンカーを求めない
-   （`entry_points`）。リンクの側（②）は入口でも今までどおり見出しを求める。
-5. **実在しない文書への参照**。`.md` に見えるトークンが実在せず `[docs.path_placeholders]`
-   にも無ければ落とす。③が既知の文書名にしか当たらないことの裏を塞ぐ。
-   照合の緩め方は①と揃える（`[docs] allow_suffix_match`）。
-6. **外部の ADR の書き方**（`[docs] require_adr_qualifier`）。コメントの中の `ADR NNNN` が
-   `docs/adr/` に無い番号なら、`<リポジトリ名> の ADR NNNN`（英語では `<リポジトリ名>'s ADR NNNN`）と書く。
-7. **目次の網羅**（`[docs] require_index_coverage`）。`[docs] roots` 直下の .md の見出しが、
-   目次（`[docs] index` が指すファイル）から全部指されていること。取りこぼすと目次の意味が無くなる。
-   ADR は対象外（一覧は `docs/adr/` の README が持つ）。その README が全部を載せている
-   ことは ADR の規約の側で見る（`check_adr_status`）。
-8. **リンクのラベルが行き先を名指しているか。** ラベルが `<行き先の名前> / <見出し>` の形なら、
-   名前が行き先を一意に名指すもの（H1・リポジトリルート相対のパス・ファイル名・skill 名・
-   `ADR NNNN`）で、見出しがアンカーの指す見出しと同じであること。行き先が正しくてもラベルが
-   別の文書を名乗っていることがあり、②③では気づけない（→
-   src/agents_harness/docs/documentation.md#リンクはファイルと見出し込みで書く）。
-   `A / B` の形でないラベルは対象にしない。約束のある書き方にだけ掛ける。
-9. **名指した名前を、名指したファイルが定義している**（Rust）。「<ファイル> の `<名前>`」と、英語の
-   「`<名前>` in/of <ファイル>」の形の名指しについて、名指した `.rs` に名前の定義（`fn`・`struct`・`enum`・`const`・
-   `static`・`type`・`trait`・`mod`・`union`・`macro_rules!`、欄や束縛の `名前:` と `名前 =`）があること。名前を別の
-   ファイルへ移しても、①は名指したファイルの実在しか見ず、定期精査の識別子は名前がソースのどこかにあれば通すので、
-   この照合が要る。掛ける先は文書・コードのコメント（`[docs] code_extensions` にある言語）・設定ファイルで、2 つの形は
-   行をまたいでも拾う。`A::b` と `b()` は `b` を探す。`crate::a::b()` のように crate の根からの経路は、ファイルが呼ぶ
-   名前なので、語として出てくることを見る。外れたときは、ほかの追跡済みの `.rs` が今その名前を定義している場所
-   （3 つまで）を出す。対象外に数えるもの: 追跡していないファイル（実在は①が言う）・`.rs` 以外のファイル（定義の形が
-   言語ごとに違い、表に行の無い言語は見ない）・`[size]` のような名前でない語・予約語（main.rs の mod の宣言の並びを
-   指す言い回し）。対象外の件数は要約行の `names` に出す。
+チェックしないもの:
+- コードブロックの中。インラインコードの中のリンク。
+- 存在しなくてよいと [docs.path_placeholders] に理由つきで書いたパス。scripts の名前は [docs.script_placeholders]。
+- [docs.exempt] と [docs.exempt_dirs] に書いたファイル。コメントの参照と ADR のチェックからも外れる。
+- このリポジトリに無いディレクトリ（言語のツール、使っていない seed、以前の構成）の中を指す参照。件数は最初の要約行に出る。
+- ハーネスが配ったファイルの中（参照先としては存在するものとして扱う）。
 
-**ADR の番号が重ならない**（reason は `adr-duplicate-number`）。設定の ADR の置き場（`[docs] adr_dir`）の中で、ファイル名が同じ
-4 桁の番号と `-` で始まる ADR が 2 本以上在れば、番号ごとに 1 件、全部のパスを挙げて落とす。数えるのは `git ls-files` が挙げる
-ファイル（追跡済みと `git add -N` で足したもの）で、未追跡のファイルは数えない（まだどの commit にも入っていない）。
-`[docs.exempt]` と `[docs.exempt_dirs]` で外した ADR と一覧の README は数えない。番号を `harness adr-next` で取っても、予約を通さずに
-作った ADR や、別のマシンで作った ADR や、取り込みの後に生まれた重なりは防げないので、この検査が最後に止める。リポジトリ全体を見る
-検査なので、文書を名指したときは回さない。直し方: 後から入った方を `harness adr-next <slug>` で取り直した番号に付け替える
-（ファイル名・見出し・逆リンク・一覧も直す）。
+[docs] enabled = false なら何もチェックしない。
 
-**消された置き場を指す参照（①②③⑤と設定ファイルの中）は実在を要求しない。** 引き金は設定では
-なく clone の事実で、置き場が残っているなら要求は変わらないので、中のファイルの改名はいままでどおり
-落ちる。対象外にした件数は要約行に出す（黙って飛ばすと効いているかが読めない）。出どころは 4 つ。
+終了コード:
+    0  問題が無い
+    1  問題がある
+    2  知らないフラグ
 
-- 言語の道具の置き場のうち、この clone に無いもの。一覧は agents-harness の crates/agents-harness/src/languages/node.rs の
-  `PLACES` が正本（→ src/agents_harness/docs/languages.md#道具の置き場は消される前提で書く）。
-- ハーネスのリポジトリが持たない `seed`。一覧は `src/agents_harness/harness-template.toml` の単位の paths が正本
-  （判定は agents-harness の crates/agents-harness/src/delivery/tree.rs の `deleted_seed`）。ハーネスの文書とコードは `seed` の中の
-  パスを名指しするが、ハーネスのリポジトリはそのパスに `seed` を持たない（中身は同梱の置き場に `.seed` を付けた名前で
-  持つ）。台帳はハーネスのリポジトリにだけ在るので、ほかの clone では効かない。
-- この clone が取らない単位の `seed`。別の単位の `seed` は、その単位だけが置くファイルを指すことがあり、単位を断った clone には
-  そのファイルが無い。効くのは派生リポジトリだけで、記録（`.config/agent-harness-template.toml`）で断った単位と、当てる条件に合わない
-  単位（ルートに README が在る・言語が無い）の `seed` のうち、clone に無いものを外す（判定は agents-harness の
-  crates/agents-harness/src/agents/template/withheld.rs の `places`）。clone が自分で置いたファイルと、取っている単位が置いて
-  clone が消したファイルは外さず、今までどおり落とす。
-- ハーネスが前の形で持っていて、今は無い置き場。一覧は agents-harness の crates/agents-harness/src/delivery/retired.rs の
-  `RETIRED_PLACES` が正本で、効くのは派生リポジトリだけ（判定は同じく crates/agents-harness/src/delivery/tree.rs の
-  `retired_places`）。前の形の頃に
-  派生リポジトリで書いた ADR などが当時の形として名指す。ファイル名だけで書いた参照は、
-  `[docs] allow_suffix_match` が true なら、その置き場に在ったファイル（`RETIRED_FILES`）の末尾に
-  一致するものだけを外す。
-
-検査の対象は**追跡済みの .md 全部から `[docs.exempt]` を引いたもの**。一覧を持ってそこへ足す
-形にすると、足し忘れたファイルが落ちずに黙って検査から外れる（輸出元がそれで ADR を
-1 本取りこぼした）。
-
-`[docs.exempt]` と `[docs.exempt_dirs]` で外したファイルは、.md の検査だけでなく、コードと設定ファイルのコメントの中の
-参照（実在しない `.md`・ADR の番号・名指した名前）の検査と、ADR の検査（ステータス・一覧との照合・参照元の逆リンク・番号の重なり）
-からも外れる。一覧のファイルだけを外したときは、一覧との照合だけが外れる。
-
-**派生リポジトリでは、届けたファイル（バージョンの固定ファイルの `delivered`）の中を見ない。**
-文書もコードのコメントも設定のコメントも同じで、参照先としては今までどおり実在する。外した件数は
-要約行に出す（判定は agents-harness の crates/agents-harness/src/delivery/tree.rs の `delivered_files`）。
-
-**フェンスの中はどの検査も見ない。** 書式やコマンドの例示に使われるので、そこにある
-リンクやパスは「このリポジトリの参照」ではない（輸出元では、この規約を説明する ADR 自身が
-自分の例示で落ちた）。見出しの抽出でも見ない（bash の例の `# コメント` を見出しと誤認する）。
-
-**インラインコードの扱いは①と②で逆になる。** ②（リンク）は書式の例示なので見ない。
-①（パス）は**そこが本体**なので見る。
+詳しくは src/agents_harness/docs/documentation.md#文書の検査は-4-本 を参照。
 ```
 
 ### markup
 
 ```text
-markup — 文書の記法
+markup — 文書の Markdown 記法をチェックする
 
-文書の記法を 6 つに絞る検査（→ src/agents_harness/docs/documentation.md#使ってよい記法は-6-つ）。
+文書の Markdown の記法をチェックし、使えない記法があれば一覧を出して終了コード 1 で終わる。
 
-    harness markup            追跡済みの .md を全部見る
-    harness markup <doc>.md   指定したファイルだけ見る
-    harness markup --json     機械可読な形
+    harness markup              追跡している .md をすべてチェックする
+    harness markup <doc>.md...  指定したファイルをチェックする
+    harness markup --json       問題の一覧を JSON で出力する
 
-ハーネスの実行ファイルだけで動く（参照の実在の検査 `harness docs` と同じ理由
-→ src/agents_harness/docs/languages.md#言語ガード）。
+使える記法:
+- 見出し（`#` / `##` / `###`）
+- リストと番号付きリスト
+- インラインコードとコードブロック
+- リンク
 
-使ってよいのは見出し（`#` / `##` / `###`）・list・numbered list・インラインコード・
-コードブロック・リンクの 6 つ。読み手はエージェントなので、表・ディレクトリツリーの AA・
-太字・アイコンはトークンを食うだけで効かない。
+表、ディレクトリツリーのアスキーアート、太字や斜体、アイコンなどは使えない。コードブロック、インラインコード、frontmatter の中はチェックしない。
 
-検査の対象は**追跡済みの .md 全部から `[docs.markup_exempt]` と `[docs.markup_exempt_dirs]` を
-引いたもの**。既定を「対象」にしてあるのは、新しい .md を足したときに登録し忘れて黙って
-検査から外れるのを防ぐため（参照の実在の検査の `[docs.exempt]` と同じ形）。
-`tmp/` は追跡していないので `git ls-files` の時点で入らない。
+対象と除外:
+- ファイルを指定しないときは、追跡している .md から、[docs.markup_exempt]・[docs.markup_exempt_dirs] に書いたファイルと、ハーネスが配ったファイルを除く。指定したファイルは除外しない。
+- 単位の記号のように内容の一部である記号は、[docs] markup_allow_symbols に追加する。許可されるのはその記号だけ。
+- [docs] enabled = false なら何もチェックしない。
 
-ファイル単位の除外は、そのファイルの記法の検査を全部落とす。単位のように内容である記号だけを
-通したいときは `[docs]` の `markup_allow_symbols` に足す。効くのは記号の規則だけで、
-同じファイルの他の規則は残る。
+終了コード:
+    0  問題が無い
+    1  問題がある
+    2  知らないフラグ
 
-判定を掛ける本文は 3 つ作り分ける。取り違えると誤検出する。
-
-1. frontmatter を空行へ潰す（行番号は保つ）。skill の `SKILL.md` は `---` で囲んだ
-   frontmatter を必須で持つので、区切りの `---` を水平線として落としてはいけない。
-2. フェンスだけを潰したバージョン（インラインコードは残す）→ 行頭の形の検査に使う。
-   インラインコードまで潰すと、折り返しの続き行の先頭にあるコードが空白に化けて
-   「行頭の `+`」＝ list の記号に見える。
-3. フェンスとインラインコードの両方を潰したバージョン → 見出し・表・行内の記法の検査に使う。
-   潰さないと `admin/app/**` が太字に、`<web|admin>` が表に見える。
+詳しくは src/agents_harness/docs/documentation.md#使ってよい記法は-6-つ を参照。
 ```
 
 ### terms
 
 ```text
-terms — 文書の旧語（--staged で commit に入る .md だけ見る）
+terms — 文書に古い用語が無いかをチェックする（--staged で commit に入る .md だけ）
 
-文書の旧語を止める検査（→ src/agents_harness/docs/documentation.md#用語の正本は-termsmd-に置く）。
+文書に古い用語が無いかをチェックし、あれば使う語を示して終了コード 1 で終わる。
 
-    harness terms                追跡済みの .md を全部見る
-    harness terms <doc>.md...    指定したファイルだけ見る
-    harness terms --staged       commit に入る .md だけ見る
-    harness terms --json         機械可読な形
+    harness terms              追跡している .md をすべてチェックする
+    harness terms <doc>.md...  指定したファイルをチェックする
+    harness terms --staged     commit に入る .md をチェックする
+    harness terms --json       問題の一覧を JSON で出力する
 
-ハーネスの実行ファイルだけで動く（参照の実在の検査 `harness docs` と同じ理由
-→ src/agents_harness/docs/languages.md#言語ガード）。
+チェックする語:
+- ハーネスに含まれる用語の一覧（src/agents_harness/docs/terms.md#用語）の「使わない」の語。
+- ハーネスを入れたリポジトリでは、そのうち「派生でも検査」の語だけ。
+- 本文の行に、その語が含まれていれば問題にする。コードブロック、インラインコード、frontmatter の中は見ない。
 
-語の一覧は、同梱した用語の正本（→ src/agents_harness/docs/terms.md#用語）の「用語」の list から読む。
-別の写しは持たない。各項目の「使わない」の語が散文に出たら、使う語を添えて落とす。
+対象:
+- ファイルを指定しないときは、追跡している .md から、[docs.exempt]・[docs.exempt_dirs]・[docs.terms_exempt_dirs] に書いたファイルと、ハーネスが配ったファイルを除く。記法のチェックから外した文書もチェックする。
+- 指定したファイルは除外しない。
+- --staged は、commit に入る .md（追加・変更・改名）のうち、上の対象に入るもの。無ければ成功する。commit 前のチェックでは、[git.pre_commit] steps に `harness terms --staged` を書く。
 
-見るのは散文だけ。frontmatter・コードブロック・インラインコードの中は見ない（記法の検査 `harness markup`
-と同じ区切り）。語は行の完全な部分文字列として照合する。別の語に含まれる語は使わない語に入れない
-（`上げ` は `立ち上げ` に含まれるので入れない）。
+語や文書を除外する:
+- 語は [docs.terms_exempt] に「語 = 理由」で追加する。
+- 経緯として古い語を含む文書は、[docs.terms_exempt_dirs] に「ディレクトリ/ = 理由」で追加する。
+- どちらも理由が空なら無効。
+- [docs] enabled = false なら何もチェックしない。
 
-見る語は、ハーネスのリポジトリでは「使わない」の全部。派生リポジトリでは「派生でも検査」の語だけ
-（ハーネスの意味に限る語。派生で別の意味を持ちうる語は見ない）。
+終了コード:
+    0  問題が無い
+    1  問題がある
+    2  知らないフラグ、または --staged とファイル名の同時指定
 
-検査の対象は次の3通り。
-
-1. 引数も `--staged` も無い: **追跡済みの .md 全部から `[docs.exempt]`・`[docs.exempt_dirs]`・
-   `[docs.terms_exempt_dirs]` と届けたファイルを引いたもの**。人間向けの文書（`[docs.markup_exempt]` に
-   ある文書）も見る。除外は記法のためのもので、用語は人間向けの文書で最も効く。
-2. 引数: 名指しした .md だけ。除外の表は通さない（名指しは意図）。
-3. `--staged`: commit に入る .md（追加・変更・改名）のうち、1 の対象に入るもの。commit 前の検査の
-   steps には `harness terms --staged` を書く（steps のコマンドはそのまま shell で起動され、
-   ファイル名を渡す置換が無い）。commit に入る .md が無ければ何も見ずに通る。派生に残る旧語で、
-   その旧語に触れない commit（自動のバージョンアップの commit を含む）を止めないための形。
-
-語を外すのは `[docs.terms_exempt]`（語 → 理由）。**理由を書かないと足せない**（理由が空の宣言は
-宣言と見なさず、その語は検査する）。履歴として旧語を持つ文書（決定の記録など）は
-`[docs.terms_exempt_dirs]`（末尾 `/` 付きの接頭辞 → 理由）で外す。
-
-止める側にした。切り替えのキーは持たない（`[docs] enabled = false` は文書の検査全部に効く）。
+詳しくは src/agents_harness/docs/documentation.md#用語の正本は-termsmd-に置く を参照。
 ```
 
 ### claims

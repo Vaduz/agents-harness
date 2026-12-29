@@ -60,33 +60,43 @@ a rebase is stopped by the check of `harness docs`.
 The ADR directory is `[docs] adr_dir` in the config (default `docs/adr/`). `--dir` overrides the config.'''
 
 [check.help]
-source = "ed40ccd73522"
+source = "cdeb5ce75b7c"
 text = '''
-The runner of the checks that run before a commit.
+Runs the commands (steps) written in the settings file before a commit, and ends with exit code 1 if any of them fails.
 
     harness check [pre-commit|all|hook] [--harness] [--plan] [--json] [-q]
 
-What runs is [git.pre_commit] steps in .config/agent-harness.toml. This runner does not know about languages and starts the
-commands written in steps through the shell as they are
-(→ {ref:src/agents_harness/docs/checks.md#commit-前の検査は言語を知らない}). Steps in the same lane run in series in the order
-written, and different lanes run in parallel. When one step in a lane fails, the later steps of that lane do not start. Only the
-steps with docs_only = true run for a change to documents only. Even when steps is empty, it checks that the wiring JSON files
-that go into commits (.claude/settings.json and .agents/hooks.json) can be read.
-If an added line holds a value that looks like a key, the commit is stopped and no lane starts ([git.pre_commit]
-key_check = false turns this off; → {ref:src/agents_harness/docs/checks.md#commit-前の検査は言語を知らない}).
-`hook` is the form that the tracked git hook starts: pre-commit in a derived repository, and the same as --harness in the
-harness repository. `--plan` prints the plan without running anything. Durations are appended to log/test/times-<mode>.jsonl.
-While it runs, it prints the plan, the start of each step (▶) and the end of each step (✓ / ✗ / — and the duration), one line
-each, to standard output. The end line is the line of the result: the same line is not printed again at the end, and only the
-output of the failed steps follows. `-q` (also `--quiet`) prints no progress and prints only the lines of the result and the output of the failed
-steps at the end. `--json` keeps standard output to the JSON of the results only, so the progress goes to standard error (`-q`
-prints none).
-When standard output is a terminal tall enough for the lanes, one row per lane (the running stage, the time it has taken, and the
-number of finished stages) is rewritten in place every second, and the end lines stay above it as fixed lines (no start lines are
-printed). Off a terminal (a git hook, a pipe), nothing is rewritten and only the start and end lines are printed.
-The output of a stage (also the output of --json) is printed as it is up to 6,000 bytes. Above that, the start and the end
-of standard output and of standard error are printed, with how much was left out and the file that holds the whole output of the
-failed stage (log/test/output/). In CI, and when that file cannot be written, all of it is printed.'''
+What it runs:
+- The commands in [git.pre_commit] steps of .config/agent-harness.toml, through the shell as they are written. Any language or tool works.
+- A lane is the group of steps with the same `lane` in the settings. Steps in the same lane run one at a time in the order written, and different lanes run in parallel. When a step fails, the rest of its lane does not run.
+- Two fixed steps run first, also when steps is empty.
+  - wiring-json: checks that the .claude/settings.json and .agents/hooks.json being committed can be read as JSON.
+  - key-check: fails if an added line holds a value that looks like an API key or a private key. No lane runs then. [git.pre_commit] key_check = false turns it off.
+- With [git.pre_commit] enabled = false nothing runs, the fixed steps included. This does not apply to --harness.
+
+Modes (pre-commit if none is given):
+    pre-commit   when only .md and .txt files are being committed, runs only the steps with docs_only = true
+    all          always runs every step
+    hook         used by the git hook: pre-commit in a repository that uses the harness, --harness in the harness repository
+
+Options:
+    --harness    run the checks of the harness itself (only in the harness repository); like pre-commit, runs fewer steps when only .md and .txt files are being committed
+    --plan       run nothing, and print the lanes and steps that would run
+    --json       print the results to standard output as JSON; the progress lines go to standard error
+    -q, --quiet  print no progress, only the results and the output of the failed steps at the end
+
+Output:
+- One line when a step starts (▶) and one when it ends (✓ passed, ✗ failed, — not run, and the time taken), then the output of the failed steps.
+- On a terminal tall enough for the lanes, one line per lane is updated in place instead of the start lines.
+- When the output of a step (also the output field of --json) is over 6,000 bytes, only its start and end are printed, with the name of the file that holds all of it (log/test/output/). All of it is printed in CI, and when that file cannot be written.
+- The times taken are appended to log/test/times-<mode>.jsonl.
+
+Exit codes:
+    0  no step failed
+    1  a step failed
+    2  wrong arguments (an unknown flag, or --harness outside the harness repository)
+
+For details, see {ref:src/agents_harness/docs/checks.md#commit-前の検査は言語を知らない}.'''
 
 [claims.help]
 source = "58ac0f7fe216"
@@ -170,123 +180,43 @@ transitively in the local node_modules, and breaks the moment the dependencies o
 The decision logic is in phantomDeps.ts (covered by unit tests). This file does only I/O.'''
 
 [docs.help]
-source = "af004d7f4ba3"
+source = "25599860d9c9"
 text = '''
-Checks that the destinations of links in documents exist
-(→ {ref:src/agents_harness/docs/documentation.md#agentsmd-は目次だけを持つ}).
+Checks that the paths, links and headings referred to in documents exist, prints the problems, and ends with exit code 1 if there are any.
 
-    harness docs            check all tracked .md files
-    harness docs <doc>.md   check only the given file
-    harness docs --json     machine-readable output
+    harness docs              check every tracked .md file
+    harness docs <doc>.md...  check the given files
+    harness docs --json       print the problems as JSON
 
-It runs with the harness executable alone and needs no tools for the languages of the target repository. This keeps the
-premise that the core does not depend on languages (the same reason as the runner of the checks before a commit
-→ {ref:src/agents_harness/docs/languages.md#言語ガード}).
+What it checks in documents:
+- A file path written in backquotes exists. Write the path from the repository root; set [docs] allow_suffix_match = true to accept a match of its end.
+- The file and the `#` heading that a link points to exist. For a wrong heading, close candidates are shown.
+- A link to a .md file names a heading with `#` ([docs] require_anchor, true by default).
+- A link text of the form `name / heading` names the target file and heading. The name can be the H1, the path from the root, the file name, a skill name, or `ADR NNNN`.
+- A name mentioned as "`<name>` in <file>" is defined in that file (Rust files only).
+- In a Node.js repository, the <name> of `bun run <name>` and the like is in the scripts of package.json.
 
-It checks 10 things.
+Without file arguments it also checks:
+- A `<document>#<heading>` reference written in code exists. In comments of code and settings files, paths in backquotes, .md names and mentioned names exist too. A comment that refers to a document includes a heading, except when it only names the table of contents ([docs] index) or the root README.md. The code checked is set by [docs] code_extensions.
+- An `ADR NNNN` in a comment that is not in this repository is written as `<repository name>'s ADR NNNN` ([docs] require_adr_qualifier, true by default).
+- The table of contents ([docs] index, AGENTS.md by default) links to every heading of the .md files directly under [docs] roots (docs by default) ([docs] require_index_coverage, true by default).
+- ADRs ([docs] adr_dir, docs/adr by default): the statuses agree with the list, the referrers link back, and no number is used twice. To fix a duplicate, take a new number with `harness adr-next <slug>`.
 
-0. **File paths inside backquotes exist** (mentions that are not links).
-   Matching is an **exact match relative to the repository root** by default (it can be relaxed with
-   `[docs] allow_suffix_match`). Paths that need not exist go into `[docs.path_placeholders]` with a path and a reason.
-   **It is applied to two things, documents and code *comments* (⑥)**, and both go through the same judgment
-   (`judge_paths`). Code bodies are not checked (it would pick up method calls and template literals).
-1. **The file that a link points to exists.** It is resolved relative to the directory of the referring file.
-2. **The heading after `#` exists.** It is matched with GitHub-compatible slugs, and close candidates are shown on a mismatch
-   (candidates are required because Japanese slugs are hard to build by hand).
-3. **Links to `.md` files have `#`** (`[docs] require_anchor`).
-   Pointing to a whole file makes "where it is written" vague.
-   Not targeted: external URLs, `mailto:`, and anything other than `.md` (sources and settings have no headings).
-4. **References from code to documents** (③). They are written in the form `<document>#<heading>`, and the existence of the
-   document and the heading is checked. They are resolved **relative to the repository root** (unlike the relative
-   resolution in ②).
-   The extensions of the scanned sources are `[docs] code_extensions`.
-   **The existence check applies to the whole source text, and the anchor requirement applies only to comments**
-   (→ {ref:src/agents_harness/docs/documentation.md#照合は既定で完全一致にする}).
-   References to the entry files (`[docs] index` and `README.md` at the root) do not need an anchor (`entry_points`). On the
-   link side (②), a heading is still required for the entry files.
-5. **References to documents that do not exist.** A token that looks like a `.md` file fails if it does not exist and is not
-   in `[docs.path_placeholders]`. This closes the gap left by ③ applying only to known document names.
-   Matching is relaxed in the same way as ① (`[docs] allow_suffix_match`).
-6. **How external ADRs are written** (`[docs] require_adr_qualifier`). If `ADR NNNN` in a comment has a number that is not in
-   `docs/adr/`, it is written as `<repository name>'s ADR NNNN` (in Japanese, `<リポジトリ名> の ADR NNNN`).
-7. **Coverage of the table of contents** (`[docs] require_index_coverage`). Every heading of the .md files directly under
-   `[docs] roots` is pointed to from the table of contents (the file that `[docs] index` points to). If any is missed, the
-   table of contents loses its purpose. ADRs are not targeted (the list is held by the README of `docs/adr/`). That the README
-   lists all of them is checked on the side of the ADR conventions (`check_adr_status`).
-8. **The label of a link names its destination.** If the label has the form `<destination name> / <heading>`, the name must
-   identify the destination uniquely (an H1, a path relative to the repository root, a file name, a skill name, or
-   `ADR NNNN`), and the heading must be the same as the heading that the anchor points to. Even when the destination is
-   correct, the label may claim another document, and ② and ③ cannot notice that
-   (→ {ref:src/agents_harness/docs/documentation.md#リンクはファイルと見出し込みで書く}).
-   Labels not in the form `A / B` are not targeted. It applies only to the notation that has a convention.
-9. **The file that is named for a name defines it** (Rust). For a naming in the form `<file> の `<name>`` (in English,
-   `<name>` in/of `<file>`), the named `.rs` file must have a definition of the name (`fn`, `struct`, `enum`, `const`,
-   `static`, `type`, `trait`, `mod`, `union`, `macro_rules!`, and a field or a binding, `name:` and `name =`). Moving a name
-   to another file is not caught elsewhere: ① only checks that the named file exists, and the identifiers of the periodic
-   audit pass if the name is anywhere in the source. It is applied to documents, code comments (in a language listed in
-   `[docs] code_extensions`), and config files, and both forms are taken even when broken across lines. `A::b` and `b()`
-   look for `b`. A path from the crate root such as `crate::a::b()` names something the file calls, so it is checked that
-   the name appears as a word. On a failure, the places (up to three) where other tracked `.rs` files define the name now are
-   shown. Counted as out of scope: a file that is not tracked (① reports whether it exists), a file other than `.rs` (the
-   shape of a definition differs per language, and a language with no row in the table is not checked), a word that is not
-   a name such as `[size]`, and a reserved word (a phrase that points at the list of module declarations in main.rs). The
-   number out of scope is shown as `names` on the summary line.
+What it does not check:
+- The inside of code blocks, and links inside inline code.
+- Paths that [docs.path_placeholders] lists with a reason as not needing to exist. For script names, [docs.script_placeholders].
+- The files in [docs.exempt] and [docs.exempt_dirs]. They are also left out of the comment and ADR checks.
+- References into directories that this repository does not have (tools of a language, seeds it does not use, the old layout). Their number is in the summary line, which comes first.
+- The inside of files delivered by the harness (as targets of references, they count as existing).
 
-**ADR numbers do not collide** (the reason is `adr-duplicate-number`). If two or more ADRs in the ADR location of the settings
-(`[docs] adr_dir`) have a file name that starts with the same 4-digit number and `-`, it fails once for each number, naming every
-path. What is counted is the files that `git ls-files` lists (tracked files and files added with `git add -N`); an untracked file is
-not counted (it is not in any commit yet). The ADRs excluded by `[docs.exempt]` and `[docs.exempt_dirs]` and the README of the list
-are not counted. Taking the number with `harness adr-next` does not prevent an ADR made without going through the reservation, an
-ADR made on another machine, or a collision that arises after a rebase, so this check is the last stop. It looks at the repository as
-a whole, so it is not run when documents are named. How to fix: renumber the one that came in later with a number taken again by
-`harness adr-next <slug>` (fix the file name, the heading, the back links, and the list too).
+With [docs] enabled = false, nothing is checked.
 
-**References to deleted locations (①②③⑤ and inside settings files) are not required to exist.** The trigger is a fact of the
-clone, not a setting, and while the location remains the requirement does not change, so renaming a file inside it still fails
-as before. The number of excluded references is shown on the summary line (skipping silently would hide whether the rule is in
-effect). There are 4 sources.
+Exit codes:
+    0  no problem
+    1  there are problems
+    2  unknown flag
 
-- The locations of language tools that are not in this clone. The source of truth for the list is `PLACES` in
-  crates/agents-harness/src/languages/node.rs of agents-harness
-  (→ {ref:src/agents_harness/docs/languages.md#道具の置き場は消される前提で書く}).
-- The `seed` files that the harness repository does not have. The source of truth for the list is the paths of the units in
-  `src/agents_harness/harness-template.toml` (the decision is `deleted_seed` in crates/agents-harness/src/delivery/tree.rs of
-  agents-harness). The documents and code of the harness name paths inside a `seed`, but the harness repository does not have
-  the `seed` at that path (it keeps the content in the bundle location under the name with `.seed` appended). The ledger exists
-  only in the harness repository, so this has no effect in other clones.
-- The `seed` files of the units this clone does not take. A `seed` of one unit may point to a file that only another unit places,
-  and a clone that declined that unit does not have the file. It takes effect only in derived repositories: of the `seed` files of the
-  units declined in the record (`.config/agent-harness-template.toml`) and of the units whose condition for applying is not met (a
-  README at the root, no language), those that the clone does not have are excluded (the decision is `places` in
-  crates/agents-harness/src/agents/template/withheld.rs of agents-harness). A file the clone placed itself, and a file placed by a
-  unit the clone does take and then deleted, are not excluded and still fail as before.
-- The locations that the harness had in an earlier form and no longer has. The source of truth for the list is `RETIRED_PLACES` in
-  crates/agents-harness/src/delivery/retired.rs of agents-harness, and it takes effect only in derived repositories (the decision
-  is `retired_places` in crates/agents-harness/src/delivery/tree.rs as well). ADRs and other files written in derived repositories
-  in the earlier form name these locations in the form of that time. For references written as
-  a file name only, when `[docs] allow_suffix_match` is true, only those that match the end of a file that existed in that
-  location (`RETIRED_FILES`) are excluded.
-
-The target is **all tracked .md files minus `[docs.exempt]`**. If a list were kept and files added to it, a file that someone
-forgot to add would silently drop out of the check instead of failing (the repository this came from missed one ADR that way).
-
-Files excluded by `[docs.exempt]` and `[docs.exempt_dirs]` drop out not only of the checks of .md files but also of the
-checks of references inside the comments of code and config files (nonexistent `.md`, ADR numbers, and named names) and of
-the ADR checks (the status, the match with the list, back links from referrers, and collisions of numbers). When only the file of the list is
-excluded, only the match with the list drops out.
-
-**In a derived repository, the delivered files (`delivered` in the version pin file) are not looked inside.**
-The same applies to documents, code comments, and settings comments; as destinations of references, they exist as before. The
-number of excluded files is shown on the summary line (the decision is `delivered_files` in
-crates/agents-harness/src/delivery/tree.rs of agents-harness).
-
-**No check looks inside fences.** Fences are used for examples of notation and commands, so the links and paths there are not
-"references of this repository" (in the repository this came from, the ADR that explains this convention failed on its own
-examples). Heading extraction does not look inside them either (a `# comment` in a bash example would be mistaken for a
-heading).
-
-**Inline code is treated oppositely by ① and ②.** ② (links) does not look at it, because it is an example of notation.
-① (paths) looks at it, because **that is where the paths are**.'''
+For details, see {ref:src/agents_harness/docs/documentation.md#文書の検査は-4-本}.'''
 
 [doctor.help]
 source = "d5284599ecf1"
@@ -757,83 +687,66 @@ upper limit on the number of files per run (above it, nothing runs; 0 means no l
 before running (it does nothing when `[linters] install = false`).'''
 
 [markup.help]
-source = "35aa8667837f"
+source = "ac3788fc2fb5"
 text = '''
-A check that limits the notation in documents to 6 kinds
-(→ {ref:src/agents_harness/docs/documentation.md#使ってよい記法は-6-つ}).
+Checks the Markdown notation of documents, prints the notation that is not allowed, and ends with exit code 1 if there is any.
 
-    harness markup            check all tracked .md files
-    harness markup <doc>.md   check only the given file
-    harness markup --json     machine-readable output
+    harness markup              check every tracked .md file
+    harness markup <doc>.md...  check the given files
+    harness markup --json       print the problems as JSON
 
-It runs with the harness executable alone (for the same reason as the check that references exist, `harness docs`
-→ {ref:src/agents_harness/docs/languages.md#言語ガード}).
+Allowed notation:
+- headings (`#` / `##` / `###`)
+- lists and numbered lists
+- inline code and code blocks
+- links
 
-The 6 allowed kinds are headings (`#` / `##` / `###`), lists, numbered lists, inline code, code blocks, and links. The readers
-are agents, so tables, ASCII-art directory trees, bold text, and icons only consume tokens and have no effect.
+Tables, ASCII-art directory trees, bold, italics, icons and the like are not allowed. The inside of code blocks, inline code and frontmatter is not checked.
 
-The target is **all tracked .md files minus `[docs.markup_exempt]` and `[docs.markup_exempt_dirs]`**. Everything is included by
-default to prevent a new .md file from silently dropping out of the check because someone forgot to register it (the same form
-as `[docs.exempt]` of the check that references exist).
-`tmp/` is not tracked, so it is not included at the `git ls-files` stage.
+Targets and exclusions:
+- Without file arguments, the files in [docs.markup_exempt] and [docs.markup_exempt_dirs] and the files delivered by the harness are left out of the tracked .md files. Given files are not left out.
+- Add a symbol that is part of the content, such as a unit sign, to [docs] markup_allow_symbols. Only those symbols are allowed.
+- With [docs] enabled = false, nothing is checked.
 
-An exclusion per file drops all the notation checks for that file. To let through only the symbols that are content, such as
-units, add them to `markup_allow_symbols` in `[docs]`. That affects only the symbol rule, and the other rules for the same file
-remain.
+Exit codes:
+    0  no problem
+    1  there are problems
+    2  unknown flag
 
-The text that the rules are applied to is made in 3 versions. Mixing them up causes false positives.
-
-1. Blank out the frontmatter (keeping the line numbers). The `SKILL.md` of a skill must have a frontmatter enclosed in `---`, so
-   the `---` delimiters must not be flagged as horizontal rules.
-2. A version with only the fences blanked out (inline code kept) → used for the checks on the form at the start of a line.
-   If inline code is blanked out too, code at the start of a wrapped continuation line turns into spaces and looks like
-   "a `+` at the start of the line", that is, a list marker.
-3. A version with both the fences and inline code blanked out → used for the checks on headings, tables, and inline notation.
-   Without that, `admin/app/**` looks like bold text, and `<web|admin>` looks like a table.'''
+For details, see {ref:src/agents_harness/docs/documentation.md#使ってよい記法は-6-つ}.'''
 
 [terms.help]
-source = "abcbee0d0887"
+source = "4790ddba249c"
 text = '''
-A check that stops old terms in documents
-(→ {ref:src/agents_harness/docs/documentation.md#用語の正本は-termsmd-に置く}).
+Checks documents for old terms, shows the word to use for each, and ends with exit code 1 if there is any.
 
-    harness terms                check all tracked .md files
-    harness terms <doc>.md...    check only the given files
-    harness terms --staged       check only the .md files going into the commit
-    harness terms --json         machine-readable output
+    harness terms              check every tracked .md file
+    harness terms <doc>.md...  check the given files
+    harness terms --staged     check the .md files being committed
+    harness terms --json       print the problems as JSON
 
-It runs with the harness executable alone (for the same reason as the check that references exist, `harness docs`
-→ {ref:src/agents_harness/docs/languages.md#言語ガード}).
+Words it looks for:
+- The 「使わない」 (do not use) words of the list of terms that comes with the harness ({ref:src/agents_harness/docs/terms.md#用語}).
+- In a repository that uses the harness, only those listed as 「派生でも検査」 (check in derived repositories too).
+- A line of text that contains such a word is a problem. The inside of code blocks, inline code and frontmatter is not read.
 
-The list of words is read from the list under the terms section of the bundled source of truth for the terms
-(→ {ref:src/agents_harness/docs/terms.md#用語}). There is no other copy. If a word of "not to use" of an item appears in
-prose, the check fails and adds the word to use.
+Targets:
+- Without file arguments, the files in [docs.exempt], [docs.exempt_dirs] and [docs.terms_exempt_dirs] and the files delivered by the harness are left out of the tracked .md files. Documents left out of the notation check are still checked.
+- Given files are not left out.
+- --staged checks the .md files being committed (added, modified, renamed) that are among the targets above, and passes if there are none. To check before a commit, write `harness terms --staged` in [git.pre_commit] steps.
 
-It looks only at prose. The inside of frontmatter, code blocks, and inline code is not looked at (the same boundary as
-the notation check `harness markup`). A word is matched as a complete substring of the line. A word that is part of
-another word is not put in the words not to use (`上げ` is part of `立ち上げ`, so it is not put in).
+Excluding words and documents:
+- Add a word to [docs.terms_exempt] as "word = reason".
+- Add documents that keep old words as history to [docs.terms_exempt_dirs] as "directory/ = reason".
+- An entry with an empty reason has no effect.
+- With [docs] enabled = false, nothing is checked.
 
-The words looked for are, in the harness repository, all the words of "not to use". In a derived repository, only the
-words of "also checked in derived repositories" (the words limited to the harness's meaning; words that may have another
-meaning in a derived repository are not looked for).
+Exit codes:
+    0  no problem
+    1  there are problems
+    2  unknown flag, or --staged together with file names
 
-There are 3 ways to choose the targets.
-
-1. No argument and no `--staged`: **all tracked .md files minus `[docs.exempt]`, `[docs.exempt_dirs]`,
-   `[docs.terms_exempt_dirs]` and the delivered files**. The documents for humans (the ones in `[docs.markup_exempt]`)
-   are looked at too. That exclusion is for notation, and terms matter most in documents for humans.
-2. Arguments: only the named .md files. They do not go through the exclusion tables (naming is intent).
-3. `--staged`: the .md files going into the commit (added, modified, renamed) that are among the targets of 1. Write
-   `harness terms --staged` in the steps of the pre-commit checks (the command of a step is started by the shell as it
-   is, and there is no substitution that passes file names). If no .md is going into the commit, nothing is looked at and
-   it passes. This is a form that does not stop a commit that does not touch an old term left in a derived repository
-   (including the commit of an automatic upgrade).
-
-A word is excluded by `[docs.terms_exempt]` (word → reason). **A word cannot be added without writing a reason** (an
-empty reason is not regarded as a declaration, and the word is checked). A document that keeps old terms as history
-(such as decision records) is excluded by `[docs.terms_exempt_dirs]` (a prefix ending with `/` → reason).
-
-It is on the side that stops. There is no key to switch it (`[docs] enabled = false` applies to all the document checks).'''
+For details, see {ref:src/agents_harness/docs/documentation.md#用語の正本は-termsmd-に置く}.'''
 
 [mocks.help]
 source = "4950881f2c36"

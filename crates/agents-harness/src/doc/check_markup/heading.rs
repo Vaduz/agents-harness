@@ -34,7 +34,7 @@ fn top_level_issues(lines: &[String]) -> Vec<Issue> {
             at + 1,
             msg!(
                 "markup.heading_top_level",
-                "節はすべて大見出し (#) にする（先頭だけ # で以降が ## になっている）"
+                "先頭だけが # で、ほかが ## になっている。章の見出しはすべて # にする"
             ),
         )],
         None => Vec::new(),
@@ -56,7 +56,7 @@ pub(super) fn heading_issues(lines: &[String]) -> Vec<Issue> {
             out.push(issue(
                 "heading-start",
                 index + 1,
-                msg!("markup.heading_start", "ドキュメントの先頭は大見出し (#) から始める"),
+                msg!("markup.heading_start", "文書は # の見出しで始める"),
             ));
         }
         seen_content = true;
@@ -76,7 +76,7 @@ pub(super) fn heading_issues(lines: &[String]) -> Vec<Issue> {
                 index + 1,
                 msg!(
                     "markup.heading_skip",
-                    "見出しの深さを飛ばさない（{previous} の次に {marks}）",
+                    "見出しのレベルを飛ばさない（{previous} の次が {marks} になっている）",
                     previous = "#".repeat(previous),
                     marks = marks
                 ),
