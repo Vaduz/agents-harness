@@ -32,7 +32,7 @@
 
 # バージョンと tag
 
-バージョンには `v<メジャー>.<マイナー>.<パッチ>` の名前を注釈付きの tag で付け、tag が パッケージのバージョンになる。
+バージョンには `v<メジャー>.<マイナー>.<パッチ>` の名前を注釈付きの tag で付け、tag がパッケージのバージョンになる。
 どの commit にどの名前を付けるかの決まりは
 [同梱物の置き場 / ハーネスの持ち物と派生リポジトリの持ち物](../src/agents_harness/docs/layout.md#ハーネスの持ち物と派生リポジトリの持ち物)
 にある。派生リポジトリが受け取るのは tag を作ったバージョンだけなので、tag はリリースする commit に作る。
@@ -159,7 +159,8 @@ Release は、ユーザの承認を得てから公開する。承認は Release 
 
 このセクションの置き換えの語は次のとおり。
 
-- `<probe>` — `probe-<Issue 番号>-<連番>`（`probe-762-1` など）。`v` で始めない。
+- `<probe>` — `probe-<Issue 番号>-<連番>`（`probe-762-1` など）。`v` で始めない。smoke-macos.yml はこの形の名前でテスト用の Release を見分け、
+  `v<バージョン>` でもこの形でもない名前は失敗させる。
 - `<sha>` — 確認する commit（main の先頭）。
 
 ## テスト用のアセットを作る
@@ -236,17 +237,17 @@ Release の attestation は、[attestation を確認する](#attestation-を確�
 
 ## テスト用の Release の macOS の結果を読む
 
-smoke-macos.yml の run は、`version` のステップで失敗する。これは想定した失敗で、不具合として扱わない。このステップは `harness version` の答えに
-tag の名前があることを確認するが、テスト用のアセットは今のバージョンを答えるためである。
+smoke-macos.yml の run が、終了コード 0（成功）で終わることを確認する。テスト用の Release はバージョンを変えないので、`version` のステップは
+tag の名前と比較せず、`harness version` の答えに何らかのバージョンがあることだけを確認する。後の `doctor` のステップも実行される。
 
 ```bash
 gh run list --workflow smoke-macos.yml --event release --limit 1 --json databaseId,headBranch,status,conclusion
-gh run watch <run の databaseId>
+gh run watch <run の databaseId> --exit-status
 gh run view <run の databaseId> --log
 ```
 
-`headBranch` が `<probe>` の run を読む。ログに `running package: agents-harness <今のバージョン>` があれば、macOS で展開した実行ファイルは起動している。
-後の `doctor` のステップは実行されない。この行が無いとき、または `version` より前のステップが失敗したときは、不具合として調べる。
+`headBranch` が `<probe>` の run を読み、ログに `running package: agents-harness <今のバージョン>` があることも確認する。run が失敗したときと、
+この行が無いときは、不具合として調べ、直した後に次の連番の名前でアセットを作るところからやり直す。
 
 ## テスト用の Release を消す
 
@@ -450,6 +451,8 @@ gh run watch <run の databaseId> --exit-status
 
 ## 公開の前の不具合
 
+- tag を作る前に見つかった不具合（[tag の前のチェック](#tag-の前のチェック) の失敗など）は、直しを通常の流れで main に入れる。
+  バージョンの数字は変えない（→ [手順 1](#手順-1-バージョンの数字を進める)）。
 - 原因がアップロードしたアセットだけのときは、draft を消して、同じ tag のまま [手順 4](#手順-4-draft-の-release-を作る) からやり直す。公開していないので、
   tag の名前は使える。
 - 原因が tag の commit かビルドにあるときは、直して、新しいバージョンを [手順 1](#手順-1-バージョンの数字を進める) から公開する。push した tag は
@@ -457,7 +460,8 @@ gh run watch <run の databaseId> --exit-status
 
 ## 公開の後の不具合
 
-[手順 7](#手順-7-公開した-release-を確認する) の失敗と、公開で起動した smoke-macos.yml の失敗は、ここで扱う。
+[手順 7](#手順-7-公開した-release-を確認する) の失敗と、公開で起動した smoke-macos.yml の失敗は、ここで扱う。テスト用の Release の失敗は、
+[テスト用の Release の macOS の結果を読む](#テスト用の-release-の-macos-の結果を読む) に従う。
 
 - 原因が一時的なもの（GitHub の API の失敗、ランナーの失敗）のときは、手順 7 だけをやり直す。smoke-macos.yml の手動起動は、ユーザに確認してから、
   同じ tag を渡して実行し、成功することを確認する。
