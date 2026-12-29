@@ -101,7 +101,7 @@ The owner column of the table is one of these three.
 | `.config/agent-harness-template.toml` | The record of which seeds were placed at which version and which were declined. `harness install` and `harness template apply` read it to decide whether to update | written by init |
 | .config/mise/conf.d/agents-harness.toml | The pin of the harness version. mise decides from it which version of `harness` to start in this repository | written by init |
 | `.config/mise/conf.d/harness-tools.toml` | The declaration of the CLI tools the harness needs (linters and so on). Tools your project uses go in another file, `.config/mise.toml` | harness |
-| `.github/workflows/harness-checks.yml` | The CI checks. It is started by hand, and through bootstrap it checks that the distributed files match the version, runs the pre-commit checks and runs doctor. The harness manages its contents and the versions of the actions it uses, and sync updates it. It is at a different path from your own CI (such as `.github/workflows/checks.yml`), so it does not overwrite it. If you do not want it, set `[github] workflows = false` in the configuration (the next sync deletes it) | harness |
+| `.github/workflows/harness-checks.yml` | The CI checks. It is started by hand, and through bootstrap it checks that the distributed files match the version, runs the pre-commit checks and runs doctor. The harness manages its contents and the versions of the actions it uses, and sync updates it. It is at a different path from files an earlier version placed as seeds (such as `.github/workflows/checks.yml`) and from your own CI, so it does not overwrite them. If you do not want it, set `[github] workflows = false` in the configuration (the next sync deletes it) | harness |
 | `docs/adr/` | The directory for records (ADRs) of the decisions this repository made itself, with two records placed at the start | seed |
 | `docs/harness/overview.md` | The explanation of the harness for its users. `README.md` links to it. It is a unit separate from the README (harness-docs), so it is placed even in a repository that has a README | seed |
 | `docs/directories.md` | A list of which definition is where. The installed repository fills it in | seed |
@@ -195,7 +195,8 @@ mise settings set github.credential_command 'gh auth token --hostname github.com
    Usage is in [docs/en/commands.md / config](./commands.md#config) (the output of `harness config -h`).
 
 5. Install the declared tools (→ [Install the tools](#install-the-tools)).
-6. Commit after you confirm that `harness check` and `harness doctor` exit with code 0.
+6. Commit after you confirm that `harness check` and `harness doctor` exit with code 0. What you wrote with `harness config` and
+   files you edited by hand are not staged, so run `git add` before you commit.
    In a repository that has only just been initialized, items you do not use yet, such as the repository's own guard table tests (C07),
    show `missing`. `missing` does not make the exit code 1.
 7. Start a Claude Code session in that directory.
@@ -226,17 +227,18 @@ mise settings set github.credential_command 'gh auth token --hostname github.com
 3. `init` stages the files it placed and rewrote with `git add`, naming their paths. It does not commit.
    It does not touch changes you had staged before `init`. When `.claude/settings.json` has uncommitted edits,
    those edits are included when `init` adds the hook settings and stages the file.
-4. Do one of the following with the files that could not be applied. "next steps" shows the same steps.
+4. If you keep a `.gitignore` and `AGENTS.md` you already had, add the following by hand. This applies when you did not overwrite or merge them, and when you decline the unit. Without it, `harness doctor` exits with code 1.
+   - If `.gitignore` does not ignore the contents of `log/` and `tmp/`, add the four lines `log/*`, `!log/.gitkeep`, `tmp/*` and `!tmp/.gitkeep`.
+   - In the table of contents of `AGENTS.md`, add links to the headings that `harness docs` reports as missing.
+5. Do one of the following with the files that could not be applied. "next steps" shows the same steps.
    - Fix the file by hand and then record it with `harness template apply --resolved <path>`. Fixing it alone leaves no common base with the template, so the error continues until you record it.
    - Decline the unit with `harness template apply --decline <unit>`.
 
    `harness template apply` stages the files and the record it wrote, and the files recorded with `--resolved`, with `git add`, naming their paths. It does not commit.
-5. If you keep a `.gitignore` and `AGENTS.md` you already had, add the following. Without it, `harness doctor` exits with code 1.
-   - If `.gitignore` does not ignore the contents of `log/` and `tmp/`, add the four lines `log/*`, `!log/.gitkeep`, `tmp/*` and `!tmp/.gitkeep`.
-   - In the table of contents of `AGENTS.md`, add links to the headings that `harness docs` reports as missing.
 6. Write the configuration. The steps are the same as step 4 of [Create a new repository](#create-a-new-repository).
 7. Install the declared tools (→ [Install the tools](#install-the-tools)).
-8. Commit after you confirm that `harness check` and `harness doctor` exit with code 0.
+8. Confirm that `harness check` and `harness doctor` exit with code 0.
+9. What you wrote with `harness config` and files you edited by hand may not be staged. Check with `git status`, run `git add`, and then commit.
 
 # Install the tools
 
@@ -251,11 +253,11 @@ To get `harness doctor` to pass right after `init`, install them with the follow
 
 - `mise install`: installs all the tools in the mise settings that apply to that directory. Besides the tools the harness declares
   (C31, C32), it installs the tools your repository wrote in its mise settings. To install only the tools the harness declares,
-  run the `mise install <tool>` shown in "next steps" of C31 by `harness doctor`.
+  run the `mise install <tool>` shown in "Next step" of C31 by `harness doctor`.
 - `harness coverage --install`: in a Rust repository, installs the coverage tool (C34). In a repository without Rust,
   C34 is `skipped` and you do not need to install anything.
 
-If `partial` remains after installing, follow "next steps" of `harness doctor`.
+If `partial` remains after installing, follow "Next step" of `harness doctor`.
 
 # Check after installation
 

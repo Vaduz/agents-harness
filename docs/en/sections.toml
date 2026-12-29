@@ -153,8 +153,8 @@ en_hash = "5d8277e58d67"
 file = "docs/install.md"
 ja = "init-後のファイル構成と役割"
 en = "the-files-and-their-roles-after-init"
-ja_hash = "df5fe8422591"
-en_hash = "7b79db064d9c"
+ja_hash = "a63532e36038"
+en_hash = "2cb38e25896a"
 
 [[section]]
 file = "docs/install.md"
@@ -167,29 +167,29 @@ en_hash = "5128a49992c7"
 file = "docs/install.md"
 ja = "ハーネスの-cli-を入れる"
 en = "install-the-harness-cli"
-ja_hash = "f42e64ddd90e"
+ja_hash = "44539bb85049"
 en_hash = "7d56be5f774a"
 
 [[section]]
 file = "docs/install.md"
 ja = "新しく作る"
 en = "create-a-new-repository"
-ja_hash = "c3f112679fbd"
-en_hash = "30c6541bc965"
+ja_hash = "3ebfbd24ee3a"
+en_hash = "a154827d245d"
 
 [[section]]
 file = "docs/install.md"
 ja = "既存のリポジトリに適用する"
 en = "apply-to-an-existing-repository"
-ja_hash = "e948f521bdf3"
-en_hash = "c407e4462770"
+ja_hash = "4bbb661d0cba"
+en_hash = "c660580cf63c"
 
 [[section]]
 file = "docs/install.md"
 ja = "ツールを入れる"
 en = "install-the-tools"
 ja_hash = "eaa72508185e"
-en_hash = "716d4757bf0e"
+en_hash = "2ad70ae83905"
 
 [[section]]
 file = "docs/install.md"
@@ -314,14 +314,14 @@ en_hash = "8abeb538ed00"
 file = "docs/upgrade.md"
 ja = "入れたリポジトリをバージョンアップする"
 en = "upgrading-the-installed-repository"
-ja_hash = "70fb37c39d62"
+ja_hash = "adbfe2c45017"
 en_hash = "fe1408085f3c"
 
 [[section]]
 file = "docs/upgrade.md"
 ja = "自動のバージョンアップ"
 en = "automatic-upgrade"
-ja_hash = "26b7fc42b1cf"
+ja_hash = "a6c52be74dae"
 en_hash = "863681b8a567"
 
 [[section]]
@@ -384,7 +384,7 @@ en_hash = "24325f43e543"
 file = "docs/upgrade.md"
 ja = "codex-の-hook-を信頼し直す"
 en = "trust-the-codex-hooks-again"
-ja_hash = "15606f827076"
+ja_hash = "9ca37c455077"
 en_hash = "42b8f8e5251c"
 
 [[section]]
@@ -440,8 +440,8 @@ en_hash = "1eacd253b8ce"
 file = "docs/upgrade.md"
 ja = "新しく起動した-worker-のペインの-path"
 en = "path-of-a-newly-started-worker-pane"
-ja_hash = "aeb01a326efe"
-en_hash = "96fe9171ca2c"
+ja_hash = "110d02641549"
+en_hash = "85959d0b409b"
 
 [[section]]
 file = "docs/commands.md"

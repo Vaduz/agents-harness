@@ -44,7 +44,7 @@ Release の本文が `docs/upgrade.md` のセクションの名前を挙げて�
 - PR の形（既定） — Organizer が Pull Request で反映します。
 - push の形（`[tasks] flow = "push"`） — Claude のセッションの開始時に、ハーネスが自動で行います。
 
-PR の形のステップは次のとおりです。
+PR の形の手順は次のとおりです。
 
 1. Organizer が、担当を受け入れた後に新しい Release を確認します。
 2. branch で `harness sync --to <tag>` を実行して commit します。
@@ -65,7 +65,7 @@ PR の形では、どの clone もセッションの開始時に何も書かず�
 Claude のセッションの開始時に、ハーネスが最新の Release にバージョンアップし、変わったファイルだけを commit します。push はしません。
 
 最新の Release は、ユーザの mise の設定 `minimum_release_age` に従って選びます。
-既定では、Release を作ってから 24 時間たつまで、自動ではバージョンアップしません。global の設定でこの値を短くすると、その分だけ早くバージョンアップします。
+既定では、Release を作ってから 24 時間たつまで、自動ではバージョンアップしません。グローバルの設定でこの値を短くすると、その分だけ早くバージョンアップします。
 
 バージョンアップするとフックの本体が変わります。バージョンアップを知らされたセッションは、次のコマンドで再起動します。
 
@@ -213,7 +213,7 @@ CLI（`claude`・`codex`）を更新した後に残る古いセッションは�
 ## codex の hook を信頼し直す
 
 sync で `.agents/hooks.json` が変わったときは、次に Codex を起動したときのフックの確認画面で、信頼し直します。
-内容が変わると信頼の hash が一致しなくなり、Codex が確認を求めます。
+内容が変わると信頼のハッシュが一致しなくなり、Codex が確認を求めます。
 
 信頼し直すまで、Codex は次の状態になります。
 
@@ -318,8 +318,11 @@ Worker の clone の固定が古いまま、次のコマンドでペインを開
 
 古い実行ファイルに `tasks` が無いと、割り当ての文にある `harness tasks report` が「知らない下位コマンド: tasks」で失敗します。
 
-固定が v2.39.0 より古い clone には、この 3 つのコマンドはペインを開きません。v2.39.0 は、名前で実行したコマンドを引き継ぐ最初のバージョンです。
-コマンドは、clone・固定・直し方を表示して終了します。`--check` も同じです。`harness restart --resume` は、この条件では止まりません。
+固定が v2.39.0 より古い clone があると、この 3 つのコマンドは次のように終了します。v2.39.0 は、名前で実行したコマンドを引き継ぐ最初のバージョンです。
+
+- `harness workers add` と `harness restart --worker <番号> --new` は、その clone のペインを開かず、clone・固定・直し方を表示します。`--check` も同じです。
+- `harness start` は、tmux を起動せずに終了し、該当する clone・固定・直し方を表示します。`harness start --check` は、該当する clone を一覧に表示し、終了コード 1 で終わります。
+- `harness restart --resume` は、この条件では止まりません。
 
 直すには、その clone で `git pull --ff-only` を実行して固定を上げ、もう一度コマンドを実行します。
 実行するのは、その clone のセッションか人です。Organizer はほかの clone を変更しません。その clone に実行中の Worker がいれば、その Worker に実行させます。

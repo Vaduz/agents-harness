@@ -24,7 +24,7 @@
 # init 後のファイル構成と役割
 
 空のリポジトリで `harness init` を実行すると、次のファイルが置かれます（`.git` は除きます）。`--language ja` を付けても置かれるパスは同じで、文書と seed の言語だけが変わります。
-`.claude/skills` と `.codex/hooks.json` は symlink です。
+`.claude/skills` と `.codex/hooks.json` はシンボリックリンクです。
 
 ```text
 .
@@ -89,19 +89,19 @@
 | .agents/harness/githooks/commit-msg・pre-push・names-list | `[guard] private_names = true` のリポジトリで、公開しない名前の一覧があるマシンでは、commit のメッセージと push する commit を確認します。names-list は一覧があるかを調べるファイルで、ほかの 2 つと `pre-commit` が読み込みます | ハーネス |
 | .agents/harness/package.fragment.json | Node のチェッカーを実行する scripts の断片です。Node を使うリポジトリは、手動でルートの `package.json` にコピーします | ハーネス |
 | .agents/harness/harness-pin.toml | 前回の sync が配布したファイルの一覧と、配布した文書の言語です。次の sync が、配布しなくなったファイルを削除するために読みます | init が書く |
-| `.agents/hooks.json` | Codex のフックの設定です。Codex は symlink の `.codex/hooks.json` から読みます | ハーネス |
+| `.agents/hooks.json` | Codex のフックの設定です。Codex はシンボリックリンクの `.codex/hooks.json` から読みます | ハーネス |
 | `.agents/harness/prompts/` | Organizer と Worker の指示文です。tmux の配置（`.agents/harness/tmuxp.yaml`）が、起動するエージェントに渡すファイルとして指定します | ハーネス |
 | `.agents/harness/tmuxp.yaml` | Organizer とダッシュボードの tmux の配置です。`harness start` が読みます。Worker のペインは、設定の `[launch] min_workers` の数だけ `harness start` が開きます。リポジトリに `.config/tmuxp.yaml` があれば、そちらを読みます | ハーネス |
 | `.agents/skills/_template/`・`doc-link-audit/`・`tmp-workspace/` | skill のテンプレート、文書間のリンクの監査、一時ファイルの置き方の skill です。エージェントが必要なときに読みます | ハーネス |
 | `.agents/skills/doc-maintenance/`・`fix-issue/` | 文書を書くときと直すとき、Issue を直すときの skill です。入れたリポジトリが、自分のチェックやステップに合わせて編集します | seed |
 | `.claude/settings.json` | Claude Code のフックの設定です。実行前の guard、編集直後の整形、セッションの開始と終了の処理を、bootstrap で起動します。sync は、ハーネスが管理するキー（`hooks`・`env`・`autoMemoryEnabled`・`permissions.allow`・`permissions.deny`）だけを更新し、ほかのキーは変えません。この設定は、Claude Code の自動メモリと次のプロンプトの候補の表示を無効にします。権限の規則も追加し、一部の `harness` のサブコマンドの実行を許可して、`.env` などの秘密のファイルの読み取りを拒否します | ハーネス |
-| `.claude/skills`・`.codex/hooks.json` | Claude Code と Codex に `.agents/` の中身を読ませるための symlink です | ハーネス |
+| `.claude/skills`・`.codex/hooks.json` | Claude Code と Codex に `.agents/` の中身を読ませるためのシンボリックリンクです | ハーネス |
 | `.config/agent-harness.toml` | このリポジトリ固有の値を書く設定です。フック・チェッカー・`harness` のコマンドが読みます。`[language]` の `repository` 以外の行はコメントで、既定値を示します。`harness config` で書けます | seed |
 | `.config/agent-harness-cases.toml` | このリポジトリ固有の guard のテーブルテストです。`harness guard-cases` が読みます | seed |
 | `.config/agent-harness-template.toml` | どの seed をどのバージョンで置いたかと、断った seed の記録です。`harness install` と `harness template apply` が、更新するかを決めるために読みます | init が書く |
 | .config/mise/conf.d/agents-harness.toml | ハーネスのバージョンの固定です。mise は、このリポジトリで起動する `harness` のバージョンをここから決めます | init が書く |
 | `.config/mise/conf.d/harness-tools.toml` | ハーネスが必要とする CLI ツール（linter など）の宣言です。プロジェクトが使うツールは、別のファイル `.config/mise.toml` に書きます | ハーネス |
-| `.github/workflows/harness-checks.yml` | CI のチェックです。手動で起動し、bootstrap で、配布したファイルがバージョンと一致するかの確認、commit 前のチェック、doctor を実行します。内容と、使う action のバージョンはハーネスが管理し、sync が更新します。自分の CI（`.github/workflows/checks.yml` など）とは別のパスなので、上書きしません。置かない場合は、設定の `[github] workflows = false` にします（次の sync が削除します） | ハーネス |
+| `.github/workflows/harness-checks.yml` | CI のチェックです。手動で起動し、bootstrap で、配布したファイルがバージョンと一致するかの確認、commit 前のチェック、doctor を実行します。内容と、使う action のバージョンはハーネスが管理し、sync が更新します。前のバージョンが seed として置いたファイル（`.github/workflows/checks.yml` など）や、自分の CI とは別のパスなので、上書きしません。置かない場合は、設定の `[github] workflows = false` にします（次の sync が削除します） | ハーネス |
 | `docs/adr/` | このリポジトリが自分で決めたことの記録（ADR）を置くディレクトリと、最初に置く 2 本の記録です | seed |
 | `docs/harness/overview.md` | ハーネスを使う人向けの説明です。`README.md` からリンクします。README とは別の単位（harness-docs）なので、README があるリポジトリにも置きます | seed |
 | `docs/directories.md` | どの定義がどこにあるかの一覧です。入れたリポジトリが記入します | seed |
@@ -153,7 +153,7 @@ mise settings set use_versions_host false
 mise use -g github:Vaduz/agents-harness@2.56.0
 ```
 
-token を使わない GitHub の API の呼び出しは、IP ごとに 1 時間に 60 回までです。同じ IP のほかのユーザやプロセスが上限を使い切り、
+トークンを使わない GitHub の API の呼び出しは、IP ごとに 1 時間に 60 回までです。同じ IP のほかのユーザやプロセスが上限を使い切り、
 インストールが 403（rate limit）で失敗するときは、GitHub CLI でログインし、mise がその認証情報を使うように設定してから、
 上のコマンドをもう一度実行します。
 
@@ -185,7 +185,7 @@ mise settings set github.credential_command 'gh auth token --hostname github.com
    ステージしたファイルの数は、出力の「次にすること」に出ます。`git diff --cached` で内容を確認します。
    ステージに失敗したとき（`.git/index.lock` があるなど）は、「次にすること」に出る `git add` の行を実行します。
 4. 設定を書きます。ターミナルで `harness config` を実行すると、導入のときによく決めるキー（言語・Worker の数・起動の引数・
-   自動のバージョンアップ・Worker の再起動・GitHub の workflow など）を 1 つずつ聞きます。
+   自動のバージョンアップ・Worker の再起動・GitHub のワークフローなど）を 1 つずつ聞きます。
    - キーごとに、今の値・既定値・意味を表示します。何も入力しなければ、今の値のままです。
    - 変わる行を表示して、確認（Y/n）を受けてから書きます。答えたキーの行だけを書き、ほかの行は変えません。
    - 1 つのキーは、`harness config get <節>.<キー>` で読み、`harness config set <節>.<キー> <値>` で書きます。`--check` を付けると、書かずに変わる行だけを表示します。
@@ -194,7 +194,8 @@ mise settings set github.credential_command 'gh auth token --hostname github.com
    使い方は [docs/commands.md / config](./commands.md#config)（`harness config -h` の出力）にあります。
 
 5. 宣言されたツールをインストールします（→ [ツールを入れる](#ツールを入れる)）。
-6. `harness check` と `harness doctor` が終了コード 0 で終わるのを確認してから commit します。
+6. `harness check` と `harness doctor` が終了コード 0 で終わるのを確認してから commit します。`harness config` で書いた内容や、
+   手動で編集したファイルはステージされないので、commit の前に `git add` します。
    `init` した直後のリポジトリでは、リポジトリ固有の guard のテーブルテスト（C07）のように、まだ使っていない項目が `missing` と
    表示されます。`missing` は終了コードを 1 にしません。
 7. そのディレクトリで Claude Code のセッションを開始します。
@@ -225,17 +226,18 @@ mise settings set github.credential_command 'gh auth token --hostname github.com
 3. `init` は、置いたファイルと書き換えたファイルを、パスを指定して `git add` でステージします。commit はしません。
    `init` の前からステージしていた変更には触れません。`.claude/settings.json` に commit していない編集があると、
    `init` がフックの設定を追加してステージするときに、その編集も含まれます。
-4. 適用できなかったファイルは、次のどちらかにします。「次にすること」にも同じ手順が出ます。
+4. 前からある `.gitignore` と `AGENTS.md` を残す場合は、次の内容を手動で追加します。上書きやマージをしなかった場合と、単位を断る場合が該当します。追加しないと、`harness doctor` が終了コード 1 で終わります。
+   - `.gitignore` が `log/` と `tmp/` の中身を無視していなければ、`log/*`・`!log/.gitkeep`・`tmp/*`・`!tmp/.gitkeep` の 4 行を追加します。
+   - `AGENTS.md` の目次に、`harness docs` が不足と表示する見出しへのリンクを追加します。
+5. 適用できなかったファイルは、次のどちらかにします。「次にすること」にも同じ手順が出ます。
    - 手動で直してから、`harness template apply --resolved <パス>` で記録します。直しただけでは、テンプレートとの共通の基点が無いので、記録するまでエラーが続きます。
    - `harness template apply --decline <単位>` で、その単位を断ります。
 
    `harness template apply` は、書いたファイルと記録、`--resolved` で記録したファイルを、パスを指定して `git add` でステージします。commit はしません。
-5. 前からある `.gitignore` と `AGENTS.md` を残す場合は、次の内容を追加します。追加しないと、`harness doctor` が終了コード 1 で終わります。
-   - `.gitignore` が `log/` と `tmp/` の中身を無視していなければ、`log/*`・`!log/.gitkeep`・`tmp/*`・`!tmp/.gitkeep` の 4 行を追加します。
-   - `AGENTS.md` の目次に、`harness docs` が不足と表示する見出しへのリンクを追加します。
 6. 設定を書きます。手順は[新しく作る](#新しく作る)の 4 と同じです。
 7. 宣言されたツールをインストールします（→ [ツールを入れる](#ツールを入れる)）。
-8. `harness check` と `harness doctor` が終了コード 0 で終わるのを確認してから commit します。
+8. `harness check` と `harness doctor` が終了コード 0 で終わるのを確認します。
+9. `harness config` で書いた内容や、手動で編集したファイルは、ステージされていないことがあります。`git status` で確認し、`git add` してから commit します。
 
 # ツールを入れる
 
