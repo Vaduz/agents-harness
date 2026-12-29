@@ -113,7 +113,7 @@ mise exec -- cargo test
 ```
 
 cargo は mise が固定したバージョンで回す（`mise exec -- cargo ...`。`check --harness` と bootstrap はそうしている）。mise を通さない cargo は、rustup の既定の toolchain などの別のバージョンで回り、
-build.rs の出力の置き場の形が違う。cargo 1.99.1 の `target/` では、build.rs の出力を読む `data` の単体テスト 2 件が落ちる（置き場の形の違いと理由は、[docs/decisions/release.md / Release の資産は cargo zigbuild で作り、同じ commit から同じバイト列になる形にする](./decisions/release.md#release-の資産は-cargo-zigbuild-で作り同じ-commit-から同じバイト列になる形にする)の追補「cargo 1.100.0 の置き方」。落ちた文面は原因と `mise exec -- cargo test` を言う）。
+build.rs の出力の置き場の形が違う。cargo 1.99.1 の `target/` では、build.rs の出力を読む `data` の単体テスト 2 件が落ちる（置き場の形の違いと理由は、[docs/decisions/release.md / Release の資産は、build の置き場・cargo の置き場・macOS の UUID に依らず同じバイト列にする](./decisions/release.md#release-の資産はbuild-の置き場cargo-の置き場macos-の-uuid-に依らず同じバイト列にする)の追補「cargo 1.100.0 の置き方」。落ちた文面は原因と `mise exec -- cargo test` を言う）。
 rustup の toolchain の設定ファイル（rust-toolchain の名前のファイル）を置いて mise の外の rustup にも同じバージョンを選ばせる案は採らない。バージョンの写しが `.config/mise/conf.d/rust-dev.toml` の宣言と 2 か所になり、食い違うからである。
 
 `cargo build` の実行ファイルは `target/debug/harness`（CLI の名前は harness。→ [docs/decisions/architecture.md / CLI の名前は harness にする（package 名・conf.d の名前は agents-harness のまま）](./decisions/architecture.md#cli-の名前は-harness-にするpackage-名confd-の名前は-agents-harness-のまま)）。判定表は `crates/agents-harness/tests/` にあり、
