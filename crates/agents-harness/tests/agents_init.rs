@@ -606,7 +606,19 @@ fn own_listing_comes_before_the_handed_over_output() {
             "init: in piped output, step 1 came after the output of the handed-over sync ({head:?}, {child:?}): {said}"
         ),
     );
+    // Failing and passing example: inside init, the output of the handed-over sync stands between two lines that say whose
+    // lists it prints. The same child run by sync --to has no such line.
+    let begin = said.find("--- ここから、固定したバージョン（v0.0.8）の sync の出力");
+    let end = said.find("--- 固定したバージョンの sync の出力はここまで ---");
+    c.check(
+        matches!((begin, said.find(echo), end), (Some(begin), Some(child), Some(end)) if begin < child && child < end),
+        format!("init: the output of the handed-over sync is not between its two labels: {said}"),
+    );
     let said = lab.run_merged(&tree, &["sync", "--to", "v0.0.9"]);
+    c.check(
+        said.contains(echo) && !said.contains("の sync の出力"),
+        format!("sync --to: prints the labels of init: {said}"),
+    );
     let (head, child) = (said.find("バージョンの固定"), said.find(echo));
     c.check(
         matches!((head, child), (Some(head), Some(child)) if head < child),
@@ -614,7 +626,7 @@ fn own_listing_comes_before_the_handed_over_output() {
             "sync --to: in piped output, step 1 came after the output of the handed-over sync ({head:?}, {child:?}): {said}"
         ),
     );
-    c.done(2);
+    c.done(4);
 }
 
 // // --- Bundled template seeds  ---------------------------------
