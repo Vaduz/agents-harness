@@ -216,8 +216,8 @@ When the tools of the harness are started from outside, only subcommands of agen
 This applies to the things copied only the first time (the README, the settings, the skills, and the CI
 workflows), the git hooks, the `package.json` fragment, and the settings of the derived repository
 (`[git.pre_commit] steps`). The internal locations (the structure under `src/agents_harness/`) are hidden behind
-the package. How it is called depends on the PATH of the caller ("mise による配布と bootstrap" (distribution
-through mise) in docs/package.md of agents-harness).
+the package. How it is called depends on the PATH of the caller ("サブコマンドの実行方法" (how to run
+subcommands) in docs/distribution.md of agents-harness).
 
 ```bash
 # Sessions of people and agents (the PATH of mise shims or mise activate; inside the clone, the pinned version starts)
@@ -350,7 +350,7 @@ harness's file, they would be lost at the next update.
 - A derived repository that wants a different version does not edit the harness's file but writes the same tool
   on the project side. When it is in both, the project side wins.
 - mise is required in a derived repository (because the bootstrap starts the pinned version of the harness
-  through mise. "mise による配布と bootstrap" (distribution through mise) in docs/package.md of
+  through mise. "配布の方式" (how it is distributed) in docs/distribution.md of
   agents-harness). The declared linter tools are used if present, and if they are not installed, things pass
   silently (→ [Language guard / If the language is absent, pass silently](./languages.md#if-the-language-is-absent-pass-silently)).
 - doctor (C31 of `harness doctor`) checks whether the declared tools are visible from mise.

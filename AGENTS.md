@@ -73,6 +73,19 @@
 - [人向けの文書は日本語が原文で英語の訳を持つ](./docs/development.md#人向けの文書は日本語が原文で英語の訳を持つ)
 - [ファイルとディレクトリは意味空間で分ける（階層的抽象化）](./docs/development.md#ファイルとディレクトリは意味空間で分ける階層的抽象化)
 
+## 派生リポジトリへの配布
+
+派生リポジトリがハーネスを受け取り、固定したバージョンを起動し、バージョンアップする仕組み
+（→ [docs/distribution.md](./docs/distribution.md#派生リポジトリへの配布)）。
+
+- [配布の方式](./docs/distribution.md#配布の方式)
+- [バージョンの固定](./docs/distribution.md#バージョンの固定)
+- [取得元の制限](./docs/distribution.md#取得元の制限)
+- [bootstrap](./docs/distribution.md#bootstrap)
+- [サブコマンドの実行方法](./docs/distribution.md#サブコマンドの実行方法)
+- [フックの設定](./docs/distribution.md#フックの設定)
+- [バージョンアップ](./docs/distribution.md#バージョンアップ)
+
 ## Release の手順
 
 バージョンを決めてから公開した Release を確認するまでの手順と、不具合があったときの扱い
@@ -172,7 +185,6 @@
 - [役目を終えるものと形を変えるもの](./docs/package.md#役目を終えるものと形を変えるもの)
 - [同梱した seed の形](./docs/package.md#同梱した-seed-の形)
 - [このリポジトリ自身の決定の置き場](./docs/package.md#このリポジトリ自身の決定の置き場)
-- [mise による配布と bootstrap](./docs/package.md#mise-による配布と-bootstrap)
 - [Rust の実行ファイルの形](./docs/package.md#rust-の実行ファイルの形)
 - [watch と sessions の設計](./docs/package.md#watch-と-sessions-の設計)
 - [未決の一覧](./docs/package.md#未決の一覧)

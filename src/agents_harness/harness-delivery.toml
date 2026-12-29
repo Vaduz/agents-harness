@@ -20,7 +20,7 @@ executable = [
   ".agents/harness/githooks/pre-push",
 ]
 
-# The entry point (bootstrap. → docs/package.md#mise-による配布と-bootstrap). The git hooks, CI and the derived repository's settings
+# The entry point (bootstrap. → docs/distribution.md#bootstrap). The git hooks, CI and the derived repository's settings
 # name only this one.
 [[deliver]]
 from = "bin/bootstrap"

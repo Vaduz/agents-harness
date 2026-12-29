@@ -24,6 +24,8 @@
 src/agents_harness/bin/bootstrap release-check v<メジャー>.<マイナー>.<パッチ>
 ```
 
+tag を打つ前にすることは、ほかに 2 つある。`check-derived` を実行すること（[docs/development.md / 開発用の環境と自己検査](./development.md#開発用の環境と自己検査)）と、届ける workflow の action の SHA を確認すること（[docs/development.md / 届ける workflow の action の SHA を上げる](./development.md#届ける-workflow-の-action-の-sha-を上げる)）である。
+
 名前の形、`crates/agents-harness/Cargo.toml` のバージョンがその名前と同じこと、その tag が手元にも origin にもまだ無いこと、
 既存の tag より新しいバージョンであること、作業ツリーが clean で HEAD が origin の main に在ることを確認し、合わないものが
 あれば理由を出して終了コード 1 で終わる。tag は打たない。

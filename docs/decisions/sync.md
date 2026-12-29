@@ -3,7 +3,7 @@
 届けるファイルを派生リポジトリの clone に合わせる sync と、ハーネスのバージョンの固定（conf.d の 1 行）・導入（mise）・自動のバージョンアップ・
 bootstrap が固定したバージョンを引く形の決定を置く。届けるファイルの一覧そのものは delivery、seed を当てる template は template、
 tag と Release と資産は release に置く。固定と導入の今の形の全体は
-[docs/package.md / mise による配布と bootstrap](../package.md#mise-による配布と-bootstrap)と
+[docs/distribution.md / 派生リポジトリへの配布](../distribution.md#派生リポジトリへの配布)と
 [docs/package.md / Rust の実行ファイルの形](../package.md#rust-の実行ファイルの形)にある。
 
 # 届けるファイルは中身と実行権限の両方を同梱したバージョンに一致させる
@@ -92,7 +92,7 @@ tag と Release と資産は release に置く。固定と導入の今の形の�
   促す。入れている最中の待ちは mise の錠に任せ、入れられないときの知らせは bootstrap の 1 行だけにする。
   permissions.allow の旧い規則の取り下げは、今の配線がもう持たない規則だけに限る（和集合と打ち消し合わないため）。
   道具の導入を守る検査（守り B）は、`agents-harness` の実行ファイルを持つ道具が 1 つだけであることを見る。固定と導入の今の形の
-  全体は [docs/package.md / mise による配布と bootstrap](../package.md#mise-による配布と-bootstrap)にある。
+  全体は [docs/distribution.md / 派生リポジトリへの配布](../distribution.md#派生リポジトリへの配布)にある。
 - 理由と却下した案: 固定を clone ごとの環境から切り離すと、clone を作り直しても同じバージョンが起き、バージョンの食い違いを doctor が置き場で
   判定できる。判定表の mise は作業ディレクトリに閉じ、環境変数が揃わなければ判定表が始まらない形にした（ユーザの global の
   mise の設定・data・cache に触れないため。閉じた形に移す前の判定表が、ユーザの mise を 2 回起動した）。

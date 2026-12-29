@@ -5,7 +5,7 @@
 #
 # 入口はこのファイルの位置からの相対（../bin/bootstrap）で起動する。このリポジトリのルートの src/agents_harness/githooks/ と、
 # 派生リポジトリの .agents/harness/githooks/ は、どちらも入口（src/agents_harness/bin/bootstrap）と同じ並びなので、同じ
-# ファイルがどちらでも入口に届く（→ docs/package.md#mise-による配布と-bootstrap）。
+# ファイルがどちらでも入口に届く（→ docs/distribution.md#フックの設定）。
 # 公開しない名前とアドレスは、時間のかかる検査の前に確認する（commit-msg も同じ確認をする。cherry-pick などの
 # pre-commit が起動しない操作は、pre-push が止める）。
 . "$(dirname "$0")/names-list"

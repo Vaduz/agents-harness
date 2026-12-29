@@ -88,7 +88,7 @@ pub(super) fn sync_tree(root: &Path, checking: bool) -> i32 {
 }
 
 /// `sync --to <tag>`. Install with mise, rewrite conf.d, and hand over to the sync of that version to make things match
-/// (→ docs/package.md#mise-による配布と-bootstrap, "raising the version").
+/// (→ docs/distribution.md#バージョンアップ).
 ///
 /// If it cannot install, it writes nothing. Whether it is installed is checked by `pin::mise::ensure_installed` in the location
 /// (the github backend's mise install goes to fetch for a v-prefixed pin even if it is installed; →

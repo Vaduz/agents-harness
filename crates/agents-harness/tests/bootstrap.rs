@@ -3,7 +3,7 @@
 //! examples in pairs (→ src/agents_harness/docs/checks.md#判定表は落ちる例と落ちない例を対で持つ).
 //!
 //! bootstrap is an sh that only fetches the pinned version of harness (the mise tool name is
-//! github:Vaduz/agents-harness) from mise's location and execs it (→ docs/package.md#mise-による配布と-bootstrap). The table checks the
+//! github:Vaduz/agents-harness) from mise's location and execs it (→ docs/distribution.md#bootstrap). The table checks the
 //! following.
 //!
 //! - Size and style. The line count is at or below the limit, the first line is `#!/bin/sh`, the file is executable,

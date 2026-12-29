@@ -5,7 +5,7 @@
 #
 # The entry point is started by a path relative to this file (../bin/bootstrap). src/agents_harness/githooks/ at the root of the harness repository and
 # .agents/harness/githooks/ in a derived repository are both laid out the same way relative to the entry point (src/agents_harness/bin/bootstrap), so the same
-# file reaches the entry point in either (-> docs/package.md#mise-による配布と-bootstrap of agents-harness).
+# file reaches the entry point in either (-> docs/distribution.md#フックの設定 of agents-harness).
 # Names and addresses that must not be published are checked before the checks that take time (commit-msg does the same;
 # operations that do not run pre-commit, such as cherry-pick, are stopped by pre-push).
 . "$(dirname "$0")/names-list"

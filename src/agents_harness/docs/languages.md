@@ -3,7 +3,7 @@
 ハーネスの核（hook・guard・点検・skill）は言語に依存しない。単体の実行ファイル（`harness`）で動き、
 Node も bun も Python も前提にしない。ツールチェーンが hook の PATH で解決される保証が無いため。派生リポジトリで
 前提にするのは、bootstrap が固定したバージョンの agents-harness を起動するための mise だけ（agents-harness の
-docs/package.md の「mise による配布と bootstrap」）。
+docs/distribution.md の「bootstrap」）。
 
 一方で、言語に依存する道具（Node / TypeScript の検査器）も同梱している。これをそのまま置くと、
 その言語を持たないリポジトリで点検が真っ赤になり、本当の `fail` が埋もれる。
