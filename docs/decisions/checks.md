@@ -380,6 +380,9 @@ commit 前に回す検査の runner と、ハーネス自身の検査（`check -
   - 却下した案: `pre-merge-commit` を届ける形（Worker が打つ検査と重なる。staged が取り込んだ変更だけで、`docs_only` の判定が自分の変更を見ない。fast-forward と `--no-verify` では回らず、手順を hook に頼れない）。
   - 範囲を決める step を派生リポジトリが持つのは、これまでどおり。Worker が push の前に回す検査をどれにするかは、設定で名指す（→ [PR の形の Worker が push の前に回す検査は、設定 [tasks] push_check で名指す](./tasks.md#pr-の形の-worker-が-push-の前に回す検査は設定-tasks-push_check-で名指す)）。
 - 出どころ: 2026-12-06。Worker の測定（Issue の症状を使い捨ての派生リポジトリで測り直した）と Organizer の確認。
+- 追記（2026-12-30。checks.md の文書の書き直しで移した）:
+  - `GIT_*` を取り除く理由の実測 — `GIT_*` を引き継いだテーブルテストが仮リポジトリに置いた `<name>.md` が 3 件、本物のリポジトリに staged で残った
+    （仮リポジトリへの `git add` が本物の index に入る）。
 
 # 公開しない名前の一覧はリポジトリの外に置いて照らす
 

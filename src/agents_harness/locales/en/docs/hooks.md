@@ -31,7 +31,7 @@ or dependencies that are not installed).
 
 What counts as "paid" and what counts as "irreversible" differs from repository to repository, so
 repository-specific values are not held in the decision code and are written in the settings (→
-[One settings file](./configuration.md#one-settings-file)).
+[The settings file](./configuration.md#the-settings-file)).
 
 - Every default is empty, and the rules that use an empty value do not apply.
 - When there are no settings, the defaults are used, so the guard keeps working.
@@ -72,7 +72,7 @@ The commands written in the settings run without going through the guard.
 
 - `harness workers add`, `harness workers remove`, `harness tasks accept`, and the start of a session run the commands of
   `[[phase.<phase>]]` in the settings without confirmation (→
-  [Filling in the settings / The commands to run at fixed moments are written in [phase]](./configuration.md#the-commands-to-run-at-fixed-moments-are-written-in-phase)).
+  [Settings / The [phase] section](./configuration.md#the-phase-section)).
   The commands of the settings run from subcommands that the permission rules let through without confirmation.
 - The check before a commit and `[[watch.after_pull]]` also run commands of the settings.
 - For a repository whose origin you do not trust, read these settings before you use it.
@@ -179,4 +179,4 @@ Rows specific to a derived repository are written in the clone's own table tests
 
 The table tests of the blocking side check not only deny but also that legitimate forms pass. Work stopped by a false positive costs
 more than a missed block. The approach to table tests is described in
-[Decision tables hold failing and passing examples in pairs](./checks.md#decision-tables-hold-failing-and-passing-examples-in-pairs).
+[Table tests hold failing and passing examples](./checks.md#table-tests-hold-failing-and-passing-examples).

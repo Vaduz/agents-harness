@@ -77,24 +77,26 @@ What the harness brings in, and where it is
 - [Files each host reads](./.agents/harness/docs/layout.md#files-each-host-reads)
 - [Writing and placing skills](./.agents/harness/docs/layout.md#writing-and-placing-skills)
 
-## Filling in the settings
+## Settings
 
 How to put in the values specific to the repository
-(→ [.agents/harness/docs/configuration.md](./.agents/harness/docs/configuration.md#filling-in-the-settings)).
+(→ [.agents/harness/docs/configuration.md](./.agents/harness/docs/configuration.md#settings)).
 
-- [One settings file](./.agents/harness/docs/configuration.md#one-settings-file)
-- [The code is the authoritative list of keys](./.agents/harness/docs/configuration.md#the-code-is-the-authoritative-list-of-keys)
-- [The distributed settings show the defaults with every line commented out](./.agents/harness/docs/configuration.md#the-distributed-settings-show-the-defaults-with-every-line-commented-out)
-- [The blocking side and the non-blocking side](./.agents/harness/docs/configuration.md#the-blocking-side-and-the-non-blocking-side)
-- [Behavior on / off also goes in the settings](./.agents/harness/docs/configuration.md#behavior-on--off-also-goes-in-the-settings)
-- [Sessions and the checks before a commit](./.agents/harness/docs/configuration.md#sessions-and-the-checks-before-a-commit)
-- [Languages, GitHub, and documents](./.agents/harness/docs/configuration.md#languages-github-and-documents)
-- [The settings of the dashboard are written in the [watch] section](./.agents/harness/docs/configuration.md#the-settings-of-the-dashboard-are-written-in-the-watch-section)
-- [The commands to run at fixed moments are written in [phase]](./.agents/harness/docs/configuration.md#the-commands-to-run-at-fixed-moments-are-written-in-phase)
-- [The flow of the work is chosen in [tasks]](./.agents/harness/docs/configuration.md#the-flow-of-the-work-is-chosen-in-tasks)
-- [The display language is decided by the environment and the settings](./.agents/harness/docs/configuration.md#the-display-language-is-decided-by-the-environment-and-the-settings)
-- [The language of the messages between agents is decided by the settings](./.agents/harness/docs/configuration.md#the-language-of-the-messages-between-agents-is-decided-by-the-settings)
-- [The language of the replies to the user is chosen per role by the settings](./.agents/harness/docs/configuration.md#the-language-of-the-replies-to-the-user-is-chosen-per-role-by-the-settings)
+- [The settings file](./.agents/harness/docs/configuration.md#the-settings-file)
+- [Keys and defaults](./.agents/harness/docs/configuration.md#keys-and-defaults)
+- [Editing the settings](./.agents/harness/docs/configuration.md#editing-the-settings)
+- [The distributed settings template](./.agents/harness/docs/configuration.md#the-distributed-settings-template)
+- [The `[guard]` and `[advisory]` sections](./.agents/harness/docs/configuration.md#the-guard-and-advisory-sections)
+- [Turning behaviour on and off](./.agents/harness/docs/configuration.md#turning-behaviour-on-and-off)
+- [The `[recall]` section](./.agents/harness/docs/configuration.md#the-recall-section)
+- [The `[session]`, `[git]` and `[launch]` sections](./.agents/harness/docs/configuration.md#the-session-git-and-launch-sections)
+- [The `[git.pre_commit]` section](./.agents/harness/docs/configuration.md#the-gitpre_commit-section)
+- [The `[github]` and `[node]` sections](./.agents/harness/docs/configuration.md#the-github-and-node-sections)
+- [The `[docs]` section](./.agents/harness/docs/configuration.md#the-docs-section)
+- [The `[watch]` section](./.agents/harness/docs/configuration.md#the-watch-section)
+- [The `[phase]` section](./.agents/harness/docs/configuration.md#the-phase-section)
+- [The `[tasks]` section](./.agents/harness/docs/configuration.md#the-tasks-section)
+- [Language settings](./.agents/harness/docs/configuration.md#language-settings)
 
 ## Blocking and advisory hooks
 
@@ -110,21 +112,19 @@ be moved as it is
 - [When the guard cannot start](./.agents/harness/docs/hooks.md#when-the-guard-cannot-start)
 - [Your own guard table tests](./.agents/harness/docs/hooks.md#your-own-guard-table-tests)
 
-## Checks
+## doctor and checks
 
-The values of the cells and the states of the items in doctor, how to make decision tables, and whether to block a commit
-(→ [.agents/harness/docs/checks.md](./.agents/harness/docs/checks.md#the-approach-to-checks)).
+The values of the aspects and the states of the items in doctor, how to make decision tables, and whether to block a commit
+(→ [.agents/harness/docs/checks.md](./.agents/harness/docs/checks.md#doctor-and-checks)).
 
-- [Report "placed" and "works" separately](./.agents/harness/docs/checks.md#report-placed-and-works-separately)
-- [The values of the cells and the states of the items](./.agents/harness/docs/checks.md#the-values-of-the-cells-and-the-states-of-the-items)
-- [A form in which doctor does not break itself](./.agents/harness/docs/checks.md#a-form-in-which-doctor-does-not-break-itself)
-- [Decision tables hold failing and passing examples in pairs](./.agents/harness/docs/checks.md#decision-tables-hold-failing-and-passing-examples-in-pairs)
-- [Whether to block](./.agents/harness/docs/checks.md#whether-to-block)
-- [A non-blocking list has no automatic reader](./.agents/harness/docs/checks.md#a-non-blocking-list-has-no-automatic-reader)
-- [The checks of the harness itself are not placed in the distributed settings](./.agents/harness/docs/checks.md#the-checks-of-the-harness-itself-are-not-placed-in-the-distributed-settings)
-- [The checks before a commit do not know languages](./.agents/harness/docs/checks.md#the-checks-before-a-commit-do-not-know-languages)
+- [Aspects and item states of doctor](./.agents/harness/docs/checks.md#aspects-and-item-states-of-doctor)
 - [Running doctor](./.agents/harness/docs/checks.md#running-doctor)
-- [Items that start the host run only with --with-ai](./.agents/harness/docs/checks.md#items-that-start-the-host-run-only-with---with-ai)
+- [Items that call the AI](./.agents/harness/docs/checks.md#items-that-call-the-ai)
+- [Checks before a commit](./.agents/harness/docs/checks.md#checks-before-a-commit)
+- [Git hooks and steps](./.agents/harness/docs/checks.md#git-hooks-and-steps)
+- [When a check blocks a commit](./.agents/harness/docs/checks.md#when-a-check-blocks-a-commit)
+- [When to read the lists that do not block](./.agents/harness/docs/checks.md#when-to-read-the-lists-that-do-not-block)
+- [Table tests hold failing and passing examples](./.agents/harness/docs/checks.md#table-tests-hold-failing-and-passing-examples)
 
 ## Language guard and tools
 
@@ -166,18 +166,16 @@ What to write where, and what not to write
 - [AGENTS.md holds only a table of contents](./.agents/harness/docs/documentation.md#agentsmd-holds-only-a-table-of-contents)
 - [Write links with the file and the heading](./.agents/harness/docs/documentation.md#write-links-with-the-file-and-the-heading)
 - [Do not write Issue numbers; point to the decision record](./.agents/harness/docs/documentation.md#do-not-write-issue-numbers-point-to-the-decision-record)
-- [Keep the source of the terms in terms.md](./.agents/harness/docs/documentation.md#keep-the-source-of-the-terms-in-termsmd)
+- [Terms are defined in terms.md](./.agents/harness/docs/documentation.md#terms-are-defined-in-termsmd)
 - [Do not copy setting values and lists into documents](./.agents/harness/docs/documentation.md#do-not-copy-setting-values-and-lists-into-documents)
-- [Attach the measurement conditions to the behavior of external tools](./.agents/harness/docs/documentation.md#attach-the-measurement-conditions-to-the-behavior-of-external-tools)
+- [State the measurement conditions of external tools](./.agents/harness/docs/documentation.md#state-the-measurement-conditions-of-external-tools)
 - [Fix existing documents that contradict newly written text in the same change](./.agents/harness/docs/documentation.md#fix-existing-documents-that-contradict-newly-written-text-in-the-same-change)
-- [Only 6 kinds of markup are allowed](./.agents/harness/docs/documentation.md#only-6-kinds-of-markup-are-allowed)
-- [Define symbols by Unicode category](./.agents/harness/docs/documentation.md#define-symbols-by-unicode-category)
-- [There are 4 document checks](./.agents/harness/docs/documentation.md#there-are-4-document-checks)
-- [Matching is exact by default](./.agents/harness/docs/documentation.md#matching-is-exact-by-default)
+- [Allowed markup](./.agents/harness/docs/documentation.md#allowed-markup)
+- [The document checks](./.agents/harness/docs/documentation.md#the-document-checks)
+- [Path references must match exactly](./.agents/harness/docs/documentation.md#path-references-must-match-exactly)
 - [Write external ADRs with the repository name](./.agents/harness/docs/documentation.md#write-external-adrs-with-the-repository-name)
-- [Of the periodic review, only identifiers block a commit](./.agents/harness/docs/documentation.md#of-the-periodic-review-only-identifiers-block-a-commit)
+- [Only identifiers block a commit in the periodic review](./.agents/harness/docs/documentation.md#only-identifiers-block-a-commit-in-the-periodic-review)
 - [When writing examples in documents](./.agents/harness/docs/documentation.md#when-writing-examples-in-documents)
-- [Translations are kept in pairs with the sections of the original](./.agents/harness/docs/documentation.md#translations-are-kept-in-pairs-with-the-sections-of-the-original)
 
 ## Decisions of this repository
 

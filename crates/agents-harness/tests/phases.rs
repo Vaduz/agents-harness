@@ -1,5 +1,5 @@
 //! The decision table of `harness phases` and of the `session_start` phase (→ docs/decisions/phases.md#決まった時点フェーズに回すコマンドを設定に書き確認なしで回す). Failing and passing examples are kept in pairs
-//! (→ src/agents_harness/docs/checks.md#判定表は落ちる例と落ちない例を対で持つ).
+//! (→ src/agents_harness/docs/checks.md#テーブルテストは失敗する例と通る例を持つ).
 //!
 //! The other three phases are in tests/tasks.rs (`task_accept`) and tests/workers.rs (`worker_add` and `worker_remove`), which have the Organizer and the Workers. Here the clone is a temporary one with the settings committed,
 //! the environment is emptied, and the PATH holds only git, so nothing outside is reached.

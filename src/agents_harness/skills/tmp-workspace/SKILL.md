@@ -65,7 +65,7 @@ Claude Code の本体は、一時ファイルを `/tmp/claude-<uid>/<project>/<s
 （2026-09-19）。本体の更新でファイルの置き場もキーの名前も変わりうるので、
 `src/agents_harness/bin/bootstrap tmp-owners` が「不明」ばかり返すようになったら
 ここを測り直すこと（→
-[文書の書き方 / 外の道具のふるまいは測った条件を添える](../../docs/documentation.md#外の道具のふるまいは測った条件を添える)）。
+[文書の書き方 / 外部ツールのふるまいには測定の条件を書く](../../docs/documentation.md#外部ツールのふるまいには測定の条件を書く)）。
 
 この道具は Linux の `/proc` と Claude Code の `~/.claude/` を読む。どちらも無い環境では
 全部「不明」になる（嘘をつくよりは分からないと言う）。
@@ -107,7 +107,7 @@ Claude Code の本体は、一時ファイルを `/tmp/claude-<uid>/<project>/<s
   そのまま入ることがある（例: Playwright の `--reporter=json` は、config の `webServer.env` を出力する）。
   commit 前の検査は、足す行に鍵の形をした値があれば commit を停止する。`tmp/` のファイルも読む。
   形で見るので、知らない形の値は通る（→
-  [検査の考え方 / commit 前の検査は言語を知らない](../../docs/checks.md#commit-前の検査は言語を知らない)）。
+  [点検とチェック / 追加した行の API キーと秘密鍵の確認](../../docs/checks.md#追加した行の-api-キーと秘密鍵の確認)）。
   push した値は取り消せないので、外へ出た鍵は作り直す。
 - 一度追跡したファイルに gitignore は効かない。以後は普通の追跡ファイルとして
   `git status` に出続けるので、要らなくなったら

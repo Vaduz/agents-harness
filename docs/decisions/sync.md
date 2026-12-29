@@ -257,7 +257,7 @@ tag と Release と資産は release に置く。固定と導入の今の形の�
   secrets.<名前> }}` を置く形では取れた。
 - 決定: agents-harness の contents の read だけを持つ fine-grained PAT を派生リポジトリの secret に置き、ハーネスを入れる工程の env に
   `MISE_GITHUB_TOKEN` として渡す。書き場所は
-  [設定を埋める / 言語と GitHub と文書](../../src/agents_harness/docs/configuration.md#言語と-github-と文書)の `[github]` の項目の下の子の
+  [設定 / [github] と [node] の節](../../src/agents_harness/docs/configuration.md#github-と-node-の節)の `[github]` の項目の下の子の
   項目にし、測った条件を添える。job や workflow の env・mise-action の入力は確認していない形として明記した。README には足さない。
 - 理由と却下した案: 渡し方に落とし穴があり、落ちてから気付く形のため、文書に条件つきで書く。読み取り専用の deploy key（SSH）は git の
   取得用で、Release の資産には使えない。却下した案: 工程の env の `GITHUB_TOKEN`（上の実測で取れない）。doctor に、CI の workflow が

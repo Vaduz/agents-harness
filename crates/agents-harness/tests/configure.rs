@@ -1,5 +1,5 @@
 //! Decision table for `harness config`, run on the built binary in a temporary clone: the output, the exit code, and what is written. A
-//! failing example is paired with a passing one of the same command (→ src/agents_harness/docs/checks.md#判定表は落ちる例と落ちない例を対で持つ).
+//! failing example is paired with a passing one of the same command (→ src/agents_harness/docs/checks.md#テーブルテストは失敗する例と通る例を持つ).
 //! The dialogue itself is driven through a reader in the unit tests of `configure::ask`; here the command is run without a terminal, which
 //! is the case the dialogue must refuse.
 

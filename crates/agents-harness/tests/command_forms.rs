@@ -2,7 +2,7 @@
 //!
 //! In a temporary directory it builds a stand-in for the harness repository (a git clone that holds the crate's Cargo.toml and
 //! role texts and skills) and launches command-forms of the built binary. It holds failing examples and passing examples in
-//! pairs (→ src/agents_harness/docs/checks.md#判定表は落ちる例と落ちない例を対で持つ). The reading of the forms is checked by the
+//! pairs (→ src/agents_harness/docs/checks.md#テーブルテストは失敗する例と通る例を持つ). The reading of the forms is checked by the
 //! crate's unit tests (crates/agents-harness/src/devtools/command_forms.rs).
 
 mod common;

@@ -37,7 +37,7 @@ In a commit that moves a file, put both the destination and the source in the pa
 - In the working tree the source appears to be gone, so the checks pass too, and it is found only after cloning.
 
 The on / off switches of the rules are in `[git]` (→
-[Filling in the settings / The blocking side and the non-blocking side](./configuration.md#the-blocking-side-and-the-non-blocking-side)).
+[Settings / The [guard] and [advisory] sections](./configuration.md#the-guard-and-advisory-sections)).
 
 # Put working files in tmp/ of the repository
 

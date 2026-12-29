@@ -1,7 +1,7 @@
 //! The all-commented settings template that init places.
 //!
 //! The keys and the values come from `defaults`, so the template does not need to be edited when a key is added (→
-//! src/agents_harness/docs/configuration.md#配る設定は全行コメントで既定値を見せる).
+//! src/agents_harness/docs/configuration.md#配布する設定のテンプレート).
 
 use super::defaults;
 use super::paths::paths_for;
@@ -23,7 +23,7 @@ pub fn template_in(lang: crate::i18n::Lang) -> String {
         "エージェント共有設定の固有値。hook と検査器はここだけを読む（init が既定値から書いた雛形）。\n\
          \n\
          全行がコメントで、各行はコードの既定値を見せる。コメントを外した行だけが効く。\n\
-         キーの意味の正本はコード（ハーネスの文書「設定を埋める」の節「キーの一覧はコードが正本」）。\n\
+         キーの意味の正本はコード（ハーネスの文書「設定」の節「キーと既定値」）。\n\
          確認は harness doctor。"
     );
     let mut lines: Vec<String> = header
@@ -83,7 +83,7 @@ pub fn template_in(lang: crate::i18n::Lang) -> String {
 /// The settings template that init places. Of `template_in(lang)`, only the `repository` line of
 /// `[language]` is made active, and `lang` is written. The repository's language is decided when it is created, so that
 /// the clone's language does not change even if the default language changes (→
-/// src/agents_harness/docs/configuration.md#配る設定は全行コメントで既定値を見せる). The other lines are the same as `template_in`.
+/// src/agents_harness/docs/configuration.md#配布する設定のテンプレート). The other lines are the same as `template_in`.
 pub fn scaffold_in(lang: crate::i18n::Lang) -> String {
     let mut out = Vec::new();
     let mut in_language = false;

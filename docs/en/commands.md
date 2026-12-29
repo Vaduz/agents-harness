@@ -233,7 +233,7 @@ Exit codes:
   a form whose line cannot be identified (an inline table and the like), no settings file (get shows the default), or the questions without a terminal.
 - 2: wrong arguments.
 
-For the details, see src/agents_harness/locales/en/docs/configuration.md#one-settings-file.
+For the details, see src/agents_harness/locales/en/docs/configuration.md#the-settings-file.
 ```
 
 ### template
@@ -419,7 +419,7 @@ Exit codes:
     1  a step failed
     2  wrong arguments (an unknown flag, an argument that is no mode, a second mode, or --harness outside the harness repository)
 
-For details, see src/agents_harness/locales/en/docs/checks.md#the-checks-before-a-commit-do-not-know-languages.
+For details, see src/agents_harness/locales/en/docs/checks.md#checks-before-a-commit.
 ```
 
 ### doctor
@@ -470,7 +470,7 @@ Exit codes:
     1  an item is defect or partial
     2  wrong arguments (an unknown flag, a surplus argument, or an id that is not an H item), or --with-ai in CI
 
-For details, see src/agents_harness/locales/en/docs/checks.md#the-values-of-the-cells-and-the-states-of-the-items.
+For details, see src/agents_harness/locales/en/docs/checks.md#aspects-and-item-states-of-doctor.
 ```
 
 ### guard-cases
@@ -820,7 +820,7 @@ Exit codes:
     1  there are problems
     2  unknown flag
 
-For details, see src/agents_harness/locales/en/docs/documentation.md#there-are-4-document-checks.
+For details, see src/agents_harness/locales/en/docs/documentation.md#the-document-checks.
 ```
 
 ### markup
@@ -852,7 +852,7 @@ Exit codes:
     1  there are problems, or a given file cannot be read
     2  unknown flag
 
-For details, see src/agents_harness/locales/en/docs/documentation.md#only-6-kinds-of-markup-are-allowed.
+For details, see src/agents_harness/locales/en/docs/documentation.md#allowed-markup.
 ```
 
 ### terms
@@ -869,7 +869,7 @@ Checks documents for old terms, shows the word to use for each, and ends with ex
 
 Words it looks for:
 - The 「使わない」 (do not use) words of the list of terms that comes with the harness (src/agents_harness/locales/en/docs/terms.md#terms).
-- In a repository that uses the harness, only those listed as 「派生でも検査」 (check in derived repositories too).
+- In a repository that uses the harness, only those listed as 「派生でもチェック」 (check in derived repositories too).
 - A line of text that contains such a word is a problem. The inside of code blocks, inline code and frontmatter is not read.
 
 Targets:
@@ -888,7 +888,7 @@ Exit codes:
     1  there are problems, or a given file cannot be read
     2  unknown flag, or --staged together with file names
 
-For details, see src/agents_harness/locales/en/docs/documentation.md#keep-the-source-of-the-terms-in-termsmd.
+For details, see src/agents_harness/locales/en/docs/documentation.md#terms-are-defined-in-termsmd.
 ```
 
 ### claims
@@ -915,7 +915,7 @@ Exit codes:
     1  there is an undeclared identifier, or a given file cannot be read (also with --no-gate and --json)
     2  unknown flag
 
-For details, see src/agents_harness/locales/en/docs/documentation.md#of-the-periodic-review-only-identifiers-block-a-commit.
+For details, see src/agents_harness/locales/en/docs/documentation.md#only-identifiers-block-a-commit-in-the-periodic-review.
 ```
 
 ### drift
@@ -942,7 +942,7 @@ Exit codes:
     0  printed (also when no section matched), or [docs] enabled = false
     2  unknown flag, surplus argument
 
-For details, see src/agents_harness/locales/en/docs/documentation.md#of-the-periodic-review-only-identifiers-block-a-commit.
+For details, see src/agents_harness/locales/en/docs/documentation.md#only-identifiers-block-a-commit-in-the-periodic-review.
 ```
 
 ### doc-search
@@ -1182,6 +1182,9 @@ Launch arguments:
 
 More steps when another pane is restarted:
 - Before the restart, the files of worker_copy_files in [launch] are copied from the Organizer's clone to the Worker clone.
+- Also with --resume, a claude Worker gets the model and effort of worker_odd_* or worker_even_* in [launch] that match its number.
+- When the pinned version of the clone is older than v2.39.0, it is not restarted, except with --resume.
+- With --new, and when --closed restarts the pane, it reads the pane's screen for up to 45 seconds after the start and prints whether it stopped at a trust screen.
 - With --new and --closed, the directories under `tmp/claude-<8 characters>-*/` of that clone that belong to no running conversation are deleted. Only for a clone whose task has ended; a directory with files that git tracks is kept. Nothing is deleted with [harness] worker_tmp_clean = false.
 
 What --closed does ([harness] worker_on_close, auto by default):
@@ -1228,6 +1231,8 @@ Settings it uses:
 - One window holds at most 4 Worker panes; further ones go into the next window.
 - The launch line is built from worker_flags in [launch] (codex_worker_flags with --agent codex).
 - add and open copy the files of worker_copy_files in [launch] to the Worker clone before they open the pane.
+- add and open read the pane's screen for up to 45 seconds after the start and print whether it stopped at a trust screen.
+- add and open do not open a pane when the pinned version of the clone is older than v2.39.0.
 - add, remove, set and open are run in the Organizer's pane. They do not run when the settings file has changes that are not committed.
 
 Subcommands:
@@ -1247,7 +1252,7 @@ The conversation of open:
 - --new opens a new conversation. Use it when the previous conversation should not be continued. A Codex Worker takes only --new.
 - --resume opens the transcript of the clone (`<id>.jsonl` under `~/.claude/projects/`) that was written last.
 - --resume <conversation id> opens that conversation. The id is a lower-case UUID, and the clone needs its transcript.
-- --check lists the candidates, newest first.
+- --check lists the candidates, newest first, and shows whether one matches the conversation that the task record holds.
 
 The values of set:
 - Without both --model and --effort, it takes the values of worker_odd_* or worker_even_* in [launch] that match the number.
@@ -1452,7 +1457,7 @@ Exit codes:
     1  cannot read, the sessions that match are not exactly one, or the settings do not allow it
     2  a mistake in the arguments
 
-For details, see src/agents_harness/locales/en/docs/configuration.md#behavior-on--off-also-goes-in-the-settings.
+For details, see src/agents_harness/locales/en/docs/configuration.md#the-recall-section.
 ```
 
 ### phases
@@ -1495,7 +1500,7 @@ Exit codes:
     1  the settings have a mistake or cannot be read
     2  a mistake in the arguments
 
-For details, see src/agents_harness/locales/en/docs/configuration.md#the-commands-to-run-at-fixed-moments-are-written-in-phase.
+For details, see src/agents_harness/locales/en/docs/configuration.md#the-phase-section.
 ```
 
 ### schedule
@@ -1539,7 +1544,7 @@ Exit codes:
     1  stopped, or the settings have a mistake
     2  a mistake in the arguments
 
-For details, see src/agents_harness/locales/en/docs/configuration.md#the-settings-of-the-dashboard-are-written-in-the-watch-section.
+For details, see src/agents_harness/locales/en/docs/configuration.md#the-watch-section.
 ```
 
 ### stats

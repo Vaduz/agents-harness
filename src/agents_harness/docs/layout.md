@@ -16,7 +16,7 @@
 どのリポジトリにもあるディレクトリは、次のとおり。
 
 - `.config/` — 設定のディレクトリ。フックとチェッカーの固有の値は `.config/agent-harness.toml` に定義する（→
-  [設定は 1 ファイル](./configuration.md#設定は-1-ファイル)）。
+  [設定ファイル](./configuration.md#設定ファイル)）。
 - `.agents/`・`.claude/`・`.codex` — ホストが決まった場所から読むエントリーポイント（→ [ホストが読むファイル](#ホストが読むファイル)）。
 - `log/` — 実行時のログ（`agent/` はセッションごとの編集の記録）。中身は gitignore し、`.gitkeep` だけを追跡してディレクトリを残す。
 - `tmp/` — 一時的な作業のディレクトリ。中身は gitignore し、`.gitkeep` だけを追跡する。規則は tmp-workspace の skill の
@@ -60,7 +60,7 @@ skill は役割で 2 つに分かれる。
 - seed は `harness template apply` と `harness install` で受け取る（→ `harness template -h`・`harness install -h`）。
 - 適用の記録が無い clone では `harness install` は seed を適用しないので、1 回目は人が `harness template apply` を実行する。
 - 適用する訳の言語は、設定の `[language] repository` で決まる（言語を替えたときの扱いは
-  [設定を埋める / 表示の言語は環境と設定で決める](./configuration.md#表示の言語は環境と設定で決める)）。
+  [設定 / 表示の言語](./configuration.md#表示の言語)）。
 - 配布をやめた seed のコピーは、編集していなければ sync が削除し、編集していれば変えずに表示する（→ `harness sync -h`）。
 
 ## 一部のキーをマージするファイル
@@ -180,7 +180,7 @@ harness <サブコマンド>
 実体は 1 か所に置き、各ホストは、そこを指す symlink とフックの設定から読む。同じ規則のコピーを 2 つ持つと片方だけが古くなり、「Claude では
 止まるが Codex では止まらない」状態が、何も知らせずに起きるためである。ホストのふるまいは、このリポジトリの commit と無関係に変わるので、
 記述と実際が違えば測り直す（→
-[文書の書き方 / 外の道具のふるまいは測った条件を添える](./documentation.md#外の道具のふるまいは測った条件を添える)）。
+[文書の書き方 / 外部ツールのふるまいには測定の条件を書く](./documentation.md#外部ツールのふるまいには測定の条件を書く)）。
 
 `.agents/` の直下には、決まった場所から読まれるものだけを置く。移動すると、読む側が見つけられなくなる。
 
@@ -206,7 +206,7 @@ harness <サブコマンド>
 - 読み込みは通るので、skill とフックは有効なまま、書き込みだけが何も表示せずに失敗する。
 - 失敗する書き込みには、permission の保存と、resume 用ファイルの書き出しなどがある。
 - 該当する書き込みの数と、観測した Claude Code のバージョンは確認していない（→
-  [文書の書き方 / 外の道具のふるまいは測った条件を添える](./documentation.md#外の道具のふるまいは測った条件を添える)）。
+  [文書の書き方 / 外部ツールのふるまいには測定の条件を書く](./documentation.md#外部ツールのふるまいには測定の条件を書く)）。
 
 個人の設定は追跡しない。`.claude/settings.local.json` は環境ごとに違うので、`.gitignore` に入れる。
 
@@ -245,7 +245,7 @@ Codex は、信頼を与えた clone でだけフックを起動する。
 - 前者は、公式ドキュメント（[Manage Claude's memory](https://code.claude.com/docs/en/memory) の
   "When AGENTS.md support is unavailable" と "When Claude Code reads AGENTS.md"）を 2026-09-19 に読んだもので、手元では測っていない。
 - 後者は、Claude Code 2.1.278 で 2026-09-21 に確認した（→
-  [文書の書き方 / 外の道具のふるまいは測った条件を添える](./documentation.md#外の道具のふるまいは測った条件を添える)）。
+  [文書の書き方 / 外部ツールのふるまいには測定の条件を書く](./documentation.md#外部ツールのふるまいには測定の条件を書く)）。
 
 # skill の書き方と保存先
 

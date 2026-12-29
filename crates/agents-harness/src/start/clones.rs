@@ -7,7 +7,7 @@
 //! role prompt, `$(cat …)` in the layout stays empty at launch, and a Worker without a role prompt comes up (measured). A one-line warning is
 //! not enough. The exec right after hands the screen to tmux, so the user would see that line only after all panes have finished starting. The fix is
 //! unique (`git pull --ff-only` in that clone), so it is made a blocking form (→
-//! src/agents_harness/docs/checks.md#止めるかどうか).
+//! src/agents_harness/docs/checks.md#commit-を止める条件).
 
 use std::io::Write;
 use std::path::{Path, PathBuf};

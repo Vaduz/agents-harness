@@ -19,7 +19,7 @@ holds) in docs/distribution.md of agents-harness).
 The following directories exist in every repository.
 
 - `.config/`: the directory of the settings. The repository-specific values of the hooks and the checkers are defined in
-  `.config/agent-harness.toml` (→ [One settings file](./configuration.md#one-settings-file)).
+  `.config/agent-harness.toml` (→ [The settings file](./configuration.md#the-settings-file)).
 - `.agents/`, `.claude/`, `.codex`: the entry points that the hosts read from fixed locations
   (→ [Files each host reads](#files-each-host-reads)).
 - `log/`: logs written at run time (`agent/` holds the record of the edits of each session). The contents are gitignored,
@@ -76,7 +76,7 @@ The role prompts of a derived repository are distributed files and are in `.agen
   first time.
 - The language of the translation that is applied follows `[language] repository` of the settings (for what happens when the language is
   changed, see
-  [Filling in the settings / The display language is decided by the environment and the settings](./configuration.md#the-display-language-is-decided-by-the-environment-and-the-settings)).
+  [Settings / The display language](./configuration.md#the-display-language)).
 - A copy of a seed that is no longer distributed is deleted by sync if it was not edited, and is left unchanged and listed if it was edited
   (→ `harness sync -h`).
 
@@ -222,7 +222,7 @@ The actual files are placed in one location, and each host reads them through sy
 With two copies of the same rule, only one of them would become old, and a state of "blocked in Claude but not in Codex" would arise
 without any notice. The behavior of the hosts changes independently of the commits of this repository, so if a description and the
 actual behavior differ, measure again (→
-[Writing documents / Attach the measurement conditions to the behavior of external tools](./documentation.md#attach-the-measurement-conditions-to-the-behavior-of-external-tools)).
+[Writing documents / State the measurement conditions of external tools](./documentation.md#state-the-measurement-conditions-of-external-tools)).
 
 Only things read from fixed locations are placed directly under `.agents/`. If they were moved, the readers could not find them.
 
@@ -250,7 +250,7 @@ Do not make `.claude` itself a symlink.
 - Reading works, so the skills and the hooks stay in effect, and only writing fails without showing anything.
 - The writes that fail include saving permissions and writing the file for resume.
 - How many writes are affected, and the version of Claude Code that was observed, have not been confirmed (→
-  [Writing documents / Attach the measurement conditions to the behavior of external tools](./documentation.md#attach-the-measurement-conditions-to-the-behavior-of-external-tools)).
+  [Writing documents / State the measurement conditions of external tools](./documentation.md#state-the-measurement-conditions-of-external-tools)).
 
 Personal settings are not tracked. `.claude/settings.local.json` differs by environment, so it is put in `.gitignore`.
 
@@ -294,7 +294,7 @@ That `AGENTS.md` is not read when `CLAUDE.md` exists, and that both are read whe
   AGENTS.md" in [Manage Claude's memory](https://code.claude.com/docs/en/memory)) on 2026-09-19, and it has not been measured
   locally.
 - The latter was confirmed with Claude Code 2.1.278 on 2026-09-21 (→
-  [Writing documents / Attach the measurement conditions to the behavior of external tools](./documentation.md#attach-the-measurement-conditions-to-the-behavior-of-external-tools)).
+  [Writing documents / State the measurement conditions of external tools](./documentation.md#state-the-measurement-conditions-of-external-tools)).
 
 # Writing and placing skills
 

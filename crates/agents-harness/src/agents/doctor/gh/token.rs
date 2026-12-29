@@ -119,7 +119,7 @@ pub static TOKEN_DECLS: &[&Decl] = &[&WORKFLOWS_DIR, &STEP_SECRET, &SECRET_EXIST
 
 /// GH-token: whether the step of a CI workflow that installs the harness gets a GitHub token (the job's own token or a
 /// secret). Without one the queries count against the limit of the runner's IP, which hosted runners share
-/// (how it is passed and why: src/agents_harness/docs/configuration.md#言語と-github-と文書).
+/// (how it is passed and why: src/agents_harness/docs/configuration.md#github-と-node-の節).
 ///
 /// - The installing step is the first step of each job, from the top, that may install (`install_kind`): (a) a `run:`
 ///   that launches bootstrap (including the entry point of the previous version), (b) a `run:` with `mise install`

@@ -1,5 +1,5 @@
 //! Decision table for the tool that sweeps the ledger (`harness link-sweep`). Each form has a case that fails paired with one
-//! that does not (→ src/agents_harness/docs/checks.md#判定表は落ちる例と落ちない例を対で持つ).
+//! that does not (→ src/agents_harness/docs/checks.md#テーブルテストは失敗する例と通る例を持つ).
 
 use std::fs;
 

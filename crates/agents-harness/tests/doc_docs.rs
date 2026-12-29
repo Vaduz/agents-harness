@@ -5,7 +5,7 @@
 //! that look at functions directly (slug, headings, link extraction, the column where a comment starts, and the
 //! replacement for the lookbehind of `ADR NNNN`) are covered by the crate's unit tests (the tests in
 //! src/doc/check_docs/). Each case that fails is paired with one
-//! that does not (→ src/agents_harness/docs/checks.md#判定表は落ちる例と落ちない例を対で持つ).
+//! that does not (→ src/agents_harness/docs/checks.md#テーブルテストは失敗する例と通る例を持つ).
 
 mod common;
 mod doc_tree;

@@ -715,7 +715,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //     1  an item is defect or partial
         //     2  wrong arguments (an unknown flag, a surplus argument, or an id that is not an H item), or --with-ai in CI
         //
-        // For details, see src/agents_harness/docs/checks.md#欄の値と項目の状態.
+        // For details, see src/agents_harness/docs/checks.md#doctor-の観点と項目の状態.
         "doctor" => Some((agents::doctor::help::description, agents::doctor::main)),
         // harness install -h
         // install — installs the pinned version and sets up this clone
@@ -840,7 +840,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //     1  a step failed
         //     2  wrong arguments (an unknown flag, an argument that is no mode, a second mode, or --harness outside the harness repository)
         //
-        // For details, see src/agents_harness/docs/checks.md#commit-前の検査は言語を知らない.
+        // For details, see src/agents_harness/docs/checks.md#commit-前のチェック.
         "check" => Some((checks::description, checks::main)),
         // harness lint -h
         // lint — runs the linter for each file extension
@@ -972,7 +972,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //     1  there are problems
         //     2  unknown flag
         //
-        // For details, see src/agents_harness/docs/documentation.md#文書の検査は-4-本.
+        // For details, see src/agents_harness/docs/documentation.md#文書のチェック.
         "docs" => Some((doc::check_docs::description, doc::check_docs::main)),
         // harness markup -h
         // markup — checks the Markdown notation of the documents
@@ -1001,7 +1001,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //     1  there are problems, or a given file cannot be read
         //     2  unknown flag
         //
-        // For details, see src/agents_harness/docs/documentation.md#使ってよい記法は-6-つ.
+        // For details, see src/agents_harness/docs/documentation.md#使ってよい記法.
         "markup" => Some((doc::check_markup::description, doc::check_markup::main)),
         // harness terms -h
         // terms — checks the documents for old terms
@@ -1015,7 +1015,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //
         // Words it looks for:
         // - The 「使わない」 (do not use) words of the list of terms that comes with the harness (src/agents_harness/docs/terms.md#用語).
-        // - In a repository that uses the harness, only those listed as 「派生でも検査」 (check in derived repositories too).
+        // - In a repository that uses the harness, only those listed as 「派生でもチェック」 (check in derived repositories too).
         // - A line of text that contains such a word is a problem. The inside of code blocks, inline code and frontmatter is not read.
         //
         // Targets:
@@ -1034,7 +1034,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //     1  there are problems, or a given file cannot be read
         //     2  unknown flag, or --staged together with file names
         //
-        // For details, see src/agents_harness/docs/documentation.md#用語の正本は-termsmd-に置く.
+        // For details, see src/agents_harness/docs/documentation.md#用語の定義は-termsmd-に置く.
         "terms" => Some((doc::check_terms::description, doc::check_terms::main)),
         // harness claims -h
         // claims — lists the identifiers in the documents that are not in the source, and the countable claims
@@ -1058,7 +1058,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //     1  there is an undeclared identifier, or a given file cannot be read (also with --no-gate and --json)
         //     2  unknown flag
         //
-        // For details, see src/agents_harness/docs/documentation.md#定期精査のうち-commit-を止めるのは識別子だけ.
+        // For details, see src/agents_harness/docs/documentation.md#定期精査で-commit-を止めるのは識別子だけ.
         "claims" => Some((doc::doc_claims::description, doc::doc_claims::main)),
         // harness drift -h
         // drift — orders document sections by how often only the code they refer to changed
@@ -1082,7 +1082,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //     0  printed (also when no section matched), or [docs] enabled = false
         //     2  unknown flag, surplus argument
         //
-        // For details, see src/agents_harness/docs/documentation.md#定期精査のうち-commit-を止めるのは識別子だけ.
+        // For details, see src/agents_harness/docs/documentation.md#定期精査で-commit-を止めるのは識別子だけ.
         "drift" => Some((doc::doc_drift::description, doc::doc_drift::main)),
         // harness doc-search -h
         // doc-search — searches the sections of the documents for words
@@ -1414,7 +1414,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //   a form whose line cannot be identified (an inline table and the like), no settings file (get shows the default), or the questions without a terminal.
         // - 2: wrong arguments.
         //
-        // For the details, see src/agents_harness/docs/configuration.md#設定は-1-ファイル.
+        // For the details, see src/agents_harness/docs/configuration.md#設定ファイル.
         "config" => Some((configure::description, configure::main)),
         // harness start -h
         // start — starts the tmux session of the Organizer and the Workers
@@ -1529,6 +1529,9 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //
         // More steps when another pane is restarted:
         // - Before the restart, the files of worker_copy_files in [launch] are copied from the Organizer's clone to the Worker clone.
+        // - Also with --resume, a claude Worker gets the model and effort of worker_odd_* or worker_even_* in [launch] that match its number.
+        // - When the pinned version of the clone is older than v2.39.0, it is not restarted, except with --resume.
+        // - With --new, and when --closed restarts the pane, it reads the pane's screen for up to 45 seconds after the start and prints whether it stopped at a trust screen.
         // - With --new and --closed, the directories under `tmp/claude-<8 characters>-*/` of that clone that belong to no running conversation are deleted. Only for a clone whose task has ended; a directory with files that git tracks is kept. Nothing is deleted with [harness] worker_tmp_clean = false.
         //
         // What --closed does ([harness] worker_on_close, auto by default):
@@ -1572,6 +1575,8 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         // - One window holds at most 4 Worker panes; further ones go into the next window.
         // - The launch line is built from worker_flags in [launch] (codex_worker_flags with --agent codex).
         // - add and open copy the files of worker_copy_files in [launch] to the Worker clone before they open the pane.
+        // - add and open read the pane's screen for up to 45 seconds after the start and print whether it stopped at a trust screen.
+        // - add and open do not open a pane when the pinned version of the clone is older than v2.39.0.
         // - add, remove, set and open are run in the Organizer's pane. They do not run when the settings file has changes that are not committed.
         //
         // Subcommands:
@@ -1591,7 +1596,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         // - --new opens a new conversation. Use it when the previous conversation should not be continued. A Codex Worker takes only --new.
         // - --resume opens the transcript of the clone (`<id>.jsonl` under `~/.claude/projects/`) that was written last.
         // - --resume <conversation id> opens that conversation. The id is a lower-case UUID, and the clone needs its transcript.
-        // - --check lists the candidates, newest first.
+        // - --check lists the candidates, newest first, and shows whether one matches the conversation that the task record holds.
         //
         // The values of set:
         // - Without both --model and --effort, it takes the values of worker_odd_* or worker_even_* in [launch] that match the number.
@@ -1907,7 +1912,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //     1  the settings have a mistake or cannot be read
         //     2  a mistake in the arguments
         //
-        // For details, see src/agents_harness/docs/configuration.md#決まった時点で回すコマンドは-phase-に書く.
+        // For details, see src/agents_harness/docs/configuration.md#phase-の節.
         "phases" => Some((phases::description, phases::main)),
         // harness schedule -h
         // schedule — lists and approves the requests sent to the Organizer at set times
@@ -1948,7 +1953,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //     1  stopped, or the settings have a mistake
         //     2  a mistake in the arguments
         //
-        // For details, see src/agents_harness/docs/configuration.md#dashboard-の設定は-watch-の節に書く.
+        // For details, see src/agents_harness/docs/configuration.md#watch-の節.
         "schedule" => Some((schedule::description, schedule::main)),
         // harness recall -h
         // recall — searches the saved messages and commands of sessions
@@ -2012,7 +2017,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //     1  cannot read, the sessions that match are not exactly one, or the settings do not allow it
         //     2  a mistake in the arguments
         //
-        // For details, see src/agents_harness/docs/configuration.md#ふるまいのオン--オフも設定に出す.
+        // For details, see src/agents_harness/docs/configuration.md#recall-の節.
         "recall" => Some((recall::description, recall::main)),
         // harness stats -h
         // stats — tallies the watch and task records into tables and an HTML file

@@ -1,5 +1,5 @@
-//! Decision table for the display language (→ src/agents_harness/docs/configuration.md#表示の言語は環境と設定で決める).
-//! It holds failing examples and passing examples in pairs (→ src/agents_harness/docs/checks.md#判定表は落ちる例と落ちない例を対で持つ).
+//! Decision table for the display language (→ src/agents_harness/docs/configuration.md#表示の言語).
+//! It holds failing examples and passing examples in pairs (→ src/agents_harness/docs/checks.md#テーブルテストは失敗する例と通る例を持つ).
 //!
 //! The other decision tables launch with the language pinned by `AGENTS_HARNESS_LANG=ja` (`common::LANG_ENV`). This one
 //! removes or overrides the pin, and checks that `main()` of the executable decides the language from the environment
@@ -313,7 +313,7 @@ fn representative_help_follows_the_language() {
         "{doctor}"
     );
     assert!(
-        doctor.ends_with("For details, see .agents/harness/docs/checks.md#欄の値と項目の状態.\n"),
+        doctor.ends_with("For details, see .agents/harness/docs/checks.md#doctor-の観点と項目の状態.\n"),
         "{doctor}"
     );
     assert!(
@@ -322,7 +322,7 @@ fn representative_help_follows_the_language() {
     );
     let check = help_body(&root, "check", &en);
     assert!(
-        check.contains("For details, see .agents/harness/docs/checks.md#commit-前の検査は言語を知らない."),
+        check.contains("For details, see .agents/harness/docs/checks.md#commit-前のチェック."),
         "{check}"
     );
     let sync = help_body(&root, "sync", &en);

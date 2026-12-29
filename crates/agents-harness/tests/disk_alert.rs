@@ -1,5 +1,5 @@
 //! The notice that the free space of the disk is low, told by a real `harness watch` to a fake Organizer (→ docs/decisions/architecture.md#watch-はディスクの空きが少ないことを-organizer-へ-1-回だけ知らせる).
-//! It holds a failing and a passing example as a pair (→ src/agents_harness/docs/checks.md#判定表は落ちる例と落ちない例を対で持つ).
+//! It holds a failing and a passing example as a pair (→ src/agents_harness/docs/checks.md#テーブルテストは失敗する例と通る例を持つ).
 //!
 //! The binary has no way to be told a false free space (no environment variable, no setting), and the watch reads the real one, so the case makes the space really small: the watch is started in a new mount namespace (`unshare -rm`, no
 //! privilege needed where the kernel allows it) in which a 2 MiB `tmpfs` is mounted on a directory of the Organizer's clone, almost filled, and the watch is run with that directory as its working directory. Nothing outside the namespace

@@ -38,8 +38,8 @@ static CONTINUATION_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^\s+(\S.
 /// The name of the section that holds the list.
 const SECTION: &str = "用語";
 const FIELD_BANNED: &str = "使わない";
-const FIELD_DERIVED: &str = "派生でも検査";
-/// The value of `派生でも検査` when no word is checked in derived repositories.
+const FIELD_DERIVED: &str = "派生でもチェック";
+/// The value of `派生でもチェック` when no word is checked in derived repositories.
 const NONE: &str = "無し";
 
 fn code_spans(text: &str) -> Vec<String> {
@@ -62,9 +62,9 @@ enum Field {
 /// What the scan of the list found before the items are checked.
 struct Scanned {
     terms: Vec<Term>,
-    /// The text of `派生でも検査` of each item, held until the item ends because `無し` is not a code span.
+    /// The text of `派生でもチェック` of each item, held until the item ends because `無し` is not a code span.
     derived_text: Vec<String>,
-    /// Whether each item has the `派生でも検査` line.
+    /// Whether each item has the `派生でもチェック` line.
     derived_seen: Vec<bool>,
     found_section: bool,
 }
@@ -139,7 +139,7 @@ fn scan_list(text: &str) -> Scanned {
     scanned
 }
 
-/// The problems of the form of one item (no word to use, no `使わない`, no `派生でも検査`, a word of `派生でも検査` that is
+/// The problems of the form of one item (no word to use, no `使わない`, no `派生でもチェック`, a word of `派生でもチェック` that is
 /// not in `使わない`).
 fn item_problems(term: &Term, has_derived_field: bool) -> Vec<ListProblem> {
     let mut problems = Vec::new();
@@ -167,7 +167,7 @@ fn item_problems(term: &Term, has_derived_field: bool) -> Vec<ListProblem> {
             line: term.line,
             message: msg!(
                 "terms.list.no_derived",
-                "項目「{used}」に `- 派生でも検査: ` の行が無い。語はインラインコードで書き、無ければ `無し` と書く",
+                "項目「{used}」に `- 派生でもチェック: ` の行が無い。語はインラインコードで書き、無ければ `無し` と書く",
                 used = term.used
             ),
         });
@@ -178,7 +178,7 @@ fn item_problems(term: &Term, has_derived_field: bool) -> Vec<ListProblem> {
                 line: term.line,
                 message: msg!(
                     "terms.list.derived_outside",
-                    "項目「{used}」の `派生でも検査` にある語「{word}」が、`使わない` に無い",
+                    "項目「{used}」の `派生でもチェック` にある語「{word}」が、`使わない` に無い",
                     used = term.used,
                     word = word
                 ),
@@ -189,7 +189,7 @@ fn item_problems(term: &Term, has_derived_field: bool) -> Vec<ListProblem> {
 }
 
 /// Reads the list of the terms. Returns the items and the problems of the form (an item without `使わない`, a word of
-/// `派生でも検査` that is not in `使わない`, no section, no item).
+/// `派生でもチェック` that is not in `使わない`, no section, no item).
 pub(super) fn parse_terms(text: &str) -> (Vec<Term>, Vec<ListProblem>) {
     let Scanned {
         mut terms,
@@ -228,9 +228,9 @@ pub(super) fn parse_terms(text: &str) -> (Vec<Term>, Vec<ListProblem>) {
 /// of reading the list and the tests of matching prose share it.
 #[cfg(test)]
 pub(super) const LIST: &str = "# 用語\n\n## 文体\n\n本文。\n\n## 用語\n\n\
-- `バージョンを上げる`\n  - 意味: 版を新しくする。\n  - 使わない: `版上げ`\n  - 派生でも検査: `版上げ`\n\
-- `イベント`\n  - 意味: 起きたこと。\n  - 使わない: `出来事`・`事象`\n  - 派生でも検査: `無し`\n\
-- `再起動`\n  - 意味: 起動し直すこと。\n  - 使わない: `起こし直`・`起き直`\n  - 派生でも検査: `起こし直`\n  - 備考: 例外あり。\n";
+- `バージョンを上げる`\n  - 意味: 版を新しくする。\n  - 使わない: `版上げ`\n  - 派生でもチェック: `版上げ`\n\
+- `イベント`\n  - 意味: 起きたこと。\n  - 使わない: `出来事`・`事象`\n  - 派生でもチェック: `無し`\n\
+- `再起動`\n  - 意味: 起動し直すこと。\n  - 使わない: `起こし直`・`起き直`\n  - 派生でもチェック: `起こし直`\n  - 備考: 例外あり。\n";
 
 #[cfg(test)]
 mod tests {
@@ -270,27 +270,27 @@ mod tests {
         assert_eq!(count("# 文体\n\n本文。\n"), 1, "no section");
         assert_eq!(count("# 用語\n\n本文だけ。\n"), 1, "no entries");
         assert_eq!(
-            count("# 用語\n\n- `a`\n  - 派生でも検査: 無し\n"),
+            count("# 用語\n\n- `a`\n  - 派生でもチェック: 無し\n"),
             1,
             "no `使わない` line"
         );
         assert_eq!(
             count("# 用語\n\n- `a`\n  - 使わない: `b`\n"),
             1,
-            "no `派生でも検査` line"
+            "no `派生でもチェック` line"
         );
         assert_eq!(
-            count("# 用語\n\n- `a`\n  - 使わない: `b`\n  - 派生でも検査: `c`\n"),
+            count("# 用語\n\n- `a`\n  - 使わない: `b`\n  - 派生でもチェック: `c`\n"),
             1,
-            "a `派生でも検査` word is not in `使わない`"
+            "a `派生でもチェック` word is not in `使わない`"
         );
         assert_eq!(
-            count("# 用語\n\n- `a`\n  - 使わない: `b`\n  - 派生でも検査: `b`\n"),
+            count("# 用語\n\n- `a`\n  - 使わない: `b`\n  - 派生でもチェック: `b`\n"),
             0,
             "passes if it is the same word"
         );
         assert_eq!(
-            count("# 用語\n\n- a\n  - 使わない: `b`\n  - 派生でも検査: 無し\n"),
+            count("# 用語\n\n- a\n  - 使わない: `b`\n  - 派生でもチェック: 無し\n"),
             1,
             "no word to use"
         );
@@ -299,7 +299,7 @@ mod tests {
     /// The list wrapped onto a continuation line is read as one field.
     #[test]
     fn wrapped_field_is_one_field() {
-        let text = "# 用語\n\n- `a`\n  - 使わない: `b`・\n    `c`\n  - 派生でも検査: `b`・\n    `c`\n";
+        let text = "# 用語\n\n- `a`\n  - 使わない: `b`・\n    `c`\n  - 派生でもチェック: `b`・\n    `c`\n";
         let (terms, problems) = parse_terms(text);
         assert!(problems.is_empty(), "{problems:?}");
         assert_eq!(terms[0].banned, ["b", "c"]);

@@ -1,6 +1,6 @@
 //! Decision table for doctor
 //! (→ docs/decisions/doctor.md#doctor-の項目の並びと行の形は判定表で固定する).
-//! Holds failing and passing examples in pairs (→ src/agents_harness/docs/checks.md#判定表は落ちる例と落ちない例を対で持つ).
+//! Holds failing and passing examples in pairs (→ src/agents_harness/docs/checks.md#テーブルテストは失敗する例と通る例を持つ).
 //!
 //! The built binary cannot be rewritten, so examples that break a decision are made on the input side (the T03 pair is
 //! a unit test of the crate). Clones are built in a temporary directory: the derived form (a git clone without the

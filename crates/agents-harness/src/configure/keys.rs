@@ -2,7 +2,7 @@
 //!
 //! The list of keys and their defaults are not copied here: every key comes from `config::defaults` through
 //! `config::paths::paths_for`, the same lists the checks and the template read (→
-//! src/agents_harness/docs/configuration.md#キーの一覧はコードが正本). What is written here is only which of them the dialogue
+//! src/agents_harness/docs/configuration.md#キーと既定値). What is written here is only which of them the dialogue
 //! asks about (`ASKED`) and a sentence about what each means.
 
 use crate::config::defaults;
@@ -28,7 +28,7 @@ pub const ASKED: &[&str] = &[
 
 /// Keys that are written even when the value equals the default: the repository's language is decided when it is created, so that the
 /// clone's language does not change even if the default language changes (doctor's T09 reads this list for the same reason, →
-/// src/agents_harness/docs/configuration.md#配る設定は全行コメントで既定値を見せる).
+/// src/agents_harness/docs/configuration.md#配布する設定のテンプレート).
 pub const ALWAYS_WRITTEN: &[&str] = &["language.repository"];
 
 /// One key of the settings: where it is written and what it falls back to.

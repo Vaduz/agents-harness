@@ -13,7 +13,7 @@ cargo-llvm-cov で測る。レポートは lcov の形式で読むので、別�
   有効にならず、何も出さない（言語が無ければ黙って通す。→ [言語ガードとツール / 言語が無いとき](./languages.md#言語が無いとき)）。
 - 止める条件は、変えた行の割合だけ。commit が足した行（`git diff --cached` の追加行）のうち、計測された行を数え、
   テストが通った行の割合が `[coverage] min_changed`（既定 80）未満なら止める。通っていない行を file:line で並べ、
-  直す先を「その行を通すテストを足す」に決められるので、[検査の考え方 / 止めるかどうか](./checks.md#止めるかどうか)に合う。
+  直す先を「その行を通すテストを足す」に決められるので、[点検とチェック / commit を止める条件](./checks.md#commit-を止める条件)に合う。
   数えられる変えた行が `[coverage] min_lines`（既定 10）に満たなければ、割合を判定しない（小さな commit では、通っていない
   1 行で割合が大きく動く）。全体の割合は参考に 1 行出すだけで、判定にも保存にも使わない。
 - 変えた行の読み方。`git diff --cached` を読むので、この工程は git の hook の環境で起動する。派生リポジトリの検査は
@@ -56,7 +56,7 @@ LLVM の道具は rustup の component の llvm-tools で、その clone の too
   足した component は toolchain の中に残る。
 - 道具が無いことは失敗にしない（→ [言語ガードとツール / ツールが無いマシン](./languages.md#ツールが無いマシン)）。測っていないことと
   入れるコマンドを 1 行出して通す。「通った」とは出さない。その行は行頭を `— ` にしてあり、commit 前の検査の runner は、通った工程でもこの行を出す
-  （→ [検査の考え方 / commit 前の検査は言語を知らない](./checks.md#commit-前の検査は言語を知らない)）ので、commit のときの hook の出力に出る。
+  （→ [点検とチェック / 実行中と失敗の出力](./checks.md#実行中と失敗の出力)）ので、commit のときの hook の出力に出る。
   変えた行が無い・変えた行が少なくて判定しない、の通常の 2 行は `· ` で始め、runner は出さない。道具を入れた CI は、`harness coverage --strict` で道具が無いことも失敗にする。
 - 測定は `cargo llvm-cov --workspace --no-fail-fast --lcov` で、テストの実行を兼ねる。計測用の build の置き場
   （target/llvm-cov-target）は clone ごとに作られる。debug 情報を付けない build にして小さくする。呼び出し側が `CARGO_PROFILE_DEV_DEBUG` を指定していれば、それに従う。

@@ -1,5 +1,5 @@
 //! Decision table for `sync` (→ docs/decisions/sync.md#mise-に置き場が在るときは-mise-install-を呼ばない). Each table holds failing and passing examples in pairs
-//! (→ src/agents_harness/docs/checks.md#判定表は落ちる例と落ちない例を対で持つ).
+//! (→ src/agents_harness/docs/checks.md#テーブルテストは失敗する例と通る例を持つ).
 //!
 //! It makes an empty git clone in a temporary directory, launches the sync of the built executable, and looks at
 //! standard output, standard error output, the exit code, and the changes to the clone. The child's environment is

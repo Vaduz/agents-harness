@@ -2,7 +2,7 @@
 //! provisional ledger and provisional seeds (building `Source` directly) and a git clone in a temporary directory,
 //! because the real bundle has no content of past versions and cannot produce "only out of date" in a clone with no
 //! record from the executable. It holds failing examples and passing examples in pairs (→
-//! src/agents_harness/docs/checks.md#判定表は落ちる例と落ちない例を対で持つ). This file holds what the tests of the
+//! src/agents_harness/docs/checks.md#テーブルテストは失敗する例と通る例を持つ). This file holds what the tests of the
 //! children share.
 
 use std::collections::BTreeSet;

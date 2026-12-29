@@ -2,7 +2,7 @@
 
 点検（doctor）と、その判定表（doctor-cases）についての決定を、話題ごとに並べる。置き場と 1 件の形は
 [docs/development.md / 決定の記録の保存先と 1 件の形式](../development.md#決定の記録の保存先と-1-件の形式)にある。
-欄の値と項目の状態の意味は [src/agents_harness/docs/checks.md / 欄の値と項目の状態](../../src/agents_harness/docs/checks.md#欄の値と項目の状態)にある。
+欄の値と項目の状態の意味は [src/agents_harness/docs/checks.md / doctor の観点と項目の状態](../../src/agents_harness/docs/checks.md#doctor-の観点と項目の状態)にある。
 項目の名前（C05・T10 など）は、点検の項目の id である。
 
 # doctor は clone の形を見分け、導入したバージョンと配線を見る
@@ -110,6 +110,12 @@
     （[docs/architecture.md / サブコマンドの規則](../architecture.md#サブコマンドの規則)）。判定表が仮リポジトリを組むときは、走らせている clone の
     ハーネスを写すのではなく、package を入れて init する（harness-only・doctor-cases・
     check-derived のどれもこの形にした）。
+- 追記（2026-12-30。checks.md の文書の書き直しで移した）:
+  - テーブルテストを commit 前に入れず CI でだけ回していた時期の理由と実測 — doctor は自分のルートを自分のファイルの位置から解くので、数ファイルをコピーした
+    仮リポジトリでは測れず、ケースごとに clone を丸ごとコピーして回すぶん他より 1 桁遅かった。2026-09-20 の実測（bun 1.4.2・
+    `/usr/bin/python3` 3.12.3・node v24.16.0 の 1 台）で、`steps` に並べたもの全部を `run-checks.py all` で回して 7〜9 秒、テーブルテストは単体で
+    163〜179 秒。commit のたびに 3 分待たせるほうが、doctor の判定の壊れを 1 回の push ぶん遅く見つけるより高くつくと判断した。
+  - テーブルテストを組み直して commit 前の検査に入れた結果、`--harness` 全体は 38 秒から 43 秒に延びた（2026-09-27）。
 
 # 明示の core.hooksPath が hook の無い置き場を指す clone は、steps の有無にかかわらず C12 を fail にする
 
@@ -128,6 +134,10 @@
   fail にする（Organizer が案 A として判断した）。正規表現だけを直す案は採らない。何も回らない package の形の clone が pass に変わってしまい、派生の見分けを
   一緒に直す必要があった。
 - 出どころ: 2026-09-27。実測は判定表を組み直した Worker の観察で、案 A は Organizer の判断。
+- 追記（2026-12-30。checks.md の文書の書き直しで移した）:
+  - core.hooksPath が未設定で git が起動する pre-commit が無いが、追跡するディレクトリに hook がある clone を、`steps` が空でも落とす理由 — hook は
+    ハーネスの自己検査か runner の固定のステップ（フックの設定の読み取りと鍵の形の確認）を回すので、`steps` が空でも回る検査がある。作った直後の clone は
+    init・sync・`session-start-tools` が向けるので、この形にならない。
 
 # 点検の evidence は導入した環境の中のパスを出す
 
@@ -176,7 +186,7 @@
 - 後の決定が変えた点: 例外で止めた行は、3 欄 unknown（終了コード 0）から 3 欄 fail の `defect`（終了コード 1）に変わった。理由は evidence の `crash` に出す。doctor の壊れを終了コード 0 に隠さないため。（→ [doctor の判定は項目の状態 6 つと欄の値 4 つで返す](#doctor-の判定は項目の状態-6-つと欄の値-4-つで返す)）
 - 症状（実測）: 2026-10-01、doctor は項目を並列に回すが、1 つの項目の関数が例外を投げると、エラーの出力を出して終了コード 1 で終わり、ほかの項目の行も要約も
   出なかった。UTF-8 でない名前のファイルを tests/ に追跡した clone で、T14 の名前の読み取りと文書の検査の目次の網羅が文字の復号の例外を投げ、doctor 全体が止まった
-  （その 2 か所は個別に直した）。[点検が自分で壊れない形](../../src/agents_harness/docs/checks.md#点検が自分で壊れない形)は、点検が自分で壊れないことを求めている。
+  （その 2 か所は個別に直した）。[doctor の点検を書く](../development.md#doctor-の点検を書く)は、点検が自分で壊れないことを求めている。
 - 決定: 項目の関数ごとに例外を捕まえ、その関数が返しうる id ごとに 1 行を返す。3 つの欄は unknown、evidence の notCheckedHere は 3 つの欄とも同じ文面
   「検査が例外で止まった（<型>: <文面>）」、直し方は「doctor の不具合として報告する（検査が例外で止まった（<型>: <文面>））」。<型> は `panic`、<文面> は panic の
   文面で、改行は空白に置き換え 200 字で切り、文面が空なら <型> だけにする。ほかの項目の結果を見る
@@ -227,7 +237,7 @@
   steps が空の clone を、configured が pass・installed が fail・invocation が unknown にする。案内は「commit 前の検査が回っていない（… が無い）」に、向け方
   （`harness git-hooks`、または向けない理由に応じた手順）を続ける。ほかの hook か provider のために向けない clone には、ほかの hook を残したまま回すなら、bootstrap の
   check hook を起動して連結する旨を添える。追跡する hook が無い clone は、これまでどおり unknown。steps が在る clone は以前から fail で、変えない。
-- 理由と却下した案: [欄の値と項目の状態](../../src/agents_harness/docs/checks.md#欄の値と項目の状態)に照らす。unknown は確認していないものだが、この clone では doctor が git に hook の置き場を問い合わせて、
+- 理由と却下した案: [doctor の観点と項目の状態](../../src/agents_harness/docs/checks.md#doctor-の観点と項目の状態)に照らす。unknown は確認していないものだが、この clone では doctor が git に hook のディレクトリを問い合わせて、
   hook が無いことを確認し、期待と違ったので fail が当たる。宣言（届けた hook と、既定で true の commit 前の検査の有効化）は在るので configured は pass、宣言が指す
   もの（git が実際に起動する hook）が無いので installed が fail、動かす対象が無いので invocation は確認せず unknown。「未設定を fail にする形は採らない」（テンプレートから
   作った直後は全部空が正常）には当たらない。init・sync・セッション開始の導入の hook が core.hooksPath を書くので、作った直後の clone は hooksPath が付いているため。
@@ -296,7 +306,7 @@
 
 - 後の決定が変えた点: 動作の欄の構造上の unknown は、確認しない欄（`--json` で `null`、理由は `notCheckedHere`）に変わった。動かしていないものを pass にしない決定は変わらない。（→ [doctor の判定は項目の状態 6 つと欄の値 4 つで返す](#doctor-の判定は項目の状態-6-つと欄の値-4-つで返す)）
 - 症状（実測）: 2026-10-04、GH の項目（監査の workflow と dependabot の設定の runner の食い違い）は、設定に audit_runner を書いた clone では、invocation の欄が、CI を回さずに
-  「食い違いが無い」ことで pass になっていた。この値は installed の照合結果と同じ problems の写しで、何も動かしていない。[欄の値と項目の状態](../../src/agents_harness/docs/checks.md#欄の値と項目の状態)は
+  「食い違いが無い」ことで pass になっていた。この値は installed の照合結果と同じ problems のコピーで、何も動かしていない。[doctor の観点と項目の状態](../../src/agents_harness/docs/checks.md#doctor-の観点と項目の状態)は
   「未実行のものを合格にしない」と書いている。履歴を見ても、照合で動作の欄を代えてよい理由は書かれていなかった。dependency-audit の workflow が無く dependabot の設定だけの clone でも、
   audit_runner を埋めると、監査の workflow を見ていないのに invocation が pass になる例があった。
 - 決定: GH の invocation を、n/a の場合を除いて常に unknown にする。evidence の notCheckedHere に「workflow と dependabot は GitHub の Actions で動き、結果は Actions の run にしか出ない
@@ -495,7 +505,7 @@
   - 判定の語（pass など）を固定の欄に残す案は採らない。左端にそろう欄が、深さと判定の対応を目で追いにくくしていた。
   - 全値を check の印だけで示す案は採らない。check の印は 3 つ（通った・落ちた・始めなかった）で、unknown に当たる印が無い。unknown は doctor の判定のうち「次の行動が要る」ものを示す値なので、
     n/a や fail の印を流用すると別の意味に読まれる。
-  - pass でない欄の名前と値の語を印に置き換える案は採らない。欄ごとの値は印 1 字に収まらず、「配線はあるが実体が無い」と「配線が無い」の区別が消える（→ src/agents_harness/docs/checks.md#欄の値と項目の状態）。
+  - pass でない欄の名前と値の語を印に置き換える案は採らない。欄ごとの値は印 1 字に収まらず、「配線はあるが実体が無い」と「配線が無い」の区別が消える（→ src/agents_harness/docs/checks.md#doctor-の観点と項目の状態）。
   - セルの行にも印を付ける案は採らない。セルの行は、項目の判定ではなく欄の値の数で、印は項目の行の判定を示すための凡例にとどめる。
   - 前の決定（記号は足さない。値の名前がそのまま目印で、色を外しても同じ内容が読める）は、印を足す点で取り下げる。印は値ごとに字が違うので、色を外しても読める点は保てる。
     記号の列にして凡例を別に出す案は、今回も採らない。凡例は要約の行に兼ねさせる。
@@ -550,7 +560,7 @@
   - それ以外は pass にする。行が無いキー・節見出しが無い表・コメントの行の値は、fail にも unknown にもしない。設定のファイルが無い・読めない・TOML として読めないときも
     T09 では判定しない（TOML として読めないことと型の違いは T02 が報告する）。型が違う値のある節は、既定値との比べを飛ばす。
   - `[language]` の `repository` は、既定値と同じでも有効にして書く決まりの行なので、fail にしない
-    （[src/agents_harness/docs/configuration.md / 配る設定は全行コメントで既定値を見せる](../../src/agents_harness/docs/configuration.md#配る設定は全行コメントで既定値を見せる)）。
+    （[src/agents_harness/docs/configuration.md / 配布する設定のテンプレート](../../src/agents_harness/docs/configuration.md#配布する設定のテンプレート)）。
   - 既定値が表のキーは比べない。`--json` の各項目の欄の並びと名前は変えず、この経路の evidence に `declined` と `sameAsDefault` を足す。コードの既定値は変えない。
 - 理由と却下した案: 断った clone では、書かなかったキーはコードの既定値に倒れるのが決まりで、雛形の写しを求める案内は決まりと逆になる。一方、書いた値が既定値と同じだと、
   コードの既定値を後で変えたときに、書いた値だけが古い値を固定する。この場合だけを fail にする（ユーザの決定。2026-10-18）。
@@ -697,6 +707,13 @@
 - 出どころ: 2026-10-19。ユーザの決定（agents-harness の Organizer のセッションでの指示と質問への回答。disabled は既定の表示に出す・skipped は `-v` のときだけ・終了コード 1 は defect と partial・
   道具が入っていないだけのマシンでも終了コード 1・GH-token の読めない行は skipped・対象が 1 つも無い項目の skipped）と、ある派生リポジトリの Organizer が伝えたそのユーザの決定（C08 の invocation の unknown も無くす）。
   設計と実装は Worker が行い、Organizer が設計をレビューした。
+- 追記（2026-12-30。checks.md の文書の書き直しで移した）:
+  - 実際に起きた失敗の形 — hook の宣言はあるが、clone の後に実体が入っていない。symlink は張ってあるが、リンク先が無いか、別の実体を指している。
+    skill の `description` がクォート無しの `#` で切られ、先頭だけが読まれている（本文は正常なので、パーサを通さないと分からない）。テーブルテストは
+    exit 0 だが、固有ケースが 1 件も回っていない。
+  - 却下した案の追加 — 1 つの合否にまとめる案は採らない。「配線はあるが binary が無い」と「配線が無い」は直し方が違うので、同じ `fail` にすると
+    次の行動が決まらない。未設定を `fail` にする案は採らない。テンプレートから作った直後は全部空が正常で、最初の実行が全部失敗になると、
+    本当の `defect` が埋もれる。
 
 # doctor の disabled と skipped の理由は行末の括弧に書き、別の行にしない
 
@@ -942,7 +959,8 @@
   - 結果の注意。観測できなかった形は項目が implemented のまま残るので、「回したが決められなかった」は `evidence.notCheckedHere` でしか区別できない。ユーザの決定（C08・C31 の前例）。
 - 出どころ: 2026-10-19。ユーザの決定（原文は上。agents-harness の Organizer のセッションでの質問への回答）と、Organizer が了承した設計（対象・フラグの名前と値で絞る形・skipped・観測できなかった形・CI の拒否・測定の起動の上限）。
   実装は Worker が行い、測定で設計の `--restricted` と H02 の観測の形（対照から `printenv` へ）を直した。
-
+- 追記（2026-12-30。checks.md の文書の書き直しで移した）:
+  - 観測の条件の追加 — Codex は推論を低くし、ツールは確認するものだけに絞る。evidence には真偽だけを書き、偽の秘密の値も応答の全文も書かない。
 
 # doctor は defect・partial・missing の行の直し方に、doctor が確認できることをユーザに確認させる文を置かない
 
@@ -1467,7 +1485,7 @@
     [判定表が届かない clone では判定表を回さず、検査器の結果と届けた一覧で決める](#判定表が届かない-clone-では判定表を回さず検査器の結果と届けた一覧で決める)）。
 - 理由と却下した案: 判定表は `check --harness` の rust の lane が回すので、点検が重ねて回さない。却下した案は、項目の状態を `n/a`（今の `skipped`）にする形。
   C07 の判定表は回す必要のある検査なので、項目ごと `skipped` にはしない（`disabled`・`skipped` は「回さなくてよい」と読まれる。→
-  [検査の考え方 / 項目の状態](../../src/agents_harness/docs/checks.md#項目の状態)）。ほかの 6 項目を対象から外すと、このリポジトリで
+  [点検とチェック / 項目の状態](../../src/agents_harness/docs/checks.md#項目の状態)）。ほかの 6 項目を対象から外すと、このリポジトリで
   それらを見るものが無くなる。
 - 出どころ: 2026-12-29 に docs/package.md から移した。決めた日付と決めた人は、移す前の文に書かれていない。
 

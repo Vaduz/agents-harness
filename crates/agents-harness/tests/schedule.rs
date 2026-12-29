@@ -1,5 +1,5 @@
 //! Decision table for `harness schedule` (→ docs/decisions/schedule.md#承認は持ち主が端末で行い定義の-hash-を機械の側に記録する).
-//! It holds failing and passing examples in pairs (→ src/agents_harness/docs/checks.md#判定表は落ちる例と落ちない例を対で持つ).
+//! It holds failing and passing examples in pairs (→ src/agents_harness/docs/checks.md#テーブルテストは失敗する例と通る例を持つ).
 //!
 //! The commands run in a clone of their own (`<scratch>/site`) with `HOME`, `XDG_STATE_HOME` and `TMPDIR` in the case's directory, so the user's `~/.local/state/agents-harness/schedule` is never touched. What the watch
 //! does with a due round is the table of `schedule::io::deliver` (the decisions with a fake clock and a fake session); this table is about the command: the mistakes `--check` finds, what `list` says, and that an approval is

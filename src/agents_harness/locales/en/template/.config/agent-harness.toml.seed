@@ -5,7 +5,7 @@
 # When this file is missing or broken, the harness runs with the defaults and reports it in one line (it does not block).
 #
 # The source of truth for the meaning of each key and its value when not written is the code (the section
-# "The code is the authoritative list of keys" of "Filling in the settings" in the harness documents).
+# "Keys and defaults" of "Settings" in the harness documents).
 #
 # doctor fails on unknown keys (so that misspellings do not silently fall back to the defaults).
 # Check with `doctor` of the entry point.
@@ -523,7 +523,7 @@
 # Names written by the skills copied only the first time (those under .agents/skills/ that became owned by this
 # repository) are declared here. The declarations of the harness take effect only inside the files owned by the
 # harness, and once copied, the skills belong to this repository
-# (→ .agents/harness/docs/checks.md#the-checks-of-the-harness-itself-are-not-placed-in-the-distributed-settings).
+# (→ .agents/harness/docs/checks.md#git-hooks-and-steps).
 
 # --- API names and setting keys of the host (Claude Code) ---
 
@@ -533,7 +533,7 @@
 "hooksPath" = "A key of the git setting core.hooksPath. The document that describes the harness mentions it in the description of the git hooks"
 
 # --- Names inside the harness package (their sources are not in this clone) ---
-"notCheckedHere" = "A key of the evidence of doctor --json. The document that describes the harness mentions it in the description of the cells that are not checked"
+"notCheckedHere" = "A key of the evidence of doctor --json. The document that describes the harness mentions it in the description of the aspects that are not checked"
 
 # --- Examples in documents ---
 
@@ -626,8 +626,8 @@
 # language of the output is decided by the environment, and follows this value when the environment does not indicate one.
 # This table is active from the start. The language of a repository is decided when it is created, and is not changed
 # even when the default language of the harness changes.
-# For the procedure to change it later, see the section "The display language is decided by the environment and the
-# settings" of "Filling in the settings" in the harness documents.
+# For the procedure to change it later, see the section "Language settings" of
+# "Settings" in the harness documents.
 [language]
 repository = "en"
 # The language the Organizer and the Worker write their replies to the user in (their answers, their reports to the user and their questions to the user) (ja / en). Write it per role.
