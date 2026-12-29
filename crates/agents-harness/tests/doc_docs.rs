@@ -552,8 +552,8 @@ fn name_message_and_summary() {
     );
     let rows = gone.rows();
     let detail = field(with_reason(&rows, "missing-name")[0], "detail").to_string();
-    assert!(!detail.contains("在り処"), "{detail}");
-    assert!(detail.contains("名指しを今の名前に直す"), "{detail}");
+    assert!(!detail.contains("定義があるのは"), "{detail}");
+    assert!(detail.contains("この記述を直す"), "{detail}");
 }
 
 /// Targets under gitignore need not exist. A candidate pointing outside the clone does not cut short the judgment of the
@@ -1363,7 +1363,7 @@ fn label_heading_detail() {
         .collect();
     assert_eq!(
         details,
-        vec!["ラベルの見出し側が `#節の名前` と合わない（見出しは '節の名前'）"]
+        vec!["リンクの文字列の見出し名が `#節の名前` と一致しない（見出しは '節の名前'）"]
     );
 }
 
@@ -2786,7 +2786,8 @@ fn retired_cases() {
         .as_array()
         .map_or(0, Vec::len);
     let line = tree.summary();
-    if !line.contains(&format!("前の形の置き場 {places} 件")) || !line.contains("対象外 7 件") {
+    if !line.contains(&format!("以前の構成のディレクトリ {places} 件")) || !line.contains("チェックしなかった参照 7 件")
+    {
         failures.push(format!(
             "the summary line lacks the old-form directories and the excluded count: {line}"
         ));
@@ -2949,7 +2950,7 @@ fn withheld_seed_cases() {
     );
     write(&tree.root, ".agents/harness/harness-pin.toml", "delivered = []\n");
     let line = tree.summary();
-    if !line.contains("対象外 1 件") || !line.contains("消された seed ") {
+    if !line.contains("チェックしなかった参照 1 件") || !line.contains("削除済みの seed ") {
         failures.push(format!(
             "the summary line lacks the deleted seed and the excluded count: {line}"
         ));
@@ -2959,7 +2960,7 @@ fn withheld_seed_cases() {
 
 // --- Names that are not UTF-8 ----------------------------------------------
 
-const UNREADABLE_NOTE: &str = "・UTF-8 でない名前 1 件は見ない";
+const UNREADABLE_NOTE: &str = "・名前が UTF-8 でないファイル 1 件はチェックしない";
 
 /// Whether, in a clone that tracks a .md with a non-UTF-8 name, the 3 document checks keep running and add a notice to
 /// the summary line. The summary line of a clone with correct names does not change.

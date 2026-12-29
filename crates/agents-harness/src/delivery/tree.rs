@@ -136,7 +136,7 @@ pub fn delivered_note() -> String {
     if count > 0 {
         msg!(
             "docs.delivered_note",
-            "・届けたファイル {count} 件は見ない",
+            "・ハーネスが配ったファイル {count} 件はチェックしない",
             count = count
         )
     } else {

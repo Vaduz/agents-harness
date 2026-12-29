@@ -327,7 +327,10 @@ pub fn main(args: &[String]) -> i32 {
     if !config::typed::truthy(&values, "ENABLED") {
         println!(
             "{}",
-            msg!("docs.disabled", "[docs] enabled = false なので文書の検査を回さない")
+            msg!(
+                "docs.disabled",
+                "[docs] enabled = false なので、文書のチェックを実行しない"
+            )
         );
         return 0;
     }

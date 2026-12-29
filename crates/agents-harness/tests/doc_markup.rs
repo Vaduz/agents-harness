@@ -118,13 +118,13 @@ fn output_shape() {
     assert_eq!(lines.first().copied(), Some("2 docs, 1 problems"), "{stdout}");
     assert_eq!(
         lines.get(1).copied(),
-        Some("  a.md:3  [table] 表は使わない（list で書く）"),
+        Some("  a.md:3  [table] 表は使わず、リストで書く"),
         "{stdout}"
     );
     let rows = tree.json("markup", &["--json"]);
     assert_eq!(
         rows,
-        serde_json::json!([{"from": "a.md", "rule": "table", "line": 3, "message": "表は使わない（list で書く）"}])
+        serde_json::json!([{"from": "a.md", "rule": "table", "line": 3, "message": "表は使わず、リストで書く"}])
     );
     let done = tree.run("markup", &["b.md"]);
     assert_eq!(done.status.code(), Some(0));

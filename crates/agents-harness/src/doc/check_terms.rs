@@ -99,7 +99,7 @@ fn collect_with(terms: Option<&str>, select: &targets::Select) -> Collected {
             line: 1,
             message: msg!(
                 "terms.list.missing",
-                "用語の一覧が同梱されていない。この実行ファイルは語を 1 つも見られない"
+                "用語の一覧が実行ファイルに含まれていないので、語をチェックできない"
             ),
         });
         return collected;
@@ -118,7 +118,7 @@ fn collect_with(terms: Option<&str>, select: &targets::Select) -> Collected {
     for word in empty {
         collected.notes.push(msg!(
             "terms.empty_reason",
-            "[docs.terms_exempt] の「{word}」は理由が空なので宣言と見なさない（この語は検査する）",
+            "[docs.terms_exempt] の「{word}」は理由が空なので無効。この語もチェックする",
             word = word
         ));
     }
@@ -135,7 +135,7 @@ fn collect_with(terms: Option<&str>, select: &targets::Select) -> Collected {
             None => {
                 collected.notes.push(msg!(
                     "terms.no_index",
-                    "git の index を読めないので、commit に入る .md を見ていない"
+                    "git の index を読み取れないので、commit に入る .md をチェックしていない"
                 ));
                 Vec::new()
             }
@@ -145,7 +145,7 @@ fn collect_with(terms: Option<&str>, select: &targets::Select) -> Collected {
                 if picked.is_empty() {
                     collected.notes.push(msg!(
                         "terms.nothing_staged",
-                        "commit に入る .md が無い（検査の対象になる .md が commit に入っていない）ので、何も見ない"
+                        "commit に入る .md にチェックの対象が無いので、何もチェックしない"
                     ));
                 }
                 picked
@@ -181,7 +181,7 @@ pub fn main(args: &[String]) -> i32 {
             "{}",
             msg!(
                 "terms.staged_and_named",
-                "--staged とファイルの名指しは同時に使えない（--staged は commit に入る .md、名指しは指定した .md を見る）"
+                "--staged とファイル名は同時に指定できない（--staged は commit に入る .md を、ファイル名はそのファイルをチェックする）"
             )
         );
         return 2;
@@ -190,7 +190,10 @@ pub fn main(args: &[String]) -> i32 {
     if !config::typed::truthy(&values, "ENABLED") {
         println!(
             "{}",
-            msg!("terms.disabled", "[docs] enabled = false なので用語の検査を回さない")
+            msg!(
+                "terms.disabled",
+                "[docs] enabled = false なので、用語のチェックを実行しない"
+            )
         );
         return 0;
     }
@@ -205,10 +208,7 @@ pub fn main(args: &[String]) -> i32 {
     report::print(&collected, as_json, || {
         msg!(
             "terms.guide",
-            "使う語の一覧は {ref:src/agents_harness/docs/terms.md#用語}。\n\
-             \x20 ・旧語を使う語に書き直す（引用や履歴として残す語はインラインコードに入れる）\n\
-             \x20 ・語そのものを外すなら [docs.terms_exempt] に理由つきで足す\n\
-             \x20 ・履歴として旧語を持つ文書は [docs.terms_exempt_dirs] に理由つきで足す"
+            "使う語の一覧は {ref:src/agents_harness/docs/terms.md#用語}。\n  ・古い語は使う語に書き直す。引用や経緯として残す語は、インラインコードにする\n  ・その語をチェックしないようにするには、理由を添えて [docs.terms_exempt] に追加する\n  ・経緯として古い語を含む文書は、理由を添えて [docs.terms_exempt_dirs] に追加する"
         )
     })
 }

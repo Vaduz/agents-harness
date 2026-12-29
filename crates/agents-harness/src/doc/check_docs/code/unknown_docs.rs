@@ -95,7 +95,7 @@ pub(super) fn check_unknown_docs(
                 "unknown-doc",
                 &msg!(
                     "docs.unknown_doc",
-                    "{token} が実在しない。外部の文書を出典として引くなら [docs.path_placeholders] に理由つきで足す",
+                    "{token} が存在しない。外部の文書の名前なら、理由を添えて [docs.path_placeholders] に追加する",
                     token = token
                 ),
             ));

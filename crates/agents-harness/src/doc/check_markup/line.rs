@@ -63,21 +63,21 @@ pub(super) fn line_start_issues(line: &str, at: usize) -> Vec<Issue> {
         out.push(issue(
             "blockquote",
             at,
-            msg!("markup.blockquote", "引用ブロック (>) は使わない"),
+            msg!("markup.blockquote", "引用（>）は使わない"),
         ));
     }
     if LIST_MARKER_RE.is_match(line) {
         out.push(issue(
             "list-marker",
             at,
-            msg!("markup.list_marker", "list の行頭は - にそろえる"),
+            msg!("markup.list_marker", "リストの行は - で始める"),
         ));
     }
     if THEMATIC_BREAK_RE.is_match(line) {
         out.push(issue(
             "thematic-break",
             at,
-            msg!("markup.thematic_break", "水平線は使わない（見出しで区切る）"),
+            msg!("markup.thematic_break", "水平線は使わず、見出しで区切る"),
         ));
     }
     out
@@ -86,7 +86,7 @@ pub(super) fn line_start_issues(line: &str, at: usize) -> Vec<Issue> {
 /// The check for tables (applied to the line after code is flattened).
 pub(super) fn table_issues(line: &str, at: usize) -> Vec<Issue> {
     if line.contains('|') {
-        vec![issue("table", at, msg!("markup.table", "表は使わない（list で書く）"))]
+        vec![issue("table", at, msg!("markup.table", "表は使わず、リストで書く"))]
     } else {
         Vec::new()
     }
@@ -161,7 +161,7 @@ pub(super) fn inline_issues(line: &str, at: usize, allowed: &BTreeSet<char>) -> 
             at,
             msg!(
                 "markup.bold",
-                "太字は使わない（強調は見出し・list・コードで持たせる）: {found}",
+                "太字は使わない。強調したい内容は、見出し・リスト・コードで書く: {found}",
                 found = found.as_str()
             ),
         ));
@@ -175,7 +175,7 @@ pub(super) fn inline_issues(line: &str, at: usize, allowed: &BTreeSet<char>) -> 
             at,
             msg!(
                 "markup.loose_bold",
-                "対になっていない強調の記号がある（行をまたぐ太字も使わない）"
+                "対になっていない強調の記号がある（複数行にまたがる太字も使えない）"
             ),
         ));
     }
@@ -197,7 +197,7 @@ pub(super) fn inline_issues(line: &str, at: usize, allowed: &BTreeSet<char>) -> 
         out.push(issue(
             "image",
             at,
-            msg!("markup.image", "画像の埋め込みは使わない（リンクで書く）"),
+            msg!("markup.image", "画像は埋め込まず、リンクにする"),
         ));
     }
     for found in HTML_RE.find_iter(&no_bold) {
@@ -212,7 +212,11 @@ pub(super) fn inline_issues(line: &str, at: usize, allowed: &BTreeSet<char>) -> 
             out.push(issue(
                 "symbol",
                 at,
-                msg!("markup.symbol", "記号・アイコン・AA は使わない: {ch}", ch = ch),
+                msg!(
+                    "markup.symbol",
+                    "記号・アイコン・アスキーアートは使わない: {ch}",
+                    ch = ch
+                ),
             ));
         }
     }

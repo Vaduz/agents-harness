@@ -118,7 +118,7 @@ fn delivered_files_are_excluded() {
             &index_ok,
             Some(&everything),
             vec![("docs", 0), ("markup", 0), ("claims", 0)],
-            vec!["届けたファイル 4 件は見ない"],
+            vec!["ハーネスが配ったファイル 4 件はチェックしない"],
             vec![],
         ),
         (
@@ -142,7 +142,7 @@ fn delivered_files_are_excluded() {
             &index_ok,
             Some(&without_doc),
             vec![("docs", 1), ("markup", 1), ("claims", 1)],
-            vec![DELIVERED_DOC, "届けたファイル 3 件は見ない"],
+            vec![DELIVERED_DOC, "ハーネスが配ったファイル 3 件はチェックしない"],
             vec![],
         ),
         (
@@ -151,7 +151,7 @@ fn delivered_files_are_excluded() {
             None,
             vec![("docs", 1), ("markup", 1), ("claims", 1)],
             vec![DELIVERED_DOC],
-            vec!["届けたファイル"],
+            vec!["ハーネスが配ったファイル"],
         ),
     ];
     let mut failures = Vec::new();

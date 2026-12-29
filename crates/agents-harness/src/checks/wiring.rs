@@ -38,16 +38,15 @@ fn effect(dest: &str) -> String {
     match dest {
         CLAUDE_SETTINGS => msg!(
             "check.wiring.effect_settings",
-            "読めない間、Claude Code はこのファイルを読まず、guard の hook の配線・permissions（allow / deny）・\
-             autoMemoryEnabled が効かない"
+            "このファイルを読み取れないと、Claude Code は内容を無視し、guard のフック・permissions（allow / deny）・autoMemoryEnabled が適用されない"
         ),
         ".agents/hooks.json" => msg!(
             "check.wiring.effect_codex",
-            "読めない間、Codex はこのファイル（.codex/hooks.json 越しに読む）の hook を 1 つも起動せず、guard が効かない"
+            "このファイルを読み取れないと、Codex は中のフックを 1 つも実行せず、guard が働かない（Codex は .codex/hooks.json を通して読む）"
         ),
         _ => msg!(
             "check.wiring.effect_other",
-            "読めない間、ホストはこのファイルの配線を読まず、guard が効かない"
+            "このファイルを読み取れないと、エージェントに設定が適用されず、guard が働かない"
         ),
     }
 }
@@ -57,7 +56,7 @@ fn effect(dest: &str) -> String {
 fn source_effect() -> String {
     msg!(
         "check.wiring.effect_source",
-        "sync がこのファイルを読めずに止まり、派生リポジトリへ配線を届けられない"
+        "このファイルを読み取れないと sync が失敗し、派生リポジトリに設定を配れない"
     )
 }
 
@@ -111,7 +110,7 @@ fn staged_files(root: &Path, paths: &[&str]) -> Option<Vec<(String, String)>> {
 fn index_unreadable(rel: &str, why: impl std::fmt::Display) -> String {
     msg!(
         "check.wiring.index_unreadable",
-        "{rel} を index から読めない: {why}",
+        "{rel} を git の index から読み取れない: {why}",
         rel = rel,
         why = why
     )
@@ -138,7 +137,7 @@ fn problem(root: &Path, rel: &str, blob: &str) -> String {
     if let Some(reason) = crate::reasons::utf8_error_of(&done.stdout) {
         return msg!(
             "check.wiring.not_utf8",
-            "{rel} が UTF-8 として読めない: {reason}",
+            "{rel} が UTF-8 でない: {reason}",
             rel = rel,
             reason = reason
         );
@@ -146,7 +145,7 @@ fn problem(root: &Path, rel: &str, blob: &str) -> String {
     match pyjson::load::loads_kind(&String::from_utf8_lossy(&done.stdout)) {
         Err(err) => msg!(
             "check.wiring.not_json",
-            "{rel} が JSON として読めない（{line} 行 {column} 列: {why}）",
+            "{rel} が JSON として正しくない（{line} 行 {column} 列: {why}）",
             rel = rel,
             line = err.lineno,
             column = err.colno,
@@ -165,7 +164,7 @@ fn problem(root: &Path, rel: &str, blob: &str) -> String {
 fn stage() -> Step {
     Step {
         id: WIRING_ID.to_string(),
-        cmd: msg!("check.wiring.cmd", "runner の固定の工程（配線の JSON）"),
+        cmd: msg!("check.wiring.cmd", "固定のステップ（設定の JSON の確認）"),
         lane: WIRING_LANE.to_string(),
         docs_only: false,
         git_env: false,
@@ -187,7 +186,7 @@ pub fn step(root: &Path) -> Row {
     let note = match staged {
         None => msg!(
             "check.wiring.no_index",
-            "git の index を読めないので、配線の JSON を読んでいない"
+            "git の index を読み取れないので、設定の JSON を確認していない"
         ),
         Some(staged) => {
             let mut read: Vec<&str> = Vec::new();
@@ -207,11 +206,11 @@ pub fn step(root: &Path) -> Row {
                 }
             }
             if read.is_empty() {
-                msg!("check.wiring.nothing_staged", "commit に入る配線のファイルが無い")
+                msg!("check.wiring.nothing_staged", "commit に入る設定の JSON が無い")
             } else {
                 msg!(
                     "check.wiring.read",
-                    "読んだもの: {paths}",
+                    "確認したファイル: {paths}",
                     paths = read.join(&msg!("check.list_separator", "・"))
                 )
             }
@@ -220,7 +219,7 @@ pub fn step(root: &Path) -> Row {
     if !problems.is_empty() {
         problems.push(msg!(
             "check.wiring.fix",
-            "直してから commit し直す。先に git add していたなら、直した後にステージし直す（この工程は commit に入る中身を読む）。"
+            "ファイルを直してステージし直してから、もう一度 commit する（このステップは commit に入る内容を読む）。"
         ));
     }
     let code = i32::from(!problems.is_empty());

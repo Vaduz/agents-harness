@@ -55,7 +55,7 @@ pub(super) fn from_settings(values: &[(String, Value)]) -> Vec<Step> {
                 "{}",
                 msg!(
                     "check.bad_step",
-                    "step の形が違う（id と cmd が要る）: {step}",
+                    "id か cmd が無いステップは実行しない: {step}",
                     step = py_repr(&item)
                 )
             );

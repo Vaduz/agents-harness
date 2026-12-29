@@ -69,7 +69,7 @@ pub fn description() -> String {
 fn allowed_markup() -> String {
     msg!(
         "markup.allowed",
-        "見出し(#/##/###) / list / numbered list / インラインコード / コードブロック / リンク"
+        "見出し（# / ## / ###）・リスト・番号付きリスト・インラインコード・コードブロック・リンク"
     )
 }
 
@@ -194,7 +194,10 @@ pub fn main(args: &[String]) -> i32 {
     if !config::typed::truthy(&values, "ENABLED") {
         println!(
             "{}",
-            msg!("markup.disabled", "[docs] enabled = false なので記法の検査を回さない")
+            msg!(
+                "markup.disabled",
+                "[docs] enabled = false なので、記法のチェックを実行しない"
+            )
         );
         return 0;
     }
@@ -202,12 +205,7 @@ pub fn main(args: &[String]) -> i32 {
     report::print(&collected, as_json, || {
         msg!(
             "markup.guide",
-            "使ってよい記法は {allowed} だけ。\n\
-             \x20 ・表とディレクトリツリーは list に落とす（ネストで階層を表す）\n\
-             \x20 ・強調は見出し・list・インラインコードで持たせる\n\
-             \x20 ・対象から外すなら [docs.markup_exempt] に理由つきで足す\n\
-             \x20 ・単位のように内容である記号は [docs] の markup_allow_symbols に足す\n\
-             \x20   （外れるのは記号の規則だけで、そのファイルの他の規則は残る）",
+            "使える記法は次のものだけ: {allowed}\n  ・表とディレクトリツリーは、入れ子のリストで書く\n  ・強調したい内容は、見出し・リスト・インラインコードで書く\n  ・ファイルをチェックの対象から外すには、理由を添えて [docs.markup_exempt] に追加する\n  ・単位など内容の一部である記号は、[docs] の markup_allow_symbols に追加する\n    （許可されるのはその記号だけで、ほかのルールは適用される）",
             allowed = allowed_markup()
         )
     })

@@ -146,7 +146,10 @@ fn item_problems(term: &Term, has_derived_field: bool) -> Vec<ListProblem> {
     if term.used.is_empty() {
         problems.push(ListProblem {
             line: term.line,
-            message: msg!("terms.list.no_used", "項目の行頭にインラインコードで使う語が無い"),
+            message: msg!(
+                "terms.list.no_used",
+                "項目の行頭に、使う語がインラインコードで書かれていない"
+            ),
         });
     }
     if term.banned.is_empty() {
@@ -154,7 +157,7 @@ fn item_problems(term: &Term, has_derived_field: bool) -> Vec<ListProblem> {
             line: term.line,
             message: msg!(
                 "terms.list.no_banned",
-                "項目「{used}」に `- 使わない: ` の行（インラインコードで語を書く）が無い",
+                "項目「{used}」に `- 使わない: ` の行が無い。語はインラインコードで書く",
                 used = term.used
             ),
         });
@@ -164,7 +167,7 @@ fn item_problems(term: &Term, has_derived_field: bool) -> Vec<ListProblem> {
             line: term.line,
             message: msg!(
                 "terms.list.no_derived",
-                "項目「{used}」に `- 派生でも検査: ` の行（語をインラインコードで書く。無ければ `無し`）が無い",
+                "項目「{used}」に `- 派生でも検査: ` の行が無い。語はインラインコードで書き、無ければ `無し` と書く",
                 used = term.used
             ),
         });
@@ -175,7 +178,7 @@ fn item_problems(term: &Term, has_derived_field: bool) -> Vec<ListProblem> {
                 line: term.line,
                 message: msg!(
                     "terms.list.derived_outside",
-                    "項目「{used}」の `派生でも検査` の語「{word}」が `使わない` に無い",
+                    "項目「{used}」の `派生でも検査` にある語「{word}」が、`使わない` に無い",
                     used = term.used,
                     word = word
                 ),
@@ -206,12 +209,16 @@ pub(super) fn parse_terms(text: &str) -> (Vec<Term>, Vec<ListProblem>) {
     if !found_section {
         problems.push(ListProblem {
             line: 1,
-            message: msg!("terms.list.no_section", "「{section}」の節が無い", section = SECTION),
+            message: msg!(
+                "terms.list.no_section",
+                "「{section}」の見出しが無い",
+                section = SECTION
+            ),
         });
     } else if terms.is_empty() {
         problems.push(ListProblem {
             line: 1,
-            message: msg!("terms.list.no_item", "「{section}」の節に項目が無い", section = SECTION),
+            message: msg!("terms.list.no_item", "「{section}」の下に項目が無い", section = SECTION),
         });
     }
     (terms, problems)

@@ -80,7 +80,7 @@ pub const COMMANDS: &[Command] = &[
         text: || {
             msg!(
                 "cli.command.check",
-                "commit 前の検査（--harness でハーネス自身の検査、--plan で計画だけ）"
+                "commit 前のチェックを実行する（--harness でハーネス自身のチェック、--plan で実行計画だけ）"
             )
         },
     },
@@ -227,13 +227,18 @@ pub const COMMANDS: &[Command] = &[
         name: "docs",
         group: Group::Docs,
         kind: Kind::Module,
-        text: || msg!("cli.command.docs", "文書のパス・リンク・見出しの実在"),
+        text: || {
+            msg!(
+                "cli.command.docs",
+                "文書内のパス・リンク・見出しが実在するかをチェックする"
+            )
+        },
     },
     Command {
         name: "markup",
         group: Group::Docs,
         kind: Kind::Module,
-        text: || msg!("cli.command.markup", "文書の記法"),
+        text: || msg!("cli.command.markup", "文書の Markdown 記法をチェックする"),
     },
     Command {
         name: "terms",
@@ -242,7 +247,7 @@ pub const COMMANDS: &[Command] = &[
         text: || {
             msg!(
                 "cli.command.terms",
-                "文書の旧語（--staged で commit に入る .md だけ見る）"
+                "文書に古い用語が無いかをチェックする（--staged で commit に入る .md だけ）"
             )
         },
     },
@@ -846,33 +851,41 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         "commands-doc" => Some((devtools::commands_doc::description, devtools::commands_doc::main)),
         "doctor-doc" => Some((devtools::doctor_doc::description, devtools::doctor_doc::main)),
         // harness check -h
-        // check — checks before commit (--harness for the checks of the harness itself, --plan for the plan only)
+        // check — run the checks before a commit (--harness for the checks of the harness itself, --plan for the plan only)
         //
-        // The runner of the checks that run before a commit.
+        // Runs the commands (steps) written in the settings file before a commit, and ends with exit code 1 if any of them fails.
         //
         //     harness check [pre-commit|all|hook] [--harness] [--plan] [--json] [-q]
         //
-        // What runs is [git.pre_commit] steps in .config/agent-harness.toml. This runner does not know about languages and starts the
-        // commands written in steps through the shell as they are
-        // (→ src/agents_harness/docs/checks.md#commit-前の検査は言語を知らない). Steps in the same lane run in series in the order
-        // written, and different lanes run in parallel. When one step in a lane fails, the later steps of that lane do not start. Only the
-        // steps with docs_only = true run for a change to documents only. Even when steps is empty, it checks that the wiring JSON files
-        // that go into commits (.claude/settings.json and .agents/hooks.json) can be read.
-        // If an added line holds a value that looks like a key, the commit is stopped and no lane starts ([git.pre_commit]
-        // key_check = false turns this off; → src/agents_harness/docs/checks.md#commit-前の検査は言語を知らない).
-        // `hook` is the form that the tracked git hook starts: pre-commit in a derived repository, and the same as --harness in the
-        // harness repository. `--plan` prints the plan without running anything. Durations are appended to log/test/times-<mode>.jsonl.
-        // While it runs, it prints the plan, the start of each step (▶) and the end of each step (✓ / ✗ / — and the duration), one line
-        // each, to standard output. The end line is the line of the result: the same line is not printed again at the end, and only the
-        // output of the failed steps follows. `-q` (also `--quiet`) prints no progress and prints only the lines of the result and the output of the failed
-        // steps at the end. `--json` keeps standard output to the JSON of the results only, so the progress goes to standard error (`-q`
-        // prints none).
-        // When standard output is a terminal tall enough for the lanes, one row per lane (the running stage, the time it has taken, and the
-        // number of finished stages) is rewritten in place every second, and the end lines stay above it as fixed lines (no start lines are
-        // printed). Off a terminal (a git hook, a pipe), nothing is rewritten and only the start and end lines are printed.
-        // The output of a stage (also the output of --json) is printed as it is up to 6,000 bytes. Above that, the start and the end
-        // of standard output and of standard error are printed, with how much was left out and the file that holds the whole output of the
-        // failed stage (log/test/output/). In CI, and when that file cannot be written, all of it is printed.
+        // What it runs:
+        // - The commands in [git.pre_commit] steps of .config/agent-harness.toml, through the shell as they are written. Any language or tool works.
+        // - Steps in the same lane run one at a time in the order written, and different lanes run in parallel. When a step fails, the rest of its lane does not run.
+        // - Two fixed steps run first, also when steps is empty.
+        //   - wiring-json: checks that the .claude/settings.json and .agents/hooks.json being committed can be read as JSON.
+        //   - key-check: fails if an added line holds a value that looks like an API key or a private key. No lane runs then. [git.pre_commit] key_check = false turns it off (→ src/agents_harness/docs/checks.md#commit-前の検査は言語を知らない).
+        // - With [git.pre_commit] enabled = false nothing runs, the fixed steps included. This does not apply to --harness.
+        //
+        // Modes (pre-commit if none is given):
+        //     pre-commit   when only .md and .txt files are being committed, runs only the steps with docs_only = true
+        //     all          always runs every step
+        //     hook         used by the git hook: pre-commit in a repository that uses the harness, --harness in the harness repository
+        //
+        // Options:
+        //     --harness    run the checks of the harness itself (only in the harness repository)
+        //     --plan       run nothing, and print the lanes and steps that would run
+        //     --json       print the results to standard output as JSON; the progress lines go to standard error
+        //     -q, --quiet  print no progress, only the results and the output of the failed steps at the end
+        //
+        // Output:
+        // - One line when a step starts (▶) and one when it ends (✓ passed, ✗ failed, — not run, and the time taken), then the output of the failed steps.
+        // - On a terminal tall enough for the lanes, one line per lane is updated in place instead of the start lines.
+        // - When the output of a step (also the output field of --json) is over 6,000 bytes, only its start and end are printed, with the name of the file that holds all of it (log/test/output/). All of it is printed in CI, and when that file cannot be written.
+        // - The times taken are appended to log/test/times-<mode>.jsonl.
+        //
+        // Exit codes:
+        //     0  no step failed
+        //     1  a step failed
+        //     2  wrong arguments (an unknown flag, or --harness outside the harness repository)
         "check" => Some((checks::description, checks::main)),
         // harness lint -h
         // lint — linters chosen by file extension
@@ -935,7 +948,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         // src/agents_harness/docs/languages.md#ルートに-packagejson-を置かない).
         "ts-syntax" => Some((lint::ts_syntax::description, lint::ts_syntax::main)),
         // harness docs -h
-        // docs — existence of the paths, links, and headings in the documents
+        // docs — check that the paths, links and headings in the documents exist
         //
         // Checks that the destinations of links in documents exist
         // (→ src/agents_harness/docs/documentation.md#agentsmd-は目次だけを持つ).
@@ -1054,7 +1067,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         // ① (paths) looks at it, because **that is where the paths are**.
         "docs" => Some((doc::check_docs::description, doc::check_docs::main)),
         // harness markup -h
-        // markup — notation of the documents
+        // markup — check the Markdown notation of the documents
         //
         // A check that limits the notation in documents to 6 kinds
         // (→ src/agents_harness/docs/documentation.md#使ってよい記法は-6-つ).
@@ -1089,7 +1102,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //    Without that, `admin/app/**` looks like bold text, and `<web|admin>` looks like a table.
         "markup" => Some((doc::check_markup::description, doc::check_markup::main)),
         // harness terms -h
-        // terms — old terms in the documents (--staged checks only the .md files going into the commit)
+        // terms — check the documents for old terms (--staged for only the .md files being committed)
         //
         // A check that stops old terms in documents
         // (→ src/agents_harness/docs/documentation.md#用語の正本は-termsmd-に置く).

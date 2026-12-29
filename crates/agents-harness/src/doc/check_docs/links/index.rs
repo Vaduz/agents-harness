@@ -35,7 +35,7 @@ pub fn check_index_coverage(values: &[(String, Value)]) -> Vec<Problem> {
             0,
             "",
             "missing-index",
-            &msg!("docs.missing_index", "目次が読めない"),
+            &msg!("docs.missing_index", "目次のファイルを読み取れない"),
         )];
     };
     let mut pointed: BTreeSet<(String, String)> = BTreeSet::new();
@@ -83,7 +83,7 @@ pub fn check_index_coverage(values: &[(String, Value)]) -> Vec<Problem> {
                         "not-in-index",
                         &msg!(
                             "docs.not_in_index",
-                            "{rel} の見出し「{title}」が目次から指されていない",
+                            "{rel} の見出し「{title}」へのリンクが目次に無い",
                             rel = rel,
                             title = title
                         ),

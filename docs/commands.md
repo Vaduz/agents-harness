@@ -23,7 +23,7 @@ hook の配線と git の hook は、派生リポジトリでは bootstrap の .
     git-hooks         この clone の git の hook の置き場（core.hooksPath）を向ける
 
   検査・点検・hook:
-    check             commit 前の検査（--harness でハーネス自身の検査、--plan で計画だけ）
+    check             commit 前のチェックを実行する（--harness でハーネス自身のチェック、--plan で実行計画だけ）
     doctor            点検（何が効いていて何が効いていないか）
     guard-cases       この clone の固有の guard の判定表（.config/agent-harness-cases.toml）を回す
     publish-check     公開しない名前とアドレスが commit と push に入るのを止める（git の hook が起動する）
@@ -40,9 +40,9 @@ hook の配線と git の hook は、派生リポジトリでは bootstrap の .
     deps              宣言していない依存（Node）
 
   文書:
-    docs              文書のパス・リンク・見出しの実在
-    markup            文書の記法
-    terms             文書の旧語（--staged で commit に入る .md だけ見る）
+    docs              文書内のパス・リンク・見出しが実在するかをチェックする
+    markup            文書の Markdown 記法をチェックする
+    terms             文書に古い用語が無いかをチェックする（--staged で commit に入る .md だけ）
     claims            識別子の残骸と、数えられる主張の一覧
     drift             節が参照するコードと節の共変更ずれ
     doc-search        文書の節を、問い合わせの語で探す
@@ -421,27 +421,41 @@ git-hooks — この clone の git の hook の置き場（core.hooksPath）を�
 ### check
 
 ```text
-check — commit 前の検査（--harness でハーネス自身の検査、--plan で計画だけ）
+check — commit 前のチェックを実行する（--harness でハーネス自身のチェック、--plan で実行計画だけ）
 
-commit 前に回す検査の runner。
+commit の前に、設定ファイルに書いたコマンド（ステップ）を実行し、1 つでも失敗すれば終了コード 1 で終わる。
 
     harness check [pre-commit|all|hook] [--harness] [--plan] [--json] [-q]
 
-何を回すかは .config/agent-harness.toml の [git.pre_commit] steps。この runner は言語を知らず、steps に書かれたコマンドを
-そのまま shell で起動する（→ src/agents_harness/docs/checks.md#commit-前の検査は言語を知らない）。同じ lane の工程は書いた順に
-直列、違う lane は並列。同じ lane で 1 つ落ちたら、その lane の後続は始めない。docs_only = true の工程だけが文書だけの変更で
-回る。steps が空でも、commit に入る配線の JSON（.claude/settings.json・.agents/hooks.json）は読めるかを見る。
-足す行に鍵の形をした値があれば commit を停止し、lane は始めない（[git.pre_commit] key_check = false で止める。
-→ src/agents_harness/docs/checks.md#commit-前の検査は言語を知らない）。
-`hook` は追跡する git の hook が起動する形で、派生リポジトリなら pre-commit、ハーネスのリポジトリなら --harness と同じ。
-`--plan` は実行せずに計画だけを出す。所要時間は log/test/times-<mode>.jsonl に追記する。
-回している間は、計画・各工程の開始（▶）・各工程の終了（✓ / ✗ / — と所要時間）を 1 行ずつ標準出力に出す。終了の行がそのまま
-結果の行で、最後に同じ行は出さず、落ちた工程の出力だけを続ける。`-q`（`--quiet` も同じ）は進行を出さず、最後に結果の行と落ちた工程の出力だけを出す。
-`--json` は標準出力を結果の JSON だけに保つので、進行は標準エラー出力へ出す（`-q` なら出さない）。
-標準出力が端末で、lane の数に収まる高さのときは、lane ごとに 1 行（回っている工程・経過・終えた数）を 1 秒ごとにその場で書き換え、
-終了の行はその上に確定した行として残す（開始の行は出さない）。端末でないとき（git の hook・pipe）は書き換えず、開始と終了の行だけを出す。
-工程の出力（`--json` の output も）は 6,000 バイトまでそのまま出す。超える分は標準出力と標準エラー出力の先頭と末尾を出し、省いた量と、
-落ちた工程の全文を書いたファイル（log/test/output/）を言う。CI と、そのファイルを書けないときは、全部を出す。
+実行するステップ:
+- .config/agent-harness.toml の [git.pre_commit] steps に書いたコマンドを、そのままシェルで実行する。言語やツールは問わない。
+- 同じレーン（lane）のステップは書いた順に 1 つずつ実行し、違うレーンは並行して実行する。1 つ失敗すると、そのレーンの残りは実行しない。
+- ほかに、固定のステップを先に 2 つ実行する。steps が空でも実行する。
+  - wiring-json: commit に入る .claude/settings.json と .agents/hooks.json が JSON として読めるかを確認する。
+  - key-check: 追加する行に API キーや秘密鍵の形をした値があれば、エラーにする。このときレーンは実行しない。[git.pre_commit] key_check = false で無効にできる（→ src/agents_harness/docs/checks.md#commit-前の検査は言語を知らない）。
+- [git.pre_commit] enabled = false なら、固定のステップも含めて何も実行しない。--harness には適用されない。
+
+モード（書かなければ pre-commit）:
+    pre-commit   commit するファイルが .md と .txt だけなら、docs_only = true のステップだけを実行する
+    all          常にすべてのステップを実行する
+    hook         git のフックが使う。ハーネスを入れたリポジトリでは pre-commit、ハーネスのリポジトリでは --harness と同じ
+
+オプション:
+    --harness    ハーネス自身のチェックを実行する（ハーネスのリポジトリでだけ）
+    --plan       何も実行せず、実行するレーンとステップを出力する
+    --json       結果を JSON で標準出力に出す。進行の行は標準エラー出力に出る
+    -q, --quiet  進行の行を出さず、最後に結果と、失敗したステップの出力だけを出す
+
+出力:
+- ステップの開始（▶）と終了（✓ 成功、✗ 失敗、— 実行していない、と所要時間）を 1 行ずつ出し、最後に失敗したステップの出力を出す。
+- 端末の高さがレーンの数に足りるときは、開始の行の代わりに、レーンごとの 1 行をその場で更新する。
+- ステップの出力（--json の output も同じ）が 6,000 バイトを超えるときは、先頭と末尾だけを出し、全文を保存したファイル（log/test/output/）の名前を示す。CI と、そのファイルを書けないときは、全文を出す。
+- 所要時間は log/test/times-<モード>.jsonl に追記する。
+
+終了コード:
+    0  失敗したステップが無い
+    1  失敗したステップがある
+    2  引数の誤り（知らないフラグ、ハーネスのリポジトリ以外での --harness）
 ```
 
 ### doctor
@@ -761,7 +775,7 @@ transitive で存在するかぎり通ってしまい、提供元の依存が変
 ### docs
 
 ```text
-docs — 文書のパス・リンク・見出しの実在
+docs — 文書内のパス・リンク・見出しが実在するかをチェックする
 
 文書のリンク先の実在を検査する（→ src/agents_harness/docs/documentation.md#agentsmd-は目次だけを持つ）。
 
@@ -871,7 +885,7 @@ docs — 文書のパス・リンク・見出しの実在
 ### markup
 
 ```text
-markup — 文書の記法
+markup — 文書の Markdown 記法をチェックする
 
 文書の記法を 6 つに絞る検査（→ src/agents_harness/docs/documentation.md#使ってよい記法は-6-つ）。
 
@@ -909,7 +923,7 @@ markup — 文書の記法
 ### terms
 
 ```text
-terms — 文書の旧語（--staged で commit に入る .md だけ見る）
+terms — 文書に古い用語が無いかをチェックする（--staged で commit に入る .md だけ）
 
 文書の旧語を止める検査（→ src/agents_harness/docs/documentation.md#用語の正本は-termsmd-に置く）。
 
