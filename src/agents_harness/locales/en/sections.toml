@@ -1389,8 +1389,8 @@ en_hash = "a93a26337f73"
 file = "src/agents_harness/template/docs/harness/overview.md.seed"
 ja = "既存のリポジトリに当てる"
 en = "applying-to-an-existing-repository"
-ja_hash = "e54e8dd25d19"
-en_hash = "00280ac70aa5"
+ja_hash = "d5449f288ad9"
+en_hash = "2ab8af547282"
 
 [[section]]
 file = "src/agents_harness/template/docs/harness/overview.md.seed"
