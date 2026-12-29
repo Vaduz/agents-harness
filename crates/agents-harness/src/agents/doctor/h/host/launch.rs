@@ -30,7 +30,7 @@ fn no_scratch_reason(lang: Lang, err: &str) -> String {
     msg_in!(
         lang,
         "doctor.h.no_scratch",
-        "仮のリポジトリを作れない: {err}",
+        "一時リポジトリを作れない: {err}",
         err = err
     )
 }
@@ -48,7 +48,7 @@ fn cascade_configured_reason(lang: Lang, _: &str) -> String {
     msg_in!(
         lang,
         "doctor.h.cascade_configured",
-        "設定の欄が missing なので、起動していない（AI の枠を、結果が決まっている起動に使わない）"
+        "「設定」が missing なので、起動していない（結果が決まっている起動に、AI の利用枠を使わない）"
     )
 }
 
@@ -168,7 +168,7 @@ pub fn launch(program: &str, args: &[String], cwd: &Path, env: &[(&str, &str)]) 
             log: String::new(),
             stopped: Some(msg!(
                 "doctor.h.timed_out",
-                "{seconds} 秒で終わらず打ち切った",
+                "{seconds} 秒で終わらないので、停止した",
                 seconds = LAUNCH_TIMEOUT
             )),
         },

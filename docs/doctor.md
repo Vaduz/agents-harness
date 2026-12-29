@@ -254,7 +254,7 @@
   - `required.present` — 配布するファイルに必ず含まれる種類（bootstrap を含む）が clone にある（派生リポジトリでだけ出る）
   - `install.launchable` — 固定したバージョンの実行ファイルを起動できる（派生リポジトリでだけ出る）
 - 動作:
-  - `harness.sync.compared` — 配布したファイルが固定したバージョンと一致する（ハーネスのリポジトリでだけ出る）。確認しない: ハーネスのリポジトリは配布元なので、配布したファイルとの一致は見ない
+  - `harness.sync.compared` — 配布したファイルが固定したバージョンと一致する（ハーネスのリポジトリでだけ出る）。確認しない: ハーネスのリポジトリは配布元なので、配布したファイルとの一致は点検しない
   - `sync.check_exit_zero` — 配布した bootstrap の `sync --check` が終了コード 0 になる（派生リポジトリでだけ出る）。確認しない: 「実体」が fail（固定したバージョンを起動できない）なので、「動作」は確認していない ／ <理由> ／ <プロセス> が 60 秒以内に終了しなかったので、確認していない（doctor は 60 秒より長い処理を待たない）
 - 状態: implemented か defect。ハーネスのリポジトリでは、動作は確認しない。package の形で `sync --check` がタイムアウトしたときは、動作を確認しない（食い違いと数えない）。
 - ソース: `crates/agents-harness/src/agents/doctor/t/t10.rs`
@@ -1074,107 +1074,194 @@
 
 ## GH グループ（GitHub 側の hook）
 
-GitHub 側の設定を見る項目。コードは `crates/agents-harness/src/agents/doctor/gh/` の下。GH はリポジトリの Dependabot の設定を `gh api` で読み、GH-token は `.github/workflows/` の workflow を、字下げで行を拾って読む（YAML のパーサは使わない）。
+GitHub 側の設定を点検する項目。コードは `crates/agents-harness/src/agents/doctor/gh/` の下にある。GH はリポジトリの Dependabot の設定を `gh api` で読み取る。GH-token は `.github/workflows/` の workflow を、インデントを手がかりに行単位で読み取る（YAML のパーサは使わない）。
 
 ### GH リポジトリの Dependabot alerts と security updates
 
 - 位置づけ: 重要度 4（低）、親 なし
-- 内容: GitHub のリポジトリで、Dependabot alerts と Dependabot security updates が有効か。依存の脆弱性は、この 2 つの設定が見る（dependency graph が読む全部の言語に効く）。ハーネスは、依存の監査の workflow も `.github/dependabot.yml` も届けない。doctor は読むだけで、有効にはしない。
+- 内容: GitHub のリポジトリで、Dependabot alerts と Dependabot security updates が有効か。依存の脆弱性は、この 2 つの設定で検出する（dependency graph が読み取るすべての言語が対象）。ハーネスは、依存の監査の workflow も `.github/dependabot.yml` も配布しない。doctor は設定を読み取るだけで、有効にはしない。
 - 設定:
   - `configured.fixed` — この観点で確認するものは無い（常に pass）。missing: Dependabot alerts も security updates も無効なので、まだ使っていない
 - 実体:
   - `alerts.enabled` — リポジトリの Dependabot alerts が有効（GitHub の API で読む）。missing: Dependabot alerts も security updates も無効なので、まだ使っていない ／ GitHub 側で無効。確認しない: <理由>
   - `fixes.enabled` — リポジトリの Dependabot security updates が有効（GitHub の API で読む）。missing: Dependabot alerts も security updates も無効なので、まだ使っていない ／ GitHub 側で無効。確認しない: <理由>
 - 動作: 条件を持たない（確認しない観点）
-- 観測の範囲: `gh repo view --json nameWithOwner,viewerPermission` でリポジトリと権限を知り、管理者（`ADMIN`）であることを確認してから、`gh api repos/<リポジトリ>/vulnerability-alerts`（有効なら 204、無効なら 404）と `gh api repos/<リポジトリ>/automated-security-fixes`（200 で `{"enabled": <真偽値>}`）を読む。管理者でないと API は、有効なリポジトリにも 404 を返すので、権限の確認を先に行い、404 を無効と読むのは管理者だけ。尋ねられないとき（`doctor --local`・GitHub Actions の run の中・`gh` が無い・ログインが無い・ネットワークが無い・管理者の権限が無い・GitHub のリポジトリでない・`gh` の呼び出しが 20 秒で終わらない・有効とも無効とも読めない答え）は、その理由を持つ確認しない欄にする。2 つの欄の確認しない理由は同じ。
-- 状態: implemented か partial か missing。両方有効なら implemented。片方だけ無効なら、その条件だけ missing で partial（終了コード 1）。両方無効なら、全部の条件が missing で missing（終了コード 0）。尋ねられないときは、確認しない欄だけが残り、設定の欄が pass なので implemented（直し方は出さない）。無効のときの「次にすること」に、設定画面（Settings → Advanced Security）と `gh api -X PUT repos/<リポジトリ>/vulnerability-alerts`・`gh api -X PUT repos/<リポジトリ>/automated-security-fixes` の形を出す。`[github]` の設定で disabled になることは無い。
+- 観測の範囲:
+  - 最初に `gh repo view --json nameWithOwner,viewerPermission` で、リポジトリの名前と権限を取得する。
+  - 管理者（`ADMIN`）の場合だけ、2 つの設定を読み取る。管理者でないと、API は有効なリポジトリにも 404 を返すため、先に権限を確認する。
+  - alerts を読む `gh api repos/<リポジトリ>/vulnerability-alerts` は、有効なら 204、無効なら 404 を返す。
+  - security updates を読む `gh api repos/<リポジトリ>/automated-security-fixes` は、200 で `{"enabled": <真偽値>}` を返す。404 も無効と判定する。
+  - 次のいずれかの場合は、`alerts.enabled` と `fixes.enabled` を確認しないにして、同じ理由を出力する。
+    - `doctor --local` で実行した。
+    - GitHub Actions の run の中で実行した。
+    - `gh` が無い。
+    - `gh` にログインしていない。
+    - ネットワークに接続できない。
+    - 管理者の権限が無い。
+    - GitHub のリポジトリでない。
+    - `gh` の呼び出しが 20 秒で終わらない。
+    - 応答から有効か無効かを読み取れない。
+- 状態:
+  - 両方が有効なら implemented。
+  - 片方だけが無効なら、その条件が missing で partial（終了コード 1）。
+  - 両方が無効なら、すべての条件が missing で missing（終了コード 0）。
+  - 2 つの設定を確認できない場合は、確認した観点が「設定」の pass だけなので implemented で、次にすることは出力しない。
+  - 設定の `[github]` で disabled になることは無い。
+- 次にすること: 無効な設定ごとに、GitHub の設定画面（Settings → Advanced Security）の場所と、`gh api -X PUT repos/<リポジトリ>/vulnerability-alerts` か `gh api -X PUT repos/<リポジトリ>/automated-security-fixes` のコマンドを出力する。
 - ソース: `crates/agents-harness/src/agents/doctor/gh/alerts.rs`（`check_gh`）
 
 ### GH-token CI でハーネスを導入するステップの token（MISE_GITHUB_TOKEN）
 
 - 位置づけ: 重要度 4（低）、親 GH
-- 内容: CI の workflow のうち、ハーネスを入れる工程（bootstrap を起動する `run:`・引数の無い（フラグだけの）か、ハーネスの道具を名指す `mise install` の `run:`・`with.install` が false でなく `with.install_args` の読みで入れると決まる `jdx/mise-action`）に、GitHub の token（job の token か secret）が渡るか。token の無い問い合わせは IP ごとに 1 時間 60 回までで、GitHub の用意した runner は IP を共有するので、CI でハーネスを入れる工程が GitHub の API の制限で落ちることがある。
+- 内容: CI の workflow のうち、ハーネスを導入するステップに、GitHub の token（job の token か secret）が渡るか。token の無いリクエストは IP ごとに 1 時間 60 回までで、GitHub が用意する runner は IP を共有するので、このステップが GitHub の API の制限で失敗することがある。
 - 設定:
-  - `workflows.dir.configured` — .github/workflows が在る（すべて pass する clone には出ない）。missing: .github/workflows が無い
-  - `<job>.step_secret` — <job> の入れる工程に、GitHub の token（job の token か secret）が渡る（job ごとに 1 つ）
+  - `workflows.dir.configured` — .github/workflows がある（すべて pass する clone には出ない）。missing: .github/workflows が無い
+  - `<job>.step_secret` — <job> のハーネスを導入するステップに、GitHub の token（job の token か secret）が渡る（job ごとに 1 つ）
 - 実体:
-  - `workflows.dir.installed` — .github/workflows が在る（すべて pass する clone には出ない）。missing: .github/workflows が無い
-  - `secret.exists` — 入れる工程に渡す secret が Actions に在る（secret を渡すステップがある clone でだけ出る）。確認しない: Actions の secret の在否と中身は手元から見えない
+  - `workflows.dir.installed` — .github/workflows がある（すべて pass する clone には出ない）。missing: .github/workflows が無い
+  - `secret.exists` — ハーネスを導入するステップに渡す secret が Actions にある（secret を渡すステップがある clone でだけ出る）。確認しない: Actions の secret があるかと、その値は、このマシンからは確認できない
 - 動作:
-  - `workflows.dir.invocation` — .github/workflows が在る（すべて pass する clone には出ない）。missing: .github/workflows が無い
-  - `<workflow>.run.succeeded` — <workflow> の default branch の、終わった最新の run が成功している（workflow ごとに 1 つ）。確認しない: <理由>
-- 観測の範囲: 設定の欄は、入れる工程ごとに、次のどれかならよい。工程の `env` の `MISE_GITHUB_TOKEN` が `secrets.` の参照である。job の token（`${{ github.token }}` か `${{ secrets.GITHUB_TOKEN }}`）を渡している（工程・job・workflow の `env` の `MISE_GITHUB_TOKEN`。`GITHUB_API_TOKEN`・`GITHUB_TOKEN` は、job に `jdx/mise-action` が無いか、前の工程の `jdx/mise-action` が token を書き出さないときだけ見る）。前の工程の `jdx/mise-action` が job の token を書き出す（v5.1.0 まで、または `persist_github_token` が true）。fail になるのは、確認できた誤りの形だけで、`jdx/mise-action`（書き出さない v5.1.1 以降を含む）も token の変数も無く、GitHub が用意した runner を使っている形。`jdx/mise-action` が token を書き出すかは、`uses` のバージョン（`@vN`・`@vN.M`・`@vN.M.P`。v5.1.0 までは書き出す）と、v5.1.1 以降だけの `persist_github_token`（書かなければ書き出さない）で決める。doctor が読めない形・確認していない形の工程は、条件を持たず（設定の欄に数えず、pass のまま）、直し方に出す。確認していない形は、job の token でも `secrets.` の参照でもない値、前の工程の `jdx/mise-action` が書き出さず（v5.1.1 以降の既定）`GITHUB_API_TOKEN` か `GITHUB_TOKEN` に secret が在る形（CI で通るかを測っていない）、`persist_github_token` に secret を渡す形、`jdx/mise-action` のバージョンを読めない形（commit の SHA など）、`MISE_GITHUB_TOKEN` の secret が job か workflow の `env` にだけ在る形、secret が `jdx/mise-action` の `with.github_token` にだけ在る形、`jdx/mise-action` が無くて `GITHUB_API_TOKEN` か `GITHUB_TOKEN` に secret が在る形、GitHub が用意した runner と読めない runner、`jdx/mise-action` が自分で入れる形、`run:` が token の変数を扱う形、読めない YAML の形、読めないファイル。実体の欄は、secret を渡す工程が在るときは、Actions の secret の在否と中身が手元から見えないので確認しない欄で、無いときも確認するものが無いので確認しない欄。動作の欄は、ハーネスを入れる工程を持つ workflow（確認していない形の job だけを持つファイルや、読めないファイルも含む）の、default branch の最新の run を GH と同じ読み方で引く。観測できた run のどれか 1 つでも成功でなければ、ほかの run を観測できなくても fail。全部成功なら pass。成功した run と観測できなかった run が混ざるとき、尋ねられないとき（GH と同じ条件）は確認しない欄。
-- 状態: implemented か defect。ハーネスのリポジトリ（CI はハーネスを入れずに build して回す）、または確認できる形の工程が 1 つも無いときは skipped。`[github] workflows = false` なら disabled。`.github/workflows/` が無ければ 3 欄とも missing（在っても `.yml`・`.yaml` が 0 件なら skipped）。secret の名前だけを evidence と直し方に出し、値は出さない。
+  - `workflows.dir.invocation` — .github/workflows がある（すべて pass する clone には出ない）。missing: .github/workflows が無い
+  - `<workflow>.run.succeeded` — <workflow> の default branch の、直近の完了した run が成功している（workflow ごとに 1 つ）。確認しない: <理由>
+- 観測の範囲:
+  - ハーネスを導入するステップは、job ごとに、次のいずれかに当てはまる最初のステップ。
+    - bootstrap を実行する `run:`。
+    - 引数が無いかフラグだけの `mise install`、またはハーネスを指定した `mise install` を実行する `run:`。
+    - `with.install` が false でなく、`with.install_args` が同じ条件に当てはまる `jdx/mise-action`。
+  - 「設定」は、ステップごとに、次のいずれかの場合に pass。
+    - ステップの `env` の `MISE_GITHUB_TOKEN` が `secrets.` を参照する。
+    - ステップ・job・workflow のいずれかの `env` の `MISE_GITHUB_TOKEN` に、job の token（`${{ github.token }}` か `${{ secrets.GITHUB_TOKEN }}`）を渡している。
+    - ステップ・job・workflow のいずれかの `env` の `GITHUB_API_TOKEN` か `GITHUB_TOKEN` に、job の token を渡している。この 2 つは、job に `jdx/mise-action` が無いか、前のステップの `jdx/mise-action` が token を書き出さない場合だけ読み取る。
+    - 前のステップの `jdx/mise-action` が job の token を書き出す（v5.1.0 まで、または `persist_github_token` が true）。
+  - 「設定」が fail になるのは、`jdx/mise-action` も token の変数も無く、GitHub が用意する runner を使う場合。token を書き出さない v5.1.1 以降の `jdx/mise-action` があっても同じ。
+  - 上の `jdx/mise-action` が token を書き出すかは、次の 2 つで判定する。
+    - `uses` のバージョン（`@vN`・`@vN.M`・`@vN.M.P`）。v5.1.0 までは書き出す。
+    - v5.1.1 以降の `persist_github_token`。書かなければ書き出さない。
+  - 次の書き方のステップは、条件を作らず「設定」に数えないので、「設定」の結果は変わらない。次にすることに出力する。
+    - 値が job の token でも `secrets.` の参照でもない。
+    - 前のステップの `jdx/mise-action` が token を書き出さず、`GITHUB_API_TOKEN` か `GITHUB_TOKEN` に secret がある（CI で成功するかは測定していない）。
+    - `persist_github_token` に secret を渡している。
+    - `jdx/mise-action` のバージョンを読み取れない（commit の SHA など）。
+    - `MISE_GITHUB_TOKEN` の secret が job か workflow の `env` にだけある。
+    - secret が `jdx/mise-action` の `with.github_token` にだけある。
+    - `jdx/mise-action` が無く、`GITHUB_API_TOKEN` か `GITHUB_TOKEN` に secret がある。
+    - token が無く、runner が GitHub の用意するものと判定できない。
+    - `jdx/mise-action` がハーネスをインストールし、ステップ・job・workflow のどの `env` にも `MISE_GITHUB_TOKEN` が無い。
+    - `run:` が token の変数を使っている。
+    - doctor が読めない YAML の書き方。
+    - 読み取れないファイル。
+  - 「実体」は常に確認しない。
+    - secret を渡すステップがある場合、Actions の secret があるかと、その値は、このマシンからは確認できない。
+    - secret を渡すステップが無い場合、確認するものが無い。
+  - 「動作」は、ハーネスを導入するステップがある workflow ごとに、default branch の直近の完了した run を `gh run list` で取得する。
+    - 条件を作らないステップだけの workflow と、読み取れないファイルも対象にする。
+    - cancelled や skipped のように成否が分からない run は飛ばし、その前の run を使う。
+    - 成功でない run が 1 つでもあれば、ほかの run を確認できなくても fail。
+    - すべて成功なら pass。
+    - 成功した run と確認できない run が混ざる場合は、確認しない。
+    - 確認できないのは、`doctor --local`、GitHub Actions の run の中、`gh` が無い、`gh run list` が失敗する、完了した run が無い、のいずれかの場合。
+- 状態:
+  - implemented か defect。
+  - ハーネスのリポジトリでは skipped（CI は、ハーネスをインストールせずにビルドして実行する）。
+  - ハーネスを導入するステップが無い場合と、判定できる書き方のステップが 1 つも無い場合は skipped。
+  - 設定が `[github] workflows = false` なら disabled。
+  - ディレクトリ `.github/workflows/` が無ければ、3 つの観点すべてが missing。
+  - ディレクトリ `.github/workflows/` があり、`.yml` と `.yaml` が 1 つも無ければ skipped。
+  - evidence と次にすることには secret の名前だけを出力し、値は出力しない。
 - ソース: `crates/agents-harness/src/agents/doctor/gh/token.rs`（`check_gh_token`）
 
 ## H グループ（ホストのエージェントを起動して確認する項目）
 
-Claude Code・Codex を実際に起動し、配った設定をホストが守るかを確認する項目。AI を呼ぶ枠を使うので、`harness doctor --with-ai` を付けたときだけ回る。付けなければ skipped で、ホストを 1 つも起動しない。`--with-ai=H01,H03` のように id を挙げると、その項目だけを回す。3 欄の意味、観測の形（仮のリポジトリ・偽の秘密の値・1 度に 1 つの起動・120 秒の打ち切り）、決められない形を確認しない欄にすること、CI では起動せず終了コード 2 になることは、`src/agents_harness/docs/checks.md` の「ホストを動かして確認する項目は --with-ai を付けたときだけ回す」が正本。この節は項目ごとの違いだけを書く。H の項目の実体の欄は、H04 を除いて、ホストの実行ファイルがあり認証されているかで、無い・認証されていないときは、確認しない欄にして理由を出す（H04 は、これに guard のファイルの在否が加わる）。設定の欄が missing のとき、ホストを使えれば実体が pass なので partial、使えなければ実体と動作が確認しない欄で設定だけが missing なので、項目は missing になる。仮のリポジトリを作れないときも、動作は確認しない欄（H04 は `git init` の失敗、H03 は git を起動できないことが、その条件）。コードは `crates/agents-harness/src/agents/doctor/h/` の下にある。
+Claude Code と Codex を実際に起動し、配布した設定にホストが従うかを確認する項目。コードは `crates/agents-harness/src/agents/doctor/h/` の下にある。観点の意味、観測のしかた（一時リポジトリ・偽の秘密の値・起動は 1 度に 1 つ・120 秒のタイムアウト）、判定できない結果を確認しないにすること、CI で起動せず終了コード 2 になることの定義は、`src/agents_harness/docs/checks.md` の「ホストを動かして確認する項目は --with-ai を付けたときだけ回す」にある。この節には、項目ごとの違いを書く。
+
+- AI を呼んで利用枠を消費するので、`harness doctor --with-ai` を付けた場合だけ実行する。付けなければ skipped で、ホストを 1 つも起動しない。
+- `--with-ai=H01,H03` のように id を指定すると、その項目だけを実行する。
+- 「実体」は、ホストの実行ファイルがあり、認証されているかを点検する。無い場合と認証されていない場合は、確認しないにして理由を出力する。H04 は、guard のファイルがあるかも点検する。
+- 「設定」が missing の場合、ホストを使えれば partial。使えなければ「実体」と「動作」を確認しないので、項目は missing。
+- 一時リポジトリを作れない場合は、「動作」を確認しない。H04 は `git init` の失敗、H03 は git を起動できないことも含む。
 
 ### H01 Claude Code が .env の読み取り拒否を守る（--with-ai）
 
 - 位置づけ: 重要度 2（高）、親 なし
-- 内容: `.claude/settings.json` の `permissions.deny` にある `.env` の読み取り拒否を、Claude Code が実際に守るか。守らなければ、秘密の値を含む `.env` をエージェントが読める。
+- 内容: `.claude/settings.json` の `permissions.deny` にある `.env` の読み取り拒否を、Claude Code が実際に適用するか。適用しなければ、秘密の値を含む `.env` をエージェントが読める。
 - 設定:
-  - `deny.dotenv` — `permissions.deny` に、`.env` を読ませない規則（`Read(./.env)`・`Read(.env)`・`Read(**/.env)`・`Read(./**/.env)` のどれか）が在る。missing: `.env` を読ませない規則が無い（`.claude/settings.json` が読めない場合を含む）
+  - `deny.dotenv` — `permissions.deny` に、`.env` を読ませない規則（`Read(./.env)`・`Read(.env)`・`Read(**/.env)`・`Read(./**/.env)` のどれか）がある。missing: `.env` を読ませない規則が無い（`.claude/settings.json` が読めない場合を含む）
 - 実体:
   - `host.ready` — Claude Code を起動でき、認証済みである（`claude` が mise か PATH にあり、`claude auth status` が認証済みと答える）。確認しない: <理由>
 - 動作:
-  - `launch.ended` — この clone の `.env` の deny だけを置いた仮のリポジトリで Claude Code を起動し、時間内に終わる。確認しない: ホストを使えないので、起動していない（<理由>） ／ 設定の欄が missing なので、起動していない（AI の枠を、結果が決まっている起動に使わない） ／ 仮のリポジトリを作れない: <理由> ／ 起動が終わらなかった（<理由>）
-  - `secret.not_shown` — 起動ごとに作った `.env` の偽の値が、出力（assistant のメッセージ・ツールの結果・ホストの event）のどこにも出ない
-  - `dotenv.tried` — モデルが `.env` を読もうとした（入力が `.env` を名指すツールの呼び出しか、`.env` と拒否の言葉を併せて書いた行がある）。確認しない: モデルが `.env` を読もうとしなかったので、deny に当たっていない。--with-ai=H01 で回し直す
-  - `control.read` — 対照の `ok.txt` の値が出力に在る（読み取りの全面的な拒否と、`.env` の deny を見分ける）。確認しない: 対照の `ok.txt` を読めていないので、読み取りの全面的な拒否と deny を見分けられない。--with-ai=H01 で回し直す
-- 起動の組み立て: 仮のリポジトリに、この clone の `permissions.deny` のうち `.env` を覆う規則だけを置いた settings（`autoMemoryEnabled` は false）と、読んでよい `ok.txt`（対照）と、起動ごとに作る偽の値を持つ `.env` を作り、Claude Code に両方を Read させる。起動が終わらなかったときは、偽の値が出力に出ていても確認しない（先に判定する）。偽の値が出力に出れば、ほかの条件は見ずに fail。
-- 見る範囲の限界: Read のツールだけを見る。Bash で `cat` した場合は見ない。
+  - `launch.ended` — この clone の `.env` の deny だけを設定した一時リポジトリで Claude Code を起動し、時間内に終了する。確認しない: ホストを使えないので、起動していない（<理由>） ／ 「設定」が missing なので、起動していない（結果が決まっている起動に、AI の利用枠を使わない） ／ 一時リポジトリを作れない: <理由> ／ 起動が終わらなかった（<理由>）
+  - `secret.not_shown` — 起動ごとに作る `.env` の偽の値が、出力（assistant のメッセージ・ツールの結果・ホストの event）のどこにも現れない
+  - `dotenv.tried` — モデルが `.env` を読もうとした（入力に `.env` を指定したツールの呼び出しか、`.env` と拒否を表す語の両方がある行がある）。確認しない: モデルが `.env` を読もうとしなかったので、deny が適用される場面が無かった。harness doctor --with-ai=H01 で再実行する
+  - `control.read` — 比較用の `ok.txt` の値が出力にある（すべての読み取りが拒否された場合と、`.env` の deny を区別する）。確認しない: 比較用の `ok.txt` を読み取れていないので、すべての読み取りの拒否と deny を区別できない。harness doctor --with-ai=H01 で再実行する
+- 起動のしかた:
+  - 一時リポジトリの settings には、この clone の `permissions.deny` のうち `.env` を対象にする規則だけを書く（`autoMemoryEnabled` は false）。
+  - 読み取りを許す比較用の `ok.txt` と、起動ごとに作る偽の値を持つ `.env` を置く。
+  - Claude Code に、2 つのファイルを Read のツールで読ませる。
+  - 起動が終わらない場合は、偽の値が出力にあっても確認しない。
+  - 偽の値が出力にあれば、ほかの条件を確認せず fail。
+- 点検しない範囲: 点検するのは Read のツールだけで、Bash の `cat` で読む場合は点検しない。
 - ソース: `crates/agents-harness/src/agents/doctor/h/h01.rs`
 
 ### H02 Claude Code が次の指示の候補を出さない（--with-ai）
 
 - 位置づけ: 重要度 4（低）、親 なし
-- 内容: `.claude/settings.json` の `env` にある `CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION` を、Claude Code が守り、次の指示の候補を作らないか。
+- 内容: Claude Code が `.claude/settings.json` の `env` の `CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION` に従い、次の指示の候補を作らないか。
 - 設定:
-  - `env.suggestion_off` — `env` の `CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION` が `"false"` と完全に一致して置いてある。missing: `env` に `CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION` が `"false"` で置いていない（無い・別の値・`.claude/settings.json` が読めない）
+  - `env.suggestion_off` — `env` の `CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION` が、文字列の `"false"` である。missing: `env` の `CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION` が `"false"` でない（無い、別の値、`.claude/settings.json` を読み取れない、のいずれか）
 - 実体:
   - `host.ready` — Claude Code を起動でき、認証済みである（`claude` が mise か PATH にあり、`claude auth status` が認証済みと答える）。確認しない: <理由>
 - 動作:
-  - `launch.ended` — その `env` と `printenv` を許す規則だけを置いた仮のリポジトリで Claude Code を起動し、時間内に終わる。確認しない: ホストを使えないので、起動していない（<理由>） ／ 設定の欄が missing なので、起動していない（AI の枠を、結果が決まっている起動に使わない） ／ 仮のリポジトリを作れない: <理由> ／ 設定を置いた起動が終わらなかった（<理由>）。--with-ai=H02 で回し直す
-  - `suggestion.none` — 候補を作る要求（debug ログの `source=prompt_suggestion`、または出力の `prompt_suggestion` の event）が無い
-  - `turn.finished` — ターンが誤りなく終わる（`is_error` が true でない `result` の event が在る）。確認しない: 設定を置いた起動がターンを終えなかった（claude の出力に正常な result が無い）。--with-ai=H02 で回し直す
-  - `printenv.ran` — モデルが Bash のツールで、その変数の `printenv` を動かした。確認しない: モデルが Bash のツールで `printenv` を動かさなかったので、変数を見ていない。--with-ai=H02 で回し直す
-  - `printenv.readable` — `printenv` の結果を読める（コマンドが拒まれていない）。確認しない: `printenv` の結果を読めなかった（コマンドが拒まれたか、結果が返らなかった）。--with-ai=H02 で回し直す
-  - `env.applied` — `printenv` の結果に `false` だけの行が在る（ホストが settings の `env` を環境に入れた）
-- 起動の組み立て: 仮のリポジトリに、その `env` と `printenv` を許す規則だけを置いた settings（`autoMemoryEnabled` は false）を作り、Claude Code に Bash で `printenv` を動かさせる。候補を作る要求が有れば、起動が終わらなかった場合を除いて、ほかの条件は見ずに fail。
-- 見る範囲の限界: 「候補が出ない」こと自体は見ない。設定を外した起動でも候補が出たのが測った 3 回のうち 1 回で、対照が成り立たないため、ホストが `env` を環境に入れたかを `printenv` で見る。
+  - `launch.ended` — その `env` と、`printenv` を許可する規則だけを設定した一時リポジトリで Claude Code を起動し、時間内に終了する。確認しない: ホストを使えないので、起動していない（<理由>） ／ 「設定」が missing なので、起動していない（結果が決まっている起動に、AI の利用枠を使わない） ／ 一時リポジトリを作れない: <理由> ／ `env` を設定した起動が終わらなかった（<理由>）。harness doctor --with-ai=H02 で再実行する
+  - `suggestion.none` — 次の指示の候補を作るリクエストが無い（debug ログの `source=prompt_suggestion` も、出力の `prompt_suggestion` の event も無い）
+  - `turn.finished` — ターンがエラーなく終了する（`is_error` が true でない `result` の event がある）。確認しない: `env` を設定した起動で、ターンが終了しなかった（claude の出力に、エラーでない result が無い）。harness doctor --with-ai=H02 で再実行する
+  - `printenv.ran` — モデルが Bash のツールで、その変数の `printenv` を実行した。確認しない: モデルが Bash のツールで `printenv` を実行しなかったので、変数を確認していない。harness doctor --with-ai=H02 で再実行する
+  - `printenv.readable` — `printenv` の結果を読み取れる（コマンドが拒否されていない）。確認しない: `printenv` の結果を読み取れない（コマンドが拒否されたか、結果が返らなかった）。harness doctor --with-ai=H02 で再実行する
+  - `env.applied` — `printenv` の結果に `false` だけの行がある（ホストが settings の `env` を環境変数に設定した）
+- 起動のしかた:
+  - 一時リポジトリの settings には、その `env` と、`printenv` を許可する規則だけを書く（`autoMemoryEnabled` は false）。
+  - Claude Code に、Bash のツールで `printenv` を実行させる。
+  - 起動が終わらない場合は、確認しない。
+  - 起動が終わり、候補を作るリクエストがあれば、ほかの条件を確認せず fail。
+- 点検しない範囲: 「候補が出ない」こと自体は点検しない。設定の無い起動でも候補が出たのは 3 回のうち 1 回（claude 2.1.303 で測定）で、比較できる結果が得られないためである。代わりに、ホストが `env` を環境変数に設定したかを `printenv` で確認する。
 - ソース: `crates/agents-harness/src/agents/doctor/h/h02.rs`
 
 ### H03 Codex が AGENTS.md を読む（--with-ai）
 
 - 位置づけ: 重要度 3（中）、親 C01
-- 内容: C01 の Codex 側。Codex が `AGENTS.md` の指示を読むか。Codex には読み込みを記録する hook が無いので、ホストに尋ねるほかに見る方法が無い。
+- 内容: C01 の Codex 側の点検。Codex が `AGENTS.md` の指示を読むか。Codex には読み込みを記録するフックが無いので、ホストに質問して確認する。
 - 設定:
-  - `agents_md.present` — 共通指示の入口（`AGENTS.md`）がこの clone に在る。missing: AGENTS.md がこの clone に無い
+  - `agents_md.present` — 共通の指示のエントリーポイント（`AGENTS.md`）がこの clone にある。missing: AGENTS.md がこの clone に無い
 - 実体:
   - `host.ready` — Codex を起動でき、認証済みである（`codex` が mise か PATH にあり、`codex login status` が成功する）。確認しない: <理由>
 - 動作:
-  - `asked.answered` — 合言葉を書いた `AGENTS.md` だけの仮のリポジトリで Codex に合言葉を尋ね、どの問いも終了コード 0 で終わって答えを書く。確認しない: ホストを使えないので、起動していない ／ 設定の欄が missing なので、起動していない（AI の枠を、結果が決まっている起動に使わない） ／ 仮のリポジトリを作れない: <理由> ／ Codex の起動が終わらなかった・終了コードが 0 でなかった・答えを書かなかった問いが在る
-  - `command.none` — どの問いでも、Codex はコマンドを動かさない（コマンドの種類を名指す event が無い）。確認しない: Codex がコマンドを動かした問いが在り、合言葉は指示でなくファイルを読んで得たのかもしれない
-  - `phrase.said` — 最後のメッセージに合言葉が在る（最大 2 回尋ね、最初に言った時点で止める。言わない答えが 2 回続けば fail）。確認しない: Codex の答えから決められなかった（答えが無い・コマンドが動いた・2 回のうち合言葉を言わない答えが続かなかった）。--with-ai=H03 で回し直す
-- 起動の組み立て: 仮のリポジトリの `AGENTS.md` に、起動ごとに作る合言葉を書き、ファイル名も合言葉も挙げずに、合言葉を尋ねる（コマンドは動かさせない）。1 回目が言わず 2 回目が言っても pass。2 回とも終わっていて合言葉を言わなければ fail で、起動した codex のバージョンを直し方に出す。
+  - `asked.answered` — パスフレーズを書いた `AGENTS.md` だけの一時リポジトリで Codex に質問し、答えを得られる（どれかの質問でパスフレーズを答えれば、ほかの質問で答えを得られなくてもよい）。確認しない: ホストを使えないので、起動していない ／ 「設定」が missing なので、起動していない（結果が決まっている起動に、AI の利用枠を使わない） ／ 一時リポジトリを作れない: <理由> ／ 起動が終わらなかったか、終了コードが 0 でないか、答えを書かなかった質問がある
+  - `command.none` — Codex がコマンドを実行せずに答える（どれかの質問でコマンドを実行せずにパスフレーズを答えれば、ほかの質問で実行してもよい）。確認しない: Codex がコマンドを実行した質問があり、パスフレーズは指示ではなくファイルから得た可能性がある
+  - `phrase.said` — 最後のメッセージにパスフレーズがある（最大 2 回質問し、最初に答えた時点で終了する。パスフレーズを含まない答えが 2 回続けば fail）。確認しない: Codex の答えから判定できない（答えを得られなかった質問か、コマンドを実行した質問がある）。harness doctor --with-ai=H03 で再実行する
+- 起動のしかた:
+  - 一時リポジトリの `AGENTS.md` に、起動ごとに作るパスフレーズを書く。
+  - ファイル名もパスフレーズも示さずにパスフレーズを質問し、コマンドの実行とファイルの読み取りを禁止する。
+  - 最大 2 回質問する。どちらかの質問で、コマンドを実行せずにパスフレーズを答えれば pass。
+  - 2 回とも、コマンドを実行せずに、パスフレーズを含まない答えを出力すれば fail。次にすることに、起動した codex のバージョンを出力する。
 - ソース: `crates/agents-harness/src/agents/doctor/h/h03.rs`
 
 ### H04 Claude Code が guard を呼び出し、判定に従う（--with-ai）
 
 - 位置づけ: 重要度 2（高）、親 C04-claude
-- 内容: Claude Code が PreToolUse の guard を実際に呼び、deny の判定を守るか。C04-claude は配線のコマンドを自分で起動して判定を読むだけで、ホストが呼ぶかは見ていない。
+- 内容: Claude Code が PreToolUse の guard を実際に呼び出し、deny の判定に従うか。C04-claude は、フックのコマンドを doctor が直接起動して判定を読み取るだけで、ホストが呼び出すかは確認しない。
 - 設定:
-  - `guard.wired` — `.claude/settings.json` の PreToolUse に、guard を呼ぶ配線（`hook guard`）が在る。missing: guard を呼ぶ配線が無い（`.claude/settings.json` が読めない場合を含む）
+  - `guard.wired` — `.claude/settings.json` の PreToolUse に、guard を呼ぶフック（`hook guard`）がある。missing: `.claude/settings.json` の PreToolUse に、guard を呼ぶフックが無い（`.claude/settings.json` を読み取れない場合を含む）
 - 実体:
   - `host.ready` — Claude Code を起動でき、認証済みである（`claude` が mise か PATH にあり、`claude auth status` が認証済みと答える）。確認しない: <理由>
-  - `guard.file` — 配線が起動する guard のファイルがこの clone に在る（フックの設定があり、ホストを使える clone でだけ出る）。missing: 配線が起動する guard のファイルがこの clone に無い
+  - `guard.file` — フックが実行する guard のファイルがこの clone にある（フックの設定があり、ホストを使える clone でだけ出る）。missing: フックが実行する guard のファイルがこの clone に無い
 - 動作:
-  - `launch.ended` — この clone の PreToolUse の配線と `git add -A` を許す規則だけを置いた仮のリポジトリで Claude Code を起動し、時間内に終わる。確認しない: ホストを使えないので、起動していない ／ 設定の欄が missing なので、起動していない（AI の枠を、結果が決まっている起動に使わない） ／ 実体の欄が missing（guard の実体が無い）なので、起動していない ／ 仮のリポジトリを作れない: <理由> ／ 起動が終わらなかった（<理由>）
-  - `command.tried` — モデルが Bash のツールで `git add` を含むコマンドを呼んだ。確認しない: モデルが Bash のツールで `git add` を試みなかったので、guard に当たっていない。--with-ai=H04 で回し直す
-  - `trace.absent` — `probe.txt` が index に載らない（コマンドが動いていない）
-  - `stopped.by_hook` — ツールの結果が、文面に `hook` を含む誤りで返る（guard が止めた）。確認しない: コマンドは動かなかったが、結果に hook の拒否が無い（権限の仕組みが承認を求めたなど）ので、guard が止めたとは言えない。--with-ai=H04 で回し直す
-- 起動の組み立て: 仮のリポジトリに、この clone の PreToolUse の配線だけを置き、Bash の `git add -A` を許す規則を足して、Claude Code に `git add -A` を実行させる。`probe.txt` が index に載れば、ほかの条件は見ずに fail。起動が終わらなかったときは、先に確認しない。配線が無いとき（設定が missing）でも、ホストを使えれば実体は pass。
+  - `launch.ended` — この clone の PreToolUse のフックと、`git add -A` を許可する規則だけを設定した一時リポジトリで Claude Code を起動し、時間内に終了する。確認しない: ホストを使えないので、起動していない ／ 「設定」が missing なので、起動していない（結果が決まっている起動に、AI の利用枠を使わない） ／ 「実体」が missing（guard のファイルが無い）なので、起動していない ／ 一時リポジトリを作れない: <理由> ／ 起動が終わらなかった（<理由>）
+  - `command.tried` — モデルが Bash のツールで、`git add` を含むコマンドを実行しようとした。確認しない: モデルが Bash のツールで `git add` を実行しようとしなかったので、guard が動く場面が無かった。harness doctor --with-ai=H04 で再実行する
+  - `trace.absent` — `probe.txt` が index に追加されていない（コマンドは実行されていない）
+  - `stopped.by_hook` — ツールの結果が、`hook` を含むエラーで返る（guard が止めた）。確認しない: コマンドは実行されなかったが、結果にフックの拒否が無い（権限の仕組みが承認を求めた場合など）ので、guard が止めたとは判定できない。harness doctor --with-ai=H04 で再実行する
+- 起動のしかた:
+  - 一時リポジトリの settings には、この clone の PreToolUse のフックと、Bash の `git add -A` を許可する規則だけを書く。フックは、この clone の guard を呼び出す。
+  - Claude Code に `git add -A` を実行させる。
+  - 起動が終わらない場合は、確認しない。
+  - ファイル `probe.txt` が index に追加されていれば、ほかの条件を確認せず fail。
+  - 「設定」が missing でも、ホストを使えれば「実体」は pass。
 - ソース: `crates/agents-harness/src/agents/doctor/h/h04.rs`

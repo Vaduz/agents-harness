@@ -34,7 +34,7 @@ fn secret_unseen_reason(lang: Lang, _: &str) -> String {
     msg_in!(
         lang,
         "doctor.gh_token.cond.secret_unseen",
-        "Actions の secret の在否と中身は手元から見えない"
+        "Actions の secret があるかと、その値は、このマシンからは確認できない"
     )
 }
 
@@ -44,7 +44,7 @@ static WORKFLOWS_DIR: Decl = Decl {
     id: "workflows.dir",
     cell: CellOf::All3,
     per: Per::One,
-    text: |lang, _| msg_in!(lang, "doctor.gh_token.cond.dir", "{path} が在る", path = WORKFLOWS_REL),
+    text: |lang, _| msg_in!(lang, "doctor.gh_token.cond.dir", "{path} がある", path = WORKFLOWS_REL),
     exceptions: &[Exc {
         name: "no_dir",
         outcome: Outcome::Missing,
@@ -65,7 +65,7 @@ static STEP_SECRET: Decl = Decl {
         msg_in!(
             lang,
             "doctor.gh_token.cond.step_secret",
-            "{job} の入れる工程に、GitHub の token（job の token か secret）が渡る",
+            "{job} のハーネスを導入するステップに、GitHub の token（job の token か secret）が渡る",
             job = job
         )
     },
@@ -81,7 +81,7 @@ static SECRET_EXISTS: Decl = Decl {
         msg_in!(
             lang,
             "doctor.gh_token.cond.secret_exists",
-            "入れる工程に渡す secret が Actions に在る"
+            "ハーネスを導入するステップに渡す secret が Actions にある"
         )
     },
     exceptions: &[Exc {
@@ -101,7 +101,7 @@ static LATEST_RUN_OF: Decl = Decl {
         msg_in!(
             lang,
             "doctor.gh_token.cond.run",
-            "{workflow} の default branch の、終わった最新の run が成功している",
+            "{workflow} の default branch の、直近の完了した run が成功している",
             workflow = file
         )
     },
@@ -165,7 +165,7 @@ pub fn check_gh_token() -> Vec<Row> {
                 evidence,
                 msg!(
                     "doctor.gh_token.place_workflows",
-                    "{path} に、CI でハーネスを入れる workflow を置くと、この点検が動く",
+                    "CI でハーネスを導入する workflow を {path} に追加すると、この項目を点検できる",
                     path = WORKFLOWS_REL
                 ),
                 origin(),
@@ -181,7 +181,7 @@ pub fn check_gh_token() -> Vec<Row> {
             Scope::Skipped,
             msg!(
                 "doctor.gh_token.no_install",
-                "どの workflow にもハーネスを入れる工程が無い（拾うのは bootstrap を起動する工程・引数の無い mise install の工程・jdx/mise-action が入れる工程）"
+                "どの workflow にも、ハーネスを導入するステップが無い（導入するステップと判定するのは、bootstrap を実行する run、引数が無いかフラグだけかハーネスを指定した mise install の run、ハーネスをインストールする jdx/mise-action）"
             ),
             Some(evidence),
         );
@@ -193,7 +193,7 @@ pub fn check_gh_token() -> Vec<Row> {
             Scope::Skipped,
             msg!(
                 "doctor.gh_token.no_readable_step",
-                "ハーネスを入れる工程は在るが、doctor が読める・確認できる形の工程が 1 つも無い（読めない形か、確認していない形の工程だけ）"
+                "ハーネスを導入するステップはあるが、doctor が判定できる書き方のステップが 1 つも無い（読めない書き方か、確認していない書き方だけ）。ステップごとの理由は、harness doctor --json の GH-token の evidence.jobs の reason にある"
             ),
             Some(evidence),
         );
@@ -285,7 +285,7 @@ fn token_run_failure(seen: Option<&LatestRun>) -> Option<String> {
     seen.filter(|seen| !seen.succeeded()).map(|seen| {
         msg!(
             "doctor.gh_token.run_failed",
-            "{workflow} の {branch} の最新の run が成功しなかった（{conclusion}・{url}）。原因が token のときは、jdx/mise-action の cache が前の run の置き場を戻した run は token が無くても通るので、cache が外れた run で落ちたかを見る。PAT の secret を渡していて、401 `Bad credentials`（期限切れか取り消し）か 403 `Resource not accessible by personal access token` で落ちたなら、job の token に替える",
+            "{workflow} の {branch} の直近の run が成功しなかった（{conclusion}・{url}）。run の log で原因を確認する。token の無いステップでも、jdx/mise-action が前の run でインストールしたツールを cache から復元した run は成功するので、cache が復元されなかった run で失敗していないかを確認する。PAT の secret を渡していて、401 `Bad credentials`（期限切れか取り消し）か 403 `Resource not accessible by personal access token` で失敗したなら、job の token に替える",
             workflow = seen.workflow,
             branch = seen.branch,
             conclusion = seen.conclusion,
@@ -302,7 +302,7 @@ fn token_skip_reason() -> Option<(Scope, String)> {
             Scope::Skipped,
             msg!(
                 "doctor.gh_token.harness",
-                "ハーネスのリポジトリ（CI はハーネスを入れずに build して回す）"
+                "ハーネスのリポジトリ（CI は、ハーネスをインストールせずにビルドして実行する）"
             ),
         ));
     }
@@ -401,21 +401,21 @@ fn token_next_steps(places: &Places) -> Vec<String> {
     if !token_places.is_empty() {
         next.push(msg!(
             "doctor.gh_token.fix",
-            "入れる工程の env に MISE_GITHUB_TOKEN: ${{{{ github.token }}}} を置く: {places}",
+            "ハーネスを導入するステップの env に MISE_GITHUB_TOKEN: ${{{{ github.token }}}} を書く: {places}",
             places = list(token_places)
         ));
     }
     if !form_places.is_empty() {
         next.push(msg!(
             "doctor.gh_token.fix_form",
-            "読めない形を、flow の形・anchor・alias・tab を使わないブロックの形に書き直すと判定できる: {places}",
+            "doctor が読めない書き方か、読めないファイルがある。harness doctor --json の GH-token の evidence.jobs の reason を確認して、ファイルを読めるようにするか、その書き方をやめてブロック形式の単純な YAML にする: {places}",
             places = list(form_places)
         ));
     }
     if !places.unconfirmed.is_empty() {
         next.push(msg!(
             "doctor.gh_token.unconfirmed",
-            "doctor が読めない・確認できない形の工程は、設定の欄に数えていない。工程の env に MISE_GITHUB_TOKEN: ${{{{ github.token }}}} を置く形なら doctor が確認できる: {places}",
+            "doctor が読めないか、確認していない書き方のステップは、「設定」に数えていない。読める YAML で、ステップの env に MISE_GITHUB_TOKEN: ${{{{ github.token }}}} を書くと、doctor が確認できる: {places}",
             places = list(&places.unconfirmed)
         ));
     }
@@ -433,7 +433,7 @@ fn token_not_checked(secret: bool, why: Option<String>) -> J {
         } else {
             msg!(
                 "doctor.gh_token.no_secret",
-                "secret を渡す工程が無いので、確認するものが無い"
+                "secret を渡すステップが無いので、確認するものが無い"
             )
         },
     );

@@ -146,7 +146,7 @@ pub fn repository(answer: &Answer) -> Result<String, String> {
     if !answer.ok {
         return Err(msg!(
             "doctor.gh.repo_failed",
-            "gh repo view が答えなかった（ログインが無い・ネットワークが無い・GitHub のリポジトリでない）: {why}",
+            "gh repo view が失敗した（gh にログインしていない、ネットワークに接続できない、GitHub のリポジトリでない、などが原因）: {why}",
             why = first_line(answer)
         ));
     }
@@ -156,7 +156,7 @@ pub fn repository(answer: &Answer) -> Result<String, String> {
     if repo.is_empty() {
         return Err(msg!(
             "doctor.gh.repo_unreadable",
-            "gh repo view の答えからリポジトリの名前を読めなかった"
+            "gh repo view の出力からリポジトリの名前を読み取れない"
         ));
     }
     if permission != "ADMIN" {
@@ -201,7 +201,7 @@ pub fn fixes_enabled(answer: &Answer) -> Result<bool, String> {
 fn unreadable(endpoint: &str, answer: &Answer) -> String {
     msg!(
         "doctor.gh.api_failed",
-        "gh api の {endpoint} を読めなかった: {why}",
+        "gh api で {endpoint} を読み取れない: {why}",
         endpoint = endpoint,
         why = first_line(answer)
     )
@@ -214,17 +214,20 @@ fn observe() -> Result<Observed, String> {
     if local_only() {
         return Err(msg!(
             "doctor.gh.local",
-            "--local なので、GitHub に尋ねる観測はしていない（commit 前の検査はネットワークを待たない）"
+            "--local を指定したので、GitHub にリクエストしていない（commit 前のチェックはネットワークを待たない）"
         ));
     }
     if std::env::var("GITHUB_ACTIONS").is_ok_and(|value| value == "true") {
         return Err(msg!(
             "doctor.gh.in_actions",
-            "GitHub Actions の run の中では読まない（run の token は、リポジトリの Dependabot の設定を読む権限を持たない）"
+            "GitHub Actions の run の中では読み取らない（run の token には、リポジトリの Dependabot の設定を読み取る権限が無い）"
         ));
     }
     let Some(gh) = pin::exe::which("gh") else {
-        return Err(msg!("doctor.gh.no_gh", "gh が PATH に無いので、GitHub に尋ねられない"));
+        return Err(msg!(
+            "doctor.gh.no_gh",
+            "gh が PATH に無いので、GitHub にリクエストできない"
+        ));
     };
     let repo = repository(&ask(
         &gh,
@@ -242,14 +245,14 @@ fn enable_steps(seen: &Observed) -> Vec<String> {
     if !seen.alerts {
         steps.push(msg!(
             "doctor.gh.enable_alerts",
-            "Dependabot alerts を有効にする（GitHub の {repo} の Settings → Advanced Security → Dependabot alerts。コマンドなら gh api -X PUT repos/{repo}/vulnerability-alerts）",
+            "Dependabot alerts を有効にする（GitHub の {repo} の Settings → Advanced Security → Dependabot alerts で設定するか、gh api -X PUT repos/{repo}/vulnerability-alerts を実行する）",
             repo = seen.repo
         ));
     }
     if !seen.fixes {
         steps.push(msg!(
             "doctor.gh.enable_fixes",
-            "Dependabot security updates を有効にする（GitHub の {repo} の Settings → Advanced Security → Dependabot security updates。コマンドなら gh api -X PUT repos/{repo}/automated-security-fixes）",
+            "Dependabot security updates を有効にする（GitHub の {repo} の Settings → Advanced Security → Dependabot security updates で設定するか、gh api -X PUT repos/{repo}/automated-security-fixes を実行する）",
             repo = seen.repo
         ));
     }
@@ -263,7 +266,7 @@ fn judge(draft: &mut Draft, seen: &Result<Observed, String>) {
         "invocation",
         msg!(
             "doctor.gh.no_invocation",
-            "この項目に動作の欄は無い（GitHub の設定を API で読むだけで、動かして確認するものが無い）"
+            "この項目は「動作」を確認しない（GitHub の設定を API で読み取るだけで、実行して確認するものが無い）"
         ),
     );
     match seen {
