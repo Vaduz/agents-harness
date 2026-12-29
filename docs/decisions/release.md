@@ -39,6 +39,8 @@
   - 派生リポジトリへ届ける CI の seed（`src/agents_harness/template/.github/workflows/checks.yml.seed`）は変えない。seed の CI は手動起動で、`check` を実行する。
     `[git.pre_commit] steps` の既定は空で、テストは実行しない。README の steps の例に置いた coverage の工程（lane は heavy）を steps に置いた派生リポジトリでは、
     lane は工程を並べる区分にすぎず `check` は絞らないので、そのリポジトリのテストが実行される。実行するかは、派生リポジトリの持ち主が steps で決める。
+    追記（2026-12-30）: この記述は、当時の例では成り立たなかった。例のステップは `--always` が無く、何も stage していない CI ではテストを実行しなかった。今の例は
+    `coverage --always` である（→ docs/decisions/languages.md の「steps の例の coverage は --always を付け、テストの実行を兼ねる」）。
 - 理由と却下した案: 理由は、上の症状の実測（無料枠と実行時間）と、ユーザの判断。却下した案:
   - checks.yml を build と check-derived（ja・en）の 2 工程だけにして残す案。見込みは約 2〜3 分（rust build 77 秒と check-derived の 41 秒）で、手動起動のままにできる。
     採らない理由は、workflow・道具を入れる工程・Dependabot の対象の保守が残るのに対し、同じ確認を手元で 1 分ほどで実行できるため（Organizer の判断）。
