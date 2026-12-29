@@ -2438,9 +2438,7 @@ fn the_organizer_repairs_a_worker_pane_without_a_role_with_from_config() {
     assert!(
         code == 0
             && !out.contains("使い回すフラグが無いので")
-            && out.contains(
-                "[launch] の worker_flags から作る（動いているエージェントの argv に、使わないフラグは無い）"
-            )
+            && out.contains("[launch] の worker_flags から作る")
             && launch_line_of(&out).starts_with(
                 "AGENT_ROLE=worker claude --model w-model --name 'tree#1-worker' --resume h-1 --append-system-prompt"
             ),

@@ -55,7 +55,7 @@ fn placement_text(placement: &Placement) -> String {
     match placement {
         Placement::Split { window, after } => msg!(
             "workers.place_split",
-            "window {window} の {after} の後ろに分割する",
+            "ウィンドウ {window} の {after} の後ろに分割する",
             window = window,
             after = after
         ),

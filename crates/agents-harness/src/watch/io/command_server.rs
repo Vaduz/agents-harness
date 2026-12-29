@@ -139,7 +139,7 @@ impl Server for CommandServer {
         if up {
             emit(
                 Mark::Step,
-                msg!("watch.server.started", "{id} が動いた", id = self.id),
+                msg!("watch.server.started", "{id} が起動した", id = self.id),
                 Some(Tone::Ok),
             );
         } else {

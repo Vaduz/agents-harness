@@ -52,7 +52,7 @@ fn run_named(rt: &TreeRuntime, id: &str, script: &str, what: &str, emit: &Emit) 
             emit,
             failure(msg!(
                 "watch.tree.script_failed",
-                "{id}: {what}（{script}）が失敗した（{detail}）。サーバには触れていない",
+                "{id}: {what}（{script}）が失敗した（{detail}）。サーバは停止も起動もしていない",
                 id = id,
                 what = what,
                 script = script,

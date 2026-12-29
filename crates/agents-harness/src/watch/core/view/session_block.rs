@@ -184,7 +184,7 @@ pub fn session_block(panel: &WatchPanel, canvas: Canvas, view: &WatchView) -> Ve
             "{}  {}",
             paint.paint(SESSION_LABEL, Tone::Dim),
             paint.paint(
-                &msg!("watch.blocks.no_sessions", "生きている AI セッションは無い"),
+                &msg!("watch.blocks.no_sessions", "動いている AI セッションは無い"),
                 Tone::Dim
             )
         )];

@@ -225,7 +225,7 @@ mod tests {
             said[0].contains("Claude") && said[0].contains("claude -p --setting-sources user --model haiku \"hi\""),
             "{said:?}"
         );
-        assert!(said[0].contains("5h のウィンドウは 1 分前に戻った"), "{said:?}");
+        assert!(said[0].contains("5h のウィンドウは 1 分前にリセットされた"), "{said:?}");
         assert!(said.iter().any(|text| text == "  hello"), "{said:?}");
         assert!(said.last().unwrap().contains("が終わった"), "{said:?}");
         // The window it opened is believed from the clock, though the quota still reads shut: no second send.
@@ -302,7 +302,9 @@ mod tests {
         assert_eq!(missing.starts.load(Ordering::SeqCst), 0);
         let said = texts(&missing.events);
         assert_eq!(
-            said.iter().filter(|text| text.contains("入っていない")).count(),
+            said.iter()
+                .filter(|text| text.contains("インストールされていない"))
+                .count(),
             1,
             "{said:?}"
         );

@@ -28,7 +28,7 @@ pub(super) fn read_rows<T>(
     for (index, row) in rows.iter().enumerate() {
         let parsed = match row {
             Value::Table(fields) => parse(fields, &accepted),
-            _ => Err(msg!("watch.tree.not_a_table", "表（[[…]]）で書く")),
+            _ => Err(msg!("watch.tree.not_a_table", "テーブル（[[…]]）で書く")),
         };
         match parsed {
             Ok(item) => accepted.push(item),

@@ -73,7 +73,7 @@ fn prepare_sandbox(cwd: &Path) -> Result<(), String> {
     if !cwd.is_absolute() {
         return Err(msg!(
             "watch.quota.session.no_sandbox",
-            "送る場所が決まらない（HOME も XDG_CACHE_HOME も無い）。`[watch] quota_session_cwd` を書く"
+            "送信に使うディレクトリが決まらない（HOME も XDG_CACHE_HOME も無い）。`[watch] quota_session_cwd` を書く"
         ));
     }
     private_dir::make_dir(cwd)?;

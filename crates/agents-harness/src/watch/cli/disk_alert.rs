@@ -253,7 +253,7 @@ mod tests {
         assert!(table.world.sent[0].1.contains("/clones/repo") && table.world.sent[0].1.contains("9.0G / 100G (9%)"));
         assert!(
             table.world.sent[0].1.contains("The harness deletes nothing.")
-                && !table.world.sent[0].1.contains("何も消さない"),
+                && !table.world.sent[0].1.contains("何も削除しない"),
             "{:?}",
             table.world.sent
         );
@@ -281,7 +281,11 @@ mod tests {
         let mut table = Table::new(Fake::new(true));
         run(&root, disk(9), 1_000, &table.alarm, &table.emit, &mut table.world);
         assert_eq!(table.world.sent.len(), 1, "{:?}", table.world.sent);
-        assert!(table.world.sent[0].1.contains("何も消さない"), "{:?}", table.world.sent);
+        assert!(
+            table.world.sent[0].1.contains("何も削除しない"),
+            "{:?}",
+            table.world.sent
+        );
     }
 
     #[test]

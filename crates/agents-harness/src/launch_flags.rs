@@ -138,7 +138,7 @@ impl Basis {
             ),
             Basis::ConfigOnly | Basis::Requested if reused.is_empty() || reused == flags => msg!(
                 "restart.flags_other_from_config",
-                "{path} の [launch] の {key} から作る（動いているエージェントの argv に、使わないフラグは無い）",
+                "{path} の [launch] の {key} から作る",
                 path = path.display(),
                 key = key
             ),

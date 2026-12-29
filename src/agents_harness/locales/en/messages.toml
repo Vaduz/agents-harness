@@ -47,7 +47,7 @@ source = "aa9e366f68d3"
 text = "low"
 
 [draft.width_note]
-source = "7a1b70d43de6"
+source = "ea638e6da7af"
 text = "(The pane is {width} columns wide. A narrow pane can make the rule above the box unreadable)"
 
 [guard.codex_ask]
@@ -507,8 +507,8 @@ source = "933548d41827"
 text = "There are no flags to reuse, so they are built from {key} in [launch], but {changed}. Commit it and run this again (so that a flag just written cannot be used to restart yourself at once)"
 
 [restart.flags_other_from_config]
-source = "07e0062342c4"
-text = "built from {key} in [launch] of {path} (the argv of the running agent has no flag that is left out)"
+source = "67a784f03fc0"
+text = "built from {key} in [launch] of {path}"
 
 [restart.flags_other_need_commit]
 source = "76432dc006fd"
@@ -751,7 +751,7 @@ source = "6182db61a82e"
 text = "Usage: restart --resume or restart --new (exactly one; --check only shows the plan), or restart --status (shows whether this pane was restarted by harness restart). An Organizer restarts a Worker pane with --pane <pane id> or --worker <number>, and uses --worker <number> --closed after closing an Issue. For a pane started by hand (without AGENT_ROLE), give the role with --role <organizer|worker>. For a pane whose flags are wrong, add --from-config to --resume or --new. See --help"
 
 [restart.waiting_lock]
-source = "6a345af74ffc"
+source = "55df6946ec05"
 text = "waiting for the codex daemon to release the conversation {session}"
 
 [restart.with_hint]
@@ -1150,8 +1150,8 @@ source = "ae2c72423981"
 text = "shows whether the owning session of each working directory under tmp/ is alive"
 
 [cli.command.watch]
-source = "44e045da1d73"
-text = "shows the agent sessions and usage of this machine on a dashboard"
+source = "ac2a40a0dab3"
+text = "shows the agent sessions, quotas, CLI versions, status pages, and ssh-agent of this machine on one screen"
 
 [cli.command.sessions]
 source = "5a88bd4c5690"
@@ -6279,7 +6279,7 @@ source = "c49ed4f923e9"
 text = "add typescript (version 5 or 6) to devDependencies of package.json and install it"
 
 [sessions.none]
-source = "a0e2ebc9f18b"
+source = "47d3ce27662e"
 text = "no live sessions"
 
 [sessions.unknown_arg]
@@ -6291,11 +6291,11 @@ source = "4b598dfcf3e9"
 text = "the role of pid {pid} ({role}) cannot be used as a name"
 
 [sessions.action.gone]
-source = "700c7d2e6474"
+source = "d0e3707fd692"
 text = "pid {pid} is no longer a {agent} session (it ended, or the pid went to another process)"
 
 [sessions.action.no_cwd]
-source = "bd44e16ddfaa"
+source = "e4de324dcf4d"
 text = "the working directory of pid {pid} ({cwd}) is gone"
 
 [sessions.action.no_id]
@@ -6315,7 +6315,7 @@ source = "088d3f8493fd"
 text = "there is no role prompt: {path}"
 
 [sessions.action.not_git]
-source = "6eb806b182e2"
+source = "41ddaff5c283"
 text = "the working directory of pid {pid} ({cwd}) is not a git clone"
 
 [sessions.action.pane_gone]
@@ -6331,11 +6331,11 @@ source = "9beffce487de"
 text = "restarted pane {pane} (the restarted side can check with harness restart --status)"
 
 [sessions.action.self]
-source = "65c1e305f715"
+source = "3e0c6feb2e15"
 text = "not touching pid {pid}: it is the session this watcher runs under"
 
 [sessions.action.source_resume]
-source = "60382b3ea1ff"
+source = "37e6bdd73a30"
 text = "a session started by hand, so the line that continues by conversation id is used"
 
 [sessions.action.stop_step]
@@ -6343,15 +6343,15 @@ source = "dd8864f38b48"
 text = "sending SIGTERM to pid {pid}"
 
 [sessions.action.stop_still]
-source = "a896de868167"
+source = "1f0e3eeddc7a"
 text = "pid {pid} is still running {seconds} seconds after SIGTERM (no SIGKILL is sent; a person is at that terminal)"
 
 [sessions.action.stopped]
-source = "2a11295d1188"
+source = "cef054f87137"
 text = "pid {pid} has ended"
 
 [sessions.action.vanished]
-source = "389ccb261960"
+source = "ef393f67565a"
 text = "{key}: no longer in the list (it ended, or the pid went to another process)"
 
 [sessions.action.would_close]
@@ -6359,7 +6359,7 @@ source = "9f2c597f62cb"
 text = "pane {pane} would close if pid {pid} were stopped (not restarting)"
 
 [sessions.columns]
-source = "6dadb07ee26c"
+source = "f519377a2651"
 text = "PID\tAGENT\tROLE\tSTATUS\tPANE\tMODEL\tCTX\tVER\tCLONE\tSESSION\tCWD\tRESUME"
 
 [tmux.spawn]
@@ -6367,16 +6367,16 @@ source = "5cfcdafb3088"
 text = "cannot start tmux: {err}"
 
 [tmux.timeout]
-source = "5785734c8e87"
+source = "7c2815491993"
 text = "tmux did not answer (cut off after {seconds} seconds)"
 
 [tmux.timeout_sequence]
-source = "14556400a64a"
+source = "c8bf153199b3"
 text = "tmux did not answer (cut off after {seconds} seconds). The sequence that was handed over may still be running on the tmux side. Check whether the restart happened with harness restart --status"
 
 [tmux.refused]
-source = "3f3f7feb56e4"
-text = "tmux {subcommand} did not accept it ({code}): {output}"
+source = "f4cb27f799ee"
+text = "tmux {subcommand} failed ({code}): {output}"
 
 [tmux.signaled]
 source = "2ec71f79824e"
@@ -6391,7 +6391,7 @@ source = "9d0140a43f14"
 text = "{verb} {key} failed {took}"
 
 [watch.args.bad_access]
-source = "60befa620b06"
+source = "3ef8c3c3b9c1"
 text = "--access takes an integer of 0 or more (rows of each access pane; 0 hides them): {value}"
 
 [watch.args.bad_build]
@@ -6407,7 +6407,7 @@ source = "452ec3b0bbcb"
 text = "--log takes an integer of 0 or more (rows of the event pane, 0 hides it): {value}"
 
 [watch.args.bad_panel]
-source = "97326ce5363b"
+source = "8d5c520f8589"
 text = "--panel takes an integer of 0 or more (seconds, 0 prints no panel): {value}"
 
 [watch.args.bad_sample]
@@ -6419,11 +6419,11 @@ source = "00efd3863859"
 text = "--start takes the name of an npm script: {value}"
 
 [watch.args.build_needs_start]
-source = "d299d6345bcd"
+source = "1afd5f19ec43"
 text = "--build applies to the npm script servers named by --start, and no --start was given"
 
 [watch.args.json_needs_once]
-source = "5fbccf767b4c"
+source = "f1b5cf7b0226"
 text = "pass --json together with --once (JSON is not printed while watching)"
 
 [watch.args.unknown]
@@ -6431,7 +6431,7 @@ source = "a0d6487a58f5"
 text = "unknown argument: {arg} (for the flags, see harness watch --help)"
 
 [watch.blocks.no_sessions]
-source = "a882d05bb3da"
+source = "29864ae0ea8c"
 text = "no live AI sessions"
 
 [watch.blocks.quota_age]
@@ -6443,7 +6443,7 @@ source = "ef77da8a261b"
 text = "{ago} ago (stale)"
 
 [watch.blocks.quota_none]
-source = "305d0b05fc8c"
+source = "b085311cbcc3"
 text = "no quota available"
 
 [watch.blocks.quota_reset]
@@ -6455,11 +6455,11 @@ source = "7a42c5548057"
 text = "{key}: {verb} is not supported yet (this version does not have it)"
 
 [watch.event.started]
-source = "634b9bc5d65d"
+source = "19c2cdb620e1"
 text = "harness watch started"
 
 [watch.event.stopped]
-source = "767b179b02c0"
+source = "1742f8553d0b"
 text = "harness watch stopped (watched for {watched})"
 
 [watch.events.more_changes]
@@ -6471,7 +6471,7 @@ source = "ca9db6ab8b71"
 text = "prompt running: {label}"
 
 [watch.events.release_out]
-source = "0bfef0536936"
+source = "fb6a35c87b97"
 text = "{name} {latest} is out (installed {installed})"
 
 [watch.events.server_state]
@@ -6479,7 +6479,7 @@ source = "eed7591fabe6"
 text = "server {server} is {state}"
 
 [watch.events.server_up]
-source = "b76229b93160"
+source = "e017b8baab0c"
 text = "server {server} is up at {url}{mode}"
 
 [watch.events.session_ended]
@@ -6487,7 +6487,7 @@ source = "388420d4c32f"
 text = "session ended: {label}"
 
 [watch.events.session_renamed]
-source = "209a86a6d6b3"
+source = "20dd29da19e3"
 text = "session renamed: {was} -> {label}"
 
 [watch.events.session_started]
@@ -6515,19 +6515,19 @@ source = "05763b11dc82"
 text = "anywhere: (h)elp | (q)uit"
 
 [watch.help_line.colon]
-source = "71928f480717"
+source = "e14486c374de"
 text = "\":\" types a whole verb instead"
 
 [watch.help_line.focus]
-source = "4bdb864a6f37"
+source = "3b6f5356c1df"
 text = "log pane: (f)ocus to fill the frame, again to go back"
 
 [watch.help_line.keys]
-source = "6b83bed4a03d"
+source = "4492beeb2ea2"
 text = "Tab / Shift-Tab  move the cursor · up/down  scroll the log pane · Esc  clear"
 
 [watch.help_line.letters]
-source = "886f03c68cf3"
+source = "975e6c5a43ab"
 text = "press the letter in ( ) to run that verb on what the cursor is on"
 
 [watch.help_line.others]
@@ -6539,7 +6539,7 @@ source = "8b3220ad127a"
 text = "session (r)estart = SIGTERM, then type its resume command back"
 
 [watch.help_line.restart_2]
-source = "04d7217b5cb2"
+source = "df360ada6c2e"
 text = "into the same tmux pane; a session not in tmux says so on its row"
 
 [watch.help_line.server]
@@ -6547,11 +6547,11 @@ source = "5de5576946cb"
 text = "server: (r)estart | (s)top | st(a)rt"
 
 [watch.help_line.ssh]
-source = "fe11e9d223da"
+source = "2e585e9addfb"
 text = "ssh: (a)dd  run ssh-add here (only shown while the agent has no key)"
 
 [watch.disk_alert_body]
-source = "b06bf84f086b"
+source = "0d97d3a066d7"
 text = "Free disk space is low (the value the watch read). The file system that {path} is on has {free} / {total} ({percent}) free, which is under {line}% of the whole. The harness deletes nothing."
 
 [watch.disk_alert_sent]
@@ -6591,7 +6591,7 @@ source = "4dfcb03fd9ea"
 text = " · next git check {seconds}s"
 
 [watch.lines.nothing_pulled]
-source = "adafa8f97a1c"
+source = "140fa5fda405"
 text = "nothing pulled during this watch"
 
 [watch.lines.unknown_version]
@@ -6599,35 +6599,35 @@ source = "bd5a8814a363"
 text = "unknown"
 
 [watch.restart.no_pane]
-source = "032426578b87"
+source = "a7a10f4e93fa"
 text = "{agent} (pid {pid}, {from}) is older than the installed {installed}, but it is not in a tmux pane it can be restarted in, so it is not restarted"
 
 [watch.restart.auto]
-source = "6dbaca6065c3"
+source = "773c1737d7a5"
 text = "restarting {agent} (pid {pid}): it started on {from} and the installed version is {installed}. Idle for {seconds} seconds or more"
 
 [watch.restart.draft]
-source = "8ce4b1c998d9"
+source = "92e8f52a8b74"
 text = "{agent} (pid {pid}, {from}) is older than the installed {installed}, but its input box has text in it, so it is not restarted (it will be once the box is empty)"
 
 [watch.restart.draft_unreadable]
-source = "e3e050396596"
+source = "e789474eaf85"
 text = "{agent} (pid {pid}, {from}) is older than the installed {installed}, but its input box cannot be read from the screen, so it is not restarted"
 
 [watch.restart.flags_lost]
-source = "34ca0784b0a3"
+source = "cbc3d01c8736"
 text = "{agent} (pid {pid}, {from}) is older than the installed {installed}, but it has no role and carries start-up flags a restart would lose ({flags}), so it is not restarted. Run `harness restart --resume --role <role>` by hand, or start it again with the flags"
 
 [watch.restart.pending_messages]
-source = "8061026d1d3a"
+source = "2ebced572548"
 text = "{agent} (pid {pid}, {from}) is older than the installed {installed}, but {count} message(s) are pending for it, so it is not restarted (it will be once they are read)"
 
 [watch.restart.start_command]
-source = "08d9090b8bc4"
+source = "142a26531136"
 text = "{agent} (pid {pid}, {from}) is older than the installed {installed}, but the start command of pane {pane} ({start}) contains a line that launches an agent, so it is not restarted (a restart would make that command run again without the environment variable of the role). It will be restarted once the pane is started again as an interactive shell and the start line is typed to launch the agent"
 
 [watch.restart.argv_unreadable]
-source = "3e64580ce744"
+source = "1fc15b22ffdf"
 text = "{agent} (pid {pid}, {from}) is older than the installed {installed}, but its start-up arguments cannot be read (no /proc), so it is not restarted"
 
 [watch.loop.auto_restart]
@@ -6639,7 +6639,7 @@ source = "2a702a930594"
 text = "automatic update"
 
 [watch.loop.quota_session]
-source = "348cae2234cb"
+source = "b61a38f58a9a"
 text = "opening a quota window"
 
 [watch.loop.busy]
@@ -6647,23 +6647,23 @@ source = "87bc773ac03b"
 text = "busy: {busy} - wait for it to finish"
 
 [watch.loop.busy_quit]
-source = "9dcf28860ca8"
+source = "08bb58e5ccc7"
 text = "busy: {busy} - press Ctrl-C (or type quit) again to leave it running"
 
 [watch.loop.ssh_offer]
-source = "7e9a269a873f"
+source = "528c3de818ff"
 text = "ssh-agent has no key. Add one now (Ctrl-C to skip):"
 
 [watch.loop.tree_work]
-source = "7379375b5c5b"
+source = "c7a29109eae5"
 text = "clone group work (pull, restart)"
 
 [watch.note.no_record]
-source = "51880a66109f"
+source = "5eea585b673b"
 text = "no session record · nothing to resume, so no (r)estart"
 
 [watch.note.no_record_since]
-source = "7a0dc338c514"
+source = "82134f3c4694"
 text = "no session record · started {elapsed} ago · nothing to resume, so no (r)estart"
 
 [watch.note.pane_not_restartable]
@@ -6723,7 +6723,7 @@ source = "44acb0b86eda"
 text = "(focused - press f or Esc to go back)"
 
 [watch.server.adopted]
-source = "5c30b838d11a"
+source = "f6aaf222ab44"
 text = "{id} is already running detached (pid {pid}), adopted"
 
 [watch.server.already_running]
@@ -6751,7 +6751,7 @@ source = "c567217e1108"
 text = "{id} exited right after starting - see {file}"
 
 [watch.server.killed]
-source = "537cefa6b5c7"
+source = "c1a28a16af3a"
 text = "{id} was killed by a signal"
 
 [watch.server.leaving]
@@ -6767,8 +6767,8 @@ source = "1edadfa98624"
 text = "{id}: could not open {file}: {error}"
 
 [watch.server.no_sessions]
-source = "a1da5dc4e526"
-text = "{id}: could not read process sessions, stopping the whole clone"
+source = "f94ca8942247"
+text = "{id}: could not read process sessions, stopping the whole process tree"
 
 [watch.server.not_running]
 source = "fff744e1f579"
@@ -6791,7 +6791,7 @@ source = "a5b3f9dde6e3"
 text = "{id}: {program} {args} (detached)"
 
 [watch.server.started]
-source = "1138243665f9"
+source = "7a2b373caea6"
 text = "{id} is up"
 
 [watch.server.started_detached]
@@ -6807,7 +6807,7 @@ source = "544185d5d3b7"
 text = "{id}: stopping pid {pids}"
 
 [watch.server.survivors]
-source = "611f86f3c76b"
+source = "ed802e1ff858"
 text = "{id}: {pids} would not stop, and may still hold the port"
 
 [watch.services.no_status]
@@ -6823,11 +6823,11 @@ source = "57b838eb9f39"
 text = "the status page returned {status}"
 
 [watch.services.timeout]
-source = "0ab80aced5b4"
+source = "95fad7453f33"
 text = "timed out"
 
 [watch.services.unreachable]
-source = "1511a152a0d3"
+source = "9d5dcb6d751e"
 text = "cannot reach the status page ({detail})"
 
 [watch.services.unreadable]
@@ -6843,7 +6843,7 @@ source = "a17396a54775"
 text = "cannot connect to ssh-agent"
 
 [watch.ssh.empty]
-source = "c88d959d3894"
+source = "496ab6b57c66"
 text = "ssh-agent: no key loaded · git over SSH will fail"
 
 [watch.ssh.exited]
@@ -6855,11 +6855,11 @@ source = "6bdc9bfa3662"
 text = "ssh-add -l exited with {code}"
 
 [watch.ssh.loaded]
-source = "a5f69a0fe138"
+source = "cda8806839d6"
 text = "ssh-agent: {keys} key(s) loaded"
 
 [watch.ssh.no_agent]
-source = "1e1af8fd6316"
+source = "7c716bffda35"
 text = "ssh-agent: not reachable ({reason})"
 
 [watch.ssh.no_agent_reason]
@@ -6867,11 +6867,11 @@ source = "f360cd12b450"
 text = "no agent"
 
 [watch.ssh.no_terminal]
-source = "a84c7a2e2cdb"
+source = "f81b02f8fe32"
 text = "no terminal to ask for the passphrase"
 
 [watch.ssh.signalled]
-source = "e06c2019be80"
+source = "c3b2dee9c990"
 text = "ssh-add was ended by a signal"
 
 [watch.ssh.timeout]
@@ -6895,7 +6895,7 @@ source = "472570b9b897"
 text = "  ... {count} more line(s) not shown"
 
 [watch.step.signalled]
-source = "c44c20739999"
+source = "6c822f1c8759"
 text = "ended by a signal"
 
 [watch.step.timed_out]
@@ -6903,19 +6903,19 @@ source = "04cae310eae5"
 text = "did not finish in {seconds} s and was stopped"
 
 [watch.targets.keys_loaded]
-source = "30e4ebbf3e15"
+source = "4eb18ba9cd2f"
 text = "{keys} key(s) loaded"
 
 [watch.targets.not_installed]
-source = "b8737819cf45"
+source = "092c29fe8dc4"
 text = "not installed"
 
 [watch.targets.port_held]
-source = "fb38e6f61d48"
+source = "2b3329563791"
 text = "another process is holding this port"
 
 [watch.targets.self_session]
-source = "0a052ecb9734"
+source = "09ce64dcf603"
 text = "this is the session running the watcher"
 
 [watch.targets.ssh_add_failed]
@@ -6923,11 +6923,11 @@ source = "d324fcff0bdc"
 text = "ssh-add could not be run"
 
 [watch.tools.backing_off]
-source = "8fa54650e5a6"
+source = "a02121ac373b"
 text = "GitHub rate limited (backing off)"
 
 [watch.tools.github_backoff]
-source = "3e4ea22ea2d7"
+source = "88071ac881ac"
 text = "GitHub HTTP {status} (backing off)"
 
 [watch.tools.github_status]
@@ -6935,11 +6935,11 @@ source = "f395135b213e"
 text = "GitHub HTTP {status}"
 
 [watch.tools.github_timeout]
-source = "0ab80aced5b4"
+source = "95fad7453f33"
 text = "timed out"
 
 [watch.tools.github_unreachable]
-source = "7c8669ef51bd"
+source = "d6744925d8d8"
 text = "cannot reach GitHub ({detail})"
 
 [watch.tools.no_tag]
@@ -6983,11 +6983,11 @@ source = "bb01c0b36698"
 text = "restart_paths and ignore_paths cannot both be written"
 
 [watch.tree.branch_resumed]
-source = "dd4ffeec7e9a"
+source = "cf051aad397a"
 text = "the checkout is on {branch}, so pull and rebuilds resume"
 
 [watch.tree.branch_unreadable]
-source = "8d978b67dcc5"
+source = "20b3f673bfce"
 text = "the branch cannot be read, so pull and rebuilds are paused until it can (only {branch} is watched)"
 
 [watch.tree.commands_incomplete]
@@ -7007,15 +7007,15 @@ source = "127595c9675b"
 text = "{files} file(s)  +{insertions} -{deletions}"
 
 [watch.tree.drift_base_gone]
-source = "fe986345d7f3"
+source = "70cec7167e04"
 text = "{id}: the commit its build came from ({base}) is not in the repository"
 
 [watch.tree.drift_since]
-source = "eb8eff409676"
+source = "35543bf05008"
 text = "{id}: {count} file(s) changed since {base}"
 
 [watch.tree.drifted]
-source = "b49c7a6e7ac8"
+source = "1439199c136e"
 text = "HEAD moved outside a pull, and the build lacks changes → rebuild and restart {ids} ({head})"
 
 [watch.tree.dry_run_mark]
@@ -7039,15 +7039,15 @@ source = "13d7f48d5658"
 text = "{key} is empty"
 
 [watch.tree.fetch_failed]
-source = "f721dd8250f6"
+source = "795670424a9c"
 text = "git fetch failed, still watching: {detail}"
 
 [watch.tree.head_moved]
-source = "ea9bc5902022"
+source = "4dbff3ad4776"
 text = "HEAD moved after the pull was checked; checking again before merging"
 
 [watch.tree.in_sync]
-source = "e0cd8c4ac456"
+source = "5eda51e6b9da"
 text = "in sync with {remote} ({sha})"
 
 [watch.tree.merge_failed]
@@ -7059,7 +7059,7 @@ source = "016d6df5afb3"
 text = "git merge failed; the index cannot be confirmed to be as it was before the merge, so nothing was undone; check git status"
 
 [watch.tree.merge_left]
-source = "3b0be6be32db"
+source = "c64ed510d351"
 text = "git merge failed and its MERGE_HEAD is left; check git status, then run git merge --quit (keeps the contents) or git merge --abort (rolls back)"
 
 [watch.tree.merge_not_made]
@@ -7071,7 +7071,7 @@ source = "b600331a9781"
 text = "... {count} more commit(s)"
 
 [watch.tree.more_files]
-source = "166c4c6ec502"
+source = "11240ab16f7c"
 text = "... {count} more file(s)"
 
 [watch.tree.no_command]
@@ -7087,7 +7087,7 @@ source = "b42f947ea548"
 text = "write either script or start"
 
 [watch.tree.not_a_table]
-source = "9c00baed322b"
+source = "2fb25e852584"
 text = "write it as a table ([[...]])"
 
 [watch.tree.not_bool]
@@ -7127,7 +7127,7 @@ source = "f7563e8e811a"
 text = "an agent session whose role is not in pull_allow_roles, or whose role cannot be read, is working in this clone, so nothing is pulled (a merge would change the clone it is editing)"
 
 [watch.tree.occupied_roles_hint]
-source = "a3018f90d512"
+source = "8b65b9b1fa30"
 text = "the roles that allow a pull: {roles}. The role is AGENT_ROLE of a pane the launcher started; a session without one (such as one started by hand) is never allowed."
 
 [watch.tree.plan_install]
@@ -7135,11 +7135,11 @@ source = "2800a867173d"
 text = "{manager} install"
 
 [watch.tree.plan_nothing]
-source = "1790f6323f71"
+source = "0d07d3679ecc"
 text = "nothing to restart (the dev servers pick these up)"
 
 [watch.tree.plan_refused]
-source = "a943e4536d3f"
+source = "68398ec48637"
 text = "skip the pull"
 
 [watch.tree.plan_restart]
@@ -7147,15 +7147,15 @@ source = "873db5041ddf"
 text = "restart {id}"
 
 [watch.tree.plan_skipped]
-source = "230a217268a0"
+source = "596d6b3b6d55"
 text = "skipped the pull"
 
 [watch.tree.pull_by_hand]
-source = "1e6a43ea0862"
+source = "49c66e1bb200"
 text = "look at them and pull by hand."
 
 [watch.tree.pulled]
-source = "c38982f55357"
+source = "ad1f9fb4fd88"
 text = "pulled {count} commit(s)  {from} -> {to}"
 
 [watch.tree.script_and_start]
@@ -7171,7 +7171,7 @@ source = "29aae6468aec"
 text = "{id}: {script} done"
 
 [watch.tree.script_failed]
-source = "fcdb3a6afe66"
+source = "48f607c44633"
 text = "{id}: {what} ({script}) failed ({detail}) - left the server alone"
 
 [watch.tree.script_with_commands]
@@ -7239,7 +7239,7 @@ source = "1a8daae51f83"
 text = "waiting for the list of agent sessions before pulling"
 
 [watch.tree.waiting_unmerged]
-source = "7685a6484e72"
+source = "1025245fbe40"
 text = "{count} commit(s) are waiting on {remote}, but not pulling: files are left unmerged; pull resumes once they are resolved"
 
 [watch.tree.waiting_unreadable]
@@ -7251,7 +7251,7 @@ source = "8166be607416"
 text = "{count} commit(s) would come in -> {what}{then}"
 
 [watch.tree.wrong_branch]
-source = "73d65d9114fc"
+source = "e299507485b0"
 text = "pull runs on the {branch} branch only (currently on {current}); pull and rebuilds are paused until the checkout is on {branch}"
 
 [watch.update.auto]
@@ -7275,7 +7275,7 @@ source = "20dc43e370fa"
 text = "could not start {name} update: {detail}"
 
 [watch.update.signalled]
-source = "9742dc41a0aa"
+source = "e67587b4e1d6"
 text = "{name} update failed: ended by a signal"
 
 [watch.update.timed_out]
@@ -7283,11 +7283,11 @@ source = "cae311fecf93"
 text = "{name} update did not finish in {seconds} s and was stopped"
 
 [watch.verb.key_added]
-source = "8d4a249d663c"
+source = "227b0512dbb2"
 text = "ssh-add: key added"
 
 [watch.verb.key_not_added]
-source = "fbea4d43896c"
+source = "245b8e233439"
 text = "ssh-add did not add a key: {detail}"
 
 [watch.verb.no_server]
@@ -7295,12 +7295,12 @@ source = "0ed9c6ef81e3"
 text = "the server {id} is not in the settings"
 
 [watch.verb.no_tree]
-source = "ff5c34547e76"
+source = "29a5d61c51bb"
 text = "the clone group is not running, so there is no server"
 
 [watch.verb.not_for_servers]
-source = "e2c05e8d6819"
-text = "{verb} cannot be typed at a server"
+source = "15c98857b375"
+text = "{verb} cannot be run on a server"
 
 [watch.verb.opened]
 source = "e71c1a813db3"
@@ -7311,7 +7311,7 @@ source = "6e669293b746"
 text = "\"{verb}\" does not apply to {key} ({can})"
 
 [watch.verbs.hint_idle]
-source = "282d7930a046"
+source = "93c2680f360a"
 text = "Tab select · up/down scroll · {help} · {quit}"
 
 [watch.verbs.nothing]
@@ -7319,7 +7319,7 @@ source = "8e8b8143d43f"
 text = "nothing"
 
 [watch.verbs.nothing_selected]
-source = "978621fdd9ee"
+source = "56c9c4cf0239"
 text = "nothing selected - press Tab first (or type help)"
 
 [watch.verbs.nothing_to_do]
@@ -7327,11 +7327,11 @@ source = "e265d28f6004"
 text = "nothing to do here"
 
 [watch.quota.flags_ignored]
-source = "e023ecb330c7"
+source = "c44783c34710"
 text = "--quota-session and --quota-session-at are ignored: the quota_session keys of [watch] in .config/agent-harness.toml decide what is sent"
 
 [watch.quota.cache_refused]
-source = "112c271f6da9"
+source = "38bd4231f982"
 text = "the quota cache is not used, and the figures are kept in this process only: {reason}"
 
 [watch.quota.session.output_cut]
@@ -7343,15 +7343,15 @@ source = "406f71ef1f8c"
 text = "exited with {code}"
 
 [watch.quota.session.signalled]
-source = "c44c20739999"
+source = "6c822f1c8759"
 text = "ended by a signal"
 
 [watch.quota.session.timed_out]
-source = "0ab80aced5b4"
+source = "95fad7453f33"
 text = "timed out"
 
 [watch.quota.session.no_sandbox]
-source = "45f8845f606e"
+source = "e1396d115ce2"
 text = "there is no place to send from (neither HOME nor XDG_CACHE_HOME is set). Write `[watch] quota_session_cwd`"
 
 [watch.quota.session.done]
@@ -7363,23 +7363,23 @@ source = "708d39206a36"
 text = "{said} failed {took}: {detail}"
 
 [watch.quota.session.gave_up]
-source = "d0a1d640f017"
+source = "7ddc9e2082a1"
 text = "quota: {cli} failed {failures} times, nothing more until a window opens"
 
 [watch.quota.session.not_installed]
-source = "6053e55d55f7"
+source = "503f6261d105"
 text = "quota: {cli} not installed, no session for it"
 
 [watch.quota.session.no_window]
-source = "6fd2db2247c4"
+source = "e0874d6f2141"
 text = "quota: the {cli} quota has no 5h window (the plan has none), so nothing is sent for {cli}"
 
 [watch.quota.session.closed]
-source = "611b9935bab6"
+source = "6090053f1963"
 text = "{label} quota session is closed ({why}), opening it with {said} ..."
 
 [watch.quota.session.scheduled_open]
-source = "2eab34e7f27e"
+source = "fa677ce96654"
 text = "quota: {cli} {when} — opening the window with {said} ..."
 
 [watch.quota.session.until]
@@ -7387,7 +7387,7 @@ source = "ae60e74ea0da"
 text = " until {at}"
 
 [watch.quota.session.skipped]
-source = "278674821985"
+source = "0cb33a27cc08"
 text = "quota: {cli} {when} — window already open{until}, nothing sent"
 
 [watch.quota.session.tomorrow]
@@ -7395,7 +7395,7 @@ source = "e42f731ecce1"
 text = " (tomorrow)"
 
 [watch.quota.session.next]
-source = "e4a47ac52b40"
+source = "ede96dbc50bf"
 text = "quota: {cli} next scheduled session {at}{tomorrow}"
 
 [watch.quota.session.not_started]
@@ -7415,7 +7415,7 @@ source = "1980e2783044"
 text = "{where_}: \"{raw}\" is listed twice"
 
 [watch.quota.why.no_reset]
-source = "77edef70ab50"
+source = "3e3a916550c4"
 text = "5h window has no reset time, {used}% used"
 
 [watch.quota.why.not_started]
@@ -7423,7 +7423,7 @@ source = "4841b7745815"
 text = "5h window has not started, {used}% used"
 
 [watch.quota.why.reset_passed]
-source = "b9cada00be0a"
+source = "9dea705ae6cc"
 text = "5h window reset {minutes}min ago, {used}% used"
 
 [watch.quota.config.off_with_times]
@@ -7439,7 +7439,7 @@ source = "006e8586f1f4"
 text = "exit {code}"
 
 [watch.quota.line.timed_out]
-source = "0ab80aced5b4"
+source = "95fad7453f33"
 text = "timed out"
 
 [watch.quota.line.failed]
@@ -7447,7 +7447,7 @@ source = "47a92cb6e082"
 text = "failed {when}"
 
 [watch.quota.line.gave_up]
-source = "2d5da34171c0"
+source = "580fcb28e470"
 text = "no more this window"
 
 [watch.quota.line.retry]
@@ -7507,7 +7507,7 @@ source = "cfd3b8a579fe"
 text = "cannot read credentials ({places})"
 
 [watch.quota.error.rate_limited]
-source = "d0abfdfb9e33"
+source = "ee1e99b9a9a1"
 text = "oauth/usage HTTP 429 (backing off)"
 
 [watch.quota.error.http]
@@ -7519,7 +7519,7 @@ source = "03f5d014259c"
 text = "oauth/usage failed: {message}"
 
 [watch.quota.error.no_quota]
-source = "db1994465cb1"
+source = "dc95714ba4c3"
 text = "oauth/usage returned no quota"
 
 [watch.quota.error.no_rate_limits]
@@ -7527,11 +7527,11 @@ source = "66b7da9de16b"
 text = "no rateLimits in the response"
 
 [watch.quota.error.codex_timeout]
-source = "0090052b8259"
+source = "bbcfe056e7ff"
 text = "codex app-server timed out"
 
 [watch.quota.error.codex_ended]
-source = "6b064caae5f3"
+source = "ba6c5ae794d9"
 text = "codex app-server ended before it answered"
 
 [watch.quota.error.codex_start]
@@ -9494,7 +9494,7 @@ source = "d07f4759c2d1"
 text = "cannot get the information of this pane ({pane}) from tmux"
 
 [workers.place_split]
-source = "e8d87e3e1972"
+source = "490157f97731"
 text = "split after {after} in the window {window}"
 
 [workers.place_window]
@@ -11054,7 +11054,7 @@ source = "c4a40ea8fe35"
 text = ", "
 
 [watch.events.log_pruned]
-source = "a08078ac2448"
+source = "ec2348d07289"
 text = "Deleted {count} events log files past {keep} days: {names}"
 
 [stats.day_note_run]
@@ -11446,7 +11446,7 @@ source = "85efa8a9c16d"
 text = "every {hours} hours"
 
 [schedule.event_problem]
-source = "87b18f3316d7"
+source = "3856e3cdf13f"
 text = "There is a mistake in the settings of the requests (that request is not delivered): {problem}"
 
 [cli.command.schedule]

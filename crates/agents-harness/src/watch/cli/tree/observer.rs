@@ -80,7 +80,7 @@ impl Observer {
                 state.recheck = true;
                 let text = msg!(
                     "watch.tree.branch_resumed",
-                    "checkout が {branch} になったので、pull と build し直しを再開する",
+                    "checkout が {branch} になったので、pull と再ビルドを再開する",
                     branch = branch
                 );
                 event(now_ms, (Mark::Info, text, None))
@@ -90,7 +90,7 @@ impl Observer {
         let reason = if current.is_empty() {
             msg!(
                 "watch.tree.branch_unreadable",
-                "branch を読めないので、読めるまで pull と build し直しを止める（見張るのは {branch} だけ）",
+                "branch を読めないので、読めるまで pull と再ビルドを止める（監視するのは {branch} だけ）",
                 branch = branch
             )
         } else {
@@ -102,7 +102,7 @@ impl Observer {
             };
             msg!(
                 "watch.tree.wrong_branch",
-                "pull は {branch} の branch だけで動く（今は {current}）。{branch} になるまで pull と build し直しを止める",
+                "pull は {branch} の branch だけで動く（今は {current}）。{branch} になるまで pull と再ビルドを止める",
                 branch = branch,
                 current = current
             )

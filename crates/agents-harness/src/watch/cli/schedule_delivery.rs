@@ -150,7 +150,7 @@ fn serve(
             emit,
             msg!(
                 "schedule.event_problem",
-                "予定の設定に誤りがある（その依頼は届けない）: {problem}",
+                "予定の設定に誤りがある（その依頼は送らない）: {problem}",
                 problem = problem
             ),
         );

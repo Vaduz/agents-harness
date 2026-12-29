@@ -188,7 +188,7 @@ fn a_repository_that_writes_ja_for_the_messages_is_told_in_japanese() {
         stop(watch);
         assert!(told, "{body}");
         assert!(
-            body.contains("ディスクの空きが少ない") && body.contains("何も消さない"),
+            body.contains("ディスクの空きが少ない") && body.contains("何も削除しない"),
             "{body}"
         );
         // The watch was stopped a few seconds after it started, while its `claude --version` and `codex --version` were still running (the time-out that kills them is ten seconds): nothing of the world stays once the world is gone.

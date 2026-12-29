@@ -83,7 +83,7 @@ en_hash = "26e17e50c797"
 file = "README.ja.md"
 ja = "状況を-1-画面で見る"
 en = "see-everything-on-one-screen"
-ja_hash = "51d947ef498d"
+ja_hash = "04ff71a9d434"
 en_hash = "41ed545fb505"
 
 [[section]]
@@ -202,7 +202,7 @@ en_hash = "ffab93a5ce1c"
 file = "docs/dashboard.md"
 ja = "dashboardharness-watch"
 en = "dashboard-harness-watch"
-ja_hash = "3abeddf663f4"
+ja_hash = "c755650946e1"
 en_hash = "e516c6fd228d"
 
 [[section]]

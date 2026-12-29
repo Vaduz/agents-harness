@@ -107,7 +107,7 @@ pub fn width_note(width: Option<u32>) -> String {
     width.map_or_else(String::new, |width| {
         crate::msg!(
             "draft.width_note",
-            "（ペインの幅は {width} 桁。幅が狭いと、欄の上の罫線を読めないことがある）",
+            "（ペインの幅は {width} 桁。幅が狭いと、入力欄の上の罫線を読めないことがある）",
             width = width
         )
     })

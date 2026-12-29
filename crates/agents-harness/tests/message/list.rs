@@ -97,7 +97,7 @@ fn the_output_of_message_and_tasks_is_english_whatever_the_display_language_but_
     let sessions = text(world.outside(&["sessions"], &[]));
     // The table header when a session is listed, the Japanese sentence when none is: the reader under this case's `HOME` lists only the sessions that have this `HOME` or whose `HOME` cannot be told, so a machine with no such session lists none.
     assert!(
-        sessions.contains("種類") || sessions.contains("生きているセッションはありません"),
+        sessions.contains("種類") || sessions.contains("動いているセッションは無い"),
         "{sessions}"
     );
     let japanese = text(world.outside(&["message", "--help"], &[]));

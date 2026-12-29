@@ -131,7 +131,7 @@ fn why_closed(shape: ClosedShape, window: &QuotaWindowView, now_ms: i64) -> Stri
     match shape {
         ClosedShape::NoReset => msg!(
             "watch.quota.why.no_reset",
-            "5h のウィンドウに戻り時刻が無い（使用 {used}%）",
+            "5h のウィンドウにリセット時刻が無い（使用 {used}%）",
             used = used
         ),
         ClosedShape::NotStarted => msg!(
@@ -143,7 +143,7 @@ fn why_closed(shape: ClosedShape, window: &QuotaWindowView, now_ms: i64) -> Stri
             let minutes = ((now_ms - window.resets_at_ms.unwrap_or(now_ms)) as f64 / 60_000.0).round() as i64;
             msg!(
                 "watch.quota.why.reset_passed",
-                "5h のウィンドウは {minutes} 分前に戻った（使用 {used}%）",
+                "5h のウィンドウは {minutes} 分前にリセットされた（使用 {used}%）",
                 minutes = minutes,
                 used = used
             )
@@ -493,10 +493,13 @@ mod tests {
     #[test]
     fn the_evidence_for_each_shape_goes_in_the_event() {
         let why = |windows: Vec<QuotaWindowView>| ask(windows, QuotaSessionHistory::default()).unwrap().why;
-        assert_eq!(why(vec![spent()]), "5h のウィンドウは 1 分前に戻った（使用 37%）");
+        assert_eq!(
+            why(vec![spent()]),
+            "5h のウィンドウは 1 分前にリセットされた（使用 37%）"
+        );
         assert_eq!(
             why(vec![window(4.0, None)]),
-            "5h のウィンドウに戻り時刻が無い（使用 4%）"
+            "5h のウィンドウにリセット時刻が無い（使用 4%）"
         );
         assert_eq!(
             why(vec![not_started()]),

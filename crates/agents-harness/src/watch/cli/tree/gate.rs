@@ -29,7 +29,7 @@ pub fn merge_observed(rt: &TreeRuntime, pending: &Pending, emit: &Emit) -> Optio
         rt.lock().recheck = true;
         let text = msg!(
             "watch.tree.head_moved",
-            "pull を確認した後に HEAD が動いたので、確認し直してから取り込む"
+            "pull を確認した後に HEAD が動いたので、確認し直してから merge する"
         );
         emit(Mark::Info, text, Some(Tone::Dim));
         return None;

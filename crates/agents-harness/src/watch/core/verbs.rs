@@ -71,7 +71,7 @@ pub fn parse_watch_command(line: &str, target: Option<&WatchTarget>) -> WatchCom
     let Some(target) = target else {
         return WatchCommand::Error(msg!(
             "watch.verbs.nothing_selected",
-            "何も選んでいない - 先に Tab を押す（または help と打つ）"
+            "何も選んでいない - 先に Tab を押す（または help と入力する）"
         ));
     };
     if let Some(found) = target.verbs.iter().find(|candidate| **candidate == verb) {
@@ -102,7 +102,7 @@ pub fn verb_hint(target: Option<&WatchTarget>) -> String {
     let Some(target) = target else {
         return msg!(
             "watch.verbs.hint_idle",
-            "Tab 選択 · 上下 scroll · {help} · {quit}",
+            "Tab 選択 · 上下 スクロール · {help} · {quit}",
             help = verb_label("help"),
             quit = verb_label("quit")
         );
@@ -127,13 +127,13 @@ pub fn help_lines() -> Vec<String> {
     vec![
         msg!(
             "watch.help_line.keys",
-            "Tab / Shift-Tab  カーソル移動 · 上下  log の pane を scroll · Esc  解除"
+            "Tab / Shift-Tab  カーソル移動 · 上下  ログのペインをスクロール · Esc  解除"
         ),
         msg!(
             "watch.help_line.letters",
-            "( ) の中の文字を押すと、カーソルの先でその操作を実行する"
+            "( ) の中の文字を押すと、カーソルの位置でその操作を実行する"
         ),
-        msg!("watch.help_line.colon", "「:」を押すと、操作を最後まで打てる"),
+        msg!("watch.help_line.colon", "「:」を押すと、操作の名前を入力して実行できる"),
         msg!("watch.help_line.server", "server: (r)estart | (s)top | st(a)rt"),
         msg!(
             "watch.help_line.others",
@@ -145,15 +145,15 @@ pub fn help_lines() -> Vec<String> {
         ),
         msg!(
             "watch.help_line.restart_2",
-            "ペインに打ち直す。tmux の外のセッションは、その行にそう書く"
+            "ペインに入力し直す。tmux の外では使えない（その行に表示する）"
         ),
         msg!(
             "watch.help_line.focus",
-            "log の pane: (f)ocus で枠いっぱいに広げ、もう一度で戻る"
+            "ログのペイン: (f)ocus で画面全体に広げ、もう一度で戻る"
         ),
         msg!(
             "watch.help_line.ssh",
-            "ssh: (a)dd  ここで ssh-add を実行する（agent に鍵が無いときだけ出る）"
+            "ssh: (a)dd  ここで ssh-add を実行する（agent にキーが無いときだけ表示する）"
         ),
         msg!("watch.help_line.anywhere", "どこでも: (h)elp | (q)uit"),
     ]

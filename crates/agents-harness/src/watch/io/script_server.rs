@@ -213,7 +213,7 @@ impl Pump {
                 let id = &self.id;
                 let why = match code {
                     Some(code) => msg!("watch.server.exited", "{id} が {code} で終わった", id = id, code = code),
-                    None => msg!("watch.server.killed", "{id} が signal で終わった", id = id),
+                    None => msg!("watch.server.killed", "{id} がシグナルで終了した", id = id),
                 };
                 (self.emit)(Mark::Error, why, None);
             }

@@ -37,7 +37,7 @@ pub fn fetch_failed(detail: &str) -> Said {
         Mark::Warn,
         msg!(
             "watch.tree.fetch_failed",
-            "git fetch が失敗した。見張りは続ける: {detail}",
+            "git fetch が失敗した。監視は続ける: {detail}",
             detail = detail
         ),
         None,
@@ -50,7 +50,7 @@ pub fn in_sync(remote: &str, sha: &str) -> Said {
         Mark::Info,
         msg!(
             "watch.tree.in_sync",
-            "{remote} と揃っている（{sha}）",
+            "{remote} と同じ（{sha}）",
             remote = remote,
             sha = short(sha)
         ),
@@ -73,7 +73,10 @@ pub fn refused_blocked(incoming: &Incoming, remote: &str, plan: &Plan) -> Vec<Sa
     for blocker in &plan.blockers {
         said.push(detail(format!("{} - {}", blocker.path, blocker.reason)));
     }
-    said.push(detail(msg!("watch.tree.pull_by_hand", "見て、手で pull すること。")));
+    said.push(detail(msg!(
+        "watch.tree.pull_by_hand",
+        "内容を確認して、手動で pull すること。"
+    )));
     said
 }
 
@@ -138,7 +141,7 @@ pub fn refused_occupied(occupants: &[Occupant], allowed: &[String]) -> Vec<Said>
     said.push(detail(if listed {
         msg!(
             "watch.tree.occupied_roles_hint",
-            "pull を許す役割は {roles}。役割は起動係が起動したペインの AGENT_ROLE で、持たないセッション（手で起動したものなど）は許されない。",
+            "pull を許す役割は {roles}。役割はハーネスが起動したペインの AGENT_ROLE で、持たないセッション（手動で起動したものなど）は許されない。",
             roles = allowed.join(&msg!("watch.list_separator", "・"))
         )
     } else {
@@ -217,7 +220,7 @@ pub fn dry_run(
     if rest > 0 {
         said.push(detail(msg!(
             "watch.tree.more_files",
-            "... あと {count} file",
+            "... あと {count} ファイル",
             count = rest
         )));
     }
@@ -261,7 +264,7 @@ pub fn pulled(view: &IncomingView) -> Vec<Said> {
         Mark::Change,
         msg!(
             "watch.tree.pulled",
-            "{count} commit を取り込んだ  {from} -> {to}",
+            "{count} commit を pull した  {from} -> {to}",
             count = view.total_commits,
             from = short(&view.from_sha),
             to = short(&view.to_sha)
