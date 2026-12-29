@@ -1,14 +1,17 @@
 # Terms and writing style
 
-The source of the words used in replies to the user, messages to other agents, documents, commit messages, and Issue
-comments. Read it before writing sentences. For how terms are decided, see
+This file defines the words used in replies to the user, messages to other agents, documents, the messages of commands,
+commit messages, and Issue comments. Read it before writing sentences. For how terms are decided, see
 [Writing documents / Keep the source of the terms in terms.md](./documentation.md#keep-the-source-of-the-terms-in-termsmd).
 
 # Writing style
 
-Write in standard technical language, avoiding colloquial expressions and metaphors. For a word that is not in the
-list, use a general technical term. Terms specific to a derived repository are held by the derived repository in its
+Write in standard technical language, avoiding colloquial expressions and metaphors. For a word that is not in this
+file, use a general technical term. Terms specific to a derived repository are held by the derived repository in its
 own documents.
+
+A term that is widely used in software development is written in katakana or in English, and is not paraphrased with a
+native Japanese or Sino-Japanese word. Choose the word that a reader of technical books usually sees.
 
 Follow these seven rules. Each example is a sentence before and after the change. The examples are Japanese, so they
 are kept as they are in inline code.
@@ -32,8 +35,86 @@ are kept as they are in inline code.
   [Writing documents / Attach the measurement conditions to the behavior of external tools](./documentation.md#attach-the-measurement-conditions-to-the-behavior-of-external-tools)).
   - `以前は表も使えたが、今は使わない。` → `表は使わない。`
 
+In the list below, do not use the word at the head of an item; use the word after the arrow. Do not replace words
+mechanically. One word often has several meanings, so choose the word that fits the sentence, and rewrite the sentence
+if needed. `harness terms` reads only the entries under "Terms", not the words of this list.
+
+- `検査`, `試験` → テスト (test), チェック (check)
+  - What runs code to see whether it behaves as expected is a test: `crate の単体の検査` → `crate の単体テスト`.
+  - Anything else is a check: `commit 前の検査` → `commit 前のチェック`, and `検査器` → `チェッカー`.
+  - What `harness doctor` does is written 「点検」.
+- `打つ`, `回す` (a command) → 実行する
+  - `harness check を回す` → `harness check を実行する`. Typing characters or keys into a pane is 「送る」 or 「入力する」.
+- `当てる` (seeds, settings) → 適用する
+- `工程` → ステップ
+- `段` → ステップ, ステージ, セクション
+  - One division of processing is a ステップ, a division of a pipeline is a ステージ, and an area of a screen is a セクション.
+- `配線` → フックの設定, or the name of the settings file
+  - When the reader needs to know which file it is, write its name, such as `.claude/settings.json`.
+- `置き場` → ディレクトリ, 保存先
+  - A place where files are put is a ディレクトリ, and where data is kept is a 保存先.
+- `道具` → ツール
+- `落ちる`, `落とす` → 失敗する, エラーにする
+  - A test or a command that does not succeed 「失敗する」. A check that reports a problem it found as a failure 「エラーにする」, and not letting an operation or a commit through is 「止める」: `docs のチェックが落とす` → `docs のチェックがエラーにする`.
+  - A process that ends unintentionally 「異常終了する」.
+- `引く` → 取得する, 参照する, 検索する
+  - To read a value is 取得する, to read a document is 参照する, and to look for words is 検索する.
+- `効く` → 適用される, 有効になる
+  - A value of a setting is 「適用される」, and a feature is 「有効になる」.
+- `正本` → a sentence of the form 「定義は〜にあります」
+  - `設定値の正本は harness-template.toml` → `設定値の定義は harness-template.toml にある`
+- `控え`, `写し` → キャッシュ, スナップショット, コピー
+  - What is kept to be reused is a cache, the state at one time is a snapshot, and a duplicate is a copy.
+- `入口` → エントリーポイント, リンク, メニュー
+  - In a program it is an entry point; on a screen, a link or a menu.
+- `欄` → フィールド, 列, 入力欄
+  - An item of data is a field, a vertical series of a table is a column, and where the user types is an input field.
+- `面` → 画面, ページ, 背景
+- `組` → 組み合わせ, ペア, グループ
+  - Two that make one are a pair, a collection of several is a group, and an assortment of elements is a combination.
+- `枠` → スロット, ボーダー, フレーム
+  - A number that can be assigned is slots, a line is a border, and an area is a frame.
+- `印` → マーカー, フラグ, 属性
+  - What tells things apart by eye is a marker, a true or false value is a flag, and a value attached to data is an attribute.
+- `門`, `関門`, `門番` → ゲート, チェック, 条件
+- `鍵` → キー, API キー
+  - `公開鍵` (public key) and `秘密鍵` (private key) are used as they are.
+- `作業ツリー`, `木` → ワーキングツリー, ツリー
+- `索引` → インデックス
+- `起こす`, `立てる` (a program) → 起動する
+- `手で` → 手動で
+- `素の` → プレーンな, オプションなしの
+- `LLM` → AI
+  - Identifiers in code do not change.
+- `下位コマンド` → サブコマンド
+- `判定表` → テーブルテスト
+  - `guard の判定表を回す` → `guard のテーブルテストを実行する`
+- `群` → グループ
+- `取り込む` → `merge する`, `pull する`, マージする
+  - A git operation is `merge する` or `pull する`; settings and data are マージする.
+  - To read records from outside and keep them is 「インポートする」, and to read the content of a file is 「読み込む」.
+- `雛形` → テンプレート
+- `台帳` → マニフェスト, 一覧
+  - A list of files with their hashes is a マニフェスト (manifest), and a list that a person keeps is 「一覧」.
+- `登録簿` → レジストリ
+- `名指し` → 指定する, 参照する
+- `照合` → 比較する, マッチする
+  - To see whether two values are the same is 「比較する」, and to see whether something fits a pattern is 「マッチする」.
+- `問い合わせ` → クエリ, リクエスト
+  - The condition of a search is a query, and a call to an API is a request.
+- `時間切れ` → タイムアウト
+- `標本` → サンプル
+- `字下げ` → インデント
+- `抜け道` → 回避手段
+- `持ち物` → 管理するファイル
+
+In a Japanese sentence, write an English word that has a common katakana form in katakana: `list` → リスト, `pane` → ペイン,
+`build` → ビルド, `cache` → キャッシュ, `log` → ログ. The words of git (commit, push, pull, branch, merge, rebase), names of
+commands, and identifiers stay in English.
+
 # Terms
 
+Follow the entries below in addition to the words of the list under "Writing style".
 One entry is one word. The head of an entry is the word to use, and the lines below it are the meaning, the words
 not used, the words also checked in derived repositories, and a note. Write a word that is not used as a phrase long
 enough not to be contained in a word of another meaning. The words are Japanese, so the Japanese words are kept as
@@ -74,7 +155,7 @@ they are in inline code, and only the explanations are translated.
   - Also checked in derived repositories: `無し`
   - Note: The name of the command `harness tasks` and the names in the record's Schema and keys are not changed. 「タスク」 used for a unit of work or a conversation (not the Issue that a Worker's clone holds) is outside this term.
 - `発言の保管`
-  - Meaning: What a hook copies of a session's words (the text of a person and of the agent, and the commands the agent typed) and keeps outside the clone. `harness recall` searches it. One item of it is a 「保管した件」.
+  - Meaning: What a hook copies of a session's words (the text of a person and of the agent, and the commands the agent ran) and keeps outside the clone. `harness recall` searches it. One item of it is a 「保管した件」.
   - Not used: `発言のログ`・`会話の履歴`
   - Also checked in derived repositories: `無し`
   - Note: What the host keeps of the same (Claude's `~/.claude/projects`, Codex's `~/.codex/sessions`) is called the 「会話の記録」, to tell it from this term. The name of the command `harness recall` and of the settings section `[recall]` are not changed.
@@ -93,23 +174,23 @@ they are in inline code, and only the explanations are translated.
   - Also checked in derived repositories: `無し`
   - Note: The sense in which guard, a check, a classifier, or a hook refuses an operation or a commit, and the sense in which a command gives a reason and ends with exit code 1 or 2, stay as "止める". When unsure, divide by whether the side that stops is something running, or the side that is stopped is an operation.
 - `フラグ`
-  - Meaning: An argument on a command line that starts with `--`.
+  - Meaning: An argument on a command line that starts with `--`. A value that is true or false ("flag" in English) is also written with this word.
   - Not used: `旗の組み方`・`旗を`・`旗は`・`旗が`
   - Also checked in derived repositories: `無し`
-- `工程`
+- `ステップ`
   - Meaning: A division of processing. A unit into which a function is divided, or one step of a check.
   - Not used: `段の関数`・`段の並び`・`段目`・`の段で止まる`
   - Also checked in derived repositories: `段の関数`
-  - Note: The names of sections of a plan ("stage 1") and levels within the same sequence (lowering the level of effort by one) are written as "段階". The depth of a directory is written as "階層".
+  - Note: `工程` is not used. The names of sections of a plan ("stage 1") and levels within the same sequence (lowering the level of effort by one) are written as "段階". The depth of a directory is written as "階層".
 - `手順`
   - Meaning: Something done in order with numbers.
   - Not used: `手順の段`
   - Also checked in derived repositories: `無し`
 - `キー`
-  - Meaning: A key of the keyboard of the dashboard. "キーボード" is the same.
+  - Meaning: "key" in English: a key of the keyboard of the dashboard, an ssh key, and a value that identifies a cache or a row. "キーボード" is the same.
   - Not used: `鍵と動詞`・`鍵盤`
   - Also checked in derived repositories: `鍵と動詞`
-  - Note: The key of ssh, and a value used to identify a cache or a row (key in English), stay as "鍵".
+  - Note: `公開鍵` and `秘密鍵` are the usual terms and are used as they are. `鍵` alone is not used.
 - `操作`
   - Meaning: What is executed by pressing a key in the dashboard (restart, stop, open, update, add, start, focus).
   - Not used: `キーと動詞`・`動詞の一覧`
@@ -124,12 +205,12 @@ they are in inline code, and only the explanations are translated.
   - Meaning: A PC. One computer on which the harness or an agent runs. This machine, another machine, once per machine, applies to the whole machine.
   - Not used: `同じ機械`・`その機械`・`この機械`・`別の機械`・`無い機械`・`在る機械`・`機械ごと`・`機械全体`・`機械の上`
   - Also checked in derived repositories: `無し`
-  - Note: The automatic senses, "機械で止める" (blocked automatically), "機械が読む" (read by a program), "機械可読", "機械照合", and "機械的に", and "状態機械" (state machine) stay. A derived repository may write a physical machine in another context, so it is not checked there.
+  - Note: The automatic senses, "機械で止める" (blocked automatically), "機械が読む" (read by a program), "機械可読", and "機械的に", and "状態機械" (state machine) stay. A derived repository may write a physical machine in another context, so it is not checked there.
 - `確認`
   - Meaning: To examine a fact or a state and learn that it holds. "確認する" (confirm), "確認できる" (can confirm), "確認させる" (have someone confirm), "確認方法" (how to confirm), and "確認しない欄" (the cell that is not confirmed).
   - Not used: `確かめ`
   - Also checked in derived repositories: `無し`
-  - Note: Do not use any conjugated or noun form of `確かめ` (`確かめる`, `確かめない`, `確かめた`, `確かめられない`, `確かめ方`, and so on); write the "確認" form instead. `確かめない欄` is written "確認しない欄", and the Issue item name `確かめ方` is written "確認方法". A document that a derived repository owns (one that was placed once as a seed and then edited) cannot be fixed from the harness side, and its writer may use another word in its own documents, so it is not checked there. When the user's own words are quoted verbatim, `確かめ` may stay as it is.
+  - Note: Do not use any conjugated or noun form of `確かめ` (`確かめる`, `確かめない`, `確かめた`, `確かめられない`, `確かめ方`, and so on); write the "確認" form instead. `確かめない欄` is written `確認しない欄` (the words `harness doctor` prints), and the Issue item name `確かめ方` is written "確認方法". A document that a derived repository owns (one that was placed once as a seed and then edited) cannot be fixed from the harness side, and its writer may use another word in its own documents, so it is not checked there. When the user's own words are quoted verbatim, `確かめ` may stay as it is.
 - `記録が無い`
   - Meaning: The word `harness stats` uses for the time before the events log began. It means that there was no record then, not 0 and not "nothing happened".
   - Not used: `記録なし`・`データなし`

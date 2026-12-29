@@ -128,6 +128,7 @@ With the words in two places, one copy keeps the old content.
 - Add one sentence to the end of the decision record that points to the entry in terms.md. The decision records hold
   the history, and terms.md holds the current list.
 - The form of an entry is at the head of "Terms" in terms.md.
+- If tracked documents still use the old word, an entry would make `harness terms` stop commits, so add the word to the list under "Writing style" in terms.md instead of making an entry.
 - Make a word that is not used a phrase long enough not to be contained in a word of another meaning.
 - Put a word that is not used in inline code. The check does not look inside inline code, so terms.md does not fail
   the check.
