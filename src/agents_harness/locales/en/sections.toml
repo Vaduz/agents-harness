@@ -339,8 +339,8 @@ en_hash = "d0dddf3cc61b"
 file = "src/agents_harness/docs/checks.md"
 ja = "doctor-の実行と出力"
 en = "running-doctor"
-ja_hash = "ac95abad2cf9"
-en_hash = "5b4efcd94993"
+ja_hash = "183a86498091"
+en_hash = "4d11ee41d175"
 
 [[section]]
 file = "src/agents_harness/docs/checks.md"
@@ -388,8 +388,8 @@ en_hash = "40217da90dd0"
 file = "src/agents_harness/docs/checks.md"
 ja = "commit-を止める条件"
 en = "when-a-check-blocks-a-commit"
-ja_hash = "16f5cffe5c56"
-en_hash = "a10c9cb08fdf"
+ja_hash = "ecd460a6b310"
+en_hash = "eda47673e065"
 
 [[section]]
 file = "src/agents_harness/docs/checks.md"

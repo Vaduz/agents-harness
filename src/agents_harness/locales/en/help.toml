@@ -40,7 +40,7 @@ Exit codes:
     2  wrong arguments (without a slug, this text is printed too)'''
 
 [check.help]
-source = "42e4082b1c64"
+source = "322ba5a1351b"
 text = '''
 Runs the commands (steps) written in the settings file before a commit, and ends with exit code 1 if any of them fails.
 

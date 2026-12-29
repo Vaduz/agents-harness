@@ -110,7 +110,7 @@ are in `harness doctor -h`.
 
 For items other than `implemented`, `disabled`, and `skipped` (`defect`, `partial`, and `missing`), the line is followed
 by what to do next and the following locations. In the harness repository they are paths relative to the repository; in a
-derived repository the source is given with the repository name and the version.
+derived repository the overview and the source are given with the repository name and the version.
 
 - Overview: the line of the feature in the feature registry that lists the item under `doctor`. What it prevents is in
   `prevents`.
@@ -373,7 +373,8 @@ the list stop being read. The output of the periodic review (`harness claims`) i
   something not in the declarations with reasons appears.
 - The second output (countable claims) cannot be compared by machine, so it does not fail on the count.
 
-doctor also confirms only that the tool works and does not `fail` on the number of findings
+T07 of doctor (the periodic review of documents) also confirms only that the review works, and does not `fail` on the
+number of findings
 (→ [the periodic review of documents](./documentation.md#only-identifiers-block-a-commit-in-the-periodic-review)).
 
 # When to read the lists that do not block
