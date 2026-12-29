@@ -309,7 +309,7 @@ fn start_claude_pane(server: &Server) -> (PathBuf, PathBuf, String, i64) {
     // Put `#` in the directory path. This checks that neither the launch line nor the record breaks under run-shell's
     // format expansion.
     let root = server.path().join("tree#1");
-    tree(&root, &[("worker", "役割文 v1\n")], "");
+    tree(&root, &[("worker", "役割プロンプト v1\n")], "");
     let here = root.join(".git/mock");
     let pane = server.pane("w", &root, "");
     assert!(
@@ -362,7 +362,7 @@ fn a_pane_started_with_the_agents_line_is_not_restarted_from_its_own_agent() {
         return;
     };
     let root = server.path().join("tree#1");
-    tree(&root, &[("worker", "役割文 v1\n")], "");
+    tree(&root, &[("worker", "役割プロンプト v1\n")], "");
     let here = root.join(".git/mock");
     let start = "sh -c 'AGENT_ROLE=worker CLAUDE_CODE_SESSION_ID=s-1 claude --model m; exec sh'";
     let pane = server.pane_started_with("w", &root, start);
@@ -507,7 +507,7 @@ fn resume_restarts_in_the_same_pane(server: &Server, pane: &str, root: &Path, he
     let (code, out) = ask(here, "--resume", "restart");
     assert_eq!(code, 0, "{out}");
     assert!(out.contains("2 秒後に、このペインの claude を終了させて"), "{out}");
-    fs::write(root.join(".agents/harness/prompts/worker.md"), "役割文 v2\n").unwrap();
+    fs::write(root.join(".agents/harness/prompts/worker.md"), "役割プロンプト v2\n").unwrap();
     let (_, started) = wait_for_restart(here);
     assert_eq!(
         started[1].2,
@@ -518,7 +518,7 @@ fn resume_restarts_in_the_same_pane(server: &Server, pane: &str, root: &Path, he
             "--resume",
             "s-1",
             "--append-system-prompt",
-            "役割文 v2"
+            "役割プロンプト v2"
         ])
     );
     // The old process ends some milliseconds after the new one starts, so wait for it instead of looking once.
@@ -586,7 +586,7 @@ fn restarts_codex_in_the_same_pane() {
         return;
     };
     let root = server.path().join("tree");
-    tree(&root, &[("worker", "役割文 v1\n")], "");
+    tree(&root, &[("worker", "役割プロンプト v1\n")], "");
     let here = root.join(".git/mock");
     let pane = server.pane("c", &root, "");
     start_codex(&server, &pane);
@@ -637,7 +637,7 @@ fn restarts_codex_in_the_same_pane() {
         out.contains("起動の行: codex update && sh -c ") && out.contains(" && AGENT_ROLE=worker codex"),
         "{out}"
     );
-    fs::write(root.join(".agents/harness/prompts/worker.md"), "役割文 v2\n").unwrap();
+    fs::write(root.join(".agents/harness/prompts/worker.md"), "役割プロンプト v2\n").unwrap();
     let (rows, started) = wait_for_restart(&here);
     assert_eq!(
         started[1].2,
@@ -645,7 +645,7 @@ fn restarts_codex_in_the_same_pane() {
             "-s",
             "read-only",
             "-c",
-            "developer_instructions=役割文 v2",
+            "developer_instructions=役割プロンプト v2",
             "resume",
             "u-1"
         ])
@@ -674,7 +674,7 @@ fn a_new_codex_is_started_with_the_first_prompt_and_a_resumed_one_is_not() {
         return;
     };
     let root = server.path().join("tree");
-    tree(&root, &[("worker", "役割文 v1\n")], "");
+    tree(&root, &[("worker", "役割プロンプト v1\n")], "");
     let here = root.join(".git/mock");
     let pane = server.pane("c", &root, "");
     start_codex(&server, &pane);
@@ -700,7 +700,13 @@ fn a_new_codex_is_started_with_the_first_prompt_and_a_resumed_one_is_not() {
     assert!(started.len() >= 3, "does not restart with --new: {rows:?}");
     assert_eq!(
         started[2].2,
-        strings(&["-s", "read-only", "-c", "developer_instructions=役割文 v1", prompt])
+        strings(&[
+            "-s",
+            "read-only",
+            "-c",
+            "developer_instructions=役割プロンプト v1",
+            prompt
+        ])
     );
 }
 
@@ -710,7 +716,7 @@ fn restarts_codex_from_the_daemon_below_the_terminal() {
         return;
     };
     let root = server.path().join("tree");
-    tree(&root, &[("worker", "役割文 v1\n")], "");
+    tree(&root, &[("worker", "役割プロンプト v1\n")], "");
     let here = root.join(".git/mock");
     let pane = server.pane("d", &root, "");
     start_codex(&server, &pane);
@@ -1103,7 +1109,7 @@ fn restart_resumes_the_worker_pane_with_its_conversation() {
     // --resume reuses the flags in argv and does not replace them with the [launch] flags.
     assert_eq!(args[..2], strings(&["--model", "a b#S"]));
     assert_eq!(args[args.len() - 4..args.len() - 2], strings(&["--resume", "w-1"]));
-    assert_eq!(args[args.len() - 1], "worker の役割文 tree#1");
+    assert_eq!(args[args.len() - 1], "worker の役割プロンプト tree#1");
     assert_eq!(
         starts(&log_rows(&here(org))).len(),
         1,
@@ -1164,7 +1170,7 @@ fn restart_resumes_a_hand_started_worker_with_the_worker_flag() {
     let args = &started[1].2;
     assert_eq!(args[..4], strings(&["--model", "w-model", "--name", "tree#1-worker"]));
     assert_eq!(args[args.len() - 4..args.len() - 2], strings(&["--resume", "h-1"]));
-    assert_eq!(args[args.len() - 1], "worker の役割文 tree#1");
+    assert_eq!(args[args.len() - 1], "worker の役割プロンプト tree#1");
     let record = server
         .record(&p_hand)
         .expect("the record of the manually started Worker pane");
@@ -1350,7 +1356,7 @@ fn organizer_refuses_the_pane_that_is_not_its_worker() {
         (
             "directory without a role prompt",
             format!("--pane {p15} --new --check"),
-            "役割文が無い",
+            "役割プロンプトが無い",
         ),
         (
             "--worker, exists only in another session",
@@ -1511,7 +1517,7 @@ fn a_worker_restarting_its_own_pane_needs_its_role_prompt() {
     fs::remove_file(c15.join(".agents/harness/prompts/worker.md")).unwrap();
     fleet.agent("w15", &c15, "AGENT_ROLE=worker claude");
     let (code, out) = ask(&here(&c15), "--new --check", "restart");
-    assert!(code == 1 && out.contains("役割文が無い"), "{code} {out}");
+    assert!(code == 1 && out.contains("役割プロンプトが無い"), "{code} {out}");
     let (code, out) = ask(&here(&c12), "--new --check", "restart");
     assert!(code == 0 && out.contains("起動の行"), "{code} {out}");
 }
@@ -1761,7 +1767,7 @@ fn closed_restart_with_true_restarts_the_worker_pane_without_the_conversation() 
         args[..6],
         strings(&["--model", "c-model", "--effort", "high", "--name", "c#1-worker"])
     );
-    assert_eq!(args[args.len() - 1], "worker の役割文");
+    assert_eq!(args[args.len() - 1], "worker の役割プロンプト");
     assert_eq!(
         starts(&log_rows(&here(org))).len(),
         1,
@@ -1813,7 +1819,7 @@ fn held_server() {
     };
     let server = Server::start(scratch, env::var_os(HELD_BARE).is_none());
     let root = server.path().join("tree");
-    tree(&root, &[("worker", "役割文\n")], "");
+    tree(&root, &[("worker", "役割プロンプト\n")], "");
     let pane = server.pane("w", &root, "");
     assert!(
         server.resolves_to_mock(&pane, "claude"),
@@ -2015,7 +2021,10 @@ fn a_fable_organizer_restarts_without_the_advisor() {
         let path = base.join(format!("adv#{index}"));
         tree(
             &path,
-            &[("organizer", "organizer の役割文\n"), ("worker", "worker の役割文\n")],
+            &[
+                ("organizer", "organizer の役割プロンプト\n"),
+                ("worker", "worker の役割プロンプト\n"),
+            ],
             "",
         );
         server.pane(&format!("adv{index}"), &path, line);
@@ -2286,7 +2295,7 @@ fn from_config_restarts_the_own_pane_with_the_committed_flags() {
             "--resume",
             "o-full-0123",
             "--append-system-prompt",
-            "organizer の役割文 tree#1"
+            "organizer の役割プロンプト tree#1"
         ])
     );
     let record = fleet.server.record(&p_org).expect("no record is attached to the pane");
@@ -2394,7 +2403,7 @@ fn from_config_on_a_worker_pane_is_the_organizers() {
             "--resume",
             "w-1",
             "--append-system-prompt",
-            "worker の役割文 tree#1"
+            "worker の役割プロンプト tree#1"
         ])
     );
     assert!(alive(org_pid), "restarting the Worker ended the Organizer pane");
@@ -2462,7 +2471,7 @@ fn the_organizer_repairs_a_worker_pane_without_a_role_with_from_config() {
             "--resume",
             "h-1",
             "--append-system-prompt",
-            "worker の役割文 tree#1"
+            "worker の役割プロンプト tree#1"
         ])
     );
 }

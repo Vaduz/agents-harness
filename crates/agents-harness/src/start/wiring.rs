@@ -60,7 +60,7 @@ pub(super) fn stop_without(lacking: &[(PathBuf, Vec<String>)]) {
         "{}",
         msg!(
             "start.without_wiring",
-            "設定ファイル（guard の hook と許可のルール）を持たない clone があるので、tmux を起動しない。起動すると、その Worker は guard の hook も許可のルールも無しで動く"
+            "設定ファイル（guard のフックと許可のルール）を持たない clone があるので、tmux を起動しない。起動すると、その Worker は guard のフックも許可のルールも無しで動く"
         )
     );
     for (clone, paths) in lacking {

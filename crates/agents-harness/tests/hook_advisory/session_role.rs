@@ -6,7 +6,7 @@ use serde_json::json;
 use std::path::{Path, PathBuf};
 
 /// What the sentence starts with (the words of the first clause).
-const MARK: &str = "このセッションのペインには役割（AGENT_ROLE）が無く、役割文も渡されていない";
+const MARK: &str = "このセッションのペインには役割（AGENT_ROLE）が無く、役割プロンプトも渡されていない";
 
 /// The Organizer's clone `repo` with a remote and one commit, and (when `workers` is true) the Worker clone `repo2` cloned from that remote next to it.
 fn clones(scratch: &Scratch, workers: bool) -> (PathBuf, Option<PathBuf>) {

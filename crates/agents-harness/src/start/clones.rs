@@ -68,7 +68,7 @@ pub(super) fn stop_without_role(without_role: &[PathBuf], role: &str) {
         "{}",
         msg!(
             "start.without_role",
-            "役割文（{role}）を持たない clone があるので、tmux を起動しない。起動すると、そのペインは役割文の無い Worker になる",
+            "役割プロンプト（{role}）を持たない clone があるので、tmux を起動しない。起動すると、そのペインは役割プロンプトの無い Worker になる",
             role = role
         )
     );
@@ -79,7 +79,7 @@ pub(super) fn stop_without_role(without_role: &[PathBuf], role: &str) {
         "{}",
         msg!(
             "start.without_role_fix",
-            "直し方: その clone のセッションか人が、その clone で git pull --ff-only を実行する（harness start は他の clone のワーキングツリーを変更しない）。origin に役割文がまだ無ければ、先にこの clone から push する"
+            "直し方: その clone のセッションか人が、その clone で git pull --ff-only を実行する（harness start は他の clone のワーキングツリーを変更しない）。origin に役割プロンプトがまだ無ければ、先にこの clone から push する"
         )
     );
 }
@@ -163,7 +163,7 @@ mod tests {
                 };
                 fs::create_dir_all(worker.join(ROLE).parent().unwrap()).unwrap();
                 if *role {
-                    fs::write(worker.join(ROLE), "役割文（中身は見ていない）\n").unwrap();
+                    fs::write(worker.join(ROLE), "役割プロンプト（中身は見ていない）\n").unwrap();
                 }
             }
             let got: Vec<String> = missing_roles(&workers, text, ROLE)

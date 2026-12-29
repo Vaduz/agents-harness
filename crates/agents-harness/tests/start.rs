@@ -61,8 +61,12 @@ fn fixture(scratch: &Scratch, worker2: Option<bool>) -> PathBuf {
 /// `fixture` with the settings file given (the `[launch]` that the clone commits).
 fn fixture_with(scratch: &Scratch, worker2: Option<bool>, launch: &str) -> PathBuf {
     let root = scratch.path.join("repo");
-    write(&root, ".agents/harness/prompts/organizer.md", "organizer の役割文\n");
-    write(&root, ".agents/harness/prompts/worker.md", "worker の役割文\n");
+    write(
+        &root,
+        ".agents/harness/prompts/organizer.md",
+        "organizer の役割プロンプト\n",
+    );
+    write(&root, ".agents/harness/prompts/worker.md", "worker の役割プロンプト\n");
     write(&root, ".config/tmuxp.yaml", LAYOUT);
     write(&root, ".config/agent-harness.toml", launch);
     git(&root, &["init", "-q", "."]);
@@ -84,7 +88,11 @@ fn fixture_with(scratch: &Scratch, worker2: Option<bool>, launch: &str) -> PathB
         let worker = scratch.path.join("repo2");
         fs::create_dir_all(worker.join(".agents/harness/prompts")).unwrap();
         if role {
-            write(&worker, ".agents/harness/prompts/worker.md", "worker の役割文\n");
+            write(
+                &worker,
+                ".agents/harness/prompts/worker.md",
+                "worker の役割プロンプト\n",
+            );
         }
     }
     root
@@ -153,7 +161,7 @@ fn check_lists_without_writing() {
     {base}/repo3
   すでにある clone: 1 件（変更しない）
     {base}/repo2
-  役割文を持たない clone: 0 件（まだ無い clone は origin の内容で決まるので、ここでは確認しない）
+  役割プロンプトを持たない clone: 0 件（まだ無い clone は origin の内容で決まるので、ここでは確認しない）
   設定ファイルを持たない clone: 0 件（まだ無い clone は origin の内容で決まるので、ここでは確認しない）
   配置が Worker のペインを 2 個書いているので、そのとおりに起動する（[launch] の min_workers は適用しない）。配置から Worker のウィンドウを削除すると、min_workers の数で起動し、harness workers で追加と削除ができる
   配置に渡す値
@@ -182,7 +190,7 @@ fn check_lists_without_writing() {
     assert_eq!(done.status.code(), Some(1));
     let out = text(&done.stdout);
     assert!(
-        out.contains("  役割文を持たない clone: 1 件")
+        out.contains("  役割プロンプトを持たない clone: 1 件")
             && out.ends_with("--check を外して実行すると tmux を起動せずに終了する。\n"),
         "{out}"
     );
@@ -433,8 +441,9 @@ fn stops_before_tmux_without_role() {
     assert!(text(&done.stdout).contains(&format!("Worker の clone を用意する: {}/repo3", scratch.path.display())));
     let err = text(&done.stderr);
     assert!(
-        err.contains("役割文（.agents/harness/prompts/worker.md）を持たない clone があるので、tmux を起動しない。")
-            && err.contains(&format!("  {}/repo2\n", scratch.path.display()))
+        err.contains(
+            "役割プロンプト（.agents/harness/prompts/worker.md）を持たない clone があるので、tmux を起動しない。"
+        ) && err.contains(&format!("  {}/repo2\n", scratch.path.display()))
             && err.contains("直し方: その clone のセッションか人が、その clone で git pull --ff-only を実行する"),
         "{err}"
     );

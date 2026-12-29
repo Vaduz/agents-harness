@@ -508,9 +508,9 @@ en_hash = "24325f43e543"
 
 [[section]]
 file = "docs/upgrade.md"
-ja = "codex-の-hook-を信頼し直す"
+ja = "codex-のフックを信頼し直す"
 en = "trust-the-codex-hooks-again"
-ja_hash = "9ca37c455077"
+ja_hash = "01b3410252f1"
 en_hash = "42b8f8e5251c"
 
 [[section]]
@@ -1089,9 +1089,9 @@ en_hash = "1b838e533939"
 
 [[section]]
 file = "docs/doctor.md"
-ja = "c02-hook-と-skill-の実体共有"
+ja = "c02-フックと-skill-の実体共有"
 en = "c02-shared-bodies-of-hooks-and-skills"
-ja_hash = "cf2aaec62642"
+ja_hash = "678886b9a4f9"
 en_hash = "5b0352c31d4e"
 
 [[section]]
@@ -1259,8 +1259,8 @@ en_hash = "1a3e36ef4d86"
 file = "docs/doctor.md"
 ja = "c33-表示の言語と設定の言語"
 en = "c33-display-language-and-repository-language"
-ja_hash = "96a78b0a4791"
-en_hash = "c85091ad8e47"
+ja_hash = "91d7620e750d"
+en_hash = "2765dcea885a"
 
 [[section]]
 file = "docs/doctor.md"
@@ -1278,10 +1278,10 @@ en_hash = "2477cda666c8"
 
 [[section]]
 file = "docs/doctor.md"
-ja = "gh-グループgithub-側の-hook"
-en = "the-gh-group-hooks-on-the-github-side"
-ja_hash = "25b253d9f4f6"
-en_hash = "0b5e06937fbf"
+ja = "gh-グループgithub-の設定"
+en = "the-gh-group-settings-on-github"
+ja_hash = "4aae2df86459"
+en_hash = "0c36b3d5bcb4"
 
 [[section]]
 file = "docs/doctor.md"

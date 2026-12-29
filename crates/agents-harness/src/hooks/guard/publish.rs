@@ -270,7 +270,7 @@ pub fn check(guard: &Guard, command: &str, plan: &Plan) -> Verdict {
     if plan.skips_push_hook {
         return guard.deny(msg!(
             "guard.publish.no_verify",
-            "`git push --no-verify` は、公開しない名前とアドレスを確認する pre-push の hook が実行されないので止めた。\
+            "`git push --no-verify` は、公開しない名前とアドレスを確認する pre-push のフックが実行されないので止めた。\
              `--no-verify` を付けずに `git push` を実行する。"
         ));
     }

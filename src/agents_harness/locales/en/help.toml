@@ -708,7 +708,7 @@ Exit codes:
 For details, see {ref:src/agents_harness/docs/sessions.md#セッションの再起動}.'''
 
 [start.help]
-source = "9ef935b85bcb"
+source = "975476f7ea3e"
 text = '''
 Starts the tmux session of the Organizer and the Workers with one command.
 
@@ -1450,7 +1450,7 @@ Exit codes:
 For details, see {ref:src/agents_harness/docs/agent-rules.md#作業用のファイルはリポジトリの-tmp-に置く}.'''
 
 [publish_check.help]
-source = "4e97e26f4bfa"
+source = "baa516b47861"
 text = '''
 publish-check — stops names and addresses that must not be published from getting into commits and pushes. The git hooks start it
 

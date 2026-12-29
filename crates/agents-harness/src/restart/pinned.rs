@@ -27,7 +27,7 @@ fn stale_message(
 ) -> String {
     msg!(
         "restart.not_pinned",
-        "この harness（実行ファイル {running}、{built}）は、この clone の固定したバージョン（{fixed}・ディレクトリ {place}）と違う。役割文などのディレクトリはバージョンで変わるので、このまま実行すると古いディレクトリを参照して失敗する。固定したバージョンで実行し直す: {entry} {subcommand} {args}",
+        "この harness（実行ファイル {running}、{built}）は、この clone の固定したバージョン（{fixed}・ディレクトリ {place}）と違う。役割プロンプトなどのディレクトリはバージョンで変わるので、このまま実行すると古いディレクトリを参照して失敗する。固定したバージョンで実行し直す: {entry} {subcommand} {args}",
         running = running,
         built = have_running,
         fixed = fixed,

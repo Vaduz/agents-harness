@@ -753,13 +753,13 @@ fn an_import_goes_on_from_the_mark_a_hook_left_and_takes_only_what_a_record_gain
     let world = World::new();
     let repo = clone(&world.work, "repo", ORIGIN);
     // A session a hook kept at its Stop, and another that only the host has.
-    let kept = world.claude_record("-w-repo", "aaaa-0001", Some(&repo), &["hook が保管した発言"]);
+    let kept = world.claude_record("-w-repo", "aaaa-0001", Some(&repo), &["フックが保管した発言"]);
     world.hook("session-stop", &repo, "aaaa-0001", &kept, None);
     let only = world.claude_record("-w-repo", "aaaa-0002", Some(&repo), &["ホストだけの発言"]);
     let first = world.import(&repo, &[]);
     // Passing: the kept session is unchanged (nothing is written twice) and the other is new.
     assert_eq!(side(&first, "claude")[..4], [1, 0, 1, 1]);
-    assert_eq!(world.found(&repo, &["hook が保管した発言"]).len(), 1);
+    assert_eq!(world.found(&repo, &["フックが保管した発言"]).len(), 1);
     // The records gain a line each: only the line is taken, as a continuation.
     for (path, id, text) in [
         (&kept, "aaaa-0001", "後から増えた発言"),
@@ -772,7 +772,7 @@ fn an_import_goes_on_from_the_mark_a_hook_left_and_takes_only_what_a_record_gain
     let second = world.import(&repo, &[]);
     assert_eq!(side(&second, "claude")[..4], [0, 2, 0, 2]);
     for text in [
-        "hook が保管した発言",
+        "フックが保管した発言",
         "後から増えた発言",
         "ホストだけの発言",
         "ホストだけの続き",

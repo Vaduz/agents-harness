@@ -23,7 +23,7 @@ pub(super) fn hook_missing(tree: &Path, env: &[(String, String)]) -> String {
         .trim()
         .to_string();
     if place.is_empty() {
-        return "core.hooksPath が設定されていない（init が git の hook のディレクトリを設定していない）".to_string();
+        return "core.hooksPath が設定されていない（init が git のフックのディレクトリを設定していない）".to_string();
     }
     let hook = if Path::new(&place).is_absolute() {
         Path::new(&place).join("pre-commit")
@@ -32,7 +32,7 @@ pub(super) fn hook_missing(tree: &Path, env: &[(String, String)]) -> String {
     };
     if !hook.is_file() {
         return format!(
-            "core.hooksPath が hook の無いディレクトリを指している（{place}。git は hook を起動せずに commit するので、commit 前のチェックが実行されない）"
+            "core.hooksPath がフックの無いディレクトリを指している（{place}。git はフックを起動せずに commit するので、commit 前のチェックが実行されない）"
         );
     }
     if !pin::exe::is_executable(&hook) {
@@ -155,7 +155,7 @@ pub(super) fn lacking_block(lacking: &[String]) -> Option<String> {
 
 /// The block to attach for the reason the git hook is not in place (`hook_missing`), if there is one.
 pub(super) fn hook_block(problem: &str) -> Option<String> {
-    (!problem.is_empty()).then(|| format!("--- git の hook ---\n{problem}"))
+    (!problem.is_empty()).then(|| format!("--- git のフック ---\n{problem}"))
 }
 
 /// Runs `probe_commit` and adds whether it was stopped to `timings`. Returns the block to attach if it was not stopped.
@@ -216,7 +216,7 @@ mod tests {
 
     #[test]
     fn hook_block_is_made_only_when_there_is_a_reason() {
-        assert_eq!(hook_block("reason"), Some("--- git の hook ---\nreason".to_string()));
+        assert_eq!(hook_block("reason"), Some("--- git のフック ---\nreason".to_string()));
         assert_eq!(hook_block(""), None);
     }
 

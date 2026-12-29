@@ -139,7 +139,7 @@ source = "408fc9c64cef"
 text = " The place for it is {place}."
 
 [guard.memory.reason]
-source = "05ab5c269f42"
+source = "68b12b4fefb7"
 text = "Writing to the memory feature of an agent is forbidden (knowledge belongs in the repository). Memory is outside the repository and exists only in one environment, so other agents do not get it and their decisions diverge. Neither a hook nor pre-commit reads it. Write what has to be kept in a file of the repository and commit it.{place}"
 
 [guard.not_an_object]
@@ -543,11 +543,11 @@ source = "faffc21ee565"
 text = "Nothing is restarted: on an OS without /proc, the flags of the running agent cannot be read"
 
 [restart.no_role_file]
-source = "088d3f8493fd"
+source = "c062acbc2eff"
 text = "no role prompt: {path}"
 
 [restart.not_pinned]
-source = "4554ee1a6b74"
+source = "1cb6e7f0fb93"
 text = "This harness (executable {running}, {built}) differs from the version pinned for this clone ({fixed}, directory {place}). The directory of the role prompts and other files changes with the version, so running it as it is would look in the old directory and fail. Run it again with the pinned version: {entry} {subcommand} {args}"
 
 [restart.unknown]
@@ -719,7 +719,7 @@ source = "eec4244d1706"
 text = "the target pane {target} does not exist"
 
 [restart.target_no_role_file]
-source = "554f3708976d"
+source = "c5682df51a07"
 text = "no role prompt in the target directory: {path}"
 
 [restart.target_not_clone]
@@ -874,7 +874,7 @@ source = "77248018e9e1"
 text = "Nothing was done because of --check."
 
 [start.checked_without_role]
-source = "c993177ae56d"
+source = "1d3c562fd395"
 text = " A clone lacks the role prompt, so without --check this exits without starting tmux."
 
 [start.checked_without_wiring]
@@ -894,7 +894,7 @@ source = "7e3f44e3bcfe"
 text = "cannot start git: {err}"
 
 [start.init_partial]
-source = "5bdd93a817d6"
+source = "f3774e039850"
 text = "`harness init` ended with exit code {code}, but what the start needs (the layout, the role prompts and the settings files) is in place, so the start continues. Fix the failure that init printed after the start"
 
 [start.plan_copy]
@@ -978,7 +978,7 @@ source = "3fc6cd9d27fb"
 text = "Clones to prepare: {count}"
 
 [start.plan_without_role]
-source = "9da643dac81a"
+source = "34b1ac78b1f1"
 text = "Clones without the role prompt: {count} (a clone that does not exist yet depends on the content of origin, so it is not checked here)"
 
 [start.preparing]
@@ -1006,15 +1006,15 @@ source = "3cd23dff1b66"
 text = "  {clone} ({paths})"
 
 [start.without_role]
-source = "989055d337ee"
+source = "bcf2b47a6244"
 text = "tmux is not started, because a clone lacks the role prompt ({role}). Its pane would be a Worker without the role prompt"
 
 [start.without_role_fix]
-source = "b8d4087f1d46"
+source = "be54cb7f6af7"
 text = "To fix: the session of that clone or a person runs git pull --ff-only in that clone (harness start does not change the working tree of another clone). If origin does not have the role prompt yet, push it from this clone first"
 
 [start.without_wiring]
-source = "948d50ddd774"
+source = "001f0c4cead8"
 text = "tmux is not started, because a clone lacks the settings files (the guard hook and the permission rules). Its Worker would run without the guard hook and without the permission rules"
 
 [start.without_wiring_fix]
@@ -1483,7 +1483,7 @@ source = "f9c5e2b8c713"
 text = "entry point of the shared instructions"
 
 [doctor.item.c02]
-source = "773c41f027c0"
+source = "1b3e070bbdb1"
 text = "shared bodies of hooks and skills"
 
 [doctor.item.c03]
@@ -2269,11 +2269,11 @@ source = "d362f50d7301"
 text = "harness claims read no target .md file. Run harness claims to find the cause"
 
 [doctor.t08.bundled_hooks]
-source = "e9453ed4c773"
+source = "bba4498125ee"
 text = "the bundled hook bodies ({exe})"
 
 [doctor.t08.placed_hooks]
-source = "fbcd3f6df8db"
+source = "3478edeb1666"
 text = "the bundled hook bodies ({executable} in the directory of the pinned version)"
 
 [doctor.t08.literals_exit]
@@ -2309,7 +2309,7 @@ source = "1cfab2b4148d"
 text = "the periodic review (`harness claims`) took at least one .md as its target"
 
 [doctor.t08.cond.table_read]
-source = "af5d44734d28"
+source = "5946c774ae3d"
 text = "at least one entry of the list of string literals of the bundled hook bodies can be read"
 
 [doctor.t08.cond.no_adr_number]
@@ -4156,11 +4156,11 @@ source = "b263372930e4"
 text = "harness documents"
 
 [delivery.kind.prompts]
-source = "27e36d088ed8"
+source = "020532f635c2"
 text = "role prompts"
 
 [delivery.kind.githooks]
-source = "d1f1634c0436"
+source = "ecb951ad1947"
 text = "git hooks"
 
 [delivery.ledger_unreadable]
@@ -6321,7 +6321,7 @@ source = "032fdbd5476e"
 text = "pid {pid} cannot be resumed (there is no transcript). Not restarting"
 
 [sessions.action.no_role_file]
-source = "088d3f8493fd"
+source = "c062acbc2eff"
 text = "there is no role prompt: {path}"
 
 [sessions.action.not_git]
@@ -7640,7 +7640,7 @@ source = "c8d823118495"
 text = "an aspect that is not checked without a reason: {cells}"
 
 [doctor.t08.not_checked_invocation]
-source = "b22f8565c2e9"
+source = "34eeb7e7cdb9"
 text = "the list of strings of the hook bodies cannot be read, so there is nothing to check (installed is fail)"
 
 [doctor.t09.absent]
@@ -9556,7 +9556,7 @@ source = "33ed85ec6a97"
 text = "The screen opened but cannot be read (pane {pane} is {size}). Stopped without choosing anything. A small pane cuts the screen off, so the Organizer enlarges the pane with `tmux resize-pane -Z -t {pane}`, runs `harness workers set --worker <number>`, and restores it with the same resize command"
 
 [workers.trust_claude_folder]
-source = "3be1b0865708"
+source = "aa2f2c46ad85"
 text = "The claude in pane {pane} is stopped at the folder trust confirmation ({heading}). The input prompt is not shown. How to answer is in the Organizer's role prompt, \"Claude folder trust confirmation\"."
 
 [workers.trust_claude_nothing]
@@ -9568,11 +9568,11 @@ source = "0a32b0e66c48"
 text = "The claude in pane {pane} did not stop at the folder trust confirmation and reached its banner."
 
 [workers.trust_folder]
-source = "9c5a9f2ea687"
+source = "dc1b223a9f7d"
 text = '''The codex in pane {pane} is stopped at the folder trust screen ({heading}). The first prompt has not run. After this screen is answered, the hook trust screen ({next}) follows. How to answer is in the Organizer's role prompt, "Codex trust screens".'''
 
 [workers.trust_hooks]
-source = "5e704fc369a8"
+source = "9069abd8c113"
 text = '''The codex in pane {pane} is stopped at the hook trust screen ({heading}). The first prompt has not run. How to answer is in the Organizer's role prompt, "Codex trust screens".'''
 
 [workers.trust_nothing]
@@ -9592,7 +9592,7 @@ source = "87da44544e8a"
 text = "Wrong use of {verb}. The subcommands are list (no arguments), add, remove, set and open (for the usage, see harness workers --help)"
 
 [workers.without_role]
-source = "63cd9eacb904"
+source = "24f9739758fe"
 text = "No pane is opened, because the clone {clone} lacks the role prompt ({role}). The session of that clone or a person runs git pull --ff-only in that clone (this command does not change the working tree of another clone)"
 
 [workers.config_uncommitted]
@@ -11686,16 +11686,16 @@ source = "8dabc0a0b331"
 text = "Japanese (ja)"
 
 [session_start.no_role]
-source = "91928483d7f7"
-text = "The pane of this session has no role ({env}) and was not given the role text ({clone}: {place}). Operations that need a role, such as harness workers add and harness workers remove, cannot be used. To repair it: {fix}."
+source = "0bb8fab252c9"
+text = "The pane of this session has no role ({env}) and was not given the role prompt ({clone}: {place}). Operations that need a role, such as harness workers add and harness workers remove, cannot be used. To repair it: {fix}."
 
 [session_start.role_fix_organizer]
-source = "1eb0590b9644"
-text = "tell the user, and once they agree, run harness restart --role organizer --resume --from-config (it restarts with the role text and the flags of the committed settings and continues the conversation)"
+source = "c9476ae55eb1"
+text = "tell the user, and once they agree, run harness restart --role organizer --resume --from-config (it restarts with the role prompt and the flags of the committed settings and continues the conversation)"
 
 [session_start.role_fix_worker]
-source = "bca249b97cf7"
-text = "tell the user, and once they agree, ask the Organizer to run harness restart --worker {number} --resume --from-config (it restarts with the role text and the flags of the committed settings and continues the conversation; a Worker cannot restart its own pane with --from-config)"
+source = "1c39d10fffaf"
+text = "tell the user, and once they agree, ask the Organizer to run harness restart --worker {number} --resume --from-config (it restarts with the role prompt and the flags of the committed settings and continues the conversation; a Worker cannot restart its own pane with --from-config)"
 
 [session_start.role_place_organizer]
 source = "3594bcb2172a"
@@ -12082,7 +12082,7 @@ source = "d43a2f20958c"
 text = "cannot write to the record of tasks {path}: {err}"
 
 [cli.command.command_forms]
-source = "0d380fbbcb25"
+source = "d532f66ebc9e"
 text = "checks that the commands written in role prompts and skills exist in the help output"
 
 [command_forms.no_subcommand]
@@ -12246,7 +12246,7 @@ source = "2e53dba8bad4"
 text = "the body file {path} cannot be read"
 
 [guard.publish.no_verify]
-source = "160fa0fef8bc"
+source = "0a1d5828dbe4"
 text = "Stopped: with `git push --no-verify`, the pre-push hook that checks for names and addresses that must not be published does not run. Run `git push` without `--no-verify`."
 
 [guard.publish.more]

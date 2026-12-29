@@ -48,7 +48,7 @@ fn t08_harness_tree_reads_its_own_table() {
     assert!(
         found["hookCode"]
             .as_str()
-            .is_some_and(|code| code.starts_with("同梱した hook の本体（") && code.contains("harness")),
+            .is_some_and(|code| code.starts_with("同梱したフックの本体（") && code.contains("harness")),
         "{found}"
     );
     let bare = Scratch::new("doctor-t08-bare");
@@ -95,7 +95,7 @@ fn t08_derived_tree_reads_the_place_binary() {
     let found = evidence(&rows, "T08");
     assert_eq!(found["scanned"].as_u64(), Some(t08_files_on_disk()), "{found}");
     let placed = mise.place(VERSION).join("harness").display().to_string();
-    assert_eq!(found["hookCode"], format!("同梱した hook の本体（{placed}）"));
+    assert_eq!(found["hookCode"], format!("同梱したフックの本体（{placed}）"));
     // The fake version answers after reading all of standard input (an item that launches a hook writes the payload to
     // standard input, so if it ends without reading, doctor may stop with SIGPIPE).
     let fake = mise.scratch.path.join("fake");
@@ -147,7 +147,7 @@ fn t08_derived_tree_reads_the_place_binary() {
         assert_eq!(evidence(&rows, "T08")["scanned"], 0);
         assert_eq!(
             evidence(&rows, "T08")["hookCode"],
-            format!("同梱した hook の本体（{placed}）")
+            format!("同梱したフックの本体（{placed}）")
         );
         // Not read: the first condition fails, and the scan is not checked, with its reason.
         assert_eq!(

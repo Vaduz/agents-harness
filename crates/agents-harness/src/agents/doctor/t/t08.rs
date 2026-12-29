@@ -30,7 +30,7 @@ fn table_unread_reason(lang: Lang, _: &str) -> String {
     msg_in!(
         lang,
         "doctor.t08.not_checked_invocation",
-        "hook の本体の文字列の一覧を読めないので、確認する対象が無い（「実体」が fail のため）"
+        "フックの本体の文字列の一覧を読めないので、確認する対象が無い（「実体」が fail のため）"
     )
 }
 
@@ -45,7 +45,7 @@ static TABLE_READ: Decl = Decl {
         msg_in!(
             lang,
             "doctor.t08.cond.table_read",
-            "同梱した hook の本体の文字列リテラルの一覧を 1 件以上読める"
+            "同梱したフックの本体の文字列リテラルの一覧を 1 件以上読める"
         )
     },
     exceptions: &[PROCESS_TIMED_OUT],
@@ -108,7 +108,7 @@ fn hook_table() -> HookTable {
     let described = |exe: &Path| {
         msg!(
             "doctor.t08.bundled_hooks",
-            "同梱した hook の本体（{exe}）",
+            "同梱したフックの本体（{exe}）",
             exe = shown(exe)
         )
     };
@@ -133,7 +133,7 @@ fn hook_table() -> HookTable {
         return HookTable {
             code: msg!(
                 "doctor.t08.placed_hooks",
-                "同梱した hook の本体（固定したバージョンのディレクトリの {executable}）",
+                "同梱したフックの本体（固定したバージョンのディレクトリの {executable}）",
                 executable = data::EXECUTABLE
             ),
             read: Err(String::new()),
