@@ -496,6 +496,7 @@ git のフックは、clone の `core.hooksPath` がハーネスの git のフ�
 
 ## Codex のフック
 
+- Codex のフックの設定にあるのは、guard と、メッセージを届ける `message-stop` だけである。編集直後の整形と編集の記録、終了時のチェック、セッションの開始時の処理は、Codex のセッションでは実行されない。
 - `.agents/hooks.json` の内容が変わると、Codex はフックの信頼の hash が合わず、次の起動で review を求める。信頼し直すまで guard は
   動かない。`sync` は、内容を書き換えたときに「次にすること」で知らせる（→
   [docs/upgrade.md / codex のフックを信頼し直す](./upgrade.md#codex-のフックを信頼し直す)）。

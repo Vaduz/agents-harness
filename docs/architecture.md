@@ -128,6 +128,9 @@ package に入るもの（コマンドとフック・bootstrap・配布する文
   - シェルの引用: `pyshlex`。
   - `dirname`・`normpath`・`join`・`suffix`・`parts`・`parents`: `pypath`。
 
+`config` は設定ファイルをプロセスごとに 1 回だけ読む。複数のスレッドから同時に呼んでも、どのスレッドも読み終えた設定を受け取る
+（`crates/agents-harness/src/config/load.rs`）。
+
 # module の依存の向き
 
 - 点検（doctor）は、ほかの意味空間の結果を読む側になる。読まれる側を共通の関数へ移さず、点検の側を例外として扱う（→
