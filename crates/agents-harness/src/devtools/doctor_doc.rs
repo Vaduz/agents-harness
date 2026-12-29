@@ -167,7 +167,7 @@ pub fn main(args: &[String]) -> i32 {
     }
     if failed && !write {
         eprintln!(
-            "直すには: doctor-doc --write（条件の行を宣言から書き直す）。節や行が無い項目があるときは、先に手動で追加する"
+            "直すには: doctor-doc --write（条件の行を宣言から書き直す）。文書か、項目の節か、その「- 設定:」の行が無いときは、先に手動で追加する"
         );
     }
     i32::from(failed)

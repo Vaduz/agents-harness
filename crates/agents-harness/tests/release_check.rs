@@ -462,7 +462,7 @@ fn cases() -> Vec<Case> {
             nothing,
             &["v0.2.0", "--branch", "release/v9"],
             1,
-            &["✗ HEAD が origin の release/v9 にあるか: origin の release/v9 をリクエストできない"],
+            &["✗ HEAD が origin の release/v9 にあるか: origin の release/v9 を取得できない"],
         ),
         (
             "origin cannot be queried: exits 1",
@@ -470,7 +470,7 @@ fn cases() -> Vec<Case> {
             unreachable_origin,
             &["v0.2.0"],
             1,
-            &["✗ origin の tag: リクエストできない"],
+            &["✗ origin の tag: 取得できない"],
         ),
         (
             "no arguments: exits 2",

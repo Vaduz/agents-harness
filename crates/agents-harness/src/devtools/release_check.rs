@@ -190,9 +190,7 @@ fn local_tag_row(local: &BTreeSet<String>, tag: &str) -> Row {
 /// The row for whether the tag is already on origin (`remote` is None if the query failed, which does not pass).
 fn remote_tag_row(remote: Option<&BTreeSet<String>>, tag: &str) -> Row {
     match remote {
-        None => Row::fail(format!(
-            "{REMOTE} の tag: リクエストできない（確認できないのでエラーにする）"
-        )),
+        None => Row::fail(format!("{REMOTE} の tag: 取得できない（確認できないのでエラーにする）")),
         Some(remote) => {
             let there = remote.contains(tag);
             Row::new(
@@ -254,7 +252,7 @@ fn head_row(root: &Path, branch: &str) -> Row {
     let head_sha = git(root, &["rev-parse", "HEAD"]).1.trim().to_string();
     let label = format!("HEAD が {REMOTE} の {branch} にあるか");
     match remote_main(root, branch) {
-        None => Row::fail(format!("{label}: {REMOTE} の {branch} をリクエストできない")),
+        None => Row::fail(format!("{label}: {REMOTE} の {branch} を取得できない")),
         Some(main) if main == head_sha => Row::pass(format!("{label}: 同じ commit（{}）", head(&head_sha, 8))),
         Some(main) if !git(root, &["cat-file", "-e", &format!("{main}^{{commit}}")]).0 => Row::fail(format!(
             "{label}: {REMOTE} の {branch}（{}）がローカルに無い（origin が先に進んでいる。fetch してから実行する）",
@@ -405,7 +403,7 @@ mod tests {
         );
         let Row { ok, text } = remote_tag_row(None, "v1.2.3");
         assert!(!ok);
-        assert!(text.contains("リクエストできない"));
+        assert!(text.contains("取得できない"));
     }
 
     #[test]
