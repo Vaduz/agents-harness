@@ -36,7 +36,7 @@ pub(super) fn require_role(clone: &Path, role_file: &str) -> Result<(), String> 
     }
     Err(msg!(
         "workers.without_role",
-        "clone {clone} に役割文（{role}）が無い。ペインを開かずに止める。その clone で git pull --ff-only を打つ（他の clone の作業ツリーは書かない）",
+        "clone {clone} に役割文（{role}）が無いので、ペインを開かない。その clone のセッションか人が、その clone で git pull --ff-only を実行する（このコマンドは他の clone のワーキングツリーを変更しない）",
         clone = clone.display(),
         role = role_file
     ))
@@ -55,11 +55,11 @@ fn placement_text(placement: &Placement) -> String {
     match placement {
         Placement::Split { window, after } => msg!(
             "workers.place_split",
-            "window {window} の {after} のうしろに分割する",
+            "window {window} の {after} の後ろに分割する",
             window = window,
             after = after
         ),
-        Placement::NewWindow { name } => msg!("workers.place_window", "新しい window {name} を開く", name = name),
+        Placement::NewWindow { name } => msg!("workers.place_window", "新しいウィンドウ {name} を開く", name = name),
     }
 }
 
@@ -68,7 +68,7 @@ pub(super) fn plan_tail(placement: &Placement, source: &str, line: &str) -> [Str
     [
         msg!(
             "workers.plan_place",
-            "置き場: {place}",
+            "ペインの位置: {place}",
             place = placement_text(placement)
         ),
         msg!("workers.plan_flags", "フラグ: {source}", source = source),
@@ -97,7 +97,7 @@ pub(super) fn open_in(
     if run_phase(&phase_context(Moment::Add, ctx, clone, number), false) == Flow::Stop {
         return Err(msg!(
             "workers.phase_stopped",
-            "worker_add の required の行が失敗したので、ペインを開かない（clone {clone} は残る）",
+            "worker_add の required の行が失敗したので、ペインを開かない（clone {clone} は残る）。失敗の出力を直してから実行し直す",
             clone = clone.display()
         ));
     }

@@ -83,19 +83,19 @@ impl Basis {
         match self {
             Basis::Requested => msg!(
                 "restart.flags_requested_need_commit",
-                "--from-config は [launch] の {key} から組むところだが、{changed}。commit してから打つ（設定に書いたフラグですぐ再起動する形を止めるため）",
+                "--from-config は [launch] の {key} から起動の引数を作るが、{changed}。commit してから実行し直す（書いたばかりのフラグですぐに再起動できないようにするため）",
                 key = key,
                 changed = changed
             ),
             Basis::ConfigOnly => msg!(
                 "restart.flags_other_need_commit",
-                "ほかのペインを --new か --closed で再起動するときは [launch] の {key} から組むところだが、{changed}。commit してから打つ",
+                "ほかのペインを --new か --closed で再起動するときは [launch] の {key} から起動の引数を作るが、{changed}。commit してから実行し直す",
                 key = key,
                 changed = changed
             ),
             Basis::ArgvFirst => msg!(
                 "restart.flags_need_commit",
-                "使い回すフラグが無いので [launch] の {key} から組むところだが、{changed}。commit してから打つ（設定に書いたフラグですぐ自分を再起動する形を止めるため）",
+                "使い回すフラグが無いので [launch] の {key} から起動の引数を作るが、{changed}。commit してから実行し直す（書いたばかりのフラグですぐに自分を再起動できないようにするため）",
                 key = key,
                 changed = changed
             ),
@@ -110,7 +110,7 @@ impl Basis {
             Basis::ConfigOnly => config::section::values_strict("launch", &defaults::defaults("launch")).map_err(|why| {
                 msg!(
                     "restart.flags_other_unreadable",
-                    "ほかのペインを --new か --closed で再起動するときは [launch] の {key} から組むところだが、設定を読めない（{why}）",
+                    "ほかのペインを --new か --closed で再起動するときは [launch] の {key} から起動の引数を作るが、設定を読めない（{why}）",
                     key = key,
                     why = why
                 )
@@ -118,7 +118,7 @@ impl Basis {
             Basis::Requested => config::section::values_strict("launch", &defaults::defaults("launch")).map_err(|why| {
                 msg!(
                     "restart.flags_requested_unreadable",
-                    "--from-config は [launch] の {key} から組むところだが、設定を読めない（{why}）",
+                    "--from-config は [launch] の {key} から起動の引数を作るが、設定を読めない（{why}）",
                     key = key,
                     why = why
                 )
@@ -132,19 +132,19 @@ impl Basis {
         match self {
             Basis::ArgvFirst => msg!(
                 "restart.flags_from_config",
-                "使い回すフラグが無いので、{path} の [launch] の {key} から組む",
+                "使い回すフラグが無いので、{path} の [launch] の {key} から作る",
                 path = path.display(),
                 key = key
             ),
             Basis::ConfigOnly | Basis::Requested if reused.is_empty() || reused == flags => msg!(
                 "restart.flags_other_from_config",
-                "{path} の [launch] の {key} から組む（動いているエージェントの argv に、捨てるフラグは無い）",
+                "{path} の [launch] の {key} から作る（動いているエージェントの argv に、使わないフラグは無い）",
                 path = path.display(),
                 key = key
             ),
             Basis::ConfigOnly | Basis::Requested => msg!(
                 "restart.flags_other_replace",
-                "{path} の [launch] の {key} から組む（動いているエージェントの argv のフラグ {dropped} は使わない）",
+                "{path} の [launch] の {key} から作る（動いているエージェントの argv のフラグ {dropped} は使わない）",
                 path = path.display(),
                 key = key,
                 dropped = pyshlex::join(reused)
@@ -188,7 +188,7 @@ pub fn flags_for(args: &[String], build: &Build) -> Result<FlagSet, String> {
                 set.source,
                 msg!(
                     "restart.flags_advisor_off",
-                    "。モデルが Fable の Organizer なので、advisor の道具を止めるフラグ --settings を足す"
+                    "。モデルが Fable の Organizer なので、advisor ツールを無効にするフラグ --settings を追加する"
                 )
             );
         }
@@ -219,7 +219,7 @@ fn apply_profile(set: &mut FlagSet, build: &Build) -> Result<(), String> {
                 set.source,
                 msg!(
                     "restart.flags_profile_unreadable",
-                    "。Worker {number} のプロファイルは当てない（{why}）",
+                    "。Worker {number} のプロファイルは適用しない（{why}）",
                     number = number,
                     why = why
                 )
@@ -239,7 +239,7 @@ fn apply_profile(set: &mut FlagSet, build: &Build) -> Result<(), String> {
             set.source,
             msg!(
                 "restart.flags_profile_uncommitted",
-                "。Worker {number} のプロファイルは当てない（{changed}）",
+                "。Worker {number} のプロファイルは適用しない（{changed}）",
                 number = number,
                 changed = changed
             )
@@ -252,7 +252,7 @@ fn apply_profile(set: &mut FlagSet, build: &Build) -> Result<(), String> {
         set.source,
         msg!(
             "restart.flags_profile",
-            "。Worker {number} のプロファイル（{profile}）を当てる",
+            "。Worker {number} のプロファイル（{profile}）を適用する",
             number = number,
             profile = profile.describe()
         )
@@ -291,7 +291,7 @@ fn base_flags_for(args: &[String], build: &Build) -> Result<FlagSet, String> {
 fn unsplittable_problem(key: &str, err: &str) -> String {
     msg!(
         "restart.flags_unsplittable",
-        "[launch] の {key} を区切れない（{err}）",
+        "[launch] の {key} を引数に分割できない（{err}）。引用符の対応を確認する",
         key = key,
         err = err
     )
@@ -558,7 +558,7 @@ mod tests {
         assert_eq!(set.list, strings(&["--model", "haiku", "--x", "--effort", "low"]));
         assert!(
             set.source
-                .contains("Worker 2 のプロファイル（model haiku, effort low）を当てる"),
+                .contains("Worker 2 のプロファイル（model haiku, effort low）を適用する"),
             "{}",
             set.source
         );
@@ -574,7 +574,7 @@ mod tests {
         .unwrap();
         let source = keeps(flags(Basis::ArgvFirst, &argv), "an uncommitted edit");
         assert!(
-            source.contains("プロファイルは当てない") && source.contains("commit していない変更がある"),
+            source.contains("プロファイルは適用しない") && source.contains("commit していない変更がある"),
             "{source}"
         );
         git(org, &["checkout", "--", ".config/agent-harness.toml"]);

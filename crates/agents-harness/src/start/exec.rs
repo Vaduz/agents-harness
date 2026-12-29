@@ -151,7 +151,7 @@ pub(super) fn launch(setup: &Setup, passthrough: &[String]) -> i32 {
                 "{}",
                 msg!(
                     "start.session_exists",
-                    "セッション {name} が既に在るので、Worker は足さない（tmuxp が attach を尋ねる）",
+                    "セッション {name} がすでにあるので、Worker は追加しない（tmuxp が attach するかを聞く）",
                     name = name
                 )
             );
@@ -187,7 +187,7 @@ pub(super) fn legacy_note(setup: &Setup) -> Option<String> {
     (!setup.workers.is_empty()).then(|| {
         msg!(
             "start.legacy_workers",
-            "配置が Worker のペインを {count} 面名指しているので、そのとおりに起動する（[launch] の min_workers は掛けない）。配置から Worker の window を外すと、min_workers の数で起動し、harness workers で足し引きできる",
+            "配置が Worker のペインを {count} 個書いているので、そのとおりに起動する（[launch] の min_workers は適用しない）。配置から Worker のウィンドウを削除すると、min_workers の数で起動し、harness workers で追加と削除ができる",
             count = setup.workers.len()
         )
     })

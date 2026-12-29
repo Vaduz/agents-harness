@@ -68,7 +68,7 @@ pub(super) fn stop_without_role(without_role: &[PathBuf], role: &str) {
         "{}",
         msg!(
             "start.without_role",
-            "役割文（{role}）を持たない clone があるので、tmux を起動せずに止める。このまま起動すると、そのペインは役割文なしの Worker になる",
+            "役割文（{role}）を持たない clone があるので、tmux を起動しない。起動すると、そのペインは役割文の無い Worker になる",
             role = role
         )
     );
@@ -79,7 +79,7 @@ pub(super) fn stop_without_role(without_role: &[PathBuf], role: &str) {
         "{}",
         msg!(
             "start.without_role_fix",
-            "直し方: その clone で git pull --ff-only を打つ（起動係は他の clone の作業ツリーを書かない）。origin がまだ役割文を持っていないなら、先にこの clone から push する"
+            "直し方: その clone のセッションか人が、その clone で git pull --ff-only を実行する（harness start は他の clone のワーキングツリーを変更しない）。origin に役割文がまだ無ければ、先にこの clone から push する"
         )
     );
 }

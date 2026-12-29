@@ -10,7 +10,7 @@ use super::role::{ROLES, TARGET_ROLE};
 fn usage() -> String {
     msg!(
         "restart.usage",
-        "使い方: restart --resume か restart --new（どちらか 1 つ。--check を足すと何もしない）か、restart --status（harness restart で再起動したかを確認する）。Organizer は --pane <ペイン id> か --worker <番号> を足すと Worker のペインを再起動する。Issue を閉じた後は --worker <番号> --closed（設定がオフなら何もしない）。手で起動したペイン（AGENT_ROLE が無い）は --role <organizer|worker> で役割を渡す。動いているエージェントのフラグが誤っているときは、--resume か --new に --from-config を足すと、argv のフラグを捨てて commit した設定の [launch] から組む。--help で説明"
+        "使い方: restart --resume か restart --new（どちらか 1 つ。--check は予定の表示だけ）か、restart --status（このペインが harness restart で再起動されたかを表示する）。Organizer は --pane <ペイン id> か --worker <番号> で Worker のペインを再起動し、Issue を閉じた後は --worker <番号> --closed を使う。手動で起動したペイン（AGENT_ROLE が無い）は --role <organizer|worker> で役割を指定する。フラグが誤っているペインは、--resume か --new に --from-config を付ける。詳しくは --help"
     )
 }
 
@@ -50,7 +50,10 @@ fn take_values(argv: &[String], names: &[&str]) -> Result<(Vec<String>, FlagValu
 fn split_target(argv: &[String]) -> Result<(Vec<String>, Option<Pointer>), String> {
     let (rest, mut found) = take_values(argv, &["--pane", "--worker"])?;
     if found.len() > 1 {
-        return Err(msg!("restart.pane_or_worker", "--pane と --worker はどちらか 1 つ"));
+        return Err(msg!(
+            "restart.pane_or_worker",
+            "--pane と --worker はどちらか 1 つを指定する"
+        ));
     }
     let Some((flag, value)) = found.pop() else {
         return Ok((rest, None));
@@ -65,7 +68,7 @@ fn split_target(argv: &[String]) -> Result<(Vec<String>, Option<Pointer>), Strin
         let Some(number) = number else {
             return Err(msg!(
                 "restart.worker_value",
-                "--worker の値は clone の番号（数字）: {value}",
+                "--worker の値は clone の番号（数字）にする: {value}",
                 value = value
             ));
         };
@@ -74,7 +77,7 @@ fn split_target(argv: &[String]) -> Result<(Vec<String>, Option<Pointer>), Strin
     if !value.starts_with('%') {
         return Err(msg!(
             "restart.pane_value",
-            "--pane の値はペイン id（%<数字>）: {value}",
+            "--pane の値はペイン id（%<数字>）にする: {value}",
             value = value
         ));
     }
@@ -85,7 +88,7 @@ fn split_target(argv: &[String]) -> Result<(Vec<String>, Option<Pointer>), Strin
 fn split_role(argv: &[String]) -> Result<(Vec<String>, Option<String>), String> {
     let (rest, mut found) = take_values(argv, &["--role"])?;
     if found.len() > 1 {
-        return Err(msg!("restart.role_once", "--role は 1 つだけ"));
+        return Err(msg!("restart.role_once", "--role は 1 回だけ指定する"));
     }
     let role = found.pop().map(|(_, role)| role);
     if let Some(role) = &role
@@ -93,7 +96,7 @@ fn split_role(argv: &[String]) -> Result<(Vec<String>, Option<String>), String> 
     {
         return Err(msg!(
             "restart.role_value",
-            "--role の値は {roles}: {role}",
+            "--role の値は {roles} にする: {role}",
             roles = either(ROLES),
             role = role
         ));
@@ -108,7 +111,7 @@ const FROM_CONFIG: &str = "--from-config";
 fn split_from_config(argv: &[String]) -> Result<(Vec<String>, bool), String> {
     let given = argv.iter().filter(|arg| arg.as_str() == FROM_CONFIG).count();
     if given > 1 {
-        return Err(msg!("restart.from_config_once", "--from-config は 1 つだけ"));
+        return Err(msg!("restart.from_config_once", "--from-config は 1 回だけ指定する"));
     }
     let rest = argv.iter().filter(|arg| arg.as_str() != FROM_CONFIG).cloned().collect();
     Ok((rest, given == 1))
@@ -205,14 +208,14 @@ pub(super) fn read_options(args: &[String]) -> Result<Options, String> {
     if mode == Mode::Closed && from_config {
         return Err(msg!(
             "restart.closed_from_config",
-            "--closed はいつも commit した設定の [launch] から組むので、--from-config は足せない。{usage}",
+            "--closed は常に commit した設定の [launch] から起動の引数を作るので、--from-config は指定できない。{usage}",
             usage = usage()
         ));
     }
     if mode == Mode::Closed && target.is_none() {
         return Err(msg!(
             "restart.closed_needs_target",
-            "--closed は --worker <番号> か --pane <ペイン id> で Worker のペインを指す。{usage}",
+            "--closed は --worker <番号> か --pane <ペイン id> で Worker のペインを指定する。{usage}",
             usage = usage()
         ));
     }
@@ -435,7 +438,7 @@ mod tests {
         );
         let twice = read_options(&strings(&["--resume", "--from-config", "--from-config"])).err();
         assert!(
-            twice.is_some_and(|text| text.contains("--from-config は 1 つだけ")),
+            twice.is_some_and(|text| text.contains("--from-config は 1 回だけ指定する")),
             "the sentence for the second occurrence does not name the flag"
         );
     }

@@ -417,7 +417,7 @@ fn set_refuses_what_the_screen_cannot_take_and_answers_the_confirmation_of_the_h
         out.contains("選択画面にモデル gpt-6 が無い") && out.contains("Default / Sonnet / Fable / Opus / Haiku"),
         "{out}"
     );
-    assert!(out.contains("止まったときの画面:"), "{out}");
+    assert!(out.contains("中止したときの画面:"), "{out}");
     assert!(
         !scene.screen(&pane).contains("Select model"),
         "the selection screen stays open"
@@ -446,7 +446,7 @@ fn set_refuses_what_the_screen_cannot_take_and_answers_the_confirmation_of_the_h
     let before = scene.applied();
     scene.tmux(&["send-keys", "-t", &pane, "-l", "half"]);
     let (code, out) = scene.harness("set --worker 2 --model sonnet");
-    assert!(code == 1 && out.contains("入力欄に文が入っている"), "{out}");
+    assert!(code == 1 && out.contains("入力欄に文字がある"), "{out}");
     assert_eq!(scene.applied(), before);
     for _ in 0..4 {
         scene.tmux(&["send-keys", "-t", &pane, "BSpace"]);
@@ -512,7 +512,8 @@ fn set_closes_a_screen_that_does_not_take_s() {
     let (code, out) = scene.harness("set --worker 2 --model fable");
     assert_eq!(code, 1, "{out}");
     assert!(
-        out.contains("このセッションだけに取ったという行が画面に出なかった") && out.contains("止まったときの画面:"),
+        out.contains("このセッションだけに適用したという行が画面に表示されなかった")
+            && out.contains("中止したときの画面:"),
         "{out}"
     );
     assert!(!out.contains("画面が開いたまま"), "{out}");
@@ -562,7 +563,7 @@ fn set_sends_nothing_more_when_the_picker_goes_away() {
     let (code, out) = scene.harness("set --worker 2 --model haiku");
     assert_eq!(code, 1, "{out}");
     assert!(
-        out.contains("そのキーを受ける画面（選択画面・目盛り・確認）が出ていない"),
+        out.contains("そのキーを受け付ける画面（モデルの選択・effort の選択・確認）が表示されていない"),
         "{out}"
     );
     let keys = fs::read_to_string(scene.scratch.path.join("keys")).unwrap_or_default();
@@ -608,7 +609,7 @@ fn set_says_it_cannot_confirm_when_the_pane_cannot_be_read_after_the_keys() {
     fs::write(scene.scratch.path.join("die-on-escape"), "1").unwrap();
     let (code, out) = scene.harness("set --worker 2 --model haiku");
     assert!(
-        code == 1 && out.contains("Escape の後にペイン") && out.contains("画面が閉じたか確かめられない"),
+        code == 1 && out.contains("Escape の後にペイン") && out.contains("画面が閉じたかを確認できない"),
         "{out}"
     );
 }
@@ -677,7 +678,7 @@ fn set_reports_a_change_of_the_users_settings_and_refuses_a_worker_that_is_not_c
     // No Worker of that number.
     let (code, out) = scene.harness("set --worker 9 --effort low");
     assert!(
-        code == 1 && out.contains("Worker 9 のペインがちょうど 1 つは見つからない"),
+        code == 1 && out.contains("Worker 9 のペインが 1 個に決まらない"),
         "{out}"
     );
     // Neither values nor a profile: Worker 3 has the odd profile, and a settings without it says so.
@@ -689,7 +690,7 @@ fn set_reports_a_change_of_the_users_settings_and_refuses_a_worker_that_is_not_c
         &["commit", "-q", "-m", "no profile", "--", ".config/agent-harness.toml"],
     );
     let (code, out) = scene.harness("set --worker 3");
-    assert!(code == 1 && out.contains("プロファイルも書かれていない"), "{out}");
+    assert!(code == 1 && out.contains("プロファイルも無い"), "{out}");
     // Failing example: without values the profile is the committed one: an uncommitted edit of it is refused with the reason, and nothing is typed. The passing example is the committed profiles of the tests above.
     let before = scene.applied();
     write(&scene.org, ".config/agent-harness.toml", &profile_settings());
@@ -868,7 +869,7 @@ fn stop_clone_in_a_rebase(scene: &Scene, clone3: &Path) {
         assert!(out.contains("途中の操作: rebase-merge"), "{out}");
         assert!(out.contains("衝突したファイル: c.txt"), "{out}");
         assert!(
-            out.contains("git rebase --abort") && out.contains("Organizer は他の clone の作業ツリーを書かない"),
+            out.contains("git rebase --abort") && out.contains("Organizer は他の clone のワーキングツリーを変更しない"),
             "{out}"
         );
     }
@@ -931,7 +932,7 @@ fn remove_goes_down_to_the_minimum_and_never_loses_work() {
     // The next Worker takes the lowest free number, in the clone that is already there.
     let (code, out) = scene.harness("add");
     assert_eq!(code, 0, "{out}");
-    assert!(out.contains("既に在る"), "{out}");
+    assert!(out.contains("すでにある"), "{out}");
     assert_eq!(numbers(&scene.workers()), ["2", "4", "3"]);
     // Failing example: down to the minimum, and the next one stops.
     scene.all_are("idle");
@@ -1278,7 +1279,7 @@ fn the_stops_hold_even_with_check() {
     assert_eq!(rc, 1, "{out}");
     // The sentence names `workers`, not the restart that the same role check serves.
     assert!(
-        out.contains("workers の add・remove・set・open を打てるのは organizer のペインだけ")
+        out.contains("workers の add・remove・set・open は実行できない。organizer のペインで実行する")
             && !out.contains("再起動"),
         "{out}"
     );
@@ -1379,7 +1380,7 @@ fn a_layout_that_names_worker_panes_starts_as_written() {
     let (code, out) = scene.start();
     assert_eq!(code, 0, "{out}");
     // Passing example: the two panes the layout names open, and the minimum (1) adds nothing on top.
-    assert!(out.contains("配置が Worker のペインを 2 面名指している"), "{out}");
+    assert!(out.contains("配置が Worker のペインを 2 個書いている"), "{out}");
     let panes = scene.tmux(&["list-panes", "-a", "-F", "#{window_name} #{pane_current_path}"]);
     assert_eq!(
         panes.lines().filter(|line| line.starts_with("workers ")).count(),
@@ -1442,7 +1443,7 @@ fn start_workers_add_and_restart_copy_the_env_and_a_new_line_reaches_the_clone()
     // start: the clones are prepared and the file is copied before the panes open.
     let (code, out) = scene.start();
     assert_eq!(code, 0, "{out}");
-    assert!(out.contains(".env を写した"), "{out}");
+    assert!(out.contains(".env をコピーした"), "{out}");
     for number in [2, 3] {
         assert_eq!(scene.worker_env(number), Some(format!("TOKEN={MARK}\n")), "wk{number}");
     }
@@ -1451,7 +1452,10 @@ fn start_workers_add_and_restart_copy_the_env_and_a_new_line_reaches_the_clone()
     // add --check says what it would copy, writes nothing, and cannot judge the destination of a clone that is not there yet.
     let (code, out) = scene.harness("add --check");
     assert_eq!(code, 0, "{out}");
-    assert!(out.contains(".env を写す。写し先の判定は clone を用意した後"), "{out}");
+    assert!(
+        out.contains(".env をコピーする。コピー先は clone を用意した後に確認する"),
+        "{out}"
+    );
     assert!(!scene.scratch.path.join("wk4").exists());
     seen.push_str(&out);
     // A line added to the Organizer's .env afterwards reaches the next Worker (add).
@@ -1476,7 +1480,7 @@ fn start_workers_add_and_restart_copy_the_env_and_a_new_line_reaches_the_clone()
     // The same contents are left alone.
     let (code, out) = restart("--new");
     assert_eq!(code, 0, "{out}");
-    assert!(out.contains("は同じなので触らなかった"), "{out}");
+    assert!(out.contains("は同じなので変更しなかった"), "{out}");
     seen.push_str(&out);
     sleep(Duration::from_millis(500));
     seen.push_str(&scene.screens());
@@ -1502,7 +1506,7 @@ fn a_destination_that_git_does_not_ignore_is_not_written_and_the_reason_is_told(
     let (code, out) = scene.ask(&format!("{} restart --worker 2 --closed", bin().display()));
     assert_eq!(code, 0, "{out}");
     assert!(
-        out.contains(".env を写さなかった: 写し先がその clone で git に無視されていない"),
+        out.contains(".env をコピーしなかった: その clone で git がコピー先を無視していない"),
         "{out}"
     );
     assert_eq!(scene.worker_env(2), Some(format!("TOKEN={MARK}\n")));
@@ -1554,7 +1558,10 @@ fn start_check_plans_the_copy_and_writes_nothing() {
         .expect("start --check");
     let out = format!("{}{}", text(&done.stdout), text(&done.stderr));
     assert_eq!(done.status.code(), Some(0), "{out}");
-    assert!(out.contains(".env を写す。写し先の判定は clone を用意した後"), "{out}");
+    assert!(
+        out.contains(".env をコピーする。コピー先は clone を用意した後に確認する"),
+        "{out}"
+    );
     assert!(!scene.scratch.path.join("wk2").exists() && !scene.scratch.path.join("wk3").exists());
     assert!(!out.contains(MARK), "{out}");
 }

@@ -126,8 +126,8 @@ Issue・コメント・PR の本文と review は、書いた人がこのリポ�
 
 - どの Worker がどのプロファイルで動いているかは `workers list` で見る（設定の組と、直近のリクエストの値）。
 - `restart --worker <番号> --closed` が `/clear` を送ったときは、次の Issue を割り当てる前に、続けて出る行を読む。設定のプロファイルを当てた・すでにその値、のどちらかなら、そのまま割り当てる。
-  「警告: Worker <番号> に設定のプロファイルを当てられなかった」（画面の操作が原因）なら、割り当てる前に `src/agents_harness/bin/bootstrap workers set --worker <番号>`（値を省く。先に `--check`）で設定の組を当て直す。
-  「警告: Worker <番号> に設定のプロファイルを当てなかった」で「直すのは Organizer の clone の設定」と言うとき（設定が確かでない）は、`workers set` も同じ理由で断られるので打たず、その文をユーザへ報告する（このセッションは設定を直さない）。
+  「警告: Worker <番号> に設定のプロファイルを適用できなかった」（画面の操作が原因）なら、割り当てる前に `src/agents_harness/bin/bootstrap workers set --worker <番号>`（値を省く。先に `--check`）で設定の組を当て直す。
+  「警告: Worker <番号> に設定のプロファイルを適用しなかった」で「直すのは Organizer の clone の設定」と言うとき（設定が確かでない）は、`workers set` も同じ理由で断られるので打たず、その文をユーザへ報告する（このセッションは設定を直さない）。
   担当が作業中になると `workers set` は断られ、`workers list` が新しい値を出すのは次のリクエストの後なので、割り当てた後には直せない。設定の組を当て直すだけなら、ユーザの指示は要らない（明示した値に替えるときは要る）。
   `--closed` が終了コード 1 で、ユーザの設定（`~/.claude/settings.json`）が変わったと言ったときは、当て直さず、その文をそのままユーザへ報告する。
   `workers set` や `--closed` が、画面を読めない理由にペインの大きさを言ったときは、`tmux resize-pane -Z -t <ペイン>` でペインを広げ、`src/agents_harness/bin/bootstrap workers set --worker <番号>` を打ち、同じ resize のコマンドで戻す。

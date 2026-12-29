@@ -78,7 +78,7 @@ fn plan(ctx: &Ctx, agent: &str) -> Result<Plan, String> {
 /// Shows the plan, and unless `checking`, prepares the clone, opens the pane, and says so.
 fn carry_out(ctx: &Ctx, plan: &Plan, checking: bool) -> i32 {
     let state = if plan.exists {
-        msg!("workers.clone_exists", "既に在る。触らない")
+        msg!("workers.clone_exists", "すでにある。変更しない")
     } else {
         msg!("workers.clone_prepare", "無いので origin から用意する")
     };
@@ -86,7 +86,7 @@ fn carry_out(ctx: &Ctx, plan: &Plan, checking: bool) -> i32 {
         "{}",
         msg!(
             "workers.plan_add",
-            "足す Worker: 番号 {number}（clone {clone}。{state}）",
+            "追加する Worker: 番号 {number}（clone {clone}。{state}）",
             number = plan.number,
             clone = plan.clone.display(),
             state = state
@@ -96,7 +96,7 @@ fn carry_out(ctx: &Ctx, plan: &Plan, checking: bool) -> i32 {
         "{}",
         msg!(
             "workers.plan_assign",
-            "担当の割り当て: harness tasks assign --worker {number} を受け付ける",
+            "担当の割り当て: この番号は harness tasks assign --worker {number} で指定できる",
             number = plan.number
         )
     );
@@ -109,7 +109,7 @@ fn carry_out(ctx: &Ctx, plan: &Plan, checking: bool) -> i32 {
     finish(ctx, &plan.agent, run(ctx, plan), |pane| {
         msg!(
             "workers.added",
-            "Worker {number} を足した（ペイン {pane}）。起動した Worker は harness sessions --json に役割 worker で載る。",
+            "Worker {number} を追加した（ペイン {pane}）。起動した Worker は、harness sessions --json に役割 worker で表示される。",
             number = plan.number,
             pane = pane
         )

@@ -25,7 +25,7 @@ pub(super) fn prepare_all(setup: &Setup, clones: &[&std::path::PathBuf], origin:
                     "{}",
                     msg!(
                         "start.give_failed",
-                        "Worker の clone {path} へハーネスのファイルを写せない: {err}",
+                        "Worker の clone {path} にハーネスのファイルをコピーできない: {err}",
                         path = worker.display(),
                         err = err
                     )

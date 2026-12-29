@@ -66,6 +66,6 @@ fn a_launch_without_an_old_clone_prints_what_it_always_printed() {
         let done = run(&scratch, &root, &["--check"], &path);
         let said = format!("{}{}", text(&done.stdout), text(&done.stderr));
         assert_eq!(done.status.code(), Some(0), "{label}: {said}");
-        assert!(!said.contains("引き継ぎを持つ最初の版"), "{label}: {said}");
+        assert!(!said.contains("固定したバージョンが"), "{label}: {said}");
     }
 }

@@ -169,7 +169,7 @@ pub(super) fn warning(changed: &[String], given: &[&Path]) -> String {
         let names: Vec<String> = given.iter().map(|path| path.display().to_string()).collect();
         line.push_str(&msg!(
             "start.uncommitted_given",
-            "。今回作った Worker の clone（{names}）には、それを写した（.git/info/exclude に書いたので git の追跡の外。commit して push した後、その clone で `git pull --ff-only` を打つと追跡に移る）",
+            "。この実行で作った Worker の clone（{names}）には、それをコピーした（.git/info/exclude に書いたので git は追跡しない。commit して push した後、その clone で `git pull --ff-only` を実行すると追跡される）",
             names = names.join(&list_separator())
         ));
     }

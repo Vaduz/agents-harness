@@ -26,13 +26,13 @@ pub fn judge_status(agent: Option<&str>, status: Option<&Status>) -> Result<(), 
         None => Ok(()),
         Some(Held::Active(status)) => Err(msg!(
             "workers.agent_busy",
-            "{agent} の状態が {status} で、作業中か入力を待っている。idle になってから減らす",
+            "{agent} の状態が {status} で、作業中か入力待ち。idle になってから削除する",
             agent = name,
             status = status
         )),
         Some(Held::Unreadable(status)) => Err(msg!(
             "workers.agent_unknown",
-            "{agent} の状態を読めない（{status}）ので、idle と確認できない",
+            "{agent} の状態を読めない（{status}）ので、idle と確認できない。そのペインの画面を確認する",
             agent = name,
             status = status.as_ref().map_or("-", |status| status.as_str())
         )),
@@ -45,12 +45,12 @@ pub fn judge_clone(clone: &Path, changes: &str, unpushed: usize) -> Result<(), S
         None => Ok(()),
         Some(Unsaved::Changes) => Err(msg!(
             "workers.clone_dirty",
-            "clone {clone} に commit していない変更がある。commit して push してから減らす",
+            "clone {clone} に commit していない変更がある。commit して push してから削除する",
             clone = clone.display()
         )),
         Some(Unsaved::Unpushed(count)) => Err(msg!(
             "workers.clone_unpushed",
-            "clone {clone} に、どの remote にも無い commit が {count} 件ある。push してから減らす",
+            "clone {clone} に、どの remote にも無い commit が {count} 件ある。push してから削除する",
             clone = clone.display(),
             count = count
         )),
@@ -101,13 +101,12 @@ fn hold_detail(operations: &[String], changes: &str) -> String {
     if !operations.is_empty() {
         parts.push(msg!(
             "workers.hold.next_operation",
-            "次にすること: その clone のエージェントが git rebase --abort（merge の途中は git merge --abort。衝突した commit が自動のバージョンアップの commit なら \
-             git rebase --skip）を打つ。エージェントが動けないときは、人がその clone で打つ（Organizer は他の clone の作業ツリーを書かない）"
+            "次にすること: その clone のエージェントが git rebase --abort（merge の途中は git merge --abort。衝突した commit が自動のバージョンアップの commit なら git rebase --skip）を実行する。エージェントが動けないときは、人がその clone で実行する（Organizer は他の clone のワーキングツリーを変更しない）"
         ));
     } else if !changes.trim().is_empty() {
         parts.push(msg!(
             "workers.hold.next_changes",
-            "次にすること: その clone のエージェントが commit して push する。変更を捨てるかは人が決める（clone の中身を消す・戻す指定は無い）"
+            "次にすること: その clone のエージェントが commit して push する。変更を捨てるかは人が決める（clone の内容を削除する指定や戻す指定は無い）"
         ));
     }
     parts.join("。")
@@ -139,7 +138,7 @@ fn pick(workers: &[WorkerPane], number: u32, own_pane: &str) -> Result<WorkerPan
         [one] if one.pane != own_pane => Ok(one.clone()),
         _ => Err(msg!(
             "workers.remove_target",
-            "Worker {number} のペインがちょうど 1 つ（自分のペインでないもの）ではない（{found} 個）",
+            "Worker {number} のペイン（自分のペイン以外）が {found} 個あり、1 個ではない。harness workers list で確認する",
             number = number,
             found = found.len()
         )),
@@ -173,7 +172,7 @@ fn carry_out(ctx: &Ctx, target: &WorkerPane, checking: bool) -> i32 {
         "{}",
         msg!(
             "workers.plan_remove",
-            "減らす Worker: 番号 {number}（ペイン {pane}・window {window}・clone {clone}。clone は消さない）",
+            "削除する Worker: 番号 {number}（ペイン {pane}・ウィンドウ {window}・clone {clone}。clone は削除しない）",
             number = target.number,
             pane = target.pane,
             window = target.window_name,
@@ -279,7 +278,7 @@ mod tests {
             detail,
             "途中の操作: rebase-merge。衝突したファイル: docs/a.md・.config/mise/conf.d/agents-harness.toml・b.md。\
              次にすること: その clone のエージェントが git rebase --abort（merge の途中は git merge --abort。衝突した commit が自動のバージョンアップの commit なら \
-             git rebase --skip）を打つ。エージェントが動けないときは、人がその clone で打つ（Organizer は他の clone の作業ツリーを書かない）"
+             git rebase --skip）を実行する。エージェントが動けないときは、人がその clone で実行する（Organizer は他の clone のワーキングツリーを変更しない）"
         );
         let many = [
             "UU f1.md", "UU f2.md", "UU f3.md", "UU f4.md", "UU f5.md", "UU f6.md", "UU f7.md",

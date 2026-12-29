@@ -9,7 +9,7 @@ pub(super) fn stop_if_missing() -> bool {
     if which("tmux").is_none() {
         lines.push(msg!(
             "start.no_tmux",
-            "tmux が無い（PATH に無い）。OS のパッケージ管理で入れる（apt install tmux・brew install tmux など）"
+            "tmux が PATH に無い。OS のパッケージマネージャでインストールする（apt install tmux・brew install tmux など）"
         ));
     }
     if which("tmuxp").is_none() {
@@ -25,6 +25,6 @@ pub(super) fn stop_if_missing() -> bool {
 pub(super) fn no_tmuxp() -> String {
     msg!(
         "start.no_tmuxp",
-        "tmuxp が無い（tmux の配置を読む道具）。入れ方: mise use -g uv pipx:tmuxp（ほかの方法は https://tmuxp.git-pull.com/installation/ ）"
+        "tmuxp（tmux の配置を読み込むツール）が無い。インストール: mise use -g uv pipx:tmuxp（ほかの方法は https://tmuxp.git-pull.com/installation/ ）"
     )
 }
