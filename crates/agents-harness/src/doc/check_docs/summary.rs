@@ -17,7 +17,7 @@ pub(super) fn print_json(found: &Findings, gone: &Gone) {
             "{}",
             msg!(
                 "docs.gone_summary",
-                "消された置き場 {places} 件・消された seed {seed} 件・前の形の置き場 {retired} 件・対象外にした参照 {skipped} 件",
+                "削除済みのディレクトリ {places} 件・削除済みの seed {seed} 件・以前の構成のディレクトリ {retired} 件・チェックしなかった参照 {skipped} 件",
                 places = gone.places.len(),
                 seed = gone.seed.len(),
                 retired = gone.retired.len(),
@@ -37,13 +37,13 @@ fn removed_text(gone: &Gone, skipped: usize) -> String {
     } else {
         msg!(
             "docs.retired_places",
-            " / 前の形の置き場 {count} 件",
+            " / 以前の構成のディレクトリ {count} 件",
             count = gone.retired.len()
         )
     };
     msg!(
         "docs.skipped",
-        "・対象外 {skipped} 件（消された置き場 {places} 件 / 消された seed {seed} 件{retired}）",
+        "・チェックしなかった参照 {skipped} 件（削除済みのディレクトリ {places} 件 / 削除済みの seed {seed} 件{retired}）",
         skipped = skipped,
         places = gone.places.len(),
         seed = gone.seed.len(),
@@ -77,7 +77,7 @@ fn paths_text(path_count: usize, counts: &CodeCounts) -> String {
 fn names_text(looked: usize, skipped: usize) -> String {
     msg!(
         "docs.names",
-        "{looked} names（対象外 {skipped}）",
+        "{looked} names（チェックしなかった名前 {skipped} 件）",
         looked = looked,
         skipped = skipped
     )
@@ -150,11 +150,11 @@ mod tests {
         assert_eq!(removed_text(&gone(&[], &[], &[]), 7), "");
         assert_eq!(
             removed_text(&gone(&["p"], &["s1", "s2"], &[]), 7),
-            "・対象外 7 件（消された置き場 1 件 / 消された seed 2 件）"
+            "・チェックしなかった参照 7 件（削除済みのディレクトリ 1 件 / 削除済みの seed 2 件）"
         );
         assert_eq!(
             removed_text(&gone(&[], &[], &["r"]), 0),
-            "・対象外 0 件（消された置き場 0 件 / 消された seed 0 件 / 前の形の置き場 1 件）"
+            "・チェックしなかった参照 0 件（削除済みのディレクトリ 0 件 / 削除済みの seed 0 件 / 以前の構成のディレクトリ 1 件）"
         );
     }
 

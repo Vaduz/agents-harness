@@ -35,7 +35,7 @@ fn duplicate_problems(paths: &[String]) -> Vec<Problem> {
                 "adr-duplicate-number",
                 &msg!(
                     "docs.adr_duplicate_number",
-                    "{number} を冠した ADR が {count} 本ある: {paths}。後から入った方を `harness adr-next <slug>` で取り直した番号に付け替える（ファイル名・見出し・逆リンク・一覧も直す）",
+                    "番号 {number} の ADR が {count} 本ある: {paths}。後から追加した方の番号を `harness adr-next <slug>` で取り直す（ファイル名・見出し・逆リンク・一覧も直す）",
                     number = number,
                     count = rels.len(),
                     paths = rels.join(&msg!("docs.list_separator", "・"))

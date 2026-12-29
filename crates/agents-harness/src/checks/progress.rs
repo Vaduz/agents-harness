@@ -117,7 +117,7 @@ fn start_line(lane: &str, id: &str) -> String {
 pub(super) fn plan_lines(mode: &str, lanes: &[(String, Vec<Step>)], fixed: &[&str], parallel: usize) -> Vec<String> {
     let mut out = vec![msg!(
         "check.plan.head",
-        "計画: {mode}（lane {count} 本。同時に {parallel} 本まで）",
+        "実行計画: {mode}（レーン {count} 本、並行して実行するのは {parallel} 本まで）",
         mode = mode,
         count = lanes.len(),
         parallel = at_once(parallel, lanes.len())
@@ -173,7 +173,7 @@ mod tests {
         assert_eq!(
             plan_lines("pre-commit", &lanes, &["wiring-json"], 2),
             vec![
-                "計画: pre-commit（lane 2 本。同時に 2 本まで）".to_string(),
+                "実行計画: pre-commit（レーン 2 本、並行して実行するのは 2 本まで）".to_string(),
                 "  fixed: wiring-json".to_string(),
                 "  one: first → second".to_string(),
                 "  two: other".to_string(),
@@ -186,11 +186,11 @@ mod tests {
         let lanes = vec![("one".to_string(), vec![step("first", "one")])];
         assert_eq!(
             plan_lines("all", &lanes, &["wiring-json"], 8)[0],
-            "計画: all（lane 1 本。同時に 1 本まで）"
+            "実行計画: all（レーン 1 本、並行して実行するのは 1 本まで）"
         );
         assert_eq!(
             plan_lines("all", &[], &["wiring-json"], 0)[0],
-            "計画: all（lane 0 本。同時に 1 本まで）"
+            "実行計画: all（レーン 0 本、並行して実行するのは 1 本まで）"
         );
     }
 }

@@ -44,7 +44,7 @@ pub fn missing_anchor_problem(site: Site, shown: &str, anchor: &str, anchors: &[
         "missing-anchor",
         &msg!(
             "docs.missing_anchor",
-            "{doc} に `#{anchor}` が無い",
+            "{doc} に見出し `#{anchor}` が無い",
             doc = shown,
             anchor = anchor
         ),
@@ -61,7 +61,11 @@ pub fn no_anchor_problem(site: Site, shown: &str) -> Problem {
         site.line,
         site.raw,
         "no-anchor",
-        &msg!("docs.no_anchor", "{doc} のどの見出しかを `#` で書く", doc = shown),
+        &msg!(
+            "docs.no_anchor",
+            "{doc} へのリンクに見出しが無い。`#` の後に見出しを指定する",
+            doc = shown
+        ),
     )
 }
 
@@ -78,7 +82,13 @@ pub fn anchors_of<'a>(caches: &'a mut Caches, path: &Path) -> &'a [String] {
 pub fn check_file(rel: &str, values: &[(String, Value)], caches: &mut Caches, gone: &[&str]) -> (Vec<Problem>, usize) {
     let Some(body) = common::read_text(&common::root().join(rel)) else {
         return (
-            vec![problem(rel, 0, "", "unreadable", &msg!("docs.unreadable", "読めない"))],
+            vec![problem(
+                rel,
+                0,
+                "",
+                "unreadable",
+                &msg!("docs.unreadable", "ファイルを読み取れない"),
+            )],
             0,
         );
     };
@@ -120,7 +130,11 @@ pub fn check_file(rel: &str, values: &[(String, Value)], caches: &mut Caches, go
                 line,
                 &raw,
                 "anchor-on-non-markdown",
-                &msg!("docs.anchor_on_non_markdown", "{doc} は見出しを持たない", doc = shown),
+                &msg!(
+                    "docs.anchor_on_non_markdown",
+                    "{doc} には見出しが無いので、`#` を付けない",
+                    doc = shown
+                ),
             ));
             continue;
         }

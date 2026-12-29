@@ -39,42 +39,35 @@ const RULE_LIST: &str = "terms-list";
 pub fn description() -> String {
     msg!(
         "terms.help",
-        "文書の旧語を止める検査（→ {ref:src/agents_harness/docs/documentation.md#用語の正本は-termsmd-に置く}）。
+        "文書に古い用語が無いかをチェックし、あれば使う語を示して終了コード 1 で終わる。
 
-    harness terms                追跡済みの .md を全部見る
-    harness terms <doc>.md...    指定したファイルだけ見る
-    harness terms --staged       commit に入る .md だけ見る
-    harness terms --json         機械可読な形
+    harness terms              追跡している .md をすべてチェックする
+    harness terms <doc>.md...  指定したファイルをチェックする
+    harness terms --staged     commit に入る .md をチェックする
+    harness terms --json       問題の一覧を JSON で出力する
 
-ハーネスの実行ファイルだけで動く（参照の実在の検査 `harness docs` と同じ理由
-→ {ref:src/agents_harness/docs/languages.md#言語ガード}）。
+チェックする語:
+- ハーネスに含まれる用語の一覧（{ref:src/agents_harness/docs/terms.md#用語}）の「使わない」の語。
+- ハーネスを入れたリポジトリでは、そのうち「派生でも検査」の語だけ。
+- 本文の行に、その語が含まれていれば問題にする。コードブロック、インラインコード、frontmatter の中は見ない。
 
-語の一覧は、同梱した用語の正本（→ {ref:src/agents_harness/docs/terms.md#用語}）の「用語」の list から読む。
-別の写しは持たない。各項目の「使わない」の語が散文に出たら、使う語を添えて落とす。
+対象:
+- ファイルを指定しないときは、追跡している .md から、[docs.exempt]・[docs.exempt_dirs]・[docs.terms_exempt_dirs] に書いたファイルと、ハーネスが配ったファイルを除く。記法のチェックから外した文書もチェックする。
+- 指定したファイルは除外しない。
+- --staged は、commit に入る .md（追加・変更・改名）のうち、上の対象に入るもの。無ければ成功する。commit 前のチェックでは、[git.pre_commit] steps に `harness terms --staged` を書く。
 
-見るのは散文だけ。frontmatter・コードブロック・インラインコードの中は見ない（記法の検査 `harness markup`
-と同じ区切り）。語は行の完全な部分文字列として照合する。別の語に含まれる語は使わない語に入れない
-（`上げ` は `立ち上げ` に含まれるので入れない）。
+語や文書を除外する:
+- 語は [docs.terms_exempt] に「語 = 理由」で追加する。
+- 経緯として古い語を含む文書は、[docs.terms_exempt_dirs] に「ディレクトリ/ = 理由」で追加する。
+- どちらも理由が空なら無効。
+- [docs] enabled = false なら何もチェックしない。
 
-見る語は、ハーネスのリポジトリでは「使わない」の全部。派生リポジトリでは「派生でも検査」の語だけ
-（ハーネスの意味に限る語。派生で別の意味を持ちうる語は見ない）。
+終了コード:
+    0  問題が無い
+    1  問題がある
+    2  知らないフラグ、または --staged とファイル名の同時指定
 
-検査の対象は次の3通り。
-
-1. 引数も `--staged` も無い: **追跡済みの .md 全部から `[docs.exempt]`・`[docs.exempt_dirs]`・
-   `[docs.terms_exempt_dirs]` と届けたファイルを引いたもの**。人間向けの文書（`[docs.markup_exempt]` に
-   ある文書）も見る。除外は記法のためのもので、用語は人間向けの文書で最も効く。
-2. 引数: 名指しした .md だけ。除外の表は通さない（名指しは意図）。
-3. `--staged`: commit に入る .md（追加・変更・改名）のうち、1 の対象に入るもの。commit 前の検査の
-   steps には `harness terms --staged` を書く（steps のコマンドはそのまま shell で起動され、
-   ファイル名を渡す置換が無い）。commit に入る .md が無ければ何も見ずに通る。派生に残る旧語で、
-   その旧語に触れない commit（自動のバージョンアップの commit を含む）を止めないための形。
-
-語を外すのは `[docs.terms_exempt]`（語 → 理由）。**理由を書かないと足せない**（理由が空の宣言は
-宣言と見なさず、その語は検査する）。履歴として旧語を持つ文書（決定の記録など）は
-`[docs.terms_exempt_dirs]`（末尾 `/` 付きの接頭辞 → 理由）で外す。
-
-止める側にした。切り替えのキーは持たない（`[docs] enabled = false` は文書の検査全部に効く）。"
+詳しくは {ref:src/agents_harness/docs/documentation.md#用語の正本は-termsmd-に置く} を参照。"
     )
 }
 
@@ -99,7 +92,7 @@ fn collect_with(terms: Option<&str>, select: &targets::Select) -> Collected {
             line: 1,
             message: msg!(
                 "terms.list.missing",
-                "用語の一覧が同梱されていない。この実行ファイルは語を 1 つも見られない"
+                "用語の一覧が実行ファイルに含まれていないので、語をチェックできない"
             ),
         });
         return collected;
@@ -118,7 +111,7 @@ fn collect_with(terms: Option<&str>, select: &targets::Select) -> Collected {
     for word in empty {
         collected.notes.push(msg!(
             "terms.empty_reason",
-            "[docs.terms_exempt] の「{word}」は理由が空なので宣言と見なさない（この語は検査する）",
+            "[docs.terms_exempt] の「{word}」は理由が空なので無効。この語もチェックする",
             word = word
         ));
     }
@@ -135,7 +128,7 @@ fn collect_with(terms: Option<&str>, select: &targets::Select) -> Collected {
             None => {
                 collected.notes.push(msg!(
                     "terms.no_index",
-                    "git の index を読めないので、commit に入る .md を見ていない"
+                    "git の index を読み取れないので、commit に入る .md をチェックしていない"
                 ));
                 Vec::new()
             }
@@ -145,7 +138,7 @@ fn collect_with(terms: Option<&str>, select: &targets::Select) -> Collected {
                 if picked.is_empty() {
                     collected.notes.push(msg!(
                         "terms.nothing_staged",
-                        "commit に入る .md が無い（検査の対象になる .md が commit に入っていない）ので、何も見ない"
+                        "commit に入る .md にチェックの対象が無いので、何もチェックしない"
                     ));
                 }
                 picked
@@ -181,7 +174,7 @@ pub fn main(args: &[String]) -> i32 {
             "{}",
             msg!(
                 "terms.staged_and_named",
-                "--staged とファイルの名指しは同時に使えない（--staged は commit に入る .md、名指しは指定した .md を見る）"
+                "--staged とファイル名は同時に指定できない（--staged は commit に入る .md を、ファイル名はそのファイルをチェックする）"
             )
         );
         return 2;
@@ -190,7 +183,10 @@ pub fn main(args: &[String]) -> i32 {
     if !config::typed::truthy(&values, "ENABLED") {
         println!(
             "{}",
-            msg!("terms.disabled", "[docs] enabled = false なので用語の検査を回さない")
+            msg!(
+                "terms.disabled",
+                "[docs] enabled = false なので、用語のチェックを実行しない"
+            )
         );
         return 0;
     }
@@ -205,10 +201,7 @@ pub fn main(args: &[String]) -> i32 {
     report::print(&collected, as_json, || {
         msg!(
             "terms.guide",
-            "使う語の一覧は {ref:src/agents_harness/docs/terms.md#用語}。\n\
-             \x20 ・旧語を使う語に書き直す（引用や履歴として残す語はインラインコードに入れる）\n\
-             \x20 ・語そのものを外すなら [docs.terms_exempt] に理由つきで足す\n\
-             \x20 ・履歴として旧語を持つ文書は [docs.terms_exempt_dirs] に理由つきで足す"
+            "使う語の一覧は {ref:src/agents_harness/docs/terms.md#用語}。\n  ・古い語は使う語に書き直す。引用や経緯として残す語は、インラインコードにする\n  ・その語をチェックしないようにするには、理由を添えて [docs.terms_exempt] に追加する\n  ・経緯として古い語を含む文書は、理由を添えて [docs.terms_exempt_dirs] に追加する"
         )
     })
 }

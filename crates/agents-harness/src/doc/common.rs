@@ -101,7 +101,7 @@ pub fn unreadable_note() -> String {
     if count > 0 {
         msg!(
             "docs.unreadable_note",
-            "・UTF-8 でない名前 {count} 件は見ない",
+            "・名前が UTF-8 でないファイル {count} 件はチェックしない",
             count = count
         )
     } else {
@@ -221,7 +221,7 @@ mod tests {
         reset();
         assert!(skip_unreadable(std::ffi::OsStr::from_bytes(b"bad\xff.md")));
         assert!(!skip_unreadable(std::ffi::OsStr::new("good.md")));
-        assert_eq!(unreadable_note(), "・UTF-8 でない名前 1 件は見ない");
+        assert_eq!(unreadable_note(), "・名前が UTF-8 でないファイル 1 件はチェックしない");
         let other = std::thread::spawn(unreadable_note).join().expect("thread");
         assert_eq!(other, "", "the count of another thread is visible");
         reset();

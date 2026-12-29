@@ -285,14 +285,14 @@ fn judge_namings(
         let detail = if places.is_empty() {
             msg!(
                 "docs.name_gone",
-                "{path} に {name} の定義が無く、ほかの追跡済みのファイルにも無い。名前が変わったか消えたので、名指しを今の名前に直す",
+                "{path} に {name} の定義が無い。ほかの追跡しているファイルにも無いので、名前の変更か削除に合わせて、この記述を直す",
                 path = one.path,
                 name = one.name
             )
         } else {
             msg!(
                 "docs.name_moved",
-                "{path} に {name} の定義が無い。今の定義の在り処: {places}。名指すファイルをそこへ直す",
+                "{path} に {name} の定義が無い。定義があるのは {places}。参照するファイル名を直す",
                 path = one.path,
                 name = one.name,
                 places = places.join(" / ")

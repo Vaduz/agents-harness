@@ -90,7 +90,7 @@ pub(super) fn lint_terms(text: &str, words: &[Watched]) -> Vec<Found> {
 pub(super) fn found_message(found: &Found) -> String {
     msg!(
         "terms.found",
-        "「{banned}」は使わない。「{used}」を使う: {text}",
+        "「{banned}」ではなく「{used}」を使う: {text}",
         banned = found.banned,
         used = found.used,
         text = excerpt(&found.text)

@@ -37,7 +37,7 @@ pub(super) fn select(root: &Path, args: &[String]) -> Result<String, i32> {
             "{}",
             msg!(
                 "check.harness_only",
-                "check --harness はハーネスのリポジトリ（{name}）でだけ回す。この clone の検査は harness check（[git.pre_commit] steps）で回す",
+                "check --harness はハーネスのリポジトリ（{name}）でだけ実行できる。このリポジトリのチェックは harness check で実行する。実行するコマンドは [git.pre_commit] steps に書く",
                 name = config::repo_root::HARNESS_DIST
             )
         );
@@ -57,7 +57,7 @@ pub(super) fn is_disabled(mode: &str, values: &[(String, Value)]) -> bool {
 pub(super) fn disabled_text() -> String {
     msg!(
         "check.disabled",
-        "[git.pre_commit] enabled = false なので検査を回さない"
+        "[git.pre_commit] enabled = false なので、チェックを実行しない"
     )
 }
 

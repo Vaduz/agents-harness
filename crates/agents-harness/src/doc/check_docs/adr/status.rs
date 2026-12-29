@@ -89,7 +89,7 @@ fn no_status_problems(adrs: &[(String, String)], status: &BTreeMap<&str, String>
                 0,
                 "",
                 "adr-no-status",
-                &msg!("docs.adr_no_status", "ステータス（または状態）の欄が無い"),
+                &msg!("docs.adr_no_status", "ステータス（または状態）の行が無い"),
             )
         })
         .collect()
@@ -139,7 +139,7 @@ fn index_problems(
             "adr-no-index",
             &msg!(
                 "docs.adr_no_index",
-                "ADR が {count} 本あるのに、この一覧が読めない",
+                "ADR が {count} 本あるのに、この一覧ファイルを読み取れない",
                 count = adrs.len()
             ),
         )];
@@ -177,7 +177,7 @@ fn index_problems(
             "adr-unmarked",
             &msg!(
                 "docs.adr_unmarked",
-                "{number} は本体が取り下げなのに、一覧の行に印が無い",
+                "{number} のステータスは取り下げなのに、一覧の行にそう書かれていない",
                 number = number
             ),
         ));
@@ -191,7 +191,7 @@ fn index_problems(
             "adr-wrongly-marked",
             &msg!(
                 "docs.adr_wrongly_marked",
-                "{number} は本体が現役なのに、一覧の行に取り下げの印がある",
+                "{number} のステータスは有効なのに、一覧の行に取り下げと書かれている",
                 number = number
             ),
         ));
@@ -225,7 +225,7 @@ fn dead_pointer_problems(
                     "adr-dead-pointer",
                     &msg!(
                         "docs.adr_dead_pointer",
-                        "ステータスが取り下げ済みの {number} を「いまの答え」として指している",
+                        "ステータスが、取り下げ済みの {number} を現在の決定として参照している",
                         number = &found[1]
                     ),
                 ));

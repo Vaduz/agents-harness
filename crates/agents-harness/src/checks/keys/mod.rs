@@ -42,7 +42,7 @@ fn git(root: &Path, args: &[&str]) -> Result<String, String> {
             let verb = args.iter().find(|arg| !arg.starts_with('-') && !arg.contains('='));
             Err(msg!(
                 "check.keys.git_failed",
-                "`git {verb}` が失敗したので、鍵の形の確認ができない。commit を停止した",
+                "`git {verb}` が失敗し、追加した行に API キーや秘密鍵があるかを確認できないので、commit を止めた",
                 verb = verb.copied().unwrap_or_default()
             ))
         }
@@ -112,7 +112,7 @@ fn exceptions(root: &Path) -> Result<(Vec<Entry>, Vec<String>), String> {
     let written = allow::entries(&text).map_err(|()| {
         msg!(
             "check.keys.settings_unreadable",
-            "commit に入る {path} の [git.pre_commit] key_check_allow を読めない（TOML でないか、配列でない）。commit を停止した",
+            "commit に入る {path} の [git.pre_commit] key_check_allow を読み取れないので、commit を止めた。TOML の形式で、配列を書く",
             path = settings
         )
     })?;
@@ -172,7 +172,7 @@ pub fn step(root: &Path, fixed_lane: &str) -> Row {
     };
     let stage = Step {
         id: KEY_ID.to_string(),
-        cmd: msg!("check.keys.cmd", "runner の固定の工程（足す行の鍵の形）"),
+        cmd: msg!("check.keys.cmd", "固定のステップ（追加した行のキーの確認）"),
         lane: fixed_lane.to_string(),
         docs_only: false,
         git_env: false,

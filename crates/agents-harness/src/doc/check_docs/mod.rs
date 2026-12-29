@@ -3,9 +3,10 @@
 //!
 //! What it looks at (paths inside backticks, the file and heading of a link target, references from code to documents,
 //! references to documents that do not exist, how external ADRs are written, coverage of the table of contents, link
-//! labels, references inside config files, the conventions of ADRs, and script names in procedure documents) and the
-//! reasons are in `DESCRIPTION` (the description shown by `--help`). The modules are divided by group of what is looked
-//! at.
+//! labels, references inside config files, the conventions of ADRs, and script names in procedure documents) is listed
+//! by `description` (shown by `--help`); the reasons are in
+//! docs/decisions/docs-checks.md#checkdocsmarkupterms-の--h-は使い方だけを書き理由と判定の細部はここに置く. The modules are divided by
+//! group of what is looked at.
 //!
 //! This file holds the entry point, the finding (`Problem`), and the parts that two or more children use. The rest is in
 //! the children, one per group of what is looked at (the slugs of headings are in `crate::doc::slug`).
@@ -40,109 +41,41 @@ use crate::pyjson::value::Json;
 pub fn description() -> String {
     msg!(
         "docs.help",
-        "文書のリンク先の実在を検査する（→ {ref:src/agents_harness/docs/documentation.md#agentsmd-は目次だけを持つ}）。
+        "文書のパス・リンク・見出しの参照先が存在するかをチェックし、問題があれば一覧を出して終了コード 1 で終わる。
 
-    harness docs            追跡済みの .md を全部見る
-    harness docs <doc>.md   指定したファイルだけ見る
-    harness docs --json     機械可読な形
+    harness docs              追跡している .md をすべてチェックする
+    harness docs <doc>.md...  指定したファイルをチェックする
+    harness docs --json       問題の一覧を JSON で出力する
 
-ハーネスの実行ファイルだけで動き、対象リポジトリの言語の道具を要らない。核は言語非依存という前提を崩さないため
-（commit 前の検査の runner と同じ理由 → {ref:src/agents_harness/docs/languages.md#言語ガード}）。
+文書について確認すること:
+- バッククォートで書いたファイルのパスが存在する。パスはリポジトリのルートから書く。末尾の一致でもよくするには [docs] allow_suffix_match = true にする。
+- リンク先のファイルと `#` の見出しが存在する。見出しが違うときは、近い候補を出す。
+- .md へのリンクには `#` で見出しを指定する（[docs] require_anchor、既定は true）。
+- リンクの文字列が `名前 / 見出し` の形なら、リンク先のファイルと見出しを示している。名前には、H1、ルートからのパス、ファイル名、skill 名、`ADR NNNN` を使える。
+- 「<ファイル> の `<名前>`」の形で指した名前が、そのファイルに定義されている（Rust のファイルだけ）。
+- Node.js のリポジトリでは、`bun run <名前>` などの <名前> が package.json の scripts にある。
 
-見るものは 10 個。
+ファイルを指定しないときは、次も確認する:
+- コードに書いた `<文書>#<見出し>` の参照先が存在する。コードと設定ファイルのコメントでは、バッククォートのパス、.md の名前、指した名前も存在する。コメントで文書を指すときは見出しも書く（目次 [docs] index とルートの README.md を指すだけなら不要）。コードの対象は [docs] code_extensions。
+- コメントの `ADR NNNN` がこのリポジトリに無ければ、`<リポジトリ名> の ADR NNNN` と書いてある（[docs] require_adr_qualifier、既定は true）。
+- [docs] roots（既定は docs）の直下の .md の見出しが、すべて目次（[docs] index、既定は AGENTS.md）からリンクされている（[docs] require_index_coverage、既定は true）。
+- ADR（[docs] adr_dir、既定は docs/adr）について、ステータスと一覧が一致し、参照元からの逆リンクがあり、番号が重複していない。重複は `harness adr-next <slug>` で番号を取り直して直す。
 
-0. **バッククォートの中のファイルパスが実在する**（リンクになっていない言及）。
-   照合は**リポジトリルート相対の完全一致**が既定（`[docs] allow_suffix_match` で緩められる）。
-   実在しなくてよいものは `[docs.path_placeholders]` にパスと理由を書く。
-   **掛ける先は文書と、コードの*コメント*（⑥）の 2 つ**で、判定は同じものを通る
-   （`judge_paths`）。コード本体は見ない（メソッド呼び出しやテンプレートリテラルを拾う）。
-1. **リンク先のファイルが実在する。** 参照元ファイルのディレクトリからの相対で解決する。
-2. **`#` 以下の見出しが実在する。** GitHub 互換の slug で照合し、外れたときは近い候補を出す
-   （日本語の slug は手で組み立てにくいので候補は必須）。
-3. **`.md` を指すリンクには `#` がある**（`[docs] require_anchor`）。
-   ファイル全体を指すと「どこに書いてあるか」が甘くなる。
-   対象外: 外部 URL・`mailto:`・`.md` 以外（ソースや設定には見出しが無い）。
-4. **コードから文書への参照**（③）。`<文書>#<見出し>` の形で書いてもらい、文書と見出しの
-   実在を照合する。解決は**リポジトリルート相対**（②の相対解決とは別）。
-   走査するソースの拡張子は `[docs] code_extensions`。
-   **実在の照合はソース本文全体、アンカーの必須化はコメントだけ**に掛ける
-   （→ {ref:src/agents_harness/docs/documentation.md#照合は既定で完全一致にする}）。
-   入口のファイル（`[docs] index` と ルートの `README.md`）の名指しにはアンカーを求めない
-   （`entry_points`）。リンクの側（②）は入口でも今までどおり見出しを求める。
-5. **実在しない文書への参照**。`.md` に見えるトークンが実在せず `[docs.path_placeholders]`
-   にも無ければ落とす。③が既知の文書名にしか当たらないことの裏を塞ぐ。
-   照合の緩め方は①と揃える（`[docs] allow_suffix_match`）。
-6. **外部の ADR の書き方**（`[docs] require_adr_qualifier`）。コメントの中の `ADR NNNN` が
-   `docs/adr/` に無い番号なら、`<リポジトリ名> の ADR NNNN`（英語では `<リポジトリ名>'s ADR NNNN`）と書く。
-7. **目次の網羅**（`[docs] require_index_coverage`）。`[docs] roots` 直下の .md の見出しが、
-   目次（`[docs] index` が指すファイル）から全部指されていること。取りこぼすと目次の意味が無くなる。
-   ADR は対象外（一覧は `docs/adr/` の README が持つ）。その README が全部を載せている
-   ことは ADR の規約の側で見る（`check_adr_status`）。
-8. **リンクのラベルが行き先を名指しているか。** ラベルが `<行き先の名前> / <見出し>` の形なら、
-   名前が行き先を一意に名指すもの（H1・リポジトリルート相対のパス・ファイル名・skill 名・
-   `ADR NNNN`）で、見出しがアンカーの指す見出しと同じであること。行き先が正しくてもラベルが
-   別の文書を名乗っていることがあり、②③では気づけない（→
-   {ref:src/agents_harness/docs/documentation.md#リンクはファイルと見出し込みで書く}）。
-   `A / B` の形でないラベルは対象にしない。約束のある書き方にだけ掛ける。
-9. **名指した名前を、名指したファイルが定義している**（Rust）。「<ファイル> の `<名前>`」と、英語の
-   「`<名前>` in/of <ファイル>」の形の名指しについて、名指した `.rs` に名前の定義（`fn`・`struct`・`enum`・`const`・
-   `static`・`type`・`trait`・`mod`・`union`・`macro_rules!`、欄や束縛の `名前:` と `名前 =`）があること。名前を別の
-   ファイルへ移しても、①は名指したファイルの実在しか見ず、定期精査の識別子は名前がソースのどこかにあれば通すので、
-   この照合が要る。掛ける先は文書・コードのコメント（`[docs] code_extensions` にある言語）・設定ファイルで、2 つの形は
-   行をまたいでも拾う。`A::b` と `b()` は `b` を探す。`crate::a::b()` のように crate の根からの経路は、ファイルが呼ぶ
-   名前なので、語として出てくることを見る。外れたときは、ほかの追跡済みの `.rs` が今その名前を定義している場所
-   （3 つまで）を出す。対象外に数えるもの: 追跡していないファイル（実在は①が言う）・`.rs` 以外のファイル（定義の形が
-   言語ごとに違い、表に行の無い言語は見ない）・`[size]` のような名前でない語・予約語（main.rs の mod の宣言の並びを
-   指す言い回し）。対象外の件数は要約行の `names` に出す。
+チェックしないもの:
+- コードブロックの中。インラインコードの中のリンク。
+- 存在しなくてよいと [docs.path_placeholders] に理由つきで書いたパス。scripts の名前は [docs.script_placeholders]。
+- [docs.exempt] と [docs.exempt_dirs] に書いたファイル。コメントの参照と ADR のチェックからも外れる。
+- このリポジトリに無いディレクトリ（言語のツール、使っていない seed、以前の構成）の中を指す参照。件数は最初の要約行に出る。
+- ハーネスが配ったファイルの中（参照先としては存在するものとして扱う）。
 
-**ADR の番号が重ならない**（reason は `adr-duplicate-number`）。設定の ADR の置き場（`[docs] adr_dir`）の中で、ファイル名が同じ
-4 桁の番号と `-` で始まる ADR が 2 本以上在れば、番号ごとに 1 件、全部のパスを挙げて落とす。数えるのは `git ls-files` が挙げる
-ファイル（追跡済みと `git add -N` で足したもの）で、未追跡のファイルは数えない（まだどの commit にも入っていない）。
-`[docs.exempt]` と `[docs.exempt_dirs]` で外した ADR と一覧の README は数えない。番号を `harness adr-next` で取っても、予約を通さずに
-作った ADR や、別のマシンで作った ADR や、取り込みの後に生まれた重なりは防げないので、この検査が最後に止める。リポジトリ全体を見る
-検査なので、文書を名指したときは回さない。直し方: 後から入った方を `harness adr-next <slug>` で取り直した番号に付け替える
-（ファイル名・見出し・逆リンク・一覧も直す）。
+[docs] enabled = false なら何もチェックしない。
 
-**消された置き場を指す参照（①②③⑤と設定ファイルの中）は実在を要求しない。** 引き金は設定では
-なく clone の事実で、置き場が残っているなら要求は変わらないので、中のファイルの改名はいままでどおり
-落ちる。対象外にした件数は要約行に出す（黙って飛ばすと効いているかが読めない）。出どころは 4 つ。
+終了コード:
+    0  問題が無い
+    1  問題がある
+    2  知らないフラグ
 
-- 言語の道具の置き場のうち、この clone に無いもの。一覧は agents-harness の crates/agents-harness/src/languages/node.rs の
-  `PLACES` が正本（→ {ref:src/agents_harness/docs/languages.md#道具の置き場は消される前提で書く}）。
-- ハーネスのリポジトリが持たない `seed`。一覧は `src/agents_harness/harness-template.toml` の単位の paths が正本
-  （判定は agents-harness の crates/agents-harness/src/delivery/tree.rs の `deleted_seed`）。ハーネスの文書とコードは `seed` の中の
-  パスを名指しするが、ハーネスのリポジトリはそのパスに `seed` を持たない（中身は同梱の置き場に `.seed` を付けた名前で
-  持つ）。台帳はハーネスのリポジトリにだけ在るので、ほかの clone では効かない。
-- この clone が取らない単位の `seed`。別の単位の `seed` は、その単位だけが置くファイルを指すことがあり、単位を断った clone には
-  そのファイルが無い。効くのは派生リポジトリだけで、記録（`.config/agent-harness-template.toml`）で断った単位と、当てる条件に合わない
-  単位（ルートに README が在る・言語が無い）の `seed` のうち、clone に無いものを外す（判定は agents-harness の
-  crates/agents-harness/src/agents/template/withheld.rs の `places`）。clone が自分で置いたファイルと、取っている単位が置いて
-  clone が消したファイルは外さず、今までどおり落とす。
-- ハーネスが前の形で持っていて、今は無い置き場。一覧は agents-harness の crates/agents-harness/src/delivery/retired.rs の
-  `RETIRED_PLACES` が正本で、効くのは派生リポジトリだけ（判定は同じく crates/agents-harness/src/delivery/tree.rs の
-  `retired_places`）。前の形の頃に
-  派生リポジトリで書いた ADR などが当時の形として名指す。ファイル名だけで書いた参照は、
-  `[docs] allow_suffix_match` が true なら、その置き場に在ったファイル（`RETIRED_FILES`）の末尾に
-  一致するものだけを外す。
-
-検査の対象は**追跡済みの .md 全部から `[docs.exempt]` を引いたもの**。一覧を持ってそこへ足す
-形にすると、足し忘れたファイルが落ちずに黙って検査から外れる（輸出元がそれで ADR を
-1 本取りこぼした）。
-
-`[docs.exempt]` と `[docs.exempt_dirs]` で外したファイルは、.md の検査だけでなく、コードと設定ファイルのコメントの中の
-参照（実在しない `.md`・ADR の番号・名指した名前）の検査と、ADR の検査（ステータス・一覧との照合・参照元の逆リンク・番号の重なり）
-からも外れる。一覧のファイルだけを外したときは、一覧との照合だけが外れる。
-
-**派生リポジトリでは、届けたファイル（バージョンの固定ファイルの `delivered`）の中を見ない。**
-文書もコードのコメントも設定のコメントも同じで、参照先としては今までどおり実在する。外した件数は
-要約行に出す（判定は agents-harness の crates/agents-harness/src/delivery/tree.rs の `delivered_files`）。
-
-**フェンスの中はどの検査も見ない。** 書式やコマンドの例示に使われるので、そこにある
-リンクやパスは「このリポジトリの参照」ではない（輸出元では、この規約を説明する ADR 自身が
-自分の例示で落ちた）。見出しの抽出でも見ない（bash の例の `# コメント` を見出しと誤認する）。
-
-**インラインコードの扱いは①と②で逆になる。** ②（リンク）は書式の例示なので見ない。
-①（パス）は**そこが本体**なので見る。"
+詳しくは {ref:src/agents_harness/docs/documentation.md#文書の検査は-4-本} を参照。"
     )
 }
 
@@ -327,7 +260,10 @@ pub fn main(args: &[String]) -> i32 {
     if !config::typed::truthy(&values, "ENABLED") {
         println!(
             "{}",
-            msg!("docs.disabled", "[docs] enabled = false なので文書の検査を回さない")
+            msg!(
+                "docs.disabled",
+                "[docs] enabled = false なので、文書のチェックを実行しない"
+            )
         );
         return 0;
     }

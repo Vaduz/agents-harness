@@ -166,8 +166,8 @@ fn a_marker_lets_a_line_through_only_with_a_known_rule_and_a_reason() {
     );
     passes(&repo);
     for (marker, why) in [
-        ("harness:allow-key named-value", "理由が無い"),
-        ("harness:allow-key everything: a reason", "知らない名前"),
+        ("harness:allow-key named-value", "reason が無い"),
+        ("harness:allow-key everything: a reason", "存在しないルール名"),
         (
             "harness:allow-key github-token: another rule",
             "env.txt の 1 行目: named-value",
@@ -195,10 +195,10 @@ fn an_entry_of_the_settings_takes_effect_from_the_index_and_an_unusable_one_stop
     git_unchecked(&repo, &["add", CONFIG]);
     passes(&repo);
     add(&repo, CONFIG, &entry("env.json", ""));
-    let out = stopped(&repo, "1 件目: 理由が無い");
+    let out = stopped(&repo, "1 件目: reason が無い");
     assert!(out.contains("env.json の 1 行目"), "{out}");
     add(&repo, CONFIG, &entry("gone.json", ", reason = \"test data\""));
-    stopped(&repo, "1 件目: path のファイルが commit の中身に無い");
+    stopped(&repo, "1 件目: path のファイルが commit の内容に無い");
 }
 
 #[test]
@@ -220,10 +220,7 @@ fn a_git_that_fails_stops_the_commit_and_names_the_command_only() {
     let done = run_env(&repo, &[], &[("GIT_INDEX_FILE", index.to_str().unwrap())]);
     let out = said(&done);
     assert_eq!(done.status.code(), Some(1), "{out}");
-    assert!(
-        out.contains("`git diff` が失敗した") && !out.contains(&value()),
-        "{out}"
-    );
+    assert!(out.contains("`git diff` が失敗し") && !out.contains(&value()), "{out}");
 }
 
 /// A pre-commit hook that runs the check of this binary.
