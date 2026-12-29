@@ -1725,8 +1725,8 @@ en_hash = "fdcee353aa8b"
 file = "src/agents_harness/docs/sessions.md"
 ja = "起動を止める条件"
 en = "when-start-stops"
-ja_hash = "155eae2a57a5"
-en_hash = "b341be88cd2e"
+ja_hash = "a1c930d1c0fa"
+en_hash = "dc0c6dc47cab"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"
@@ -1739,8 +1739,8 @@ en_hash = "ae7848660f28"
 file = "src/agents_harness/docs/sessions.md"
 ja = "wsl-の起動直後"
 en = "right-after-wsl-boots"
-ja_hash = "0c2d959883b9"
-en_hash = "ac4a9926c18c"
+ja_hash = "442494e41afe"
+en_hash = "cae468baddfc"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"
@@ -1865,8 +1865,8 @@ en_hash = "dde888a789a1"
 file = "src/agents_harness/docs/sessions.md"
 ja = "organizer-による-worker-の再起動"
 en = "restarting-a-worker-from-the-organizer"
-ja_hash = "d345ea7259dc"
-en_hash = "2083f07c23c3"
+ja_hash = "e42f6f7e3bfe"
+en_hash = "7f88bb14c0ae"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"
@@ -1886,8 +1886,8 @@ en_hash = "c955818b748d"
 file = "src/agents_harness/docs/sessions.md"
 ja = "会話の切り替えと再起動"
 en = "clearing-the-conversation-or-restarting"
-ja_hash = "bcecf826ed53"
-en_hash = "6bd560487480"
+ja_hash = "7cd7a1862270"
+en_hash = "3a21a396baf3"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"

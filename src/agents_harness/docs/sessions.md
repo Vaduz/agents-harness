@@ -59,7 +59,7 @@ Organizer の clone のルートで `harness start` を実行する。配置が�
 
 既にある Worker の clone の固定したバージョンが v2.39.0 より古いとき:
 
-- `harness start`（tmux を起動する前）・`harness workers add`・`harness workers open`・Worker のペインの再起動（`--resume` を除く）は、その clone のペインを開かずに止まる（`--check` も）。
+- `harness start`（tmux を起動する前）・`harness workers add`・`harness workers open`・Organizer が実行する Worker のペインの再起動（`--resume` を除く）は、その clone のペインを開かずに止まる（`--check` も）。
 - 直すには、その clone で `git pull --ff-only` を実行して、もう一度コマンドを実行する。
 - `git pull` を実行するのは、その clone のセッションか人である。コマンドを実行した Organizer は他の clone を進めない。その clone で Worker が動いていれば、その Worker に実行させる。
 
@@ -88,7 +88,7 @@ Organizer の clone のルートで `harness start` を実行する。配置が�
 
 ## WSL の起動直後
 
-WSL のディストリビューションの起動直後は、起動時の `/tmp` の掃除（`systemd-tmpfiles-setup.service`）が終わるまで、`harness start` が起動を待つ。条件は `harness start -h` を参照。
+WSL のディストリビューションの起動直後は、起動時の `/tmp` の掃除（`systemd-tmpfiles-setup.service`）が終わるのを、`harness start` が上限の時間まで待ってから起動する。条件は `harness start -h` を参照。
 
 ## セッション名と Remote Control
 
@@ -332,6 +332,7 @@ Worker が guard（固定したバージョンを起動できない clone で `i
 - 対象の役割は、`--worker N` なら worker に決まり、対象に `AGENT_ROLE` が無くても（手動で起動したペインでも）再起動できる。`--pane <id>` では `--role` の値か対象の `AGENT_ROLE` で決まり、どちらも無ければ止まる。
 - 実行した側が Organizer かは、実行した側の `AGENT_ROLE` だけで判定する。手動で起動した Organizer は、先に `--role organizer` で自分を再起動してから Worker を指定する。
 - `--resume` は、対象のエージェントが動いているフラグを使い回す。claude の Worker には、番号のプロファイル（→ [Worker ごとのモデルと effort](#worker-ごとのモデルと-effort)）を適用する。
+- 使い回すフラグが 1 つも無いペインは、`--resume` でも、実行した側（Organizer）の clone の commit した `[launch]` から作る。
 - `--new` と `--closed` は、実行した側（Organizer）の clone の `[launch]` の `worker_flags`（Codex は `codex_worker_flags`）から作る。`worker_flags` の変更は、タスクの完了ごとの再起動で適用される。
   - 読むのは設定のファイルが HEAD と同じときだけである。読めない設定と型の合わない値は、既定値にせず止まる。
   - `--check` と実行時の出力の「フラグ:」の行は、フラグの出どころと、使わないフラグを出す。
@@ -373,7 +374,7 @@ Organizer は、Issue を閉じたら、担当していた Worker のペイン�
 `--closed` の動作は、`[harness]` の `worker_on_close` が決める。値は `auto`（既定）・`clear`・`restart`・`none` で、それぞれの動作は `harness restart -h` を参照。設定を読んで分岐するのは restart なので、Organizer は設定によらず同じコマンドを実行する。
 
 - `clear` と `/clear` を送る `auto` では、同じプロセスが続き、会話の id だけが新しくなる。
-- `restart` と `--new` と同じ再起動では、止まる条件も `--new` と同じである。
+- ペインを再起動するとき（`restart`、ペインを再起動する `auto`、Codex のペイン）の止まる条件は、`--new` と同じである。`auto` で claude のペインを再起動するときは、下の 5 つの条件も要る。
 - 以前のキー `restart_worker_on_close` は、`worker_on_close` が書かれていないときだけ読む（true は `restart`、false は `none`）。
 - 既定値の定義はコードにある（→ [キーの一覧はコードが正本](./configuration.md#キーの一覧はコードが正本)）。
 

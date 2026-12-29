@@ -59,7 +59,7 @@ When `.gitignore` ignores the harness's hook settings (`.claude/settings.json`, 
 
 When the pinned version of an existing Worker clone is older than v2.39.0:
 
-- `harness start` (before it starts tmux), `harness workers add`, `harness workers open` and a restart of a Worker's pane (except `--resume`) stop without opening a pane for that clone (`--check` too).
+- `harness start` (before it starts tmux), `harness workers add`, `harness workers open` and a restart of a Worker's pane that the Organizer runs (except `--resume`) stop without opening a pane for that clone (`--check` too).
 - To fix it, run `git pull --ff-only` in that clone, then run the command again.
 - The one who runs `git pull` is the session of that clone or a person. The Organizer that ran the command does not advance another clone. If a Worker is running in that clone, have that Worker run it.
 
@@ -88,7 +88,7 @@ Untracked settings files (such as `.env`) reach a Worker neither by a pull nor b
 
 ## Right after WSL boots
 
-Right after a WSL distribution boots, `harness start` waits to start until the boot-time cleanup of `/tmp` (`systemd-tmpfiles-setup.service`) has ended. The conditions are in `harness start -h`.
+Right after a WSL distribution boots, `harness start` waits for the boot-time cleanup of `/tmp` (`systemd-tmpfiles-setup.service`) to end, up to a time limit, before it starts. The conditions are in `harness start -h`.
 
 ## Session names and Remote Control
 
@@ -334,6 +334,7 @@ When a Worker is stopped by the guard (which stops everything except `install` i
 - With `--worker N` the role of the target is worker, and it can be restarted even if the target has no `AGENT_ROLE` (even a pane started by hand). With `--pane <id>` the role is decided by the value of `--role` or the target's `AGENT_ROLE`, and if neither exists, it stops.
 - Whether the side that ran it is an Organizer is judged only by the `AGENT_ROLE` of that side. An Organizer started by hand first restarts itself with `--role organizer`, then specifies a Worker.
 - `--resume` reuses the flags that the target agent is running with. To a claude Worker, the profile of its number (→ [Model and effort for each Worker](#model-and-effort-for-each-worker)) is applied.
+- For a pane with no flag to reuse, the flags are built, also with `--resume`, from the committed `[launch]` in the clone of the side that ran it (the Organizer).
 - `--new` and `--closed` build the flags from `worker_flags` (`codex_worker_flags` for Codex) of `[launch]` in the clone of the side that ran it (the Organizer). A change to `worker_flags` applies at the restart after each task is completed.
   - The settings are read only when the file is the same as HEAD. Unreadable settings and values of the wrong type stop it instead of being replaced with the default.
   - The "Flags:" line of `--check` and of the output when it runs shows where the flags came from and the flags that are not used.
@@ -375,7 +376,7 @@ After closing an Issue, the Organizer runs `harness restart --worker N --closed`
 What `--closed` does is decided by `worker_on_close` in `[harness]`. The values are `auto` (the default), `clear`, `restart` and `none`; what each does is in `harness restart -h`. It is restart that reads the settings and branches, so the Organizer runs the same command whatever the settings are.
 
 - With `clear`, and with an `auto` that sends `/clear`, the same process goes on and only the conversation id is new.
-- With `restart`, and with a restart the same as `--new`, the conditions that stop it are also the same as for `--new`.
+- When the pane is restarted (`restart`, an `auto` that restarts the pane, and a Codex pane), the conditions that stop it are those of `--new`. When `auto` restarts a claude pane, the five conditions below are also required.
 - The earlier key `restart_worker_on_close` is read only when `worker_on_close` is not written (true is `restart`, false is `none`).
 - The default is defined in the code (→ [The code is the authoritative list of keys](./configuration.md#the-code-is-the-authoritative-list-of-keys)).
 

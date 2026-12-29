@@ -1246,7 +1246,7 @@ The conversation of open:
 - --new opens a new conversation. Use it when the previous conversation should not be continued. A Codex Worker takes only --new.
 - --resume opens the transcript of the clone (`<id>.jsonl` under `~/.claude/projects/`) that was written last.
 - --resume <conversation id> opens that conversation. The id is a lower-case UUID, and the clone needs its transcript.
-- --check lists the candidates, newest first.
+- --check lists the candidates, newest first, and shows whether one matches the conversation that the task record holds.
 
 The values of set:
 - Without both --model and --effort, it takes the values of worker_odd_* or worker_even_* in [launch] that match the number.
