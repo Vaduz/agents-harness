@@ -13,8 +13,8 @@ use std::path::{Path, PathBuf};
 use crate::message::core::ids::file_safe;
 use crate::sha256;
 
-/// Whether `cwd` is `clone` or somewhere under it. This is the one rule for "the session works in this clone" (the guard of the phases, the pull guard of the dashboard, `Peer::works_in`, the Organizer's candidates, the task alerts and
-/// the tmp cleanup all read it). It compares path components and does not touch the file system, so a directory beside the clone whose name only starts the same (`<clone>2`) is not inside, and a trailing `/`, `//` or `/./` do not
+/// Whether `cwd` is `clone` or somewhere under it. This is the one rule for "the session works in this clone" (the guard of the phases, the pull guard of the dashboard, `Peer::works_in`, the Organizer's candidates and the task alerts
+/// all read it). It compares path components and does not touch the file system, so a directory beside the clone whose name only starts the same (`<clone>2`) is not inside, and a trailing `/`, `//` or `/./` do not
 /// matter. A caller that compares with a directory a process reports resolves the links of both sides first (`watch::io::sessions::in_clone::mark`).
 pub fn inside(cwd: &Path, clone: &Path) -> bool {
     cwd.starts_with(clone)

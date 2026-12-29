@@ -11805,10 +11805,6 @@ text = "deletes the leftover working directories of a Worker clone whose task is
 source = "c94b78b18af2"
 text = "A working directory could not be deleted: {name} ({why})"
 
-[tmp_clean.no_session_id]
-source = "354d0dbcf8df"
-text = "No working directory is deleted: the id of a conversation of a session in the clone cannot be read, so it cannot be said whether the owners are running"
-
 [tmp_clean.no_such_worker]
 source = "e7556c3b27de"
 text = "The clone of Worker {number} is not next to this clone ({name})"
@@ -12688,3 +12684,35 @@ text = "Check with harness message list whether the message is there. If it is, 
 [message.nothing_sent]
 source = "7b390b4c8c9b"
 text = "nothing was sent"
+
+[tmp_clean.gap_no_home]
+source = "ae1170aa8ad2"
+text = "no Claude home can be named (neither HOME nor CLAUDE_CONFIG_DIR)"
+
+[tmp_clean.gap_unlisted]
+source = "b0dd2874cc6c"
+text = "{dir} cannot be listed ({why})"
+
+[tmp_clean.gap_ps]
+source = "a0e96187e18a"
+text = "ps failed"
+
+[tmp_clean.gap_unrecorded]
+source = "4fcc9c7b285b"
+text = "the record of a running claude cannot be read ({sessions})"
+
+[tmp_clean.records_unread]
+source = "ccac108101e2"
+text = "Deleting no working directory: the records of the sessions cannot be read: {why}"
+
+[tmp_owners.records_unread]
+source = "650ea281d3e2"
+text = "The records of the sessions cannot be read: {why}. Do not delete a directory shown as \"unknown\"."
+
+[tmp_clean.gap_other_home]
+source = "7a4102b307f3"
+text = "a claude or codex of another HOME is running, and this HOME has no record of a running session ({sessions}; records in {dir})"
+
+[tmp_clean.gap_none_read]
+source = "1320f58a7bdc"
+text = "the command runs inside an agent session, but no running session is read (Claude keeps them in {dir})"
