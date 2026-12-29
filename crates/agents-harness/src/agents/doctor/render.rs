@@ -1,5 +1,6 @@
 //! The output of doctor for people: the lines of an item, the lines under it, and the summary.
 
+use crate::i18n::{features, language};
 use crate::msg;
 use crate::pyjson::{self, value::Json as J};
 
@@ -201,7 +202,8 @@ fn details(row: &Row, refs: &Refs, state: State, verbose: bool) -> Vec<Detail> {
     if state == State::Implemented {
         return out;
     }
-    for (_, name, at) in &refs.overview {
+    for (id, name, at) in &refs.overview {
+        let name = features::name(language::current(), id, name);
         out.push(Detail::plain(HEAD_OVERVIEW, format!("{at}  {name}")));
     }
     if let Some((function, at)) = &refs.check {
