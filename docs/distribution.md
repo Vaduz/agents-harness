@@ -7,7 +7,8 @@
 ハーネスは mise で固定したバージョンを入れ、派生リポジトリに届けた sh の bootstrap から起動する。設計は
 [docs/decisions/architecture.md / 配布は mise 経由にし、派生には sh の bootstrap だけを届ける](./decisions/architecture.md#配布は-mise-経由にし派生には-sh-の-bootstrap-だけを届ける)。
 配布の方式（github backend・実行ファイルの名前・Release の資産）は
-[Rust の実行ファイルの形](./package.md#rust-の実行ファイルの形)、配線で混ぜるキーと guard を起動できないときの扱いは
+[Rust の実行ファイルの形](./package.md#rust-の実行ファイルの形)、配線で混ぜるキーは
+[.claude/settings.json でマージするキー](#claudesettingsjson-でマージするキー)、guard を起動できないときの扱いは
 [hook の配線](./package.md#hook-の配線)、tag と Release の決まりは
 [docs/release.md / バージョンと tag](./release.md#バージョンと-tag)、CLI の入れ方は
 [docs/install.md / ハーネスの CLI を入れる](./install.md#ハーネスの-cli-を入れる)に書く。
@@ -169,13 +170,13 @@
 - 道具が書く記録 — バージョンの固定（.config/mise/conf.d/agents-harness.toml の 1 行。init と `sync --to` が書く）と、
   バージョンの固定ファイル（.agents/harness/harness-pin.toml）の「前に届けた一覧」の欄（`delivered`）と「届けた文書の言語」の欄
   （`language`）。どちらも sync が書く。
-  バージョンの固定ファイルの形の正本は `crates/agents-harness/src/pin/files.rs`。sync はほかのキーとコメントを残し、`delivered` の
-  塊と `language` の行だけを書き換える（[docs/distribution.md / バージョンの固定](#バージョンの固定)）。
+  バージョンの固定ファイルの形と書き換え方は[バージョンの固定](#バージョンの固定)。
 
 決めたこと。
 
 - 届けるファイルは、導入したバージョンと完全に一致させる。実行権限も比べる（中身だけを比べる写し方では
-  実行権限の変更が届かなかった）。書く前に一覧を出し、`--check` では 1 バイトも書かない。
+  実行権限の変更が届かなかった）。書く前に一覧を出し、`--check` では 1 バイトも書かない（→
+  [docs/decisions/sync.md / 届けるファイルは中身と実行権限の両方を同梱したバージョンに一致させる](./decisions/sync.md#届けるファイルは中身と実行権限の両方を同梱したバージョンに一致させる)）。
 - 新しいバージョンで届けなくなったファイルは消す。消す対象は、バージョンの固定ファイルに記録した「前に届けた一覧」から
   引く。前のバージョンの届けるファイルの一覧は、派生リポジトリの手元に残らないため。
   - 記録が無い clone（初回）では何も消さない。記録に在っても、絶対パス・`..` を含むもの・`.git` の中は
@@ -184,16 +185,17 @@
 - 実行権限は一覧で宣言し、同梱したファイルの mode は使わない。
 - symlink を張る場所に実体（ディレクトリかファイル）が在るとき、届けるファイルの親に symlink が挟まる
   ときは、書かずに知らせる。中身を消さないためと、clone の外へ書かないため。
-- 届けるファイルは追跡して commit する。
 - 設定の雛形（全行コメントの `.config/agent-harness.toml`）は、無いときだけ init が書く。中身はコードの
   既定値から作る（→
   [設定を埋める / 配る設定は全行コメントで既定値を見せる](../src/agents_harness/docs/configuration.md#配る設定は全行コメントで既定値を見せる)）。
-  雛形のままの設定は、同じ実行で当てる seed の設定に置き換わる（→
+  雛形のままの設定は、init が同じ実行で当てる seed の設定に置き換わる。`--no-template` のときと、固定するバージョンが
+  いま起動しているバージョンと違うときは init が seed を当てないので、後の `template apply` で置き換わる（→
   [docs/decisions/template.md / init が置いた設定の雛形のままなら bootstrap がテンプレートの設定で置き換える](./decisions/template.md#init-が置いた設定の雛形のままなら-bootstrap-がテンプレートの設定で置き換える)）。節の一覧は
   点検（T02・T09）と init が同じ 1 か所（`crates/agents-harness/src/config/defaults.rs`）から読む。2 つが同じ一覧を読むことと、コメントの値が既定値と同じことは
   `crates/agents-harness/tests/lib_config.rs` と `crates/agents-harness/tests/agents_init.rs` が見る。
 - 役割文は写す。配置（`.agents/harness/tmuxp.yaml`）がファイルのパスで読み、起動係（`harness start`）が役割文の
-  有無で古い clone を見分けるのにも使う（→ [複数エージェントで回す / 起動の形](../src/agents_harness/docs/multi-agent.md#起動の形)）。
+  有無で古い clone を見分けるのにも使う（→ [複数エージェントで回す / 起動の形](../src/agents_harness/docs/multi-agent.md#起動の形)・
+  [docs/decisions/delivery.md / 役割文はハーネスの置き場の下に届ける](./decisions/delivery.md#役割文はハーネスの置き場の下に届ける)）。
 
 # .claude/settings.json でマージするキー
 
@@ -226,6 +228,7 @@
   置き場のパスを変えなければ目次を書き換えずに済む。
 - 理由 — エージェントは目次のリンクを辿ってファイルを読む。リンク先がリポジトリの中の追跡ファイルなら、
   新しい clone でもクラウドでも、ネットワーク無しで読め、見出しの実在も文書の検査で見られる（→
+  [docs/decisions/delivery.md / ハーネスの文書は派生リポジトリへ写して届ける](./decisions/delivery.md#ハーネスの文書は派生リポジトリへ写して届ける)・
   [文書の書き方 / リンクはファイルと見出し込みで書く](../src/agents_harness/docs/documentation.md#リンクはファイルと見出し込みで書く)）。
 - 決まり — docs/ の文書からのリンクは docs/ の中だけにする。skill・hook の README・道具の README へは
   リンクせず、名前で名指す。このリポジトリ（src/agents_harness/docs/）と派生リポジトリ
@@ -284,7 +287,8 @@ seed の輸出元だったテンプレートのリポジトリ（この文書で
 
 - 当てる言語は、対象の clone の設定の `[language] repository` で決まる（訳の在る seed は訳を、無い seed は原文を当てる）。
 - seed の目次（AGENTS.md）は、届ける文書の見出しを網羅する（→ [docs/decisions/template.md / seed の目次は届ける文書の見出しを網羅する](./decisions/template.md#seed-の目次は届ける文書の見出しを網羅する)）。
-- Node の lint と整形の設定の単位と、function-extraction の skill の単位は、当てる条件 node（言語ガードの判定）を持つ。
+- Node の lint と整形の設定の単位と、function-extraction の skill の単位は、当てる条件 node（言語ガードの判定）を持つ。Node の無い
+  clone にはこれらを置かず、後で package.json を置いてテンプレートを当てると置かれる。
 - 派生リポジトリ側の記録（当てた単位・断った単位・当てた時の blob の名前）は .config/agent-harness-template.toml に置く。
   書く経路は `template apply` と `install`。
 - 新しいリポジトリにも既存のリポジトリにも `harness init` を打ち、同梱した seed も同じ実行の中で当たる（手順は
