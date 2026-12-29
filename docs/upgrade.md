@@ -11,15 +11,18 @@
 | --- | --- | --- |
 | 入れたリポジトリで固定したバージョン | ハーネスのファイル（bootstrap・git の hook・ハーネスの文書・skill・役割文・配線）とバージョンの固定 | push の形では Claude のセッションの開始時の自動のバージョンアップ、PR の形（既定）では Organizer の PR。どちらでも `harness sync --to` |
 | seed | README・`AGENTS.md`・設定の雛形など、入れたリポジトリが育てるファイル | `harness install` か `harness template apply` |
-| 端末の CLI | リポジトリの外で起きる `harness`（リポジトリを用意するときの `harness init`） | `mise use -g` |
+| 端末の CLI | リポジトリの外で起動する `harness`（リポジトリを用意するときの `harness init`） | `mise use -g` |
 
 # バージョンアップの前に読むもの
 
 バージョンアップする人がすること（何が見えるか・何をするか）は、各 Release の本文（英語）の「After upgrading」にあります。
 バージョンアップの前にすることがある Release は、「Before upgrading」にも書きます。一覧は
 [Releases](https://github.com/Vaduz/agents-harness/releases) です。
-複数のバージョンをまとめて上げるときは、固定しているバージョン（`harness version`）より後の Release の本文を全部読みます。
-次のコマンドは、それを古い順に出します。`from` を、固定しているバージョンの tag にします。
+
+複数のバージョンをまとめて上げるときは、固定しているバージョンより後の Release の本文を全部読みます。
+固定しているバージョンは `harness version` で確認します。
+
+次のコマンドは、その本文を古い順に出します。`from` は、固定しているバージョンの tag にします。
 
 ```bash
 from=v2.53.0
@@ -34,174 +37,295 @@ repo=Vaduz/agents-harness
 
 Release の本文が `docs/upgrade.md` の節の名前を挙げているときは、その Release の tag の `docs/upgrade.md` を読みます。
 
-# 自動のバージョンアップ
+# 入れたリポジトリをバージョンアップする
 
-自動のバージョンアップの形は、設定 `[tasks] flow` で変わります。
+誰がバージョンアップするかは、作業の流れの設定 `[tasks] flow` で変わります。
 
-PR の形（既定）では、どの clone も、セッションの開始時に自動ではバージョンアップしません。新しい Release があることを
-知らせるだけで、何も書かず、commit もしません。Organizer が、担当を受け入れた後に新しい Release を確認し、branch で
-`harness sync --to <tag>` を打って commit し、PR を出して自分で merge します。Worker の clone は、次の担当の始めに既定の
-ブランチを取り込んで受け取ります。Organizer を置かないリポジトリでは、持ち主が同じように PR で取り込みます。
-`auto_update = false` のときは、Organizer はユーザの指示があるときだけ取り込みます。
-（→ [docs/decisions/sync.md / PR の形ではセッションの開始時に自動ではバージョンアップせず、Organizer が PR で取り込む](./decisions/sync.md#pr-の形ではセッションの開始時に自動ではバージョンアップせずorganizer-が-pr-で取り込む)）
+- PR の形（既定） — Organizer が Pull Request で取り込みます。
+- push の形（`[tasks] flow = "push"`） — Claude のセッションの開始時に、ハーネスが自動で行います。
 
-ここから下は、push の形（`[tasks] flow = "push"`）です。
+PR の形では、次の順に取り込みます。
 
-Claude のセッションの開始時に、ハーネスが最新の Release へ自動でバージョンアップし、変わったファイルだけを
-commit します（push はしません）。バージョンアップしたと知らせを受けたセッションは、`.agents/harness/bin/bootstrap restart --resume` で再起動します。
-hook の本体が変わるためです。名前で呼ぶ `harness` は、セッションを開始した時点の古いバージョンのままのことがあるので、固定したバージョンを起動する bootstrap の形で打ちます。
+1. Organizer が、担当を受け入れた後に新しい Release を確認します。
+2. branch で `harness sync --to <tag>` を打って commit します。
+3. Pull Request を出して、自分で merge します。
+4. Worker の clone は、次の担当の始めに既定のブランチを取り込んで受け取ります。
 
-- 最新は、ユーザの mise の設定 `minimum_release_age` に従って選びます。既定では、Release を作ってから 24 時間たつまで
-  自動ではバージョンアップされません。ユーザが global の設定でこの値を短くすれば、自動のバージョンアップもその分早まります。
-- ハーネスが触るファイル（届けたファイル・配線・バージョンの固定）に未 commit の変更が在るときと、merge や rebase の
-  途中では、バージョンアップせずに知らせるだけにします。
-- origin の既定の branch の固定が、その clone の固定より新しいときも、バージョンアップせずに知らせるだけにします
-  （commit もステージもしません）。上げる直前に、origin の既定の branch を `git fetch` してから読みます（端末では
-  問い合わせず、20 秒で打ち切ります。届かなければ、手元の `origin/<branch>` を読みます）。知らせの「取り込むこと」に従って
-  `git pull --ff-only` を打つと、固定は origin のものになります。
-- commit できなかったとき（commit 前の検査が落ちる・上限に当たる）は、バージョンアップした変更を、ステージごと戻します。clone は上げる前の状態になり、`git pull` を
-  止めません。知らせが、何が落ちたか・戻したこと・手で上げる方法を言い、理由の全文は `.git/agents-harness-auto-update.log` に残ります。同じバージョンは、次のセッションの
-  開始では試さず、知らせるだけにします。新しい Release が出ると、また試します。手で上げるときは、commit 前の検査が通る形にしてから、`harness sync --to <tag>` を打ちます。
-  上げる前から変更が在ったファイル（新しいバージョンが新しく届ける場所に、自分のファイルを置いていたとき）は、作業ツリーに触れず、ステージだけを戻します。
-  戻せなかったとき（`.git/index.lock` が在るなど）は、ステージしたまま残し、知らせが残ったファイルを言います。
+Organizer を置かないリポジトリでは、持ち主が同じように Pull Request で取り込みます。
+どの clone も、セッションの開始時には、新しい Release があることを知らせるだけです。何も書かず、commit もしません。
 
-# すぐバージョンアップする
+この形にした理由は
+[docs/decisions/sync.md / PR の形ではセッションの開始時に自動ではバージョンアップせず、Organizer が PR で取り込む](./decisions/sync.md#pr-の形ではセッションの開始時に自動ではバージョンアップせずorganizer-が-pr-で取り込む)
+にあります。
 
-`harness sync --to <tag>` で tag を明示します（tag を省いた形などの引数は、[docs/commands.md / sync](./commands.md#sync) にあります）。sync は、届けた・書き換えた・消したファイルを、パスを名指して `git add` でステージして終わります（commit はしません。
-sync の前からステージしていた変更と、ステージしていない編集には触れません）。「次にすること」が、ステージしたファイルの数を
-言います。`git diff --cached` で中身を確認してから commit します。ステージに失敗したとき（`.git/index.lock` が在るなど）は、
-「次にすること」に出る `git add` の行を打ちます。
-git add と commit は、それぞれ単独のコマンドで打ちます。バージョンの固定のパスを for などに渡したり、宛先が変数のリダイレクトを
-付けたりすると、固定を守る guard が止めるためです。
+## 自動のバージョンアップ
 
-# 自動のバージョンアップを止める
+自動のバージョンアップがあるのは、push の形だけです。
 
-`.config/agent-harness.toml` に `[harness]` と `auto_update = false` を書きます。新しい Release があることは、引き続き知らせます。
-PR の形では、もともと自動ではバージョンアップしないので、この値は Organizer が取り込むかどうかだけを決めます。
+Claude のセッションの開始時に、ハーネスが最新の Release へバージョンアップし、変わったファイルだけを commit します。push はしません。
 
-# clone を複数使うとき
+最新の Release は、ユーザの mise の設定 `minimum_release_age` に従って選びます。
+既定では、Release を作ってから 24 時間たつまで、自動ではバージョンアップしません。global の設定でこの値を短くすると、その分早まります。
 
-PR の形では、clone はバージョンアップの commit を作りません。固定は、Organizer の PR が merge された後の既定のブランチを取り込んで受け取ります。
+バージョンアップしたと知らせを受けたセッションは、hook の本体が変わるので、次のコマンドで再起動します。
 
-push の形では、それぞれの clone が、origin の固定と同じか、origin の固定より新しい固定へ上げる commit を作ります。main は rebase で取り込みます。
-先に main に入った同じ中身の commit と重なる自分の commit は、git が落とします。固定を origin が先に上げた clone（遅れた clone）は、
-origin の固定のほうが新しいので上げず、知らせるだけです。origin を取り込めば、固定は origin のものになります。
+```bash
+.agents/harness/bin/bootstrap restart --resume
+```
 
-バージョンの固定のファイル（mise の conf.d に置いたもの）に衝突の印（`<<<<<<<`）が入った clone でも、guard は動きます
-（`git rebase --abort`・`git rebase --skip`・`git merge --abort`・`git status` は通ります）。固定のファイルはエージェントが直接直せないので、
-衝突した commit が自動のバージョンアップの commit なら `git rebase --skip` で飛ばすと、origin の固定が残ります。セッションの頭の知らせと
-`harness doctor` の T13 が、この直し方を言います。
+名前で呼ぶ `harness` は、セッションを開始した時点の古いバージョンのことがあります。そのため、固定したバージョンを起動する bootstrap の形で打ちます。
 
-新しいバージョンで足された設定のキーは、全部の clone がそのバージョンへ上がった後に書きます。前のバージョンの `harness doctor` は、
-知らないキーを T02 の defect にします。
+バージョンアップしない条件は
+[自動のバージョンアップがされないとき](#自動のバージョンアップがされないとき)にあります。
 
-# codex の hook を信頼し直す
+## すぐバージョンアップする
 
-sync で `.agents/hooks.json` が変わったときは、codex を次に起動したら hook の review で信頼し直します。中身が変わると
-Codex は信頼の hash が合わず review を求め、信頼しないと Codex では guard が動きません。信頼し直すまで、Codex のセッションは送り箱の
-メッセージを届けず、保留したメッセージの通知も受け取りません。
+PR の形では、branch を作ってから行い、commit を Pull Request で入れます。
+
+1. tag を指定して sync を打ちます。
+
+   ```bash
+   harness sync --to <tag>
+   ```
+
+2. ステージされた内容を確認します。
+
+   ```bash
+   git diff --cached
+   ```
+
+3. commit します。
+
+tag を省く形などの引数は、[docs/commands.md / sync](./commands.md#sync) にあります。
+
+sync は、届けた・書き換えた・消したファイルを、パスを指定して `git add` でステージします。commit はしません。
+sync の前からステージしていた変更と、ステージしていない編集には触れません。ステージしたファイルの数は、出力の「次にすること」に出ます。
+
+エージェントが打つときは、`git add` と `git commit` をそれぞれ単独のコマンドにします。
+バージョンの固定のパスを `for` に渡す形や、宛先が変数のリダイレクトを付ける形は、固定を守る guard が止めます。
+
+## 自動のバージョンアップを止める
+
+`.config/agent-harness.toml` に次の 2 行を書きます。
+
+```toml
+[harness]
+auto_update = false
+```
+
+新しい Release があることは、引き続き知らせます。
+
+PR の形では、もともと自動ではバージョンアップしません。この値を `false` にすると、Organizer はユーザの指示があるときだけ取り込みます。
 
 # seed の更新を受け取る
 
-seed はリポジトリの持ち物で、ハーネスをバージョンアップしても（セッションの開始時の自動のバージョンアップでも）変わりません。
-更新は次のどちらかで受け取ります。
+seed はリポジトリの持ち物です。ハーネスをバージョンアップしても、seed は変わりません。セッションの開始時の自動のバージョンアップでも同じです。
+更新は、次の手順で受け取ります。
 
-- `harness install` — 固定したバージョンを入れた後に、そのバージョンに同梱した seed を当てます。
-- `harness template apply --check` で単位ごとの結果を見てから、`harness template apply` を打ちます。
+1. 単位ごとの結果を確認します。
 
-`harness template apply` は、書き終えた後に、置いた・上書きした・当てたファイル、`--resolved` で記録したファイル、書いた記録を、
-パスを名指して `git add` でステージして終わります（commit はしません。apply の前からステージしていた変更と、ステージして
-いない編集には触れません。当てられずに飛ばしたファイルと、`tmp/` の下に出した結果はステージしません）。「次にすること」が、
-ステージしたファイルの数を言います。`git diff --cached` で中身を確認してから commit します。ステージに失敗したとき
-（`.git/index.lock` が在るなど）は、「次にすること」に出る `git add` の行を打ちます。`--check` は何もステージせず、ステージする
-パスを一覧に出します。`harness install` が当てた seed も、同じようにステージされます（commit はしません）。
+   ```bash
+   harness template apply --check
+   ```
 
-当て方（手を入れた seed のマージ、要らない単位を断る、当てられなかったファイルを記録する）は、
+2. 当てます。
+
+   ```bash
+   harness template apply
+   ```
+
+3. `git diff --cached` で内容を確認して commit します。
+
+手を入れた seed のマージ、要らない単位を断る方法、当てられなかったファイルの記録は、
 [docs/commands.md / template](./commands.md#template)（`harness template -h` の出力）にあります。
 
-バージョンによっては、seed をやめて、ハーネスが管理するファイルに替えたり、なくしたりします。そのときの sync は、前に seed として
-置かれた写しのうち、手を入れていないもの（ハーネスが置いたままのもの）を消します。手を入れた写しと、リポジトリが自前で育てた同じ名前の
-ファイルと、その seed の単位を断ったリポジトリの写しは、書き換えも削除もせず、sync の一覧の「前の seed の写しで、手を入れてあるか、単位を断ってあるもの」に出します。要らなければ手で消します。
+`harness template apply` は、書いたファイルと記録を、パスを指定して `git add` でステージします。commit はしません。
 
-依存の脆弱性の確認は、リポジトリの設定（Dependabot alerts と security updates）に任せます。有効かどうかは `harness doctor` の
-GH が GitHub から読みます（読むだけで、有効にはしません）。管理下の workflow（`.github/workflows/harness-checks.yml`）を置きたくない
-リポジトリは、設定の `[github] workflows = false` にします（次の sync が消します）。
+- ステージするのは、置いた・上書きした・当てたファイル、`--resolved` で記録したファイル、書いた記録です。
+- 当てられずに飛ばしたファイルと、`tmp/` の下に出した結果は、ステージしません。
+- apply の前からステージしていた変更と、ステージしていない編集には触れません。
+- `--check` は何もステージせず、ステージするパスを一覧に出します。
 
-`harness install` は、seed を当てた記録（.config/agent-harness-template.toml）が無いリポジトリと、CI の中（環境変数 CI か
-GITHUB_ACTIONS が true など）と、Claude Code のクラウドのセッション（環境変数 CLAUDE_CODE_REMOTE が true）では当てません。`harness install` はエージェントが確認なしに打てるので、記録が無いリポジトリの 1 回目（無い
-seed を全部置きます）は、人が `harness template apply --check` で見て、要らない単位を断ってから `harness template apply`
-を打ちます。`harness init` で作ったリポジトリには記録があります。
+## harness install で当てる
 
-tmux の配置（`.agents/harness/tmuxp.yaml`）はハーネスの持ち物で、バージョンアップのたびに新しい中身になります。
-`.config/tmuxp.yaml` があると、`harness start` はそちらを読みます。ハーネスが seed として置いた `.config/tmuxp.yaml` は、手を入れて
-いなければ sync が消します。手を入れた写しと、seed の tmuxp の単位を断っているリポジトリの写しは消さず、「次にすること」に消してよい
-旨を出します。ハーネスの配置に替えるときは、その写しを消してから `harness start` を打ちます。
-自前の配置の起動の行が、バージョンアップで消えたファイルのパスを名指しているときは、sync が「次にすること」にその旨を出します
-（自動のバージョンアップでは、成功の知らせの末尾に同じ項を出します）。
+固定したバージョンを入れるときに `harness install` を打つと、そのバージョンに同梱した seed も当て、同じようにステージします。
+
+次の場合、`harness install` は seed を当てません。
+
+- seed を当てた記録（`.config/agent-harness-template.toml`）が無いリポジトリ。
+- CI の中（環境変数 `CI` か `GITHUB_ACTIONS` が `true` など）。
+- Claude Code のクラウドのセッション（環境変数 `CLAUDE_CODE_REMOTE` が `true`）。
+
+記録が無いリポジトリの 1 回目は、無い seed を全部置くので、人が行います。`harness install` は、エージェントが確認なしに打てるためです。
+`harness template apply --check` で確認し、要らない単位を断ってから `harness template apply` を打ちます。
+`harness init` で seed を当てて作ったリポジトリ（`--no-template` を付けないもの）には、記録があります。
+
+## 廃止された seed の写し
+
+バージョンによっては、seed を、ハーネスが管理するファイルに替えたり、廃止したりします。そのときの sync は、前に seed として置いた写しを次のように扱います。
+
+- 手を入れていない写し（ハーネスが置いたままのもの）は消します。
+- 手を入れた写しと、その seed の単位を断ったリポジトリの写しは、残します。
+- リポジトリが自分で作った同じ名前のファイルも、残します。
+
+残した写しは、sync の一覧の「前の seed の写しで、手を入れてあるか、単位を断ってあるもの」に出ます。要らなければ手で消します。
+
+## tmux の配置
+
+tmux の配置 `.agents/harness/tmuxp.yaml` はハーネスの持ち物で、バージョンアップのたびに新しい内容になります。
+`.config/tmuxp.yaml` があると、`harness start` はそちらを読みます。
+
+`.config/tmuxp.yaml` がハーネスの置いた seed のままなら、sync が消します。
+手を入れた写しと、seed の tmuxp の単位を断っているリポジトリの写しは残り、消してよいことが「次にすること」に出ます。
+ハーネスの配置に替えるときは、その写しを消してから `harness start` を打ちます。
+
+自分の配置の起動の行が、バージョンアップで消えたファイルのパスを指定しているときは、sync の「次にすること」に出ます。
+自動のバージョンアップでは、成功の知らせの末尾に同じ内容が出ます。
 
 # CLI をバージョンアップする
 
-ユーザの端末で `mise use -g github:Vaduz/agents-harness@<バージョン>` を打ちます。リポジトリの外で起きる CLI（リポジトリを用意するときの
-`harness init`）を新しいバージョンにするためです。リポジトリの中で起きるバージョンは変わりません。
+ユーザの端末で `mise use -g github:Vaduz/agents-harness@<バージョン>` を打ちます。
 
-バージョンを省いた `harness init` は、この CLI が古くても、最新の Release を固定してその版の seed を当てます。
-CLI を先にバージョンアップしなくても、新しいリポジトリは最新で入ります（`--version <tag>` で固定するバージョンを決めることもできます）。
-最新の Release のほうが起動している CLI より古いとき（公開から日が浅い Release を使わない設定で、新しい Release が隠れているなど）は、下げずに、
-起動している CLI のバージョンを固定します。
+変わるのは、リポジトリの外で起動する CLI だけです。リポジトリを用意するときの `harness init` がこれに当たります。
+リポジトリの中で起動するバージョンは変わりません。
 
-# 遅れたセッションの自動の再起動
+新しいリポジトリを作るだけなら、CLI を先にバージョンアップする必要はありません。
+バージョンを省いた `harness init` は、CLI が古くても、最新の Release を固定して、そのバージョンの seed を当てます。
+固定するバージョンは `--version <tag>` で指定できます。
 
-`harness watch` は、CLI（`claude`・`codex`）を新しくした後も古いバージョンで動き続けているセッションを、5 分 idle が続いた時点で、
-会話を続けて自分で再起動します。対象は、その watch のリポジトリ（その clone と、隣の Worker の clone）のセッションで、
-Claude と Codex の両方です。既定で有効です。
-すでに動いている `harness watch` は、起動し直すまで、起動した時のバージョンのふるまいのままです。
-
-- 止めるのは `.config/agent-harness.toml` の `[watch]` の `sessions_auto_restart = false`。`harness watch --once` は再起動しません。
-- 再起動は、入力欄に書きかけの文があるセッション、保留のメッセージがあるセッション、役割が無く再起動で失う起動時のフラグがあるセッション、
-  ペインの起動コマンドが `claude` か `codex` を起動する行を含むセッション（`zsh -ic "claude …; exec zsh"` の形。再起動すると、そのコマンドが役割の環境変数なしで実行し直されます）、
-  busy・waiting の（背景の shell・monitor・subagent が動いている間を含む）セッションを見送り、理由をイベントログに出します。
-  起動コマンドの見送りは、ペインを対話シェルで起動し直して起動の行を打つ形にすると、次の見直しで再起動します
-  （→ [src/agents_harness/docs/multi-agent.md / 起動の形](../src/agents_harness/docs/multi-agent.md#起動の形)）。
-- 担当が終わった Worker は、この自動の再起動とは別に、Organizer が `harness restart --worker <番号> --closed` を打つと、既定（`worker_on_close = "auto"`）では、
-  その Worker の CLI のバージョンが導入済みより遅れていればペインを建て直し（Remote Control のセッションを新しくして、スマートフォンへ新しいセッションの通知を送る）、
-  遅れていなければ `/clear` で会話だけを新しくします（遅れているかを決められないときも `/clear`）。遅れの判定は、この節の watch と同じです。担当の終わりに遅れを直すので、
-  遅れた Worker が、担当の終わりの後に、もう 1 回、watch の再起動を受けることは起きにくくなります。いつも `/clear` にするには、`.config/agent-harness.toml` の
-  `[harness]` に `worker_on_close = "clear"` を、いつも建て直すには `"restart"` を書いて commit します（キー `restart_worker_on_close` も読みます）。
-- 再起動すると、古いプロセスの中の、notify_when_idle の予約は届かなくなります。見に行く側が、通知を待たずに起動時刻を見ます
-  （→ [src/agents_harness/docs/multi-agent.md / 判断の落とし穴](../src/agents_harness/docs/multi-agent.md#判断の落とし穴)）。
-
-# 古い実行ファイルが PATH に残っている間
-
-長く動いているセッションは、起動した時の `PATH` を持ち続けます。`mise activate` は固定のバージョンの置き場を `PATH` の先頭に入れるので、
-バージョンアップの後も、そのセッションの中で名前 `harness` で打つコマンドは、起動した時の古い実行ファイルで動きます
-（hook は bootstrap を通るので、固定のバージョンで動きます）。`PATH` に残っている実行ファイルのバージョンは、`/proc/<pid>/environ` の `PATH` で見られます。
-
-- 引き継ぎを持つバージョンの `harness` は、名前で打っても、その clone の bootstrap（`.agents/harness/bin/bootstrap`。ハーネスのリポジトリでは
-  `src/agents_harness/bin/bootstrap`）へ同じ引数で引き継いで実行し、引き継いだことを 1 行で知らせます。固定のバージョンと同じなら、何も変わりません。
-  `version`・`hook`・`--version`・`--help` は引き継ぎません
-  （→ [docs/decisions/sync.md / 名前で打った harness が固定したバージョンと違えばその clone の bootstrap へ引き継ぐ](./decisions/sync.md#名前で打った-harness-が固定したバージョンと違えばその-clone-の-bootstrap-へ引き継ぐ)）。
-- 引き継ぎを持たない古いバージョンが `PATH` に残っている間は、引き継がれません。既に配ったバージョンの実行ファイルは変えられないためです。
-  `.agents/harness/bin/bootstrap <下位コマンド>` の形で打つか、セッションを再起動します（`.agents/harness/bin/bootstrap restart --resume`）。
-  再起動すると、新しいセッションの `PATH` は、その時の固定のバージョンになります。
-- `harness version` の「起動している package」の行と、`harness doctor` の T17 が、名前で打つ実行ファイルが固定と違うことを知らせます。
-
-# 新しく起動した Worker のペインの PATH
-
-新しく起動したペインも、起動した時点の clone の固定したバージョンの実行ファイルを `PATH` に持ちます。前から在る Worker の clone の固定が古いまま
-`harness workers add`・`harness start`・`harness restart --worker <番号> --new` でペインを開くと、clone の固定が後で上がっても、そのセッションの
-名前 `harness` は古い実行ファイルで動きます。古い実行ファイルが `tasks` を持たないと、割り当ての文の `harness tasks report` が「知らない下位コマンド: tasks」で落ちます。
-
-- 固定が v2.39.0（名前で打ったコマンドを引き継ぐ最初のバージョン）より古い clone には、この 3 つのコマンドがペインを開かずに止まり、clone と固定と直し方を言います。
-  その clone で `git pull --ff-only` を打って固定を進めてから、もう 1 度打ちます（`--check` も同じに止まります）。打つのはその clone のセッションか人で、
-  命令を打った Organizer は他の clone を進めません。その clone に動いている Worker が居れば、その Worker に打たせます。`harness restart --resume` は止めません。
-- 固定が v2.39.0 以上の clone は、今までと同じです。固定が後で上がっても、名前で打ったコマンドは固定のバージョンへ引き継がれます（前の節）。
-- 止まる前に開いたペインの `PATH` は変わりません。前の節のとおり、bootstrap の形で打つか、clone の固定を進めた後に再起動します。
-- 担当の記録が「作業中」のまま残ったとき（Worker が `harness tasks report` を打てず、`harness message` で報告したとき）は、Organizer が `harness tasks withdraw` で終えます。
-  `harness tasks accept` は、報告の無い担当を断ります。
-
-（→ [docs/decisions/sync.md / 固定が引き継ぎより古い clone には Worker のペインを開かず clone を進めてからにする](./decisions/sync.md#固定が引き継ぎより古い-clone-には-worker-のペインを開かず-clone-を進めてからにする)）
+最新の Release が、起動している CLI より古いことがあります。公開から日が浅い Release を使わない設定で、新しい Release が隠れている場合などです。
+このとき `harness init` は、起動している CLI のバージョンを固定します。
 
 # バージョンアップの後の確認
 
-`harness version` で固定したバージョンと入ったバージョンを、`harness doctor` で効いているものと効いていないものを見ます。
-役割文は起動の時に読み、配線の変更には起動し直すまで効かないものがあります。動いているセッションは、再起動してください。
+1. `harness version` で、固定したバージョンと入ったバージョンを確認します。
+2. `harness doctor` で、有効になっている項目と、なっていない項目を確認します。
+3. 動いているセッションを再起動します。役割文は起動の時に読み込み、配線の変更には再起動まで反映されないものがあるためです。
+
+CLI（`claude`・`codex`）を新しくした後の古いセッションは、`harness watch` が再起動します
+（→ [docs/dashboard.md / 遅れたセッションの自動の再起動](./dashboard.md#遅れたセッションの自動の再起動)）。
+
+## codex の hook を信頼し直す
+
+sync で `.agents/hooks.json` が変わったときは、次に codex を起動したときの hook の review で、信頼し直します。
+内容が変わると信頼の hash が合わなくなり、Codex が review を求めます。
+
+信頼し直すまで、Codex では次の状態になります。
+
+- guard が動きません。
+- セッションの送り箱のメッセージが届きません。
+- 保留したメッセージの通知を受け取りません。
+
+# clone を複数使うとき
+
+PR の形では、clone はバージョンアップの commit を作りません。Organizer の Pull Request が merge された後の既定のブランチを取り込むと、固定が上がります。
+
+push の形では、clone がそれぞれ commit を作ります。固定するバージョンは、origin の固定と同じか、それより新しいものです。
+main は rebase で取り込みます。先に main に入った commit と同じ内容の自分の commit は、git が落とします。
+
+origin が先に固定を上げた clone は、バージョンアップせず、知らせるだけです。origin を取り込むと、固定は origin のものになります。
+
+新しいバージョンで追加された設定のキーは、全部の clone がそのバージョンになってから書きます。
+前のバージョンの `harness doctor` は、知らないキーを T02 の defect にします。
+
+# うまくいかないとき
+
+## 自動のバージョンアップがされないとき
+
+次の場合は、もともと自動ではバージョンアップしません。
+
+- PR の形である（→ [入れたリポジトリをバージョンアップする](#入れたリポジトリをバージョンアップする)）。
+- `auto_update = false` にしている（→ [自動のバージョンアップを止める](#自動のバージョンアップを止める)）。
+- Release を作ってから、`minimum_release_age` の時間（既定は 24 時間）がたっていない（→ [自動のバージョンアップ](#自動のバージョンアップ)）。
+
+push の形では、次の場合もバージョンアップせず、知らせるだけにします。
+
+- ハーネスが触るファイル（届けたファイル・配線・バージョンの固定）に、未 commit の変更がある。
+- merge や rebase の途中である。
+- origin の既定の branch の固定が、その clone の固定より新しい。
+- 前のセッションで、同じバージョンへの自動のバージョンアップが commit できなかった。
+
+origin の固定が新しい場合は、知らせに従って `git pull --ff-only` を打ちます。
+ハーネスは、バージョンアップの直前に origin の既定の branch を `git fetch` して確認します。
+この `git fetch` は端末で問い合わせをせず、20 秒で打ち切ります。届かないときは、手元の `origin/<branch>` を読みます。
+
+## 自動のバージョンアップの commit ができないとき
+
+commit 前の検査が失敗したときや、時間の上限に達したときは、ハーネスがバージョンアップの変更をステージごと戻します。
+clone はバージョンアップ前の状態になるので、`git pull` できます。
+
+知らせには、失敗した内容・変更を戻したこと・手で行う方法が出ます。理由の全文は `.git/agents-harness-auto-update.log` に残ります。
+同じバージョンは、次のセッションの開始時には試しません。新しい Release が出ると、また試します。
+
+手で行うときは、commit 前の検査が通る状態にしてから、`harness sync --to <tag>` を打ちます。
+
+戻し方が変わる場合が 2 つあります。
+
+- バージョンアップの前から変更があったファイルは、ステージだけを戻し、作業ツリーは変えません。新しいバージョンが届け始める場所に、自分のファイルがあった場合です。
+- `.git/index.lock` があるなどの理由で戻せないときは、ステージしたまま残します。残ったファイルは知らせに出ます。
+
+## ステージに失敗したとき
+
+`.git/index.lock` があるなどの理由で `git add` に失敗することがあります。
+そのときは、`harness sync`・`harness template apply` の「次にすること」に出る `git add` の行を打ちます。
+
+## バージョンの固定のファイルが衝突したとき
+
+バージョンの固定のファイル（mise の conf.d に置いたもの）に衝突の印（`<<<<<<<`）が入っても、guard は動きます。
+`git rebase --abort`・`git rebase --skip`・`git merge --abort`・`git status` は実行できます。
+
+固定のファイルは、エージェントが直接直すことができません。
+衝突した commit が自動のバージョンアップの commit なら、`git rebase --skip` で飛ばすと、origin の固定が残ります。
+この直し方は、セッションの頭の知らせと `harness doctor` の T13 にも出ます。
+
+## 古い実行ファイルが PATH に残っている間
+
+長く動いているセッションは、起動した時の `PATH` を使い続けます。`mise activate` は、固定したバージョンの置き場を `PATH` の先頭に入れます。
+そのため、バージョンアップの後も、そのセッションで名前 `harness` を打つと、起動した時の古い実行ファイルが動きます。
+hook は bootstrap を通るので、固定したバージョンで動きます。
+
+`harness version` の「起動している package」の行と `harness doctor` の T17 は、名前で打つ実行ファイルが固定と違うことを知らせます。
+`PATH` に残っている実行ファイルのバージョンは、`/proc/<pid>/environ` の `PATH` で確認できます。
+
+新しいバージョンの `harness` は、名前で打つと、その clone の bootstrap へ同じ引数で引き継ぎ、そのことを 1 行で知らせます。
+
+- bootstrap は `.agents/harness/bin/bootstrap` です。ハーネスのリポジトリでは `src/agents_harness/bin/bootstrap` です。
+- 固定と同じバージョンなら、引き継ぎはなく、何も変わりません。
+- `version`・`hook`・`--version`・`--help` は引き継ぎません。
+
+引き継ぎ機能の無い古いバージョンが `PATH` に残っている場合は、次のどちらかを行います。配布済みの実行ファイルは変更できないためです。
+
+- `.agents/harness/bin/bootstrap <下位コマンド>` の形で打ちます。
+- `.agents/harness/bin/bootstrap restart --resume` でセッションを再起動します。再起動後の `PATH` には、その時の固定したバージョンが入ります。
+
+引き継ぎの決定は
+[docs/decisions/sync.md / 名前で打った harness が固定したバージョンと違えばその clone の bootstrap へ引き継ぐ](./decisions/sync.md#名前で打った-harness-が固定したバージョンと違えばその-clone-の-bootstrap-へ引き継ぐ)
+にあります。
+
+## 新しく起動した Worker のペインの PATH
+
+ペインの `PATH` には、起動した時点で clone が固定しているバージョンの実行ファイルが入ります。
+Worker の clone の固定が古いまま、次のコマンドでペインを開くと、固定を後で上げても、名前 `harness` は古い実行ファイルで動きます。
+
+- `harness workers add`
+- `harness start`
+- `harness restart --worker <番号> --new`
+
+古い実行ファイルに `tasks` が無いと、割り当ての文にある `harness tasks report` が「知らない下位コマンド: tasks」で失敗します。
+
+固定が v2.39.0 より古い clone には、この 3 つのコマンドはペインを開きません。v2.39.0 は、名前で打ったコマンドを引き継ぐ最初のバージョンです。
+コマンドは、clone・固定・直し方を出して終わります。`--check` も同じです。`harness restart --resume` は、この条件では止まりません。
+
+直すには、その clone で `git pull --ff-only` を打って固定を上げ、もう一度コマンドを打ちます。
+打つのは、その clone のセッションか人です。Organizer はほかの clone を変更しません。その clone に動いている Worker がいれば、その Worker に打たせます。
+
+固定が v2.39.0 以上の clone では、固定を後で上げても、名前で打ったコマンドは固定したバージョンへ引き継がれます。
+
+固定が古いまま開いてしまったペインの `PATH` は、固定を上げても変わりません。そのペインでは bootstrap の形で打つか、固定を上げた後に再起動します。
+
+担当の記録が「作業中」のまま残ることがあります。Worker が `harness tasks report` を打てず、`harness message` で報告した場合です。
+この担当は、Organizer が `harness tasks withdraw` で終えます。`harness tasks accept` は、報告の無い担当を受け付けません。
+
+この動きの決定は
+[docs/decisions/sync.md / 固定が引き継ぎより古い clone には Worker のペインを開かず clone を進めてからにする](./decisions/sync.md#固定が引き継ぎより古い-clone-には-worker-のペインを開かず-clone-を進めてからにする)
+にあります。

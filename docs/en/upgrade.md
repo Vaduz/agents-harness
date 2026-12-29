@@ -2,24 +2,28 @@
 
 [日本語](../upgrade.md#バージョンアップ)
 
-This document collects the steps for bringing a repository that has the harness (called the "installed repository" below) and the CLI on your terminal to a new version.
-For installing, see [docs/en/install.md / Installing the harness](./install.md#installing-the-harness).
+This document gives the steps for upgrading a repository that has the harness (the "installed repository" below) and
+the CLI on your terminal. For installing, see
+[docs/en/install.md / Installing the harness](./install.md#installing-the-harness).
 
 Three things are upgraded, and each is updated in a different way.
 
 | Target | What changes | How it is updated |
 | --- | --- | --- |
 | The version pinned in the installed repository | The harness files (bootstrap, git hooks, harness documents, skills, role prompts, wiring) and the version pin | In the push flow, the automatic upgrade at the start of a Claude session; in the Pull Request flow (the default), a Pull Request by the Organizer. Either way with `harness sync --to` |
-| seed | Files the installed repository owns and edits, such as the README, `AGENTS.md` and the configuration template | `harness install` or `harness template apply` |
+| seed | Files the installed repository owns and edits, such as the README, `AGENTS.md`, and the configuration template | `harness install` or `harness template apply` |
 | The CLI on your terminal | The `harness` that runs outside a repository (`harness init` when you prepare a repository) | `mise use -g` |
 
 # What to read before upgrading
 
-What a person who upgrades has to do (what you will see and what to do) is written in the section "After upgrading" of each Release body.
-A Release that needs something done before upgrading also has "Before upgrading". The list is in
+The section "After upgrading" of each Release body says what a person who upgrades has to do: what you will see and
+what to do. A Release that needs something done before upgrading also has "Before upgrading". The list is in
 [Releases](https://github.com/Vaduz/agents-harness/releases).
-When you upgrade over several versions at once, read the body of every Release after the version you have pinned (`harness version`).
-The following command prints them from the oldest. Set `from` to the tag of the version you have pinned.
+
+When you upgrade over several versions at once, read the body of every Release after the version you have pinned.
+`harness version` shows the pinned version.
+
+The following command prints those bodies from the oldest. Set `from` to the tag of the version you have pinned.
 
 ```bash
 from=v2.53.0
@@ -34,173 +38,334 @@ repo=Vaduz/agents-harness
 
 When a Release body names a section of `docs/upgrade.md`, read `docs/upgrade.md` at the tag of that Release.
 
-# Automatic upgrade
+# Upgrading the installed repository
 
-The form of the automatic upgrade depends on the setting `[tasks] flow`.
+Who upgrades depends on the setting `[tasks] flow`, which selects the flow of work.
 
-In the Pull Request flow (the default), no clone upgrades automatically at the start of a session. It only tells you that there is a new Release,
-writes nothing and makes no commit. After accepting an assignment, the Organizer checks for a new Release, runs
-`harness sync --to <tag>` on a branch, commits, opens a Pull Request and merges it. Worker clones receive it by taking in the default
-branch at the start of their next assignment. In a repository without an Organizer, the owner brings it in by a Pull Request in the same way.
-When `auto_update = false`, the Organizer takes it in only when the user asks.
-(→ [docs/decisions/sync.md / PR の形ではセッションの開始時に自動ではバージョンアップせず、Organizer が PR で取り込む](../decisions/sync.md#pr-の形ではセッションの開始時に自動ではバージョンアップせずorganizer-が-pr-で取り込む) (in Japanese))
+- Pull Request flow (the default): the Organizer takes the upgrade in with a Pull Request.
+- Push flow (`[tasks] flow = "push"`): the harness upgrades itself at the start of a Claude session.
 
-From here on it is about the push flow (`[tasks] flow = "push"`).
+In the Pull Request flow, the upgrade is taken in as follows.
 
-At the start of a Claude session, the harness upgrades itself automatically to the latest Release and commits only the files that changed
-(it does not push). A session that is told it has been upgraded restarts with `.agents/harness/bin/bootstrap restart --resume`,
-because the bodies of the hooks change. A `harness` called by name may still be the version of the time the session started, so type the bootstrap form, which starts the pinned version.
+1. After accepting an assignment, the Organizer checks for a new Release.
+2. It runs `harness sync --to <tag>` on a branch and commits.
+3. It opens a Pull Request and merges it.
+4. Worker clones receive the upgrade by taking in the default branch at the start of their next assignment.
 
-- The latest is chosen according to your mise setting `minimum_release_age`. By default nothing is upgraded automatically until 24 hours
-  have passed since the Release was made. If you shorten this value in your global settings, the automatic upgrade comes sooner by the same amount.
-- When there are uncommitted changes in files the harness touches (delivered files, wiring, the version pin), or in the middle of a merge or
-  rebase, it only tells you and does not upgrade.
-- When the pin on origin's default branch is newer than the pin of that clone, it also only tells you and does not upgrade
-  (it neither commits nor stages). Just before upgrading, it runs `git fetch` on origin's default branch and reads it (in a terminal it asks no
-  questions and gives up after 20 seconds; if it cannot reach it, it reads the local `origin/<branch>`). If you follow what the message says to take in and run
-  `git pull --ff-only`, the pin becomes origin's.
-- When it could not commit (a check before the commit fails, or a limit is hit), it takes the upgrade's changes back, the staging included. The clone returns to its state before the upgrade and does not block `git pull`.
-  The message says what failed, that it was taken back and how to upgrade by hand, and the full reason stays in `.git/agents-harness-auto-update.log`. The same version is not tried at the start of the next
-  session; you are only told. It tries again when a new Release is out. To upgrade by hand, make the checks before a commit pass and then run `harness sync --to <tag>`.
-  For files that had changes before the upgrade (when your own file sits where the new version newly delivers one), it leaves the working tree untouched and takes back only the staging.
-  When it cannot take back (`.git/index.lock` exists, for example), it leaves them staged and the message names the files that remain.
+In a repository without an Organizer, the owner takes it in with a Pull Request in the same way.
+At the start of a session, a clone only tells you that there is a new Release. It writes nothing and makes no commit.
 
-# Upgrade at once
+The reason for this form is in
+[docs/decisions/sync.md / PR の形ではセッションの開始時に自動ではバージョンアップせず、Organizer が PR で取り込む](../decisions/sync.md#pr-の形ではセッションの開始時に自動ではバージョンアップせずorganizer-が-pr-で取り込む)
+(in Japanese).
 
-Name the tag with `harness sync --to <tag>` (the other arguments, such as the form without a tag, are in [docs/en/commands.md / sync](./commands.md#sync)). sync ends by staging the files it delivered, rewrote or deleted with `git add` by naming their paths (it does not commit,
-and it does not touch changes that were staged before the sync or edits that are not staged). The "next steps" say the number of staged
-files. Check the contents with `git diff --cached` and then commit. When staging fails (`.git/index.lock` exists, for example),
-run the `git add` line shown in "next steps".
-Run git add and commit each as a single command. Passing the path of the version pin to a `for` loop, or using a redirect whose target is a variable,
-is stopped by the guard that protects the pin.
+## Automatic upgrade
 
-# Turning off the automatic upgrade
+Only the push flow has an automatic upgrade.
 
-Write `[harness]` and `auto_update = false` in `.config/agent-harness.toml`. You are still told that there is a new Release.
-In the Pull Request flow nothing is upgraded automatically anyway, so this value only decides whether the Organizer takes it in.
+At the start of a Claude session, the harness upgrades itself to the latest Release and commits only the files that
+changed. It does not push.
 
-# When you use several clones
+The latest Release is chosen according to your mise setting `minimum_release_age`.
+By default, nothing is upgraded automatically until 24 hours have passed since the Release was made. A shorter value in
+your global settings makes the upgrade come sooner by the same amount.
 
-In the Pull Request flow, clones make no upgrade commit. They receive the pin by taking in the default branch after the Organizer's Pull Request is merged.
+A session that is told it has been upgraded restarts with the following command, because the bodies of the hooks
+change.
 
-In the push flow, each clone makes a commit that raises its pin to the same pin as origin's, or to a newer one. main is taken in by rebase.
-git drops your own commit that overlaps a commit of the same content that reached main first. A clone whose pin origin raised first (a clone that is behind)
-does not upgrade, because origin's pin is newer; it only tells you. Taking origin in makes its pin origin's.
+```bash
+.agents/harness/bin/bootstrap restart --resume
+```
 
-Even in a clone whose version pin file (placed in mise's conf.d) has conflict markers (`<<<<<<<`), the guard works
-(`git rebase --abort`, `git rebase --skip`, `git merge --abort` and `git status` pass). Agents cannot fix the pin file directly, so
-if the conflicting commit is an automatic upgrade commit, skip it with `git rebase --skip` and origin's pin remains. The notice at the start of a session and
-item T13 of `harness doctor` say how to fix it.
+A `harness` called by name may still be the old version of the time the session started. For that reason, type the
+bootstrap form, which starts the pinned version.
 
-Write a configuration key added by a new version after all clones have been upgraded to that version. `harness doctor` of an earlier version
-reports a key it does not know as a defect of T02.
+The conditions under which it does not upgrade are in
+[When the automatic upgrade does not happen](#when-the-automatic-upgrade-does-not-happen).
 
-# Trust the Codex hooks again
+## Upgrade at once
 
-When sync changed `.agents/hooks.json`, trust it again in the hook review the next time you start Codex. When the content changes,
-Codex finds that the trust hash no longer matches and asks for a review, and if you do not trust it, the guard does not work in Codex. Until you trust it again, a Codex session does not deliver the messages in its outbox and receives no notices of held messages.
+In the Pull Request flow, create a branch first and bring the commit in with a Pull Request.
+
+1. Run sync with the tag.
+
+   ```bash
+   harness sync --to <tag>
+   ```
+
+2. Check what was staged.
+
+   ```bash
+   git diff --cached
+   ```
+
+3. Commit.
+
+The other arguments, such as the form without a tag, are in [docs/en/commands.md / sync](./commands.md#sync).
+
+sync stages the files it delivered, rewrote, or deleted with `git add`, naming their paths. It does not commit.
+It does not touch changes that were staged before the sync or edits that are not staged. The "next steps" in its output
+say the number of staged files.
+
+When an agent runs these, it runs `git add` and `git commit` as single commands each.
+The guard that protects the pin stops a `for` loop that receives the path of the version pin, and a redirect whose
+target is a variable.
+
+## Turning off the automatic upgrade
+
+Write these two lines in `.config/agent-harness.toml`.
+
+```toml
+[harness]
+auto_update = false
+```
+
+You are still told that there is a new Release.
+
+In the Pull Request flow, nothing is upgraded automatically anyway. With `false`, the Organizer takes a Release in only
+when the user asks.
 
 # Receiving seed updates
 
-Seeds belong to the repository and do not change when you upgrade the harness (also not by the automatic upgrade at the start of a session).
-Receive updates in one of the following ways.
+Seeds belong to the repository. They do not change when you upgrade the harness, including by the automatic upgrade at
+the start of a session. Receive updates with these steps.
 
-- `harness install`: after installing the pinned version, applies the seeds bundled in that version.
-- Look at the result of each unit with `harness template apply --check`, then run `harness template apply`.
+1. Look at the result of each unit.
 
-After writing, `harness template apply` ends by staging the files it placed, overwrote or merged, the files recorded with `--resolved` and the record it wrote,
-by naming their paths with `git add` (it does not commit, and it does not touch changes staged before the apply or edits
-that are not staged. Files it skipped because they could not be applied, and results written under `tmp/`, are not staged). The "next steps"
-say the number of staged files. Check the contents with `git diff --cached` and then commit. When staging fails
-(`.git/index.lock` exists, for example), run the `git add` line shown in "next steps". `--check` stages nothing and lists the paths that
-would be staged. Seeds that `harness install` applies are staged the same way (no commit).
+   ```bash
+   harness template apply --check
+   ```
 
-How to apply (merging seeds you edited, declining units you do not need, recording files that could not be applied) is in
+2. Apply.
+
+   ```bash
+   harness template apply
+   ```
+
+3. Check the contents with `git diff --cached` and commit.
+
+How to merge seeds you edited, decline units you do not need, and record files that could not be applied is in
 [docs/en/commands.md / template](./commands.md#template) (the output of `harness template -h`).
 
-Depending on the version, a seed is dropped and replaced by a file the harness manages, or removed. The sync then deletes copies placed earlier as seeds that you have not edited
-(still as the harness placed them). Copies you edited, files of the same name that the repository grew on its own, and copies in a repository that declined that seed's unit
-are neither rewritten nor deleted; they appear in the sync list as "copies of earlier seeds that were edited or whose unit was declined". Delete them by hand if you do not need them.
+`harness template apply` stages the files and the record it wrote with `git add`, naming their paths. It does not
+commit.
 
-Checking for vulnerable dependencies is left to the repository's settings (Dependabot alerts and security updates). `harness doctor`'s
-GH items read from GitHub whether they are on (they only read and do not turn them on). A repository that does not want the managed workflow (`.github/workflows/harness-checks.yml`)
-sets `[github] workflows = false` (the next sync deletes it).
+- It stages the files it placed, overwrote, or merged, the files recorded with `--resolved`, and the record it wrote.
+- It does not stage files it skipped because they could not be applied, or results written under `tmp/`.
+- It does not touch changes staged before the apply or edits that are not staged.
+- `--check` stages nothing and lists the paths that would be staged.
 
-`harness install` does not apply seeds in a repository without the record of applied seeds (.config/agent-harness-template.toml), in CI (the environment variable CI or
-GITHUB_ACTIONS is true and so on) and in Claude Code cloud sessions (the environment variable CLAUDE_CODE_REMOTE is true). Agents can run `harness install` without confirmation, so the first run in a repository without the record (which places all
-the missing seeds) is for a person: look with `harness template apply --check`, decline the units you do not need, and then run `harness template apply`.
-A repository made with `harness init` has the record.
+## Applying with harness install
 
-The tmux layout (`.agents/harness/tmuxp.yaml`) belongs to the harness and gets new content with each upgrade.
-When `.config/tmuxp.yaml` exists, `harness start` reads that one. sync deletes a `.config/tmuxp.yaml` that the harness placed as a seed if you have not
-edited it. Copies you edited, and copies in a repository that declined the unit of the tmuxp seed, are not deleted, and "next steps" says that you may delete them.
+`harness install` installs the pinned version, applies the seeds bundled in that version, and stages them in the same
+way.
+
+`harness install` does not apply seeds in these cases.
+
+- A repository without the record of applied seeds (`.config/agent-harness-template.toml`).
+- In CI (the environment variable `CI` or `GITHUB_ACTIONS` is `true` and so on).
+- In a Claude Code cloud session (the environment variable `CLAUDE_CODE_REMOTE` is `true`).
+
+The first run in a repository without the record places all the missing seeds, so a person does it. Agents can run
+`harness install` without confirmation.
+
+Look with `harness template apply --check`, decline the units you do not need, and then run `harness template apply`.
+A repository made by `harness init` with its seeds applied (without `--no-template`) has the record.
+
+## Copies of dropped seeds
+
+A version may replace a seed with a file that the harness manages, or drop it. The sync of that version treats the
+copies placed earlier as seeds as follows.
+
+- It deletes copies you have not edited (still as the harness placed them).
+- It keeps copies you edited, and copies in a repository that declined the unit of that seed.
+- It also keeps a file of the same name that the repository made on its own.
+
+The kept copies appear in the sync list as "copies of earlier seeds that were edited or whose unit was declined".
+Delete them by hand if you do not need them.
+
+## The tmux layout
+
+The tmux layout `.agents/harness/tmuxp.yaml` belongs to the harness and gets new content with each upgrade.
+When `.config/tmuxp.yaml` exists, `harness start` reads that one.
+
+sync deletes a `.config/tmuxp.yaml` that is still the seed the harness placed.
+Copies you edited, and copies in a repository that declined the unit of the tmuxp seed, stay. "next steps" says that
+you may delete them.
+
 To switch to the layout of the harness, delete that copy and then run `harness start`.
-When a start line of your own layout names the path of a file that an upgrade removed, sync says so in "next steps"
-(the automatic upgrade shows the same item at the end of its success message).
+
+When a start line of your own layout names the path of a file that an upgrade removed, sync says so in "next steps".
+The automatic upgrade shows the same text at the end of its success message.
 
 # Upgrading the CLI
 
-Run `mise use -g github:Vaduz/agents-harness@<version>` in your terminal. This upgrades the CLI that runs outside a repository
-(`harness init` when you prepare a repository). The version that runs inside a repository does not change.
+Run `mise use -g github:Vaduz/agents-harness@<version>` in your terminal.
 
-`harness init` without a version pins the latest Release and applies the seeds of that version even when this CLI is old.
-A new repository gets the latest without upgrading the CLI first (`--version <tag>` also lets you choose the version to pin).
-When the latest Release is older than the running CLI (for example, a new Release is hidden by a setting that does not use recently published Releases), it does not go down, and
-pins the version of the running CLI.
+It changes only the CLI that runs outside a repository, such as `harness init` when you prepare a repository.
+The version that runs inside a repository does not change.
 
-# Automatic restart of sessions that are behind
+To make a new repository, you do not have to upgrade the CLI first.
+`harness init` without a version pins the latest Release and applies the seeds of that version even when the CLI is
+old. `--version <tag>` sets the version to pin.
 
-`harness watch` restarts, keeping the conversation, sessions that keep running an old version after the CLI (`claude`, `codex`) was upgraded, once they
-have been idle for 5 minutes. The targets are the sessions of the repository of that watch (that clone and the neighboring Worker clones),
-both Claude and Codex. It is on by default.
-A `harness watch` that is already running keeps behaving as the version it started with until you start it again.
-
-- To stop it, set `sessions_auto_restart = false` in `[watch]` of `.config/agent-harness.toml`. `harness watch --once` does not restart.
-- The restart skips, and writes the reason to the event log, a session whose input box has unfinished text, one with a held message, one without a role that has startup flags a restart would lose,
-  one whose pane start command includes a line that starts `claude` or `codex` (the form `zsh -ic "claude …; exec zsh"`; a restart would run that command again without the role's environment variables), and
-  one that is busy or waiting (including while a background shell, monitor or subagent is running).
-  A session skipped for its start command is restarted at the next review once you change it to start the pane with an interactive shell and then type the start line
-  (→ [src/agents_harness/locales/en/docs/multi-agent.md / How sessions are started](../../src/agents_harness/locales/en/docs/multi-agent.md#how-sessions-are-started)).
-- Apart from this automatic restart, for a Worker whose assignment has ended, when the Organizer runs `harness restart --worker <number> --closed`, by default (`worker_on_close = "auto"`)
-  the pane is rebuilt if that Worker's CLI version is behind the installed one (this renews the Remote Control session and sends the notification of the new session to your phone),
-  and otherwise only the conversation is renewed with `/clear` (also `/clear` when it cannot be decided whether it is behind). The judgment of being behind is the same as the watch of this section. The delay is fixed at the end of the assignment, so
-  a Worker that was behind is less likely to get one more restart from the watch after the assignment ends. To always use `/clear`, write `worker_on_close = "clear"` under
-  `[harness]` in `.config/agent-harness.toml`, and `"restart"` to always rebuild, and commit (the key `restart_worker_on_close` is read too).
-- After a restart, a notify_when_idle reservation in the old process is no longer delivered. The side that goes to look checks the start time without waiting for the notification
-  (→ [src/agents_harness/locales/en/docs/multi-agent.md / Pitfalls in judgment](../../src/agents_harness/locales/en/docs/multi-agent.md#pitfalls-in-judgment)).
-
-# While an old executable remains on PATH
-
-A session that runs for a long time keeps the `PATH` of the time it started. `mise activate` puts the location of the pinned version at the front of `PATH`, so
-after an upgrade, commands typed by the name `harness` inside that session run the old executable of the time it started
-(hooks go through bootstrap, so they run the pinned version). You can see the version of the executable left on `PATH` in the `PATH` of `/proc/<pid>/environ`.
-
-- A `harness` of a version that has the handover hands over to that clone's bootstrap (`.agents/harness/bin/bootstrap`; in the harness repository
-  `src/agents_harness/bin/bootstrap`) with the same arguments even when called by name, and says in one line that it handed over. When it is the same as the pinned version, nothing changes.
-  `version`, `hook`, `--version` and `--help` are not handed over
-  (→ [docs/decisions/sync.md / 名前で打った harness が固定したバージョンと違えばその clone の bootstrap へ引き継ぐ](../decisions/sync.md#名前で打った-harness-が固定したバージョンと違えばその-clone-の-bootstrap-へ引き継ぐ) (in Japanese)).
-- While an old version without the handover remains on `PATH`, nothing is handed over, because the executables of versions already distributed cannot be changed.
-  Type the form `.agents/harness/bin/bootstrap <subcommand>`, or restart the session (`.agents/harness/bin/bootstrap restart --resume`).
-  After the restart, the `PATH` of the new session holds the pinned version of that time.
-- The "running package" line of `harness version` and item T17 of `harness doctor` tell you that the executable run by name differs from the pinned one.
-
-# PATH of a newly started Worker pane
-
-A newly started pane also has on its `PATH` the executable of the version pinned by the clone at the time it started. If you open a pane with
-`harness workers add`, `harness start` or `harness restart --worker <number> --new` while an existing Worker clone still has an old pin, the name
-`harness` in that session runs the old executable even after the clone's pin is raised later. When the old executable has no `tasks`, the `harness tasks report` of the assignment message fails with an unknown subcommand error for `tasks`.
-
-- For a clone whose pin is older than v2.39.0 (the first version that hands over commands typed by name), these three commands stop without opening a pane and name the clone, the pin and how to fix it.
-  Run `git pull --ff-only` in that clone to advance the pin, then run the command again (`--check` stops the same way). The one to run it is the session of that clone or a person;
-  the Organizer that ran the command does not advance other clones. If that clone has a running Worker, have that Worker run it. `harness restart --resume` is not stopped.
-- Clones pinned at v2.39.0 or later behave as before. Even when the pin is raised later, commands typed by name are handed over to the pinned version (the section above).
-- The `PATH` of a pane opened before it stopped does not change. As in the section above, type the bootstrap form, or restart after advancing the clone's pin.
-- When an assignment record stays "working" (the Worker could not run `harness tasks report` and reported with `harness message`), the Organizer ends it with `harness tasks withdraw`.
-  `harness tasks accept` refuses an assignment with no report.
-
-(→ [docs/decisions/sync.md / 固定が引き継ぎより古い clone には Worker のペインを開かず clone を進めてからにする](../decisions/sync.md#固定が引き継ぎより古い-clone-には-worker-のペインを開かず-clone-を進めてからにする) (in Japanese))
+The latest Release can be older than the running CLI, for example when a setting that does not use recently published
+Releases hides a new Release. In that case `harness init` pins the version of the running CLI.
 
 # Checking after an upgrade
 
-`harness version` shows the pinned version and the installed version, and `harness doctor` shows what takes effect and what does not.
-Role prompts are read at startup, and some changes to the wiring do not take effect until a restart. Restart running sessions.
+1. Check the pinned version and the installed version with `harness version`.
+2. Check which items are in effect and which are not with `harness doctor`.
+3. Restart running sessions. Role prompts are read at startup, and some changes to the wiring do not take effect until
+   a restart.
+
+`harness watch` restarts the old sessions that are left after you upgrade a CLI (`claude`, `codex`)
+(→ [docs/en/dashboard.md / Automatic restart of sessions that are behind](./dashboard.md#automatic-restart-of-sessions-that-are-behind)).
+
+## Trust the Codex hooks again
+
+When sync changed `.agents/hooks.json`, trust it again in the hook review the next time you start Codex.
+When the content changes, the trust hash no longer matches and Codex asks for a review.
+
+Until you trust it again, Codex is in this state.
+
+- The guard does not work.
+- The messages in the outbox of a session are not delivered.
+- No notices of held messages are received.
+
+# When you use several clones
+
+In the Pull Request flow, clones make no upgrade commit. Their pin goes up when they take in the default branch after
+the Organizer's Pull Request is merged.
+
+In the push flow, each clone makes its own commit. The version it pins is the same as origin's pin or newer.
+main is taken in by rebase. git drops your own commit that has the same content as a commit that reached main first.
+
+A clone whose pin origin raised first does not upgrade; it only tells you. Taking origin in makes its pin origin's.
+
+Write a configuration key added by a new version after all clones are at that version.
+`harness doctor` of an earlier version reports a key it does not know as a defect of T02.
+
+# When something does not work
+
+## When the automatic upgrade does not happen
+
+Nothing is upgraded automatically in these cases.
+
+- The repository uses the Pull Request flow (→ [Upgrading the installed repository](#upgrading-the-installed-repository)).
+- You set `auto_update = false` (→ [Turning off the automatic upgrade](#turning-off-the-automatic-upgrade)).
+- The time of `minimum_release_age` (24 hours by default) has not passed since the Release was made
+  (→ [Automatic upgrade](#automatic-upgrade)).
+
+In the push flow, the harness also only tells you and does not upgrade in these cases.
+
+- A file the harness touches (delivered files, wiring, the version pin) has uncommitted changes.
+- A merge or rebase is in progress.
+- The pin on origin's default branch is newer than the pin of that clone.
+- In an earlier session, the automatic upgrade to the same version could not be committed.
+
+When origin's pin is newer, run `git pull --ff-only` as the message says.
+Just before upgrading, the harness runs `git fetch` on origin's default branch and checks it.
+
+This `git fetch` asks no questions in a terminal and gives up after 20 seconds. If it cannot reach origin, it reads the
+local `origin/<branch>`.
+
+## When the automatic upgrade cannot be committed
+
+When a check before the commit fails, or a time limit is reached, the harness takes the changes of the upgrade back,
+the staging included. The clone is back in its state before the upgrade, so `git pull` works.
+
+The message says what failed, that the changes were taken back, and how to upgrade by hand. The full reason stays in
+`.git/agents-harness-auto-update.log`. The same version is not tried at the start of the next session. It is tried
+again when a new Release is out.
+
+To upgrade by hand, make the checks before a commit pass and then run `harness sync --to <tag>`.
+
+The changes are taken back differently in two cases.
+
+- For a file that had changes before the upgrade, only the staging is taken back and the working tree is not changed.
+  This happens when your own file is where the new version starts to deliver one.
+- When the changes cannot be taken back, for example because `.git/index.lock` exists, they stay staged. The message
+  names the files that remain.
+
+## When staging fails
+
+`git add` can fail, for example because `.git/index.lock` exists.
+In that case, run the `git add` line shown in "next steps" of `harness sync` or `harness template apply`.
+
+## When the version pin file has conflict markers
+
+Even when the version pin file (placed in mise's conf.d) has conflict markers (`<<<<<<<`), the guard works.
+`git rebase --abort`, `git rebase --skip`, `git merge --abort`, and `git status` can be run.
+
+Agents cannot fix the pin file directly.
+If the conflicting commit is an automatic upgrade commit, skip it with `git rebase --skip`, and origin's pin remains.
+The notice at the start of a session and item T13 of `harness doctor` also say how to fix it.
+
+## While an old executable remains on PATH
+
+A session that runs for a long time keeps the `PATH` of the time it started. `mise activate` puts the location of the
+pinned version at the front of `PATH`. So after an upgrade, the name `harness` typed in that session still runs the old
+executable.
+
+Hooks go through bootstrap, so they run the pinned version.
+
+The "running package" line of `harness version` and item T17 of `harness doctor` tell you that the executable run by
+name differs from the pinned one. The `PATH` in `/proc/<pid>/environ` shows the version of the executable that is left
+on `PATH`.
+
+A new version of `harness` run by name hands over to the bootstrap of that clone with the same arguments, and says so
+in one line.
+
+- The bootstrap is `.agents/harness/bin/bootstrap`. In the harness repository it is `src/agents_harness/bin/bootstrap`.
+- When the version is the same as the pinned one, there is no handover and nothing changes.
+- `version`, `hook`, `--version`, and `--help` are not handed over.
+
+When an old version without the handover remains on `PATH`, do one of the following, because executables that were
+already distributed cannot be changed.
+
+- Type the form `.agents/harness/bin/bootstrap <subcommand>`.
+- Restart the session with `.agents/harness/bin/bootstrap restart --resume`. The `PATH` after the restart holds the
+  pinned version of that time.
+
+The decision on the handover is in
+[docs/decisions/sync.md / 名前で打った harness が固定したバージョンと違えばその clone の bootstrap へ引き継ぐ](../decisions/sync.md#名前で打った-harness-が固定したバージョンと違えばその-clone-の-bootstrap-へ引き継ぐ)
+(in Japanese).
+
+## PATH of a newly started Worker pane
+
+The `PATH` of a pane holds the executable of the version that the clone pins at the time the pane starts.
+If you open a pane with one of these commands while the pin of a Worker clone is old, the name `harness` runs the old
+executable even after the pin is raised.
+
+- `harness workers add`
+- `harness start`
+- `harness restart --worker <number> --new`
+
+When the old executable has no `tasks`, the `harness tasks report` in the assignment message fails with an unknown
+subcommand error for `tasks`.
+
+For a clone whose pin is older than v2.39.0, these three commands open no pane. v2.39.0 is the first version that hands
+over commands typed by name.
+
+The command ends with the clone, the pin, and how to fix it. The same applies to
+`--check`.
+`harness restart --resume` is not stopped by this condition.
+
+To fix it, run `git pull --ff-only` in that clone to raise the pin, and run the command again.
+The session of that clone or a person runs it. The Organizer does not change other clones. If that clone has a running
+Worker, have that Worker run it.
+
+In a clone pinned at v2.39.0 or later, commands typed by name are handed over to the pinned version even when the pin
+is raised later.
+
+The `PATH` of a pane that was opened while the pin was old does not change when the pin is raised. In that pane, type
+the bootstrap form, or restart after raising the pin.
+
+An assignment record can stay "working". This happens when the Worker could not run `harness tasks report` and reported
+with `harness message`. The Organizer ends the assignment with `harness tasks withdraw`.
+`harness tasks accept` does not take an assignment with no report.
+
+The decision on this behavior is in
+[docs/decisions/sync.md / 固定が引き継ぎより古い clone には Worker のペインを開かず clone を進めてからにする](../decisions/sync.md#固定が引き継ぎより古い-clone-には-worker-のペインを開かず-clone-を進めてからにする)
+(in Japanese).

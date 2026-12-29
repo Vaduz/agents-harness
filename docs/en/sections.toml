@@ -216,8 +216,15 @@ en_hash = "1024928660f4"
 file = "docs/dashboard.md"
 ja = "キーと操作"
 en = "keys-and-operations"
-ja_hash = "030e907ff566"
-en_hash = "ebb8b4137016"
+ja_hash = "3c51e442e134"
+en_hash = "d480d8b8876b"
+
+[[section]]
+file = "docs/dashboard.md"
+ja = "遅れたセッションの自動の再起動"
+en = "automatic-restart-of-sessions-that-are-behind"
+ja_hash = "270bb95394f5"
+en_hash = "23678744d196"
 
 [[section]]
 file = "docs/dashboard.md"
@@ -279,92 +286,148 @@ en_hash = "77b865aaa97d"
 file = "docs/upgrade.md"
 ja = "バージョンアップ"
 en = "upgrading"
-ja_hash = "fac8ea3bdc45"
-en_hash = "00996caa2cba"
+ja_hash = "43c3ff347b6e"
+en_hash = "a298c677736d"
 
 [[section]]
 file = "docs/upgrade.md"
 ja = "バージョンアップの前に読むもの"
 en = "what-to-read-before-upgrading"
-ja_hash = "9fe3829a292f"
-en_hash = "5488398d4ca7"
+ja_hash = "acb066134a1c"
+en_hash = "ce65780b62b0"
+
+[[section]]
+file = "docs/upgrade.md"
+ja = "入れたリポジトリをバージョンアップする"
+en = "upgrading-the-installed-repository"
+ja_hash = "49fbf8bb350f"
+en_hash = "e2b60738b2c3"
 
 [[section]]
 file = "docs/upgrade.md"
 ja = "自動のバージョンアップ"
 en = "automatic-upgrade"
-ja_hash = "6acbe9917c44"
-en_hash = "79d537958675"
+ja_hash = "926484ad10fe"
+en_hash = "dabf111a0d3c"
 
 [[section]]
 file = "docs/upgrade.md"
 ja = "すぐバージョンアップする"
 en = "upgrade-at-once"
-ja_hash = "535c3c4c71ff"
-en_hash = "965a19b6c885"
+ja_hash = "87ca5a0da8cb"
+en_hash = "59684792a63b"
 
 [[section]]
 file = "docs/upgrade.md"
 ja = "自動のバージョンアップを止める"
 en = "turning-off-the-automatic-upgrade"
-ja_hash = "cae7084963c8"
-en_hash = "b33a91b32993"
-
-[[section]]
-file = "docs/upgrade.md"
-ja = "clone-を複数使うとき"
-en = "when-you-use-several-clones"
-ja_hash = "c5a8d055e0ab"
-en_hash = "5021f28476a8"
-
-[[section]]
-file = "docs/upgrade.md"
-ja = "codex-の-hook-を信頼し直す"
-en = "trust-the-codex-hooks-again"
-ja_hash = "f269132cf357"
-en_hash = "c6b7c5b544cb"
+ja_hash = "c3b720ab0d36"
+en_hash = "20680d94c9a8"
 
 [[section]]
 file = "docs/upgrade.md"
 ja = "seed-の更新を受け取る"
 en = "receiving-seed-updates"
-ja_hash = "bcea95120963"
-en_hash = "90d5f9c5fa09"
+ja_hash = "9ab472365036"
+en_hash = "015e76b6366e"
+
+[[section]]
+file = "docs/upgrade.md"
+ja = "harness-install-で当てる"
+en = "applying-with-harness-install"
+ja_hash = "a1632db68cd4"
+en_hash = "7649261c4c70"
+
+[[section]]
+file = "docs/upgrade.md"
+ja = "廃止された-seed-の写し"
+en = "copies-of-dropped-seeds"
+ja_hash = "8f99d44bc93c"
+en_hash = "e25452f8d82c"
+
+[[section]]
+file = "docs/upgrade.md"
+ja = "tmux-の配置"
+en = "the-tmux-layout"
+ja_hash = "736caf2553cd"
+en_hash = "85bf0f66d12b"
 
 [[section]]
 file = "docs/upgrade.md"
 ja = "cli-をバージョンアップする"
 en = "upgrading-the-cli"
-ja_hash = "c3a6604cd560"
-en_hash = "cb3082ca9126"
-
-[[section]]
-file = "docs/upgrade.md"
-ja = "遅れたセッションの自動の再起動"
-en = "automatic-restart-of-sessions-that-are-behind"
-ja_hash = "671cab430694"
-en_hash = "45a75a598fe4"
-
-[[section]]
-file = "docs/upgrade.md"
-ja = "古い実行ファイルが-path-に残っている間"
-en = "while-an-old-executable-remains-on-path"
-ja_hash = "e1e35a34d062"
-en_hash = "59c19c393aed"
-
-[[section]]
-file = "docs/upgrade.md"
-ja = "新しく起動した-worker-のペインの-path"
-en = "path-of-a-newly-started-worker-pane"
-ja_hash = "d4ef21528961"
-en_hash = "eb54cda081b8"
+ja_hash = "3e8998305dce"
+en_hash = "4ce30da28471"
 
 [[section]]
 file = "docs/upgrade.md"
 ja = "バージョンアップの後の確認"
 en = "checking-after-an-upgrade"
-ja_hash = "e6f237a986d4"
-en_hash = "8ecbde261625"
+ja_hash = "829646094f7e"
+en_hash = "95aa5a19c161"
+
+[[section]]
+file = "docs/upgrade.md"
+ja = "codex-の-hook-を信頼し直す"
+en = "trust-the-codex-hooks-again"
+ja_hash = "c58ddf75e9bc"
+en_hash = "42b8f8e5251c"
+
+[[section]]
+file = "docs/upgrade.md"
+ja = "clone-を複数使うとき"
+en = "when-you-use-several-clones"
+ja_hash = "0f2d1607a1fc"
+en_hash = "7fc96240402d"
+
+[[section]]
+file = "docs/upgrade.md"
+ja = "うまくいかないとき"
+en = "when-something-does-not-work"
+ja_hash = "290fd83f419a"
+en_hash = "e1a8676aac9d"
+
+[[section]]
+file = "docs/upgrade.md"
+ja = "自動のバージョンアップがされないとき"
+en = "when-the-automatic-upgrade-does-not-happen"
+ja_hash = "906c0de33825"
+en_hash = "5f16f71008c0"
+
+[[section]]
+file = "docs/upgrade.md"
+ja = "自動のバージョンアップの-commit-ができないとき"
+en = "when-the-automatic-upgrade-cannot-be-committed"
+ja_hash = "5c7880ddda7e"
+en_hash = "cd2adc01773b"
+
+[[section]]
+file = "docs/upgrade.md"
+ja = "ステージに失敗したとき"
+en = "when-staging-fails"
+ja_hash = "7e4e05e0d50b"
+en_hash = "08777e73565c"
+
+[[section]]
+file = "docs/upgrade.md"
+ja = "バージョンの固定のファイルが衝突したとき"
+en = "when-the-version-pin-file-has-conflict-markers"
+ja_hash = "b072ad796137"
+en_hash = "54880e626a30"
+
+[[section]]
+file = "docs/upgrade.md"
+ja = "古い実行ファイルが-path-に残っている間"
+en = "while-an-old-executable-remains-on-path"
+ja_hash = "54e3f0610cf6"
+en_hash = "1afdabc127a5"
+
+[[section]]
+file = "docs/upgrade.md"
+ja = "新しく起動した-worker-のペインの-path"
+en = "path-of-a-newly-started-worker-pane"
+ja_hash = "d9eee617f702"
+en_hash = "8feb093e976c"
 
 [[section]]
 file = "docs/commands.md"

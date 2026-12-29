@@ -66,113 +66,113 @@ en_hash = "05efdb80f7e1"
 file = "src/agents_harness/docs/documentation.md"
 ja = "文書の書き方"
 en = "writing-documents"
-ja_hash = "ec5e15099e95"
-en_hash = "04df9d25ac15"
+ja_hash = "9a74b06542fe"
+en_hash = "828c9f6031ca"
 
 [[section]]
 file = "src/agents_harness/docs/documentation.md"
 ja = "agentsmd-は目次だけを持つ"
 en = "agentsmd-holds-only-a-table-of-contents"
-ja_hash = "1257cafe2b13"
-en_hash = "96fa8064aae9"
+ja_hash = "5a044bc08f4a"
+en_hash = "ee6891a69c4c"
 
 [[section]]
 file = "src/agents_harness/docs/documentation.md"
 ja = "リンクはファイルと見出し込みで書く"
 en = "write-links-with-the-file-and-the-heading"
-ja_hash = "8d20f0979cda"
-en_hash = "6d8bd7f31bce"
+ja_hash = "d28d97577d6c"
+en_hash = "a525e734b41d"
 
 [[section]]
 file = "src/agents_harness/docs/documentation.md"
 ja = "issue-番号は書かず決定の記録を指す"
 en = "do-not-write-issue-numbers-point-to-the-decision-record"
-ja_hash = "d68af56d6e53"
-en_hash = "4a3cf6c6cd60"
+ja_hash = "437d1c5645b6"
+en_hash = "c758f32bf615"
 
 [[section]]
 file = "src/agents_harness/docs/documentation.md"
 ja = "用語の正本は-termsmd-に置く"
 en = "keep-the-source-of-the-terms-in-termsmd"
-ja_hash = "45932c48f4f5"
-en_hash = "57f13269b36d"
+ja_hash = "fbe5906b5417"
+en_hash = "46335165d5a2"
 
 [[section]]
 file = "src/agents_harness/docs/documentation.md"
 ja = "設定値と一覧は文書に書き写さない"
 en = "do-not-copy-setting-values-and-lists-into-documents"
-ja_hash = "4cfe250e653c"
-en_hash = "fe10edf0ca5e"
+ja_hash = "a8cad9243aee"
+en_hash = "6d83167b7848"
 
 [[section]]
 file = "src/agents_harness/docs/documentation.md"
 ja = "外の道具のふるまいは測った条件を添える"
 en = "attach-the-measurement-conditions-to-the-behavior-of-external-tools"
-ja_hash = "08e6c9313819"
-en_hash = "9281edde852b"
+ja_hash = "2a91f8f95792"
+en_hash = "7d196a28d7c4"
 
 [[section]]
 file = "src/agents_harness/docs/documentation.md"
 ja = "新しく書いた内容と食い違う既存の文書は同じ変更で直す"
 en = "fix-existing-documents-that-contradict-newly-written-text-in-the-same-change"
-ja_hash = "19c831e7c281"
-en_hash = "c23a6c79acfe"
+ja_hash = "2003f1adbd60"
+en_hash = "170f25bb98e3"
 
 [[section]]
 file = "src/agents_harness/docs/documentation.md"
 ja = "使ってよい記法は-6-つ"
 en = "only-6-kinds-of-markup-are-allowed"
-ja_hash = "018017fb0a40"
-en_hash = "6b2283622a58"
+ja_hash = "74f73edc0142"
+en_hash = "d847568712c5"
 
 [[section]]
 file = "src/agents_harness/docs/documentation.md"
 ja = "記号は-category-で代用する"
 en = "define-symbols-by-unicode-category"
-ja_hash = "5c6bdcffa00d"
-en_hash = "a8bee8355163"
+ja_hash = "3428858c97f8"
+en_hash = "962ebb1f4dc2"
 
 [[section]]
 file = "src/agents_harness/docs/documentation.md"
 ja = "文書の検査は-4-本"
 en = "there-are-4-document-checks"
-ja_hash = "07d5cb2b073c"
-en_hash = "941693aa0934"
+ja_hash = "8d36a55ef622"
+en_hash = "7f99996fd841"
 
 [[section]]
 file = "src/agents_harness/docs/documentation.md"
 ja = "照合は既定で完全一致にする"
 en = "matching-is-exact-by-default"
-ja_hash = "c7b6acad1b0e"
-en_hash = "3c5d62614187"
+ja_hash = "f81236618a15"
+en_hash = "71d5197b7b84"
 
 [[section]]
 file = "src/agents_harness/docs/documentation.md"
 ja = "外部の-adr-はリポジトリ名を付けて書く"
 en = "write-external-adrs-with-the-repository-name"
-ja_hash = "aa1a529b5281"
-en_hash = "791e7985f0d5"
+ja_hash = "0dcf3da8769a"
+en_hash = "ea85fc0e71a0"
 
 [[section]]
 file = "src/agents_harness/docs/documentation.md"
 ja = "定期精査のうち-commit-を止めるのは識別子だけ"
 en = "of-the-periodic-review-only-identifiers-block-a-commit"
-ja_hash = "62f6b7b6bf60"
-en_hash = "75f4ca48021c"
+ja_hash = "5220146533ac"
+en_hash = "bce57e418e3f"
 
 [[section]]
 file = "src/agents_harness/docs/documentation.md"
 ja = "文書の中で例を書くとき"
 en = "when-writing-examples-in-documents"
-ja_hash = "058f1a15150a"
-en_hash = "114122c471f2"
+ja_hash = "9228622a3450"
+en_hash = "11e6ed1c068b"
 
 [[section]]
 file = "src/agents_harness/docs/documentation.md"
 ja = "訳は原文の節と対で持つ"
 en = "translations-are-kept-in-pairs-with-the-sections-of-the-original"
-ja_hash = "a44c918e8ef6"
-en_hash = "9a29679dd146"
+ja_hash = "838ac7b0a381"
+en_hash = "5aa687f27217"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
@@ -1585,8 +1585,8 @@ en_hash = "40535b41a282"
 file = "src/agents_harness/docs/terms.md"
 ja = "文体"
 en = "writing-style"
-ja_hash = "8b338c50ba6b"
-en_hash = "400ad39217b8"
+ja_hash = "b53db051f92a"
+en_hash = "396db0edb534"
 
 [[section]]
 file = "src/agents_harness/docs/terms.md"
