@@ -715,7 +715,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //     1  an item is defect or partial
         //     2  wrong arguments (an unknown flag, a surplus argument, or an id that is not an H item), or --with-ai in CI
         //
-        // For details, see src/agents_harness/docs/checks.md#欄の値と項目の状態.
+        // For details, see src/agents_harness/docs/checks.md#doctor-の観点と項目の状態.
         "doctor" => Some((agents::doctor::help::description, agents::doctor::main)),
         // harness install -h
         // install — installs the pinned version and sets up this clone
@@ -840,7 +840,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //     1  a step failed
         //     2  wrong arguments (an unknown flag, an argument that is no mode, a second mode, or --harness outside the harness repository)
         //
-        // For details, see src/agents_harness/docs/checks.md#commit-前の検査は言語を知らない.
+        // For details, see src/agents_harness/docs/checks.md#commit-前のチェック.
         "check" => Some((checks::description, checks::main)),
         // harness lint -h
         // lint — runs the linter for each file extension
@@ -972,7 +972,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //     1  there are problems
         //     2  unknown flag
         //
-        // For details, see src/agents_harness/docs/documentation.md#文書の検査は-4-本.
+        // For details, see src/agents_harness/docs/documentation.md#文書のチェック.
         "docs" => Some((doc::check_docs::description, doc::check_docs::main)),
         // harness markup -h
         // markup — checks the Markdown notation of the documents
@@ -1001,7 +1001,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //     1  there are problems, or a given file cannot be read
         //     2  unknown flag
         //
-        // For details, see src/agents_harness/docs/documentation.md#使ってよい記法は-6-つ.
+        // For details, see src/agents_harness/docs/documentation.md#使ってよい記法.
         "markup" => Some((doc::check_markup::description, doc::check_markup::main)),
         // harness terms -h
         // terms — checks the documents for old terms
@@ -1015,7 +1015,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //
         // Words it looks for:
         // - The 「使わない」 (do not use) words of the list of terms that comes with the harness (src/agents_harness/docs/terms.md#用語).
-        // - In a repository that uses the harness, only those listed as 「派生でも検査」 (check in derived repositories too).
+        // - In a repository that uses the harness, only those listed as 「派生でもチェック」 (check in derived repositories too).
         // - A line of text that contains such a word is a problem. The inside of code blocks, inline code and frontmatter is not read.
         //
         // Targets:
@@ -1034,7 +1034,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //     1  there are problems, or a given file cannot be read
         //     2  unknown flag, or --staged together with file names
         //
-        // For details, see src/agents_harness/docs/documentation.md#用語の正本は-termsmd-に置く.
+        // For details, see src/agents_harness/docs/documentation.md#用語の定義は-termsmd-に置く.
         "terms" => Some((doc::check_terms::description, doc::check_terms::main)),
         // harness claims -h
         // claims — lists the identifiers in the documents that are not in the source, and the countable claims
@@ -1058,7 +1058,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //     1  there is an undeclared identifier, or a given file cannot be read (also with --no-gate and --json)
         //     2  unknown flag
         //
-        // For details, see src/agents_harness/docs/documentation.md#定期精査のうち-commit-を止めるのは識別子だけ.
+        // For details, see src/agents_harness/docs/documentation.md#定期精査で-commit-を止めるのは識別子だけ.
         "claims" => Some((doc::doc_claims::description, doc::doc_claims::main)),
         // harness drift -h
         // drift — orders document sections by how often only the code they refer to changed
@@ -1082,7 +1082,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //     0  printed (also when no section matched), or [docs] enabled = false
         //     2  unknown flag, surplus argument
         //
-        // For details, see src/agents_harness/docs/documentation.md#定期精査のうち-commit-を止めるのは識別子だけ.
+        // For details, see src/agents_harness/docs/documentation.md#定期精査で-commit-を止めるのは識別子だけ.
         "drift" => Some((doc::doc_drift::description, doc::doc_drift::main)),
         // harness doc-search -h
         // doc-search — searches the sections of the documents for words
@@ -1414,7 +1414,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //   a form whose line cannot be identified (an inline table and the like), no settings file (get shows the default), or the questions without a terminal.
         // - 2: wrong arguments.
         //
-        // For the details, see src/agents_harness/docs/configuration.md#設定は-1-ファイル.
+        // For the details, see src/agents_harness/docs/configuration.md#設定ファイル.
         "config" => Some((configure::description, configure::main)),
         // harness start -h
         // start — starts the tmux session of the Organizer and the Workers
@@ -1783,9 +1783,11 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //
         // Notification:
         // - The body is written to a file outside the clones (agents-harness/messages/ under XDG_STATE_HOME, or under ~/.local/state when it is not set). It is never typed into a pane.
-        // - When the target is idle, one notice line is typed into its pane.
-        // - The message is held when the target is not idle, its pane is in copy mode, or a person pressed a key in the pane within the last 10 seconds. A hook of the target notifies it of a held message later.
+        // - When the target is a Claude with a hook waiting for messages, nothing is typed into the pane and the message is held. The hook notifies it at once when the target is idle, within the running turn when it is busy, and after the dialog is closed while an AskUserQuestion dialog is open.
+        // - Otherwise, when the target is idle, one notice line is typed into its pane.
+        // - Otherwise, the message is held when the target is not idle, its pane is in copy mode, or a person pressed a key in the pane within the last 10 seconds. A hook of the target notifies it of a held message later.
         // - When an API error ends a turn of the target Claude, it is notified of the unread messages after 1, 5, 15 and 60 minutes. From the fifth failure in a row it is not notified.
+        // - In a non-interactive run (claude -p), a message that arrives during the run adds a turn and can change the text output.
         //
         // Replying:
         // - The receiver reads the id in the notice line with harness message read, and replies with harness message send --to <sender> --reply-to <id>.
@@ -1912,7 +1914,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //     1  the settings have a mistake or cannot be read
         //     2  a mistake in the arguments
         //
-        // For details, see src/agents_harness/docs/configuration.md#決まった時点で回すコマンドは-phase-に書く.
+        // For details, see src/agents_harness/docs/configuration.md#phase-の節.
         "phases" => Some((phases::description, phases::main)),
         // harness schedule -h
         // schedule — lists and approves the requests sent to the Organizer at set times
@@ -1953,7 +1955,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //     1  stopped, or the settings have a mistake
         //     2  a mistake in the arguments
         //
-        // For details, see src/agents_harness/docs/configuration.md#dashboard-の設定は-watch-の節に書く.
+        // For details, see src/agents_harness/docs/configuration.md#watch-の節.
         "schedule" => Some((schedule::description, schedule::main)),
         // harness recall -h
         // recall — searches the saved messages and commands of sessions
@@ -2017,7 +2019,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //     1  cannot read, the sessions that match are not exactly one, or the settings do not allow it
         //     2  a mistake in the arguments
         //
-        // For details, see src/agents_harness/docs/configuration.md#ふるまいのオン--オフも設定に出す.
+        // For details, see src/agents_harness/docs/configuration.md#recall-の節.
         "recall" => Some((recall::description, recall::main)),
         // harness stats -h
         // stats — tallies the watch and task records into tables and an HTML file

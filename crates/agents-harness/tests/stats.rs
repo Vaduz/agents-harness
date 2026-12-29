@@ -1,6 +1,6 @@
 //! The decision table of `harness stats`: the four totals made from a hand-written events log and tasks log, what it says of the time it cannot know, the page it writes, and the refusals.
 //! Failing and passing examples are kept in pairs
-//! (→ src/agents_harness/docs/checks.md#判定表は落ちる例と落ちない例を対で持つ).
+//! (→ src/agents_harness/docs/checks.md#テーブルテストは失敗する例と通る例を持つ).
 //!
 //! The logs are written under a `XDG_STATE_HOME` of the scratch directory and `HOME` is the scratch directory, so nothing of the machine's is read or written. The span is given as dates (`--since`, `--until`), so the
 //! answers do not depend on the clock, and the time zone is fixed to UTC for the same reason.

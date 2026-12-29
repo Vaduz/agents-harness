@@ -90,6 +90,9 @@ TypeScript の検査器（exports・cycles・mocks・deps）を bun で起動す
   決め直しが要る）。tests/bunfig.toml の preload で解決を差し替える案（実測で効かなかった）。工程を CI にだけ置く案（CI を起動する
   まで落ちたことが分からず、install 済みの clone で commit のたびに回る形のほうが早く気づける）。
 - 出どころ: 2026-10-04。Organizer（Worker の案を承認し、検収した）。
+- 追記（2026-12-30。checks.md の文書の書き直しで移した）:
+  - 対象の件数の実測（bun 1.4.2、agents-harness の clone）— `bun test ./tests` は 4 ファイル 65 件、`bun test ./tests/code` は 3 ファイル
+    45 件で、どちらも exit 0。指定が狭くても通ることを示す。
 
 # typescript を要る検査器は bun を起動する前にバージョンを見る
 

@@ -6,7 +6,7 @@
 //! (→ docs/decisions/delivery.md#届けるファイルの一覧の欠けは一覧とは別に宣言した必ず含む種類と照合して落とす). If the list were the source of truth and the check
 //! guarded the list, anything removed from the list would look like only "fewer things to deliver", and the role
 //! prompts and the git hooks would silently disappear from derived repositories (measured on 2026-09-27: a form in which the
-//! check stays green even with 0 targets → src/agents_harness/docs/checks.md#判定表は落ちる例と落ちない例を対で持つ).
+//! check stays green even with 0 targets → src/agents_harness/docs/checks.md#テーブルテストは失敗する例と通る例を持つ).
 //!
 //! There are 3 kinds of grounds, and none of them reads the list.
 //!

@@ -111,7 +111,7 @@ harness claims --no-gate only print the list, and do not fail
 The 2 outputs differ in nature, so only the identifier side blocks a commit. If even one identifier that is not
 in the declarations with reasons (`[docs.identifier_placeholders]`) appears, it ends with exit 1. The countable
 claims side does not block (→
-[Writing documents / Of the periodic review, only identifiers block a commit](../../harness/docs/documentation.md#of-the-periodic-review-only-identifiers-block-a-commit)).
+[Writing documents / Only identifiers block a commit in the periodic review](../../harness/docs/documentation.md#only-identifiers-block-a-commit-in-the-periodic-review)).
 
 Blocking is the default, and opting out is explicit (`--no-gate`). If it blocked only when a flag was added,
 forgetting to write the flag would silently disable it. `--json` has machine readers, so findings leave the exit code at 0, and it

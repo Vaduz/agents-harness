@@ -4,7 +4,7 @@
 //! `size` of the built binary. The directory has no `cargo`, so it also checks that a machine without the tool still judges
 //! the size of a file and passes with one line saying what was not measured. The length and the arguments of a function are
 //! judged from the JSON of `--findings` (the form the measurers hand over), so no table here runs clippy. It holds failing
-//! examples and passing examples in pairs (→ src/agents_harness/docs/checks.md#判定表は落ちる例と落ちない例を対で持つ). How
+//! examples and passing examples in pairs (→ src/agents_harness/docs/checks.md#テーブルテストは失敗する例と通る例を持つ). How
 //! a file is counted and judged is checked by the crate's unit tests (crates/agents-harness/src/size/).
 
 mod common;

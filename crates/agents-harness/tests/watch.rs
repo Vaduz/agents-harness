@@ -1,5 +1,5 @@
 //! Decision table for `watch` and `sessions`. Failing and passing examples are kept in
-//! pairs (→ src/agents_harness/docs/checks.md#判定表は落ちる例と落ちない例を対で持つ).
+//! pairs (→ src/agents_harness/docs/checks.md#テーブルテストは失敗する例と通る例を持つ).
 //!
 //! The central claim is that `watch --once` and `sessions` **cause nothing outside the process**: they do not start git, claude, codex, curl, ssh-add, or
 //! mise, and they write no file. The one tool they may start is `tmux list-panes -a` (the sessions reader observes which pane a session is in), so a call of

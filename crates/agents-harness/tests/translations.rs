@@ -1,6 +1,6 @@
 //! Decision table for the translation of delivered documents
 //! (→ docs/decisions/i18n.md#文書の訳は対応表で原文の節と対にし古さを検査で止める). It holds failing examples and
-//! passing examples in pairs (→ src/agents_harness/docs/checks.md#判定表は落ちる例と落ちない例を対で持つ).
+//! passing examples in pairs (→ src/agents_harness/docs/checks.md#テーブルテストは失敗する例と通る例を持つ).
 //!
 //! - The content delivered in the settings' language, the record's `language`, `sync --check`, and the doctor C33 and
 //!   the reference to the setup method (`refs.setup`). It builds a git clone in a temporary directory and launches sync

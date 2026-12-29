@@ -1,5 +1,5 @@
 //! Decision table for `tmp-owners`. Failing and passing examples are kept in pairs
-//! (→ src/agents_harness/docs/checks.md#判定表は落ちる例と落ちない例を対で持つ).
+//! (→ src/agents_harness/docs/checks.md#テーブルテストは失敗する例と通る例を持つ).
 //!
 //! A temporary HOME holds `~/.claude/sessions/<pid>.json` and conversation logs, and working directories are laid out
 //! under `tmp/` in cwd. The live form uses a script named `claude` launched by this decision table (its start time is

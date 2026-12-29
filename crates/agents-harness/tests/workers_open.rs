@@ -1,6 +1,6 @@
 //! The decision table of `harness workers open`: a Worker clone whose pane is gone is opened again on its previous conversation or on a new one.
 //! Failing and passing examples are kept in pairs
-//! (→ src/agents_harness/docs/checks.md#判定表は落ちる例と落ちない例を対で持つ).
+//! (→ src/agents_harness/docs/checks.md#テーブルテストは失敗する例と通る例を持つ).
 //!
 //! Like `tests/workers.rs`, a throwaway tmux server (a separate socket via `-S`) runs in a temporary directory with an Organizer clone, an origin and a mock `claude`; the user's tmux servers are never
 //! touched, and the table says so and passes when tmux or tmuxp is absent. The dead sessions are files written under the scratch `HOME` (`.claude/projects/<slug>/<id>.jsonl`, which is what the real CLI leaves behind

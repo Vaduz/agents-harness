@@ -1,4 +1,4 @@
-//! Helpers shared by the tools in `doc/` (→ src/agents_harness/docs/documentation.md#文書の検査は-4-本).
+//! Helpers shared by the tools in `doc/` (→ src/agents_harness/docs/documentation.md#文書のチェック).
 //!
 //! The four checks (existence of references, notation, terms, periodic review) share the same way of reading the config, the
 //! same set of target documents, the same regex for fences, and the same way of reading files. The decisions themselves

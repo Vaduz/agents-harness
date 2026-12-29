@@ -205,24 +205,26 @@ blocked は「clone グループ」に、バージョンアップで tmux の配
 - [crate 内の配置とテーブルテスト](./docs/watch-design.md#crate-内の配置とテーブルテスト)
 - [外へ出る通信](./docs/watch-design.md#外へ出る通信)
 
-## 設定を埋める
+## 設定
 
 リポジトリ固有の値の入れ方
-（→ [src/agents_harness/docs/configuration.md](./src/agents_harness/docs/configuration.md#設定を埋める)）。
+（→ [src/agents_harness/docs/configuration.md](./src/agents_harness/docs/configuration.md#設定)）。
 
-- [設定は 1 ファイル](./src/agents_harness/docs/configuration.md#設定は-1-ファイル)
-- [キーの一覧はコードが正本](./src/agents_harness/docs/configuration.md#キーの一覧はコードが正本)
-- [配る設定は全行コメントで既定値を見せる](./src/agents_harness/docs/configuration.md#配る設定は全行コメントで既定値を見せる)
-- [止める側と止めない側](./src/agents_harness/docs/configuration.md#止める側と止めない側)
-- [ふるまいのオン / オフも設定に出す](./src/agents_harness/docs/configuration.md#ふるまいのオン--オフも設定に出す)
-- [セッションと commit 前の検査](./src/agents_harness/docs/configuration.md#セッションと-commit-前の検査)
-- [言語と GitHub と文書](./src/agents_harness/docs/configuration.md#言語と-github-と文書)
-- [dashboard の設定は [watch] の節に書く](./src/agents_harness/docs/configuration.md#dashboard-の設定は-watch-の節に書く)
-- [決まった時点で回すコマンドは [phase] に書く](./src/agents_harness/docs/configuration.md#決まった時点で回すコマンドは-phase-に書く)
-- [作業の流れは [tasks] で選ぶ](./src/agents_harness/docs/configuration.md#作業の流れは-tasks-で選ぶ)
-- [表示の言語は環境と設定で決める](./src/agents_harness/docs/configuration.md#表示の言語は環境と設定で決める)
-- [エージェントの間のメッセージの言語は設定で決める](./src/agents_harness/docs/configuration.md#エージェントの間のメッセージの言語は設定で決める)
-- [ユーザへの応答の言語は役割ごとに設定で選ぶ](./src/agents_harness/docs/configuration.md#ユーザへの応答の言語は役割ごとに設定で選ぶ)
+- [設定ファイル](./src/agents_harness/docs/configuration.md#設定ファイル)
+- [キーと既定値](./src/agents_harness/docs/configuration.md#キーと既定値)
+- [設定の編集](./src/agents_harness/docs/configuration.md#設定の編集)
+- [配布する設定のテンプレート](./src/agents_harness/docs/configuration.md#配布する設定のテンプレート)
+- [`[guard]` と `[advisory]` の節](./src/agents_harness/docs/configuration.md#guard-と-advisory-の節)
+- [ふるまいのオンとオフ](./src/agents_harness/docs/configuration.md#ふるまいのオンとオフ)
+- [`[recall]` の節](./src/agents_harness/docs/configuration.md#recall-の節)
+- [`[session]`・`[git]`・`[launch]` の節](./src/agents_harness/docs/configuration.md#sessiongitlaunch-の節)
+- [`[git.pre_commit]` の節](./src/agents_harness/docs/configuration.md#gitpre_commit-の節)
+- [`[github]` と `[node]` の節](./src/agents_harness/docs/configuration.md#github-と-node-の節)
+- [`[docs]` の節](./src/agents_harness/docs/configuration.md#docs-の節)
+- [`[watch]` の節](./src/agents_harness/docs/configuration.md#watch-の節)
+- [`[phase]` の節](./src/agents_harness/docs/configuration.md#phase-の節)
+- [`[tasks]` の節](./src/agents_harness/docs/configuration.md#tasks-の節)
+- [言語の設定](./src/agents_harness/docs/configuration.md#言語の設定)
 
 ## 止めるフックと止めないフック
 
@@ -237,21 +239,19 @@ blocked は「clone グループ」に、バージョンアップで tmux の配
 - [guard を起動できないとき](./src/agents_harness/docs/hooks.md#guard-を起動できないとき)
 - [固有のテーブルテスト](./src/agents_harness/docs/hooks.md#固有のテーブルテスト)
 
-## 検査
+## 点検とチェック
 
-点検の欄の値と項目の状態、判定表の作り方、commit を止めるかどうか
-（→ [src/agents_harness/docs/checks.md](./src/agents_harness/docs/checks.md#検査の考え方)）。
+点検の観点の値と項目の状態、判定表の作り方、commit を止めるかどうか
+（→ [src/agents_harness/docs/checks.md](./src/agents_harness/docs/checks.md#点検とチェック)）。
 
-- [「配置されている」と「動く」を分けて返す](./src/agents_harness/docs/checks.md#配置されていると動くを分けて返す)
-- [欄の値と項目の状態](./src/agents_harness/docs/checks.md#欄の値と項目の状態)
-- [点検が自分で壊れない形](./src/agents_harness/docs/checks.md#点検が自分で壊れない形)
-- [判定表は落ちる例と落ちない例を対で持つ](./src/agents_harness/docs/checks.md#判定表は落ちる例と落ちない例を対で持つ)
-- [止めるかどうか](./src/agents_harness/docs/checks.md#止めるかどうか)
-- [止めない一覧には、自動の読み手が居ない](./src/agents_harness/docs/checks.md#止めない一覧には自動の読み手が居ない)
-- [ハーネス自身の検査は配る設定に置かない](./src/agents_harness/docs/checks.md#ハーネス自身の検査は配る設定に置かない)
-- [commit 前の検査は言語を知らない](./src/agents_harness/docs/checks.md#commit-前の検査は言語を知らない)
-- [点検の回し方](./src/agents_harness/docs/checks.md#点検の回し方)
-- [ホストを動かして確認する項目は --with-ai を付けたときだけ回す](./src/agents_harness/docs/checks.md#ホストを動かして確認する項目は---with-ai-を付けたときだけ回す)
+- [doctor の観点と項目の状態](./src/agents_harness/docs/checks.md#doctor-の観点と項目の状態)
+- [doctor の実行と出力](./src/agents_harness/docs/checks.md#doctor-の実行と出力)
+- [AI を呼ぶ項目](./src/agents_harness/docs/checks.md#ai-を呼ぶ項目)
+- [commit 前のチェック](./src/agents_harness/docs/checks.md#commit-前のチェック)
+- [git のフックと steps](./src/agents_harness/docs/checks.md#git-のフックと-steps)
+- [commit を止める条件](./src/agents_harness/docs/checks.md#commit-を止める条件)
+- [commit を止めない一覧を読む時点](./src/agents_harness/docs/checks.md#commit-を止めない一覧を読む時点)
+- [テーブルテストは失敗する例と通る例を持つ](./src/agents_harness/docs/checks.md#テーブルテストは失敗する例と通る例を持つ)
 
 ## 言語ガードとツール
 
@@ -293,18 +293,16 @@ blocked は「clone グループ」に、バージョンアップで tmux の配
 - [AGENTS.md は目次だけを持つ](./src/agents_harness/docs/documentation.md#agentsmd-は目次だけを持つ)
 - [リンクはファイルと見出し込みで書く](./src/agents_harness/docs/documentation.md#リンクはファイルと見出し込みで書く)
 - [Issue 番号は書かず、決定の記録を指す](./src/agents_harness/docs/documentation.md#issue-番号は書かず決定の記録を指す)
-- [用語の正本は terms.md に置く](./src/agents_harness/docs/documentation.md#用語の正本は-termsmd-に置く)
+- [用語の定義は terms.md に置く](./src/agents_harness/docs/documentation.md#用語の定義は-termsmd-に置く)
 - [設定値と一覧は文書に書き写さない](./src/agents_harness/docs/documentation.md#設定値と一覧は文書に書き写さない)
-- [外の道具のふるまいは測った条件を添える](./src/agents_harness/docs/documentation.md#外の道具のふるまいは測った条件を添える)
+- [外部ツールのふるまいには測定の条件を書く](./src/agents_harness/docs/documentation.md#外部ツールのふるまいには測定の条件を書く)
 - [新しく書いた内容と食い違う既存の文書は同じ変更で直す](./src/agents_harness/docs/documentation.md#新しく書いた内容と食い違う既存の文書は同じ変更で直す)
-- [使ってよい記法は 6 つ](./src/agents_harness/docs/documentation.md#使ってよい記法は-6-つ)
-- [記号は category で代用する](./src/agents_harness/docs/documentation.md#記号は-category-で代用する)
-- [文書の検査は 4 本](./src/agents_harness/docs/documentation.md#文書の検査は-4-本)
-- [照合は既定で完全一致にする](./src/agents_harness/docs/documentation.md#照合は既定で完全一致にする)
+- [使ってよい記法](./src/agents_harness/docs/documentation.md#使ってよい記法)
+- [文書のチェック](./src/agents_harness/docs/documentation.md#文書のチェック)
+- [パスの参照は完全一致で比較する](./src/agents_harness/docs/documentation.md#パスの参照は完全一致で比較する)
 - [外部の ADR はリポジトリ名を付けて書く](./src/agents_harness/docs/documentation.md#外部の-adr-はリポジトリ名を付けて書く)
-- [定期精査のうち commit を止めるのは識別子だけ](./src/agents_harness/docs/documentation.md#定期精査のうち-commit-を止めるのは識別子だけ)
+- [定期精査で commit を止めるのは識別子だけ](./src/agents_harness/docs/documentation.md#定期精査で-commit-を止めるのは識別子だけ)
 - [文書の中で例を書くとき](./src/agents_harness/docs/documentation.md#文書の中で例を書くとき)
-- [訳は原文の節と対で持つ](./src/agents_harness/docs/documentation.md#訳は原文の節と対で持つ)
 
 # 説明の書き方
 

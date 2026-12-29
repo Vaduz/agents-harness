@@ -1,5 +1,5 @@
 //! Decision table for the kept conversations: what the hooks keep from a host's record, and what `harness recall` finds (→ docs/decisions/recall.md#発言の保管は-clone-の外にセッションごとの追記だけのファイルで持つ).
-//! It holds failing and passing examples in pairs (→ src/agents_harness/docs/checks.md#判定表は落ちる例と落ちない例を対で持つ).
+//! It holds failing and passing examples in pairs (→ src/agents_harness/docs/checks.md#テーブルテストは失敗する例と通る例を持つ).
 //!
 //! The real `claude` and `codex` are never started: the host's records are written by hand (the lines have the shape of the real ones, and carry words of the case only), and the hooks are run with the payload the host
 //! would give on the standard input. `HOME` and `XDG_STATE_HOME` are the case's own directories, so the user's `~/.local/state/agents-harness/recall` and `~/.claude` are never read or written. The time zone is UTC.

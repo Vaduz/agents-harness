@@ -1,7 +1,7 @@
 //! The one place that decides whether the location of git hooks (core.hooksPath) may be pointed at the location the harness tracks.
 //!
 //! The hook bodies are placed in a tracked directory (`HOOKS_DIR`), and a per-clone setting (core.hooksPath) points there
-//! (→ src/agents_harness/docs/checks.md#ハーネス自身の検査は配る設定に置かない). The form of placing them in `.git/hooks/` had to be installed
+//! (→ src/agents_harness/docs/checks.md#git-のフックと-steps). The form of placing them in `.git/hooks/` had to be installed
 //! in every clone, and the content started internal paths directly, so every move of the location meant reinstalling in all clones.
 //!
 //! It may be written only when all of the following hold.

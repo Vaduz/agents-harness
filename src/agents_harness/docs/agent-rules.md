@@ -33,7 +33,7 @@ pathspec は爆風を狭めるだけで、無くすわけではない。`git add
 見えるので検査も通り、clone して初めて分かる。
 
 規則のオン / オフは `[git]` にある（→
-[設定を埋める / 止める側と止めない側](./configuration.md#止める側と止めない側)）。
+[設定 / [guard] と [advisory] の節](./configuration.md#guard-と-advisory-の節)）。
 
 # 作業用のファイルはリポジトリの tmp/ に置く
 

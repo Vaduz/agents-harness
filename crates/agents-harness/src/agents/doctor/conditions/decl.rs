@@ -120,7 +120,7 @@ pub const fn fixed_pass(id: &'static str, cell: &'static str, exceptions: &'stat
 }
 
 /// The declaration of a cell whose condition is the same as the settings cell's: nothing more is checked for it. `text` says why
-/// (the sentence of each item is its own, and starts with "設定の欄と同じ条件").
+/// (the sentence of each item is its own, and starts with "「設定」と同じ条件").
 pub const fn same_as_configured(
     id: &'static str,
     cell: &'static str,

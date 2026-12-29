@@ -1,6 +1,6 @@
 //! The decision table of the wiring of the guard at launch: the wiring that a `.gitignore` ignores stops `start`, the wiring that is not ignored reaches the new Worker clones, and an existing clone without the wiring is found
 //! (→ docs/decisions/restart.md#init-と-start-は-gitignore-に無視されたハーネスの配線を見つけて止める). Failing and passing examples are kept in pairs
-//! (→ src/agents_harness/docs/checks.md#判定表は落ちる例と落ちない例を対で持つ).
+//! (→ src/agents_harness/docs/checks.md#テーブルテストは失敗する例と通る例を持つ).
 
 use std::fs;
 use std::path::Path;

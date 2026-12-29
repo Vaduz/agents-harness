@@ -1,6 +1,6 @@
 //! The decision table of the Worker manager (`harness workers`) and of the Workers that `start` opens.
 //! Failing and passing examples are kept in pairs
-//! (→ src/agents_harness/docs/checks.md#判定表は落ちる例と落ちない例を対で持つ).
+//! (→ src/agents_harness/docs/checks.md#テーブルテストは失敗する例と通る例を持つ).
 //!
 //! The decisions that depend only on counts, numbers and the state of an agent or a clone are covered by the crate's unit tests. Here, in a temporary
 //! directory, a throwaway tmux server (a separate socket via `-S`) runs with an Organizer clone, an origin it clones the Workers from, and a mock `claude`

@@ -1,4 +1,4 @@
-//! translations (→ src/agents_harness/docs/documentation.md#訳は原文の節と対で持つ, docs/decisions/i18n.md#文書の訳は対応表で原文の節と対にし古さを検査で止める). Writes the correspondence
+//! translations (→ docs/development.md#訳の対応表の決まり, docs/decisions/i18n.md#文書の訳は対応表で原文の節と対にし古さを検査で止める). Writes the correspondence
 //! table between the translations of the delivered files and the sections of the originals
 //! (`src/agents_harness/locales/<language>/sections.toml`) and verifies mismatches. The form of the correspondence
 //! table and the rules for the section hash belong to `i18n::sections`; this module only reads from the working tree

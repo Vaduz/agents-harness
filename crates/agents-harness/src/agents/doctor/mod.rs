@@ -3,7 +3,7 @@
 //! Reports "placed" and "works" separately. Each item has 3 cells (configured, installed, invocation), and each value
 //! is one of pass, fail, missing, and not checked (`null` in `--json`); the item has one of the 6 states implemented,
 //! defect, partial, missing, disabled, and skipped, derived from the cells (→
-//! src/agents_harness/docs/checks.md#欄の値と項目の状態). The meanings of the cells and values and how item ids are assigned
+//! src/agents_harness/docs/checks.md#doctor-の観点と項目の状態). The meanings of the cells and values and how item ids are assigned
 //! are in `description()` (the description shown by `--help`); the form of the output for people and the reasons for it are
 //! in the description of `main`.
 //!
@@ -139,7 +139,7 @@ pub fn dependent() -> Vec<Dependent> {
 ///   docs/decisions/doctor.md#doctor-の人向けの行は判定を印で示しid-の左に置いて-id-と一緒に字下げする and
 ///   docs/decisions/doctor.md#doctor-の人向けの行は重要度を印の右に必須高中低の語で出す).
 /// - Summarizing alone loses the distinction between "wired but no binary" and "not wired" (a form that collapses into
-///   one pass or fail is not adopted → src/agents_harness/docs/checks.md#欄の値と項目の状態). So the cells that are not pass
+///   one pass or fail is not adopted → src/agents_harness/docs/checks.md#doctor-の観点と項目の状態). So the cells that are not pass
 ///   remain on the same line with the cell name and value. A cell that is not written is pass, so the values of the cells that
 ///   are checked can be read from the line (the cells that are not checked are listed with `—` by `-v`). The legend of the marks is the line of items in the summary, whose values carry the same marks, and the
 ///   legend of the severity is the line right after it.

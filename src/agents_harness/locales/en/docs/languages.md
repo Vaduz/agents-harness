@@ -27,7 +27,7 @@ people can read why something is not a target.
 - `skipped` and `disabled` are states separate from `missing` (not implemented; works once the settings are filled in).
   If they were the same state, "items that work once the settings are filled in" and "items unrelated to this
   repository" could not be told apart. The meanings of the states are in
-  [The approach to checks / The values of the cells and the states of the items](./checks.md#the-values-of-the-cells-and-the-states-of-the-items).
+  [doctor and checks / Aspects and item states of doctor](./checks.md#aspects-and-item-states-of-doctor).
 - `skipped` is not in the default display. `-v` shows it with its reason, and `--json` always has it.
 - An item that is not a target stays, with its reason, as `skipped` or `disabled`, and its item number is not removed
   from doctor (`--json` and `-v`). If it were removed, it could not be told apart from "checked and no problem".
@@ -50,9 +50,9 @@ command. How a registered command is run is in `harness <name> --help`.
 - A registered name counts as a check that is run even if it is not written in `[node] checks`.
 - T04 of doctor makes a registration with an empty value, and one with an unknown name, `fail`.
 - Writing `harness <name>` in the `steps` before a commit uses the same registration as doctor, so the same command is
-  not written in 2 places (→ [One settings file](./configuration.md#one-settings-file)). The runner before a commit
+  not written in 2 places (→ [The settings file](./configuration.md#the-settings-file)). The runner before a commit
   does not know languages here either (→
-  [The approach to checks / The checks before a commit do not know languages](./checks.md#the-checks-before-a-commit-do-not-know-languages)).
+  [doctor and checks / Checks before a commit](./checks.md#checks-before-a-commit)).
 
 C16 to C19 of doctor actually run the registered command or the bundled checker and judge by the exit code.
 

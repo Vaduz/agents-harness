@@ -1,6 +1,6 @@
 //! Decision table for release-assets
 //! (→ docs/decisions/release.md#release-の資産は-cargo-zigbuild-で作り同じ-commit-から同じバイト列になる形にする). It holds failing examples and passing examples in pairs
-//! (→ src/agents_harness/docs/checks.md#判定表は落ちる例と落ちない例を対で持つ).
+//! (→ src/agents_harness/docs/checks.md#テーブルテストは失敗する例と通る例を持つ).
 //!
 //! It builds a git clone in the harness form in a temporary directory, and places on PATH only a fake mise (it records
 //! the arguments it is called with, answers `cargo tree`, `cargo metadata` and `rustc --print sysroot` for one fake

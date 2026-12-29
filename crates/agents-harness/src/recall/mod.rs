@@ -70,7 +70,7 @@ import:
     1  読めない、当たるセッションが 1 つでない、または設定が許さない
     2  引数の誤り
 
-詳しくは {ref:src/agents_harness/docs/configuration.md#ふるまいのオン--オフも設定に出す} を参照。"
+詳しくは {ref:src/agents_harness/docs/configuration.md#recall-の節} を参照。"
     )
 }
 

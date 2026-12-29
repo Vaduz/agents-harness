@@ -2,7 +2,7 @@
 //!
 //! In a temporary directory it builds a stand-in for the harness repository (a git clone that holds only the crate's
 //! Cargo.toml and some files) and launches comment-language of the built binary. It holds failing examples and passing
-//! examples in pairs (→ src/agents_harness/docs/checks.md#判定表は落ちる例と落ちない例を対で持つ). What counts as a
+//! examples in pairs (→ src/agents_harness/docs/checks.md#テーブルテストは失敗する例と通る例を持つ). What counts as a
 //! comment, as a message and as Japanese is checked by the crate's unit tests
 //! (crates/agents-harness/src/devtools/comment_language.rs and comment_language/messages/tests.rs).
 

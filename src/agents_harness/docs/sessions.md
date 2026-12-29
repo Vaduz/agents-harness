@@ -121,7 +121,7 @@ WSL のディストリビューションの起動直後は、起動時の `/tmp`
   - 配置に書いた Worker のペインは、エージェントが動いていて、cwd が `<名前><番号>` の clone なら、その番号の Worker と数える。`harness workers` はその続きから追加と削除をする。
 
 配置に相対パスを書かない。tmuxp 1.74.0（libtmux 0.61.0・tmux 3.4）で測ると、ペインの start_directory を相対パスで書いた場合はウィンドウの start_directory から解決し、ウィンドウにそれが無ければ読み込みが失敗する。環境変数は session・window・pane のどこでも展開され、実行した場所に依存しない（→
-[文書の書き方 / 外の道具のふるまいは測った条件を添える](./documentation.md#外の道具のふるまいは測った条件を添える)）。
+[文書の書き方 / 外部ツールのふるまいには測定の条件を書く](./documentation.md#外部ツールのふるまいには測定の条件を書く)）。
 
 ## dashboard のウィンドウ
 
@@ -151,7 +151,7 @@ WSL のディストリビューションの起動直後は、起動時の `/tmp`
 
 - 役割プロンプトは `src/agents_harness/prompts/organizer.md` と `src/agents_harness/prompts/worker.md` である。どちらもハーネスが管理するファイルで、ペインごとに起動時の system prompt に追加する。指定しているのは設定のキーだけなので、リポジトリごとに書き換える値は無い。
 - ペインの起動に追加する引数は `[launch]` の `organizer_flags` と `worker_flags` である。モデルや思考の深さのように役割で変えるものはここに書き、配置には書かない。
-- 既定値の定義はコードにある（→ [キーの一覧はコードが正本](./configuration.md#キーの一覧はコードが正本)）。
+- 既定値の定義はコードにある（→ [キーと既定値](./configuration.md#キーと既定値)）。
 - 値の中の `${AGENT_REPO_NAME}` は `harness start` が置き換える。
 
 ## Organizer の advisor
@@ -376,7 +376,7 @@ Organizer は、Issue を閉じたら、担当していた Worker のペイン�
 - `clear` と `/clear` を送る `auto` では、同じプロセスが続き、会話の id だけが新しくなる。
 - ペインを再起動するとき（`restart`、ペインを再起動する `auto`、Codex のペイン）の止まる条件は、`--new` と同じである。`auto` で claude のペインを再起動するときは、下の 5 つの条件も要る。
 - 以前のキー `restart_worker_on_close` は、`worker_on_close` が書かれていないときだけ読む（true は `restart`、false は `none`）。
-- 既定値の定義はコードにある（→ [キーの一覧はコードが正本](./configuration.md#キーの一覧はコードが正本)）。
+- 既定値の定義はコードにある（→ [キーと既定値](./configuration.md#キーと既定値)）。
 
 `auto` の判定:
 

@@ -233,7 +233,7 @@ Exit codes:
   a form whose line cannot be identified (an inline table and the like), no settings file (get shows the default), or the questions without a terminal.
 - 2: wrong arguments.
 
-For the details, see src/agents_harness/locales/en/docs/configuration.md#one-settings-file.
+For the details, see src/agents_harness/locales/en/docs/configuration.md#the-settings-file.
 ```
 
 ### template
@@ -419,7 +419,7 @@ Exit codes:
     1  a step failed
     2  wrong arguments (an unknown flag, an argument that is no mode, a second mode, or --harness outside the harness repository)
 
-For details, see src/agents_harness/locales/en/docs/checks.md#the-checks-before-a-commit-do-not-know-languages.
+For details, see src/agents_harness/locales/en/docs/checks.md#checks-before-a-commit.
 ```
 
 ### doctor
@@ -470,7 +470,7 @@ Exit codes:
     1  an item is defect or partial
     2  wrong arguments (an unknown flag, a surplus argument, or an id that is not an H item), or --with-ai in CI
 
-For details, see src/agents_harness/locales/en/docs/checks.md#the-values-of-the-cells-and-the-states-of-the-items.
+For details, see src/agents_harness/locales/en/docs/checks.md#aspects-and-item-states-of-doctor.
 ```
 
 ### guard-cases
@@ -824,7 +824,7 @@ Exit codes:
     1  there are problems
     2  unknown flag
 
-For details, see src/agents_harness/locales/en/docs/documentation.md#there-are-4-document-checks.
+For details, see src/agents_harness/locales/en/docs/documentation.md#the-document-checks.
 ```
 
 ### markup
@@ -856,7 +856,7 @@ Exit codes:
     1  there are problems, or a given file cannot be read
     2  unknown flag
 
-For details, see src/agents_harness/locales/en/docs/documentation.md#only-6-kinds-of-markup-are-allowed.
+For details, see src/agents_harness/locales/en/docs/documentation.md#allowed-markup.
 ```
 
 ### terms
@@ -873,7 +873,7 @@ Checks documents for old terms, shows the word to use for each, and ends with ex
 
 Words it looks for:
 - The 「使わない」 (do not use) words of the list of terms that comes with the harness (src/agents_harness/locales/en/docs/terms.md#terms).
-- In a repository that uses the harness, only those listed as 「派生でも検査」 (check in derived repositories too).
+- In a repository that uses the harness, only those listed as 「派生でもチェック」 (check in derived repositories too).
 - A line of text that contains such a word is a problem. The inside of code blocks, inline code and frontmatter is not read.
 
 Targets:
@@ -892,7 +892,7 @@ Exit codes:
     1  there are problems, or a given file cannot be read
     2  unknown flag, or --staged together with file names
 
-For details, see src/agents_harness/locales/en/docs/documentation.md#keep-the-source-of-the-terms-in-termsmd.
+For details, see src/agents_harness/locales/en/docs/documentation.md#terms-are-defined-in-termsmd.
 ```
 
 ### claims
@@ -919,7 +919,7 @@ Exit codes:
     1  there is an undeclared identifier, or a given file cannot be read (also with --no-gate and --json)
     2  unknown flag
 
-For details, see src/agents_harness/locales/en/docs/documentation.md#of-the-periodic-review-only-identifiers-block-a-commit.
+For details, see src/agents_harness/locales/en/docs/documentation.md#only-identifiers-block-a-commit-in-the-periodic-review.
 ```
 
 ### drift
@@ -946,7 +946,7 @@ Exit codes:
     0  printed (also when no section matched), or [docs] enabled = false
     2  unknown flag, surplus argument
 
-For details, see src/agents_harness/locales/en/docs/documentation.md#of-the-periodic-review-only-identifiers-block-a-commit.
+For details, see src/agents_harness/locales/en/docs/documentation.md#only-identifiers-block-a-commit-in-the-periodic-review.
 ```
 
 ### doc-search
@@ -1302,9 +1302,11 @@ When there is no target, there are several, the target is the sender itself, or 
 
 Notification:
 - The body is written to a file outside the clones (agents-harness/messages/ under XDG_STATE_HOME, or under ~/.local/state when it is not set). It is never typed into a pane.
-- When the target is idle, one notice line is typed into its pane.
-- The message is held when the target is not idle, its pane is in copy mode, or a person pressed a key in the pane within the last 10 seconds. A hook of the target notifies it of a held message later.
+- When the target is a Claude with a hook waiting for messages, nothing is typed into the pane and the message is held. The hook notifies it at once when the target is idle, within the running turn when it is busy, and after the dialog is closed while an AskUserQuestion dialog is open.
+- Otherwise, when the target is idle, one notice line is typed into its pane.
+- Otherwise, the message is held when the target is not idle, its pane is in copy mode, or a person pressed a key in the pane within the last 10 seconds. A hook of the target notifies it of a held message later.
 - When an API error ends a turn of the target Claude, it is notified of the unread messages after 1, 5, 15 and 60 minutes. From the fifth failure in a row it is not notified.
+- In a non-interactive run (claude -p), a message that arrives during the run adds a turn and can change the text output.
 
 Replying:
 - The receiver reads the id in the notice line with harness message read, and replies with harness message send --to <sender> --reply-to <id>.
@@ -1461,7 +1463,7 @@ Exit codes:
     1  cannot read, the sessions that match are not exactly one, or the settings do not allow it
     2  a mistake in the arguments
 
-For details, see src/agents_harness/locales/en/docs/configuration.md#behavior-on--off-also-goes-in-the-settings.
+For details, see src/agents_harness/locales/en/docs/configuration.md#the-recall-section.
 ```
 
 ### phases
@@ -1504,7 +1506,7 @@ Exit codes:
     1  the settings have a mistake or cannot be read
     2  a mistake in the arguments
 
-For details, see src/agents_harness/locales/en/docs/configuration.md#the-commands-to-run-at-fixed-moments-are-written-in-phase.
+For details, see src/agents_harness/locales/en/docs/configuration.md#the-phase-section.
 ```
 
 ### schedule
@@ -1548,7 +1550,7 @@ Exit codes:
     1  stopped, or the settings have a mistake
     2  a mistake in the arguments
 
-For details, see src/agents_harness/locales/en/docs/configuration.md#the-settings-of-the-dashboard-are-written-in-the-watch-section.
+For details, see src/agents_harness/locales/en/docs/configuration.md#the-watch-section.
 ```
 
 ### stats

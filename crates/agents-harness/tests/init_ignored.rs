@@ -1,5 +1,5 @@
 //! `init` in a repository whose `.gitignore` ignores the harness's wiring: it stops before anything is written and says which line and what to put in (→ docs/decisions/restart.md#init-と-start-は-gitignore-に無視されたハーネスの配線を見つけて止める).
-//! Failing and passing examples are kept in pairs (→ src/agents_harness/docs/checks.md#判定表は落ちる例と落ちない例を対で持つ).
+//! Failing and passing examples are kept in pairs (→ src/agents_harness/docs/checks.md#テーブルテストは失敗する例と通る例を持つ).
 //!
 //! The standard input is not a terminal, so init does not ask. The terminal's questions are in the unit tests of `ignored` (`settle`). No mise is on PATH, and init never reaches the step that needs it in the stopping rows.
 

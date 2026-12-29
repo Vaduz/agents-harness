@@ -171,22 +171,22 @@ description of each tool.
 
 doctor is the command that lists what is checked and confirms that this setup has no problems. Its name has the same
 meaning as `brew doctor` and `claude doctor`, and it is run with `harness doctor`. For each item, such as the hooks,
-the skills, and the settings, it examines the 3 columns "is it configured", "does it exist", and "does it actually
+the skills, and the settings, it examines the 3 aspects "is it configured", "does it exist", and "does it actually
 work", and returns one state for each item from the results.
 
-The values of a column are `pass` (confirmed), `fail` (checked, and not as expected), `missing` (at least one of
-filling in the settings, installing a tool, and placing a file has not been done yet, so it does not hold), and a
-column that doctor does not check (`null` in `--json`). The columns that are not checked are those not checked by
-design, those that cannot be reached because another column of the same item is `fail`, and observations that
+The values of an aspect are `pass` (confirmed), `fail` (checked, and not as expected), `missing` (at least one of
+filling in the settings, installing a tool, and placing a file has not been done yet, so it does not hold), and an
+aspect that doctor does not check (`null` in `--json`). The aspects that are not checked are those not checked by
+design, those that cannot be reached because another aspect of the same item is `fail`, and observations that
 depend on the network or history; the reason is shown in `notCheckedHere`. They are not used to decide the state of
 the item.
 
 | State | Meaning |
 | --- | --- |
-| `implemented` | Implemented. All the checked columns are `pass` |
-| `defect` | It has a defect. A checked column is `fail`. It ends with exit 1 |
-| `partial` | Partly implemented. `pass` columns and `missing` columns are mixed (for example, a tool that was declared but is not installed). It ends with exit 1 |
-| `missing` | Not implemented. All the checked columns are `missing` (when the settings are empty or there is no seed). Exit 0 |
+| `implemented` | Implemented. All the checked aspects are `pass` |
+| `defect` | It has a defect. A checked aspect is `fail`. It ends with exit 1 |
+| `partial` | Partly implemented. `pass` aspects and `missing` aspects are mixed (for example, a tool that was declared but is not installed). It ends with exit 1 |
+| `missing` | Not implemented. All the checked aspects are `missing` (when the settings are empty or there is no seed). Exit 0 |
 | `disabled` | Disabled in the settings. The reason is shown. Exit 0 |
 | `skipped` | Excluded from the targets by the language guard or by the kind of repository. An item that calls AI (`H`) that was not run because the flag `--with-ai` was not given is this state too. It is not shown by default, and with `-v` it is shown with its reason. Exit 0 |
 
@@ -194,9 +194,9 @@ The output is one line per item, and reading the marks of the lines from the top
 placed to the left of the item id: `✓` for `implemented`, `✗` for `defect`, `?` for `partial`, `○` for `missing`, `⊘`
 for `disabled`, and `—` for `skipped`. To the right of
 the mark is the severity of the item as a word (4 levels: required, high, medium, low; required is the heaviest). The
-parentheses at the end of the line show the English state word and the columns that are not `pass` with their names
+parentheses at the end of the line show the English state word and the aspects that are not `pass` with their names
 and values (for how they are combined, see
-[The approach to checks / Running doctor](../../.agents/harness/docs/checks.md#running-doctor)). Items other than
+[doctor and checks / Running doctor](../../.agents/harness/docs/checks.md#running-doctor)). Items other than
 `implemented`, `disabled`, and `skipped` are followed, below their line, by what to do next and where the overview of
 the feature, the content of the check, and the setup method are written (a file and a line number, or a document and
 a heading). With `--json`, the same places go into `refs` of each item, and the state goes into `state`.
@@ -206,7 +206,7 @@ order is a tree of dependencies: a child is indented under the parent it depends
 the roots) the heavier severity comes first (at the same severity, T first, in id order). T03 and T12 check the results
 of all other items, so the lines after them in the tree cannot be shown until all items have finished (the order of
 `--json` does not change). When writing to a terminal, the decisions are colored; for output to pipes or CI, and
-when `NO_COLOR` is set, no colors are used. The final summary shows the breakdown of items and cells and the time
+when `NO_COLOR` is set, no colors are used. The final summary shows the breakdown of items and aspects and the time
 taken.
 
 The checks of the harness itself are run on the side of the harness (agents-harness). What a derived repository
@@ -227,7 +227,7 @@ truth in the output of doctor.
 
 The machine blocks only what has "exactly one place to fix when it fails". The following items are intentionally not
 blocked, so reading their contents and judging them is the role of the agents (→
-[The approach to checks / A non-blocking list has no automatic reader](../../.agents/harness/docs/checks.md#a-non-blocking-list-has-no-automatic-reader)).
+[doctor and checks / When to read the lists that do not block](../../.agents/harness/docs/checks.md#when-to-read-the-lists-that-do-not-block)).
 
 - Rereading countable claims. When you write the words of units in `[docs] count_units`, `claims` of the entry point
   lists claims with numbers, such as "3 tables" or "5 phases", with where they appear. The basis of N differs for
@@ -243,7 +243,7 @@ blocked, so reading their contents and judging them is the role of the agents (�
 - Operating multiple agents. The Organizer assigns and verifies Issues, and the Workers implement them
   (→ [Working with multiple agents / Organizer and Worker](../../.agents/harness/docs/multi-agent.md#organizer-and-worker)).
 - Reducing the `missing` and `partial` of doctor. They change when you fill in the settings, install a tool, or
-  place a file. For a column that is not checked (`—` with `-v`), the reason is shown in `notCheckedHere`, and you
+  place a file. For an aspect that is not checked (`—` with `-v`), the reason is shown in `notCheckedHere`, and you
   check it by running it yourself.
 
 # Settings
@@ -252,7 +252,7 @@ The values specific to the repository are written in only one file, `.config/age
 distributed is a skeleton with every line commented out, and uncommenting a line makes it work with that value. The
 list of keys and their defaults have their source of truth in the code, so they are copied neither into this document
 nor into the TOML (→
-[Filling in the settings / The code is the authoritative list of keys](../../.agents/harness/docs/configuration.md#the-code-is-the-authoritative-list-of-keys)).
+[Settings / Keys and defaults](../../.agents/harness/docs/configuration.md#keys-and-defaults)).
 
 Sections where values are written. If they are not written, those rules do not apply.
 

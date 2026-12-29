@@ -81,7 +81,7 @@ llvm-tools component of rustup, added to the toolchain of the clone.
   [Language guard and tools / Machines without the tools](./languages.md#machines-without-the-tools)).
 - A line saying that something was not measured begins with `— `. The runner of the checks before a commit prints this
   line even for a stage that passed (→
-  [The checks before a commit do not know languages](./checks.md#the-checks-before-a-commit-do-not-know-languages)), so
+  [Output while running and on failure](./checks.md#output-while-running-and-on-failure)), so
   it appears in the output of the hook at the commit.
 - The lines for no changed line, and for too few changed lines to judge, begin with `· `, and the runner does not print
   them.

@@ -40,7 +40,7 @@ Exit codes:
     2  wrong arguments (without a slug, this text is printed too)'''
 
 [check.help]
-source = "c57626ca6de9"
+source = "aedfc7407230"
 text = '''
 Runs the commands (steps) written in the settings file before a commit, and ends with exit code 1 if any of them fails.
 
@@ -76,10 +76,10 @@ Exit codes:
     1  a step failed
     2  wrong arguments (an unknown flag, an argument that is no mode, a second mode, or --harness outside the harness repository)
 
-For details, see {ref:src/agents_harness/docs/checks.md#commit-前の検査は言語を知らない}.'''
+For details, see {ref:src/agents_harness/docs/checks.md#commit-前のチェック}.'''
 
 [claims.help]
-source = "a87d83a0e281"
+source = "5c525f4810c3"
 text = '''
 Lists the identifiers in the documents that are not in the source, and the countable claims, and ends with exit code 1 if an identifier is not declared.
 
@@ -100,7 +100,7 @@ Exit codes:
     1  there is an undeclared identifier, or a given file cannot be read (also with --no-gate and --json)
     2  unknown flag
 
-For details, see {ref:src/agents_harness/docs/documentation.md#定期精査のうち-commit-を止めるのは識別子だけ}.'''
+For details, see {ref:src/agents_harness/docs/documentation.md#定期精査で-commit-を止めるのは識別子だけ}.'''
 
 [cycles.help]
 source = "6f33f346e43e"
@@ -159,7 +159,7 @@ Exit codes (with a registered command, that command's exit code):
     127  bun is missing'''
 
 [docs.help]
-source = "00c97e6dd8c7"
+source = "c28f7c02070b"
 text = '''
 Checks that the paths, links and headings referred to in documents exist, prints the problems, and ends with exit code 1 if there are any.
 
@@ -195,14 +195,14 @@ Exit codes:
     1  there are problems
     2  unknown flag
 
-For details, see {ref:src/agents_harness/docs/documentation.md#文書の検査は-4-本}.'''
+For details, see {ref:src/agents_harness/docs/documentation.md#文書のチェック}.'''
 
 [doctor.help]
-source = "04fe4d102c57"
-text = "Inspects the agent settings item by item and prints one line per item. An item that has a problem also gets the next step.\n\n    harness doctor [-v|--verbose] [--json] [--local] [--with-ai[=<id>,…]]\n\nWhat it inspects (the start of an id is the group; the numbers have gaps):\n- T: whether the settings, documents and checkers of the harness follow the rules of the harness\n- C: whether the settings of the agents are in effect: hooks, guard, shared instructions, skills, checks before commit and so on\n- GH: the settings of the GitHub repository and its workflows\n- H: checks that start the host agent; run only with --with-ai\nIt runs with the harness executable alone and needs none of Node, bun or Python.\n\nOptions:\n    -v, --verbose       also print the skipped items, with the reason; for an item in scope, print each condition that was checked on a line\n    --json              print the results to standard output as JSON; the summary lines go to standard error\n    --local             make no request to GitHub for the GH items (the checks before commit use it)\n    --with-ai[=<id>,…]  also run the H items; they call AI and spend the quota. Example: --with-ai=H01,H03. Cannot be used in CI\n\nOutput:\n- One line per item: the mark of the state, the severity (required, high, medium, low), the id and the name. An item that depends on the result of another is indented under it. At the same depth, the heavier severity comes first.\n- For a defect, partial or missing item, the next step, the overview, the source and the setup document follow.\n- Each item is inspected in 3 aspects (they are also the keys of --json):\n    configured   the setting is written and can be read\n    installed    the files and programs the setting points to exist\n    invocation   it is actually run and gives the expected result\n- The result of an aspect:\n    pass     as expected\n    fail     differs from what was expected\n    missing  does not hold until you write the setting, install the tool, or place the file\n    null     doctor does not check it (shown as —); -v, or notCheckedHere in the evidence of --json, gives the reason\n- The state of an item:\n    ✓ implemented  every checked aspect is pass\n    ✗ defect       an aspect is fail\n    ? partial      some aspects are pass and some are missing\n    ○ missing      every checked aspect is missing\n    ⊘ disabled     turned off in the settings\n    — skipped      out of scope for this repository, or not run because --with-ai was not given (shown with -v)\n- Right after harness init the settings are empty, so many items are missing or skipped; no item is defect or partial.\n\nExit codes:\n    0  no item is defect or partial\n    1  an item is defect or partial\n    2  wrong arguments (an unknown flag, a surplus argument, or an id that is not an H item), or --with-ai in CI\n\nFor details, see {ref:src/agents_harness/docs/checks.md#欄の値と項目の状態}."
+source = "80743130adbc"
+text = "Inspects the agent settings item by item and prints one line per item. An item that has a problem also gets the next step.\n\n    harness doctor [-v|--verbose] [--json] [--local] [--with-ai[=<id>,…]]\n\nWhat it inspects (the start of an id is the group; the numbers have gaps):\n- T: whether the settings, documents and checkers of the harness follow the rules of the harness\n- C: whether the settings of the agents are in effect: hooks, guard, shared instructions, skills, checks before commit and so on\n- GH: the settings of the GitHub repository and its workflows\n- H: checks that start the host agent; run only with --with-ai\nIt runs with the harness executable alone and needs none of Node, bun or Python.\n\nOptions:\n    -v, --verbose       also print the skipped items, with the reason; for an item in scope, print each condition that was checked on a line\n    --json              print the results to standard output as JSON; the summary lines go to standard error\n    --local             make no request to GitHub for the GH items (the checks before commit use it)\n    --with-ai[=<id>,…]  also run the H items; they call AI and spend the quota. Example: --with-ai=H01,H03. Cannot be used in CI\n\nOutput:\n- One line per item: the mark of the state, the severity (required, high, medium, low), the id and the name. An item that depends on the result of another is indented under it. At the same depth, the heavier severity comes first.\n- For a defect, partial or missing item, the next step, the overview, the source and the setup document follow.\n- Each item is inspected in 3 aspects (they are also the keys of --json):\n    configured   the setting is written and can be read\n    installed    the files and programs the setting points to exist\n    invocation   it is actually run and gives the expected result\n- The result of an aspect:\n    pass     as expected\n    fail     differs from what was expected\n    missing  does not hold until you write the setting, install the tool, or place the file\n    null     doctor does not check it (shown as —); -v, or notCheckedHere in the evidence of --json, gives the reason\n- The state of an item:\n    ✓ implemented  every checked aspect is pass\n    ✗ defect       an aspect is fail\n    ? partial      some aspects are pass and some are missing\n    ○ missing      every checked aspect is missing\n    ⊘ disabled     turned off in the settings\n    — skipped      out of scope for this repository, or not run because --with-ai was not given (shown with -v)\n- Right after harness init the settings are empty, so many items are missing or skipped; no item is defect or partial.\n\nExit codes:\n    0  no item is defect or partial\n    1  an item is defect or partial\n    2  wrong arguments (an unknown flag, a surplus argument, or an id that is not an H item), or --with-ai in CI\n\nFor details, see {ref:src/agents_harness/docs/checks.md#doctor-の観点と項目の状態}."
 
 [drift.help]
-source = "0b66be46150b"
+source = "bf8589f93e29"
 text = '''
 Prints the sections of the documents in the order of how often only the code they refer to changed. Use it to decide what to reread first.
 
@@ -223,7 +223,7 @@ Exit codes:
     0  printed (also when no section matched), or [docs] enabled = false
     2  unknown flag, surplus argument
 
-For details, see {ref:src/agents_harness/docs/documentation.md#定期精査のうち-commit-を止めるのは識別子だけ}.'''
+For details, see {ref:src/agents_harness/docs/documentation.md#定期精査で-commit-を止めるのは識別子だけ}.'''
 
 [exports.help]
 source = "15c9db6ea172"
@@ -562,7 +562,7 @@ Exit codes:
     2  unknown flag'''
 
 [markup.help]
-source = "86590c161b4b"
+source = "72b89bac3476"
 text = '''
 Checks the Markdown notation of documents, prints the notation that is not allowed, and ends with exit code 1 if there is any.
 
@@ -588,10 +588,10 @@ Exit codes:
     1  there are problems, or a given file cannot be read
     2  unknown flag
 
-For details, see {ref:src/agents_harness/docs/documentation.md#使ってよい記法は-6-つ}.'''
+For details, see {ref:src/agents_harness/docs/documentation.md#使ってよい記法}.'''
 
 [terms.help]
-source = "88d06f1df935"
+source = "ed21351d7bb4"
 text = '''
 Checks documents for old terms, shows the word to use for each, and ends with exit code 1 if there is any.
 
@@ -602,7 +602,7 @@ Checks documents for old terms, shows the word to use for each, and ends with ex
 
 Words it looks for:
 - The 「使わない」 (do not use) words of the list of terms that comes with the harness ({ref:src/agents_harness/docs/terms.md#用語}).
-- In a repository that uses the harness, only those listed as 「派生でも検査」 (check in derived repositories too).
+- In a repository that uses the harness, only those listed as 「派生でもチェック」 (check in derived repositories too).
 - A line of text that contains such a word is a problem. The inside of code blocks, inline code and frontmatter is not read.
 
 Targets:
@@ -621,7 +621,7 @@ Exit codes:
     1  there are problems, or a given file cannot be read
     2  unknown flag, or --staged together with file names
 
-For details, see {ref:src/agents_harness/docs/documentation.md#用語の正本は-termsmd-に置く}.'''
+For details, see {ref:src/agents_harness/docs/documentation.md#用語の定義は-termsmd-に置く}.'''
 
 [mocks.help]
 source = "5f2855f24036"
@@ -954,7 +954,7 @@ Exit codes:
 For details, see "Session rows" of docs/en/dashboard.md in the harness repository.'''
 
 [message.help]
-source = "2fed10d75fea"
+source = "b08387e63531"
 text = '''
 Sends messages between the Claude and Codex sessions that are running on this machine.
 
@@ -977,9 +977,11 @@ When there is no target, there are several, the target is the sender itself, or 
 
 Notification:
 - The body is written to a file outside the clones (agents-harness/messages/ under XDG_STATE_HOME, or under ~/.local/state when it is not set). It is never typed into a pane.
-- When the target is idle, one notice line is typed into its pane.
-- The message is held when the target is not idle, its pane is in copy mode, or a person pressed a key in the pane within the last 10 seconds. A hook of the target notifies it of a held message later.
+- When the target is a Claude with a hook waiting for messages, nothing is typed into the pane and the message is held. The hook notifies it at once when the target is idle, within the running turn when it is busy, and after the dialog is closed while an AskUserQuestion dialog is open.
+- Otherwise, when the target is idle, one notice line is typed into its pane.
+- Otherwise, the message is held when the target is not idle, its pane is in copy mode, or a person pressed a key in the pane within the last 10 seconds. A hook of the target notifies it of a held message later.
 - When an API error ends a turn of the target Claude, it is notified of the unread messages after 1, 5, 15 and 60 minutes. From the fifth failure in a row it is not notified.
+- In a non-interactive run (claude -p), a message that arrives during the run adds a turn and can change the text output.
 
 Replying:
 - The receiver reads the id in the notice line with harness message read, and replies with harness message send --to <sender> --reply-to <id>.
@@ -1122,7 +1124,7 @@ Exit codes:
 For details, see {ref:src/agents_harness/docs/sessions.md#worker-の数}.'''
 
 [configure.help]
-source = "7335bd142fa2"
+source = "8cacb6709b29"
 text = '''
 Reads and writes keys of the settings file (.config/agent-harness.toml), by answering questions or with get and set.
 
@@ -1150,7 +1152,7 @@ Exit codes:
   a form whose line cannot be identified (an inline table and the like), no settings file (get shows the default), or the questions without a terminal.
 - 2: wrong arguments.
 
-For the details, see {ref:src/agents_harness/docs/configuration.md#設定は-1-ファイル}.'''
+For the details, see {ref:src/agents_harness/docs/configuration.md#設定ファイル}.'''
 
 [stop.help]
 source = "d917b22c3f45"
@@ -1284,7 +1286,7 @@ Exit codes:
     2  a mistake in the arguments'''
 
 [recall.help]
-source = "de56fe76f6f3"
+source = "6e4f0ca079a0"
 text = '''
 Searches the words of sessions and the commands their agents ran, as the hooks kept them. It works after the host has deleted the conversation records.
 
@@ -1345,10 +1347,10 @@ Exit codes:
     1  cannot read, the sessions that match are not exactly one, or the settings do not allow it
     2  a mistake in the arguments
 
-For details, see {ref:src/agents_harness/docs/configuration.md#ふるまいのオン--オフも設定に出す}.'''
+For details, see {ref:src/agents_harness/docs/configuration.md#recall-の節}.'''
 
 [schedule.help]
-source = "4f4ac618e61e"
+source = "5a132e8d333c"
 text = '''
 The watch sends requests at set times to the repository's Organizer as messages. Only the text is sent: the harness runs no command and no script.
 
@@ -1386,10 +1388,10 @@ Exit codes:
     1  stopped, or the settings have a mistake
     2  a mistake in the arguments
 
-For details, see {ref:src/agents_harness/docs/configuration.md#dashboard-の設定は-watch-の節に書く}.'''
+For details, see {ref:src/agents_harness/docs/configuration.md#watch-の節}.'''
 
 [phases.help]
-source = "99cbbf14bf6f"
+source = "45c1eaa1c847"
 text = '''
 Runs the commands named in the settings at set points (phases), with no confirmation. phases list shows what each phase would run, and runs nothing.
 
@@ -1426,7 +1428,7 @@ Exit codes:
     1  the settings have a mistake or cannot be read
     2  a mistake in the arguments
 
-For details, see {ref:src/agents_harness/docs/configuration.md#決まった時点で回すコマンドは-phase-に書く}.'''
+For details, see {ref:src/agents_harness/docs/configuration.md#phase-の節}.'''
 
 [tmp_clean.help]
 source = "bc30339692b2"

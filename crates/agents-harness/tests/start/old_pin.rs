@@ -1,6 +1,6 @@
 //! The decision table of the pin of an existing Worker clone at launch: a pin older than the first release with the handover stops `start` before tmux is started or a clone is prepared, and the same clone with a newer
 //! pin, a clone without a pin, and a launch without such a clone do not change (→ docs/decisions/sync.md#固定が引き継ぎより古い-clone-には-worker-のペインを開かず-clone-を進めてからにする).
-//! Failing and passing examples are kept in pairs (→ src/agents_harness/docs/checks.md#判定表は落ちる例と落ちない例を対で持つ).
+//! Failing and passing examples are kept in pairs (→ src/agents_harness/docs/checks.md#テーブルテストは失敗する例と通る例を持つ).
 
 use super::{fake_tmuxp, fixture, run};
 use crate::common::{CONF_D, Scratch, pin_line, text, write};
