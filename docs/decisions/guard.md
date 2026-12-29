@@ -42,6 +42,10 @@ guard の判定・判定表・deny の文面についての決定を、決めた
   `git pull --ff-only` した直後の PreToolUse で、新しい配線の `hook guard` が起きた。そのため、配線が変わる commit を pull した
   clone で動いているセッションは、SessionStart を通らないまま新しい配線で動き、固定したバージョンが入るまで guard に止められうる。
 - 出どころ: 2026-09-27。agents-template の Organizer の実測の報告を受けて、Organizer が起票した。
+- 追補（2026-12-29）: 上の 3 か所のうち SessionStart の案内と導入中の案内は、今のコードには無い。導入のコマンドを出すのは bootstrap の
+  文面（guard の deny・ほかの hook と CLI の 1 行の知らせ・ビルドできないときの知らせ）で、この文が入っていなかったので、すべてに入れた。
+  日本語は「このコマンドは単独で実行する（…）」で、上の決定の「打つ」は [用語と文体](../../src/agents_harness/docs/terms.md#用語) に合わせて
+  「実行する」にした。内容は上の決定のとおり。判定表は `crates/agents-harness/tests/bootstrap.rs`。
 
 # guard は改行を区切りとし heredoc の本文を規則から外す
 

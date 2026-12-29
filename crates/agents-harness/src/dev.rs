@@ -17,7 +17,7 @@ use crate::delivery::{self, seed};
 use crate::{data, githooks, hooks, languages, pin, sha256};
 
 const USAGE: &str = "使い方: harness __config defaults|values|audit|template|scaffold|root
-       harness __pin [where [<バージョン>]|install [<バージョン>]|latest|providers|write <バージョン>]
+       harness __pin [where [<バージョン>]|install [<バージョン>]|ensure [<バージョン>]|latest|providers|write <バージョン>]
        harness __delivery ledger|tables|content [<届け先>]|rewrite|missing|seed
        harness __githooks [write]
        harness __languages [group <パス>...|install <道具>...]
@@ -196,6 +196,7 @@ fn pin_case(what: &str, args: &[String]) -> Out {
             json!({"where": reason(place.map(|place| json!(path_text(&place)))), "place": found})
         }
         "install" => reason(pin::mise::install(root, version).map(|()| json!(true))),
+        "ensure" => reason(pin::mise::ensure_installed(root, version).map(|()| json!(true))),
         "latest" => reason(pin::mise::latest(root).map(Json::from)),
         "providers" => reason(
             pin::mise::providers(root).map(|paths| json!(paths.iter().map(|path| path_text(path)).collect::<Vec<_>>())),

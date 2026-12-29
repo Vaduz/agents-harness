@@ -17,8 +17,10 @@
 //!   (→ docs/decisions/sync.md#bootstrap-は-confd-の固定のバージョンを-mise-where-に渡す).
 //!   It removes PYTHONPATH. It sets `MISE_USE_VERSIONS_HOST` to false in the environment of both mise and the target,
 //!   regardless of the caller's value (this stops mise's queries to its aggregation host). If the
-//!   version is not installed, it runs `mise install` and then passes the call on. When installation fails or mise is
-//!   absent, it returns deny to guard (only the 3 forms of the install command and a leading `AGENT_GUARD_OK=1` are
+//!   version is not installed, it runs `mise install` and then passes the call on, except for guard, which only looks
+//!   the version up (a hook that is cut off by its timeout lets the call through). `install` reinstalls with `--force` a
+//!   location that has no executable. When installation fails or mise is absent (or, for guard, when the version is not
+//!   installed), it returns deny to guard (only the 3 forms of the install command and a leading `AGENT_GUARD_OK=1` are
 //!   allowed through), 0 to other hooks, and 1 to the CLI. If mise is not on PATH, it uses `~/.local/bin/mise`.
 //!   `install` is passed on like the other subcommands (if the version is installed, it passes the call on without
 //!   running mise install; it used to end with 0 without passing the call on when the version was
@@ -81,7 +83,15 @@ const BOOTSTRAP: &str = "src/agents_harness/bin/bootstrap";
 const REL: &str = ".agents/harness/bin/bootstrap";
 /// Upper limit of the line count (the design's "around 30 lines"; if exceeded, check whether something that could move
 /// into the package has crept in).
-const MAX_LINES: usize = 40;
+const MAX_LINES: usize = 43;
+/// What follows the install command in every notice, so that a reader does not add anything to it (the guard passes the
+/// exact command only).
+const ON_OWN_EN: &str =
+    " (run it on its own: the guard stops it with cd, &&, ;, a pipe, a redirection or an environment variable added)";
+const ON_OWN_JA: &str = "（このコマンドは単独で実行する。前後に cd・&&・;・パイプ・リダイレクト・環境変数の前置きを付けると guard が止める）";
+/// What the guard's deny says after the install command (the guard does not install, so the call has to be repeated).
+const AGAIN_EN: &str = " Then repeat this call.";
+const AGAIN_JA: &str = "実行した後、この呼び出しをやり直す。";
 const GUARD_TIMEOUT: Duration = Duration::from_secs(10);
 /// The fake mise. It records the cwd and arguments it was called with and the environment's MISE_USE_VERSIONS_HOST; `where` answers with the location if the version is installed, and `install` installs it if MODE is ok.
 /// `exec` (the harness repository's cargo build) records the GIT_INDEX_FILE and GIT_DIR it received and, if BUILD is
@@ -93,7 +103,8 @@ echo "${MISE_NO_CONFIG-unset}" >> "$STATE/mise-noconfig.log"
 case "$1" in where|install) [ -z "$MISE_NO_CONFIG" ] && grep -q '^<<<<<<<' .config/mise/conf.d/agents-harness.toml 2>/dev/null && { echo "mise ERROR Invalid TOML in config file" >&2; exit 1; };; esac
 case "$1" in
 where) [ -f "$STATE/installed" ] && echo "$STATE/place" && exit 0; exit 1 ;;
-install) [ "$MODE" = ok ] && touch "$STATE/installed" && exit 0; echo "mise ERROR 入れられない" >&2; exit 1 ;;
+install) if [ "$MODE" = ok ]; then touch "$STATE/installed"
+    [ "$2" != --force ] || { cp "$STATE/recorder" "$STATE/place/harness" && chmod +x "$STATE/place/harness"; }; exit 0; fi; echo "mise ERROR 入れられない" >&2; exit 1 ;;
 exec) echo "${GIT_INDEX_FILE-unset} ${GIT_DIR-unset}" >> "$STATE/build-env.log"
   [ "$BUILD" = ok ] && mkdir -p target/debug && cp "$STATE/recorder" target/debug/harness && chmod +x target/debug/harness && exit 0
   # `link`: the recorder is the built binary (`common::built::link_built`), so the build places a link to it, not a copy.
@@ -108,6 +119,7 @@ printf 'args=%s\n' "$*"
 printf 'pythonpath=%s\n' "${PYTHONPATH-unset}"
 printf 'versionshost=%s\n' "${MISE_USE_VERSIONS_HOST-unset}"
 printf 'noconfig=%s\n' "${MISE_NO_CONFIG-unset}"
+printf 'offline=%s\n' "${MISE_OFFLINE-unset}"
 printf 'cwd=%s\n' "$(pwd)"
 printf 'stdin=%s\n' "$(cat)"
 "#;
@@ -725,8 +737,8 @@ fn pinned_tree_passes_the_version_to_where_and_install() {
     );
     assert_eq!(
         fake.mise_log(),
-        [format!("{} where {TOOL}@v1.2.3", fake.root.display())],
-        "does not add the conf.d version to mise where"
+        [format!("{} where {TOOL}@1.2.3", fake.root.display())],
+        "the guard does not look up the conf.d version without its v"
     );
     // Failing example: a clone that is not installed. install gets the same version (if only `where` got it, install
     // would resolve all of the clone's tools without a version and could install a different version written by the
@@ -813,7 +825,9 @@ fn a_conflicted_pin_still_launches_the_version_of_its_first_line_without_the_clo
     common::write(&fake.root, CONF_D, &conflicted_pin("v1.2.3", "v1.2.4"));
     let done = fake.run(&["hook", "guard"], &guard_input("git rebase --abort"));
     assert!(
-        text(&done.stdout).contains("args=hook guard") && text(&done.stdout).contains("noconfig=unset"),
+        text(&done.stdout).contains("args=hook guard")
+            && text(&done.stdout).contains("noconfig=unset")
+            && text(&done.stdout).contains("offline=unset"),
         "does not pass the call on in a clone whose pin has conflict markers (or the variable reaches the target): {}",
         trail(&done)
     );
@@ -821,15 +835,14 @@ fn a_conflicted_pin_still_launches_the_version_of_its_first_line_without_the_clo
     assert_eq!(
         fake.mise_log(),
         [
-            format!("{root} where {TOOL}@v1.2.3"),
-            format!("{root} install {TOOL}@v1.2.3"),
-            format!("{root} where {TOOL}@v1.2.3")
+            format!("{root} where {TOOL}@1.2.3"),
+            format!("{root} where {TOOL}@1.2.3")
         ],
-        "does not start where once more with the version of the first line after the previous route (where, install)"
+        "guard does not start where once more with the version of the first line (and nothing else)"
     );
     assert_eq!(
         fake.log("mise-noconfig.log"),
-        ["unset", "unset", "1"],
+        ["unset", "1"],
         "does not run only the last where without reading the config"
     );
     // Failing example: not installed. The first way (where, install) fails, and the last resort installs without the
@@ -881,6 +894,107 @@ fn a_conflicted_pin_still_launches_the_version_of_its_first_line_without_the_clo
     assert_eq!(
         fake.mise_log(),
         [format!("{root} where {TOOL}"), format!("{root} install {TOOL}")]
+    );
+}
+
+#[test]
+fn the_guard_never_installs_and_the_other_calls_still_do() {
+    // A hook that runs into its timeout lets the call through, and the guard's timeout is shorter than an installation
+    // can take. Not installed but installable, with a readable pin, a conflicted pin (both lookups) and no pin.
+    for (label, conf) in [
+        ("no-pin", None),
+        ("pin", Some(pin_line("\"v1.2.3\""))),
+        ("conflict", Some(conflicted_pin("v1.2.3", "v1.2.4"))),
+    ] {
+        let fresh = |call: &str| {
+            let fake = Fake::new(&format!("no-install-{label}-{call}"), DERIVED);
+            if let Some(conf) = &conf {
+                common::write(&fake.root, CONF_D, conf);
+            }
+            fake
+        };
+        let installs = |fake: &Fake| fake.mise_log().iter().filter(|line| line.contains(" install ")).count();
+        let fake = fresh("guard");
+        let done = fake.run(&["hook", "guard"], &guard_input("git status"));
+        assert_eq!(decision(&done), "deny", "{label}: {}", trail(&done));
+        assert_eq!(
+            installs(&fake),
+            0,
+            "{label}: guard started mise install: {:?}",
+            fake.mise_log()
+        );
+        // The pair: every other call installs.
+        for call in [
+            "session-start-tools",
+            "session-start",
+            "session-start-remote",
+            "post-format",
+        ] {
+            let fake = fresh(call);
+            let done = fake.run(&["hook", call], "{}");
+            assert!(
+                text(&done.stdout).contains(&format!("args=hook {call}")) && installs(&fake) > 0,
+                "{label}: hook {call} does not install: {:?} {}",
+                fake.mise_log(),
+                trail(&done)
+            );
+        }
+    }
+}
+
+#[test]
+fn install_repairs_a_location_without_the_executable() {
+    // mise counts a directory without the executable as installed, so `where` succeeds and a plain install changes
+    // nothing. Only `install` reinstalls; the guard and the other calls leave the directory alone.
+    let broken = |label: &str, mode: &'static str, harness: Option<u32>| {
+        let fake = Fake::new(
+            label,
+            Shape {
+                installed: true,
+                mode,
+                ..DERIVED
+            },
+        );
+        let place = fake.state.join("place/harness");
+        match harness {
+            Some(bits) => fs::set_permissions(&place, fs::Permissions::from_mode(bits)).expect("mode"),
+            None => fs::remove_file(&place).expect("remove harness"),
+        }
+        fake
+    };
+    let forced = |fake: &Fake| {
+        fake.mise_log()
+            .iter()
+            .filter(|line| line.contains(" install --force "))
+            .count()
+    };
+    let installs = |fake: &Fake| fake.mise_log().iter().filter(|line| line.contains(" install ")).count();
+    for (label, harness) in [("repair-missing", None), ("repair-mode", Some(0o644))] {
+        let fake = broken(label, "ok", harness);
+        let done = fake.run(&["hook", "guard"], &guard_input("git status"));
+        assert_eq!(decision(&done), "deny", "{label}: {}", trail(&done));
+        fake.run(&["hook", "session-start-tools"], "{}");
+        fake.run(&["version"], "");
+        assert_eq!(
+            installs(&fake),
+            0,
+            "{label}: a call other than install reinstalled: {:?}",
+            fake.mise_log()
+        );
+        let done = fake.run(&["install"], "");
+        assert!(
+            done.status.code() == Some(0) && text(&done.stdout).contains("args=install") && forced(&fake) == 1,
+            "{label}: install does not reinstall and start harness: {:?} {}",
+            fake.mise_log(),
+            trail(&done)
+        );
+    }
+    let fake = broken("repair-fails", "fail", None);
+    let done = fake.run(&["install"], "");
+    assert!(
+        done.status.code() == Some(1) && text(&done.stderr).contains(NOTICE) && forced(&fake) == 1,
+        "a failed reinstall does not end with the notice and 1: {}",
+        trail(&done)
     );
 }
 
@@ -1165,7 +1279,7 @@ fn harness_repo_build_failure() {
     let done = fake.run(&["version"], "");
     let (out, err) = (text(&done.stdout), text(&done.stderr));
     assert!(
-        done.status.code() == Some(1) && err.contains(&format!("直し方: {fix}")) && !out.contains("args="),
+        done.status.code() == Some(1) && err.contains(&format!("直し方: {fix}{ON_OWN_JA}")) && !out.contains("args="),
         "the CLI whose build failed does not print the fix and exit with 1: {:?} {out:?} {err:?}",
         done.status.code()
     );
@@ -1189,7 +1303,7 @@ fn offline_fake(label: &str) -> (Fake, String) {
     );
     let fix = format!("{} install", fake.root.join(REL).display());
     let english = format!(
-        "cannot start harness (mise is missing, or the pinned version cannot be installed). Install command: {fix}"
+        "cannot start harness (mise is missing, or the pinned version is not installed). Install command: {fix}{ON_OWN_EN}"
     );
     (fake, english)
 }
@@ -1277,7 +1391,7 @@ fn notices_are_english_in_an_english_environment() {
         assert_eq!(parsed["hookSpecificOutput"]["permissionDecision"], "deny", "{extra:?}");
         assert_eq!(
             parsed["hookSpecificOutput"]["permissionDecisionReason"],
-            english.as_str(),
+            format!("{english}{AGAIN_EN}"),
             "{extra:?}"
         );
     }
@@ -1317,6 +1431,11 @@ fn repository_setting_decides_the_notice_language_when_the_environment_is_silent
             reason.starts_with(NOTICE),
             "{extra:?}: the guard deny is not in Japanese: {reason}"
         );
+        let named = format!("{} install{ON_OWN_JA}{AGAIN_JA}", fake.root.join(REL).display());
+        assert!(
+            reason.ends_with(&named),
+            "{extra:?}: the guard deny does not say to run the command on its own: {reason}"
+        );
     }
     assert_cli_english(&fake, &english, &[unset(), ("LANG", "en_US.UTF-8".to_string())]);
 }
@@ -1350,7 +1469,7 @@ fn build_failure_notice_follows_the_language() {
     assert!(
         done.status.code() == Some(1)
             && err.contains(&format!(
-                "cannot build harness (mise is missing, or cargo build failed). To fix: {}",
+                "cannot build harness (mise is missing, or cargo build failed). To fix: {}{ON_OWN_EN}",
                 harness_fix(&fake)
             )),
         "the notice that it cannot build is not in English: {err}"
@@ -1528,6 +1647,52 @@ fn real_mise_with_a_conflicted_pin_still_starts_guard_that_blocks_what_it_blocke
         let done = run_real(&mise, &tree, &["hook", "guard"], &guard_input(&command), &root);
         assert_eq!(decision(&done), "deny", "{command}: {}", trail(&done));
     }
+}
+
+#[test]
+fn real_mise_guard_asks_nothing_of_the_network() {
+    // For a version that is not installed, `mise where` asks GitHub for the list of versions, and on a network that does
+    // not answer it waits past the guard's timeout, which lets the call through. The guard therefore looks up offline,
+    // without the v: offline, mise does not resolve a v-prefixed version in a tool directory without backend records.
+    // Outgoing requests go to a proxy that only counts them.
+    let Some(mise) = ClosedMise::new("bootstrap-real-guard-offline") else {
+        eprintln!("no mise, so the set with the real mise is not run");
+        return;
+    };
+    let tree = DerivedTree::build(&mise, VERSION);
+    write_exec(&tree.root.join(REL), &bootstrap_text());
+    let proxy = common::CountingProxy::start();
+    let env = mise.online_env(&proxy.url);
+    let guard = || run_env(&env, &tree.root, &["hook", "guard"], &guard_input("git status"));
+    let pin = fs::read_to_string(tree.root.join(CONF_D)).expect("conf.d");
+    let conflicted = conflicted_pin(VERSION, "v0.0.1");
+    for (label, conf) in [("pinned", &pin), ("conflicted", &conflicted)] {
+        common::write(&tree.root, CONF_D, conf);
+        let done = guard();
+        assert_eq!(decision(&done), "deny", "{label}: {}", trail(&done));
+        assert_eq!(
+            proxy.settled(),
+            0,
+            "{label}: the guard went to the network: {}",
+            trail(&done)
+        );
+    }
+    // The pair: the same guard starts an installed version, with and without mise's two backend records.
+    mise.install(VERSION);
+    let place = mise.place(VERSION);
+    let tool = place.parent().expect("tool directory");
+    for records in [true, false] {
+        if !records {
+            fs::remove_file(tool.join(".mise.backend.toml")).expect("backend record of the tool");
+            let _ = fs::remove_file(tool.parent().expect("installs").join(".mise-installs.toml"));
+        }
+        for (label, conf) in [("pinned", &pin), ("conflicted", &conflicted)] {
+            common::write(&tree.root, CONF_D, conf);
+            let done = guard();
+            assert_eq!(decision(&done), "allow", "{label}, records {records}: {}", trail(&done));
+        }
+    }
+    assert_eq!(proxy.settled(), 0, "installed: the guard went to the network");
 }
 
 #[test]
