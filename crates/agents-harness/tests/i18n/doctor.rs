@@ -51,6 +51,27 @@ fn doctor_text() -> &'static DoctorText {
     })
 }
 
+// The line under a row that points at the registry ("Overview") names the feature in the display language: no Japanese in
+// English, and the name of the registry in Japanese. The location is the same in both.
+#[test]
+fn doctor_overview_names_follow_the_language() {
+    let DoctorText { english, japanese } = doctor_text();
+    let lines = |text: &str, heading: &str| -> Vec<String> {
+        text.lines()
+            .filter_map(|line| line.trim_start().strip_prefix(heading))
+            .map(|rest| rest.trim_start().to_string())
+            .collect()
+    };
+    let (english, japanese_lines) = (lines(english, "Overview "), lines(japanese, "概要 "));
+    assert!(!english.is_empty(), "no overview line");
+    assert_eq!(english.len(), japanese_lines.len());
+    for (en, ja) in english.iter().zip(&japanese_lines) {
+        assert!(!en.chars().any(self::japanese), "{en}");
+        assert!(ja.chars().any(self::japanese), "{ja}");
+        assert_eq!(en.split_whitespace().next(), ja.split_whitespace().next());
+    }
+}
+
 // The frame of doctor's output for people. The item descriptions, the headings under the
 // rows, the field names, and the cell and fail summary lines become English, and stay Japanese in a Japanese
 // environment. The mark of a row (the first word of the row) and the item id do not change with the language.

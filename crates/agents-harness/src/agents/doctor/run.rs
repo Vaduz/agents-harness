@@ -9,7 +9,7 @@ use crate::{config, msg};
 use super::collect::{Check, Dependent, collect};
 use super::color::use_color;
 use super::conditions::conds::Condition;
-use super::refs::{Refs, feature_lines, feature_registry, references};
+use super::refs::{Refs, feature_lines, parse_registry, references, registry_text};
 use super::render::row_lines;
 use super::row::{Row, State, Verdict, item_state};
 use super::summary::summary_lines;
@@ -79,8 +79,9 @@ pub fn run(args: &[String], tasks: &[Check], dependent: &[Dependent]) -> i32 {
     let color = !as_json && use_color(std::io::stdout().is_terminal());
     let root = config::repo_root::root();
     let is_harness = config::repo_root::declares_harness(root);
-    let (features, _error) = feature_registry(root);
-    let lines = feature_lines(root);
+    let registry = registry_text(root, is_harness).unwrap_or_default();
+    let (features, _error) = parse_registry(&registry);
+    let lines = feature_lines(&registry);
     // The indent of a row that is shown: a row is indented under the nearest ancestor that is shown, so that a child of a
     // hidden (`skipped`) item stands at the place of the item (a parent is always emitted before its children).
     let mut shown_depth: Vec<(String, usize)> = Vec::new();
