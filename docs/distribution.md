@@ -188,8 +188,9 @@
 - 設定の雛形（全行コメントの `.config/agent-harness.toml`）は、無いときだけ init が書く。中身はコードの
   既定値から作る（→
   [設定を埋める / 配る設定は全行コメントで既定値を見せる](../src/agents_harness/docs/configuration.md#配る設定は全行コメントで既定値を見せる)）。
-  雛形のままの設定は、init が同じ実行で当てる seed の設定に置き換わる。`--no-template` のときと、固定するバージョンが
-  いま起動しているバージョンと違うときは init が seed を当てないので、後の `template apply` で置き換わる（→
+  雛形のままの設定は、init が同じ実行で当てる seed の設定に置き換わる。`--no-template` のときと、`--version` か clone の固定の
+  バージョンがいま起動しているバージョンと違うときは init が seed を当てないので、後の `template apply` で置き換わる
+  （どちらも無く最新の Release のほうが新しいときは、init を渡し直した先の実行が当てる）（→
   [docs/decisions/template.md / init が置いた設定の雛形のままなら bootstrap がテンプレートの設定で置き換える](./decisions/template.md#init-が置いた設定の雛形のままなら-bootstrap-がテンプレートの設定で置き換える)）。節の一覧は
   点検（T02・T09）と init が同じ 1 か所（`crates/agents-harness/src/config/defaults.rs`）から読む。2 つが同じ一覧を読むことと、コメントの値が既定値と同じことは
   `crates/agents-harness/tests/lib_config.rs` と `crates/agents-harness/tests/agents_init.rs` が見る。
