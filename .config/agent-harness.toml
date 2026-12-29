@@ -434,6 +434,8 @@ roots = ["docs", "src/agents_harness/docs"]
 # require_index_coverage = true
 # The depth of the headings covered (2 means `#` and `##`).
 # index_heading_depth = 2
+# Every session reads AGENTS.md, so its table has the `#` headings only (→ docs/decisions/docs-checks.md#agentsmd-の目次には大見出しだけを載せる).
+index_heading_depth = 1
 # The extensions treated as paths (the existence check inside backquotes).
 # path_extensions = ["ts", "tsx", "mjs", "cjs", "js", "json", "sql", "sh", "md", "yml", "yaml", "py", "toml"]
 # This repository has Rust sources, so the next 4 are written with rs added. It is not added to the defaults:

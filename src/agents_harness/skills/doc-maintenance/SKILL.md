@@ -75,7 +75,7 @@ src/agents_harness/bin/bootstrap docs
 - リンクのラベルが `<行き先の名前> / <見出し>` の形なら、名前が行き先を名指しし、見出しがアンカーの指す見出しと同じ。
 - 「<ファイル> の `<名前>`」の形で名指した Rust のソースが、その名前を定義している。
 - 目次（`AGENTS.md`）が `[docs] roots` 直下の見出しを取りこぼしていない（既定の `roots` は `docs`。このリポジトリは
-  `src/agents_harness/docs` も入れている）。
+  `src/agents_harness/docs` も入れ、`[docs] index_heading_depth` を 1 にして `#` の見出しだけを求める）。
 
 記法の検査は別の道具（`harness markup`）が見る。
 

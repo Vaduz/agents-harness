@@ -852,7 +852,7 @@ What it checks in documents:
 Without file arguments it also checks:
 - A `<document>#<heading>` reference written in code exists. In comments of code and settings files, paths in backquotes, .md names and mentioned names exist too. A comment that refers to a document includes a heading, except when it only names the table of contents ([docs] index) or the root README.md. The code checked is set by [docs] code_extensions.
 - An `ADR NNNN` in a comment that is not in this repository is written as `<repository name>'s ADR NNNN` ([docs] require_adr_qualifier, true by default).
-- The table of contents ([docs] index, AGENTS.md by default) links to every heading of the .md files directly under [docs] roots (docs by default) ([docs] require_index_coverage, true by default).
+- The table of contents ([docs] index, AGENTS.md by default) links to every heading, down to the depth [docs] index_heading_depth (2 by default), of the .md files directly under [docs] roots (docs by default) ([docs] require_index_coverage, true by default).
 - ADRs ([docs] adr_dir, docs/adr by default): the statuses agree with the list, the referrers link back, and no number is used twice. To fix a duplicate, take a new number with `harness adr-next <slug>`.
 
 What it does not check:
