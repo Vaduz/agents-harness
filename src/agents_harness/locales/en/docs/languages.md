@@ -210,6 +210,7 @@ installed at the start of a session.
   that one tool is not installed, and only the guidance keeps appearing.
 - The decision is based only on whether the tools are in mise, so if all are present, mise is not started. This
   keeps the second and later session starts from waiting.
+- The tool of a linter that becomes enabled during a session is installed when the next session starts.
 - The hook that installs is separate from the hook that reports the state. That one is expected to finish within
   about ten seconds, while installation can take minutes. If they were in the same hook, things with different kinds
   of waiting time would share one timeout.

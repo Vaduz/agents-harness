@@ -6,7 +6,7 @@ Describes test coverage and code size, two of the checks of the code that run be
 
 Even when processes without enough tests increased, nothing showed it in the checks before a commit, in the diagnosis, or in CI. So
 `harness coverage` measures the tests of the languages that are present, and stops a commit whose changed lines the tests do not run
-(crates/agents-harness/src/coverage/ of agents-harness). 
+(crates/agents-harness/src/coverage/ of agents-harness).
 The only language for now is Rust, measured with cargo-llvm-cov. The report is read in the lcov format, so another language adds a row
 to the table and a command that measures.
 
@@ -51,7 +51,7 @@ What is counted is the target of the measurement without test code and generated
 There is one promise for not losing the coverage data of child processes. When a test starts `harness` with an emptied environment,
 `LLVM_PROFILE_FILE`, which cargo-llvm-cov sets, does not reach the child, and the child's data is written to the child's working directory and disappears with the temporary
 clone. Lines that were run are counted as not run. When the tests of a derived repository start
-a child with an emptied environment, pass `LLVM_PROFILE_FILE` again in the same way. 
+a child with an emptied environment, pass `LLVM_PROFILE_FILE` again in the same way.
 
 ## Tools and runs of coverage
 
@@ -64,7 +64,7 @@ and the LLVM tools are the llvm-tools component of rustup, which is added to the
   they are not installed. That they were installed, and that they could not be, are printed in one line.
 - llvm-tools adds a component to a toolchain that is not the harness's own. What is added in a derived repository is the toolchain that `cargo` of that clone uses
   (the one mise manages if mise manages rust, otherwise the default of rustup). What is run is `rustup component add llvm-tools`, and the added
-  component stays in the toolchain. 
+  component stays in the toolchain.
 - A missing tool is not a failure (→ [Language guard and tools / Machines without the tools](./languages.md#machines-without-the-tools)). It prints in one line that
   nothing was measured and the command that installs the tool, and lets the commit pass. It never prints "passed". The line begins with `— `, and the runner of
   the checks before a commit prints that line even for a stage that passed (→ [The checks before a commit do not know languages](./checks.md#the-checks-before-a-commit-do-not-know-languages)),

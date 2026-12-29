@@ -549,8 +549,8 @@ en_hash = "59761cac510a"
 file = "src/agents_harness/docs/languages.md"
 ja = "ツールのインストール"
 en = "installing-the-tools"
-ja_hash = "831bdd19f08b"
-en_hash = "f663239df97a"
+ja_hash = "8446801f08f8"
+en_hash = "9300b263eab8"
 
 [[section]]
 file = "src/agents_harness/docs/languages.md"
@@ -1880,7 +1880,7 @@ file = "src/agents_harness/docs/code-checks.md"
 ja = "テストのカバレッジ"
 en = "test-coverage"
 ja_hash = "0c2fa3556f5d"
-en_hash = "28da957b5963"
+en_hash = "06107d78bc6c"
 
 [[section]]
 file = "src/agents_harness/docs/code-checks.md"
@@ -1894,7 +1894,7 @@ file = "src/agents_harness/docs/code-checks.md"
 ja = "カバレッジのツールと実行"
 en = "tools-and-runs-of-coverage"
 ja_hash = "4b971e7545b9"
-en_hash = "6c94054e4a72"
+en_hash = "cc3b32c982b3"
 
 [[section]]
 file = "src/agents_harness/docs/code-checks.md"
