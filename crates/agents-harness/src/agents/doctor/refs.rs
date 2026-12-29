@@ -1,5 +1,6 @@
 //! The locations an item points at: the features that list it, the function that checks it, and its setup.
 
+use std::borrow::Cow;
 use std::path::Path;
 
 use crate::msg;
@@ -8,8 +9,11 @@ use crate::pyjson::value::Json as J;
 use super::items::item_setup;
 use super::row::Row;
 
-/// The feature registry (in the package of the harness repository; it is not delivered to a clone in the package form).
+/// The feature registry (in the package of the harness repository). It is not delivered to a clone in the package form; there the
+/// copy bundled in the executable is read (`registry_text`).
 pub const FEATURES_REL: &str = concat!(crate::data::package_dir!(), "/harness-features.toml");
+/// The same file as a path inside the package (the path of the bundled copy).
+const FEATURES_IN_PACKAGE: &str = "harness-features.toml";
 
 /// The locations of an item.
 #[derive(Clone, Debug, Default)]
@@ -48,19 +52,34 @@ impl Refs {
 
 // --- Locations -------------------------------------------------------------------------------
 
-/// The features in the registry (id, name, and the doctor items they list) and the line number of each `id = "…"`.
-/// Empty if it cannot be read.
+/// The text of the registry that the locations of the items are taken from. In the harness repository it is the file of the
+/// clone, which T12 compares with the code of that clone. A derived clone does not have the file, so it is the copy bundled in the
+/// executable: the file of the version that the locations name, so its line numbers are theirs. None if the harness repository has
+/// no readable file (no fallback there, so that a missing registry is not hidden).
+pub fn registry_text(root: &Path, is_harness: bool) -> Option<Cow<'static, str>> {
+    if is_harness {
+        return std::fs::read_to_string(root.join(FEATURES_REL)).ok().map(Cow::Owned);
+    }
+    crate::data::text(FEATURES_IN_PACKAGE).map(Cow::Borrowed)
+}
+
+/// The features in the registry file of the clone (id, name, and the doctor items they list), and why there are none when it
+/// cannot be read.
 pub fn feature_registry(root: &Path) -> (Vec<toml::Table>, String) {
-    let path = root.join(FEATURES_REL);
-    let Ok(text) = std::fs::read_to_string(&path) else {
+    let Ok(text) = std::fs::read_to_string(root.join(FEATURES_REL)) else {
         return (
             Vec::new(),
             msg!("doctor.registry_missing", "{path} が無い", path = FEATURES_REL),
         );
     };
-    let data: toml::Table = match toml::from_str(&text) {
+    parse_registry(&text)
+}
+
+/// The features in the text of a registry, and why there are none when it cannot be read.
+pub fn parse_registry(text: &str) -> (Vec<toml::Table>, String) {
+    let data: toml::Table = match toml::from_str(text) {
         Ok(data) => data,
-        Err(err) => return (Vec::new(), crate::reasons::toml_error(&err, &text)),
+        Err(err) => return (Vec::new(), crate::reasons::toml_error(&err, text)),
     };
     let Some(rows) = data.get("feature").and_then(toml::Value::as_array) else {
         return (Vec::new(), msg!("doctor.registry_no_features", "feature の配列が無い"));
@@ -71,11 +90,8 @@ pub fn feature_registry(root: &Path) -> (Vec<toml::Table>, String) {
     )
 }
 
-/// Feature id in the registry → the line number of its `id = "…"`.
-pub fn feature_lines(root: &Path) -> Vec<(String, usize)> {
-    let Ok(text) = std::fs::read_to_string(root.join(FEATURES_REL)) else {
-        return Vec::new();
-    };
+/// Feature id in the text of a registry → the line number of its `id = "…"`.
+pub fn feature_lines(text: &str) -> Vec<(String, usize)> {
     let head = regex::Regex::new(r"^\[\[\s*feature\s*\]\]").expect("regex");
     let id = regex::Regex::new(r#"^\s*id\s*=\s*"([^"]*)""#).expect("regex");
     let mut lines: Vec<(String, usize)> = Vec::new();
@@ -173,22 +189,28 @@ mod tests {
     }
 
     // The line of a feature is the line of its `id = "…"` inside a `[[feature]]` table (1-based). An `id` in another table is not a
-    // feature, and a feature id written twice keeps the first line. A pair: a root with no registry has no lines.
+    // feature, and a feature id written twice keeps the first line.
     #[test]
     fn a_features_line_is_the_line_of_its_id_inside_a_feature_table() {
-        let dir = crate::tempdir::TempDir::new("doctor-feature-lines").expect("a directory");
-        assert!(feature_lines(&dir.path).is_empty());
-        let registry = dir.path.join(FEATURES_REL);
-        std::fs::create_dir_all(registry.parent().unwrap()).unwrap();
-        std::fs::write(
-            &registry,
-            "# comment\n[other]\nid = \"not-a-feature\"\n\n[[feature]]\nid = \"guard\"\nname = \"G\"\n\n[[ feature ]]\n  id = \"sync\"\n\n[[feature]]\nid = \"guard\"\n",
-        )
-        .unwrap();
+        let text = "# comment\n[other]\nid = \"not-a-feature\"\n\n[[feature]]\nid = \"guard\"\nname = \"G\"\n\n[[ feature ]]\n  id = \"sync\"\n\n[[feature]]\nid = \"guard\"\n";
         assert_eq!(
-            feature_lines(&dir.path),
+            feature_lines(text),
             [("guard".to_string(), 6), ("sync".to_string(), 10)]
         );
+    }
+
+    // The registry that is read: the file of the clone in the harness repository, and the bundled copy elsewhere. A pair: a harness
+    // repository without the file has none, and a derived clone does not read a file of its own at that path.
+    #[test]
+    fn a_derived_clone_reads_the_bundled_registry_and_the_harness_repository_its_own_file() {
+        let dir = crate::tempdir::TempDir::new("doctor-registry-text").expect("a directory");
+        assert_eq!(registry_text(&dir.path, true), None);
+        let registry = dir.path.join(FEATURES_REL);
+        std::fs::create_dir_all(registry.parent().unwrap()).unwrap();
+        std::fs::write(&registry, "of the clone\n").unwrap();
+        assert_eq!(registry_text(&dir.path, true).as_deref(), Some("of the clone\n"));
+        let bundled = registry_text(&dir.path, false).expect("the bundled registry");
+        assert!(!parse_registry(&bundled).0.is_empty());
     }
 
     // Where an item points: the features that list it under `doctor` (with the line of the feature in the registry), the function that

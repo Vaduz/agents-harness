@@ -50,7 +50,7 @@ pub fn placeholders(template: &str) -> BTreeSet<String> {
 }
 
 /// The hash of a Japanese text (the value written in the translation's `source`).
-fn source_hash(ja: &str) -> String {
+pub(super) fn source_hash(ja: &str) -> String {
     crate::sha256::hex(ja.as_bytes())[..12].to_string()
 }
 
