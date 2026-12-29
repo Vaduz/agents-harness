@@ -51,7 +51,7 @@ pub fn resolve(root: &Path, tool: &str) -> (String, &'static str) {
 /// What is counted is tool names, not linter names. The linter itself, the backend binary, and the callees are looked at together (`install_targets`).
 /// The purpose is to use the declared version, so the decision is made only by whether it is in mise. If being on PATH were counted as "sufficient", the version
 /// preinstalled on the machine would run as it is, and findings would differ between local and CI (the measurement is in
-/// src/agents_harness/docs/languages.md#拡張子ごとの-linter). On a machine without mise, it returns empty. Nothing can be installed, so
+/// docs/decisions/languages.md#linter-のツールは-mise-にあるかで判定して入れ呼び先も宣言したバージョンにする). On a machine without mise, it returns empty. Nothing can be installed, so
 /// it is "nothing is needed" and it runs with the PATH version.
 pub fn missing_tools(root: &Path, names: &[String]) -> Vec<String> {
     if pin::exe::which("mise").is_none() {

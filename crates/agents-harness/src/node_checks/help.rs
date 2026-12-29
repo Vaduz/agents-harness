@@ -30,6 +30,7 @@ pub(super) fn description(name: &str) -> Option<String> {
 登録:
 - 引数は、`.config/agent-harness.toml` の `[node.commands]` の exports にコマンドとして登録する（例: `exports = \".agents/harness/bin/bootstrap exports --next-dirs web,admin\"`）。
 - 登録があれば、`harness exports` と doctor はそのコマンドを実行する。登録したコマンドの中の `harness exports` は、同梱のチェッカーを実行する。
+- 登録したコマンドは `/bin/sh` で実行し、サブコマンドに渡した引数はコマンドの末尾に渡す。
 - commit 前のチェックに加えるには、`[git.pre_commit] steps` に `harness exports` を足す。
 
 終了コード（コマンドを登録していれば、そのコマンドの終了コード）:
@@ -55,6 +56,7 @@ pub(super) fn description(name: &str) -> Option<String> {
 登録:
 - 引数は、`.config/agent-harness.toml` の `[node.commands]` の cycles にコマンドとして登録する（例: `cycles = \".agents/harness/bin/bootstrap cycles --roots src\"`）。
 - 登録があれば、`harness cycles` と doctor はそのコマンドを実行する。登録したコマンドの中の `harness cycles` は、同梱のチェッカーを実行する。
+- 登録したコマンドは `/bin/sh` で実行し、サブコマンドに渡した引数はコマンドの末尾に渡す。
 - commit 前のチェックに加えるには、`[git.pre_commit] steps` に `harness cycles` を足す。
 
 終了コード（コマンドを登録していれば、そのコマンドの終了コード）:
@@ -81,6 +83,7 @@ pub(super) fn description(name: &str) -> Option<String> {
 登録:
 - 引数は、`.config/agent-harness.toml` の `[node.commands]` の mocks にコマンドとして登録する（例: `mocks = \".agents/harness/bin/bootstrap mocks --roots src\"`）。
 - 登録があれば、`harness mocks` と doctor はそのコマンドを実行する。登録したコマンドの中の `harness mocks` は、同梱のチェッカーを実行する。
+- 登録したコマンドは `/bin/sh` で実行し、サブコマンドに渡した引数はコマンドの末尾に渡す。
 - commit 前のチェックに加えるには、`[git.pre_commit] steps` に `harness mocks` を足す。
 
 終了コード（コマンドを登録していれば、そのコマンドの終了コード）:
@@ -108,6 +111,7 @@ pub(super) fn description(name: &str) -> Option<String> {
 登録:
 - 引数は、`.config/agent-harness.toml` の `[node.commands]` の deps にコマンドとして登録する（例: `deps = \".agents/harness/bin/bootstrap deps --provided my-virtual-module\"`）。
 - 登録があれば、`harness deps` と doctor はそのコマンドを実行する。登録したコマンドの中の `harness deps` は、同梱のチェッカーを実行する。
+- 登録したコマンドは `/bin/sh` で実行し、サブコマンドに渡した引数はコマンドの末尾に渡す。
 - commit 前のチェックに加えるには、`[git.pre_commit] steps` に `harness deps` を足す。
 
 終了コード（コマンドを登録していれば、そのコマンドの終了コード）:
