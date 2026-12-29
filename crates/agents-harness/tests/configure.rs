@@ -111,7 +111,7 @@ fn the_dialogue_asks_nothing_without_a_terminal() {
     assert_eq!(done.status.code(), Some(1));
     assert_eq!(text(&done.stdout), "");
     assert!(
-        text(&done.stderr).contains("標準入力が端末でない"),
+        text(&done.stderr).contains("標準入力がターミナルでない"),
         "{}",
         text(&done.stderr)
     );
@@ -164,7 +164,7 @@ fn a_written_key_set_to_its_default_is_written_but_removed_in_a_clone_that_decli
     let done = run(&root, &["config", "set", "launch.max_workers", "4"]);
     assert_eq!(done.status.code(), Some(0), "{}", text(&done.stderr));
     assert_eq!(settings(&root), "[launch]\n");
-    assert!(text(&done.stdout).contains("行を消す"), "{}", text(&done.stdout));
+    assert!(text(&done.stdout).contains("行を削除する"), "{}", text(&done.stdout));
 }
 
 /// The near keys of an unknown key are joined with the separator of the display language: ja keeps `・`, en prints `, `. The pair keeps the separator from being fixed in one language.

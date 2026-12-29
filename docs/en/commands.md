@@ -213,28 +213,33 @@ For details, see docs/install.md#ハーネスのインストール in the harnes
 ```text
 config — reads and writes the settings (.config/agent-harness.toml) by a dialogue, or by get / set (no argument: the dialogue; get <section>.<key>; set <section>.<key> <value>. --check shows the difference and writes nothing)
 
-Reads and writes the settings (.config/agent-harness.toml) by a dialogue, or by get / set.
+Reads and writes keys of the settings file (.config/agent-harness.toml), by answering questions or with get and set.
 
-    harness config [--check]                         ask about the keys one by one and write the answers (only when standard input is a terminal)
-    harness config get <section>.<key>               print the value in effect for the key, and whether it is written in the settings or is the default
-    harness config set <section>.<key> <value> [--check]    write one key
+    harness config [--check]                                 asks the main keys one by one and writes them (only when standard input is a terminal)
+    harness config get <section>.<key>                       shows the value that applies, and whether it is written in the settings file or is the default
+    harness config set <section>.<key> <value> [--check]     writes one key
 
-A key is written as <section>.<key> (launch.max_workers, harness.auto_update, git.pre_commit.enabled). The keys that can be written are in the settings template that init places
-(the commented lines of .config/agent-harness.toml). A value is a TOML value (true, 6, "ja", [".env"]). A key whose default is a string also takes a bare word
-(opus, --model sonnet --effort high) as a string. A list key is written as an array. A table key (guard.docs and so on) cannot be written.
+A key has the form <section>.<key> (for example launch.max_workers). The keys that can be written are the comment lines of the settings file that init places. Table keys (guard.docs and the like) cannot be written.
+Give a value as a TOML value (true, 6, "ja", [".env"]). For a key whose default is a string, words without quotes (opus, --model sonnet --effort high) are taken as a string too.
 
-The keys it asks about are the ones a person often decides when the harness is introduced (the language, the number of Workers, the launch arguments, the automatic upgrade, restarting a Worker, the workflow). Each key is shown with its current value, its default and its meaning.
-An empty answer keeps the current value. The answers are applied in order, the lines that change are shown, and the file is written once after a confirmation (Y/n). When standard input is not a terminal, nothing is asked: it prints the reason and ends with the exit code 1.
+The keys asked are the language, the numbers of Workers, the launch arguments of claude and codex, the web port, the automatic upgrade, what happens to a Worker after an Issue is closed, and the CI workflows.
+An empty answer keeps the current value. At the end the changed lines are shown, and they are written once after you confirm (Y/n).
 
-When it writes, it replaces, adds or removes only the line of the key that was answered or given, and does not change the other lines (comments, values, tables, the order, the line endings). Before it writes, it shows the lines that change. --check shows them and writes nothing.
-- The line of a key that is not written in the settings is added under the commented line of the template, with its heading (such as [launch]). If the heading is written, it is added after the last key of that table.
-- A value equal to the value in effect is not written. A key that is not written does not get its default (the template's comment shows the default). When a written key is set to its default, it is written with that value.
-  In a clone whose seed record lists config in declined, doctor makes a copy of the default a defect, so the line is removed instead (the key is the default again).
-  Only language.repository is written even when it is not written and the value is the default (so that the clone's language does not change when the default language changes).
-- When the key is unknown, the value does not fit the type, the numbers break their order (launch.min_workers and launch.max_workers: 1 or more, and min <= max), or the line cannot be decided because of a hand-written form (such as an inline table),
-  it leaves the file as it is, prints the reason, and stops with the exit code 1.
-- When the settings file does not exist, it stops (harness init places the template). get prints the default.
-Exit code: 0 when it did what it was asked (wrote, --check, or a value that needed no write), 1 when it stopped with a reason, 2 for a mistake in the arguments.
+Writing adds, replaces or removes only the line of the key given; no other line changes.
+
+- --check: show the changed lines and write nothing.
+- A value equal to the current one is not written. The default given for a key that is not written adds no line, except for language.repository
+  (so that the language of this clone does not change when the default language does).
+- In a clone that declined the config unit of the seeds, setting a written key to its default removes the line (doctor reports a line that writes the default as an error).
+
+Exit codes:
+
+- 0: what was asked is done (written, --check, nothing to write, or "no" at the confirmation).
+- 1: stopped without writing anything: an unknown key, a value of the wrong type, launch.min_workers and launch.max_workers out of order (min is 1 or more and not above max),
+  a form whose line cannot be identified (an inline table and the like), no settings file (get shows the default), or the questions without a terminal.
+- 2: wrong arguments.
+
+Details are in docs/decisions/config.md#harness-config-は設定を対話と-get--set-で書き聞くキーはコードの-1-か所に置く of the harness repository.
 ```
 
 ### template
