@@ -4,7 +4,7 @@
 //! Each of those lines is merged on its own, and so is the text between two of them (below, a gap). A new key of the
 //! template and a key or table of the repository's own are part of a gap.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 
 use super::lines::{Item, Slot, items};
 
@@ -76,21 +76,36 @@ impl<'a> Sides<'a> {
         // A line without a newline is the last line of its file, and may not end up before another line.
         let joined = out.iter().rev().skip(1).any(|text| !text.ends_with('\n'));
         let merged = (!joined).then(|| out.concat())?;
-        self.places_new_slots(&merged).then_some(merged)
+        self.places_slots(&merged).then_some(merged)
     }
 
-    /// Whether every heading and key that the template added stands under the same table in `merged`. Lines of the
-    /// repository kept before them may hold a heading of its own, and a new key is a comment line, so the values do not
-    /// show this.
-    fn places_new_slots(&self, merged: &str) -> bool {
-        fn slots<'a>(items: &'a [Item]) -> BTreeSet<&'a Slot> {
-            items.iter().filter_map(|item| item.slot.as_ref()).collect()
+    /// Whether every heading and key of `merged` stands where one of the sides has it. It may not stand more often than
+    /// in the side that has it most often: it is then doubled, or it stands under another table than it did. A side that
+    /// added it has it in `merged` as often as before, so a new key of the template under a heading of the repository
+    /// stops too. A new key is a comment line, so the values do not show this.
+    fn places_slots(&self, merged: &str) -> bool {
+        fn counts<'a>(items: &'a [Item]) -> BTreeMap<&'a Slot, usize> {
+            let mut out = BTreeMap::new();
+            for slot in items.iter().filter_map(|item| item.slot.as_ref()) {
+                *out.entry(slot).or_default() += 1;
+            }
+            out
         }
         let Some(found) = items(merged) else {
             return false;
         };
-        let (found, base) = (slots(&found), slots(&self.base));
-        slots(&self.theirs).difference(&base).all(|slot| found.contains(*slot))
+        let found = counts(&found);
+        let base = counts(&self.base);
+        let sides = [counts(&self.ours), counts(&self.theirs)];
+        let count = |map: &BTreeMap<&Slot, usize>, slot: &Slot| map.get(slot).copied().unwrap_or(0);
+        let placed = found
+            .iter()
+            .all(|(slot, times)| sides.iter().any(|side| *times <= count(side, slot)));
+        placed
+            && sides.iter().all(|side| {
+                side.iter()
+                    .all(|(slot, times)| *times <= count(&base, slot) || *times <= count(&found, slot))
+            })
     }
 }
 
@@ -143,10 +158,16 @@ fn gap<'a>(base: &[&str], ours: &[&'a str], theirs: &[&'a str], last: bool) -> O
     if base.is_empty() {
         // Both added lines in one place, so their order is not known. At the end of the file the lines of the template
         // come first: they belong to the table above, which the lines of the repository may leave.
-        return last.then(|| [theirs, ours].concat());
+        return (last && apart(ours, theirs)).then(|| [theirs, ours].concat());
     }
     let (before, after) = around(base, ours)?;
-    Some([before, theirs, after].concat())
+    (apart(before, theirs) && apart(after, theirs)).then(|| [before, theirs, after].concat())
+}
+
+/// Whether no line of `own`, lines that only ours has, is also a line of the new text. With an older base, the lines
+/// that the template added since look like lines of the repository, and would stand twice.
+fn apart(own: &[&str], theirs: &[&str]) -> bool {
+    !own.iter().any(|line| !line.trim().is_empty() && theirs.contains(line))
 }
 
 /// Whether `ours` is the new text of the template with lines added before or after it. This is what a repository has
@@ -224,6 +245,19 @@ mod tests {
         // Failing examples: the own line stands inside the new text, or a line of the older base is left.
         assert_eq!(merged("v1\n", "v2\ns\nv3\n", "v2\nv3\n", false), None);
         assert_eq!(merged("v1\nv0\n", "v0\nv2\n", "v2\n", false), None);
+    }
+
+    #[test]
+    fn a_line_of_the_new_text_is_not_added_a_second_time() {
+        // Passing example: the blank lines of both stay.
+        assert_eq!(
+            merged("a\n", "new\n\na\n", "\nb\n", false).as_deref(),
+            Some("new\n\n\nb\n")
+        );
+        // Failing examples: before the base, after it, and at the end of the file.
+        assert_eq!(merged("a\n", "new\na\n", "new\nb\n", false), None);
+        assert_eq!(merged("a\n", "a\nnew\n", "b\nnew\n", false), None);
+        assert_eq!(merged("", "new\nmine\n", "new\n# more\n", true), None);
     }
 
     #[test]

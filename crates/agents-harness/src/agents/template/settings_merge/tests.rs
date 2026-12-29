@@ -350,3 +350,75 @@ fn a_renamed_table_with_a_written_key_stops() {
         assert_eq!(merged(&ours, base, theirs), None);
     }
 }
+
+/// The line of `text` that starts with `head`, with its newline.
+fn row<'a>(text: &'a str, head: &str) -> &'a str {
+    text.split_inclusive('\n')
+        .find(|line| line.starts_with(head))
+        .unwrap_or_else(|| panic!("{head:?}"))
+}
+
+/// `text` with the last line above the line `below` changed.
+fn reworded_above(text: &str, below: &str) -> String {
+    let at = text.find(below).unwrap_or_else(|| panic!("{below:?}"));
+    let start = text[..at - 1].rfind('\n').map_or(0, |end| end + 1);
+    format!("{}# reworded\n{}", &text[..start], &text[at..])
+}
+
+// The base of a repository that merged once, without the object of that version, is the version before: the lines the
+// template added in between are not in the base, and may not stand twice in the result.
+#[test]
+fn lines_the_template_added_before_are_not_doubled() {
+    for (lang, base, _) in SEEDS {
+        let pushed = row(base, "# push_check = ");
+        let second = sub(base, pushed, &format!("{pushed}# About the new key.\n# new_key = 1\n"));
+        let ours = sub(&second, "# [github]\n", "[github]\n");
+        let third = reworded_above(&second, "# [github]\n");
+        let changed = sub(&third, "# new_key = 1\n", "# new_key = 2\n");
+        // A new table at the end of the file, whose lines the template changes afterwards.
+        let tailed = format!("{base}\n# About the new table.\n# [newtable]\n# on = true\n");
+        let written = sub(&tailed, "# worker_reply = \"\"\n", "worker_reply = \"ja\"\n");
+        let rows = [
+            ("a comment reworded", ours.clone(), third),
+            ("the added default changed too", ours.clone(), changed),
+            (
+                "the table at the end reworded",
+                written.clone(),
+                sub(&tailed, "# About the new table.\n", "# About that table.\n"),
+            ),
+            (
+                "the default of the table at the end changed",
+                written.clone(),
+                sub(&tailed, "# on = true\n", "# on = false\n"),
+            ),
+        ];
+        stops(lang, &rows, base);
+        // Passing pairs: the template did not change that text again.
+        let elsewhere = |text: &str| sub(text, "# web_port = 7681\n", "# web_port = 7000\n");
+        for (ours, theirs) in [(ours, elsewhere(&second)), (written, elsewhere(&tailed))] {
+            let out = merged(&ours, base, &theirs).unwrap_or_else(|| panic!("{lang}: not merged"));
+            let added = |text: &str| text.matches("# About the new ").count();
+            assert_eq!(added(&out), 1, "{lang}");
+        }
+    }
+}
+
+// At the end of the file the lines of the template come first, and a new table there would take the keys that the
+// repository wrote below the last line.
+#[test]
+fn a_key_of_the_repository_stays_in_its_table() {
+    for (lang, base, _) in SEEDS {
+        let last = row(base, "# message = ");
+        assert!(base.ends_with(last), "{lang}");
+        let section = format!("{base}\n# [newsection]\n# on = true\n");
+        let note = format!("{base}# one more line\n");
+        for written in ["message = \"ja\"\n", "mine = 1\n"] {
+            let ours = format!("{base}{written}");
+            // Passing example: the template adds a comment, and the key stays in [language].
+            let out = merged(&ours, base, &note).unwrap_or_else(|| panic!("{lang}: not merged"));
+            assert_eq!(values(&out), values(&ours), "{lang}");
+            // Failing example: the key would stand under the new table.
+            stops(lang, &[("a new table at the end", ours, section.clone())], base);
+        }
+    }
+}

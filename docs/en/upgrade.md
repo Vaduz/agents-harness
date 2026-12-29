@@ -149,7 +149,7 @@ How to merge seeds you edited, decline units you do not need, and record files t
 
 The two settings files (`.config/agent-harness.toml` and `.config/agent-harness-cases.toml`) no longer conflict when the template
 changes the comment of a key for which the repository wrote a value. They still conflict when the template changes the default or the
-name of a key you wrote, and when both changed the same comment.
+name of a key you wrote, when both changed the same comment, and when the table or the order of added lines cannot be decided.
 For a merged file, the content of the bundled version is also written to a git object. Another clone, or a clone after `git gc`, does
 not have it, so a second change of the same comment in a later version can conflict there.
 
