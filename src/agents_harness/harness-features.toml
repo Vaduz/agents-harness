@@ -215,7 +215,7 @@ gaps = "読むのは新しい記録の一部だけで、ほかの記録の形式
 [[feature]]
 id = "phases"
 name = "決まった時点（フェーズ）で実行するコマンド（phases）"
-prevents = "クローンの準備や担当の終了のたびにリポジトリが必要とするコマンド（build の出力の削除など）を、人かエージェントが覚えて実行するしかなく、実行されないまま残る。"
+prevents = "clone の用意や担当の終了のたびにリポジトリが必要とするコマンド（ビルドの出力の削除など）を、人かエージェントが覚えて実行するしかなく、実行されないまま残る。"
 requires = []
 optional = []
 network = false
@@ -247,7 +247,7 @@ gaps = "擬似ターミナルや `tmux send-keys` でキーを送る操作は、
 [[feature]]
 id = "disk-alert"
 name = "ディスクの空き容量が少ないことの通知（watch）"
-prevents = "ディスクの空きが減っても誰も気付かず、チェックや build が No space left on device で失敗する。"
+prevents = "ディスクの空きが減っても誰も気付かず、チェックやビルドが No space left on device で失敗する。"
 requires = []
 optional = ["tmux"]
 network = false
@@ -257,7 +257,7 @@ config = ["[watch] disk"]
 hosts = []
 doctor = []
 cases = ["crates/agents-harness/tests/disk_alert.rs"]
-manual = ["Worker の clone で開発用の build の `harness watch` を短い時間実行し、空きが基準以上のマシンでは通知が出ないことを確認する。空きが基準未満の場合は、`tests/disk_alert.rs` が小さい tmpfs の上で確認する"]
+manual = ["Worker の clone で開発用のビルドの `harness watch` を短い時間実行し、空きが基準以上のマシンでは通知が出ないことを確認する。空きが基準未満の場合は、`tests/disk_alert.rs` が小さい tmpfs の上で確認する"]
 gaps = "watch を起動した clone のファイルシステムだけを見るので、TMPDIR などの別のファイルシステムの空きは通知しない。通知を受けるのは watch を起動したリポジトリの Organizer だけである。watch を 2 つ実行すると 2 回通知し、再起動すると、空きが少ないままならもう一度通知する。WSL2 では仮想ディスクの値を見るので、Windows のドライブが先に一杯になることは検出しない。mount namespace を作れない環境では、統合テストは何も確認せずに成功する。"
 
 [[feature]]
@@ -289,7 +289,7 @@ config = []
 hosts = []
 doctor = ["T10", "T13"]
 cases = ["crates/agents-harness/tests/doctor.rs", "crates/agents-harness/tests/lib_delivery.rs", "crates/agents-harness/tests/template_ledger.rs"]
-manual = ["派生リポジトリで `harness sync --check` を実行する", "ハーネスのリポジトリで `src/agents_harness/bin/bootstrap template-ledger --check` を実行する"]
+manual = ["派生リポジトリで `harness sync --check` を実行し、終了コード 0 になることを確認する", "ハーネスのリポジトリで `src/agents_harness/bin/bootstrap template-ledger --check` を実行し、終了コード 0 になることを確認する"]
 gaps = ""
 
 [[feature]]
@@ -305,7 +305,7 @@ config = []
 hosts = []
 doctor = ["T10"]
 cases = ["crates/agents-harness/tests/agents_sync.rs", "crates/agents-harness/tests/agents_init.rs", "crates/agents-harness/tests/lib_delivery.rs"]
-manual = ["空の git の clone で CLAUDE_PROJECT_DIR を外して、`target/debug/harness sync --check` を実行し、何も書かずに配布するファイルが並ぶことを確認する"]
+manual = ["空の git の clone で CLAUDE_PROJECT_DIR を外して、`target/debug/harness sync --check` を実行し、何も書かずに配布するファイルが並び、終了コード 1 になることを確認する"]
 gaps = ""
 
 [[feature]]
@@ -321,7 +321,7 @@ config = []
 hosts = []
 doctor = []
 cases = ["crates/agents-harness/tests/agents_template.rs", "crates/agents-harness/tests/agents_install.rs"]
-manual = ["init した派生リポジトリの clone で `template apply --check` を実行し、何も書かずに単位ごとの結果と要約の行が出ることを確認する"]
+manual = ["init した派生リポジトリの clone で `harness template apply --check` を実行し、何も書かずに単位ごとの結果と要約の行が出ることを確認する"]
 gaps = "衝突するファイルは、手動で直すまで新しい内容にならない。`--resolved` で書いた git の object は、どの commit からも参照されないので、`git gc` で削除されることがあり、ほかの clone にはコピーされない。"
 
 [[feature]]
@@ -338,7 +338,7 @@ hosts = ["claude", "codex"]
 doctor = ["C01", "C02", "H03"]
 cases = []
 manual = []
-gaps = "CLAUDE.local.md を置くと AGENTS.md が読まれなくなる（docs/harness/overview.md が注意）。doctor はそれを見ない"
+gaps = ""
 
 [[feature]]
 id = "harness-checks"
@@ -387,7 +387,7 @@ config = ["[git.pre_commit] enabled", "[git.pre_commit] steps", "[git.pre_commit
 hosts = []
 doctor = ["C12", "C13", "C30"]
 cases = ["crates/agents-harness/tests/checks.rs"]
-manual = ["`src/agents_harness/bin/bootstrap check --harness` を実行する（ハーネスのリポジトリの全ステップ）"]
+manual = ["ハーネスのリポジトリで `src/agents_harness/bin/bootstrap check --harness` を実行し、全部のステップが成功することを確認する"]
 gaps = "派生リポジトリが自前の runner を使う場合、その runner が `harness check` を実行しなければ、このチェックは実行されない。API キーは値の形で判定するので、知らない形のキーは検出しない。pre-commit のフックを起動しない git の操作では、何もチェックしない。"
 
 [[feature]]
@@ -435,13 +435,13 @@ config = ["[linters] enabled", "[linters] skip", "[linters] install"]
 hosts = []
 doctor = ["C31", "C32"]
 cases = ["crates/agents-harness/tests/lib_languages.rs", "crates/agents-harness/tests/hook_advisory.rs"]
-manual = ["src/agents_harness/bin/bootstrap lint"]
+manual = ["`src/agents_harness/bin/bootstrap lint` を実行し、ツールごとの結果の行が出ることを確認する"]
 gaps = "ツールが無いマシンでは、そのファイルをチェックせずに成功する。派生リポジトリが自前の runner を使う場合、このチェックを実行する設定は派生リポジトリが書く。"
 
 [[feature]]
 id = "test-coverage"
 name = "テストのカバレッジ（commit 前）"
-prevents = "テストが通らない処理が、気付かれないまま増える。"
+prevents = "テストが実行していない処理が、気付かれないまま増える。"
 requires = ["git"]
 optional = ["mise", "cargo-llvm-cov", "llvm-tools"]
 network = false
@@ -451,7 +451,7 @@ config = ["[coverage] enabled", "[coverage] min_changed", "[coverage] min_lines"
 hosts = []
 doctor = ["C34"]
 cases = ["crates/agents-harness/tests/coverage_run.rs", "crates/agents-harness/tests/env_clear.rs"]
-manual = ["src/agents_harness/bin/bootstrap coverage --always"]
+manual = ["`src/agents_harness/bin/bootstrap coverage --always` を実行し、言語ごとのカバレッジの結果が出ることを確認する"]
 gaps = "ツールが無いマシンでは、何も測らずに成功する。bootstrap を経由する処理と、環境変数を空にして起動する子プロセスの中の行は測れない。"
 
 [[feature]]
@@ -467,7 +467,7 @@ config = ["[size] enabled", "[size] file_lines", "[size] function_lines", "[size
 hosts = []
 doctor = ["C35"]
 cases = ["crates/agents-harness/tests/size.rs", "crates/agents-harness/tests/size_typescript.rs", "crates/agents-harness/tests/doctor/c35.rs"]
-manual = ["src/agents_harness/bin/bootstrap size"]
+manual = ["`src/agents_harness/bin/bootstrap size` を実行し、限度を超える件数の行が出て、エラーが無ければ終了コード 0 になることを確認する"]
 gaps = "ツールが無いマシンでは、関数の長さと引数の数を測らずに成功する。"
 
 [[feature]]
@@ -565,8 +565,8 @@ config = ["[docs] enabled", "[docs] drift_extensions", "[docs] drift_exclude"]
 hosts = []
 doctor = []
 cases = ["crates/agents-harness/tests/doc_drift.rs", "crates/agents-harness/src/doc/doc_drift.rs"]
-manual = ["harness drift"]
-gaps = ""
+manual = ["`harness drift` を実行し、コードだけが変わった回数の多い節の一覧が出ることを確認する"]
+gaps = "派生リポジトリでは、`[docs] drift_exclude` で除外していない一時的なディレクトリや原稿のディレクトリが、順位の上位になる。"
 
 [[feature]]
 id = "doc-search"
@@ -581,7 +581,7 @@ config = ["[docs] search_exclude", "[docs] search_tokenizer"]
 hosts = []
 doctor = []
 cases = ["crates/agents-harness/tests/doc_search.rs", "crates/agents-harness/src/doc/doc_search.rs"]
-manual = ["`harness doc-search <語>` を実行する"]
+manual = ["`harness doc-search <語>` を実行し、語に関係する節が出ることを確認する"]
 gaps = "Sudachi の本物の辞書と組み込みの設定の組み合わせは、テストしない。かな・漢字は 1 文字では検索できない。英語の文書の順位の品質は測っていない。"
 
 [[feature]]
@@ -613,7 +613,7 @@ config = []
 hosts = []
 doctor = []
 cases = ["crates/agents-harness/tests/doc_links.rs"]
-manual = ["doc-link-audit の skill の手順を実行する"]
+manual = ["doc-link-audit の skill の手順を実行し、手順が指定する記録ができることを確認する"]
 gaps = ""
 
 # ---------------------------------------------------------------- skill
@@ -665,7 +665,7 @@ config = ["[git.pre_commit] steps（docs/harness/overview.md の例から読む�
 hosts = []
 doctor = []
 cases = ["crates/agents-harness/tests/check_derived.rs", "crates/agents-harness/src/devtools/check_derived.rs", "crates/agents-harness/src/devtools/check_derived/build.rs", "crates/agents-harness/src/devtools/check_derived/harness.rs", "crates/agents-harness/src/devtools/check_derived/node.rs", "crates/agents-harness/src/devtools/check_derived/readme.rs"]
-manual = ["src/agents_harness/bin/bootstrap check-derived", "src/agents_harness/bin/bootstrap check-derived --language en"]
+manual = ["`src/agents_harness/bin/bootstrap check-derived` と `src/agents_harness/bin/bootstrap check-derived --language en` を実行し、どちらも終了コード 0 になることを確認する"]
 gaps = "commit の前には実行せず、このリポジトリには実行する CI も無い。テストは偽の bun を使うので、本物の bun の install と scripts は手動の実行でだけ確認する。"
 
 [[feature]]
@@ -681,7 +681,7 @@ config = []
 hosts = []
 doctor = []
 cases = ["crates/agents-harness/tests/harness_only.rs"]
-manual = ["src/agents_harness/bin/bootstrap harness-only"]
+manual = ["`src/agents_harness/bin/bootstrap harness-only` を実行し、成功の行が出ることを確認する"]
 gaps = "mise が無いマシンでは実行しない。必ず含む種類の宣言（`delivery/required.rs`）から種類を削除すると、その欠けは検出しない。"
 
 [[feature]]
@@ -697,7 +697,7 @@ config = []
 hosts = []
 doctor = []
 cases = ["crates/agents-harness/tests/release_check.rs"]
-manual = ["`src/agents_harness/bin/bootstrap release-check v<メジャー>.<マイナー>.<パッチ>` を実行する"]
+manual = ["`src/agents_harness/bin/bootstrap release-check v<メジャー>.<マイナー>.<パッチ>` を実行し、tag を付けられない理由があれば、理由が出て終了コード 1 になることを確認する"]
 gaps = "`check --harness` のステップに無いので、tag を付ける前に手動で実行しないと何も確認しない。origin に接続できないマシンでは確認できない。"
 
 # ---------------------------------------------------------------- doctor and GitHub
@@ -715,7 +715,7 @@ config = ["（各項目が読む節）"]
 hosts = []
 doctor = ["T03"]
 cases = ["crates/agents-harness/tests/doctor.rs"]
-manual = ["`harness doctor` を実行する"]
+manual = ["`harness doctor` を実行し、項目ごとの状態が出て、defect が無いことを確認する"]
 gaps = "mise がツールのバージョンを解決するときに、ネットワークに接続することがある。"
 
 [[feature]]
@@ -747,7 +747,7 @@ config = ["[github] workflows"]
 hosts = []
 doctor = ["GH", "GH-token"]
 cases = ["crates/agents-harness/tests/doctor.rs"]
-manual = ["gh run list", "gh api repos/<リポジトリ>/vulnerability-alerts"]
+manual = ["`gh run list` を実行し、CI の直近の run が成功していることを確認する", "`gh api repos/<リポジトリ>/vulnerability-alerts` を実行し、Dependabot alerts が有効なら終了コード 0、無効なら 404 になることを確認する"]
 gaps = "管理者の権限が無いと、Dependabot の 2 つの設定が有効かは確認できない。GH-token は、shim 経由の `harness`・`mise exec`・`mise run`・`sh -c` の中でハーネスをインストールするステップを検出しない。GH-token は、composite action と再利用する workflow の中を読まない。CI に渡した secret が存在するかは確認できない。"
 
 # ---------------------------------------------------------------- scope and launch
@@ -845,7 +845,7 @@ hosts = []
 doctor = ["T15"]
 cases = ["crates/agents-harness/tests/watch.rs", "crates/agents-harness/tests/doctor.rs"]
 manual = ["ターミナルで `harness watch` を起動し、画面が表示され、Ctrl-C で終了した後にターミナルが元に戻ることを確認する"]
-gaps = "doctor の T15 は claude と codex のバージョンだけを見る。T15 は、GitHub の 403 や 429 で取得できないとき、キャッシュの古いバージョンと比較する。ターミナルの raw mode とキーの読み取りは、テストしない。セッションの再起動のテストは、tmux か bash が無いマシンでは実行しない。codex の行は、偽のプロセスと `ss -xp` の出力のサンプルでテストする。`ss` が無い OS では、ターミナルの下で起動した daemon だけを見る。同じ cwd のターミナルが複数あると thread との対応は推測になり、再起動には使わない。"
+gaps = "doctor の T15 は claude と codex のバージョンだけを見る。T15 は、GitHub の 403 や 429 で取得できないとき、キャッシュの古いバージョンと比較する。ターミナルの raw mode とキーの読み取りは、テストしない。セッションの再起動のテストは、tmux か bash が無いマシンでは実行しない。codex の行は、偽のプロセスと `ss -x` の出力のサンプルでテストする。`ss` が無い OS では、ターミナルの下で起動した daemon だけを見る。同じ cwd のターミナルが複数あると thread との対応は推測になり、再起動には使わない。"
 
 [[feature]]
 id = "secrets"

@@ -919,6 +919,7 @@
     モデルは最小（`--model haiku`・`--effort low`）、1 回の起動は 120 秒で打ち切り、`--max-budget-usd 0.10` を付ける。起動の回数は要約の行に出す。
   - 登録簿は secrets の `doctor` に H01、prompt-suggestion の `doctor` に H02（`manual` は空に）、guard に H04、entry に H03 を足した。`gaps` に見る範囲の限界を書いた。T12 はどの機能も挙げていない doctor の項目を defect にするので、H03 を挙げる機能が要り、新しい機能は足さずに既存の entry に入れた。
   - 判定表は AI を呼ばない。PATH の先頭の偽の `claude` と `codex` が、設定を守るホストと無視するホストのふるまいをし、起動のたびにログへ書く。守る形と守らない形、設定が無い形・ホストが無い形・認証が無い形・観測できない形・フラグが無い形・CI を、起動の回数で対にして見る。
+- 前提: Claude Code の次の指示の候補を切ることはユーザの判断である。`CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION` の名前と値の読み方は、Claude Code 2.1.280 の実装で確認した。
 - 理由と却下した案: ユーザの決定（原文:「AI呼び出しが必要なのは追加でオプションを指定しないと動かないテスト項目とする」）。前提の原則は「確かめるのは doctor の仕事であって、ユーザが確かめるもんでもない」。測った事実（2026-10-19、Linux 6.6 の WSL2、claude 2.1.303、codex-cli 0.163.0、claude.ai のサブスクリプションの認証、
   claude は `claude-haiku-5-5`）。測った起動は、1 回が 5〜9 秒（入力を開けておいた 1 回を除く）、`total_cost_usd` が 0.001〜0.008 ドルだった。`--max-budget-usd 0.10` は、この認証でも起動を拒まなかった（上限として効くかは測っていない）。
   - `--restricted` を付けた起動では、`.claude/settings.json` の `permissions.deny` が当たらず `.env` の値が返った。実行ファイルの説明に「user, project and local settings files を無視する」とあり、確認する対象そのものが消える。付けない形で deny が当たり（tool_result が `File is in a directory that is denied by your permission settings.`、`result.permission_denials` に載る）、
