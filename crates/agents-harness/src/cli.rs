@@ -713,7 +713,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         // Exit codes:
         //     0  no item is defect or partial
         //     1  an item is defect or partial
-        //     2  wrong arguments (an unknown flag, or an id that is not an H item), or --with-ai in CI
+        //     2  wrong arguments (an unknown flag, a surplus argument, or an id that is not an H item), or --with-ai in CI
         //
         // For details, see src/agents_harness/docs/checks.md#欄の値と項目の状態.
         "doctor" => Some((agents::doctor::help::description, agents::doctor::main)),
@@ -769,7 +769,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         // Exit codes:
         //     0  pointed, already pointed, or not pointed because a condition is not met
         //     1  it tried to write and could not
-        //     2  an unknown flag
+        //     2  wrong arguments (an unknown flag or a surplus argument)
         //
         // For details, see "Files placed in an installed repository" of docs/en/install.md in the harness repository.
         "git-hooks" => Some((agents::git_hooks::description, agents::git_hooks::main)),
@@ -838,7 +838,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         // Exit codes:
         //     0  no step failed
         //     1  a step failed
-        //     2  wrong arguments (an unknown flag, or --harness outside the harness repository)
+        //     2  wrong arguments (an unknown flag, an argument that is no mode, a second mode, or --harness outside the harness repository)
         //
         // For details, see src/agents_harness/docs/checks.md#commit-前の検査は言語を知らない.
         "check" => Some((checks::description, checks::main)),
@@ -862,7 +862,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //
         // Exit codes:
         //     0  no finding (also when a tool is missing, and when the limit is exceeded)
-        //     1  a linter reported a finding, could not be started, or did not finish in 300 seconds
+        //     1  a linter reported a finding, could not be started, did not finish in 300 seconds, or a given path cannot be read (nothing is run then)
         //     2  unknown flag
         "lint" => Some((lint::run::description, lint::run::main)),
         // harness coverage -h
@@ -932,7 +932,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //
         // Exit codes:
         //     0  every file parses (also when bun is missing or cannot be started)
-        //     1  a file does not parse
+        //     1  a file does not parse, or a given path cannot be read
         //     2  unknown flag
         //
         // For details, see src/agents_harness/docs/languages.md#ルートに-packagejson-を置かない.
@@ -1000,7 +1000,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //
         // Exit codes:
         //     0  no problem
-        //     1  there are problems
+        //     1  there are problems, or a given file cannot be read
         //     2  unknown flag
         //
         // For details, see src/agents_harness/docs/documentation.md#使ってよい記法は-6-つ.
@@ -1033,7 +1033,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //
         // Exit codes:
         //     0  no problem
-        //     1  there are problems
+        //     1  there are problems, or a given file cannot be read
         //     2  unknown flag, or --staged together with file names
         //
         // For details, see src/agents_harness/docs/documentation.md#用語の正本は-termsmd-に置く.
@@ -1046,7 +1046,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //     harness claims            check the tracked .md files
         //     harness claims <doc>.md   check only the given .md files
         //     harness claims --no-gate  only print the list, and do not fail
-        //     harness claims --json     print the list as JSON (always exit code 0)
+        //     harness claims --json     print the list as JSON (findings leave the exit code 0)
         //
         // What is listed:
         // - Identifiers that are not in the source: words written in backquotes that do not occur once in the source (names left over from a rename or removal). The extensions of the source files are `[docs] identifier_source_extensions`. Declare a word that may stay, such as the name of another product or a constant of the OS, with a reason in `[docs.identifier_placeholders]`. An empty reason is not a declaration.
@@ -1057,7 +1057,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //
         // Exit codes:
         //     0  no undeclared identifier, or --no-gate or --json
-        //     1  there is an undeclared identifier
+        //     1  there is an undeclared identifier, or a given file cannot be read (also with --no-gate and --json)
         //     2  unknown flag
         //
         // For details, see src/agents_harness/docs/documentation.md#定期精査のうち-commit-を止めるのは識別子だけ.
@@ -1082,7 +1082,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //
         // Exit codes:
         //     0  printed (also when no section matched), or [docs] enabled = false
-        //     2  unknown flag
+        //     2  unknown flag, surplus argument
         //
         // For details, see src/agents_harness/docs/documentation.md#定期精査のうち-commit-を止めるのは識別子だけ.
         "drift" => Some((doc::doc_drift::description, doc::doc_drift::main)),
@@ -1161,7 +1161,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         // Exit codes:
         //     0  written
         //     1  the root has no AGENTS.md, or the output cannot be written
-        //     2  no output file is given
+        //     2  no output file is given, unknown flag, surplus argument
         //
         // For details, see src/agents_harness/skills/doc-link-audit/SKILL.md#文書間リンクの意味監査.
         "link-inventory" => Some((doc::link_inventory::description, doc::link_inventory::main)),
@@ -1184,7 +1184,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         // Exit codes:
         //     0  printed (also when there are mismatches)
         //     1  the list cannot be read, or a line number is not a number
-        //     2  no list is given
+        //     2  no list is given, unknown flag, surplus argument
         //
         // For details, see src/agents_harness/skills/doc-link-audit/SKILL.md#文書間リンクの意味監査.
         "link-sweep" => Some((doc::link_sweep::description, doc::link_sweep::main)),

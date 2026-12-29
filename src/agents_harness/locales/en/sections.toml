@@ -157,8 +157,8 @@ en_hash = "ea85fc0e71a0"
 file = "src/agents_harness/docs/documentation.md"
 ja = "定期精査のうち-commit-を止めるのは識別子だけ"
 en = "of-the-periodic-review-only-identifiers-block-a-commit"
-ja_hash = "5220146533ac"
-en_hash = "bce57e418e3f"
+ja_hash = "91595ecd6646"
+en_hash = "6eedcc76cf51"
 
 [[section]]
 file = "src/agents_harness/docs/documentation.md"
@@ -1158,8 +1158,8 @@ en_hash = "e9d0a3f2cf5a"
 file = "src/agents_harness/template/.agents/skills/doc-maintenance/SKILL.md.seed"
 ja = "定期精査commit-を止めるのは識別子だけ"
 en = "periodic-review-only-identifiers-block-a-commit"
-ja_hash = "b4db8decfa62"
-en_hash = "04e9a1cbee48"
+ja_hash = "d2dbd8c6f978"
+en_hash = "cdc68cc1ea03"
 
 [[section]]
 file = "src/agents_harness/template/.agents/skills/doc-maintenance/SKILL.md.seed"

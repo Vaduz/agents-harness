@@ -30,6 +30,19 @@ impl Problem {
     }
 }
 
+/// The rule of a named document that cannot be read.
+pub const RULE_UNREADABLE: &str = "unreadable";
+
+/// The finding for a document that was named on the command line and cannot be read.
+pub fn unreadable(rel: &str) -> Problem {
+    Problem {
+        from: rel.to_string(),
+        rule: RULE_UNREADABLE,
+        line: 0,
+        message: msg!("docs.unreadable", "ファイルを読み取れない"),
+    }
+}
+
 /// The result of a check. Used by doctor (T06) without launching a subprocess.
 #[derive(Clone, Debug, Default)]
 pub struct Collected {
@@ -97,7 +110,8 @@ pub fn print(collected: &Collected, as_json: bool, guide: impl FnOnce() -> Strin
         for row in &collected.problems {
             println!("  {}:{}  [{}] {}", row.from, row.line, row.rule, row.message);
         }
-        if !collected.problems.is_empty() {
+        // The guide says how to fix what was found in a document, so it is left out when nothing was read.
+        if collected.problems.iter().any(|row| row.rule != RULE_UNREADABLE) {
             println!("\n{}", guide());
         }
     }

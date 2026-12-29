@@ -39,7 +39,7 @@ pub fn description() -> String {
 
 終了コード:
     0  出力した（該当する節が無いときも）、または [docs] enabled = false
-    2  知らないフラグ
+    2  知らないフラグ、余分な引数
 
 詳しくは {ref:src/agents_harness/docs/documentation.md#定期精査のうち-commit-を止めるのは識別子だけ} を参照。"
     )
@@ -211,7 +211,7 @@ fn number_arg(args: &[String], name: &str, fallback: i64) -> i64 {
 }
 
 pub fn main(args: &[String]) -> i32 {
-    if let Some(code) = crate::args::refuse_unknown_flag("drift", args) {
+    if let Some(code) = crate::args::refuse_args("drift", args) {
         return code;
     }
     common::reset();

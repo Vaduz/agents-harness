@@ -14,7 +14,7 @@ pub fn read_request(args: &[String]) -> Result<Request, i32> {
     if args.iter().any(|arg| arg == "-h" || arg == "--help") {
         return Ok(Request::Help);
     }
-    if let Some(code) = crate::args::refuse_unknown_flag("tmp-clean", args) {
+    if let Some(code) = crate::args::refuse_args("tmp-clean", args) {
         return Err(code);
     }
     let usage = || {

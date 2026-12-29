@@ -1,27 +1,39 @@
-//! The flags each read-only or running subcommand accepts, in one table. `refuse_unknown_flag` reads the lists from here, and a unit
-//! test compares them with the flags each subcommand's `-h` shows.
+//! What each read-only or running subcommand accepts, in one table. `refuse_args` reads the rows from here, and a unit test
+//! compares the flags with the flags each subcommand's `-h` shows.
 
-/// The flags the subcommand `name` accepts → (all of them, those that take a value). An entry that ends with `=` is the prefix
-/// of the `--name=value` form. The four bundled TypeScript checkers (exports, cycles, mocks, deps) are not here: their lists are in
-/// `node_checks::flags`, which a test compares with `src/agents_harness/_lib/options.ts`.
-pub(crate) fn of(name: &str) -> Option<(&'static [&'static str], &'static [&'static str])> {
+/// A subcommand that takes any number of words (paths, search words, filters), or that stops on a surplus word itself.
+const ANY: usize = usize::MAX;
+
+/// The row of the subcommand `name` → (all the flags it accepts, those that take a value, how many words it takes). A flag entry
+/// that ends with `=` is the prefix of the `--name=value` form. The four bundled TypeScript checkers (exports, cycles, mocks, deps)
+/// are not here: their lists are in `node_checks::flags`, which a test compares with `src/agents_harness/_lib/options.ts`.
+pub(crate) fn of(name: &str) -> Option<(&'static [&'static str], &'static [&'static str], usize)> {
     match name {
         "doctor" => Some((
             &["--json", "-v", "--verbose", "--local", "--with-ai", "--with-ai="],
             &[],
+            0,
         )),
-        "lint" => Some((&["--json", "--install", "--max-files"], &["--max-files"])),
-        "ts-syntax" | "docs" | "markup" => Some((&["--json"], &[])),
-        "terms" => Some((&["--json", "--staged"], &[])),
-        "claims" => Some((&["--json", "--no-gate"], &[])),
-        "drift" => Some((&["--min", "--top"], &["--min", "--top"])),
-        "doc-search" => Some((&["--path", "--limit", "--json"], &["--path", "--limit"])),
-        "tmp-owners" => Some((&[], &[])),
-        "tmp-clean" => Some((&["--worker", "--check"], &["--worker"])),
-        "check" => Some((&["--harness", "--plan", "--json", "-q", "--quiet"], &[])),
-        "git-hooks" => Some((&["--check"], &[])),
+        // The words are paths.
+        "lint" => Some((&["--json", "--install", "--max-files"], &["--max-files"], ANY)),
+        "ts-syntax" | "docs" | "markup" => Some((&["--json"], &[], ANY)),
+        "terms" => Some((&["--json", "--staged"], &[], ANY)),
+        "claims" => Some((&["--json", "--no-gate"], &[], ANY)),
+        "drift" => Some((&["--min", "--top"], &["--min", "--top"], 0)),
+        // The words are search terms.
+        "doc-search" => Some((&["--path", "--limit", "--json"], &["--path", "--limit"], ANY)),
+        // One slug; none with `--list` or `--release`, for which `adr_next` passes 0 itself.
+        "adr-next" => Some((&["--dir", "--list", "--release"], &["--dir", "--release"], 1)),
+        // The output (or the list) and the root of the repository.
+        "link-inventory" | "link-sweep" => Some((&[], &[], 2)),
+        "tmp-owners" => Some((&[], &[], 0)),
+        // Its own parser stops on a word, with its usage.
+        "tmp-clean" => Some((&["--worker", "--check"], &["--worker"], ANY)),
+        // The mode. `checks::mode` also refuses a word that is no mode.
+        "check" => Some((&["--harness", "--plan", "--json", "-q", "--quiet"], &[], 1)),
+        "git-hooks" => Some((&["--check"], &[], 0)),
         // Reads no flag: the arguments are test-name filters.
-        "doctor-cases" => Some((&[], &[])),
+        "doctor-cases" => Some((&[], &[], ANY)),
         _ => None,
     }
 }
@@ -32,9 +44,9 @@ mod tests {
     use crate::{cli, node_checks};
     use regex::Regex;
 
-    /// The 17 subcommands that stop on a flag they do not read and whose `-h` lists the flags. doctor-cases is not here: it reads no
+    /// The 20 subcommands that stop on a flag they do not read and whose `-h` lists the flags. doctor-cases is not here: it reads no
     /// flag, and its `-h` quotes the flags of the `cargo test` command line it launches.
-    const NAMES: [&str; 17] = [
+    const NAMES: [&str; 20] = [
         "doctor",
         "lint",
         "ts-syntax",
@@ -52,12 +64,16 @@ mod tests {
         "tmp-clean",
         "check",
         "git-hooks",
+        "adr-next",
+        "link-inventory",
+        "link-sweep",
     ];
 
     /// The accepted flags of `name`, without the `=` of a prefix entry (`--with-ai=` is the flag `--with-ai`).
     fn accepted(name: &str) -> Vec<String> {
-        let (known, _) = of(name)
-            .or_else(|| node_checks::flags::accepted(name))
+        let known = of(name)
+            .map(|(known, _, _)| known)
+            .or_else(|| node_checks::flags::accepted(name).map(|(known, _)| known))
             .unwrap_or_else(|| panic!("no list for {name}"));
         let mut flags: Vec<String> = known
             .iter()

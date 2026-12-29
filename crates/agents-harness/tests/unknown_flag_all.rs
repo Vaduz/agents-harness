@@ -6,6 +6,9 @@
 //! The subcommands are read from the built binary (the hidden `__commands`), and every one of them must have a row here: a row with the
 //! arguments that stop it, or an exemption with its reason (the only one is `start`, which hands its arguments to `tmuxp load`).
 //!
+//! A second table (`WORDS`) covers the two other mistakes on the command line, also with a row for every subcommand: a surplus word
+//! stops with 2, and a subcommand that takes paths ends with 1 on a path that does not exist, so that neither passes without a word.
+//!
 //! A flag that passes silently would run the subcommand, and some of them are heavy or reach outside (check-derived builds a derived clone,
 //! release-assets builds the release targets, start starts a tmux session). So the table launches them only in a temporary clone with an
 //! emptied environment (no TMUX, no token) and a PATH that holds only git (no mise, cargo, tmux or bun), where a run that went on would
@@ -101,6 +104,137 @@ const TABLE: &[(&str, Row)] = &[
     ("deps", Stops(&[BOGUS])),
 ];
 
+/// A word that no subcommand has a use for.
+const WORD: &str = "zz-word";
+
+/// A path that does not exist.
+const NO_SUCH: &str = "no-such-file.ts";
+
+/// What the second table says about a subcommand.
+enum Words {
+    /// Each command line, with `WORD` added at its end, stops with 2 and names the word.
+    Named(&'static [&'static [&'static str]]),
+    /// The same, for a refusal that prints only the usage.
+    Usage(&'static [&'static [&'static str]]),
+    /// Takes paths: each command line, with `NO_SUCH` added at its end, ends with 1 and says that the file cannot be read.
+    Paths(&'static [&'static [&'static str]]),
+    /// Not looked at, with the reason.
+    Skipped(&'static str),
+}
+
+use Words::{Named, Paths, Skipped, Usage};
+
+/// One row per subcommand of `cli::COMMANDS`, by name.
+const WORDS: &[(&str, Words)] = &[
+    (
+        "check",
+        Named(&[&["--plan"], &["--plan", "all"], &["--harness", "--plan"]]),
+    ),
+    ("doctor", Named(&[&["--local"]])),
+    ("guard-cases", Named(&[&[]])),
+    ("sync", Named(&[&["--check"]])),
+    ("init", Named(&[&["--dry"]])),
+    (
+        "template",
+        Skipped(
+            "the words after apply are unit names, and tests/agents_template.rs covers a unit that the ledger lacks",
+        ),
+    ),
+    ("version", Usage(&[&[]])),
+    ("install", Usage(&[&[]])),
+    ("git-hooks", Named(&[&[], &["--check"]])),
+    ("config", Named(&[&["get", "guard.enabled"]])),
+    ("publish-check", Usage(&[&["identity"]])),
+    ("lint", Paths(&[&[], &["--json"], &["AGENTS.md"]])),
+    ("coverage", Named(&[&[]])),
+    ("size", Usage(&[&[]])),
+    ("ts-syntax", Paths(&[&[], &["--json"]])),
+    ("docs", Paths(&[&[], &["--json"]])),
+    ("markup", Paths(&[&[], &["--json"], &["AGENTS.md"]])),
+    ("terms", Paths(&[&[], &["--json"], &["AGENTS.md"]])),
+    ("claims", Paths(&[&[], &["--json"], &["--no-gate"]])),
+    ("drift", Named(&[&[], &["--top", "5"]])),
+    (
+        "doc-search",
+        Skipped("the words are search terms; tests/doc_search.rs covers a --path that does not exist"),
+    ),
+    (
+        "adr-next",
+        Named(&[&["some-slug"], &["--list"], &["--release", "9999"]]),
+    ),
+    ("link-inventory", Named(&[&["out.tsv", "."]])),
+    ("link-sweep", Named(&[&["AGENTS.md", "."]])),
+    ("start", Skipped("start hands its arguments to `tmuxp load`")),
+    ("restart", Usage(&[&["--status"]])),
+    ("workers", Named(&[&["list"]])),
+    ("stop", Named(&[&["--check"]])),
+    ("tmp-owners", Named(&[&[]])),
+    ("tmp-clean", Usage(&[&["--check"]])),
+    ("watch", Named(&[&["--once"]])),
+    ("sessions", Named(&[&[]])),
+    ("phases", Named(&[&["list"], &["help"]])),
+    ("message", Named(&[&["list"]])),
+    ("tasks", Named(&[&["list"], &["help"]])),
+    ("schedule", Named(&[&["list"], &["help"]])),
+    ("stats", Named(&[&[]])),
+    ("recall", Named(&[&["list"]])),
+    (
+        "hook",
+        Skipped("the hosts' wiring calls hooks, and the exit code 2 of a hook stops a tool call"),
+    ),
+    ("doctor-cases", Skipped("the words are test-name filters")),
+    ("check-derived", Named(&[&[]])),
+    ("release-check", Usage(&[&["v0.0.0"]])),
+    ("harness-only", Named(&[&[]])),
+    ("release-assets", Usage(&[&["v0.0.0"]])),
+    ("template-ledger", Usage(&[&["--check"]])),
+    ("issue-refs", Usage(&[&[]])),
+    ("private-names", Usage(&[&[]])),
+    ("help-comments", Usage(&[&[]])),
+    ("comment-language", Usage(&[&[]])),
+    ("commands-doc", Usage(&[&[]])),
+    ("command-forms", Usage(&[&[]])),
+    ("doctor-doc", Usage(&[&[]])),
+    ("translations", Usage(&[&["--check"]])),
+    ("exports", Named(&[&[], &["--roots", "src"]])),
+    ("cycles", Named(&[&[], &["--roots", "src"]])),
+    ("mocks", Named(&[&[], &["--roots", "src"]])),
+    ("deps", Named(&[&[], &["--provided", "x"]])),
+];
+
+/// Whether the subcommand does what the row says on each of its command lines. `Err` says what was different.
+fn answers(root: &Path, name: &str, words: &Words) -> Result<(), String> {
+    match words {
+        Skipped(_) => Ok(()),
+        Named(lines) | Usage(lines) => {
+            for line in *lines {
+                let mut args = line.to_vec();
+                args.push(WORD);
+                stops_on(root, name, &args)?;
+                let (_, _, err) = run(root, name, &args);
+                if matches!(words, Named(_)) && !err.contains(WORD) {
+                    return Err(format!("{name} {args:?}: does not name the word\n{err}"));
+                }
+            }
+            Ok(())
+        }
+        Paths(lines) => {
+            for line in *lines {
+                let mut args = line.to_vec();
+                args.push(NO_SUCH);
+                let (code, out, err) = run(root, name, &args);
+                let said = format!("{out}{err}");
+                if code != Some(1) || !said.contains(NO_SUCH) || !said.contains("unreadable") {
+                    return Err(format!(
+                        "{name} {args:?}: a missing file is not reported with 1 ({code:?})\n{said}"
+                    ));
+                }
+            }
+            Ok(())
+        }
+    }
+}
+
 /// A temporary clone that is the harness repository (the development subcommands run only there; outside it they stop with 2 for another
 /// reason, which would pass the table without the flag being read).
 fn harness_clone(scratch: &Scratch) -> std::path::PathBuf {
@@ -116,7 +250,11 @@ fn harness_clone(scratch: &Scratch) -> std::path::PathBuf {
 fn run(root: &Path, name: &str, args: &[&str]) -> (Option<i32>, String, String) {
     let mut full = vec![name];
     full.extend_from_slice(args);
-    let done = run_isolated(root, &full, &[(LANG_ENV, "ja".to_string())]);
+    // TMPDIR points into the clone, so that the reservation of `adr-next` is not left in the OS temporary directory.
+    let tmp = root.join(".tmp");
+    std::fs::create_dir_all(&tmp).expect("a temporary directory");
+    let env = [(LANG_ENV, "ja".to_string()), ("TMPDIR", tmp.display().to_string())];
+    let done = run_isolated(root, &full, &env);
     (done.status.code(), text(&done.stdout), text(&done.stderr))
 }
 
@@ -222,4 +360,44 @@ fn the_check_fails_on_a_subcommand_that_does_not_stop() {
     assert!(stops_on(&root, "version", &[]).is_err());
     assert!(stops_on(&root, "hook", &[]).is_err());
     assert!(stops_on(&root, "link-sweep", &["no-such-file.tsv"]).is_err());
+}
+
+#[test]
+fn every_subcommand_has_exactly_one_row_for_surplus_words() {
+    let scratch = Scratch::new("surplus-word-rows");
+    let root = harness_clone(&scratch);
+    let mut in_table: Vec<String> = commands(&root).into_iter().map(|(name, _)| name).collect();
+    let mut in_rows: Vec<String> = WORDS.iter().map(|(name, _)| (*name).to_string()).collect();
+    in_table.sort();
+    in_rows.sort();
+    assert_eq!(in_rows, in_table);
+    for (name, words) in WORDS {
+        if let Skipped(reason) = words {
+            assert!(reason.chars().count() > 20, "the exemption of {name} has no reason");
+        }
+    }
+}
+
+#[test]
+fn a_surplus_word_and_a_missing_file_do_not_pass() {
+    let scratch = Scratch::new("surplus-word-all");
+    let root = harness_clone(&scratch);
+    let found: Vec<String> = WORDS
+        .iter()
+        .filter_map(|(name, words)| answers(&root, name, words).err())
+        .collect();
+    assert!(found.is_empty(), "{}", found.join("\n"));
+}
+
+#[test]
+fn the_surplus_word_check_fails_on_a_subcommand_that_takes_the_word() {
+    let scratch = Scratch::new("surplus-word-pair");
+    let root = harness_clone(&scratch);
+    // Passing example: a subcommand that refuses the word, and one that reports the missing file.
+    assert_eq!(answers(&root, "drift", &Named(&[&[]])), Ok(()));
+    assert_eq!(answers(&root, "terms", &Paths(&[&[]])), Ok(()));
+    // Failing examples: a subcommand that takes the word as a search term, and one that takes it as a path and so ends with 1.
+    assert!(answers(&root, "doc-search", &Named(&[&[]])).is_err());
+    assert!(answers(&root, "terms", &Named(&[&[]])).is_err());
+    assert!(answers(&root, "drift", &Paths(&[&[]])).is_err());
 }

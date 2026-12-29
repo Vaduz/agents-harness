@@ -187,7 +187,7 @@ size は Rust のサブコマンドで、TypeScript のファイルがあると�
 2. `-h` の説明を書き、出力の文の英訳を `src/agents_harness/locales/en/help.toml` と `src/agents_harness/locales/en/messages.toml` に追加する。開発用の
    サブコマンドの `-h` の説明は訳さない。訳を追加するとテストが失敗する。
 3. フラグを読むサブコマンドは、[使い方の誤りと終了コード](#使い方の誤りと終了コード)のとおりにする。
-4. `crates/agents-harness/tests/unknown_flag_all.rs` の表に行を追加する。行の無いサブコマンドがあると、このテストが失敗する。
+4. `crates/agents-harness/tests/unknown_flag_all.rs` の 2 つの表に行を追加する。行の無いサブコマンドがあると、このテストが失敗する。
 5. 次のコマンドで、コメントのコピーとコマンドリファレンスを書き直し、対応表を更新する。開発用のサブコマンドにはコメントのコピーが無い。
 
 ```bash
@@ -200,16 +200,19 @@ src/agents_harness/bin/bootstrap translations
 
 ## 使い方の誤りと終了コード
 
-- 知らないフラグ、引数の不足、読めない形の値は、使い方の誤りになる。何も実行せず、何も書かずに、終了コード 2 で終わる。
-- `start` だけは例外で、引数を `tmuxp load` に渡す。
+- 知らないフラグ、引数の不足、余分な引数、読めない形の値は、使い方の誤りになる。何も実行せず、何も書かずに、終了コード 2 で終わる。
+- `start` は引数を `tmuxp load` に渡し、`hook <名前>` は後ろの引数を見ない。
+- パスを引数に取るサブコマンドは、指定されたパスを読み取れないとき、終了コード 1 で終わる。
 - 終了コード 1 は、指摘、失敗、書き込みの失敗と、`sync --check`・`init --dry`・`template apply --check` の「書くものがある」に使う。
 - 引数が指す対象がハーネスの外に無いか使えないときは、対象の誤りとして終了コード 1 を返す。例: `init` の `--target` の clone が無い。
-- 読み取りか実行だけを行うサブコマンドが受け付けるフラグは、`crates/agents-harness/src/args/accepted.rs` の表に書く。同じファイルの単体テストが、
+- 読み取りか実行だけを行うサブコマンドが受け付けるフラグと引数の数は、`crates/agents-harness/src/args/accepted.rs` の表に書く。同じファイルの単体テストが、
   表と `-h` に載るフラグを比較する。サブコマンドを表に追加するときは、テストの `NAMES` にも追加する。
 - 同梱の TypeScript のチェッカー 4 つ（exports・cycles・mocks・deps）のフラグは `node_checks::flags` にあり、単体テストが
   `src/agents_harness/_lib/options.ts` と比較する。
-- すべてのサブコマンドが知らないフラグで終了コード 2 を返すことは、`crates/agents-harness/tests/unknown_flag_all.rs` が確認する。
+- すべてのサブコマンドが知らないフラグで終了コード 2 を返すこと、余分な引数と存在しないパスを通さないことは、`crates/agents-harness/tests/unknown_flag_all.rs` の
+  2 つの表が確認する。
 - 決定の記録:
+  [docs/decisions/architecture.md / 余分な引数と、読み取れない指定ファイルは、通したことにしない](./decisions/architecture.md#余分な引数と読み取れない指定ファイルは通したことにしない)・
   [docs/decisions/architecture.md / 読むだけの下位コマンドは知らないフラグを使い方の誤りとして終了コード 2 で止める](./decisions/architecture.md#読むだけの下位コマンドは知らないフラグを使い方の誤りとして終了コード-2-で止める)・
   [docs/decisions/architecture.md / 受け付けるフラグの一覧は 1 つの表に置き、-h が載せるフラグと照らす](./decisions/architecture.md#受け付けるフラグの一覧は-1-つの表に置き-h-が載せるフラグと照らす)・
   [docs/decisions/architecture.md / 使い方の誤りの終了コードは 2 にそろえる](./decisions/architecture.md#使い方の誤りの終了コードは-2-にそろえる)・

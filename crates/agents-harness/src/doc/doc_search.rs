@@ -303,7 +303,7 @@ fn run(root: &Path, query: &BTreeSet<String>, asked: &Asked, splitter: &Splitter
 pub fn main(args: &[String]) -> i32 {
     // The words after `--` may start with `-`, so only what comes before it is checked for unknown flags.
     let flags = args.split(|arg| arg == "--").next().unwrap_or(args);
-    if let Some(code) = crate::args::refuse_unknown_flag("doc-search", flags) {
+    if let Some(code) = crate::args::refuse_args("doc-search", flags) {
         return code;
     }
     let asked = match read_arguments(args) {

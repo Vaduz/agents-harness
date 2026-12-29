@@ -367,7 +367,7 @@ If a condition is not met, it writes nothing and prints the reason and the steps
 Exit codes:
     0  pointed, already pointed, or not pointed because a condition is not met
     1  it tried to write and could not
-    2  an unknown flag
+    2  wrong arguments (an unknown flag or a surplus argument)
 
 For details, see "Files placed in an installed repository" of docs/en/install.md in the harness repository.
 ```
@@ -411,7 +411,7 @@ Output:
 Exit codes:
     0  no step failed
     1  a step failed
-    2  wrong arguments (an unknown flag, or --harness outside the harness repository)
+    2  wrong arguments (an unknown flag, an argument that is no mode, a second mode, or --harness outside the harness repository)
 
 For details, see src/agents_harness/locales/en/docs/checks.md#the-checks-before-a-commit-do-not-know-languages.
 ```
@@ -462,7 +462,7 @@ Output:
 Exit codes:
     0  no item is defect or partial
     1  an item is defect or partial
-    2  wrong arguments (an unknown flag, or an id that is not an H item), or --with-ai in CI
+    2  wrong arguments (an unknown flag, a surplus argument, or an id that is not an H item), or --with-ai in CI
 
 For details, see src/agents_harness/locales/en/docs/checks.md#the-values-of-the-cells-and-the-states-of-the-items.
 ```
@@ -566,7 +566,7 @@ Options:
 
 Exit codes:
     0  no finding (also when a tool is missing, and when the limit is exceeded)
-    1  a linter reported a finding, could not be started, or did not finish in 300 seconds
+    1  a linter reported a finding, could not be started, did not finish in 300 seconds, or a given path cannot be read (nothing is run then)
     2  unknown flag
 ```
 
@@ -645,7 +645,7 @@ Options:
 
 Exit codes:
     0  every file parses (also when bun is missing or cannot be started)
-    1  a file does not parse
+    1  a file does not parse, or a given path cannot be read
     2  unknown flag
 
 For details, see src/agents_harness/locales/en/docs/languages.md#do-not-put-packagejson-at-the-root.
@@ -681,7 +681,7 @@ Registration:
 Exit codes (with a registered command, that command's exit code):
     0  no value export, or --no-fail
     1  there is a value export, or the checker cannot run (for example with typescript 7)
-    2  unknown flag, or --allow without a reason
+    2  unknown flag, surplus argument, or --allow without a reason
     127  bun or typescript is missing
 ```
 
@@ -710,7 +710,7 @@ Registration:
 Exit codes (with a registered command, that command's exit code):
     0  no pair imports each other
     1  there is such a pair, or the checker cannot run (for example with typescript 7)
-    2  unknown flag
+    2  unknown flag, surplus argument
     127  bun or typescript is missing
 ```
 
@@ -740,7 +740,7 @@ Registration:
 Exit codes (with a registered command, that command's exit code):
     0  no such name
     1  there is such a name, or the checker cannot run (for example with typescript 7)
-    2  unknown flag
+    2  unknown flag, surplus argument
     127  bun or typescript is missing
 ```
 
@@ -771,7 +771,7 @@ Registration:
 Exit codes (with a registered command, that command's exit code):
     0  no undeclared import
     1  there is an undeclared import, or the checker cannot run
-    2  unknown flag
+    2  unknown flag, surplus argument
     127  bun is missing
 ```
 
@@ -845,7 +845,7 @@ Targets and exclusions:
 
 Exit codes:
     0  no problem
-    1  there are problems
+    1  there are problems, or a given file cannot be read
     2  unknown flag
 
 For details, see src/agents_harness/locales/en/docs/documentation.md#only-6-kinds-of-markup-are-allowed.
@@ -881,7 +881,7 @@ Excluding words and documents:
 
 Exit codes:
     0  no problem
-    1  there are problems
+    1  there are problems, or a given file cannot be read
     2  unknown flag, or --staged together with file names
 
 For details, see src/agents_harness/locales/en/docs/documentation.md#keep-the-source-of-the-terms-in-termsmd.
@@ -897,7 +897,7 @@ Lists the identifiers in the documents that are not in the source, and the count
     harness claims            check the tracked .md files
     harness claims <doc>.md   check only the given .md files
     harness claims --no-gate  only print the list, and do not fail
-    harness claims --json     print the list as JSON (always exit code 0)
+    harness claims --json     print the list as JSON (findings leave the exit code 0)
 
 What is listed:
 - Identifiers that are not in the source: words written in backquotes that do not occur once in the source (names left over from a rename or removal). The extensions of the source files are `[docs] identifier_source_extensions`. Declare a word that may stay, such as the name of another product or a constant of the OS, with a reason in `[docs.identifier_placeholders]`. An empty reason is not a declaration.
@@ -908,7 +908,7 @@ With [docs] enabled = false, nothing is checked.
 
 Exit codes:
     0  no undeclared identifier, or --no-gate or --json
-    1  there is an undeclared identifier
+    1  there is an undeclared identifier, or a given file cannot be read (also with --no-gate and --json)
     2  unknown flag
 
 For details, see src/agents_harness/locales/en/docs/documentation.md#of-the-periodic-review-only-identifiers-block-a-commit.
@@ -936,7 +936,7 @@ Options:
 
 Exit codes:
     0  printed (also when no section matched), or [docs] enabled = false
-    2  unknown flag
+    2  unknown flag, surplus argument
 
 For details, see src/agents_harness/locales/en/docs/documentation.md#of-the-periodic-review-only-identifiers-block-a-commit.
 ```
@@ -1024,7 +1024,7 @@ Output:
 Exit codes:
     0  written
     1  the root has no AGENTS.md, or the output cannot be written
-    2  no output file is given
+    2  no output file is given, unknown flag, surplus argument
 
 For details, see src/agents_harness/locales/en/skills/doc-link-audit/SKILL.md#semantic-audit-of-links-between-documents.
 ```
@@ -1050,7 +1050,7 @@ Forms printed (A to C are mismatches, D and E are candidates to read):
 Exit codes:
     0  printed (also when there are mismatches)
     1  the list cannot be read, or a line number is not a number
-    2  no list is given
+    2  no list is given, unknown flag, surplus argument
 
 For details, see src/agents_harness/locales/en/skills/doc-link-audit/SKILL.md#semantic-audit-of-links-between-documents.
 ```

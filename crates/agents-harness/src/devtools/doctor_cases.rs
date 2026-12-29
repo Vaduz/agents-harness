@@ -32,7 +32,7 @@ const CRATE_MANIFEST: &str = "crates/agents-harness/Cargo.toml";
 
 pub fn main(args: &[String]) -> i32 {
     // The arguments are test-name filters, so a flag is a usage error and nothing runs (cargo test would answer it with 101).
-    if let Some(code) = crate::args::refuse_unknown_flag("doctor-cases", args) {
+    if let Some(code) = crate::args::refuse_args("doctor-cases", args) {
         return code;
     }
     let root = config::repo_root::root();

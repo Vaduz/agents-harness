@@ -114,8 +114,8 @@ claims side does not block (→
 [Writing documents / Of the periodic review, only identifiers block a commit](../../harness/docs/documentation.md#of-the-periodic-review-only-identifiers-block-a-commit)).
 
 Blocking is the default, and opting out is explicit (`--no-gate`). If it blocked only when a flag was added,
-forgetting to write the flag would silently disable it. `--json` has machine readers, so it always exits 0 and
-writes to stderr that it is not blocking.
+forgetting to write the flag would silently disable it. `--json` has machine readers, so findings leave the exit code at 0, and it
+writes to stderr that it is not blocking. A named file that cannot be read ends it with 1.
 
 Run it periodically, or after rewriting documents in bulk. To also run it before a commit, add it to
 `[git.pre_commit] steps` (`check --harness` of the entry point, which runs the checks of the harness itself,
