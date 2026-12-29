@@ -62,6 +62,7 @@
 - 理由と却下した案: 役割文の渡し方は実測して選ぶ決めだったので、フラグとして渡せる `-c developer_instructions` を採った。役割文は `# ` で始まり、TOML では注釈なので、`-c` の値は TOML として読めず、生の文字列として渡る。却下した案: 位置引数 `[PROMPT]`（ユーザの発言として送られ、resume のたびに増える）。AGENTS.md に任せる形（役割で分けられない）。`--no-daemon`（共有の app-server daemon を使わないフラグ）を足す案（daemon を使う形でも使わない形でも、ペインの `TMUX_PANE`・`TMUX`・`AGENT_ROLE` は道具のコマンドに渡るので、足さない）。`codex update` を先頭に挟むのは、ユーザの決定。判定表は、ネットワークに出てユーザのマシンの codex を書き換える `codex update` の実物を呼ばず、模擬のコマンドで形だけを見る。HOME・PATH・tmux のサーバ・default-shell を隔離した形で回す。
 - 未確認: `resume` した会話に `-c developer_instructions` が効くかは確認していない（`resume` の前のフラグを受け付けることまでは確認した）。
 - 出どころ: 2026-09-27。ユーザの決定（Codex のペインを起動できるようにする・`codex update` を先頭に挟む）、Organizer の承認した案、Worker の実装と実測。
+- 追記（2026-12-30）: `harness message` により、指示と報告は Codex の Worker にも届く。Codex は Worker のペインだけにする規則は、Organizer の役割プロンプトが `ListAgents` を使い、Codex が `ListAgents` を持たないので、そのまま残す。出どころ: Worker の質問と Organizer の決定。
 
 # 停止した Worker のペインは Organizer が restart で再起動する
 

@@ -93,7 +93,7 @@ package に入るもの（コマンドとフック・bootstrap・配布する文
   - このリポジトリの mise は、`.config/mise/conf.d/harness-tools.toml`（このファイルへの symlink）から読む。
   - コメントが英語の `src/agents_harness/locales/en/harness-tools.toml` は、英語の派生リポジトリへ配布する。ツールのバージョンを変えるときは、
     両方を直す。
-  - このリポジトリに mise が無いマシンでは、点検の C31 は実体と動作を確認しない欄にする（mise はあれば使う側）。
+  - このリポジトリに mise が無いマシンでは、点検の C31 は実体と動作を確認しない観点にする（mise はあれば使う側）。
 - `src/agents_harness/package.fragment.json`・`src/agents_harness/tmuxp.yaml` — 派生リポジトリへ配布する Node の設定の一部と、tmux の配置。
   - このリポジトリは自分の配置（`.config/tmuxp.yaml`）を持たない。package の配置と役割プロンプトを読む。
 - 直接実行するファイルの shebang と実行権限の決まりは [crate の module の配置](#crate-の-module-の配置) にある。

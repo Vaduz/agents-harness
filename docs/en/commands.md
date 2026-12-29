@@ -1182,6 +1182,9 @@ Launch arguments:
 
 More steps when another pane is restarted:
 - Before the restart, the files of worker_copy_files in [launch] are copied from the Organizer's clone to the Worker clone.
+- Also with --resume, a claude Worker gets the model and effort of worker_odd_* or worker_even_* in [launch] that match its number.
+- When the pinned version of the clone is older than v2.39.0, it is not restarted, except with --resume.
+- With --new, and when --closed restarts the pane, it reads the pane's screen for up to 45 seconds after the start and prints whether it stopped at a trust screen.
 - With --new and --closed, the directories under `tmp/claude-<8 characters>-*/` of that clone that belong to no running conversation are deleted. Only for a clone whose task has ended; a directory with files that git tracks is kept. Nothing is deleted with [harness] worker_tmp_clean = false.
 
 What --closed does ([harness] worker_on_close, auto by default):
@@ -1228,6 +1231,8 @@ Settings it uses:
 - One window holds at most 4 Worker panes; further ones go into the next window.
 - The launch line is built from worker_flags in [launch] (codex_worker_flags with --agent codex).
 - add and open copy the files of worker_copy_files in [launch] to the Worker clone before they open the pane.
+- add and open read the pane's screen for up to 45 seconds after the start and print whether it stopped at a trust screen.
+- add and open do not open a pane when the pinned version of the clone is older than v2.39.0.
 - add, remove, set and open are run in the Organizer's pane. They do not run when the settings file has changes that are not committed.
 
 Subcommands:
@@ -1247,7 +1252,7 @@ The conversation of open:
 - --new opens a new conversation. Use it when the previous conversation should not be continued. A Codex Worker takes only --new.
 - --resume opens the transcript of the clone (`<id>.jsonl` under `~/.claude/projects/`) that was written last.
 - --resume <conversation id> opens that conversation. The id is a lower-case UUID, and the clone needs its transcript.
-- --check lists the candidates, newest first.
+- --check lists the candidates, newest first, and shows whether one matches the conversation that the task record holds.
 
 The values of set:
 - Without both --model and --effort, it takes the values of worker_odd_* or worker_even_* in [launch] that match the number.

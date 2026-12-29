@@ -93,6 +93,9 @@ pub fn description() -> String {
 
 ほかのペインを再起動するときの追加の処理:
 - 再起動の前に、`[launch]` の worker_copy_files のファイルを Organizer の clone から Worker の clone にコピーする。
+- --resume でも、claude の Worker には、`[launch]` の worker_odd_* か worker_even_* のうち番号に対応するモデルと effort を適用する。
+- clone の固定したバージョンが v2.39.0 より古ければ、--resume を除いて再起動しない。
+- --new と、--closed でペインを再起動するときは、起動の後にペインの画面を最大 45 秒読み、信頼の画面で止まったかを出力する。
 - --new と --closed では、その clone の `tmp/claude-<8 桁>-*/` のうち、動いている会話のものでないディレクトリを削除する。対象は担当が終了した clone だけで、git が追跡するファイルのあるディレクトリは残す。`[harness] worker_tmp_clean = false` なら削除しない。
 
 --closed の動き（`[harness] worker_on_close`。既定は auto）:
