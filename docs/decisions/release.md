@@ -132,6 +132,8 @@
   無くなった（macOS の資産を足したとき）。prerelease の tag の Release には prerelease の印を付け、Latest にしない（rc の Release で確認するのは資産と導入だけ）。
 - 追補（zig の linker の警告）: cargo-zigbuild の build は、zig の linker の `warning: linker stderr: ignoring deprecated linker optimization setting '1'` を cargo の警告として出す。
   zig 0.15.2・cargo-zigbuild 0.23.4・rust 1.98.1 で、2026-10-01 に測った。build は終了コード 0 で終わる。
+- 追記（2026-12-29。zig の linker の警告）: zig 0.17.1・cargo-zigbuild 0.25.1・rust 1.101.0 の `release-assets <名前> --no-tag`（3 つの target）では、
+  上の linker の警告は出なかった。出た警告は、aarch64-apple-darwin の build の MacOSX.sdk が見つからない警告だけで、build は終了コード 0 で終わった。
 - 出どころ: 2026-10-01。Organizer が案を承認し、Worker が実施した。
 - 追記（2026-12-29。docs/package.md から移した実測と条件）:
   - release-assets の資産の再現性（2026-10-01、このマシンの WSL2。GNU tar 1.35・gzip 1.12・zig 0.15.2・
