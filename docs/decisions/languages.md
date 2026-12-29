@@ -705,7 +705,7 @@ TypeScript の検査器（exports・cycles・mocks・deps）を bun で起動す
   `cargo test` か `cargo nextest`（`--no-run` を除く）を実行するステップが無いとき、注を出す。状態と終了コードは変えない。
 - 実測（同じ条件）: 上の 4 つの場合は、どれも落ちた（終了コード 1）。テストが通る場合は、何も stage していない tree・テスト付きの関数を 12 個足す commit・`.yml` だけの commit の 3 つを測り、どれも 0。`.yml` だけの commit は 0.2 秒から 2.8 秒になった
   （測定を 1 回回す。測る前に古い実行ファイルを消すので、link もし直す）。このリポジトリの測定 1 回は 124〜135 秒（上の「check --harness は、
-  計測の道具が在る clone では、Rust のテストの 9 ステップを計測つきの 1 ステップに置き換える」）。文書だけの commit は、どの形も変わらない
+  計測の道具が在る clone では、Rust のテストの 9 工程を計測つきの 1 工程に置き換える」）。文書だけの commit は、どの形も変わらない
   （ステップに `docs_only` が無い）。`.md`・`.txt` のファイルをテストが読む場合は、その commit では省かれ、CI が検出する。
 - 道具が無い場合の CI（実測、同じ日、mise 2026.10.17）: cargo-llvm-cov を除いた mise のデータの置き場と、shim を除いた PATH で、`harness init` した
   clone を回した。mise の自動インストールを許すと、`check` はテストを 1 件も実行せずに 0 で終わり、実行の途中で mise が cargo-llvm-cov を
