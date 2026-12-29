@@ -451,7 +451,7 @@ en_hash = "3462d720fbb0"
 file = "src/agents_harness/docs/multi-agent.md"
 ja = "graphql-を使えない環境"
 en = "environments-without-graphql"
-ja_hash = "38ac4ba941b2"
+ja_hash = "76cebf7ee8a7"
 en_hash = "9d5e9186b136"
 
 [[section]]
@@ -466,7 +466,7 @@ file = "src/agents_harness/docs/multi-agent.md"
 ja = "レビューと受け入れ"
 en = "review-and-acceptance"
 ja_hash = "af96011107af"
-en_hash = "3b984773f2c8"
+en_hash = "2658c4bdc0e1"
 
 [[section]]
 file = "src/agents_harness/docs/multi-agent.md"
@@ -479,8 +479,8 @@ en_hash = "2ead5843d08e"
 file = "src/agents_harness/docs/multi-agent.md"
 ja = "ユーザに確認する判断"
 en = "decisions-to-confirm-with-the-user"
-ja_hash = "a33082ce8334"
-en_hash = "3fef5e0e6e2a"
+ja_hash = "df2615836f27"
+en_hash = "595ddc18f0fd"
 
 [[section]]
 file = "src/agents_harness/docs/multi-agent.md"
@@ -522,7 +522,7 @@ file = "src/agents_harness/docs/multi-agent.md"
 ja = "issue-の書き方"
 en = "writing-an-issue"
 ja_hash = "8499f8df45f4"
-en_hash = "45195fe5095f"
+en_hash = "7f7bf64d5757"
 
 [[section]]
 file = "src/agents_harness/docs/layout.md"
