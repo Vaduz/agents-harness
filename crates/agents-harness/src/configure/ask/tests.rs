@@ -62,9 +62,9 @@ fn every_asked_key_is_shown_with_its_value_default_and_meaning() {
         );
     }
     assert!(shown.contains("[3/11] launch.max_workers"), "{shown}");
-    assert!(shown.contains("今の値: 4（既定値）"), "{shown}");
+    assert!(shown.contains("現在の値: 4（既定値）"), "{shown}");
     assert!(shown.contains("既定値: 4"), "{shown}");
-    assert!(shown.contains("今の値: \"ja\"（設定に書かれた値）"), "{shown}");
+    assert!(shown.contains("現在の値: \"ja\"（設定に書かれた値）"), "{shown}");
 }
 
 #[test]
@@ -104,7 +104,7 @@ fn an_answer_is_asked_again_until_it_is_understood() {
     assert_eq!(code, 0);
     assert_eq!(shown.matches("launch.max_workers の値 abc を").count(), 1, "{shown}");
     assert_eq!(
-        shown.matches("新しい値（空なら今のまま）: ").count(),
+        shown.matches("新しい値（空なら現在の値のまま）: ").count(),
         ASKED.len() + 1,
         "{shown}"
     );
@@ -115,7 +115,7 @@ fn an_answer_is_asked_again_until_it_is_understood() {
     let (code, shown) = dialogue(&other, true, false, &answers);
     assert_eq!(code, 0);
     assert_eq!(
-        shown.matches("新しい値（空なら今のまま）: ").count(),
+        shown.matches("新しい値（空なら現在の値のまま）: ").count(),
         ASKED.len(),
         "{shown}"
     );
@@ -158,7 +158,7 @@ fn declining_the_confirmation_or_ending_the_input_writes_nothing() {
     // The input ends before the confirmation: the answers are not written without it.
     let (code, shown) = dialogue(&scratch, true, false, &answers);
     assert_eq!(code, 0);
-    assert!(shown.contains("確認が取れず"), "{shown}");
+    assert!(shown.contains("確認できないので"), "{shown}");
     assert_eq!(scratch.text(), old);
     // The passing example: with `y` the same answers are written.
     let (code, _) = dialogue(&scratch, true, false, &format!("{answers}y\n"));
@@ -171,7 +171,7 @@ fn the_input_ending_early_keeps_the_answers_so_far() {
     let scratch = Scratch::new(Some(&scaffold()));
     let (code, shown) = dialogue(&scratch, true, true, "\n3\n");
     assert_eq!(code, 0, "{shown}");
-    assert!(shown.contains("入力が尽きたので、ここまでの答えで進める"), "{shown}");
+    assert!(shown.contains("入力が終わったので、ここまでの答えで進める"), "{shown}");
     assert!(shown.contains("min_workers = 3"), "{shown}");
 }
 

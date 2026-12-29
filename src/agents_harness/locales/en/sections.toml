@@ -255,8 +255,8 @@ en_hash = "60e991558bd8"
 file = "src/agents_harness/docs/configuration.md"
 ja = "表示の言語は環境と設定で決める"
 en = "the-display-language-is-decided-by-the-environment-and-the-settings"
-ja_hash = "bc816878af44"
-en_hash = "8784741b8b42"
+ja_hash = "70d672e05d0a"
+en_hash = "549597ae74a6"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"

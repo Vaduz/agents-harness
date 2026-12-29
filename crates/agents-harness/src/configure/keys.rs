@@ -125,7 +125,7 @@ pub fn resolve(spec: &str) -> Result<Key, String> {
     if near.is_empty() {
         Err(msg!(
             "configure.unknown_key",
-            "知らないキー: {spec}。書けるキーの一覧は設定の雛形（.config/agent-harness.toml のコメントの行）にある",
+            "知らないキー: {spec}。書けるキーは、設定ファイル（.config/agent-harness.toml）のコメントの行にある",
             spec = spec
         ))
     } else {
@@ -143,15 +143,15 @@ pub fn meaning(spec: &str) -> String {
     match spec {
         "language.repository" => msg!(
             "configure.meaning.language_repository",
-            "リポジトリに残る文面（commit の文面・雛形の注釈）と、届ける文書・役割文の言語。ja か en"
+            "このリポジトリに残る文（commit のメッセージ・テンプレートのコメント）と、配布する文書・指示文の言語。ja か en"
         ),
         "launch.min_workers" => msg!(
             "configure.meaning.min_workers",
-            "harness start が起動する Worker の数。harness workers remove はこれを割らない（1 以上で max_workers 以下）"
+            "harness start が起動する Worker の数。harness workers remove はこれより少なくしない（1 以上で max_workers 以下）"
         ),
         "launch.max_workers" => msg!(
             "configure.meaning.max_workers",
-            "harness workers add が超えない Worker の数（min_workers 以上）"
+            "Worker の数の上限。harness workers add はこれより多くしない（min_workers 以上）"
         ),
         "launch.organizer_flags" => msg!(
             "configure.meaning.organizer_flags",
@@ -163,23 +163,23 @@ pub fn meaning(spec: &str) -> String {
         ),
         "launch.codex_organizer_flags" => msg!(
             "configure.meaning.codex_organizer_flags",
-            "Organizer を Codex にするとき、codex に足す引数。空なら ~/.codex/config.toml に任せる"
+            "Organizer を Codex にするとき、codex に追加する引数。空なら ~/.codex/config.toml の設定を使う"
         ),
         "launch.codex_worker_flags" => msg!(
             "configure.meaning.codex_worker_flags",
-            "Worker を Codex にするとき、codex に足す引数。空なら ~/.codex/config.toml に任せる"
+            "Worker を Codex にするとき、codex に追加する引数。空なら ~/.codex/config.toml の設定を使う"
         ),
         "launch.web_port" => msg!(
             "configure.meaning.web_port",
-            "harness start --web が ttyd に待ち受けさせる port（1 から 65535。ほかのリポジトリと並べて使うなら別の数にする）"
+            "harness start --web で ttyd が使うポート番号（1 から 65535。ほかのリポジトリと同時に使うなら別の番号にする）"
         ),
         "harness.auto_update" => msg!(
             "configure.meaning.auto_update",
-            "push の形では、true ならセッションの開始時に新しい Release があればバージョンアップして commit し（push はしない）、false なら知らせるだけ。PR の形では自動ではバージョンアップせずに知らせ、true なら Organizer が PR で取り込み、false なら指示が無ければ取り込まない"
+            "push の形では、true ならセッションの開始時に新しい Release があればバージョンアップして commit し（push はしない）、false なら知らせるだけ。PR の形では自動ではバージョンアップせずに知らせる。true なら Organizer が PR でバージョンアップを反映し、false なら指示が無ければ反映しない"
         ),
         "harness.worker_on_close" => msg!(
             "configure.meaning.worker_on_close",
-            "Organizer が Issue を閉じた後の harness restart --worker <番号> --closed が、担当した Worker のペインにすること。auto は CLI のバージョンが遅れていれば再起動し、遅れていなければ /clear を送る。clear はいつも /clear を送り、restart はいつも再起動し、none は何もしない"
+            "Organizer が Issue を閉じた後の harness restart --worker <番号> --closed が、担当した Worker のペインにすること。auto は CLI のバージョンが古ければ再起動し、古くなければ /clear を送る。clear はいつも /clear を送り、restart はいつも再起動し、none は何もしない"
         ),
         "harness.restart_worker_on_close" => msg!(
             "configure.meaning.restart_worker_on_close",
@@ -187,7 +187,7 @@ pub fn meaning(spec: &str) -> String {
         ),
         "github.workflows" => msg!(
             "configure.meaning.workflows",
-            "true なら、sync が CI の workflow を届け、点検が GitHub 側の項目を見る"
+            "true なら、sync が CI の workflow を配布し、doctor が GitHub 側の項目を確認する"
         ),
         _ => String::new(),
     }

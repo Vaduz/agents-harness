@@ -56,7 +56,7 @@ pub fn ledger() -> Result<Ledger, String> {
     let broken = |reason: String| {
         msg!(
             "delivery.ledger_unreadable",
-            "届けるファイルの一覧（{ledger}）が読めない: {why}（ハーネスの package が壊れている）",
+            "配布するファイルの一覧（{ledger}）を読めない: {why}（ハーネスの package が壊れている）",
             ledger = LEDGER,
             why = reason
         )

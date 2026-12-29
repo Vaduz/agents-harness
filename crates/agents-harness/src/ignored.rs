@@ -181,7 +181,7 @@ pub fn settle(
     eprintln!("{}", body(&found));
     eprint!(
         "{}",
-        crate::msg!("ignored.ask", "これらの行を書き換え・足して続けるか [y/N] ")
+        crate::msg!("ignored.ask", "これらの行を書き換え・追加して続けるか [y/N] ")
     );
     let _ = std::io::stderr().flush();
     if !is_yes(&answer()) {
@@ -192,7 +192,10 @@ pub fn settle(
     if !still.is_empty() {
         return Err(format!(
             "{}\n{}",
-            crate::msg!("ignored.still", "書き換えた後も、配線が無視されたままなので止める"),
+            crate::msg!(
+                "ignored.still",
+                "書き換えた後も、フックの設定などが無視されたままなので終了する"
+            ),
             report(&still, again)
         ));
     }
@@ -200,7 +203,7 @@ pub fn settle(
         "{}",
         crate::msg!(
             "ignored.fixed",
-            ".gitignore を書き換えた（stage も commit もしていない）。配線は無視されなくなったので、続ける"
+            ".gitignore を書き換えた（stage も commit もしていない）。ハーネスのファイルは無視されなくなったので、続ける"
         )
     );
     Ok(())

@@ -32,7 +32,7 @@ pub fn unit_state(unit: &Unit, dst: &Path, record: &Record, opts: &Options) -> U
     match present_entry(unit, dst) {
         Some(name) => UnitState::Excluded(msg!(
             "template.already_present",
-            "リポジトリのルートに {name} が在る",
+            "リポジトリのルートに {name} がある",
             name = name
         )),
         None => UnitState::Open,
@@ -150,8 +150,7 @@ pub(in crate::agents::template) fn plan_refusing(
                     if !action.resolvable() {
                         return Err(PlanError::Usage(msg!(
                             "template.resolved_not_error",
-                            "--resolved {rel}: 基点が無いか衝突するファイルでない（今の扱い: {action}）。--resolved は、当てられない\
-                             ファイルを手で整えた後に打つ",
+                            "--resolved {rel}: 基点が無いファイルでも、衝突するファイルでもない（現在の扱い: {action}）。--resolved は、適用できないファイルを手動で直した後に実行する",
                             rel = rel,
                             action = action.describe()
                         )));
@@ -209,9 +208,9 @@ fn resolvable_units(units: &[(&Unit, UnitState)], opts: &Options) -> Result<(), 
         let why = match state {
             UnitState::Declined => msg!("template.unit_declined", "記録で断った単位"),
             UnitState::Declining => msg!("template.unit_declining", "--decline で断る単位"),
-            UnitState::Excluded(_) => msg!("template.unit_excluded", "当てる条件に合わない単位"),
+            UnitState::Excluded(_) => msg!("template.unit_excluded", "適用する条件に合わない単位"),
             UnitState::Open if opts.overwrite.contains(&unit.name) => {
-                msg!("template.unit_overwritten", "--overwrite でそろえる単位")
+                msg!("template.unit_overwritten", "--overwrite で同梱のバージョンにする単位")
             }
             UnitState::Open => continue,
         };
@@ -523,7 +522,10 @@ mod tests {
         let err = plan(&tree.root, &docs(), None, &opts(Options::default()), BACKUPS)
             .err()
             .expect("recorded a file that is only outdated");
-        assert!(err.contains("--resolved doc.md") && err.contains("古いだけ"), "{err}");
+        assert!(
+            err.contains("--resolved doc.md") && err.contains("編集していない古いバージョン"),
+            "{err}"
+        );
         // Failing example: a file of a declined unit, a unit declined in this run, a unit to overwrite, or a unit whose
         // condition for applying is not met.
         write(&tree.root, "doc.md", b"a\nX\nc\nd\ne\n");
@@ -543,7 +545,7 @@ mod tests {
         for (record, options, needle) in [
             (Some(&declined), named(""), "記録で断った単位"),
             (None, named("decline"), "--decline で断る単位"),
-            (None, named("overwrite"), "--overwrite でそろえる単位"),
+            (None, named("overwrite"), "--overwrite で同梱のバージョンにする単位"),
         ] {
             let err = plan(&tree.root, &docs(), record, &options, BACKUPS)
                 .err()
@@ -554,7 +556,7 @@ mod tests {
         let err = plan(&tree.root, &node, None, &opts(Options::default()), BACKUPS)
             .err()
             .expect("recorded a file of an excluded unit");
-        assert!(err.contains("当てる条件に合わない単位"), "{err}");
+        assert!(err.contains("適用する条件に合わない単位"), "{err}");
     }
 
     #[test]

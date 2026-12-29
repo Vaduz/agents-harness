@@ -23,7 +23,7 @@ pub(super) struct Delivered {
 fn write_failed(path: &Path, err: &std::io::Error) -> String {
     msg!(
         "init.cannot_write",
-        "{path} を書けない: {err}",
+        "{path} に書けない: {err}",
         path = path.display(),
         err = err
     )
@@ -42,7 +42,7 @@ pub(super) fn install_pin(decision: &Decision) -> Result<(), String> {
     if let Err(why) = pin::mise::ensure_installed(&decision.root, &decision.version) {
         return Err(msg!(
             "init.install_failed",
-            "{tool}@{version} を mise で入れられない: {why}（何も書いていない）",
+            "mise で {tool}@{version} をインストールできない: {why}（何も書いていない）",
             tool = pin::TOOL,
             version = decision.version,
             why = why
@@ -80,7 +80,27 @@ pub(super) fn write_delivery(decision: &Decision, ledger: &delivery::list::Ledge
     } else {
         false
     };
-    let redelivered = sync::version::handover(root, &decision.version);
+    // The child prints its own lists, with its own "next steps". The two lines around them say whose they are. They are
+    // printed here and not asked of the child, because the pinned version can be an older release.
+    let redelivered = sync::version::handover(root, &decision.version, || {
+        println!(
+            "{}",
+            msg!(
+                "init.sync_output_begin",
+                "--- ここから、固定したバージョン（{version}）の sync の出力。この中の「次にすること」は sync のもので、init の一覧は最後のステップ 6 に出る ---",
+                version = decision.version
+            )
+        );
+    });
+    if redelivered.is_some() {
+        println!(
+            "{}",
+            msg!(
+                "init.sync_output_end",
+                "--- 固定したバージョンの sync の出力はここまで ---"
+            )
+        );
+    }
     Ok(Delivered {
         plan,
         hooks_wrote,
@@ -91,6 +111,13 @@ pub(super) fn write_delivery(decision: &Decision, ledger: &delivery::list::Ledge
 /// Prints what items 1 to 3 at the top wrote.
 pub(super) fn report_written(view: &View, decision: &Decision, delivered: &Delivered) {
     println!();
+    println!(
+        "{}",
+        msg!(
+            "init.written_delivery",
+            "init が書いた結果（ステップ 2〜4: 設定ファイル・バージョンの固定・ハーネスのファイル）"
+        )
+    );
     sync::apply::report_applied(&delivered.plan, delivered.hooks_wrote);
     if decision.config_missing {
         view.item(
@@ -115,7 +142,7 @@ pub(super) fn report_written(view: &View, decision: &Decision, delivered: &Deliv
         Mark::Pass,
         &msg!(
             "init.installed",
-            "mise で {tool}@{version} を入れた",
+            "{tool}@{version} は mise にインストールされている",
             tool = pin::TOOL,
             version = decision.version
         ),
@@ -125,7 +152,7 @@ pub(super) fn report_written(view: &View, decision: &Decision, delivered: &Deliv
             if code == 0 { Mark::Pass } else { Mark::Problem },
             &msg!(
                 "init.redelivered",
-                "固定したバージョンの sync で届け直した（終了コード {code}）",
+                "固定したバージョンの sync でハーネスのファイルをもう一度置いた（終了コード {code}）",
                 code = code
             ),
         );
@@ -171,6 +198,7 @@ pub(super) fn apply_seeds(
             .map_err(|why| template::output::report::failure(&why))?;
     }
     println!();
+    println!("{}", msg!("init.written_seed", "init が書いた結果（ステップ 5: seed）"));
     report_choices(view, &options.choices, &planned);
     template::output::report::report_done(&planned);
     stage.extend(template::output::report::stage_paths(&planned));
@@ -191,7 +219,7 @@ fn report_choices(view: &View, choices: &BTreeMap<String, template::plan::Choice
                 Mark::Pass,
                 msg!(
                     "init.chose_overwritten",
-                    "{rel}: 同梱の今のバージョンで上書きした。元は {kept} に残した",
+                    "{rel}: 同梱のバージョンで上書きした。元のファイルは {kept} に残した",
                     rel = rel,
                     kept = kept
                 ),
@@ -200,7 +228,7 @@ fn report_choices(view: &View, choices: &BTreeMap<String, template::plan::Choice
                 Mark::Pass,
                 msg!(
                     "init.chose_merged",
-                    "{rel}: マージして当てた。元は {kept} に残した",
+                    "{rel}: マージして適用した。元のファイルは {kept} に残した",
                     rel = rel,
                     kept = kept
                 ),
@@ -209,7 +237,7 @@ fn report_choices(view: &View, choices: &BTreeMap<String, template::plan::Choice
                 Mark::Pass,
                 msg!(
                     "init.chose_taken",
-                    "{rel}: 同梱の行を全部含んでいるので、変えなかった",
+                    "{rel}: 同梱の行をすべて含むので、変えなかった",
                     rel = rel
                 ),
             ),
@@ -218,7 +246,7 @@ fn report_choices(view: &View, choices: &BTreeMap<String, template::plan::Choice
                 format!(
                     "{rel}: {}",
                     template::output::list::file_label(other)
-                        .unwrap_or_else(|| msg!("init.chose_unknown", "当てられなかった"))
+                        .unwrap_or_else(|| msg!("init.chose_unknown", "適用できなかった"))
                 ),
             ),
         };

@@ -31,7 +31,7 @@ pub(super) fn print_next(
     sync::next::print_numbered(&next_steps(
         seeding,
         matches!(decision.seeds, Seeds::Defer),
-        decision.fallback_note().as_deref(),
+        decision.fallback_note(),
         &stage,
         staged,
         documents,
@@ -55,24 +55,24 @@ pub(super) fn exit_code(no_blocked: bool, redelivered: Option<i32>, seeds_failed
 fn next_steps(
     seeding: Option<&template::plan::Plan>,
     deferred: bool,
-    fallback: Option<&str>,
+    fallback: Option<Vec<String>>,
     stage: &[String],
     staged: &Result<usize, String>,
     documents: Option<Vec<String>>,
 ) -> Vec<Vec<String>> {
     let mut steps: Vec<Vec<String>> = Vec::new();
-    steps.extend(fallback.map(|note| vec![note.to_string()]));
+    steps.extend(fallback);
     steps.extend(seeding.and_then(template::output::report::error_step));
     match staged {
         Ok(count) => steps.push(vec![msg!(
             "init.staged",
-            "置いたもの・書き換えたもの・消したものを、init が git add でステージした（{count} 個のファイル。commit はしていない）",
+            "init が、置いた・書き換えた・消したファイルを git add でステージした（{count} 個。commit はしていない）",
             count = count
         )]),
         Err(why) => {
             let mut step = vec![msg!(
                 "init.stage_failed",
-                "init の git add が失敗した（{why}）。一部のパスはステージされていることがある。消したもの・置いたもの・書き換えたものを、次の行でステージする",
+                "init の git add が失敗した（{why}）。一部のパスはステージされていることがある。次の行でステージする",
                 why = why
             )];
             step.extend(sync::stage::stage_command(stage).split('\n').map(str::to_string));
@@ -88,18 +88,18 @@ fn next_steps(
         let mut step = vec![if staged.is_ok() {
             msg!(
                 "init.kept_head_staged",
-                "元の中身を残したファイルを確認する（ステージしていない）"
+                "元の中身を残したファイル（.orig）を確認する。ステージしていない"
             )
         } else {
             msg!(
                 "init.kept_head",
-                "元の中身を残したファイルを確認する（上の git add の行には入れていない）"
+                "元の中身を残したファイル（.orig）を確認する。上の git add の行には入れていない"
             )
         }];
         step.extend(kept.iter().map(ToString::to_string));
         step.push(msg!(
             "init.kept_ignore",
-            "テンプレートの .gitignore は *.orig を無視する。自分の .gitignore に *.orig が無ければ足すか、要らなくなったら消す"
+            "テンプレートの .gitignore は *.orig を無視する。自分の .gitignore に *.orig が無ければ追加するか、不要になったら消す"
         ));
         steps.push(step);
     }
@@ -107,7 +107,7 @@ fn next_steps(
         steps.push(vec![
             msg!(
                 "init.apply_seed",
-                "固定したバージョンの同梱で、テンプレートの seed を当てる（先に --check で結果を見る。要らない単位は --decline で断る）"
+                "固定したバージョンの seed（最初に 1 回置くファイル）を適用する。先に --check で結果を確認する。不要な単位（テンプレートのファイルのグループ）は --decline で断る"
             ),
             ".agents/harness/bin/bootstrap template apply --check".to_string(),
             ".agents/harness/bin/bootstrap template apply".to_string(),
@@ -117,21 +117,20 @@ fn next_steps(
     steps.push(vec![
         msg!(
             "init.config",
-            "設定（.config/agent-harness.toml）を書く。導入のときに人がよく決めるキーは、端末で次を打つと聞く（1 つのキーなら harness config set <節>.<キー> <値>）"
+            "設定ファイル（.config/agent-harness.toml）を書く。ターミナルで次のコマンドを実行すると、導入のときによく決めるキーを順に聞く（1 つのキーだけなら harness config set <節>.<キー> <値>）"
         ),
         "harness config".to_string(),
     ]);
     steps.push(vec![
         msg!(
             "init.verify",
-            "git diff --cached で中身を確認し、harness check と harness doctor を回してから commit する"
+            "git diff --cached で内容を確認し、harness check と harness doctor を実行してから commit する"
         ),
         sync::next::single_command(),
     ]);
     steps.push(vec![msg!(
         "init.other_clones",
-        "ほかの clone は pull した後、bootstrap が最初に起きたときに mise で入る（mise が無ければ bootstrap が \
-             https://mise.run で入れる）"
+        "ほかの clone では、pull した後に bootstrap が最初に起動したとき、固定したバージョンを mise がインストールする（mise が無ければ、bootstrap が https://mise.run からインストールする）"
     )]);
     steps
 }
@@ -165,7 +164,7 @@ mod tests {
         assert_eq!(
             steps[0],
             vec![
-                "置いたもの・書き換えたもの・消したものを、init が git add でステージした（2 個のファイル。commit はしていない）"
+                "init が、置いた・書き換えた・消したファイルを git add でステージした（2 個。commit はしていない）"
                     .to_string()
             ]
         );
@@ -190,11 +189,12 @@ mod tests {
         let stage = strings(&[pin::CONF_D, pin::PATH]);
         // Failing example: when the latest Release was not used, its item is the first of "next steps". Passing example:
         // without it, the first item is the staging one.
-        let steps = next_steps(None, false, Some("最新を使えなかった"), &stage, &Ok(2), None);
+        let note = vec!["最新を使えなかった".to_string()];
+        let steps = next_steps(None, false, Some(note), &stage, &Ok(2), None);
         assert_eq!(steps.len(), 5);
         assert_eq!(steps[0], vec!["最新を使えなかった".to_string()]);
-        assert!(steps[1][0].starts_with("置いたもの"), "{:?}", steps[1]);
-        assert!(next_steps(None, false, None, &stage, &Ok(2), None)[0][0].starts_with("置いたもの"));
+        assert!(steps[1][0].starts_with("init が、置いた"), "{:?}", steps[1]);
+        assert!(next_steps(None, false, None, &stage, &Ok(2), None)[0][0].starts_with("init が、置いた"));
     }
 
     #[test]
@@ -217,7 +217,7 @@ mod tests {
         let steps = next_steps(None, true, None, &stage, &Ok(2), None);
         assert_eq!(steps.len(), 5);
         assert!(
-            steps[1][0].starts_with("固定したバージョンの同梱で、テンプレートの seed を当てる"),
+            steps[1][0].starts_with("固定したバージョンの seed（最初に 1 回置くファイル）を適用する"),
             "{:?}",
             steps[1]
         );

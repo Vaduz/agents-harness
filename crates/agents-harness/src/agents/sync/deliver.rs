@@ -153,7 +153,7 @@ pub(super) fn retarget(root: &Path, tag: &str, checking: bool) -> i32 {
         return 1;
     }
     let before = stage::BeforeHandover::read(root);
-    if let Some(code) = handover(root, tag) {
+    if let Some(code) = handover(root, tag, || {}) {
         // Only when that sync succeeded: after a failure it is not known what was written, and the record may list files that
         // were not written (untracked ones would be staged), so the sync handed over to is left to say what to do.
         if code == 0 {

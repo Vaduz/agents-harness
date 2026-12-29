@@ -146,7 +146,7 @@ fn the_text_names_the_line_the_paths_and_the_rewritten_form() {
         "`.claude/*` に書き換え",
         "`!.claude/settings.json`、`!.claude/skills`",
         "git add -f",
-        "`harness init` を打ち直す",
+        "`harness init` をもう一度実行する",
     ] {
         assert!(text.contains(part), "{part}\n{text}");
     }
@@ -255,7 +255,7 @@ fn lines_that_do_not_let_the_wiring_through_stop_and_a_file_changed_meanwhile_is
     });
     let why = result.unwrap_err();
     assert!(
-        why.contains("書き換えた後も、配線が無視されたまま") && why.contains(".claude/.gitignore"),
+        why.contains("書き換えた後も、フックの設定などが無視されたまま") && why.contains(".claude/.gitignore"),
         "{why}"
     );
     // The line is not the one git reported any more: nothing is rewritten.

@@ -54,8 +54,7 @@ fn seed_plan<'a>(
                 Mark::Ask,
                 msg!(
                     "init.plan_seed_later",
-                    "固定するバージョン（{version}）がいま起動しているバージョン（{running}）と違うので、ここでは当てない\
-                     （書いた後に、固定したバージョンで当てる）",
+                    "固定するバージョン（{version}）が実行中のバージョン（{running}）と違うので、ここでは適用しない（書いた後に、固定したバージョンで適用する）",
                     version = decision.version,
                     running = decision.running
                 ),
@@ -66,8 +65,7 @@ fn seed_plan<'a>(
                 Mark::Ask,
                 msg!(
                     "init.plan_seed_handover",
-                    "固定する最新の Release（{version}）がいま起動しているバージョン（{running}）と違うので、書く実行が、その版を入れて\
-                     init を渡し直し、その版の seed を当てる（--dry は渡し直さず、何も入れない）",
+                    "固定する最新の Release（{version}）が実行中のバージョン（{running}）と違う。書くときは、そのバージョンをインストールして、その init に続きを任せ、その seed を適用する（--dry は任せず、何もインストールしない）",
                     version = decision.version,
                     running = decision.running
                 ),
@@ -76,7 +74,7 @@ fn seed_plan<'a>(
         Seeds::Off => {
             return Err((
                 Mark::Pass,
-                msg!("init.seed_off", "--no-template なので、seed は当てない"),
+                msg!("init.seed_off", "--no-template を指定したので、seed は適用しない"),
             ));
         }
         Seeds::Apply(_) => {}
@@ -86,7 +84,7 @@ fn seed_plan<'a>(
             Mark::Ask,
             msg!(
                 "init.seed_no_preview",
-                "一覧を立てられなかった（書いた後に、理由を出して止まる）"
+                "一覧を作れなかった（書いた後に、理由を表示して終わる）"
             ),
         )
     })
@@ -113,7 +111,10 @@ fn unit_mark(outcome: template::plan::Outcome, files: &[(String, template::plan:
 /// base; otherwise `label` (called only then) gives the state of the unit.
 fn unit_text(name: &str, mark: Mark, label: impl FnOnce() -> String) -> String {
     let label = if mark == Mark::Ask {
-        msg!("init.unit_ask", "基点が無いファイルを選ぶ（ほかのファイルは当てる）")
+        msg!(
+            "init.unit_ask",
+            "基点の無いファイルの扱いを選ぶ（ほかのファイルは適用する）"
+        )
     } else {
         label()
     };
@@ -160,7 +161,7 @@ fn print_seed_gone(view: &View, plan: &template::plan::Plan) {
         Mark::Ask,
         &msg!(
             "init.seed_gone",
-            "テンプレートから消えたもの（派生リポジトリには残し、記録から外す）: {count} 件",
+            "テンプレートから無くなったファイル（このリポジトリには残し、記録から外す）: {count} 件",
             count = plan.gone.len()
         ),
     );
@@ -183,19 +184,17 @@ fn no_base_line(rel: &str, asking: Asking) -> String {
     match asking {
         Asking::Terminal => msg!(
             "init.no_base_ask",
-            "{rel}: 基点が無い（テンプレートのどのバージョンとも一致しない）。この後で「上書き / マージ / スキップ」を選ぶ",
+            "{rel}: 基点が無い（テンプレートのどのバージョンとも一致せず、3 方向マージの基にする内容が無い）。この後で「上書き / マージ / スキップ」を選ぶ",
             rel = rel
         ),
         Asking::Dry => msg!(
             "init.no_base_dry",
-            "{rel}: 基点が無い（テンプレートのどのバージョンとも一致しない）。--dry なしで端末から打つと、ここで「上書き / マージ / スキップ」を選ぶ\
-             （標準入力が端末でなければ聞かずにスキップする）",
+            "{rel}: 基点が無い（テンプレートのどのバージョンとも一致せず、3 方向マージの基にする内容が無い）。--dry なしでターミナルから実行すると、ここで「上書き / マージ / スキップ」を選ぶ（ターミナルでなければ聞かずにスキップする）",
             rel = rel
         ),
         Asking::NotTerminal => msg!(
             "init.no_base_skip",
-            "{rel}: 基点が無い（テンプレートのどのバージョンとも一致しない）。標準入力が端末でないので聞かずにスキップし、同梱の今のバージョンを \
-             {folder}/ に出す",
+            "{rel}: 基点が無い（テンプレートのどのバージョンとも一致せず、3 方向マージの基にする内容が無い）。ターミナルでないので聞かずにスキップし、同梱のバージョンを {folder}/ に出力する",
             rel = rel,
             folder = template::place::seed_merge_rel()
         ),
@@ -217,9 +216,9 @@ mod tests {
         // Failing example: without a terminal it says it skips and names the place of the output (it never says it asks).
         assert!(no_base_line("README.md", Asking::Terminal).contains("この後で「上書き / マージ / スキップ」を選ぶ"));
         let dry = no_base_line("README.md", Asking::Dry);
-        assert!(dry.contains("端末から打つと") && dry.contains("端末でなければ聞かずにスキップする"));
+        assert!(dry.contains("ターミナルから実行すると") && dry.contains("ターミナルでなければ聞かずにスキップする"));
         let skip = no_base_line("README.md", Asking::NotTerminal);
-        assert!(skip.contains("端末でないので聞かずにスキップし") && skip.contains("-harness-seed-merge/"));
+        assert!(skip.contains("ターミナルでないので聞かずにスキップし") && skip.contains("-harness-seed-merge/"));
         assert!(!skip.contains("選ぶ"));
     }
 
@@ -262,18 +261,18 @@ mod tests {
         assert!(std::ptr::eq(seed_plan(&ready, Some(&plan)).unwrap(), &raw const plan));
         let (mark, text) = seed_plan(&decision_for_seeds(Seeds::Defer), Some(&plan)).err().unwrap();
         assert_eq!(mark, Mark::Ask);
-        assert!(text.contains("v1.0.0") && text.contains("v2.0.0") && text.contains("ここでは当てない"));
+        assert!(text.contains("v1.0.0") && text.contains("v2.0.0") && text.contains("ここでは適用しない"));
         let (mark, text) = seed_plan(&decision_for_seeds(Seeds::Handover), Some(&plan))
             .err()
             .unwrap();
         assert_eq!(mark, Mark::Ask);
-        assert!(text.contains("渡し直し") && text.contains("--dry は渡し直さず"));
+        assert!(text.contains("続きを任せ") && text.contains("--dry は任せず"));
         let (mark, text) = seed_plan(&decision_for_seeds(Seeds::Off), Some(&plan)).err().unwrap();
         assert_eq!(mark, Mark::Pass);
         assert!(text.contains("--no-template"));
         let (mark, text) = seed_plan(&ready, None).err().unwrap();
         assert_eq!(mark, Mark::Ask);
-        assert!(text.contains("一覧を立てられなかった"));
+        assert!(text.contains("一覧を作れなかった"));
     }
 
     #[test]
@@ -336,7 +335,7 @@ mod tests {
         // Passing example: with `?` the line says the files with no base are chosen, and the label is not asked for.
         // Failing example: with another mark the line shows the label that was given.
         let asked = unit_text("docs", Mark::Ask, || panic!("the label is not used"));
-        assert!(asked.starts_with("docs: ") && asked.contains("基点が無いファイルを選ぶ"));
+        assert!(asked.starts_with("docs: ") && asked.contains("基点の無いファイルの扱いを選ぶ"));
         assert_eq!(unit_text("docs", Mark::Write, || "当てる".to_string()), "docs: 当てる");
         assert_eq!(unit_text("docs", Mark::Problem, || "衝突".to_string()), "docs: 衝突");
     }
@@ -383,7 +382,7 @@ mod tests {
             (true, true, Mark::Write, "書き換える"),
             (true, false, Mark::Write, "作る"),
             (false, true, Mark::Pass, "変わらない"),
-            (false, false, Mark::Pass, "作らない（当てたものが無い）"),
+            (false, false, Mark::Pass, "作らない（適用したファイルが無い）"),
         ];
         for (changed, existed, mark, word) in cases {
             let mut plan = empty_seed_plan();

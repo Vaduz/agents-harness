@@ -117,7 +117,7 @@ pub(super) fn classify(file: FileCtx, overwrite: bool, record: &Record, backups:
         return Ok(if saved.exists() && !reusable {
             Action::Unmergeable(msg!(
                 "template.backup_exists",
-                "退避先 {backup} が既に在る（前の退避を潰さない）",
+                "退避先 {backup} がすでにある（前の退避は上書きしない。その退避を移すか削除してから、もう一度実行する）",
                 backup = backup
             ))
         } else {
@@ -231,7 +231,7 @@ fn sort_merge(
     clean: impl FnOnce(Vec<u8>) -> Action,
 ) -> Action {
     let labels = [
-        msg!("template.label_ours", "派生リポジトリ {rel}", rel = rel),
+        msg!("template.label_ours", "このリポジトリ {rel}", rel = rel),
         base.0.to_string(),
         msg!("template.label_theirs", "テンプレート {rel}", rel = rel),
     ];
@@ -243,7 +243,7 @@ fn sort_merge(
         1..=127 => Action::Conflict(merged, code),
         _ => Action::Unmergeable(msg!(
             "template.merge_file_failed",
-            "git merge-file が当てられない（バイナリなど）"
+            "git merge-file でマージできない（バイナリのファイルなど）"
         )),
     }
 }
@@ -299,7 +299,7 @@ pub(super) fn choose(file: FileCtx, action: Action, choice: Choice, date: &str) 
             let ours = read(&dst.join(rel))?;
             let theirs = &source.files[rel];
             let base = common_lines_base(&ours, theirs);
-            let label = msg!("template.label_common", "両方に在る行");
+            let label = msg!("template.label_common", "両方にある行");
             Ok(sort_merge(rel, &ours, (&label, &base), theirs, |merged| {
                 Action::MergeKeep(merged, kept_rel(dst, rel, date))
             }))
@@ -804,7 +804,7 @@ mod tests {
         write(&tree.root, "doc.md.orig", b"made after the plan\n");
         let err = apply(&tree.root, &source, &plan).unwrap_err();
         assert!(
-            err.contains("doc.md.orig") && err.contains("前の写しを潰さない"),
+            err.contains("doc.md.orig") && err.contains("前のコピーは上書きしない"),
             "{err}"
         );
         assert_eq!(fs::read(tree.root.join("doc.md")).unwrap(), b"own\n");
