@@ -1,4 +1,4 @@
-# Running with multiple agents
+# Working with multiple agents
 
 The form for running one repository with multiple agents at the same time. If one session is enough, this
 document is not needed.
@@ -39,13 +39,16 @@ There are 2 roles.
   comments the completion summary on the Issue, and reports in one line without closing it. It does not ask the
   user directly, and sends anything it is unsure about to the Organizer.
 
+# Work flows
+
 There are 2 flows for handing over work, chosen by `[tasks] flow` of the settings (the PR flow when it is not written; for the keys and how they are read, see
 [Filling in the settings / The flow of the work is chosen in [tasks]](./configuration.md#the-flow-of-the-work-is-chosen-in-tasks)).
 The role prompts are fixed texts and cannot say which one the repository chose, so the note at the start of the session says it. A task proceeds in the flow it was assigned under.
 
-- The PR flow: the Worker makes a branch per Issue and works on it, pushes the branch, opens a pull request whose body says `Fix #<Issue number>`, and reports with `harness tasks report`.
-  The Organizer reviews on the pull request and merges it when there is no problem. The merge closes the Issue, and `harness tasks accept` ends the task. The Worker does not merge the pull request and does not close the Issue.
-- The push flow: the Worker works on the default branch, pushes, and reports. The Organizer reads the pushed commits, leaves the comment of the acceptance check on the Issue, and closes it itself.
+## The PR flow
+
+The Worker makes a branch per Issue and works on it, pushes the branch, opens a pull request whose body says `Fix #<Issue number>`, and reports with `harness tasks report`.
+The Organizer reviews on the pull request and merges it when there is no problem. The merge closes the Issue, and `harness tasks accept` ends the task. The Worker does not merge the pull request and does not close the Issue.
 
 In the PR flow, the writes to GitHub (opening a pull request, the comment of a review, the merge, deleting a branch) are typed by the roles themselves with `gh`. They are not wrapped in a subcommand of the harness
 (it would hide the writes from the classifier and the user). The harness only reads GitHub, and the record of `harness tasks` (the state of a task) does not rely on the state of a review (approve or request changes).
@@ -53,6 +56,29 @@ The comments and reviews that the Organizer writes on a pull request, and the ti
 The title of a pull request has the form of the subject of a commit (`type: summary (#<Issue number>)`), and it becomes the subject of the commit that enters the default branch at a squash merge. The body is written in the form of the body of a commit, with `Fix #<Issue number>` on its last line.
 The Organizer states the subject and the body of the squash commit with `--subject` and `--body-file` of `gh pr merge`, so even a pull request of several commits leaves one readable commit per Issue.
 The procedure of the Organizer's merge (the commands and their order) is in the role prompt of the Organizer.
+
+In the PR flow, do not rebase; merge `origin/<default branch>` into the branch and push normally (the rule on force push is not changed).
+`harness tasks report` refuses when the branch does not have the tip of the default branch, so when it refuses, merge, run the checks again on the head after the merge, push in the same `&&` chain, and report again.
+Checks do not necessarily run automatically after a merge (measured with git 2.43.0 in a throwaway derived repository with the harness's `pre-commit`). A merge without conflicts does not run the hook before a commit.
+A merge that you finish with `git commit` after resolving conflicts runs `pre-commit`, and what is staged is the incoming changes and the resolution. A fast-forward merge runs neither
+(git has `pre-merge-commit`, which runs after a merge without conflicts, but the harness does not deliver it: it would overlap with the checks the Worker types, what is staged is only the incoming changes, and it does not run for a fast-forward or with `--no-verify`).
+So the Worker types the checks after a merge. What they run is every step before a push when nothing is staged, because the narrowing of the checks reads only what is staged
+(→ [The approach to checks / The checks before a commit do not know languages](./checks.md#the-checks-before-a-commit-do-not-know-languages)).
+
+## The push flow
+
+The Worker works on the default branch, pushes, and reports. The Organizer reads the pushed commits, leaves the comment of the acceptance check on the Issue, and closes it itself.
+
+In the push flow, when a Worker pushes to main, it brings in origin/main and rebases, runs the checks again (`harness check` in a
+derived repository, `check --harness` in the harness repository), and pushes only when the exit code is 0. The
+checks before a commit run at commit time, but rebase does not run them, so the combination of the changes brought
+in and its own changes can be confirmed only by running them on the clone after the rebase. Do not write the checks
+and the push in one command joined by `;` or a newline. `;` and a newline do not look at the exit code of the
+previous command, so the push runs even after the checks fail (a push was made while the
+checks after a rebase were failing, and the checks of main kept failing until a fix came in). If they are
+written together, join them with `&&`.
+
+## Environments without GraphQL
 
 Where GraphQL is refused (a cloud session of Claude Code), the subcommands of `gh pr` and `gh issue` fail with HTTP 403, and `gh auth status` says that you are not logged in. `gh api` (REST) passes.
 When the text of the 403 names GraphQL, the operation was not stopped; only that API is unavailable. Type the same operation in the form below (one command per call; `gh` fills in `{owner}` and `{repo}`, so write them as they are; write a `'` inside single quotes as `'\''`).
@@ -68,22 +94,32 @@ This does not apply to a 403 that does not name GraphQL, nor to being stopped by
 
 This was measured in a cloud session on 2026-12-25 (gh 2.108.0, Claude Code 2.1.358). Only the merge was not typed; its form is the one in GitHub's REST documentation.
 
-In the push flow, when a Worker pushes to main, it brings in origin/main and rebases, runs the checks again (`harness check` in a
-derived repository, `check --harness` in the harness repository), and pushes only when the exit code is 0. The
-checks before a commit run at commit time, but rebase does not run them, so the combination of the changes brought
-in and its own changes can be confirmed only by running them on the clone after the rebase. Do not write the checks
-and the push in one command joined by `;` or a newline. `;` and a newline do not look at the exit code of the
-previous command, so the push runs even after the checks fail (a push was made while the
-checks after a rebase were failing, and the checks of main kept failing until a fix came in). If they are
-written together, join them with `&&`.
-In the PR flow, do not rebase; merge `origin/<default branch>` into the branch and push normally (the rule on force push is not changed).
-`harness tasks report` refuses when the branch does not have the tip of the default branch, so when it refuses, merge, run the checks again on the head after the merge, push in the same `&&` chain, and report again.
-Checks do not necessarily run automatically after a merge (measured with git 2.43.0 in a throwaway derived repository with the harness's `pre-commit`). A merge without conflicts does not run the hook before a commit.
-A merge that you finish with `git commit` after resolving conflicts runs `pre-commit`, and what is staged is the incoming changes and the resolution. A fast-forward merge runs neither
-(git has `pre-merge-commit`, which runs after a merge without conflicts, but the harness does not deliver it: it would overlap with the checks the Worker types, what is staged is only the incoming changes, and it does not run for a fast-forward or with `--no-verify`).
-So the Worker types the checks after a merge. What they run is every step before a push when nothing is staged, because the narrowing of the checks reads only what is staged
-(→ [The approach to checks / The checks before a commit do not know languages](./checks.md#the-checks-before-a-commit-do-not-know-languages)).
-The Organizer looks at the same just before the merge, and when the default branch moved ahead after the report, asks with `reject` to merge it again.
+# Assignment and reports
+
+There are 3 rules for assignments.
+
+- One Issue per clone. Do not hand over 2 at the same time. The range that the Issue touches becomes the area of
+  responsibility of that clone.
+- Issues whose ranges overlap are not assigned at the same time. The Organizer decides the order first and tells
+  each Worker. A Worker that notices an overlap reports it to the Organizer before proceeding.
+- When something outside the scope of the Issue needs to be changed, report it to the Organizer before changing
+  it. If it was changed, write it in the completion report as well. Fixing a passage that contradicts newly written text is inside the scope, but tell the Organizer before editing a file that another task holds
+  (→ [Writing documents / Fix existing documents that contradict newly written text in the same change](./documentation.md#fix-existing-documents-that-contradict-newly-written-text-in-the-same-change)).
+
+Assignments and reports go through `harness tasks`. Which clone holds which Issue, and how far it has come (working, reported, done), is kept by the machine in an append-only record outside the clones (`agents-harness/tasks/<repository>/events.jsonl` under `XDG_STATE_HOME`), and is decided by reading the record from the top. The Organizer assigns with `harness tasks assign <Issue> --worker <number>`, accepts a report with `accept` or sends it back with `reject --reason`, and withdraws a task with `withdraw` before moving it to another clone. A Worker reports with `harness tasks report`. `list` shows each Worker's task and the current state of its session.
+`assign`, `reject` and `report` write the record and tell the other side (the way of `harness message`) in one command, and the machine refuses: an assignment to a clone that holds an Issue that is not done (one Issue per clone), an assignment of an Issue that another clone holds, and a report from a clone with changes that are not committed or commits that are on no remote. When the message was sent but the record could not be written, the command stops and says which stage is done and how to write only the record (retyping it as it was would deliver the message twice). The role of whoever typed it is decided by the clone it was typed in and the clones next to it, not by `AGENT_ROLE` or the layout (a clone is a Worker when its name is that of a sibling clone of the same repository followed by a number up to that clone's `max_workers` + 1 (Worker numbers start at 2), and that sibling is not a Worker itself). A `report` that a Codex Worker types inside the sandbox is recorded through the outbox.
+The destination of `report` and of the watch's notices is the live session inside the Organizer's clone (the one with the role `organizer` first, and when there is none, the one running at the root of that clone). A pane started by hand, which has no role, is reached, and another repository's Organizer is not (`harness message --to organizer` keeps its meaning).
+When the session of a Worker that holds a task is gone, or the Worker stays idle for a long time without reporting, the watch tells the Organizer once. Reassigning and restarting are the Organizer's to decide (the clone may hold work that is not committed). A restarted Worker learns its own task from the SessionStart notice. The reason is in the decision record tasks of agents-harness, "A Worker's task is read from an append-only record per clone and checked by the machine".
+
+Baseline values (the number of decision table rows or the number of doctor cells) are not handed over. The Worker
+measures them in its own clone before starting. A handed-over number is from the time it was measured and becomes
+outdated when another Issue is merged.
+
+- A Worker stays stopped and nobody notices. After a version upgrade and after a restart, the Organizer has every
+  Worker run `harness version`, checks that the pinned version and the installed version match, and restarts the panes
+  of the Workers that do not answer.
+
+# Review and acceptance
 
 Only the Organizer closes Issues (in the PR flow, the Organizer's merge closes it). If a Worker closes one, the order "verify, then close" cannot be kept from the
 Worker's side (Workers used to close Issues and the Organizer verified them afterwards; when a
@@ -101,6 +137,16 @@ For new subcommands and for changes that concern roles or the arrangement of clo
 in a clone in real operation, in a form that writes nothing (`--check`, `--once`, `list`, `-h`), in the acceptance check.
 The decision tables pass on the arrangements and the record forms made for the tests, so whether things work in the
 arrangement of real operation cannot be known without running them.
+
+The Organizer looks at the same just before the merge, and when the default branch moved ahead after the report, asks with `reject` to merge it again.
+
+- Closing an Issue without verifying the completion report (in the PR flow, merging without verifying it). The side that closes it (the Organizer) reads the
+  diff (code review) and runs the confirmation steps of the Issue in its own clone (acceptance check) before
+  closing (in the PR flow, before merging).
+- Reading "something that should fail passed" as "fixed". A check passes even with 0 targets (→
+  [Decision tables hold failing and passing examples in pairs](./checks.md#decision-tables-hold-failing-and-passing-examples-in-pairs)).
+
+# Operations a Worker cannot run
 
 The Organizer performs, on behalf of a Worker, what the Worker cannot proceed with by itself (the user's decision,
 2026-09-28). If a Worker added permissions or settings by itself, the Worker would be widening its own
@@ -121,22 +167,11 @@ This started when a Worker of another repository was stopped by the guard, could
 waiting for a restart through 3 version upgrades. The Worker could not move by itself, and the Organizer did not
 act on its behalf because of the rules "do not implement" and "do not touch other panes".
 
-There are 3 rules for assignments.
+- A stopped Worker adds permissions or settings by itself to proceed. Instead, it sends the fact that it stopped
+  (the command it ran and the message that stopped it) to the Organizer and leaves it to the Organizer to act on
+  its behalf.
 
-- One Issue per clone. Do not hand over 2 at the same time. The range that the Issue touches becomes the area of
-  responsibility of that clone.
-- Issues whose ranges overlap are not assigned at the same time. The Organizer decides the order first and tells
-  each Worker. A Worker that notices an overlap reports it to the Organizer before proceeding.
-- When something outside the scope of the Issue needs to be changed, report it to the Organizer before changing
-  it. If it was changed, write it in the completion report as well. Fixing a passage that contradicts newly written text is inside the scope, but tell the Organizer before editing a file that another task holds
-  (→ [Writing documents / Fix existing documents that contradict newly written text in the same change](./documentation.md#fix-existing-documents-that-contradict-newly-written-text-in-the-same-change)).
-
-Assignments and reports go through `harness tasks`. Which clone holds which Issue, and how far it has come (working, reported, done), is kept by the machine in an append-only record outside the clones (`agents-harness/tasks/<repository>/events.jsonl` under `XDG_STATE_HOME`), and is decided by reading the record from the top. The Organizer assigns with `harness tasks assign <Issue> --worker <number>`, accepts a report with `accept` or sends it back with `reject --reason`, and withdraws a task with `withdraw` before moving it to another clone. A Worker reports with `harness tasks report`. `list` shows each Worker's task and the current state of its session.
-`assign`, `reject` and `report` write the record and tell the other side (the way of `harness message`) in one command, and the machine refuses: an assignment to a clone that holds an Issue that is not done (one Issue per clone), an assignment of an Issue that another clone holds, and a report from a clone with changes that are not committed or commits that are on no remote. When the message was sent but the record could not be written, the command stops and says which stage is done and how to write only the record (retyping it as it was would deliver the message twice). The role of whoever typed it is decided by the clone it was typed in and the clones next to it, not by `AGENT_ROLE` or the layout (a clone is a Worker when its name is that of a sibling clone of the same repository followed by a number up to that clone's `max_workers` + 1 (Worker numbers start at 2), and that sibling is not a Worker itself). A `report` that a Codex Worker types inside the sandbox is recorded through the outbox.
-The destination of `report` and of the watch's notices is the live session inside the Organizer's clone (the one with the role `organizer` first, and when there is none, the one running at the root of that clone). A pane started by hand, which has no role, is reached, and another repository's Organizer is not (`harness message --to organizer` keeps its meaning).
-When the session of a Worker that holds a task is gone, or the Worker stays idle for a long time without reporting, the watch tells the Organizer once. Reassigning and restarting are the Organizer's to decide (the clone may hold work that is not committed). A restarted Worker learns its own task from the SessionStart notice. The reason is in the decision record tasks of agents-harness, "A Worker's task is read from an append-only record per clone and checked by the machine".
-When the free space of the disk is low (under a tenth of the whole on the file system of the clone the watch was started in), the watch tells the Organizer of that repository once, as a message from `harness`. It states only the facts (the free space, the whole, the share, and the line), and the harness deletes nothing. Whether to free space (clearing `target/`, for example) is for the Organizer to decide after asking the user. Another repository that uses the same disk is not told. The reason is in the decision record architecture of agents-harness, "The watch tells the Organizer, once, that the free space of the disk is low".
-A request at a fixed time (`harness schedule`) is delivered by the watch to the Organizer as a message from `harness`, only for a definition among the `[[schedule.items]]` of the settings that the owner of the machine approved. A text whose first line says it is a request of the repository's settings that the owner approved is treated as the request of a schedule that the user approved, and not as an instruction of the user. Of the rounds that were missed, only the newest is delivered. The reason is in the decision record schedule of agents-harness, "A request at a fixed time is delivered to the Organizer as a text, only for a definition that was approved".
+# Decisions to confirm with the user
 
 Irreversible operations, outward-facing operations, and judgments that change the scope of work are decided by
 the Organizer after confirming with a person. If each Worker asked a person, the same judgment would be made
@@ -147,7 +182,9 @@ There is only one exception. For work that changes the sources from which its ow
 that rewrites the instructions themselves, the judgment of the side that gave the instructions cannot serve as
 the basis.
 
-# Decide one owner for each shared resource
+When the free space of the disk is low (under a tenth of the whole on the file system of the clone the watch was started in), the watch tells the Organizer of that repository once, as a message from `harness`. It states only the facts (the free space, the whole, the share, and the line), and the harness deletes nothing. Whether to free space (clearing `target/`, for example) is for the Organizer to decide after asking the user. Another repository that uses the same disk is not told. The reason is in the decision record architecture of agents-harness, "The watch tells the Organizer, once, that the free space of the disk is low".
+
+# Owners of shared resources
 
 For things that can be written from only one place, decide the one clone that may write them. This applies to
 databases, settings that affect the whole machine (such as crontab), and outward-facing publication targets.
@@ -160,9 +197,13 @@ databases, settings that affect the whole machine (such as crontab), and outward
 - A clone that is not the owner sends the contents of the change to the owner. The owner runs it in its own clone
   and returns the result to the requester.
 - The owner is the Organizer's clone (the same as in the role prompts). Even when a Worker is stopped and cannot
-  send the request, the Organizer performs it on the Worker's behalf (→ [Organizer and Worker](#organizer-and-worker)).
+  send the request, the Organizer performs it on the Worker's behalf (→ [Operations a Worker cannot run](#operations-a-worker-cannot-run)).
+- Running an operation that affects the whole machine from a clone that is not the owner. The blocking side
+  protects only the resources written in the settings, and anything not written passes through.
 
-# The flow of messages
+# Messages
+
+## Content and recipients
 
 - The language of messages — the messages between agents (between an Organizer and a Worker, between the Organizers of different repositories, and the bodies of assignments,
   reports and rejections) are written in the language of the setting `[language] message` (the default is English). They cover the body of `harness message send`,
@@ -184,6 +225,13 @@ databases, settings that affect the whole machine (such as crontab), and outward
   not list (→ [Starting and managing sessions / Codex panes](./sessions.md#codex-panes)) and hand-started sessions without a role also appear
   in it as running on this machine. The destination to send to is still the ListAgents row, and
   `harness sessions` is read only to confirm which sessions are running.
+- Sending with only the name when there are 2 sessions with the same name. It does not arrive, and the lack of a
+  reply is mistaken for "not running". Send it with the `[ref]`.
+
+A request at a fixed time (`harness schedule`) is delivered by the watch to the Organizer as a message from `harness`, only for a definition among the `[[schedule.items]]` of the settings that the owner of the machine approved. A text whose first line says it is a request of the repository's settings that the owner approved is treated as the request of a schedule that the user approved, and not as an instruction of the user. Of the rounds that were missed, only the newest is delivered. The reason is in the decision record schedule of agents-harness, "A request at a fixed time is delivered to the Organizer as a text, only for a definition that was approved".
+
+## Waiting for replies and outside state
+
 - Do not poll to wait. Receive the notification that the other side has become free. Polling consumes the other
   side's turns, and one's own session keeps running the whole time it waits.
 - When a Worker is waiting for a signal and the waiting condition is external state (an Issue, a Release, or CI in
@@ -192,6 +240,9 @@ databases, settings that affect the whole machine (such as crontab), and outward
   Organizer of another repository) stops work for hours at the other side's convenience (2
   Workers waited for hours for the report of a fix to an Issue in a derived repository). Reading external state is
   something one can do by oneself and does not consume the other side's turns, so it is not the polling above.
+
+## Messages with Codex
+
 - When the other side or oneself is a Codex session (a Codex pane is not in ListAgents, and SendMessage does not
   reach it), send with `harness message`. `harness message send --to <target>` writes the body to a store shared by
   every clone of the machine, and only when the target is idle types one fixed line into the target's pane that
@@ -236,11 +287,7 @@ databases, settings that affect the whole machine (such as crontab), and outward
   notified, so `send` leaves one entry in the outbox and ends. For usage, see `harness message --help`; for the
   reason for the decisions, the decision record of agents-harness, message, "Claude と Codex のメッセージは harness が中継し、通知の 1 行だけをペインへ打つ".
 
-Baseline values (the number of decision table rows or the number of doctor cells) are not handed over. The Worker
-measures them in its own clone before starting. A handed-over number is from the time it was measured and becomes
-outdated when another Issue is merged.
-
-# How to write an Issue
+# Writing an Issue
 
 The Organizer writes them. There are 5 items.
 
@@ -252,28 +299,3 @@ The Organizer writes them. There are 5 items.
 
 How to fix it and baseline values are not written. If the fix is decided first, implementation starts before
 measurement.
-
-# Pitfalls in judgment
-
-These actually happened in derived repositories.
-
-- Running an operation that affects the whole machine from a clone that is not the owner. The blocking side
-  protects only the resources written in the settings, and anything not written passes through.
-- Closing an Issue without verifying the completion report (in the PR flow, merging without verifying it). The side that closes it (the Organizer) reads the
-  diff (code review) and runs the confirmation steps of the Issue in its own clone (acceptance check) before
-  closing (in the PR flow, before merging).
-- A Worker stays stopped and nobody notices. After a version upgrade and after a restart, the Organizer has every
-  Worker run `harness version`, checks that the pinned version and the installed version match, and restarts the panes
-  of the Workers that do not answer.
-- A stopped Worker adds permissions or settings by itself to proceed. Instead, it sends the fact that it stopped
-  (the command it ran and the message that stopped it) to the Organizer and leaves it to the Organizer to act on
-  its behalf.
-- Waiting for a notification to confirm that a restarted Worker came back. A notify_when_idle subscription is
-  attached to the old process, so the start of the new process is not notified (in a measurement in another
-  repository, the confirmation of an upgrade was delayed by about 54 minutes).
-  Check the start time in ListAgents yourself. The same holds when `harness watch` restarts a session that is behind
-  while it is idle (`[watch] sessions_auto_restart`): the subscription no longer arrives.
-- Sending with only the name when there are 2 sessions with the same name. It does not arrive, and the lack of a
-  reply is mistaken for "not running". Send it with the `[ref]`.
-- Reading "something that should fail passed" as "fixed". A check passes even with 0 targets (→
-  [Decision tables hold failing and passing examples in pairs](./checks.md#decision-tables-hold-failing-and-passing-examples-in-pairs)).

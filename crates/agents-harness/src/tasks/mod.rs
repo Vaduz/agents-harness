@@ -65,7 +65,7 @@ Issue は番号（先頭の # は付けてもよい）か、GitHub を使わな�
     1  止めた
     2  引数の誤り
 
-詳しくは {ref:src/agents_harness/docs/multi-agent.md#organizer-と-worker} を参照。"
+詳しくは {ref:src/agents_harness/docs/multi-agent.md#割り当てと報告} を参照。"
     )
 }
 

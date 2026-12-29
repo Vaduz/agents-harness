@@ -1804,7 +1804,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //     1  stopped
         //     2  a mistake in the arguments
         //
-        // For details, see src/agents_harness/docs/multi-agent.md#メッセージの流れ.
+        // For details, see src/agents_harness/docs/multi-agent.md#codex-とのメッセージ.
         "message" => Some((message::description, message::main)),
         // harness tasks -h
         // tasks — records the Workers' tasks, and sends assignments, reports and rejections
@@ -1863,7 +1863,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //     1  stopped
         //     2  a mistake in the arguments
         //
-        // For details, see src/agents_harness/docs/multi-agent.md#organizer-と-worker.
+        // For details, see src/agents_harness/docs/multi-agent.md#割り当てと報告.
         "tasks" => Some((tasks::description, tasks::main)),
         // harness phases -h
         // phases — shows the commands that the settings run at set points
@@ -1944,7 +1944,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //     1  stopped, or the settings have a mistake
         //     2  a mistake in the arguments
         //
-        // For details, see src/agents_harness/docs/multi-agent.md#organizer-と-worker.
+        // For details, see src/agents_harness/docs/multi-agent.md#メッセージの内容と宛先.
         "schedule" => Some((schedule::description, schedule::main)),
         // harness recall -h
         // recall — searches the saved messages and commands of sessions

@@ -222,7 +222,7 @@ exit 1）。配線には clone の `core.hooksPath` も含まれるので、Clau
   含めていません。
 - guard の固有ケースと ADR の執筆。何を止めたいか、なぜそう決めたかは、機械では決められません。
 - 複数エージェントの運用。Organizer が Issue を割り当てて検証し、Worker が実装します
-  （→ [複数エージェントで回す / Organizer と Worker](../../.agents/harness/docs/multi-agent.md#organizer-と-worker)）。
+  （→ [複数のエージェントで作業する / Organizer と Worker](../../.agents/harness/docs/multi-agent.md#organizer-と-worker)）。
 - doctor の `missing` と `partial` を減らすこと。設定を記入する・道具を入れる・ファイルを置くと変わります。確認しない欄
   （`-v` で `—`）は、理由が `notCheckedHere` に表示され、自分で実行して確認します。
 

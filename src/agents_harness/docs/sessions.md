@@ -295,6 +295,10 @@ session・window・pane のどこでも展開され、打った場所に依存�
     `harness restart --status` で、同じ判定をいつでも出す（名乗れれば 0、名乗れなければ理由を出して 1）。コンパクションで
     知らせが会話から落ちた後や、SessionStart の知らせが無い Codex のセッションでは、`--status` が唯一の経路。
     [確認なしで実行できるサブコマンド](#確認なしで実行できるサブコマンド)の許可の規則（`restart:*`）で確認なしに通る。
+- 再起動した Worker の再起動を、通知を待って確認する。notify_when_idle の予約は古いプロセスに付くので、
+  新しいプロセスの起動は知らせてこない（別のリポジトリの実測で、バージョンアップの確認が約 54 分遅れた）。
+  ListAgents の起動時刻を自分で見に行く。`harness watch` が遅れたセッションを idle のときに再起動する場合
+  （`[watch] sessions_auto_restart`）も同じで、予約は届かなくなる。
 
 # Organizer による Worker の再起動
 
@@ -388,7 +392,7 @@ session・window・pane のどこでも展開され、打った場所に依存�
   セッションの頭の hook（`session-start-tools`）が、ハーネスが触るファイルに未 commit の変更が無ければ
   `sync --to <最新>` を起動し、変わったファイルだけを commit する（push はしない）。バージョンアップしたセッションは、知らせのとおり
   自分で `src/agents_harness/bin/bootstrap restart --resume` を打って再起動し、Organizer は全 Worker の再起動を確認する（→
-  [判断の落とし穴](./multi-agent.md#判断の落とし穴)）。バージョンアップの後の再起動を bootstrap の形で打つ理由は、[バージョンアップの後の再起動](#バージョンアップの後の再起動)。設計は agents-harness の docs/distribution.md の「バージョンアップ」の
+  [再起動したことの確認](#再起動したことの確認)）。バージョンアップの後の再起動を bootstrap の形で打つ理由は、[バージョンアップの後の再起動](#バージョンアップの後の再起動)。設計は agents-harness の docs/distribution.md の「バージョンアップ」の
   「最新への自動のバージョンアップ」。
   - commit は commit 前の検査を通すので、検査の長いリポジトリでは、新しい Release の後の最初のセッションの開始がその分
     待つ。commit できなかったときは、バージョンアップをステージごと戻し、理由の全文を git-dir の中の

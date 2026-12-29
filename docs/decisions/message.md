@@ -2,7 +2,7 @@
 
 Claude と Codex のセッションの間でメッセージを送る入口 `harness message`（send・read・list）に関する決定を置く。置き場と 1 件の形は
 [docs/development.md / 決定の記録の保存先と 1 件の形式](../development.md#決定の記録の保存先と-1-件の形式)にあり、現在の形の説明は
-[src/agents_harness/docs/multi-agent.md / メッセージの流れ](../../src/agents_harness/docs/multi-agent.md#メッセージの流れ)にある。
+[src/agents_harness/docs/multi-agent.md / メッセージ](../../src/agents_harness/docs/multi-agent.md#メッセージ)にある。
 
 # Claude と Codex のメッセージは harness が中継し、通知の 1 行だけをペインへ打つ
 

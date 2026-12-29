@@ -1319,7 +1319,7 @@ Exit codes:
     1  stopped
     2  a mistake in the arguments
 
-For details, see src/agents_harness/locales/en/docs/multi-agent.md#the-flow-of-messages.
+For details, see src/agents_harness/locales/en/docs/multi-agent.md#messages-with-codex.
 ```
 
 ### tasks
@@ -1381,7 +1381,7 @@ Exit codes:
     1  stopped
     2  a mistake in the arguments
 
-For details, see src/agents_harness/locales/en/docs/multi-agent.md#organizer-and-worker.
+For details, see src/agents_harness/locales/en/docs/multi-agent.md#assignment-and-reports.
 ```
 
 ### recall
@@ -1535,7 +1535,7 @@ Exit codes:
     1  stopped, or the settings have a mistake
     2  a mistake in the arguments
 
-For details, see src/agents_harness/locales/en/docs/multi-agent.md#organizer-and-worker.
+For details, see src/agents_harness/locales/en/docs/multi-agent.md#content-and-recipients.
 ```
 
 ### stats

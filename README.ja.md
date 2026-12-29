@@ -122,7 +122,7 @@ sequenceDiagram
 
 これは既定の Pull Request の形です。Worker が既定のブランチへ直接 push する形も選べます。
 
-詳しくは [src/agents_harness/docs/multi-agent.md / Organizer と Worker](./src/agents_harness/docs/multi-agent.md#organizer-と-worker)。
+詳しくは [src/agents_harness/docs/multi-agent.md / 作業の流れ](./src/agents_harness/docs/multi-agent.md#作業の流れ)。
 
 ## ブラウザから tmux を操作する
 

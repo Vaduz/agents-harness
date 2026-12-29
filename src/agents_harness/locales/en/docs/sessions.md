@@ -310,6 +310,11 @@ variables are expanded in any of session, window, and pane, and do not depend on
     the notice has dropped out of the conversation through compaction, or in a Codex session, which has no
     SessionStart notice, `--status` is the only path.
     It passes without confirmation under the permission rule (`restart:*`) of [Subcommands that run without a confirmation](#subcommands-that-run-without-a-confirmation).
+- Waiting for a notification to confirm that a restarted Worker came back. A notify_when_idle subscription is
+  attached to the old process, so the start of the new process is not notified (in a measurement in another
+  repository, the confirmation of an upgrade was delayed by about 54 minutes).
+  Check the start time in ListAgents yourself. The same holds when `harness watch` restarts a session that is behind
+  while it is idle (`[watch] sessions_auto_restart`): the subscription no longer arrives.
 
 # Restarting a Worker from the Organizer
 
@@ -414,7 +419,7 @@ variables are expanded in any of session, window, and pane, and do not depend on
   `sync --to <latest>` if the files that the harness touches have no uncommitted changes, and commits only the
   changed files (it does not push). The session that raised the version restarts itself with
   `src/agents_harness/bin/bootstrap restart --resume` as the notice says, and the Organizer confirms that all Workers have come back (→
-  [Pitfalls in judgment](./multi-agent.md#pitfalls-in-judgment)). The reason for typing the restart after a version upgrade in the bootstrap form is in [Restarting after an upgrade](#restarting-after-an-upgrade). The design is "最新への自動のバージョンアップ" (automatic upgrade to the
+  [Confirming a restart](#confirming-a-restart)). The reason for typing the restart after a version upgrade in the bootstrap form is in [Restarting after an upgrade](#restarting-after-an-upgrade). The design is "最新への自動のバージョンアップ" (automatic upgrade to the
   latest) in "バージョンアップ" (upgrading) in docs/distribution.md of agents-harness.
   - The commit goes through the checks before a commit, so in a repository with long checks, the start of the first
     session after a new Release waits for that long. When it cannot commit, the upgrade is put back with its staging, and the full reason is left in

@@ -1316,7 +1316,7 @@ Codex の sandbox の中:
     1  止めた
     2  引数の誤り
 
-詳しくは src/agents_harness/docs/multi-agent.md#メッセージの流れ を参照。
+詳しくは src/agents_harness/docs/multi-agent.md#codex-とのメッセージ を参照。
 ```
 
 ### tasks
@@ -1378,7 +1378,7 @@ Issue は番号（先頭の # は付けてもよい）か、GitHub を使わな�
     1  止めた
     2  引数の誤り
 
-詳しくは src/agents_harness/docs/multi-agent.md#organizer-と-worker を参照。
+詳しくは src/agents_harness/docs/multi-agent.md#割り当てと報告 を参照。
 ```
 
 ### recall
@@ -1532,7 +1532,7 @@ schedule — 決まった時刻に Organizer に送る依頼を表示して承�
     1  止めた、または設定に誤りがある
     2  引数の誤り
 
-詳しくは src/agents_harness/docs/multi-agent.md#organizer-と-worker を参照。
+詳しくは src/agents_harness/docs/multi-agent.md#メッセージの内容と宛先 を参照。
 ```
 
 ### stats

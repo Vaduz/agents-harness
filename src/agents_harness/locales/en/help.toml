@@ -943,7 +943,7 @@ Exit codes:
 For details, see "Session rows" of docs/en/dashboard.md in the harness repository.'''
 
 [message.help]
-source = "ce8ef85b101c"
+source = "2fed10d75fea"
 text = '''
 Sends messages between the Claude and Codex sessions that are running on this machine.
 
@@ -996,7 +996,7 @@ Exit codes:
     1  stopped
     2  a mistake in the arguments
 
-For details, see {ref:src/agents_harness/docs/multi-agent.md#メッセージの流れ}.'''
+For details, see {ref:src/agents_harness/docs/multi-agent.md#codex-とのメッセージ}.'''
 
 [watch.help]
 source = "c364bc71568c"
@@ -1176,7 +1176,7 @@ Exit codes:
 For details, see {ref:src/agents_harness/docs/sessions.md#セッションの停止}.'''
 
 [tasks.help]
-source = "a811510eb787"
+source = "5015b8060d55"
 text = '''
 Records the tasks of the Workers (which clone holds which Issue, and how far it has come), and sends assignments, reports and rejections to the other side.
 
@@ -1232,7 +1232,7 @@ Exit codes:
     1  stopped
     2  a mistake in the arguments
 
-For details, see {ref:src/agents_harness/docs/multi-agent.md#organizer-と-worker}.'''
+For details, see {ref:src/agents_harness/docs/multi-agent.md#割り当てと報告}.'''
 
 [stats.help]
 source = "7c3ed6ccfa5a"
@@ -1335,7 +1335,7 @@ Exit codes:
 For details, see {ref:src/agents_harness/docs/configuration.md#ふるまいのオン--オフも設定に出す}.'''
 
 [schedule.help]
-source = "507671f04575"
+source = "0ee6102abd3b"
 text = '''
 The watch sends requests at set times to the repository's Organizer as messages. Only the text is sent: the harness runs no command and no script.
 
@@ -1373,7 +1373,7 @@ Exit codes:
     1  stopped, or the settings have a mistake
     2  a mistake in the arguments
 
-For details, see {ref:src/agents_harness/docs/multi-agent.md#organizer-と-worker}.'''
+For details, see {ref:src/agents_harness/docs/multi-agent.md#メッセージの内容と宛先}.'''
 
 [phases.help]
 source = "99cbbf14bf6f"
