@@ -74,7 +74,7 @@ impl Human<'_> {
             }
         };
         Some(format!(
-            "{original}: 節 #{} のリンクが原文と合わない（訳 {translation} に要る: {}／訳にだけある: {}）",
+            "{original}: 節 #{} のリンクが原文と合わない（訳 {translation} に必要: {}／訳にだけある: {}）",
             en.slug,
             only(&want, &have),
             only(&have, &want)

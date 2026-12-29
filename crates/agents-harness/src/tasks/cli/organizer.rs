@@ -58,16 +58,6 @@ fn send_assignment(
         return Ok((id.to_string(), None));
     }
     let target = setup.target(&format!("worker:{worker}")).map_err(|why| refused(&why))?;
-    if common.check {
-        return Err(plan(&msg!(
-            "tasks.check_assign",
-            "割り当てる: Issue {issue} → {clone}（Worker {worker}、セッション {session}）。メッセージを送り、記録に assigned を足す",
-            issue = issue,
-            clone = clone,
-            worker = worker,
-            session = target.ident
-        )));
-    }
     // The text that goes into the message is in the language of the messages between agents, not the display language.
     let lang = message_language();
     let note = note.map_or(String::new(), |note| {
@@ -91,6 +81,16 @@ fn send_assignment(
         )
     };
     let body = body_with(&own, common).map_err(|why| refused(&why))?;
+    if common.check {
+        return Err(plan(&msg!(
+            "tasks.check_assign",
+            "割り当てる: Issue {issue} → {clone}（Worker {worker}、セッション {session}）。メッセージを送り、記録に assigned を足す",
+            issue = issue,
+            clone = clone,
+            worker = worker,
+            session = target.ident
+        )));
+    }
     let (message, outcome) = setup.tell(&target, body, None).map_err(|why| send_failed(&why))?;
     print_sent(&outcome, &message);
     Ok((message.id, Some(target.ident)))
@@ -214,16 +214,6 @@ pub fn reject(issue: &str, reason: &str, common: &Common) -> i32 {
             Ok(target) => target,
             Err(why) => return refused(&why),
         };
-        if common.check {
-            return plan(&msg!(
-                "tasks.check_reject",
-                "差し戻す: Issue {issue}（{clone}、セッション {session}）。理由 {reason}。メッセージを送り、記録に rejected を足す",
-                issue = issue,
-                clone = task.clone,
-                session = target.ident,
-                reason = reason
-            ));
-        }
         let lang = message_language();
         let own = if task.flow == Flow::Pr {
             let pointer = match pr_pointer(&setup, &task) {
@@ -251,6 +241,16 @@ pub fn reject(issue: &str, reason: &str, common: &Common) -> i32 {
             Ok(body) => body,
             Err(why) => return refused(&why),
         };
+        if common.check {
+            return plan(&msg!(
+                "tasks.check_reject",
+                "差し戻す: Issue {issue}（{clone}、セッション {session}）。理由 {reason}。メッセージを送り、記録に rejected を足す",
+                issue = issue,
+                clone = task.clone,
+                session = target.ident,
+                reason = reason
+            ));
+        }
         let (message, outcome) = match setup.tell(&target, body, None) {
             Ok(done) => done,
             Err(why) => return send_failed(&why),

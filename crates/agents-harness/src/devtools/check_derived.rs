@@ -87,7 +87,7 @@ struct Options {
 fn parse(args: &[String]) -> Result<Options, String> {
     if args.iter().any(|arg| arg == "--template") {
         return Err(format!(
-            "--template はありません。check-derived は同梱の seed を空の clone に適用するので、テンプレートの checkout は不要です（{USAGE}）"
+            "--template はない。check-derived は同梱の seed を空の clone に適用するので、テンプレートの checkout は必要ない（{USAGE}）"
         ));
     }
     let keep = args.iter().any(|arg| arg == "--keep");
@@ -251,7 +251,7 @@ mod tests {
         // ignored).
         for given in [vec!["--template"], vec!["--keep", "--template", "/x"]] {
             let why = parse(&args(&given)).unwrap_err();
-            assert!(why.contains("--template はありません"), "{given:?}: {why}");
+            assert!(why.contains("--template はない"), "{given:?}: {why}");
         }
         assert!(parse(&args(&["--no-such"])).is_err());
         assert!(parse(&args(&["--package-dir"])).is_err());

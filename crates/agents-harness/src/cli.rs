@@ -769,7 +769,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         // Exit codes:
         //     0  pointed, already pointed, or not pointed because a condition is not met
         //     1  it tried to write and could not
-        //     2  wrong arguments
+        //     2  an unknown flag
         //
         // For details, see "Files placed in an installed repository" of docs/en/install.md in the harness repository.
         "git-hooks" => Some((agents::git_hooks::description, agents::git_hooks::main)),

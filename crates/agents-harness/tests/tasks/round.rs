@@ -212,6 +212,19 @@ fn a_body_over_the_limit_is_refused_before_the_send_and_one_under_it_goes_throug
     );
     assert!(!out.contains("--record-only"), "{out}");
     assert!(events(&world).is_empty() && worker2.received().is_empty());
+    // Failing: `--check` of the same assignment. Passing: `--check` of one with a body under the limit, which only plans.
+    let (code, out) = organizer.run(&format!(
+        "tasks assign 656 --worker 2 --body-file {} --check",
+        large.display()
+    ));
+    assert_eq!(code, 1, "{out}");
+    assert!(out.contains("too large"), "{out}");
+    let (code, out) = organizer.run(&format!(
+        "tasks assign 656 --worker 2 --body-file {} --check",
+        fits.display()
+    ));
+    assert_eq!(code, 0, "{out}");
+    assert!(events(&world).is_empty() && worker2.received().is_empty());
     // Passing: the same assignment with a body under it.
     let (code, out) = organizer.run(&format!("tasks assign 656 --worker 2 --body-file {}", fits.display()));
     assert_eq!(code, 0, "{out}");
@@ -239,6 +252,19 @@ fn a_body_over_the_limit_is_refused_before_the_send_and_one_under_it_goes_throug
     assert_eq!(code, 0, "{out}");
     assert_eq!(names(&world), ["assigned", "reported"]);
     assert!(organizer.received().is_empty());
+    // Failing: `reject --check` with a body over the limit. Passing: with one under it, which only plans.
+    let (code, out) = organizer.run(&format!(
+        "tasks reject 656 --reason again --body-file {} --check",
+        large.display()
+    ));
+    assert_eq!(code, 1, "{out}");
+    assert!(out.contains("too large"), "{out}");
+    let (code, out) = organizer.run(&format!(
+        "tasks reject 656 --reason again --body-file {} --check",
+        fits.display()
+    ));
+    assert_eq!(code, 0, "{out}");
+    assert_eq!(names(&world), ["assigned", "reported"]);
 }
 
 #[test]
