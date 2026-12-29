@@ -276,7 +276,7 @@ tag と Release と資産は release に置く。固定と導入の今の形の�
   commit できなかった理由と git の出力の全文は、git-dir の中の記録（`git rev-parse --git-path` で引く、clone ごとの 1 ファイル）に
   上書きで残し、commit できたら消す。知らせには理由の最後の 1 行と記録の置き場を載せ、上限に当たったときの理由は
   「commit が N 秒で終わらなかった」と出す。次のセッションの開始時は、最新を問い合わせる前に記録を見て、記録に挙げたパスが
-  まだ未 commit ならバージョンアップせずに前の記録を知らせ、clean なら記録を消して進む。doctor には項目を足さない。
+  まだ未 commit ならバージョンアップせずに前の記録を知らせ、clean なら記録を消して進む。doctor には項目を足さない（知らせる時は次のセッションの頭で足りる、という Organizer の判断）。
 - 理由と却下した案: 原因は、上限が検査より短いことと、打ち切りが git だけを停止することの 2 つと読めた。記録を git-dir に置くのは、
   ステージが clone ごとの状態であり、作業ツリーの外なので派生リポジトリの clone を汚さないため。却下した案: commit を hook から切り離して
   裏で回す形（index.lock を数分持ち、再起動したセッション自身の git add と commit が落ち、結果をその場で知らせられない）。
@@ -400,7 +400,7 @@ tag と Release と資産は release に置く。固定と導入の今の形の�
   判定表は `crates/agents-harness/tests/lib_pin.rs`（偽の mise の呼ばれ方と、外への要求を数えるだけのプロキシ）と `crates/agents-harness/tests/bootstrap.rs`（偽の mise の組でバージョンの付け方と読めない形、本物の mise の組で外へ出ないこと）。
   bootstrap の sed が読むのは 1 行の形だけで、表・配列の別の書き形ならバージョンを付けない。mise は `@v1.1.0` も `@1.1.0` も、v を外した名前の置き場に結び付ける。prerelease のバージョンは、conf.d の値と同じく結び付かない。
   プロジェクトの `.config/mise.toml` が別のバージョンを書いた clone で、バージョンなしの where がそのバージョンを返すのは、harness-tools.toml の注釈にある優先の順によるもので、この決定では測っていない。
-- 追補（打ち切られたときの mise、未実測）: Claude Code 2.1.289 の実行ファイルに同梱のコードでは、timeout の SIGTERM は ps で数えた子孫とプロセスグループに送られる。bootstrap は自分のグループを作らないので、`$(where)` の mise も止められる。実際に打ち切らせての確認はしていない（Organizer の判断）。
+- 追補（打ち切られたときの mise、未実測）: Claude Code 2.1.289 の実行ファイルに同梱のコードでは、command hook は Linux と macOS では新しいプロセスグループで起動され、timeout の SIGTERM は ps で数えた子孫とプロセスグループに送られる。bootstrap は自分のグループを作らないので、`$(where)` の mise も止められる。実際に打ち切らせての確認はしていない（Organizer の判断）。
 - 追補（実測、2026-10-04、WSL2・32 コア。Worker の調査。mise 2026.8.10・2026.9.17・2026.10.0、mise の置き場を環境変数で scratch に向けた）:
   - ある派生リポジトリの `.config/mise.toml`（conda backend の道具 4 本を latest で持ち、ほかに jq・node lts・npm の道具・uv・llama.cpp など）を輸出元のリポジトリの clone に足し、プロジェクトの道具が入っていない clone で、bootstrap 越しの guard（20 回の中央値）は 163・205・190 ms（mise の 3 バージョンの順）。
     毎回の遅れは conda backend の道具で、入っていないものが 1 つでもあると、`mise where` のたびに conda.anaconda.org へ 2 接続して確認し直す（cache が温まっていても同じ）。conda を除いた 12 本の clone は 15.8 ms。完全な固定の conda の道具は接続 0。入っている道具は latest でも外へ出ず、全部入っている clone の guard は 16〜18 ms。
