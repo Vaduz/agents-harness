@@ -58,12 +58,14 @@ Before renaming or deleting a directory, check its owner by these steps.
    and delete nothing.
 3. Judge from this output whether the target directory is alive. How to read the output is in `harness tmp-owners -h`.
 
-None of the following is proof that a session has ended.
+Do not decide whether a session is alive from any of the following alone.
 
-- "dead" with "(no record)". This is also shown when the record of the owner cannot be read.
-- An old time of the last change. It is the time the conversation file was last written, so it gets old for a session that is
-  waiting for input.
-- Whether `~/.claude/sessions/` has a record file. The record of a session that has ended remains too.
+- Do not take "dead" with "(no record)" as proof that the session has ended. It is also shown when the record of the owner cannot
+  be read.
+- Do not take an old time of the last change as proof that the session has ended. It is the time the conversation file was last
+  written, so it gets old for a session that is waiting for input.
+- Do not take a record file in `~/.claude/sessions/` as proof that the session is alive. The record of a session that has ended
+  remains too.
 
 The conversation file of an owner can be found with `find ~/.claude/projects -name '<8 characters>*.jsonl'`
 (Claude Code 2.1.278, 2026-09-19).
@@ -83,7 +85,8 @@ A file of `tmp/` that is tracked with `git add -f` is not treated as a gitignore
 
 - The formatting and Stop hooks process it.
 - A `.md` file is checked by the document checks such as `harness docs`.
-- The check for API keys and private keys before a commit does not exclude `tmp/`, whether the file is tracked or not.
+- The check for API keys and private keys before a commit does not exclude `tmp/` either. It reads the files of `tmp/` that enter a commit
+  through `git add -f`.
 
 The code in `tmp/` has not been checked, so do not copy it into the main code as it is.
 

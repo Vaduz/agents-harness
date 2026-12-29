@@ -1095,21 +1095,21 @@ en_hash = "f759192359f2"
 file = "src/agents_harness/skills/tmp-workspace/SKILL.md"
 ja = "他のセッションの作業ディレクトリを変更しない"
 en = "do-not-change-the-working-directories-of-other-sessions"
-ja_hash = "d465da4dba85"
-en_hash = "52f7d517e7f6"
+ja_hash = "adc9aa7ed19f"
+en_hash = "0629cc7393a2"
 
 [[section]]
 file = "src/agents_harness/skills/tmp-workspace/SKILL.md"
 ja = "tmp-をチェックの対象から外す"
 en = "exclude-tmp-from-the-checks"
-ja_hash = "16ad1366e684"
-en_hash = "fed6f415f65f"
+ja_hash = "73fa2753d990"
+en_hash = "98ed2f76bfcc"
 
 [[section]]
 file = "src/agents_harness/skills/tmp-workspace/SKILL.md"
 ja = "残したいものだけ追跡する"
 en = "track-only-what-you-want-to-keep"
-ja_hash = "94d551419bb4"
+ja_hash = "7e9693f20b0d"
 en_hash = "e069f5b95369"
 
 [[section]]
@@ -1130,8 +1130,8 @@ en_hash = "4bcf22869470"
 file = "src/agents_harness/skills/doc-link-audit/SKILL.md"
 ja = "文書間リンクの意味監査"
 en = "semantic-audit-of-links-between-documents"
-ja_hash = "73b7bb8df6a0"
-en_hash = "0090413154e2"
+ja_hash = "af0eb892c8ab"
+en_hash = "8a5f481dc307"
 
 [[section]]
 file = "src/agents_harness/skills/doc-link-audit/SKILL.md"
@@ -1165,8 +1165,8 @@ en_hash = "079a62b55bbd"
 file = "src/agents_harness/skills/doc-link-audit/SKILL.md"
 ja = "取り下げ済みの決定を参照しているときの判定"
 en = "verdicts-when-a-withdrawn-decision-is-referred-to"
-ja_hash = "5e30c455f781"
-en_hash = "77d62d6031ad"
+ja_hash = "81c24421c415"
+en_hash = "a592207ac95a"
 
 [[section]]
 file = "src/agents_harness/skills/doc-link-audit/SKILL.md"

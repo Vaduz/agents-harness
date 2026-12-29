@@ -1,6 +1,6 @@
 ---
 name: doc-link-audit
-description: Read when doing a semantic audit of links between documents (reading each link one by one and judging whether the target matches the claim of the referring text), including when dividing the audit among several people and when rechecking verdicts blind.
+description: Read when doing a semantic audit of links between documents (reading each link one by one and judging whether the target matches the claim of the referring text), including when dividing the audit among several people and when rechecking verdicts blind. It is time-consuming work done a few times a year and is not part of the checks before a commit.
 ---
 
 # Semantic audit of links between documents
@@ -69,11 +69,11 @@ you check the implementation too, the audit does not end. For what you are not s
 
 A "link that points to a withdrawn decision" is a defect or `ok` depending on where in the referring text it is written.
 
-- A procedure document refers to it as a current rule → defect. A reader who follows it fails.
-- The status line of a decision says "the current answer is here" → defect. The status line is a part that is updated when the
-  decision is replaced.
-- The body or a related line of a decision refers to it as a topic or as material for the judgment at that time → `ok`. A decision
-  keeps the material for the judgment at that time unchanged.
+1. A procedure document refers to it as a current rule → defect. A reader who follows it fails.
+2. The status line of a decision says "the current answer is here" → defect. The status line is a part that is updated when the
+   decision is replaced.
+3. The body or a related line of a decision refers to it as a topic or as material for the judgment at that time → `ok`. A decision
+   keeps the material for the judgment at that time unchanged.
 
 Status lines and related lines look alike and are easy to confuse. Separate the second and third cases by whether the part is one
 that gets updated later.
