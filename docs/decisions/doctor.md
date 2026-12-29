@@ -111,11 +111,11 @@
     ハーネスを写すのではなく、package を入れて init する（harness-only・doctor-cases・
     check-derived のどれもこの形にした）。
 - 追記（2026-12-30。checks.md の文書の書き直しで移した）:
-  - 判定表を commit 前に入れず CI でだけ回していた時期の理由と実測 — doctor は自分のルートを自分のファイルの位置から解くので、数ファイルを写した
-    仮リポジトリでは測れず、ケースごとに clone を丸ごと写して回すぶん他より 1 桁遅かった。2026-09-20 の実測（bun 1.4.2・
-    `/usr/bin/python3` 3.12.3・node v24.16.0 の 1 台）で、`steps` に並べたもの全部を `run-checks.py all` で回して 7〜9 秒、判定表は単体で
+  - テーブルテストを commit 前に入れず CI でだけ回していた時期の理由と実測 — doctor は自分のルートを自分のファイルの位置から解くので、数ファイルをコピーした
+    仮リポジトリでは測れず、ケースごとに clone を丸ごとコピーして回すぶん他より 1 桁遅かった。2026-09-20 の実測（bun 1.4.2・
+    `/usr/bin/python3` 3.12.3・node v24.16.0 の 1 台）で、`steps` に並べたもの全部を `run-checks.py all` で回して 7〜9 秒、テーブルテストは単体で
     163〜179 秒。commit のたびに 3 分待たせるほうが、doctor の判定の壊れを 1 回の push ぶん遅く見つけるより高くつくと判断した。
-  - 判定表を組み直して commit 前の検査に入れた結果、`--harness` 全体は 38 秒から 43 秒に延びた（2026-09-27）。
+  - テーブルテストを組み直して commit 前の検査に入れた結果、`--harness` 全体は 38 秒から 43 秒に延びた（2026-09-27）。
 
 # 明示の core.hooksPath が hook の無い置き場を指す clone は、steps の有無にかかわらず C12 を fail にする
 
@@ -135,8 +135,8 @@
   一緒に直す必要があった。
 - 出どころ: 2026-09-27。実測は判定表を組み直した Worker の観察で、案 A は Organizer の判断。
 - 追記（2026-12-30。checks.md の文書の書き直しで移した）:
-  - core.hooksPath が未設定で git が起動する pre-commit が無いが、追跡する置き場に hook がある clone を、`steps` が空でも落とす理由 — hook は
-    ハーネスの自己検査か runner の固定の工程（配線の読み取りと鍵の形の確認）を回すので、`steps` が空でも回る検査がある。作った直後の clone は
+  - core.hooksPath が未設定で git が起動する pre-commit が無いが、追跡するディレクトリに hook がある clone を、`steps` が空でも落とす理由 — hook は
+    ハーネスの自己検査か runner の固定のステップ（フックの設定の読み取りと鍵の形の確認）を回すので、`steps` が空でも回る検査がある。作った直後の clone は
     init・sync・`session-start-tools` が向けるので、この形にならない。
 
 # 点検の evidence は導入した環境の中のパスを出す
@@ -235,7 +235,7 @@
   steps が空の clone を、configured が pass・installed が fail・invocation が unknown にする。案内は「commit 前の検査が回っていない（… が無い）」に、向け方
   （`harness git-hooks`、または向けない理由に応じた手順）を続ける。ほかの hook か provider のために向けない clone には、ほかの hook を残したまま回すなら、bootstrap の
   check hook を起動して連結する旨を添える。追跡する hook が無い clone は、これまでどおり unknown。steps が在る clone は以前から fail で、変えない。
-- 理由と却下した案: [doctor の観点と項目の状態](../../src/agents_harness/docs/checks.md#doctor-の観点と項目の状態)に照らす。unknown は確認していないものだが、この clone では doctor が git に hook の置き場を問い合わせて、
+- 理由と却下した案: [doctor の観点と項目の状態](../../src/agents_harness/docs/checks.md#doctor-の観点と項目の状態)に照らす。unknown は確認していないものだが、この clone では doctor が git に hook のディレクトリを問い合わせて、
   hook が無いことを確認し、期待と違ったので fail が当たる。宣言（届けた hook と、既定で true の commit 前の検査の有効化）は在るので configured は pass、宣言が指す
   もの（git が実際に起動する hook）が無いので installed が fail、動かす対象が無いので invocation は確認せず unknown。「未設定を fail にする形は採らない」（テンプレートから
   作った直後は全部空が正常）には当たらない。init・sync・セッション開始の導入の hook が core.hooksPath を書くので、作った直後の clone は hooksPath が付いているため。
@@ -304,7 +304,7 @@
 
 - 後の決定が変えた点: 動作の欄の構造上の unknown は、確認しない欄（`--json` で `null`、理由は `notCheckedHere`）に変わった。動かしていないものを pass にしない決定は変わらない。（→ [doctor の判定は項目の状態 6 つと欄の値 4 つで返す](#doctor-の判定は項目の状態-6-つと欄の値-4-つで返す)）
 - 症状（実測）: 2026-10-04、GH の項目（監査の workflow と dependabot の設定の runner の食い違い）は、設定に audit_runner を書いた clone では、invocation の欄が、CI を回さずに
-  「食い違いが無い」ことで pass になっていた。この値は installed の照合結果と同じ problems の写しで、何も動かしていない。[doctor の観点と項目の状態](../../src/agents_harness/docs/checks.md#doctor-の観点と項目の状態)は
+  「食い違いが無い」ことで pass になっていた。この値は installed の照合結果と同じ problems のコピーで、何も動かしていない。[doctor の観点と項目の状態](../../src/agents_harness/docs/checks.md#doctor-の観点と項目の状態)は
   「未実行のものを合格にしない」と書いている。履歴を見ても、照合で動作の欄を代えてよい理由は書かれていなかった。dependency-audit の workflow が無く dependabot の設定だけの clone でも、
   audit_runner を埋めると、監査の workflow を見ていないのに invocation が pass になる例があった。
 - 決定: GH の invocation を、n/a の場合を除いて常に unknown にする。evidence の notCheckedHere に「workflow と dependabot は GitHub の Actions で動き、結果は Actions の run にしか出ない
@@ -707,7 +707,7 @@
   設計と実装は Worker が行い、Organizer が設計をレビューした。
 - 追記（2026-12-30。checks.md の文書の書き直しで移した）:
   - 実際に起きた失敗の形 — hook の宣言はあるが、clone の後に実体が入っていない。symlink は張ってあるが、リンク先が無いか、別の実体を指している。
-    skill の `description` がクォート無しの `#` で切られ、先頭だけが読まれている（本文は正常なので、パーサを通さないと分からない）。判定表は
+    skill の `description` がクォート無しの `#` で切られ、先頭だけが読まれている（本文は正常なので、パーサを通さないと分からない）。テーブルテストは
     exit 0 だが、固有ケースが 1 件も回っていない。
   - 却下した案の追加 — 1 つの合否にまとめる案は採らない。「配線はあるが binary が無い」と「配線が無い」は直し方が違うので、同じ `fail` にすると
     次の行動が決まらない。未設定を `fail` にする案は採らない。テンプレートから作った直後は全部空が正常で、最初の実行が全部失敗になると、

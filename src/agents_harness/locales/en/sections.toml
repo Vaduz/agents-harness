@@ -263,7 +263,7 @@ file = "src/agents_harness/docs/configuration.md"
 ja = "tasks-の節"
 en = "the-tasks-section"
 ja_hash = "9647a8d3c464"
-en_hash = "9f1461e1eb99"
+en_hash = "d7ece581b2b8"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
@@ -277,7 +277,7 @@ file = "src/agents_harness/docs/configuration.md"
 ja = "表示の言語"
 en = "the-display-language"
 ja_hash = "58b2a31f5599"
-en_hash = "56efa4d686de"
+en_hash = "3ec605705bb5"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
@@ -332,7 +332,7 @@ en_hash = "70140afe4f70"
 file = "src/agents_harness/docs/checks.md"
 ja = "doctor-の実行と出力"
 en = "running-doctor"
-ja_hash = "73c790ee6f6c"
+ja_hash = "20f97359ad5a"
 en_hash = "c580d4c2562c"
 
 [[section]]

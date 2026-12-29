@@ -326,7 +326,7 @@ Here are the decisions that reading the keys does not tell. The place, the form,
 # The `[tasks]` section
 
 The flow the Workers hand the work over in (a push to the default branch, or a pull request) and the way a pull request is merged are chosen in `[tasks]` of the settings.
-The keys and their defaults are not copied here; see `tasks` in `section_defaults`, in [the code is the authoritative list of keys](#keys-and-defaults).
+The keys and their defaults are not copied here; see `tasks` in `section_defaults`, in [Keys and defaults](#keys-and-defaults).
 What is here is what the keys do not say by themselves. Where it is, its shape, the reasons and what was measured are in the `tasks` record of agents-harness's decision records.
 
 - There are two flows (→ [Working with multiple agents / Work flows](./multi-agent.md#work-flows)).
@@ -383,10 +383,10 @@ version pin file (.agents/harness/harness-pin.toml), and the head comment of the
 (.config/agent-harness-template.toml). The key lines of the template and the files and the field names of the
 record in the git-dir (`時刻:`, `バージョンアップ:`, `理由:`, `パス:`, `出力:`) are formats, so they do not change with the
 language. This keeps records written by sessions with a different settings language readable. The notice of the
-automatic update and the text of the reason field of the record are shown in the display language. 
+automatic update and the text of the reason field of the record are shown in the display language.
 
 For the delivered documents, role prompts, skills, and package.fragment.json, the translation in the language of
-this value is delivered if it exists, and otherwise the original, to the same destination .
+this value is delivered if it exists, and otherwise the original, to the same destination.
 sync writes the delivered language to `language` in the version pin file (.agents/harness/harness-pin.toml) (a
 record without this line is read as delivered in ja). When this value is changed, `sync --check` shows a
 difference until sync is run (doctor's T10), and doctor's C33 reports the difference between the delivered

@@ -178,7 +178,7 @@ guard の記録（guard.md）が持つ。
   向けた。判定表は crates/agents-harness/tests/bootstrap.rs と crates/agents-harness/tests/hook_advisory.rs。
 - 出どころ: 2026-10-04。Worker の案を Organizer が了承した（案 A）。
 - 追記（2026-12-30。checks.md の文書の書き直しで移した）:
-  - 以前は hook を `.git/hooks/` に clone ごとに入れていて、中身が内部の runner のパスを直接起動していたので、置き場を移したときに全部の clone が
+  - 以前は hook を `.git/hooks/` に clone ごとに入れていて、中身が内部の runner のパスを直接起動していたので、ディレクトリを移したときに全部の clone が
     入れ直した。
 
 # システムが包んだ入力ではセッション名を付けず、包みで付いた名前は付け直す
