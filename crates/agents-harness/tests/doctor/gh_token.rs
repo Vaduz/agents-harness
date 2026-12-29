@@ -62,7 +62,7 @@ fn gh_token_passes_with_seed_and_derived_workflow() {
     );
     let remediation = cell(&rows, TOKEN_ITEM, "remediation");
     assert!(!remediation.contains("gh run list"), "{remediation}");
-    assert!(!remediation.contains("を置く"), "{remediation}");
+    assert!(!remediation.contains("を書く"), "{remediation}");
 
     let rows = token_rows(
         "doctor-gh-token-derived-linters",
@@ -249,7 +249,7 @@ fn gh_token_passes_with_the_job_token() {
     assert!(
         evidence(&rows, TOKEN_ITEM)["notCheckedHere"]["installed"]
             .as_str()
-            .is_some_and(|why| why.contains("secret を渡す工程が無い")),
+            .is_some_and(|why| why.contains("secret を渡すステップが無い")),
         "{}",
         evidence(&rows, TOKEN_ITEM)
     );
@@ -694,7 +694,9 @@ fn gh_token_unknown_forms() {
         .and_then(|jobs| jobs.iter().find(|job| job["job"] == "flow"))
         .expect("flow job");
     assert!(
-        flow["reason"].as_str().is_some_and(|why| why.contains("読めない形")),
+        flow["reason"]
+            .as_str()
+            .is_some_and(|why| why.contains("読めない書き方")),
         "{flow}"
     );
 }

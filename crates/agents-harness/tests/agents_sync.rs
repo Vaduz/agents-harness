@@ -1126,7 +1126,7 @@ fn synced_tree_lacks_no_merged_wiring() {
     };
     let wired: Vec<String> = missing(&tree)
         .into_iter()
-        .filter(|line| line.contains("混ぜる配線"))
+        .filter(|line| line.contains("マージする設定"))
         .collect();
     assert_eq!(
         wired,

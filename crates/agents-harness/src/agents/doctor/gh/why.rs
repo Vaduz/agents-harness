@@ -16,7 +16,7 @@ pub(super) enum Place {
 impl Place {
     pub(super) fn text(self) -> String {
         match self {
-            Place::Step => msg!("doctor.gh_token.place_step", "入れる工程の env"),
+            Place::Step => msg!("doctor.gh_token.place_step", "ハーネスを導入するステップの env"),
             Place::Job => msg!("doctor.gh_token.place_job", "job の env"),
             Place::Workflow => msg!("doctor.gh_token.place_workflow", "workflow の env"),
             Place::ActionInput => msg!("doctor.gh_token.place_input", "jdx/mise-action の with"),
@@ -113,7 +113,7 @@ impl TokenWhy {
         match self {
             TokenWhy::StepSecret(name) => msg!(
                 "doctor.gh_token.step_secret",
-                "入れる工程の env の MISE_GITHUB_TOKEN に secrets.{name} を渡している",
+                "ハーネスを導入するステップの env の MISE_GITHUB_TOKEN に secrets.{name} を渡している",
                 name = name.as_str()
             ),
             TokenWhy::OwnToken(place, name) => msg!(
@@ -124,16 +124,16 @@ impl TokenWhy {
             ),
             TokenWhy::AfterMiseAction => msg!(
                 "doctor.gh_token.after_action",
-                "前の工程の jdx/mise-action が job の token を後の工程の MISE_GITHUB_TOKEN に書き出す（v5.1.0 まで、または persist_github_token が true）"
+                "前のステップの jdx/mise-action が、job の token を後のステップの MISE_GITHUB_TOKEN に書き出す（v5.1.0 まで、または persist_github_token が true のとき）"
             ),
             TokenWhy::KeptHostedWithoutToken(label) => msg!(
                 "doctor.gh_token.kept_hosted",
-                "前の工程の jdx/mise-action は token を後の工程へ書き出さず（v5.1.1 以降の既定）、token の変数も無い。token 無しの問い合わせは IP ごとに 1 時間 60 回までで、GitHub の用意した runner（{label}）は IP を共有する",
+                "前のステップの jdx/mise-action は token を後のステップに書き出さず（v5.1.1 以降の既定）、token の変数も無い。token の無いリクエストは IP ごとに 1 時間 60 回までで、GitHub が用意する runner（{label}）は IP を共有する",
                 label = label.as_str()
             ),
             TokenWhy::HostedWithoutToken(label) => msg!(
                 "doctor.gh_token.hosted",
-                "jdx/mise-action も token の変数も無い。token 無しの問い合わせは IP ごとに 1 時間 60 回までで、GitHub の用意した runner（{label}）は IP を共有する",
+                "jdx/mise-action も token の変数も無い。token の無いリクエストは IP ごとに 1 時間 60 回までで、GitHub が用意する runner（{label}）は IP を共有する",
                 label = label.as_str()
             ),
             _ => unreachable!("text() sends only the variants of this group"),
@@ -145,34 +145,34 @@ impl TokenWhy {
         match self {
             TokenWhy::NotSecretsRef(place, name) => msg!(
                 "doctor.gh_token.not_secret",
-                "{place} の {name} が job の token（github.token）でも secrets. の参照でもない（値は出さない）",
+                "{place} の {name} が job の token（github.token）でも secrets. の参照でもない（値は出力しない）",
                 place = place.text(),
                 name = *name
             ),
             TokenWhy::OuterOnly(place) => msg!(
                 "doctor.gh_token.outer_only",
-                "MISE_GITHUB_TOKEN が {place} にだけある（工程の env の外に置く形は確認していない）",
+                "MISE_GITHUB_TOKEN が {place} にだけある（ステップの env の外に書く形は確認していない）",
                 place = place.text()
             ),
             TokenWhy::ActionInputOnly => msg!(
                 "doctor.gh_token.input_only",
-                "token が jdx/mise-action の with.github_token にだけある（この形は確認していない）"
+                "token が jdx/mise-action の with.github_token にだけある（この書き方は確認していない）"
             ),
             TokenWhy::PlainToken(place, name) => msg!(
                 "doctor.gh_token.plain_token",
-                "jdx/mise-action が無く、{place} の {name} に secret がある（この形は確認していない）",
+                "jdx/mise-action が無く、{place} の {name} に secret がある（この書き方は確認していない）",
                 place = place.text(),
                 name = *name
             ),
             TokenWhy::KeptPlainToken(place, name) => msg!(
                 "doctor.gh_token.kept_plain_token",
-                "前の工程の jdx/mise-action は token を後の工程へ書き出さず（v5.1.1 以降の既定）、{place} の {name} に secret がある（mise は MISE_GITHUB_TOKEN が無ければ {name} を読むが、CI で通るかは測っていない。この形は確認していない）",
+                "前のステップの jdx/mise-action は token を後のステップに書き出さず（v5.1.1 以降の既定）、{place} の {name} に secret がある（mise は MISE_GITHUB_TOKEN が無ければ {name} を読むが、CI で成功するかは測定していない。この書き方は確認していない）",
                 place = place.text(),
                 name = *name
             ),
             TokenWhy::PersistedSecret(name) => msg!(
                 "doctor.gh_token.persisted_secret",
-                "jdx/mise-action の persist_github_token に secrets.{name} を渡している（後の工程は MISE_GITHUB_TOKEN として得るが、入れる工程の env には無い。この形は確認していない）",
+                "jdx/mise-action の persist_github_token に secrets.{name} を渡している（後のステップは MISE_GITHUB_TOKEN として受け取るが、ハーネスを導入するステップの env には無い。この書き方は確認していない）",
                 name = name.as_str()
             ),
             _ => unreachable!("text() sends only the variants of this group"),
@@ -191,31 +191,31 @@ impl TokenWhy {
         match self {
             TokenWhy::KeptOtherRunner(label) => msg!(
                 "doctor.gh_token.kept_other_runner",
-                "前の工程の jdx/mise-action は token を後の工程へ書き出さず（v5.1.1 以降の既定）、token の変数も無いが、runner（{label}）が GitHub の用意したものと読めない（runner の側の token は見えない）",
+                "前のステップの jdx/mise-action は token を後のステップに書き出さず（v5.1.1 以降の既定）、token の変数も無いが、runner（{label}）が GitHub の用意するものと判定できない（runner に設定された token は確認できない）",
                 label = runner(label)
             ),
             TokenWhy::ExportUnread(uses) => msg!(
                 "doctor.gh_token.export_unread",
-                "前の工程の jdx/mise-action のバージョン（{uses}）から、token が後の工程に渡るかを読めない（この形は確認していない）",
+                "前のステップの jdx/mise-action のバージョン（{uses}）では、token が後のステップに渡るかを判定できない（この書き方は確認していない）",
                 uses = uses.as_str()
             ),
             TokenWhy::OtherRunner(label) => msg!(
                 "doctor.gh_token.other_runner",
-                "jdx/mise-action も token の変数も無いが、runner（{label}）が GitHub の用意したものと読めない（runner の側の token は見えない）",
+                "jdx/mise-action も token の変数も無いが、runner（{label}）が GitHub の用意するものと判定できない（runner に設定された token は確認できない）",
                 label = runner(label)
             ),
             TokenWhy::ActionInstallsItself => msg!(
                 "doctor.gh_token.action_installs",
-                "jdx/mise-action が自分で入れる（install の既定）のに、工程の env に MISE_GITHUB_TOKEN が無く、with.github_token も無いか workflow 自身の token（この形は確認していない）"
+                "jdx/mise-action がハーネスをインストールする（install の既定）が、ステップの env に MISE_GITHUB_TOKEN が無く、with.github_token は無いか workflow の token（この書き方は確認していない）"
             ),
             TokenWhy::RunMentions(name) => msg!(
                 "doctor.gh_token.run_mentions",
-                "入れる工程かそれより前の工程の run が {name} を扱っている（run の中の設定は読まない）",
+                "ハーネスを導入するステップか、それより前のステップの run が {name} を使っている（run の中の設定は読み取らない）",
                 name = *name
             ),
             TokenWhy::Unreadable(form, line) => msg!(
                 "doctor.gh_token.unreadable",
-                "読めない形（{form}、{line} 行目）がある",
+                "doctor が読めない書き方がある（{form}、{line} 行目）",
                 form = *form,
                 line = line.to_string()
             ),

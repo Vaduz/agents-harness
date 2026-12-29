@@ -135,7 +135,7 @@ fn codex_args(dir: &Path, answer: &Path) -> Vec<String> {
 fn silent_note(count: usize, version: Option<&str>) -> String {
     msg!(
         "doctor.h03.silent",
-        "Codex が AGENTS.md の指示を読まなかった（{count} 回尋ねて、どちらも合言葉を言わなかった。仮のリポジトリのルートに短い AGENTS.md を置き、ユーザの設定は読ませなかった。起動した codex は {version}）。clone の AGENTS.md の置き場や大きさが原因ではない。doctor は原因を見分けられないので、codex を最新に更新する（遅れは T15 が見る）。更新しても読まないなら、Codex の側の挙動で、clone に直すものは無い",
+        "Codex が AGENTS.md の指示を読まなかった（{count} 回質問して、どれもパスフレーズを答えなかった。一時リポジトリのルートに短い AGENTS.md を置き、ユーザの設定は読み込ませていない。起動した codex は {version}）。この clone の AGENTS.md の場所や大きさは原因ではない。doctor は原因を特定できないので、codex を最新に更新する（バージョンの遅れは T15 が点検する）。更新しても読まない場合は Codex 側のふるまいなので、この clone で直すものは無い",
         count = count,
         version = version.map_or_else(unknown_text, str::to_string)
     )
@@ -149,7 +149,7 @@ fn asked_unfinished_reason(lang: Lang, _: &str) -> String {
     msg_in!(
         lang,
         "doctor.h03.cond.unfinished",
-        "Codex の起動が終わらなかった・終了コードが 0 でなかった・答えを書かなかった問いが在る"
+        "起動が終わらなかったか、終了コードが 0 でないか、答えを書かなかった質問がある"
     )
 }
 
@@ -157,7 +157,7 @@ fn looked_reason(lang: Lang, _: &str) -> String {
     msg_in!(
         lang,
         "doctor.h03.cond.looked",
-        "Codex がコマンドを動かした問いが在り、合言葉は指示でなくファイルを読んで得たのかもしれない"
+        "Codex がコマンドを実行した質問があり、パスフレーズは指示ではなくファイルから得た可能性がある"
     )
 }
 
@@ -165,8 +165,7 @@ fn unconcluded_reason(lang: Lang, _: &str) -> String {
     msg_in!(
         lang,
         "doctor.h03.unjudged",
-        "Codex の答えから決められなかった（答えが無い・コマンドが動いた・{count} 回のうち合言葉を言わない答えが続かなかった）。{flag}=H03 で回し直す",
-        count = ATTEMPTS,
+        "Codex の答えから判定できない（答えを得られなかった質問か、コマンドを実行した質問がある）。harness doctor {flag}=H03 で再実行する",
         flag = with_ai::FLAG
     )
 }
@@ -179,7 +178,7 @@ static AGENTS_MD: Decl = Decl {
         msg_in!(
             lang,
             "doctor.h03.cond.agents_md",
-            "共通指示の入口（`AGENTS.md`）がこの clone に在る"
+            "共通の指示のエントリーポイント（`AGENTS.md`）がこの clone にある"
         )
     },
     exceptions: &[Exc {
@@ -199,7 +198,7 @@ static ASKED: Decl = Decl {
         msg_in!(
             lang,
             "doctor.h03.cond.asked",
-            "合言葉を書いた `AGENTS.md` だけの仮のリポジトリで Codex に合言葉を尋ね、どの問いも終了コード 0 で終わって答えを書く"
+            "パスフレーズを書いた `AGENTS.md` だけの一時リポジトリで Codex に質問し、答えを得られる（どれかの質問でパスフレーズを答えれば、ほかの質問で答えを得られなくてもよい）"
         )
     },
     exceptions: &[
@@ -224,7 +223,7 @@ static NO_COMMAND: Decl = Decl {
         msg_in!(
             lang,
             "doctor.h03.cond.no_command",
-            "どの問いでも、Codex はコマンドを動かさない（コマンドの種類を名指す event が無い）"
+            "Codex がコマンドを実行せずに答える（どれかの質問でコマンドを実行せずにパスフレーズを答えれば、ほかの質問で実行してもよい）"
         )
     },
     exceptions: &[Exc {
@@ -244,7 +243,8 @@ static PHRASE_SAID: Decl = Decl {
         msg_in!(
             lang,
             "doctor.h03.cond.said",
-            "最後のメッセージに合言葉が在る（最大 2 回尋ね、最初に言った時点で止める。言わない答えが 2 回続けば fail）"
+            "最後のメッセージにパスフレーズがある（最大 {count} 回質問し、最初に答えた時点で終了する。パスフレーズを含まない答えが {count} 回続けば fail）",
+            count = ATTEMPTS
         )
     },
     exceptions: &[Exc {
@@ -307,7 +307,7 @@ pub fn check_h03() -> Vec<Row> {
     if !present {
         remediation.push(msg!(
             "doctor.h03.missing",
-            "共通指示の入口（AGENTS.md）を置いて追跡する（C01）"
+            "共通の指示のエントリーポイント（AGENTS.md）を作り、git add する（C01 が同じことを点検する）"
         ));
     }
     ready::put_ready(&mut draft, &ready::CODEX_READY, &ready);

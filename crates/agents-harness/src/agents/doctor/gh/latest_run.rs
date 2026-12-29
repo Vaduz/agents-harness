@@ -77,17 +77,20 @@ pub fn latest_run(file: &str) -> Result<LatestRun, String> {
     if LOCAL_ONLY.load(std::sync::atomic::Ordering::Relaxed) {
         return Err(msg!(
             "doctor.run.local",
-            "--local なので、GitHub に尋ねる観測はしていない（commit 前の検査はネットワークを待たない）"
+            "--local を指定したので、GitHub にリクエストしていない（commit 前のチェックはネットワークを待たない）"
         ));
     }
     if std::env::var("GITHUB_ACTIONS").is_ok_and(|value| value == "true") {
         return Err(msg!(
             "doctor.run.in_actions",
-            "GitHub Actions の run の中では、前の run の結果を読まない（失敗した run の後の run が全部失敗するため）"
+            "GitHub Actions の run の中では、前の run の結果を読み取らない（読み取ると、失敗した run より後の run がすべて失敗する）"
         ));
     }
     let Some(gh) = pin::exe::which("gh") else {
-        return Err(msg!("doctor.run.no_gh", "gh が PATH に無いので、GitHub に尋ねられない"));
+        return Err(msg!(
+            "doctor.run.no_gh",
+            "gh が PATH に無いので、GitHub にリクエストできない"
+        ));
     };
     let branch = default_branch();
     let args = [
@@ -125,7 +128,7 @@ pub fn latest_run(file: &str) -> Result<LatestRun, String> {
             };
             return Err(msg!(
                 "doctor.run.gh_failed",
-                "gh run list が答えなかった（ログインが無い・ネットワークが無い・GitHub のリポジトリでない）: {why}",
+                "gh run list が失敗した（gh にログインしていない、ネットワークに接続できない、GitHub のリポジトリでない、などが原因）: {why}",
                 why = why
             ));
         }
@@ -146,7 +149,7 @@ pub fn latest_run(file: &str) -> Result<LatestRun, String> {
         .ok_or_else(|| {
             msg!(
                 "doctor.run.none",
-                "{file} の {branch} の終わった run がまだ無い",
+                "{file} の {branch} には、完了した run がまだ無い",
                 file = file,
                 branch = branch
             )

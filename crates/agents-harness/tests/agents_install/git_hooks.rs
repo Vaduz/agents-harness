@@ -67,7 +67,7 @@ fn git_hooks_leaves_other_hooks_alone() {
     let done = tree.run(None, &["git-hooks"]);
     assert_eq!(done.status.code(), Some(0));
     assert!(
-        text(&done.stdout).contains(".git/hooks にほかの hook（commit-msg）が在る。書くとそれらが動かなくなる"),
+        text(&done.stdout).contains(".git/hooks にほかの hook（commit-msg）がある。書くとそれらが動かなくなる"),
         "{}",
         text(&done.stdout)
     );

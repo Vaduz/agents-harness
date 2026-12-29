@@ -143,7 +143,7 @@ fn unjudged(lang: Lang, why: &str) -> String {
     msg_in!(
         lang,
         "doctor.h02.unjudged",
-        "{why}。{flag}=H02 で回し直す",
+        "{why}。harness doctor {flag}=H02 で再実行する",
         why = why,
         flag = with_ai::FLAG
     )
@@ -153,7 +153,7 @@ fn stopped_reason(lang: Lang, why: &str) -> String {
     let said = msg_in!(
         lang,
         "doctor.h02.with_stopped",
-        "設定を置いた起動が終わらなかった（{why}）",
+        "`env` を設定した起動が終わらなかった（{why}）",
         why = why
     );
     unjudged(lang, &said)
@@ -163,7 +163,7 @@ fn unfinished_reason(lang: Lang, _: &str) -> String {
     let said = msg_in!(
         lang,
         "doctor.h02.with_unfinished",
-        "設定を置いた起動がターンを終えなかった（claude の出力に正常な result が無い）"
+        "`env` を設定した起動で、ターンが終了しなかった（claude の出力に、エラーでない result が無い）"
     );
     unjudged(lang, &said)
 }
@@ -172,7 +172,7 @@ fn not_tried_reason(lang: Lang, _: &str) -> String {
     let said = msg_in!(
         lang,
         "doctor.h02.not_tried",
-        "モデルが Bash のツールで `printenv` を動かさなかったので、変数を見ていない"
+        "モデルが Bash のツールで `printenv` を実行しなかったので、変数を確認していない"
     );
     unjudged(lang, &said)
 }
@@ -181,7 +181,7 @@ fn unreadable_reason(lang: Lang, _: &str) -> String {
     let said = msg_in!(
         lang,
         "doctor.h02.unreadable",
-        "`printenv` の結果を読めなかった（コマンドが拒まれたか、結果が返らなかった）"
+        "`printenv` の結果を読み取れない（コマンドが拒否されたか、結果が返らなかった）"
     );
     unjudged(lang, &said)
 }
@@ -190,7 +190,7 @@ fn no_value_reason(lang: Lang, _: &str) -> String {
     msg_in!(
         lang,
         "doctor.h02.cond.no_value",
-        "`env` に `CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION` が `\"false\"` で置いていない（無い・別の値・`.claude/settings.json` が読めない）"
+        "`env` の `CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION` が `\"false\"` でない（無い、別の値、`.claude/settings.json` を読み取れない、のいずれか）"
     )
 }
 
@@ -202,7 +202,7 @@ static ENV_VALUE: Decl = Decl {
         msg_in!(
             lang,
             "doctor.h02.cond.env_value",
-            "`env` の `CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION` が `\"false\"` と完全に一致して置いてある"
+            "`env` の `CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION` が、文字列の `\"false\"` である"
         )
     },
     exceptions: &[Exc {
@@ -222,7 +222,7 @@ static LAUNCHED: Decl = Decl {
         msg_in!(
             lang,
             "doctor.h02.cond.launched",
-            "その `env` と `printenv` を許す規則だけを置いた仮のリポジトリで Claude Code を起動し、時間内に終わる"
+            "その `env` と、`printenv` を許可する規則だけを設定した一時リポジトリで Claude Code を起動し、時間内に終了する"
         )
     },
     exceptions: &[
@@ -247,7 +247,7 @@ static NO_SUGGESTION: Decl = Decl {
         msg_in!(
             lang,
             "doctor.h02.cond.no_suggestion",
-            "候補を作る要求（debug ログの `source=prompt_suggestion`、または出力の `prompt_suggestion` の event）が無い"
+            "次の指示の候補を作るリクエストが無い（debug ログの `source=prompt_suggestion` も、出力の `prompt_suggestion` の event も無い）"
         )
     },
     exceptions: &[],
@@ -262,7 +262,7 @@ static TURN_FINISHED: Decl = Decl {
         msg_in!(
             lang,
             "doctor.h02.cond.finished",
-            "ターンが誤りなく終わる（`is_error` が true でない `result` の event が在る）"
+            "ターンがエラーなく終了する（`is_error` が true でない `result` の event がある）"
         )
     },
     exceptions: &[Exc {
@@ -282,7 +282,7 @@ static PRINTENV_RAN: Decl = Decl {
         msg_in!(
             lang,
             "doctor.h02.cond.ran",
-            "モデルが Bash のツールで、その変数の `printenv` を動かした"
+            "モデルが Bash のツールで、その変数の `printenv` を実行した"
         )
     },
     exceptions: &[Exc {
@@ -302,7 +302,7 @@ static PRINTENV_READABLE: Decl = Decl {
         msg_in!(
             lang,
             "doctor.h02.cond.readable",
-            "`printenv` の結果を読める（コマンドが拒まれていない）"
+            "`printenv` の結果を読み取れる（コマンドが拒否されていない）"
         )
     },
     exceptions: &[Exc {
@@ -322,7 +322,7 @@ static ENV_APPLIED: Decl = Decl {
         msg_in!(
             lang,
             "doctor.h02.cond.applied",
-            "`printenv` の結果に `false` だけの行が在る（ホストが settings の `env` を環境に入れた）"
+            "`printenv` の結果に `false` だけの行がある（ホストが settings の `env` を環境変数に設定した）"
         )
     },
     exceptions: &[],
@@ -395,7 +395,7 @@ pub fn check_h02() -> Vec<Row> {
     if !in_place {
         remediation.push(msg!(
             "doctor.h02.missing",
-            "`.claude/settings.json` の `env` に `CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION` を `\"false\"` で置く（harness sync で届く）"
+            "`.claude/settings.json` の `env` に `CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION` を `\"false\"` で書く（harness sync を実行すると書かれる）。`.claude/settings.json` を読み取れないときは、先に JSON の誤りを直す"
         ));
     }
     ready::put_ready(&mut draft, &ready::CLAUDE_READY, &ready);
@@ -409,11 +409,11 @@ pub fn check_h02() -> Vec<Row> {
                 match seen {
                     Seen::Ignored => remediation.push(msg!(
                         "doctor.h02.ignored",
-                        "Claude Code が settings の `env` の `CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION` を環境に入れなかった（`printenv` の結果が `false` でない）。claude のバージョンを替えて回し直し、直らなければ `env` の書き方を Claude Code の文書と照らす"
+                        "Claude Code が settings の `env` の `CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION` を環境変数に設定しなかった（`printenv` の結果が `false` でない）。claude のバージョンを替えて（`claude update`）harness doctor --with-ai=H02 で再実行し、同じ結果なら、`env` の書き方を Claude Code の文書で確認する"
                     )),
                     Seen::Suggested => remediation.push(msg!(
                         "doctor.h02.appeared",
-                        "Claude Code が env の `CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION` を守らず、次の指示の候補を作る要求を出した。claude のバージョンを替えて回し直し、直らなければ変数名と値の読み方を Claude Code の実装と照らす"
+                        "Claude Code が `env` の `CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION` に従わず、次の指示の候補を作るリクエストを送った。claude のバージョンを替えて（`claude update`）harness doctor --with-ai=H02 で再実行し、同じ結果なら、変数名と値を Claude Code の文書か実装で確認する"
                     )),
                     _ => {}
                 }

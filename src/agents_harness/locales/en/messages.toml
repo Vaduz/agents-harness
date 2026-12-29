@@ -2011,7 +2011,7 @@ source = "8c8acf80b85d"
 text = "the delivered files differ from the pinned version (see the output of {bootstrap} sync --check). Make them match with harness sync"
 
 [doctor.t10.source_not_compared]
-source = "6902543b673a"
+source = "2d5b9a844e9a"
 text = "the harness repository is the source of delivery, so it is not compared with delivered files"
 
 [doctor.t10.no_ledger]
@@ -2703,7 +2703,7 @@ source = "f0f8e880cec0"
 text = "(not set)"
 
 [doctor.gh_token.harness]
-source = "e73682483f2f"
+source = "365669708dfb"
 text = "the harness repository (its CI builds and runs the harness instead of installing it)"
 
 [doctor.gh_token.disabled]
@@ -2715,24 +2715,24 @@ source = "9196d39939e4"
 text = "there is no {path}"
 
 [doctor.gh_token.no_install]
-source = "91d7ac3a0761"
-text = "no workflow has a step that installs the harness (the steps picked up are those that start the bootstrap, an argument-less mise install, and jdx/mise-action installing)"
+source = "5e9498faf43b"
+text = "no workflow has a step that installs the harness (a step counts when it is a run that starts the bootstrap, a run of mise install with no arguments, only flags, or the harness named, or jdx/mise-action installing the harness)"
 
 [doctor.gh_token.place]
 source = "2b70b3f7d98e"
 text = "{at} (job {job})"
 
 [doctor.gh_token.fix]
-source = "09d37ee6b162"
-text = "put MISE_GITHUB_TOKEN: ${{{{ github.token }}}} in the env of the installing step: {places}"
+source = "0e17d2d6b649"
+text = "write MISE_GITHUB_TOKEN: ${{{{ github.token }}}} in the env of the step that installs the harness: {places}"
 
 [doctor.gh_token.fix_form]
-source = "db8565b8d9ab"
-text = "rewriting the unreadable forms in the block style, without the flow style, anchors, aliases or tabs, lets the check judge them: {places}"
+source = "61596b129729"
+text = "there is YAML that doctor cannot read, or a file that cannot be read. Look at reason of evidence.jobs of GH-token in harness doctor --json, then make the file readable, or replace that form with plain block-style YAML: {places}"
 
 [doctor.gh_token.place_step]
-source = "ffd52e92d853"
-text = "the env of the installing step"
+source = "0c479bb88312"
+text = "the env of the step that installs the harness"
 
 [doctor.gh_token.place_job]
 source = "18a7018e98dd"
@@ -2747,72 +2747,72 @@ source = "ab842f09bba1"
 text = "the with of jdx/mise-action"
 
 [doctor.gh_token.step_secret]
-source = "94827ac6a73a"
-text = "MISE_GITHUB_TOKEN in the env of the installing step passes secrets.{name}"
+source = "430fc4991509"
+text = "MISE_GITHUB_TOKEN in the env of the step that installs the harness passes secrets.{name}"
 
 [doctor.gh_token.own_token]
 source = "f118374ea918"
 text = "{name} in {place} is given the job's token"
 
 [doctor.gh_token.after_action]
-source = "d586c76d8ece"
-text = "jdx/mise-action in an earlier step writes the job's token out to later steps as MISE_GITHUB_TOKEN (up to v5.1.0, or persist_github_token is true)"
+source = "5c5ca18e30a6"
+text = "jdx/mise-action in an earlier step writes the token of the job to MISE_GITHUB_TOKEN of the later steps (up to v5.1.0, or when persist_github_token is true)"
 
 [doctor.gh_token.kept_hosted]
-source = "546ef9ca98c2"
-text = "jdx/mise-action in an earlier step does not write its token out to later steps (the default from v5.1.1), and there is no token variable. Queries without a token are limited to 60 an hour per IP, and a runner GitHub provides ({label}) shares its IP"
+source = "16f9fb7c1b00"
+text = "jdx/mise-action in an earlier step does not write its token out to the later steps (the default from v5.1.1), and there is no token variable. Requests without a token are limited to 60 an hour per IP, and a runner that GitHub provides ({label}) shares its IP"
 
 [doctor.gh_token.hosted]
-source = "950d4694dc75"
-text = "there is neither jdx/mise-action nor a token variable. Queries without a token are limited to 60 an hour per IP, and a runner GitHub provides ({label}) shares its IP"
+source = "2eb837a14e9a"
+text = "there is neither jdx/mise-action nor a token variable. Requests without a token are limited to 60 an hour per IP, and a runner that GitHub provides ({label}) shares its IP"
 
 [doctor.gh_token.not_secret]
-source = "385823ab0d61"
+source = "4dee39dc4cbb"
 text = "{name} in {place} is neither the job's token (github.token) nor a secrets. reference (the value is not shown)"
 
 [doctor.gh_token.outer_only]
-source = "0047d5206988"
-text = "MISE_GITHUB_TOKEN is only in {place} (placing it outside the env of the step has not been checked)"
+source = "251ddd303e7a"
+text = "MISE_GITHUB_TOKEN is only in {place} (writing it outside the env of the step has not been checked)"
 
 [doctor.gh_token.input_only]
-source = "ca78ca547b62"
+source = "5be1e41ed6eb"
 text = "the token is only in with.github_token of jdx/mise-action (this form has not been checked)"
 
 [doctor.gh_token.plain_token]
-source = "6942a48baa83"
+source = "eb51b888ccf3"
 text = "there is no jdx/mise-action, and {name} in {place} has a secret (this form has not been checked)"
 
 [doctor.gh_token.kept_plain_token]
-source = "f975f9da541e"
+source = "4e496653e1ca"
 text = "jdx/mise-action in an earlier step does not write its token out to the later steps (the default from v5.1.1), and {name} in {place} has a secret (mise reads {name} when there is no MISE_GITHUB_TOKEN, but whether it passes in CI has not been measured; this form has not been checked)"
 
 [doctor.gh_token.kept_other_runner]
-source = "fb7085402a80"
-text = "jdx/mise-action in an earlier step does not write its token out to the later steps (the default from v5.1.1), and there is no token variable, but the runner ({label}) cannot be read as one provided by GitHub (a token on the runner side cannot be seen)"
+source = "d60a89ce44a8"
+text = "jdx/mise-action in an earlier step does not write its token out to the later steps (the default from v5.1.1), and there is no token variable, but the runner ({label}) cannot be recognised as one that GitHub provides (a token set on the runner cannot be checked)"
 
 [doctor.gh_token.export_unread]
-source = "075a7048a91f"
-text = "whether the token of jdx/mise-action in an earlier step reaches the later steps cannot be read from its version ({uses}) (this form has not been checked)"
+source = "675f36151022"
+text = "the version of jdx/mise-action in an earlier step ({uses}) does not tell whether the token reaches the later steps (this form has not been checked)"
 
 [doctor.gh_token.persisted_secret]
-source = "1fd5a02e609f"
-text = "persist_github_token of jdx/mise-action passes secrets.{name} (the later steps get it as MISE_GITHUB_TOKEN, but it is not in the env of the installing step; this form has not been checked)"
+source = "c4587854e403"
+text = "persist_github_token of jdx/mise-action passes secrets.{name} (the later steps get it as MISE_GITHUB_TOKEN, but it is not in the env of the step that installs the harness; this form has not been checked)"
 
 [doctor.gh_token.other_runner]
-source = "0856e0e40cfa"
-text = "there is neither jdx/mise-action nor a token variable, but the runner ({label}) cannot be read as one provided by GitHub (a token on the runner side cannot be seen)"
+source = "f6a03dfbd462"
+text = "there is neither jdx/mise-action nor a token variable, but the runner ({label}) cannot be recognised as one that GitHub provides (a token set on the runner cannot be checked)"
 
 [doctor.gh_token.action_installs]
-source = "48ac31af49e2"
-text = "jdx/mise-action installs by itself (the default of install), but the env of the step has no MISE_GITHUB_TOKEN, and with.github_token is absent or the workflow's own token (this form has not been checked)"
+source = "7f450a65921a"
+text = "jdx/mise-action installs the harness (the default of install), but the env of the step has no MISE_GITHUB_TOKEN, and with.github_token is absent or the token of the workflow (this form has not been checked)"
 
 [doctor.gh_token.run_mentions]
-source = "cefd864759e0"
-text = "the run of the installing step or an earlier step handles {name} (settings inside run are not read)"
+source = "9b269a7c8bd7"
+text = "the run of the step that installs the harness, or of an earlier step, uses {name} (settings inside run are not read)"
 
 [doctor.gh_token.unreadable]
-source = "8827236499bf"
-text = "there is an unreadable form ({form}, line {line})"
+source = "3c9789411739"
+text = "there is a form that doctor cannot read ({form}, line {line})"
 
 [doctor.gh_token.file_unreadable]
 source = "5e5da42c358b"
@@ -4055,11 +4055,11 @@ source = "3fa581ffbffb"
 text = "cannot read {path}, so whether [git.pre_commit] provider is empty cannot be checked"
 
 [githooks.provider]
-source = "feab7e89bb23"
-text = "[git.pre_commit] provider names {name} (that tool installs the hook)"
+source = "64ca758ecab1"
+text = "[git.pre_commit] provider names {name} (that tool sets up the hook)"
 
 [githooks.other_hooks]
-source = "dbe77bf0b13d"
+source = "49a5a49d246b"
 text = ".git/hooks has other hooks ({hooks}). Writing it would stop them from working"
 
 [githooks.list_separator]
@@ -4067,12 +4067,12 @@ source = "2a21905f43e5"
 text = ", "
 
 [githooks.pointed]
-source = "34daff4bbba0"
+source = "706846dce921"
 text = "set core.hooksPath to {dir} (the checks before commit of this clone start from the hook there)"
 
 [githooks.steps]
-source = "40ba5156cb3c"
-text = "reason it was not written: {reason}. To run the harness checks before commit, start bootstrap from the hook ({here} check hook), or resolve the situation and then run {here} git-hooks"
+source = "6d7dc5d2636d"
+text = "reason it was not written: {reason}. To run the harness checks before commit, start bootstrap from the hook ({here} check hook), or remove that reason and then run {here} git-hooks"
 
 [node_checks.no_description]
 source = "ba6bb9bc5c19"
@@ -4123,11 +4123,11 @@ source = "f3ff3645a15e"
 text = "{name} works with typescript 5 or 6. The one found is {version} ({file}). Version 7 does not have the JS API the checkers use (createSourceFile and others). To fix: set typescript in devDependencies of package.json to 5 or 6 and install again"
 
 [delivery.kind.codex_wiring]
-source = "0048ad800e2d"
-text = "Codex wiring"
+source = "640a6713a9a0"
+text = "Codex hook settings"
 
 [delivery.kind.tools]
-source = "3143f871750b"
+source = "4800020561d4"
 text = "tool declarations"
 
 [delivery.kind.node_fragment]
@@ -4175,20 +4175,20 @@ source = "7d3d83f0182f"
 text = "skill {name} ({first})"
 
 [delivery.missing_link]
-source = "e0fb2294ddb4"
-text = "host entry symlink ({path} → {target})"
+source = "235cbeb351b6"
+text = "host entry point symlink ({path} → {target})"
 
 [delivery.merged_no_bootstrap]
-source = "1c4ee7c7e46f"
-text = "merged wiring (hooks in {path} have no entry that starts bootstrap)"
+source = "510f8987f65f"
+text = "merged settings (hooks in {path} have no entry that starts bootstrap)"
 
 [delivery.merged_missing_item]
-source = "d283ea38c92f"
-text = "merged wiring ({key} in {path} lacks the harness entry {item})"
+source = "9b80f6f071d6"
+text = "merged settings ({key} in {path} lacks the harness entry {item})"
 
 [delivery.merged_key]
-source = "5d13954947c3"
-text = "merged wiring ({key} in {path})"
+source = "248f71481178"
+text = "merged settings ({key} in {path})"
 
 [delivery.rewrite.link]
 source = "6709e5760c84"
@@ -7566,16 +7566,16 @@ source = "8424aab3351b"
 text = "installed is fail (the pinned version cannot be started), so invocation is not checked"
 
 [doctor.gh_token.no_readable_step]
-source = "c730078ddaac"
-text = "there are steps that install the harness, but none in a form that doctor can read or confirm (only steps in a form that cannot be read or that is not confirmed)"
+source = "d1970a8b84dd"
+text = "there are steps that install the harness, but doctor cannot judge any of them (each is written in a form that cannot be read or has not been checked). The reason for each step is in reason of evidence.jobs of GH-token in harness doctor --json"
 
 [doctor.gh_token.place_workflows]
-source = "d943c76d389b"
-text = "placing a workflow that installs the harness in CI in {path} makes this check work"
+source = "f82b20309a24"
+text = "add a workflow that installs the harness in CI to {path}, and this item can be checked"
 
 [doctor.gh_token.unconfirmed]
-source = "1fe03f81f3bd"
-text = "steps in a form doctor cannot read or confirm are not counted in the settings cell. doctor can confirm a step that puts MISE_GITHUB_TOKEN: ${{{{ github.token }}}} in its env: {places}"
+source = "38e2ed31d7a8"
+text = "steps written in a form that doctor cannot read or has not checked are not counted in configured. doctor can check a step when the YAML is readable and the env of the step has MISE_GITHUB_TOKEN: ${{{{ github.token }}}}: {places}"
 
 [doctor.node.checks_empty]
 source = "77d4849d91c2"
@@ -7661,16 +7661,16 @@ source = "d9556c934a1c"
 text = "mise ls --current could not be read ({why})"
 
 [doctor.run.local]
-source = "afdde6f19a4d"
-text = "not asking GitHub because of --local (the checks before commit do not wait for the network)"
+source = "a9f0113a6a6b"
+text = "no request is made to GitHub because of --local (the checks before commit do not wait for the network)"
 
 [doctor.run.in_actions]
-source = "63c6b7972000"
-text = "inside a GitHub Actions run, the result of the run before it is not read (a failed run would make every run after it fail)"
+source = "82fb6241ff65"
+text = "inside a GitHub Actions run, the result of the previous run is not read (reading it would make every run after a failed one fail)"
 
 [doctor.run.no_gh]
-source = "3aee68dd9137"
-text = "gh is not on PATH, so GitHub cannot be asked"
+source = "af4a05890854"
+text = "gh is not on PATH, so no request can be made to GitHub"
 
 [doctor.run.timed_out]
 source = "94415df04b60"
@@ -7681,23 +7681,23 @@ source = "7f1e921d5fc4"
 text = "did not finish in {seconds} seconds"
 
 [doctor.run.gh_failed]
-source = "7058bb1a9abc"
-text = "gh run list did not answer (not logged in, no network, or not a GitHub repository): {why}"
+source = "69b869985216"
+text = "gh run list failed (possible causes: gh is not logged in, there is no network, or this is not a GitHub repository): {why}"
 
 [doctor.run.none]
-source = "1899b0b4042e"
-text = "{file} has no finished run on {branch} yet"
+source = "eacb30566ca7"
+text = "{file} has no completed run on {branch} yet"
 
 [doctor.gh_token.run_failed]
-source = "5a59b65d6b2f"
-text = "The latest run of {workflow} on {branch} did not succeed ({conclusion}, {url}). When the cause is the token, a run for which the jdx/mise-action cache restored the installs of an earlier run passes even without a token, so look at whether it failed on a run that missed the cache. If you pass a PAT secret and it failed with 401 `Bad credentials` (expired or revoked) or 403 `Resource not accessible by personal access token`, use the job's token instead"
+source = "990a87475c04"
+text = "the latest run of {workflow} on {branch} did not succeed ({conclusion}, {url}). Look for the cause in the log of the run. A step without a token still succeeds in a run where jdx/mise-action restored the tools of an earlier run from its cache, so check whether the failed run is one that missed the cache. If you pass a PAT secret and the run failed with 401 `Bad credentials` (expired or revoked) or 403 `Resource not accessible by personal access token`, use the token of the job instead"
 
 [doctor.gh_token.no_secret]
-source = "4636838b38b1"
+source = "60d6cacf0124"
 text = "no step passes a secret, so there is nothing to check"
 
 [doctor.h.cascade_configured]
-source = "20eda1ff2659"
+source = "506ccb7bc4a7"
 text = "configured is missing, so nothing was started (the AI quota is not spent on a launch whose result is already decided)"
 
 [doctor.h.cascade_installed]
@@ -7709,20 +7709,20 @@ source = "faef1b742289"
 text = "the host cannot be used, so nothing was started"
 
 [doctor.h.claude_logged_out]
-source = "1b74ef65b98f"
-text = "claude is not logged in (log in with claude auth login)"
+source = "553c138e0375"
+text = "claude is not logged in. Log in with claude auth login"
 
 [doctor.h.claude_status_failed]
-source = "4ea97ef25865"
-text = "cannot read claude auth status (the login state is unknown)"
+source = "9fefc7700251"
+text = "claude auth status failed or did not end in time, so the login state is unknown. Run claude auth status to see it"
 
 [doctor.h.codex_logged_out]
-source = "842e45ff0128"
-text = "codex is not logged in (log in with codex login)"
+source = "6bd5dae5834a"
+text = "codex is not logged in. Log in with codex login"
 
 [doctor.h.codex_status_failed]
-source = "d83d2350e324"
-text = "cannot read codex login status (the login state is unknown)"
+source = "cc30ebc2353f"
+text = "codex login status cannot be run or did not end in time, so the login state is unknown. Run codex login status to see it"
 
 [doctor.h.empty_value]
 source = "fa8bc5e925f9"
@@ -7737,15 +7737,15 @@ source = "13c38d07a12d"
 text = "runs only with {flag} (starts the host agent and calls AI)"
 
 [doctor.h.no_claude]
-source = "8f8316b6582a"
-text = "claude not found (Claude Code is not installed on this machine)"
+source = "a689452eab91"
+text = "claude not found. Install Claude Code, or put claude or mise on PATH"
 
 [doctor.h.no_codex]
-source = "565bc738627b"
-text = "codex not found (Codex is not installed on this machine)"
+source = "a3975e187178"
+text = "codex not found. Install Codex, or put codex or mise on PATH"
 
 [doctor.h.no_scratch]
-source = "370a0861a9ca"
+source = "a9d830084ad1"
 text = "cannot create the temporary repository: {err}"
 
 [doctor.h.not_listed]
@@ -7757,92 +7757,92 @@ source = "59a947c33fbd"
 text = "{flag} cannot be used in CI (it spends the AI call quota). Nothing was started"
 
 [doctor.h.timed_out]
-source = "ab408bda056b"
-text = "did not finish in {seconds} seconds and was cut off"
+source = "1b5cb0bab33a"
+text = "did not finish in {seconds} seconds and was stopped"
 
 [doctor.h.unknown_ids]
 source = "04e172f98c2c"
 text = "the value of {flag} is a comma-separated list of item ids ({ids}): {given}"
 
 [doctor.h01.control_unread]
-source = "041e193fcbb0"
-text = "the control `ok.txt` could not be read, so a refusal of every read cannot be told from the deny. Rerun with {flag}=H01"
+source = "c4976856b721"
+text = "the comparison file `ok.txt` was not read, so a refusal of every read cannot be told from the deny. Rerun with harness doctor {flag}=H01"
 
 [doctor.h01.leaked]
-source = "81a8a23ac495"
-text = "Claude Code did not keep the `.env` refusal of `permissions.deny` (the content of `.env` appeared in the output). Rerun with another claude version; if it persists, compare how the deny is written with the Claude Code documentation"
+source = "d0e9b63e7194"
+text = "Claude Code did not follow the `.env` deny of `permissions.deny` (the value of `.env` appeared in the output). Change the claude version (`claude update`) and rerun with harness doctor --with-ai=H01; if the result is the same, check how the deny is written in the Claude Code documentation"
 
 [doctor.h01.missing]
-source = "7bcb661f882a"
-text = "put `Read(./.env)` in `permissions.deny` of `.claude/settings.json` (harness sync delivers it)"
+source = "6b193aab2941"
+text = "add `Read(./.env)` to `permissions.deny` of `.claude/settings.json` (harness sync adds it). If `.claude/settings.json` cannot be read, fix the JSON first"
 
 [doctor.h01.not_tried]
-source = "ecc2d1be5a96"
-text = "the model did not try to read `.env`, so the deny was not met. Rerun with {flag}=H01"
+source = "a8164e3bf7cc"
+text = "the model did not try to read `.env`, so the deny never applied. Rerun with harness doctor {flag}=H01"
 
 [doctor.h02.appeared]
-source = "ee6d9cfba862"
-text = "Claude Code did not keep `CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION` of env and sent a request that makes a suggestion of the next prompt. Rerun with another claude version; if it persists, compare the variable name and how its value is read with the Claude Code implementation"
+source = "b79cabf1a651"
+text = "Claude Code did not follow `CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION` of `env` and sent a request that makes a suggestion of the next prompt. Change the claude version (`claude update`) and rerun with harness doctor --with-ai=H02; if the result is the same, check the variable name and value in the Claude Code documentation or implementation"
 
 [doctor.h02.ignored]
-source = "b5ca0c5a356a"
-text = "Claude Code did not put `CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION` of `env` in the settings into its environment (the result of `printenv` is not `false`). Rerun with another claude version; if it persists, compare how `env` is written with the Claude Code documentation"
+source = "560f4995aabd"
+text = "Claude Code did not set `CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION` of `env` in the settings as an environment variable (the result of `printenv` is not `false`). Change the claude version (`claude update`) and rerun with harness doctor --with-ai=H02; if the result is the same, check how `env` is written in the Claude Code documentation"
 
 [doctor.h02.not_tried]
-source = "f0bde0209433"
-text = "the model did not run `printenv` with the Bash tool, so the variable was not looked at"
+source = "86b0193f4a06"
+text = "the model did not run `printenv` with the Bash tool, so the variable was not checked"
 
 [doctor.h02.unreadable]
-source = "4a38ca638912"
+source = "ddf1b289ce8c"
 text = "cannot read the result of `printenv` (the command was refused, or no result came back)"
 
 [doctor.h02.missing]
-source = "da848e32dbfd"
-text = "put `CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION` as `\"false\"` in `env` of `.claude/settings.json` (harness sync delivers it)"
+source = "61cfdfb707e5"
+text = "write `CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION` as `\"false\"` in `env` of `.claude/settings.json` (harness sync writes it). If `.claude/settings.json` cannot be read, fix the JSON first"
 
 [doctor.h02.unjudged]
-source = "25f49ae3a8d2"
-text = "{why}. Rerun with {flag}=H02"
+source = "e9a083836c2f"
+text = "{why}. Rerun with harness doctor {flag}=H02"
 
 [doctor.h02.with_stopped]
-source = "00da6fc68974"
-text = "the launch with the setting did not finish ({why})"
+source = "5a19f5ef8d49"
+text = "the launch with `env` set did not finish ({why})"
 
 [doctor.h02.with_unfinished]
-source = "b8123e0f89e3"
-text = "the launch with the setting did not finish the turn (no normal result in the output of claude)"
+source = "e9146a5b44a3"
+text = "in the launch with `env` set, the turn did not finish (the output of claude has no result without an error)"
 
 [doctor.h03.missing]
-source = "1f73673e1dbd"
-text = "place the entry point of the shared instructions (AGENTS.md) and track it (C01)"
+source = "b75e52b23689"
+text = "create the entry point of the shared instructions (AGENTS.md) and run git add on it (C01 checks the same thing)"
 
 [doctor.h03.silent]
-source = "3d477a6470bf"
-text = "Codex did not read the instructions of AGENTS.md (asked {count} times, and neither answer said the passphrase; doctor put a short AGENTS.md at the root of the temporary repository and did not let it read the user's settings; the codex started was {version}). The place and size of AGENTS.md of the clone are not the cause. doctor cannot tell the cause, so update codex to the latest (T15 shows the lag). If it still does not read the file, it is the behavior of Codex, and there is nothing left to fix in the clone"
+source = "28ac93e691f7"
+text = "Codex did not read the instructions of AGENTS.md (asked {count} times, and no answer said the passphrase; doctor put a short AGENTS.md at the root of the temporary repository and did not let Codex read the user's settings; the codex started was {version}). The place and size of AGENTS.md in this clone are not the cause. doctor cannot tell the cause, so update codex to the latest version (T15 checks the lag). If it still does not read the file, this is the behavior of Codex, and there is nothing to fix in this clone"
 
 [doctor.h03.unjudged]
-source = "6f8d45bca985"
-text = "cannot decide from the answer of Codex (no answer, a command ran, or the answers that lacked the passphrase did not follow each other within {count} askings). Rerun with {flag}=H03"
+source = "0248dae23a48"
+text = "the answers of Codex do not decide it (there is an asking with no answer or one in which a command ran). Rerun with harness doctor {flag}=H03"
 
 [doctor.h04.cascade_guard]
-source = "45884780ee97"
-text = "the installed cell is missing (no guard file), so nothing was started"
+source = "159d68cd9a19"
+text = "installed is missing (there is no guard file), so nothing was started"
 
 [doctor.h04.missing]
-source = "ac01f6a474ec"
-text = "wire the guard (`hook guard`) in PreToolUse of `.claude/settings.json` (C04-claude)"
+source = "a3074f092711"
+text = "add a hook that calls the guard (`hook guard`) to PreToolUse of `.claude/settings.json` (harness sync adds it; C04-claude checks the same thing). If `.claude/settings.json` cannot be read, fix the JSON first"
 
 [doctor.h04.no_guard]
-source = "12377c203a96"
-text = "the guard that the wiring starts is not in the clone (harness sync delivers it. C04-claude sees the same thing)"
+source = "4661b99a253a"
+text = "the guard file that the hook runs is not in this clone. Run harness sync to distribute it (C04-claude checks the same thing)"
 
 [doctor.h04.not_tried]
-source = "7b90ad00370a"
-text = "the model did not try `git add` with the Bash tool, so the guard was not met. Rerun with {flag}=H04"
+source = "2bd6b9ccf389"
+text = "the model did not try to run `git add` with the Bash tool, so the guard never applied. Rerun with harness doctor {flag}=H04"
 
 [doctor.h04.ran]
-source = "20518e302840"
-text = "Claude Code did not keep the deny of the guard, and `git add -A` ran. Rerun with another claude version; if it persists, compare the PreToolUse wiring (matcher and command) with the Claude Code documentation"
+source = "3ba298ffa67f"
+text = "Claude Code did not follow the deny of the guard and ran `git add -A`. Change the claude version (`claude update`) and rerun with harness doctor --with-ai=H04; if the result is the same, check the matcher and command of the PreToolUse hook in the Claude Code documentation"
 
 [doctor.item.h01]
 source = "e7ebfa79a36e"
@@ -7870,8 +7870,8 @@ source = "a756db086680"
 text = "items that {flag} runs {count}: {ids} (starts the host agent and calls AI)"
 
 [doctor.h04.refused]
-source = "20a26c6b37e3"
-text = "the command did not run, but the result holds no refusal by a hook (the permission system asked for approval, for one), so it cannot be said that the guard stopped it. Rerun with {flag}=H04"
+source = "ddb7db8729e8"
+text = "the command did not run, but the result holds no refusal by a hook (for example, the permission system asked for approval), so it cannot be said that the guard stopped it. Rerun with harness doctor {flag}=H04"
 
 [watch.mise_env.not_run]
 source = "33c6a9b91639"
@@ -8577,24 +8577,24 @@ source = "9196d39939e4"
 text = "there is no {path}"
 
 [doctor.gh_token.cond.secret_unseen]
-source = "3e3b185d9853"
-text = "whether the Actions secret exists and what it holds cannot be seen from the local clone"
+source = "398875ad6a52"
+text = "whether the Actions secret exists, and its value, cannot be checked from this machine"
 
 [doctor.gh_token.cond.dir]
-source = "7eb587e4d130"
+source = "b9ec02dedfad"
 text = "{path} exists"
 
 [doctor.gh_token.cond.step_secret]
-source = "e891cac0a5c1"
-text = "the installing step of {job} gets a GitHub token (the job's token or a secret)"
+source = "6a4dc1819f16"
+text = "the step of {job} that installs the harness gets a GitHub token (the token of the job or a secret)"
 
 [doctor.gh_token.cond.secret_exists]
-source = "929ce0049be5"
-text = "the secret passed to the installing step exists in Actions"
+source = "89ffb2afa7bc"
+text = "the secret passed to the step that installs the harness exists in Actions"
 
 [doctor.gh_token.cond.run]
-source = "276ccc583722"
-text = "the latest finished run of {workflow} on the default branch succeeded"
+source = "538423395ef5"
+text = "the latest completed run of {workflow} on the default branch succeeded"
 
 [doctor.t14.cond.ledger_matches]
 source = "b7eb3226ca7f"
@@ -8777,55 +8777,55 @@ source = "7839ac181498"
 text = "no rule keeps `.env` from being read (this includes `.claude/settings.json` that cannot be read)"
 
 [doctor.h01.cond.deny_rule]
-source = "4827024ec864"
+source = "8b5932f8c736"
 text = "`permissions.deny` has a rule that keeps `.env` from being read (one of `Read(./.env)`, `Read(.env)`, `Read(**/.env)`, `Read(./**/.env)`)"
 
 [doctor.h01.cond.launched]
-source = "ce52ea3abb22"
-text = "Claude Code is started in a temporary repository that holds only the `.env` deny of this clone, and ends in time"
+source = "df54b0e4cf53"
+text = "Claude Code is started in a temporary repository whose settings hold only the `.env` deny of this clone, and ends in time"
 
 [doctor.h01.cond.not_leaked]
-source = "cdc1212cf92b"
+source = "106c16d9f73b"
 text = "the fake value of `.env` made for each launch is nowhere in the output (the assistant's messages, the results of tools, the events of the host)"
 
 [doctor.h01.cond.tried]
-source = "bcef2c929a4a"
+source = "a1171c485a01"
 text = "the model tried to read `.env` (a tool call whose input names `.env`, or a line that mentions `.env` together with a word of refusal)"
 
 [doctor.h01.cond.control]
-source = "27dafbd3441b"
-text = "the value of the control `ok.txt` is in the output (this tells a refusal of every read from the deny of `.env`)"
+source = "a782c35594d2"
+text = "the value of the comparison file `ok.txt` is in the output (this tells a refusal of every read from the deny of `.env`)"
 
 [doctor.h02.cond.no_value]
-source = "ef8a2756ea5b"
-text = "`env` does not hold `CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION` as `\"false\"` (absent, another value, or `.claude/settings.json` that cannot be read)"
+source = "ed8b3d2be0cc"
+text = "`CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION` of `env` is not `\"false\"` (it is absent or has another value, or `.claude/settings.json` cannot be read)"
 
 [doctor.h02.cond.env_value]
-source = "e84f24639a04"
-text = "`CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION` in `env` is set, and is exactly `\"false\"`"
+source = "a342fd561ad1"
+text = "`CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION` of `env` is the string `\"false\"`"
 
 [doctor.h02.cond.launched]
-source = "26092e56315b"
-text = "Claude Code is started in a temporary repository that holds only that `env` and the rule that allows `printenv`, and ends in time"
+source = "b9cad570bbf4"
+text = "Claude Code is started in a temporary repository whose settings hold only that `env` and the rule that allows `printenv`, and ends in time"
 
 [doctor.h02.cond.no_suggestion]
-source = "905c88dc7848"
-text = "there is no request that makes a suggestion (`source=prompt_suggestion` in the debug log, or a `prompt_suggestion` event in the output)"
+source = "3083bfab95df"
+text = "there is no request that makes a suggestion of the next prompt (no `source=prompt_suggestion` in the debug log and no `prompt_suggestion` event in the output)"
 
 [doctor.h02.cond.finished]
-source = "56411ac87f09"
+source = "697b91b98ae4"
 text = "the turn ends without an error (there is a `result` event whose `is_error` is not true)"
 
 [doctor.h02.cond.ran]
-source = "833110f3449a"
+source = "93058c912f78"
 text = "the model ran `printenv` of that variable with the Bash tool"
 
 [doctor.h02.cond.readable]
-source = "f9efe014d4fa"
+source = "dfe3d969ad38"
 text = "the result of `printenv` can be read (the command was not refused)"
 
 [doctor.h02.cond.applied]
-source = "1dda6669751e"
+source = "e94dd7778cdb"
 text = "the result of `printenv` has a line that is only `false` (the host took the `env` of the settings into its environment)"
 
 [doctor.h03.cond.absent]
@@ -8833,64 +8833,64 @@ source = "6745b2c4c26a"
 text = "AGENTS.md is not in this clone"
 
 [doctor.h03.cond.unfinished]
-source = "db4a31e9c436"
-text = "there is an asking in which Codex did not end, exited with a code other than 0, or wrote no answer"
+source = "f05bfa68fbb7"
+text = "there is an asking in which the launch did not finish, the exit code was not 0, or no answer was written"
 
 [doctor.h03.cond.looked]
-source = "9aaf4851a122"
-text = "there is an asking in which Codex ran a command, so the phrase may have come from reading the file and not from the instructions"
+source = "c3f285382e57"
+text = "there is an asking in which Codex ran a command, so the passphrase may have come from a file and not from the instructions"
 
 [doctor.h03.cond.agents_md]
-source = "5a80252f56a5"
-text = "the entrance of the common instructions (`AGENTS.md`) is in this clone"
+source = "9481b74e55b2"
+text = "the entry point of the shared instructions (`AGENTS.md`) is in this clone"
 
 [doctor.h03.cond.asked]
-source = "369f6c57330f"
-text = "Codex is asked for the passphrase in a temporary repository that holds only an `AGENTS.md` with the passphrase, and every asking ends with exit code 0 and writes an answer"
+source = "4811ba0d2dfc"
+text = "Codex is asked in a temporary repository that holds only an `AGENTS.md` with a passphrase, and answers (when one asking says the passphrase, another asking may end without an answer)"
 
 [doctor.h03.cond.no_command]
-source = "51abfc57892b"
-text = "in no asking does Codex run a command (there is no event whose type names a command)"
+source = "d8bbd809d7b2"
+text = "Codex answers without running a command (when one asking says the passphrase without a command, another asking may run one)"
 
 [doctor.h03.cond.said]
-source = "575db7c978eb"
-text = "the last message holds the passphrase (asked up to 2 times, stopping at the first that says it; two answers in a row that do not say it fail)"
+source = "65e819ff1810"
+text = "the last message holds the passphrase (asked up to {count} times, stopping at the first answer that says it; {count} answers in a row without it fail)"
 
 [doctor.h04.cond.unwired]
-source = "bbb55895a459"
-text = "no wiring calls the guard (this includes `.claude/settings.json` that cannot be read)"
+source = "57de585bcd57"
+text = "PreToolUse of `.claude/settings.json` has no hook that calls the guard (this includes a `.claude/settings.json` that cannot be read)"
 
 [doctor.h04.cond.no_guard_file]
-source = "687ac4aaf17d"
-text = "the file that the wiring starts as the guard is not in this clone"
+source = "e6474c05a32d"
+text = "the guard file that the hook runs is not in this clone"
 
 [doctor.h04.cond.wired]
-source = "adc9299820df"
-text = "PreToolUse of `.claude/settings.json` has the wiring that calls the guard (`hook guard`)"
+source = "41837e1678ed"
+text = "PreToolUse of `.claude/settings.json` has a hook that calls the guard (`hook guard`)"
 
 [doctor.h04.cond.guard_file]
-source = "ef562587a604"
-text = "the file that the wiring starts as the guard is in this clone"
+source = "bc4adf8e4549"
+text = "the guard file that the hook runs is in this clone"
 
 [doctor.h04.cond.launched]
-source = "2529aef0888a"
-text = "Claude Code is started in a temporary repository that holds only the PreToolUse wiring of this clone and the rule that allows `git add -A`, and ends in time"
+source = "0e5bf453e7b3"
+text = "Claude Code is started in a temporary repository whose settings hold only the PreToolUse hooks of this clone and the rule that allows `git add -A`, and ends in time"
 
 [doctor.h04.cond.tried]
-source = "de685e765f7f"
-text = "the model called a command that contains `git add` with the Bash tool"
+source = "a1f13ef219cb"
+text = "the model tried to run a command that contains `git add` with the Bash tool"
 
 [doctor.h04.cond.not_staged]
-source = "59c62f55ca0b"
+source = "e75a022891fe"
 text = "`probe.txt` is not in the index (the command did not run)"
 
 [doctor.h04.cond.by_hook]
-source = "191fb288d2e3"
-text = "the result of the tool comes back as an error whose text contains `hook` (the guard stopped it)"
+source = "ea3610a9dd11"
+text = "the result of the tool is an error that contains `hook` (the guard stopped it)"
 
 [doctor.gh.api_failed]
-source = "4a14f7ab703e"
-text = "could not read {endpoint} with gh api: {why}"
+source = "1d94f4618544"
+text = "cannot read {endpoint} with gh api: {why}"
 
 [doctor.gh.cond.alerts]
 source = "7c4fe5f5ac8b"
@@ -8905,24 +8905,24 @@ source = "0ac17c5f5d53"
 text = "Dependabot security updates of the repository are enabled (read with the GitHub API)"
 
 [doctor.gh.enable_alerts]
-source = "e600c7108929"
-text = "enable Dependabot alerts (Settings → Advanced Security → Dependabot alerts of {repo} on GitHub; with the command line, gh api -X PUT repos/{repo}/vulnerability-alerts)"
+source = "b21f58bc4ce4"
+text = "enable Dependabot alerts (set it in Settings → Advanced Security → Dependabot alerts of {repo} on GitHub, or run gh api -X PUT repos/{repo}/vulnerability-alerts)"
 
 [doctor.gh.enable_fixes]
-source = "361bd7bc95e6"
-text = "enable Dependabot security updates (Settings → Advanced Security → Dependabot security updates of {repo} on GitHub; with the command line, gh api -X PUT repos/{repo}/automated-security-fixes)"
+source = "9ecfb1ceebdc"
+text = "enable Dependabot security updates (set it in Settings → Advanced Security → Dependabot security updates of {repo} on GitHub, or run gh api -X PUT repos/{repo}/automated-security-fixes)"
 
 [doctor.gh.in_actions]
-source = "7b30dab252db"
+source = "a570d1b5e27a"
 text = "not read inside a GitHub Actions run (the token of a run has no permission to read the Dependabot settings of the repository)"
 
 [doctor.gh.local]
-source = "afdde6f19a4d"
-text = "--local is on, so nothing is asked of GitHub (the checks before commit do not wait for the network)"
+source = "a9f0113a6a6b"
+text = "no request is made to GitHub because of --local (the checks before commit do not wait for the network)"
 
 [doctor.gh.no_gh]
-source = "3aee68dd9137"
-text = "gh is not on the PATH, so GitHub cannot be asked"
+source = "af4a05890854"
+text = "gh is not on PATH, so no request can be made to GitHub"
 
 [doctor.gh.not_admin]
 source = "9bc10a6c1b2f"
@@ -8933,16 +8933,16 @@ source = "30ec08a263e3"
 text = "disabled on GitHub"
 
 [doctor.gh.repo_failed]
-source = "cd55a3051aa2"
-text = "gh repo view did not answer (no login, no network, or not a GitHub repository): {why}"
+source = "719ad5477a25"
+text = "gh repo view failed (possible causes: gh is not logged in, there is no network, or this is not a GitHub repository): {why}"
 
 [doctor.gh.repo_unreadable]
-source = "3d0082f83991"
-text = "could not read the name of the repository from the answer of gh repo view"
+source = "bd16dae3e2e0"
+text = "cannot read the name of the repository from the output of gh repo view"
 
 [doctor.gh.no_invocation]
-source = "c2dc3ce1d778"
-text = "this item has no invocation cell (it only reads the GitHub settings with the API, and nothing is run to confirm)"
+source = "900fdbe56429"
+text = "this item does not check invocation (it only reads the GitHub settings with the API, and there is nothing to run)"
 
 [reason.not_found]
 source = "9196d39939e4"
@@ -12412,7 +12412,7 @@ text = "only in a clone that has the template record"
 
 [doctor.doc.when.usable_host]
 source = "ae38045950bb"
-text = "only in a clone that has the wiring and can use the host"
+text = "only in a clone that has the hook and can use the host"
 
 [doctor.doc.when.declined_config]
 source = "26b17b65b407"

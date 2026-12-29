@@ -25,7 +25,10 @@ fn h02_is_decided_by_the_environment_and_by_the_request_for_a_suggestion() {
     let rows = rows_of(&setup.doctor(&["--with-ai=H02"], &[("FAKE_IGNORE", "1")]));
     expect_cells(&rows, "H02", ["pass", "pass", "fail"]);
     assert!(
-        rows["H02"]["remediation"].as_str().unwrap_or_default().contains("要求"),
+        rows["H02"]["remediation"]
+            .as_str()
+            .unwrap_or_default()
+            .contains("リクエスト"),
         "{}",
         rows["H02"]
     );
