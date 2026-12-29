@@ -414,7 +414,7 @@ shims があるとは限らないためである。フックが実行するコ�
 
 ## 配布する文書を書くときの規則
 
-- リンクは `docs/` の中だけにする。skill・フックの README・ツールの README は名前で指す。`docs/` の外への相対パスは、この
+- リンクは `docs/` の中だけにする。skill と README は名前で指す。`docs/` の外への相対パスは、この
   リポジトリと派生リポジトリで一致しないためである。
 - サブコマンドは `harness <サブコマンド>` の形で書き、bootstrap のパスはコードブロックの例の中だけに書く。パスは 2 つの
   リポジトリで違い、インラインコードのパスは文書のチェックが実在を確認する。
@@ -682,7 +682,7 @@ commit は clone の git のフック（commit 前のチェック）を通す。
 
 - 固定を上げたときは、新旧のバージョンと commit を示し、`.agents/harness/bin/bootstrap restart --resume` で再起動することを知らせる。
   このフックは前のバージョンの `harness` で動いているので、新しいバージョンで動くには再起動が要る。Organizer は全 Worker の
-  再起動を確認する（→ [複数エージェントで回す / 判断の落とし穴](../src/agents_harness/docs/multi-agent.md#判断の落とし穴)）。
+  再起動を確認する（→ [セッションの起動と管理 / 再起動したことの確認](../src/agents_harness/docs/sessions.md#再起動したことの確認)）。
 - 上げないときは、新しい Release があることと、上げない理由と、すること（`harness sync --to <最新>`・pull・PR）を知らせる。
   `auto_update` が false でも知らせる。
 

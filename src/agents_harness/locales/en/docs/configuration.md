@@ -516,7 +516,7 @@ rejections. Issues, commit messages, documents, and the titles, bodies and comme
   would differ between the agents of the same repository.
 - The text an agent writes is told by the rule in the role text. The role text is a fixed text, so it says only "the configured language (the default is English)",
   and the value for this repository is told in one sentence by the notice at the start of the session, at the start of a session that has a role, after a compaction of the conversation, and in the new conversation after `/clear`. A session without a role, and
-  Codex, which has no SessionStart wiring, read the rule in [The flow of messages](./multi-agent.md#the-flow-of-messages).
+  Codex, which has no SessionStart wiring, read the rule in [Content and recipients](./multi-agent.md#content-and-recipients).
 - The bodies the harness builds are also written in this language: the sentences that `harness tasks assign`, `report` and `reject` add, and the notices the watch sends to the Organizer
   (a Worker that is idle without reporting, a Worker whose session is gone, little free disk space, and the one line of a scheduled delivery) and the answer `harness` returns to the sender when an entry of Codex's outbox could not be delivered. The watch serves several repositories in one process, so
   the language of its notice is read from the settings of the repository the notice is about. The text of a request that the user wrote with `harness schedule` is not

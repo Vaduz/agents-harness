@@ -273,7 +273,7 @@ busy と waiting のセッションは再起動しません。バックグラウ
 
 `.config/agent-harness.toml` の `[watch]` に `sessions_auto_restart = false` を書きます。`tools = false` のときも、バージョンを読まないので再起動しません。`harness watch --once` は再起動しません。すでに動いている `harness watch` の動作は、起動し直すまで変わりません。
 
-担当が終わった Worker には、この機能とは別に、Organizer が `harness restart --worker <番号> --closed` を実行します。既定の設定（`worker_on_close = "auto"`）では、CLI が古ければペインを起動し直し、古くなければ `/clear` を送ります。Codex のペインは起動し直します（→ [src/agents_harness/docs/multi-agent.md / Organizer と Worker](../src/agents_harness/docs/multi-agent.md#organizer-と-worker)）。
+担当が終わった Worker には、この機能とは別に、Organizer が `harness restart --worker <番号> --closed` を実行します。既定の設定（`worker_on_close = "auto"`）では、CLI が古ければペインを起動し直し、古くなければ `/clear` を送ります。Codex のペインは起動し直します（→ [src/agents_harness/docs/sessions.md / 担当が終わった Worker](../src/agents_harness/docs/sessions.md#担当が終わった-worker)）。
 
 # clone グループ
 

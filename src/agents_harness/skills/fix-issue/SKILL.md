@@ -65,11 +65,11 @@ Organizer が居ないとき（clone が 1 つのリポジトリなど）は、�
     - push の形: サマリを投稿してから Issue を `completed` として閉じ、closed になったことを確認する。先に自動クローズされていた場合も、完了サマリの投稿は省略しない。
       Organizer が居るとき（複数エージェントで回しているとき）は閉じない。サマリを投稿したら
       `harness tasks report <Issue番号> --summary '…'` で Organizer へ報告し（内容の無い報告は断られる）、閉じるのは Organizer が自分の clone で検証してから（→
-      [複数エージェントで回す / Organizer と Worker](../../docs/multi-agent.md#organizer-と-worker)）。
+      [複数のエージェントで作業する / レビューと受け入れ](../../docs/multi-agent.md#レビューと受け入れ)）。
     - PR の形: Issue は自分では閉じず、PR も自分では merge しない。サマリを投稿したら、PR を出したことを報告する。merge で `Fix #<Issue番号>` が Issue を閉じる。
       merge するのは、PR をレビューする Organizer。`harness tasks report` で Organizer へ報告し、
       Organizer が PR を自分の clone で検証してから merge する（→
-      [複数エージェントで回す / Organizer と Worker](../../docs/multi-agent.md#organizer-と-worker)）。
+      [複数のエージェントで作業する / レビューと受け入れ](../../docs/multi-agent.md#レビューと受け入れ)）。
 11. 作業ツリーの最終状態を確認する（残した生成物が無いか・push 済みか）。
 12. ユーザへの最終報告に、変更概要・コミット（PR の形では PR のアドレス）・実行した検証・Issue コメントと、閉じた結果（PR の形では、PR を出して merge を待つこと。push の形で Organizer が居るときは、閉じずに報告したこと）を含める。
 

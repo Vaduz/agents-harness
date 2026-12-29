@@ -13,8 +13,8 @@
   止める側と止めない側の 2 系統があり、混ぜない →
   [hook は止める側と止めない側に分ける](./hooks.md#hook-は止める側と止めない側に分ける)）と、検査する対象ごとの
   道具に分かれる（→ [道具は検査する対象ごとに分ける](#道具は検査する対象ごとに分ける)）。判定表は crate の
-  統合テスト（tests/ の下）と、同じファイルの単体テスト。どの hook がどちらの系統かは hook の README の
-  「止める側（PreToolUse guard）」、置き場の一覧と規約は道具の README の「意味空間で分ける」。
+  統合テスト（tests/ の下）と、同じファイルの単体テスト。どのフックが止める側かは
+  [止める権限は 1 か所に閉じる](./hooks.md#止める権限は-1-か所に閉じる)にある。
 - `src/agents_harness/` — package。実行ファイルが build のときに取り込んで同梱するもの（届ける文書と設定と、
   TypeScript の検査器）。派生リポジトリにも開発用の build にも同じ読み方で届く。
   - `src/agents_harness/bin/bootstrap` — bootstrap（POSIX の sh）。派生リポジトリへ `.agents/harness/bin/bootstrap` として

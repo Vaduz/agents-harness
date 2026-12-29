@@ -77,7 +77,7 @@ mod tests {
         }
     }
 
-    /// The delays are written out where a reader looks (the help, the delivered documents, the upgrade note), so a change of `RETRY_DELAYS` that leaves one of them behind fails here.
+    /// The delays are written out where a reader looks (the help, the upgrade note), so a change of `RETRY_DELAYS` that leaves one of them behind fails here.
     #[test]
     fn the_texts_that_name_the_delays_name_the_ones_the_hook_uses() {
         let minutes: Vec<u64> = RETRY_DELAYS.iter().map(|delay| delay.as_secs() / 60).collect();
@@ -99,14 +99,8 @@ mod tests {
             let (last, rest) = words.split_last().expect("delays");
             format!("{} and {last} minutes", rest.join(", "))
         };
-        let japanese_texts = [
-            include_str!("../mod.rs"),
-            include_str!("../../../../../src/agents_harness/docs/multi-agent.md"),
-        ];
-        let english_texts = [
-            include_str!("../../../../../src/agents_harness/locales/en/help.toml"),
-            include_str!("../../../../../src/agents_harness/locales/en/docs/multi-agent.md"),
-        ];
+        let japanese_texts = [include_str!("../mod.rs")];
+        let english_texts = [include_str!("../../../../../src/agents_harness/locales/en/help.toml")];
         for text in japanese_texts {
             assert!(text.contains(&japanese(&minutes)), "{}", japanese(&minutes));
         }

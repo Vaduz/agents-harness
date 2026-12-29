@@ -41,6 +41,7 @@ TypeScript の検査器（exports・cycles・mocks・deps）を bun で起動す
   届く場所（scripts）に置く。却下した案: 最上位の prettier の指定を残す形（写す手順が scripts と devDependencies に
   限られるので届かない）。
 - 出どころ: 2026-09-27。Organizer（Worker の実測を受けて起票し、検証して閉じた）。
+- 追記（2026-12-30。`src/agents_harness/package.fragment.json` の `_comment` から移した経緯）: 断片の `devDependencies` は、同梱の `.ts` とそのテストが派生リポジトリの clone にあった頃の宣言を引き継いでいる。
 
 # TypeScript の検査器は同梱の .ts をバージョンごとの cache に書き出して bun で起動する
 
@@ -674,3 +675,17 @@ TypeScript の検査器（exports・cycles・mocks・deps）を bun で起動す
 - 理由と却下した案: 却下した案: 言語ごとに別のハーネスを持つ形。核は言語に依らず同じで、そこがハーネスの本体である。ハーネスを分けると
   核の修正を何本にも写すことになり、「2 つの写しが別々に古くなる」という、このハーネスが解こうとしている問題になる。
 - 出どころ: 2026-12-30 に配布する文書（languages.md）から移した。
+
+# 配布するツールのバージョンはマイナーまで固定し、yamllint が使う uv も宣言する
+
+- 症状（実測）: linter はバージョンで指摘が変わる。0.x は互換の約束が無く、ruff はバージョンアップで既定の規則が増えることがある。固定しないと、コードを変えていない commit が別のマシンで失敗する。yamllint は mise の pipx backend で入り、uv を使う。uv の無いクラウドのコンテナで、派生リポジトリがインストールできなかった。`mise ls --current` などのバージョンの解決はレジストリにリクエストすることがあるので、ツールを宣言した clone の点検はネットワークに接続することがある。
+- 決定: `src/agents_harness/harness-tools.toml` のバージョンは、1.x のツールも含めてマイナーまで固定する。uv も宣言する。固定を変えるときは、新しいバージョンで一度実行してから変える。どの拡張子でどのツールを実行するかは、このファイルに書かない（定義は `crates/agents-harness/src/languages/linters.rs` の `LINTERS`）。
+- 理由と却下した案: 0.x は互換の約束が無いのでマイナーの固定が要り、1.x のツールも同じ細かさにそろえる。却下した案の記録は残っていない。
+- 出どころ: 決めた日と人の記録は残っていない。2026-12-30 に、Worker が `src/agents_harness/harness-tools.toml` のコメントから移した。
+
+# 同梱の exports の --next-dirs と --pages-functions-dir の既定は空にする
+
+- 症状（実測）: 移植元のリポジトリのチェッカーは `web/`・`admin/`・`functions/` のディレクトリ名を固定の値で持っていた。その名前のディレクトリを持たないリポジトリでは、何も起きず、ユーザが気付けなかった。測った日は残っていない。
+- 決定: `--next-dirs` と `--pages-functions-dir` の既定は空にする。渡さなければ、名前だけで決まるフレームワークの規約（`generateStaticParams`・`onRequestGet` など）は適用しない。
+- 理由と却下した案: ディレクトリ名はリポジトリごとに違う。却下した案は、固定の名前を既定に持つ形（上の症状）。
+- 出どころ: 決めた日と人の記録は残っていない。2026-12-30 に、Worker が `src/agents_harness/README.md` から移した。

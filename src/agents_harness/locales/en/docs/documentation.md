@@ -66,10 +66,9 @@ itself. These are documents whose content is rewritten after they are copied, su
 Links from the documents delivered by the harness (under `docs/`) point only to documents in the same location.
 Paths to things outside that location do not match in a derived repository, so name them instead of linking.
 
-- Things outside that location are skills, the hook README, the tool README, and the documents of the derived
-  repository.
-- Call a skill by its skill name. Call a README by what it is the README of, such as "the hook README" or "the tool
-  README". To point to a section, put the heading text in quotation marks.
+- Things outside that location are skills, READMEs, and the documents of the derived repository.
+- Call a skill by its skill name. Call a README by what it is the README of, such as "the README of
+  `src/agents_harness/`". To point to a section, put the heading text in quotation marks.
 - In body text, write a command that starts a tool in the form `harness <subcommand>`. Write the bootstrap path only in
   examples inside code blocks.
 - The checks do not follow a rename of a heading, so name a heading outside that location only when it is what the

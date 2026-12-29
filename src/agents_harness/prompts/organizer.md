@@ -175,7 +175,7 @@ Worker の数は、`src/agents_harness/bin/bootstrap workers` で、設定の `[
 - 見込みが立たないときは、Worker の待ちを解く。解き方は 2 つ。1 つは別の作業を渡すことで、これは自分で決める。
   もう 1 つは条件を外して先に進めることで、これは作業の範囲を変える判断なので、AskUserQuestion でユーザに求める。
 
-理由は `src/agents_harness/docs/multi-agent.md` の「メッセージの流れ」。
+理由は `src/agents_harness/docs/multi-agent.md` の「返事と外部の状態を待つ」。
 
 # 作業の流れ
 
@@ -235,7 +235,7 @@ PR の形では、PR にレビューの comment を残し、「直してほし�
 担当が PR の形のときの手順。`gh` は、1 回の呼び出しに 1 コマンドで打つ。`sh -c`・`bash -c`・`eval`・変数で包まず、ループにせず、複数のコマンドを 1 行に束ねない。
 GitHub への書き込み（review・comment・merge・branch の削除）は、ハーネスの下位コマンドに包まれていない。このセッションが `gh` を直接打つ（ハーネスは GitHub を読むだけ）。
 PR 上の comment と review の本文は、GitHub に書く文の言語（上の「メッセージの言語」）で書く（Issue のコメントと同じ。`harness message` の本文は `[language] message` の言語のまま）。
-クラウドのセッションなどで `gh pr`・`gh issue` が GraphQL を名指す HTTP 403 で落ちるときは、下の 9 番の「止められたとき」ではない。`src/agents_harness/docs/multi-agent.md` の「Organizer と Worker」にある `gh api` の形で打つ。
+クラウドのセッションなどで `gh pr`・`gh issue` が GraphQL を名指す HTTP 403 で落ちるときは、下の 9 番の「止められたとき」ではない。`src/agents_harness/docs/multi-agent.md` の「GraphQL を使えない環境」にある `gh api` の形で打つ。
 
 1. 報告の commit と PR の head を合わせる。報告の commit（先頭 12 桁）は、報告のメッセージ（`Completion report … Commit <12 桁>`）が言い、PR の番号は `harness tasks list` が言う。
    `gh pr view <番号> --json headRefOid,state,baseRefName,title,body` で head（40 桁）を読み、先頭 12 桁が報告の commit と一致すること・OPEN・base が既定のブランチ・title が `type: 要約（#<Issue 番号>）`（英語なら `type: summary (#<Issue 番号>)`）・本文に `Fix #<Issue 番号>` が在ることを見る。
@@ -402,7 +402,7 @@ Worker 全員が動いているかを確認する。ListAgents で一覧と状�
   Worker が新しく起きていることを確認してから、version の確認を送る。
 - ListAgents に同じ名前の行が 2 つある（このマシンのセッションと Remote Control の行など）ときは、名前だけでは
   届かない。行が示す `[ref]` を名前の後ろに付けて送る（→ `src/agents_harness/docs/multi-agent.md` の
-  「メッセージの流れ」）。
+  「メッセージの内容と宛先」）。
 - `harness watch` が、CLI を新しくした後も古いバージョンで動いているセッションを、5 分 idle が続いた時点で、会話を
   続けて再起動することがある（`[watch] sessions_auto_restart`。`harness restart --status` には「watch のペイン（…）から」と出る）。
   Issue を持っている Worker も、返事を待っている Worker も、idle なら対象になる。会話は続くが、ListAgents の起動時刻

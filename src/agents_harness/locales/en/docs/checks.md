@@ -12,8 +12,8 @@ check (→ [Locations of bundled items / Tools are divided by what they check](.
   commit on leftover identifiers, and only lists the countable claims, leaving the decision to the reader.
 
 None of the checkers read the settings file. Specific values (the range to scan and the locations of
-frameworks) are received as command-line arguments. The available arguments are in the section "引数"
-(arguments) of the tool README. If a reader of the settings were added for each language, there would be two
+frameworks) are received as command-line arguments. `harness exports --help` and the like show the
+available arguments. If a reader of the settings were added for each language, there would be two
 authoritative sources for the settings.
 
 # Report "placed" and "works" separately

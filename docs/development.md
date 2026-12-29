@@ -73,8 +73,8 @@ src/agents_harness/bin/bootstrap git-hooks
 cd tests && bun install
 ```
 
-4 の `bun install` は、ネットワークが必要になる。入れ方と、ルートの `node_modules` を symlink にする理由は
-[src/agents_harness/README.md / 単体テストの回し方](../src/agents_harness/README.md#単体テストの回し方)にある。
+4 の `bun install` は、ネットワークが必要になる。ルートに `node_modules` の symlink ができる理由は
+[TypeScript のテストと doctor](#typescript-のテストと-doctor)にある。
 
 ## 開発用のツールのバージョン
 
@@ -246,6 +246,13 @@ mise が無いマシンでは、`rust` の lane は実行していないこと�
 - TypeScript のチェッカーのテスト（`tests/` の下の `*.test.ts`）は、`lint` の lane の `ts-unit` のステップが実行する。依存を入れていない clone と
   bun が無いマシンでは、実行せず 1 行を出力して通る（→
   [docs/decisions/languages.md / TypeScript の判定表は tests/ に置き ts-unit の工程で回す](./decisions/languages.md#typescript-の判定表は-tests-に置き-ts-unit-の工程で回す)）。
+- テストは `tests/` の下に、`src/agents_harness/` と同じ相対パスで置き、`src/agents_harness/` の下の実体を相対パスで import する。
+- 手動では、リポジトリのルートで `bun test ./tests` を実行する。
+- 依存は `cd tests && bun install` で入れる。`tests/package.json` の `postinstall` が、ルートの `node_modules` を `tests/node_modules` への
+  symlink にする。ルートに symlink でない `node_modules` があるときは変えない。
+  - チェッカーは実行時に `typescript` を import し、bun は import するファイルの祖先の `node_modules` を検索する。`bun test` は `NODE_PATH` を
+    読まないので、この symlink が無いと、`typescript` を import するテストが読み込みに失敗する（bun 1.4.2）。
+  - ルートの `node_modules` は言語ガードの判定に使わないので、symlink があっても `[node] enabled = "auto"` の結果は変わらない。
 - `doctor` の lane は、このリポジトリをハーネスのリポジトリの形として点検し（`doctor --local`）、fail が 0 であることを確認する。どの機能をどの
   チェックが確認するかの一覧は、`src/agents_harness/harness-features.toml` と doctor の出力にある。
 
@@ -301,10 +308,20 @@ src/agents_harness/bin/bootstrap check-derived --language en
 
 実行する人と時期:
 
-- seed（`src/agents_harness/template/`）・`init`・`sync`・`template` の実装を変えた Worker は、完了報告の前に実行し、結果を報告に書く。
+- 次のどれかを変えた Worker は、完了報告の前に実行し、結果を報告に書く。
+  - seed（`src/agents_harness/template/`）と、seed の単位の一覧（`src/agents_harness/harness-template.toml`）。
+  - `init`・`sync`・`template` の実装。
+  - `src/agents_harness/` の下の TypeScript。
+  - `src/agents_harness/package.fragment.json`。
+  - 配布するファイルの一覧（`src/agents_harness/harness-delivery.toml`）と、フックの設定（`src/agents_harness/wiring/`）。
 - Organizer は、バージョンの tag を作成する前に実行する。
 
-詳しい説明は `src/agents_harness/README.md` の「派生リポジトリで通るかを見る」にある。
+コマンドが何を確認するかとオプションは、`check-derived -h` で表示する。
+
+- `--package-dir <dir>` は、このコマンド自体が失敗を検出できるかを確認するためのオプションである。変異を入れた実行ファイルを置いて実行し、
+  失敗することを確認する。node を条件にする単位は、置いた実行ファイルが同梱する seed の一覧で決まる。
+- seed の `docs/harness/overview.md` に `[git.pre_commit] steps` の例が見つからないときは、確認を飛ばさずに失敗にする。節を動かしたときに、
+  例の確認が気付かれずに無くならないためである。
 
 ## 言語ガードの確認
 

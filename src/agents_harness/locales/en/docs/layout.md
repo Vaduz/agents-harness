@@ -18,9 +18,8 @@ in neither are placed directly under the root.
   [Hooks are divided into the blocking side and the non-blocking side](./hooks.md#hooks-are-divided-into-the-blocking-side-and-the-non-blocking-side))
   and tools for each target of checking (→ [Tools are divided by what they check](#tools-are-divided-by-what-they-check)).
   The decision tables are the integration tests of the crate (under tests/) and the unit tests in the same files.
-  Which hook belongs to which kind is in "止める側（PreToolUse guard）" (the blocking side) of the hook README, and
-  the list of locations and the conventions are in "意味空間で分ける" (divide by area of meaning) of the tool
-  README.
+  Which hook is on the blocking side is written in
+  [The authority to block is confined to one place](./hooks.md#the-authority-to-block-is-confined-to-one-place).
 - `src/agents_harness/`: the package. What the executable takes in and bundles at build time (the delivered
   documents, the settings, and the TypeScript checkers). It reaches derived repositories and development builds,
   and is read in the same way in both.
