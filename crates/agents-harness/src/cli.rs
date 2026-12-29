@@ -520,7 +520,7 @@ pub const COMMANDS: &[Command] = &[
             )
         },
     },
-    // The list of Issue-number references in the tracked files (→ docs/development.md#決定の記録の置き場と-1-件の形).
+    // The list of Issue-number references in the tracked files (→ docs/development.md#決定の記録の保存先と-1-件の形式).
     Command {
         name: "issue-refs",
         group: Group::Develop,
@@ -1988,7 +1988,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         _ => None,
     }
 }
-/// Development-only subcommands not shown in the `--help` table (they print the bundled list. docs/development.md#開発用の環境と自己検査). Hidden subcommands that
+/// Development-only subcommands not shown in the `--help` table (they print the bundled list. docs/development.md#開発用のビルドと-bootstrap). Hidden subcommands that
 /// print answers for the library parts are held by dev.
 const BUNDLED: &str = "__bundled";
 

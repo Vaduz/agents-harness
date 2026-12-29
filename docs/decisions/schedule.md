@@ -2,7 +2,7 @@
 
 決まった時刻に、watch が、リポジトリの Organizer のセッションへ依頼の文をメッセージで届ける仕組みと、その依頼を届けてよいとマシンの持ち主が承認する形に関する決定を置く。
 置き場と 1 件の形は
-[docs/development.md / 決定の記録の置き場と 1 件の形](../development.md#決定の記録の置き場と-1-件の形)にあり、使い方は
+[docs/development.md / 決定の記録の保存先と 1 件の形式](../development.md#決定の記録の保存先と-1-件の形式)にあり、使い方は
 [docs/commands.md / schedule](../commands.md#schedule)と
 [docs/dashboard.md / 見えるもの](../dashboard.md#見えるもの)にある。メッセージの道は
 [docs/decisions/message.md / Claude と Codex のメッセージは harness が中継し、通知の 1 行だけをペインへ打つ](./message.md#claude-と-codex-のメッセージは-harness-が中継し通知の-1-行だけをペインへ打つ)、

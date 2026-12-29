@@ -1,6 +1,6 @@
 //! `issue-refs`: finds Issue-number references (`#` followed by digits) in the tracked files of the harness repository.
 //! The Issues will not be readable once the repository is published, so a decision must be pointed at through the
-//! decision records under `docs/decisions/` instead (→ docs/development.md#決定の記録の置き場と-1-件の形).
+//! decision records under `docs/decisions/` instead (→ docs/development.md#決定の記録の保存先と-1-件の形式).
 //!
 //! It stops by default and `--no-gate` only lists, like the other review tools (→
 //! src/agents_harness/docs/documentation.md#定期精査のうち-commit-を止めるのは識別子だけ). It is a developer
@@ -20,7 +20,7 @@ use crate::msg;
 pub fn description() -> String {
     msg!(
         "issue_refs.help",
-        "追跡済みのファイルの中の Issue 番号の参照（# と数字の並び）を一覧にする（→ {ref:docs/development.md#決定の記録の置き場と-1-件の形}）。
+        "追跡済みのファイルの中の Issue 番号の参照（# と数字の並び）を一覧にする（→ {ref:docs/development.md#決定の記録の保存先と-1-件の形式}）。
 
     issue-refs            1 件でも在れば exit 1
     issue-refs --no-gate  一覧を出すだけ（exit 0）
@@ -113,7 +113,7 @@ pub fn main(args: &[String]) -> i32 {
         msg!(
             "issue_refs.fix",
             "Issue 番号の参照が {count} 件ある。番号を書かず、決定の記録（docs/decisions/）を指す形に直す（→ \
-             {ref:docs/development.md#決定の記録の置き場と-1-件の形}）",
+             {ref:docs/development.md#決定の記録の保存先と-1-件の形式}）",
             count = hits.len()
         )
     })

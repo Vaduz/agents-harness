@@ -2,7 +2,7 @@
 
 リポジトリが設定に書いたコマンドを、エージェントの作業の決まった時点（フェーズ）で、ハーネスが回す仕組みに関する決定を置く。
 置き場と 1 件の形は
-[docs/development.md / 決定の記録の置き場と 1 件の形](../development.md#決定の記録の置き場と-1-件の形)にあり、使い方は
+[docs/development.md / 決定の記録の保存先と 1 件の形式](../development.md#決定の記録の保存先と-1-件の形式)にあり、使い方は
 [docs/commands.md / phases](../commands.md#phases)と
 [src/agents_harness/docs/configuration.md / 決まった時点で回すコマンドは [phase] に書く](../../src/agents_harness/docs/configuration.md#決まった時点で回すコマンドは-phase-に書く)にある。
 同じように設定のコマンドを回す `[[watch.after_pull]]` は

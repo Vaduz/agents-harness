@@ -258,7 +258,7 @@ fn hook_install_hint() -> String {
     }
     // Guide with the bootstrap path, not the bare harness (same as steps_for in the Skip branch). In the harness
     // repository, the bare harness launches the version installed on the user's machine, not the build of this clone
-    // (→ docs/development.md#このリポジトリの配置).
+    // (→ docs/development.md#このリポジトリのフックの設定).
     msg!(
         "doctor.c12.git_hooks",
         "{entry} git-hooks（この clone の core.hooksPath を {dir} へ向ける）",

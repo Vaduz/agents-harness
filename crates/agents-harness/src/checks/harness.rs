@@ -112,7 +112,7 @@ const TABLE: &[Entry] = &[
     // seeds' table of contents, so it runs even for documentation-only changes.
     docs_entry("template-ledger", Cmd::Dev("template-ledger --check")),
     // The Issue-number references in the tracked files. The references have been replaced by the decision records, so
-    // this stage stops on even one new reference (→ docs/development.md#決定の記録の置き場と-1-件の形).
+    // this stage stops on even one new reference (→ docs/development.md#決定の記録の保存先と-1-件の形式).
     docs_entry("issue-refs", Cmd::Dev("issue-refs")),
     // The copies of the subcommand descriptions in the comments of the dispatcher against the `-h` output (→
     // docs/decisions/docs-checks.md#下位コマンドの説明の正本は--h-でありコードのディスパッチャーのコメントに写す).

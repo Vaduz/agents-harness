@@ -1,7 +1,7 @@
 //! The bundled delivery data (the tracked files of src/agents_harness/ that build.rs copied to OUT_DIR/data).
 //!
 //! Paths are relative to src/agents_harness/. The development subcommand
-//! `__bundled` lists all bundled paths and their sha256 (not shown in the `--help` table. docs/development.md#開発用の環境と自己検査).
+//! `__bundled` lists all bundled paths and their sha256 (not shown in the `--help` table. docs/development.md#開発用のビルドと-bootstrap).
 
 use std::fs;
 use std::io;

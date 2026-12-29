@@ -1,7 +1,7 @@
 # doctor — 決定の記録
 
 点検（doctor）と、その判定表（doctor-cases）についての決定を、話題ごとに並べる。置き場と 1 件の形は
-[docs/development.md / 決定の記録の置き場と 1 件の形](../development.md#決定の記録の置き場と-1-件の形)にある。
+[docs/development.md / 決定の記録の保存先と 1 件の形式](../development.md#決定の記録の保存先と-1-件の形式)にある。
 欄の値と項目の状態の意味は [src/agents_harness/docs/checks.md / 欄の値と項目の状態](../../src/agents_harness/docs/checks.md#欄の値と項目の状態)にある。
 項目の名前（C05・T10 など）は、点検の項目の id である。
 
