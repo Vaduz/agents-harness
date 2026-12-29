@@ -118,7 +118,7 @@ build に関する決定を残す。手順の本文は `docs/development.md`・`
   （写すときは cp の子、書くときは sh の cat の子）。判定表のプロセスは、置く実行ファイルを書き込みのために開かない。
   判定表の側は `crates/agents-harness/tests/common/mod.rs` の `copy_exec` と `write_exec` を使い、単体テストの側は
   `crates/agents-harness/src/process/test_exec.rs` のテスト用のモジュール `test_exec` を使う。この決まりは `docs/development.md` の
-  自己検査の節に 1 文で置く。直した後は、同じ繰り返しで ETXTBSY が 0 回（判定表 400 回、単体テスト 160 回）になった。
+  「commit 前のチェック」の節に 1 文で置く。直した後は、同じ繰り返しで ETXTBSY が 0 回（判定表 400 回、単体テスト 160 回）になった。
   inode の再利用による不安定さは、入れ替わった lock の例を、同時に在る別のファイルの識別子で作る形に直した。
 - 理由と却下した案: 競合の正体は、書いたスレッドと別のスレッドの子が fd を受け継ぐことで、パスの共有ではない。却下した案:
   並行の度合いを下げて隠す形（競合は残る）。close-on-exec を確認する形（標準ライブラリは既に付けて開いており、別スレッドの

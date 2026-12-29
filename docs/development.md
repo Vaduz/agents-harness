@@ -5,6 +5,7 @@
 [docs/upgrade.md / バージョンアップ](./upgrade.md#バージョンアップ)にある。
 実物の Claude と Codex を、ユーザの設定と分けて測る手順は [docs/host-measurement.md / 実物の Claude と Codex を測る](./host-measurement.md#実物の-claude-と-codex-を測る)にある。
 Release を作る手順は [docs/release.md / Release の手順](./release.md#release-の手順) にある。
+派生リポジトリがハーネスを受け取って起動する仕組みは [docs/distribution.md / 派生リポジトリへの配布](./distribution.md#派生リポジトリへの配布) にある。
 
 # このリポジトリのフックの設定
 
