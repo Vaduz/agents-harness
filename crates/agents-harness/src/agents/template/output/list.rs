@@ -146,7 +146,7 @@ pub fn render(plan: &Plan, checking: bool) {
         "{}",
         msg!(
             "template.plan_head",
-            "これから触るもの（template apply。同梱のテンプレート: {version}。単位はまとめて適用するファイルのグループ）",
+            "適用の予定（template apply。同梱のテンプレート: {version}。単位はまとめて適用するファイルのグループ）",
             version = plan.version
         )
     );

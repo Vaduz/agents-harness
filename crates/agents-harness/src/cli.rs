@@ -1355,7 +1355,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         // - It is decided in this order: --version, the pin recorded in this clone, the latest Release. The latest Release is looked up with mise latest, as sync --to latest does, and follows your minimum_release_age.
         // - If the latest Release is newer than the running version, it is installed with mise and its init takes over, so the seeds are those of that version as well. --dry does not hand over and installs nothing.
         // - If the latest Release is older than the running version, the version is not lowered: the running version is pinned.
-        // - If the latest Release cannot be looked up, installed or started, the running version is pinned, init goes on, and the reason is printed.
+        // - If the latest Release cannot be looked up, installed or started, the running version is pinned and init goes on. The reason, and that --version <tag> names another version, are printed in step 1 and at the top of "next steps" (the exit code does not change).
         // - If the version to pin differs from the running version (with --version or a recorded pin), the seeds are not applied, and "next steps" shows the command that applies them with the pinned version.
         //
         // The language (of the delivered documents, role prompts, seeds and comments of the settings file; repository of [language] in the settings):
@@ -1368,11 +1368,12 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //     o overwrite: keep the original file as <name>.orig and use the bundled version. If .orig exists, <name>.<date>.orig is used, and if that exists too, <name>.<date>-2.orig.
         //     m merge: keep the original file in the same way, and merge with the lines that both versions have as the base. If there is a conflict, the local file is not changed and the result goes to tmp/<date>-harness-seed-merge/.
         //     s skip (also when you type nothing): the local file is not changed, and the bundled version goes to tmp/<date>-harness-seed-merge/.
-        // - If a .gitignore ignores the hook settings, role prompts or other files that the harness places, init shows the line, the files and the fix before it writes anything. On a terminal it asks [y/N] whether it may fix .gitignore; on yes it fixes it and goes on (the fixed .gitignore is neither staged nor committed).
+        //     With --dry it does not ask, and says that you will choose here.
+        // - If a .gitignore ignores the hook settings, role prompts or other files that the harness places (documents not included), init shows the line, the files and the fix before it writes anything. On a terminal it asks [y/N] whether it may fix .gitignore; on yes it fixes it, confirms that the files are no longer ignored, and goes on (the fixed .gitignore is neither staged nor committed). Without a terminal, on any other answer, or with --dry, it shows the fix and stops with exit code 1. It never adds an ignored file with git add -f.
         //
         // After writing:
         // - It stages the files it placed, rewrote and removed with git add, naming each path. It does not commit. Files that could not be applied, .orig files and other changes you had not staged are left out. If git add fails, "next steps" shows the git add line to run.
-        // - It runs harness docs and harness markup (up to 60 seconds each). If there are findings, "next steps" shows their count, how to fix them and how to turn the checks off. It changes neither the settings nor the exit code.
+        // - It runs harness docs and harness markup (up to 60 seconds each). If there are findings, "next steps" shows their count, how to fix them and how to turn the checks off. It changes neither the settings nor the exit code. With --dry, when they cannot be run, or when the seeds are applied with the pinned version, only the commands are named.
         //
         // Options:
         //     --target <clone>    the target clone; if omitted, the top of the git working tree of the directory you run it in (a subdirectory works too)
@@ -1388,21 +1389,21 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //
         // Exit code:
         //     0  nothing was left unapplied; with --dry, nothing would be written
-        //     1  a file cannot be applied, sync of the pinned version failed, or init stopped with a reason; with --dry, something would be written
+        //     1  a file cannot be applied (the others are applied), sync of the pinned version failed, or init stopped with a reason; with --dry, something would be written
         //     2  a mistake in the arguments, or the harness repository (nothing is written)
         // Because --dry ends with 1 when there is something to write, `harness init --dry && harness init` does not run the second command.
         //
-        // For details, see docs/install.md#ハーネスのインストール in the harness repository.
+        // For details, see "Installing the harness" of docs/en/install.md in the harness repository.
         "init" => Some((agents::init::description, agents::init::main)),
         // harness template -h
         // template — applies the seeds (files placed once at first) unit by unit; a unit is a group of files (apply [<unit>...], --check, --decline <unit>, --overwrite <unit>, --resolved <path>)
         //
-        // Applies the template seeds bundled in the harness (files placed once at first, which this repository edits afterwards) to the clone you are in.
+        // Applies the template seeds bundled in the harness (files placed once at first, which this repository edits afterwards) to the clone of the current directory.
         //
         //     harness template apply [<unit>...] [--check] [--decline <unit>]... [--overwrite <unit>]... [--resolved <path>]...
         //
         // Seeds are README, AGENTS.md, the template of the settings file, some skills, CI workflows and so on. They are not the files that sync delivers.
-        // A unit is a group of files that are applied together. What is applied is the version bundled in the running harness; no network is used.
+        // A unit is a group of files that are applied together. It asks no questions. What is applied is the version bundled in the running harness; no network is used.
         // The language follows [language] repository in the settings of this clone (a seed without a translation is applied in the original).
         //
         // What happens to each file:
@@ -1440,7 +1441,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         // - 2: stopped without writing anything: wrong usage, the harness repository, no pin file, an unreadable record, or a running version that differs from the pinned one.
         //   If the versions differ, run .agents/harness/bin/bootstrap template apply, or align the version with harness sync --to.
         //
-        // Details are in docs/distribution.md#適用のしかた of the harness repository.
+        // For the details, see "Receiving seed updates" of docs/en/upgrade.md in the harness repository.
         "template" => Some((agents::template::command::description, agents::template::command::main)),
         // harness config -h
         // config — reads and writes the settings (.config/agent-harness.toml) by a dialogue, or by get / set (no argument: the dialogue; get <section>.<key>; set <section>.<key> <value>. --check shows the difference and writes nothing)
@@ -1454,10 +1455,10 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         // A key has the form <section>.<key> (for example launch.max_workers). The keys that can be written are the comment lines of the settings file that init places. Table keys (guard.docs and the like) cannot be written.
         // Give a value as a TOML value (true, 6, "ja", [".env"]). For a key whose default is a string, words without quotes (opus, --model sonnet --effort high) are taken as a string too.
         //
-        // The keys asked are the language, the numbers of Workers, the launch arguments of claude and codex, the web port, the automatic upgrade, what happens to a Worker after an Issue is closed, and the CI workflows.
+        // The keys asked are the language, the numbers of Workers, the launch arguments of claude and codex, the web port, the automatic upgrade, what happens to a Worker after an Issue is closed, and the CI workflows. For each key the current value, the default and the meaning are shown.
         // An empty answer keeps the current value. At the end the changed lines are shown, and they are written once after you confirm (Y/n).
         //
-        // Writing adds, replaces or removes only the line of the key given; no other line changes.
+        // Writing shows the lines that change, and then adds, replaces or removes only the line of the key given; no other line changes.
         //
         // - --check: show the changed lines and write nothing.
         // - A value equal to the current one is not written. The default given for a key that is not written adds no line, except for language.repository
@@ -1471,7 +1472,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //   a form whose line cannot be identified (an inline table and the like), no settings file (get shows the default), or the questions without a terminal.
         // - 2: wrong arguments.
         //
-        // Details are in docs/decisions/config.md#harness-config-は設定を対話と-get--set-で書き聞くキーはコードの-1-か所に置く of the harness repository.
+        // For the details, see src/agents_harness/docs/configuration.md#設定は-1-ファイル.
         "config" => Some((configure::description, configure::main)),
         // harness start -h
         // start — starts the tmux session of the Organizer and the Workers

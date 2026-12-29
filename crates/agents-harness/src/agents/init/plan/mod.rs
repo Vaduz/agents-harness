@@ -83,7 +83,7 @@ pub(super) fn print_plan(
             ),
         );
     } else {
-        view.item(Mark::Pass, &msg!("init.config_keep", "変えない（在る）"));
+        view.item(Mark::Pass, &msg!("init.config_keep", "変えない（すでにある）"));
     }
     view.stage(3, &msg!("init.stage_pin", "バージョンの固定とインストール"));
     print_pin_items(view, decision);

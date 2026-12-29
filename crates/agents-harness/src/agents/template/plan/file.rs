@@ -117,7 +117,7 @@ pub(super) fn classify(file: FileCtx, overwrite: bool, record: &Record, backups:
         return Ok(if saved.exists() && !reusable {
             Action::Unmergeable(msg!(
                 "template.backup_exists",
-                "退避先 {backup} がすでにある（前の退避は上書きしない）",
+                "退避先 {backup} がすでにある（前の退避は上書きしない。その退避を移すか削除してから、もう一度実行する）",
                 backup = backup
             ))
         } else {

@@ -79,7 +79,7 @@ fn decide_language(root: &Path, config_missing: bool, given: Option<Lang>) -> Re
     match given {
         Some(lang) if lang != have => Err(msg!(
             "init.language_conflict",
-            "--language の {given} が、{config} の言語（{have}）と違う。init は在る設定ファイルを書き換えないので、設定の [language] の repository を書き換えてから実行するか、--language を外す（何も書いていない）",
+            "--language の {given} が、{config} の言語（{have}）と違う。init はすでにある設定ファイルを書き換えないので、設定の [language] の repository を書き換えてから実行するか、--language を外す（何も書いていない）",
             given = lang.code(),
             config = config::load::CONFIG_REL,
             have = have.code()

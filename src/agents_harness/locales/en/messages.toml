@@ -4528,7 +4528,7 @@ source = "5aa08b99f821"
 text = "place it (it is missing; the default values are shown as comments, and only the repository line of [language] is in effect)"
 
 [init.config_keep]
-source = "377cb9a81c68"
+source = "1b88d3970354"
 text = "leave it (it exists)"
 
 [init.pin_write]
@@ -5277,8 +5277,8 @@ source = "31fd0bfbf641"
 text = "apply {applied}, unchanged {passed}, error {errors}, declined {declined}, not applicable {excluded} (units {count})"
 
 [template.plan_head]
-source = "325e645a498a"
-text = "what will be touched (template apply; bundled template: {version}; a unit is a group of files applied together)"
+source = "ed2ca96ddde3"
+text = "what apply will do (template apply; bundled template: {version}; a unit is a group of files applied together)"
 
 [template.plan_gone]
 source = "1c14747bf896"
@@ -5507,8 +5507,8 @@ source = "ad65e9ecaeba"
 text = "not a regular file"
 
 [template.backup_exists]
-source = "5295724c3ed5"
-text = "the backup destination {backup} already exists (the previous backup is not overwritten)"
+source = "4f5460676f47"
+text = "the backup destination {backup} already exists (the previous backup is not overwritten; move or remove that backup, and run it again)"
 
 [template.label_ours]
 source = "0c0ce1dbc1d6"
@@ -5735,7 +5735,7 @@ source = "25b51d76db58"
 text = "[{history}.<language>]"
 
 [template_ledger.table_after]
-source = "1379d5d0ab07"
+source = "d7be845197e9"
 text = "another table ({table}) is after {head}. Put {head} as the last table of the ledger (stopped without rewriting it)"
 
 [template_ledger.record_file]
@@ -5751,7 +5751,7 @@ source = "9ddb6b9587fb"
 text = "{name} appears twice in {key}"
 
 [template_ledger.applied_and_declined]
-source = "96651fc17a00"
+source = "6c40afa30d87"
 text = "{name} is in both applied and declined"
 
 [template_ledger.missing_retired_key]
@@ -5787,7 +5787,7 @@ source = "8d0d877f20f1"
 text = "{key} of {at}"
 
 [template_ledger.retired_no_blobs]
-source = "e4aa647b1e80"
+source = "04b8c7204d86"
 text = "blobs of {path} in retired is empty (without the past versions, a copy nobody edited cannot be told apart)"
 
 [template_ledger.retired_not_array]
@@ -5815,7 +5815,7 @@ source = "67e69d4ec772"
 text = "{value} cannot be used for --language. Give ja or en ({usage})"
 
 [init.language_conflict]
-source = "267307fba4d4"
+source = "4c4544ce283a"
 text = "--language is {given}, but the language of {config} is {have}. init does not rewrite an existing settings file, so change repository of [language] in it first, or drop --language (nothing has been written)"
 
 [init.language_given]
@@ -5999,7 +5999,7 @@ source = "c5c06e2e14c4"
 text = "{rel} ({number}/{count}): no base. Choose what to do"
 
 [init.ask_overwrite]
-source = "2425fd1dfdff"
+source = "bd5bf1deeddf"
 text = "o  overwrite: keep the original file as {rel}.orig (a dated name if that exists) and use the bundled version"
 
 [init.ask_merge]
@@ -12640,3 +12640,11 @@ text = "what init wrote (steps 2 to 4: settings file, version pin, harness files
 [init.written_seed]
 source = "35d095bbccb6"
 text = "what init wrote (step 5: seeds)"
+
+[configure.key_placeholder]
+source = "f17ef1b74b68"
+text = "<section>.<key>"
+
+[configure.value_placeholder]
+source = "f5562648609e"
+text = "<value>"

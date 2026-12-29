@@ -469,7 +469,7 @@ fn empty_tree_is_initialized_and_rechecked() {
     let done = lab.run(&tree, &["init", "--no-template", "--target", &target], &[]);
     c.check(
         fs::read_to_string(tree.join(CONFIG)).ok().as_deref() == Some("[docs]\nenabled = false\n")
-            && stdout(&done).contains("  ✓ 変えない（在る）\n"),
+            && stdout(&done).contains("  ✓ 変えない（すでにある）\n"),
         "rewrote existing settings".to_string(),
     );
 

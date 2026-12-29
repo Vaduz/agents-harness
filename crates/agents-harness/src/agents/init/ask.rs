@@ -73,7 +73,7 @@ pub(super) fn ask_choices(
         );
         view.note(&msg!(
             "init.ask_overwrite",
-            "o  上書き: 元のファイルを {rel}.orig に残して（.orig が在れば日付を付けた名前）、同梱のバージョンにする",
+            "o  上書き: 元のファイルを {rel}.orig に残して（.orig があれば日付を付けた名前）、同梱のバージョンにする",
             rel = rel
         ));
         view.note(&msg!(

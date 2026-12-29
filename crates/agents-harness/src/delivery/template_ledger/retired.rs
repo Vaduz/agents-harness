@@ -52,7 +52,7 @@ pub(super) fn problems(retired: &[Retired], units: &[Unit]) -> Vec<String> {
         if item.blobs.is_empty() {
             out.push(msg!(
                 "template_ledger.retired_no_blobs",
-                "retired の {path} の blobs が空（過去のバージョンが無いと、手を入れていないコピーを見分けられない）",
+                "retired の {path} の blobs が空（過去のバージョンが無いと、編集していないコピーを見分けられない）",
                 path = path
             ));
         }

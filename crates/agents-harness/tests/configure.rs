@@ -188,3 +188,33 @@ fn the_near_keys_are_joined_with_the_separator_of_the_display_language() {
         "{en}"
     );
 }
+
+/// A missing argument is named with the placeholder of the display language: ja keeps `<節>.<キー>` and `<値>`, and en prints no
+/// Japanese. Each case runs in both languages, so that the placeholder of one cannot appear in the other.
+#[test]
+fn a_missing_argument_is_named_in_the_display_language() {
+    let scratch = Scratch::new("config-missing-arg-lang");
+    let root = clone_with(&scratch, None);
+    let said = |args: &[&str], lang: &str| {
+        let done = run_isolated(&root, args, &[(common::LANG_ENV, lang.to_string())]);
+        assert_eq!(done.status.code(), Some(2), "{args:?} {lang}");
+        text(&done.stderr)
+    };
+    for (args, ja, en) in [
+        (
+            &["config", "get"][..],
+            "<節>.<キー> が要る",
+            "<section>.<key> is required",
+        ),
+        (&["config", "set"], "<節>.<キー> が要る", "<section>.<key> is required"),
+        (
+            &["config", "set", "launch.max_workers"],
+            "<値> が要る",
+            "<value> is required",
+        ),
+    ] {
+        let (in_ja, in_en) = (said(args, "ja"), said(args, "en"));
+        assert!(in_ja.contains(ja), "{args:?}: {in_ja}");
+        assert!(in_en.contains(en) && in_en.is_ascii(), "{args:?}: {in_en}");
+    }
+}

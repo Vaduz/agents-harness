@@ -200,7 +200,7 @@ fn empty_tree_gets_every_unit_once() {
     c.check(
         done.status.code() == Some(1)
             && out.starts_with(&format!(
-                "これから触るもの（template apply。同梱のテンプレート: {}。単位はまとめて適用するファイルのグループ）\n",
+                "適用の予定（template apply。同梱のテンプレート: {}。単位はまとめて適用するファイルのグループ）\n",
                 running()
             ))
             && out.contains(&format!("    置く: {README}\n"))
@@ -1095,7 +1095,7 @@ fn refuses_without_writing() {
             Box::new(|tree: &Path| write(tree, RECORD, "applied = [\"readme\"]\ndeclined = [\"readme\"]\n")),
             vec!["apply"],
             2,
-            "readme が applied と declined の両方に在る",
+            "readme が applied と declined の両方にある",
         ),
         (
             "unknown unit",

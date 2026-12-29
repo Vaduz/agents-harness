@@ -16,12 +16,12 @@ use crate::{config, msg};
 pub fn description() -> String {
     msg!(
         "template.help",
-        "ハーネスに同梱したテンプレートの seed（最初に 1 回置き、その後はこのリポジトリが編集するファイル）を、今いる clone に適用する。
+        "ハーネスに同梱したテンプレートの seed（最初に 1 回置き、その後はこのリポジトリが編集するファイル）を、今のディレクトリの clone に適用する。
 
     harness template apply [<単位>...] [--check] [--decline <単位>]... [--overwrite <単位>]... [--resolved <パス>]...
 
 seed は、README・AGENTS.md・設定ファイルのテンプレート・一部の skill・CI の workflow などで、sync が配布するファイルとは別のもの。
-単位は、まとめて適用するファイルのグループ。適用するのは実行中のハーネスに同梱したバージョンで、ネットワークは使わない。
+単位は、まとめて適用するファイルのグループ。対話はしない。適用するのは実行中のハーネスに同梱したバージョンで、ネットワークは使わない。
 言語は、この clone の設定の [language] repository で決まる（訳の無い seed は原文）。
 
 ファイルごとの扱い:
@@ -59,7 +59,7 @@ seed は、README・AGENTS.md・設定ファイルのテンプレート・一部
 - 2: 何も書かずに止めた。使い方の誤り、ハーネスのリポジトリ、固定ファイルが無い、記録が読めない、実行中のバージョンが固定したバージョンと
   違う。バージョンが違うときは、.agents/harness/bin/bootstrap template apply で実行するか、harness sync --to でバージョンをそろえる。
 
-詳しくは、ハーネスのリポジトリの {ref:docs/distribution.md#適用のしかた} にある。"
+詳しくは、ハーネスのリポジトリの docs/upgrade.md の「seed の更新を受け取る」を参照。"
     )
 }
 

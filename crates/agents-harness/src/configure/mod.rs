@@ -41,10 +41,10 @@ pub fn description() -> String {
 キーは <節>.<キー> の形（例: launch.max_workers）。書けるキーは、init が置く設定ファイルのコメントの行にある。表のキー（guard.docs など）は書けない。
 値は TOML の値（true・6・\"ja\"・[\".env\"]）で指定する。既定値が文字列のキーは、引用符の無い語（opus・--model sonnet --effort high）も文字列になる。
 
-聞くキーは、言語、Worker の数、claude と codex の起動の引数、web のポート、自動のバージョンアップ、Issue を閉じた後の Worker の扱い、CI の workflow。
+聞くキーは、言語、Worker の数、claude と codex の起動の引数、web のポート、自動のバージョンアップ、Issue を閉じた後の Worker の扱い、CI の workflow。キーごとに、現在の値・既定値・意味を表示する。
 空の答えは現在の値のままにする。最後に変わる行を表示し、確認（Y/n）の後に 1 回だけ書く。
 
-書くときは、指定したキーの行だけを追加・置き換え・削除し、ほかの行は変えない。
+書くときは、変わる行を表示してから、指定したキーの行だけを追加・置き換え・削除し、ほかの行は変えない。
 
 - --check: 変わる行を表示し、何も書かない。
 - 現在の値と同じなら書かない。書かれていないキーに既定値を指定しても、行は追加しない。ただし language.repository は追加する
@@ -58,7 +58,7 @@ pub fn description() -> String {
   行を特定できない書き方（インライン表など）、設定ファイルが無い（get は既定値を表示する）、対話なのにターミナルでない。
 - 2: 引数の誤り。
 
-詳しくは、ハーネスのリポジトリの {ref:docs/decisions/config.md#harness-config-は設定を対話と-get--set-で書き聞くキーはコードの-1-か所に置く} にある。"
+詳しくは、{ref:src/agents_harness/docs/configuration.md#設定は-1-ファイル} を参照。"
     )
 }
 
