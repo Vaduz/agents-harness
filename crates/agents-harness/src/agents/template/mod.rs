@@ -10,6 +10,8 @@
 //! - `plan` — for each unit, sorts the files into place, pass, overwrite because only outdated, three-way merge, and
 //!   skip (it writes nothing). Its children hold the handling of a file, the units, and the record.
 //! - `merge3` — the three-way merge (`git merge-file`) and how the base is chosen.
+//! - `settings_merge` — the merge of the two settings files by their headings and keys, after a conflict (text only:
+//!   no git and no files).
 //! - `output` — the output of the list, what was done, and what to do next, and the writes that follow the plan
 //!   (including the record). Its children are `list`, `report`, and `write`.
 //! - `place` — the locations under `tmp/` that are written to, and the date in their names.
@@ -31,6 +33,7 @@ pub mod place;
 pub mod plan;
 mod project_name;
 pub mod ready;
+mod settings_merge;
 pub mod source;
 pub mod withheld;
 
