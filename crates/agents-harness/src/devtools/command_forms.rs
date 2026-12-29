@@ -26,7 +26,7 @@ use super::help_output::{help_exe, help_outputs};
 pub fn description() -> String {
     msg!(
         "command_forms.help",
-        "役割文と skill に書いたコマンドの形（サブコマンド・動詞・フラグ）が、-h の出力にあるかをチェックする。
+        "役割プロンプトと skill に書いたコマンドの形（サブコマンド・動詞・フラグ）が、-h の出力にあるかをチェックする。
 
     harness command-forms
 

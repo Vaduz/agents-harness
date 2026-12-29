@@ -50,7 +50,7 @@ fn memory_reason(guard: &Guard) -> String {
     msg!(
         "guard.memory.reason",
         "エージェントのメモリ機能への書き込みは禁止（知識はリポジトリに置く）。メモリはリポジトリの外の、その環境にしか無いので、ほかのエージェントに伝わらず、判断が食い違う。\
-         hook も pre-commit も読まない。残す内容は、リポジトリのファイルに書いて commit する。{place}",
+         フックも pre-commit も読まない。残す内容は、リポジトリのファイルに書いて commit する。{place}",
         place = place
     )
 }

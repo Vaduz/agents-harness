@@ -78,8 +78,12 @@ impl Scene {
         let base = scratch.path.clone();
         common::write_exec(&base.join("bin/claude"), MOCK);
         let (_, org) = scene::origin_and_clone(&base);
-        write(&org, ".agents/harness/prompts/organizer.md", "organizer の役割文\n");
-        write(&org, ".agents/harness/prompts/worker.md", "worker の役割文\n");
+        write(
+            &org,
+            ".agents/harness/prompts/organizer.md",
+            "organizer の役割プロンプト\n",
+        );
+        write(&org, ".agents/harness/prompts/worker.md", "worker の役割プロンプト\n");
         write(&org, ".config/tmuxp.yaml", LAYOUT);
         write(&org, ".config/agent-harness.toml", settings);
         write(&org, ".gitignore", ".env\n");

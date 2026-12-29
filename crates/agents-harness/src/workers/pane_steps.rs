@@ -36,7 +36,7 @@ pub(super) fn require_role(clone: &Path, role_file: &str) -> Result<(), String> 
     }
     Err(msg!(
         "workers.without_role",
-        "clone {clone} に役割文（{role}）が無いので、ペインを開かない。その clone のセッションか人が、その clone で git pull --ff-only を実行する（このコマンドは他の clone のワーキングツリーを変更しない）",
+        "clone {clone} に役割プロンプト（{role}）が無いので、ペインを開かない。その clone のセッションか人が、その clone で git pull --ff-only を実行する（このコマンドは他の clone のワーキングツリーを変更しない）",
         clone = clone.display(),
         role = role_file
     ))

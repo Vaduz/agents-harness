@@ -78,7 +78,7 @@ harness のサブコマンドの一覧と、それぞれの `-h` の出力。サ
     private-names     追跡しているファイルに公開してはいけない名前が無いかを確認する
     comment-language  コードのコメントと失敗のメッセージに残る日本語を一覧にする
     help-comments     コードのコメントにコピーしたサブコマンドの説明が、ヘルプの出力と一致するかを確認する
-    command-forms     役割文と skill に書いたコマンドの形が、ヘルプの出力にあるかを確認する
+    command-forms     役割プロンプトと skill に書いたコマンドの形が、ヘルプの出力にあるかを確認する
     commands-doc      コマンドリファレンスがヘルプの出力と一致するかを確認する
     doctor-doc        doctor の項目の文書にある条件が、コードの宣言と一致するかを確認する
     translations      配布する文書の訳と原文の節の対応表を書き直す
@@ -509,7 +509,7 @@ guard-cases — この clone が追加した guard のテーブルテストを�
 ```text
 publish-check — 公開してはいけない名前とアドレスが commit と push に入るのを止める
 
-publish-check — 公開しない名前とアドレスが commit と push に入るのを止める。git の hook が起動する
+publish-check — 公開しない名前とアドレスが commit と push に入るのを止める。git のフックが起動する
 
     harness publish-check identity            これから作る commit の作者とコミッター
     harness publish-check message <ファイル>  commit のメッセージと、作者とコミッター
@@ -1074,10 +1074,10 @@ Organizer と Worker の tmux セッションを 1 コマンドで起動する�
 
 起動しない条件:
 - tmux か tmuxp が PATH に無い（--check は確認しない）。
-- 役割文か、設定ファイル（`.claude/settings.json` とホストのリンク）を持たない Worker の clone がある。
+- 役割プロンプトか、設定ファイル（`.claude/settings.json` とホストのリンク）を持たない Worker の clone がある。
 - ハーネスが必要とする設定ファイルを `.gitignore` が無視している。
 - Worker の clone の固定したバージョンが古く、名前を指定して実行した harness をその clone の bootstrap に引き継がない。
-- 配置が無い。`harness init` を実行していないリポジトリでは、ターミナルから実行すると実行するかを聞く。init 済みで配置だけが無ければ、`harness sync` を実行するように案内する。init が終了コード 1 でも、起動に必要なもの（配置・役割文・設定ファイル）が揃っていれば、続けて起動する。
+- 配置が無い。`harness init` を実行していないリポジトリでは、ターミナルから実行すると実行するかを聞く。init 済みで配置だけが無ければ、`harness sync` を実行するように案内する。init が終了コード 1 でも、起動に必要なもの（配置・役割プロンプト・設定ファイル）が揃っていれば、続けて起動する。
 
 オプション:
     --web        セッションに ttyd のウィンドウ `web` を追加し、ブラウザからセッションを操作できるようにする
@@ -1776,7 +1776,7 @@ clone を作る手順:
   - 配布した package.fragment.json の scripts と devDependencies から、ルートの package.json を作る。
   - `template apply` を実行し、node を条件にする単位が追加で適用され（前に適用した単位は記録に残る）、`template apply --check` が 0 になる。
   - `bun install`・`bun run lint`・`bun run check:format` が成功する。
-  - docs/harness/overview.md の [git.pre_commit] steps の例を設定に書くと、`.ts` の commit が git の hook を通り、すべての step が実行される。
+  - docs/harness/overview.md の [git.pre_commit] steps の例を設定に書くと、`.ts` の commit が git のフックを通り、すべての step が実行される。
   - 例のコメントになっている typecheck の step を追加しても、同じように成功する。
   - `.tsx` は、問題の無いものが typecheck と lint を通り、型の誤りと層の規則の違反がエラーになる。
 
@@ -1841,7 +1841,7 @@ harness-only — ハーネスを入れただけの clone で、check と doctor 
 1. 一時ディレクトリに隔離した mise のディレクトリを作り（ネットワークに接続しない）、固定するバージョンのディレクトリに実行ファイルを置く。
 2. 空の git の clone で、その実行ファイルから `init --no-template` を実行する。
 3. init が置いたファイルを commit し、その clone の bootstrap から check hook と doctor を実行する。
-4. 必ず失敗する step を設定に追加した commit が、git の hook で止まることを確認する。
+4. 必ず失敗する step を設定に追加した commit が、git のフックで止まることを確認する。
 
 成功の条件:
 - check hook が 0 で終わり、doctor に defect が無く、どちらも clone を変更しない。
@@ -2069,9 +2069,9 @@ cli.rs のコメントにコピーしたサブコマンドの説明が、-h の�
 ### command-forms
 
 ```text
-command-forms — 役割文と skill に書いたコマンドの形が、ヘルプの出力にあるかを確認する
+command-forms — 役割プロンプトと skill に書いたコマンドの形が、ヘルプの出力にあるかを確認する
 
-役割文と skill に書いたコマンドの形（サブコマンド・動詞・フラグ）が、-h の出力にあるかをチェックする。
+役割プロンプトと skill に書いたコマンドの形（サブコマンド・動詞・フラグ）が、-h の出力にあるかをチェックする。
 
     harness command-forms
 

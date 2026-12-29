@@ -33,9 +33,9 @@ use common::{Scratch, find_mise, text};
 const REMOVALS: [(&str, &str); 7] = [
     (
         ".agents/harness/githooks",
-        "core.hooksPath が hook の無いディレクトリを指している",
+        "core.hooksPath がフックの無いディレクトリを指している",
     ),
-    (".agents/harness/prompts", "役割文"),
+    (".agents/harness/prompts", "役割プロンプト"),
     (".agents/harness/docs", "ハーネスの文書"),
     (".agents/skills/tmp-workspace", "skill tmp-workspace"),
     (".agents/hooks.json", "Codex のフックの設定"),

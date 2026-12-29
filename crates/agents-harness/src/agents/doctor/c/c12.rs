@@ -658,7 +658,7 @@ mod tests {
         let broken = broken_hook_row(
             J::obj(),
             &HookFacts::default(),
-            "hook が実行できない".to_string(),
+            "フックが実行できない".to_string(),
             here!("test"),
         );
         assert!(!broken.remediation.is_empty());

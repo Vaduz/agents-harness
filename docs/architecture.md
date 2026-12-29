@@ -50,17 +50,17 @@
 
 ## src/agents_harness/ の中
 
-package に入るもの（コマンドとフック・bootstrap・配布する文書・skill・役割文・git の hook・TOML の一覧・ツールの宣言）の実体は、
+package に入るもの（コマンドとフック・bootstrap・配布する文書・skill・役割プロンプト・git のフック・TOML の一覧・ツールの宣言）の実体は、
 `src/agents_harness/` の下に置く。ルートの直下には、package に入らないものだけを置く。
 
-- `src/agents_harness/bin/` — bootstrap（`src/agents_harness/bin/bootstrap`）。フックの設定・git の hook・npm の scripts はこのファイルを起動する。
+- `src/agents_harness/bin/` — bootstrap（`src/agents_harness/bin/bootstrap`）。フックの設定・git のフック・npm の scripts はこのファイルを起動する。
   `sync` が派生リポジトリへ配布する。中身は [docs/distribution.md / bootstrap](./distribution.md#bootstrap)。
 - `src/agents_harness/docs/` — 派生リポジトリへ配布するハーネスの文書（→ [docs/distribution.md / 届ける文書](./distribution.md#届ける文書)）。
   このリポジトリ自身の決定は入れない。
 - `src/agents_harness/skills/` — skill。すべて同梱する。このリポジトリだけで使う skill（fix-issue と doc-maintenance）も含む。どの skill を
   配布するかは配布の一覧で決まる。
-- `src/agents_harness/prompts/` — 役割文。
-- `src/agents_harness/githooks/` — git の hook。
+- `src/agents_harness/prompts/` — 役割プロンプト。
+- `src/agents_harness/githooks/` — git のフック。
 - `src/agents_harness/wiring/` — 派生リポジトリのフックの設定（Claude と Codex）。`sync` がこの内容を派生リポジトリの設定にマージする。
 - `src/agents_harness/template/` — テンプレートの seed。派生リポジトリでのパスに `.seed` を付けた名前で置く。訳は
   `src/agents_harness/locales/<言語>/template/` の下に同じ名前で置く。
@@ -73,7 +73,7 @@ package に入るもの（コマンドとフック・bootstrap・配布する文
   - 出力の文の訳と `--help` の説明の訳。英語は `src/agents_harness/locales/en/messages.toml` と `src/agents_harness/locales/en/help.toml`。この 2 つは
     派生リポジトリへ配布しない（→
     [設定を埋める / 表示の言語は環境と設定で決める](../src/agents_harness/docs/configuration.md#表示の言語は環境と設定で決める)）。
-  - 配布するファイルの訳（文書・役割文・skill・Node の設定の一部・CI の workflow・tmux の配置・ツールの宣言・git の hook）は、
+  - 配布するファイルの訳（文書・役割プロンプト・skill・Node の設定の一部・CI の workflow・tmux の配置・ツールの宣言・git のフック）は、
     原文と同じ相対パスで置く。節の対応表は `src/agents_harness/locales/en/sections.toml`。
   - 設定の言語の訳がある clone には、原文の代わりに訳を、原文の配布先に置く（→
     [文書の書き方 / 訳は原文の節と対で持つ](../src/agents_harness/docs/documentation.md#訳は原文の節と対で持つ)）。
@@ -99,7 +99,7 @@ package に入るもの（コマンドとフック・bootstrap・配布する文
 
 ## 実行ファイルへの同梱のしかた
 
-- 実行ファイルは、配布するデータ（文書・役割文・skill・フックの設定・git の hook・bootstrap・配布の一覧とツールの宣言の TOML・
+- 実行ファイルは、配布するデータ（文書・役割プロンプト・skill・フックの設定・git のフック・bootstrap・配布の一覧とツールの宣言の TOML・
   Node の設定の一部・TypeScript のチェッカーなど）を include_dir のクレートで同梱する。
 - 同梱するデータの定義は `src/agents_harness/` にある。ビルドはそこを読むので、コピーを別に持たない。
 - `crates/agents-harness/build.rs` は、git が追跡するファイルだけを実行ファイルに入れる（→

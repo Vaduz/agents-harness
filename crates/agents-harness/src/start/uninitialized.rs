@@ -60,7 +60,7 @@ pub(super) fn before_layout(root: &Path, layout_rel: &str, outside: &mut Outside
             "{}",
             msg!(
                 "start.init_partial",
-                "`harness init` は終了コード {code} で終了したが、起動に必要なもの（配置・役割文・設定ファイル）はそろっているので、起動を続ける。init が出した失敗は、起動の後に直す",
+                "`harness init` は終了コード {code} で終了したが、起動に必要なもの（配置・役割プロンプト・設定ファイル）はそろっているので、起動を続ける。init が出した失敗は、起動の後に直す",
                 code = code
             )
         );
