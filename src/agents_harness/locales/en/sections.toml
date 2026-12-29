@@ -1312,8 +1312,8 @@ en_hash = "6e59ce94bee8"
 file = "src/agents_harness/template/.agents/skills/fix-issue/SKILL.md.seed"
 ja = "push-の形"
 en = "the-push-flow"
-ja_hash = "453c72b17052"
-en_hash = "7a2ec9a3dbf1"
+ja_hash = "8176eecd1606"
+en_hash = "3677c65c2538"
 
 [[section]]
 file = "src/agents_harness/template/.agents/skills/fix-issue/SKILL.md.seed"
