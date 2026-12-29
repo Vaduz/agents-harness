@@ -254,7 +254,7 @@ guard の記録（guard.md）が持つ。
     [recall.md / 取りこぼしの回収と古いものの削除は SessionStart と recall の動詞と Stop の 1 日 1 回](./recall.md#取りこぼしの回収と古いものの削除は-sessionstart-と-recall-の動詞と-stop-の-1-日-1-回)）も出し直さない。
   - Codex には SessionStart の配線が無いので、共通指示から辿る文書（agent-rules.md の「作業用のファイルはリポジトリの tmp/ に置く」）に同じ規則を 1 節で置き、AGENTS.md の目次に行を足す。
   - skill tmp-workspace に、本体の指示は scratchpad を示すがこのリポジトリでは `tmp/` を使うことと、例外を書く。例外は、リポジトリの外に置く理由が在るものだけ: 実物の Claude と Codex を測る隔離の置き場
-    （認証を含む HOME・長いパスを避ける socket。docs/development.md の手順）。
+    （認証を含む HOME・長いパスを避ける socket。docs/host-measurement.md の手順）。
   - guard で scratchpad への書き込みは止めない。今ある scratchpad の中身は移さず、消さない。`~/.claude/settings.json` は変えない。
 - 測定（隔離した環境。2026-11-13、Claude Code 2.1.323、`--model haiku`、`HOME`・`TMPDIR`・tmux のサーバを分け、作業用の clone に、`tmp/` と、入力を記録して `hook session-start` を起動する包みだけを配線した。開発用の build。測定の前後で
   ユーザの `~/.claude/settings.json` と `~/.codex/config.toml` の hash は同じ）:
@@ -295,7 +295,7 @@ guard の記録（guard.md）が持つ。
   役割文は、応答の言語・メッセージの言語・作業の流れについて「このリポジトリの値は、セッションの頭の知らせが言う」と書くので、`/clear` の後のセッションは設定の値を知らない。
   - Claude Code 2.1.332 の Worker（`restart --worker 3 --closed` が送った `/clear`。会話の id が替わり、プロセスは同じ）に、道具なしで文脈だけから答えさせると、応答の言語の文・メッセージの言語の文・作業の流れの文は、3 つとも無いと答え、
     応答の言語は `AGENTS.md` と役割文が日本語であることからの推測で日本語、作業の流れは言われた値が無いと答えた（2026-11-26）。
-  - 隔離した環境（`docs/development.md` の手順。Claude Code 2.1.332、`--model haiku`、clone は `[language] repository = "ja"`・`worker_reply = "en"`、入力を記録して `hook session-start`（役割は worker）を起動する包みだけを配線）で測った。
+  - 隔離した環境（`docs/host-measurement.md` の手順。Claude Code 2.1.332、`--model haiku`、clone は `[language] repository = "ja"`・`worker_reply = "en"`、入力を記録して `hook session-start`（役割は worker）を起動する包みだけを配線）で測った。
     `startup|resume` と `compact` の block だけのとき、`/clear` の後に SessionStart の入力は記録されず、「session-start note の応答の言語の文を引くか、無いと答えよ」に、`None.` と答えた。
     `clear` の block を足すと、`/clear` の後に入力が記録され、`source` は `clear`（会話の id は新しい値）。`clear` の block を足した後の会話は、応答の言語の文（`ユーザへの応答（…）は、英語（en）で書く（設定 [language] worker_reply）。`）を引いて答えた。
   - 動いているセッションの設定を書き換えて `clear` の block を足しても、そのセッションの次の `/clear` では、入力は記録されなかった。Claude を起動し直すと記録された。

@@ -63,11 +63,6 @@
 
 - [このリポジトリの配置](./docs/development.md#このリポジトリの配置)
 - [開発用の環境と自己検査](./docs/development.md#開発用の環境と自己検査)
-- [実物の Claude と Codex を、ユーザの設定とは別の置き場で測る](./docs/development.md#実物の-claude-と-codex-をユーザの設定とは別の置き場で測る)
-- [認証を渡さない形は代わりの API に向ける](./docs/development.md#認証を渡さない形は代わりの-api-に向ける)
-- [本物の応答が要る測定は token を渡す](./docs/development.md#本物の応答が要る測定は-token-を渡す)
-- [起動して読み、片付ける](./docs/development.md#起動して読み片付ける)
-- [ホストの画面の標本を採り直す](./docs/development.md#ホストの画面の標本を採り直す)
 - [公開してはいけない名前の一覧](./docs/development.md#公開してはいけない名前の一覧)
 - [バージョンアップする人がすることは PR の本文に書く](./docs/development.md#バージョンアップする人がすることは-pr-の本文に書く)
 - [派生リポジトリへ届ける](./docs/development.md#派生リポジトリへ届ける)
@@ -78,6 +73,20 @@
 - [コードのコメントは英語だけで書く](./docs/development.md#コードのコメントは英語だけで書く)
 - [人向けの文書は日本語が原文で英語の訳を持つ](./docs/development.md#人向けの文書は日本語が原文で英語の訳を持つ)
 - [ファイルとディレクトリは意味空間で分ける（階層的抽象化）](./docs/development.md#ファイルとディレクトリは意味空間で分ける階層的抽象化)
+
+## 実物の Claude と Codex を測る
+
+実物のホストを、ユーザの設定とは別の置き場で起動して測るときの手順
+（→ [docs/host-measurement.md](./docs/host-measurement.md#実物の-claude-と-codex-を測る)）。
+
+- [隔離する対象](./docs/host-measurement.md#隔離する対象)
+- [準備](./docs/host-measurement.md#準備)
+- [認証情報を渡さない方式](./docs/host-measurement.md#認証情報を渡さない方式)
+- [token を渡す方式](./docs/host-measurement.md#token-を渡す方式)
+- [起動して画面を確認する](./docs/host-measurement.md#起動して画面を確認する)
+- [片付ける](./docs/host-measurement.md#片付ける)
+- [隔離で変わるふるまい](./docs/host-measurement.md#隔離で変わるふるまい)
+- [ホストの画面のサンプルを取り直す](./docs/host-measurement.md#ホストの画面のサンプルを取り直す)
 
 ## ユーザ向けの文書
 

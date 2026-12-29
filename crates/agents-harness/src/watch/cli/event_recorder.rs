@@ -3,7 +3,7 @@
 //! Only one watch on the machine writes (`events::io::store::Writer`); the others try again at each sample and take over when the holder is gone, and a watch that takes over writes the state it finds as a baseline. **What is
 //! recorded is decided by the writer's settings** (whether it reads the quota at all, whether it reads the sessions at all), not by the settings of the watches that do not write.
 //!
-//! A session whose process has a `HOME` other than this watch's is not recorded: `ps` sees the whole machine, so the fake agents of the tests and the sessions of an isolated measurement (→ docs/development.md#実物の-claude-と-codex-をユーザの設定とは別の置き場で測る) would otherwise
+//! A session whose process has a `HOME` other than this watch's is not recorded: `ps` sees the whole machine, so the fake agents of the tests and the sessions of an isolated measurement (→ docs/host-measurement.md#実物の-claude-と-codex-を測る) would otherwise
 //! be written as if they were the user's. Where `/proc` cannot be read (no Linux) the environment of a process cannot be told, and every session is recorded.
 
 use std::collections::BTreeMap;

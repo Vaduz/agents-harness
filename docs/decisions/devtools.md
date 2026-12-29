@@ -2,7 +2,7 @@
 
 ハーネスのリポジトリでだけ回す開発用の下位コマンド（`check-derived`・`harness-only`・`release-check`・`doctor-cases`）、
 開発用の分岐（bootstrap が起動する build 済みの実行ファイル）、判定表が作る一時の置き場と外のプロセス、同梱するデータの
-build に関する決定を残す。手順の本文は `docs/development.md` にあり、ここには、なぜそう決めたかだけを書く。
+build に関する決定を残す。手順の本文は `docs/development.md` と `docs/host-measurement.md` にあり、ここには、なぜそう決めたかだけを書く。
 
 # check-derived は agents-template の checkout を clone して init で組む
 
@@ -263,7 +263,7 @@ build に関する決定を残す。手順の本文は `docs/development.md` に
   替えて起動する。認証は、本物の応答が要らない測定では渡さず（下の「追補（認証を渡さない形）」）、要る測定では更新できない形で渡す。Claude は `~/.claude/.credentials.json` の access token だけを
   `CLAUDE_CODE_OAUTH_TOKEN` で渡す（refresh token は渡さず、隔離した `HOME` に認証のファイルを作らない）。Codex は `auth.json` の
   写しを作り、`tokens.refresh_token` を無効な値に替える。ペインの根はシェルにする。手順は
-  [docs/development.md / 実物の Claude と Codex を、ユーザの設定とは別の置き場で測る](../development.md#実物の-claude-と-codex-をユーザの設定とは別の置き場で測る)
+  [docs/host-measurement.md / 実物の Claude と Codex を測る](../host-measurement.md#実物の-claude-と-codex-を測る)
   に置き、下位コマンドにはしない。派生リポジトリには届けない。コードは変えていないので、判定表も足していない。
   測った条件（Claude Code 2.1.319・codex-cli 0.167.0・tmux 3.4・WSL2、2026-11-06）での結果は次のとおり。
   - 隔離した Claude（`claude --model haiku`）と Codex（`codex -m gpt-6-luna`）が応答した。Claude の起動の表示は
@@ -278,7 +278,7 @@ build に関する決定を残す。手順の本文は `docs/development.md` に
   - `harness sessions` と `harness watch --once --json` を、隔離した `HOME`・`CODEX_HOME`・`TMUX_TMPDIR` で打つと、Claude と Codex の
     行がペイン・モデル・バージョン・状態つきで出る。コードは変えていない。ペインの根が Claude 自身だと、ペインの列は `-` になる
     （自分のペインで再起動できない形の規則。後で、ペインの列は出し、再起動の対象にしない形に変えた。→ [docs/decisions/message.md / ペインのコマンドとして起動したセッションもペインを持ち、再起動の対象にはしない](./message.md#ペインのコマンドとして起動したセッションもペインを持ち再起動の対象にはしない)）。ユーザの環境で打つと、隔離したセッションの行が出る（Codex は、モデルまで読める。
-    Claude は記録が無く、ペインも役割も `-`）。ListAgents には出なかった。`watch --once` の Claude の quota は
+    Claude は記録が無く、ペインも役割も `-`。後で、`HOME` の違う行は一覧から除く形に変えた。→ [docs/decisions/events.md / セッションの一覧は、プロセスの HOME が違う走査の行を除き、分からないものは載せる](./events.md#セッションの一覧はプロセスの-home-が違う走査の行を除き分からないものは載せる)）。ListAgents には出なかった。`watch --once` の Claude の quota は
     `cannot read credentials` になる（認証のファイルを作らないため）。Codex の quota は、隔離した `auth.json` で読めた。
   - Codex の隔離した `CODEX_HOME` に、常駐の daemon（`codex app-server --managed-daemon`）と自分の写しの実行ファイル（約 516 MB）が
     できる。tmux のサーバを終えても daemon は残る。`CODEX_HOME` が `/tmp` の下だと、`codex exec` は
@@ -326,6 +326,14 @@ build に関する決定を残す。手順の本文は `docs/development.md` に
   `$ISO/tmp/agents-harness-<uid>/outbox/` の下にでき、実運用の送り箱の一覧は増えなかった。`TMPDIR` を渡さないと、同じディレクトリへの
   書き込みは `Read-only file system` で断られた。sandbox は、`TMPDIR` の変数が指すディレクトリを書ける範囲に入れる。`TMPDIR` を渡した形でも、
   `$HOME`（作業するディレクトリと `TMPDIR` の外）への書き込みは断られた。
+- 追補（手順の文書から移した点）:
+  - tmux の socket のパスが 107 バイトを超えると接続できない（`File name too long`）。このため socket は、`TMPDIR` とは別の短いディレクトリ
+    （`/tmp` の下）に置く。
+  - claude が scratchpad の下の `CLAUDE.md` を読み込まないとき、`--debug-file` のログに `not loading … scratchpad` と出る
+    （Claude Code 2.1.358、2026-12-26）。
+  - 隔離した `HOME` の `~/.claude.json` に、`hasCompletedOnboarding`・`theme`・フォルダの `hasTrustDialogAccepted` の 3 つの欄を書いておくと、
+    初回の確認は出ない（Claude Code 2.1.358、2026-12-24）。
+  - Codex の `auth.json` の写しの `refresh_token` に無効な値を入れた形では、Codex が応答し、token の更新は起きなかった。
 - 理由と却下した案: `HOME` を替えると、`~/.claude` と `~/.claude.json` が同時に隔離の中に入り、`harness sessions` と
   watch の読み手（`CLAUDE_CONFIG_DIR` が無ければ `$HOME/.claude` を、`CODEX_HOME` が無ければ `$HOME/.codex` を読む）がコードの変更なしで隔離の中を読む。access token だけを渡す形は、
   更新が起きないので、もとの refresh token を動かさない。代償は、access token の有効期間（測定の時点で約 105 分）を超えると
@@ -354,7 +362,7 @@ build に関する決定を残す。手順の本文は `docs/development.md` に
 - 決定: 実物の画面の標本を `crates/agents-harness/tests/host_screens/<ホスト>/<バージョン>/<名前>.txt` の 1 か所に置き、先頭の欄にホストのバージョン・採った日・採った条件を書く。単体テストは、標本を
   `host_screens::screen` で読む。実物の画面から採れた標本は全部ここへ移し、判定表のために手で作った画面だけがテストの中に残る。`/model` と `/effort` を動かす `drive` は、画面を読む・キーを送る・待つを
   外から渡す形（`crates/agents-harness/src/stop/end.rs` の `Io` と同じ形）にし、標本の画面を順に返す台本のペインに対して、送るキーの順を確かめる。ホストを起動して画面を読む点検は作らない。採り直す手順は
-  `docs/development.md` の「ホストの画面の標本を採り直す」に書く。
+  `docs/host-measurement.md` の「ホストの画面のサンプルを取り直す」に書く。
 - 理由と却下した案: 標本が 1 か所に在れば、ホストが新しくなったとき、一覧でバージョンの古い標本が分かり、読む所のテストを見つけられる。標本の置き場を、テストの中のままにする案（テストごとに
   バージョンの書き方がばらつき、一覧で見えず、採り直しの対象が分からない）と、標本を Rust の定数にまとめる案（`\u{1b}` と NBSP を読みにくい文字列に直し、採った画面との差が見えない）は却下した。
   ホストを起動して画面を読む点検（doctor の H 群の項目か `--with-ai` を付けたときだけ回す形。隔離した環境で起動し、信頼の確認と入力欄を読むだけで、モデルを呼ばない）は、検討して見送った。

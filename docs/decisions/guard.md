@@ -186,7 +186,7 @@ guard の判定・判定表・deny の文面についての決定を、決めた
 
 - 症状（実測）: 2026-11-15 の 09:32（JST）に、ユーザの tmux のサーバが終わり、動いていた全部のセッションが終了した。Worker が、隔離した環境の片付けとして
   `TMUX_TMPDIR=<dir> tmux kill-server` を自分の pane の Bash に打ったためで、pane の中では環境変数 `TMUX` が `TMUX_TMPDIR` に勝ち、ユーザの
-  サーバに届いた。`docs/development.md` の隔離の手順にも `iso tmux kill-server` の行があり、同じ形を勧めていた。tmux 3.4（2026-11-15。ユーザの
+  サーバに届いた。隔離の手順（今の `docs/host-measurement.md`）にも `iso tmux kill-server` の行があり、同じ形を勧めていた。tmux 3.4（2026-11-15。ユーザの
   tmux の pane の中から、読むだけの操作と、`-S` で指した使い捨てのサーバだけで測った）で、届く先の決まり方は、`-S <path>` があればその path、
   無くて `-L <名前>` があれば `$TMUX_TMPDIR`（無ければ `/tmp`）の `tmux-<uid>/<名前>`、どちらも無ければ pane の中では `$TMUX` の socket、
   それも無ければ既定の `/tmp/tmux-<uid>/default`。`-L` は `$TMUX` に勝つ（存在しない名前を渡すと `error connecting to /tmp/tmux-1000/<名前>`）。

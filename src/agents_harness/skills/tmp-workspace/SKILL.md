@@ -19,7 +19,7 @@ Claude Code の本体は、一時ファイルを `/tmp/claude-<uid>/<project>/<s
 残す必要のある内容（決定・理由・手順）は、`tmp/` にも留めず、docs か Issue に書く。
 
 例外は、リポジトリの外に置く理由が在るものだけ。実物の Claude と Codex を、ユーザの設定とは別の置き場で測る隔離の置き場
-（認証を含む HOME・長いパスを避ける socket。agents-harness の docs/development.md の手順）は、scratchpad か `/tmp` を使ってよい。
+（認証を含む HOME・長いパスを避ける socket。agents-harness の docs/host-measurement.md の手順）は、scratchpad か `/tmp` を使ってよい。
 
 # 1 作業 1 ディレクトリ
 
