@@ -2,7 +2,7 @@
 
 ハーネスのリポジトリでだけ回す開発用の下位コマンド（`check-derived`・`harness-only`・`release-check`・`doctor-cases`）、
 開発用の分岐（bootstrap が起動する build 済みの実行ファイル）、判定表が作る一時の置き場と外のプロセス、同梱するデータの
-build に関する決定を残す。手順の本文は `docs/development.md` と `docs/host-measurement.md` にあり、ここには、なぜそう決めたかだけを書く。
+build に関する決定を残す。手順の本文は `docs/development.md`・`docs/release.md`・`docs/host-measurement.md` にあり、ここには、なぜそう決めたかだけを書く。
 
 # check-derived は agents-template の checkout を clone して init で組む
 
