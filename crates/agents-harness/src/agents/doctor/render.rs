@@ -153,9 +153,12 @@ fn details(row: &Row, refs: &Refs, state: State, verbose: bool) -> Vec<Detail> {
     }
     let with_conditions = verbose && !row.conditions.is_empty();
     let mut out = Vec::new();
-    if !row.remediation.is_empty() {
-        out.push(Detail::plain(HEAD_NEXT, row.remediation.clone()));
-    }
+    // A remediation of several lines gets one line each under the same heading.
+    out.extend(
+        row.remediation
+            .lines()
+            .map(|line| Detail::plain(HEAD_NEXT, line.to_string())),
+    );
     let reasons = row.evidence.get(NOT_CHECKED);
     if (verbose || (row.remediation.is_empty() && state != State::Implemented))
         && !with_conditions

@@ -18,12 +18,14 @@
 //! - `adr` — statuses and the list of ADRs, backlinks from referrers, and duplicate numbers.
 //! - `scripts` — script names in procedure documents.
 //! - `summary` — the summary line, the failures and `--json`.
+//! - `reason` — the `reason` values that other modules read.
 
 pub mod adr;
 pub mod code;
 pub mod links;
 pub mod named;
 pub mod paths;
+pub mod reason;
 pub mod scripts;
 mod summary;
 

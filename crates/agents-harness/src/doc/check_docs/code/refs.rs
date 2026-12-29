@@ -1,5 +1,6 @@
 //! The references from code to documents (`<document>#<heading>`), and whether the document and the heading exist.
 
+use crate::doc::check_docs::reason;
 use std::collections::BTreeMap;
 
 use crate::config;
@@ -122,7 +123,7 @@ pub(super) fn check_doc_ref(
             from,
             *line,
             doc,
-            "missing-file",
+            reason::MISSING_FILE,
             &msg!("docs.missing_file", "{doc} が存在しない", doc = doc),
         ));
     }

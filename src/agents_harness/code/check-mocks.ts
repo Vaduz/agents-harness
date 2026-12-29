@@ -45,10 +45,10 @@ function main(): number {
   console.error(
     say(
       'その名前は移ったか消えたかで、この mock はもう何も差し替えていません' +
-        '（当たらないだけで落ちないので、テストは本物を走らせたまま pass します）。' +
+        '（mock が無効になってもエラーにならないので、テストは実物を実行して pass します）。' +
         '\n移し先のモジュールを vi.mock し直してください。',
       'The name has moved or been removed, so this mock no longer replaces anything' +
-        ' (it only misses and does not fail, so the test passes while running the real code).' +
+        ' (a mock that takes no effect is not an error, so the test passes while running the real code).' +
         '\nCall vi.mock again for the module the name moved to.',
     ),
   );

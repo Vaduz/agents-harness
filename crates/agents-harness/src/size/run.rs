@@ -13,23 +13,27 @@ use crate::{config, languages, msg};
 pub fn description() -> String {
     msg!(
         "size.help",
-        "在る言語のコードの大きさ（ファイルの大きさ・関数の長さ・引数の数）を測り、限度を超えるものを止める。
+        "リポジトリにある言語のコードの大きさを測り、限度を超えるものがあれば終了コード 1 で終わる。
 
     harness size [--no-gate] [--findings <ファイル>]
 
-項目と限度は `[size]` の `file_lines`・`function_lines`・`arguments`（既定は 300 行・100 行・7 つ）で、言語ごとの限度は
-`[size.<言語>]` に書く（0 は共通の限度に従い、負の数はその言語でその項目を判定しない）。どの言語をどう測るかは言語ごとの
-測り方の表（`languages::size::SIZES`）が正本で、その言語が在るリポジトリで自動で動く。無い言語のリポジトリでは何も出さない。
-ファイルの大きさは、空白の行とコメントの行を除いた行を数え、テストだけのファイルは数えない。意味空間が 1 つで分けないファイルは、
-`[size.exempt]` にパスと理由を書いて通す。理由が空の行と、ファイルが限度を超えていない・無い・数えない行は、
-表に要らない行として止める。
-道具が無いことでは落ちず、測っていないものを 1 行出して 0 で終わる。限度を超えたものがある・表に要らない行がある・測定が
-落ちた、のどれかで 1 で終わる。`--no-gate` は、除外のものも含めて一覧にして 0 で終わる。`--findings` は、測らずに、渡した JSON
-（測り方が渡す形の配列）を言語ごとの限度で判定する。"
+測るもの:
+- ファイルの行数、関数の行数、関数の引数の数。限度は設定の `[size]` の `file_lines`・`function_lines`・`arguments` で、既定は 300 行・100 行・7 つ。
+- 言語ごとの限度は `[size.<言語>]` に書く。0 は共通の限度を使い、負の数はその言語でその項目を判定しない。
+- ファイルの行数には、空白の行とコメントの行を数えない。テストだけのファイルは数えない。
+- 意味空間が 1 つで分けないファイルは、`[size.exempt]` にパスと理由を書けば除外する。理由が空の行と、ファイルが無い・限度を超えていない・数えないファイルの行は、不要な行としてエラーにする。
+- 言語ごとの測り方の定義は `languages::size::SIZES` にある。その言語が無いリポジトリでは何も出力しない。ツールが無ければ、測っていないものを出力する。
+
+オプション:
+    --no-gate           除外したものも含めて一覧を出力し、失敗にしない
+    --findings <ファイル>  測らずに、渡した JSON（測定結果の配列）を言語ごとの限度で判定する
+
+終了コード:
+    0  限度を超えるものが無い、または --no-gate
+    1  限度を超えるものがある、`[size.exempt]` に不要な行がある、または測定が失敗した
+    2  引数の誤り。--findings のファイルを読めないか、形が違う"
     )
 }
-
-const USAGE: &str = "使い方: size [--no-gate] [--findings <ファイル>]";
 
 #[derive(Debug, PartialEq, Eq)]
 struct Options {
@@ -60,7 +64,7 @@ fn stale_text(why: &Stale) -> String {
         Stale::Missing => msg!("size.stale_missing", "ファイルが無い"),
         Stale::NotCounted => msg!(
             "size.stale_not_counted",
-            "数えないファイルで（テストだけ・測らない言語）、表に要らない"
+            "数えないファイル（テストだけか、測らない言語）なので、不要"
         ),
         Stale::Under { lines, limit } => msg!(
             "size.stale_under",
@@ -68,7 +72,7 @@ fn stale_text(why: &Stale) -> String {
             lines = lines,
             limit = limit
         ),
-        Stale::NotJudged => msg!("size.stale_not_judged", "その言語ではファイルの大きさを判定しない設定"),
+        Stale::NotJudged => msg!("size.stale_not_judged", "その言語はファイルの行数を判定しない設定"),
     }
 }
 
@@ -77,7 +81,7 @@ fn print_headline(verdict: &Verdict, gate: bool) {
         "{}",
         msg!(
             "size.headline",
-            "限度を超えるファイル {total} 件（除外 {exempt}・止める {over}）・限度を超える関数 {functions} 件・限度を超える引数 {arguments} 件・除外の表の要らない行 {stale} 件・{mode}",
+            "限度を超えるファイル {total} 件（除外 {exempt}・エラー {over}）・限度を超える関数 {functions} 件・限度を超える引数 {arguments} 件・除外の一覧の不要な行 {stale} 件・{mode}",
             total = verdict.files.len() + verdict.exempt.len(),
             exempt = verdict.exempt.len(),
             over = verdict.files.len(),
@@ -85,9 +89,9 @@ fn print_headline(verdict: &Verdict, gate: bool) {
             arguments = verdict.arguments.len(),
             stale = verdict.stale.len(),
             mode = if gate {
-                msg!("size.gate", "止める形で回した")
+                msg!("size.gate", "超過はエラーにする")
             } else {
-                msg!("size.no_gate", "止めない（--no-gate）")
+                msg!("size.no_gate", "超過を失敗にしない（--no-gate）")
             }
         )
     );
@@ -155,8 +159,7 @@ fn print_fixes(verdict: &Verdict) {
             "{}",
             msg!(
                 "size.fix_files",
-                "限度を超えるファイルが {count} 件ある。意味空間ごとのファイルに分ける。意味空間が 1 つで分けられないときだけ、\
-                 設定の `[size.exempt]` にパスと理由（意味空間が 1 つであること）を足す",
+                "限度を超えるファイルが {count} 件ある。意味空間ごとのファイルに分ける。意味空間が 1 つで分けられないときだけ、設定の `[size.exempt]` にパスと理由（意味空間が 1 つであること）を追加する",
                 count = verdict.files.len()
             )
         );
@@ -166,7 +169,7 @@ fn print_fixes(verdict: &Verdict) {
             "{}",
             msg!(
                 "size.fix_functions",
-                "限度を超える長さの関数が {count} 件ある。場面や段ごとの関数に分ける",
+                "限度を超える長さの関数が {count} 件ある。場面やステップごとの関数に分ける",
                 count = verdict.functions.len()
             )
         );
@@ -176,7 +179,7 @@ fn print_fixes(verdict: &Verdict) {
             "{}",
             msg!(
                 "size.fix_arguments",
-                "限度を超える数の引数を持つ関数が {count} 件ある。いつも一緒に渡る値の組を型にして、まとめて渡す",
+                "限度を超える数の引数を持つ関数が {count} 件ある。いつも一緒に渡す値を型にまとめて渡す",
                 count = verdict.arguments.len()
             )
         );
@@ -186,7 +189,7 @@ fn print_fixes(verdict: &Verdict) {
             "{}",
             msg!(
                 "size.fix_stale",
-                "除外の表に要らない行が {count} 件ある。その行を消すか、理由を足す",
+                "`[size.exempt]` に不要な行が {count} 件ある。その行を削除するか、理由を追加する",
                 count = verdict.stale.len()
             )
         );
@@ -267,7 +270,10 @@ fn collect(root: &std::path::Path, tracked: &[String], file: Option<&str>) -> Re
 
 pub fn main(args: &[String]) -> i32 {
     let Some(options) = parse(args) else {
-        eprintln!("{USAGE}");
+        eprintln!(
+            "{}",
+            msg!("size.usage", "使い方: harness size [--no-gate] [--findings <ファイル>]")
+        );
         return 2;
     };
     let root = config::repo_root::root();

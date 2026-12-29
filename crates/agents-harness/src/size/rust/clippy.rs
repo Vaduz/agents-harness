@@ -201,7 +201,11 @@ fn run_with(
         .unwrap_or_default();
     let (conf, _own_conf) = conf_dir(&conf_text(&existing, &context.limits)).map_err(|err| {
         failed(
-            msg!("size.rust.conf_failed", "clippy の設定を置けない: {err}", err = err),
+            msg!(
+                "size.rust.conf_failed",
+                "clippy の設定ファイルを書けない: {err}",
+                err = err
+            ),
             Vec::new(),
         )
     })?;
@@ -234,7 +238,7 @@ fn run_with(
             Err(failed(
                 msg!(
                     "size.rust.clippy_failed",
-                    "clippy が落ちた（終了コード {code}）ので、関数の長さと引数は判定していない",
+                    "clippy が失敗した（終了コード {code}）ので、関数の行数と引数は判定していない",
                     code = raw.code.map_or("signal".to_string(), |code| code.to_string())
                 ),
                 tail,
@@ -264,7 +268,7 @@ pub(super) fn measure(context: &Context, dirs: &[String], counted: &BTreeSet<&st
             "— {}",
             msg!(
                 "size.rust.clippy_missing",
-                "rust: 関数の長さと引数は測っていない（cargo clippy が無い）。入れる: rustup component add clippy"
+                "rust: cargo clippy が無いので、関数の行数と引数を測っていない。インストールする: rustup component add clippy"
             )
         )));
     }

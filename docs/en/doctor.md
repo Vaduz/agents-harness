@@ -189,6 +189,7 @@ Items that look at whether the settings, documents and checkers that the harness
   - skipped if no tracked `.md` file is left after removing those in the exemption table. The same when `git ls-files` failed and the list is empty.
   - Delivered files are not removed in this decision. If only delivered files remain, the checker runs and passes with 0 targets.
   - When `git ls-files` times out, it cannot be said that there is no `.md` file, so the item is not skipped and the checker is not run. invocation is not checked and the item is implemented.
+- Next step: to run `harness markup` and fix the notation, and the line that writes a file you do not fix into `[docs.markup_exempt]`. When a file with findings is in a directory, also the line that writes the directory into `[docs.markup_exempt_dirs]`.
 - Source: `crates/agents-harness/src/agents/doctor/t/t06.rs`
 
 ### T07 periodic review of the documents (findings do not fail it)
@@ -829,7 +830,7 @@ Items that inspect whether the settings of the agents are in effect: hooks, guar
   - disabled if `[docs] enabled = false`.
   - If `[docs] index` is not set or its file does not exist, all three aspects are missing.
   - When `harness docs` times out, invocation is not checked.
-- Next step: with no table-of-contents document, to create one and write it in `[docs] index`. When `harness docs` fails, to run it and fix what it reports.
+- Next step: with no table-of-contents document, to create one and write it in `[docs] index`. When `harness docs` fails, it runs `harness docs --json` and prints, for each kind of finding (headings not in the table of contents, links without a heading, references without a target, others), how to fix it and how to stop the check. When headings of documents the harness placed are not in the table of contents, it also prints the lines to add. When the list of findings cannot be read, to run it and fix what it reports.
 - Source: `crates/agents-harness/src/agents/doctor/c/c21.rs`
 
 ### C23 finding and numbering ADRs

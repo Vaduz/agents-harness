@@ -282,11 +282,11 @@ mod tests {
         assert!(at("size.fix_files", 2, &[]).starts_with("there are 2 files over the limit. Split each into"));
         assert_eq!(
             at("size.fix_stale", 1, &[]),
-            "there is 1 row in the exemption table that is not needed. Delete the row, or add its reason"
+            "`[size.exempt]` has 1 row that is not needed. Delete the row, or add its reason"
         );
         assert_eq!(
             at("size.fix_stale", 3, &[]),
-            "there are 3 rows in the exemption table that are not needed. Delete the rows, or add their reasons"
+            "`[size.exempt]` has 3 rows that are not needed. Delete the rows, or add their reasons"
         );
         assert_eq!(
             at("session_stop.over_limit", 1, &[]),

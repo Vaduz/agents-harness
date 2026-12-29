@@ -380,7 +380,8 @@ fn unreadable_names_are_left_out_and_counted() {
             "only readable names are targets (bad={bad})"
         );
         let text_done = run_isolated(&root, &["lint"], &[]);
-        let said = common::text(&text_done.stdout).contains("UTF-8 でない名前のファイル 1 件は lint の対象から外した");
+        let said =
+            common::text(&text_done.stdout).contains("名前が UTF-8 でないファイル 1 件は、lint の対象にしていない");
         assert_eq!(
             said,
             bad,

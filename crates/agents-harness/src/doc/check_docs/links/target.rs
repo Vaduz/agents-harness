@@ -1,6 +1,7 @@
 //! Whether the file and the heading a link points at exist, and the anchors of a document (the finding for a heading
 //! that does not exist is shared with the references from code).
 
+use crate::doc::check_docs::reason;
 use std::path::Path;
 
 use super::labels::check_labels;
@@ -41,7 +42,7 @@ pub fn missing_anchor_problem(site: Site, shown: &str, anchor: &str, anchors: &[
         site.from,
         site.line,
         site.raw,
-        "missing-anchor",
+        reason::MISSING_ANCHOR,
         &msg!(
             "docs.missing_anchor",
             "{doc} に見出し `#{anchor}` が無い",
@@ -60,7 +61,7 @@ pub fn no_anchor_problem(site: Site, shown: &str) -> Problem {
         site.from,
         site.line,
         site.raw,
-        "no-anchor",
+        reason::NO_ANCHOR,
         &msg!(
             "docs.no_anchor",
             "{doc} へのリンクに見出しが無い。`#` の後に見出しを指定する",
@@ -114,7 +115,7 @@ pub fn check_file(rel: &str, values: &[(String, Value)], caches: &mut Caches, go
                 skipped += 1;
                 continue;
             }
-            problems.push(problem(rel, line, &raw, "missing-file", &shown));
+            problems.push(problem(rel, line, &raw, reason::MISSING_FILE, &shown));
             continue;
         }
         let is_markdown = resolved.is_file() && common::is_markdown_name(&resolved);

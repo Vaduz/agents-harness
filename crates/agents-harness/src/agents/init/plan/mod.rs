@@ -188,6 +188,11 @@ pub(super) fn dry_end(
         }
         println!();
     }
+    if todo {
+        for line in super::documents::unchecked() {
+            println!("{line}");
+        }
+    }
     println!("{}", msg!("init.dry_only", "--dry なので何も書いていない。"));
     i32::from(todo)
 }

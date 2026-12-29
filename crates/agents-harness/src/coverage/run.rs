@@ -20,19 +20,29 @@ use crate::{config, languages, msg};
 pub fn description() -> String {
     msg!(
         "coverage.help",
-        "在る言語のテストのカバレッジを測り、変えた行をテストが通っていない commit を止める。
+        "リポジトリにある言語のテストのカバレッジを測り、commit で変えた行のテストが足りなければ終了コード 1 で終わる。
 
     harness coverage [--always] [--strict] [--install] [--parallel] [--lcov <ファイル>]
 
-言語ごとの測り方は言語ガードの表（{ref:src/agents_harness/docs/languages.md#テストのカバレッジ}）が正本。変えた行は
-`git diff --cached` が足した行で、そのうち数えられる行（計測した行。テストのコードと `[coverage] exclude` に当たるファイルを除く）の
-通った割合が `[coverage] min_changed` 未満なら 1 で終わり、通っていない行を出す。数えられる変えた行が `[coverage] min_lines` に
-満たなければ判定しない。全体の割合は参考に出すだけで、前の値は保存しない。その言語が無いリポジトリでは何も出さない。
-道具（cargo-llvm-cov と llvm-tools）が無いことでは落ちず、測っていないことと入れるコマンドを 1 行出して 0 で終わる。
-`--always` は、変えた行が無くても測る（この工程がテストの実行を兼ねるとき）。`--strict` は、道具が無いときも 1 で終わる
-（道具を入れた CI 向け）。`--install` は、測る前に足りない道具を入れる（`[coverage] install = false` なら何もしない）。
-`--lcov` は、測らずに、渡したレポートで判定する。
-`--parallel` は、このリポジトリ自身の `check --harness` のためのもので、Rust のテストの実行ファイルを複数同時に回して測る。"
+判定すること:
+- 変えた行は、`git diff --cached` が追加した行。このうち、計測した行を数える。テストのコードと `[coverage] exclude` に当たるファイルは数えない。
+- 数えた行のうちテストが実行した割合が `[coverage] min_changed` 未満なら、実行していない行を出力する。
+- 数えた行が `[coverage] min_lines` より少なければ判定しない。
+- 全体の割合は参考として出力する。前の値は保存しない。
+- 言語ごとの測り方の定義は、言語ガードの表（{ref:src/agents_harness/docs/languages.md#テストのカバレッジ}）にある。その言語が無いリポジトリでは何も出力しない。
+- ツール（cargo-llvm-cov と llvm-tools）が無ければ測らず、インストールするコマンドを出力する。
+
+オプション:
+    --always          変えた行が無くても測る（このコマンドがテストの実行を兼ねるとき）
+    --strict          ツールが無いときと、commit の差分を読めないときも失敗にする（ツールを入れた CI 向け）
+    --install         測る前に、無いツールをインストールする（[coverage] install = false なら何もしない）
+    --lcov <ファイル>  測らずに、渡した lcov のレポートで判定する
+    --parallel        Rust のテストの実行ファイルを複数同時に実行して測る（ハーネス自身の check --harness 用）
+
+終了コード:
+    0  下限を満たす、または判定しない
+    1  下限を満たさない、測定が失敗した、レポートか `[coverage] exclude` の正規表現を読めない。--strict では、ツールが無いときと差分を読めないときも
+    2  引数の誤り"
     )
 }
 

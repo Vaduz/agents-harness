@@ -125,7 +125,7 @@ fn missing_bun_does_not_fail() {
     );
     assert_eq!(
         text(&done.stdout),
-        "— bun が無いので TS の構文を見ていない（対象 1 本）。入れる: mise install bun\n"
+        "— bun が無いので、TS の構文をチェックしていない（対象 1 ファイル）。インストールする: mise install bun\n"
     );
     let done = run_tool(&repo, &["a.ts", "--json"], true);
     assert_eq!(
