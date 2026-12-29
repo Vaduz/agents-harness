@@ -873,6 +873,13 @@
 - 理由と却下した案: 配った設定のキーの削除は、すでに T10 が見つける。同じものを見る項目を足すと、T10 と重なる。
 - 出どころ: 2026-10-19。Organizer の確認（T10 が削除を defect で見つける）と、ユーザの決定（AI の呼び出しが要る確認を別の項目にする）。
 
+# T12 は機能の id の重複を不具合にする
+
+- 症状（実測）: レジストリに id が `config` の機能が 2 つあった。T12 の evidence の `byFeature` は id をキーにするので、機能は 51 個あるのに 50 個しか出ず、先に書いた機能の結果が失われた。どの項目も重複を報告しなかった。
+- 決定: T12 の設定の観点に条件 `ids.unique` を置き、同じ id を持つ機能が 2 つ以上あれば fail にする。evidence の `duplicateIds` と次にすることに id を出力する。重複していた 2 つのうち、サブコマンドの機能は他の機能と同じくサブコマンドの名前 `config` を id にし、設定ファイルの機能の id は `config-file` にした。
+- 理由と却下した案: `byFeature` を配列にして重複を許す案は採らない。id は機能を 1 つに特定して参照するためのもので、2 つの機能が持つと、参照がどちらを指すか決まらない。
+- 出どころ: 2026-12-30。Organizer の指示。Issue の範囲で Worker が id と条件の名前を決めた。
+
 # T18 はホストの記録の形を読めなくなったことを注つきの pass で知らせる
 
 - 症状（実測）: 2026-11-11、v2.38.0 の発言の保管は、Codex の前の記録の形（`user_message`・`agent_message`）だけを読んでいた。codex-cli 0.167.1 は発言を `event_msg` の `item_completed`（`UserMessage`・`AgentMessage`）で書くので、今の Codex のセッションの発言が 1 件も保管されなかった。判定表は前の形の手書きの記録で作られていて、全部通っていた。公開の後に、別の作業で実物の記録を数えて初めて分かった（このマシンの記録 387 本のうち、今の形だけが 328 本）。ハーネスはホストの内部のファイルと出力（会話の記録・`~/.claude/sessions/<pid>.json`・Codex の rollout・quota の応答・tmux と ps の出力）を読むが、形は公開されておらず、読み手は知らない行を黙って飛ばすので、形が変わっても知らせは出ない。H 群はホストを起動して見る項目で `--with-ai` のときだけ回り、記録の形を見る項目は無かった。
@@ -912,6 +919,7 @@
     モデルは最小（`--model haiku`・`--effort low`）、1 回の起動は 120 秒で打ち切り、`--max-budget-usd 0.10` を付ける。起動の回数は要約の行に出す。
   - 登録簿は secrets の `doctor` に H01、prompt-suggestion の `doctor` に H02（`manual` は空に）、guard に H04、entry に H03 を足した。`gaps` に見る範囲の限界を書いた。T12 はどの機能も挙げていない doctor の項目を defect にするので、H03 を挙げる機能が要り、新しい機能は足さずに既存の entry に入れた。
   - 判定表は AI を呼ばない。PATH の先頭の偽の `claude` と `codex` が、設定を守るホストと無視するホストのふるまいをし、起動のたびにログへ書く。守る形と守らない形、設定が無い形・ホストが無い形・認証が無い形・観測できない形・フラグが無い形・CI を、起動の回数で対にして見る。
+- 前提: Claude Code の次の指示の候補を切ることはユーザの判断である。`CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION` の名前と値の読み方は、Claude Code 2.1.280 の実装で確認した。
 - 理由と却下した案: ユーザの決定（原文:「AI呼び出しが必要なのは追加でオプションを指定しないと動かないテスト項目とする」）。前提の原則は「確かめるのは doctor の仕事であって、ユーザが確かめるもんでもない」。測った事実（2026-10-19、Linux 6.6 の WSL2、claude 2.1.303、codex-cli 0.163.0、claude.ai のサブスクリプションの認証、
   claude は `claude-haiku-5-5`）。測った起動は、1 回が 5〜9 秒（入力を開けておいた 1 回を除く）、`total_cost_usd` が 0.001〜0.008 ドルだった。`--max-budget-usd 0.10` は、この認証でも起動を拒まなかった（上限として効くかは測っていない）。
   - `--restricted` を付けた起動では、`.claude/settings.json` の `permissions.deny` が当たらず `.env` の値が返った。実行ファイルの説明に「user, project and local settings files を無視する」とあり、確認する対象そのものが消える。付けない形で deny が当たり（tool_result が `File is in a directory that is denied by your permission settings.`、`result.permission_denials` に載る）、
