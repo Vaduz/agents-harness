@@ -3458,12 +3458,12 @@ source = "47f30730d4a1"
 text = "the item \"{used}\" has no `- 使わない: ` line. Write the words in inline code"
 
 [terms.list.no_derived]
-source = "68c72a003d03"
-text = "the item \"{used}\" has no `- 派生でも検査: ` line. Write the words in inline code, or `無し` if there is none"
+source = "5edf0b8b583d"
+text = "the item \"{used}\" has no `- 派生でもチェック: ` line. Write the words in inline code, or `無し` if there is none"
 
 [terms.list.derived_outside]
-source = "7e85d28ff6e3"
-text = "the word \"{word}\" of `派生でも検査` in the item \"{used}\" is not in `使わない`"
+source = "6045a37d9eea"
+text = "the word \"{word}\" of `派生でもチェック` in the item \"{used}\" is not in `使わない`"
 
 [terms.list.no_section]
 source = "87a253f57892"

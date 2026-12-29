@@ -94,7 +94,7 @@ en_hash = "5f2bb3432f03"
 file = "src/agents_harness/docs/documentation.md"
 ja = "用語の定義は-termsmd-に置く"
 en = "terms-are-defined-in-termsmd"
-ja_hash = "d56484197702"
+ja_hash = "0391b555d569"
 en_hash = "f74fd2858942"
 
 [[section]]
@@ -1683,7 +1683,7 @@ en_hash = "c5e4387376e8"
 file = "src/agents_harness/docs/terms.md"
 ja = "用語"
 en = "terms"
-ja_hash = "e5d96496188f"
+ja_hash = "062ba833d228"
 en_hash = "63f231a8b079"
 
 [[section]]

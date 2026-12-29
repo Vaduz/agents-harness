@@ -21,7 +21,7 @@ pub(super) struct Watched {
 }
 
 /// The words to look for. In the harness repository, all the words not to use; in a derived repository, only the words
-/// of `派生でも検査`.
+/// of `派生でもチェック`.
 pub(super) fn watched_words(terms: &[Term], harness: bool) -> Vec<Watched> {
     let mut out = Vec::new();
     let mut seen = BTreeSet::new();
@@ -164,7 +164,7 @@ mod tests {
         );
     }
 
-    /// The harness repository checks every word not to use; a derived repository checks only `派生でも検査`.
+    /// The harness repository checks every word not to use; a derived repository checks only `派生でもチェック`.
     #[test]
     fn derived_checks_only_its_words() {
         assert_eq!(banned_in("出来事が起きた。\n", true), ["出来事"]);

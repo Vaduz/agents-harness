@@ -865,7 +865,7 @@ Checks documents for old terms, shows the word to use for each, and ends with ex
 
 Words it looks for:
 - The 「使わない」 (do not use) words of the list of terms that comes with the harness (src/agents_harness/locales/en/docs/terms.md#terms).
-- In a repository that uses the harness, only those listed as 「派生でも検査」 (check in derived repositories too).
+- In a repository that uses the harness, only those listed as 「派生でもチェック」 (check in derived repositories too).
 - A line of text that contains such a word is a problem. The inside of code blocks, inline code and frontmatter is not read.
 
 Targets:
