@@ -16,7 +16,7 @@ fn unreadable_reason(lang: crate::i18n::Lang, _: &str) -> String {
     msg_in!(
         lang,
         "doctor.t16.cond.unreadable",
-        "TMUX のソケットの先を、ここからは調べられない（tmux もソケットも使えない。sandbox の中など）"
+        "TMUX のソケットの接続先を、ここからは確認できない（tmux もソケットも使えない。sandbox の中など）"
     )
 }
 
@@ -30,7 +30,7 @@ static REACH_READ: Decl = Decl {
         msg_in!(
             lang,
             "doctor.t16.cond.examined",
-            "TMUX のソケットが届くサーバ（または、届かないこと）を調べられた（食い違いは注で言い、fail にしない）"
+            "TMUX のソケットの接続先のサーバ（または、接続できないこと）を確認できる（食い違いは注で示し、fail にしない）"
         )
     },
     exceptions: &[Exc {

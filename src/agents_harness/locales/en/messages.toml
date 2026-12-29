@@ -22,13 +22,13 @@ source = "13d8ae59c6f3"
 text = "unknown argument: {arg} (for the usage, see harness {name} --help)"
 
 [doctor.summary_items]
-source = "8ae1526b782e"
+source = "a7facb8f2ae0"
 one = "{count} item: {tally} (marks of the lines, {seconds} s)"
 other = "{count} items: {tally} (marks of the lines, {seconds} s)"
 
 [doctor.summary_severity]
-source = "accea78e794d"
-text = "Severity: 4 levels, {required}, {high}, {medium}, {low} ({required} is what, if lost, leaves accidents unstopped, or what other items rest on)"
+source = "82e108fffd7d"
+text = "Severity: 4 levels, {required}, {high}, {medium}, {low} ({required} is for items without which accidents cannot be stopped, and items that other items depend on)"
 
 [doctor.severity.required]
 source = "348bbc736510"
@@ -463,8 +463,8 @@ source = "d1b9ca06e5a1"
 text = "no other socket in {dir} reaches the server with pid {started}. If its socket file stays gone, ask the user who runs that server to have it recreate the socket"
 
 [restart.server.path]
-source = "507f12ad7fd8"
-text = "the server with pid {started} is reached by {paths}. Run tmux with that path given by -S"
+source = "3d1887b66819"
+text = "the server with pid {started} is reached at {paths}. Run tmux commands with that path given by -S"
 
 [restart.server.left_behind]
 source = "87f4e063559f"
@@ -1062,8 +1062,8 @@ source = "f650a225a689"
 text = "run the checks before a commit (--harness for the checks of the harness itself, --plan for the plan only)"
 
 [cli.command.doctor]
-source = "f4121b043eef"
-text = "inspection (what is in effect and what is not)"
+source = "0bff0dca16ed"
+text = "inspect the settings (what is in effect and what is not)"
 
 [cli.command.guard_cases]
 source = "d1dd3cc84d15"
@@ -1325,8 +1325,8 @@ source = "aaaf449bd4ea"
 text = "Overview"
 
 [doctor.head.check]
-source = "14bb20895885"
-text = "Check"
+source = "003741059728"
+text = "Source"
 
 [doctor.head.setup]
 source = "383b8a6e4cce"
@@ -1337,7 +1337,7 @@ source = "2a21905f43e5"
 text = ", "
 
 [doctor.note_separator]
-source = "2a21905f43e5"
+source = "eb0d5884569b"
 text = "; "
 
 [doctor.sentence_separator]
@@ -1345,15 +1345,15 @@ source = "eb0d5884569b"
 text = ". "
 
 [doctor.item.t01]
-source = "6cd7e8773e8b"
-text = "locations of the working directories, the ledger, and the settings"
+source = "d597774fb735"
+text = "directories for work, logs, and settings"
 
 [doctor.item.t02]
-source = "8aa737e200f1"
-text = "loading the settings (TOML)"
+source = "b2bab47def86"
+text = "loading the settings file (TOML)"
 
 [doctor.item.t03]
-source = "aa01d91facfd"
+source = "1f7919eba364"
 text = "consistency of doctor itself"
 
 [doctor.item.t04]
@@ -1361,31 +1361,31 @@ source = "eb2efd72bff2"
 text = "names in [node] checks"
 
 [doctor.item.t05]
-source = "52fd39eb093b"
-text = "consistency between the checkers and the fragment"
+source = "e1a5c36fbfb6"
+text = "consistency of the checkers and package.fragment.json"
 
 [doctor.item.t06]
 source = "94b42f6bd569"
 text = "notation of the documents"
 
 [doctor.item.t07]
-source = "080a556a3181"
-text = "periodic review of the documents (doctor does not run it as a blocking check)"
+source = "93bd407d33a9"
+text = "periodic review of the documents (findings do not fail it)"
 
 [doctor.item.t08]
-source = "185c298af561"
+source = "58df9c75d4bb"
 text = "no repository-specific values in deny messages"
 
 [doctor.item.t09]
-source = "2c03514fbed1"
-text = "default values shown by the comments of the distributed settings"
+source = "b4af1f48ad85"
+text = "default values in the comments of the distributed settings file"
 
 [doctor.item.t10]
-source = "011bec2c355d"
-text = "boundary between the harness and the derived repository"
+source = "80998dcf6120"
+text = "boundary between the files of the harness and of the derived repository"
 
 [doctor.item.t12]
-source = "dd19c295c2a8"
+source = "8f22e50791b4"
 text = "mismatch between the feature registry and this clone"
 
 [doctor.item.t13]
@@ -1401,27 +1401,27 @@ source = "3e3c31046289"
 text = "lag of the versions of the agent CLIs (claude and codex; difference from the latest Release)"
 
 [doctor.item.t16]
-source = "ce10b6f847d5"
+source = "625a291242a0"
 text = "whether the socket in TMUX reaches the tmux server that started this session"
 
 [doctor.item.t17]
-source = "d1a920810f8b"
-text = "whether the harness typed by name is the executable of this clone's pinned version"
+source = "3e554188fedb"
+text = "whether the name harness runs the version pinned by this clone"
 
 [doctor.item.t18]
-source = "cfcdccedafc1"
-text = "Whether the readers can read the form of the hosts' records"
+source = "63c2ec4df7db"
+text = "whether the harness can read the format of the records of the hosts"
 
 [doctor.item.c12]
-source = "f8a2bd8d787c"
-text = "checks before commit (runner and plan)"
+source = "98ca36021134"
+text = "checks before commit (harness check and its plan)"
 
 [doctor.item.c13]
-source = "e0fa7abbc93e"
-text = "contents of the check plan"
+source = "0103dc605449"
+text = "contents of the plan of the checks before commit"
 
 [doctor.item.c16]
-source = "8749219f9b64"
+source = "a3f0caacbb4d"
 text = "unused value exports"
 
 [doctor.item.c17]
@@ -1441,27 +1441,27 @@ source = "9bfb8541f17e"
 text = "paths, anchors, and missing registrations in the documents"
 
 [doctor.item.c23]
-source = "a0fceb3e4836"
+source = "44c88a6b2bb2"
 text = "finding and numbering ADRs"
 
 [doctor.item.c24]
-source = "9d001315b6a7"
-text = "separating the temporary area from the main checks"
+source = "d2711692e908"
+text = "keeping the temporary directory out of the checks"
 
 [doctor.item.c25]
-source = "d85b9e05b727"
+source = "68ac8c43f7f5"
 text = "declared tools and installed tools"
 
 [doctor.item.c30]
-source = "d5c472bf40ba"
+source = "08bf11d6730f"
 text = "log of check results and durations"
 
 [doctor.item.c31]
-source = "441bb6fe3c51"
+source = "575e7710f6c4"
 text = "CLI tools the harness needs"
 
 [doctor.item.c32]
-source = "f5d92d543399"
+source = "5675034b1c64"
 text = "linters chosen by file extension"
 
 [doctor.item.c33]
@@ -1473,11 +1473,11 @@ source = "6bc614320848"
 text = "Dependabot alerts and security updates of the repository"
 
 [doctor.item.gh_token]
-source = "77b590647eb7"
+source = "c1fd5fc98540"
 text = "token of the step that installs the harness in CI (MISE_GITHUB_TOKEN)"
 
 [doctor.item.c01]
-source = "d3f79055e99d"
+source = "f9c5e2b8c713"
 text = "entry point of the shared instructions"
 
 [doctor.item.c02]
@@ -1489,39 +1489,39 @@ source = "88e96cdc925d"
 text = "skill frontmatter"
 
 [doctor.item.c04_claude]
-source = "7e40f35c1417"
-text = "PreToolUse wiring (Claude)"
+source = "21d43d499ffa"
+text = "PreToolUse hook settings (Claude)"
 
 [doctor.item.c04_codex]
-source = "5ec4740b000f"
-text = "PreToolUse wiring (Codex)"
+source = "38303844187d"
+text = "PreToolUse hook settings (Codex)"
 
 [doctor.item.c05]
-source = "8baaba76f9ff"
-text = "checking git misoperations without running them"
+source = "ab6205b6b4a0"
+text = "judging Git misoperations without running them"
 
 [doctor.item.c06]
-source = "8619dbd98bdd"
-text = "limits on cost and publishing operations"
+source = "ea3a077777ad"
+text = "limits on operations that cost money or publish"
 
 [doctor.item.c07]
-source = "bf43c922880c"
-text = "regression check of the guard itself"
+source = "4092109d19c1"
+text = "regression tests of the guard itself"
 
 [doctor.item.c08]
-source = "f868844c596e"
+source = "4ada24530798"
 text = "automatic formatting"
 
 [doctor.item.c09]
-source = "21ef7a8e1d2c"
-text = "per-session edit ledger"
+source = "52d223e25984"
+text = "record of edits per session"
 
 [doctor.item.c10]
-source = "f435cac5ca77"
-text = "checking only your own edits at the end"
+source = "e45c9e9a5080"
+text = "checking only the files you edited when you finish"
 
 [doctor.item.c11]
-source = "11191dd1cbb0"
+source = "33528456ec04"
 text = "notices at start and identification of destinations"
 
 [doctor.group_separator]
@@ -1529,8 +1529,8 @@ source = "c4a40ea8fe35"
 text = "; "
 
 [doctor.summary_cells]
-source = "bfc84eb976c5"
-text = "{count} cells: {tally} (the 3 cells of the items in scope: configured, installed, invocation; — is a cell that is not checked)"
+source = "0d37b6df4396"
+text = "{count} aspect results: {tally} (configured, installed and invocation of the items in scope)"
 
 [doctor.language_from_config]
 source = "50ab26e612d7"
@@ -1545,7 +1545,7 @@ source = "b982e17b51ca"
 text = "from {name}"
 
 [doctor.language_unwritten]
-source = "fbdbca3ed13e"
+source = "5402e7f912fe"
 text = "not written (default {default})"
 
 [doctor.language]
@@ -1573,11 +1573,11 @@ source = "fa6f804b47e9"
 text = "report it as a bug in doctor ({why})"
 
 [doctor.crashed]
-source = "9bcbc2db057e"
+source = "72b0d307275c"
 text = "the check stopped with an exception ({kind})"
 
 [doctor.crashed_with_text]
-source = "453050cf7099"
+source = "299d4347143d"
 text = "the check stopped with an exception ({kind}: {text})"
 
 [doctor.stdin_file]
@@ -1585,91 +1585,91 @@ source = "280c34b8a643"
 text = "cannot create the temporary file for standard input: {err}"
 
 [doctor.seed.by_template]
-source = "1d3ee1dddd54"
-text = "what the template places"
+source = "47e7f10bad7e"
+text = "a file that the template places"
 
 [doctor.seed.by_init]
-source = "b151a5b06f2d"
-text = "what harness init places as a template"
+source = "15885f76fb7e"
+text = "the settings file that harness init places"
 
 [doctor.seed.by_bundled_template]
-source = "c6483d1ca665"
+source = "cc4394676d13"
 text = "a seed of the bundled template (placed by harness template apply)"
 
 [doctor.seed.fetch_template]
-source = "353ee8b318e8"
-text = "to place them, apply them with harness template apply (files that the record says were applied and that were deleted are placed again with --overwrite <unit>)"
+source = "5ff63d16e48b"
+text = "to place them, run harness template apply (place again with --overwrite <unit> the files that the record says were applied and that were deleted)"
 
 [doctor.seed.fetch_config]
-source = "49ab288de800"
-text = "init places the settings template (harness init)"
+source = "9b202a76095f"
+text = "harness init places the settings file"
 
 [doctor.seed.hints]
 source = "3783bfb76b90"
 text = ". {hints}"
 
 [doctor.t01.absent_seed]
-source = "e85f818013ca"
-text = "{placer} ({paths}) is not in this clone. log/ holds the edit ledger and tmp/ the temporary working area; to use them, place them and gitignore their contents{hint}"
+source = "b152d6fbddd6"
+text = "{placer} ({paths}) is not in this clone. log/ holds the record of edits and the logs written at run time, and tmp/ holds working files. To use them, place the files and make git ignore the files in log/ and tmp/{hint}"
 
 [doctor.t01.create]
-source = "110200028024"
-text = "create {dirs} (in the template itself, also track .gitkeep so that they exist right after cloning)"
+source = "11f3ee094db8"
+text = "create the directories {dirs}, put an empty .gitkeep in each, and git add it"
 
 [doctor.t01.create_config]
-source = "9e536ba5943c"
-text = "create .config/, then place {path} and track it"
+source = "a07afef77e18"
+text = "create .config/, then place {path} and git add it (in a repository that uses the harness, harness init places it)"
 
 [doctor.t01.ignore]
-source = "ba47cb2e2208"
-text = "gitignore the contents of {dirs}"
+source = "3be1332cbc09"
+text = "add lines to .gitignore so that git ignores the files in {dirs} (for log/, `log/*` and `!log/.gitkeep`)"
 
 [doctor.t01.track_config]
-source = "9e0089ede657"
-text = "place {path} and track it"
+source = "db1bcc2eeb9b"
+text = "place {path} and git add it (in a repository that uses the harness, harness init places it)"
 
 [doctor.cond.absent_template]
-source = "77395ec62dc2"
+source = "dde6f0cd1f34"
 text = "{path} is not in this clone (the template places it)"
 
 [doctor.t01.cond.is_dir]
-source = "200ff9c947a9"
-text = "{dir}/ is a real directory"
+source = "649cb1aebf92"
+text = "the directory {dir}/ exists"
 
 [doctor.t01.cond.exists]
-source = "3da1e79af58a"
-text = "{dir}/ exists"
+source = "649cb1aebf92"
+text = "the directory {dir}/ exists"
 
 [doctor.t01.cond.ignored]
-source = "7bded6a53f4f"
-text = "the contents of {dir}/ are gitignored"
+source = "984f9eb30283"
+text = "git ignores the files in {dir}/"
 
 [doctor.cond.tracked]
 source = "d0c60daec4ed"
 text = "git tracks {path}"
 
 [doctor.cond.seed_placed]
-source = "cc4fde1861dd"
+source = "71e2ee14217e"
 text = "the files that the template places are in this clone"
 
 [doctor.t01.cond.same_as_configured]
-source = "bcb64a393c51"
-text = "the same condition as configured (nothing to run)"
+source = "3b47b19dd78b"
+text = "the same conditions as configured (nothing to run)"
 
 [doctor.t02.cond.loader_warning]
-source = "2b3f853521ec"
-text = "the loader gave no warning when it read the settings"
+source = "961efd214926"
+text = "reading the settings gives no warning"
 
 [doctor.t02.cond.unknown_keys]
-source = "9e7eb6b436db"
-text = "there are no keys that the code does not know"
+source = "89d1aa85d47f"
+text = "there is no key that harness does not know"
 
 [doctor.t02.cond.unmapped_keys]
-source = "ee9a92b7be13"
-text = "there are no keys in the defaults that cannot be written from TOML"
+source = "b5a8e14861c3"
+text = "every key that has a default can be written in TOML"
 
 [doctor.cond.exists]
-source = "7eb587e4d130"
+source = "b9ec02dedfad"
 text = "{path} exists"
 
 [doctor.t02.cond.no_file]
@@ -1789,103 +1789,103 @@ source = "4494b799ed17"
 text = "is in scope but has no conditions (an implementation error): {ids}"
 
 [doctor.t03.duplicated_conditions]
-source = "c805a440e4a9"
+source = "792ba5de3dd4"
 text = "a condition id is repeated in the item (an implementation error): {ids}"
 
 [doctor.t03.conditions_disagree]
-source = "39cea24b4d75"
-text = "the value of a cell differs from the one its conditions give (an implementation error): {cells}"
+source = "89553c12bc76"
+text = "the result of an aspect differs from the one its conditions give (an implementation error): {cells}"
 
 [doctor.t03.duplicated]
 source = "3156d5c3c1d1"
 text = "duplicated item ids (an implementation error): {ids}"
 
 [doctor.t03.silent_fail]
-source = "99cd703870a2"
+source = "98f378d0399f"
 text = "fail without a fix: {cells}"
 
 [doctor.t03.cond.ids_unique]
-source = "456b88846dff"
+source = "a5d299be836b"
 text = "item ids are not duplicated"
 
 [doctor.t03.cond.fail_has_remediation]
-source = "2cba00e0461b"
-text = "an item with a fail cell has a remediation"
+source = "1d66a3233d0d"
+text = "an item with a fail aspect has a remediation"
 
 [doctor.t03.cond.missing_has_next_step]
-source = "0673757c0bce"
-text = "an item with a missing cell has a next step"
+source = "8442a048e9d8"
+text = "an item with a missing aspect has a next step"
 
 [doctor.t03.cond.unchecked_has_reason]
-source = "3222eafbb95a"
-text = "a cell that is not checked has a reason (notCheckedHere in the evidence)"
+source = "eb6997a31fda"
+text = "an aspect that is not checked has a reason (notCheckedHere in the evidence)"
 
 [doctor.t03.cond.out_of_scope_has_reason]
-source = "169f6f8fedac"
+source = "410e7758c49d"
 text = "an item out of the scope (disabled, skipped) has a reason"
 
 [doctor.t03.cond.checked_cell_exists]
-source = "5c8a95b0b5ed"
-text = "no item has no checked cell (rows that met a timeout are not counted)"
+source = "caf008ae3ee6"
+text = "no item has no checked aspect (rows that met a timeout are not counted)"
 
 [doctor.t03.cond.checked_cell_timed_out]
-source = "55203b406af0"
-text = "no item has no checked cell because an outside process did not end in time"
+source = "0def1d41b26e"
+text = "no item is left with no checked aspect because an outside process did not end in time"
 
 [doctor.t03.cond.implemented_no_task]
-source = "75141a8574f9"
-text = "an implemented item has no remediation that hands the user a task (except the items that may keep a note)"
+source = "9ebf94060424"
+text = "an implemented item has no remediation that asks the user to do something (except the items that may keep a note)"
 
 [doctor.t03.cond.conditions_declared]
-source = "86c10e7d35d3"
+source = "14ca8b174807"
 text = "a condition comes from a declaration of its item"
 
 [doctor.t03.cond.conditions_present]
-source = "72212fb1b5ff"
+source = "a9cbbe50c864"
 text = "an item in scope has conditions (rows stopped by an exception are not counted)"
 
 [doctor.t03.cond.conditions_ids_unique]
-source = "ea7b6664bdc0"
+source = "f5da44f71fbd"
 text = "the ids of the conditions are not duplicated in an item"
 
 [doctor.t03.cond.conditions_cells_agree]
-source = "b3c73807e27d"
-text = "the value of a cell is the one its conditions give"
+source = "f6592616fbd7"
+text = "the result of an aspect is the one its conditions give"
 
 [doctor.cond.same_values]
-source = "6db725757d9c"
-text = "the same conditions as the configured cell (the 3 cells have one value)"
+source = "06d0dcc15f41"
+text = "the same conditions as configured (the 3 aspects have one result)"
 
 [doctor.t12.unverified]
-source = "b5f12442d6b3"
+source = "82a63f552f99"
 text = "there is neither a doctor item nor a case table"
 
 [doctor.t12.not_delivered]
-source = "f9682bebeccc"
+source = "31dbce9e267b"
 text = "the feature registry is not delivered to a clone in the package form (T12 of the harness repository checks it)"
 
 [doctor.t12.unreadable]
-source = "109a54cbf7e3"
+source = "59059b7d4af7"
 text = "cannot read {path} (the feature registry owned by the harness)"
 
 [doctor.t12.missing_files]
-source = "e5fe53544ac0"
+source = "5ea996fd3719"
 text = "lists files that do not exist: {files}"
 
 [doctor.t12.unknown_items]
-source = "ae6b13c7d686"
+source = "b05db72d290e"
 text = "doctor item ids that do not resolve: {ids}"
 
 [doctor.t12.unclaimed]
-source = "aa213e658bbe"
+source = "cb8081a72522"
 text = "doctor items that no feature lists (add them to the registry): {ids}"
 
 [doctor.t12.unverified_features]
-source = "5479c7d43666"
+source = "4b4dff4fd47a"
 text = "features without a way to check (no doctor item and no decision table): {features}"
 
 [doctor.t09.unreadable]
-source = "bdbe5214bc0d"
+source = "25570d94fd5d"
 text = "cannot read {path} (the distributed form is a template with every line commented out)"
 
 [doctor.t09.not_toml]
@@ -1897,20 +1897,20 @@ source = "0eb35f5cce3e"
 text = "{key}: comment={comment} / code={code}"
 
 [doctor.t09.mismatched]
-source = "55d9509d89c1"
+source = "e3af48755c5d"
 text = "the comments of the distributed settings differ from the default values in the code: {keys}"
 
 [doctor.t09.same_as_default]
-source = "f2a1576894fe"
+source = "3ac2d8837672"
 text = "in a clone that has declined the settings unit config, a key that was uncommented and written has the same value as the default in the code (deleting the line gives the default value used when nothing is written): {keys}"
 
 [doctor.t09.missing_tables]
-source = "49882aae9b6c"
+source = "79fa3297dcef"
 one = "{count} key whose default is a table has no section header in the distributed settings. Line to add: {lines}"
 other = "{count} keys whose default is a table have no section header in the distributed settings. Lines to add: {lines}"
 
 [doctor.t09.missing_tables_more]
-source = "6144b3f2ce11"
+source = "a38620d253c4"
 text = "{count} keys whose default is a table have no section header in the distributed settings (the full list is missingTables in the evidence of doctor --json). The first 3 lines to add: {lines}"
 
 [doctor.t09.line]
@@ -1918,17 +1918,17 @@ source = "0d4efab3b369"
 text = "[{section}] # {key} = <default>"
 
 [doctor.t09.missing_lines]
-source = "4fba89efd253"
+source = "022722e5a054"
 one = "{count} key in the default values of the code has no line in the distributed settings (sections: {sections}; added by an update). Line to add: {lines}"
 other = "{count} keys in the default values of the code have no line in the distributed settings (sections: {sections}; added by an update). Lines to add: {lines}"
 
 [doctor.t09.missing_lines_more]
-source = "0d71a55ce1d6"
+source = "d851e7de0ede"
 text = "{count} keys in the default values of the code have no line in the distributed settings (sections: {sections}; added by an update; the full list is missingLines in the evidence of doctor --json). The first 3 lines to add: {lines}"
 
 [doctor.pin.no_conf]
-source = "2568c69d85d5"
-text = "{path} does not exist (install with init)"
+source = "88beaf7107d8"
+text = "{path} does not exist. Install with harness init"
 
 [doctor.pin.no_version]
 source = "50b32cf32b31"
@@ -1939,75 +1939,75 @@ source = "df4cf0e36727"
 text = "the pinned version {version} is not installed ({why})"
 
 [doctor.pin.no_executable]
-source = "1cdfe0630c63"
-text = "the location ({place}) has no {executable} executable"
+source = "096d757a4405"
+text = "the directory ({place}) has no {executable} executable"
 
 [doctor.pin.written_by]
-source = "087fae93c662"
-text = "{problems}. init or sync --to <tag> writes it"
+source = "2625257eb686"
+text = "{problems}. Write it with harness init or harness sync --to <tag>"
 
 [doctor.pin.conflict]
-source = "fdfd05f1f42a"
+source = "0259dd97f83b"
 text = "{path} has a conflict mark (<<<<<<<) and cannot be read as TOML"
 
 [doctor.pin.conflict_fix]
-source = "f40049fa9172"
-text = "{problems}. Go back with git rebase --skip (when the conflicting commit is the automatic version-up commit) or git rebase --abort (git merge --abort in the middle of a merge). Do not fix the pin file directly: guard blocks it"
+source = "fc5baf836fd4"
+text = "{problems}. In the middle of a rebase, run git rebase --skip if the conflicting commit is the automatic version-up commit, and git rebase --abort otherwise. In the middle of a merge, run git merge --abort. Do not edit the pin file directly: guard blocks it"
 
 [doctor.pin.cannot_start]
-source = "c7d58fe433ce"
+source = "2b6a7611e1f0"
 text = "cannot start the pinned version ({problems}). Run {command} in the clone"
 
 [doctor.bootstrap.previous]
-source = "450138ef5ce0"
+source = "98149f002caa"
 text = "the bootstrap of the pinned version ({fixed}) has the previous name {previous}. To inspect with the pinned version, run {previous} doctor; to align the version, run harness sync --to"
 
 [doctor.bootstrap.deliver]
-source = "1e7b4fea4d20"
-text = "deliver it with sync"
+source = "8c031f2b68a0"
+text = "deliver it with harness sync"
 
 [doctor.bootstrap.missing]
 source = "891727606ea8"
 text = "not started because there is no bootstrap ({path}) ({fix})"
 
 [doctor.cases_not_delivered]
-source = "d8f146ced9be"
-text = "in the package form the case tables are not in the package and are not delivered (the checks of the harness repository run them)"
+source = "c7f6d6eb4612"
+text = "the case tables are not delivered to a repository that uses the harness (the checks of the harness repository run them)"
 
 [doctor.cases_not_run]
-source = "f28f6e5466c9"
-text = "the case table ({file}) is run by the rust-test stage of check --harness (the inspection does not start case tables; in a clone that has the measuring tools the rust-coverage stage runs it)"
+source = "50baf1676ad9"
+text = "the case table ({file}) is run by the rust-test step of check --harness (doctor does not run it; in a clone that has the coverage tools the rust-coverage step runs it)"
 
 [doctor.t02.unknown_keys]
-source = "6553c9da4e57"
-text = "unknown keys (misspelled): {keys}"
+source = "4320ac4c2eb1"
+text = ".config/agent-harness.toml has keys that harness does not know: {keys}. Correct the spelling or delete the line. The keys you can use are in the comment lines of the settings file that harness init places (harness config -h)"
 
 [doctor.t02.unmapped_keys]
-source = "a466a01565e5"
-text = "some keys are in the default values but cannot be written from TOML (add them to the table in paths_for() of crates/agents-harness/src/config/mod.rs in the harness): {keys}"
+source = "0e97467a5b97"
+text = "some keys have a default but cannot be written in TOML: {keys}. Add them to the table in paths_for() of crates/agents-harness/src/config/mod.rs in the harness"
 
 [doctor.t02.absent_seed]
-source = "81a91598b9ef"
-text = "{path} is {placer} (not in this clone). It runs with the default values. To write repository-specific values, place it and track it{hint}"
+source = "83e9b9c62ffa"
+text = "{path} is {placer} (not in this clone). It runs with the default values. To write values for this repository, place the file and git add it{hint}"
 
 [doctor.t02.place]
-source = "7700bfd3013d"
-text = "place {path} and track it (without it, only the default values apply)"
+source = "df9d0e32a4c9"
+text = "place {path} and git add it (without it, only the default values apply)"
 
 [doctor.t10.no_delivered]
-source = "843e8dbeaacf"
-text = "{path} has no list of delivered files ({key}). Deliver them with harness sync"
+source = "f198709af7e8"
+text = "{path} has no list of delivered files ({key}). Run harness sync"
 
 [doctor.t10.required_missing]
-source = "6202a426a822"
+source = "d8298a14e0ab"
 text = "kinds of files that delivery always includes are missing from the clone: {paths} (deliver them with harness sync. If they are not in the delivery list itself, the harness package lacks them)"
 
 [doctor.t10.required_missing_previous]
-source = "4cbff4be29d2"
+source = "a66d01705959"
 text = "kinds of files that delivery always includes are missing from the clone: {paths} ({fix})"
 
 [doctor.t10.sync_differs]
-source = "68e84b268c35"
+source = "4f9ff95ff90e"
 text = "the delivered files differ from the pinned version (see the output of {bootstrap} sync --check). Make them match with harness sync"
 
 [doctor.t10.source_not_compared]
@@ -2019,39 +2019,39 @@ source = "c46b3bc37cb1"
 text = "there is no boundary list ({path})"
 
 [doctor.t10.ledger_unreadable]
-source = "0cb21284c2a4"
+source = "8232ca609b7d"
 text = "cannot read the boundary list: {why}"
 
 [doctor.t15.off]
-source = "f2c1cb9fb1d6"
+source = "5572a25d53bf"
 text = "[watch] tools is false, so the versions of the CLIs are not checked"
 
 [doctor.t15.not_installed]
-source = "04a50c60b5fc"
+source = "91c54b065840"
 text = "{commands} not on PATH, so not looked at (the version of a CLI that is not installed cannot be checked)"
 
 [doctor.t15.install_or_drop]
-source = "c21d19f5e244"
+source = "be1ed50888d0"
 text = "install it, or remove the CLIs you do not use (in [watch] tool_repos, list only the CLIs you use, as <command>=<owner>/<repo>)"
 
 [doctor.t15.nothing_to_run]
-source = "032d72c217ef"
+source = "4a7418a447ff"
 text = "there is no CLI whose version can be read (no CLI is on PATH). Install the CLI to watch"
 
 [doctor.t15.no_version]
-source = "c46aaeb15502"
+source = "4d769dca97fb"
 text = "cannot read a version from {command} --version ({why}; the file started was {path}). Reinstall {command}. If the file started is not {command} itself (another tool or a wrapper), remove it from the front of PATH"
 
 [doctor.t15.behind]
-source = "5dff89ee89a2"
+source = "82ffef61cbcb"
 text = "{command} {version} → {latest} is out. `{command} update` installs it (if harness watch is running and [watch] tools_auto_update is in effect, it is installed automatically)"
 
 [doctor.t15.unrankable]
-source = "6b29f8ef4de1"
+source = "671f845b06be"
 text = "the installed version {version} of {command} and the latest Release {latest} cannot be ranked, so which is newer is unknown"
 
 [doctor.t15.compare_by_hand]
-source = "f37e90ab4e70"
+source = "b7ba871fc4b5"
 text = "The version {version} of {command} is written in a way doctor cannot rank. To get the newest Release, update with `{command} update`. If you do not need to see its lag, remove {command} from [watch] tool_repos"
 
 [doctor.t15.no_latest]
@@ -2059,7 +2059,7 @@ source = "e1896ef076d6"
 text = "the latest Release of {command} is unknown ({why})"
 
 [doctor.t15.retry_later]
-source = "63a5dc7a4ccd"
+source = "c7e466fe3cbf"
 text = "run doctor again while GitHub is reachable, for {command} (if it is rate limited, wait a while)"
 
 [doctor.t15.ahead]
@@ -2075,64 +2075,64 @@ source = "b042f64c19db"
 text = "the latest Release is unknown ({why})"
 
 [doctor.t13.behind]
-source = "52e8f81f1ee8"
-text = "older than the latest Release {version} (pinned {pinned}). In the push flow, upgrade with harness sync --to (if [harness] auto_update is in effect, it is upgraded at the start of the next session). In the PR flow, the Organizer brings it in through a pull request"
+source = "d47988d6d01b"
+text = "older than the latest Release {version} (pinned {pinned}). In the push flow, upgrade with harness sync --to (if [harness] auto_update is in effect, it is upgraded at the start of the next session). In the PR flow, the Organizer merges it through a pull request"
 
 [doctor.unknown]
 source = "bd5a8814a363"
 text = "unknown"
 
 [doctor.t13.bin_paths]
-source = "3a6542ef62bb"
-text = "cannot look up mise bin-paths ({why})"
+source = "de9f8b6d199c"
+text = "cannot run mise bin-paths ({why})"
 
 [doctor.t13.not_provided]
-source = "125a603c560b"
+source = "e55ba63f474d"
 text = "mise bin-paths in the clone has no {executable} of {tool}. doctor cannot tell the cause (mise does not read conf.d, or what was installed is missing something). If C31 fails on mise reading, follow its remediation. If C31 passes, reinstall: mise install --force {spec}"
 
 [doctor.t13.other_providers]
-source = "2d8d176b0739"
+source = "76aed2d3f722"
 text = "a tool other than {tool} also has an executable named {executable} ({paths}). Remove that tool from the mise settings ({executable} called by name could start it)"
 
 [doctor.t13.harness]
-source = "2e198c21ada6"
+source = "e5989071cc82"
 text = "the harness repository ([package] name in {marker} is {name}). Only derived repositories pin the version"
 
 [doctor.t14.package]
-source = "b8d885ee75cc"
+source = "2cdb0e26dc00"
 text = "the execute permission of delivered files is checked by the delivery list (executable) and sync --check (T10)"
 
 [doctor.t14.no_index]
-source = "e71450166da5"
+source = "8fc2c1e8cbb9"
 text = "cannot read the git index (run this inside a git repository)"
 
 [doctor.t14.mode_listed]
-source = "329f099e890e"
+source = "d5d5954fab48"
 text = "{dest} (source {rel} has mode {mode}, listed)"
 
 [doctor.t14.mode_unlisted]
-source = "b20e69d109c8"
+source = "87f4226cff72"
 text = "{dest} (source {rel} has mode {mode}, not listed)"
 
 [doctor.t14.not_delivered]
-source = "da4e8b56cea9"
+source = "626a11d87ded"
 text = "{dest} (listed but not delivered)"
 
 [doctor.t14.without_exec]
-source = "d5c707d3484c"
+source = "3b1dec1ea0ff"
 text = "shebang without execute permission. If it is started directly, add the permission (git update-index --chmod=+x); if it is a part, remove the shebang: {paths}"
 
 [doctor.t14.without_shebang]
-source = "7ad2bb041d8e"
+source = "26b46a62e088"
 text = "execute permission without a shebang. If it is started directly, add a shebang; if it is a part, remove the permission (git update-index --chmod=-x): {paths}"
 
 [doctor.t14.ledger_mismatch]
-source = "79215ebd094a"
+source = "61a730a57261"
 text = "executable in the delivery list (harness-delivery.toml) does not match the mode of the source: {paths}"
 
 [doctor.t14.ledger_unreadable]
-source = "8d6a8728dca9"
-text = "fix the delivery list (harness-delivery.toml) so that it can be read (the reason it cannot be read is in the configured cell)"
+source = "5ecbc7236ca1"
+text = "fix the delivery list (harness-delivery.toml) so that it can be read (configured shows why it cannot be read)"
 
 [doctor.t14.no_deliver]
 source = "6475a06fae16"
@@ -2179,12 +2179,12 @@ source = "750727442cba"
 text = "{command} ended with exit code {code}. Fix the findings at the end of the output: {tail}"
 
 [doctor.t04.unknown_names]
-source = "2c5b0366d987"
-text = "unknown names in [node] checks (misspelled): {names}"
+source = "fe9c235a91dd"
+text = "unknown names in [node] checks: {names}. Correct the spelling, or remove the name"
 
 [doctor.t04.unknown_commands]
-source = "22d9f383b0b3"
-text = "unknown names or empty commands in [node.commands] (misspelled): {names}"
+source = "caaee1843457"
+text = "unknown names or empty commands in [node.commands]: {names}. Correct the name, write the command, or delete the line"
 
 [doctor.node.cond.not_set_up]
 source = "ec21e65e0936"
@@ -2231,11 +2231,11 @@ source = "212474277d87"
 text = "running the registered command (or the bundled checker when there is none) ends with exit code 0 (standard input is closed and GIT_* is not passed)"
 
 [doctor.t04.cond.checks_known]
-source = "1515683be71a"
+source = "94085dd9862f"
 text = "every name listed in [node] checks is the name of a bundled checker (exports, cycles, mocks, deps)"
 
 [doctor.t04.cond.commands_known]
-source = "51f2012d0402"
+source = "3218b12d44dc"
 text = "every name in [node.commands] is the name of a bundled checker, and its value is a non-empty string"
 
 [doctor.docs_disabled]
@@ -2243,44 +2243,44 @@ source = "e0f35693243b"
 text = "[docs] enabled = false (disabled in the settings)"
 
 [doctor.t06.registry]
-source = "7b7b1832d41e"
+source = "e7a98c79a370"
 text = "no list (all tracked .md files - [docs.markup_exempt])"
 
 [doctor.t06.registry_without_delivered]
-source = "19359296ce3f"
+source = "fb9b0b1887f1"
 text = "no list (all tracked .md files - [docs.markup_exempt] - delivered files)"
 
 [doctor.t06.no_targets]
-source = "a0779c610a07"
+source = "9e170c6beb6a"
 text = "there is no .md file to check the notation of"
 
 [doctor.t06.fix]
-source = "323f23467845"
-text = "fix the findings of harness markup (notation that is not allowed remains)"
+source = "12274ae0b97f"
+text = "run harness markup and fix the notation that it reports"
 
 [doctor.t07.no_targets]
-source = "b7076d3a73a1"
+source = "27183ccc5234"
 text = "there is no .md file for the periodic review (delivered files are not checked)"
 
 [doctor.t07.not_working]
-source = "e7a793f04e23"
-text = "harness claims is not working (0 target .md files)"
+source = "d362f50d7301"
+text = "harness claims read no target .md file. Run harness claims to find the cause"
 
 [doctor.t08.bundled_hooks]
 source = "e9453ed4c773"
 text = "the bundled hook bodies ({exe})"
 
 [doctor.t08.placed_hooks]
-source = "8b9fd9fed2de"
-text = "the bundled hook bodies ({executable} in the location of the pinned version)"
+source = "fbcd3f6df8db"
+text = "the bundled hook bodies ({executable} in the directory of the pinned version)"
 
 [doctor.t08.literals_exit]
 source = "71ac384919b0"
 text = "__hooks literals exited with code {code}"
 
 [doctor.t08.literals_shape]
-source = "03c1bb00c480"
-text = "the answer of __hooks literals is not a table in JSON"
+source = "824ba49be913"
+text = "the output of __hooks literals is not the expected JSON"
 
 [doctor.t08.why]
 source = "ee1503fd3299"
@@ -2291,59 +2291,59 @@ source = "c3ec441c68f6"
 text = "cannot read {code}{why}"
 
 [doctor.t08.reinstall]
-source = "1cae271f322b"
+source = "6ff39d11589a"
 text = "{problem}. Reinstall with {command}"
 
 [doctor.t08.fix]
-source = "73adc66d9821"
+source = "448befcdf5f6"
 text = "remove the ADR numbers from the deny messages, and take the destination from [guard.docs]"
 
 [doctor.t06.cond.markup_exit_zero]
-source = "4c5deffc4d2f"
+source = "2fa5a90deb01"
 text = "running the same check as `harness markup` ends with exit code 0"
 
 [doctor.t07.cond.counted_docs]
-source = "50a6789ce08b"
+source = "1cfab2b4148d"
 text = "the periodic review (`harness claims`) took at least one .md as its target"
 
 [doctor.t08.cond.table_read]
-source = "602a4059c093"
-text = "at least one entry of the table of string literals of the bundled hook bodies was read"
+source = "af5d44734d28"
+text = "at least one entry of the list of string literals of the bundled hook bodies can be read"
 
 [doctor.t08.cond.no_adr_number]
-source = "59287182f685"
+source = "da26a5a52056"
 text = "the text that was read has no pair of `ADR` and a 4-digit number"
 
 [doctor.t09.cond.absent]
-source = "484538de3e84"
-text = "{path} is absent (the distributed form is a template with every line commented out)"
+source = "7e98f10c9a9a"
+text = "{path} is absent (the distributed form is a settings file with every line commented out)"
 
 [doctor.t09.cond.config_readable]
-source = "eb347ecbeac7"
+source = "afc37c5d0d84"
 text = "the distributed settings file ({path}) exists and can be read"
 
 [doctor.t09.cond.file_ready]
-source = "77d050c7cb5b"
-text = "the distributed settings file was read (if it was not, the commented lines cannot be reached)"
+source = "4ad9a0d7f70a"
+text = "the distributed settings file can be read (if not, the commented lines are not checked)"
 
 [doctor.t09.cond.commented_parses]
-source = "66ab4792ec02"
+source = "096cf7041fd8"
 text = "the uncommented lines can be read as TOML, table by table"
 
 [doctor.t09.cond.commented_ready]
-source = "ae7a8613448d"
-text = "the commented lines of the distributed settings were read as TOML (if they were not, they cannot be compared with the defaults)"
+source = "91615392bab6"
+text = "the commented lines of the distributed settings can be read as TOML (if not, they are not compared with the defaults)"
 
 [doctor.t09.cond.defaults_agree]
 source = "328710fba7b1"
 text = "the values in the comments are the same as the defaults in the code"
 
 [doctor.t09.cond.no_default_copy]
-source = "17f1a9ebaaba"
+source = "3b4fb5856315"
 text = "no key that was uncommented and written has the same value as the default in the code"
 
 [doctor.t10.cond.ledger_readable]
-source = "48e1584c5010"
+source = "f12544c66b1f"
 text = "the list of boundaries (the template's ledger) exists and can be read"
 
 [doctor.t10.cond.source_compared]
@@ -2351,11 +2351,11 @@ source = "35aa20b12df0"
 text = "the delivered files match the pinned version"
 
 [doctor.t10.cond.delivered]
-source = "5bfbee3b8547"
+source = "4c46506eb17f"
 text = "the pin file ({path}) has the list of delivered files ({key})"
 
 [doctor.t10.cond.required]
-source = "1340148da7f0"
+source = "a28589ff6d03"
 text = "the kinds that the delivered files must contain (the bootstrap is one of them) are in the clone"
 
 [doctor.cond.pin_launchable]
@@ -2363,40 +2363,40 @@ source = "f7ceb2ecde69"
 text = "the executable of the pinned version can be launched"
 
 [doctor.t10.cond.sync_check]
-source = "dca23a137353"
+source = "75a9ecb995e2"
 text = "`sync --check` of the delivered bootstrap ends with exit code 0"
 
 [doctor.t12.cond.registry_read]
-source = "59b28c2973a9"
+source = "df6b7ee22a6e"
 text = "the feature registry ({path}) exists, can be read, and lists at least one feature"
 
 [doctor.t12.cond.files_exist]
-source = "c07c994ac256"
+source = "77b708a47859"
 text = "every file the registry lists as owned by the harness exists"
 
 [doctor.t12.cond.items_resolve]
-source = "80f50abd01cf"
+source = "be6dfa02be07"
 text = "every doctor item id the registry lists exists"
 
 [doctor.t12.cond.items_claimed]
-source = "c491f25a40cf"
+source = "7c1bb742f83d"
 text = "no feature leaves out a doctor item that exists"
 
 [doctor.t05.package]
-source = "4e6d21cd26ac"
+source = "7ed545f0655f"
 text = "a clone in the package form does not have the Node checkers, the fragment (package.fragment.json), or the subcommand table (they are in the package). T05 of the harness repository checks their consistency"
 
 [doctor.t05.removed]
-source = "63ddfa71d9c3"
-text = "the Node tools were removed together with their locations (a clone that followed \"remove them if unused\" in docs/harness/overview.md)"
+source = "6c62e1554e93"
+text = "the Node tools were removed together with their directories (a clone that followed \"remove them if unused\" in docs/harness/overview.md)"
 
 [doctor.t05.enabled_without_tools]
-source = "5e93037bc81d"
+source = "1e9c675fc8b1"
 text = "[node] enabled = true but the Node tools are missing (fix either the settings or the clone): {places}"
 
 [doctor.t05.partly_removed]
-source = "7587c39a4321"
-text = "only some locations of the Node tools are missing (left over or removed too much): {places}"
+source = "548c904d1ac2"
+text = "only some directories of the Node tools are missing (finish removing them, or restore what was removed too much): {places}"
 
 [doctor.t05.fragment_unreadable]
 source = "d1e98a12b5c8"
@@ -2407,64 +2407,64 @@ source = "9196d39939e4"
 text = "{path} does not exist"
 
 [doctor.t05.undeclared]
-source = "f0722aab6b4d"
-text = "check:{name} is not in the fragment"
+source = "71c6160d12ab"
+text = "check:{name} is not in package.fragment.json"
 
 [doctor.t05.not_calling]
-source = "c8e05cca340b"
-text = "check:{name} in the fragment does not call the subcommand ({call}): {declared}"
+source = "d36e7a1cf34e"
+text = "check:{name} in package.fragment.json does not call the subcommand ({call}): {declared}"
 
 [doctor.t05.not_in_table]
 source = "cb4a49480772"
 text = "(not in the table)"
 
 [doctor.t05.wrong_target]
-source = "565e79d31970"
+source = "31e6307266f8"
 text = "the subcommand {name} does not point to {path}: {target}"
 
 [doctor.t05.no_checker]
-source = "a2841f43795c"
+source = "91e81157b89a"
 text = "no checker for {name} in [node] checks"
 
 [doctor.t05.cond.undeclared]
-source = "80fb1c0f9416"
+source = "293d65e8a19a"
 text = "{name} has no check:{name} script in the fragment, so this is not checked"
 
 [doctor.t05.cond.places_intact]
-source = "ed89b61e34dd"
-text = "the places of the Node tools are not missing (neither only some of them nor all of them with [node] enabled = true)"
+source = "0bca11f6d93f"
+text = "the directories of the Node tools are complete (neither only some of them are missing, nor are they missing with [node] enabled = true)"
 
 [doctor.t05.cond.fragment_readable]
 source = "65110b13a098"
 text = "package.fragment.json can be read"
 
 [doctor.t05.cond.installed_same_as_configured]
-source = "85f6eeabd5b6"
-text = "the conditions of the configured cell hold (if they do not, the conditions of the checkers are not reached)"
+source = "fb28d233e0f6"
+text = "the conditions of configured hold (if they do not, the conditions of the checkers are not checked)"
 
 [doctor.t05.cond.checker_file]
-source = "053198cbe20e"
+source = "a879e3172522"
 text = "the file of the checker {name} exists"
 
 [doctor.t05.cond.script_declared]
-source = "97fea6228921"
+source = "babaf4b56638"
 text = "the fragment has a script check:{name}"
 
 [doctor.t05.cond.script_calls]
-source = "43ddd3e7b1c5"
+source = "b78b851ab195"
 text = "check:{name} of the fragment calls the subcommand ({entry} {name})"
 
 [doctor.t05.cond.table_points]
-source = "74d828bc21db"
+source = "3dfc4f58a635"
 text = "the destination of the subcommand {name} in the table points at the checker"
 
 [doctor.t05.cond.checks_known]
-source = "01eb07f0705d"
+source = "830b2b3c6dd6"
 text = "{name} in [node] checks has a checker"
 
 [doctor.t05.cond.invocation_same_as_installed]
-source = "a4271b8f9562"
-text = "the same conditions as the installed cell (the checkers themselves are not run)"
+source = "ab510627d561"
+text = "the same conditions as installed (the checkers themselves are not run)"
 
 [doctor.c21.registry]
 source = "d5115a9af5d4"
@@ -6090,11 +6090,11 @@ one = "{count} of the applied seeds is still a version in another language ({lan
 other = "{count} of the applied seeds are still versions in another language ({langs}) (the language of the settings is {repository}). Check with harness template apply --check, then apply again with harness template apply (files that were not edited change to the current version; sort out edited files with --resolved or --overwrite)"
 
 [doctor.t13.hidden]
-source = "41f449550e35"
+source = "b90bf8d174da"
 text = "there is a newer Release {hidden} hidden by minimum_release_age (published only recently), so the pinned {pinned} cannot be said to be the latest"
 
 [doctor.t13.hidden_next]
-source = "e88adc93044f"
+source = "a9ad951d047a"
 text = "after some time, the automatic update updates it. To update now, harness sync --to {hidden}"
 
 [comment_language.headline]
@@ -7562,8 +7562,8 @@ source = "d1f197c34d6b"
 text = "{place}/ is {placer} (it is not in this clone). Place it to use ADRs{hint}"
 
 [doctor.env_problem.cascade]
-source = "ebd255fb3932"
-text = "the installed cell is fail (the pinned version cannot be started), so the invocation is not checked"
+source = "8424aab3351b"
+text = "installed is fail (the pinned version cannot be started), so invocation is not checked"
 
 [doctor.gh_token.no_readable_step]
 source = "c730078ddaac"
@@ -7592,28 +7592,28 @@ one = "{count} partial item: {ids}"
 other = "{count} partial items: {ids}"
 
 [doctor.summary_skipped]
-source = "228d9742e672"
+source = "ad4812ae9425"
 one = "{count} skipped item is not shown (-v shows it with the reason)"
 other = "{count} skipped items are not shown (-v shows them with the reason)"
 
 [doctor.t02.not_checked_installed]
-source = "173f3ab6e929"
+source = "65c72c0e4a7a"
 text = "there is no settings file to read, so there is nothing to check the loader warnings of (the defaults are in effect)"
 
 [doctor.t02.not_checked_invocation]
-source = "fb866cf5e20a"
+source = "66cb84269ce9"
 text = "there is no settings file to read, so there is nothing to check for unknown keys and keys that cannot be written (the defaults are in effect)"
 
 [doctor.t03.no_checked_cell]
-source = "19cf01c8b08b"
-text = "no cell is checked (an implementation error): {ids}"
+source = "f98e4cbd3529"
+text = "no aspect is checked (an implementation error): {ids}"
 
 [doctor.t03.no_checked_cell_timed_out]
-source = "ca78c6692303"
-text = "no cell was checked because an external process did not end in time (not an implementation error; run it again when the load of the machine is lower): {ids}"
+source = "fc02f1a7deee"
+text = "no aspect was checked because an external process did not end in time (not an implementation error; run doctor again when the load of the machine is lower): {ids}"
 
 [doctor.t03.task_on_implemented]
-source = "b74b5c577cc6"
+source = "43f7ac1dce13"
 text = "implemented items that hand the user something to do in the remediation (doctor does the checking, and they are not in the list of items that may keep a note): {ids}"
 
 [doctor.t03.silent_missing]
@@ -7621,39 +7621,39 @@ source = "0f15d8dae179"
 text = "missing without a next step: {cells}"
 
 [doctor.t03.silent_scope]
-source = "2257790b5b42"
+source = "6e765e2f7022"
 text = "an item out of the scope (disabled, skipped) without a reason: {items}"
 
 [doctor.t03.silent_unchecked]
-source = "7f7632660653"
-text = "a cell that is not checked without a reason for not checking: {cells}"
+source = "c8d823118495"
+text = "an aspect that is not checked without a reason: {cells}"
 
 [doctor.t08.not_checked_invocation]
-source = "aac779cb69c2"
-text = "the table of the bodies of the hooks cannot be read, so there is nothing to scan the texts of (the installed cell is fail)"
+source = "b22f8565c2e9"
+text = "the list of strings of the hook bodies cannot be read, so there is nothing to check (installed is fail)"
 
 [doctor.t09.absent]
-source = "af75f77e135b"
+source = "1dd9a120ee5a"
 text = "{path} is absent (the distributed form is a template of all comments; placing it makes it possible to compare the defaults the comments show with the code)"
 
 [doctor.t09.not_checked_absent]
-source = "4954107d5c0c"
+source = "fd8041eb2bd4"
 text = "{path} is absent, so there is nothing to compare with the defaults in the comments"
 
 [doctor.t12.empty_fix]
-source = "6b41bd155e7c"
+source = "53d76d36fae6"
 text = "no feature is written in the registry ({path}). Write the features"
 
 [doctor.t12.no_registry_fix]
-source = "880bfde335cb"
+source = "8c09488adda8"
 text = "the feature registry ({path}) is absent. Place it in the harness repository"
 
 [doctor.t13.not_checked_unpinned]
-source = "28f74ba3a78f"
-text = "there is no pinned version (the configured cell is fail), so it is not checked whether it is installed or whether it starts"
+source = "2ee06a899231"
+text = "there is no pinned version (configured is fail), so it is not checked whether it is installed or whether it starts"
 
 [doctor.t14.not_checked_invocation]
-source = "895306134623"
+source = "67d1efcc9542"
 text = "there is no operation to run to check an execution permission (the execution permission of the delivered files is checked by the list of delivered files and by sync --check (T10))"
 
 [doctor.c31.ls_current_reason]
@@ -7673,11 +7673,11 @@ source = "3aee68dd9137"
 text = "gh is not on PATH, so GitHub cannot be asked"
 
 [doctor.run.timed_out]
-source = "f78ae7afb12c"
+source = "94415df04b60"
 text = "{command} did not end in {seconds} seconds, so it is not checked (doctor does not wait for a process longer than {seconds} seconds)"
 
 [doctor.run.timeout]
-source = "5281a423babd"
+source = "7f1e921d5fc4"
 text = "did not finish in {seconds} seconds"
 
 [doctor.run.gh_failed]
@@ -7733,7 +7733,7 @@ source = "351ba1856522"
 text = "the launch did not finish ({why})"
 
 [doctor.h.needs_flag]
-source = "c61f920dec07"
+source = "13c38d07a12d"
 text = "runs only with {flag} (starts the host agent and calls AI)"
 
 [doctor.h.no_claude]
@@ -7749,11 +7749,11 @@ source = "370a0861a9ca"
 text = "cannot create the temporary repository: {err}"
 
 [doctor.h.not_listed]
-source = "7ffd49c8bb74"
+source = "7d04f9836f33"
 text = "not listed in {flag}={ids}"
 
 [doctor.h.refused_in_ci]
-source = "bf48166d0d29"
+source = "59a947c33fbd"
 text = "{flag} cannot be used in CI (it spends the AI call quota). Nothing was started"
 
 [doctor.h.timed_out]
@@ -7761,7 +7761,7 @@ source = "ab408bda056b"
 text = "did not finish in {seconds} seconds and was cut off"
 
 [doctor.h.unknown_ids]
-source = "3c381a220c4b"
+source = "04e172f98c2c"
 text = "the value of {flag} is a comma-separated list of item ids ({ids}): {given}"
 
 [doctor.h01.control_unread]
@@ -7857,11 +7857,11 @@ source = "900004eea722"
 text = "Codex reads AGENTS.md (--with-ai)"
 
 [doctor.item.h04]
-source = "ce3935840da0"
-text = "Claude Code calls the guard and keeps its decision (--with-ai)"
+source = "8f388ca9d55e"
+text = "Claude Code calls the guard and follows its decision (--with-ai)"
 
 [doctor.summary_launches]
-source = "79aebe043389"
+source = "11431539fb6d"
 one = "started the host agent {count} time (calls AI; spends the quota)"
 other = "started the host agent {count} times (calls AI; spends the quota)"
 
@@ -8072,8 +8072,8 @@ source = "e414b4598b38"
 text = "test coverage"
 
 [doctor.item.c35]
-source = "3d1e08fbe075"
-text = "The code size check"
+source = "ffba99572272"
+text = "the code size check"
 
 [doctor.c34.bad_exclude]
 source = "3abf6774acb3"
@@ -8128,8 +8128,8 @@ source = "f9c44ab92290"
 text = "there is not a single language whose code size is measured (Cargo.toml for Rust, the language guard of Node being on for TypeScript)"
 
 [doctor.cond.fixed_pass]
-source = "233c71d54feb"
-text = "nothing is checked in this cell (always pass)"
+source = "e0deff95c17d"
+text = "nothing is checked in this aspect (always pass)"
 
 [doctor.c13.cond.empty]
 source = "b878df07c0e3"
@@ -8597,11 +8597,11 @@ source = "276ccc583722"
 text = "the latest finished run of {workflow} on the default branch succeeded"
 
 [doctor.t14.cond.ledger_matches]
-source = "28bfcc420335"
+source = "0e15fb17958f"
 text = "the executable of the delivery list (harness-delivery.toml) agrees with the mode in the git index"
 
 [doctor.t14.cond.shebang_matches]
-source = "60e69e489169"
+source = "472fcc50380a"
 text = "under {package} and {tests}, a file with a shebang has the execute permission, and a file with the execute permission has a shebang"
 
 [doctor.t14.cond.no_index]
@@ -8621,15 +8621,15 @@ source = "b1881bff8819"
 text = "execute permission without a shebang: {paths}"
 
 [doctor.t13.cond.unpinned_latest]
-source = "971701720df8"
+source = "98ac477760d7"
 text = "there is no pinned version (pinned fails), so it is not compared with the latest Release"
 
 [doctor.t13.cond.hidden]
-source = "774c316540ce"
+source = "355f8bf76931"
 text = "there is a newer Release {hidden} hidden by minimum_release_age (published only recently), so the pinned version cannot be said to be the latest"
 
 [doctor.t13.cond.none_provided]
-source = "113c728732a7"
+source = "2f120665e30f"
 text = "no executable is returned (the condition above fails), so whether another tool has an executable of the same name is not looked at"
 
 [doctor.t13.cond.pinned]
@@ -8641,47 +8641,47 @@ source = "e26e8f6afde4"
 text = "the pinned version is the latest Release (the query includes the Releases hidden by minimum_release_age)"
 
 [doctor.t13.cond.installed]
-source = "e1b358f60def"
-text = "the pinned version is installed, and its location has the executable {executable}"
+source = "c8854f7b3360"
+text = "the pinned version is installed, and its directory has the executable {executable}"
 
 [doctor.t13.cond.provided]
 source = "2c39c209c70e"
 text = "mise bin-paths in the clone returns {executable} of {tool}"
 
 [doctor.t13.cond.only_pinned]
-source = "a6fa5612ed29"
-text = "the executables {executable} that mise bin-paths returns are only those in the location of the pinned version"
+source = "ef4754a62192"
+text = "the executables {executable} that mise bin-paths returns are only those in the directory of the pinned version"
 
 [doctor.t13.cond.behind]
 source = "48914193e441"
 text = "the latest Release is {version} (pinned {pinned})"
 
 [doctor.t15.cond.none_on_path]
-source = "e83d35855c11"
+source = "1e794361a826"
 text = "no CLI is on PATH (the CLIs to watch are not installed)"
 
 [doctor.t15.cond.unrankable]
-source = "f47f1eae5db7"
+source = "8a322b366ec6"
 text = "the installed version {version} and the latest Release cannot be ranked, so which is newer is unknown"
 
 [doctor.t15.cond.on_path]
-source = "81708077488a"
+source = "1d4124416d5a"
 text = "at least one CLI to watch ([watch] tool_repos; claude and codex by default) is on PATH"
 
 [doctor.t15.cond.rankable]
-source = "059ed31f03b0"
+source = "c26cc54a7219"
 text = "the installed version of {command} can be ranked against the latest Release (a lag is advice, so it passes even when behind)"
 
 [doctor.t15.cond.prints_version]
-source = "4e84f47c2fd8"
+source = "5eedfd189003"
 text = "{command} --version prints a version"
 
 [doctor.t16.cond.unreadable]
-source = "f31c4849680d"
+source = "a53802839db1"
 text = "what the socket in TMUX reaches cannot be looked at from here (neither tmux nor the socket can be used, inside a sandbox for example)"
 
 [doctor.t16.cond.examined]
-source = "a67d93be93d7"
+source = "fee65caa7a66"
 text = "the server that the socket in TMUX reaches (or that it reaches none) could be looked at (a mismatch is said in a note and is not a fail)"
 
 [doctor.t16.not_in_tmux]
@@ -8689,16 +8689,16 @@ source = "61e3594e9094"
 text = "not inside a tmux pane (TMUX is not set, or cannot be read)"
 
 [doctor.t17.cond.unreadable]
-source = "81cbef16c36f"
+source = "31c5f370f83b"
 text = "the harness on PATH cannot be found, or its version cannot be read ({reason})"
 
 [doctor.t17.cond.examined]
-source = "dab691e3e3f7"
+source = "b8f594031332"
 text = "the version of the harness found on PATH could be read (a difference from the pin is said in a note and is not a fail)"
 
 [doctor.t17.note]
-source = "1df14ffa541b"
-text = "The harness typed by name ({running}, {version}) differs from the version pinned for this clone ({fixed}). A version that has the handover passes the subcommand typed to {entry}; an old version that does not keeps running as the old executable. The session's PATH still holds an old location, so restart the session ({entry} restart --resume). Until then, type it in the form {entry} <subcommand>"
+source = "09e22c10f918"
+text = "The harness run by name ({running}, {version}) differs from the version pinned for this clone ({fixed}). A version that has the handover passes the subcommand to {entry}; an old version that does not keeps running as the old executable. The PATH of the session still holds the directory of the old version, so restart the session ({entry} restart --resume). Until then, run it in the form {entry} <subcommand>"
 
 [doctor.t17.none]
 source = "60be21cff92a"
@@ -8713,39 +8713,39 @@ source = "21bf3249c04c"
 text = "not a derived repository with a pinned version (the harness repository, or nothing is pinned)"
 
 [doctor.t18.cond.no_records]
-source = "c38d527ee7b8"
-text = "There is no record of a host at all (nothing to give the readers)"
+source = "d186ef60677f"
+text = "There is no record of a host at all (nothing to check)"
 
 [doctor.t18.cond.read]
-source = "efaeb2c8f20a"
+source = "104d3a7f9879"
 text = "The records the hosts wrote last could be read with the readers of the harness (what was not taken is said in a note, and is not a fail)"
 
 [doctor.t18.reader.claude_speech]
-source = "41f275d369c1"
+source = "009b112f2742"
 text = "the reading of speech in Claude's conversation records (recall)"
 
 [doctor.t18.reader.claude_tokens]
-source = "b461e1164666"
+source = "27581647d9f2"
 text = "the reading of tokens in Claude's conversation records (stats)"
 
 [doctor.t18.reader.claude_ledger]
-source = "670be7df7dd0"
+source = "880ab894deb0"
 text = "the reading of Claude's registry of sessions (watch)"
 
 [doctor.t18.reader.codex_speech]
-source = "f0c996e69827"
+source = "3504e37dabbb"
 text = "the reading of speech in Codex's rollouts (recall)"
 
 [doctor.t18.reader.codex_tokens]
-source = "3be428358b22"
+source = "46d342fbd135"
 text = "the reading of tokens in Codex's rollouts (stats)"
 
 [doctor.t18.reader.quota]
-source = "4f217b00b423"
+source = "ed582b182574"
 text = "the reading of quota in the log of the watch"
 
 [doctor.t18.note.head]
-source = "724fa286ba9c"
+source = "2fc0b4b29c43"
 text = "{reader}: of the {files} files read, newest first, {lost} had something to take and nothing was taken{ids}. Lines that lack what the reader needs: {missing}"
 
 [doctor.t18.note.kinds]
@@ -8753,11 +8753,11 @@ source = "362a55dbf0d1"
 text = "  Kinds of lines that are not in the table: {kinds}"
 
 [doctor.t18.note.newer]
-source = "a4d36eca3f31"
+source = "207d6ad01495"
 text = "  The version of the host that wrote the records ({written}) is newer than the one the readers were checked against ({measured})"
 
 [doctor.t18.note.fix]
-source = "1be87a3902c5"
+source = "5c2deff2b615"
 text = "Change the readers to the form the host has now, and in the same commit raise the measured version and the kinds of lines in the table (crates/agents-harness/src/hostforms/core/table.rs) (T18 of the decision record doctor; the Organizer reads this note before a tag is made)"
 
 [hostforms.list_separator]
@@ -12355,7 +12355,7 @@ source = "7ec26292414b"
 text = "name"
 
 [doctor.doc.arg.refusal]
-source = "6b660813fbba"
+source = "11095d97586f"
 text = "refusal"
 
 [doctor.doc.arg.reason]
@@ -12363,15 +12363,15 @@ source = "eb5c5c53f7fe"
 text = "reason"
 
 [doctor.doc.arg.location]
-source = "e996318a53d2"
-text = "location"
+source = "c1c2fa90ca17"
+text = "directory"
 
 [doctor.doc.arg.added_step]
-source = "966ba6e189d1"
+source = "2e73293b4d68"
 text = "step to add"
 
 [doctor.doc.arg.tool]
-source = "7483f8ec95d8"
+source = "76389aaa7730"
 text = "tool"
 
 [doctor.doc.label.name]
@@ -12383,11 +12383,11 @@ source = "9682ba3b92f7"
 text = "language"
 
 [doctor.doc.label.tool]
-source = "7483f8ec95d8"
+source = "76389aaa7730"
 text = "tool"
 
 [doctor.doc.when.bundled_checker]
-source = "b90bcbbf1a3b"
+source = "5e4ca63a1325"
 text = "only for a checker that runs the bundled checker without being registered in [node.commands]"
 
 [doctor.doc.when.empty_steps]
@@ -12423,7 +12423,7 @@ source = "8ddeabfe4d11"
 text = " (one for each {label})"
 
 [doctor.doc.branch]
-source = "fe21e9f95e83"
+source = "24d225c3ce5c"
 text = " (not shown in a clone where everything passes)"
 
 [doctor.doc.note]
@@ -12443,8 +12443,8 @@ source = "676d7f955d33"
 text = ". {word}: {reasons}"
 
 [doctor.doc.no_condition]
-source = "a06880491429"
-text = "- {cell}: no conditions (a cell that is not checked)"
+source = "34e22f4f9952"
+text = "- {cell}: no conditions (an aspect that is not checked)"
 
 [tmux.nothing_done]
 source = "d64753d4201a"
@@ -12485,3 +12485,7 @@ text = "written: {why}"
 [message.keys_lost_older]
 source = "a36372a754e9"
 text = "held (the notice that was tried is the one for the older message {id}): {why}"
+
+[doctor.value.unchecked]
+source = "4ab423207eeb"
+text = "not checked"

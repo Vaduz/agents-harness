@@ -39,13 +39,13 @@ pub fn absent_template_files(rels: &[&str]) -> Vec<String> {
 /// The things that place seeds, shown in the remediation.
 pub fn seed_placer(rel: &str) -> String {
     if is_harness() {
-        msg!("doctor.seed.by_template", "テンプレートが置くもの")
+        msg!("doctor.seed.by_template", "テンプレートが置くファイル")
     } else if rel == config::load::CONFIG_REL {
-        msg!("doctor.seed.by_init", "harness init が雛形を置くもの")
+        msg!("doctor.seed.by_init", "harness init が置く設定ファイル")
     } else {
         msg!(
             "doctor.seed.by_bundled_template",
-            "同梱したテンプレートの seed（harness template apply が置くもの）"
+            "同梱したテンプレートの seed（harness template apply が置くファイル）"
         )
     }
 }
@@ -60,14 +60,11 @@ pub fn seed_fetch_hint(absent: &[String]) -> String {
     if absent.iter().any(|rel| rel != config::load::CONFIG_REL) {
         hints.push(msg!(
             "doctor.seed.fetch_template",
-            "置くなら harness template apply で当てる（記録上は当てたことがあり消したものは --overwrite <単位> で置き直す）"
+            "置くには harness template apply を実行する（適用した記録があり、その後に削除したファイルは --overwrite <単位> で置き直す）"
         ));
     }
     if absent.iter().any(|rel| rel == config::load::CONFIG_REL) {
-        hints.push(msg!(
-            "doctor.seed.fetch_config",
-            "設定の雛形は init が置く（harness init）"
-        ));
+        hints.push(msg!("doctor.seed.fetch_config", "設定ファイルは harness init が置く"));
     }
     if hints.is_empty() {
         String::new()

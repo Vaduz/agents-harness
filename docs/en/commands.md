@@ -24,7 +24,7 @@ Subcommands:
 
   Checks, inspection, and hooks:
     check             run the checks before a commit (--harness for the checks of the harness itself, --plan for the plan only)
-    doctor            inspection (what is in effect and what is not)
+    doctor            inspect the settings (what is in effect and what is not)
     guard-cases       runs the guard case table specific to this clone (.config/agent-harness-cases.toml)
     publish-check     stops names and addresses that must not be published from getting into commits and pushes (started by the git hooks)
     hook              starts the body of a hook (hook <name>. hook --help for the list of names)
@@ -523,65 +523,52 @@ For details, see src/agents_harness/locales/en/docs/checks.md#the-checks-before-
 ### doctor
 
 ```text
-doctor — inspection (what is in effect and what is not)
+doctor — inspect the settings (what is in effect and what is not)
 
-The checker of the agent settings. It reports "is it in place" and "does it work" separately.
+Inspects the agent settings item by item and prints one line per item. An item that has a problem also gets the next step.
 
-    harness doctor           for people (one line per item; a child is indented under the parent it depends on, and the heavier severity comes first at the same depth; each line shows a mark of the state and a word for the severity (required, high, medium, low); the form is described in main())
-    harness doctor -v        also shows the skipped items, with the reason. An item in scope (neither skipped nor disabled) also shows, for each cell, the conditions that the cell checks, one line each with the mark of the result (--json does not change). `--verbose` is the same
-    harness doctor --json    JSON (adds refs to jump to for each item, and parent, severity, state and the conditions that the cells check as conditions. Every item in scope has conditions; a skipped or disabled row has an empty array)
-    harness doctor --local   does not make the observation that depends on the network (the Dependabot settings of the GitHub repository, and the latest run of a workflow); the checks before commit use it (it can be combined with --json)
-    harness doctor --with-ai also runs the H items (they start the host agent and call AI). --with-ai=H01,H03 narrows the items
+    harness doctor [-v|--verbose] [--json] [--local] [--with-ai[=<id>,…]]
 
-It runs with the harness executable alone. It needs none of Node, bun, Python, or mise (C31 reads mise only when it exists;
-in a clone without mise, that cell is not checked).
+What it inspects (the start of an id is the group; the numbers have gaps):
+- T: whether the settings, documents and checkers of the harness follow the rules of the harness
+- C: whether the settings of the agents are in effect: hooks, guard, shared instructions, skills, checks before commit and so on
+- GH: the settings of the GitHub repository and its workflows
+- H: checks that start the host agent; run only with --with-ai
+It runs with the harness executable alone and needs none of Node, bun or Python.
 
-Each item has 3 columns (the values are pass / fail / missing; a column that is not checked is null in the JSON).
+Options:
+    -v, --verbose       also print the skipped items, with the reason; for an item in scope, print each condition that was checked on a line
+    --json              print the results to standard output as JSON; the summary lines go to standard error
+    --local             make no request to GitHub for the GH items (the checks before commit use it)
+    --with-ai[=<id>,…]  also run the H items; they call AI and spend the quota. The ids are H01 to H04. Cannot be used in CI
 
-    configured — there is a declaration (written in a settings file, in a readable form).
-    installed  — what the declaration points to exists (a file, an interpreter, the target of a symlink).
-    invocation — it was actually run and gave the expected result.
+Output:
+- One line per item: the mark of the state, the severity (required, high, medium, low), the id and the name. An item that depends on the result of another is indented under it. At the same depth, the heavier severity comes first.
+- For a defect, partial or missing item, the next step, the overview, the source and the setup document follow.
+- Each item is inspected in 3 aspects (they are also the keys of --json):
+    configured   the setting is written and can be read
+    installed    the files and programs the setting points to exist
+    invocation   it is actually run and gives the expected result
+- The result of an aspect:
+    pass     as expected
+    fail     differs from what was expected
+    missing  does not hold until you write the setting, install the tool, or place the file
+    null     doctor does not check it (shown as —); -v, or notCheckedHere in the evidence of --json, gives the reason
+- The state of an item:
+    ✓ implemented  every checked aspect is pass
+    ✗ defect       an aspect is fail
+    ? partial      some aspects are pass and some are missing
+    ○ missing      every checked aspect is missing
+    ⊘ disabled     turned off in the settings
+    — skipped      out of scope for this repository, or not run because --with-ai was not given (shown with -v)
+- Right after harness init the settings are empty, so many items are missing or skipped; no item is defect or partial.
 
-The 3 columns are separate so that "configured but not working" can be named.
-A declaration alone does not make the behavior pass. Anything not run is not pass: its column is not checked.
+Exit codes:
+    0  no item is defect or partial
+    1  an item is defect or partial
+    2  wrong arguments (an unknown flag, or an id that is not an H item), or --with-ai in CI
 
-How the column values are used:
-
-    pass    — checked, and it was as expected.
-    fail    — checked, and it differed from what was expected.
-    missing — the column does not hold until the user fills in the setting, installs the tool, or places the file.
-              "What to do next" is in `remediation`.
-    null    — a column that doctor does not check (shown as — with -v). The reason is in `notCheckedHere` of the evidence.
-              These are: things that doctor does not check by design (they would check the real code, only the inside
-              of the host can tell, or a secret cannot be seen from the machine), columns that cannot be reached because another
-              column of the same item is fail, and observations that depend on the network or on history (the latest
-              Release cannot be fetched, the latest run on GitHub cannot be fetched, there is no record yet). It is not used to decide the state of the item.
-
-The state of an item (the mark of the line, the word in the brackets at the end of the line, `state` of the JSON):
-
-    implemented ✓ — in place. Every checked column is pass.
-    defect      ✗ — there is a defect. A checked column is fail. Exit 1.
-    partial     ? — partly in place. pass and missing columns are mixed (for example, a declared tool that is not
-                    installed). Exit 1.
-    missing     ○ — not in place. Every checked column is missing (the setting is empty, or the seed is absent).
-    disabled    ⊘ — turned off by a setting (`[github] workflows = false` and so on). The reason is shown.
-    skipped     — — out of scope because of the language guard (no package.json) or the kind of the repository, or an
-                    item that calls AI (H) that was not run without --with-ai. It is not shown by default; `-v` shows it
-                    with the reason.
-
-Exit 1 if there is even one defect or partial item. Otherwise exit 0.
-
-T03 checks by machine that each fail column has a way to fix it, each missing column has the next step, each column
-that is not checked has the reason, and each disabled or skipped item has the reason (a promise is not left to prose).
-
-In a clone right after init, the repository-specific settings (`.config/agent-harness.toml`) are all empty and no language is
-present, so many items are missing or skipped. defect and partial are 0.
-
-The item ids are `C` (checks of the agent settings themselves), `T` (consistency checks of the harness itself), and
-`GH` (settings on the GitHub side), and `H` (checks that start the host agent; they run only with `--with-ai`). **The numbers have gaps, and the gaps are not filled.** When adding a check, use a free number.
-They are not renumbered because the ids are named by past Issues and commits, which cannot be changed.
-The document checks are split by concern: the existence of references is `C21`, notation is `T06`, and the periodic review
-that does not stop commits is `T07`.
+For details, see src/agents_harness/locales/en/docs/checks.md#the-values-of-the-cells-and-the-states-of-the-items.
 ```
 
 ### guard-cases

@@ -30,7 +30,7 @@ static LEDGER_MATCHES: Decl = Decl {
         msg_in!(
             lang,
             "doctor.t14.cond.ledger_matches",
-            "届けるファイルの一覧（harness-delivery.toml）の executable と、git の index の mode が合う"
+            "届けるファイルの一覧（harness-delivery.toml）の executable と、git の index の mode が一致する"
         )
     },
     exceptions: &[PROCESS_TIMED_OUT],
@@ -45,7 +45,7 @@ static SHEBANG_MATCHES: Decl = Decl {
         msg_in!(
             lang,
             "doctor.t14.cond.shebang_matches",
-            "{package} と {tests} の下で、shebang が有るファイルは実行権限が有り、実行権限が有るファイルは shebang が有る",
+            "{package} と {tests} の下で、shebang のあるファイルには実行権限があり、実行権限のあるファイルには shebang がある",
             package = T14_PLACES[0],
             tests = T14_PLACES[1]
         )
@@ -71,7 +71,7 @@ struct ModeScan {
 fn invocation_reason() -> String {
     msg!(
         "doctor.t14.not_checked_invocation",
-        "実行権限には動かして確認する動作が無い（届けたファイルの実行権限は、届けるファイルの一覧と sync --check（T10）が見る）"
+        "実行権限は、実行して確認するものが無い（届けたファイルの実行権限は、届けるファイルの一覧と sync --check（T10）が点検する）"
     )
 }
 
@@ -108,7 +108,7 @@ fn no_index_row(stderr: &str, origin: Origin) -> Row {
         .evidence(evidence)
         .remediation(msg!(
             "doctor.t14.no_index",
-            "git の index が読めない（git のリポジトリの中で回す）"
+            "git の index を読めない（git のリポジトリの中で実行する）"
         ))
 }
 
@@ -211,7 +211,7 @@ fn ledger_mismatches(
             problems.push(if listed {
                 msg!(
                     "doctor.t14.mode_listed",
-                    "{dest}（実体 {rel} の mode {mode}・一覧に在る）",
+                    "{dest}（元のファイル {rel} の mode {mode}・一覧にある）",
                     dest = dest,
                     rel = rel,
                     mode = mode
@@ -219,7 +219,7 @@ fn ledger_mismatches(
             } else {
                 msg!(
                     "doctor.t14.mode_unlisted",
-                    "{dest}（実体 {rel} の mode {mode}・一覧に無い）",
+                    "{dest}（元のファイル {rel} の mode {mode}・一覧に無い）",
                     dest = dest,
                     rel = rel,
                     mode = mode
@@ -231,7 +231,7 @@ fn ledger_mismatches(
         if !files.iter().any(|(known, _)| known == dest) {
             problems.push(msg!(
                 "doctor.t14.not_delivered",
-                "{dest}（一覧に在るのに届けない）",
+                "{dest}（一覧にあるのに届けない）",
                 dest = dest
             ));
         }
@@ -248,27 +248,27 @@ fn t14_remediation(scan: &ModeScan, ledger_problems: &LedgerProblems) -> String 
     if !scan.without_exec.is_empty() {
         fixes.push(msg!(
             "doctor.t14.without_exec",
-            "shebang があるのに実行権限が無い。直接起動するものなら実行権限を付け（git update-index --chmod=+x）、部品なら shebang を外す: {paths}",
+            "shebang があるのに実行権限が無い。直接起動するファイルなら実行権限を付け（git update-index --chmod=+x）、部品なら shebang を削除する: {paths}",
             paths = head(&scan.without_exec)
         ));
     }
     if !scan.without_shebang.is_empty() {
         fixes.push(msg!(
             "doctor.t14.without_shebang",
-            "実行権限があるのに shebang が無い。直接起動するものなら shebang を付け、部品なら実行権限を外す（git update-index --chmod=-x）: {paths}",
+            "実行権限があるのに shebang が無い。直接起動するファイルなら shebang を付け、部品なら実行権限を外す（git update-index --chmod=-x）: {paths}",
             paths = head(&scan.without_shebang)
         ));
     }
     match ledger_problems {
         Ok(problems) if !problems.is_empty() => fixes.push(msg!(
             "doctor.t14.ledger_mismatch",
-            "届けるファイルの一覧（harness-delivery.toml）の executable と実体の mode が合わない: {paths}",
+            "届けるファイルの一覧（harness-delivery.toml）の executable と、元のファイルの mode が一致しない: {paths}",
             paths = head(problems)
         )),
         Ok(_) => {}
         Err(_) => fixes.push(msg!(
             "doctor.t14.ledger_unreadable",
-            "届けるファイルの一覧（harness-delivery.toml）を読める形に直す（読めない理由は設定の欄に出ている）"
+            "届けるファイルの一覧（harness-delivery.toml）を読める形に直す（読めない理由は「設定」に出ている）"
         )),
     }
     sentences(&fixes)
@@ -367,7 +367,7 @@ pub fn check_t14() -> Vec<Row> {
             "T14",
             &msg!(
                 "doctor.t14.package",
-                "届けたファイルの実行権限は、届けるファイルの一覧（executable）と sync --check（T10）が見る"
+                "届けたファイルの実行権限は、届けるファイルの一覧（executable）と sync --check（T10）が点検する"
             ),
             None,
             here!("check_t14"),

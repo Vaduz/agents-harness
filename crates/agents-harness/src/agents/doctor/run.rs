@@ -66,7 +66,7 @@ pub fn run(args: &[String], tasks: &[Check], dependent: &[Dependent]) -> i32 {
             "{}",
             msg!(
                 "doctor.h.refused_in_ci",
-                "{flag} は CI では使えない（AI の呼び出しの枠を使うため）。何も起動していない",
+                "{flag} は CI では使えない（AI の利用枠を消費するため）。何も起動していない",
                 flag = h::host::with_ai::FLAG
             )
         );

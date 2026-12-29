@@ -26,7 +26,7 @@ fn no_records_reason(lang: crate::i18n::Lang, _: &str) -> String {
     msg_in!(
         lang,
         "doctor.t18.cond.no_records",
-        "ホストの記録が 1 つも無い（読み手に当てるものが無い）"
+        "ホストの記録が 1 つも無い（確認する対象が無い）"
     )
 }
 
@@ -40,7 +40,7 @@ static READ: Decl = Decl {
         msg_in!(
             lang,
             "doctor.t18.cond.read",
-            "ホストが最後に書いた記録を、ハーネスの読み手で読めた（取れなかったことは注で言い、fail にしない）"
+            "ホストが最後に書いた記録を、ハーネスの読み取り処理で読める（読み取れなかったことは注で示し、fail にしない）"
         )
     },
     exceptions: &[Exc {
@@ -153,7 +153,7 @@ pub fn judge(reading: &Reading) -> (Conds, Option<String>, J) {
     if reading.sampled == 0 {
         let reason = crate::msg!(
             "doctor.t18.cond.no_records",
-            "ホストの記録が 1 つも無い（読み手に当てるものが無い）"
+            "ホストの記録が 1 つも無い（確認する対象が無い）"
         );
         conds.put_exc(&READ, "", "no_records", &reason);
         evidence.entry(NOT_CHECKED).set("invocation", reason.as_str());
@@ -309,8 +309,8 @@ mod tests {
         assert_eq!(cells(&conds), [PASS, PASS, PASS]);
         let note = note.expect("there is a note");
         assert!(
-            note.contains("Codex の rollout の、発言の読み")
-                && note.contains("1 本のうち")
+            note.contains("Codex の rollout から発言を読み取る処理")
+                && note.contains("1 ファイルのうち")
                 && note.contains("01a1c8fc"),
             "{note}"
         );

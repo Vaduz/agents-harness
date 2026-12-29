@@ -9,7 +9,7 @@ use crate::{msg, msg_in};
 pub fn cases_not_delivered() -> String {
     msg!(
         "doctor.cases_not_delivered",
-        "package の形では判定表は package に入らず届かない（ハーネスのリポジトリの検査が回す）"
+        "ハーネスを入れたリポジトリには、テーブルテストは導入されない（ハーネスのリポジトリのチェックが実行する）"
     )
 }
 
@@ -33,7 +33,7 @@ pub fn cases_not_run_in(lang: Lang, cases: &Cases) -> String {
     msg_in!(
         lang,
         "doctor.cases_not_run",
-        "判定表（{file}）は check --harness の rust-test の工程が回す（点検は判定表を起動しない。測る道具が在る clone では rust-coverage の工程が回す）",
+        "テーブルテスト（{file}）は check --harness の rust-test のステップが実行する（doctor は実行しない。カバレッジのツールがある clone では rust-coverage のステップが実行する）",
         file = cases.file
     )
 }

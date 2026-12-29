@@ -26,7 +26,7 @@ use crate::agents::guard_cases::CASES_REL;
 
 /// The sentence for a ledger of the boundary that cannot be read; `why` is what went wrong.
 fn ledger_unreadable(why: &str) -> String {
-    msg!("doctor.t10.ledger_unreadable", "境界の一覧が読めない: {why}", why = why)
+    msg!("doctor.t10.ledger_unreadable", "境界の一覧を読めない: {why}", why = why)
 }
 
 fn source_not_compared_reason(lang: Lang, _: &str) -> String {
@@ -46,7 +46,7 @@ static LEDGER_READABLE: Decl = Decl {
         msg_in!(
             lang,
             "doctor.t10.cond.ledger_readable",
-            "境界の一覧（テンプレートの台帳）が在って読める"
+            "境界の一覧（テンプレートのマニフェスト）があり、読める"
         )
     },
     exceptions: &[],
@@ -87,7 +87,7 @@ static DELIVERED_LISTED: Decl = Decl {
         msg_in!(
             lang,
             "doctor.t10.cond.delivered",
-            "固定のファイル（{path}）に、届けたファイルの一覧（{key}）が在る",
+            "バージョンの固定のファイル（{path}）に、届けたファイルの一覧（{key}）がある",
             path = pin::PATH,
             key = pin::DELIVERED
         )
@@ -104,7 +104,7 @@ static REQUIRED_PRESENT: Decl = Decl {
         msg_in!(
             lang,
             "doctor.t10.cond.required",
-            "届けるファイルが必ず含む種類（bootstrap を含む）が clone に在る"
+            "届けるファイルに必ず含まれる種類（bootstrap を含む）が clone にある"
         )
     },
     exceptions: &[],
@@ -128,7 +128,7 @@ static SYNC_CHECK_PASSES: Decl = Decl {
         msg_in!(
             lang,
             "doctor.t10.cond.sync_check",
-            "届けた bootstrap の `sync --check` が終了コード 0 で終わる"
+            "届けた bootstrap の `sync --check` が終了コード 0 になる"
         )
     },
     exceptions: &[
@@ -186,7 +186,7 @@ fn check_t10_package() -> Vec<Row> {
     if delivered.is_none_or(Vec::is_empty) {
         draft.notes.push(msg!(
             "doctor.t10.no_delivered",
-            "{path} に届けた一覧（{key}）が無い。harness sync で届ける",
+            "{path} に届けた一覧（{key}）が無い。harness sync を実行する",
             path = pin::PATH,
             key = pin::DELIVERED
         ));
@@ -205,13 +205,13 @@ fn check_t10_package() -> Vec<Row> {
         draft.notes.push(match previous_bootstrap_fix() {
             Some(fix) => msg!(
                 "doctor.t10.required_missing_previous",
-                "届けるファイルが必ず含む種類が clone に無い: {paths}（{fix}）",
+                "届けるファイルに必ず含まれる種類が clone に無い: {paths}（{fix}）",
                 paths = list(&head),
                 fix = fix
             ),
             None => msg!(
                 "doctor.t10.required_missing",
-                "届けるファイルが必ず含む種類が clone に無い: {paths}（harness sync で届ける。届けるファイルの一覧そのものに無いなら、ハーネスの package の欠け）",
+                "届けるファイルに必ず含まれる種類が clone に無い: {paths}（harness sync で届ける。届けるファイルの一覧にも無ければ、ハーネスの package に欠けがある）",
                 paths = list(&head)
             ),
         });
@@ -269,7 +269,7 @@ fn sync_check_cell(draft: &mut Draft, out: &Ran, bootstrap: &str) -> Verdict {
         draft.evidence.set("syncCheck", lines);
         draft.notes.push(msg!(
             "doctor.t10.sync_differs",
-            "届けたファイルが固定したバージョンと食い違う（{bootstrap} sync --check の出力を見る）。harness sync で一致させる",
+            "届けたファイルが固定したバージョンと違う（{bootstrap} sync --check の出力を確認する）。harness sync で一致させる",
             bootstrap = crate::githooks::ENTRY
         ));
     }

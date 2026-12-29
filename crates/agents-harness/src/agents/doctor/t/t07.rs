@@ -25,7 +25,7 @@ static REVIEW_RUNS: Decl = Decl {
         msg_in!(
             lang,
             "doctor.t07.cond.counted_docs",
-            "定期精査（`harness claims`）が対象にした .md が 1 件以上ある"
+            "定期精査（`harness claims`）の対象の .md が 1 件以上ある"
         )
     },
     exceptions: &[],
@@ -78,7 +78,7 @@ pub fn check_doc_claims() -> Vec<Row> {
             "T07",
             &msg!(
                 "doctor.t07.no_targets",
-                "定期精査の対象の .md が 1 つも無い（届けたファイルは見ない）"
+                "定期精査の対象の .md が 1 つも無い（届けたファイルは対象にしない）"
             ),
             Some(evidence),
             origin(),
@@ -91,7 +91,7 @@ pub fn check_doc_claims() -> Vec<Row> {
     } else {
         msg!(
             "doctor.t07.not_working",
-            "harness claims が動いていない（対象の .md が 0 件）"
+            "harness claims が対象の .md を 1 件も読んでいない。harness claims を実行して原因を確認する"
         )
     };
     let mut conds = Conds::new(DECLS);

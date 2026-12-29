@@ -98,11 +98,11 @@ fn crash_reason(kind: &str, message: &str) -> String {
         .take(CRASH_TEXT_LIMIT)
         .collect();
     if text.is_empty() {
-        msg!("doctor.crashed", "検査が例外で止まった（{kind}）", kind = kind)
+        msg!("doctor.crashed", "点検が例外で停止した（{kind}）", kind = kind)
     } else {
         msg!(
             "doctor.crashed_with_text",
-            "検査が例外で止まった（{kind}: {text}）",
+            "点検が例外で停止した（{kind}: {text}）",
             kind = kind,
             text = text
         )
@@ -247,7 +247,7 @@ mod tests {
             rows.iter().map(|row| row.id.as_str()).collect::<Vec<_>>(),
             ["X01", "X02"]
         );
-        let why = "検査が例外で止まった（panic: probe の panic）";
+        let why = "点検が例外で停止した（panic: probe の panic）";
         for row in &rows {
             assert_eq!(row.values(), [FAIL, FAIL, FAIL]);
             assert_eq!(item_state(row), State::Defect);
@@ -258,7 +258,7 @@ mod tests {
         let bare = run_check(&["X01"], panics_without_text);
         assert_eq!(
             bare[0].remediation,
-            "doctor の不具合として報告する（検査が例外で止まった（panic））"
+            "doctor の不具合として報告する（点検が例外で停止した（panic））"
         );
         // Passing example: the row of a function that does not panic stays as it is.
         assert_eq!(run_check(&["X01"], one_probe)[0].values(), [PASS, PASS, PASS]);
@@ -268,10 +268,10 @@ mod tests {
     fn crash_reason_cuts_at_200_chars() {
         let long = "あ".repeat(300);
         let reason = crash_reason(CRASH_KIND, &long);
-        assert_eq!(reason, format!("検査が例外で止まった（panic: {}）", "あ".repeat(200)));
+        assert_eq!(reason, format!("点検が例外で停止した（panic: {}）", "あ".repeat(200)));
         assert_eq!(
             crash_reason(CRASH_KIND, "a\r\nb\rc"),
-            "検査が例外で止まった（panic: a b c）"
+            "点検が例外で停止した（panic: a b c）"
         );
     }
 

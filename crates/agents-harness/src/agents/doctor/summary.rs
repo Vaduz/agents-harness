@@ -64,7 +64,10 @@ impl Tally {
             .zip(self.cells.iter())
             .map(|(value, n)| {
                 paint(
-                    &format!("{} {n}", value.as_str()),
+                    &match value {
+                        Verdict::Unchecked => format!("{} {n}", msg!("doctor.value.unchecked", "確認なし")),
+                        other => format!("{} {n}", other.as_str()),
+                    },
                     if *n > 0 { value.as_str() } else { "dim" },
                     color,
                 )
@@ -84,7 +87,7 @@ pub fn summary_lines(rows: &[Row], seconds: f64, color: bool, verbose: bool) -> 
         String::new(),
         msg!(
             "doctor.summary_items",
-            "項目 {count}: {tally}（各行の印。{seconds} 秒）",
+            "項目 {count} 件: {tally}（行ごとの記号。{seconds} 秒）",
             count = rows.len(),
             tally = tally.items_text(color),
             seconds = format!("{seconds:.1}")
@@ -93,13 +96,13 @@ pub fn summary_lines(rows: &[Row], seconds: f64, color: bool, verbose: bool) -> 
     if !verbose && tally.skipped() > 0 {
         out.push(msg!(
             "doctor.summary_skipped",
-            "skipped の {count} 項目は出していない（-v で理由つきで出す）",
+            "skipped の {count} 項目は出力していない（-v で理由と一緒に出力する）",
             count = tally.skipped()
         ));
     }
     out.push(msg!(
         "doctor.summary_severity",
-        "重要度: {required}・{high}・{medium}・{low}の 4 段階（{required}は、失うと事故を止められないか、ほかの項目の前提になるもの）",
+        "重要度は {required}・{high}・{medium}・{low}の 4 段階（{required}は、欠けると事故を止められない項目と、ほかの項目の前提になる項目）",
         required = severity_word(1),
         high = severity_word(2),
         medium = severity_word(3),
@@ -108,7 +111,7 @@ pub fn summary_lines(rows: &[Row], seconds: f64, color: bool, verbose: bool) -> 
     out.extend(with_ai_lines(rows));
     out.push(msg!(
         "doctor.summary_cells",
-        "セル {count}: {tally}（対象の項目の設定・実体・動作の 3 欄。— は確認しない欄）",
+        "観点ごとの結果 {count} 件: {tally}（対象の項目の設定・実体・動作）",
         count = tally.cells.iter().sum::<usize>(),
         tally = tally.cells_text(color)
     ));
@@ -138,7 +141,7 @@ fn with_ai_lines(rows: &[Row]) -> Vec<String> {
     if h::host::with_ai::mode().on() {
         out.push(msg!(
             "doctor.summary_launches",
-            "ホストのエージェントを {count} 回起動した（AI を呼ぶ。枠を使う）",
+            "ホストのエージェントを {count} 回起動した（AI を呼び、利用枠を消費する）",
             count = h::host::with_ai::launches()
         ));
     }
@@ -207,7 +210,7 @@ fn language_line() -> Option<String> {
         Some(value) => value.as_str().map_or_else(|| value.to_string(), str::to_string),
         None => msg!(
             "doctor.language_unwritten",
-            "書いていない（既定は {default}）",
+            "書かれていない（既定は {default}）",
             default = i18n::language::default_lang().code()
         ),
     };
@@ -236,7 +239,7 @@ mod tests {
     use crate::agents::doctor::tree::TREE;
 
     // The line of items in the summary counts the 6 states with the same marks before its values and doubles as the legend;
-    // the line of cells keeps the words (pass, fail, missing and `—` for the cells that are not checked) and counts only the
+    // the line of cells keeps the words (pass, fail, missing and `確認なし` for the cells that are not checked) and counts only the
     // items in the scope. A failing example: marks on the line of cells, or no mark on the line of items.
     #[test]
     fn summary_line_of_items_is_the_legend_of_the_marks() {
@@ -251,17 +254,17 @@ mod tests {
         let lines = summary_lines(&rows, 0.5, false, true);
         assert!(
             lines[1].starts_with(
-                "項目 6: ✓ implemented 1・✗ defect 1・? partial 1・○ missing 1・⊘ disabled 1・— skipped 1（各行の印。0.5 秒）"
+                "項目 6 件: ✓ implemented 1・✗ defect 1・? partial 1・○ missing 1・⊘ disabled 1・— skipped 1（行ごとの記号。0.5 秒）"
             ),
             "{}",
             lines[1]
         );
         assert_eq!(
             lines[2],
-            "重要度: 必須・高・中・低の 4 段階（必須は、失うと事故を止められないか、ほかの項目の前提になるもの）"
+            "重要度は 必須・高・中・低の 4 段階（必須は、欠けると事故を止められない項目と、ほかの項目の前提になる項目）"
         );
         assert!(
-            lines[3].starts_with("セル 12: pass 5・fail 3・missing 4・— 0（"),
+            lines[3].starts_with("観点ごとの結果 12 件: pass 5・fail 3・missing 4・確認なし 0（"),
             "{}",
             lines[3]
         );
@@ -285,11 +288,11 @@ mod tests {
         assert!(
             hidden
                 .iter()
-                .any(|line| line == "skipped の 1 項目は出していない（-v で理由つきで出す）"),
+                .any(|line| line == "skipped の 1 項目は出力していない（-v で理由と一緒に出力する）"),
             "{hidden:?}"
         );
         let shown = summary_lines(&rows, 0.5, false, true);
-        assert!(!shown.iter().any(|line| line.contains("出していない")), "{shown:?}");
+        assert!(!shown.iter().any(|line| line.contains("出力していない")), "{shown:?}");
     }
 
     // The legend line of the severity follows the line of items and no color is added to it. A failing example: the legend
@@ -299,9 +302,9 @@ mod tests {
         let rows = [row_of("C05", PASS)];
         for color in [false, true] {
             let lines = summary_lines(&rows, 0.5, color, false);
-            assert!(lines[1].starts_with("項目 1: "), "{}", lines[1]);
+            assert!(lines[1].starts_with("項目 1 件: "), "{}", lines[1]);
             assert!(
-                lines[2].starts_with("重要度: 必須・高・中・低の 4 段階（"),
+                lines[2].starts_with("重要度は 必須・高・中・低の 4 段階（"),
                 "{color} {}",
                 lines[2]
             );

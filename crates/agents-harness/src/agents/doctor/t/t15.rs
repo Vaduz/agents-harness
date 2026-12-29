@@ -21,7 +21,7 @@ fn none_on_path_reason(lang: Lang, _: &str) -> String {
     msg_in!(
         lang,
         "doctor.t15.cond.none_on_path",
-        "PATH に在る CLI が 1 つも無い（見張る CLI を入れていない）"
+        "PATH にある CLI が 1 つも無い（確認対象の CLI がインストールされていない）"
     )
 }
 
@@ -29,7 +29,7 @@ fn unrankable_reason(lang: Lang, version: &str) -> String {
     msg_in!(
         lang,
         "doctor.t15.cond.unrankable",
-        "導入済みのバージョン {version} と最新の Release の、どちらが新しいか比べられない",
+        "インストール済みのバージョン {version} と最新の Release の、どちらが新しいか比較できない",
         version = version
     )
 }
@@ -44,7 +44,7 @@ static ON_PATH: Decl = Decl {
         msg_in!(
             lang,
             "doctor.t15.cond.on_path",
-            "見張る CLI（[watch] tool_repos。既定は claude と codex）が 1 つ以上 PATH に在る"
+            "確認対象の CLI（[watch] tool_repos。既定は claude と codex）が 1 つ以上 PATH にある"
         )
     },
     exceptions: &[Exc {
@@ -67,7 +67,7 @@ static RANKABLE: Decl = Decl {
         msg_in!(
             lang,
             "doctor.t15.cond.rankable",
-            "{command} の導入済みのバージョンを、最新の Release と比べられる（遅れは助言なので、遅れていても pass）",
+            "{command} のインストール済みのバージョンを、最新の Release と比較できる（遅れは助言なので、遅れていても pass）",
             command = command
         )
     },
@@ -92,7 +92,7 @@ static PRINTS_VERSION: Decl = Decl {
         msg_in!(
             lang,
             "doctor.t15.cond.prints_version",
-            "{command} --version がバージョンを出す",
+            "{command} --version がバージョンを出力する",
             command = command
         )
     },
@@ -171,12 +171,12 @@ fn note_absent(judged: &mut Judged, absent: &[&Seen]) {
     let commands: Vec<&str> = absent.iter().map(|tool| tool.command.as_str()).collect();
     judged.remediation.push(msg!(
         "doctor.t15.not_installed",
-        "{commands} は PATH に無いので見ていない（入っていない CLI のバージョンは見られない）",
+        "{commands} は PATH に無いので確認していない",
         commands = list(&commands)
     ));
     judged.remediation.push(msg!(
         "doctor.t15.install_or_drop",
-        "入れるか、使わない CLI を外す（[watch] tool_repos に、使う CLI だけを <コマンド>=<owner>/<repo> で書く）"
+        "インストールするか、使わない CLI を外す（[watch] tool_repos に、使う CLI だけを <コマンド>=<owner>/<repo> で書く）"
     ));
 }
 
@@ -189,7 +189,7 @@ fn note_nothing_to_run(judged: &mut Judged, present: &[&Seen]) -> bool {
     judged.conds.put_exc(&ON_PATH, "", "none", "");
     judged.remediation.push(msg!(
         "doctor.t15.nothing_to_run",
-        "バージョンを見られる CLI が 1 つも無い（PATH に在る CLI が無い）。見張る CLI を入れる"
+        "バージョンを確認できる CLI が 1 つも無い（PATH にある CLI が無い）。確認対象の CLI をインストールする"
     ));
     true
 }
@@ -221,7 +221,7 @@ fn note_no_version(judged: &mut Judged, tool: &Seen) {
     );
     judged.remediation.push(msg!(
         "doctor.t15.no_version",
-        "{command} --version からバージョンを読めない（{why}。起動したのは {path}）。{command} を入れ直す。起動したファイルが {command} 本体でなければ（別の道具やラッパー）、PATH の手前から外す",
+        "{command} --version からバージョンを読めない（{why}。実行したのは {path}）。{command} をインストールし直す。実行されたファイルが {command} 本体でなければ（別のツールやラッパー）、PATH の前のほうから外す",
         command = tool.command,
         why = tool.error.clone().unwrap_or_default(),
         path = tool.path.clone().unwrap_or_else(|| tool.command.clone())
@@ -233,7 +233,7 @@ fn note_behind(judged: &mut Judged, tool: &Seen, version: &str) {
     judged.conds.put(&RANKABLE, &tool.command, Outcome::Pass, "");
     judged.remediation.push(msg!(
         "doctor.t15.behind",
-        "{command} {version} → {latest} が出ている。`{command} update` で入る（harness watch が動いていて [watch] tools_auto_update が効いていれば、自動で入る）",
+        "{command} {version} → {latest} がリリースされている。`{command} update` でインストールする（harness watch が動いていて [watch] tools_auto_update が有効なら、自動でインストールされる）",
         command = tool.command,
         version = version,
         latest = tool.latest.clone().unwrap_or_default()
@@ -247,7 +247,7 @@ fn note_unrankable(judged: &mut Judged, tool: &Seen, version: &str) {
         "configured",
         msg!(
             "doctor.t15.unrankable",
-            "{command} の導入済みのバージョン {version} と最新の Release {latest} は、どちらが新しいか比べられない",
+            "{command} のインストール済みのバージョン {version} と最新の Release {latest} は、どちらが新しいか比較できない",
             command = tool.command,
             version = version,
             latest = tool.latest.clone().unwrap_or_default()
@@ -255,7 +255,7 @@ fn note_unrankable(judged: &mut Judged, tool: &Seen, version: &str) {
     ));
     judged.remediation.push(msg!(
         "doctor.t15.compare_by_hand",
-        "{command} の版 {version} は、doctor が新旧を読めない書き方。最新の Release にするなら `{command} update` で更新する。遅れを見なくてよい CLI なら、[watch] tool_repos から {command} を外す",
+        "{command} のバージョン {version} は、doctor が新旧を判定できない形式である。最新の Release にするには `{command} update` を実行する。遅れを確認しなくてよい CLI は、[watch] tool_repos から {command} を外す",
         command = tool.command,
         version = version
     ));
@@ -280,7 +280,7 @@ fn note_no_latest(judged: &mut Judged, tool: &Seen) {
     ));
     judged.remediation.push(msg!(
         "doctor.t15.retry_later",
-        "GitHub に届く状態で、{command} について doctor をもう一度回す（制限中なら、時間を置く）",
+        "GitHub に接続できる状態で、{command} について doctor をもう一度実行する（レート制限中なら、時間を置く）",
         command = tool.command
     ));
 }
@@ -374,7 +374,7 @@ pub fn check_t15() -> Vec<Row> {
             "T15",
             &msg!(
                 "doctor.t15.off",
-                "[watch] tools が false なので、CLI のバージョンは見ない"
+                "[watch] tools が false なので、CLI のバージョンは確認しない"
             ),
             None,
             origin,
@@ -611,7 +611,10 @@ mod tests {
         // started the command already). Failing example: a note that asks the reader to start the command by hand. Passing example: the
         // note of a command that did print a version holds no such request either.
         let note = &judged.remediation[0];
-        assert!(note.contains("/usr/bin/a") && note.contains("入れ直す"), "{note}");
+        assert!(
+            note.contains("/usr/bin/a") && note.contains("インストールし直す"),
+            "{note}"
+        );
         assert!(!note.contains("手で") && !note.contains("確認する"), "{note}");
         let mut judged = started();
         note_behind(&mut judged, &one, "1.0.0");

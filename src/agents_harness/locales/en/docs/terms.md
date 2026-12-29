@@ -207,10 +207,15 @@ they are in inline code, and only the explanations are translated.
   - Also checked in derived repositories: `無し`
   - Note: The automatic senses, "機械で止める" (blocked automatically), "機械が読む" (read by a program), "機械可読", and "機械的に", and "状態機械" (state machine) stay. A derived repository may write a physical machine in another context, so it is not checked there.
 - `確認`
-  - Meaning: To examine a fact or a state and learn that it holds. "確認する" (confirm), "確認できる" (can confirm), "確認させる" (have someone confirm), "確認方法" (how to confirm), and "確認しない欄" (the cell that is not confirmed).
+  - Meaning: To examine a fact or a state and learn that it holds. "確認する" (confirm), "確認できる" (can confirm), "確認させる" (have someone confirm), "確認方法" (how to confirm), and "確認しない観点" (the aspect that is not checked).
   - Not used: `確かめ`
   - Also checked in derived repositories: `無し`
-  - Note: Do not use any conjugated or noun form of `確かめ` (`確かめる`, `確かめない`, `確かめた`, `確かめられない`, `確かめ方`, and so on); write the "確認" form instead. `確かめない欄` is written `確認しない欄` (the words `harness doctor` prints), and the Issue item name `確かめ方` is written "確認方法". A document that a derived repository owns (one that was placed once as a seed and then edited) cannot be fixed from the harness side, and its writer may use another word in its own documents, so it is not checked there. When the user's own words are quoted verbatim, `確かめ` may stay as it is.
+  - Note: Do not use any conjugated or noun form of `確かめ` (`確かめる`, `確かめない`, `確かめた`, `確かめられない`, `確かめ方`, and so on); write the "確認" form instead. `確かめない欄` is written `確認しない観点` (the words `harness doctor` prints), and the Issue item name `確かめ方` is written "確認方法". A document that a derived repository owns (one that was placed once as a seed and then edited) cannot be fixed from the harness side, and its writer may use another word in its own documents, so it is not checked there. When the user's own words are quoted verbatim, `確かめ` may stay as it is.
+- `観点`
+  - Meaning: Each of configured, installed and invocation when `harness doctor` inspects one item. Each aspect has a result (pass, fail, missing, or not checked). In English, `aspect`.
+  - Not used: `点検の列`・`点検のマス`
+  - Also checked in derived repositories: `無し`
+  - Note: `cell` in identifiers and code comments does not change.
 - `記録が無い`
   - Meaning: The word `harness stats` uses for the time before the events log began. It means that there was no record then, not 0 and not "nothing happened".
   - Not used: `記録なし`・`データなし`

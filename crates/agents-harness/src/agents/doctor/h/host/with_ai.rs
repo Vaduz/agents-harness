@@ -64,7 +64,7 @@ pub fn parse(args: &[String]) -> Result<Mode, String> {
         if ids.is_empty() || !unknown.is_empty() {
             return Err(msg!(
                 "doctor.h.unknown_ids",
-                "{flag} の値は項目の id をコンマで並べる（{ids}）: {given}",
+                "{flag} の値は、項目の id をコンマで区切って指定する（{ids}）: {given}",
                 flag = FLAG,
                 ids = IDS.join(&msg!("doctor.list_separator", "・")),
                 given = if listed.is_empty() {
@@ -124,13 +124,13 @@ pub fn not_run_row(id: &str, origin: Origin) -> Row {
     let reason = match mode() {
         Mode::Only(ids) => msg!(
             "doctor.h.not_listed",
-            "{flag}={ids} に挙げていない",
+            "{flag}={ids} に指定していない",
             flag = FLAG,
             ids = ids.join(",")
         ),
         _ => msg!(
             "doctor.h.needs_flag",
-            "{flag} を付けたときだけ回す（ホストのエージェントを起動し、AI を呼ぶ）",
+            "{flag} を付けたときだけ実行する（ホストのエージェントを起動し、AI を呼ぶ）",
             flag = FLAG
         ),
     };

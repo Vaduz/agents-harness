@@ -30,7 +30,7 @@ fn table_unread_reason(lang: Lang, _: &str) -> String {
     msg_in!(
         lang,
         "doctor.t08.not_checked_invocation",
-        "hook の本体の表を読めておらず、文面を走査する対象が無い（実体が fail のため）"
+        "hook の本体の文字列の一覧を読めないので、確認する対象が無い（「実体」が fail のため）"
     )
 }
 
@@ -45,7 +45,7 @@ static TABLE_READ: Decl = Decl {
         msg_in!(
             lang,
             "doctor.t08.cond.table_read",
-            "同梱した hook の本体の文字列リテラルの表を、1 件以上読めた"
+            "同梱した hook の本体の文字列リテラルの一覧を 1 件以上読める"
         )
     },
     exceptions: &[PROCESS_TIMED_OUT],
@@ -60,7 +60,7 @@ static NO_ADR_NUMBER: Decl = Decl {
         msg_in!(
             lang,
             "doctor.t08.cond.no_adr_number",
-            "読めた文面に、`ADR` と 4 桁の番号の組が無い"
+            "読めた文面に、`ADR` と 4 桁の番号の組み合わせが無い"
         )
     },
     exceptions: &[
@@ -133,7 +133,7 @@ fn hook_table() -> HookTable {
         return HookTable {
             code: msg!(
                 "doctor.t08.placed_hooks",
-                "同梱した hook の本体（固定したバージョンの置き場の {executable}）",
+                "同梱した hook の本体（固定したバージョンのディレクトリの {executable}）",
                 executable = data::EXECUTABLE
             ),
             read: Err(String::new()),
@@ -163,9 +163,12 @@ fn hook_table() -> HookTable {
             code = out.code
         ))
     } else {
-        placed_literals(&out.stdout)
-            .map(with_files)
-            .ok_or_else(|| msg!("doctor.t08.literals_shape", "__hooks literals の答えが表の JSON でない"))
+        placed_literals(&out.stdout).map(with_files).ok_or_else(|| {
+            msg!(
+                "doctor.t08.literals_shape",
+                "__hooks literals の出力が、想定した JSON ではない"
+            )
+        })
     };
     HookTable {
         code,
@@ -256,7 +259,7 @@ fn table_rows(table: HookTable, origin: Origin) -> Vec<Row> {
             if problems.is_empty() {
                 msg!(
                     "doctor.t08.reinstall",
-                    "{problem}。{command} で入れ直す",
+                    "{problem}。{command} でインストールし直す",
                     problem = missing,
                     command = install_command()
                 )
@@ -279,7 +282,7 @@ fn table_rows(table: HookTable, origin: Origin) -> Vec<Row> {
     } else {
         msg!(
             "doctor.t08.fix",
-            "deny の文面から ADR の番号を落とし、行き先は [guard.docs] から引く"
+            "deny の文面から ADR の番号を削除し、参照先は [guard.docs] から取得する"
         )
     };
     vec![draft.row("T08", origin).remediation(remediation)]
@@ -383,6 +386,6 @@ mod tests {
                 ("deny.no_adr_number", Outcome::NotChecked)
             ]
         );
-        assert!(absent.conditions[2].reason.contains("実体が fail"));
+        assert!(absent.conditions[2].reason.contains("「実体」が fail"));
     }
 }

@@ -31,7 +31,7 @@ fn checker_items_leave_the_cases_to_check_harness() {
         let found = evidence(&rows, id);
         let reason = found["casesNotRun"].as_str().unwrap_or("");
         assert!(
-            reason.contains(file) && reason.contains("check --harness の rust-test の工程"),
+            reason.contains(file) && reason.contains("check --harness の rust-test のステップ"),
             "{id}: {found}"
         );
         assert_eq!(found["casesExit"], Value::Null, "{id}");
@@ -45,7 +45,8 @@ fn checker_items_leave_the_cases_to_check_harness() {
         let found = evidence(&rows, id);
         let reason = found["casesNotRun"].as_str().unwrap_or("");
         assert!(
-            reason.starts_with("package の形では判定表は package に入らず届かない") && !reason.contains("crates/"),
+            reason.starts_with("ハーネスを入れたリポジトリには、テーブルテストは導入されない")
+                && !reason.contains("crates/"),
             "{id}: {found}"
         );
         assert_eq!(cells(&rows, id), [PASS, PASS, PASS], "{id}: {found}");

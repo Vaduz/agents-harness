@@ -26,7 +26,7 @@ fn doctor_summary_line_follows_the_language() {
     assert!(japanese.lines().any(|line| line.starts_with("項目 ")), "{japanese}");
     assert!(!japanese.contains(" items: "), "{japanese}");
     assert!(
-        japanese.contains("言語: 表示 ja（LANG から）・設定 書いていない（既定は en）"),
+        japanese.contains("言語: 表示 ja（LANG から）・設定 書かれていない（既定は en）"),
         "{japanese}"
     );
 }
@@ -58,9 +58,9 @@ fn doctor_text() -> &'static DoctorText {
 fn doctor_item_rows_follow_the_language() {
     let DoctorText { english, japanese } = doctor_text();
     let t02 = head(english, "T02");
-    assert!(t02.contains("  loading the settings (TOML)"), "{t02}");
+    assert!(t02.contains("  loading the settings file (TOML)"), "{t02}");
     let t02_ja = head(japanese, "T02");
-    assert!(t02_ja.contains("  設定（TOML）の読み込み"), "{t02_ja}");
+    assert!(t02_ja.contains("  設定ファイル（TOML）の読み込み"), "{t02_ja}");
     // The mark of a row does not change with the language.
     assert_eq!(t02.split_whitespace().next(), t02_ja.split_whitespace().next());
     assert!(t02.trim_start().starts_with("○ required T02"), "{t02}");
@@ -139,7 +139,7 @@ fn doctor_notes_under_the_rows_follow_the_language() {
     assert!(
         japanese
             .lines()
-            .any(|line| line == "skipped の 14 項目は出していない（-v で理由つきで出す）"),
+            .any(|line| line == "skipped の 14 項目は出力していない（-v で理由と一緒に出力する）"),
         "{japanese}"
     );
     // The line that names the items `--with-ai` runs is in both languages, and the English one has no Japanese in it.
@@ -175,25 +175,25 @@ fn doctor_legend_and_detail_headings_follow_the_language() {
     assert!(
         legend(
             english,
-            "Severity: 4 levels, required, high, medium, low (required is what, if lost, leaves accidents unstopped, or what other items rest on)"
+            "Severity: 4 levels, required, high, medium, low (required is for items without which accidents cannot be stopped, and items that other items depend on)"
         ),
         "{english}"
     );
     assert!(
         legend(
             japanese,
-            "重要度: 必須・高・中・低の 4 段階（必須は、失うと事故を止められないか、ほかの項目の前提になるもの）"
+            "重要度は 必須・高・中・低の 4 段階（必須は、欠けると事故を止められない項目と、ほかの項目の前提になる項目）"
         ),
         "{japanese}"
     );
     let detail = |text: &str, title: &str| text.lines().any(|line| line.trim_start().starts_with(title));
     assert!(
-        detail(english, "Next step  ") && detail(english, "Check  "),
+        detail(english, "Next step  ") && detail(english, "Source  "),
         "{english}"
     );
     assert!(!detail(english, "次にすること"), "{english}");
     assert!(
-        detail(japanese, "次にすること  ") && detail(japanese, "検査内容  "),
+        detail(japanese, "次にすること  ") && detail(japanese, "ソース  "),
         "{japanese}"
     );
 }
@@ -203,9 +203,9 @@ fn doctor_legend_and_detail_headings_follow_the_language() {
 fn doctor_cell_and_defect_summaries_follow_the_language() {
     let DoctorText { english, japanese } = doctor_text();
     assert!(
-        english.lines().any(|line| line.ends_with(
-            "(the 3 cells of the items in scope: configured, installed, invocation; — is a cell that is not checked)"
-        )),
+        english
+            .lines()
+            .any(|line| line.ends_with("(configured, installed and invocation of the items in scope)")),
         "{english}"
     );
     assert!(
@@ -225,7 +225,10 @@ fn doctor_cell_and_defect_summaries_follow_the_language() {
 fn doctor_item_sentences_follow_the_language() {
     let DoctorText { english, japanese } = doctor_text();
     let c06 = head(english, "C06");
-    assert!(c06.contains("  limits on cost and publishing operations"), "{c06}");
+    assert!(
+        c06.contains("  limits on operations that cost money or publish"),
+        "{c06}"
+    );
     assert!(
         english.contains(
             "writing paid or irreversible commands and limit flags in [guard] of .config/agent-harness.toml makes this item work"

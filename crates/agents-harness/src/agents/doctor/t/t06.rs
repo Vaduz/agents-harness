@@ -42,7 +42,7 @@ static MARKUP_CLEAN: Decl = Decl {
         msg_in!(
             lang,
             "doctor.t06.cond.markup_exit_zero",
-            "`harness markup` と同じ検査を回して、終了コードが 0 である"
+            "`harness markup` と同じチェックを実行し、終了コードが 0 になる"
         )
     },
     exceptions: &[LISTING_TIMED_OUT],
@@ -85,7 +85,7 @@ pub fn check_markup() -> Vec<Row> {
     if targets.is_empty() {
         return vec![skipped(
             "T06",
-            &msg!("doctor.t06.no_targets", "記法を検査する .md が 1 つも無い"),
+            &msg!("doctor.t06.no_targets", "記法をチェックする .md が 1 つも無い"),
             Some(evidence),
             origin,
         )];
@@ -119,12 +119,12 @@ fn markup_evidence(docs: &[(String, crate::config::value::Value)], targets: &[St
             if delivered.is_empty() {
                 msg!(
                     "doctor.t06.registry",
-                    "一覧を持たない（追跡済みの .md 全部 - [docs.markup_exempt]）"
+                    "一覧は無い（追跡している .md の全部から [docs.markup_exempt] を除く）"
                 )
             } else {
                 msg!(
                     "doctor.t06.registry_without_delivered",
-                    "一覧を持たない（追跡済みの .md 全部 - [docs.markup_exempt] - 届けたファイル）"
+                    "一覧は無い（追跡している .md の全部から [docs.markup_exempt] と届けたファイルを除く）"
                 )
             },
         )
@@ -147,10 +147,7 @@ fn result_row(mut evidence: J, exit: i32, headline: String, origin: Origin) -> V
     let remediation = if ok {
         String::new()
     } else {
-        msg!(
-            "doctor.t06.fix",
-            "harness markup の指摘を直す（使えない記法が残っている）"
-        )
+        msg!("doctor.t06.fix", "harness markup を実行し、指摘された記法を直す")
     };
     let mut conds = fixed_conds();
     conds.check(&MARKUP_CLEAN, "", ok);

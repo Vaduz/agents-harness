@@ -46,26 +46,26 @@ fn remediation_of(missing: &[&str], unignored: &[&str], config: ConfigProblem) -
     if !missing.is_empty() {
         steps.push(msg!(
             "doctor.t01.create",
-            "{dirs} を作る（テンプレート自身では .gitkeep も追跡して、clone した直後から在るようにする）",
+            "{dirs} のディレクトリを作り、それぞれに空の .gitkeep を置いて git add する",
             dirs = dirs(missing)
         ));
     }
     if !unignored.is_empty() {
         steps.push(msg!(
             "doctor.t01.ignore",
-            "{dirs} の中身を gitignore する",
+            "{dirs} の中のファイルを git が無視するように、.gitignore に行を足す（log/ なら `log/*` と `!log/.gitkeep`）",
             dirs = dirs(unignored)
         ));
     }
     match config {
         ConfigProblem::NoDirectory => steps.push(msg!(
             "doctor.t01.create_config",
-            ".config/ を作り、{path} を置いて追跡する",
+            ".config/ を作り、{path} を置いて git add する（ハーネスを入れたリポジトリでは harness init が置く）",
             path = config::load::CONFIG_REL
         )),
         ConfigProblem::Untracked => steps.push(msg!(
             "doctor.t01.track_config",
-            "{path} を置いて追跡する",
+            "{path} を置いて git add する（ハーネスを入れたリポジトリでは harness init が置く）",
             path = config::load::CONFIG_REL
         )),
         ConfigProblem::None => {}
@@ -74,11 +74,11 @@ fn remediation_of(missing: &[&str], unignored: &[&str], config: ConfigProblem) -
 }
 
 fn exists_text(lang: Lang, dir: &str) -> String {
-    msg_in!(lang, "doctor.t01.cond.exists", "{dir}/ が在る", dir = dir)
+    msg_in!(lang, "doctor.t01.cond.exists", "{dir}/ ディレクトリがある", dir = dir)
 }
 
 fn is_dir_text(lang: Lang, dir: &str) -> String {
-    msg_in!(lang, "doctor.t01.cond.is_dir", "{dir}/ が実在する", dir = dir)
+    msg_in!(lang, "doctor.t01.cond.is_dir", "{dir}/ ディレクトリがある", dir = dir)
 }
 
 static LOG_TMP_EXIST: Decl = Decl {
@@ -107,7 +107,7 @@ static IGNORED: Decl = Decl {
         msg_in!(
             lang,
             "doctor.t01.cond.ignored",
-            "{dir}/ の中身が gitignore されている",
+            "{dir}/ の中のファイルを git が無視する",
             dir = dir
         )
     },
@@ -149,7 +149,7 @@ static SAME_AS_CONFIGURED: Decl = same_as_configured(
         msg_in!(
             lang,
             "doctor.t01.cond.same_as_configured",
-            "設定の欄と同じ条件（動かして確認するものは無い）"
+            "「設定」と同じ条件（実行して確認するものは無い）"
         )
     },
     Reach::Always,
@@ -215,7 +215,7 @@ pub fn check_t01() -> Vec<Row> {
         conds.put_exc(&SEED_PLACED, "", "absent", &list(&absent));
         msg!(
             "doctor.t01.absent_seed",
-            "{placer}（{paths}）がこの clone に無い。log/ は編集台帳、tmp/ は一時作業領域の置き場で、使うなら置いて中身を gitignore する{hint}",
+            "{placer}（{paths}）がこの clone に無い。log/ は編集の記録と実行時のログ、tmp/ は作業用のファイルの保存先である。使うなら、ファイルを置き、log/ と tmp/ の中のファイルを git が無視するようにする{hint}",
             placer = seed_placer(""),
             paths = list(&absent),
             hint = seed_fetch_hint(&absent)
@@ -382,7 +382,7 @@ mod tests {
             unignored.contains("gitignore") && unignored.contains("log/") && unignored.contains("tmp/"),
             "{unignored}"
         );
-        assert!(!unignored.contains(".gitkeep"), "{unignored}");
+        assert!(!unignored.contains("git add"), "{unignored}");
         let no_config = remediation_of(&[], &[], ConfigProblem::NoDirectory);
         assert!(no_config.starts_with(".config/ を作り"), "{no_config}");
         let all = remediation_of(&["log"], &["tmp"], ConfigProblem::Untracked);

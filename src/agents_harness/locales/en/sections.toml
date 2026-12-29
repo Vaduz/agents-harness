@@ -1592,8 +1592,8 @@ en_hash = "31bb972a8ca1"
 file = "src/agents_harness/docs/terms.md"
 ja = "用語"
 en = "terms"
-ja_hash = "878e4fb76b00"
-en_hash = "7614b22db6f1"
+ja_hash = "e5d96496188f"
+en_hash = "63f231a8b079"
 
 [[section]]
 file = "src/agents_harness/template/README.md.seed"

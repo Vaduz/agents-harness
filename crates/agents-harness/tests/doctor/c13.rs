@@ -58,10 +58,10 @@ fn c13_conditions_are_shown_by_v_in_the_display_language() {
     assert!(!plain.contains("が計画の lane に載っている"), "{plain}");
     let ja = run(&["doctor", "-v", "--local"], "ja");
     assert!(ja.contains("✓ step own が計画の lane に載っている"), "{ja}");
-    assert!(ja.contains("✓ この欄で確認するものは無い（常に pass）"), "{ja}");
+    assert!(ja.contains("✓ この観点で確認するものは無い（常に pass）"), "{ja}");
     let en = run(&["doctor", "-v", "--local"], "en");
     assert!(en.contains("✓ step own is in a lane of the plan"), "{en}");
-    assert!(en.contains("✓ nothing is checked in this cell (always pass)"), "{en}");
+    assert!(en.contains("✓ nothing is checked in this aspect (always pass)"), "{en}");
     assert!(!en.contains("が計画の lane に載っている"), "{en}");
 }
 
