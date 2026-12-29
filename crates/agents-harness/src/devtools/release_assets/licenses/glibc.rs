@@ -20,7 +20,7 @@ pub(super) const SOURCE_TARGET: &str = "aarch64-unknown-linux-gnu";
 /// That start code, relative to zig's lib directory.
 const START: &str = "libc/glibc/sysdeps/aarch64/start-2.33.S";
 /// Where the steps to measure again are written.
-const STEPS: &str = "docs/development.md の「Linux の実行ファイルに入る glibc の部品を測り直す」";
+const STEPS: &str = "docs/release.md の「glibc のコンポーネントを測り直す」";
 
 /// What zig compiled, as paths relative to its lib directory.
 struct Measured {

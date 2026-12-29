@@ -1,7 +1,7 @@
 # release・tag・バージョン・CI・配布の決定
 
 バージョンの名前と tag の打ち方、GitHub Release と資産、CI の起動条件の決定を置く。手順の全体は
-[docs/development.md / バージョンと tag](../development.md#バージョンと-tag)にあり、ここには手順の理由と測った値を書く。
+[docs/release.md / Release の手順](../release.md#release-の手順)にあり、ここには手順の理由と測った値を書く。
 
 # CI は手動起動だけにして、無料枠を使い切らない
 
@@ -323,7 +323,7 @@
   `doctor --json` は標準出力に項目の配列だけを出して `jq -e 'length > 0'` が通った（Linux・2026-11-01・開発用の build）。
 - 決定:
   - release.yml を外す。tag の push で起動する workflow は置かない。ubuntu の runner で資産を作る job と、draft の Release を作る job も置かない。
-    資産の作成と Release の作成は、Organizer が手元で行う（手順は docs/development.md の「バージョンと tag」）。
+    資産の作成と Release の作成は、Organizer が手元で行う（手順は docs/release.md の「公開する」）。
   - Mac の起動の確認だけを、`.github/workflows/smoke-macos.yml` に残す。job の `if` は `!github.event.repository.private` で、非公開の間は job が 1 つも起動しない
     （run は skipped で終わり、runner の分数を使わない）。公開した後は、macos-15 で、Release に付けた `harness-aarch64-apple-darwin.tar.gz` を `gh release download` で取って展開し、
     `harness version` と `harness doctor --json` を打つだけにする。checkout も、宣言した道具の導入も、mise も使わない。
@@ -353,7 +353,7 @@
   - v2.38.0: 発言の保管が、今の Codex の記録の形を読めなかった。判定表は、前の形の記録で通っていた。
   - 2026-11-11（v2.40.0 の後）: `origin` の書き方（SSH と HTTPS）だけが違う Worker の clone が別のリポジトリと読まれ、`recall import` の対象から外れた。派生リポジトリの並びで見つかった。
   「バージョンと tag」の手順は、`release-check`（名前とバージョンの照合）の後に tag を打ち、実運用の clone と実物の記録で新しい機能を動かす段が無かった。
-- 決定: tag を打つ前の段を、docs/development.md の「バージョンと tag」に足す。Organizer が、実運用の Organizer の clone で、tag を打つ commit から作った開発用の build を使い、
+- 決定: tag を打つ前の段を、docs/release.md の「tag の前のチェック」に足す。Organizer が、実運用の Organizer の clone で、tag を打つ commit から作った開発用の build を使い、
   前の tag から変わった下位コマンドを、書かない形（`--check`・`--once`・`list`・`-h`）で 1 回ずつ打つ。実物の記録を読む機能が変わっているときは、このマシンの実物の Claude と Codex の記録に当て、読めた数が 0 でないことを見る。
   役割の判定が絡むものは Worker の clone からも打つ。派生リポジトリの並びは読むだけで確認する。doctor の T18 に注が無いことの確認も、この段の 1 つにまとめた。
   受け入れの手順（multi-agent.md の検収と Organizer の役割文）にも、新しい下位コマンドと、役割・clone の並びに関わる変更は、実運用の clone でも書かない形で 1 回打つことを足した。
@@ -490,7 +490,7 @@
   前の rc（v1.0.0-rc.1、2026-10-01）は、prerelease を固定に使わない決定より前に打ったもので、その後に rc を打ったことは無かった。
 - 決定: 公開の前の資産と導入の確認は、rc の tag（prerelease のバージョンの commit）でなく、試験用の Release で行う。バージョンの数字は進めず、確かめる commit
   （main の先頭）から `release-assets <probe> --no-tag` で資産を作り、prerelease の印を付けた Latest でない Release（tag は `probe-<Issue 番号>-<連番>`）に付け、
-  mise の置き場を `tmp/` の下に閉じて tag を明示して入れ、確かめた後に Release と tag を消す。手順は docs/development.md の「バージョンと tag」。
+  mise の置き場を `tmp/` の下に閉じて tag を明示して入れ、確かめた後に Release と tag を消す。手順は docs/release.md の「テスト用の Release」。
   - `release-check` は prerelease の名前（`v1.0.0-rc.1`）を受け続ける。prerelease を固定に使えない決定（→ [docs/decisions/sync.md / prerelease のバージョンは固定に使えず、sync と init が拒む](./sync.md#prerelease-のバージョンは固定に使えずsync-と-init-が拒む)）も変えない。
   - 試験用の tag の名前は `probe-` で始め、`v` を付けない。`release-check` の対象（`v<メジャー>.<マイナー>.<パッチ>`）に入らず、バージョンの照合も要らない。
 - 理由と却下した案: 試験を prerelease のバージョンでも通る形にする案は採らない。落ちた試験は、build 自身のバージョンを固定に使う `init` の正常な経路を測るもので、
@@ -652,7 +652,7 @@
 - 決定:
   - このリポジトリの immutable releases は有効のままにする。この後に公開する Release には、GitHub が release attestation を付ける。
   - 公開した Release の tag と資産は変えない。直すときは新しいバージョンを公開する。試験用の Release の tag の名前は、1 度しか使わない。
-  - 手順は docs/development.md の「バージョンと tag」。公開の後に `gh release verify` と `gh release verify-asset` で確認する。
+  - 手順は docs/release.md の「公開する」。公開の後に `gh release verify` と `gh release verify-asset` で確認する。
   - build provenance（資産を作った workflow を示す attestation）は、この決定に含めない。資産は今までどおり手元で作る。
 - 理由と却下した案: ユーザが有効にすると決めた。得るものは、公開した後に tag と資産が差し替わらないことと、利用者が資産を release attestation と
   照らせること。失うものは、公開した後の資産の直しで、不具合が見つかるたびにバージョンが進む。却下した案: 無効のままにする（差し替えを

@@ -66,13 +66,27 @@
 - [公開してはいけない名前の一覧](./docs/development.md#公開してはいけない名前の一覧)
 - [バージョンアップする人がすることは PR の本文に書く](./docs/development.md#バージョンアップする人がすることは-pr-の本文に書く)
 - [派生リポジトリへ届ける](./docs/development.md#派生リポジトリへ届ける)
-- [バージョンと tag](./docs/development.md#バージョンと-tag)
 - [届ける workflow の action の SHA を上げる](./docs/development.md#届ける-workflow-の-action-の-sha-を上げる)
 - [決定の記録の置き場と 1 件の形](./docs/development.md#決定の記録の置き場と-1-件の形)
 - [Issue 番号を書かずに決定を指す](./docs/development.md#issue-番号を書かずに決定を指す)
 - [コードのコメントは英語だけで書く](./docs/development.md#コードのコメントは英語だけで書く)
 - [人向けの文書は日本語が原文で英語の訳を持つ](./docs/development.md#人向けの文書は日本語が原文で英語の訳を持つ)
 - [ファイルとディレクトリは意味空間で分ける（階層的抽象化）](./docs/development.md#ファイルとディレクトリは意味空間で分ける階層的抽象化)
+
+## Release の手順
+
+バージョンを決めてから公開した Release を確認するまでの手順と、不具合があったときの扱い
+（→ [docs/release.md](./docs/release.md#release-の手順)）。
+
+- [バージョンと tag](./docs/release.md#バージョンと-tag)
+- [tag の前のチェック](./docs/release.md#tag-の前のチェック)
+- [テスト用の Release](./docs/release.md#テスト用の-release)
+- [公開する](./docs/release.md#公開する)
+- [不具合があったとき](./docs/release.md#不具合があったとき)
+- [公開の後](./docs/release.md#公開の後)
+- [Release のアセットをビルドする](./docs/release.md#release-のアセットをビルドする)
+- [glibc のコンポーネントを測り直す](./docs/release.md#glibc-のコンポーネントを測り直す)
+- [CI](./docs/release.md#ci)
 
 ## 実物の Claude と Codex を測る
 
