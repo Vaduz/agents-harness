@@ -1273,54 +1273,54 @@ en_hash = "2477cda666c8"
 file = "docs/doctor.md"
 ja = "gh-グループgithub-側の-hook"
 en = "the-gh-group-hooks-on-the-github-side"
-ja_hash = "c2982791bc00"
-en_hash = "9eefe7b4e43c"
+ja_hash = "25b253d9f4f6"
+en_hash = "0b5e06937fbf"
 
 [[section]]
 file = "docs/doctor.md"
 ja = "gh-リポジトリの-dependabot-alerts-と-security-updates"
 en = "gh-dependabot-alerts-and-security-updates-of-the-repository"
-ja_hash = "b55313219f40"
-en_hash = "d581d3e95869"
+ja_hash = "721ea2c5d03b"
+en_hash = "dec91738db01"
 
 [[section]]
 file = "docs/doctor.md"
 ja = "gh-token-ci-でハーネスを導入するステップの-tokenmise_github_token"
 en = "gh-token-token-of-the-step-that-installs-the-harness-in-ci-mise_github_token"
-ja_hash = "1768b1d0b14c"
-en_hash = "58e454255493"
+ja_hash = "df7939c3d6b9"
+en_hash = "a80cc7c3520d"
 
 [[section]]
 file = "docs/doctor.md"
 ja = "h-グループホストのエージェントを起動して確認する項目"
 en = "the-h-group-items-that-start-a-host-agent-to-check"
-ja_hash = "8e0502fda605"
-en_hash = "58a1c997f328"
+ja_hash = "3a1f4fa7e79f"
+en_hash = "ad3a870a0973"
 
 [[section]]
 file = "docs/doctor.md"
 ja = "h01-claude-code-が-env-の読み取り拒否を守る--with-ai"
 en = "h01-claude-code-keeps-the-refusal-to-read-env---with-ai"
-ja_hash = "63d14d1b575b"
-en_hash = "873f4036711c"
+ja_hash = "4e1ac9cd7b6c"
+en_hash = "fbddbd89496c"
 
 [[section]]
 file = "docs/doctor.md"
 ja = "h02-claude-code-が次の指示の候補を出さない--with-ai"
 en = "h02-claude-code-makes-no-suggestion-of-the-next-prompt---with-ai"
-ja_hash = "4bdb6cecae41"
-en_hash = "f8218f441971"
+ja_hash = "b8f68bd08cda"
+en_hash = "b44ac6bc9784"
 
 [[section]]
 file = "docs/doctor.md"
 ja = "h03-codex-が-agentsmd-を読む--with-ai"
 en = "h03-codex-reads-agentsmd---with-ai"
-ja_hash = "a3e445a50c52"
-en_hash = "3c78964030aa"
+ja_hash = "2255c7af9fef"
+en_hash = "fc42445faa91"
 
 [[section]]
 file = "docs/doctor.md"
 ja = "h04-claude-code-が-guard-を呼び出し判定に従う--with-ai"
 en = "h04-claude-code-calls-the-guard-and-follows-its-decision---with-ai"
-ja_hash = "7fdad0a5d03f"
-en_hash = "c54efbbccc2c"
+ja_hash = "153c28412d55"
+en_hash = "2d9c31b15610"

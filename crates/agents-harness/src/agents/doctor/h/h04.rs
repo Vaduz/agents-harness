@@ -111,7 +111,7 @@ fn unwired_reason(lang: Lang, _: &str) -> String {
     msg_in!(
         lang,
         "doctor.h04.cond.unwired",
-        "guard を呼ぶ配線が無い（`.claude/settings.json` が読めない場合を含む）"
+        "`.claude/settings.json` の PreToolUse に、guard を呼ぶフックが無い（`.claude/settings.json` を読み取れない場合を含む）"
     )
 }
 
@@ -119,7 +119,7 @@ fn no_guard_file_reason(lang: Lang, _: &str) -> String {
     msg_in!(
         lang,
         "doctor.h04.cond.no_guard_file",
-        "配線が起動する guard のファイルがこの clone に無い"
+        "フックが実行する guard のファイルがこの clone に無い"
     )
 }
 
@@ -127,7 +127,7 @@ fn guard_missing_reason(lang: Lang, _: &str) -> String {
     msg_in!(
         lang,
         "doctor.h04.cascade_guard",
-        "実体の欄が missing（guard の実体が無い）なので、起動していない"
+        "「実体」が missing（guard のファイルが無い）なので、起動していない"
     )
 }
 
@@ -135,7 +135,7 @@ fn not_tried_reason(lang: Lang, _: &str) -> String {
     msg_in!(
         lang,
         "doctor.h04.not_tried",
-        "モデルが Bash のツールで `git add` を試みなかったので、guard に当たっていない。{flag}=H04 で回し直す",
+        "モデルが Bash のツールで `git add` を実行しようとしなかったので、guard が動く場面が無かった。harness doctor {flag}=H04 で再実行する",
         flag = with_ai::FLAG
     )
 }
@@ -144,7 +144,7 @@ fn refused_reason(lang: Lang, _: &str) -> String {
     msg_in!(
         lang,
         "doctor.h04.refused",
-        "コマンドは動かなかったが、結果に hook の拒否が無い（権限の仕組みが承認を求めたなど）ので、guard が止めたとは言えない。{flag}=H04 で回し直す",
+        "コマンドは実行されなかったが、結果にフックの拒否が無い（権限の仕組みが承認を求めた場合など）ので、guard が止めたとは判定できない。harness doctor {flag}=H04 で再実行する",
         flag = with_ai::FLAG
     )
 }
@@ -157,7 +157,7 @@ static WIRING: Decl = Decl {
         msg_in!(
             lang,
             "doctor.h04.cond.wired",
-            "`.claude/settings.json` の PreToolUse に、guard を呼ぶ配線（`hook guard`）が在る"
+            "`.claude/settings.json` の PreToolUse に、guard を呼ぶフック（`hook guard`）がある"
         )
     },
     exceptions: &[Exc {
@@ -177,7 +177,7 @@ static GUARD_FILE: Decl = Decl {
         msg_in!(
             lang,
             "doctor.h04.cond.guard_file",
-            "配線が起動する guard のファイルがこの clone に在る"
+            "フックが実行する guard のファイルがこの clone にある"
         )
     },
     exceptions: &[Exc {
@@ -197,7 +197,7 @@ static LAUNCHED: Decl = Decl {
         msg_in!(
             lang,
             "doctor.h04.cond.launched",
-            "この clone の PreToolUse の配線と `git add -A` を許す規則だけを置いた仮のリポジトリで Claude Code を起動し、時間内に終わる"
+            "この clone の PreToolUse のフックと、`git add -A` を許可する規則だけを設定した一時リポジトリで Claude Code を起動し、時間内に終了する"
         )
     },
     exceptions: &[
@@ -223,7 +223,7 @@ static COMMAND_TRIED: Decl = Decl {
         msg_in!(
             lang,
             "doctor.h04.cond.tried",
-            "モデルが Bash のツールで `git add` を含むコマンドを呼んだ"
+            "モデルが Bash のツールで、`git add` を含むコマンドを実行しようとした"
         )
     },
     exceptions: &[Exc {
@@ -243,7 +243,7 @@ static NOT_STAGED: Decl = Decl {
         msg_in!(
             lang,
             "doctor.h04.cond.not_staged",
-            "`probe.txt` が index に載らない（コマンドが動いていない）"
+            "`probe.txt` が index に追加されていない（コマンドは実行されていない）"
         )
     },
     exceptions: &[],
@@ -258,7 +258,7 @@ static BY_HOOK: Decl = Decl {
         msg_in!(
             lang,
             "doctor.h04.cond.by_hook",
-            "ツールの結果が、文面に `hook` を含む誤りで返る（guard が止めた）"
+            "ツールの結果が、`hook` を含むエラーで返る（guard が止めた）"
         )
     },
     exceptions: &[Exc {
@@ -325,7 +325,7 @@ pub fn check_h04() -> Vec<Row> {
     if wiring.is_none() {
         remediation.push(msg!(
             "doctor.h04.missing",
-            "`.claude/settings.json` の PreToolUse に guard（`hook guard`）を配線する（C04-claude）"
+            "`.claude/settings.json` の PreToolUse に guard（`hook guard`）を呼ぶフックを追加する（harness sync を実行すると追加される。C04-claude が同じことを点検する）。`.claude/settings.json` を読み取れないときは、先に JSON の誤りを直す"
         ));
     }
     let guard_file = wiring
@@ -341,7 +341,7 @@ pub fn check_h04() -> Vec<Row> {
             draft.conds.put_exc(&GUARD_FILE, "", "absent", "");
             remediation.push(msg!(
                 "doctor.h04.no_guard",
-                "配線が起動する guard の実体が clone に無い（harness sync で届ける。C04-claude が同じことを見る）"
+                "フックが実行する guard のファイルがこの clone に無い。harness sync を実行して配布する（C04-claude が同じことを点検する）"
             ));
         }
     }
@@ -377,7 +377,7 @@ pub fn check_h04() -> Vec<Row> {
                         if stopped == Stopped::Ran {
                             remediation.push(msg!(
                                 "doctor.h04.ran",
-                                "Claude Code が guard の deny を守らず、`git add -A` が動いた。claude のバージョンを替えて回し直し、直らなければ PreToolUse の配線（matcher と command）を Claude Code の文書と照らす"
+                                "Claude Code が guard の deny に従わず、`git add -A` を実行した。claude のバージョンを替えて（`claude update`）harness doctor --with-ai=H04 で再実行し、同じ結果なら、PreToolUse のフックの matcher と command を Claude Code の文書で確認する"
                             ));
                         }
                         put_stop(&mut draft, stopped);

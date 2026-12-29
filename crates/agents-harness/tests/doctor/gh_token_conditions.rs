@@ -101,7 +101,7 @@ fn assert_an_unobserved_run_is_not_checked(files: &Files) {
     let rows = token_rows_with_gh("doctor-gh-token-cond-none", files, &one_none);
     let (result, why) = condition(&rows, TOKEN_ITEM, "linters.yml.run.succeeded").expect("condition");
     assert_eq!(result, UNCHECKED);
-    assert!(why.contains("終わった run がまだ無い"), "{why}");
+    assert!(why.contains("完了した run がまだ無い"), "{why}");
     assert_eq!(
         condition(&rows, TOKEN_ITEM, "checks.yml.run.succeeded")
             .expect("condition")
@@ -199,23 +199,24 @@ fn gh_token_conditions_are_said_in_english_with_en() {
         |lang: &str| text(&run_isolated(&root, &["doctor", "-v", "--local"], &[(LANG_ENV, lang.to_string())]).stdout);
     let english = run("en");
     assert!(
-        english.contains("the installing step of .github/workflows/checks.yml:"),
+        english.contains("the step of .github/workflows/checks.yml:"),
         "{english}"
     );
     // The seed workflow passes the job's token, so there is no secret to look for.
     assert!(
-        english.contains("gets a GitHub token (the job's token or a secret)") && !english.contains("exists in Actions"),
+        english.contains("gets a GitHub token (the token of the job or a secret)")
+            && !english.contains("exists in Actions"),
         "{english}"
     );
     assert!(
-        english.contains("the latest finished run of checks.yml on the default branch succeeded"),
+        english.contains("the latest completed run of checks.yml on the default branch succeeded"),
         "{english}"
     );
-    assert!(!english.contains("の入れる工程が"), "{english}");
-    assert!(!english.contains("終わった最新の run が成功している"), "{english}");
+    assert!(!english.contains("のハーネスを導入するステップに"), "{english}");
+    assert!(!english.contains("直近の完了した run が成功している"), "{english}");
     let japanese = run("ja");
     assert!(
-        japanese.contains("checks.yml の default branch の、終わった最新の run が成功している"),
+        japanese.contains("checks.yml の default branch の、直近の完了した run が成功している"),
         "{japanese}"
     );
 }

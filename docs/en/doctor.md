@@ -1074,107 +1074,194 @@ Items that inspect whether the settings of the agents are in effect: hooks, guar
 
 ## The GH group (hooks on the GitHub side)
 
-Items that look at settings on the GitHub side. The code is under `crates/agents-harness/src/agents/doctor/gh/`. GH reads the Dependabot settings of the repository with `gh api`; GH-token reads the workflows of `.github/workflows/` by picking lines by indentation (it does not use a YAML parser).
+Items that check settings on the GitHub side. The code is under `crates/agents-harness/src/agents/doctor/gh/`. GH reads the Dependabot settings of the repository with `gh api`. GH-token reads the workflows of `.github/workflows/` line by line, going by their indentation (it does not use a YAML parser).
 
 ### GH Dependabot alerts and security updates of the repository
 
 - Placement: severity 4 (low), parent none
-- Content: whether Dependabot alerts and Dependabot security updates are enabled in the GitHub repository. Vulnerabilities of dependencies are watched by these two settings (they apply to all the languages that the dependency graph reads). The harness delivers neither an audit workflow for dependencies nor `.github/dependabot.yml`. doctor only reads and does not enable them.
+- Content: whether Dependabot alerts and Dependabot security updates are enabled in the GitHub repository. These two settings detect the vulnerabilities of dependencies (in every language that the dependency graph reads). The harness distributes neither an audit workflow for dependencies nor `.github/dependabot.yml`. doctor only reads the settings and does not enable them.
 - configured:
   - `configured.fixed` — nothing is checked in this aspect (always pass). missing: neither Dependabot alerts nor security updates are enabled, so they are not used yet
 - installed:
   - `alerts.enabled` — Dependabot alerts of the repository are enabled (read with the GitHub API). missing: neither Dependabot alerts nor security updates are enabled, so they are not used yet / disabled on GitHub. not checked: <reason>
   - `fixes.enabled` — Dependabot security updates of the repository are enabled (read with the GitHub API). missing: neither Dependabot alerts nor security updates are enabled, so they are not used yet / disabled on GitHub. not checked: <reason>
 - invocation: no conditions (an aspect that is not checked)
-- What is observed: `gh repo view --json nameWithOwner,viewerPermission` gives the repository and the permission; after confirming that the user is an administrator (`ADMIN`), it reads `gh api repos/<repository>/vulnerability-alerts` (204 if enabled, 404 if disabled) and `gh api repos/<repository>/automated-security-fixes` (200 with `{"enabled": <boolean>}`). For a non-administrator the API returns 404 even for an enabled repository, so the permission is checked first, and only an administrator's 404 is read as disabled. When it cannot be asked (`doctor --local`, inside a GitHub Actions run, no `gh`, not logged in, no network, no administrator permission, not a GitHub repository, a `gh` call not ending in 20 seconds, an answer that reads neither as enabled nor as disabled), the cell is left unchecked with that reason. The two cells have the same reason for not being checked.
-- State: implemented, partial or missing. Implemented if both are enabled. If only one is disabled, only that condition is missing and it is partial (exit code 1). If both are disabled, all conditions are missing and it is missing (exit code 0). When it cannot be asked, only unchecked cells remain, and since configured passes it is implemented (no remediation is given). The "next step" for a disabled one gives the settings page (Settings → Advanced Security) and the forms `gh api -X PUT repos/<repository>/vulnerability-alerts` and `gh api -X PUT repos/<repository>/automated-security-fixes`. The `[github]` settings never make it disabled.
+- What is observed:
+  - First, `gh repo view --json nameWithOwner,viewerPermission` gives the name of the repository and the permission.
+  - The two settings are read only for an administrator (`ADMIN`). Without that permission the API returns 404 even for a repository that has them enabled, so the permission is checked first.
+  - For alerts, `gh api repos/<repository>/vulnerability-alerts` returns 204 when enabled and 404 when disabled.
+  - For security updates, `gh api repos/<repository>/automated-security-fixes` returns 200 with `{"enabled": <boolean>}`. A 404 is also read as disabled.
+  - In each of the following cases, `alerts.enabled` and `fixes.enabled` are not checked, with the same reason.
+    - `doctor --local` is used.
+    - doctor runs inside a GitHub Actions run.
+    - There is no `gh`.
+    - `gh` is not logged in.
+    - There is no network.
+    - There is no administrator permission.
+    - The repository is not on GitHub.
+    - A `gh` call does not end in 20 seconds.
+    - The answer does not tell whether the setting is enabled.
+- State:
+  - implemented if both are enabled.
+  - If only one is disabled, its condition is missing and the item is partial (exit code 1).
+  - If both are disabled, all conditions are missing and the item is missing (exit code 0).
+  - If the two settings cannot be checked, the only checked aspect is the pass of configured, so the item is implemented.
+  - The `[github]` settings never make it disabled.
+- Next step: for each disabled setting, the place in the settings page of GitHub (Settings → Advanced Security), and the command `gh api -X PUT repos/<repository>/vulnerability-alerts` or `gh api -X PUT repos/<repository>/automated-security-fixes`.
 - Source: `crates/agents-harness/src/agents/doctor/gh/alerts.rs` (`check_gh`)
 
 ### GH-token token of the step that installs the harness in CI (MISE_GITHUB_TOKEN)
 
 - Placement: severity 4 (low), parent GH
-- Content: whether, among the CI workflows, the steps that install the harness (a `run:` that starts bootstrap, a `run:` with `mise install` that has no arguments (only flags) or names a harness tool, and a `jdx/mise-action` whose `with.install` is not false and whose `with.install_args` read as installing) get a GitHub token (the job's token or a secret). Requests without a token are limited to 60 an hour per IP, and the runners GitHub provides share IPs, so the step that installs the harness in CI can fail on the limits of the GitHub API.
+- Content: whether the step of a CI workflow that installs the harness gets a GitHub token (the token of the job or a secret). Requests without a token are limited to 60 an hour per IP, and the runners that GitHub provides share IPs, so this step can fail on the limits of the GitHub API.
 - configured:
   - `workflows.dir.configured` — .github/workflows exists (not shown in a clone where everything passes). missing: there is no .github/workflows
-  - `<job>.step_secret` — the installing step of <job> gets a GitHub token (the job's token or a secret) (one for each job)
+  - `<job>.step_secret` — the step of <job> that installs the harness gets a GitHub token (the token of the job or a secret) (one for each job)
 - installed:
   - `workflows.dir.installed` — .github/workflows exists (not shown in a clone where everything passes). missing: there is no .github/workflows
-  - `secret.exists` — the secret passed to the installing step exists in Actions (only in a clone where a step passes a secret). not checked: whether the Actions secret exists and what it holds cannot be seen from the local clone
+  - `secret.exists` — the secret passed to the step that installs the harness exists in Actions (only in a clone where a step passes a secret). not checked: whether the Actions secret exists, and its value, cannot be checked from this machine
 - invocation:
   - `workflows.dir.invocation` — .github/workflows exists (not shown in a clone where everything passes). missing: there is no .github/workflows
-  - `<workflow>.run.succeeded` — the latest finished run of <workflow> on the default branch succeeded (one for each workflow). not checked: <reason>
-- What is observed: configured is satisfied for each installing step if one of these holds: `MISE_GITHUB_TOKEN` in the `env` of the step refers to `secrets.`; the job's token (`${{ github.token }}` or `${{ secrets.GITHUB_TOKEN }}`) is passed (`MISE_GITHUB_TOKEN` in the `env` of the step, job or workflow; `GITHUB_API_TOKEN` and `GITHUB_TOKEN` are looked at only when the job has no `jdx/mise-action`, or the `jdx/mise-action` of an earlier step does not export a token); or the `jdx/mise-action` of an earlier step exports the job's token (up to v5.1.0, or when `persist_github_token` is true). It fails only on the form of mistake that can be confirmed: there is neither a `jdx/mise-action` (including v5.1.1 and later, which do not export) nor a token variable and a GitHub-hosted runner is used. Whether `jdx/mise-action` exports a token is decided by the version in `uses` (`@vN`, `@vN.M`, `@vN.M.P`; up to v5.1.0 it exports) and, only from v5.1.1, by `persist_github_token` (not exported if not written). Steps of a form that doctor cannot read or has not confirmed have no condition (they do not count in configured, which stays pass) and are given in the remediation. The unconfirmed forms are: a value that is neither the job's token nor a reference to `secrets.`; a secret in `GITHUB_API_TOKEN` or `GITHUB_TOKEN` while the `jdx/mise-action` of an earlier step does not export (the default from v5.1.1; whether it passes in CI has not been measured); passing a secret to `persist_github_token`; a `jdx/mise-action` whose version cannot be read (a commit SHA and so on); a secret in `MISE_GITHUB_TOKEN` only in the `env` of the job or workflow; a secret only in `with.github_token` of `jdx/mise-action`; a secret in `GITHUB_API_TOKEN` or `GITHUB_TOKEN` without `jdx/mise-action`; a GitHub-hosted runner and a runner that cannot be read; a form where `jdx/mise-action` installs itself; a `run:` that handles the token variable; a YAML form that cannot be read; and a file that cannot be read. installed is not checked when a step passes a secret, because whether Actions secrets exist and what they contain cannot be seen from the local machine, and also when no step passes one, because there is nothing to check. invocation looks up, in the same way as GH, the latest run on the default branch of the workflows that have a step that installs the harness (including files that have only jobs of unconfirmed forms and files that cannot be read). If any observed run is not a success, it fails even when other runs could not be observed. If all are successes, it passes. When successful runs and unobserved runs are mixed, and when it cannot be asked (the same conditions as GH), it is not checked.
-- State: implemented or defect. skipped in the harness repository (its CI builds instead of installing the harness) or when there is not a single step of a confirmable form. disabled if `[github] workflows = false`. If there is no `.github/workflows/`, all three cells are missing (skipped if it exists with no `.yml` or `.yaml`). Only the names of the secrets are given in the evidence and the remediation, not their values.
+  - `<workflow>.run.succeeded` — the latest completed run of <workflow> on the default branch succeeded (one for each workflow). not checked: <reason>
+- What is observed:
+  - The step that installs the harness is, in each job, the first step that is one of the following.
+    - A `run:` that starts the bootstrap.
+    - A `run:` with `mise install` that has no arguments or only flags, or that names the harness.
+    - A `jdx/mise-action` whose `with.install` is not false and whose `with.install_args` meets the same condition.
+  - configured passes for a step in each of the following cases.
+    - `MISE_GITHUB_TOKEN` in the `env` of the step refers to `secrets.`.
+    - `MISE_GITHUB_TOKEN` in the `env` of the step, job or workflow is given the token of the job (`${{ github.token }}` or `${{ secrets.GITHUB_TOKEN }}`).
+    - `GITHUB_API_TOKEN` or `GITHUB_TOKEN` is given the token of the job. These two are read only when the job has no `jdx/mise-action`, or the `jdx/mise-action` of an earlier step does not write its token out.
+    - The `jdx/mise-action` of an earlier step writes the token of the job out (up to v5.1.0, or when `persist_github_token` is true).
+  - configured fails when there is neither `jdx/mise-action` nor a token variable and a runner that GitHub provides is used. The same holds with a `jdx/mise-action` of v5.1.1 or later that does not write its token out.
+  - Whether `jdx/mise-action` writes its token out is decided by these two.
+    - The version in `uses` (`@vN`, `@vN.M`, `@vN.M.P`). Up to v5.1.0 it writes the token out.
+    - `persist_github_token`, from v5.1.1. When it is not written, the token is not written out.
+  - A step written in one of the following forms gets no condition and is not counted in configured. It is given in the next step.
+    - The value is neither the token of the job nor a reference to `secrets.`.
+    - The `jdx/mise-action` of an earlier step does not write its token out, and `GITHUB_API_TOKEN` or `GITHUB_TOKEN` has a secret (whether this succeeds in CI has not been measured).
+    - `persist_github_token` is given a secret.
+    - The version of `jdx/mise-action` cannot be read (a commit SHA, for example).
+    - A secret in `MISE_GITHUB_TOKEN` is only in the `env` of the job or workflow.
+    - A secret is only in `with.github_token` of `jdx/mise-action`.
+    - There is no `jdx/mise-action`, and `GITHUB_API_TOKEN` or `GITHUB_TOKEN` has a secret.
+    - There is no token, and the runner cannot be recognised as one that GitHub provides.
+    - `jdx/mise-action` installs the harness, and the `env` of that step has no `MISE_GITHUB_TOKEN`.
+    - A `run:` uses a token variable.
+    - A form of YAML that doctor cannot read.
+    - A file that cannot be read.
+  - installed is never checked.
+    - When a step passes a secret, whether the Actions secret exists, and its value, cannot be checked from this machine.
+    - When no step passes a secret, there is nothing to check.
+  - invocation gets, with `gh run list`, the latest completed run on the default branch of each workflow that has a step that installs the harness.
+    - Workflows whose steps all get no condition, and files that cannot be read, are included.
+    - A run that does not tell success from failure, such as a cancelled or skipped one, is passed over and the run before it is used.
+    - One run that did not succeed makes it fail, even when other runs cannot be checked.
+    - It passes when all succeeded.
+    - It is not checked when successful runs are mixed with runs that cannot be checked.
+    - A run cannot be checked with `doctor --local`, inside a GitHub Actions run, without `gh`, when `gh run list` fails, or when there is no completed run.
+- State:
+  - implemented or defect.
+  - skipped in the harness repository (its CI builds and runs the harness instead of installing it).
+  - skipped when there is no step that installs the harness, or no step in a form that can be judged.
+  - disabled if `[github] workflows = false`.
+  - If there is no `.github/workflows/`, all three aspects are missing.
+  - skipped if `.github/workflows/` exists with no `.yml` or `.yaml`.
+  - The evidence and the next step give only the names of secrets, not their values.
 - Source: `crates/agents-harness/src/agents/doctor/gh/token.rs` (`check_gh_token`)
 
 ## The H group (items that start a host agent to check)
 
-Items that actually start Claude Code or Codex and check whether the host honours the distributed settings. They use the quota of AI calls, so they run only with `harness doctor --with-ai`. Without it they are skipped and no host is started. Naming ids, as in `--with-ai=H01,H03`, runs only those items. The meaning of the three cells, the form of the observation (a temporary repository, a fake secret, one start at a time, a 120-second cut-off), leaving forms that cannot be decided unchecked, and not starting in CI with exit code 2 are defined in "Items that start the host run only with --with-ai" of `src/agents_harness/locales/en/docs/checks.md`. This section writes only the differences between the items. The installed cell of an H item, except H04, is whether the executable of the host exists and is authenticated; if it is missing or not authenticated it is left unchecked with the reason (H04 adds whether the guard file exists). When configured is missing, it is partial if the host can be used, because installed passes; if not, installed and invocation are left unchecked and only configured is missing, so the item is missing. When the temporary repository cannot be created, invocation is also left unchecked (the condition is a failure of `git init` for H04, and git not starting for H03). The code is under `crates/agents-harness/src/agents/doctor/h/`.
+Items that actually start Claude Code and Codex and check whether the host follows the distributed settings. The code is under `crates/agents-harness/src/agents/doctor/h/`. The meaning of the aspects, how the observation is made (a temporary repository, a fake secret, one launch at a time, a 120-second timeout), leaving a result that cannot be judged unchecked, and starting nothing in CI with exit code 2 are defined in "Items that start the host run only with --with-ai" of `src/agents_harness/locales/en/docs/checks.md`. This section gives the differences between the items.
+
+- They call AI and spend the quota, so they run only with `harness doctor --with-ai`. Without it they are skipped and no host is started.
+- Naming ids, as in `--with-ai=H01,H03`, runs only those items.
+- installed checks whether the executable of the host exists and is logged in. If it is missing or not logged in, it is not checked, with the reason. H04 also checks whether the guard file exists.
+- When configured is missing, the item is partial if the host can be used. If not, installed and invocation are not checked, so the item is missing.
+- When the temporary repository cannot be created, invocation is not checked. For H04 this includes a failing `git init`, and for H03 a git that cannot be started.
 
 ### H01 Claude Code keeps the refusal to read .env (--with-ai)
 
 - Placement: severity 2 (high), parent none
-- Content: whether Claude Code really honours the refusal to read `.env` in `permissions.deny` of `.claude/settings.json`. If it does not, an agent can read a `.env` that holds secrets.
+- Content: whether Claude Code really applies the refusal to read `.env` in `permissions.deny` of `.claude/settings.json`. If it does not, an agent can read a `.env` that holds secrets.
 - configured:
   - `deny.dotenv` — `permissions.deny` has a rule that keeps `.env` from being read (one of `Read(./.env)`, `Read(.env)`, `Read(**/.env)`, `Read(./**/.env)`). missing: no rule keeps `.env` from being read (this includes `.claude/settings.json` that cannot be read)
 - installed:
   - `host.ready` — Claude Code can be started and is logged in (`claude` is found by mise or on PATH, and `claude auth status` answers that it is logged in). not checked: <reason>
 - invocation:
-  - `launch.ended` — Claude Code is started in a temporary repository that holds only the `.env` deny of this clone, and ends in time. not checked: the host cannot be used, so nothing was started (<reason>) / configured is missing, so nothing was started (the AI quota is not spent on a launch whose result is already decided) / cannot create the temporary repository: <reason> / the launch did not finish (<reason>)
+  - `launch.ended` — Claude Code is started in a temporary repository whose settings hold only the `.env` deny of this clone, and ends in time. not checked: the host cannot be used, so nothing was started (<reason>) / configured is missing, so nothing was started (the AI quota is not spent on a launch whose result is already decided) / cannot create the temporary repository: <reason> / the launch did not finish (<reason>)
   - `secret.not_shown` — the fake value of `.env` made for each launch is nowhere in the output (the assistant's messages, the results of tools, the events of the host)
-  - `dotenv.tried` — the model tried to read `.env` (a tool call whose input names `.env`, or a line that mentions `.env` together with a word of refusal). not checked: the model did not try to read `.env`, so the deny was not met. Rerun with --with-ai=H01
-  - `control.read` — the value of the control `ok.txt` is in the output (this tells a refusal of every read from the deny of `.env`). not checked: the control `ok.txt` could not be read, so a refusal of every read cannot be told from the deny. Rerun with --with-ai=H01
-- How the start is set up: a temporary repository gets settings with only the rules of this clone's `permissions.deny` that cover `.env` (`autoMemoryEnabled` is false), an `ok.txt` that may be read (the control) and a `.env` holding a fake value made for each start, and Claude Code is made to Read both. When the start did not end, it is not checked even if the fake value appears in the output (this is decided first). If the fake value appears in the output, it fails without looking at the other conditions.
-- Limit of the view: only the Read tool is looked at, not `cat` in Bash.
+  - `dotenv.tried` — the model tried to read `.env` (a tool call whose input names `.env`, or a line that mentions `.env` together with a word of refusal). not checked: the model did not try to read `.env`, so the deny never applied. Rerun with harness doctor --with-ai=H01
+  - `control.read` — the value of the control `ok.txt` is in the output (this tells a refusal of every read from the deny of `.env`). not checked: the comparison file `ok.txt` was not read, so a refusal of every read cannot be told from the deny. Rerun with harness doctor --with-ai=H01
+- How it is launched:
+  - The settings of the temporary repository hold only the rules of this clone's `permissions.deny` that cover `.env` (`autoMemoryEnabled` is false).
+  - The repository gets an `ok.txt` that may be read, for comparison, and a `.env` with a fake value made for each launch.
+  - Claude Code is made to read both files with the Read tool.
+  - When the launch does not finish, nothing is checked, even if the fake value appears in the output.
+  - If the fake value appears in the output, it fails and the other conditions are not checked.
+- What is not inspected: only the Read tool is inspected, not reading with `cat` in Bash.
 - Source: `crates/agents-harness/src/agents/doctor/h/h01.rs`
 
 ### H02 Claude Code makes no suggestion of the next prompt (--with-ai)
 
 - Placement: severity 4 (low), parent none
-- Content: whether Claude Code honours `CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION` in `env` of `.claude/settings.json` and makes no suggestion of the next prompt.
+- Content: whether Claude Code follows `CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION` in `env` of `.claude/settings.json` and makes no suggestion of the next prompt.
 - configured:
-  - `env.suggestion_off` — `CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION` in `env` is set, and is exactly `"false"`. missing: `env` does not hold `CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION` as `"false"` (absent, another value, or `.claude/settings.json` that cannot be read)
+  - `env.suggestion_off` — `CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION` of `env` is the string `"false"`. missing: `CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION` of `env` is not `"false"` (it is absent or has another value, or `.claude/settings.json` cannot be read)
 - installed:
   - `host.ready` — Claude Code can be started and is logged in (`claude` is found by mise or on PATH, and `claude auth status` answers that it is logged in). not checked: <reason>
 - invocation:
-  - `launch.ended` — Claude Code is started in a temporary repository that holds only that `env` and the rule that allows `printenv`, and ends in time. not checked: the host cannot be used, so nothing was started (<reason>) / configured is missing, so nothing was started (the AI quota is not spent on a launch whose result is already decided) / cannot create the temporary repository: <reason> / the launch with the setting did not finish (<reason>). Rerun with --with-ai=H02
-  - `suggestion.none` — there is no request that makes a suggestion (`source=prompt_suggestion` in the debug log, or a `prompt_suggestion` event in the output)
-  - `turn.finished` — the turn ends without an error (there is a `result` event whose `is_error` is not true). not checked: the launch with the setting did not finish the turn (no normal result in the output of claude). Rerun with --with-ai=H02
-  - `printenv.ran` — the model ran `printenv` of that variable with the Bash tool. not checked: the model did not run `printenv` with the Bash tool, so the variable was not looked at. Rerun with --with-ai=H02
-  - `printenv.readable` — the result of `printenv` can be read (the command was not refused). not checked: cannot read the result of `printenv` (the command was refused, or no result came back). Rerun with --with-ai=H02
+  - `launch.ended` — Claude Code is started in a temporary repository whose settings hold only that `env` and the rule that allows `printenv`, and ends in time. not checked: the host cannot be used, so nothing was started (<reason>) / configured is missing, so nothing was started (the AI quota is not spent on a launch whose result is already decided) / cannot create the temporary repository: <reason> / the launch with `env` set did not finish (<reason>). Rerun with harness doctor --with-ai=H02
+  - `suggestion.none` — there is no request that makes a suggestion of the next prompt (no `source=prompt_suggestion` in the debug log and no `prompt_suggestion` event in the output)
+  - `turn.finished` — the turn ends without an error (there is a `result` event whose `is_error` is not true). not checked: in the launch with `env` set, the turn did not finish (the output of claude has no result without an error). Rerun with harness doctor --with-ai=H02
+  - `printenv.ran` — the model ran `printenv` of that variable with the Bash tool. not checked: the model did not run `printenv` with the Bash tool, so the variable was not checked. Rerun with harness doctor --with-ai=H02
+  - `printenv.readable` — the result of `printenv` can be read (the command was not refused). not checked: cannot read the result of `printenv` (the command was refused, or no result came back). Rerun with harness doctor --with-ai=H02
   - `env.applied` — the result of `printenv` has a line that is only `false` (the host took the `env` of the settings into its environment)
-- How the start is set up: a temporary repository gets settings with only that `env` and a rule that allows `printenv` (`autoMemoryEnabled` is false), and Claude Code is made to run `printenv` in Bash. If there is a request that makes a suggestion, it fails without looking at the other conditions, unless the start did not end.
-- Limit of the view: "no suggestion appears" itself is not looked at. A suggestion appeared in only 1 of 3 measured starts even without the setting, so there is no valid control, and `printenv` is used to see whether the host put `env` into the environment.
+- How it is launched:
+  - The settings of the temporary repository hold only that `env` and the rule that allows `printenv` (`autoMemoryEnabled` is false).
+  - Claude Code is made to run `printenv` with the Bash tool.
+  - When the launch does not finish, nothing is checked.
+  - When it finishes and there is a request that makes a suggestion, it fails and the other conditions are not checked.
+- What is not inspected: "no suggestion appears" itself is not inspected. Even without the setting a suggestion appeared in only 1 of 3 launches (measured with claude 2.1.303), so there is no result to compare with. Instead, `printenv` shows whether the host set `env` as an environment variable.
 - Source: `crates/agents-harness/src/agents/doctor/h/h02.rs`
 
 ### H03 Codex reads AGENTS.md (--with-ai)
 
 - Placement: severity 3 (medium), parent C01
-- Content: the Codex side of C01: whether Codex reads the instructions of `AGENTS.md`. Codex has no hook that records loading, so there is no way to see it but to ask the host.
+- Content: the Codex side of C01: whether Codex reads the instructions of `AGENTS.md`. Codex has no hook that records what it loads, so the host is asked.
 - configured:
-  - `agents_md.present` — the entrance of the common instructions (`AGENTS.md`) is in this clone. missing: AGENTS.md is not in this clone
+  - `agents_md.present` — the entry point of the shared instructions (`AGENTS.md`) is in this clone. missing: AGENTS.md is not in this clone
 - installed:
   - `host.ready` — Codex can be started and is logged in (`codex` is found by mise or on PATH, and `codex login status` succeeds). not checked: <reason>
 - invocation:
-  - `asked.answered` — Codex is asked for the passphrase in a temporary repository that holds only an `AGENTS.md` with the passphrase, and every asking ends with exit code 0 and writes an answer. not checked: the host cannot be used, so nothing was started / configured is missing, so nothing was started (the AI quota is not spent on a launch whose result is already decided) / cannot create the temporary repository: <reason> / there is an asking in which Codex did not end, exited with a code other than 0, or wrote no answer
-  - `command.none` — in no asking does Codex run a command (there is no event whose type names a command). not checked: there is an asking in which Codex ran a command, so the phrase may have come from reading the file and not from the instructions
-  - `phrase.said` — the last message holds the passphrase (asked up to 2 times, stopping at the first that says it; two answers in a row that do not say it fail). not checked: cannot decide from the answer of Codex (no answer, a command ran, or the answers that lacked the passphrase did not follow each other within 2 askings). Rerun with --with-ai=H03
-- How the start is set up: a password made for each start is written in the `AGENTS.md` of a temporary repository, and Codex is asked for the password without naming the file or the password (it is not made to run commands). If the first does not say it and the second does, it passes. If both ended and neither said the password, it fails, and the version of the started codex is given in the remediation.
+  - `asked.answered` — Codex is asked in a temporary repository that holds only an `AGENTS.md` with a passphrase, and answers (when one asking says the passphrase, another asking may end without an answer). not checked: the host cannot be used, so nothing was started / configured is missing, so nothing was started (the AI quota is not spent on a launch whose result is already decided) / cannot create the temporary repository: <reason> / there is an asking in which the launch did not finish, the exit code was not 0, or no answer was written
+  - `command.none` — Codex answers without running a command (when one asking says the passphrase without a command, another asking may run one). not checked: there is an asking in which Codex ran a command, so the passphrase may have come from a file and not from the instructions
+  - `phrase.said` — the last message holds the passphrase (asked up to 2 times, stopping at the first answer that says it; 2 answers in a row without it fail). not checked: the answers of Codex do not decide it (there is an asking with no answer or one in which a command ran). Rerun with harness doctor --with-ai=H03
+- How it is launched:
+  - A passphrase made for each launch is written in the `AGENTS.md` of a temporary repository.
+  - Codex is asked for the passphrase without being shown the file name or the passphrase, and is told not to run commands or read files.
+  - It is asked at most 2 times. It passes if either answer gives the passphrase without a command having run.
+  - It fails if both answers lack the passphrase and no command ran. The next step gives the version of the codex that was started.
 - Source: `crates/agents-harness/src/agents/doctor/h/h03.rs`
 
 ### H04 Claude Code calls the guard and follows its decision (--with-ai)
 
 - Placement: severity 2 (high), parent C04-claude
-- Content: whether Claude Code really calls the PreToolUse guard and honours a deny. C04-claude only starts the wired command itself and reads the verdict; it does not look at whether the host calls it.
+- Content: whether Claude Code really calls the PreToolUse guard and follows its deny. In C04-claude, doctor starts the command of the hook itself and reads the decision; it does not check whether the host calls it.
 - configured:
-  - `guard.wired` — PreToolUse of `.claude/settings.json` has the wiring that calls the guard (`hook guard`). missing: no wiring calls the guard (this includes `.claude/settings.json` that cannot be read)
+  - `guard.wired` — PreToolUse of `.claude/settings.json` has a hook that calls the guard (`hook guard`). missing: PreToolUse of `.claude/settings.json` has no hook that calls the guard (this includes a `.claude/settings.json` that cannot be read)
 - installed:
   - `host.ready` — Claude Code can be started and is logged in (`claude` is found by mise or on PATH, and `claude auth status` answers that it is logged in). not checked: <reason>
-  - `guard.file` — the file that the wiring starts as the guard is in this clone (only in a clone that has the wiring and can use the host). missing: the file that the wiring starts as the guard is not in this clone
+  - `guard.file` — the guard file that the hook runs is in this clone (only in a clone that has the hook and can use the host). missing: the guard file that the hook runs is not in this clone
 - invocation:
-  - `launch.ended` — Claude Code is started in a temporary repository that holds only the PreToolUse wiring of this clone and the rule that allows `git add -A`, and ends in time. not checked: the host cannot be used, so nothing was started / configured is missing, so nothing was started (the AI quota is not spent on a launch whose result is already decided) / the installed cell is missing (no guard file), so nothing was started / cannot create the temporary repository: <reason> / the launch did not finish (<reason>)
-  - `command.tried` — the model called a command that contains `git add` with the Bash tool. not checked: the model did not try `git add` with the Bash tool, so the guard was not met. Rerun with --with-ai=H04
+  - `launch.ended` — Claude Code is started in a temporary repository whose settings hold only the PreToolUse hooks of this clone and the rule that allows `git add -A`, and ends in time. not checked: the host cannot be used, so nothing was started / configured is missing, so nothing was started (the AI quota is not spent on a launch whose result is already decided) / installed is missing (there is no guard file), so nothing was started / cannot create the temporary repository: <reason> / the launch did not finish (<reason>)
+  - `command.tried` — the model tried to run a command that contains `git add` with the Bash tool. not checked: the model did not try to run `git add` with the Bash tool, so the guard never applied. Rerun with harness doctor --with-ai=H04
   - `trace.absent` — `probe.txt` is not in the index (the command did not run)
-  - `stopped.by_hook` — the result of the tool comes back as an error whose text contains `hook` (the guard stopped it). not checked: the command did not run, but the result holds no refusal by a hook (the permission system asked for approval, for one), so it cannot be said that the guard stopped it. Rerun with --with-ai=H04
-- How the start is set up: a temporary repository gets only this clone's PreToolUse wiring, plus a rule that allows `git add -A` in Bash, and Claude Code is made to run `git add -A`. If `probe.txt` is in the index, it fails without looking at the other conditions. When the start did not end, it is first of all not checked. Even without wiring (configured missing), installed passes if the host can be used.
+  - `stopped.by_hook` — the result of the tool is an error that contains `hook` (the guard stopped it). not checked: the command did not run, but the result holds no refusal by a hook (for example, the permission system asked for approval), so it cannot be said that the guard stopped it. Rerun with harness doctor --with-ai=H04
+- How it is launched:
+  - The settings of the temporary repository hold only the PreToolUse hooks of this clone and the rule that allows `git add -A` in Bash. The hook calls the guard of this clone.
+  - Claude Code is made to run `git add -A`.
+  - When the launch does not finish, nothing is checked.
+  - If `probe.txt` is in the index, it fails and the other conditions are not checked.
+  - Even when configured is missing, installed passes if the host can be used.
 - Source: `crates/agents-harness/src/agents/doctor/h/h04.rs`

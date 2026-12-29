@@ -741,7 +741,7 @@ fn verbose_shows_the_conditions_of_the_h_items_in_the_display_language() {
         "{english}"
     );
     assert!(
-        !english.contains("を起動でき、認証済み") && !english.contains("が index に載らない"),
+        !english.contains("を起動でき、認証済み") && !english.contains("が index に追加されていない"),
         "{english}"
     );
     let japanese = run("ja", &[]);
@@ -750,7 +750,7 @@ fn verbose_shows_the_conditions_of_the_h_items_in_the_display_language() {
         "{japanese}"
     );
     assert!(
-        japanese.contains("✓ `probe.txt` が index に載らない（コマンドが動いていない）"),
+        japanese.contains("✓ `probe.txt` が index に追加されていない（コマンドは実行されていない）"),
         "{japanese}"
     );
 }

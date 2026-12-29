@@ -117,7 +117,7 @@ pub fn claude_ready() -> Ready {
             if path.is_empty() {
                 return Err(msg!(
                     "doctor.h.no_claude",
-                    "claude が見つからない（このマシンに Claude Code が入っていない）"
+                    "claude が見つからない。Claude Code をインストールするか、claude か mise を PATH に入れる"
                 ));
             }
             match process::timed::run(
@@ -142,7 +142,7 @@ pub fn claude_ready() -> Ready {
                 }
                 _ => Err(msg!(
                     "doctor.h.claude_status_failed",
-                    "claude auth status を読めない（認証の状態が分からない）"
+                    "claude auth status が失敗したか時間内に終わらないので、認証されているかを判定できない。claude auth status を実行して確認する"
                 )),
             }
         })
@@ -158,7 +158,7 @@ pub fn codex_ready() -> Ready {
             if path.is_empty() {
                 return Err(msg!(
                     "doctor.h.no_codex",
-                    "codex が見つからない（このマシンに Codex が入っていない）"
+                    "codex が見つからない。Codex をインストールするか、codex か mise を PATH に入れる"
                 ));
             }
             match process::timed::run(Path::new(&path), &["login", "status"], Path::new("/"), STATUS_TIMEOUT) {
@@ -169,7 +169,7 @@ pub fn codex_ready() -> Ready {
                 )),
                 Err(_) => Err(msg!(
                     "doctor.h.codex_status_failed",
-                    "codex login status を読めない（認証の状態が分からない）"
+                    "codex login status を実行できないか時間内に終わらないので、認証されているかを判定できない。codex login status を実行して確認する"
                 )),
             }
         })
