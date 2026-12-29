@@ -12,7 +12,7 @@ pub fn read_in(clone: &Path) -> Vec<(AgentSessionRow, bool)> {
     mark(rows, clone, &real)
 }
 
-fn real(path: &Path) -> std::path::PathBuf {
+pub fn real(path: &Path) -> std::path::PathBuf {
     std::fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf())
 }
 

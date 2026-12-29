@@ -12688,3 +12688,31 @@ text = "Check with harness message list whether the message is there. If it is, 
 [message.nothing_sent]
 source = "7b390b4c8c9b"
 text = "nothing was sent"
+
+[tmp_clean.gap_no_home]
+source = "ae1170aa8ad2"
+text = "no Claude home can be named (neither HOME nor CLAUDE_CONFIG_DIR)"
+
+[tmp_clean.gap_unlisted]
+source = "b0dd2874cc6c"
+text = "{dir} cannot be listed ({why})"
+
+[tmp_clean.gap_ps]
+source = "a0e96187e18a"
+text = "ps failed"
+
+[tmp_clean.gap_unrecorded]
+source = "962ae99700c1"
+text = "the record of a running claude cannot be read (pid {pids})"
+
+[tmp_clean.gap_nothing_running]
+source = "76ba12a4bde8"
+text = "no record of any running session can be read (Claude keeps them in {dir})"
+
+[tmp_clean.records_unread]
+source = "ccac108101e2"
+text = "Deleting no working directory: the records of the sessions cannot be read: {why}"
+
+[tmp_owners.records_unread]
+source = "650ea281d3e2"
+text = "The records of the sessions cannot be read: {why}. Do not delete a directory shown as \"unknown\"."

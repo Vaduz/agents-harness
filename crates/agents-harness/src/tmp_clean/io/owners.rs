@@ -1,11 +1,17 @@
 //! The conversations that are running now, and so which working directories have an owner that is alive. The input of the judgment is the set of the first 8 characters of the conversation ids; where the set is read from can change (→ docs/decisions/tmp-clean.md#担当が終わった-worker-の作業用のディレクトリは破棄する).
 //!
+//! When the reading is not whole (`core::reading`), a name that no id has is not evidence that its conversation is over.
+//!
 //! The ids are those of the rows of `harness sessions` (Claude's `sessionId`, Codex's thread id), of every session on the machine and not only of the clone: an id that is running anywhere keeps its directories, which is the safe side.
 
 use std::collections::HashSet;
+use std::io::ErrorKind;
 use std::path::Path;
 
 use crate::tmp_clean::core::judge::Owner;
+use crate::tmp_clean::core::reading::{Facts, Gap, gap};
+use crate::watch::core::types::session::AgentSessionRow;
+use crate::watch::io::sessions::SessionsReader;
 
 /// One running session as the reading gives it.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -40,16 +46,49 @@ pub fn owner_of(ids: &HashSet<String>, prefix: &str) -> Owner {
     }
 }
 
-/// The sessions on the machine now, read from the same place `harness sessions` reads. The paths are compared after their links are resolved.
-pub fn seen_now(clone: &Path) -> Vec<Seen> {
-    crate::watch::io::sessions::in_clone::read_in(clone)
-        .into_iter()
-        .map(|(row, inside)| Seen {
-            pid: i64::from(row.pid),
-            in_clone: inside,
-            session_id: row.session_id,
-        })
-        .collect()
+/// The sessions on the machine now, each with whether it works in the clone, and why the list may lack one.
+pub struct Reading {
+    pub rows: Vec<(AgentSessionRow, bool)>,
+    pub gap: Option<Gap>,
+}
+
+impl Reading {
+    pub fn seen(&self) -> Vec<Seen> {
+        self.rows
+            .iter()
+            .map(|(row, inside)| Seen {
+                pid: i64::from(row.pid),
+                in_clone: *inside,
+                session_id: row.session_id.clone(),
+            })
+            .collect()
+    }
+}
+
+/// The sessions on the machine now, read from the same place `harness sessions` reads. The paths are compared after their links are resolved. The session that a restart ends (`ending_pid`) needs no record.
+pub fn read_now(clone: &Path, ending_pid: i64) -> Reading {
+    let records = crate::host_homes::from_env().claude.map(|home| home.join("sessions"));
+    let unlisted = records.as_ref().and_then(|dir| match std::fs::read_dir(dir) {
+        Err(why) if why.kind() != ErrorKind::NotFound => Some(why.to_string()),
+        _ => None,
+    });
+    let mut reader = SessionsReader::from_env();
+    let rows = reader.read(crate::clock::now_ms(), std::process::id());
+    let facts = Facts {
+        records,
+        unlisted,
+        ps_failed: reader.ps_failed(),
+        unrecorded: rows
+            .iter()
+            .filter(|row| row.unrecorded && i64::from(row.pid) != ending_pid)
+            .map(|row| row.pid)
+            .collect(),
+        identified: rows.iter().filter(|row| row.session_id.is_some()).count(),
+    };
+    Reading {
+        rows: crate::watch::io::sessions::in_clone::mark(rows, clone, &crate::watch::io::sessions::in_clone::real),
+        gap: gap(&facts),
+    }
 }
 
 #[cfg(test)]

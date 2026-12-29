@@ -82,6 +82,10 @@ fn owners_by_session_records() {
     let pid = live.0.id();
     // A process that is not claude, whose start time the record gets right: the reader must still call it dead.
     let other = Sleeper(Command::new("sleep").arg("60").spawn().unwrap());
+    // A second live session, so that the reading stays whole after the first one ends.
+    let keeper = Sleeper(spawn_retrying(&fake));
+    let keeper_pid = keeper.0.id();
+    let keeper_ticks = start_ticks(keeper_pid);
     let other_pid = other.0.id();
     let other_ticks = start_ticks(other_pid);
     let ticks = start_ticks(pid);
@@ -94,7 +98,7 @@ fn owners_by_session_records() {
     common::fake_bin(
         &bin_dir,
         "ps",
-        &format!("[ \"$1\" = -A ] && shift\nexec {real} -q {pid},{other_pid} \"$@\""),
+        &format!("[ \"$1\" = -A ] && shift\nexec {real} -q {pid},{other_pid},{keeper_pid} \"$@\""),
     );
     let path = format!("{}:/usr/bin:/bin", bin_dir.display());
     let sessions = ".claude/sessions";
@@ -131,6 +135,11 @@ fn owners_by_session_records() {
         &format!(
             r#"{{"pid": {other_pid}, "sessionId": "eeeeeeee-0000-other", "status": "busy", "procStart": "{other_ticks}"}}"#
         ),
+    );
+    write(
+        &scratch.path,
+        &format!("{sessions}/{keeper_pid}.json"),
+        &format!(r#"{{"pid": {keeper_pid}, "sessionId": "99999999-0000-keeper", "procStart": "{keeper_ticks}"}}"#),
     );
     // Records that cannot be read and records without a sessionId are skipped.
     write(&scratch.path, &format!("{sessions}/4.json"), "{not json");
@@ -196,7 +205,7 @@ fn owners_by_session_records() {
     }
     want.push_str(NOTE);
     assert_eq!(text(&done.stdout), want);
-    // Failing example: once the process ends, the same record is shown as dead.
+    // Failing example: once the process ends, the same record is shown as dead (another session is still seen, so the reading is whole).
     drop(live);
     let done = run_with(&scratch, &cwd, &vars);
     let out = text(&done.stdout);
@@ -249,9 +258,35 @@ fn the_claude_home_that_claude_config_dir_names_is_the_one_read() {
     );
     for vars in [vec![], vec![("CLAUDE_CONFIG_DIR", Path::new(""))]] {
         let default = owner(&vars);
+        // No session recorded under this home is running, so it cannot be told that the owner is over.
         assert!(
-            default.contains("終了している") && default.contains("bbbbbbbb-0000-decoy"),
+            default.contains("不明") && default.contains("bbbbbbbb-0000-decoy"),
             "{default}"
         );
     }
+}
+
+#[test]
+fn an_owner_is_not_called_dead_when_the_records_cannot_be_read() {
+    // `HOME` is an empty directory: no record of any running session. Failing example (before): both rows said dead. Passing: a record of a session that ended and a name with no record are unknown, and one line says why.
+    let scratch = Scratch::new("tmp-owners-unread");
+    let cwd = scratch.path.join("work");
+    fs::create_dir_all(cwd.join("tmp/claude-aaaaaaaa-nobody")).unwrap();
+    let done = run(&scratch, &cwd);
+    let out = text(&done.stdout);
+    assert_eq!(done.status.code(), Some(0), "{}", text(&done.stderr));
+    assert!(!out.contains("終了している"), "{out}");
+    assert!(
+        out.lines()
+            .any(|line| line.starts_with("claude-aaaaaaaa-nobody") && line.contains("不明")),
+        "{out}"
+    );
+    let records = scratch.path.join(".claude/sessions");
+    assert!(
+        out.contains(&format!(
+            "セッションの記録を読めない: 動いているセッションの記録が 1 件も読めない（Claude の記録の場所: {}）。",
+            records.display()
+        )),
+        "{out}"
+    );
 }

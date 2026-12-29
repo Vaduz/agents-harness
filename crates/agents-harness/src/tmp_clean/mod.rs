@@ -32,6 +32,7 @@ pub fn description() -> String {
 - 担当が作業中・差し戻しの後・報告済み・記録が無い clone と、Organizer の clone。
 - 設定の [harness] worker_tmp_clean が false。
 - 設定か、セッションの会話の id を読めない。
+- セッションの記録を読めない（harness tmp-owners が「不明」と表示するときと同じ条件）。
 
 Organizer が実行する harness restart が、Worker のペインを新しい会話で再起動するときも、同じ削除をする。
 

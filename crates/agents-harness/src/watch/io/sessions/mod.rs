@@ -55,6 +55,8 @@ pub struct SessionsReader {
     resources: Option<ResourceReader>,
     /// What the last look at the resources found.
     last_resources: Option<ResourceSnapshot>,
+    /// Whether `ps` failed as a whole at the last read.
+    ps_failed: bool,
     /// The `HOME` of this reader, which the processes found by scanning are compared with (→ `left_out_by_home`). None when it has none: then nothing can be told and nothing is left out.
     own_home: Option<String>,
 }
@@ -81,6 +83,7 @@ impl SessionsReader {
             activity: None,
             resources: None,
             last_resources: None,
+            ps_failed: false,
             own_home: std::env::var("HOME").ok(),
         }
     }
@@ -138,9 +141,15 @@ impl SessionsReader {
         self.tmux.unanswered()
     }
 
+    /// Whether `ps` failed at the last read: then a session with no readable record is not seen at all.
+    pub fn ps_failed(&self) -> bool {
+        self.ps_failed
+    }
+
     /// The live interactive sessions, busy ones first, with the session that `self_pid` runs under marked. Every look reads `ps` and the tmux panes once.
     pub fn read(&mut self, now_ms: i64, self_pid: u32) -> Vec<AgentSessionRow> {
         let snapshot = self.ps.snapshot();
+        self.ps_failed = snapshot.error.is_some();
         let own: BTreeSet<u32> = ancestor_chain(&snapshot.procs, self_pid).into_iter().collect();
         // With no tmux this is empty, which only costs those rows their restart.
         let panes = self.tmux.panes();
