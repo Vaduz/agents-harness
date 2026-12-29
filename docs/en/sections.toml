@@ -356,8 +356,8 @@ en_hash = "c12a24fd0104"
 file = "docs/dashboard.md"
 ja = "dev-サーバ"
 en = "dev-servers"
-ja_hash = "047f50e46847"
-en_hash = "c0f8aebd86a0"
+ja_hash = "373291db269b"
+en_hash = "46e364925d01"
 
 [[section]]
 file = "docs/dashboard.md"

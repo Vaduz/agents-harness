@@ -380,7 +380,7 @@ A `script` server is started with `<package manager> run <script>`. It is a chil
 
 - `build`: a script run on restart before anything is stopped. If it fails, the running server is not changed, and the failure is shown.
 - `pre_start`: a script run at every start (also inside a restart). It runs before stopping, and if it fails the old server stays.
-- `detached`: when `true`, the server keeps running after the watch ends. It writes its output straight to a file and saves its pid in `<log_dir>/servers/<id>.pid`. The next watch takes it over after confirming that the pid is still the process it started. When taking over, it does not run `pre_start`.
+- `detached`: when `true`, the server keeps running after the watch ends. It writes its output straight to a file and saves its pid in `<log_dir>/servers/<id>.pid`. The next watch takes it over after confirming that the pid is still the process it started, so that a reused pid does not make it stop another process. When taking over, it does not run `pre_start`.
 
 A `detached` server that was started again outside the watch is not taken over. However, if a process of this user listens on the port that the server printed in its log, and its working directory is the root of the repository, the state is `up`, and the `OWNER` column shows `pid <number> (outside the watch)`. `stop` only shows that it is outside the watch, and `restart` leaves it to the repository's start procedure. When the log has no address, or on a system other than Linux, it is shown as `down`.
 
