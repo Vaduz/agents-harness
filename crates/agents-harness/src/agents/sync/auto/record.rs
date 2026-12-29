@@ -51,9 +51,7 @@ fn record_text(record: &Record, output: &str, lang: Lang) -> String {
     let header = crate::msg_in!(
         lang,
         "sync.auto_record_header",
-        "ハーネスの自動のバージョンアップが commit できずに終わった記録。書くのはセッションの開始時の自動のバージョンアップで、\n\
-         戻した印が無ければ、次のセッションの開始時に、下のパスが clean になっていれば消す。印が在れば（バージョンアップを戻した）、同じバージョンを\
-         もう一度試さないために、commit できるまで残す。"
+        "ハーネスの自動のバージョンアップが commit できずに終わった記録。書くのは、セッションの開始時の自動のバージョンアップ。\n「戻した」の行が無ければ、次のセッションの開始時に、下のパスが clean になっていれば削除する。行があれば（バージョンアップを戻した）、同じバージョンをもう一度試さないために、commit できるまで残す。"
     );
     let mut text = String::new();
     for line in header.lines() {
@@ -142,8 +140,7 @@ pub(super) fn pending(root: &Path) -> Option<String> {
     }
     Some(msg!(
         "sync.auto.pending",
-        "前のセッションの自動のバージョンアップ（{step}。{at}）が commit できずに終わっている（{reason}）。ステージしたファイルを git diff --cached で\
-         確認してから commit する（git add と commit は単独のコマンドで打つ。理由の全文は {shown}）",
+        "前のセッションの自動のバージョンアップ（{step}。{at}）が commit できずに終わっている（{reason}）。ステージしたファイルを git diff --cached で確認してから commit する（git add と commit は単独のコマンドで実行する。理由の全文は {shown}）",
         step = record.step,
         at = record.at,
         reason = record.reason,
@@ -186,9 +183,7 @@ mod tests {
         assert_eq!(
             ja,
             format!(
-                "# ハーネスの自動のバージョンアップが commit できずに終わった記録。書くのはセッションの開始時の自動の\
-                 バージョンアップで、\n# 戻した印が無ければ、次のセッションの開始時に、下のパスが clean になっていれば消す。印が在れば（バージョンアップを戻した）、同じバージョンを\
-                 もう一度試さないために、commit できるまで残す。\n{fields}"
+                "# ハーネスの自動のバージョンアップが commit できずに終わった記録。書くのは、セッションの開始時の自動のバージョンアップ。\n# 「戻した」の行が無ければ、次のセッションの開始時に、下のパスが clean になっていれば削除する。行があれば（バージョンアップを戻した）、同じバージョンをもう一度試さないために、commit できるまで残す。\n{fields}"
             )
         );
         assert!(

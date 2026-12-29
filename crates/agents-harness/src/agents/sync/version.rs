@@ -24,7 +24,7 @@ pub fn handover(root: &Path, version: &str, before: impl FnOnce()) -> Option<i32
                 "{}",
                 msg!(
                     "sync.no_pinned_place",
-                    "固定したバージョンの置き場を引けない（{why}）。いま起動している package のファイルで届ける",
+                    "固定したバージョンのインストール先を取得できない（{why}）。実行中のハーネスのファイルを配布する",
                     why = why
                 )
             );
@@ -38,7 +38,7 @@ pub fn handover(root: &Path, version: &str, before: impl FnOnce()) -> Option<i32
     let launched = pinned::launch(root, &place, &["sync"], |name| {
         msg!(
             "sync.handover",
-            "固定したバージョン（{name}）の sync で、届けるファイルと配線を合わせる",
+            "固定したバージョン（{name}）の sync で、ハーネスのファイルとフックの設定を一致させる",
             name = name
         )
     });
@@ -90,16 +90,22 @@ pub(super) fn refuse_other_version(root: &Path) -> Option<i32> {
     if fixed == running || placed_running() {
         return None;
     }
-    eprintln!(
-        "{}",
+    // The running version cannot be offered as the new pin when it is a prerelease (`sync --to` refuses it).
+    let why = if pin::version::prerelease_refusal(&running).is_none() {
         msg!(
             "sync.version_mismatch",
-            "いま起動しているバージョン（{running}）が固定したバージョン（{fixed}）と違うので、何も書かない（違うバージョンの同梱を届けると、固定したバージョンの \
-             sync --check が差を出す）。固定したバージョンで届けるなら harness sync --to {fixed}、いま起動しているバージョンにバージョンアップするなら \
-             harness sync --to {running} を打つ",
+            "実行中のバージョン（{running}）が固定したバージョン（{fixed}）と違うので、何も書かない（違うバージョンのファイルを配布すると、固定したバージョンの sync --check で差が出る）。固定したバージョンで配布するなら harness sync --to {fixed}、固定するバージョンを実行中のものに替えるなら harness sync --to {running} を実行する",
             running = running,
             fixed = fixed
         )
-    );
+    } else {
+        msg!(
+            "sync.version_mismatch_prerelease",
+            "実行中のバージョン（{running}）が固定したバージョン（{fixed}）と違うので、何も書かない（違うバージョンのファイルを配布すると、固定したバージョンの sync --check で差が出る）。固定したバージョンで配布するには harness sync --to {fixed} を実行する（実行中の prerelease のバージョンは固定できない）",
+            running = running,
+            fixed = fixed
+        )
+    };
+    eprintln!("{why}");
     Some(2)
 }

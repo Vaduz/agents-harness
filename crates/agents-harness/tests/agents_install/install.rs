@@ -39,13 +39,13 @@ fn install_uses_the_placed_version_and_does_not_fetch() {
     assert_eq!(
         out.lines().next().unwrap_or_default(),
         format!(
-            "入っている: agents-harness {}（v0.0.1・置き場 {place}）",
+            "インストール済み: agents-harness {}（v0.0.1・インストール先 {place}）",
             env!("CARGO_PKG_VERSION")
         )
     );
     // The clone has no record, so the template is not applied and only guidance is printed (see the group below).
     assert!(
-        out.contains(&format!("\nテンプレート: 記録（{RECORD}）が無いので当てない")),
+        out.contains(&format!("\nテンプレート: 記録（{RECORD}）が無いので適用しない")),
         "{out}"
     );
     // Failing example: a version that is not installed. It prints why it cannot be installed and exits 1.
@@ -54,7 +54,7 @@ fn install_uses_the_placed_version_and_does_not_fetch() {
     let done = tree.run(None, &["install"]);
     assert_eq!(done.status.code(), Some(1), "{}", text(&done.stdout));
     assert!(
-        text(&done.stderr).starts_with("github:Vaduz/agents-harness@v0.0.2 を mise で入れられない: "),
+        text(&done.stderr).starts_with("github:Vaduz/agents-harness@v0.0.2 を mise でインストールできない: "),
         "{}",
         text(&done.stderr)
     );
@@ -81,7 +81,10 @@ fn install_refuses_without_a_pin_and_in_the_harness_repo() {
     assert_eq!(done.status.code(), Some(1));
     assert_eq!(
         text(&done.stderr).trim_end(),
-        format!("{} に固定したバージョンが無い（init で導入する）", common::CONF_D)
+        format!(
+            "{} に固定したバージョンが無い（harness init で導入する）",
+            common::CONF_D
+        )
     );
     // The harness repository does not install (0).
     write(
@@ -92,7 +95,7 @@ fn install_refuses_without_a_pin_and_in_the_harness_repo() {
     let done = tree.run(None, &["install"]);
     assert_eq!(done.status.code(), Some(0));
     assert!(
-        text(&done.stdout).contains("ハーネスのリポジトリでは導入しない"),
+        text(&done.stdout).contains("ハーネスのリポジトリではインストールしない"),
         "{}",
         text(&done.stdout)
     );
@@ -297,7 +300,7 @@ fn install_after_init_writes_nothing_and_updates_stale_seeds() {
     let done = tree.run_env(None, &["install"], &[("CI", "true")]);
     let out = text(&done.stdout);
     assert!(
-        done.status.code() == Some(0) && out.contains("\nテンプレート: CI の中（環境変数 CI=true）なので当てない\n"),
+        done.status.code() == Some(0) && out.contains("\nテンプレート: CI の中（環境変数 CI=true）なので適用しない\n"),
         "install in CI does not skip: {out}{}",
         text(&done.stderr)
     );
@@ -309,7 +312,7 @@ fn install_after_init_writes_nothing_and_updates_stale_seeds() {
     let out = text(&done.stdout);
     assert!(
         done.status.code() == Some(0)
-            && out.contains("\nテンプレート: CI の中（環境変数 GITHUB_ACTIONS=true）なので当てない\n"),
+            && out.contains("\nテンプレート: CI の中（環境変数 GITHUB_ACTIONS=true）なので適用しない\n"),
         "install with GITHUB_ACTIONS only does not skip: {out}{}",
         text(&done.stderr)
     );
@@ -364,11 +367,11 @@ fn install_leaves_a_tree_without_a_record_alone() {
     let out = text(&done.stdout);
     assert_eq!(done.status.code(), Some(0), "{out}{}", text(&done.stderr));
     assert!(
-        out.contains(&format!("\nテンプレート: 記録（{RECORD}）が無いので当てない")),
+        out.contains(&format!("\nテンプレート: 記録（{RECORD}）が無いので適用しない")),
         "{out}"
     );
     assert!(
-        out.contains("\n  template apply で当てたときの要約: 適用する ") && !out.contains("要約: 適用する 0・"),
+        out.contains("\n  template apply で適用したときの要約: 適用する ") && !out.contains("要約: 適用する 0・"),
         "on a clone with no record, does not print the summary of what applying would do: {out}"
     );
     assert!(
@@ -445,7 +448,7 @@ fn install_hands_the_template_to_the_pinned_executable() {
     assert!(
         done.status.code() == Some(0)
             && out.contains(
-                "\nテンプレート: クラウドのセッションなので当てない。起動している実行ファイルが固定したバージョンでない"
+                "\nテンプレート: クラウドのセッションなので適用しない。実行中の実行ファイルが固定したバージョンでない"
             ),
         "{out}{}",
         text(&done.stderr)
@@ -476,8 +479,8 @@ fn install_hands_the_template_to_the_pinned_executable() {
     let out = text(&done.stdout);
     assert!(
         done.status.code() == Some(0)
-            && out.contains(&format!("\nテンプレート: 記録（{RECORD}）が無いので当てない"))
-            && !out.contains("当てたときの要約"),
+            && out.contains(&format!("\nテンプレート: 記録（{RECORD}）が無いので適用しない"))
+            && !out.contains("適用したときの要約"),
         "on a clone with no record, printed the bundled summary although the version at the location differs: {out}"
     );
     assert!(
@@ -590,7 +593,7 @@ fn install_applies_nothing_when_the_record_cannot_be_read() {
         text(&done.stderr)
     );
     assert!(
-        text(&done.stderr).starts_with("テンプレートを当てない: "),
+        text(&done.stderr).starts_with("テンプレートを適用しない: "),
         "does not print why it stopped: {}",
         text(&done.stderr)
     );
@@ -658,7 +661,7 @@ fn install_in_a_cloud_session_says_the_difference_and_writes_nothing() {
     assert!(
         done.status.code() == Some(0)
             && line.contains(
-                "クラウドのセッション（CLAUDE_CODE_REMOTE=true）なので当てない。差が在る（要約: 適用する 2・"
+                "クラウドのセッション（CLAUDE_CODE_REMOTE=true）なので適用しない。差がある（要約: 適用する 2・"
             )
             && line.contains(".agents/harness/bin/bootstrap template apply --check"),
         "the cloud install does not report the difference and the steps: {out}{}",
@@ -710,7 +713,7 @@ fn install_in_a_cloud_session_exits_0_and_leaves_no_conflict_result() {
     let out = text(&done.stdout);
     assert!(
         done.status.code() == Some(0)
-            && out.contains("差が在る（要約: ")
+            && out.contains("差がある（要約: ")
             && out.contains("  衝突（")
             && out.contains(&format!(": {README}\n")),
         "the cloud install does not report the conflict or does not exit with 0: {out}{}",
@@ -737,7 +740,7 @@ fn install_in_a_cloud_session_exits_0_and_leaves_no_conflict_result() {
     let out = text(&done.stdout);
     assert!(
         done.status.code() == Some(0)
-            && out.contains("\nテンプレート: クラウドのセッションなので当てない。差が在るかは分からない: ")
+            && out.contains("\nテンプレート: クラウドのセッションなので適用しない。差があるかは分からない: ")
             && out.contains(RECORD),
         "{out}{}",
         text(&done.stderr)

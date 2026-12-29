@@ -277,7 +277,7 @@ fn changing_the_setting_needs_a_sync() {
         "--check after changing the setting reports no difference: {out}"
     );
     assert!(
-        out.contains(HOOKS) && out.contains("language（届ける文書の言語。ja）"),
+        out.contains(HOOKS) && out.contains("language（配布する文書の言語。ja）"),
         "{out}"
     );
     let c33 = row(&tree.doctor(), "C33").clone();

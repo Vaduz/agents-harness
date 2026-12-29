@@ -855,7 +855,7 @@ fn only_in_harness_tree() {
     assert_eq!(done.status.code(), Some(2));
     assert_eq!(
         text(&done.stderr).trim(),
-        "release-assets はハーネスのリポジトリ（agents-harness）でだけ回す"
+        "release-assets はハーネスのリポジトリ（agents-harness）でだけ実行できる"
     );
     // Passing example: in the harness repository, it outputs the description and gives 0.
     let harness = self::tree(true);

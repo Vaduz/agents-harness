@@ -19,7 +19,7 @@ pub const CODEX_WIRING: &str = ".agents/hooks.json";
 pub fn single_command() -> String {
     msg!(
         "sync.single_command",
-        "git add と commit は、それぞれ単独のコマンドで打つ（バージョンの固定（.config/mise/conf.d/agents-harness.toml）のパスを for・bash -c・xargs に渡したり、宛先が変数のリダイレクトを付けたりすると、固定を守る guard が止める）"
+        "git add と commit は、それぞれ単独のコマンドで実行する（バージョンの固定のファイル（.config/mise/conf.d/agents-harness.toml）のパスを for・bash -c・xargs に渡したり、宛先が変数のリダイレクトを付けたりすると、固定を守る guard が止める）"
     )
 }
 
@@ -75,7 +75,7 @@ fn stale_in(text: &str, deleted: &[String], delivered: &[String]) -> Vec<String>
         .map(|old| match successor(old, delivered) {
             Some(new) => msg!(
                 "sync.launch_moved",
-                "{old}（新しい届け先は {new}）",
+                "{old}（新しい配布先は {new}）",
                 old = old,
                 new = new
             ),
@@ -107,7 +107,7 @@ pub fn stale_launch_paths(root: &Path, ledger: &Ledger, plan: &Plan) -> Vec<Stri
 fn fix_launch_lines() -> String {
     msg!(
         "sync.fix_launch",
-        "新しい届け先に直してから harness start を打つ（直す前は、起動の行が読むファイルが無いので harness start は止まる。自前の配置が要らなければ、この写しを消すと、ハーネスの配置を読む）"
+        "起動の行を新しいパスに直してから harness start を実行する（直すまでは、起動の行が読むファイルが無いので、harness start は失敗する。自分の配置が要らなければ、このファイルを削除すると、ハーネスの配置が使われる）"
     )
 }
 
@@ -116,7 +116,7 @@ fn fix_launch_lines() -> String {
 pub fn stale_launch_note(stale: &[String]) -> String {
     msg!(
         "sync.auto.stale_launch",
-        "。{config} の起動の行が、バージョンアップで消えたファイルを指している: {paths}。{fix}",
+        "。{config} の起動の行が、バージョンアップで削除されたファイルを指定している: {paths}。{fix}",
         config = LAUNCH_CONFIG,
         paths = stale.join(&list_separator()),
         fix = fix_launch_lines()
@@ -163,7 +163,7 @@ pub fn print_next_steps(
             "{}",
             msg!(
                 "sync.staged",
-                "  1. 届けたもの・書き換えたもの・消したものを、sync が git add でステージした（{count} 個のファイル。commit はしていない。文書の検査と点検の C21 は、追跡しているファイルだけを実在と数える）",
+                "  1. 配布・書き換え・削除したファイルを、sync が git add でステージした（{count} 個のファイル。commit はしていない。文書のチェックと点検の C21 は、追跡しているファイルだけを実在と数える）",
                 count = count
             )
         ),
@@ -172,7 +172,7 @@ pub fn print_next_steps(
                 "{}",
                 msg!(
                     "sync.stage_failed",
-                    "  1. sync の git add が失敗した（{why}）。一部のパスはステージされていることがある。届けたものと書き換えたものを、次の行でステージする（文書の検査と点検の C21 は、追跡しているファイルだけを実在と数える）",
+                    "  1. sync の git add が失敗した（{why}）。一部のパスはステージされていることがある。失敗の原因（.git/index.lock など）を取り除いてから、次の行を実行してステージする（文書のチェックと点検の C21 は、追跡しているファイルだけを実在と数える）",
                     why = why
                 )
             );
@@ -194,8 +194,7 @@ pub fn print_next_steps(
             "{}",
             msg!(
                 "sync.next_codex",
-                "  3. codex を次に起動したら、hook の review で信頼し直す（{codex_wiring} の中身が変わると、Codex は 信頼の hash \
-             が合わず review を求める。信頼しないと Codex では guard が動かない）",
+                "  3. 次に codex を起動したら、フックの review で信頼し直す（{codex_wiring} の中身が変わると、Codex の信頼の hash が合わず、review を求められる。信頼しないと Codex では guard が動かない）",
                 codex_wiring = CODEX_WIRING
             )
         );
@@ -205,7 +204,7 @@ pub fn print_next_steps(
             "{}",
             msg!(
                 "sync.next_launch",
-                "  {number}. {config} の起動の行が、sync が消したファイルを指している: {paths}。{fix}",
+                "  {number}. {config} の起動の行が、sync が削除したファイルを指定している: {paths}。{fix}",
                 number = if codex_hooks { 4 } else { 3 },
                 config = LAUNCH_CONFIG,
                 paths = stale_launch.join(&list_separator()),

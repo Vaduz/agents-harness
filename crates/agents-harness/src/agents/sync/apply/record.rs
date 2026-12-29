@@ -48,7 +48,7 @@ pub(super) fn rewrite_record(text: &str, paths: &[String]) -> Result<String, Str
             .ok_or_else(|| {
                 msg!(
                     "sync.record_unclosed",
-                    "{pin_file} の {delivered} の塊の終わりが読めない（書き換えずに止める）",
+                    "{pin_file} の {delivered} の一覧の終わりを読めない（書き換えずに終了する）",
                     pin_file = pin::PATH,
                     delivered = pin::DELIVERED
                 )
@@ -122,7 +122,7 @@ mod tests {
             rewrite_record("delivered = [\n  \"a\",\n", &paths(&["a"]))
                 .err()
                 .as_deref(),
-            Some(".agents/harness/harness-pin.toml の delivered の塊の終わりが読めない（書き換えずに止める）")
+            Some(".agents/harness/harness-pin.toml の delivered の一覧の終わりを読めない（書き換えずに終了する）")
         );
     }
 

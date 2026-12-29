@@ -469,7 +469,7 @@ fn declined_units_and_deleted_files_stay_away() {
     });
     // The derived repository deletes a file it applied and commits.
     fs::remove_file(dst.join("AGENTS.md")).expect("cannot remove");
-    commit(&dst, "AGENTS.md を消した");
+    commit(&dst, "AGENTS.md を削除した");
     let after = snapshot(&dst);
     // Second run: it does not place the declined unit or the deleted file again.
     let done = run(&dst, &["apply"]);
@@ -1235,8 +1235,7 @@ fn record_head_follows_the_repository_language() {
         (
             "ja",
             "en",
-            "# テンプレート（seed）を当てた記録（agents-harness の ADR 0003）。harness install が書く。\n\
-             # declined に単位の名前を足すと、その単位は置かない。\n",
+            "# テンプレート（seed）を適用した記録（agents-harness の ADR 0003）。harness install が書く。\n# declined に単位の名前を足すと、その単位は置かない。\n",
         ),
     ];
     for (lang, shown, head) in heads {

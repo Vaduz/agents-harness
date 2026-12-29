@@ -193,6 +193,50 @@ fn a_report_with_no_content_is_refused_and_sends_and_records_nothing_and_each_fo
     assert_eq!(names(&world), ["assigned", "reported"]);
 }
 
+/// A body that is never accepted (over 32 KiB) is refused before the send, with "nothing was sent": the advice of a failed send, to look for the message and run the command again, cannot help with it. A body under the limit goes through.
+#[test]
+fn a_body_over_the_limit_is_refused_before_the_send_and_one_under_it_goes_through() {
+    let Some((world, organizer, worker2, _worker3)) = world_with_agents("tasks-too-large") else {
+        return;
+    };
+    let large = world.scratch.path.join("large.txt");
+    let fits = world.scratch.path.join("fits.txt");
+    fs::write(&large, "x".repeat(33 * 1024)).unwrap();
+    fs::write(&fits, "x".repeat(1024)).unwrap();
+    // Failing: the assignment with a body over the limit. Nothing is told, nothing is written, and the advice of a failed send is not printed.
+    let (code, out) = organizer.run(&format!("tasks assign 656 --worker 2 --body-file {}", large.display()));
+    assert_eq!(code, 1, "{out}");
+    assert!(
+        out.contains("too large") && out.contains("Nothing was sent or recorded."),
+        "{out}"
+    );
+    assert!(!out.contains("--record-only"), "{out}");
+    assert!(events(&world).is_empty() && worker2.received().is_empty());
+    // Passing: the same assignment with a body under it.
+    let (code, out) = organizer.run(&format!("tasks assign 656 --worker 2 --body-file {}", fits.display()));
+    assert_eq!(code, 0, "{out}");
+    assert_eq!(names(&world), ["assigned"]);
+    // Failing: the report, `--check` included.
+    let clone = world.scratch.path.join("clones/site2");
+    commit(&clone, "work");
+    crate::common::git(&clone, &["push", "-q", "origin", "main"]);
+    for check in ["", " --check"] {
+        let (code, out) = worker2.run(&format!("tasks report --body-file {}{check}", large.display()));
+        assert_eq!(code, 1, "{out}");
+        assert!(
+            out.contains("too large") && out.contains("Nothing was sent or recorded."),
+            "{out}"
+        );
+        assert!(!out.contains("--record-only"), "{out}");
+    }
+    assert_eq!(names(&world), ["assigned"]);
+    assert!(organizer.received().is_empty());
+    // Passing: the report with a body under it.
+    let (code, out) = worker2.run(&format!("tasks report --body-file {}", fits.display()));
+    assert_eq!(code, 0, "{out}");
+    assert_eq!(names(&world), ["assigned", "reported"]);
+}
+
 #[test]
 fn a_report_that_is_sent_back_goes_round_again_and_ends_in_an_accept_and_a_withdrawal_is_the_organizers_alone() {
     let Some((world, organizer, worker2, _worker3)) = world_with_agents("tasks-round") else {

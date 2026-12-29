@@ -4,7 +4,9 @@
 use super::args::Common;
 use super::report_content::empty_refusal;
 use super::report_pr::judged_for;
-use super::session::{Setup, extra_text, join_body, message_language, not_recorded, plan, refused, send_failed, setup};
+use super::session::{
+    Setup, extra_text, join_body, message_language, not_recorded, plan, refused, send_failed, sendable, setup,
+};
 use crate::iso;
 use crate::message::cli::send::report as print_sent;
 use crate::message::core::organizer::choose_in_clone;
@@ -77,6 +79,12 @@ fn send_report(setup: &mut Setup, (issue, commit): (&str, &str), body: String, c
     Ok(message.id)
 }
 
+/// The command that records a report whose message was sent but not recorded (the user adds the message id).
+fn record_only_command(issue: &impl std::fmt::Display, summary: Option<&str>) -> String {
+    let summary = summary.map_or(String::new(), |text| format!(" --summary '{text}'"));
+    format!("harness tasks report {issue}{summary} --record-only <メッセージの id>")
+}
+
 /// `harness tasks report`.
 pub fn report(issue: Option<&str>, summary: Option<String>, common: &Common) -> i32 {
     let mut setup = match setup() {
@@ -141,18 +149,15 @@ pub fn report(issue: Option<&str>, summary: Option<String>, common: &Common) -> 
         Some(judged) => format!("{own}\n{}", pr_lines(lang, judged)),
         None => own,
     };
-    let body = join_body(own.trim_end(), extra.as_deref());
+    let body = match sendable(join_body(own.trim_end(), extra.as_deref())) {
+        Ok(body) => body,
+        Err(why) => return refused(&why),
+    };
     if setup.sender.sandboxed {
         let branch = judged.as_ref().map(|judged| judged.branch.clone());
         return in_sandbox(&setup, (&task.issue, &commit, branch), summary, body, common);
     }
-    let mend = format!(
-        "harness tasks report {}{} --record-only <メッセージの id>",
-        task.issue,
-        summary
-            .as_ref()
-            .map_or(String::new(), |text| format!(" --summary '{text}'"))
-    );
+    let mend = record_only_command(&task.issue, summary.as_deref());
     let message_id = match send_report(&mut setup, (&task.issue, &commit), body, common) {
         Ok(id) => id,
         Err(code) => return code,

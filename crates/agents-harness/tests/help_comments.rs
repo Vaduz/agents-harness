@@ -43,7 +43,7 @@ fn a_copy_that_matches_passes_and_one_changed_character_fails() {
     let (out, _) = expect_exit_with_stderr(&run(&root, &[]), 0);
     assert!(out.contains("のコメントが -h の出力と一致"), "{out}");
 
-    let from = "// version — lists the pinned version";
+    let from = "// version — shows the pinned";
     assert!(source.contains(from), "the written source has no marker line");
     write(
         &root,

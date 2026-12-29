@@ -46,8 +46,8 @@ impl Group {
     pub fn name_in(self, lang: Lang) -> String {
         match self {
             Group::Setup => msg_in!(lang, "cli.group.setup", "導入とバージョンアップ"),
-            Group::Checks => msg_in!(lang, "cli.group.checks", "検査・点検・hook"),
-            Group::Code => msg_in!(lang, "cli.group.code", "コードの検査"),
+            Group::Checks => msg_in!(lang, "cli.group.checks", "チェック・点検・フック"),
+            Group::Code => msg_in!(lang, "cli.group.code", "コードのチェック"),
             Group::Docs => msg_in!(lang, "cli.group.docs", "文書"),
             Group::Sessions => msg_in!(lang, "cli.group.sessions", "エージェントのセッション"),
             Group::Develop => msg_in!(lang, "cli.group.develop", "ハーネスの開発"),
@@ -77,18 +77,13 @@ pub const COMMANDS: &[Command] = &[
         name: "check",
         group: Group::Checks,
         kind: Kind::Module,
-        text: || {
-            msg!(
-                "cli.command.check",
-                "commit 前のチェックを実行する（--harness でハーネス自身のチェック、--plan で実行計画だけ）"
-            )
-        },
+        text: || msg!("cli.command.check", "commit 前のチェックを実行する"),
     },
     Command {
         name: "doctor",
         group: Group::Checks,
         kind: Kind::Module,
-        text: || msg!("cli.command.doctor", "設定を点検する（何が有効で、何が有効でないか）"),
+        text: || msg!("cli.command.doctor", "設定の何が有効で何が有効でないかを点検する"),
     },
     Command {
         name: "guard-cases",
@@ -97,7 +92,7 @@ pub const COMMANDS: &[Command] = &[
         text: || {
             msg!(
                 "cli.command.guard_cases",
-                "この clone の固有の guard の判定表（.config/agent-harness-cases.toml）を回す"
+                "この clone が追加した guard のテーブルテストを実行する"
             )
         },
     },
@@ -108,7 +103,7 @@ pub const COMMANDS: &[Command] = &[
         text: || {
             msg!(
                 "cli.command.sync",
-                "届けるファイルと配線を導入したバージョンに一致させる（--check で見るだけ・--to <tag> でバージョンアップする）"
+                "ハーネスのファイルとフックの設定を、固定したバージョンと一致させる"
             )
         },
     },
@@ -116,34 +111,19 @@ pub const COMMANDS: &[Command] = &[
         name: "init",
         group: Group::Setup,
         kind: Kind::Module,
-        text: || {
-            msg!(
-                "cli.command.init",
-                "ハーネスをまだ入れていないリポジトリに入れる（--target（既定は cwd の clone）・--version・--dry。seed（最初に 1 回置くファイル）も適用する。--no-template で適用しない）"
-            )
-        },
+        text: || msg!("cli.command.init", "ハーネスをまだ入れていないリポジトリに入れる"),
     },
     Command {
         name: "config",
         group: Group::Setup,
         kind: Kind::Module,
-        text: || {
-            msg!(
-                "cli.command.config",
-                "設定（.config/agent-harness.toml）を対話と get / set で読み書きする（引数なしで対話・get <節>.<キー>・set <節>.<キー> <値>。--check で書かずに差分だけ見る）"
-            )
-        },
+        text: || msg!("cli.command.config", "ハーネスの設定ファイルの値を読み書きする"),
     },
     Command {
         name: "template",
         group: Group::Setup,
         kind: Kind::Module,
-        text: || {
-            msg!(
-                "cli.command.template",
-                "seed（最初に 1 回置くファイル）を、単位（ファイルのグループ）ごとに適用する（apply [<単位>...]・--check・--decline <単位>・--overwrite <単位>・--resolved <パス>）"
-            )
-        },
+        text: || msg!("cli.command.template", "テンプレートの seed をリポジトリに適用する"),
     },
     Command {
         name: "version",
@@ -152,7 +132,7 @@ pub const COMMANDS: &[Command] = &[
         text: || {
             msg!(
                 "cli.command.version",
-                "固定したバージョン・入っているバージョン・起動している package のバージョンを並べる"
+                "固定・インストール・実行中のハーネスのバージョンを表示する"
             )
         },
     },
@@ -163,7 +143,7 @@ pub const COMMANDS: &[Command] = &[
         text: || {
             msg!(
                 "cli.command.install",
-                "固定したバージョンを mise で入れ（入っていれば入れない）、この clone の core.hooksPath を向け、記録の在る clone には同梱したテンプレートの seed を当てる（派生リポジトリ）"
+                "固定したバージョンをインストールして、この clone をセットアップする"
             )
         },
     },
@@ -174,7 +154,7 @@ pub const COMMANDS: &[Command] = &[
         text: || {
             msg!(
                 "cli.command.git_hooks",
-                "この clone の git の hook の置き場（core.hooksPath）を向ける"
+                "この clone の git のフックを、ハーネスのフックに向ける"
             )
         },
     },
@@ -185,7 +165,7 @@ pub const COMMANDS: &[Command] = &[
         text: || {
             msg!(
                 "cli.command.publish_check",
-                "公開しない名前とアドレスが commit と push に入るのを止める（git の hook が起動する）"
+                "公開してはいけない名前とアドレスが commit と push に入るのを止める"
             )
         },
     },
@@ -193,7 +173,7 @@ pub const COMMANDS: &[Command] = &[
         name: "lint",
         group: Group::Code,
         kind: Kind::Module,
-        text: || msg!("cli.command.lint", "拡張子から決まる linter を実行する"),
+        text: || msg!("cli.command.lint", "拡張子に対応する linter を実行する"),
     },
     Command {
         name: "coverage",
@@ -213,7 +193,7 @@ pub const COMMANDS: &[Command] = &[
         text: || {
             msg!(
                 "cli.command.size",
-                "ファイルの行数・関数の行数・引数の数が限度を超えるものをエラーにする"
+                "ファイルや関数の行数と引数の数が限度を超えていればエラーにする"
             )
         },
     },
@@ -221,12 +201,7 @@ pub const COMMANDS: &[Command] = &[
         name: "ts-syntax",
         group: Group::Code,
         kind: Kind::Module,
-        text: || {
-            msg!(
-                "cli.command.ts_syntax",
-                "追跡している TypeScript が構文として読めるかをチェックする"
-            )
-        },
+        text: || msg!("cli.command.ts_syntax", "追跡している TypeScript の構文をチェックする"),
     },
     Command {
         name: "docs",
@@ -235,7 +210,7 @@ pub const COMMANDS: &[Command] = &[
         text: || {
             msg!(
                 "cli.command.docs",
-                "文書内のパス・リンク・見出しが実在するかをチェックする"
+                "文書に書いたパス・リンク・見出しが実在するかをチェックする"
             )
         },
     },
@@ -249,18 +224,18 @@ pub const COMMANDS: &[Command] = &[
         name: "terms",
         group: Group::Docs,
         kind: Kind::Module,
-        text: || {
-            msg!(
-                "cli.command.terms",
-                "文書に古い用語が無いかをチェックする（--staged で commit に入る .md だけ）"
-            )
-        },
+        text: || msg!("cli.command.terms", "文書に古い用語が無いかをチェックする"),
     },
     Command {
         name: "claims",
         group: Group::Docs,
         kind: Kind::Module,
-        text: || msg!("cli.command.claims", "ソースに無い識別子と、数えられる主張を一覧にする"),
+        text: || {
+            msg!(
+                "cli.command.claims",
+                "文書の、ソースに無い識別子と数えられる主張を一覧にする"
+            )
+        },
     },
     Command {
         name: "drift",
@@ -269,7 +244,7 @@ pub const COMMANDS: &[Command] = &[
         text: || {
             msg!(
                 "cli.command.drift",
-                "節を、参照するコードだけが変わった回数の順に並べる"
+                "参照するコードだけが変わった回数の多い順に、文書の節を並べる"
             )
         },
     },
@@ -277,7 +252,7 @@ pub const COMMANDS: &[Command] = &[
         name: "doc-search",
         group: Group::Docs,
         kind: Kind::Module,
-        text: || msg!("cli.command.doc_search", "文書の節をクエリの語で検索する"),
+        text: || msg!("cli.command.doc_search", "語を指定して文書の節を検索する"),
     },
     Command {
         name: "adr-next",
@@ -289,12 +264,7 @@ pub const COMMANDS: &[Command] = &[
         name: "link-inventory",
         group: Group::Docs,
         kind: Kind::Module,
-        text: || {
-            msg!(
-                "cli.command.link_inventory",
-                "文書間リンクの一覧を作る（doc-link-audit の skill が使う）"
-            )
-        },
+        text: || msg!("cli.command.link_inventory", "文書間のリンクの一覧を作る"),
     },
     Command {
         name: "link-sweep",
@@ -303,7 +273,7 @@ pub const COMMANDS: &[Command] = &[
         text: || {
             msg!(
                 "cli.command.link_sweep",
-                "リンクの一覧からコマンドで判定できる形を出力する（doc-link-audit の skill が使う）"
+                "リンクの一覧のうち、コマンドで判定できる食い違いを出力する"
             )
         },
     },
@@ -311,7 +281,12 @@ pub const COMMANDS: &[Command] = &[
         name: "start",
         group: Group::Sessions,
         kind: Kind::Module,
-        text: || msg!("cli.command.start", "Organizer と Worker の tmux セッションを起動する"),
+        text: || {
+            msg!(
+                "cli.command.start",
+                "Organizer と Worker の tmux のセッションを起動する"
+            )
+        },
     },
     Command {
         name: "stop",
@@ -320,7 +295,7 @@ pub const COMMANDS: &[Command] = &[
         text: || {
             msg!(
                 "cli.command.stop",
-                "リポジトリの tmux セッションのエージェントを終了させて、セッションを閉じる（--force は停止条件を無視する。--check は予定の表示だけ）"
+                "リポジトリの tmux のセッションのエージェントを終了させて、セッションを閉じる"
             )
         },
     },
@@ -328,12 +303,7 @@ pub const COMMANDS: &[Command] = &[
         name: "restart",
         group: Group::Sessions,
         kind: Kind::Module,
-        text: || {
-            msg!(
-                "cli.command.restart",
-                "セッションが自分のペインで claude か codex を再起動する。Organizer は Worker のペインも再起動できる（--check は予定の表示だけ）"
-            )
-        },
+        text: || msg!("cli.command.restart", "ペインの claude か codex を再起動する"),
     },
     Command {
         name: "workers",
@@ -342,7 +312,7 @@ pub const COMMANDS: &[Command] = &[
         text: || {
             msg!(
                 "cli.command.workers",
-                "Worker のペインを追加・削除・開き直し、動いている Worker のモデルと effort を変える（--check は予定の表示だけ）"
+                "Worker のペインを追加・削除・開き直し、Worker のモデルと effort を変える"
             )
         },
     },
@@ -353,7 +323,7 @@ pub const COMMANDS: &[Command] = &[
         text: || {
             msg!(
                 "cli.command.message",
-                "Claude と Codex のセッションの間でメッセージを送る（send・read・list。宛先が idle なら、そのペインに通知の 1 行を入力する）"
+                "Claude と Codex のセッションの間でメッセージを送る"
             )
         },
     },
@@ -364,7 +334,7 @@ pub const COMMANDS: &[Command] = &[
         text: || {
             msg!(
                 "cli.command.tasks",
-                "Worker の担当を記録し、割り当て・報告・差し戻しを相手に送る（assign・reject・accept・withdraw・report・list・brief）"
+                "Worker の担当を記録し、割り当て・報告・差し戻しを相手に送る"
             )
         },
     },
@@ -375,7 +345,7 @@ pub const COMMANDS: &[Command] = &[
         text: || {
             msg!(
                 "cli.command.recall",
-                "フックが保管した、セッションの発言と実行したコマンドを探す（search・show・list・sweep・import。ホストが会話の記録を削除した後も探せる）"
+                "保管したセッションの発言と、実行したコマンドを探す"
             )
         },
     },
@@ -386,7 +356,7 @@ pub const COMMANDS: &[Command] = &[
         text: || {
             msg!(
                 "cli.command.phases",
-                "設定に書いたコマンドを、決まった時点（フェーズ）で確認なしに実行する（list。worker_add・worker_remove・task_accept・session_start）"
+                "設定に書いた、決まった時点で実行するコマンドを表示する"
             )
         },
     },
@@ -397,7 +367,7 @@ pub const COMMANDS: &[Command] = &[
         text: || {
             msg!(
                 "cli.command.schedule",
-                "決まった時刻の依頼を、watch が Organizer にメッセージで送る。持ち主が承認した定義だけを送る（list・approve。ハーネスはコマンドもスクリプトも実行しない）"
+                "決まった時刻に Organizer に送る依頼を表示して承認する"
             )
         },
     },
@@ -408,7 +378,7 @@ pub const COMMANDS: &[Command] = &[
         text: || {
             msg!(
                 "cli.command.stats",
-                "watch のイベントの記録と担当の記録から、Issue ごとの所要・セッションの 1 日・ユーザ待ち・クォータの推移を集計して、表と HTML のファイルに出力する"
+                "watch の記録と担当の記録を集計して、表と HTML のファイルに出力する"
             )
         },
     },
@@ -419,7 +389,7 @@ pub const COMMANDS: &[Command] = &[
         text: || {
             msg!(
                 "cli.command.tmp_owners",
-                "tmp/ の作業ディレクトリごとに、持ち主のセッションが生きているかを出す（tmp-workspace の skill が使う）"
+                "tmp/ の作業ディレクトリごとに、持ち主のセッションが生きているかを表示する"
             )
         },
     },
@@ -430,7 +400,7 @@ pub const COMMANDS: &[Command] = &[
         text: || {
             msg!(
                 "cli.command.tmp_clean",
-                "担当が終わった Worker の clone の作業用のディレクトリ（tmp/claude-*）のうち、会話が終わっているものを消す（--check は消すものを出すだけ）"
+                "担当が終了した Worker の clone の、残った作業用のディレクトリを削除する"
             )
         },
     },
@@ -441,7 +411,7 @@ pub const COMMANDS: &[Command] = &[
         text: || {
             msg!(
                 "cli.command.watch",
-                "このマシンのエージェントのセッション・quota・CLI のバージョン・status・ssh-agent を 1 枚の画面で見る dashboard（--once --json で panel を JSON で 1 回出す）"
+                "このマシンのエージェントのセッションと利用状況をダッシュボードに表示する"
             )
         },
     },
@@ -452,7 +422,7 @@ pub const COMMANDS: &[Command] = &[
         text: || {
             msg!(
                 "cli.command.sessions",
-                "生きているエージェントのセッションの一覧を出す（--json で機械が読む形。読むだけ）"
+                "動いているエージェントのセッションの一覧を表示する"
             )
         },
     },
@@ -460,23 +430,13 @@ pub const COMMANDS: &[Command] = &[
         name: "hook",
         group: Group::Checks,
         kind: Kind::Hook,
-        text: || {
-            msg!(
-                "cli.command.hook",
-                "hook の本体を起動する（hook <名前>。名前の一覧は hook --help）"
-            )
-        },
+        text: || msg!("cli.command.hook", "指定したフックの処理を実行する"),
     },
     Command {
         name: "doctor-cases",
         group: Group::Develop,
         kind: Kind::Dev,
-        text: || {
-            msg!(
-                "cli.command.doctor_cases",
-                "点検の判定表（package を入れて init した clone を基準に回す。ハーネスのリポジトリでだけ）"
-            )
-        },
+        text: || msg!("cli.command.doctor_cases", "点検のテーブルテストを実行する"),
     },
     Command {
         name: "check-derived",
@@ -485,7 +445,7 @@ pub const COMMANDS: &[Command] = &[
         text: || {
             msg!(
                 "cli.command.check_derived",
-                "空の clone にこの clone の実行ファイルで init して同梱の seed を当てた clone を派生の 1 回目として、check・doctor と Node の 1 回目を回す（ハーネスのリポジトリでだけ）"
+                "init して seed を適用した新しいリポジトリで、check・doctor・Node のチェックを実行する"
             )
         },
     },
@@ -496,7 +456,7 @@ pub const COMMANDS: &[Command] = &[
         text: || {
             msg!(
                 "cli.command.release_check",
-                "打つ tag の名前と crates/agents-harness/Cargo.toml のバージョンを照合する（tag を打つ前に。ハーネスのリポジトリでだけ）"
+                "tag の名前と crate のバージョンが一致するかを確認する"
             )
         },
     },
@@ -507,7 +467,7 @@ pub const COMMANDS: &[Command] = &[
         text: || {
             msg!(
                 "cli.command.harness_only",
-                "実行ファイルを入れて init しただけの clone で、bootstrap から check（hook）と doctor が通るかを見る（ハーネスのリポジトリでだけ）"
+                "ハーネスを入れただけの clone で、check と doctor が通るかを確認する"
             )
         },
     },
@@ -516,12 +476,7 @@ pub const COMMANDS: &[Command] = &[
         name: "release-assets",
         group: Group::Develop,
         kind: Kind::Dev,
-        text: || {
-            msg!(
-                "cli.command.release_assets",
-                "tag の commit から Release の資産（Linux・macOS の tar.gz と sha256）を target/release-assets/<tag>/ に作る（--no-tag で tag を打たずに作る。ハーネスのリポジトリでだけ）"
-            )
-        },
+        text: || msg!("cli.command.release_assets", "Release に添付するファイルを作る"),
     },
     // The ledger that bundles the template seeds
     Command {
@@ -531,7 +486,7 @@ pub const COMMANDS: &[Command] = &[
         text: || {
             msg!(
                 "cli.command.template_ledger",
-                "テンプレートの seed を同梱する台帳の [history] を同梱に合わせる（--check で食い違いを見る。ハーネスのリポジトリでだけ）"
+                "テンプレートの seed の過去のバージョンの一覧を更新する"
             )
         },
     },
@@ -543,7 +498,7 @@ pub const COMMANDS: &[Command] = &[
         text: || {
             msg!(
                 "cli.command.issue_refs",
-                "追跡済みのファイルの中の Issue 番号の参照を一覧にする（--no-gate で一覧だけ。ハーネスのリポジトリでだけ）"
+                "追跡しているファイルの Issue 番号の参照を一覧にする"
             )
         },
     },
@@ -555,7 +510,7 @@ pub const COMMANDS: &[Command] = &[
         text: || {
             msg!(
                 "cli.command.private_names",
-                "追跡済みのファイルに公開してはいけない名前が無いかを、リポジトリの外の一覧と照らす（ハーネスのリポジトリでだけ）"
+                "追跡しているファイルに公開してはいけない名前が無いかを確認する"
             )
         },
     },
@@ -567,7 +522,7 @@ pub const COMMANDS: &[Command] = &[
         text: || {
             msg!(
                 "cli.command.comment_language",
-                "コードのコメントと失敗の文（表明・panic!・expect）の日本語を一覧にする（--no-gate で一覧だけ。ハーネスのリポジトリでだけ）"
+                "コードのコメントと失敗のメッセージに残る日本語を一覧にする"
             )
         },
     },
@@ -578,7 +533,7 @@ pub const COMMANDS: &[Command] = &[
         text: || {
             msg!(
                 "cli.command.help_comments",
-                "ディスパッチャーのコメントの下位コマンドの説明の写しが -h の出力と一致するかを見る（--write で書き直す。ハーネスのリポジトリでだけ）"
+                "コードのコメントにコピーしたサブコマンドの説明が、ヘルプの出力と一致するかを確認する"
             )
         },
     },
@@ -590,7 +545,7 @@ pub const COMMANDS: &[Command] = &[
         text: || {
             msg!(
                 "cli.command.command_forms",
-                "役割文と skill に書いたコマンドの形（下位コマンド・動詞・フラグ）が -h の出力に在るかを見る（ハーネスのリポジトリでだけ）"
+                "役割文と skill に書いたコマンドの形が、ヘルプの出力にあるかを確認する"
             )
         },
     },
@@ -602,7 +557,7 @@ pub const COMMANDS: &[Command] = &[
         text: || {
             msg!(
                 "cli.command.commands_doc",
-                "人が一覧で読むコマンドリファレンス docs/commands.md と英語版が -h の出力と一致するかを見る（--write で書き直す。ハーネスのリポジトリでだけ）"
+                "コマンドリファレンスがヘルプの出力と一致するかを確認する"
             )
         },
     },
@@ -614,7 +569,7 @@ pub const COMMANDS: &[Command] = &[
         text: || {
             msg!(
                 "cli.command.doctor_doc",
-                "doctor の項目の文書にある条件の行が、コードの宣言と一致するかを確認する（--write で書き直す。ハーネスのリポジトリでだけ）"
+                "doctor の項目の文書にある条件が、コードの宣言と一致するかを確認する"
             )
         },
     },
@@ -626,7 +581,7 @@ pub const COMMANDS: &[Command] = &[
         text: || {
             msg!(
                 "cli.command.translations",
-                "届ける文書の訳と原文の節の対応表を書き直す（--check で食い違いを見る・<原文のパス> でそのファイルを表に足す。ハーネスのリポジトリでだけ）"
+                "配布する文書の訳と原文の節の対応表を書き直す"
             )
         },
     },
@@ -634,25 +589,35 @@ pub const COMMANDS: &[Command] = &[
         name: "exports",
         group: Group::Code,
         kind: Kind::Bun("code/check-exports.ts"),
-        text: || msg!("cli.command.exports", "import されていない export を検出する（Node）"),
+        text: || {
+            msg!(
+                "cli.command.exports",
+                "TypeScript の、どこからも import されていない export を検出する"
+            )
+        },
     },
     Command {
         name: "cycles",
         group: Group::Code,
         kind: Kind::Bun("code/check-cycles.ts"),
-        text: || msg!("cli.command.cycles", "親子のファイルの循環 import を検出する（Node）"),
+        text: || {
+            msg!(
+                "cli.command.cycles",
+                "親子の TypeScript ファイルの循環 import を検出する"
+            )
+        },
     },
     Command {
         name: "mocks",
         group: Group::Code,
         kind: Kind::Bun("code/check-mocks.ts"),
-        text: || msg!("cli.command.mocks", "無効になった mock を検出する（Node）"),
+        text: || msg!("cli.command.mocks", "テストの、無効になった mock を検出する"),
     },
     Command {
         name: "deps",
         group: Group::Code,
         kind: Kind::Bun("deps/check-deps.ts"),
-        text: || msg!("cli.command.deps", "宣言していない依存を検出する（Node）"),
+        text: || msg!("cli.command.deps", "package.json に宣言していない依存を検出する"),
     },
 ];
 
@@ -685,25 +650,27 @@ type Describe = fn() -> String;
 fn ported(name: &str) -> Option<(Describe, Main)> {
     match name {
         // harness version -h
-        // version — lists the pinned version, the installed version, and the version of the running package
+        // version — shows the pinned, installed and running versions of the harness
         //
-        // Lists the versions.
+        // Shows the pinned, installed and running versions of the harness.
         //
         //     harness version
         //
-        // It prints 3 lines.
+        // It prints 3 lines:
+        // - Pinned version: the value in .config/mise/conf.d/agents-harness.toml. Without that file it says "none" (install the harness with harness init).
+        // - Installed version: where the pinned version is installed, and the version of the harness there. If it is not installed, the reason (install it with harness install).
+        // - Running package: the version and path of this executable. If it is not the executable of the pinned version, it says so.
         //
-        // - Pinned version — in a repository that has the harness installed, the github:Vaduz/agents-harness line in conf.d
-        //   (.config/mise/conf.d/agents-harness.toml). Without conf.d, it adds that init installs the harness. The harness repository
-        //   does not pin a version (it runs the development build).
-        // - Installed version — the version and location of harness in the location that `mise where` returns. If it is not installed,
-        //   the reason. In the harness repository, the development build that is running now. If that differs from the version in the
-        //   Cargo.toml of the crate, it adds one line on how to fix it.
-        // - Version of the running package — the version and location of the executable that is running now. In a repository that has
-        //   the harness installed, if that is not the executable in the location of the pinned version, it adds that restart in the bootstrap form starts it again.
+        // The harness repository pins no version. Its second line shows the development build, with one more line on how to rebuild it when it is out of date.
+        //
+        // Exit codes:
+        //     0  printed
+        //     2  wrong arguments
+        //
+        // For details, see "Checking after an upgrade" of docs/en/upgrade.md in the harness repository.
         "version" => Some((agents::version::description, agents::version::main)),
         // harness doctor -h
-        // doctor — inspect the settings (what is in effect and what is not)
+        // doctor — inspects which settings are in effect and which are not
         //
         // Inspects the agent settings item by item and prints one line per item. An item that has a problem also gets the next step.
         //
@@ -751,74 +718,63 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         // For details, see src/agents_harness/docs/checks.md#欄の値と項目の状態.
         "doctor" => Some((agents::doctor::help::description, agents::doctor::main)),
         // harness install -h
-        // install — installs the pinned version with mise (skips it if already installed), points core.hooksPath of this clone, and applies the seed of the bundled template to a clone with the record (derived repositories)
+        // install — installs the pinned version and sets up this clone
         //
-        // Installs the pinned version with mise and applies the seeds of the bundled template.
+        // Installs the pinned version of the harness and sets up this clone.
         //
         //     harness install
         //
-        // In a derived repository, it installs the version in conf.d (.config/mise/conf.d/agents-harness.toml) with mise (it does
-        // nothing if that version is already installed) and prints the location and the version on one line. Whether it is installed is
-        // judged by whether `mise where` returns a location and the harness directly under it can be started (with the github backend,
-        // mise install fetches again for a pin with a v prefix).
-        // The bootstrap installs the harness before starting it when it is missing, so it is usually installed by the time this runs.
-        // When it is installed, this command also points core.hooksPath of this clone at the tracked hook directory, only under the same
-        // conditions as the SessionStart hook, and prints one line when it does (it prints nothing when it does not; doctor item C12 gives
-        // the reason and the steps). This lets the commits of a session pass the checks before a commit even in a clone where the harness
-        // could not be started at the beginning of the session and the installation succeeded later.
+        // Run it in a clone of a repository with the harness installed. The bootstrap also installs the harness before starting it when it is missing, so it is usually installed already.
         //
-        // Then it applies the seeds of the bundled template with the same judgment as `template apply`, without flags (→
-        // docs/distribution.md#seed). It does not apply them in the following 3 cases; in each it prints the reason
-        // on one line and skips.
+        // What it does, in order:
+        // - Installs the version in .config/mise/conf.d/agents-harness.toml with mise. Does nothing if it is installed.
+        // - Points core.hooksPath at the harness git hooks, under the conditions of harness git-hooks. When it does not point it, it prints nothing (harness doctor item C12 gives the reason).
+        // - Applies the bundled template seeds with the same judgment as harness template apply, without flags. The files it writes and the record are staged with git add. Nothing is committed.
+        // - In a clone with the setting [docs] search_tokenizer = "sudachi", installs the dictionary with mise if it is missing (up to 540 seconds).
         //
-        // - Inside CI (the environment variable CI or GITHUB_ACTIONS is not empty and is neither false nor 0), so that seeds are not
-        //   written to a CI checkout.
-        // - A clone without the record (.config/agent-harness-template.toml). install passes the delivered permissions.allow rules
-        //   without a confirmation, so the first application to a clone without the record (which places every seed that is missing) is
-        //   left to a person. It writes nothing and prints the summary of what applying would do, and the steps: look with
-        //   `template apply --check`, decline the units you do not want with `--decline`, and then run `template apply`. A clone where
-        //   init applied the seeds has the record.
-        // - A cloud session (Claude Code on the web; the environment variable CLAUDE_CODE_REMOTE is true). There, merely running the
-        //   install that the guard's refusal names would stage seeds that nobody asked for. It compares but writes nothing; when there
-        //   is a difference, one line says so and how to apply it (and, for files that cannot be applied, their names and why); when there
-        //   is none, it prints the same "no differences" line as outside the cloud.
+        // The seeds are not applied, and the reason is printed:
+        // - Inside CI: the environment variable CI or GITHUB_ACTIONS is set and is not empty, false or 0.
+        // - In a clone without the record .config/agent-harness-template.toml. Apply them with harness template apply.
+        // - In a Claude Code on the web session (the environment variable CLAUDE_CODE_REMOTE is true). If there is a difference, the steps to apply it are printed, with the names and reasons of files that cannot be applied. If the running version differs from the pin, no comparison is made.
+        // - When the executable of the pinned version cannot be started.
         //
-        // When the running executable is not the one in the location of the pinned version, it hands over to `template apply` of the
-        // executable in that location (so that the bundle of the pinned version is applied). When there is no difference, it prints only
-        // the summary line. When there is something to write or a file that cannot be applied, it prints the same list, what was done,
-        // and what to do next as `template apply`. As `template apply` does, it stages the files it wrote and the record, with `git add` naming each path
-        // (it does not commit; when it passed to `template apply` of the executable in the location, that `template apply` stages them). In the cases where it does not apply, it writes nothing,
-        // so it stages nothing either. It has no overwrite flag (only `template apply --overwrite` has one).
+        // If the running executable is not the pinned version, the seeds are applied by template apply of the pinned version. There is no overwrite flag (use harness template apply --overwrite).
         //
-        // The exit code is 1 when the harness cannot be installed, when a file cannot be applied, or when it stopped before applying (the
-        // record cannot be read, for example), and 0 otherwise (also 0 when the template was skipped). In a cloud session, it is 0 also
-        // when a file cannot be applied or the record cannot be read (the reason is printed). In the harness repository, it neither
-        // installs the harness nor applies the template, and only points core.hooksPath under the same conditions (in the harness
-        // repository the bootstrap builds before starting the harness, so the bootstrap's install, which the guard lets through when it
-        // stops because there is no build, does both the build and the pointing).
+        // In the harness repository, it neither installs the harness nor applies the seeds; it only points core.hooksPath (the dictionary is still installed).
         //
-        // In a clone that chose Sudachi for the document search (setting `[docs] search_tokenizer = "sudachi"`), in either repository, the
-        // dictionary is installed with mise when it is missing (the limit is 540 seconds, and it is tried even when the hook at the start of a
-        // session remembers a failure). When it cannot be installed, one line says why and the exit code is 1. The executable holds where to
-        // fetch it from and its checksum.
+        // Exit codes:
+        //     0  success, also when the seeds were not applied
+        //     1  no pinned version, cannot install, cannot install the dictionary, a file cannot be applied, or it stopped before applying
+        //     2  wrong arguments
+        // In a Claude Code on the web session, it is 0 also when a file cannot be applied or the record cannot be read.
+        //
+        // For details, see "Applying with harness install" of docs/en/upgrade.md in the harness repository.
         "install" => Some((agents::install::description, agents::install::main)),
         // harness git-hooks -h
-        // git-hooks — points the git hook location (core.hooksPath) of this clone
+        // git-hooks — points the git hooks of this clone at the harness hooks
         //
-        // Points the git hook directory of this clone (core.hooksPath) at the directory that the harness tracks.
+        // Points the git hooks location of this clone (core.hooksPath) at the hooks directory that the harness tracks.
         //
-        //     harness git-hooks           point it (only when the conditions are met)
-        //     harness git-hooks --check   only report whether it may be pointed
+        //     harness git-hooks           point it, only when the conditions are met
+        //     harness git-hooks --check   write nothing; report whether it can be pointed
         //
-        // Whether it may be pointed is decided in one place, githooks (sync, init, the SessionStart hook session-start-tools, and
-        // doctor item C12 call the same function). When the conditions are not met, it writes nothing and prints the reason and the steps.
+        // Conditions (sync, init, the hook at the start of a session and doctor item C12 use the same):
+        // - It is a git repository and the harness pre-commit hook exists.
+        // - core.hooksPath is unset, or points at a directory the harness used before.
+        // - The settings file can be read and [git.pre_commit] provider is empty.
+        // - .git/hooks has no hook other than samples. The harness's own pre-commit may be there.
         //
-        // It exits 0 even when it does not point the directory, so that this CI step does not turn red in a derived repository that
-        // uses a tool that installs hooks (a provider). Doctor item C12 reports that the directory is not pointed. It exits 1 only when
-        // it tried to write and could not.
+        // If a condition is not met, it writes nothing and prints the reason and the steps.
+        //
+        // Exit codes:
+        //     0  pointed, already pointed, or not pointed because a condition is not met
+        //     1  it tried to write and could not
+        //     2  wrong arguments
+        //
+        // For details, see "Files placed in an installed repository" of docs/en/install.md in the harness repository.
         "git-hooks" => Some((agents::git_hooks::description, agents::git_hooks::main)),
         // harness publish-check -h
-        // publish-check — stops names and addresses that must not be published from getting into commits and pushes (started by the git hooks)
+        // publish-check — stops names and addresses that must not be published from getting into commits and pushes
         //
         // publish-check — stops names and addresses that must not be published from getting into commits and pushes. The git hooks start it
         //
@@ -848,7 +804,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         "commands-doc" => Some((devtools::commands_doc::description, devtools::commands_doc::main)),
         "doctor-doc" => Some((devtools::doctor_doc::description, devtools::doctor_doc::main)),
         // harness check -h
-        // check — run the checks before a commit (--harness for the checks of the harness itself, --plan for the plan only)
+        // check — runs the checks before a commit
         //
         // Runs the commands (steps) written in the settings file before a commit, and ends with exit code 1 if any of them fails.
         //
@@ -887,7 +843,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         // For details, see src/agents_harness/docs/checks.md#commit-前の検査は言語を知らない.
         "check" => Some((checks::description, checks::main)),
         // harness lint -h
-        // lint — runs the linters chosen by file extension
+        // lint — runs the linter for each file extension
         //
         // Runs the linters chosen by the extensions of the tracked files, and ends with exit code 1 if there is a finding.
         //
@@ -910,7 +866,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //     2  unknown flag
         "lint" => Some((lint::run::description, lint::run::main)),
         // harness coverage -h
-        // coverage — measures test coverage, and fails when the tests do not cover enough of the changed lines
+        // coverage — measures test coverage and fails when the changed lines are not tested enough
         //
         // Measures the test coverage of the languages in the repository, and ends with exit code 1 if the tests do not cover enough of the lines the commit changes.
         //
@@ -937,7 +893,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //     2  wrong arguments
         "coverage" => Some((coverage::run::description, coverage::run::main)),
         // harness size -h
-        // size — reports files, functions and argument lists that are over their limit as errors
+        // size — fails on files, functions and argument lists that are over their limit
         //
         // Measures the code size of the languages in the repository, and ends with exit code 1 if anything is over its limit.
         //
@@ -960,7 +916,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //     2  wrong arguments, or the file of --findings cannot be read or has the wrong form
         "size" => Some((size::run::description, size::run::main)),
         // harness ts-syntax -h
-        // ts-syntax — checks that the tracked TypeScript parses
+        // ts-syntax — checks the syntax of the tracked TypeScript
         //
         // Checks that the tracked TypeScript files parse, and ends with exit code 1 if a file does not.
         //
@@ -982,7 +938,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         // For details, see src/agents_harness/docs/languages.md#ルートに-packagejson-を置かない.
         "ts-syntax" => Some((lint::ts_syntax::description, lint::ts_syntax::main)),
         // harness docs -h
-        // docs — check that the paths, links and headings in the documents exist
+        // docs — checks that the paths, links and headings in the documents exist
         //
         // Checks that the paths, links and headings referred to in documents exist, prints the problems, and ends with exit code 1 if there are any.
         //
@@ -1021,7 +977,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         // For details, see src/agents_harness/docs/documentation.md#文書の検査は-4-本.
         "docs" => Some((doc::check_docs::description, doc::check_docs::main)),
         // harness markup -h
-        // markup — check the Markdown notation of the documents
+        // markup — checks the Markdown notation of the documents
         //
         // Checks the Markdown notation of documents, prints the notation that is not allowed, and ends with exit code 1 if there is any.
         //
@@ -1050,7 +1006,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         // For details, see src/agents_harness/docs/documentation.md#使ってよい記法は-6-つ.
         "markup" => Some((doc::check_markup::description, doc::check_markup::main)),
         // harness terms -h
-        // terms — check the documents for old terms (--staged for only the .md files being committed)
+        // terms — checks the documents for old terms
         //
         // Checks documents for old terms, shows the word to use for each, and ends with exit code 1 if there is any.
         //
@@ -1083,7 +1039,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         // For details, see src/agents_harness/docs/documentation.md#用語の正本は-termsmd-に置く.
         "terms" => Some((doc::check_terms::description, doc::check_terms::main)),
         // harness claims -h
-        // claims — lists identifiers that are not in the source, and countable claims
+        // claims — lists the identifiers in the documents that are not in the source, and the countable claims
         //
         // Lists the identifiers in the documents that are not in the source, and the countable claims, and ends with exit code 1 if an identifier is not declared.
         //
@@ -1107,7 +1063,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         // For details, see src/agents_harness/docs/documentation.md#定期精査のうち-commit-を止めるのは識別子だけ.
         "claims" => Some((doc::doc_claims::description, doc::doc_claims::main)),
         // harness drift -h
-        // drift — orders sections by how often only the code they refer to changed
+        // drift — orders document sections by how often only the code they refer to changed
         //
         // Prints the sections of the documents in the order of how often only the code they refer to changed. Use it to decide what to reread first.
         //
@@ -1131,7 +1087,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         // For details, see src/agents_harness/docs/documentation.md#定期精査のうち-commit-を止めるのは識別子だけ.
         "drift" => Some((doc::doc_drift::description, doc::doc_drift::main)),
         // harness doc-search -h
-        // doc-search — searches the sections of the documents for the terms of a query
+        // doc-search — searches the sections of the documents for words
         //
         // Prints the sections of the tracked documents that hold the terms of a query, best first. Use it to search for past decisions and rules without knowing their wording.
         //
@@ -1185,7 +1141,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //     2  wrong arguments (without a slug, this text is printed too)
         "adr-next" => Some((doc::adr_next::description, doc::adr_next::main)),
         // harness link-inventory -h
-        // link-inventory — makes the list of links between documents (used by the doc-link-audit skill)
+        // link-inventory — lists the links between documents
         //
         // Follows the `.md` links from AGENTS.md and writes a TSV list with one line per link. It is used for the semantic audit of links between documents.
         //
@@ -1210,7 +1166,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         // For details, see src/agents_harness/skills/doc-link-audit/SKILL.md#文書間リンクの意味監査.
         "link-inventory" => Some((doc::link_inventory::description, doc::link_inventory::main)),
         // harness link-sweep -h
-        // link-sweep — prints the forms in the link list that a command can judge (used by the doc-link-audit skill)
+        // link-sweep — prints the mismatches in the link list that a command can judge
         //
         // Prints the forms that a command can judge in the link list made by `harness link-inventory`. Run it before reading, to reduce what has to be read by hand.
         //
@@ -1233,7 +1189,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         // For details, see src/agents_harness/skills/doc-link-audit/SKILL.md#文書間リンクの意味監査.
         "link-sweep" => Some((doc::link_sweep::description, doc::link_sweep::main)),
         // harness guard-cases -h
-        // guard-cases — runs the guard case table specific to this clone (.config/agent-harness-cases.toml)
+        // guard-cases — runs the guard case table that this clone adds
         //
         // Runs the guard case table specific to the derived repository (.config/agent-harness-cases.toml).
         //
@@ -1280,62 +1236,54 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         // - 2 — arguments were given (it takes none).
         "guard-cases" => Some((agents::guard_cases::description, agents::guard_cases::main)),
         // harness sync -h
-        // sync — makes the delivered files and the wiring match the installed version (--check to only look, --to <tag> to upgrade)
+        // sync — makes the harness files and hook settings match the pinned version
         //
-        // Makes the delivered files and the wiring match the installed version.
+        // Makes the files and hook settings of a repository with the harness installed match the pinned version.
         //
-        //     harness sync           make them match
-        //     harness sync --check   only print the differences (writes nothing)
-        //     harness sync --to <tag>   raise the version, then make them match
-        //     harness sync --to [latest]   raise to the latest Release (omit the tag or give latest)
+        //     harness sync                  make them match
+        //     harness sync --check          write nothing; print the differences
+        //     harness sync --to <tag>       change the pinned version to <tag>, then make them match
+        //     harness sync --to [latest]    upgrade to the latest Release
         //
-        // `--to <tag>` installs the version with mise if it is not installed, rewrites the version in conf.d
-        // (.config/mise/conf.d/agents-harness.toml), and, if the executable in that version's location differs from the executable that
-        // is running now, hands over to that executable's sync (so that the files of the pinned version are delivered by the code of
-        // that version). If it cannot install the version, it writes nothing. When the tag is omitted or
-        // is latest, it raises to the latest Release (mise latest; this follows minimum_release_age in the user's mise), and if the
-        // latest cannot be determined, it writes nothing and stops with 1.
+        // The target is the git working tree of the directory you run it in. The list of delivered files is in harness-delivery.toml, bundled with the harness.
         //
-        // The target is the clone at cwd. The source of truth for what is delivered is the bundled harness-delivery.toml, and it is not
-        // copied here.
+        // What is made to match:
+        // - Harness files: content and executable bit become the bundled version. Paths inside delivered .md files are rewritten so that they open in this repository, and compared after the rewrite.
+        // - Files delivered before that this version does not deliver: deleted. The list delivered before is in delivered of .agents/harness/harness-pin.toml.
+        // - Copies of seeds that are no longer delivered: deleted if unedited, also in a repository that has no delivered list.
+        // - Files in a destination directory that are not on the list: listed, not deleted.
+        // - Absolute paths, paths that contain .. and paths inside .git: not deleted.
+        // - Symlinks: created again. If a real file is there, or a parent is a symlink, nothing is written and it is listed.
+        // - .claude/settings.json: only the keys that the harness manages are merged.
+        // - core.hooksPath: pointed at the harness git hooks only when the conditions are met. They are those of harness git-hooks.
         //
-        // - The delivered files are made to match the bundled content exactly. Both the content and the executable bit are compared.
-        //   The executable bit is decided by executable in the list. Delivered .md files are delivered with the
-        //   names in them rewritten to forms that can be opened in the clone of the derived repository, and they are compared after the
-        //   rewrite.
-        // - Files that were delivered before and are not delivered by this version are deleted. What to delete is taken from the
-        //   delivered field of the version pin file (.agents/harness/harness-pin.toml). In a clone without the record, nothing is deleted.
-        //   Absolute paths and paths that contain .. are not deleted. Files in a delivery location that are neither in the record nor in
-        //   the list are not deleted but listed. The record is updated by rewriting only the delivered block, keeping the other keys and
-        //   the comments.
-        // - Symlinks are created again. When a real file is at the place of the symlink, or when a symlink sits in a parent, it writes
-        //   nothing and reports it. However, if the symlink in the parent is one that is deleted in the same run, it writes after the
-        //   deletion.
-        // - .claude/settings.json is merged item by item, only for the keys that merge in the list names. Lists are merged as a union.
-        //   For hooks, only the items of the harness (those that point to the bootstrap) are replaced. The order of keys stays as it is
-        //   in the local file.
-        // - The git hook directory (core.hooksPath) is pointed according to the decision of githooks.
-        // - The output has 2 parts. The first part prints "what will be touched" before writing. --check ends after the first part and
-        //   exits 1 if there is a difference in the delivered files, symlinks, merged keys, or the record (repointing core.hooksPath is
-        //   not counted). The second part prints "what was done" and "What to do next".
-        // - When it has finished writing, sync itself stages, by `git add` with each path named, the files it delivered, rewrote or
-        //   removed (it does not commit. It does not use `git add -A` or `git add .`, and it does not touch changes that were staged
-        //   outside sync or edits that are not staged). If the records (the version pin file and conf.d) have uncommitted changes, it stages
-        //   them too. "What to do next" tells the number of staged files. When `git add` fails (for example `.git/index.lock` exists),
-        //   the exit code stays what the other stages decide, and "What to do next" shows the combined `git add` line and leaves it to
-        //   the user. --check stages nothing and lists the paths it would stage. When `--to` hands over to the sync of the pinned version
-        //   and that sync ends successfully, the handing-over side also stages, naming paths from the record (delivered), conf.d and the
-        //   merged-into files whose content changed (the sync handed over to may be an older version that does not stage; if it already staged, nothing is
-        //   added). The automatic version upgrade (at the start of a session) is a separate flow and commits by itself.
-        // - sync without `--to` writes nothing and stops with 2, even with --check, if the running version differs from the version
-        //   pinned in conf.d (delivering the bundle of a different version makes sync --check of the pinned version report differences). Even if the version string in conf.d differs, it passes when the executable in the location of the
-        //   pinned version (the one the bootstrap starts) reports the running version, and a clone without a pin is not checked. To
-        //   deliver with the pinned version, run sync --to <pinned version>; to raise to the running version, run sync --to <that
-        //   version>.
-        // - In the harness repository itself, it writes nothing and stops with 2 (it is the source of the delivery, not a destination).
+        // --to:
+        // - If the version is not installed, mise installs it. Then the version in .config/mise/conf.d/agents-harness.toml is rewritten and the executable of that version makes them match. If it cannot be installed, nothing is written.
+        // - With the tag omitted or latest, mise latest looks up the latest Release, following minimum_release_age of your mise. If it cannot, nothing is written.
+        // - A prerelease version cannot be named.
+        // - With --check, only the pinned version is compared; differences in files are not printed.
+        //
+        // Without --to:
+        // - If the running version differs from the pinned version, nothing is written, with --check too. A repository with no pin is not compared.
+        //
+        // Output:
+        // - Before writing, "what will be touched" is printed. --check ends here and prints the paths that sync would stage.
+        // - After writing, "what was done" and "next steps" are printed.
+        //
+        // After writing:
+        // - The files delivered, rewritten or deleted, and uncommitted version pin files, are staged with git add naming each path. Nothing is committed, and no other change is staged.
+        // - If git add fails, "next steps" shows the git add line to run. The exit code does not change.
+        //
+        // Exit codes:
+        //     0  written, or no differences (with --check too)
+        //     1  --check found differences (where core.hooksPath points is not counted); a file cannot be written; or it stopped with a reason (cannot install, cannot determine the latest Release, a prerelease version, an unreadable record and so on)
+        //     2  wrong arguments, the running version differs from the pinned one, or the harness repository
+        // When --to handed over to the sync of the pinned version, the exit code is that sync's.
+        //
+        // For details, see "Upgrading" of docs/en/upgrade.md in the harness repository.
         "sync" => Some((agents::sync::description, agents::sync::main)),
         // harness init -h
-        // init — installs the harness into a repository that does not have it yet (--target (default: the clone of cwd), --version, --dry. Also applies the seeds (files placed once at first); --no-template skips them)
+        // init — installs the harness into a repository that does not have it yet
         //
         // Installs the harness into a repository that does not have it yet.
         //
@@ -1396,7 +1344,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         // For details, see "Installing the harness" of docs/en/install.md in the harness repository.
         "init" => Some((agents::init::description, agents::init::main)),
         // harness template -h
-        // template — applies the seeds (files placed once at first) unit by unit; a unit is a group of files (apply [<unit>...], --check, --decline <unit>, --overwrite <unit>, --resolved <path>)
+        // template — applies the template seeds to the repository
         //
         // Applies the template seeds bundled in the harness (files placed once at first, which this repository edits afterwards) to the clone of the current directory.
         //
@@ -1444,7 +1392,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         // For the details, see "Receiving seed updates" of docs/en/upgrade.md in the harness repository.
         "template" => Some((agents::template::command::description, agents::template::command::main)),
         // harness config -h
-        // config — reads and writes the settings (.config/agent-harness.toml) by a dialogue, or by get / set (no argument: the dialogue; get <section>.<key>; set <section>.<key> <value>. --check shows the difference and writes nothing)
+        // config — reads and writes the values in the harness settings file
         //
         // Reads and writes keys of the settings file (.config/agent-harness.toml), by answering questions or with get and set.
         //
@@ -1518,7 +1466,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         // For details, see src/agents_harness/docs/multi-agent.md#起動の形.
         "start" => Some((start::description, start::main)),
         // harness stop -h
-        // stop — ends the agents of the repository's tmux session and closes the session (--force goes past the stop conditions, --check only shows the plan)
+        // stop — ends the agents of the repository's tmux session and closes the session
         //
         // Ends the agents of the repository's tmux session, then closes the session. The reverse of `harness start`.
         //
@@ -1554,7 +1502,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         // For details, see src/agents_harness/docs/multi-agent.md#起動の形.
         "stop" => Some((stop::description, stop::main)),
         // harness restart -h
-        // restart — a session restarts claude or codex in its own pane, and an Organizer can restart Worker panes too (--check only shows the plan)
+        // restart — restarts claude or codex in a pane
         //
         // Restarts claude or codex in the pane of an Organizer or a Worker.
         //
@@ -1614,7 +1562,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         // For details, see src/agents_harness/docs/multi-agent.md#起動の形.
         "restart" => Some((restart::description, restart::main)),
         // harness workers -h
-        // workers — adds, removes and reopens Worker panes, and changes the model and effort of a running Worker (--check only shows the plan)
+        // workers — adds, removes and reopens Worker panes, and changes the model and effort of a Worker
         //
         // Adds, removes and reopens Worker panes, and changes the model and effort of a running Worker.
         //
@@ -1669,7 +1617,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         // For details, see src/agents_harness/docs/multi-agent.md#起動の形.
         "workers" => Some((workers::description, workers::main)),
         // harness tmp-owners -h
-        // tmp-owners — shows, for each working directory under tmp/, whether its owning session is alive (used by the tmp-workspace skill)
+        // tmp-owners — shows whether the owning session of each working directory under tmp/ is alive
         //
         // Shows, for each working directory under tmp/, whether the session that owns it is alive.
         //
@@ -1691,7 +1639,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         // For details, see src/agents_harness/docs/agent-rules.md#他のセッションの作業ディレクトリを踏まない.
         "tmp-owners" => Some((skill::tmp_owners::description, skill::tmp_owners::main)),
         // harness tmp-clean -h
-        // tmp-clean — Deletes the working directories (tmp/claude-*) of a Worker clone whose task is over, those whose conversation is over (--check only says what would go)
+        // tmp-clean — deletes the leftover working directories of a Worker clone whose task is over
         //
         // Deletes the working directories of a Worker's clone whose task is over, when their conversation has ended.
         //
@@ -1725,7 +1673,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         // For details, see src/agents_harness/docs/agent-rules.md#作業用のファイルはリポジトリの-tmp-に置く.
         "tmp-clean" => Some((tmp_clean::description, tmp_clean::main)),
         // harness watch -h
-        // watch — a dashboard that shows the agent sessions, quotas, CLI versions, status pages, and ssh-agent of this machine on one screen (--once --json prints the panel once as JSON)
+        // watch — shows the agent sessions and usage of this machine on a dashboard
         //
         // A dashboard that shows the agent sessions, quotas, CLI versions, status pages, and ssh-agent of this machine on one screen.
         //
@@ -1764,7 +1712,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         // The conditions of a pull, the branch, blocked (`pull_blocked`), afterPull (`[[watch.after_pull]]`), and how to write the servers are in "Clone groups" of docs/en/dashboard.md in the harness repository.
         "watch" => Some((watch::cli::run::description, watch::cli::run::main)),
         // harness sessions -h
-        // sessions — prints the live agent sessions (--json for the machine-readable form. Only reads)
+        // sessions — lists the live agent sessions
         //
         // Prints the live agent sessions (Claude and Codex) and ends.
         //
@@ -1778,7 +1726,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         // On an OS without /proc (macOS), the Codex rows, the Claude rows with no record, and role are not shown.
         "sessions" => Some((watch::cli::sessions::description, watch::cli::sessions::main)),
         // harness message -h
-        // message — sends messages between Claude and Codex sessions (send, read, list. When the target is idle, one notice line is typed into its pane)
+        // message — sends messages between Claude and Codex sessions
         //
         // Sends messages between the Claude and Codex sessions that are running on this machine.
         //
@@ -1834,7 +1782,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         // For details, see src/agents_harness/docs/multi-agent.md#メッセージの流れ.
         "message" => Some((message::description, message::main)),
         // harness tasks -h
-        // tasks — Records Workers' tasks (which clone holds which Issue) (assign, reject, accept, withdraw, report, list, brief; an assignment and a report also tell the other side)
+        // tasks — records the Workers' tasks, and sends assignments, reports and rejections
         //
         // Records the tasks of the Workers (which clone holds which Issue, and how far it has come), and sends assignments, reports and rejections to the other side.
         //
@@ -1893,7 +1841,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         // For details, see src/agents_harness/docs/multi-agent.md#organizer-と-worker.
         "tasks" => Some((tasks::description, tasks::main)),
         // harness phases -h
-        // phases — Run the commands of the settings at set points (phases) with no confirmation (list; worker_add, worker_remove, task_accept, session_start)
+        // phases — shows the commands that the settings run at set points
         //
         // Runs the commands named in the settings at set points (phases), with no confirmation. phases list shows what each phase would run, and runs nothing.
         //
@@ -1933,7 +1881,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         // For details, see src/agents_harness/docs/configuration.md#決まった時点で回すコマンドは-phase-に書く.
         "phases" => Some((phases::description, phases::main)),
         // harness schedule -h
-        // schedule — The watch sends requests at set times to the Organizer as messages, only for definitions the owner approved (list, approve; the harness runs no command or script)
+        // schedule — lists and approves the requests sent to the Organizer at set times
         //
         // The watch sends requests at set times to the repository's Organizer as messages. Only the text is sent: the harness runs no command and no script.
         //
@@ -1974,7 +1922,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         // For details, see src/agents_harness/docs/multi-agent.md#organizer-と-worker.
         "schedule" => Some((schedule::description, schedule::main)),
         // harness recall -h
-        // recall — Search what was said and run in sessions, as the hooks kept it (search, show, list, sweep, import; it works after the host has deleted its records)
+        // recall — searches the saved messages and commands of sessions
         //
         // Searches the words of sessions and the commands their agents ran, as the hooks kept them. It works after the host has deleted the conversation records.
         //
@@ -2038,7 +1986,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         // For details, see src/agents_harness/docs/configuration.md#ふるまいのオン--オフも設定に出す.
         "recall" => Some((recall::description, recall::main)),
         // harness stats -h
-        // stats — Tally the watch's event log and the record of tasks into tables and an HTML file: time per Issue, each session's day, waiting for the user, and the quota
+        // stats — tallies the watch and task records into tables and an HTML file
         //
         // Tallies the event log written by watch and the record of tasks (harness tasks), and prints tables and an HTML file.
         //
@@ -2102,12 +2050,7 @@ pub fn usage() -> String {
         .collect();
     msg!(
         "cli.usage",
-        "使い方: harness <下位コマンド> [引数...]\n\
-         hook の配線と git の hook は、派生リポジトリでは bootstrap の .agents/harness/bin/bootstrap から、ハーネスの\
-         リポジトリでは src/agents_harness/bin/bootstrap から同じ下位コマンドを起動する\n\n\
-         下位コマンド:\n{rows}\n\n\
-         引数はそのまま行き先へ渡す。<下位コマンド> --help は、行き先の道具の冒頭の説明\
-         （何を見て、どう使うか）を出して終わる。",
+        "使い方: harness <サブコマンド> [引数...]\n\nフックの設定と git のフックは、ハーネスを入れたリポジトリでは .agents/harness/bin/bootstrap から、ハーネスのリポジトリでは src/agents_harness/bin/bootstrap から、同じサブコマンドを起動する。\n\nサブコマンド:\n{rows}\n\n引数はそのままサブコマンドに渡す。harness <サブコマンド> --help は、そのサブコマンドの説明を表示する。",
         rows = rows.join("\n\n")
     )
 }
@@ -2116,7 +2059,7 @@ fn hook_usage() -> String {
     let names: Vec<String> = HOOKS.iter().map(|name| format!("  {name}")).collect();
     msg!(
         "cli.hook_usage",
-        "使い方: harness hook <名前> [引数...]\n\nhook の名前:\n{names}",
+        "使い方: harness hook <名前> [引数...]\n\nフックの名前:\n{names}",
         names = names.join("\n")
     )
 }
@@ -2160,7 +2103,7 @@ pub fn run(args: &[String]) -> i32 {
     let Some(command) = COMMANDS.iter().find(|command| command.name == first.as_str()) else {
         eprintln!(
             "{}\n\n{}",
-            msg!("cli.unknown_command", "知らない下位コマンド: {name}", name = first),
+            msg!("cli.unknown_command", "知らないサブコマンド: {name}", name = first),
             usage()
         );
         return 2;
@@ -2182,7 +2125,7 @@ pub fn run(args: &[String]) -> i32 {
             "{}",
             msg!(
                 "cli.dev_only",
-                "{name} はハーネスのリポジトリ（agents-harness）でだけ回す",
+                "{name} はハーネスのリポジトリ（agents-harness）でだけ実行できる",
                 name = command.name
             )
         );
@@ -2216,7 +2159,7 @@ fn run_hook(rest: &[String]) -> i32 {
     if !HOOKS.contains(&name.as_str()) {
         eprintln!(
             "{}\n\n{}",
-            msg!("cli.unknown_hook", "知らない hook: {name}", name = name),
+            msg!("cli.unknown_hook", "知らないフック: {name}", name = name),
             hook_usage()
         );
         return 2;

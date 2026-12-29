@@ -17,43 +17,35 @@ use crate::{config, githooks, msg, pin, sudachi_dict};
 pub fn description() -> String {
     msg!(
         "install.help",
-        "固定したバージョンを mise で入れ、同梱したテンプレートの seed を当てる。
+        "固定したバージョンのハーネスをインストールして、この clone をセットアップする。
 
     harness install
 
-派生リポジトリでは、conf.d（.config/mise/conf.d/agents-harness.toml）のバージョンを mise で入れ（入っていれば何もしない）、
-置き場とバージョンを 1 行出す。入っているかは、`mise where` が置き場を返し、その直下の harness を起動できるかで見る
-（github backend では、v の付いた固定に対して mise install が取得に行くため）。
-bootstrap は、入っていなければ入れてから起動するので、ここに来た時点でたいてい入っている。
-入っていれば、この clone の core.hooksPath も、SessionStart の hook と同じ条件を満たすときだけ追跡する hook の置き場へ
-向け、向けたら 1 行出す（向けないときは黙る。理由と手順は doctor の C12 が出す）。セッションの頭で harness を起動できず、
-途中で導入が通った clone でも、そのセッションの commit が commit 前の検査を通るようにするため。
+ハーネスを入れたリポジトリの clone で実行する。bootstrap もハーネスが無ければインストールしてから起動するので、たいていは、もうインストールされている。
 
-続けて、同梱したテンプレートの seed を `template apply` と同じ判定で、フラグなしで当てる（→
-{ref:docs/distribution.md#seed}）。当てないのは次の 3 つで、どれも理由を 1 行出して飛ばす。
+順に行うこと:
+- .config/mise/conf.d/agents-harness.toml のバージョンを mise でインストールする。入っていれば何もしない。
+- core.hooksPath をハーネスの git のフックに向ける。条件は harness git-hooks と同じ。向けないときは何も表示しない（理由は harness doctor の C12 が表示する）。
+- 同梱のテンプレートの seed を、harness template apply と同じ判定で、フラグなしで適用する。書いたファイルと記録は git add でステージする。commit はしない。
+- 設定 [docs] search_tokenizer = \"sudachi\" の clone では、辞書が無ければ mise でインストールする（{seconds} 秒まで）。
 
-- CI の中（環境変数 CI か GITHUB_ACTIONS が空でなく、false・0 でもない）。CI の checkout に seed を書かないため。
-- 記録（.config/agent-harness-template.toml）の無い clone。install は届ける permissions.allow の規則で確認なしに通るので、
-  記録の無い clone の 1 回目（手元に無い seed を全部置く）は人が打つ。書かずに、当てたときの要約と、`template apply --check`
-  で見て要らない単位を `--decline` で断ってから `template apply` を打つ案内を出す。init が seed を当てた clone には記録が在る。
-- クラウドのセッション（Claude Code on the web。環境変数 CLAUDE_CODE_REMOTE が true）。クラウドでは、guard の拒否が案内する
-  install を打つだけで、頼まれていない seed がステージされるため。差は比べるが書かず、差が在れば、在ることと当てる手順を 1 行で
-  出し（当てられないファイルが在れば、その名前と理由も出す）、差が無ければ、クラウドの外と同じ「差は無い」の 1 行を出す。
+次のときは seed を適用せず、理由を表示する:
+- CI の中。環境変数 CI か GITHUB_ACTIONS があり、空・false・0 でないとき。
+- 適用の記録 .config/agent-harness-template.toml が無い clone。harness template apply で適用する。
+- Claude Code on the web のセッション（環境変数 CLAUDE_CODE_REMOTE が true）。差があれば、適用する手順と、適用できないファイルの名前と理由を表示する。実行中のバージョンが固定と違うときは、差を比較しない。
+- 固定したバージョンの実行ファイルを起動できないとき。
 
-いま起動している実行ファイルが固定したバージョンの置き場のものでなければ、置き場の実行ファイルの `template apply` に渡す（固定
-したバージョンの同梱を当てるため）。差が無ければ要約の 1 行だけを出し、書くものか当てられないファイルが在れば、`template apply`
-と同じ一覧・やったこと・次にすることを出す。書いたファイルと記録は、`template apply` と同じく、パスを名指して `git add` でステージする
-（commit はしない。置き場の実行ファイルに渡した場合は、渡し先の `template apply` がステージする）。当てない場合は何も書かないので、
-ステージもしない。上書きのフラグは持たない（`template apply --overwrite` だけが持つ）。
+実行中の実行ファイルが固定したバージョンのものでなければ、seed の適用は固定したバージョンの template apply に任せる。上書きのフラグは無い（harness template apply --overwrite を使う）。
 
-終了コードは、入れられない・当てられないファイルが在る・当てる前に止めた（記録が読めないなど）ときに 1、ほかは 0
-（テンプレートを飛ばしたときも 0）。クラウドのセッションでは、当てられないファイルが在るときと記録が読めないときも 0（理由は出す）。ハーネスのリポジトリでは導入せず、テンプレートも当てず、core.hooksPath だけを同じ条件で
-向ける（ハーネスのリポジトリでは bootstrap が build してから起動するので、build が無く止まったときに guard が通す bootstrap の
-install で、build と向ける操作が両方済む）。
+ハーネスのリポジトリでは、インストールも seed の適用もせず、core.hooksPath を向けるだけにする（辞書のインストールはする）。
 
-文書の検索に Sudachi を選んだ clone（設定 `[docs] search_tokenizer = \"sudachi\"`）では、どちらのリポジトリでも、辞書が無ければ
-mise で入れる（上限は {seconds} 秒。セッションの開始時の hook が失敗を覚えていても試す）。入れられなければ理由を 1 行出し、終了コードは
-1。取得先と checksum は実行ファイルが持つ。",
+終了コード:
+    0  成功。seed を適用しなかったときも 0
+    1  固定したバージョンが無い、インストールできない、辞書をインストールできない、適用できないファイルがある、または適用の前に終了した
+    2  引数の誤り
+Claude Code on the web のセッションでは、適用できないファイルがあるときと記録を読めないときも 0。
+
+詳しくは、ハーネスのリポジトリの docs/upgrade.md の「harness install で適用する」を参照。",
         seconds = tools::INSTALL_TIMEOUT
     )
 }
@@ -69,7 +61,7 @@ pub fn main(rest: &[String]) -> i32 {
             "{}",
             msg!(
                 "install.harness_repository",
-                "ハーネスのリポジトリでは導入しない（実行ファイルは mise exec -- cargo build で作る）"
+                "ハーネスのリポジトリではインストールしない（実行ファイルは mise exec -- cargo build で作る）"
             )
         );
         // So that a clone where core.hooksPath could not be pointed at the start of the session because there was no
@@ -87,7 +79,7 @@ pub fn main(rest: &[String]) -> i32 {
             "{}",
             msg!(
                 "install.not_pinned",
-                "{conf_d} に固定したバージョンが無い（init で導入する）",
+                "{conf_d} に固定したバージョンが無い（harness init で導入する）",
                 conf_d = pin::CONF_D
             )
         );
@@ -98,7 +90,7 @@ pub fn main(rest: &[String]) -> i32 {
             "{}",
             msg!(
                 "install.install_failed",
-                "{tool}@{fixed} を mise で入れられない: {why}",
+                "{tool}@{fixed} を mise でインストールできない: {why}",
                 tool = pin::TOOL,
                 fixed = fixed,
                 why = why
@@ -111,7 +103,11 @@ pub fn main(rest: &[String]) -> i32 {
         Err(why) => {
             eprintln!(
                 "{}",
-                msg!("install.no_place", "入れた後も置き場を引けない: {why}", why = why)
+                msg!(
+                    "install.no_place",
+                    "インストールした後も、インストール先を取得できない: {why}",
+                    why = why
+                )
             );
             return 1;
         }
@@ -121,7 +117,7 @@ pub fn main(rest: &[String]) -> i32 {
         "{}",
         msg!(
             "install.installed",
-            "入っている: {dist} {have}（{fixed}・置き場 {place}）",
+            "インストール済み: {dist} {have}（{fixed}・インストール先 {place}）",
             dist = pin::DIST,
             have = if have.is_empty() { fixed.as_str() } else { have.as_str() },
             fixed = fixed,
@@ -153,7 +149,7 @@ fn apply_template(dst: &Path, place: &Path, ci: Option<(&str, String)>, cloud: b
             "{}",
             msg!(
                 "install.template_ci",
-                "テンプレート: CI の中（環境変数 {name}={value}）なので当てない",
+                "テンプレート: CI の中（環境変数 {name}={value}）なので適用しない",
                 name = name,
                 value = value
             )
@@ -166,8 +162,7 @@ fn apply_template(dst: &Path, place: &Path, ci: Option<(&str, String)>, cloud: b
             "{}",
             msg!(
                 "install.template_no_record",
-                "テンプレート: 記録（{record}）が無いので当てない（install は確認なしに通るので、記録の無い clone の 1 回目は人が \
-             template apply で当てる）",
+                "テンプレート: 記録（{record}）が無いので適用しない（install はエージェントが確認せずに実行できるので、記録の無い clone の 1 回目は人が template apply で適用する）",
                 record = RECORD
             )
         );
@@ -178,7 +173,7 @@ fn apply_template(dst: &Path, place: &Path, ci: Option<(&str, String)>, cloud: b
                 "{}",
                 msg!(
                     "install.template_summary",
-                    "  template apply で当てたときの要約: {summary}",
+                    "  template apply で適用したときの要約: {summary}",
                     summary = summary(&plan)
                 )
             );
@@ -187,8 +182,7 @@ fn apply_template(dst: &Path, place: &Path, ci: Option<(&str, String)>, cloud: b
             "{}",
             msg!(
                 "install.template_next",
-                "  次にすること: harness template apply --check で単位ごとの結果を見て、要らない単位を \
-             harness template apply --decline <単位> で断ってから、harness template apply を打つ"
+                "  次にすること: harness template apply --check で単位ごとの結果を確認する。全部を適用するなら harness template apply を実行する。要らない単位があれば harness template apply --decline <単位> を実行する（--decline は複数指定でき、ほかの単位はその実行で適用される）"
             )
         );
         return 0;
@@ -205,7 +199,7 @@ fn apply_template(dst: &Path, place: &Path, ci: Option<(&str, String)>, cloud: b
         Err((_, why)) => {
             eprintln!(
                 "{}",
-                msg!("install.template_skipped", "テンプレートを当てない: {why}", why = why)
+                msg!("install.template_skipped", "テンプレートを適用しない: {why}", why = why)
             );
             return 1;
         }
@@ -239,8 +233,7 @@ fn report_without_applying(dst: &Path, runs_here: bool) {
             "{}",
             msg!(
                 "install.template_cloud_not_compared",
-                "テンプレート: クラウドのセッションなので当てない。起動している実行ファイルが固定したバージョンでないので、差が在るかは\
-                 比べていない（.agents/harness/bin/bootstrap template apply --check で見る）"
+                "テンプレート: クラウドのセッションなので適用しない。実行中の実行ファイルが固定したバージョンでないので、差があるかは比較していない（.agents/harness/bin/bootstrap template apply --check で確認する）"
             )
         );
         return;
@@ -252,7 +245,7 @@ fn report_without_applying(dst: &Path, runs_here: bool) {
                 "{}",
                 msg!(
                     "install.template_cloud_unknown",
-                    "テンプレート: クラウドのセッションなので当てない。差が在るかは分からない: {why}",
+                    "テンプレート: クラウドのセッションなので適用しない。差があるかは分からない: {why}",
                     why = why
                 )
             );
@@ -267,8 +260,7 @@ fn report_without_applying(dst: &Path, runs_here: bool) {
         "{}",
         msg!(
             "install.template_cloud_diff",
-            "テンプレート: クラウドのセッション（CLAUDE_CODE_REMOTE=true）なので当てない。差が在る（要約: {summary}）。当てるには、\
-             .agents/harness/bin/bootstrap template apply --check で内容を見てから、--check を外して打つ",
+            "テンプレート: クラウドのセッション（CLAUDE_CODE_REMOTE=true）なので適用しない。差がある（要約: {summary}）。適用するには、.agents/harness/bin/bootstrap template apply --check で内容を確認してから、--check を外して実行する",
             summary = summary(&plan)
         )
     );
@@ -286,7 +278,7 @@ fn hand_over(dst: &Path, place: &Path) -> i32 {
     let launched = pinned::launch(dst, place, &["template", "apply"], |name| {
         msg!(
             "install.template_pinned",
-            "固定したバージョン（{name}）の template apply で、テンプレートを当てる",
+            "固定したバージョン（{name}）の template apply で、テンプレートを適用する",
             name = name
         )
     });
@@ -298,7 +290,7 @@ fn hand_over(dst: &Path, place: &Path) -> i32 {
                 "{}",
                 msg!(
                     "install.template_no_exe",
-                    "テンプレート: 固定したバージョンの実行ファイル（{exe}）を起動できないので当てない: {err}",
+                    "テンプレート: 固定したバージョンの実行ファイル（{exe}）を起動できないので適用しない: {err}",
                     exe = exe.display(),
                     err = err
                 )

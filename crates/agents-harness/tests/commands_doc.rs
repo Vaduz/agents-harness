@@ -34,12 +34,12 @@ fn a_generated_document_passes_and_one_changed_character_fails() {
     let (out, _) = expect_exit_with_stderr(&run(&root, &[]), 0);
     assert!(out.contains("節が -h の出力と一致"), "{out}");
 
-    let from = "version — 固定したバージョン";
+    let from = "version — 固定・インストール";
     assert!(generated.contains(from), "the generated document has no marker line");
-    write(&root, DOC, &generated.replacen(from, "version — 固定したバージョソ", 1));
+    write(&root, DOC, &generated.replacen(from, "version — 固定・インストーソ", 1));
     let (_, err) = expect_exit_with_stderr(&run(&root, &[]), 1);
     assert!(err.contains("version の節"), "{err}");
-    assert!(err.contains("固定したバージョソ"), "{err}");
+    assert!(err.contains("インストーソ"), "{err}");
 
     expect_exit_with_stderr(&run(&root, &["--write"]), 0);
     assert_eq!(fs::read_to_string(root.join(DOC)).unwrap(), generated);

@@ -14,7 +14,7 @@
 # the head of crates/agents-harness/src/i18n/mod.rs.
 
 [cli.unknown_command]
-source = "4509ec805a80"
+source = "8928b1bae2c7"
 text = "unknown subcommand: {name}"
 
 [cli.unknown_flag]
@@ -211,16 +211,16 @@ source = "751afa23cea7"
 text = "This clone is a Worker's clone in the PR flow (setting [tasks] flow = \"pr\"), so a push to the default branch is forbidden (the work reaches the default branch through a push to a branch and a PR that the Organizer merges). Push a branch and open a PR with gh pr create{doc}. To work by pushing to the default branch, write \"push\" for [tasks] flow in the settings."
 
 [handover.build]
-source = "370c659726b9"
-text = "This harness ({running}, {built}) is not the development build of this clone, so the command is handed over to {entry}. The executable found by name is not the development build of this clone; typing it in the form {entry} <subcommand> stops this notice."
+source = "593e75a7e0fc"
+text = "This harness ({running}, {built}) is not the development build of this clone, so the command is handed over to {entry}. The executable run by name is not the development build; run it in the form {entry} <subcommand> and this notice stops."
 
 [handover.exec_failed]
 source = "53e8d0812f81"
 text = "the launch failed: {error}"
 
 [handover.failed]
-source = "3cdb2bc32692"
-text = "This harness ({running}, {built}) differs from the executable this clone calls for, but the command cannot be handed over to {entry} ({why}). It continues on {built} as it is. To type it again with the pinned version, use {entry}."
+source = "48a019eb51c4"
+text = "This harness ({running}, {built}) is not the executable this clone uses, but the command cannot be handed over to {entry} ({why}). It continues on {built}. To run it again with the pinned version, use {entry}."
 
 [handover.missing]
 source = "8e8badd8d192"
@@ -1058,191 +1058,191 @@ source = "bd5a8814a363"
 text = "unknown"
 
 [cli.command.check]
-source = "f650a225a689"
-text = "run the checks before a commit (--harness for the checks of the harness itself, --plan for the plan only)"
+source = "8358e882a088"
+text = "runs the checks before a commit"
 
 [cli.command.doctor]
-source = "0bff0dca16ed"
-text = "inspect the settings (what is in effect and what is not)"
+source = "1cb1a2a7e15a"
+text = "inspects which settings are in effect and which are not"
 
 [cli.command.guard_cases]
-source = "d1dd3cc84d15"
-text = "runs the guard case table specific to this clone (.config/agent-harness-cases.toml)"
+source = "517f8fbc4db4"
+text = "runs the guard case table that this clone adds"
 
 [cli.command.sync]
-source = "ba6f6861f7e4"
-text = "makes the delivered files and the wiring match the installed version (--check to only look, --to <tag> to upgrade)"
+source = "dbc5c557ead6"
+text = "makes the harness files and hook settings match the pinned version"
 
 [cli.command.init]
-source = "0951a123c01c"
-text = "installs the harness into a repository that does not have it yet (--target (default: the clone of cwd), --version, --dry. Also applies the seeds (files placed once at first); --no-template skips them)"
+source = "b21df6a552b9"
+text = "installs the harness into a repository that does not have it yet"
 
 [cli.command.template]
-source = "948bc3084112"
-text = "applies the seeds (files placed once at first) unit by unit; a unit is a group of files (apply [<unit>...], --check, --decline <unit>, --overwrite <unit>, --resolved <path>)"
+source = "fc9dab2ef5de"
+text = "applies the template seeds to the repository"
 
 [cli.command.version]
-source = "c11428856765"
-text = "lists the pinned version, the installed version, and the version of the running package"
+source = "b843d045aa74"
+text = "shows the pinned, installed and running versions of the harness"
 
 [cli.command.install]
-source = "59c959eed77a"
-text = "installs the pinned version with mise (skips it if already installed), points core.hooksPath of this clone, and applies the seed of the bundled template to a clone with the record (derived repositories)"
+source = "16cf14393e35"
+text = "installs the pinned version and sets up this clone"
 
 [cli.command.git_hooks]
-source = "f22c02bd2216"
-text = "points the git hook location (core.hooksPath) of this clone"
+source = "86668263cf09"
+text = "points the git hooks of this clone at the harness hooks"
 
 [cli.command.lint]
-source = "253c7ca99595"
-text = "runs the linters chosen by file extension"
+source = "bbebc095f81a"
+text = "runs the linter for each file extension"
 
 [cli.command.ts_syntax]
-source = "9e733f7d88f9"
-text = "checks that the tracked TypeScript parses"
+source = "cf6984fd20ff"
+text = "checks the syntax of the tracked TypeScript"
 
 [cli.command.docs]
-source = "eb60de98e650"
-text = "check that the paths, links and headings in the documents exist"
+source = "3b5bacef1464"
+text = "checks that the paths, links and headings in the documents exist"
 
 [cli.command.markup]
 source = "0119bf974674"
-text = "check the Markdown notation of the documents"
+text = "checks the Markdown notation of the documents"
 
 [cli.command.terms]
-source = "a8bf7b5b58c3"
-text = "check the documents for old terms (--staged for only the .md files being committed)"
+source = "f1b32ae5821e"
+text = "checks the documents for old terms"
 
 [cli.command.claims]
-source = "c43d1b1ca6aa"
-text = "lists identifiers that are not in the source, and countable claims"
+source = "cb31233c5e2f"
+text = "lists the identifiers in the documents that are not in the source, and the countable claims"
 
 [cli.command.drift]
-source = "75f7a6dfc311"
-text = "orders sections by how often only the code they refer to changed"
+source = "7b92519c7de1"
+text = "orders document sections by how often only the code they refer to changed"
 
 [cli.command.doc_search]
-source = "ffd53595151a"
-text = "searches the sections of the documents for the terms of a query"
+source = "bd3dfd93b6a1"
+text = "searches the sections of the documents for words"
 
 [cli.command.adr_next]
 source = "badd8d103abd"
 text = "reserves the next ADR number"
 
 [cli.command.link_inventory]
-source = "7cb16ea5285b"
-text = "makes the list of links between documents (used by the doc-link-audit skill)"
+source = "a26842991210"
+text = "lists the links between documents"
 
 [cli.command.link_sweep]
-source = "7484658c2969"
-text = "prints the forms in the link list that a command can judge (used by the doc-link-audit skill)"
+source = "5754b9abbc40"
+text = "prints the mismatches in the link list that a command can judge"
 
 [cli.command.start]
-source = "3e52e71baea8"
+source = "cb8b81295cdb"
 text = "starts the tmux session of the Organizer and the Workers"
 
 [cli.command.restart]
-source = "15eb08b0cb27"
-text = "a session restarts claude or codex in its own pane, and an Organizer can restart Worker panes too (--check only shows the plan)"
+source = "cb9da92cb637"
+text = "restarts claude or codex in a pane"
 
 [cli.command.tmp_owners]
-source = "c363bdcb56e8"
-text = "shows, for each working directory under tmp/, whether its owning session is alive (used by the tmp-workspace skill)"
+source = "ae2c72423981"
+text = "shows whether the owning session of each working directory under tmp/ is alive"
 
 [cli.command.watch]
-source = "2cbd68ffc6d9"
-text = "a dashboard that shows the agent sessions, quotas, CLI versions, status pages, and ssh-agent of this machine on one screen (--once --json prints the panel once as JSON)"
+source = "44e045da1d73"
+text = "shows the agent sessions and usage of this machine on a dashboard"
 
 [cli.command.sessions]
-source = "b706212bf6df"
-text = "prints the live agent sessions (--json for the machine-readable form. Only reads)"
+source = "5a88bd4c5690"
+text = "lists the live agent sessions"
 
 [cli.command.message]
-source = "9062ef84091a"
-text = "sends messages between Claude and Codex sessions (send, read, list. When the target is idle, one notice line is typed into its pane)"
+source = "6f4f359c09af"
+text = "sends messages between Claude and Codex sessions"
 
 [cli.command.hook]
-source = "221b91f47fae"
-text = "starts the body of a hook (hook <name>. hook --help for the list of names)"
+source = "dbf5b55a0a34"
+text = "runs the body of the named hook"
 
 [cli.command.doctor_cases]
-source = "98ef25470abf"
-text = "the case table of the inspection (run against a clone where the package is installed and init was run. Only in the harness repository)"
+source = "5c8d9200025b"
+text = "runs the case table of the inspection"
 
 [cli.command.check_derived]
-source = "ca11e6457189"
-text = "runs init with the executable of this clone in an empty clone, applying the bundled seeds, treats the result as the first run of a derived repository, and runs check, doctor, and the first Node run (only in the harness repository)"
+source = "f749305de4c2"
+text = "runs check, doctor and the Node checks in a new repository with the harness and its seeds applied"
 
 [cli.command.release_check]
-source = "ac5e7ab3d4dd"
-text = "checks the name of the tag to create against the version in crates/agents-harness/Cargo.toml (before creating the tag. Only in the harness repository)"
+source = "ace5912f3a3a"
+text = "checks that a tag name matches the version of the crate"
 
 [cli.command.harness_only]
-source = "af17675bbf52"
-text = "checks whether check (hook) and doctor pass from bootstrap in a clone where only the executable is installed and init was run (only in the harness repository)"
+source = "508790c2211c"
+text = "checks that check and doctor pass in a clone that only has the harness installed"
 
 [cli.command.release_assets]
-source = "92fea383b28f"
-text = "builds the Release assets (tar.gz for Linux and macOS, and sha256) from the commit of a tag into target/release-assets/<tag>/ (--no-tag builds them without creating the tag. Only in the harness repository)"
+source = "e3e102bd7b4c"
+text = "builds the files attached to a Release"
 
 [cli.command.template_ledger]
-source = "5d7fc7f4afbc"
-text = "aligns [history] of the ledger that bundles the template seed with the bundle (--check to see mismatches. Only in the harness repository)"
+source = "28cddc11bd63"
+text = "updates the list of past versions of the template seeds"
 
 [cli.command.issue_refs]
-source = "a3719c0b27d5"
-text = "lists the Issue-number references in the tracked files (--no-gate only lists. Only in the harness repository)"
+source = "ee48386df45d"
+text = "lists the Issue-number references in the tracked files"
 
 [cli.command.size]
-source = "06a67e42fafa"
-text = "reports files, functions and argument lists that are over their limit as errors"
+source = "520633c44da4"
+text = "fails on files, functions and argument lists that are over their limit"
 
 [cli.command.comment_language]
-source = "32c8c72f8807"
-text = "lists the Japanese text in code comments and failure messages (assertions, panic!, expect) (--no-gate only lists. Only in the harness repository)"
+source = "4b09d0ed951d"
+text = "lists the Japanese text left in code comments and failure messages"
 
 [cli.command.help_comments]
-source = "1c9c3c754a6e"
-text = "checks that the copies of the subcommand descriptions in the dispatcher's comments match the output of -h (--write rewrites them. Only in the harness repository)"
+source = "412198b4e11e"
+text = "checks that the subcommand descriptions copied into code comments match the help output"
 
 [cli.command.commands_doc]
-source = "dbb0d9667b95"
-text = "checks that docs/commands.md, the command reference that people read as a list, and its English version match the output of -h (--write rewrites them. Only in the harness repository)"
+source = "0512cd22eae8"
+text = "checks that the command reference matches the help output"
 
 [cli.command.doctor_doc]
-source = "510dfdb7400c"
-text = "checks that the condition lines in the documents of the doctor items match what the code declares (--write rewrites them. Only in the harness repository)"
+source = "526e83113271"
+text = "checks that the conditions in the doctor item documents match what the code declares"
 
 [cli.command.translations]
-source = "e2e69428359a"
-text = "rewrites the table that maps the translations of the delivered documents to the sections of the originals (--check to see mismatches, <original path> to add that file to the table. Only in the harness repository)"
+source = "4b8562dace5a"
+text = "rewrites the table that maps the translated sections of the delivered documents to the originals"
 
 [cli.command.exports]
-source = "9101290d5f12"
-text = "finds exports that nothing imports (Node)"
+source = "2626aad72fbe"
+text = "finds TypeScript exports that nothing imports"
 
 [cli.command.cycles]
-source = "517cfd3c820c"
-text = "finds circular imports between a parent and its child file (Node)"
+source = "16656c525fed"
+text = "finds circular imports between a parent and its child TypeScript file"
 
 [cli.command.mocks]
-source = "a4a6474f6672"
-text = "finds mocks that no longer take effect (Node)"
+source = "dd891be24609"
+text = "finds mocks in tests that no longer take effect"
 
 [cli.command.deps]
-source = "907f9cf6d3f2"
-text = "finds undeclared dependencies (Node)"
+source = "3607455b70de"
+text = "finds dependencies that package.json does not declare"
 
 [cli.group.setup]
 source = "9d5567e217ad"
 text = "Installation and upgrade"
 
 [cli.group.checks]
-source = "f0e690c85f95"
+source = "b6e3aad6dd9f"
 text = "Checks, inspection, and hooks"
 
 [cli.group.code]
-source = "bede7451faca"
+source = "a56c67103b36"
 text = "Code checks"
 
 [cli.group.docs]
@@ -1258,11 +1258,11 @@ source = "a162dc1499fe"
 text = "Harness development"
 
 [cli.usage]
-source = "48cbb8d2a5b2"
-text = "Usage: harness <subcommand> [args...]\nThe hook wiring and the git hooks start the same subcommands from the bootstrap .agents/harness/bin/bootstrap in a derived repository, and from src/agents_harness/bin/bootstrap in the harness repository\n\nSubcommands:\n{rows}\n\nArguments are passed to the destination as they are. <subcommand> --help prints the description at the head of the destination tool (what it looks at and how to use it) and exits."
+source = "378e0c5c9853"
+text = "Usage: harness <subcommand> [args...]\n\nThe hook settings and the git hooks start the same subcommands from .agents/harness/bin/bootstrap in a repository with the harness installed, and from src/agents_harness/bin/bootstrap in the harness repository.\n\nSubcommands:\n{rows}\n\nArguments are passed to the subcommand as they are. harness <subcommand> --help describes that subcommand."
 
 [cli.hook_usage]
-source = "35cc25189e23"
+source = "dc50c1df1567"
 text = "Usage: harness hook <name> [args...]\n\nHook names:\n{names}"
 
 [cli.not_ported]
@@ -1270,11 +1270,11 @@ source = "2f344fa3dae6"
 text = "not implemented: {what}"
 
 [cli.dev_only]
-source = "2d1188e57862"
+source = "2fa28b3be9f8"
 text = "{name} runs only in the harness repository (agents-harness)"
 
 [cli.unknown_hook]
-source = "ef89e13d89e4"
+source = "4969088645bf"
 text = "unknown hook: {name}"
 
 [config.template_header]
@@ -1293,12 +1293,8 @@ source = "6133b2e7f68e"
 text = "chore: update the harness to {latest} (from {fixed}; automatic update at session start)"
 
 [sync.auto_record_header]
-source = "5c1239758758"
-text = """
-Record of an automatic harness update that ended without a commit. Written by the automatic \
-update at session start;
-without the mark of a revert, removed at the start of the next session once the paths below are clean; \
-with it (the upgrade was put back), kept until a commit is made, so that the same version is not tried again."""
+source = "f7cde44f850f"
+text = "Record of an automatic harness update that ended without a commit. Written by the automatic update at session start;\nwithout the mark of a revert, removed at the start of the next session once the paths below are clean; with it (the upgrade was put back), kept until a commit is made, so that the same version is not tried again."
 
 [doctor.cell.configured]
 source = "0d8619aae051"
@@ -3861,8 +3857,8 @@ source = "ea99e61b2c4c"
 text = "cannot read {path} ({why})"
 
 [config.missing]
-source = "cc5ade8a6a13"
-text = "{path} does not exist, so the agent settings run with the default values (repository-specific rules do not apply)."
+source = "8cd5717eb504"
+text = "{path} does not exist, so the agent settings use the default values (repository-specific rules do not apply)."
 
 [config.defaults_in_use]
 source = "504536002634"
@@ -4050,7 +4046,7 @@ source = "01d4b2fc9e59"
 text = "not a git repository"
 
 [githooks.no_hook]
-source = "b43d55ccdba4"
+source = "dce8945d364a"
 text = "there is no tracked hook ({place}/pre-commit)"
 
 [githooks.other_value]
@@ -4062,23 +4058,23 @@ source = "3fa581ffbffb"
 text = "cannot read {path}, so whether [git.pre_commit] provider is empty cannot be checked"
 
 [githooks.provider]
-source = "64ca758ecab1"
+source = "a55db62a173b"
 text = "[git.pre_commit] provider names {name} (that tool sets up the hook)"
 
 [githooks.other_hooks]
-source = "49a5a49d246b"
-text = ".git/hooks has other hooks ({hooks}). Writing it would stop them from working"
+source = "03bf6a1e1875"
+text = ".git/hooks has other hooks ({hooks}). Writing it would stop them from running"
 
 [githooks.list_separator]
 source = "2a21905f43e5"
 text = ", "
 
 [githooks.pointed]
-source = "706846dce921"
-text = "set core.hooksPath to {dir} (the checks before commit of this clone start from the hook there)"
+source = "45b14b23ede8"
+text = "set core.hooksPath to {dir} (the checks before commit of this clone run from the hook there)"
 
 [githooks.steps]
-source = "6d7dc5d2636d"
+source = "9864ff4212bd"
 text = "reason it was not written: {reason}. To run the harness checks before commit, start bootstrap from the hook ({here} check hook), or remove that reason and then run {here} git-hooks"
 
 [node_checks.no_description]
@@ -4352,27 +4348,27 @@ source = "1a4118d69e93"
 text = "running package: {dist} {built} (executable {exe})"
 
 [version.pinned_none_harness]
-source = "eb82186ba566"
+source = "b4570888a0a1"
 text = "pinned version: none (the harness repository; it is started from the development build)"
 
 [version.installed_dev]
-source = "b8a1a5d3d38c"
+source = "73382e070199"
 text = "installed version: {dist} {built} (development build {build})"
 
 [version.installed_not_dev]
-source = "aa72ba0eaa13"
-text = "installed version: not the development build (cargo build creates it under target/)"
+source = "dd83b05c6b74"
+text = "installed version: not the development build (mise exec -- cargo build creates it under target/)"
 
 [version.dev_stale]
-source = "d2ad235b3b20"
-text = "the development build is out of date ({crate_manifest} has {want}). Rebuild it with cargo build"
+source = "415cfdaa4779"
+text = "the development build is out of date ({crate_manifest} has {want}). Rebuild it with mise exec -- cargo build"
 
 [version.pinned_none]
-source = "cdc037921e29"
-text = "pinned version: none ({conf_d}; install it with init)"
+source = "90c88586cc75"
+text = "pinned version: none ({conf_d}; install it with harness init)"
 
 [version.installed_unpinned]
-source = "e1ad688be23d"
+source = "de75b8fda4d3"
 text = "installed version: not looked up because nothing is pinned"
 
 [version.no_tool_line]
@@ -4388,12 +4384,12 @@ source = "f4a74f8943c2"
 text = "installed version: not installed ({why})"
 
 [version.installed]
-source = "3e22fe933bfc"
-text = "installed version: {dist} {have} (location {place})"
+source = "81059e1102b8"
+text = "installed version: {dist} {have} (installed at {place})"
 
 [version.not_pinned]
-source = "ac6fcfee2683"
-text = ". This is not the executable in the pinned version's location (start it again with {entry} restart --resume, or call it through the {entry} path)"
+source = "3ad56cdd86ea"
+text = ". This is not the executable of the pinned version (in an agent's pane, restart with {entry} restart --resume; in another terminal, run it by the {entry} path)"
 
 [version.usage]
 source = "6384b9cf2745"
@@ -4404,55 +4400,55 @@ source = "e2e148b4bcbb"
 text = "usage: install (takes no arguments)"
 
 [install.harness_repository]
-source = "9473f2ad5651"
+source = "abb5d0abdfce"
 text = "nothing is installed in the harness repository (build the executable with mise exec -- cargo build)"
 
 [install.not_pinned]
-source = "c6b5eb07b099"
-text = "{conf_d} has no pinned version (install it with init)"
+source = "444a334be7fb"
+text = "{conf_d} has no pinned version (install it with harness init)"
 
 [install.install_failed]
-source = "0de0c4719424"
+source = "e597a6fd4a0c"
 text = "cannot install {tool}@{fixed} with mise: {why}"
 
 [install.no_place]
-source = "e5f2f9e5ae56"
-text = "the location cannot be found even after installing: {why}"
+source = "c0b8f705f91c"
+text = "cannot find the install location even after installing: {why}"
 
 [install.installed]
-source = "85f8d6bbd074"
-text = "installed: {dist} {have} ({fixed}, location {place})"
+source = "16e47666451b"
+text = "installed: {dist} {have} ({fixed}, installed at {place})"
 
 [install.template_ci]
-source = "9c7d582d380a"
+source = "02a5b2b3b0ac"
 text = "template: not applied because this is inside CI (environment variable {name}={value})"
 
 [install.template_cloud_not_compared]
-source = "592d93efd428"
-text = "template: not applied because this is a cloud session; the running executable is not the pinned version, so whether there is a difference was not compared (see .agents/harness/bin/bootstrap template apply --check)"
+source = "dbc425f9a96a"
+text = "template: not applied because this is a cloud session; the running executable is not the pinned version, so whether there is a difference was not compared (check with .agents/harness/bin/bootstrap template apply --check)"
 
 [install.template_cloud_unknown]
-source = "37bb45279f22"
+source = "1502b3c81542"
 text = "template: not applied because this is a cloud session; whether there is a difference is unknown: {why}"
 
 [install.template_cloud_diff]
-source = "556d6f456846"
+source = "eea5cf7c8ecb"
 text = "template: not applied because this is a cloud session (CLAUDE_CODE_REMOTE=true); there is a difference (summary: {summary}). To apply it, look at it with .agents/harness/bin/bootstrap template apply --check, and then run it without --check"
 
 [install.template_no_record]
-source = "1ac697a40fdf"
+source = "25142649661e"
 text = "template: not applied because there is no record ({record}) (install runs without confirmation, so the first application to a clone without a record is done by a person with template apply)"
 
 [install.template_summary]
-source = "12fb3bb8ccd1"
+source = "455d2e9d5974"
 text = "  summary if applied with template apply: {summary}"
 
 [install.template_next]
-source = "d274801193d7"
-text = "  next step: check the result for each unit with harness template apply --check, decline the units you do not need with harness template apply --decline <unit>, and then run harness template apply"
+source = "2208ee240451"
+text = "  next step: check the result for each unit with harness template apply --check. To apply everything, run harness template apply. If you do not need a unit, run harness template apply --decline <unit> (--decline can be repeated; the other units are applied by that run)"
 
 [install.template_skipped]
-source = "c5f7b7a59ca8"
+source = "174bb19db5a9"
 text = "template not applied: {why}"
 
 [install.template_same]
@@ -4460,11 +4456,11 @@ source = "477ab33d1d19"
 text = "template: no differences (summary: {summary})"
 
 [install.template_pinned]
-source = "5c549ea5ae09"
-text = "apply the template with template apply of the pinned version ({name})"
+source = "0b0677e7188e"
+text = "applying the template with template apply of the pinned version ({name})"
 
 [install.template_no_exe]
-source = "12e4884f72f4"
+source = "0228bc560885"
 text = "template: not applied because the executable of the pinned version ({exe}) cannot be started: {err}"
 
 [git_hooks.already]
@@ -4480,7 +4476,7 @@ source = "2743ce90af57"
 text = "could not set core.hooksPath to {place} (git config failed)"
 
 [git_hooks.pointed]
-source = "f658a3ca385e"
+source = "6f70248df6c3"
 text = "set core.hooksPath to {place} (this clone only; git hooks run from there)"
 
 [init.usage]
@@ -4677,7 +4673,7 @@ source = "ca4159ec4d9d"
 text = "there is no Release, or every Release is newer than minimum_release_age and hidden"
 
 [pin.prerelease]
-source = "55779a59103a"
+source = "59cf95187833"
 text = "{version} is a prerelease version and cannot be pinned (mise binds the install location and the conf.d value to different names, so the delivered bootstrap cannot start harness)"
 
 [pin.no_mise]
@@ -4685,29 +4681,23 @@ source = "48fab3de2966"
 text = "mise is missing"
 
 [pin.header]
-source = "fee1566ce9b4"
-text = """
-The list of files the harness delivered last time ({delivered}) and the language of the delivered documents \
-({language}). Written by sync.
-The version pin is in {conf_d}."""
+source = "f3c2235369ca"
+text = "The list of files the harness delivered last time ({delivered}) and the language of the delivered documents ({language}). Written by sync.\nThe version pin is in {conf_d}."
 
 [pin.conf_header]
-source = "15791b8ebf12"
-text = """
-Version pin of agents-harness. Only agents-harness's init and sync --to write this file (the \
-guard stops other writes).
-The package holds the tool name; only the version (tag) is read from here."""
+source = "2ec4c0233598"
+text = "Version pin of agents-harness. Only agents-harness's init and sync --to write this file (the guard stops other writes).\nThe package holds the tool name; only the version (tag) is read from here."
 
 [sync.record_unclosed]
-source = "9d3c14ba8037"
-text = "cannot find the end of the {delivered} block in {pin_file} (stopped without rewriting it)"
+source = "69f127c2ad60"
+text = "cannot find the end of the {delivered} list in {pin_file} (stopped without rewriting it)"
 
 [sync.applied_head]
 source = "f8a49c828a23"
 text = "what was done"
 
 [sync.applied_deleted]
-source = "1cce8e901722"
+source = "af4d48eb8aae"
 text = "  removed: {count}"
 
 [sync.applied_written]
@@ -4715,11 +4705,11 @@ source = "e9d808b362fd"
 text = "  placed or overwritten: {count}"
 
 [sync.applied_symlinked]
-source = "8fad4bafd3f7"
+source = "3bf3272a5bbd"
 text = "  symlinks created: {count}"
 
 [sync.applied_merged]
-source = "77ef827a6493"
+source = "e1c35dcd2b74"
 text = "  keys merged: {count}"
 
 [sync.applied_hooks_path]
@@ -4727,7 +4717,7 @@ source = "9ed7ad833c11"
 text = "  set core.hooksPath to {hooks_dir} (this clone only)"
 
 [sync.applied_hooks_path_failed]
-source = "5d3b8eed53e0"
+source = "0bc6debb96c7"
 text = "  could not set core.hooksPath (git config failed). Doctor item C12 shows the steps"
 
 [sync.applied_record]
@@ -4736,36 +4726,36 @@ one = "  wrote {delivered} in {pin_file} ({count} entry)"
 other = "  wrote {delivered} in {pin_file} ({count} entries)"
 
 [sync.applied_language]
-source = "9dbc32d9e9d5"
+source = "ad8408380db3"
 text = "  set {language} in {pin_file} to {code} (the language of the delivered documents)"
 
 [sync.auto.pending]
-source = "c6e69df5bc87"
+source = "a9a27a838c86"
 text = "the automatic update of a previous session ({step}; {at}) ended without a commit ({reason}). Check the staged files with git diff --cached and then commit (run git add and commit as separate commands; the full reason is in {shown})"
 
 [sync.auto.pin_conflict]
-source = "8c6e65b0baf9"
-text = "the version pin ({pin}) has a conflict mark (<<<<<<<) and cannot be read as TOML (mise also warns Invalid TOML for this file). Guard blocks the pin file, so the agent does not fix it directly. In the middle of a rebase, if the conflicting commit is the automatic version-up commit, skip it with git rebase --skip and origin's pin stays. If another commit overlaps, go back with git rebase --abort (git merge --abort in the middle of a merge) and tell the Organizer. When done, check the pin with harness version"
+source = "96f788f95c5e"
+text = "the version pin ({pin}) has a conflict marker (<<<<<<<) and cannot be read as TOML (mise also warns Invalid TOML for this file). The guard protects the pin file, so the agent does not fix it directly. In the middle of a rebase, if the conflicting commit is the automatic version-up commit, skip it with git rebase --skip and origin's pin stays. If another commit overlaps, go back with git rebase --abort (git merge --abort in the middle of a merge) and tell the Organizer. When done, check the pin with harness version"
 
 [sync.auto.origin_newer]
-source = "34035ee1103d"
-text = "{head}. The pin of {branch} on origin is {theirs}, newer than the pin of this clone, so it does not update here (updating would conflict on the pin line when origin is taken in). Take origin in with git pull --ff-only (git pull --rebase if that is not possible). After that, the pin is origin's"
+source = "ed2f0cfae9e4"
+text = "{head}. The pin of {branch} on origin is {theirs}, newer than the pin of this clone, so it does not upgrade here (upgrading would conflict on the pin line when you pull). Run git pull --ff-only (git pull --rebase if that is not possible). After pulling, the pin is origin's"
 
 [sync.auto.flow_unreadable]
-source = "ec826b77fe0c"
-text = "{head}. The setting [tasks] cannot be read ({why}), so the flow of work is unknown and it does not upgrade automatically. Do not type sync --to here; tell the Organizer (the owner, in a repository without one)"
+source = "3824ca6d41c5"
+text = "{head}. The setting [tasks] cannot be read ({why}), so the flow of work is unknown and it does not upgrade automatically. Do not run sync --to here; tell the Organizer (the owner, in a repository without one)"
 
 [sync.auto.pr_origin_newer]
-source = "68cea3193f17"
-text = "{head}. The pin of {branch} on origin is {theirs}, newer than the pin of this clone. In the PR flow it does not upgrade here. If you are on {branch}, take it in with git pull --ff-only. If you are working on an Issue's branch, do nothing; you receive it by taking {branch} in at the start of your next task"
+source = "d16e3fe7569d"
+text = "{head}. The pin of {branch} on origin is {theirs}, newer than the pin of this clone. In the PR flow it does not upgrade here. If you are on {branch}, run git pull --ff-only. If you are working on an Issue's branch, do nothing; you receive it by pulling {branch} at the start of your next task"
 
 [sync.auto.pr_flow]
-source = "21c8fa547013"
-text = "{head}. In the PR flow (setting [tasks] flow), it does not upgrade automatically at the start of a session. The Organizer (the owner, in a repository without one) takes it in on a branch and brings it into the default branch through a pull request. A Worker does nothing (do not type sync --to here)"
+source = "11aea2238b42"
+text = "{head}. In the PR flow (setting [tasks] flow), it does not upgrade automatically at the start of a session. The Organizer (the owner, in a repository without one) upgrades on a branch and brings it into the default branch through a pull request. A Worker does nothing (do not run sync --to here)"
 
 [sync.auto.pr_flow_disabled]
-source = "c6554a4f9e57"
-text = "{head}. In the PR flow (setting [tasks] flow), it does not upgrade automatically at the start of a session. As [harness] auto_update = false, the Organizer (the owner, in a repository without one) does not take it in either unless the user asks. A Worker does nothing (do not type sync --to here)"
+source = "7cfaa2c26e1f"
+text = "{head}. In the PR flow (setting [tasks] flow), it does not upgrade automatically at the start of a session. As [harness] auto_update = false, the Organizer (the owner, in a repository without one) does not upgrade either unless the user asks. A Worker does nothing (do not run sync --to here)"
 
 [sync.auto.head]
 source = "64c4101a6098"
@@ -4788,7 +4778,7 @@ source = "f3e297ad856b"
 text = " and {count} more"
 
 [sync.auto.dirty]
-source = "03ee54ef494a"
+source = "e7111ad33f55"
 text = "{head}. Not updated because files the harness touches have uncommitted changes ({shown}). After cleaning them up, {manual}"
 
 [sync.auto.sync_failed]
@@ -4812,7 +4802,7 @@ source = "6288caff61f2"
 text = " (the full reason is in {shown})"
 
 [sync.auto.commit_failed]
-source = "eb44f6245f56"
+source = "9b97fa8b8d8e"
 text = "updated the harness to {latest} (from {fixed}), but {reason}. The updated files remain staged{kept}. Check them with git diff --cached and then commit (run git add and commit as separate commands). Restart with {entry} restart --resume"
 
 [sync.auto.unknown]
@@ -4820,19 +4810,19 @@ source = "bd5a8814a363"
 text = "unknown"
 
 [sync.auto.commit_reverted]
-source = "727357e5afa9"
-text = "tried to update the harness to {latest} automatically (from {fixed}), but {reason}, so the updated changes were put back, staging included. The clone is as it was before the update and does not stop git pull{kept}. The same version is not tried at the start of the next session; it is only told (a new Release is tried again). To update by hand, first make the checks before the commit pass, and then {manual}{note}"
+source = "e118f53e9aea"
+text = "tried to update the harness to {latest} automatically (from {fixed}), but {reason}, so the updated changes were put back, staging included. The clone is as it was before the update and does not block git pull{kept}. The same version is not tried at the start of the next session; it is only told (a new Release is tried again). To update by hand, first make the checks before the commit pass, and then {manual}{note}"
 
 [sync.auto.revert_kept]
-source = "285f2d14c3d5"
+source = "aa6c1468e739"
 text = ". {paths} had changes from before the update, so their working tree was not touched (only the staging was put back)"
 
 [sync.auto.revert_failed]
-source = "b975c2af1144"
+source = "8742caeb0f5a"
 text = ". Tried to put the files back to their state before the update but could not ({why}; paths that still have changes: {paths})"
 
 [sync.auto.repeat]
-source = "ae0ca050b196"
+source = "f1c027a94564"
 text = "{head}. The previous automatic update ({step}; {at}) {reason}, so its changes were put back. The same version is not tried automatically (a new Release is tried again; the full reason is in {shown}). First make the checks before the commit pass, and then {manual}"
 
 [sync.auto.revert_listing]
@@ -4856,11 +4846,11 @@ source = "a6d833f1b077"
 text = "commit failed ({why})"
 
 [sync.auto.commit_slow]
-source = "9cb1c77b86b2"
+source = "1398434d2a68"
 text = "this happens when the pre-commit checks take long. The check processes were stopped"
 
 [sync.auto.locks_removed]
-source = "7873199609a4"
+source = "13b9d3d8940a"
 text = ". Removed the leftover {locks}"
 
 [sync.auto.commit_timed_out]
@@ -4880,12 +4870,12 @@ source = "a333faf71db0"
 text = "no output"
 
 [sync.auto.stale_launch]
-source = "689db59a6ff6"
+source = "b2edfe2ed1dc"
 text = ". the launch lines of {config} name files that the upgrade deleted: {paths}. {fix}"
 
 [sync.fix_launch]
-source = "77fe6c67fa1a"
-text = "Fix them to the new destination and then run harness start (until they are fixed, harness start stops because the files that the launch lines read do not exist. If you do not need your own layout, delete this file and the harness's layout is read)"
+source = "8c59799850c9"
+text = "Fix the launch lines to the new paths and then run harness start (until they are fixed, harness start fails because the files that the launch lines read do not exist. If you do not need your own layout, delete this file and the harness's layout is used)"
 
 [sync.auto.forced]
 source = "0a6c7c3870b9"
@@ -4900,12 +4890,12 @@ source = "2ad2b295fc6e"
 text = "the top level of {rel} is not a JSON object"
 
 [sync.no_pinned_place]
-source = "6561e4172744"
-text = "cannot find the location of the pinned version ({why}). Delivering with the files of the running package"
+source = "3884d3d73eb0"
+text = "cannot find where the pinned version is installed ({why}). Delivering the files of the running harness"
 
 [sync.handover]
-source = "5a13c39b7b31"
-text = "aligning the delivered files and wiring with sync of the pinned version ({name})"
+source = "f1c3410a9357"
+text = "making the harness files and hook settings match with sync of the pinned version ({name})"
 
 [sync.handover_failed]
 source = "d5e4ef408b68"
@@ -4916,11 +4906,11 @@ source = "3d6f157ab74c"
 text = "no differences."
 
 [sync.no_diff_records]
-source = "bfa8a6935aeb"
-text = "no differences in the delivered files and wiring. {records} has uncommitted changes."
+source = "763b0a1e422f"
+text = "no differences in the harness files and hook settings. {records} has uncommitted changes."
 
 [sync.blocked_left]
-source = "af7fbb6cfbdc"
+source = "a3bd17416c35"
 one = "  resolve the {count} entry that could not be written by hand, using the list above (sync does not delete its content)"
 other = "  resolve the {count} entries that could not be written by hand, using the list above (sync does not delete their content)"
 
@@ -4933,15 +4923,15 @@ source = "6cfe32fe4ca1"
 text = "version pin"
 
 [sync.pin_plan]
-source = "fb1480a2daff"
-text = "  install {tool}@{tag} with mise, then align the delivered files and wiring with that version"
+source = "f1e264b0680f"
+text = "  install {tool}@{tag} with mise, then make the harness files and hook settings match that version"
 
 [sync.check_only]
 source = "adcf611875f3"
 text = "nothing was written because of --check."
 
 [sync.install_failed]
-source = "f5d3df0c6ebb"
+source = "1c9a47085d4f"
 text = "cannot install {tool}@{tag} with mise: {why} (nothing was written)"
 
 [sync.unknown_args]
@@ -4949,16 +4939,20 @@ source = "b4e244822d3b"
 text = "unknown arguments: {args} ({usage})"
 
 [sync.harness_repository]
-source = "50fb343b6723"
-text = "{root} is the harness repository (the delivery source), so sync writes nothing"
+source = "bdc9103c649a"
+text = "{root} is the harness repository (the source of the files), so sync writes nothing"
 
 [sync.version_mismatch]
-source = "885684ed2c2d"
-text = "the running version ({running}) differs from the pinned version ({fixed}), so nothing is written (delivering the bundle of a different version makes sync --check of the pinned version report differences). To deliver with the pinned version, run harness sync --to {fixed}; to raise to the running version, run harness sync --to {running}"
+source = "af02915671c8"
+text = "the running version ({running}) differs from the pinned version ({fixed}), so nothing is written (with the files of a different version, sync --check of the pinned version would report differences). To deliver with the pinned version, run harness sync --to {fixed}; to change the pin to the running version, run harness sync --to {running}"
+
+[sync.version_mismatch_prerelease]
+source = "4af80f8e77b0"
+text = "the running version ({running}) differs from the pinned version ({fixed}), so nothing is written (with the files of a different version, sync --check of the pinned version would report differences). To deliver with the pinned version, run harness sync --to {fixed} (the running prerelease version cannot be pinned)"
 
 [sync.latest_unknown]
-source = "494dd0a352be"
-text = "cannot determine the latest Release ({why}). Nothing was written (specify it with sync --to <tag>)"
+source = "8d49f693ace9"
+text = "cannot determine the latest Release ({why}). Nothing was written. If mise is not usable, make it usable first. If it is, name the version with sync --to <tag>"
 
 [sync.latest]
 source = "8e026adf8ad9"
@@ -4989,57 +4983,57 @@ source = "edd806b373ef"
 text = "next steps{place}:"
 
 [sync.staged]
-source = "1b90b5dfd463"
+source = "abb24f4b13b1"
 one = "  1. sync staged what it delivered, rewrote and removed with git add ({count} file; not committed. The document checks and doctor item C21 count only tracked files as existing)"
 other = "  1. sync staged what it delivered, rewrote and removed with git add ({count} files; not committed. The document checks and doctor item C21 count only tracked files as existing)"
 
 [sync.stage_failed]
-source = "828dde11f9fb"
-text = "  1. sync's git add failed ({why}). Some of the paths may be staged. Stage what was delivered and rewritten with the next line (the document checks and doctor item C21 count only tracked files as existing)"
+source = "2776930c12cf"
+text = "  1. sync's git add failed ({why}). Some of the paths may be staged. Remove the cause (.git/index.lock, for example), then run the next line to stage them (the document checks and doctor item C21 count only tracked files as existing)"
 
 [sync.stage_no_git]
 source = "1d3c9c29f863"
 text = "git could not be started, or did not finish within {seconds} seconds"
 
 [sync.check_stage]
-source = "c3c4c1bcc98e"
-text = "When run without --check, sync stages what it delivers, rewrites and removes with git add on these paths (it does not commit):"
+source = "c39df1e59345"
+text = "Run without --check, sync stages what it delivers, rewrites and removes, with git add on these paths (it does not commit):"
 
 [sync.handover_staged]
-source = "416c4421b328"
+source = "d3ed8f58ff4c"
 one = "sync --to staged what the sync of the pinned version wrote with git add ({count} file; not committed. You do not need to run a git add line printed above)"
 other = "sync --to staged what the sync of the pinned version wrote with git add ({count} files; not committed. You do not need to run a git add line printed above)"
 
 [sync.handover_stage_failed]
-source = "4f163ef423b4"
-text = "sync --to's git add failed ({why}). Some of the paths may be staged. Stage what was delivered and rewritten with the next line"
+source = "46d44dc01b95"
+text = "sync --to's git add failed ({why}). Some of the paths may be staged. Remove the cause (.git/index.lock, for example), then run the next line to stage what was delivered and rewritten"
 
 [sync.next_commit]
 source = "6c955bfaed54"
 text = "  2. check the content with git diff --cached and then commit"
 
 [sync.next_codex]
-source = "1c16ac25d342"
+source = "23267bb96e37"
 text = "  3. the next time you start codex, trust the hooks again in the hook review (when the content of {codex_wiring} changes, the trust hash in Codex no longer matches and it asks for a review. Without trusting them, guard does not run in Codex)"
 
 [sync.next_launch]
-source = "c39013d95cb2"
+source = "860db5ab2cf6"
 text = "  {number}. the launch lines of {config} name files that sync deleted: {paths}. {fix}"
 
 [sync.launch_moved]
-source = "6c755c7c0338"
+source = "3d4346d8b316"
 text = "{old} (the new destination is {new})"
 
 [sync.single_command]
-source = "f6eb1e977ba0"
-text = "run git add and commit as separate commands each (passing the path of the version pin (.config/mise/conf.d/agents-harness.toml) to for, bash -c or xargs, or adding a redirection whose destination is a variable, is stopped by the guard that protects the pin)"
+source = "b2ad6847c93e"
+text = "run git add and commit as separate commands each (passing the path of the version pin file (.config/mise/conf.d/agents-harness.toml) to for, bash -c or xargs, or adding a redirection whose destination is a variable, is stopped by the guard that protects the pin)"
 
 [sync.record_unreadable]
-source = "4f2090a253b1"
+source = "72f687757851"
 text = "cannot read {pin_file}: {why} (stopped because what to delete cannot be determined)"
 
 [sync.record_not_array]
-source = "39aa00596a1c"
+source = "14b92a706566"
 text = "{delivered} in {pin_file} is not an array (stopped because what to delete cannot be determined)"
 
 [sync.mode_only]
@@ -5059,7 +5053,7 @@ source = "4c3005d8797d"
 text = "  {label}: {count}"
 
 [sync.section.delete]
-source = "d60edf4e309d"
+source = "916d705d5e38"
 text = "remove (delivered before and not delivered by this version)"
 
 [sync.section.overwrite]
@@ -5071,27 +5065,27 @@ source = "04276dda9da4"
 text = "place new"
 
 [sync.section.symlink]
-source = "1dd04661e2d7"
+source = "5e19eccc7d84"
 text = "create or recreate symlinks"
 
 [sync.section.merge]
-source = "83a190b9c7e0"
+source = "ccb07bb8898c"
 text = "merge only some keys (keys the harness owns)"
 
 [sync.section.blocked]
-source = "5539f253cfa6"
-text = "cannot write (a real file is there, or a symlink is in a parent; the content is not deleted)"
+source = "8f53ea442b11"
+text = "cannot write (a real file is there, or a parent is a symlink; the content is not deleted)"
 
 [sync.section.unsafe]
-source = "50afb1001f7e"
+source = "1e0449266282"
 text = "in the record but not deleted (absolute paths, .., inside .git)"
 
 [sync.section.stray]
-source = "9780e82e2a8b"
-text = "in a delivery location but not delivered (not deleted)"
+source = "9eb2f0439b47"
+text = "in a destination directory but not delivered (not deleted)"
 
 [sync.plan_hooks_path]
-source = "9bff1e7b41a0"
+source = "26dedf637153"
 text = "  git hooks location: set core.hooksPath of this clone to {hooks_dir}"
 
 [sync.plan_hooks_path_note]
@@ -5099,24 +5093,24 @@ source = "2da3cb0ccee0"
 text = "    (a per-clone setting, so it does not count toward the exit code of --check. Doctor item C12 checks whether it is set)"
 
 [sync.plan_hooks_path_set]
-source = "96eec120f8ee"
+source = "7ee33ca1be1e"
 text = "  git hooks location: core.hooksPath already points to {hooks_dir}"
 
 [sync.plan_hooks_path_skip]
-source = "6bfb9c9a3a81"
+source = "82143c345c28"
 text = "  git hooks location: not set ({reason}). Doctor item C12 shows the steps"
 
 [sync.plan_record]
-source = "c998c86f3cde"
+source = "84082e69c61f"
 one = "  written last: {delivered} in {pin_file} (the list delivered before; {count} entry)"
 other = "  written last: {delivered} in {pin_file} (the list delivered before; {count} entries)"
 
 [sync.plan_language]
-source = "558304729754"
+source = "4e87be12a2e6"
 text = "  written last: {language} in {pin_file} (the language of the delivered documents; {code})"
 
 [sync.no_symlink]
-source = "0b09428c7d3d"
+source = "45f4b55fa0f3"
 text = "cannot create a symlink"
 
 [sync.kept_seed_replaced]
@@ -5124,7 +5118,7 @@ source = "72774edb6299"
 text = "{rel} (the file the harness manages: {managed})"
 
 [sync.section.kept_seeds]
-source = "7f9f163f1545"
+source = "903575dc95df"
 text = "copies of earlier seeds that were edited or whose unit was declined (not deleted; delete them by hand if they are not needed)"
 
 [template.replaced]
@@ -5699,7 +5693,7 @@ source = "c3cd69341994"
 text = "unit {label}: paths is empty"
 
 [template_ledger.path_no_file]
-source = "614c07312ccb"
+source = "977d8c4ed72d"
 text = "unit {label}: no bundled file matches {path} in paths"
 
 [template_ledger.in_no_unit]
@@ -6055,7 +6049,7 @@ source = "8331c276f019"
 text = "- for a file whose merge result cannot be read as TOML, fix the file by hand with the help of the result under {folder}/, and record it with harness template apply --resolved <path>"
 
 [template.record_header]
-source = "d5f4d61f33e4"
+source = "67c1904329c3"
 text = "# The record of applying the template (seed) (agents-harness's ADR 0003). Written by harness install.\n# Adding the name of a unit to declined keeps that unit from being placed.\n"
 
 [template.action_replace_keep]
@@ -7918,7 +7912,7 @@ text = "  The environment is that of the watch that started it. A restart resolv
 
 [cli.command.coverage]
 source = "ef5bf693539b"
-text = "measures test coverage, and fails when the tests do not cover enough of the changed lines"
+text = "measures test coverage and fails when the changed lines are not tested enough"
 
 [coverage.list_separator]
 source = "2a21905f43e5"
@@ -9076,8 +9070,8 @@ source = "9600ac4a04d3"
 text = "the JSON is not written correctly (line {line}, column {column})"
 
 [cli.command.workers]
-source = "a4d628c226b5"
-text = "adds, removes and reopens Worker panes, and changes the model and effort of a running Worker (--check only shows the plan)"
+source = "50e8ce82ccd4"
+text = "adds, removes and reopens Worker panes, and changes the model and effort of a Worker"
 
 [start.attach_failed]
 source = "c2ae00214f73"
@@ -9956,8 +9950,8 @@ source = "d82c07c88638"
 text = "the value of retry=<seconds>,<seconds>… is not a list of integers ({arg})"
 
 [cli.command.config]
-source = "dca2338eb365"
-text = "reads and writes the settings (.config/agent-harness.toml) by a dialogue, or by get / set (no argument: the dialogue; get <section>.<key>; set <section>.<key> <value>. --check shows the difference and writes nothing)"
+source = "0559ce4d7f42"
+text = "reads and writes the values in the harness settings file"
 
 [configure.check_only]
 source = "ea7225eb9093"
@@ -10172,8 +10166,8 @@ source = "099220b9fbcc"
 text = "What harness restart --worker <number> --closed, run after the Organizer closes an Issue, does to the pane of the Worker that had it. auto restarts it when the version of its CLI is old and sends /clear otherwise; clear always sends /clear, restart always restarts, and none does nothing"
 
 [cli.command.stop]
-source = "83e20e92fc4e"
-text = "ends the agents of the repository's tmux session and closes the session (--force goes past the stop conditions, --check only shows the plan)"
+source = "f657547576bd"
+text = "ends the agents of the repository's tmux session and closes the session"
 
 [start.no_session_name]
 source = "62a9657ea581"
@@ -10804,12 +10798,12 @@ source = "0443f0861fe0"
 text = "The flow is the PR flow (merged by {method}). Work on a branch and push it, then report with a PR whose title is \"type: summary (#{issue})\" and whose body says Fix #{issue}. Do not push to the default branch. PR {pr}, branch {branch}."
 
 [cli.command.tasks]
-source = "5d11eec6c12f"
-text = "Records Workers' tasks (which clone holds which Issue) (assign, reject, accept, withdraw, report, list, brief; an assignment and a report also tell the other side)"
+source = "c18e0d55ebc1"
+text = "records the Workers' tasks, and sends assignments, reports and rejections"
 
 [cli.command.stats]
-source = "dc8794f8d5ff"
-text = "Tally the watch's event log and the record of tasks into tables and an HTML file: time per Issue, each session's day, waiting for the user, and the quota"
+source = "27134c166d13"
+text = "tallies the watch and task records into tables and an HTML file"
 
 [stats.bad_date]
 source = "f3e6816dab5b"
@@ -11256,8 +11250,8 @@ source = "c1a1afbd492a"
 text = "A line of {path} is longer than what one collection reads ({cap} bytes)"
 
 [cli.command.recall]
-source = "4ef132273819"
-text = "Search what was said and run in sessions, as the hooks kept it (search, show, list, sweep, import; it works after the host has deleted its records)"
+source = "5179efe8cf76"
+text = "searches the saved messages and commands of sessions"
 
 [schedule.unknown_arg]
 source = "91457b850c6e"
@@ -11456,12 +11450,12 @@ source = "87b18f3316d7"
 text = "There is a mistake in the settings of the requests (that request is not delivered): {problem}"
 
 [cli.command.schedule]
-source = "3c253d9757c9"
-text = "The watch sends requests at set times to the Organizer as messages, only for definitions the owner approved (list, approve; the harness runs no command or script)"
+source = "8ade4d0d45a1"
+text = "lists and approves the requests sent to the Organizer at set times"
 
 [cli.command.phases]
-source = "9975c037fbaf"
-text = "Run the commands of the settings at set points (phases) with no confirmation (list; worker_add, worker_remove, task_accept, session_start)"
+source = "1f21877ba346"
+text = "shows the commands that the settings run at set points"
 
 [phases.args_form]
 source = "0c9b20a0c652"
@@ -11774,8 +11768,8 @@ source = "572a167adea6"
 text = "Working directories to delete ({count}; --check, so nothing is deleted): {names}"
 
 [cli.command.tmp_clean]
-source = "f9be832508af"
-text = "Deletes the working directories (tmp/claude-*) of a Worker clone whose task is over, those whose conversation is over (--check only says what would go)"
+source = "695d24686bc0"
+text = "deletes the leftover working directories of a Worker clone whose task is over"
 
 [tmp_clean.failed]
 source = "c94b78b18af2"
@@ -12018,8 +12012,8 @@ source = "e5a04b88f064"
 text = "Cannot read the screen of pane {pane} after Escape. Cannot tell whether the screen closed (it may be left open)"
 
 [pin.launch_gate]
-source = "6e5884b9dbc6"
-text = "The pinned version of the clone {clone} is {pin}, older than the first release ({since}) that hands a harness typed by name over to the clone's bootstrap. Stopping without opening a pane. The PATH of this pane would keep that version, and even after the clone's pin is raised, the commands that the harness tells the Worker to type (harness tasks report and the like) would run on it and fail. Fix: type git pull --ff-only in that clone, and then type this again. The one who types it is the session of that clone or a person; the side that typed this command does not advance a clone that is not its own (the working trees of other clones are not written). For restart --new, a Worker running in that clone can type it first"
+source = "bce0e18ee1de"
+text = "The pinned version of the clone {clone} is {pin}, older than the first release ({since}) that hands a harness run by name over to the clone's bootstrap, so no pane is opened. The PATH of the pane would keep that version, and even after the clone's pin is raised, the commands that the harness tells the Worker to run (harness tasks report and the like) would run on it and fail. Fix: run git pull --ff-only in that clone, and then run this command again. git pull is run by the session of that clone or by a person (whoever ran this command does not write the working tree of another clone). For restart --new, a Worker running in that clone can run it first"
 
 [start.old_pin]
 source = "540563436bed"
@@ -12074,8 +12068,8 @@ source = "d43a2f20958c"
 text = "cannot write to the record of tasks {path}: {err}"
 
 [cli.command.command_forms]
-source = "25ab215b779c"
-text = "checks that the command forms (subcommand, verb, flags) written in the role texts and the skills exist in the output of -h (only in the harness repository)"
+source = "0d380fbbcb25"
+text = "checks that the commands written in role prompts and skills exist in the help output"
 
 [command_forms.no_subcommand]
 source = "3723dcffbe1d"
@@ -12154,8 +12148,8 @@ source = "b2572c87551c"
 text = "{dir} is not used (the group or others can write it. Fix it with `chmod go-w`)"
 
 [cli.command.private_names]
-source = "6eb951f11ed5"
-text = "compares the tracked files with a list of names, kept outside the repository, that must not be published (only in the harness repository)"
+source = "3a38bfc436c6"
+text = "checks the tracked files for names that must not be published"
 
 [private_names.ls_files]
 source = "a1d0e0c7d898"
@@ -12258,8 +12252,8 @@ source = "90df7205347e"
 text = "Stopped: `--author-email` takes only a GitHub noreply address (`<ID>+<user>@users.noreply.github.com`)."
 
 [cli.command.publish_check]
-source = "f9fe120a18fa"
-text = "stops names and addresses that must not be published from getting into commits and pushes (started by the git hooks)"
+source = "467cb678eb8f"
+text = "stops names and addresses that must not be published from getting into commits and pushes"
 
 [publish_check.message_line]
 source = "c19075cc3f70"
@@ -12658,8 +12652,8 @@ source = "a4ddb9150484"
 text = "Nothing was recorded in the record of tasks. Check with harness message list whether the message is there. If it is, run the same command with --record-only <its id>. If not, run the same command again."
 
 [message.send_failed]
-source = "7bb0d7c09e68"
-text = "Check with harness message list whether the message is there before you send it again."
+source = "caa2e5b3f0ac"
+text = "Check with harness message list whether the message is there. If it is, do not send it again (a hook of the target notifies it). If it is not, send it again."
 
 [message.nothing_sent]
 source = "7b390b4c8c9b"

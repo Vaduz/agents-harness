@@ -6,16 +6,25 @@ use crate::{config, githooks, msg};
 pub fn description() -> String {
     msg!(
         "git_hooks.help",
-        "この clone の git の hook の置き場（core.hooksPath）を、ハーネスが追跡する置き場へ向ける。
+        "この clone の git のフックの場所（core.hooksPath）を、ハーネスが追跡するフックのディレクトリに向ける。
 
-    harness git-hooks           向ける（条件を満たすときだけ）
-    harness git-hooks --check   向けてよいかを出すだけ
+    harness git-hooks           条件を満たすときだけ向ける
+    harness git-hooks --check   何も書かず、向けられるかを表示する
 
-向けてよいかの判定は githooks の 1 か所（sync・init・SessionStart の session-start-tools の hook・点検の C12 も
-同じものを呼ぶ）。条件を満たさないときは書かず、理由と手順を出す。
+向ける条件（sync・init・セッションの開始時のフック・doctor の C12 も同じ）:
+- git のリポジトリで、ハーネスの pre-commit フックがある。
+- core.hooksPath が未設定か、ハーネスが前に使ったディレクトリを指している。
+- 設定ファイルを読めて、[git.pre_commit] provider が空。
+- .git/hooks にサンプル以外のフックが無い。ハーネス自身の pre-commit はあってよい。
 
-向けないときも exit 0 で終わる。hook を入れる道具（provider）を使う派生リポジトリで、CI のこの工程が赤くなるのを
-避けるため。向いていないことは点検の C12 が知らせる。書こうとして書けなかったときだけ exit 1。"
+条件を満たさなければ、何も書かず、理由と手順を表示する。
+
+終了コード:
+    0  向けた、もう向いている、または条件を満たさず向けなかった
+    1  書こうとして書けなかった
+    2  引数の誤り
+
+詳しくは、ハーネスのリポジトリの docs/install.md の「入れたリポジトリに置かれるファイル」を参照。"
     )
 }
 
@@ -70,7 +79,7 @@ pub fn main(rest: &[String]) -> i32 {
                 "{}",
                 msg!(
                     "git_hooks.pointed",
-                    "core.hooksPath を {place} にした（この clone だけ。git の hook はそこから起きる）",
+                    "core.hooksPath を {place} にした（この clone だけ。git のフックはそこから実行される）",
                     place = place
                 )
             );

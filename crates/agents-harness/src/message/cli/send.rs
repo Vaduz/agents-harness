@@ -222,7 +222,7 @@ fn run_inside(
                 "{}",
                 msg!(
                     "message.send_failed",
-                    "メッセージが残っているかは harness message list で確認してから、もう一度送る。"
+                    "harness message list でメッセージが残っているかを確認する。残っていれば、もう一度送らない（宛先のフックが知らせる）。無ければ、もう一度送る。"
                 )
             );
             1

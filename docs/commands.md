@@ -9,80 +9,81 @@ harness の下位コマンドの一覧と、それぞれの `-h` の出力。下
 ## harness
 
 ```text
-使い方: harness <下位コマンド> [引数...]
-hook の配線と git の hook は、派生リポジトリでは bootstrap の .agents/harness/bin/bootstrap から、ハーネスのリポジトリでは src/agents_harness/bin/bootstrap から同じ下位コマンドを起動する
+使い方: harness <サブコマンド> [引数...]
 
-下位コマンド:
+フックの設定と git のフックは、ハーネスを入れたリポジトリでは .agents/harness/bin/bootstrap から、ハーネスのリポジトリでは src/agents_harness/bin/bootstrap から、同じサブコマンドを起動する。
+
+サブコマンド:
   導入とバージョンアップ:
-    sync              届けるファイルと配線を導入したバージョンに一致させる（--check で見るだけ・--to <tag> でバージョンアップする）
-    init              ハーネスをまだ入れていないリポジトリに入れる（--target（既定は cwd の clone）・--version・--dry。seed（最初に 1 回置くファイル）も適用する。--no-template で適用しない）
-    config            設定（.config/agent-harness.toml）を対話と get / set で読み書きする（引数なしで対話・get <節>.<キー>・set <節>.<キー> <値>。--check で書かずに差分だけ見る）
-    template          seed（最初に 1 回置くファイル）を、単位（ファイルのグループ）ごとに適用する（apply [<単位>...]・--check・--decline <単位>・--overwrite <単位>・--resolved <パス>）
-    version           固定したバージョン・入っているバージョン・起動している package のバージョンを並べる
-    install           固定したバージョンを mise で入れ（入っていれば入れない）、この clone の core.hooksPath を向け、記録の在る clone には同梱したテンプレートの seed を当てる（派生リポジトリ）
-    git-hooks         この clone の git の hook の置き場（core.hooksPath）を向ける
+    sync              ハーネスのファイルとフックの設定を、固定したバージョンと一致させる
+    init              ハーネスをまだ入れていないリポジトリに入れる
+    config            ハーネスの設定ファイルの値を読み書きする
+    template          テンプレートの seed をリポジトリに適用する
+    version           固定・インストール・実行中のハーネスのバージョンを表示する
+    install           固定したバージョンをインストールして、この clone をセットアップする
+    git-hooks         この clone の git のフックを、ハーネスのフックに向ける
 
-  検査・点検・hook:
-    check             commit 前のチェックを実行する（--harness でハーネス自身のチェック、--plan で実行計画だけ）
-    doctor            設定を点検する（何が有効で、何が有効でないか）
-    guard-cases       この clone の固有の guard の判定表（.config/agent-harness-cases.toml）を回す
-    publish-check     公開しない名前とアドレスが commit と push に入るのを止める（git の hook が起動する）
-    hook              hook の本体を起動する（hook <名前>。名前の一覧は hook --help）
+  チェック・点検・フック:
+    check             commit 前のチェックを実行する
+    doctor            設定の何が有効で何が有効でないかを点検する
+    guard-cases       この clone が追加した guard のテーブルテストを実行する
+    publish-check     公開してはいけない名前とアドレスが commit と push に入るのを止める
+    hook              指定したフックの処理を実行する
 
-  コードの検査:
-    lint              拡張子から決まる linter を実行する
+  コードのチェック:
+    lint              拡張子に対応する linter を実行する
     coverage          テストのカバレッジを測り、変えた行のテストが足りなければ失敗にする
-    size              ファイルの行数・関数の行数・引数の数が限度を超えるものをエラーにする
-    ts-syntax         追跡している TypeScript が構文として読めるかをチェックする
-    exports           import されていない export を検出する（Node）
-    cycles            親子のファイルの循環 import を検出する（Node）
-    mocks             無効になった mock を検出する（Node）
-    deps              宣言していない依存を検出する（Node）
+    size              ファイルや関数の行数と引数の数が限度を超えていればエラーにする
+    ts-syntax         追跡している TypeScript の構文をチェックする
+    exports           TypeScript の、どこからも import されていない export を検出する
+    cycles            親子の TypeScript ファイルの循環 import を検出する
+    mocks             テストの、無効になった mock を検出する
+    deps              package.json に宣言していない依存を検出する
 
   文書:
-    docs              文書内のパス・リンク・見出しが実在するかをチェックする
+    docs              文書に書いたパス・リンク・見出しが実在するかをチェックする
     markup            文書の Markdown 記法をチェックする
-    terms             文書に古い用語が無いかをチェックする（--staged で commit に入る .md だけ）
-    claims            ソースに無い識別子と、数えられる主張を一覧にする
-    drift             節を、参照するコードだけが変わった回数の順に並べる
-    doc-search        文書の節をクエリの語で検索する
+    terms             文書に古い用語が無いかをチェックする
+    claims            文書の、ソースに無い識別子と数えられる主張を一覧にする
+    drift             参照するコードだけが変わった回数の多い順に、文書の節を並べる
+    doc-search        語を指定して文書の節を検索する
     adr-next          ADR の次の番号を予約する
-    link-inventory    文書間リンクの一覧を作る（doc-link-audit の skill が使う）
-    link-sweep        リンクの一覧からコマンドで判定できる形を出力する（doc-link-audit の skill が使う）
+    link-inventory    文書間のリンクの一覧を作る
+    link-sweep        リンクの一覧のうち、コマンドで判定できる食い違いを出力する
 
   エージェントのセッション:
-    start             Organizer と Worker の tmux セッションを起動する
-    stop              リポジトリの tmux セッションのエージェントを終了させて、セッションを閉じる（--force は停止条件を無視する。--check は予定の表示だけ）
-    restart           セッションが自分のペインで claude か codex を再起動する。Organizer は Worker のペインも再起動できる（--check は予定の表示だけ）
-    workers           Worker のペインを追加・削除・開き直し、動いている Worker のモデルと effort を変える（--check は予定の表示だけ）
-    message           Claude と Codex のセッションの間でメッセージを送る（send・read・list。宛先が idle なら、そのペインに通知の 1 行を入力する）
-    tasks             Worker の担当を記録し、割り当て・報告・差し戻しを相手に送る（assign・reject・accept・withdraw・report・list・brief）
-    recall            フックが保管した、セッションの発言と実行したコマンドを探す（search・show・list・sweep・import。ホストが会話の記録を削除した後も探せる）
-    phases            設定に書いたコマンドを、決まった時点（フェーズ）で確認なしに実行する（list。worker_add・worker_remove・task_accept・session_start）
-    schedule          決まった時刻の依頼を、watch が Organizer にメッセージで送る。持ち主が承認した定義だけを送る（list・approve。ハーネスはコマンドもスクリプトも実行しない）
-    stats             watch のイベントの記録と担当の記録から、Issue ごとの所要・セッションの 1 日・ユーザ待ち・クォータの推移を集計して、表と HTML のファイルに出力する
-    tmp-owners        tmp/ の作業ディレクトリごとに、持ち主のセッションが生きているかを出す（tmp-workspace の skill が使う）
-    tmp-clean         担当が終わった Worker の clone の作業用のディレクトリ（tmp/claude-*）のうち、会話が終わっているものを消す（--check は消すものを出すだけ）
-    watch             このマシンのエージェントのセッション・quota・CLI のバージョン・status・ssh-agent を 1 枚の画面で見る dashboard（--once --json で panel を JSON で 1 回出す）
-    sessions          生きているエージェントのセッションの一覧を出す（--json で機械が読む形。読むだけ）
+    start             Organizer と Worker の tmux のセッションを起動する
+    stop              リポジトリの tmux のセッションのエージェントを終了させて、セッションを閉じる
+    restart           ペインの claude か codex を再起動する
+    workers           Worker のペインを追加・削除・開き直し、Worker のモデルと effort を変える
+    message           Claude と Codex のセッションの間でメッセージを送る
+    tasks             Worker の担当を記録し、割り当て・報告・差し戻しを相手に送る
+    recall            保管したセッションの発言と、実行したコマンドを探す
+    phases            設定に書いた、決まった時点で実行するコマンドを表示する
+    schedule          決まった時刻に Organizer に送る依頼を表示して承認する
+    stats             watch の記録と担当の記録を集計して、表と HTML のファイルに出力する
+    tmp-owners        tmp/ の作業ディレクトリごとに、持ち主のセッションが生きているかを表示する
+    tmp-clean         担当が終了した Worker の clone の、残った作業用のディレクトリを削除する
+    watch             このマシンのエージェントのセッションと利用状況をダッシュボードに表示する
+    sessions          動いているエージェントのセッションの一覧を表示する
 
   ハーネスの開発:
-    doctor-cases      点検の判定表（package を入れて init した clone を基準に回す。ハーネスのリポジトリでだけ）
-    check-derived     空の clone にこの clone の実行ファイルで init して同梱の seed を当てた clone を派生の 1 回目として、check・doctor と Node の 1 回目を回す（ハーネスのリポジトリでだけ）
-    release-check     打つ tag の名前と crates/agents-harness/Cargo.toml のバージョンを照合する（tag を打つ前に。ハーネスのリポジトリでだけ）
-    harness-only      実行ファイルを入れて init しただけの clone で、bootstrap から check（hook）と doctor が通るかを見る（ハーネスのリポジトリでだけ）
-    release-assets    tag の commit から Release の資産（Linux・macOS の tar.gz と sha256）を target/release-assets/<tag>/ に作る（--no-tag で tag を打たずに作る。ハーネスのリポジトリでだけ）
-    template-ledger   テンプレートの seed を同梱する台帳の [history] を同梱に合わせる（--check で食い違いを見る。ハーネスのリポジトリでだけ）
-    issue-refs        追跡済みのファイルの中の Issue 番号の参照を一覧にする（--no-gate で一覧だけ。ハーネスのリポジトリでだけ）
-    private-names     追跡済みのファイルに公開してはいけない名前が無いかを、リポジトリの外の一覧と照らす（ハーネスのリポジトリでだけ）
-    comment-language  コードのコメントと失敗の文（表明・panic!・expect）の日本語を一覧にする（--no-gate で一覧だけ。ハーネスのリポジトリでだけ）
-    help-comments     ディスパッチャーのコメントの下位コマンドの説明の写しが -h の出力と一致するかを見る（--write で書き直す。ハーネスのリポジトリでだけ）
-    command-forms     役割文と skill に書いたコマンドの形（下位コマンド・動詞・フラグ）が -h の出力に在るかを見る（ハーネスのリポジトリでだけ）
-    commands-doc      人が一覧で読むコマンドリファレンス docs/commands.md と英語版が -h の出力と一致するかを見る（--write で書き直す。ハーネスのリポジトリでだけ）
-    doctor-doc        doctor の項目の文書にある条件の行が、コードの宣言と一致するかを確認する（--write で書き直す。ハーネスのリポジトリでだけ）
-    translations      届ける文書の訳と原文の節の対応表を書き直す（--check で食い違いを見る・<原文のパス> でそのファイルを表に足す。ハーネスのリポジトリでだけ）
+    doctor-cases      点検のテーブルテストを実行する
+    check-derived     init して seed を適用した新しいリポジトリで、check・doctor・Node のチェックを実行する
+    release-check     tag の名前と crate のバージョンが一致するかを確認する
+    harness-only      ハーネスを入れただけの clone で、check と doctor が通るかを確認する
+    release-assets    Release に添付するファイルを作る
+    template-ledger   テンプレートの seed の過去のバージョンの一覧を更新する
+    issue-refs        追跡しているファイルの Issue 番号の参照を一覧にする
+    private-names     追跡しているファイルに公開してはいけない名前が無いかを確認する
+    comment-language  コードのコメントと失敗のメッセージに残る日本語を一覧にする
+    help-comments     コードのコメントにコピーしたサブコマンドの説明が、ヘルプの出力と一致するかを確認する
+    command-forms     役割文と skill に書いたコマンドの形が、ヘルプの出力にあるかを確認する
+    commands-doc      コマンドリファレンスがヘルプの出力と一致するかを確認する
+    doctor-doc        doctor の項目の文書にある条件が、コードの宣言と一致するかを確認する
+    translations      配布する文書の訳と原文の節の対応表を書き直す
 
-引数はそのまま行き先へ渡す。<下位コマンド> --help は、行き先の道具の冒頭の説明（何を見て、どう使うか）を出して終わる。
+引数はそのままサブコマンドに渡す。harness <サブコマンド> --help は、そのサブコマンドの説明を表示する。
 ```
 
 ## 導入とバージョンアップ
@@ -90,55 +91,57 @@ hook の配線と git の hook は、派生リポジトリでは bootstrap の .
 ### sync
 
 ```text
-sync — 届けるファイルと配線を導入したバージョンに一致させる（--check で見るだけ・--to <tag> でバージョンアップする）
+sync — ハーネスのファイルとフックの設定を、固定したバージョンと一致させる
 
-届けるファイルと配線を、導入したバージョンに一致させる。
+ハーネスを入れたリポジトリのファイルとフックの設定を、固定したバージョンと一致させる。
 
-    harness sync           一致させる
-    harness sync --check   差を出すだけ（1 バイトも書かない）
-    harness sync --to <tag>   バージョンアップしてから一致させる
-    harness sync --to [latest]   最新の Release にバージョンアップする（tag を省くか latest）
+    harness sync                  一致させる
+    harness sync --check          何も書かず、差を表示する
+    harness sync --to <tag>       固定するバージョンを <tag> にして一致させる
+    harness sync --to [latest]    最新の Release にバージョンアップする
 
-`--to <tag>` は、そのバージョンが入っていなければ mise で入れてから、conf.d（.config/mise/conf.d/agents-harness.toml）の
-バージョンを書き換え、そのバージョンの置き場の実行ファイルがいま起動している実行ファイルと違えば、その sync に渡し直す
-（固定したバージョンのファイルを、そのバージョンのコードで届けるため）。入れられなければ
-何も書かない。tag を省くか latest にすると、最新の Release（mise latest。ユーザの mise の minimum_release_age に従う）に
-バージョンアップし、最新が分からなければ何も書かずに 1 で止まる。
+対象は、実行したディレクトリの git のワーキングツリー。配布するファイルの一覧は、ハーネスに同梱した harness-delivery.toml にある。
 
-対象は cwd の clone。何を届けるかの正本は同梱した harness-delivery.toml で、ここには書き写さない。
+一致させる内容:
+- ハーネスのファイル: 中身と実行権限を同梱のバージョンにする。配布する .md の中のパスは、このリポジトリで開ける形に書き換えてから比較する。
+- 前に配布して、このバージョンでは配布しないファイル: 削除する。前に配布した一覧は .agents/harness/harness-pin.toml の delivered にある。
+- 配布をやめた seed のコピー: 編集していなければ削除する。delivered が無いリポジトリでも削除する。
+- 配布先のディレクトリにある、一覧に無いファイル: 削除せず、表示する。
+- 絶対パス、.. を含むパス、.git の中のパス: 削除しない。
+- symlink: 作り直す。その場所に実体があるか、親が symlink なら、書かずに表示する。
+- .claude/settings.json: ハーネスが管理するキーだけをマージする。
+- core.hooksPath: 条件を満たすときだけ、ハーネスの git のフックに向ける。条件は harness git-hooks と同じ。
 
-- 届けるファイルは同梱した中身と完全に一致させる。中身と実行権限の両方を比べる。実行権限は一覧の
-  executable が決める。届ける .md は、中の名指しを派生リポジトリの clone で開ける形へ書き換えて届け、比べるのも書き換えた後の
-  中身。
-- 前に届けて、このバージョンでは届けないファイルは消す。消す対象は、バージョンの固定ファイル（.agents/harness/harness-pin.toml）の
-  delivered の欄から引く。記録が無い clone では何も消さない。絶対パスと .. を含むパスは消さない。届ける置き場に在る、記録にも
-  一覧にも無いファイルは、消さずに並べる。記録は、ほかのキーとコメントを残して delivered の塊だけを書き換える。
-- symlink は張り直す。張る場所に実体が在るときと、親に symlink が挟まるときは書かずに知らせる。ただし、挟まる symlink が
-  同じ回に消すものなら、消した後に書く。
-- .claude/settings.json は、一覧の merge が挙げるキーだけを項目単位で混ぜる。リストは和集合。hooks はハーネスの項目
-  （bootstrap を指すもの）だけを入れ替える。キーの並びは手元のまま保つ。
-- git の hook の置き場（core.hooksPath）は githooks の判定で向ける。
-- 出力は 2 工程。1 工程目は書く前に「これから触るもの」を出す。--check は 1 工程目で終わり、届けたファイル・symlink・混ぜる
-  キー・記録に差が在れば終了コード 1（core.hooksPath の向け直しは数えない）。2 工程目は「やったこと」と「次にすること」。
-- 書き終えたら、届けた・書き換えた・消したファイルを、sync が自分でパスを名指して git add でステージする（commit はしない。
-  `git add -A` と `git add .` は使わず、sync の外でステージした変更とステージしていない編集には触れない）。記録（バージョンの
-  固定ファイルと conf.d）に commit していない変更が在れば、それもステージする。「次にすること」は、ステージしたファイルの数を言う。
-  git add が失敗したとき（index.lock が在るなど）は、終了コードをほかの工程の判定のままにし、「次にすること」にまとめた 1 行の
-  git add を出して使う人に任せる。--check は何もステージせず、ステージするパスを一覧に出す。`--to` で固定したバージョンの sync に
-  渡し直したときは、その sync が成功で終わったら、渡し直した側でも記録（delivered）・conf.d・中身が変わった混ぜる先から名指してステージする
-  （渡し先がステージしない古いバージョンのことがあるため。渡し先が先にステージしていれば、何も足さない）。自動のバージョンアップ
-  （セッションの開始時）は別の流れで、自分で commit まで行う。
-- `--to` を付けない sync は、いま起動しているバージョンが conf.d の固定したバージョンと違えば、--check でも何も書かずに 2 で止める（違うバージョンの
-  同梱を届けると、固定したバージョンの sync --check が差を出すため）。conf.d のバージョンの文字列が違っても、固定したバージョンの
-  置き場の実行ファイル（bootstrap が起動するもの）がいま起動しているバージョンを名乗るなら通し、固定が無い clone は照合しない。固定したバージョンで
-  届けるなら sync --to <固定したバージョン>、いま起動しているバージョンにバージョンアップするなら sync --to <そのバージョン> を打つ。
-- ハーネスのリポジトリ自身では何も書かずに 2 で止める（届ける元そのもので、届け先ではないため）。
+--to:
+- そのバージョンがインストールされていなければ mise でインストールする。次に .config/mise/conf.d/agents-harness.toml のバージョンを書き換え、そのバージョンの実行ファイルで一致させる。インストールできなければ何も書かない。
+- tag を省くか latest にすると、最新の Release を mise latest で確認する。ユーザの mise の minimum_release_age に従う。確認できなければ何も書かない。
+- prerelease のバージョンは指定できない。
+- --check を付けると、固定するバージョンだけを比較し、ファイルの差は表示しない。
+
+--to を付けないとき:
+- 実行中のバージョンが固定したバージョンと違えば、--check でも何も書かない。固定が無いリポジトリでは比較しない。
+
+出力:
+- 書く前に「これから触るもの」を表示する。--check はここで終了し、sync がステージするパスを表示する。
+- 書いた後に「やったこと」と「次にすること」を表示する。
+
+書いた後:
+- 配布・書き換え・削除したファイルと、commit していないバージョンの固定のファイルを、パスを指定して git add でステージする。commit はしない。ほかの変更はステージしない。
+- git add が失敗したときは、実行する git add の行を「次にすること」に表示する。終了コードは変わらない。
+
+終了コード:
+    0  書いた、または差が無い（--check でも）
+    1  --check で差がある（core.hooksPath の向け先は数えない）。書けないファイルがある。または理由を表示して終了した（インストールできない、最新の Release を確認できない、prerelease のバージョン、記録を読めないなど）
+    2  引数の誤り、固定したバージョンと実行中のバージョンの違い、またはハーネスのリポジトリ
+--to が固定したバージョンの sync に任せたときは、その sync の終了コードを返す。
+
+詳しくは、ハーネスのリポジトリの docs/upgrade.md の「バージョンアップ」を参照。
 ```
 
 ### init
 
 ```text
-init — ハーネスをまだ入れていないリポジトリに入れる（--target（既定は cwd の clone）・--version・--dry。seed（最初に 1 回置くファイル）も適用する。--no-template で適用しない）
+init — ハーネスをまだ入れていないリポジトリに入れる
 
 ハーネスをまだ入れていないリポジトリに、ハーネスを入れる。
 
@@ -202,7 +205,7 @@ mise で入れたハーネスの CLI から実行する。mise が要る。ま�
 ### config
 
 ```text
-config — 設定（.config/agent-harness.toml）を対話と get / set で読み書きする（引数なしで対話・get <節>.<キー>・set <節>.<キー> <値>。--check で書かずに差分だけ見る）
+config — ハーネスの設定ファイルの値を読み書きする
 
 設定ファイル（.config/agent-harness.toml）のキーを、質問に答えるか、get と set で読み書きする。
 
@@ -236,7 +239,7 @@ config — 設定（.config/agent-harness.toml）を対話と get / set で読�
 ### template
 
 ```text
-template — seed（最初に 1 回置くファイル）を、単位（ファイルのグループ）ごとに適用する（apply [<単位>...]・--check・--decline <単位>・--overwrite <単位>・--resolved <パス>）
+template — テンプレートの seed をリポジトリに適用する
 
 ハーネスに同梱したテンプレートの seed（最初に 1 回置き、その後はこのリポジトリが編集するファイル）を、今のディレクトリの clone に適用する。
 
@@ -287,90 +290,94 @@ seed は、README・AGENTS.md・設定ファイルのテンプレート・一部
 ### version
 
 ```text
-version — 固定したバージョン・入っているバージョン・起動している package のバージョンを並べる
+version — 固定・インストール・実行中のハーネスのバージョンを表示する
 
-バージョンを並べる。
+ハーネスの固定・インストール・実行中のバージョンを表示する。
 
     harness version
 
-3 行を出す。
+3 行を表示する:
+- 固定したバージョン: .config/mise/conf.d/agents-harness.toml の値。このファイルが無ければ「無い」と表示する（harness init で導入する）。
+- 入っているバージョン: 固定したバージョンのインストール先と、そこの harness のバージョン。インストールされていなければ理由を表示する（harness install でインストールする）。
+- 起動している package: この実行ファイルのバージョンとパス。固定したバージョンの実行ファイルでなければ、そのことも表示する。
 
-- 固定したバージョン — ハーネスを入れたリポジトリでは conf.d（.config/mise/conf.d/agents-harness.toml）の
-  github:Vaduz/agents-harness の 1 行。conf.d が無ければ init で導入することを添える。ハーネスのリポジトリでは固定しない
-  （開発用の build で起動する）。
-- 入っているバージョン — `mise where` の置き場の harness のバージョンと置き場。入っていなければ理由。
-  ハーネスのリポジトリでは、いま起動している開発用の build。crate の Cargo.toml の version と違えば、直し方を 1 行添える。
-- 起動している package のバージョン — いま動いている実行ファイルのバージョンと置き場。ハーネスを入れたリポジトリで、
-  固定したバージョンの置き場の実行ファイルでなければ、bootstrap の形の restart で再起動することを添える。
+ハーネスのリポジトリでは固定しない。2 行目は開発用のビルドを表示し、古ければ作り直し方を 1 行足す。
+
+終了コード:
+    0  表示した
+    2  引数の誤り
+
+詳しくは、ハーネスのリポジトリの docs/upgrade.md の「バージョンアップの後の確認」を参照。
 ```
 
 ### install
 
 ```text
-install — 固定したバージョンを mise で入れ（入っていれば入れない）、この clone の core.hooksPath を向け、記録の在る clone には同梱したテンプレートの seed を当てる（派生リポジトリ）
+install — 固定したバージョンをインストールして、この clone をセットアップする
 
-固定したバージョンを mise で入れ、同梱したテンプレートの seed を当てる。
+固定したバージョンのハーネスをインストールして、この clone をセットアップする。
 
     harness install
 
-派生リポジトリでは、conf.d（.config/mise/conf.d/agents-harness.toml）のバージョンを mise で入れ（入っていれば何もしない）、
-置き場とバージョンを 1 行出す。入っているかは、`mise where` が置き場を返し、その直下の harness を起動できるかで見る
-（github backend では、v の付いた固定に対して mise install が取得に行くため）。
-bootstrap は、入っていなければ入れてから起動するので、ここに来た時点でたいてい入っている。
-入っていれば、この clone の core.hooksPath も、SessionStart の hook と同じ条件を満たすときだけ追跡する hook の置き場へ
-向け、向けたら 1 行出す（向けないときは黙る。理由と手順は doctor の C12 が出す）。セッションの頭で harness を起動できず、
-途中で導入が通った clone でも、そのセッションの commit が commit 前の検査を通るようにするため。
+ハーネスを入れたリポジトリの clone で実行する。bootstrap もハーネスが無ければインストールしてから起動するので、たいていは、もうインストールされている。
 
-続けて、同梱したテンプレートの seed を `template apply` と同じ判定で、フラグなしで当てる（→
-docs/distribution.md#seed）。当てないのは次の 3 つで、どれも理由を 1 行出して飛ばす。
+順に行うこと:
+- .config/mise/conf.d/agents-harness.toml のバージョンを mise でインストールする。入っていれば何もしない。
+- core.hooksPath をハーネスの git のフックに向ける。条件は harness git-hooks と同じ。向けないときは何も表示しない（理由は harness doctor の C12 が表示する）。
+- 同梱のテンプレートの seed を、harness template apply と同じ判定で、フラグなしで適用する。書いたファイルと記録は git add でステージする。commit はしない。
+- 設定 [docs] search_tokenizer = "sudachi" の clone では、辞書が無ければ mise でインストールする（540 秒まで）。
 
-- CI の中（環境変数 CI か GITHUB_ACTIONS が空でなく、false・0 でもない）。CI の checkout に seed を書かないため。
-- 記録（.config/agent-harness-template.toml）の無い clone。install は届ける permissions.allow の規則で確認なしに通るので、
-  記録の無い clone の 1 回目（手元に無い seed を全部置く）は人が打つ。書かずに、当てたときの要約と、`template apply --check`
-  で見て要らない単位を `--decline` で断ってから `template apply` を打つ案内を出す。init が seed を当てた clone には記録が在る。
-- クラウドのセッション（Claude Code on the web。環境変数 CLAUDE_CODE_REMOTE が true）。クラウドでは、guard の拒否が案内する
-  install を打つだけで、頼まれていない seed がステージされるため。差は比べるが書かず、差が在れば、在ることと当てる手順を 1 行で
-  出し（当てられないファイルが在れば、その名前と理由も出す）、差が無ければ、クラウドの外と同じ「差は無い」の 1 行を出す。
+次のときは seed を適用せず、理由を表示する:
+- CI の中。環境変数 CI か GITHUB_ACTIONS があり、空・false・0 でないとき。
+- 適用の記録 .config/agent-harness-template.toml が無い clone。harness template apply で適用する。
+- Claude Code on the web のセッション（環境変数 CLAUDE_CODE_REMOTE が true）。差があれば、適用する手順と、適用できないファイルの名前と理由を表示する。実行中のバージョンが固定と違うときは、差を比較しない。
+- 固定したバージョンの実行ファイルを起動できないとき。
 
-いま起動している実行ファイルが固定したバージョンの置き場のものでなければ、置き場の実行ファイルの `template apply` に渡す（固定
-したバージョンの同梱を当てるため）。差が無ければ要約の 1 行だけを出し、書くものか当てられないファイルが在れば、`template apply`
-と同じ一覧・やったこと・次にすることを出す。書いたファイルと記録は、`template apply` と同じく、パスを名指して `git add` でステージする
-（commit はしない。置き場の実行ファイルに渡した場合は、渡し先の `template apply` がステージする）。当てない場合は何も書かないので、
-ステージもしない。上書きのフラグは持たない（`template apply --overwrite` だけが持つ）。
+実行中の実行ファイルが固定したバージョンのものでなければ、seed の適用は固定したバージョンの template apply に任せる。上書きのフラグは無い（harness template apply --overwrite を使う）。
 
-終了コードは、入れられない・当てられないファイルが在る・当てる前に止めた（記録が読めないなど）ときに 1、ほかは 0
-（テンプレートを飛ばしたときも 0）。クラウドのセッションでは、当てられないファイルが在るときと記録が読めないときも 0（理由は出す）。ハーネスのリポジトリでは導入せず、テンプレートも当てず、core.hooksPath だけを同じ条件で
-向ける（ハーネスのリポジトリでは bootstrap が build してから起動するので、build が無く止まったときに guard が通す bootstrap の
-install で、build と向ける操作が両方済む）。
+ハーネスのリポジトリでは、インストールも seed の適用もせず、core.hooksPath を向けるだけにする（辞書のインストールはする）。
 
-文書の検索に Sudachi を選んだ clone（設定 `[docs] search_tokenizer = "sudachi"`）では、どちらのリポジトリでも、辞書が無ければ
-mise で入れる（上限は 540 秒。セッションの開始時の hook が失敗を覚えていても試す）。入れられなければ理由を 1 行出し、終了コードは
-1。取得先と checksum は実行ファイルが持つ。
+終了コード:
+    0  成功。seed を適用しなかったときも 0
+    1  固定したバージョンが無い、インストールできない、辞書をインストールできない、適用できないファイルがある、または適用の前に終了した
+    2  引数の誤り
+Claude Code on the web のセッションでは、適用できないファイルがあるときと記録を読めないときも 0。
+
+詳しくは、ハーネスのリポジトリの docs/upgrade.md の「harness install で適用する」を参照。
 ```
 
 ### git-hooks
 
 ```text
-git-hooks — この clone の git の hook の置き場（core.hooksPath）を向ける
+git-hooks — この clone の git のフックを、ハーネスのフックに向ける
 
-この clone の git の hook の置き場（core.hooksPath）を、ハーネスが追跡する置き場へ向ける。
+この clone の git のフックの場所（core.hooksPath）を、ハーネスが追跡するフックのディレクトリに向ける。
 
-    harness git-hooks           向ける（条件を満たすときだけ）
-    harness git-hooks --check   向けてよいかを出すだけ
+    harness git-hooks           条件を満たすときだけ向ける
+    harness git-hooks --check   何も書かず、向けられるかを表示する
 
-向けてよいかの判定は githooks の 1 か所（sync・init・SessionStart の session-start-tools の hook・点検の C12 も
-同じものを呼ぶ）。条件を満たさないときは書かず、理由と手順を出す。
+向ける条件（sync・init・セッションの開始時のフック・doctor の C12 も同じ）:
+- git のリポジトリで、ハーネスの pre-commit フックがある。
+- core.hooksPath が未設定か、ハーネスが前に使ったディレクトリを指している。
+- 設定ファイルを読めて、[git.pre_commit] provider が空。
+- .git/hooks にサンプル以外のフックが無い。ハーネス自身の pre-commit はあってよい。
 
-向けないときも exit 0 で終わる。hook を入れる道具（provider）を使う派生リポジトリで、CI のこの工程が赤くなるのを
-避けるため。向いていないことは点検の C12 が知らせる。書こうとして書けなかったときだけ exit 1。
+条件を満たさなければ、何も書かず、理由と手順を表示する。
+
+終了コード:
+    0  向けた、もう向いている、または条件を満たさず向けなかった
+    1  書こうとして書けなかった
+    2  引数の誤り
+
+詳しくは、ハーネスのリポジトリの docs/install.md の「入れたリポジトリに置かれるファイル」を参照。
 ```
 
-## 検査・点検・hook
+## チェック・点検・フック
 
 ### check
 
 ```text
-check — commit 前のチェックを実行する（--harness でハーネス自身のチェック、--plan で実行計画だけ）
+check — commit 前のチェックを実行する
 
 commit の前に、設定ファイルに書いたコマンド（ステップ）を実行し、1 つでも失敗すれば終了コード 1 で終わる。
 
@@ -412,7 +419,7 @@ commit の前に、設定ファイルに書いたコマンド（ステップ）�
 ### doctor
 
 ```text
-doctor — 設定を点検する（何が有効で、何が有効でないか）
+doctor — 設定の何が有効で何が有効でないかを点検する
 
 エージェントの設定を項目ごとに点検し、結果を 1 項目 1 行で出力する。問題のある項目には、次にすることを付ける。
 
@@ -463,7 +470,7 @@ harness の実行ファイルだけで動き、Node・bun・Python は要らな�
 ### guard-cases
 
 ```text
-guard-cases — この clone の固有の guard の判定表（.config/agent-harness-cases.toml）を回す
+guard-cases — この clone が追加した guard のテーブルテストを実行する
 
 派生リポジトリ固有の guard の判定表（.config/agent-harness-cases.toml）を回す。
 
@@ -509,7 +516,7 @@ command・config・owner_config の中の ${guard.<キー>} は、この clone �
 ### publish-check
 
 ```text
-publish-check — 公開しない名前とアドレスが commit と push に入るのを止める（git の hook が起動する）
+publish-check — 公開してはいけない名前とアドレスが commit と push に入るのを止める
 
 publish-check — 公開しない名前とアドレスが commit と push に入るのを止める。git の hook が起動する
 
@@ -526,7 +533,7 @@ publish-check — 公開しない名前とアドレスが commit と push に入
 ```text
 使い方: harness hook <名前> [引数...]
 
-hook の名前:
+フックの名前:
   guard
   post-format
   session-start
@@ -539,12 +546,12 @@ hook の名前:
   message-stop
 ```
 
-## コードの検査
+## コードのチェック
 
 ### lint
 
 ```text
-lint — 拡張子から決まる linter を実行する
+lint — 拡張子に対応する linter を実行する
 
 追跡ファイルの拡張子から決まる linter を実行し、指摘があれば終了コード 1 で終わる。
 
@@ -600,7 +607,7 @@ coverage — テストのカバレッジを測り、変えた行のテストが�
 ### size
 
 ```text
-size — ファイルの行数・関数の行数・引数の数が限度を超えるものをエラーにする
+size — ファイルや関数の行数と引数の数が限度を超えていればエラーにする
 
 リポジトリにある言語のコードの大きさを測り、限度を超えるものがあれば終了コード 1 で終わる。
 
@@ -626,7 +633,7 @@ size — ファイルの行数・関数の行数・引数の数が限度を超�
 ### ts-syntax
 
 ```text
-ts-syntax — 追跡している TypeScript が構文として読めるかをチェックする
+ts-syntax — 追跡している TypeScript の構文をチェックする
 
 追跡している TypeScript のファイルが構文として読めるかをチェックし、読めないファイルがあれば終了コード 1 で終わる。
 
@@ -651,7 +658,7 @@ ts-syntax — 追跡している TypeScript が構文として読めるかをチ
 ### exports
 
 ```text
-exports — import されていない export を検出する（Node）
+exports — TypeScript の、どこからも import されていない export を検出する
 
 どこからも import されていない export を検出し、値の export があれば終了コード 1 で終わる。
 
@@ -685,7 +692,7 @@ exports — import されていない export を検出する（Node）
 ### cycles
 
 ```text
-cycles — 親子のファイルの循環 import を検出する（Node）
+cycles — 親子の TypeScript ファイルの循環 import を検出する
 
 親のファイル `<名前>.ts` と子のファイル `<名前>/<意味空間>.ts` が互いに import しているペアを検出し、あれば終了コード 1 で終わる。
 
@@ -714,7 +721,7 @@ cycles — 親子のファイルの循環 import を検出する（Node）
 ### mocks
 
 ```text
-mocks — 無効になった mock を検出する（Node）
+mocks — テストの、無効になった mock を検出する
 
 `vi.mock` の factory が返す名前が、差し替える相手のモジュールの export にあるかをチェックし、無い名前があれば終了コード 1 で終わる。
 
@@ -744,7 +751,7 @@ mocks — 無効になった mock を検出する（Node）
 ### deps
 
 ```text
-deps — 宣言していない依存を検出する（Node）
+deps — package.json に宣言していない依存を検出する
 
 package.json に宣言せずに import しているパッケージ（phantom dependency）を検出し、あれば終了コード 1 で終わる。
 
@@ -777,7 +784,7 @@ package.json に宣言せずに import しているパッケージ（phantom dep
 ### docs
 
 ```text
-docs — 文書内のパス・リンク・見出しが実在するかをチェックする
+docs — 文書に書いたパス・リンク・見出しが実在するかをチェックする
 
 文書のパス・リンク・見出しの参照先が存在するかをチェックし、問題があれば一覧を出して終了コード 1 で終わる。
 
@@ -851,7 +858,7 @@ markup — 文書の Markdown 記法をチェックする
 ### terms
 
 ```text
-terms — 文書に古い用語が無いかをチェックする（--staged で commit に入る .md だけ）
+terms — 文書に古い用語が無いかをチェックする
 
 文書に古い用語が無いかをチェックし、あれば使う語を示して終了コード 1 で終わる。
 
@@ -887,7 +894,7 @@ terms — 文書に古い用語が無いかをチェックする（--staged で 
 ### claims
 
 ```text
-claims — ソースに無い識別子と、数えられる主張を一覧にする
+claims — 文書の、ソースに無い識別子と数えられる主張を一覧にする
 
 文書にある、ソースに無い識別子と数えられる主張を一覧にし、宣言の無い識別子があれば終了コード 1 で終わる。
 
@@ -914,7 +921,7 @@ claims — ソースに無い識別子と、数えられる主張を一覧にす
 ### drift
 
 ```text
-drift — 節を、参照するコードだけが変わった回数の順に並べる
+drift — 参照するコードだけが変わった回数の多い順に、文書の節を並べる
 
 文書の節を、その節が参照するコードだけが変わった回数の多い順に出力する。読み直す順を決めるために使う。
 
@@ -941,7 +948,7 @@ drift — 節を、参照するコードだけが変わった回数の順に並�
 ### doc-search
 
 ```text
-doc-search — 文書の節をクエリの語で検索する
+doc-search — 語を指定して文書の節を検索する
 
 追跡している文書の節のうち、クエリの語を含むものを、順位の高い順に出力する。過去の決定や規則を、言い回しを知らずに検索するときに使う。
 
@@ -1001,7 +1008,7 @@ slug は kebab-case（英小文字・数字・ハイフン）で指定する。
 ### link-inventory
 
 ```text
-link-inventory — 文書間リンクの一覧を作る（doc-link-audit の skill が使う）
+link-inventory — 文書間のリンクの一覧を作る
 
 AGENTS.md から `.md` のリンクをたどり、リンク 1 本を 1 行にした一覧を TSV で書き出す。文書間リンクの意味監査に使う。
 
@@ -1029,7 +1036,7 @@ AGENTS.md から `.md` のリンクをたどり、リンク 1 本を 1 行にし
 ### link-sweep
 
 ```text
-link-sweep — リンクの一覧からコマンドで判定できる形を出力する（doc-link-audit の skill が使う）
+link-sweep — リンクの一覧のうち、コマンドで判定できる食い違いを出力する
 
 `harness link-inventory` が作ったリンクの一覧から、コマンドで判定できる形を出力する。手動で読む範囲を減らすために、読む前に実行する。
 
@@ -1057,7 +1064,7 @@ link-sweep — リンクの一覧からコマンドで判定できる形を出�
 ### start
 
 ```text
-start — Organizer と Worker の tmux セッションを起動する
+start — Organizer と Worker の tmux のセッションを起動する
 
 Organizer と Worker の tmux セッションを 1 コマンドで起動する。
 
@@ -1103,7 +1110,7 @@ Organizer と Worker の tmux セッションを 1 コマンドで起動する�
 ### stop
 
 ```text
-stop — リポジトリの tmux セッションのエージェントを終了させて、セッションを閉じる（--force は停止条件を無視する。--check は予定の表示だけ）
+stop — リポジトリの tmux のセッションのエージェントを終了させて、セッションを閉じる
 
 リポジトリの tmux セッションのエージェントを終了させてから、セッションを閉じる。`harness start` の逆の操作。
 
@@ -1142,7 +1149,7 @@ clone は消さない。共有の Codex の daemon には触れない。会話�
 ### restart
 
 ```text
-restart — セッションが自分のペインで claude か codex を再起動する。Organizer は Worker のペインも再起動できる（--check は予定の表示だけ）
+restart — ペインの claude か codex を再起動する
 
 Organizer と Worker のペインの claude か codex を再起動する。
 
@@ -1205,7 +1212,7 @@ Organizer と Worker のペインの claude か codex を再起動する。
 ### workers
 
 ```text
-workers — Worker のペインを追加・削除・開き直し、動いている Worker のモデルと effort を変える（--check は予定の表示だけ）
+workers — Worker のペインを追加・削除・開き直し、Worker のモデルと effort を変える
 
 Worker のペインを追加・削除・開き直し、動いている Worker のモデルと effort を変える。
 
@@ -1263,7 +1270,7 @@ set の値:
 ### message
 
 ```text
-message — Claude と Codex のセッションの間でメッセージを送る（send・read・list。宛先が idle なら、そのペインに通知の 1 行を入力する）
+message — Claude と Codex のセッションの間でメッセージを送る
 
 このマシンで動いている Claude と Codex のセッションの間で、メッセージを送る。
 
@@ -1322,7 +1329,7 @@ Codex の sandbox の中:
 ### tasks
 
 ```text
-tasks — Worker の担当を記録し、割り当て・報告・差し戻しを相手に送る（assign・reject・accept・withdraw・report・list・brief）
+tasks — Worker の担当を記録し、割り当て・報告・差し戻しを相手に送る
 
 Worker の担当（どの clone がどの Issue を持ち、今どの段階か）を記録し、割り当て・報告・差し戻しを相手に送る。
 
@@ -1384,7 +1391,7 @@ Issue は番号（先頭の # は付けてもよい）か、GitHub を使わな�
 ### recall
 
 ```text
-recall — フックが保管した、セッションの発言と実行したコマンドを探す（search・show・list・sweep・import。ホストが会話の記録を削除した後も探せる）
+recall — 保管したセッションの発言と、実行したコマンドを探す
 
 フックが保管した、セッションの発言とエージェントが実行したコマンドを探す。ホストが会話の記録を削除した後も探せる。
 
@@ -1451,7 +1458,7 @@ import:
 ### phases
 
 ```text
-phases — 設定に書いたコマンドを、決まった時点（フェーズ）で確認なしに実行する（list。worker_add・worker_remove・task_accept・session_start）
+phases — 設定に書いた、決まった時点で実行するコマンドを表示する
 
 設定に書いたコマンドを、決まった時点（フェーズ）で、確認を求めずに実行する。phases list は、各フェーズで実行するコマンドを表示し、何も実行しない。
 
@@ -1494,7 +1501,7 @@ phases — 設定に書いたコマンドを、決まった時点（フェーズ
 ### schedule
 
 ```text
-schedule — 決まった時刻の依頼を、watch が Organizer にメッセージで送る。持ち主が承認した定義だけを送る（list・approve。ハーネスはコマンドもスクリプトも実行しない）
+schedule — 決まった時刻に Organizer に送る依頼を表示して承認する
 
 決まった時刻の依頼を、watch が、そのリポジトリの Organizer にメッセージで送る。送るのは文だけで、ハーネスはコマンドもスクリプトも実行しない。
 
@@ -1538,7 +1545,7 @@ schedule — 決まった時刻の依頼を、watch が Organizer にメッセ�
 ### stats
 
 ```text
-stats — watch のイベントの記録と担当の記録から、Issue ごとの所要・セッションの 1 日・ユーザ待ち・クォータの推移を集計して、表と HTML のファイルに出力する
+stats — watch の記録と担当の記録を集計して、表と HTML のファイルに出力する
 
 watch が書いたイベントの記録と担当の記録（harness tasks）を集計して、表と HTML のファイルに出力する。
 
@@ -1577,7 +1584,7 @@ watch が書いたイベントの記録と担当の記録（harness tasks）を�
 ### tmp-owners
 
 ```text
-tmp-owners — tmp/ の作業ディレクトリごとに、持ち主のセッションが生きているかを出す（tmp-workspace の skill が使う）
+tmp-owners — tmp/ の作業ディレクトリごとに、持ち主のセッションが生きているかを表示する
 
 tmp/ の作業ディレクトリごとに、持ち主のセッションが生きているかを表示する。
 
@@ -1602,7 +1609,7 @@ tmp/ の作業ディレクトリごとに、持ち主のセッションが生き
 ### tmp-clean
 
 ```text
-tmp-clean — 担当が終わった Worker の clone の作業用のディレクトリ（tmp/claude-*）のうち、会話が終わっているものを消す（--check は消すものを出すだけ）
+tmp-clean — 担当が終了した Worker の clone の、残った作業用のディレクトリを削除する
 
 担当が終わった Worker の clone の作業用のディレクトリのうち、会話が終わっているものを削除する。
 
@@ -1639,7 +1646,7 @@ Organizer が実行する harness restart が、Worker のペインを新しい�
 ### watch
 
 ```text
-watch — このマシンのエージェントのセッション・quota・CLI のバージョン・status・ssh-agent を 1 枚の画面で見る dashboard（--once --json で panel を JSON で 1 回出す）
+watch — このマシンのエージェントのセッションと利用状況をダッシュボードに表示する
 
 このマシンのエージェントのセッション・quota・CLI のバージョン・status・ssh-agent を 1 枚の画面で見る dashboard。
 
@@ -1681,7 +1688,7 @@ pull の条件・branch・blocked（`pull_blocked`）・afterPull（`[[watch.aft
 ### sessions
 
 ```text
-sessions — 生きているエージェントのセッションの一覧を出す（--json で機械が読む形。読むだけ）
+sessions — 動いているエージェントのセッションの一覧を表示する
 
 生きているエージェント（Claude・Codex）のセッションの一覧を出して終わる。
 
@@ -1700,7 +1707,7 @@ JSON の identifier は、harness message の宛先に書ける正規の識別�
 ### doctor-cases
 
 ```text
-doctor-cases — 点検の判定表（package を入れて init した clone を基準に回す。ハーネスのリポジトリでだけ）
+doctor-cases — 点検のテーブルテストを実行する
 
 点検の判定表を回す。
 
@@ -1717,7 +1724,7 @@ crate（crates/agents-harness/Cargo.toml）か mise が無い clone では、回
 ### check-derived
 
 ```text
-check-derived — 空の clone にこの clone の実行ファイルで init して同梱の seed を当てた clone を派生の 1 回目として、check・doctor と Node の 1 回目を回す（ハーネスのリポジトリでだけ）
+check-derived — init して seed を適用した新しいリポジトリで、check・doctor・Node のチェックを実行する
 
 派生リポジトリの 1 回目を組んで、ハーネスの検査と Node の 1 回目が実際に通るかを見る（同梱した seed から組む形）。
 
@@ -1755,7 +1762,7 @@ exit 1 にする。結果の行には組んだ clone の言語を添える。ハ
 ### release-check
 
 ```text
-release-check — 打つ tag の名前と crates/agents-harness/Cargo.toml のバージョンを照合する（tag を打つ前に。ハーネスのリポジトリでだけ）
+release-check — tag の名前と crate のバージョンが一致するかを確認する
 
 リリースの前に、打つ tag の名前と Cargo.toml のバージョンを照合する。
 
@@ -1794,7 +1801,7 @@ origin は `git ls-remote` で問い合わせるだけで、この道具は fetc
 ### harness-only
 
 ```text
-harness-only — 実行ファイルを入れて init しただけの clone で、bootstrap から check（hook）と doctor が通るかを見る（ハーネスのリポジトリでだけ）
+harness-only — ハーネスを入れただけの clone で、check と doctor が通るかを確認する
 
 実行ファイルを入れて init しただけの clone で、check（hook）と doctor が通るかを見る（docs/development.md#commit-前のチェック）。
 
@@ -1823,7 +1830,7 @@ mise が無いマシンでは 1 行知らせて 0 で終わる（道具が無い
 ### release-assets
 
 ```text
-release-assets — tag の commit から Release の資産（Linux・macOS の tar.gz と sha256）を target/release-assets/<tag>/ に作る（--no-tag で tag を打たずに作る。ハーネスのリポジトリでだけ）
+release-assets — Release に添付するファイルを作る
 
 Release の資産を作る（docs/release.md#release-のアセットをビルドする）。
 
@@ -1881,7 +1888,7 @@ build の前に見るもの。どれか 1 つでも合わなければ、理由�
 ### template-ledger
 
 ```text
-template-ledger — テンプレートの seed を同梱する台帳の [history] を同梱に合わせる（--check で食い違いを見る。ハーネスのリポジトリでだけ）
+template-ledger — テンプレートの seed の過去のバージョンの一覧を更新する
 
 テンプレートの seed を同梱する台帳を作り、同梱と食い違っていないかを確認する（→
 docs/adr/0003-bundle-template-seeds-in-harness.md#決定）。
@@ -1912,7 +1919,7 @@ SHA-1 の形で、中身から数える。
 ### issue-refs
 
 ```text
-issue-refs — 追跡済みのファイルの中の Issue 番号の参照を一覧にする（--no-gate で一覧だけ。ハーネスのリポジトリでだけ）
+issue-refs — 追跡しているファイルの Issue 番号の参照を一覧にする
 
 追跡済みのファイルの中の Issue 番号の参照（# と数字の並び）を一覧にする（→ docs/development.md#決定の記録の保存先と-1-件の形式）。
 
@@ -1928,7 +1935,7 @@ issue-refs — 追跡済みのファイルの中の Issue 番号の参照を一�
 ### private-names
 
 ```text
-private-names — 追跡済みのファイルに公開してはいけない名前が無いかを、リポジトリの外の一覧と照らす（ハーネスのリポジトリでだけ）
+private-names — 追跡しているファイルに公開してはいけない名前が無いかを確認する
 
 追跡済みのファイルに、公開してはいけない名前が無いかを、リポジトリの外の一覧と照らす（→ docs/development.md#公開してはいけない名前の一覧）。
 
@@ -1948,7 +1955,7 @@ agents-harness/private-names。1 行に 1 つの名前を書き、# で始まる
 ### comment-language
 
 ```text
-comment-language — コードのコメントと失敗の文（表明・panic!・expect）の日本語を一覧にする（--no-gate で一覧だけ。ハーネスのリポジトリでだけ）
+comment-language — コードのコメントと失敗のメッセージに残る日本語を一覧にする
 
 追跡済みの Rust・TypeScript・TOML・YAML のコメントと、Rust の表明の類・panic! の類・expect の文の引数に在る日本語の文を一覧にする（コードのコメントと、開発する人だけが読む文は英語だけで書く）。
 
@@ -1970,7 +1977,7 @@ expect・expect_err の引数。比べる値と、文の引数の中のほかの
 ### help-comments
 
 ```text
-help-comments — ディスパッチャーのコメントの下位コマンドの説明の写しが -h の出力と一致するかを見る（--write で書き直す。ハーネスのリポジトリでだけ）
+help-comments — コードのコメントにコピーしたサブコマンドの説明が、ヘルプの出力と一致するかを確認する
 
 下位コマンドの説明の写し（cli.rs のディスパッチャーのコメント）が `<下位コマンド> -h` の出力と一致するかを見る。
 
@@ -1990,7 +1997,7 @@ help-comments — ディスパッチャーのコメントの下位コマンド�
 ### command-forms
 
 ```text
-command-forms — 役割文と skill に書いたコマンドの形（下位コマンド・動詞・フラグ）が -h の出力に在るかを見る（ハーネスのリポジトリでだけ）
+command-forms — 役割文と skill に書いたコマンドの形が、ヘルプの出力にあるかを確認する
 
 役割文と skill（と英語の訳）に書いたコマンドの形が、CLI に在るかを見る。
 
@@ -2010,7 +2017,7 @@ src/agents_harness/docs/ の文書と、派生リポジトリへ写す seed は�
 ### commands-doc
 
 ```text
-commands-doc — 人が一覧で読むコマンドリファレンス docs/commands.md と英語版が -h の出力と一致するかを見る（--write で書き直す。ハーネスのリポジトリでだけ）
+commands-doc — コマンドリファレンスがヘルプの出力と一致するかを確認する
 
 人が一覧で読むコマンドリファレンス docs/commands.md と、その英語版 docs/en/commands.md が `-h` の出力と一致するかを見る。
 
@@ -2028,7 +2035,7 @@ commands-doc — 人が一覧で読むコマンドリファレンス docs/comman
 ### doctor-doc
 
 ```text
-doctor-doc — doctor の項目の文書にある条件の行が、コードの宣言と一致するかを確認する（--write で書き直す。ハーネスのリポジトリでだけ）
+doctor-doc — doctor の項目の文書にある条件が、コードの宣言と一致するかを確認する
 
 doctor の項目の文書（docs/doctor.md と docs/en/doctor.md）にある条件の行が、コードで宣言した条件と一致するかを確認する。
 
@@ -2050,7 +2057,7 @@ doctor の項目の文書（docs/doctor.md と docs/en/doctor.md）にある条�
 ### translations
 
 ```text
-translations — 届ける文書の訳と原文の節の対応表を書き直す（--check で食い違いを見る・<原文のパス> でそのファイルを表に足す。ハーネスのリポジトリでだけ）
+translations — 配布する文書の訳と原文の節の対応表を書き直す
 
 届けるファイルの訳と、原文（日本語）の節の対応表を書き、食い違いを確認する（→
 src/agents_harness/docs/documentation.md#訳は原文の節と対で持つ）。

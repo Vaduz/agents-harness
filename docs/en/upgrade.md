@@ -167,7 +167,8 @@ Staging works the same as with `harness template apply`.
 
 The first run in a repository without the record places all the missing seeds. Agents can run `harness install` without
 confirmation, so a person does this first run.
-Check with `harness template apply --check`, decline the units you do not need, and then run `harness template apply`.
+Check with `harness template apply --check`. To apply everything, run `harness template apply`.
+If you do not need a unit, run `harness template apply --decline <unit>`. That run applies the other units.
 A repository made by `harness init` with its seeds applied (without `--no-template`) has the record.
 
 ## Copies of dropped seeds

@@ -59,11 +59,11 @@ fn unknown_subcommand_follows_the_language() {
     };
     assert_eq!(first_line(&[("LC_ALL", "en_US.UTF-8")]), "unknown subcommand: no-such");
     assert_eq!(first_line(&[("LANG", "en_US.UTF-8")]), "unknown subcommand: no-such");
-    assert_eq!(first_line(&[("LANG", "ja_JP.UTF-8")]), "知らない下位コマンド: no-such");
+    assert_eq!(first_line(&[("LANG", "ja_JP.UTF-8")]), "知らないサブコマンド: no-such");
     // The pin variable takes precedence over LC_ALL.
     assert_eq!(
         first_line(&[(LANG_ENV, "ja"), ("LC_ALL", "en_US.UTF-8")]),
-        "知らない下位コマンド: no-such"
+        "知らないサブコマンド: no-such"
     );
     assert_eq!(
         first_line(&[(LANG_ENV, "en"), ("LC_ALL", "ja_JP.UTF-8")]),
@@ -73,7 +73,7 @@ fn unknown_subcommand_follows_the_language() {
     assert_eq!(first_line(&[("LANG", "C.UTF-8")]), "unknown subcommand: no-such");
     // The pin of the decision tables (the default of run_isolated) is Japanese even if the developer has LC_ALL.
     let fixed = run_isolated(&root, &["no-such"], &[("LC_ALL", "en_US.UTF-8".to_string())]);
-    assert!(text(&fixed.stderr).starts_with("知らない下位コマンド: no-such"));
+    assert!(text(&fixed.stderr).starts_with("知らないサブコマンド: no-such"));
 }
 
 // When the environment does not indicate a language, the settings' [language] repository applies. If the environment
@@ -87,13 +87,13 @@ fn repository_setting_applies_when_the_environment_is_silent() {
         let done = run_lang(&root, &["no-such"], env);
         text(&done.stderr).lines().next().unwrap_or("").to_string()
     };
-    assert_eq!(first_line(&[("LANG", "C.UTF-8")]), "知らない下位コマンド: no-such");
-    assert_eq!(first_line(&[]), "知らない下位コマンド: no-such");
+    assert_eq!(first_line(&[("LANG", "C.UTF-8")]), "知らないサブコマンド: no-such");
+    assert_eq!(first_line(&[]), "知らないサブコマンド: no-such");
     assert_eq!(first_line(&[("LANG", "en_US.UTF-8")]), "unknown subcommand: no-such");
     // An unsupported language goes on to the settings instead of falling to a lower level.
     assert_eq!(
         first_line(&[("LC_ALL", "fr_FR.UTF-8"), ("LANG", "en_US.UTF-8")]),
-        "知らない下位コマンド: no-such"
+        "知らないサブコマンド: no-such"
     );
 }
 
@@ -135,7 +135,7 @@ fn short_messages_follow_the_language() {
     assert!(en.1.starts_with("Usage: harness <subcommand> [args...]\n"), "{}", en.1);
     assert!(
         en.1.lines().any(|line| line.starts_with("    doctor ")
-            && line.ends_with("inspect the settings (what is in effect and what is not)")),
+            && line.ends_with("inspects which settings are in effect and which are not")),
         "{}",
         en.1
     );
@@ -145,20 +145,20 @@ fn short_messages_follow_the_language() {
         "{}",
         en.1
     );
-    assert!(ja.1.lines().any(|line| line == "  検査・点検・hook:"), "{}", ja.1);
+    assert!(ja.1.lines().any(|line| line == "  チェック・点検・フック:"), "{}", ja.1);
     assert!(
-        ja.1.starts_with("使い方: harness <下位コマンド> [引数...]\n"),
+        ja.1.starts_with("使い方: harness <サブコマンド> [引数...]\n"),
         "{}",
         ja.1
     );
     let [en, ja] = both(&root, &["doctor", "--help"]);
     assert!(
-        en.1.starts_with("doctor — inspect the settings (what is in effect and what is not)\n"),
+        en.1.starts_with("doctor — inspects which settings are in effect and which are not\n"),
         "{}",
         en.1
     );
     assert!(
-        ja.1.starts_with("doctor — 設定を点検する（何が有効で、何が有効でないか）\n"),
+        ja.1.starts_with("doctor — 設定の何が有効で何が有効でないかを点検する\n"),
         "{}",
         ja.1
     );
@@ -170,7 +170,7 @@ fn short_messages_follow_the_language() {
         en.2
     );
     assert!(
-        ja.2.starts_with("知らない hook: no-such\n\n使い方: harness hook <名前> [引数...]"),
+        ja.2.starts_with("知らないフック: no-such\n\n使い方: harness hook <名前> [引数...]"),
         "{}",
         ja.2
     );
@@ -327,7 +327,9 @@ fn representative_help_follows_the_language() {
     );
     let sync = help_body(&root, "sync", &en);
     assert!(
-        sync.starts_with("Makes the delivered files and the wiring match the installed version.\n"),
+        sync.starts_with(
+            "Makes the files and hook settings of a repository with the harness installed match the pinned version.\n"
+        ),
         "{sync}"
     );
     let guard_cases = help_body(&root, "guard-cases", &en);
@@ -412,7 +414,7 @@ fn config_warning_is_built_after_the_language_is_decided() {
     let english = notice(&[("LANG", "C.UTF-8")]);
     assert!(
         english.ends_with(
-            "/.config/agent-harness.toml does not exist, so the agent settings run with the default values \
+            "/.config/agent-harness.toml does not exist, so the agent settings use the default values \
              (repository-specific rules do not apply)."
         ),
         "{english}"
@@ -420,7 +422,7 @@ fn config_warning_is_built_after_the_language_is_decided() {
     let japanese = notice(&[(LANG_ENV, "ja"), ("LANG", "C.UTF-8")]);
     assert!(
         japanese.ends_with(
-            "/.config/agent-harness.toml が無いため、エージェント設定は既定値で動いている（リポジトリ固有の規則は当たらない）。"
+            "/.config/agent-harness.toml が無いので、エージェントの設定は既定値を使っている（リポジトリ固有の規則は適用されない）。"
         ),
         "{japanese}"
     );
@@ -445,7 +447,7 @@ fn tool_messages_follow_the_language() {
     assert_eq!((en.0, ja.0), (Some(0), Some(0)));
     assert!(
         notice(&en.1).ends_with(
-            "/.config/agent-harness.toml does not exist, so the agent settings run with the default values \
+            "/.config/agent-harness.toml does not exist, so the agent settings use the default values \
              (repository-specific rules do not apply)."
         ),
         "{}",
@@ -453,7 +455,7 @@ fn tool_messages_follow_the_language() {
     );
     assert!(
         notice(&ja.1).ends_with(
-            "/.config/agent-harness.toml が無いため、エージェント設定は既定値で動いている（リポジトリ固有の規則は当たらない）。"
+            "/.config/agent-harness.toml が無いので、エージェントの設定は既定値を使っている（リポジトリ固有の規則は適用されない）。"
         ),
         "{}",
         ja.1
@@ -521,7 +523,7 @@ fn install_messages_follow_the_language() {
     assert_eq!((en.0, ja.0), (Some(0), Some(0)));
     assert!(
         en.1.starts_with(
-            "pinned version: none (.config/mise/conf.d/agents-harness.toml; install it with init)\n\
+            "pinned version: none (.config/mise/conf.d/agents-harness.toml; install it with harness init)\n\
              installed version: not looked up because nothing is pinned\nrunning package: "
         ),
         "{}",
@@ -529,8 +531,8 @@ fn install_messages_follow_the_language() {
     );
     assert!(
         ja.1.starts_with(
-            "固定したバージョン: 無い（.config/mise/conf.d/agents-harness.toml。init で導入する）\n\
-             入っているバージョン: 固定が無いので引かない\n起動している package: "
+            "固定したバージョン: 無い（.config/mise/conf.d/agents-harness.toml。harness init で導入する）\n\
+             入っているバージョン: 固定が無いので確認しない\n起動している package: "
         ),
         "{}",
         ja.1
@@ -538,12 +540,12 @@ fn install_messages_follow_the_language() {
     let [en, ja] = both(&root, &["install"]);
     assert_eq!((en.0, ja.0), (Some(1), Some(1)));
     assert!(
-        en.2.contains(".config/mise/conf.d/agents-harness.toml has no pinned version (install it with init)"),
+        en.2.contains(".config/mise/conf.d/agents-harness.toml has no pinned version (install it with harness init)"),
         "{}",
         en.2
     );
     assert!(
-        ja.2.contains(".config/mise/conf.d/agents-harness.toml に固定したバージョンが無い（init で導入する）"),
+        ja.2.contains(".config/mise/conf.d/agents-harness.toml に固定したバージョンが無い（harness init で導入する）"),
         "{}",
         ja.2
     );
@@ -605,7 +607,7 @@ fn pin_messages_follow_the_language() {
     );
     assert!(
         ja.2.contains(
-            "を mise で入れられない: mise が無いか起動できない（入れ方: https://mise.jdx.dev/installing-mise.html）"
+            "を mise でインストールできない: mise が無いか起動できない（入れ方: https://mise.jdx.dev/installing-mise.html）"
         ),
         "{}",
         ja.2
@@ -644,10 +646,10 @@ fn sync_messages_follow_the_language() {
         assert!(en.1.contains(want), "{want}\n{}", en.1);
     }
     for want in [
-        "これから触るもの\n  消す（前に届けて、このバージョンでは届けないもの）: 0 件\n",
-        "\n  一部のキーだけ混ぜる（ハーネスが持つキー）: 1 件\n    .claude/settings.json の hooks・env・",
+        "これから触るもの\n  削除する（前に配布して、このバージョンでは配布しないもの）: 0 件\n",
+        "\n  一部のキーだけマージする（ハーネスが管理するキー）: 1 件\n    .claude/settings.json の hooks・env・",
         "（ファイルごと無いので置く）\n",
-        "\n  最後に書く: .agents/harness/harness-pin.toml の delivered（前に届けた一覧。",
+        "\n  最後に書く: .agents/harness/harness-pin.toml の delivered（前に配布した一覧。",
         "\n\n--check なので何も書いていない。\n",
     ] {
         assert!(ja.1.contains(want), "{want}\n{}", ja.1);

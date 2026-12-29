@@ -141,7 +141,7 @@ fn the_harness_repository_hands_over_an_executable_that_is_not_its_build() {
         text(&done.stderr)
     );
     assert_eq!(text(&done.stdout), "bootstrap:recall -h:marker=1\n");
-    assert!(text(&done.stderr).contains("開発用の build"), "{}", text(&done.stderr));
+    assert!(text(&done.stderr).contains("開発用のビルド"), "{}", text(&done.stderr));
 }
 
 #[test]

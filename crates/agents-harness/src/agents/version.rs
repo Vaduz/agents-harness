@@ -10,19 +10,22 @@ use crate::{config, githooks, msg, pin};
 pub fn description() -> String {
     msg!(
         "version.help",
-        "バージョンを並べる。
+        "ハーネスの固定・インストール・実行中のバージョンを表示する。
 
     harness version
 
-3 行を出す。
+3 行を表示する:
+- 固定したバージョン: .config/mise/conf.d/agents-harness.toml の値。このファイルが無ければ「無い」と表示する（harness init で導入する）。
+- 入っているバージョン: 固定したバージョンのインストール先と、そこの harness のバージョン。インストールされていなければ理由を表示する（harness install でインストールする）。
+- 起動している package: この実行ファイルのバージョンとパス。固定したバージョンの実行ファイルでなければ、そのことも表示する。
 
-- 固定したバージョン — ハーネスを入れたリポジトリでは conf.d（.config/mise/conf.d/agents-harness.toml）の
-  github:Vaduz/agents-harness の 1 行。conf.d が無ければ init で導入することを添える。ハーネスのリポジトリでは固定しない
-  （開発用の build で起動する）。
-- 入っているバージョン — `mise where` の置き場の harness のバージョンと置き場。入っていなければ理由。
-  ハーネスのリポジトリでは、いま起動している開発用の build。crate の Cargo.toml の version と違えば、直し方を 1 行添える。
-- 起動している package のバージョン — いま動いている実行ファイルのバージョンと置き場。ハーネスを入れたリポジトリで、
-  固定したバージョンの置き場の実行ファイルでなければ、bootstrap の形の restart で再起動することを添える。"
+ハーネスのリポジトリでは固定しない。2 行目は開発用のビルドを表示し、古ければ作り直し方を 1 行足す。
+
+終了コード:
+    0  表示した
+    2  引数の誤り
+
+詳しくは、ハーネスのリポジトリの docs/upgrade.md の「バージョンアップの後の確認」を参照。"
     )
 }
 
@@ -69,7 +72,7 @@ fn harness_lines(root: &Path) -> Vec<String> {
     let mut lines = vec![
         msg!(
             "version.pinned_none_harness",
-            "固定したバージョン: 無い（ハーネスのリポジトリ。開発用の build で起動する）"
+            "固定したバージョン: 無い（ハーネスのリポジトリ。開発用のビルドで起動する）"
         ),
         if dev {
             let rel = exe
@@ -78,7 +81,7 @@ fn harness_lines(root: &Path) -> Vec<String> {
                 .map(|rel| rel.display().to_string());
             msg!(
                 "version.installed_dev",
-                "入っているバージョン: {dist} {built}（開発用の build {build}）",
+                "入っているバージョン: {dist} {built}（開発用のビルド {build}）",
                 dist = pin::DIST,
                 built = BUILT,
                 build = rel.unwrap_or_default()
@@ -86,7 +89,7 @@ fn harness_lines(root: &Path) -> Vec<String> {
         } else {
             msg!(
                 "version.installed_not_dev",
-                "入っているバージョン: 開発用の build ではない（cargo build で target/ の下に作る）"
+                "入っているバージョン: 開発用のビルドではない（mise exec -- cargo build で target/ の下に作る）"
             )
         },
         running_line(),
@@ -97,7 +100,7 @@ fn harness_lines(root: &Path) -> Vec<String> {
             2,
             msg!(
                 "version.dev_stale",
-                "開発用の build が古い（{crate_manifest} は {want}）。cargo build で作り直す",
+                "開発用のビルドが古い（{crate_manifest} は {want}）。mise exec -- cargo build で作り直す",
                 crate_manifest = CRATE_MANIFEST,
                 want = want
             ),
@@ -111,12 +114,12 @@ fn derived_lines(root: &Path) -> Vec<String> {
         return vec![
             msg!(
                 "version.pinned_none",
-                "固定したバージョン: 無い（{conf_d}。init で導入する）",
+                "固定したバージョン: 無い（{conf_d}。harness init で導入する）",
                 conf_d = pin::CONF_D
             ),
             msg!(
                 "version.installed_unpinned",
-                "入っているバージョン: 固定が無いので引かない"
+                "入っているバージョン: 固定が無いので確認しない"
             ),
             running_line(),
         ];
@@ -154,7 +157,7 @@ fn derived_lines(root: &Path) -> Vec<String> {
     let have = pin::exe::place_version(&place);
     let body = msg!(
         "version.installed",
-        "入っているバージョン: {dist} {have}（置き場 {place}）",
+        "入っているバージョン: {dist} {have}（インストール先 {place}）",
         dist = pin::DIST,
         have = if have.is_empty() { unknown() } else { have.clone() },
         place = place.display()
@@ -163,7 +166,7 @@ fn derived_lines(root: &Path) -> Vec<String> {
     if !pin::exe::runs_from(&place) {
         running.push_str(&msg!(
             "version.not_pinned",
-            "。固定したバージョンの置き場の実行ファイルではない（{entry} restart --resume で再起動するか、{entry} のパスで呼ぶ）",
+            "。固定したバージョンの実行ファイルではない（エージェントのペインなら {entry} restart --resume で再起動する。ほかのターミナルでは {entry} のパスで実行する）",
             entry = githooks::ENTRY
         ));
     }

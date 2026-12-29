@@ -50,15 +50,13 @@ impl Upgrade<'_> {
                 } else {
                     msg!(
                         "sync.auto.revert_kept",
-                        "。上げる前から変更が在った {paths} は、作業ツリーには触れていない（ステージだけを戻した）",
+                        "。バージョンアップの前から変更があった {paths} は、ワーキングツリーには触れていない（ステージだけを戻した）",
                         paths = dirty.join(&list_separator())
                     )
                 };
                 both(msg!(
                     "sync.auto.commit_reverted",
-                    "ハーネスを {latest} に自動でバージョンアップしようとした（{fixed} から）が、{reason}ため、バージョンアップした変更はステージごと戻した。\
-                     clone は上げる前の状態で、git pull を止めない{kept}。同じバージョンは次のセッションの開始では試さず、知らせるだけにする\
-                     （新しい Release が出たら、また試す）。手で上げるときは、commit 前の検査が通る形にしてから {manual}{note}",
+                    "ハーネスを {latest} に自動でバージョンアップしようとした（{fixed} から）が、{reason}ため、バージョンアップした変更はステージごと戻した。clone はバージョンアップの前の状態で、git pull を妨げない{kept}。同じバージョンは次のセッションの開始では試さず、知らせるだけにする（新しい Release が出たら、また試す）。手動でバージョンアップするときは、commit 前のチェックが通るようにしてから {manual}{note}",
                     latest = self.latest,
                     fixed = self.fixed,
                     reason = reason,
@@ -70,8 +68,7 @@ impl Upgrade<'_> {
             Reverted::Failed { left, why } => {
                 let base = msg!(
                     "sync.auto.commit_failed",
-                    "ハーネスを {latest} にバージョンアップした（{fixed} から）が、{reason}。バージョンアップしたファイルはステージしたまま{kept}。\
-                     git diff --cached で確認してから commit する（git add と commit は単独のコマンドで打つ）。{entry} restart --resume で再起動する",
+                    "ハーネスを {latest} にバージョンアップした（{fixed} から）が、{reason}。バージョンアップしたファイルはステージしたまま{kept}。git diff --cached で確認してから commit する（git add と commit は単独のコマンドで実行する）。{entry} restart --resume で再起動する",
                     latest = self.latest,
                     fixed = self.fixed,
                     reason = reason,
@@ -80,7 +77,7 @@ impl Upgrade<'_> {
                 );
                 let note = msg!(
                     "sync.auto.revert_failed",
-                    "。上げる前の状態へ戻そうとしたが戻せなかった（{why}。変更が残っているパス: {paths}）",
+                    "。バージョンアップの前の状態に戻そうとしたが戻せなかった（{why}。変更が残っているパス: {paths}）",
                     why = why,
                     paths = few(&left)
                 );
@@ -163,7 +160,7 @@ impl Upgrade<'_> {
             process::group::Grouped::TimedOut { forced, output } => {
                 let mut how = msg!(
                     "sync.auto.commit_slow",
-                    "commit 前の検査が長いと当たる。検査のプロセスは停止した"
+                    "commit 前のチェックが長いと起きる。チェックのプロセスは停止した"
                 );
                 if forced {
                     let removed = git_dir.as_deref().map_or_default(|git_dir| {
@@ -173,7 +170,7 @@ impl Upgrade<'_> {
                     if !removed.is_empty() {
                         how.push_str(&msg!(
                             "sync.auto.locks_removed",
-                            "。残った {locks} を消した",
+                            "。残った {locks} を削除した",
                             locks = removed.join(&list_separator())
                         ));
                     }
@@ -350,8 +347,7 @@ mod tests {
         for text in [&context, &message] {
             assert!(
                 text.contains(
-                    "。.config/tmuxp.yaml の起動の行が、バージョンアップで消えたファイルを指している: \
-                     .agents/prompts/worker.md（新しい届け先は .agents/harness/prompts/worker.md）。"
+                    "。.config/tmuxp.yaml の起動の行が、バージョンアップで削除されたファイルを指定している: .agents/prompts/worker.md（新しい配布先は .agents/harness/prompts/worker.md）。"
                 ),
                 "the notice does not mention the launch line that points to the old location: {text}"
             );
@@ -397,10 +393,7 @@ mod tests {
         assert_eq!(
             context,
             format!(
-                "ハーネスを v0.0.3-probe に自動でバージョンアップしようとした（v0.0.1-probe から）が、commit できなかった（検査が落ちた）ため、\
-                 バージョンアップした変更はステージごと戻した。clone は上げる前の状態で、git pull を止めない（理由の全文は {SHOWN}）。同じバージョンは\
-                 次のセッションの開始では試さず、知らせるだけにする（新しい Release が出たら、また試す）。手で上げるときは、commit 前の検査が\
-                 通る形にしてから harness sync --to v0.0.3-probe でバージョンアップする"
+                "ハーネスを v0.0.3-probe に自動でバージョンアップしようとした（v0.0.1-probe から）が、commit できなかった（検査が落ちた）ため、バージョンアップした変更はステージごと戻した。clone はバージョンアップの前の状態で、git pull を妨げない（理由の全文は {SHOWN}）。同じバージョンは次のセッションの開始では試さず、知らせるだけにする（新しい Release が出たら、また試す）。手動でバージョンアップするときは、commit 前のチェックが通るようにしてから harness sync --to v0.0.3-probe でバージョンアップする"
             )
         );
         assert_eq!(message, context);
@@ -458,10 +451,7 @@ mod tests {
         assert_eq!(
             context,
             format!(
-                "ハーネスを v0.0.2-probe に自動でバージョンアップしようとした（v0.0.1-probe から）が、commit が 2 秒（上限）で終わらなかった（commit 前の\
-                 検査が長いと当たる。検査のプロセスは停止した）ため、バージョンアップした変更はステージごと戻した。clone は上げる前の状態で、git pull を\
-                 止めない（理由の全文は {SHOWN}）。同じバージョンは次のセッションの開始では試さず、知らせるだけにする（新しい Release が出たら、また試す）。\
-                 手で上げるときは、commit 前の検査が通る形にしてから harness sync --to v0.0.2-probe でバージョンアップする"
+                "ハーネスを v0.0.2-probe に自動でバージョンアップしようとした（v0.0.1-probe から）が、commit が 2 秒（上限）で終わらなかった（commit 前のチェックが長いと起きる。チェックのプロセスは停止した）ため、バージョンアップした変更はステージごと戻した。clone はバージョンアップの前の状態で、git pull を妨げない（理由の全文は {SHOWN}）。同じバージョンは次のセッションの開始では試さず、知らせるだけにする（新しい Release が出たら、また試す）。手動でバージョンアップするときは、commit 前のチェックが通るようにしてから harness sync --to v0.0.2-probe でバージョンアップする"
             )
         );
         assert_eq!(message, context);
@@ -484,7 +474,7 @@ mod tests {
             note.0.starts_with(
                 "ハーネスの新しい Release v0.0.2-probe がある（固定は v0.0.1-probe）。前の自動のバージョンアップ（v0.0.1-probe → v0.0.2-probe。"
             ) && note.0.contains("）が commit が 2 秒（上限）で終わらなかった（")
-                && note.0.contains(&format!("理由の全文は {SHOWN}）。commit 前の検査が通る形にしてから harness sync --to v0.0.2-probe")),
+                && note.0.contains(&format!("理由の全文は {SHOWN}）。commit 前のチェックが通るようにしてから harness sync --to v0.0.2-probe")),
             "{}",
             note.0
         );
@@ -554,7 +544,7 @@ mod tests {
         // The revert needs the same index.lock, so it cannot put the file back: the notice says what is left, and the record is not marked as put
         // back (the next session tells it as a commit that could not be made, as before).
         assert!(
-            context.contains("。上げる前の状態へ戻そうとしたが戻せなかった（")
+            context.contains("。バージョンアップの前の状態に戻そうとしたが戻せなかった（")
                 && context.contains(&format!("変更が残っているパス: {}）", pin::CONF_D)),
             "{context}"
         );
@@ -624,7 +614,7 @@ mod tests {
             "{context}"
         );
         let (names, _) = removed_part
-            .split_once(" を消した")
+            .split_once(" を削除した")
             .unwrap_or_else(|| panic!("wording for the deleted locks: {context}"));
         let named: Vec<&str> = names.split(&crate::agents::sync::list_separator()).collect();
         assert_eq!(named.len(), 2, "{context}");
