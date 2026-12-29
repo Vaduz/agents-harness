@@ -22,7 +22,7 @@
 - 読み手は、セクション全体の値を 1 本の channel で画面のループに送る。
 - 読み手がするのは読み取りだけである。読み取りに必要なプログラムは起動する。`ps`、`ss -x`、`codex app-server`、`git fetch` などが当たる。
 - 読み手は、メッセージの送信、CLI の更新、merge、install、サーバの起動と再起動をしない。
-- 読み手は、ワーキングツリーと HOME に書かない。例外は [--once が変えるもの](#--once-が変えるもの) にある。
+- 読み手は、HOME に書かない。clone の中に書くものは [読み手が clone の中に書くもの](#読み手が-clone-の中に書くもの) にある。
 - 読み手がキャッシュを書くのは `--once` でないときだけで、書くのは自分のキャッシュのファイルだけである。
 - 画面のループは 1 つの thread で、`--sample` 秒ごとに回る。読み手の値を受け取って画面を描き、操作する処理を呼ぶ
   （`crates/agents-harness/src/watch/cli/run/live.rs` と `crates/agents-harness/src/watch/cli/run/screen_loop.rs`）。
@@ -30,6 +30,16 @@
 - 画面で実行した操作の実行先は、`crates/agents-harness/src/watch/cli/dispatch.rs` の `handler_for` が選ぶ。
 - `--once` は、同じ読み手を 1 回ずつ順に実行して結果を出力し、操作する処理を呼ばない
   （`crates/agents-harness/src/watch/cli/run/once.rs`）。
+
+## 読み手が clone の中に書くもの
+
+clone のグループの読み手は、`[watch] log_dir` の中に次の 3 つを書く。ほかに、`git fetch` が remote-tracking の ref を更新する。
+
+- サーバのビルド元の commit を持つ `servers/<id>.built` を書く。`--once` と `--dry-run` では書かない。
+- アクセスログをどこまで読んだかを持つ状態ファイルを書く。`--once` では書かない。
+- `detached` のサーバの pid ファイルが起動したプロセスを指していなければ、削除する。`--once` でも削除する。
+
+## 操作する処理の順
 
 画面のループは、操作する処理を `on_own` で次の順に呼ぶ。
 
@@ -117,8 +127,8 @@
   文字列と配列の表なら、`harness doctor` の T02 がキーの綴りの誤りを行ごとに報告できる。
 - タイムゾーンは、環境変数 `TZ` とマシンの設定から OS が決めるものを使い、設定のキーは持たない。
 - clone のグループの項目に誤りがあるときは、その項目だけを無効にする（`crates/agents-harness/src/watch/cli/tree/settings/`）。
-- `quota_session` で始まるキーの値が読めないときは、起動せず終了コード 2 で終了する（`crates/agents-harness/src/watch/cli/quota.rs`）。
-  時刻の書き方の誤りを、その時刻より前に分かるようにするためである。
+- 送信の時刻のキーと、CLI ごとの指定のキーの値が読めないときは、起動せず終了コード 2 で終了する
+  （`crates/agents-harness/src/watch/cli/quota.rs`）。時刻の書き方の誤りを、その時刻より前に分かるようにするためである。
 
 # clone グループ
 
@@ -155,7 +165,7 @@ git の操作に衝突する。
 - サーバとコマンドは、clone の mise の設定が決める環境で起動する（`crates/agents-harness/src/mise_env.rs`。→
   [docs/decisions/architecture.md / watch が起動するサーバとコマンドは、いま clone の設定から mise が解決する環境で起動し、解決できなかったこととバージョンの差はイベントログに出す](./decisions/architecture.md#watch-が起動するサーバとコマンドはいま-clone-の設定から-mise-が解決する環境で起動し解決できなかったこととバージョンの差はイベントログに出す)）。
 - `detached` のサーバの pid ファイルは、指すプロセスが起動したプロセスでなくなっていれば、状態を読むときに削除する
-  （`crates/agents-harness/src/watch/io/detached_server.rs`）。
+  （`crates/agents-harness/src/watch/io/detached_server.rs`。→ [読み手が clone の中に書くもの](#読み手が-clone-の中に書くもの)）。
 
 # セッションの読み取り
 
@@ -166,8 +176,9 @@ git の操作に衝突する。
 
 - `harness sessions`、画面、`harness tmp-owners`、`harness restart`、メッセージの中継などが、この module を使う。
 - `tmp-owners` は、記録ごとの生死を `read_session_records` と `live_flags` で読む。
-- `restart` は、pid 1 つの記録を `read_session_record` で読み、Codex の thread を `terminal_thread` で読む。このため、
-  `restart --worker N --resume` は Codex のペインにも使える。
+- `restart` は、pid 1 つの記録を `read_session_record` で読み、生死を `live_flags` で読み、Codex の thread を `terminal_thread` で読む。
+- Codex の thread の id は、子プロセスにだけ渡る変数にしか無い。別のペインからはこの module で読むので、`restart --worker N --resume` は
+  Codex のペインにも使える。
 - `restart` と `watch` の依存は、`restart` が `watch/io` を使う向きだけにする。`restart` を使う画面の操作は `watch/cli` の
   `session_actions` に置く
   （→ [docs/decisions/architecture.md / module の循環は共有部品を葉の置き場へ出して解く](./decisions/architecture.md#module-の循環は共有部品を葉の置き場へ出して解く)）。
@@ -194,7 +205,8 @@ git の操作に衝突する。
 
 ## /proc が無い OS
 
-macOS のように `/proc` が無い OS では、Codex の行と、記録の無い claude の行を出さない。画面は残りの行で動く。
+macOS のように `/proc` が無い OS では、Codex の行と、記録の無い claude の行を出さない。画面は残りの行で動く。`harness restart` は、
+動いているエージェントのフラグを読めないので止まる。
 
 ## CPU と MEM の値
 
@@ -211,7 +223,7 @@ macOS のように `/proc` が無い OS では、Codex の行と、記録の無�
 - 画面の操作には、`harness restart` の「実行したのが Organizer でなければ止める」という規則を適用しない。画面の操作はユーザが
   キーボードで実行するもので、ペインでのユーザの指示は、その操作についてのユーザの判断だからである。
 - `session_actions` は `restart::main` を呼ばないので、`harness restart` の規則は変わらない。
-- 起動の行は、対象のセッションに合わせて選ぶ。`AGENT_ROLE` を持つセッションは、動いている argv のフラグを使い回す。持たないセッションは
+- 起動の行は、対象のセッションに合わせて選ぶ。`AGENT_ROLE` を持つセッションは、動いている argv のフラグをそのまま使う。持たないセッションは
   `claude --resume <id>` か `codex resume <id>` で起動する。
 - restart の記録には、画面から再起動したことを書き、`restart --status` がそれを表示する。
 
@@ -295,8 +307,8 @@ macOS のように `/proc` が無い OS では、Codex の行と、記録の無�
 
 - `stream` — 出力を 1 行ずつ受け取る。CLI の更新、install、サーバとサーバのコマンド、afterPull、quota のウィンドウを開ける送信で使う。
   画面のループは終了を待たない。
-- `interactive` — 標準入力と標準出力をパイプにする。Codex の quota の `codex app-server` との JSON-RPC の往復にだけ使う。ほかの起動では、
-  子の標準入力を閉じるか、一時ファイルで渡す（→
+- `interactive` — 標準入力と標準出力をパイプにする。Codex の quota の `codex app-server` との JSON-RPC の往復にだけ使う。runner と、
+  ほかの 2 つの起動では、子の標準入力を閉じるか、一時ファイルで渡す（→
   [docs/decisions/architecture.md / 子の標準入力にはパイプでなく一時ファイルを開いて渡す](./decisions/architecture.md#子の標準入力にはパイプでなく一時ファイルを開いて渡す)、
   [docs/decisions/architecture.md / watch の対話の形だけは子の標準入力にパイプを使う](./decisions/architecture.md#watch-の対話の形だけは子の標準入力にパイプを使う)）。
 - `spawn_detached` — 子を `setsid` で別のセッションにし、出力をログのファイルに向ける。`watch` が終了しても子は動き続ける。
@@ -331,9 +343,9 @@ tokio などの非同期の runtime は使わず、標準ライブラリの thre
 
 ## 停止の signal
 
-SIGINT、SIGTERM、SIGHUP を受けたら、フラグを立てて画面のループが読む。`watch` は後始末をしてから終了する。後始末は、停止の記録、
-ターミナルの設定の復元、起動した `script` のサーバの停止である。`script` のサーバは自分のプロセスグループにあり、ターミナルの SIGHUP を
-受けないので、SIGHUP を既定の扱いのままにするとサーバが残る
+SIGINT、SIGTERM、SIGHUP を受けたら、フラグを設定し、画面のループがそれを読む。`watch` は後始末をしてから終了する。後始末は、停止の記録、
+ターミナルの設定の復元、`detached` でない `script` のサーバへの SIGTERM の送信である。サーバの終了は待たない。これらのサーバは自分の
+プロセスグループにあり、ターミナルの SIGHUP を受けないので、SIGHUP を既定の扱いのままにするとサーバが残る
 （→ [docs/decisions/architecture.md / watch は停止の signal をフラグで受け、後始末をしてから終わる](./decisions/architecture.md#watch-は停止の-signal-をフラグで受け後始末をしてから終わる)）。
 
 ## ssh-add を実行している間
@@ -342,7 +354,7 @@ SIGINT、SIGTERM、SIGHUP を受けたら、フラグを立てて画面のルー
 記録するだけのものに替える（`with_interrupt_left_to_child`）。
 
 - 子が SIGINT で終了したときは、ユーザが質問を取り消したものとして、`watch` を続ける。
-- 子がそれ以外で終了したときは、SIGINT を外から `watch` にだけ送られたものとして、子の終了の後に停止のフラグを立てる。
+- 子がそれ以外で終了したときは、SIGINT を外から `watch` にだけ送られたものとして、子の終了の後に停止のフラグを設定する。
 - SIGTERM と SIGHUP の扱いは変えない。
 - 画面の `add` と起動時の質問は、同じ `ssh_add` を使う。
 - 理由は
@@ -399,10 +411,10 @@ module の循環は、共有する部分をどの module にも依存しない m
 
 ## --once が変えるもの
 
-`--once` は、送信、更新、merge、install、再起動をしない。`watch` はワーキングツリーと HOME に書かない。例外は次の 2 つである。
+`--once` は、送信、更新、merge、install、再起動をしない。`--once` はワーキングツリーと HOME に書かない。例外は次の 2 つである。
 
 - `pull = true` の clone では `git fetch` を実行し、remote-tracking の ref が更新される。
-- `detached` のサーバの pid ファイルが、起動したプロセスを指していなければ削除する（→ [dev サーバ](#dev-サーバ)）。
+- `detached` のサーバの pid ファイルが起動したプロセスを指していなければ、削除する。
 
 ## token
 
