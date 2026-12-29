@@ -314,14 +314,14 @@ en_hash = "b0f695db6a92"
 file = "docs/dashboard.md"
 ja = "pull-を-on-にする条件と設定場所"
 en = "when-to-turn-pull-on-and-where-to-set-it"
-ja_hash = "87cb276f89ed"
-en_hash = "972e7683d9b2"
+ja_hash = "7d886590861b"
+en_hash = "378d35ce340d"
 
 [[section]]
 file = "docs/dashboard.md"
 ja = "merge-が失敗したとき"
 en = "when-a-merge-fails"
-ja_hash = "32b84b0183a0"
+ja_hash = "e4a07a177ea5"
 en_hash = "fb70df5c9550"
 
 [[section]]
@@ -335,8 +335,8 @@ en_hash = "4aff56269589"
 file = "docs/dashboard.md"
 ja = "pull-の外で-head-が進んだとき"
 en = "when-head-advances-outside-a-pull"
-ja_hash = "acaaae85df20"
-en_hash = "9ecb4959ef5c"
+ja_hash = "5e78b7288bb2"
+en_hash = "8556aba35b1b"
 
 [[section]]
 file = "docs/dashboard.md"
@@ -356,22 +356,22 @@ en_hash = "c12a24fd0104"
 file = "docs/dashboard.md"
 ja = "dev-サーバ"
 en = "dev-servers"
-ja_hash = "373291db269b"
-en_hash = "46e364925d01"
+ja_hash = "6e25ecce4ef0"
+en_hash = "88215166dbf8"
 
 [[section]]
 file = "docs/dashboard.md"
 ja = "どの変更で再起動するか"
 en = "which-changes-restart-a-server"
-ja_hash = "b6db49ef3970"
-en_hash = "3cab98562398"
+ja_hash = "92979cb14a79"
+en_hash = "b5c37f54c577"
 
 [[section]]
 file = "docs/dashboard.md"
 ja = "コマンドの環境"
 en = "the-environment-of-the-commands"
-ja_hash = "e59603ba6996"
-en_hash = "0fbe2f6414fa"
+ja_hash = "41a41f3f8100"
+en_hash = "5cc1b5bee9af"
 
 [[section]]
 file = "docs/dashboard.md"
@@ -398,8 +398,8 @@ en_hash = "71e5f7b931d9"
 file = "docs/dashboard.md"
 ja = "確認するフラグ"
 en = "flags-for-checking"
-ja_hash = "67d5653eb7d0"
-en_hash = "ed4ba1915586"
+ja_hash = "029ad644bbb6"
+en_hash = "20acd000accf"
 
 [[section]]
 file = "docs/dashboard.md"
@@ -412,8 +412,8 @@ en_hash = "1fa0b088fd1e"
 file = "docs/dashboard.md"
 ja = "クォータのウィンドウを開ける送信"
 en = "the-send-that-opens-a-quota-window"
-ja_hash = "56beb848915b"
-en_hash = "02e32ab11dac"
+ja_hash = "3acd23406b22"
+en_hash = "20d69badd6c7"
 
 [[section]]
 file = "docs/dashboard.md"

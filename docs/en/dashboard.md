@@ -294,19 +294,19 @@ It does not pull in the following cases. The reason is shown in the event log.
 - The list of sessions has not been read yet. It waits until it has been.
 - The checkout is on a branch other than `pull_branch` (`main` by default), or on a detached HEAD.
 - The incoming changes would overwrite uncommitted changes. The paths that would be overwritten are shown.
-- A git operation is in progress in the clone (a merge, cherry-pick, revert, `git am`, a cherry-pick or revert of several commits, or files with remaining conflicts). The name of the operation is shown once, and the pull resumes when you finish or abort it.
+- A git operation is in progress in the clone (a merge, cherry-pick, revert, `git am`, a cherry-pick or revert of several commits, or files with remaining conflicts). When there are incoming commits, the name of the operation is shown once, and the pull resumes when you finish or abort it.
 - An incoming path matches [`pull_blocked`](#blocked).
 
 In a clone that has only an Organizer, you can allow the pull by writing `pull_allow_roles = ["organizer"]`. An Organizer does not implement a Worker's work, so a change to files being edited is unlikely.
 
-- It pulls only when the role (`AGENT_ROLE`) of every session in the clone matches one of the roles you wrote.
+- It pulls only when the role (`AGENT_ROLE`) of every session in the clone matches one of the roles you wrote. The reason for not pulling tells apart a session whose role is not listed from a session whose role cannot be read.
 - If there is a session whose role cannot be read (no `AGENT_ROLE`, such as a session started by hand), it does not pull, whatever you wrote.
 - You can also write `worker`, but then the person who wrote it is responsible for merges changing files that a Worker is editing.
 - The conditions on uncommitted changes and `pull_blocked` still apply. A merge can change files that the Organizer is reading, so when the Organizer edits settings or documents, commit them before a pull.
 
 The branch and the remote are decided as follows.
 
-- The watch pulls, and does the rebuild below, only while the checkout is on `pull_branch`. The branch is checked every second while the watch runs. When it moves to another branch, both stop, and the `REPO` line disappears from the screen. The servers and the other parts continue. They resume when the checkout returns to `pull_branch`.
+- The watch pulls, and does the rebuild below, only while the checkout is on `pull_branch`. The branch is checked every second while the watch runs. When it moves to another branch, both stop, and the `REPO` line disappears from the screen. The servers and the other parts continue. They resume when the checkout returns to `pull_branch`. A watch that was started on another branch also begins when the checkout switches to `pull_branch`.
 - Just before a merge, the branch and HEAD are checked again. If HEAD has moved, no merge happens this time, and it checks again at once. A switch of branch between this check and the start of `git merge` cannot be prevented.
 - To change the remote branch, write `<remote>/<branch>` in `pull_remote`. If you do not write it, it is the branch of origin with the same name as `pull_branch`.
 
@@ -338,7 +338,7 @@ A pull goes in the following order. The fetch interval is 60 seconds, and `--int
 
 ## When HEAD advances outside a pull
 
-When HEAD advances by a `git pull` by hand or a commit in that clone, nothing is incoming, so the sequence above does nothing. Instead, the watch saves the commit each server was built from in `<log_dir>/servers/<id>.built`. At the same interval as the fetch, it applies the restart rules of the server (`restart_paths`, `ignore_paths`) to the difference between that commit and the current HEAD. A server that matches is rebuilt and restarted.
+When HEAD advances by a `git pull` by hand or a commit in that clone, nothing is incoming, so the sequence above does nothing. Instead, the watch saves the commit each server was built from in `<log_dir>/servers/<id>.built`. At the same interval as the fetch, it applies the restart rules of the server (`restart_paths`, `ignore_paths`) to the difference between that commit and the current HEAD. A server that matches is rebuilt and restarted, and the event log says which server is rebuilt for which path. The contents of the commits are compared, so a HEAD moved by a reset or revert is judged the same way.
 
 It restarts when all of the following hold.
 
@@ -380,7 +380,7 @@ A `script` server is started with `<package manager> run <script>`. It is a chil
 
 - `build`: a script run on restart before anything is stopped. If it fails, the running server is not changed, and the failure is shown.
 - `pre_start`: a script run at every start (also inside a restart). It runs before stopping, and if it fails the old server stays.
-- `detached`: when `true`, the server keeps running after the watch ends. It writes its output straight to a file and saves its pid in `<log_dir>/servers/<id>.pid`. The next watch takes it over after confirming that the pid is still the process it started, so that a reused pid does not make it stop another process. When taking over, it does not run `pre_start`.
+- `detached`: when `true`, the server keeps running after the watch ends. It writes its output straight to a file and saves its pid in `<log_dir>/servers/<id>.pid`. The next watch takes it over after confirming that the pid is still the process it started, so that a reused pid does not make it stop another process. When taking over, it does not run `pre_start`, and it says that the server's environment is that of the earlier watch.
 
 A `detached` server that was started again outside the watch is not taken over. However, if a process of this user listens on the port that the server printed in its log, and its working directory is the root of the repository, the state is `up`, and the `OWNER` column shows `pid <number> (outside the watch)`. `stop` only shows that it is outside the watch, and `restart` leaves it to the repository's start procedure. When the log has no address, or on a system other than Linux, it is shown as `down`.
 
@@ -395,14 +395,14 @@ Write one of the following. You cannot write both.
 - `restart_paths`: a list of path prefixes. The server restarts only when a path under them arrives (or, when HEAD advanced outside a pull, changed after the build). You can also write a whole file name.
 - `ignore_paths`: a list of path prefixes. The server restarts for any other change. Test-only files (`*.test.ts`, `*.test.tsx`) and `.md` files at the root are excluded even when you do not write them.
 
-If you write neither, it is the same as an empty `ignore_paths`.
+If you write neither, it is the same as an empty `ignore_paths`. An unfamiliar path also restarts the server, so there may be an unnecessary build, but no restart is missed.
 
 ### The environment of the commands
 
 The servers and the commands the watch runs (`build`, `pre_start`, install, afterPull) are run, every time, in the environment that `mise env` decides in that clone. It is not the `PATH` of the shell that started `harness watch`, so a restart after you change the clone's mise settings runs with the new versions.
 
 - If mise is not on `PATH`, they run in the environment of the watch.
-- If the clone has no mise settings, the global settings apply.
+- If the clone has no mise settings, the global settings apply. This is the same environment as an interactive shell with `mise activate` in the same directory.
 - A tool whose version differs from the environment the watch inherited is shown in the event log, in the form `node 24.22.1 → 26.12.1`. Values of environment variables are not shown.
 - For a version that is in the settings but not installed, the warning of mise is shown, and only that tool runs with the version the watch inherited. Install it with `mise install`.
 - If `mise env` fails or does not finish within 10 seconds, they run in the environment of the watch, and the reason is shown.
@@ -445,7 +445,10 @@ probe = ["systemctl", "--user", "is-active", "--quiet", "worker"]
 
 ## Flags for checking
 
-To see what a pull would do without merging or restarting, use `--dry-run`, `--no-restart`, and `--once` (→ [docs/en/commands.md / watch](./commands.md#watch)).
+Use the following flags to see the result of a pull, or to leave out part of the work (→ [docs/en/commands.md / watch](./commands.md#watch)).
+
+- `--dry-run` and `--once`: show what would happen without merging.
+- `--no-restart`: still merges. It does not run the install, the server restarts, afterPull, or the rebuild that follow.
 
 # Outbound traffic
 
@@ -470,15 +473,17 @@ The traffic sent out of the machine, and the limit on how often. A failure does 
 
 ## The send that opens a quota window
 
-When it finds a closed 5-hour window, or at each time you specified, it sends one message with the following commands. The only purpose is to open the window, so the cheapest model is named.
+When it finds a closed 5-hour window, or at each time you specified, it sends one message with whichever of the following two commands belongs to the CLI. The only purpose is to open the window, so the cheapest model is named.
 
 - `claude -p --setting-sources user --model haiku hi`
 - `codex exec --skip-git-repo-check -m gpt-6-luna hi`
 
+The conditions of the send are as follows.
+
 - It uses one message of your plan, so it is off by default.
 - It is turned on by the keys of `[watch]` that start with `quota_session`, or, when you wrote none of them, by `--quota-session` and `--quota-session-at`.
 - `--once` does not send.
-- For a CLI whose quota can be read and has no 5-hour window, nothing is sent by any method, because there is no window to open. The line under the service says `session: off (no 5h window)`, and the reason is shown once in the event log.
+- For a CLI whose quota can be read and has no 5-hour window, nothing is sent by any method, because there is no window to open. Some plans have no 5-hour window. The line under the service says `session: off (no 5h window)`, and the reason is shown once in the event log.
 - When the quota cannot be read, it does not conclude that there is no window. The automatic mode sends nothing, and the specified times are sent at those times.
 - The send runs in `[watch] quota_session_cwd`, or, when not written, `${XDG_CACHE_HOME:-~/.cache}/agents-harness/quota-session/<repository name>`. Unless it is your own directory that group and other users cannot write to (a symbolic link is not allowed), nothing is started, and the reason is shown in the event log.
 - `claude` is given `--setting-sources user`, so it does not read the project settings, hooks, or `CLAUDE.md` of that directory and its parents.

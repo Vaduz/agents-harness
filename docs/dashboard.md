@@ -294,19 +294,19 @@ pull は origin を merge するので、clone のワーキングツリーを書
 - セッションの一覧をまだ読み終えていない。読み終えるまで待ちます。
 - checkout が、`pull_branch`（既定 `main`）以外の branch か detached HEAD にある。
 - 届く変更が、未 commit の変更を上書きする。上書きされるパスを表示します。
-- clone で git の操作が途中である（merge、cherry-pick、revert、`git am`、複数の commit の cherry-pick や revert、衝突が残るファイル）。操作の名前を 1 回表示し、操作を終えるか中止すると再開します。
+- clone で git の操作が途中である（merge、cherry-pick、revert、`git am`、複数の commit の cherry-pick や revert、衝突が残るファイル）。届く commit があるときに操作の名前を 1 回表示し、操作を終えるか中止すると再開します。
 - 届くパスが [`pull_blocked`](#blocked) に当たる。
 
 Organizer だけがいる clone では、`pull_allow_roles = ["organizer"]` を書くと pull できます。Organizer は Worker の作業を実装しないので、編集中のファイルが変わる事故が起こりにくいためです。
 
-- clone にいる全部のセッションの役割（`AGENT_ROLE`）が、書いた役割のどれかと一致するときだけ pull します。
+- clone にいる全部のセッションの役割（`AGENT_ROLE`）が、書いた役割のどれかと一致するときだけ pull します。pull しないときの理由は、書いていない役割のセッションと、役割を読み取れないセッションを区別して表示します。
 - 役割を読み取れないセッション（`AGENT_ROLE` が無い、手動で起動したセッションなど）があれば、何を書いても pull しません。
 - `worker` を書くこともできますが、merge で Worker の編集中のファイルが変わることは、書いた人の責任です。
 - 未 commit の変更と `pull_blocked` の条件は、この設定の後も適用されます。Organizer が読んでいるファイルは merge で変わることがあるので、Organizer が設定や文書を直すときは、pull の前に commit してください。
 
 branch と remote は次のように決まります。
 
-- watch は、checkout が `pull_branch` にある間だけ、pull と、下のビルドのし直しを行います。branch は動いている間も毎秒確認します。別の branch に移ると両方を止め、画面の `REPO` の行を消します。サーバとほかの表示は続きます。`pull_branch` に戻ると再開します。
+- watch は、checkout が `pull_branch` にある間だけ、pull と、下のビルドのし直しを行います。branch は動いている間も毎秒確認します。別の branch に移ると両方を止め、画面の `REPO` の行を消します。サーバとほかの表示は続きます。`pull_branch` に戻ると再開します。別の branch で起動した watch も、`pull_branch` に切り替わると同じように開始します。
 - merge の直前にも、branch と HEAD を確認します。HEAD が動いていれば、その回は merge せず、すぐに確認し直します。この確認と `git merge` の開始の間に branch を切り替えた場合は、防げません。
 - remote の branch を変えるには、`pull_remote` に `<remote>/<branch>` の形で書きます。書かなければ、origin の `pull_branch` と同じ名前の branch です。
 
@@ -316,7 +316,7 @@ watch は、自分が始めた merge だけを元に戻し、git の出力の末
 
 | 状況 | watch がすること | ユーザがすること |
 |---|---|---|
-| index を書いた後の失敗（衝突、hook の拒否、commit の署名の失敗） | `git merge --abort` で戻す | 出力を見て原因を直す |
+| index を書いた後の失敗（衝突、フックの拒否、commit の署名の失敗） | `git merge --abort` で戻す | 出力を見て原因を直す |
 | index を書く前の失敗（別の git が `index.lock` を持っている） | `git merge --quit` で merge の途中の状態だけを消す | 出力を見て原因を直す |
 | 失敗の後に、merge が書いたものでない変更が index にある | 何もせず、`MERGE_HEAD` が残ったことを表示する | `git status` を確認して、`git merge --quit` か `git merge --abort` を実行する |
 | `MERGE_HEAD` が無いのに index が変わっている（fast-forward で branch を更新できなかった） | 何も戻さず、そのことを表示する | `git status` を確認する |
@@ -338,7 +338,7 @@ pull は次の順に進みます。fetch の間隔は 60 秒で、`--interval <�
 
 ## pull の外で HEAD が進んだとき
 
-手動の `git pull` や、その clone での commit で HEAD が進むと、届く変更が無いので、上の流れは何もしません。その代わりに、watch はサーバごとのビルド元の commit を `<log_dir>/servers/<id>.built` に保存します。fetch と同じ間隔で、その commit と今の HEAD の差にサーバの再起動の規則（`restart_paths`、`ignore_paths`）を適用します。当てはまるサーバは、ビルドし直して再起動します。
+手動の `git pull` や、その clone での commit で HEAD が進むと、届く変更が無いので、上の流れは何もしません。その代わりに、watch はサーバごとのビルド元の commit を `<log_dir>/servers/<id>.built` に保存します。fetch と同じ間隔で、その commit と今の HEAD の差にサーバの再起動の規則（`restart_paths`、`ignore_paths`）を適用します。当てはまるサーバは、ビルドし直して再起動し、どのサーバをどのパスのためにビルドし直すかをイベントログに表示します。commit の中身を比べるので、reset や revert で HEAD が動いた場合も同じように判定します。
 
 再起動するのは、次の条件を全部満たすときです。
 
@@ -380,7 +380,7 @@ merge で何かが届いた後に実行するコマンドです。crontab の書
 
 - `build` — 再起動のとき、何かを停止する前に実行する script。失敗すると、動いているサーバを変更せず、失敗を表示します。
 - `pre_start` — 起動のたびに（再起動の中でも）実行する script。停止する前に実行し、失敗すると古いサーバを残します。
-- `detached` — `true` にすると、watch が終了してもサーバは動き続けます。出力はファイルに直接書き、pid を `<log_dir>/servers/<id>.pid` に保存します。次の watch は、pid が起動したプロセスのままであることを確認して引き継ぎます。再利用された pid の別のプロセスを停止しないためです。引き継ぐときは `pre_start` を実行しません。
+- `detached` — `true` にすると、watch が終了してもサーバは動き続けます。出力はファイルに直接書き、pid を `<log_dir>/servers/<id>.pid` に保存します。次の watch は、pid が起動したプロセスのままであることを確認して引き継ぎます。再利用された pid の別のプロセスを停止しないためです。引き継ぐときは `pre_start` を実行しません。サーバの環境が前の watch のものであることを表示します。
 
 watch の外で起動し直した `detached` のサーバは引き継ぎません。ただし、サーバがログに出力したポートを、このユーザのプロセスが待ち受けていて、その作業ディレクトリがリポジトリのルートなら、状態は `up`、`OWNER` の列は `pid <番号>（watch の管理外）` と表示します。`stop` は管理外であることを表示するだけで、`restart` はリポジトリの起動の手順に任せます。ログにアドレスが無いときと、Linux 以外では `down` と表示します。
 
@@ -395,14 +395,14 @@ watch の外で起動し直した `detached` のサーバは引き継ぎませ�
 - `restart_paths` — パスの接頭辞の一覧。その下のパスが届いたとき（pull の外で HEAD が進んだときは、ビルドの後に変わったとき）だけ再起動します。ファイル名の全体も書けます。
 - `ignore_paths` — パスの接頭辞の一覧。これ以外の変更で再起動します。テストだけのファイル（`*.test.ts`、`*.test.tsx`）と、ルートの `.md` は、書かなくても除きます。
 
-どちらも書かなければ、`ignore_paths` が空のときと同じです。
+どちらも書かなければ、`ignore_paths` が空のときと同じです。想定していないパスでも再起動するので、不要なビルドが起こることはあっても、再起動の漏れは起こりません。
 
 ### コマンドの環境
 
 サーバと、watch が実行するコマンド（`build`、`pre_start`、install、afterPull）は、毎回、その clone で `mise env` が決める環境で実行します。`harness watch` を起動したシェルの `PATH` ではないので、clone の mise の設定を変えた後の再起動は、新しいバージョンで動きます。
 
 - mise が `PATH` に無ければ、watch の環境で実行します。
-- clone に mise の設定が無ければ、グローバルの設定を適用します。
+- clone に mise の設定が無ければ、グローバルの設定を適用します。同じディレクトリで `mise activate` した対話シェルと同じ環境です。
 - watch が受け継いだ環境とバージョンが違うツールは、`node 24.22.1 → 26.12.1` の形でイベントログに表示します。環境変数の値は表示しません。
 - 設定にあるがインストールしていないバージョンは、mise の警告を表示し、そのツールだけは watch が受け継いだバージョンで実行します。`mise install` でインストールしてください。
 - `mise env` が失敗するか 10 秒で終わらなければ、watch の環境で実行し、理由を表示します。
@@ -445,7 +445,10 @@ probe = ["systemctl", "--user", "is-active", "--quiet", "worker"]
 
 ## 確認するフラグ
 
-pull で何が起こるかを、merge と再起動をせずに確認するには、`--dry-run`、`--no-restart`、`--once` を使います（→ [docs/commands.md / watch](./commands.md#watch)）。
+pull の結果を確認したり、一部の処理を省いたりするには、次のフラグを使います（→ [docs/commands.md / watch](./commands.md#watch)）。
+
+- `--dry-run` と `--once` — merge せず、何が起こるかを表示します。
+- `--no-restart` — merge は行います。その後の install、サーバの再起動、afterPull と、ビルドのし直しは行いません。
 
 # 外へ出る通信
 
@@ -470,18 +473,20 @@ pull で何が起こるかを、merge と再起動をせずに確認するには
 
 ## クォータのウィンドウを開ける送信
 
-閉じた 5 時間のウィンドウを見つけたとき、または指定した時刻ごとに、次のコマンドでメッセージを 1 通送ります。ウィンドウを開けることだけが目的なので、一番安いモデルを指定しています。
+閉じた 5 時間のウィンドウを見つけたとき、または指定した時刻ごとに、次の 2 つのコマンドのうち対象の CLI のもので、メッセージを 1 通送ります。ウィンドウを開けることだけが目的なので、一番安いモデルを指定しています。
 
 - `claude -p --setting-sources user --model haiku hi`
 - `codex exec --skip-git-repo-check -m gpt-6-luna hi`
 
+送信の条件は次のとおりです。
+
 - プランのメッセージを 1 通使うので、既定で無効です。
 - 有効にするのは、`[watch]` の `quota_session` で始まるキー、または、それらを 1 つも書いていないときの `--quota-session` と `--quota-session-at` です。
 - `--once` は送りません。
-- クォータを読めて、その中に 5 時間のウィンドウが無い CLI には、どの方法でも送りません。開けるウィンドウが無いためです。サービスの行の下は `session: off（5h のウィンドウ無し）` になり、理由をイベントログに 1 回表示します。
+- クォータを読めて、その中に 5 時間のウィンドウが無い CLI には、どの方法でも送りません。開けるウィンドウが無いためです。プランによっては、5 時間のウィンドウがありません。サービスの行の下は `session: off（5h のウィンドウ無し）` になり、理由をイベントログに 1 回表示します。
 - クォータを読めないときは、ウィンドウが無いとは判断しません。自動の方式は何も送らず、時刻の指定は指定した時刻に送ります。
 - 送信は `[watch] quota_session_cwd` で実行します。書かなければ `${XDG_CACHE_HOME:-~/.cache}/agents-harness/quota-session/<リポジトリ名>` です。自分のディレクトリで、group とほかのユーザが書き込めないものでなければ（symbolic link は不可）、何も起動せず、理由をイベントログに表示します。
-- `claude` には `--setting-sources user` を渡すので、そのディレクトリと親ディレクトリのプロジェクトの設定、hook、`CLAUDE.md` は読みません。
+- `claude` には `--setting-sources user` を渡すので、そのディレクトリと親ディレクトリのプロジェクトの設定、フック、`CLAUDE.md` は読みません。
 
 ## トークンの扱い
 
