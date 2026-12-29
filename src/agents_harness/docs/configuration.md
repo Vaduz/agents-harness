@@ -210,73 +210,132 @@ doctor の項目 GH-token は、token が渡っているかを確認する。
 
 # `[watch]` の節
 
-`harness watch`（dashboard）と、doctor の項目 T15（claude と codex のバージョンの遅れ）が読む設定。使い方は、ハーネスの docs/dashboard.md にある。キーと既定値は書き写さず、[キーと既定値](#キーと既定値)の
-`section_defaults` の `watch` を見る。ここには、キーを読むだけでは分からない写し方の決定を置く。
+`[watch]` は、`harness watch`（dashboard）と、doctor の項目 T15（claude と codex のバージョンの遅れ）が読む設定である。使い方は `harness watch -h` と、agents-harness の docs/dashboard.md にある。キーと既定値は、[キーと既定値](#キーと既定値) の一覧にある。
 
-- マシンの群（sessions・quota・tools・services・ssh）は既定で on にする。`[watch]` が空でも、マシンの群だけが動く。ユーザごとの
-  設定ファイル（ホームの下）は足さない。設定は 1 ファイルに保つため（→ [設定ファイル](#設定ファイル)）。
-- セッションの活動の棒は、SESSION の節に従って出し、別のスイッチは持たない。設定に出すのは 1 目盛りの長さ（`session_tick_minutes`。分）だけで、
-  目盛りの数は端末の幅、記号は固定にする。
-  - 履歴は、生きているセッションの会話の記録（Claude の jsonl・Codex の rollout）の `timestamp` から組む。Claude は `user`・`assistant` の行がある分と
-    `turn_duration` の区間、Codex は `task_started` から `task_complete`（か `turn_aborted`）まで。
-  - 目盛りは busy・idle・無しの 3 つで、
-    waiting は右端の 1 目盛りにだけ、そのセッションの STATUS が waiting のときに載る。
-  - 0 と 1 日（1440 分）を超える値は、既定の 20 と読む。
-- マシンの資源（マシンの CPU・メモリ・負荷と、セッションごとの CPU・メモリ）は、既定で on にし、キーは `resources` の 1 つだけにする。読む間隔は別のキーにせず、セッションの読み（`--sample`）と同じ。
-  - 読みはセッションの読み手が毎回持つ `ps` の表を使い、その木の下のプロセスの `/proc/<pid>/stat` だけを読む。
-  - `/proc` の無い OS（macOS）では、設定に依らず何も出さない。
-- Worker の担当（`harness tasks`）の表示と知らせは、既定で on にし、キーは `tasks` と `task_idle_minutes` の 2 つにする。
-  - `tasks` が true のとき、セッションの表が担当（Issue と段階）の桁を、担当を持つセッションが在るときだけ出し、watch が、担当中の Worker のセッションが 3 分途切れず無いときと、報告しないまま `task_idle_minutes` 分 idle でいるときに、そのリポジトリの Organizer へ、段階ごとに 1 回だけ知らせる。付け替えも再起動もしない。担当を使わないリポジトリには、桁も知らせも出ない。
-  - `task_idle_minutes` の既定は 30 で、0 にすると idle の知らせだけを止める（セッションが無い知らせは残る）。idle の長さは、セッションが idle になった時刻と、担当の段階が始まった時刻（割り当て・差し戻し）の、遅い方から数える。担当を伝えたメッセージが保留の間は数えない。30 の理由と、測った返事の間隔は、agents-harness の決定の記録 tasks にある。
-- 決まった時刻の依頼の配信は、既定で on にし、キーは `[watch]` の `schedule` の 1 つにする。依頼そのものは別の節 `[schedule]`（`late_hours`・`items`）に書き、既定は依頼が 1 件も無い。
-  - `schedule` が true のとき、watch が、`[schedule]` の依頼のうち、マシンの持ち主が `harness schedule approve` で承認した定義だけを、決まった時刻にそのリポジトリの Organizer へメッセージで届ける。届けるのは文だけで、コマンドもスクリプトも実行しない。依頼の文は commit されるので、承認していない依頼と、直した依頼は届かない（置き場・形・理由は agents-harness の決定の記録 schedule にある）。`harness watch --once` は届けない。
-  - 依頼は `[[schedule.items]]` の表の配列で書く。`late_hours`（既定 12）は、時刻から何時間までなら届けるかで、過ぎた回は逃したことだけを記録する。
-- watch が動くディスクの空きの知らせは、既定で on にし、キーは `[watch]` の `disk` の 1 つにする。線の値（空きが全体の 10%）のキーは作らない。
-  - `disk` が true のとき、watch が、資源が読むファイルシステム（watch を起動したディレクトリが載っているもの 1 つ）の空きが全体の 10% 未満になったときに、そのリポジトリの Organizer へメッセージで 1 回だけ知らせる（`MACHINE` の行が黄になる線と同じ）。空きが線以上に戻ってまた下回ったときは、前の知らせから 1 時間がたった時点でまだ下回っていれば、その時点で知らせる（知らせは 1 時間に 1 通まで）。知らせるだけで、何も消さない。
-  - 資源を読まない（`resources` が false）ときは、空きを読まないので、知らせも無い。`harness watch --once` は知らせない。覚えるのは watch の記憶だけなので、起動し直したときに空きがまだ低ければ、また知らせ、同じマシンで watch が 2 つ動けば 2 通届く。
-- イベントの記録（watch が書く、構造を持つ記録）は、既定で on にし、キーは `events` と `events_keep_days` の 2 つにする。
-  - `events` が true のとき、watch が、セッションごとの状態の変化・quota のウィンドウの動き・書き手が居る印を、clone の外の月ごとのファイルに書く（置き場・形・理由は agents-harness の決定の記録 events にある）。マシンの上で書くのは同時に 1 つの watch だけで、何を記録するかは、書いている watch 自身の設定に従う（quota を読まない watch は quota を書かない）。`harness watch --once` は書かない。
-  - `events_keep_days` の既定は 90 で、月が終わってからその日数を過ぎた月のファイルを、書いている watch が消す。消した数と名前は画面のイベントに出る。
-- 画面の推移（quota のウィンドウごとの直近の推移と、セッションの活動の棒の過去の待ち）は、既定で on にし、キーは `trend` の 1 つにする。
-  - `trend` が true のとき、画面が、quota の各ウィンドウの行の末尾に 12 桁の推移を、セッションの活動の棒の過去の目盛りに、イベントの記録が見た待ちを描く。どちらも、イベントの記録（上の `events`）を読むだけで、書かない。false にすると、桁も、過去の待ちも、記録の読み込みも止まる。
-  - 出す期間は設定に出さず、ウィンドウの名前の末尾（`5h`・`7d`）が言う長さにする（読めない名前は 1 日）。読む量と、値が無い区間の扱いは、agents-harness の決定の記録 events にある。
-- clone の群（origin の pull と dev サーバの再起動）は既定で off にし、origin の取り込み（`pull`）と dev サーバの面倒を見ることを別に決める。使い方は、ハーネスの docs/dashboard.md の「clone グループ」にある。
-  - `pull` は origin を取り込むスイッチ（fetch・merge・install・再起動・afterPull）で、dev サーバの面倒を見るスイッチではない。
-    設定に書いたサーバ（`[[watch.servers]]`）と `--start` のサーバは、`pull` の値にも、エージェントがその clone で作業している
-    かにも依らず、状態の読み・操作・access の pane・起動時の起動の対象になる。
-  - `pull` を on にしても、このマシンのエージェントのセッションが作業している clone では、`watch` は pull だけを断る。
-  - 断る条件は `pull_allow_roles`（役割の並び。既定は空）で選ぶ。clone に居るセッション全部の役割（`AGENT_ROLE`）が、並びのどれかと
-    完全一致するときだけ、pull を許す。空なら、エージェントが 1 つでも居れば断る。役割が読めないセッションは、並びに何を書いても断る側にする。
-  - 許した clone でも、未 commit の変更が届くパスと重なるときの拒否と `pull_blocked` は、そのまま効く。
-- clone の群のキーは、2 つの形に分ける。
-  - 値が 1 つか文字列の並びのものは、平らなキーにして表にしない（`pull`・`pull_branch`・`pull_remote`・`pull_allow_roles`・
-    `pull_blocked`・`pull_dependency_paths`）。`pull_blocked` の項目は `<接頭辞>=<理由>` の文字列で、値の中の `=` より前が接頭辞になる。
-  - 欄を持つものは、表の配列にする（`[[watch.after_pull]]`・`[[watch.servers]]`）。述語や closure の代わりに、
-    接頭辞の一覧（`restart_paths`・`ignore_paths`）と argv の並び（`start`・`stop`・`probe`）を書く。
-- clone の群の項目の打ち間違いが失うのは、その項目だけ。dashboard は停止せず、項目を除いて理由を 1 行出す。マシンの群の節（tools・
-  services）と同じ規則。
-  - サーバの行は、`script` と `start` を同時に書けず、`restart_paths` と `ignore_paths` も同時に書けない。どちらも書かなければ、
-    `ignore_paths` が空のときと同じで、見慣れないパスが再起動する側に倒れる。
-  - `id` は log と pid のファイルの名前になるので、英数字と `.` `_` `-` だけにし、先頭は `.` にしない。重ねられない。
-- イベントログ `watch.jsonl` は `log_dir` の下に置く。git が無視する場所を指すこと。
-- 見張る対象は `<名前>=<値>` の文字列の並びで書く。空なら、claude と codex（`tool_repos`。値は Release を読む
-  `<owner>/<repo>`）と、Claude と OpenAI の status ページ（`service_pages`。値は summary でなく page の最終の URL）を見る。
-  最新の Release を読む API は `github_api`（GitHub Enterprise のサーバでは変える）。
-- quota のウィンドウを開ける送信は、既定で off。plan の message を 1 通使うので、設定だけが on にする。キーは平らに並べ、表にしない。
-  - `quota_session` と `quota_session_at` が両方の CLI に効き、`quota_session_claude` と `quota_session_codex` が CLI ごとに
-    上書きする（空は上に従う・`on`・`off`。`_at` を足したキーはその CLI だけの時刻）。
-  - 1 つのキーは自分の CLI だけを言う。`claude` を on にしても `codex` は on にならない。
-  - 時刻を書くことは送信を頼むこと。自動の mode は切れ、並べた時刻の間は閉じたウィンドウは閉じたままになる。
-  - 設定のキーとフラグの優先は `harness watch -h` に書いてある。
-  - 送信は、ウィンドウを開けるだけなので、一番安いモデルを名指して送る。Claude は `--model haiku`、Codex は `-m gpt-6-luna`。
-    ユーザ自身の `model` の設定では送らない。モデルを選ぶキーは持たない（オン / オフでなく値の選びで、足す理由が無い）。
-- token は、送り先を限る。
-  - quota の token は、その CLI がマシンに書いた credentials から読み、発行元の endpoint にだけ送る。ログ・イベント・ファイルには
-    残さない。
-  - GitHub の releases/latest には、環境変数 `GITHUB_TOKEN`、無ければ `gh auth token` の token を、要求を出すときだけ header に
-    載せる。送るのは GitHub 自身の API と、このマシンの address（127.0.0.1 と ::1 の http）だけで、`github_api` に別の host を
-    書いたときは送らない。`github_api` はリポジトリ自身の設定なので、token の送り先を設定に任せると、派生リポジトリが自分の
-    サーバを書いて、doctor を回した人の token を受け取れてしまう。
+マシンの状態の表示と、CLI の更新は、`[watch]` に何も書かなくても動く。
+
+- マシンのグループ（sessions・quota・tools・services・ssh）は、既定で on である。clone グループは off である。
+- ユーザごとの設定ファイル（ホームの下）は読まない。設定は 1 ファイルに保つためである（→ [設定ファイル](#設定ファイル)）。
+- `tools_auto_update` は既定で on である。インストール済みの CLI が最新の Release より古いと、watch が `claude update` か `codex update` を実行する。
+- `sessions_auto_restart` は既定で on である。watch を起動したリポジトリの idle のセッションが、インストール済みの CLI より古いバージョンで動いていると、watch が再起動する。
+- `tools = false` のときは、バージョンを読まないので、CLI の更新もセッションの再起動もしない。
+- `harness watch --once` は、依頼の送信、ディスクの通知、イベントの記録をしない。
+
+セッションの活動のバーは、sessions の表示と一緒に出る。
+
+- バーだけを切り替えるキーは無い。
+- 設定できるのは、1 目盛りの長さ `session_tick_minutes`（分）だけである。目盛りの数はターミナルの幅で決まり、記号は固定である。
+- `session_tick_minutes` が 0 か、1440（1 日）を超える値なら、既定の 20 として読む。
+
+`resources` は、マシンの CPU・メモリ・負荷と、セッションごとの CPU・メモリの表示を切り替える。
+
+- 既定は on である。
+- 読む間隔のキーは無い。セッションの読み取り（`--sample`）と同じ間隔で読む。
+- `/proc` の無い OS（macOS）では、設定に依らず何も表示しない。
+
+`tasks` と `task_idle_minutes` は、Worker の担当（`harness tasks`）の表示と通知を設定する。
+
+- `tasks` は既定で on である。
+- `tasks` が true なら、担当を持つセッションがあるときに、セッションの表に担当（Issue と段階）の列を表示する。
+- `tasks` が true なら、担当中の Worker のセッションが 3 分続けて無いときに、watch がそのリポジトリの Organizer に通知する。
+- `tasks` が true なら、担当中の Worker が、報告しないまま `task_idle_minutes` 分 idle でいるときにも通知する。
+- 通知は、担当の段階ごとに 1 回である。担当の付け替えも、セッションの再起動もしない。
+- 担当を使わないリポジトリには、列も通知も出ない。
+- `task_idle_minutes` の既定は 30 で、負の値は 30 として読む。0 にすると idle の通知だけを止め、セッションが無いときの通知は残る。
+- idle の時間は、idle になった時刻と、担当の段階が始まった時刻（割り当てか差し戻し）の、遅い方から数える。担当を伝えたメッセージが保留の間は数えない。
+- 30 の理由と、測った返事の間隔は、agents-harness の決定の記録 tasks にある。
+
+`schedule` は、決まった時刻の依頼の送信を切り替える。依頼そのものは `[schedule]` の節に書く。
+
+- `schedule` は既定で on である。依頼は、書かなければ 1 件も無い。
+- 依頼は `[[schedule.items]]` の表の配列で書く。
+- `schedule` が true なら、watch は、マシンの持ち主が `harness schedule approve` で承認した定義の依頼だけを、指定した時刻に、そのリポジトリの Organizer へメッセージで送る。
+- 承認していない依頼と、承認の後に変えた依頼は送らない。依頼の定義は commit で変わるためである。
+- 送るのは依頼の文だけで、コマンドもスクリプトも実行しない。
+- `late_hours`（既定 12）は、指定した時刻から何時間後まで送るかである。過ぎた回は、送らなかったことだけを記録する。
+- 承認の保存先・形式・理由は、agents-harness の決定の記録 schedule にある。
+
+`disk` は、ディスクの空きの通知を切り替える。
+
+- 既定は on である。
+- 対象は、watch を起動したディレクトリがあるファイルシステム 1 つである。
+- 空きが全体の 10% 未満になると、watch がそのリポジトリの Organizer にメッセージで通知する。`MACHINE` の行が黄色になる値と同じで、値を変えるキーは無い。
+- 通知は 1 時間に 1 通までである。
+- 通知するだけで、何も削除しない。
+- `resources = false` のときは空きを読まないので、通知も無い。
+
+`events` と `events_keep_days` は、watch が書くイベントの記録を設定する。
+
+- `events` は既定で on である。
+- `events` が true なら、watch が、セッションの状態の変化と quota のウィンドウの値の動きを、clone の外の月ごとのファイルに記録する。
+- 1 台のマシンで記録を書くのは、同時に 1 つの watch だけである。何を記録するかは、書いている watch の設定に従う。quota を読まない watch が書くと、quota は記録されない。
+- 月が終わってから `events_keep_days`（既定 90）日を過ぎた月のファイルは、記録を書いている watch が削除する。1 より小さい値は 90 として読む。
+- 記録の保存先・形式・理由は、agents-harness の決定の記録 events にある。
+
+`trend` は、画面の推移の表示を切り替える。
+
+- 既定は on である。
+- `trend` が true なら、quota の各ウィンドウの行の末尾に直近の推移を、活動のバーの過去の目盛りに待ちを表示する。
+- 表示はイベントの記録を読むだけで、書かない。記録を書くかは `events` が決める。
+- `trend` が false なら、推移の列と、過去の待ちの表示と、記録の読み込みが止まる。
+- 表示する期間を指定するキーは無い。期間は、ウィンドウの名前の末尾（`5h`・`7d`）の長さで、名前から読めないときは 1 日である。
+
+clone グループは、origin の pull と dev サーバの起動・停止を扱う。使い方は、agents-harness の docs/dashboard.md の「clone グループ」にある。
+
+- clone グループは、既定で off である。origin の pull と dev サーバの管理は、別々に指定する。
+- `pull` は、origin の変更の適用（fetch・merge・依存の install・サーバの再起動・`after_pull`）を切り替える。dev サーバの管理は切り替えない。
+- `[[watch.servers]]` に書いたサーバと `--start` のサーバは、`pull` の値にも、その clone でエージェントが作業しているかにも依らず、状態の読み取り・操作・access のペイン・起動時の起動の対象である。
+- `pull` が on でも、このマシンのエージェントのセッションが作業している clone では、pull だけを断る。
+- `pull_allow_roles`（役割の一覧。既定は空）を書くと、clone にいる全部のセッションの役割（`AGENT_ROLE`）が一覧のどれかと完全一致するときだけ、pull を許可する。
+- `pull_allow_roles` が空なら、エージェントが 1 つでもいれば断る。
+- 役割を読み取れないセッションがいれば、一覧の内容に依らず断る。
+- pull を許可した clone でも、未 commit の変更が pull で変わるパスと重なるときは断る。`pull_blocked` も適用する。
+
+clone グループのキーは、値の形で書き方が違う。
+
+- 値が 1 つか文字列の配列のキーは、`[watch]` の直下に書く（`pull`・`pull_branch`・`pull_remote`・`pull_allow_roles`・`pull_blocked`・`pull_dependency_paths`）。
+- `pull_blocked` の項目は `<接頭辞>=<理由>` の文字列で、最初の `=` より前が接頭辞である。接頭辞と理由の両方が要る。
+- フィールドを持つ項目は、表の配列で書く（`[[watch.after_pull]]`・`[[watch.servers]]`）。条件は接頭辞の配列（`restart_paths`・`ignore_paths`）で、コマンドは argv の配列（`start`・`stop`・`probe`）で書く。
+
+clone グループの項目に誤りがあると、dashboard は停止せず、その項目だけを除いて、理由を 1 行表示する。tools と services の一覧も同じである。サーバの項目には、次の規則がある。
+
+- `script` か `start` のどちらか一方を書く。
+- `start` を書くサーバは、`start`・`stop`・`probe` の 3 つを、空でない配列で書く。`build`・`pre_start`・`detached` は書けない。
+- `script` を書くサーバには、`stop` と `probe` を書けない。
+- `restart_paths` と `ignore_paths` は、同時に書けない。
+- `restart_paths` と `ignore_paths` のどちらも書かなければ、`ignore_paths` が空のときと同じで、テストのファイルとルートの文書を除くすべての変更で再起動する。
+- `id` は log と pid のファイル名になる。英数字と `.` `_` `-` だけにし、先頭を `.` にしない。
+- 同じ `id` は 2 つ書けない。
+
+イベントログと監視の対象は、次のキーで指定する。
+
+- イベントログ `watch.jsonl` は、`log_dir` の下に置く。`log_dir` は、git が無視する場所を指定する。
+- `tool_repos` と `service_pages` は、`<名前>=<値>` の文字列の配列である。
+- `tool_repos` が空なら、claude と codex を監視する。値は、Release を読む `<owner>/<repo>` である。
+- `service_pages` が空なら、Claude と OpenAI の status ページを監視する。値は summary の URL でなく、ページの最終の URL である。
+- `github_api` は、最新の Release を読む API である。GitHub Enterprise のサーバでは変える。
+
+`quota_session` で始まるキーは、quota のウィンドウを開ける送信を設定する。
+
+- 送信は、既定で off である。plan の message を 1 通使うので、設定かフラグで指定したときだけ送る。
+- キーは `[watch]` の直下に書き、表にしない。
+- `quota_session` と `quota_session_at` は、両方の CLI に適用する。
+- `quota_session_claude` と `quota_session_codex` は、CLI ごとに上書きする。値は、空（両方の CLI の指定に従う）・`on`・`off` である。
+- `quota_session_claude_at` と `quota_session_codex_at` は、その CLI だけの時刻である。
+- CLI ごとのキーは、その CLI だけに適用する。`quota_session_claude = "on"` を書いても、codex の送信は on にならない。
+- `quota_session = true` は、ウィンドウが閉じるたびに送る。
+- 時刻を書くと、送信が有効になる。閉じるたびの送信はしなくなり、指定した時刻と時刻の間は、閉じたウィンドウは閉じたままである。
+- CLI ごとのキーに `off` を書いて、同じ CLI の `_at` に時刻を書くと、起動はエラーになる（終了コード 2）。空・`on`・`off` 以外の値を書いたときも同じである。
+- 設定のキーとフラグの優先順位は、`harness watch -h` にある。
+- 送信には、最も安いモデルを指定する。Claude は `--model haiku`、Codex は `-m gpt-6-luna` である。
+- ユーザの `model` の設定は使わない。モデルを選ぶキーは無い。
+
+token は、送り先を限る。
+
+- quota の token は、その CLI がマシンに保存した credentials から読み、発行元の endpoint にだけ送る。ログ・イベント・ファイルには残さない。
+- GitHub の releases/latest のリクエストには、環境変数 `GITHUB_TOKEN`、無ければ `gh auth token` の token を付ける。
+- GitHub の token を送るのは、`https://api.github.com` と、このマシン（`127.0.0.1` と `::1` の http）だけである。`github_api` に別のホストを指定したときは送らない。
+- 送り先を限るのは、派生リポジトリが `github_api` に自分のサーバを指定して、doctor を実行した人の token を受け取れないようにするためである。
 
 # `[phase]` の節
 

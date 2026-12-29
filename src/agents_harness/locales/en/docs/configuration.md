@@ -288,92 +288,179 @@ Names that need not exist are declared in the declaration tables.
 
 # The `[watch]` section
 
-These are the settings read by `harness watch` (the dashboard) and by doctor's item T15 (the lag of the claude and
-codex versions). How to use the dashboard is described in docs/dashboard.md of the harness. The keys and
-their defaults are not copied here; see `watch` in `section_defaults`
-([Keys and defaults](#keys-and-defaults)). What is placed here are
-the decisions about how the keys are laid out, which cannot be seen by reading the keys alone.
+`[watch]` is the settings read by `harness watch` (the dashboard) and by the doctor item T15 (how far the versions of
+claude and codex are behind). The usage is in `harness watch -h` and in docs/dashboard.md of agents-harness. The keys
+and defaults are in the list in [Keys and defaults](#keys-and-defaults).
 
-- The machine group (sessions, quota, tools, services, ssh) is on by default. Even when `[watch]` is empty, only the
-  machine group runs. No per-user settings file (under the home directory) is added, to keep the settings in one file
+The display of the state of the machine and the update of the CLIs work with nothing written in `[watch]`.
+
+- The machine group (sessions, quota, tools, services, ssh) is on by default. The clone group is off.
+- No per-user settings file (under the home directory) is read, so that the settings stay in one file
   (→ [The settings file](#the-settings-file)).
-- The activity bar of a session follows the SESSION section and has no switch of its own. The only thing the settings
-  carry is the length of one tick (`session_tick_minutes`, in minutes); the number of ticks follows the terminal's
-  width, and the glyphs are fixed.
-  - The history is built from the `timestamp` of the conversation record of each live session (Claude's jsonl,
-    Codex's rollout). For Claude, it is the time that has a `user` or `assistant` line plus the spans of
-    `turn_duration`; for Codex, it is from `task_started` to `task_complete` (or `turn_aborted`).
-  - A tick is busy, idle, or none, and waiting is carried
-    only by the last tick, and only when the STATUS of that session is waiting.
-  - 0 and more than a day (1440 minutes) are read as the default, 20.
-- The resources (the CPU, memory and load of the machine, and the CPU and memory of each session) are on by default, with one key, `resources`. The interval
-  is not a key of its own; it is that of the sessions' reading (`--sample`).
-  - The reading uses the `ps` table the sessions reader already holds each time, and reads `/proc/<pid>/stat` only of the processes below it.
-  - Where there is no `/proc` (macOS), nothing is shown whatever the setting.
-- The display of Workers' tasks (`harness tasks`) and the notices about them are on by default, with two keys, `tasks` and `task_idle_minutes`.
-  - When `tasks` is true, the session table shows a column for the task (the Issue and the phase) only while some session has one, and the watch tells the Organizer of the repository, once per phase, when the session of a Worker that holds a task has been gone for three minutes without a break, and when the Worker has stayed idle for `task_idle_minutes` minutes without reporting. It never reassigns or restarts. A repository that does not use tasks sees neither the column nor the notices.
-  - The default of `task_idle_minutes` is 30, and 0 turns off only the idle notice (the notice for a missing session stays). The idle time is counted from the later of two moments: when the session became idle, and when the phase of the task began (the assignment, or a rejection). It is not counted while the message that carries the task is still held. The reason for 30 and the intervals between a message and its reply that were measured are in the decision record tasks of agents-harness.
-- The delivery of requests at fixed times is on by default, with one key, `schedule` of `[watch]`. The requests themselves are written in a separate section, `[schedule]` (`late_hours` and `items`), and the default is no request at all.
-  - When `schedule` is true, the watch delivers, at their times and as messages to the Organizer of the repository, only the definitions among the requests of `[schedule]` that the owner of the machine approved with `harness schedule approve`. What is delivered is a text only; no command and no script is run. The text of a request is committed, so a request that is not approved and a request that was changed are not delivered (the place, the shape and the reasons are in the decision record schedule of agents-harness). `harness watch --once` delivers nothing.
-  - The requests are written as an array of `[[schedule.items]]` tables. `late_hours` (default 12) is how many hours past its time a round may still be delivered; a round past it is only recorded as missed.
-- The notice about the free space of the disk is on by default, with one key, `disk` of `[watch]`. There is no key for the line (a tenth of the whole).
-  - When `disk` is true, the watch tells the Organizer of the repository, once and by a message, when the free space of the file system the resources read (the one the directory the watch was started in is on) falls under a tenth of the whole (the line at which the `MACHINE` row turns yellow). When the space has been back at the line or over it and falls under it again, it tells once an hour has passed since the last notice if the space is still under the line then (no more than one notice an hour). It only tells: nothing is deleted.
-  - With the resources not read (`resources` false) the space is not read, so there is no notice either. `harness watch --once` tells nothing. The watch keeps only what it remembers in memory, so a restart tells again if the space is still low, and two watches on the machine tell twice.
-- The events log (the structured record the watch writes) is on by default, with two keys, `events` and `events_keep_days`.
-  - When `events` is true, the watch writes each session's changes of state, the movements of the quota windows and a sign that the writer is alive into month files outside every clone (the place, the shape and the reasons are in the decision record events of agents-harness). Only one watch on the machine writes at a time, and what it records follows the settings of the watch that is writing (a watch that reads no quota writes no quota). `harness watch --once` writes nothing.
-  - The default of `events_keep_days` is 90, and the watch that is writing deletes a month file once that many days have passed since its month ended. How many and which were deleted is shown in the screen's events.
-- The screen's trend (the recent course of each quota window, and the past waiting in the sessions' activity bars) is on by default, with one key, `trend`.
-  - While `trend` is true, the screen draws a 12-column trend at the end of each quota window's row, and, in the past ticks of the sessions' activity bars, the waiting that the events log saw. Both only read the events log (`events` above) and write nothing. Setting it to false stops the columns, the past waiting, and the reading of the log.
-  - The span shown is not a setting: it is the length the end of the window's name gives (`5h`, `7d`; a name that cannot be read is a day). How much is read, and how a stretch with no value is treated, are in agents-harness's decision record events.
-- The clone group (pulling origin and restarting the dev servers) is off by default, and taking in origin (`pull`) and looking after the dev servers are decided separately. How to use it is in "Clone group" of docs/dashboard.md of the harness.
-  - `pull` is the switch for taking in origin (fetch, merge, install, restarts, and afterPull), not the switch for
-    looking after the dev servers. The servers written in the settings (`[[watch.servers]]`) and the servers of
-    `--start` are subject to reading their state, the verbs, the access panes, and starting at startup, whatever
-    `pull` is and whether or not an agent works in the clone.
-  - Even when `pull` is on, `watch` refuses only the pull in a clone where an agent session of this machine is working.
-  - What refuses the pull is chosen with `pull_allow_roles` (a list of roles; empty by default). The pull is allowed only when
-    the role (`AGENT_ROLE`) of every session in the clone is exactly one of the listed ones. When it is empty, any agent
-    session refuses it. A session whose role cannot be read refuses the pull whatever the list holds.
-  - In an allowed clone, the refusal for an uncommitted change that overlaps the incoming paths and `pull_blocked` still apply as
-    before.
-- The keys of the clone group take two forms.
-  - What holds one value or a list of strings is a flat key, not a table (`pull`, `pull_branch`, `pull_remote`,
-    `pull_allow_roles`, `pull_blocked`, and `pull_dependency_paths`). An entry of `pull_blocked` is a `<prefix>=<reason>` string, and the
-    part before the first `=` in the value is the prefix.
-  - What holds fields is an array of tables (`[[watch.after_pull]]` and `[[watch.servers]]`). Lists of prefixes (`restart_paths` and
-    `ignore_paths`) and lists of argv (`start`, `stop`, and `probe`) are written in place of predicates and closures.
-- A mistyped entry of the clone group loses only that entry. The dashboard does not stop; the entry is left out and one
-  line says why. This is the same rule as the sections of the machine group (tools and services).
-  - A server row cannot have both `script` and `start`, and cannot have both `restart_paths` and `ignore_paths`. If
-    neither of the latter is written, it is the same as an empty `ignore_paths`, and an unfamiliar path falls on the
-    restarting side.
-  - `id` becomes the name of a log file and a pid file, so it uses only alphanumerics and `.` `_` `-`, and does not
-    begin with `.`. It cannot be repeated.
-- The event log `watch.jsonl` is kept under `log_dir`. Point it at a place that git ignores.
-- What to watch is written as a list of `<name>=<value>` strings. When empty, claude and codex (`tool_repos`; the value
-  is the `<owner>/<repo>` whose releases are read) and the status pages of Claude and OpenAI (`service_pages`; the
-  value is the final URL of the page, not of its summary) are watched. The API the newest release is read from is
-  `github_api` (change it for a GitHub Enterprise server).
-- Sending a message to open a quota window is off by default. It spends one message of the plan, so only the settings
-  turn it on. The keys are laid out flat, not as a table.
-  - `quota_session` and `quota_session_at` apply to both CLIs, and `quota_session_claude` and `quota_session_codex`
-    override them per CLI (empty follows the key above; `on`; `off`. The key with `_at` added holds the times for that
-    CLI alone).
-  - A key names only its own CLI. Turning `claude` on does not turn `codex` on.
-  - Writing times is asking for the message. The automatic mode goes off, and between the listed times a closed window
-    stays closed.
-  - The message names the cheapest model, since all it does is open the window: `--model haiku` for Claude and
-    `-m gpt-6-luna` for Codex. It is not sent with the user's own `model` setting. There is no key to choose the model
-    (that is a choice of value, not an on/off switch, and nothing calls for one).
-  - The precedence between the keys of the settings and the flags is written in `harness watch -h`.
-- A token is sent only to limited destinations.
-  - The quota token is read from the credentials that the CLI wrote on the machine, and is sent only to the endpoint
-    that issued it. It is not left in logs, events, or files.
-  - For GitHub's releases/latest, the token of the environment variable `GITHUB_TOKEN`, or else of `gh auth token`, is
-    put in a header only when a request is made. It is sent only to GitHub's own API and to an address of this machine
-    (http on 127.0.0.1 and ::1), and not when another host is written in `github_api`. `github_api` is a setting of the
-    repository itself, so if the destination of the token were left to the settings, a derived repository could write
-    its own server and receive the token of whoever ran doctor.
+- `tools_auto_update` is on by default. When an installed CLI is older than the latest Release, watch runs
+  `claude update` or `codex update`.
+- `sessions_auto_restart` is on by default. When an idle session of the repository that watch was started in runs a
+  version older than the installed CLI, watch restarts it.
+- With `tools = false`, no version is read, so no CLI is updated and no session is restarted.
+- `harness watch --once` sends no requests, gives no disk notice and records no events.
+
+The activity bar of a session appears together with the sessions display.
+
+- There is no key that switches the bar alone.
+- The only thing that can be set is the length of one tick, `session_tick_minutes` (minutes). The number of ticks
+  follows the width of the terminal, and the symbols are fixed.
+- A `session_tick_minutes` of 0, or larger than 1440 (one day), is read as the default 20.
+
+`resources` switches the display of the CPU, memory and load of the machine, and the CPU and memory of each session.
+
+- It is on by default.
+- There is no key for the reading interval. It is read at the same interval as the sessions (`--sample`).
+- On an OS without `/proc` (macOS), nothing is shown whatever the setting.
+
+`tasks` and `task_idle_minutes` configure the display and notices of the Worker assignments (`harness tasks`).
+
+- `tasks` is on by default.
+- When `tasks` is true and a session has an assignment, the session table shows the assignment column (Issue and
+  phase).
+- When `tasks` is true and the session of a Worker with an assignment is missing for 3 minutes in a row, watch
+  notifies the Organizer of that repository.
+- When `tasks` is true, watch also notifies when a Worker with an assignment stays idle for `task_idle_minutes`
+  minutes without reporting.
+- A notice is sent once per phase of an assignment. Nothing is reassigned and no session is restarted.
+- A repository that does not use assignments gets neither the column nor the notices.
+- The default of `task_idle_minutes` is 30, and a negative value is read as 30. With 0, only the idle notice stops;
+  the notice for a missing session remains.
+- The idle time is counted from the later of the time the session became idle and the time the phase of the
+  assignment began (assignment or rejection). It is not counted while the message that told the assignment is held.
+- The reason for 30, and the measured reply intervals, are in agents-harness's decision record tasks.
+
+`schedule` switches the sending of requests at set times. The requests themselves are written in the `[schedule]`
+section.
+
+- `schedule` is on by default. There is no request unless one is written.
+- Requests are written as the array of tables `[[schedule.items]]`.
+- When `schedule` is true, watch sends, at the set time, to the Organizer of that repository as a message, only the
+  requests whose definition the owner of the machine approved with `harness schedule approve`.
+- A request that was not approved, or was changed after approval, is not sent, because the definition of a request
+  changes by commit.
+- Only the text of the request is sent. No command or script is run.
+- `late_hours` (default 12) is how many hours after the set time a request is still sent. For a run past that, only
+  the fact that it was not sent is recorded.
+- Where the approvals are stored, their form and the reasons are in agents-harness's decision record schedule.
+
+`disk` switches the notice about free disk space.
+
+- It is on by default.
+- It covers one filesystem, the one that holds the directory watch was started in.
+- When the free space is below 10% of the whole, watch notifies the Organizer of that repository with a message. It
+  is the value at which the `MACHINE` line turns yellow, and there is no key to change it.
+- At most one notice is sent per hour.
+- It only notifies and deletes nothing.
+- With `resources = false`, the free space is not read, so there is no notice.
+
+`events` and `events_keep_days` configure the event record that watch writes.
+
+- `events` is on by default.
+- When `events` is true, watch records the changes of state of sessions and the movement of the quota windows in
+  monthly files outside the clone.
+- On one machine only one watch at a time writes the record. What is recorded follows the settings of the watch that
+  writes. When a watch that does not read quota writes, quota is not recorded.
+- The watch that writes deletes the file of a month once more than `events_keep_days` (default 90) days have passed
+  since the month ended. A value below 1 is read as 90.
+- Where the record is stored, its form and the reasons are in agents-harness's decision record events.
+
+`trend` switches the display of trends on the screen.
+
+- It is on by default.
+- When `trend` is true, the recent trend is shown at the end of the line of each quota window, and the waits on the
+  past ticks of the activity bar.
+- The display only reads the event record and does not write it. Whether the record is written is decided by
+  `events`.
+- When `trend` is false, the trend columns, the display of past waits and the reading of the record stop.
+- There is no key for the period shown. The period is the length given by the end of the window name (`5h`, `7d`), or
+  one day when the name gives none.
+
+The clone group covers the pull from origin and the starting and stopping of dev servers. The usage is in "clone
+group" of docs/dashboard.md of agents-harness.
+
+- The clone group is off by default. The pull from origin and the handling of dev servers are specified separately.
+- `pull` switches the applying of the changes of origin (fetch, merge, install of dependencies, restart of servers,
+  `after_pull`). It does not switch the handling of dev servers.
+- The servers written in `[[watch.servers]]` and the `--start` server are subject to the reading of their state, the
+  operations, the access pane and the start at launch, whatever the value of `pull` and whether or not an agent is
+  working in the clone.
+- Even with `pull` on, only the pull is refused in a clone in which an agent session of this machine is working.
+- With `pull_allow_roles` written (a list of roles, empty by default), the pull is allowed only when the role
+  (`AGENT_ROLE`) of every session in the clone matches one of the list exactly.
+- When `pull_allow_roles` is empty, the pull is refused if even one agent is there.
+- When a session whose role cannot be read is there, the pull is refused whatever the list holds.
+- In a clone where the pull is allowed, it is still refused when uncommitted changes overlap the paths the pull would
+  change, and `pull_blocked` applies too.
+
+How a key of the clone group is written depends on the form of its value.
+
+- A key whose value is one value or an array of strings is written directly under `[watch]` (`pull`, `pull_branch`,
+  `pull_remote`, `pull_allow_roles`, `pull_blocked`, `pull_dependency_paths`).
+- An entry of `pull_blocked` is a string `<prefix>=<reason>`, where the part before the first `=` is the prefix. Both
+  the prefix and the reason are needed.
+- An entry that has fields is written as an array of tables (`[[watch.after_pull]]`, `[[watch.servers]]`). Conditions
+  are written as arrays of prefixes (`restart_paths`, `ignore_paths`), and commands as argv arrays (`start`, `stop`,
+  `probe`).
+
+When an entry of the clone group is wrong, the dashboard does not stop: it leaves out only that entry and shows one
+line with the reason. The lists of tools and services behave the same way. A server entry has the following rules.
+
+- Write either `script` or `start`.
+- A server with `start` needs `start`, `stop` and `probe`, each as an array that is not empty. It cannot have
+  `build`, `pre_start` or `detached`.
+- A server with `script` cannot have `stop` or `probe`.
+- `restart_paths` and `ignore_paths` cannot both be written.
+- When neither `restart_paths` nor `ignore_paths` is written, it is the same as an empty `ignore_paths`: every change
+  other than to test files and root documents restarts the server.
+- `id` becomes the name of the log and pid files. Use only letters, digits, `.`, `_` and `-`, and do not start with
+  `.`.
+- The same `id` cannot be written twice.
+
+The event log and the things watched are given by the following keys.
+
+- The event log `watch.jsonl` is placed under `log_dir`. Point `log_dir` to a place git ignores.
+- `tool_repos` and `service_pages` are arrays of `<name>=<value>` strings.
+- When `tool_repos` is empty, claude and codex are watched. The value is the `<owner>/<repo>` whose Releases are
+  read.
+- When `service_pages` is empty, the status pages of Claude and OpenAI are watched. The value is not the URL of the
+  summary but the final URL of the page.
+- `github_api` is the API from which the latest Release is read. Change it for a GitHub Enterprise server.
+
+The keys that begin with `quota_session` configure the send that opens a quota window.
+
+- The send is off by default. It uses one message of the plan, so it is sent only when a setting or a flag asks for
+  it.
+- The keys are written directly under `[watch]`, not in a table.
+- `quota_session` and `quota_session_at` apply to both CLIs.
+- `quota_session_claude` and `quota_session_codex` override them for each CLI. The values are empty (follow the
+  setting for both CLIs), `on` and `off`.
+- `quota_session_claude_at` and `quota_session_codex_at` are the times for that CLI only.
+- A key for one CLI applies to that CLI only. Writing `quota_session_claude = "on"` does not turn on the send of
+  codex.
+- With `quota_session = true`, a send is made each time a window is closed.
+- Writing times enables the send. The send on each closing stops, and between the given times a closed window stays
+  closed.
+- Writing `off` in the key of a CLI and times in the `_at` key of the same CLI makes the start an error (exit code 2). So
+  does any value other than empty, `on` and `off`.
+- The priority between the setting keys and the flags is in `harness watch -h`.
+- The send names the cheapest model: `--model haiku` for Claude and `-m gpt-6-luna` for Codex.
+- The user's own `model` setting is not used. There is no key to choose the model.
+
+Where tokens are sent is limited.
+
+- The quota token is read from the credentials that the CLI saved on the machine, and is sent only to the endpoint of
+  its issuer. It is left in no log, event or file.
+- A request for releases/latest of GitHub carries the token of the environment variable `GITHUB_TOKEN`, or else that
+  of `gh auth token`.
+- The GitHub token is sent only to `https://api.github.com` and to this machine (http to `127.0.0.1` and `::1`). It
+  is not sent when `github_api` names another host.
+- The destinations are limited so that a derived repository cannot name its own server in `github_api` and receive
+  the token of the person who runs doctor.
 
 # The `[phase]` section
 
