@@ -661,8 +661,8 @@ en_hash = "9ffa9ff37bd5"
 file = "src/agents_harness/docs/languages.md"
 ja = "cli-のツールのバージョン"
 en = "versions-of-cli-tools"
-ja_hash = "222d87cc2bf3"
-en_hash = "6d235fe3369b"
+ja_hash = "04ad2348541d"
+en_hash = "60f1037075e8"
 
 [[section]]
 file = "src/agents_harness/docs/languages.md"
@@ -689,8 +689,8 @@ en_hash = "ce18780eeb27"
 file = "src/agents_harness/docs/languages.md"
 ja = "ドットで始まるディレクトリを対象にする"
 en = "targeting-directories-that-start-with-a-dot"
-ja_hash = "6eb845d4593d"
-en_hash = "476c07e7d14d"
+ja_hash = "f06166e769a9"
+en_hash = "4c24eaa19001"
 
 [[section]]
 file = "src/agents_harness/docs/agent-rules.md"

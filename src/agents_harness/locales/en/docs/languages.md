@@ -109,8 +109,9 @@ decided by the extensions of the tracked files.
 The harness bundles no linter and only starts the commands written in the settings, so the versions of the tools are
 decided by a declaration.
 
-- The declaration of the tools the harness uses is in `src/agents_harness/harness-tools.toml`, and mise reads it from
-  `.config/mise/conf.d/harness-tools.toml`. `sync` delivers it to a derived repository at the same path.
+- The declaration of the tools the harness uses is in `.config/mise/conf.d/harness-tools.toml`, and mise reads it from
+  there. `sync` delivers it to a derived repository at this path. In the harness repository, the path is a symlink to
+  the declaration in the package.
 - The tools that the repository uses are written in a separate file, `.config/mise.toml`, because the owners differ.
   Harness tools mixed into the project's file could not be maintained by updates of the harness. Project tools written
   in the harness's file would be lost at the next update.
@@ -208,8 +209,8 @@ be read as "the checks passed", while in fact nothing was checked.
 `.agents/` starts with a dot, so some scanning tools leave it out without printing anything.
 
 - When you add a tool, specify the targets explicitly and confirm that it fails when something is broken on purpose.
-- The TypeScript of the harness repository is in `src/agents_harness/`, so this does not apply in this clone. It applies
-  when files in `.agents/` of a derived repository are included in a scan.
+- The harness repository keeps its TypeScript in `src/agents_harness/`, so this does not apply to the harness repository.
+  It applies when files in `.agents/` of a derived repository are included in a scan.
 
 The measured results are as follows.
 
