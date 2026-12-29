@@ -4,7 +4,7 @@
 
 AI Agent Fleet Framework
 
-agents-harness は、Claude Code や Codex などの AI コーディングエージェントを Git リポジトリで安全に動かすためのフレームワークです。1 つのエージェントでも、複数のエージェントを同時に動かす場合でも使えます。
+agents-harness は、Claude Code や Codex などの AI コーディングエージェントを、1 つの Git リポジトリで複数同時に動かすためのフレームワークです。エージェントが 1 つだけでも使えます。
 
 機能は 1 つの実行ファイル `harness` にまとまっていて、リポジトリごとにバージョンを固定して導入します。
 
@@ -21,7 +21,7 @@ agents-harness は、Claude Code や Codex などの AI コーディングエー
 
 ## 危険な操作を実行前に止める
 
-guard（Claude Code と Codex の PreToolUse hook）が、エージェントのコマンドとファイルの書き込みを実行前に確認します。実際の事故につながった形の操作を対象にします。
+guard（Claude Code と Codex の PreToolUse フック）が、エージェントのコマンドとファイルの書き込みを実行前に確認します。実際の事故につながった形の操作を対象にします。
 
 - `git add -A` と `git add .` でのまとめてのステージと、pathspec を付けない `git commit` を止めます。別のセッションの変更を commit に含めないためです。
 - `git push --force` や、投稿・公開・デプロイのような取り消せない操作は、人に確認を求めます。
@@ -49,13 +49,13 @@ guard は事故を減らすためのもので、意図した回避は防げま�
 - ファイルを編集した直後に整形します。
 - セッションの終了時に、そのセッションが編集したファイルだけをチェックします。ほかのセッションの編集は対象にしません。
 - セッションの開始時に、同じマシンで動いているほかのセッションの数と、commit していない変更を知らせます。
-- シェル・Python・YAML・TOML・GitHub の workflow は、拡張子に応じた linter でチェックします。不足しているツールは mise でインストールします。
+- シェル・Python・YAML・TOML・GitHub のワークフローは、拡張子に応じたリンターでチェックします。不足しているツールは mise でインストールします。
 
 詳しくは [src/agents_harness/docs/hooks.md / hook は止める側と止めない側に分ける](./src/agents_harness/docs/hooks.md#hook-は止める側と止めない側に分ける)。
 
 ## commit の前にチェックする
 
-git の pre-commit hook が `harness check` を実行し、失敗すると commit を止めます。
+git の pre-commit フックが `harness check` を実行し、失敗すると commit を止めます。
 
 - 追加する行に API キーや秘密鍵の形の値があれば、エラーにします。既定で有効です。
 - テストや lint などは、`.config/agent-harness.toml` の `[git.pre_commit] steps` に登録したコマンドを実行します。既定では何も登録していません。
@@ -66,7 +66,7 @@ git の pre-commit hook が `harness check` を実行し、失敗すると commi
 
 ## 設定が有効かを点検する
 
-`harness doctor` は、フック・設定・チェッカーを項目ごとに点検します。ファイルがあることに加えて、実際に動くことも確認し、不具合があれば終了コード 1 で終わります。
+`harness doctor` は、フック・設定・チェッカーを項目ごとに点検します。ファイルがあることに加えて、実際に動くことも確認し、不具合や不足している部分（インストールしていないツールなど）があれば、終了コード 1 で終わります。
 
 詳しくは [docs/doctor.md / doctor の項目](./docs/doctor.md#doctor-の項目)。
 
@@ -83,9 +83,9 @@ git の pre-commit hook が `harness check` を実行し、失敗すると commi
 - Organizer は、Issue を作り、Worker に割り当て、Pull Request をレビューして merge します。
 - Worker は、割り当てられた Issue を実装します。
 
-`harness start` が Worker の clone を用意し、tmux のセッションでそれぞれのエージェントを役割ごとの指示文つきで起動します。Worker は `harness workers` で追加と削除ができます。
+`harness start` が Worker の clone を用意し、tmux のセッションでそれぞれのエージェントを役割ごとの指示文つきで起動します。Organizer は `harness workers` で Worker を追加・削除できます。
 
-GitHub の origin が main・Issue・Pull Request を持ちます。エージェントはワーキングツリーを共有せず、どの clone にも同じ guard・hook・doctor・文書を配布します。
+GitHub の origin が main・Issue・Pull Request を持ちます。エージェントはワーキングツリーを共有せず、どの clone にも同じ guard・フック・doctor・文書を配布します。
 
 ```mermaid
 flowchart TB
@@ -95,7 +95,7 @@ flowchart TB
     c2["clone: myrepo2<br/>Worker 2（claude または codex）"]
     c3["clone: myrepo3<br/>Worker 3（claude または codex）"]
   end
-  hn["ハーネスが各 clone に配布するもの<br/>guard・hook<br/>doctor・文書"]
+  hn["ハーネスが各 clone に配布するもの<br/>guard・フック<br/>doctor・文書"]
   c1 <-->|"Issue を作る<br/>PR をレビューして merge"| origin
   c2 <-->|"branch を push する<br/>PR を出す"| origin
   c3 <-->|"branch を push する<br/>PR を出す"| origin
@@ -126,7 +126,7 @@ sequenceDiagram
 
 ## ブラウザから tmux を操作する
 
-Claude のペインは Remote Control で claude.ai/code やスマートフォンから操作できます。`harness start --web` を使うと、Codex のペインや dashboard も含めて、tmux のセッション全体をブラウザから操作できます。
+Claude のペインは Remote Control で claude.ai/code やスマートフォンから操作できます。`harness start --web` を使うと、Codex のペインやダッシュボードも含めて、tmux のセッション全体をブラウザから操作できます。
 
 **認証はありません。** 待ち受けはそのマシンの中（`127.0.0.1`）だけですが、同じマシンのほかのユーザは操作できます。`tailscale serve` で公開すると、tailnet の中のデバイスも操作できます。
 
@@ -134,7 +134,7 @@ Claude のペインは Remote Control で claude.ai/code やスマートフォ�
 
 ## 状況を 1 画面で見る
 
-`harness watch` は、このマシンのエージェントのセッション、使用量のクォータ、CLI のバージョン、サービスの status、ssh-agent を 1 つの画面に表示します。クォータを使い切る前に気付けます。ペインや開発サーバの再起動も、この画面から実行できます。
+`harness watch` は、このマシンのエージェントのセッション、使用量のクォータ、CLI のバージョン、サービスのステータス、ssh-agent を 1 つの画面に表示します。クォータを使い切る前に気付けます。ペインや開発サーバの再起動も、この画面から実行できます。
 
 次は画面の例です。名前・プラン・値は架空で、イベントログは一部を省いています。
 
@@ -189,7 +189,7 @@ Claude のペインは Remote Control で claude.ai/code やスマートフォ�
 
 ## 過去のセッションの発言を検索する
 
-hook が、セッションの発言と実行したコマンドを保管します。Claude が古い会話の記録を削除した後も、`harness recall` で検索できます。
+フックが、セッションの発言と実行したコマンドを保管します。Claude が古い会話の記録を削除した後も、`harness recall` で検索できます。
 
 ```bash
 harness recall search tmux --role worker --since 2026-11-01   # 語を全部含むものを、新しい順に
@@ -201,7 +201,7 @@ harness recall list                                           # 保管したセ�
 - **保管するもの** は、ユーザとエージェントの発言、タスクの通知やほかのセッションからのメッセージ、エージェントが実行したコマンド、編集したファイルのパス、ほかのセッションへ送ったメッセージです。ツールの出力と思考の過程は保管しません。
 - **保存先は clone の外**（`XDG_STATE_HOME`、未設定なら `~/.local/state` の下の `agents-harness/recall/`）で、所有者だけが読めます。外には送信しません。
 - **保管する期間は、セッションの最後の追記から 365 日です。** `.config/agent-harness.toml` の `[recall]` で、`keep_days` を変更するか、`enabled = false` で無効にできます。
-- **入力したり貼り付けたりした秘密の値（token など）も、そのまま保管されることがあります。** 確実に判別して削除することはできないためです。保管したくないリポジトリでは無効にしてください。
+- **入力したり貼り付けたりした秘密の値（トークンなど）も、そのまま保管されることがあります。** 確実に判別して削除することはできないためです。保管したくないリポジトリでは無効にしてください。
 - **導入前の会話の記録は、`harness recall import` でインポートできます。** `--check` を付けると、何も書かずに件数を表示します。Claude が記録を削除する前に実行してください。
 
 詳しくは [docs/commands.md / recall](./docs/commands.md#recall)。
@@ -220,7 +220,7 @@ Linux（glibc。WSL2 を含む）と Apple Silicon の macOS で動きます。I
 
 1. ハーネスの CLI をインストールします（→ [docs/install.md / ハーネスの CLI を入れる](./docs/install.md#ハーネスの-cli-を入れる)）。
 2. Git のリポジトリ（空でも、既存のものでも）の中で、`harness init --language ja` を実行します。`--language` を付けないと、文書と指示文は英語になります。先に `--dry` を付けて実行すると、置くファイルを確認できます。
-3. `mise install` で、ハーネスが使うツールをインストールします。
+3. `mise install` で、ハーネスが使うツールをインストールします。Rust のリポジトリでは `harness coverage --install` も実行します（→ [docs/install.md / 道具を入れる](./docs/install.md#道具を入れる)）。
 4. `harness doctor` で、設定が有効かを確認します。
 5. `harness init` がステージしたファイルを commit します。
 6. エージェントを起動します。1 つで使う場合は、そのリポジトリで Claude Code を起動します。複数で使う場合は、commit を push してから `harness start` を実行します。その前に、次の節を確認してください。
@@ -229,11 +229,11 @@ Linux（glibc。WSL2 を含む）と Apple Silicon の macOS で動きます。I
 
 # 変更されるものと既定のふるまい
 
-- `harness init` は、Claude Code の設定（`.claude/settings.json`）にフックと権限の規則を追加し、自動の memory を無効にします。git の `core.hooksPath` も変更します。ライセンスの無いリポジトリには、権利を許諾しない `LICENSE` を置きます（→ [init 後のファイル構成と役割](./docs/install.md#init-後のファイル構成と役割)）。
+- `harness init` は、Claude Code の設定（`.claude/settings.json`）にフックと権限の規則を追加し、自動メモリを無効にします。git の `core.hooksPath` も変更します。ライセンスの無いリポジトリには、権利を許諾しない `LICENSE` を置きます（→ [init 後のファイル構成と役割](./docs/install.md#init-後のファイル構成と役割)）。
 - `harness start` は、Claude をモデル・effort・Remote Control（claude.ai からの操作）の引数つきで起動します。使用量に影響します（→ [起動の形](./src/agents_harness/docs/multi-agent.md#起動の形)）。
 - `harness start` は、隣のディレクトリに Worker の clone を 2 つ作り、`.env`（git が無視している場合）をコピーします（→ [セッションと commit 前の検査](./src/agents_harness/docs/configuration.md#セッションと-commit-前の検査)）。
-- `harness start` が開く dashboard は、使用量を取得するために Claude Code の認証の token を `api.anthropic.com` に送ります。dashboard と `harness doctor` は、最新の Release を `api.github.com` から取得するときに、GitHub の token（`GITHUB_TOKEN`、無ければ `gh auth token`）を付けます（→ [外へ出る通信](./docs/dashboard.md#外へ出る通信)）。
-- dashboard は、古い `claude` と `codex` を更新し、このリポジトリで古いバージョンのまま 5 分以上 idle のセッションを再起動します（→ [遅れたセッションの自動の再起動](./docs/dashboard.md#遅れたセッションの自動の再起動)）。
+- `harness start` が開くダッシュボードは、使用量を取得するために Claude Code の認証のトークンを `api.anthropic.com` に送ります。ダッシュボードと `harness doctor` は、最新の Release を `api.github.com` から取得するときに、GitHub のトークン（`GITHUB_TOKEN`、無ければ `gh auth token`）を付けます（→ [外へ出る通信](./docs/dashboard.md#外へ出る通信)）。
+- ダッシュボードは、古い `claude` と `codex` を更新し、このリポジトリで古いバージョンのまま 5 分以上アイドルのセッションを再起動します（→ [遅れたセッションの自動の再起動](./docs/dashboard.md#遅れたセッションの自動の再起動)）。
 - セッションの発言と実行したコマンドは、clone の外に保管します（→ [過去のセッションの発言を検索する](#過去のセッションの発言を検索する)）。
 - mise が無いマシンでは、ハーネスの起動用のスクリプトが、mise の公式のインストールスクリプトを取得して実行します（→ [必要なものと動く環境](./docs/install.md#必要なものと動く環境)）。
 

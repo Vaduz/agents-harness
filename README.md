@@ -4,7 +4,7 @@
 
 AI Agent Fleet Framework
 
-agents-harness is a framework for running AI coding agents, such as Claude Code and Codex, safely on a Git repository. You can use it with one agent or with several at the same time.
+agents-harness is a framework for running several AI coding agents, such as Claude Code and Codex, on one Git repository at the same time. It also works with a single agent.
 
 It comes as one executable, `harness`, and each repository pins the version it uses.
 
@@ -66,7 +66,7 @@ Details: [docs/en/commands.md / check](./docs/en/commands.md#check).
 
 ## Inspect whether the configuration works
 
-`harness doctor` inspects hooks, settings and checkers item by item. It looks at whether the files are there and also whether they work, and exits with code 1 when something is wrong.
+`harness doctor` inspects hooks, settings and checkers item by item. It looks at whether the files are there and also whether they work, and exits with code 1 when something is wrong or incomplete, such as a tool that is not installed.
 
 Details: [docs/en/doctor.md / doctor items](./docs/en/doctor.md#doctor-items).
 
@@ -83,7 +83,7 @@ Each agent gets its own clone, and there are two roles.
 - The Organizer creates Issues, assigns them to Workers, and reviews and merges their Pull Requests.
 - A Worker implements the Issue it is assigned.
 
-`harness start` prepares the Workers' clones and starts each agent with the instructions for its role in a tmux session. `harness workers` adds and removes Workers.
+`harness start` prepares the Workers' clones and starts each agent with the instructions for its role in a tmux session. The Organizer can add and remove Workers with `harness workers`.
 
 The GitHub origin holds main, Issues and Pull Requests. Agents do not share a working tree, and every clone gets the same guard, hooks, doctor and documents.
 
@@ -134,7 +134,7 @@ Details: [docs/en/dashboard.md / Operating the tmux session from a browser](./do
 
 ## See everything on one screen
 
-`harness watch` shows the agent sessions on this machine, usage quotas, CLI versions, service status and ssh-agent on one screen. You can see a quota running out before it does, and restart panes and development servers from the screen.
+`harness watch` shows the agent sessions on this machine, usage quotas, CLI versions, service status and ssh-agent on one screen. So you notice before a quota runs out. You can also restart panes and development servers from the screen.
 
 This is an example of the screen. The names, plans and values are made up, and part of the event log is left out. The text is what the English display shows.
 
@@ -220,7 +220,7 @@ Steps:
 
 1. Install the harness CLI ([docs/en/install.md / Install the harness CLI](./docs/en/install.md#install-the-harness-cli)).
 2. In a Git repository, empty or existing, run `harness init`. Documents and instructions are in English; add `--language ja` for Japanese. Run it with `--dry` first to see the files it will place.
-3. Install the tools the harness uses with `mise install`.
+3. Install the tools the harness uses with `mise install`. In a Rust repository, also run `harness coverage --install` ([docs/en/install.md / Install the tools](./docs/en/install.md#install-the-tools)).
 4. Check with `harness doctor` that the configuration works.
 5. Commit the files that `harness init` staged.
 6. Start your agents. For one agent, start Claude Code in the repository. For several, push the commit and run `harness start`. Read the next section first.

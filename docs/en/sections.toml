@@ -13,8 +13,8 @@
 file = "README.ja.md"
 ja = "agents-harness"
 en = "agents-harness"
-ja_hash = "e06e8366d5f7"
-en_hash = "4462761954e4"
+ja_hash = "9fc2b8531b0f"
+en_hash = "46bd42c29e7a"
 
 [[section]]
 file = "README.ja.md"
@@ -34,29 +34,29 @@ en_hash = "7656ee23f5fb"
 file = "README.ja.md"
 ja = "危険な操作を実行前に止める"
 en = "block-dangerous-operations-before-they-run"
-ja_hash = "414a76b3995f"
+ja_hash = "6da897181feb"
 en_hash = "6941df7bb65c"
 
 [[section]]
 file = "README.ja.md"
 ja = "整形と-lint-を自動で実行する"
 en = "format-and-lint-automatically"
-ja_hash = "1edd553977e8"
+ja_hash = "e1e148c6fd51"
 en_hash = "7e1eb392fa1d"
 
 [[section]]
 file = "README.ja.md"
 ja = "commit-の前にチェックする"
 en = "check-before-each-commit"
-ja_hash = "9bf544cd0361"
+ja_hash = "c03d50d7aeeb"
 en_hash = "5473354ae0af"
 
 [[section]]
 file = "README.ja.md"
 ja = "設定が有効かを点検する"
 en = "inspect-whether-the-configuration-works"
-ja_hash = "08da89cbbd7d"
-en_hash = "417a1c88c8b3"
+ja_hash = "d48b4a39276a"
+en_hash = "b9e224cc0ed8"
 
 [[section]]
 file = "README.ja.md"
@@ -69,22 +69,22 @@ en_hash = "929453e2bfe2"
 file = "README.ja.md"
 ja = "複数のエージェントに作業を分担させる"
 en = "share-work-among-several-agents"
-ja_hash = "2c3f65faa548"
-en_hash = "005ae69b7e4a"
+ja_hash = "8d77e12cdc4d"
+en_hash = "943b98eb6d73"
 
 [[section]]
 file = "README.ja.md"
 ja = "ブラウザから-tmux-を操作する"
 en = "operate-tmux-from-a-browser"
-ja_hash = "13b17c7a8505"
+ja_hash = "4239f2369ee9"
 en_hash = "26e17e50c797"
 
 [[section]]
 file = "README.ja.md"
 ja = "状況を-1-画面で見る"
 en = "see-everything-on-one-screen"
-ja_hash = "ba31ddbc1201"
-en_hash = "3944756279d8"
+ja_hash = "51d947ef498d"
+en_hash = "41ed545fb505"
 
 [[section]]
 file = "README.ja.md"
@@ -97,21 +97,21 @@ en_hash = "2c53c8714c6e"
 file = "README.ja.md"
 ja = "過去のセッションの発言を検索する"
 en = "search-what-was-said-in-past-sessions"
-ja_hash = "6a37f6ae95f2"
+ja_hash = "c5e82325737a"
 en_hash = "4188c30ebe2d"
 
 [[section]]
 file = "README.ja.md"
 ja = "始める"
 en = "getting-started"
-ja_hash = "1242148f54e0"
-en_hash = "94f19423299e"
+ja_hash = "419590a2c181"
+en_hash = "49605952f2e4"
 
 [[section]]
 file = "README.ja.md"
 ja = "変更されるものと既定のふるまい"
 en = "what-it-changes-and-what-it-does-by-default"
-ja_hash = "d5ffe6b1950b"
+ja_hash = "330f22b137cb"
 en_hash = "329c88560d01"
 
 [[section]]
@@ -286,7 +286,7 @@ en_hash = "a347d394d6cd"
 file = "docs/dashboard.md"
 ja = "ブラウザから-tmux-のセッションを操作する"
 en = "operating-the-tmux-session-from-a-browser"
-ja_hash = "9f5522bbc109"
+ja_hash = "189859deec91"
 en_hash = "b4b275171d11"
 
 [[section]]
