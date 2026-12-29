@@ -53,11 +53,7 @@ pub(super) fn list(adr_dir: &Path) -> i32 {
     rows.sort_unstable();
     println!(
         "{}",
-        msg!(
-            "adr_next.reserve_dir",
-            "予約のディレクトリ: {dir}",
-            dir = directory.display()
-        )
+        msg!("adr_next.reserve_dir", "予約の置き場: {dir}", dir = directory.display())
     );
     let reserved: Vec<String> = rows.into_iter().map(format_number).collect();
     let none = || msg!("adr_next.none", "（無し）");
@@ -128,7 +124,7 @@ pub(super) fn release(args: &[String], at: usize) -> i32 {
         .map_or_default(|name| name.to_string_lossy().into_owned());
     match fs::remove_file(&target) {
         Ok(()) => {
-            println!("{}", msg!("adr_next.released", "番号を返した: {name}", name = name));
+            println!("{}", msg!("adr_next.released", "返した: {name}", name = name));
             0
         }
         Err(err) if err.kind() == std::io::ErrorKind::NotFound => {
@@ -138,7 +134,7 @@ pub(super) fn release(args: &[String], at: usize) -> i32 {
             );
             0
         }
-        Err(err) => exit_with(&msg!("adr_next.cannot_release", "番号を返せない: {err}", err = err)),
+        Err(err) => exit_with(&msg!("adr_next.cannot_release", "返せない: {err}", err = err)),
     }
 }
 
@@ -160,7 +156,7 @@ fn check_slug(slug: &str) -> Result<(), String> {
     }
     Err(msg!(
         "adr_next.bad_slug",
-        "slug は kebab-case（英小文字・数字・ハイフン）で指定する: {slug}",
+        "slug は kebab-case（英小文字・数字・ハイフン）で書くこと: {slug}",
         slug = slug
     ))
 }

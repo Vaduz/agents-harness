@@ -20,27 +20,30 @@ use crate::pytext;
 pub fn description() -> String {
     msg!(
         "link_inventory.help",
-        "AGENTS.md から `.md` のリンクをたどり、リンク 1 本を 1 行にした一覧を TSV で書き出す。文書間リンクの意味監査に使う。
+        "目次を根に `.md` のリンクを幅優先で辿り、リンク 1 本 1 行の台帳を TSV で書く。
 
     harness link-inventory <出力先.tsv> [リポジトリのルート]
 
-読むもの:
-- AGENTS.md から、リンク先の `.md` を幅優先でたどる。ルートを省略すると、実行した作業ディレクトリ。
-- コードブロックとインラインコードの中のリンクも 1 行にする（`harness docs` はそこを見ない）。`http`・`mailto` のリンクと、`#` だけのリンクは含めない。
-- このコマンドは一覧を作るだけで、判定はしない。
+ルートの既定は実行時の作業ディレクトリ。**ここを絶対パスで固定してはいけない。**
+固定すると、どの clone で回しても書いた人の clone を読むので、「自分の clone で
+作り直して台帳と一致するか確認する」という検査が必ず一致して意味を失う。
 
-出力:
-- 列は `id`・`depth`・`src`・`line`・`target`・`anchor`・`nth`・`text`。`depth` は AGENTS.md からの距離、`text` はリンクの表示文字列。
-- `nth` は、同じファイルの中で、同じ `target`・`anchor`・`text` の組み合わせが何番目かを示す。
-- `id` は並び順で付けるので、作り直すと変わる。`line` も編集でずれる。行を識別するには `src`・`target`・`anchor`・`text`・`nth` を使う。
-- 件数の要約は標準エラー出力に出す。
+文書間リンクの意味監査（→ {ref:src/agents_harness/skills/doc-link-audit/SKILL.md#文書間リンクの意味監査}）の入口。
+この道具は台帳を作るだけで、判定はしない。
 
-終了コード:
-    0  書き出した
-    1  ルートに AGENTS.md が無いか、出力先に書けない
-    2  出力先の指定が無い
+**リンクの拾い方は参照の実在の検査（`harness docs`）と違う。** あちらはフェンスと
+インラインコードの中を見ないが、こちらは見る。台帳は「リンクの形をしたもの」の全数調査で、
+コードブロックの中の見本も 1 行として残す（監査の側で `例示` と判定する）。
+見落としを台帳の時点で作らないほうが、あとから数が合う。
 
-詳しくは {ref:src/agents_harness/skills/doc-link-audit/SKILL.md#文書間リンクの意味監査} を参照。"
+列は `id` / `depth` / `src` / `line` / `target` / `anchor` / `nth` / `text`。
+
+- `depth` は根からの距離。`text` はリンクの表示文字列（空白は 1 つに畳む）。
+- `nth` は同じ `(target, anchor, text)` がそのファイルの中で何番目に出たか。
+- `line` は鍵にしない。誰かが 1 行足した時点でずれる。
+- `(src, target, anchor, text)` も鍵にならない。同じ組が 1 ファイルに何度も出る。
+  `nth` まで入れて一意になる。
+- `id` は並び順で振るので、作り直すと番号が動く。記録側は `id` だけに頼らない。"
     )
 }
 
@@ -201,7 +204,7 @@ fn find_root(given: &str) -> Result<PathBuf, String> {
     } else {
         Err(msg!(
             "link_inventory.no_root_doc",
-            "{doc} が {root} に無い。リポジトリのルートで実行する。",
+            "{doc} が {root} に無い。リポジトリのルートで回すこと。",
             doc = ROOT_DOC,
             root = root.display()
         ))
@@ -258,7 +261,7 @@ fn summary_lines(rows: &[Row], reached: usize) -> Vec<String> {
     vec![
         msg!(
             "link_inventory.summary",
-            "リンク {links} ／ アンカー付き {anchored} ／ リンク先が無い {missing}",
+            "リンク {links} ／ アンカー付き {anchored} ／ 行き先が無い {missing}",
             links = rows.len(),
             anchored = anchored,
             missing = missing

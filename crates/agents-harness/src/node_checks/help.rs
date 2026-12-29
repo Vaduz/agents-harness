@@ -32,7 +32,7 @@ pub(super) fn description(name: &str) -> Option<String> {
 - 登録があれば、`harness exports` と doctor はそのコマンドを実行する。登録したコマンドの中の `harness exports` は、同梱のチェッカーを実行する。
 - commit 前のチェックに加えるには、`[git.pre_commit] steps` に `harness exports` を足す。
 
-終了コード:
+終了コード（コマンドを登録していれば、そのコマンドの終了コード）:
     0  値の export が無い、または --no-fail
     1  値の export がある。typescript が 7 系など、チェッカーを実行できない
     2  知らないフラグ、理由の無い --allow
@@ -57,7 +57,7 @@ pub(super) fn description(name: &str) -> Option<String> {
 - 登録があれば、`harness cycles` と doctor はそのコマンドを実行する。登録したコマンドの中の `harness cycles` は、同梱のチェッカーを実行する。
 - commit 前のチェックに加えるには、`[git.pre_commit] steps` に `harness cycles` を足す。
 
-終了コード:
+終了コード（コマンドを登録していれば、そのコマンドの終了コード）:
     0  互いに import しているペアが無い
     1  ペアがある。typescript が 7 系など、チェッカーを実行できない
     2  知らないフラグ
@@ -83,7 +83,7 @@ pub(super) fn description(name: &str) -> Option<String> {
 - 登録があれば、`harness mocks` と doctor はそのコマンドを実行する。登録したコマンドの中の `harness mocks` は、同梱のチェッカーを実行する。
 - commit 前のチェックに加えるには、`[git.pre_commit] steps` に `harness mocks` を足す。
 
-終了コード:
+終了コード（コマンドを登録していれば、そのコマンドの終了コード）:
     0  無い名前が無い
     1  無い名前がある。typescript が 7 系など、チェッカーを実行できない
     2  知らないフラグ
@@ -97,7 +97,7 @@ pub(super) fn description(name: &str) -> Option<String> {
 
 チェックすること:
 - 対象は追跡ファイルの `.ts`・`.tsx`・`.mjs`・`.js`。
-- 相対パス、tsconfig のエイリアス、Node の組み込みモジュール、bundler か runner が解決する仮想モジュールは、宣言が要らないものとする。
+- 相対パス、tsconfig のエイリアス（`@/`・`~/`）、Node の組み込みモジュール、`server-only`・`client-only`・`vitest` は、宣言が要らないものとする。bundler が解決するほかの仮想モジュールは `--provided` で指定する。
 - package.json が無いリポジトリでは何もチェックしない。
 - bun が要る。
 
@@ -110,7 +110,7 @@ pub(super) fn description(name: &str) -> Option<String> {
 - 登録があれば、`harness deps` と doctor はそのコマンドを実行する。登録したコマンドの中の `harness deps` は、同梱のチェッカーを実行する。
 - commit 前のチェックに加えるには、`[git.pre_commit] steps` に `harness deps` を足す。
 
-終了コード:
+終了コード（コマンドを登録していれば、そのコマンドの終了コード）:
     0  宣言の無い import が無い
     1  宣言の無い import がある。チェッカーを実行できない
     2  知らないフラグ

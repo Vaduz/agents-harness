@@ -71,7 +71,7 @@ pub(super) fn print_verdict(spec: &Coverage, verdict: &judge::Verdict, decision:
             "· {}",
             msg!(
                 "coverage.not_judged",
-                "{language}: 数える変えた行が {changed} 行で、下限の {min_lines} 行より少ないので判定しない。テストが実行した行 {covered}・全体 {total}%（参考）",
+                "{language}: 数える変えた行が {changed} 行（下限 {min_lines} 行）なので判定しない。テストが実行した行 {covered}・全体 {total}%（参考）",
                 language = spec.name,
                 changed = verdict.changed,
                 min_lines = languages::coverage::min_lines(),

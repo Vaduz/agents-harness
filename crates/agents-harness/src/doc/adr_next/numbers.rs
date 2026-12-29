@@ -104,10 +104,7 @@ pub(super) fn reserve(adr_dir: &Path, slug: &str) -> Result<(u32, PathBuf), Stri
             }
         }
     }
-    Err(msg!(
-        "adr_next.no_free",
-        "空いている番号が無い（予約が上限に達している）"
-    ))
+    Err(msg!("adr_next.no_free", "空き番号が見つからない（予約が詰まっている）"))
 }
 
 #[cfg(test)]

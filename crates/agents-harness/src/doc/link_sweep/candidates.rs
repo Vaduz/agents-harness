@@ -157,7 +157,7 @@ pub(super) fn form_d_lines(mut by_adr: Vec<(String, Status, Vec<Entry>)>, no_sta
         String::new(),
         msg!(
             "link_sweep.form_d",
-            "形 D リンク先の ADR に取り下げを示す語がある: ADR {adrs} 本 / それを指すリンク {links} 本",
+            "形 D 行き先の ADR が「採用」でない: ADR {adrs} 本 / それを指すリンク {links} 本",
             adrs = by_adr.len(),
             links = links
         ),
@@ -165,7 +165,7 @@ pub(super) fn form_d_lines(mut by_adr: Vec<(String, Status, Vec<Entry>)>, no_sta
             "  {}",
             msg!(
                 "link_sweep.form_d_note",
-                "（判定ではなく、取り下げを確認して読む候補。経緯として参照していると文に書いてあれば問題ない）"
+                "（判定ではなく、取り下げ済みを読むべき候補。経緯として断って引いていれば ok）"
             )
         ),
     ];
@@ -181,7 +181,7 @@ pub(super) fn form_d_lines(mut by_adr: Vec<(String, Status, Vec<Entry>)>, no_sta
         "  {}",
         msg!(
             "link_sweep.no_status_count",
-            "ステータス行が無い ADR: {count} 本（新しい書式。取り下げではない）",
+            "ステータス行を持たない ADR: {count} 本（新しい書式。取り下げではない）",
             count = no_status
         )
     ));
@@ -196,7 +196,7 @@ fn form_e_lines(mut by_src: BySource) -> Vec<String> {
         String::new(),
         msg!(
             "link_sweep.form_e",
-            "形 E 後から追加した更新の節の中のリンク: {links} 本 / {files} ファイル",
+            "形 E あとから足した更新の節の中にあるリンク: {links} 本 / {files} ファイル",
             links = links,
             files = by_src.len()
         ),
@@ -204,7 +204,7 @@ fn form_e_lines(mut by_src: BySource) -> Vec<String> {
             "  {}",
             msg!(
                 "link_sweep.form_e_note",
-                "（判定ではなく、読み方の区分。手順の文書と同じように読む）"
+                "（判定ではなく読み方の振り分け。ここは手順書と同じ扱いで読む）"
             )
         ),
     ];
@@ -237,7 +237,7 @@ pub(super) fn form_e_report(rows: &[Entry], root: &Path) -> Result<Vec<String>, 
     form_e(rows, root).map(form_e_lines).map_err(|line| {
         msg!(
             "link_sweep.line_not_number",
-            "一覧の行番号が数でない: {line}",
+            "台帳の行番号が数でない: {line}",
             line = pytext::py_repr_str(&line)
         )
     })
@@ -287,10 +287,10 @@ mod tests {
         );
         assert_eq!(
             lines[1],
-            "形 D リンク先の ADR に取り下げを示す語がある: ADR 3 本 / それを指すリンク 4 本"
+            "形 D 行き先の ADR が「採用」でない: ADR 3 本 / それを指すリンク 4 本"
         );
         assert_eq!(lines[lines.len() - 2], "");
-        assert!(lines[lines.len() - 1].starts_with("  ステータス行が無い ADR: 2 本"));
+        assert!(lines[lines.len() - 1].starts_with("  ステータス行を持たない ADR: 2 本"));
     }
 
     #[test]
@@ -301,7 +301,7 @@ mod tests {
         let none = form_d_lines(vec![], 0);
         assert_eq!(
             none[1],
-            "形 D リンク先の ADR に取り下げを示す語がある: ADR 0 本 / それを指すリンク 0 本"
+            "形 D 行き先の ADR が「採用」でない: ADR 0 本 / それを指すリンク 0 本"
         );
         assert_eq!(none.len(), 5);
     }
@@ -323,7 +323,10 @@ mod tests {
             ),
         ];
         let lines = form_e_lines(by_src);
-        assert_eq!(lines[1], "形 E 後から追加した更新の節の中のリンク: 3 本 / 2 ファイル");
+        assert_eq!(
+            lines[1],
+            "形 E あとから足した更新の節の中にあるリンク: 3 本 / 2 ファイル"
+        );
         assert_eq!(lines[3], "  two.md  2 本");
         assert_eq!(
             lines[4],
@@ -341,7 +344,7 @@ mod tests {
         assert_eq!(form_e_report(&[], root), Ok(form_e_lines(vec![])));
         assert_eq!(
             form_e_report(&[entry("L1", "a.md", "abc")], root),
-            Err("一覧の行番号が数でない: 'abc'".to_string())
+            Err("台帳の行番号が数でない: 'abc'".to_string())
         );
     }
 }

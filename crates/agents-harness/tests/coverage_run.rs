@@ -234,7 +234,7 @@ fn too_few_changed_lines_are_not_judged_and_the_minimum_number_is() {
     let (code, out) = judged(&root, &given);
     assert_eq!(code, 0, "{out}");
     assert!(
-        out.contains("· rust: 数える変えた行が 9 行で、下限の 10 行より少ないので判定しない。テストが実行した行 0"),
+        out.contains("· rust: 数える変えた行が 9 行（下限 10 行）なので判定しない。テストが実行した行 0"),
         "{out}"
     );
     // Pair: 10 changed lines, none run: judged, and stopped.
@@ -726,7 +726,7 @@ fn always_measures_even_when_nothing_changed_and_otherwise_it_does_not() {
     assert_eq!(code, 0, "{out}");
     assert_eq!(measured(&root).len(), 1, "{out}");
     assert!(
-        out.contains("· rust: 数える変えた行が 0 行で、下限の 10 行より少ないので判定しない"),
+        out.contains("· rust: 数える変えた行が 0 行（下限 10 行）なので判定しない"),
         "{out}"
     );
     // A failing test run fails `--always` even with nothing changed: the step is also the test run.

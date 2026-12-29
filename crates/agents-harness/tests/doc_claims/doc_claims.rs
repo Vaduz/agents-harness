@@ -28,13 +28,13 @@ fn behaviour() {
         ));
     }
     let stdout = common::text(&done.stdout);
-    if !stdout.contains("宣言の無い識別子はエラーにする") {
+    if !stdout.contains("止める形で回した") {
         failures.push(format!(
             "the summary line does not say it ran in blocking mode: {stdout}"
         ));
     }
     let relaxed = tree.run("claims", &["--no-gate"]);
-    if relaxed.status.code() != Some(0) || !common::text(&relaxed.stdout).contains("失敗にしない") {
+    if relaxed.status.code() != Some(0) || !common::text(&relaxed.stdout).contains("止めない") {
         failures.push(format!(
             "--no-gate does not turn blocking off: {:?}",
             relaxed.status.code()
