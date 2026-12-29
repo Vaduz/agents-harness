@@ -53,7 +53,8 @@ guard の記録（guard.md）が持つ。
     全部起動し、PreToolUse の guard も exit 0 で返った。
   - 追加した試しのフック（SessionStart・UserPromptSubmit・PreToolUse の matcher `Bash`。command は
     `/usr/bin/python3 "$CLAUDE_PROJECT_DIR/src/hooks/probe.py"`）は 3 つとも起動し、`CLAUDE_PROJECT_DIR` は clone のルートだった。追加した先は
-    `.claude/settings.json` でなく、起動したセッションの `--settings` の引数である。
+    `.claude/settings.json` でなく、起動したセッションの `--settings` の引数である。測っていた側のセッションが自分のプロジェクトの設定を
+    書き換える操作は、Claude Code の auto mode の判定が拒否した。プロジェクトの設定から読んだ場合は測っていない。
   - 同じ clone で動いていた測る側のセッションにも、`.claude/skills` を付け替えた直後に試しの skill が使えるようになった通知が届いた。動いている
     セッションも `.claude/skills` の付け替えを読み直す。
   - Codex の skill は、モデルを呼ばない `codex debug prompt-input 'hello'` で確認した。出力の `Skill roots` の表に、読んだディレクトリが実パスで
@@ -64,7 +65,8 @@ guard の記録（guard.md）が持つ。
     なかったが、skill は読まれた。
   - 信頼の無い clone の Codex の hook は、`.codex` を `src/codex` への symlink にして試しのフックの設定（SessionStart・UserPromptSubmit・
     PreToolUse）を置き、`codex exec --json --ephemeral -s read-only` でシェルを 1 回使わせた。コマンドは実行されたが、試しのフックは 1 つも起動
-    しなかった。`.codex` の無い clone で `.agents/hooks.json` を読むかは、測っていない。
+    しなかった。この測定では信頼を与えていない（信頼を記録するとユーザの Codex の設定が書き換わる。
+    その回だけ信頼を省く `--dangerously-bypass-hook-trust` は、auto mode の判定が拒否した）。`.codex` の無い clone で `.agents/hooks.json` を読むかは、測っていない。
   - 上の実測から、ソースを `.agents/` の外に置くときの読ませ方は次のとおり。skill は、実体をルート直下に置き、`.claude/skills` と `.agents/skills` を
     symlink にする（派生リポジトリで自分の skill と一緒に使うときは、実ディレクトリにして配布する skill を 1 本ずつ symlink で置く）。どちらの
     ホストもルート直下のディレクトリを自分では読まないので、symlink は省けない。Claude の hook は `.claude/settings.json` の command からソースを
