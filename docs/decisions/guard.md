@@ -104,7 +104,7 @@ guard の判定・判定表・deny の文面についての決定を、決めた
   設定も効くこと（切り離しの固定）。衝突のある merge を実際に作って解いた clone で `check --harness` が 42 工程すべて通ることを確認した。
   tests/hook_guard.rs の判定表は、全部の行を一時の git の clone に当てていて、作業ツリーの状態に依らないので、直す所は無かった。点検が自分で壊れない形の
   考え方は
-  [checks.md / 点検が自分で壊れない形](../../src/agents_harness/docs/checks.md#点検が自分で壊れない形)にある。
+  [docs/development.md / doctor の点検を書く](../development.md#doctor-の点検を書く)にある。
 - 理由と却下した案: 回避の rebase は、途中の commit が 1 つずつ hook を通らないので、検査を避けることになる。判定表を clone の状態に依らせない
   ことで、merge の途中の commit も検査を通る。派生リポジトリが回す固有の行は、設定と DB の持ち主の印に依る行を含みうるので、仮の clone に
   移すと結果が変わりうる。そのため作業ツリーに当てたままにした（別の Issue は切らなかった）。この結果、派生リポジトリが merge の

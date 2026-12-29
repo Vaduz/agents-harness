@@ -120,7 +120,6 @@ The values of the cells and the states of the items in doctor, how to make decis
 (→ [.agents/harness/docs/checks.md](./.agents/harness/docs/checks.md#doctor-and-checks)).
 
 - [Aspects and item states of doctor](./.agents/harness/docs/checks.md#aspects-and-item-states-of-doctor)
-- [A form in which doctor does not break itself](./.agents/harness/docs/checks.md#a-form-in-which-doctor-does-not-break-itself)
 - [Running doctor](./.agents/harness/docs/checks.md#running-doctor)
 - [Items that call the AI](./.agents/harness/docs/checks.md#items-that-call-the-ai)
 - [Checks before a commit](./.agents/harness/docs/checks.md#checks-before-a-commit)
@@ -174,7 +173,6 @@ What to write where, and what not to write
 - [Write external ADRs with the repository name](./.agents/harness/docs/documentation.md#write-external-adrs-with-the-repository-name)
 - [Only identifiers block a commit in the periodic review](./.agents/harness/docs/documentation.md#only-identifiers-block-a-commit-in-the-periodic-review)
 - [When writing examples in documents](./.agents/harness/docs/documentation.md#when-writing-examples-in-documents)
-- [Translations are kept in pairs with the sections of the original](./.agents/harness/docs/documentation.md#translations-are-kept-in-pairs-with-the-sections-of-the-original)
 
 ## Decisions of this repository
 

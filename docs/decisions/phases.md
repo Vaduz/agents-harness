@@ -56,6 +56,8 @@
   - `task_assign`（`harness tasks assign`）にはフェーズを置かない。割り当ての時点で Worker の clone には生きたセッションが居て、idle と読んだ直後に Worker が build を始める競合が残り、Organizer のプロセスが、動いている clone の置き場を消す形になる。`restart` の前にも置かない（止める対象のセッションの clone で回ることになり、同じ競合を持つ）。新しい担当の頭の掃除は、前の担当が終わった時点（`task_accept`）と、`restart --new` の後の新しいセッションの頭（`session_start`）が受け持つ。
 - 理由と却下した案: Worker の側（割り当てを受けたセッションの頭・`tasks brief`）で回す案は、割り当てはメッセージで届き、新しいセッションが始まるとは限らず、`brief` は読むだけの下位コマンドで、書くものにしないので却下した。Organizer が Worker の clone に書くことは、`workers add` が元々していて（origin から作る・`worker_copy_files` を写す）、セッションの居ない clone だけなので、規則「他のセッションの作業ディレクトリを踏まない」の趣旨（片方の使い捨てを、もう片方が本物と取り違える・片方の作業を壊す）には当たらない。
 - 出どころ: 2026-11-13。Organizer の確認、Worker の設計と実装。
+- 追記（2026-12-30。configuration.md の文書の書き直しで移した）:
+  - `tasks assign` と `restart` の前にフェーズを置かない理由 — 動いているセッションのある clone を、別のプロセスが書く形になる。
 
 # session_start は Claude だけで、SessionStart の session-start-tools の最後で回す
 

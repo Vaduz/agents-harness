@@ -247,7 +247,6 @@ blocked は「clone グループ」に、バージョンアップで tmux の配
 （→ [src/agents_harness/docs/checks.md](./src/agents_harness/docs/checks.md#点検とチェック)）。
 
 - [doctor の観点と項目の状態](./src/agents_harness/docs/checks.md#doctor-の観点と項目の状態)
-- [点検が自分で壊れない形](./src/agents_harness/docs/checks.md#点検が自分で壊れない形)
 - [doctor の実行と出力](./src/agents_harness/docs/checks.md#doctor-の実行と出力)
 - [AI を呼ぶ項目](./src/agents_harness/docs/checks.md#ai-を呼ぶ項目)
 - [commit 前のチェック](./src/agents_harness/docs/checks.md#commit-前のチェック)
@@ -301,7 +300,6 @@ blocked は「clone グループ」に、バージョンアップで tmux の配
 - [外部の ADR はリポジトリ名を付けて書く](./src/agents_harness/docs/documentation.md#外部の-adr-はリポジトリ名を付けて書く)
 - [定期精査で commit を止めるのは識別子だけ](./src/agents_harness/docs/documentation.md#定期精査で-commit-を止めるのは識別子だけ)
 - [文書の中で例を書くとき](./src/agents_harness/docs/documentation.md#文書の中で例を書くとき)
-- [訳は原文の節と対で持つ](./src/agents_harness/docs/documentation.md#訳は原文の節と対で持つ)
 
 # 説明の書き方
 

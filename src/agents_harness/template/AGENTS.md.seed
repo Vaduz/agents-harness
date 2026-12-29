@@ -119,7 +119,6 @@ README.md と、そこから案内する文書だけで、本ファイルを含�
 （→ [.agents/harness/docs/checks.md](./.agents/harness/docs/checks.md#点検とチェック)）。
 
 - [doctor の観点と項目の状態](./.agents/harness/docs/checks.md#doctor-の観点と項目の状態)
-- [点検が自分で壊れない形](./.agents/harness/docs/checks.md#点検が自分で壊れない形)
 - [doctor の実行と出力](./.agents/harness/docs/checks.md#doctor-の実行と出力)
 - [AI を呼ぶ項目](./.agents/harness/docs/checks.md#ai-を呼ぶ項目)
 - [commit 前のチェック](./.agents/harness/docs/checks.md#commit-前のチェック)
@@ -173,7 +172,6 @@ README.md と、そこから案内する文書だけで、本ファイルを含�
 - [外部の ADR はリポジトリ名を付けて書く](./.agents/harness/docs/documentation.md#外部の-adr-はリポジトリ名を付けて書く)
 - [定期精査で commit を止めるのは識別子だけ](./.agents/harness/docs/documentation.md#定期精査で-commit-を止めるのは識別子だけ)
 - [文書の中で例を書くとき](./.agents/harness/docs/documentation.md#文書の中で例を書くとき)
-- [訳は原文の節と対で持つ](./.agents/harness/docs/documentation.md#訳は原文の節と対で持つ)
 
 ## このリポジトリの決定
 

@@ -3,10 +3,6 @@
 The readers are agents. The documents for humans are `README.md` at the root and the documents it points to, and
 agents read all other documents.
 
-In the harness repository, the documents it points to are `docs/install.md`, `docs/upgrade.md`, `docs/dashboard.md`,
-`docs/commands.md`, `docs/doctor.md`, `CONTRIBUTING.md`, and `SECURITY.md`, plus the Japanese `README.ja.md` and the
-English translations under `docs/en/`.
-
 The procedure for writing is in `src/agents_harness/skills/doc-maintenance/SKILL.md` (in a derived repository, the one
 of that repository). This document holds the forms and their reasons, and that skill holds the procedure together
 with the conditions under which it is used.
@@ -54,26 +50,6 @@ A link (the form `[text](../../../docs/README.md)`) requires a heading even to a
 destination. The checker holds the list of entry files, and settings cannot add to it. Anyone can claim "this is a
 mention, not a citation" for any reference, so the exception is fixed to a small number.
 
-The sources and documents bundled with the harness do not name headings of documents that a derived repository writes
-itself. These are documents whose content is rewritten after they are copied, such as `AGENTS.md`, `README.md`, and
-`docs/directories.md`.
-
-- The reference breaks in a derived repository without that heading. Only the harness can fix it, and the exclusion
-  tables do not apply to the checks that scan sources.
-- Entry files can be named without a heading.
-- To point to a file that is not an entry file, do not name it; describe the content in words.
-
-Links from the documents delivered by the harness (under `docs/`) point only to documents in the same location.
-Paths to things outside that location do not match in a derived repository, so name them instead of linking.
-
-- Things outside that location are skills, READMEs, and the documents of the derived repository.
-- Call a skill by its skill name. Call a README by what it is the README of, such as "the README of
-  `src/agents_harness/`". To point to a section, put the heading text in quotation marks.
-- In body text, write a command that starts a tool in the form `harness <subcommand>`. Write the bootstrap path only in
-  examples inside code blocks.
-- The checks do not follow a rename of a heading, so name a heading outside that location only when it is what the
-  reader opens next.
-
 When you write a label in the form `<destination name> / <heading>`, make the name and the heading match the
 destination. If the path and the anchor are correct but the label keeps the name of another document, the other checks
 do not notice it. This happens when documents are split or renamed.
@@ -109,11 +85,6 @@ what one Issue held, so the two have separate places.
 - A code comment points with `→ <record location>/<file>.md#<heading>`, relative to the repository root. A check looks
   at whether the target exists.
 - A document in the same location as the records uses a link.
-- The documents, translations, seeds, role prompts, and bootstrap that the harness delivers do not use a link. The
-  decision records are not delivered, so a link would break in a derived repository.
-- In a delivered file, explain the content of the decision in words.
-- To name a record in a delivered file, write the repository name and the heading text of the record as they are. Name
-  one only when it is what the reader opens next.
 - For an Issue of another repository, do not write the number; write the content in one sentence. A number that
   overlaps with one of your own repository gets mixed up.
 - Make the heading of a record a phrase that states the decision, and do not rename it. A heading named after a
@@ -207,12 +178,8 @@ Do not fix missing detail, wording, style, or other subjects nearby under this r
 The allowed markup is headings (`#` / `##` / `###`), lists, numbered lists, inline code, code blocks, and links.
 
 Tables, ASCII-art directory trees, bold text, and warning icons do not help an agent that reads the document, and they
-consume tokens. There is no guarantee that the meaning of ASCII art can be recovered from its lines and arrows. Bold
-text on many places does not work as emphasis.
+consume tokens.
 
-- The authoritative source for the names of the blocking rules is `RULES` in
-  crates/agents-harness/src/doc/check_markup.rs of agents-harness. For the body of their decisions it is the directory
-  of the same name, crates/agents-harness/src/doc/check_markup/.
 - Make sections with top-level headings (`#`). Use `##` / `###` only inside a `#` section, and do not skip levels.
 - Start list items with `-`. Express hierarchy with nested lists, and make each row of a table one list item.
 - Arrows (`→`) are allowed. They are used often as punctuation.
@@ -225,25 +192,14 @@ Only the documents for humans are excluded from the markup check. Their readers 
 tokens does not apply.
 
 - `README.md` at the root is the entry point for humans.
-- In the harness repository, the documents it points to are also excluded: `docs/install.md`, `docs/upgrade.md`,
-  `docs/dashboard.md`, `docs/commands.md`, `docs/doctor.md`, `CONTRIBUTING.md`, and `SECURITY.md`, as well as
-  `README.ja.md` and the translations under `docs/en/`.
 - Write an excluded document, with a reason, in `[docs.markup_exempt]` of the settings.
 - The README.md of each directory remains a target. The table of contents and documents point to it, and its readers
   are agents.
 
-The set of symbols is defined by the Unicode general category, not by listing characters one by one. A list misses
-each new symbol.
+The set of symbols is judged by the Unicode general category, not by listing characters one by one.
 
-Characters whose category is `So` (other symbol) are rejected, and what `So` does not cover is added as ranges
-(`SYMBOL_RE` and `SYMBOL_RANGES` in crates/agents-harness/src/doc/check_markup/line.rs of agents-harness).
-
-- `U+2192` (rightwards arrow) is `Sm`, so it passes. It is used as punctuation.
-- `U+2713` (check mark), `U+2588` (full block), and emoji are `So`, so they are rejected.
-- Some geometric shapes are `Sm` (such as `U+25FB`) and are not covered by `So`. They are added as ranges.
-- Emoji newer than the Unicode tables of the checker (set by the version of the regex crate) are `Cn` (unassigned).
-  They are also added as ranges.
-- `U+FE0F` (variation selector-16) is `Mn`, so it is named and rejected (`VARIATION_SELECTOR_16` in the same file).
+- `U+2192` (rightwards arrow) passes. It is used as punctuation.
+- `U+2713` (check mark), `U+2588` (full block), and emoji are rejected.
 
 # The document checks
 
@@ -258,9 +214,7 @@ The four have different roles.
 - `harness claims` (crates/agents-harness/src/doc/doc_claims.rs, also of agents-harness): periodic review. Only the
   identifier side blocks a commit.
 
-The description of each tool (`--help`) is authoritative for what it checks. The four share
-crates/agents-harness/src/doc/common.rs for reading the settings and for the set of target documents. They do not share
-decisions, because a fix for one tool would then change the results of all four.
+The description of each tool (`--help`) is authoritative for what it checks.
 
 The check of the existence of references (`harness docs`) also checks the ADR conventions, so that the form defined by
 `docs/adr/README.md` is not kept by prose alone.
@@ -297,8 +251,7 @@ a file that someone forgot to add is not checked. An exclusion needs a reason an
 The targets are collected with `git ls-files`, so documents in a location that starts with a dot
 (`.agents/harness/docs/`) are also targets.
 
-For the harness documents, `roots` in `[docs]` of the harness repository's settings (`.config/agent-harness.toml`)
-checks the coverage of the table of contents. The default `roots` points to the derived repository's own documents and
+The default `roots` points to the derived repository's own documents and
 does not include the harness documents.
 
 # Path references must match exactly
@@ -372,13 +325,6 @@ the highest count.
 The list does not show that the content is out of date. It ranks how often the content had a chance to go out of date,
 and is used to decide the order of rereading. It does not block commits.
 
-- Look at counts, not rates. If documents are fixed in separate commits, the rate is 100%.
-- ADRs are not included. They record decisions, so the number of code changes leads to no fix.
-- Sections that refer to more paths rank higher. They also have a wider range that can stop matching, so this is
-  acceptable.
-- The history before a file was renamed is also counted (`git log --follow`). Otherwise the ranking of a moved
-  document is wrong.
-
 # When writing examples in documents
 
 A document that explains paths and references can fail the checks because of its own examples.
@@ -388,72 +334,3 @@ checked, so it passes. When pointing to a real thing, write it in full, relative
 
 When a document points to a newly created file, run `git add` first. The existence of references is matched against
 tracked files, so an untracked file is treated as not existing.
-
-# Translations are kept in pairs with the sections of the original
-
-A file with a translation has Japanese as the original and English as the translation. These are the targets.
-
-- The delivered files that contain text (documents, role prompts, skills, and package.fragment.json).
-- The comments of the tool declaration harness-tools.toml and of the git hook.
-- The seeds of the template.
-
-A derived repository receives the translation in the language of `[language] repository` in the settings if there is
-one, and the original otherwise
-(→ [Settings / The display language](./configuration.md#the-display-language)).
-
-The comments that are not translated are those of the bootstrap (its comments are in English, and its messages have
-both languages) and of the wiring, which has none.
-
-- Place translations under `src/agents_harness/locales/<language>/`, at the same relative path as the original.
-- Fix a document from the original. Do not fix only the translation first.
-- These files must have a translation: every `.md` file in the delivery list, package.fragment.json,
-  harness-tools.toml, the git hook (`githooks/pre-commit`), and the seeds of the template whose original contains
-  Japanese.
-- When adding a `.md` file to a delivered location, or a seed that contains Japanese, place its translation in the same
-  commit and add it to the table with `translations <path of the original>`.
-- A translation that is not `.md` (package.fragment.json) has no headings, so the whole file is one section, held in
-  the table as one row with empty slugs.
-- In JSON, keep the part outside `_comment` (scripts and devDependencies) the same as the original.
-- harness-tools.toml and the git hook take the same form: keep the lines outside comments (tool versions, command
-  lines, the shebang) the same as the original. Change a version or a command in both the original and the translation.
-
-Translations of the seeds of the template (the `.seed` files under `src/agents_harness/template/`) take this form.
-
-- Place them under `src/agents_harness/locales/<language>/template/` with the same names.
-- Divide a Markdown seed into sections by headings. Write its links with the paths of the clone of a derived repository
-  (they point to the delivered locations and to other seeds; when the destination has a translation, use its slug).
-- Treat other seeds as one section for the whole file, and translate only the comments and the value parts of lines
-  that contain Japanese.
-- Keep the number of lines outside comments, and the key and command parts, the same as the original. Only the
-  `repository` line of `[language]` in the settings has the value of that language.
-- After adding or fixing a translation of a seed, run `git add` and then `template-ledger` to update the version column
-  of the ledger too.
-
-The identifier of a section is only `<path>#<heading>` of the original.
-
-- Write code comments, `{ref:…}` in messages, and the introduction methods of checks with the slug of the original. Do
-  not write the slug of a translation.
-- The table maps them to the slug of the translation when a translation is delivered and when a reference is drawn.
-- Write links in a translation in a form that resolves in a clone of the harness repository. Point to the translation
-  and its slug if the destination has one, and to the original and its slug if not. On delivery they are rewritten to
-  point to the same document at the delivered location.
-
-The table is `src/agents_harness/locales/<language>/sections.toml`. For each heading of a translated file it holds, in
-heading order, the slugs of the original and the translation and the hashes of the sections.
-
-- The headings of the original and the translation are paired by position, so keep their order and levels the same.
-- Do not write the table by hand; the development subcommand `translations` writes it. When adding a translated file,
-  run `translations <path of the original>`.
-- After fixing a section of the original, fix the section of the translation, run `translations`, and put the diff of
-  the table in the same commit.
-- Run it also when the translation needs no fix, as with a typo. The sections where only the original changed are
-  listed, so you can confirm that the translation needs no fix.
-
-`translations --check` (the docs lane of the harness's own checks, which also runs for commits of documents only) stops
-a commit in the following cases. On a list that does not block, an old translation would go unnoticed
-(→ [doctor and checks / When to read the lists that do not block](./checks.md#when-to-read-the-lists-that-do-not-block)).
-
-- A section of the original or the translation differs from the table.
-- The order of headings does not match.
-- The link destinations of a translation do not match the original.
-- A file that should have a translation has none.

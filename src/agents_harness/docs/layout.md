@@ -32,7 +32,7 @@
     派生リポジトリへは届けない（→
     [設定 / 表示の言語](./configuration.md#表示の言語)）。届けるファイルの
     訳（文書・役割文・skill・package.fragment.json）と、その節の対応表 sections.toml も置き、訳は設定の言語がその言語の clone で
-    原文の代わりに届く（→ [文書の書き方 / 訳は原文の節と対で持つ](./documentation.md#訳は原文の節と対で持つ)）。
+    原文の代わりに届く。
   - 台帳 — 機能の登録簿（`src/agents_harness/harness-features.toml`）と、派生リポジトリへ届けるファイルの一覧
     （`src/agents_harness/harness-delivery.toml`）と、テンプレートの seed の単位と過去のバージョンの台帳
     （`src/agents_harness/harness-template.toml`。→ [ハーネスの持ち物と派生リポジトリの持ち物](#ハーネスの持ち物と派生リポジトリの持ち物)）。

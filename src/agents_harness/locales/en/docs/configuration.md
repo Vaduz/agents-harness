@@ -12,20 +12,6 @@ target repository. The root is not determined by the location of the reader but 
 crates/agents-harness/src/config/repo_root.rs, from the cwd and `CLAUDE_PROJECT_DIR`
 (→ [Locations of bundled items / Tools are divided by what they check](./layout.md#tools-are-divided-by-what-they-check)).
 
-When the settings were code, there were two locations, and the settings file was also code (an import could
-have side effects). TOML was chosen for 3 reasons.
-
-- Settings do not contain code. Reading settings and executing code are kept separate.
-- It is language-independent and can be read by other scripts. When a tool other than the hooks needs to read
-  the same values, it can read TOML.
-- Everything is visible in one file. With two locations, one has to think every time about what goes where.
-
-Rejected alternatives. JSON cannot hold comments. The job of this file is to be distributed empty while
-explaining the meaning of each key, so it cannot work as a template without comments. For YAML, at the time of
-the decision (when the harness was a Python package), the standard library had no reader for it, which
-conflicted with the policy of running the package with the standard library only. After the harness moved to
-an executable, TOML is kept so that distributed settings do not have to be rewritten.
-
 When the file is missing or broken, the harness runs with the defaults and reports it in one line.
 It does not deny. It does not take a form in which deleting the settings loosens the rules.
 
@@ -36,19 +22,11 @@ when they are not written is `section_defaults` in crates/agents-harness/src/con
 agents-harness. The meaning of each key is also written there. It is copied neither into TOML nor into
 documents. Once it is copied, two places have to be fixed, and one of them silently goes out of date.
 
-All sections (`[guard]` / `[advisory]` / `[session]` / `[git]` / `[github]` / `[node]` / `[linters]` / `[coverage]` / `[size]` / `[docs]` /
-`[launch]` / `[harness]` / `[watch]` / `[language]`) are listed in one table, because each section has more than one
-reader. The hooks and the checkers read their own sections, doctor looks at all sections to find unknown keys,
-and init writes the settings template in the same order. If each section had its own location, only one of the
-readers would see a newly added section.
+All sections are listed in one table, and the hooks, the checkers, doctor and init read the same table.
 
 doctor fails a key that is in the TOML but not in the defaults, as an "unknown key". Silently falling back to
 the default on a misspelling results in "written but has no effect". It does not descend into keys whose
 default is a table (tables whose names the user chooses freely).
-
-Types are converted back to the type of the default (array → sequence (`List`) or set (`Set`), table → table
-(`Table`), number → integer or float). TOML arrays do not distinguish sequences from sets, so the one place that converts
-them is in the reader (crates/agents-harness/src/config/coerce.rs of agents-harness).
 
 # Editing the settings
 
@@ -58,8 +36,8 @@ a person often decides when the harness is introduced, each with its current val
 written in the settings or is the default, and `harness config set <section>.<key> <value>` writes one key.
 
 - Every way of writing replaces, adds or removes only the line of the key that was answered or given, and does not change the other lines (comments, the order, the line endings). It shows the lines that
-  change before it writes, and `--check` only shows them. The editing is done by an editor of our own that reads lines; it reads the result back with `toml` and, unless only that key has changed,
-  stops and writes nothing (no crate for editing TOML is added).
+  change before it writes, and `--check` only shows them. It reads the written result back and, unless only that key has changed,
+  stops and writes nothing.
 - An unknown key, a value that would return to the type of the default, and a table key are not written; the reason is printed and it stops.
 - A value equal to the value in effect is not written, and neither is the default for a key that is not written (the template's comment shows the default, and in a clone that declined the settings unit `config`, doctor
   makes a copy of the default a `defect`). When a written key is set to its default, it is written with that value (so the intention stays when the default changes), but in a clone that declined `config` the line is removed. Only `repository` of `[language]` is written even when it is not written and the value is the default.
@@ -86,8 +64,7 @@ behavior follows that value.
   writes the contents. The settings seed (the contents that `harness template apply` applies) holds, as real values in
   the tables, declarations of the names mentioned by the documents of the seeds (such as `docs/harness/overview.md`), so that the
   document checks do not fail on the seed documents right after they are applied.
-- Values that only the checks of the harness repository itself need are not placed in this file (→
-  [doctor and checks / Git hooks and steps](./checks.md#git-hooks-and-steps)).
+- Values that only the checks of the harness repository itself need are not placed in this file.
 - The only line that is active in the skeleton is the one `repository` line of `[language]`: init makes this line
   active and writes the language of the repository in it, and the settings seed also holds it active. The language
   of the repository is a value decided when the repository is created, so that the language of the documents and
@@ -101,11 +78,6 @@ behavior follows that value.
   above, so it is not counted. The judgment does not change for the harness repository and for a clone that has not
   declined the settings unit.
 
-Rejected alternatives. Distributing real settings with the defaults written in is not adopted. Template updates
-could no longer overwrite this file, and the values written by the user could not be told apart from the
-distributed values. Distributing an empty file is not adopted either. Users would have to read the code to learn
-what can be written.
-
 # The `[guard]` and `[advisory]` sections
 
 - `[guard]`: the blocking side. Paid or irreversible commands, limit flags, paths that must not be discarded,
@@ -118,29 +90,16 @@ The tables are separate so that either one alone can be taken to another reposit
 
 # Turning behaviour on and off
 
-What the destination of a port wants to change is not only values: not naming sessions, not requiring a
-pathspec for `git commit`, not installing the checks before a commit, or not using GitHub.
-
-If these were achieved by deleting the rule code, every template update that is taken in would conflict with
-the local deletions. On the other hand, if there were no way to turn them off, adopting the template would
-require modifying the source.
+What the destination of a port wants to change is not only values, so behaviour can be turned on and off in the settings without deleting rule code.
 
 - On / off goes into the same `.config/agent-harness.toml` as the values (no new location for settings).
 - The default is "the same as now". If nothing is written in the settings, not a single bit changes.
   The exception is `[git.pre_commit] key_check`, which is on by default, because a commit that holds a key has to be
   stopped also in a repository that wrote no setting. After an upgrade, a repository that wrote no setting has its
   commits stopped when they add a line with the shape of a key.
-- The decision messages and the rule code are not changed. Only an on / off branch is added, and the branch is
-  placed on the calling side. This keeps the rules themselves without any diff.
 - What can be turned off is whether a rule applies, not how strict it is when it applies. No setting such as
   "downgrade deny to ask" is provided. The severity of an accident cannot be judged at the destination of a
   port.
-
-Rejected alternatives. Turning rules off with environment variables is not adopted. They can differ for each
-session, so the result of doctor would change depending on who ran it and how. Reading the settings inside the
-rule functions is not adopted either. It puts a diff into the rule code and requires a merge at every update.
-Making the default off and having users enable only what they need is not adopted either. Rules that stop
-accidents should be in effect by default without anyone having to notice.
 
 # The `[recall]` section
 
@@ -170,7 +129,7 @@ when neither is written the hooks keep what a session said.
   launcher adds it to the command of each pane
   (→ [Starting and managing sessions / Session names and Remote Control](./sessions.md#session-names-and-remote-control)). When there is a role, the session is
   named in the `role_format` form; otherwise `format` is used as it is. Turning rules off with environment
-  variables is not adopted (the rejected alternative above), but the name is an address rather than a rule, and
+  variables is not adopted, because they can differ for each session, but the name is an address rather than a rule, and
   the role is decided for each pane at every start, so only this value is read from the environment. The retired key `role_env` (the name of the variable the role is read from; it is now always `AGENT_ROLE`) is ignored even when written (you may delete it).
 - `[git]`: on / off of the 6 git rules (staging everything, pathspec, force push, `--no-verify`, a push that deletes a remote branch or mirrors, and a temporary index).
 - `worker_copy_files` in `[launch]`: the list of untracked files copied from the Organizer's clone to a Worker's clone when a Worker pane is opened or restarted (relative to the
@@ -189,8 +148,7 @@ when neither is written the hooks keep what a session said.
   `PYTHONPATH=src pytest`).
   The steps receive the environment that git passed to the hook (`GIT_*` such as `GIT_INDEX_FILE`) as it is, so
   even in the form `git commit -- <path>`, `git diff --cached` in a step reads the contents that go into that
-  commit (the stages of the checks of the harness itself run with `GIT_*` removed →
-  [doctor and checks / A form in which doctor does not break itself](./checks.md#a-form-in-which-doctor-does-not-break-itself)).
+  commit (the stages of the checks of the harness itself run with `GIT_*` removed).
   - `key_check` (default true) decides whether the added lines are checked for the shape of a key.
     `key_check_allow` holds its exceptions (→
     [doctor and checks / Checking added lines for keys](./checks.md#checking-added-lines-for-keys)).
@@ -260,7 +218,7 @@ when neither is written the hooks keep what a session said.
 # The `[watch]` section
 
 These are the settings read by `harness watch` (the dashboard) and by doctor's item T15 (the lag of the claude and
-codex versions). How to use the dashboard is described in the dashboard section of the harness README. The keys and
+codex versions). How to use the dashboard is described in docs/dashboard.md of the harness. The keys and
 their defaults are not copied here; see `watch` in `section_defaults`
 ([Keys and defaults](#keys-and-defaults)). What is placed here are
 the decisions about how the keys are laid out, which cannot be seen by reading the keys alone.
@@ -274,17 +232,12 @@ the decisions about how the keys are laid out, which cannot be seen by reading t
   - The history is built from the `timestamp` of the conversation record of each live session (Claude's jsonl,
     Codex's rollout). For Claude, it is the time that has a `user` or `assistant` line plus the spans of
     `turn_duration`; for Codex, it is from `task_started` to `task_complete` (or `turn_aborted`).
-  - The records have no line that says the session was waiting for an approval. In Claude's, the gap from a `tool_use`
-    to its `tool_result` looks the same for an approval not yet answered and for a command that is still running
-    (conditions measured: Claude Code 2.1.283 to 2.1.301 and codex-cli 0.162.1, 2026-10-16, the records of this
-    machine, among them one of 57.6 hours and 3,556 lines). So a tick is busy, idle, or none, and waiting is carried
+  - A tick is busy, idle, or none, and waiting is carried
     only by the last tick, and only when the STATUS of that session is waiting.
   - 0 and more than a day (1440 minutes) are read as the default, 20.
 - The resources (the CPU, memory and load of the machine, and the CPU and memory of each session) are on by default, with one key, `resources`. The interval
   is not a key of its own; it is that of the sessions' reading (`--sample`).
-  - The reading uses the `ps` table the sessions reader already holds each time, and reads `/proc/<pid>/stat` only of the processes below it. The cost measured
-    is 0.6 to 0.9 milliseconds per look for 13 sessions and about 70 processes, against 21 milliseconds for `ps`. So the only reason to switch it off is not
-    wanting the columns on the screen, not the cost of reading `/proc`.
+  - The reading uses the `ps` table the sessions reader already holds each time, and reads `/proc/<pid>/stat` only of the processes below it.
   - Where there is no `/proc` (macOS), nothing is shown whatever the setting.
 - The display of Workers' tasks (`harness tasks`) and the notices about them are on by default, with two keys, `tasks` and `task_idle_minutes`.
   - When `tasks` is true, the session table shows a column for the task (the Issue and the phase) only while some session has one, and the watch tells the Organizer of the repository, once per phase, when the session of a Worker that holds a task has been gone for three minutes without a break, and when the Worker has stayed idle for `task_idle_minutes` minutes without reporting. It never reassigns or restarts. A repository that does not use tasks sees neither the column nor the notices.
@@ -300,38 +253,24 @@ the decisions about how the keys are laid out, which cannot be seen by reading t
   - The default of `events_keep_days` is 90, and the watch that is writing deletes a month file once that many days have passed since its month ended. How many and which were deleted is shown in the screen's events.
 - The screen's trend (the recent course of each quota window, and the past waiting in the sessions' activity bars) is on by default, with one key, `trend`.
   - While `trend` is true, the screen draws a 12-column trend at the end of each quota window's row, and, in the past ticks of the sessions' activity bars, the waiting that the events log saw. Both only read the events log (`events` above) and write nothing. Setting it to false stops the columns, the past waiting, and the reading of the log.
-  - The span shown is not a setting: it is the length the end of the window's name gives (`5h`, `7d`; a name that cannot be read is a day). Windows move at different speeds, and one value would draw the 7d row flat. How much is read, and how a stretch with no value is treated, are in agents-harness's decision record events.
-- The clone group (pulling origin and restarting the dev servers) is off by default, and taking in origin (`pull`) and looking after the dev servers are decided separately.
+  - The span shown is not a setting: it is the length the end of the window's name gives (`5h`, `7d`; a name that cannot be read is a day). How much is read, and how a stretch with no value is treated, are in agents-harness's decision record events.
+- The clone group (pulling origin and restarting the dev servers) is off by default, and taking in origin (`pull`) and looking after the dev servers are decided separately. How to use it is in "Clone group" of docs/dashboard.md of the harness.
   - `pull` is the switch for taking in origin (fetch, merge, install, restarts, and afterPull), not the switch for
     looking after the dev servers. The servers written in the settings (`[[watch.servers]]`) and the servers of
     `--start` are subject to reading their state, the verbs, the access panes, and starting at startup, whatever
-    `pull` is and whether or not an agent works in the clone. The dashboard restarting a dev server is a form meant
-    for a clone that an agent edits, because only the merge writes the working tree.
+    `pull` is and whether or not an agent works in the clone.
   - Even when `pull` is on, `watch` refuses only the pull in a clone where an agent session of this machine is working.
-    The place meant for it is a separate checkout for serving (a clone that neither people nor agents edit).
   - What refuses the pull is chosen with `pull_allow_roles` (a list of roles; empty by default). The pull is allowed only when
     the role (`AGENT_ROLE`) of every session in the clone is exactly one of the listed ones. When it is empty, any agent
-    session refuses it (the form so far). An Organizer does not implement the Workers' tasks, so a merge into a clone with only
-    an Organizer is unlikely to change a file that is being edited. Writing `["organizer"]` lets that clone pull.
-  - A session whose role cannot be read refuses the pull whatever the list holds. That is a session without `AGENT_ROLE` (a plain
-    session started by hand) and a session whose environment cannot be read. The reason is not to change, on a guess, the files
-    a possible Worker is editing by a merge. A Codex pane that the launcher started has `AGENT_ROLE`, which shows as the `role` of
-    the session row, so writing it in the list allows it. The reason for the refusal tells a role that is not in the list from a
-    role that cannot be read.
-  - Writing `worker` in the list is not prevented. A merge changing the files a Worker is editing is then the responsibility of
-    the user who wrote it.
+    session refuses it. A session whose role cannot be read refuses the pull whatever the list holds.
   - In an allowed clone, the refusal for an uncommitted change that overlaps the incoming paths and `pull_blocked` still apply as
-    before. While an Organizer has uncommitted changes, the pull is stopped for the overlapping paths, which protects them.
+    before.
 - The keys of the clone group take two forms.
   - What holds one value or a list of strings is a flat key, not a table (`pull`, `pull_branch`, `pull_remote`,
     `pull_allow_roles`, `pull_blocked`, and `pull_dependency_paths`). An entry of `pull_blocked` is a `<prefix>=<reason>` string, and the
     part before the first `=` in the value is the prefix.
   - What holds fields is an array of tables (`[[watch.after_pull]]` and `[[watch.servers]]`). Lists of prefixes (`restart_paths` and
     `ignore_paths`) and lists of argv (`start`, `stop`, and `probe`) are written in place of predicates and closures.
-- T02 also looks at the keys in the rows of an array of tables. The walk of T02 does not look inside an array, so the
-  keys of a row are kept separately in `ROW_KEYS` of config. This is the authoritative list of the keys of a row, and
-  the reader of `watch` reads a row with the same list, so the check and the reader cannot disagree. A misspelling is
-  reported in the form `watch.servers[2].restart_pathes` (the number counts from 1).
 - A mistyped entry of the clone group loses only that entry. The dashboard does not stop; the entry is left out and one
   line says why. This is the same rule as the sections of the machine group (tools and services).
   - A server row cannot have both `script` and `start`, and cannot have both `restart_paths` and `ignore_paths`. If
@@ -354,9 +293,7 @@ the decisions about how the keys are laid out, which cannot be seen by reading t
     stays closed.
   - The message names the cheapest model, since all it does is open the window: `--model haiku` for Claude and
     `-m gpt-6-luna` for Codex. It is not sent with the user's own `model` setting. There is no key to choose the model
-    (that is a choice of value, not an on/off switch, and nothing calls for one). Claude's is written as an alias
-    because the alias resolves to the default Haiku of each CLI version, so the model id does not go stale. Codex has
-    no alias, so its model is written as an id.
+    (that is a choice of value, not an on/off switch, and nothing calls for one).
   - The precedence between the keys of the settings and the flags is written in `harness watch -h`.
 - A token is sent only to limited destinations.
   - The quota token is read from the credentials that the CLI wrote on the machine, and is sent only to the endpoint
@@ -378,13 +315,13 @@ Here are the decisions that reading the keys does not tell. The place, the form,
   - `worker_remove` runs when `workers remove` has closed the pane. The directory is the clone of the Worker that stays.
   - `task_accept` runs when `tasks accept` has recorded the acceptance. The directory is the clone of the Worker that had the task, and it runs only when every session in that clone is idle.
   - `session_start` runs last in the hook of the start of a Claude session (`session-start-tools`), in the clone of that session itself. Codex has no SessionStart hook wiring, so Codex does not run it.
-  - There is none before `tasks assign` or `restart`, because another process would then write a clone that has a running session.
+  - There is none before `tasks assign` or `restart`.
 - They run with no confirmation. The commands written in the settings run from the subcommands that the permission rules let through without confirmation (`harness workers` and `harness tasks`), and from the SessionStart hook. There is no approval. For a repository you do not trust, read `[[phase.*]]` before you use it (the user's decision). `harness phases list` shows what runs.
 - Only the definitions of the settings committed at HEAD run; what is half written in the working tree does not. The three phases on the Organizer's side read HEAD of the Organizer's clone, and `session_start` reads HEAD of the clone of the session. A phase whose settings have a mistake says why and runs nothing.
 - A row has `command`, and may have `label`, `args`, `timeout_seconds` and `required`. The form is that of `[[watch.after_pull]]` (`label`, `command`, `args`) with the limit and the handling of a failure added. No shell is used; `command` and `args` are started as they are. The environment is the one `mise env` resolves in that clone, and the variables `HARNESS_PHASE`, `HARNESS_PHASE_LABEL`, `HARNESS_PHASE_CLONE` and `HARNESS_PHASE_ORGANIZER_ROOT` (and, when known, `HARNESS_PHASE_WORKER` and `HARNESS_PHASE_ISSUE`).
 - A failure warns and the operation goes on; only the failure of a row with `required = true` stops it (`worker_add` does not open the pane; `worker_remove` and `task_accept` are already done, so the exit code only becomes 1; it cannot be written for `session_start`). A command past its limit is stopped with its children.
 - Nothing runs in a clone that has a running session. Two phases do not run in one clone at the same time. The whole output stays outside the clone, in `<state>/agents-harness/phases/<repository>/`, the newest 20.
-- Whoever writes a long cleanup command makes sure that it does not break a clone that is running. The cleanup rows of this repository (deleting `profraw`, `cargo clean -p` and `cargo build`) end with `cargo build`, because `cargo clean -p` also deletes `target/debug/harness`, and the hooks of that clone cannot start until it is built again.
+- Whoever writes a long cleanup command makes sure that it does not break a clone that is running.
 
 # The `[tasks]` section
 
@@ -392,7 +329,7 @@ The flow the Workers hand the work over in (a push to the default branch, or a p
 The keys and their defaults are not copied here; see `tasks` in `section_defaults`, in [the code is the authoritative list of keys](#keys-and-defaults).
 What is here is what the keys do not say by themselves. Where it is, its shape, the reasons and what was measured are in the `tasks` record of agents-harness's decision records.
 
-- There are two flows. In the push flow the Worker works on the default branch and pushes to it, and the Organizer reads the pushed commits. In the PR flow the Worker works on a branch and opens a pull request whose body says `Fix #<Issue number>`, and the Organizer reviews it on the pull request and merges it.
+- There are two flows (→ [Working with multiple agents / Work flows](./multi-agent.md#work-flows)).
 - The default is the PR flow. A repository that does not write `[tasks] flow` works in the PR flow. A repository that works in the push flow writes `flow = "push"` and commits it.
   A repository that does not use GitHub (its origin is not a GitHub repository) is stopped by `harness tasks assign` in the PR flow, with the reason, until it writes `flow = "push"`.
 - The flow is read from the settings committed at HEAD of the clone (a value that is only in the working tree is not read). `harness tasks assign` writes the value it read into the record of the task, so a task keeps the flow it was assigned under. When the value the Worker's clone has committed differs from the record, `harness tasks brief` and `report` warn.
@@ -408,12 +345,8 @@ What is here is what the keys do not say by themselves. Where it is, its shape, 
 ## The display language
 
 The output of the harness (CLI descriptions and results, deny reasons, hook notices, and the text of doctor)
-exists in Japanese and English. The original is Japanese, and English is a translation (messages.toml in
-src/agents_harness/locales/en/ of agents-harness, and help.toml, which holds the descriptions of
-`<subcommand> --help`. They are not delivered to derived repositories but bundled in the executable). Messages
-that do not have a translation yet are shown in Japanese, so during the transition one output can mix two
-languages. The `--help` descriptions of the development subcommands, which run only in the harness repository,
-are not translated.
+exists in Japanese and English. Messages that do not have a translation yet are shown in Japanese, so one output can
+mix two languages.
 
 The display language is the first one that is decided when the following are checked from the top. The
 authoritative definition is crates/agents-harness/src/i18n/language.rs of agents-harness.
@@ -426,14 +359,8 @@ authoritative definition is crates/agents-harness/src/i18n/language.rs of agents
 3. `[language] repository`.
 4. The default in the code (en).
 
-The notices of the bootstrap sh, which runs before the executable is started (it cannot start it, it cannot
-build it, or it installed mise), are decided in the same order. For 3, it reads with sed only the one line in the
-form that init writes (`repository = "ja"` or `"en"` in the `[language]` section), and if it cannot read it in
-that form, 4 is used. The default is en, so without reading it, only the notice when the harness cannot be
-started and the text of guard's deny would be in English in a ja clone, which would differ from the language of
-the executable. The TypeScript checkers do not read 3. When they are started
-from a subcommand of the executable, the executable passes the language it decided, including 3, through 1, so
-they decide by 1, 2 and 4 only when they are started directly.
+The notices of the bootstrap, which runs before the executable is started (it cannot start it, it cannot
+build it, or it installed mise), are decided in the same order.
 
 `[language] repository` also decides the language of the text that remains in the repository (commit messages
 and the comments of the settings template) and of the delivered documents and role prompts.
@@ -456,17 +383,10 @@ version pin file (.agents/harness/harness-pin.toml), and the head comment of the
 (.config/agent-harness-template.toml). The key lines of the template and the files and the field names of the
 record in the git-dir (`時刻:`, `バージョンアップ:`, `理由:`, `パス:`, `出力:`) are formats, so they do not change with the
 language. This keeps records written by sessions with a different settings language readable. The notice of the
-automatic update and the text of the reason field of the record are shown in the display language. init writes
-the template into a clone without settings, so its head comment is in the language that init decides (the next
-paragraph). The head comment of a file is drawn in the language at the time it is written, so after the
-language is changed, the comment of an existing file stays in the previous language until the file is written
-again (the version pin when init or sync --to writes it, the version pin file only when sync creates it, and the
-record of the template when template apply rewrites the record).
+automatic update and the text of the reason field of the record are shown in the display language. 
 
 For the delivered documents, role prompts, skills, and package.fragment.json, the translation in the language of
-this value is delivered if it exists, and otherwise the original, to the same destination (the rules for the location of
-translations and for the table are in
-[Writing documents / Translations are kept in pairs with the sections of the original](./documentation.md#translations-are-kept-in-pairs-with-the-sections-of-the-original)).
+this value is delivered if it exists, and otherwise the original, to the same destination .
 sync writes the delivered language to `language` in the version pin file (.agents/harness/harness-pin.toml) (a
 record without this line is read as delivered in ja). When this value is changed, `sync --check` shows a
 difference until sync is run (doctor's T10), and doctor's C33 reports the difference between the delivered
@@ -482,11 +402,14 @@ the target clone > the default in the code, uses the same language for the setti
 files, and the seeds, and writes the `repository` line in the template. It does not rewrite existing settings,
 so if `--language` differs from the language of the settings, it writes nothing and stops.
 
-To change the language after creating the repository, rewrite this value and run sync (the delivered documents
-and role prompts change), then check with `template apply --check` and run `template apply`. Until the seeds are
-applied, the table of contents of the AGENTS.md seed (the headings of the previous language) does not reach the
-headings of the delivered documents, so the document check (doctor's C21) fails, and doctor's C33 counts the
-seeds that are still versions in the previous language and reports fail.
+To change the language after creating the repository:
+
+1. Rewrite this value.
+2. Run sync (the delivered documents and role prompts change).
+3. Check with `template apply --check`.
+4. Run `template apply`.
+
+Until the seeds are applied, the table of contents of the AGENTS.md seed (the headings of the previous language) does not reach the headings of the delivered documents, so the document check (doctor's C21) fails, and doctor's C33 counts the seeds that are still versions in the previous language and reports fail.
 
 - Seeds that were not edited (still the version in the record of what was applied) are read as only outdated and
   change to the current version in the new language. The same holds in a clone without the record, if the file is
@@ -499,17 +422,8 @@ seeds that are still versions in the previous language and reports fail.
   (where the `repository` line is rewritten) almost always fall here.
 
 The environment is checked before the settings because the settings are shared within the repository and are
-not the place to decide the display language for each viewer. "Turning rules off with environment variables is
-not adopted" in [Turning behaviour on and off](#turning-behaviour-on-and-off) is a
-rule about how rules apply, and the display language does not change how rules apply. Decisions, values, exit
-codes, and the keys and values of doctor's `--json` do not change with the language. This is the same treatment
-as reading `{role}` of `[session]` from the environment.
-
-`AGENTS_HARNESS_LANG` exists to fix the language when the decision tables start the executable (the decision
-tables compare Japanese messages). `LC_ALL=C` is not used for this because it would also change the messages of
-child processes such as git. The messages of tools outside the harness, such as git, mise, and cargo, stay in the
-user's locale. The development tools in which the harness reads its own output (harness-only and check-derived)
-read doctor's `--json`, not the lines meant for people.
+not the place to decide the display language for each viewer. Decisions, values, exit
+codes, and the keys and values of doctor's `--json` do not change with the language.
 
 ## The language of text on GitHub
 
@@ -538,8 +452,7 @@ rejections. Issues, commit messages, documents, and the titles, bodies and comme
   translated.
 - What is output in English whatever the display language is: the one line typed into the pane as a notice (`[harness message] m-… arrived from …`) and the same line a woken Claude receives (hook message-wait).
   The standard output and standard error of the subcommands of `harness message` and `harness tasks` (the results, refusals and argument errors of `send`, `read` and `list`, and of `assign`, `reject`, `accept`, `withdraw`, `report`, `list` and `brief`,
-  including the head lines of `read` and the table of `list`). The reader is an agent, and when the body is English (the default), a frame that is only Japanese would mix two languages on one screen.
-  In the implementation, these two subcommands fix the display language to English before they print (the display language decided by the environment and the settings is not changed). The keys and values of `--json` do not change with the language to begin with.
+  including the head lines of `read` and the table of `list`). The reader is an agent, and when the body is English (the default), a frame that is only Japanese would mix two languages on one screen. The keys and values of `--json` do not change with the language to begin with.
 - What stays in the display language: the `--help` of these two subcommands (a usage document), the screen of `harness watch` and `harness sessions` (screens that people read), the output of hooks (except the notice line above), and
   the notice at the start of the session.
 - A clone that writes in Japanese writes `message = "ja"`. Doctor (C33) checks that a value that is not a language fails, and says in a note that the default English applies when it is not written.

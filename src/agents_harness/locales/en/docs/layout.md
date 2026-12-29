@@ -43,8 +43,7 @@ in neither are placed directly under the root.
     [Settings / The display language](./configuration.md#the-display-language)).
     The translations of the delivered files (the documents, the role prompts, the skills, and package.fragment.json)
     and the table of their sections, sections.toml, are also placed here, and in a clone whose settings language is
-    that language, the translations are delivered in place of the originals (→
-    [Writing documents / Translations are kept in pairs with the sections of the original](./documentation.md#translations-are-kept-in-pairs-with-the-sections-of-the-original)).
+    that language, the translations are delivered in place of the originals.
   - Ledgers: the feature registry (`src/agents_harness/harness-features.toml`), the list of files delivered to
     derived repositories (`src/agents_harness/harness-delivery.toml`), and the ledger of the units and past
     versions of the template seeds (`src/agents_harness/harness-template.toml`.

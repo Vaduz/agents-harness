@@ -66,8 +66,8 @@ en_hash = "70ac65c685a8"
 file = "src/agents_harness/docs/documentation.md"
 ja = "文書の書き方"
 en = "writing-documents"
-ja_hash = "9a74b06542fe"
-en_hash = "828c9f6031ca"
+ja_hash = "90ef7850f58c"
+en_hash = "16730e3705e3"
 
 [[section]]
 file = "src/agents_harness/docs/documentation.md"
@@ -80,15 +80,15 @@ en_hash = "1ffe15899c28"
 file = "src/agents_harness/docs/documentation.md"
 ja = "リンクはファイルと見出し込みで書く"
 en = "write-links-with-the-file-and-the-heading"
-ja_hash = "b432323285d6"
-en_hash = "158ff59d83c9"
+ja_hash = "1325feb3232b"
+en_hash = "671df65918d6"
 
 [[section]]
 file = "src/agents_harness/docs/documentation.md"
 ja = "issue-番号は書かず決定の記録を指す"
 en = "do-not-write-issue-numbers-point-to-the-decision-record"
-ja_hash = "437d1c5645b6"
-en_hash = "c758f32bf615"
+ja_hash = "9f4273906372"
+en_hash = "5f2bb3432f03"
 
 [[section]]
 file = "src/agents_harness/docs/documentation.md"
@@ -122,15 +122,15 @@ en_hash = "170f25bb98e3"
 file = "src/agents_harness/docs/documentation.md"
 ja = "使ってよい記法"
 en = "allowed-markup"
-ja_hash = "6eaa32f27a5f"
-en_hash = "36f6211ea717"
+ja_hash = "0a8ebe33e6e9"
+en_hash = "44d583c1e77b"
 
 [[section]]
 file = "src/agents_harness/docs/documentation.md"
 ja = "文書のチェック"
 en = "the-document-checks"
-ja_hash = "84a6337b97cd"
-en_hash = "3823f3e87e32"
+ja_hash = "8ee2ed79c01a"
+en_hash = "bc615fbf50b2"
 
 [[section]]
 file = "src/agents_harness/docs/documentation.md"
@@ -150,8 +150,8 @@ en_hash = "ea85fc0e71a0"
 file = "src/agents_harness/docs/documentation.md"
 ja = "定期精査で-commit-を止めるのは識別子だけ"
 en = "only-identifiers-block-a-commit-in-the-periodic-review"
-ja_hash = "b099a0abfc0c"
-en_hash = "d885878c88a8"
+ja_hash = "49989b3141e5"
+en_hash = "0530d51693e8"
 
 [[section]]
 file = "src/agents_harness/docs/documentation.md"
@@ -159,13 +159,6 @@ ja = "文書の中で例を書くとき"
 en = "when-writing-examples-in-documents"
 ja_hash = "9228622a3450"
 en_hash = "11e6ed1c068b"
-
-[[section]]
-file = "src/agents_harness/docs/documentation.md"
-ja = "訳は原文の節と対で持つ"
-en = "translations-are-kept-in-pairs-with-the-sections-of-the-original"
-ja_hash = "b516c2ea3d91"
-en_hash = "d246d392919c"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
@@ -178,29 +171,29 @@ en_hash = "ccdcebe2e4c7"
 file = "src/agents_harness/docs/configuration.md"
 ja = "設定ファイル"
 en = "the-settings-file"
-ja_hash = "c83e47b28328"
-en_hash = "58ddfab53a0c"
+ja_hash = "f187c0ef0fef"
+en_hash = "18fc696d6c59"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
 ja = "キーと既定値"
 en = "keys-and-defaults"
-ja_hash = "9889533a7f6c"
-en_hash = "79b689e71f65"
+ja_hash = "f845033ceaf3"
+en_hash = "d95e69afcbf2"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
 ja = "設定の編集"
 en = "editing-the-settings"
-ja_hash = "be1e6587562c"
-en_hash = "12e8620b6ccb"
+ja_hash = "cdfe969b576b"
+en_hash = "9d81d116baf6"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
 ja = "配布する設定のテンプレート"
 en = "the-distributed-settings-template"
-ja_hash = "44803213225b"
-en_hash = "522f12f1ff57"
+ja_hash = "e1f0152164ba"
+en_hash = "fcd0df2d1d01"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
@@ -213,8 +206,8 @@ en_hash = "c365c13ea342"
 file = "src/agents_harness/docs/configuration.md"
 ja = "ふるまいのオンとオフ"
 en = "turning-behaviour-on-and-off"
-ja_hash = "bbcbae596046"
-en_hash = "01c90b9c7e9a"
+ja_hash = "a63f125af7b4"
+en_hash = "fe3835e924a3"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
@@ -227,15 +220,15 @@ en_hash = "df8ff3545606"
 file = "src/agents_harness/docs/configuration.md"
 ja = "sessiongitlaunch-の節"
 en = "the-session-git-and-launch-sections"
-ja_hash = "7e851d20f4bb"
-en_hash = "bcbd2adc87b2"
+ja_hash = "2b8f2d78f970"
+en_hash = "913fe524ff61"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
 ja = "gitpre_commit-の節"
 en = "the-gitpre_commit-section"
-ja_hash = "3f3042c6a593"
-en_hash = "95e74e8fe12e"
+ja_hash = "04de2b1ffd61"
+en_hash = "0a723ee750c2"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
@@ -255,22 +248,22 @@ en_hash = "4e25cb96240f"
 file = "src/agents_harness/docs/configuration.md"
 ja = "watch-の節"
 en = "the-watch-section"
-ja_hash = "acabffa6e2b0"
-en_hash = "65d01db0fd1b"
+ja_hash = "35b87cd19cfe"
+en_hash = "9b0174b57828"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
 ja = "phase-の節"
 en = "the-phase-section"
-ja_hash = "dc79da620352"
-en_hash = "022b52305ad2"
+ja_hash = "41909da10efa"
+en_hash = "9419246f188d"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
 ja = "tasks-の節"
 en = "the-tasks-section"
-ja_hash = "0170df6b0abc"
-en_hash = "2dadd0954f43"
+ja_hash = "9647a8d3c464"
+en_hash = "9f1461e1eb99"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
@@ -283,8 +276,8 @@ en_hash = "cee37180a0a1"
 file = "src/agents_harness/docs/configuration.md"
 ja = "表示の言語"
 en = "the-display-language"
-ja_hash = "c85f03c47e3b"
-en_hash = "7889de8d8f87"
+ja_hash = "58b2a31f5599"
+en_hash = "56efa4d686de"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
@@ -297,8 +290,8 @@ en_hash = "5a8e6a6ec252"
 file = "src/agents_harness/docs/configuration.md"
 ja = "エージェントの間のメッセージの言語"
 en = "the-language-of-messages-between-agents"
-ja_hash = "1f412d9cd8e6"
-en_hash = "1937c313f56c"
+ja_hash = "7ac028f91e2a"
+en_hash = "1f2ada5a5add"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
@@ -311,106 +304,99 @@ en_hash = "5bdcf1b6bef1"
 file = "src/agents_harness/docs/checks.md"
 ja = "点検とチェック"
 en = "doctor-and-checks"
-ja_hash = "8e757878cf09"
-en_hash = "507480cd32d5"
+ja_hash = "c1f2816b4b96"
+en_hash = "34d86bc7790d"
 
 [[section]]
 file = "src/agents_harness/docs/checks.md"
 ja = "doctor-の観点と項目の状態"
 en = "aspects-and-item-states-of-doctor"
-ja_hash = "4cd9e6b3bc1a"
-en_hash = "c145f3118fcc"
+ja_hash = "7d431b2b8541"
+en_hash = "ac4d5c0c5a92"
 
 [[section]]
 file = "src/agents_harness/docs/checks.md"
 ja = "観点の結果"
 en = "aspect-results"
-ja_hash = "b7e567dfc4d7"
-en_hash = "831e20bacbcb"
+ja_hash = "b0f97571202e"
+en_hash = "9f74241f4c15"
 
 [[section]]
 file = "src/agents_harness/docs/checks.md"
 ja = "項目の状態"
 en = "item-states"
-ja_hash = "6e0e05c10b2f"
-en_hash = "d75b6f5b565d"
-
-[[section]]
-file = "src/agents_harness/docs/checks.md"
-ja = "点検が自分で壊れない形"
-en = "a-form-in-which-doctor-does-not-break-itself"
-ja_hash = "c9686f55cef6"
-en_hash = "999420fefbbc"
+ja_hash = "f5abfed5b4a2"
+en_hash = "5f8f210c59b2"
 
 [[section]]
 file = "src/agents_harness/docs/checks.md"
 ja = "doctor-の実行と出力"
 en = "running-doctor"
-ja_hash = "d11162483d7b"
-en_hash = "77bc2bf22d99"
+ja_hash = "731e5919751a"
+en_hash = "b41818ed02c7"
 
 [[section]]
 file = "src/agents_harness/docs/checks.md"
 ja = "ai-を呼ぶ項目"
 en = "items-that-call-the-ai"
-ja_hash = "0c680a72835e"
-en_hash = "500a309423ef"
+ja_hash = "0e62ae9591fd"
+en_hash = "35cdf9327cc6"
 
 [[section]]
 file = "src/agents_harness/docs/checks.md"
 ja = "commit-前のチェック"
 en = "checks-before-a-commit"
-ja_hash = "d717f1ff73b7"
-en_hash = "0525007726c2"
+ja_hash = "dc597ec24091"
+en_hash = "6bd6f60a9f90"
 
 [[section]]
 file = "src/agents_harness/docs/checks.md"
 ja = "実行中と失敗の出力"
 en = "output-while-running-and-on-failure"
-ja_hash = "d571e66aac08"
-en_hash = "f3a9c7159fcf"
+ja_hash = "361ac748c12a"
+en_hash = "2dd7b5a3ed59"
 
 [[section]]
 file = "src/agents_harness/docs/checks.md"
 ja = "フックの設定の読み取り"
 en = "reading-the-hook-settings"
-ja_hash = "4f96aba6ff07"
-en_hash = "aacd6ec3966c"
+ja_hash = "3bb860fd7369"
+en_hash = "92dc087a00bc"
 
 [[section]]
 file = "src/agents_harness/docs/checks.md"
 ja = "追加した行の-api-キーと秘密鍵の確認"
 en = "checking-added-lines-for-keys"
-ja_hash = "1fdd7cfab8f0"
-en_hash = "fbd9f3b02e87"
+ja_hash = "3f695109abd0"
+en_hash = "7ed4e0cba172"
 
 [[section]]
 file = "src/agents_harness/docs/checks.md"
 ja = "git-のフックと-steps"
 en = "git-hooks-and-steps"
-ja_hash = "da38a84b97e6"
-en_hash = "8c927a88a7e0"
+ja_hash = "03038e95cf39"
+en_hash = "5bbc1630d9a9"
 
 [[section]]
 file = "src/agents_harness/docs/checks.md"
 ja = "commit-を止める条件"
 en = "when-a-check-blocks-a-commit"
-ja_hash = "6452d592ae5d"
-en_hash = "13a369805beb"
+ja_hash = "0172139a06ac"
+en_hash = "06d970db39ef"
 
 [[section]]
 file = "src/agents_harness/docs/checks.md"
 ja = "commit-を止めない一覧を読む時点"
 en = "when-to-read-the-lists-that-do-not-block"
-ja_hash = "94fd7d3e2d76"
-en_hash = "a732bf2ef78d"
+ja_hash = "01b81b843f71"
+en_hash = "06df18429744"
 
 [[section]]
 file = "src/agents_harness/docs/checks.md"
 ja = "テーブルテストは失敗する例と通る例を持つ"
 en = "table-tests-hold-failing-and-passing-examples"
-ja_hash = "c964d88785db"
-en_hash = "1ba23270cc9e"
+ja_hash = "2d9c4c52e637"
+en_hash = "931629fc7d00"
 
 [[section]]
 file = "src/agents_harness/docs/multi-agent.md"
@@ -542,8 +528,8 @@ en_hash = "e9ee2210dacd"
 file = "src/agents_harness/docs/layout.md"
 ja = "置き場ごとの中身"
 en = "contents-of-each-location"
-ja_hash = "7d7870d30683"
-en_hash = "e2479b1a8f5e"
+ja_hash = "5b06869b3094"
+en_hash = "5a21041490fc"
 
 [[section]]
 file = "src/agents_harness/docs/layout.md"
@@ -1382,8 +1368,8 @@ en_hash = "230e6472abd0"
 file = "src/agents_harness/template/AGENTS.md.seed"
 ja = "点検とチェック"
 en = "doctor-and-checks"
-ja_hash = "1adee6552aef"
-en_hash = "d6c0f5cf07b2"
+ja_hash = "f9ee544c1942"
+en_hash = "33495f60fb60"
 
 [[section]]
 file = "src/agents_harness/template/AGENTS.md.seed"
@@ -1403,8 +1389,8 @@ en_hash = "34eb5c17e057"
 file = "src/agents_harness/template/AGENTS.md.seed"
 ja = "文書の書き方"
 en = "writing-documents"
-ja_hash = "74cd67239101"
-en_hash = "1fd90b6bbb9f"
+ja_hash = "2027f048ebb9"
+en_hash = "200f3567111a"
 
 [[section]]
 file = "src/agents_harness/template/AGENTS.md.seed"

@@ -1,5 +1,5 @@
 //! Translations of delivered documents, and the table mapping them to the sections of the original (→
-//! src/agents_harness/docs/documentation.md#訳は原文の節と対で持つ, docs/decisions/i18n.md#文書の訳は対応表で原文の節と対にし古さを検査で止める).
+//! docs/development.md#訳の対応表の決まり, docs/decisions/i18n.md#文書の訳は対応表で原文の節と対にし古さを検査で止める).
 //!
 //! - A translation goes under the package's `locales/<language>/`, at the same relative path as the original (the translation of the original
 //!   `src/agents_harness/<path>` is `src/agents_harness/locales/<language>/<path>`).
