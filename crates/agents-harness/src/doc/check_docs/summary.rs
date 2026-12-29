@@ -77,7 +77,7 @@ fn paths_text(path_count: usize, counts: &CodeCounts) -> String {
 fn names_text(looked: usize, skipped: usize) -> String {
     msg!(
         "docs.names",
-        "{looked} names（対象外 {skipped}）",
+        "{looked} names（チェックしなかった名前 {skipped} 件）",
         looked = looked,
         skipped = skipped
     )

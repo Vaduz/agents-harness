@@ -542,7 +542,11 @@ fn name_message_and_summary() {
     let rows = moved.rows();
     let detail = field(with_reason(&rows, "missing-name")[0], "detail").to_string();
     assert!(detail.contains("src/y.rs"), "{detail}");
-    assert!(moved.summary().contains("1 names（対象外 0）"), "{}", moved.summary());
+    assert!(
+        moved.summary().contains("1 names（チェックしなかった名前 0 件）"),
+        "{}",
+        moved.summary()
+    );
     let gone = docs_tree(
         &[
             ("a.md", "# 節\n\n`src/x.rs` の `find_root`。\n"),

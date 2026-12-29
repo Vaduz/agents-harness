@@ -18,17 +18,16 @@ const RUST_CRATE: &str = "crates/agents-harness/Cargo.toml";
 /// The id of the test stage when the coverage tools are present.
 const COVERAGE_STEP: &str = "rust-coverage";
 /// The one line the rust stage outputs on a machine without mise (do not turn red on a machine without the tools).
-const NO_MISE: &str = "echo 'mise が無いので、Rust の判定表は回していない'";
+const NO_MISE: &str = "echo 'mise が無いので、Rust のテストとチェックは実行していない'";
 /// The location of the dependencies of the TypeScript decision tables. `bun install` of tests/package.json creates it,
 /// and its postinstall makes the root's node_modules a symlink to it (because the .ts files of src/agents_harness that
 /// the decision tables import look up typescript there).
 const TS_DEPS: &str = "tests/node_modules";
 /// The one line the bun stage outputs in a clone that has not installed the decision tables' dependencies. Installing
 /// needs `bun install` and a network, so the stage does not install.
-const NO_TS_DEPS: &str =
-    "echo 'tests/node_modules が無いので、TypeScript の判定表は回していない（入れる: cd tests && bun install）'";
+const NO_TS_DEPS: &str = "echo 'tests/node_modules が無いので、TypeScript のテストは実行していない（インストールする: cd tests && bun install）'";
 /// The one line the bun stage outputs on a machine without bun.
-const NO_BUN: &str = "echo 'bun が無いので、TypeScript の判定表は回していない'";
+const NO_BUN: &str = "echo 'bun が無いので、TypeScript のテストは実行していない'";
 
 /// The form of a stage's command.
 enum Cmd {
