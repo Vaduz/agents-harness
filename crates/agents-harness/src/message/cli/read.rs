@@ -59,7 +59,7 @@ fn sender_info(from: &str, peers: &[Peer]) -> String {
         }
         None => msg!(
             "message.sender_gone",
-            "{from}（一覧に居ない。終了したか、起動係の外のセッション）",
+            "{from}（一覧に無い。終了したか、harness が起動していないセッション）",
             from = from
         ),
     }
@@ -255,7 +255,7 @@ mod tests {
         let sent = render(&message(), "codex-019a", &[peer()]);
         assert!(!sent.contains("--body-file"), "{sent}");
         // A sender no longer alive is named as such.
-        assert!(render(&message(), "claude-a81b", &[]).contains("一覧に居ない"));
+        assert!(render(&message(), "claude-a81b", &[]).contains("一覧に無い"));
     }
 
     #[test]
@@ -290,7 +290,7 @@ mod tests {
             assert_eq!(text.contains("送り直す"), resend, "{text}");
             assert_eq!(text.contains("reply-to"), resend, "{text}");
             assert!(
-                text.contains("harness（ハーネス自身") && !text.contains("一覧に居ない"),
+                text.contains("harness（ハーネス自身") && !text.contains("一覧に無い"),
                 "{text}"
             );
             let json = render_json(&answer, "claude-a81b", &[]);

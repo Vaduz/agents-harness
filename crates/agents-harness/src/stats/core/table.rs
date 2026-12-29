@@ -154,11 +154,11 @@ fn waiting(report: &Report) -> Vec<String> {
 }
 
 fn quota(report: &Report) -> Vec<String> {
-    let mut lines = vec![msg!("stats.quota_title", "quota の推移")];
+    let mut lines = vec![msg!("stats.quota_title", "クォータの推移")];
     if report.quota.is_empty() {
         lines.push(msg!(
             "stats.quota_none",
-            "  この期間の quota の読みは無い（watch が quota を読んでいないか、記録が始まる前）"
+            "  この期間のクォータの読みは無い（watch がクォータを読んでいないか、記録が始まる前）"
         ));
         return lines;
     }
@@ -230,7 +230,7 @@ mod tests {
     #[test]
     fn the_four_totals_are_all_in_the_text_with_what_is_not_known_said_and_not_zero() {
         let text = render(&sample(), "マシン全体", Sections::ALL);
-        for title in ["Issue ごとの所要", "セッションの 1 日", "ユーザ待ち", "quota の推移"] {
+        for title in ["Issue ごとの所要", "セッションの 1 日", "ユーザ待ち", "クォータの推移"] {
             assert!(text.contains(title), "{title}\n{text}");
         }
         // The Issue with a reading shows its figures; the one whose transcript cannot be read says so.
@@ -256,6 +256,6 @@ mod tests {
         };
         let text = render(&sample(), "x", only_wait);
         assert!(text.contains("ユーザ待ち"));
-        assert!(!text.contains("Issue ごとの所要") && !text.contains("quota の推移"));
+        assert!(!text.contains("Issue ごとの所要") && !text.contains("クォータの推移"));
     }
 }

@@ -52,7 +52,7 @@ pub fn first_prompt(task: &Task) -> Option<String> {
     }
     Some(msg!(
         "tasks.first_prompt",
-        "この clone（{clone}）の担当は Issue {issue}（作業中）です。harness tasks brief を打って、割り当て（差し戻しの後は差し戻しも）の内容を読んでください。読めなければ、担当の Issue を読んでください。着手の条件に従って、自分から着手し、終えたら、commit して push してから harness tasks report {issue} --summary <1 行の要約> で報告してください（--summary か --body-file が要ります）。",
+        "この clone（{clone}）の担当は Issue {issue}（作業中）です。harness tasks brief を実行して、割り当て（差し戻しの後は差し戻しも）の内容を読んでください。読めなければ、担当の Issue を読んでください。着手の条件に従って、自分から着手し、終えたら、commit して push してから harness tasks report {issue} --summary <1 行の要約> で報告してください（--summary か --body-file が要ります）。",
         clone = plain(&task.clone),
         issue = plain(&task.issue)
     ))

@@ -150,7 +150,7 @@ fn message_of(row: &toml::Table) -> Result<String, String> {
     let text = row
         .get("message")
         .and_then(|value| value.as_str())
-        .ok_or_else(|| msg!("schedule.message_missing", "message（届ける文）を文字列で書く"))?;
+        .ok_or_else(|| msg!("schedule.message_missing", "message（送る文）を文字列で書く"))?;
     check_body(text, MESSAGE_MAX).map_err(|why| msg!("schedule.message_bad", "message: {why}", why = why))?;
     Ok(text.to_string())
 }

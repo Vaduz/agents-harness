@@ -18,7 +18,7 @@ pub fn parse_issue(text: &str) -> Result<String, String> {
     } else {
         Err(msg!(
             "tasks.issue_form",
-            "Issue は番号か短い名札（英数字と . _ - を {max} 文字まで。先頭の # は付けてよい）で書く: {text}",
+            "Issue は番号か短い名前（英数字と . _ - を {max} 文字まで。先頭の # は付けてもよい）で書く: {text}",
             max = ISSUE_MAX,
             text = text
         ))

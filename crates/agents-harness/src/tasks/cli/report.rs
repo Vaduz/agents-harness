@@ -4,7 +4,7 @@
 use super::args::Common;
 use super::report_content::empty_refusal;
 use super::report_pr::judged_for;
-use super::session::{Setup, extra_text, join_body, message_language, not_recorded, plan, setup, stop};
+use super::session::{Setup, extra_text, join_body, message_language, not_recorded, plan, refused, send_failed, setup};
 use crate::iso;
 use crate::message::cli::send::report as print_sent;
 use crate::message::core::organizer::choose_in_clone;
@@ -27,12 +27,12 @@ fn unsaved(setup: &Setup) -> Result<Option<String>, String> {
     Ok(clone_hold(&changes, unpushed).map(|hold| match hold {
         Unsaved::Changes => msg!(
             "tasks.report_dirty",
-            "clone {clone} に commit していない変更がある。commit して push してから報告する",
+            "clone {clone} に commit していない変更がある。commit して push してから、harness tasks report をもう一度実行する",
             clone = setup.here.name
         ),
         Unsaved::Unpushed(count) => msg!(
             "tasks.report_unpushed",
-            "clone {clone} に、どの remote にも無い commit が {count} 件ある。push してから報告する",
+            "clone {clone} に、どの remote にも無い commit が {count} 件ある。push してから、harness tasks report をもう一度実行する",
             clone = setup.here.name,
             count = count
         ),
@@ -56,11 +56,11 @@ fn send_report(setup: &mut Setup, (issue, commit): (&str, &str), body: String, c
         return Ok(id.to_string());
     }
     let target = choose_in_clone(
-        setup.located().map_err(|why| stop(&why))?,
+        setup.located().map_err(|why| refused(&why))?,
         &setup.here.organizer_root,
         &setup.sender.ident,
     )
-    .map_err(|why| stop(&why))?
+    .map_err(|why| refused(&why))?
     .clone();
     if common.check {
         return Err(plan(&msg!(
@@ -72,7 +72,7 @@ fn send_report(setup: &mut Setup, (issue, commit): (&str, &str), body: String, c
             session = target.ident
         )));
     }
-    let (message, outcome) = setup.tell(&target, body, None).map_err(|why| stop(&why))?;
+    let (message, outcome) = setup.tell(&target, body, None).map_err(|why| send_failed(&why))?;
     print_sent(&outcome, &message);
     Ok(message.id)
 }
@@ -81,22 +81,22 @@ fn send_report(setup: &mut Setup, (issue, commit): (&str, &str), body: String, c
 pub fn report(issue: Option<&str>, summary: Option<String>, common: &Common) -> i32 {
     let mut setup = match setup() {
         Ok(setup) => setup,
-        Err(why) => return stop(&why),
+        Err(why) => return refused(&why),
     };
     let Place::Worker { number, .. } = setup.here.place.clone() else {
-        return stop(&msg!(
+        return refused(&msg!(
             "tasks.not_worker",
-            "harness tasks report は、Worker の clone から打つ。ここは {clone}",
+            "harness tasks report は Worker の clone で実行する。ここは {clone}",
             clone = setup.here.name
         ));
     };
     // A report with nothing the Organizer can judge by is refused here, on the arguments alone, before the sandbox split, so `--check` and the sandbox decide the same.
     let extra = match extra_text(common) {
         Ok(extra) => extra,
-        Err(why) => return stop(&why),
+        Err(why) => return refused(&why),
     };
     if let Some(why) = empty_refusal(summary.as_deref(), extra.as_deref(), common) {
-        return stop(&why);
+        return refused(&why);
     }
     let log = setup.log.clone();
     // Outside the sandbox the decision and the write are under one lock; inside, the log can only be read.
@@ -105,27 +105,27 @@ pub fn report(issue: Option<&str>, summary: Option<String>, common: &Common) -> 
     } else {
         match log.hold() {
             Ok(held) => Some(held),
-            Err(why) => return stop(&why),
+            Err(why) => return refused(&why),
         }
     };
     let events = held.as_ref().map_or_else(|| log.read().0, |held| held.read().0);
     let task = match open_task(&fold(&events), &setup.here.name, issue, &[Phase::Working]) {
         Ok(task) => task.clone(),
-        Err(refusal) => return stop(&refusal.text()),
+        Err(refusal) => return refused(&refusal.text()),
     };
     match unsaved(&setup) {
         Ok(None) => {}
-        Ok(Some(why)) => return stop(&why),
-        Err(why) => return stop(&why),
+        Ok(Some(why)) => return refused(&why),
+        Err(why) => return refused(&why),
     }
     // The PR flow adds what only it can check: the branch, what follows the default branch, and the pull request.
     let judged = match judged_for(&setup, &task) {
         Ok(judged) => judged,
-        Err(why) => return stop(&why),
+        Err(why) => return refused(&why),
     };
     let commit = match head(&setup) {
         Ok(commit) => commit,
-        Err(why) => return stop(&why),
+        Err(why) => return refused(&why),
     };
     let lang = message_language();
     let own = msg_in!(
@@ -251,15 +251,15 @@ fn in_sandbox(
     common: &Common,
 ) -> i32 {
     if common.record_only.is_some() {
-        return stop(&msg!(
+        return refused(&msg!(
             "tasks.sandbox_record_only",
-            "Codex の sandbox の中では --record-only は使えない（記録は Stop の hook が書く）"
+            "Codex の sandbox の中では --record-only を使えない（記録はターンの終わりにフックが書く）"
         ));
     }
     if common.check {
         return plan(&msg!(
             "tasks.check_report_outbox",
-            "Codex の sandbox の中なので、メッセージと記録を送り箱に残す（Issue {issue}、commit {commit}）。宛先の解決・通知・記録は、Stop の hook が行う",
+            "Codex の sandbox の中なので、メッセージと記録を送り箱に残す（Issue {issue}、commit {commit}）。宛先の解決・通知・記録は、ターンの終わりにフックが行う",
             issue = issue,
             commit = commit
         ));
@@ -283,7 +283,7 @@ fn in_sandbox(
     };
     // The record first: a message that was written without its record would be delivered and never recorded.
     if let Err(why) = task_outbox::write(&setup.dirs.outbox, &setup.sender.ident, &record) {
-        return stop(&why);
+        return refused(&why);
     }
     match message_outbox::write(&setup.dirs.outbox, &setup.sender.ident, &entry) {
         Ok(path) => {
@@ -291,12 +291,12 @@ fn in_sandbox(
                 "{}",
                 msg!(
                     "tasks.report_outboxed",
-                    "Codex の sandbox の中なので、報告を送り箱 {path} に残した。Organizer への伝達と記録は、ターンの終わりに Stop の hook が行う",
+                    "Codex の sandbox の中なので、報告を送り箱 {path} に残した。ターンの終わりにフックが Organizer へ送り、記録する",
                     path = path.display()
                 )
             );
             0
         }
-        Err(why) => stop(&why),
+        Err(why) => refused(&why),
     }
 }

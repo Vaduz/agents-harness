@@ -17,27 +17,58 @@ use cli::args::{Request, read_request};
 pub fn description() -> String {
     msg!(
         "message.help",
-        "Claude と Codex のセッションの間でメッセージを送る（どちら向きでも。送り手と宛先は、このマシンで生きている対話のセッション）。
+        "このマシンで動いている Claude と Codex のセッションの間で、メッセージを送る。
 
-    harness message send --to <宛先> [--reply-to <id>] [--check] [--body <文> | --body-file <パス>]   送る（どちらも無ければ標準入力）
-    harness message read [<id>…] [--json]      自分宛てと自分が送ったメッセージを読む（id を省くと、自分宛てで読んでいないもの）
-    harness message list [--pending] [--with <宛先>] [--json]   本文を除いた一覧
+    harness message send --to <宛先> [--reply-to <id>] [--check] [--body <文> | --body-file <パス>]
+    harness message read [<id>…] [--json]
+    harness message list [--pending] [--with <宛先>] [--json]
 
-宛先 `--to` は、claude-<会話の id>・codex-<会話の id>・会話の id の先頭 8 桁以上（一意なとき）・organizer（送り手と同じ tmux セッションの Organizer）・
-worker:<番号>（restart --worker と同じ数え方）・ペイン id（%17）のどれか。候補が複数・無い・自分・ペインが無いときは、理由を出して終了コード 1 で止める。
-送り手は harness がプロセスから決める（--from は無い）。本文は 32 KiB まで。制御文字（改行と tab を除く）は断る。
+サブコマンド:
+- send: 送る。--body も --body-file も無ければ、標準入力を本文にする。
+- read: 自分宛てのメッセージと、自分が送ったメッセージを表示する。id を省くと、自分宛てで読んでいないもの。
+- list: 本文を除いた一覧を表示する。
 
-送ると、本文は置き場（XDG_STATE_HOME の下。無ければ ~/.local/state の下の agents-harness/messages/）に書き、宛先が idle のときだけ、宛先のペインへ通知の 1 行を打つ。
-本文は打たない。宛先が idle でないとき（busy・waiting・shell・状態が分からない）・コピーモード・直近 10 秒以内に人がキーを押したペインは、打たずに保留する。
-保留したメッセージは、宛先の Stop の hook が後で通知する。Claude には hook message-wait（asyncRewake。待つ間に保留が現れたら Claude を動かす。非対話の claude -p では待たず、保留を 1 回だけ探す）、Codex には hook message-stop（ターンの終わりに送り箱を届け、idle になるのを待って通知の 1 行を打つ）。
-Claude のターンが API の失敗で終わったときは、同じ message-wait が StopFailure で走り、1 分・5 分・15 分・1 時間の間隔を空けて、読んでいないメッセージの通知で Claude を動かす（続けて 5 回目の失敗からは動かさない）。
-受け手は通知の 1 行にある id を harness message read で読み、返信は harness message send --to <送り手> --reply-to <id> で送る。
-送り手が harness のメッセージ（送り箱の件を届けられなかった理由の答え）には返信できないので、read は返信のコマンドを出さない。元の件の --to を直して送り直す。
-本文を --body に書くより、--body-file（Write で書いたファイル）か標準入力が安全。
---check は、送り手・宛先・すること（通知する・保留する・止める理由）を出し、何も書かない。ディレクトリも作らない。
-Codex の sandbox の中では、宛先を解決も通知もできないので、送り箱（TMPDIR の下。無ければ /tmp の下の agents-harness-<uid>/outbox/）に 1 件残して 0 で終わる。
-read と list は読むだけで、sandbox の中でも動く。/proc の無い OS（macOS）では、send は止める。
-終了コード: 受け付けたとき（通知したか保留したか）は 0、止めたときは 1、引数の誤りは 2。"
+宛先（--to）は、次のどれか:
+- claude-<会話の id>、codex-<会話の id>
+- 会話の id の先頭 8 桁以上（1 つに決まるとき）
+- organizer（送り手と同じ tmux セッションの Organizer）
+- worker:<番号>（restart --worker と同じ番号）
+- ペイン id（%17）
+宛先が無い・複数ある・自分自身・ペインが無いときは、送らずに終了コード 1 で終わる。
+
+通知:
+- 本文は、clone の外のファイル（agents-harness/messages/。XDG_STATE_HOME の下、無ければ ~/.local/state の下）に書く。ペインには入力しない。
+- 宛先が idle なら、宛先のペインに通知の 1 行を入力する。
+- 宛先が idle でない・ペインがコピーモード・直近 10 秒以内に人がキーを押した、のどれかなら、保留する。保留したメッセージは、宛先のフックが後で通知する。
+- 宛先の Claude のターンが API の失敗で終わったときは、1 分・5 分・15 分・1 時間の間隔を空けて、読んでいないメッセージを通知する。5 回目の連続した失敗からは通知しない。
+
+返信:
+- 受け手は、通知の 1 行にある id を harness message read で読み、harness message send --to <送り手> --reply-to <id> で返信する。
+- 送り手が harness のメッセージには返信できない。元のメッセージの --to を直して送り直す。
+
+制限:
+- 送り手は、プロセスから決める（--from は無い）。
+- 本文は 32 KiB まで。改行と tab を除く制御文字は使えない。
+- /proc の無い OS（macOS）では、send できない。read と list は使える。
+
+Codex の sandbox の中:
+- send は、送り箱（TMPDIR の下、無ければ /tmp の下の agents-harness-<uid>/outbox/）に 1 件残して終了コード 0 で終わる。sandbox の外のフックが宛先を決めて通知する。
+- read と list は、そのまま使える。
+
+オプション:
+    --check      send で、送り手・宛先・すること（通知・保留）か止める理由を表示し、何も書かない
+    --pending    list で、保留中のものだけを表示する
+    --with <宛先>   list で、その相手とのものだけを表示する
+    --json       read と list の結果を JSON で出力する
+
+本文は、--body に書くより、--body-file（Write で書いたファイル）か標準入力で渡す。shell が本文を解釈しない。
+
+終了コード:
+    0  受け付けた（通知したか保留した）
+    1  止めた
+    2  引数の誤り
+
+詳しくは {ref:src/agents_harness/docs/multi-agent.md#メッセージの流れ} を参照。"
     )
 }
 

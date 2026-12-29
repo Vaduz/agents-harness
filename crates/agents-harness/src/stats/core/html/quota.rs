@@ -63,14 +63,14 @@ fn quota_chart(report: &Report, series: &QuotaSeries) -> String {
 
 pub(super) fn quota(report: &Report) -> String {
     let mut out = Html::default();
-    out += format!("<h2>{}</h2>", escape(&msg!("stats.quota_title", "quota の推移")));
+    out += format!("<h2>{}</h2>", escape(&msg!("stats.quota_title", "クォータの推移")));
     if report.quota.is_empty() {
         out += format!(
             "<p class=\"muted\">{}</p>",
             escape(
                 msg!(
                     "stats.quota_none",
-                    "  この期間の quota の読みは無い（watch が quota を読んでいないか、記録が始まる前）"
+                    "  この期間のクォータの読みは無い（watch がクォータを読んでいないか、記録が始まる前）"
                 )
                 .trim()
             )

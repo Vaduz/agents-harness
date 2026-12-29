@@ -83,11 +83,7 @@ pub fn reset(clone: &Path, merged: &str, branch: Option<&str>) -> Outcome {
     ];
     for (args, seconds) in steps {
         if !git_ok(clone, args, seconds) {
-            return left(msg!(
-                "tasks.reset_step",
-                "git {args} が通らなかった",
-                args = args.join(" ")
-            ));
+            return left(msg!("tasks.reset_step", "git {args} が失敗した", args = args.join(" ")));
         }
     }
     let deleted = target.filter(|name| git_ok(clone, &["branch", "-D", name], 20));

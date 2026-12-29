@@ -60,7 +60,7 @@ pub fn default_branch(root: &Path) -> Result<String, String> {
         .ok_or_else(|| {
             msg!(
                 "tasks.no_default_branch",
-                "既定のブランチを決められない（origin/HEAD も origin/main も origin/master も無い）"
+                "既定のブランチを決められない（origin/HEAD も origin/main も origin/master も無い）。git remote set-head origin -a を実行する"
             )
         })
 }
@@ -92,7 +92,7 @@ pub fn follows(root: &Path, default: &str, fetch: bool) -> Result<Follows, Strin
         if fetched.is_none() {
             return Err(msg!(
                 "tasks.fetch_failed",
-                "git fetch origin {default} に失敗した。branch が origin/{default} の先頭を持っているか確かめられない",
+                "git fetch origin {default} に失敗したので、branch が origin/{default} の先頭を含むかを確認できない。fetch できるようにしてから、もう一度実行する",
                 default = default
             ));
         }

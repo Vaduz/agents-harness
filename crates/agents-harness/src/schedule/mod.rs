@@ -11,17 +11,43 @@ use cli::args::{Request, read_request};
 pub fn description() -> String {
     msg!(
         "schedule.help",
-        "決まった時刻の依頼を、watch が、そのリポジトリの Organizer へメッセージで届ける。届けるのは文だけで、ハーネスはコマンドもスクリプトも実行しない。
+        "決まった時刻の依頼を、watch が、そのリポジトリの Organizer にメッセージで送る。送るのは文だけで、ハーネスはコマンドもスクリプトも実行しない。
 
-    harness schedule list [--json] [--check]   依頼と、承認したか、次の回、最後の結果（--check は設定の誤りだけを見る）
-    harness schedule approve [--check]         承認を待つ依頼を、全文を見せて、端末で承認する（--check は何も書かない）
+    harness schedule list [--json] [--check]
+    harness schedule approve [--check]
 
-依頼は設定の [[schedule.items]] に書く: name・message と、at（\"HH:MM\"。days に曜日の並びも書ける）か every_hours（1・2・3・4・6・8・12）のどちらか。cron 式は読まない。時刻はマシンの地方時。
-既定は依頼が 1 件も無いこと。[schedule] late_hours（既定 12）を過ぎた回は届けない。[watch] schedule = false で、watch の配信を止める。
-承認: 依頼の文はリポジトリに commit されるので、持ち主が承認した定義（name・時刻・文の全部の hash）だけを届ける。新しい依頼と、直した依頼は、承認し直すまで届かない（watch が、変わるたびに 1 回だけ画面に出す）。
-承認は、標準入力と標準出力がどちらも端末のときだけ受け付け、文の全文を見せてから yes を求める（エージェントの Bash の道具も、Claude Code の ! も、出力を取り込むので断られる。エージェントの外の、別のペインやシェルで打つ）。承認と配信の記録は、リポジトリごとに 1 つの追記だけのファイル（XDG_STATE_HOME の下。無ければ ~/.local/state の下の agents-harness/schedule/<リポジトリ>/events.jsonl）で、clone の外にある。
-届く文は、頭の 1 行に、予定の名前と回・設定の依頼で持ち主が承認したこと・ユーザの指示ではないことを書き、罫線の間に文を置く。Organizer が busy のときは、メッセージの保留に任せる。逃した回は、最新の 1 回だけを届け、古い回は取り戻さない。
-終了コード: 受け付けたときは 0、断ったとき・設定に誤りがあるときは 1、引数の誤りは 2。"
+サブコマンド:
+- list: 依頼ごとの、承認の状態・次の回・最後の結果を表示する。
+- approve: 承認を待つ依頼の全文を表示し、ターミナルで承認する。
+
+設定（[[schedule.items]]）:
+- name と message。
+- at（\"HH:MM\"。days に曜日の並びも書ける）か every_hours（1・2・3・4・6・8・12）のどちらか 1 つ。cron 式は使えない。時刻はマシンの地方時。
+- [schedule] late_hours（既定 12）時間を超えて遅れた回は送らない。
+- [watch] schedule = false で、watch が送るのを止める。
+書かなければ、依頼は無い。
+
+承認:
+- 持ち主が承認した定義（name・時刻・文の hash）だけを送る。新しい依頼と直した依頼は、承認し直すまで送らない。watch は、変わるたびに 1 回だけ画面に表示する。
+- 標準入力と標準出力がどちらもターミナルのときだけ受け付ける。エージェントの Bash のツールと Claude Code の ! は出力を読み取るので止める。エージェントの外の、別のペインかシェルで実行する。
+
+送り方:
+- 文の前の 1 行に、依頼の名前と回、持ち主が承認した設定の依頼であること、ユーザの指示ではないことを書く。
+- Organizer が busy のときは、メッセージの保留に任せる。
+- 送らなかった回は、最新の 1 回だけを送る。
+
+記録は、clone の外の、リポジトリごとの追記だけのファイル agents-harness/schedule/<リポジトリ>/events.jsonl（XDG_STATE_HOME の下。無ければ ~/.local/state の下）。
+
+オプション:
+    --check   list: 設定の誤りだけをチェックする。approve: 何も書かない
+    --json    list の結果を JSON で出力する
+
+終了コード:
+    0  受け付けた
+    1  止めた、または設定に誤りがある
+    2  引数の誤り
+
+詳しくは {ref:src/agents_harness/docs/multi-agent.md#organizer-と-worker} を参照。"
     )
 }
 

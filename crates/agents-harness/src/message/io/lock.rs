@@ -48,7 +48,7 @@ pub fn acquire(path: &Path, wait: Duration) -> Result<Lock, String> {
         if start.elapsed() >= wait {
             return Err(msg!(
                 "message.lock_timeout",
-                "別の harness message が lock（{path}）を持っていて、{seconds} 秒待っても取れない",
+                "別の harness message が lock（{path}）を持っていて、{seconds} 秒待っても取れない。少し待って、もう一度実行する",
                 path = path.display(),
                 seconds = wait.as_secs()
             ));

@@ -108,7 +108,7 @@ pub fn search_text(hits: &[Hit], total: usize, offset_minutes: i32, all: bool) -
     }
     out.push(msg!(
         "recall.count",
-        "{shown} 件を出した（一致は {total} 件。--limit で増やす）",
+        "{shown} 件を表示した（一致は {total} 件。--limit で増やす）",
         shown = hits.len(),
         total = total
     ));
@@ -172,7 +172,7 @@ pub fn list_line(kept: &Kept, offset_minutes: i32) -> String {
     let head = &kept.head;
     let time = |item: Option<&Item>| item.map_or("-".to_string(), |item| local(&item.time, offset_minutes));
     let imported = if head.imported {
-        format!("  {}", msg!("recall.imported", "取り込み"))
+        format!("  {}", msg!("recall.imported", "インポート"))
     } else {
         String::new()
     };

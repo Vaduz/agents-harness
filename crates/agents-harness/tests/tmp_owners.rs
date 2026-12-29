@@ -18,7 +18,7 @@ use std::time::{Duration, UNIX_EPOCH};
 use common::live_claude::{Sleeper, spawn_retrying, start_ticks};
 use common::{Scratch, bin, text, write};
 
-const NOTE: &str = "\n※ 生きているセッションのディレクトリは触らない（idle は入力待ちで、生きている）。\n";
+const NOTE: &str = "\n※ 生きているセッションのディレクトリは、変更も削除もしない（idle は入力待ちで、生きている）。\n";
 
 fn run(scratch: &Scratch, cwd: &Path) -> Output {
     run_with(scratch, cwd, &[])
@@ -154,7 +154,7 @@ fn owners_by_session_records() {
     let rows: [(&str, String, String, String); 6] = [
         (
             "claude-aaaaaaaa-nobody",
-            "死んでいる".to_string(),
+            "終了している".to_string(),
             "不明".to_string(),
             "aaaaaaaa (記録なし)".to_string(),
         ),
@@ -166,7 +166,7 @@ fn owners_by_session_records() {
         ),
         (
             "claude-cccccccc-reused",
-            "死んでいる".to_string(),
+            "終了している".to_string(),
             "不明".to_string(),
             format!("cccccccc-0000-reused / pid {pid} / reused"),
         ),
@@ -178,7 +178,7 @@ fn owners_by_session_records() {
         ),
         (
             "claude-eeeeeeee-notclaude",
-            "死んでいる".to_string(),
+            "終了している".to_string(),
             "不明".to_string(),
             format!("eeeeeeee-0000-other / pid {other_pid} / notclaude"),
         ),
@@ -204,7 +204,7 @@ fn owners_by_session_records() {
         .lines()
         .find(|line| line.starts_with("claude-bbbbbbbb-live"))
         .unwrap();
-    assert!(line.contains("死んでいる"), "{line}");
+    assert!(line.contains("終了している"), "{line}");
 }
 
 #[test]
@@ -250,7 +250,7 @@ fn the_claude_home_that_claude_config_dir_names_is_the_one_read() {
     for vars in [vec![], vec![("CLAUDE_CONFIG_DIR", Path::new(""))]] {
         let default = owner(&vars);
         assert!(
-            default.contains("死んでいる") && default.contains("bbbbbbbb-0000-decoy"),
+            default.contains("終了している") && default.contains("bbbbbbbb-0000-decoy"),
             "{default}"
         );
     }

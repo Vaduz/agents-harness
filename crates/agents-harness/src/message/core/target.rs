@@ -159,7 +159,7 @@ pub fn resolve<'a>(text: &str, peers: &'a [Peer], me: &Me, worker_clone: Option<
         Stop::None => not_found(text, &query, me),
         Stop::Several(many) => msg!(
             "message.to_ambiguous",
-            "--to {text} に当たるセッションが {count} 個ある: {list}。もっと長い前置きか、正規の識別子で書く",
+            "--to {text} に合うセッションが {count} 個ある: {list}。もっと長い先頭部分か、claude-<会話の id> の形で書く",
             text = text,
             count = many.len(),
             list = many
@@ -187,7 +187,7 @@ fn not_found(text: &str, query: &Query, me: &Me) -> String {
         ),
         _ => msg!(
             "message.to_none",
-            "--to {text} に当たる生きている対話のセッションが無い（harness sessions で確認する）",
+            "--to {text} に合う、動いている対話のセッションが無い（harness sessions で確認する）",
             text = text
         ),
     }
