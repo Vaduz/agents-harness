@@ -104,7 +104,7 @@ en_hash = "4188c30ebe2d"
 file = "README.ja.md"
 ja = "始める"
 en = "getting-started"
-ja_hash = "419590a2c181"
+ja_hash = "5f7c877c0789"
 en_hash = "49605952f2e4"
 
 [[section]]
@@ -139,260 +139,386 @@ en_hash = "bfb2b9320b11"
 file = "docs/install.md"
 ja = "ハーネスのインストール"
 en = "installing-the-harness"
-ja_hash = "d2786a0cc37b"
-en_hash = "ab04de6f0279"
+ja_hash = "f40738121b6f"
+en_hash = "4e884ae3af91"
 
 [[section]]
 file = "docs/install.md"
 ja = "入れたリポジトリに置かれるファイル"
 en = "files-placed-in-an-installed-repository"
-ja_hash = "96d7f05473b9"
-en_hash = "b1219a8c493e"
+ja_hash = "618d7ecf2577"
+en_hash = "5d8277e58d67"
 
 [[section]]
 file = "docs/install.md"
 ja = "init-後のファイル構成と役割"
 en = "the-files-and-their-roles-after-init"
-ja_hash = "d54f2c661dc0"
-en_hash = "a4524833ddbb"
+ja_hash = "a63532e36038"
+en_hash = "2cb38e25896a"
 
 [[section]]
 file = "docs/install.md"
 ja = "必要なものと動く環境"
 en = "requirements-and-supported-environments"
-ja_hash = "afd9856df344"
-en_hash = "fbb7629bc55a"
+ja_hash = "28ba2ffed403"
+en_hash = "5128a49992c7"
 
 [[section]]
 file = "docs/install.md"
 ja = "ハーネスの-cli-を入れる"
 en = "install-the-harness-cli"
-ja_hash = "5aec7ecd60ab"
-en_hash = "9ec78ecb4b63"
+ja_hash = "44539bb85049"
+en_hash = "7d56be5f774a"
 
 [[section]]
 file = "docs/install.md"
 ja = "新しく作る"
 en = "create-a-new-repository"
-ja_hash = "4f8ee203e079"
-en_hash = "3ec37fce2337"
+ja_hash = "3ebfbd24ee3a"
+en_hash = "a154827d245d"
 
 [[section]]
 file = "docs/install.md"
-ja = "既存のリポジトリに当てる"
+ja = "既存のリポジトリに適用する"
 en = "apply-to-an-existing-repository"
-ja_hash = "5bfde9f2866e"
-en_hash = "5afc3c15588b"
+ja_hash = "f8bfa978d6b0"
+en_hash = "105c43943701"
 
 [[section]]
 file = "docs/install.md"
-ja = "道具を入れる"
+ja = "ツールを入れる"
 en = "install-the-tools"
-ja_hash = "3c98550cc49f"
-en_hash = "1faf49e9c40e"
+ja_hash = "d3c7be6dfc8d"
+en_hash = "2ad70ae83905"
 
 [[section]]
 file = "docs/install.md"
 ja = "入れた後の確認"
 en = "check-after-installation"
-ja_hash = "19bae7768f00"
-en_hash = "3d5925abbbc9"
+ja_hash = "f4e062dc9ab5"
+en_hash = "ffab93a5ce1c"
 
 [[section]]
 file = "docs/dashboard.md"
 ja = "dashboardharness-watch"
 en = "dashboard-harness-watch"
-ja_hash = "7c4587437574"
-en_hash = "3d3e05e5e46e"
+ja_hash = "3abeddf663f4"
+en_hash = "e516c6fd228d"
 
 [[section]]
 file = "docs/dashboard.md"
 ja = "使い方"
 en = "how-to-use-it"
-ja_hash = "16c5c9c23798"
-en_hash = "0aabaa8c853b"
+ja_hash = "0ba9c23e29da"
+en_hash = "0e9d49b876e3"
 
 [[section]]
 file = "docs/dashboard.md"
 ja = "見えるもの"
 en = "what-you-see"
-ja_hash = "3c00feb69b3a"
-en_hash = "1024928660f4"
+ja_hash = "8e0a7bdd427a"
+en_hash = "e0edac63632d"
+
+[[section]]
+file = "docs/dashboard.md"
+ja = "セッションの行"
+en = "session-rows"
+ja_hash = "11f114713f2e"
+en_hash = "7389cf385bff"
+
+[[section]]
+file = "docs/dashboard.md"
+ja = "マシン"
+en = "machine"
+ja_hash = "43e66ef6250a"
+en_hash = "d65d13127db5"
+
+[[section]]
+file = "docs/dashboard.md"
+ja = "quota-と-cli-と-status"
+en = "quota-cli-and-status"
+ja_hash = "de38f4afdacb"
+en_hash = "96fc7b70d3f1"
+
+[[section]]
+file = "docs/dashboard.md"
+ja = "イベントの記録"
+en = "event-records"
+ja_hash = "bc7a9880c688"
+en_hash = "2f09bd8fc82b"
+
+[[section]]
+file = "docs/dashboard.md"
+ja = "watch-がする通知と依頼"
+en = "notices-and-requests-that-watch-sends"
+ja_hash = "94a7a6536adc"
+en_hash = "97b098ab33bc"
 
 [[section]]
 file = "docs/dashboard.md"
 ja = "キーと操作"
 en = "keys-and-operations"
-ja_hash = "3c51e442e134"
-en_hash = "d480d8b8876b"
-
-[[section]]
-file = "docs/dashboard.md"
-ja = "遅れたセッションの自動の再起動"
-en = "automatic-restart-of-sessions-that-are-behind"
-ja_hash = "270bb95394f5"
-en_hash = "23678744d196"
-
-[[section]]
-file = "docs/dashboard.md"
-ja = "clone-の群"
-en = "groups-of-clones"
-ja_hash = "5e6eb32433c5"
-en_hash = "66ac83c91a62"
-
-[[section]]
-file = "docs/dashboard.md"
-ja = "pull-を-on-にする条件と置き場"
-en = "when-to-turn-pull-on-and-where"
-ja_hash = "f73622ae6ce3"
-en_hash = "9ab153360383"
-
-[[section]]
-file = "docs/dashboard.md"
-ja = "blocked"
-en = "blocked"
-ja_hash = "9a73aa8b2ae5"
-en_hash = "c80892b8cab8"
-
-[[section]]
-file = "docs/dashboard.md"
-ja = "afterpull"
-en = "afterpull"
-ja_hash = "30d49aa7eaaf"
-en_hash = "1451460af960"
-
-[[section]]
-file = "docs/dashboard.md"
-ja = "dev-サーバ"
-en = "dev-servers"
-ja_hash = "01cae48bb5a2"
-en_hash = "20aa20eb5ab9"
-
-[[section]]
-file = "docs/dashboard.md"
-ja = "例"
-en = "examples"
-ja_hash = "4944aebe2cb7"
-en_hash = "b94c6035096b"
-
-[[section]]
-file = "docs/dashboard.md"
-ja = "確認するフラグ"
-en = "flags-for-checking"
-ja_hash = "8402ae617834"
-en_hash = "a347d394d6cd"
+ja_hash = "d4ff638d6a8a"
+en_hash = "ea3d1d78675f"
 
 [[section]]
 file = "docs/dashboard.md"
 ja = "ブラウザから-tmux-のセッションを操作する"
 en = "operating-the-tmux-session-from-a-browser"
-ja_hash = "189859deec91"
-en_hash = "b4b275171d11"
+ja_hash = "66867eb837cc"
+en_hash = "acc3883c85fc"
+
+[[section]]
+file = "docs/dashboard.md"
+ja = "別のデバイスから開く"
+en = "opening-it-from-another-device"
+ja_hash = "79c70dd4bb3d"
+en_hash = "d02b253a8721"
+
+[[section]]
+file = "docs/dashboard.md"
+ja = "遅れたセッションの自動の再起動"
+en = "automatic-restart-of-sessions-that-are-behind"
+ja_hash = "e14e015b5895"
+en_hash = "b352119c41e5"
+
+[[section]]
+file = "docs/dashboard.md"
+ja = "再起動する条件"
+en = "when-a-session-is-restarted"
+ja_hash = "149cac7ad376"
+en_hash = "e0869197abb7"
+
+[[section]]
+file = "docs/dashboard.md"
+ja = "再起動で変わるもの"
+en = "what-a-restart-changes"
+ja_hash = "e5ead6c014be"
+en_hash = "5ba780872873"
+
+[[section]]
+file = "docs/dashboard.md"
+ja = "止め方"
+en = "how-to-stop-it"
+ja_hash = "377f4a38a158"
+en_hash = "d4fc980e4c1a"
+
+[[section]]
+file = "docs/dashboard.md"
+ja = "clone-グループ"
+en = "clone-groups"
+ja_hash = "8e908caa54a6"
+en_hash = "b0f695db6a92"
+
+[[section]]
+file = "docs/dashboard.md"
+ja = "pull-を-on-にする条件と設定場所"
+en = "when-to-turn-pull-on-and-where-to-set-it"
+ja_hash = "7d886590861b"
+en_hash = "378d35ce340d"
+
+[[section]]
+file = "docs/dashboard.md"
+ja = "merge-が失敗したとき"
+en = "when-a-merge-fails"
+ja_hash = "e4a07a177ea5"
+en_hash = "fb70df5c9550"
+
+[[section]]
+file = "docs/dashboard.md"
+ja = "pull-の流れ"
+en = "the-sequence-of-a-pull"
+ja_hash = "808c1c850660"
+en_hash = "4aff56269589"
+
+[[section]]
+file = "docs/dashboard.md"
+ja = "pull-の外で-head-が進んだとき"
+en = "when-head-advances-outside-a-pull"
+ja_hash = "5e78b7288bb2"
+en_hash = "8556aba35b1b"
+
+[[section]]
+file = "docs/dashboard.md"
+ja = "blocked"
+en = "blocked"
+ja_hash = "0adf19b1aba5"
+en_hash = "f96e252313cd"
+
+[[section]]
+file = "docs/dashboard.md"
+ja = "afterpull"
+en = "afterpull"
+ja_hash = "2dfd8fb904ad"
+en_hash = "c12a24fd0104"
+
+[[section]]
+file = "docs/dashboard.md"
+ja = "dev-サーバ"
+en = "dev-servers"
+ja_hash = "6e25ecce4ef0"
+en_hash = "88215166dbf8"
+
+[[section]]
+file = "docs/dashboard.md"
+ja = "どの変更で再起動するか"
+en = "which-changes-restart-a-server"
+ja_hash = "92979cb14a79"
+en_hash = "b5c37f54c577"
+
+[[section]]
+file = "docs/dashboard.md"
+ja = "コマンドの環境"
+en = "the-environment-of-the-commands"
+ja_hash = "41a41f3f8100"
+en_hash = "5cc1b5bee9af"
+
+[[section]]
+file = "docs/dashboard.md"
+ja = "サーバを設定せずに起動する"
+en = "starting-a-server-without-settings"
+ja_hash = "0a69edc3efe6"
+en_hash = "e01fd96a1c57"
+
+[[section]]
+file = "docs/dashboard.md"
+ja = "アクセスログ"
+en = "access-logs"
+ja_hash = "5668897ecb5c"
+en_hash = "fff23abf7b7d"
+
+[[section]]
+file = "docs/dashboard.md"
+ja = "例"
+en = "examples"
+ja_hash = "c5c84d392b10"
+en_hash = "71e5f7b931d9"
+
+[[section]]
+file = "docs/dashboard.md"
+ja = "確認するフラグ"
+en = "flags-for-checking"
+ja_hash = "029ad644bbb6"
+en_hash = "20acd000accf"
 
 [[section]]
 file = "docs/dashboard.md"
 ja = "外へ出る通信"
 en = "outbound-traffic"
-ja_hash = "79abfed201c2"
-en_hash = "77b865aaa97d"
+ja_hash = "4a04be4c0901"
+en_hash = "1fa0b088fd1e"
+
+[[section]]
+file = "docs/dashboard.md"
+ja = "クォータのウィンドウを開ける送信"
+en = "the-send-that-opens-a-quota-window"
+ja_hash = "3acd23406b22"
+en_hash = "20d69badd6c7"
+
+[[section]]
+file = "docs/dashboard.md"
+ja = "トークンの扱い"
+en = "handling-of-tokens"
+ja_hash = "d7d35931a85e"
+en_hash = "7c47543b13b9"
 
 [[section]]
 file = "docs/upgrade.md"
 ja = "バージョンアップ"
 en = "upgrading"
-ja_hash = "43c3ff347b6e"
-en_hash = "a298c677736d"
+ja_hash = "c56e8cf1a138"
+en_hash = "1de231dbaf15"
 
 [[section]]
 file = "docs/upgrade.md"
 ja = "バージョンアップの前に読むもの"
 en = "what-to-read-before-upgrading"
-ja_hash = "acb066134a1c"
-en_hash = "ce65780b62b0"
+ja_hash = "18dbe1846384"
+en_hash = "8abeb538ed00"
 
 [[section]]
 file = "docs/upgrade.md"
 ja = "入れたリポジトリをバージョンアップする"
 en = "upgrading-the-installed-repository"
-ja_hash = "49fbf8bb350f"
-en_hash = "e2b60738b2c3"
+ja_hash = "adbfe2c45017"
+en_hash = "fe1408085f3c"
 
 [[section]]
 file = "docs/upgrade.md"
 ja = "自動のバージョンアップ"
 en = "automatic-upgrade"
-ja_hash = "926484ad10fe"
-en_hash = "dabf111a0d3c"
+ja_hash = "a6c52be74dae"
+en_hash = "863681b8a567"
 
 [[section]]
 file = "docs/upgrade.md"
 ja = "すぐバージョンアップする"
 en = "upgrade-at-once"
-ja_hash = "87ca5a0da8cb"
-en_hash = "59684792a63b"
+ja_hash = "9c36048b5d77"
+en_hash = "b0de59f3fa55"
 
 [[section]]
 file = "docs/upgrade.md"
 ja = "自動のバージョンアップを止める"
 en = "turning-off-the-automatic-upgrade"
-ja_hash = "c3b720ab0d36"
-en_hash = "20680d94c9a8"
+ja_hash = "9533d2a5b604"
+en_hash = "80bd6f1ef314"
 
 [[section]]
 file = "docs/upgrade.md"
 ja = "seed-の更新を受け取る"
 en = "receiving-seed-updates"
-ja_hash = "9ab472365036"
-en_hash = "015e76b6366e"
+ja_hash = "41d129e8afe7"
+en_hash = "95a4bd9d2355"
 
 [[section]]
 file = "docs/upgrade.md"
-ja = "harness-install-で当てる"
+ja = "harness-install-で適用する"
 en = "applying-with-harness-install"
-ja_hash = "a1632db68cd4"
-en_hash = "7649261c4c70"
+ja_hash = "2430d955be3c"
+en_hash = "59a6657bcb77"
 
 [[section]]
 file = "docs/upgrade.md"
-ja = "廃止された-seed-の写し"
+ja = "廃止された-seed-のコピー"
 en = "copies-of-dropped-seeds"
-ja_hash = "8f99d44bc93c"
+ja_hash = "6acc09e70c54"
 en_hash = "e25452f8d82c"
 
 [[section]]
 file = "docs/upgrade.md"
 ja = "tmux-の配置"
 en = "the-tmux-layout"
-ja_hash = "736caf2553cd"
-en_hash = "85bf0f66d12b"
+ja_hash = "b6b593321e50"
+en_hash = "cdb084a86611"
 
 [[section]]
 file = "docs/upgrade.md"
 ja = "cli-をバージョンアップする"
 en = "upgrading-the-cli"
-ja_hash = "3e8998305dce"
-en_hash = "4ce30da28471"
+ja_hash = "757804981c1f"
+en_hash = "287cde0546fc"
 
 [[section]]
 file = "docs/upgrade.md"
 ja = "バージョンアップの後の確認"
 en = "checking-after-an-upgrade"
-ja_hash = "829646094f7e"
-en_hash = "95aa5a19c161"
+ja_hash = "991c2637d8cf"
+en_hash = "24325f43e543"
 
 [[section]]
 file = "docs/upgrade.md"
 ja = "codex-の-hook-を信頼し直す"
 en = "trust-the-codex-hooks-again"
-ja_hash = "c58ddf75e9bc"
+ja_hash = "9ca37c455077"
 en_hash = "42b8f8e5251c"
 
 [[section]]
 file = "docs/upgrade.md"
 ja = "clone-を複数使うとき"
 en = "when-you-use-several-clones"
-ja_hash = "0f2d1607a1fc"
-en_hash = "7fc96240402d"
+ja_hash = "8e5e47ea17f9"
+en_hash = "126e6bc6e0f7"
 
 [[section]]
 file = "docs/upgrade.md"
@@ -405,43 +531,43 @@ en_hash = "e1a8676aac9d"
 file = "docs/upgrade.md"
 ja = "自動のバージョンアップがされないとき"
 en = "when-the-automatic-upgrade-does-not-happen"
-ja_hash = "906c0de33825"
-en_hash = "5f16f71008c0"
+ja_hash = "6baa86abfd92"
+en_hash = "b73b505b7b59"
 
 [[section]]
 file = "docs/upgrade.md"
 ja = "自動のバージョンアップの-commit-ができないとき"
 en = "when-the-automatic-upgrade-cannot-be-committed"
-ja_hash = "5c7880ddda7e"
-en_hash = "cd2adc01773b"
+ja_hash = "8b1109ebdccd"
+en_hash = "34f19fe0d531"
 
 [[section]]
 file = "docs/upgrade.md"
 ja = "ステージに失敗したとき"
 en = "when-staging-fails"
-ja_hash = "7e4e05e0d50b"
+ja_hash = "54749a8d6739"
 en_hash = "08777e73565c"
 
 [[section]]
 file = "docs/upgrade.md"
 ja = "バージョンの固定のファイルが衝突したとき"
 en = "when-the-version-pin-file-has-conflict-markers"
-ja_hash = "b072ad796137"
-en_hash = "54880e626a30"
+ja_hash = "2a8d0a6c8d8f"
+en_hash = "89ba2761e5eb"
 
 [[section]]
 file = "docs/upgrade.md"
 ja = "古い実行ファイルが-path-に残っている間"
 en = "while-an-old-executable-remains-on-path"
-ja_hash = "54e3f0610cf6"
-en_hash = "1afdabc127a5"
+ja_hash = "3fa56f97b62e"
+en_hash = "1eacd253b8ce"
 
 [[section]]
 file = "docs/upgrade.md"
 ja = "新しく起動した-worker-のペインの-path"
 en = "path-of-a-newly-started-worker-pane"
-ja_hash = "d9eee617f702"
-en_hash = "8feb093e976c"
+ja_hash = "84682cd95664"
+en_hash = "0aa4ed57d8eb"
 
 [[section]]
 file = "docs/commands.md"

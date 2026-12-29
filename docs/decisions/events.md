@@ -3,7 +3,7 @@
 watch が、画面に出す文とは別に、構造を持つイベントの記録を書く形と、それを集計する `harness stats` に関する決定を置く。置き場と 1 件の形は
 [docs/development.md / 決定の記録の保存先と 1 件の形式](../development.md#決定の記録の保存先と-1-件の形式)にあり、使い方は
 [docs/commands.md / stats](../commands.md#stats)と
-[docs/dashboard.md / 見えるもの](../dashboard.md#見えるもの)にある。担当の記録（`harness tasks`）の形は
+[docs/dashboard.md / イベントの記録](../dashboard.md#イベントの記録)にある。担当の記録（`harness tasks`）の形は
 [docs/decisions/tasks.md / Worker の担当は clone ごとの追記だけの記録から読み、機械で見る](./tasks.md#worker-の担当は-clone-ごとの追記だけの記録から読み機械で見る)にあり、この記録はその項目の名前に合わせた。
 
 # watch は構造を持つイベントの記録を clone の外に月ごとのファイルで書く

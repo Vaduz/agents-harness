@@ -4,7 +4,7 @@
 置き場と 1 件の形は
 [docs/development.md / 決定の記録の保存先と 1 件の形式](../development.md#決定の記録の保存先と-1-件の形式)にあり、使い方は
 [docs/commands.md / schedule](../commands.md#schedule)と
-[docs/dashboard.md / 見えるもの](../dashboard.md#見えるもの)にある。メッセージの道は
+[docs/dashboard.md / watch がする通知と依頼](../dashboard.md#watch-がする通知と依頼)にある。メッセージの道は
 [docs/decisions/message.md / Claude と Codex のメッセージは harness が中継し、通知の 1 行だけをペインへ打つ](./message.md#claude-と-codex-のメッセージは-harness-が中継し通知の-1-行だけをペインへ打つ)、
 宛先の決め方は
 [docs/decisions/tasks.md / report の宛先と watch の知らせの宛先は、Organizer の clone の中のセッションで決める](./tasks.md#report-の宛先と-watch-の知らせの宛先はorganizer-の-clone-の中のセッションで決める)にあり、この仕組みはそれらの上に作った。

@@ -382,7 +382,7 @@ seed の輸出元だったテンプレートのリポジトリ（この文書で
 - 派生リポジトリ側の記録（当てた単位・断った単位・当てた時の blob の名前）は .config/agent-harness-template.toml に置く。
   書く経路は `template apply` と `install`。
 - 新しいリポジトリにも既存のリポジトリにも `harness init` を打ち、同梱した seed も同じ実行の中で当たる（手順は
-  [docs/install.md / 新しく作る](./install.md#新しく作る)・[docs/install.md / 既存のリポジトリに当てる](./install.md#既存のリポジトリに当てる)）。
+  [docs/install.md / 新しく作る](./install.md#新しく作る)・[docs/install.md / 既存のリポジトリに適用する](./install.md#既存のリポジトリに適用する)）。
 - seed の更新は、記録の在る clone では `harness install` が当て、`harness template apply` でも受け取れる。記録の無い clone の
   扱いは [docs/upgrade.md / seed の更新を受け取る](./upgrade.md#seed-の更新を受け取る)。セッション開始時の自動のバージョンアップでは当てない。
 - `install` は上書きのフラグを持たない。install は届ける permissions.allow の規則で確認なしに
