@@ -233,7 +233,7 @@ fn missing_kinds_are_reported() {
         (
             "remove the symlink of the host entry point",
             |root| fs::remove_file(root.join(".claude/skills")).unwrap(),
-            "ホストの入口の symlink（.claude/skills → ../.agents/skills）",
+            "ホストのエントリーポイントの symlink（.claude/skills → ../.agents/skills）",
         ),
         (
             "the symlink points to a different target",
@@ -241,7 +241,7 @@ fn missing_kinds_are_reported() {
                 fs::remove_file(root.join(".codex/hooks.json")).unwrap();
                 std::os::unix::fs::symlink("../elsewhere.json", root.join(".codex/hooks.json")).unwrap();
             },
-            "ホストの入口の symlink（.codex/hooks.json → ../.agents/hooks.json）",
+            "ホストのエントリーポイントの symlink（.codex/hooks.json → ../.agents/hooks.json）",
         ),
         (
             "remove autoMemoryEnabled",
@@ -250,12 +250,12 @@ fn missing_kinds_are_reported() {
                     data.as_object_mut().unwrap().remove("autoMemoryEnabled");
                 });
             },
-            "混ぜる配線（.claude/settings.json の autoMemoryEnabled）",
+            "マージする設定（.claude/settings.json の autoMemoryEnabled）",
         ),
         (
             "set autoMemoryEnabled to null (null is read as absent)",
             |root| settings_with(root, |data| data["autoMemoryEnabled"] = json!(null)),
-            "混ぜる配線（.claude/settings.json の autoMemoryEnabled）",
+            "マージする設定（.claude/settings.json の autoMemoryEnabled）",
         ),
         (
             "remove one harness entry from deny",
@@ -264,7 +264,7 @@ fn missing_kinds_are_reported() {
                     data["permissions"]["deny"].as_array_mut().unwrap().pop();
                 });
             },
-            "混ぜる配線（.claude/settings.json の permissions.deny にハーネスの項目",
+            "マージする設定（.claude/settings.json の permissions.deny にハーネスの項目",
         ),
         (
             "remove one harness rule from allow",
@@ -273,7 +273,7 @@ fn missing_kinds_are_reported() {
                     data["permissions"]["allow"].as_array_mut().unwrap().remove(0);
                 });
             },
-            "混ぜる配線（.claude/settings.json の permissions.allow にハーネスの項目",
+            "マージする設定（.claude/settings.json の permissions.allow にハーネスの項目",
         ),
         (
             "hooks has no entry that launches bootstrap",
@@ -282,17 +282,17 @@ fn missing_kinds_are_reported() {
                     data["hooks"] = json!({"Stop": [{"hooks": [{"type": "command", "command": "echo"}]}]});
                 });
             },
-            "混ぜる配線（.claude/settings.json の hooks に bootstrap を起動する項目が無い）",
+            "マージする設定（.claude/settings.json の hooks に bootstrap を起動する項目が無い）",
         ),
         (
             "env is empty",
             |root| settings_with(root, |data| data["env"] = json!({})),
-            "混ぜる配線（.claude/settings.json の env）",
+            "マージする設定（.claude/settings.json の env）",
         ),
         (
             "the wiring cannot be read",
             |root| write(root, SETTINGS, "{"),
-            "混ぜる配線（.claude/settings.json の hooks）",
+            "マージする設定（.claude/settings.json の hooks）",
         ),
     ];
     for (label, change, want) in rows {

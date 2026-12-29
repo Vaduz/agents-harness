@@ -103,7 +103,7 @@ fn other_value_provider_and_unreadable_config_skip() {
                     "[git.pre_commit]\nprovider = \"lefthook\"\n",
                 );
             },
-            "[git.pre_commit] provider に lefthook が書かれている（hook はその道具が入れる）",
+            "[git.pre_commit] provider に lefthook が書かれている（hook はそのツールが設定する）",
         ),
         (
             "the settings cannot be read",
@@ -116,7 +116,7 @@ fn other_value_provider_and_unreadable_config_skip() {
                 write(root, ".git/hooks/commit-msg", "#!/bin/sh\n");
                 write(root, ".git/hooks/pre-commit", "#!/bin/sh\nnpx lint-staged\n");
             },
-            ".git/hooks にほかの hook（commit-msg・pre-commit）が在る。書くとそれらが動かなくなる",
+            ".git/hooks にほかの hook（commit-msg・pre-commit）がある。書くとそれらが動かなくなる",
         ),
         (
             // The bootstrap is matched by the whole path. Even if the end is bin/harness, a hook that launches
@@ -129,7 +129,7 @@ fn other_value_provider_and_unreadable_config_skip() {
                     "#!/bin/sh\nexec tools/bin/harness check\n",
                 );
             },
-            ".git/hooks にほかの hook（pre-commit）が在る。書くとそれらが動かなくなる",
+            ".git/hooks にほかの hook（pre-commit）がある。書くとそれらが動かなくなる",
         ),
     ];
     for (label, setup, reason) in rows {

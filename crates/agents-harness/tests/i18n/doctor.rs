@@ -239,8 +239,14 @@ fn doctor_item_sentences_follow_the_language() {
         ),
         "{japanese}"
     );
-    assert!(english.contains("Codex wiring (.agents/hooks.json)"), "{english}");
-    assert!(japanese.contains("Codex の配線（.agents/hooks.json）"), "{japanese}");
+    assert!(
+        english.contains("Codex hook settings (.agents/hooks.json)"),
+        "{english}"
+    );
+    assert!(
+        japanese.contains("Codex のフックの設定（.agents/hooks.json）"),
+        "{japanese}"
+    );
 }
 
 /// Reduces a row of `doctor --json` to only the fields that must not change with the language (id, the 3 fields, state,

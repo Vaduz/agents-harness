@@ -76,8 +76,8 @@ fn gh_token_invocation_is_the_latest_run() {
             assert_eq!(state(rows, id), "implemented", "{id}");
             assert!(!cell(rows, id, "remediation").contains("gh run list"), "{id}");
         };
-        not_checked(&run_case("no-login", None, &[], &[]), "gh run list が答えなかった");
-        not_checked(&run_case("none-yet", Some("[]"), &[], &[]), "終わった run がまだ無い");
+        not_checked(&run_case("no-login", None, &[], &[]), "gh run list が失敗した");
+        not_checked(&run_case("none-yet", Some("[]"), &[], &[]), "完了した run がまだ無い");
         not_checked(&run_case("local", Some(&failed), &["--local"], &[]), "--local");
         not_checked(
             &run_case("in-actions", Some(&failed), &[], &[("GITHUB_ACTIONS", "true")]),
@@ -194,7 +194,7 @@ fn gh_that_cannot_read_the_settings_is_not_checked_with_the_reason() {
             "echo 'gh: To get started with GitHub CLI, please run: gh auth login' >&2\nexit 4".to_string(),
             &[],
             &[],
-            "gh repo view が答えなかった",
+            "gh repo view が失敗した",
         ),
         ("local", ok.clone(), &["--local"], &[], "--local"),
         (
@@ -216,14 +216,14 @@ fn gh_that_cannot_read_the_settings_is_not_checked_with_the_reason() {
             fake_settings(ADMIN, broken, ON_FIXES),
             &[],
             &[],
-            "vulnerability-alerts を読めなかった",
+            "vulnerability-alerts を読み取れない",
         ),
         (
             "unreadable-fixes",
             fake_settings(ADMIN, ON_ALERTS, (0, "not json", "")),
             &[],
             &[],
-            "automated-security-fixes を読めなかった",
+            "automated-security-fixes を読み取れない",
         ),
     ];
     for (label, body, args, env, reason) in cases {

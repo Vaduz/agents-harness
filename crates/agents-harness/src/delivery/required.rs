@@ -32,8 +32,8 @@ use crate::{data, githooks, msg};
 /// Files read at fixed paths (path in the derived repository's clone → kind).
 pub const FILES: &[(&str, &str)] = &[
     (githooks::ENTRY, "bootstrap"),
-    (".agents/hooks.json", "Codex の配線"),
-    (".config/mise/conf.d/harness-tools.toml", "道具の宣言"),
+    (".agents/hooks.json", "Codex のフックの設定"),
+    (".config/mise/conf.d/harness-tools.toml", "ツールの宣言"),
     (".agents/harness/package.fragment.json", "Node の断片"),
     (".agents/harness/tmuxp.yaml", "tmux の配置"),
 ];
@@ -48,8 +48,8 @@ pub const TREES: &[(&str, &str, &str)] = &[
 /// Japanese they equal the names in the table (a unit test checks this).
 fn kind_label(kind: &str) -> String {
     match kind {
-        "Codex の配線" => msg!("delivery.kind.codex_wiring", "Codex の配線"),
-        "道具の宣言" => msg!("delivery.kind.tools", "道具の宣言"),
+        "Codex のフックの設定" => msg!("delivery.kind.codex_wiring", "Codex のフックの設定"),
+        "ツールの宣言" => msg!("delivery.kind.tools", "ツールの宣言"),
         "Node の断片" => msg!("delivery.kind.node_fragment", "Node の断片"),
         "tmux の配置" => msg!("delivery.kind.tmuxp", "tmux の配置"),
         "ハーネスの文書" => msg!("delivery.kind.docs", "ハーネスの文書"),
@@ -248,7 +248,7 @@ fn missing_links(root: &Path) -> Vec<String> {
         if !is_linked(root, rel, target) {
             out.push(msg!(
                 "delivery.missing_link",
-                "ホストの入口の symlink（{path} → {target}）",
+                "ホストのエントリーポイントの symlink（{path} → {target}）",
                 path = rel,
                 target = target
             ));
@@ -299,7 +299,7 @@ fn merged_line(
         if key == "hooks" && !value.is_some_and(|value| value.to_string().contains(githooks::ENTRY)) {
             return Some(msg!(
                 "delivery.merged_no_bootstrap",
-                "混ぜる配線（{path} の hooks に bootstrap を起動する項目が無い）",
+                "マージする設定（{path} の hooks に bootstrap を起動する項目が無い）",
                 path = rel
             ));
         }
@@ -317,7 +317,7 @@ fn merged_line(
         .find(|item| !have.is_some_and(|have| have.contains(item)))?;
     Some(msg!(
         "delivery.merged_missing_item",
-        "混ぜる配線（{path} の {key} にハーネスの項目 {item} が無い）",
+        "マージする設定（{path} の {key} にハーネスの項目 {item} が無い）",
         path = rel,
         key = key,
         item = item_text(item)
@@ -328,7 +328,7 @@ fn merged_line(
 fn merged_key(rel: &str, key: &str) -> String {
     msg!(
         "delivery.merged_key",
-        "混ぜる配線（{path} の {key}）",
+        "マージする設定（{path} の {key}）",
         path = rel,
         key = key
     )
