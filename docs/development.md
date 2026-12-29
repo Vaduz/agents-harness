@@ -170,6 +170,10 @@ build した実行ファイルを起動して出力・終了コード・clone �
 整形の違いが在れば落ちるので、commit の前に `mise exec -- cargo fmt` を実行する。mise が無いマシンでは、rust の lane は
 実行していないと出して通る。
 
+設定（`.config/agent-harness.toml`）に節を足す変更は、設定の雛形（全行コメント）・doctor の未知のキーの判定・英訳の表
+（`locales/en`）を、同じ commit で合わせる。設定の雛形は template の seed（config の単位）でもあるので、節を足す変更は
+template の ledger の履歴を通す（`template-ledger --check` が止める）。
+
 このリポジトリの CI ではテストを実行しない（→ [docs/release.md / CI](./release.md#ci)）。
 
 # 派生リポジトリの形での確認

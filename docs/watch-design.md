@@ -2,7 +2,7 @@
 
 `harness watch`（dashboard）と `harness sessions`（生きているエージェントのセッションの一覧）の設計。実装は `crates/agents-harness/src/watch/`
 にあり、ユーザ向けの使い方は [docs/dashboard.md / dashboard（harness watch）](./dashboard.md#dashboardharness-watch) にある。
-ここには、コードを読むだけでは分からない決定と、その理由・却下した案・実測を置く。キーと既定値は書き写さず、
+ここには、`watch` と `sessions` がどう動くかと、そうする理由を置き、決定の記録を指す。キーと既定値は書き写さず、
 config の defaults（`section_defaults` の `watch`）が正本である（→ [キーの一覧はコードが正本](../src/agents_harness/docs/configuration.md#キーの一覧はコードが正本)）。
 
 # 範囲と構成
@@ -42,9 +42,6 @@ config の defaults（`section_defaults` の `watch`）が正本である（→ 
 - 決定 — 述語や関数は書けない。再起動の条件は接頭辞の一覧（`restart_paths` と `ignore_paths`。どちらか 1 つだけ書ける）、コマンドで
   動かすサーバは argv の並び（`start`・`stop`・`probe`）にする。タイムゾーンは環境の TZ から取り、設定には持たない。
   - 理由 — Rust はユーザの設定に書かれた式を評価できない。文字列と並びの表なら、doctor の T02 が綴りの誤りを行ごとに見つけられる。
-- 決定 — 設定の雛形（全行コメント）・doctor の未知のキーの判定・英訳の表（`locales/en`）は、節を足す変更が同じ commit で合わせる。
-  設定の雛形は template の seed（config の単位）でもあるので、節を足す変更は template の ledger の履歴を通す
-  （`template-ledger --check` が止める）。
 - 決定 — 設定の項目の誤りが失うのは、その項目だけ。dashboard は停止せず、項目を除いて理由をイベントログに 1 行出す。
 
 # clone グループ
@@ -213,10 +210,9 @@ clone の群は既定で off にし、エージェントの clone では拒む�
   - io は外の世界（端末・ディスク・network・thread・子プロセス）。
   - cli は組み立て（引数・読み手の一覧・画面の loop・操作の dispatch）。
   - module の循環は共有部品を葉へ出して解く（[docs/decisions/architecture.md / module の循環は共有部品を葉の置き場へ出して解く](./decisions/architecture.md#module-の循環は共有部品を葉の置き場へ出して解く)）。
-- 文面と注釈 — 画面の文字列とイベントの文面は全部 `msg!` に載せ、英語の訳の表を同じ commit で合わせる
-  （[docs/decisions/i18n.md / 文面は msg! の印と英語の訳の表で持ち、自己検査が欠けと古さを止める](./decisions/i18n.md#文面は-msg-の印と英語の訳の表で持ち自己検査が欠けと古さを止める)）。
-  `--help` の文面は help.toml の訳を持つ。コードのコメントは英語だけで書く
-  （→ [docs/development.md / コードのコメントは英語だけで書く](./development.md#コードのコメントは英語だけで書く)）。
+- 文面と注釈 — watch の画面の文字列とイベントの文面も `msg!` に載せる
+  （→ [docs/decisions/i18n.md / 文面は msg! の印と英語の訳の表で持ち、自己検査が欠けと古さを止める](./decisions/i18n.md#文面は-msg-の印と英語の訳の表で持ち自己検査が欠けと古さを止める)）。
+  コメントの決まりは [docs/development.md / コードのコメントは英語だけで書く](./development.md#コードのコメントは英語だけで書く) にある。
 - 判定表 — 実物の形の標本（`/proc/<pid>/stat` の行・`ps -A -o` の行・`~/.claude/sessions/<pid>.json` の記録・Codex の session_meta と
   turn_context と token_count の行など）を、テストの中の定数として持つ。標本は crate の単体テストと `crates/agents-harness/tests/watch.rs` の表にある。
   プロセスを起動するテスト（script のサーバ・detached のサーバ）は、偽の script（sh）を使う。
