@@ -251,8 +251,8 @@ en_hash = "2f09bd8fc82b"
 file = "docs/dashboard.md"
 ja = "watch-がする通知と依頼"
 en = "notices-and-requests-that-watch-sends"
-ja_hash = "94a7a6536adc"
-en_hash = "97b098ab33bc"
+ja_hash = "98c0474a9d32"
+en_hash = "a74d99319199"
 
 [[section]]
 file = "docs/dashboard.md"
@@ -279,8 +279,8 @@ en_hash = "d02b253a8721"
 file = "docs/dashboard.md"
 ja = "遅れたセッションの自動の再起動"
 en = "automatic-restart-of-sessions-that-are-behind"
-ja_hash = "e14e015b5895"
-en_hash = "b352119c41e5"
+ja_hash = "43b97f961749"
+en_hash = "ad4ad7677e74"
 
 [[section]]
 file = "docs/dashboard.md"
@@ -405,22 +405,22 @@ en_hash = "20acd000accf"
 file = "docs/dashboard.md"
 ja = "外へ出る通信"
 en = "outbound-traffic"
-ja_hash = "4a04be4c0901"
-en_hash = "1fa0b088fd1e"
+ja_hash = "da41d04e28ec"
+en_hash = "c71771b64a24"
 
 [[section]]
 file = "docs/dashboard.md"
 ja = "クォータのウィンドウを開ける送信"
 en = "the-send-that-opens-a-quota-window"
-ja_hash = "3acd23406b22"
-en_hash = "20d69badd6c7"
+ja_hash = "0e5de24b63d9"
+en_hash = "adb615d7f6ab"
 
 [[section]]
 file = "docs/dashboard.md"
 ja = "トークンの扱い"
 en = "handling-of-tokens"
-ja_hash = "d7d35931a85e"
-en_hash = "7c47543b13b9"
+ja_hash = "62d489cf7dea"
+en_hash = "55106bbfaa27"
 
 [[section]]
 file = "docs/upgrade.md"
