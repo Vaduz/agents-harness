@@ -6,8 +6,8 @@ description: Read when writing, fixing, or creating a document (.md), when renam
 # Maintaining documents
 
 The readers are agents. This skill gives the procedure for each occasion of working with documents. The forms and the
-reasons for them are in the document that starts with
-[Writing documents / Allowed markup](../../harness/docs/documentation.md#allowed-markup).
+reasons for them are in
+[Writing documents](../../harness/docs/documentation.md#writing-documents).
 
 # Markup that may be used
 
@@ -68,8 +68,10 @@ Add the commands to be run before a commit to `[git.pre_commit] steps` (→
 
 ## When adding a document or a heading
 
-1. `git add` a new document first. A check without arguments does not read the contents of an untracked document. It
-   treats an untracked file named in backticks as missing.
+1. `git add` a new document first. Without `git add`, the following happens.
+   - A Markdown link to an untracked file passes the check, so a forgotten `git add` goes unnoticed.
+   - An untracked file named in backticks is treated as missing.
+   - Links, paths, and markup inside an untracked document are not checked by a check without arguments.
 2. When the document is directly under `[docs] roots`, add a line to the table of contents (`[docs] index`) for each
    heading down to the depth of `[docs] index_heading_depth` (→
    [Writing documents / AGENTS.md holds only a table of contents](../../harness/docs/documentation.md#agentsmd-holds-only-a-table-of-contents)).

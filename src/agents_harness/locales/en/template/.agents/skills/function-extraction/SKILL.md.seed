@@ -23,16 +23,11 @@ Extract a long function into named functions in the same file, and express the s
 
 # When moving JSX into a child component
 
-Do not use `ref` and `key` as prop names. React handles both names, so the value does not necessarily reach the child
-component, although the type check passes. To pass a ref, use another name, such as `reference={ref}`.
+Do not use `ref` and `key` as prop names. To pass a ref, use another name, such as `reference={ref}`.
 
-The following was measured by rendering function components with React 18.3.1 and 19.3.1 (2026-12-30).
-
-- `key` is not passed to the child component in either version.
-- `ref` is not passed in 18.3.1, and is `undefined`.
-- With a string as `ref`, 18.3.1 throws an exception during rendering.
-- `ref` is passed as an ordinary prop in 19.3.1.
-- The type check passes even when a prop is declared as `{ ref: string }` or `{ key: string }` (TypeScript 5.9.3).
+The reason is that React treats these two names specially. `key` does not reach the child component, and `ref` does not
+reach it in 18.3.1 and does in 19.3.1. The type check passes either way (measured with React 18.3.1 and 19.3.1 and
+TypeScript 5.9.3, 2026-12-30).
 
 Do not widen the type of an extracted prop to `string` or `Record<string, unknown>`.
 

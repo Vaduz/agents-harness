@@ -164,8 +164,8 @@ en_hash = "4396579b7ea0"
 file = "src/agents_harness/docs/documentation.md"
 ja = "文書の中で例を書くとき"
 en = "when-writing-examples-in-documents"
-ja_hash = "979523f6f249"
-en_hash = "63a4e0445c16"
+ja_hash = "b576faec54d9"
+en_hash = "817fceaa45e1"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
@@ -1214,8 +1214,8 @@ en_hash = "a43459c4bfb9"
 file = "src/agents_harness/template/.agents/skills/doc-maintenance/SKILL.md.seed"
 ja = "ドキュメントの手入れ"
 en = "maintaining-documents"
-ja_hash = "fef793626391"
-en_hash = "a91ba82c77af"
+ja_hash = "762490ff4413"
+en_hash = "f24c3bca39a7"
 
 [[section]]
 file = "src/agents_harness/template/.agents/skills/doc-maintenance/SKILL.md.seed"
@@ -1242,8 +1242,8 @@ en_hash = "c133180b0061"
 file = "src/agents_harness/template/.agents/skills/doc-maintenance/SKILL.md.seed"
 ja = "文書や見出しを追加するとき"
 en = "when-adding-a-document-or-a-heading"
-ja_hash = "49c6da616fab"
-en_hash = "475c752241ae"
+ja_hash = "6cc988ee3c35"
+en_hash = "5af9c508200b"
 
 [[section]]
 file = "src/agents_harness/template/.agents/skills/doc-maintenance/SKILL.md.seed"
@@ -1641,8 +1641,8 @@ en_hash = "50dde72f8e43"
 file = "src/agents_harness/template/.agents/skills/function-extraction/SKILL.md.seed"
 ja = "jsx-を子コンポーネントへ出すとき"
 en = "when-moving-jsx-into-a-child-component"
-ja_hash = "afa5a65da4b7"
-en_hash = "053836e21331"
+ja_hash = "d1275ca3d0e9"
+en_hash = "843c90d34143"
 
 [[section]]
 file = "src/agents_harness/template/.agents/skills/function-extraction/SKILL.md.seed"
