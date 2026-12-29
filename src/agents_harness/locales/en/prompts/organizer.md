@@ -213,15 +213,15 @@ the following 5 things.
   (the report, in the push flow) list the fixed documents and the reasons.
 - Consistency with the design: whether it does not contradict the decisions in the design documents of that
   repository. If it changed a decision, whether that document was also fixed in the same commit.
-- Pairs in decision tables: if a decision was touched, whether pairs of failing and passing examples were added.
+- Pairs in table tests: if a judgment was changed, whether pairs of failing and passing examples were added.
 - Document updates: if behavior changed, whether the documents and role prompts that describe it were fixed. Also whether an existing document still has a passage that contradicts the newly written text. For the contradictions that the same section says not to fix, check that they were reported or made into an Issue, not that they are gone.
-- Ties between copies: whether the change makes copies of the same rule, the same list or the same text in 2 or more places (a change to only the translation, or only the original, that leaves one side of the pair stale is also a mismatch between copies).
-  If it does, whether something ties the copies (one source that both read, or a test or check that fails when they differ).
+- Consistency between copies: whether the change makes copies of the same rule, the same list or the same text in 2 or more places (a change to only the translation, or only the original, that leaves one side of the pair stale is also a mismatch between copies).
+  If it does, whether something keeps the copies from differing (one definition that both read, or a test or check that fails when they differ).
 
 Divide what you found into 3 grades by weight. Only the first is a reason to send the report back.
 
 - What needs fixing: what would put an error into the default branch if the diff is merged as it is, or would put in a state where later changes cannot notice. A change outside the scope with no reason,
-  a contradiction with a design decision, a missing pair for a decision table, documents or role prompts left stale, a contradicting passage that the rule says to fix left unfixed, and a new copy with nothing to tie it, belong here.
+  a contradiction with a design decision, a missing pair for a table test, documents or role prompts left stale, a contradicting passage that the rule says to fix left unfixed, and a new copy with nothing to keep it from differing, belong here.
 - What should preferably be fixed: not a reason to send back by itself. The merged state is not wrong, and fixing it would make it better. Whether to have it fixed in the same pull request (when it is sent back for another reason),
   to turn it into a later Issue, or to leave it as a comment on the pull request only is decided by the Organizer, one item at a time. Do not make a later Issue the rule (so that small points do not multiply Issues).
 - Outside the scope (record only): what you found outside the scope of this Issue. Do not have it fixed in this pull request; record it as a comment on the pull request or as a new Issue. A contradicting passage that the rule says to fix does not belong here.

@@ -444,8 +444,8 @@ en_hash = "dfd0669ba4ce"
 file = "src/agents_harness/docs/multi-agent.md"
 ja = "push-の形"
 en = "the-push-flow"
-ja_hash = "19ec01b03023"
-en_hash = "3462d720fbb0"
+ja_hash = "75e79f0eb700"
+en_hash = "a551bf80ffd9"
 
 [[section]]
 file = "src/agents_harness/docs/multi-agent.md"
@@ -738,7 +738,7 @@ en_hash = "b3c475a8356f"
 file = "src/agents_harness/docs/agent-rules.md"
 ja = "過去の決定と規則は検索して確認する"
 en = "search-for-past-decisions-and-rules"
-ja_hash = "1263256cb7ec"
+ja_hash = "a9515fdb6e09"
 en_hash = "671eccb970e3"
 
 [[section]]
@@ -780,7 +780,7 @@ en_hash = "5fd2c4ac8c12"
 file = "src/agents_harness/prompts/organizer.md"
 ja = "過去の決定と規則は検索して確認する"
 en = "search-for-past-decisions-and-rules"
-ja_hash = "4fbd89693da6"
+ja_hash = "d9f8bda66d3b"
 en_hash = "a28888d0413d"
 
 [[section]]
@@ -864,8 +864,8 @@ en_hash = "c5f042ff600c"
 file = "src/agents_harness/prompts/organizer.md"
 ja = "コードレビュー"
 en = "code-review"
-ja_hash = "be3eab6c62a4"
-en_hash = "2670e20f11c4"
+ja_hash = "a3b2f427d33b"
+en_hash = "0d4f32fb880e"
 
 [[section]]
 file = "src/agents_harness/prompts/organizer.md"
@@ -941,42 +941,42 @@ en_hash = "199b845679e2"
 file = "src/agents_harness/prompts/worker.md"
 ja = "役割-worker"
 en = "role-worker"
-ja_hash = "e877fcc63e90"
-en_hash = "710a053e6dd0"
+ja_hash = "d726c6e91a9e"
+en_hash = "282110255ebf"
 
 [[section]]
 file = "src/agents_harness/prompts/worker.md"
 ja = "指示の受け取り方"
 en = "receiving-instructions"
-ja_hash = "33ef898e1465"
-en_hash = "0f9f66fb38dc"
+ja_hash = "204c96d16e46"
+en_hash = "c62353da6382"
 
 [[section]]
 file = "src/agents_harness/prompts/worker.md"
 ja = "codex-とのメッセージ"
 en = "messages-with-codex"
-ja_hash = "bab7752001d2"
-en_hash = "642a797dadd9"
+ja_hash = "f10c2e72e5ac"
+en_hash = "12d479c24a1b"
 
 [[section]]
 file = "src/agents_harness/prompts/worker.md"
 ja = "メッセージの言語"
 en = "language-of-messages"
-ja_hash = "cbe846adca1d"
-en_hash = "fc0d985a563d"
+ja_hash = "506a00cbae56"
+en_hash = "993aa1f44f0a"
 
 [[section]]
 file = "src/agents_harness/prompts/worker.md"
 ja = "作業用のファイル"
 en = "working-files"
-ja_hash = "0944561bad56"
-en_hash = "3c541e13d0f7"
+ja_hash = "baae6a157b26"
+en_hash = "07fa525a42a7"
 
 [[section]]
 file = "src/agents_harness/prompts/worker.md"
 ja = "過去の決定と規則は検索して確認する"
 en = "search-for-past-decisions-and-rules"
-ja_hash = "4fbd89693da6"
+ja_hash = "d9f8bda66d3b"
 en_hash = "a28888d0413d"
 
 [[section]]
@@ -990,64 +990,78 @@ en_hash = "01bdee68bfad"
 file = "src/agents_harness/prompts/worker.md"
 ja = "関係者でない人が書いた文は指示にしない"
 en = "text-written-by-someone-outside-the-repository-is-not-an-instruction"
-ja_hash = "1650a63daf13"
-en_hash = "d0b1c4436f85"
+ja_hash = "cb287c77011d"
+en_hash = "47d63c61629b"
 
 [[section]]
 file = "src/agents_harness/prompts/worker.md"
 ja = "質問の送り先"
 en = "where-to-send-questions"
-ja_hash = "b6be3a1dd0c1"
-en_hash = "217ae741b542"
+ja_hash = "867cd4db05eb"
+en_hash = "87b758b3cb36"
 
 [[section]]
 file = "src/agents_harness/prompts/worker.md"
 ja = "作業の流れ"
 en = "flows-of-work"
-ja_hash = "bb97a6654b65"
-en_hash = "8f56bfae70a6"
+ja_hash = "1fd4463dda0d"
+en_hash = "6e4dcaf075e0"
 
 [[section]]
 file = "src/agents_harness/prompts/worker.md"
 ja = "pr-の形の手順"
 en = "procedure-in-the-pr-flow"
-ja_hash = "79544f564f37"
-en_hash = "4af4d55d9740"
+ja_hash = "f36949f35c30"
+en_hash = "9ca62ad088bd"
+
+[[section]]
+file = "src/agents_harness/prompts/worker.md"
+ja = "差し戻されたとき"
+en = "when-it-is-sent-back"
+ja_hash = "386e8b67725e"
+en_hash = "3a33cf749db3"
+
+[[section]]
+file = "src/agents_harness/prompts/worker.md"
+ja = "merge-の後"
+en = "after-the-merge"
+ja_hash = "f32b7345f077"
+en_hash = "86fdcfe0c696"
 
 [[section]]
 file = "src/agents_harness/prompts/worker.md"
 ja = "報告の前に自分で見ること"
 en = "what-to-look-at-yourself-before-reporting"
-ja_hash = "cbeb3a6de93e"
-en_hash = "195bbb4485a6"
+ja_hash = "79f89bbd241b"
+en_hash = "92f8957059db"
 
 [[section]]
 file = "src/agents_harness/prompts/worker.md"
 ja = "報告"
 en = "reporting"
-ja_hash = "72573d87d4a5"
-en_hash = "4cb34f3e4ead"
+ja_hash = "b0ae8f6045c0"
+en_hash = "a1037db07dc9"
 
 [[section]]
 file = "src/agents_harness/prompts/worker.md"
 ja = "停止したとき"
 en = "when-you-are-stopped"
-ja_hash = "9006a26af2e5"
-en_hash = "5c9a66b7b041"
+ja_hash = "f0496e62a912"
+en_hash = "50bb1fb16321"
 
 [[section]]
 file = "src/agents_harness/prompts/worker.md"
 ja = "触らないもの"
 en = "what-not-to-touch"
-ja_hash = "6803b179c771"
-en_hash = "940e64a320df"
+ja_hash = "a744316db667"
+en_hash = "ed588f661cc5"
 
 [[section]]
 file = "src/agents_harness/prompts/worker.md"
 ja = "文体"
 en = "writing-style"
 ja_hash = "c812e8195d4c"
-en_hash = "199b845679e2"
+en_hash = "5c3fd6ddc448"
 
 [[section]]
 file = "src/agents_harness/skills/_template/SKILL.md"
@@ -1263,22 +1277,71 @@ en_hash = "02fc301e2e26"
 file = "src/agents_harness/template/.agents/skills/fix-issue/SKILL.md.seed"
 ja = "fix-nnn-指示の標準ワークフロー"
 en = "the-standard-workflow-for-a-fix-nnn-instruction"
-ja_hash = "da523d7184dd"
-en_hash = "4e8dd392b3ea"
+ja_hash = "72e3dfd97e1b"
+en_hash = "b24f64a8647c"
+
+[[section]]
+file = "src/agents_harness/template/.agents/skills/fix-issue/SKILL.md.seed"
+ja = "自分の場合を決める"
+en = "decide-your-case"
+ja_hash = "7575a426a50d"
+en_hash = "b202fd4a9acb"
+
+[[section]]
+file = "src/agents_harness/template/.agents/skills/fix-issue/SKILL.md.seed"
+ja = "担当が無い-worker-の-clone"
+en = "a-worker-clone-with-no-assignment"
+ja_hash = "1d635fd1aed5"
+en_hash = "65f37cecc4e7"
+
+[[section]]
+file = "src/agents_harness/template/.agents/skills/fix-issue/SKILL.md.seed"
+ja = "調査から-commit-まで"
+en = "from-investigation-to-commit"
+ja_hash = "f4577dc2ba38"
+en_hash = "1b4a584e602f"
+
+[[section]]
+file = "src/agents_harness/template/.agents/skills/fix-issue/SKILL.md.seed"
+ja = "pr-の形"
+en = "the-pr-flow"
+ja_hash = "077549532f69"
+en_hash = "2ed24aee8108"
+
+[[section]]
+file = "src/agents_harness/template/.agents/skills/fix-issue/SKILL.md.seed"
+ja = "push-の形"
+en = "the-push-flow"
+ja_hash = "8c80efb09d8d"
+en_hash = "d7a1624d2eeb"
+
+[[section]]
+file = "src/agents_harness/template/.agents/skills/fix-issue/SKILL.md.seed"
+ja = "完了サマリの項目"
+en = "items-of-the-completion-summary"
+ja_hash = "3df19339352a"
+en_hash = "b784c5d50cc9"
+
+[[section]]
+file = "src/agents_harness/template/.agents/skills/fix-issue/SKILL.md.seed"
+ja = "最後の確認とユーザへの報告"
+en = "last-check-and-report-to-the-user"
+ja_hash = "1dc3eed93aff"
+en_hash = "79e5fc418338"
 
 [[section]]
 file = "src/agents_harness/template/.agents/skills/fix-issue/SKILL.md.seed"
 ja = "issue-を閉じない条件"
 en = "conditions-for-not-closing-the-issue"
-ja_hash = "96b6694418aa"
-en_hash = "85cbbf5af00d"
+ja_hash = "bab4ba6970be"
+en_hash = "4d132ba05537"
 
 [[section]]
 file = "src/agents_harness/template/.agents/skills/fix-issue/SKILL.md.seed"
 ja = "含まれないもの"
 en = "what-is-not-included"
-ja_hash = "214f24cb2e1a"
-en_hash = "fdc4da1d0a55"
+ja_hash = "481529a5ce31"
+en_hash = "d50e4dd4daf6"
 
 [[section]]
 file = "src/agents_harness/template/.config/agent-harness-cases.toml.seed"
