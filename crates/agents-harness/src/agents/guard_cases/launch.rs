@@ -93,7 +93,7 @@ fn run_guard(scratch: &TempDir, launch: &Launch, payload: &serde_json::Value) ->
     let Some(program) = guard_program() else {
         return Verdict::Failed(msg!(
             "guard_cases.no_executable",
-            "error(起動できない): 実行ファイルの置き場を引けない"
+            "error(起動できない): 実行ファイルの場所を取得できない"
         ));
     };
     let input = scratch.path.join("payload.json");

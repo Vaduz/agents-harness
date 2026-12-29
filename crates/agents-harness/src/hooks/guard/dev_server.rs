@@ -143,8 +143,8 @@ pub fn check_dev_owner(guard: &Guard, seg: &[String]) -> Verdict {
     if guard.strs("DEV_STOP_SCRIPTS").iter().any(|stop| stop == script) {
         return guard.deny(msg!(
             "guard.dev.bare_stop",
-            "素の {script} は禁止（既定は開発者のサーバで、開発者がフォアグラウンドで使っているサーバが落ちる{doc}）。\
-             AI は起動も停止も `--owner {owner}` を付けること。検出した区切り: {segment}",
+            "`--owner {owner}` の無い {script} は禁止（対象の既定は開発者のサーバで、開発者が使っているサーバが停止する{doc}）。\
+             サーバの起動にも停止にも `--owner {owner}` を付けて実行する。検出した部分: {segment}",
             script = script,
             doc = guard.doc("dev"),
             owner = owner,
@@ -153,8 +153,8 @@ pub fn check_dev_owner(guard: &Guard, seg: &[String]) -> Verdict {
     }
     guard.deny(msg!(
         "guard.dev.owner",
-        "AI が建てる dev サーバには必ず `--owner {owner}` を付ける（付けないと開発者のサーバとして記録され、開発者自身のサーバと \
-         見分けが付かなくなる{doc}）。{hint}検出した区切り: {segment}",
+        "AI が起動する dev サーバには `--owner {owner}` を付ける（付けないと開発者のサーバとして記録され、区別できなくなる{doc}）。\
+         `--owner {owner}` を付けて実行する。{hint}検出した部分: {segment}",
         owner = owner,
         doc = guard.doc("dev"),
         hint = guard.text("DEV_HINT"),
@@ -174,8 +174,8 @@ pub fn check_direct_dev_server(guard: &Guard, seg: &[String]) -> Verdict {
     if direct || unmanaged {
         return guard.deny(msg!(
             "guard.dev.unmanaged",
-            "dev サーバは管理コマンド経由でだけ起動する（next dev の直接起動・nohup・バックグラウンド化と、管理外の起動は禁止。\
-             runner が npm でも bun でも同じ{doc}）。{hint}検出した区切り: {segment}",
+            "dev サーバは管理コマンドから起動する（next dev の直接の起動・nohup・バックグラウンド実行・管理外の起動は禁止。npm でも bun でも同じ{doc}）。\
+             管理コマンドが分からないときは、ユーザに聞く。{hint}検出した部分: {segment}",
             doc = guard.doc("dev"),
             hint = guard.text("DEV_HINT"),
             segment = seg.join(" ")
@@ -214,7 +214,8 @@ pub fn check_db_owner_claim(guard: &Guard, seg: &[String]) -> Verdict {
     }
     guard.deny(msg!(
         "guard.dev.db_owner_claim",
-        "{script} は禁止（{hint}{doc}）。検出した区切り: {segment}",
+        "{script} は禁止（実行すると、この clone が DB の持ち主になる）。持ち主を変えるかどうかは、ユーザが決める{doc}。\
+         {hint}検出した部分: {segment}",
         script = script,
         hint = guard.text("DB_OWNER_HINT"),
         doc = guard.doc("db"),
@@ -230,7 +231,8 @@ pub fn check_bare_npm(guard: &Guard, seg: &[String]) -> Verdict {
     {
         return guard.deny(msg!(
             "guard.dev.bare_runner",
-            "素の `{runner}` は禁止（mise を有効化していない環境ではツールチェーンが解決されない）。`mise exec -- {segment}` に置き換えること。",
+            "mise を通さない `{runner}` は禁止（mise を有効化していない環境では、固定したバージョンのツールが使われない）。\
+             `mise exec -- {segment}` を実行する。",
             runner = seg[0],
             segment = seg.join(" ")
         ));
@@ -246,8 +248,8 @@ pub fn check_pkill_mixed(guard: &Guard, segs: &[Vec<String>], command: &str) -> 
     if segs.iter().any(|seg| seg.first().is_some_and(|head| head == "pkill")) {
         return guard.deny(msg!(
             "guard.dev.pkill_mixed",
-            "pkill を他コマンドと同じ Bash 呼び出しに入れることは禁止（pattern が自シェルの argv に一致して自分を kill する / exit 144{doc}）。\
-             pkill だけを単独の Bash 呼び出しで叩くこと。検出したコマンド: {command}",
+            "pkill を別のコマンドと同じ Bash の呼び出しに入れることは禁止（パターンが呼び出し元のシェルの引数にマッチし、シェル自身が終了する。終了コード 144{doc}）。\
+             pkill だけの呼び出しを別にして実行する。検出したコマンド: {command}",
             doc = guard.doc("dev"),
             command = command
         ));

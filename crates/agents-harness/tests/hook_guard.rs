@@ -660,7 +660,7 @@ fn answers_are_the_python_json() {
         json!({"hookSpecificOutput": {
             "hookEventName": "PreToolUse",
             "permissionDecision": "deny",
-            "permissionDecisionReason": "git で全部まとめてステージすることは禁止（無関係なファイルが混ざる）。検出した引数: -A 。触ったパスを明示列挙して `git add <path> <path>` で叩き直すこと。",
+            "permissionDecisionReason": "git で全部まとめてステージすることは禁止（無関係なファイルが混ざる）。検出した引数: -A 。触ったパスを指定して `git add <path> <path>` を実行する。",
         }})
     );
     assert!(
@@ -676,7 +676,9 @@ fn answers_are_the_python_json() {
         serde_json::from_str(&guard(&root, &["agent=codex"], &bash("git push --force origin main")).1).unwrap();
     assert_eq!(
         codex["hookSpecificOutput"]["permissionDecisionReason"],
-        format!("{reason} Codex の PreToolUse は ask を扱わないため、この呼び出しは停止した。")
+        format!(
+            "{reason} Codex の PreToolUse は ask を扱わないので、この呼び出しは止めた。必要なら、ユーザが自分で実行する。"
+        )
     );
     // If nothing matches, print nothing. A payload that cannot be read also passes silently. JSON that is not an object
     // ends with 1.
@@ -719,8 +721,8 @@ fn answers_in_english() {
         reason_of(&[], "git add -A"),
         (
             "deny".to_string(),
-            "Staging everything at once with git is forbidden (unrelated files get mixed in). List the paths you \
-             touched explicitly and run `git add <path> <path>` again. Detected argument: -A"
+            "Staging everything at once with git is forbidden (unrelated files get mixed in). Run \
+             `git add <path> <path>` with the paths you changed. Detected argument: -A"
                 .to_string()
         )
     );
@@ -733,7 +735,9 @@ fn answers_in_english() {
         reason_of(&["agent=codex"], "git push --force origin main"),
         (
             "deny".to_string(),
-            format!("{reason} Codex's PreToolUse does not handle ask, so this call was stopped.")
+            format!(
+                "{reason} Codex's PreToolUse does not handle ask, so this call was stopped. If it is needed, the user runs it themself."
+            )
         )
     );
 }

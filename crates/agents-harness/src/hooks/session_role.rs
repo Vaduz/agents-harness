@@ -68,19 +68,19 @@ pub fn note(advisory: &Advisory, root: &Path) -> String {
     let fix = match &here.place {
         Place::Worker { number, .. } => msg!(
             "session_start.role_fix_worker",
-            "ユーザに伝え、了承を得てから、Organizer に harness restart --worker {number} --resume --from-config を打ってもらう（役割文つきで、commit した設定のフラグで、会話を続けて起動し直す。Worker は自分のペインを --from-config で再起動できない）",
+            "ユーザに伝えて了承を得てから、Organizer に harness restart --worker {number} --resume --from-config の実行を依頼する（役割文と commit した設定のフラグを付けて、会話を続けて再起動する。\
+             Worker は自分のペインを --from-config で再起動できない）",
             number = number
         ),
         _ => msg!(
             "session_start.role_fix_organizer",
-            "ユーザに伝え、了承を得てから、harness restart --role organizer --resume --from-config で、役割文つきで、commit した設定のフラグで、会話を続けて起動し直す"
+            "ユーザに伝えて了承を得てから、harness restart --role organizer --resume --from-config を実行する（役割文と commit した設定のフラグを付けて、会話を続けて再起動する）"
         ),
     };
     msg!(
         "session_start.no_role",
-        "このセッションの pane は役割（{env}）を持たず、役割文も渡っていない（{clone} は {place}）。\
-         harness workers add・harness workers remove など、役割で動く操作が使えない。\
-         直し方: {fix}。",
+        "このセッションのペインには役割（{env}）が無く、役割文も渡されていない（{clone} は {place}）。\
+         harness workers add・harness workers remove など、役割が必要な操作は使えない。直し方: {fix}。",
         env = role::ENV,
         clone = here.name,
         place = place,

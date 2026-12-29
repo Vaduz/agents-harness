@@ -332,10 +332,10 @@ fn representative_help_follows_the_language() {
     );
     let guard_cases = help_body(&root, "guard-cases", &en);
     assert!(
-        guard_cases.contains("\n${guard.<key>} in command, config, and owner_config"),
+        guard_cases.contains("\n- ${guard.<key>} in command, config and owner_config"),
         "{guard_cases}"
     );
-    assert!(guard_cases.contains("A literal ${ is written as $${."), "{guard_cases}");
+    assert!(guard_cases.contains("Write a literal ${ as $${."), "{guard_cases}");
     // The pin of the decision tables (the default of run_isolated) is Japanese even if the developer has LC_ALL.
     let fixed = run_isolated(&root, &["doctor", "--help"], &[("LC_ALL", "en_US.UTF-8".to_string())]);
     assert!(text(&fixed.stdout).contains("\n\nエージェントの設定を項目ごとに点検し、"));
@@ -511,9 +511,9 @@ fn install_messages_follow_the_language() {
     assert_eq!(
         (en.1.as_str(), ja.1.as_str()),
         (
-            "0 config + 0 owner cases, 0 failures (.config/agent-harness-cases.toml); config-dependent cases were not run \
+            "0 config + 0 owner cases, 0 failures (.config/agent-harness-cases.toml); rows that depend on the settings were not run \
              (guard.name in the TOML is empty)\n",
-            "0 config + 0 owner cases, 0 failures（.config/agent-harness-cases.toml）・config 依存のケースは回していない\
+            "0 config + 0 owner cases, 0 failures（.config/agent-harness-cases.toml）・設定に依存する行は実行していない\
              （TOML の guard.name が空）\n"
         )
     );

@@ -270,51 +270,41 @@ uses a tool that installs hooks (a provider). Doctor item C12 reports that the d
 it tried to write and could not.'''
 
 [guard_cases.help]
-source = "f3ff03d0b76c"
+source = "81733561a77f"
 text = '''
-Runs the guard case table specific to the derived repository (.config/agent-harness-cases.toml).
+Runs the guard table tests of a derived repository, and ends with exit code 1 if a row is decided differently from its expectation.
 
     harness guard-cases
 
-It runs only the 3 tables in .config/agent-harness-cases.toml of the clone.
+What it reads:
+- The 3 tables of .config/agent-harness-cases.toml in the clone. The common rows of the harness are not run.
+  - [[config]]: expect and command. Rows for rules whose decision depends on the values of [guard].
+  - [[codex]]: the same form, for the Codex path (agent=codex).
+  - [[owner]]: expect, owner, command, description, and an optional config. Rows for rules that depend on the DB owner.
+- [guard] of .config/agent-harness.toml.
 
-- [[config]] — expect (allow, ask, or deny) and command. Pins down the rules that depend on the values of [guard].
-- [[codex]] — the same form, for the Codex path (agent=codex).
-- [[owner]] — expect, owner, command, description, and an optional config. Rules that depend on whether the session owns
-  the DB; each row creates a temporary repository and decides whether to place the marker. owner is true (place the marker
-  for this temporary repository), false (do not place it), or "other" (place a marker that points to another working tree).
-  config is the content of .config/agent-harness.toml placed in the temporary repository; if omitted, the top-level
-  owner_config is used.
+How to write a row:
+- expect is allow, ask or deny. The command is not run; only the decision is compared.
+- owner is true (the temporary repository of the row is the owner), false (no owner record) or "other" (another working tree
+  is the owner).
+- config is the content of .config/agent-harness.toml of that temporary repository; without it, the top-level owner_config
+  is used.
+- ${{guard.<key>}} in command, config and owner_config is replaced with the value of [guard] (the default if it is not
+  written). An array goes in as a TOML array.
+- ${{guard.<key>[<index>]}} is one element of an array (the index starts at 0). Write a literal ${{ as $${{.
+- An unknown key, an index out of range and a type mismatch are errors in the shape of the table.
 
-The expectation is allow, ask, or deny. The commands are not run; only the decision is checked. guard is started with hook
-guard of the executable that started this tool (hook guard agent=codex for the Codex rows), with cwd as the clone to judge. The
-root is determined from the clone at cwd. For the [[config]] and [[codex]] rows, the inherited CLAUDE_PROJECT_DIR is removed.
-For the [[owner]] rows, CLAUDE_PROJECT_DIR points to the temporary repository.
+Rows that are run:
+- [[config]] and [[codex]] run when [guard] name is not empty and at least one row is written.
+- [[owner]] always runs.
+- <N> config on the first line of the output is the number of rows run; if none ran, it is 0, with the reason.
 
-${{guard.<key>}} in command, config, and owner_config is replaced with the value of [guard] in .config/agent-harness.toml of
-this clone (the default value if it is not written). The key is the name as written in [guard]. A string is inserted as it is,
-and an array is inserted in TOML array notation (["a", "b"]). ${{guard.<key>[<index>]}} is one element of an array (a string;
-the index starts at 0). A literal ${{ is written as $${{. An unknown key, an index out of range, and a type mismatch are treated
-as errors in the form of the table.
+Exit codes:
+    0  no row differs. Also 0 without the file, and one line says that nothing was run
+    1  a row differs, or the file is broken (not TOML, wrong shape of a table, wrong placeholder)
+    2  an argument was given
 
-The common rows of the harness (the generic table in crates/agents-harness/tests/hook_guard.rs of the harness repository) are
-not run. Their correctness is held by the checks of the harness repository (→ {ref:docs/distribution.md#届ける文書}), and
-the common rows assume the default settings, so they fail in a derived repository that changed the settings even when it works
-correctly. Whether the generic rules take effect through the bootstrap is checked by doctor item C05.
-
-[[config]] and [[codex]] run only when [guard] name in .config/agent-harness.toml is not empty and at least one row is written
-(the same rule as the case table of the harness). Treating them as run while either is missing would falsely report that the
-specific rules were checked. <N> config on the first line is the number of rows actually run; if none ran, it prints 0 and the
-reason. [[owner]] rows always run because each row has its own TOML.
-
-Exit codes.
-
-- 0 — no mismatch. A clone without the file is also 0 (the derived repository may delete files that are copied only the first
-  time), and one line says that nothing was run.
-- 1 — some rows have a decision different from the expectation. Also 1 when the file is broken (unreadable as TOML, an error
-  in the form of the table, an error in a substitution). Passing with 0 rows when the file cannot be read would falsely report
-  that the specific rules were checked.
-- 2 — arguments were given (it takes none).'''
+Details: {ref:src/agents_harness/docs/hooks.md#guard-の判定表を回す}.'''
 
 [init.help]
 source = "69a2019e867a"

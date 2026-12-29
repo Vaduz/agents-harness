@@ -68,7 +68,7 @@ fn timeout_seconds(value: &Value) -> u64 {
 fn timed_out(seconds: u64) -> String {
     msg!(
         "post_format.timeout",
-        "整形が {seconds} 秒で終わらなかった",
+        "整形が {seconds} 秒で終了しなかった",
         seconds = seconds
     )
 }
@@ -169,7 +169,7 @@ pub fn main() -> i32 {
     } else {
         msg!(
             "post_format.formatted",
-            "この編集の直後に整形が掛かった: {paths}。ディスク上の内容が変わったので、このファイルを次に編集する前に読み直すこと。",
+            "この編集の後に、整形ツールがファイルを書き換えた: {paths}。次に編集する前に、もう一度読む。",
             paths = formatted.join(" / ")
         )
     };
@@ -178,7 +178,7 @@ pub fn main() -> i32 {
     } else {
         msg!(
             "post_format.not_passed",
-            "整形が通らなかった: {paths}",
+            "整形に失敗した: {paths}",
             paths = failed.join(" / ")
         )
     };
@@ -196,8 +196,8 @@ mod tests {
         let defaults = defaults::defaults("advisory");
         let value = defaults::find(&defaults, "FORMAT_TIMEOUT_SECONDS").expect("the key has a default");
         assert_eq!(timeout_seconds(value), 15);
-        assert_eq!(timed_out(timeout_seconds(value)), "整形が 15 秒で終わらなかった");
-        assert_eq!(timed_out(1), "整形が 1 秒で終わらなかった");
+        assert_eq!(timed_out(timeout_seconds(value)), "整形が 15 秒で終了しなかった");
+        assert_eq!(timed_out(1), "整形が 1 秒で終了しなかった");
     }
 
     #[test]

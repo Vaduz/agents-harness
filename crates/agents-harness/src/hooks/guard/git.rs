@@ -74,7 +74,7 @@ pub fn check_git_add_all(guard: &Guard, seg: &[String]) -> Verdict {
             return guard.deny(msg!(
                 "guard.git.add_all",
                 "git で全部まとめてステージすることは禁止（無関係なファイルが混ざる{doc}）。検出した引数: {arg} 。\
-                 触ったパスを明示列挙して `git add <path> <path>` で叩き直すこと。",
+                 触ったパスを指定して `git add <path> <path>` を実行する。",
                 doc = guard.doc("git"),
                 arg = arg
             ));
@@ -211,8 +211,8 @@ pub fn check_git_commit(guard: &Guard, seg: &[String]) -> Verdict {
     if pathspec_rules && commits_everything(&args) {
         return guard.deny(msg!(
             "guard.git.commit_all",
-            "git commit -a は禁止（追跡済みの変更を全部取るので、同じ作業ツリーで動いている他セッションの変更まで commit に入る）。\
-             触ったパスを明示列挙して `git commit -- <path> <path>` で叩き直すこと{doc}。",
+            "git commit -a は禁止（追跡しているファイルの変更がすべて入るので、同じワーキングツリーの別のセッションの変更も commit に入る）。\
+             触ったパスを指定して `git commit -m <message> -- <path> <path>` を実行する{doc}。",
             doc = guard.doc("git")
         ));
     }
@@ -220,8 +220,9 @@ pub fn check_git_commit(guard: &Guard, seg: &[String]) -> Verdict {
     if guard.git_on("FORBID_NO_VERIFY") && commit_skips_hooks(&args) {
         return guard.deny(msg!(
             "guard.git.commit_no_verify",
-            "git commit --no-verify（短い形 -n）は禁止（commit 前の検査を飛ばして、検査が落ちる変更が履歴に入る）。\
-             検査が落ちた理由を直してから、`--no-verify` を付けずに commit し直すこと{doc}。",
+            "git commit --no-verify（短い形は -n）は禁止（commit 前のチェックが実行されず、失敗する変更が履歴に入る）。\
+             チェックが失敗した原因を直して、`git commit -m <message> -- <path> <path>` を実行する{doc}。\
+             原因を直せないときは、ユーザか Organizer が判断する。",
             doc = guard.doc("git")
         ));
     }
@@ -233,9 +234,9 @@ pub fn check_git_commit(guard: &Guard, seg: &[String]) -> Verdict {
     }
     guard.deny(msg!(
         "guard.git.commit_pathspec",
-        "pathspec の無い git commit は禁止（index 全体を取るので、他セッションが staged にしているファイルが黙って混ざる。\
-         2026-08-19 に 2 件発生）。`git commit -- <path> <path>` の形で、この commit に入れるパスを明示列挙すること{doc}。\
-         `-F -` や `-m` はそのままで、末尾に `-- <paths>` を足すだけでよい。",
+        "pathspec の無い git commit は禁止（index 全体が入るので、別のセッションがステージしたファイルも commit に入る）。\
+         この commit に入れるパスを指定して、`git commit -m <message> -- <path> <path>` を実行する{doc}。\
+         `-F <file>` や `-m` はそのまま使い、末尾に `-- <paths>` を足す。新しいファイルは、先に `git add <path>` を実行する。",
         doc = guard.doc("git")
     ))
 }
@@ -268,8 +269,8 @@ pub fn check_git_discard_db(guard: &Guard, seg: &[String]) -> Verdict {
             };
             return guard.deny(msg!(
                 "guard.git.discard",
-                "git でこのパスを捨てることは禁止（捨てた変更は git から戻せない）。検出した対象: {target} 。\
-                 バイナリは git diff --stat では churn と実変更を区別できない。巻き戻したいなら、先に人に確認を取ること{doc}。",
+                "git でこのパスの変更を捨てることは禁止（捨てた変更は git から戻せない）。検出した対象: {target} 。\
+                 バイナリのファイルは、git diff --stat の出力では内容の変更があるかを判断できない。変更を戻す必要があるときは、ユーザに伝え、ユーザが自分で実行する{doc}。",
                 target = target,
                 doc = guard.doc("db")
             ));
@@ -291,8 +292,8 @@ pub fn check_git_index_file(guard: &Guard, raw_segs: &[Vec<String>]) -> Verdict 
         if runs_git && assignments.iter().any(|token| token.starts_with("GIT_INDEX_FILE=")) {
             return guard.deny(msg!(
                 "guard.git.temp_index",
-                "GIT_INDEX_FILE で一時 index を作って commit しない{doc}（2026-08-14 に他セッションのファイルが消える事故が発生し、\
-                 再現も取れている）。共有 index を避けたいなら明示パスの commit を使うこと。",
+                "GIT_INDEX_FILE で一時 index を指定した git の実行は禁止（共有の index が古い HEAD のまま残り、別のセッションのファイルが削除として commit されうる{doc}）。\
+                 GIT_INDEX_FILE を外し、commit するときは `git commit -m <message> -- <path> <path>` を実行する。",
                 doc = guard.doc("git")
             ));
         }
@@ -310,9 +311,9 @@ pub fn check_cd_git_compound(guard: &Guard, segs: &[Vec<String>]) -> Verdict {
         if sub == "merge" || sub == "push" {
             return guard.deny(msg!(
                 "guard.git.cd_compound",
-                "cd と git {sub} を繋いだ複合コマンドは{doc}別の作業ツリーへの誤爆を起動する（実際に複数回発生）。\
-                 `&&` の連鎖は cd の影響を受け続けるので、merge / push は自分の作業ツリーをカレントにした単独コマンドで\
-                 実行し、他の clone への操作は `git -C <絶対パス>` を使うこと。",
+                "cd と git {sub} をつないだコマンドは禁止（別のワーキングツリーで {sub} が実行されうる）{doc}。\
+                 自分のワーキングツリーでは、`cd` を付けずに `git {sub}` を単独の呼び出しで実行する。\
+                 別の clone を操作するときは、`git -C <絶対パス> {sub}` を実行する。",
                 sub = sub,
                 doc = guard.doc("git")
             ));

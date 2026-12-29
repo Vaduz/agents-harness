@@ -39,7 +39,7 @@ fn start_remote_runs_the_node_install_only_in_the_cloud() {
     let done = run_hook(&root, "session-start-remote", &payload, &remote);
     assert_eq!(
         text(&done.stderr),
-        "[node] install が空（か node が無効）なので、クラウドの準備は何もしない\n"
+        "[node] install が空（か node が無効）なので、クラウドのセッションの準備はしない\n"
     );
 }
 

@@ -65,14 +65,16 @@ pub fn check_tmux_kill(guard: &Guard, command: &str) -> Verdict {
         let reason = match landing {
             Landing::Unnamed => msg!(
                 "guard.tmux.unnamed",
-                "tmux の kill-server / kill-session を、届く先の socket を明示せずに打つことは禁止（`-S` も `-L` も無い形は、`TMUX_TMPDIR` を前に付けても `env -i` のような包みを通しても、pane の中では `$TMUX` が勝ち、ユーザの tmux のサーバに届いて全部のセッションが終わる）。\
-                 使い捨てのサーバなら、先に同じ socket で `tmux -S <socket> list-sessions` を打って届く先を見てから、`tmux -S <socket> kill-server`（または `-L <名前>`）と socket を明示すること。ユーザのサーバを終わらせたいときは、ユーザ本人が打つ。検出したコマンド: {command}",
+                "tmux の kill-server / kill-session を、対象の socket を指定せずに実行することは禁止（`-S` も `-L` も無いと、ペインの中では `$TMUX` が優先され、ユーザの tmux のサーバの全セッションが終了する。\
+                 `TMUX_TMPDIR` を前に付けても、`env -i` を通しても同じ）。\
+                 自分が起動した使い捨てのサーバなら、`tmux -S <socket> list-sessions` で対象を確認してから、`tmux -S <socket> kill-server` を実行する（`-L <名前>` でもよい）。\
+                 ユーザのサーバは、ユーザが自分で終了する。検出したコマンド: {command}",
                 command = command
             ),
             _ => msg!(
                 "guard.tmux.users",
-                "tmux の kill-server / kill-session が、ユーザの tmux のサーバの socket を指している（`-L default`・空の値・`/tmp/tmux-<uid>/` の直下の path・変数 `$TMUX`）ので禁止。\
-                 使い捨てのサーバの socket を明示すること。ユーザのサーバを終わらせたいときは、ユーザ本人が打つ。検出したコマンド: {command}",
+                "tmux の kill-server / kill-session がユーザの tmux のサーバの socket を指定しているので、禁止（`-L default`・空の値・`/tmp/tmux-<uid>/` の直下の path・変数 `$TMUX`）。\
+                 自分が起動した使い捨てのサーバの socket を `-S <socket>` で指定する。ユーザのサーバは、ユーザが自分で終了する。検出したコマンド: {command}",
                 command = command
             ),
         };

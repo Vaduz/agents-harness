@@ -106,18 +106,18 @@ fn stop_reports_failures_limits_and_doc_hint() {
     let root = stop_tree(&scratch, 1, "", 20, &["src/a.ts"], None);
     let done = stop(&root);
     assert!(
-        context(&done).contains("検査がこのセッションの編集分で落ちている"),
+        context(&done).contains("このセッションの編集でチェックが失敗する"),
         "{}",
         context(&done)
     );
-    assert_eq!(message(&done), "turn の終わりの検査で 1 件返した");
+    assert_eq!(message(&done), "turn の終わりのチェックの指摘が 1 件ある");
     // If the limit is exceeded, it does not run and returns one line.
     let scratch = Scratch::new("stop-limit");
     let root = stop_tree(&scratch, 0, "", 1, &["src/a.ts", "src/b.ts"], None);
     let done = stop(&root);
     assert!(calls(&root).is_empty());
     assert!(
-        context(&done).contains("このセッションで編集した検査対象が 2 件あるので自動では検査しない"),
+        context(&done).contains("このセッションで編集したチェックの対象が 2 件あるので、自動では実行しない"),
         "{}",
         context(&done)
     );
@@ -203,7 +203,7 @@ fn stop_runs_the_extension_linters_through_lint_json() {
     fake_tool(&root, "shellcheck", 1);
     let body = context(&stop_with(&root, &stop_path(&root, true)));
     assert!(
-        body.contains("shellcheck がこのセッションの編集分で落ちている:\n指摘がある: tools/deploy.sh"),
+        body.contains("このセッションの編集で shellcheck が失敗する:\n指摘がある: tools/deploy.sh"),
         "{body}"
     );
     // When the tool is absent, it only returns one line with the command to install it (it does not return a failure).
@@ -211,10 +211,12 @@ fn stop_runs_the_extension_linters_through_lint_json() {
     let root = stop_tree(&scratch, 0, "", 20, &["tools/deploy.sh"], None);
     let body = context(&stop_with(&root, &stop_path(&root, false)));
     assert!(
-        body.contains("shellcheck の道具が無いので、その分は検査していない。入れる: mise install shellcheck"),
+        body.contains(
+            "shellcheck のツールが無いので、その分はチェックしていない。インストール: mise install shellcheck"
+        ),
         "{body}"
     );
-    assert!(!body.contains("落ちている"), "{body}");
+    assert!(!body.contains("失敗する"), "{body}");
     // On a turn that did not touch a target extension, it does not even report the absence of the tool.
     let scratch = Scratch::new("stop-linters-docs");
     let root = stop_tree(&scratch, 0, "", 20, &["docs/b.md"], None);
@@ -224,7 +226,7 @@ fn stop_runs_the_extension_linters_through_lint_json() {
 
 #[test]
 fn stop_reports_linked_tools_that_are_missing() {
-    let note = "actionlint の shellcheck 連携は道具が無いので回していない";
+    let note = "actionlint の shellcheck 連携は、ツールが無いので実行していない";
     // actionlint and yamllint exist, and only the callee shellcheck is nowhere.
     let scratch = Scratch::new("stop-linked");
     let root = stop_tree(&scratch, 0, "", 20, &[".github/workflows/ci.yml"], None);
@@ -232,7 +234,7 @@ fn stop_reports_linked_tools_that_are_missing() {
     fake_tool(&root, "yamllint", 0);
     let body = context(&stop_with(&root, &stop_path(&root, true)));
     assert!(
-        body.contains(&format!("{note}。入れる: mise install shellcheck")),
+        body.contains(&format!("{note}。インストール: mise install shellcheck")),
         "{body}"
     );
     // If the callee exists, that line does not appear.
@@ -272,13 +274,13 @@ fn stop_returns_the_output_of_a_failing_check_whichever_stream_it_wrote() {
             "err: 雑音",
         ),
         ("stderr", "echo 'err: 指摘' >&2\nexit 1", "err: 指摘", ""),
-        ("no output", "exit 1", "検査が失敗した", ""),
+        ("no output", "exit 1", "チェックが失敗した", ""),
     ] {
         let scratch = Scratch::new("stop-own-lint-streams");
         let root = stop_tree_with_script(&scratch, script);
         let body = context(&stop(&root));
         assert!(
-            body.starts_with("検査がこのセッションの編集分で落ちている:\n") && body.contains(want),
+            body.starts_with("このセッションの編集でチェックが失敗する:\n") && body.contains(want),
             "{label}: {body}"
         );
         assert!(not_want.is_empty() || !body.contains(not_want), "{label}: {body}");
@@ -300,7 +302,7 @@ fn stop_keeps_the_last_part_of_a_long_output() {
     );
     let body = context(&stop(&root));
     let output = body
-        .strip_prefix("検査がこのセッションの編集分で落ちている:\n")
+        .strip_prefix("このセッションの編集でチェックが失敗する:\n")
         .expect(&body);
     assert_eq!(output.chars().count(), 1800, "{}", output.len());
     assert!(output.ends_with("line-2999"), "{output}");
@@ -326,7 +328,7 @@ fn stop_stays_silent_when_the_check_cannot_be_started() {
     assert_eq!(text(&done.stdout), "");
     let scratch = Scratch::new("stop-own-lint-spawn-pair");
     let root = stop_tree_with_script(&scratch, "exit 1");
-    assert!(context(&stop(&root)).contains("落ちている"));
+    assert!(context(&stop(&root)).contains("失敗する"));
 }
 
 #[test]
@@ -354,7 +356,7 @@ fn stop_returns_the_limit_line_of_the_extension_linters_and_runs_them_at_the_lim
     fake_tool(&root, "shellcheck", 1);
     let body = context(&stop_with(&root, &stop_path(&root, true)));
     assert!(
-        body.contains("拡張子ごとの検査に渡す対象が 2 件あるので自動では検査しない"),
+        body.contains("拡張子ごとのチェックの対象が 2 件あるので、自動では実行しない"),
         "{body}"
     );
     assert!(
@@ -366,10 +368,7 @@ fn stop_returns_the_limit_line_of_the_extension_linters_and_runs_them_at_the_lim
     let root = stop_tree(&scratch, 0, "", 2, &["tools/a.sh", "tools/b.sh"], None);
     fake_tool(&root, "shellcheck", 1);
     let body = context(&stop_with(&root, &stop_path(&root, true)));
-    assert!(
-        body.contains("shellcheck がこのセッションの編集分で落ちている"),
-        "{body}"
-    );
+    assert!(body.contains("このセッションの編集で shellcheck が失敗する"), "{body}");
     assert_eq!(tool_calls(&root, "shellcheck").len(), 1);
 }
 
@@ -380,14 +379,15 @@ fn stop_lists_every_missing_tool_in_one_line() {
     let body = context(&stop_with(&root, &stop_path(&root, false)));
     let line = body
         .lines()
-        .find(|line| line.contains("の道具が無いので、その分は検査していない"))
+        .find(|line| line.contains("のツールが無いので、その分はチェックしていない"))
         .unwrap_or_else(|| panic!("{body}"));
     assert!(
-        line.starts_with("shellcheck・yamllint の道具が無い") || line.starts_with("yamllint・shellcheck の道具が無い"),
+        line.starts_with("shellcheck・yamllint のツールが無い")
+            || line.starts_with("yamllint・shellcheck のツールが無い"),
         "{line}"
     );
     assert_eq!(
-        body.matches("の道具が無いので").count(),
+        body.matches("のツールが無いので").count(),
         1,
         "a separate line for each tool: {body}"
     );

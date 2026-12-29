@@ -370,7 +370,7 @@ fn pinned_where_stays_inside_with_closed_mise() {
         .unwrap_or("")
         .to_string();
     assert!(
-        told.contains("は、この clone の固定したバージョン（v0.0.0・置き場 "),
+        told.contains("は、この clone が固定したバージョン（v0.0.0・ディレクトリ "),
         "session-start does not print the notice of the pinned version: {told}"
     );
     assert_eq!(proxy.settled() - reached, 0, "session-start tried to go out");
