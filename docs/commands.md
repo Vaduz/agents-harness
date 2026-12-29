@@ -583,8 +583,8 @@ coverage — テストのカバレッジを測り、変えた行のテストが�
 
 判定すること:
 - 変えた行は、`git diff --cached` が追加した行。このうち、計測した行を数える。テストのコードと `[coverage] exclude` に当たるファイルは数えない。
-- 数えた行のうちテストが実行した割合が `[coverage] min_changed` 未満なら、実行していない行を出力する。
-- 数えた行が `[coverage] min_lines` より少なければ判定しない。
+- 数えた行のうちテストが実行した割合が `[coverage] min_changed`（既定 80）未満なら、実行していない行を出力する。
+- 数えた行が `[coverage] min_lines`（既定 10）より少なければ判定しない。
 - 全体の割合は参考として出力する。前の値は保存しない。
 - 言語ごとの測り方の定義は、言語ガードの表（src/agents_harness/docs/code-checks.md#テストのカバレッジ）にある。その言語が無いリポジトリでは何も出力しない。
 - ツール（cargo-llvm-cov と llvm-tools）が無ければ測らず、インストールするコマンドを出力する。
@@ -614,7 +614,7 @@ size — ファイルや関数の行数と引数の数が限度を超えてい�
 測るもの:
 - ファイルの行数、関数の行数、関数の引数の数。限度は設定の `[size]` の `file_lines`・`function_lines`・`arguments` で、既定は 300 行・100 行・7 つ。
 - 言語ごとの限度は `[size.<言語>]` に書く。0 は共通の限度を使い、負の数はその言語でその項目を判定しない。
-- ファイルの行数には、空白の行とコメントの行を数えない。テストだけのファイルは数えない。
+- ファイルと関数の行数には、空白の行とコメントの行を数えない。テストだけのファイルは数えない。
 - 意味空間が 1 つで分けないファイルは、`[size.exempt]` にパスと理由を書けば除外する。理由が空の行と、ファイルが無い・限度を超えていない・数えないファイルの行は、不要な行としてエラーにする。
 - 言語ごとの測り方の定義は `languages::size::SIZES` にある。その言語が無いリポジトリでは何も出力しない。ツールが無ければ、測っていないものを出力する。
 
@@ -676,6 +676,7 @@ exports — TypeScript の、どこからも import されていない export �
 登録:
 - 引数は、`.config/agent-harness.toml` の `[node.commands]` の exports にコマンドとして登録する（例: `exports = ".agents/harness/bin/bootstrap exports --next-dirs web,admin"`）。
 - 登録があれば、`harness exports` と doctor はそのコマンドを実行する。登録したコマンドの中の `harness exports` は、同梱のチェッカーを実行する。
+- 登録したコマンドは `/bin/sh` で実行し、サブコマンドに渡した引数はコマンドの末尾に渡す。
 - commit 前のチェックに加えるには、`[git.pre_commit] steps` に `harness exports` を足す。
 
 終了コード（コマンドを登録していれば、そのコマンドの終了コード）:
@@ -705,6 +706,7 @@ cycles — 親子の TypeScript ファイルの循環 import を検出する
 登録:
 - 引数は、`.config/agent-harness.toml` の `[node.commands]` の cycles にコマンドとして登録する（例: `cycles = ".agents/harness/bin/bootstrap cycles --roots src"`）。
 - 登録があれば、`harness cycles` と doctor はそのコマンドを実行する。登録したコマンドの中の `harness cycles` は、同梱のチェッカーを実行する。
+- 登録したコマンドは `/bin/sh` で実行し、サブコマンドに渡した引数はコマンドの末尾に渡す。
 - commit 前のチェックに加えるには、`[git.pre_commit] steps` に `harness cycles` を足す。
 
 終了コード（コマンドを登録していれば、そのコマンドの終了コード）:
@@ -735,6 +737,7 @@ mocks — テストの、無効になった mock を検出する
 登録:
 - 引数は、`.config/agent-harness.toml` の `[node.commands]` の mocks にコマンドとして登録する（例: `mocks = ".agents/harness/bin/bootstrap mocks --roots src"`）。
 - 登録があれば、`harness mocks` と doctor はそのコマンドを実行する。登録したコマンドの中の `harness mocks` は、同梱のチェッカーを実行する。
+- 登録したコマンドは `/bin/sh` で実行し、サブコマンドに渡した引数はコマンドの末尾に渡す。
 - commit 前のチェックに加えるには、`[git.pre_commit] steps` に `harness mocks` を足す。
 
 終了コード（コマンドを登録していれば、そのコマンドの終了コード）:
@@ -766,6 +769,7 @@ package.json に宣言せずに import しているパッケージ（phantom dep
 登録:
 - 引数は、`.config/agent-harness.toml` の `[node.commands]` の deps にコマンドとして登録する（例: `deps = ".agents/harness/bin/bootstrap deps --provided my-virtual-module"`）。
 - 登録があれば、`harness deps` と doctor はそのコマンドを実行する。登録したコマンドの中の `harness deps` は、同梱のチェッカーを実行する。
+- 登録したコマンドは `/bin/sh` で実行し、サブコマンドに渡した引数はコマンドの末尾に渡す。
 - commit 前のチェックに加えるには、`[git.pre_commit] steps` に `harness deps` を足す。
 
 終了コード（コマンドを登録していれば、そのコマンドの終了コード）:
