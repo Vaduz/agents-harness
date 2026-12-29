@@ -16,15 +16,17 @@ description: "The standard workflow when the user gives `Fix #<Issue number>` or
 
 Decide once, before the work.
 
-1. Run `harness tasks brief` and branch on its output.
+1. A session whose role is Organizer (it has loaded the role prompt of the Organizer) does not go on with this skill, and
+   follows its role prompt: it looks into the Issue and assigns it to a Worker.
+2. Every other session runs `harness tasks brief` and branches on its output.
    - It shows an assignment for this Issue: an Organizer is present. The flow is the flow of the assignment, and an
      assignment in the PR flow has a line that says so. Without that line, it is the push flow.
    - It shows an assignment for another Issue: the instruction of the user conflicts with the assignment. Proceed with
      neither; forward it to the Organizer and have the order decided.
    - A Worker clone with no assignment: follow "A Worker clone with no assignment" below.
-   - Not a Worker clone: no Organizer is present (a repository with one clone, for example). Proceed in the push flow,
-     whatever the value of the setting.
-2. When the flow that the notice at the start of the session shows (the setting `[tasks] flow`; the PR flow when not
+   - Not a Worker clone (in a session without a role): no Organizer takes part (a repository with one clone, for
+     example). Proceed in the push flow, whatever the value of the setting.
+3. When the flow that the notice at the start of the session shows (the setting `[tasks] flow`; the PR flow when not
    written) differs from the flow of the assignment, do not decide by yourself; send it to the Organizer.
 
 ## A Worker clone with no assignment
@@ -82,9 +84,13 @@ The procedure is the same in every case.
 
 The procedure when an Organizer is present and the assignment is in the PR flow.
 
-1. If the default branch has moved ahead, merge it with `git fetch origin` and then `git merge origin/<default branch>`,
-   and run the checks again. Do not rebase. Do not force push.
-2. Run the checks and the push joined with `&&`: push the branch with `git push -u origin issue-<Issue number>`.
+1. If the default branch has moved ahead, merge it with `git fetch origin` and then `git merge origin/<default branch>`.
+   Do not rebase. Do not force push.
+2. Run the checks and the push joined with `&&`. The push is `git push -u origin issue-<Issue number>`.
+   - This is also the one run of the checks after a merge.
+   - The checks to run are those that the notice at the start of the session names (the setting `[tasks] push_check`).
+     When you have received no notice, run those that your role prompt names, and failing that, those of step 7 of
+     "From investigation to commit".
    - Do not follow one with the other by `;` or a newline.
    - Do not push to the default branch.
 3. Open the pull request with `gh pr create --base <default branch> --head issue-<Issue number> --title '<title>' --body-file <file>`.
@@ -117,14 +123,16 @@ The procedure when no Organizer is present, or when an Organizer is present and 
    - None: `git rebase origin/<default branch>`.
    - Some: `git rebase` refuses, so `git merge --no-autostash origin/<default branch>`. Do not `git stash` or discard them.
      When the merge is refused too, stop and ask the user (the Organizer when one is present).
-2. After applying the changes, run the checks again.
-3. Push only when the exit code is 0. Join the checks and the push with `&&`, and do not follow one with the other by `;` or
-   a newline.
+2. Run the checks and the push joined with `&&`, so that the push happens only when the exit code is 0.
+   - This is also the one run of the checks after applying the changes.
+   - The checks to run are those that the notice at the start of the session names. When it names none, run those of
+     step 7 of "From investigation to commit".
+   - Do not follow one with the other by `;` or a newline.
    - In a Worker clone of a repository in the PR flow, the guard stops a push to the default branch. When it stops you, do
      not use a way around it; tell the user.
-4. Confirm that it arrived. Confirm that the local SHA and the remote SHA match.
-5. Comment the completion summary on the Issue (the items are in "Items of the completion summary").
-6. Do one of the following, depending on whether an Organizer is present.
+3. Confirm that it arrived. Confirm that the local SHA and the remote SHA match.
+4. Comment the completion summary on the Issue (the items are in "Items of the completion summary").
+5. Do one of the following, depending on whether an Organizer is present.
    - An Organizer is present: do not close the Issue. Report to the Organizer with
      `harness tasks report <Issue number> --summary '…'` (a report with no content is refused). It is refused when the clone
      has uncommitted changes, so do not commit, stash or discard changes that are not yours; tell the Organizer. The

@@ -1012,7 +1012,7 @@ file = "src/agents_harness/prompts/worker.md"
 ja = "pr-の形の手順"
 en = "procedure-in-the-pr-flow"
 ja_hash = "baa98c23db25"
-en_hash = "7233b3f25fb5"
+en_hash = "9ca62ad088bd"
 
 [[section]]
 file = "src/agents_harness/prompts/worker.md"
@@ -1284,8 +1284,8 @@ en_hash = "b24f64a8647c"
 file = "src/agents_harness/template/.agents/skills/fix-issue/SKILL.md.seed"
 ja = "自分の場合を決める"
 en = "decide-your-case"
-ja_hash = "277739ad310d"
-en_hash = "94fa269eb665"
+ja_hash = "7575a426a50d"
+en_hash = "b202fd4a9acb"
 
 [[section]]
 file = "src/agents_harness/template/.agents/skills/fix-issue/SKILL.md.seed"
@@ -1305,15 +1305,15 @@ en_hash = "1b4a584e602f"
 file = "src/agents_harness/template/.agents/skills/fix-issue/SKILL.md.seed"
 ja = "pr-の形"
 en = "the-pr-flow"
-ja_hash = "bde98dae4fde"
-en_hash = "6e59ce94bee8"
+ja_hash = "077549532f69"
+en_hash = "2ed24aee8108"
 
 [[section]]
 file = "src/agents_harness/template/.agents/skills/fix-issue/SKILL.md.seed"
 ja = "push-の形"
 en = "the-push-flow"
-ja_hash = "8176eecd1606"
-en_hash = "3677c65c2538"
+ja_hash = "8c80efb09d8d"
+en_hash = "d7a1624d2eeb"
 
 [[section]]
 file = "src/agents_harness/template/.agents/skills/fix-issue/SKILL.md.seed"

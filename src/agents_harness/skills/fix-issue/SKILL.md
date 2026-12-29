@@ -13,12 +13,13 @@ description: "ユーザから `Fix #<Issue番号>` または同等の短い指�
 
 作業の前に 1 回決める。
 
-1. `harness tasks brief` を実行し、出力で分ける。
+1. 役割が Organizer のセッション（Organizer の役割プロンプトを読み込んでいる）は、この skill を先へ進めず、役割プロンプトに従う。Issue を調べて、Worker へ割り当てる。
+2. それ以外のセッションは、`harness tasks brief` を実行し、出力で分ける。
    - この Issue の担当を表示する — Organizer が居る。流れは担当の流れで、PR の形の担当には、その行が表示される。行が無ければ push の形。
    - 別の Issue の担当を表示する — ユーザの指示が担当と食い違う。どちらも進めず、Organizer へ転送して順番を決めてもらう。
    - Worker の clone で、担当が無い — 下の「担当が無い Worker の clone」に従う。
-   - Worker の clone でない — Organizer が居ない（clone が 1 つのリポジトリなど）。設定の値に依らず、push の形で進める。
-2. セッションの冒頭の知らせが示す流れ（設定 `[tasks] flow`。書かないときは PR の形）と担当の流れが違うときは、自分で決めず Organizer へ送る。
+   - Worker の clone でない（役割の無いセッション） — Organizer は関与しない（clone が 1 つのリポジトリなど）。設定の値に依らず、push の形で進める。
+3. セッションの冒頭の知らせが示す流れ（設定 `[tasks] flow`。書かないときは PR の形）と担当の流れが違うときは、自分で決めず Organizer へ送る。
 
 ## 担当が無い Worker の clone
 
@@ -64,8 +65,10 @@ description: "ユーザから `Fix #<Issue番号>` または同等の短い指�
 
 Organizer が居て、担当が PR の形のときの手順である。
 
-1. 既定のブランチが進んでいたら、`git fetch origin` の後に `git merge origin/<既定のブランチ>` で merge し、チェックを実行し直す。rebase しない。force push しない。
-2. チェックと push を `&&` でつないで実行する: branch を `git push -u origin issue-<Issue番号>` で push する。
+1. 既定のブランチが進んでいたら、`git fetch origin` の後に `git merge origin/<既定のブランチ>` で merge する。rebase しない。force push しない。
+2. チェックと push を `&&` でつないで実行する。push は `git push -u origin issue-<Issue番号>` である。
+   - merge した後に実行するチェックも、この 1 回である。
+   - 実行するチェックは、セッションの冒頭の知らせが指定するもの（設定 `[tasks] push_check`）。知らせを受けていないときは、役割プロンプトが指定するもの、それも無ければ「調査から commit まで」の 7 番のもの。
    - `;` や改行で続けない。
    - 既定のブランチへは push しない。
 3. PR を `gh pr create --base <既定のブランチ> --head issue-<Issue番号> --title '<title>' --body-file <ファイル>` で出す。
@@ -90,12 +93,14 @@ Organizer が居ないとき、または Organizer が居て担当が push の�
 1. 既定のブランチが進んでいたら、`git fetch origin` の後に、その変更を rebase か merge で反映する。どちらを使うかは、追跡しているファイルの未 commit の変更（ステージしたものを含む）の有無で決まる。
    - 無いとき — `git rebase origin/<既定のブランチ>`。
    - あるとき — `git rebase` は拒否されるので、`git merge --no-autostash origin/<既定のブランチ>`。`git stash` と破棄はしない。merge も拒否されたら、中止してユーザに聞く（Organizer が居るときは Organizer に聞く）。
-2. 反映した後は、チェックを実行し直す。
-3. 終了コードが 0 のときだけ push する。チェックと push は `&&` でつなぎ、`;` や改行で続けない。
+2. チェックと push を `&&` でつないで実行し、終了コードが 0 のときだけ push されるようにする。
+   - 反映した後に実行するチェックも、この 1 回である。
+   - 実行するチェックは、セッションの冒頭の知らせが指定するもの。指定が無ければ、「調査から commit まで」の 7 番のもの。
+   - `;` や改行で続けない。
    - PR の形のリポジトリの Worker の clone では、guard が既定のブランチへの push を止める。止められたら、回避手段を使わず、ユーザに伝える。
-4. 届いたことを確認する。手元と remote の SHA が一致することを確認する。
-5. Issue に完了サマリをコメントする（項目は「完了サマリの項目」）。
-6. Organizer の有無で、次の一方を実行する。
+3. 届いたことを確認する。手元と remote の SHA が一致することを確認する。
+4. Issue に完了サマリをコメントする（項目は「完了サマリの項目」）。
+5. Organizer の有無で、次の一方を実行する。
    - Organizer が居る — Issue は閉じない。`harness tasks report <Issue番号> --summary '…'` で Organizer へ報告する（内容の無い報告は拒否される）。clone に未 commit の変更があると拒否されるので、自分のものでない変更は commit も stash も破棄もせず、Organizer へ知らせる。閉じるのは、Organizer が自分の clone で検証してから（→
      [複数のエージェントで作業する / レビューと受け入れ](../../docs/multi-agent.md#レビューと受け入れ)）。
    - Organizer が居ない — Issue を `completed` として閉じ、closed になったことを確認する。先に自動で閉じられていた場合も、完了サマリの投稿は省略しない。

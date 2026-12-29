@@ -141,7 +141,7 @@ Which flow applies is decided as follows.
    - The check to run is the one that the notice at the start of the session names (the setting `[tasks] push_check`).
    - Codex, which has no SessionStart hook, does not receive the notice. It reads `[tasks] push_check` in the settings
      committed at HEAD of the clone, and when it is not written, runs the check of the commented default line of the
-     delivered settings.
+     distributed settings.
    - After a merge, run the checks again on the head after the merge, and then push. A `git merge` without conflicts does
      not run the checks before a commit (a merge that you finish with `git commit` after resolving conflicts does), so run
      the same check yourself.
