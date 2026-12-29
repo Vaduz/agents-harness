@@ -959,7 +959,7 @@ file = "docs/doctor.md"
 ja = "c02-hook-と-skill-の実体共有"
 en = "c02-shared-bodies-of-hooks-and-skills"
 ja_hash = "cf2aaec62642"
-en_hash = "e44c36d5168e"
+en_hash = "5b0352c31d4e"
 
 [[section]]
 file = "docs/doctor.md"
@@ -973,7 +973,7 @@ file = "docs/doctor.md"
 ja = "c04-claude-pretooluse-のフックの設定-claude"
 en = "c04-claude-pretooluse-hook-settings-claude"
 ja_hash = "62a1e087ee65"
-en_hash = "aa8a79312320"
+en_hash = "ccddf020f123"
 
 [[section]]
 file = "docs/doctor.md"
@@ -1001,7 +1001,7 @@ file = "docs/doctor.md"
 ja = "c07-guard-自体の回帰テスト"
 en = "c07-regression-tests-of-the-guard-itself"
 ja_hash = "9353cb649846"
-en_hash = "cb07d114654b"
+en_hash = "02dddc9c27b5"
 
 [[section]]
 file = "docs/doctor.md"
@@ -1029,21 +1029,21 @@ file = "docs/doctor.md"
 ja = "c11-開始時の通知と送り先の識別"
 en = "c11-notices-at-start-and-identification-of-destinations"
 ja_hash = "55b58bf353ca"
-en_hash = "9321478339a2"
+en_hash = "94f1770f82fd"
 
 [[section]]
 file = "docs/doctor.md"
 ja = "c12-commit-前のチェックharness-check-と実行計画"
 en = "c12-checks-before-commit-harness-check-and-its-plan"
 ja_hash = "e7351ca9743b"
-en_hash = "7b6c1da413f7"
+en_hash = "7f071a314a73"
 
 [[section]]
 file = "docs/doctor.md"
 ja = "c13-commit-前のチェックの実行計画の内容"
 en = "c13-contents-of-the-plan-of-the-checks-before-commit"
-ja_hash = "fe7769a1e192"
-en_hash = "d3319414f17f"
+ja_hash = "6460da822c8a"
+en_hash = "5f66a130ad10"
 
 [[section]]
 file = "docs/doctor.md"

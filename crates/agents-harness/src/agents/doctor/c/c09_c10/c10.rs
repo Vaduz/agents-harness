@@ -113,7 +113,7 @@ pub(super) fn c10_row(new_calls: &[Vec<String>], skipped_second: bool, timed_out
     }
     let wrong = draft.conds.has("invocation", Outcome::Fail);
     draft.row("C10", origin).remediation(if wrong {
-        msg!("doctor.c10.not_own", "終了時のチェック（Stop）が、そのセッションが編集したファイルだけを対象にしていないか、2 回目も実行している（ハーネスの不具合）。harness sync --to でバージョンアップする。最新のバージョンでも起きるなら、`harness doctor --json` の C10 の evidence を添えてハーネスのリポジトリに報告する")
+        msg!("doctor.c10.not_own", "終了時のチェック（Stop）が、そのセッションが編集したファイルだけを対象にしていないか、2 回目も実行している。ハーネスを入れたリポジトリでは、まず harness sync --check を実行し、差があれば harness sync を実行する。差が無ければハーネスの不具合なので、`harness doctor --json` の C10 の evidence を添えてハーネスのリポジトリに報告する")
     } else {
         String::new()
     })

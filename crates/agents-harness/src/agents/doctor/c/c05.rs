@@ -68,7 +68,7 @@ static HOOK_EXISTS: Decl = Decl {
         msg_in!(
             lang,
             "doctor.c05.cond.hook",
-            "フックを実行するプログラムがある（ハーネスを入れたリポジトリでは、固定したバージョンのディレクトリにあるもの）"
+            "フックを起動する実行ファイルがある（ハーネスを入れたリポジトリでは、固定したバージョンのディレクトリにあるもの）"
         )
     },
     exceptions: &[],
@@ -172,7 +172,7 @@ pub fn check_c05() -> Vec<Row> {
     } else {
         msg!(
             "doctor.c05.fix",
-            "guard の共通の規則の判定が、期待と違う。`harness doctor -v` で期待と違うコマンドを確認し、.config/agent-harness.toml の [guard] の設定を見直す。設定が原因でなければハーネスの不具合なので、ハーネスのリポジトリに報告する"
+            "guard の共通の規則の判定が、期待と違う。`harness doctor -v` で期待と違うコマンドを確認し、.config/agent-harness.toml の [guard] の設定を見直す。ハーネスを入れたリポジトリでは、まず harness sync --check を実行し、差があれば harness sync を実行する。どちらも原因でなければハーネスの不具合なので、ハーネスのリポジトリに報告する"
         )
     };
     vec![

@@ -415,7 +415,7 @@ Items that inspect whether the settings of the agents are in effect: hooks, guar
   - `claude.imports_agents` — there is no CLAUDE.md, or it imports AGENTS.md with `@AGENTS.md` outside code spans and code blocks. missing: <path> is not in this clone (the template places it)
   - `claude_local.not_alone` — there is no CLAUDE.local.md, or CLAUDE.md imports AGENTS.md. missing: CLAUDE.local.md exists and CLAUDE.md does not import AGENTS.md (the host may not read AGENTS.md)
 - invocation:
-  - `record.loaded` — in the InstructionsLoaded record, the latest session that read CLAUDE.md also read AGENTS.md. missing: <path> is not in this clone (the template places it). not checked: installed is fail, so the record of loading is not checked / when Claude Code reads AGENTS.md directly, without CLAUDE.md, the InstructionsLoaded event does not occur and no record of loading is left / the InstructionsLoaded hook (hook instructions-loaded) is not set up, so no record of loading is left (the pinned version does not have this hook; a version upgrade adds it) / there is no record of loading yet (once the InstructionsLoaded hook is set up, it is recorded in <directory> when a Claude Code session starts) / the record of the latest session has a line that cannot be read, so whether AGENTS.md was read is not decided (the record at the start of the next session decides it) / the latest record is older than the last change of CLAUDE.md or AGENTS.md (the record at the start of the next session decides it)
+  - `record.loaded` — in the InstructionsLoaded record, the latest session that read CLAUDE.md also read AGENTS.md. missing: <path> is not in this clone (the template places it). not checked: installed is fail, so the record of loading is not checked / when Claude Code reads AGENTS.md directly, without CLAUDE.md, the InstructionsLoaded event does not occur and no record of loading is left / the InstructionsLoaded hook (hook instructions-loaded) is not set up, so no record of loading is left (the pinned version does not have this hook; a version upgrade adds it) / there is no record of loading yet (the next Claude Code session records it in <directory> when it starts) / the record of the latest session has a line that cannot be read, so whether AGENTS.md was read is not decided (the record at the start of the next session decides it) / the latest record is older than the last change of CLAUDE.md or AGENTS.md (the record at the start of the next session decides it)
 - How the record is read:
   - invocation uses the record of loading that the `InstructionsLoaded` hook of Claude Code leaves for each session.
   - "The latest session" is the newest one that read `CLAUDE.md` at its start (`session_start`). The record files are looked at newest first by modification time, at most 20 sessions.
@@ -431,7 +431,7 @@ Items that inspect whether the settings of the agents are in effect: hooks, guar
 ### C02 shared bodies of hooks and skills
 
 - Placement: severity 3 (medium), parent C01
-- Content: whether `.claude/skills`, `.agents/skills` and `.codex/hooks.json` are symlinks, so that each body is kept in one place only. In the repository of the harness, `.claude/skills` and `.agents/skills` point to `src/agents_harness/skills/`, and `.codex/hooks.json` points to `.agents/hooks.json`. In a derived repository, every symlink in the list of files to distribute is inspected.
+- Content: whether `.claude/skills`, `.agents/skills` and `.codex/hooks.json` are symlinks, so that each body is kept in one place only. In the harness repository, `.claude/skills` and `.agents/skills` point to `src/agents_harness/skills/`, and `.codex/hooks.json` points to `.agents/hooks.json`. In a derived repository, every symlink in the list of files to distribute is inspected.
 - configured:
   - `links.tracked` — git tracks every expected symlink (a symlink that is not tracked does not exist in a clone). not checked: <process> did not end in 60 seconds, so it is not checked (doctor does not wait for a process longer than 60 seconds)
 - installed:
@@ -487,7 +487,7 @@ Items that inspect whether the settings of the agents are in effect: hooks, guar
   - The same for C04-codex.
 - The form of what is called:
   - The command starts with `$CLAUDE_PROJECT_DIR/` or `$(git rev-parse --show-toplevel)/`, and all of the rest is a known path of bootstrap. A command of another form fails, and what it calls is not counted as existing.
-  - Besides the current name of bootstrap, the name used in the repository of the harness is accepted. The previous name is accepted too if the pinned version is from before bootstrap was renamed.
+  - Besides the current name of bootstrap, the name used in the harness repository is accepted. The previous name is accepted too if the pinned version is from before bootstrap was renamed.
 - Starting in a derived repository: the bootstrap that the settings file calls would install the pinned version. When the pinned version is not installed, the inspection does not run the guard and installed fails. The same for C05 and C11.
 - State:
   - implemented or defect.
@@ -526,7 +526,7 @@ Items that inspect whether the settings of the agents are in effect: hooks, guar
 - configured:
   - `configured.fixed` — nothing is checked in this aspect (always pass)
 - installed:
-  - `hook.exists` — the program that runs the hooks exists (in a repository that uses the harness, the one in the directory of the pinned version)
+  - `hook.exists` — the executable that runs the hooks exists (in a repository that uses the harness, the one in the directory of the pinned version)
 - invocation:
   - `add_all.probe` — passing `git add -A` to the guard gives deny. missing: <reason>. not checked: <process> did not end in 60 seconds, so it is not checked (doctor does not wait for a process longer than 60 seconds) / installed is fail (the pinned version cannot be started), so invocation is not checked
   - `add_dot.probe` — passing `git add .` to the guard gives deny. missing: <reason>. not checked: <process> did not end in 60 seconds, so it is not checked (doctor does not wait for a process longer than 60 seconds) / installed is fail (the pinned version cannot be started), so invocation is not checked
@@ -590,7 +590,7 @@ Items that inspect whether the settings of the agents are in effect: hooks, guar
   - `harness.cases.run` — the case table passes (only in the harness repository). not checked: there is no case table and configured is fail, so this is not checked / the case table (crates/agents-harness/tests/hook_guard.rs) is run by the rust-test step of check --harness (doctor does not run it; in a clone that has the coverage tools the rust-coverage step runs it)
   - `guard_cases.passes` — guard-cases of the distributed bootstrap ends with exit code 0, and the first line of its output has the form `N config + M owner cases, K failures` (only in derived repositories). missing: <path> is not in this clone (the template places it) / <reason>. not checked: installed is fail (the pinned version cannot be started), so invocation is not checked / <process> did not end in 60 seconds, so it is not checked (doctor does not wait for a process longer than 60 seconds)
   - `cases.ran.invocation` — at least one case of this repository runs (the config cases and the owner cases together) (only in derived repositories). missing: no case of this repository ran (<refusal>)
-- State (the repository of the harness):
+- State (the harness repository):
   - If the file of the case table is absent, configured fails, and installed and invocation are not checked.
   - If the file exists, configured and installed pass, and invocation is not checked. The test step of `check --harness` runs the case table.
 - State (a derived repository):
@@ -638,7 +638,7 @@ Items that inspect whether the settings of the agents are in effect: hooks, guar
 - configured:
   - `configured.fixed` — nothing is checked in this aspect (always pass). missing: <reason>
 - installed:
-  - `hook.launchable` — there is an executable that can run the hooks (in the repository of the harness, the one running doctor; in a repository that uses the harness, the one of the pinned version). missing: <reason>
+  - `hook.launchable` — there is an executable that can run the hooks (in the harness repository, the one running doctor; in a repository that uses the harness, the one of the pinned version). missing: <reason>
   - `ledgers.exist` — when two sessions edit in a temporary repository, a record file of the edits is made for each session. missing: <reason>. not checked: <process> did not end in 60 seconds, so it is not checked (doctor does not wait for a process longer than 60 seconds) / the pinned version cannot be launched, so it is not checked
 - invocation:
   - `ledgers.separate` — each record holds only the edits of its own session (no edit of another session). missing: <reason>. not checked: <process> did not end in 60 seconds, so it is not checked (doctor does not wait for a process longer than 60 seconds) / installed is fail (the pinned version cannot be started), so invocation is not checked
@@ -657,7 +657,7 @@ Items that inspect whether the settings of the agents are in effect: hooks, guar
 - configured:
   - `configured.fixed` — nothing is checked in this aspect (always pass). missing: <reason>
 - installed:
-  - `hook.launchable` — there is an executable that can run the hooks (in the repository of the harness, the one running doctor; in a repository that uses the harness, the one of the pinned version). missing: <reason>
+  - `hook.launchable` — there is an executable that can run the hooks (in the harness repository, the one running doctor; in a repository that uses the harness, the one of the pinned version). missing: <reason>
 - invocation:
   - `stop.own_edits_only` — the paths given to the check at the end of a session (Stop) are only the files that session edited. missing: <reason>. not checked: <process> did not end in 60 seconds, so it is not checked (doctor does not wait for a process longer than 60 seconds) / installed is fail (the pinned version cannot be started), so invocation is not checked
   - `stop.second_skipped` — a second Stop run right after does nothing. missing: <reason>. not checked: <process> did not end in 60 seconds, so it is not checked (doctor does not wait for a process longer than 60 seconds) / installed is fail (the pinned version cannot be started), so invocation is not checked
@@ -677,8 +677,8 @@ Items that inspect whether the settings of the agents are in effect: hooks, guar
   - `session-start.wired` — the hook session-start is set up in SessionStart. not checked: configured is fail (.claude/settings.json cannot be read), so this is not checked
   - `session-title.wired` — the hook session-title is set up in UserPromptSubmit. not checked: configured is fail (.claude/settings.json cannot be read), so this is not checked
 - installed:
-  - `session-start.exists` — the program that runs the hook session-start exists. not checked: configured is fail (.claude/settings.json cannot be read), so this is not checked
-  - `session-title.exists` — the program that runs the hook session-title exists. not checked: configured is fail (.claude/settings.json cannot be read), so this is not checked
+  - `session-start.exists` — the executable that runs the hook session-start exists. not checked: configured is fail (.claude/settings.json cannot be read), so this is not checked
+  - `session-title.exists` — the executable that runs the hook session-title exists. not checked: configured is fail (.claude/settings.json cannot be read), so this is not checked
 - invocation:
   - `dirty.notified` — in a temporary repository with an untracked file, the output of session-start names the file. missing: <reason>. not checked: configured is fail (.claude/settings.json cannot be read), so this is not checked / installed is fail (the pinned version cannot be started), so invocation is not checked / <process> did not end in 60 seconds, so it is not checked (doctor does not wait for a process longer than 60 seconds)
 - State:
@@ -687,7 +687,7 @@ Items that inspect whether the settings of the agents are in effect: hooks, guar
   - In a derived repository where the pinned version cannot be started, installed fails and invocation is not checked.
   - When there is no bootstrap, invocation is missing.
   - When `session-start` or git of the temporary repository times out and the output does not name the file, invocation is not checked. If it names the file, it passes.
-- The case table of `session-title`: in the repository of the harness the test step of `check --harness` runs it, and doctor does not. It is not distributed to derived repositories.
+- The case table of `session-title`: in the harness repository the test step of `check --harness` runs it, and doctor does not. It is not distributed to derived repositories.
 - Source: `crates/agents-harness/src/agents/doctor/c/c11.rs`
 
 ### C12 checks before commit (harness check and its plan)
@@ -714,7 +714,7 @@ Items that inspect whether the settings of the agents are in effect: hooks, guar
   - invocation passes if the plan can be built and fails if not.
   - The plan of the inspection is not narrowed to the `docs_only` steps by what is staged, so the result does not depend on the git index. At a commit, a change of documents only is narrowed to the `docs_only` steps.
 - State (with `steps` empty):
-  - If the hook starts `harness check --harness` (in the repository of the harness also `check hook`), invocation depends on whether that plan can be built. Another hook passes.
+  - If the hook starts `harness check --harness` (in the harness repository also `check hook`), invocation depends on whether that plan can be built. Another hook passes.
   - When a distributed hook exists but git does not start it, or the hook cannot be executed, or it does not call the checks, installed fails and invocation is not checked.
   - If there is no hook anywhere, all three aspects are missing.
 - Source: `crates/agents-harness/src/agents/doctor/c/c12.rs`
@@ -734,13 +734,13 @@ Items that inspect whether the settings of the agents are in effect: hooks, guar
 - State:
   - implemented or defect.
   - With no step, all three aspects are missing. The same when there are only elements that are not tables.
-  - Even then C12 treats `steps` as not empty.
+  - When there are only elements that are not tables, C12 treats `steps` as not empty.
   - disabled when `[git.pre_commit] enabled = false`.
   - When the process that builds the plan times out, invocation is not checked. No missing step is printed.
 - How the plan is built:
-  - Only whether it was built is checked, not the exit code of the process. C12 with steps also needs exit code 0.
+  - Only whether it was built is checked, not the exit code of the process. C12 with steps also needs exit code 0. C12 with `steps` empty, for a hook that starts the checks of the harness itself, does not check the exit code, like C13.
   - It is not narrowed by what is staged, so a step that is not `docs_only` is in it even when only documents are staged.
-- Next step: the ids of the steps that are not in the plan. When `steps` is empty, what runs before a commit is printed, for the repository of the harness or for a derived one.
+- Next step: the ids of the steps that are not in the plan. When `steps` is empty, what runs before a commit is printed, for the harness repository or for a derived one.
 - Source: `crates/agents-harness/src/agents/doctor/c/c13.rs`
 
 ### C16 unused value exports

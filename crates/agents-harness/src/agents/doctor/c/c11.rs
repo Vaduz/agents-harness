@@ -90,7 +90,7 @@ static HOOK_EXISTS: Decl = Decl {
         msg_in!(
             lang,
             "doctor.c11.cond.exists",
-            "hook {hook} を実行するプログラムがある",
+            "hook {hook} を起動する実行ファイルがある",
             hook = hook
         )
     },
@@ -119,7 +119,7 @@ pub static DECLS: &[&Decl] = &[&SETTINGS_READABLE, &WIRED, &HOOK_EXISTS, &NOTIFI
 /// The remediation that points at the wiring of the two hooks (the form for a clone that can be synced).
 fn fix_wiring_sync() -> String {
     msg!(
-        "doctor.c11.fix_wiring_sync",
+        "doctor.c11.fix_wiring",
         ".claude/settings.json の SessionStart と UserPromptSubmit のフックを直す（ハーネスを入れたリポジトリでは harness sync を実行する）"
     )
 }
@@ -137,7 +137,7 @@ fn unreadable_row(error: String, origin: Origin) -> Row {
     draft.put_not_checked(&NOTIFIED, "", "unreadable", "");
     draft.row("C11", origin).remediation(msg!(
         "doctor.c11.unreadable",
-        ".claude/settings.json が読めないので、JSON の書式を直す"
+        ".claude/settings.json が読めないので、JSON の書式を直す。ファイルが無ければ、ハーネスを入れたリポジトリでは harness sync を実行する"
     ))
 }
 
@@ -274,7 +274,7 @@ fn fixes(configured: Verdict, installed: Verdict, notified: bool) -> Vec<String>
     if !notified {
         problems.push(msg!(
             "doctor.c11.not_notified",
-            "未コミットの変更がある一時リポジトリで、セッションの開始時の通知がそのファイルを知らせない。.claude/settings.json の SessionStart のフックが hook session-start を呼ぶことを確認する。呼んでいれば、ハーネスの不具合なのでハーネスのリポジトリに報告する"
+            "未コミットの変更がある一時リポジトリで、セッションの開始時の通知がそのファイルを知らせない。.claude/settings.json の SessionStart のフックが hook session-start を呼ぶことを確認する。ハーネスを入れたリポジトリでは、まず harness sync --check を実行し、差があれば harness sync を実行する。どちらも原因でなければハーネスの不具合なので、ハーネスのリポジトリに報告する"
         ));
     }
     problems

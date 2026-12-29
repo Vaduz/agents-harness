@@ -1697,8 +1697,8 @@ source = "dcacd1a3da05"
 text = "passing `{command}` to the guard gives {expected}"
 
 [doctor.c05.cond.hook]
-source = "2e9a33f18382"
-text = "the program that runs the hooks exists (in a repository that uses the harness, the one in the directory of the pinned version)"
+source = "fe5a445e3c26"
+text = "the executable that runs the hooks exists (in a repository that uses the harness, the one in the directory of the pinned version)"
 
 [doctor.c04.cond.targets]
 source = "4da40e1dd9fb"
@@ -2527,7 +2527,7 @@ source = "732a814e0ad3"
 text = "ADR numbers are duplicated, or some ADRs cannot be reached from the index"
 
 [doctor.c01.absent_seed]
-source = "701938b9dbd0"
+source = "4c5320bc47a5"
 text = "AGENTS.md, the file of the shared instructions, is {placer} (not in this clone). To have the agents read instructions, place AGENTS.md and git add it, and write the single line `@AGENTS.md` in CLAUDE.md{hint}"
 
 [doctor.c01.place]
@@ -2551,8 +2551,8 @@ source = "02bf6f55fa33"
 text = "the record of the latest session has a line that cannot be read, so whether AGENTS.md was read is not decided (the record at the start of the next session decides it)"
 
 [doctor.c01.no_record]
-source = "afebe7af6ac8"
-text = "there is no record of loading yet (once the InstructionsLoaded hook is set up, it is recorded in {dir} when a Claude Code session starts)"
+source = "4afb8f8e11d7"
+text = "there is no record of loading yet (the next Claude Code session records it in {dir} when it starts)"
 
 [doctor.c01.not_wired]
 source = "23605f4a046c"
@@ -2588,7 +2588,7 @@ text = "make `.claude/skills` and `.agents/skills` symlinks to src/agents_harnes
 
 [doctor.c02.ledger_unreadable]
 source = "dc0fbaf46edb"
-text = "the list of files to distribute (harness-delivery.toml) cannot be read (the harness package is broken; change to another version with harness sync --to, or report it to the repository of the harness)"
+text = "the list of files to distribute (harness-delivery.toml) cannot be read (the harness package is broken; change to another version with harness sync --to, or report it to the harness repository)"
 
 [doctor.c02.make_links]
 source = "9d80a2ecc9e7"
@@ -2596,7 +2596,7 @@ text = "run harness sync to make {links} symlinks as the list of files to distri
 
 [doctor.c03.no_skills]
 source = "fa31a09400e1"
-text = "there is no SKILL.md in .agents/skills/. In a repository that uses the harness, run harness sync; in the repository of the harness, check the symlink .agents/skills"
+text = "there is no SKILL.md in .agents/skills/. In a repository that uses the harness, run harness sync; in the harness repository, check the symlink .agents/skills"
 
 [doctor.c03.fix]
 source = "36e8fbc2fa5c"
@@ -2824,7 +2824,7 @@ text = "{file} cannot be read as JSON; fix the JSON. If the file is absent, run 
 
 [doctor.c04.no_wiring]
 source = "5f553db974df"
-text = "{file} has no PreToolUse hook. In a repository that uses the harness, run harness sync; in the repository of the harness, write a hook in {file} that calls hook guard of bootstrap"
+text = "{file} has no PreToolUse hook. In a repository that uses the harness, run harness sync; in the harness repository, write a hook in {file} that calls hook guard of bootstrap"
 
 [doctor.c04.fix]
 source = "a562c0493a81"
@@ -2840,8 +2840,8 @@ one = "{count} rule in permissions.allow of {file} names the path of the bootstr
 other = "{count} rules in permissions.allow of {file} name the path of the bootstrap of a previous version (listed in previousPathAllow of the evidence of --json). The harness no longer distributes a file there, so a file placed there later would run without confirmation. Delete the rules by hand"
 
 [doctor.c05.fix]
-source = "b31d10b34c60"
-text = "the common rules of the guard do not decide as expected. Find the commands that differ with `harness doctor -v` and review [guard] in .config/agent-harness.toml. If the settings are not the cause, it is a fault of the harness: report it to the repository of the harness"
+source = "6a13d1c89573"
+text = "the common rules of the guard do not decide as expected. Find the commands that differ with `harness doctor -v` and review [guard] in .config/agent-harness.toml. In a repository that uses the harness, first run harness sync --check, and run harness sync if there is a difference. If neither is the cause, it is a fault of the harness: report it to the harness repository"
 
 [doctor.config_section]
 source = "f6f926e1ae49"
@@ -2924,32 +2924,28 @@ source = "68466dc05acc"
 text = "{path} cannot be read; fix the JSON. If the file is absent, run harness sync in a repository that uses the harness"
 
 [doctor.c09.mixed]
-source = "66222105483c"
-text = "a record of edits holds edits of another session (a fault of the harness). Upgrade with harness sync --to. If it happens with the latest version too, report it to the repository of the harness with the evidence of C09 in `harness doctor --json`"
+source = "7fac284fa3df"
+text = "the records of edits are not separated correctly per session. In a repository that uses the harness, first run harness sync --check, and run harness sync if there is a difference. With no difference, it is a fault of the harness: report it to the harness repository with the evidence of C09 in `harness doctor --json`"
 
 [doctor.c10.not_own]
-source = "c5dfc34aad31"
-text = "the check at the end of a session (Stop) is not limited to the files the session edited, or runs again the second time (a fault of the harness). Upgrade with harness sync --to. If it happens with the latest version too, report it to the repository of the harness with the evidence of C10 in `harness doctor --json`"
+source = "fd27b90dfe8b"
+text = "the check at the end of a session (Stop) is not limited to the files the session edited, or runs again the second time. In a repository that uses the harness, first run harness sync --check, and run harness sync if there is a difference. With no difference, it is a fault of the harness: report it to the harness repository with the evidence of C10 in `harness doctor --json`"
 
 [doctor.c11.unreadable]
-source = "36b477e26924"
-text = ".claude/settings.json cannot be read; fix the JSON"
-
-[doctor.c11.fix_wiring_sync]
-source = "bf602774bd93"
-text = "fix the SessionStart and UserPromptSubmit hooks in .claude/settings.json (in a repository that uses the harness, run harness sync)"
+source = "8a9b01bf535a"
+text = ".claude/settings.json cannot be read; fix the JSON. If the file is absent, run harness sync in a repository that uses the harness"
 
 [doctor.c11.cases_not_delivered]
 source = "561e7555fc4d"
-text = "the case table of session-title is not in the package, so a repository that uses the harness does not have it (the tests of the repository of the harness run it)"
+text = "the case table of session-title is not in the package, so a repository that uses the harness does not have it (the tests of the harness repository run it)"
 
 [doctor.c11.fix_wiring]
 source = "bf602774bd93"
 text = "fix the SessionStart and UserPromptSubmit hooks in .claude/settings.json (in a repository that uses the harness, run harness sync)"
 
 [doctor.c11.not_notified]
-source = "d3f665a05637"
-text = "in a temporary repository with uncommitted changes, the notice at the start of a session does not report the file. Check that the SessionStart hook in .claude/settings.json calls hook session-start. If it does, it is a fault of the harness: report it to the repository of the harness"
+source = "29f7459100a6"
+text = "in a temporary repository with uncommitted changes, the notice at the start of a session does not report the file. Check that the SessionStart hook in .claude/settings.json calls hook session-start. In a repository that uses the harness, first run harness sync --check, and run harness sync if there is a difference. If neither is the cause, it is a fault of the harness: report it to the harness repository"
 
 [doctor.c12.chain]
 source = "d7b1623b605d"
@@ -2972,8 +2968,8 @@ source = "699a42c57654"
 text = "{hook} does not call bootstrap, so the steps do not run. Add a line to {hook} that runs `{entry} check hook`"
 
 [doctor.c12.not_calling_provider]
-source = "bcb91f288eed"
-text = "{hook} calls neither bootstrap nor {provider}, so the steps do not run. Add `{entry} check hook` to the configuration of {provider}, or add the same line to {hook}"
+source = "115de017af5c"
+text = "{hook} calls neither bootstrap nor {provider}, so the steps do not run. Either install the hook of {provider} again and run `{entry} check hook` from its configuration, or add a line to {hook} that runs `{entry} check hook`"
 
 [doctor.pre_commit_disabled]
 source = "9804244e9d3c"
@@ -8200,8 +8196,8 @@ source = "a1b47781dec4"
 text = "the hook {hook} is set up in {event}"
 
 [doctor.c11.cond.exists]
-source = "95c60cac2934"
-text = "the program that runs the hook {hook} exists"
+source = "67de2a3e8d82"
+text = "the executable that runs the hook {hook} exists"
 
 [doctor.c11.cond.notified]
 source = "b829c02a647b"
@@ -8466,7 +8462,7 @@ text = "the pinned version cannot be launched, so it is not checked"
 
 [doctor.c09.cond.launchable]
 source = "39d1abe8ecb8"
-text = "there is an executable that can run the hooks (in the repository of the harness, the one running doctor; in a repository that uses the harness, the one of the pinned version)"
+text = "there is an executable that can run the hooks (in the harness repository, the one running doctor; in a repository that uses the harness, the one of the pinned version)"
 
 [doctor.c09.cond.ledgers_exist]
 source = "bb6d543e1946"

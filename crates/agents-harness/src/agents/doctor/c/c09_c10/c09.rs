@@ -156,7 +156,7 @@ pub(super) fn c09_row(ledgers: Ledgers, timed_out: Option<&str>, origin: Origin)
     }
     let mixed_up = draft.conds.has("invocation", Outcome::Fail);
     draft.row("C09", origin).remediation(if mixed_up {
-        msg!("doctor.c09.mixed", "編集の記録に別のセッションの編集が混ざっている（ハーネスの不具合）。harness sync --to でバージョンアップする。最新のバージョンでも起きるなら、`harness doctor --json` の C09 の evidence を添えてハーネスのリポジトリに報告する")
+        msg!("doctor.c09.mixed", "編集の記録がセッションごとに正しく分かれていない。ハーネスを入れたリポジトリでは、まず harness sync --check を実行し、差があれば harness sync を実行する。差が無ければハーネスの不具合なので、`harness doctor --json` の C09 の evidence を添えてハーネスのリポジトリに報告する")
     } else {
         String::new()
     })

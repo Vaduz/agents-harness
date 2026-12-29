@@ -415,7 +415,7 @@
   - `claude.imports_agents` — CLAUDE.md が無いか、コードスパンとコードブロックの外の `@AGENTS.md` で AGENTS.md を読み込んでいる。missing: <パス> がこの clone に無い（テンプレートが置くファイル）
   - `claude_local.not_alone` — CLAUDE.local.md が無いか、CLAUDE.md が AGENTS.md を読み込んでいる。missing: CLAUDE.local.md があり、CLAUDE.md が AGENTS.md を読み込んでいない（ホストが AGENTS.md を読まないことがある）
 - 動作:
-  - `record.loaded` — InstructionsLoaded の記録で、CLAUDE.md を読んだ最新のセッションが AGENTS.md も読んでいる。missing: <パス> がこの clone に無い（テンプレートが置くファイル）。確認しない: 「実体」が fail なので、読み込みの記録は確認していない ／ CLAUDE.md を使わずに Claude Code が AGENTS.md を直接読む場合は、InstructionsLoaded のイベントが起きず、読み込みの記録が残らない ／ InstructionsLoaded のフック（hook instructions-loaded）が設定されていないので、読み込みの記録が残らない（固定したバージョンにこのフックが無い。バージョンアップで追加される） ／ 読み込みの記録がまだ無い（InstructionsLoaded のフックを設定すると、Claude Code のセッションの開始時に <ディレクトリ> に記録される） ／ 最新のセッションの記録に読めない行があるので、AGENTS.md が読まれたかを判定しない（次のセッションの開始時の記録で判定する） ／ 最新の記録は、CLAUDE.md か AGENTS.md を最後に変更する前のもの（次のセッションの開始時の記録で判定する）
+  - `record.loaded` — InstructionsLoaded の記録で、CLAUDE.md を読んだ最新のセッションが AGENTS.md も読んでいる。missing: <パス> がこの clone に無い（テンプレートが置くファイル）。確認しない: 「実体」が fail なので、読み込みの記録は確認していない ／ CLAUDE.md を使わずに Claude Code が AGENTS.md を直接読む場合は、InstructionsLoaded のイベントが起きず、読み込みの記録が残らない ／ InstructionsLoaded のフック（hook instructions-loaded）が設定されていないので、読み込みの記録が残らない（固定したバージョンにこのフックが無い。バージョンアップで追加される） ／ 読み込みの記録がまだ無い（次に Claude Code のセッションを開始すると、<ディレクトリ> に記録される） ／ 最新のセッションの記録に読めない行があるので、AGENTS.md が読まれたかを判定しない（次のセッションの開始時の記録で判定する） ／ 最新の記録は、CLAUDE.md か AGENTS.md を最後に変更する前のもの（次のセッションの開始時の記録で判定する）
 - 記録の読み方:
   - 「動作」は、Claude Code の `InstructionsLoaded` のフックがセッションごとに残す、読み込みの記録を使う。
   - 「最新のセッション」は、開始時（`session_start`）に `CLAUDE.md` を読んだもののうち最新のセッション。記録のファイルを更新時刻の新しい順に、最大 20 セッションまで調べる。
@@ -526,7 +526,7 @@
 - 設定:
   - `configured.fixed` — この観点で確認するものは無い（常に pass）
 - 実体:
-  - `hook.exists` — フックを実行するプログラムがある（ハーネスを入れたリポジトリでは、固定したバージョンのディレクトリにあるもの）
+  - `hook.exists` — フックを起動する実行ファイルがある（ハーネスを入れたリポジトリでは、固定したバージョンのディレクトリにあるもの）
 - 動作:
   - `add_all.probe` — guard に `git add -A` を渡すと deny になる。missing: <理由>。確認しない: <プロセス> が 60 秒以内に終了しなかったので、確認していない（doctor は 60 秒より長い処理を待たない） ／ 「実体」が fail（固定したバージョンを起動できない）なので、「動作」は確認していない
   - `add_dot.probe` — guard に `git add .` を渡すと deny になる。missing: <理由>。確認しない: <プロセス> が 60 秒以内に終了しなかったので、確認していない（doctor は 60 秒より長い処理を待たない） ／ 「実体」が fail（固定したバージョンを起動できない）なので、「動作」は確認していない
@@ -677,8 +677,8 @@
   - `session-start.wired` — SessionStart に hook session-start が設定されている。確認しない: 「設定」が fail（.claude/settings.json が読めない）なので確認していない
   - `session-title.wired` — UserPromptSubmit に hook session-title が設定されている。確認しない: 「設定」が fail（.claude/settings.json が読めない）なので確認していない
 - 実体:
-  - `session-start.exists` — hook session-start を実行するプログラムがある。確認しない: 「設定」が fail（.claude/settings.json が読めない）なので確認していない
-  - `session-title.exists` — hook session-title を実行するプログラムがある。確認しない: 「設定」が fail（.claude/settings.json が読めない）なので確認していない
+  - `session-start.exists` — hook session-start を起動する実行ファイルがある。確認しない: 「設定」が fail（.claude/settings.json が読めない）なので確認していない
+  - `session-title.exists` — hook session-title を起動する実行ファイルがある。確認しない: 「設定」が fail（.claude/settings.json が読めない）なので確認していない
 - 動作:
   - `dirty.notified` — git が追跡していないファイルを置いた一時リポジトリで、session-start の出力にそのファイルの名前がある。missing: <理由>。確認しない: 「設定」が fail（.claude/settings.json が読めない）なので確認していない ／ 「実体」が fail（固定したバージョンを起動できない）なので、「動作」は確認していない ／ <プロセス> が 60 秒以内に終了しなかったので、確認していない（doctor は 60 秒より長い処理を待たない）
 - 状態:
@@ -734,11 +734,11 @@
 - 状態:
   - implemented か defect。
   - step が 1 つも無ければ、3 つとも missing。テーブル形式でない要素だけのときも同じ。
-  - その場合も C12 は `steps` が空でないと扱う。
+  - テーブル形式でない要素だけがあるとき、C12 は `steps` が空でないと扱う。
   - 設定が `[git.pre_commit] enabled = false` なら disabled。
   - 実行計画を作るプロセスがタイムアウトしたときは、「動作」を確認しない。無い step は出力しない。
 - 実行計画の作り方:
-  - 作れたかだけを確認し、プロセスの終了コードは確認しない。`steps` があるときの C12 は、終了コード 0 も必要とする。
+  - 作れたかだけを確認し、プロセスの終了コードは確認しない。`steps` があるときの C12 は、終了コード 0 も必要とする。`steps` が空でハーネス自身のチェックを起動するときの C12 は、C13 と同じく終了コードを確認しない。
   - stage した内容で絞らないので、文書だけを stage していても、`docs_only` でない step が載る。
 - 次にすること: 実行計画に無い step の id を出力する。`steps` が空のときは、ハーネスのリポジトリか派生リポジトリかに応じて、commit の前に何が実行されるかを出力する。
 - ソース: `crates/agents-harness/src/agents/doctor/c/c13.rs`

@@ -24,7 +24,7 @@ use super::files::{is_wired, read_json};
 fn absent_seed_remediation(absent: &[String]) -> String {
     msg!(
         "doctor.c01.absent_seed",
-        "共通指示のファイル AGENTS.md は{placer}（この clone には無い）。エージェントに指示を読ませるには、AGENTS.md を置いて git add し、CLAUDE.md には `@AGENTS.md` の 1 行を書く{hint}",
+        "共通の指示のファイル AGENTS.md は{placer}（この clone には無い）。エージェントに指示を読ませるには、AGENTS.md を置いて git add し、CLAUDE.md には `@AGENTS.md` の 1 行を書く{hint}",
         placer = seed_placer(""),
         hint = seed_fetch_hint(absent)
     )
@@ -294,7 +294,7 @@ fn no_record_reason(lang: Lang, dir: &str) -> String {
     msg_in!(
         lang,
         "doctor.c01.no_record",
-        "読み込みの記録がまだ無い（InstructionsLoaded のフックを設定すると、Claude Code のセッションの開始時に {dir} に記録される）",
+        "読み込みの記録がまだ無い（次に Claude Code のセッションを開始すると、{dir} に記録される）",
         dir = dir
     )
 }

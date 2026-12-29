@@ -216,7 +216,7 @@ impl HookFacts {
             } else {
                 msg!(
                     "doctor.c12.not_calling_provider",
-                    "{hook} が bootstrap も {provider} も呼んでいないので、steps が実行されない。{provider} の設定に `{entry} check hook` を足すか、{hook} に同じ行を足す",
+                    "{hook} が bootstrap も {provider} も呼んでいないので、steps が実行されない。{provider} のフックを入れ直して {provider} の設定から `{entry} check hook` を実行するか、{hook} に `{entry} check hook` を実行する行を足す",
                     hook = hook,
                     entry = crate::githooks::entry(root()),
                     provider = provider
