@@ -196,9 +196,9 @@ for `disabled`, and `—` for `skipped`. To the right of
 the mark is the severity of the item as a word (4 levels: required, high, medium, low; required is the heaviest). The
 parentheses at the end of the line show the English state word and the aspects that are not `pass` with their names
 and values (for how they are combined, see
-`harness doctor -h`). Items other than
-`implemented`, `disabled`, and `skipped` are followed, below their line, by what to do next and where the content of the
-check and the setup method are written (a file and a line number, or a document and
+[doctor and checks / Running doctor](../../.agents/harness/docs/checks.md#running-doctor)). Items other than
+`implemented`, `disabled`, and `skipped` are followed, below their line, by what to do next and where the overview of
+the feature, the content of the check, and the setup method are written (a file and a line number, or a document and
 a heading). With `--json`, the same places go into `refs` of each item, and the state goes into `state`.
 
 The items run in parallel, and the lines are shown in their order, as soon as the preceding items have finished. The

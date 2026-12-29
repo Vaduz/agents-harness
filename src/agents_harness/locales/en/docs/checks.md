@@ -53,7 +53,7 @@ There are only 3 reasons for making an aspect not checked.
   registered check, git, a subcommand of this executable) does not end in time.
 
 When an observation that depends on the network or history cannot be made, the aspect is not checked instead of
-`missing`, so that the exit code does not change with the machine or the time. It then has no way to fix it.
+`missing`, so that the exit code does not change with the machine or the time. No fix is shown then.
 
 The latest run on GitHub (the invocation aspect of GH and GH-token) is `pass` or `fail` when `gh` can fetch it. A failed
 run makes the item a `defect`. In the following cases the aspect is not checked.
@@ -84,7 +84,7 @@ The state of an item is decided from the values of the checked aspects (the aspe
 - `missing`: all checked aspects are `missing`. An unset item (the settings are empty or there is no seed) falls here.
 - `disabled`: it is disabled in the settings (`enabled = false` and so on). The reason appears in `reason` of the
   evidence, and it appears in the default display.
-- `skipped`: the item is not a target for one of the following. The reason appears in `reason` of the evidence, and the
+- `skipped`: the item is not a target for one of the following reasons. The reason appears in `reason` of the evidence, and the
   line appears only with `-v`.
   - It was excluded from the targets by the language guard or by the kind of repository.
   - There is not a single target.
@@ -113,7 +113,7 @@ by what to do next and the following locations. In the harness repository they a
 derived repository the source is given with the repository name and the version.
 
 - Overview: the line of the feature in the feature registry that lists the item under `doctor`. What it prevents is in
-  `prevents`. It appears only in the harness repository.
+  `prevents`.
 - Source: the line of the doctor function that returns the item. What it checks is in the docstring.
 - Setup: the section of a document that explains what to write or install. The definition of the mapping to items is
   `ITEMS` in crates/agents-harness/src/agents/doctor/items.rs of agents-harness, and the document checks confirm that
@@ -199,11 +199,13 @@ The narrowing of `docs_only` applies as follows.
   hook before a commit (measured with git 2.43.0).
 - So the `harness check` run before a push is never narrower than the one at the commit.
 - A step that needs a narrower range decides it in its own command. The upstream of `git rev-parse @{u}` does not exist
-  before the first push of a branch, and after the push it is `origin/<branch>`, not the default branch.
+  before the first push of a branch, and after the push it is `origin/<branch>`, not the default branch (measured
+  with git 2.43.0).
 
 The runner holds 2 steps of its own: reading the hook settings (`wiring-json`) and checking added lines for keys
 (`key-check`). Both run before the lanes, also when `steps` is empty and when the steps are narrowed down for a change of
-documents only.
+documents only. Neither runs in a clone with `[git.pre_commit] enabled = false`, but that setting does not apply to
+`--harness`.
 
 ## Output while running and on failure
 

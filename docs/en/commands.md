@@ -446,7 +446,7 @@ Options:
 
 Output:
 - One line per item: the mark of the state, the severity (required, high, medium, low), the id and the name. An item that depends on the result of another is indented under it. At the same depth, the heavier severity comes first.
-- For a defect, partial or missing item, the next step, the overview, the source and the setup document follow. The overview appears only in the harness repository.
+- For a defect, partial or missing item, the next step, the overview, the source and the setup document follow.
 - The line of an item that is not implemented ends with the state word in brackets. For defect and partial the aspect names and results follow (example: [partial: installed missing]), and for disabled and skipped the reason follows. With -v the aspects that are not checked are listed too (example: [invocation —]).
 - Each item is inspected in 3 aspects (they are also the keys of --json):
     configured   the setting is written and can be read

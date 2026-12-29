@@ -318,7 +318,7 @@ en_hash = "96a05e7d81b4"
 file = "src/agents_harness/docs/checks.md"
 ja = "doctor-の観点と項目の状態"
 en = "aspects-and-item-states-of-doctor"
-ja_hash = "247d8d90f869"
+ja_hash = "71711ff92352"
 en_hash = "b2eba5d5e15a"
 
 [[section]]
@@ -326,21 +326,21 @@ file = "src/agents_harness/docs/checks.md"
 ja = "観点の結果"
 en = "aspect-results"
 ja_hash = "96b2e3217603"
-en_hash = "1dcd1bfb5fbc"
+en_hash = "bade67841708"
 
 [[section]]
 file = "src/agents_harness/docs/checks.md"
 ja = "項目の状態"
 en = "item-states"
 ja_hash = "3f4c176305dc"
-en_hash = "7ed8b631c81d"
+en_hash = "d0dddf3cc61b"
 
 [[section]]
 file = "src/agents_harness/docs/checks.md"
 ja = "doctor-の実行と出力"
 en = "running-doctor"
-ja_hash = "e7b174153e6b"
-en_hash = "aa4a506b2f49"
+ja_hash = "ac95abad2cf9"
+en_hash = "5b4efcd94993"
 
 [[section]]
 file = "src/agents_harness/docs/checks.md"
@@ -353,14 +353,14 @@ en_hash = "a6ba71432bce"
 file = "src/agents_harness/docs/checks.md"
 ja = "commit-前のチェック"
 en = "checks-before-a-commit"
-ja_hash = "a1d92e0ebb01"
-en_hash = "04bc6da039fc"
+ja_hash = "8b11c70eb371"
+en_hash = "b37ad7194f0a"
 
 [[section]]
 file = "src/agents_harness/docs/checks.md"
 ja = "実行中と失敗の出力"
 en = "output-while-running-and-on-failure"
-ja_hash = "ecf10c16a582"
+ja_hash = "4a9843534e4d"
 en_hash = "06dc9b048aaa"
 
 [[section]]
@@ -374,7 +374,7 @@ en_hash = "7624b9e5247e"
 file = "src/agents_harness/docs/checks.md"
 ja = "追加した行の-api-キーと秘密鍵の確認"
 en = "checking-added-lines-for-keys"
-ja_hash = "663761e69353"
+ja_hash = "6ec646e4f8d9"
 en_hash = "ce21891e534e"
 
 [[section]]
@@ -1452,8 +1452,8 @@ en_hash = "83e35de23271"
 file = "src/agents_harness/template/docs/harness/overview.md.seed"
 ja = "commit-前と-ci-で回るもの"
 en = "what-runs-before-a-commit-and-in-ci"
-ja_hash = "530ffab531a4"
-en_hash = "f7e55c5acaa4"
+ja_hash = "ce69b694821a"
+en_hash = "320ed510e1c7"
 
 [[section]]
 file = "src/agents_harness/template/docs/harness/overview.md.seed"
