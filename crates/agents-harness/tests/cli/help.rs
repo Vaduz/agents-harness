@@ -58,7 +58,7 @@ fn help_shows_every_command_once_under_a_group_in_both_languages() {
     // Passing example: in Japanese and in English, `--help` lists the subcommands under groups, each once, the same groups with the same
     // subcommands in the same order. Failing examples: a row with no group, a group with nothing under it, and a subcommand in two groups.
     let root = repo_root();
-    let ja = listed_groups(&text(&run_in(&root, &["--help"]).stdout), "下位コマンド:");
+    let ja = listed_groups(&text(&run_in(&root, &["--help"]).stdout), "サブコマンド:");
     let english = Command::new(bin())
         .arg("--help")
         .current_dir(&root)
@@ -99,7 +99,7 @@ fn every_command_is_ported() {
     // Every subcommand in the table is implemented (it does not end with 2 and the "未実装" message. The 4 bun ones are included). `--help` prints the description of the command (for the bun ones, of the checker) and ends with 0.
     let root = repo_root();
     let listed = text(&run_in(&root, &["--help"]).stdout);
-    let names: Vec<String> = listed_groups(&listed, "下位コマンド:")
+    let names: Vec<String> = listed_groups(&listed, "サブコマンド:")
         .into_iter()
         .flat_map(|(_, names)| names)
         .collect();
@@ -118,7 +118,7 @@ fn every_command_is_ported() {
     assert_eq!(run_in(&root, &["hook", "guard"]).status.code(), Some(0));
     let unknown = run_in(&root, &["no-such"]);
     assert_eq!(unknown.status.code(), Some(2));
-    assert!(text(&unknown.stderr).starts_with("知らない下位コマンド: no-such"));
+    assert!(text(&unknown.stderr).starts_with("知らないサブコマンド: no-such"));
 }
 
 #[test]

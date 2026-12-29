@@ -221,17 +221,17 @@ mod tests {
         let lang = Lang::En;
         assert_eq!(current(), Lang::Ja);
         assert_eq!(
-            crate::msg_in!(lang, "cli.unknown_command", "知らない下位コマンド: {name}", name = "x"),
+            crate::msg_in!(lang, "cli.unknown_command", "知らないサブコマンド: {name}", name = "x"),
             "unknown subcommand: x"
         );
         assert_eq!(
             crate::msg_in!(
                 Lang::Ja,
                 "cli.unknown_command",
-                "知らない下位コマンド: {name}",
+                "知らないサブコマンド: {name}",
                 name = "x"
             ),
-            "知らない下位コマンド: x"
+            "知らないサブコマンド: x"
         );
     }
 
@@ -368,7 +368,7 @@ mod tests {
             render_in(
                 Lang::En,
                 "cli.unknown_command",
-                "知らない下位コマンド: {name}",
+                "知らないサブコマンド: {name}",
                 &[("name", "x".to_string())]
             ),
             "unknown subcommand: x"
@@ -386,10 +386,10 @@ mod tests {
             render_in(
                 Lang::Ja,
                 "cli.unknown_command",
-                "知らない下位コマンド: {name}",
+                "知らないサブコマンド: {name}",
                 &[("name", "x".to_string())]
             ),
-            "知らない下位コマンド: x"
+            "知らないサブコマンド: x"
         );
     }
 }

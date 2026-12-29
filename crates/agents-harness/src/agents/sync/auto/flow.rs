@@ -23,7 +23,7 @@ pub(super) fn upgrade_by_flow(
         Ok(Setting { flow: Flow::Pr, .. }) => upgrade.pr_flow_notice(enabled),
         Err(why) => both(msg!(
             "sync.auto.flow_unreadable",
-            "{head}。設定 [tasks] を読めない（{why}）ので、作業の流れが分からず、自動ではバージョンアップしない。ここで sync --to を打たず、Organizer（置かないリポジトリでは持ち主）に伝える",
+            "{head}。設定 [tasks] を読めない（{why}）ので、作業の流れが分からず、自動ではバージョンアップしない。ここで sync --to を実行せず、Organizer（置かないリポジトリでは持ち主）に伝える",
             head = upgrade.head,
             why = why
         )),
@@ -40,8 +40,7 @@ impl Upgrade<'_> {
         if let Some((branch, theirs)) = newer {
             return both(msg!(
                 "sync.auto.pr_origin_newer",
-                "{head}。origin の {branch} の固定は {theirs} で、この clone の固定より新しい。PR の形ではここでバージョンアップしない。{branch} に居れば git pull --ff-only で取り込む。\
-                 Issue の branch で作業中なら、何もせず、次の担当の始めに {branch} を取り込んで受け取る",
+                "{head}。origin の {branch} の固定は {theirs} で、この clone の固定より新しい。PR の形ではここでバージョンアップしない。{branch} に居れば git pull --ff-only を実行する。Issue の branch で作業中なら、何もせず、次の担当の始めに {branch} を pull して受け取る",
                 head = self.head,
                 branch = branch,
                 theirs = theirs
@@ -50,15 +49,13 @@ impl Upgrade<'_> {
         if enabled {
             both(msg!(
                 "sync.auto.pr_flow",
-                "{head}。PR の形（設定 [tasks] flow）では、セッションの開始時に自動ではバージョンアップしない。Organizer（置かないリポジトリでは持ち主）が、branch で取り込んで PR で既定のブランチに入れる。\
-                 Worker は何もしない（ここで sync --to を打たない）",
+                "{head}。PR の形（設定 [tasks] flow）では、セッションの開始時に自動ではバージョンアップしない。Organizer（置かないリポジトリでは持ち主）が、branch でバージョンアップして、PR で既定のブランチに入れる。Worker は何もしない（ここで sync --to を実行しない）",
                 head = self.head
             ))
         } else {
             both(msg!(
                 "sync.auto.pr_flow_disabled",
-                "{head}。PR の形（設定 [tasks] flow）では、セッションの開始時に自動ではバージョンアップしない。[harness] auto_update = false なので、Organizer（置かないリポジトリでは持ち主）も、\
-                 ユーザの指示が無ければ取り込まない。Worker は何もしない（ここで sync --to を打たない）",
+                "{head}。PR の形（設定 [tasks] flow）では、セッションの開始時に自動ではバージョンアップしない。[harness] auto_update = false なので、Organizer（置かないリポジトリでは持ち主）も、ユーザの指示が無ければバージョンアップしない。Worker は何もしない（ここで sync --to を実行しない）",
                 head = self.head
             ))
         }
@@ -131,14 +128,13 @@ mod tests {
                 assert_eq!(
                     said,
                     format!(
-                        "{HEAD}PR の形（設定 [tasks] flow）では、セッションの開始時に自動ではバージョンアップしない。Organizer（置かないリポジトリでは持ち主）が、branch で取り込んで PR で既定のブランチに入れる。\
-                         Worker は何もしない（ここで sync --to を打たない）"
+                        "{HEAD}PR の形（設定 [tasks] flow）では、セッションの開始時に自動ではバージョンアップしない。Organizer（置かないリポジトリでは持ち主）が、branch でバージョンアップして、PR で既定のブランチに入れる。Worker は何もしない（ここで sync --to を実行しない）"
                     )
                 );
                 untouched(&repo, &head);
                 let off = run(&repo, false, &never);
                 assert!(
-                    off.contains("auto_update = false") && off.contains("ユーザの指示が無ければ取り込まない"),
+                    off.contains("auto_update = false") && off.contains("ユーザの指示が無ければバージョンアップしない"),
                     "{off}"
                 );
                 untouched(&repo, &head);
@@ -176,8 +172,8 @@ mod tests {
             assert_eq!(
                 run(&repo, enabled, &never),
                 format!(
-                    "{HEAD}origin の main の固定は v0.0.2-probe で、この clone の固定より新しい。PR の形ではここでバージョンアップしない。main に居れば git pull --ff-only で取り込む。\
-                     Issue の branch で作業中なら、何もせず、次の担当の始めに main を取り込んで受け取る"
+                    "{HEAD}origin の main の固定は v0.0.2-probe で、この clone の固定より新しい。PR の形ではここでバージョンアップしない。main に居れば git pull --ff-only を実行する。\
+                     Issue の branch で作業中なら、何もせず、次の担当の始めに main を pull して受け取る"
                 )
             );
         }

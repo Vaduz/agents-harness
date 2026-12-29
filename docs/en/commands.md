@@ -10,79 +10,80 @@ This document is generated from the `-h` output by `harness commands-doc --write
 
 ```text
 Usage: harness <subcommand> [args...]
-The hook wiring and the git hooks start the same subcommands from the bootstrap .agents/harness/bin/bootstrap in a derived repository, and from src/agents_harness/bin/bootstrap in the harness repository
+
+The hook settings and the git hooks start the same subcommands from .agents/harness/bin/bootstrap in a repository with the harness installed, and from src/agents_harness/bin/bootstrap in the harness repository.
 
 Subcommands:
   Installation and upgrade:
-    sync              makes the delivered files and the wiring match the installed version (--check to only look, --to <tag> to upgrade)
-    init              installs the harness into a repository that does not have it yet (--target (default: the clone of cwd), --version, --dry. Also applies the seeds (files placed once at first); --no-template skips them)
-    config            reads and writes the settings (.config/agent-harness.toml) by a dialogue, or by get / set (no argument: the dialogue; get <section>.<key>; set <section>.<key> <value>. --check shows the difference and writes nothing)
-    template          applies the seeds (files placed once at first) unit by unit; a unit is a group of files (apply [<unit>...], --check, --decline <unit>, --overwrite <unit>, --resolved <path>)
-    version           lists the pinned version, the installed version, and the version of the running package
-    install           installs the pinned version with mise (skips it if already installed), points core.hooksPath of this clone, and applies the seed of the bundled template to a clone with the record (derived repositories)
-    git-hooks         points the git hook location (core.hooksPath) of this clone
+    sync              makes the harness files and hook settings match the pinned version
+    init              installs the harness into a repository that does not have it yet
+    config            reads and writes the values in the harness settings file
+    template          applies the template seeds to the repository
+    version           shows the pinned, installed and running versions of the harness
+    install           installs the pinned version and sets up this clone
+    git-hooks         points the git hooks of this clone at the harness hooks
 
   Checks, inspection, and hooks:
-    check             run the checks before a commit (--harness for the checks of the harness itself, --plan for the plan only)
-    doctor            inspect the settings (what is in effect and what is not)
-    guard-cases       runs the guard table tests of this clone (.config/agent-harness-cases.toml)
-    publish-check     stops names and addresses that must not be published from getting into commits and pushes (started by the git hooks)
-    hook              starts the body of a hook (hook <name>. hook --help for the list of names)
+    check             runs the checks before a commit
+    doctor            inspects which settings are in effect and which are not
+    guard-cases       runs the guard table tests that this clone adds
+    publish-check     stops names and addresses that must not be published from getting into commits and pushes
+    hook              runs the body of the named hook
 
   Code checks:
-    lint              runs the linters chosen by file extension
-    coverage          measures test coverage, and fails when the tests do not cover enough of the changed lines
-    size              reports files, functions and argument lists that are over their limit as errors
-    ts-syntax         checks that the tracked TypeScript parses
-    exports           finds exports that nothing imports (Node)
-    cycles            finds circular imports between a parent and its child file (Node)
-    mocks             finds mocks that no longer take effect (Node)
-    deps              finds undeclared dependencies (Node)
+    lint              runs the linter for each file extension
+    coverage          measures test coverage and fails when the changed lines are not tested enough
+    size              fails on files, functions and argument lists that are over their limit
+    ts-syntax         checks the syntax of the tracked TypeScript
+    exports           finds TypeScript exports that nothing imports
+    cycles            finds circular imports between a parent and its child TypeScript file
+    mocks             finds mocks in tests that no longer take effect
+    deps              finds dependencies that package.json does not declare
 
   Documents:
-    docs              check that the paths, links and headings in the documents exist
-    markup            check the Markdown notation of the documents
-    terms             check the documents for old terms (--staged for only the .md files being committed)
-    claims            lists identifiers that are not in the source, and countable claims
-    drift             orders sections by how often only the code they refer to changed
-    doc-search        searches the sections of the documents for the terms of a query
+    docs              checks that the paths, links and headings in the documents exist
+    markup            checks the Markdown notation of the documents
+    terms             checks the documents for old terms
+    claims            lists the identifiers in the documents that are not in the source, and the countable claims
+    drift             orders document sections by how often only the code they refer to changed
+    doc-search        searches the sections of the documents for words
     adr-next          reserves the next ADR number
-    link-inventory    makes the list of links between documents (used by the doc-link-audit skill)
-    link-sweep        prints the forms in the link list that a command can judge (used by the doc-link-audit skill)
+    link-inventory    lists the links between documents
+    link-sweep        prints the mismatches in the link list that a command can judge
 
   Agent sessions:
     start             starts the tmux session of the Organizer and the Workers
-    stop              ends the agents of the repository's tmux session and closes the session (--force goes past the stop conditions, --check only shows the plan)
-    restart           a session restarts claude or codex in its own pane, and an Organizer can restart Worker panes too (--check only shows the plan)
-    workers           adds, removes and reopens Worker panes, and changes the model and effort of a running Worker (--check only shows the plan)
-    message           sends messages between Claude and Codex sessions (send, read, list. When the target is idle, one notice line is typed into its pane)
-    tasks             Records Workers' tasks (which clone holds which Issue) (assign, reject, accept, withdraw, report, list, brief; an assignment and a report also tell the other side)
-    recall            Search what was said and run in sessions, as the hooks kept it (search, show, list, sweep, import; it works after the host has deleted its records)
-    phases            Run the commands of the settings at set points (phases) with no confirmation (list; worker_add, worker_remove, task_accept, session_start)
-    schedule          The watch sends requests at set times to the Organizer as messages, only for definitions the owner approved (list, approve; the harness runs no command or script)
-    stats             Tally the watch's event log and the record of tasks into tables and an HTML file: time per Issue, each session's day, waiting for the user, and the quota
-    tmp-owners        shows, for each working directory under tmp/, whether its owning session is alive (used by the tmp-workspace skill)
-    tmp-clean         Deletes the working directories (tmp/claude-*) of a Worker clone whose task is over, those whose conversation is over (--check only says what would go)
-    watch             a dashboard that shows the agent sessions, quotas, CLI versions, status pages, and ssh-agent of this machine on one screen (--once --json prints the data of the screen once as JSON)
-    sessions          prints the live agent sessions (--json for the machine-readable form. Only reads)
+    stop              ends the agents of the repository's tmux session and closes the session
+    restart           restarts claude or codex in a pane
+    workers           adds, removes and reopens Worker panes, and changes the model and effort of a Worker
+    message           sends messages between Claude and Codex sessions
+    tasks             records the Workers' tasks, and sends assignments, reports and rejections
+    recall            searches the saved messages and commands of sessions
+    phases            shows the commands that the settings run at set points
+    schedule          lists and approves the requests sent to the Organizer at set times
+    stats             tallies the watch and task records into tables and an HTML file
+    tmp-owners        shows whether the owning session of each working directory under tmp/ is alive
+    tmp-clean         deletes the leftover working directories of a Worker clone whose task is over
+    watch             shows the agent sessions, quotas, CLI versions, status pages, and ssh-agent of this machine on one screen
+    sessions          lists the live agent sessions
 
   Harness development:
-    doctor-cases      the case table of the inspection (run against a clone where the package is installed and init was run. Only in the harness repository)
-    check-derived     runs init with the executable of this clone in an empty clone, applying the bundled seeds, treats the result as the first run of a derived repository, and runs check, doctor, and the first Node run (only in the harness repository)
-    release-check     checks the name of the tag to create against the version in crates/agents-harness/Cargo.toml (before creating the tag. Only in the harness repository)
-    harness-only      checks whether check (hook) and doctor pass from bootstrap in a clone where only the executable is installed and init was run (only in the harness repository)
-    release-assets    builds the Release assets (tar.gz for Linux and macOS, and sha256) from the commit of a tag into target/release-assets/<tag>/ (--no-tag builds them without creating the tag. Only in the harness repository)
-    template-ledger   aligns [history] of the ledger that bundles the template seed with the bundle (--check to see mismatches. Only in the harness repository)
-    issue-refs        lists the Issue-number references in the tracked files (--no-gate only lists. Only in the harness repository)
-    private-names     compares the tracked files with a list of names, kept outside the repository, that must not be published (only in the harness repository)
-    comment-language  lists the Japanese text in code comments and failure messages (assertions, panic!, expect) (--no-gate only lists. Only in the harness repository)
-    help-comments     checks that the copies of the subcommand descriptions in the dispatcher's comments match the output of -h (--write rewrites them. Only in the harness repository)
-    command-forms     checks that the command forms (subcommand, verb, flags) written in the role texts and the skills exist in the output of -h (only in the harness repository)
-    commands-doc      checks that docs/commands.md, the command reference that people read as a list, and its English version match the output of -h (--write rewrites them. Only in the harness repository)
-    doctor-doc        checks that the condition lines in the documents of the doctor items match what the code declares (--write rewrites them. Only in the harness repository)
-    translations      rewrites the table that maps the translations of the delivered documents to the sections of the originals (--check to see mismatches, <original path> to add that file to the table. Only in the harness repository)
+    doctor-cases      runs the case table of the inspection
+    check-derived     runs check, doctor and the Node checks in a new repository with the harness and its seeds applied
+    release-check     checks that a tag name matches the version of the crate
+    harness-only      checks that check and doctor pass in a clone that only has the harness installed
+    release-assets    builds the files attached to a Release
+    template-ledger   updates the list of past versions of the template seeds
+    issue-refs        lists the Issue-number references in the tracked files
+    private-names     checks the tracked files for names that must not be published
+    comment-language  lists the Japanese text left in code comments and failure messages
+    help-comments     checks that the subcommand descriptions copied into code comments match the help output
+    command-forms     checks that the commands written in role prompts and skills exist in the help output
+    commands-doc      checks that the command reference matches the help output
+    doctor-doc        checks that the conditions in the doctor item documents match what the code declares
+    translations      rewrites the table that maps the translated sections of the delivered documents to the originals
 
-Arguments are passed to the destination as they are. <subcommand> --help prints the description at the head of the destination tool (what it looks at and how to use it) and exits.
+Arguments are passed to the subcommand as they are. harness <subcommand> --help describes that subcommand.
 ```
 
 ## Installation and upgrade
@@ -90,65 +91,57 @@ Arguments are passed to the destination as they are. <subcommand> --help prints 
 ### sync
 
 ```text
-sync — makes the delivered files and the wiring match the installed version (--check to only look, --to <tag> to upgrade)
+sync — makes the harness files and hook settings match the pinned version
 
-Makes the delivered files and the wiring match the installed version.
+Makes the files and hook settings of a repository with the harness installed match the pinned version.
 
-    harness sync           make them match
-    harness sync --check   only print the differences (writes nothing)
-    harness sync --to <tag>   raise the version, then make them match
-    harness sync --to [latest]   raise to the latest Release (omit the tag or give latest)
+    harness sync                  make them match
+    harness sync --check          write nothing; print the differences
+    harness sync --to <tag>       change the pinned version to <tag>, then make them match
+    harness sync --to [latest]    upgrade to the latest Release
 
-`--to <tag>` installs the version with mise if it is not installed, rewrites the version in conf.d
-(.config/mise/conf.d/agents-harness.toml), and, if the executable in that version's location differs from the executable that
-is running now, hands over to that executable's sync (so that the files of the pinned version are delivered by the code of
-that version). If it cannot install the version, it writes nothing. When the tag is omitted or
-is latest, it raises to the latest Release (mise latest; this follows minimum_release_age in the user's mise), and if the
-latest cannot be determined, it writes nothing and stops with 1.
+The target is the git working tree of the directory you run it in. The list of delivered files is in harness-delivery.toml, bundled with the harness.
 
-The target is the clone at cwd. The source of truth for what is delivered is the bundled harness-delivery.toml, and it is not
-copied here.
+What is made to match:
+- Harness files: content and executable bit become the bundled version. Paths inside delivered .md files are rewritten so that they open in this repository, and compared after the rewrite.
+- Files delivered before that this version does not deliver: deleted. The list delivered before is in delivered of .agents/harness/harness-pin.toml.
+- Copies of seeds that are no longer delivered: deleted if unedited, also in a repository that has no delivered list.
+- Files in a destination directory that are not on the list: listed, not deleted.
+- Absolute paths, paths that contain .. and paths inside .git: not deleted.
+- Symlinks: created again. If a real file is there, or a parent is a symlink, nothing is written and it is listed.
+- .claude/settings.json: only the keys that the harness manages are merged.
+- core.hooksPath: pointed at the harness git hooks only when the conditions are met. They are those of harness git-hooks.
 
-- The delivered files are made to match the bundled content exactly. Both the content and the executable bit are compared.
-  The executable bit is decided by executable in the list. Delivered .md files are delivered with the
-  names in them rewritten to forms that can be opened in the clone of the derived repository, and they are compared after the
-  rewrite.
-- Files that were delivered before and are not delivered by this version are deleted. What to delete is taken from the
-  delivered field of the version pin file (.agents/harness/harness-pin.toml). In a clone without the record, nothing is deleted.
-  Absolute paths and paths that contain .. are not deleted. Files in a delivery location that are neither in the record nor in
-  the list are not deleted but listed. The record is updated by rewriting only the delivered block, keeping the other keys and
-  the comments.
-- Symlinks are created again. When a real file is at the place of the symlink, or when a symlink sits in a parent, it writes
-  nothing and reports it. However, if the symlink in the parent is one that is deleted in the same run, it writes after the
-  deletion.
-- .claude/settings.json is merged item by item, only for the keys that merge in the list names. Lists are merged as a union.
-  For hooks, only the items of the harness (those that point to the bootstrap) are replaced. The order of keys stays as it is
-  in the local file.
-- The git hook directory (core.hooksPath) is pointed according to the decision of githooks.
-- The output has 2 parts. The first part prints "what will be touched" before writing. --check ends after the first part and
-  exits 1 if there is a difference in the delivered files, symlinks, merged keys, or the record (repointing core.hooksPath is
-  not counted). The second part prints "what was done" and "What to do next".
-- When it has finished writing, sync itself stages, by `git add` with each path named, the files it delivered, rewrote or
-  removed (it does not commit. It does not use `git add -A` or `git add .`, and it does not touch changes that were staged
-  outside sync or edits that are not staged). If the records (the version pin file and conf.d) have uncommitted changes, it stages
-  them too. "What to do next" tells the number of staged files. When `git add` fails (for example `.git/index.lock` exists),
-  the exit code stays what the other stages decide, and "What to do next" shows the combined `git add` line and leaves it to
-  the user. --check stages nothing and lists the paths it would stage. When `--to` hands over to the sync of the pinned version
-  and that sync ends successfully, the handing-over side also stages, naming paths from the record (delivered), conf.d and the
-  merged-into files whose content changed (the sync handed over to may be an older version that does not stage; if it already staged, nothing is
-  added). The automatic version upgrade (at the start of a session) is a separate flow and commits by itself.
-- sync without `--to` writes nothing and stops with 2, even with --check, if the running version differs from the version
-  pinned in conf.d (delivering the bundle of a different version makes sync --check of the pinned version report differences). Even if the version string in conf.d differs, it passes when the executable in the location of the
-  pinned version (the one the bootstrap starts) reports the running version, and a clone without a pin is not checked. To
-  deliver with the pinned version, run sync --to <pinned version>; to raise to the running version, run sync --to <that
-  version>.
-- In the harness repository itself, it writes nothing and stops with 2 (it is the source of the delivery, not a destination).
+--to:
+- If the version is not installed, mise installs it. Then the version in .config/mise/conf.d/agents-harness.toml is rewritten and the executable of that version makes them match. If it cannot be installed, nothing is written.
+- With the tag omitted or latest, mise latest looks up the latest Release, following minimum_release_age of your mise. If it cannot, nothing is written.
+- A prerelease version cannot be named.
+- With --check, only the pinned version is compared; differences in files are not printed.
+
+Without --to:
+- If the running version differs from the pinned version, nothing is written, with --check too. A repository with no pin is not compared.
+
+Output:
+- Before writing, "what will be touched" is printed. --check ends here and prints the paths that sync would stage.
+- After writing, "what was done" and "next steps" are printed.
+
+After writing:
+- The files delivered, rewritten or deleted, and uncommitted version pin files, are staged with git add naming each path. Nothing is committed, and no other change is staged.
+- If git add fails, "next steps" shows the git add line to run. The exit code does not change.
+
+Exit codes:
+    0  written, or no differences (with --check too)
+    1  --check found differences (where core.hooksPath points is not counted); a file cannot be written; or it stopped with a reason (cannot install, cannot determine the latest Release, a prerelease version, an unreadable record and so on)
+    2  wrong arguments, the running version differs from the pinned one, or the harness repository
+When --to handed over to the sync of the pinned version, the exit code is that sync's.
+
+For details, see "Upgrading" of docs/en/upgrade.md in the harness repository.
 ```
 
 ### init
 
 ```text
-init — installs the harness into a repository that does not have it yet (--target (default: the clone of cwd), --version, --dry. Also applies the seeds (files placed once at first); --no-template skips them)
+init — installs the harness into a repository that does not have it yet
 
 Installs the harness into a repository that does not have it yet.
 
@@ -212,7 +205,7 @@ For details, see "Installing the harness" of docs/en/install.md in the harness r
 ### config
 
 ```text
-config — reads and writes the settings (.config/agent-harness.toml) by a dialogue, or by get / set (no argument: the dialogue; get <section>.<key>; set <section>.<key> <value>. --check shows the difference and writes nothing)
+config — reads and writes the values in the harness settings file
 
 Reads and writes keys of the settings file (.config/agent-harness.toml), by answering questions or with get and set.
 
@@ -246,7 +239,7 @@ For the details, see src/agents_harness/locales/en/docs/configuration.md#one-set
 ### template
 
 ```text
-template — applies the seeds (files placed once at first) unit by unit; a unit is a group of files (apply [<unit>...], --check, --decline <unit>, --overwrite <unit>, --resolved <path>)
+template — applies the template seeds to the repository
 
 Applies the template seeds bundled in the harness (files placed once at first, which this repository edits afterwards) to the clone of the current directory.
 
@@ -297,95 +290,86 @@ For the details, see "Receiving seed updates" of docs/en/upgrade.md in the harne
 ### version
 
 ```text
-version — lists the pinned version, the installed version, and the version of the running package
+version — shows the pinned, installed and running versions of the harness
 
-Lists the versions.
+Shows the pinned, installed and running versions of the harness.
 
     harness version
 
-It prints 3 lines.
+It prints 3 lines:
+- Pinned version: the value in .config/mise/conf.d/agents-harness.toml. Without that file it says "none" (install the harness with harness init).
+- Installed version: where the pinned version is installed, and the version of the harness there. If it is not installed, the reason (install it with harness install).
+- Running package: the version and path of this executable. If it is not the executable of the pinned version, it says so.
 
-- Pinned version — in a repository that has the harness installed, the github:Vaduz/agents-harness line in conf.d
-  (.config/mise/conf.d/agents-harness.toml). Without conf.d, it adds that init installs the harness. The harness repository
-  does not pin a version (it runs the development build).
-- Installed version — the version and location of harness in the location that `mise where` returns. If it is not installed,
-  the reason. In the harness repository, the development build that is running now. If that differs from the version in the
-  Cargo.toml of the crate, it adds one line on how to fix it.
-- Version of the running package — the version and location of the executable that is running now. In a repository that has
-  the harness installed, if that is not the executable in the location of the pinned version, it adds that restart in the bootstrap form starts it again.
+The harness repository pins no version. Its second line shows the development build, with one more line on how to rebuild it when it is out of date.
+
+Exit codes:
+    0  printed
+    2  wrong arguments
+
+For details, see "Checking after an upgrade" of docs/en/upgrade.md in the harness repository.
 ```
 
 ### install
 
 ```text
-install — installs the pinned version with mise (skips it if already installed), points core.hooksPath of this clone, and applies the seed of the bundled template to a clone with the record (derived repositories)
+install — installs the pinned version and sets up this clone
 
-Installs the pinned version with mise and applies the seeds of the bundled template.
+Installs the pinned version of the harness and sets up this clone.
 
     harness install
 
-In a derived repository, it installs the version in conf.d (.config/mise/conf.d/agents-harness.toml) with mise (it does
-nothing if that version is already installed) and prints the location and the version on one line. Whether it is installed is
-judged by whether `mise where` returns a location and the harness directly under it can be started (with the github backend,
-mise install fetches again for a pin with a v prefix).
-The bootstrap installs the harness before starting it when it is missing, so it is usually installed by the time this runs.
-When it is installed, this command also points core.hooksPath of this clone at the tracked hook directory, only under the same
-conditions as the SessionStart hook, and prints one line when it does (it prints nothing when it does not; doctor item C12 gives
-the reason and the steps). This lets the commits of a session pass the checks before a commit even in a clone where the harness
-could not be started at the beginning of the session and the installation succeeded later.
+Run it in a clone of a repository with the harness installed. The bootstrap also installs the harness before starting it when it is missing, so it is usually installed already.
 
-Then it applies the seeds of the bundled template with the same judgment as `template apply`, without flags (→
-docs/distribution.md#seed). It does not apply them in the following 3 cases; in each it prints the reason
-on one line and skips.
+What it does, in order:
+- Installs the version in .config/mise/conf.d/agents-harness.toml with mise. Does nothing if it is installed.
+- Points core.hooksPath at the harness git hooks, under the conditions of harness git-hooks. When it does not point it, it prints nothing (harness doctor item C12 gives the reason).
+- Applies the bundled template seeds with the same judgment as harness template apply, without flags. The files it writes and the record are staged with git add. Nothing is committed.
+- In a clone with the setting [docs] search_tokenizer = "sudachi", installs the dictionary with mise if it is missing (up to 540 seconds).
 
-- Inside CI (the environment variable CI or GITHUB_ACTIONS is not empty and is neither false nor 0), so that seeds are not
-  written to a CI checkout.
-- A clone without the record (.config/agent-harness-template.toml). install passes the delivered permissions.allow rules
-  without a confirmation, so the first application to a clone without the record (which places every seed that is missing) is
-  left to a person. It writes nothing and prints the summary of what applying would do, and the steps: look with
-  `template apply --check`, decline the units you do not want with `--decline`, and then run `template apply`. A clone where
-  init applied the seeds has the record.
-- A cloud session (Claude Code on the web; the environment variable CLAUDE_CODE_REMOTE is true). There, merely running the
-  install that the guard's refusal names would stage seeds that nobody asked for. It compares but writes nothing; when there
-  is a difference, one line says so and how to apply it (and, for files that cannot be applied, their names and why); when there
-  is none, it prints the same "no differences" line as outside the cloud.
+The seeds are not applied, and the reason is printed:
+- Inside CI: the environment variable CI or GITHUB_ACTIONS is set and is not empty, false or 0.
+- In a clone without the record .config/agent-harness-template.toml. Apply them with harness template apply.
+- In a Claude Code on the web session (the environment variable CLAUDE_CODE_REMOTE is true). If there is a difference, the steps to apply it are printed, with the names and reasons of files that cannot be applied. If the running version differs from the pin, no comparison is made. With no difference, one line saying so is printed.
+- When the executable of the pinned version cannot be started.
 
-When the running executable is not the one in the location of the pinned version, it hands over to `template apply` of the
-executable in that location (so that the bundle of the pinned version is applied). When there is no difference, it prints only
-the summary line. When there is something to write or a file that cannot be applied, it prints the same list, what was done,
-and what to do next as `template apply`. As `template apply` does, it stages the files it wrote and the record, with `git add` naming each path
-(it does not commit; when it passed to `template apply` of the executable in the location, that `template apply` stages them). In the cases where it does not apply, it writes nothing,
-so it stages nothing either. It has no overwrite flag (only `template apply --overwrite` has one).
+If the running executable is not the pinned version, the seeds are applied by template apply of the pinned version. With no difference only the summary line is printed; with files to write or files that cannot be applied, it prints what template apply prints. There is no overwrite flag (use harness template apply --overwrite).
 
-The exit code is 1 when the harness cannot be installed, when a file cannot be applied, or when it stopped before applying (the
-record cannot be read, for example), and 0 otherwise (also 0 when the template was skipped). In a cloud session, it is 0 also
-when a file cannot be applied or the record cannot be read (the reason is printed). In the harness repository, it neither
-installs the harness nor applies the template, and only points core.hooksPath under the same conditions (in the harness
-repository the bootstrap builds before starting the harness, so the bootstrap's install, which the guard lets through when it
-stops because there is no build, does both the build and the pointing).
+In the harness repository, it neither installs the harness nor applies the seeds; it only points core.hooksPath (the dictionary is still installed).
 
-In a clone that chose Sudachi for the document search (setting `[docs] search_tokenizer = "sudachi"`), in either repository, the
-dictionary is installed with mise when it is missing (the limit is 540 seconds, and it is tried even when the hook at the start of a
-session remembers a failure). When it cannot be installed, one line says why and the exit code is 1. The executable holds where to
-fetch it from and its checksum.
+Exit codes:
+    0  success, also when the seeds were not applied
+    1  no pinned version, cannot install, cannot install the dictionary, a file cannot be applied, or it stopped before applying
+    2  wrong arguments
+In a Claude Code on the web session, it is 0 also when a file cannot be applied or the record cannot be read.
+
+For details, see "Applying with harness install" of docs/en/upgrade.md in the harness repository.
 ```
 
 ### git-hooks
 
 ```text
-git-hooks — points the git hook location (core.hooksPath) of this clone
+git-hooks — points the git hooks of this clone at the harness hooks
 
-Points the git hook directory of this clone (core.hooksPath) at the directory that the harness tracks.
+Points the git hooks location of this clone (core.hooksPath) at the hooks directory that the harness tracks.
 
-    harness git-hooks           point it (only when the conditions are met)
-    harness git-hooks --check   only report whether it may be pointed
+    harness git-hooks           point it, only when the conditions are met
+    harness git-hooks --check   write nothing; report whether it can be pointed
 
-Whether it may be pointed is decided in one place, githooks (sync, init, the SessionStart hook session-start-tools, and
-doctor item C12 call the same function). When the conditions are not met, it writes nothing and prints the reason and the steps.
+Conditions (sync, init, the hook at the start of a session and doctor item C12 use the same):
+- It is a git repository and the harness pre-commit hook exists.
+- core.hooksPath is unset, or points at a directory the harness used before.
+- The settings file can be read and [git.pre_commit] provider is empty.
+- .git/hooks has no hook other than samples. The harness's own pre-commit may be there.
 
-It exits 0 even when it does not point the directory, so that this CI step does not turn red in a derived repository that
-uses a tool that installs hooks (a provider). Doctor item C12 reports that the directory is not pointed. It exits 1 only when
-it tried to write and could not.
+If a condition is not met, it writes nothing and prints the reason and the steps.
+
+Exit codes:
+    0  pointed, already pointed, or not pointed because a condition is not met
+    1  it tried to write and could not
+    2  an unknown flag
+
+For details, see "Files placed in an installed repository" of docs/en/install.md in the harness repository.
 ```
 
 ## Checks, inspection, and hooks
@@ -393,7 +377,7 @@ it tried to write and could not.
 ### check
 
 ```text
-check — run the checks before a commit (--harness for the checks of the harness itself, --plan for the plan only)
+check — runs the checks before a commit
 
 Runs the commands (steps) written in the settings file before a commit, and ends with exit code 1 if any of them fails.
 
@@ -435,7 +419,7 @@ For details, see src/agents_harness/locales/en/docs/checks.md#the-checks-before-
 ### doctor
 
 ```text
-doctor — inspect the settings (what is in effect and what is not)
+doctor — inspects which settings are in effect and which are not
 
 Inspects the agent settings item by item and prints one line per item. An item that has a problem also gets the next step.
 
@@ -486,7 +470,7 @@ For details, see src/agents_harness/locales/en/docs/checks.md#the-values-of-the-
 ### guard-cases
 
 ```text
-guard-cases — runs the guard table tests of this clone (.config/agent-harness-cases.toml)
+guard-cases — runs the guard table tests that this clone adds
 
 Runs the guard table tests of a derived repository, and ends with exit code 1 if a row is decided differently from its expectation.
 
@@ -526,7 +510,7 @@ Details: src/agents_harness/locales/en/docs/hooks.md#running-the-guard-decision-
 ### publish-check
 
 ```text
-publish-check — stops names and addresses that must not be published from getting into commits and pushes (started by the git hooks)
+publish-check — stops names and addresses that must not be published from getting into commits and pushes
 
 publish-check — stops names and addresses that must not be published from getting into commits and pushes. The git hooks start it
 
@@ -563,7 +547,7 @@ The hook settings of the host call these. Only guard stops an operation; the oth
 ### lint
 
 ```text
-lint — runs the linters chosen by file extension
+lint — runs the linter for each file extension
 
 Runs the linters chosen by the extensions of the tracked files, and ends with exit code 1 if there is a finding.
 
@@ -589,7 +573,7 @@ Exit codes:
 ### coverage
 
 ```text
-coverage — measures test coverage, and fails when the tests do not cover enough of the changed lines
+coverage — measures test coverage and fails when the changed lines are not tested enough
 
 Measures the test coverage of the languages in the repository, and ends with exit code 1 if the tests do not cover enough of the lines the commit changes.
 
@@ -619,7 +603,7 @@ Exit codes:
 ### size
 
 ```text
-size — reports files, functions and argument lists that are over their limit as errors
+size — fails on files, functions and argument lists that are over their limit
 
 Measures the code size of the languages in the repository, and ends with exit code 1 if anything is over its limit.
 
@@ -645,7 +629,7 @@ Exit codes:
 ### ts-syntax
 
 ```text
-ts-syntax — checks that the tracked TypeScript parses
+ts-syntax — checks the syntax of the tracked TypeScript
 
 Checks that the tracked TypeScript files parse, and ends with exit code 1 if a file does not.
 
@@ -670,7 +654,7 @@ For details, see src/agents_harness/locales/en/docs/languages.md#do-not-put-pack
 ### exports
 
 ```text
-exports — finds exports that nothing imports (Node)
+exports — finds TypeScript exports that nothing imports
 
 Finds exports that nothing imports, and ends with exit code 1 if there is a value export among them.
 
@@ -704,7 +688,7 @@ Exit codes (with a registered command, that command's exit code):
 ### cycles
 
 ```text
-cycles — finds circular imports between a parent and its child file (Node)
+cycles — finds circular imports between a parent and its child TypeScript file
 
 Finds pairs of a parent file `<name>.ts` and a child file `<name>/<semantic space>.ts` that import each other, and ends with exit code 1 if there is one.
 
@@ -733,7 +717,7 @@ Exit codes (with a registered command, that command's exit code):
 ### mocks
 
 ```text
-mocks — finds mocks that no longer take effect (Node)
+mocks — finds mocks in tests that no longer take effect
 
 Checks that the names a `vi.mock` factory returns are exports of the module it replaces, and ends with exit code 1 if one is not.
 
@@ -763,7 +747,7 @@ Exit codes (with a registered command, that command's exit code):
 ### deps
 
 ```text
-deps — finds undeclared dependencies (Node)
+deps — finds dependencies that package.json does not declare
 
 Finds packages that are imported without being declared in package.json (phantom dependencies), and ends with exit code 1 if there is one.
 
@@ -796,7 +780,7 @@ Exit codes (with a registered command, that command's exit code):
 ### docs
 
 ```text
-docs — check that the paths, links and headings in the documents exist
+docs — checks that the paths, links and headings in the documents exist
 
 Checks that the paths, links and headings referred to in documents exist, prints the problems, and ends with exit code 1 if there are any.
 
@@ -838,7 +822,7 @@ For details, see src/agents_harness/locales/en/docs/documentation.md#there-are-4
 ### markup
 
 ```text
-markup — check the Markdown notation of the documents
+markup — checks the Markdown notation of the documents
 
 Checks the Markdown notation of documents, prints the notation that is not allowed, and ends with exit code 1 if there is any.
 
@@ -870,7 +854,7 @@ For details, see src/agents_harness/locales/en/docs/documentation.md#only-6-kind
 ### terms
 
 ```text
-terms — check the documents for old terms (--staged for only the .md files being committed)
+terms — checks the documents for old terms
 
 Checks documents for old terms, shows the word to use for each, and ends with exit code 1 if there is any.
 
@@ -906,7 +890,7 @@ For details, see src/agents_harness/locales/en/docs/documentation.md#keep-the-so
 ### claims
 
 ```text
-claims — lists identifiers that are not in the source, and countable claims
+claims — lists the identifiers in the documents that are not in the source, and the countable claims
 
 Lists the identifiers in the documents that are not in the source, and the countable claims, and ends with exit code 1 if an identifier is not declared.
 
@@ -933,7 +917,7 @@ For details, see src/agents_harness/locales/en/docs/documentation.md#of-the-peri
 ### drift
 
 ```text
-drift — orders sections by how often only the code they refer to changed
+drift — orders document sections by how often only the code they refer to changed
 
 Prints the sections of the documents in the order of how often only the code they refer to changed. Use it to decide what to reread first.
 
@@ -960,7 +944,7 @@ For details, see src/agents_harness/locales/en/docs/documentation.md#of-the-peri
 ### doc-search
 
 ```text
-doc-search — searches the sections of the documents for the terms of a query
+doc-search — searches the sections of the documents for words
 
 Prints the sections of the tracked documents that hold the terms of a query, best first. Use it to search for past decisions and rules without knowing their wording.
 
@@ -1020,7 +1004,7 @@ Exit codes:
 ### link-inventory
 
 ```text
-link-inventory — makes the list of links between documents (used by the doc-link-audit skill)
+link-inventory — lists the links between documents
 
 Follows the `.md` links from AGENTS.md and writes a TSV list with one line per link. It is used for the semantic audit of links between documents.
 
@@ -1048,7 +1032,7 @@ For details, see src/agents_harness/locales/en/skills/doc-link-audit/SKILL.md#se
 ### link-sweep
 
 ```text
-link-sweep — prints the forms in the link list that a command can judge (used by the doc-link-audit skill)
+link-sweep — prints the mismatches in the link list that a command can judge
 
 Prints the forms that a command can judge in the link list made by `harness link-inventory`. Run it before reading, to reduce what has to be read by hand.
 
@@ -1122,7 +1106,7 @@ For details, see src/agents_harness/locales/en/docs/multi-agent.md#how-sessions-
 ### stop
 
 ```text
-stop — ends the agents of the repository's tmux session and closes the session (--force goes past the stop conditions, --check only shows the plan)
+stop — ends the agents of the repository's tmux session and closes the session
 
 Ends the agents of the repository's tmux session, then closes the session. The reverse of `harness start`.
 
@@ -1161,7 +1145,7 @@ For details, see src/agents_harness/locales/en/docs/multi-agent.md#how-sessions-
 ### restart
 
 ```text
-restart — a session restarts claude or codex in its own pane, and an Organizer can restart Worker panes too (--check only shows the plan)
+restart — restarts claude or codex in a pane
 
 Restarts claude or codex in the pane of an Organizer or a Worker.
 
@@ -1224,7 +1208,7 @@ For details, see src/agents_harness/locales/en/docs/multi-agent.md#how-sessions-
 ### workers
 
 ```text
-workers — adds, removes and reopens Worker panes, and changes the model and effort of a running Worker (--check only shows the plan)
+workers — adds, removes and reopens Worker panes, and changes the model and effort of a Worker
 
 Adds, removes and reopens Worker panes, and changes the model and effort of a running Worker.
 
@@ -1282,7 +1266,7 @@ For details, see src/agents_harness/locales/en/docs/multi-agent.md#how-sessions-
 ### message
 
 ```text
-message — sends messages between Claude and Codex sessions (send, read, list. When the target is idle, one notice line is typed into its pane)
+message — sends messages between Claude and Codex sessions
 
 Sends messages between the Claude and Codex sessions that are running on this machine.
 
@@ -1341,7 +1325,7 @@ For details, see src/agents_harness/locales/en/docs/multi-agent.md#the-flow-of-m
 ### tasks
 
 ```text
-tasks — Records Workers' tasks (which clone holds which Issue) (assign, reject, accept, withdraw, report, list, brief; an assignment and a report also tell the other side)
+tasks — records the Workers' tasks, and sends assignments, reports and rejections
 
 Records the tasks of the Workers (which clone holds which Issue, and how far it has come), and sends assignments, reports and rejections to the other side.
 
@@ -1403,7 +1387,7 @@ For details, see src/agents_harness/locales/en/docs/multi-agent.md#organizer-and
 ### recall
 
 ```text
-recall — Search what was said and run in sessions, as the hooks kept it (search, show, list, sweep, import; it works after the host has deleted its records)
+recall — searches the saved messages and commands of sessions
 
 Searches the words of sessions and the commands their agents ran, as the hooks kept them. It works after the host has deleted the conversation records.
 
@@ -1470,7 +1454,7 @@ For details, see src/agents_harness/locales/en/docs/configuration.md#behavior-on
 ### phases
 
 ```text
-phases — Run the commands of the settings at set points (phases) with no confirmation (list; worker_add, worker_remove, task_accept, session_start)
+phases — shows the commands that the settings run at set points
 
 Runs the commands named in the settings at set points (phases), with no confirmation. phases list shows what each phase would run, and runs nothing.
 
@@ -1513,7 +1497,7 @@ For details, see src/agents_harness/locales/en/docs/configuration.md#the-command
 ### schedule
 
 ```text
-schedule — The watch sends requests at set times to the Organizer as messages, only for definitions the owner approved (list, approve; the harness runs no command or script)
+schedule — lists and approves the requests sent to the Organizer at set times
 
 The watch sends requests at set times to the repository's Organizer as messages. Only the text is sent: the harness runs no command and no script.
 
@@ -1557,7 +1541,7 @@ For details, see src/agents_harness/locales/en/docs/multi-agent.md#organizer-and
 ### stats
 
 ```text
-stats — Tally the watch's event log and the record of tasks into tables and an HTML file: time per Issue, each session's day, waiting for the user, and the quota
+stats — tallies the watch and task records into tables and an HTML file
 
 Tallies the event log written by watch and the record of tasks (harness tasks), and prints tables and an HTML file.
 
@@ -1596,7 +1580,7 @@ Exit codes:
 ### tmp-owners
 
 ```text
-tmp-owners — shows, for each working directory under tmp/, whether its owning session is alive (used by the tmp-workspace skill)
+tmp-owners — shows whether the owning session of each working directory under tmp/ is alive
 
 Shows, for each working directory under tmp/, whether the session that owns it is alive.
 
@@ -1621,7 +1605,7 @@ For details, see src/agents_harness/locales/en/docs/agent-rules.md#do-not-interf
 ### tmp-clean
 
 ```text
-tmp-clean — Deletes the working directories (tmp/claude-*) of a Worker clone whose task is over, those whose conversation is over (--check only says what would go)
+tmp-clean — deletes the leftover working directories of a Worker clone whose task is over
 
 Deletes the working directories of a Worker's clone whose task is over, when their conversation has ended.
 
@@ -1658,7 +1642,7 @@ For details, see src/agents_harness/locales/en/docs/agent-rules.md#put-working-f
 ### watch
 
 ```text
-watch — a dashboard that shows the agent sessions, quotas, CLI versions, status pages, and ssh-agent of this machine on one screen (--once --json prints the data of the screen once as JSON)
+watch — shows the agent sessions, quotas, CLI versions, status pages, and ssh-agent of this machine on one screen
 
 Shows the agent sessions, quotas, CLI versions, status pages, and ssh-agent of this machine on one screen.
 
@@ -1716,7 +1700,7 @@ For details, see "dashboard (harness watch)" of docs/en/dashboard.md in the harn
 ### sessions
 
 ```text
-sessions — prints the live agent sessions (--json for the machine-readable form. Only reads)
+sessions — lists the live agent sessions
 
 Shows the list of the agent sessions (Claude and Codex) running on this machine, and ends.
 

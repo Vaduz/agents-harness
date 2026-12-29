@@ -216,7 +216,7 @@ pub fn decide(root: &Path, expect_hook: bool) -> (State, String) {
             State::Skip,
             msg!(
                 "githooks.no_hook",
-                "追跡する hook（{place}/pre-commit）が無い",
+                "追跡するフック（{place}/pre-commit）が無い",
                 place = place
             ),
         );
@@ -252,7 +252,7 @@ pub fn decide(root: &Path, expect_hook: bool) -> (State, String) {
                 State::Skip,
                 msg!(
                     "githooks.provider",
-                    "[git.pre_commit] provider に {name} が書かれている（hook はそのツールが設定する）",
+                    "[git.pre_commit] provider に {name} が書かれている（フックはそのツールが設定する）",
                     name = name
                 ),
             );
@@ -265,7 +265,7 @@ pub fn decide(root: &Path, expect_hook: bool) -> (State, String) {
             State::Skip,
             msg!(
                 "githooks.other_hooks",
-                ".git/hooks にほかの hook（{hooks}）がある。書くとそれらが動かなくなる",
+                ".git/hooks にほかのフック（{hooks}）がある。書くとそれらが実行されなくなる",
                 hooks = others.join(&msg!("githooks.list_separator", "・"))
             ),
         );
@@ -288,7 +288,7 @@ pub fn ensure(root: &Path) -> String {
     }
     msg!(
         "githooks.pointed",
-        "core.hooksPath を {dir} にした（この clone の commit 前のチェックは、そこの hook から始まる）",
+        "core.hooksPath を {dir} にした（この clone の commit 前のチェックは、そこのフックから実行される）",
         dir = hooks_dir(root)
     )
 }
@@ -298,8 +298,7 @@ pub fn steps_for(reason: &str) -> String {
     let here = entry(config::repo_root::root());
     msg!(
         "githooks.steps",
-        "書かなかった理由: {reason}。ハーネスのチェックを commit 前に実行するには、hook から bootstrap を起動する（{here} check hook）か、\
-         上の理由を取り除いてから {here} git-hooks を実行する",
+        "書かなかった理由: {reason}。ハーネスのチェックを commit 前に実行するには、フックから bootstrap を起動する（{here} check hook）か、上の理由を取り除いてから {here} git-hooks を実行する",
         reason = reason,
         here = here
     )

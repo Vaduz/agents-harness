@@ -4,7 +4,9 @@
 use super::args::Common;
 use super::report_content::empty_refusal;
 use super::report_pr::judged_for;
-use super::session::{Setup, extra_text, join_body, message_language, not_recorded, plan, refused, send_failed, setup};
+use super::session::{
+    Setup, extra_text, join_body, message_language, not_recorded, plan, refused, send_failed, sendable, setup,
+};
 use crate::iso;
 use crate::message::cli::send::report as print_sent;
 use crate::message::core::organizer::choose_in_clone;
@@ -55,6 +57,7 @@ fn send_report(setup: &mut Setup, (issue, commit): (&str, &str), body: String, c
     if let Some(id) = common.record_only.as_deref() {
         return Ok(id.to_string());
     }
+    let body = sendable(body).map_err(|why| refused(&why))?;
     let target = choose_in_clone(
         setup.located().map_err(|why| refused(&why))?,
         &setup.here.organizer_root,
@@ -256,6 +259,10 @@ fn in_sandbox(
             "Codex の sandbox の中では --record-only を使えない（記録はターンの終わりにフックが書く）"
         ));
     }
+    let body = match sendable(body) {
+        Ok(body) => body,
+        Err(why) => return refused(&why),
+    };
     if common.check {
         return plan(&msg!(
             "tasks.check_report_outbox",

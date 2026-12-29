@@ -49,7 +49,7 @@ fn make_symlink(target: &str, path: &Path) -> std::io::Result<()> {
 
 #[cfg(not(unix))]
 fn make_symlink(_target: &str, _path: &Path) -> std::io::Result<()> {
-    Err(std::io::Error::other(msg!("sync.no_symlink", "symlink を張れない")))
+    Err(std::io::Error::other(msg!("sync.no_symlink", "symlink を作れない")))
 }
 
 /// Create the parent directories (it is not an error if they exist).
@@ -127,7 +127,7 @@ pub fn report_applied(plan: &Plan, hooks_wrote: bool) {
         "{}",
         msg!(
             "sync.applied_deleted",
-            "  消した: {count} 件",
+            "  削除した: {count} 件",
             count = plan.delete.len()
         )
     );
@@ -143,7 +143,7 @@ pub fn report_applied(plan: &Plan, hooks_wrote: bool) {
         "{}",
         msg!(
             "sync.applied_symlinked",
-            "  張った symlink: {count} 件",
+            "  作った symlink: {count} 件",
             count = plan.symlink.len()
         )
     );
@@ -151,7 +151,7 @@ pub fn report_applied(plan: &Plan, hooks_wrote: bool) {
         "{}",
         msg!(
             "sync.applied_merged",
-            "  キーを混ぜた: {count} 件",
+            "  キーをマージした: {count} 件",
             count = plan.merge.len()
         )
     );
@@ -170,7 +170,7 @@ pub fn report_applied(plan: &Plan, hooks_wrote: bool) {
                 "{}",
                 msg!(
                     "sync.applied_hooks_path_failed",
-                    "  core.hooksPath を向けられなかった（git config が失敗した）。点検の C12 が手順を出す"
+                    "  core.hooksPath を向けられなかった（git config が失敗した）。点検の C12 が手順を表示する"
                 )
             );
         }
@@ -192,7 +192,7 @@ pub fn report_applied(plan: &Plan, hooks_wrote: bool) {
             "{}",
             msg!(
                 "sync.applied_language",
-                "  {pin_file} の {language} を {code} にした（届けた文書の言語）",
+                "  {pin_file} の {language} を {code} にした（配布した文書の言語）",
                 pin_file = pin::PATH,
                 language = pin::LANGUAGE,
                 code = plan.language.code()

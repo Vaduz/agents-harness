@@ -571,7 +571,7 @@ fn hands_over_to_a_different_place() {
         lab.mise.calls() == vec!["v0.0.9 sync".to_string()]
             && stdout(&done)
                 .contains("  ✓ 固定したバージョンの sync でハーネスのファイルをもう一度置いた（終了コード 0）\n")
-            && stderr(&done) == "固定したバージョン（0.0.9）の sync で、届けるファイルと配線を合わせる\n"
+            && stderr(&done) == "固定したバージョン（0.0.9）の sync で、ハーネスのファイルとフックの設定を一致させる\n"
             && done.status.code() == Some(0),
         format!(
             "not handed over to the sync of the pinned version: {:?} {}",
@@ -1019,7 +1019,7 @@ fn prerelease_version_is_refused() {
     };
     lab.mise.fake_install("v1.0.0-rc.1", "");
     let tree = lab.tree("tree");
-    let refusal = "v1.0.0-rc.1 は prerelease のバージョンで、固定に使えない（mise は install の置き場と conf.d の値を別の名前に結び付け、届けた bootstrap が harness を起動できない）（何も書いていない）\n";
+    let refusal = "v1.0.0-rc.1 は prerelease のバージョンで、固定に使えない（mise は、インストール先のディレクトリと conf.d の値を別の名前に対応付けるので、配布した bootstrap が harness を起動できない）（何も書いていない）\n";
     let mut cases = vec![
         vec!["init", "--no-template", "--version", "v1.0.0-rc.1"],
         vec!["init", "--no-template", "--version", "v1.0.0-rc.1", "--dry"],
@@ -1182,17 +1182,14 @@ fn language_is_decided_for_the_target_tree() {
     assert!(pin_body.contains("\nlanguage = \"ja\"\n"), "{pin_body}");
     // The leading comments of the pin file and conf.d are also rendered in the decided language.
     assert!(
-        pin_body.starts_with("# ハーネスが前に届けた一覧（delivered）と、届けた文書の言語（language）。"),
+        pin_body.starts_with("# ハーネスが前に配布した一覧（delivered）と、配布した文書の言語（language）。"),
         "the header comment of the pin file is not rendered in the decided language: {pin_body}"
     );
     let conf = fs::read_to_string(tree.join(CONF_D)).unwrap_or_default();
     assert_eq!(
         conf,
         format!(
-            "# agents-harness のバージョンの固定。書くのは agents-harness の init と sync --to \
-             だけ（guard が止める）。\n\
-             # 道具の名前は package が固定で持ち、ここからはバージョン（tag）だけを読む。\n\
-             [tools]\n\"{TOOL}\" = \"{V1}\"\n"
+            "# agents-harness のバージョンの固定。書くのは agents-harness の init と sync --to だけ（guard が止める）。\n# ツールの名前は package が持ち、ここからはバージョン（tag）だけを読む。\n[tools]\n\"{TOOL}\" = \"{V1}\"\n"
         ),
         "the header comment of conf.d is not rendered in the decided language"
     );

@@ -84,8 +84,7 @@ pub fn render_record(record: &Record, lang: Lang) -> String {
     let mut out = crate::msg_in!(
         lang,
         "template.record_header",
-        "# テンプレート（seed）を当てた記録（agents-harness の ADR 0003）。harness install が書く。\n\
-         # declined に単位の名前を足すと、その単位は置かない。\n"
+        "# テンプレート（seed）を適用した記録（agents-harness の ADR 0003）。harness install が書く。\n# declined に単位の名前を足すと、その単位は置かない。\n"
     );
     let _ = writeln!(out, "version = {}", quoted(&record.version));
     let _ = writeln!(out, "applied = {}", list(&record.applied));
@@ -181,7 +180,7 @@ mod tests {
             files: files(&[("README.md", A), (".config/agent-harness.toml", B)]),
         };
         let text = render_record(&record, Lang::Ja);
-        assert!(text.starts_with("# テンプレート（seed）を当てた記録"), "{text}");
+        assert!(text.starts_with("# テンプレート（seed）を適用した記録"), "{text}");
         // The leading note is written in the language applied, and the keys and values do not change with language.
         let en = render_record(&record, Lang::En);
         assert!(en.starts_with("# The record of applying the template (seed)"), "{en}");

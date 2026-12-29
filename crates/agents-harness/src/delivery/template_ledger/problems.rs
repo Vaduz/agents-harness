@@ -169,7 +169,7 @@ fn paths_problems(unit: &Unit, label: &str, original: &[(String, String)]) -> Ve
         } else if !original.iter().any(|(rel, _)| hits(path, rel)) {
             out.push(msg!(
                 "template_ledger.path_no_file",
-                "単位 {label}: paths の {path} に当たる同梱のファイルが無い",
+                "単位 {label}: paths の {path} に一致する同梱のファイルが無い",
                 label = label,
                 path = path
             ));
@@ -456,7 +456,7 @@ mod tests {
         }
         let (mut ledger, bundled) = good();
         ledger.units[0].paths.push("LICENSE".to_string());
-        only(problems(&ledger, &bundled), "LICENSE に当たる同梱のファイルが無い");
+        only(problems(&ledger, &bundled), "LICENSE に一致する同梱のファイルが無い");
 
         let (mut ledger, bundled) = good();
         ledger.units[0].paths.clear();
@@ -527,7 +527,7 @@ mod tests {
         let found = paths_problems(&unit("a", &["/x", "LICENSE"], None), "a", &original);
         assert_eq!(found.len(), 2, "{found:?}");
         assert!(found[0].contains("絶対パス"), "{found:?}");
-        assert!(found[1].contains("LICENSE に当たる同梱のファイルが無い"), "{found:?}");
+        assert!(found[1].contains("LICENSE に一致する同梱のファイルが無い"), "{found:?}");
     }
 
     #[test]

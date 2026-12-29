@@ -193,6 +193,105 @@ fn a_report_with_no_content_is_refused_and_sends_and_records_nothing_and_each_fo
     assert_eq!(names(&world), ["assigned", "reported"]);
 }
 
+/// A body that is never accepted (over 32 KiB) is refused before the send, with "nothing was sent": the advice of a failed send, to look for the message and run the command again, cannot help with it. A body under the limit goes through.
+#[test]
+fn a_body_over_the_limit_is_refused_before_the_send_and_one_under_it_goes_through() {
+    let Some((world, organizer, worker2, _worker3)) = world_with_agents("tasks-too-large") else {
+        return;
+    };
+    let large = world.scratch.path.join("large.txt");
+    let fits = world.scratch.path.join("fits.txt");
+    fs::write(&large, "x".repeat(33 * 1024)).unwrap();
+    fs::write(&fits, "x".repeat(1024)).unwrap();
+    // Failing: the assignment with a body over the limit. Nothing is told, nothing is written, and the advice of a failed send is not printed.
+    let (code, out) = organizer.run(&format!("tasks assign 656 --worker 2 --body-file {}", large.display()));
+    assert_eq!(code, 1, "{out}");
+    assert!(
+        out.contains("too large") && out.contains("Nothing was sent or recorded."),
+        "{out}"
+    );
+    assert!(!out.contains("--record-only"), "{out}");
+    assert!(events(&world).is_empty() && worker2.received().is_empty());
+    // Failing: `--check` of the same assignment. Passing: `--check` of one with a body under the limit, which only plans.
+    let (code, out) = organizer.run(&format!(
+        "tasks assign 656 --worker 2 --body-file {} --check",
+        large.display()
+    ));
+    assert_eq!(code, 1, "{out}");
+    assert!(out.contains("too large"), "{out}");
+    let (code, out) = organizer.run(&format!(
+        "tasks assign 656 --worker 2 --body-file {} --check",
+        fits.display()
+    ));
+    assert_eq!(code, 0, "{out}");
+    assert!(events(&world).is_empty() && worker2.received().is_empty());
+    // Passing: the same assignment with a body under it.
+    let (code, out) = organizer.run(&format!("tasks assign 656 --worker 2 --body-file {}", fits.display()));
+    assert_eq!(code, 0, "{out}");
+    assert_eq!(names(&world), ["assigned"]);
+    // Failing: the report, `--check` included.
+    let clone = world.scratch.path.join("clones/site2");
+    commit(&clone, "work");
+    crate::common::git(&clone, &["push", "-q", "origin", "main"]);
+    for check in ["", " --check"] {
+        let (code, out) = worker2.run(&format!("tasks report --body-file {}{check}", large.display()));
+        assert_eq!(code, 1, "{out}");
+        assert!(
+            out.contains("too large") && out.contains("Nothing was sent or recorded."),
+            "{out}"
+        );
+        assert!(!out.contains("--record-only"), "{out}");
+    }
+    assert_eq!(names(&world), ["assigned"]);
+    assert!(organizer.received().is_empty());
+    // Passing: with `--record-only` nothing is sent, so the same body is not judged and the report is recorded.
+    let (code, out) = worker2.run(&format!(
+        "tasks report --body-file {} --record-only m-19a2c3d4e5f-0a1b2c3d",
+        large.display()
+    ));
+    assert_eq!(code, 0, "{out}");
+    assert_eq!(names(&world), ["assigned", "reported"]);
+    assert!(organizer.received().is_empty());
+    // Failing: `reject --check` with a body over the limit. Passing: with one under it, which only plans.
+    let (code, out) = organizer.run(&format!(
+        "tasks reject 656 --reason again --body-file {} --check",
+        large.display()
+    ));
+    assert_eq!(code, 1, "{out}");
+    assert!(out.contains("too large"), "{out}");
+    let (code, out) = organizer.run(&format!(
+        "tasks reject 656 --reason again --body-file {} --check",
+        fits.display()
+    ));
+    assert_eq!(code, 0, "{out}");
+    assert_eq!(names(&world), ["assigned", "reported"]);
+}
+
+#[test]
+fn a_rejection_recorded_only_is_not_written_with_check() {
+    let Some((world, organizer, worker2, _worker3)) = world_with_agents("tasks-reject-check") else {
+        return;
+    };
+    let (code, out) = organizer.run("tasks assign 656 --worker 2");
+    assert_eq!(code, 0, "{out}");
+    let clone = world.scratch.path.join("clones/site2");
+    commit(&clone, "work");
+    crate::common::git(&clone, &["push", "-q", "origin", "main"]);
+    let (code, out) = worker2.run("tasks report --summary done");
+    assert_eq!(code, 0, "{out}");
+    let reject = "tasks reject 656 --reason again --record-only m-19a2c3d4e5f-0a1b2c3d";
+    // Failing: with `--check` the rejection is only planned and the record is unchanged.
+    let (code, out) = organizer.run(&format!("{reject} --check"));
+    assert_eq!(code, 0, "{out}");
+    assert!(out.contains("Would write only the record: rejected"), "{out}");
+    assert_eq!(names(&world), ["assigned", "reported"]);
+    // Passing: the same command without `--check` adds it, and nothing is sent.
+    let (code, out) = organizer.run(reject);
+    assert_eq!(code, 0, "{out}");
+    assert_eq!(names(&world), ["assigned", "reported", "rejected"]);
+    assert_eq!(worker2.received().len(), 1);
+}
+
 #[test]
 fn a_report_that_is_sent_back_goes_round_again_and_ends_in_an_accept_and_a_withdrawal_is_the_organizers_alone() {
     let Some((world, organizer, worker2, _worker3)) = world_with_agents("tasks-round") else {

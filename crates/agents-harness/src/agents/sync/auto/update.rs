@@ -36,10 +36,7 @@ fn auto_enabled() -> bool {
 fn pin_conflict_notice() -> String {
     msg!(
         "sync.auto.pin_conflict",
-        "バージョンの固定（{pin}）に衝突の印（<<<<<<<）が在り、TOML として読めない（mise もこのファイルを Invalid TOML と警告する）。\
-         固定のファイルは guard が止めるので、エージェントは直接直さない。rebase の途中で、衝突した commit が自動のバージョンアップの \
-         commit なら、git rebase --skip で飛ばすと origin の固定が残る。ほかの commit が重なっているときは、git rebase --abort\
-         （merge の途中は git merge --abort）で戻し、Organizer に伝える。終えたら harness version で固定を確かめる",
+        "バージョンの固定のファイル（{pin}）に衝突のマーカー（<<<<<<<）があり、TOML として読めない（mise もこのファイルを Invalid TOML と警告する）。固定のファイルは guard が守るので、エージェントは直接直さない。rebase の途中で、衝突した commit が自動のバージョンアップの commit なら、git rebase --skip で飛ばすと origin の固定が残る。ほかの commit が重なっているときは、git rebase --abort（merge の途中は git merge --abort）で戻し、Organizer に伝える。終えたら harness version で固定を確認する",
         pin = pin::CONF_D
     )
 }
@@ -173,8 +170,7 @@ impl Upgrade<'_> {
         let (branch, theirs) = origin?;
         Some(both(msg!(
             "sync.auto.origin_newer",
-            "{head}。origin の {branch} の固定は {theirs} で、この clone の固定より新しいので、ここではバージョンアップしない（上げると、取り込むときに固定の行が\
-             衝突する）。git pull --ff-only で取り込む（できなければ git pull --rebase）。取り込めば固定は origin のものになる",
+            "{head}。origin の {branch} の固定は {theirs} で、この clone の固定より新しいので、ここではバージョンアップしない（バージョンアップすると、pull するときに固定の行が衝突する）。git pull --ff-only を実行する（できなければ git pull --rebase）。pull すれば固定は origin のものになる",
             head = self.head,
             branch = branch,
             theirs = theirs
@@ -189,8 +185,7 @@ impl Upgrade<'_> {
         let (record, shown) = reverted_for(self.root, &self.step())?;
         Some(both(msg!(
             "sync.auto.repeat",
-            "{head}。前の自動のバージョンアップ（{step}。{at}）が {reason}ため、変更を戻してある。同じバージョンは自動では試さない（新しい Release が\
-             出たら、また試す。理由の全文は {shown}）。commit 前の検査が通る形にしてから {manual}",
+            "{head}。前の自動のバージョンアップ（{step}。{at}）が {reason}ため、変更を戻してある。同じバージョンは自動では試さない（新しい Release が出たら、また試す。理由の全文は {shown}）。commit 前のチェックが通るようにしてから {manual}",
             head = self.head,
             step = record.step,
             at = record.at,
@@ -209,7 +204,7 @@ impl Upgrade<'_> {
         let shown = few(dirty);
         Some(both(msg!(
             "sync.auto.dirty",
-            "{head}。ハーネスが触るファイルに未 commit の変更が在る（{shown}）のでバージョンアップしない。片付けてから {manual}",
+            "{head}。ハーネスが触るファイルに commit していない変更がある（{shown}）ので、バージョンアップしない。片付けてから {manual}",
             head = self.head,
             shown = shown,
             manual = self.manual
@@ -364,8 +359,7 @@ mod tests {
         assert_eq!(
             context,
             format!(
-                "{HEAD}。ハーネスが触るファイルに未 commit の変更が在る（.agents/hooks.json・.claude/settings.json）のでバージョンアップしない。\
-                 片付けてから {MANUAL}"
+                "{HEAD}。ハーネスが触るファイルに commit していない変更がある（.agents/hooks.json・.claude/settings.json）ので、バージョンアップしない。片付けてから {MANUAL}"
             )
         );
         let many: Vec<String> = (1..=6).map(|n| format!("x{n}.txt")).collect();
@@ -440,7 +434,7 @@ mod tests {
     fn tells_what_to_do_when_the_pin_has_a_conflict_mark() {
         let repo = Repo::new();
         assert!(
-            !auto_update(&repo.root, far()).0.contains("衝突の印"),
+            !auto_update(&repo.root, far()).0.contains("衝突のマーカー"),
             "gives the conflict mark notice although the pin is readable"
         );
         repo.write(
@@ -450,7 +444,7 @@ mod tests {
         let (context, message) = auto_update(&repo.root, far());
         assert_eq!(context, message);
         for want in [
-            "（.config/mise/conf.d/agents-harness.toml）に衝突の印",
+            "（.config/mise/conf.d/agents-harness.toml）に衝突のマーカー",
             "git rebase --skip",
             "git rebase --abort",
             "git merge --abort",
@@ -495,8 +489,7 @@ mod tests {
         assert_eq!(
             context,
             format!(
-                "{HEAD}。origin の main の固定は v0.0.3-probe で、この clone の固定より新しいので、ここではバージョンアップしない（上げると、取り込むときに固定の行が\
-                 衝突する）。git pull --ff-only で取り込む（できなければ git pull --rebase）。取り込めば固定は origin のものになる"
+                "{HEAD}。origin の main の固定は v0.0.3-probe で、この clone の固定より新しいので、ここではバージョンアップしない（バージョンアップすると、pull するときに固定の行が衝突する）。git pull --ff-only を実行する（できなければ git pull --rebase）。pull すれば固定は origin のものになる"
             )
         );
         assert_eq!(message, context);
