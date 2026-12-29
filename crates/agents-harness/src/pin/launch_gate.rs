@@ -27,7 +27,7 @@ pub fn below_handover(root: &Path) -> Option<String> {
 pub fn refusal(clone: &Path, pin: &str) -> String {
     msg!(
         "pin.launch_gate",
-        "clone {clone} の固定したバージョンは {pin} で、名前で実行した harness を clone の bootstrap へ引き継ぐ最初のバージョン（{since}）より古いので、ペインを開かない。開くと、このペインの PATH にはこのバージョンが残り、clone の固定を上げた後も、ハーネスが案内するコマンド（harness tasks report など）がこのバージョンで実行されて失敗する。直し方: その clone で git pull --ff-only を実行してから、もう一度このコマンドを実行する。git pull はその clone のセッションか人が実行する（このコマンドを実行した側は、ほかの clone のワーキングツリーを書き換えない）。restart --new なら、その clone で動いている Worker が先に実行できる",
+        "clone {clone} の固定したバージョンは {pin} で、名前で実行した harness を clone の bootstrap へ引き継ぐ最初のバージョン（{since}）より古いので、ペインを開かない。開くと、このペインの PATH にはこのバージョンが残り、clone の固定したバージョンが新しくなった後も、ハーネスが案内するコマンド（harness tasks report など）がこのバージョンで実行されて失敗する。直し方: その clone で git pull --ff-only を実行してから、もう一度このコマンドを実行する。git pull はその clone のセッションか人が実行する（このコマンドを実行した側は、ほかの clone のワーキングツリーを書き換えない）。restart --new なら、その clone で動いている Worker が先に実行できる",
         clone = clone.display(),
         pin = pin,
         since = HANDOVER_SINCE

@@ -595,8 +595,8 @@ README・AGENTS.md の持ち方に関する決定を残す。検査の考え方�
   - 文書（Documents）: `docs`・`markup`・`terms`・`claims`・`drift`・`adr-next`・`link-inventory`・`link-sweep`。文書の検査と、文書を扱う補助（ADR の番号・リンクの台帳）。
   - エージェントのセッション（Agent sessions）: `start`・`restart`・`tmp-owners`・`watch`・`sessions`。セッションを立ち上げる・見る・再起動する・作業ディレクトリの持ち主を見る。
   - ハーネスの開発（Harness development）: `doctor-cases`・`check-derived`・`release-check`・`harness-only`・`release-assets`・`template-ledger`・`issue-refs`・`help-comments`・`commands-doc`・`doctor-doc`・`translations`。ハーネスのリポジトリでだけ回る。
-  - `-h` の形: 「下位コマンド:」の下にグループ名の行（字下げ 2 つ・末尾にコロン）、その下に下位コマンドの行（字下げ 4 つ）を並べ、グループの間は空行を 1 行置く。説明の桁は全グループでそろえる（名前の幅は全下位コマンドの最長）。
-    英語の表示も同じ形で、グループ名の訳は `src/agents_harness/locales/en/messages.toml` の `cli.group.*`。「下位コマンド:」の見出しを含む文面（`cli.usage`）は変えず、差し込む行だけが変わるので、訳の対応は崩れない。
+  - `-h` の形: 「サブコマンド:」の下にグループ名の行（字下げ 2 つ・末尾にコロン）、その下に下位コマンドの行（字下げ 4 つ）を並べ、グループの間は空行を 1 行置く。説明の桁は全グループでそろえる（名前の幅は全下位コマンドの最長）。
+    英語の表示も同じ形で、グループ名の訳は `src/agents_harness/locales/en/messages.toml` の `cli.group.*`。見出し「サブコマンド:」は文面 `cli.usage` が持ち、グループの行と下位コマンドの行はそこへ差し込む。
   - docs/commands.md の形: 冒頭の下に `## harness`（`harness -h` の出力）、続けてグループごとに `## <グループ名>`、その下に下位コマンドごとの `### <名前>`（コードブロックの `-h` の出力）。グループ名は `-h` と同じ日本語
     （`Group::name_in` を `-h` と文書の両方が呼ぶ）。`## 下位コマンド` の見出しは無くなる。下位コマンドの見出し（`### <名前>`）の文言と深さは変えない。人向けの文書からの `commands.md#<名前>` のリンクは、そのまま通る。
   - `AGENTS.md` の目次の「ユーザ向けの文書」には、文書の `#` の見出しだけを置く（→ 「AGENTS.md の目次には大見出しだけを載せる」）。

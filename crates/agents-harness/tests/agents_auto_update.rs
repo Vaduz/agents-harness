@@ -695,7 +695,7 @@ fn repository_texts_follow_the_repository_language() {
     assert!(
         record.starts_with(
             "# Record of an automatic harness update that ended without a commit. Written by the \
-             automatic update at session start;\n# without the mark of a revert, removed at the start of the next session once the paths below are \
+             automatic update at session start;\n# without the 「戻した」 (reverted) line, removed at the start of the next session once the paths below are \
              clean; with it (the upgrade was put back), kept until a commit is made, so that the same version is not tried again.\n時刻: "
         ) && record.contains(&format!(
             "\nバージョンアップ: v0.0.2 → v0.0.3\n理由: commit できなかった（検査が落ちた）\n戻した: はい\nパス:\n  {CONF_D}\n出力:\n"

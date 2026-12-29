@@ -90,8 +90,14 @@ pub(super) fn refuse_other_version(root: &Path) -> Option<i32> {
     if fixed == running || placed_running() {
         return None;
     }
-    // The running version cannot be offered as the new pin when it is a prerelease (`sync --to` refuses it).
-    let why = if pin::version::prerelease_refusal(&running).is_none() {
+    eprintln!("{}", mismatch(&running, &fixed));
+    Some(2)
+}
+
+/// Why a plain sync stops when the running version is not the pinned one. A prerelease running version is not offered as
+/// the new pin, because `sync --to` refuses it.
+fn mismatch(running: &str, fixed: &str) -> String {
+    if pin::version::prerelease_refusal(running).is_none() {
         msg!(
             "sync.version_mismatch",
             "実行中のバージョン（{running}）が固定したバージョン（{fixed}）と違うので、何も書かない（違うバージョンのファイルを配布すると、固定したバージョンの sync --check で差が出る）。固定したバージョンで配布するなら harness sync --to {fixed}、固定するバージョンを実行中のものに替えるなら harness sync --to {running} を実行する",
@@ -105,7 +111,26 @@ pub(super) fn refuse_other_version(root: &Path) -> Option<i32> {
             running = running,
             fixed = fixed
         )
-    };
-    eprintln!("{why}");
-    Some(2)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_prerelease_running_version_is_not_offered_as_the_new_pin() {
+        // Passing example: a release can become the pin.
+        let text = mismatch("v1.1.0", "v1.0.0");
+        assert!(
+            text.contains("sync --to v1.0.0") && text.contains("sync --to v1.1.0"),
+            "{text}"
+        );
+        // Failing example: a prerelease cannot, so only the pinned version is offered.
+        let text = mismatch("v1.1.0-rc.1", "v1.0.0");
+        assert!(
+            text.contains("sync --to v1.0.0") && !text.contains("sync --to v1.1.0-rc.1"),
+            "{text}"
+        );
+    }
 }

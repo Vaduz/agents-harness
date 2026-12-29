@@ -1294,7 +1294,7 @@ text = "chore: update the harness to {latest} (from {fixed}; automatic update at
 
 [sync.auto_record_header]
 source = "f7cde44f850f"
-text = "Record of an automatic harness update that ended without a commit. Written by the automatic update at session start;\nwithout the mark of a revert, removed at the start of the next session once the paths below are clean; with it (the upgrade was put back), kept until a commit is made, so that the same version is not tried again."
+text = "Record of an automatic harness update that ended without a commit. Written by the automatic update at session start;\nwithout the 「戻した」 (reverted) line, removed at the start of the next session once the paths below are clean; with it (the upgrade was put back), kept until a commit is made, so that the same version is not tried again."
 
 [doctor.cell.configured]
 source = "0d8619aae051"
@@ -12012,7 +12012,7 @@ source = "e5a04b88f064"
 text = "Cannot read the screen of pane {pane} after Escape. Cannot tell whether the screen closed (it may be left open)"
 
 [pin.launch_gate]
-source = "bce0e18ee1de"
+source = "80f969ea047c"
 text = "The pinned version of the clone {clone} is {pin}, older than the first release ({since}) that hands a harness run by name over to the clone's bootstrap, so no pane is opened. The PATH of the pane would keep that version, and even after the clone's pin is raised, the commands that the harness tells the Worker to run (harness tasks report and the like) would run on it and fail. Fix: run git pull --ff-only in that clone, and then run this command again. git pull is run by the session of that clone or by a person (whoever ran this command does not write the working tree of another clone). For restart --new, a Worker running in that clone can run it first"
 
 [start.old_pin]

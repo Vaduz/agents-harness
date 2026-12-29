@@ -231,10 +231,14 @@ fn a_body_over_the_limit_is_refused_before_the_send_and_one_under_it_goes_throug
     }
     assert_eq!(names(&world), ["assigned"]);
     assert!(organizer.received().is_empty());
-    // Passing: the report with a body under it.
-    let (code, out) = worker2.run(&format!("tasks report --body-file {}", fits.display()));
+    // Passing: with `--record-only` nothing is sent, so the same body is not judged and the report is recorded.
+    let (code, out) = worker2.run(&format!(
+        "tasks report --body-file {} --record-only m-19a2c3d4e5f-0a1b2c3d",
+        large.display()
+    ));
     assert_eq!(code, 0, "{out}");
     assert_eq!(names(&world), ["assigned", "reported"]);
+    assert!(organizer.received().is_empty());
 }
 
 #[test]

@@ -735,10 +735,10 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         // The seeds are not applied, and the reason is printed:
         // - Inside CI: the environment variable CI or GITHUB_ACTIONS is set and is not empty, false or 0.
         // - In a clone without the record .config/agent-harness-template.toml. Apply them with harness template apply.
-        // - In a Claude Code on the web session (the environment variable CLAUDE_CODE_REMOTE is true). If there is a difference, the steps to apply it are printed, with the names and reasons of files that cannot be applied. If the running version differs from the pin, no comparison is made.
+        // - In a Claude Code on the web session (the environment variable CLAUDE_CODE_REMOTE is true). If there is a difference, the steps to apply it are printed, with the names and reasons of files that cannot be applied. If the running version differs from the pin, no comparison is made. With no difference, one line saying so is printed.
         // - When the executable of the pinned version cannot be started.
         //
-        // If the running executable is not the pinned version, the seeds are applied by template apply of the pinned version. There is no overwrite flag (use harness template apply --overwrite).
+        // If the running executable is not the pinned version, the seeds are applied by template apply of the pinned version. With no difference only the summary line is printed; with files to write or files that cannot be applied, it prints what template apply prints. There is no overwrite flag (use harness template apply --overwrite).
         //
         // In the harness repository, it neither installs the harness nor applies the seeds; it only points core.hooksPath (the dictionary is still installed).
         //

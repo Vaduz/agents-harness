@@ -57,6 +57,7 @@ fn send_report(setup: &mut Setup, (issue, commit): (&str, &str), body: String, c
     if let Some(id) = common.record_only.as_deref() {
         return Ok(id.to_string());
     }
+    let body = sendable(body).map_err(|why| refused(&why))?;
     let target = choose_in_clone(
         setup.located().map_err(|why| refused(&why))?,
         &setup.here.organizer_root,
@@ -77,12 +78,6 @@ fn send_report(setup: &mut Setup, (issue, commit): (&str, &str), body: String, c
     let (message, outcome) = setup.tell(&target, body, None).map_err(|why| send_failed(&why))?;
     print_sent(&outcome, &message);
     Ok(message.id)
-}
-
-/// The command that records a report whose message was sent but not recorded (the user adds the message id).
-fn record_only_command(issue: &impl std::fmt::Display, summary: Option<&str>) -> String {
-    let summary = summary.map_or(String::new(), |text| format!(" --summary '{text}'"));
-    format!("harness tasks report {issue}{summary} --record-only <メッセージの id>")
 }
 
 /// `harness tasks report`.
@@ -149,15 +144,18 @@ pub fn report(issue: Option<&str>, summary: Option<String>, common: &Common) -> 
         Some(judged) => format!("{own}\n{}", pr_lines(lang, judged)),
         None => own,
     };
-    let body = match sendable(join_body(own.trim_end(), extra.as_deref())) {
-        Ok(body) => body,
-        Err(why) => return refused(&why),
-    };
+    let body = join_body(own.trim_end(), extra.as_deref());
     if setup.sender.sandboxed {
         let branch = judged.as_ref().map(|judged| judged.branch.clone());
         return in_sandbox(&setup, (&task.issue, &commit, branch), summary, body, common);
     }
-    let mend = record_only_command(&task.issue, summary.as_deref());
+    let mend = format!(
+        "harness tasks report {}{} --record-only <メッセージの id>",
+        task.issue,
+        summary
+            .as_ref()
+            .map_or(String::new(), |text| format!(" --summary '{text}'"))
+    );
     let message_id = match send_report(&mut setup, (&task.issue, &commit), body, common) {
         Ok(id) => id,
         Err(code) => return code,
@@ -261,6 +259,10 @@ fn in_sandbox(
             "Codex の sandbox の中では --record-only を使えない（記録はターンの終わりにフックが書く）"
         ));
     }
+    let body = match sendable(body) {
+        Ok(body) => body,
+        Err(why) => return refused(&why),
+    };
     if common.check {
         return plan(&msg!(
             "tasks.check_report_outbox",

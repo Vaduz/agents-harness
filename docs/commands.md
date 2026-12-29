@@ -330,10 +330,10 @@ install — 固定したバージョンをインストールして、この clon
 次のときは seed を適用せず、理由を表示する:
 - CI の中。環境変数 CI か GITHUB_ACTIONS があり、空・false・0 でないとき。
 - 適用の記録 .config/agent-harness-template.toml が無い clone。harness template apply で適用する。
-- Claude Code on the web のセッション（環境変数 CLAUDE_CODE_REMOTE が true）。差があれば、適用する手順と、適用できないファイルの名前と理由を表示する。実行中のバージョンが固定と違うときは、差を比較しない。
+- Claude Code on the web のセッション（環境変数 CLAUDE_CODE_REMOTE が true）。差があれば、適用する手順と、適用できないファイルの名前と理由を表示する。実行中のバージョンが固定と違うときは、差を比較しない。差が無ければ「差は無い」の 1 行を表示する。
 - 固定したバージョンの実行ファイルを起動できないとき。
 
-実行中の実行ファイルが固定したバージョンのものでなければ、seed の適用は固定したバージョンの template apply に任せる。上書きのフラグは無い（harness template apply --overwrite を使う）。
+実行中の実行ファイルが固定したバージョンのものでなければ、seed の適用は固定したバージョンの template apply に任せる。差が無ければ要約の 1 行だけを表示し、書くファイルか適用できないファイルがあれば template apply と同じ内容を表示する。上書きのフラグは無い（harness template apply --overwrite を使う）。
 
 ハーネスのリポジトリでは、インストールも seed の適用もせず、core.hooksPath を向けるだけにする（辞書のインストールはする）。
 
