@@ -51,19 +51,19 @@ Worker の clone の `tmp/` の作業用のディレクトリを、担当が終�
 
 - 症状（実測、2026-12-30）:
   - `HOME` を空のディレクトリにした `harness tmp-owners` は、実行中の自分のセッションのディレクトリを「終了している」と表示し、終了コード 0 で終わった。
-  - `harness tmp-clean --check` は、担当が終了した使い捨ての Worker の clone で、`CLAUDE_CONFIG_DIR` を空のディレクトリにすると、別の clone で動いている会話のディレクトリを削除の対象に含めた。
+  - `harness tmp-clean --check` は、担当が終了した使い捨ての Worker の clone で、`CLAUDE_CONFIG_DIR` を空のディレクトリにすると、別の clone で動いている会話のディレクトリを削除の対象に含めた。この測定の模擬のエージェントは、`ps` には `claude` と見えない（判定表は、`claude` という名前のプロセスで持つ）。
   - コードの読みでは、記録の無い動いている `claude` は、削除する clone の中にあるときだけ削除を止め、外にあるときは無視されていた。`restart` の `--new` と `--closed` は同じ処理を呼ぶ。`tasks accept` と `tasks withdraw` は `tmp/` を削除しない。
 - 決定:
   - 次のどれかに当たるとき、セッションの記録を読めないと判定する（`crates/agents-harness/src/tmp_clean/core/reading.rs`。`tmp-owners` と `tmp-clean` が使う）。Claude のホームが決まらない・在る `sessions` のディレクトリを一覧できない・`ps` が失敗した・動いている `claude` の記録を読めない・別の `HOME` の `claude` が動いていて、この `HOME` に会話の id を持つ動いているセッションが 1 件も無い。
   - 会話の id が分からないセッションの種類ごとの扱い。起動した直後の `claude`、記録が壊れた `claude`、別の `CLAUDE_CONFIG_DIR` の `claude` は、削除を止める。thread を持つ前の Codex は、止めない（その id を持つディレクトリは無く、一覧にも入らない）。`claude -p` は、記録があれば id を動いている会話に数え、無ければセッションと数えない。
   - 読めないとき、`tmp-owners` は、生きていると分かったもの以外を「不明」と表示し、理由を 1 行で表示する。`tmp-clean` は、何も削除せず、当たったセッションの pid とディレクトリを表示する。`restart` は、削除しなくても止まらない。
   - 当たるのが別の `HOME` の条件だけのとき、`tmp-owners` は、記録があってそのプロセスが動いていない持ち主を「終了している」と表示する。
-  - 動いているエージェントが 1 つも無いときは、読めていると判定する（マシンを再起動した後や、エージェントを止めた後のターミナルから片付ける形）。空の `HOME` でも同じで、`ps` に `claude` が無ければ、失われる動いている会話が無い。
+  - 動いているエージェントが 1 つも無いときは、読めていると判定する（マシンを再起動した後や、エージェントを止めた後のターミナルから片付ける形）。空の `HOME` でも同じで、`ps` に `claude` が無ければ、失われる Claude の会話が無い。
   - 読めたときの、記録が無い持ち主の表示は「終了している」と「(記録なし)」のままにする。「動いているセッションを全部読み、その 8 桁を持つものが無い」という、`tmp-clean` が削除するときと同じ判定になる。Claude Code 以外のホストでもこの判定が成り立つように、`tmp-owners` も、動いている Codex の会話の id を持ち主に数える。
 - 理由と却下した案:
   - 壊れた記録のファイルがあることを読めないと数える案は採らない。測ったマシンには、解析できない記録が 13 件あり（全部が終了したプロセスのもの、うち 12 件は空）、数えると削除が恒久的に止まる。
   - 動いているセッションが 1 件も読めないことを、それだけで読めないと数える案は採らない。何も動いていない状態で、全部が「不明」になり、削除できなくなる。
   - 別の `HOME` の `claude` を常に読めないと数える案は採らない。実物を隔離して測るセッションが動いている間、削除が止まる。
-- 制限: 次は読めない。会話の id を持つセッションが読めているときの、別の `HOME` の `claude`。非対話の Codex と、持ち主の thread を決められない Codex のターミナル。
+- 制限: 次は読めない。会話の id を持つセッションが読めているときの、別の `HOME` の `claude`。別の `HOME` の Codex（一覧に入らず、上の別の `HOME` の条件にも数えない）。非対話の Codex と、持ち主の thread を決められない Codex のターミナル。
 - 確認（2026-12-30）: 判定と行の種類の対（`crates/agents-harness/src/tmp_clean/core/reading.rs`）・`claude -p` の対（`crates/agents-harness/src/tmp_clean/io/owners.rs`）・Codex の持ち主の対（`crates/agents-harness/src/skill/tmp_owners.rs`）・空の `HOME` と一覧できないディレクトリ（`crates/agents-harness/tests/tmp_owners.rs`）・clone の外に記録の無い `claude` がある形（`crates/agents-harness/tests/restart/tmp_clean.rs`）。
 - 出どころ: 2026-12-30。Worker の測定と実装、Organizer の条件。

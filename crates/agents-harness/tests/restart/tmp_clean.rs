@@ -70,7 +70,7 @@ fn tmp_clean_clears_the_directories_of_a_worker_whose_task_is_over_as_a_command_
 }
 
 /// `harness tmp-clean --worker 2` with more variables in the environment.
-fn tmp_clean_with(fleet: &Fleet, args: &[&str]) -> (i32, String) {
+fn tmp_clean_with(fleet: &Fleet, args: &[&str], vars: &[(&str, &std::path::Path)]) -> (i32, String) {
     let mut command = Command::new(bin());
     command
         .args(["tmp-clean", "--worker", "2"])
@@ -84,7 +84,8 @@ fn tmp_clean_with(fleet: &Fleet, args: &[&str]) -> (i32, String) {
                 .env
                 .iter()
                 .map(|(key, value)| (key.as_str(), value.as_str())),
-        );
+        )
+        .envs(vars.iter().copied());
     let done = command.output().unwrap();
     (
         done.status.code().unwrap_or(-1),
@@ -109,17 +110,23 @@ fn tmp_clean_deletes_nothing_while_a_running_claude_outside_the_clone_has_no_rec
     let until = std::time::Instant::now() + std::time::Duration::from_secs(20);
     // `--check` until `ps` shows the process; then the command itself.
     loop {
-        let (_, out) = tmp_clean_with(&closed, &["--check"]);
+        let (_, out) = tmp_clean_with(&closed, &["--check"], &[]);
         if out.contains("動いている claude の記録を読めない") {
             break;
         }
         assert!(std::time::Instant::now() < until, "{out}");
         std::thread::sleep(std::time::Duration::from_millis(100));
     }
-    let (code, out) = tmp_clean_with(&closed, &[]);
+    let (code, out) = tmp_clean_with(&closed, &[], &[]);
     assert!(
         code == 1 && out.contains("動いている claude の記録を読めない") && out.contains(&other.display().to_string()),
         "{out}"
     );
+    assert_eq!(tmp_names(&worker), ALL_TMP);
+    // The same with the records hidden (`CLAUDE_CONFIG_DIR` names an empty directory): no session is read with an id, the case where the records cannot be read at all.
+    let empty = closed.base.join("no-claude-home");
+    std::fs::create_dir_all(&empty).unwrap();
+    let (code, out) = tmp_clean_with(&closed, &[], &[("CLAUDE_CONFIG_DIR", &empty)]);
+    assert!(code == 1 && out.contains("動いている claude の記録を読めない"), "{out}");
     assert_eq!(tmp_names(&worker), ALL_TMP);
 }
