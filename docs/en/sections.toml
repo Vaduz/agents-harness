@@ -1182,8 +1182,8 @@ en_hash = "5f66a130ad10"
 file = "docs/doctor.md"
 ja = "c16-使っていない値の-export"
 en = "c16-unused-value-exports"
-ja_hash = "3e48b7078592"
-en_hash = "2cf008eadbad"
+ja_hash = "793b357ab1a3"
+en_hash = "05310c1e4bd5"
 
 [[section]]
 file = "docs/doctor.md"

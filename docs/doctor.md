@@ -747,7 +747,7 @@
 ### C16 使っていない値の export
 
 - 位置づけ: 重要度 2（高）、親 T05
-- 内容: 値を export しているのに、どこからも使われていないものが無いか。Node のチェッカー `exports` で調べる。チェッカーの内容は `src/agents_harness/README.md` の「検査器と doctor の項目」、実行のしかたは `src/agents_harness/docs/languages.md` の「Node の検査は登録したコマンドを回して判定する」にある。
+- 内容: 値を export しているのに、どこからも使われていないものが無いか。Node のチェッカー `exports` で調べる。チェッカーの内容は `harness exports --help`、実行のしかたは `src/agents_harness/docs/languages.md` の「Node の検査は登録したコマンドを回して判定する」にある。
 - 設定:
   - `listed` — このチェッカーの名前が [node] checks にあるか、[node.commands] にコマンドがある。missing: [node] checks が空で、[node.commands] にもコマンドが無い（まだ何も設定していない）
 - 実体:

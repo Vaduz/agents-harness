@@ -623,3 +623,10 @@ TypeScript の検査器（exports・cycles・mocks・deps）を bun で起動す
 - 決定: `src/agents_harness/harness-tools.toml` のバージョンは、1.x のツールも含めてマイナーまで固定する。uv も宣言する。固定を変えるときは、新しいバージョンで一度実行してから変える。どの拡張子でどのツールを実行するかは、このファイルに書かない（定義は `crates/agents-harness/src/languages/linters.rs` の `LINTERS`）。
 - 理由と却下した案: 0.x と 1.x で固定の細かさをそろえる。却下した案の記録は残っていない。
 - 出どころ: 決めた日と人の記録は残っていない。2026-12-30 に、Worker が `src/agents_harness/harness-tools.toml` のコメントから移した。
+
+# 同梱の exports の --next-dirs と --pages-functions-dir の既定は空にする
+
+- 症状（実測）: 輸出元のリポジトリの検査器は `web/`・`admin/`・`functions/` のディレクトリ名を固定の値で持っていた。その名前のディレクトリを持たないリポジトリでは、何も起きず、ユーザが気付けなかった。測った日は残っていない。
+- 決定: `--next-dirs` と `--pages-functions-dir` の既定は空にする。渡さなければ、名前だけで決まるフレームワークの規約（`generateStaticParams`・`onRequestGet` など）は適用しない。
+- 理由と却下した案: ディレクトリ名はリポジトリごとに違う。却下した案は、固定の名前を既定に持つ形（上の症状）。
+- 出どころ: 決めた日と人の記録は残っていない。2026-12-30 に、Worker が `src/agents_harness/README.md` から移した。

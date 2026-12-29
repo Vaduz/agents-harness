@@ -16,8 +16,8 @@ as advice returns `continue: false` and stops the work. Or a decision that shoul
 everything pass silently because of a condition of the advisory side (no formatter is available, or
 the dependencies are not installed).
 
-The locations and the role of each file are described in the hook README, in the section
-"止める側（PreToolUse guard）" (the blocking side).
+The bodies of the hooks are in crates/agents-harness/src/hooks/ of agents-harness, and the role of each file is
+described in the comment at the start of the file.
 
 # The authority to block is confined to one place
 
@@ -181,6 +181,7 @@ agents-harness).
 Irreversible publication is `ask`, so it is outside the scope of the override, and the prompt itself
 serves as the confirmation. `git push --force` falls under the same decision, so it remains `ask`
 even with `AGENT_GUARD_OK=1`.
+The PreToolUse hook of Codex does not handle `ask`, so under Codex the guard turns an `ask` decision into `deny`.
 
 There is one exception. When a derived repository cannot start the pinned version of agents-harness
 (mise is missing or that version is not installed), the guard itself cannot be started, so the bootstrap returns

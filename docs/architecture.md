@@ -67,7 +67,6 @@ package に入るもの（コマンドとフック・bootstrap・配布する文
 - `src/agents_harness/ci/` — ハーネスが管理し、派生リポジトリへ配布する CI の workflow。
 - `src/agents_harness/code/`・`src/agents_harness/deps/` — TypeScript のチェッカー。`src/agents_harness/_lib/` は 2 つに共通の関数。実行ファイルが
   データとして同梱する（→ [TypeScript のチェッカー](#typescript-のチェッカー)）。
-- `src/agents_harness/hooks/` — フックの README だけを置く。フックの本体は `crates/agents-harness/src/hooks/` にある。
 - `src/agents_harness/schema/` — 記録（message・task・watch のイベント）の JSON Schema。同梱しない。
 - `src/agents_harness/locales/` — 訳。実行ファイルが同梱する。
   - 出力の文の訳と `--help` の説明の訳。英語は `src/agents_harness/locales/en/messages.toml` と `src/agents_harness/locales/en/help.toml`。この 2 つは
@@ -94,7 +93,7 @@ package に入るもの（コマンドとフック・bootstrap・配布する文
 - `src/agents_harness/package.fragment.json`・`src/agents_harness/tmuxp.yaml` — 派生リポジトリへ配布する Node の設定の一部と、tmux の配置。
 - 直接実行するファイルの shebang と実行権限の決まりは
   [道具は検査する対象ごとに分ける](../src/agents_harness/docs/layout.md#道具は検査する対象ごとに分ける)にある。
-- README は `src/agents_harness/` と `src/agents_harness/hooks/` の 2 つで、コードと同じディレクトリに置く。配布する文書は、配布する文書の
+- README は `src/agents_harness/` に 1 つだけ置く。配布する文書は、配布する文書の
   外へリンクしないので、README は名前で参照する（→ [docs/distribution.md / 届ける文書](./distribution.md#届ける文書)）。
 
 ## 実行ファイルへの同梱のしかた

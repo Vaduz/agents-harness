@@ -12,7 +12,7 @@
 `continue: false` を返して作業を止める。あるいは止めたい判定が助言の都合（整形器が無い・
 依存が入っていない）で黙って素通しする。
 
-置き場と各ファイルの役割は、hook の README の「止める側（PreToolUse guard）」。
+フックの本体は agents-harness の crates/agents-harness/src/hooks/ にあり、各ファイルの役割は、ファイルの冒頭のコメントにある。
 
 # 止める権限は 1 か所に閉じる
 
@@ -142,6 +142,7 @@ agents-harness の crates/agents-harness/src/hooks/guard/mise_pin.rs の冒頭�
 
 不可逆な公開は `ask` なので override の対象外で、プロンプトそのものが確認になる。
 `git push --force` は同じ判定に入るので、`AGENT_GUARD_OK=1` を付けても `ask` のまま。
+Codex の PreToolUse は `ask` を扱わないので、Codex では、guard は `ask` の判定を `deny` にする。
 
 例外が 1 つある。派生リポジトリで固定したバージョンの agents-harness を起動できない（mise が無い・そのバージョンが入っていない）
 ときは、guard そのものを起動できないので、bootstrap が代わりに PreToolUse に deny を返す。
