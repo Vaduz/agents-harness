@@ -437,8 +437,8 @@ en_hash = "614021971736"
 file = "src/agents_harness/docs/multi-agent.md"
 ja = "レビューと受け入れ"
 en = "review-and-acceptance"
-ja_hash = "f9e2d2c14448"
-en_hash = "d0ee932c37ee"
+ja_hash = "e1738f51c77f"
+en_hash = "7ec2b113aad9"
 
 [[section]]
 file = "src/agents_harness/docs/multi-agent.md"
