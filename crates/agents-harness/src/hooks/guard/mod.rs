@@ -76,7 +76,7 @@ const PROTECTED: &[&dyn protected::Protected] = &[&memory::AgentMemory, &mise_pi
 
 /// The only override (→ src/agents_harness/docs/hooks.md#唯一の抜け道). Only the decisions placed after `if override`
 /// in `evaluate_command()` are exempted.
-const OVERRIDE_TOKEN: &str = "AGENT_GUARD_OK=1";
+const OVERRIDE_TOKEN: &str = "AGENT_GUARD_OK=1"; // harness:allow-key named-value: the documented override word of the guard, not a key
 
 /// Decides on the payload. Err when something is hit (the first one hit).
 pub fn evaluate(guard: &mut Guard, payload: &serde_json::Value) -> Verdict {

@@ -171,12 +171,12 @@ fn plan_forms() {
     assert_eq!(done.status.code(), Some(0));
     assert_eq!(
         text(&done.stdout),
-        "{\n  \"mode\": \"pre-commit\",\n  \"fixed\": [\n    \"wiring-json\"\n  ],\n  \"lanes\": {\n    \"one\": [\n      \"first\",\n      \"second\"\n    ],\n    \"two\": [\n      \"other\"\n    ]\n  }\n}\n"
+        "{\n  \"mode\": \"pre-commit\",\n  \"fixed\": [\n    \"wiring-json\",\n    \"key-check\"\n  ],\n  \"lanes\": {\n    \"one\": [\n      \"first\",\n      \"second\"\n    ],\n    \"two\": [\n      \"other\"\n    ]\n  }\n}\n"
     );
     // The form without --json is the repr of a Python dict.
     assert_eq!(
         text(&run(&repo, &["--plan"]).stdout),
-        "{'mode': 'pre-commit', 'fixed': ['wiring-json'], 'lanes': {'one': ['first', 'second'], 'two': ['other']}}\n"
+        "{'mode': 'pre-commit', 'fixed': ['wiring-json', 'key-check'], 'lanes': {'one': ['first', 'second'], 'two': ['other']}}\n"
     );
     let repo = fixture(&scratch, "plan-empty", STEPS_EMPTY);
     assert_eq!(
@@ -430,6 +430,7 @@ fn harness_steps_run_this_executable_and_see_the_work_tree_without_git_env() {
             ids,
             [
                 "wiring-json",
+                "key-check",
                 "docs",
                 "markup",
                 "terms",
@@ -791,7 +792,7 @@ fn progress_lines_are_the_lines_of_the_result_and_are_not_repeated_at_the_end() 
     assert_eq!(text(&done.stderr), "", "progress goes to standard output");
     // The plan comes first, then the wiring stage, and a started stage is shown with ▶.
     assert!(
-        out.starts_with("計画: pre-commit（lane 2 本。同時に 2 本まで）\n  fixed: wiring-json\n  one: first → second\n  two: other\n▶ fixed/wiring-json\n✓ fixed/wiring-json  "),
+        out.starts_with("計画: pre-commit（lane 2 本。同時に 2 本まで）\n  fixed: wiring-json → key-check\n  one: first → second\n  two: other\n▶ fixed/wiring-json\n✓ fixed/wiring-json  "),
         "{out}"
     );
     assert!(out.contains("▶ one/first\n") && out.contains("▶ two/other\n"), "{out}");
@@ -879,7 +880,7 @@ fn json_keeps_standard_output_to_the_results_and_sends_the_progress_to_standard_
     let done = run(&repo, &["--json"]);
     assert_eq!(done.status.code(), Some(1));
     // Standard output is only the JSON of the results (it can be read as it is).
-    assert_eq!(json(&done).as_array().map(Vec::len), Some(4));
+    assert_eq!(json(&done).as_array().map(Vec::len), Some(5));
     let err = text(&done.stderr);
     assert!(
         err.starts_with("計画: pre-commit（lane 2 本。同時に 2 本まで）\n"),
@@ -888,7 +889,7 @@ fn json_keeps_standard_output_to_the_results_and_sends_the_progress_to_standard_
     assert!(err.contains("▶ one/first\n") && err.contains("✗ one/first  "), "{err}");
     // With -q, nothing is printed to standard error either.
     let done = run(&repo, &["--json", "-q"]);
-    assert_eq!(json(&done).as_array().map(Vec::len), Some(4));
+    assert_eq!(json(&done).as_array().map(Vec::len), Some(5));
     assert_eq!(text(&done.stderr), "");
 }
 

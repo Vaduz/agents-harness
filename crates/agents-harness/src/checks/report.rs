@@ -5,7 +5,6 @@ use super::plan::Idle;
 use super::progress::Sink;
 use super::row::Row;
 use super::steps::Step;
-use super::wiring;
 use crate::msg;
 use crate::pyjson::{self, value::Json};
 use crate::pytext;
@@ -28,7 +27,7 @@ fn pretty(value: &Json) -> String {
 }
 
 /// The answer of `--plan` (without `--json`, in the form of Python's dict repr).
-pub(super) fn plan_text(mode: &str, lanes: &[(String, Vec<Step>)], format: Format) -> String {
+pub(super) fn plan_text(mode: &str, lanes: &[(String, Vec<Step>)], fixed: &[&str], format: Format) -> String {
     if format == Format::Json {
         let lanes_json = Json::Object(
             lanes
@@ -43,7 +42,10 @@ pub(super) fn plan_text(mode: &str, lanes: &[(String, Vec<Step>)], format: Forma
         );
         return pretty(&Json::object(vec![
             ("mode", Json::str(mode)),
-            ("fixed", Json::strings(&[wiring::WIRING_ID])),
+            (
+                "fixed",
+                Json::strings(&fixed.iter().map(|id| (*id).to_string()).collect::<Vec<_>>()),
+            ),
             (LANES_KEY, lanes_json),
         ]));
     }
@@ -71,7 +73,7 @@ pub(super) fn plan_text(mode: &str, lanes: &[(String, Vec<Step>)], format: Forma
     format!(
         "{{'mode': {}, 'fixed': {}, 'lanes': {{{lanes_text}}}}}",
         pytext::py_repr_str(mode),
-        list(&[wiring::WIRING_ID.to_string()])
+        list(&fixed.iter().map(|id| (*id).to_string()).collect::<Vec<_>>())
     )
 }
 

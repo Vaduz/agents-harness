@@ -31,6 +31,8 @@ const GIT_PATHS: &[(&str, &str)] = &[
     ("pre_commit.provider", "PRE_COMMIT_PROVIDER"),
     ("pre_commit.steps", "PRE_COMMIT_STEPS"),
     ("pre_commit.parallel", "PRE_COMMIT_PARALLEL"),
+    ("pre_commit.key_check", "PRE_COMMIT_KEY_CHECK"),
+    ("pre_commit.key_check_allow", "PRE_COMMIT_KEY_CHECK_ALLOW"),
 ];
 const SIZE_PATHS: &[(&str, &str)] = &[
     ("enabled", "ENABLED"),

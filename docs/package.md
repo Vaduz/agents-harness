@@ -962,7 +962,7 @@ mise の github の backend での導入）は [mise による配布と bootstra
       （provider の設定）から bootstrap の `check hook` を起動して連結する形も添える。連結で起動するのは追跡する hook ではなく
       bootstrap にする。C12 は hook が検査を起動するかを bootstrap のパスで見る。
     - 理由 — doctor は git に hook の置き場を問い合わせて不在を確認しているので「確認していない」（unknown）は当たらない。
-      `steps` が空でも hook はハーネスの自己検査か runner の配線の読み取りの工程を回す。作った直後の clone は init・
+      `steps` が空でも hook はハーネスの自己検査か runner の固定の工程を回す。作った直後の clone は init・
       sync・session-start-tools が向けるので、「未設定を fail にする形も採らない」（テンプレートから作った直後は
       全部空が正常。→ [検査の考え方 / 欄の値と項目の状態](../src/agents_harness/docs/checks.md#欄の値と項目の状態)）の対象にならない。
       追跡する hook も無い clone は unknown のまま（C12 の前の決定（[docs/decisions/doctor.md / 明示の core.hooksPath が hook の無い置き場を指す clone は、steps の有無にかかわらず C12 を fail にする](./decisions/doctor.md#明示の-corehookspath-が-hook-の無い置き場を指す-clone-はsteps-の有無にかかわらず-c12-を-fail-にする)）のうち、この形だけが残る）。

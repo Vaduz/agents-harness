@@ -2996,8 +2996,8 @@ source = "57e62bca3218"
 text = "there is no pre-commit in the location of core.hooksPath ({hooks_path}) ({effective}). git lets commits through without starting a hook. To point it again: {hint}"
 
 [doctor.c12.wiring_only_note]
-source = "b9c794b9636f"
-text = "the hook starts pre-commit, but [git.pre_commit] steps is empty. Only the stage that reads the wiring, held by the runner, runs"
+source = "97422f34918e"
+text = "the hook starts pre-commit, but [git.pre_commit] steps is empty. Only the fixed stages held by the runner run"
 
 [doctor.c12.harness_note]
 source = "180f5b381717"
@@ -3768,6 +3768,65 @@ text = "no wiring file goes into the commit"
 [check.wiring.read]
 source = "169d8dd62b1f"
 text = "read: {paths}"
+
+[check.keys.git_failed]
+source = "45ea69bd6ca4"
+text = "`git {verb}` failed, so the added lines could not be checked for the shape of a key. The commit is stopped"
+
+[check.keys.fault_form]
+source = "a0c8294eab65"
+text = "not a table that holds only the strings path, rule and reason"
+
+[check.keys.fault_rule]
+source = "96ac685cca91"
+text = "no rule name, or an unknown one. Rule names: {rules}"
+
+[check.keys.fault_reason]
+source = "c5ba48f53336"
+text = "no reason"
+
+[check.keys.fault_file]
+source = "5d208a49ed1c"
+text = "the commit has no file at path (if the file was removed or moved, correct this entry too)"
+
+[check.keys.entry]
+source = "70efeb92b326"
+text = "entry {number} of [git.pre_commit] key_check_allow: {why}"
+
+[check.keys.place]
+source = "db57df8225bf"
+text = "{path} line {line}: {rule}"
+
+[check.keys.marker_fault]
+source = "91078c0e5901"
+text = " (the exception on this line has no effect: {why})"
+
+[check.keys.stopped]
+source = "35e1ef3a6c00"
+text = "The commit adds a line that looks like it holds a key, so it is stopped (the value is not shown):"
+
+[check.keys.more]
+source = "97436d49be07"
+text = "{count} more"
+
+[check.keys.how]
+source = "20d8910f9ecc"
+text = '''
+If it is a key, remove the value and stage again. If it may have left this machine, replace the key.
+If it is not a key, write `{marker} <rule>: <reason>` on that line. For a file that cannot hold a comment, add {{ path, rule, reason }} to [git.pre_commit] key_check_allow in the settings file, and put the settings file in the same commit.
+To stop using this check, set [git.pre_commit] key_check = false.'''
+
+[check.keys.entries]
+source = "c5262957230d"
+text = "An exception entry cannot be used, so the commit is stopped:"
+
+[check.keys.settings_unreadable]
+source = "5374e984f37c"
+text = "[git.pre_commit] key_check_allow of the {path} that goes into the commit cannot be read (not TOML, or not an array). The commit is stopped"
+
+[check.keys.cmd]
+source = "1b951ba44e4a"
+text = "a fixed stage of the runner (the shape of a key in added lines)"
 
 [check.list_separator]
 source = "2a21905f43e5"
@@ -8159,12 +8218,12 @@ source = "7285c55e1c22"
 text = "the body of pre-commit launches the checks (it calls bootstrap, and the provider's tool in a clone that uses one; a body that cannot be read is not counted as not calling)"
 
 [doctor.c12.cond.plan_built]
-source = "8593ac569a68"
-text = "the plan of the checks the hook runs can be built (with steps, `check all --plan --json` builds a plan with exit code 0; with empty steps and a hook that launches the self-check, `check --harness --plan --json` builds a plan; otherwise only the stage of the runner that reads the wiring runs, and there is nothing to check)"
+source = "c87c0b9505e2"
+text = "the plan of the checks the hook runs can be built (with steps, `check all --plan --json` builds a plan with exit code 0; with empty steps and a hook that launches the self-check, `check --harness --plan --json` builds a plan; otherwise only the fixed stages of the runner run, and there is nothing to check)"
 
 [doctor.c12.cond.wiring_only]
-source = "de80cfdc3dd0"
-text = "the hook launches no checks, and only the stage of the runner that reads the wiring runs"
+source = "5f50209f557f"
+text = "the hook launches no checks, and only the fixed stages of the runner run"
 
 [doctor.c30.cond.installed_same]
 source = "747a4763ba81"

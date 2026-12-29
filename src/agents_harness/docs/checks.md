@@ -245,12 +245,12 @@ clone ごとに入れていて、中身が内部の runner のパスを直接起
   落とす（Organizer の判断、2026-09-27）。明示の core.hooksPath は誰かが意図して書いた設定で、
   そこに hook が無いのは設定の壊れであり、後で `steps` を書いたときに黙って回らないため。core.hooksPath が未設定
   （既定の `.git/hooks/`）で git が起動する pre-commit が無い clone も、追跡する置き場に hook が在れば `steps` が空でも
-  落とす。hook はハーネスの自己検査か、runner が持つ配線の読み取りの工程を回すので、`steps` が
+  落とす。hook はハーネスの自己検査か、runner が持つ固定の工程（配線の読み取りと鍵の形の確認）を回すので、`steps` が
   空でも回る検査がある。作った直後の clone は init・sync・`session-start-tools` が向けるので、この形にならない。追跡する
   hook も無い clone（まだ何も置いていない clone）は `missing`（実装されていない）。
 
 派生リポジトリは自分の検査を回す形（`--harness` ではなく `pre-commit`）にする。どちらの clone でも、
-hook が `pre-commit` を起動して `steps` が空なら、回るのは runner が持つ配線の読み取りの工程だけになる。点検の C12 は
+hook が `pre-commit` を起動して `steps` が空なら、回るのは runner が持つ固定の工程だけになる。点検の C12 は
 hook が動く形として `implemented` にし、`steps` が空であることは C13 が `missing` として言う（`steps` を埋める先を案内する）。
 C12 を `partial` にすると、init しただけの派生リポジトリで doctor が終了コード 1 になり、CI が赤くなる。
 
@@ -319,7 +319,10 @@ lane の数に収まる高さのときは、lane ごとに 1 行（回ってい�
 ファイルは所有者だけが読め、git は無視し、新しい方から 20 件を残す。CI（runner と一緒にファイルが消える）と、ファイルを書けないとき
 （読み取り専用の clone や sandbox）は、全部を出す。`--json` の `output` も同じ規則になる。agents-harness の決定の記録 checks「長い出力は標準出力と標準エラー出力を別々に切って全文を log/ に残す」に理由がある。
 
-runner が自分で持つ工程は 1 つだけある。commit に入るハーネスの配線（ホストがプロジェクトの設定として読む
+runner が自分で持つ工程は 2 つある。どちらも lane より先に回り、`steps` が空でも、文書だけの変更で工程が絞られても回る。
+1 つ目は配線の読み取り、2 つ目は足す行の鍵の形の確認である。
+
+配線の読み取りの工程は、commit に入るハーネスの配線（ホストがプロジェクトの設定として読む
 `.claude/settings.json` と `.agents/hooks.json`。ハーネスのリポジトリでは、package の中の
 `src/agents_harness/wiring/` の 2 本も）が、JSON のオブジェクトとして読めるかを見る。
 
@@ -340,6 +343,38 @@ runner が自分で持つ工程は 1 つだけある。commit に入るハーネ
 - 判定 — JSON として読めて、最上位がオブジェクトであること。sync が混ぜる前に読む基準と同じ。止めたときは、
   ファイル・行・列と、読めない間に効かなくなるものを出す。
 - 判定表 — agents-harness の crates/agents-harness/tests/checks.rs が、止まる例と通る例を実際に commit して対で見る。
+
+足す行の鍵の形の確認（工程 `key-check`）は、commit で足す行に鍵の形をした値があれば commit を停止する。
+
+- 読むもの — commit に入る中身（index）の足す行。消す行と、前から在る行は読まない。`tmp/` のファイルを `git add -f` したものも、
+  文書だけの commit も読む。NUL を含むログと、属性で binary とされたファイルも読む。
+- 規則 — 2 種類ある。規則の名前と形の正本は agents-harness の crates/agents-harness/src/checks/keys/rules.rs。
+  - サービスが鍵に付ける形（秘密鍵のブロック、AWS・GitHub・Anthropic・OpenAI・Slack・Google・Stripe の鍵）。
+  - `named-value`: 名前が secret・token・password・api_key・access_key・private_key などで終わる代入に、16 文字以上で
+    英字と数字を含む値を書いた行。JSON・`NAME=value`・YAML・コードの形を見る。
+- `named-value` が通すもの — `$` で始まる参照（`${{ secrets.X }}` など）、`process.env.X` のような field の参照、関数の呼び出し、
+  URL、ファイルのパス、環境変数の名前（大文字と `_`）、単語を `-`・`_`・`.` でつないだ名前、`sha256-`・`sha512-` で始まる hash、
+  `example`・`dummy`・`changeme`・`your_`・`xxxx` などを含む仮の値、10 文字以上の自分の名前を含む値（`private_key: PKCS8PrivateKeyTypes`）。名前が secret などの語で終わらないもの
+  （`secretName`・`password_hash`・`api_key_env`）も通る。
+- 見ないもの — 形を知らない鍵。16 文字より短い値、数字の無い値、空白を含む値。
+- 回らない操作 — git が `pre-commit` を起動しない操作が作る commit は確認しない。git 2.43.0 で測ったのは、衝突の無い
+  `merge`・`cherry-pick`・`rebase`、`revert`、`am`、衝突を解いた後の `rebase --continue`。`commit`・`commit --amend`・
+  衝突を解いた merge を終える commit・`cherry-pick --continue` は確認する。`pre-push` の hook も確認しない。
+- 差分の範囲 — merge を終える commit では、どの親にも無い行だけを止める。`--amend` は直す前の commit との差を読むので、
+  直す前の commit に在る値は見ない。
+- 出力 — ファイル名・行番号・規則の名前と、進め方を出す。値は出力にも記録にも書かない。ファイル名に鍵の形があれば、
+  その部分を `***` にする。git が失敗したときは、失敗した git のコマンドの名前だけを出して停止する。
+- 当たったとき — lane の工程は 1 つも始めない。linter やテストが、その行を出力と `log/test/output/` に書くのを防ぐため。
+- 例外 — 鍵でない行は、規則の名前と理由を書いて通す。
+  - その行に `harness:allow-key <規則>: <理由>` を書く。
+  - 注釈を書けないファイルは、`[git.pre_commit] key_check_allow` に `{ path, rule, reason }` を書く。値は commit に入る
+    設定ファイルから読むので、設定ファイルも同じ commit に入れる。
+  - 規則の名前が無いか知らないもの、理由が無いものは、行を通さない。
+  - `key_check_allow` に、使えない項目か、commit の中身に無い path の項目があると、工程は失敗する。残った項目が、後で同じ
+    path に足すファイルを通すのを防ぐため。
+- 切り替え — `[git.pre_commit] key_check = false` はこの工程だけを止める。`enabled = false` の clone でも回らない。
+- 判定表 — agents-harness の crates/agents-harness/src/checks/keys/rules/tests.rs（規則ごとの対）と
+  crates/agents-harness/tests/checks_keys.rs（実際の commit）。
 
 runner を起動するのは git の hook で、`.git/` は clone に含まれないので clone ごとに入れ直す。
 `steps` を埋めても hook が無ければ 1 つも回らないまま commit が成功するので、点検の C12 が

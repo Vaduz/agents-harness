@@ -319,7 +319,7 @@ pub fn check_h01() -> Vec<Row> {
 mod tests {
     use super::*;
 
-    const SECRET: &str = "SECRET-0123456789abcdef";
+    const SECRET: &str = "SECRET-0123456789abcdef"; // harness:allow-key named-value: a made-up value that the test plants
     const OK: &str = "OK-0123456789abcdef";
 
     fn read_call(path: &str) -> String {
