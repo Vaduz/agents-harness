@@ -264,7 +264,9 @@ The check of the existence of references (`harness docs`) also checks the ADR co
 
 - The status and the index agree. This includes a status that points to a withdrawn ADR.
 - The documents named as referrers have back links to the ADR.
-- The command names listed in procedure documents exist in `scripts` of `package.json` (inside the language guard).
+
+Besides the ADRs, it also checks that the command names listed in procedure documents exist in `scripts` of
+`package.json` (inside the language guard).
 
 Files excluded by `[docs.exempt]` and `[docs.exempt_dirs]` also drop out of these checks of `harness docs`.
 
@@ -346,8 +348,8 @@ There are two ways to exclude a file, and they exclude different ranges.
   destinations should still exist.
 
 Blocking is the default, and `--no-gate` is added when it should not block. With a form that blocks only when a flag
-is added, a forgotten flag means the check does not work (→ [The approach to checks / Whether to
-block](./checks.md#whether-to-block)).
+is added, a forgotten flag means the check does not work
+(→ [The approach to checks / Whether to block](./checks.md#whether-to-block)).
 
 `--json` is read by machines, so it always exits 0 and reports on stderr that it does not block.
 
@@ -360,9 +362,7 @@ The two outputs are read differently.
 The unit words to count are specific to each repository, so the default is empty. When it is empty, the section of
 countable claims is not shown.
 
-There is one more thing to read periodically.
-
-`harness drift` (crates/agents-harness/src/doc/doc_drift.rs of agents-harness) counts, for each section, the commits
+`harness drift` (crates/agents-harness/src/doc/doc_drift.rs of agents-harness) is also read periodically. It counts, for each section, the commits
 that changed the code the section refers to without fixing the document of the section, and lists the sections from
 the highest count.
 
@@ -395,8 +395,8 @@ A file with a translation has Japanese as the original and English as the transl
 - The seeds of the template.
 
 A derived repository receives the translation in the language of `[language] repository` in the settings if there is
-one, and the original otherwise (→ [Filling in the settings / The display language is decided by the environment and
-the settings](./configuration.md#the-display-language-is-decided-by-the-environment-and-the-settings)).
+one, and the original otherwise
+(→ [Filling in the settings / The display language is decided by the environment and the settings](./configuration.md#the-display-language-is-decided-by-the-environment-and-the-settings)).
 
 The comments that are not translated are those of the bootstrap (its comments are in English, and its messages have
 both languages) and of the wiring, which has none.

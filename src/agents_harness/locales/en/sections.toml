@@ -80,14 +80,14 @@ en_hash = "ee6891a69c4c"
 file = "src/agents_harness/docs/documentation.md"
 ja = "リンクはファイルと見出し込みで書く"
 en = "write-links-with-the-file-and-the-heading"
-ja_hash = "d61ce68839fc"
+ja_hash = "d28d97577d6c"
 en_hash = "a525e734b41d"
 
 [[section]]
 file = "src/agents_harness/docs/documentation.md"
 ja = "issue-番号は書かず決定の記録を指す"
 en = "do-not-write-issue-numbers-point-to-the-decision-record"
-ja_hash = "02cd36e94384"
+ja_hash = "437d1c5645b6"
 en_hash = "c758f32bf615"
 
 [[section]]
@@ -136,8 +136,8 @@ en_hash = "962ebb1f4dc2"
 file = "src/agents_harness/docs/documentation.md"
 ja = "文書の検査は-4-本"
 en = "there-are-4-document-checks"
-ja_hash = "b06c294ca755"
-en_hash = "71d3b241df2e"
+ja_hash = "8d36a55ef622"
+en_hash = "7f99996fd841"
 
 [[section]]
 file = "src/agents_harness/docs/documentation.md"
@@ -157,8 +157,8 @@ en_hash = "ea85fc0e71a0"
 file = "src/agents_harness/docs/documentation.md"
 ja = "定期精査のうち-commit-を止めるのは識別子だけ"
 en = "of-the-periodic-review-only-identifiers-block-a-commit"
-ja_hash = "3265ca074110"
-en_hash = "33b543f3b558"
+ja_hash = "5220146533ac"
+en_hash = "bce57e418e3f"
 
 [[section]]
 file = "src/agents_harness/docs/documentation.md"
@@ -172,7 +172,7 @@ file = "src/agents_harness/docs/documentation.md"
 ja = "訳は原文の節と対で持つ"
 en = "translations-are-kept-in-pairs-with-the-sections-of-the-original"
 ja_hash = "838ac7b0a381"
-en_hash = "43b289f89aa2"
+en_hash = "5aa687f27217"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"

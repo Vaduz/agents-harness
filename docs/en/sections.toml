@@ -223,8 +223,8 @@ en_hash = "d480d8b8876b"
 file = "docs/dashboard.md"
 ja = "遅れたセッションの自動の再起動"
 en = "automatic-restart-of-sessions-that-are-behind"
-ja_hash = "703c77f8e364"
-en_hash = "e4182bedd36b"
+ja_hash = "270bb95394f5"
+en_hash = "23678744d196"
 
 [[section]]
 file = "docs/dashboard.md"
@@ -300,29 +300,15 @@ en_hash = "ce65780b62b0"
 file = "docs/upgrade.md"
 ja = "入れたリポジトリをバージョンアップする"
 en = "upgrading-the-installed-repository"
-ja_hash = "cb4aa86914a9"
-en_hash = "31ca7e31fcf1"
+ja_hash = "49fbf8bb350f"
+en_hash = "e2b60738b2c3"
 
 [[section]]
 file = "docs/upgrade.md"
 ja = "自動のバージョンアップ"
 en = "automatic-upgrade"
-ja_hash = "d03de13afac1"
-en_hash = "c916aed98d26"
-
-[[section]]
-file = "docs/upgrade.md"
-ja = "pr-の形"
-en = "pull-request-flow"
-ja_hash = "839e6e6611f6"
-en_hash = "a6d41656be3b"
-
-[[section]]
-file = "docs/upgrade.md"
-ja = "push-の形"
-en = "push-flow"
-ja_hash = "135edb348565"
-en_hash = "9c0e3cf7c3eb"
+ja_hash = "926484ad10fe"
+en_hash = "dabf111a0d3c"
 
 [[section]]
 file = "docs/upgrade.md"
@@ -405,8 +391,8 @@ en_hash = "e1a8676aac9d"
 file = "docs/upgrade.md"
 ja = "自動のバージョンアップがされないとき"
 en = "when-the-automatic-upgrade-does-not-happen"
-ja_hash = "a8170836f84a"
-en_hash = "37d259c70456"
+ja_hash = "906c0de33825"
+en_hash = "5f16f71008c0"
 
 [[section]]
 file = "docs/upgrade.md"
@@ -440,8 +426,8 @@ en_hash = "1afdabc127a5"
 file = "docs/upgrade.md"
 ja = "新しく起動した-worker-のペインの-path"
 en = "path-of-a-newly-started-worker-pane"
-ja_hash = "d2d127b8e26f"
-en_hash = "bc2a8bcd1749"
+ja_hash = "d9eee617f702"
+en_hash = "8feb093e976c"
 
 [[section]]
 file = "docs/commands.md"

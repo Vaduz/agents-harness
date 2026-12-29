@@ -116,13 +116,14 @@ CLI を新しくした後のセッションがこれに当たります。この�
 対象は、次の条件を全部満たすセッションです。
 
 - その watch のリポジトリ（その clone と、隣の Worker の clone）のセッションである。
-- tmux のペインで動いている。
 - idle の状態が 5 分以上続いている。
 
 busy と waiting のセッションは対象にしません。背景の shell・monitor・subagent が動いているセッション（状態が `shell` か `busy`）も同じです。
 
-次のセッションは再起動せず、理由をイベントログに 1 度出します。
+次のセッションは再起動せず、理由をイベントログに出します。同じセッションの同じ理由は 1 度だけです。
 
+- 再起動できる tmux のペインに居ない。
+- 入力欄を画面から読めない。
 - 入力欄に書きかけの文がある。
 - 保留のメッセージがある。
 - 役割が無く、再起動すると失う起動時のフラグがある。
@@ -145,7 +146,8 @@ busy と waiting のセッションは対象にしません。背景の shell・
 止めるには、`.config/agent-harness.toml` の `[watch]` に `sessions_auto_restart = false` を書きます。`harness watch --once` は再起動しません。
 すでに動いている `harness watch` は、起動し直すまで、起動した時のバージョンのふるまいのままです。
 
-担当が終わった Worker のペインは、この機能とは別に、Organizer の `harness restart --worker <番号> --closed` でも建て直されます
+担当が終わった Worker には、この機能とは別に、Organizer が `harness restart --worker <番号> --closed` を打ちます。
+既定の設定（`worker_on_close = "auto"`）では、CLI が遅れていればペインを建て直し、遅れていなければ `/clear` を送ります。Codex のペインは建て直します
 （→ [src/agents_harness/docs/multi-agent.md / Organizer と Worker](../src/agents_harness/docs/multi-agent.md#organizer-と-worker)）。
 
 ## clone の群

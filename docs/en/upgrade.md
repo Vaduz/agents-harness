@@ -45,11 +45,7 @@ Who upgrades depends on the setting `[tasks] flow`, which selects the flow of wo
 - Pull Request flow (the default): the Organizer takes the upgrade in with a Pull Request.
 - Push flow (`[tasks] flow = "push"`): the harness upgrades itself at the start of a Claude session.
 
-## Automatic upgrade
-
-### Pull Request flow
-
-At the start of a session, a clone only tells you that there is a new Release. It writes nothing and makes no commit.
+In the Pull Request flow, the upgrade is taken in as follows.
 
 1. After accepting an assignment, the Organizer checks for a new Release.
 2. It runs `harness sync --to <tag>` on a branch and commits.
@@ -57,12 +53,15 @@ At the start of a session, a clone only tells you that there is a new Release. I
 4. Worker clones receive the upgrade by taking in the default branch at the start of their next assignment.
 
 In a repository without an Organizer, the owner takes it in with a Pull Request in the same way.
+At the start of a session, a clone only tells you that there is a new Release. It writes nothing and makes no commit.
 
 The reason for this form is in
 [docs/decisions/sync.md / PR の形ではセッションの開始時に自動ではバージョンアップせず、Organizer が PR で取り込む](../decisions/sync.md#pr-の形ではセッションの開始時に自動ではバージョンアップせずorganizer-が-pr-で取り込む)
 (in Japanese).
 
-### Push flow
+## Automatic upgrade
+
+Only the push flow has an automatic upgrade.
 
 At the start of a Claude session, the harness upgrades itself to the latest Release and commits only the files that
 changed. It does not push.
@@ -251,7 +250,14 @@ Write a configuration key added by a new version after all clones are at that ve
 
 ## When the automatic upgrade does not happen
 
-In the push flow, the harness only tells you and does not upgrade in these cases.
+Nothing is upgraded automatically in these cases.
+
+- The repository uses the Pull Request flow (→ [Upgrading the installed repository](#upgrading-the-installed-repository)).
+- You set `auto_update = false` (→ [Turning off the automatic upgrade](#turning-off-the-automatic-upgrade)).
+- The time of `minimum_release_age` (24 hours by default) has not passed since the Release was made
+  (→ [Automatic upgrade](#automatic-upgrade)).
+
+In the push flow, the harness also only tells you and does not upgrade in these cases.
 
 - A file the harness touches (delivered files, wiring, the version pin) has uncommitted changes.
 - A merge or rebase is in progress.
@@ -351,8 +357,10 @@ The session of that clone or a person runs it. The Organizer does not change oth
 Worker, have that Worker run it.
 
 In a clone pinned at v2.39.0 or later, commands typed by name are handed over to the pinned version even when the pin
-is raised later. The `PATH` of a pane opened earlier does not change, so type the bootstrap form, or restart after
-raising the pin.
+is raised later.
+
+The `PATH` of a pane that was opened while the pin was old does not change when the pin is raised. In that pane, type
+the bootstrap form, or restart after raising the pin.
 
 An assignment record can stay "working". This happens when the Worker could not run `harness tasks report` and reported
 with `harness message`. The Organizer ends the assignment with `harness tasks withdraw`.

@@ -115,14 +115,16 @@ continues. This covers the sessions that are left after you upgrade a CLI. The f
 A session is a target when all of the following hold.
 
 - It belongs to the repository of that watch (that clone and the neighboring Worker clones).
-- It runs in a tmux pane.
 - It has been idle for 5 minutes or more.
 
 Sessions that are busy or waiting are not targets. The same applies to a session with a background shell, monitor, or
 subagent running (state `shell` or `busy`).
 
-The following sessions are not restarted, and the reason is written once to the event log.
+The following sessions are not restarted, and the reason is written to the event log. The same reason is written once
+for a session.
 
+- It is not in a tmux pane where it can be restarted.
+- The input box cannot be read from the screen.
 - The input box has unfinished text.
 - A message is held for the session.
 - The session has no role and has startup flags that a restart would lose.
@@ -150,8 +152,9 @@ To stop the feature, write `sessions_auto_restart = false` in `[watch]` of `.con
 `harness watch --once` does not restart. A `harness watch` that is already running keeps behaving as the version it
 started with until you start it again.
 
-Apart from this feature, the pane of a Worker whose assignment has ended can also be rebuilt by
-`harness restart --worker <number> --closed`, which the Organizer runs
+Apart from this feature, the Organizer runs `harness restart --worker <number> --closed` for a Worker whose assignment
+has ended. With the default setting (`worker_on_close = "auto"`), it rebuilds the pane when the CLI is behind and sends
+`/clear` when it is not. A Codex pane is rebuilt
 (→ [src/agents_harness/locales/en/docs/multi-agent.md / Organizer and Worker](../../src/agents_harness/locales/en/docs/multi-agent.md#organizer-and-worker)).
 
 ## Groups of clones
