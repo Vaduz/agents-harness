@@ -354,58 +354,68 @@ When a Worker is stopped by the guard (which stops everything except `install` i
 
 # Opening a Worker pane again
 
-- After every session has ended, the pane of a Worker with a task in progress is opened again with `harness workers open --worker <number> (--resume [<conversation id>] | --new)` (typed from the Organizer's pane).
-  The number `start` opens (`min_workers`) and the rule that `workers add` does not touch an existing clone do not change: `open` is a separate subcommand that only opens the pane of a clone that exists, and it uses the same parts as `add` for the number, the placement, the launch line and the watch of the trust screen.
-  The one who types it chooses to continue or to start anew with `--resume` or `--new` (there is no default; a conversation whose last action caused the accident is opened with `--new`). The conversation `--resume` opens is the one whose transcript was written last in the clone. `--check` prints the candidates and whether one matches the conversation the task log holds. A Codex Worker takes `--new` only.
+After every session has ended, the pane of a Worker with a task in progress is opened again from the Organizer's pane with `harness workers open --worker <number> (--resume [<conversation id>] | --new)`. The arguments and the conditions that stop it are in `harness workers -h`.
+
+- `open` only opens the pane of a clone that already exists. The number, the directory, the launch line and the check of the trust screen are the same processing as `add`.
+- Whether to continue the conversation or start a new one is chosen by the one who runs it, with `--resume` or `--new`. There is no default. A conversation whose last action caused the accident is opened with `--new`.
 
 # A Worker after its assignment ends
 
-- After closing an Issue, the Organizer runs `harness restart --worker N --closed` for the pane of the Worker that was responsible for it. Sending work back happens before
-  closing, so the conversation is kept until the Issue is closed (when work is sent back, it is better to have
-  the context of the previous work).
-  - It reads the settings of the clone that ran the command, and only when that file is the same as HEAD.
-    Uncommitted changes, unreadable settings, and values of the wrong type are not replaced with the default; it
-    stops even with `--check`. It also stops when it points to its own pane and when the pane it points to does
-    not exist (the latter stops even when the setting is none). The settings are read from
-    the clone of the calling Organizer, and the pane restarted is a Worker's, so the reason restart does not
-    reread `[launch]` for its own pane (above) does not apply. The flags are built from `[launch]`, the same as
-    with `--new`.
-  - Restarting (`restart` and a Codex pane) changes the Worker's name (which includes the first 8 digits of the conversation id), and
-    background work (Monitor and background Bash) also stops. `/clear` does neither, since the same process goes on. At the time of closing, the Worker has no work in
-    progress. Send the next assignment after confirming the name with ListAgents.
+After closing an Issue, the Organizer runs `harness restart --worker N --closed` for the pane of the Worker that was responsible for it. Sending work back happens before closing, so the conversation is kept until the Issue is closed. When work is sent back, it is better to have the context of the previous work.
+
+- The settings read are those of the clone that ran the command, and only when that file is the same as HEAD. Uncommitted changes, unreadable settings and values of the wrong type are not replaced with the default; it stops even with `--check`.
+- It also stops when it specifies its own pane and when the specified pane does not exist (the latter stops even with `none`).
+- The flags for restarting the pane are built from `[launch]` of the side that ran it, the same as with `--new`. The pane started again is a Worker's, so the reason for not reading `[launch]` again for one's own pane ([Restarting a session](#restarting-a-session)) does not apply.
+- Restarting the pane (`restart` and a Codex pane) changes the Worker's name (which includes the first 8 digits of the conversation id), and work running in the background (Monitor and background Bash) also stops.
+- `/clear` does neither, since the same process goes on.
+- A Worker at the time of closing has no work in progress. Send the next assignment after confirming the name with ListAgents.
 
 ## Clearing the conversation or restarting
 
-- What `--closed` does is decided by `worker_on_close` in `[harness]` of the settings: `auto` (the default) starts the pane again the same as `--new` when the CLI the session runs is behind the installed one,
-  and sends `/clear` when it is not (also when whether it is behind cannot be decided; the judgment of "behind" is the same as that of the watcher's "automatic restart of a behind session"), `clear` always sends `/clear` to that session
-  (the same process goes on and only the conversation id is new), `restart` always starts the pane again the same as `--new`, and `none` does nothing.
-  `--check` prints the two versions that `auto` compared and the reason for its choice.
-  The earlier key `restart_worker_on_close` is read only when `worker_on_close` is not written (true is `restart`, false is `none`).
-  The default is defined authoritatively in the code
-  (→ [The code is the authoritative list of keys](./configuration.md#the-code-is-the-authoritative-list-of-keys)).
-  It is restart that reads the settings and branches, and the Organizer runs the same command regardless of
-  the settings.
-- When `auto` chooses to start the pane again, it goes through the same conditions (the conditions for `/clear` below). When something does not hold, it does not start the pane again, prints the reason and exits with 1 (with the same value, when it may be typed does not depend on the versions).
-  The setting `restart` written does not look at these conditions.
-- `/clear` is sent only when everything holds: the task has ended (after `tasks accept` or `tasks withdraw`), the session is idle, there is no typed text in the input box, and
-  no message is pending for that session (and the pane is not in copy mode and no key was pressed in the last 10 seconds). When something does not hold, it sends nothing, prints the reason and exits with 1, so run it again
-  when that is fixed. After sending, it checks until the conversation id changes (up to 6 seconds), and `harness sessions`, `harness message` and `harness tasks` read the new conversation in about 1 second.
-  A message addressed to the earlier identifier is refused to the sender (it is not left pending). A `tmp/claude-<8 digits>-*/` named with the earlier conversation id reads as belonging to something that has ended.
-- `auto` decides that a session is "behind" only when the version the session was started with is older than the installed version of `<command> --version`
-  (the same judgment as the automatic restart of `harness watch`). When either cannot be read, the session runs a newer version than the
-  installed one, or they cannot be ranked, it is not decided to be behind, and `/clear` is sent.
-- A Codex pane is started again the same as `--new` with `auto` and with `clear` (its version is not read). Starting again is also done by
-  `harness watch` for a session whose CLI version is behind (`[watch] sessions_auto_restart`).
-- The restart (`restart`) is the same as `--new`, and the conditions for stopping are also the same.
+What `--closed` does is decided by `worker_on_close` in `[harness]`. The values are `auto` (the default), `clear`, `restart` and `none`; what each does is in `harness restart -h`. It is restart that reads the settings and branches, so the Organizer runs the same command whatever the settings are.
+
+- With `clear`, and with an `auto` that sends `/clear`, the same process goes on and only the conversation id is new.
+- With `restart`, and with a restart the same as `--new`, the conditions that stop it are also the same as for `--new`.
+- The earlier key `restart_worker_on_close` is read only when `worker_on_close` is not written (true is `restart`, false is `none`).
+- The default is defined in the code (→ [The code is the authoritative list of keys](./configuration.md#the-code-is-the-authoritative-list-of-keys)).
+
+The judgment of `auto`:
+
+- It judges a session "behind" only when the version the session was started with is older than the installed version that `<command> --version` returns (the same judgment as the automatic restart of `harness watch`).
+- When either cannot be read, when the session is newer than the installed version, and when the order cannot be decided, it does not judge it behind and sends `/clear`.
+- `--check` prints the two versions compared and the reason for the choice.
+
+`/clear` is sent to a claude pane, and `auto` restarts the pane, only when all of the following hold.
+
+- The task has ended (after `tasks accept` or `tasks withdraw`).
+- The session is idle.
+- There is no typed text in the input box.
+- No message is pending for that session.
+- The pane is not in copy mode, and no key was pressed in the last 10 seconds.
+
+When they do not all hold, it sends nothing, does not restart, prints the reason and exits with 1. Run it again after the condition is fixed. The restart of `auto` has the same conditions so that, with the same value, the time at which it can be run does not change with the versions. The setting `restart` written explicitly does not look at these conditions.
+
+After `/clear` is sent:
+
+- It checks until the conversation id changes (up to 6 seconds).
+- `harness sessions`, `harness message` and `harness tasks` read the new conversation in about 1 second.
+- A message addressed to the earlier identifier is refused to the sender (it is not left pending).
+- A `tmp/claude-<8 digits>-*/` that carries the earlier conversation id is treated as one whose owner has ended.
+
+A Codex pane is restarted the same as with `--new`, with both `auto` and `clear`, without checking the conditions above (its version is not read). A Codex session whose CLI version is behind is also restarted by the automatic restart of `harness watch` (`[watch] sessions_auto_restart`).
 
 ## Removing working directories
 
-- The working directories (`tmp/claude-<8 characters>-*/`) of a Worker's clone whose task is over are removed with `harness tmp-clean --worker <number>` (`--check` only prints what would be removed). The ones removed are those whose
-  8 characters are not the start of the id of any conversation that is running now (after `/clear` the process lives on and the conversation id changes, so it is decided by the id and not by whether the process is alive).
-  Only in a clone whose task is over (`tasks accept` or `tasks withdraw` is done): a task that is being worked, was sent back, is reported or has no record is the one a restart after a crash recovers from these directories, so
-  they stay. A directory with a file that git tracks, a name that does not start with `claude-`, a symlink and the Organizer's clone are not deleted, and nothing is deleted when a conversation id cannot be read.
-  `[harness] worker_tmp_clean = false` keeps them. `restart --worker <number>` with `--closed` or `--new` runs the same after the pane has been handed to tmux; with `clear`, `--closed` runs it after `/clear` has changed the conversation id. A directory made by a Codex session is deleted too when its
-  id is none of the running ones (the reasons and the conditions measured are in docs/decisions/tmp-clean.md of agents-harness, "The working directories of a Worker whose task is over are deleted").
+The working directories (`tmp/claude-<8 characters>-*/`) of a Worker's clone whose task is over are removed with `harness tmp-clean --worker <number>` (`--check` only prints what would be removed).
+
+- The directories removed are those whose 8 characters differ from the first 8 of the id of every conversation running now. After `/clear` the process stays alive and the conversation id changes, so it is judged by the conversation id and not by whether the process is alive.
+- Only clones whose task is over (`tasks accept` or `tasks withdraw` is done) are covered. A clone whose task is being worked, was sent back, is reported or has no record is not cleaned, because the directories are used to recover after an abnormal end.
+- A directory with a file that git tracks, a name that does not start with `claude-`, a symlink and the Organizer's clone are not deleted.
+- When a conversation id cannot be read, nothing is deleted.
+- `[harness] worker_tmp_clean` set to false deletes nothing.
+- `--new` and a pane-restarting `--closed` of `restart --worker <number>` run the same processing after the pane has been handed to tmux. A `--closed` that sends `/clear` runs it after the conversation id has changed.
+- A directory made by a Codex session is deleted too when its id differs from every running one.
+- The reasons and the measured conditions are in docs/decisions/tmp-clean.md of agents-harness, "担当が終わった Worker の作業用のディレクトリは破棄する".
 
 # Upgrading at the start of a session
 

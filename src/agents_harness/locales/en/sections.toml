@@ -1872,29 +1872,29 @@ en_hash = "2083f07c23c3"
 file = "src/agents_harness/docs/sessions.md"
 ja = "worker-のペインを開き直す"
 en = "opening-a-worker-pane-again"
-ja_hash = "908e1705227d"
-en_hash = "a6015f6d23a4"
+ja_hash = "10cd07961e6b"
+en_hash = "42036c447c7f"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"
 ja = "担当が終わった-worker"
 en = "a-worker-after-its-assignment-ends"
-ja_hash = "2aa9c6fb19a2"
-en_hash = "7c3288201185"
+ja_hash = "e3972892642e"
+en_hash = "c955818b748d"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"
 ja = "会話の切り替えと再起動"
 en = "clearing-the-conversation-or-restarting"
-ja_hash = "d43266f68292"
-en_hash = "b9bc3fcfe485"
+ja_hash = "bcecf826ed53"
+en_hash = "6bd560487480"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"
 ja = "作業用のディレクトリの削除"
 en = "removing-working-directories"
-ja_hash = "3376b31d4a59"
-en_hash = "d7cba26deefd"
+ja_hash = "7ee99dcfeb2a"
+en_hash = "23aa95e29050"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"
