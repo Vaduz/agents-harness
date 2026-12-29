@@ -21,8 +21,8 @@ doctor は、各項目を 3 つの観点で点検し、観点ごとの値を別�
 `missing`・`disabled`・`skipped` の 6 つである。これらの意味の定義はこの節にあり、他の文書はコピーせず、ここを参照する。
 
 人向けの文書だけは、読み手がこの文書に移らずに doctor の出力を読めるように、意味のコピーを持ってよい。派生リポジトリの人向けの文書は、ルートの `README.md` と `docs/harness/overview.md` で、記法の
-チェックから `[docs.markup_exempt]` で除外する（→ [文書の書き方 / 使ってよい記法](./documentation.md#使ってよい記法)）。ハーネスが配布する seed の
-`docs/harness/overview.md.seed`（agents-harness の src/agents_harness/template/ と src/agents_harness/locales/en/template/）は、この意味の表の
+チェックから `[docs.markup_exempt]` で除外する（→ [文書の書き方 / 使ってよい記法](./documentation.md#使ってよい記法)）。ハーネスに同梱した
+`src/agents_harness/template/` と `src/agents_harness/locales/en/template/` にある seed の `docs/harness/overview.md.seed` は、この意味の表の
 コピーを持つ。この節の意味を変えるときは、同じ変更でその表も直す。表現は違ってよいが、意味はそろえる。
 
 ## 観点の結果
