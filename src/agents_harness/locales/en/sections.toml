@@ -227,8 +227,8 @@ en_hash = "774afde67a4c"
 file = "src/agents_harness/docs/configuration.md"
 ja = "言語と-github-と文書"
 en = "languages-github-and-documents"
-ja_hash = "b640a2214bea"
-en_hash = "a8eef506ba23"
+ja_hash = "d31b1301996a"
+en_hash = "8142e1b7d8f0"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"

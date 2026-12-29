@@ -43,6 +43,29 @@ fn commit(root: &Path, message: &str, paths: &[&str]) {
     git(root, &args);
 }
 
+/// `[docs] enabled = false` makes drift say that it checks nothing and print no section. With `true`, and without
+/// the key, the section is printed (the pair).
+#[test]
+fn switch() {
+    let tree = history();
+    for (key, listed) in [("enabled = false\n", false), ("enabled = true\n", true), ("", true)] {
+        tree.config(&format!(
+            "[docs]\n{key}drift_extensions = [\"ts\"]\ndrift_exclude = []\n"
+        ));
+        let stdout = tree.stdout("drift", &["--min", "1"]);
+        let want: &[&str] = if listed { &["3"] } else { &[] };
+        assert_eq!(missed(&stdout), want, "{key:?}: {stdout}");
+        assert_eq!(
+            stdout.contains("[docs] enabled = false なので、何もチェックしない"),
+            !listed,
+            "{key:?}: {stdout}"
+        );
+        if !listed {
+            assert_eq!(stdout.lines().count(), 1, "one line: {stdout}");
+        }
+    }
+}
+
 /// In the output, the "number of times not fixed" on a section line.
 fn missed(stdout: &str) -> Vec<String> {
     stdout

@@ -200,7 +200,7 @@ source = "4ec7f6f958ee"
 text = "Inspects the agent settings item by item and prints one line per item. An item that has a problem also gets the next step.\n\n    harness doctor [-v|--verbose] [--json] [--local] [--with-ai[=<id>,…]]\n\nWhat it inspects (the start of an id is the group; the numbers have gaps):\n- T: whether the settings, documents and checkers of the harness follow the rules of the harness\n- C: whether the settings of the agents are in effect: hooks, guard, shared instructions, skills, checks before commit and so on\n- GH: the settings of the GitHub repository and its workflows\n- H: checks that start the host agent; run only with --with-ai\nIt runs with the harness executable alone and needs none of Node, bun or Python.\n\nOptions:\n    -v, --verbose       also print the skipped items, with the reason; for an item in scope, print each condition that was checked on a line\n    --json              print the results to standard output as JSON; the summary lines go to standard error\n    --local             make no request to GitHub for the GH items (the checks before commit use it)\n    --with-ai[=<id>,…]  also run the H items; they call AI and spend the quota. Example: --with-ai=H01,H03. Cannot be used in CI\n\nOutput:\n- One line per item: the mark of the state, the severity (required, high, medium, low), the id and the name. An item that depends on the result of another is indented under it. At the same depth, the heavier severity comes first.\n- For a defect, partial or missing item, the next step, the overview, the source and the setup document follow.\n- Each item is inspected in 3 aspects (they are also the keys of --json):\n    configured   the setting is written and can be read\n    installed    the files and programs the setting points to exist\n    invocation   it is actually run and gives the expected result\n- The result of an aspect:\n    pass     as expected\n    fail     differs from what was expected\n    missing  does not hold until you write the setting, install the tool, or place the file\n    null     doctor does not check it (shown as —); -v, or notCheckedHere in the evidence of --json, gives the reason\n- The state of an item:\n    ✓ implemented  every checked aspect is pass\n    ✗ defect       an aspect is fail\n    ? partial      some aspects are pass and some are missing\n    ○ missing      every checked aspect is missing\n    ⊘ disabled     turned off in the settings\n    — skipped      out of scope for this repository, or not run because --with-ai was not given (shown with -v)\n- Right after harness init the settings are empty, so many items are missing or skipped; no item is defect or partial.\n\nExit codes:\n    0  no item is defect or partial\n    1  an item is defect or partial\n    2  wrong arguments (an unknown flag, or an id that is not an H item), or --with-ai in CI\n\nFor details, see {ref:src/agents_harness/docs/checks.md#欄の値と項目の状態}."
 
 [drift.help]
-source = "90ccc96101d6"
+source = "92877b6948e4"
 text = '''
 Prints the sections of the documents in the order of how often only the code they refer to changed. Use it to decide what to reread first.
 
@@ -211,13 +211,14 @@ What is counted:
 - The documents are the tracked .md files, except those excluded by the `[docs.exempt]` tables, the files delivered by the harness, and ADRs. Sections are separated by the headings `#` to `###`.
 - The code is the tracked files whose extension is in `[docs] drift_extensions`, except those that start with a prefix of `[docs] drift_exclude`.
 - Read the number, not the rate: when documents are fixed in separate commits, the rate is 100%. A section that refers to more paths ranks higher.
+- With [docs] enabled = false, nothing is checked.
 
 Options:
     --min 20  print only the sections with at least this number
     --top 25  number of sections to print
 
 Exit codes:
-    0  printed (also when no section matched)
+    0  printed (also when no section matched), or [docs] enabled = false
     2  unknown flag
 
 For details, see {ref:src/agents_harness/docs/documentation.md#定期精査のうち-commit-を止めるのは識別子だけ}.'''
@@ -520,7 +521,7 @@ Exit codes:
 For details, see {ref:src/agents_harness/skills/doc-link-audit/SKILL.md#文書間リンクの意味監査}.'''
 
 [doc_search.help]
-source = "ad4df701a9b7"
+source = "d1252a3a2046"
 text = '''
 Prints the sections of the tracked documents that hold the terms of a query, best first. Use it to search for past decisions and rules without knowing their wording.
 
@@ -549,7 +550,7 @@ Exit codes:
     2  wrong usage'''
 
 [link_sweep.help]
-source = "9e88bdf536a9"
+source = "638cc32c3b47"
 text = '''
 Prints the forms that a command can judge in the link list made by `harness link-inventory`. Run it before reading, to reduce what has to be read by hand.
 
@@ -559,7 +560,7 @@ Only what the label of a link names is compared with the target. Whether the con
 
 Forms printed (A to C are mismatches, D and E are candidates to read):
 - A  the file name in the label differs from the file name of the target.
-- B  the ADR number in the label differs from the number of the target ADR. Links whose label is only a number are compared (not one followed by text, as in `the one after ADR NNNN`).
+- B  the ADR number in the label differs from the number of the target ADR. Links whose label is only an ADR number (`NNNN` or `ADR NNNN`) are compared (not one followed by text, as in `the one after ADR NNNN`).
 - C  the section name in the label (`document / section`) differs from the anchor. A difference in numbers, or a label with only part of the section name, is not a mismatch.
 - D  the status of the target ADR has a word that marks it as withdrawn. The part that says it replaces another is left out. The number of ADRs without a status line is printed too.
 - E  links inside a section added later as an update (an addendum and the like). The first heading of a file does not count.

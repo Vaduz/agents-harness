@@ -222,7 +222,7 @@ when neither is written the hooks keep what a session said.
     it is not checked is shown in the note (if no step has a readable form, the item is `skipped`). Whether a
     passed secret exists and which permissions it has cannot be seen from the local clone, so they are not checked.
 - `[docs]`: the settings shared by the 4 document checks (→ [Writing documents](./documentation.md#writing-documents)).
-  `enabled` turns off all 4.
+  `enabled = false` stops the 5 commands `harness docs`, `markup`, `terms`, `claims` and `drift`.
   - `require_anchor`: requires a heading in links to `.md` files.
   - `require_index_coverage`: checks that the table of contents does not miss any heading directly under
     `roots`.

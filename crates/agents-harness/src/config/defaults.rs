@@ -261,7 +261,7 @@ fn size() -> Defaults {
     ]
 }
 
-/// The document checks (existence of references, markup, periodic review, co-change drift; under
+/// The document checks (existence of references, markup, terms, periodic review, co-change drift; under
 /// crates/agents-harness/src/doc/).
 fn docs() -> Defaults {
     let empty_list = || Value::List(Vec::new());
