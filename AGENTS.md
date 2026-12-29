@@ -86,7 +86,7 @@
 - [起動して画面を確認する](./docs/host-measurement.md#起動して画面を確認する)
 - [片付ける](./docs/host-measurement.md#片付ける)
 - [隔離で変わるふるまい](./docs/host-measurement.md#隔離で変わるふるまい)
-- [ホストの画面の標本を採り直す](./docs/host-measurement.md#ホストの画面の標本を採り直す)
+- [ホストの画面のサンプルを取り直す](./docs/host-measurement.md#ホストの画面のサンプルを取り直す)
 
 ## ユーザ向けの文書
 
