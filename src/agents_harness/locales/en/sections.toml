@@ -1214,50 +1214,64 @@ en_hash = "a43459c4bfb9"
 file = "src/agents_harness/template/.agents/skills/doc-maintenance/SKILL.md.seed"
 ja = "ドキュメントの手入れ"
 en = "maintaining-documents"
-ja_hash = "b29b1508e94d"
-en_hash = "c4716d4716de"
+ja_hash = "fef793626391"
+en_hash = "a91ba82c77af"
 
 [[section]]
 file = "src/agents_harness/template/.agents/skills/doc-maintenance/SKILL.md.seed"
 ja = "使ってよい記法"
 en = "markup-that-may-be-used"
-ja_hash = "41ae89c5588e"
-en_hash = "9fd028938255"
+ja_hash = "6ff46251c27d"
+en_hash = "a08a21750eb7"
 
 [[section]]
 file = "src/agents_harness/template/.agents/skills/doc-maintenance/SKILL.md.seed"
-ja = "書くときの約束"
-en = "conventions-when-writing"
-ja_hash = "309058108907"
-en_hash = "4a65b619fe22"
+ja = "文書を書くとき直すとき"
+en = "when-writing-or-fixing-a-document"
+ja_hash = "01f764228a9a"
+en_hash = "f7a40eb89512"
 
 [[section]]
 file = "src/agents_harness/template/.agents/skills/doc-maintenance/SKILL.md.seed"
-ja = "機械で検査している項目は散文に書かない"
-en = "do-not-write-in-prose-the-items-that-a-machine-checks"
-ja_hash = "a4e17ae29852"
-en_hash = "c33dc2680b58"
+ja = "文書を追加改名するとき"
+en = "when-adding-or-renaming-a-document"
+ja_hash = "a36d3f7adb80"
+en_hash = "c133180b0061"
 
 [[section]]
 file = "src/agents_harness/template/.agents/skills/doc-maintenance/SKILL.md.seed"
-ja = "文書の検査"
-en = "the-document-check"
-ja_hash = "0647ca984d83"
-en_hash = "e9d0a3f2cf5a"
+ja = "文書や見出しを追加するとき"
+en = "when-adding-a-document-or-a-heading"
+ja_hash = "5d186b2c38c1"
+en_hash = "352079326810"
+
+[[section]]
+file = "src/agents_harness/template/.agents/skills/doc-maintenance/SKILL.md.seed"
+ja = "文書や見出しを改名するとき"
+en = "when-renaming-a-document-or-a-heading"
+ja_hash = "0589f3ad2531"
+en_hash = "d0acec25e0a2"
+
+[[section]]
+file = "src/agents_harness/template/.agents/skills/doc-maintenance/SKILL.md.seed"
+ja = "文書のチェックが失敗したとき"
+en = "when-a-document-check-fails"
+ja_hash = "410ae3c4e3bf"
+en_hash = "6fa467aab8c3"
 
 [[section]]
 file = "src/agents_harness/template/.agents/skills/doc-maintenance/SKILL.md.seed"
 ja = "定期精査commit-を止めるのは識別子だけ"
 en = "periodic-review-only-identifiers-block-a-commit"
-ja_hash = "f9213aff2344"
-en_hash = "063d78e41a26"
+ja_hash = "293c29e8db65"
+en_hash = "c32f1682da28"
 
 [[section]]
 file = "src/agents_harness/template/.agents/skills/doc-maintenance/SKILL.md.seed"
 ja = "adr"
 en = "adr"
-ja_hash = "e75a8e58e0ab"
-en_hash = "02fc301e2e26"
+ja_hash = "fd5b4f3264b8"
+en_hash = "9dde07bf8dd8"
 
 [[section]]
 file = "src/agents_harness/template/.agents/skills/fix-issue/SKILL.md.seed"
