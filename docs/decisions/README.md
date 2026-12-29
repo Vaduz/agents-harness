@@ -37,4 +37,4 @@ seed はハーネスに同梱している（→ [docs/distribution.md / seed](..
 - recall — hook が clone の外に保管するセッションの発言とコマンドと、それを探す harness recall
 - schedule — 決まった時刻に watch が Organizer へ届ける依頼（設定の [[schedule.items]]）と、持ち主の承認（harness schedule）
 - phases — 決まった時点（フェーズ）で、ハーネスが設定のコマンドを確認なしで回す仕組み（設定の [[phase.<フェーズ>]]・harness phases）
-- tmp-clean — 担当が終わった Worker の clone の作業用のディレクトリ（tmp/claude-*）を、会話の id で決めて破棄する仕組み（harness tmp-clean・restart の --closed と --new）と、置き場の規則を役割文に入れる決定
+- tmp-clean — 担当が終わった Worker の clone の作業用のディレクトリ（tmp/claude-*）を、会話の id で決めて破棄する仕組み（harness tmp-clean・restart の --closed と --new）と、置き場の規則を役割文に入れる決定と、持ち主の決め方
