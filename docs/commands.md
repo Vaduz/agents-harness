@@ -373,7 +373,7 @@ bootstrap は、入っていなければ入れてから起動するので、こ�
 途中で導入が通った clone でも、そのセッションの commit が commit 前の検査を通るようにするため。
 
 続けて、同梱したテンプレートの seed を `template apply` と同じ判定で、フラグなしで当てる（→
-docs/package.md#cli-の下位コマンド）。当てないのは次の 3 つで、どれも理由を 1 行出して飛ばす。
+docs/distribution.md#seed）。当てないのは次の 3 つで、どれも理由を 1 行出して飛ばす。
 
 - CI の中（環境変数 CI か GITHUB_ACTIONS が空でなく、false・0 でもない）。CI の checkout に seed を書かないため。
 - 記録（.config/agent-harness-template.toml）の無い clone。install は届ける permissions.allow の規則で確認なしに通るので、
@@ -1535,7 +1535,7 @@ origin は `git ls-remote` で問い合わせるだけで、この道具は fetc
 ```text
 harness-only — 実行ファイルを入れて init しただけの clone で、bootstrap から check（hook）と doctor が通るかを見る（ハーネスのリポジトリでだけ）
 
-実行ファイルを入れて init しただけの clone で、check（hook）と doctor が通るかを見る（docs/package.md#cli-の下位コマンド）。
+実行ファイルを入れて init しただけの clone で、check（hook）と doctor が通るかを見る（docs/development.md#commit-前のチェック）。
 
     harness harness-only [--keep] [--package-dir <dir>]
 

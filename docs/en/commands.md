@@ -423,7 +423,7 @@ the reason and the steps). This lets the commits of a session pass the checks be
 could not be started at the beginning of the session and the installation succeeded later.
 
 Then it applies the seeds of the bundled template with the same judgment as `template apply`, without flags (→
-docs/package.md#cli-の下位コマンド). It does not apply them in the following 3 cases; in each it prints the reason
+docs/distribution.md#seed). It does not apply them in the following 3 cases; in each it prints the reason
 on one line and skips.
 
 - Inside CI (the environment variable CI or GITHUB_ACTIONS is not empty and is neither false nor 0), so that seeds are not
