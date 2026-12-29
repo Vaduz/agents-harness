@@ -1,7 +1,7 @@
 # hooks — 決定の記録
 
 hook の配線・session の hook・止めない側の助言についての決定を、話題ごとに並べる。置き場と 1 件の形は
-[docs/development.md / 決定の記録の置き場と 1 件の形](../development.md#決定の記録の置き場と-1-件の形)にある。guard の判定そのものは
+[docs/development.md / 決定の記録の保存先と 1 件の形式](../development.md#決定の記録の保存先と-1-件の形式)にある。guard の判定そのものは
 guard の記録（guard.md）が持つ。
 
 # ホストは symlink と command 越しにソースを読む（実測）

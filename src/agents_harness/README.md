@@ -153,4 +153,4 @@ src/agents_harness/bin/bootstrap check-derived
 
 bun・ネットワークが要るので commit の前には回さない（`check --harness` の計画に入れない）。このリポジトリには検査の CI を置かないので、
 `--language` を付けない実行と `--language en` の実行を手元で打つ。打つ人と時期は
-[docs/development.md / 開発用の環境と自己検査](../../docs/development.md#開発用の環境と自己検査)。
+[docs/development.md / 派生リポジトリの形での確認](../../docs/development.md#派生リポジトリの形での確認)。

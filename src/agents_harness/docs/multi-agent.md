@@ -253,7 +253,7 @@ Organizer が書く。項目は 5 つ。
 この節のコマンドは `harness <下位コマンド>` の形で書く。ハーネスのリポジトリでは、bootstrap をパスで呼ぶ形
 （[同梱物の置き場 / エージェントの道具は .agents/ に閉じる](./layout.md#エージェントの道具は-agents-に閉じる)の例の
 3 つ目）と読み替える。mise の固定を置かないためで、bootstrap の開発用の分岐が cargo の build した harness を
-起動する（agents-harness の docs/development.md の「開発用の環境と自己検査」と docs/package.md の「Rust の実行ファイルの形」）。
+起動する（agents-harness の docs/development.md の「開発用のビルドと bootstrap」と docs/package.md の「Rust の実行ファイルの形」）。
 
 Organizer の clone のルートで `harness start` を打つと、雛形のままの配置では window が 2 つ立ち上がる。1 つ目が Organizer、
 2 つ目が dashboard。Worker のペインは配置に書かず、起動係が `[launch]` の `min_workers` の数だけ、配置を組んだ後に、

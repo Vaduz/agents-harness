@@ -474,7 +474,7 @@ package の同梱データの置き場（[このリポジトリの配置](#こ�
   translations（届ける文書の訳と原文の節の対応表を書き、確認する）。
   どれもこのリポジトリの tests/ を使う。check-derived は、空の git の clone にこの clone の
   実行ファイルで init して同梱した seed を当てた clone を組む。bun とネットワークが
-  要るので `check --harness` の計画には入れず、手元で ja と en の 2 回実行する（[docs/development.md / 開発用の環境と自己検査](./development.md#開発用の環境と自己検査)）。一覧は 1 つに保ち（起動するコマンドは 1 つ
+  要るので `check --harness` の計画には入れず、手元で ja と en の 2 回実行する（[docs/development.md / 派生リポジトリの形での確認](./development.md#派生リポジトリの形での確認)）。一覧は 1 つに保ち（起動するコマンドは 1 つ
   という決まりを崩さない）、ハーネスのリポジトリの clone でなければ「このリポジトリでだけ回す」と出して
   終わる。見分けは crates/agents-harness/Cargo.toml の `[package] name` で行い、
   package の置き場からは探さない。
@@ -1028,7 +1028,7 @@ mise の github の backend での導入）は [docs/distribution.md / バージ
   検査する。名前の付け外しは crates/agents-harness/src/delivery/template_ledger.rs の 1 か所が持ち、build.rs は名前のまま
   同梱する。取り込んだのは輸出元のリポジトリの main の 561adee（v1.1.0 にバージョンアップし、README と CI の bootstrap の名指しを直した後。
   Organizer の判断、2026-10-04）の時点で、取り込んだ直後の中身はその時点と byte 単位で同じだった。以後、seed はこのリポジトリだけで直す
-  （手順は [docs/development.md / 派生リポジトリへ届ける](./development.md#派生リポジトリへ届ける)）。
+  （手順は [docs/development.md / seed と訳を直す](./development.md#seed-と訳を直す)）。
   - 取り込みの後に 1 か所だけ直した。.github/workflows/checks.yml の seed のコメントが、実測の出どころとして輸出元の
     リポジトリの名前を書いていて、このリポジトリの commit 前の検査（当時の origin の工程）が止めたため、出どころを
     「agents-harness の実測」に言い換えた。台帳の [history.ja]（取り込んだ当時は [history]）は、取り込んだ時点のバージョンを

@@ -31,7 +31,7 @@
 - 決定: checks.yml を置かない。このリポジトリの CI ではテストを実行しない。検査は commit 前の hook（`check --harness`）が手元で実行する。
   Issue を閉じる条件や tag の前の確認に、CI の結果を置かない。
   - `check-derived` は手元で実行する。seed・init・sync・template の実装を変えた Worker が完了報告の前に、Organizer が tag を打つ前に、ja と en の 2 回実行する
-    （手順は docs/development.md の「開発用の環境と自己検査」）。
+    （手順は docs/development.md の「派生リポジトリの形での確認」）。
   - Dependabot の action の更新 PR（`.github/dependabot.yml` は残す）は、action のリリースノートを読み、破壊的変更が無ければ merge する。
     major の更新は、ユーザに確認してから、その branch で release.yml の試し run を 1 回起動し、通ってから merge する。
     major でない更新で release.yml が壊れたかは、次の tag の push の run で分かる。tag の push の run は tag が指す commit の workflow の定義で動くので、

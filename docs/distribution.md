@@ -53,7 +53,7 @@
   1. 呼び出し元の PYTHONPATH を外し、`MISE_USE_VERSIONS_HOST=false` を export する（下の、PYTHONPATH と集約先の決定）。
   2. mise を探す。PATH に無ければ `~/.local/bin/mise`・`/usr/local/bin/mise`・`/usr/bin/mise` を順に見る。
   3. ハーネスのリポジトリ（crates/agents-harness/Cargo.toml に `name = "agents-harness"` の行が在る）なら、cargo が build した
-     `target/debug/harness` を exec する（古さと build の扱いは[開発の手順](./development.md#開発用の環境と自己検査)）。
+     `target/debug/harness` を exec する（古さと build の扱いは[開発の手順](./development.md#開発用のビルドと-bootstrap)）。
   4. 派生リポジトリでは、conf.d の固定の 1 行（init と sync が書く形）からバージョンを読み、
      `mise where github:Vaduz/agents-harness@<バージョン>` で固定したバージョンの置き場を引き、`<置き場>/harness "$@"` を
      exec する（バージョンを明示する理由は下の、`mise where` と `mise install` に conf.d のバージョンを明示する決定。固定の
@@ -152,6 +152,16 @@
   review を求める。信頼し直さないと Codex では guard が動かない。sync は中身を書き換えたとき、
   「次にすること」に、codex を次に起動したら hook の review で信頼し直すことを出す。
 - Codex の sandbox の中からは導入できないので、導入はセッションの頭の hook と人が行う。
+
+# seed
+
+テンプレートの seed（派生リポジトリが初回に受け取り、そのあと自分で育てるもの）の正本は、`src/agents_harness/template/` に
+同梱した中身で、各ファイルは派生リポジトリでのパスに `.seed` を付けた名前で置く。seed の訳は
+`src/agents_harness/locales/<言語>/template/` の下に同じ名前で置く（→ [docs/decisions/template.md / テンプレートの seed は言語ごとに持ち、当てる言語は対象の clone の設定で決める](./decisions/template.md#テンプレートの-seed-は言語ごとに持ち当てる言語は対象の-clone-の設定で決める)）。単位と、言語ごとにパスごとの過去のバージョンの blob の名前は
+`src/agents_harness/harness-template.toml` が持つ（考え方は
+[docs/decisions/template.md / seed は .seed の名前で同梱し、単位と台帳でバージョンを持つ](./decisions/template.md#seed-は-seed-の名前で同梱し単位と台帳でバージョンを持つ)・
+[ADR 0003 / 決定](./adr/0003-bundle-template-seeds-in-harness.md#決定)・
+[docs/package.md / 同梱した seed の形](./package.md#同梱した-seed-の形)）。
 
 # バージョンアップ
 

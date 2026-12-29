@@ -6119,9 +6119,9 @@ source = "45f901971222"
 text = "not stopping (--no-gate)"
 
 [issue_refs.fix]
-source = "aab15cbd295a"
-one = "there is {count} Issue-number reference. Do not write the number; point to the decision record (docs/decisions/) instead (-> {ref:docs/development.md#決定の記録の置き場と-1-件の形})"
-other = "there are {count} Issue-number references. Do not write the number; point to the decision record (docs/decisions/) instead (-> {ref:docs/development.md#決定の記録の置き場と-1-件の形})"
+source = "a34101c301de"
+one = "there is {count} Issue-number reference. Do not write the number; point to the decision record (docs/decisions/) instead (-> {ref:docs/development.md#決定の記録の保存先と-1-件の形式})"
+other = "there are {count} Issue-number references. Do not write the number; point to the decision record (docs/decisions/) instead (-> {ref:docs/development.md#決定の記録の保存先と-1-件の形式})"
 
 [size.finding.missing_key]
 source = "9f1bb5bdcd93"

@@ -2,7 +2,7 @@
 
 セッションを再起動する入口 `harness restart`、Organizer と Worker を立ち上げる `harness start`、再起動したセッションが
 自分の来歴を確認する記録、起動のフラグの既定に関する決定を置く。置き場と 1 件の形は
-[docs/development.md / 決定の記録の置き場と 1 件の形](../development.md#決定の記録の置き場と-1-件の形)にあり、現在の形の説明は
+[docs/development.md / 決定の記録の保存先と 1 件の形式](../development.md#決定の記録の保存先と-1-件の形式)にあり、現在の形の説明は
 [src/agents_harness/docs/multi-agent.md / 起動の形](../../src/agents_harness/docs/multi-agent.md#起動の形)にある。
 
 # restart は tmux に渡して自分を再起動し、フラグは動いている argv を使い回す

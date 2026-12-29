@@ -1,7 +1,7 @@
 # Worker の担当の決定
 
 Worker の担当（どの clone がどの Issue を持ち、今どの段階か）を機械が記録する入口 `harness tasks`（assign・reject・accept・withdraw・report・list・brief）と、watch の表示と知らせに関する決定を置く。置き場と 1 件の形は
-[docs/development.md / 決定の記録の置き場と 1 件の形](../development.md#決定の記録の置き場と-1-件の形)にあり、現在の形の説明は
+[docs/development.md / 決定の記録の保存先と 1 件の形式](../development.md#決定の記録の保存先と-1-件の形式)にあり、現在の形の説明は
 [src/agents_harness/docs/multi-agent.md / Organizer と Worker](../../src/agents_harness/docs/multi-agent.md#organizer-と-worker)にある。
 
 # Worker の担当は clone ごとの追記だけの記録から読み、機械で見る

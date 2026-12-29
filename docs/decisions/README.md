@@ -2,7 +2,7 @@
 
 このリポジトリ（agents-harness）の決定を、意味空間ごとに残す場所。コードのコメントと文書は、Issue の番号ではなく、
 ここの見出しを指す。置き場と 1 件の形、指し方の規則は
-[docs/development.md / 決定の記録の置き場と 1 件の形](../development.md#決定の記録の置き場と-1-件の形)と
+[docs/development.md / 決定の記録の保存先と 1 件の形式](../development.md#決定の記録の保存先と-1-件の形式)と
 [docs/development.md / Issue 番号を書かずに決定を指す](../development.md#issue-番号を書かずに決定を指す)にある。
 
 このリポジトリの外の読み手向けの前提: 「ユーザ」はこのリポジトリの持ち主を指し、Organizer と Worker はエージェントの役割の名前である。
