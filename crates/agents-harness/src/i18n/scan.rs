@@ -247,7 +247,7 @@ mod tests {
 fn f(name: &str) -> String {
     // msg!("comment.ignored", "コメントの中は数えない")
     let _ = "msg!(\"string.ignored\", \"文字列の中も数えない\")";
-    msg!("cli.unknown_command", "知らない下位コマンド: {name}", name = name)
+    msg!("cli.unknown_command", "知らないサブコマンド: {name}", name = name)
 }
 "#;
 
@@ -261,7 +261,7 @@ fn f(name: &str) -> String {
                 file: "src/x.rs".to_string(),
                 line: 5,
                 key: "cli.unknown_command".to_string(),
-                ja: "知らない下位コマンド: {name}".to_string(),
+                ja: "知らないサブコマンド: {name}".to_string(),
                 names: names(&["name"]),
             }]
         );

@@ -1513,7 +1513,7 @@ fn harness_repo_install_builds_and_points_hooks_path() {
     assert!(
         done.status.code() == Some(0)
             && fake.mise_log() == [format!("{} {BUILD_CMD}", fake.root.display())]
-            && out.contains("ハーネスのリポジトリでは導入しない"),
+            && out.contains("ハーネスのリポジトリではインストールしない"),
         "install in the harness repository does not build and then pass the call to the built executable: {:?} {:?} {out:?} {}",
         fake.mise_log(),
         done.status.code(),
@@ -1558,7 +1558,7 @@ fn harness_repo_install_leaves_hooks_path_when_not_allowed() {
     assert!(
         done.status.code() == Some(0)
             && fake.mise_log().is_empty()
-            && out.contains("ハーネスのリポジトリでは導入しない")
+            && out.contains("ハーネスのリポジトリではインストールしない")
             && !out.contains("core.hooksPath を"),
         "install in a clone with another hook does not end with only the one line that it does not install: {:?} {out:?} {}",
         fake.mise_log(),
@@ -2149,7 +2149,7 @@ fn install_mid_session_points_hooks_path() {
         text(&done.stderr)
     );
     assert!(
-        done.status.code() == Some(0) && place.join("harness").is_file() && out.contains("入っている: "),
+        done.status.code() == Some(0) && place.join("harness").is_file() && out.contains("インストール済み: "),
         "install after mise was installed does not install and pass the call to harness install: {:?} {out:?} {:?}",
         done.status.code(),
         text(&done.stderr)

@@ -150,7 +150,7 @@ fn missing_and_broken_config_fall_back_to_defaults() {
     assert_eq!(
         got["warning"],
         json!(format!(
-            "{path} が無いため、エージェント設定は既定値で動いている（リポジトリ固有の規則は当たらない）。"
+            "{path} が無いので、エージェントの設定は既定値を使っている（リポジトリ固有の規則は適用されない）。"
         ))
     );
     assert_eq!(got["values"], defaults);

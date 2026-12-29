@@ -46,7 +46,7 @@ pub(super) fn sync_tree(root: &Path, checking: bool) -> i32 {
             "{}",
             msg!(
                 "sync.no_diff_records",
-                "届けるファイルと配線の差は無かった。{records} に commit していない変更が在る。",
+                "ハーネスのファイルとフックの設定に差は無かった。{records} に commit していない変更がある。",
                 records = pending.join(&list_separator())
             )
         );
@@ -78,7 +78,7 @@ pub(super) fn sync_tree(root: &Path, checking: bool) -> i32 {
             "{}",
             msg!(
                 "sync.blocked_left",
-                "  書けなかったもの {count} 件は、上の一覧を見て手で片付ける（sync は中身を消さない）",
+                "  書けなかったもの {count} 件は、上の一覧を確認して手動で片付ける（sync は中身を削除しない）",
                 count = plan.blocked.len()
             )
         );
@@ -123,7 +123,7 @@ pub(super) fn retarget(root: &Path, tag: &str, checking: bool) -> i32 {
         "{}",
         msg!(
             "sync.pin_plan",
-            "  {tool}@{tag} を mise で入れてから、そのバージョンで届けるファイルと配線を合わせる",
+            "  {tool}@{tag} を mise でインストールしてから、そのバージョンでハーネスのファイルとフックの設定を一致させる",
             tool = pin::TOOL,
             tag = tag
         )
@@ -138,7 +138,7 @@ pub(super) fn retarget(root: &Path, tag: &str, checking: bool) -> i32 {
             "{}",
             msg!(
                 "sync.install_failed",
-                "{tool}@{tag} を mise で入れられない: {why}（何も書いていない）",
+                "{tool}@{tag} を mise でインストールできない: {why}（何も書いていない）",
                 tool = pin::TOOL,
                 tag = tag,
                 why = why
@@ -180,7 +180,7 @@ fn stage_after_handover(root: &Path, before: &stage::BeforeHandover) {
             "{}",
             msg!(
                 "sync.handover_staged",
-                "固定したバージョンの sync が書いたものを、sync --to が git add でステージした（{count} 個のファイル。commit はしていない。上に git add の行が出ていても、打たなくてよい）",
+                "固定したバージョンの sync が書いたファイルを、sync --to が git add でステージした（{count} 個のファイル。commit はしていない。上に git add の行が出ていても、実行しなくてよい）",
                 count = count
             )
         ),
@@ -189,7 +189,7 @@ fn stage_after_handover(root: &Path, before: &stage::BeforeHandover) {
                 "{}",
                 msg!(
                     "sync.handover_stage_failed",
-                    "sync --to の git add が失敗した（{why}）。一部のパスはステージされていることがある。届けたものと書き換えたものを、次の行でステージする",
+                    "sync --to の git add が失敗した（{why}）。一部のパスはステージされていることがある。失敗の原因（.git/index.lock など）を取り除いてから、次の行を実行して、配布したファイルと書き換えたファイルをステージする",
                     why = why
                 )
             );

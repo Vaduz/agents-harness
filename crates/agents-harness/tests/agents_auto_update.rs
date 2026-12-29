@@ -386,7 +386,7 @@ fn refuses_when_a_harness_file_is_dirty() {
             body.push('\n');
             write(&update.root, SETTINGS, &body);
         },
-        "ハーネスが触るファイルに未 commit の変更が在る（.claude/settings.json）のでバージョンアップしない。片付けてから ",
+        "ハーネスが触るファイルに commit していない変更がある（.claude/settings.json）ので、バージョンアップしない。片付けてから ",
     );
 }
 
@@ -592,10 +592,7 @@ fn failed_commit_puts_the_update_back() {
     );
     assert_eq!(
         said.context,
-        "ハーネスを v0.0.3 に自動でバージョンアップしようとした（v0.0.1 から）が、commit できなかった（検査が落ちた）ため、\
-         バージョンアップした変更はステージごと戻した。clone は上げる前の状態で、git pull を止めない（理由の全文は .git/agents-harness-auto-update.log）。\
-         同じバージョンは次のセッションの開始では試さず、知らせるだけにする（新しい Release が出たら、また試す）。手で上げるときは、commit 前の検査が\
-         通る形にしてから harness sync --to v0.0.3 でバージョンアップする",
+        "ハーネスを v0.0.3 に自動でバージョンアップしようとした（v0.0.1 から）が、commit できなかった（検査が落ちた）ため、バージョンアップした変更はステージごと戻した。clone はバージョンアップの前の状態で、git pull を妨げない（理由の全文は .git/agents-harness-auto-update.log）。同じバージョンは次のセッションの開始では試さず、知らせるだけにする（新しい Release が出たら、また試す）。手動でバージョンアップするときは、commit 前のチェックが通るようにしてから harness sync --to v0.0.3 でバージョンアップする",
         "does not report that the commit failed and that the change was put back"
     );
     assert_eq!(said.message, said.context);
@@ -698,7 +695,7 @@ fn repository_texts_follow_the_repository_language() {
     assert!(
         record.starts_with(
             "# Record of an automatic harness update that ended without a commit. Written by the \
-             automatic update at session start;\n# without the mark of a revert, removed at the start of the next session once the paths below are \
+             automatic update at session start;\n# without the 「戻した」 (reverted) line, removed at the start of the next session once the paths below are \
              clean; with it (the upgrade was put back), kept until a commit is made, so that the same version is not tried again.\n時刻: "
         ) && record.contains(&format!(
             "\nバージョンアップ: v0.0.2 → v0.0.3\n理由: commit できなかった（検査が落ちた）\n戻した: はい\nパス:\n  {CONF_D}\n出力:\n"

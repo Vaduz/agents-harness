@@ -35,7 +35,7 @@ pub fn prerelease_refusal(version: &str) -> Option<String> {
     head.is_match(version.trim()).then(|| {
         msg!(
             "pin.prerelease",
-            "{version} は prerelease のバージョンで、固定に使えない（mise は install の置き場と conf.d の値を別の名前に結び付け、届けた bootstrap が harness を起動できない）",
+            "{version} は prerelease のバージョンで、固定に使えない（mise は、インストール先のディレクトリと conf.d の値を別の名前に対応付けるので、配布した bootstrap が harness を起動できない）",
             version = version.trim()
         )
     })

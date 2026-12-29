@@ -166,7 +166,7 @@ fn start_tells_when_not_running_from_the_pinned_place() {
         quiet["systemMessage"]
             .as_str()
             .unwrap_or("")
-            .contains("agent-harness.toml が無いため"),
+            .contains("agent-harness.toml が無いので"),
         "{quiet}"
     );
 }

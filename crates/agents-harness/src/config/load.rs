@@ -64,7 +64,7 @@ impl LoadIssue {
             LoadIssue::None => String::new(),
             LoadIssue::Missing(path) => crate::msg!(
                 "config.missing",
-                "{path} が無いため、エージェント設定は既定値で動いている（リポジトリ固有の規則は当たらない）。",
+                "{path} が無いので、エージェントの設定は既定値を使っている（リポジトリ固有の規則は適用されない）。",
                 path = path
             ),
             LoadIssue::Unreadable(..) | LoadIssue::Broken(..) => crate::msg!(

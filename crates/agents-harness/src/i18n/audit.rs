@@ -306,7 +306,7 @@ mod tests {
 fn f(name: &str) -> String {
     // msg!("comment.ignored", "コメントの中は数えない")
     let _ = "msg!(\"string.ignored\", \"文字列の中も数えない\")";
-    msg!("cli.unknown_command", "知らない下位コマンド: {name}", name = name)
+    msg!("cli.unknown_command", "知らないサブコマンド: {name}", name = name)
 }
 "#;
 
@@ -376,7 +376,7 @@ fn f(name: &str) -> String {
 
     #[test]
     fn messages_keys_must_be_in_code() {
-        let ja = "知らない下位コマンド: {name}";
+        let ja = "知らないサブコマンド: {name}";
         let good = entry("cli.unknown_command", ja, "text = \"unknown subcommand: {name}\"");
         assert!(audit_messages(&source(CODE), &good).is_empty());
         let extra = format!("{good}{}", entry("cli.gone", "x", "text = \"gone\""));
@@ -390,14 +390,14 @@ fn f(name: &str) -> String {
         let problems = audit_messages(&source(CODE), stale);
         assert_eq!(problems.len(), 1);
         assert!(
-            problems[0].contains(&source_hash("知らない下位コマンド: {name}")),
+            problems[0].contains(&source_hash("知らないサブコマンド: {name}")),
             "{problems:?}"
         );
     }
 
     #[test]
     fn placeholders_must_match() {
-        let ja = "知らない下位コマンド: {name}";
+        let ja = "知らないサブコマンド: {name}";
         let with = |text: &str| entry("cli.unknown_command", ja, &format!("text = \"{text}\""));
         assert!(audit_messages(&source(CODE), &with("unknown: {name}")).is_empty());
         assert_eq!(audit_messages(&source(CODE), &with("unknown: {command}")).len(), 1);
@@ -463,7 +463,7 @@ fn f(name: &str) -> String {
 
     #[test]
     fn messages_shape() {
-        let ja = "知らない下位コマンド: {name}";
+        let ja = "知らないサブコマンド: {name}";
         let good = entry("cli.unknown_command", ja, "text = \"unknown: {name}\"");
         // Failing examples: a value outside a table, an unknown key, a translation and a nested table together, and an unreadable TOML.
         for bad in [
@@ -492,7 +492,7 @@ fn f(name: &str) -> String {
         let help = entry("doctor.help", ja, "text = '''description'''");
         let short = entry(
             "cli.unknown_command",
-            "知らない下位コマンド: {name}",
+            "知らないサブコマンド: {name}",
             "text = \"unknown: {name}\"",
         );
         // Passing example: each is placed in its own file.
@@ -533,7 +533,7 @@ fn f(name: &str) -> String {
         ));
         let short = entry(
             "cli.unknown_command",
-            "知らない下位コマンド: {name}",
+            "知らないサブコマンド: {name}",
             "text = \"unknown: {name}\"",
         );
         let translated = |key: &str| entry(key, ja, "text = '''description'''");

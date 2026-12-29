@@ -24,8 +24,7 @@ pub fn header(lang: Lang) -> String {
     comment_lines(&crate::msg_in!(
         lang,
         "pin.header",
-        "ハーネスが前に届けた一覧（{delivered}）と、届けた文書の言語（{language}）。sync が書く。\n\
-         バージョンの固定は {conf_d} に在る。",
+        "ハーネスが前に配布した一覧（{delivered}）と、配布した文書の言語（{language}）。sync が書く。\nバージョンの固定は {conf_d} にある。",
         delivered = DELIVERED,
         language = LANGUAGE,
         conf_d = CONF_D
@@ -37,8 +36,7 @@ fn conf_header(lang: Lang) -> String {
     comment_lines(&crate::msg_in!(
         lang,
         "pin.conf_header",
-        "agents-harness のバージョンの固定。書くのは agents-harness の init と sync --to だけ（guard が止める）。\n\
-         道具の名前は package が固定で持ち、ここからはバージョン（tag）だけを読む。"
+        "agents-harness のバージョンの固定。書くのは agents-harness の init と sync --to だけ（guard が止める）。\nツールの名前は package が持ち、ここからはバージョン（tag）だけを読む。"
     ))
 }
 
@@ -151,7 +149,7 @@ mod tests {
             conf_header(Lang::En)
         );
         assert!(
-            header(Lang::Ja).starts_with(&format!("# ハーネスが前に届けた一覧（{DELIVERED}）")),
+            header(Lang::Ja).starts_with(&format!("# ハーネスが前に配布した一覧（{DELIVERED}）")),
             "{}",
             header(Lang::Ja)
         );
