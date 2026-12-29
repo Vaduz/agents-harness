@@ -156,6 +156,19 @@ pub fn apply(dst: &Path, source: &Source, plan: &Plan) -> Result<(), String> {
             _ => {}
         }
     }
+    // The content of the recorded version is kept for the files that do not hold it: recorded as arranged by hand, or
+    // merged. For a merged file a failure is only reported: the files are written by now, and all that is lost is the
+    // base of the next version.
+    let merged: Vec<&String> = plan
+        .files()
+        .filter(|(_, action)| matches!(action, Action::Merge(_) | Action::MergeKeep(..)))
+        .map(|(rel, _)| rel)
+        .collect();
+    if !merged.is_empty()
+        && let Err(why) = keep_objects(dst, source, &merged)
+    {
+        eprintln!("{why}");
+    }
     let resolved: Vec<&String> = plan
         .files()
         .filter(|(_, action)| *action == Action::Resolved)
@@ -200,7 +213,7 @@ fn keep_copy(dst: &Path, rel: &str, kept: &str) -> Result<(), String> {
     })
 }
 
-/// Writes the bundled current version of a file recorded with `--resolved` to the object store of the derived
+/// Writes the bundled current version of a file recorded with `--resolved` or merged to the object store of the derived
 /// repository (`git hash-object -w`; it changes neither refs nor the working tree). This is so that the next version of
 /// the template can read the recorded version as the base of the three-way merge (→
 /// docs/decisions/template.md#template-apply---resolved-は同梱の今のバージョンを記録する). The object is not reachable from any commit, so
