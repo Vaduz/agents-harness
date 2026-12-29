@@ -241,7 +241,7 @@ blocked, so reading their contents and judging them is the role of the agents (�
 - Writing the specific guard cases and the ADRs. What to block, and why it was decided so, cannot be decided by a
   machine.
 - Operating multiple agents. The Organizer assigns and verifies Issues, and the Workers implement them
-  (→ [Running with multiple agents / Organizer and Worker](../../.agents/harness/docs/multi-agent.md#organizer-and-worker)).
+  (→ [Working with multiple agents / Organizer and Worker](../../.agents/harness/docs/multi-agent.md#organizer-and-worker)).
 - Reducing the `missing` and `partial` of doctor. They change when you fill in the settings, install a tool, or
   place a file. For a column that is not checked (`—` with `-v`), the reason is shown in `notCheckedHere`, and you
   check it by running it yourself.

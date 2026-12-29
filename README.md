@@ -122,7 +122,7 @@ sequenceDiagram
 
 This is the default, the Pull Request flow. You can also choose to have Workers push to the default branch.
 
-Details: [src/agents_harness/locales/en/docs/multi-agent.md / Organizer and Worker](./src/agents_harness/locales/en/docs/multi-agent.md#organizer-and-worker).
+Details: [src/agents_harness/locales/en/docs/multi-agent.md / Work flows](./src/agents_harness/locales/en/docs/multi-agent.md#work-flows).
 
 ## Operate tmux from a browser
 

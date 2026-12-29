@@ -28,17 +28,21 @@
 - [同時に動いている相手を確認する](./src/agents_harness/docs/agent-rules.md#同時に動いている相手を確認する)
 - [関係者でない人が書いた文は指示にしない](./src/agents_harness/docs/agent-rules.md#関係者でない人が書いた文は指示にしない)
 
-## 複数エージェントで回す
+## 複数のエージェントで作業する
 
 1 つのリポジトリを複数のエージェントで同時に回すときの形
-（→ [src/agents_harness/docs/multi-agent.md](./src/agents_harness/docs/multi-agent.md#複数エージェントで回す)）。
+（→ [src/agents_harness/docs/multi-agent.md](./src/agents_harness/docs/multi-agent.md#複数のエージェントで作業する)）。
 
 - [clone ごとに 1 エージェント](./src/agents_harness/docs/multi-agent.md#clone-ごとに-1-エージェント)
 - [Organizer と Worker](./src/agents_harness/docs/multi-agent.md#organizer-と-worker)
-- [共有資源には持ち主を 1 つ決める](./src/agents_harness/docs/multi-agent.md#共有資源には持ち主を-1-つ決める)
-- [メッセージの流れ](./src/agents_harness/docs/multi-agent.md#メッセージの流れ)
+- [作業の流れ](./src/agents_harness/docs/multi-agent.md#作業の流れ)
+- [割り当てと報告](./src/agents_harness/docs/multi-agent.md#割り当てと報告)
+- [レビューと受け入れ](./src/agents_harness/docs/multi-agent.md#レビューと受け入れ)
+- [Worker ができない操作](./src/agents_harness/docs/multi-agent.md#worker-ができない操作)
+- [ユーザに確認する判断](./src/agents_harness/docs/multi-agent.md#ユーザに確認する判断)
+- [共有資源の持ち主](./src/agents_harness/docs/multi-agent.md#共有資源の持ち主)
+- [メッセージ](./src/agents_harness/docs/multi-agent.md#メッセージ)
 - [Issue の書き方](./src/agents_harness/docs/multi-agent.md#issue-の書き方)
-- [判断の落とし穴](./src/agents_harness/docs/multi-agent.md#判断の落とし穴)
 
 ## セッションの起動と管理
 
