@@ -1793,7 +1793,7 @@ clone を作る手順:
 - (c) `.agents/*` を無視し、配布したディレクトリだけを除外から戻す形で、(a) と同じことが成功する。
 - (b) Node の初回の実行。内容は次のとおり。
   - 配布した package.fragment.json の scripts と devDependencies から、ルートの package.json を作る。
-  - `template apply` を実行し、node を条件にする単位が追加で適用され、`template apply --check` が 0 になる。
+  - `template apply` を実行し、node を条件にする単位が追加で適用され（前に適用した単位は記録に残る）、`template apply --check` が 0 になる。
   - `bun install`・`bun run lint`・`bun run check:format` が成功する。
   - docs/harness/overview.md の [git.pre_commit] steps の例を設定に書くと、`.ts` の commit が git の hook を通り、すべての step が実行される。
   - 例のコメントになっている typecheck の step を追加しても、同じように成功する。
@@ -1920,13 +1920,13 @@ tag も Release も作らない。<名前> は - や . で始められず、/ �
 - 実行ファイルに、clone と cargo のディレクトリのパスが入っていない。
 - Linux の実行ファイルが、GLIBC_VERSION より新しい GLIBC のバージョンを必要としない。
 - 実行ファイルが、実行するマシンの libc の malloc を使う。
-- このマシンの target の harness が --version に答え、名前のバージョンと同じ。--no-tag では比較せず、答えを出すだけ。
+- このマシンの target の harness が --version に答え、名前のバージョンと同じ。--no-tag では比較せず、答えを出すだけ。--target でこのマシンの target を外したときは起動しない。
 
 出力は、項目ごとの ✓ か ✗ の行と、アセットの sha256。
 
 終了コード:
     0  アセットを作った
-    1  失敗した項目がある。ビルドの前のチェックで失敗すると、何もビルドしない。作った後のチェックで失敗すると、作ったアセットを消す
+    1  失敗した項目がある（ビルドの失敗を含む）。ビルドの前のチェックで失敗すると、何もビルドしない。作った後のチェックで失敗すると、作ったアセットを消す
     2  引数の誤り（--target の知らない名前を含む）、ハーネスのリポジトリでない
 
 詳細は docs/release.md#release-のアセットをビルドする。
@@ -1947,7 +1947,7 @@ template-ledger — テンプレートの seed を同梱する台帳の [history
 - seed は src/agents_harness/template/ の下に、派生リポジトリでのパスに .seed を付けた名前で置く。訳は src/agents_harness/locales/<言語>/template/ に置く。
 - 同梱に数えるのは git が追跡するファイルだけなので、書いたファイルは git add してから実行する。
 
-引数の無い実行は、今の内容の blob の名前を [history.<言語>] の先頭に追加し、同梱に無いパスの行を外す。ほかの表とコメントは変えない。
+引数の無い実行は、今の内容の blob の名前を [history.<言語>] の先頭に追加し、同梱に無いパスの行を外す。ほかの表とコメントは変えない。[history.<言語>] はマニフェストの最後の表に置く。
 
 --check と、引数の無い実行の書いた後のチェック:
 - 単位・同梱・[history.<言語>] が合う。単位が 1 つも無いマニフェストはエラーにする。

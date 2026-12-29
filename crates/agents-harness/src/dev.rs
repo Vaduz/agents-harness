@@ -20,7 +20,7 @@ const USAGE: &str = "使い方: harness __config defaults|values|audit|template|
        harness __pin [where [<バージョン>]|install [<バージョン>]|ensure [<バージョン>]|latest|providers|write <バージョン>]
        harness __delivery ledger|tables|content [<配布先>]|rewrite|missing|seed
        harness __githooks [write]
-       harness __languages [group <パス>...|install <道具>...]
+       harness __languages [group <パス>...|install <ツール>...]
        harness __hooks literals
        harness __commands
        harness __test-run | __test-record <dir> <executable> [args...]";

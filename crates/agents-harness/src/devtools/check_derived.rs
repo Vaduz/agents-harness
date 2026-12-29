@@ -44,7 +44,7 @@ clone を作る手順:
 - (c) `.agents/*` を無視し、配布したディレクトリだけを除外から戻す形で、(a) と同じことが成功する。
 - (b) Node の初回の実行。内容は次のとおり。
   - 配布した package.fragment.json の scripts と devDependencies から、ルートの package.json を作る。
-  - `template apply` を実行し、node を条件にする単位が追加で適用され、`template apply --check` が 0 になる。
+  - `template apply` を実行し、node を条件にする単位が追加で適用され（前に適用した単位は記録に残る）、`template apply --check` が 0 になる。
   - `bun install`・`bun run lint`・`bun run check:format` が成功する。
   - docs/harness/overview.md の [git.pre_commit] steps の例を設定に書くと、`.ts` の commit が git の hook を通り、すべての step が実行される。
   - 例のコメントになっている typecheck の step を追加しても、同じように成功する。
