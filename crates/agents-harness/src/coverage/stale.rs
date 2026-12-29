@@ -1,5 +1,5 @@
 //! Removes the old executables that the measuring tool of Rust would read into the report (→
-//! src/agents_harness/docs/languages.md#テストのカバレッジ).
+//! src/agents_harness/docs/code-checks.md#カバレッジのツールと実行).
 //!
 //! `cargo llvm-cov` builds the report from every executable under the build directory whose name is a target of the
 //! workspace followed by a hash. It does not ask which of them the run has just built. Cargo 1.100.0 puts the executables in

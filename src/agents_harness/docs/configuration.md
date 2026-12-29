@@ -161,8 +161,8 @@ pathspec を要求しない、commit 前の検査を入れない、GitHub を使
 
 # 言語と GitHub と文書
 
-- `[node]` — Node の道具を動かすかどうかと、リポジトリが回す検査（`[node.commands]`）（→ [言語ガード](./languages.md#言語ガード)・
-  [言語ガード / Node の検査は登録したコマンドを回して判定する](./languages.md#node-の検査は登録したコマンドを回して判定する)）。
+- `[node]` — Node の道具を動かすかどうかと、リポジトリが回す検査（`[node.commands]`）（→ [言語ガードとツール](./languages.md#言語ガードとツール)・
+  [言語ガードとツール / Node のチェックにコマンドを登録する](./languages.md#node-のチェックにコマンドを登録する)）。
 - `[language] github` — GitHub に書く文の言語（`ja` か `en`）。対象は、Issue と PR の title と本文と comment と review、commit の
   メッセージ、Release の本文。書かない・空・言語でない値はリポジトリの言語で、言語でない値は点検（C33）が fail にする。書いた clone では、
   セッションの頭の知らせが値を言い、セッションの開始時の自動のバージョンアップの commit の件名もこの言語になる。文書は、書いても

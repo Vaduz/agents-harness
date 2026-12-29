@@ -936,7 +936,7 @@ package 化の全体の形・ロードマップ・配置・Rust の実行ファ�
   - `mise env -J` の測定（mise 2026.10.17）。受け継いだ PATH にある別のバージョンのディレクトリ（`installs/node/24.22.1/bin`・`installs/node/lts/bin`）を外し、設定のバージョンを足す。`__MISE_*` の変数を持つ環境でも、持たない環境（`env -i`）でも同じ。未信頼の設定でも終了コード 0 で、設定のバージョンが入った。`node = "lts"`・`"latest"`・`"26"` は、network を外した環境（`unshare -rn`）でも同じ出力が 0.09〜0.17 秒で返った。宣言したが入っていないバージョン（`node = "99.0.0"`）は、終了コード 0 で stderr に `mise WARN  missing: node@99.0.0` を書き、PATH からは古い node のディレクトリが外れ、新しいものも入らない。このとき PATH に残る mise の shims の `node` は、起動のたびに入れようとして 404 で失敗した。
 - 決定:
   - サーバ（npm script・detached・コマンド）と、watch が起動するコマンド（build・pre_start・install・afterPull）は、起動のたびに、その clone のルートで `mise env -J` を回し、返った変数を、受け継いだ環境の上に重ねて起動する（`env_clear` はしない）。実装は `crates/agents-harness/src/mise_env.rs` の 1 か所で、3 つの起動の箇所はそれぞれ 1 回呼ぶ。`crates/agents-harness/src/process.rs` と `crates/agents-harness/src/process/` には置かない（ハーネスが起動する検査の runner と共有していて、下の線引きが別のため）。
-  - 線引き。ハーネスが起動する検査（linter とその呼び先）は、mise の shims を PATH に足さず、リポジトリの設定で検査の環境を変えない（→ [呼び先の道具も宣言したバージョンにする](../../src/agents_harness/docs/languages.md#呼び先の道具も宣言したバージョンにする)）。watch が起動するサーバとコマンドは派生リポジトリ自身のプロセスで、そのリポジトリの mise の設定が効くのが正しい向きなので、設定から解決した環境を重ねる。どちらも shims は足さない（mise が返す PATH の実体のディレクトリだけを使う）。
+  - 線引き。ハーネスが起動する検査（linter とその呼び先）は、mise の shims を PATH に足さず、リポジトリの設定で検査の環境を変えない（→ [呼び先の道具も宣言したバージョンにする](../../src/agents_harness/docs/languages.md#linter-が呼ぶツールのバージョン)）。watch が起動するサーバとコマンドは派生リポジトリ自身のプロセスで、そのリポジトリの mise の設定が効くのが正しい向きなので、設定から解決した環境を重ねる。どちらも shims は足さない（mise が返す PATH の実体のディレクトリだけを使う）。
   - 環境の値は、画面にも `watch.jsonl` にも出さない（mise の `[env]` は token などを返しうる）。出すのは、次の 3 つだけ。
     - `installs/<道具>/<バージョン>` の差。受け継いだ PATH と重ねた PATH を比べ、別名（`lts`・`26`）は symlink の先に直して比べる。差が無ければ出さない（`node 24.22.1 → 26.12.1`）。
     - mise が stderr に書いた行。
@@ -1392,6 +1392,11 @@ package 化の全体の形・ロードマップ・配置・Rust の実行ファ�
 - 決定: 解決（`mise env` を回し、環境を `Command` に重ねる）を crate 直下の `mise_env` に移し、言うことは `Level`（警告か step か）と文で返す。`crates/agents-harness/src/watch/io/mise_env.rs` は、それをイベントの印と調子にする薄い層だけを持つ。`phases` は標準エラー出力の 1 行にする。文面の id は `watch.mise_env.` の接頭辞のまま。
 - 理由と却下した案: `process` の下に置く案（却下）: `mise_env` は `pin` を読み、`pin` は `process` を読むので、`process` から `pin` へ向かう辺が増え、循環が増える。読み手は `watch` と `phases` の 2 つの意味空間なので、crate 直下に独立して置く。`phases` はなお `watch::io::sessions::SessionsReader` を読む（セッションの読みは `watch` の下に残す決定、2026-11-27）。
 - 出どころ: 2026-12-05 のコード全体の検査。
+- 追記: mise がツールを解決する経路の実測（mise 2026.8.10・2026-09-21）。`.config/mise.toml` と conf.d の両方にツールを書くと、`mise config ls` に
+  両方のファイルが並び、`mise ls --current` は両方のツールを出す。プロジェクト側の設定が無い clone でも、conf.d だけでツールは解決する。
+  プロジェクトの設定をリポジトリのルートに置く形と併用しても同じで、サブディレクトリから起動しても解決する。同じツールを両方に書くと、
+  `.config/mise.toml` 側のバージョンが `mise ls --current` に出る。`mise trust --show` が untrusted のディレクトリでも、ここに挙げた経路では
+  ツールが解決した。
 
 # 検査の道具と開発用の道具の写しは、読む所を 1 つにして残りはそこを読む
 

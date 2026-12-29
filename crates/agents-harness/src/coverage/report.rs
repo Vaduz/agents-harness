@@ -118,7 +118,7 @@ fn print_uncovered(uncovered: &[(String, u32)]) {
         "{}",
         msg!(
             "coverage.fix",
-            "直すには、これらの行を実行するテストを追加する。追加しても実行されないときは {ref:src/agents_harness/docs/languages.md#テストのカバレッジ} を参照。"
+            "直すには、これらの行を実行するテストを追加する。追加しても実行されないときは {ref:src/agents_harness/docs/code-checks.md#カバレッジに数える行} を参照。"
         )
     );
 }

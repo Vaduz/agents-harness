@@ -175,7 +175,7 @@ changes independently of the commits of this repository, so the checks cannot fo
 - For what cannot be measured again, do not assert it; write "not confirmed".
 - When the version changes and so does the result, keep the old observation next to the new one. The version at which
   it changed is a clue
-  (→ [Locations of bundled items / Some tools skip directories that start with a dot](./layout.md#some-tools-skip-directories-that-start-with-a-dot)).
+  (→ [Language guard and tools / Targeting directories that start with a dot](./languages.md#targeting-directories-that-start-with-a-dot)).
 
 # Fix existing documents that contradict newly written text in the same change
 

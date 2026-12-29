@@ -1,6 +1,6 @@
 //! At the start of a session, installs the enabled linter tools that are not in mise, and raises the harness to the
 //! latest Release (SessionStart →
-//! src/agents_harness/docs/languages.md#道具を入れるのはセッションの頭だけ).
+//! src/agents_harness/docs/languages.md#ツールのインストール).
 //!
 //! A SessionStart hook (matcher: startup|resume). It is kept separate from
 //! `crates/agents-harness/src/hooks/session_start.rs` because the waiting time differs by orders of magnitude. That one
@@ -13,7 +13,7 @@
 //!
 //! Whether to install is decided only by whether the tool is in mise. If being on PATH counted as "sufficient", a
 //! version preinstalled on the machine would run as it is and the declared version would not be used
-//! (→ src/agents_harness/docs/languages.md#拡張子から-linter-を決める).
+//! (→ src/agents_harness/docs/languages.md#拡張子ごとの-linter).
 //!
 //! There are three conditions under which it does nothing: `[linters] install = false`, mise is not on PATH, and all
 //! the enabled tools are already in mise. The last one does not start an installation, so the second and later session
@@ -24,7 +24,7 @@
 //!
 //! The coverage tools of the languages that are present (cargo-llvm-cov, and the llvm-tools component of the toolchain that the
 //! clone uses; `[coverage] install`) are installed in the same way (→
-//! src/agents_harness/docs/languages.md#テストのカバレッジ). The component is added with rustup, so it changes the toolchain.
+//! src/agents_harness/docs/code-checks.md#カバレッジのツールと実行). The component is added with rustup, so it changes the toolchain.
 //!
 //! One more thing: it raises the harness to the latest Release (the user's decision; →
 //! docs/decisions/sync.md#バージョンはセッションの開始時に最新の-release-へ自動でバージョンアップし届いたファイルだけを-commit-する).
@@ -119,7 +119,7 @@ pub fn main() -> i32 {
         }
     }
     if languages::coverage::install_enabled() {
-        // The tools of the languages that are present (→ src/agents_harness/docs/languages.md#テストのカバレッジ). What is
+        // The tools of the languages that are present (→ src/agents_harness/docs/code-checks.md#カバレッジのツールと実行). What is
         // already there is not installed again, so the second and later session starts do not wait for an installation.
         for spec in languages::coverage::active(&root) {
             let spent = started.elapsed().as_secs();
