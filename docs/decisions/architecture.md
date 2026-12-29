@@ -216,7 +216,8 @@ package 化の全体の形・ロードマップ・配置・Rust の実行ファ�
   には触らなかった。試験用の Release（tag probe-121。prerelease・Latest にしない。実測の後に消した）を Organizer が置いた。
   - 根拠 — 試験用の crate で、include_dir・toml・serde_json・regex の crate と子プロセスが、全部の target で build でき、
     linux で動いた。
-  - `mise install ubi:Vaduz/agents-harness@v0.3.2` が ubi の非推奨の警告を出した。`github:Vaduz/agents-harness` は同じ一覧と
+  - `mise install ubi:Vaduz/agents-harness@v0.3.2` が ubi の非推奨の警告（mise 2026.8.10。「deprecated … Use the github backend
+    instead … This will be removed in mise 2027.1.0」）を出した。`github:Vaduz/agents-harness` は同じ一覧と
     資格情報の扱いで、警告を出さなかった。private の Release の一覧は、GITHUB_TOKEN か HOME の gh の設定（hosts.yml）のどちらか
     一方で取れ、どちらも無いと 404。
   - 試験用の crate（include_dir・toml 0.9・serde_json・regex・子プロセスの git）を、cargo-zigbuild で x86_64・aarch64 の
