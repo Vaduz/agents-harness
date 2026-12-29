@@ -185,7 +185,7 @@ pathspec を要求しない、commit 前の検査を入れない、GitHub を使
     数えず、確認しない旨を注に出す（読める形の工程が 1 つも無ければ `skipped`）。渡した secret の在否とその権限は手元から
     見えないので、確認しない。
 - `[docs]` — 文書の検査 4 本が共有する設定（→ [文書の書き方](./documentation.md#文書の書き方)）。
-  `enabled` は 4 本すべてを切る。
+  `enabled = false` は、`harness docs`・`markup`・`terms`・`claims`・`drift` の 5 つを止める。
   - `require_anchor` — `.md` へのリンクに見出しを要求する。
   - `require_index_coverage` — 目次が `roots` 直下の見出しを取りこぼしていないか見る。
   - `require_adr_qualifier` — 外部の ADR を `<リポジトリ名> の ADR NNNN`（英語では `<リポジトリ名>'s ADR NNNN`）と

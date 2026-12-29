@@ -1044,13 +1044,14 @@ What is counted:
 - The documents are the tracked .md files, except those excluded by the `[docs.exempt]` tables, the files delivered by the harness, and ADRs. Sections are separated by the headings `#` to `###`.
 - The code is the tracked files whose extension is in `[docs] drift_extensions`, except those that start with a prefix of `[docs] drift_exclude`.
 - Read the number, not the rate: when documents are fixed in separate commits, the rate is 100%. A section that refers to more paths ranks higher.
+- With [docs] enabled = false, nothing is checked.
 
 Options:
     --min 20  print only the sections with at least this number
     --top 25  number of sections to print
 
 Exit codes:
-    0  printed (also when no section matched)
+    0  printed (also when no section matched), or [docs] enabled = false
     2  unknown flag
 
 For details, see src/agents_harness/locales/en/docs/documentation.md#of-the-periodic-review-only-identifiers-block-a-commit.
@@ -1157,7 +1158,7 @@ Only what the label of a link names is compared with the target. Whether the con
 
 Forms printed (A to C are mismatches, D and E are candidates to read):
 - A  the file name in the label differs from the file name of the target.
-- B  the ADR number in the label differs from the number of the target ADR. Links whose label is only a number are compared (not one followed by text, as in `the one after ADR NNNN`).
+- B  the ADR number in the label differs from the number of the target ADR. Links whose label is only an ADR number (`NNNN` or `ADR NNNN`) are compared (not one followed by text, as in `the one after ADR NNNN`).
 - C  the section name in the label (`document / section`) differs from the anchor. A difference in numbers, or a label with only part of the section name, is not a mismatch.
 - D  the status of the target ADR has a word that marks it as withdrawn. The part that says it replaces another is left out. The number of ADRs without a status line is printed too.
 - E  links inside a section added later as an update (an addendum and the like). The first heading of a file does not count.

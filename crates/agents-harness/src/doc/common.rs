@@ -94,6 +94,14 @@ pub fn reset() {
     UNREADABLE.with_borrow_mut(BTreeSet::clear);
 }
 
+/// The one line of `claims` and `drift` when `[docs] enabled = false`.
+pub fn nothing_checked_text() -> String {
+    msg!(
+        "doc.nothing_checked",
+        "[docs] enabled = false なので、何もチェックしない"
+    )
+}
+
 /// The note "files with names that are not UTF-8 are not looked at", added to the summary line. Empty if none was
 /// excluded.
 pub fn unreadable_note() -> String {

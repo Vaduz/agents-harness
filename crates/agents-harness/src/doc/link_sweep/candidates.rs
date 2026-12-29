@@ -1,6 +1,6 @@
 //! Forms D and E, the sortings of what to read (they are not judgments). Form D lists the ADRs that the links point to
-//! and that are not "accepted" (candidates to read), and form E lists the links inside the sections added later as
-//! updates (how to read them).
+//! and whose status holds a word of withdrawal (candidates to read), and form E lists the links inside the sections
+//! added later as updates (how to read them).
 
 use std::collections::HashMap;
 use std::path::Path;
@@ -74,7 +74,7 @@ fn status_of(root: &Path, target: &str, cache: &mut HashMap<String, Option<Statu
     status
 }
 
-/// Form D — the target ADR is not "accepted" (a candidate to read). Returns (for each ADR, (status, the lines pointing
+/// Form D — the status of the target ADR holds a word of withdrawal (a candidate to read). Returns (for each ADR, (status, the lines pointing
 /// to it), in the order of appearance, and the number of ADRs without a status line).
 pub(super) fn form_d(rows: &[Entry], root: &Path) -> (Vec<(String, Status, Vec<Entry>)>, usize) {
     let mut cache = HashMap::new();
