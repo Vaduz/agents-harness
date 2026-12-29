@@ -124,29 +124,39 @@ GraphQL が使えない環境（Claude Code のクラウドのセッション）
 
 # 割り当てと報告
 
-割り当ての形は 3 つ。
+割り当ての規則は次のとおり。
 
-- 1 つの clone に 1 つの Issue。同時に 2 本渡さない。その Issue が触る範囲が、その clone の
-  担当範囲になる。
-- 範囲が重なる Issue は同時に出さない。順序は Organizer が先に決めて、それぞれに伝える。
-  重なりに気づいた Worker は、進める前に Organizer へ報告する。
-- Issue の範囲外に手を入れる必要が出たら、入れる前に Organizer へ報告する。入れた場合は完了
-  報告にも書く。新しく書いた内容と食い違う記述の直しは範囲の内だが、ほかの担当が持つファイルなら直す前に Organizer へ知らせる
-  （→ [文書の書き方 / 新しく書いた内容と食い違う既存の文書は同じ変更で直す](./documentation.md#新しく書いた内容と食い違う既存の文書は同じ変更で直す)）。
+- 1 つの clone に割り当てる Issue は、同時に 1 つである。その Issue が変更する範囲が、その clone の担当範囲になる。
+- 範囲が重なる Issue は、同時に割り当てない。順序は Organizer が先に決めて、それぞれの Worker に伝える。
+- 重なりに気づいた Worker は、先に進む前に Organizer へ報告する。
+- Issue の範囲外を変更する必要があるときは、変更する前に Organizer へ報告する。変更した場合は、完了報告にも書く。
+- 新しく書いた内容と食い違う記述の直しは、範囲内である。ただし、ほかの担当が持つファイルは、直す前に Organizer へ知らせる（→
+  [文書の書き方 / 新しく書いた内容と食い違う既存の文書は同じ変更で直す](./documentation.md#新しく書いた内容と食い違う既存の文書は同じ変更で直す)）。
+- 基準値は割り当てに書かない（→ [Issue の書き方](#issue-の書き方)）。
 
-割り当てと報告は `harness tasks` で行う。どの clone がどの Issue を持ち、今どの段階か（作業中・報告済み・終了）を、機械が、clone の外の追記だけの記録に持ち、記録を頭から読んで決める。Organizer が `harness tasks assign <Issue> --worker <番号>` で割り当て、報告を `accept` で受け入れるか `reject --reason` で差し戻し、
-担当を付け替える前に `withdraw` で取り下げる。Worker が `harness tasks report` で報告する。`list` は、Worker ごとの担当とセッションの今の状態を出す。
-`assign`・`reject`・`report` は、記録を書くことと相手へ伝えること（`harness message` の道）を 1 つのコマンドで行い、機械が次を断る: 終わっていない担当を持つ clone への割り当て（1 つの clone に 1 つの Issue）・
-ほかの clone が持つ Issue への割り当て・commit していない変更かどの remote にも無い commit が在る clone の報告。伝えた後に記録を書けなかったときは、どの段まで済んだかと、記録だけを足す打ち方を出して止まる
-（そのまま打ち直すと二重に届く）。Codex の Worker が sandbox の中から打つ `report` は、送り箱を通って記録される。
-`report` と watch の知らせは、役割を持たない手で起動した Organizer のペインにも届き、別のリポジトリの Organizer には届かない。
-担当中の Worker のセッションが無いとき、報告しないまま長く idle でいるときは、watch が Organizer に 1 回だけ知らせる。付け替えと再起動は Organizer が判断する（clone に作業途中の変更が残っているかもしれないため）。
-再起動した Worker は、SessionStart の知らせで自分の担当を知る。
+割り当てと報告は `harness tasks` で行う。サブコマンド、オプション、記録の保存先は `harness tasks --help` にある。
 
-バージョンアップした後と再起動した後は、Organizer が Worker 全員に `harness version` を打たせ、固定したバージョンと導入済みのバージョンが合っているかを確認して、答えない Worker のペインを再起動する。
+- Organizer は、`harness tasks assign <Issue> --worker <番号>` で割り当てる。
+- Organizer は、報告を `accept` で受け入れるか、`reject --reason` で差し戻す。
+- Organizer は、担当を別の clone に移す前に、`withdraw` で取り下げる。
+- Worker は、`harness tasks report` で報告する。
+- `list` は、Worker ごとの担当と、そのセッションの現在の状態を表示する。
+- `assign`・`reject`・`report` は、記録を書くことと相手への送信を 1 つのコマンドで行う。
 
-基準値（判定表の件数や点検のセル数）は渡さない。着手前に Worker が自分の clone で測る。渡した
-数字は測った時点のもので、別の Issue が入った時点でずれる。
+次の操作は、`harness tasks` が拒否する。
+
+- 終わっていない担当を持つ clone への割り当て。
+- ほかの clone が持つ Issue の割り当て。
+- commit していない変更か、どの remote にも無い commit がある clone からの報告。
+
+担当の知らせは次のように届く。
+
+- `report` と watch の知らせは、Organizer の clone で動いているセッションに届く。
+- 担当中の Worker のセッションが無いときと、報告しないまま長く idle のときは、watch が Organizer に 1 回だけ知らせる。
+- 担当の付け替えと再起動は、Organizer が判断する。clone に作業途中の変更が残っている可能性があるためである。
+- 再起動した Worker は、SessionStart の知らせで自分の担当を確認する。
+
+バージョンアップした後と再起動した後は、Organizer が Worker 全員に `harness version` を実行させる。固定したバージョンと導入済みのバージョンが一致するかを確認し、答えない Worker のペインを再起動する。
 
 # レビューと受け入れ
 
@@ -259,12 +269,14 @@ Worker もユーザ本人に確認してよい。指示そのものを書き換�
 
 # Issue の書き方
 
-Organizer が書く。項目は 5 つ。
+Issue は Organizer が書く。項目は次の 5 つである。
 
-- 症状 — 実測を添える。どの clone で何を回して何が出たか。
-- やること — 変える対象。
-- 確認方法 — 完了と見なす条件。
-- 注意 — 触ってはいけない範囲と、同時に走っている Issue との順序。
-- 出どころ — 何を読んでそう判断したか。
+- 症状: 実測を付ける。どの clone で何を実行して、何が出たか。
+- やること: 変える対象。
+- 確認方法: 完了と見なす条件。
+- 注意: 触ってはいけない範囲と、同時に進んでいる Issue との順序。
+- 出どころ: 何を読んでそう判断したか。
 
-直し方と基準値は書かない。先に直し方を決めると、測る前に実装が始まる。
+直し方は書かない。先に直し方を決めると、測定の前に実装が始まる。
+
+基準値（テーブルテストの件数や、点検の観点の数）は、Issue にも割り当てにも書かない。Worker が着手の前に自分の clone で測る。書いた数値は測った時点のもので、別の Issue が merge されると合わなくなる。

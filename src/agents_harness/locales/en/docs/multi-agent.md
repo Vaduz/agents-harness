@@ -155,26 +155,46 @@ form is the one in GitHub's REST documentation.
 
 # Assignment and reports
 
-There are 3 rules for assignments.
+The rules of assignment are as follows.
 
-- One Issue per clone. Do not hand over 2 at the same time. The range that the Issue touches becomes the area of
-  responsibility of that clone.
-- Issues whose ranges overlap are not assigned at the same time. The Organizer decides the order first and tells
-  each Worker. A Worker that notices an overlap reports it to the Organizer before proceeding.
-- When something outside the scope of the Issue needs to be changed, report it to the Organizer before changing
-  it. If it was changed, write it in the completion report as well. Fixing a passage that contradicts newly written text is inside the scope, but tell the Organizer before editing a file that another task holds
-  (→ [Writing documents / Fix existing documents that contradict newly written text in the same change](./documentation.md#fix-existing-documents-that-contradict-newly-written-text-in-the-same-change)).
+- One clone is assigned one Issue at a time. The range that the Issue changes becomes the area of responsibility of
+  that clone.
+- Issues whose ranges overlap are not assigned at the same time. The Organizer decides the order first and tells each
+  Worker.
+- A Worker that notices an overlap reports it to the Organizer before going on.
+- When something outside the scope of the Issue needs to be changed, report it to the Organizer before changing it. If
+  it was changed, write it in the completion report as well.
+- Fixing a passage that contradicts newly written text is inside the scope. Before editing a file that another task
+  holds, however, tell the Organizer (→
+  [Writing documents / Fix existing documents that contradict newly written text in the same change](./documentation.md#fix-existing-documents-that-contradict-newly-written-text-in-the-same-change)).
+- Do not write baseline values in an assignment (→ [Writing an Issue](#writing-an-issue)).
 
-Assignments and reports go through `harness tasks`. Which clone holds which Issue, and how far it has come (working, reported, done), is kept by the machine in an append-only record outside the clones, and is decided by reading the record from the top. The Organizer assigns with `harness tasks assign <Issue> --worker <number>`, accepts a report with `accept` or sends it back with `reject --reason`, and withdraws a task with `withdraw` before moving it to another clone. A Worker reports with `harness tasks report`. `list` shows each Worker's task and the current state of its session.
-`assign`, `reject` and `report` write the record and tell the other side (the way of `harness message`) in one command, and the machine refuses: an assignment to a clone that holds an Issue that is not done (one Issue per clone), an assignment of an Issue that another clone holds, and a report from a clone with changes that are not committed or commits that are on no remote. When the message was sent but the record could not be written, the command stops and says which stage is done and how to write only the record (retyping it as it was would deliver the message twice). A `report` that a Codex Worker types inside the sandbox is recorded through the outbox.
-`report` and the watch's notices also reach an Organizer pane that was started by hand and has no role, and they do not reach another repository's Organizer.
-When the session of a Worker that holds a task is gone, or the Worker stays idle for a long time without reporting, the watch tells the Organizer once. Reassigning and restarting are the Organizer's to decide (the clone may hold work that is not committed). A restarted Worker learns its own task from the SessionStart notice.
+Assignments and reports go through `harness tasks`. The subcommands, the options and where the record is kept are in
+`harness tasks --help`.
 
-After a version upgrade and after a restart, the Organizer has every Worker run `harness version`, checks that the pinned version and the installed version match, and restarts the panes of the Workers that do not answer.
+- The Organizer assigns with `harness tasks assign <Issue> --worker <number>`.
+- The Organizer accepts a report with `accept`, or sends it back with `reject --reason`.
+- The Organizer withdraws a task with `withdraw` before moving it to another clone.
+- A Worker reports with `harness tasks report`.
+- `list` shows each Worker's task and the current state of its session.
+- `assign`, `reject` and `report` write the record and send to the other side in one command.
 
-Baseline values (the number of decision table rows or the number of doctor cells) are not handed over. The Worker
-measures them in its own clone before starting. A handed-over number is from the time it was measured and becomes
-outdated when another Issue is merged.
+`harness tasks` refuses the following.
+
+- An assignment to a clone that holds a task that is not done.
+- An assignment of an Issue that another clone holds.
+- A report from a clone with changes that are not committed or commits that are on no remote.
+
+Notices about tasks arrive as follows.
+
+- `report` and the watch's notices reach the sessions running in the Organizer's clone.
+- When the session of a Worker that holds a task is gone, or the Worker stays idle for a long time without reporting,
+  the watch tells the Organizer once.
+- Reassigning and restarting are the Organizer's to decide, because the clone may hold work that is not committed.
+- A restarted Worker confirms its own task from the SessionStart notice.
+
+After a version upgrade and after a restart, the Organizer has every Worker run `harness version`, checks that the
+pinned version and the installed version match, and restarts the panes of the Workers that do not answer.
 
 # Review and acceptance
 
@@ -300,13 +320,16 @@ A request at a fixed time (`harness schedule`) is delivered by the watch to the 
 
 # Writing an Issue
 
-The Organizer writes them. There are 5 items.
+The Organizer writes Issues. There are the following 5 items.
 
 - Symptom: with measurements. In which clone, what was run, and what came out.
 - What to do: what to change.
 - How to confirm: the conditions under which it is considered complete.
-- Notes: the ranges that must not be touched, and the order relative to Issues running at the same time.
+- Notes: the ranges that must not be touched, and the order relative to Issues in progress at the same time.
 - Source: what was read to make that judgment.
 
-How to fix it and baseline values are not written. If the fix is decided first, implementation starts before
-measurement.
+Do not write how to fix it. If the fix is decided first, implementation starts before measurement.
+
+Write baseline values (the number of decision table rows or the number of aspects of the doctor) neither in an Issue
+nor in an assignment. The Worker measures them in its own clone before starting. A written number is from the time it
+was measured and stops matching when another Issue is merged.

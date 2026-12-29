@@ -430,8 +430,8 @@ en_hash = "9d5e9186b136"
 file = "src/agents_harness/docs/multi-agent.md"
 ja = "割り当てと報告"
 en = "assignment-and-reports"
-ja_hash = "29241f1a1027"
-en_hash = "c47b1f64c302"
+ja_hash = "4cb7d7a87800"
+en_hash = "614021971736"
 
 [[section]]
 file = "src/agents_harness/docs/multi-agent.md"
@@ -493,8 +493,8 @@ en_hash = "7152be5b16b4"
 file = "src/agents_harness/docs/multi-agent.md"
 ja = "issue-の書き方"
 en = "writing-an-issue"
-ja_hash = "4ce7355f67cd"
-en_hash = "9e7460228e18"
+ja_hash = "8499f8df45f4"
+en_hash = "45195fe5095f"
 
 [[section]]
 file = "src/agents_harness/docs/layout.md"
