@@ -178,8 +178,8 @@ en_hash = "684c9caf2389"
 file = "src/agents_harness/docs/configuration.md"
 ja = "設定ファイル"
 en = "the-settings-file"
-ja_hash = "e48eed5031e5"
-en_hash = "4ce7ca9558cd"
+ja_hash = "4a704d32f1a2"
+en_hash = "83b46e304acb"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"

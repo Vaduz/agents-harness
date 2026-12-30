@@ -2,7 +2,7 @@
 
 use crate::i18n::{self, Lang};
 use crate::{
-    agents, checks, config, configure, coverage, data, dev, devtools, doc, hooks, lint, message, msg, msg_in,
+    agents, args, checks, config, configure, coverage, data, dev, devtools, doc, hooks, lint, message, msg, msg_in,
     node_checks, phases, publish_check, recall, restart, schedule, size, skill, start, stats, stop, tasks, tmp_clean,
     watch, workers,
 };
@@ -2172,6 +2172,7 @@ pub fn run(args: &[String]) -> i32 {
     // The bun destination (the TypeScript checkers) writes out the bundled .ts and starts it with bun
     // (→ docs/decisions/languages.md#typescript-の検査器は同梱の-ts-をバージョンごとの-cache-に書き出して-bun-で起動する).
     if let Kind::Bun(target) = command.kind {
+        write_settings_notice(command.name, rest);
         return node_checks::run(command.name, target, &(command.text)(), rest);
     }
     let Some((describe, main)) = ported(command.name) else {
@@ -2202,7 +2203,23 @@ pub fn run(args: &[String]) -> i32 {
     if matches!(command.name, "message" | "tasks") && !asks_help {
         i18n::language::force_english();
     }
+    if !asks_help {
+        write_settings_notice(command.name, rest);
+    }
     main(rest)
+}
+
+/// The subcommands that say themselves that the settings file cannot be read: `doctor` (item T02), `start` and
+/// `publish-check` (both stop and print a reason that names the file). The hooks do not reach this table's lookup (they return
+/// above) and put it in `systemMessage`.
+const SAY_IT_THEMSELVES: &[&str] = &["doctor", "start", "publish-check"];
+
+/// The one place where a subcommand says that the settings file cannot be read, so that a subcommand added later says it
+/// too. Nothing is written for a request for the description.
+fn write_settings_notice(name: &str, rest: &[String]) {
+    if !SAY_IT_THEMSELVES.contains(&name) && !args::wants_help(rest) {
+        config::notice::write();
+    }
 }
 
 fn run_hook(rest: &[String]) -> i32 {
