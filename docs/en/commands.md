@@ -59,6 +59,7 @@ Subcommands:
     message           sends messages between Claude and Codex sessions
     tasks             records the Workers' tasks, and sends assignments, reports and rejections
     recall            searches the saved messages and commands of sessions
+    records           adopt or set aside the records (tasks, conversations, schedule) of a repository that was moved or made again
     phases            shows the commands that the settings run at set points
     schedule          lists and approves the requests sent to the Organizer at set times
     stats             tallies the watch and task records into tables and an HTML file
@@ -1288,6 +1289,7 @@ The conversation of open:
 - --new opens a new conversation. Use it when the previous conversation should not be continued. A Codex Worker takes only --new.
 - --resume opens the transcript of the clone (`<id>.jsonl` under `~/.claude/projects/`) that was written last.
 - --resume <conversation id> opens that conversation. The id is a lower-case UUID, and the clone needs its transcript.
+- When another repository used the path of the clone before, --resume without an id chooses only a conversation that the records of this repository name.
 - --check lists the candidates, newest first, and shows whether one matches the conversation that the task record holds.
 
 The values of set:
@@ -1487,6 +1489,7 @@ import:
 - Nothing is imported automatically. Claude deletes conversation records older than 30 days by default, so run it before they go.
 - The sessions taken are those whose working directory, as the record says, is the Organizer's clone or a Worker's clone of the repository (or under one). Those of a clone that was deleted or moved are not taken.
 - The records of subagents and those older than keep_days are not imported. No role is recorded.
+- When another repository used the path before, a conversation that its records name is not imported. A conversation that no records name cannot be told apart.
 - Running it twice does not add an item twice.
 - --check only counts and writes nothing. With [recall] enabled = false, nothing is imported and the exit code is 1.
 
@@ -1496,6 +1499,42 @@ Exit codes:
     2  a mistake in the arguments
 
 For details, see src/agents_harness/locales/en/docs/configuration.md#the-recall-section.
+```
+
+### records
+
+```text
+records — adopt or set aside the records (tasks, conversations, schedule) of a repository that was moved or made again
+
+Shows which clone the records kept outside the clones (tasks, saved conversations, schedule) belong to, and adopts or sets aside the records of a repository that was moved or made again.
+
+    harness records list
+    harness records adopt <name> [--check]
+    harness records set-aside [--check]
+
+Subcommands:
+- list: shows the owner of the records under this repository's key, and the records from other places (name, former clone, origin, counts, why they match). Writes nothing.
+- adopt: makes the records of <name> those of this repository. When <name> is this repository's key, no record moves, and the records under the key become those of this clone.
+- set-aside: moves the records under this repository's key out of the way.
+
+Ownership:
+- Each of them runs in the Organizer's clone. adopt and set-aside change state of the whole machine, so an agent runs them only after the user has agreed.
+- The owner of the records is decided by agents-harness/repository-id in the clone's git directory and agents-harness/repos/<key>.json outside the clones. When the owner is another repository, the records are not shown and nothing is added to them.
+- adopt does not take records when another clone stands where they were kept. Records that are not certainly those of this clone do not bring the approvals of the schedule along.
+
+Nothing is deleted. Records that were set aside, and the logs from before a rewrite, stay under agents-harness/set-aside/ (under XDG_STATE_HOME, or under ~/.local/state when it is not set).
+
+A version of the harness that does not read the owner of records shows and appends to records of another owner as well. Upgrade the other clones on the same machine too.
+
+Options:
+    --check   adopt and set-aside: show what would be done, and write nothing
+
+Exit codes:
+    0  done, or there is nothing to do
+    1  refused, or failed
+    2  a mistake in the arguments
+
+For details, see src/agents_harness/locales/en/docs/multi-agent.md#records-after-a-clone-is-moved.
 ```
 
 ### phases

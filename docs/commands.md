@@ -59,6 +59,7 @@ harness のサブコマンドの一覧と、それぞれの `-h` の出力。サ
     message           Claude と Codex のセッションの間でメッセージを送る
     tasks             Worker の担当を記録し、割り当て・報告・差し戻しを相手に送る
     recall            保管したセッションの発言と、実行したコマンドを探す
+    records           移した・作り直したリポジトリの記録（担当・会話・予定）を引き継ぐか、退避する
     phases            設定に書いた、決まった時点で実行するコマンドを表示する
     schedule          決まった時刻に Organizer に送る依頼を表示して承認する
     stats             watch の記録と担当の記録を集計して、表と HTML のファイルに出力する
@@ -1284,6 +1285,7 @@ open の会話:
 - --new は新しい会話で開く。続けない方がよい会話があるときに使う。Codex の Worker は --new だけ。
 - --resume は、その clone の会話の記録（`~/.claude/projects/` の下の `<id>.jsonl`）のうち、最後に書かれたものを開く。
 - --resume <会話の id> は、指定した会話を開く。id は小文字の UUID で、その clone の記録が必要。
+- clone のパスを前に別のリポジトリが使っていたとき、id の無い --resume は、このリポジトリの記録にある会話だけを選ぶ。
 - --check は、候補を新しい順に表示し、担当の記録が持つ会話と一致するかも表示する。
 
 set の値:
@@ -1483,6 +1485,7 @@ import:
 - 自動では実行しない。Claude は既定で 30 日より古い会話の記録を削除するので、その前に実行する。
 - 対象は、記録の作業ディレクトリが、そのリポジトリの Organizer の clone か Worker の clone（の下）のセッション。削除した clone と移動した clone の分は対象外。
 - subagent の記録と、keep_days より古い記録はインポートしない。役割は記録しない。
+- パスを前に別のリポジトリが使っていたときは、そのリポジトリの記録にある会話をインポートしない。どの記録にも無い会話は区別できない。
 - 2 回実行しても、件は増えない。
 - --check は、数えるだけで何も書かない。[recall] enabled = false なら、インポートせずに終了コード 1 で終わる。
 
@@ -1492,6 +1495,42 @@ import:
     2  引数の誤り
 
 詳しくは src/agents_harness/docs/configuration.md#recall-の節 を参照。
+```
+
+### records
+
+```text
+records — 移した・作り直したリポジトリの記録（担当・会話・予定）を引き継ぐか、退避する
+
+clone の外に保存した記録（担当・保管した会話・予定）が、どの clone のものかを表示し、移した・作り直したリポジトリの記録を引き継ぐか、退避する。
+
+    harness records list
+    harness records adopt <名前> [--check]
+    harness records set-aside [--check]
+
+サブコマンド:
+- list: このリポジトリの key の下の記録の持ち主と、ほかの場所の記録（名前・前の clone・origin・件数・一致の理由）を表示する。何も書かない。
+- adopt: <名前> の記録を、このリポジトリの記録にする。<名前> がこのリポジトリの key のときは、記録を動かさず、key の下の記録をこの clone のものにする。
+- set-aside: このリポジトリの key の下の記録を退避する。
+
+持ち主:
+- どれも Organizer の clone で実行する。adopt と set-aside はマシン全体の状態を変えるので、エージェントは、ユーザが同意してから実行する。
+- 記録の持ち主は、clone の git ディレクトリの agents-harness/repository-id と、clone の外の agents-harness/repos/<key>.json で決める。持ち主が別のリポジトリのとき、記録は表示せず、書き足さない。
+- adopt は、記録の場所に別の clone があるときは引き継がない。この clone のものと確定できない記録は、予定の承認を引き継がない。
+
+何も削除しない。退避した記録と、書き換える前のログは agents-harness/set-aside/ に残る（XDG_STATE_HOME の下。無ければ ~/.local/state の下）。
+
+記録の持ち主を確認しないバージョンのハーネスは、持ち主が別の記録も表示し、書き足す。同じマシンのほかの clone もバージョンアップする。
+
+オプション:
+    --check   adopt・set-aside: 何をするかを表示し、何も書かない
+
+終了コード:
+    0  実行した、または実行する対象が無い
+    1  拒否した、または失敗した
+    2  引数の誤り
+
+詳しくは src/agents_harness/docs/multi-agent.md#clone-を移したときの記録 を参照。
 ```
 
 ### phases
