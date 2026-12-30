@@ -343,7 +343,7 @@ push の形と、ハーネスのリポジトリ（配布元）では行わない
 `harness tasks accept` も実行しない。
 
 1. 担当を受け入れた後に確認する。
-   - `[harness] auto_update = false` なら行わない。ユーザの指示があるときだけ、2 番から行う。
+   - `[harness] auto_update = false` のときは、この手順（1 番から 8 番）を、ユーザの指示があるときだけ行う。
    - ワーキングツリーに変更が無い既定のブランチで、`git pull --ff-only` を実行し、続けて
      `src/agents_harness/bin/bootstrap sync --to latest --check` を実行する。
    - 出た最新の Release が固定より新しいときだけ、次へ進む。固定と同じか古いとき・最新が分からないときは、何もしない。固定は下げない。
@@ -380,7 +380,7 @@ push の形と、ハーネスのリポジトリ（配布元）では行わない
 Worker の数は、`src/agents_harness/bin/bootstrap workers` で、設定の `[launch]` の `min_workers`（最小）と `max_workers`（最大）の
 範囲の中で追加と削除をする。今の数と範囲は `harness workers list` で見る。範囲を書き換えるのはリポジトリの持ち主で、このセッションは設定を直さない。
 
-追加する。
+追加は、次のように行う。
 
 - 次の 4 つをすべて満たすときに、`src/agents_harness/bin/bootstrap workers add` を実行する。
   1. 割り当てたい Issue がある。
@@ -392,7 +392,7 @@ Worker の数は、`src/agents_harness/bin/bootstrap workers` で、設定の `[
 - 起動した Claude の Worker は ListAgents に載る。名前を確認してから、Issue を渡す。
 - Codex の Worker（`--agent codex`）は、ユーザが求めたときだけ追加する。ListAgents に載らず、`harness message` で連絡する。
 
-削除する。
+削除は、次のように行う。
 
 - Issue を閉じて担当を受け入れた時点で、渡す Issue が無く、数が最小を超えていれば、`src/agents_harness/bin/bootstrap workers remove --worker <番号>` を
   実行する。`--closed` は実行しない。
@@ -449,7 +449,7 @@ Worker だけを開き、担当の途中の clone は開かない。次の順で
   - `tmux capture-pane -p -t <ペイン>` で画面を見る。
   - 開いている画面が読めるときだけ、`Escape` で閉じる。分からないときは、ユーザに聞く。
 
-動いている Worker の値を、明示した値に替える。
+動いている Worker の値を明示した値に替えるときは、次のようにする。
 
 - 明示した値に替えるのは、ユーザの指示があるときだけである。
 - `src/agents_harness/bin/bootstrap workers set --worker <番号> [--model <名前>] [--effort <段階>]` を実行する。先に `--check` を付ける。
@@ -509,7 +509,7 @@ Worker の全員が動いているかを確認する。
 承認を得てから答える。これはユーザの決定である（→ agents-harness の docs/decisions/restart.md の「新しく始める Codex が信頼の画面で
 止まったことを workers add と restart が出力に出す」と「新しく始める Claude がフォルダの信頼の確認で止まったことを workers add と restart が出力に出す」）。
 
-両方に共通する規則。
+次の規則は、両方の画面に共通する。
 
 - このセッションが答えてよいのは、ハーネスが作った Worker の clone（`harness workers add` が用意した、このリポジトリの隣の
   `<名前><番号>`）の画面だけである。
@@ -680,12 +680,12 @@ Worker が、ユーザ本人の確認を求める選択肢（AskUserQuestion）�
   - 背景: なぜ必要か・何を待っているか・関係する Issue と PR の番号。Organizer が自分で済ませられない理由も書く。
 - 操作が不要なときは、`ユーザの操作: 無し` の 1 行だけを書き、項目は作らない。
 
-代行した確認。
+代行した確認は、次のように書く。
 
 - Organizer がユーザの代わりに済ませた確認（信頼の画面への返答。「Worker の信頼の画面」）は、ユーザの操作ではない。
 - 表と `ユーザの操作:` の後ろに、`代行した確認:` として 1 行ずつ書く。無ければ、行ごと書かない。
 
-表と報告の扱い。
+表と報告は、次のように扱う。
 
 - 表の前や後ろに、状態を繰り返す文を足さない。状態の説明は表の列に収め、列に収まらない事情だけを背景に書く。
 - 列の名前・段階の語・`ユーザの操作:`・`代行した確認:` は、ユーザへの応答の言語で書く。ここに日本語で書いた語は、応答の言語が

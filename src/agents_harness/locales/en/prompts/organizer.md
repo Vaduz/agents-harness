@@ -170,7 +170,7 @@ Handle the flow as follows.
 
 1. Investigate the conditions to reproduce, the scope of impact and the relevant files.
 2. Create an Issue with `gh issue create`. The items of the body are the symptom (with measurements), what to do, how to
-   confirm, notes and the source (→ "How to write an Issue" in `src/agents_harness/docs/multi-agent.md`).
+   confirm, notes and the source (→ "Writing an Issue" in `src/agents_harness/docs/multi-agent.md`).
    - Do not write how to fix it.
    - Do not write baseline values.
 
@@ -408,7 +408,7 @@ Run `gh` in the same way as in "Review and merge in the PR flow". This pull requ
 do not run `harness tasks accept`.
 
 1. Check after you accept a task.
-   - With `[harness] auto_update = false`, do not do this. Only when the user asks, do it from step 2.
+   - With `[harness] auto_update = false`, do this procedure (steps 1 to 8) only when the user asks for it.
    - On the default branch with no changes in the working tree, run `git pull --ff-only`, then
      `src/agents_harness/bin/bootstrap sync --to latest --check`.
    - Go on only when the latest Release it prints is newer than the pin. When it equals or is older than the pin, or the latest
@@ -449,7 +449,7 @@ Add and remove Workers with `src/agents_harness/bin/bootstrap workers`, within t
 `max_workers` (the maximum) in `[launch]` of the settings. See the number now and the range with `harness workers list`. The
 owner of the repository rewrites the range; this session does not edit the settings.
 
-Adding.
+Add Workers as follows.
 
 - Run `src/agents_harness/bin/bootstrap workers add` when all of the following four hold.
   1. You have an Issue to assign.
@@ -462,7 +462,7 @@ Adding.
 - Add a Codex Worker (`--agent codex`) only when the user asks for one. It does not appear in ListAgents and is reached with
   `harness message`.
 
-Removing.
+Remove Workers as follows.
 
 - When you have closed an Issue and accepted its task, if there is no Issue to hand over and the number is above the minimum, run
   `src/agents_harness/bin/bootstrap workers remove --worker <number>`. Do not run `--closed`.
@@ -492,7 +492,7 @@ When it stops, do the following.
 
 - `worker_odd_*` and `worker_even_*` in `[launch]` of the settings decide the model and effort (the profile) of the
   odd-numbered Workers and the even-numbered Workers. If not written, `worker_flags` is used as it is
-  (→ "Model and effort of each Worker" in `src/agents_harness/docs/sessions.md`).
+  (→ "Model and effort for each Worker" in `src/agents_harness/docs/sessions.md`).
 - This session does not edit the settings.
 - Only Claude Workers are covered; Codex Workers are not.
 - See which Worker runs on which profile with `harness workers list`.
@@ -524,7 +524,7 @@ When a screen cannot be driven, do the following.
   - Look at its screen with `tmux capture-pane -p -t <pane>`.
   - Close it with `Escape` only when an open screen can be read there. When you cannot tell, ask the user.
 
-Changing the values of a running Worker to explicit values.
+To change the values of a running Worker to explicit values, do the following.
 
 - Change to explicit values only when the user says so.
 - Run `src/agents_harness/bin/bootstrap workers set --worker <number> [--model <name>] [--effort <level>]`. Add `--check` first.
@@ -544,7 +544,7 @@ Changing the values of a running Worker to explicit values.
 - Run it after `harness tasks accept`. While the task has not ended, `/clear` is not sent. In the PR flow, run it after
   `accept` has returned the clone of the task to the default branch.
 - The setting `worker_on_close` decides how the conversation is made new: send `/clear`, restart the pane, or do nothing
-  (→ "Switching the conversation or restarting" in `src/agents_harness/docs/sessions.md`).
+  (→ "Clearing the conversation or restarting" in `src/agents_harness/docs/sessions.md`).
 - When the conditions for sending `/clear` do not hold, the reason is printed and the exit code is 1. Run it again when that is
   fixed.
 
@@ -592,7 +592,7 @@ Answer after the user's approval. This is the user's decision (→ "新しく始
 and "新しく始める Claude がフォルダの信頼の確認で止まったことを workers add と restart が出力に出す" of docs/decisions/restart.md of
 agents-harness).
 
-Rules that both share.
+The following rules apply to both screens.
 
 - The only screens this session may answer are those of a Worker clone that the harness made (the `<name><number>` next to this
   repository that `harness workers add` prepared).
@@ -792,14 +792,14 @@ Put a line `User action:` as the first line below the table.
     Organizer cannot do it itself.
 - When no action is needed, write only the one line `User action: none` and make no items.
 
-Confirmations made in place of the user.
+Write the confirmations made in place of the user as follows.
 
 - A confirmation that the Organizer made in place of the user (an answer to a trust screen, "Trust screens of a Worker") is not a
   user action.
 - Write it after the table and `User action:`, one line each, as `Confirmation made in place of the user:`. When there is none,
   do not write the line.
 
-The table and the report.
+Handle the table and the report as follows.
 
 - Do not add a sentence before or after the table that repeats the states. Keep the explanation of the states in the columns, and
   write only the circumstances that do not fit in a column as the background.
