@@ -163,8 +163,10 @@ How to merge seeds you edited, decline units you do not need, and record files t
 [docs/en/commands.md / template](./commands.md#template) (the output of `harness template -h`).
 
 The two settings files (`.config/agent-harness.toml` and `.config/agent-harness-cases.toml`) no longer conflict when the template
-changes the comment of a key for which the repository wrote a value. They still conflict when the template changes the default or the
-name of a key you wrote, when both changed the same comment, and when the table or the order of added lines cannot be decided.
+changes the comment of a key for which the repository wrote a value, or adds comment lines where `harness config set` added the line of
+a value: the value stays above the comment. They still conflict when the template changes the default or the name of a key you wrote,
+when both changed the same comment, and when the table or the order of added lines cannot be decided (such as when you also added a
+comment of your own there, or the template also added a key).
 For a merged file, the content of the bundled version is also written to a git object. A repository that merged before this was written, another clone and a clone after
 `git gc` do not have it, so a second change of the same comment in a later version can conflict there.
 When the content of the version in the record cannot be read from the git of this clone, an older version is the base of the merge.

@@ -1369,8 +1369,10 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //   it is an error, and nothing is written.
         // - The two settings files (.config/agent-harness.toml and .config/agent-harness-cases.toml): when the three-way merge conflicts, they are merged
         //   once more, heading by heading and key by key. A value this repository wrote does not conflict with a change of the template to the comment of
-        //   its key. A conflict stays when the template changed the default or the name of a key with a written value, when both changed the same comment,
-        //   when the table or the order of added lines cannot be decided, and when the form of the file cannot be read.
+        //   its key. Nor does a comment line that the template adds where config set added the line of a value: the value stays above the comment.
+        //   A conflict stays when the template changed the default or the name of a key with a written value, when both changed the same comment,
+        //   when the table or the order of added lines cannot be decided (such as when this repository also added a comment of its own there, or the
+        //   template also added a key), and when the form of the file cannot be read.
         // - For a merged file and a --resolved file, the content of the bundled version is also written to a git object, to be the base for the next version
         //   (not in a SHA-256 clone).
         // - No base, a conflict, a merge result that cannot be read as TOML, or an edited version in another language: the file is not changed and its unit is an error
