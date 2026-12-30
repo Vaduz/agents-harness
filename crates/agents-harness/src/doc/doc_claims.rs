@@ -18,6 +18,7 @@ use std::collections::BTreeSet;
 use super::common;
 use crate::config;
 use crate::config::value::Value;
+use crate::doc::exemptions;
 use crate::msg;
 use crate::pyjson::{self, value::Json};
 use crate::pytext;
@@ -34,7 +35,7 @@ pub fn description() -> String {
     harness claims --json     一覧を JSON で出力する（指摘があっても終了コードは 0）
 
 一覧にするもの:
-- ソースに無い識別子。バッククォートで書いた語のうち、ソースに 1 回も出てこないもの（改名か廃止で残った名前）。ソースとするファイルの拡張子は `[docs] identifier_source_extensions`。別の製品の名前や OS の定数のように残してよい語は、`[docs.identifier_placeholders]` に理由を書いて宣言する。理由が空なら宣言と見なさない。
+- ソースに無い識別子。バッククォートで書いた語のうち、ソースに 1 回も出てこないもの（改名か廃止で残った名前）。ソースとするファイルの拡張子は `[docs] identifier_source_extensions`。別の製品の名前や OS の定数のように残してよい語は、`[docs.identifier_placeholders]` に理由を書いて宣言する。理由が空なら宣言と見なさない。除外の表の項目も、理由が空なら適用しない。表と項目を 1 行で示す。
 - 数えられる主張。「3 表」「5 フェーズ」のように数を含む行と、その位置。数えるのは読む人で、コマンドは数を比較しない。単位の語は `[docs] count_units` で、空なら出力しない。
 
 ファイルを指定しないときは、`[docs.exempt]` と `[docs.claims_exempt]` の系統で外したファイルと、ハーネスが配ったファイルをチェックしない。ファイルパスの参照先は `harness docs` がチェックする。
@@ -56,8 +57,8 @@ fn read(rel: &str) -> String {
 /// The targets of the periodic review. The set shared by the four, minus the exclusions of this tool alone.
 fn claims_targets(values: &[(String, Value)]) -> Vec<String> {
     let keep = common::not_exempt(
-        &common::table_keys(values, "CLAIMS_EXEMPT"),
-        &common::table_keys(values, "CLAIMS_EXEMPT_DIRS"),
+        &exemptions::keys(values, "CLAIMS_EXEMPT"),
+        &exemptions::keys(values, "CLAIMS_EXEMPT_DIRS"),
     );
     common::target_docs(values)
         .into_iter()
@@ -82,7 +83,9 @@ pub fn collect(values: &[(String, Value)], targets: &[String]) -> Json {
         targets.to_vec()
     };
     let known = extract::known_identifiers(&config::typed::texts(values, "IDENTIFIER_SOURCE_EXTENSIONS"));
-    let declared = extract::declared_identifiers(values);
+    let declared: BTreeSet<String> = exemptions::keys(values, "IDENTIFIER_PLACEHOLDERS")
+        .into_iter()
+        .collect();
     let mut declared_all: BTreeSet<String> = BTreeSet::new();
     let mut missing = Vec::new();
     let mut seen: BTreeSet<(String, usize, String)> = BTreeSet::new();
@@ -190,6 +193,10 @@ pub fn main(args: &[String]) -> i32 {
     }
     let missing = list::rows(&report, "missing");
     println!("{}", list::headline(&report, gate));
+    let tables = ["CLAIMS_EXEMPT", "CLAIMS_EXEMPT_DIRS", "IDENTIFIER_PLACEHOLDERS"];
+    for note in exemptions::notes(&values, &[&exemptions::LEFT_OUT[..], &tables].concat()) {
+        println!("  {note}");
+    }
     for line in list::unreadable_lines(unreadable)
         .into_iter()
         .chain(list::missing_lines(missing))

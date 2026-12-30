@@ -25,6 +25,7 @@ use super::common;
 use super::report::{self, Collected, Problem};
 use crate::config;
 use crate::data;
+use crate::doc::exemptions;
 use crate::msg;
 
 /// The path of the list of the terms in the repository (the bundled copy is this path without `data::PACKAGE_PREFIX`).
@@ -59,7 +60,7 @@ pub fn description() -> String {
 語や文書を除外する:
 - 語は [docs.terms_exempt] に「語 = 理由」で追加する。
 - 経緯として古い語を含む文書は、[docs.terms_exempt_dirs] に「ディレクトリ/ = 理由」で追加する。
-- どちらも理由が空なら無効。
+- 除外の表の項目は、理由が空なら適用しない。表と項目を 1 行で示す。
 - [docs] enabled = false なら何もチェックしない。
 
 終了コード:
@@ -107,19 +108,14 @@ fn collect_with(terms: Option<&str>, select: &targets::Select) -> Collected {
         });
     }
     let harness = config::repo_root::declares_harness(root);
-    let (declared, empty) = prose::exempt_words(&values);
-    for word in empty {
-        collected.notes.push(msg!(
-            "terms.empty_reason",
-            "[docs.terms_exempt] の「{word}」は理由が空なので無効。この語もチェックする",
-            word = word
-        ));
-    }
+    let declared: BTreeSet<String> = exemptions::keys(&values, "TERMS_EXEMPT").into_iter().collect();
+    let tables = ["TERMS_EXEMPT", "TERMS_EXEMPT_DIRS"];
+    collected.notes = exemptions::notes(&values, &[exemptions::LEFT_OUT, tables].concat());
     let words: Vec<prose::Watched> = prose::watched_words(&items, harness)
         .into_iter()
         .filter(|word| !declared.contains(&word.banned))
         .collect();
-    let dirs = common::table_keys(&values, "TERMS_EXEMPT_DIRS");
+    let dirs = exemptions::keys(&values, "TERMS_EXEMPT_DIRS");
     collected.skipped = declared.len() + dirs.len();
     let targets = match select {
         targets::Select::All => targets::terms_targets(&values),

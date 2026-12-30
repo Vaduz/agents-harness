@@ -808,7 +808,7 @@ What it checks in documents:
 - In a Node.js repository, the <name> of `bun run <name>` and the like is in the scripts of package.json.
 
 Without file arguments it also checks:
-- A `<document>#<heading>` reference written in code exists. In comments of code and settings files, paths in backquotes, .md names and mentioned names exist too. A comment that refers to a document includes a heading, except when it only names the table of contents ([docs] index) or the root README.md. The code checked is set by [docs] code_extensions.
+- A `<document>#<heading>` reference written in code exists. In comments of code and settings files, paths in backquotes, .md names and mentioned names exist too. A comment that refers to a document includes a heading, except when it only names the table of contents ([docs] index), or the root README.md or CLAUDE.md. The code checked is set by [docs] code_extensions.
 - An `ADR NNNN` in a comment that is not in this repository is written as `<repository name>'s ADR NNNN` ([docs] require_adr_qualifier, true by default).
 - The table of contents ([docs] index, AGENTS.md by default) links to every heading, down to the depth [docs] index_heading_depth (2 by default), of the .md files directly under [docs] roots (docs by default) ([docs] require_index_coverage, true by default).
 - ADRs ([docs] adr_dir, docs/adr by default): the statuses agree with the list, the referrers link back, and no number is used twice. To fix a duplicate, take a new number with `harness adr-next <slug>`.
@@ -817,6 +817,7 @@ What it does not check:
 - The inside of code blocks, and links inside inline code.
 - Paths that [docs.path_placeholders] lists with a reason as not needing to exist. For script names, [docs.script_placeholders].
 - The files in [docs.exempt] and [docs.exempt_dirs]. They are also left out of the comment and ADR checks.
+- An entry of the tables above with an empty reason does not apply. One line names the table and the entry.
 - References into directories that this repository does not have (tools of a language, seeds it does not use, the old layout). Their number is in the summary line, which comes first.
 - The inside of files delivered by the harness (as targets of references, they count as existing).
 
@@ -851,6 +852,7 @@ Tables, ASCII-art directory trees, bold, italics, icons and the like are not all
 
 Targets and exclusions:
 - Without file arguments, the files in [docs.markup_exempt] and [docs.markup_exempt_dirs] and the files delivered by the harness are left out of the tracked .md files. Given files are not left out.
+- An entry of the exemption tables with an empty reason does not apply. One line names the table and the entry.
 - Add a symbol that is part of the content, such as a unit sign, to [docs] markup_allow_symbols. Only those symbols are allowed.
 - With [docs] enabled = false, nothing is checked.
 
@@ -887,7 +889,7 @@ Targets:
 Excluding words and documents:
 - Add a word to [docs.terms_exempt] as "word = reason".
 - Add documents that keep old words as history to [docs.terms_exempt_dirs] as "directory/ = reason".
-- An entry with an empty reason has no effect.
+- An entry of the exemption tables with an empty reason does not apply. One line names the table and the entry.
 - With [docs] enabled = false, nothing is checked.
 
 Exit codes:
@@ -911,7 +913,7 @@ Lists the identifiers in the documents that are not in the source, and the count
     harness claims --json     print the list as JSON (findings leave the exit code 0)
 
 What is listed:
-- Identifiers that are not in the source: words written in backquotes that do not occur once in the source (names left over from a rename or removal). The extensions of the source files are `[docs] identifier_source_extensions`. Declare a word that may stay, such as the name of another product or a constant of the OS, with a reason in `[docs.identifier_placeholders]`. An empty reason is not a declaration.
+- Identifiers that are not in the source: words written in backquotes that do not occur once in the source (names left over from a rename or removal). The extensions of the source files are `[docs] identifier_source_extensions`. Declare a word that may stay, such as the name of another product or a constant of the OS, with a reason in `[docs.identifier_placeholders]`. An empty reason is not a declaration. An entry of the exemption tables with an empty reason does not apply either. One line names the table and the entry.
 - Countable claims: lines with a number and a unit, such as "3 tables" or "5 phases", and where they are. The reader counts; the command does not compare numbers. The unit words are `[docs] count_units`; if it is empty, this part is not printed.
 
 Without file arguments, the files excluded by the `[docs.exempt]` and `[docs.claims_exempt]` tables and the files delivered by the harness are not checked. The targets of file paths are checked by `harness docs`.

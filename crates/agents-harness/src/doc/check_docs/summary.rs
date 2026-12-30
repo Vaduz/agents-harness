@@ -102,7 +102,7 @@ fn problem_lines(row: &Problem) -> Vec<String> {
 }
 
 /// The text form: the summary line, then the failures.
-pub(super) fn print_text(found: &Findings, doc_count: usize, excluded: usize, gone: &Gone) {
+pub(super) fn print_text(found: &Findings, doc_count: usize, excluded: usize, gone: &Gone, notes: &[String]) {
     let exempted = report::excluded_note(excluded);
     let removed = removed_text(gone, found.skipped);
     let breakdown = breakdown_text(&found.counts);
@@ -116,6 +116,9 @@ pub(super) fn print_text(found: &Findings, doc_count: usize, excluded: usize, go
         delivery::tree::delivered_note(),
         common::unreadable_note()
     );
+    for note in notes {
+        println!("  {note}");
+    }
     for row in &found.problems {
         for line in problem_lines(row) {
             println!("{line}");
