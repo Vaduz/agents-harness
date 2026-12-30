@@ -9,7 +9,8 @@ use super::locks::remove_own_locks;
 use super::record::{Record, record_path, write_record};
 use super::revert::{Reverted, Snapshot, revert};
 use super::stop::run_limit;
-use super::{GIT_TIMEOUT, Notice, Upgrade, both, few, forced_note, last_line};
+use super::{GIT_TIMEOUT, Notice, Upgrade, both, few, forced_note, last_line, manual_steps, staged_steps};
+use crate::agents::sync::seeds::APPLY_STEP;
 use crate::agents::sync::{list_separator, next, plan};
 use crate::process::git::git_path;
 use crate::{clock, githooks, msg, process};
@@ -22,10 +23,16 @@ fn commit_error(why: impl std::fmt::Display) -> String {
 impl Upgrade<'_> {
     /// Stages 5 to 7 in order: stage the changed files, commit them, and give the notice of the success. A stage that
     /// returns a notice ends the upgrade with that notice.
-    pub(super) fn finish(&self, touched: &[String], snapshot: &Snapshot, deadline: Instant) -> Notice {
+    pub(super) fn finish(
+        &self,
+        touched: &[String],
+        snapshot: &Snapshot,
+        deadline: Instant,
+        seeds_behind: bool,
+    ) -> Notice {
         self.stage(touched, snapshot)
             .or_else(|| self.commit(touched, snapshot, deadline))
-            .unwrap_or_else(|| self.committed())
+            .unwrap_or_else(|| self.committed(seeds_behind))
     }
 
     /// Stage 4: the notice for when the files could not be committed. Put the files back to the state before the upgrade
@@ -56,23 +63,24 @@ impl Upgrade<'_> {
                 };
                 both(msg!(
                     "sync.auto.commit_reverted",
-                    "ハーネスを {latest} に自動でバージョンアップしようとした（{fixed} から）が、{reason}ため、バージョンアップした変更はステージごと戻した。clone はバージョンアップの前の状態で、git pull を妨げない{kept}。同じバージョンは次のセッションの開始では試さず、知らせるだけにする（新しい Release が出たら、また試す）。手動でバージョンアップするときは、commit 前のチェックが通るようにしてから {manual}{note}",
+                    "ハーネスを {latest} に自動でバージョンアップしようとした（{fixed} から）が、{reason}ため、バージョンアップした変更はステージごと戻した。clone はバージョンアップの前の状態で、git pull を妨げない{kept}。同じバージョンは次のセッションの開始では試さず、知らせるだけにする（新しい Release が出たら、また試す）。{steps}{note}",
                     latest = self.latest,
                     fixed = self.fixed,
                     reason = reason,
                     kept = kept,
-                    manual = self.manual,
+                    steps = manual_steps(self.latest),
                     note = note
                 ))
             }
             Reverted::Failed { left, why } => {
                 let base = msg!(
                     "sync.auto.commit_failed",
-                    "ハーネスを {latest} にバージョンアップした（{fixed} から）が、{reason}。バージョンアップしたファイルはステージしたまま{kept}。git diff --cached で確認してから commit する（git add と commit は単独のコマンドで実行する）。{entry} restart --resume で再起動する",
+                    "ハーネスを {latest} にバージョンアップした（{fixed} から）が、{reason}。バージョンアップしたファイルはステージしたまま{kept}。{steps}。次に git diff --cached で確認してから commit する（git add と commit は単独のコマンドで実行する）。{entry} restart --resume で再起動する",
                     latest = self.latest,
                     fixed = self.fixed,
                     reason = reason,
                     kept = kept,
+                    steps = staged_steps(),
                     entry = githooks::ENTRY
                 );
                 let note = msg!(
@@ -191,18 +199,26 @@ impl Upgrade<'_> {
     }
 
     /// Stage 7: after the commit, delete the record of the previous failure and give the notice of the success.
-    fn committed(&self) -> Notice {
+    fn committed(&self, seeds_behind: bool) -> Notice {
         if let Some((_, path)) = record_path(self.root) {
             let _ = fs::remove_file(path);
         }
         let sha = process::git::git_in(self.root, &["rev-parse", "--short", "HEAD"], GIT_TIMEOUT)
             .map_or_default(|done| done.stdout.trim().to_string());
         let stale = self.stale_launch();
-        let note = if stale.is_empty() {
-            String::new()
+        let mut note = if seeds_behind {
+            msg!(
+                "sync.auto.seeds_behind",
+                "。このリポジトリの seed は {latest} より古い。{command} を実行して commit する（自動のバージョンアップは seed を書かない）",
+                latest = self.latest,
+                command = APPLY_STEP
+            )
         } else {
-            next::stale_launch_note(&stale)
+            String::new()
         };
+        if !stale.is_empty() {
+            note.push_str(&next::stale_launch_note(&stale));
+        }
         let (context, message) = (
             msg!(
                 "sync.auto.committed_context",
@@ -262,7 +278,8 @@ mod tests {
     use crate::agents::sync::auto::Synced;
     use crate::agents::sync::auto::fixture::{Repo, SHOWN, as_limited, far, limited, limited_with_grace};
     use crate::agents::sync::auto::record::pending;
-    use crate::agents::sync::auto::update::{update, upgrade_unless_origin_is_newer};
+    use crate::agents::sync::auto::update::{SyncRunner, update, upgrade_unless_origin_is_newer};
+    use crate::agents::sync::seeds::Seeds;
     use crate::i18n::Lang;
     use crate::pin;
     use crate::test_support::gone;
@@ -393,7 +410,7 @@ mod tests {
         assert_eq!(
             context,
             format!(
-                "ハーネスを v0.0.3-probe に自動でバージョンアップしようとした（v0.0.1-probe から）が、commit できなかった（検査が落ちた）ため、バージョンアップした変更はステージごと戻した。clone はバージョンアップの前の状態で、git pull を妨げない（理由の全文は {SHOWN}）。同じバージョンは次のセッションの開始では試さず、知らせるだけにする（新しい Release が出たら、また試す）。手動でバージョンアップするときは、commit 前のチェックが通るようにしてから harness sync --to v0.0.3-probe でバージョンアップする"
+                "ハーネスを v0.0.3-probe に自動でバージョンアップしようとした（v0.0.1-probe から）が、commit できなかった（検査が落ちた）ため、バージョンアップした変更はステージごと戻した。clone はバージョンアップの前の状態で、git pull を妨げない（理由の全文は {SHOWN}）。同じバージョンは次のセッションの開始では試さず、知らせるだけにする（新しい Release が出たら、また試す）。手動でバージョンアップするときは、harness sync --to v0.0.3-probe を実行し、「次にすること」が template apply を挙げていたら実行してから commit する。commit 前のチェックが失敗するときは、表示された内容を直す"
             )
         );
         assert_eq!(message, context);
@@ -451,7 +468,7 @@ mod tests {
         assert_eq!(
             context,
             format!(
-                "ハーネスを v0.0.2-probe に自動でバージョンアップしようとした（v0.0.1-probe から）が、commit が 2 秒（上限）で終わらなかった（commit 前のチェックが長いと起きる。チェックのプロセスは停止した）ため、バージョンアップした変更はステージごと戻した。clone はバージョンアップの前の状態で、git pull を妨げない（理由の全文は {SHOWN}）。同じバージョンは次のセッションの開始では試さず、知らせるだけにする（新しい Release が出たら、また試す）。手動でバージョンアップするときは、commit 前のチェックが通るようにしてから harness sync --to v0.0.2-probe でバージョンアップする"
+                "ハーネスを v0.0.2-probe に自動でバージョンアップしようとした（v0.0.1-probe から）が、commit が 2 秒（上限）で終わらなかった（commit 前のチェックが長いと起きる。チェックのプロセスは停止した）ため、バージョンアップした変更はステージごと戻した。clone はバージョンアップの前の状態で、git pull を妨げない（理由の全文は {SHOWN}）。同じバージョンは次のセッションの開始では試さず、知らせるだけにする（新しい Release が出たら、また試す）。手動でバージョンアップするときは、harness sync --to v0.0.2-probe を実行し、「次にすること」が template apply を挙げていたら実行してから commit する。commit 前のチェックが失敗するときは、表示された内容を直す"
             )
         );
         assert_eq!(message, context);
@@ -474,7 +491,7 @@ mod tests {
             note.0.starts_with(
                 "ハーネスの新しい Release v0.0.2-probe がある（固定は v0.0.1-probe）。前の自動のバージョンアップ（v0.0.1-probe → v0.0.2-probe。"
             ) && note.0.contains("）が commit が 2 秒（上限）で終わらなかった（")
-                && note.0.contains(&format!("理由の全文は {SHOWN}）。commit 前のチェックが通るようにしてから harness sync --to v0.0.2-probe")),
+                && note.0.contains(&format!("理由の全文は {SHOWN}）。手動でバージョンアップするときは、harness sync --to v0.0.2-probe を実行し")),
             "{}",
             note.0
         );
@@ -494,6 +511,38 @@ mod tests {
                 .contains("バージョンアップ: v0.0.1-probe → v0.0.3-probe\n"),
             "did not record the failure of the new version"
         );
+    }
+
+    /// The success notice names `template apply` when the output of the upgrading sync did (the seeds are behind), and only
+    /// then. The seeds themselves are not written.
+    #[test]
+    fn the_success_notice_names_template_apply_only_when_the_new_sync_did() {
+        fn behind(root: &Path, latest: &str) -> Synced {
+            Repo::bump(root, latest);
+            let step = Seeds::Behind { unapplied: Vec::new() }.step().unwrap();
+            Synced::Exited(0, step.join("\n"))
+        }
+        fn unapplied_only(root: &Path, latest: &str) -> Synced {
+            Repo::bump(root, latest);
+            let step = Seeds::Unapplied(vec!["AGENTS.md".to_string()]).step().unwrap();
+            Synced::Exited(0, step.join("\n"))
+        }
+        // Passing example: the sync said the seeds are behind. Failing examples: it named only files it cannot apply, or
+        // said nothing.
+        let rows: [(SyncRunner, bool); 3] = [(&behind, true), (&unapplied_only, false), (&Repo::bump, false)];
+        for (sync, named) in rows {
+            let repo = Repo::new();
+            let (context, message) = update(
+                &Upgrade::new(&repo.root, "v0.0.1-probe", "v0.0.2-probe", Lang::Ja),
+                true,
+                sync,
+                far(),
+            );
+            for notice in [&context, &message] {
+                assert!(notice.contains("commit した"), "{notice}");
+                assert_eq!(notice.contains(APPLY_STEP), named, "{notice}");
+            }
+        }
     }
 
     #[test]

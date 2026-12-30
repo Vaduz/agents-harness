@@ -434,7 +434,7 @@ The push flow:
 - When `[harness] auto_update` (default true) is false, the pin is not raised, and this is reported.
 - The notice of no upgrade says that there is a new Release, why it was not applied, and what to do (`harness sync --to <latest>`
   or a pull).
-- The notice of an upgrade shows the old and new versions and the commit.
+- The notice of an upgrade shows the old and new versions and the commit. When the seeds are old, it also names `template apply` (the automatic upgrade does not write seeds).
 - The session that upgraded is still running the `harness` of the earlier version, so it restarts itself with
   `src/agents_harness/bin/bootstrap restart --resume` as the notice says, and the Organizer confirms the restart of all Workers (→ [Confirming a restart](#confirming-a-restart); the reason for running it in this form is in [Restarting after an upgrade](#restarting-after-an-upgrade)).
 - The commit goes through the checks before a commit, so in a repository whose checks take long, the start of the first session after a new Release waits for that long.
@@ -445,8 +445,8 @@ When it cannot commit:
 - If it cannot commit, the upgrade is put back, including its staging, and the full reason is left in agents-harness-auto-update.log in the git-dir.
 - The upgrade from the same pin to the same latest version is not tried automatically at the next session; it is only reported.
   It is tried again when the latest version or the pin is different.
-- To upgrade by hand, first bring the repository into a state where the checks before a commit pass, then run `harness sync --to <tag>`.
-- When it cannot be put back (for example, `.git/index.lock` exists), the files are left staged. At the start of the next session, if those files are still uncommitted, it reports it.
+- To upgrade by hand, run `harness sync --to <tag>`, run `template apply` if "next steps" names it, and then commit. If the checks before the commit fail, correct what they report.
+- When it cannot be put back (for example, `.git/index.lock` exists), the files are left staged. At the start of the next session, if those files are still uncommitted, it reports it. After removing the cause, run `src/agents_harness/bin/bootstrap sync` and follow its "next steps".
 
 When `harness start` starts all panes at the same time, each clone creates a separate upgrade commit with the same contents. They do not conflict on origin, because none is pushed, but the histories diverge, so `git merge --ff-only` and `git pull --ff-only` fail. In that case rebase onto the default branch. git drops your own commit that duplicates a commit with the same contents already in the default branch (confirmed with git 2.43.0).
 

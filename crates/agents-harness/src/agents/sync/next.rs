@@ -5,6 +5,7 @@ use std::path::Path;
 
 use super::list_separator;
 use super::plan::Plan;
+use super::seeds::Seeds;
 use super::stage::stage_command;
 use crate::delivery::{self, list::Ledger};
 use crate::launch_layout::OWN_REL as LAUNCH_CONFIG;
@@ -135,10 +136,12 @@ pub fn print_numbered(steps: &[Vec<String>]) {
     }
 }
 
-/// "Next steps". What sync staged (or, when its `git add` failed, the `git add` line to run), and what to check before commit.
+/// "Next steps". What sync staged (or, when its `git add` failed, the `git add` line to run), and what to do before commit.
 ///
 /// `staged` is what `stage_in_index()` returned for `paths`: when it succeeded, the first item says how many files are staged;
 /// when it failed, the item gives the reason and the `git add` line for the user to run.
+///
+/// `seeds` (`seeds::of()`) adds, before the commit, what to do about seeds that are behind the distributed version.
 ///
 /// `codex_hooks` adds re-trusting the hooks when the content of the Codex wiring (`CODEX_WIRING`) was rewritten. Codex keeps
 /// a trust hash per hook command in the user's settings and asks for a review at startup when the content changes.
@@ -148,6 +151,7 @@ pub fn print_next_steps(
     root: &Path,
     paths: &[String],
     staged: &Result<usize, String>,
+    seeds: &Seeds,
     codex_hooks: bool,
     stale_launch: &[String],
 ) {
@@ -158,59 +162,48 @@ pub fn print_next_steps(
         msg!("sync.run_in", "（{root} で実行する）", root = root.display())
     };
     println!("{}", msg!("sync.next_head", "次にすること{place}:", place = place));
-    match staged {
-        Ok(count) => println!(
-            "{}",
-            msg!(
-                "sync.staged",
-                "  1. 配布・書き換え・削除したファイルを、sync が git add でステージした（{count} 個のファイル。commit はしていない。文書のチェックと点検の C21 は、追跡しているファイルだけを実在と数える）",
-                count = count
-            )
-        ),
-        Err(why) => {
-            println!(
-                "{}",
-                msg!(
-                    "sync.stage_failed",
-                    "  1. sync の git add が失敗した（{why}）。一部のパスはステージされていることがある。失敗の原因（.git/index.lock など）を取り除いてから、次の行を実行してステージする（文書のチェックと点検の C21 は、追跡しているファイルだけを実在と数える）",
-                    why = why
-                )
-            );
-            for line in stage_command(paths).split('\n') {
-                println!("     {line}");
-            }
-        }
-    }
-    println!(
-        "{}",
-        msg!(
-            "sync.next_commit",
-            "  2. git diff --cached で中身を確認してから commit する"
-        )
-    );
-    println!("     {}", single_command());
+    let mut steps = vec![staged_step(paths, staged)];
+    steps.extend(seeds.step());
+    steps.push(vec![
+        msg!("sync.next_commit", "git diff --cached で中身を確認してから commit する"),
+        single_command(),
+    ]);
     if codex_hooks {
-        println!(
-            "{}",
-            msg!(
-                "sync.next_codex",
-                "  3. 次に codex を起動したら、フックの review で信頼し直す（{codex_wiring} の中身が変わると、Codex の信頼の hash が合わず、review を求められる。信頼しないと Codex では guard が動かない）",
-                codex_wiring = CODEX_WIRING
-            )
-        );
+        steps.push(vec![msg!(
+            "sync.next_codex",
+            "次に codex を起動したら、フックの review で信頼し直す（{codex_wiring} の中身が変わると、Codex の信頼の hash が合わず、review を求められる。信頼しないと Codex では guard が動かない）",
+            codex_wiring = CODEX_WIRING
+        )]);
     }
     if !stale_launch.is_empty() {
-        println!(
-            "{}",
-            msg!(
-                "sync.next_launch",
-                "  {number}. {config} の起動の行が、sync が削除したファイルを指定している: {paths}。{fix}",
-                number = if codex_hooks { 4 } else { 3 },
-                config = LAUNCH_CONFIG,
-                paths = stale_launch.join(&list_separator()),
-                fix = fix_launch_lines()
-            )
-        );
+        steps.push(vec![msg!(
+            "sync.next_launch",
+            "{config} の起動の行が、sync が削除したファイルを指定している: {paths}。{fix}",
+            config = LAUNCH_CONFIG,
+            paths = stale_launch.join(&list_separator()),
+            fix = fix_launch_lines()
+        )]);
+    }
+    print_numbered(&steps);
+}
+
+/// The first item of "next steps": what sync staged, or the reason it could not and the line to run.
+fn staged_step(paths: &[String], staged: &Result<usize, String>) -> Vec<String> {
+    match staged {
+        Ok(count) => vec![msg!(
+            "sync.staged",
+            "配布・書き換え・削除したファイルを、sync が git add でステージした（{count} 個のファイル。commit はしていない。文書のチェックと点検の C21 は、追跡しているファイルだけを実在と数える）",
+            count = count
+        )],
+        Err(why) => {
+            let mut step = vec![msg!(
+                "sync.stage_failed",
+                "sync の git add が失敗した（{why}）。一部のパスはステージされていることがある。失敗の原因（.git/index.lock など）を取り除いてから、次の行を実行してステージする（文書のチェックと点検の C21 は、追跡しているファイルだけを実在と数える）",
+                why = why
+            )];
+            step.extend(stage_command(paths).split('\n').map(str::to_string));
+            step
+        }
     }
 }
 

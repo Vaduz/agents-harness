@@ -4748,8 +4748,20 @@ source = "ad8408380db3"
 text = "  set {language} in {pin_file} to {code} (the language of the distributed documents)"
 
 [sync.auto.pending]
-source = "a9a27a838c86"
-text = "the automatic update of a previous session ({step}; {at}) ended without a commit ({reason}). Check the staged files with git diff --cached and then commit (run git add and commit as separate commands; the full reason is in {shown})"
+source = "12b1534ad03e"
+text = "the automatic update of a previous session ({step}; {at}) ended without a commit ({reason}). {steps}. Then check the staged files with git diff --cached and then commit (run git add and commit as separate commands; the full reason is in {shown})"
+
+[sync.auto.seeds_behind]
+source = "d324e826421d"
+text = ". The seeds of this repository are older than {latest}. Run {command} and commit (the automatic update does not write seeds)"
+
+[sync.auto.staged_steps]
+source = "1f28756a0579"
+text = "First run {entry} sync and follow its \"next steps\" (it names template apply if the seeds are behind)"
+
+[sync.auto.manual_steps]
+source = "48854cae97b9"
+text = "To update by hand, run harness sync --to {latest}, run template apply if its \"next steps\" name it, and then commit. If the checks before the commit fail, correct what they report"
 
 [sync.auto.pin_conflict]
 source = "19ed9d8e4c29"
@@ -4820,16 +4832,16 @@ source = "6288caff61f2"
 text = " (the full reason is in {shown})"
 
 [sync.auto.commit_failed]
-source = "9b97fa8b8d8e"
-text = "updated the harness to {latest} (from {fixed}), but {reason}. The updated files remain staged{kept}. Check them with git diff --cached and then commit (run git add and commit as separate commands). Restart with {entry} restart --resume"
+source = "4339217f3ae7"
+text = "updated the harness to {latest} (from {fixed}), but {reason}. The updated files remain staged{kept}. {steps}. Then check them with git diff --cached and then commit (run git add and commit as separate commands). Restart with {entry} restart --resume"
 
 [sync.auto.unknown]
 source = "bd5a8814a363"
 text = "unknown"
 
 [sync.auto.commit_reverted]
-source = "e118f53e9aea"
-text = "tried to update the harness to {latest} automatically (from {fixed}), but {reason}, so the updated changes were put back, staging included. The clone is as it was before the update and does not block git pull{kept}. The same version is not tried at the start of the next session; it is only told (a new Release is tried again). To update by hand, first make the checks before the commit pass, and then {manual}{note}"
+source = "833fa8a032fd"
+text = "tried to update the harness to {latest} automatically (from {fixed}), but {reason}, so the updated changes were put back, staging included. The clone is as it was before the update and does not block git pull{kept}. The same version is not tried at the start of the next session; it is only told (a new Release is tried again). {steps}{note}"
 
 [sync.auto.revert_kept]
 source = "aa6c1468e739"
@@ -4840,8 +4852,8 @@ source = "8742caeb0f5a"
 text = ". Tried to put the files back to their state before the update but could not ({why}; paths that still have changes: {paths})"
 
 [sync.auto.repeat]
-source = "f1c027a94564"
-text = "{head}. The previous automatic update ({step}; {at}) {reason}, so its changes were put back. The same version is not tried automatically (a new Release is tried again; the full reason is in {shown}). First make the checks before the commit pass, and then {manual}"
+source = "0c3222b2b01e"
+text = "{head}. The previous automatic update ({step}; {at}) {reason}, so its changes were put back. The same version is not tried automatically (a new Release is tried again; the full reason is in {shown}). {steps}"
 
 [sync.auto.revert_listing]
 source = "27b0f2ce9bab"
@@ -5001,13 +5013,13 @@ source = "edd806b373ef"
 text = "next steps{place}:"
 
 [sync.staged]
-source = "abb24f4b13b1"
-one = "  1. sync staged what it distributed, rewrote and removed with git add ({count} file; not committed. The document checks and doctor item C21 count only tracked files as existing)"
-other = "  1. sync staged what it distributed, rewrote and removed with git add ({count} files; not committed. The document checks and doctor item C21 count only tracked files as existing)"
+source = "2c4af7b7ae77"
+one = "sync staged what it distributed, rewrote and removed with git add ({count} file; not committed. The document checks and doctor item C21 count only tracked files as existing)"
+other = "sync staged what it distributed, rewrote and removed with git add ({count} files; not committed. The document checks and doctor item C21 count only tracked files as existing)"
 
 [sync.stage_failed]
-source = "2776930c12cf"
-text = "  1. sync's git add failed ({why}). Some of the paths may be staged. Remove the cause (.git/index.lock, for example), then run the next line to stage them (the document checks and doctor item C21 count only tracked files as existing)"
+source = "5255bf416613"
+text = "sync's git add failed ({why}). Some of the paths may be staged. Remove the cause (.git/index.lock, for example), then run the next line to stage them (the document checks and doctor item C21 count only tracked files as existing)"
 
 [sync.stage_no_git]
 source = "1d3c9c29f863"
@@ -5027,16 +5039,32 @@ source = "46d44dc01b95"
 text = "sync --to's git add failed ({why}). Some of the paths may be staged. Remove the cause (.git/index.lock, for example), then run the next line to stage what was distributed and rewritten"
 
 [sync.next_commit]
-source = "6c955bfaed54"
-text = "  2. check the content with git diff --cached and then commit"
+source = "0eb3d65f918b"
+text = "check the content with git diff --cached and then commit"
+
+[sync.seeds_unknown]
+source = "26b793793ffb"
+text = "cannot tell whether the seeds are older than this version: {why}"
+
+[sync.seeds_unapplied]
+source = "5ca6f7b31147"
+text = "These seeds cannot be applied. .agents/harness/bin/bootstrap template apply ends with 1, leaves these files as they are, writes the results to look at under tmp/, and says in its \"next steps\" how to correct them. For a file that you changed on purpose, record it with --resolved, or decline the unit with --decline <unit>. Until you do one of the two, this is said every time."
+
+[sync.seeds_behind_unapplied]
+source = "ea94474b9361"
+text = "These files cannot be applied and stay as they are (template apply ends with 1). The \"next steps\" of template apply say how to correct them. Until then, links in them can fail the checks before the commit."
+
+[sync.seeds_behind]
+source = "51c5d0f7c075"
+text = "The seeds of this repository are older than this version. Links in them can point to headings that this version renamed, and the checks before the commit then fail. Run {command} before the commit"
 
 [sync.next_codex]
-source = "23267bb96e37"
-text = "  3. the next time you start codex, trust the hooks again in the hook review (when the content of {codex_wiring} changes, the trust hash in Codex no longer matches and it asks for a review. Without trusting them, guard does not run in Codex)"
+source = "3933d136d7bc"
+text = "the next time you start codex, trust the hooks again in the hook review (when the content of {codex_wiring} changes, the trust hash in Codex no longer matches and it asks for a review. Without trusting them, guard does not run in Codex)"
 
 [sync.next_launch]
-source = "860db5ab2cf6"
-text = "  {number}. the launch lines of {config} name files that sync deleted: {paths}. {fix}"
+source = "3fe9d1438c8c"
+text = "the launch lines of {config} name files that sync deleted: {paths}. {fix}"
 
 [sync.launch_moved]
 source = "3d4346d8b316"

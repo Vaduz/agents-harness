@@ -10,8 +10,9 @@ use super::record::{pending, reverted_for};
 use super::revert::Snapshot;
 use super::stop::{STOP_GRACE, UPDATE_TIMEOUT, run_limit, run_sync};
 use super::touched::{changed, harness_paths, touched_paths};
-use super::{Notice, Synced, Upgrade, both, few, forced_note, last_said};
+use super::{Notice, Synced, Upgrade, both, few, forced_note, last_said, manual_steps};
 use crate::agents::sync::list_separator;
+use crate::agents::sync::seeds::APPLY_STEP;
 use crate::config::{self, defaults};
 use crate::i18n;
 use crate::process::git::operations_in_progress;
@@ -128,14 +129,17 @@ pub(super) fn update(upgrade: &Upgrade, enabled: bool, run_sync: SyncRunner, dea
     }
     // What a revert needs, kept before the sync writes anything.
     let snapshot = Snapshot::take(root);
-    if let Some(notice) = upgrade.refusal_sync(run_sync(root, upgrade.latest)) {
+    let synced = run_sync(root, upgrade.latest);
+    // The "next steps" of the new version say it; this running version cannot judge the new seeds.
+    let seeds_behind = matches!(&synced, Synced::Exited(_, output) if output.contains(APPLY_STEP));
+    if let Some(notice) = upgrade.refusal_sync(synced) {
         return notice;
     }
     let touched = touched_paths(root, before);
     if touched.is_empty() {
         return quiet();
     }
-    upgrade.finish(&touched, &snapshot, deadline)
+    upgrade.finish(&touched, &snapshot, deadline, seeds_behind)
 }
 
 impl Upgrade<'_> {
@@ -186,13 +190,13 @@ impl Upgrade<'_> {
         let (record, shown) = reverted_for(self.root, &self.step())?;
         Some(both(msg!(
             "sync.auto.repeat",
-            "{head}。前の自動のバージョンアップ（{step}。{at}）が {reason}ため、変更を戻してある。同じバージョンは自動では試さない（新しい Release が出たら、また試す。理由の全文は {shown}）。commit 前のチェックが通るようにしてから {manual}",
+            "{head}。前の自動のバージョンアップ（{step}。{at}）が {reason}ため、変更を戻してある。同じバージョンは自動では試さない（新しい Release が出たら、また試す。理由の全文は {shown}）。{steps}",
             head = self.head,
             step = record.step,
             at = record.at,
             reason = record.reason,
             shown = shown,
-            manual = self.manual
+            steps = manual_steps(self.latest)
         )))
     }
 

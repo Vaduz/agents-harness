@@ -5,7 +5,7 @@ use std::path::Path;
 
 use crate::agents::pinned;
 use crate::agents::template::command::write_and_report;
-use crate::agents::template::output::list::{file_label, older_base_note, render, summary};
+use crate::agents::template::output::list::{error_line, older_base_note, render, summary};
 use crate::agents::template::plan::{Options, Plan};
 use crate::agents::template::ready::ready;
 use crate::agents::template::source::running_version;
@@ -287,10 +287,8 @@ fn report_without_applying(dst: &Path, runs_here: bool) {
         )
     );
     for (rel, action) in plan.files() {
-        if action.is_error()
-            && let Some(label) = file_label(action)
-        {
-            println!("  {label}: {rel}");
+        if let Some(line) = error_line(rel, action) {
+            println!("  {line}");
         }
         if let Some(note) = older_base_note(&plan, rel) {
             println!("  {note}");

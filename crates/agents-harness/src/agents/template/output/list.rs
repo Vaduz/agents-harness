@@ -33,6 +33,13 @@ pub fn unit_label(unit: &UnitPlan) -> String {
     }
 }
 
+/// The line for a file that cannot be applied: how it is handled and its path. None for every other file. The reports
+/// that name only those files (`install` in a cloud session, the "next steps" of `sync`) use it.
+pub fn error_line(rel: &str, action: &Action) -> Option<String> {
+    let label = file_label(action).filter(|_| action.is_error())?;
+    Some(format!("{label}: {rel}"))
+}
+
 /// The name of how a file is handled (`init` also uses it for its own display). Returns None for the kinds of pass
 /// (same, already taken in, a deleted file), which are not printed.
 pub fn file_label(action: &Action) -> Option<String> {

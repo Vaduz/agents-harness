@@ -1268,6 +1268,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         // After writing:
         // - The files distributed, rewritten or deleted, and uncommitted version pin files, are staged with git add naming each path. Nothing is committed, and no other change is staged.
         // - If git add fails, "next steps" shows the git add line to run. The exit code does not change.
+        // - In a clone with a record of applied seeds, when the seeds are older than this version, "next steps" names template apply before the commit, and lists the seeds that cannot be applied. sync writes no seed.
         //
         // Exit codes:
         //     0  written, or no differences (with --check too)

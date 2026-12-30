@@ -358,15 +358,19 @@ push の形と、ハーネスのリポジトリ（配布元）では行わない
 3. 次の順で commit する。
    1. `git switch -c harness-<tag>`
    2. `src/agents_harness/bin/bootstrap sync --to <tag>`
-   3. `git diff --cached` を読む。
-   4. `git commit -m "chore: ハーネスを <tag> にバージョンアップする" -- <パス>`。パスは `git diff --cached --name-only` が並べたものを指定する。
+   3. 2 の「次にすること」が `template apply` を挙げていれば、`src/agents_harness/bin/bootstrap template apply` を実行する。
+      seed（`init` が一度だけ置くファイル）がバージョンより古いと、commit 前のチェックが失敗することがある。
+      終了コード 1 は、適用できないファイルがあることを示す（8 番）。
+   4. `git diff --cached` を読む。
+   5. `git commit -m "chore: ハーネスを <tag> にバージョンアップする" -- <パス>`。パスは `git diff --cached --name-only` が並べたものを指定する。
       英語で書くときの件名は `chore: upgrade the harness to <tag>`。
 4. セッションの冒頭の知らせが指定する push の前のチェックを実行し、終了コード 0 を確認してから、`&&` でつないで
    `git push -u origin harness-<tag>` を実行する。
 5. `gh pr create --base <既定のブランチ> --head harness-<tag> --title '<commit の件名>' --body-file <ファイル>` を実行する。
    本文には、前の固定・新しい固定・実行したチェックとその結果を書く。
 6. merge する。
-   1. `gh pr diff <番号>` で、配布するファイルと固定のほかに変更が無いことを確認する。
+   1. `gh pr diff <番号>` で、配布するファイル・固定・`template apply` が書いた seed と適用の記録
+      （`.config/agent-harness-template.toml`）のほかに変更が無いことを確認する。
    2. `gh pr view <番号> --json headRefOid` で head（40 桁）を読む。
    3. `gh pr merge <番号> --squash --match-head-commit <head の 40 桁> --subject '<PR の title>' --body-file <ファイル>` を実行する。
       設定の `[tasks] merge_method` が `merge` なら `--merge` を使う。remote の branch の扱いは、「PR の形のレビューと merge」の 6 番と同じ。
@@ -378,6 +382,10 @@ push の形と、ハーネスのリポジトリ（配布元）では行わない
    - チェックが失敗した。
    - 差分に想定しない変更がある。
    - `gh` や push が止められた。
+
+   適用できない seed があるとき（`sync` がそのファイルを挙げたか、`template apply` の終了コードが 1）は、そのファイルを
+   手で直さない。commit とチェックが通れば merge まで進み、ファイルの名前をユーザへ報告する。通らなければ、チェックの失敗として
+   上のとおりにする。
 
 動いている Worker のセッションは、固定が替わっても古いままである。割り当てる前の確認は「Issue を割り当てる」の 5 番。
 

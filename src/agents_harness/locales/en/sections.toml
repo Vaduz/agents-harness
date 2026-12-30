@@ -906,8 +906,8 @@ en_hash = "fe01255ef80b"
 file = "src/agents_harness/prompts/organizer.md"
 ja = "pr-の形のバージョンアップ"
 en = "a-version-upgrade-in-the-pr-flow"
-ja_hash = "ce5409d43a6e"
-en_hash = "50cbc5915633"
+ja_hash = "7026d3f74e19"
+en_hash = "9f964f51208f"
 
 [[section]]
 file = "src/agents_harness/prompts/organizer.md"
@@ -2096,8 +2096,8 @@ en_hash = "648fb4c3f2f6"
 file = "src/agents_harness/docs/sessions.md"
 ja = "セッションの開始時のバージョンアップ"
 en = "upgrading-at-the-start-of-a-session"
-ja_hash = "38d2bf3eac8e"
-en_hash = "e5ea179bc14a"
+ja_hash = "6910176c34a6"
+en_hash = "aed634ef015b"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"
