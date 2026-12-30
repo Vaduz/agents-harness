@@ -1,65 +1,46 @@
 # ADR 0002: The permission settings of the agents are placed in the project's `.claude/settings.json`, and the settings in Home are not changed
 
-- Status: Accepted (2026-09-28)
-- Source: the user's decision (2026-09-28). the work in another repository on preventing the recurrence of stops by the classifier of auto mode (deciding between permission rules and the permission mode), and the course of the stops that occurred in the version upgrades to v0.2.4 and v0.2.6
-- Referenced by: [docs/adr/README.md / ADR — why we did it](./README.md#adr--why-we-did-it) (the "what the machine blocks" section of docs/harness/overview.md also points to this ADR, but it is not listed as a referrer, so that this ADR does not depend on the headings of the derived copy of that document when it is copied to a derived repository as a seed)
+- Status: Accepted. A decision placed by `harness init`; this repository may change it.
+- Source: a seed of the harness
+- Referenced by: [docs/adr/README.md / ADR — why we did it](./README.md#adr--why-we-did-it)
 
 # Background
 
-- The sessions of the Organizer and the Workers run in the auto mode of Claude Code. Operations that do not match
-  the permission rules (`permissions.allow`) are judged by a classifier, and an operation it refuses cannot be
-  retried in that session; the session stops and asks for the user's decision. This is a layer separate from the
-  guard of the harness (PreToolUse).
-- In the version upgrades of 2026-09-27 to 28 (v0.2.2 to v0.2.6), refusals by the classifier happened repeatedly, and
-  each time a Worker or the Organizer stopped. The targets included examining one's own pane with tmux, loading
-  the skill for editing settings, `sync --to` and `install` of the entry point, committing the permission
-  settings, `git status` in a working tree whose hook wiring had changed, sending messages related to permissions,
-  tmux on other panes, and even comments recording things on an Issue. The list is recorded in the Issue in another repository on preventing the recurrence of the stops.
-- Operations that match the permission rules do not go through the classifier. After rules for `sync` and
-  `restart` of the entry point were added to `.claude/settings.json` and committed (76fc564), those 2 passed
-  without confirmation. While the change was left uncommitted in the working tree, it invited another judgment
-  (Auto-Mode Bypass).
-- There are 2 places for permission settings. The user's Home settings (settings.json of .claude under Home;
-  untracked, and effective for every session on this machine), and the project's `.claude/settings.json`
-  (tracked, and distributed to clones and derived repositories).
+- The places for the permission settings of Claude Code include the following.
+  - The settings in the user's Home (settings.json of .claude under Home). It is not tracked, and applies to the
+    sessions of every repository on this machine.
+  - The project's `.claude/settings.json`. It is tracked, and distributed to clones.
+  - The project's `.claude/settings.local.json`. It is not tracked (it is in `.gitignore`), and applies to that clone only.
+- `harness init` and `harness sync` write the harness's permission rules (`permissions.allow`) and Read denials
+  (`permissions.deny`) into the project's `.claude/settings.json`. That file defines the values. A rule of the harness
+  that is deleted is added again by the next `harness sync`.
+- The harness's guard (PreToolUse) is a layer separate from the permission rules. It judges commands that match a
+  permission rule too.
 
 # Decision
 
-- The permission settings related to the agents are placed in the project's `.claude/settings.json` and committed.
-  The user's Home settings are not changed. Both the settings and the records are confined to the project
-  directory.
-- The recurrence of stops by the classifier is prevented by adding permission rules in this form. What was added
-  are prefix-match rules for the entry point (the relative path, and a prefix match on the absolute path of the
-  clone), git, gh, and tmux. The values have their source of truth in `.claude/settings.json` and are not copied
-  here.
-- Changes to the permission settings are made by the user, who also makes the commit. The agents do not write
-  `permissions` in this file. The classifier refuses such edits as Self-Modification, and having another session
-  do it instead is refused as Auto-Mode Bypass (2026-09-28, measured in the sessions of the Organizer and a
-  Worker).
-- The guard of the harness remains as the second layer. `git add -A`, a commit without a pathspec, bare runners,
-  and writes to shared resources from a clone that is not their owner are blocked by the guard regardless of the
-  permission rules.
+- Permission settings that concern agents are placed in the project's `.claude/settings.json` and committed. The
+  settings in the user's Home are not changed.
+- The owner of this repository decides the rules other than those that the harness writes.
+- An agent does not add permissions for itself or for another session. When a rule is missing, it tells the owner.
 
 # Rationale and rejected options
 
-- Rejected option: add the rules to the user's Home settings. They are untracked and need no commit, and in the
-  measurement of Worker 5 they took effect live. The reason for not taking it is that it goes against the user's
-  rule (do not update the Home settings; record everything in the project). In derived repositories and on other
-  machines, the same procedure does not give the same result, and no record remains.
-- Rejected option: change the permission mode with the flags of `[launch]` and remove the classifier itself. The
-  refusals of messages would also go away, but there would be no blocking layer other than the guard. The user
-  chose the form of permission rules (2026-09-28).
-- The form in which the harness delivers the rules for the subcommands of the entry point by sync
-  (introduced on 2026-09-27) may overlap with this decision. If a delivered rule and a rule added by hand have the same
-  value, sync merges them as a union, so there is no duplication. The harness does not deliver the rules for git,
-  gh, and tmux, so this repository holds them.
-- Review this if the premises change: when the form of the judgments of the classifier of the auto mode of Claude
-  Code changes, or when the harness comes to deliver the rules for git, gh, and tmux as well.
+- In a tracked file, the same rules apply to every clone, and changes stay in the history.
+- If an agent can add its own permissions, the permission checks disappear at the discretion of the one being checked.
+- Rejected: adding rules to the settings in the user's Home. No commit is needed, but because it is not tracked,
+  another machine does not get the same result, and no record of the change remains. It also applies to sessions that
+  have nothing to do with this repository.
+- Rejected: adding rules to `.claude/settings.local.json`. No commit is needed, but because it is not tracked, the rules
+  do not apply to other clones, and no record of the change remains.
+- Rejected: changing the permission mode with launch flags (`[launch]` in the settings) and starting agents without
+  permission checks. Stops at the checks disappear, but operations without a permission rule run without confirmation too.
+- Review this decision in these cases. When the place of the permission settings of Claude Code, or the way they are
+  applied, changes. When the range of the permission rules that the harness distributes changes.
 
 # How to verify
 
-- Even when the version upgrade procedure (`sync --to` of the entry point, `git status`, `git add`, a commit with a
-  pathspec, push, and `restart --resume` of the entry point) is run in a Worker session, the classifier refuses 0
-  times.
-- In `git diff`, the author of a commit that changes `permissions` of `.claude/settings.json` is the user.
-- `guard-cases` and `doctor` of the entry point give the same results as before the rules were added (0 / fail 0).
+- `harness sync --check` ends with exit code 0 (the harness's rules are all there).
+- In `git log -p -- .claude/settings.json`, the changes of `permissions` that do not come from a version upgrade are what
+  the owner decided.
+- `harness doctor` does not fail the items of the guard.

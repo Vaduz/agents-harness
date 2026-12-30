@@ -4,8 +4,9 @@ The place to keep the decisions of this repository, the rejected options, and ho
 changing an existing form, and add to it when you make a new decision. Numbers are sequential, and a number once
 assigned is never reused (when a decision is rejected or replaced, write that in its status).
 
-The list is placed at the end of this section, one line per ADR. Only what this repository decided by itself goes
-here. The forms that the harness brought in and their reasons are in the topic documents under
+The list is placed at the end of this section, one line per ADR. What goes here are the decisions of this repository.
+0001 and 0002 are the first decisions, placed by `harness init`, and this repository may change them.
+The mechanisms that the harness distributes and their reasons are in the topic documents under
 [.agents/harness/docs/](../../.agents/harness/docs/layout.md#files-the-harness-manages-and-files-you-manage), and are not kept as
 decision records.
 
@@ -19,7 +20,7 @@ harness adr-next <kebab-case-slug>
 If you do not use a reserved number, return it with `--release <number>`. You may also leave it unused without
 returning it (the numbers only follow the order of assignment and carry no meaning).
 
-If two ADRs end up with the same number, the document check (`harness docs`) fails and names both paths. Renumber the one that
+If two ADRs end up with the same number, the document check (`harness docs`) reports an error and names both paths. Renumber the one that
 came in later with a number taken again by `harness adr-next` (fix the back links and the list too).
 
 - [0001](./0001-agents-md-points-to-harness-headings.md#decision) — The table of contents of AGENTS.md points directly to the headings of the harness documents, and is reviewed at every version upgrade.
@@ -32,6 +33,6 @@ came in later with a number taken again by `harness adr-next` (fix the back link
 - The body is "Background", "Decision", "Rationale and rejected options", and "How to verify".
   Always write the rejected options (so that when the same option is proposed again, reading this again is
   enough).
-- Do not copy setting values or thresholds. Point to the file that is their source of truth (→
+- Do not copy setting values or thresholds. Point to the file that defines them (→
   [Do not copy setting values and lists into documents](../../.agents/harness/docs/documentation.md#do-not-copy-setting-values-and-lists-into-documents)).
-- Add one line to the index (this file). A forgotten line is caught by doctor.
+- Add one line to the index (this file). doctor reports a forgotten line.
