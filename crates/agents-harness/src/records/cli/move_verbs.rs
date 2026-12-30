@@ -9,7 +9,7 @@ use crate::records::core::matching::{Match, Reason};
 use crate::records::core::standing::{Standing, Why};
 use crate::records::io::files::under;
 use crate::records::io::moves::{confirm, set_aside, take};
-use crate::records::io::notice::owner_of;
+use crate::records::io::notice::{owner_of, would_claim};
 use crate::records::io::plan::{Plan, Refusal, plan};
 use crate::records::io::undo::{Adoption, adoption, source_is_there, undo};
 use crate::records::io::view::View;
@@ -260,10 +260,14 @@ pub fn adopt_verb(name: &str, check: bool) -> i32 {
         origin = origin,
         counts = counts_text(plan.found.counts)
     );
-    for line in match_lines(match_text(plan.found.matched), plan.found.matched == Match::No) {
-        println!("{line}");
-    }
+    let matched = match_lines(match_text(plan.found.matched), plan.found.matched == Match::No);
+    let say_match = || matched.iter().for_each(|line| println!("{line}"));
+    // What becomes of the records already under the key comes before what is said of the other set: as part of the plan with `--check`, and on the standard error, like every first claim, once it has happened.
     let done = if check {
+        if view.standing == Standing::Unclaimed {
+            println!("{}", would_claim(&view, under(&dirs, &view.key).counts()));
+        }
+        say_match();
         msg!(
             "records.check_adopt",
             "{what}を {key} に引き継ぐ。",
@@ -272,14 +276,23 @@ pub fn adopt_verb(name: &str, check: bool) -> i32 {
         )
     } else {
         match take(&dirs, &view, &plan) {
-            Ok(before) => msg!(
-                "records.adopted",
-                "{what}を {key} に引き継いだ。引き継ぐ前のログは set-aside/{kept} に残る。取り消すには harness records adopt {kept} を実行する。",
-                what = what,
-                key = view.key,
-                kept = before
-            ),
-            Err(why) => return stop(&why),
+            Ok((before, first)) => {
+                if let Some(first) = first {
+                    eprintln!("{first}");
+                }
+                say_match();
+                msg!(
+                    "records.adopted",
+                    "{what}を {key} に引き継いだ。引き継ぐ前のログは set-aside/{kept} に残る。取り消すには harness records adopt {kept} を実行する。",
+                    what = what,
+                    key = view.key,
+                    kept = before
+                )
+            }
+            Err(why) => {
+                say_match();
+                return stop(&why);
+            }
         }
     };
     println!("{done}");

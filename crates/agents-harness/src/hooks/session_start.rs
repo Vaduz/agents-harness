@@ -243,9 +243,7 @@ fn records_note(root: &Path) -> (String, String) {
     let Ok(dirs) = crate::message::io::dirs::current() else {
         return (String::new(), String::new());
     };
-    let access = access(&dirs, &crate::clone_place::here_of(root), Use::Write);
-    let context = access.lines().cloned().collect::<Vec<_>>().join("\n");
-    (context, access.first.unwrap_or_default())
+    access(&dirs, &crate::clone_place::here_of(root), Use::Write).into_context()
 }
 
 /// What a session with a role is told about this repository: the language of the messages, and the flow of the work.

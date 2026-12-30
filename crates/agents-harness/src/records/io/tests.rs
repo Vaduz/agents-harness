@@ -5,7 +5,7 @@ use std::fs;
 use std::os::unix::fs::DirBuilderExt;
 use std::path::{Path, PathBuf};
 
-use super::access::{Use, access, current, usable};
+use super::access::{Use, access, current, refusal_of_check, usable};
 use super::claims;
 use super::clone_id;
 use super::moves::{confirm, set_aside};
@@ -221,13 +221,15 @@ fn a_moved_clone_is_not_written_for_until_the_organizers_clone_has_claimed_its_e
     let here = |root: &Path| crate::clone_place::here_of(root);
     // A Worker's clone reads but does not write, and claims nothing.
     let worker = access(&world.dirs, &here(&world.worker), Use::Write);
-    assert!(!worker.usable && !worker.writable && worker.refusal.is_some());
+    let allowed = worker.say();
+    assert!(!allowed.usable && !allowed.writable);
+    assert!(refusal_of_check(&world.dirs, &here(&world.worker)).is_some());
     assert!(!current(&world.dirs, &world.key, &world.organizer));
     // `--check` in the Organizer's clone claims nothing either. A command that reads there does, and then everything writes.
-    access(&world.dirs, &here(&world.organizer), Use::Check);
+    let _ = access(&world.dirs, &here(&world.organizer), Use::Check).say();
     assert!(!current(&world.dirs, &world.key, &world.organizer));
-    let organizer = access(&world.dirs, &here(&world.organizer), Use::Read);
+    let organizer = access(&world.dirs, &here(&world.organizer), Use::Read).say();
     assert!(organizer.usable && organizer.writable);
     assert!(current(&world.dirs, &world.key, &world.organizer));
-    assert!(access(&world.dirs, &here(&world.worker), Use::Write).writable);
+    assert!(access(&world.dirs, &here(&world.worker), Use::Write).say().writable);
 }
