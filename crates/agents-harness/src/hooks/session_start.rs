@@ -33,13 +33,13 @@
 //!   started this session is still running; → docs/decisions/restart.md#tmux-のサーバの食い違いは点検と-sessionstart-と-start-が知らせる).
 //!   The judgment is `crates/agents-harness/src/tmux_server.rs`. Outside a tmux pane tmux is not called, and where tmux or `/proc` cannot be used it stays silent.
 //! - That the session runs in a clone of the repository without a role (→ docs/decisions/hooks.md#役割の無い-pane-が-clone-で動いていることをセッションの頭で知らせる). A pane started by hand has no `AGENT_ROLE` and was
-//!   not given the role text, so `workers add` and the like refuse it. The judgment is `crates/agents-harness/src/hooks/session_role.rs`, and `[advisory] role_notice = false` turns it off.
+//!   not given the role prompt, so `workers add` and the like refuse it. The judgment is `crates/agents-harness/src/hooks/session_role.rs`, and `[advisory] role_notice = false` turns it off.
 //! - Where working files go (→ docs/decisions/hooks.md#作業用のファイルの置き場はセッションの頭で伝え圧縮の後にも伝える). The host tells
 //!   the session to put its temporary files in a directory outside the repository, which nobody sees and no tool lists. One sentence says
 //!   that they go to `tmp/claude-<the first 8 characters of the session id>-<the task>/` of the repository, and that what has to be kept goes
 //!   to docs or an Issue. It is given only when the repository has `tmp/`, and `[advisory] tmp_notice = false` turns it off.
 //! - The language the messages between agents are written in (→ docs/decisions/i18n.md#エージェントの間のメッセージの言語は設定だけで決め既定は英語にする). A session that has a role is
-//!   told the value of `[language] message` of the repository in one sentence (the role text is fixed and can say only "the configured language"), and the language of its replies to the user (`[language] organizer_reply` or
+//!   told the value of `[language] message` of the repository in one sentence (the role prompt is fixed and can say only "the configured language"), and the language of its replies to the user (`[language] organizer_reply` or
 //!   `[language] worker_reply`, the key of its own role) in another. A session without a role is not told. The judgment is `crates/agents-harness/src/hooks/message_note.rs`.
 //! - The flow the work of the repository goes in (→ docs/decisions/tasks.md#worker-の作業の流れは設定で選びpr-の形では-gh-を-organizer-が直接打つ). A session that has a role is told the value of `[tasks] flow` that the clone
 //!   has committed (the push flow or the PR flow, and in the PR flow how a pull request is merged) in one sentence, as the sentence about the language is. The judgment is `crates/agents-harness/src/hooks/flow_note.rs`.

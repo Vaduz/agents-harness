@@ -125,7 +125,7 @@ fn entry_problems(key: &str, entry: &Entry, ja: &str, out: &mut Vec<String>) {
     let plural = entry.one.is_some() || entry.other.is_some();
     match (&entry.text, &entry.one, &entry.other) {
         (Some(_), None, None) | (None, Some(_), Some(_)) => {}
-        _ => out.push(format!("{key} は text か、one と other の組のどちらかを持つ")),
+        _ => out.push(format!("{key} は text か、one と other のペアのどちらかを持つ")),
     }
     if plural && !names.contains("count") {
         out.push(format!(
@@ -275,7 +275,7 @@ fn file_problems<'a>(
         }
         if is_develop_help(&key) {
             out.push(format!(
-                "{file} のキー {key} は開発用の下位コマンドの説明で、訳さない（日本語で出す。訳を消す）"
+                "{file} のキー {key} は開発用のサブコマンドの説明で、訳さない（日本語で出す。訳を消す）"
             ));
         }
         match by_key.get(&key) {
@@ -554,7 +554,7 @@ fn f(name: &str) -> String {
             assert_eq!(
                 problems,
                 [format!(
-                    "help.toml のキー {key} は開発用の下位コマンドの説明で、訳さない（日本語で出す。訳を消す）"
+                    "help.toml のキー {key} は開発用のサブコマンドの説明で、訳さない（日本語で出す。訳を消す）"
                 )]
             );
         }

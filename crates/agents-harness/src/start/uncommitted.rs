@@ -156,7 +156,7 @@ pub(super) fn warning(changed: &[String], given: &[&Path]) -> String {
     let examples: Vec<&str> = changed.iter().take(3).map(String::as_str).collect();
     let mut line = msg!(
         "start.uncommitted",
-        "ハーネスのファイル {count} 件が commit されていない（{examples}{more}）。commit して push するまで、origin と既に在る clone には無い",
+        "ハーネスのファイル {count} 件が commit されていない（{examples}{more}）。commit して push するまで、origin と既にある clone には無い",
         count = changed.len(),
         examples = examples.join(&list_separator()),
         more = if changed.len() > examples.len() {

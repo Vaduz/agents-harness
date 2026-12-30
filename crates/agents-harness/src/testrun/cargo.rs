@@ -60,7 +60,7 @@ fn joined(mut listed: BTreeMap<PathBuf, String>, records: Vec<Record>) -> Result
         return Err(msg!(
             "testrun.lists_differ",
             "cargo のメッセージが挙げるテストの実行ファイルと、cargo test が起動する実行ファイルが一致しない（起動されない: {unrun}。一覧に無い: {unlisted}）。\
-             doc test のある target と、設定 target.<triple>.runner を持つ cargo の設定は、この形では回せない",
+             doc test のある target と、設定 target.<triple>.runner を持つ cargo の設定は、この形では実行できない",
             unrun = unrun.join(", "),
             unlisted = unlisted.join(", ")
         ));
@@ -124,7 +124,7 @@ pub fn build(request: &Request, work: &Path, deadline: Instant) -> Result<Vec<Te
         let printed: Vec<&str> = messages.lines().filter(|line| !line.starts_with('{')).collect();
         return Err(Unbuilt::Failed(msg!(
             "testrun.build_failed",
-            "cargo test が落ちた（{status}）\n{output}",
+            "cargo test が失敗した（{status}）\n{output}",
             status = status,
             output = format!(
                 "{}{}",

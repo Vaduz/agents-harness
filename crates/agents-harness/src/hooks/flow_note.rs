@@ -1,6 +1,6 @@
 //! The sentence SessionStart gives to a session that has a role: the flow the work of this repository goes in, from `[tasks] flow` (→ docs/decisions/tasks.md#worker-の作業の流れは設定で選びpr-の形では-gh-を-organizer-が直接打つ).
 //!
-//! The role texts are fixed texts, so they cannot say which flow a repository chose; this sentence says it, as the sentence about the language of the messages does. The value is the one the clone has committed (not the working tree), the one
+//! The role prompts are fixed texts, so they cannot say which flow a repository chose; this sentence says it, as the sentence about the language of the messages does. The value is the one the clone has committed (not the working tree), the one
 //! `harness tasks` and the guard read. A value that cannot be read is not told (the commands that need it say why). It is given at the start of the session, after a compaction and after `/clear`, with the sentence about the language. A session without a role
 //! is not told.
 

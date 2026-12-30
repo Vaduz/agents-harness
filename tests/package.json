@@ -2,7 +2,7 @@
   "name": "agents-harness-checks",
   "private": true,
   "type": "module",
-  "description": "ハーネスのリポジトリ自身が TypeScript の検査器の判定表（この下の *.test.ts）を回すためだけの器。派生リポジトリへは届けない。ルートに置かないのは、[node] enabled = \"auto\" が常に true になって言語非依存の核という前提が崩れるため。postinstall はルートの node_modules をこの下の node_modules への symlink にする。判定表が import する src/agents_harness の .ts は、自分の祖先の node_modules からしか typescript を引けない（bun test は NODE_PATH を読まない）。ルートに本物の node_modules が在るときは触らない。",
+  "description": "ハーネスのリポジトリ自身が、TypeScript のチェッカーのテスト（この下の *.test.ts）を実行するためだけの package.json。派生リポジトリへは配布しない。ルートに置かないのは、ルートにあると [node] enabled = \"auto\" が常に true になり、中核が言語に依存しないという前提が成り立たなくなるため。postinstall は、ルートの node_modules をこの下の node_modules への symlink にする。テストが import する src/agents_harness の .ts は、自分の上位のディレクトリの node_modules からしか typescript を解決できない（bun test は NODE_PATH を読まない）。ルートに実体の node_modules があるときは、変更しない。",
   "scripts": {
     "postinstall": "[ -d ../node_modules ] && [ ! -L ../node_modules ] || ln -sfn tests/node_modules ../node_modules",
     "test": "bun test"

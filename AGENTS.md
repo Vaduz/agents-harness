@@ -121,7 +121,7 @@ package の名前・ソースのディレクトリ・TypeScript のチェッカ�
 - [サブコマンドの実行方法](./docs/distribution.md#サブコマンドの実行方法)
 - [派生リポジトリが持つもの](./docs/distribution.md#派生リポジトリが持つもの)
 - [.claude/settings.json でマージするキー](./docs/distribution.md#claudesettingsjson-でマージするキー)
-- [届ける文書](./docs/distribution.md#届ける文書)
+- [配布する文書](./docs/distribution.md#配布する文書)
 - [フックの設定](./docs/distribution.md#フックの設定)
 - [seed](./docs/distribution.md#seed)
 - [バージョンアップ](./docs/distribution.md#バージョンアップ)

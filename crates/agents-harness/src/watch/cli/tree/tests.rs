@@ -8,9 +8,10 @@ use std::time::{Duration, Instant};
 use super::apply::TreeApply;
 use super::observer::Observer;
 use super::settings::{TreeSettings, settings_of};
-use super::testing::runtime;
+use super::testing::{FakeServer, FakeSteps, runtime};
 use super::{TreeFlags, TreeRuntime};
 use crate::config::value::Value;
+use crate::tempdir::TempDir;
 use crate::test_support::{EVENT_LIMIT, table, values};
 use crate::watch::core::section::{Section, TreeSnapshot, Update};
 use crate::watch::core::types::{
@@ -1297,4 +1298,42 @@ fn a_clone_that_does_not_pull_does_not_rebuild() {
     let mut run = Running::new(&case);
     run.minute(2, None);
     assert_eq!(recorded(&case), ["start web"], "only the startup adoption");
+}
+
+// Passing example: a second `--start` with an id that is already taken is left out with one line. Failing example: two ids
+// that differ are both kept and nothing is said.
+#[test]
+fn a_start_whose_id_is_already_a_server_is_left_out_with_a_line() {
+    let build = |ids: &[&str]| {
+        let flags = TreeFlags {
+            start: ids.iter().map(ToString::to_string).collect(),
+            ..TreeFlags::default()
+        };
+        let dir = TempDir::new("watch-start-clash-").expect("tempdir");
+        let calls = Arc::new(Mutex::new(Vec::new()));
+        TreeRuntime::build(
+            &dir.path,
+            &values(&[]),
+            flags,
+            &|spec, _, _| Arc::new(FakeServer::new(&spec.id, false, &calls)),
+            Arc::new(FakeSteps {
+                calls: Arc::clone(&calls),
+                failing: Vec::new(),
+            }),
+        )
+    };
+    let clashed = build(&["web", "web"]);
+    assert_eq!(clashed.settings.servers.len(), 1);
+    assert!(
+        matches!(clashed.settings.problems.as_slice(), [line] if line.contains("web")),
+        "{:?}",
+        clashed.settings.problems
+    );
+    let distinct = build(&["web", "docs"]);
+    assert_eq!(distinct.settings.servers.len(), 2);
+    assert!(
+        distinct.settings.problems.is_empty(),
+        "{:?}",
+        distinct.settings.problems
+    );
 }

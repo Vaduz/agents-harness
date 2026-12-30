@@ -18,7 +18,7 @@ function main(): number {
     return 0;
   }
   const count = String(cycles.length);
-  console.error(say(`✗ 親⇄子の循環 import ${count} 組`, `✗ circular imports between a parent and its child: ${count}`));
+  console.error(say(`✗ 親⇄子の循環 import ${count} ペア`, `✗ circular imports between a parent and its child: ${count}`));
   for (const c of cycles) console.error(`  ${c.parent} ⇄ ${c.child}  (${c.names.join(', ')})`);
   console.error(
     say(

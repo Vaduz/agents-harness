@@ -491,7 +491,7 @@
 # e.g.: "package.json" = "The manifest at the root of the target repository"
 
 # Things that exist only in a repository the template is applied to.
-"package.json" = "The manifest at the root of the target repository. Not placed at the root of the template (if placed, [node] enabled = \"auto\" would always be true)"
+"package.json" = "The manifest at the root of the target repository. Listed here so that the checks give the same result in a repository without the file"
 "SKILL.md" = "A mention of the file name of a skill itself. The real files are .agents/skills/<name>/SKILL.md"
 "CLAUDE.local.md" = "Same as above (personal instructions that are not tracked. If placed, AGENTS.md is no longer read)"
 

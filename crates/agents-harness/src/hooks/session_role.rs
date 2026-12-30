@@ -1,6 +1,6 @@
 //! The sentence SessionStart gives to a session that runs in a clone of the repository without a role (→ docs/decisions/hooks.md#役割の無い-pane-が-clone-で動いていることをセッションの頭で知らせる).
 //!
-//! A session the launcher started has the role in its environment (`AGENT_ROLE`) and has been given the role text. One started by hand (`claude --resume <id>` and the like) has neither, so
+//! A session the launcher started has the role in its environment (`AGENT_ROLE`) and has been given the role prompt. One started by hand (`claude --resume <id>` and the like) has neither, so
 //! `workers add` and `workers remove` refuse it and nothing says why. It is told when all of these hold: it runs in a tmux pane (`harness restart`, which fixes it, works only there; a session in another terminal is the user's own use,
 //! and the launcher makes only panes), the role is empty, and the clone is a Worker's, or the Organizer's with a Worker clone next to it (a repository that has one clone has nobody to give a role to). The role in the sentence is
 //! read from the clone's place; it is a suggestion in the text, and no check of the harness uses it. `[advisory] role_notice = false` turns it off. Codex has no SessionStart wiring, so it is not told.

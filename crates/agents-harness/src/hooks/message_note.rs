@@ -2,7 +2,7 @@
 //! (→ docs/decisions/i18n.md#エージェントの間のメッセージの言語は設定だけで決め既定は英語にする), and which language the replies to the user are written in, per role
 //! (→ docs/decisions/i18n.md#harness-message-と-harness-tasks-の出力は表示の言語に依らず英語にし応答の言語は役割ごとに設定で選ぶ).
 //!
-//! The role text is a fixed text, so it can only say "the language set in the config (the default is English)"; the concrete value of `[language] message` of this repository is told here. The
+//! The role prompt is a fixed text, so it can only say "the language set in the config (the default is English)"; the concrete value of `[language] message` of this repository is told here. The
 //! sentence is given at the start of the session and again after a compaction and after `/clear`, because the summary that replaces the conversation keeps the host's own instruction and drops what was told at the start, and a new conversation after `/clear` has only the host's own instruction.
 //! A session without a role (one started by hand) writes no such messages by the rule and is not told. Codex has no SessionStart wiring, so it reads the same rule in src/agents_harness/docs/multi-agent.md#メッセージの内容と宛先.
 
