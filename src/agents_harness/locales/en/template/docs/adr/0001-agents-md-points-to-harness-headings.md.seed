@@ -1,76 +1,48 @@
 # ADR 0001: The table of contents of AGENTS.md points directly to the headings of the harness documents, and is reviewed at every version upgrade
 
-- Status: Accepted (2026-09-27)
-- Source: the user's decision (2026-09-27). Of the "what to do" of the work on the template repository that switched it to the derived form importing the package harness, the item that decides the owner of the table of contents of the harness documents (split out into another Issue)
-- Referenced by: [docs/adr/README.md / ADR — why we did it](./README.md#adr--why-we-did-it) (the section of docs/harness/overview.md on the version upgrade procedure also points to this ADR, but it is not listed as a referrer, so that this ADR does not depend on the headings of the derived copy of that document when it is copied to a derived repository as a seed)
+- Status: Accepted. A decision placed by `harness init`; this repository may change it.
+- Source: a seed of the harness
+- Referenced by: [docs/adr/README.md / ADR — why we did it](./README.md#adr--why-we-did-it)
 
 # Background
 
-- The harness arrives as the package of agents-harness. The harness documents are placed in
-  `.agents/harness/docs/` as delivered files, and their contents are replaced at a version upgrade (`sync --to` of
-  the entry point). AGENTS.md is a seed copied only the first time, and is owned by this
-  repository.
-- The table of contents of AGENTS.md points directly to the headings of the harness documents, one by one. Two
-  files with different owners are tied together at the level of headings. As of 2026-09-27, the table of contents
-  points to the headings of the delivered documents without omission.
-- In the copy form, the option of splitting the table of contents was put off in the work that issues the unchanged entry point, core.hooksPath, and the split of the table of contents
-  as a migration (2026-09-25, the user's decision). There were 3 reasons. Codex does not expand `@`, so a table of contents placed
-  in another file is not read every time. The coverage of the table of contents in the document check would need
-  to change. With the form that delivers updates of seeds by a 3-way merge, changes to the table of contents reach the AGENTS.md of
-  derived repositories. Since the repositories were split, the switch to the derived form importing the package harness decided to settle the
-  owner of the table of contents again.
-- Measured in the package form (v0.2.0, fc1d910 on main), the coupling is one-way.
-  - The coverage of the table of contents (one of the items that `docs` of the entry point looks at; whether it is
-    enabled and which locations it looks at are decided by `[docs]` of `.config/agent-harness.toml`) looks only at
-    the documents directly under the locations it looks at, and does not look inside the delivered files. Even if
-    a heading is added to the harness documents, `docs` of the entry point does not fail.
-  - A link from AGENTS.md to a heading of a delivered document is checked down to the existence of that heading.
-    If a heading is renamed or removed at a version upgrade, `docs` of the entry point fails.
-  - Conversely, no check notices that a heading has been added to the harness documents.
+- The harness documents are distributed to `.agents/harness/docs/`, and their contents are swapped at a version
+  upgrade (`harness sync --to <tag>`).
+- `AGENTS.md` is a seed, and this repository manages it. `harness sync` does not change `AGENTS.md`.
+- Updates of seeds are applied by `harness install` or `harness template apply`. An `AGENTS.md` that has not been edited
+  is overwritten with the new version, and changes are applied to an edited `AGENTS.md` by a 3-way merge.
+- The table of contents of the harness's seed points to every `#` heading of the distributed documents.
+- The lines of the table of contents point to headings of distributed documents, so the harness documents and
+  `AGENTS.md` are tied together at the level of headings.
+  - If a heading is renamed or removed, the link of that line breaks, and `harness docs` reports an error.
+  - If a heading is added, `harness docs` does not report it. By default the check that the table of contents is
+    complete covers the documents in `docs/`, and not the distributed documents.
 
 # Decision
 
-- The table of contents of AGENTS.md keeps the form that points directly to the headings of the harness documents
-  (operated as a pair). Nothing is required of agents-harness.
-- At every version upgrade, review the table of contents of AGENTS.md against the harness documents, and include
-  that in the same commit as the version upgrade. The procedure is placed in the "receiving updates" section of
-  docs/harness/overview.md (that document is copied to derived repositories as a seed, so no link to the heading is
-  written, so as not to depend on the headings of the derived copy).
-  - Renamed or removed headings — after the version upgrade, `docs` of the entry point fails and tells you. Fix the
-    links of the table of contents.
-  - Added headings — no check notices them. Look at the heading lines under `.agents/harness/docs/` in the staged
-    diff, and add the `#` headings to the table of contents. For the delivered documents the table of contents points
-    to `#` headings only, and `##` and below are not added (the table is read in every session; find `##` and below
-    by opening the document or with `harness doc-search`).
+- The table of contents of `AGENTS.md` points directly to the headings of the harness documents. It points to `#`
+  headings, and not to `##` and below.
+- After a version upgrade, apply the seed updates and review the table of contents in the same change.
+  - An added heading enters the table of contents when the seed updates are applied.
+  - When the merge fails, and when the seed unit `agents-md` is declined, find the added headings with
+    `git diff -- .agents/harness/docs/` and add them to the table of contents by hand.
+  - Fix a link to a renamed or removed heading as `harness docs` reports it.
 
 # Rationale and rejected options
 
-- Rejected option: include one table of contents in the documents that the harness delivers, and have AGENTS.md
-  point only to that one file. The increase and decrease of headings would be closed on the side of the harness,
-  and the work of reviewing the table of contents at a version upgrade would go away. There were 2 reasons for not
-  taking it.
-  - AGENTS.md is read in every session, and the role of the table of contents is to let the reader jump directly to
-    the section they need (→
-    [Writing documents / AGENTS.md holds only a table of contents](../../.agents/harness/docs/documentation.md#agentsmd-holds-only-a-table-of-contents)).
-    Codex does not expand `@`, so a table of contents placed in another file is not read every time, and one extra
-    read is needed to reach a section. Of the 3 reasons for putting it off in the copy form, this one does
-    not change in the package form either.
-  - It needs an implementation on the side of agents-harness, and we would have to wait until it arrives. The 2
-    options the user chose between differed on this point. The operation as a pair needs no work on the side of
-    agents-harness.
-- The remaining 2 of the 3 reasons for putting it off in the copy form do not apply in the package form. The coverage of the table of
-  contents does not look inside the delivered files, so the check does not need to change. AGENTS.md became a seed
-  copied only the first time and does not change with updates of the harness, so there is no route by which
-  changes to the table of contents arrive.
-- The remaining coupling is one-way, and the side that breaks (renames and removals) is reported by the check. The
-  side that the check does not notice (added headings) does not break existing links even if they are not in the
-  table of contents, so picking them up in the version upgrade procedure is enough.
-- Review this if the premises change: when the documents that the harness delivers come to hold a table of
-  contents, or when the coverage of the table of contents comes to look at the headings of the delivered documents.
+- Rejected: the harness distributes one file of the table of contents, and `AGENTS.md` points only to that file. The
+  work of reviewing the table of contents at a version upgrade would disappear. There are two reasons for not
+  choosing it.
+  - If the table of contents is in another file, whether that file is read in every session depends on how the host
+    loads files. If it is written directly in `AGENTS.md`, a host that reads `AGENTS.md` also reads the table of
+    contents.
+  - This repository does not edit a distributed file. It could no longer add lines for its own documents to the
+    table of contents, or delete lines it does not use.
+- Review this decision in these cases. When the harness comes to distribute a file of the table of contents. When
+  `harness docs` comes to check that the headings of the distributed documents are complete too.
 
 # How to verify
 
-- In the commit of a version upgrade, `docs` of the entry point reports 0 problems (all links from AGENTS.md to the
-  headings of the delivered documents resolve).
-- The `#` headings added under `.agents/harness/docs/` in the diff of the commit of a version upgrade are in the table
-  of contents of AGENTS.md in the same commit.
+- In the change of the version upgrade, `harness docs` ends with 0 problems.
+- `harness template apply --check` ends with exit code 0.
+- The `#` headings that `git diff` shows as added in `.agents/harness/docs/` are in the table of contents of `AGENTS.md`.

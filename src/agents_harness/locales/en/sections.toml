@@ -1592,78 +1592,78 @@ en_hash = "7951938e89f4"
 file = "src/agents_harness/template/docs/adr/0001-agents-md-points-to-harness-headings.md.seed"
 ja = "adr-0001-agentsmd-の目次はハーネスの文書の見出しを直接指しバージョンアップのたびに見直す"
 en = "adr-0001-the-table-of-contents-of-agentsmd-points-directly-to-the-headings-of-the-harness-documents-and-is-reviewed-at-every-version-upgrade"
-ja_hash = "fb1f8ade0432"
-en_hash = "be5f81a77965"
+ja_hash = "ab36c7648ee1"
+en_hash = "240482dec9f1"
 
 [[section]]
 file = "src/agents_harness/template/docs/adr/0001-agents-md-points-to-harness-headings.md.seed"
 ja = "背景"
 en = "background"
-ja_hash = "3490a2b105c5"
-en_hash = "723aabd21d35"
+ja_hash = "e4aed99a5ae7"
+en_hash = "7fbb831a475b"
 
 [[section]]
 file = "src/agents_harness/template/docs/adr/0001-agents-md-points-to-harness-headings.md.seed"
 ja = "決定"
 en = "decision"
-ja_hash = "d9836ad57426"
-en_hash = "aa3aea63bf29"
+ja_hash = "e6363f4ae556"
+en_hash = "1c24ae8df7b9"
 
 [[section]]
 file = "src/agents_harness/template/docs/adr/0001-agents-md-points-to-harness-headings.md.seed"
 ja = "根拠却下した案"
 en = "rationale-and-rejected-options"
-ja_hash = "f42f259d4f59"
-en_hash = "a87e4a7472a2"
+ja_hash = "6de7541364c7"
+en_hash = "df76db08174e"
 
 [[section]]
 file = "src/agents_harness/template/docs/adr/0001-agents-md-points-to-harness-headings.md.seed"
 ja = "確認方法"
 en = "how-to-verify"
-ja_hash = "2959a55c2708"
-en_hash = "de41ac20ee54"
+ja_hash = "4cf58dd0d63e"
+en_hash = "47d98a80600f"
 
 [[section]]
 file = "src/agents_harness/template/docs/adr/0002-permissions-live-in-the-project.md.seed"
 ja = "adr-0002-エージェントの権限の設定はプロジェクトの-claudesettingsjson-に置きhome-の設定は変えない"
 en = "adr-0002-the-permission-settings-of-the-agents-are-placed-in-the-projects-claudesettingsjson-and-the-settings-in-home-are-not-changed"
-ja_hash = "23de4069a46a"
-en_hash = "9457b16252b0"
+ja_hash = "96a4c1caf234"
+en_hash = "4027282cb108"
 
 [[section]]
 file = "src/agents_harness/template/docs/adr/0002-permissions-live-in-the-project.md.seed"
 ja = "背景"
 en = "background"
-ja_hash = "81e426ccea43"
-en_hash = "ab833e749581"
+ja_hash = "aed51e14c924"
+en_hash = "6d52c39285ce"
 
 [[section]]
 file = "src/agents_harness/template/docs/adr/0002-permissions-live-in-the-project.md.seed"
 ja = "決定"
 en = "decision"
-ja_hash = "69dab556c434"
-en_hash = "c8f4d12c0003"
+ja_hash = "228f9355cc3d"
+en_hash = "aab197387060"
 
 [[section]]
 file = "src/agents_harness/template/docs/adr/0002-permissions-live-in-the-project.md.seed"
 ja = "根拠却下した案"
 en = "rationale-and-rejected-options"
-ja_hash = "8f560b9d7824"
-en_hash = "6203d062f254"
+ja_hash = "e3d51a67a3b4"
+en_hash = "8db8574e2e07"
 
 [[section]]
 file = "src/agents_harness/template/docs/adr/0002-permissions-live-in-the-project.md.seed"
 ja = "確認方法"
 en = "how-to-verify"
-ja_hash = "ee43d0f1f025"
-en_hash = "fc0eef4921f6"
+ja_hash = "a903b9503379"
+en_hash = "db883d122611"
 
 [[section]]
 file = "src/agents_harness/template/docs/adr/README.md.seed"
 ja = "adr--なぜそうしたか"
 en = "adr--why-we-did-it"
-ja_hash = "8ed4adace3fb"
-en_hash = "a62556b9f0e5"
+ja_hash = "cc4f6b6f24fa"
+en_hash = "5b42095bcd56"
 
 [[section]]
 file = "src/agents_harness/template/docs/adr/README.md.seed"

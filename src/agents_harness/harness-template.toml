@@ -641,6 +641,7 @@ blobs = [
   "a58f8f411c2d232d07f7d27072a1f795d9e6e2ad",
 ]
 "docs/adr/0001-agents-md-points-to-harness-headings.md" = [
+  "578296876d29864d4404c021d55b8bdcef394ffb",
   "4d8d074ef6077073319fb5810c160f29048995ea",
   "2a694662f0236cb41b458a459a11a828882a0bda",
   "05fa4cf548196b993b4dc3dff02072d8719f478b",
@@ -652,6 +653,7 @@ blobs = [
   "06b8e2597de110b303a7ff2f029e6a2edf2552b7",
 ]
 "docs/adr/0002-permissions-live-in-the-project.md" = [
+  "61d79f35b7818060ac7707663faf8707c164c0c2",
   "287cc16cfbf58b0fcc9d67e6b40403f333d6e6f8",
   "75cc0093dd1aa386a1f23bafbe0fca3ab6fcf923",
   "ffae73136bd7208d0325eb25176820abbe7c9631",
@@ -665,7 +667,7 @@ blobs = [
   "f75aef40b76aff2f4772a46f71a0f50a06050b2b",
 ]
 "docs/adr/README.md" = [
-  "637acc0c66066a818bff7d98fcdfa92f8765699b",
+  "806fac0cdacef4b8539312e4a552c59699cc23d5",
   "b11caa862c764128c243c8ec38de9fb4c82f842c",
   "434eb18269790826038945f3f57d06da31a5ca53",
   "a5986bd79e455f172bd5683d226e4cd9110f6e04",
@@ -940,6 +942,7 @@ blobs = [
   "5bdd5ffed788cd8193250945b15f80defb7bcb92",
 ]
 "docs/adr/0001-agents-md-points-to-harness-headings.md" = [
+  "b08a7b7c554d83bb96637694a0557b745b7a5ba5",
   "46bc5063f2424b8b64b7cd23992fda14408291ad",
   "fe895e2dd8f37cbc51774f81596f39a4cd7f71d3",
   "db180f09062b6d149c1653e7552ff759acaebd3d",
@@ -947,13 +950,14 @@ blobs = [
   "984e06ca656ad59cacb2928dc284aa8c7c7be836",
 ]
 "docs/adr/0002-permissions-live-in-the-project.md" = [
+  "2a13a9fcadb52a36da16ce08dc31b888c9d9ff65",
   "5955a7e9eca4684c57a51c27cc98794c0227b6c8",
   "b6d80f8a8fc6f61079f421d7edb38e14d76adc0c",
   "80cbfc66ef88bac85f31e1999cada2066db5250d",
   "d276ff3e6b1c9c81c922bbd91b79174d9ce4fd4e",
 ]
 "docs/adr/README.md" = [
-  "ed6fcee9aea22c2e9fb80205fd6ba4efb2ac7f28",
+  "35a21366a9f83dde7c9c5720a52b8ce2cdfa824c",
   "6fc68d2fa85ef56f4682528486b1ac1cc575e782",
   "36f3281fa5f1922d8e950579589398554a858cbc",
   "00cdd596245f88e5d8d2a4e305dc16a5707aef44",

@@ -4,8 +4,9 @@ The place to keep the decisions of this repository, the rejected options, and ho
 changing an existing form, and add to it when you make a new decision. Numbers are sequential, and a number once
 assigned is never reused (when a decision is rejected or replaced, write that in its status).
 
-The list is placed at the end of this section, one line per ADR. Only what this repository decided by itself goes
-here. The mechanisms that the harness distributes and their reasons are in the topic documents under
+The list is placed at the end of this section, one line per ADR. What goes here are the decisions of this repository.
+0001 and 0002 are the first decisions, placed by `harness init`, and this repository may change them.
+The mechanisms that the harness distributes and their reasons are in the topic documents under
 [.agents/harness/docs/](../../.agents/harness/docs/layout.md#files-the-harness-manages-and-files-you-manage), and are not kept as
 decision records.
 
