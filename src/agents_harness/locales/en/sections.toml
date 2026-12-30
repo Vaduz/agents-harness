@@ -256,7 +256,7 @@ file = "src/agents_harness/docs/configuration.md"
 ja = "watch-の節"
 en = "the-watch-section"
 ja_hash = "56aacbda7274"
-en_hash = "48f32c656889"
+en_hash = "cbcfb34848f9"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"

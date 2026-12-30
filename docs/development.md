@@ -198,6 +198,9 @@ src/agents_harness/bin/bootstrap check --harness
 - ワークスペースのすべてのテストを、1 つのステップで実行する。テストの実行ファイルは 8 個ずつ同時に起動する（→
   [docs/decisions/languages.md / check --harness のテストは実行ファイルを 8 個ずつ同時に回す](./decisions/languages.md#check---harness-のテストは実行ファイルを-8-個ずつ同時に回す)）。
   テストを追加しても、ステップの表は直さない。
+  - 文が地の文で名指した文書の節（`<文書> の「節の名前」`）が在ることは、`crates/agents-harness/src/section_names.rs` が確認する。文書だけの commit では
+    実行されないので、見出しを変えた commit の失敗は、push の前の `check --harness` で分かる（→
+    [docs/decisions/docs-checks.md / 地の文で名指した文書の節は在ることを単体テストで確認する](./decisions/docs-checks.md#地の文で名指した文書の節は在ることを単体テストで確認する)）。
   - カバレッジの計測ツールがあるマシンでは `rust-coverage` のステップになり、テストを通っていない変えた行があると commit を止める（→
     [コードのチェック / テストのカバレッジ](../src/agents_harness/docs/code-checks.md#テストのカバレッジ)）。
   - 計測ツールが無いマシンでは `rust-test` のステップになる。
