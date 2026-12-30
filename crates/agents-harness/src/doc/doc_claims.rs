@@ -20,6 +20,7 @@ use crate::config;
 use crate::config::value::Value;
 use crate::doc::exemptions;
 use crate::msg;
+use crate::named_paths;
 use crate::pyjson::{self, value::Json};
 use crate::pytext;
 
@@ -40,6 +41,8 @@ pub fn description() -> String {
 
 ファイルを指定しないときは、`[docs.exempt]` と `[docs.claims_exempt]` の系統で外したファイルと、ハーネスが配ったファイルをチェックしない。ファイルパスの参照先は `harness docs` がチェックする。
 [docs] enabled = false なら何もチェックしない。
+
+指定したパスが、ディレクトリを指すシンボリックリンクかサブモジュールのときは、読まずに除き、指摘にしない。
 
 終了コード:
     0  宣言の無い識別子が無い、または --no-gate か --json
@@ -77,10 +80,11 @@ fn list_json(values: &[(String, Value)], name: &str) -> Json {
 /// When `targets` is passed, looks only at those .md files (a named .md file does not go through the exemption table).
 /// Returns the form of `--json`.
 pub fn collect(values: &[(String, Value)], targets: &[String]) -> Json {
+    let named = named_paths::with_text(common::root(), targets);
     let docs = if targets.is_empty() {
         claims_targets(values)
     } else {
-        targets.to_vec()
+        named.clone()
     };
     let known = extract::known_identifiers(&config::typed::texts(values, "IDENTIFIER_SOURCE_EXTENSIONS"));
     let declared: BTreeSet<String> = exemptions::keys(values, "IDENTIFIER_PLACEHOLDERS")
@@ -112,7 +116,7 @@ pub fn collect(values: &[(String, Value)], targets: &[String]) -> Json {
         }
     }
     // A named document that cannot be read; a tracked file that is gone from the working tree stays counted and empty.
-    let unreadable: Vec<String> = targets
+    let unreadable: Vec<String> = named
         .iter()
         .filter(|doc| common::read_text(&common::root().join(doc)).is_none())
         .cloned()

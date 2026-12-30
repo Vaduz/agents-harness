@@ -157,8 +157,8 @@ en_hash = "6a267d4e4176"
 file = "src/agents_harness/docs/documentation.md"
 ja = "定期精査で-commit-を止めるのは識別子だけ"
 en = "only-identifiers-block-a-commit-in-the-periodic-review"
-ja_hash = "939d8a366fb5"
-en_hash = "0715f53a59a9"
+ja_hash = "20b20e03ab3b"
+en_hash = "7138e259dcd0"
 
 [[section]]
 file = "src/agents_harness/docs/documentation.md"

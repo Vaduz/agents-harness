@@ -47,6 +47,7 @@ mod malloc;
 mod markdown;
 mod message;
 mod mise_env;
+mod named_paths;
 mod node_checks;
 mod own_agent;
 mod pane_caller;

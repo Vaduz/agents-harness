@@ -863,6 +863,8 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //     --max-files N   if the number of files handed to the linters is over N in total, run nothing and print the number. 0, or no option, means no limit
         //     --json          print the result as JSON
         //
+        // A given path that is a symlink to a directory or a submodule is skipped without a finding.
+        //
         // Exit codes:
         //     0  no finding (also when a tool is missing, and when the limit is exceeded)
         //     1  a linter reported a finding, could not be started, did not finish in 300 seconds, or a given path cannot be read (nothing is run then)
@@ -933,6 +935,8 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         // Options:
         //     --json  print the result as JSON
         //
+        // A given path that is a symlink to a directory or a submodule is skipped without a finding.
+        //
         // Exit codes:
         //     0  every file parses (also when bun is missing or cannot be started)
         //     1  a file does not parse, or a given path cannot be read
@@ -1001,6 +1005,8 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         // - Add a symbol that is part of the content, such as a unit sign, to [docs] markup_allow_symbols. Only those symbols are allowed.
         // - With [docs] enabled = false, nothing is checked.
         //
+        // A given path that is a symlink to a directory or a submodule is skipped without a finding.
+        //
         // Exit codes:
         //     0  no problem
         //     1  there are problems, or a given file cannot be read
@@ -1034,6 +1040,8 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         // - An entry of the exemption tables with an empty reason does not apply. One line names the table and the entry.
         // - With [docs] enabled = false, nothing is checked.
         //
+        // A given path that is a symlink to a directory or a submodule is skipped without a finding.
+        //
         // Exit codes:
         //     0  no problem
         //     1  there are problems, or a given file cannot be read
@@ -1057,6 +1065,8 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //
         // Without file arguments, the files excluded by the `[docs.exempt]` and `[docs.claims_exempt]` tables and the files distributed by the harness are not checked. The targets of file paths are checked by `harness docs`.
         // With [docs] enabled = false, nothing is checked.
+        //
+        // A given path that is a symlink to a directory or a submodule is skipped without a finding.
         //
         // Exit codes:
         //     0  no undeclared identifier, or --no-gate or --json

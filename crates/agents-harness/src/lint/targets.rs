@@ -3,7 +3,7 @@
 
 use std::path::Path;
 
-use crate::{languages, msg};
+use crate::{languages, msg, named_paths};
 
 pub(super) fn parse_max_files(args: &[String]) -> usize {
     let Some(index) = args.iter().position(|arg| arg == "--max-files") else {
@@ -34,11 +34,15 @@ pub(super) fn positional(args: &[String]) -> Vec<String> {
     out
 }
 
-/// Names on standard error each given path that is no file under `root` (missing, or a directory), and returns whether there was one.
-/// The caller then runs nothing and ends with 1: what was not looked at is not a pass.
+/// Names on standard error each given path that is no file under `root` (missing, or a real directory), and returns whether there
+/// was one. The caller then runs nothing and ends with 1: what was not looked at is not a pass. A path without a text of its own
+/// (`named_paths::has_no_text`) is not named.
 pub(super) fn report_unreadable(root: &Path, given: &[String]) -> bool {
     let mut found = false;
-    for rel in given.iter().filter(|rel| !root.join(rel).is_file()) {
+    for rel in given
+        .iter()
+        .filter(|rel| !root.join(rel).is_file() && !named_paths::has_no_text(root, rel))
+    {
         eprintln!(
             "{rel}  [unreadable] {}",
             msg!("docs.unreadable", "ファイルを読み取れない")
