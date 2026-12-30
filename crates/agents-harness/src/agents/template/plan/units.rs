@@ -1,6 +1,7 @@
 //! The units: which of them are looked inside (declined, not applicable, named), the handling of the files in each, and
 //! the plan of the whole. **Writes nothing.**
 
+use std::collections::BTreeMap;
 use std::fs;
 use std::path::Path;
 
@@ -132,6 +133,7 @@ pub(in crate::agents::template) fn plan_refusing(
     resolvable_units(&units, opts)?;
     let derived = Derived::new(dst, &probe);
     let mut plans = Vec::new();
+    let mut older_bases = BTreeMap::new();
     for (unit, state) in units.drain(..) {
         let mut files = Vec::new();
         if state == UnitState::Open {
@@ -142,7 +144,7 @@ pub(in crate::agents::template) fn plan_refusing(
                     source,
                     derived: &derived,
                 };
-                let mut action = classify(file, overwrite, before, backups)?;
+                let (mut action, older_base) = classify(file, overwrite, before, backups)?;
                 if let Some(choice) = opts.choices.get(&rel) {
                     action = choose(file, action, *choice, &opts.date)?;
                 }
@@ -156,6 +158,11 @@ pub(in crate::agents::template) fn plan_refusing(
                         )));
                     }
                     action = Action::Resolved;
+                }
+                if let Some(older_base) = older_base
+                    && action != Action::Resolved
+                {
+                    older_bases.insert(rel.clone(), older_base);
                 }
                 files.push((rel, action));
             }
@@ -193,6 +200,7 @@ pub(in crate::agents::template) fn plan_refusing(
         record: after,
         record_changed,
         adopted,
+        older_bases,
     })
 }
 

@@ -751,3 +751,79 @@ fn install_in_a_cloud_session_exits_0_and_leaves_no_conflict_result() {
         "the cloud install wrote with an unreadable record"
     );
 }
+
+#[test]
+fn install_reports_a_file_of_another_version_and_a_merge_over_another_base() {
+    let Some(mise) = ClosedMise::new("install-other-version") else {
+        eprintln!("no mise, so the install set is not run");
+        return;
+    };
+    // The record names a version that is neither in the ledger nor readable, so nothing shows that a base is at least
+    // as new. The past version is a ja seed, so the clone applies ja.
+    let tree = tree_at_running(&mise, false);
+    let config = tree.root.join(CONFIG);
+    let english = fs::read_to_string(&config).expect("settings");
+    fs::write(&config, english.replace("repository = \"en\"", "repository = \"ja\"")).expect("cannot write");
+    write(&tree.root, README, PAST_README);
+    let unlisted = "0123456789012345678901234567890123456789";
+    // The settings file has no base once its language line is rewritten, so its unit is declined to leave the exit code
+    // to the seed under test.
+    write(
+        &tree.root,
+        RECORD,
+        &format!("declined = [\"config\"]\n\n[files]\n\"{README}\" = \"{unlisted}\"\n"),
+    );
+    commit(&tree.root, "過去のバージョン");
+    let before = state(&tree.root);
+    // Failing example (of applying): the file is a past version of the seed, and it is reported, not replaced.
+    let done = tree.run_env(None, &["install"], &[CLOUD]);
+    let out = text(&done.stdout);
+    assert!(
+        done.status.code() == Some(0)
+            && out.contains("  記録にあるのと別のバージョンと一致する（")
+            && out.contains(&format!(": {README}\n")),
+        "the cloud install does not report the file of another version: {out}{}",
+        text(&done.stderr)
+    );
+    assert_eq!(state(&tree.root), before, "the cloud install wrote");
+    let done = tree.run(None, &["install"]);
+    assert_eq!(done.status.code(), Some(1), "{}", text(&done.stdout));
+    assert_eq!(
+        fs::read_to_string(tree.root.join(README)).expect("seed"),
+        PAST_README,
+        "install replaced the file of another version"
+    );
+
+    // An edited file with the same record is merged over the past version, and the cloud install, `--check` and install
+    // each say which base. The added line is after the first one, which the current version leaves as it is.
+    let mine = PAST_README.replacen('\n', "\nこのリポジトリの行。\n", 1);
+    write(&tree.root, README, &mine);
+    commit(&tree.root, "手を入れた");
+    let done = tree.run_env(None, &["install"], &[CLOUD]);
+    let out = text(&done.stdout);
+    let base: String = blob_of(&tree.root, PAST_README.as_bytes()).chars().take(12).collect();
+    assert!(
+        done.status.code() == Some(0)
+            && out.contains("  注意: 記録にあるバージョンが")
+            && out.contains(&base)
+            && out.contains(README),
+        "the cloud install does not say the other base: {out}{}",
+        text(&done.stderr)
+    );
+    let note = |out: &str| out.contains("注意: 記録にあるバージョンが") && out.contains(&base) && out.contains(README);
+    let done = tree.run(None, &["template", "apply", "--check"]);
+    let out = text(&done.stdout);
+    assert!(
+        done.status.code() == Some(1) && note(&out),
+        "--check does not say the other base: {out}{}",
+        text(&done.stderr)
+    );
+    // The merge is clean, so install applies it and exits with 0.
+    let done = tree.run(None, &["install"]);
+    let out = text(&done.stdout);
+    assert!(
+        done.status.code() == Some(0) && note(&out),
+        "install does not say the other base or does not exit with 0: {out}{}",
+        text(&done.stderr)
+    );
+}

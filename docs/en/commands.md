@@ -175,6 +175,7 @@ Files that were there before:
     m merge: keep the original file in the same way, and merge with the lines that both versions have as the base. If there is a conflict, the local file is not changed and the result goes to tmp/<date>-harness-seed-merge/.
     s skip (also when you type nothing): the local file is not changed, and the bundled version goes to tmp/<date>-harness-seed-merge/.
     With --dry it does not ask, and says that you will choose here.
+- In a repository with a record of the applied seeds, a file that equals another version than the one in the record, where the version in the record cannot serve as the base, gets the same three choices.
 - If a .gitignore ignores the hook settings, role prompts or other files that the harness places (documents not included), init shows the line, the files and the fix before it writes anything. On a terminal it asks [y/N] whether it may fix .gitignore; on yes it fixes it, confirms that the files are no longer ignored, and goes on (the fixed .gitignore is neither staged nor committed). Without a terminal, on any other answer, or with --dry, it shows the fix and stops with exit code 1. It never adds an ignored file with git add -f.
 
 After writing:
@@ -256,6 +257,9 @@ What happens to each file:
 - An older version that was not edited, or the settings file as init placed it: overwritten with the bundled version.
 - An edited file: if the version taken in before is the bundled one, nothing happens. If it is older, a three-way merge is made and written when it has no conflict.
   The base of the merge (the content it starts from) comes from the record of applying, or from the git history of this repository and the bundled past versions.
+  When the content of the version in the record cannot be read from the git of this clone, an older version is the base, and the output says that removed lines can come back.
+- A file that equals a bundled past version other than the one in the record (such as a file set back to an older version), where the version in the record cannot serve as the base:
+  it is an error, and nothing is written.
 - The two settings files (.config/agent-harness.toml and .config/agent-harness-cases.toml): when the three-way merge conflicts, they are merged
   once more, heading by heading and key by key. A value this repository wrote does not conflict with a change of the template to the comment of
   its key. A conflict stays when the template changed the default or the name of a key with a written value, when both changed the same comment,
@@ -336,7 +340,7 @@ What it does, in order:
 The seeds are not applied, and the reason is printed:
 - Inside CI: the environment variable CI or GITHUB_ACTIONS is set and is not empty, false or 0.
 - In a clone without the record .config/agent-harness-template.toml. Apply them with harness template apply.
-- In a Claude Code on the web session (the environment variable CLAUDE_CODE_REMOTE is true). If there is a difference, the steps to apply it are printed, with the names and reasons of files that cannot be applied. If the running version differs from the pin, no comparison is made. With no difference, one line saying so is printed.
+- In a Claude Code on the web session (the environment variable CLAUDE_CODE_REMOTE is true). If there is a difference, the steps to apply it are printed, with the names and reasons of files that cannot be applied. A file that is merged over another base than the version in the record gets its note. If the running version differs from the pin, no comparison is made. With no difference, one line saying so is printed.
 - When the executable of the pinned version cannot be started.
 
 If the running executable is not the pinned version, the seeds are applied by template apply of the pinned version. With no difference only the summary line is printed; with files to write or files that cannot be applied, it prints what template apply prints. There is no overwrite flag (use harness template apply --overwrite).

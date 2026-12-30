@@ -156,6 +156,13 @@ changes the comment of a key for which the repository wrote a value. They still 
 name of a key you wrote, when both changed the same comment, and when the table or the order of added lines cannot be decided.
 For a merged file, the content of the bundled version is also written to a git object. A repository that merged before this was written, another clone and a clone after
 `git gc` do not have it, so a second change of the same comment in a later version can conflict there.
+When the content of the version in the record cannot be read from the git of this clone, an older version is the base of the merge.
+The output then says that removed lines can come back, so check the diff of that file.
+
+If you put the old content back with `git restore` before you commit what was applied, `harness template apply` in another clone later
+reports that the file "equals an older version than the one in the record", leaves it unchanged and ends with an error. Run
+`harness template apply --resolved <path>` to keep the current content, `--overwrite <unit>` to take the bundled version, or
+`--decline <unit>` to stop applying the unit.
 
 `harness template apply` stages the files and the record it wrote with `git add`, naming their paths. It does not commit.
 
