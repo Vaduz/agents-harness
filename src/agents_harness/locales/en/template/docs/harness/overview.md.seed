@@ -21,13 +21,14 @@ This document uses these 2 words.
 
 The full instructions are in the documents of the agents-harness repository.
 
-- [Installing](https://github.com/Vaduz/agents-harness/blob/main/docs/en/install.md): what is placed, what is needed,
-  and how to set the harness up.
-- [Upgrading](https://github.com/Vaduz/agents-harness/blob/main/docs/en/upgrade.md): how to update, and what to do
-  when it does not go well.
-- [The items of doctor](https://github.com/Vaduz/agents-harness/blob/main/docs/en/doctor.md): what each item inspects.
-- [Command reference](https://github.com/Vaduz/agents-harness/blob/main/docs/en/commands.md): the subcommands and their
-  arguments.
+- [How to set the harness up](https://github.com/Vaduz/agents-harness/blob/main/docs/en/install.md): what is placed,
+  what is needed, and the steps.
+- [How to update](https://github.com/Vaduz/agents-harness/blob/main/docs/en/upgrade.md): the steps, and what to do when
+  it does not go well.
+- [What doctor inspects](https://github.com/Vaduz/agents-harness/blob/main/docs/en/doctor.md): what each item of
+  `harness doctor` checks.
+- [The list of subcommands](https://github.com/Vaduz/agents-harness/blob/main/docs/en/commands.md): the subcommands and
+  their arguments.
 
 They describe the latest version. To read about the version this repository pins, select its tag on GitHub.
 The documents for agents on the design and the rules are in `.agents/harness/docs/` of this clone.
@@ -65,19 +66,27 @@ For details, see
 [hooks.md / Only the PreToolUse guard blocks](../../.agents/harness/docs/hooks.md#only-the-pretooluse-guard-blocks) and
 [hooks.md / Repository values of the guard are in the settings](../../.agents/harness/docs/hooks.md#repository-values-of-the-guard-are-in-the-settings).
 
-To allow an exception, write and run `AGENT_GUARD_OK=1 <command>` after a person has given permission. A record remains
-on the command line. This lifts only some of the `deny` rules that also have legitimate uses (`git commit` without a
-pathspec, for example). Which rules are lifted is in
+To allow an exception:
+
+- Write and run `AGENT_GUARD_OK=1 <command>` after a person has given permission. A record remains on the command line.
+- This lifts only some of the `deny` rules that also have legitimate uses (`git commit` without a pathspec, for
+  example).
+
+Which rules are lifted is in
 [hooks.md / Rules that AGENT_GUARD_OK=1 lifts](../../.agents/harness/docs/hooks.md#rules-that-agent_guard_ok1-lifts).
 
 While the pinned version of the harness cannot be started (mise is missing, the version cannot be installed, and so
-on), all Bash commands and file writes are blocked. The only things that can run are the install command shown in the
-reason, and Bash commands with `AGENT_GUARD_OK=1` at the head.
+on), all Bash commands and file writes are blocked. Only these 2 can run.
+
+- The install command shown in the reason.
+- A Bash command with `AGENT_GUARD_OK=1` at the head.
 
 Apart from the guard, the classifier of the auto mode of Claude Code may block an operation that no permission rule
-allows. The permission rules of the agents are written in this repository's `.claude/settings.json` and committed. The
-settings in Home are not changed (→
-[ADR 0002 / Decision](../adr/0002-permissions-live-in-the-project.md#decision)).
+allows.
+
+- The permission rules of the agents are written in this repository's `.claude/settings.json` and committed.
+- The settings in Home are not changed (→
+  [ADR 0002 / Decision](../adr/0002-permissions-live-in-the-project.md#decision)).
 
 2 checks also run without any settings before a git commit (→
 [What runs before a commit and in CI](#what-runs-before-a-commit-and-in-ci)).
@@ -231,7 +240,10 @@ An item of doctor has one of these 6 states. The mark at the start of the line s
 The exit code is 1 if any item is `defect` or `partial`, and 0 otherwise. Right after `harness init`, some items are
 `missing`, but they do not make the exit code 1.
 
-How to read the output is in [the items of doctor](https://github.com/Vaduz/agents-harness/blob/main/docs/en/doctor.md)
+In a clone where the git hooks are not set up, such as a new checkout in CI, run `harness git-hooks` before
+`harness doctor`. Otherwise the item C12 is `defect`.
+
+How to read the output is in [what doctor inspects](https://github.com/Vaduz/agents-harness/blob/main/docs/en/doctor.md)
 and [doctor and checks / Running doctor](../../.agents/harness/docs/checks.md#running-doctor). The reason an aspect was
 not checked is shown with `-v`, or in `notCheckedHere` of `--json`.
 
@@ -254,16 +266,23 @@ decides the following.
 When to read the lists of numbers and of documents to reread is in
 [doctor and checks / When to read the lists that do not block](../../.agents/harness/docs/checks.md#when-to-read-the-lists-that-do-not-block).
 
-When you write instructions for agents, put only a table of contents in `AGENTS.md` and the text in `docs/`. If you
-have a `CLAUDE.md`, write an `@AGENTS.md` line in it. Without that line, Claude Code does not read `AGENTS.md`.
+When you write instructions for agents:
+
+- Put only a table of contents in `AGENTS.md`, and the text in `docs/`.
+- Keep `CLAUDE.md` to the single line `@AGENTS.md`. Without that line, Claude Code does not read `AGENTS.md`, and the
+  item C01 of doctor fails.
 
 # Settings
 
-The values specific to this repository are written in `.config/agent-harness.toml`. What is distributed is a template
-with every line commented out, and the lines you uncomment apply. The meanings of the keys are in the comments of the
-file and in [Settings / Keys and defaults](../../.agents/harness/docs/configuration.md#keys-and-defaults).
+The values specific to this repository are written in `.config/agent-harness.toml`.
 
-To change one, edit the file or use these commands. doctor reports an unknown key as `defect`.
+- What is distributed is a template with every line commented out, and the lines you uncomment apply.
+- The sections to look at first are `[guard]` and `[advisory]`.
+- The meanings of the keys are in the comments of the file and in
+  [Settings / Keys and defaults](../../.agents/harness/docs/configuration.md#keys-and-defaults).
+- doctor reports an unknown key as `defect`.
+
+To change one, edit the file or use these commands.
 
 ```bash
 harness config                               # asks the main keys one by one and writes them (run in a terminal)
@@ -288,7 +307,9 @@ The main sections are these.
 
 # Setting up a new clone
 
-A machine that clones this repository needs mise. Node and bun are needed only when you use Node.
+A machine that clones this repository needs mise. When mise is missing, the bootstrap or the hook at the start of a
+session downloads the official installer of mise (`https://mise.run`) and runs it. To install it in a way of your own,
+do it first. Node and bun are needed only when you use Node.
 
 1. Start a Claude Code session in the clone. It installs the pinned version and sets up the git hooks. If you do not
    use a session, run `.agents/harness/bin/bootstrap install`.
@@ -298,12 +319,12 @@ A machine that clones this repository needs mise. Node and bun are needed only w
    [Starting and managing sessions / Starting the sessions](../../.agents/harness/docs/sessions.md#starting-the-sessions)).
 
 Installing the CLI of the harness, and setting the harness up in another repository, are in
-[Installing](https://github.com/Vaduz/agents-harness/blob/main/docs/en/install.md).
+[how to set the harness up](https://github.com/Vaduz/agents-harness/blob/main/docs/en/install.md).
 
 # Receiving updates
 
-When a new version is out, you are told at the start of a session. The procedure is in
-[Upgrading](https://github.com/Vaduz/agents-harness/blob/main/docs/en/upgrade.md).
+When a new version is out, you are told at the start of a session. The details are in
+[how to update](https://github.com/Vaduz/agents-harness/blob/main/docs/en/upgrade.md).
 
 1. Read "After upgrading" and "Before upgrading" in the body of every
    [Release](https://github.com/Vaduz/agents-harness/releases) after the version you pin.
@@ -311,11 +332,16 @@ When a new version is out, you are told at the start of a session. The procedure
    - In the Pull Request flow (the default), the Organizer or the owner runs `harness sync --to <tag>` on a branch,
      commits, and merges it with a Pull Request.
    - In the push flow, the start of a Claude session upgrades automatically and commits. It does not push.
-3. Update the seeds. Check with `harness template apply --check`, apply with `harness template apply`, and commit. A
-   seed you edited gets the changes with a 3-way merge.
+3. Update the seeds. The `sync` of step 2 does not change them.
+   - Check with `harness template apply --check`, apply with `harness template apply`, and commit. `harness install`
+     applies the seeds too.
+   - A seed you did not edit is overwritten, and a seed you edited gets the changes with a 3-way merge.
 4. Restart the running sessions. If `.agents/hooks.json` changed, trust the hooks of Codex again.
-5. Check with `harness version` and `harness doctor`. If the table of contents of `AGENTS.md` points to a heading of a
-   harness document that was renamed or removed, `harness docs` fails.
+5. Check with `harness version` and `harness doctor`.
+6. Match the table of contents of `AGENTS.md` to the headings of the harness documents.
+   - If it points to a heading that was renamed or removed, `harness docs` fails.
+   - No check reports an added heading. Look at the diff of `.agents/harness/docs/` in the commit of step 2, and add the
+     new `#` headings to the table of contents.
 
 # License
 

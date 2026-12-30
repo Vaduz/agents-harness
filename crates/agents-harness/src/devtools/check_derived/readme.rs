@@ -259,6 +259,24 @@ mod tests {
                 "unreadable without an id",
             ),
         ];
+        let lint = readme(&[&steps_with(&format!(
+            "  # {{ id = \"lint\", cmd = \"bun run lint\", lane = \"static\" }},\n{LATER_TYPES}"
+        ))]);
+        for (body, expected, label) in [
+            (lint, Some("lint"), "the comment line that starts lint is selected"),
+            (
+                readme(&[&steps_with(LATER_TYPES)]),
+                None,
+                "unreadable without a comment line that starts lint",
+            ),
+        ] {
+            let repo = repo_with(Some(&body));
+            let got = later_step(&repo, LINT)
+                .ok()
+                .map(|step| step["id"].as_str().unwrap_or("").to_string());
+            let _ = std::fs::remove_dir_all(&repo);
+            assert_eq!(got.as_deref(), expected, "{label}");
+        }
         for (expected, body, label) in cases {
             let repo = repo_with(Some(&body));
             let got = later_step(&repo, TYPECHECK)
@@ -308,7 +326,13 @@ mod tests {
         );
         let read = |text: &str| {
             let repo = repo_with(Some(text));
-            let got = readme_steps(&repo).and_then(|steps| later_step(&repo, TYPECHECK).map(|later| (steps, later)));
+            let got = readme_steps(&repo).and_then(|steps| {
+                let later = [LINT, TYPECHECK]
+                    .iter()
+                    .map(|script| later_step(&repo, script))
+                    .collect::<Result<Vec<_>, _>>()?;
+                Ok::<_, String>((steps, later))
+            });
             let _ = std::fs::remove_dir_all(&repo);
             got
         };

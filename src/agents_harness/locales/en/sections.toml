@@ -1494,15 +1494,15 @@ en_hash = "18ef1ea6af79"
 file = "src/agents_harness/template/docs/harness/overview.md.seed"
 ja = "このリポジトリのエージェント運用"
 en = "agent-operations-in-this-repository"
-ja_hash = "aba6bf52bf61"
-en_hash = "641a4a4e79d7"
+ja_hash = "a7a9e00e1830"
+en_hash = "03ff84928332"
 
 [[section]]
 file = "src/agents_harness/template/docs/harness/overview.md.seed"
 ja = "機械が止めるもの"
 en = "what-the-machine-blocks"
-ja_hash = "71d1380c2795"
-en_hash = "c2045cbd56d7"
+ja_hash = "449219a6703d"
+en_hash = "dfe5f6534724"
 
 [[section]]
 file = "src/agents_harness/template/docs/harness/overview.md.seed"
@@ -1543,36 +1543,36 @@ en_hash = "ebe8eb265ed3"
 file = "src/agents_harness/template/docs/harness/overview.md.seed"
 ja = "状態を確認する"
 en = "checking-the-state"
-ja_hash = "ec37b8228253"
-en_hash = "6bb3b1decf2c"
+ja_hash = "60875216b57a"
+en_hash = "9ef7fd463fc1"
 
 [[section]]
 file = "src/agents_harness/template/docs/harness/overview.md.seed"
 ja = "人とエージェントが判断すること"
 en = "what-people-and-agents-decide"
-ja_hash = "14494c6101c4"
-en_hash = "c61dfb49003e"
+ja_hash = "f8a61a32bfed"
+en_hash = "9ca1e2a8aa1e"
 
 [[section]]
 file = "src/agents_harness/template/docs/harness/overview.md.seed"
 ja = "設定"
 en = "settings"
-ja_hash = "26204a51fb95"
-en_hash = "5acd46800ca3"
+ja_hash = "2ace13ffa75d"
+en_hash = "699ccd0ec6a2"
 
 [[section]]
 file = "src/agents_harness/template/docs/harness/overview.md.seed"
 ja = "新しい-clone-を用意する"
 en = "setting-up-a-new-clone"
-ja_hash = "853d6053c16b"
-en_hash = "cf0841975af4"
+ja_hash = "047467f2c348"
+en_hash = "4c7bf3099dc6"
 
 [[section]]
 file = "src/agents_harness/template/docs/harness/overview.md.seed"
 ja = "更新を受け取る"
 en = "receiving-updates"
-ja_hash = "48de95a35107"
-en_hash = "c9deab5d26bf"
+ja_hash = "cdbd006041d5"
+en_hash = "a2d8d7850b39"
 
 [[section]]
 file = "src/agents_harness/template/docs/harness/overview.md.seed"
