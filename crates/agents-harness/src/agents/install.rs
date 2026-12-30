@@ -8,6 +8,7 @@ use crate::agents::template::command::write_and_report;
 use crate::agents::template::output::list::{file_label, older_base_note, render, summary};
 use crate::agents::template::plan::{Options, Plan};
 use crate::agents::template::ready::ready;
+use crate::agents::template::source::running_version;
 use crate::delivery::template_ledger::record::RECORD;
 use crate::hooks::session_start_remote::is_cloud_session;
 use crate::languages::tools;
@@ -22,6 +23,8 @@ pub fn description() -> String {
     harness install
 
 ハーネスを入れたリポジトリの clone で実行する。bootstrap もハーネスが無ければインストールしてから起動するので、たいていは、もうインストールされている。
+
+固定のファイルに git の衝突のマーカーがあるときは、入っているバージョンと直し方を表示して、何もせずに 1 で終わる。
 
 順に行うこと:
 - .config/mise/conf.d/agents-harness.toml のバージョンを mise でインストールする。入っていれば何もしない。
@@ -41,7 +44,7 @@ pub fn description() -> String {
 
 終了コード:
     0  成功。seed を適用しなかったときも 0
-    1  固定したバージョンが無い、インストールできない、辞書をインストールできない、適用できないファイルがある、または適用の前に終了した
+    1  固定したバージョンが無い、固定のファイルに衝突のマーカーがある、インストールできない、辞書をインストールできない、適用できないファイルがある、または適用の前に終了した
     2  引数の誤り
 Claude Code on the web のセッションでは、適用できないファイルがあるときと記録を読めないときも 0。
 
@@ -72,6 +75,25 @@ pub fn main(rest: &[String]) -> i32 {
             println!("{pointed}");
         }
         return i32::from(!sudachi_dict::at_install(root, tools::INSTALL_TIMEOUT));
+    }
+    // A pin file with a conflict mark names no version, so nothing is set up (no hooks path, no dictionary, no seeds).
+    // The executable that runs is named instead of "the pinned version": the bootstrap started the version of the first
+    // pin line, but `install` typed by name is not handed over when the pin cannot be read (→
+    // docs/decisions/sync.md#固定のファイルに衝突の印が在っても-bootstrap-は固定したバージョンを起動しguard-は止める規則のまま動く).
+    if pin::files::has_conflict_mark(root) {
+        eprintln!(
+            "{}",
+            msg!(
+                "install.pin_conflict",
+                "{dist} {version} は入っていて起動できる。バージョンの固定のファイル（{conf_d}）に衝突のマーカー（<<<<<<<）があり、固定するバージョンが決まっていないので、この clone のセットアップ（core.hooksPath と seed の適用）はしていない。{ways}。解消した後に {entry} install をもう一度実行する",
+                dist = pin::DIST,
+                version = running_version(),
+                conf_d = pin::CONF_D,
+                ways = pin::files::conflict_ways(),
+                entry = githooks::ENTRY
+            )
+        );
+        return 1;
     }
     let fixed = pin::files::read_version(root).unwrap_or_default();
     if fixed.is_empty() {

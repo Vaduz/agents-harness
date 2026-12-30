@@ -207,6 +207,8 @@ bootstrap は、`mise where` と `mise install` の両方に `conf.d` のバー�
 
 - 変数は mise を起動する副シェルの中だけに付け、起動する `harness` には引き継がない。
 - guard はこの形でもインストールしない。固定の行のバージョンが入っていなければ deny になる。
+- この形で起動した `install` は、入っているバージョンと直し方を出力し、`core.hooksPath` の設定と seed の適用をせずに 1 で終わる。
+  `template apply` は何も書かずに 2 で終わる。
 - エージェントが実行できるコマンドは
   [止めるフックと止めないフック / guard を起動できないとき](../src/agents_harness/docs/hooks.md#guard-を起動できないとき)、直し方は
   [docs/upgrade.md / バージョンの固定のファイルが衝突したとき](./upgrade.md#バージョンの固定のファイルが衝突したとき)にある。
