@@ -173,6 +173,8 @@ whether the harness can be started and 2 forms, and it does not copy the rules o
     `git merge --abort`, and `git status` pass.
   - When it is not installed, the guard does not install it and this deny applies. Only the 2 things above pass, so these git
     commands are blocked too. After the installation command has run, the guard starts.
+  - When the markers are in a commit and no operation is in progress, `.agents/harness/bin/bootstrap sync --to <tag>` writes the
+    file anew (`<tag>` is the newer of the two between the markers). The started guard does not block this command.
 
 # Your own guard table tests
 

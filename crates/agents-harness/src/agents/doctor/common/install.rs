@@ -110,7 +110,7 @@ pub fn env_remediation(problems: &[String]) -> String {
             "doctor.pin.conflict_fix",
             "{problems}。{ways}",
             problems = joined,
-            ways = pin::files::conflict_ways()
+            ways = pin::files::conflict_ways(root())
         ),
         Some(fixed) if fixed.is_empty() => msg!(
             "doctor.pin.written_by",

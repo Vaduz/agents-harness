@@ -59,8 +59,8 @@ en_hash = "a29de0928833"
 file = "src/agents_harness/docs/hooks.md"
 ja = "guard-を起動できないとき"
 en = "when-the-guard-cannot-start"
-ja_hash = "a7b8e8c7d6f5"
-en_hash = "0da7ea985f53"
+ja_hash = "8b3ff1e59433"
+en_hash = "eab2b558cbf1"
 
 [[section]]
 file = "src/agents_harness/docs/hooks.md"

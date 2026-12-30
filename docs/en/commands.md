@@ -119,6 +119,7 @@ What is made to match:
 - With --check, only the pinned version is compared; differences in files are not printed.
 
 Without --to:
+- If the pin file (.config/mise/conf.d/agents-harness.toml) has a git conflict marker, nothing is written or staged, with --check too, and the ways out are printed. --to <tag> runs, and writes the pin file anew.
 - If the running version differs from the pinned version, nothing is written, with --check too. A repository with no pin is not compared.
 
 Output:
@@ -132,7 +133,7 @@ After writing:
 Exit codes:
     0  written, or no differences (with --check too)
     1  --check found differences (where core.hooksPath points is not counted); a file cannot be written; or it stopped with a reason (cannot install, cannot determine the latest Release, a prerelease version, an unreadable record and so on)
-    2  wrong arguments, the running version differs from the pinned one, or the harness repository
+    2  wrong arguments, a conflict marker in the pin file, the running version differs from the pinned one, or the harness repository
 When --to handed over to the sync of the pinned version, the exit code is that sync's.
 
 For details, see "Upgrading" of docs/en/upgrade.md in the harness repository.
@@ -163,6 +164,7 @@ The version to pin:
 - If the latest Release is older than the running version, the version is not lowered: the running version is pinned.
 - If the latest Release cannot be looked up, installed or started, the running version is pinned and init goes on. The reason, and that --version <tag> names another version, are printed in step 1 and at the top of "next steps" (the exit code does not change).
 - If the version to pin differs from the running version (with --version or a recorded pin), the seeds are not applied, and "next steps" shows the command that applies them with the pinned version.
+- If the version pin file of this clone (.config/mise/conf.d/agents-harness.toml) has a git conflict marker, init writes nothing, with --version and --dry too, prints the ways out and ends with exit code 1.
 
 The language (of the distributed documents, role prompts, seeds and comments of the settings file; repository of [language] in the settings):
 - It is decided in this order: --language, the settings of the target clone, the default (en). The display language does not decide it.

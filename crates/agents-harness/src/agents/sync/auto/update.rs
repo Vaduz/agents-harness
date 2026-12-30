@@ -33,12 +33,12 @@ fn auto_enabled() -> bool {
 
 /// The notice for a version pin that has a conflict mark: what it is, and what the agent may do (the pin file itself is
 /// not rewritten by the agent: guard blocks it, also for `git checkout` and `git restore`).
-fn pin_conflict_notice() -> String {
+fn pin_conflict_notice(root: &Path) -> String {
     msg!(
         "sync.auto.pin_conflict",
         "バージョンの固定のファイル（{pin}）に衝突のマーカー（<<<<<<<）があり、TOML として読めない（mise もこのファイルを Invalid TOML と警告する）。{ways}。abort で戻したときは Organizer に伝える。終えたら harness version で固定を確認する",
         pin = pin::CONF_D,
-        ways = pin::files::conflict_ways()
+        ways = pin::files::conflict_ways(root)
     )
 }
 
@@ -68,7 +68,7 @@ pub fn auto_update(root: &Path, deadline: Instant) -> (String, String) {
         return quiet();
     }
     if pin::files::has_conflict_mark(root) {
-        return both(pin_conflict_notice());
+        return both(pin_conflict_notice(root));
     }
     if let Some(note) = pending(root) {
         return (note.clone(), note);
@@ -444,14 +444,19 @@ mod tests {
         );
         let (context, message) = auto_update(&repo.root, far());
         assert_eq!(context, message);
+        // With nothing in progress the file is written anew; in a rebase the rebase is left.
         for want in [
             "（.config/mise/conf.d/agents-harness.toml）に衝突のマーカー",
-            "git rebase --skip",
-            "git rebase --abort",
-            "git merge --abort",
+            "sync --to <tag>",
         ] {
             assert!(context.contains(want), "{want}: {context}");
         }
+        fs::create_dir_all(repo.root.join(".git/rebase-merge")).unwrap();
+        let (context, _) = auto_update(&repo.root, far());
+        for want in ["git rebase --skip", "git rebase --abort"] {
+            assert!(context.contains(want), "{want}: {context}");
+        }
+        assert!(!context.contains("sync --to <tag>"), "{context}");
     }
 
     /// The notices and the number of commits of `upgrade_unless_origin_is_newer` for the clone `repo` (upgrading from v0.0.1-probe to

@@ -111,14 +111,15 @@ pub(super) fn retarget(root: &Path, tag: &str, checking: bool) -> i32 {
     let tag = tag.as_str();
     let fixed = pin::files::read_version(root);
     println!("{}", msg!("sync.pin_head", "バージョンの固定"));
-    println!(
-        "  {}: {} → {tag}",
-        pin::CONF_D,
+    let before = if pin::files::has_conflict_mark(root) {
+        msg!("sync.pin_marked", "衝突のマーカーあり")
+    } else {
         fixed
             .as_deref()
             .filter(|fixed| !fixed.is_empty())
             .map_or_else(|| msg!("sync.pin_none", "無し"), str::to_string)
-    );
+    };
+    println!("  {}: {before} → {tag}", pin::CONF_D);
     println!(
         "{}",
         msg!(

@@ -1,6 +1,7 @@
 //! The two files the harness writes: the record of the list delivered last time and the version pin in conf.d (their leading comments, reading, writing).
 
-use crate::msg;
+use crate::process::git::{git_path, operations_in_progress};
+use crate::{githooks, msg};
 use std::fmt::Write as _;
 use std::fs;
 use std::path::Path;
@@ -61,13 +62,54 @@ pub fn has_conflict_mark(root: &Path) -> bool {
     })
 }
 
-/// What to do about a pin file with a conflict mark, for the texts that say so (`install`, `template apply`, T13 and C01 of
-/// `doctor`, the start of a session), so that they name the same ways.
-pub fn conflict_ways() -> String {
+/// What to do about a pin file with a conflict mark in the clone `root`, for the texts that say so (`sync`, `init`,
+/// `install`, `template apply`, the items of `doctor`, the start of a session), so that they name the same ways.
+///
+/// The way depends on the operation in progress, which is read from the git directory. A rebase is looked at first: a
+/// stopped one can also leave `CHERRY_PICK_HEAD`, and `rebase-apply` with the file `applying` is `git am`. With none
+/// (the markers are in a commit, or `git stash pop` left them), only writing the file anew helps.
+pub fn conflict_ways(root: &Path) -> String {
+    let way = match interrupted(root) {
+        Some("rebase") => msg!(
+            "pin.way_rebase",
+            "rebase の途中で、衝突した commit が自動のバージョンアップの commit なら git rebase --skip を実行し、それ以外なら git rebase --abort を実行する"
+        ),
+        Some(command) => msg!(
+            "pin.way_abort",
+            "git {command} の途中なので、git {command} --abort を実行する",
+            command = command
+        ),
+        None => msg!(
+            "pin.way_rewrite",
+            "{entry} sync --to <tag> を実行してファイルを書き直す。<tag> は、ファイルの衝突のマーカーの間にある 2 つのバージョンのうち新しい方にする",
+            entry = githooks::ENTRY
+        ),
+    };
     msg!(
         "pin.conflict_ways",
-        "rebase の途中で、衝突した commit が自動のバージョンアップの commit なら git rebase --skip を実行し、それ以外なら git rebase --abort を実行する。merge の途中なら git merge --abort を実行する。バージョンの固定のファイルは guard が編集を止めるので、直接編集しない"
+        "{way}。バージョンの固定のファイルは guard が編集を止めるので、直接編集しない",
+        way = way
     )
+}
+
+/// The git command whose operation is in progress in `root` (None if none is, or git cannot be read).
+fn interrupted(root: &Path) -> Option<&'static str> {
+    let found = operations_in_progress(root);
+    let has = |mark: &str| found.iter().any(|name| name == mark);
+    if has("rebase-apply") && git_path(root, &["--git-path", "rebase-apply/applying"]).is_some_and(|path| path.exists())
+    {
+        return Some("am");
+    }
+    if has("rebase-merge") || has("rebase-apply") {
+        return Some("rebase");
+    }
+    [
+        ("MERGE_HEAD", "merge"),
+        ("CHERRY_PICK_HEAD", "cherry-pick"),
+        ("REVERT_HEAD", "revert"),
+    ]
+    .into_iter()
+    .find_map(|(mark, command)| has(mark).then_some(command))
 }
 
 /// The pinned version in the text of conf.d (how to read it is `read_version`). Empty if it cannot be read as TOML, or has no line for that tool.
@@ -195,5 +237,47 @@ mod tests {
                 "{lang:?}: {record:?}"
             );
         }
+    }
+
+    #[test]
+    fn the_way_out_follows_the_operation_in_progress() {
+        let root = std::env::temp_dir().join(format!("agents-harness-pin-ways-{}", std::process::id()));
+        fs::create_dir_all(&root).unwrap();
+        let done = std::process::Command::new("git")
+            .args(["init", "-q", "."])
+            .current_dir(&root)
+            .status()
+            .unwrap();
+        assert!(done.success());
+        let cases: &[(&[&str], Option<&str>)] = &[
+            (&[], None),
+            // Bisect stops nothing that left the markers.
+            (&["BISECT_LOG"], None),
+            (&["MERGE_HEAD"], Some("merge")),
+            (&["CHERRY_PICK_HEAD"], Some("cherry-pick")),
+            (&["REVERT_HEAD"], Some("revert")),
+            (&["rebase-merge/"], Some("rebase")),
+            // A stopped rebase can also leave CHERRY_PICK_HEAD, and its `merge` command MERGE_HEAD.
+            (&["rebase-merge/", "CHERRY_PICK_HEAD", "MERGE_HEAD"], Some("rebase")),
+            (&["rebase-apply/"], Some("rebase")),
+            (&["rebase-apply/", "rebase-apply/applying"], Some("am")),
+        ];
+        for (marks, want) in cases {
+            for mark in *marks {
+                let path = root.join(".git").join(mark);
+                if mark.ends_with('/') {
+                    fs::create_dir_all(path).unwrap();
+                } else {
+                    fs::write(path, "0").unwrap();
+                }
+            }
+            assert_eq!(interrupted(&root), *want, "{marks:?}");
+            for mark in marks.iter().rev() {
+                let path = root.join(".git").join(mark);
+                let _ = fs::remove_dir_all(&path);
+                let _ = fs::remove_file(&path);
+            }
+        }
+        fs::remove_dir_all(&root).unwrap();
     }
 }
