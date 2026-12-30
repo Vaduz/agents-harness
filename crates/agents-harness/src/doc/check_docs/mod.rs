@@ -70,7 +70,7 @@ pub fn description() -> String {
 - 存在しなくてよいと [docs.path_placeholders] に理由つきで書いたパス。scripts の名前は [docs.script_placeholders]。
 - [docs.exempt] と [docs.exempt_dirs] に書いたファイル。コメントの参照と ADR のチェックからも外れる。
 - 上の表の項目は、理由が空なら適用しない。表と項目を 1 行で示す。
-- このリポジトリに無いディレクトリ（言語のツール、使っていない seed、以前の構成）の中を指す参照。件数は最初の要約行に出る。
+- このリポジトリに無いディレクトリ（言語のツール、使っていない seed、以前の構成）の中を指す参照と、設定で配布しないファイル（`[github] workflows = false` の CI の workflow）を指す参照。件数は最初の要約行に出る。
 - ハーネスが配ったファイルの中（参照先としては存在するものとして扱う）。
 
 [docs] enabled = false なら何もチェックしない。
@@ -132,12 +132,14 @@ pub struct Caches {
     pub labels: HashMap<String, (BTreeSet<String>, BTreeMap<String, String>)>,
 }
 
-/// The deleted locations (those of the locations of language tools that this clone does not have, seeds that the harness
-/// repository does not have, and locations from the time of the copy form).
+/// The locations whose references are not checked: the locations of language tools that this clone does not have, seeds
+/// that the harness repository does not have, locations from the time of the copy form, and files that a setting keeps the
+/// harness from delivering.
 struct Gone {
     places: Vec<&'static str>,
     seed: Vec<String>,
     retired: &'static [String],
+    switched: Vec<String>,
 }
 
 /// The seeds of the units this clone does not take (declined, or the condition for applying is not met). Only in a clone
@@ -159,11 +161,12 @@ impl Gone {
                 .chain(withheld_seed())
                 .collect(),
             retired: delivery::tree::retired_places(),
+            switched: delivery::tree::switched_off_places(),
         }
     }
 
     fn is_empty(&self) -> bool {
-        self.places.is_empty() && self.seed.is_empty() && self.retired.is_empty()
+        self.places.is_empty() && self.seed.is_empty() && self.retired.is_empty() && self.switched.is_empty()
     }
 
     /// All the names in one list (what the checks are given).
@@ -173,6 +176,7 @@ impl Gone {
             .copied()
             .chain(self.seed.iter().map(String::as_str))
             .chain(self.retired.iter().map(String::as_str))
+            .chain(self.switched.iter().map(String::as_str))
             .collect()
     }
 }
@@ -298,12 +302,13 @@ pub fn main(args: &[String]) -> i32 {
 mod tests {
     use super::*;
 
-    fn gone(places: &[&'static str], seed: &[&str], retired: &[&str]) -> Gone {
+    fn gone(places: &[&'static str], seed: &[&str], retired: &[&str], switched: &[&str]) -> Gone {
         let retired: Vec<String> = retired.iter().map(ToString::to_string).collect();
         Gone {
             places: places.to_vec(),
             seed: seed.iter().map(ToString::to_string).collect(),
             retired: retired.leak(),
+            switched: switched.iter().map(ToString::to_string).collect(),
         }
     }
 
@@ -315,16 +320,18 @@ mod tests {
     }
 
     #[test]
-    fn gone_is_empty_only_when_none_of_the_three_is_left() {
-        assert!(gone(&[], &[], &[]).is_empty());
-        assert!(!gone(&["p"], &[], &[]).is_empty());
-        assert!(!gone(&[], &["s"], &[]).is_empty());
-        assert!(!gone(&[], &[], &["r"]).is_empty());
+    fn gone_is_empty_only_when_none_of_the_four_is_left() {
+        assert!(gone(&[], &[], &[], &[]).is_empty());
+        assert!(!gone(&["p"], &[], &[], &[]).is_empty());
+        assert!(!gone(&[], &["s"], &[], &[]).is_empty());
+        assert!(!gone(&[], &[], &["r"], &[]).is_empty());
+        assert!(!gone(&[], &[], &[], &["w"]).is_empty());
     }
 
     #[test]
-    fn gone_names_keep_the_order_of_places_seed_retired() {
-        assert_eq!(gone(&["p1", "p2"], &["s"], &["r"]).names(), vec!["p1", "p2", "s", "r"]);
-        assert!(gone(&[], &[], &[]).names().is_empty());
+    fn gone_names_keep_the_order_of_places_seed_retired_switched() {
+        let all = gone(&["p1", "p2"], &["s"], &["r"], &["w"]);
+        assert_eq!(all.names(), vec!["p1", "p2", "s", "r", "w"]);
+        assert!(gone(&[], &[], &[], &[]).names().is_empty());
     }
 }

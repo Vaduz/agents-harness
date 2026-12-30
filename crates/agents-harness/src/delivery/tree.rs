@@ -17,6 +17,38 @@ pub fn is_symlink(path: &Path) -> bool {
     fs::symlink_metadata(path).is_ok_and(|meta| meta.file_type().is_symlink())
 }
 
+/// Whether the boolean setting `<section>.<key>` written in the settings file of the clone `root` is on. A setting that is not
+/// written, is not a boolean, or cannot be read is on. The file of `root` is read, not that of the cwd's repository (`init --target`
+/// plans for a clone other than the cwd's).
+pub fn setting_on(root: &Path, setting: &str) -> bool {
+    let Some((section, key)) = setting.split_once('.') else {
+        return true;
+    };
+    config::other::written_key_at(root, section, key)
+        .and_then(|value| value.as_bool())
+        .unwrap_or(true)
+}
+
+/// The delivered files that a setting of this clone switches off (`[[switch]]` of the delivery list) and that are absent
+/// from it. Only in a clone of a derived repository. Exact file paths only: with a parent directory in the list, a mistyped
+/// name of a file beside them would pass (→
+/// docs/decisions/docs-checks.md#設定で配布しないファイルを指す参照は文書の検査で実在を要求しない).
+pub fn switched_off_places() -> Vec<String> {
+    let root = config::repo_root::root();
+    if pin::files::read(root).is_none() || config::repo_root::declares_harness(root) {
+        return Vec::new();
+    }
+    let Ok(ledger) = delivery::list::ledger() else {
+        return Vec::new();
+    };
+    let mut places: Vec<String> = delivery::list::switched_off(&ledger, |setting| setting_on(root, setting))
+        .into_iter()
+        .filter(|path| !root.join(path).exists())
+        .collect();
+    places.sort();
+    places
+}
+
 /// Delivered files (`delivered` of the version pin file). Read only once.
 static DELIVERED: OnceLock<Vec<String>> = OnceLock::new();
 /// Locations of the previous form that this clone does not have. Computed only once.

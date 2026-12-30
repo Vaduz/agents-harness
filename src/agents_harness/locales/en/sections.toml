@@ -241,8 +241,8 @@ en_hash = "01bb651ebb0d"
 file = "src/agents_harness/docs/configuration.md"
 ja = "github-と-node-の節"
 en = "the-github-and-node-sections"
-ja_hash = "d9c062e78a1b"
-en_hash = "2a1050790d2e"
+ja_hash = "5124836b7bef"
+en_hash = "ab4f8ce3585c"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
@@ -563,8 +563,8 @@ en_hash = "e2fa302a65c4"
 file = "src/agents_harness/docs/layout.md"
 ja = "削除したファイルを参照するチェック"
 en = "checks-and-deleted-files"
-ja_hash = "89f2d94eea64"
-en_hash = "9229d4d09295"
+ja_hash = "69b207179081"
+en_hash = "eee172544d8a"
 
 [[section]]
 file = "src/agents_harness/docs/layout.md"

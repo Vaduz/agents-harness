@@ -111,16 +111,17 @@ not placing them, it is the check that is wrong, not the user. `harness docs` an
 
 `harness docs` (the check that references exist) does the following.
 
-- References that point to the 4 kinds of things below that the clone does not have are excluded.
+- References that point to the 5 kinds of things below that the clone does not have are excluded.
 - The number of excluded references is shown in the summary line. Without it, one could not tell whether the check works or
   there are no references.
-- Whether to exclude is decided by whether the clone has the file, not by a setting. Do not decide by the value of the language guard.
+- Whether to exclude is decided by whether the clone has the file. Do not decide by the value of the language guard. Only the fifth
+  kind below also requires that a setting keeps the file from being distributed.
   - The harness repository does not place `package.json` at the root (→ "ルートのディレクトリ" (the root directory) in
     docs/architecture.md of agents-harness), so the language guard is disabled there, but all the tools exist.
   - Deciding by the setting would treat existing tools as absent, and the document checks would report nothing even when a
     checker is renamed.
 
-The 4 kinds that are excluded are the following.
+The 5 kinds that are excluded are the following.
 
 - The directories of language tools.
   - The list is defined in `PLACES` in crates/agents-harness/src/languages/node.rs of agents-harness. It is not copied into documents.
@@ -153,6 +154,14 @@ The 4 kinds that are excluded are the following.
     the end of a file that existed in the removed directory (`RETIRED_FILES`). A directory prefix alone cannot decide whether a
     reference by file name points to that directory.
   - A name that was not there makes the check fail.
+- Files that a setting keeps from being distributed (derived repositories only).
+  - A clone with `[github] workflows = false` does not receive the CI workflow, but a seeded document names its path.
+  - The list is defined by `[[switch]]` in `src/agents_harness/harness-delivery.toml`, which is bundled with the harness (the
+    decision is `switched_off_places` in crates/agents-harness/src/delivery/tree.rs of agents-harness).
+  - Only the path of that file is excluded, not its parent directory. A reference with a mistyped name, and a reference to
+    another workflow, make the check fail.
+  - The reason is in "設定で配布しないファイルを指す参照は文書の検査で実在を要求しない" (a reference to a file that a setting keeps
+    from being distributed does not require existence) in docs/decisions/docs-checks.md of agents-harness.
 
 `harness doctor` does the following.
 

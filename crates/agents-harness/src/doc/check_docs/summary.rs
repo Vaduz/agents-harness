@@ -8,13 +8,25 @@ use crate::doc::report;
 use crate::msg;
 use crate::pyjson::{self, value::Json};
 
+/// The part for the files that a setting keeps the harness from delivering (empty when there is none).
+fn switched_text(gone: &Gone) -> String {
+    if gone.switched.is_empty() {
+        return String::new();
+    }
+    msg!(
+        "docs.switched_places",
+        " / 設定で配布しないファイル {count} 件",
+        count = gone.switched.len()
+    )
+}
+
 /// `--json`: the failures to standard output, and the summary of the left-out references to standard error.
 pub(super) fn print_json(found: &Findings, gone: &Gone) {
     let rows = Json::Array(found.problems.iter().map(Problem::json).collect());
     println!("{}", pyjson::dump::dumps_with(&rows, Some(2), false));
     if !gone.is_empty() {
         eprintln!(
-            "{}",
+            "{}{}",
             msg!(
                 "docs.gone_summary",
                 "削除済みのディレクトリ {places} 件・削除済みの seed {seed} 件・以前の構成のディレクトリ {retired} 件・チェックしなかった参照 {skipped} 件",
@@ -22,7 +34,8 @@ pub(super) fn print_json(found: &Findings, gone: &Gone) {
                 seed = gone.seed.len(),
                 retired = gone.retired.len(),
                 skipped = found.skipped
-            )
+            ),
+            switched_text(gone)
         );
     }
 }
@@ -47,7 +60,7 @@ fn removed_text(gone: &Gone, skipped: usize) -> String {
         skipped = skipped,
         places = gone.places.len(),
         seed = gone.seed.len(),
-        retired = retired
+        retired = retired + &switched_text(gone)
     )
 }
 
@@ -132,12 +145,13 @@ mod tests {
     use super::*;
     use crate::doc::check_docs::problem;
 
-    fn gone(places: &[&'static str], seed: &[&str], retired: &[&str]) -> Gone {
+    fn gone(places: &[&'static str], seed: &[&str], retired: &[&str], switched: &[&str]) -> Gone {
         let retired: Vec<String> = retired.iter().map(ToString::to_string).collect();
         Gone {
             places: places.to_vec(),
             seed: seed.iter().map(ToString::to_string).collect(),
             retired: retired.leak(),
+            switched: switched.iter().map(ToString::to_string).collect(),
         }
     }
 
@@ -150,13 +164,17 @@ mod tests {
 
     #[test]
     fn removed_text_is_empty_when_nothing_is_gone() {
-        assert_eq!(removed_text(&gone(&[], &[], &[]), 7), "");
+        assert_eq!(removed_text(&gone(&[], &[], &[], &[]), 7), "");
         assert_eq!(
-            removed_text(&gone(&["p"], &["s1", "s2"], &[]), 7),
+            removed_text(&gone(&["p"], &["s1", "s2"], &[], &[]), 7),
             "・チェックしなかった参照 7 件（削除済みのディレクトリ 1 件 / 削除済みの seed 2 件）"
         );
         assert_eq!(
-            removed_text(&gone(&[], &[], &["r"]), 0),
+            removed_text(&gone(&[], &[], &[], &["w"]), 1),
+            "・チェックしなかった参照 1 件（削除済みのディレクトリ 0 件 / 削除済みの seed 0 件 / 設定で配布しないファイル 1 件）"
+        );
+        assert_eq!(
+            removed_text(&gone(&[], &[], &["r"], &[]), 0),
             "・チェックしなかった参照 0 件（削除済みのディレクトリ 0 件 / 削除済みの seed 0 件 / 以前の構成のディレクトリ 1 件）"
         );
     }

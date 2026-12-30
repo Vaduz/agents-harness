@@ -3315,6 +3315,10 @@ text = " / directories of the old layout {count}"
 source = "b91ec824e6a7"
 text = ", references not checked {skipped} (removed directories {places} / removed seeds {seed}{retired})"
 
+[docs.switched_places]
+source = "afaea2e00bb3"
+text = " / files not distributed by a setting {count}"
+
 [docs.code_breakdown]
 source = "6fe205b7a397"
 text = " (comments {comments} / others {others})"

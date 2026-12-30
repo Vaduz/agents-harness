@@ -32,7 +32,7 @@ pub fn symlinks(ledger: &Ledger) -> BTreeMap<String, String> {
 /// (`record_of`, `record_differs`, `language_differs`); the place of git hooks.
 pub fn plan_sync(root: &Path, ledger: &Ledger, language: Lang) -> Result<Plan, String> {
     let mut files = delivery::list::delivered_files(ledger);
-    let off = delivery::list::switched_off(ledger, |setting| setting_on(root, setting));
+    let off = delivery::list::switched_off(ledger, |setting| delivery::tree::setting_on(root, setting));
     files.retain(|(dest, _)| !off.contains(dest));
     files.sort_by(|a, b| a.0.cmp(&b.0));
     let links = symlinks(ledger);
@@ -83,8 +83,6 @@ pub fn plan_sync(root: &Path, ledger: &Ledger, language: Lang) -> Result<Plan, S
     })
 }
 
-/// What `file_changes` decided for the delivered files.
-///
 /// The units that the template record of the clone lists as declined (empty when there is no readable record).
 fn declined_units(root: &Path) -> Vec<String> {
     fs::read_to_string(root.join(delivery::template_ledger::record::RECORD))
@@ -93,18 +91,7 @@ fn declined_units(root: &Path) -> Vec<String> {
         .map_or_default(|record| record.declined)
 }
 
-/// Whether the boolean setting `<section>.<key>` written in the settings file of the clone `root` is on. A setting that is not
-/// written, is not a boolean, or cannot be read is on. The file of `root` is read, not that of the cwd's repository (`init --target`
-/// plans for a clone other than the cwd's).
-fn setting_on(root: &Path, setting: &str) -> bool {
-    let Some((section, key)) = setting.split_once('.') else {
-        return true;
-    };
-    crate::config::other::written_key_at(root, section, key)
-        .and_then(|value| value.as_bool())
-        .unwrap_or(true)
-}
-
+/// What `file_changes` decided for the delivered files.
 struct FileChanges {
     create: Vec<String>,
     overwrite: Vec<Overwrite>,

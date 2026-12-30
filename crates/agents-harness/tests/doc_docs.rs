@@ -2982,6 +2982,128 @@ fn withheld_seed_cases() {
     report(failures);
 }
 
+// --- Files that a setting keeps the harness from delivering ---------------------------
+
+const WORKFLOWS_OFF: &str = "[github]\nworkflows = false\n";
+
+/// (expected reasons, files, settings, has a pin file, label)
+type SwitchedCase<'a> = (Vec<&'a str>, Vec<(&'a str, &'a str)>, &'a str, bool, &'a str);
+
+// A file that `[github] workflows = false` keeps out of the clone is not required to exist. Only that exact path, and only
+// in a derived clone: a mistyped name, another workflow, and the same reference with the setting on still fail.
+#[test]
+fn switched_off_file_cases() {
+    let named = (
+        "a.md",
+        "# 節\n\nCI は `.github/workflows/harness-checks.yml` が実行する。\n",
+    );
+    let linked = (
+        "a.md",
+        "# 節\n\n[CI](./.github/workflows/harness-checks.yml) が実行する。\n",
+    );
+    let mistyped = (
+        "a.md",
+        "# 節\n\nCI は `.github/workflows/harness-check.yml` が実行する。\n",
+    );
+    let another = ("a.md", "# 節\n\n公開は `.github/workflows/release.yml` が実行する。\n");
+    let placed = (".github/workflows/harness-checks.yml", "on: workflow_dispatch\n");
+    let harness_marker = (common::HARNESS_MARKER, HARNESS_CARGO);
+    let cases: Vec<SwitchedCase> = vec![
+        (
+            vec![],
+            vec![named],
+            WORKFLOWS_OFF,
+            true,
+            "off: the path of the workflow does not fail",
+        ),
+        (
+            vec![],
+            vec![linked],
+            WORKFLOWS_OFF,
+            true,
+            "off: the link to the workflow does not fail",
+        ),
+        (
+            vec!["missing-path"],
+            vec![named],
+            "",
+            true,
+            "unwritten setting: it fails as before",
+        ),
+        (
+            vec!["missing-path"],
+            vec![named],
+            "[github]\nworkflows = true\n",
+            true,
+            "on: it fails as before",
+        ),
+        (
+            vec!["missing-path"],
+            vec![mistyped],
+            WORKFLOWS_OFF,
+            true,
+            "off: a mistyped name fails",
+        ),
+        (
+            vec!["missing-path"],
+            vec![mistyped],
+            "",
+            true,
+            "on: a mistyped name fails",
+        ),
+        (
+            vec!["missing-path"],
+            vec![another],
+            WORKFLOWS_OFF,
+            true,
+            "off: another workflow fails",
+        ),
+        (
+            vec!["missing-path"],
+            vec![named],
+            WORKFLOWS_OFF,
+            false,
+            "off without a pin file: it fails",
+        ),
+        (
+            vec!["missing-path"],
+            vec![named, harness_marker],
+            WORKFLOWS_OFF,
+            true,
+            "off in the harness repository: it fails",
+        ),
+        (
+            vec![],
+            vec![named, placed],
+            WORKFLOWS_OFF,
+            true,
+            "off with a file of its own at the path",
+        ),
+    ];
+    let mut failures = Vec::new();
+    for (expected, files, settings, pinned, label) in &cases {
+        let tree = docs_tree(files, settings);
+        if *pinned {
+            write(&tree.root, ".agents/harness/harness-pin.toml", "delivered = []\n");
+        }
+        let rows = tree.rows();
+        let got: Vec<&str> = rows.iter().map(|row| field(row, "reason")).collect();
+        if got != *expected {
+            failures.push(format!("expected={expected:?} actual={got:?}  switched off: {label}"));
+        }
+    }
+    // The summary line counts the file and the reference, and says nothing about it when the file is there.
+    for (files, shown, label) in [(vec![named], true, "absent"), (vec![named, placed], false, "present")] {
+        let tree = docs_tree(&files, WORKFLOWS_OFF);
+        write(&tree.root, ".agents/harness/harness-pin.toml", "delivered = []\n");
+        let line = tree.summary();
+        if line.contains("設定で配布しないファイル 1 件") != shown {
+            failures.push(format!("summary line with the file {label}: {line}"));
+        }
+    }
+    report(failures);
+}
+
 // --- Names that are not UTF-8 ----------------------------------------------
 
 const UNREADABLE_NOTE: &str = "・名前が UTF-8 でないファイル 1 件はチェックしない";
