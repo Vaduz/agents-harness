@@ -1806,7 +1806,7 @@ clone を作る手順:
   - `template apply` を実行し、node を条件にする単位が追加で適用され（前に適用した単位は記録に残る）、`template apply --check` が 0 になる。
   - `bun install`・`bun run lint`・`bun run check:format` が成功する。
   - docs/harness/overview.md の [git.pre_commit] steps の例を設定に書くと、`.ts` の commit が git のフックを通り、すべての step が実行される。
-  - 例のコメントになっている typecheck の step を追加しても、同じように成功する。
+  - 例のコメントになっている lint と typecheck の step を追加しても、同じように成功する。
   - `.tsx` は、問題の無いものが typecheck と lint を通り、型の誤りと層の規則の違反がエラーになる。
 
 オプション:

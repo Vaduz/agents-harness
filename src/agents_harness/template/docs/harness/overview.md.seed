@@ -1,403 +1,327 @@
 # このリポジトリのエージェント運用
 
-このリポジトリには、Claude Code / Codex 共用のエージェントのハーネス（agents-harness）が入っていて、`AGENTS.md` の
-入口・PreToolUse guard・止めない hook・skill・検査器が動きます。ハーネスを入れたリポジトリを、ハーネスの文書では
-派生リポジトリと呼びます。この文書とルートの `README.md` だけが人間向けで、ほかの文書はエージェントが読む前提で書いています。
+このリポジトリには、Claude Code と Codex が共通で使うエージェントのハーネス（agents-harness）が入っています。この文書は、
+このリポジトリを使う人向けの説明です。次のことを順に説明します。
 
-この文書では、次の 2 つを呼び分けます。
+- [何が止められるか](#機械が止めるもの)と、[止められないもの](#guard-が止めない形とenv-の保護の範囲)
+- [自動で実行されるもの](#機械が知らせる自動で動くもの)
+- [commit の前と CI で実行されるもの](#commit-前と-ci-で実行するもの)
+- [動作の確認のしかた](#状態を確認する)
+- [人とエージェントが判断すること](#人とエージェントが判断すること)
+- [設定の変え方](#設定)と、[新しい clone の用意](#新しい-clone-を用意する)
+- [新しいバージョンが出たときにすること](#更新を受け取る)
 
-- ハーネス — hook・検査器・判定表と、それらの文書です。正本は `Vaduz/agents-harness` で、1 つの実行ファイル
-  （`harness`）として配られます。派生リポジトリは、使うバージョンを mise のプロジェクト設定
-  （`.config/mise/conf.d/agents-harness.toml`）に固定し、そのバージョンを mise で入れて使います。clone に置くのは、入口・git の
-  hook・文書・skill など、そのバージョンが届けるファイルだけです（届けた一覧は `.agents/harness/harness-pin.toml`）。
-- seed — 派生リポジトリに初回だけ置くファイル（`README.md`・この文書・`AGENTS.md`・設定の雛形など）です。ハーネスの実行
-  ファイルに同梱されていて、`harness init` が置きます。置いた後は派生リポジトリの持ち物で、当てた記録を
-  `.config/agent-harness-template.toml` に持ちます。
+この文書では、次の 2 つの語を使います。
 
-seed とハーネスは、特定のプログラミング言語に依存しません。ハーネスは mise 経由で配られ、clone の中では
-`harness <下位コマンド>` で起動します（hook・git の hook・CI は、PATH に mise の shim が無くても動くよう、
-bootstrap `.agents/harness/bin/bootstrap` をパスで呼びます）。Node も bun も必要ありません。mise が必要です。
-mise で何が変わるかは[機械が知らせる・自動で動くもの](#機械が知らせる自動で動くもの)にまとめています。
-整形と lint のコマンドは設定値で、空なら何も実行しません。
+- ハーネス — フック・チェッカー・skill・エージェント向けの文書など、agents-harness が配布するものです。`harness` という 1 つの
+  実行ファイルと、clone に置かれるファイルからなります。このリポジトリが固定したバージョンを mise でインストールして使います。
+- seed — 最初に 1 回だけ置かれ、その後はこのリポジトリが編集するファイルです。`README.md`・この文書・`AGENTS.md`・設定の
+  テンプレートなどです。
+
+詳しい説明は、agents-harness のリポジトリの文書にあります。
+
+- [導入の手順](https://github.com/Vaduz/agents-harness/blob/main/docs/install.md) — 何が置かれるか、何が必要か、どう導入するか。
+- [更新の手順](https://github.com/Vaduz/agents-harness/blob/main/docs/upgrade.md) — どう更新するか、うまくいかないときに何をするか。
+- [点検の項目の説明](https://github.com/Vaduz/agents-harness/blob/main/docs/doctor.md) — `harness doctor` の項目が何を確認するか。
+- [サブコマンドの一覧](https://github.com/Vaduz/agents-harness/blob/main/docs/commands.md) — サブコマンドと引数。
+
+これらは最新のバージョンの内容です。固定しているバージョンの内容は、GitHub でその tag を選んで読みます。
+エージェント向けの設計と規則の文書は、この clone の `.agents/harness/docs/` にあります。
+
+この文書のコマンドは `harness <サブコマンド>` の形で書いています。`harness` が見つからないか、固定と違うバージョンが動くときは、
+`.agents/harness/bin/bootstrap <サブコマンド>` を実行します。
 
 # 機械が止めるもの
 
-PreToolUse guard が、コマンドの実行とファイルの書き込みの前に確認します。`deny` は実行させず、理由を表示します。`ask` は人に
-確認を求めます（Codex では `deny` になります）。見るのは、Bash のコマンドの語と、ファイルを書くツール（Write・Edit など）の
-書き込み先です。
+PreToolUse の guard が、エージェントがコマンドを実行する前と、ファイルを書く前に確認します。
 
-止めるのは、過去に実際に問題が起きた操作の形です。たとえば、何も設定しなくても、`git add -A` と pathspec 無しの
-`git commit` は `deny`、`git push --force` は `ask` になります。規則には、何も設定しなくても当たるものと、
-`.config/agent-harness.toml` に値を書くと当たるもの（`[guard]`。投稿・公開・デプロイのコマンドや dev サーバの持ち主など）が
-あります。git の規則には、`[git]` のキーで個別に無効にできるものがあります。
+- `deny` は実行させず、理由を表示します。
+- `ask` は人に確認を求めます。Codex では `deny` になります。
+- 対象は、Bash のコマンドと、ファイルを書くツール（Write・Edit など）の書き込み先です。
 
-規則の一覧は、この文書には写していません。規則はハーネスのバージョンで変わりますが、この文書は自動では更新されないためです。
-このリポジトリでの状態は、次で確認します。
+設定を何も書かなくても、次のような操作は止まります。
 
-- 書けるキーと意味は、`.config/agent-harness.toml` のコメントの行にあります。効いている値は、キーを 1 つずつ
-  `harness config get <節>.<キー>` で表示します（例: `harness config get git.forbid_force_push`）。
-- このリポジトリ固有の規則を足したら、止める例と止めない例を `.config/agent-harness-cases.toml` に書き、
-  `harness guard-cases` で確認します。このコマンドが回すのは、そのファイルの例だけです。
-- `harness doctor` は、guard の配線と、guard が実際に `deny` を返すことを確認します。
-- guard の考え方は、[hooks.md / 操作を止めるフックは PreToolUse の guard だけ](../../.agents/harness/docs/hooks.md#操作を止めるフックは-pretooluse-の-guard-だけ)と
-  [hooks.md / guard の固有の値は設定に書く](../../.agents/harness/docs/hooks.md#guard-の固有の値は設定に書く)にあります。
+- `git add -A` と、pathspec の無い `git commit` は `deny` です。
+- `git push --force` は `ask` です。
 
-例外として実行を認める方法は 1 つだけです。人に確認して許可が出たときに、`AGENT_GUARD_OK=1 <コマンド>` と書いて実行します。
-コマンド行に記録が残るので、無断で回避したことにはなりません。これで止める対象から外れるのは、正当な実行もある `deny` の
-一部（pathspec 無しの `git commit` など）だけで、残りは許可があっても外れません。`ask` はプロンプトそのものが確認なので、
-関係がありません。どれが外れるかは
+投稿・公開・デプロイのコマンドや dev サーバの持ち主のように、`.config/agent-harness.toml` の `[guard]` に値を書くと適用される
+規則もあります。git の規則の一部は、`[git]` のキーで無効にできます。
+
+規則の一覧は、この文書に書いていません。規則はハーネスのバージョンで変わり、この文書は自動では更新されないためです。
+このリポジトリでの状態は、次の方法で確認します。
+
+- 書けるキーと意味は、`.config/agent-harness.toml` のコメントにあります。適用される値は `harness config get <節>.<キー>` で
+  表示します（例: `harness config get git.forbid_force_push`）。
+- このリポジトリ固有の規則を足したときは、止める例と止めない例を `.config/agent-harness-cases.toml` に書き、
+  `harness guard-cases` で確認します。
+- `harness doctor` は、guard のフックの設定と、guard が実際に `deny` を返すことを確認します。
+
+詳しくは
+[hooks.md / 操作を止めるフックは PreToolUse の guard だけ](../../.agents/harness/docs/hooks.md#操作を止めるフックは-pretooluse-の-guard-だけ)と
+[hooks.md / guard の固有の値は設定に書く](../../.agents/harness/docs/hooks.md#guard-の固有の値は設定に書く)にあります。
+
+例外として実行を認める方法は、次のとおりです。
+
+- 人が許可した後に、`AGENT_GUARD_OK=1 <コマンド>` と書いて実行します。コマンド行に記録が残ります。
+- 外れるのは、正当な実行もある `deny` の一部（pathspec の無い `git commit` など）だけです。
+
+どれが外れるかは
 [hooks.md / AGENT_GUARD_OK=1 で外せる規則](../../.agents/harness/docs/hooks.md#agent_guard_ok1-で外せる規則)にあります。
 
-固定したバージョンのハーネスを起動できない間（mise が無い・入れられないなど）は、上の規則とは別に、Bash とファイルの
-書き込みを止めます。通るのは、止めた理由に表示される導入のコマンドと、先頭に `AGENT_GUARD_OK=1` を付けた Bash の
-コマンドだけです（下の「初回のセットアップ」）。
+固定したバージョンのハーネスを起動できない間（mise が無い、インストールできないなど）は、Bash とファイルの書き込みを
+すべて止めます。実行できるのは、次の 2 つだけです。
 
-guard とは別に、Claude Code の auto mode の分類器が、許可の規則に当たらない操作を止めることがあります。
-エージェントの権限の設定（許可の規則）は、このリポジトリの `.claude/settings.json` に置いて commit します。
-ユーザの Home の設定は変えません（→
-[ADR 0002 / 決定](../adr/0002-permissions-live-in-the-project.md#決定)）。
+- 止めた理由に表示されるインストールのコマンド。
+- 先頭に `AGENT_GUARD_OK=1` を付けた Bash のコマンド。
+
+guard とは別に、Claude Code の auto mode の分類器が、許可の規則に無い操作を止めることがあります。
+
+- エージェントの許可の規則は、このリポジトリの `.claude/settings.json` に書いて commit します。
+- Home の設定は変えません（→ [ADR 0002 / 決定](../adr/0002-permissions-live-in-the-project.md#決定)）。
+
+git の commit の前にも、2 つのチェックが設定なしで実行されます（→ [commit 前と CI で実行するもの](#commit-前と-ci-で実行するもの)）。
 
 # guard が止めない形と、`.env` の保護の範囲
 
-guard は、過去に実際の事故につながった操作の形を、コマンド行の語で照合して止める仕組みです。悪意のある回避や、
-別の書き方への書き換えを防ぐ境界ではありません。たとえば、`bash -c 'git add -A'` のように別のコマンドの引数の文字列に
-入れた形と、書いたスクリプトの中の操作は止まりません。guard が見ない道具と、ホストを通らない操作（人が打つコマンド・
-別のプロセス）にも当たりません。止まらない形は
+guard は、実際に問題が起きた操作の形を、コマンド行の語で見分けて止めます。悪意のある回避や、別の書き方を防ぐ仕組みでは
+ありません。次のものは止まりません。
+
+- `bash -c 'git add -A'` のように、別のコマンドの引数の文字列に入れたコマンド。
+- スクリプトのファイルの中の操作。
+- guard が確認しないツールと、エージェントを通らない操作（人が実行するコマンド、別のプロセス）。
+
+止まらない形は
 [hooks.md / guard が止めないコマンドの形](../../.agents/harness/docs/hooks.md#guard-が止めないコマンドの形)にあります。
 
-`.env` の保護は guard の規則ではありません。止めているのは、Claude Code の設定（`.claude/settings.json` の
-`permissions.deny`）にある Read の 5 つの規則（ルートの `.env`・`.envrc`・`.env.local`、下の階層の `.env.local`・
-`.env.*.local`）で、Claude Code の Read の道具だけに当たります。Bash で読む形（`cat .env`）と、下の階層の `.env` は
-止まりません。Codex の配線には、相当する規則がありません。エージェントに読ませたくない値は、この範囲を前提にして
-置き場所を決めてください。
+`.env` の保護は、guard の規則ではありません。`.claude/settings.json` の `permissions.deny` にある 5 つの Read の規則で、
+Claude Code の Read ツールにだけ適用されます。
+
+- 対象は、ルートの `.env`・`.envrc`・`.env.local` と、下の階層の `.env.local`・`.env.*.local` です。
+- Bash で読む形（`cat .env`）と、下の階層の `.env` は止まりません。
+- Codex には、相当する規則がありません。
+
+エージェントに読ませたくない値は、この範囲を前提にして保存先を決めてください。
 
 # 機械が知らせる・自動で動くもの
 
-止めない側の hook は作業を止めず、修正が必要な場所を知らせます。
+guard 以外のフックは操作を止めません。結果を知らせるか、準備を自動で行います。
 
 | いつ | 何が起きるか |
 | --- | --- |
-| 編集の直後（PostToolUse） | `[advisory.format]` のコマンドで整形し、編集したパスをセッションの台帳に記録します |
-| 応答の終わり（Stop） | そのセッションが編集したファイルだけを lint します。リポジトリ全体は対象にしません |
-| セッションの開始（SessionStart） | ハーネスの環境が無いかバージョンが合わなければ、固定したバージョンの環境を入れます。作業ツリーの未コミットの変更と、同時に動いている他のセッションを知らせます。clone の `core.hooksPath` が未設定なら、条件を満たすときだけ git の hook の置き場へ向けます。mise があれば、不足している linter のツールをインストールします。クラウドのセッションでは `[node] install` のコマンドを実行します |
-| 最初の依頼（UserPromptSubmit） | セッションに名前を付けます。名前は、他のセッションからメッセージを送るときの宛先にもなります |
+| 編集の直後（PostToolUse） | `[advisory.format]` のコマンドで整形し、編集したパスをセッションごとに記録します |
+| 応答の終わり（Stop） | そのセッションが編集したファイルだけを lint します |
+| セッションの開始（SessionStart） | 固定したバージョンが無ければインストールします。commit していない変更と、同時に動いている他のセッションを知らせます。`core.hooksPath` が未設定なら、条件を満たすときに git のフックを向けます。足りない linter のツールをインストールします |
+| 最初の依頼（UserPromptSubmit） | セッションに名前を付けます。他のセッションからメッセージを送るときの宛先になります |
 
-拡張子から決まる linter は、設定を書かなくても動作します。追跡しているファイルに `.sh` / `.py` /
-`.yml` / `.toml` があれば、その拡張子の linter が有効になります。適用するのは最小限の規則の集合で、
-書式に関する規則は適用しません（→
-[言語ガードとツール / 拡張子ごとの linter](../../.agents/harness/docs/languages.md#拡張子ごとの-linter)）。
+クラウドのセッションでは、開始時に `[node] install` のコマンドも実行します。
 
-linter のツールが無いことを理由に、検査や commit が止まることはありません。ツールのバージョンは
-`.config/mise/conf.d/harness-tools.toml` で管理しており、mise の有無によって次のように分かれます。
+拡張子で決まる linter は、設定を書かなくても実行します。追跡しているファイルに `.sh`・`.py`・`.yml`・`.toml` があれば、
+その拡張子の linter が有効になります。書式の規則は適用しません。
 
-- mise がある環境では、既定でセッションの開始時に、有効になった linter のツールのうち mise に
-  インストールされていないものをインストールします。インストールするのはそのツールだけで、
-  プロジェクトの mise の設定に書かれたツールはインストールしません。無効にするときは
-  `[linters] install` を false にします（→
-  [言語ガードとツール / ツールのインストール](../../.agents/harness/docs/languages.md#ツールのインストール)）。
-- mise が無い環境では何もインストールせず、PATH にあるツールで実行します。
-- mise にも PATH にも無いツールは、インストールするためのコマンドを 1 行で知らせ、そのツールの
-  実行を省略します。ツールが無いままになるのは、mise が無い環境の場合と、mise があっても
-  インストールできなかった場合、`[linters] install` を無効にした場合です（→
-  [言語ガードとツール / ツールが無いマシン](../../.agents/harness/docs/languages.md#ツールが無いマシン)）。
+- linter のツールが無くても、チェックと commit は失敗しません。そのツールの実行を省き、インストールのコマンドを知らせます。
+- ツールのバージョンは `.config/mise/conf.d/harness-tools.toml` にあります。
+- セッションの開始時の自動のインストールは、`[linters] install = false` で止められます。
 
-上の表の hook は Claude Code でだけ動作し、Codex では動作しません。Codex の配線（`.agents/hooks.json`）が起動するのは、
-コマンドとファイルの編集の前の guard と、応答の終わりのエージェントの間のメッセージの配送です。いまの配線は、
-そのファイルで確認できます。
+詳しくは
+[言語ガードとツール / 拡張子ごとの linter](../../.agents/harness/docs/languages.md#拡張子ごとの-linter)と
+[言語ガードとツール / ツールのインストール](../../.agents/harness/docs/languages.md#ツールのインストール)にあります。
 
-# commit 前と CI で回るもの
+この表のフックは Claude Code のものです。Codex で実行されるのは、コマンドの実行とファイルの編集の前の guard と、応答の
+終わりのエージェント間のメッセージの配送だけです。Codex のフックの設定は `.agents/hooks.json` にあります。
 
-commit 前に実行する検査は `.config/agent-harness.toml` に書き、runner がそれを実行します。
+# commit 前と CI で実行するもの
+
+commit の前には、git の pre-commit フックが `harness check` を実行します。次の 2 つは、設定を書かなくても実行します。
+
+- commit に入る `.claude/settings.json` と `.agents/hooks.json` が、JSON として読めるかの確認。
+- 追加する行に、API キーや秘密鍵の形の値が無いかの確認。あれば commit を止めます。
+
+このリポジトリ固有のチェックは、`.config/agent-harness.toml` の `[git.pre_commit] steps` に書きます。書くまでは、上の 2 つ
+だけを実行します。次の例は、必要な行を設定ファイルにコピーして使います。
 
 ```toml
-[git.pre_commit]       # commit 前の検査です。runner は入口の check です。
+[git.pre_commit]
 enabled = true
 steps = [
-  # 文書の検査には docs_only = true を付けます。付けないと、文書だけを直す commit で
-  # 検査がすべて省略されます（文書だけの変更と判断すると、runner が steps を絞り込むため）。
+  # 文書のチェックです。docs_only = true を付けないと、文書だけの commit で実行されません。
   { id = "docs",   cmd = ".agents/harness/bin/bootstrap docs",   lane = "static", docs_only = true },
   { id = "markup", cmd = ".agents/harness/bin/bootstrap markup", lane = "static", docs_only = true },
-  # 用語の検査は、その commit に入る .md だけを見ます（--staged）。派生に残る旧語で、その旧語に触れない commit
-  # を止めないためです。
+  # 用語のチェックは、commit に入る .md だけを読みます。
   { id = "terms",  cmd = ".agents/harness/bin/bootstrap terms --staged", lane = "static", docs_only = true },
-  # commit を止めるのは、ソースに存在しない識別子だけです（数えられる主張では失敗にしません）。
-  # ソースに無くてよい識別子は、[docs.identifier_placeholders] に理由を添えて宣言します。
-  { id = "claims", cmd = ".agents/harness/bin/bootstrap claims",   lane = "static", docs_only = true },
-  # このリポジトリ固有の guard の例（.config/agent-harness-cases.toml）を回します。
+  # 文書に書いた識別子がソースに無ければ止めます。
+  { id = "claims", cmd = ".agents/harness/bin/bootstrap claims", lane = "static", docs_only = true },
+  # このリポジトリ固有の guard の例を確認します。
   { id = "guard-cases", cmd = ".agents/harness/bin/bootstrap guard-cases", lane = "guard" },
-  { id = "lint",   cmd = "bun run lint",      lane = "static" },
-  # テストのカバレッジ。Rust のリポジトリ（Cargo.toml を追跡している）でだけ動き、commit が変えた行をテストが通っていなければ
-  # 止めます（下限は [coverage] min_changed）。測定そのものがテストの実行を兼ねるので、同じテストを回す別の工程（cargo test など）は
-  # 置きません（二重に回ります）。--always は、.rs の行を足さない commit（Cargo.toml だけ・行の削除だけ・テストが読むファイルだけ）と、
-  # 何も stage していない CI でもテストを実行するために付けます。文書（.md と .txt）だけの commit では、この工程は省かれます。
-  # Rust が無いリポジトリでは何も出さず、道具（cargo-llvm-cov と llvm-tools）が無いときは、測っておらずテストも実行していないと
-  # 1 行出して通します。[coverage] enabled = false ではテストを実行しないので、テストの工程を自分で置きます。
+  # Rust: テストを実行し、変えた行のテストが足りなければ止めます。cargo test のステップは足しません。
   { id = "coverage", cmd = ".agents/harness/bin/bootstrap coverage --always", lane = "heavy" },
-  # コードの大きさ（ファイルの大きさ・関数の長さ・引数の数）。Rust のリポジトリ（Cargo.toml を追跡している）と、Node の言語ガードが有効な
-  # リポジトリ（TypeScript）でだけ動き、限度（[size] の節）を超えるものを止めます。言語が無い
-  # リポジトリでは何も出さず、道具（Rust の関数の長さと引数は cargo の clippy、TypeScript は bun と typescript の package）が無いときは
-  # 測っていないと 1 行出して通します。cargo を使うので、カバレッジと同じ lane に置いて、直列に回します。
-  { id = "size", cmd = ".agents/harness/bin/bootstrap size", lane = "heavy" },
-  # 型検査は、自分の .ts を書いてから追加します（下の行の先頭の # を削除します）。
-  # ハーネスの .ts は環境の中にあり、この clone には置かれていません。tsconfig.json の include に合う .ts が
-  # 1 つも無いうちは、tsc が TS18003（No inputs were found）で失敗し、文書だけの commit を除いて commit できなく
-  # なります。
-  # { id = "types",  cmd = "bun run typecheck", lane = "static" },
-  # テストは、自分のテストを書いてから追加します（下の行の先頭の # を削除します）。
-  # 引数なしの bun test は .agents/ を対象にしません。ドットで始まるディレクトリは走査の対象外になるので、
-  # 自分のテストがまだ無いと 0 件で終了し、.ts ファイルを 1 つも commit できなくなります。
-  # .agents/ の下を指定するときは ./ が必要です（先頭が . のパスは、ディレクトリではなく絞り込みの条件として解釈されます）。
-  # { id = "unit", cmd = "bun test ./src", lane = "heavy" },
+  # Rust と TypeScript: ファイルと関数の大きさが [size] の限度を超えると止めます。
+  { id = "size",   cmd = ".agents/harness/bin/bootstrap size",   lane = "heavy" },
+  # 次の 3 行は、用意ができてから行の先頭の # を削除します。
+  # lint: 下の「Node を使うとき」の準備をした後。
+  # { id = "lint",  cmd = "bun run lint",      lane = "static" },
+  # 型のチェック: 自分の .ts を追加した後。無いと tsc が失敗します。
+  # { id = "types", cmd = "bun run typecheck", lane = "static" },
+  # テスト: 自分のテストを書いた後。引数の無い bun test は、ドットで始まるディレクトリを対象にしません。
+  # { id = "unit",  cmd = "bun test ./src",    lane = "heavy" },
 ]
 ```
 
-同じ `lane` の検査は直列に、異なる `lane` の検査は並列に実行します。同じ lane で 1 つが失敗すると、
-その lane の後続の検査は開始しません。計画だけを確認する場合は、`harness check pre-commit --plan` を
-実行します。ただし、`steps` を書いただけでは検査は 1 つも実行されません。git の hook が起動して
-初めて実行されます（下の「初回のセットアップ」を参照してください）。
+- 同じ `lane` のステップは書いた順に実行し、違う `lane` は並列に実行します。1 つ失敗すると、同じ `lane` の残りは実行しません。
+- 実行する内容だけを確認するときは、`harness check pre-commit --plan` を実行します。
+- Rust が無いリポジトリでは、`coverage` は何もせずに成功します。
+- Rust も Node の TypeScript も無いリポジトリでは、`size` は何もせずに成功します。
+- `coverage` と `size` は、必要なツールが無いと、測っていないことを表示して成功します。`coverage` はテストも実行していません。
 
-ハーネスの道具は、名前の変わらない入口（`harness <下位コマンド>`。設定・git の hook・CI・`package.json` からは
-bootstrap `.agents/harness/bin/bootstrap <下位コマンド>`）から実行します。内部の置き場は名指ししません。
-下位コマンドの一覧は `--help` で、道具ごとの説明は `<下位コマンド> --help` で表示されます。
+詳しくは [テストのカバレッジ](../../.agents/harness/docs/code-checks.md#テストのカバレッジ)、
+[コードの大きさ](../../.agents/harness/docs/code-checks.md#コードの大きさ)、
+[点検とチェック / commit 前のチェック](../../.agents/harness/docs/checks.md#commit-前のチェック)にあります。
 
-doctor は、何が検査されているかを一覧し、このセットアップに問題が無いかを確認するコマンドです。
-`brew doctor` や `claude doctor` と同じ意味の名前で、
-`harness doctor` で実行します。hook・skill・設定などの項目ごとに
-「設定されているか」「実体があるか」「実際に動くか」の 3 観点を調べ、その結果から項目ごとに 1 つの状態を返します。
+## Node を使うとき
 
-観点の値は `pass`（確認済み）・`fail`（確認した結果、期待どおりではなかった）・`missing`（設定の記入・道具の導入・
-ファイルの配置のどれかがまだ無く、成り立たない）と、doctor が確認しない観点（`--json` では `null`）です。
-確認しない観点は、構造上確認しないもの・同じ項目の別の観点が `fail` で進めないもの・ネットワークや履歴に依る観測で、
-理由が `notCheckedHere` に表示されます。項目の状態の判定には使いません。
+1. `.agents/harness/package.fragment.json` の `scripts` と `devDependencies` を、ルートの `package.json` にコピーします。
+2. `bun install` を実行し、`bun.lock` を commit します。
+3. `harness template apply` を実行します。`package.json` があるリポジトリにだけ置く Node の設定ファイルが置かれます。
 
-| 状態 | 意味 |
-| --- | --- |
-| `implemented` | 実装されています。確認した観点が全部 `pass` です |
-| `defect` | 不具合があります。確認した観点に `fail` があります。exit 1 で終了します |
-| `partial` | 一部実装があります。`pass` の観点と `missing` の観点が混ざります（宣言したのに入っていない道具など）。exit 1 で終了します |
-| `missing` | 実装されていません。確認した観点が全部 `missing` です（設定が空、または seed が無い場合）。exit 0 です |
-| `disabled` | 設定で無効にしています。理由を表示します。exit 0 です |
-| `skipped` | 言語ガードかリポジトリの種類で対象から外れています。AI を呼ぶ項目（`H`）をフラグ `--with-ai` なしで回さなかった場合も、この状態です。既定では表示せず、`-v` を付けたときに理由つきで表示します。exit 0 です |
+Node のチェック（`exports`・`cycles`・`mocks`・`deps`）は、`[node] checks` に名前を書くと実行できます。引数を付けるときは
+`[node.commands]` に書きます（→
+[言語ガードとツール / Node のチェックにコマンドを登録する](../../.agents/harness/docs/languages.md#node-のチェックにコマンドを登録する)、
+[言語ガードとツール / package.json の断片](../../.agents/harness/docs/languages.md#packagejson-の断片)）。
 
-出力は 1 項目 1 行で、行の印を上から順に読めば状態が分かります。印は項目の id の左に置かれ、
-`implemented` が `✓`、`defect` が `✗`、`partial` が `?`、`missing` が `○`、`disabled` が `⊘`、`skipped` が `—` です。
-印の右には、その項目の重要度が語（必須・高・中・低の 4 段階で、必須が最も重い）で表示されます。行の末尾の括弧には
-英語の状態の語と、`pass` でない観点が観点の名前と値で表示されます（まとめ方は
-[点検とチェック / doctor の実行と出力](../../.agents/harness/docs/checks.md#doctor-の実行と出力)を参照してください）。
-`implemented`・`disabled`・`skipped` 以外の項目には、その行の下に、次に行うことと、機能の概要・検査の内容・導入方法の
-記載場所（ファイルと行番号、または文書と見出し）が続きます。`--json` では、同じ記載場所が各項目の
-`refs` に、状態が `state` に入ります。
+## CI
 
-項目は並列に実行し、行は並び順どおりに、前の項目が終わったものから順に表示します。並びは依存関係の
-木で、子は依存する親の下に字下げして並べ、同じ親の下（根どうしも）では重要度の高い順（同じ重要度なら
-T が先で id 順）に並べます。T03 と T12 はほかの全項目の結果を確認するので、木の中のそれらより後ろの行は、
-全項目が終わるまで表示できません（`--json` の並びは変わりません）。
-端末に出力するときは判定を色分けし、パイプや CI への出力と、`NO_COLOR` を設定したときは色を付けません。
-最後の要約には、項目と観点の内訳と所要時間を表示します。
+ハーネスが管理する CI の workflow（`.github/workflows/harness-checks.yml`）は、ハーネスのファイルが固定したバージョンと
+一致することの確認、commit 前のチェック、doctor などを実行します。自動では起動せず、手動（workflow_dispatch）で起動します。
+使わないときは `[github] workflows = false` にします。
 
-ハーネスそのものの検査は、ハーネスの側（agents-harness）で実行します。派生リポジトリで確認するのは、
-届いたファイルが固定したバージョンと一致していることと、doctor の結果です。
+# 状態を確認する
+
+動作の確認には、次のコマンドを使います。
 
 ```bash
-.agents/harness/bin/bootstrap sync --check
-.agents/harness/bin/bootstrap doctor
-```
-
-1 行目は、届いたファイルと配線が固定したバージョンと一致しているかを表示するだけで、何も書き込みません（差があれば
-exit 1）。配線には clone の `core.hooksPath` も含まれるので、Claude Code のセッションを一度も開始していない新しい clone
-（CI の checkout など）では、先に `.agents/harness/bin/bootstrap git-hooks` を実行しておかないと exit 1 になります。どの機能をどの検査が守っているかの一覧は、doctor の出力が正本です。
-
-# AI に任せること
-
-機械が止めるのは、「失敗したときに修正する箇所が一意に決まる」ものだけです。次の項目は意図して
-止めていないので、内容を読んで判断するのはエージェントの役割になります（→
-[点検とチェック / commit を止めない一覧を読む時点](../../.agents/harness/docs/checks.md#commit-を止めない一覧を読む時点)）。
-
-- 数えられる主張の読み直し。`[docs] count_units` に単位の語を書くと、入口の `claims` が、「3 表」「5 フェーズ」の
-  ような数を伴う主張を出現位置とともに一覧にします。N の根拠が主張ごとに異なり、機械では照合できないので、
-  数え直すのは人かエージェントです。
-- 共変更ずれの読み直し。入口の `drift` が、節が参照するコードを変更したのに
-  その節を更新しなかった回数を、多い順に表示します。内容が古くなっている証拠ではなく、読み直す
-  順番を決めるための手がかりです。
-- リンクの意味監査。リンク先が参照元の主張と合っているかは、`doc-link-audit` の skill の手順に
-  従って 1 本ずつ読んで判定します。年に数回行う時間のかかる作業なので、commit 前の検査には
-  含めていません。
-- guard の固有ケースと ADR の執筆。何を止めたいか、なぜそう決めたかは、機械では決められません。
-- 複数エージェントの運用。Organizer が Issue を割り当てて検証し、Worker が実装します
-  （→ [複数のエージェントで作業する / Organizer と Worker](../../.agents/harness/docs/multi-agent.md#organizer-と-worker)）。
-- doctor の `missing` と `partial` を減らすこと。設定を記入する・道具を入れる・ファイルを置くと変わります。確認しない観点
-  （`-v` で `—`）は、理由が `notCheckedHere` に表示され、自分で実行して確認します。
-
-# 設定
-
-リポジトリ固有の値は、`.config/agent-harness.toml` の 1 ファイルだけに書きます。配布しているのは
-全行をコメントにした雛形で、コメントを解除するとその値で動作します。キーの一覧と既定値はコードが
-正本なので、この文書にも TOML にも書き写していません（→
-[設定 / キーと既定値](../../.agents/harness/docs/configuration.md#キーと既定値)）。
-
-値を書く節です。書かなければ、その規則は適用されません。
-
-| 節 | 何が変わるか | 書かないとき |
-| --- | --- | --- |
-| `[guard]` | 止める側の固有の規則（有料・不可逆なコマンド、上限フラグ、破棄してはいけないパス） | 何も設定しなくても当たる規則だけが適用されます |
-| `[advisory]` | 整形と lint のコマンド、編集台帳の保存場所 | 整形も lint も実行されません |
-
-ふるまいのオン / オフと、起動に使う値の節です。既定では「すべて現在のまま」です。
-
-| 節 | 何が変わるか | 書かないとき |
-| --- | --- | --- |
-| `[git]` | git の規則の個別の無効化と、commit 前の検査の計画 | すべて有効です。検査の計画は空です |
-| `[github]` | CI の workflow（ハーネスが管理する `.github/workflows/harness-checks.yml`）を使うかどうか | 使います |
-| `[node]` | Node のツールを動かすかどうかと、使う runner、リポジトリが回す検査（`[node.commands]`） | ルートの `package.json` の有無で決まります。検査は書かなければ回しません |
-| `[linters]` | 拡張子から決まる linter の有効・除外・自動導入 | すべて有効です。mise がある環境では、不足しているツールをセッションの開始時にインストールします |
-| `[session]` | セッション名の形式 | `<作業ツリー名>-<id>` という名前を付けます（入口の `start` で起動したセッションは `<作業ツリー名>-<役割>-<id>`） |
-| `[launch]` | 複数エージェントを起動するときの引数 | 既定の引数で起動します |
-
-文書の検査に関する表です。どの表も、理由を書かないと項目を追加できません。
-
-| 節 | 何が変わるか |
-| --- | --- |
-| `[docs]` | 検査する範囲と照合の厳しさ（目次・アンカー・拡張子・単位の語） |
-| `[docs.exempt]` など | 検査しない .md とディレクトリ。接頭辞の無いものはすべての文書の検査で共通です。`[docs.claims_exempt]` などは定期精査だけ、`[docs.markup_exempt]` などは記法の検査だけ、`[docs.terms_exempt_dirs]` は用語の検査だけに適用されます。用語の検査が探さない語は `[docs.terms_exempt]`（語 → 理由）に書きます |
-| `[docs.path_placeholders]` など | 実在しなくてよいパス・識別子・コマンド名 |
-
-# 初回のセットアップ
-
-リポジトリごとに 1 回行います。新しく作る場合も、既存のリポジトリに当てる場合も、ハーネスの CLI を入れてから、
-リポジトリの中で `harness init` を実行します。
-
-## ハーネスの CLI を入れる
-
-ハーネスの CLI（`harness`）を mise で端末にグローバルに入れます。マシンごとに 1 回だけで、バージョンを書かなければ最新の
-Release が入ります。公開から 24 時間たっていない
-Release は選ばれないので、公開の直後は `@<tag>` でバージョンを指定します。先に、mise の設定で集約先（mise-versions.jdx.dev）
-への問い合わせを止めます。新しい mise は、github の道具を入れる前に、そこへリポジトリの名前とバージョンを問い合わせる
-ためです（ハーネスが起動する mise には、ハーネスが同じ設定を環境変数で渡します）。
-
-```bash
-mise settings set use_versions_host false
-mise use -g github:Vaduz/agents-harness
-```
-
-## 新しく作る
-
-空のリポジトリを作って clone するか、空のディレクトリで `git init` します。そのディレクトリで、まず書くものを表示し
-（何も書き込みません）、次に当てます。ハーネスと seed（`README.md`・この文書・`AGENTS.md`・設定の雛形など、初回だけ置くファイル）の
-両方が 1 回で当たり、ハーネスのバージョンはリポジトリの mise の設定（`.config/mise/conf.d/agents-harness.toml`）に
-固定されます。seed はハーネスに同梱しているので、テンプレートを取りに行きません。seed を当てた記録
-（`.config/agent-harness-template.toml`）もできます。
-
-```bash
-harness init --dry
-harness init
-```
-
-init は、置いたファイルと書き換えたファイルを自分でステージします（commit はしません）。`git diff --cached` で中身を確認し、
-`harness check` と `harness doctor` を確認してから commit します。ステージに失敗したとき（`.git/index.lock` が在るなど）は、
-「次にすること」に出る `git add` の行を打ちます。その後は、そのディレクトリで Claude Code のセッションを開始します。
-
-## 既存のリポジトリに当てる
-
-リポジトリの中で、同じく `harness init --dry` と `harness init` を実行します。前からあるファイル（`AGENTS.md`・
-`CLAUDE.md`・`.gitignore` など）のうち seed と合わないものは、端末から実行すると、ファイルごとに「上書き・
-マージ・スキップ」を聞かれます（上書きとマージは元を隣の `<名前>.orig` に残します）。端末でないときは聞かずにスキップし、
-その単位をエラーとして表示します。
-出力の最後の「次にすること」のとおりに、手で整えて `harness template apply --resolved <パス>` で記録するか、要らない
-単位を `harness template apply --decline <単位>` で断ります（`template apply` は、書いたファイルと記録を自分でステージします）。
-`git diff --cached` で中身を確認し、`harness check` と `harness doctor` を確認してから commit します。手で整えただけでは、
-テンプレートとの共通の基点が無いので、記録するまでエラーが続きます。
-
-## どちらの場合も
-
-- `.config/agent-harness.toml` のコメントを解除します。最初に見るのは `[guard]` と `[advisory]` です。未知のキーは
-  doctor が fail にします。
-- `AGENTS.md` には目次だけを書き、本文は `docs/` に置きます。ルートの `CLAUDE.md` は `@AGENTS.md` の 1 行だけにします
-  （追記すると `AGENTS.md` が読み込まれなくなり、doctor の C01 が止めます）。
-- Node を使う場合は、ハーネスが届ける断片（`.agents/harness/package.fragment.json`）の `scripts` と `devDependencies` を
-  ルートの `package.json` に写して `bun install` し、`bun.lock` を commit します。`[git.pre_commit] steps` の `types` の
-  工程は、自分の `.ts` を追加してから入れます（無いうちは typecheck が失敗します）。Node の設定ファイル
-  （`.config/eslint.config.mjs`・`.config/prettier.json`・`.config/prettierignore`・`tsconfig.json`・`bunfig.toml`）は、
-  `package.json` がある clone にだけ置きます。後から `package.json` を置いたときは、`harness install` か
-  `harness template apply` で置かれます。断片は編集も削除もしません。
-- Node の検査（`exports`・`cycles`・`mocks`・`deps`）を使う場合は、`[node] checks` に名前を書きます（同梱の検査器を引数なしで回します）。
-  Next.js の規約の export を数えないなどの調整や自前の実装は、`[node.commands]` に検査の名前 → コマンドで登録します
-  （例: `exports = ".agents/harness/bin/bootstrap exports --next-dirs web"`。引数の一覧は `harness exports --help`）。doctor は、登録した
-  コマンドか同梱の検査器を実際に回して判定するので、`node_modules` が要ります。
-- commit 前の検査は、git の hook の置き場（`core.hooksPath`）を `.agents/harness/githooks/` に向けると動きます。
-  セッションの開始時と入口の `sync` のときに自動で向きます。向かないときは doctor の C12 が理由と手順を表示します。
-- 複数のエージェントで運用する場合は、`harness start` を実行します（`--check` で、用意する clone と起動するペインを
-  表示するだけにできます）。
-
-# 更新を受け取る
-
-ハーネスは mise のプロジェクト設定（`.config/mise/conf.d/agents-harness.toml`）で固定したバージョンで起きます。seed は
-このリポジトリの持ち物で、ハーネスの更新では変わりません。
-
-状態の確認は `harness version` です。固定したバージョン・入っているバージョン・起動している package の 3 行を
-表示します。
-
-```bash
+harness doctor
+harness sync --check
 harness version
 ```
 
-PR の形（`[tasks] flow` の既定）では、セッションの開始時には新しい Release があることを知らせるだけで、commit しません。Organizer が branch で `harness sync --to <tag>` を打ち、PR を出して merge し、Worker の clone は次の担当の始めに既定のブランチを取り込んで受け取ります。
+- `harness doctor` は、フック・skill・設定などの項目ごとに、設定されているか、ファイルやツールがあるか、実際に動くかを
+  点検します。直す必要がある項目には、次にすることを表示します。
+- `harness sync --check` は、ハーネスのファイルが固定したバージョンと一致しているかを表示します。何も書き込みません。差が
+  あれば終了コード 1 です。ハーネスのファイルを編集して差が出たときは、`--to` を付けない `harness sync` で固定した
+  バージョンに戻します。
+- `harness version` は、固定したバージョン、インストールされたバージョン、実行中のバージョンを表示します。
 
-push の形では、ハーネスのバージョンは、Claude のセッションの開始時に、最新の Release へ自動でバージョンアップされます。変わったファイルだけを commit し、
-push はしません。バージョンアップしたと知らせを受けたセッションは、`harness restart --resume` で再起動します（hook の本体が
-変わるためです）。ハーネスが触るファイルに未 commit の変更があるときと、merge や rebase の途中では、バージョンアップせずに知らせる
-だけにします。
+doctor の項目の状態は次の 6 つです。行の先頭のマーカーが状態を表します。
 
-- 最新は、ユーザの mise の設定 minimum_release_age に従って選びます。既定では、Release を作ってから 24 時間たつまで
-  自動ではバージョンアップされません。
-- すぐバージョンアップするときは、tag を明示して次を実行します（`--to` だけなら最新）。sync は、届けた・書き換えた・消したファイルを
-  自分でステージします（commit はしません）。`git diff --cached`・`check`・`doctor` を確認してから commit します。ステージに
-  失敗したとき（`.git/index.lock` が在るなど）は、出力の「次にすること」に出る `git add` の行を打ちます。
+| マーカー | 状態 | 意味 |
+| --- | --- | --- |
+| `✓` | `implemented` | 確認した観点がすべて期待どおりです |
+| `✗` | `defect` | 期待どおりでない観点があります。直す必要があります |
+| `?` | `partial` | 期待どおりの観点と、まだ無い観点が混ざっています。指定したツールがインストールされていない場合などです |
+| `○` | `missing` | 確認した観点がすべて、まだありません。設定が空の場合などです |
+| `⊘` | `disabled` | 設定で無効にしています |
+| `—` | `skipped` | 対象外です。言語やリポジトリの種類が合わない、対象が 1 つも無い、AI を呼ぶ項目を `--with-ai` なしで実行した、のどれかです。`-v` を付けたときだけ表示します |
 
-  ```bash
-  harness sync --to <tag> --check
-  harness sync --to <tag>
-  ```
+`defect` か `partial` の項目が 1 つでもあれば終了コード 1、無ければ 0 です。`harness init` の直後は `missing` の項目があり
+ますが、終了コードは 1 になりません。
 
-- 自動のバージョンアップを止めるときは、`.config/agent-harness.toml` に `[harness]` と `auto_update = false` を書きます（新しい
-  Release があることは引き続き知らせます）。
-- バージョンアップした commit では、`AGENTS.md` の目次をハーネスの文書の見出しと突き合わせます（改名・削除は入口の `docs` が知らせ、
-  追加は `git diff -- .agents/harness/docs/` で見て、`#` の見出しを足します）。
-- push の形で clone を複数使うときは、それぞれの clone が同じバージョンアップの commit を作ります。main は rebase で取り込みます。先に main に
-  入った同じ中身の commit と重なる自分の commit は、git が落とします。複数のエージェントで回している clone では、
-  Organizer が、再起動した Worker 全員に `harness version` を打たせて新しいバージョンを確認します。自分で再起動できない
-  Worker は、Organizer が `harness restart --worker <番号> --resume` で再起動します。
-- sync で `.agents/hooks.json` が変わったときは、codex を次に起動したら hook の review で信頼し直します（信頼しないと
-  Codex では guard が動きません）。
+CI の新しい checkout のように、git のフックを設定していない clone では、`harness doctor` の前に `harness git-hooks` を実行します。
+実行しないと、C12 の項目が `defect` になります。
 
-届いたファイルを誤って編集したときは、`--to` を付けない `harness sync` で固定したバージョンに合わせ直します。
+出力の読み方は [点検の項目の説明](https://github.com/Vaduz/agents-harness/blob/main/docs/doctor.md) と
+[点検とチェック / doctor の実行と出力](../../.agents/harness/docs/checks.md#doctor-の実行と出力)にあります。確認していない
+観点の理由は、`-v` か、`--json` の `notCheckedHere` で読めます。
 
-seed の更新は、`harness install` が受け取ります。固定したバージョンを入れた後に、そのバージョンに同梱した seed を
-当てます（`harness template apply` を実行しても同じです。`--check` を付けると、何も書かずに単位ごとの結果を表示します）。
-手を入れていない seed は新しいバージョンで上書きし、手を入れた seed には変更を 3 方向マージで当てます。当てられないファイルは
-書き換えずに結果を `tmp/` の下に出し、その単位をエラーとして表示します。消した seed と、断った単位は置き直しません。
-書いたファイルと記録は、`harness install` も `harness template apply` も自分でステージします（commit はしません）。
-`git diff --cached` で中身を確認してから commit します。3 方向マージで当てたファイルは、自分のステージしていない編集ごと
-全体がステージされます。
+# 人とエージェントが判断すること
 
-CI の中では、CI の checkout に seed を書かないよう、`harness install` は seed を当てません。seed を当てた記録
-（`.config/agent-harness-template.toml`）が無い clone（seed を当てる仕組みより前から在るリポジトリ）でも当てません。記録が
-無い clone の 1 回目は無い seed を全部置くので、エージェントが確認なしに実行できる `harness install` ではなく、人が結果を見て、
-要らない単位を断ってから当てます。
+フックとチェックが止めるのは、直す箇所が決まる失敗だけです。次のことは、エージェントか人が内容を読んで判断します。
 
-Claude Code のクラウドのセッション（Claude Code on the web）でも、`harness install` は seed を当てません。差が在るときは、
-在ることと当てる手順を表示します。当てるときは、下の `template apply` を打ちます。
+- 数を含む記述の数え直し。`[docs] count_units` に単位の語を書くと、`harness claims` が「3 表」のような記述を一覧にします。
+- 古くなった文書の読み直し。`harness drift` は、参照するコードが変わったのに更新していない節を、回数の多い順に表示します。
+- リンク先が本文の説明と合っているかの確認。`doc-link-audit` の skill の手順で、年に数回行います。
+- guard に足す規則と、ADR に残す決定。
+- 複数のエージェントで作業するときの進め方。Organizer が Issue を割り当てて確認し、Worker が実装します
+  （→ [複数のエージェントで作業する / Organizer と Worker](../../.agents/harness/docs/multi-agent.md#organizer-と-worker)）。
+- doctor の `missing` と `partial` を減らすこと。
+
+数え直しと読み直しの一覧を読む時点は
+[点検とチェック / commit を止めない一覧を読む時点](../../.agents/harness/docs/checks.md#commit-を止めない一覧を読む時点)にあります。
+
+指示文を書くときは、次のようにします。
+
+- `AGENTS.md` には目次だけを書き、本文は `docs/` に置きます。
+- `CLAUDE.md` は `@AGENTS.md` の 1 行だけにします。この行が無いと、Claude Code は `AGENTS.md` を読まず、doctor の C01 が
+  エラーにします。
+
+# 設定
+
+このリポジトリ固有の値は、`.config/agent-harness.toml` に書きます。
+
+- 配布されるのは全行をコメントにしたテンプレートで、コメントを外した行が適用されます。
+- 最初に確認する節は、`[guard]` と `[advisory]` です。
+- キーの意味は、ファイルのコメントと
+  [設定 / キーと既定値](../../.agents/harness/docs/configuration.md#キーと既定値)にあります。
+- 知らないキーがあると、doctor が `defect` にします。
+
+変えるときは、ファイルを編集するか、次のコマンドを使います。
 
 ```bash
-harness template apply --check
-harness template apply --decline <単位>
-harness template apply
+harness config                       # 主なキーを 1 つずつ聞いて書きます（ターミナルで実行します）
+harness config set <節>.<キー> <値>  # 1 つのキーを書きます
 ```
 
-CLI（`harness`）をバージョンアップするときは、バージョンを指定して次を実行します。
+主な節は次のとおりです。
 
-```bash
-mise use -g github:Vaduz/agents-harness@<バージョン>
-```
+| 節 | 何を設定するか | 書かないとき |
+| --- | --- | --- |
+| `[guard]` | このリポジトリ固有の、操作を止める規則 | 設定なしで適用される規則だけです |
+| `[advisory]` | 整形と lint のコマンド、編集の記録の保存先 | このコマンドは何も実行しません |
+| `[git]` | git の規則の無効化と、commit 前のチェックのステップ | git の規則はすべて有効で、固有のステップはありません |
+| `[tasks]` | 作業の流れ（Pull Request か push） | Pull Request の形です |
+| `[harness]` | 自動のバージョンアップ | 有効です（push の形のときだけ実行します） |
+| `[github]` | CI の workflow を使うかどうか | 使います |
+| `[node]` | Node のツールを使うかどうかと、Node のチェック | ルートの `package.json` の有無で決まります |
+| `[linters]` | 拡張子で決まる linter の有効・除外・自動のインストール | すべて有効です |
+| `[session]` | セッション名の形式 | ワーキングツリーの名前から付けます |
+| `[launch]` | 複数のエージェントを起動するときの引数と Worker の数 | 既定の値で起動します |
+| `[docs]` と `[docs.*]` | 文書のチェックの範囲と、除外 | 既定の範囲をチェックします |
+
+# 新しい clone を用意する
+
+このリポジトリを clone したマシンには、mise が必要です。mise が無いと、bootstrap かセッションの開始時のフックが、mise の公式の
+インストールスクリプト（`https://mise.run`）を取得して実行します。自分で選んだ方法で入れる場合は、先にインストールしてください。
+Node と bun は、Node を使うときだけ必要です。
+
+1. clone で Claude Code のセッションを開始します。固定したバージョンがインストールされ、git のフックが設定されます。
+   セッションを使わないときは、`.agents/harness/bin/bootstrap install` を実行します。
+2. `harness doctor` で確認します。git のフックが設定されないときは、C12 の項目が理由と手順を表示します。
+3. Codex を使うときは、最初の起動でフックの確認画面の内容を信頼します。信頼するまで guard は動きません。
+4. 複数のエージェントで作業するときは、`harness start` を実行します。`--check` を付けると、何をするかだけを表示します
+   （→ [セッションの起動と管理 / セッションの起動](../../.agents/harness/docs/sessions.md#セッションの起動)）。
+
+ハーネスの CLI のインストールと、別のリポジトリへの導入は、
+[導入の手順](https://github.com/Vaduz/agents-harness/blob/main/docs/install.md)にあります。
+
+# 更新を受け取る
+
+新しいバージョンが出ると、セッションの開始時に知らせます。詳しくは
+[更新の手順](https://github.com/Vaduz/agents-harness/blob/main/docs/upgrade.md)にあります。
+
+1. [Release](https://github.com/Vaduz/agents-harness/releases) の本文（英語）の「After upgrading」と「Before upgrading」を、
+   固定しているバージョンより後のものすべてについて読みます。
+2. ハーネスのファイルを更新します。
+   - Pull Request の形（既定）では、Organizer か持ち主が branch で `harness sync --to <tag>` を実行し、commit して Pull
+     Request で反映します。
+   - push の形では、Claude のセッションの開始時に自動でバージョンアップして commit します。push はしません。
+3. seed を更新します。手順 2 の `sync` は seed を変えません。
+   - `harness template apply --check` で内容を確認し、`harness template apply` で適用して、commit します。
+     `harness install` も seed を適用します。
+   - 編集していない seed は上書きし、編集した seed には変更を 3 方向マージで適用します。
+4. 実行中のセッションを `harness restart --resume` で再起動します。`.agents/hooks.json` が変わったときは、Codex のフックを信頼し直します。
+5. `harness version` と `harness doctor` で確認します。
+6. `AGENTS.md` の目次を、ハーネスの文書の見出しに合わせます。
+   - 改名や削除をされた見出しを指していると、`harness docs` がエラーにします。
+   - 追加された見出しは、どのチェックも知らせません。手順 2 の commit の `.agents/harness/docs/` の差分を見て、追加された
+     `#` の見出しを目次に足します。
 
 # ライセンス
 

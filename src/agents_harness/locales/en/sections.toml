@@ -1445,8 +1445,8 @@ en_hash = "34d1614ad6e5"
 file = "src/agents_harness/template/.config/agent-harness.toml.seed"
 ja = ""
 en = ""
-ja_hash = "db3c4a863804"
-en_hash = "d0be944b35f3"
+ja_hash = "f99ffd318616"
+en_hash = "f13c04de6913"
 
 [[section]]
 file = "src/agents_harness/template/.config/eslint.config.mjs.seed"
@@ -1571,92 +1571,85 @@ en_hash = "18ef1ea6af79"
 file = "src/agents_harness/template/docs/harness/overview.md.seed"
 ja = "このリポジトリのエージェント運用"
 en = "agent-operations-in-this-repository"
-ja_hash = "35cda3a26a0d"
-en_hash = "45f36c16a21c"
+ja_hash = "a7a9e00e1830"
+en_hash = "a2918bdaddda"
 
 [[section]]
 file = "src/agents_harness/template/docs/harness/overview.md.seed"
 ja = "機械が止めるもの"
 en = "what-the-machine-blocks"
-ja_hash = "62c8d93017c1"
-en_hash = "bdfbea19b16d"
+ja_hash = "449219a6703d"
+en_hash = "dfe5f6534724"
 
 [[section]]
 file = "src/agents_harness/template/docs/harness/overview.md.seed"
 ja = "guard-が止めない形とenv-の保護の範囲"
 en = "forms-the-guard-does-not-block-and-the-range-of-the-env-protection"
-ja_hash = "9668e9d09e40"
-en_hash = "11f9546461c3"
+ja_hash = "8fdea8cf1c84"
+en_hash = "b29797416aae"
 
 [[section]]
 file = "src/agents_harness/template/docs/harness/overview.md.seed"
 ja = "機械が知らせる自動で動くもの"
 en = "what-the-machine-reports-and-runs-automatically"
-ja_hash = "c895afc49b23"
-en_hash = "83e35de23271"
+ja_hash = "6784ee2ef3a8"
+en_hash = "f1a2eb221cbd"
 
 [[section]]
 file = "src/agents_harness/template/docs/harness/overview.md.seed"
-ja = "commit-前と-ci-で回るもの"
+ja = "commit-前と-ci-で実行するもの"
 en = "what-runs-before-a-commit-and-in-ci"
-ja_hash = "71dea91c8424"
-en_hash = "b1d693273825"
+ja_hash = "a16793c5182d"
+en_hash = "94d200f0b13b"
 
 [[section]]
 file = "src/agents_harness/template/docs/harness/overview.md.seed"
-ja = "ai-に任せること"
-en = "what-is-left-to-ai"
-ja_hash = "232b92b94446"
-en_hash = "30c7d34c8c5d"
+ja = "node-を使うとき"
+en = "when-you-use-node"
+ja_hash = "49d2504e03ef"
+en_hash = "1049436127cc"
+
+[[section]]
+file = "src/agents_harness/template/docs/harness/overview.md.seed"
+ja = "ci"
+en = "ci"
+ja_hash = "3a906f16aa40"
+en_hash = "ebe8eb265ed3"
+
+[[section]]
+file = "src/agents_harness/template/docs/harness/overview.md.seed"
+ja = "状態を確認する"
+en = "checking-the-state"
+ja_hash = "740254f2126a"
+en_hash = "5ff9bc63c26b"
+
+[[section]]
+file = "src/agents_harness/template/docs/harness/overview.md.seed"
+ja = "人とエージェントが判断すること"
+en = "what-people-and-agents-decide"
+ja_hash = "f8a61a32bfed"
+en_hash = "9ca1e2a8aa1e"
 
 [[section]]
 file = "src/agents_harness/template/docs/harness/overview.md.seed"
 ja = "設定"
 en = "settings"
-ja_hash = "d0eb61613ffa"
-en_hash = "232b924e2a98"
+ja_hash = "2ace13ffa75d"
+en_hash = "699ccd0ec6a2"
 
 [[section]]
 file = "src/agents_harness/template/docs/harness/overview.md.seed"
-ja = "初回のセットアップ"
-en = "first-time-setup"
-ja_hash = "336bf90a1da9"
-en_hash = "46d5295dda6b"
-
-[[section]]
-file = "src/agents_harness/template/docs/harness/overview.md.seed"
-ja = "ハーネスの-cli-を入れる"
-en = "install-the-harness-cli"
-ja_hash = "24a000ea4111"
-en_hash = "af523bf2494c"
-
-[[section]]
-file = "src/agents_harness/template/docs/harness/overview.md.seed"
-ja = "新しく作る"
-en = "creating-a-new-one"
-ja_hash = "fa6d370069d4"
-en_hash = "a93a26337f73"
-
-[[section]]
-file = "src/agents_harness/template/docs/harness/overview.md.seed"
-ja = "既存のリポジトリに当てる"
-en = "applying-to-an-existing-repository"
-ja_hash = "d5449f288ad9"
-en_hash = "2ab8af547282"
-
-[[section]]
-file = "src/agents_harness/template/docs/harness/overview.md.seed"
-ja = "どちらの場合も"
-en = "in-both-cases"
-ja_hash = "f9c173ed8bac"
-en_hash = "78c6b8c1f6ee"
+ja = "新しい-clone-を用意する"
+en = "setting-up-a-new-clone"
+ja_hash = "047467f2c348"
+en_hash = "4c7bf3099dc6"
 
 [[section]]
 file = "src/agents_harness/template/docs/harness/overview.md.seed"
 ja = "更新を受け取る"
 en = "receiving-updates"
-ja_hash = "1cb2c3878835"
-en_hash = "719016b43e0a"
+ja_hash = "3f8d459fc5c2"
+en_hash = "35e462e67568"
 
 [[section]]
 file = "src/agents_harness/template/docs/harness/overview.md.seed"

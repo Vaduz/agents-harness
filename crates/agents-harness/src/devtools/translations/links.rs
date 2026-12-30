@@ -58,14 +58,33 @@ fn package_of(derived: &str, deliver: &[(String, String)]) -> String {
     template_ledger::stored_path(derived)
 }
 
+/// The URL under which a seed links to a document for people of the harness repository, which is not delivered
+/// (→ docs/decisions/template.md#seed-の説明の文書は-agents-harness-の文書へ-main-の-url-でリンクする).
+const HUMAN_DOCS_URL: &str = "https://github.com/Vaduz/agents-harness/blob/main/docs/";
+
+/// The URL of the translation of the document for people that `target` links to (`docs/<name>` →
+/// `docs/<language>/<name>`). None if `target` is not such a link.
+fn translated_url(lang: Lang, target: &str) -> Option<String> {
+    let name = target.strip_prefix(HUMAN_DOCS_URL).filter(|name| !name.contains('/'))?;
+    Some(format!("{HUMAN_DOCS_URL}{}/{name}", lang.code()))
+}
+
 /// Maps the link targets of a seed's original (derived-repository paths) to the form expected as the translation's link
 /// targets. If the destination (a delivered document or a seed) has a translation, the anchor becomes the translation's
 /// slug. The path is not changed (because in the derived repository's clone it is placed at the same path in every
-/// language).
-fn seed_expected(targets: &BTreeSet<String>, rows: &[Section], deliver: &[(String, String)]) -> BTreeSet<String> {
+/// language). A URL of a document for people becomes the URL of its translation.
+fn seed_expected(
+    lang: Lang,
+    targets: &BTreeSet<String>,
+    rows: &[Section],
+    deliver: &[(String, String)],
+) -> BTreeSet<String> {
     targets
         .iter()
         .map(|target| {
+            if let Some(url) = translated_url(lang, target) {
+                return url;
+            }
             let Some((path, anchor)) = target.split_once('#').filter(|_| !target.contains("://")) else {
                 return target.clone();
             };
@@ -135,7 +154,7 @@ pub(super) fn mismatch(
     }
     let (want, have) = match template_ledger::derived_path(file) {
         Some(derived) => (
-            seed_expected(&link_targets(&original.body, derived), rows, tree.deliver),
+            seed_expected(tree.lang, &link_targets(&original.body, derived), rows, tree.deliver),
             link_targets(&translation.body, derived),
         ),
         None => (
@@ -184,5 +203,47 @@ mod tests {
             "{found}"
         );
         assert_eq!(mismatch(&tree, &[], "docs/a.md", &original, &translation), None);
+    }
+
+    // The URL of a document for people: the translation links to the translated document. Other URLs stay.
+    #[test]
+    fn seed_links_to_documents_for_people_go_to_the_translation() {
+        let cases = [
+            ("docs/install.md", "docs/en/install.md", true, "the translated document"),
+            (
+                "docs/install.md",
+                "docs/install.md",
+                false,
+                "still the original document",
+            ),
+            (
+                "docs/en/install.md",
+                "docs/en/install.md",
+                true,
+                "a URL below docs/<name> stays as it is",
+            ),
+            ("releases", "releases", true, "a URL outside docs/ stays"),
+        ];
+        let read = |_: &str| None;
+        let tree = Tree {
+            lang: Lang::En,
+            read: &read,
+            translated: &[],
+            required: &[],
+            deliver: &[],
+        };
+        let root = HUMAN_DOCS_URL.trim_end_matches("docs/");
+        for (original, translation, passes, label) in cases {
+            let original = part("x", &format!("[a]({root}{original})"));
+            let translation = part("x", &format!("[a]({root}{translation})"));
+            let found = mismatch(
+                &tree,
+                &[],
+                "template/docs/harness/overview.md.seed",
+                &original,
+                &translation,
+            );
+            assert_eq!(found.is_none(), passes, "{label}: {found:?}");
+        }
     }
 }
