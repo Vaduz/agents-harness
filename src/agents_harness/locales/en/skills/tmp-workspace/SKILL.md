@@ -33,9 +33,9 @@ Create `tmp/claude-<first 8 characters of the session id>-<task name>/` and writ
   read the environment variable `CLAUDE_CODE_SESSION_ID` (2.1.358, 2026-12-30).
 - The presence of the `claude-` prefix tells a directory that an agent created from materials that a person put there.
 - Always give a task name. With only an id, the contents cannot be known and the directory cannot be deleted.
-- When the owner is not a single session, leave out `claude-` and use `tmp/<YYYY-MM-DD>-<task name>/`. This applies in the
-  following cases. With an id, the directory would look like that of the last session that touched it, and other sessions could not
-  touch it.
+- When the owner is not a single session, leave out `claude-` and use `tmp/<YYYY-MM-DD>-<task name>/`. With an id, the
+  directory would look like that of the last session that touched it, and other sessions could not touch it. This applies in the
+  following cases.
   - Materials that a person puts there by hand
   - Work of Codex and others
   - Work that continues across several sessions

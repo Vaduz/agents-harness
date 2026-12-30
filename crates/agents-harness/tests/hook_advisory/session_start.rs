@@ -424,7 +424,7 @@ fn a_session_with_a_role_is_told_the_language_of_the_messages_at_the_start_and_a
             "{source}: {got}"
         );
     }
-    // The pair: a session without a role is told nothing, whatever the source (the role text it was not given has no rule to be told the value of).
+    // The pair: a session without a role is told nothing, whatever the source (the role prompt it was not given has no rule to be told the value of).
     for source in ["startup", "compact", "clear"] {
         assert_eq!(start_with_role(&root, source, ""), "", "{source}");
     }

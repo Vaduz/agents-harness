@@ -136,7 +136,7 @@ fn start_tools_installs_missing_linter_tools() {
         &path,
     );
     assert!(
-        message(&done).starts_with("linter の道具を入れた: shellcheck"),
+        message(&done).starts_with("linter のツールをインストールした: shellcheck"),
         "{}",
         text(&done.stdout)
     );

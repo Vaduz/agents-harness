@@ -20,7 +20,7 @@ pub fn os_error(err: &std::io::Error, path: &Path) -> String {
     match err.kind() {
         ErrorKind::NotFound => msg!("reason.not_found", "{path} が無い", path = path),
         ErrorKind::PermissionDenied => msg!("reason.permission_denied", "{path} を扱う権限が無い", path = path),
-        ErrorKind::AlreadyExists => msg!("reason.already_exists", "{path} が既に在る", path = path),
+        ErrorKind::AlreadyExists => msg!("reason.already_exists", "{path} が既にある", path = path),
         ErrorKind::IsADirectory => msg!("reason.is_a_directory", "{path} はディレクトリ", path = path),
         ErrorKind::NotADirectory => msg!(
             "reason.not_a_directory",
@@ -34,7 +34,7 @@ pub fn os_error(err: &std::io::Error, path: &Path) -> String {
         ),
         ErrorKind::ReadOnlyFilesystem => msg!(
             "reason.read_only",
-            "{path} は読み取り専用のファイルシステムに在る",
+            "{path} は読み取り専用のファイルシステムにある",
             path = path
         ),
         ErrorKind::StorageFull => msg!("reason.storage_full", "{path} を置く空きが無い", path = path),
@@ -162,7 +162,7 @@ mod tests {
         let path = Path::new("/p");
         let said = |kind| os_error(&std::io::Error::from(kind), path);
         assert_eq!(said(ErrorKind::PermissionDenied), "/p を扱う権限が無い");
-        assert_eq!(said(ErrorKind::AlreadyExists), "/p が既に在る");
+        assert_eq!(said(ErrorKind::AlreadyExists), "/p が既にある");
         assert_eq!(said(ErrorKind::IsADirectory), "/p はディレクトリ");
         assert_eq!(said(ErrorKind::NotADirectory), "/p の途中がディレクトリでない");
         assert_eq!(
@@ -171,7 +171,7 @@ mod tests {
         );
         assert_eq!(
             said(ErrorKind::ReadOnlyFilesystem),
-            "/p は読み取り専用のファイルシステムに在る"
+            "/p は読み取り専用のファイルシステムにある"
         );
         assert_eq!(said(ErrorKind::StorageFull), "/p を置く空きが無い");
         assert_eq!(said(ErrorKind::ResourceBusy), "/p は他で使われている");

@@ -23,7 +23,7 @@ const NO_OUTER_FROM_INNER = {
  *  `../` を許すと、境界を越える import かどうかが import の文から分からなくなる。 */
 const NO_PARENT_RELATIVE = {
   group: ['../*', '../**'],
-  message: '相対 import は ./ だけ。群や層を跨ぐなら @/... で書く。',
+  message: '相対 import は ./ だけ。グループや層をまたぐなら @/... で書く。',
 };
 
 export default defineConfig(

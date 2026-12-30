@@ -150,7 +150,7 @@ pub fn at_session_start(root: &Path, left: u64) -> Option<String> {
         Ok(()) => installed_line(),
         Err(why) => msg!(
             "sudachi_dict.hook_failed",
-            "文書の検索の Sudachi の辞書を入れられない: {why}（{hours} 時間は自動で試さない。手で入れる: harness install）",
+            "文書の検索の Sudachi の辞書を入れられない: {why}（{hours} 時間は自動で試さない。手動でインストールする: harness install）",
             why = why,
             hours = BACKOFF.as_secs() / 3600
         ),
