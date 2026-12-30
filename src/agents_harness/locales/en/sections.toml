@@ -941,8 +941,8 @@ en_hash = "0d827ad06be3"
 file = "src/agents_harness/prompts/organizer.md"
 ja = "バージョンアップした後と再起動した後"
 en = "after-a-version-upgrade-and-after-a-restart"
-ja_hash = "dd817d708979"
-en_hash = "b3c21621db53"
+ja_hash = "932045ebcde0"
+en_hash = "a05184e0ee33"
 
 [[section]]
 file = "src/agents_harness/prompts/organizer.md"
@@ -991,7 +991,7 @@ file = "src/agents_harness/prompts/organizer.md"
 ja = "代行の限界"
 en = "limits-of-what-you-run-for-a-worker"
 ja_hash = "71c71f01327b"
-en_hash = "d1b5bd721494"
+en_hash = "61352d8c7871"
 
 [[section]]
 file = "src/agents_harness/prompts/organizer.md"

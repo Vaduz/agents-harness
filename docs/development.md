@@ -114,7 +114,7 @@ bootstrap は、次のサブコマンドを起動する前にだけ、必要な�
 ビルドは次のように実行する。
 
 - コマンドは `mise exec -- cargo build --quiet`。
-- ツールチェーンは、`rust` のレーン と同じ mise の宣言を使う。
+- ツールチェーンは、`rust` のレーンと同じ mise の宣言を使う。
 - git の環境変数 `GIT_DIR`・`GIT_INDEX_FILE`・`GIT_WORK_TREE` は外す。pre-commit の一時的な index を、`crates/agents-harness/build.rs` の
   `git ls-files` に読ませないためである。
 
@@ -176,11 +176,11 @@ src/agents_harness/bin/bootstrap check --harness
 
 commit 前の git のフックも、このコマンドを実行する。`rust`・`docs`・`doctor`・`lint` の 4 つのレーンを実行する。
 
-- 変更が文書（`.md` と `.txt`）だけの commit では、`docs` のレーン だけを実行し、`rust`・`doctor`・`lint` のレーン は実行しない。
+- 変更が文書（`.md` と `.txt`）だけの commit では、`docs` のレーンだけを実行し、`rust`・`doctor`・`lint` のレーンは実行しない。
 
 - 各レーンが何を実行するかは、`check --harness --plan` で表示する。
 - ハーネス自身のチェックのステップは、設定ファイルではなく `crates/agents-harness/src/checks/harness.rs` の表に定義する。
-- `docs`・`doctor`・`lint` のレーン のステップは、`check` を起動した実行ファイル自身のサブコマンドを起動する。`ts-unit` だけは bun を起動する。
+- `docs`・`doctor`・`lint` のレーンのステップは、`check` を起動した実行ファイル自身のサブコマンドを起動する。`ts-unit` だけは bun を起動する。
 
 ## Rust のコードを直す
 
@@ -197,7 +197,7 @@ git add -- <直したパス>
 src/agents_harness/bin/bootstrap check --harness
 ```
 
-## Rust のレーン が実行するもの
+## Rust のレーンが実行するもの
 
 - ワークスペースのすべてのテストを、1 つのステップで実行する。テストの実行ファイルは 8 個ずつ同時に起動する（→
   [docs/decisions/languages.md / check --harness のテストは実行ファイルを 8 個ずつ同時に回す](./decisions/languages.md#check---harness-のテストは実行ファイルを-8-個ずつ同時に回す)）。
@@ -223,7 +223,7 @@ src/agents_harness/bin/bootstrap check --harness
 `.git/index` を読み、`git commit -- <パス>` が作る一時的な index（commit する内容）を読まない。`harness coverage` の `--parallel` は、この
 リポジトリの `check --harness` のためのもので、派生リポジトリは指定しない。
 
-mise が無いマシンでは、`rust` のレーン は実行していないことを出力し、エラーにしない。
+mise が無いマシンでは、`rust` のレーンは実行していないことを出力し、エラーにしない。
 
 ## Rust のテスト
 
@@ -279,11 +279,11 @@ mise exec -- cargo test --test bootstrap
 ## TypeScript のテストと doctor
 
 - このリポジトリはルートに `package.json` を置かないので、同梱の `.ts` の `typecheck`・`lint`・`check:format` はここでは実行されない。
-  `lint` のレーン の `ts-syntax` のステップ（`crates/agents-harness/src/lint/ts_syntax.rs`）が、commit の前に構文だけを確認する。bun の
+  `lint` のレーンの `ts-syntax` のステップ（`crates/agents-harness/src/lint/ts_syntax.rs`）が、commit の前に構文だけを確認する。bun の
   transpiler に本文を渡すだけなので、`bun install` もネットワークも要らず、bun が無ければ 1 行を出力して通る。型・様式・整形は
   [派生リポジトリの形での確認](#派生リポジトリの形での確認) の `check-derived` が確認する。
 
-- TypeScript のチェッカーのテスト（`tests/` の下の `*.test.ts`）は、`lint` のレーン の `ts-unit` のステップが実行する。依存を入れていない clone と
+- TypeScript のチェッカーのテスト（`tests/` の下の `*.test.ts`）は、`lint` のレーンの `ts-unit` のステップが実行する。依存を入れていない clone と
   bun が無いマシンでは、実行せず 1 行を出力して通る（→
   [docs/decisions/languages.md / TypeScript の判定表は tests/ に置き ts-unit の工程で回す](./decisions/languages.md#typescript-の判定表は-tests-に置き-ts-unit-の工程で回す)）。
 - テストは `tests/` の下に、`src/agents_harness/` と同じ相対パスで置き、`src/agents_harness/` の下の実体を相対パスで import する。
@@ -293,7 +293,7 @@ mise exec -- cargo test --test bootstrap
   - チェッカーは実行時に `typescript` を import し、bun は import するファイルの祖先の `node_modules` を検索する。`bun test` は `NODE_PATH` を
     読まないので、この symlink が無いと、`typescript` を import するテストが読み込みに失敗する（bun 1.4.2）。
   - ルートの `node_modules` は言語ガードの判定に使わないので、symlink があっても `[node] enabled = "auto"` の結果は変わらない。
-- `doctor` のレーン は、このリポジトリをハーネスのリポジトリの形として点検し（`doctor --local`）、fail が 0 であることを確認する。どの機能をどの
+- `doctor` のレーンは、このリポジトリをハーネスのリポジトリの形として点検し（`doctor --local`）、fail が 0 であることを確認する。どの機能をどの
   チェックが確認するかの一覧は、`src/agents_harness/harness-features.toml` と doctor の出力にある。
 
 - ハーネスのリポジトリ自身の `harness doctor` は、`defect` と `partial` が 0 件で、終了コード 0 で終わる。ハーネスのリポジトリは seed を
@@ -302,7 +302,7 @@ mise exec -- cargo test --test bootstrap
 - T14 はハーネスのリポジトリでだけ確認する項目で、追跡している package とテーブルテストのファイルの shebang と実行権限と、配布するファイルの一覧の
   `executable` と実体の mode の一致を確認する（派生リポジトリでは `skipped`。規則は
   [docs/architecture.md / crate の module の配置](./architecture.md#crate-の-module-の配置)）。
-- ハーネスのリポジトリでも、doctor はチェッカーのテーブルテストを起動しない。テーブルテストは `check --harness` の rust のレーン が実行するので、テーブルテストを持つ
+- ハーネスのリポジトリでも、doctor はチェッカーのテーブルテストを起動しない。テーブルテストは `check --harness` の rust のレーンが実行するので、テーブルテストを持つ
   項目（T02・T06・T07・C03・C11・C21）は、テーブルテストのファイルとそれを実行するステップを evidence に出し、動作の観点はチェッカーを実際に動かした
   結果で決める。動作の観点がテーブルテストの結果だけだった C07 は、この clone では確認しない観点にし、テーブルテストを実行するステップを理由に出す（実行する
   必要のあるチェックなので、項目ごと `skipped` にはしない →
@@ -344,7 +344,7 @@ mise exec -- cargo test --test bootstrap
    seed のコメントを直したときも同じ。
 
 コードの既定値のキーは、日本語と英語の両方のテンプレートの seed に、そのキーの表のコメントの行（表のキーは節の見出し）を持つ。
-無いと、`rust` のレーン のテスト（`crates/agents-harness/src/config/commented.rs`）が、言語とキーを示して commit を止める。このリポジトリの設定の
+無いと、`rust` のレーンのテスト（`crates/agents-harness/src/config/commented.rs`）が、言語とキーを示して commit を止める。このリポジトリの設定の
 コメントの違いと行の抜けは、`crates/agents-harness/src/config/repo_settings.rs` のテストが止める。このテストと点検の T09 は
 同じ読み取りの処理を使う。キーを意図してテンプレートに書かないときは、同じファイルの `LEFT_OUT` にキーと理由を書く。要らなくなった
 `LEFT_OUT` の行は、同じテストが止める。
@@ -488,7 +488,7 @@ seed のディレクトリと単位は [docs/distribution.md / seed](./distribut
   同じ commit に入れる。
 - 誤字の修正のように訳を直さない場合も実行する。原文だけが変わった節が一覧に出るので、訳を直さなくてよいかを確認する。
 
-`translations --check`（`check --harness` の `docs` のレーン の `translations` のステップ。文書だけの commit でも実行する）は、commit を止める
+`translations --check`（`check --harness` の `docs` のレーンの `translations` のステップ。文書だけの commit でも実行する）は、commit を止める
 チェックである。一覧を出力するだけにすると、古い訳に気づけないためである（→
 [点検とチェック / commit を止めない一覧を読む時点](../src/agents_harness/docs/checks.md#commit-を止めない一覧を読む時点)）。次の場合に止める。
 
@@ -543,7 +543,7 @@ src/agents_harness/bin/bootstrap template-ledger
 src/agents_harness/bin/bootstrap template-ledger --check
 ```
 
-マニフェストの更新の忘れと食い違いは、`check --harness` の `docs` のレーン の `template-ledger` のステップと、`rust` のレーン のテスト（実際のマニフェストを読む
+マニフェストの更新の忘れと食い違いは、`check --harness` の `docs` のレーンの `template-ledger` のステップと、`rust` のレーンのテスト（実際のマニフェストを読む
 テーブルテスト）が止める。seed の訳がある言語では、`template-ledger --check` はその言語の clone で、seed のリンクと目次の網羅も確認する。
 
 - 役割プロンプトには役割で変わることだけを書く。どちらのセッションでも同じ規則は `AGENTS.md` の側にある
@@ -701,7 +701,7 @@ Issue に書いた決定は、リポジトリを公開すると読めなくな�
 - `--no-gate` は一覧を出力するだけで、終了コード 0 で終わる。
 - 除外（記法の例、テストの期待値、引用）は、パスと理由のペアで `crates/agents-harness/src/devtools/issue_refs.rs` の `EXCLUDED` に書く。理由が空の行は、
   単体テストがエラーにする。
-- `check --harness` の `docs` のレーン がフラグなしで実行するので、新しい `#` と数字が入ると commit が止まる。
+- `check --harness` の `docs` のレーンがフラグなしで実行するので、新しい `#` と数字が入ると commit が止まる。
 - 開発用のサブコマンドにした理由と、除外をコードに書く理由は
   [docs/decisions/docs-checks.md / Issue 番号の検査は開発用の下位コマンドにし、除外の一覧はコードに持つ](./decisions/docs-checks.md#issue-番号の検査は開発用の下位コマンドにし除外の一覧はコードに持つ)にある。
 
@@ -716,7 +716,7 @@ Issue に書いた決定は、リポジトリを公開すると読めなくな�
 - `panic!` と `expect` の文。
 - テーブルテストの項目の名前と、テストを飛ばすときの知らせ。
 
-`check --harness` の `docs` のレーン の `comment-language` のステップは、追跡する Rust・TypeScript・toml・yaml のコメントと、Rust のアサーション・
+`check --harness` の `docs` のレーンの `comment-language` のステップは、追跡する Rust・TypeScript・toml・yaml のコメントと、Rust のアサーション・
 `panic!`・`expect` の類の文の引数に日本語の文があると、commit を止める。対象の引数の範囲は `comment-language -h` にある。
 
 このステップは次を確認しないので、書くときに守る。

@@ -353,7 +353,7 @@ Rust の `println!` が「Broken pipe」で panic する。
 
 - 値の定義は、サブコマンド `size` の既定値（`crates/agents-harness/src/config/defaults.rs` の `[size]`）にある。
 - Rust の行の数え方の定義は、`crates/agents-harness/src/size/rust/count.rs` にある。
-- `check --harness` の rust のレーン の size のステップが測る。目安を超えるファイルはエラーになる。
+- `check --harness` の rust のレーンの size のステップが測る。目安を超えるファイルはエラーになる。
 - 目安を超えても通るのは、意味空間が 1 つなので分けないファイルだけ。`.config/agent-harness.toml` の `[size.exempt]` に、理由を付けて書く。
 - 大きさや、分ける手間は、除外の理由にならない。
 

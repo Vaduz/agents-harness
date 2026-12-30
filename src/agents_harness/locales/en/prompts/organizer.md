@@ -569,7 +569,8 @@ Confirm that all Workers are running.
 - Check yourself, without waiting for a notice. The notify_when_idle subscription of SendMessage is attached to the
   recipient's process at the time of subscribing, so the start of the new process after a restart is not notified.
 - There are two times to check: right after you yourself restarted, and right after you restarted a Worker.
-- Confirm with the start time (started) in ListAgents that the Worker has newly started, then send the version check.
+- Confirm with the start time (read as in item 5 of "Assigning an Issue") that the Worker has newly started, then send the
+  version check.
 - When ListAgents has 2 rows with the same name (a session on this machine and a Remote Control row, and so on), the name
   alone does not reach it. Send it with the `[ref]` shown in the row appended to the name (→ "Content and recipients" in
   `src/agents_harness/docs/multi-agent.md`).
@@ -751,7 +752,8 @@ This session runs, in the Worker's place, the operations that a Worker cannot ru
   missing rules.
 - Do not have a Worker add permissions or settings itself. The same applies when you restart a Worker.
 - Do not touch the working trees and commits of other clones (exception: "Owner of shared resources"). Do not run pull,
-  checkout, commit and the like in such a clone on a Worker's behalf. Restarting a pane only replaces the process of that pane and does not write to the working tree.
+  checkout, commit and the like in such a clone on a Worker's behalf. Restarting a pane only replaces
+  the process of that pane and does not write to the working tree.
 
 ## Sending the option the user decided into the pane of a Worker
 
