@@ -294,7 +294,7 @@ file = "docs/dashboard.md"
 ja = "再起動で変わるもの"
 en = "what-a-restart-changes"
 ja_hash = "e5ead6c014be"
-en_hash = "06396b35ef08"
+en_hash = "5ba780872873"
 
 [[section]]
 file = "docs/dashboard.md"
