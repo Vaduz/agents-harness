@@ -210,7 +210,7 @@ harness recall list                                           # the kept session
 - **It keeps them by default.** This covers sessions you started yourself, not only the ones the harness started.
 - **What is kept** is what you and the agents said, task notifications and messages from other sessions, the commands the agents ran, the paths of files they edited and the messages they sent to other sessions. Tool output and reasoning are not kept.
 - **The store is outside the clone** (`agents-harness/recall/` under `XDG_STATE_HOME`, or `~/.local/state` when it is not set), and only the owner can read it. Nothing is sent out.
-- **A session is kept for 365 days after its last addition.** In `[recall]` of `.config/agent-harness.toml`, change `keep_days`, or turn it off with `enabled = false`.
+- **A session is kept for 365 days after its last addition.** In `[recall]` of `.config/agent-harness.toml`, change `keep_days`, or turn it off with `enabled = false`. Records set aside with `harness records set-aside` (`agents-harness/set-aside/`) and the records left at the former place of a moved clone are not removed after this time. Delete their directory when you do not need them.
 - **Secrets you typed or pasted (such as tokens) can be kept as they are**, because they cannot be reliably recognized and removed. Turn it off in a repository where you do not want this.
 - **Conversation records from before the harness can be imported with `harness recall import`.** With `--check` it shows the counts and writes nothing. Run it before Claude deletes the records.
 

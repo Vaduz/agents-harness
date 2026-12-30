@@ -256,6 +256,8 @@ Proceed in this order.
 - Writing to shared resources (databases, crontab and so on). Only the owner clone does it. If you are not the owner, ask
   the Organizer for the necessary change.
 - Unrelated changes. Both commit and push only with the touched paths listed explicitly.
+- The operations of `harness records`. When you are told that the records of tasks cannot be used (the records of this clone are
+  those of another repository), do not run them: stop that work and tell the Organizer.
 
 # Writing style
 

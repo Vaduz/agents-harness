@@ -359,6 +359,9 @@ After every session has ended, the pane of a Worker with a task in progress is o
 - `open` only opens the pane of a clone that already exists. The number, the directory, the launch line and the check of the trust screen are the same processing as `add`.
 - Whether to continue the conversation or start a new one is chosen by the one who runs it, with `--resume` or `--new`. There is no default. A conversation whose last action caused the accident is opened with `--new`.
 - A Codex Worker takes only `--new`.
+- When another repository used the path of the clone before, `--resume` without an id chooses only a conversation that the records
+  of this repository name. When there is none, it opens nothing and lists the candidates
+  (→ [Records after a clone is moved](./multi-agent.md#records-after-a-clone-is-moved)).
 
 # A Worker after its assignment ends
 

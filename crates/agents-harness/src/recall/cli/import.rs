@@ -34,7 +34,12 @@ pub fn report_json(report: &Report, check: bool, repository: &str) -> Value {
         .iter()
         .map(|(agent, side)| ((*agent).to_string(), side_json(side)))
         .collect();
-    json!({"check": check, "repository": repository, "clones": report.clones, "agents": agents})
+    let mut value = json!({"check": check, "repository": repository, "clones": report.clones, "agents": agents});
+    // The keys are there only where another repository used the path, so the report is otherwise what it always was.
+    if report.reused_path {
+        value["otherRepository"] = json!(report.sides.iter().map(|(_, side)| side.theirs).sum::<usize>());
+    }
+    value
 }
 
 /// The report as text for a person: a line for the whole, then, for each agent, what was taken and what was left.
@@ -86,6 +91,13 @@ pub fn report_text(report: &Report, check: bool, repository: &str) -> String {
                 reason = reason
             ));
         }
+    }
+    if report.reused_path {
+        out.push(msg!(
+            "recall.import_reused_path",
+            "このパスは前に別のリポジトリが使っていた。そのリポジトリの記録にある会話 {count} 個はインポートしなかった。記録に無い会話は区別できないので、インポートに含まれることがある",
+            count = report.sides.iter().map(|(_, side)| side.theirs).sum::<usize>()
+        ));
     }
     if check {
         out.push(msg!(

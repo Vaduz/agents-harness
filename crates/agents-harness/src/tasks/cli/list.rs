@@ -9,6 +9,7 @@ use crate::message::core::target::Peer;
 use crate::message::io::dirs;
 use crate::message::io::peers::{Incomplete, Sessions};
 use crate::msg;
+use crate::records::io::access::{Use, access};
 use crate::tasks::core::flow::Flow;
 use crate::tasks::core::state::{Task, fold};
 use crate::tasks::io::store::TaskLog;
@@ -45,7 +46,13 @@ pub fn list(as_json: bool) -> i32 {
         Err(why) => return stop(&why),
     };
     let here = here();
-    let (events, skipped) = TaskLog::of(&dirs, &here.repo).read();
+    let records = access(&dirs, &here, Use::Read);
+    records.say();
+    let (events, skipped) = if records.usable {
+        TaskLog::of(&dirs, &here.repo).read()
+    } else {
+        (Vec::new(), 0)
+    };
     if skipped > 0 {
         eprintln!(
             "{}",

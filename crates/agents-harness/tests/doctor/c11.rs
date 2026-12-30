@@ -62,3 +62,34 @@ fn c11_lists_the_conditions_of_its_cells() {
         assert!(reason.contains("「設定」が fail"), "{id}: {reason}");
     }
 }
+
+#[test]
+fn a_run_of_c11_leaves_the_state_directory_as_it_was() {
+    // The probe runs the SessionStart hook in a repository that is thrown away, and the hook claims the records of its repository. Failing example (before the probe had a state directory of its own): a claim and a
+    // lock file of the probe's repository stayed in the user's state after every run.
+    let scratch = Scratch::new("doctor-c11-state");
+    let root = harness_tree(&scratch, &[]);
+    let forward = format!("#!/bin/sh\nexec \"{}\" \"$@\"\n", bin().display());
+    write_executable(&root, "src/agents_harness/bin/bootstrap", &forward);
+    write(
+        &root,
+        ".claude/settings.json",
+        &serde_json::json!({"hooks": {"SessionStart": [{"hooks": [{"type": "command", "command": "\"$CLAUDE_PROJECT_DIR/src/agents_harness/bin/bootstrap\" hook session-start"}]}]}})
+            .to_string(),
+    );
+    let state = scratch.path.join("state");
+    std::fs::create_dir_all(&state).unwrap();
+    let done = run_isolated(
+        &root,
+        &["doctor", "--json"],
+        &[("XDG_STATE_HOME", state.display().to_string())],
+    );
+    let rows = rows_of(&done);
+    assert_eq!(condition(&rows, "C11", "dirty.notified").unwrap().0, PASS);
+    let left: Vec<_> = std::fs::read_dir(&state)
+        .unwrap()
+        .flatten()
+        .map(|entry| entry.path())
+        .collect();
+    assert!(left.is_empty(), "{left:?}");
+}

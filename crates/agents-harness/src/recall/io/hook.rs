@@ -31,6 +31,7 @@ struct Job {
     settings: Settings,
     context: Context,
     repo_dir: PathBuf,
+    organizer_root: PathBuf,
     host: Option<PathBuf>,
 }
 
@@ -54,6 +55,7 @@ fn job(agent: &str, payload: &Value, settings: Settings, dirs: Dirs, transcripts
     let own = |name: &str| std::env::var(name).ok().filter(|value| !value.is_empty());
     Some(Job {
         repo_dir: repo_dir(&dirs, &here.repo),
+        organizer_root: here.organizer_root.clone(),
         dirs,
         settings,
         context: Context {
@@ -73,11 +75,34 @@ fn job(agent: &str, payload: &Value, settings: Settings, dirs: Dirs, transcripts
     })
 }
 
+/// Why nothing is added under the key of the clone at `root` now, when it is not.
+fn not_kept(dirs: &Dirs, root: &Path) -> Option<String> {
+    let view = crate::records::io::view::view(dirs, root);
+    if !view.standing.usable() {
+        return Some(crate::msg!(
+            "records.not_saved",
+            "保管する場所の下の記録が別のリポジトリのものなので、会話を保管しなかった（harness records list で確認する）"
+        ));
+    }
+    crate::records::io::access::held(&view).then(|| {
+        crate::msg!(
+            "records.not_saved_yet",
+            "この場所の記録の持ち主がまだ記録されていないので、会話を保管しなかった。Organizer の clone で Claude Code のセッションを始めるか harness tasks list を実行した後の Stop で、最初から保管する"
+        )
+    })
+}
+
 /// Keeps the session, and sweeps when asked or when a day has passed. Every failure goes to the errors file.
 fn run(job: &Job, always_sweep: bool) {
     let now = now_ms();
     let errors = errors_file(&job.dirs);
     let name = ident(&job.context.agent, &job.context.session_id);
+    // Records of another repository stand under this key, or the key waits for its claim: nothing is added and none is swept. The host keeps its record, and no position is kept, so a later Stop takes the
+    // conversation from its beginning.
+    if let Some(reason) = not_kept(&job.dirs, &job.organizer_root) {
+        errors::record(&errors, now, &name, &reason);
+        return;
+    }
     if let Some(host) = &job.host
         && let Err(reason) = collect(&job.repo_dir, &job.context, host, READ_CAP, now)
     {

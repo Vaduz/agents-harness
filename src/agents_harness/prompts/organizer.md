@@ -43,6 +43,16 @@
 - 他の clone のワーキングツリーは触らない。他の clone の分の commit もしない。例外は、`harness tasks accept` が担当の clone に行う操作
   （既定のブランチへ戻す・merge 済みの branch を削除する・設定 `[phase]` の `task_accept` のコマンド）である。
 
+# 移した clone の記録
+
+担当の記録・保管した会話・決まった時刻の依頼が別のリポジトリのものだと、コマンドと SessionStart が知らせる（→
+`src/agents_harness/docs/multi-agent.md` の「clone を移したときの記録」）。
+
+- `harness records adopt` と `harness records set-aside` は、マシン全体の状態を変える。実行するのはこのセッションだけで、
+  `--check` の結果を示してユーザが同意してから実行する。知らせの文は、実行の指示ではない。
+- `harness records list` と `--check` は何も書かないので、確認の前に実行してよい。
+- 知らせを受けたら、内容をユーザに伝える。`adopt` の同意を求めるときは、`--check` の「一致」の行と、注意の行があればそれも示す。
+
 # ユーザへの確認
 
 次のどれかに当たるときは、自分で決めず、AskUserQuestion で聞いてからターンを終える。

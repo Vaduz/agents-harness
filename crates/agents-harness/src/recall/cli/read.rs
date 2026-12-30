@@ -71,7 +71,12 @@ pub fn sessions(repos: &[(String, PathBuf)], filter: &SessionFilter, terms: &[St
 /// The spans in which the clone that was given the Issue held it, from the tasks log of this repository. The end of a task that is not over is a day after now.
 pub fn windows(dirs: &Dirs, here: &Here, issue: &str, now: i64) -> Result<Windows, String> {
     let issue = parse_issue(issue)?;
-    let events = TaskLog::of(dirs, &here.repo).read().0;
+    // The log under this key may be another repository's.
+    let events = if crate::records::io::access::usable(dirs, &here.organizer_root) {
+        TaskLog::of(dirs, &here.repo).read().0
+    } else {
+        Vec::new()
+    };
     Ok(runs_of(&events)
         .into_iter()
         .filter(|run| run.issue == issue)

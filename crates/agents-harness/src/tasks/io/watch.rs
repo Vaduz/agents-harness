@@ -20,6 +20,8 @@ const PLACE_TTL: Duration = Duration::from_secs(60);
 #[derive(Default)]
 pub struct TaskWatch {
     places: HashMap<PathBuf, (Instant, Here)>,
+    /// Whether the records of the repository of each place are its own, decided with the place.
+    usable: HashMap<PathBuf, bool>,
     logs: HashMap<String, Follow<BTreeMap<String, Task>>>,
 }
 
@@ -32,8 +34,17 @@ impl TaskWatch {
             return here.clone();
         }
         let here = decide(root);
+        self.usable.remove(root);
         self.places.insert(root.to_path_buf(), (now, here.clone()));
         here
+    }
+
+    /// Whether the records of the repository of `here` are its own, asked once for as long as the place is remembered.
+    fn usable_at(&mut self, dirs: &Dirs, root: &Path, here: &Here) -> bool {
+        *self
+            .usable
+            .entry(root.to_path_buf())
+            .or_insert_with(|| crate::records::io::access::usable(dirs, &here.organizer_root))
     }
 
     /// The tasks of the repository `repo`, as `fold` of the whole log gives them, read only for the lines appended since the last look (a log that was replaced or made smaller is read again). What is kept is the map of tasks,
@@ -51,6 +62,7 @@ impl TaskWatch {
     fn retain(&mut self, repos: &[String], roots: &[PathBuf]) {
         self.logs.retain(|repo, _| repos.contains(repo));
         self.places.retain(|root, _| roots.contains(root));
+        self.usable.retain(|root, _| roots.contains(root));
     }
 }
 
@@ -77,8 +89,8 @@ fn cells_with(
             continue;
         };
         let here = watch.place(&root, now, decide);
-        roots.push(root);
-        if !matches!(here.place, Place::Worker { .. }) {
+        roots.push(root.clone());
+        if !matches!(here.place, Place::Worker { .. }) || !watch.usable_at(dirs, &root, &here) {
             continue;
         }
         repos.push(here.repo.clone());

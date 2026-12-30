@@ -80,6 +80,7 @@ const TABLE: &[(&str, Row)] = &[
     ("schedule", Stops(&["list", BOGUS])),
     ("stats", Stops(&[BOGUS])),
     ("recall", Stops(&["list", BOGUS])),
+    ("records", Stops(&["list", BOGUS])),
     ("config", Stops(&[BOGUS])),
     // A name that is not a hook is refused with 2, so the flag stands in the place of the hook name.
     ("hook", Stops(&[BOGUS])),
@@ -178,6 +179,7 @@ const WORDS: &[(&str, Words)] = &[
     ("schedule", Named(&[&["list"], &["help"]])),
     ("stats", Named(&[&[]])),
     ("recall", Named(&[&["list"]])),
+    ("records", Named(&[&["list"], &["set-aside"]])),
     (
         "hook",
         Skipped("the hosts' wiring calls hooks, and the exit code 2 of a hook stops a tool call"),

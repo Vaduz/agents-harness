@@ -12900,3 +12900,253 @@ text = "The list of files distributed before ({pin_file}) has a conflict marker 
 [doctor.t10.record_conflict]
 source = "b2d820edbe26"
 text = "{path} has a conflict marker (<<<<<<<). {ways}"
+
+[cli.command.records]
+source = "8da864aaffaf"
+text = "adopt or set aside the records (tasks, conversations, schedule) of a repository that was moved or made again"
+
+[records.foreign_same_origin]
+source = "60b012852de8"
+text = "the records under {key} are those of another clone of the same origin ({root}), so they are neither shown nor changed. If you cloned this repository here again, the owner of the machine can decide to take them with harness records adopt {key}. Otherwise harness records set-aside moves them out of the way (nothing is deleted)"
+
+[records.foreign_other]
+source = "10a863bd742c"
+text = "the records under {key} are those of another repository (clone {root}, origin {origin}), so they are neither shown nor changed. The owner of the machine can decide to move them out of the way with harness records set-aside (nothing is deleted)"
+
+[records.foreign_moved_here]
+source = "e34a6b426331"
+text = "nothing records whose the records under {key} are, and this clone was moved here from another place, so they are neither shown nor changed. The owner of the machine can decide: harness records adopt {key} when they are this clone's, harness records set-aside when they are not (nothing is deleted)"
+[records.foreign_unreadable]
+source = "020c47282773"
+text = "the claim {path} cannot be read, so the records under {key} are neither shown nor changed. If they are those of this repository, the owner of the machine can decide to run harness records adopt {key}"
+
+[records.tell_organizer]
+source = "9f24b69c0549"
+text = ". The records commands are run in the Organizer's clone: a Worker does not run them, and tells the Organizer"
+
+[records.moved]
+source = "da961f405c7f"
+text = "the records of this repository at its former place ({at}) are under {name}. The owner of the machine can decide to take them with harness records adopt {name}"
+
+[records.moved_possible]
+source = "74992858107d"
+text = "there are records under {name} ({at}) that may be those of this repository. See harness records list"
+
+[records.first_claim]
+source = "9965912155e8"
+text = "took the records under {key} (tasks {tasks} lines, conversations {sessions}, schedule {schedule} lines; clone {root}) as those of this repository. If they are not, the owner of the machine can decide to move them out of the way with harness records set-aside"
+
+[records.not_saved]
+source = "852adab2a34a"
+text = "the conversation was not kept, because the records under the key to keep it in are those of another repository (see harness records list)"
+
+[records.not_organizer]
+source = "85e5c4a71586"
+text = "harness records runs in the Organizer's clone. This is {clone}"
+
+[records.unknown_arg]
+source = "830116fc63bf"
+text = "unknown argument: {arg} (for the usage, see harness records --help)"
+
+[records.unknown_verb]
+source = "33d5e196acef"
+text = "unknown verb: {verb} (list, adopt, set-aside; harness records --help)"
+
+[records.no_name]
+source = "4ee9953e3b55"
+text = "adopt takes the name of a set of records (see harness records list)"
+
+[records.counts]
+source = "8c4aa28a2924"
+text = "tasks {tasks} lines, conversations {sessions}, schedule {schedule} lines"
+
+[records.standing_free]
+source = "f543e5b18b1e"
+text = "no records"
+
+[records.standing_own]
+source = "990023824bab"
+text = "those of this clone"
+
+[records.standing_unclaimed]
+source = "162bbd73ca3a"
+text = "no owner recorded yet"
+
+[records.standing_foreign]
+source = "82e456c6a77a"
+text = "not those of this clone"
+
+[records.match_certain]
+source = "f85108e16df6"
+text = "those of this clone (the id matches)"
+
+[records.match_copies]
+source = "e2012c563f41"
+text = "may be those of this clone (the id matches, but another clone has the same id)"
+
+[records.match_origin]
+source = "b0fb8bf95b06"
+text = "may be those of this clone (the same origin)"
+
+[records.match_name]
+source = "8e48db250d4b"
+text = "may be those of this clone (no owner is recorded, and the directory name is the same)"
+
+[records.match_unnamed]
+source = "801bd7968e89"
+text = "may be those of this clone (no owner is recorded, and the name is not a key)"
+
+[records.match_stands]
+source = "1e7b2d8b0771"
+text = "another clone stands where the records were kept (they cannot be adopted here)"
+
+[records.match_no]
+source = "fe19fb397542"
+text = "nothing matches"
+
+[records.list_row]
+source = "f9d8dbb4c69a"
+text = "  {name}: clone {root}, origin {origin}, {counts}: {matched}"
+
+[records.list_own]
+source = "e44ccf79cdb5"
+text = "records of this repository ({key}): {standing}. {counts}"
+
+[records.list_none]
+source = "3e779412e63b"
+text = "There are no records from other places."
+
+[records.list_others]
+source = "bd15cad740bc"
+text = "Records from other places:"
+
+[records.checked]
+source = "adcf611875f3"
+text = "Nothing was written, because of --check."
+
+[records.nothing_to_set_aside]
+source = "a31f7823b28e"
+text = "there are no records under {key} to set aside"
+
+[records.check_set_aside]
+source = "d94d1e5ceed4"
+text = "would set aside the records under {key} ({counts})"
+
+[records.set_aside_done]
+source = "e6f545c70296"
+text = "set aside the records under {key} ({counts}) as set-aside/{name} (nothing is deleted). To take them, run harness records adopt {name} in the clone that is to have them"
+
+[records.confirm_nothing]
+source = "685baad4f559"
+text = "there are no records under {key}"
+
+[records.confirm_own]
+source = "d1b3e800b074"
+text = "the records under {key} are already those of this clone"
+
+[records.check_confirm]
+source = "a364aead2c03"
+text = "would make the records under {key} those of this clone (the owner recorded now: clone {root}, origin {origin})"
+
+[records.confirmed]
+source = "ba8471d29fc0"
+text = "made the records under {key} those of this clone (the owner recorded before: clone {root}, origin {origin})"
+
+[records.no_such]
+source = "4e911f0f4adf"
+text = "there are no records named {name} (see harness records list)"
+
+[records.own_foreign]
+source = "9a2cdc2d47af"
+text = "the records under {key} are not those of this clone. Run harness records set-aside first"
+
+[records.stands]
+source = "3b0825006bb9"
+text = "another clone stands where the records of {name} were kept ({root}), so they are not adopted. If they are not that clone's, run harness records set-aside in that clone, and adopt the set-aside records here"
+
+[records.approvals_taken]
+source = "13983b13f075"
+text = "The approvals of the schedule are taken along."
+
+[records.approvals_left]
+source = "0f69ab81d1c7"
+text = "These records are not certainly those of this clone, so the approvals of the schedule are not taken along. Approve the requests again with harness schedule approve."
+
+[records.hidden_task]
+source = "ee0626f57086"
+text = "Issue {issue} ({phase}) of {clone} is not listed, because the same clone has a later assignment (Issue {now})."
+
+[records.missing_clone]
+source = "0aa686433ada"
+text = "The clone of Issue {issue} ({phase}), {clone}, is not next to this clone."
+
+[records.what]
+source = "e1940fda7ff1"
+text = "the records of {name} (clone {root}, origin {origin}, {counts})"
+
+[records.check_adopt]
+source = "357f5ddcf69f"
+text = "Would take {what} into {key}."
+
+[records.adopted]
+source = "aaf6884f5891"
+text = "Took {what} into {key}. The logs from before stay in set-aside/{kept}. To take this back, run harness records adopt {kept}."
+[records.move_failed]
+source = "d24f711eddec"
+text = "cannot move {path}: {err}"
+
+[workers.open_reused_path]
+source = "86a087ceeefa"
+text = "another repository used the path of the clone {clone} before. No candidate is a conversation that the records of this repository name, so none is chosen automatically. Give one with --resume <conversation id>, or open with --new. Candidates (newest first): {ids}"
+
+[workers.open_mark_theirs]
+source = "291f0b23bbb0"
+text = "a conversation of another repository that used this path"
+
+[recall.import_reused_path]
+source = "2c45510544e1"
+text = "Another repository used this path before. {count} conversations that its records name were not imported. A conversation that no records name cannot be told apart, so it may be among those imported"
+
+[workers.open_theirs_id]
+source = "2901276f1280"
+text = "{id} (a conversation of another repository that used this path)"
+
+[workers.plan_theirs_warning]
+source = "5f4d01b5257d"
+text = "Note: the records of another repository that used this path name this conversation. Continuing it brings the content of that repository's conversation into this work"
+
+[records.not_claimed_yet]
+source = "c080791bdc64"
+text = "nothing records yet whose the records under {key} are, so this clone does not save there. Run it again after a Claude Code session was started, or harness tasks list was run, in the Organizer's clone"
+
+[records.not_saved_yet]
+source = "73f2c0655f82"
+text = "nothing records yet whose the records of this place are, so the conversation was not saved. It is saved from its beginning at a Stop after a Claude Code session was started, or harness tasks list was run, in the Organizer's clone"
+
+[records.match_nobody]
+source = "1ea0b6be500b"
+text = "nothing records whose they are"
+
+[records.match_unreadable]
+source = "a2c704f2363e"
+text = "the claim cannot be read"
+
+[records.match_line]
+source = "5c3797acd8fa"
+text = "Match: {matched}"
+
+[records.match_warning]
+source = "8d5e7bcc3811"
+text = "Note: nothing says these records are this repository's. Take them only when the owner has confirmed that they are theirs"
+
+[records.check_undo]
+source = "adde35a2f510"
+text = "takes the adoption {name} back: the lines and {count} conversations that came from {source} leave {key}, and {source} can be adopted again. Lines written since the adoption stay."
+
+[records.undone]
+source = "3f01ac150673"
+text = "took the adoption {name} back. The records are in set-aside/{source} again (harness records adopt {source} in their owner's clone). The logs from before this stay in set-aside/{kept}."
+
+[records.undo_source_gone]
+source = "af0ea1948571"
+text = "set-aside/{source} is not there, so the adoption {name} cannot be taken back. Nothing was written"

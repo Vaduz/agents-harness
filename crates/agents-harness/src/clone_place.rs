@@ -30,7 +30,7 @@ pub struct Here {
 }
 
 /// The `origin` of the clone in `dir`, as a place to compare: a path (an absolute path or a `file://` URL) as the real path it names, a remote URL as its host and path (`worker_clone::comparable`, so that SSH and HTTPS of one repository read as one), any other form as written. None if it has none or git cannot be read.
-fn origin_of(dir: &Path) -> Option<String> {
+pub fn origin_of(dir: &Path) -> Option<String> {
     let url = git_in(dir, &["config", "--get", "remote.origin.url"], 20)
         .filter(crate::process::Done::success)
         .map(|done| done.stdout.trim().to_string())

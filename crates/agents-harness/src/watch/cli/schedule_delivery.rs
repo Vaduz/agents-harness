@@ -155,7 +155,7 @@ fn serve(
             ),
         );
     }
-    if found.items.is_empty() {
+    if found.items.is_empty() || !crate::records::io::access::current(dirs, key, root) {
         return;
     }
     let log = ScheduleLog::of(dirs, key);

@@ -3,6 +3,8 @@
 //! Every verb that reads sweeps the repository it was typed in first (the sessions that ended without a Stop are collected, and the files past their time are removed), so a search does not depend on a hook having run. `--all` widens what is read, not
 //! what is swept.
 
+use std::path::PathBuf;
+
 use serde_json::json;
 
 use super::args::{Command, Narrow};
@@ -18,18 +20,24 @@ use crate::recall::io::errors;
 use crate::recall::io::place::{errors_file, repo_dir};
 use crate::recall::io::settings::{self, Settings};
 use crate::recall::io::sweep::sweep;
+use crate::records::io::access::{Use, access};
 
 /// The most bytes a sweep typed by hand reads in all.
 const SWEEP_CAP: u64 = 512 * 1024 * 1024;
+
+/// The repositories to read: without `--all`, none when the records under this repository's key are not its own.
+fn own(repos: Vec<(String, PathBuf)>, all: bool, usable: bool) -> Vec<(String, PathBuf)> {
+    if all || usable { repos } else { Vec::new() }
+}
 
 fn fail(message: String) -> i32 {
     eprintln!("{message}");
     1
 }
 
-/// Sweeps this repository, when the setting allows it. A failure is in the errors file, not in the output.
-fn refresh(dirs: &Dirs, here: &Here, settings: Settings) {
-    if settings.enabled {
+/// Sweeps this repository, when the setting allows it and the records under its key are its own (a sweep removes what is past its time). A failure is in the errors file, not in the output.
+fn refresh(dirs: &Dirs, here: &Here, settings: Settings, writable: bool) {
+    if settings.enabled && writable {
         sweep(
             &repo_dir(dirs, &here.repo),
             &errors_file(dirs),
@@ -47,7 +55,17 @@ pub fn run(command: &Command) -> i32 {
     };
     let here = here();
     let settings = settings::read();
+    let used = match command {
+        Command::Sweep => Use::Write,
+        Command::Import { check, .. } => Use::writing(*check),
+        Command::Search { .. } | Command::Show { .. } | Command::List { .. } => Use::Read,
+    };
+    let records = access(&dirs, &here, used);
+    records.say();
+    let (usable, writable) = (records.usable, records.writable);
     match command {
+        // What writes into the records stops; what reads goes on and finds none of them.
+        Command::Sweep | Command::Import { .. } if !usable => 1,
         Command::Sweep => sweep_verb(&dirs, &here, settings),
         Command::Import { check, agent, json } => {
             super::import::import(&dirs, &here, settings, *check, agent.as_deref(), *json)
@@ -58,16 +76,16 @@ pub fn run(command: &Command) -> i32 {
             width,
             limit,
         } => {
-            refresh(&dirs, &here, settings);
-            search(&dirs, &here, terms, narrow, *width, *limit)
+            refresh(&dirs, &here, settings, writable);
+            search(&dirs, &here, terms, narrow, *width, *limit, usable)
         }
         Command::Show { session, narrow } => {
-            refresh(&dirs, &here, settings);
-            show(&dirs, &here, session, narrow)
+            refresh(&dirs, &here, settings, writable);
+            show(&dirs, &here, session, narrow, usable)
         }
         Command::List { narrow } => {
-            refresh(&dirs, &here, settings);
-            list(&dirs, &here, narrow, settings)
+            refresh(&dirs, &here, settings, writable);
+            list(&dirs, &here, narrow, settings, usable)
         }
     }
 }
@@ -104,12 +122,24 @@ fn sweep_verb(dirs: &Dirs, here: &Here, settings: Settings) -> i32 {
     0
 }
 
-fn search(dirs: &Dirs, here: &Here, terms: &[String], narrow: &Narrow, width: usize, limit: usize) -> i32 {
+fn search(
+    dirs: &Dirs,
+    here: &Here,
+    terms: &[String],
+    narrow: &Narrow,
+    width: usize,
+    limit: usize,
+    usable: bool,
+) -> i32 {
     let want = match asked(dirs, here, narrow, terms) {
         Ok(want) => want,
         Err(message) => return fail(message),
     };
-    let kept = sessions(&repos(dirs, here, narrow.all), &want.session, terms);
+    let kept = sessions(
+        &own(repos(dirs, here, narrow.all), narrow.all, usable),
+        &want.session,
+        terms,
+    );
     let mut found: Vec<(i64, &Kept, &crate::recall::core::item::Item)> = Vec::new();
     for session in &kept {
         for item in &session.items {
@@ -145,14 +175,18 @@ fn search(dirs: &Dirs, here: &Here, terms: &[String], narrow: &Narrow, width: us
     0
 }
 
-fn show(dirs: &Dirs, here: &Here, session: &str, narrow: &Narrow) -> i32 {
+fn show(dirs: &Dirs, here: &Here, session: &str, narrow: &Narrow, usable: bool) -> i32 {
     let mut narrow = narrow.clone();
     narrow.session = Some(session.to_string());
     let want = match asked(dirs, here, &narrow, &[]) {
         Ok(want) => want,
         Err(message) => return fail(message),
     };
-    let mut kept = sessions(&repos(dirs, here, narrow.all), &want.session, &[]);
+    let mut kept = sessions(
+        &own(repos(dirs, here, narrow.all), narrow.all, usable),
+        &want.session,
+        &[],
+    );
     let chosen = match kept.len() {
         0 => {
             return fail(msg!(
@@ -190,12 +224,16 @@ fn show(dirs: &Dirs, here: &Here, session: &str, narrow: &Narrow) -> i32 {
     0
 }
 
-fn list(dirs: &Dirs, here: &Here, narrow: &Narrow, settings: Settings) -> i32 {
+fn list(dirs: &Dirs, here: &Here, narrow: &Narrow, settings: Settings, usable: bool) -> i32 {
     let want = match asked(dirs, here, narrow, &[]) {
         Ok(want) => want,
         Err(message) => return fail(message),
     };
-    let mut kept = sessions(&repos(dirs, here, narrow.all), &SessionFilter { ..want.session }, &[]);
+    let mut kept = sessions(
+        &own(repos(dirs, here, narrow.all), narrow.all, usable),
+        &SessionFilter { ..want.session },
+        &[],
+    );
     kept.reverse();
     let bytes: u64 = kept.iter().map(|session| session.bytes).sum();
     let (count, last) = errors::summary(&errors_file(dirs));

@@ -37,6 +37,7 @@ The form for running one repository with multiple agents at the same time
 - [Operations a Worker cannot run](./.agents/harness/docs/multi-agent.md#operations-a-worker-cannot-run)
 - [Decisions to confirm with the user](./.agents/harness/docs/multi-agent.md#decisions-to-confirm-with-the-user)
 - [Owners of shared resources](./.agents/harness/docs/multi-agent.md#owners-of-shared-resources)
+- [Records after a clone is moved](./.agents/harness/docs/multi-agent.md#records-after-a-clone-is-moved)
 - [Messages](./.agents/harness/docs/multi-agent.md#messages)
 - [Writing an Issue](./.agents/harness/docs/multi-agent.md#writing-an-issue)
 

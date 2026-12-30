@@ -59,6 +59,7 @@ Subcommands:
     message           sends messages between Claude and Codex sessions
     tasks             records the Workers' tasks, and sends assignments, reports and rejections
     recall            searches the saved messages and commands of sessions
+    records           adopt or set aside the records (tasks, conversations, schedule) of a repository that was moved or made again
     phases            shows the commands that the settings run at set points
     schedule          lists and approves the requests sent to the Organizer at set times
     stats             tallies the watch and task records into tables and an HTML file
@@ -1288,6 +1289,7 @@ The conversation of open:
 - --new opens a new conversation. Use it when the previous conversation should not be continued. A Codex Worker takes only --new.
 - --resume opens the transcript of the clone (`<id>.jsonl` under `~/.claude/projects/`) that was written last.
 - --resume <conversation id> opens that conversation. The id is a lower-case UUID, and the clone needs its transcript.
+- When another repository used the path of the clone before, --resume without an id chooses only a conversation that the records of this repository name.
 - --check lists the candidates, newest first, and shows whether one matches the conversation that the task record holds.
 
 The values of set:
@@ -1481,12 +1483,14 @@ Where and when it is kept:
 - agents-harness/recall/<repository>/<identifier>.jsonl outside the clones (under XDG_STATE_HOME, or under ~/.local/state when it is not set). Only the owner can read it.
 - The hooks (Claude's Stop and SessionStart, Codex's Stop) keep what comes after the position read last time.
 - What a session that ended without a Stop left is collected by SessionStart, before every subcommand, and by a Stop once a day.
+- Records set aside with harness records set-aside (agents-harness/set-aside/) and the records left at the former place of a moved clone are not removed by keep_days. Delete their directory to remove them.
 - The settings enabled of [recall] (default true) and keep_days (default 365; 0 never deletes). The days are counted from the last item added to the session, so the older items of a session that goes on stay past them.
 
 import:
 - Nothing is imported automatically. Claude deletes conversation records older than 30 days by default, so run it before they go.
 - The sessions taken are those whose working directory, as the record says, is the Organizer's clone or a Worker's clone of the repository (or under one). Those of a clone that was deleted or moved are not taken.
 - The records of subagents and those older than keep_days are not imported. No role is recorded.
+- When another repository used the path before, a conversation that its records name is not imported. A conversation that no records name cannot be told apart.
 - Running it twice does not add an item twice.
 - --check only counts and writes nothing. With [recall] enabled = false, nothing is imported and the exit code is 1.
 
@@ -1496,6 +1500,48 @@ Exit codes:
     2  a mistake in the arguments
 
 For details, see src/agents_harness/locales/en/docs/configuration.md#the-recall-section.
+```
+
+### records
+
+```text
+records — adopt or set aside the records (tasks, conversations, schedule) of a repository that was moved or made again
+
+Shows which clone the records kept outside the clones (tasks, saved conversations, schedule) belong to, and adopts or sets aside the records of a repository that was moved or made again.
+
+    harness records list
+    harness records adopt <name> [--check]
+    harness records set-aside [--check]
+
+Subcommands:
+- list: shows the owner of the records under this repository's key, and the records from other places (name, former clone, origin, counts, why they match). Writes nothing.
+- adopt: makes the records of <name> those of this repository. When <name> is this repository's key, no record moves, and the records under the key become those of this clone.
+- set-aside: moves the records under this repository's key out of the way.
+
+Ownership:
+- Each of them runs in the Organizer's clone. adopt and set-aside change state of the whole machine, so an agent runs them only after the user has agreed.
+- The owner of the records is decided by agents-harness/repository-id in the clone's git directory and agents-harness/repos/<key>.json outside the clones. When the owner is another repository, the records are not shown and nothing is added to them.
+- adopt does not take records when another clone stands where they were kept. Records that are not certainly those of this clone do not bring the approvals of the schedule along.
+- adopt and --check show why the records match. Records that nothing matches are also taken when their name is given, so run it after the owner has confirmed.
+- A wrong adoption is taken back with adopt of the <key>-before-adopt-<time> that adopt printed.
+- After a clone is moved, no conversation of any clone is saved, the Organizer's clone included, until it is recorded whose the records of the new place are. A Claude Code session started in the Organizer's clone records it, and so does a command such as harness tasks list run there (starting a Codex session does not). A Stop after that saves them from their beginning. A session that ended before is taken with harness recall import.
+
+Nothing is deleted. Records that were set aside, and the logs from before a rewrite, stay under agents-harness/set-aside/ (under XDG_STATE_HOME, or under ~/.local/state when it is not set).
+
+Limits:
+- A version of the harness that does not check the owner of records shows and appends to records of another owner. Upgrade the other clones on the machine too.
+- Records of a path that another repository used before the upgrade carry nothing that says where they came from, so they become those of the clone at that path. Check the one line of the first claim (it is also shown on the screen when a session starts), and run set-aside when they are not.
+- The host keeps the records of Claude Code and Codex conversations by the path of a clone. The conversations of a moved clone stay under the former path, and the harness does not move them.
+
+Options:
+    --check   adopt and set-aside: show what would be done, and write nothing
+
+Exit codes:
+    0  done, or there is nothing to do
+    1  refused, or failed
+    2  a mistake in the arguments
+
+For details, see src/agents_harness/locales/en/docs/multi-agent.md#records-after-a-clone-is-moved.
 ```
 
 ### phases

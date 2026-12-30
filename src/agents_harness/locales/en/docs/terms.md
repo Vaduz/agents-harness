@@ -281,3 +281,15 @@ line holds `無し` ("none").
   - Not used: `push 方式`, `push フロー`, `trunk ベース`
   - Also checked in derived repositories: `push 方式`・`push フロー`
   - Note: The key `flow` of the settings and its value `push` do not change.
+- `記録の持ち主`
+  - Meaning: The Organizer's clone that the records kept outside the clones (tasks, saved conversations, requests of set times) belong to. The harness writes it in `agents-harness/repos/<key>.json` (the claim).
+  - Not used: `記録の所有者`
+  - Also checked in derived repositories: `無し`
+- `記録を引き継ぐ`
+  - Meaning: To make the records of a former place, or records that were set aside, the records of this clone, with `harness records adopt`.
+  - Not used: `記録を引き取`, `記録を取り戻`
+  - Also checked in derived repositories: `無し`
+- `記録を退避する`
+  - Meaning: To move the records under a key into `set-aside/` with `harness records set-aside`, so that they are not used. Nothing is deleted.
+  - Not used: `記録を脇に`, `記録を隔離`
+  - Also checked in derived repositories: `無し`

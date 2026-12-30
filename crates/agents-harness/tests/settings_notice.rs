@@ -69,6 +69,7 @@ const TABLE: &[(&str, Row)] = &[
     ("schedule", Says),
     ("stats", Says),
     ("recall", Says),
+    ("records", Says),
     ("config", Says),
     ("hook", Own("the hooks put it in systemMessage")),
     ("doctor-cases", Says),

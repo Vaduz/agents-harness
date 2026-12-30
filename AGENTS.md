@@ -41,6 +41,7 @@
 - [Worker ができない操作](./src/agents_harness/docs/multi-agent.md#worker-ができない操作)
 - [ユーザに確認する判断](./src/agents_harness/docs/multi-agent.md#ユーザに確認する判断)
 - [共有資源の持ち主](./src/agents_harness/docs/multi-agent.md#共有資源の持ち主)
+- [clone を移したときの記録](./src/agents_harness/docs/multi-agent.md#clone-を移したときの記録)
 - [メッセージ](./src/agents_harness/docs/multi-agent.md#メッセージ)
 - [Issue の書き方](./src/agents_harness/docs/multi-agent.md#issue-の書き方)
 

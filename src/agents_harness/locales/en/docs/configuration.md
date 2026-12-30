@@ -154,6 +154,10 @@ settings, with the code of the rules left in place.
   reliably, so it is not removed.
 - A repository that does not want what was said to be kept writes `enabled = false`. What is already kept stays until
   `keep_days` has passed.
+- `keep_days` removes only from the store of the repository where a command or a hook runs. Records set aside with
+  `harness records set-aside` (in `set-aside/` beside the store) and the records left at the former place of a moved clone
+  stay past the number of days. Delete their directory to remove them
+  (→ [Records after a clone is moved](./multi-agent.md#records-after-a-clone-is-moved)).
 
 The reason the default is on is in agents-harness's decision record recall.
 

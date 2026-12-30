@@ -80,6 +80,10 @@ impl TaskAlerts {
         let started = self.job.start(move || {
             let mut world = Teller::new(emit.clone());
             for item in due_now {
+                // Records left at a path another repository stands at now are not told to it.
+                if !crate::records::io::access::current(&dirs, &item.repo, &item.root) {
+                    continue;
+                }
                 if let Some(Told { warn, text }) = tell(&dirs, &item, (idle_minutes, gone_minutes as u64), &mut world) {
                     emit(if warn { Mark::Warn } else { Mark::Info }, text, Some(Tone::Dim));
                 }

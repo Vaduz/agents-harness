@@ -10,7 +10,7 @@ fn list_separator() -> String {
 }
 
 /// A candidate as one line: the id, the name, the last state, when it changed, and whether the transcript is there, with the mark of the one the task log holds.
-pub(super) fn candidate_line(candidate: &Candidate, chosen: Option<&str>, logged: &[String]) -> String {
+pub(super) fn candidate_line(candidate: &Candidate, chosen: Option<&str>, logged: &[String], theirs: bool) -> String {
     let when = crate::clock::local(candidate.updated_ms / 1000, ' ');
     let mut marks = Vec::new();
     if chosen == Some(candidate.id.as_str()) {
@@ -18,6 +18,12 @@ pub(super) fn candidate_line(candidate: &Candidate, chosen: Option<&str>, logged
     }
     if logged.contains(&candidate.id) {
         marks.push(msg!("workers.open_mark_logged", "担当の記録の会話"));
+    }
+    if theirs {
+        marks.push(msg!(
+            "workers.open_mark_theirs",
+            "このパスを使っていた別のリポジトリの会話"
+        ));
     }
     msg!(
         "workers.open_candidate",
@@ -50,6 +56,16 @@ fn plan_lines(plan: &Plan) -> Vec<String> {
         Some(id) => msg!("workers.plan_conversation", "会話: 前の会話 {id} を続ける", id = id),
         None => msg!("workers.plan_new", "会話: 新しい会話で開く"),
     });
+    if plan
+        .chosen
+        .as_ref()
+        .is_some_and(|id| plan.theirs.contains(&format!("claude-{id}")))
+    {
+        lines.push(msg!(
+            "workers.plan_theirs_warning",
+            "注意: この会話は、このパスを使っていた別のリポジトリの記録にある。続けると、そのリポジトリの会話の内容がこの作業に入る"
+        ));
+    }
     if plan.candidates_read {
         lines.extend(candidate_lines(plan));
     }
@@ -70,7 +86,12 @@ fn candidate_lines(plan: &Plan) -> Vec<String> {
             if index < LISTED || marked {
                 lines.push(format!(
                     "  {}",
-                    candidate_line(candidate, plan.chosen.as_deref(), &plan.logged)
+                    candidate_line(
+                        candidate,
+                        plan.chosen.as_deref(),
+                        &plan.logged,
+                        plan.theirs.contains(&format!("claude-{}", candidate.id))
+                    )
                 ));
             } else {
                 hidden += 1;
@@ -129,6 +150,7 @@ mod tests {
             clone: PathBuf::from("/w/repo2"),
             agent: "claude".into(),
             task: "Issue 1（作業中）".into(),
+            theirs: std::collections::BTreeSet::from([format!("claude-{}", id(2))]),
             placement: Placement::NewWindow { name: "workers".into() },
             source: "設定".into(),
             line: "claude".into(),
@@ -168,6 +190,28 @@ mod tests {
         );
         let text = plan_lines(&plan(2, Some(id(1)), Vec::new())).join("\n");
         assert!(text.contains("会話の id を持たない"), "{text}");
+    }
+
+    #[test]
+    fn a_conversation_of_another_repository_is_marked_and_opening_it_warns() {
+        // The plan holds two candidates, and the second is another repository's (the fixture).
+        let text = plan_lines(&plan(2, Some(id(1)), Vec::new())).join("\n");
+        let line = |n: usize| {
+            text.lines()
+                .find(|line| line.starts_with(&format!("  {}", id(n))))
+                .unwrap()
+        };
+        assert!(
+            line(2).contains("別のリポジトリ") && !line(1).contains("別のリポジトリ"),
+            "{text}"
+        );
+        assert!(!text.contains("注意:"), "{text}");
+        // Given by hand, it opens with a warning.
+        let text = plan_lines(&plan(2, Some(id(2)), Vec::new())).join("\n");
+        assert!(
+            text.contains("注意:") && text.contains("内容がこの作業に入る"),
+            "{text}"
+        );
     }
 
     #[test]

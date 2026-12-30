@@ -37,6 +37,7 @@ README.md と、そこから案内する文書だけで、本ファイルを含�
 - [Worker ができない操作](./.agents/harness/docs/multi-agent.md#worker-ができない操作)
 - [ユーザに確認する判断](./.agents/harness/docs/multi-agent.md#ユーザに確認する判断)
 - [共有資源の持ち主](./.agents/harness/docs/multi-agent.md#共有資源の持ち主)
+- [clone を移したときの記録](./.agents/harness/docs/multi-agent.md#clone-を移したときの記録)
 - [メッセージ](./.agents/harness/docs/multi-agent.md#メッセージ)
 - [Issue の書き方](./.agents/harness/docs/multi-agent.md#issue-の書き方)
 

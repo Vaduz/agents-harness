@@ -56,12 +56,14 @@ pub fn description() -> String {
 - clone の外の agents-harness/recall/<リポジトリ>/<識別子>.jsonl（XDG_STATE_HOME の下。無ければ ~/.local/state の下）。所有者だけが読める。
 - フック（Claude の Stop と SessionStart、Codex の Stop）が、前に読んだ位置より後を保管する。
 - Stop を通らずに終わったセッションの残りは、SessionStart、各サブコマンドの実行の前、1 日 1 回の Stop が回収する。
+- harness records set-aside で退避した記録（agents-harness/set-aside/）と、clone を移して残った前の場所の記録は、keep_days で削除しない。削除するときは、そのディレクトリを削除する。
 - 設定 [recall] の enabled（既定 true）と keep_days（既定 365。0 で削除しない）。期間は、セッションの最後の追記から数えるので、続いているセッションの古い件は、期間を過ぎても残る。
 
 import:
 - 自動では実行しない。Claude は既定で 30 日より古い会話の記録を削除するので、その前に実行する。
 - 対象は、記録の作業ディレクトリが、そのリポジトリの Organizer の clone か Worker の clone（の下）のセッション。削除した clone と移動した clone の分は対象外。
 - subagent の記録と、keep_days より古い記録はインポートしない。役割は記録しない。
+- パスを前に別のリポジトリが使っていたときは、そのリポジトリの記録にある会話をインポートしない。どの記録にも無い会話は区別できない。
 - 2 回実行しても、件は増えない。
 - --check は、数えるだけで何も書かない。[recall] enabled = false なら、インポートせずに終了コード 1 で終わる。
 

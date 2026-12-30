@@ -66,6 +66,7 @@ mod pyshlex;
 mod pytext;
 mod reasons;
 mod recall;
+mod records;
 mod repo_log;
 mod restart;
 mod role;

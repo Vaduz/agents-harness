@@ -6,6 +6,7 @@ use super::pointer::pr_pointer;
 use super::session::{Setup, body_with, message_language, not_recorded, plan, refused, send_failed, setup};
 use crate::iso;
 use crate::message::cli::send::report as print_sent;
+use crate::records::io::access::Use;
 use crate::tasks::core::event::{Event, Kind, Role};
 use crate::tasks::core::flow::{Flow, Setting, obstacle, obstacle_text};
 use crate::tasks::core::state::{Phase, by_issue, can_assign, fold};
@@ -13,8 +14,8 @@ use crate::tasks::io::github::{ability, committed_setting};
 use crate::worker_clone::Place;
 use crate::{msg, msg_in};
 
-/// The setup of a verb only an Organizer's clone may type, outside Codex's sandbox.
-pub(super) fn organizer_setup(verb: &str) -> Result<Setup, String> {
+/// The setup of a verb only an Organizer's clone may type, outside Codex's sandbox, whose records are its repository's (`check` is `--check`).
+pub(super) fn organizer_setup(verb: &str, check: bool) -> Result<Setup, String> {
     let setup = setup()?;
     if setup.sender.sandboxed {
         return Err(msg!(
@@ -24,7 +25,7 @@ pub(super) fn organizer_setup(verb: &str) -> Result<Setup, String> {
         ));
     }
     match setup.here.place {
-        Place::Organizer => Ok(setup),
+        Place::Organizer => setup.records(Use::writing(check)).map(|()| setup),
         _ => Err(msg!(
             "tasks.not_organizer",
             "harness tasks {verb} は Organizer の clone で実行する。ここは {clone}（Organizer の clone ではない）",
@@ -98,7 +99,7 @@ fn send_assignment(
 
 /// `harness tasks assign`.
 pub fn assign(issue: &str, worker: u32, note: Option<String>, common: &Common) -> i32 {
-    let mut setup = match organizer_setup("assign") {
+    let mut setup = match organizer_setup("assign", common.check) {
         Ok(setup) => setup,
         Err(why) => return refused(&why),
     };
@@ -193,7 +194,7 @@ pub fn assign(issue: &str, worker: u32, note: Option<String>, common: &Common) -
 
 /// `harness tasks reject`: the Worker's report is sent back with the reason; the Worker is told and the task is working again.
 pub fn reject(issue: &str, reason: &str, common: &Common) -> i32 {
-    let mut setup = match organizer_setup("reject") {
+    let mut setup = match organizer_setup("reject", common.check) {
         Ok(setup) => setup,
         Err(why) => return refused(&why),
     };

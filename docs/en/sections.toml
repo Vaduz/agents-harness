@@ -97,8 +97,8 @@ en_hash = "2c53c8714c6e"
 file = "README.ja.md"
 ja = "過去のセッションの発言を検索する"
 en = "search-what-was-said-in-past-sessions"
-ja_hash = "c5e82325737a"
-en_hash = "4188c30ebe2d"
+ja_hash = "b5f218c4d11c"
+en_hash = "5b01f0fbb3aa"
 
 [[section]]
 file = "README.ja.md"
@@ -223,8 +223,8 @@ en_hash = "795be81cfd45"
 file = "docs/dashboard.md"
 ja = "セッションの行"
 en = "session-rows"
-ja_hash = "799d10e367b6"
-en_hash = "7389cf385bff"
+ja_hash = "5ed0cfbfc0de"
+en_hash = "2ffde6bd0413"
 
 [[section]]
 file = "docs/dashboard.md"
@@ -881,6 +881,13 @@ en_hash = "e3b0c44298fc"
 file = "docs/commands.md"
 ja = "recall"
 en = "recall"
+ja_hash = "e3b0c44298fc"
+en_hash = "e3b0c44298fc"
+
+[[section]]
+file = "docs/commands.md"
+ja = "records"
+en = "records"
 ja_hash = "e3b0c44298fc"
 en_hash = "e3b0c44298fc"
 

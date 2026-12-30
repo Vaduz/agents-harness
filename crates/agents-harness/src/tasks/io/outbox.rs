@@ -97,7 +97,7 @@ pub fn write(outbox: &Path, sender: &str, entry: &Entry) -> Result<(), String> {
 }
 
 /// The entries of the sender, oldest first by their message id. The directories are checked as the message outbox checks them; entries that cannot be read are dropped.
-fn entries(outbox: &Path, sender: &str) -> Vec<(Entry, std::path::PathBuf)> {
+pub fn entries(outbox: &Path, sender: &str) -> Vec<(Entry, std::path::PathBuf)> {
     let own = sender_dir(outbox, sender);
     let trusted = outbox.parent().is_none_or(|root| check_private(root).is_ok())
         && check_private(outbox).is_ok()
@@ -145,6 +145,10 @@ pub fn deliver_reports(dirs: &Dirs, root: Option<&Path>, ident: &str, store: &St
         return done;
     }
     let here = root.map(here_of);
+    // The records of the repository may have become another's since the report was typed.
+    let refusal = here.as_ref().and_then(|here| {
+        crate::records::io::access::access(dirs, here, crate::records::io::access::Use::Check).refusal
+    });
     for (entry, path) in found {
         let Some(here) = here
             .as_ref()
@@ -160,6 +164,11 @@ pub fn deliver_reports(dirs: &Dirs, root: Option<&Path>, ident: &str, store: &St
         let crate::worker_clone::Place::Worker { number, .. } = here.place else {
             continue;
         };
+        // The entry stays, so that the record is written once the records are sorted out.
+        if let Some(why) = &refusal {
+            eprintln!("tasks: {why}");
+            continue;
+        }
         let log = TaskLog::of(dirs, &here.repo);
         let written = log.hold().and_then(|held| {
             let tasks = fold(&held.read().0);

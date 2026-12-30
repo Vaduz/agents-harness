@@ -221,6 +221,16 @@ struct DirtyProbe {
     timed_out: Option<String>,
 }
 
+/// The state directory of mise as the caller has it.
+fn mise_state_dir() -> String {
+    let set = |name: &str| std::env::var(name).ok().filter(|value| !value.is_empty());
+    set("MISE_STATE_DIR").unwrap_or_else(|| {
+        let state =
+            set("XDG_STATE_HOME").unwrap_or_else(|| format!("{}/.local/state", set("HOME").unwrap_or_default()));
+        format!("{state}/mise")
+    })
+}
+
 /// Runs `session-start` in a temporary clone with an untracked file (`git init` of the temporary clone counts for the
 /// timeout too; `exit` is not set then).
 fn dirty_probe() -> DirtyProbe {
@@ -229,7 +239,13 @@ fn dirty_probe() -> DirtyProbe {
     let _ = std::fs::create_dir_all(&probe);
     let init = run_with(&["git", "init", "-q", "."], &probe, None, &[], true);
     let _ = std::fs::write(probe.join("dirty.txt"), "x\n");
-    let env = vec![("CLAUDE_PROJECT_DIR", probe.display().to_string())];
+    // The hook claims the records of its repository, and the probe's repository is thrown away: its state directory goes with it.
+    let env = vec![
+        ("CLAUDE_PROJECT_DIR", probe.display().to_string()),
+        ("XDG_STATE_HOME", scratch.path.join("state").display().to_string()),
+        // mise keeps its list of trusted files there unless told otherwise, and a mise config with an `[env]` table that it does not trust makes the hook slow to start.
+        ("MISE_STATE_DIR", mise_state_dir()),
+    ];
     let spot = HookSpot {
         cwd: &probe,
         env: &env,
