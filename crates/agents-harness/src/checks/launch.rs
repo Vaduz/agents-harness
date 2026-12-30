@@ -10,6 +10,7 @@ use super::progress::Progress;
 use super::row::{Row, notice_lines, round3};
 use super::steps::Step;
 use super::{excerpt, kept};
+use crate::config;
 
 /// The environment passed to a stage (whether to drop `GIT_*` is decided by where the stage comes from; →
 /// docs/decisions/checks.md#派生の-steps-には-git-が-hook-に渡した環境をそのまま渡す).
@@ -52,6 +53,8 @@ pub(super) fn run_step(root: &Path, step: &Step, progress: &Progress) -> Row {
         .current_dir(root)
         .env_clear()
         .envs(step_env(step))
+        // The output of a step is shown under this run's, which has said already that the settings cannot be read.
+        .envs(config::notice::child_env())
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())

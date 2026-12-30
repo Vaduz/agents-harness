@@ -4,7 +4,10 @@
 //! and the reason is left in `warning()`. The hook that was called shows it to the person as a `systemMessage`. It
 //! does not deny (the blocking decision does not change with whether the settings exist = the rules are not made to
 //! loosen when the settings are deleted). A value of the wrong type is added to `warning()` by the readers in
-//! `section` (`add_warning`).
+//! `section` (`add_warning`). A subcommand says that the file cannot be read through `notice`.
+//!
+//! The file is read while the display language is being decided (the language is in it), so what is kept here is what
+//! went wrong, not a sentence about it: the sentences are made when they are read out.
 
 use std::fs;
 use std::path::PathBuf;
@@ -17,8 +20,7 @@ pub const CONFIG_REL: &str = ".config/agent-harness.toml";
 
 struct Loaded {
     table: toml::Table,
-    /// Problems in reading (the text is composed when read out, in the display language; the settings can be read in
-    /// the middle of deciding the display language).
+    /// Problems in reading.
     issue: LoadIssue,
     /// Problems added after reading (values of the wrong type, and so on).
     extra: Mutex<Extra>,
@@ -37,22 +39,22 @@ enum LoadIssue {
     None,
     /// The file is missing (path).
     Missing(String),
-    /// It exists but cannot be read (the reason, which names the path).
-    Unreadable(String),
-    /// It cannot be read as TOML (path, reason).
-    Broken(String, String),
+    /// It exists but cannot be read (the error, path).
+    Unreadable(std::io::Error, PathBuf),
+    /// It cannot be read as TOML (path, the error, the text the error is about).
+    Broken(PathBuf, toml::de::Error, String),
 }
 
 impl LoadIssue {
     /// One line for the reason it cannot be read (empty for missing and for read successfully).
     fn broken(&self) -> String {
         match self {
-            LoadIssue::Unreadable(why) => why.clone(),
-            LoadIssue::Broken(path, why) => crate::msg!(
+            LoadIssue::Unreadable(err, path) => crate::reasons::os_error(err, path),
+            LoadIssue::Broken(path, err, text) => crate::msg!(
                 "config.unreadable",
                 "{path} を読めない（{why}）",
-                path = path,
-                why = why
+                path = path.display(),
+                why = crate::reasons::toml_error(err, text)
             ),
             _ => String::new(),
         }
@@ -84,19 +86,14 @@ fn loaded() -> &'static Loaded {
     static LOADED: OnceLock<Loaded> = OnceLock::new();
     LOADED.get_or_init(|| {
         let path = config_path();
-        let shown = path.display().to_string();
         let (table, issue) = match fs::read_to_string(&path) {
-            Err(err) if err.kind() == std::io::ErrorKind::NotFound => (toml::Table::new(), LoadIssue::Missing(shown)),
-            Err(err) => (
-                toml::Table::new(),
-                LoadIssue::Unreadable(crate::reasons::os_error(&err, &path)),
-            ),
+            Err(err) if err.kind() == std::io::ErrorKind::NotFound => {
+                (toml::Table::new(), LoadIssue::Missing(path.display().to_string()))
+            }
+            Err(err) => (toml::Table::new(), LoadIssue::Unreadable(err, path)),
             Ok(text) => match text.parse::<toml::Table>() {
                 Ok(table) => (table, LoadIssue::None),
-                Err(err) => (
-                    toml::Table::new(),
-                    LoadIssue::Broken(shown, crate::reasons::toml_error(&err, &text)),
-                ),
+                Err(err) => (toml::Table::new(), LoadIssue::Broken(path, err, text)),
             },
         };
         Loaded {
@@ -133,6 +130,14 @@ pub fn warning() -> String {
 /// it does not depend on which sections have been read so far.
 pub(super) fn issue_warning() -> String {
     loaded().issue.warning()
+}
+
+/// `issue_warning()` for a file that is there and cannot be read; empty for a missing file, which is a normal state.
+pub(super) fn unreadable_warning() -> String {
+    match &loaded().issue {
+        LoadIssue::None | LoadIssue::Missing(_) => String::new(),
+        issue => issue.warning(),
+    }
 }
 
 /// The separator of a list of problems (in the display language).

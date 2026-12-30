@@ -13,7 +13,11 @@ use those values do not apply.
   (→ [Where files are / Which repository a command acts on](./layout.md#which-repository-a-command-acts-on)).
   The place that decides it is `find_root` in crates/agents-harness/src/config/repo_root.rs.
 - When the file is missing, cannot be read, or is broken as TOML, everything runs with the defaults and one line says so.
-- A key whose value has the wrong type runs with its default, and the same line says so.
+- When the file is there and cannot be read or is broken, the subcommands also write that line to standard error before
+  they run. `doctor` (item T02) and `publish-check` (which stops and prints the reason) say it in their own output.
+  Nothing is written before a subcommand for a missing file.
+- A key whose value has the wrong type runs with its default. The same line of the hooks and of `start`, and `doctor`,
+  say so. The line that the subcommands write before they run does not include it.
 - A missing or broken file is never a reason to deny.
 - Deleting the settings must not loosen the rules.
 
