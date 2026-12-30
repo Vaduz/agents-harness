@@ -347,11 +347,11 @@ sync の動作とバージョンの固定は sync、seed の当て方は templat
   2026-11-02。ユーザが、workflow の action の固定を actions.lock に変えられないかを求めた（Organizer のセッション）。調べた後にユーザが退けた
   （「lockを派生リポの持ち物にしたら更新が追随できなくならないか」「shaだけであれば追随が効くよね」「じゃあshaだけにする」）。
 
-# 届ける workflow の jdx/mise-action は v5.7.0 に上げる
+# 届ける workflow の jdx/mise-action は v5.8.0 に上げる
 
 - 症状（実測）: 2026-12-23、届ける workflow の `jdx/mise-action` は v5.5.0 で、最新の Release は v5.6.2 だった。間の Release には、破壊的変更がある。
   届ける workflow は、この action に `version` を渡さず `install: false` だけを渡し、入れる工程の env に `MISE_GITHUB_TOKEN` を自分で置く。
-- 決定: v5.7.0 に上げる（2026-12-24。根拠は下の追記）。先に v5.6.2 に上げた（2026-12-23）ときの破壊的変更は、次のとおり判断した。根拠は、v5.5.0 から v5.6.2 の action の source の差と、ハーネスの init で作った試験用の派生リポジトリで
+- 決定: v5.8.0 に上げる（2026-12-30。根拠は下の 2026-12-30 の追記）。その前は v5.7.0（2026-12-24）で、先に v5.6.2 に上げた（2026-12-23）ときの破壊的変更は、次のとおり判断した。根拠は、v5.5.0 から v5.6.2 の action の source の差と、ハーネスの init で作った試験用の派生リポジトリで
   mise 2026.12.15（linux-x64）を手元で実行した結果（分けた HOME、道具は未導入、token 無し。2026-12-23）。
   - `version` を指定しない実行で mise 2025.11.11 より前を断る: 当たらない。指定しないときに選ぶのは最新の側の Release で、cache に古い mise が在れば、断らずに更新する（source）。
   - `mise env` の失敗で工程が落ちる: ハーネスが置くファイルだけなら当たらない。`env --json`・`env --redacted --json`・`env --paths` は、ネットワークを切っても、
@@ -367,4 +367,24 @@ sync の動作とバージョンの固定は sync、seed の当て方は templat
   配る bundle の差に、action 自身の処理（`run`・`setupMise`・`setEnvVars`・`exportMiseEnvironment`）と `persist_github_token` を読む箇所は含まれず、`install: false` の分岐も同じである。
   差は同梱した依存の更新である。token の扱いに関わる undici の 3 か所は読んだ。redirect 先の origin を正規化して比べ、別の origin なら認証の header を落として TLS の servername も引き継がない。proxy の agent は呼び出し側の header を写してから使い、環境変数の proxy の経路にも TLS の設定を当てる。
   packslip・sigstore・brace-expansion ほかの依存の差は読んでおらず、判断していない。
-- 出どころ: 2026-12-23。Worker が判断し、Organizer が確認した。2026-12-24 の追記は Worker が確認した。
+- 追記（2026-12-30。v5.8.0 に上げる）: v5.7.0 と v5.8.0（間の版は v5.7.1）を比べた。根拠は、action のリリースノート（以下「ノート」）、2 つの tag の source と配る bundle（以下「source」）、
+  このマシンで実行した `git`・`gh api` と比較のスクリプト（以下「実行」）。取得した action のコードは実行していない。GitHub の runner でも起動していない。
+  - 公開された security advisory は無い（実行。`gh api repos/jdx/mise-action/security-advisories` が 0 件）。
+  - 本体の source の変更は、action の repository の index.ts・install-args.ts・uncached-tools.ts（新設）の 3 つで、action の定義ファイルの変更は `install_args` の説明文だけである。入力の既定値は変わらない（source）。
+  - token: `persist_github_token` の既定は false のままで、token を扱う source（github-token.ts・env-export.ts）は変わらない。bundle でも、`setupGitHubToken`・`takeActionTokens`・`setEnvVars`・`exportMiseEnvironment` は
+    同じで、`persist_github_token` と `MISE_GITHUB_TOKEN` を含む行も同じである。後の工程が受け取るものは変わらない（source と実行）。
+  - 終了時の警告（v5.7.1 で追加。後の工程が入れた tool が cache に無いことを知らせる。ノート）は、届ける workflow では出ない。比較の元になる tool の一覧を記録するのは `install` が true の分岐の中だけで、
+    記録が無ければ終了時の処理は何も出さない。届ける workflow は `install: false` を渡す（source。bundle の `run` でも同じ）。そのため `cache: false` などの指定は足さない。
+  - 同じ分岐の中に cache の保存もあるので、届ける workflow の action は、v5.7.0 でも v5.8.0 でも mise の cache を保存しない。復元は試みる（source）。所要時間は測っていない。
+  - install の flag を cache の鍵に含める変更（v5.7.1。ノート）は、`install_args` を渡さない届ける workflow の鍵を変えない（source）。
+  - ノートの v5.8.0 の変更と、v5.7.1 の残りの 1 件（`upgrade` の token）は、別の action（`upgrade`）のもので、届ける workflow は使わない（ノート）。`upgrade/`・README・その repository の CI の差は読んでいない。
+  - bundle: 作る道具の rollup が 4 から 5 に上がった（`package.json`。source）。`src/` の関数のうち中身が変わったのは `run`・`post`・`processCacheKeyTemplate` だけで、ほかは関数の追加である（実行。名前の接尾辞を除いて比べた）。
+  - 同梱した依存でバージョンが変わったのは、packslip 1.12.0→1.12.1・fast-xml-parser 5.12.1→5.12.2・fast-xml-builder 1.3.2→1.3.4・ip-address 10.7.7→10.7.8・is-unsafe 2.0.3→2.0.4・lru-cache 11.6.0→11.6.6 で、
+    undici・`@actions/*` は変わらない（実行。2 つの tag の `dist/licenses.txt` の比較）。
+    この一覧は、`@tufjs/models` の下の別の minimatch を載せない。lockfile では、その minimatch が 11.0.15→11.0.22、依存の `@isaacs/nonrecursive-glob-match` が 1.1.4→1.1.10 で、
+    後者は一覧と source map からは名前が無くなった（source と実行）。
+  - 依存の中身: fast-xml-builder・ip-address・is-unsafe の差は読んだ（XML の書き出し、IPv6 の分類と port の検査、危険な文字列の判定の修正）。packslip と fast-xml-parser は、source map が持つ module の中身が同じだった（実行）。
+    lru-cache（minify 済みの 1 行）と、`@tufjs/models` の下の minimatch（bundle では minify 版に置き換わった）と `@isaacs/nonrecursive-glob-match` の差は読んでおらず、判断していない。rollup の更新による bundle の構成の差も、全体は読んでいない。
+  - 上げる理由: action の側が支援するのは最新の Release だけである（source。v5.8.0 の `SECURITY.md`）。届ける workflow の入力では、読んだ範囲で、token の扱いと cache の保存は変わらず、新しく失敗する経路は無かった（source）。
+    却下した案は v5.7.0 に留める案。差の大部分は届ける workflow が使わない `upgrade` のものだが、留めると支援されない版のままになる。
+- 出どころ: 2026-12-23。Worker が判断し、Organizer が確認した。2026-12-24 と 2026-12-30 の追記は Worker が確認した。
