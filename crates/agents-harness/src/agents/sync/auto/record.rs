@@ -4,8 +4,8 @@ use std::fmt::Write as _;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use super::GIT_TIMEOUT;
 use super::touched::changed;
+use super::{GIT_TIMEOUT, staged_steps};
 use crate::i18n::Lang;
 use crate::{msg, process};
 
@@ -140,10 +140,11 @@ pub(super) fn pending(root: &Path) -> Option<String> {
     }
     Some(msg!(
         "sync.auto.pending",
-        "前のセッションの自動のバージョンアップ（{step}。{at}）が commit できずに終わっている（{reason}）。ステージしたファイルを git diff --cached で確認してから commit する（git add と commit は単独のコマンドで実行する。理由の全文は {shown}）",
+        "前のセッションの自動のバージョンアップ（{step}。{at}）が commit できずに終わっている（{reason}）。{steps}。次に、ステージしたファイルを git diff --cached で確認してから commit する（git add と commit は単独のコマンドで実行する。理由の全文は {shown}）",
         step = record.step,
         at = record.at,
         reason = record.reason,
+        steps = staged_steps(),
         shown = shown
     ))
 }

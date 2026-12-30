@@ -659,6 +659,8 @@ doctor の T13 は、固定と最新の Release の差を含めて固定を確�
    ときだけである。
 10. 変わったパスだけを `git add` し、パスを指定して commit する。push はしない。commit のメッセージの言語は、`[language] github`
     を書いていればその言語、無ければ `[language] repository` である。
+11. 9 の `sync` の出力の「次にすること」が seed の適用を挙げていれば、commit できた知らせに、その手順の 1 文を足す。seed は書かない（→
+    [docs/decisions/sync.md / seed が古いときは次にすることと自動のバージョンアップの知らせが template apply を挙げる](./decisions/sync.md#seed-が古いときは次にすることと自動のバージョンアップの知らせが-template-apply-を挙げる)）。
 
 ### 公開から間もない Release
 
@@ -674,7 +676,9 @@ commit は clone の git のフック（commit 前のチェック）を通す。
   [docs/decisions/sync.md / 自動のバージョンアップが commit できなかったときは、変更をステージごと戻し、同じバージョンは次のセッションで試さない](./decisions/sync.md#自動のバージョンアップが-commit-できなかったときは変更をステージごと戻し同じバージョンは次のセッションで試さない)）。
 - 理由と git の出力の全文は、git-dir の中の `agents-harness-auto-update.log` に上書きで残す。ワーキングツリーの外なので clone の
   変更にならず、clone ごとに 1 つになる。
-- 戻したバージョンアップは、同じ固定から同じ最新へは自動で試さない。別の最新か別の固定になれば、また試す。
+- 知らせは、失敗の理由が seed の古さかどうかを分けず、どちらでも通る手順を言う。
+- 次に自動で試す条件と、手動で行う手順は、[src/agents_harness/docs/sessions.md / セッションの開始時のバージョンアップ](../src/agents_harness/docs/sessions.md#セッションの開始時のバージョンアップ)の
+  「commit できないとき」にある。
 - 戻せずに残ったステージは、次のセッションの開始時に記録から知らせる。パスがすべて commit されていれば、記録を消して先へ進む。
 - commit できれば記録を消す。
 

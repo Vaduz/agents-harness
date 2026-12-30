@@ -431,7 +431,7 @@ push の形:
 - 各 clone のセッションの開始時のフック（`session-start-tools`）は、ハーネスが書き換えるファイルに未 commit の変更が無ければ、`sync --to <最新>` を実行し、変わったファイルだけを commit する（push はしない）。
 - `[harness] auto_update`（既定 true）が false なら、固定を上げずに知らせる。
 - 上げないときの知らせは、新しい Release があること、上げない理由、すること（`harness sync --to <最新>`・pull）を示す。
-- 上げたときの知らせは、新旧のバージョンと commit を示す。
+- 上げたときの知らせは、新旧のバージョンと commit を示す。seed が古いときは `template apply` も挙げる（自動のバージョンアップは seed を書かない）。
 - バージョンアップしたセッションは、前のバージョンの `harness` で動いているので、知らせのとおりに自分で `src/agents_harness/bin/bootstrap restart --resume` を実行し、Organizer は全部の Worker の再起動を確認する（→ [再起動したことの確認](#再起動したことの確認)。この形で実行する理由は [バージョンアップの後の再起動](#バージョンアップの後の再起動)）。
 - commit は commit 前のチェックを通すので、チェックに時間のかかるリポジトリでは、新しい Release の後の最初のセッションの開始がその分待つ。
 - 設計は agents-harness の docs/distribution.md の「バージョンアップ」の「最新への自動のバージョンアップ」にある。
@@ -440,8 +440,8 @@ commit できないとき:
 
 - commit できなければ、バージョンアップをステージを含めて元に戻し、理由の全文を git-dir の agents-harness-auto-update.log に残す。
 - 同じ固定から同じ最新へのバージョンアップは、次のセッションでは自動で試さず、知らせるだけにする。別の最新か別の固定になれば、また試す。
-- 手動でバージョンアップするときは、commit 前のチェックが通る状態にしてから `harness sync --to <tag>` を実行する。
-- 元に戻せないとき（`.git/index.lock` があるなど）は、ファイルをステージしたまま残す。次のセッションの開始時に、そのファイルがまだ未 commit なら知らせる。
+- 手動でバージョンアップするときは、`harness sync --to <tag>` を実行し、「次にすること」が `template apply` を挙げていれば実行してから commit する。commit 前のチェックが失敗するときは、表示された内容を直す。
+- 元に戻せないとき（`.git/index.lock` があるなど）は、ファイルをステージしたまま残す。次のセッションの開始時に、そのファイルがまだ未 commit なら知らせる。原因を取り除いたら、`src/agents_harness/bin/bootstrap sync` を実行して「次にすること」に従う。
 
 `harness start` が全部のペインを同時に起動すると、各 clone が同じ内容のバージョンアップの commit を別々に作る。push しないので origin では競合しないが、履歴が分かれるので `git merge --ff-only` と `git pull --ff-only` は失敗する。そのときは既定のブランチに rebase する。先に既定のブランチに入った同じ内容の commit と重なる自分の commit は、git が取り除く（git 2.43.0 で確認）。
 

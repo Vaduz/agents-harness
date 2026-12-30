@@ -1420,6 +1420,114 @@ fn uncommitted_records_are_staged() {
     }
 }
 
+// --- Seeds that are behind --------------------------------------------------------------------------------------------
+
+/// The command that "next steps" names when the seeds are behind. The automatic upgrade of an older version looks for
+/// this exact text, so it is written here and not read from the code.
+const APPLY_STEP: &str = "`.agents/harness/bin/bootstrap template apply`";
+const TEMPLATE_RECORD: &str = ".config/agent-harness-template.toml";
+const SEED: &str = "docs/directories.md";
+
+/// The seeds of the clone against the bundle: what "next steps" says about them, in every state. The whole output is
+/// read, so that no other line names `APPLY_STEP`. In each row sync has one file to write (the removed bootstrap).
+#[test]
+fn next_steps_name_template_apply_only_when_the_seeds_are_behind() {
+    let tree = Tree::synced("sync-seeds");
+    write(&tree.root, CONF_D, &pin_line(&common::running()));
+    // The settings file as init places it, which `template apply` replaces with the seed.
+    let scaffold = tree.harness(&["__config", "scaffold"]);
+    assert!(scaffold.status.success(), "{}", text(&scaffold.stderr));
+    write(&tree.root, CONFIG, &stdout(&scaffold));
+    let next = || {
+        fs::remove_file(tree.path(ENTRY)).expect("cannot remove");
+        let done = tree.sync(&[]);
+        assert_eq!(done.status.code(), Some(0), "{}", text(&done.stderr));
+        stdout(&done)
+    };
+    let apply = |args: &[&str]| {
+        let mut full = vec!["template", "apply"];
+        full.extend_from_slice(args);
+        tree.harness(&full)
+    };
+    // Drops the entry of `SEED` from the record, so that the file as it is now has no base.
+    let forget = || {
+        let record = tree.read(TEMPLATE_RECORD);
+        let kept: Vec<&str> = record.lines().filter(|line| !line.contains(SEED)).collect();
+        assert_ne!(kept.len(), record.lines().count(), "{record}");
+        write(&tree.root, TEMPLATE_RECORD, &format!("{}\n", kept.join("\n")));
+    };
+
+    // Failing example: a clone without a record of seeds gets no line about them.
+    let out = next();
+    assert!(!out.contains("template apply") && !out.contains("seed"), "{out}");
+
+    // Failing example: seeds that are current.
+    let done = apply(&[]);
+    assert_eq!(done.status.code(), Some(0), "{}", stdout(&done));
+    tree.commit_all();
+    let out = next();
+    assert!(!out.contains("template apply") && !out.contains("seed"), "{out}");
+
+    // Passing example: `template apply` has a file to write. The item comes before the commit, and following it leaves
+    // nothing behind.
+    fs::remove_file(tree.path(SEED)).expect("cannot remove");
+    forget();
+    let out = next();
+    let (step, commit) = (out.find(APPLY_STEP), out.find("git diff --cached"));
+    assert!(step.is_some() && step < commit, "{out}");
+    assert_eq!(apply(&[]).status.code(), Some(0));
+    assert_eq!(apply(&["--check"]).status.code(), Some(0));
+    assert_eq!(
+        tree.status_paths(),
+        BTreeSet::new(),
+        "the steps do not end where the clone was"
+    );
+
+    // The same item when no delivered file differs and only a record is uncommitted.
+    fs::remove_file(tree.path(SEED)).expect("cannot remove");
+    forget();
+    write(
+        &tree.root,
+        CONF_D,
+        &format!("# a note\n{}", pin_line(&common::running())),
+    );
+    let done = tree.sync(&[]);
+    assert!(stdout(&done).contains(APPLY_STEP), "{}", stdout(&done));
+    assert_eq!(apply(&[]).status.code(), Some(0));
+    tree.commit_all();
+
+    // Failing example: only a file that cannot be applied. It is named, and the command is not offered as the way on.
+    fs::remove_file(tree.path(SEED)).expect("cannot remove");
+    symlink("adr/README.md", tree.path(SEED)).expect("symlink");
+    let out = next();
+    assert!(!out.contains(APPLY_STEP) && out.contains(SEED), "{out}");
+    // It sends the reader to `template apply`, which writes the results to look at and says how to correct each file.
+    assert!(
+        out.contains(".agents/harness/bin/bootstrap template apply を実行すると"),
+        "{out}"
+    );
+
+    // With another file to write, both are said.
+    fs::remove_file(tree.path("docs/adr/README.md")).expect("cannot remove");
+    let record = tree.read(TEMPLATE_RECORD);
+    let kept: Vec<&str> = record
+        .lines()
+        .filter(|line| !line.contains("docs/adr/README.md"))
+        .collect();
+    write(&tree.root, TEMPLATE_RECORD, &format!("{}\n", kept.join("\n")));
+    let out = next();
+    assert!(out.contains(APPLY_STEP) && out.contains(SEED), "{out}");
+
+    // Failing example: a unit that the clone declined.
+    assert_eq!(
+        apply(&["directories", "--decline", "directories"]).status.code(),
+        Some(0)
+    );
+    assert_eq!(apply(&[]).status.code(), Some(0));
+    let out = next();
+    assert!(!out.contains("template apply") && !out.contains("seed"), "{out}");
+}
+
 /// A clone committed with one delivered document edited and another removed, so that sync has two things to write (an
 /// overwrite and a new placement) that differ from HEAD, with a change staged outside sync (`notes/staged.txt`), an edit that is not staged
 /// (`notes/edit.txt`) and a file that is not tracked (`notes/new.txt`).

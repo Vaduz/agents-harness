@@ -5,7 +5,7 @@ use std::path::Path;
 
 use super::plan::{diff, render};
 use super::version::handover;
-use super::{apply, check_only, list_separator, next, stage};
+use super::{apply, check_only, list_separator, next, seeds, stage};
 use crate::{delivery, i18n, msg, pin};
 
 /// Make the delivered files and the wiring match the bundle of the running executable. Returns the exit code.
@@ -52,7 +52,7 @@ pub(super) fn sync_tree(root: &Path, checking: bool) -> i32 {
         );
         println!();
         let staged = stage::stage_in_index(root, &pending);
-        next::print_next_steps(root, &pending, &staged, false, &[]);
+        next::print_next_steps(root, &pending, &staged, &seeds::of(root), false, &[]);
         return 0;
     }
     // A change of only the executable bit leaves the content the same, so the trust hash does not change.
@@ -72,7 +72,8 @@ pub(super) fn sync_tree(root: &Path, checking: bool) -> i32 {
     let staged = stage::stage_in_index(root, &paths);
     let stale_launch = next::stale_launch_paths(root, &ledger, &plan);
     println!();
-    next::print_next_steps(root, &paths, &staged, codex_hooks, &stale_launch);
+    // After `apply`: it deletes the retired copies of seeds, which changes what `template apply` would do.
+    next::print_next_steps(root, &paths, &staged, &seeds::of(root), codex_hooks, &stale_launch);
     if !plan.blocked.is_empty() {
         println!(
             "{}",

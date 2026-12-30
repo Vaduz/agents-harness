@@ -50,7 +50,7 @@ Release の本文が `docs/upgrade.md` のセクションの名前を挙げて�
 PR の形の手順は次のとおりです。
 
 1. Organizer が、担当を受け入れた後に新しい Release を確認します。
-2. branch で `harness sync --to <tag>` を実行して commit します。
+2. branch で `harness sync --to <tag>` を実行します。「次にすること」が `template apply` を挙げていれば実行し、commit します。
 3. Pull Request を出して、自分で merge します。
 4. Worker の clone は、次の担当の始めに既定のブランチを pull して、新しいバージョンを受け取ります。
 
@@ -91,13 +91,21 @@ PR の形では、先に branch を作り、commit を Pull Request で反映し
    harness sync --to <tag>
    ```
 
-2. ステージされた内容を確認します。
+2. 「次にすること」が seed の適用を挙げていれば、実行します。
+
+   ```bash
+   .agents/harness/bin/bootstrap template apply
+   ```
+
+3. ステージされた内容を確認します。
 
    ```bash
    git diff --cached
    ```
 
-3. commit します。
+4. commit します。
+
+seed がバージョンより古いと、seed のリンクが、名前の変わった見出しを指したまま残り、commit 前のチェックが失敗することがあります。
 
 `--to` の後の tag を省くと、最新の Release になります。引数の詳細は [docs/commands.md / sync](./commands.md#sync) にあります。
 
@@ -127,6 +135,8 @@ PR の形では、もともと自動ではバージョンアップしません�
 # seed の更新を受け取る
 
 seed はリポジトリが管理するファイルです。ハーネスをバージョンアップしても、seed は変わりません。セッションの開始時の自動のバージョンアップでも同じです。
+seed がバージョンより古いときは、`sync` の「次にすること」と、自動のバージョンアップの commit の知らせが、次の手順を挙げます。
+適用の記録が無いリポジトリには出ません。そのリポジトリでの 1 回目は [harness install で適用する](#harness-install-で適用する) にあります。
 更新は、次の手順で受け取ります。
 
 1. 単位ごとの結果を確認します。
@@ -277,12 +287,13 @@ clone はバージョンアップ前の状態になるので、`git pull` でき
 知らせには、失敗した内容、変更を戻したこと、手動で行う方法が出ます。理由の全文は `.git/agents-harness-auto-update.log` に残ります。
 同じバージョンは、次のセッションの開始時には試しません。新しい Release が出ると、もう一度試します。
 
-手動で行うときは、commit 前のチェックが通る状態にしてから、`harness sync --to <tag>` を実行します。
+手動で行うときは、`harness sync --to <tag>` を実行し、「次にすること」が `template apply` を挙げていれば実行してから commit します。
+commit 前のチェックが失敗するときは、表示された内容を直します。
 
 戻し方が変わる場合が 2 つあります。
 
 - バージョンアップの前から変更があったファイルは、ステージだけを戻し、ワーキングツリーは変えません。新しいバージョンが配布し始める場所に、自分のファイルがあった場合です。
-- `.git/index.lock` があるなどの理由で戻せないときは、ステージしたまま残します。残ったファイルは知らせに出ます。
+- `.git/index.lock` があるなどの理由で戻せないときは、ステージしたまま残します。残ったファイルは知らせに出ます。原因を取り除いてから `.agents/harness/bin/bootstrap sync` を実行し、「次にすること」に従います。
 
 ## ステージに失敗したとき
 

@@ -1,6 +1,6 @@
 //! What stops before applying, and the entries that make the plan for a caller: `ready` checks first (and is called by
-//! `template apply` and `install`), `prepare` makes the plan without the checks (and is called by `init`). Neither writes
-//! anything.
+//! `template apply` and `install`), `prepare` makes the plan without the checks (and is called by `init`), `look` reads the
+//! bundle and makes that plan (and is called by `sync`). None of them writes anything.
 
 use std::path::Path;
 
@@ -18,6 +18,13 @@ use crate::{config, i18n, msg, pin};
 pub fn prepare(dst: &Path, source: &Source, options: &Options) -> Result<Plan, String> {
     let record = read_record(dst)?;
     plan(dst, source, record.as_ref(), options, &overwritten_rel())
+}
+
+/// The plan that `template apply --check` shows for `dst`, without the checks of `ready` that the caller has made itself
+/// (`sync` has refused another version and the harness repository before). **Writes nothing**.
+pub fn look(dst: &Path) -> Result<Plan, String> {
+    let source = load_source(dst).map_err(|(_, why)| why)?;
+    prepare(dst, &source, &Options::default())
 }
 
 /// Checks what stops before applying (not a harness repository, no pin file for the version, differs from the pinned

@@ -1,7 +1,8 @@
 //! `sync`.
 //!
 //! Division of roles: `plan` builds the plan and the first-stage output; `apply` writes and records (its child `record` rewrites the text of the record); `merge` merges the
-//! wiring (values use the crate's `pyjson`); `next` handles the "next steps" and the paths to stage; `auto` does the
+//! wiring (values use the crate's `pyjson`); `next` handles the "next steps" and the paths to stage; `seeds` says in them
+//! that the seeds are behind; `auto` does the
 //! automatic upgrade at session start; `version` is the side of the pinned version (handing over to its sync, and refusing
 //! to deliver another version's bundle); `deliver` is the two ways a run delivers (the plain sync and `--to`). This file
 //! handles the arguments, the description, and the parts the children share. A caller names a child itself: init calls
@@ -15,6 +16,7 @@ mod errors;
 pub mod merge;
 pub mod next;
 pub mod plan;
+pub mod seeds;
 pub mod stage;
 pub mod version;
 
@@ -60,6 +62,7 @@ pub fn description() -> String {
 書いた後:
 - 配布・書き換え・削除したファイルと、commit していないバージョンの固定のファイルを、パスを指定して git add でステージする。commit はしない。ほかの変更はステージしない。
 - git add が失敗したときは、実行する git add の行を「次にすること」に表示する。終了コードは変わらない。
+- 適用の記録がある clone で seed がこのバージョンより古いときは、「次にすること」で、commit の前の template apply を挙げる。適用できない seed はファイル名を表示する。sync は seed を書かない。
 
 終了コード:
     0  書いた、または差が無い（--check でも）
