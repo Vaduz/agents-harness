@@ -177,9 +177,12 @@ pub fn parse_slider(screen: &str) -> Option<String> {
     found
 }
 
-/// Whether the confirmation that a model change costs a re-read of the history is on the screen.
+/// Whether the confirmation that a model change costs a re-read of the history is on the screen: its title, lower than any title of the picker (a picker that is still drawn below a transcript which quotes the title of the
+/// confirmation is not the confirmation).
 pub fn has_switch_dialog(screen: &str) -> bool {
-    screen.lines().any(|line| line.trim() == "Switch model?")
+    let lines: Vec<&str> = screen.lines().collect();
+    let last = |title: &str| lines.iter().rposition(|line| line.trim() == title);
+    last("Switch model?").is_some_and(|dialog| last("Select model").is_none_or(|picker| picker < dialog))
 }
 
 /// The line that says the choice was taken for this session only (`Set model to Haiku 5.5 for this session only with medium effort`, `Set effort level to medium (this session only): …`), the last one on the screen.
@@ -551,6 +554,11 @@ mod tests {
         let dialog = screen("claude", "2.1.332", "model-switch-dialog");
         assert!(has_switch_dialog(&dialog) && parse_picker(&dialog).is_none() && !pane::closed(&dialog));
         assert!(!has_switch_dialog(&moved));
+        assert!(has_switch_dialog(&screen(
+            "claude",
+            "2.1.358",
+            "model-switch-dialog-31x19"
+        )));
         // The result of the change that was sent.
         let result = screen("claude", "2.1.332", "model-result");
         assert!(pane::closed(&result));
