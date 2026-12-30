@@ -11047,6 +11047,10 @@ text = "--days cannot be used together with --since or --until"
 source = "8b0223b13682"
 text = "The log began: {begins} (time before it is \"no record\", not 0)"
 
+[stats.head_foreign]
+source = "23cf0e71d39d"
+text = "The session tables and the tokens of the quota count the conversations that no record names at the places of this repository. Another repository's conversations may be among them."
+
 [stats.head_no_log]
 source = "b3089ac17132"
 text = "There is no events log yet (once the watch starts writing, the time it began is shown here)"
@@ -11078,6 +11082,10 @@ text = "cannot write {path}: {err}"
 [stats.html_written]
 source = "ddbe7b5679b3"
 text = "Wrote the HTML: {path}"
+
+[stats.issues_foreign]
+source = "d179c73eca0e"
+text = "  The records belong to another, so no Issue is shown"
 
 [stats.issues_none]
 source = "b5910b67a562"

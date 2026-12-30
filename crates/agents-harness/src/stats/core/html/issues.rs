@@ -9,6 +9,10 @@ use crate::stats::core::report::Report;
 pub(super) fn issues(report: &Report) -> String {
     let mut out = Html::default();
     out += format!("<h2>{}</h2>", escape(&msg!("stats.issues_title", "Issue ごとの所要")));
+    if report.foreign.is_some() {
+        out += format!("<p class=\"muted\">{}</p>", escape(cells::issues_foreign().trim()));
+        return out.0;
+    }
     let Some(table) = cells::issues(report) else {
         out += format!(
             "<p class=\"muted\">{}</p>",

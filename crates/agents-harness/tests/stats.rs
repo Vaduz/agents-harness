@@ -18,10 +18,20 @@ fn at(time: &str) -> String {
     format!("{DAY}T{time}:00.000Z")
 }
 
-fn session(time: &str, pid: u32, agent: &str, id: &str, from: Option<&str>, to: Option<&str>, cause: &str) -> String {
+#[allow(clippy::too_many_arguments)]
+fn session(
+    under: &Path,
+    time: &str,
+    pid: u32,
+    agent: &str,
+    id: &str,
+    from: Option<&str>,
+    to: Option<&str>,
+    cause: &str,
+) -> String {
     serde_json::json!({
         "schema": 1, "event": "session", "at": at(time), "agent": agent, "session": format!("{agent}-{id}"),
-        "pid": pid, "clone": format!("repo{pid}"), "cwd": format!("/w/repo{pid}"), "role": null,
+        "pid": pid, "clone": format!("repo{pid}"), "cwd": under.join(format!("repo{pid}")).display().to_string(), "role": null,
         "from": from, "to": to, "cause": cause,
     })
     .to_string()
@@ -58,10 +68,46 @@ impl World {
         let scratch = Scratch::new("stats");
         let events = [
             lifecycle("03:00", "started"),
-            session("03:00", 2, "claude", "aaaa", None, Some("idle"), "baseline"),
-            session("03:00", 3, "codex", "bbbb", None, Some("busy"), "baseline"),
-            session("04:00", 2, "claude", "aaaa", Some("idle"), Some("waiting"), "change"),
-            session("04:30", 2, "claude", "aaaa", Some("waiting"), Some("busy"), "change"),
+            session(
+                &scratch.path,
+                "03:00",
+                2,
+                "claude",
+                "aaaa",
+                None,
+                Some("idle"),
+                "baseline",
+            ),
+            session(
+                &scratch.path,
+                "03:00",
+                3,
+                "codex",
+                "bbbb",
+                None,
+                Some("busy"),
+                "baseline",
+            ),
+            session(
+                &scratch.path,
+                "04:00",
+                2,
+                "claude",
+                "aaaa",
+                Some("idle"),
+                Some("waiting"),
+                "change",
+            ),
+            session(
+                &scratch.path,
+                "04:30",
+                2,
+                "claude",
+                "aaaa",
+                Some("waiting"),
+                Some("busy"),
+                "change",
+            ),
             quota("03:30", 10.0, "08:00"),
             quota("05:00", 40.0, "08:00"),
             quota("09:00", 5.0, "13:00"),
