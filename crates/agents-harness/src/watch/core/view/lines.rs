@@ -144,8 +144,6 @@ pub fn repo_lines(panel: &WatchPanel, canvas: Canvas) -> Vec<String> {
     ]
 }
 
-/// The ssh-agent row (`SSH      ssh-agent: no key loaded · git over SSH will fail`). It sits directly under the repository rows: whether a key is loaded
-/// matters for talking to the remote, which is exactly what those rows are about. The cursor sits before the text, as on the TOOL row.
 /// The row that stays for as long as the watch runs on the defaults because the settings file cannot be read.
 pub fn settings_file_line(panel: &WatchPanel, paint: Paint) -> Vec<String> {
     panel
@@ -155,6 +153,8 @@ pub fn settings_file_line(panel: &WatchPanel, paint: Paint) -> Vec<String> {
         .collect()
 }
 
+/// The ssh-agent row (`SSH      ssh-agent: no key loaded · git over SSH will fail`). It sits directly under the repository rows: whether a key is loaded
+/// matters for talking to the remote, which is exactly what those rows are about. The cursor sits before the text, as on the TOOL row.
 pub fn ssh_line(panel: &WatchPanel, paint: Paint, view: &WatchView) -> Vec<String> {
     let Some(card) = &panel.ssh else {
         return Vec::new();
