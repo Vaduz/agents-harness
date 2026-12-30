@@ -58,6 +58,8 @@ pub enum Section {
     Services(Vec<ServiceCard>),
     /// Ssh: the ssh-agent (None when it was not read).
     Ssh(Option<SshAgentCard>),
+    /// The line that says the settings file cannot be read, so the watch runs on the defaults. Sent once: the file is read once per process.
+    SettingsFile(String),
     /// Clone.
     Tree(Box<TreeSnapshot>),
 }
@@ -107,6 +109,7 @@ impl WatchPanel {
             Section::Tools(rows) => self.versions = rows,
             Section::Services(cards) => self.services = cards,
             Section::Ssh(card) => self.ssh = card,
+            Section::SettingsFile(line) => self.settings_file = Some(line),
             Section::Tree(tree) => {
                 let tree = *tree;
                 self.repo = tree.repo;

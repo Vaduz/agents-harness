@@ -332,7 +332,7 @@ Items that look at whether the settings, documents and checkers that the harness
 - Note on installed: the CLIs on PATH are installed. A CLI that is not on PATH is removed from the targets and named in a note (so that a machine that installs only one of them, such as a CI runner, does not fail), and has no condition.
 - State:
   - When the installed version is newer than the latest Release (a prerelease and so on), the results of the aspects do not change and only a note is printed.
-  - If `[watch] tool_repos` has no entry of the form `<command>=<owner>/<repo>`, claude and codex are inspected. The same when it is empty or every entry is misspelled.
+  - If `[watch] tool_repos` has no entry of the form `<command>=<owner>/<repo>`, claude and codex are inspected. The same when it is empty or every entry is misspelled. The entries left out are named in a note, which changes no aspect.
   - If none of the CLIs is on PATH, all three aspects are missing.
   - Otherwise it is a defect if there is a CLI whose `--version` cannot be read, and implemented if not.
   - disabled if `[watch] tools = false`.

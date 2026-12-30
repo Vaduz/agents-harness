@@ -81,6 +81,29 @@ fn t15_shows_a_lag_as_a_note_on_a_pass_and_does_not_fail() {
 }
 
 #[test]
+fn t15_names_an_entry_of_tool_repos_that_was_left_out_and_changes_no_cell() {
+    // Failing example: an entry that is not `<command>=<owner>/<repo>` beside a valid one is named in the note, whether or not a CLI to watch is on PATH.
+    // Passing example (no entry left out, no note) is the "current" run of the test above.
+    let (api, _) = serve_latest("v2.1.236");
+    let with_wrong = |command: &str| {
+        format!("[watch]\ntool_repos = [\"{command}=owner/fake\", \"claude\"]\ngithub_api = \"{api}\"\n")
+    };
+    let T15Run { rows, people, .. } = t15_run("dropped", &with_wrong, Some("2.1.236"));
+    assert_eq!(cells(&rows, "T15"), [PASS, PASS, PASS], "{}", evidence(&rows, "T15"));
+    let note = cell(&rows, "T15", "remediation");
+    assert!(
+        note.contains("\"claude\"") && note.contains("<command>=<owner>/<repo>"),
+        "{note}"
+    );
+    assert!(people.contains("<command>=<owner>/<repo>"), "{people}");
+    let gone = |_: &str| "[watch]\ntool_repos = [\"no-such-cli-here=owner/fake\", \"claude\"]\n".to_string();
+    let T15Run { rows, .. } = t15_run("dropped-none-on-path", &gone, None);
+    assert_eq!(cells(&rows, "T15"), [MISSING, MISSING, MISSING]);
+    let note = cell(&rows, "T15", "remediation");
+    assert!(note.contains("\"claude\""), "{note}");
+}
+
+#[test]
 fn t15_does_not_check_the_configured_cell_when_the_two_cannot_be_ranked_or_the_latest_is_out_of_reach() {
     // Failing example 1: a version with a place too large to rank (it does not fit in u64) cannot be ranked against the latest Release, so the cell is
     // not checked (null), with the reason; the item stays implemented because the cell is left out of the state. (What the readers dig out of the output and the tag always looks like a version, so a number that overflows is how this is reached.)
