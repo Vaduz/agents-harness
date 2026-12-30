@@ -33,11 +33,12 @@ pub fn look(dst: &Path) -> Result<Plan, String> {
 /// docs/decisions/template.md#install-はテンプレートの判定をフラグなしで起動するがci-では-seed-を書かない).
 ///
 /// The stages run in this order, and the first one that stops decides the exit code and the reason: `check_target`
-/// (not a harness repository, a pin file exists) → `check_pinned_version` (the pinned version equals the running one)
+/// (not a harness repository, a pin file exists) → `check_conflict_mark` → `check_pinned_version` (the pinned version equals the running one)
 /// → `load_source` (the bundled template in the language of the target) → `check_units` and `check_resolved` (the names
 /// given are known) → `read_record_for_apply` (the record can be read) → `plan::plan`.
 pub fn ready(dst: &Path, options: &Options) -> Result<(Source, Plan), (i32, String)> {
     check_target(dst)?;
+    check_conflict_mark(dst)?;
     check_pinned_version(pin::files::read_version(dst).as_deref(), &running_version())?;
     let source = load_source(dst)?;
     check_units(&source, options)?;
@@ -72,6 +73,23 @@ fn check_target(dst: &Path) -> Result<(), (i32, String)> {
         ));
     }
     Ok(())
+}
+
+/// Stops (exit code 2) if the pin file has a conflict mark: it names no version, and `sync --to` (which the reason for a
+/// differing version shows) is not the way out.
+fn check_conflict_mark(dst: &Path) -> Result<(), (i32, String)> {
+    if !pin::files::has_conflict_mark(dst) {
+        return Ok(());
+    }
+    Err((
+        2,
+        msg!(
+            "template.pin_conflict",
+            "バージョンの固定のファイル（{conf_d}）に衝突のマーカー（<<<<<<<）があり、固定したバージョンが決まっていないので、何も書かない。{ways}",
+            conf_d = pin::CONF_D,
+            ways = pin::files::conflict_ways()
+        ),
+    ))
 }
 
 /// Compares the pinned version (`fixed`: the version read from conf.d, None if there is no conf.d) with the running

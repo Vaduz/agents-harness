@@ -108,8 +108,9 @@ pub fn env_remediation(problems: &[String]) -> String {
         None => joined,
         Some(fixed) if fixed.is_empty() && pin::files::has_conflict_mark(root()) => msg!(
             "doctor.pin.conflict_fix",
-            "{problems}。rebase の途中で、衝突した commit が自動のバージョンアップの commit なら git rebase --skip を実行し、それ以外なら git rebase --abort を実行する。merge の途中なら git merge --abort を実行する。バージョンの固定のファイルは guard が編集を止めるので、直接編集しない",
-            problems = joined
+            "{problems}。{ways}",
+            problems = joined,
+            ways = pin::files::conflict_ways()
         ),
         Some(fixed) if fixed.is_empty() => msg!(
             "doctor.pin.written_by",

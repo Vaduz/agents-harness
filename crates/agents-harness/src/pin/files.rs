@@ -1,5 +1,6 @@
 //! The two files the harness writes: the record of the list delivered last time and the version pin in conf.d (their leading comments, reading, writing).
 
+use crate::msg;
 use std::fmt::Write as _;
 use std::fs;
 use std::path::Path;
@@ -58,6 +59,15 @@ pub fn has_conflict_mark(root: &Path) -> bool {
         text.lines()
             .any(|line| line.starts_with("<<<<<<<") || line.starts_with(">>>>>>>"))
     })
+}
+
+/// What to do about a pin file with a conflict mark, for the texts that say so (`install`, `template apply`, T13 and C01 of
+/// `doctor`, the start of a session), so that they name the same ways.
+pub fn conflict_ways() -> String {
+    msg!(
+        "pin.conflict_ways",
+        "rebase の途中で、衝突した commit が自動のバージョンアップの commit なら git rebase --skip を実行し、それ以外なら git rebase --abort を実行する。merge の途中なら git merge --abort を実行する。バージョンの固定のファイルは guard が編集を止めるので、直接編集しない"
+    )
 }
 
 /// The pinned version in the text of conf.d (how to read it is `read_version`). Empty if it cannot be read as TOML, or has no line for that tool.

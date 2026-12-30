@@ -150,6 +150,12 @@ runner は、設定に書かれたコマンドの文字列をシェルで起動�
 [言語ガードとツール / Node のチェックにコマンドを登録する](./languages.md#node-のチェックにコマンドを登録する)にある。ステップには閉じた標準入力を
 渡すので、標準入力を読むステップも EOF を待って停止しない。
 
+git が `pre-commit` を起動しない操作で作った commit は、このチェックを通らない。
+
+- git 2.43.0 で測ったのは、衝突の無い `merge`・`cherry-pick`・`rebase`、`revert`、`am`、衝突を解いた後の `rebase --continue` である。
+- `commit`・`commit --amend`・衝突を解いた merge を終える commit・`cherry-pick --continue` では起動する。
+- 衝突の無い merge は、ハーネスの `pre-commit` を置いた使い捨ての派生リポジトリでも測った。
+
 仕組みは次の 4 つだけである。
 
 - レーン（設定の `lane`）— 同じレーンのステップは書いた順に直列に実行し、違うレーンは並列に実行する。重いチェックと軽いチェックを別のレーンに置くと、軽いほうが
@@ -164,7 +170,7 @@ runner は、設定に書かれたコマンドの文字列をシェルで起動�
 - 読むのは commit に入る変更（staged のパス。`git diff --cached --name-only`）だけである。上流（`@{upstream}`）・merge-base・HEAD との差は
   読まない。
 - staged が空のとき（commit の後、push の前、`origin/<既定のブランチ>` を merge した後など）と、変更を取得できないときは、絞り込まず、全部の
-  ステップを実行する。衝突の無い merge は commit 前のフックを実行しない（git 2.43.0 で測った）。
+  ステップを実行する。
 - そのため、push の前に実行する `harness check` は、commit のときより狭くならない。
 - 範囲を狭くする必要があるステップは、そのステップのコマンドで範囲を決める。`git rev-parse @{u}` の上流は、branch の最初の push の前には無く、
   push の後は `origin/<branch>` であって既定のブランチではない（git 2.43.0 で測った）。
@@ -239,9 +245,7 @@ runner が自分で持つステップは 2 つある。フックの設定の読�
 次の clone・commit・操作では確認しない。
 
 - `git commit --no-verify`、フックを設定していない clone、`check pre-commit` を呼ばない `[git.pre_commit] provider` のフック。
-- git が `pre-commit` を起動しない操作が作る commit。git 2.43.0 で測ったのは、衝突の無い `merge`・`cherry-pick`・`rebase`、`revert`、`am`、
-  衝突を解いた後の `rebase --continue` である。`commit`・`commit --amend`・衝突を解いた merge を終える commit・`cherry-pick --continue` は
-  確認する。
+- git が `pre-commit` を起動しない操作が作る commit（どの操作かは [commit 前のチェック](#commit-前のチェック) にある）。
 - `pre-push` のフックも確認しない。
 
 差分の範囲は次のとおり。

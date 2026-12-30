@@ -37,7 +37,7 @@ guard が見るのは、Bash のコマンド行の語と、ファイルを書く
 `gh` に本文として渡すファイルの中身も読む。guard は、過去に実際の事故につながった操作の形にマッチするものを止める。悪意のある回避や、別の書き方への書き換えを防ぐ境界ではないので、
 書き方を変えれば通る。
 
-止めない形は次の 4 つ。
+止めない形は次のとおり。
 
 - 別のコマンドに包んだ形。
   - `bash -c '<文字列>'`・`sh -c`・`eval` の引数の中は読まない。`bash -c 'git add -A'` は通る。
@@ -46,6 +46,7 @@ guard が見るのは、Bash のコマンド行の語と、ファイルを書く
   - `mise exec --`・前置き（`env -i` を含む）・パスで書いた `git` も、単独で書いたときと同じに読む。
   - 読む包みの範囲と理由は、agents-harness の docs/decisions/guard.md の「guard は、包みのコマンドの後ろに書いたコマンドも、裸のコマンドと同じに読む」にある。
 - 書いたスクリプトの実行。`sh tmp/x.sh` では、スクリプトの中にある `git add -A` を見ない。
+- 標準入力から `xargs` に渡る引数。`xargs git add -A` は止まるが、`echo . | xargs git add` は通る。
 - tmux の `kill-server` / `kill-session` の対象を、環境から決める形。guard は環境変数を読まない。
   - 次は止めない: ユーザのサーバが `-L <名前>` で起動されているときの同じ名前の `-L <名前>`、変数に入れた socket のパス
     （`-S "$ISO_SOCK"`）、`bash -c` の中の文字。
@@ -82,13 +83,17 @@ guard が見るのは、Bash のコマンド行の語と、ファイルを書く
 - コマンド行に残るので、無断の回避にはならない。
 - 外れるのは、正当な実行もある deny だけである。
 
+この節で `[guard]` のキーの名前を添えた規則は、そのキーに値があるときだけ適用される（→
+[guard の固有の値は設定に書く](#guard-の固有の値は設定に書く)）。
+
 外れるのは次のもの。
 
 - pathspec 無しの `git commit` と、`--no-verify` を付けた `git commit`。`--allow-empty` やメッセージだけの直しは正当な実行で、人が許した
   `--no-verify` も正当な実行である。
-- dev サーバの持ち主を奪う操作と、dev サーバの直接の起動。
-- DB の持ち主の記録を書く操作。
-- パイプラインのコマンドのフラグの規則（件数の上限・`--force` のような作り直しのフラグ・値を限定するフラグ）。
+- dev サーバの持ち主を奪う操作（`dev_owner_scripts`）と、dev サーバの直接の起動（`unmanaged_dev_scripts`）。
+- DB の持ち主の記録を書く操作（`db_owner_claiming_scripts`）。
+- パイプラインのコマンド（`pipeline_name_pattern`・`pipeline_path_pattern` で見分ける）のフラグの規則。件数の上限
+  （`max_items`）・`--force` のような作り直しのフラグ（`force_flags`）・値を限定するフラグ（`grades_flag`）である。
 - 流れが PR の形（`[tasks] flow = "pr"`）の Worker の clone から、既定のブランチへの `git push`。人が許した push は正当な実行である。
 
 上のもの以外の deny は、人の許可があっても外れない。次のものが当たる。
@@ -100,8 +105,8 @@ guard が見るのは、Bash のコマンド行の語と、ファイルを書く
 - 一時 index
 - 別のワーキングツリーを触る複合コマンド
 - `git add -A`
-- DB のファイルを捨てる操作
-- mise を通さない runner
+- DB のファイルを捨てる操作（`db_paths`）
+- mise を通さない runner（`bare_runners`）
 - 公開しない名前を含む `gh` の書き込みと、`git push --no-verify`（`[guard] private_names = true` のとき）
 
 許可があっても事故になる操作なので、判定の側では外させない。メモリを使わないことはユーザの決定なので、機械では外させない（→
@@ -110,7 +115,7 @@ guard が見るのは、Bash のコマンド行の語と、ファイルを書く
 
 `ask` の判定には、`AGENT_GUARD_OK=1` を使えず、確認の画面がそのまま確認になる。
 
-- 不可逆な公開は `ask` である。
+- 不可逆な公開（`irreversible_scripts` に書いたスクリプト）は `ask` である。
 - `git push --force`、remote の branch を削除する push、`git push --mirror` も `ask` で、`AGENT_GUARD_OK=1` を付けても `ask` のままである。
 - 流れが PR の形の Worker の clone から、既定のブランチへの強制の push は `deny` で、`AGENT_GUARD_OK=1` を付けると `ask` になる。
 - Codex では、これらは `deny` になる。
@@ -126,18 +131,20 @@ guard が見るのは、Bash のコマンド行の語と、ファイルを書く
     待たずに deny を返す。
   - deny の理由に出るコマンドを単独で実行し、止められた操作をやり直す。
 - 通るのは次の 2 つだけで、ファイルの書き込みは止まる。
-  - deny の理由に出る導入のコマンド（bootstrap の `install`）。別のコマンドをつないだ形と、引数を足した形は止まる。
+  - deny の理由に出る導入のコマンド（bootstrap の `install`）。`./` を付けた形と絶対パスの形も通る。別のコマンドをつないだ
+    形と、引数を足した形は止まる。
   - 先頭に `AGENT_GUARD_OK=1` を付けた Bash のコマンド。
 - この deny では、`AGENT_GUARD_OK=1` がコマンド全体を通す。
   - guard を起動できないので、[AGENT_GUARD_OK=1 で外せる規則](#agent_guard_ok1-で外せる規則) で「外れない」とした規則（`git add -A` など）も
     適用されない。
   - 導入できないマシンで人が許可したときだけ使い、まず導入を試す。
 - 固定ファイルに衝突のマーカー（rebase や merge が固定の行で止まった形）があっても、mise が設定を読めないことだけでは、この deny にしない。
-  - bootstrap は、通常の経路が失敗した後に、固定の行から読んだバージョンを、設定を読まずに参照する。そのバージョンが入っていれば guard は
-    起動し、規則どおりに動く。
-  - 入っていなければ、guard はインストールせず、この deny になる。
-  - このとき固定ファイルの書き換え（`git checkout`・`git restore` で片側を取る形を含む）は止まったままで、`git rebase --abort`・
-    `git rebase --skip`・`git merge --abort` は通る。
+  - bootstrap は、固定の行から読んだバージョンを、設定を読まずに参照する。読むのは最初の固定の行である（rebase では
+    rebase 先の側、merge では自分の側）。
+  - そのバージョンが入っていれば、guard は起動し、規則どおりに動く。固定ファイルの書き換え（`git checkout`・`git restore` で
+    片側を取る形を含む）は止まったままで、`git rebase --abort`・`git rebase --skip`・`git merge --abort`・`git status` は通る。
+  - 入っていなければ、guard はインストールせず、この deny になる。通るのは上の 2 つだけなので、これらの git のコマンドも
+    止まる。導入のコマンドを実行すると、guard が起動する。
 
 # 固有のテーブルテスト
 

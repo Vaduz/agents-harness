@@ -602,8 +602,8 @@ version of the clone is older than v2.39.0, do the following.
 
 # Trust screens of a Worker
 
-`harness workers add`, `harness workers open`, and `--new` and a `--closed` that restarts the pane of
-`restart --worker <number>` print that the pane they started is stopped at a trust screen. The harness does not answer the
+`harness workers add`, `harness workers open`, and `restart --worker <number>` with `--new`, or with a `--closed` that restarts
+the pane, print that the pane they started is stopped at a trust screen. The harness does not answer the
 screen and does not write the trust. Claude Code and Codex record the trust themselves. The harness does not add a setting or a
 permission rule that keeps the screen from appearing.
 

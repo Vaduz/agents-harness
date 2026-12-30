@@ -11,8 +11,8 @@ The readers are agents. The documents for humans are only `README.md` at the roo
 `AGENTS.md` is the entry point of the common instructions and is loaded in every session. Body text placed there takes up context even in a session
 that does not use it, and the same rule also gets written in `docs/`, where one copy keeps the old content.
 
-- Do not write instructions in `AGENTS.md`. It holds three things: the title and its position, `# 目次` (the table of contents), and `# 説明の書き方` (how to write explanations).
-- Only `# 説明の書き方` has body text. Rules for writing have to be read before writing.
+- Do not write instructions in `AGENTS.md`. It holds three things: the title with a statement of what the file is for, `# Contents`, and `# How to write explanations`.
+- Only `# How to write explanations` has body text. Rules for writing have to be read before writing.
 - Place body text under `docs/`, and divide it into headings that the table of contents can point to.
 - Give one heading to one rule.
 - Keep the rows of the table of contents to shallow headings. The table is read in every session, so each added row takes up more context.
@@ -95,8 +95,8 @@ Follow these rules when you add an entry.
 
 - Add one sentence to the end of the decision record that points to the entry in terms.md. The decision records hold the history, and terms.md holds the current list.
 - If tracked documents still use the old word, add it to the list under "Writing style" in terms.md instead of making an entry under "Terms". An entry would make `harness terms` stop commits.
-- Make a word that is not used a phrase long enough not to be contained in a word of another meaning.
-- Put a word that is not used in inline code. The check does not look inside inline code, so terms.md does not get an error.
+- Make an entry of the "Not used" list a phrase long enough not to be contained in a word of another meaning.
+- Put an entry of the "Not used" list in inline code. The check does not look inside inline code, so terms.md does not get an error.
 - Put only words limited to the harness's meaning in the "also checked in derived repositories" field. Do not put in a word that can have another meaning in a derived repository.
 
 # Do not copy setting values and lists into documents

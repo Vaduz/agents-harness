@@ -46,7 +46,7 @@ the body. The guard stops what matches
 the forms of operations that have actually led to accidents. It is not a boundary that prevents malicious circumvention or rewriting
 into another form, so a different way of writing passes.
 
-The forms that are not blocked are the following 4.
+The forms that are not blocked are the following.
 
 - Forms wrapped in another command.
   - The inside of the arguments of `bash -c '<string>'`, `sh -c`, and `eval` is not read. `bash -c 'git add -A'` passes.
@@ -57,6 +57,7 @@ The forms that are not blocked are the following 4.
   - The range of wrappers that are read and the reasons are in "guard は、包みのコマンドの後ろに書いたコマンドも、裸のコマンドと同じに読む"
     of docs/decisions/guard.md in agents-harness.
 - Running a script that was written. With `sh tmp/x.sh`, the `git add -A` inside the script is not seen.
+- Arguments that reach `xargs` through standard input. `xargs git add -A` is blocked, but `echo . | xargs git add` passes.
 - Deciding the target of a tmux `kill-server` / `kill-session` from the environment. The guard does not read environment variables.
   - Not stopped: a `-L <name>` with the same name as one the user's server was started with, the path of a socket kept in a variable
     (`-S "$ISO_SOCK"`), and text inside `bash -c`.
@@ -101,38 +102,43 @@ Put `AGENT_GUARD_OK=1` at the start of a command.
 - It remains on the command line, so it is not a bypass without notice.
 - It lifts only the denials for which legitimate executions also exist.
 
+A rule in this section that names a key of `[guard]` applies only when that key has a value (→
+[Repository values of the guard are in the settings](#repository-values-of-the-guard-are-in-the-settings)).
+
 It lifts the following.
 
 - `git commit` without a pathspec, and `git commit --no-verify`. `--allow-empty` and changing only the message are legitimate
   executions, and so is a `--no-verify` that a person allowed.
-- Operations that take the dev server away from its owner, and starting the dev server directly.
-- Operations that write the record of the DB owner.
-- The rules on the flags of pipeline commands (limits on the number of items, flags that redo work such as `--force`, and flags
-  that restrict a value).
+- Operations that take the dev server away from its owner (`dev_owner_scripts`), and starting the dev server directly
+  (`unmanaged_dev_scripts`).
+- Operations that write the record of the DB owner (`db_owner_claiming_scripts`).
+- The rules on the flags of pipeline commands, which are told apart by `pipeline_name_pattern` and
+  `pipeline_path_pattern`: limits on the number of items (`max_items`), flags that redo work such as `--force`
+  (`force_flags`), and flags that restrict a value (`grades_flag`).
 - A `git push` to the default branch from the clone of a Worker whose flow is the PR flow (`[tasks] flow = "pr"`). A push that a
   person allowed is a legitimate execution.
 
 Every other deny is not lifted even with a person's permission. They include the following.
 
 - writing to the memory location
-- writing to the pinned version
+- writing to the version pin file
 - a `pkill` put in the same Bash call as another command
 - a `kill-server` / `kill-session` of tmux that can reach the user's server
 - a temporary index
 - a compound command that touches another working tree
 - `git add -A`
-- discarding the DB file
-- a runner that does not go through mise
+- discarding the DB file (`db_paths`)
+- a runner that does not go through mise (`bare_runners`)
 - a `gh` write that holds a name that must not be published, and `git push --no-verify` (with `[guard] private_names = true`)
 
 These operations are accidents even with permission, so the decision side does not let them be lifted. Not using memory is the
 user's decision, so it is not lifted by machine (→
 [Agent operating principles / Write knowledge in the repository, not in agent memory](./agent-rules.md#write-knowledge-in-the-repository-not-in-agent-memory)).
-Rewriting the pinned version can make a `harness` call that passes without confirmation start a different tool.
+Rewriting the version pin file can make a `harness` call that passes without confirmation start a different tool.
 
 For an `ask` decision, `AGENT_GUARD_OK=1` cannot be used; the confirmation prompt is itself the confirmation.
 
-- Irreversible publication is `ask`.
+- Irreversible publication (a script named in `irreversible_scripts`) is `ask`.
 - `git push --force`, a push that deletes a branch on the remote, and `git push --mirror` are also `ask`, and stay `ask` even with
   `AGENT_GUARD_OK=1`.
 - A forced push to the default branch from the clone of a Worker in the PR flow is `deny`, and becomes `ask` with
@@ -150,8 +156,8 @@ whether the harness can be started and 2 forms, and it does not copy the rules o
     0.180.0). The bootstrap therefore denies without waiting for a download.
   - Run the command in the deny reason on its own, then repeat the blocked call.
 - Only the following 2 things pass, and file writes are blocked.
-  - The installation command shown in the deny reason (the `install` of the bootstrap). Forms joined with another command or given
-    extra arguments are blocked.
+  - The installation command shown in the deny reason (the `install` of the bootstrap). The forms with `./` in front and with an
+    absolute path pass too. Forms joined with another command or given extra arguments are blocked.
   - Bash commands that start with `AGENT_GUARD_OK=1`.
 - In this deny, `AGENT_GUARD_OK=1` lets the whole command pass.
   - Because the guard cannot be started, the rules that
@@ -160,11 +166,13 @@ whether the harness can be started and 2 forms, and it does not copy the rules o
   - Use it only on a machine where installation is not possible and a person has given permission, and try the installation first.
 - A conflict marker in the version pin file (a rebase or merge stopped on the pin line) does not make this deny merely because mise
   cannot read the settings.
-  - After the usual way has failed, the bootstrap looks up the version read from the pin line without reading the settings. When
-    that version is installed, the guard starts and works by its rules.
-  - When it is not installed, the guard does not install it and this deny applies.
-  - The pin file stays blocked from rewriting (including taking one side of the conflict with `git checkout` or `git restore`), and
-    `git rebase --abort`, `git rebase --skip`, and `git merge --abort` pass.
+  - The bootstrap looks up the version read from the pin line without reading the settings. It reads the first pin line: in a
+    rebase the side rebased onto, in a merge your own side.
+  - When that version is installed, the guard starts and works by its rules. Rewriting the pin file stays blocked (including
+    taking one side of the conflict with `git checkout` or `git restore`), and `git rebase --abort`, `git rebase --skip`,
+    `git merge --abort`, and `git status` pass.
+  - When it is not installed, the guard does not install it and this deny applies. Only the 2 things above pass, so these git
+    commands are blocked too. After the installation command has run, the guard starts.
 
 # Your own guard table tests
 
@@ -174,8 +182,8 @@ Rows specific to a derived repository are written in the clone's own table tests
 - Only the tables of that file are run; the common rows of the harness are not run in a derived repository.
 - The tests of the harness repository confirm that the common rows are correct.
 - doctor's C05 confirms that the generic rules are in effect through the bootstrap.
-- To fix a path that is specific to your repository for a rule that depends on facts of the working tree (whether the clone is the
-  owner of the DB), add a row to `[[owner]]`.
+- For a rule that depends on facts of the working tree (whether the clone is the owner of the DB), add a row to `[[owner]]`
+  when you want a test to hold what happens to a path specific to your repository.
 - A clone that has only a file in the Python form (`.py`) is treated like a clone without the file, and nothing is run.
 
 The table tests of the blocking side check not only deny but also that legitimate forms pass. Work stopped by a false positive costs

@@ -1957,8 +1957,8 @@ source = "0259dd97f83b"
 text = "{path} has a conflict mark (<<<<<<<) and cannot be read as TOML"
 
 [doctor.pin.conflict_fix]
-source = "fc5baf836fd4"
-text = "{problems}. In the middle of a rebase, run git rebase --skip if the conflicting commit is the automatic version-up commit, and git rebase --abort otherwise. In the middle of a merge, run git merge --abort. Do not edit the pin file directly: guard blocks it"
+source = "45bab480f4b5"
+text = "{problems}. {ways}"
 
 [doctor.pin.cannot_start]
 source = "2b6a7611e1f0"
@@ -4764,8 +4764,8 @@ source = "48854cae97b9"
 text = "To update by hand, run harness sync --to {latest}, run template apply if its \"next steps\" name it, and then commit. If the checks before the commit fail, correct what they report"
 
 [sync.auto.pin_conflict]
-source = "96f788f95c5e"
-text = "the version pin ({pin}) has a conflict marker (<<<<<<<) and cannot be read as TOML (mise also warns Invalid TOML for this file). The guard protects the pin file, so the agent does not fix it directly. In the middle of a rebase, if the conflicting commit is the automatic version-up commit, skip it with git rebase --skip and origin's pin stays. If another commit overlaps, go back with git rebase --abort (git merge --abort in the middle of a merge) and tell the Organizer. When done, check the pin with harness version"
+source = "19ed9d8e4c29"
+text = "the version pin ({pin}) has a conflict marker (<<<<<<<) and cannot be read as TOML (mise also warns Invalid TOML for this file). {ways}. If you went back with an abort, tell the Organizer. When done, check the pin with harness version"
 
 [sync.auto.origin_newer]
 source = "ed2f0cfae9e4"
@@ -12808,3 +12808,23 @@ text = "a claude or codex of another HOME is running, and this HOME has no recor
 [tmp_clean.gap_none_read]
 source = "1320f58a7bdc"
 text = "the command runs inside an agent session, but no running session is read (Claude keeps them in {dir})"
+
+[install.pin_conflict]
+source = "caaf2a78b605"
+text = "{dist} {version} is installed and starts. The version pin file ({conf_d}) has a conflict marker (<<<<<<<), so no version to pin is decided, and this clone has not been set up (core.hooksPath and the seeds). {ways}. After resolving it, run {entry} install again"
+
+[pin.conflict_ways]
+source = "cf0d2e3d8483"
+text = "In the middle of a rebase, run git rebase --skip if the conflicting commit is the automatic version-up commit, and git rebase --abort otherwise. In the middle of a merge, run git merge --abort. Do not edit the pin file directly: guard blocks it"
+
+[template.pin_conflict]
+source = "4a9423d11dec"
+text = "the version pin file ({conf_d}) has a conflict marker (<<<<<<<), so no pinned version is decided, and nothing is written. {ways}"
+
+[version.installed_conflict]
+source = "4322dedd29c0"
+text = "installed version: not checked, because the pin cannot be read"
+
+[version.pinned_conflict]
+source = "b871bf472582"
+text = "pinned version: unknown ({conf_d} has a conflict marker (<<<<<<<))"

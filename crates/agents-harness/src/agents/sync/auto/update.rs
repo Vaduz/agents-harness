@@ -37,8 +37,9 @@ fn auto_enabled() -> bool {
 fn pin_conflict_notice() -> String {
     msg!(
         "sync.auto.pin_conflict",
-        "バージョンの固定のファイル（{pin}）に衝突のマーカー（<<<<<<<）があり、TOML として読めない（mise もこのファイルを Invalid TOML と警告する）。固定のファイルは guard が守るので、エージェントは直接直さない。rebase の途中で、衝突した commit が自動のバージョンアップの commit なら、git rebase --skip で飛ばすと origin の固定が残る。ほかの commit が重なっているときは、git rebase --abort（merge の途中は git merge --abort）で戻し、Organizer に伝える。終えたら harness version で固定を確認する",
-        pin = pin::CONF_D
+        "バージョンの固定のファイル（{pin}）に衝突のマーカー（<<<<<<<）があり、TOML として読めない（mise もこのファイルを Invalid TOML と警告する）。{ways}。abort で戻したときは Organizer に伝える。終えたら harness version で固定を確認する",
+        pin = pin::CONF_D,
+        ways = pin::files::conflict_ways()
     )
 }
 

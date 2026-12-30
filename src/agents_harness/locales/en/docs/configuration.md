@@ -176,8 +176,9 @@ The reason the default is on is in agents-harness's decision record recall.
 `[git]` turns 6 git rules on or off: staging everything, pathspec, force push, `--no-verify`, a push that deletes a
 remote branch or mirrors, and a temporary index.
 
-For the following two keys of `[launch]`, the behavior is described in
-[Starting and managing sessions](./sessions.md#starting-and-managing-sessions).
+Of `[launch]`, the keys of the start arguments and the models are in
+[Starting and managing sessions / Start flags and models](./sessions.md#start-flags-and-models), and the keys of the number of
+Workers are in [The number of Workers](./sessions.md#the-number-of-workers). The following two keys are described here.
 
 - `worker_copy_files` is the list of files git does not track that are copied from the Organizer's clone to a
   Worker's clone when a Worker pane is opened or restarted. The paths are relative to the root of the clone.
@@ -299,7 +300,7 @@ Names that need not exist are declared in the declaration tables.
 # The `[watch]` section
 
 `[watch]` is the settings read by `harness watch` (the dashboard) and by the doctor item T15 (how far the versions of
-claude and codex are behind). The usage is in `harness watch -h` and in docs/dashboard.md of agents-harness. The keys
+claude and codex are behind). The usage is in `harness watch -h` and in docs/en/dashboard.md of agents-harness. The keys
 and defaults are in the list in [Keys and defaults](#keys-and-defaults).
 
 The display of the state of the machine and the update of the CLIs work with nothing written in `[watch]`.
@@ -577,7 +578,8 @@ doctor) has Japanese and English. Text not yet translated is shown in Japanese, 
 The display language is the first value decided in the following order. The decision is defined in
 crates/agents-harness/src/i18n/language.rs of agents-harness.
 
-1. `AGENTS_HARNESS_LANG` (`ja` or `en`). A value that names no language is treated as absent, and the next is used.
+1. `AGENTS_HARNESS_LANG` (`ja` or `en`; a form such as `ja_JP.UTF-8` is read too). A value that names no language is treated as
+   absent, and the next is used.
 2. The first one that is not empty of `LC_ALL`, `LC_MESSAGES` and `LANG`, in this order (`ja_JP.UTF-8` gives ja,
    `en_US.UTF-8` gives en). `C`, `C.UTF-8`, `POSIX` and unsupported languages mean "not specified": the later
    variables are not looked at and the next step is used (the POSIX convention).

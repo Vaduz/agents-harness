@@ -190,6 +190,7 @@ mise settings set github.credential_command 'gh auth token --hostname github.com
    - It shows the lines that will change and asks for confirmation (Y/n) before writing. Only the lines of the keys you answered are written; other lines do not change.
    - For a single key, read it with `harness config get <section>.<key>` and write it with `harness config set <section>.<key> <value>`. With `--check` it only shows the lines that would change and writes nothing.
    - You can also edit `.config/agent-harness.toml` directly. Write only the lines of the values you use.
+   - Guard rules whose targets differ from repository to repository (the confirmation before posting, publishing and deploying scripts, the protection of database files and so on) do not apply until you write values under `[guard]` in the same file. The questions of `harness config` do not include them.
 
    Usage is in [docs/en/commands.md / config](./commands.md#config) (the output of `harness config -h`).
 
