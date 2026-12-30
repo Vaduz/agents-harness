@@ -1452,7 +1452,7 @@ en_hash = "f13c04de6913"
 file = "src/agents_harness/template/.config/eslint.config.mjs.seed"
 ja = ""
 en = ""
-ja_hash = "97613e8c6b53"
+ja_hash = "57ba65323942"
 en_hash = "664eaf48d72f"
 
 [[section]]
@@ -1648,8 +1648,8 @@ en_hash = "4c7bf3099dc6"
 file = "src/agents_harness/template/docs/harness/overview.md.seed"
 ja = "更新を受け取る"
 en = "receiving-updates"
-ja_hash = "3f8d459fc5c2"
-en_hash = "35e462e67568"
+ja_hash = "bb12acfc1520"
+en_hash = "c05deabe9bb0"
 
 [[section]]
 file = "src/agents_harness/template/docs/harness/overview.md.seed"
