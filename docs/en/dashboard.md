@@ -67,7 +67,7 @@ Write the settings in `[watch]` of `.config/agent-harness.toml`. The keys and th
 
 # What you see
 
-From the top, the screen shows ssh-agent, the machine, quotas, sessions, service status, CLI versions, and the event log. When you turn on [clone groups](#clone-groups), a `REPO` line is added at the very top, and the rows of the dev servers below the machine.
+From the top, the screen shows ssh-agent, the machine, quotas, sessions, service status, CLI versions, and the event log. When you turn on [clone groups](#clone-groups), a `REPO` line is added at the very top, and the rows of the dev servers below the machine. When the settings file cannot be read, the row that says why comes above all of them.
 
 The screen follows the size of the terminal. What does not fit in the height is left out from the bottom. When the size cannot be read, as when the output is piped, it is treated as 30 rows high and 100 columns wide.
 

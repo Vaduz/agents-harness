@@ -349,7 +349,8 @@ mod tests {
         // Failing example: the file cannot be read. The row is above the repository, so a short terminal does not cut it.
         panel.settings_file = Some("cannot be read".to_string());
         let drawn = text(&panel, &layout(120, Some(12)));
-        assert!(drawn.contains("cannot be read"), "{drawn}");
+        let row = drawn.find("cannot be read").expect("the row");
+        assert!(row < drawn.find("REPO").expect("the repository row"), "{drawn}");
     }
 
     #[test]

@@ -157,7 +157,6 @@ impl WatchPanel {
             "quotaSessions": self.quota_sessions.iter().map(QuotaSessionModeRow::to_json).collect::<Vec<_>>(),
             "versions": self.versions.iter().map(ToolVersionRow::to_json).collect::<Vec<_>>(),
             "selfVersion": self.self_version,
-            "settingsFile": self.settings_file,
         })
     }
 }
@@ -189,7 +188,6 @@ mod tests {
                 "servers",
                 "services",
                 "sessions",
-                "settingsFile",
                 "ssh",
                 "startedAtMs",
                 "tasks",

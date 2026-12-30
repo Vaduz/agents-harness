@@ -192,7 +192,6 @@ fn once_json_is_the_panel_with_the_sessions_read_and_the_quota_filled() {
             "servers",
             "services",
             "sessions",
-            "settingsFile",
             "ssh",
             "startedAtMs",
             "tasks",
@@ -731,7 +730,6 @@ fn once_says_which_settings_are_not_used() {
     };
     let panel = read();
     assert_eq!(said(&panel), Vec::<String>::new());
-    assert!(panel["settingsFile"].is_null());
 
     fs::write(root.join(CONFIG), config("\"claude\"", "\"broken\"")).unwrap();
     let panel = read();
@@ -745,14 +743,12 @@ fn once_says_which_settings_are_not_used() {
         lines[1].contains("\"broken\"") && lines[1].contains("<name>=<page URL>"),
         "{lines:?}"
     );
-    assert!(panel["settingsFile"].is_null());
 
     // A single run says an unreadable file once, on standard error, and not again in the panel.
     fs::write(root.join(CONFIG), "[watch\n").unwrap();
     let done = run(&root, &["watch", "--once", "--json"], &path, &home);
     assert_eq!(text(&done.stderr).matches(CONFIG).count(), 1, "{}", text(&done.stderr));
     let panel = common::json_of(&done);
-    assert!(panel["settingsFile"].is_null());
     assert_eq!(said(&panel), Vec::<String>::new());
 
     // `pull` is off and no valid server is left: the line is there, and nothing of the clone group is shown or started. Passing example: no server entry.
