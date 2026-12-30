@@ -77,7 +77,7 @@ impl Seeds {
                 if !unapplied.is_empty() {
                     step.push(msg!(
                         "sync.seeds_behind_unapplied",
-                        "次のファイルは適用できず、そのまま残る（template apply は終了コード 1 で終わる）。手で直してから template apply --resolved <パス> で記録する。直すまで、そのファイルのリンクで commit 前のチェックが失敗することがある。"
+                        "次のファイルは適用できず、そのまま残る（template apply は終了コード 1 で終わる）。直し方は、template apply の「次にすること」に出る。直すまで、そのファイルのリンクで commit 前のチェックが失敗することがある。"
                     ));
                     step.extend(unapplied.iter().cloned());
                 }
@@ -86,7 +86,7 @@ impl Seeds {
             Self::Unapplied(unapplied) => Some(with(
                 msg!(
                     "sync.seeds_unapplied",
-                    "次の seed は template apply で適用できない（理由は .agents/harness/bin/bootstrap template apply --check で確認する）。直してから template apply --resolved <パス> で記録する。意図して変えたファイルも同じで、以後適用しないなら template apply --decline <単位> を実行する。どちらかをするまで、毎回このように出る。"
+                    "次の seed は適用できない。.agents/harness/bin/bootstrap template apply を実行すると、終了コード 1 で終わり、これらのファイルは変えず、確認用の結果を tmp/ の下に出力して、直し方を「次にすること」に出す。意図して変えたファイルは、--resolved で記録するか、--decline <単位> で単位を断る。どちらかをするまで、毎回このように出る。"
                 ),
                 unapplied,
             )),

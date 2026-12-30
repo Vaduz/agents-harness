@@ -5047,12 +5047,12 @@ source = "26b793793ffb"
 text = "cannot tell whether the seeds are older than this version: {why}"
 
 [sync.seeds_unapplied]
-source = "f254df860a86"
-text = "template apply cannot apply these seeds (.agents/harness/bin/bootstrap template apply --check shows why). Correct them, then record them with template apply --resolved <path>; the same for a file that you changed on purpose, or decline the unit with template apply --decline <unit> to apply it no more. Until you do one of the two, this is said every time."
+source = "5ca6f7b31147"
+text = "These seeds cannot be applied. .agents/harness/bin/bootstrap template apply ends with 1, leaves these files as they are, writes the results to look at under tmp/, and says in its \"next steps\" how to correct them. For a file that you changed on purpose, record it with --resolved, or decline the unit with --decline <unit>. Until you do one of the two, this is said every time."
 
 [sync.seeds_behind_unapplied]
-source = "b95dc254a8f3"
-text = "These files cannot be applied and stay as they are (template apply ends with 1). Correct them by hand, then record them with template apply --resolved <path>. Until then, links in them can fail the checks before the commit."
+source = "ea94474b9361"
+text = "These files cannot be applied and stay as they are (template apply ends with 1). The \"next steps\" of template apply say how to correct them. Until then, links in them can fail the checks before the commit."
 
 [sync.seeds_behind]
 source = "51c5d0f7c075"

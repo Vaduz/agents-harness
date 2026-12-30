@@ -1501,7 +1501,11 @@ fn next_steps_name_template_apply_only_when_the_seeds_are_behind() {
     symlink("adr/README.md", tree.path(SEED)).expect("symlink");
     let out = next();
     assert!(!out.contains(APPLY_STEP) && out.contains(SEED), "{out}");
-    assert!(out.contains("template apply --resolved"), "{out}");
+    // It sends the reader to `template apply`, which writes the results to look at and says how to correct each file.
+    assert!(
+        out.contains(".agents/harness/bin/bootstrap template apply を実行すると"),
+        "{out}"
+    );
 
     // With another file to write, both are said.
     fs::remove_file(tree.path("docs/adr/README.md")).expect("cannot remove");
