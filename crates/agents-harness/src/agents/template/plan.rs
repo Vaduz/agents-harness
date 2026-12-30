@@ -53,6 +53,12 @@ pub enum Action {
     /// the derived repository, and there is no other base either (the object was lost after recording with
     /// `--resolved`, or it was applied in another clone).
     LostBase,
+    /// The file is a template version other than the one in the record, and the version in the record cannot serve as
+    /// the base, so whether the repository set it back cannot be merged: nothing is written (→
+    /// docs/decisions/template.md#記録より古いバージョンを基点にしてテンプレートの過去のバージョンと同じファイルをマージしない). `older` is whether
+    /// the column of versions shows that the file is older than the version in the record. It is false when the version
+    /// in the record is not in the column.
+    OtherVersion { older: bool },
     /// `--resolved`. Record the current bundled version as taken in, as something fixed by hand (the file is not
     /// changed; → docs/decisions/template.md#template-apply---resolved-は同梱の今のバージョンを記録する).
     Resolved,
@@ -94,6 +100,7 @@ impl Action {
             Action::Conflict(..)
                 | Action::NoBase
                 | Action::LostBase
+                | Action::OtherVersion { .. }
                 | Action::OtherLanguage(_)
                 | Action::Broken(_)
                 | Action::Unmergeable(_)
@@ -101,7 +108,7 @@ impl Action {
     }
 
     /// A short name of the handling (shown in the message for a usage error).
-    fn describe(&self) -> String {
+    pub(in crate::agents) fn describe(&self) -> String {
         match self {
             Action::Place => msg!("template.describe_place", "この clone に無い"),
             Action::Deleted => msg!("template.describe_deleted", "適用した記録があり、削除したファイル"),
@@ -114,6 +121,12 @@ impl Action {
             Action::Conflict(..) => msg!("template.describe_conflict", "衝突"),
             Action::NoBase => msg!("template.describe_no_base", "基点が無い"),
             Action::LostBase => msg!("template.describe_lost_base", "前に反映したバージョンの内容が無い"),
+            Action::OtherVersion { older: true } => {
+                msg!("template.describe_older_version", "記録より古いバージョンと一致する")
+            }
+            Action::OtherVersion { older: false } => {
+                msg!("template.describe_other_version", "記録と別のバージョンと一致する")
+            }
             Action::Unmergeable(why) => msg!("template.describe_unmergeable", "適用できない: {why}", why = why),
             Action::Resolved => msg!("template.describe_resolved", "手動で直したと記録する"),
             Action::OtherLanguage(lang) => msg!(
@@ -130,12 +143,18 @@ impl Action {
         }
     }
 
-    /// Whether it can be recorded with `--resolved` (no base, or a conflict. A file of a changed language and a file
-    /// whose merge result cannot be read can also be fixed by hand and recorded).
+    /// Whether it can be recorded with `--resolved` (no base, or a conflict. A file of another version than the one in
+    /// the record, a file of a changed language and a file whose merge result cannot be read can also be fixed by hand
+    /// and recorded).
     fn resolvable(&self) -> bool {
         matches!(
             self,
-            Action::Conflict(..) | Action::NoBase | Action::LostBase | Action::OtherLanguage(_) | Action::Broken(_)
+            Action::Conflict(..)
+                | Action::NoBase
+                | Action::LostBase
+                | Action::OtherVersion { .. }
+                | Action::OtherLanguage(_)
+                | Action::Broken(_)
         )
     }
 
@@ -162,9 +181,10 @@ impl Action {
         }
     }
 
-    /// Whether this is a file with no base, which `init` asks about (the unit is an error until the user chooses).
+    /// Whether this is a file with no base it can be merged over, which `init` asks about (the unit is an error until
+    /// the user chooses).
     pub fn lacks_base(&self) -> bool {
-        matches!(self, Action::NoBase | Action::LostBase)
+        matches!(self, Action::NoBase | Action::LostBase | Action::OtherVersion { .. })
     }
 
     /// Whether to write the blob name of the current version of the path in the record (files that were applied). For a
@@ -173,6 +193,17 @@ impl Action {
     pub fn records(&self) -> bool {
         !(self.is_error() || *self == Action::Deleted)
     }
+}
+
+/// A merge of an edited file whose base is not the version in the record and is not known to be at least as new: the
+/// content of that version cannot be used, so lines that the repository removed can come back. It is said next to the
+/// file.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct OlderBase {
+    /// The blob name of the base, shortened as in the label of the conflict markers.
+    pub base: String,
+    /// Whether the version in the record is in the column of versions (then the base is older than it).
+    pub listed: bool,
 }
 
 /// How a unit is handled.
@@ -285,6 +316,8 @@ pub struct Plan {
     /// Files the same as the current bundled version that the record newly holds or changes in this run (they are not
     /// written, but they go into the commit with the record; → docs/decisions/template.md#seed-を当てる途中で書けなくなったときは戻さず打ち直しで収束させる).
     pub adopted: Vec<String>,
+    /// Edited files that are merged over another base than the version in the record (see `OlderBase`), by path.
+    pub older_bases: BTreeMap<String, OlderBase>,
 }
 
 impl Plan {
@@ -332,6 +365,8 @@ mod tests {
             Action::Conflict(Vec::new(), 2),
             Action::NoBase,
             Action::LostBase,
+            Action::OtherVersion { older: true },
+            Action::OtherVersion { older: false },
             Action::Resolved,
             Action::OtherLanguage(Lang::ALL[0]),
             Action::Broken(Vec::new()),

@@ -150,7 +150,7 @@ pub fn apply(dst: &Path, source: &Source, plan: &Plan) -> Result<(), String> {
     for (rel, action) in plan.files() {
         match action {
             Action::Conflict(merged, _) | Action::Broken(merged) => write_file(&folder.join(rel), merged)?,
-            Action::NoBase | Action::LostBase | Action::OtherLanguage(_) => {
+            Action::NoBase | Action::LostBase | Action::OtherVersion { .. } | Action::OtherLanguage(_) => {
                 write_file(&folder.join(rel), &source.files[rel])?;
             }
             _ => {}

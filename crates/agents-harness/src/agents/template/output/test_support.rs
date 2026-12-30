@@ -40,6 +40,7 @@ pub fn plan_of<S: Into<String>>(files: Vec<(S, Action)>, record_changed: bool) -
         record: Record::default(),
         record_changed,
         adopted: Vec::new(),
+        older_bases: BTreeMap::new(),
     }
 }
 

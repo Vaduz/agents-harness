@@ -75,6 +75,15 @@ pub fn error_step(plan: &Plan) -> Option<Vec<String>> {
     }
     if plan
         .files()
+        .any(|(_, action)| matches!(action, Action::OtherVersion { .. }))
+    {
+        step.push(msg!(
+            "template.error_other_version",
+            "- 記録と別のバージョンと一致するファイルは、今の内容を残すなら harness template apply --resolved <パス> で記録し、同梱のバージョンにするなら下の --overwrite を使う"
+        ));
+    }
+    if plan
+        .files()
         .any(|(_, action)| matches!(action, Action::OtherLanguage(_)))
     {
         step.push(msg!(
@@ -279,7 +288,9 @@ pub(in crate::agents::template) fn report(plan: &Plan, staged: &Result<usize, St
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::agents::template::output::list::older_base_note;
     use crate::agents::template::output::test_support::plan_of;
+    use crate::agents::template::plan::OlderBase;
 
     /// A plan with one unit holding `actions`, and a record that changed (`record_changed`) or not.
     fn plan_with(actions: Vec<Action>, record_changed: bool, record_existed: bool) -> Plan {
@@ -298,6 +309,43 @@ mod tests {
         let plan = plan_with(vec![Action::Place, Action::Place, Action::Same], false, true);
         assert_eq!(count_actions(&plan, |action| *action == Action::Place), 2);
         assert_eq!(count_actions(&plan, |action| *action == Action::Overwrite), 0);
+    }
+
+    #[test]
+    fn error_step_has_its_own_item_for_a_file_of_another_version() {
+        // Passing example: the item of the file of another version, and not the one for a file with no base.
+        let plan = plan_with(vec![Action::OtherVersion { older: true }], false, true);
+        let step = error_step(&plan).unwrap().join("\n");
+        assert!(
+            step.contains("記録と別のバージョンと一致するファイル") && step.contains("--resolved"),
+            "{step}"
+        );
+        assert!(
+            !step.contains("基点（3 方向マージの基にする内容）が無いファイル"),
+            "{step}"
+        );
+        // Failing example: without such a file the item is not there.
+        let plan = plan_with(vec![Action::NoBase], false, true);
+        assert!(!error_step(&plan).unwrap().join("\n").contains("記録と別のバージョン"));
+    }
+
+    #[test]
+    fn the_note_of_an_older_base_is_said_under_its_file_only() {
+        let mut plan = plan_of(vec![("doc.md", Action::Merge(Vec::new()))], true);
+        let note = |listed| OlderBase {
+            base: "0123456789ab".to_string(),
+            listed,
+        };
+        // Failing example: a plan with no older base says nothing.
+        assert_eq!(older_base_note(&plan, "doc.md"), None);
+        // Passing examples: the file, the base and why, which differs for a version that is not in the column.
+        plan.older_bases.insert("doc.md".to_string(), note(true));
+        let listed = older_base_note(&plan, "doc.md").unwrap();
+        assert!(listed.contains("doc.md") && listed.contains("0123456789ab") && listed.contains("より古いバージョン"));
+        plan.older_bases.insert("doc.md".to_string(), note(false));
+        let unlisted = older_base_note(&plan, "doc.md").unwrap();
+        assert!(unlisted.contains("一覧に無い") && !unlisted.contains("より古い"));
+        assert_eq!(older_base_note(&plan, "other.md"), None);
     }
 
     #[test]

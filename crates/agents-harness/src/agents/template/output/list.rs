@@ -65,6 +65,16 @@ pub fn file_label(action: &Action) -> Option<String> {
             "基点が無い（記録にある前のバージョンの内容が、この clone の git に無い。同梱のバージョンを {folder}/ に出力する）",
             folder = seed_merge_rel()
         ),
+        Action::OtherVersion { older: true } => msg!(
+            "template.action_older_version",
+            "記録にあるバージョンより古いバージョンと一致する（記録にあるバージョンの内容をこの clone の git から読めないので、3 方向マージしない。ファイルは変えず、同梱のバージョンを {folder}/ に出力する）",
+            folder = seed_merge_rel()
+        ),
+        Action::OtherVersion { older: false } => msg!(
+            "template.action_other_version",
+            "記録にあるのと別のバージョンと一致する（このリポジトリがそのバージョンに戻したのかを、この clone では判定できないので、3 方向マージしない。ファイルは変えず、同梱のバージョンを {folder}/ に出力する）",
+            folder = seed_merge_rel()
+        ),
         Action::Resolved => msg!(
             "template.action_resolved",
             "手動で直したと記録する（--resolved。ファイルは変えない）"
@@ -92,6 +102,28 @@ pub fn file_label(action: &Action) -> Option<String> {
             kept = kept
         ),
         Action::Same | Action::Taken | Action::Deleted => return None,
+    })
+}
+
+/// The line under a file that is merged over another base than the version in the record. None for the other files.
+pub fn older_base_note(plan: &Plan, rel: &str) -> Option<String> {
+    let note = plan.older_bases.get(rel)?;
+    Some(if note.listed {
+        msg!(
+            "template.note_older_base",
+            "注意: 記録にあるバージョンの内容がこの clone の git に無いので、より古いバージョン（{base}）を基点にした。このリポジトリが削除した行が戻ることがあるので、{rel} の差分を確認する（適用できないときは、{folder}/ の下の結果を確認する）",
+            base = note.base,
+            rel = rel,
+            folder = seed_merge_rel()
+        )
+    } else {
+        msg!(
+            "template.note_unlisted_base",
+            "注意: 記録にあるバージョンが、このハーネスが持つ過去のバージョンの一覧に無いので、別のバージョン（{base}）を基点にした。このリポジトリが削除した行が戻ることがあるので、{rel} の差分を確認する（適用できないときは、{folder}/ の下の結果を確認する）",
+            base = note.base,
+            rel = rel,
+            folder = seed_merge_rel()
+        )
     })
 }
 
@@ -155,6 +187,9 @@ pub fn render(plan: &Plan, checking: bool) {
         for (rel, action) in &unit.files {
             if let Some(label) = file_label(action) {
                 println!("    {label}: {rel}");
+            }
+            if let Some(note) = older_base_note(plan, rel) {
+                println!("      {note}");
             }
         }
     }

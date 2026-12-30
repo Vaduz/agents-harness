@@ -5,7 +5,7 @@ use std::path::Path;
 
 use crate::agents::pinned;
 use crate::agents::template::command::write_and_report;
-use crate::agents::template::output::list::{file_label, render, summary};
+use crate::agents::template::output::list::{file_label, older_base_note, render, summary};
 use crate::agents::template::plan::{Options, Plan};
 use crate::agents::template::ready::ready;
 use crate::delivery::template_ledger::record::RECORD;
@@ -32,7 +32,7 @@ pub fn description() -> String {
 次のときは seed を適用せず、理由を表示する:
 - CI の中。環境変数 CI か GITHUB_ACTIONS があり、空・false・0 でないとき。
 - 適用の記録 .config/agent-harness-template.toml が無い clone。harness template apply で適用する。
-- Claude Code on the web のセッション（環境変数 CLAUDE_CODE_REMOTE が true）。差があれば、適用する手順と、適用できないファイルの名前と理由を表示する。実行中のバージョンが固定と違うときは、差を比較しない。差が無ければ「差は無い」の 1 行を表示する。
+- Claude Code on the web のセッション（環境変数 CLAUDE_CODE_REMOTE が true）。差があれば、適用する手順と、適用できないファイルの名前と理由を表示する。記録にあるのと別のバージョンを基点にするファイルには、その注意を表示する。実行中のバージョンが固定と違うときは、差を比較しない。差が無ければ「差は無い」の 1 行を表示する。
 - 固定したバージョンの実行ファイルを起動できないとき。
 
 実行中の実行ファイルが固定したバージョンのものでなければ、seed の適用は固定したバージョンの template apply に任せる。差が無ければ要約の 1 行だけを表示し、書くファイルか適用できないファイルがあれば template apply と同じ内容を表示する。上書きのフラグは無い（harness template apply --overwrite を使う）。
@@ -264,9 +264,14 @@ fn report_without_applying(dst: &Path, runs_here: bool) {
             summary = summary(&plan)
         )
     );
-    for (rel, action) in plan.files().filter(|(_, action)| action.is_error()) {
-        if let Some(label) = file_label(action) {
+    for (rel, action) in plan.files() {
+        if action.is_error()
+            && let Some(label) = file_label(action)
+        {
             println!("  {label}: {rel}");
+        }
+        if let Some(note) = older_base_note(&plan, rel) {
+            println!("  {note}");
         }
     }
 }
