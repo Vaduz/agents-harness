@@ -1,4 +1,4 @@
-//! Decision table for the named paths of the commands that read them (lint, ts-syntax, terms, claims, markup): an entry
+//! Decision table for the named paths of the commands that read them (lint, ts-syntax, docs, terms, claims, markup): an entry
 //! that `git ls-files` lists but that has no text of its own (a symlink to a directory, a submodule) is skipped, and
 //! what else cannot be read is not a pass (→
 //! docs/decisions/architecture.md#余分な引数と読み取れない指定ファイルは通したことにしない).
@@ -17,7 +17,7 @@ use std::process::Command;
 use common::{Scratch, bare_path, bin, fake_bin, git, git_tree, text, write};
 
 /// (command, extension of the files it reads, body with a finding, body without).
-fn commands() -> [(&'static str, &'static str, String, &'static str); 5] {
+fn commands() -> [(&'static str, &'static str, String, &'static str); 6] {
     [
         ("lint", "sh", "echo\n".to_string(), "echo\n"),
         (
@@ -33,6 +33,7 @@ fn commands() -> [(&'static str, &'static str, String, &'static str); 5] {
             "# s\n\nリリースの起こし直しをする。\n".to_string(),
             "# s\n",
         ),
+        ("docs", "md", "# s\n\n[x](no-such.md)\n".to_string(), "# s\n"),
         ("claims", "md", "# s\n\n`MISSING_NAME`\n".to_string(), "# s\n"),
         ("markup", "md", "# s\n\n| a |\n| - |\n".to_string(), "# s\n"),
     ]

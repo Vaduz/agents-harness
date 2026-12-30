@@ -161,7 +161,7 @@ Exit codes (with a registered command, that command's exit code):
     127  bun is missing'''
 
 [docs.help]
-source = "fe7c776cce8e"
+source = "d0d705e79aad"
 text = '''
 Checks that the paths, links and headings referred to in documents exist, prints the problems, and ends with exit code 1 if there are any.
 
@@ -192,6 +192,8 @@ What it does not check:
 - The inside of files distributed by the harness (as targets of references, they count as existing).
 
 With [docs] enabled = false, nothing is checked.
+
+A given path that is a symlink to a directory or a submodule is skipped without a finding.
 
 Exit codes:
     0  no problem

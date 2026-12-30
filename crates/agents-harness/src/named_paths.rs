@@ -1,5 +1,5 @@
 //! The one judgment about a path named on a command line that is no file but is no mistake either, shared by the commands
-//! that read the named files (lint, ts-syntax, terms, claims, markup). `git ls-files` lists such entries, so a script that
+//! that read the named files (lint, ts-syntax, docs, terms, claims, markup). `git ls-files` lists such entries, so a script that
 //! passes its output names them
 //! (→ docs/decisions/architecture.md#余分な引数と読み取れない指定ファイルは通したことにしない).
 

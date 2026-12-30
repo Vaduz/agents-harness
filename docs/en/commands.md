@@ -842,6 +842,8 @@ What it does not check:
 
 With [docs] enabled = false, nothing is checked.
 
+A given path that is a symlink to a directory or a submodule is skipped without a finding.
+
 Exit codes:
     0  no problem
     1  there are problems
