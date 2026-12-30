@@ -171,3 +171,18 @@ fn a_marked_launch_does_not_pass_the_marker_to_a_step_it_starts() {
         "unset\n"
     );
 }
+
+#[test]
+fn the_notice_of_the_handover_is_english_for_watch_and_not_for_its_help_or_for_sessions() {
+    // The notice is written before the subcommand is dispatched, with the display language Japanese. Passing example: `watch` (the unknown flag ends it at
+    // once). Failing examples: `watch -h` and `sessions`, which stay in the display language.
+    let scratch = Scratch::new("handover-watch");
+    let root = derived(&scratch, "v0.0.1", false);
+    let stderr = |args: &[&str]| text(&run(&root, args, false).stderr);
+    let watch = stderr(&["watch", "--nope"]);
+    assert!(watch.contains("cannot be handed over"), "{watch}");
+    assert!(!watch.contains("引き継"), "{watch}");
+    for args in [&["watch", "-h"][..], &["sessions", "--nope"]] {
+        assert!(stderr(args).contains("引き継げない"), "{args:?}");
+    }
+}

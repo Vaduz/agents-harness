@@ -12,6 +12,8 @@ The dashboard does more than display. While it runs, it does the following on it
 
 Below is an example of the screen. The names, plans, and values are made up.
 
+What `harness watch` prints is in English whatever the display language is (`AGENTS_HARNESS_LANG`, the locale variables, and the setting `[language]`): the screen, the list shown by `h`, the questions and results of the operations, the event log and `watch.jsonl`, `--once`, the lines printed without a terminal, and the messages about wrong arguments and settings. Only the description shown by `harness watch -h` is in the display language.
+
 ```text
 ╭─ harness watch 2.54.1  10:00:00  up 1m ────────────────────────────────────────────────────────────────────────────╮
 │ SSH      ssh-agent: 1 key(s) loaded                                                                                │

@@ -208,8 +208,9 @@ pub fn decided() -> Option<&'static Decision> {
 
 static FORCED: OnceLock<Lang> = OnceLock::new();
 
-/// Fixes the display language of this process to English, whatever the environment and the config say. `harness message` and `harness tasks` call it before they print, so that
-/// their notices and results are English in a repository whose display language is Japanese (→ docs/decisions/i18n.md#harness-message-と-harness-tasks-の出力は表示の言語に依らず英語にし応答の言語は役割ごとに設定で選ぶ).
+/// Fixes the display language of this process to English, whatever the environment and the config say. `harness message`, `harness tasks` and `harness watch` call it before they print, so that
+/// their notices, results and screen are English in a repository whose display language is Japanese (→ docs/decisions/i18n.md#harness-message-と-harness-tasks-の出力は表示の言語に依らず英語にし応答の言語は役割ごとに設定で選ぶ,
+/// docs/decisions/i18n.md#harness-watch-の画面とイベントログは表示の言語に依らず英語にする).
 pub fn force_english() {
     let _ = FORCED.set(Lang::En);
 }

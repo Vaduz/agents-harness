@@ -8,6 +8,8 @@ use std::path::Path;
 use std::process::Command;
 use std::time::Duration;
 
+use crate::i18n::Lang;
+use crate::i18n::language;
 use crate::msg;
 use crate::process;
 use crate::process::group::run_capped;
@@ -85,6 +87,16 @@ pub(super) fn try_with(root: &Path, args: &[&str], non_interactive: bool, limit:
         run_capped(&mut command(root, args, non_interactive), limit, MAX_OUTPUT_BYTES),
         args,
     )
+}
+
+/// The merge of the pull. A merge that writes a merge commit runs the repository's `commit-msg` hook, which the harness installs and whose words reach the event log, so
+/// the harness under it is told to speak English like the rest of the watch
+/// (→ docs/decisions/i18n.md#harness-watch-の画面とイベントログは表示の言語に依らず英語にする). Only this command is told: what the watch starts otherwise keeps the language it has.
+pub(super) fn try_merge(root: &Path, commit: &str) -> TryGit {
+    let args = ["merge", "--no-edit", commit];
+    let mut command = command(root, &args, false);
+    command.env(language::ENV, Lang::En.code());
+    finish(run_capped(&mut command, MERGE, MAX_OUTPUT_BYTES), &args)
 }
 
 /// Runs git where failure is an ordinary outcome.

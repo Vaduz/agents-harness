@@ -11,7 +11,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
-use crate::watch::io::git::{MERGE, TryGit, run_git, try_git, try_with};
+use crate::watch::io::git::{TryGit, run_git, try_git, try_merge};
 
 /// What is left behind by a merge that failed.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -58,7 +58,7 @@ pub fn attempt(root: &Path, commit: &str) -> Result<(), Box<Failed>> {
         None => resolve(root, commit),
     };
     let before = index(root);
-    let merged = try_with(root, &["merge", "--no-edit", commit], false, MERGE);
+    let merged = try_merge(root, commit);
     if merged.ok {
         return Ok(());
     }

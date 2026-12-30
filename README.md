@@ -146,7 +146,7 @@ Details: [docs/en/dashboard.md / Operating the tmux session from a browser](./do
 
 `harness watch` shows the agent sessions on this machine, usage quotas, CLI versions, service status and ssh-agent on one screen. So you notice before a quota runs out. You can also restart panes and development servers from the screen.
 
-This is an example of the screen. The names, plans and values are made up, and part of the event log is left out. The text is what the English display shows.
+This is an example of the screen. The names, plans and values are made up, and part of the event log is left out. The screen and the event log are in English whatever the display language is.
 
 ```text
 ╭─ harness watch 2.54.1  10:00:00  up 1m ────────────────────────────────────────────────────────────────────────────╮

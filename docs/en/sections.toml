@@ -83,8 +83,8 @@ en_hash = "26e17e50c797"
 file = "README.ja.md"
 ja = "状況を-1-画面で見る"
 en = "see-everything-on-one-screen"
-ja_hash = "04ff71a9d434"
-en_hash = "41ed545fb505"
+ja_hash = "f4f019abb397"
+en_hash = "b3962230e9d7"
 
 [[section]]
 file = "README.ja.md"
@@ -202,8 +202,8 @@ en_hash = "ffab93a5ce1c"
 file = "docs/dashboard.md"
 ja = "dashboardharness-watch"
 en = "dashboard-harness-watch"
-ja_hash = "c755650946e1"
-en_hash = "e516c6fd228d"
+ja_hash = "84ed384dea65"
+en_hash = "4042a775acf7"
 
 [[section]]
 file = "docs/dashboard.md"
@@ -223,7 +223,7 @@ en_hash = "795be81cfd45"
 file = "docs/dashboard.md"
 ja = "セッションの行"
 en = "session-rows"
-ja_hash = "11f114713f2e"
+ja_hash = "799d10e367b6"
 en_hash = "7389cf385bff"
 
 [[section]]
@@ -335,7 +335,7 @@ en_hash = "4aff56269589"
 file = "docs/dashboard.md"
 ja = "pull-の外で-head-が進んだとき"
 en = "when-head-advances-outside-a-pull"
-ja_hash = "5e78b7288bb2"
+ja_hash = "95f8c4f2e777"
 en_hash = "8556aba35b1b"
 
 [[section]]
@@ -356,7 +356,7 @@ en_hash = "c12a24fd0104"
 file = "docs/dashboard.md"
 ja = "dev-サーバ"
 en = "dev-servers"
-ja_hash = "6e25ecce4ef0"
+ja_hash = "e6f7ee3eea5a"
 en_hash = "88215166dbf8"
 
 [[section]]
@@ -412,7 +412,7 @@ en_hash = "c71771b64a24"
 file = "docs/dashboard.md"
 ja = "クォータのウィンドウを開ける送信"
 en = "the-send-that-opens-a-quota-window"
-ja_hash = "0e5de24b63d9"
+ja_hash = "ccb68aa74114"
 en_hash = "adb615d7f6ab"
 
 [[section]]

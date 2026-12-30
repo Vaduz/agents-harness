@@ -1,7 +1,7 @@
 //! The scenes that check `harness watch` and `harness sessions` together: the help of both, that neither starts anything outside the process, the refusal of arguments that cannot be read, and the session with no conversation record
 //! (a scene that checks two targets is one pair and is not cut in two, which would change the scene and the values it asserts).
 
-use super::support::{CONFIG, FakeClone, bar_of, codex_calls, listing, put_live_session, run, setup};
+use super::support::{CONFIG, FakeClone, bar_of, codex_calls, command, listing, put_live_session, run, setup};
 use crate::common;
 use crate::common::{Scratch, text};
 use std::fs;
@@ -23,6 +23,59 @@ fn help_is_shown_for_both_subcommands_and_listed_in_the_table() {
             table.lines().any(|line| line.trim_start().starts_with(name)),
             "{name} is not in the table: {table}"
         );
+    }
+}
+
+/// Whether `text` has a character of Japanese (kana, kanji, or the full-width marks).
+fn has_japanese(text: &str) -> bool {
+    text.chars()
+        .any(|c| matches!(c, '\u{3000}'..='\u{30ff}' | '\u{4e00}'..='\u{9fff}' | '\u{ff00}'..='\u{ff60}'))
+}
+
+#[test]
+fn watch_is_in_english_and_its_help_and_sessions_are_not_in_every_japanese_setting() {
+    let scratch = Scratch::new("watch-english");
+    let FakeClone { root, path, home, .. } = setup(&scratch, &[(CONFIG, "[language]\nrepository = \"ja\"\n")]);
+    // A second clone whose setting stops the run.
+    let other = Scratch::new("watch-english-settings");
+    let settings = "[language]\nrepository = \"ja\"\n[watch]\nquota_session_at = [\"25:00\"]\n";
+    let refused = setup(&other, &[(CONFIG, settings)]);
+    // The display language is Japanese in each: the variable of the harness, the locale, and (with a locale that names none) the settings.
+    let environments: [(&str, Option<&str>); 3] = [("ja", None), ("", Some("ja_JP.UTF-8")), ("", Some("C.UTF-8"))];
+    for (harness_lang, locale) in environments {
+        let ran_in = |root: &std::path::Path, args: &[&str]| {
+            let mut command = command(root, args, &path, &home, harness_lang);
+            if let Some(locale) = locale {
+                command.env("LANG", locale);
+            }
+            let done = command.output().expect("cannot start");
+            (done.status.code(), text(&done.stdout), text(&done.stderr))
+        };
+        let ran = |args: &[&str]| ran_in(&root, args);
+        // Passing examples (English): the panel, a refused argument, and a refused setting.
+        let (code, out, err) = ran(&["watch", "--once"]);
+        assert_eq!(code, Some(0), "{err}");
+        assert!(
+            out.contains("no live AI sessions") && !has_japanese(&out),
+            "{locale:?}: {out}"
+        );
+        let (code, _, refusal) = ran_in(&refused.root, &["watch", "--once"]);
+        assert_eq!(code, Some(2), "{refusal}");
+        assert!(
+            refusal.contains("is not a time") && !has_japanese(&refusal),
+            "{locale:?}: {refusal}"
+        );
+        let (code, _, err) = ran(&["watch", "--nope"]);
+        assert_eq!(code, Some(2));
+        assert!(
+            err.contains("unknown argument") && !has_japanese(&err),
+            "{locale:?}: {err}"
+        );
+        // Failing examples (still Japanese): the description of `watch`, and `sessions`.
+        let (_, out, _) = ran(&["watch", "-h"]);
+        assert!(has_japanese(&out), "{locale:?}: {out}");
+        let (_, out, _) = ran(&["sessions"]);
+        assert!(has_japanese(&out), "{locale:?}: {out}");
     }
 }
 
