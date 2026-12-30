@@ -56,7 +56,7 @@ pub struct RepoLog<L> {
 /// The log, with its lock held.
 pub struct Held<'a, L> {
     log: &'a RepoLog<L>,
-    _lock: Lock,
+    lock: Lock,
 }
 
 impl<L: LogLine> RepoLog<L> {
@@ -94,11 +94,16 @@ impl<L: LogLine> RepoLog<L> {
         }
         ensure_private(&self.dir)?;
         let lock = lock::acquire(&self.dir.join("events.lock"), LOCK_WAIT)?;
-        Ok(Held { log: self, _lock: lock })
+        Ok(Held { log: self, lock })
     }
 }
 
 impl<L: LogLine> Held<'_, L> {
+    /// The lock alone, for a caller that moves or replaces the file and appends nothing.
+    pub fn into_lock(self) -> Lock {
+        self.lock
+    }
+
     /// The directory of the log, for what is kept beside it.
     pub fn dir(&self) -> &Path {
         &self.log.dir

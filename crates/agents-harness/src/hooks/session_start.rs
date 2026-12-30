@@ -60,6 +60,7 @@
 //! this hook ran out before bootstrap finished the installation, or it did not start because mise was missing, so the
 //! pointing did not happen until the second session.
 
+use crate::records::io::access::{Use, access};
 use std::env;
 use std::os::unix::net::UnixStream;
 use std::path::{Path, PathBuf};
@@ -235,6 +236,16 @@ fn join(first: &str, second: &str) -> String {
     }
 }
 
+/// What is said about the records of this repository (tasks, saved conversations, schedule): they are not its own, or older ones were taken as its own, or its own are at another key. In the Organizer's clone this also claims them
+/// (→ docs/decisions/records.md#claim-するのは-organizer-の-clone-のコマンドと-sessionstart-だけ).
+fn records_note(root: &Path) -> String {
+    let Ok(dirs) = crate::message::io::dirs::current() else {
+        return String::new();
+    };
+    let access = access(&dirs, &crate::clone_place::here_of(root), Use::Write);
+    access.lines().cloned().collect::<Vec<_>>().join("\n")
+}
+
 /// What a session with a role is told about this repository: the language of the messages, and the flow of the work.
 fn role_notes(root: &Path) -> String {
     join(&super::message_note::note(root), &super::flow_note::note(root))
@@ -270,6 +281,7 @@ pub fn main() -> i32 {
         Some(note) => format!("{context}\n{note}"),
         None => context,
     };
+    let context = join(&context, &records_note(&root));
     let context = join(
         &context,
         &join(&tmp_note(&advisory, &root, &payload), &role_notes(&root)),

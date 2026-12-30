@@ -8,6 +8,7 @@ use crate::clone_place::here;
 use crate::message::io::dirs;
 use crate::message::io::store::Store;
 use crate::msg;
+use crate::records::io::access::{Use, access};
 use crate::tasks::core::flow::Flow;
 use crate::tasks::core::state::{Phase, Task, fold};
 use crate::tasks::io::store::TaskLog;
@@ -93,6 +94,11 @@ pub fn brief() -> i32 {
                 clone = here.name
             )
         );
+        return 0;
+    }
+    let records = access(&dirs, &here, Use::Read);
+    records.say();
+    if !records.usable {
         return 0;
     }
     let (events, _skipped) = TaskLog::of(&dirs, &here.repo).read();

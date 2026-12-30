@@ -14,6 +14,7 @@ use crate::message::core::schema::Message;
 use crate::message::io::outbox as message_outbox;
 use crate::message::io::salt::salt;
 use crate::process::git::git_in;
+use crate::records::io::access::Use;
 use crate::tasks::core::event::{Event, Kind, Role};
 use crate::tasks::core::organizer::OUTBOX_TO;
 use crate::tasks::core::pr::Judged;
@@ -82,7 +83,8 @@ fn send_report(setup: &mut Setup, (issue, commit): (&str, &str), body: String, c
 
 /// `harness tasks report`.
 pub fn report(issue: Option<&str>, summary: Option<String>, common: &Common) -> i32 {
-    let mut setup = match setup() {
+    let used = Use::writing(common.check);
+    let mut setup = match setup().and_then(|setup| setup.records(used).map(|()| setup)) {
         Ok(setup) => setup,
         Err(why) => return refused(&why),
     };

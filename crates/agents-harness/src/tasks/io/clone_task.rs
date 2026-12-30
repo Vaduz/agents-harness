@@ -11,7 +11,9 @@ use crate::worker_clone::Place;
 fn read(root: &Path) -> (Place, Option<Task>) {
     let here = here_of(root);
     let task = match (&here.place, crate::message::io::dirs::current()) {
-        (Place::Worker { .. }, Ok(dirs)) => fold(&TaskLog::of(&dirs, &here.repo).read().0).remove(&here.name),
+        (Place::Worker { .. }, Ok(dirs)) if crate::records::io::access::usable(&dirs, &here.organizer_root) => {
+            fold(&TaskLog::of(&dirs, &here.repo).read().0).remove(&here.name)
+        }
         _ => None,
     };
     (here.place, task)

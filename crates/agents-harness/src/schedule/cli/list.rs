@@ -1,12 +1,13 @@
 //! `harness schedule list`: the requests of the repository, whether the owner approved each, when the next round falls, and what became of the last (→ docs/decisions/schedule.md#schedule-list-は承認と次の回と最後の結果を出しcheck-は設定の誤りだけを見る).
 //!
-//! It reads and writes nothing else. `--check` looks only for mistakes in the settings (a request that is not valid, a file that cannot be read) and ends with 1 when there are any; a request that waits for approval is
+//! It writes nothing but the claim of the records (→ docs/decisions/records.md#claim-するのは-organizer-の-clone-のコマンドと-sessionstart-だけ). `--check` looks only for mistakes in the settings (a request that is not valid, a file that cannot be read) and ends with 1 when there are any; a request that waits for approval is
 //! not a mistake, and is told in the plain list.
 
 use serde_json::{Value, json};
 
 use super::place::repository;
 use crate::msg;
+use crate::records::io::access::{Use, access};
 use crate::schedule::core::slots::next;
 use crate::schedule::core::spec::{Item, Settings, describe, hash};
 use crate::schedule::core::state::{ItemState, fold};
@@ -136,7 +137,13 @@ pub fn list(json_out: bool, check: bool) -> i32 {
             return 1;
         }
     };
-    let states = fold(&ScheduleLog::of(&dirs, &repo.key).read().0);
+    let records = access(&dirs, &repo.here, Use::Read);
+    records.say();
+    let states = if records.usable {
+        fold(&ScheduleLog::of(&dirs, &repo.key).read().0)
+    } else {
+        std::collections::BTreeMap::new()
+    };
     let now = crate::clock::now();
     let empty = ItemState::default();
     if json_out {

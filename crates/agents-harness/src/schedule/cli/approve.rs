@@ -9,6 +9,7 @@ use std::io::BufRead;
 use super::place::repository;
 use crate::iso;
 use crate::msg;
+use crate::records::io::access::{Use, access};
 use crate::schedule::core::record::Line;
 use crate::schedule::core::spec::{Item, describe, hash};
 use crate::schedule::core::state::{ItemState, fold};
@@ -67,6 +68,11 @@ pub fn approve(check: bool) -> i32 {
             "{}",
             msg!("schedule.list_problem", "誤り: {problem}", problem = problem)
         );
+    }
+    let records = access(&dirs, &repo.here, Use::writing(check));
+    records.say();
+    if !records.usable {
+        return 1;
     }
     let log = ScheduleLog::of(&dirs, &repo.key);
     let pending: Vec<Item> = waiting(&found.items, &fold(&log.read().0))

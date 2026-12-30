@@ -15,7 +15,7 @@ use crate::tasks::io::reset::{Outcome, reset};
 /// `harness tasks accept` and `withdraw`: a record with no message. `accept` takes a reported task; `withdraw` takes any open one, so the Organizer can move the Issue to another clone.
 pub fn finish(issue: &str, withdraw: Option<Option<String>>, check: bool, head: Option<&str>) -> i32 {
     let verb = if withdraw.is_some() { "withdraw" } else { "accept" };
-    let setup = match organizer_setup(verb) {
+    let setup = match organizer_setup(verb, check) {
         Ok(setup) => setup,
         Err(why) => return refused(&why),
     };

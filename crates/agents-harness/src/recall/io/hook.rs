@@ -31,6 +31,7 @@ struct Job {
     settings: Settings,
     context: Context,
     repo_dir: PathBuf,
+    organizer_root: PathBuf,
     host: Option<PathBuf>,
 }
 
@@ -54,6 +55,7 @@ fn job(agent: &str, payload: &Value, settings: Settings, dirs: Dirs, transcripts
     let own = |name: &str| std::env::var(name).ok().filter(|value| !value.is_empty());
     Some(Job {
         repo_dir: repo_dir(&dirs, &here.repo),
+        organizer_root: here.organizer_root.clone(),
         dirs,
         settings,
         context: Context {
@@ -78,6 +80,15 @@ fn run(job: &Job, always_sweep: bool) {
     let now = now_ms();
     let errors = errors_file(&job.dirs);
     let name = ident(&job.context.agent, &job.context.session_id);
+    // Records of another repository stand under this key: nothing is added to them and none is swept. The host keeps its record, so the conversation is taken once they are moved out of the way.
+    if !crate::records::io::access::usable(&job.dirs, &job.organizer_root) {
+        let reason = crate::msg!(
+            "records.not_saved",
+            "保管する場所の下の記録が別のリポジトリのものなので、会話を保管しなかった（harness records list で確認する）"
+        );
+        errors::record(&errors, now, &name, &reason);
+        return;
+    }
     if let Some(host) = &job.host
         && let Err(reason) = collect(&job.repo_dir, &job.context, host, READ_CAP, now)
     {

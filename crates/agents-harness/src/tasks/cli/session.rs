@@ -15,6 +15,7 @@ use crate::message::io::peers::{Sessions, resolve_to};
 use crate::message::io::relay::relay;
 use crate::msg;
 use crate::process::tmux::Unanswered;
+use crate::records::io::access::{Use, access};
 use crate::tasks::core::event::{By, Role};
 use crate::tasks::io::store::TaskLog;
 
@@ -52,6 +53,15 @@ pub fn setup() -> Result<Setup, String> {
 }
 
 impl Setup {
+    /// Says what there is to say about the records of this repository, claiming them on the way. Err is the reason they may not be used.
+    pub fn records(&self, used: Use) -> Result<(), String> {
+        let access = access(&self.dirs, &self.here, used);
+        for note in &access.notes {
+            eprintln!("{note}");
+        }
+        access.refusal.map_or(Ok(()), Err)
+    }
+
     /// Who typed it, for the log.
     pub fn by(&self, role: Role) -> By {
         By {
