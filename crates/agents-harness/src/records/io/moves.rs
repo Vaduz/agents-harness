@@ -10,7 +10,7 @@ use super::plan::Plan;
 use super::sources::{Origin, aside_dir, read_from, write_from};
 use super::undo::{Adoption, record};
 use super::view::View;
-use super::{claims, clone_id};
+use super::{claims, clone_id, notice};
 use crate::message::io::dirs::{Dirs, ensure_private};
 use crate::message::io::lock::Lock;
 use crate::message::io::store::write_private;
@@ -18,6 +18,7 @@ use crate::recall::io::store::entries;
 use crate::records::core::claim::{Claim, Former, Owner};
 use crate::records::core::matching::Place;
 use crate::records::core::merge::{merge, without_approvals};
+use crate::records::core::standing::Standing;
 use crate::repo_log::{LogLine, RepoLog};
 use crate::schedule::core::record::Line;
 use crate::tasks::core::event::Event;
@@ -215,10 +216,15 @@ fn put_in(dirs: &Dirs, view: &View, from: &str, certain: bool) -> Result<String,
     Ok(before)
 }
 
-/// `records adopt <name>`: the set of `plan` becomes part of the records of the clone's key. Returns the name of the set under `set-aside/` that takes the adoption back.
-pub fn take(dirs: &Dirs, view: &View, plan: &Plan) -> Result<String, String> {
+/// `records adopt <name>`: the set of `plan` becomes part of the records of the clone's key. Returns the name of the set under `set-aside/` that takes the adoption back, and the sentence of a first claim when the
+/// records that were already under the key had no claim: the adoption makes them this clone's too.
+pub fn take(dirs: &Dirs, view: &View, plan: &Plan) -> Result<(String, Option<String>), String> {
     let name = plan.found.source.name.as_str();
     let _own = claims::hold(dirs, &view.key)?;
+    // Read under the lock, as `access` does: another process may have claimed in between. The sentence is made before the other set is merged in, so that it counts the records that were there.
+    let unclaimed =
+        view.standing == Standing::Unclaimed && claims::read(dirs, &view.key).is_ok_and(|claim| claim.owner.is_none());
+    let first = unclaimed.then(|| notice::first_claim(view, under(dirs, &view.key).counts()));
     let from_key = plan.found.source.place != Place::SetAside;
     let _other = from_key.then(|| claims::hold(dirs, name)).transpose()?;
     let kept_as = if from_key {
@@ -243,5 +249,5 @@ pub fn take(dirs: &Dirs, view: &View, plan: &Plan) -> Result<String, String> {
         )?;
     }
     own(dirs, view)?;
-    Ok(before)
+    Ok((before, first))
 }

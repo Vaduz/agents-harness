@@ -508,6 +508,54 @@ fn every_command_that_claims_older_records_says_the_line_once() {
     }
 }
 
+// `adopt` of another set claims the records already under the clone's key too, without going through `access`.
+#[test]
+fn adopting_another_set_says_that_the_unclaimed_records_under_the_own_key_are_claimed() {
+    let world = World::new();
+    let (first, _) = world.repository("p", FIRST);
+    let (other, other_worker) = world.repository("q", SECOND);
+    world.assign(&first, 7).ok();
+    world.assign(&other, 8).ok();
+    let (key, other_key) = (world.key_of(&first), world.key_of(&other));
+    // As an earlier version left them: no claim of either, and the other clone is gone.
+    fs::remove_dir_all(world.state().join("repos")).unwrap();
+    fs::remove_dir_all(first.join(".git/agents-harness")).unwrap();
+    fs::remove_dir_all(&other).unwrap();
+    fs::remove_dir_all(&other_worker).unwrap();
+
+    // `--check` says what would happen, before what it says of the other set, and writes nothing.
+    let checked = world.run(&first, &format!("records adopt {other_key} --check"));
+    checked.ok().has(&key);
+    assert_eq!(checked.out.matches("records set-aside").count(), 1, "{}", checked.all());
+    assert!(
+        checked.out.find("records set-aside").unwrap() < checked.out.find(&other_key).unwrap(),
+        "{}",
+        checked.out
+    );
+    assert!(!world.state().join("repos").exists() && !first.join(".git/agents-harness").exists());
+
+    // The adoption claims them and says so once, with the counts of before the merge.
+    let adopted = world.run(&first, &format!("records adopt {other_key}"));
+    adopted.ok();
+    assert_eq!(adopted.err.matches("records set-aside").count(), 1, "{}", adopted.all());
+    assert!(adopted.err.contains("tasks 1 行"), "{}", adopted.err);
+    assert!(!adopted.out.contains("records set-aside"), "{}", adopted.out);
+    world.run(&first, "tasks list").ok().lacks("records set-aside");
+
+    // Passing: where the records under the key have their claim already, `adopt` says nothing of them.
+    let (third, third_worker) = world.repository("r", SECOND);
+    world.assign(&third, 9).ok();
+    let third_key = world.key_of(&third);
+    fs::remove_dir_all(&third).unwrap();
+    fs::remove_dir_all(&third_worker).unwrap();
+    for line in [
+        format!("records adopt {third_key} --check"),
+        format!("records adopt {third_key}"),
+    ] {
+        world.run(&first, &line).ok().lacks("records set-aside");
+    }
+}
+
 #[test]
 fn a_worker_is_told_to_tell_the_organizer_and_runs_no_records_command() {
     let world = World::new();
