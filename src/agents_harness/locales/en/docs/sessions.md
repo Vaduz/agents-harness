@@ -24,7 +24,7 @@ After the start, Workers are added and removed with `harness workers` (→ [The 
 
 Right after `harness init`, the files it placed are staged and neither committed nor pushed. A Worker clone is made from origin, so as it is it has neither the role prompt nor the hook settings of the guard.
 
-- `harness start` copies the harness files that are not in HEAD in the Organizer's clone (the list of delivered files, the seeds named in the seed record, and the files for the pin and the settings) to the same paths in the Worker clones that this run makes. A symbolic link stays a symbolic link.
+- `harness start` copies the harness files that are not in HEAD in the Organizer's clone (the list of distributed files, the seeds named in the seed record, and the files for the pin and the settings) to the same paths in the Worker clones that this run makes. A symbolic link stays a symbolic link.
 - The copied paths are written to the clone's `.git/info/exclude`.
 - This copy is not made into clones that already exist.
 - `harness start` neither commits nor pushes.
@@ -40,7 +40,7 @@ When there is a Worker clone without the role prompt:
 - To fix it, run `git pull --ff-only` in that clone. `harness start` does not pull other clones.
 - If origin does not have the role prompt yet, push from the Organizer's clone first.
 
-When it is run in a repository where `harness init` has not been run (no layout, no version pin, and no directory of delivered files):
+When it is run in a repository where `harness init` has not been run (no layout, no version pin, and no directory of distributed files):
 
 - It does not start from the bundled layout.
 - Run from a terminal, it asks whether to run `harness init`, and a yes runs it and goes on.
@@ -274,7 +274,7 @@ When a session with no role runs in a tmux pane in a Worker's clone (or in an Or
 How the restart is carried out:
 
 - Ending and starting are handed to the tmux server and done 2 seconds later.
-- The role prompt is read by the shell that starts the agent again, so it has the new contents delivered by sync.
+- The role prompt is read by the shell that starts the agent again, so it has the new contents distributed by sync.
 - Work running in the background (Monitor and background Bash) also stops.
 
 ## Restarting after an upgrade

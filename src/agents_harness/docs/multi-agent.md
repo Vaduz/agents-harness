@@ -168,7 +168,7 @@ Issue を閉じるのは Organizer だけである。PR の形では、Organizer
 閉じる語（`Fix #<Issue 番号>` など）を書く場所は、流れで異なる。
 
 - push の形では、commit のメッセージに書かない。完了サマリより先に Issue が閉じるのを防ぐためである。
-- PR の形では、PR の本文の最後の行に書く。merge で Issue を閉じるのはこの行である。merge は Organizer が検証の後に実行するので、検証より先には閉じない。
+- PR の形では、PR の本文の最後の行に書く。merge で Issue を閉じるのはこの行である。merge は Organizer が検証の後に実行するので、検証より先には閉じない。merge の後でしか確認できない項目を閉じる条件にしたときは、Organizer が merge の後で Issue を開き直し、確認できたら閉じる。
 
 閉じる前（PR の形では merge の前）に、Organizer は次の 2 つを行う。
 

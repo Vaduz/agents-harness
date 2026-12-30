@@ -1,5 +1,5 @@
 # English names of the features of the registry (src/agents_harness/harness-features.toml). **Owned by the harness.** Bundled into
-# the executable and not delivered to derived repositories. The text output of `harness doctor` prints them under "Overview";
+# the executable and not distributed to derived repositories. The text output of `harness doctor` prints them under "Overview";
 # `doctor --json` keeps the Japanese name. One table per feature id.
 #   source  the first 12 hex digits of the sha256 of the Japanese name at the time of translation. If the name in the registry
 #           changes, the test in crates/agents-harness/src/i18n/features.rs fails and prints the current value. Fix the
@@ -68,7 +68,7 @@ text = "Boundary between the files of the harness and of the derived repository 
 
 [sync]
 source = "d5af7a9727ae"
-text = "List of delivered files, and sync and init"
+text = "List of distributed files, and sync and init"
 
 [template]
 source = "86a22f7c8f6b"

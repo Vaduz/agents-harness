@@ -352,8 +352,8 @@
 
 # The CI workflow on GitHub (→ .agents/harness/docs/configuration.md#the-github-and-node-sections).
 # [github]
-# If false, the workflow of the harness (.github/workflows/harness-checks.yml) is not delivered, and sync deletes one
-# delivered before.
+# If false, the workflow of the harness (.github/workflows/harness-checks.yml) is not distributed, and sync deletes one
+# distributed before.
 # workflows = true
 
 # Whether to use the Node tools (the TypeScript checkers and the templates of .config/)
@@ -492,8 +492,8 @@
 
 # Things that exist only in a repository the template is applied to.
 "package.json" = "The manifest at the root of the target repository. Listed here so that the checks give the same result in a repository without the file"
-"SKILL.md" = "A mention of the file name of a skill itself. The real files are .agents/skills/<name>/SKILL.md"
-"CLAUDE.local.md" = "Same as above (personal instructions that are not tracked. If placed, AGENTS.md is no longer read)"
+"SKILL.md" = "A mention of only the file name of a skill. The files are in a directory for each skill (such as .agents/skills/<name>/SKILL.md)"
+"CLAUDE.local.md" = "A file of personal instructions that is not tracked. Placing it can keep AGENTS.md from being read, so do not place it"
 
 # What this repository does not create.
 ".github/README.md" = "A file **not to create**. If placed, it is shown instead of the README.md at the root"
@@ -591,7 +591,7 @@
 # The maximum number of files passed at once. Above it, nothing runs and one line asks you to run it by hand.
 # max_files = 20
 
-# The language of the repository ("ja" or "en"). Commit messages, comments of templates, and the delivered documents
+# The language of the repository ("ja" or "en"). Commit messages, comments of templates, and the distributed documents
 # and seeds follow it. The display language is decided by the environment, and this value is used only when the
 # environment indicates none.
 # See .agents/harness/docs/configuration.md#language-settings to change it after the repository is created.

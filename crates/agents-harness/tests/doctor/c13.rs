@@ -55,14 +55,14 @@ fn c13_conditions_are_shown_by_v_in_the_display_language() {
     let root = git_tree(&scratch, &[(CONFIG, body.as_str())]);
     let run = |args: &[&str], lang: &str| text(&run_isolated(&root, args, &[(LANG_ENV, lang.to_string())]).stdout);
     let plain = run(&["doctor", "--local"], "ja");
-    assert!(!plain.contains("が実行計画の lane にある"), "{plain}");
+    assert!(!plain.contains("が実行計画のレーンにある"), "{plain}");
     let ja = run(&["doctor", "-v", "--local"], "ja");
-    assert!(ja.contains("✓ step own が実行計画の lane にある"), "{ja}");
+    assert!(ja.contains("✓ step own が実行計画のレーンにある"), "{ja}");
     assert!(ja.contains("✓ この観点で確認するものは無い（常に pass）"), "{ja}");
     let en = run(&["doctor", "-v", "--local"], "en");
     assert!(en.contains("✓ step own is in a lane of the plan"), "{en}");
     assert!(en.contains("✓ nothing is checked in this aspect (always pass)"), "{en}");
-    assert!(!en.contains("が実行計画の lane にある"), "{en}");
+    assert!(!en.contains("が実行計画のレーンにある"), "{en}");
 }
 
 #[test]

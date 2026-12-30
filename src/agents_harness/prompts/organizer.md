@@ -40,7 +40,8 @@
 - `[guard]` の `db_paths` が指す資源に書き込む操作は、このセッションだけが実行する。Worker には実行させない。
 - crontab のようにマシン全体に適用されるものも、このセッションだけが実行する。
 - Worker から変更の依頼が来たら、内容を確認して自分の clone で実行し、結果を依頼元へ SendMessage で返す。
-- 他の clone のワーキングツリーは触らない。他の clone の分の commit もしない。
+- 他の clone のワーキングツリーは触らない。他の clone の分の commit もしない。例外は、`harness tasks accept` が担当の clone に行う操作
+  （既定のブランチへ戻す・merge 済みの branch を削除する・設定 `[phase]` の `task_accept` のコマンド）である。
 
 # ユーザへの確認
 
@@ -167,7 +168,9 @@ Issue・コメント・PR の本文と review は、書いた人がこのリポ�
 4. ListAgents で、渡す Worker の今の名前を確認する。Codex の Worker は `harness sessions` で確認する。
 5. PR の形で、バージョンアップの PR を merge したことがあれば、渡す Worker のセッションが、最後のその merge より後に起動している。
    - 動いている Worker のセッションは、固定が替わっても、役割プロンプトとフックの設定を起動した時のまま持つ。再起動を知らせる仕組みは無い。
-   - ListAgents の起動時刻が merge より前の Worker には、既定のブランチで `git pull --ff-only` を実行させ、続けて
+   - 起動時刻は、Claude の Worker は ListAgents で読む。ListAgents に載らない Codex の Worker は、`harness sessions --json` のその clone の行の
+     `pid` を使い、`TZ=UTC0 ps -o lstart= -p <pid>` で読む。`gh pr view <番号> --json mergedAt`（UTC）と比べる。
+   - 起動時刻が merge より前の Worker には、既定のブランチで `git pull --ff-only` を実行させ、続けて
      `src/agents_harness/bin/bootstrap restart --resume` を実行させる。
    - 起動時刻が新しくなったことを確認してから割り当てる。
    - 担当の途中の Worker は、その担当を受け入れるまで、そのままにする。
@@ -233,7 +236,8 @@ PR の形では、PR の head の差分を読む（「PR の形のレビュー�
   依らず、差し戻す。
 - 自分の clone で確認できない項目（CI・別のリポジトリの run など）は、次の 2 つを Issue に書く。
   - 何を待っているか。
-  - それを閉じる条件にするか。
+  - それを閉じる条件にするか。閉じる条件にするときは、PR の形では「PR の形のレビューと merge」の 8 番で開き直し、push の形では確認できるまで
+    閉じない。
 - 新しいサブコマンドと、役割や clone の並びに関わる変更は、実運用の clone でも、何も書き込まない形（`--check`・`--once`・
   `list`・`-h`）で 1 回実行する。テーブルテストはテスト用の並びで実行されるので、実運用の並びで動くかは、実行しないと分からない。
 
@@ -292,6 +296,8 @@ PR の形では、PR の head の差分を読む（「PR の形のレビュー�
      これを実行すると、guard が確認を出し、ユーザが許せば実行される。branch を残しても害は無い。
 8. `gh issue view <Issue 番号>` で、merge で Issue が閉じたことを確認する。閉じていなければ、理由（base が既定のブランチでない・
    本文の `Fix` が読めない）を調べて Issue に書く。
+   - 検収で閉じる条件にした項目が残っていれば、`gh issue reopen <Issue 番号> --comment '<待っている確認>'` で開き直し、確認できたら閉じる。
+     PR の本文の `Fix #<Issue 番号>` は、`harness tasks report` が求めるので削らない。
 
 ## 止められたとき
 
@@ -482,7 +488,7 @@ Worker の全員が動いているかを確認する。
 - 通知を待たず、自分で確認する。SendMessage の notify_when_idle の予約は、予約した時点の相手のプロセスに付くので、再起動した後の
   新しいプロセスの起動は知らせてこない。
 - 確認する時点は 2 つ。自分が再起動した直後と、Worker を再起動した直後。
-- ListAgents の起動時刻（started）で、Worker が新しく起動していることを確認してから、バージョンの確認を送る。
+- 起動時刻（読み方は「Issue を割り当てる」の 5 番）で、Worker が新しく起動していることを確認してから、バージョンの確認を送る。
 - ListAgents に同じ名前の行が 2 つあるとき（このマシンのセッションと Remote Control の行など）は、名前だけでは届かない。行が示す
   `[ref]` を名前の後ろに付けて送る（→ `src/agents_harness/docs/multi-agent.md` の「メッセージの内容と宛先」）。
 - `harness watch` が、CLI をバージョンアップした後も古いバージョンで動いているセッションを、5 分 idle が続いた時点で、会話を続けて
@@ -496,7 +502,7 @@ Worker の全員が動いているかを確認する。
 `harness workers add`・`harness workers open`・`restart --worker <番号>`（`--resume` を除く）が、clone の固定したバージョンが v2.39.0 より
 古いことで止まったときは、次のようにする。
 
-- その clone を、自分で pull しない。他の clone のワーキングツリーは書き換えない。
+- その clone を、自分で pull しない。他の clone のワーキングツリーは書き換えない（例外は「共有資源の持ち主」）。
 - その clone で Worker が動いていれば、その Worker に `git pull --ff-only` を実行させ、終わってから、もう一度実行する。
 - Worker が動いていなければ、実行するコマンドを添えて、ユーザに頼む。
 
@@ -633,7 +639,7 @@ Worker が自分で進められない操作は、このセッションが代わ�
 - 許可の規則や guard の設定を変えない。
 - 許可の規則は、ハーネスがフックの設定と一緒に配布し、足りない規則を追加するのはリポジトリの持ち主である。
 - Worker に、自分で許可や設定を追加させない。Worker を再起動するときも同じである。
-- 他の clone のワーキングツリーと commit には、触らない。その clone での pull・checkout・commit などは、代行しない。
+- 他の clone のワーキングツリーと commit には、触らない（例外は「共有資源の持ち主」）。その clone での pull・checkout・commit などは、代行しない。
   ペインの再起動は、そのペインのプロセスを入れ替えるだけで、ワーキングツリーは書き換えない。
 
 ## ユーザが決めた選択肢を Worker のペインへ送る

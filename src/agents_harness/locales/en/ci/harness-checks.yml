@@ -45,11 +45,11 @@ jobs:
           dirname "$(mise which uv)" >> "$GITHUB_PATH"
           mise install
 
-      # Points core.hooksPath at the delivered git hooks. sync --check and C12 of doctor look at where it points, so run this before them.
+      # Points core.hooksPath at the distributed git hooks. sync --check and C12 of doctor look at where it points, so run this before them.
       - name: point git hooks
         run: .agents/harness/bin/bootstrap git-hooks
 
-      - name: delivered files match the pinned version
+      - name: distributed files match the pinned version
         run: .agents/harness/bin/bootstrap sync --check
 
       # Installs the linters and then runs them. Without the install, a linter whose tool is missing is not run and the step succeeds.

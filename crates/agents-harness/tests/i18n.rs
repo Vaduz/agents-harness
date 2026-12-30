@@ -213,7 +213,7 @@ fn short_messages_follow_the_language() {
     assert_eq!((en.0, ja.0), (Some(1), Some(1)));
     assert_eq!(
         en.2,
-        ".agents/harness/tmuxp.yaml (the harness's layout) does not exist. `harness sync` delivers it\n"
+        ".agents/harness/tmuxp.yaml (the harness's layout) does not exist. `harness sync` distributes it\n"
     );
     assert_eq!(
         ja.2,
@@ -637,10 +637,10 @@ fn sync_messages_follow_the_language() {
     let [en, ja] = both(&root, &["sync", "--check"]);
     assert_eq!((en.0, ja.0), (Some(1), Some(1)));
     for want in [
-        "what will be touched\n  remove (delivered before and not delivered by this version): 0\n",
+        "what will be touched\n  remove (distributed before and not distributed by this version): 0\n",
         "\n  merge only some keys (keys the harness owns): 1\n    hooks, env, ",
         " in .claude/settings.json (the whole file is missing, so it is placed)\n",
-        "\n  written last: delivered in .agents/harness/harness-pin.toml (the list delivered before; ",
+        "\n  written last: delivered in .agents/harness/harness-pin.toml (the list distributed before; ",
         "\n\nnothing was written because of --check.\n",
     ] {
         assert!(en.1.contains(want), "{want}\n{}", en.1);

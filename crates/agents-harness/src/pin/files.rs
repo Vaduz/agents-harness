@@ -155,7 +155,7 @@ mod tests {
         );
         assert!(
             header(Lang::En).starts_with(&format!(
-                "# The list of files the harness delivered last time ({DELIVERED})"
+                "# The list of files the harness distributed last time ({DELIVERED})"
             )),
             "{}",
             header(Lang::En)
