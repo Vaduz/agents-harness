@@ -400,7 +400,7 @@ shims があるとは限らないためである。フックが実行するコ�
   [取得元の制限](#取得元の制限)で守る。
 - Claude Code の auto mode の分類器がこれらの規則を通すかは、確認していない。
 
-# 届ける文書
+# 配布する文書
 
 `sync` は、`src/agents_harness/docs/` の文書を派生リポジトリの `.agents/harness/docs/` に配布する。
 

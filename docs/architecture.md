@@ -56,7 +56,7 @@ package に入るもの（コマンドとフック・bootstrap・配布する文
 
 - `src/agents_harness/bin/` — bootstrap（`src/agents_harness/bin/bootstrap`）。フックの設定・git のフック・npm の scripts はこのファイルを起動する。
   `sync` が派生リポジトリへ配布する。中身は [docs/distribution.md / bootstrap](./distribution.md#bootstrap)。
-- `src/agents_harness/docs/` — 派生リポジトリへ配布するハーネスの文書（→ [docs/distribution.md / 届ける文書](./distribution.md#届ける文書)）。
+- `src/agents_harness/docs/` — 派生リポジトリへ配布するハーネスの文書（→ [docs/distribution.md / 配布する文書](./distribution.md#配布する文書)）。
   このリポジトリ自身の決定は入れない。
 - `src/agents_harness/skills/` — skill。すべて同梱する。このリポジトリだけで使う skill（fix-issue と doc-maintenance）も含む。どの skill を
   配布するかは配布の一覧で決まる。
@@ -100,7 +100,7 @@ package に入るもの（コマンドとフック・bootstrap・配布する文
   - このリポジトリは自分の配置（`.config/tmuxp.yaml`）を持たない。package の配置と役割プロンプトを読む。
 - 直接実行するファイルの shebang と実行権限の決まりは [crate の module の配置](#crate-の-module-の配置) にある。
 - README は `src/agents_harness/` に 1 つだけ置く。配布する文書は、配布する文書の
-  外へリンクしないので、README は名前で参照する（→ [docs/distribution.md / 届ける文書](./distribution.md#届ける文書)）。
+  外へリンクしないので、README は名前で参照する（→ [docs/distribution.md / 配布する文書](./distribution.md#配布する文書)）。
 
 ## 実行ファイルへの同梱のしかた
 

@@ -579,6 +579,7 @@ count_units = ["つ", "本", "種", "系統", "群"]
 ".config/mise.toml" = "対象リポジトリの mise の設定で、そのプロジェクトが管理するファイル。ハーネスは別のファイル（.config/mise/conf.d/harness-tools.toml）を使うので、このリポジトリには置かない"
 "SKILL.md" = "skill のファイル名だけを書いた言及。ファイルは skill ごとのディレクトリ（.agents/skills/<名前>/SKILL.md など）にある"
 "CLAUDE.local.md" = "追跡しない個人用の指示のファイル。置くと AGENTS.md が読まれなくなることがあるので、置かない"
+".claude/settings.local.json" = "追跡しない個人用の設定。文書がこのパスを挙げる。.gitignore の行が無くなってもチェックの結果が変わらないように、ここに書く"
 ".config/agent-harness-template.toml" = "テンプレートの seed を適用した記録。適用した先のリポジトリが持つファイル（template apply・init・install が書く）で、ハーネスのリポジトリには seed を適用しないので無い"
 # What this repository does not create.
 "src/agents_harness/hooks/README.md" = "削除した、フックの README。docs/decisions/i18n.md の過去の実測が参照する"

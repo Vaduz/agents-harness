@@ -355,7 +355,7 @@ runner holds run. C13 shows as `missing` that `steps` is empty, and tells where 
 there. If you do, a repository just created from the template runs checks meant for the harness repository as its own
 checks before a commit. `--harness` runs only in the harness repository. The documents of a derived repository itself
 are checked by the checks of that repository, and the distributed harness documents are excluded from them
-("届ける文書" (delivered documents) in docs/distribution.md of agents-harness).
+("配布する文書" (delivered documents) in docs/distribution.md of agents-harness).
 
 Even if `steps` is written, without the hook the commit succeeds with nothing run. doctor's C12 makes this state `fail`.
 

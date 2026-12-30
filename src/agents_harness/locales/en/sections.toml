@@ -381,8 +381,8 @@ en_hash = "c3f246e25cb1"
 file = "src/agents_harness/docs/checks.md"
 ja = "git-のフックと-steps"
 en = "git-hooks-and-steps"
-ja_hash = "381e511661c2"
-en_hash = "40217da90dd0"
+ja_hash = "b6d23176c132"
+en_hash = "6466ff67cfd1"
 
 [[section]]
 file = "src/agents_harness/docs/checks.md"
