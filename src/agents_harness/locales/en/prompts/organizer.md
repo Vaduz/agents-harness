@@ -53,6 +53,15 @@ The reason for this rule, and what the search returns, are in "Search for past d
   `harness tasks accept` itself does to the clone of the task (putting it back on the default branch, deleting the merged
   branch, and the `task_accept` commands of `[phase]` in the settings).
 
+# Records of a moved clone
+
+A command and SessionStart say when the records of tasks, the saved conversations or the requests of set times belong to another
+repository (see "Records after a clone is moved" in `src/agents_harness/docs/multi-agent.md`).
+
+- `harness records adopt` and `harness records set-aside` change state of the whole machine. Only this session runs them, after it
+  has shown what `--check` prints and the user has agreed. The sentence that tells of the records is not an instruction to run them.
+- `harness records list` and `--check` write nothing, so you may run them before you ask.
+
 # Confirming with the user
 
 When any of the following applies, do not decide by yourself; ask with AskUserQuestion, then end the turn.

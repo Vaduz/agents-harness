@@ -491,6 +491,13 @@ en_hash = "e38d9cf885be"
 
 [[section]]
 file = "src/agents_harness/docs/multi-agent.md"
+ja = "clone-を移したときの記録"
+en = "records-after-a-clone-is-moved"
+ja_hash = "e492e6798e97"
+en_hash = "3278b0b4401f"
+
+[[section]]
+file = "src/agents_harness/docs/multi-agent.md"
 ja = "メッセージ"
 en = "messages"
 ja_hash = "3d53bb3ef331"
@@ -789,6 +796,13 @@ ja = "共有資源の持ち主"
 en = "owner-of-shared-resources"
 ja_hash = "d949528fba0b"
 en_hash = "56057e34e9be"
+
+[[section]]
+file = "src/agents_harness/prompts/organizer.md"
+ja = "移した-clone-の記録"
+en = "records-of-a-moved-clone"
+ja_hash = "5da95d0a2fbe"
+en_hash = "7a4c71104b59"
 
 [[section]]
 file = "src/agents_harness/prompts/organizer.md"
@@ -1130,8 +1144,8 @@ en_hash = "50bb1fb16321"
 file = "src/agents_harness/prompts/worker.md"
 ja = "触らないもの"
 en = "what-not-to-touch"
-ja_hash = "a744316db667"
-en_hash = "ed588f661cc5"
+ja_hash = "3af44e8a08bd"
+en_hash = "b4a7026f8326"
 
 [[section]]
 file = "src/agents_harness/prompts/worker.md"
@@ -1480,8 +1494,8 @@ en_hash = "7ebfaf086855"
 file = "src/agents_harness/template/AGENTS.md.seed"
 ja = "複数のエージェントで作業する"
 en = "working-with-multiple-agents"
-ja_hash = "cc4f410c3820"
-en_hash = "7e4538e43754"
+ja_hash = "8264f41f2c11"
+en_hash = "a3c024b0a134"
 
 [[section]]
 file = "src/agents_harness/template/AGENTS.md.seed"
@@ -1837,8 +1851,8 @@ en_hash = "423974a39109"
 file = "src/agents_harness/docs/terms.md"
 ja = "用語"
 en = "terms"
-ja_hash = "062ba833d228"
-en_hash = "00631b95c4d8"
+ja_hash = "e37c8c97b6b7"
+en_hash = "a1f720efc01b"
 
 [[section]]
 file = "src/agents_harness/template/README.md.seed"

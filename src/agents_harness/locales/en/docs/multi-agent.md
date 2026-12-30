@@ -297,6 +297,35 @@ databases, settings that affect the whole machine (such as crontab) and outward-
 - The guard protects only the resources written in the settings. Even for a resource that is not written there, do not
   run an operation that affects the whole machine from a clone that is not the owner.
 
+# Records after a clone is moved
+
+The records of tasks, the saved conversations and the requests of set times are kept outside the clones, per path of the Organizer's
+clone. Moving a clone, making it again, or cloning another repository at a freed path changes which records belong to which clone.
+The harness checks who owns the records, and does not show or append to records that belong to another. It deletes nothing and moves
+nothing without being asked. When the correspondence changes, a command or SessionStart in the Organizer's clone says so in one line.
+
+- `harness records list` — shows the owner of this repository's records and the records from other places. Writes nothing.
+- `harness records adopt <name>` — makes the records from the former place those of this repository. When you cloned again at the
+  same path, naming this repository's key makes the records this clone's without moving them.
+- `harness records set-aside` — moves the records of another owner that are left at this path out of the way. The owner's clone
+  takes what was set aside with `adopt`.
+
+The steps and rules are these.
+
+- All three run in the Organizer's clone. `adopt` and `set-aside` change state of the whole machine, so an agent runs them only
+  after the user has agreed. `--check` shows what would be done and writes nothing.
+- A Worker does not run them. When told that the records cannot be used, it stops that work and tells the Organizer.
+- When another repository uses the path, run `set-aside` in that repository's Organizer clone first, then `adopt` its own records.
+  The one that moved then adopts what was set aside.
+- Approvals of the schedule are carried over only from records that certainly are this clone's. Otherwise approve the requests
+  again with `harness schedule approve`.
+- A version of the harness that does not check the owner (up to v3.0.1) shows and appends to records of another repository as well.
+  Upgrade every clone on the same machine.
+- When a clone was moved before the upgrade and another repository used the former path, the clone at that path takes the records.
+  If the line at that first claim tells you so, fix it with `set-aside` and `adopt`.
+
+How the owner is decided, and why, is in docs/decisions/records.md of agents-harness.
+
 # Messages
 
 ## Content and recipients

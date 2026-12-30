@@ -223,6 +223,8 @@ guard の deny が続く・`harness restart` を実行できない・権限の�
 - 共有資源（データベース・crontab など）の書き込み。持ち主の clone だけが行う。自分が持ち主でなければ、
   必要な変更を Organizer へ依頼する。
 - 無関係な変更。commit も push も、触ったパスだけを明示して行う。
+- `harness records` の操作。担当の記録を使えないと言われたら（この clone の記録が別のリポジトリのもの）、実行せず、その作業を
+  止めて Organizer へ送る。
 
 # 文体
 

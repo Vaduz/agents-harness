@@ -886,6 +886,13 @@ en_hash = "e3b0c44298fc"
 
 [[section]]
 file = "docs/commands.md"
+ja = "records"
+en = "records"
+ja_hash = "e3b0c44298fc"
+en_hash = "e3b0c44298fc"
+
+[[section]]
+file = "docs/commands.md"
 ja = "phases"
 en = "phases"
 ja_hash = "e3b0c44298fc"
