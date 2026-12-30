@@ -381,7 +381,9 @@ pub fn check_t15() -> Vec<Row> {
         )];
     };
     let seen = observe(tools, &settings.github_api);
-    let judged = judge(&seen);
+    let mut judged = judge(&seen);
+    // An entry that was left out changes no cell; it is a note, as a CLI that is behind is.
+    judged.remediation.extend(settings.tool_problems.iter().cloned());
     let mut evidence = J::obj();
     evidence.set("githubApi", settings.github_api.as_str());
     let mut listed = J::obj();

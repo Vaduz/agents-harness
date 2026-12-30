@@ -6852,6 +6852,26 @@ text = "cannot reach the status page ({detail})"
 source = "f84cb87728da"
 text = "could not read the response"
 
+[watch.settings.default_pages_are_used]
+source = "4ad6b89804d1"
+text = "No entry is valid, so the status pages of Claude and OpenAI are watched."
+
+[watch.settings.default_tools_are_used]
+source = "bafc849e5897"
+text = "No entry is valid, so claude and codex are watched."
+
+[watch.settings.entry_dropped]
+source = "1e013d978482"
+text = "left out entry {entry} of [watch] {key}: it is not of the form {form}. {instead}"
+
+[watch.settings.rest_is_used]
+source = "0db9b8ca8de1"
+text = "The other entries are used."
+
+[watch.settings.until_restart]
+source = "1eb6158f2c88"
+text = "{line} This lasts until you correct the file and start harness watch again."
+
 [watch.ssh.cancelled]
 source = "da48b6395f25"
 text = "cancelled (signal {signal})"

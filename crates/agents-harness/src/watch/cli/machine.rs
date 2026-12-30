@@ -8,6 +8,7 @@ use std::time::Duration;
 use crate::clock::now_ms;
 use crate::config::value::Value;
 use crate::config::{self, defaults};
+use crate::msg;
 use crate::watch::core::section::{Section, Update};
 use crate::watch::io::reader::ReaderSpec;
 use crate::watch::io::releases_cache;
@@ -41,6 +42,21 @@ pub struct MachineSettings {
     /// Whether the watch writes the events log (`watch::cli::event_recorder`), and how many days a month file is kept after the month ends.
     pub events: bool,
     pub events_keep_days: u64,
+    /// One line for every entry of `tool_repos` that was left out. Empty while the tools section is off.
+    pub tool_problems: Vec<String>,
+    /// The same for `service_pages` and the services section.
+    pub service_problems: Vec<String>,
+}
+
+impl MachineSettings {
+    /// The lines of both keys.
+    pub fn problems(&self) -> Vec<String> {
+        self.tool_problems
+            .iter()
+            .chain(&self.service_problems)
+            .cloned()
+            .collect()
+    }
 }
 
 /// `"<left>=<right>"` as the two parts, each trimmed and not empty. None for anything else.
@@ -50,15 +66,53 @@ fn pair(entry: &str) -> Option<(&str, &str)> {
     (!left.is_empty() && !right.is_empty()).then_some((left, right))
 }
 
-/// The settings in `values` (the `[watch]` section with the defaults filled in). An entry of `tool_repos` or `service_pages` that is not `a=b` is left out:
-/// a mistyped line costs that line, not the dashboard.
+/// The entries that are `a=b`, and one line for each that is not: the key, the entry, the form it needs, and what is used instead (`defaults` says so
+/// when no entry is valid).
+fn pairs<'a>(
+    key: &str,
+    form: &str,
+    entries: &'a [String],
+    defaults: impl Fn() -> String,
+) -> (Vec<(&'a str, &'a str)>, Vec<String>) {
+    let valid: Vec<(&str, &str)> = entries.iter().filter_map(|entry| pair(entry)).collect();
+    let instead = if valid.is_empty() {
+        defaults()
+    } else {
+        msg!("watch.settings.rest_is_used", "残りの項目を使う")
+    };
+    let problems = entries
+        .iter()
+        .filter(|entry| pair(entry).is_none())
+        .map(|entry| {
+            msg!(
+                "watch.settings.entry_dropped",
+                "[watch] {key} の項目 {entry} を除いた: {form} の形でない。{instead}",
+                key = key,
+                entry = format!("\"{entry}\""),
+                form = form,
+                instead = instead
+            )
+        })
+        .collect();
+    (valid, problems)
+}
+
+/// The settings in `values` (the `[watch]` section with the defaults filled in). An entry of `tool_repos` or `service_pages` that is not `a=b` is left out,
+/// with one line that says so (`problems`): a mistyped line costs that line, not the dashboard.
 pub fn settings_of(values: &[(String, Value)]) -> MachineSettings {
     let auto_update = config::typed::flag(values, "TOOLS_AUTO_UPDATE");
     let repos = config::typed::strings(values, "TOOL_REPOS");
+    let mut tool_problems = Vec::new();
     let tools = config::typed::flag(values, "TOOLS").then(|| {
-        let listed: Vec<ToolSpec> = repos
-            .iter()
-            .filter_map(|entry| pair(entry))
+        let (valid, problems) = pairs("tool_repos", "<command>=<owner>/<repo>", &repos, || {
+            msg!(
+                "watch.settings.default_tools_are_used",
+                "有効な項目が無いので、claude と codex を監視する"
+            )
+        });
+        tool_problems = problems;
+        let listed: Vec<ToolSpec> = valid
+            .into_iter()
             .map(|(command, repo)| ToolSpec {
                 command: command.to_string(),
                 repo: repo.to_string(),
@@ -72,10 +126,17 @@ pub fn settings_of(values: &[(String, Value)]) -> MachineSettings {
         }
     });
     let pages = config::typed::strings(values, "SERVICE_PAGES");
+    let mut service_problems = Vec::new();
     let services = config::typed::flag(values, "SERVICES").then(|| {
-        let listed: Vec<ServiceSpec> = pages
-            .iter()
-            .filter_map(|entry| pair(entry))
+        let (valid, problems) = pairs("service_pages", "<name>=<page URL>", &pages, || {
+            msg!(
+                "watch.settings.default_pages_are_used",
+                "有効な項目が無いので、Claude と OpenAI の status ページを監視する"
+            )
+        });
+        service_problems = problems;
+        let listed: Vec<ServiceSpec> = valid
+            .into_iter()
             .map(|(name, page)| ServiceSpec {
                 name: name.to_string(),
                 page: page.to_string(),
@@ -88,6 +149,8 @@ pub fn settings_of(values: &[(String, Value)]) -> MachineSettings {
         _ => crate::watch::io::tool_versions::GITHUB_API.to_string(),
     };
     MachineSettings {
+        tool_problems,
+        service_problems,
         tools,
         github_api,
         services,
@@ -253,6 +316,42 @@ mod tests {
                 .len(),
             2
         );
+    }
+
+    #[test]
+    fn every_entry_that_is_left_out_gets_a_line_that_holds_it_and_the_form_it_needs() {
+        // The key, the form, and the default the line names when no entry is valid.
+        let keys = [
+            ("TOOL_REPOS", "tool_repos", "<command>=<owner>/<repo>", "codex"),
+            ("SERVICE_PAGES", "service_pages", "<name>=<page URL>", "OpenAI"),
+        ];
+        for (name, key, form, default_word) in keys {
+            let lines = |entries: &[&str]| settings_of(&values(&[(name, Value::strs(entries))])).problems();
+            // Passing examples: a valid entry, and nothing written.
+            assert_eq!(lines(&["a=b"]), Vec::<String>::new(), "{key}");
+            assert_eq!(lines(&[]), Vec::<String>::new(), "{key}");
+            // Failing examples: each form of a wrong entry, beside a valid one.
+            for wrong in ["claude", "=x/y", "z=", ""] {
+                let found = lines(&["a=b", wrong]);
+                assert_eq!(found.len(), 1, "{key} {wrong:?}: {found:?}");
+                for part in [key, &format!("\"{wrong}\""), form] {
+                    assert!(found[0].contains(part), "{}", found[0]);
+                }
+                assert!(!found[0].contains(default_word), "{}", found[0]);
+            }
+            // Only wrong entries: one line each, and each names the default.
+            let found = lines(&["x", "y"]);
+            assert_eq!(found.len(), 2, "{found:?}");
+            assert!(found.iter().all(|line| line.contains(default_word)), "{found:?}");
+        }
+        // A section that is off says nothing about its key.
+        let off = settings_of(&values(&[
+            ("TOOLS", Value::Bool(false)),
+            ("SERVICES", Value::Bool(false)),
+            ("TOOL_REPOS", Value::strs(&["x"])),
+            ("SERVICE_PAGES", Value::strs(&["x"])),
+        ]));
+        assert!(off.problems().is_empty());
     }
 
     #[test]
