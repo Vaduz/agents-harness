@@ -223,7 +223,7 @@ The targets of the checks are chosen by these rules.
 - The targets are all tracked `.md` files minus those in the exclusion tables. With a list that files are added to, a file that someone forgot to add is not checked.
 - In a derived repository, the files that the harness distributed are not targets. As targets of references, their existence is looked at.
 - The targets are collected with `git ls-files`, so documents in a directory that starts with a dot are also targets.
-- Write a reason for an exclusion.
+- Write a reason for an exclusion. An entry with an empty reason does not apply.
 - The default of `[docs] roots`, the targets of the table of contents coverage, points to the derived repository's own documents and does not include the harness documents.
 
 # Path references must match exactly
@@ -234,7 +234,7 @@ A file path inside backquotes is compared by exact match, relative to the reposi
 - When the check fails, fix the written side before relaxing the settings.
 - Write a path that need not exist in `[docs.path_placeholders]` with a reason. Use this when citing an outside document as a source.
 - The existence check applies to the whole source text. A string such as `remediation`, which shows where to go next, loses its destination when the heading is renamed.
-- A heading after `#` is required only for references in comments in code. A heading cannot be added to a default setting value (such as the file name of the table of contents).
+- Of the paths and document names in backquotes, a heading after `#` is required only for references in comments in code. A heading cannot be added to a default setting value (such as the file name of the table of contents). The heading of a link to a `.md` file is required separately, by `[docs] require_anchor`.
 - When a harness document mentions a file in the package, write it in the form "`<path>`, which is bundled with the harness". A derived repository
   receives the path rewritten into its path at the destination or into the form `agents_harness/…`, so "of agents-harness" after it would name a
   path that the agents-harness repository does not have.
@@ -259,8 +259,8 @@ The periodic review (`harness claims`) reports two things that differ in nature.
 - An identifier that is not in the declarations with reasons (`[docs.identifier_placeholders]`) is an error.
 - Declare an identifier that may stay (names of other products, OS constants, function names used as examples) with a reason.
 - An identifier for which no reason can be written is a leftover of a rename or a removal, so fix the document.
-- A declaration in `[docs.identifier_placeholders]` with an empty reason is not a declaration.
-- `[docs.exempt]`, `[docs.exempt_dirs]`, `[docs.markup_exempt]`, `[docs.claims_exempt]` and `[docs.path_placeholders]` apply even with an empty reason. Always give a reason when you write one.
+- A declaration with an empty reason is not a declaration. The same holds for the exclusion tables and the other declaration
+  tables of `[docs]` (→ [Settings / The [docs] section](./configuration.md#the-docs-section)).
 - Claims with numbers do not stop a commit. The source of a number differs for each claim, and comparing them by machine would produce many false positives.
 
 There are two ways to exclude a file from the check, and they exclude different ranges.

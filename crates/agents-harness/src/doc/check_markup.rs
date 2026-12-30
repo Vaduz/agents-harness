@@ -28,6 +28,7 @@ use super::common;
 use super::report::{self, Collected, Problem};
 use crate::config;
 use crate::delivery;
+use crate::doc::exemptions;
 use crate::msg;
 use crate::pytext;
 
@@ -51,6 +52,7 @@ pub fn description() -> String {
 
 対象と除外:
 - ファイルを指定しないときは、追跡している .md から、[docs.markup_exempt]・[docs.markup_exempt_dirs] に書いたファイルと、ハーネスが配ったファイルを除く。指定したファイルは除外しない。
+- 除外の表の項目は、理由が空なら適用しない。表と項目を 1 行で示す。
 - 単位の記号のように内容の一部である記号は、[docs] markup_allow_symbols に追加する。許可されるのはその記号だけ。
 - [docs] enabled = false なら何もチェックしない。
 
@@ -127,8 +129,8 @@ pub fn markup_targets(tracked: Vec<String>, exempt: &[String], exempt_dirs: &[St
 /// (`common::unreadable_note`), as in the check. `values` is `common::settings()`. None if the listing did not end in time (the
 /// check then sees no target, as for any other failure of the listing; T06 tells it apart).
 pub fn listed_targets(values: &[(String, crate::config::value::Value)]) -> Option<Vec<String>> {
-    let exempt = common::table_keys(values, "MARKUP_EXEMPT");
-    let exempt_dirs = common::table_keys(values, "MARKUP_EXEMPT_DIRS");
+    let exempt = exemptions::keys(values, "MARKUP_EXEMPT");
+    let exempt_dirs = exemptions::keys(values, "MARKUP_EXEMPT_DIRS");
     common::tracked_markdown_or_timed_out().map(|tracked| markup_targets(tracked, &exempt, &exempt_dirs))
 }
 
@@ -145,8 +147,8 @@ fn allowed_symbols(values: &[(String, crate::config::value::Value)]) -> BTreeSet
 pub fn collect_targets(targets: &[String]) -> Collected {
     common::reset();
     let values = common::settings();
-    let exempt = common::table_keys(&values, "MARKUP_EXEMPT");
-    let exempt_dirs = common::table_keys(&values, "MARKUP_EXEMPT_DIRS");
+    let exempt = exemptions::keys(&values, "MARKUP_EXEMPT");
+    let exempt_dirs = exemptions::keys(&values, "MARKUP_EXEMPT_DIRS");
     let allowed = allowed_symbols(&values);
     let named = !targets.is_empty();
     let targets = if targets.is_empty() {
@@ -175,8 +177,8 @@ pub fn collect_targets(targets: &[String]) -> Collected {
     Collected {
         docs: targets.len(),
         skipped: exempt.len() + exempt_dirs.len(),
+        notes: exemptions::notes(&values, &["MARKUP_EXEMPT", "MARKUP_EXEMPT_DIRS"]),
         problems,
-        ..Collected::default()
     }
 }
 

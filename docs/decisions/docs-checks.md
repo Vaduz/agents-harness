@@ -1057,6 +1057,20 @@ README・AGENTS.md の持ち方に関する決定を残す。検査の考え方�
 - 理由と却下した案: commit 前のチェックに入れる案は、リンク先の内容が参照元の主張と合うかをコマンドで判定できないので採らない。
 - 出どころ: 2026-12-30 に、skill `doc-link-audit` にあった実測を移した。
 
+# `[docs]` の表は 1 つの関数が読み、理由が空の項目は適用せず表と項目を 1 行で示す
+
+- 症状（実測。`dfeecdd` の build）: 理由が空か空白だけの項目は、`exempt`・`exempt_dirs`・`path_placeholders`・`claims_exempt`・
+  `claims_exempt_dirs`・`markup_exempt`・`markup_exempt_dirs` では適用された。`terms_exempt_dirs`・`identifier_placeholders`・
+  `script_placeholders` では何も示さずに無視され、`terms_exempt` だけが無視して 1 行を示した。文書と設定のテンプレートは、理由が要ると書いていた。
+- 決定: 理由を求める `[docs]` の表で、チェックが適用する項目は、`crates/agents-harness/src/doc/exemptions.rs` だけが読む（doctor の evidence は、表を書かれたまま示す）。理由が空の項目は適用せず、その表を使う
+  コマンドが、表・項目・書き方を 1 行で示す。表の一覧は同じファイルの `TABLES` が持ち、既定値に表を足して `TABLES` に足さないと
+  テストが失敗する。
+  - 1 行は指摘ではなく、終了コードを変えない。終了コードが変わるのは、除外されなくなった指摘があるときである。
+  - `--json` の出力の形は変えず、この 1 行を含めない。
+- 理由と却下した案: 理由が空の項目をエラーにする案は、指摘の無いリポジトリでも commit を止めるので採らない。`[docs]` の外の表
+  （`[size.exempt]`・`key_check_allow`・`pull_blocked`）は、理由が空の項目を適用しない形が既にあるので変えていない。
+- 出どころ: 2026-12-30。表の扱いをそろえることは Organizer、1 行の位置と終了コードは Worker。
+
 # 地の文で名指した文書の節は在ることを単体テストで確認する
 
 - 症状（実測）: 2026-12-30、main の a391741。役割文・`-h`・出力の文・配る文書の一部は、リンクではなく `<文書> の「節の名前」`（英語は `"name" of <document>`）で文書の節を

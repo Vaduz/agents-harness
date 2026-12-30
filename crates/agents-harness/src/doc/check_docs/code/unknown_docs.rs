@@ -1,6 +1,7 @@
 //! References to documents that do not exist (⑤): tokens that look like `.md` that neither exist nor are declared.
 
 use crate::doc::check_docs::reason;
+use crate::doc::exemptions;
 use std::collections::BTreeSet;
 use std::sync::LazyLock;
 
@@ -49,7 +50,7 @@ pub(super) fn check_unknown_docs(
     {
         return (Vec::new(), 0);
     }
-    let placeholders: BTreeSet<String> = common::table_keys(values, "PATH_PLACEHOLDERS").into_iter().collect();
+    let placeholders: BTreeSet<String> = exemptions::keys(values, "PATH_PLACEHOLDERS").into_iter().collect();
     let allow_suffix = config::typed::truthy(values, "ALLOW_SUFFIX_MATCH");
     let mut problems = Vec::new();
     let mut skipped = 0;

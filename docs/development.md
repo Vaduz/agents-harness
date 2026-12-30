@@ -459,6 +459,9 @@ seed のディレクトリと単位は [docs/distribution.md / seed](./distribut
 - harness-tools.toml と git のフックは、コメントの外の行（ツールのバージョン・コマンドの行・shebang）を原文と同じにする。バージョンやコマンドを
   変えるときは、原文と訳の両方を直す。
 - Markdown の seed は見出しで節に分ける。リンクは派生リポジトリの clone のパスで書く（配布先と seed を指す。参照先に訳があれば訳の slug）。
+  配布しない人向けの文書を指すときは、`https://github.com/Vaduz/agents-harness/blob/main/docs/<名前>.md` を、アンカーを付けずに
+  書く。訳は `docs/<言語>/<名前>.md` を指し、`translations` がこの対応を確認する（→
+  [docs/decisions/template.md / seed の説明の文書は agents-harness の文書へ main の URL でリンクする](./decisions/template.md#seed-の説明の文書は-agents-harness-の文書へ-main-の-url-でリンクする)）。
 - ほかの seed はファイル全体を 1 つの節にし、コメントと、日本語を含む行の値の部分だけを訳す。
 - seed の訳は、コメントの外の行の数と、キーやコマンドの部分を原文と同じにする。設定の `[language]` の `repository` の行だけは、その言語の値を書く。
 
