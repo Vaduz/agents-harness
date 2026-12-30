@@ -35,7 +35,7 @@ use std::path::Path;
 
 use crate::agents::sync::list_separator;
 use crate::i18n::Lang;
-use crate::{msg, pytext};
+use crate::{githooks, msg, pytext};
 
 mod commit;
 #[cfg(test)]
@@ -87,6 +87,27 @@ fn last_line(output: &str) -> String {
     pytext::splitlines(output.trim())
         .last()
         .map_or(msg!("sync.auto.unknown", "不明"), std::string::ToString::to_string)
+}
+
+/// How to upgrade by hand after the automatic upgrade was put back: the steps that also work when the failure came from
+/// seeds that are behind. It does not tell the reasons apart (the running executable is the old version and cannot judge
+/// the new seeds).
+fn manual_steps(latest: &str) -> String {
+    msg!(
+        "sync.auto.manual_steps",
+        "手動でバージョンアップするときは、harness sync --to {latest} を実行し、「次にすること」が template apply を挙げていたら実行してから commit する。commit 前のチェックが失敗するときは、表示された内容を直す",
+        latest = latest
+    )
+}
+
+/// What to do first when the files of an upgrade stay staged. The sync of the new version names what is left, such as
+/// seeds that are behind (it prints "next steps" for uncommitted records even when no delivered file differs).
+fn staged_steps() -> String {
+    msg!(
+        "sync.auto.staged_steps",
+        "まず {entry} sync を実行して「次にすること」に従う（seed が古ければ template apply を挙げる）",
+        entry = githooks::ENTRY
+    )
 }
 
 /// Up to 4 of `paths` joined, and the count of the rest (for the notices that list paths).

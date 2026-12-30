@@ -592,7 +592,7 @@ fn failed_commit_puts_the_update_back() {
     );
     assert_eq!(
         said.context,
-        "ハーネスを v0.0.3 に自動でバージョンアップしようとした（v0.0.1 から）が、commit できなかった（検査が落ちた）ため、バージョンアップした変更はステージごと戻した。clone はバージョンアップの前の状態で、git pull を妨げない（理由の全文は .git/agents-harness-auto-update.log）。同じバージョンは次のセッションの開始では試さず、知らせるだけにする（新しい Release が出たら、また試す）。手動でバージョンアップするときは、commit 前のチェックが通るようにしてから harness sync --to v0.0.3 でバージョンアップする",
+        "ハーネスを v0.0.3 に自動でバージョンアップしようとした（v0.0.1 から）が、commit できなかった（検査が落ちた）ため、バージョンアップした変更はステージごと戻した。clone はバージョンアップの前の状態で、git pull を妨げない（理由の全文は .git/agents-harness-auto-update.log）。同じバージョンは次のセッションの開始では試さず、知らせるだけにする（新しい Release が出たら、また試す）。手動でバージョンアップするときは、harness sync --to v0.0.3 を実行し、「次にすること」が template apply を挙げていたら実行してから commit する。commit 前のチェックが失敗するときは、表示された内容を直す",
         "does not report that the commit failed and that the change was put back"
     );
     assert_eq!(said.message, said.context);

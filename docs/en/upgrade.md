@@ -52,7 +52,7 @@ Who upgrades is decided by the setting `[tasks] flow`, which selects the flow of
 The steps in the Pull Request flow are as follows.
 
 1. After accepting a task, the Organizer checks for a new Release.
-2. It runs `harness sync --to <tag>` on a branch and commits.
+2. It runs `harness sync --to <tag>` on a branch, runs `template apply` if "next steps" names it, and commits.
 3. It opens a Pull Request and merges it.
 4. Worker clones receive the new version by pulling the default branch at the start of their next task.
 
@@ -95,13 +95,21 @@ In the Pull Request flow, create a branch first and bring the commit in with a P
    harness sync --to <tag>
    ```
 
-2. Check what was staged.
+2. If "next steps" says to apply the seeds, do it.
+
+   ```bash
+   .agents/harness/bin/bootstrap template apply
+   ```
+
+3. Check what was staged.
 
    ```bash
    git diff --cached
    ```
 
-3. Commit.
+4. Commit.
+
+Seeds that are older than the version can keep links to headings that were renamed, and the checks before the commit then fail.
 
 When you omit the tag after `--to`, it goes to the latest Release. The arguments are described in [docs/en/commands.md / sync](./commands.md#sync).
 
@@ -133,6 +141,9 @@ when the user asks.
 
 Seeds are files the repository manages. They do not change when you upgrade the harness, including by the automatic upgrade at
 the start of a session. Receive updates with these steps.
+When the seeds are older than the version, "next steps" of `sync`, and the notice of an automatic upgrade that was committed,
+name these steps. A repository without the record of applied seeds gets no such line; its first run is in
+[Applying with harness install](#applying-with-harness-install).
 
 1. Check the result of each unit.
 
@@ -293,14 +304,15 @@ The message says what failed, that the changes were reverted, and how to upgrade
 `.git/agents-harness-auto-update.log`. The same version is not tried at the start of the next session. It is tried
 again when a new Release is out.
 
-To upgrade by hand, make the pre-commit checks pass and then run `harness sync --to <tag>`.
+To upgrade by hand, run `harness sync --to <tag>`, run `template apply` if "next steps" names it, and commit.
+If the pre-commit checks fail, correct what they report.
 
 The changes are reverted differently in two cases.
 
 - For a file that had changes before the upgrade, only the staging is reverted and the working tree is not changed.
   This happens when your own file is where the new version starts to distribute one.
 - When the changes cannot be reverted, for example because `.git/index.lock` exists, they stay staged. The message
-  names the files that remain.
+  names the files that remain. Remove the cause, run `.agents/harness/bin/bootstrap sync` and follow its "next steps".
 
 ## When staging fails
 

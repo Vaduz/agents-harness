@@ -806,3 +806,20 @@ tag と Release と資産は release に置く。固定と導入の今の形の�
   - PR の形の Worker の clone だけを知らせるだけにし、Organizer の clone は既定のブランチで上げて commit する案（計画として示し、ユーザが採らなかった）。既定のブランチへの変更が PR を通らない。
   - hook が branch を push して PR を作る案: セッションの開始の hook からの外向きの操作になる。
 - 出どころ: 2026-12-07。派生リポジトリの Organizer の報告と、Organizer の確認。決定の 2 つはユーザ、細部は Worker の案を Organizer が承認した。
+
+# seed が古いときは次にすることと自動のバージョンアップの知らせが template apply を挙げる
+
+- 症状（実測）: 2026-12-30、使い捨てのリポジトリで偽の `mise` とローカルの origin を使い、v2.56.0 で `init` した後、配布する文書の見出しを変えた次のバージョンの build へ上げた。`sync --to` は 0 で終わり「次にすること」は `git diff --cached` と commit だけを挙げたが、`template apply --check` は 1 だった。commit 前の検査に `docs` が無ければ commit は通り、その後の `docs` はリンク先の見出しが無くて 1、点検の C21 は不備になった。`docs` があれば commit が止まった。push の形の自動のバージョンアップは戻し、知らせの「commit 前のチェックを通してから `sync --to`」に従っても同じ失敗になった。どの場合も、commit の前に `template apply` を打てば通った。
+- 決定:
+  - `sync` は、何かを書いた後（配布した中身に差が無く記録だけが未 commit の場合を含む）、適用の記録がある clone で、同梱した seed を `template apply --check` と同じ計画で比べる。書くファイルがあれば「次にすること」の commit の前に `.agents/harness/bin/bootstrap template apply` を挙げ、適用できないファイルは名前を挙げる。適用できないファイルだけのときは、`template apply` を挙げず、`--check` と `--resolved` か `--decline` を挙げる。記録の無い clone と、seed の差が記録だけのときは、何も出さない。`sync` は seed を書かず、終了コードと `--check` は変えない。
+  - 自動のバージョンアップは、新しい版の `sync` の出力に `template apply` のコマンドが（逆引用符で囲んだ形で）あれば、commit できた知らせに 1 文を足す。seed は書かない。このコマンドの文字列は版の間の約束で、後の版も同じ形で出し、`sync` の他の行には出さない。bootstrap のパスを付けるのは、動いているセッションの `harness` が前の版のことがあるため。
+  - commit できなかったときの知らせは、失敗の理由を分けず、どちらでも通る手順を言う。
+  - PR の形の Organizer は `sync` が挙げたときに `template apply` を打つ。終了コード 1 のとき、seed を手で直さず、commit と検査が通れば進めて、残ったファイルをユーザに伝える。通らなければ、検査が失敗したときと同じに報告する。seed はリポジトリが管理するファイルで、衝突や置き換えの判断はリポジトリの持ち主のもの。
+- 理由と却下した案: 却下した案は次のとおり。
+  - `sync` が seed を書く: seed はリポジトリが管理するもので、書くかどうかは持ち主が決める。
+  - `template apply` を `permissions.allow` に入れる: 1 回目の適用は人が確認する（→ [install はテンプレートの判定をフラグなしで起動するが、CI では seed を書かない](./template.md#install-はテンプレートの判定をフラグなしで起動するがci-では-seed-を書かない)）。
+  - `sync` が `ready` を呼ぶ: バージョンの確認は `sync` が先にしており、`ready` の比較の方が厳しい。
+  - 記録だけの差でも出す: 古い seed のファイルは無い。
+  - 自動のバージョンアップが、失敗の理由を分けるために、戻す前に新しい版を実行して git-dir の記録に欄を足す: 条件を書いた手順で、どちらの理由でも通る。
+- 確認: 単体テストは、`APPLY_STEP` が出るのは書くファイルがあるときだけであること、成功の知らせがその有無に従うことを対で持つ。結合テスト（`crates/agents-harness/tests/agents_sync.rs`）は、記録の無い・今の版の・古い・適用できないだけの・断った seed の 1 本の流れで `sync` の出力全体を読む。
+- 出どころ: 2026-12-30。Worker が案を出し、Organizer が承認した。
