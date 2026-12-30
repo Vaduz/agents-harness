@@ -111,16 +111,18 @@ pub fn older_base_note(plan: &Plan, rel: &str) -> Option<String> {
     Some(if note.listed {
         msg!(
             "template.note_older_base",
-            "注意: 記録にあるバージョンの内容がこの clone の git に無いので、より古いバージョン（{base}）を基点にした。このリポジトリが削除した行が戻ることがあるので、{rel} の差分を確認する",
+            "注意: 記録にあるバージョンの内容がこの clone の git に無いので、より古いバージョン（{base}）を基点にした。このリポジトリが削除した行が戻ることがあるので、{rel} の差分を確認する（適用できないときは、{folder}/ の下の結果を確認する）",
             base = note.base,
-            rel = rel
+            rel = rel,
+            folder = seed_merge_rel()
         )
     } else {
         msg!(
             "template.note_unlisted_base",
-            "注意: 記録にあるバージョンが、このハーネスが持つ過去のバージョンの一覧に無いので、別のバージョン（{base}）を基点にした。このリポジトリが削除した行が戻ることがあるので、{rel} の差分を確認する",
+            "注意: 記録にあるバージョンが、このハーネスが持つ過去のバージョンの一覧に無いので、別のバージョン（{base}）を基点にした。このリポジトリが削除した行が戻ることがあるので、{rel} の差分を確認する（適用できないときは、{folder}/ の下の結果を確認する）",
             base = note.base,
-            rel = rel
+            rel = rel,
+            folder = seed_merge_rel()
         )
     })
 }

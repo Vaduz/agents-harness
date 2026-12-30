@@ -5289,12 +5289,12 @@ source = "ce3727e5a745"
 text = "record as fixed by hand (--resolved; the file is not changed)"
 
 [template.note_older_base]
-source = "816b7310b9af"
-text = "note: the content of the version in the record is not in the git of this clone, so an older version ({base}) was the base. Lines that this repository removed can come back, so check the diff of {rel}"
+source = "b68629fb164f"
+text = "note: the content of the version in the record is not in the git of this clone, so an older version ({base}) was the base. Lines that this repository removed can come back, so check the diff of {rel} (the result under {folder}/ if it was not applied)"
 
 [template.note_unlisted_base]
-source = "6198368e94b8"
-text = "note: the version in the record is not in the list of past versions of this harness, so another version ({base}) was the base. Lines that this repository removed can come back, so check the diff of {rel}"
+source = "bc043349d87b"
+text = "note: the version in the record is not in the list of past versions of this harness, so another version ({base}) was the base. Lines that this repository removed can come back, so check the diff of {rel} (the result under {folder}/ if it was not applied)"
 
 [template.action_unmergeable]
 source = "7e8f3128b331"

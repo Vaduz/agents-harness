@@ -766,7 +766,13 @@ fn install_reports_a_file_of_another_version_and_a_merge_over_another_base() {
     fs::write(&config, english.replace("repository = \"en\"", "repository = \"ja\"")).expect("cannot write");
     write(&tree.root, README, PAST_README);
     let unlisted = "0123456789012345678901234567890123456789";
-    write(&tree.root, RECORD, &format!("[files]\n\"{README}\" = \"{unlisted}\"\n"));
+    // The settings file has no base once its language line is rewritten, so its unit is declined to leave the exit code
+    // to the seed under test.
+    write(
+        &tree.root,
+        RECORD,
+        &format!("declined = [\"config\"]\n\n[files]\n\"{README}\" = \"{unlisted}\"\n"),
+    );
     commit(&tree.root, "過去のバージョン");
     let before = state(&tree.root);
     // Failing example (of applying): the file is a past version of the seed, and it is reported, not replaced.
@@ -788,8 +794,9 @@ fn install_reports_a_file_of_another_version_and_a_merge_over_another_base() {
         "install replaced the file of another version"
     );
 
-    // An edited file with the same record is merged over the past version, and the cloud install says which base.
-    let mine = format!("{PAST_README}\nこのリポジトリの行。\n");
+    // An edited file with the same record is merged over the past version, and the cloud install, `--check` and install
+    // each say which base. The added line is after the first one, which the current version leaves as it is.
+    let mine = PAST_README.replacen('\n', "\nこのリポジトリの行。\n", 1);
     write(&tree.root, README, &mine);
     commit(&tree.root, "手を入れた");
     let done = tree.run_env(None, &["install"], &[CLOUD]);
@@ -801,6 +808,22 @@ fn install_reports_a_file_of_another_version_and_a_merge_over_another_base() {
             && out.contains(&base)
             && out.contains(README),
         "the cloud install does not say the other base: {out}{}",
+        text(&done.stderr)
+    );
+    let note = |out: &str| out.contains("注意: 記録にあるバージョンが") && out.contains(&base) && out.contains(README);
+    let done = tree.run(None, &["template", "apply", "--check"]);
+    let out = text(&done.stdout);
+    assert!(
+        done.status.code() == Some(1) && note(&out),
+        "--check does not say the other base: {out}{}",
+        text(&done.stderr)
+    );
+    // The merge is clean, so install applies it and exits with 0.
+    let done = tree.run(None, &["install"]);
+    let out = text(&done.stdout);
+    assert!(
+        done.status.code() == Some(0) && note(&out),
+        "install does not say the other base or does not exit with 0: {out}{}",
         text(&done.stderr)
     );
 }
