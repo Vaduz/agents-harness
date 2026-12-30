@@ -80,3 +80,17 @@ fn both_readers_see_the_merged_log_and_an_unfinished_task_it_hides_is_named() {
     let after = fold(&events(&merge(&later, &done, &|_| true)));
     assert!(hidden(&[&fold(&events(&done)), &before_later], &after).is_empty());
 }
+
+#[test]
+fn taking_an_adoption_back_leaves_what_was_there_and_what_was_written_since() {
+    let before = "{\"at\":\"1\",\"own\":1}\n{\"at\":\"2\",\"both\":1}\n";
+    let added = "{\"at\":\"2\",\"both\":1}\n{\"at\":\"3\",\"theirs\":1}\n";
+    let current = format!("{}{{\"at\":\"4\",\"since\":1}}\n", merge(before, added, &|_| true));
+    // Their line goes. The line both held, and the one written after the adoption, stay.
+    assert_eq!(
+        without(&current, added, before),
+        format!("{before}{{\"at\":\"4\",\"since\":1}}\n")
+    );
+    // Failing: with nothing added, nothing is taken.
+    assert_eq!(without(&current, "", before), current);
+}

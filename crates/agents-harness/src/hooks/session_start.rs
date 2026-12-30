@@ -237,13 +237,15 @@ fn join(first: &str, second: &str) -> String {
 }
 
 /// What is said about the records of this repository (tasks, saved conversations, schedule): they are not its own, or older ones were taken as its own, or its own are at another key. In the Organizer's clone this also claims them
-/// (→ docs/decisions/records.md#claim-するのは-organizer-の-clone-のコマンドと-sessionstart-だけ).
-fn records_note(root: &Path) -> String {
+/// (→ docs/decisions/records.md#claim-するのは-organizer-の-clone-のコマンドと-sessionstart-だけ). Returns what goes into the context, and what is shown to the person as well: the line of a first claim, which is said
+/// only once.
+fn records_note(root: &Path) -> (String, String) {
     let Ok(dirs) = crate::message::io::dirs::current() else {
-        return String::new();
+        return (String::new(), String::new());
     };
     let access = access(&dirs, &crate::clone_place::here_of(root), Use::Write);
-    access.lines().cloned().collect::<Vec<_>>().join("\n")
+    let context = access.lines().cloned().collect::<Vec<_>>().join("\n");
+    (context, access.first.unwrap_or_default())
 }
 
 /// What a session with a role is told about this repository: the language of the messages, and the flow of the work.
@@ -281,14 +283,15 @@ pub fn main() -> i32 {
         Some(note) => format!("{context}\n{note}"),
         None => context,
     };
-    let context = join(&context, &records_note(&root));
+    let (records, for_person) = records_note(&root);
+    let context = join(&context, &records);
     let context = join(
         &context,
         &join(&tmp_note(&advisory, &root, &payload), &role_notes(&root)),
     );
     // What the session has said so far is kept now (a resumed session already has a record), and the repository is swept. It prints nothing: the output of this hook is the host's to read.
     crate::recall::io::hook::on_start("claude", &payload);
-    util::finish(util::emit("SessionStart", &context, "", ""))
+    util::finish(util::emit("SessionStart", &context, &for_person, ""))
 }
 
 #[cfg(test)]

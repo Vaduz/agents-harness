@@ -155,6 +155,13 @@ impl World {
             .to_string()
     }
 
+    /// What the SessionStart hook shows the person who starts a session in `clone`.
+    fn session_start_shown(&self, clone: &Path) -> String {
+        let payload = json!({"session_id": SESSION, "cwd": clone.display().to_string(), "source": "startup"});
+        let answer: Value = serde_json::from_str(&self.hook("session-start", clone, &payload)).unwrap_or_default();
+        answer["systemMessage"].as_str().unwrap_or_default().to_string()
+    }
+
     /// Runs the Stop hook of a session in `clone` whose host record holds one message of the user.
     fn stop(&self, clone: &Path, session: &str) {
         let host = self.scratch.path.join(format!("{session}.jsonl"));
@@ -172,6 +179,11 @@ impl World {
             .flatten()
             .filter(|entry| entry.path().extension().is_some_and(|ext| ext == "jsonl"))
             .count()
+    }
+
+    /// Every saved conversation on the machine.
+    fn saved(&self) -> usize {
+        self.names("recall").iter().map(|key| self.kept(key)).sum()
     }
 
     /// Records the assignment of `issue` to the Worker 2 of the Organizer's clone `clone`.
@@ -555,4 +567,138 @@ fn records_under_a_name_that_is_no_key_are_listed_and_adopted() {
     world.run(&first, "records adopt app.old").ok().has("引き継いだ");
     world.run(&first, "tasks list").ok().has(" 7 ");
     assert!(world.log(&key).contains("\"7\""));
+}
+
+/// Clones of one repository with Issue 7 at P, then moved to Q.
+fn moved_clones(world: &World) -> (PathBuf, PathBuf, String) {
+    let (first, _) = world.repository("p", FIRST);
+    world.assign(&first, 7).ok();
+    let key_p = world.key_of(&first);
+    let (first, worker) = world.moved("p", "q");
+    (first, worker, key_p)
+}
+
+#[test]
+fn after_a_move_a_workers_stop_before_the_claim_does_not_turn_the_clones_records_into_anothers() {
+    // The two orders: a Worker's session ends a turn before anything ran in the Organizer's clone, and after a command ran there.
+    for organizer_first in [false, true] {
+        let world = World::new();
+        let (first, worker, key_p) = moved_clones(&world);
+        if organizer_first {
+            world.run(&first, "tasks list").ok();
+        }
+        world.stop(&worker, "bbbb-2222");
+        // Where no claim had been made, nothing was kept; and nothing of the clone's became another's.
+        assert_eq!(world.saved(), usize::from(organizer_first));
+        world.run(&first, "tasks list").ok().lacks("records set-aside");
+        world.assign(&first, 8).ok();
+        // A later Stop keeps the conversation from its beginning.
+        world.stop(&worker, "bbbb-2222");
+        world.run(&first, "recall search words").ok().has("words of the case");
+        world
+            .run(&first, &format!("records adopt {key_p}"))
+            .ok()
+            .has("一致: この clone のもの")
+            .has("Issue 7");
+        world.run(&first, "tasks list").ok().has(" 8 ");
+    }
+}
+
+#[test]
+fn records_of_another_repository_left_without_a_claim_are_not_taken_by_a_clone_that_moves_there() {
+    let world = World::new();
+    let (first, _) = world.repository("p", FIRST);
+    world.assign(&first, 7).ok();
+    let (second, _) = world.repository("r", SECOND);
+    world.assign(&second, 9).ok();
+    let key_r = world.key_of(&second);
+    let key_p = world.key_of(&first);
+    // As a released version leaves them: no claim under the key A leaves behind.
+    fs::remove_dir_all(world.scratch.path.join("p")).unwrap();
+    fs::remove_file(world.state().join("repos").join(format!("{key_p}.json"))).unwrap();
+    let (second, worker) = world.moved("r", "p");
+    world
+        .run(&second, "tasks list")
+        .ok()
+        .has("records set-aside")
+        .has(&format!("records adopt {key_p}"))
+        .lacks(" 7 ");
+    // The Worker's clone is told that the commands are not its to run, for the records at the former place too.
+    world
+        .run(&worker, "tasks brief")
+        .ok()
+        .has(&key_r)
+        .has("tells the Organizer")
+        .lacks("Issue 7");
+}
+
+#[test]
+fn the_line_of_the_first_claim_is_shown_to_the_person_once() {
+    let world = World::new();
+    let (first, _) = world.repository("p", FIRST);
+    // A new repository has nothing to say, at its first session or at the next one after a conversation was kept.
+    assert!(!world.session_start_shown(&first).contains("records set-aside"));
+    world.stop(&first, "aaaa-1111");
+    assert!(!world.session_start_shown(&first).contains("records set-aside"));
+    // Records that an earlier version wrote: under the key, with no claim.
+    fs::remove_dir_all(world.state().join("repos")).unwrap();
+    fs::remove_dir_all(first.join(".git/agents-harness")).unwrap();
+    assert!(world.session_start_shown(&first).contains("records set-aside"));
+    assert!(!world.session_start_shown(&first).contains("records set-aside"));
+}
+
+#[test]
+fn a_wrong_adoption_is_taken_back_and_both_repositories_end_with_their_own() {
+    let world = World::new();
+    let (first, _) = world.repository("p", FIRST);
+    world.assign(&first, 7).ok();
+    world.stop(&first, "aaaa-1111");
+    let key_p = world.key_of(&first);
+    world.schedule(&key_p);
+    let (first, _) = world.moved("p", "q");
+    let (second, _) = world.repository("r", SECOND);
+    world.assign(&second, 9).ok();
+    world.stop(&second, "bbbb-2222");
+    let key_r = world.key_of(&second);
+    // Nothing says that A's records are B's, and both forms say so.
+    world
+        .run(&second, &format!("records adopt {key_p} --check"))
+        .ok()
+        .has("一致するものは無い")
+        .has("根拠は無い");
+    let adopted = world.run(&second, &format!("records adopt {key_p}"));
+    adopted.ok().has("根拠は無い");
+    let back = adopted
+        .out
+        .split("records adopt ")
+        .nth(1)
+        .and_then(|rest| rest.split_whitespace().next())
+        .unwrap()
+        .to_string();
+    assert!(back.starts_with(&format!("{key_r}-before-adopt-")), "{back}");
+    assert_eq!(world.kept(&key_r), 2);
+    // What B writes afterwards stays.
+    world.run(&second, "tasks withdraw 9").ok();
+    let log = world.log(&key_r);
+    world
+        .run(&second, &format!("records adopt {back} --check"))
+        .ok()
+        .has("--check");
+    assert_eq!(world.log(&key_r), log);
+    world
+        .run(&second, &format!("records adopt {back}"))
+        .ok()
+        .has("取り消した");
+    assert!(world.log(&key_r).contains("\"9\"") && !world.log(&key_r).contains("\"7\""));
+    assert!(world.log(&key_r).contains("withdrawn"));
+    assert_eq!(world.schedule_log(&key_r), "");
+    assert_eq!(world.kept(&key_r), 1);
+    world.run(&second, "recall list").ok().has("bbbb").lacks("aaaa");
+    // It is taken back once.
+    world.run(&second, &format!("records adopt {back}")).refused();
+    // A adopts what was given back.
+    let aside = world.aside_of(&key_p);
+    world.run(&first, &format!("records adopt {aside}")).ok();
+    world.run(&first, "tasks list").ok().has(" 7 ").lacks(" 9 ");
+    world.run(&first, "recall list").ok().has("aaaa").lacks("bbbb");
 }

@@ -36,8 +36,8 @@ fn fail(message: String) -> i32 {
 }
 
 /// Sweeps this repository, when the setting allows it and the records under its key are its own (a sweep removes what is past its time). A failure is in the errors file, not in the output.
-fn refresh(dirs: &Dirs, here: &Here, settings: Settings, usable: bool) {
-    if settings.enabled && usable {
+fn refresh(dirs: &Dirs, here: &Here, settings: Settings, writable: bool) {
+    if settings.enabled && writable {
         sweep(
             &repo_dir(dirs, &here.repo),
             &errors_file(dirs),
@@ -62,7 +62,7 @@ pub fn run(command: &Command) -> i32 {
     };
     let records = access(&dirs, &here, used);
     records.say();
-    let usable = records.usable;
+    let (usable, writable) = (records.usable, records.writable);
     match command {
         // What writes into the records stops; what reads goes on and finds none of them.
         Command::Sweep | Command::Import { .. } if !usable => 1,
@@ -76,15 +76,15 @@ pub fn run(command: &Command) -> i32 {
             width,
             limit,
         } => {
-            refresh(&dirs, &here, settings, usable);
+            refresh(&dirs, &here, settings, writable);
             search(&dirs, &here, terms, narrow, *width, *limit, usable)
         }
         Command::Show { session, narrow } => {
-            refresh(&dirs, &here, settings, usable);
+            refresh(&dirs, &here, settings, writable);
             show(&dirs, &here, session, narrow, usable)
         }
         Command::List { narrow } => {
-            refresh(&dirs, &here, settings, usable);
+            refresh(&dirs, &here, settings, writable);
             list(&dirs, &here, narrow, settings, usable)
         }
     }

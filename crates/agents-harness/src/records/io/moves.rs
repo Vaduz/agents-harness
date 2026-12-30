@@ -8,6 +8,7 @@ use std::path::Path;
 use super::files::{LOG, ROOT, Set, log_text, under, within};
 use super::plan::Plan;
 use super::sources::{Origin, aside_dir, read_from, write_from};
+use super::undo::{Adoption, record};
 use super::view::View;
 use super::{claims, clone_id};
 use crate::message::io::dirs::{Dirs, ensure_private};
@@ -41,7 +42,7 @@ fn fresh(dirs: &Dirs, base: &str) -> String {
     name
 }
 
-fn failed(path: &Path, err: &std::io::Error) -> String {
+pub(super) fn failed(path: &Path, err: &std::io::Error) -> String {
     crate::msg!(
         "records.move_failed",
         "{path} を移せない: {err}",
@@ -62,7 +63,7 @@ fn claim_to_change(dirs: &Dirs, key: &str) -> Result<Claim, String> {
 }
 
 /// The locks the logs of a set are appended under, so that no line is written while its file is moved. A log that has no directory has no writer.
-fn locks<L: LogLine>(dir: &Path, make: bool) -> Result<Option<Lock>, String> {
+pub(super) fn locks<L: LogLine>(dir: &Path, make: bool) -> Result<Option<Lock>, String> {
     if !make && !dir.is_dir() {
         return Ok(None);
     }
@@ -70,7 +71,7 @@ fn locks<L: LogLine>(dir: &Path, make: bool) -> Result<Option<Lock>, String> {
 }
 
 /// Moves the file `name` of `from` into `to`, when there is one.
-fn move_file(from: &Path, to: &Path, name: &str) -> Result<(), String> {
+pub(super) fn move_file(from: &Path, to: &Path, name: &str) -> Result<(), String> {
     let source = from.join(name);
     if !source.is_file() {
         return Ok(());
@@ -146,13 +147,9 @@ pub fn confirm(dirs: &Dirs, view: &View) -> Result<(), String> {
     own(dirs, view)
 }
 
-/// Copies the logs that are about to be written over into a set of their own.
-fn keep_before(dirs: &Dirs, key: &str, dest: &Set) -> Result<(), String> {
-    let logs = [log_text(&dest.tasks), log_text(&dest.schedule)];
-    if logs.iter().all(String::is_empty) {
-        return Ok(());
-    }
-    let name = fresh(dirs, &format!("{key}-before-adopt"));
+/// Copies the logs that are about to be written over into a set of their own, `<key>-<why>-<time>`, and returns its name.
+pub(super) fn keep(dirs: &Dirs, key: &str, why: &str, dest: &Set) -> Result<String, String> {
+    let name = fresh(dirs, &format!("{key}-{why}"));
     let origin = Origin {
         key: key.to_string(),
         owner: None,
@@ -160,13 +157,16 @@ fn keep_before(dirs: &Dirs, key: &str, dest: &Set) -> Result<(), String> {
     };
     write_from(dirs, &name, &origin)?;
     let to = within(&aside_dir(dirs).join(&name));
-    for (dir, text) in [(to.tasks, &logs[0]), (to.schedule, &logs[1])] {
+    for (dir, text) in [
+        (to.tasks, log_text(&dest.tasks)),
+        (to.schedule, log_text(&dest.schedule)),
+    ] {
         if !text.is_empty() {
             ensure_private(&dir)?;
             write_private(&dir.join(LOG), text.as_bytes())?;
         }
     }
-    Ok(())
+    Ok(name)
 }
 
 /// Writes the lines of the log of `added` into the log of `kept`, in the order of their times.
@@ -179,30 +179,43 @@ fn join(kept: &Path, added: &Path, takes: &dyn Fn(&str) -> bool) -> Result<(), S
     write_private(&kept.join(LOG), merge(&log_text(kept), &more, takes).as_bytes())
 }
 
-/// Puts the set in `source` into the records of the clone's key.
-fn put_in(dirs: &Dirs, view: &View, source: &Set, certain: bool) -> Result<(), String> {
+/// Puts the set `from` into the records of the clone's key. Returns the name of the set that holds what was there before, which also says what was added.
+fn put_in(dirs: &Dirs, view: &View, from: &str, certain: bool) -> Result<String, String> {
+    let source = &within(&aside_dir(dirs).join(from));
     let dest = under(dirs, &view.key);
     let _tasks = locks::<Event>(&dest.tasks, true)?;
     let _schedule = locks::<Line>(&dest.schedule, true)?;
-    keep_before(dirs, &view.key, &dest)?;
+    let before = keep(dirs, &view.key, "before-adopt", &dest)?;
+    let added: Vec<_> = entries(&source.recall)
+        .into_iter()
+        .filter(|entry| !dest.recall.join(&entry.name).exists())
+        .map(|entry| entry.name)
+        .collect();
+    // Written first: an adoption that stopped part way can be taken back too.
+    record(
+        dirs,
+        &before,
+        &Adoption {
+            source: from.to_string(),
+            added: added.clone(),
+        },
+    )?;
     join(&dest.tasks, &source.tasks, &|_| true)?;
     if !log_text(&dest.tasks).is_empty() {
         write_private(&dest.tasks.join(ROOT), view.root.to_string_lossy().as_bytes())?;
     }
     let takes: &dyn Fn(&str) -> bool = if certain { &|_| true } else { &without_approvals };
     join(&dest.schedule, &source.schedule, takes)?;
-    for entry in entries(&source.recall) {
-        if !dest.recall.join(&entry.name).exists() {
-            if let Some(parent) = dest.recall.parent() {
-                ensure_private(parent)?;
-            }
-            move_file(&source.recall, &dest.recall, &entry.name)?;
+    for name in &added {
+        if let Some(parent) = dest.recall.parent() {
+            ensure_private(parent)?;
         }
+        move_file(&source.recall, &dest.recall, name)?;
     }
-    Ok(())
+    Ok(before)
 }
 
-/// `records adopt <name>`: the set of `plan` becomes part of the records of the clone's key. Returns the name of the set under `set-aside/` where its logs stay.
+/// `records adopt <name>`: the set of `plan` becomes part of the records of the clone's key. Returns the name of the set under `set-aside/` that takes the adoption back.
 pub fn take(dirs: &Dirs, view: &View, plan: &Plan) -> Result<String, String> {
     let name = plan.found.source.name.as_str();
     let _own = claims::hold(dirs, &view.key)?;
@@ -217,7 +230,7 @@ pub fn take(dirs: &Dirs, view: &View, plan: &Plan) -> Result<String, String> {
     } else {
         name.to_string()
     };
-    put_in(dirs, view, &within(&aside_dir(dirs).join(&kept_as)), plan.certain())?;
+    let before = put_in(dirs, view, &kept_as, plan.certain())?;
     // Marked last: a set that was not put in whole is offered again, and putting it in twice adds no line.
     if let Some(origin) = read_from(dirs, &kept_as) {
         write_from(
@@ -230,5 +243,5 @@ pub fn take(dirs: &Dirs, view: &View, plan: &Plan) -> Result<String, String> {
         )?;
     }
     own(dirs, view)?;
-    Ok(kept_as)
+    Ok(before)
 }

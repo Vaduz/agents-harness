@@ -28,7 +28,7 @@ fn standing_text(standing: Standing) -> String {
     }
 }
 
-fn match_text(matched: Match) -> String {
+pub fn match_text(matched: Match) -> String {
     match matched {
         Match::Certain => msg!("records.match_certain", "この clone のもの（id が一致する）"),
         Match::Possible(Reason::Copies) => msg!(

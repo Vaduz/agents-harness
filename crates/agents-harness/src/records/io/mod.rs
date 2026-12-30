@@ -9,6 +9,7 @@ pub mod notice;
 pub mod others;
 pub mod plan;
 pub mod sources;
+pub mod undo;
 pub mod view;
 
 #[cfg(test)]

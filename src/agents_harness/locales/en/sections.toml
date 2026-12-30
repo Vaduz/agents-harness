@@ -220,8 +220,8 @@ en_hash = "02af04cbae9d"
 file = "src/agents_harness/docs/configuration.md"
 ja = "recall-の節"
 en = "the-recall-section"
-ja_hash = "2dd7127a0e77"
-en_hash = "a5bfb7025b7b"
+ja_hash = "9c6092f5aa01"
+en_hash = "b389636e7d41"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
@@ -493,8 +493,8 @@ en_hash = "e38d9cf885be"
 file = "src/agents_harness/docs/multi-agent.md"
 ja = "clone-を移したときの記録"
 en = "records-after-a-clone-is-moved"
-ja_hash = "5cb37ba0767d"
-en_hash = "0825fd5aa0be"
+ja_hash = "47054dbb3377"
+en_hash = "2656d348569c"
 
 [[section]]
 file = "src/agents_harness/docs/multi-agent.md"
@@ -801,8 +801,8 @@ en_hash = "56057e34e9be"
 file = "src/agents_harness/prompts/organizer.md"
 ja = "移した-clone-の記録"
 en = "records-of-a-moved-clone"
-ja_hash = "5da95d0a2fbe"
-en_hash = "7a4c71104b59"
+ja_hash = "7b5467adf132"
+en_hash = "a71796ff50e0"
 
 [[section]]
 file = "src/agents_harness/prompts/organizer.md"

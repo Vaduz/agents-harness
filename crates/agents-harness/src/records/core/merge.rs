@@ -64,5 +64,17 @@ pub fn hidden<'a>(
     found
 }
 
+/// The log `current` without the lines that `added` brought to what `before` held: an adoption taken back. Lines written since are in neither, so they stay.
+pub fn without(current: &str, added: &str, before: &str) -> String {
+    let held: std::collections::HashSet<&str> = before.lines().collect();
+    let brought: std::collections::HashSet<&str> = added.lines().filter(|line| !held.contains(line)).collect();
+    let mut left = String::new();
+    for line in current.lines().filter(|line| !brought.contains(line)) {
+        left.push_str(line);
+        left.push('\n');
+    }
+    left
+}
+
 #[cfg(test)]
 mod tests;

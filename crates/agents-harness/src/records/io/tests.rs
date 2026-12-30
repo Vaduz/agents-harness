@@ -5,8 +5,9 @@ use std::fs;
 use std::os::unix::fs::DirBuilderExt;
 use std::path::{Path, PathBuf};
 
-use super::access::{current, usable};
+use super::access::{Use, access, current, usable};
 use super::claims;
+use super::clone_id;
 use super::moves::{confirm, set_aside};
 use super::others::others;
 use super::view::view;
@@ -181,4 +182,37 @@ fn the_former_owners_conversations_stay_theirs_and_a_clone_is_not_another_to_its
     confirm(&world.dirs, &view(&world.dirs, &world.organizer)).unwrap();
     let found = others(&world.dirs, &world.organizer);
     assert!(!found.had && found.own.contains("claude-aaaa"), "{found:?}");
+}
+
+#[test]
+fn a_moved_clone_is_not_written_for_until_the_organizers_clone_has_claimed_its_empty_key() {
+    let world = world();
+    fs::remove_dir_all(world.dirs.beside("tasks").join(&world.key)).unwrap();
+    // Passing: an empty key of a clone that never moved takes whatever writes first.
+    assert!(current(&world.dirs, &world.key, &world.organizer));
+    // Failing: the clone's id is claimed at a key that no clone is left at, so it was moved here.
+    let id = clone_id::ensure(&world.organizer);
+    let gone = Claim {
+        owner: Some(Owner {
+            id,
+            origin: None,
+            root: "/nowhere/app".into(),
+            at: "2026-12-30T00:00:00.000Z".into(),
+        }),
+        former: Vec::new(),
+    };
+    claims::write(&world.dirs, "app-00000000", &gone).unwrap();
+    assert!(!current(&world.dirs, &world.key, &world.organizer));
+    let here = |root: &Path| crate::clone_place::here_of(root);
+    // A Worker's clone reads but does not write, and claims nothing.
+    let worker = access(&world.dirs, &here(&world.worker), Use::Write);
+    assert!(!worker.usable && !worker.writable && worker.refusal.is_some());
+    assert!(!current(&world.dirs, &world.key, &world.organizer));
+    // `--check` in the Organizer's clone claims nothing either. A command that reads there does, and then everything writes.
+    access(&world.dirs, &here(&world.organizer), Use::Check);
+    assert!(!current(&world.dirs, &world.key, &world.organizer));
+    let organizer = access(&world.dirs, &here(&world.organizer), Use::Read);
+    assert!(organizer.usable && organizer.writable);
+    assert!(current(&world.dirs, &world.key, &world.organizer));
+    assert!(access(&world.dirs, &here(&world.worker), Use::Write).writable);
 }

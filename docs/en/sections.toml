@@ -97,8 +97,8 @@ en_hash = "2c53c8714c6e"
 file = "README.ja.md"
 ja = "過去のセッションの発言を検索する"
 en = "search-what-was-said-in-past-sessions"
-ja_hash = "c5e82325737a"
-en_hash = "4188c30ebe2d"
+ja_hash = "b5f218c4d11c"
+en_hash = "5b01f0fbb3aa"
 
 [[section]]
 file = "README.ja.md"

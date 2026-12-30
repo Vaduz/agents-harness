@@ -1479,6 +1479,7 @@ recall — 保管したセッションの発言と、実行したコマンドを
 - clone の外の agents-harness/recall/<リポジトリ>/<識別子>.jsonl（XDG_STATE_HOME の下。無ければ ~/.local/state の下）。所有者だけが読める。
 - フック（Claude の Stop と SessionStart、Codex の Stop）が、前に読んだ位置より後を保管する。
 - Stop を通らずに終わったセッションの残りは、SessionStart、各サブコマンドの実行の前、1 日 1 回の Stop が回収する。
+- harness records set-aside で退避した記録（agents-harness/set-aside/）と、clone を移して残った前の場所の記録は、keep_days で削除しない。削除するときは、そのディレクトリを削除する。
 - 設定 [recall] の enabled（既定 true）と keep_days（既定 365。0 で削除しない）。期間は、セッションの最後の追記から数えるので、続いているセッションの古い件は、期間を過ぎても残る。
 
 import:
@@ -1517,12 +1518,15 @@ clone の外に保存した記録（担当・保管した会話・予定）が�
 - どれも Organizer の clone で実行する。adopt と set-aside はマシン全体の状態を変えるので、エージェントは、ユーザが同意してから実行する。
 - 記録の持ち主は、clone の git ディレクトリの agents-harness/repository-id と、clone の外の agents-harness/repos/<key>.json で決める。持ち主が別のリポジトリのとき、記録は表示せず、書き足さない。
 - adopt は、記録の場所に別の clone があるときは引き継がない。この clone のものと確定できない記録は、予定の承認を引き継がない。
+- adopt と --check は、記録が一致する理由を表示する。一致するものが無い記録も、名前を指定すれば引き継ぐので、持ち主が確認してから実行する。
+- 誤って引き継いだときは、adopt が表示した <key>-before-adopt-<時刻> を adopt すると取り消せる。
+- clone を移した後、Organizer の clone でセッションを始めるか harness tasks list を実行するまで、Worker の会話は保管しない。その後の Stop で最初から保管する。その前に終わったセッションは harness recall import で取り込む。
 
 何も削除しない。退避した記録と、書き換える前のログは agents-harness/set-aside/ に残る（XDG_STATE_HOME の下。無ければ ~/.local/state の下）。
 
 限界:
 - 記録の持ち主を確認しないバージョンのハーネスは、持ち主が別の記録も表示し、書き足す。同じマシンのほかの clone もバージョンアップする。
-- バージョンアップの前にパスを別のリポジトリが使っていた記録は、出どころが無いので、そのパスの clone のものになる。最初の claim の 1 行で確認し、違うときは set-aside する。
+- バージョンアップの前にパスを別のリポジトリが使っていた記録は、出どころが無いので、そのパスの clone のものになる。最初の claim の 1 行（セッションの開始時に画面にも表示する）で確認し、違うときは set-aside する。
 - Claude Code と Codex の会話の記録は、ホストが clone のパスごとに持つ。移した clone の会話は元のパスの下に残り、ハーネスは移さない。
 
 オプション:

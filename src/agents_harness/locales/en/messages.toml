@@ -12914,9 +12914,8 @@ source = "10a863bd742c"
 text = "the records under {key} are those of another repository (clone {root}, origin {origin}), so they are neither shown nor changed. The owner of the machine can decide to move them out of the way with harness records set-aside (nothing is deleted)"
 
 [records.foreign_moved_here]
-source = "dc1f83713b97"
-text = "the records under {key} were written before this clone moved here, so they are neither shown nor changed. The owner of the machine can decide to move them out of the way with harness records set-aside (nothing is deleted)"
-
+source = "e34a6b426331"
+text = "nothing records whose the records under {key} are, and this clone was moved here from another place, so they are neither shown nor changed. The owner of the machine can decide: harness records adopt {key} when they are this clone's, harness records set-aside when they are not (nothing is deleted)"
 [records.foreign_unreadable]
 source = "020c47282773"
 text = "the claim {path} cannot be read, so the records under {key} are neither shown nor changed. If they are those of this repository, the owner of the machine can decide to run harness records adopt {key}"
@@ -13090,9 +13089,8 @@ source = "357f5ddcf69f"
 text = "Would take {what} into {key}."
 
 [records.adopted]
-source = "bd9778f0ea3f"
-text = "Took {what} into {key}. The logs from before stay in set-aside/{kept}."
-
+source = "aaf6884f5891"
+text = "Took {what} into {key}. The logs from before stay in set-aside/{kept}. To take this back, run harness records adopt {kept}."
 [records.move_failed]
 source = "d24f711eddec"
 text = "cannot move {path}: {err}"
@@ -13116,3 +13114,35 @@ text = "{id} (a conversation of another repository that used this path)"
 [workers.plan_theirs_warning]
 source = "5f4d01b5257d"
 text = "Note: the records of another repository that used this path name this conversation. Continuing it brings the content of that repository's conversation into this work"
+
+[records.not_claimed_yet]
+source = "54de13f01c38"
+text = "nothing records yet whose the records under {key} are, so this clone does not save there. Run it again after a session was started, or harness tasks list was run, in the Organizer's clone"
+
+[records.not_saved_yet]
+source = "370a400c60cd"
+text = "nothing records yet whose the records of this place are, so the conversation was not saved. It is saved from its beginning at a Stop after a session was started, or harness tasks list was run, in the Organizer's clone"
+
+[records.match_nobody]
+source = "1ea0b6be500b"
+text = "nothing records whose they are"
+
+[records.match_unreadable]
+source = "a2c704f2363e"
+text = "the claim cannot be read"
+
+[records.match_line]
+source = "5c3797acd8fa"
+text = "Match: {matched}"
+
+[records.match_warning]
+source = "8d5e7bcc3811"
+text = "Note: nothing says these records are this repository's. Take them only when the owner has confirmed that they are theirs"
+
+[records.check_undo]
+source = "adde35a2f510"
+text = "takes the adoption {name} back: the lines and {count} conversations that came from {source} leave {key}, and {source} can be adopted again. Lines written since the adoption stay."
+
+[records.undone]
+source = "3f01ac150673"
+text = "took the adoption {name} back. The records are in set-aside/{source} again (harness records adopt {source} in their owner's clone). The logs from before this stay in set-aside/{kept}."

@@ -303,6 +303,7 @@ The records of tasks, the saved conversations and the requests of set times are 
 clone. Moving a clone, making it again, or cloning another repository at a freed path changes which records belong to which clone.
 The harness checks who owns the records, and does not show or append to records that belong to another. It deletes nothing and moves
 nothing without being asked. When the correspondence changes, a command or SessionStart in the Organizer's clone says so in one line.
+The one line at the first record of who owns older records is also shown to the user when a session starts.
 
 - `harness records list` — shows the owner of this repository's records and the records from other places. Writes nothing.
 - `harness records adopt <name>` — makes the records from the former place those of this repository. When you cloned again at the
@@ -317,6 +318,13 @@ The steps and rules are these.
 - A Worker does not run them. When told that the records cannot be used, it stops that work and tells the Organizer.
 - When another repository uses the path, run `set-aside` in that repository's Organizer clone first, then `adopt` its own records.
   The one that moved then adopts what was set aside.
+- `adopt` and `--check` show why the records match. Records that nothing matches are also taken when their name is given, so
+  run it after the owner has confirmed that they are theirs.
+- A wrong adoption is taken back with `adopt` of the `<key>-before-adopt-<time>` that `adopt` printed. Lines written since stay,
+  and the records that were taken can be adopted again.
+- After a clone is moved, the conversations of Workers are not saved until a session is started, or `harness tasks list` is run,
+  in the Organizer's clone. A Stop after that saves them from their beginning. A session that ended before is taken with
+  `harness recall import`.
 - Approvals of the schedule are carried over only from records that certainly are this clone's. Otherwise approve the requests
   again with `harness schedule approve`.
 - A version of the harness that does not check the owner (up to v3.0.1) shows and appends to records of another repository as well.

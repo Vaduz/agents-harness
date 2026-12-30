@@ -229,7 +229,11 @@ fn dirty_probe() -> DirtyProbe {
     let _ = std::fs::create_dir_all(&probe);
     let init = run_with(&["git", "init", "-q", "."], &probe, None, &[], true);
     let _ = std::fs::write(probe.join("dirty.txt"), "x\n");
-    let env = vec![("CLAUDE_PROJECT_DIR", probe.display().to_string())];
+    // The hook claims the records of its repository, and the probe's repository is thrown away: its state directory goes with it.
+    let env = vec![
+        ("CLAUDE_PROJECT_DIR", probe.display().to_string()),
+        ("XDG_STATE_HOME", scratch.path.join("state").display().to_string()),
+    ];
     let spot = HookSpot {
         cwd: &probe,
         env: &env,

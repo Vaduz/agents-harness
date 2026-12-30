@@ -56,6 +56,7 @@ pub fn description() -> String {
 - clone の外の agents-harness/recall/<リポジトリ>/<識別子>.jsonl（XDG_STATE_HOME の下。無ければ ~/.local/state の下）。所有者だけが読める。
 - フック（Claude の Stop と SessionStart、Codex の Stop）が、前に読んだ位置より後を保管する。
 - Stop を通らずに終わったセッションの残りは、SessionStart、各サブコマンドの実行の前、1 日 1 回の Stop が回収する。
+- harness records set-aside で退避した記録（agents-harness/set-aside/）と、clone を移して残った前の場所の記録は、keep_days で削除しない。削除するときは、そのディレクトリを削除する。
 - 設定 [recall] の enabled（既定 true）と keep_days（既定 365。0 で削除しない）。期間は、セッションの最後の追記から数えるので、続いているセッションの古い件は、期間を過ぎても残る。
 
 import:

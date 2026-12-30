@@ -2061,6 +2061,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         // - agents-harness/recall/<repository>/<identifier>.jsonl outside the clones (under XDG_STATE_HOME, or under ~/.local/state when it is not set). Only the owner can read it.
         // - The hooks (Claude's Stop and SessionStart, Codex's Stop) keep what comes after the position read last time.
         // - What a session that ended without a Stop left is collected by SessionStart, before every subcommand, and by a Stop once a day.
+        // - Records set aside with harness records set-aside (agents-harness/set-aside/) and the records left at the former place of a moved clone are not removed by keep_days. Delete their directory to remove them.
         // - The settings enabled of [recall] (default true) and keep_days (default 365; 0 never deletes). The days are counted from the last item added to the session, so the older items of a session that goes on stay past them.
         //
         // import:
@@ -2096,12 +2097,15 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         // - Each of them runs in the Organizer's clone. adopt and set-aside change state of the whole machine, so an agent runs them only after the user has agreed.
         // - The owner of the records is decided by agents-harness/repository-id in the clone's git directory and agents-harness/repos/<key>.json outside the clones. When the owner is another repository, the records are not shown and nothing is added to them.
         // - adopt does not take records when another clone stands where they were kept. Records that are not certainly those of this clone do not bring the approvals of the schedule along.
+        // - adopt and --check show why the records match. Records that nothing matches are also taken when their name is given, so run it after the owner has confirmed.
+        // - A wrong adoption is taken back with adopt of the <key>-before-adopt-<time> that adopt printed.
+        // - After a clone is moved, the conversations of Workers are not saved until a session is started, or harness tasks list is run, in the Organizer's clone. A Stop after that saves them from their beginning. A session that ended before is taken with harness recall import.
         //
         // Nothing is deleted. Records that were set aside, and the logs from before a rewrite, stay under agents-harness/set-aside/ (under XDG_STATE_HOME, or under ~/.local/state when it is not set).
         //
         // Limits:
         // - A version of the harness that does not check the owner of records shows and appends to records of another owner. Upgrade the other clones on the machine too.
-        // - Records of a path that another repository used before the upgrade carry nothing that says where they came from, so they become those of the clone at that path. Check the one line of the first claim, and run set-aside when they are not.
+        // - Records of a path that another repository used before the upgrade carry nothing that says where they came from, so they become those of the clone at that path. Check the one line of the first claim (it is also shown on the screen when a session starts), and run set-aside when they are not.
         // - The host keeps the records of Claude Code and Codex conversations by the path of a clone. The conversations of a moved clone stay under the former path, and the harness does not move them.
         //
         // Options:

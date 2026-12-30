@@ -22,6 +22,8 @@ pub struct View {
     pub standing: Standing,
     /// Another clone has this clone's id (a copy of the directory).
     pub copies: bool,
+    /// This clone's id is claimed at a key that no clone with the id is left at.
+    pub moved: bool,
 }
 
 impl View {
@@ -75,5 +77,6 @@ pub fn view(dirs: &Dirs, root: &Path) -> View {
         claim,
         standing,
         copies,
+        moved,
     }
 }

@@ -28,7 +28,7 @@ pub fn foreign(dirs: &Dirs, view: &View, place: &Place) -> Option<String> {
     };
     let (root, origin) = owner_of(view);
     let key = view.key.as_str();
-    let mut text = match why {
+    let text = match why {
         Why::SameOrigin => msg!(
             "records.foreign_same_origin",
             "{key} の下の記録は、同じ origin の別の clone（{root}）のものなので、表示も変更もしない。このリポジトリをここに clone し直したのなら、持ち主の判断で harness records adopt {key} を実行すると引き継げる。そうでなければ、harness records set-aside で退避できる（削除はしない）",
@@ -44,7 +44,7 @@ pub fn foreign(dirs: &Dirs, view: &View, place: &Place) -> Option<String> {
         ),
         Why::MovedHere => msg!(
             "records.foreign_moved_here",
-            "{key} の下の記録は、この clone がここへ移る前に書かれたものなので、表示も変更もしない。持ち主の判断で harness records set-aside を実行すると退避できる（削除はしない）",
+            "{key} の下の記録は持ち主の記録が無く、この clone は別の場所から移ってきたので、誰のものか分からない。表示も変更もしない。持ち主の判断で、この clone のものなら harness records adopt {key}、そうでなければ harness records set-aside を実行する（削除はしない）",
             key = key
         ),
         Why::Unreadable => msg!(
@@ -54,20 +54,34 @@ pub fn foreign(dirs: &Dirs, view: &View, place: &Place) -> Option<String> {
             key = key
         ),
     };
+    Some(for_place(text, place))
+}
+
+/// The sentence as said in `place`: a Worker's clone is told that the commands are not its to run.
+fn for_place(mut text: String, place: &Place) -> String {
     if matches!(place, Place::Worker { .. }) {
         text.push_str(&msg!(
             "records.tell_organizer",
             "。records の操作は Organizer の clone で行うので、Worker は実行せず、Organizer に知らせる"
         ));
     }
-    Some(text)
+    text
+}
+
+/// Why a Worker's clone does not add to a key that waits for its claim.
+pub fn not_claimed(view: &View) -> String {
+    msg!(
+        "records.not_claimed_yet",
+        "{key} の記録の持ち主がまだ記録されていないので、この clone からは保管しない。Organizer の clone でセッションを始めるか harness tasks list を実行した後に、実行し直す",
+        key = view.key
+    )
 }
 
 /// The sentence for a set of records that may be this repository's.
-pub fn moved(found: &Found) -> String {
+pub fn moved(found: &Found, place: &Place) -> String {
     let at = found.source.recorded_root().unwrap_or("-");
     let name = found.source.name.as_str();
-    if found.matched == Match::Certain {
+    let text = if found.matched == Match::Certain {
         msg!(
             "records.moved",
             "このリポジトリの記録が、前の場所（{at}）の {name} にある。持ち主の判断で harness records adopt {name} を実行すると引き継げる",
@@ -81,7 +95,8 @@ pub fn moved(found: &Found) -> String {
             name = name,
             at = at
         )
-    }
+    };
+    for_place(text, place)
 }
 
 /// The line at the first claim of records that an earlier version wrote.
