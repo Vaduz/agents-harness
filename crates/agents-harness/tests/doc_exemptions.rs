@@ -22,7 +22,7 @@ const TABLES: &[(&str, &str, &str, &str)] = &[
     ("exempt", "\"docs/a.md\"", "terms", "docs/a.md:3"),
     ("exempt_dirs", "\"docs/\"", "docs", "docs/nothing.md"),
     ("exempt_dirs", "\"docs/\"", "claims", "SOME_GONE_NAME"),
-    ("path_placeholders", "\"docs/nothing.md\"", "docs", "docs/nothing.md"),
+    ("path_placeholders", "\"docs/nothing.md\"", "docs", "[missing-path]"),
     ("path_placeholders", "\"docs/elsewhere.md\"", "docs", "src/b.ts:1"),
     (
         "script_placeholders.\"docs/a.md\"",
