@@ -1,6 +1,6 @@
 //! The two role words of an agent session, `organizer` and `worker`: the one place they are written as values. Whatever compares a role with a word, builds a name or a path from one, writes one into a record, or lists them reads these constants.
 //!
-//! Built from the words, so they read the constants: the path of a role text (`prompts/<role>.md`, from `role_rel` and the list of the role texts a check reads), the role field of the task records (`Role::as_str`), and the line that starts a pane (`AGENT_ROLE=<role>`).
+//! Built from the words, so they read the constants: the path of a role prompt (`prompts/<role>.md`, from `role_rel` and the list of the role prompts a check reads), the role field of the task records (`Role::as_str`), and the line that starts a pane (`AGENT_ROLE=<role>`).
 //! Other vocabularies that only share the spelling, so they keep their own form: the JSON key `worker` of the task records (the number of a Worker), the keys of the settings (`organizer_reply`, `worker_reply`), and the grammar of the `--to` argument of `harness message send` (`organizer`, `worker:<number>`), which a person types.
 
 /// The role that runs the session of the repository: it may restart other panes, manage Workers and stop sessions.

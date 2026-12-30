@@ -339,10 +339,12 @@ When a new version is out, you are told at the start of a session. The details a
    - A seed you did not edit is overwritten, and a seed you edited gets the changes with a 3-way merge.
 4. Restart the running sessions with `harness restart --resume`. If `.agents/hooks.json` changed, trust the hooks of Codex again.
 5. Check with `harness version` and `harness doctor`.
-6. Match the table of contents of `AGENTS.md` to the headings of the harness documents.
+6. Check that the table of contents of `AGENTS.md` matches the headings of the harness documents.
+   - An added `#` heading enters the table of contents with the seed update of step 3.
+   - When the merge of the seed fails, and when the seed unit `agents-md` is declined, look at the diff of
+     `.agents/harness/docs/` in the commit of step 2, and add the new `#` headings to the table of contents by hand. No check
+     reports an added heading.
    - If it points to a heading that was renamed or removed, `harness docs` fails.
-   - No check reports an added heading. Look at the diff of `.agents/harness/docs/` in the commit of step 2, and add the
-     new `#` headings to the table of contents.
 
 # License
 

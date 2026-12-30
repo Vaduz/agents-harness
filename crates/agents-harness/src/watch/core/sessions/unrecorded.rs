@@ -37,7 +37,7 @@ pub enum TextVerdict {
     Session,
     /// Not one: another program, a one-shot subcommand.
     NotSession,
-    /// A print word is in the text, and the text cannot tell a flag from a word inside an option's value (a role text, a tool pattern, a prompt): `ps` joins the arguments with spaces, so the borders are lost.
+    /// A print word is in the text, and the text cannot tell a flag from a word inside an option's value (a role prompt, a tool pattern, a prompt): `ps` joins the arguments with spaces, so the borders are lost.
     /// The caller reads the arguments of the process and asks `is_interactive_claude_argv`.
     CannotTell,
 }
@@ -49,7 +49,7 @@ fn is_print_word(word: &str) -> bool {
 /// The first test, on the text of the command line: the basename of the first word decides which program it is, so a full path works; a known subcommand **as the first argument** means no; no print word anywhere means yes.
 /// `claude --model update` is a session that chose a model, and only `claude update` is the updater. A print word makes the answer `CannotTell`.
 ///
-/// No `Vec` of the words: a command line holds a whole role text, and this runs for every process at every sample.
+/// No `Vec` of the words: a command line holds a whole role prompt, and this runs for every process at every sample.
 pub fn judge_claude_command_text(command: &str) -> TextVerdict {
     let mut words = command.split_whitespace();
     let Some(head) = words.next() else {
@@ -69,7 +69,7 @@ pub fn judge_claude_command_text(command: &str) -> TextVerdict {
     }
 }
 
-/// Whether the arguments of a process (`/proc/<pid>/cmdline`, borders kept) are an interactive `claude` session. A print flag is an argument that **is** `-p` or `--print`, or starts with `--print=`: a role text,
+/// Whether the arguments of a process (`/proc/<pid>/cmdline`, borders kept) are an interactive `claude` session. A print flag is an argument that **is** `-p` or `--print`, or starts with `--print=`: a role prompt,
 /// a tool pattern or a prompt is one argument, so a word inside it is not read. The program and the subcommand rules are those of the text.
 pub fn is_interactive_claude_argv(argv: &[String]) -> bool {
     let Some(head) = argv.first() else {
@@ -208,7 +208,7 @@ mod tests {
             ("another program", "node -p x", TextVerdict::NotSession),
             ("a print flag", "claude -p hi", TextVerdict::CannotTell),
             (
-                "a print word in a role text",
+                "a print word in a role prompt",
                 "claude --append-system-prompt run tmux capture-pane -p -t x",
                 TextVerdict::CannotTell,
             ),
@@ -227,7 +227,7 @@ mod tests {
     fn the_arguments_tell_a_flag_from_a_word_inside_a_value() {
         let cases: [(&str, Vec<String>, bool); 14] = [
             (
-                "a role text holding -p, --print and --print=x",
+                "a role prompt holding -p, --print and --print=x",
                 args(&["claude", "--append-system-prompt", ORGANIZER_TEXT]),
                 true,
             ),
@@ -282,7 +282,7 @@ mod tests {
     fn without_arguments_the_text_falls_back_on_the_position_of_the_print_word() {
         let cases = [
             (
-                "a print word inside a role text",
+                "a print word inside a role prompt",
                 "claude --append-system-prompt run tmux capture-pane -p -t x",
                 true,
             ),

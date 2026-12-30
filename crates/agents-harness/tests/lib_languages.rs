@@ -234,7 +234,10 @@ fn install_reason_is_the_first_error_line() {
         "not replaced by the guidance line: {message}"
     );
     assert!(!message.contains('\u{1b}'), "removes the terminal colors: {message}");
-    assert!(message.ends_with("手で入れる: mise install uv yamllint"), "{message}");
+    assert!(
+        message.ends_with("手動でインストールする: mise install uv yamllint"),
+        "{message}"
+    );
 
     // With no mise, do nothing (do not stop a machine that cannot install).
     let got = judge(&root, &["install", "yamllint"], None);
@@ -248,7 +251,7 @@ fn install_reason_is_the_first_error_line() {
     );
     assert_eq!(
         got,
-        json!({"ok": true, "message": "linter の道具を入れた: uv yamllint"})
+        json!({"ok": true, "message": "linter のツールをインストールした: uv yamllint"})
     );
 }
 

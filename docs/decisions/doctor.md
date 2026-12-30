@@ -143,7 +143,7 @@
 
 - 症状（実測）: 2026-09-27、agents-template がハーネスをバージョンアップしたとき、agents-template の Organizer が、新しい clone の doctor --json の evidence に
   src/agents_harness/ のパスが 7 種類残っていると報告した（C30 の writer・C16〜C19 の検査器のパス・C21 の消された置き場など）。
-  [届ける文書](../distribution.md#届ける文書)の決まりは、点検が出すコードの在り処は導入した環境の中のファイルのパスにする、である。
+  [配布する文書](../distribution.md#配布する文書)の決まりは、点検が出すコードの在り処は導入した環境の中のファイルのパスにする、である。
   導入方法（文書の節）は直されていたが、evidence の中のコードのパスは対象になっていなかった。
 - 決定: package の形の clone では、package の中のファイルの在り処を、固定したバージョンを入れた環境の中のパスにして evidence に出す。ハーネスのリポジトリと
   写しの形の clone は、これまでどおり src/agents_harness/ を出す。引き方は、hook の本体や lint の runner と同じ環境の site から引く。C30 の writer と、

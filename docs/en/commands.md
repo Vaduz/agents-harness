@@ -1367,7 +1367,7 @@ Subcommands:
 - brief (Worker): shows the messages of the assignment and of the last rejection of this clone's task. Use it in a new session, and after a compaction or a resume.
 
 Organizer and Worker:
-- The clone where the command runs decides it. A clone whose name is that of a sibling clone of the same repository followed by a number is a Worker's clone, and any other clone is the Organizer's. The number is 1 to [launch] max_workers + 1 in the settings of that sibling (Worker numbers are given from 2), or a number written in the tmux layout of that sibling. A sibling that is itself a Worker's clone does not count.
+- The clone where the command runs decides it. A clone whose name is that of a sibling clone of the same repository followed by a number is a Worker's clone, and any other clone is the Organizer's. The number is 1 to [launch] max_workers + 1 in the settings of that sibling (Worker numbers are given from 2), or a number written in the tmux layout of that sibling. A sibling that is itself a Worker's clone is never an Organizer's clone, so a clone named after it with a number is not read as its Worker.
 - AGENT_ROLE and the tmux pane the command runs in are not used.
 
 What is checked:

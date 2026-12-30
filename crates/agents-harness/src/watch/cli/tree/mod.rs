@@ -160,7 +160,7 @@ impl TreeRuntime {
             if settings.servers.iter().any(|server| &server.id == script) {
                 settings.problems.push(msg!(
                     "watch.tree.start_clash",
-                    "--start {id} は除いた: 同じ id のサーバが設定に在る",
+                    "--start {id} は除いた: 同じ id のサーバが設定にある",
                     id = script
                 ));
             } else {

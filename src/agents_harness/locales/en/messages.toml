@@ -447,7 +447,7 @@ source = "c4a40ea8fe35"
 text = ", "
 
 [restart.other_server]
-source = "cfe6305221ae"
+source = "8d6a75570e7a"
 text = "the tmux server (pid {reached}) behind the socket in TMUX ({socket}) is not the server that started this session (pid {started}). A pane with the same id is another agent there, so nothing is done. Point TMUX at the socket of the server that started this session and run it again"
 
 [restart.server.elsewhere]
@@ -934,7 +934,7 @@ source = "2e566914891a"
 text = "Clones without the settings files: {count} (a clone that does not exist yet depends on the content of origin, so it is not checked here)"
 
 [start.uncommitted]
-source = "425763e23d0a"
+source = "7fb6f193725f"
 text = "{count} harness files are not committed ({examples}{more}). Until you commit and push, origin and the clones that already exist do not have them"
 
 [start.uncommitted_given]
@@ -4040,11 +4040,11 @@ source = "96fc91ca71d6"
 text = "auto: {markers} does not exist"
 
 [languages.install_timeout]
-source = "26c7e86023d9"
+source = "b5bd040d1955"
 text = "installing the tools did not finish within {seconds} seconds. Install by hand: {install}"
 
 [languages.install_failed]
-source = "d8b0590d94fd"
+source = "1060e1ee34a0"
 text = "could not install the tools ({why}). Install by hand: {install}"
 
 [languages.probe_failed]
@@ -4052,7 +4052,7 @@ source = "d5642a52cff2"
 text = "the command that prints the version of {tool} ended with exit code {code} (the tool is broken). Reinstall the tool: {output}"
 
 [languages.installed]
-source = "9dae2c67d675"
+source = "b68dc4d49e73"
 text = "installed the linter tools: {tools}"
 
 [githooks.not_git]
@@ -7217,7 +7217,7 @@ source = "918e28501bbc"
 text = "a server with script cannot have stop or probe"
 
 [watch.tree.start_clash]
-source = "d38b84077b04"
+source = "d141b176477a"
 text = "left out --start {id}: the settings already have a server with that id"
 
 [watch.tree.step_begin]
@@ -7937,7 +7937,7 @@ source = "62dba4dfafcc"
 text = "mise: {note}"
 
 [watch.mise_env.kept]
-source = "5647b157ea98"
+source = "01534830b764"
 text = "tools that the current mise settings could not resolve start at the version watch inherited: {kept}"
 
 [watch.mise_env.drift]
@@ -7981,11 +7981,11 @@ source = "031f17b9784c"
 text = "cannot read the output of cargo llvm-cov show-env"
 
 [testrun.lists_differ]
-source = "849b906bf27d"
+source = "1560a41d4758"
 text = "the test executables that cargo's messages name and the ones that cargo test starts differ (not started: {unrun}; not named: {unlisted}). A target with doc tests, and a cargo configuration with target.<triple>.runner, cannot be run this way"
 
 [testrun.build_failed]
-source = "80aa24b6577b"
+source = "658e443c4204"
 text = """
 cargo test failed ({status})
 {output}"""
@@ -9000,7 +9000,7 @@ source = "1e6594a12d7a"
 text = "no permission to use {path}"
 
 [reason.already_exists]
-source = "6a9fc0c6f71f"
+source = "7eada3f2ce41"
 text = "{path} already exists"
 
 [reason.is_a_directory]
@@ -9072,7 +9072,7 @@ source = "c6a865e83197"
 text = "{path} is a directory that still has contents"
 
 [reason.read_only]
-source = "e047b6993151"
+source = "2d9c3bb146f0"
 text = "{path} is on a read-only file system"
 
 [reason.storage_full]
@@ -12158,7 +12158,7 @@ source = "91ce24abf749"
 text = "installed the Sudachi dictionary of the document search ({version})"
 
 [sudachi_dict.hook_failed]
-source = "713a8064a1a6"
+source = "10e33b65f1f4"
 text = "cannot install the Sudachi dictionary of the document search: {why} (not tried again automatically for {hours} hours. Install it with: harness install)"
 
 [sudachi_dict.install_failed]

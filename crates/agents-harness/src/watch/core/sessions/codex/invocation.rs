@@ -79,7 +79,7 @@ fn is_codex_command(command: &str) -> bool {
 /// Whether a `ps` command column is `codex app-server …`: the daemon a terminal talks to (and its helpers such as `app-server daemon pid-update-loop`). With codex-cli 0.162.1 one daemon runs per Codex home
 /// and every terminal of that home connects to it, so it is neither a session nor something to stop or restart for one.
 pub fn is_codex_app_server_command(command: &str) -> bool {
-    // Pairs of neighbouring words without collecting them: the command line of a session holds a whole role text, and this runs for every process at every sample.
+    // Pairs of neighbouring words without collecting them: the command line of a session holds a whole role prompt, and this runs for every process at every sample.
     let mut words = command.split_whitespace();
     let mut previous = words.next();
     words.any(|word| {
