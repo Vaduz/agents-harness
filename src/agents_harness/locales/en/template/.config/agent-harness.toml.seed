@@ -510,7 +510,7 @@
 # API names and setting keys of the host (Claude Code).
 
 # Words of external specifications.
-"NO_COLOR" = "The convention of the environment variable that disables colors (no-color.org). The document that describes the harness mentions it in the description of the output of doctor"
+"NO_COLOR" = "The convention of the environment variable that disables colors (no-color.org)"
 "devDependencies" = "A key of package.json. The document that describes the harness mentions it in the Node procedure"
 "hooksPath" = "A key of the git setting core.hooksPath. The document that describes the harness mentions it in the description of the git hooks"
 

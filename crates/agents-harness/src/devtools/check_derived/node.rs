@@ -6,7 +6,7 @@ use std::fmt::Write as _;
 use std::time::Instant;
 
 use super::build::{Built, applied_units};
-use super::readme::{TYPECHECK, later_step, readme_steps, toml_inline};
+use super::readme::{LINT, TYPECHECK, later_step, readme_steps, toml_inline};
 use crate::config::load::CONFIG_REL;
 use crate::devtools::closed_clone::{WHO, commit_all, seconds, tail};
 use crate::pyjson::value::Json;
@@ -151,8 +151,8 @@ fn apply_node_units(built: &Built) -> Option<String> {
         })
 }
 
-/// Puts the harness document's steps example into the settings and adds a `.ts`, then adds a stage for the timing of installation
-/// and adds one more.
+/// Puts the harness document's steps example into the settings and adds a `.ts`, then adds the commented lint and typecheck
+/// stages and adds one more.
 fn readme_example_problems(built: &Built) -> Vec<String> {
     let steps = match readme_steps(&built.tree) {
         Ok(steps) => steps,
@@ -163,19 +163,22 @@ fn readme_example_problems(built: &Built) -> Vec<String> {
     if !found.is_empty() {
         return found;
     }
-    let later = match later_step(&built.tree, TYPECHECK) {
-        Ok(step) => step,
-        Err(problem) => return vec![problem],
-    };
-    let id = later.get("id").and_then(toml::Value::as_str).unwrap_or("").to_string();
     let mut all = steps;
-    all.push(later);
+    let mut ids = Vec::new();
+    for script in [LINT, TYPECHECK] {
+        let later = match later_step(&built.tree, script) {
+            Ok(step) => step,
+            Err(problem) => return vec![problem],
+        };
+        ids.push(later.get("id").and_then(toml::Value::as_str).unwrap_or("").to_string());
+        all.push(later);
+    }
     commit_with_steps(
         built,
         &base,
         &all,
         PROBES[1],
-        &format!("ハーネスの説明の文書の例に {id} の step を追加した形"),
+        &format!("ハーネスの説明の文書の例に {} の step を追加した形", ids.join(" と ")),
     )
 }
 
