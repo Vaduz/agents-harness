@@ -322,7 +322,7 @@ TypeScript の検査器（exports・cycles・mocks・deps）を bun で起動す
   `[coverage] min_changed`（既定 80）未満なら止める。数えられる変えた行が `[coverage] min_lines`（既定 10）に満たなければ判定しない。
   全体の割合は参考に出すだけで、前の値は保存しない。止める場所は commit の前。最初の言語は Rust で、ほかの言語は表の行と測る
   コマンドで足す。
-- 理由と却下した案: 止めるのは、落ちたときに直す先が一意に決まるときだけ（→ src/agents_harness/docs/checks.md の「止めるかどうか」）。
+- 理由と却下した案: 止めるのは、落ちたときに直す先が一意に決まるときだけ（→ [点検とチェック / commit を止める条件](../../src/agents_harness/docs/checks.md#commit-を止める条件)）。
   変えた行の割合は、直す先が通っていない行そのもので、前の値を置く場所が要らない。却下した案: 全体の割合の固定値
   （派生リポジトリごとに水準が違い、どの値でも効かないか全部の commit を止める。直す先も決まらない）、前より下がったら止める形
   （前の値の置き場が決まらない。追跡するファイルは複数の Worker が commit のたびに書き換えて衝突し、追跡しない値は clone ごとに食い違う。
@@ -502,7 +502,7 @@ TypeScript の検査器（exports・cycles・mocks・deps）を bun で起動す
   ts-syntax（bun が無い・起動できない）も、commit のときには見えなかった。
 - 決定: runner は、通った工程（落ちた工程と始めなかった工程を除く）の出力のうち、行頭が `— `（em ダッシュと空白）の行だけを、結果の行の後に
   `— <lane>/<id>: <本文>` の形で出す。`-q` でも出す。`--json` では出さない（行は今までどおり出力を持つ）。落ちた工程は出力を出す（長いときの形は checks「長い出力は標準出力と標準エラー出力を別々に切って全文を log/ に残す」）。runner が見るのは行頭の印だけで、
-  言語も工程の中身も知らない（→ src/agents_harness/docs/checks.md の「commit 前の検査は言語を知らない」）。lint と ts-syntax の `— ` の行も、同じ規則で出る。
+  言語も工程の中身も知らない（→ [点検とチェック / commit 前のチェック](../../src/agents_harness/docs/checks.md#commit-前のチェック)）。lint と ts-syntax の `— ` の行も、同じ規則で出る。
   `harness coverage` の通常の場合を言う 2 行（変えた行の無い言語の `nothing_changed`・変えた行が少なくて判定しない `not_judged`）は、行頭を `· ` に替える。
   残る `— ` は、道具が無い・git の差分を読めない・index と作業ツリーが違うファイルを外した・`#[cfg(test)]` の終わりが見つからない、の 4 種類で、どれもユーザが知るべきこと。
 - 実測（2026-10-23）: 道具が無い派生リポジトリ（Cargo.toml と .rs を追跡し、MISE_DATA_DIR と HOME を空にした）で `.rs` を変える `git commit -- <パス>` を打つと、

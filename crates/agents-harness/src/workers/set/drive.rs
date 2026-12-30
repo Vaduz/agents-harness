@@ -6,11 +6,11 @@ use std::time::Duration;
 
 use super::pane::{
     Io, REAL, SCREEN_WAIT, closed, picker_or_slider, press, press_when, result_of, screen, screen_tail, size, stop,
-    type_line, wait_for, wait_within,
+    switch_dialog, type_line, wait_for, wait_within,
 };
 use super::screen::{
-    Picker, ScreenState, cursor_on, cursor_steps, effort_steps, has_switch_dialog, keys, line_names, parse_picker,
-    parse_slider, screen_state,
+    Picker, ScreenState, cursor_on, cursor_steps, effort_steps, keys, line_names, parse_picker, parse_slider,
+    screen_state,
 };
 use crate::msg;
 
@@ -155,7 +155,7 @@ fn through_picker(io: &Io, pane: &str, model: &str, effort: Option<&str>) -> Res
     }
     press_when(io, pane, "s", picker_or_slider)?;
     let seen = wait_for(io, pane, |text| {
-        if has_switch_dialog(text) {
+        if switch_dialog(text) {
             Some(None)
         } else {
             result_of(text, "/model").map(Some)
@@ -164,7 +164,7 @@ fn through_picker(io: &Io, pane: &str, model: &str, effort: Option<&str>) -> Res
     let line = match seen {
         Some(Some(line)) => line,
         Some(None) => {
-            press_when(io, pane, "Enter", has_switch_dialog)?;
+            press_when(io, pane, "Enter", switch_dialog)?;
             wait_for(io, pane, |text| result_of(text, "/model")).ok_or_else(|| unconfirmed(pane))?
         }
         None => return Err(unconfirmed(pane)),
@@ -692,6 +692,66 @@ mod tests {
             "{stopped:?}"
         );
         assert_eq!(pane.sent(), keys_of(&["-l /model", "Enter"]));
+    }
+
+    // The confirmation does not always come after `s`, even in a conversation with history (measured, docs/decisions/restart.md), and the transcript may quote its title: `Enter` there would go into the input box.
+    #[test]
+    fn enter_goes_to_the_switch_dialog_only_while_it_is_open() {
+        let dialog = sample("claude", "2.1.332", "model-switch-dialog");
+        let result = sample("claude", "2.1.332", "model-result");
+        let picker = sample("claude", "2.1.332", "model-picker-opus-high");
+        let set = Ok(Outcome::Set(
+            "Set model to Opus 5.5 for this session only with high effort".to_string(),
+        ));
+        // Failing: the screen is closed and shows the dialog above the input box.
+        let quoted = Script::new(
+            vec![closed_screen(), picker.clone(), format!("{dialog}\n{result}")],
+            &[(0, "Enter", 1), (1, "s", 2)],
+        );
+        assert_eq!(quoted.change(Some("Opus"), Some("high")), set);
+        assert_eq!(quoted.sent(), keys_of(&["-l /model", "Enter", "s"]));
+        // Passing: the dialog is open.
+        let open = Script::new(
+            vec![closed_screen(), picker, dialog, result],
+            &[(0, "Enter", 1), (1, "s", 2), (2, "Enter", 3)],
+        );
+        assert_eq!(open.change(Some("Opus"), Some("high")), set);
+        assert_eq!(open.sent(), keys_of(&["-l /model", "Enter", "s", "Enter"]));
+    }
+
+    // Both can stand on a screen that is not closed, and the lower one is the open one: `Enter` in the picker saves the model as the user's default.
+    #[test]
+    fn enter_goes_to_the_switch_dialog_only_when_it_stands_below_the_picker() {
+        let dialog = sample("claude", "2.1.332", "model-switch-dialog");
+        let picker = sample("claude", "2.1.332", "model-picker-opus-high");
+        // Failing: the picker is still drawn after `s`, below a transcript that quotes the title of the dialog; `Escape` closes it.
+        let stays = Script::new(
+            vec![
+                closed_screen(),
+                picker.clone(),
+                format!("  Switch model?\n{picker}"),
+                closed_screen(),
+            ],
+            &[(0, "Enter", 1), (1, "s", 2), (2, "Escape", 3)],
+        );
+        assert!(
+            stays
+                .change(Some("Opus"), Some("high"))
+                .is_err_and(|stop| !stop.unclosed)
+        );
+        assert_eq!(stays.sent(), keys_of(&["-l /model", "Enter", "s", "Escape"]));
+        // Passing: the dialog is open below a transcript that quotes a picker.
+        let open = Script::new(
+            vec![
+                closed_screen(),
+                picker.clone(),
+                format!("{picker}\n{dialog}"),
+                sample("claude", "2.1.332", "model-result"),
+            ],
+            &[(0, "Enter", 1), (1, "s", 2), (2, "Enter", 3)],
+        );
+        assert!(open.change(Some("Opus"), Some("high")).is_ok());
+        assert_eq!(open.sent(), keys_of(&["-l /model", "Enter", "s", "Enter"]));
     }
 
     // A transcript above the input box that quotes the picker or the slider is no open screen: nothing is read from it and no key goes to it, neither an arrow nor `s` nor `Escape`.

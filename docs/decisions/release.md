@@ -693,8 +693,11 @@
 - 理由と却下した案: ユーザが有効にすると決めた。得るものは、公開した後に tag と資産が差し替わらないことと、利用者が資産を release attestation と
   照らせること。失うものは、公開した後の資産の直しで、不具合が見つかるたびにバージョンが進む。却下した案: 無効のままにする（差し替えを
   GitHub の側で止められず、attestation も付かない）。job の token で導入が失敗すれば無効に戻す、としていたが、上の測定で通った。
-- 確認していないこと: 有効にした後の、このリポジトリの Release（最初の公開で手順 7 が確認する）。2026.8.10 より古い mise。
-  非公開の派生リポジトリの job の token（測定の run は公開のリポジトリのもの）。`gh release delete --cleanup-tag` を immutable の Release に打つ形。
+- 確認していないこと: 2026.8.10 より古い mise。非公開の派生リポジトリの job の token（測定の run は公開のリポジトリのもの）。
+- 追補（有効にした後の、このリポジトリの Release。2026-12-30、gh 2.103.0・mise 2026.10.17）: `probe-15-1` と v3.0.0 は `isImmutable` が true で
+  公開され、2 つとも `gh release verify` と `gh release verify-asset` が終了コード 0 で終わった。2 つとも `mise install -v` が
+  `GitHub artifact attestations verified` を出した。`gh release delete probe-15-1 --yes --cleanup-tag` は Release と tag を消し、
+  `gh release view` は `release not found`、`git ls-remote --tags` は何も出さなかった。
 - 追補（attestation の無い Release の導入）: mise の github の backend は、資産を取った後に attestations を GitHub の API で引いて確認し、無ければ（404）通る。
 - 追補（不具合の在る Release）: 消さないのを既定にする。消すと、そのバージョンを固定したリポジトリが導入できなくなり、同じ tag の名前は使えない。消すときは先にユーザに確認する。
 - 出どころ: 2026-12-28。ユーザが有効にすると決め、Organizer が Issue にし、Worker が Actions の測定と文書を実施した。
