@@ -1,7 +1,9 @@
 //! The scenes that check `harness watch` and `harness sessions` together: the help of both, that neither starts anything outside the process, the refusal of arguments that cannot be read, and the session with no conversation record
 //! (a scene that checks two targets is one pair and is not cut in two, which would change the scene and the values it asserts).
 
-use super::support::{CONFIG, FakeClone, bar_of, codex_calls, command, listing, put_live_session, run, setup};
+use super::support::{
+    CONFIG, FakeClone, bar_of, codex_calls, command, has_japanese, listing, put_live_session, run, setup,
+};
 use crate::common;
 use crate::common::{Scratch, text};
 use std::fs;
@@ -24,12 +26,6 @@ fn help_is_shown_for_both_subcommands_and_listed_in_the_table() {
             "{name} is not in the table: {table}"
         );
     }
-}
-
-/// Whether `text` has a character of Japanese (kana, kanji, or the full-width marks).
-fn has_japanese(text: &str) -> bool {
-    text.chars()
-        .any(|c| matches!(c, '\u{3000}'..='\u{30ff}' | '\u{4e00}'..='\u{9fff}' | '\u{ff00}'..='\u{ff60}'))
 }
 
 #[test]
