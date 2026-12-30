@@ -181,7 +181,8 @@ git の操作に衝突する。
 ## 使う側
 
 - `harness sessions`、画面、`harness tmp-owners`、`harness restart`、メッセージの中継などが、この module を使う。
-- `tmp-owners` は、記録ごとの生死を `read_session_records` と `live_flags` で読む。
+- `tmp-owners` は、記録ごとの生死を `read_session_records` と `live_flags` で読む。記録を読めたかの判定と、Codex のセッションは、
+  `tmp-clean` と同じく `SessionsReader` の一覧で読む（→ [docs/decisions/tmp-clean.md / 記録を読めないときは終了と判定せず何も削除しない](./decisions/tmp-clean.md#記録を読めないときは終了と判定せず何も削除しない)）。
 - `restart` は、pid 1 つの記録を `read_session_record` で読み、生死を `live_flags` で読み、Codex の thread を `terminal_thread` で読む。
 - Codex の thread の id は、子プロセスにだけ渡る変数にしか無い。別のペインからはこの module で読むので、`restart --worker N --resume` は
   Codex のペインにも使える。

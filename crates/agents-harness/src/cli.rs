@@ -1632,7 +1632,16 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //
         // Output:
         // - For each directory: its name, whether it is alive and its status (busy or idle), the last change, and the owner. idle means waiting for input, and the session is alive.
-        // - A directory whose owner has no record is shown as dead with "(no record)". The same is shown when the records cannot be read, and for a directory of a session other than Claude Code, so it is not proof that the session has ended.
+        // - A directory whose owner has no record is shown as dead with "(no record)".
+        // - The directory of a running Codex session is shown as alive.
+        // - When the records of the sessions cannot be read, everything not found alive is shown as "unknown", and one line says what could not be read. That is when any of these holds:
+        //   - No Claude home can be named.
+        //   - The sessions directory cannot be listed.
+        //   - ps failed.
+        //   - The record of a running claude cannot be read.
+        //   - No running session is read although the command runs inside an agent session.
+        //   - No running session is read although a claude or codex of another HOME is running.
+        // - Outside an agent, with no agent running at all, the records are read.
         // - The last change is the time the conversation file of the owner was last written. For a name that is not of the claude- form, it is the time the directory changed. It gets old for a session that is waiting for input.
         // - Do not change or delete the directory of a session that is alive. A person decides which directories to delete.
         //
@@ -1662,7 +1671,8 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         // Nothing is deleted:
         // - in a clone whose task is being worked, was sent back, is reported or has no record, and in the Organizer's clone.
         // - when worker_tmp_clean in [harness] of the settings is false.
-        // - when the settings, or the id of a session's conversation, cannot be read.
+        // - when the settings cannot be read.
+        // - when the records of the sessions cannot be read (the same condition under which harness tmp-owners shows "unknown"). The pid and the directory of the session are shown.
         //
         // harness restart, run by the Organizer to restart a Worker's pane into a new conversation, deletes the same way.
         //

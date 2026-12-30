@@ -1,7 +1,7 @@
 //! Clears the working directories of a Worker whose task is over, and says what it did (→ docs/decisions/tmp-clean.md#担当が終わった-worker-の作業用のディレクトリは破棄する). `harness tmp-clean` calls it, and so does `harness restart --worker <number>` with `--closed` or `--new`
 //! once the pane has been handed to tmux.
 //!
-//! It never stops a restart: the exit code is for the command. A reading that cannot be made (the settings, the ids of the sessions, `tmp` that is a link) deletes nothing and says why. `--check` says what would go and deletes nothing.
+//! It never stops a restart: the exit code is for the command. A reading that cannot be made (the settings, the records or ids of the sessions, `tmp` that is a link) deletes nothing and says why. `--check` says what would go and deletes nothing.
 
 use std::path::Path;
 
@@ -105,16 +105,19 @@ pub fn run(clone: &Path, ending_pid: i64, apply: bool) -> i32 {
         );
         return 0;
     }
-    let Some(ids) = owners::running_ids(&owners::seen_now(clone), ending_pid) else {
+    let reading = owners::read_now(ending_pid);
+    if let Some(gap) = &reading.gap {
         println!(
             "{}",
             msg!(
-                "tmp_clean.no_session_id",
-                "作業用のディレクトリは消さない: その clone のセッションの会話の id を読めないので、持ち主が動いているかが分からない"
+                "tmp_clean.records_unread",
+                "作業用のディレクトリは消さない: セッションの記録を読めない: {why}",
+                why = gap.sentence()
             )
         );
         return 1;
-    };
+    }
+    let ids = owners::running_ids(&reading.running, ending_pid);
     match decide(clone, &|prefix| owners::owner_of(&ids, prefix)) {
         Ok(decided) => report(clone, &decided, apply),
         Err(problem) => {

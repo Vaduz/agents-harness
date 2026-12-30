@@ -82,6 +82,10 @@ fn owners_by_session_records() {
     let pid = live.0.id();
     // A process that is not claude, whose start time the record gets right: the reader must still call it dead.
     let other = Sleeper(Command::new("sleep").arg("60").spawn().unwrap());
+    // A second live session, so that the reading stays whole after the first one ends.
+    let keeper = Sleeper(spawn_retrying(&fake));
+    let keeper_pid = keeper.0.id();
+    let keeper_ticks = start_ticks(keeper_pid);
     let other_pid = other.0.id();
     let other_ticks = start_ticks(other_pid);
     let ticks = start_ticks(pid);
@@ -94,7 +98,7 @@ fn owners_by_session_records() {
     common::fake_bin(
         &bin_dir,
         "ps",
-        &format!("[ \"$1\" = -A ] && shift\nexec {real} -q {pid},{other_pid} \"$@\""),
+        &format!("[ \"$1\" = -A ] && shift\nexec {real} -q {pid},{other_pid},{keeper_pid} \"$@\""),
     );
     let path = format!("{}:/usr/bin:/bin", bin_dir.display());
     let sessions = ".claude/sessions";
@@ -131,6 +135,11 @@ fn owners_by_session_records() {
         &format!(
             r#"{{"pid": {other_pid}, "sessionId": "eeeeeeee-0000-other", "status": "busy", "procStart": "{other_ticks}"}}"#
         ),
+    );
+    write(
+        &scratch.path,
+        &format!("{sessions}/{keeper_pid}.json"),
+        &format!(r#"{{"pid": {keeper_pid}, "sessionId": "99999999-0000-keeper", "procStart": "{keeper_ticks}"}}"#),
     );
     // Records that cannot be read and records without a sessionId are skipped.
     write(&scratch.path, &format!("{sessions}/4.json"), "{not json");
@@ -226,6 +235,15 @@ fn the_claude_home_that_claude_config_dir_names_is_the_one_read() {
             r#"{{"pid": {pid}, "sessionId": "bbbbbbbb-0000-replaced", "status": "idle", "procStart": "{ticks}"}}"#
         ),
     );
+    // A live session under `<HOME>/.claude` too, so that the reading of it is whole wherever the tests run.
+    let keeper = Sleeper(spawn_retrying(&fake));
+    let keeper_pid = keeper.0.id();
+    let keeper_ticks = start_ticks(keeper_pid);
+    write(
+        &scratch.path,
+        &format!(".claude/sessions/{keeper_pid}.json"),
+        &format!(r#"{{"pid": {keeper_pid}, "sessionId": "99999999-0000-keeper", "procStart": "{keeper_ticks}"}}"#),
+    );
     write(
         &scratch.path,
         ".claude/sessions/1.json",
@@ -254,4 +272,104 @@ fn the_claude_home_that_claude_config_dir_names_is_the_one_read() {
             "{default}"
         );
     }
+}
+
+/// A directory that holds a `ps` which shows only `pid`, so that what else runs on the machine does not decide.
+fn ps_of(scratch: &Scratch, pid: u32) -> String {
+    let bin_dir = scratch.path.join("bin");
+    fs::create_dir_all(&bin_dir).unwrap();
+    let real = ["/usr/bin/ps", "/bin/ps"]
+        .into_iter()
+        .find(|path| Path::new(path).is_file())
+        .expect("ps");
+    common::fake_bin(
+        &bin_dir,
+        "ps",
+        &format!("[ \"$1\" = -A ] && shift\nexec {real} -q {pid} \"$@\""),
+    );
+    format!("{}:/usr/bin:/bin", bin_dir.display())
+}
+
+/// `tmp-owners` in a shell whose parent has ended, so that no agent is above it, however the tests were started.
+fn run_outside_an_agent(scratch: &Scratch, cwd: &Path, path: &str) -> String {
+    let (out, done) = (scratch.path.join("out"), scratch.path.join("done"));
+    let _ = fs::remove_file(&done);
+    let script = "( sleep 0.2; \"$0\" tmp-owners > \"$1\" 2>&1; : > \"$2\" ) > /dev/null 2>&1 &";
+    let started = Command::new("sh")
+        .args(["-c", script])
+        .arg(bin())
+        .args([&out, &done])
+        .current_dir(cwd)
+        .env_clear()
+        .envs(crate::common::profile_env())
+        .env(common::LANG_ENV, common::LANG_JA)
+        .env("PATH", path)
+        .env("HOME", &scratch.path)
+        .status()
+        .unwrap();
+    assert!(started.success());
+    let until = std::time::Instant::now() + Duration::from_secs(30);
+    while !done.exists() {
+        assert!(std::time::Instant::now() < until, "tmp-owners did not end");
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    fs::read_to_string(out).unwrap()
+}
+
+#[test]
+fn an_empty_home_calls_nothing_dead_while_a_claude_runs_and_everything_dead_when_none_does() {
+    use std::os::unix::process::CommandExt;
+    let scratch = Scratch::new("tmp-owners-unread");
+    let cwd = scratch.path.join("work");
+    fs::create_dir_all(cwd.join("tmp/claude-aaaaaaaa-nobody")).unwrap();
+    // A process that goes by the name `claude`, under another `HOME`: the running session of a command typed with a wrong `HOME`.
+    let claude = Sleeper(
+        Command::new("sleep")
+            .arg0("claude")
+            .arg("60")
+            .env_clear()
+            .envs(crate::common::profile_env())
+            .env("PATH", "/usr/bin:/bin")
+            .env("HOME", scratch.path.join("another"))
+            .spawn()
+            .unwrap(),
+    );
+    let other = Sleeper(Command::new("sleep").arg("60").spawn().unwrap());
+    let line = |pid: u32| {
+        let path = ps_of(&scratch, pid);
+        run_outside_an_agent(&scratch, &cwd, &path)
+    };
+    // Failing: the `claude` runs, so nothing is called dead and one line names it.
+    let out = line(claude.0.id());
+    assert!(!out.contains("終了している"), "{out}");
+    assert!(out.contains("不明"), "{out}");
+    assert!(
+        out.contains(&format!(
+            "別の HOME の claude か codex が動いていて、この HOME には動いているセッションの記録が無い（pid {}",
+            claude.0.id()
+        )),
+        "{out}"
+    );
+    // Passing: a plain shell and no agent runs, so the reading is whole.
+    let out = line(other.0.id());
+    assert!(out.contains("終了している"), "{out}");
+    assert!(!out.contains("セッションの記録を読めない"), "{out}");
+}
+
+#[test]
+fn a_sessions_directory_that_cannot_be_listed_is_said_and_nothing_is_called_dead() {
+    use std::os::unix::fs::PermissionsExt;
+    let scratch = Scratch::new("tmp-owners-denied");
+    let cwd = scratch.path.join("work");
+    fs::create_dir_all(cwd.join("tmp/claude-aaaaaaaa-nobody")).unwrap();
+    let records = scratch.path.join(".claude/sessions");
+    fs::create_dir_all(&records).unwrap();
+    fs::set_permissions(&records, fs::Permissions::from_mode(0o000)).unwrap();
+    if fs::read_dir(&records).is_ok() {
+        return; // a user that reads whatever the mode (root) cannot show this.
+    }
+    let out = text(&run(&scratch, &cwd).stdout);
+    fs::set_permissions(&records, fs::Permissions::from_mode(0o700)).unwrap();
+    assert!(!out.contains("終了している"), "{out}");
+    assert!(out.contains(&format!("{} を一覧できない", records.display())), "{out}");
 }

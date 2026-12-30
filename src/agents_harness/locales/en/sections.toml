@@ -1109,8 +1109,8 @@ en_hash = "f759192359f2"
 file = "src/agents_harness/skills/tmp-workspace/SKILL.md"
 ja = "他のセッションの作業ディレクトリを変更しない"
 en = "do-not-change-the-working-directories-of-other-sessions"
-ja_hash = "adc9aa7ed19f"
-en_hash = "0629cc7393a2"
+ja_hash = "634964273433"
+en_hash = "f263dd7d7466"
 
 [[section]]
 file = "src/agents_harness/skills/tmp-workspace/SKILL.md"
@@ -2012,8 +2012,8 @@ en_hash = "16396e02af2d"
 file = "src/agents_harness/docs/sessions.md"
 ja = "作業用のディレクトリの削除"
 en = "removing-working-directories"
-ja_hash = "7ee99dcfeb2a"
-en_hash = "23aa95e29050"
+ja_hash = "30c0aaf43f17"
+en_hash = "648fb4c3f2f6"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"
