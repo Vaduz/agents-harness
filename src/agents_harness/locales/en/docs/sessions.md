@@ -412,7 +412,7 @@ The working directories (`tmp/claude-<8 characters>-*/`) of a Worker's clone who
 - The directories removed are those whose 8 characters differ from the first 8 of the id of every conversation running now. After `/clear` the process stays alive and the conversation id changes, so it is judged by the conversation id and not by whether the process is alive.
 - Only clones whose task is over (`tasks accept` or `tasks withdraw` is done) are covered. A clone whose task is being worked, was sent back, is reported or has no record is not cleaned, because the directories are used to recover after an abnormal end.
 - A directory with a file that git tracks, a name that does not start with `claude-`, a symlink and the Organizer's clone are not deleted.
-- When a conversation id cannot be read, nothing is deleted.
+- When a conversation id or the records of the sessions cannot be read, nothing is deleted. The conditions under which the records count as unreadable are in `harness tmp-owners -h`.
 - `[harness] worker_tmp_clean` set to false deletes nothing.
 - `--new` and a pane-restarting `--closed` of `restart --worker <number>` run the same processing after the pane has been handed to tmux. A `--closed` that sends `/clear` runs it after the conversation id has changed.
 - A directory made by a Codex session is deleted too when its id differs from every running one.

@@ -1,4 +1,4 @@
-//! The live sessions of the machine, each with whether it works in a given clone. This is the one place that answers "the sessions of this clone": the phases guard, the reset of a Worker's clone and the tmp cleanup read it.
+//! The live sessions of the machine, each with whether it works in a given clone. This is the one place that answers "the sessions of this clone": the phases guard and the reset of a Worker's clone read it.
 
 use std::path::Path;
 

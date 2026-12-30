@@ -2,7 +2,7 @@
 //!
 //! What is left alone is decided first, so that a doubt keeps the entry: only a real directory (a link is never followed) whose name has an owner, that git does not track, and whose owner is not any conversation
 //! that is running now is deleted. The owner is decided by the conversation id: the 8 characters in the name are the first 8 characters of the id of a session, and a name that none of the running conversations
-//! has belongs to a conversation that is over. This holds after `/clear` too, which changes the id while the process lives on. What cannot be read (the list of sessions, an id of a session in the clone) deletes nothing.
+//! has belongs to a conversation that is over. This holds after `/clear` too, which changes the id while the process lives on. Where the reading of the sessions is not whole (`core::reading`), nothing is deleted.
 
 use super::name;
 use crate::tasks::core::state::Phase;
