@@ -7,6 +7,7 @@
 
 use std::fs;
 use std::path::Path;
+use std::process::Command;
 
 use crate::common::{self, Bundle, ClosedMise, DerivedTree, git_as, running, text, write, write_exec};
 
@@ -391,6 +392,51 @@ fn install_leaves_a_tree_without_a_record_alone() {
 }
 
 #[test]
+fn install_sets_nothing_up_while_the_pin_file_has_a_conflict_mark() {
+    let Some(mise) = ClosedMise::new("install-conflict") else {
+        eprintln!("no mise, so the install set is not run");
+        return;
+    };
+    let tree = tree_at_running(&mise, true);
+    forget_unit(&tree.root);
+    commit(&tree.root, "a unit that is not applied yet");
+    git_as(&tree.root, WHO, &["config", "--unset", "core.hooksPath"]);
+    let pinned = fs::read_to_string(tree.root.join(common::CONF_D)).expect("conf.d");
+    let conflicted = format!("<<<<<<< HEAD\n{pinned}=======\n{pinned}>>>>>>> origin/main\n");
+    fs::write(tree.root.join(common::CONF_D), &conflicted).expect("conf.d");
+    let before = state(&tree.root);
+    let unpointed = hooks_path(&tree.root);
+    // Failing example: a conflicted pin. The clone would be set up otherwise, and nothing is.
+    let done = tree.run(None, &["install"]);
+    assert_eq!(done.status.code(), Some(1), "{}", text(&done.stdout));
+    assert!(
+        text(&done.stderr).contains("git rebase --abort"),
+        "{}",
+        text(&done.stderr)
+    );
+    assert_eq!(text(&done.stdout), "");
+    assert_eq!(state(&tree.root), before);
+    assert_eq!(hooks_path(&tree.root), unpointed);
+    assert!(!tree.root.join(UNIT_FILE).exists());
+    // Passing example: the same clone with a readable pin is set up.
+    fs::write(tree.root.join(common::CONF_D), &pinned).expect("conf.d");
+    let done = tree.run(None, &["install"]);
+    assert_eq!(
+        done.status.code(),
+        Some(0),
+        "{}{}",
+        text(&done.stdout),
+        text(&done.stderr)
+    );
+    assert!(
+        hooks_path(&tree.root).contains(".agents/harness/githooks"),
+        "{}",
+        hooks_path(&tree.root)
+    );
+    assert!(tree.root.join(UNIT_FILE).exists(), "{}", text(&done.stdout));
+}
+
+#[test]
 fn install_exits_1_while_a_unit_cannot_be_applied() {
     let Some(mise) = ClosedMise::new("install-error") else {
         eprintln!("no mise, so the install set is not run");
@@ -624,8 +670,14 @@ fn forget_unit(root: &Path) {
     fs::remove_file(root.join(UNIT_FILE)).expect("cannot remove");
 }
 
+/// The core.hooksPath of the clone's own config (empty if unset). Not through `git_as`, which overrides the key with `-c`.
 fn hooks_path(root: &Path) -> String {
-    text(&git_as(root, WHO, &["config", "--get", "core.hooksPath"]).stdout)
+    let done = Command::new("git")
+        .args(["config", "--local", "--get", "core.hooksPath"])
+        .current_dir(root)
+        .output()
+        .expect("git");
+    text(&done.stdout).trim().to_string()
 }
 
 #[test]

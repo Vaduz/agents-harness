@@ -211,6 +211,8 @@ bootstrap は、`mise where` と `mise install` の両方に `conf.d` のバー�
 - 変数は mise を起動する副シェルの中だけに付け、起動する `harness` には引き継がない。
 - 読むのは最初の固定の行である（rebase では rebase 先の側、merge では自分の側）。
 - guard はこの形でもインストールしない。固定の行のバージョンが入っていなければ deny になる。
+- この形で起動した `install` は、入っているバージョンと直し方を出力し、`core.hooksPath` の設定と seed の適用をせずに 1 で終わる。
+  `template apply` は何も書かずに 2 で終わる。
 - 起動した guard は通常の規則で止める。固定ファイルへの書き込みは止めたままで、`git rebase --abort`・`git rebase --skip`・
   `git merge --abort`・`git status` は通る。直し方は
   [docs/upgrade.md / バージョンの固定のファイルが衝突したとき](./upgrade.md#バージョンの固定のファイルが衝突したとき)。
