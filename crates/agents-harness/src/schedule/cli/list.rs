@@ -137,8 +137,7 @@ pub fn list(json_out: bool, check: bool) -> i32 {
             return 1;
         }
     };
-    let records = access(&dirs, &repo.here, Use::Read);
-    records.say();
+    let records = access(&dirs, &repo.here, Use::Read).say();
     let states = if records.usable {
         fold(&ScheduleLog::of(&dirs, &repo.key).read().0)
     } else {

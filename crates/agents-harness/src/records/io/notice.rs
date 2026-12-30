@@ -111,3 +111,16 @@ pub fn first_claim(view: &View, counts: Counts) -> String {
         root = view.root.display()
     )
 }
+
+/// What `adopt --check` says of records under the clone's own key that no claim names: the adoption would make them this clone's, and nothing is written yet.
+pub fn would_claim(view: &View, counts: Counts) -> String {
+    msg!(
+        "records.would_claim",
+        "{key} の下の持ち主の記録が無い記録（tasks {tasks} 行・会話 {sessions} 件・schedule {schedule} 行。clone {root}）も、このリポジトリのものとして持ち主を記録する。違うときは、先に harness records set-aside を実行する",
+        key = view.key,
+        tasks = counts.tasks,
+        sessions = counts.sessions,
+        schedule = counts.schedule,
+        root = view.root.display()
+    )
+}

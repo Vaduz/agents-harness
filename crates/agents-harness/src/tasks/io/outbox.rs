@@ -146,9 +146,9 @@ pub fn deliver_reports(dirs: &Dirs, root: Option<&Path>, ident: &str, store: &St
     }
     let here = root.map(here_of);
     // The records of the repository may have become another's since the report was typed.
-    let refusal = here.as_ref().and_then(|here| {
-        crate::records::io::access::access(dirs, here, crate::records::io::access::Use::Check).refusal
-    });
+    let refusal = here
+        .as_ref()
+        .and_then(|here| crate::records::io::access::refusal_of_check(dirs, here));
     for (entry, path) in found {
         let Some(here) = here
             .as_ref()

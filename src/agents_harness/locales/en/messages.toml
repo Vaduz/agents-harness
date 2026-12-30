@@ -12944,6 +12944,10 @@ text = "there are records under {name} ({at}) that may be those of this reposito
 source = "9965912155e8"
 text = "took the records under {key} (tasks {tasks} lines, conversations {sessions}, schedule {schedule} lines; clone {root}) as those of this repository. If they are not, the owner of the machine can decide to move them out of the way with harness records set-aside"
 
+[records.would_claim]
+source = "9b0ba486bcd5"
+text = "Would also take the records under {key} that no claim names (tasks {tasks} lines, conversations {sessions}, schedule {schedule} lines; clone {root}) as those of this repository. If they are not, run harness records set-aside first"
+
 [records.not_saved]
 source = "852adab2a34a"
 text = "the conversation was not kept, because the records under the key to keep it in are those of another repository (see harness records list)"

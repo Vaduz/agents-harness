@@ -100,6 +100,11 @@ clone の外に保存する記録（担当・保管した会話・決まった�
     claim の無い記録は、最初にそこで打ったときに claim し、場所と件数を 1 回だけ表示する。SessionStart では、その行を
     エージェントの context だけでなく、ユーザにも表示する（`systemMessage`）。記録が無い key は、書くコマンドと、SessionStart
     （そのセッションの会話を保管するため）と、移ってきた clone のコマンドが claim する。
+  - その 1 行は後のコマンドが表示しないので、記録を使う側（`crates/agents-harness/src/records/io/access.rs`）の値は
+    フィールドを公開せず、文の全部を表示するか引き渡すメソッドを通してだけ、記録を使えるかどうかを返す。コマンドが後で
+    断る場合も、行は先に標準エラーに出る。報告の配信は claim せず、断る理由だけを読む。
+  - 別の記録を `records adopt` すると、この clone の key の claim の無い記録も claim するので、同じ 1 行を表示し、`--check` は
+    claim することを表示する。
   - 記録が無い key でも、この clone が移ってきたか、claim が別の clone を指すときは、claim できない書き手（Worker の clone・
     Stop のフック・watch）は書かない。書くと claim の無い記録になり、移ってきた clone では、自分の記録が別のものと判定される。
     Stop は保管せず、失敗の記録に 1 行を足す。読んだ位置を残さないので、claim の後の Stop は会話を最初から保管する。claim の
@@ -108,7 +113,7 @@ clone の外に保存する記録（担当・保管した会話・決まった�
   - doctor の C11 は、SessionStart を使い捨てのリポジトリで実行するので、状態のディレクトリも使い捨てのものを渡す。
   - watch はどのリポジトリの claim も書かず、記録の場所を別のリポジトリが使っている記録は、知らせにも配信にも使わない。
   - `harness stats` は claim を読むだけ（→ [セッションがどのリポジトリのものかは、記録が名前を持つ会話は記録で決め、ほかは場所で決める](./events.md#セッションがどのリポジトリのものかは記録が名前を持つ会話は記録で決めほかは場所で決める)）。
-  - Worker の clone のコマンドは claim を読むだけ。`--check`・`-h`・`harness records` のように、何も書かないと説明する形は claim しない。
+  - Worker の clone のコマンドは claim を読むだけ。`--check`・`-h`・`harness records list` のように、何も書かないと説明する形は claim しない。
   - 担当の記録を読むコマンド（Organizer の clone の `tasks list` など）が claim を書くので、「読むだけで何も作らない」は claim を
     除いた範囲になる。担当の記録そのものは、読むだけでは作らない。
 - 理由と却下した案:
