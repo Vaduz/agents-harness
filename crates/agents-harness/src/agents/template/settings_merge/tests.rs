@@ -658,6 +658,47 @@ fn other_lines_between_the_written_settings_and_the_added_comment_stop() {
     }
 }
 
+// A heading added in that place gives the key lines below it another table, so they are no longer points the texts are
+// cut at, and the place has lines in the base: the rules for such a text apply, as before.
+#[test]
+fn a_heading_added_below_the_written_settings_keeps_them_in_their_table() {
+    for (lang, seed, _) in SEEDS {
+        let base = &keys_next_to_each_other(seed);
+        let theirs = added_below_the_keys(base, "# added\n");
+        let ours = set(base, "tasks.flow", "\"push\"");
+        let (flow, method) = (row(base, "# flow = "), row(base, "# merge_method = "));
+        let own = sub(&ours, "flow = \"push\"\n", "flow = \"push\"\n[own]\n");
+        let new = sub(
+            &theirs,
+            &format!("{flow}# added\n"),
+            &format!("{flow}# added\n# [newtable]\n"),
+        );
+        for (ours, theirs, wanted) in [
+            (&own, &theirs, "[tasks]\nflow = \"push\"\n[own]\n# added\n"),
+            (&ours, &new, "[tasks]\nflow = \"push\"\n# added\n# [newtable]\n"),
+        ] {
+            let out = merged(ours, base, theirs).unwrap_or_else(|| panic!("{lang}: not merged"));
+            assert!(out.contains(&format!("{flow}{wanted}{method}")), "{lang}");
+            assert_eq!(values(&out), values(ours), "{lang}");
+        }
+    }
+}
+
+// The same before a heading of the base: the place has no line in the base, and only written settings of the template
+// beside comment lines are merged there.
+#[test]
+fn a_table_added_before_the_next_heading_stops() {
+    let base = "# [a]\n# k = 1\n# [b]\n# j = 1\n";
+    let written = |more: &str| format!("# [a]\n# k = 1\n[a]\nk = 2\n{more}# [b]\n# j = 1\n");
+    let added = |more: &str| format!("# [a]\n# k = 1\n# added\n{more}# [b]\n# j = 1\n");
+    // Passing example.
+    let wanted = "# [a]\n# k = 1\n[a]\nk = 2\n# added\n# [b]\n# j = 1\n";
+    assert_eq!(merged(&written(""), base, &added("")).as_deref(), Some(wanted));
+    // Failing examples: a table of the repository's own, and a new table of the template.
+    assert_eq!(merged(&written("[own]\n"), base, &added("")), None);
+    assert_eq!(merged(&written(""), base, &added("# [c]\n# m = 1\n")), None);
+}
+
 // The next upgrade of a repository that merged in this way.
 #[test]
 fn a_merged_file_merges_again() {
