@@ -476,18 +476,18 @@ push_check = ["src/agents_harness/bin/bootstrap", "check", "--harness"]
 "crates/agents-harness/src/agents/doctor/c/c07.rs" = "doctor の 1 つの項目の宣言と判定だけで、一緒に変わる"
 "crates/agents-harness/src/agents/doctor/c/c25.rs" = "doctor の 1 つの項目の宣言と判定だけで、一緒に変わる"
 "crates/agents-harness/src/agents/doctor/c/c33.rs" = "doctor の 1 つの項目の宣言と判定だけで、一緒に変わる"
-"crates/agents-harness/src/agents/doctor/gh/workflow.rs" = "workflow を字下げで読む 1 つの読み取りで、一緒に変わる"
+"crates/agents-harness/src/agents/doctor/gh/workflow.rs" = "workflow をインデントで読む 1 つの読み取りで、一緒に変わる"
 "crates/agents-harness/src/agents/doctor/gh/token.rs" = "doctor の 1 つの項目の宣言と判定だけで、一緒に変わる"
 "crates/agents-harness/src/agents/doctor/gh/job.rs" = "GH-token の項目の job ごとの判定 1 つで、一緒に変わる"
 "crates/agents-harness/src/agents/doctor/h/h02.rs" = "doctor の 1 つの項目の宣言と判定だけで、一緒に変わる"
 "crates/agents-harness/src/agents/doctor/h/h04.rs" = "doctor の 1 つの項目の宣言と判定だけで、一緒に変わる"
 "crates/agents-harness/src/agents/doctor/h/h03.rs" = "doctor の 1 つの項目の宣言と判定だけで、一緒に変わる"
 "crates/agents-harness/src/agents/doctor/items.rs" = "doctor の項目の表 1 つと、その読み出し。項目を足すと 1 行ずつ増え、一緒に変わる"
-"crates/agents-harness/src/cli.rs" = "下位コマンドの対応表で、意味空間を持たない module（docs/architecture.md#crate-の-module-の配置）"
-"crates/agents-harness/src/dev.rs" = "共有部品の答えを JSON で出す隠しの下位コマンドの対応表で、分けると 1 関数 1 ファイルになる"
-"crates/agents-harness/src/agents/guard_cases/shape.rs" = "判定表の書式を、回せる行に組む 1 つの工程"
-"crates/agents-harness/src/watch/cli/screen.rs" = "watcher が出すもの全部の口 1 つで、`Screen` の 1 つの型とその実装"
-"crates/agents-harness/src/config/defaults.rs" = "配る設定の全部の節の既定値の一覧 1 つで、点検と init が同じ一覧を読むので 1 か所に置く（ファイルの頭の説明）。節を足すだけで限度を超える"
+"crates/agents-harness/src/cli.rs" = "サブコマンドの対応表で、意味空間を持たないモジュール（docs/architecture.md#crate-の-module-の配置）"
+"crates/agents-harness/src/dev.rs" = "共通の関数の結果を JSON で出力する非表示のサブコマンドの対応表で、分けると 1 関数 1 ファイルになる"
+"crates/agents-harness/src/agents/guard_cases/shape.rs" = "テーブルテストのファイルの書式を確認し、実行できる行に組み立てる 1 つの処理"
+"crates/agents-harness/src/watch/cli/screen.rs" = "watcher が出力するものすべての出力先 1 つで、`Screen` の 1 つの型とその実装"
+"crates/agents-harness/src/config/defaults.rs" = "配布する設定のすべての節の既定値の一覧 1 つで、点検と init が同じ一覧を読むので 1 か所に置く（ファイル先頭の説明）。節を追加するだけで限度を超える"
 
 # Limits of Rust. 0 follows the values above, and a negative number does not check that item.
 # [size.rust]
@@ -575,44 +575,42 @@ count_units = ["つ", "本", "種", "系統", "群"]
 # e.g.: "package.json" = "The manifest at the root of the target repository"
 
 # Things that exist only in a repository the template is applied to.
-"package.json" = "対象リポジトリのルートの manifest。テンプレートのルートには置かない（置くと [node] enabled = \"auto\" が常に true になる）"
-".config/mise.toml" = "対象リポジトリの mise 設定（プロジェクトの持ち物）。ハーネスは別ファイル（.config/mise/conf.d/harness-tools.toml）を持つので、テンプレートのルートには置かない"
-"SKILL.md" = "skill のファイル名そのものの言及。実体は .agents/skills/<名前>/SKILL.md"
-"CLAUDE.md" = "seed。ルートに置いて配るが、派生リポジトリは置かないと決めてよい（消しても更新で戻らない）。在る clone でも無い clone でもハーネスの文書が名指しするので、実在を要求しない"
-"CLAUDE.local.md" = "同上（追跡しない個人用の指示。置くと AGENTS.md が読まれなくなる）"
-".claude/settings.local.json" = "追跡しない個人設定。環境ごとに違うので置かない。実在を .gitignore（テンプレートが置くもの）に頼らない"
-".config/agent-harness-template.toml" = "テンプレートの seed を当てた記録（派生リポジトリの持ち物。template apply・init・install が書く）。ハーネスのリポジトリには seed を当てないので置かない"
+"package.json" = "対象リポジトリのルートのマニフェスト。このリポジトリのルートには置かない（置くと [node] enabled = \"auto\" が常に true になる）"
+".config/mise.toml" = "対象リポジトリの mise の設定で、そのプロジェクトが管理するファイル。ハーネスは別のファイル（.config/mise/conf.d/harness-tools.toml）を使うので、このリポジトリには置かない"
+"SKILL.md" = "skill のファイル名だけを書いた言及。ファイルは skill ごとのディレクトリ（.agents/skills/<名前>/SKILL.md など）にある"
+"CLAUDE.local.md" = "追跡しない個人用の指示のファイル。置くと AGENTS.md が読まれなくなることがあるので、置かない"
+".config/agent-harness-template.toml" = "テンプレートの seed を適用した記録。適用した先のリポジトリが持つファイル（template apply・init・install が書く）で、ハーネスのリポジトリには seed を適用しないので無い"
 # What this repository does not create.
 "src/agents_harness/hooks/README.md" = "削除した、フックの README。docs/decisions/i18n.md の過去の実測が参照する"
-".github/README.md" = "**作らない**ファイル。置くとルートの README.md の代わりに表示される（理由は docs/architecture.md#ルートのディレクトリ）"
+".github/README.md" = "作らないファイル。置くと GitHub がルートの README.md の代わりに表示する（理由は docs/architecture.md#ルートのディレクトリ）"
 # Here: Links that commands-doc writes into a generated document, relative to that document
-"en/commands.md" = "commands-doc が docs/commands.md の冒頭に書く英語版へのリンク。文書の置き場からの相対パス"
-"../commands.md" = "commands-doc が docs/en/commands.md の冒頭に書く日本語版へのリンク。文書の置き場からの相対パス"
+"en/commands.md" = "commands-doc が docs/commands.md の冒頭に書く英語版へのリンク。docs/ からの相対パス"
+"../commands.md" = "commands-doc が docs/en/commands.md の冒頭に書く日本語版へのリンク。docs/en/ からの相対パス"
 # Here: Licence files of third-party crates (the release-assets list licenses.toml names them relative to the crate directory)
 "LICENSE.md" = "第三者の crate が持つファイル。このリポジトリには置かない"
 "LICENSE-APACHE.md" = "同上"
 "LICENSE-MIT.md" = "同上"
 "LICENSE-ZLIB.md" = "同上"
 # Here: Exists only in derived repository clones
-".agents/harness/docs/configuration.md" = "派生リポジトリに配布する設定の文書の保存先（この clone では src/agents_harness/docs/ にある）。init が書く設定の冒頭の注記が挙げる"
-".agents/harness/prompts/worker.md" = "派生リポジトリに届ける役割文の置き場（この clone では src/agents_harness/prompts/ に在る）。複数エージェントの文書が名指す"
-".agents/harness/tmuxp.yaml" = "派生リポジトリに届ける tmux の配置の置き場（この clone では src/agents_harness/tmuxp.yaml に在る）。複数エージェントの文書が名指す"
-".agents/harness/harness-pin.toml" = "派生リポジトリにだけ在る、前に届けたファイルの一覧と届けた文書の言語の記録（sync と init が書く。この clone には無い）。`harness start` が、まだ commit していないハーネスのファイルを見つける範囲として読む"
-"harness-pin.toml" = "同上のファイル名そのものの言及"
-".github/workflows/harness-checks.yml" = "派生リポジトリの clone にだけ在る、ハーネスが管理して届ける CI の workflow（この clone では src/agents_harness/ci/harness-checks.yml に在る）"
+".agents/harness/docs/configuration.md" = "派生リポジトリに配布する設定の文書のパス（このリポジトリでは src/agents_harness/docs/ にある）。init が書く設定の冒頭の注記が挙げる"
+".agents/harness/prompts/worker.md" = "派生リポジトリに配布する役割プロンプトのパス（このリポジトリでは src/agents_harness/prompts/ にある）。セッションの起動と管理の文書が挙げる"
+".agents/harness/tmuxp.yaml" = "派生リポジトリに配布する tmux の配置のパス（このリポジトリでは src/agents_harness/tmuxp.yaml）。文書とコードのコメントが挙げる"
+".agents/harness/harness-pin.toml" = "派生リポジトリだけにある、配布したファイルの一覧と配布した文書の言語の記録（sync と init が書く）。`harness start` が、まだ commit していないハーネスのファイルを見つけるときに読む"
+"harness-pin.toml" = "同上のファイル名だけを書いた言及"
+".github/workflows/harness-checks.yml" = "派生リポジトリの clone だけにある、ハーネスが管理して配布する CI の workflow（このリポジトリでは src/agents_harness/ci/harness-checks.yml）"
 # Here: Locations from the era of the copy form (v0.1.x) (named by RETIRED_FILES in crates/agents-harness/src/delivery/retired.rs)
-".agents/hooks/README.md" = "写しの形の頃の hook の説明の置き場。消えた置き場の一覧（RETIRED_FILES）が名指す"
-".agents/harness/scripts/README.md" = "写しの形の頃の道具の説明の置き場。消えた置き場の一覧（RETIRED_FILES）が名指す"
+".agents/hooks/README.md" = "ファイルをコピーして配布していた頃のフックの説明のパス。削除したファイルの一覧（RETIRED_FILES）が挙げる"
+".agents/harness/scripts/README.md" = "ファイルをコピーして配布していた頃のスクリプトの説明のパス。削除したファイルの一覧（RETIRED_FILES）が挙げる"
 # Here: The locations of the settings and credentials of Claude and Codex on the user's machine (named by the procedures and decision records for measuring real agents)
-"~/.claude/settings.json" = "ユーザの Claude の設定。測定が書き換えないことを確かめる対象で、リポジトリには無い"
+"~/.claude/settings.json" = "ユーザの Claude の設定。測定が書き換えないことを確認する対象で、リポジトリには無い"
 "~/.claude.json" = "ユーザの Claude の状態（信頼の記録など）。同上"
 "~/.claude/.credentials.json" = "ユーザの Claude の認証。測定は access token だけを読み、書き換えない。リポジトリには無い"
-"~/.codex/config.toml" = "ユーザの Codex の設定。測定が書き換えないことを確かめる対象で、リポジトリには無い"
-"~/.codex/auth.json" = "ユーザの Codex の認証。測定は写しを作って渡し、もとは書き換えない。リポジトリには無い"
-"settings.json" = "Claude の設定のファイル名そのものの言及（隔離した HOME の下のもの）。実体はユーザのマシンにあり、リポジトリには無い"
-"config.toml" = "Codex の設定のファイル名そのものの言及（隔離した CODEX_HOME の下のもの）。同上"
-"auth.json" = "Codex の認証のファイル名そのものの言及（隔離した CODEX_HOME の下の写し）。同上"
-".credentials.json" = "Claude の認証のファイル名そのものの言及。同上"
+"~/.codex/config.toml" = "ユーザの Codex の設定。測定が書き換えないことを確認する対象で、リポジトリには無い"
+"~/.codex/auth.json" = "ユーザの Codex の認証。測定はコピーを作って渡し、元のファイルは書き換えない。リポジトリには無い"
+"settings.json" = "Claude の設定のファイル名だけを書いた言及（隔離した HOME の下のもの）。ファイルはユーザのマシンにあり、リポジトリには無い"
+"config.toml" = "Codex の設定のファイル名だけを書いた言及（隔離した CODEX_HOME の下のもの）。同上"
+"auth.json" = "Codex の認証のファイル名だけを書いた言及（隔離した CODEX_HOME の下のコピー）。同上"
+".credentials.json" = "Claude の認証のファイル名だけを書いた言及。同上"
 
 # Identifiers that may be written in documents although no source has them (a table of identifier and reason).
 # harness claims fails on any other. Write only names of other products, words of specifications and names of examples.
@@ -624,29 +622,17 @@ count_units = ["つ", "本", "種", "系統", "群"]
 # (→ src/agents_harness/locales/en/docs/checks.md#git-hooks-and-steps).
 
 # API names and setting keys of the host (Claude Code).
-"InstructionsLoaded" = "Claude Code の hook イベント名。このリポジトリのソースには無い"
-"disableAllHooks" = "Claude Code の設定キー。AGENTS.md が読まれなくなる条件として README が挙げる"
-"allowManagedHooksOnly" = "同上"
-"refresh_token" = "Codex の認証のファイルの欄の名前。実物のエージェントを測る手順が、写しでこの欄を無効な値に替えると説明する。このリポジトリのソースには無い"
+"refresh_token" = "Codex の認証のファイルのフィールドの名前。実物のエージェントを測る手順が、コピーでこのフィールドを無効な値に替えると説明する。このリポジトリのソースには無い"
 "ANTHROPIC_BASE_URL" = "Claude Code が API の接続先として読む環境変数。実物の Claude を代わりの API に向けて測る手順（docs/host-measurement.md）が説明する"
-"loggedIn" = "claude auth status --json が出す JSON のキー。ホストの出力の名前で、このリポジトリのソースには文字列としてしか無い"
-"CLAUDECODE" = "Claude Code のセッションが子に渡す環境変数。H の項目が子に渡さない変数の例として src/agents_harness/docs/checks.md が挙げる"
 
 # Words of external specifications.
-"O_NOFOLLOW" = "POSIX の open フラグ。symlink 越しの書き込みを拒む形の説明に出る"
-"O_DIRECTORY" = "同上"
-"GITHUB_ACTIONS" = "GitHub Actions が設定する環境変数。CI の中かの判定が見る名前として src/agents_harness/docs/checks.md が挙げる"
-"ENOTDIR" = "POSIX の errno。symlink 越しの書き込みを拒む形の説明に出る"
-"delete_branch_on_merge" = "GitHub のリポジトリの設定の名前（`gh api repos/{owner}/{repo}` が返す欄）。PR の形で、merge の後に remote の branch が消えるかを読む欄として、Organizer の役割文が挙げる。このリポジトリのソースには無い"
-# Here: the next 2 are convention names that the bundled checker holds (src/agents_harness/code/exportGraph/conventions.ts),
-# Here: not names of this repository. They go when the Node tools are removed.
-"generateStaticParams" = "Next.js の規約名。同梱のチェッカーのソースが持つ名前で、このリポジトリの API ではない"
-"onRequestGet" = "Cloudflare Pages Functions の規約名。同上"
+"ENOTDIR" = "POSIX の errno。symlink 越しの書き込みを拒否する処理の説明に出る"
+"delete_branch_on_merge" = "GitHub のリポジトリの設定の名前（`gh api repos/{owner}/{repo}` が返すフィールド）。PR の形で、merge の後に remote の branch が削除されるかを読むフィールドとして、Organizer の役割プロンプトが挙げる。このリポジトリのソースには無い"
 # Names inside the package of the harness (no source in this clone).
 # Here: none, the sources of the harness are in this clone.
 # Here: Setting keys of this repository whose lowercase spelling is not in the sources
-"pull_remote" = "[watch] の設定キー。config の defaults では PULL_REMOTE。文書が、取り込み元のリモートを替えるキーとして名指す"
-"pull_dependency_paths" = "[watch] の設定キー。config の defaults では PULL_DEPENDENCY_PATHS。文書が、依存が動いたことを意味するパスを書くキーとして名指す"
+"pull_remote" = "[watch] の設定キー。config の defaults では PULL_REMOTE。文書が、pull する元のリモートを替えるキーとして挙げる"
+"pull_dependency_paths" = "[watch] の設定キー。config の defaults では PULL_DEPENDENCY_PATHS。文書が、依存が変わったと扱うパスを書くキーとして挙げる"
 
 # Examples in documents.
 "source_quote" = "意味監査の記録の列名。監査のたびに作る TSV の列で、このリポジトリのソースには無い"
@@ -669,8 +655,8 @@ count_units = ["つ", "本", "種", "系統", "群"]
 # .md files whose markup is not checked (a table of path and reason).
 [docs.markup_exempt]
 # e.g.: "README.md" = "A document for humans"
-"README.md" = "人間向けの入口（英語）。トークン節約のための記法制限は読み手が違う"
-"README.ja.md" = "人間向けの入口（日本語の原文）。トークン節約のための記法制限は読み手が違う"
+"README.md" = "人間向けの最初の文書（英語）。トークン節約のための記法制限は読み手が違う"
+"README.ja.md" = "人間向けの最初の文書（日本語の原文）。トークン節約のための記法制限は読み手が違う"
 "docs/en/install.md" = "docs/install.md の英語の訳。人間向けなので記法制限は読み手が違う"
 "docs/en/commands.md" = "docs/commands.md の英語版。`harness commands-doc --write` が英語の -h の出力から生成する"
 "docs/en/doctor.md" = "docs/doctor.md の英語の訳。人間向けなので記法制限は読み手が違う"
