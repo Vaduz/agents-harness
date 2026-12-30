@@ -1361,7 +1361,7 @@ Worker の担当（どの clone がどの Issue を持ち、今どの段階か�
 - brief（Worker）: この clone の担当の、割り当てと直近の差し戻しのメッセージを表示する。新しいセッションや、圧縮・再開の後に使う。
 
 Organizer と Worker の区別:
-- コマンドを実行した clone で決まる。同じリポジトリの隣の clone の名前に番号を付けた名前の clone は Worker の clone、それ以外は Organizer の clone。番号は、その隣の clone の設定で 1 以上 [launch] max_workers + 1 以下（Worker の番号は 2 から割り当てる）か、その clone の tmux の配置に書いた番号。隣の clone 自身が Worker の clone なら当たらない。
+- コマンドを実行した clone で決まる。同じリポジトリの隣の clone の名前に番号を付けた名前の clone は Worker の clone、それ以外は Organizer の clone。番号は、その隣の clone の設定で 1 以上 [launch] max_workers + 1 以下（Worker の番号は 2 から割り当てる）か、その clone の tmux の配置に書いた番号。隣の clone のうち、それ自身が Worker の clone であるものは、番号を付ける前の名前の clone として数えない。
 - AGENT_ROLE と、tmux のどのペインで実行したかは使わない。
 
 チェックすること:

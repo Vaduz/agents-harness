@@ -537,7 +537,7 @@ pub const COMMANDS: &[Command] = &[
             )
         },
     },
-    // The command forms written in the role texts and the skills against the `-h` output.
+    // The command forms written in the role prompts and the skills against the `-h` output.
     Command {
         name: "command-forms",
         group: Group::Develop,

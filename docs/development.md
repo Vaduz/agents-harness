@@ -111,8 +111,12 @@ bootstrap は、次のサブコマンドを起動する前にだけ、必要な�
 
 ほかのフックはビルドせず、今ある実行ファイルを起動する。ソースを直した直後のフックは、古い実行ファイルで動く。guard のタイムアウトは 10 秒。
 
-ビルドでは `mise exec -- cargo build --quiet` を実行する。ツールチェーンは、`rust` の lane と同じ mise の宣言を使う。git の環境変数 `GIT_DIR`・`GIT_INDEX_FILE`・`GIT_WORK_TREE` は外す。pre-commit の
-一時的な index を、`crates/agents-harness/build.rs` の `git ls-files` に読ませないためである。
+ビルドは次のように実行する。
+
+- コマンドは `mise exec -- cargo build --quiet`。
+- ツールチェーンは、`rust` の lane と同じ mise の宣言を使う。
+- git の環境変数 `GIT_DIR`・`GIT_INDEX_FILE`・`GIT_WORK_TREE` は外す。pre-commit の一時的な index を、`crates/agents-harness/build.rs` の
+  `git ls-files` に読ませないためである。
 
 ## ハーネスをビルドできないとき
 
@@ -226,8 +230,10 @@ mise が無いマシンでは、`rust` の lane は実行していないこと�
   `harness-only` と `doctor-cases` で単独でも実行できる。
 - テストで子プロセスの環境を空にする（`env_clear()`）ときは、直後に `common::profile_env()` を渡す。渡さないと、子プロセスのカバレッジの
   計測データが失われる。`profile_env()` が無い `env_clear()` は `crates/agents-harness/tests/env_clear.rs` が失敗させる。
-- 共通の関数（閉じた mise と、派生の clone の作り方）は `crates/agents-harness/tests/common/mod.rs` にある。
-- 閉じた mise は、`MISE_*_DIR` と `MISE_OFFLINE=1` で作る。実行ファイルは、installs の下の `github-vaduz-agents-harness` の、tag の名前から
+- テストは「閉じた mise」を使う。これは、ユーザの mise の設定とインストール先を使わず、ネットワークにも接続しない、テスト用の mise である。
+  `MISE_*_DIR` と `MISE_OFFLINE=1` で作る。
+- 閉じた mise と派生の clone を作る共通の関数は `crates/agents-harness/tests/common/mod.rs` にある。
+- 閉じた mise の実行ファイルは、installs の下の `github-vaduz-agents-harness` の、tag の名前から
   先頭の `v` を除いた名前のディレクトリの直下に `harness` として置く。
 - テストが実行ファイルを置くときは、次の関数を使う。
   - ビルドした実行ファイル: `built::link_built`（ハードリンク。`ClosedMise::install` が使う）。置いたファイルは書き込み用に開かず、時刻と権限も
@@ -251,7 +257,7 @@ mise exec -- cargo test --test bootstrap
 
 - 拒否しない側のフックのテーブルテストも同じ場所にある（`hook_advisory`）。session-stop の行は、チェックに渡す対象（gitignore 済みの作業領域を
   渡さないこと）と、本物の失敗で通知することを確認する。通知を減らす変更をするときは、通知する側の確認と対で書く。
-- 作業ツリーの事実で分かれる規則（DB の持ち主の clone かどうか）は、テストを実行する作業ツリーでは固定できない（実行する clone によって期待値が
+- ワーキングツリーの事実で分かれる規則（DB の持ち主の clone かどうか）は、テストを実行するワーキングツリーでは固定できない（実行する clone によって期待値が
   変わる）。`crates/agents-harness/tests/guard_table/mod.rs` の `OWNER` は、行ごとに仮のリポジトリを作り、持ち主のマーカーを置くか置かないかを指定する。
 - bootstrap が返す deny の判定の形は、bootstrap の冒頭の説明が定義する。拒否する例と通す例は `crates/agents-harness/tests/bootstrap.rs` が対で持つ。
 
@@ -261,10 +267,10 @@ mise exec -- cargo test --test bootstrap
   [src/agents_harness/docs/hooks.md / guard の固有の値は設定に書く](../src/agents_harness/docs/hooks.md#guard-の固有の値は設定に書く)）。
 - doctor の T08 は、実行ファイルに同梱したフックの本体（`crates/agents-harness/src/hooks/` の `.rs`）の文字列リテラルを読み、`ADR` と 4 桁の番号が
   入っていたら fail にする。コメントは除く（派生リポジトリでは、固定したバージョンの実行ファイルが持つ表を読む）。コメントは
-  [文書の検査](../src/agents_harness/docs/documentation.md#外部の-adr-はリポジトリ名を付けて書く)が別に確認する。
+  [文書のチェック](../src/agents_harness/docs/documentation.md#外部の-adr-はリポジトリ名を付けて書く)が別に確認する。
 - フックの文面の英語の訳（実行ファイルに同梱した訳のうち、フックの本体の文面のキーのもの）も、同じ表に入れて読む。訳の側に古い文面が残っても
   見つけるためである。
-- テーブルテストは判定（deny / ask / allow）だけを照合し、文面は照合しない。文面を照合すると、文言を直すたびにテストが失敗し、文面を固定しておく
+- テーブルテストは判定（deny / ask / allow）だけを比較し、文面は比較しない。文面を比較すると、文言を直すたびにテストが失敗し、文面を固定しておく
   意味が無くなる。
 
 ## TypeScript のテストと doctor
@@ -308,7 +314,7 @@ mise exec -- cargo test --test bootstrap
   `main` の説明にある。
 - 危険なコマンド文字列を shell で実行しない。guard のテストは標準入力に JSON を渡し、返った `permissionDecision` だけを読む。`deny` でも guard の
   終了コードは 0 になりうるので、終了コードだけで「許可された」と判断しない。
-- 動作を確認するためにフックの本体へ試験用の細工を入れない。一時ディレクトリに仮のリポジトリを作り、フォーマッターやチェッカーの代わりに
+- 動作を確認するためにフックの本体へテスト用の処理を追加しない。一時ディレクトリに仮のリポジトリを作り、フォーマッターやチェッカーの代わりに
   argv を書き出すだけの記録スクリプトを設定して観測する。
 - 仮のリポジトリを使うときは、cwd と `CLAUDE_PROJECT_DIR` の両方をそちらへ向ける。ルートは cwd から決まり、`CLAUDE_PROJECT_DIR` は cwd が
   その中にあるときに優先する（→
@@ -330,7 +336,7 @@ mise exec -- cargo test --test bootstrap
 2. 設定のテンプレートの seed（`src/agents_harness/template/.config/agent-harness.toml.seed`。全行がコメント）。
 3. 英訳（`src/agents_harness/locales/en/`）。
 4. テンプレートは seed なので、[seed を直す](#seed-を直す)の手順でマニフェストを更新する。更新していないと `template-ledger --check` が commit を止める。
-5. このリポジトリの `.config/agent-harness.toml`。英語の seed のコメントを写し、このリポジトリの値についてのコメントは `# Here: ` で始める（→
+5. このリポジトリの `.config/agent-harness.toml`。英語の seed のコメントをコピーし、このリポジトリの値についてのコメントは `# Here: ` で始める（→
    [docs/decisions/config.md / このリポジトリの設定は英語の seed のコメントの写しを持ちテストで結ぶ](./decisions/config.md#このリポジトリの設定は英語の-seed-のコメントの写しを持ちテストで結ぶ)）。
    seed のコメントを直したときも同じ。
 
@@ -347,7 +353,7 @@ mise exec -- cargo test --test bootstrap
 
 1. その言語のツールを、チェックする対象のディレクトリに置く（→
    [docs/architecture.md / crate の module の配置](./architecture.md#crate-の-module-の配置)）。
-2. `crates/agents-harness/src/languages/node.rs` の `MARKERS` に、その言語があることを示す目印を追加する。
+2. `crates/agents-harness/src/languages/node.rs` の `MARKERS` に、その言語があることを示すマーカーを追加する。
 
 ## root で実行するマシンと CI
 
@@ -369,7 +375,7 @@ capsh --drop=cap_dac_override,cap_dac_read_search -- -c 'src/agents_harness/bin/
   矛盾しない。目次の網羅の対象（`roots`）にハーネスの文書のディレクトリを挙げるのも自身のチェックの値だけで、既定値は派生リポジトリ自身の
   文書のためのもの。
 - フックの設定の読み取りのステップは `crates/agents-harness/tests/checks.rs` が、止まる例と通る例を実際に commit して対で確認する。
-  追加した行の鍵の確認は `crates/agents-harness/src/checks/keys/rules/tests.rs`（規則ごとの対）と
+  追加した行の API キーと秘密鍵のチェックは `crates/agents-harness/src/checks/keys/rules/tests.rs`（規則ごとの対）と
   `crates/agents-harness/tests/checks_keys.rs`（実際の commit）が確認する。
 
 - このリポジトリの設定の `[[phase.*]]` の掃除の行は、`profraw` の削除・`cargo clean -p`・`cargo build` の順にする。`cargo clean -p` は
@@ -479,9 +485,9 @@ seed のディレクトリと単位は [docs/distribution.md / seed](./distribut
   同じ commit に入れる。
 - 誤字の修正のように訳を直さない場合も実行する。原文だけが変わった節が一覧に出るので、訳を直さなくてよいかを確認する。
 
-`translations --check`（`check --harness` の `docs` の lane の `translations` のステップ。文書だけの commit でも実行する）は、次の場合に commit を
-止める。止めない一覧に入れると、古い訳に気づけないためである（→
-[点検とチェック / commit を止めない一覧を読む時点](../src/agents_harness/docs/checks.md#commit-を止めない一覧を読む時点)）。
+`translations --check`（`check --harness` の `docs` の lane の `translations` のステップ。文書だけの commit でも実行する）は、commit を止める
+チェックである。一覧を出力するだけにすると、古い訳に気づけないためである（→
+[点検とチェック / commit を止めない一覧を読む時点](../src/agents_harness/docs/checks.md#commit-を止めない一覧を読む時点)）。次の場合に止める。
 
 - 原文か訳の節が対応表と違う。
 - 見出しの並びがずれている。
@@ -509,8 +515,8 @@ src/agents_harness/bin/bootstrap translations --check
 配布するソースと文書を書くときの、参照の決まり。
 
 - 派生リポジトリが自分で書く文書（`AGENTS.md`・`README.md`・`docs/directories.md` のように、コピーした先で内容が書き換わるもの）の見出しを参照しない。
-  その見出しを持たない派生リポジトリでは参照が切れ、直せるのはハーネスだけで、除外の表はソースをスキャンするチェックに効かない。入口のファイルは
-  見出し無しで参照できる。入口でないファイルは、参照をやめて内容を文で説明する。
+  その見出しを持たない派生リポジトリでは参照が切れ、直せるのはハーネスだけで、除外の表はソースをスキャンするチェックには適用されない。エントリーポイントのファイルは
+  見出し無しで参照できる。エントリーポイントでないファイルは、参照をやめて内容を文で説明する。
 - 配布する文書（`src/agents_harness/docs/`）からのリンクは、同じディレクトリの文書にだけ張る。ディレクトリの外（skill・README・派生リポジトリの
   文書）はパスが一致しないので、リンクにせず参照する。skill は skill 名で呼び、README は「`src/agents_harness/` の README」のように何の README かで
   呼ぶ。節まで指すときは見出しの文字列を「」で括る。見出しの改名はチェックが追わないので、参照するのは読み手が次に開く先に限る。

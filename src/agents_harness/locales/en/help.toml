@@ -1204,7 +1204,7 @@ Exit codes:
 For details, see {ref:src/agents_harness/docs/sessions.md#セッションの停止}.'''
 
 [tasks.help]
-source = "cac3f579a60d"
+source = "9955c460a5e4"
 text = '''
 Records the tasks of the Workers (which clone holds which Issue, and how far it has come), and sends assignments, reports and rejections to the other side.
 

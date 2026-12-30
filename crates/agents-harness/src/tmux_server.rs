@@ -314,7 +314,7 @@ pub fn check_server(tmux_env: &str, reached: Option<&str>, role: &str) -> Result
     }
     let reason = msg!(
         "restart.other_server",
-        "TMUX のソケット（{socket}）の先の tmux サーバ（pid {reached}）は、このセッションを起動したサーバ（pid {started}）と違う。同じ id のペインでも別のエージェントなので、何もせずに止める。TMUX をこのセッションを起動したサーバのソケットに直してから打つ",
+        "TMUX のソケット（{socket}）の先の tmux サーバ（pid {reached}）は、このセッションを起動したサーバ（pid {started}）と違う。同じ id のペインでも別のエージェントなので、何もせずに止める。TMUX をこのセッションを起動したサーバのソケットに直してから実行する",
         socket = socket,
         reached = reached,
         started = started

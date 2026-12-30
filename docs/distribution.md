@@ -191,7 +191,7 @@ bootstrap は、`mise where` と `mise install` の両方に `conf.d` のバー�
 
 - bootstrap が読むのは、`init` と `sync` が書く 1 行の形だけである。
 - `hook guard` の `mise where` は、`MISE_OFFLINE=1` を付け、固定の tag の先頭の `v` を外して呼ぶ。入っていないバージョンの `mise where` は、
-  付けないと GitHub にバージョンの一覧を問い合わせ、応答の無いネットワークでは約 6 秒待つので、2 回呼ぶ guard が timeout の 10 秒を超える。
+  付けないと GitHub にバージョンの一覧をリクエストし、応答の無いネットワークでは約 6 秒待つので、2 回呼ぶ guard が timeout の 10 秒を超える。
   `v` を外すのは、mise の backend の記録が無いディレクトリを、オフラインでは `v` の付いた指定で解けないためである（mise 2026.10.17 で確認）。
 - ほかの形（表や配列）と、固定の行が無い場合は、バージョンを付けずに `mise where` と `mise install` を呼ぶ。
 - 固定の行が無い clone では、インストール済みのバージョンがあればそれを起動し、無ければ最新をインストールしようとする
@@ -472,7 +472,7 @@ guard は固定したバージョンをインストールしない。guard の t
 ほかのフック・CLI・`install` が行う。セッションの途中で固定が変わったときは、次のツールの呼び出しが deny になり、理由に出る
 コマンドを単独で実行すると直る（→
 [docs/decisions/hooks.md / guard を起動できないときは bootstrap が deny を返し、導入のコマンドだけを通す](./decisions/hooks.md#guard-を起動できないときは-bootstrap-が-deny-を返し導入のコマンドだけを通す)）。
-guard がバージョンを付けて呼ぶ `mise where` は、ネットワークに問い合わせない（→
+guard がバージョンを付けて呼ぶ `mise where` は、ネットワークにリクエストを送らない（→
 [バージョンを明示して取得する](#バージョンを明示して取得する)）。10 秒を超える原因として、固定の行を読めない clone のバージョンを付けない
 `mise where` と、ほかの理由で応答しない mise が残る。
 

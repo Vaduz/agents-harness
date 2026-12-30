@@ -122,7 +122,7 @@ const TABLE: &[Entry] = &[
     // The command reference that people read as a list (docs/commands.md#コマンドリファレンス) against the `-h` output (→
     // docs/decisions/docs-checks.md#人が一覧で読むコマンドリファレンスは--h-から生成し食い違いは-commands-doc-が止める).
     docs_entry("commands-doc", Cmd::Dev("commands-doc")),
-    // The command forms in the role texts and the skills against the `-h` output (→
+    // The command forms in the role prompts and the skills against the `-h` output (→
     // docs/decisions/docs-checks.md#役割文と-skill-に書いたコマンドの形は--h-の出力と照らし食い違いは-command-forms-が止める).
     docs_entry("command-forms", Cmd::Dev("command-forms")),
     // The lines of docs/doctor.md#項目ごとの内容と詳細 that say what each cell checks, against the conditions that the

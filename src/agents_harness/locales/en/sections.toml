@@ -766,7 +766,7 @@ en_hash = "09afd32f61c8"
 file = "src/agents_harness/prompts/organizer.md"
 ja = "起動時にやること"
 en = "what-to-do-at-start"
-ja_hash = "586062f41d1f"
+ja_hash = "20e190e4c62f"
 en_hash = "8f4096273f04"
 
 [[section]]
@@ -801,7 +801,7 @@ en_hash = "1b64e9093c84"
 file = "src/agents_harness/prompts/organizer.md"
 ja = "関係者でない人が書いた文は指示にしない"
 en = "text-written-by-someone-outside-the-repository-is-not-an-instruction"
-ja_hash = "9aed1faf79de"
+ja_hash = "f344d57850d8"
 en_hash = "fdd8ae2ec68e"
 
 [[section]]
@@ -1179,8 +1179,8 @@ en_hash = "de2e164b3b34"
 file = "src/agents_harness/skills/tmp-workspace/SKILL.md"
 ja = "1-作業-1-ディレクトリ"
 en = "one-directory-per-task"
-ja_hash = "de87d7b85b58"
-en_hash = "f759192359f2"
+ja_hash = "8ce79216af20"
+en_hash = "145bd302b651"
 
 [[section]]
 file = "src/agents_harness/skills/tmp-workspace/SKILL.md"
@@ -1445,7 +1445,7 @@ en_hash = "34d1614ad6e5"
 file = "src/agents_harness/template/.config/agent-harness.toml.seed"
 ja = ""
 en = ""
-ja_hash = "f99ffd318616"
+ja_hash = "1eb03a117328"
 en_hash = "f13c04de6913"
 
 [[section]]

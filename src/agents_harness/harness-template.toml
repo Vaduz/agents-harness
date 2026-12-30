@@ -25,17 +25,17 @@
 
 [[unit]]
 name = "config"
-description = "ハーネスの設定（.config/agent-harness.toml）と、固有の guard の判定表"
+description = "ハーネスの設定（.config/agent-harness.toml）と、固有の guard のテーブルテスト"
 paths = [".config/agent-harness.toml", ".config/agent-harness-cases.toml"]
 
 [[unit]]
 name = "agents-md"
-description = "エージェントの共通指示の入口（AGENTS.md）と、Claude がそれを読むための CLAUDE.md"
+description = "エージェントが最初に読む共通指示（AGENTS.md）と、Claude がそれを読むための CLAUDE.md"
 paths = ["AGENTS.md", "CLAUDE.md"]
 
 [[unit]]
 name = "readme"
-description = "人向けの README（プロジェクトの名前の見出しと、ハーネスの説明の文書へのリンクだけ。ルート直下に README が在るリポジトリには置かない）"
+description = "人向けの README（プロジェクトの名前の見出しと、ハーネスの説明の文書へのリンクだけ。ルート直下に README があるリポジトリには置かない）"
 paths = ["README.md"]
 skip_if_present = ["README"]
 fill_project_name = true
@@ -53,7 +53,7 @@ skip_if_present = ["LICENSE", "LICENCE", "COPYING", "UNLICENSE"]
 
 [[unit]]
 name = "gitignore"
-description = "git の無視の規則と、log/・tmp/ の置き場を残す .gitkeep"
+description = "git の無視の規則と、log/・tmp/ のディレクトリを残す .gitkeep"
 paths = [".gitignore", "log/.gitkeep", "tmp/.gitkeep"]
 
 [[unit]]
@@ -70,12 +70,12 @@ when = "node"
 
 [[unit]]
 name = "skill-doc-maintenance"
-description = "文書を書く・直すときの skill（派生リポジトリが自分の検査に合わせて育てる）"
+description = "文書を書く・直すときの skill（派生リポジトリが自分のチェックに合わせて育てる）"
 paths = [".agents/skills/doc-maintenance/"]
 
 [[unit]]
 name = "skill-fix-issue"
-description = "Issue を直すときの skill（派生リポジトリが自分の工程に合わせて育てる）"
+description = "Issue を直すときの skill（派生リポジトリが自分の作業の流れに合わせて育てる）"
 paths = [".agents/skills/fix-issue/"]
 
 [[unit]]
@@ -86,7 +86,7 @@ when = "node"
 
 [[unit]]
 name = "adr"
-description = "決定の記録（ADR）の置き場と、初めから置く ADR"
+description = "決定の記録（ADR）の保存先と、初めから置く ADR"
 paths = ["docs/adr/"]
 
 [[unit]]
@@ -273,6 +273,7 @@ blobs = [
   "58259d82a2ef6724eeb0008d892ad294cf7d44c9",
 ]
 ".config/agent-harness.toml" = [
+  "886ee06bfaab4d7b9d6eddf8714181ba02ac05a1",
   "812cd8c2b4ceb060d40ad92093e5623ebe413ace",
   "a1cb55d3fa010cb5b968934531944a72d05ae42d",
   "b4d7eecb5ade29cb960aa480432dc308d6c7b42d",

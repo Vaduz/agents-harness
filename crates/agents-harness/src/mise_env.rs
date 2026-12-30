@@ -198,6 +198,15 @@ fn canonical_dir(dir: &Path) -> PathBuf {
     dir.canonicalize().unwrap_or_else(|_| dir.to_path_buf())
 }
 
+/// The line naming the tools that stay at the version `watch` inherited.
+fn kept_line(kept: &[String]) -> String {
+    msg!(
+        "watch.mise_env.kept",
+        "いまの mise の設定で解決できなかったツールは、watch が受け継いだバージョンのまま起動する: {kept}",
+        kept = kept.join(&msg!("watch.list_separator", "・"))
+    )
+}
+
 /// Lays the environment mise resolves in `cwd` over `command`, and says what it did that the screen would not otherwise show: the lines mise wrote, the tools whose version differs from the
 /// environment `watch` inherited, or that the resolution failed. `mise` is None on a machine without it.
 fn apply_with(mise: Option<&Path>, command: &mut Command, cwd: &Path, say: Say<'_>) {
@@ -221,14 +230,7 @@ fn apply_with(mise: Option<&Path>, command: &mut Command, cwd: &Path, say: Say<'
             if let (Some(resolved), Ok(inherited)) = (vars.get("PATH").cloned(), env::var("PATH")) {
                 let (path, kept) = keep_missing(&inherited, &resolved, &missing, &canonical_dir);
                 if !kept.is_empty() {
-                    say(
-                        Level::Warn,
-                        msg!(
-                            "watch.mise_env.kept",
-                            "いまの mise の設定で解決できなかった道具は、watch が受け継いだバージョンのまま起動する: {kept}",
-                            kept = kept.join(&msg!("watch.list_separator", "・"))
-                        ),
-                    );
+                    say(Level::Warn, kept_line(&kept));
                     vars.insert("PATH".to_string(), path.clone());
                 }
                 let moved = drift(&inherited, &path, &canonical_dir);
@@ -410,6 +412,14 @@ mod tests {
             keep_missing(before, moved, &missing, &same),
             (moved.to_string(), Vec::new())
         );
+    }
+
+    #[test]
+    fn the_kept_tools_are_named_in_one_line() {
+        // Passing example: every kept tool is in the line. Failing example: a tool that was not kept is not.
+        let line = kept_line(&["node 24.22.1".to_string(), "uv 0.13".to_string()]);
+        assert!(line.contains("node 24.22.1") && line.contains("uv 0.13"), "{line}");
+        assert!(!line.contains("jq"), "{line}");
     }
 
     #[test]

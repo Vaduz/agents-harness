@@ -279,7 +279,7 @@ src/agents_harness/bin/bootstrap translations
 
 - チェックするのは doctor で、ユーザに確認する作業や実行する作業を渡さない。`implemented` の項目の `remediation` は空で、注を持ってよい項目は
   T03 の `NOTE_ITEMS` に書く。それ以外の `implemented` の項目が持てば、T03 が fail にする。実行しないと得られない状態は、init と sync が
-  当てるフックの設定が記録を残して doctor が読む（C01 の InstructionsLoaded の記録）か、doctor が仮のリポジトリで実行して観測する（C30・C32）。
+  適用するフックの設定が記録を残して doctor が読む（C01 の InstructionsLoaded の記録）か、doctor が仮のリポジトリで実行して観測する（C30・C32）。
 - どの観点でも次の行動を出す（`fail` は直し方、`missing` は次にすること、確認しない観点は理由）。doctor の T03 が全項目を確認し、
   欠けていれば fail にする。
 - 親と重要度の定義は `crates/agents-harness/src/agents/doctor/tree.rs` の `TREE`、段階の意味はその説明、親子を決めた理由は

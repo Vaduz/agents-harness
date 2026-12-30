@@ -232,7 +232,7 @@ fn finish_both(readers: [(Arc<Mutex<Kept>>, Option<Reader>); 2]) -> [Kept; 2] {
 }
 
 /// The bytes of a command's output as text (UTF-8, with unreadable bytes replaced). Output that is valid UTF-8, which is nearly all of it, is not copied: `ps` answers
-/// with 160 to 180 KB at every sample (measured on the development machine on 2026-12-04, where each session's command line holds its whole role text), so a copy of it every time is an allocation and a copy of that size for nothing.
+/// with 160 to 180 KB at every sample (measured on the development machine on 2026-12-04, where each session's command line holds its whole role prompt), so a copy of it every time is an allocation and a copy of that size for nothing.
 fn text_of(bytes: Vec<u8>) -> String {
     String::from_utf8(bytes).unwrap_or_else(|failed| String::from_utf8_lossy(failed.as_bytes()).into_owned())
 }

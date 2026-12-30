@@ -55,8 +55,8 @@ en_hash = "5473354ae0af"
 file = "README.ja.md"
 ja = "設定が有効かを点検する"
 en = "inspect-whether-the-configuration-works"
-ja_hash = "d48b4a39276a"
-en_hash = "b9e224cc0ed8"
+ja_hash = "aad17134c685"
+en_hash = "bac004447ee2"
 
 [[section]]
 file = "README.ja.md"
