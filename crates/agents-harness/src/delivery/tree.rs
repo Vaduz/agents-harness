@@ -17,8 +17,9 @@ pub fn is_symlink(path: &Path) -> bool {
     fs::symlink_metadata(path).is_ok_and(|meta| meta.file_type().is_symlink())
 }
 
-/// Whether the boolean setting `<section>.<key>` of the clone at `root` is on. A key that is not written, and settings that
-/// cannot be read, are on.
+/// Whether the boolean setting `<section>.<key>` written in the settings file of the clone `root` is on. A setting that is not
+/// written, is not a boolean, or cannot be read is on. The file of `root` is read, not that of the cwd's repository (`init --target`
+/// plans for a clone other than the cwd's).
 pub fn setting_on(root: &Path, setting: &str) -> bool {
     let Some((section, key)) = setting.split_once('.') else {
         return true;

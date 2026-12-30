@@ -83,8 +83,6 @@ pub fn plan_sync(root: &Path, ledger: &Ledger, language: Lang) -> Result<Plan, S
     })
 }
 
-/// What `file_changes` decided for the delivered files.
-///
 /// The units that the template record of the clone lists as declined (empty when there is no readable record).
 fn declined_units(root: &Path) -> Vec<String> {
     fs::read_to_string(root.join(delivery::template_ledger::record::RECORD))
@@ -93,9 +91,7 @@ fn declined_units(root: &Path) -> Vec<String> {
         .map_or_default(|record| record.declined)
 }
 
-/// Whether the boolean setting `<section>.<key>` written in the settings file of the clone `root` is on. A setting that is not
-/// written, is not a boolean, or cannot be read is on. The file of `root` is read, not that of the cwd's repository (`init --target`
-/// plans for a clone other than the cwd's).
+/// What `file_changes` decided for the delivered files.
 struct FileChanges {
     create: Vec<String>,
     overwrite: Vec<Overwrite>,
