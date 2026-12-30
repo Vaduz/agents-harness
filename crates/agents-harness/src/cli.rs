@@ -727,6 +727,8 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //
         // Run it in a clone of a repository with the harness installed. The bootstrap also installs the harness before starting it when it is missing, so it is usually installed already.
         //
+        // If the pin file has a git conflict marker, it prints the installed version and the way out, does nothing else, and ends with 1.
+        //
         // What it does, in order:
         // - Installs the version in .config/mise/conf.d/agents-harness.toml with mise. Does nothing if it is installed.
         // - Points core.hooksPath at the harness git hooks, under the conditions of harness git-hooks. When it does not point it, it prints nothing (harness doctor item C12 gives the reason).
@@ -745,7 +747,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //
         // Exit codes:
         //     0  success, also when the seeds were not applied
-        //     1  no pinned version, cannot install, cannot install the dictionary, a file cannot be applied, or it stopped before applying
+        //     1  no pinned version, the pin file has a conflict marker, cannot install, cannot install the dictionary, a file cannot be applied, or it stopped before applying
         //     2  wrong arguments
         // In a Claude Code on the web session, it is 0 also when a file cannot be applied or the record cannot be read.
         //
@@ -1389,7 +1391,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //
         // - 0: no file fails to apply. With --check, there is nothing to write.
         // - 1: some files could not be applied (the others were applied), or reading or writing failed. With --check, there is a file to write, a change of the record, or a file that cannot be applied.
-        // - 2: stopped without writing anything: wrong usage, the harness repository, no pin file, an unreadable record, or a running version that differs from the pinned one.
+        // - 2: stopped without writing anything: wrong usage, the harness repository, no pin file, a conflict marker in the pin file, an unreadable record, or a running version that differs from the pinned one.
         //   If the versions differ, run .agents/harness/bin/bootstrap template apply, or align the version with harness sync --to.
         //
         // For the details, see "Receiving seed updates" of docs/en/upgrade.md in the harness repository.

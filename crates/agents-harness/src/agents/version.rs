@@ -124,6 +124,20 @@ fn derived_lines(root: &Path) -> Vec<String> {
             running_line(),
         ];
     };
+    if fixed.is_empty() && pin::files::has_conflict_mark(root) {
+        return vec![
+            msg!(
+                "version.pinned_conflict",
+                "固定したバージョン: 分からない（{conf_d} に衝突のマーカー（<<<<<<<）がある）",
+                conf_d = pin::CONF_D
+            ),
+            msg!(
+                "version.installed_conflict",
+                "入っているバージョン: 固定が分からないので確認しない"
+            ),
+            running_line(),
+        ];
+    }
     let shown = if fixed.is_empty() {
         msg!(
             "version.no_tool_line",

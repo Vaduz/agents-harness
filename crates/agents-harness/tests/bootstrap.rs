@@ -809,6 +809,62 @@ fn conflicted_pin(head: &str, other: &str) -> String {
 }
 
 #[test]
+fn install_after_the_deny_in_a_conflicted_clone_says_the_conflict_and_sets_nothing_up() {
+    // The clone of a rebase that stopped on the pin line, the version of the first line not installed: the guard denies,
+    // bootstrap installs that version and passes `install` to the real executable.
+    let fake = Fake::new("conflict-install-real", DERIVED);
+    let placed = fake.state.join("place/harness");
+    fs::remove_file(&placed).expect("recorder");
+    common::built::link_built(&placed);
+    let init = output_of(Command::new("git").args(["init", "-q"]).current_dir(&fake.root), "");
+    assert!(init.status.success(), "{}", trail(&init));
+    common::write(&fake.root, CONF_D, &conflicted_pin("v1.2.3", "v1.2.4"));
+    let done = fake.run(&["hook", "guard"], &guard_input("git rebase --abort"));
+    assert_eq!(
+        decision(&done),
+        "deny",
+        "the version is not installed: {}",
+        trail(&done)
+    );
+    let done = fake.run(&["install"], "");
+    let said = text(&done.stderr);
+    assert_eq!(done.status.code(), Some(1), "{}", trail(&done));
+    for part in [
+        env!("CARGO_PKG_VERSION"),
+        CONF_D,
+        "git rebase --skip",
+        "git rebase --abort",
+        "git merge --abort",
+        &format!("{REL} install"),
+    ] {
+        assert!(said.contains(part), "install does not say {part}: {}", trail(&done));
+    }
+    assert!(!trail(&done).contains("harness init"), "{}", trail(&done));
+    // The other commands that read the pin say the conflict too: `version` does not say that the line is missing, and
+    // `template apply` does not advise `sync --to`, which writes the pin.
+    let version = fake.run(&["version"], "");
+    assert!(
+        text(&version.stdout).contains("衝突のマーカー"),
+        "{}",
+        text(&version.stdout)
+    );
+    assert!(!text(&version.stdout).contains("行が無い"), "{}", text(&version.stdout));
+    common::write(&fake.root, ".agents/harness/harness-pin.toml", "");
+    let apply = fake.run(&["template", "apply", "--check"], "");
+    assert_eq!(apply.status.code(), Some(2), "{}", trail(&apply));
+    assert!(trail(&apply).contains("git rebase --abort"), "{}", trail(&apply));
+    assert!(!trail(&apply).contains("sync --to"), "{}", trail(&apply));
+    // After `install`, guard runs: it passes the way out and still stops a write of the pin file.
+    let done = fake.run(
+        &["hook", "guard"],
+        &guard_input(&format!("git checkout --ours {CONF_D}")),
+    );
+    assert_eq!(decision(&done), "deny", "{}", trail(&done));
+    let done = fake.run(&["hook", "guard"], &guard_input("git rebase --abort"));
+    assert_eq!(decision(&done), "allow", "{}", trail(&done));
+}
+
+#[test]
 fn a_conflicted_pin_still_launches_the_version_of_its_first_line_without_the_clone_settings() {
     // mise fails on a conf.d with a conflict mark even when the version is named (measured: mise 2026.10.17), so the
     // pinned version is looked up (and installed) a second time without reading the settings, and only after the first
