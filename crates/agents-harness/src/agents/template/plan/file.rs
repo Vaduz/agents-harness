@@ -5,7 +5,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::Path;
 
-use super::{Action, Choice};
+use super::{Action, Choice, OlderBase};
 use crate::agents::template::git::{self, history_blobs, index_blobs};
 use crate::agents::template::merge3::{common_lines_base, merge_bytes, seed_base};
 use crate::agents::template::place;
@@ -86,27 +86,32 @@ fn read(path: &Path) -> Result<Vec<u8>, String> {
 }
 
 /// The handling of one file. `overwrite` is whether the unit has the overwrite flag, and `backups` is the location for
-/// saved content (relative to the repository).
-pub(super) fn classify(file: FileCtx, overwrite: bool, record: &Record, backups: &str) -> Result<Action, String> {
+/// saved content (relative to the repository). The second value is set when the handling is a merge over another base
+/// than the version in the record.
+pub(super) fn classify(
+    file: FileCtx,
+    overwrite: bool,
+    record: &Record,
+    backups: &str,
+) -> Result<(Action, Option<OlderBase>), String> {
     let FileCtx { rel, source, derived } = file;
     let target = derived.root.join(rel);
     let theirs = &source.files[rel];
     if is_symlink(&target) || (target.exists() && !target.is_file()) {
-        return Ok(Action::Unmergeable(msg!(
-            "template.not_regular",
-            "通常のファイルでない"
-        )));
+        let why = msg!("template.not_regular", "通常のファイルでない");
+        return Ok((Action::Unmergeable(why), None));
     }
     if !target.exists() {
-        return Ok(if !overwrite && record.blob(rel).is_some() {
+        let action = if !overwrite && record.blob(rel).is_some() {
             Action::Deleted
         } else {
             Action::Place
-        });
+        };
+        return Ok((action, None));
     }
     let ours = read(&target)?;
     if ours == *theirs {
-        return Ok(Action::Same);
+        return Ok((Action::Same, None));
     }
     if overwrite {
         let backup = format!("{backups}/{rel}");
@@ -115,7 +120,7 @@ pub(super) fn classify(file: FileCtx, overwrite: bool, record: &Record, backups:
         // the save and the write (→ docs/decisions/template.md#seed-を当てる途中で書けなくなったときは戻さず打ち直しで収束させる).
         // Nothing is lost by writing it again, so the run goes on. A save with other content is never overwritten.
         let reusable = saved.is_file() && !is_symlink(&saved) && fs::read(&saved).is_ok_and(|kept| kept == ours);
-        return Ok(if saved.exists() && !reusable {
+        let action = if saved.exists() && !reusable {
             Action::Unmergeable(msg!(
                 "template.backup_exists",
                 "退避先 {backup} がすでにある（前の退避は上書きしない。その退避を移すか削除してから、もう一度実行する）",
@@ -123,7 +128,8 @@ pub(super) fn classify(file: FileCtx, overwrite: bool, record: &Record, backups:
             ))
         } else {
             Action::Overwrite
-        });
+        };
+        return Ok((action, None));
     }
     // Still the template that init wrote (a template of any language will do, including one written before the default
     // language changed, and the template in which only the `repository` line of [language] is active, which is the form
@@ -134,7 +140,7 @@ pub(super) fn classify(file: FileCtx, overwrite: bool, record: &Record, backups:
                 || config::template::scaffold_in(lang).into_bytes() == ours
         })
     {
-        return Ok(Action::Scaffold);
+        return Ok((Action::Scaffold, None));
     }
     let ours_name = blob_of(&ours);
     let current = blob_of(theirs);
@@ -146,18 +152,18 @@ pub(super) fn classify(file: FileCtx, overwrite: bool, record: &Record, backups:
         None => source.any_version(rel, &ours_name),
     };
     if stale {
-        return Ok(Action::Stale);
+        return Ok((Action::Stale, None));
     }
     if recorded == Some(current.as_str()) {
         // The template has not changed since it was last applied.
-        return Ok(Action::Taken);
+        return Ok((Action::Taken, None));
     }
     // If the version in the record is a seed of another language, it is a file edited in a clone whose language setting
     // was changed. The three-way merge is not applied (if an old version in the language to apply remains in the
     // history of the derived repository, it would be read as the base and as already taken in, and the file would pass
     // with content in another language).
     if let Some(lang) = recorded.and_then(|blob| source.other_language(rel, blob)) {
-        return Ok(Action::OtherLanguage(lang));
+        return Ok((Action::OtherLanguage(lang), None));
     }
     merge(file, &ours, &ours_name, &current, recorded)
 }
@@ -169,7 +175,18 @@ pub(super) fn classify(file: FileCtx, overwrite: bool, record: &Record, backups:
 /// for the versions in the git of the derived repository, so the column of versions passed to `seed_base` is also
 /// narrowed to these two kinds (there is no search that advances the base to an intermediate version; the cost of ADR
 /// 0003).
-fn merge(file: FileCtx, ours: &[u8], ours_name: &str, current: &str, recorded: Option<&str>) -> Result<Action, String> {
+///
+/// With a record, a base older than the version in the record would read a file that the repository set back as one it
+/// did not change. A file that is itself a version of the template is then not merged (`Action::OtherVersion`), and an
+/// edited file is merged with the base named in `OlderBase` (→
+/// docs/decisions/template.md#記録より古いバージョンを基点にしてテンプレートの過去のバージョンと同じファイルをマージしない).
+fn merge(
+    file: FileCtx,
+    ours: &[u8],
+    ours_name: &str,
+    current: &str,
+    recorded: Option<&str>,
+) -> Result<(Action, Option<OlderBase>), String> {
     let FileCtx { rel, source, derived } = file;
     let theirs = &source.files[rel];
     let names = derived.names(rel);
@@ -205,14 +222,28 @@ fn merge(file: FileCtx, ours: &[u8], ours_name: &str, current: &str, recorded: O
         // Separate this only when the content of the version in the record could not be read (a version that could be
         // read but is not in the ledger, for example in a clone where the version was reverted, is just a case of no
         // base).
-        return Ok(if recorded.is_some_and(|blob| !known.contains(blob)) {
+        let action = if recorded.is_some_and(|blob| !known.contains(blob)) {
             Action::LostBase
         } else {
             Action::NoBase
-        });
+        };
+        return Ok((action, None));
     };
     if base == current {
-        return Ok(Action::Taken);
+        return Ok((Action::Taken, None));
+    }
+    // The column of versions is newest first, so a later position is an older version. A version in the record that is
+    // not in the column cannot be compared, so no base is known to be at least as new.
+    let position = |blob: &str| source.versions(rel).iter().position(|each| each == blob);
+    let older = recorded.and_then(|blob| {
+        let at = position(blob);
+        let older = at.is_none_or(|at| position(&base).is_some_and(|base| base > at));
+        older.then_some(at.is_some())
+    });
+    if let Some(listed) = older
+        && position(ours_name).is_some()
+    {
+        return Ok((Action::OtherVersion { older: listed }, None));
     }
     let base_text = lookup(&base);
     let short: String = base.chars().take(12).collect();
@@ -224,12 +255,17 @@ fn merge(file: FileCtx, ours: &[u8], ours_name: &str, current: &str, recorded: O
         && let Some(merged) = settings_merge::merge(ours, &base_text, theirs)
     {
         return Ok(if merged == ours {
-            Action::Taken
+            (Action::Taken, None)
         } else {
-            Action::Merge(merged)
+            (
+                Action::Merge(merged),
+                older.map(|listed| OlderBase { base: short, listed }),
+            )
         });
     }
-    Ok(action)
+    let said = matches!(action, Action::Merge(_) | Action::Conflict(..) | Action::Broken(_));
+    let note = older.filter(|_| said).map(|listed| OlderBase { base: short, listed });
+    Ok((action, note))
 }
 
 /// Applies the three-way merge to `ours` and `theirs` over `base` (the label of the base in the markers and its content)
@@ -411,7 +447,191 @@ mod tests {
             &[("docs", &["doc.md", "extra.md"], None)],
         );
         let plan = run(&tree, &source, Some(&record(&[("doc.md", three)])), &Options::default());
-        assert_ne!(*action(&plan, "doc.md"), Action::Stale);
+        assert_eq!(*action(&plan, "doc.md"), Action::OtherVersion { older: true });
+    }
+
+    /// Four versions of one seed, oldest first. `P4` is the bundled one.
+    const P1: &[u8] = b"a\nb\nc\nd\ne\n";
+    const P2: &[u8] = b"a\nB\nc\nd\ne\n";
+    const P3: &[u8] = b"a\nB\nc\nD\ne\n";
+    const P4: &[u8] = b"A\nB\nc\nD\ne\n";
+    const UNLISTED: &[u8] = b"not a version of the seed\n";
+
+    fn four_versions() -> Source {
+        source_of(&[("doc.md", &[P4, P3, P2, P1]), ("extra.md", &[b"extra\n"])])
+    }
+
+    /// The plan for `doc.md` in a clone of `format` that committed `history` in order, holds the objects `objects` that
+    /// no commit reaches, has `ours` as the file and `recorded` as the version in the record.
+    fn judged(format: &str, history: &[&[u8]], objects: &[&[u8]], recorded: &[u8], ours: &[u8]) -> Plan {
+        let tree = Tree::new(format);
+        for body in history {
+            tree.commit(&[("doc.md", body), ("extra.md", b"extra\n")]);
+        }
+        for body in objects {
+            write(&tree.root, "object", body);
+            git(&tree.root, &["hash-object", "-w", "object"]);
+        }
+        write(&tree.root, "doc.md", ours);
+        run(
+            &tree,
+            &four_versions(),
+            Some(&record(&[("doc.md", recorded)])),
+            &Options::default(),
+        )
+    }
+
+    /// The first twelve characters of the blob name, as the base is shown.
+    fn short(body: &[u8]) -> String {
+        blob_of(body).chars().take(12).collect()
+    }
+
+    /// (label, object format, commits, unreachable objects, version in the record, file, handling)
+    type Case<'a> = (
+        &'a str,
+        &'a str,
+        &'a [&'a [u8]],
+        &'a [&'a [u8]],
+        &'a [u8],
+        &'a [u8],
+        Action,
+    );
+
+    #[test]
+    fn a_version_of_the_seed_is_not_merged_over_a_base_older_than_the_record() {
+        const OLDER: Action = Action::OtherVersion { older: true };
+        const UNKNOWN: Action = Action::OtherVersion { older: false };
+        let merged = |body: &[u8]| Action::Merge(body.to_vec());
+        let cases: &[Case] = &[
+            // Passing examples: a file that is still the version in the record is only out of date, readable or not.
+            ("the record, no history", "sha1", &[], &[], P3, P3, Action::Stale),
+            ("the record, committed", "sha1", &[P3], &[], P3, P3, Action::Stale),
+            // Passing example: the content of the record can be read, so the merge keeps the set-back lines.
+            (
+                "set back, object",
+                "sha1",
+                &[P2],
+                &[P3],
+                P3,
+                P2,
+                merged(b"A\nB\nc\nd\ne\n"),
+            ),
+            (
+                "set back, committed",
+                "sha1",
+                &[P3, P2],
+                &[],
+                P3,
+                P2,
+                merged(b"A\nB\nc\nd\ne\n"),
+            ),
+            // Failing examples: without it, the file is not replaced, whatever older version the history holds.
+            ("set back", "sha1", &[P2], &[], P3, P2, OLDER),
+            (
+                "set back, older still in the history",
+                "sha1",
+                &[P1, P2],
+                &[],
+                P3,
+                P2,
+                OLDER,
+            ),
+            ("set back two versions", "sha1", &[P2, P1], &[], P3, P1, OLDER),
+            (
+                "set back, SHA-256 with the object",
+                "sha256",
+                &[P2],
+                &[P3],
+                P3,
+                P2,
+                OLDER,
+            ),
+            // Passing example: the bundled version is in the history, so the file is already taken in.
+            (
+                "set back, current committed",
+                "sha1",
+                &[P4, P2],
+                &[],
+                P3,
+                P2,
+                Action::Taken,
+            ),
+            // Passing example: a version newer than the record is only behind in the record.
+            ("newer than the record", "sha1", &[P2, P3], &[], P2, P3, merged(P4)),
+            // Failing examples: the version in the record is not in the column, so nothing says which is older.
+            ("unlisted record", "sha1", &[P2], &[], UNLISTED, P2, UNKNOWN),
+            (
+                "unlisted record, readable",
+                "sha1",
+                &[P2],
+                &[UNLISTED],
+                UNLISTED,
+                P2,
+                UNKNOWN,
+            ),
+        ];
+        for (label, format, history, objects, recorded, ours, want) in cases {
+            let plan = judged(format, history, objects, recorded, ours);
+            assert_eq!(action(&plan, "doc.md"), want, "{label}");
+            assert!(plan.older_bases.is_empty(), "{label}: {:?}", plan.older_bases);
+            if want.is_error() {
+                assert_eq!(unit(&plan, "docs").outcome(), Outcome::Error, "{label}");
+                assert_eq!(plan.record.blob("doc.md"), Some(blob_of(recorded).as_str()), "{label}");
+                assert!(want.resolvable() && want.lacks_base(), "{label}");
+            }
+        }
+    }
+
+    #[test]
+    fn an_edited_file_over_an_older_base_says_so() {
+        let ours: &[u8] = b"a\nB\nc\nd\ne\nown\n";
+        // Passing examples: with the content of the record, nothing is said, and the removed line stays removed.
+        let plan = judged("sha1", &[P2, ours], &[P3], P3, ours);
+        assert_eq!(
+            *action(&plan, "doc.md"),
+            Action::Merge(b"A\nB\nc\nd\ne\nown\n".to_vec())
+        );
+        assert!(plan.older_bases.is_empty());
+        // Failing examples: without it, the merge is applied over the older version and says which one.
+        let plan = judged("sha1", &[P2, ours], &[], P3, ours);
+        assert_eq!(
+            *action(&plan, "doc.md"),
+            Action::Merge(b"A\nB\nc\nD\ne\nown\n".to_vec())
+        );
+        let note = |listed| {
+            BTreeMap::from([(
+                "doc.md".to_string(),
+                OlderBase {
+                    base: short(P2),
+                    listed,
+                },
+            )])
+        };
+        assert_eq!(plan.older_bases, note(true));
+        // The same with a conflict, whose markers hold a result of the same base.
+        let conflicting: &[u8] = b"X\nB\nc\nd\ne\n";
+        let plan = judged("sha1", &[P2, conflicting], &[], P3, conflicting);
+        assert!(matches!(action(&plan, "doc.md"), Action::Conflict(..)));
+        assert_eq!(plan.older_bases, note(true));
+        // A version in the record that is not in the column is said in other words.
+        let plan = judged("sha1", &[P2, ours], &[UNLISTED], UNLISTED, ours);
+        assert!(matches!(action(&plan, "doc.md"), Action::Merge(_)));
+        assert_eq!(plan.older_bases, note(false));
+    }
+
+    #[test]
+    fn a_set_back_file_recorded_by_hand_is_not_replaced_by_the_next_version() {
+        let next: &[u8] = b"A\nB\nc\nD\nE\n";
+        let template = source_of(&[("doc.md", &[next, P4, P3, P2]), ("extra.md", &[b"extra\n"])]);
+        let tree = Tree::new("sha1");
+        tree.commit(&[("doc.md", P2), ("extra.md", b"extra\n")]);
+        let resolved = record(&[("doc.md", P4)]);
+        // Passing example: while the bundled version is the recorded one, the file is taken in.
+        let plan = run(&tree, &four_versions(), Some(&resolved), &Options::default());
+        assert_eq!(*action(&plan, "doc.md"), Action::Taken);
+        // Failing example: at the next version, in a clone without the object of the recorded one, it is reported.
+        let plan = run(&tree, &template, Some(&resolved), &Options::default());
+        assert_eq!(*action(&plan, "doc.md"), Action::OtherVersion { older: true });
     }
 
     #[test]

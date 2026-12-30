@@ -5276,9 +5276,25 @@ text = "no base (it matches no version of the template, so there is no content f
 source = "12e804f69c71"
 text = "no base (the content of the earlier version in the record is not in the git of this clone; the bundled version is written to {folder}/)"
 
+[template.action_older_version]
+source = "385b0e7a7c5d"
+text = "equals an older version than the one in the record (the content of the version in the record cannot be read from the git of this clone, so there is no 3-way merge; the file is not changed, and the bundled version is written to {folder}/)"
+
+[template.action_other_version]
+source = "b37c208d4684"
+text = "equals another version than the one in the record (this clone cannot tell whether this repository set the file back to that version, so there is no 3-way merge; the file is not changed, and the bundled version is written to {folder}/)"
+
 [template.action_resolved]
 source = "ce3727e5a745"
 text = "record as fixed by hand (--resolved; the file is not changed)"
+
+[template.note_older_base]
+source = "816b7310b9af"
+text = "note: the content of the version in the record is not in the git of this clone, so an older version ({base}) was the base. Lines that this repository removed can come back, so check the diff of {rel}"
+
+[template.note_unlisted_base]
+source = "6198368e94b8"
+text = "note: the version in the record is not in the list of past versions of this harness, so another version ({base}) was the base. Lines that this repository removed can come back, so check the diff of {rel}"
 
 [template.action_unmergeable]
 source = "7e8f3128b331"
@@ -5375,6 +5391,10 @@ text = "- for a file with a conflict, fix it by hand with the help of the result
 [template.error_no_base]
 source = "38b37c88a537"
 text = "- for a file with no base (the content a three-way merge starts from), compare it with the bundled version under {folder}/, fix it by hand, and record it with harness template apply --resolved <path> (fixing alone gives it no base, so the error continues until it is recorded)"
+
+[template.error_other_version]
+source = "7f985e52db44"
+text = "- For a file that equals another version than the one in the record, record it with harness template apply --resolved <path> to keep its content, or use --overwrite below to take the bundled version"
 
 [template.error_decline]
 source = "8dc3be590e8b"
@@ -5501,6 +5521,14 @@ text = "no base"
 [template.describe_lost_base]
 source = "0816fd62d88e"
 text = "the content of the version taken in before is missing"
+
+[template.describe_older_version]
+source = "d4d1bb15a6fe"
+text = "equals an older version than the one in the record"
+
+[template.describe_other_version]
+source = "1812b02bc74b"
+text = "equals another version than the one in the record"
 
 [template.describe_unmergeable]
 source = "312f70771235"
@@ -5976,6 +6004,22 @@ text = "{rel}: no base (it matches no version of the template, so there is no co
 [init.no_base_skip]
 source = "b22616a3297a"
 text = "{rel}: no base (it matches no version of the template, so there is no content for a 3-way merge to start from); this is not a terminal, so it is skipped without asking and the bundled version goes to {folder}/"
+
+[init.other_version]
+source = "1a39fc90c1df"
+text = "{rel}: {reason} (the version in the record cannot serve as the base, so there is no 3-way merge); {then}"
+
+[init.other_version_ask]
+source = "b343929f97cb"
+text = "you choose overwrite / merge / skip after this"
+
+[init.other_version_dry]
+source = "fd967ced0e16"
+text = "run without --dry on a terminal and you choose overwrite / merge / skip here (without a terminal it is skipped without asking)"
+
+[init.other_version_skip]
+source = "42a20ee12a9a"
+text = "there is no terminal, so it is skipped without asking, and the bundled version is written to {folder}/"
 
 [init.dry_only]
 source = "4124ddafeb51"

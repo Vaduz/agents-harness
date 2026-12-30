@@ -130,7 +130,7 @@ fn seed_file_item(rel: &str, action: &template::plan::Action, asking: Asking) ->
         } else {
             Mark::Ask
         };
-        Some((mark, no_base_line(rel, asking)))
+        Some((mark, no_base_line(rel, action, asking)))
     } else {
         template::output::list::file_label(action).map(|label| (file_mark(action), format!("{label}: {rel}")))
     }
@@ -147,6 +147,9 @@ fn print_seed_units(view: &View, plan: &template::plan::Plan, asking: Asking) {
         for (rel, action) in &unit.files {
             if let Some((mark, text)) = seed_file_item(rel, action, asking) {
                 view.detail(mark, &text);
+            }
+            if let Some(note) = template::output::list::older_base_note(plan, rel) {
+                view.note(&note);
             }
         }
     }
@@ -179,8 +182,12 @@ fn seed_record_item(plan: &template::plan::Plan) -> (Mark, String) {
     )
 }
 
-/// The line about a file with no base, by whether init asks about it.
-fn no_base_line(rel: &str, asking: Asking) -> String {
+/// The line about a file with no base, by whether init asks about it. A file of another version than the one in the
+/// record gives its own reason, because it does match a version of the template.
+fn no_base_line(rel: &str, action: &template::plan::Action, asking: Asking) -> String {
+    if matches!(action, template::plan::Action::OtherVersion { .. }) {
+        return other_version_line(rel, action, asking);
+    }
     match asking {
         Asking::Terminal => msg!(
             "init.no_base_ask",
@@ -201,6 +208,29 @@ fn no_base_line(rel: &str, asking: Asking) -> String {
     }
 }
 
+/// `no_base_line` for a file of another version than the one in the record.
+fn other_version_line(rel: &str, action: &template::plan::Action, asking: Asking) -> String {
+    let then = match asking {
+        Asking::Terminal => msg!("init.other_version_ask", "この後で「上書き / マージ / スキップ」を選ぶ"),
+        Asking::Dry => msg!(
+            "init.other_version_dry",
+            "--dry なしでターミナルから実行すると、ここで「上書き / マージ / スキップ」を選ぶ（ターミナルでなければ聞かずにスキップする）"
+        ),
+        Asking::NotTerminal => msg!(
+            "init.other_version_skip",
+            "ターミナルでないので聞かずにスキップし、同梱のバージョンを {folder}/ に出力する",
+            folder = template::place::seed_merge_rel()
+        ),
+    };
+    msg!(
+        "init.other_version",
+        "{rel}: {reason}（記録にあるバージョンを基点にできないので、3 方向マージしない）。{then}",
+        rel = rel,
+        reason = action.describe(),
+        then = then
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -214,12 +244,41 @@ mod tests {
     fn no_base_line_says_whether_init_asks() {
         // Passing example: on a terminal it says it asks after the plan; with --dry it says it will ask on a terminal.
         // Failing example: without a terminal it says it skips and names the place of the output (it never says it asks).
-        assert!(no_base_line("README.md", Asking::Terminal).contains("この後で「上書き / マージ / スキップ」を選ぶ"));
-        let dry = no_base_line("README.md", Asking::Dry);
+        assert!(
+            no_base_line("README.md", &template::plan::Action::NoBase, Asking::Terminal)
+                .contains("この後で「上書き / マージ / スキップ」を選ぶ")
+        );
+        let dry = no_base_line("README.md", &template::plan::Action::NoBase, Asking::Dry);
         assert!(dry.contains("ターミナルから実行すると") && dry.contains("ターミナルでなければ聞かずにスキップする"));
-        let skip = no_base_line("README.md", Asking::NotTerminal);
+        let skip = no_base_line("README.md", &template::plan::Action::NoBase, Asking::NotTerminal);
         assert!(skip.contains("ターミナルでないので聞かずにスキップし") && skip.contains("-harness-seed-merge/"));
         assert!(!skip.contains("選ぶ"));
+    }
+
+    #[test]
+    fn a_file_of_another_version_is_asked_about_with_its_own_reason() {
+        let older = template::plan::Action::OtherVersion { older: true };
+        let files = vec![("a".to_string(), older.clone())];
+        // Passing example: init asks about it like a file with no base, and does not say that it matches no version.
+        assert_eq!(
+            unit_mark(template::plan::Outcome::Error, &files, Asking::Terminal),
+            Mark::Ask
+        );
+        let line = no_base_line("README.md", &older, Asking::Terminal);
+        assert!(
+            line.contains("記録より古いバージョンと一致する")
+                && line.contains("この後で「上書き / マージ / スキップ」を選ぶ")
+        );
+        assert!(!line.contains("どのバージョンとも一致せず"));
+        let other = template::plan::Action::OtherVersion { older: false };
+        assert!(no_base_line("README.md", &other, Asking::Dry).contains("記録と別のバージョンと一致する"));
+        // Failing example: without a terminal it says it skips, and never says it asks.
+        let skip = no_base_line("README.md", &older, Asking::NotTerminal);
+        assert!(skip.contains("ターミナルでないので聞かずにスキップし") && !skip.contains("選ぶ"));
+        assert_eq!(
+            unit_mark(template::plan::Outcome::Error, &files, Asking::NotTerminal),
+            Mark::Problem
+        );
     }
 
     fn decision_for_seeds(seeds: Seeds) -> Decision {
@@ -248,6 +307,7 @@ mod tests {
             record: delivery::template_ledger::record::Record::default(),
             record_changed: false,
             adopted: Vec::new(),
+            older_bases: std::collections::BTreeMap::new(),
         }
     }
 
@@ -352,7 +412,7 @@ mod tests {
         ] {
             assert_eq!(
                 seed_file_item("README.md", &template::plan::Action::NoBase, asking),
-                Some((mark, no_base_line("README.md", asking)))
+                Some((mark, no_base_line("README.md", &template::plan::Action::NoBase, asking)))
             );
         }
         let (mark, text) = seed_file_item("a/b.md", &template::plan::Action::Place, Asking::Terminal).unwrap();
