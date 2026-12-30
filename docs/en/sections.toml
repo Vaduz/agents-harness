@@ -1070,8 +1070,8 @@ en_hash = "496f30816723"
 file = "docs/doctor.md"
 ja = "t17-harness-という名前で実行されるのがこの-clone-の固定したバージョンか"
 en = "t17-whether-the-name-harness-runs-the-version-pinned-by-this-clone"
-ja_hash = "650e41227ed8"
-en_hash = "38d0d5a17650"
+ja_hash = "7fce5d162ccc"
+en_hash = "5f89aa48bdd7"
 
 [[section]]
 file = "docs/doctor.md"

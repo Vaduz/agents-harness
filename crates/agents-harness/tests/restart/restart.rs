@@ -1000,14 +1000,17 @@ fn check_builds_the_flags_of_a_hand_started_pane_from_launch() {
     assert!(code == 1 && out.contains("--role worker"), "{out}");
     let (code, out) = ask_org(&format!("--pane {p_hand} --role worker --resume --check"));
     assert!(code == 0 && out.contains("--model w-model"), "{out}");
-    for args in [
-        format!("--pane {p_hand} --role organizer --new --check"),
-        "--worker 6 --role organizer --new --check".to_string(),
+    // The pane of --pane may be the caller's own, so this is a stop (1) decided from the panes; --worker and --closed are only for a Worker's pane, so the
+    // arguments alone show the mistake (2).
+    for (args, expected) in [
+        (format!("--pane {p_hand} --role organizer --new --check"), 1),
+        (format!("--pane {p_hand} --role organizer --closed --check"), 2),
+        ("--worker 6 --role organizer --new --check".to_string(), 2),
     ] {
+        let (code, out) = ask_org(&args);
         assert_eq!(
-            ask_org(&args).0,
-            1,
-            "not refused when trying to restart another pane as organizer: {args}"
+            code, expected,
+            "not refused when trying to restart another pane as organizer: {args}: {out}"
         );
     }
 }

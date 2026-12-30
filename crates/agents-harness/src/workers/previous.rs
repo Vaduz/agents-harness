@@ -27,6 +27,18 @@ pub fn is_conversation_id(text: &str) -> bool {
         })
 }
 
+/// The reason to stop if `id` (given by `--resume`) does not have the shape of a conversation id.
+pub fn check_conversation_id(id: &str) -> Result<(), String> {
+    if is_conversation_id(id) {
+        return Ok(());
+    }
+    Err(msg!(
+        "workers.open_bad_id",
+        "会話の id の形式ではない: {id}。小文字の UUID を指定する（候補は harness workers open --worker <番号> --resume --check で表示する）",
+        id = id.chars().take(60).collect::<String>()
+    ))
+}
+
 /// The conversations of the clone that are not running, the newest first. `transcripts` is each transcript of the clone's project directory with its last write time. `records` and `live` (per record) name the
 /// conversations a live session runs, which are left out (open elsewhere), and give the name and the state of the others when a record is left.
 pub fn candidates(transcripts: &[(String, i64)], records: &[AgentSessionRecord], live: &[bool]) -> Vec<Candidate> {
@@ -74,13 +86,7 @@ pub fn choose(
             )
         });
     };
-    if !is_conversation_id(id) {
-        return Err(msg!(
-            "workers.open_bad_id",
-            "会話の id の形式ではない: {id}。小文字の UUID を指定する（候補は harness workers open --worker <番号> --resume --check で表示する）",
-            id = id.chars().take(60).collect::<String>()
-        ));
-    }
+    check_conversation_id(id)?;
     if running.iter().any(|live| live == id) {
         return Err(msg!(
             "workers.open_id_running",

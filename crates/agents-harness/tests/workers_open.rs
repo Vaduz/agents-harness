@@ -303,14 +303,16 @@ fn an_id_given_needs_the_shape_and_a_transcript_of_this_clone() {
             "project のディレクトリの下に無い",
         ),
         (format!("open --worker 9 --resume {OLD} --check"), "が無い"),
-        // Quoted, so that the harness receives the metacharacters as one argument and not the shell.
-        ("open --worker 2 --resume 'x;rm' --check".to_string(), "形式ではない"),
         ("open --worker 9 --new --check".to_string(), "が無い"),
     ] {
         let (code, out) = scene.harness(&args);
         assert_eq!(code, 1, "{args}: {out}");
         assert!(out.contains(reason), "{args}: {out}");
     }
+    // Failing: arguments that are wrong by themselves end with 2. Quoted, so that the harness receives the metacharacters as one argument and not the shell.
+    let (code, out) = scene.harness("open --worker 2 --resume 'x;rm' --check");
+    assert_eq!(code, 2, "{out}");
+    assert!(out.contains("形式ではない"), "{out}");
 }
 
 #[test]
@@ -426,7 +428,7 @@ fn codex_takes_a_new_conversation_only() {
     assert_eq!(code, 0, "{out}");
     assert!(out.contains("codex update"), "{out}");
     let (code, out) = scene.harness("open --worker 2 --resume --agent codex --check");
-    assert_eq!(code, 1, "{out}");
+    assert_eq!(code, 2, "{out}");
     assert!(out.contains("Codex"), "{out}");
 }
 

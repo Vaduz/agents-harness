@@ -5,30 +5,15 @@ use std::path::Path;
 
 use crate::msg;
 
-use super::args::{Mode, Options, Pointer};
+use super::args::{Mode, Options};
 use super::other::Caller;
 use super::other::closed::restart_closed;
 use super::other::plan::restart_other;
 use super::other::target::resolve_target;
-use super::role::{TARGET_ROLE, check_caller_role};
+use super::role::check_caller_role;
 use crate::own_agent::{Running, env, session_env};
 use crate::process::tmux::{here, tmux_session};
 use crate::tmux_server::current_role;
-
-/// The reason to stop if `--worker` is combined with a `--role` other than worker (`--worker` fixes the role).
-pub(super) fn check_worker_role(options: &Options) -> Result<(), String> {
-    if let (Some(Pointer::Worker(_)), Some(given)) = (&options.target, &options.given)
-        && given != TARGET_ROLE
-    {
-        return Err(msg!(
-            "restart.worker_with_role",
-            "--worker を指定すると役割は {target_role} になるので、--role {given} とは一緒に指定できない",
-            target_role = TARGET_ROLE,
-            given = given
-        ));
-    }
-    Ok(())
-}
 
 /// Where the restart goes: this pane itself, or another pane (`found`, with this pane's `own_ref`) that an Organizer pointed at.
 pub(super) enum Route {
@@ -81,37 +66,4 @@ pub(super) fn restart_elsewhere(options: &Options, running: &Running, found: &st
         return restart_closed(options, found, &caller, root);
     }
     restart_other(options, found, &caller, root)
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn check_worker_role_stops_only_for_a_role_other_than_worker() {
-        let worker = Some(Pointer::Worker(2));
-        let pane = Some(Pointer::Pane("%3".to_string()));
-        // (target, --role, stops)
-        let rows: &[(&Option<Pointer>, Option<&str>, bool)] = &[
-            (&worker, Some("organizer"), true),
-            (&worker, Some("worker"), false),
-            (&worker, None, false),
-            (&pane, Some("organizer"), false),
-            (&None, Some("organizer"), false),
-        ];
-        for (target, given, stops) in rows {
-            let options = Options {
-                mode: Mode::New,
-                checking: false,
-                target: (*target).clone(),
-                given: given.map(str::to_string),
-                from_config: false,
-            };
-            assert_eq!(
-                check_worker_role(&options).is_err(),
-                *stops,
-                "{target:?} --role {given:?}"
-            );
-        }
-    }
 }

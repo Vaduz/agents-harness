@@ -6,7 +6,7 @@
 
 use std::path::PathBuf;
 
-use crate::launch::{CODEX, role_rel};
+use crate::launch::role_rel;
 use crate::launch_line::for_clone;
 use crate::msg;
 use crate::role::WORKER;
@@ -43,14 +43,8 @@ pub(super) struct Plan {
     pub(super) candidates_read: bool,
 }
 
-/// The plan, or the reason to stop. The stages run in this order: the agent and the mode, the limits, the Workers now, the clone, the flags, the live sessions, the conversation.
+/// The plan, or the reason to stop. The stages run in this order: the limits, the Workers now, the clone, the flags, the live sessions, the conversation.
 fn plan(ctx: &Ctx, number: u32, agent: &str, mode: &Mode) -> Result<Plan, String> {
-    if agent == CODEX && matches!(mode, Mode::Resume(_)) {
-        return Err(msg!(
-            "workers.open_codex_resume",
-            "Codex の Worker の会話は open で続けられない（Codex の thread は読まない）。--new で開く"
-        ));
-    }
     let limits = read_limits()?;
     let copy = read_files()?;
     let workers = find_workers(&ctx.tmux, &ctx.session, &ctx.parent, &ctx.name)?;

@@ -79,3 +79,27 @@ fn no_harness_on_path_is_not_checked_and_a_clone_without_a_pin_is_skipped() {
     let rows = rows_with(&plain, Some(&fake_on_path(&bare, "2.36.0")));
     assert_eq!(state(&rows, "T17"), "skipped");
 }
+
+#[test]
+fn a_pin_file_with_conflict_markers_is_skipped_with_the_markers_and_the_way_out() {
+    let scratch = Scratch::new("doctor-t17-marked");
+    let marked = format!(
+        "[tools]\n<<<<<<< HEAD\n\"github:Vaduz/agents-harness\" = \"{PIN}\"\n=======\n\"github:Vaduz/agents-harness\" = \"v2.36.0\"\n>>>>>>> other\n"
+    );
+    let root = git_tree(&scratch, &[(".config/mise/conf.d/agents-harness.toml", &marked)]);
+    // Failing example: the pin cannot be read because of the markers, which is not the same as no pin.
+    let rows = rows_with(&root, None);
+    assert_eq!(state(&rows, "T17"), "skipped");
+    let reason = evidence(&rows, "T17")["reason"].as_str().unwrap_or("").to_string();
+    for want in ["<<<<<<<", ".config/mise/conf.d/agents-harness.toml", "sync --to"] {
+        assert!(reason.contains(want), "{want}: {reason}");
+    }
+    // Passing example: a clone that pins nothing keeps the text it had.
+    let bare = Scratch::new("doctor-t17-marked-none");
+    let plain = git_tree(&bare, &[("README.md", "# probe\n")]);
+    let rows = rows_with(&plain, None);
+    assert_eq!(
+        evidence(&rows, "T17")["reason"],
+        "バージョンを固定した派生リポジトリではない（ハーネスのリポジトリか、固定が無い）"
+    );
+}

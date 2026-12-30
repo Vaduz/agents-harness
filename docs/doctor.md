@@ -377,6 +377,7 @@
 - 状態:
   - 違いは clone の欠陥ではなく、セッションの `PATH` の状況なので、注の付いた pass にして fail にしない（そのセッションでの commit や Release を止めない）。
   - ハーネスのリポジトリ（コマンドは `target/` の下のビルドに引き継がれる）と、固定が無い clone では skipped。
+  - 固定のファイルに衝突のマーカーがあるときも skipped で、理由にマーカーと直し方を出力する。
   - PATH に harness が無いか、バージョンを読み取れないときは、動作を確認せず、注も出力しない。
 - ソース: `crates/agents-harness/src/agents/doctor/t/t17.rs`
 

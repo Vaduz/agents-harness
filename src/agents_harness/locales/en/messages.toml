@@ -382,6 +382,10 @@ text = "--from-config cannot be given with --closed, which always builds the arg
 source = "2d1568d84e4d"
 text = "give --closed a Worker pane with --worker <number> or --pane <pane id>. {usage}"
 
+[restart.closed_with_role]
+source = "4cfa1e97c57c"
+text = "--role {given} cannot be given with --closed, which restarts a {target_role} pane"
+
 [restart.closed_none]
 source = "210bdb8c5547"
 text = "It is none, so nothing is done to the target pane."

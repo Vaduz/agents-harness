@@ -185,9 +185,25 @@ impl Options {
     }
 }
 
+/// The reason to stop if `--worker` is combined with a `--role` other than worker (`--worker` fixes the role).
+fn check_worker_role(target: Option<&Pointer>, given: Option<&str>) -> Result<(), String> {
+    if let (Some(Pointer::Worker(_)), Some(given)) = (target, given)
+        && given != TARGET_ROLE
+    {
+        return Err(msg!(
+            "restart.worker_with_role",
+            "--worker を指定すると役割は {target_role} になるので、--role {given} とは一緒に指定できない",
+            target_role = TARGET_ROLE,
+            given = given
+        ));
+    }
+    Ok(())
+}
+
 /// Reads the arguments into `Options`. The error is the sentence to print to stderr when the form is wrong (the exit code is 2): a malformed
 /// `--pane` / `--worker` / `--role`, a form `parse` does not accept (`--status` with a target, `--role` or `--from-config` too), `--from-config`
-/// given twice or with `--closed` (which always builds from the settings), or `--closed` without a target.
+/// given twice or with `--closed` (which always builds from the settings), `--closed` without a target, or a `--role` other than worker with
+/// `--worker` or `--closed` (both are only for a Worker's pane). With `--pane` alone such a role is judged later, since the pane may be this one.
 pub(super) fn read_options(args: &[String]) -> Result<Options, String> {
     let with_usage = |problem: String| {
         msg!(
@@ -200,6 +216,7 @@ pub(super) fn read_options(args: &[String]) -> Result<Options, String> {
     let (argv, target) = split_target(args).map_err(with_usage)?;
     let (argv, given) = split_role(&argv).map_err(with_usage)?;
     let (argv, from_config) = split_from_config(&argv).map_err(with_usage)?;
+    check_worker_role(target.as_ref(), given.as_deref()).map_err(with_usage)?;
     let Some((mode, checking)) = parse(&argv)
         .filter(|(mode, _)| !((target.is_some() || given.is_some() || from_config) && *mode == Mode::Status))
     else {
@@ -219,6 +236,16 @@ pub(super) fn read_options(args: &[String]) -> Result<Options, String> {
             usage = usage()
         ));
     }
+    if mode == Mode::Closed
+        && let Some(given) = given.as_deref().filter(|given| *given != TARGET_ROLE)
+    {
+        return Err(with_usage(msg!(
+            "restart.closed_with_role",
+            "--closed は {target_role} のペインを再起動するので、--role {given} とは一緒に指定できない",
+            target_role = TARGET_ROLE,
+            given = given
+        )));
+    }
     Ok(Options {
         mode,
         checking,
@@ -232,6 +259,25 @@ pub(super) fn read_options(args: &[String]) -> Result<Options, String> {
 mod tests {
     use super::*;
     use crate::test_support::strings;
+
+    #[test]
+    fn a_role_other_than_worker_is_a_wrong_form_with_worker_and_closed() {
+        // (arguments, read)
+        let rows: &[(&[&str], bool)] = &[
+            (&["--new", "--worker", "2", "--role", "organizer"], false),
+            (&["--resume", "--worker", "2", "--role", "organizer"], false),
+            (&["--closed", "--pane", "%3", "--role", "organizer"], false),
+            (&["--new", "--worker", "2", "--role", "worker"], true),
+            (&["--new", "--worker", "2"], true),
+            (&["--closed", "--pane", "%3", "--role", "worker"], true),
+            // The pane may be this one, so it is not decided from the arguments.
+            (&["--new", "--pane", "%3", "--role", "organizer"], true),
+            (&["--new", "--role", "organizer"], true),
+        ];
+        for (args, read) in rows {
+            assert_eq!(read_options(&strings(args)).is_ok(), *read, "{args:?}");
+        }
+    }
 
     #[test]
     fn parse_accepts_one_mode_or_status() {

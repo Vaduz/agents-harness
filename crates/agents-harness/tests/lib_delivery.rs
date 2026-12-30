@@ -142,7 +142,16 @@ fn ledger_matches_git_modes_of_this_tree() {
 /// A clone in which everything in the list is placed using the output of `__delivery content`, symlinks are made, and
 /// the wiring is placed as it is (a stand-in for a clone after sync).
 fn delivered_tree(scratch: &Scratch) -> std::path::PathBuf {
-    let root = git_tree(scratch, &[]);
+    delivered_tree_from(git_tree(scratch, &[]))
+}
+
+/// `delivered_tree` in a clone whose `[language] repository` is `language`, which decides the language of the delivered files.
+fn delivered_tree_in(scratch: &Scratch, language: &str) -> std::path::PathBuf {
+    let config = format!("[language]\nrepository = \"{language}\"\n");
+    delivered_tree_from(git_tree(scratch, &[(".config/agent-harness.toml", &config)]))
+}
+
+fn delivered_tree_from(root: std::path::PathBuf) -> std::path::PathBuf {
     let ledger = delivery(&root, &["ledger"]);
     for dest in ledger["files"].as_object().unwrap().keys() {
         let done = std::process::Command::new(bin())
@@ -173,10 +182,20 @@ fn settings_with(root: &Path, change: impl Fn(&mut Value)) {
 
 #[test]
 fn delivered_tree_lacks_nothing() {
-    let scratch = Scratch::new("delivery-missing");
-    let root = delivered_tree(&scratch);
+    let mut workers = Vec::new();
+    for language in ["ja", "en"] {
+        let scratch = Scratch::new("delivery-missing");
+        let root = delivered_tree_in(&scratch, language);
+        workers.push(delivered_tree_holds_no_source_path(&root, language));
+    }
+    // The two runs did read two languages.
+    assert_ne!(workers[0], workers[1]);
+}
+
+/// The checks of one delivered tree. Returns its role prompt worker.md.
+fn delivered_tree_holds_no_source_path(root: &Path, language: &str) -> String {
     // Passing example. Do not read false of autoMemoryEnabled as "absent".
-    assert_eq!(delivery(&root, &["missing"]), json!([]));
+    assert_eq!(delivery(root, &["missing"]), json!([]));
     // The delivered .md can be opened (the role prompt worker.md points to the delivered operating documents by their
     // paths).
     let worker = fs::read_to_string(root.join(".agents/harness/prompts/worker.md")).unwrap();
@@ -186,7 +205,7 @@ fn delivered_tree_lacks_nothing() {
     );
     assert!(
         !worker.contains("src/agents_harness"),
-        "the harness source path remains in worker.md"
+        "the harness source path remains in worker.md ({language})"
     );
     // The restart commands written with the bootstrap path of the harness repository are delivered with the path of a derived
     // repository (the Organizer's role prompt and the operating document).
@@ -194,17 +213,18 @@ fn delivered_tree_lacks_nothing() {
     assert!(
         organizer.contains("`.agents/harness/bin/bootstrap restart --worker <")
             && !organizer.contains("`harness restart --worker <"),
-        "the restart command in organizer.md is not in the derived repository form"
+        "the restart command in organizer.md is not in the derived repository form ({language})"
     );
     assert!(
         !organizer.contains("src/agents_harness"),
-        "the harness source path remains in organizer.md"
+        "the harness source path remains in organizer.md ({language})"
     );
     let sessions = fs::read_to_string(root.join(".agents/harness/docs/sessions.md")).unwrap();
     assert!(
         sessions.contains("`.agents/harness/bin/bootstrap restart --resume`"),
-        "the restart command in sessions.md is not in the derived repository form"
+        "the restart command in sessions.md is not in the derived repository form ({language})"
     );
+    worker
 }
 
 #[test]

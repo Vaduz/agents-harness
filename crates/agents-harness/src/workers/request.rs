@@ -1,9 +1,9 @@
 //! The arguments of `harness workers`: which operation they ask for.
 
-use crate::launch::CLAUDE;
+use crate::launch::{CLAUDE, CODEX};
 use crate::msg;
 
-use super::{add, open};
+use super::{add, open, previous, set};
 
 /// What the arguments ask for.
 #[derive(Debug, PartialEq, Eq)]
@@ -103,14 +103,17 @@ pub(super) fn read_request(args: &[String]) -> Result<Request, String> {
             .map(|number| Request::Remove { number, check })
             .ok_or_else(|| msg!("workers.need_worker", "remove には --worker <番号> を指定する")),
         "open" => open_request(number, agent, (resume, resume_id, new), check),
-        "set" => number
-            .map(|number| Request::Set {
+        "set" => {
+            let number =
+                number.ok_or_else(|| msg!("workers.need_worker_set", "set には --worker <番号> を指定する"))?;
+            set::given_profile(model.as_deref(), effort.as_deref())?;
+            Ok(Request::Set {
                 number,
                 model,
                 effort,
                 check,
             })
-            .ok_or_else(|| msg!("workers.need_worker_set", "set には --worker <番号> を指定する")),
+        }
         _ => Err(msg!(
             "workers.unknown_verb",
             "{verb} の指定が正しくない。サブコマンドは list（引数なし）・add・remove・set・open（使い方は harness workers --help）",
@@ -134,6 +137,15 @@ fn open_request(
     }
     if !add::AGENTS.contains(&agent.as_str()) {
         return Err(msg!("workers.bad_agent", "--agent には claude か codex を指定する"));
+    }
+    if agent == CODEX && resume {
+        return Err(msg!(
+            "workers.open_codex_resume",
+            "Codex の Worker の会話は open で続けられない（Codex の thread は読まない）。--new で開く"
+        ));
+    }
+    if let Some(id) = &resume_id {
+        previous::check_conversation_id(id)?;
     }
     let number = number.ok_or_else(|| msg!("workers.need_worker_open", "open には --worker <番号> を指定する"))?;
     let mode = if new {
