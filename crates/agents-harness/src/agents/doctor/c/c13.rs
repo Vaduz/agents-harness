@@ -75,7 +75,7 @@ static STEP_IN_PLAN: Decl = Decl {
         msg_in!(
             lang,
             "doctor.c13.cond.step_in_plan",
-            "step {step} が実行計画の lane にある",
+            "step {step} が実行計画のレーンにある",
             step = step
         )
     },

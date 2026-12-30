@@ -265,7 +265,7 @@ A restart works the same way as the `restart` operation on the screen.
 - The conversation ID, the pane, and the startup flags stay the same.
 - After the restart, the session runs the installed version. The `VER` column shows the version of the running process for both Claude and Codex.
 - The same conversation is not restarted twice for the same installed version.
-- A notify_when_idle reservation made in the old process is not delivered.
+- A notify_when_idle reservation made in the old process is not distributed.
 
 The installed version is read in the same way as for the CLI versions on the screen, at most every 10 minutes and right after the watch updates a CLI.
 

@@ -72,7 +72,7 @@ C16 to C19 of doctor actually run the registered command or the bundled checker 
 # The package.json fragment
 
 A derived repository copies the scripts and dependencies that it adds to its root `package.json` from the fragment that
-the harness delivers (package.fragment.json under .agents/harness/, the same place as the bootstrap).
+the harness distributes (package.fragment.json under .agents/harness/, the same place as the bootstrap).
 
 - When the fragment changes with a version upgrade, it appears in the list that `sync` prints before writing. Align
   your own `package.json` at that time.
@@ -110,7 +110,7 @@ The harness bundles no linter and only starts the commands written in the settin
 decided by a declaration.
 
 - The declaration of the tools the harness uses is in `.config/mise/conf.d/harness-tools.toml`, and mise reads it from
-  there. `sync` delivers it to a derived repository at this path. In the harness repository, the path is a symlink to
+  there. `sync` distributes it to a derived repository at this path. In the harness repository, the path is a symlink to
   the declaration in the package.
 - The tools that the repository uses are written in a separate file, `.config/mise.toml`, because the owners differ.
   Harness tools mixed into the project's file could not be maintained by updates of the harness. Project tools written
@@ -169,7 +169,7 @@ the start of a session.
 
 # Machines without the tools
 
-When a tool is not installed, the delivered hooks and the checks before a commit for linters, coverage and code size do
+When a tool is not installed, the distributed hooks and the checks before a commit for linters, coverage and code size do
 not fail. They print the command that installs the tool, or what was not run. A linter stops a commit when it returns
 findings and when its run fails (→ `harness lint -h`).
 A failure would stop commits on a machine just after cloning, in CI, and on a machine where the tools cannot be

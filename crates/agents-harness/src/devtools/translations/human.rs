@@ -77,7 +77,7 @@ pub(super) fn translations(root: &std::path::Path) -> Vec<String> {
 
 const HEADER: &str = "\
 # The table mapping the sections of the documents that people read: the Japanese original and the English translation.
-# It is not bundled into the executable and not delivered. It is not written by hand: the development subcommand
+# It is not bundled into the executable and not distributed. It is not written by hand: the development subcommand
 # translations writes it (→ docs/development.md#人向けの文書は日本語が原文で英語の訳を持つ).
 #
 # One table per heading of an original, in the order of the headings in the file. Headings are paired by position.

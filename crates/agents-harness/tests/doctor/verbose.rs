@@ -96,7 +96,7 @@ fn verbose_shows_the_conditions_of_t09_t10_and_t12_in_english_and_in_japanese() 
         "the uncommented lines can be read as TOML, table by table",
         "the values in the comments are the same as the defaults in the code",
         "the list of boundaries (the template manifest) exists and can be read",
-        "the delivered files match the pinned version",
+        "the distributed files match the pinned version",
         "the feature registry (src/agents_harness/harness-features.toml) exists, can be read, and lists at least one feature",
         "every feature id of the registry belongs to one feature only",
         "every doctor item id the registry lists exists",
@@ -142,7 +142,7 @@ fn verbose_shows_the_conditions_of_t13_t14_and_t15_in_english_and_in_japanese() 
         |lang: &str| text(&run_isolated(&root, &["doctor", "-v", "--local"], &[(LANG_ENV, lang.to_string())]).stdout);
     let english = run("en");
     for sentence in [
-        "✓ the executable of the delivery list (harness-delivery.toml) agrees with the mode in the git index",
+        "✓ the executable of the list of distributed files (harness-delivery.toml) agrees with the mode in the git index",
         "✗ under src/agents_harness/ and tests/, a file with a shebang has the execute permission",
         "shebang without the execute permission: tests/x-cases.py",
     ] {

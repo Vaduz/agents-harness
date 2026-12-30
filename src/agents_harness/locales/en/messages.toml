@@ -1,4 +1,4 @@
-# English translations of the output messages. **Owned by the harness.** Bundled into the executable and not delivered to
+# English translations of the output messages. **Owned by the harness.** Bundled into the executable and not distributed to
 # derived repositories.
 #
 # The originals are Japanese, placed in the code's msg!("<key>", "<Japanese message>", name = value). Only the translations are here, one table per key.
@@ -907,7 +907,7 @@ text = "Layout to read: {path}"
 
 [start.no_config]
 source = "42447e9f1765"
-text = "{path} (the harness's layout) does not exist. `harness sync` delivers it"
+text = "{path} (the harness's layout) does not exist. `harness sync` distributes it"
 
 [start.ask_init]
 source = "c4578a284bb2"
@@ -1215,7 +1215,7 @@ text = "checks that the conditions in the doctor item documents match what the c
 
 [cli.command.translations]
 source = "4b8562dace5a"
-text = "rewrites the table that maps the translated sections of the delivered documents to the originals"
+text = "rewrites the table that maps the translated sections of the distributed documents to the originals"
 
 [cli.command.exports]
 source = "2626aad72fbe"
@@ -1864,7 +1864,7 @@ text = "there is neither a doctor item nor a case table"
 
 [doctor.t12.not_delivered]
 source = "e2d3a7d15871"
-text = "the feature registry is not delivered to a clone in the package form (T12 of the harness repository checks it)"
+text = "the feature registry is not distributed to a clone in the package form (T12 of the harness repository checks it)"
 
 [doctor.t12.unreadable]
 source = "59059b7d4af7"
@@ -1970,7 +1970,7 @@ text = "the bootstrap of the pinned version ({fixed}) has the previous name {pre
 
 [doctor.bootstrap.deliver]
 source = "42ec6aab03e4"
-text = "deliver it with harness sync"
+text = "distribute it with harness sync"
 
 [doctor.bootstrap.missing]
 source = "891727606ea8"
@@ -1978,7 +1978,7 @@ text = "not started because there is no bootstrap ({path}) ({fix})"
 
 [doctor.cases_not_delivered]
 source = "c7f6d6eb4612"
-text = "the case tables are not delivered to a repository that uses the harness (the checks of the harness repository run them)"
+text = "the case tables are not distributed to a repository that uses the harness (the checks of the harness repository run them)"
 
 [doctor.cases_not_run]
 source = "50baf1676ad9"
@@ -2002,23 +2002,23 @@ text = "place {path} and git add it (without it, only the default values apply)"
 
 [doctor.t10.no_delivered]
 source = "02d162b2225a"
-text = "{path} has no list of delivered files ({key}). Run harness sync"
+text = "{path} has no list of distributed files ({key}). Run harness sync"
 
 [doctor.t10.required_missing]
 source = "c5e0e7253da2"
-text = "kinds of files that delivery always includes are missing from the clone: {paths} (deliver them with harness sync. If they are not in the delivery list itself, the harness package lacks them)"
+text = "kinds of files that distribution always includes are missing from the clone: {paths} (distribute them with harness sync. If they are not in the list of distributed files itself, the harness package lacks them)"
 
 [doctor.t10.required_missing_previous]
 source = "84db9cadc076"
-text = "kinds of files that delivery always includes are missing from the clone: {paths} ({fix})"
+text = "kinds of files that distribution always includes are missing from the clone: {paths} ({fix})"
 
 [doctor.t10.sync_differs]
 source = "8c8acf80b85d"
-text = "the delivered files differ from the pinned version (see the output of {bootstrap} sync --check). Make them match with harness sync"
+text = "the distributed files differ from the pinned version (see the output of {bootstrap} sync --check). Make them match with harness sync"
 
 [doctor.t10.source_not_compared]
 source = "2d5b9a844e9a"
-text = "the harness repository is the source of delivery, so it is not compared with delivered files"
+text = "the harness repository is the source of the distribution, so it is not compared with distributed files"
 
 [doctor.t10.no_ledger]
 source = "c46b3bc37cb1"
@@ -2106,7 +2106,7 @@ text = "the harness repository ([package] name in {marker} is {name}). Only deri
 
 [doctor.t14.package]
 source = "d838bd749a45"
-text = "the execute permission of delivered files is checked by the delivery list (executable) and sync --check (T10)"
+text = "the execute permission of distributed files is checked by the list of distributed files (executable) and sync --check (T10)"
 
 [doctor.t14.no_index]
 source = "8fc2c1e8cbb9"
@@ -2122,7 +2122,7 @@ text = "{dest} (source {rel} has mode {mode}, not listed)"
 
 [doctor.t14.not_delivered]
 source = "4c7f02d62300"
-text = "{dest} (listed but not delivered)"
+text = "{dest} (listed but not distributed)"
 
 [doctor.t14.without_exec]
 source = "3da333fa0d3c"
@@ -2134,15 +2134,15 @@ text = "execute permission without a shebang. If it is started directly, add a s
 
 [doctor.t14.ledger_mismatch]
 source = "69ec4f11e797"
-text = "executable in the delivery list (harness-delivery.toml) does not match the mode of the source: {paths}"
+text = "executable in the list of distributed files (harness-delivery.toml) does not match the mode of the source: {paths}"
 
 [doctor.t14.ledger_unreadable]
 source = "6042e5ce167c"
-text = "fix the delivery list (harness-delivery.toml) so that it can be read (configured shows why it cannot be read)"
+text = "fix the list of distributed files (harness-delivery.toml) so that it can be read (configured shows why it cannot be read)"
 
 [doctor.t14.no_deliver]
 source = "579398192126"
-text = "the list delivers nothing (no [[deliver]])"
+text = "the list distributes nothing (no [[deliver]])"
 
 [delivery.ledger_key_missing]
 source = "a65008f61a75"
@@ -2254,7 +2254,7 @@ text = "no list (all tracked .md files - [docs.markup_exempt])"
 
 [doctor.t06.registry_without_delivered]
 source = "d7871b73bce4"
-text = "no list (all tracked .md files - [docs.markup_exempt] - delivered files)"
+text = "no list (all tracked .md files - [docs.markup_exempt] - distributed files)"
 
 [doctor.t06.no_targets]
 source = "9e170c6beb6a"
@@ -2266,7 +2266,7 @@ text = "run harness markup and fix the notation that it reports"
 
 [doctor.t07.no_targets]
 source = "eb14f77a5eb2"
-text = "there is no .md file for the periodic review (delivered files are not checked)"
+text = "there is no .md file for the periodic review (distributed files are not checked)"
 
 [doctor.t07.not_working]
 source = "d362f50d7301"
@@ -2354,15 +2354,15 @@ text = "the list of boundaries (the template manifest) exists and can be read"
 
 [doctor.t10.cond.source_compared]
 source = "5178421342c3"
-text = "the delivered files match the pinned version"
+text = "the distributed files match the pinned version"
 
 [doctor.t10.cond.delivered]
 source = "21978db8cf90"
-text = "the pin file ({path}) has the list of delivered files ({key})"
+text = "the pin file ({path}) has the list of distributed files ({key})"
 
 [doctor.t10.cond.required]
 source = "794c8a988dea"
-text = "the kinds that the delivered files must contain (the bootstrap is one of them) are in the clone"
+text = "the kinds that the distributed files must contain (the bootstrap is one of them) are in the clone"
 
 [doctor.cond.pin_launchable]
 source = "f7ceb2ecde69"
@@ -2370,7 +2370,7 @@ text = "the executable of the pinned version can be launched"
 
 [doctor.t10.cond.sync_check]
 source = "57dc10a88311"
-text = "`sync --check` of the delivered bootstrap ends with exit code 0"
+text = "`sync --check` of the distributed bootstrap ends with exit code 0"
 
 [doctor.t12.cond.registry_read]
 source = "df6b7ee22a6e"
@@ -3479,8 +3479,8 @@ text = "the list of terms is not in this executable, so no word can be checked"
 
 [docs.delivered_note]
 source = "13fe90d5e607"
-one = ", {count} file delivered by the harness not checked"
-other = ", {count} files delivered by the harness not checked"
+one = ", {count} file distributed by the harness not checked"
+other = ", {count} files distributed by the harness not checked"
 
 [docs.unreadable_note]
 source = "176480465823"
@@ -3761,7 +3761,7 @@ text = "While this file cannot be read, the agent gets none of its settings, so 
 
 [check.wiring.effect_source]
 source = "f33331759083"
-text = "While this file cannot be read, sync fails, so the settings cannot be delivered to derived repositories"
+text = "While this file cannot be read, sync fails, so the settings cannot be distributed to derived repositories"
 
 [check.wiring.index_unreadable]
 source = "dc40aa0147ee"
@@ -4173,7 +4173,7 @@ text = "git hooks"
 
 [delivery.ledger_unreadable]
 source = "6ed31e0f5af1"
-text = "cannot read the delivery list ({ledger}): {why} (the harness package is broken)"
+text = "cannot read the list of distributed files ({ledger}): {why} (the harness package is broken)"
 
 [delivery.not_bundled]
 source = "63e81c4d688f"
@@ -4692,7 +4692,7 @@ text = "there is no Release, or every Release is newer than minimum_release_age 
 
 [pin.prerelease]
 source = "59cf95187833"
-text = "{version} is a prerelease version and cannot be pinned (mise binds the install location and the conf.d value to different names, so the delivered bootstrap cannot start harness)"
+text = "{version} is a prerelease version and cannot be pinned (mise binds the install location and the conf.d value to different names, so the distributed bootstrap cannot start harness)"
 
 [pin.no_mise]
 source = "48fab3de2966"
@@ -4700,7 +4700,7 @@ text = "mise is missing"
 
 [pin.header]
 source = "f3c2235369ca"
-text = "The list of files the harness delivered last time ({delivered}) and the language of the delivered documents ({language}). Written by sync.\nThe version pin is in {conf_d}."
+text = "The list of files the harness distributed last time ({delivered}) and the language of the distributed documents ({language}). Written by sync.\nThe version pin is in {conf_d}."
 
 [pin.conf_header]
 source = "2ec4c0233598"
@@ -4745,7 +4745,7 @@ other = "  wrote {delivered} in {pin_file} ({count} entries)"
 
 [sync.applied_language]
 source = "ad8408380db3"
-text = "  set {language} in {pin_file} to {code} (the language of the delivered documents)"
+text = "  set {language} in {pin_file} to {code} (the language of the distributed documents)"
 
 [sync.auto.pending]
 source = "a9a27a838c86"
@@ -4909,7 +4909,7 @@ text = "the top level of {rel} is not a JSON object"
 
 [sync.no_pinned_place]
 source = "3884d3d73eb0"
-text = "cannot find where the pinned version is installed ({why}). Delivering the files of the running harness"
+text = "cannot find where the pinned version is installed ({why}). Distributing the files of the running harness"
 
 [sync.handover]
 source = "f1c3410a9357"
@@ -4962,11 +4962,11 @@ text = "{root} is the harness repository (the source of the files), so sync writ
 
 [sync.version_mismatch]
 source = "af02915671c8"
-text = "the running version ({running}) differs from the pinned version ({fixed}), so nothing is written (with the files of a different version, sync --check of the pinned version would report differences). To deliver with the pinned version, run harness sync --to {fixed}; to change the pin to the running version, run harness sync --to {running}"
+text = "the running version ({running}) differs from the pinned version ({fixed}), so nothing is written (with the files of a different version, sync --check of the pinned version would report differences). To distribute with the pinned version, run harness sync --to {fixed}; to change the pin to the running version, run harness sync --to {running}"
 
 [sync.version_mismatch_prerelease]
 source = "4af80f8e77b0"
-text = "the running version ({running}) differs from the pinned version ({fixed}), so nothing is written (with the files of a different version, sync --check of the pinned version would report differences). To deliver with the pinned version, run harness sync --to {fixed} (the running prerelease version cannot be pinned)"
+text = "the running version ({running}) differs from the pinned version ({fixed}), so nothing is written (with the files of a different version, sync --check of the pinned version would report differences). To distribute with the pinned version, run harness sync --to {fixed} (the running prerelease version cannot be pinned)"
 
 [sync.latest_unknown]
 source = "8d49f693ace9"
@@ -5002,8 +5002,8 @@ text = "next steps{place}:"
 
 [sync.staged]
 source = "abb24f4b13b1"
-one = "  1. sync staged what it delivered, rewrote and removed with git add ({count} file; not committed. The document checks and doctor item C21 count only tracked files as existing)"
-other = "  1. sync staged what it delivered, rewrote and removed with git add ({count} files; not committed. The document checks and doctor item C21 count only tracked files as existing)"
+one = "  1. sync staged what it distributed, rewrote and removed with git add ({count} file; not committed. The document checks and doctor item C21 count only tracked files as existing)"
+other = "  1. sync staged what it distributed, rewrote and removed with git add ({count} files; not committed. The document checks and doctor item C21 count only tracked files as existing)"
 
 [sync.stage_failed]
 source = "2776930c12cf"
@@ -5015,7 +5015,7 @@ text = "git could not be started, or did not finish within {seconds} seconds"
 
 [sync.check_stage]
 source = "c39df1e59345"
-text = "Run without --check, sync stages what it delivers, rewrites and removes, with git add on these paths (it does not commit):"
+text = "Run without --check, sync stages what it distributes, rewrites and removes, with git add on these paths (it does not commit):"
 
 [sync.handover_staged]
 source = "d3ed8f58ff4c"
@@ -5024,7 +5024,7 @@ other = "sync --to staged what the sync of the pinned version wrote with git add
 
 [sync.handover_stage_failed]
 source = "46d44dc01b95"
-text = "sync --to's git add failed ({why}). Some of the paths may be staged. Remove the cause (.git/index.lock, for example), then run the next line to stage what was delivered and rewritten"
+text = "sync --to's git add failed ({why}). Some of the paths may be staged. Remove the cause (.git/index.lock, for example), then run the next line to stage what was distributed and rewritten"
 
 [sync.next_commit]
 source = "6c955bfaed54"
@@ -5072,7 +5072,7 @@ text = "  {label}: {count}"
 
 [sync.section.delete]
 source = "916d705d5e38"
-text = "remove (delivered before and not delivered by this version)"
+text = "remove (distributed before and not distributed by this version)"
 
 [sync.section.overwrite]
 source = "1a8c02d4cf39"
@@ -5100,7 +5100,7 @@ text = "in the record but not deleted (absolute paths, .., inside .git)"
 
 [sync.section.stray]
 source = "9eb2f0439b47"
-text = "in a destination directory but not delivered (not deleted)"
+text = "in a destination directory but not distributed (not deleted)"
 
 [sync.plan_hooks_path]
 source = "26dedf637153"
@@ -5120,12 +5120,12 @@ text = "  git hooks location: not set ({reason}). Doctor item C12 shows the step
 
 [sync.plan_record]
 source = "84082e69c61f"
-one = "  written last: {delivered} in {pin_file} (the list delivered before; {count} entry)"
-other = "  written last: {delivered} in {pin_file} (the list delivered before; {count} entries)"
+one = "  written last: {delivered} in {pin_file} (the list distributed before; {count} entry)"
+other = "  written last: {delivered} in {pin_file} (the list distributed before; {count} entries)"
 
 [sync.plan_language]
 source = "4e87be12a2e6"
-text = "  written last: {language} in {pin_file} (the language of the delivered documents; {code})"
+text = "  written last: {language} in {pin_file} (the language of the distributed documents; {code})"
 
 [sync.no_symlink]
 source = "45f4b55fa0f3"
@@ -5868,7 +5868,7 @@ text = "Decide"
 
 [init.decided_language]
 source = "9cab7ac37ad0"
-text = "language of the repository: {code} ({origin}; the language of the delivered documents, role prompts, seeds and comments of the settings file)"
+text = "language of the repository: {code} ({origin}; the language of the distributed documents, role prompts, seeds and comments of the settings file)"
 
 [init.decided_version]
 source = "9b7a6f3dcd10"
@@ -5942,7 +5942,7 @@ other = "written last: {delivered} in {pin_file} (the list of the files placed; 
 
 [init.delivery_language]
 source = "3da6a86858da"
-text = "written last: {language} in {pin_file} (the language of the delivered documents; {code})"
+text = "written last: {language} in {pin_file} (the language of the distributed documents; {code})"
 
 [init.delivery_same]
 source = "260a5d1a936c"
@@ -7673,7 +7673,7 @@ text = "there is no pinned version (configured is fail), so it is not checked wh
 
 [doctor.t14.not_checked_invocation]
 source = "7a1501cd81ee"
-text = "there is no operation to run to check an execution permission (the execution permission of the delivered files is checked by the list of delivered files and by sync --check (T10))"
+text = "there is no operation to run to check an execution permission (the execution permission of the distributed files is checked by the list of distributed files and by sync --check (T10))"
 
 [doctor.c31.ls_current_reason]
 source = "d9556c934a1c"
@@ -8171,7 +8171,7 @@ source = "653b1b93ea67"
 text = "`check all --plan --json` builds a plan (what is staged does not narrow the steps)"
 
 [doctor.c13.cond.step_in_plan]
-source = "51eeaa883cd3"
+source = "f14e23005a46"
 text = "step {step} is in a lane of the plan"
 
 [doctor.c08.cond.unreadable]
@@ -8625,7 +8625,7 @@ text = "the latest completed run of {workflow} on the default branch succeeded"
 
 [doctor.t14.cond.ledger_matches]
 source = "b7eb3226ca7f"
-text = "the executable of the delivery list (harness-delivery.toml) agrees with the mode in the git index"
+text = "the executable of the list of distributed files (harness-delivery.toml) agrees with the mode in the git index"
 
 [doctor.t14.cond.shebang_matches]
 source = "472fcc50380a"
@@ -8637,7 +8637,7 @@ text = "cannot read the git index: {error}"
 
 [doctor.t14.cond.ledger_unreadable]
 source = "a91320226928"
-text = "cannot read the delivery list (harness-delivery.toml): {error}"
+text = "cannot read the list of distributed files (harness-delivery.toml): {error}"
 
 [doctor.t14.cond.without_exec]
 source = "d9f63441d7c0"
@@ -10073,7 +10073,7 @@ text = "Arguments added to codex when a Worker is Codex; if empty, ~/.codex/conf
 
 [configure.meaning.language_repository]
 source = "694452b29750"
-text = "The language of the text left in this repository (commit messages, comments of the templates) and of the delivered documents and instructions; ja or en"
+text = "The language of the text left in this repository (commit messages, comments of the templates) and of the distributed documents and instructions; ja or en"
 
 [configure.meaning.max_workers]
 source = "ef575c231e74"
@@ -10097,7 +10097,7 @@ text = "The arguments that launch a Worker's claude (model, effort, advisor, and
 
 [configure.meaning.workflows]
 source = "a29f3ab70d68"
-text = "With true, sync delivers the CI workflows and doctor checks the items on the GitHub side"
+text = "With true, sync distributes the CI workflows and doctor checks the items on the GitHub side"
 
 [configure.missing_arg]
 source = "af5cdc351193"
@@ -12607,7 +12607,7 @@ text = "stop all the document checks: harness config set docs.enabled false (tur
 
 [init.documents_head]
 source = "558244db1a1c"
-text = "the documents of this repository have findings: {counts}. harness doctor fails as they are (the delivered CI workflow runs doctor too)"
+text = "the documents of this repository have findings: {counts}. harness doctor fails as they are (the distributed CI workflow runs doctor too)"
 
 [init.documents_follow]
 source = "a3681cbfc444"

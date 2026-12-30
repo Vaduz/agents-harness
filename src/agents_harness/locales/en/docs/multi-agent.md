@@ -248,7 +248,7 @@ would lose its meaning.
   run by the Organizer, going through the Organizer's own permission prompts as they are.
 - In doing so, do not remove prompts, do not rephrase commands to get them through, and do not change permission rules
   or guard settings.
-- The harness delivers the permission rules in `.claude/settings.json`. It is the owner of the repository who adds
+- The harness distributes the permission rules in `.claude/settings.json`. It is the owner of the repository who adds
   missing rules.
 - The working trees and commits of other clones are not operations to perform on a Worker's behalf. Restarting a pane
   only replaces the process and does not write to the working tree.

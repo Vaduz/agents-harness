@@ -128,7 +128,7 @@ commit 前に実行するコードのチェックのうち、テストのカバ�
 
 - `[git.pre_commit] steps` に `bootstrap size` のステップを書く。例は、配布する docs/harness/overview.md にある。commit 前の runner は言語を
   知らないので、書かなければ何も測らない。
-- cargo を使うステップは、同じ lane に置いて直列に実行する。配布する docs/harness/overview.md の例は、`coverage` と同じ lane にしている。
+- cargo を使うステップは、同じレーンに置いて直列に実行する。配布する docs/harness/overview.md の例は、`coverage` と同じレーンにしている。
 - CI には、コードの大きさのためのインストールのステップを置かない。CI の `check` が `steps` の size のステップを実行し、ツールが無ければ
   1 行出力して成功する。インストールの方法は点検の C35 が出力する。
 

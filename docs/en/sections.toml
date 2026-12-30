@@ -1,5 +1,5 @@
 # The table mapping the sections of the documents that people read: the Japanese original and the English translation.
-# It is not bundled into the executable and not delivered. It is not written by hand: the development subcommand
+# It is not bundled into the executable and not distributed. It is not written by hand: the development subcommand
 # translations writes it (→ docs/development.md#人向けの文書は日本語が原文で英語の訳を持つ).
 #
 # One table per heading of an original, in the order of the headings in the file. Headings are paired by position.
@@ -294,7 +294,7 @@ file = "docs/dashboard.md"
 ja = "再起動で変わるもの"
 en = "what-a-restart-changes"
 ja_hash = "e5ead6c014be"
-en_hash = "5ba780872873"
+en_hash = "06396b35ef08"
 
 [[section]]
 file = "docs/dashboard.md"
@@ -937,7 +937,7 @@ en_hash = "560d6bf8e9a2"
 file = "docs/doctor.md"
 ja = "読み方"
 en = "how-to-read-this"
-ja_hash = "276a71deb0fe"
+ja_hash = "5bb7077193d4"
 en_hash = "91a62a5c513c"
 
 [[section]]
@@ -952,7 +952,7 @@ file = "docs/doctor.md"
 ja = "t-グループハーネス自身の整合"
 en = "the-t-group-consistency-of-the-harness-itself"
 ja_hash = "453d6795de47"
-en_hash = "3c573cf035b6"
+en_hash = "d98014037c6d"
 
 [[section]]
 file = "docs/doctor.md"
@@ -994,7 +994,7 @@ file = "docs/doctor.md"
 ja = "t06-文書の記法"
 en = "t06-notation-of-the-documents"
 ja_hash = "9a22afb6fb58"
-en_hash = "b62e265608f3"
+en_hash = "8df0886fdd05"
 
 [[section]]
 file = "docs/doctor.md"
@@ -1022,7 +1022,7 @@ file = "docs/doctor.md"
 ja = "t10-ハーネスと派生リポジトリのファイルの境界"
 en = "t10-boundary-between-the-files-of-the-harness-and-of-the-derived-repository"
 ja_hash = "22104ae4887f"
-en_hash = "645342148081"
+en_hash = "0246a6af223f"
 
 [[section]]
 file = "docs/doctor.md"
@@ -1036,14 +1036,14 @@ file = "docs/doctor.md"
 ja = "t13-ハーネスのバージョンの遅れ最新の-release-との差"
 en = "t13-lag-of-the-harness-version-difference-from-the-latest-release"
 ja_hash = "908c6a8d6716"
-en_hash = "9c8ae3be742b"
+en_hash = "9cd50d5e4c4f"
 
 [[section]]
 file = "docs/doctor.md"
 ja = "t14-直接起動するファイルの実行権限"
 en = "t14-execute-permission-of-files-started-directly"
 ja_hash = "fba1300cc38c"
-en_hash = "452db3efc1a3"
+en_hash = "1b5cf2333efa"
 
 [[section]]
 file = "docs/doctor.md"

@@ -394,8 +394,8 @@ push_check = ["src/agents_harness/bin/bootstrap", "check", "--harness"]
 
 # The CI workflow on GitHub (→ src/agents_harness/locales/en/docs/configuration.md#the-github-and-node-sections).
 # [github]
-# If false, the workflow of the harness (.github/workflows/harness-checks.yml) is not delivered, and sync deletes one
-# delivered before.
+# If false, the workflow of the harness (.github/workflows/harness-checks.yml) is not distributed, and sync deletes one
+# distributed before.
 # workflows = true
 
 # Whether to use the Node tools (the TypeScript checkers and the templates of .config/)
@@ -508,7 +508,7 @@ push_check = ["src/agents_harness/bin/bootstrap", "check", "--harness"]
 # (→ src/agents_harness/locales/en/docs/configuration.md#the-docs-section).
 [docs]
 # If false, all document checks stop.
-# Here: the values needed to check this repository's own documents are written here; this file is not delivered
+# Here: the values needed to check this repository's own documents are written here; this file is not distributed
 # Here: (→ docs/decisions/config.md#ハーネス自身の検査の値は自身の設定の-docs-に置き派生へ届けない).
 # enabled = true
 # The file that holds the table of contents.
@@ -725,7 +725,7 @@ count_units = ["つ", "本", "種", "系統", "群"]
 # The maximum number of files passed at once. Above it, nothing runs and one line asks you to run it by hand.
 # max_files = 20
 
-# The language of the repository ("ja" or "en"). Commit messages, comments of templates, and the delivered documents
+# The language of the repository ("ja" or "en"). Commit messages, comments of templates, and the distributed documents
 # and seeds follow it. The display language is decided by the environment, and this value is used only when the
 # environment indicates none.
 # See src/agents_harness/locales/en/docs/configuration.md#language-settings to change it after the repository is created.
