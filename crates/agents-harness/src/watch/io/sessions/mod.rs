@@ -55,6 +55,10 @@ pub struct SessionsReader {
     resources: Option<ResourceReader>,
     /// What the last look at the resources found.
     last_resources: Option<ResourceSnapshot>,
+    /// Whether `ps` failed as a whole at the last read.
+    ps_failed: bool,
+    /// The processes found by scanning (a `claude` with no record, a Codex) that the last read left out because their `HOME` differs: (pid, directory).
+    other_home: Vec<(u32, String)>,
     /// The `HOME` of this reader, which the processes found by scanning are compared with (→ `left_out_by_home`). None when it has none: then nothing can be told and nothing is left out.
     own_home: Option<String>,
 }
@@ -81,6 +85,8 @@ impl SessionsReader {
             activity: None,
             resources: None,
             last_resources: None,
+            ps_failed: false,
+            other_home: Vec::new(),
             own_home: std::env::var("HOME").ok(),
         }
     }
@@ -138,9 +144,20 @@ impl SessionsReader {
         self.tmux.unanswered()
     }
 
+    /// Whether `ps` failed at the last read: then a session with no readable record is not seen at all.
+    pub fn ps_failed(&self) -> bool {
+        self.ps_failed
+    }
+
+    /// The agent processes that the last read left out for their other `HOME`. For who must know that something runs which it cannot see.
+    pub fn other_home(&self) -> &[(u32, String)] {
+        &self.other_home
+    }
+
     /// The live interactive sessions, busy ones first, with the session that `self_pid` runs under marked. Every look reads `ps` and the tmux panes once.
     pub fn read(&mut self, now_ms: i64, self_pid: u32) -> Vec<AgentSessionRow> {
         let snapshot = self.ps.snapshot();
+        self.ps_failed = snapshot.error.is_some();
         let own: BTreeSet<u32> = ancestor_chain(&snapshot.procs, self_pid).into_iter().collect();
         // With no tmux this is empty, which only costs those rows their restart.
         let panes = self.tmux.panes();
@@ -163,7 +180,16 @@ impl SessionsReader {
         let mut rows = self.claude.read(&look, self.activity.as_mut());
         rows.extend(self.codex.read(&look, self.activity.as_mut()));
         let own_home = self.own_home.as_deref();
-        rows.retain(|row| !left_out_by_home(row, |pid| home_verdict(own_home, pid)));
+        let mut other_home = Vec::new();
+        rows.retain(|row| {
+            let mut verdict = None;
+            let out = left_out_by_home(row, |pid| *verdict.insert(home_verdict(own_home, pid)));
+            if out && verdict == Some(HomeVerdict::Different) {
+                other_home.push((row.pid, row.cwd.clone()));
+            }
+            !out
+        });
+        self.other_home = other_home;
         sort_session_rows(&mut rows);
         if let Some(reader) = self.resources.as_mut() {
             let roots: BTreeSet<u32> = rows.iter().map(|row| row.pid).collect();

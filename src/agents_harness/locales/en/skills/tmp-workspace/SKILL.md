@@ -54,14 +54,15 @@ Before renaming or deleting a directory, check its owner by these steps.
    src/agents_harness/bin/bootstrap tmp-owners
    ```
 
-2. If your own session has a directory, confirm that it is shown as alive. If it is shown as dead, do not trust the output,
-   and delete nothing.
-3. Judge from this output whether the target directory is alive. How to read the output is in `harness tmp-owners -h`.
+2. If your own session has a directory, confirm that it is shown as alive. If it is shown as dead or unknown, delete
+   nothing.
+3. Judge from this output whether the target directory is alive. Do not delete a directory shown as unknown. How to read
+   the output is in `harness tmp-owners -h`.
 
 Do not decide whether a session is alive from any of the following alone.
 
-- Do not take "dead" with "(no record)" as proof that the session has ended. It is also shown when the record of the owner cannot
-  be read.
+- Do not take "dead" with "(no record)" as proof that the session has ended. A session started under another `HOME` cannot be
+  read, and is shown this way.
 - Do not take an old time of the last change as proof that the session has ended. It is the time the conversation file was last
   written, so it gets old for a session that is waiting for input.
 - Do not take a record file in `~/.claude/sessions/` as proof that the session is alive. The record of a session that has ended
