@@ -1,5 +1,5 @@
 //! The test of the sections that texts name in plain words instead of a link: `<document> の「name」` and
-//! `"name" of <document>` (→ docs/decisions/docs-checks.md#地の文で名指した文書の節は在ることを単体テストで確認する).
+//! `"name" of <document>` (→ docs/decisions/docs-checks.md#文書の節の名前を挙げる文はその節があることを単体テストで確認する).
 //! `harness docs` checks links only, so without this test a renamed heading leaves such a name pointing at nothing.
 //!
 //! It is a unit test inside the crate, not a part of `harness docs`: only the texts of this repository are read, and the
@@ -8,8 +8,14 @@
 //!
 //! What is read as a reference (a name written in another form is not checked):
 //!
-//! - `<document> の「name」`, also after `）` or `seed の`, and as a chain `「A」と「B」` (`・`, `、`).
-//! - `"name" of <document>`, `in <document>`, `the "name" section of <document>`, also as a chain with `and`, `or`, `,`.
+//! - `<document> の「name」`, also after `）` or `seed の`, and as a chain `「A」と「B」` (`・`, `、`), or a section inside a
+//!   section, `「A」の「B」`.
+//! - `"name" of <document>`, `in <document>`, `the "name" section of <document>`, `"name" and others in <document>`, also
+//!   as a chain with `and`, `or`, `,`, or a section inside a section (`"A" in "B" in <document>`).
+//! - `<document>, "name"`, also after `of agents-harness` and before `under`.
+//!
+//! In the English forms a name may be followed by its meaning in brackets, as English documents do for a Japanese title:
+//! `"name" (meaning) in <document>`.
 //!
 //! A quoted word in no such form is not read. A name is compared with the headings of any level outside code fences,
 //! ignoring backticks, white space and letter case. A text in English is compared with the translation of the document
@@ -34,19 +40,37 @@ static JAPANESE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(&format!(r"{DOCUMENT}[）)]?\s*の\s*(?:seed\s*の\s*)?「")).unwrap());
 
 /// What may stand between two names of a Japanese chain.
-static JAPANESE_NEXT: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^\s*(?:と、?|・|、)\s*「").unwrap());
+static JAPANESE_NEXT: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^\s*(?:と、?|・|、|の)\s*「").unwrap());
+
+/// One quoted name of an English chain, with the meaning that may follow it in brackets (which may hold a pair of its
+/// own).
+const ITEM: &str = r#""[^"]+"(?:\s*\((?:[^()]|\([^()]*\))*\))?"#;
+
+/// The quoted names of an English form.
+fn chain() -> String {
+    format!(r"{ITEM}(?:(?:\s*,)?\s*(?:(?:and|or|in|of)\s+)?{ITEM})*")
+}
+
+/// What ties the names before it to the document after it.
+const BEFORE_DOCUMENT: &str = r"(?:\s+and\s+others)?\s+(?:section\s+)?(?:of|in)\s+(?:the\s+)?";
 
 /// A chain of quoted names followed by the document.
-static ENGLISH: LazyLock<Regex> = LazyLock::new(|| {
-    let name = r#""[^"]+""#;
-    let chain = format!(r"{name}(?:(?:\s*,)?\s*(?:(?:and|or)\s+)?{name})*");
+static ENGLISH: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(&format!(r"(?P<names>{}){BEFORE_DOCUMENT}{DOCUMENT}", chain())).unwrap());
+
+/// A document followed by a chain of quoted names.
+static ENGLISH_DOCUMENT_FIRST: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(&format!(
-        r"(?P<names>{chain})\s+(?:section\s+)?(?:of|in)\s+(?:the\s+)?{DOCUMENT}"
+        r"{DOCUMENT}(?:\s+of\s+agents-harness)?,\s+(?:under\s+)?(?P<names>{})",
+        chain()
     ))
     .unwrap()
 });
 
-static QUOTED: LazyLock<Regex> = LazyLock::new(|| Regex::new(r#""([^"]+)""#).unwrap());
+/// Whether the names just read belong to the document that follows them, not to the one before.
+static TIED_TO_NEXT: LazyLock<Regex> = LazyLock::new(|| Regex::new(&format!(r"^{BEFORE_DOCUMENT}{DOCUMENT}")).unwrap());
+
+static QUOTED_ITEM: LazyLock<Regex> = LazyLock::new(|| Regex::new(ITEM).unwrap());
 
 /// A line that starts a new block: a heading, an item of a list, or a row of a table.
 static BLOCK_START: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^(?:#{1,6}\s|[-*] |\d+\. |\|)").unwrap());
@@ -136,14 +160,15 @@ fn namings(text: &str, comments: bool) -> Vec<Naming> {
                 start = block.text.len() - rest.len() + next.end();
             }
         }
-        for caps in ENGLISH.captures_iter(&block.text) {
+        let document_first = ENGLISH_DOCUMENT_FIRST.captures_iter(&block.text).filter(|caps| {
+            let end = caps.get(0).expect("whole match").end();
+            !TIED_TO_NEXT.is_match(&block.text[end..])
+        });
+        for caps in ENGLISH.captures_iter(&block.text).chain(document_first) {
             let names = caps.name("names").expect("names");
-            for quoted in QUOTED.captures_iter(names.as_str()) {
-                add(
-                    names.start() + quoted.get(0).expect("whole match").start(),
-                    &caps["document"],
-                    &quoted[1],
-                );
+            for item in QUOTED_ITEM.find_iter(names.as_str()) {
+                let name = item.as_str()[1..].split('"').next().expect("a closing quote");
+                add(names.start() + item.start(), &caps["document"], name);
             }
         }
     }
@@ -401,6 +426,46 @@ fn a_name_that_is_not_a_heading_fails_and_a_heading_passes() {
             Lang::En,
             "\"Clone groups\" and \"Sessions\" of docs/dashboard.md",
             "\"Dashboard\", \"Clone groups\", or \"clone groups\" of docs/dashboard.md",
+        ),
+        // The meaning in brackets between a name and the document, also over lines and with brackets of its own.
+        (
+            Lang::En,
+            "\"clone group\" (the group of clones) in docs/dashboard.md",
+            "\"Clone groups\" (the groups\n(of clones)) in\ndocs/dashboard.md",
+        ),
+        (
+            Lang::En,
+            "\"Clone groups\" (groups) in \"Board\" (the page) in docs/dashboard.md",
+            "\"Clone groups\" (groups) in \"Dashboard\" (the page) in docs/dashboard.md",
+        ),
+        // A section and the others like it.
+        (
+            Lang::En,
+            "\"Groups\" and others in docs/dashboard.md",
+            "\"Clone groups\" and others in docs/dashboard.md",
+        ),
+        // The document before the name.
+        (
+            Lang::En,
+            "docs/decisions/tasks.md of agents-harness, \"作業の流れ\"",
+            "docs/decisions/tasks.md of agents-harness, \"作業の流れの既定は PR の形にする\"",
+        ),
+        (
+            Lang::En,
+            "docs/dashboard.md of agents-harness, under\n\"Groups\"",
+            "docs/dashboard.md of agents-harness, under\n\"Clone groups\"",
+        ),
+        // A name after a comma that goes with the document after it is not read for the one before.
+        (
+            Lang::En,
+            "See docs/dashboard.md, \"Clone groups\" of multi-agent.md",
+            "See docs/dashboard.md, \"The push flow\" of multi-agent.md",
+        ),
+        // A section inside a section, in Japanese.
+        (
+            Lang::Ja,
+            "`multi-agent.md` の「push の形」の「受け入れ」",
+            "`multi-agent.md` の「push の形」の「レビューと受け入れ」",
         ),
         // A heading inside a code fence is not a section.
         (
