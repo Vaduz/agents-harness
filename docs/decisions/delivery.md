@@ -380,7 +380,11 @@ sync の動作とバージョンの固定は sync、seed の当て方は templat
   - ノートの v5.8.0 の変更と、v5.7.1 の残りの 1 件（`upgrade` の token）は、別の action（`upgrade`）のもので、届ける workflow は使わない（ノート）。`upgrade/`・README・その repository の CI の差は読んでいない。
   - bundle: 作る道具の rollup が 4 から 5 に上がった（`package.json`。source）。`src/` の関数のうち中身が変わったのは `run`・`post`・`processCacheKeyTemplate` だけで、ほかは関数の追加である（実行。名前の接尾辞を除いて比べた）。
   - 同梱した依存でバージョンが変わったのは、packslip 1.12.0→1.12.1・fast-xml-parser 5.12.1→5.12.2・fast-xml-builder 1.3.2→1.3.4・ip-address 10.7.7→10.7.8・is-unsafe 2.0.3→2.0.4・lru-cache 11.6.0→11.6.6 で、
-    `@isaacs/nonrecursive-glob-match` は一覧から無くなった。undici・`@actions/*` は変わらない（実行。2 つの tag の `dist/licenses.txt` の比較）。
+    undici・`@actions/*` は変わらない（実行。2 つの tag の `dist/licenses.txt` の比較）。
+    この一覧は、`@tufjs/models` の下の別の minimatch を載せない。lockfile では、その minimatch が 11.0.15→11.0.22、依存の `@isaacs/nonrecursive-glob-match` が 1.1.4→1.1.10 で、
+    後者は一覧と source map からは名前が無くなった（source と実行）。
   - 依存の中身: fast-xml-builder・ip-address・is-unsafe の差は読んだ（XML の書き出し、IPv6 の分類と port の検査、危険な文字列の判定の修正）。packslip と fast-xml-parser は、source map が持つ module の中身が同じだった（実行）。
-    lru-cache（minify 済みの 1 行）と、minify 版に置き換わった `@tufjs/models` の下の minimatch は読んでおらず、判断していない。rollup の更新による bundle の構成の差も、全体は読んでいない。
+    lru-cache（minify 済みの 1 行）と、`@tufjs/models` の下の minimatch（bundle では minify 版に置き換わった）と `@isaacs/nonrecursive-glob-match` の差は読んでおらず、判断していない。rollup の更新による bundle の構成の差も、全体は読んでいない。
+  - 上げる理由: action の側が支援するのは最新の Release だけである（source。v5.8.0 の `SECURITY.md`）。届ける workflow の入力では、読んだ範囲で、token の扱いと cache の保存は変わらず、新しく失敗する経路は無かった（source）。
+    却下した案は v5.7.0 に留める案。差の大部分は届ける workflow が使わない `upgrade` のものだが、留めると支援されない版のままになる。
 - 出どころ: 2026-12-23。Worker が判断し、Organizer が確認した。2026-12-24 と 2026-12-30 の追記は Worker が確認した。
