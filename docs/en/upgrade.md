@@ -314,11 +314,13 @@ is installed on the machine, the guard still works, and `git rebase --abort`, `g
 `git status` can be run. The version used is that of the first pin line: in a rebase the side rebased onto, in a merge your own side.
 
 When that version is not installed, the guard denies these commands too.
-Install it with the command in [When the pinned version is not installed](#when-the-pinned-version-is-not-installed), then repeat
-the command.
+Running the command in [When the pinned version is not installed](#when-the-pinned-version-is-not-installed) installs that version,
+and the guard starts. While the pin file has conflict markers, the command ends with exit code 1, and it does not set
+`core.hooksPath` or apply seeds. Run it again after the conflict is resolved.
 
 Agents cannot edit the pin file directly.
-If the conflicting commit is an automatic upgrade commit, skip it with `git rebase --skip`, and origin's pin remains.
+During a rebase, if the conflicting commit is an automatic upgrade commit, skip it with `git rebase --skip`, and origin's pin
+remains. For any other commit run `git rebase --abort`, and during a merge run `git merge --abort`.
 The notice at the start of a session and item T13 of `harness doctor` also say how to fix it.
 
 ## When the pinned version is not installed

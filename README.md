@@ -23,7 +23,7 @@ Agents make far more changes, far faster, than people do. Especially when severa
 
 The guard, a PreToolUse hook of Claude Code and Codex, checks each command and file write of an agent before it runs. It covers the forms of operations that have led to real accidents.
 
-These apply as installed:
+These are the main rules that apply as installed:
 
 - It blocks `git add -A` and `git add .`, which stage everything, and `git commit` without a pathspec, so that another session's changes do not get into the commit.
 - It asks a person to confirm `git push --force` and a push that deletes a remote branch.

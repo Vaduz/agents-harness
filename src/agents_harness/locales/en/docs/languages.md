@@ -191,7 +191,7 @@ The treatment by path is as follows.
 - doctor (`harness doctor`): for a declared tool that is not installed, it makes the installed aspect `missing` and
   prints the command to install it. The item becomes `partial` and the exit code 1. This exit code is not a decision to
   stop a commit. However, a CI that judges doctor by its exit code, and the self-check of the harness repository (the
-  doctor stage of `check --harness`), fail on a machine without the tools.
+  doctor step of `check --harness`), fail on a machine without the tools.
 - `defect` of doctor: a tool that is only not installed is not `defect`. For tools, `defect` is used for a broken
   declaration itself (a mismatch between the table and the mise declaration, or a misspelling in the settings), when
   mise does not read the declaration file, for a derived repository without mise, and for a tool that fails when started.

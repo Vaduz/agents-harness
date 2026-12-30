@@ -432,8 +432,8 @@ The push flow:
 - At the start of a Claude session, the version of the harness is upgraded automatically to the latest Release.
 - The hook at the start of the session in each clone (`session-start-tools`) runs `sync --to <latest>` if the files that the harness rewrites have no uncommitted changes, and commits only the changed files (it does not push).
 - When `[harness] auto_update` (default true) is false, the pin is not raised, and this is reported.
-- The notice of no upgrade says that there is a new Release, why it was not applied, and what to do (`harness sync --to <latest>`,
-  a pull, or a pull request).
+- The notice of no upgrade says that there is a new Release, why it was not applied, and what to do (`harness sync --to <latest>`
+  or a pull).
 - The notice of an upgrade shows the old and new versions and the commit.
 - The session that upgraded is still running the `harness` of the earlier version, so it restarts itself with
   `src/agents_harness/bin/bootstrap restart --resume` as the notice says, and the Organizer confirms the restart of all Workers (→ [Confirming a restart](#confirming-a-restart); the reason for running it in this form is in [Restarting after an upgrade](#restarting-after-an-upgrade)).
@@ -455,7 +455,8 @@ When `harness start` starts all panes at the same time, each clone creates a sep
 The auto mode classifier of Claude Code may stop a session from operating itself through tmux, or stop `install` and `sync --to`.
 
 - The rules that allow the subcommands of agents-harness, including restart, are added by sync to `permissions.allow` of `.claude/settings.json`.
-- A rule that a later version no longer distributes stays; sync does not remove it (→
+- A rule that a later version no longer distributes stays; sync does not remove it. The exceptions are the rules of the earlier
+  names and of the earlier bootstrap path, which sync removes (→
   [Where files are / Files with merged keys](./layout.md#files-with-merged-keys)).
 - The list of the allowed subcommands is defined in `src/agents_harness/wiring/claude-settings.json`, which is bundled with the harness.
 - The rule for `harness workers` is one for the whole subcommand (`harness workers:*`). The reason is in docs/decisions/restart.md of agents-harness, "Worker の数は設定の最小と最大の範囲で harness workers が足し引きする".

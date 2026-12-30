@@ -683,7 +683,7 @@ file = "src/agents_harness/docs/languages.md"
 ja = "ツールが無いマシン"
 en = "machines-without-the-tools"
 ja_hash = "84e2a679f6c0"
-en_hash = "28f997001db4"
+en_hash = "9a12587eae0f"
 
 [[section]]
 file = "src/agents_harness/docs/languages.md"
@@ -2096,15 +2096,15 @@ en_hash = "648fb4c3f2f6"
 file = "src/agents_harness/docs/sessions.md"
 ja = "セッションの開始時のバージョンアップ"
 en = "upgrading-at-the-start-of-a-session"
-ja_hash = "4f46a5b45bd4"
-en_hash = "c2e517a67a70"
+ja_hash = "38d2bf3eac8e"
+en_hash = "e5ea179bc14a"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"
 ja = "確認なしで実行できるサブコマンド"
 en = "subcommands-that-run-without-a-confirmation"
-ja_hash = "379c2d35ab5b"
-en_hash = "bba9084f564f"
+ja_hash = "3b201243a535"
+en_hash = "488c797a211d"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"

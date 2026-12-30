@@ -616,7 +616,7 @@ doctor の T13 は、固定と最新の Release の差を含めて固定を確�
 
 - セッションから見たふるまい（上げる条件・`auto_update`・知らせ・戻したときの扱い・複数の clone）は
   [セッションの起動と管理 / セッションの開始時のバージョンアップ](../src/agents_harness/docs/sessions.md#セッションの開始時のバージョンアップ)にある。この節は、フックの
-  手順、公開から間もない Release の扱い、時間の上限を持つ。
+  手順、公開から間もない Release の扱い、commit できなかったときの処理、時間の上限を持つ。
 - 固定を上げるのは push の形（`[tasks] flow = "push"`）だけである（→
   [docs/decisions/sync.md / PR の形ではセッションの開始時に自動ではバージョンアップせず、Organizer が PR で取り込む](./decisions/sync.md#pr-の形ではセッションの開始時に自動ではバージョンアップせずorganizer-が-pr-で取り込む)）。
 - Codex の設定には SessionStart のフックが無いので、Codex のセッションでは行わない。

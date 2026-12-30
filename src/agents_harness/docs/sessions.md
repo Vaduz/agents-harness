@@ -430,7 +430,7 @@ push の形:
 - Claude のセッションの開始時に、ハーネスのバージョンが最新の Release へ自動でバージョンアップされる。
 - 各 clone のセッションの開始時のフック（`session-start-tools`）は、ハーネスが書き換えるファイルに未 commit の変更が無ければ、`sync --to <最新>` を実行し、変わったファイルだけを commit する（push はしない）。
 - `[harness] auto_update`（既定 true）が false なら、固定を上げずに知らせる。
-- 上げないときの知らせは、新しい Release があること、上げない理由、すること（`harness sync --to <最新>`・pull・PR）を示す。
+- 上げないときの知らせは、新しい Release があること、上げない理由、すること（`harness sync --to <最新>`・pull）を示す。
 - 上げたときの知らせは、新旧のバージョンと commit を示す。
 - バージョンアップしたセッションは、前のバージョンの `harness` で動いているので、知らせのとおりに自分で `src/agents_harness/bin/bootstrap restart --resume` を実行し、Organizer は全部の Worker の再起動を確認する（→ [再起動したことの確認](#再起動したことの確認)。この形で実行する理由は [バージョンアップの後の再起動](#バージョンアップの後の再起動)）。
 - commit は commit 前のチェックを通すので、チェックに時間のかかるリポジトリでは、新しい Release の後の最初のセッションの開始がその分待つ。
@@ -450,7 +450,7 @@ commit できないとき:
 Claude Code の auto mode の分類器は、セッションが tmux で自分を操作することや、`install` と `sync --to` を止めることがある。
 
 - restart を含む agents-harness のサブコマンドを許可する規則は、sync が `.claude/settings.json` の `permissions.allow` に追加する。
-- 後のバージョンが配布をやめた規則は、sync が削除せず残る（→
+- 後のバージョンが配布をやめた規則は、sync が削除せず残る。改名前の名前と以前の bootstrap のパスの規則だけは、sync が削除する（→
   [ファイルの配置 / 一部のキーをマージするファイル](./layout.md#一部のキーをマージするファイル)）。
 - 許可するサブコマンドの一覧の定義は、ハーネスに同梱した `src/agents_harness/wiring/claude-settings.json` にある。
 - `harness workers` の規則は、サブコマンド全体で 1 つ（`harness workers:*`）である。理由は agents-harness の docs/decisions/restart.md の「Worker の数は設定の最小と最大の範囲で harness workers が足し引きする」にある。

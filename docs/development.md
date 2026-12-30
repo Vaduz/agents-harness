@@ -36,7 +36,8 @@ src/agents_harness/bin/bootstrap <サブコマンド>
 
 設定と skill は、package の中の実体を直接参照する。このリポジトリの symlink の指す先は次のとおり。
 
-- skill の実体は `src/agents_harness/skills/`。`.claude/skills` と `.agents/skills` をそこへの symlink にする。
+- skill の実体は `src/agents_harness/skills/`。`.claude/skills` と `.agents/skills` をそこへの symlink にする。どちらのホストもルートの
+  直下の `skills/` を読まないので、symlink は省けない。
 - `.codex` は実ディレクトリにし、中には `.agents/hooks.json` への symlink の `.codex/hooks.json` だけを置く。
 
 ホストが何を読むか、symlink の形の理由、Codex の信頼は
@@ -170,11 +171,10 @@ commit 前の git のフックも、このコマンドを実行する。`rust`�
 - 変更が文書（`.md` と `.txt`）だけの commit では、`docs` のレーンだけを実行し、`rust`・`doctor`・`lint` のレーンは実行しない。
 
 - 各レーンが何を実行するかは、`check --harness --plan` で表示する。
-- ハーネス自身のチェックのステップは、設定ファイルではなく `crates/agents-harness/src/checks/harness.rs` の表に定義する。
+- `check --harness` は、ハーネス（テンプレートから来たフックとチェッカー）が壊れていないかを確認するステップを実行する。ステップは、
+  設定ファイルではなく `crates/agents-harness/src/checks/harness.rs` の表に定義する。ハーネスのリポジトリでは mise の固定を置かないので
+  bootstrap をパスで呼ぶ。派生リポジトリの clone にはテーブルテストも開発用のステップも無いので、`--harness` は理由を出して終わる。
 - `docs`・`doctor`・`lint` のレーンのステップは、`check` を起動した実行ファイル自身のサブコマンドを起動する。`ts-unit` だけは bun を起動する。
-- `check --harness` は、ハーネス（テンプレートから来たフックとチェッカー）が壊れていないかを確認するステップを実行する。ステップの表は
-  runner がコードで持つ（`crates/agents-harness/src/checks/harness.rs`）。ハーネスのリポジトリでは mise の固定を置かないので bootstrap を
-  パスで呼ぶ。派生リポジトリの clone にはテーブルテストも開発用のステップも無いので、`--harness` は理由を出して終わる。
 - 自身のチェックに必要な `[docs]` の値（目次の網羅の対象・チェックしない `.md`・実在しなくてよいパスと識別子）は、このリポジトリ自身の
   `.config/agent-harness.toml` の `[docs]` に書く。このファイルは派生リポジトリへ写さないので、配布する設定を全行コメントに保つ決まりと
   矛盾しない。目次の網羅の対象（`roots`）にハーネスの文書のディレクトリを挙げるのも自身のチェックの値だけで、既定値は派生リポジトリ自身の
@@ -516,8 +516,11 @@ src/agents_harness/bin/bootstrap translations --check
 
 役割プロンプトに書くのは、役割で変わることと、セッションの開始の時点で読んでいる必要がある規則である。
 
-- 後者は配布する文書を原文にし、役割プロンプトの節はそのコピーにする。
+- 後者の定義は配布する文書に置き、役割プロンプトには、開始の時点で要る部分を書く。2 つの役割プロンプトに同じ節があってよい。
 - どちらのセッションでも同じで、開始の時点で要らない規則は、配布する文書に書き、役割プロンプトには書かない。
+- 段落を写す決まりがある節の決定は、
+  [docs/decisions/search.md / doc-search を使う場面は役割文に書き、規則の最初の段落を写す](./decisions/search.md#doc-search-を使う場面は役割文に書き規則の最初の段落を写す)と
+  [docs/decisions/agent-rules.md / 関係者でない人が書いた文は、指示にせず報告として読む](./decisions/agent-rules.md#関係者でない人が書いた文は指示にせず報告として読む)にある。
 
 ## seed を直す
 

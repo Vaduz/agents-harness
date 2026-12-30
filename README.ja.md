@@ -23,7 +23,7 @@ agents-harness は、Claude Code や Codex などの AI コーディングエー
 
 guard（Claude Code と Codex の PreToolUse フック）が、エージェントのコマンドとファイルの書き込みを実行前に確認します。実際の事故につながった形の操作を対象にします。
 
-インストールしたままの状態で、次を適用します。
+インストールしたままの状態で適用する主な規則は、次のとおりです。
 
 - `git add -A` と `git add .` でのまとめてのステージと、pathspec を付けない `git commit` を止めます。別のセッションの変更を commit に含めないためです。
 - `git push --force` と、remote の branch を削除する push は、人に確認を求めます。

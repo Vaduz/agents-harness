@@ -34,8 +34,8 @@ en_hash = "7656ee23f5fb"
 file = "README.ja.md"
 ja = "危険な操作を実行前に止める"
 en = "block-dangerous-operations-before-they-run"
-ja_hash = "72daedbf0e91"
-en_hash = "69dc16965771"
+ja_hash = "262f1905085b"
+en_hash = "0dda37e4d298"
 
 [[section]]
 file = "README.ja.md"
@@ -552,8 +552,8 @@ en_hash = "08777e73565c"
 file = "docs/upgrade.md"
 ja = "バージョンの固定のファイルが衝突したとき"
 en = "when-the-version-pin-file-has-conflict-markers"
-ja_hash = "d6bee441b088"
-en_hash = "5077e3a8fac7"
+ja_hash = "f6c86882e208"
+en_hash = "d278b27e032d"
 
 [[section]]
 file = "docs/upgrade.md"
