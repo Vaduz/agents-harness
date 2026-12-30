@@ -66,14 +66,13 @@ fn renamed_since(sides: &Sides) -> bool {
         items.iter().filter_map(|item| item.slot.as_ref()).collect()
     }
     let (base, theirs) = (slots(&sides.base), slots(&sides.theirs));
-    let commented = |item: &&Item| item.text.trim_start().starts_with('#');
     let defaults = sides
         .theirs
         .iter()
-        .filter(commented)
+        .filter(|item| item.commented())
         .filter_map(|item| item.slot.as_ref());
     let added: Vec<&Slot> = defaults.filter(|slot| !base.contains(*slot)).collect();
-    let written = sides.ours.iter().filter(|item| !commented(item));
+    let written = sides.ours.iter().filter(|item| !item.commented());
     written.filter_map(|item| item.slot.as_ref()).any(|slot| {
         let Slot::Key(path) = slot else {
             return false;
