@@ -393,8 +393,8 @@ section.
 - There is no key for the period shown. The period is the length given by the end of the window name (`5h`, `7d`), or
   one day when the name gives none.
 
-The clone group covers the pull from origin and the starting and stopping of dev servers. The usage is in "clone
-group" of docs/dashboard.md of agents-harness.
+The clone group covers the pull from origin and the starting and stopping of dev servers. The usage is in "Clone
+groups" of docs/en/dashboard.md of agents-harness.
 
 - The clone group is off by default. The pull from origin and the handling of dev servers are specified separately.
 - `pull` switches the applying of the changes of origin (fetch, merge, install of dependencies, restart of servers,

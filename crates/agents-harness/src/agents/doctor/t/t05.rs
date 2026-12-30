@@ -349,7 +349,7 @@ fn places_row(places: &[&str], gone: &[&str], origin: Origin) -> Option<Row> {
             "T05",
             &msg!(
                 "doctor.t05.removed",
-                "Node のツールをディレクトリごと削除している（docs/harness/overview.md の「使わないなら消す」を実行した clone）"
+                "Node のツールをディレクトリごと削除している（使わないツールを削除した clone）"
             ),
             Some(extra),
             origin,

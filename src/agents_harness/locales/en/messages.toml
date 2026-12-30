@@ -2397,8 +2397,8 @@ source = "7ed545f0655f"
 text = "a clone in the package form does not have the Node checkers, the fragment (package.fragment.json), or the subcommand table (they are in the package). T05 of the harness repository checks their consistency"
 
 [doctor.t05.removed]
-source = "6c62e1554e93"
-text = "the Node tools were removed together with their directories (a clone that followed \"remove them if unused\" in docs/harness/overview.md)"
+source = "548e09f0b15a"
+text = "the Node tools were removed together with their directories (a clone that removed the tools it does not use)"
 
 [doctor.t05.enabled_without_tools]
 source = "1e9c675fc8b1"

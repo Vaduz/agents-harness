@@ -115,8 +115,9 @@ The measurement and the cleanup are as follows.
 - Judging a report given with `--lcov` starts no measurement, so nothing is removed either.
 
 The reasons and the rejected alternatives are in
-"The test coverage is stopped before a commit by the share of changed lines, and the share of the whole and the previous value are not made conditions to stop"
-and others in docs/decisions/languages.md of agents-harness.
+"テストのカバレッジは変えた行の割合で commit の前に止め、全体の割合と前の値は止める条件にしない" (the test coverage is stopped before a commit by the
+share of changed lines, and the share of the whole and the previous value are not made conditions to stop) and others in
+docs/decisions/languages.md of agents-harness.
 
 # Code size
 

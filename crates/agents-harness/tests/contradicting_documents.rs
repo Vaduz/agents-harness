@@ -4,7 +4,8 @@
 //!
 //! The Worker reads its role prompt at the start of a session and does not read the document by itself, so the prompt repeats the paragraph.
 //! The document is the source. The Organizer only refers to the rule by the name of its section, which the link checks do not follow in a
-//! prompt. Whether the English follows the Japanese is the job of the table of translations (`harness translations --check`).
+//! prompt (that a named section exists is checked by `crates/agents-harness/src/section_names.rs`). Whether the English follows the Japanese is
+//! the job of the table of translations (`harness translations --check`).
 
 use std::fs;
 use std::path::Path;

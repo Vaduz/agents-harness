@@ -2,7 +2,8 @@
 //! section says what to write; that section exists, and the fix-issue skill and its seeds point to it
 //! (→ docs/decisions/docs-checks.md#定期精査に何を書くかの説明は届ける文書の節に置き役割文はその節を名指す).
 //!
-//! The link checks do not follow the references inside a role prompt, so renaming the section would leave the prompt pointing at nothing.
+//! The link checks do not follow the references inside a role prompt. `crates/agents-harness/src/section_names.rs` fails when a named section does not exist;
+//! this table also ties the line of the prompt to this command, document and section, and to what the section says.
 
 use std::fs;
 use std::path::Path;
