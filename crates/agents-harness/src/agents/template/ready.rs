@@ -87,7 +87,7 @@ fn check_conflict_mark(dst: &Path) -> Result<(), (i32, String)> {
             "template.pin_conflict",
             "バージョンの固定のファイル（{conf_d}）に衝突のマーカー（<<<<<<<）があり、固定したバージョンが決まっていないので、何も書かない。{ways}",
             conf_d = pin::CONF_D,
-            ways = pin::files::conflict_ways(dst)
+            ways = pin::files::conflict_ways(dst, pin::files::Marked::Pin)
         ),
     ))
 }

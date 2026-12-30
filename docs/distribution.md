@@ -214,6 +214,9 @@ bootstrap は、`mise where` と `mise install` の両方に `conf.d` のバー�
   `MISE_NO_CONFIG=1` を付けてやり直す（→
   [docs/decisions/sync.md / 固定のファイルに衝突の印が在る clone では、素の sync と init は何も書かず止まる](./decisions/sync.md#固定のファイルに衝突の印が在る-clone-では素の-sync-と-init-は何も書かず止まる)）。
 - 直し方の文は、進行中の操作（rebase・merge など）の戻し方を示し、進行中の操作が無ければ `sync --to <tag>` を示す。
+- 固定ファイルの記録（`.agents/harness/harness-pin.toml`）に衝突の印があるときも、素の `sync` と `init` は同じに止まる。
+  `sync --to <tag>` は、衝突の両側にある項目だけで記録を書き直す（→
+  [docs/decisions/sync.md / 衝突の印が在る記録は sync --to が両側にある項目で書き直し、片側だけの項目は消さずに名指しする](./decisions/sync.md#衝突の印が在る記録は-sync---to-が両側にある項目で書き直し片側だけの項目は消さずに名指しする)）。
 - エージェントが実行できるコマンドは
   [止めるフックと止めないフック / guard を起動できないとき](../src/agents_harness/docs/hooks.md#guard-を起動できないとき)、直し方は
   [docs/upgrade.md / バージョンの固定のファイルが衝突したとき](./upgrade.md#バージョンの固定のファイルが衝突したとき)にある。

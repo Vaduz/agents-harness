@@ -5,7 +5,7 @@ use std::path::Path;
 
 use super::plan::{diff, render};
 use super::version::handover;
-use super::{apply, check_only, list_separator, next, seeds, stage};
+use super::{apply, check_only, list_separator, next, repair, seeds, stage};
 use crate::{delivery, i18n, msg, pin};
 
 /// Make the delivered files and the wiring match the bundle of the running executable. Returns the exit code.
@@ -110,6 +110,14 @@ pub(super) fn retarget(root: &Path, tag: &str, checking: bool) -> i32 {
     }
     let tag = pin::version::tag_form(tag);
     let tag = tag.as_str();
+    // Read before anything is written: a record that cannot be repaired stops the run with the pin as it was.
+    let repair = match repair::plan(root).transpose() {
+        Ok(repair) => repair,
+        Err(why) => {
+            eprintln!("{why}");
+            return 1;
+        }
+    };
     let fixed = pin::files::read_version(root);
     println!("{}", msg!("sync.pin_head", "バージョンの固定"));
     let before = if pin::files::has_conflict_mark(root) {
@@ -130,10 +138,24 @@ pub(super) fn retarget(root: &Path, tag: &str, checking: bool) -> i32 {
             tag = tag
         )
     );
+    if let Some(repair) = &repair {
+        println!(
+            "{}",
+            msg!(
+                "sync.record_repair",
+                "  {pin_file}: 衝突のマーカーがあるので、衝突の両側にある項目だけで書き直す（片側だけの {count} 件は一覧から外し、ファイルはこの書き直しでは削除しない）",
+                pin_file = pin::PATH,
+                count = repair.one_sided.len()
+            )
+        );
+        for rel in &repair.one_sided {
+            println!("    {rel}");
+        }
+    }
     if checking {
         println!();
         println!("{}", check_only());
-        return i32::from(fixed.as_deref() != Some(tag));
+        return i32::from(repair.is_some() || fixed.as_deref() != Some(tag));
     }
     if let Err(why) = pin::mise::ensure_installed(root, tag) {
         eprintln!(
@@ -148,6 +170,14 @@ pub(super) fn retarget(root: &Path, tag: &str, checking: bool) -> i32 {
         );
         return 1;
     }
+    // Before the hand-over: the sync of the pinned version reads the record from disk, and a version before this one cannot
+    // read the markers.
+    if let Some(repair) = &repair
+        && let Err(why) = repair.write(root)
+    {
+        eprintln!("{why}");
+        return 1;
+    }
     // Render the leading comment in the language of the target clone's settings (the same language as the delivered documents;
     // → docs/decisions/i18n.md#派生リポジトリに残るファイルの頭の注釈は設定の言語で書く).
     if let Err(err) = pin::files::write_version(root, tag, i18n::language::repository_in(root)) {
@@ -155,24 +185,36 @@ pub(super) fn retarget(root: &Path, tag: &str, checking: bool) -> i32 {
         return 1;
     }
     let before = stage::BeforeHandover::read(root);
+    let name_left = || {
+        if let Some(repair) = &repair {
+            repair.name_left(root);
+        }
+    };
     if let Some(code) = handover(root, tag, || {}) {
         // Only when that sync succeeded: after a failure it is not known what was written, and the record may list files that
         // were not written (untracked ones would be staged), so the sync handed over to is left to say what to do.
         if code == 0 {
-            stage_after_handover(root, &before);
+            stage_after_handover(root, &before, repair.is_some());
         }
+        name_left();
         return code;
     }
     println!();
-    sync_tree(root, false)
+    let code = sync_tree(root, false);
+    name_left();
+    code
 }
 
 /// After `sync --to` handed over to the sync of the pinned version, stage what that sync wrote. The sync it handed over to may be
 /// an older version that does not stage by itself, so the files are named from the record (→
 /// docs/decisions/sync.md#手で打つ-sync-は届けたファイルを自分でステージするcommit-はしない). A version that stages by itself
-/// has staged the same paths, so doing it again changes nothing.
-fn stage_after_handover(root: &Path, before: &stage::BeforeHandover) {
-    let paths = before.paths_to_stage(root);
+/// has staged the same paths, so doing it again changes nothing. `repaired` is true when this run wrote a record with
+/// conflict markers anew: the handed-over sync may find nothing to rewrite in it, and it is staged here.
+fn stage_after_handover(root: &Path, before: &stage::BeforeHandover, repaired: bool) {
+    let mut paths = before.paths_to_stage(root);
+    if repaired && !paths.iter().any(|path| path == pin::PATH) {
+        paths.push(pin::PATH.to_string());
+    }
     let already = stage::staged_count(root, &paths);
     match stage::stage_in_index(root, &paths) {
         // Nothing new was staged: the sync it handed over to staged them itself (or there was nothing to stage). Saying the

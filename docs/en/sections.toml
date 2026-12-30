@@ -557,6 +557,13 @@ en_hash = "86d7a204d943"
 
 [[section]]
 file = "docs/upgrade.md"
+ja = "配布した一覧のファイルが衝突したとき"
+en = "when-the-list-of-distributed-files-has-conflict-markers"
+ja_hash = "bb126b5b2fcb"
+en_hash = "eca7dfd1034b"
+
+[[section]]
+file = "docs/upgrade.md"
 ja = "固定したバージョンが入っていないとき"
 en = "when-the-pinned-version-is-not-installed"
 ja_hash = "b9c4699fc678"

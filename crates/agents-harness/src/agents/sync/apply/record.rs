@@ -28,7 +28,7 @@ fn python_space(ch: char) -> bool {
 ///
 /// The other keys and the comments are kept. The block ends at the first line of only `]` after the `delivered = [`
 /// line. That is the only form sync writes, so any other form is not reinterpreted and it stops.
-pub(super) fn rewrite_record(text: &str, paths: &[String]) -> Result<String, String> {
+pub(in crate::agents::sync) fn rewrite_record(text: &str, paths: &[String]) -> Result<String, String> {
     let lines = pytext::splitlines_keepends(text);
     let head = format!("{} = [", pin::DELIVERED);
     let block = record_block(paths);

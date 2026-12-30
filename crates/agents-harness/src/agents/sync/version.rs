@@ -73,7 +73,26 @@ pub fn refuse_conflicted_pin(root: &Path) -> Option<i32> {
             "sync.pin_conflict",
             "バージョンの固定のファイル（{conf_d}）に衝突のマーカー（<<<<<<<）があるので、何も書かず、ステージもしない。{ways}",
             conf_d = pin::CONF_D,
-            ways = pin::files::conflict_ways(root)
+            ways = pin::files::conflict_ways(root, pin::files::Marked::Pin)
+        )
+    );
+    Some(2)
+}
+
+/// The same for the record of delivered files: what to delete cannot be decided from it (→
+/// docs/decisions/sync.md#衝突の印が在る記録は-sync---to-が両側にある項目で書き直し片側だけの項目は消さずに名指しする). `sync --to`
+/// writes it anew.
+pub fn refuse_conflicted_record(root: &Path) -> Option<i32> {
+    if !pin::files::record_has_conflict_mark(root) {
+        return None;
+    }
+    eprintln!(
+        "{}",
+        msg!(
+            "sync.record_conflict",
+            "前に配布した一覧のファイル（{pin_file}）に衝突のマーカー（<<<<<<<）があるので、何も書かず、ステージもしない。{ways}",
+            pin_file = pin::PATH,
+            ways = pin::files::conflict_ways(root, pin::files::Marked::Record)
         )
     );
     Some(2)
