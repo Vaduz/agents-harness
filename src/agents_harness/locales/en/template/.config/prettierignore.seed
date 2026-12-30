@@ -1,8 +1,9 @@
-# What to exclude from formatting. **This file is live** (it does not need to be copied).
-# Pass it with `--ignore-path .config/prettierignore` (without it, the default search is used).
+# Paths excluded from formatting. This file is used as it is placed. Edit it to fit your repository.
+# Pass it to prettier with `--ignore-path .config/prettierignore`. Without that, prettier reads its default files.
 #
-# The non-blocking hook (post-format.py) skips gitignored paths regardless of the settings.
-# Write here only things that are "tracked but not formatted" (→ [advisory.format] ignore_path).
+# The hook that formats right after an edit (harness hook post-format) does not format paths that git ignores.
+# Write here the paths that are tracked but not formatted. To make the hook skip the same paths too, set this file
+# in [advisory.format] ignore_path of the settings.
 
 node_modules/
 dist/
@@ -13,6 +14,6 @@ tmp/
 # **/.next/
 # out/
 
-# Documents are not formatted (if the wrapping of tables and lists changes, the diffs become unreadable).
+# Documents are not formatted. If the wrapping of tables and lists changes, the diffs become unreadable.
 docs/
 *.md
