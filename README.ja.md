@@ -182,7 +182,7 @@ Claude のペインは Remote Control で claude.ai/code やスマートフォ�
 │ 09:59:00 ◎ harness watch started                                                                                   │
 ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
-  ⠋ Tab 選択 · 上下 スクロール · (h)elp · (q)uit
+  ⠋ Tab select · up/down scroll · (h)elp · (q)uit
 ```
 
 詳しくは [docs/dashboard.md / dashboard（harness watch）](./docs/dashboard.md#dashboardharness-watch)。
