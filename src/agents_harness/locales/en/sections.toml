@@ -1564,7 +1564,7 @@ en_hash = "c86664ea1120"
 file = "src/agents_harness/template/AGENTS.md.seed"
 ja = "説明の書き方"
 en = "how-to-write-explanations"
-ja_hash = "641d7153abe4"
+ja_hash = "1bae3500c724"
 en_hash = "cf3c1d29973e"
 
 [[section]]
@@ -1690,7 +1690,7 @@ en_hash = "1c24ae8df7b9"
 file = "src/agents_harness/template/docs/adr/0001-agents-md-points-to-harness-headings.md.seed"
 ja = "根拠却下した案"
 en = "rationale-and-rejected-options"
-ja_hash = "6de7541364c7"
+ja_hash = "fbf287f5ebd3"
 en_hash = "df76db08174e"
 
 [[section]]
@@ -1725,7 +1725,7 @@ en_hash = "aab197387060"
 file = "src/agents_harness/template/docs/adr/0002-permissions-live-in-the-project.md.seed"
 ja = "根拠却下した案"
 en = "rationale-and-rejected-options"
-ja_hash = "e3d51a67a3b4"
+ja_hash = "f879da86c024"
 en_hash = "8db8574e2e07"
 
 [[section]]
@@ -1746,7 +1746,7 @@ en_hash = "5b42095bcd56"
 file = "src/agents_harness/template/docs/adr/README.md.seed"
 ja = "書き方"
 en = "how-to-write"
-ja_hash = "902486e71bb4"
+ja_hash = "f023157b7910"
 en_hash = "3e84a36923bd"
 
 [[section]]
