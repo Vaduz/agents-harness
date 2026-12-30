@@ -559,7 +559,16 @@ fn written_settings_stay_above_an_added_comment() {
         let wanted = format!("{flow}[tasks]\nflow = \"push\"\n# added\n{method}");
         assert!(out.contains(&wanted), "{lang}");
         // A second key of the table is written after the first, not below its own commented line. In either order, both
-        // stand above the added comment.
+        // stand above the added comment. The rule applies in that place, and the comment the template added above the
+        // line after it arrives by the rule for a text only the template changed.
+        let both = set(&ours, "tasks.merge_method", "\"rebase\"");
+        let out = merged(&both, base, &theirs).unwrap_or_else(|| panic!("{lang}: not merged"));
+        let next = row(base, "# push_check = ");
+        let written = "[tasks]\nflow = \"push\"\nmerge_method = \"rebase\"\n";
+        assert!(
+            out.contains(&format!("{flow}{written}# added\n{method}# added\n{next}")),
+            "{lang}"
+        );
         for keys in [[0, 1], [1, 0]] {
             let ours = keys
                 .iter()
@@ -673,9 +682,19 @@ fn a_heading_added_below_the_written_settings_keeps_them_in_their_table() {
             &format!("{flow}# added\n"),
             &format!("{flow}# added\n# [newtable]\n"),
         );
+        // A heading of another table of the template among the lines of the repository.
+        let launch = "[launch]\nmin_workers = 3\n";
+        let alone = sub(base, flow, &format!("{flow}{launch}"));
+        let after = sub(&ours, "flow = \"push\"\n", &format!("flow = \"push\"\n{launch}"));
         for (ours, theirs, wanted) in [
             (&own, &theirs, "[tasks]\nflow = \"push\"\n[own]\n# added\n"),
             (&ours, &new, "[tasks]\nflow = \"push\"\n# added\n# [newtable]\n"),
+            (&alone, &theirs, "[launch]\nmin_workers = 3\n# added\n"),
+            (
+                &after,
+                &theirs,
+                "[tasks]\nflow = \"push\"\n[launch]\nmin_workers = 3\n# added\n",
+            ),
         ] {
             let out = merged(ours, base, theirs).unwrap_or_else(|| panic!("{lang}: not merged"));
             assert!(out.contains(&format!("{flow}{wanted}{method}")), "{lang}");
