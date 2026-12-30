@@ -283,8 +283,8 @@ en_hash = "cee37180a0a1"
 file = "src/agents_harness/docs/configuration.md"
 ja = "表示の言語"
 en = "the-display-language"
-ja_hash = "7c5b1daa5397"
-en_hash = "ad99bebce583"
+ja_hash = "888d96c39acd"
+en_hash = "79d3d1699372"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
@@ -297,8 +297,8 @@ en_hash = "862cfbba8f0b"
 file = "src/agents_harness/docs/configuration.md"
 ja = "エージェントの間のメッセージの言語"
 en = "the-language-of-messages-between-agents"
-ja_hash = "be0051046f16"
-en_hash = "aa894d3eb126"
+ja_hash = "7dc79ef2ed14"
+en_hash = "b6f3fc1cdd82"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"

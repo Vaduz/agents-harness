@@ -1,8 +1,8 @@
 //! Decision table for `harness watch` (`--once`, the loop, the events log, the sections of the machine, the quota, the pull, the servers, and the bar of a session), apart from the scenes that check `sessions` as well, which are in `watch_sessions`.
 
 use super::support::{
-    CONFIG, FakeClone, MACHINE_OFF, bar_of, claude_record, codex_calls, command, listing, put_live_session, run, setup,
-    setup_with,
+    CONFIG, FakeClone, MACHINE_OFF, bar_of, claude_record, codex_calls, command, has_japanese, listing,
+    put_live_session, run, setup, setup_with,
 };
 use crate::common;
 use crate::common::{EVENT_LIMIT, Scratch, text, write_exec};
@@ -297,7 +297,8 @@ fn watch_once_started_then(
     signal: i32,
     settle: Duration,
 ) -> (Option<i32>, Vec<String>) {
-    let watch = stream(command(root, &["watch", "--sample", "1"], path, home, "en"));
+    // The display language is Japanese: the lines waited for and the log are English all the same.
+    let watch = stream(command(root, &["watch", "--sample", "1"], path, home, "ja"));
     let mut printed = lines_until(&watch.lines, "started");
     std::thread::sleep(settle);
     watch.signal(signal);
@@ -354,6 +355,7 @@ fn the_watch_writes_the_events_log_outside_the_clone_and_ends_it_with_a_stop_and
             .all(|line| line.contains("\"mark\"") && line.contains("\"text\"")),
         "{screen}"
     );
+    assert!(screen.contains("started") && !has_japanese(&screen), "{screen}");
 
     // Failing example: with `events = false` the directory is not made, and the watch still starts and stops.
     let off = Scratch::new("watch-events-off");

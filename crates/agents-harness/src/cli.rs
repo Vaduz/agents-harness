@@ -2164,6 +2164,15 @@ fn not_ported(what: &str) -> i32 {
     2
 }
 
+/// Makes `harness watch` speak English from its first line. `main` calls it before the handover to the clone's bootstrap, which writes its notices while the
+/// command is still `args`. `-h` stays in the display language (`watch` takes it only as its first argument)
+/// (→ docs/decisions/i18n.md#harness-watch-の画面とイベントログは表示の言語に依らず英語にする).
+pub fn force_english_before_handover(args: &[String]) {
+    if args.first().is_some_and(|first| first == "watch") && !args::wants_help(&args[1..]) {
+        i18n::language::force_english();
+    }
+}
+
 /// Starts a subcommand and returns the exit code.
 pub fn run(args: &[String]) -> i32 {
     let Some(first) = args.first() else {
@@ -2222,6 +2231,7 @@ pub fn run(args: &[String]) -> i32 {
         return 0;
     }
     // The notices and results of `harness message` and `harness tasks` are English whatever the display language is (`--help` stays in the display language).
+    // `watch` is English too, and is fixed earlier (`force_english_before_handover`).
     let asks_help = match command.name {
         "message" => crate::message::cli::args::wants_help(rest),
         "tasks" => crate::tasks::cli::args::wants_help(rest),

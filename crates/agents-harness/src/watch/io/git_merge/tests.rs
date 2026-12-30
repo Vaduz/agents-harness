@@ -20,6 +20,27 @@ fn diverged() -> Trio {
     repo
 }
 
+/// The merge commit of a pull runs `commit-msg`, where the harness runs itself, and what it says reaches the event log.
+#[cfg(unix)]
+#[test]
+fn the_hooks_of_the_merge_are_told_to_speak_english_and_no_other_git_call_is() {
+    let repo = diverged();
+    let hook = repo.watched.join(".git/hooks/commit-msg");
+    crate::process::test_exec::write_exec(&hook, "#!/bin/sh\necho \"language=$AGENTS_HARNESS_LANG\" >&2\nexit 1\n");
+    let failed = merge(&repo.watched, "origin/main").expect_err("the hook refuses");
+    assert!(failed.output.contains("language=en"), "{}", failed.output);
+    // The pair: a commit made any other way keeps what the process has (the test run sets no `en`).
+    fs::write(repo.watched.join("other.txt"), "x\n").unwrap();
+    git(&repo.watched, &["add", "other.txt"]);
+    let other = try_git(&repo.watched, &["commit", "-m", "other"]);
+    let inherited = std::env::var("AGENTS_HARNESS_LANG").unwrap_or_default();
+    assert!(
+        other.stderr.contains(&format!("language={inherited}\n")),
+        "{}",
+        other.stderr
+    );
+}
+
 fn lock_index(dir: &Path) {
     fs::write(dir.join(".git/index.lock"), "").unwrap();
 }
@@ -79,7 +100,7 @@ fn a_conflict_someone_else_started_after_we_looked_is_not_aborted_on_128() {
     let mut failed = Failed {
         ours: resolve(&repo.watched, "origin/main"),
         before,
-        merged: try_with(&repo.watched, &["merge", "--no-edit", "origin/main"], false, MERGE),
+        merged: try_merge(&repo.watched, "origin/main"),
     };
     assert_eq!(failed.merged.code, Some(128));
     assert_eq!(roll_back(&repo.watched, &failed).undone, Undone::Left);
