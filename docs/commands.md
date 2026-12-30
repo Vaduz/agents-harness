@@ -1520,7 +1520,7 @@ clone の外に保存した記録（担当・保管した会話・予定）が�
 - adopt は、記録の場所に別の clone があるときは引き継がない。この clone のものと確定できない記録は、予定の承認を引き継がない。
 - adopt と --check は、記録が一致する理由を表示する。一致するものが無い記録も、名前を指定すれば引き継ぐので、持ち主が確認してから実行する。
 - 誤って引き継いだときは、adopt が表示した <key>-before-adopt-<時刻> を adopt すると取り消せる。
-- clone を移した後、Organizer の clone でセッションを始めるか harness tasks list を実行するまで、Worker の会話は保管しない。その後の Stop で最初から保管する。その前に終わったセッションは harness recall import で取り込む。
+- clone を移した後は、新しい場所の記録の持ち主を記録するまで、Organizer の clone を含め、どの clone の会話も保管しない。持ち主を記録するのは、Organizer の clone で始めた Claude Code のセッションと、そこで実行する harness tasks list などのコマンド（Codex のセッションの開始では記録しない）。その後の Stop で最初から保管する。その前に終わったセッションは harness recall import で取り込む。
 
 何も削除しない。退避した記録と、書き換える前のログは agents-harness/set-aside/ に残る（XDG_STATE_HOME の下。無ければ ~/.local/state の下）。
 

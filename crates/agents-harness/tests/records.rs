@@ -623,6 +623,11 @@ fn records_of_another_repository_left_without_a_claim_are_not_taken_by_a_clone_t
         .has("records set-aside")
         .has(&format!("records adopt {key_p}"))
         .lacks(" 7 ");
+    // Taking them as this clone's says that nothing shows they are.
+    world
+        .run(&second, &format!("records adopt {key_p} --check"))
+        .ok()
+        .has("注意");
     // The Worker's clone is told that the commands are not its to run, for the records at the former place too.
     world
         .run(&worker, "tasks brief")

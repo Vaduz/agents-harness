@@ -70,7 +70,7 @@ pub fn set_aside_verb(check: bool) -> i32 {
 /// `adopt <own key>`: confirms that the records under the key are this clone's, whoever the claim names.
 fn confirm_verb(dirs: &Dirs, view: &View, check: bool) -> i32 {
     if let Standing::Foreign(why) = view.standing {
-        for line in match_lines(own_match(why), why == Why::Other) {
+        for line in match_lines(own_match(why), why != Why::SameOrigin) {
             println!("{line}");
         }
     }

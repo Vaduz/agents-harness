@@ -248,8 +248,9 @@ watch がディスクの空きが少ないと知らせたとき（→
   自分のものだと確認してから実行する。
 - 誤って引き継いだときは、`adopt` が表示した `<key>-before-adopt-<時刻>` を `adopt` すると取り消せる。引き継いだ後に書いた
   行は残り、引き継いだ元はもう一度引き継げる。
-- clone を移した後、Organizer の clone でセッションを始めるか `harness tasks list` を実行するまで、Worker の会話は保管しない。
-  その後の Stop で最初から保管する。その前に終わったセッションは `harness recall import` で取り込む。
+- clone を移した後は、新しい場所の記録の持ち主を記録するまで、Organizer の clone を含め、どの clone の会話も保管しない。持ち主を
+  記録するのは、Organizer の clone で始めた Claude Code のセッションと、そこで実行する `harness tasks list` などのコマンドである
+  （Codex のセッションの開始では記録しない）。その後の Stop で最初から保管する。その前に終わったセッションは `harness recall import` で取り込む。
 - 予定の承認は、この clone のものと確定できる記録からだけ引き継ぐ。そうでないときは `harness schedule approve` で承認し直す。
 - 持ち主を確認しないバージョンのハーネス（v3.0.1 まで）は、別のリポジトリの記録も表示し、書き足す。同じマシンの clone を全部
   バージョンアップする。

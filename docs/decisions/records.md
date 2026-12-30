@@ -103,7 +103,8 @@ clone の外に保存する記録（担当・保管した会話・決まった�
   - 記録が無い key でも、この clone が移ってきたか、claim が別の clone を指すときは、claim できない書き手（Worker の clone・
     Stop のフック・watch）は書かない。書くと claim の無い記録になり、移ってきた clone では、自分の記録が別のものと判定される。
     Stop は保管せず、失敗の記録に 1 行を足す。読んだ位置を残さないので、claim の後の Stop は会話を最初から保管する。claim の
-    前に終わったセッションは、`recall import` で取り込む。
+    前に終わったセッションは、`recall import` で取り込む。Organizer の clone の Stop も同じく待つ。Codex には SessionStart のフックが
+    無いので、Codex だけを使うリポジトリでは、待ちはコマンドで終わる。
   - doctor の C11 は、SessionStart を使い捨てのリポジトリで実行するので、状態のディレクトリも使い捨てのものを渡す。
   - watch はどのリポジトリの claim も書かず、記録の場所を別のリポジトリが使っている記録は、知らせにも配信にも使わない。
   - Worker の clone のコマンドは claim を読むだけ。`--check`・`-h`・`harness records` のように、何も書かないと説明する形は claim しない。

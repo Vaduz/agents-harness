@@ -322,8 +322,9 @@ The steps and rules are these.
   run it after the owner has confirmed that they are theirs.
 - A wrong adoption is taken back with `adopt` of the `<key>-before-adopt-<time>` that `adopt` printed. Lines written since stay,
   and the records that were taken can be adopted again.
-- After a clone is moved, the conversations of Workers are not saved until a session is started, or `harness tasks list` is run,
-  in the Organizer's clone. A Stop after that saves them from their beginning. A session that ended before is taken with
+- After a clone is moved, no conversation of any clone is saved, the Organizer's clone included, until it is recorded whose the
+  records of the new place are. A Claude Code session started in the Organizer's clone records it, and so does a command such as
+  `harness tasks list` run there (starting a Codex session does not). A Stop after that saves them from their beginning. A session that ended before is taken with
   `harness recall import`.
 - Approvals of the schedule are carried over only from records that certainly are this clone's. Otherwise approve the requests
   again with `harness schedule approve`.

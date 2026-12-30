@@ -2099,7 +2099,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         // - adopt does not take records when another clone stands where they were kept. Records that are not certainly those of this clone do not bring the approvals of the schedule along.
         // - adopt and --check show why the records match. Records that nothing matches are also taken when their name is given, so run it after the owner has confirmed.
         // - A wrong adoption is taken back with adopt of the <key>-before-adopt-<time> that adopt printed.
-        // - After a clone is moved, the conversations of Workers are not saved until a session is started, or harness tasks list is run, in the Organizer's clone. A Stop after that saves them from their beginning. A session that ended before is taken with harness recall import.
+        // - After a clone is moved, no conversation of any clone is saved, the Organizer's clone included, until it is recorded whose the records of the new place are. A Claude Code session started in the Organizer's clone records it, and so does a command such as harness tasks list run there (starting a Codex session does not). A Stop after that saves them from their beginning. A session that ended before is taken with harness recall import.
         //
         // Nothing is deleted. Records that were set aside, and the logs from before a rewrite, stay under agents-harness/set-aside/ (under XDG_STATE_HOME, or under ~/.local/state when it is not set).
         //

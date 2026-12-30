@@ -72,7 +72,7 @@ fn for_place(mut text: String, place: &Place) -> String {
 pub fn not_claimed(view: &View) -> String {
     msg!(
         "records.not_claimed_yet",
-        "{key} の記録の持ち主がまだ記録されていないので、この clone からは保管しない。Organizer の clone でセッションを始めるか harness tasks list を実行した後に、実行し直す",
+        "{key} の記録の持ち主がまだ記録されていないので、この clone からは保管しない。Organizer の clone で Claude Code のセッションを始めるか harness tasks list を実行した後に、実行し直す",
         key = view.key
     )
 }

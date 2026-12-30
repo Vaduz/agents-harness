@@ -13116,12 +13116,12 @@ source = "5f4d01b5257d"
 text = "Note: the records of another repository that used this path name this conversation. Continuing it brings the content of that repository's conversation into this work"
 
 [records.not_claimed_yet]
-source = "54de13f01c38"
-text = "nothing records yet whose the records under {key} are, so this clone does not save there. Run it again after a session was started, or harness tasks list was run, in the Organizer's clone"
+source = "c080791bdc64"
+text = "nothing records yet whose the records under {key} are, so this clone does not save there. Run it again after a Claude Code session was started, or harness tasks list was run, in the Organizer's clone"
 
 [records.not_saved_yet]
-source = "370a400c60cd"
-text = "nothing records yet whose the records of this place are, so the conversation was not saved. It is saved from its beginning at a Stop after a session was started, or harness tasks list was run, in the Organizer's clone"
+source = "73f2c0655f82"
+text = "nothing records yet whose the records of this place are, so the conversation was not saved. It is saved from its beginning at a Stop after a Claude Code session was started, or harness tasks list was run, in the Organizer's clone"
 
 [records.match_nobody]
 source = "1ea0b6be500b"

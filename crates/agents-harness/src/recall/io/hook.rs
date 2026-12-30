@@ -87,7 +87,7 @@ fn not_kept(dirs: &Dirs, root: &Path) -> Option<String> {
     crate::records::io::access::held(&view).then(|| {
         crate::msg!(
             "records.not_saved_yet",
-            "この場所の記録の持ち主がまだ記録されていないので、会話を保管しなかった。Organizer の clone でセッションを始めるか harness tasks list を実行した後の Stop で、最初から保管する"
+            "この場所の記録の持ち主がまだ記録されていないので、会話を保管しなかった。Organizer の clone で Claude Code のセッションを始めるか harness tasks list を実行した後の Stop で、最初から保管する"
         )
     })
 }
