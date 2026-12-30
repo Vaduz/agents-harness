@@ -694,7 +694,7 @@ mod tests {
         assert_eq!(pane.sent(), keys_of(&["-l /model", "Enter"]));
     }
 
-    // A conversation with no turn gets no confirmation after `s`, and its transcript may quote the title of one: `Enter` there would go into the input box.
+    // The confirmation does not always come after `s`, even in a conversation with history (measured, docs/decisions/restart.md), and the transcript may quote its title: `Enter` there would go into the input box.
     #[test]
     fn enter_goes_to_the_switch_dialog_only_while_it_is_open() {
         let dialog = sample("claude", "2.1.332", "model-switch-dialog");
