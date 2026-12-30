@@ -256,7 +256,7 @@ file = "src/agents_harness/docs/configuration.md"
 ja = "watch-の節"
 en = "the-watch-section"
 ja_hash = "170c135d193c"
-en_hash = "0f2ea189a496"
+en_hash = "2b0ad094ba5c"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
@@ -2160,7 +2160,7 @@ file = "src/agents_harness/docs/code-checks.md"
 ja = "カバレッジのツールと実行"
 en = "tools-and-runs-of-coverage"
 ja_hash = "8c19a08336dc"
-en_hash = "f2ce8b2908a1"
+en_hash = "9d41295b89cb"
 
 [[section]]
 file = "src/agents_harness/docs/code-checks.md"
