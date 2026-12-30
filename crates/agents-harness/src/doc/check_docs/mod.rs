@@ -34,6 +34,7 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 use super::common;
 use crate::config::{self, value::Value};
 use crate::delivery;
+use crate::doc::exemptions;
 use crate::languages;
 use crate::msg;
 use crate::pin;
@@ -58,7 +59,7 @@ pub fn description() -> String {
 - Node.js のリポジトリでは、`bun run <名前>` などの <名前> が package.json の scripts にある。
 
 ファイルを指定しないときは、次も確認する:
-- コードに書いた `<文書>#<見出し>` の参照先が存在する。コードと設定ファイルのコメントでは、バッククォートのパス、.md の名前、指した名前も存在する。コメントで文書を指すときは見出しも書く（目次 [docs] index とルートの README.md を指すだけなら不要）。コードの対象は [docs] code_extensions。
+- コードに書いた `<文書>#<見出し>` の参照先が存在する。コードと設定ファイルのコメントでは、バッククォートのパス、.md の名前、指した名前も存在する。コメントで文書を指すときは見出しも書く（目次 [docs] index と、ルートの README.md・CLAUDE.md を指すだけなら不要）。コードの対象は [docs] code_extensions。
 - コメントの `ADR NNNN` がこのリポジトリに無ければ、`<リポジトリ名> の ADR NNNN` と書いてある（[docs] require_adr_qualifier、既定は true）。
 - [docs] roots（既定は docs）の直下の .md の、[docs] index_heading_depth の深さ（既定は 2）までの見出しが、すべて目次（[docs] index、既定は AGENTS.md）からリンクされている（[docs] require_index_coverage、既定は true）。
 - ADR（[docs] adr_dir、既定は docs/adr）について、ステータスと一覧が一致し、参照元からの逆リンクがあり、番号が重複していない。重複は `harness adr-next <slug>` で番号を取り直して直す。
@@ -67,6 +68,7 @@ pub fn description() -> String {
 - コードブロックの中。インラインコードの中のリンク。
 - 存在しなくてよいと [docs.path_placeholders] に理由つきで書いたパス。scripts の名前は [docs.script_placeholders]。
 - [docs.exempt] と [docs.exempt_dirs] に書いたファイル。コメントの参照と ADR のチェックからも外れる。
+- 上の表の項目は、理由が空なら適用しない。表と項目を 1 行で示す。
 - このリポジトリに無いディレクトリ（言語のツール、使っていない seed、以前の構成）の中を指す参照。件数は最初の要約行に出る。
 - ハーネスが配ったファイルの中（参照先としては存在するものとして扱う）。
 
@@ -269,7 +271,7 @@ pub fn main(args: &[String]) -> i32 {
         );
         return 0;
     }
-    let excluded = common::table(&values, "EXEMPT").len() + common::table(&values, "EXEMPT_DIRS").len();
+    let excluded = exemptions::keys(&values, "EXEMPT").len() + exemptions::keys(&values, "EXEMPT_DIRS").len();
     let narrowed = !targets_given.is_empty();
     let targets = if narrowed {
         targets_given
@@ -281,7 +283,9 @@ pub fn main(args: &[String]) -> i32 {
     if as_json {
         summary::print_json(&found, &gone);
     } else {
-        summary::print_text(&found, targets.len(), excluded, &gone);
+        let tables = ["PATH_PLACEHOLDERS", "SCRIPT_PLACEHOLDERS"];
+        let notes = exemptions::notes(&values, &[exemptions::LEFT_OUT, tables].concat());
+        summary::print_text(&found, targets.len(), excluded, &gone, &notes);
     }
     i32::from(!found.problems.is_empty())
 }

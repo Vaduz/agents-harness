@@ -8,7 +8,6 @@ use std::sync::LazyLock;
 use regex::Regex;
 
 use super::read;
-use crate::config::value::Value;
 use crate::doc::common;
 use crate::pytext;
 
@@ -88,16 +87,6 @@ pub(super) fn count_claim_re(units: &[String]) -> Option<Regex> {
         return None;
     }
     Regex::new(&format!(r"(?:\d{{2,}}|[2-9]){}*(?:{})", pytext::SPACE, body.join("|"))).ok()
-}
-
-/// The identifiers declared with a reason (`[docs.identifier_placeholders]`). One with an empty reason is not regarded
-/// as declared.
-pub(super) fn declared_identifiers(values: &[(String, Value)]) -> BTreeSet<String> {
-    common::table(values, "IDENTIFIER_PLACEHOLDERS")
-        .into_iter()
-        .filter(|(_, why)| !pytext::strip(&common::value_text(why)).is_empty())
-        .map(|(name, _)| name)
-        .collect()
 }
 
 #[cfg(test)]

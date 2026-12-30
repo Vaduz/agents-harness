@@ -4,24 +4,13 @@
 use std::path::Path;
 
 use crate::config::value::Value;
-use crate::doc::common;
+use crate::doc::{common, exemptions};
 use crate::process;
-use crate::pytext;
-
-/// The directories whose prose is not checked (`[docs.terms_exempt_dirs]`). A prefix with an empty reason is not
-/// regarded as declared.
-pub fn exempt_dirs(values: &[(String, Value)]) -> Vec<String> {
-    common::table(values, "TERMS_EXEMPT_DIRS")
-        .into_iter()
-        .filter(|(_, why)| !pytext::strip(&common::value_text(why)).is_empty())
-        .map(|(dir, _)| dir)
-        .collect()
-}
 
 /// The targets when no file is named: all tracked .md files minus `[docs.exempt]`, `[docs.exempt_dirs]`,
 /// `[docs.terms_exempt_dirs]` and the delivered files.
 pub(super) fn terms_targets(values: &[(String, Value)]) -> Vec<String> {
-    let keep = common::not_exempt(&[], &exempt_dirs(values));
+    let keep = common::not_exempt(&[], &exemptions::keys(values, "TERMS_EXEMPT_DIRS"));
     let mut targets: Vec<String> = common::target_docs(values)
         .into_iter()
         .filter(|path| keep(path))

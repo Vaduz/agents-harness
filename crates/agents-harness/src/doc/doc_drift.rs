@@ -14,6 +14,7 @@ use super::slug;
 use crate::config;
 use crate::config::value::Value;
 use crate::delivery;
+use crate::doc::exemptions;
 use crate::languages;
 use crate::msg;
 use crate::process;
@@ -269,6 +270,9 @@ pub fn main(args: &[String]) -> i32 {
             unreadable = common::unreadable_note()
         )
     );
+    for note in exemptions::notes(&values, &exemptions::LEFT_OUT) {
+        println!("  {note}");
+    }
     0
 }
 
