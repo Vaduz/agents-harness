@@ -2209,8 +2209,8 @@ pub fn run(args: &[String]) -> i32 {
     main(rest)
 }
 
-/// The subcommands that say themselves that the settings file cannot be read: `doctor` (item T02), `start` (writes the
-/// warning) and `publish-check` (stops and prints the reason). The hooks do not reach this table's lookup (they return
+/// The subcommands that say themselves that the settings file cannot be read: `doctor` (item T02), `start` and
+/// `publish-check` (both stop and print a reason that names the file). The hooks do not reach this table's lookup (they return
 /// above) and put it in `systemMessage`.
 const SAY_IT_THEMSELVES: &[&str] = &["doctor", "start", "publish-check"];
 

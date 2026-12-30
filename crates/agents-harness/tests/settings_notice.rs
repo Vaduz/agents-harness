@@ -54,7 +54,7 @@ const TABLE: &[(&str, Row)] = &[
     ("link-sweep", Says),
     (
         "start",
-        Exempt("writes the warning itself, and launching it starts tmux"),
+        Exempt("stops and names the file itself (checked with the own words); other arguments start tmux"),
     ),
     ("restart", Says),
     ("workers", Says),
@@ -245,6 +245,21 @@ fn the_commands_that_say_it_in_their_own_words_do_say_it() {
     let path = root.join(SETTINGS).display().to_string();
     let (_, out, _) = run(&root, &["doctor", "--local", "--json"], &no_language());
     assert!(out.contains(&path), "{out}");
+    // `start` needs a repository that has the harness: a layout and a pin.
+    let installed = Scratch::new("settings-notice-start");
+    let installed_root = git_tree(
+        &installed,
+        &[
+            (".agents/harness/tmuxp.yaml", "session_name: t\nwindows: []\n"),
+            (".config/mise/conf.d/agents-harness.toml", "[tools]\n"),
+            (SETTINGS, BROKEN),
+        ],
+    );
+    let (code, out, err) = run(&installed_root, &["start", "--check"], &no_language());
+    let said = format!("{out}{err}");
+    let named = installed_root.join(SETTINGS).display().to_string();
+    assert_eq!(code, Some(1), "{said}");
+    assert!(said.contains(&named) && said.contains("line 2, column"), "{said}");
     let (code, _, err) = run(&root, &["publish-check", "identity"], &no_language());
     assert_eq!(code, Some(1), "{err}");
     assert!(
