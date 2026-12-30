@@ -8,7 +8,7 @@
 だけで、本ファイルを含むそれ以外のドキュメントは全部エージェントのために書いてある。英語版は README.md と docs/en/ にある
 （対と決まりは [docs/development.md / 人向けの文書は日本語が原文で英語の訳を持つ](./docs/development.md#人向けの文書は日本語が原文で英語の訳を持つ)）。
 
-このファイルは毎セッション必ず読み込まれる（Claude も Codex も、共通指示の入口として
+このファイルは毎セッション必ず読み込まれる（Claude も Codex も、共通指示のエントリーポイントとして
 直接読む）。だから指示は置かず、目次だけを持つ。本文は下のリンク先にあり、用のある節へ
 直接飛べる（→ [AGENTS.md は目次だけを持つ](./src/agents_harness/docs/documentation.md#agentsmd-は目次だけを持つ)）。
 
@@ -30,7 +30,7 @@
 
 ## 複数のエージェントで作業する
 
-1 つのリポジトリを複数のエージェントで同時に回すときの形
+1 つのリポジトリで複数のエージェントを同時に動かすときの形
 （→ [src/agents_harness/docs/multi-agent.md](./src/agents_harness/docs/multi-agent.md#複数のエージェントで作業する)）。
 
 - [clone ごとに 1 エージェント](./src/agents_harness/docs/multi-agent.md#clone-ごとに-1-エージェント)
@@ -95,7 +95,7 @@
 
 ## ハーネスの構造
 
-package の名前・ソースの置き場・TypeScript のチェッカー・サブコマンドと入出力の規則。テストのファイルの分け方は
+package の名前・ソースのディレクトリ・TypeScript のチェッカー・サブコマンドと入出力の規則。テストのファイルの分け方は
 「ファイルとディレクトリは意味空間で分ける（階層的抽象化）」にある
 （→ [docs/architecture.md](./docs/architecture.md#ハーネスの構造)）。
 
@@ -111,7 +111,7 @@ package の名前・ソースの置き場・TypeScript のチェッカー・サ�
 ## 派生リポジトリへの配布
 
 派生リポジトリがハーネスを受け取り、固定したバージョンを起動し、バージョンアップする仕組み。ハーネスを起動できないときの
-ふるまいは、bootstrap の分が「bootstrap」に、hook（guard を含む）の分が「フックの設定」にある。派生リポジトリの CI がハーネスを入れる方法は「配布の方式」にある
+ふるまいは、bootstrap の分が「bootstrap」に、フック（guard を含む）の分が「フックの設定」にある。派生リポジトリの CI がハーネスを入れる方法は「配布の方式」にある
 （→ [docs/distribution.md](./docs/distribution.md#派生リポジトリへの配布)）。
 
 - [配布の方式](./docs/distribution.md#配布の方式)
@@ -143,7 +143,7 @@ package の名前・ソースの置き場・TypeScript のチェッカー・サ�
 
 ## 実物の Claude と Codex を測る
 
-実物のホストを、ユーザの設定とは別の置き場で起動して測るときの手順
+実物のホストを、ユーザの設定とは別のディレクトリで起動して測るときの手順
 （→ [docs/host-measurement.md](./docs/host-measurement.md#実物の-claude-と-codex-を測る)）。
 
 - [隔離する対象](./docs/host-measurement.md#隔離する対象)
@@ -157,7 +157,7 @@ package の名前・ソースの置き場・TypeScript のチェッカー・サ�
 
 ## ユーザ向けの文書
 
-ハーネスを使う人が読む文書。README.ja.md が機能を紹介し、導入・バージョンアップ・dashboard の手順と参照は次の 3 文書に、下位コマンドの一覧は生成した 1 文書に、doctor の項目ごとの内容と詳細は 1 文書にある。dashboard の pull の条件と
+ハーネスを使う人が読む文書。README.ja.md が機能を紹介し、導入・バージョンアップ・dashboard の手順と参照は次の 3 文書に、サブコマンドの一覧は生成した 1 文書に、doctor の項目ごとの内容と詳細は 1 文書にある。dashboard の pull の条件と
 blocked は「clone グループ」に、バージョンアップで tmux の配置を更新する手順は「seed の更新を受け取る」にある
 （→ [docs/install.md](./docs/install.md#ハーネスのインストール)・[docs/upgrade.md](./docs/upgrade.md#バージョンアップ)・[docs/dashboard.md](./docs/dashboard.md#dashboardharness-watch)・[docs/commands.md](./docs/commands.md#コマンドリファレンス)・[docs/doctor.md](./docs/doctor.md#doctor-の項目)）。
 
@@ -228,7 +228,7 @@ blocked は「clone グループ」に、バージョンアップで tmux の配
 
 ## 止めるフックと止めないフック
 
-止める側と止めない側の分け方と、判定を持っていける形に閉じる理由
+止める側と止めない側の分け方と、guard の固有の値を設定に書く理由
 （→ [src/agents_harness/docs/hooks.md](./src/agents_harness/docs/hooks.md#止めるフックと止めないフック)）。
 
 - [操作を止めるフックは PreToolUse の guard だけ](./src/agents_harness/docs/hooks.md#操作を止めるフックは-pretooluse-の-guard-だけ)
@@ -241,7 +241,7 @@ blocked は「clone グループ」に、バージョンアップで tmux の配
 
 ## 点検とチェック
 
-点検の観点の値と項目の状態、判定表の作り方、commit を止めるかどうか
+点検の観点の値と項目の状態、テーブルテストの作り方、commit を止めるかどうか
 （→ [src/agents_harness/docs/checks.md](./src/agents_harness/docs/checks.md#点検とチェック)）。
 
 - [doctor の観点と項目の状態](./src/agents_harness/docs/checks.md#doctor-の観点と項目の状態)
@@ -255,7 +255,7 @@ blocked は「clone グループ」に、バージョンアップで tmux の配
 
 ## 言語ガードとツール
 
-その言語が無いリポジトリで道具を黙らせる仕組みと、道具のバージョンと導入
+その言語が無いリポジトリでツールを実行しない仕組みと、ツールのバージョンと導入
 （→ [src/agents_harness/docs/languages.md](./src/agents_harness/docs/languages.md#言語ガードとツール)）。
 
 - [言語の有無の判定](./src/agents_harness/docs/languages.md#言語の有無の判定)
@@ -271,7 +271,7 @@ blocked は「clone グループ」に、バージョンアップで tmux の配
 
 ## コードのチェック
 
-言語ごとのコードの検査で、commit を止めるもの
+言語ごとのコードのチェックで、commit を止めるもの
 （→ [src/agents_harness/docs/code-checks.md](./src/agents_harness/docs/code-checks.md#コードのチェック)）。
 
 - [テストのカバレッジ](./src/agents_harness/docs/code-checks.md#テストのカバレッジ)
@@ -279,7 +279,7 @@ blocked は「clone グループ」に、バージョンアップで tmux の配
 
 ## 用語と文体
 
-使う語の正本と、文体の規則
+使う語の定義と、文体の規則
 （→ [src/agents_harness/docs/terms.md](./src/agents_harness/docs/terms.md#用語と文体)）。
 
 - [文体](./src/agents_harness/docs/terms.md#文体)

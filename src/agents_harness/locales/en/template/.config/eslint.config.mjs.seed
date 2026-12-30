@@ -1,27 +1,26 @@
-// A skeleton that holds only the "shape" of the rules. What is here is only the shape of **how to write** them, and
-// the names of the layers are the examples `<layer-a>` / `<layer-b>`. Read them as the layers of your own repository.
+// An example of how to write the lint rules. The names of the layers, `<layer-a>` / `<layer-b>`, are placeholders,
+// so rewrite them into the names of the layers of your own repository before use.
 //
-// **This file is live** (it does not need to be copied. If you do not use Node, you may delete it).
-//   lint is `eslint . -c .config/eslint.config.mjs --max-warnings 0`.
-//   Before using it, rewrite `<layer-a>` / `<layer-b>` into the names of the layers of your own repository.
+// This file is applied as it is placed. In a repository that does not use Node, you may delete it.
+// Run lint with `eslint . -c .config/eslint.config.mjs --max-warnings 0`.
 //
-// The threshold numbers are example values (49 lines per function, complexity 14, 400 lines per file). Decide them
-// again for your own repository. The numbers of eslint are **allowed maximums**, so "fail at 50 lines" is written 49.
+// The thresholds are example values. Decide the values of your own repository and rewrite them.
+// The numbers of eslint are allowed maximums, so write 49 to report an error at 50 lines.
 
 import path from 'node:path';
 import { defineConfig } from 'eslint/config';
 import tseslint from 'typescript-eslint';
 
-/** An example that stops imports across layers.
- *  Decide one direction, and let only the outer side pull in the inner side (the inner side does not know the outer side).
- *  Deep paths do not match `*`, so `**` is listed too (`@/x/a/b` does not match `@/x/*`). */
+/** An example that reports imports across layers as errors.
+ *  Decide one direction of dependency, so that only the outer layer can import the inner layer.
+ *  `*` does not match deep paths, so `**` is listed too (`@/x/a/b` does not match `@/x/*`). */
 const NO_OUTER_FROM_INNER = {
   group: ['@/<layer-b>/*', '@/<layer-b>/**'],
   message: '<layer-a> does not import <layer-b> (the direction is <layer-a> ← <layer-b>).',
 };
 
-/** An example that limits relative imports within a group to `./`.
- *  If `../` is allowed, crossing a boundary can no longer be seen from the look of the import. */
+/** An example that limits relative imports to `./` within one group of directories.
+ *  If `../` is allowed, the import statement no longer shows whether the import crosses a boundary. */
 const NO_PARENT_RELATIVE = {
   group: ['../*', '../**'],
   message: 'Relative imports are ./ only. To cross groups or layers, write @/....',
@@ -29,7 +28,7 @@ const NO_PARENT_RELATIVE = {
 
 export default defineConfig(
   {
-    // Generated files and the temporary area are not scanned. If you forget to exclude tmp/, lint fails on throwaway code
+    // Generated files and working files are not targeted. Without excluding tmp/, lint fails on throwaway code
     // (→ .agents/skills/tmp-workspace/SKILL.md#exclude-tmp-from-the-checks).
     ignores: ['node_modules/**', 'tmp/**', 'dist/**', 'build/**'],
   },
@@ -44,7 +43,7 @@ export default defineConfig(
       },
     },
   },
-  // ── Basic policy for all code ─────────────────────
+  // ── Rules applied to all code ─────────────────────
   {
     files: ['**/*.ts', '**/*.tsx'],
     rules: {
@@ -53,33 +52,32 @@ export default defineConfig(
     },
   },
   // ── The size of functions and files ──────────────────────
-  // If "leave the decision to extract to people", functions over 100 lines pile up, so a machine stops them.
-  // Blank lines and comments are not counted (it would defeat the purpose if writing explanations moved you toward the threshold).
+  // If splitting is left only to people's judgment, functions over 100 lines increase, so exceeding the limit is an error.
+  // Blank lines and comments are not counted, so that writing explanations does not move you toward the threshold.
   {
     rules: {
       complexity: ['error', 14],
       'max-lines-per-function': ['error', { max: 49, skipBlankLines: true, skipComments: true }],
     },
   },
-  // In tests, the nesting of describe / it is itself the structure, so complexity cannot be measured by the length of functions.
+  // In tests, the nesting of describe and it is the structure, so complexity cannot be measured by the length of functions.
   {
     files: ['**/*.test.ts', '**/*.test.tsx', '**/*.spec.ts', '**/*.spec.tsx'],
     rules: { 'max-lines-per-function': 'off' },
   },
-  // Where one function for a whole screen is legitimate, absorb it with a separate threshold.
+  // .tsx, where a whole screen is sometimes written as one function, uses a separate threshold.
   {
     files: ['**/*.tsx'],
     rules: {
       'max-lines-per-function': ['error', { max: 149, skipBlankLines: true, skipComments: true }],
-      // The limit for functions alone cannot stop the form "line up 15 functions of under 149 lines",
-      // so the length of the whole file is also checked.
+      // The limit for functions alone cannot report a file that lines up many functions shorter than the limit,
+      // so the length of the whole file is checked too.
       'max-lines': ['error', { max: 400, skipBlankLines: true, skipComments: true }],
     },
   },
   // ── The boundaries of layers ────────────────────────────
-  // `no-restricted-imports` of the flat config is replaced **for the whole rule** by the later one.
-  // When splitting blocks for each layer, list all the patterns each block needs
-  // (those of the earlier blocks are not carried over).
+  // In a flat config, `no-restricted-imports` of a later block replaces the setting of an earlier block for the whole rule.
+  // When splitting blocks for each layer, list all the patterns each block needs.
   {
     files: ['<layer-a>/**/*.ts', '<layer-a>/**/*.tsx'],
     rules: {

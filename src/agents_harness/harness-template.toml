@@ -413,6 +413,7 @@ blobs = [
   "db149960cf07002c0ed7af54c47f6baf0e94c693",
 ]
 ".config/eslint.config.mjs" = [
+  "4f610106a459741f4c052fc868b0d56bf7666aca",
   "c40367e8a394af63e146ac4dfecd5dc223d2ce7c",
   "239b49d09e2cd5fa82a3cf14dcced58b44edd60f",
   "21a4abbf8f97d5b7e089bc9e947e2dbb2811af39",
@@ -424,9 +425,11 @@ blobs = [
   "1ffd453877d4a5bf25962a80a7c13b23268e4e78",
 ]
 ".config/prettierignore" = [
+  "c31a770815b6566ca60207ccf26f61bec177f8b2",
   "16a20e5264e20c0d419f014b57108f17b4fddc6f",
 ]
 ".gitignore" = [
+  "656771037bbd69990a6b8c44f85e3c6594ba36d0",
   "db1108ec1051abd7c452a01d13874afb58ba0168",
   "2205aaad02a212cd76a95df547ae7d7def028036",
   "4961857ca9f5195508f0eaff557534e890fe06eb",
@@ -439,6 +442,7 @@ blobs = [
   "81780d50ab16386bc1b13aa87cb1d49a54cfc10b",
 ]
 "AGENTS.md" = [
+  "4acbe4fb18958237f239782de6d505f020c66595",
   "25f58d77431068255d0738a7e70bc5b3a66fc33b",
   "9cdd8ea1f3b1bbaeba0a5b1589184718887c8726",
   "7d45aa2579311819b14e8f79f63a505b741cda95",
@@ -631,6 +635,7 @@ blobs = [
   "ba4e820aa78faf0dd791fba7842003b5f4683040",
 ]
 "bunfig.toml" = [
+  "25353fe523ce15200e7d851d51fd93130573d48c",
   "1beb071b841f8e9c952cbed47d8883c2d0b2c36f",
   "e7ce4f85713f32ead4188aa37927101d0ab8705c",
   "9d5d417efa15ff5edf5fe23a45e7936ba4a005ad",
@@ -638,6 +643,7 @@ blobs = [
   "a58f8f411c2d232d07f7d27072a1f795d9e6e2ad",
 ]
 "docs/adr/0001-agents-md-points-to-harness-headings.md" = [
+  "8d15f52a2584d3405516dd9e9718862dc9261251",
   "4d8d074ef6077073319fb5810c160f29048995ea",
   "2a694662f0236cb41b458a459a11a828882a0bda",
   "05fa4cf548196b993b4dc3dff02072d8719f478b",
@@ -649,6 +655,7 @@ blobs = [
   "06b8e2597de110b303a7ff2f029e6a2edf2552b7",
 ]
 "docs/adr/0002-permissions-live-in-the-project.md" = [
+  "eedc5c215585cc0435eee16a39bffc45edd5257e",
   "287cc16cfbf58b0fcc9d67e6b40403f333d6e6f8",
   "75cc0093dd1aa386a1f23bafbe0fca3ab6fcf923",
   "ffae73136bd7208d0325eb25176820abbe7c9631",
@@ -662,6 +669,7 @@ blobs = [
   "f75aef40b76aff2f4772a46f71a0f50a06050b2b",
 ]
 "docs/adr/README.md" = [
+  "d40a9f6d505047e7341dd1bc994f0edb11956c5b",
   "b11caa862c764128c243c8ec38de9fb4c82f842c",
   "434eb18269790826038945f3f57d06da31a5ca53",
   "a5986bd79e455f172bd5683d226e4cd9110f6e04",
@@ -687,6 +695,7 @@ blobs = [
   "4b9c1970777ace717cb761560f37853c997281d6",
 ]
 "docs/directories.md" = [
+  "9111dd7108d5e7b42126a0c48b1ff571ce4a5123",
   "373f85b103ad7c7989e9078f2614533f93b7efe7",
   "87667f485ba9eac3b66fc2c02d8e9cda090e87e6",
   "651515a3ba9fc78dbbdd6a9c21db9c6466156c92",
@@ -737,6 +746,7 @@ blobs = [
   "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
 ]
 "tsconfig.json" = [
+  "e88b2af44fca1d423425ec06233d2c082ea57bdc",
   "26b1b2aea8000a23b46fcf80cba4757782c0a086",
   "0d7de36b66e30b82cf030b5a73f76e92a0342d3d",
   "f26cc67d6edba70e1016a0a684dbd0e87ba78a27",
@@ -857,20 +867,24 @@ blobs = [
   "12924c65eadcdedaccf67fd2d4332e9b8cb0e251",
 ]
 ".config/eslint.config.mjs" = [
+  "f62ae94e771e35c0027d1cb46b590c3b1ea50b84",
   "0430054b64a09773ef273bb01e74d0472c0fb6b1",
   "f73ba5144c1eff06affdd093580c40c49f7bcb03",
   "6db6d0e6de854ac59277a2f362c58a7d934108c7",
 ]
 ".config/prettierignore" = [
+  "c6d7dd19ed797a3da1f81e8dd0d5fc9271de2924",
   "d50500d90e6d3a78d26da6c0ae43d96eb22fda3e",
 ]
 ".gitignore" = [
+  "1edff7230706408a73fbc12a8c85407dfc3d909e",
   "18c9955785b5ccd476bca75ef84ebd332b91b0da",
   "c6602e046e11961fb0b3b395ebc9338fcce1adf6",
   "05ee6c00fff838f5720d93edaa5a26fbe2ecd771",
   "376617b070dc27557e3ebbf5f4d94119a0f0822f",
 ]
 "AGENTS.md" = [
+  "cf97e3bb5e059a414910d8016eddb7eab614fcd2",
   "d87a34f4187640975faf0f3c025ef08d9a50cceb",
   "6e27b3e51bfeed8aa9eef3ccebefd759793fd8c0",
   "a8c6c9693004024d6ded7c8f56e847dc5b779c36",
@@ -928,9 +942,11 @@ blobs = [
   "1f8c6fa77e8fc89d49aa0d024960632b7e61494f",
 ]
 "bunfig.toml" = [
+  "1659041d2fc616432bd7c16bd169edadb22baa48",
   "5bdd5ffed788cd8193250945b15f80defb7bcb92",
 ]
 "docs/adr/0001-agents-md-points-to-harness-headings.md" = [
+  "e898cac85250cdcca7f2dc9af28ea83036d61ef5",
   "46bc5063f2424b8b64b7cd23992fda14408291ad",
   "fe895e2dd8f37cbc51774f81596f39a4cd7f71d3",
   "db180f09062b6d149c1653e7552ff759acaebd3d",
@@ -938,17 +954,20 @@ blobs = [
   "984e06ca656ad59cacb2928dc284aa8c7c7be836",
 ]
 "docs/adr/0002-permissions-live-in-the-project.md" = [
+  "6e1bba3b868cb2b830ba1809c7358237f0795592",
   "5955a7e9eca4684c57a51c27cc98794c0227b6c8",
   "b6d80f8a8fc6f61079f421d7edb38e14d76adc0c",
   "80cbfc66ef88bac85f31e1999cada2066db5250d",
   "d276ff3e6b1c9c81c922bbd91b79174d9ce4fd4e",
 ]
 "docs/adr/README.md" = [
+  "35a21366a9f83dde7c9c5720a52b8ce2cdfa824c",
   "6fc68d2fa85ef56f4682528486b1ac1cc575e782",
   "36f3281fa5f1922d8e950579589398554a858cbc",
   "00cdd596245f88e5d8d2a4e305dc16a5707aef44",
 ]
 "docs/directories.md" = [
+  "3737fe3880eb6cd2d38f5186ee428f87729454ca",
   "b47d40564bade6f8ce642b9bbf7fdff351083b81",
   "f65664069d14145f7f2a50c72e42f844c3091dff",
 ]
@@ -979,6 +998,7 @@ blobs = [
   "7b0c9253f298583b59b3bfc36ae376b5ada7ed2d",
 ]
 "tsconfig.json" = [
+  "a93ae14f3c41e649ed1b0828d92f9a72c9493d9d",
   "0ba1de05f1292a0290dd27d5d3296391873e35e0",
   "af3d3379e09268e959d0e5af82da4219f8a10ef5",
 ]

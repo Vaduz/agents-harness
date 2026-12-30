@@ -4,7 +4,7 @@
 README.md と、そこから案内する文書だけで、本ファイルを含むそれ以外の
 ドキュメントは全部エージェントのために書いてある。
 
-このファイルは毎セッション必ず読み込まれる（Claude も Codex も、共通指示の入口として
+このファイルは毎セッション必ず読み込まれる（Claude も Codex も、共通指示のエントリーポイントとして
 直接読む）。だから指示は置かず、目次だけを持つ。本文は下のリンク先にあり、用のある節へ
 直接飛べる（→ [AGENTS.md は目次だけを持つ](./.agents/harness/docs/documentation.md#agentsmd-は目次だけを持つ)）。
 
@@ -26,7 +26,7 @@ README.md と、そこから案内する文書だけで、本ファイルを含�
 
 ## 複数のエージェントで作業する
 
-1 つのリポジトリを複数のエージェントで同時に回すときの形
+1 つのリポジトリで複数のエージェントを同時に動かすときの形
 （→ [.agents/harness/docs/multi-agent.md](./.agents/harness/docs/multi-agent.md#複数のエージェントで作業する)）。
 
 - [clone ごとに 1 エージェント](./.agents/harness/docs/multi-agent.md#clone-ごとに-1-エージェント)
@@ -60,14 +60,14 @@ README.md と、そこから案内する文書だけで、本ファイルを含�
 
 ## ディレクトリ構成と役割
 
-どこに何の正本があるかの地図。この 1 本は派生リポジトリが自分で埋める
+各ディレクトリの役割と、その定義がどこにあるかの一覧。内容はこのリポジトリが書く
 （→ [docs/directories.md](./docs/directories.md#ディレクトリ構成と役割)）。
 
 - [このリポジトリのディレクトリ](./docs/directories.md#このリポジトリのディレクトリ)
 
 ## ファイルの配置
 
-ハーネスが持ち込むものが何で、どこに在るか
+ハーネスが配布するファイルと、その場所
 （→ [.agents/harness/docs/layout.md](./.agents/harness/docs/layout.md#ファイルの配置)）。
 
 - [ハーネスが管理するファイルと派生リポジトリが管理するファイル](./.agents/harness/docs/layout.md#ハーネスが管理するファイルと派生リポジトリが管理するファイル)
@@ -100,7 +100,7 @@ README.md と、そこから案内する文書だけで、本ファイルを含�
 
 ## 止めるフックと止めないフック
 
-止める側と止めない側の分け方と、判定を持っていける形に閉じる理由
+止める側と止めない側の分け方と、guard の固有の値を設定に書く理由
 （→ [.agents/harness/docs/hooks.md](./.agents/harness/docs/hooks.md#止めるフックと止めないフック)）。
 
 - [操作を止めるフックは PreToolUse の guard だけ](./.agents/harness/docs/hooks.md#操作を止めるフックは-pretooluse-の-guard-だけ)
@@ -113,7 +113,7 @@ README.md と、そこから案内する文書だけで、本ファイルを含�
 
 ## 点検とチェック
 
-点検の観点の値と項目の状態、判定表の作り方、commit を止めるかどうか
+点検の観点の値と項目の状態、テーブルテストの作り方、commit を止めるかどうか
 （→ [.agents/harness/docs/checks.md](./.agents/harness/docs/checks.md#点検とチェック)）。
 
 - [doctor の観点と項目の状態](./.agents/harness/docs/checks.md#doctor-の観点と項目の状態)
@@ -127,7 +127,7 @@ README.md と、そこから案内する文書だけで、本ファイルを含�
 
 ## 言語ガードとツール
 
-その言語が無いリポジトリで道具を黙らせる仕組みと、道具のバージョンと導入
+その言語が無いリポジトリでツールを実行しない仕組みと、ツールのバージョンと導入
 （→ [.agents/harness/docs/languages.md](./.agents/harness/docs/languages.md#言語ガードとツール)）。
 
 - [言語の有無の判定](./.agents/harness/docs/languages.md#言語の有無の判定)
@@ -143,7 +143,7 @@ README.md と、そこから案内する文書だけで、本ファイルを含�
 
 ## コードのチェック
 
-言語ごとのコードの検査で、commit を止めるもの
+言語ごとのコードのチェックで、commit を止めるもの
 （→ [.agents/harness/docs/code-checks.md](./.agents/harness/docs/code-checks.md#コードのチェック)）。
 
 - [テストのカバレッジ](./.agents/harness/docs/code-checks.md#テストのカバレッジ)
@@ -151,7 +151,7 @@ README.md と、そこから案内する文書だけで、本ファイルを含�
 
 ## 用語と文体
 
-使う語の正本と、文体の規則
+使う語の定義と、文体の規則
 （→ [.agents/harness/docs/terms.md](./.agents/harness/docs/terms.md#用語と文体)）。
 
 - [文体](./.agents/harness/docs/terms.md#文体)
@@ -178,8 +178,8 @@ README.md と、そこから案内する文書だけで、本ファイルを含�
 
 ## このリポジトリの決定
 
-新しい決定をしたら [docs/adr/](./docs/adr/README.md#adr--なぜそうしたか) に足す。
-決定の一覧と番号の取り方は、その README が持つ。
+このリポジトリの決定の記録は [docs/adr/](./docs/adr/README.md#adr--なぜそうしたか) にある。
+決定の一覧と番号の取り方は、その README にある。
 
 # 説明の書き方
 
@@ -187,4 +187,4 @@ README.md と、そこから案内する文書だけで、本ファイルを含�
 説明すること。ユーザへの応答・ドキュメント・commit メッセージのどれでも同じ。
 使う語は [用語と文体 / 用語](./.agents/harness/docs/terms.md#用語) に従い、その「使わない」の語は書かない。
 
-<この節に、このリポジトリ固有の用語や書き方を足してよい。ハーネスの用語は上の文が指す表が持つので、書き写さない。上の文は残す。>
+<この節に、このリポジトリ固有の用語や書き方を足してよい。ハーネスの用語は上の文が指す表にあるので、コピーしない。上の文は残す。>

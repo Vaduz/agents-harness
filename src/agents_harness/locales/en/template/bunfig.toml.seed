@@ -1,15 +1,15 @@
-# The settings of bun (only for unit tests). **This file is live** (it does not need to be copied).
-# It is placed at the root because, if moved to `.config/`, a bare `bun test` can no longer read the preload.
+# The test settings of bun. This file is applied as it is placed. Edit it to fit your repository.
+# It is at the root because, if it is moved to `.config/`, a `bun test` without options does not read the preload.
 #
-# Put here only "which files are targeted". How to run is held by the npm scripts.
+# Write here only the values that decide which files are tested. How to run is written in the scripts of package.json.
 
 [test]
-# What to exclude. By default bun also picks up `*.spec.ts`, so keep browser specs from getting mixed in.
-# `tmp/` is the agents' scratch area (→ .agents/skills/tmp-workspace/SKILL.md).
+# Paths to exclude. By default bun also tests `*.spec.ts`, so exclude the directories that hold browser specs.
+# `tmp/` is the directory of the agents' working files (→ .agents/skills/tmp-workspace/SKILL.md).
 #
-# **Do not put test files here by name** (if you do, that one test silently stops running).
-# If you exclude something until it is fixed, count the excluded tests in an issue.
+# Do not list test files one by one. A test written here stops running without anything being shown.
+# When you exclude tests until they are fixed, record the number of excluded tests in an Issue.
 pathIgnorePatterns = ["tmp/**", "node_modules/**", "e2e/**", "dist/**", "build/**"]
 
-# Add this only if there is an env to set up before the tests (values read by the bottom layer that does not touch the real outside).
+# Add this only if a file must be loaded before the tests. For example, a file that sets values so that no external service is called.
 # preload = ["./test/setup.ts"]

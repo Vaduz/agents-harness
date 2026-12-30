@@ -1,8 +1,9 @@
-# 整形の対象から外すもの。**このファイルは live**（写す必要は無い）。
-# `--ignore-path .config/prettierignore` で渡す（渡さないと既定の探索に戻る）。
+# 整形の対象から外すパス。このファイルは置かれた状態で使われる。自分のリポジトリに合わせて編集する。
+# prettier には `--ignore-path .config/prettierignore` で渡す。指定しないと、prettier は既定のファイルを読む。
 #
-# 止めない hook（post-format.py）は gitignore 済みのパスを設定に関係なく飛ばす。
-# ここに書くのは「追跡するが整形はしない」ものだけ（→ [advisory.format] ignore_path）。
+# 編集の直後に整形するフック（harness hook post-format）は、git が無視するパスを整形しない。
+# ここに書くのは、追跡するが整形しないパスである。フックにも同じパスを外させるには、設定の
+# [advisory.format] ignore_path にこのファイルを指定する。
 
 node_modules/
 dist/
@@ -13,6 +14,6 @@ tmp/
 # **/.next/
 # out/
 
-# 文書は整形しない（表や箇条書きの折り返しが変わると差分が読めなくなる）。
+# 文書は整形しない。表や箇条書きの折り返しが変わると、差分が読めなくなる。
 docs/
 *.md
