@@ -7,7 +7,9 @@ use std::path::{Path, PathBuf};
 
 use super::access::{current, usable};
 use super::claims;
+use super::moves::{confirm, set_aside};
 use super::others::others;
+use super::view::view;
 use crate::clone_place::origin_of;
 use crate::message::core::schema::{Message, State};
 use crate::message::io::dirs::Dirs;
@@ -147,4 +149,36 @@ fn the_conversations_of_another_owner_are_those_its_records_name_and_this_reposi
     claimed_by(&world, "https://example.invalid/me/second.git");
     let found = others(&world.dirs, &world.organizer);
     assert!(found.had && found.theirs.contains("claude-aaaa") && found.own.is_empty());
+}
+
+#[test]
+fn the_former_owners_conversations_stay_theirs_and_a_clone_is_not_another_to_itself() {
+    let world = world();
+    let log = world.dirs.beside("tasks").join(&world.key).join("events.jsonl");
+    let line = fs::read_to_string(&log)
+        .unwrap()
+        .replace("\"session\":null", "\"session\":\"claude-aaaa\"");
+    // Failing: another repository's records were set aside, and whoever adopted them has moved the set on. The claim of the key still names the conversations.
+    fs::write(&log, &line).unwrap();
+    claimed_by(&world, "https://example.invalid/me/second.git");
+    set_aside(&world.dirs, &view(&world.dirs, &world.organizer)).unwrap();
+    confirm(&world.dirs, &view(&world.dirs, &world.organizer)).unwrap();
+    fs::remove_dir_all(world.dirs.beside("set-aside")).unwrap();
+    let found = others(&world.dirs, &world.organizer);
+    assert!(found.had && found.theirs.contains("claude-aaaa"), "{found:?}");
+    // Passing: what this clone itself set aside is not another repository's.
+    fs::write(&log, &line).unwrap();
+    fs::remove_dir_all(claims::dir(&world.dirs)).unwrap();
+    confirm(&world.dirs, &view(&world.dirs, &world.organizer)).unwrap();
+    set_aside(&world.dirs, &view(&world.dirs, &world.organizer)).unwrap();
+    let found = others(&world.dirs, &world.organizer);
+    assert!(!found.had && found.theirs.is_empty(), "{found:?}");
+    // Passing: a clone made again at the path and confirmed with its own key has no former owner.
+    fs::remove_dir_all(claims::dir(&world.dirs)).unwrap();
+    fs::remove_dir_all(world.organizer.join(".git/agents-harness")).unwrap();
+    fs::write(&log, &line).unwrap();
+    claimed_by(&world, &origin_of(&world.organizer).unwrap());
+    confirm(&world.dirs, &view(&world.dirs, &world.organizer)).unwrap();
+    let found = others(&world.dirs, &world.organizer);
+    assert!(!found.had && found.own.contains("claude-aaaa"), "{found:?}");
 }

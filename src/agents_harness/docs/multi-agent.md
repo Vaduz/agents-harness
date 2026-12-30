@@ -249,6 +249,9 @@ watch がディスクの空きが少ないと知らせたとき（→
 - バージョンアップの前に clone を移して、元のパスを別のリポジトリが使っていた場合は、そのパスの clone が記録の持ち主になる。最初の
   1 行の知らせで気付いたら、`set-aside` と `adopt` で直す。
 
+- Claude Code と Codex の会話の記録は、ホストが clone のパスごとに持つ。移した clone の会話は元のパスの下に残り、ハーネスは
+  移さない。
+
 持ち主の決め方と理由は、agents-harness の docs/decisions/records.md にある。
 
 # メッセージ

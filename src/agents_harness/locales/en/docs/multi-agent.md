@@ -323,6 +323,8 @@ The steps and rules are these.
   Upgrade every clone on the same machine.
 - When a clone was moved before the upgrade and another repository used the former path, the clone at that path takes the records.
   If the line at that first claim tells you so, fix it with `set-aside` and `adopt`.
+- Claude Code and Codex keep the records of their conversations by the path of a clone. The conversations of a moved clone stay
+  under the former path, and the harness does not move them.
 
 How the owner is decided, and why, is in docs/decisions/records.md of agents-harness.
 

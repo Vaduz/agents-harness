@@ -536,3 +536,23 @@ fn recall_import_leaves_the_conversations_of_the_repository_that_used_the_path_b
         .has("区別できない");
     world.run(&second, "recall list").ok().has("bbbb").lacks("aaaa");
 }
+
+#[test]
+fn records_under_a_name_that_is_no_key_are_listed_and_adopted() {
+    let world = World::new();
+    let (first, _) = world.repository("p", FIRST);
+    world.assign(&first, 7).ok();
+    let key = world.key_of(&first);
+    // Someone renamed the directory by hand: no hash at its end. The claim of the key is gone with it.
+    let tasks = world.state().join("tasks");
+    fs::rename(tasks.join(&key), tasks.join("app.old")).unwrap();
+    fs::remove_dir_all(world.state().join("repos")).unwrap();
+    world
+        .run(&first, "records list")
+        .ok()
+        .has("app.old")
+        .has("key の形でない");
+    world.run(&first, "records adopt app.old").ok().has("引き継いだ");
+    world.run(&first, "tasks list").ok().has(" 7 ");
+    assert!(world.log(&key).contains("\"7\""));
+}

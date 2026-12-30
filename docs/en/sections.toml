@@ -223,8 +223,8 @@ en_hash = "795be81cfd45"
 file = "docs/dashboard.md"
 ja = "セッションの行"
 en = "session-rows"
-ja_hash = "799d10e367b6"
-en_hash = "7389cf385bff"
+ja_hash = "5ed0cfbfc0de"
+en_hash = "2ffde6bd0413"
 
 [[section]]
 file = "docs/dashboard.md"

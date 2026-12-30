@@ -493,8 +493,8 @@ en_hash = "e38d9cf885be"
 file = "src/agents_harness/docs/multi-agent.md"
 ja = "clone-を移したときの記録"
 en = "records-after-a-clone-is-moved"
-ja_hash = "e492e6798e97"
-en_hash = "3278b0b4401f"
+ja_hash = "5cb37ba0767d"
+en_hash = "0825fd5aa0be"
 
 [[section]]
 file = "src/agents_harness/docs/multi-agent.md"
@@ -2082,8 +2082,8 @@ en_hash = "7f88bb14c0ae"
 file = "src/agents_harness/docs/sessions.md"
 ja = "worker-のペインを開き直す"
 en = "opening-a-worker-pane-again"
-ja_hash = "29ee3256ff08"
-en_hash = "dcea34301853"
+ja_hash = "baf19d92b969"
+en_hash = "9096b89d1020"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"

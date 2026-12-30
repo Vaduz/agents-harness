@@ -91,7 +91,7 @@
 - CPU が 100% 以上、またはメモリが 2 GiB 以上のセッションは黄色で表示します。
 - Codex の行は、ターミナルの下のプロセスだけを数えます。Codex のコマンドは `CODEX_HOME` ごとの daemon の下で動くためです。daemon を最初に起動したターミナルが動いている間は、同じ `CODEX_HOME` の他のターミナルの分も、そのターミナルの行に含まれます。そのターミナルが終了した後は、どの行にも含まれません。Codex の行の CPU が 0% でも、コマンドが動いていないとは限りません。
 
-`TASK` の列は、Worker の担当（`harness tasks`）の Issue と段階を、`#<Issue> working` や `#<Issue> reported` のように表示します。担当を持つセッションが 1 つも無いときは、列を表示しません。`[watch] tasks = false` で、この列と、担当についての[通知](#watch-がする通知と依頼)がなくなります。
+`TASK` の列は、Worker の担当（`harness tasks`）の Issue と段階を、`#<Issue> working` や `#<Issue> reported` のように表示します。担当を持つセッションが 1 つも無いときは、列を表示しません。`[watch] tasks = false` で、この列と、担当についての[通知](#watch-がする通知と依頼)がなくなります。clone を移す、空いたパスに別のリポジトリを clone するなどで、記録の持ち主がそのパスの clone でなくなったときは、担当を表示せず、担当の通知と決まった時刻の依頼も送りません（→ [docs/commands.md / records](./commands.md#records)）。
 
 ## マシン
 

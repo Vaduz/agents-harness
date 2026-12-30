@@ -91,7 +91,7 @@ The `CPU` and `MEM` columns are the total used by the agent and all processes un
 - A session with 100% CPU or more, or 2 GiB of memory or more, is shown in yellow.
 - A Codex row counts only the processes under its terminal, because Codex commands run under a daemon for each `CODEX_HOME`. While the terminal that first started the daemon is running, its row also includes the work of the other terminals with the same `CODEX_HOME`. After that terminal ends, that work appears in no row. A CPU of 0% on a Codex row does not necessarily mean that no command is running.
 
-The `TASK` column shows the Issue and the stage of the Worker's assignment (`harness tasks`), such as `#<Issue> working` or `#<Issue> reported`. When no session has an assignment, the column is not shown. `[watch] tasks = false` removes this column and the [notices](#notices-and-requests-that-watch-sends) about assignments.
+The `TASK` column shows the Issue and the stage of the Worker's assignment (`harness tasks`), such as `#<Issue> working` or `#<Issue> reported`. When no session has an assignment, the column is not shown. `[watch] tasks = false` removes this column and the [notices](#notices-and-requests-that-watch-sends) about assignments. When the records are no longer those of the clone at that path (a clone was moved, or another repository was cloned at a freed path), no assignment is shown, and neither the notices about assignments nor the requests at set times are sent (→ [docs/en/commands.md / records](./commands.md#records)).
 
 ## Machine
 

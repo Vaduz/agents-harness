@@ -1524,7 +1524,10 @@ Ownership:
 
 Nothing is deleted. Records that were set aside, and the logs from before a rewrite, stay under agents-harness/set-aside/ (under XDG_STATE_HOME, or under ~/.local/state when it is not set).
 
-A version of the harness that does not read the owner of records shows and appends to records of another owner as well. Upgrade the other clones on the same machine too.
+Limits:
+- A version of the harness that does not check the owner of records shows and appends to records of another owner. Upgrade the other clones on the machine too.
+- Records of a path that another repository used before the upgrade carry nothing that says where they came from, so they become those of the clone at that path. Check the one line of the first claim, and run set-aside when they are not.
+- The host keeps the records of Claude Code and Codex conversations by the path of a clone. The conversations of a moved clone stay under the former path, and the harness does not move them.
 
 Options:
     --check   adopt and set-aside: show what would be done, and write nothing

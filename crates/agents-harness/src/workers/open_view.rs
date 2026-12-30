@@ -56,6 +56,16 @@ fn plan_lines(plan: &Plan) -> Vec<String> {
         Some(id) => msg!("workers.plan_conversation", "会話: 前の会話 {id} を続ける", id = id),
         None => msg!("workers.plan_new", "会話: 新しい会話で開く"),
     });
+    if plan
+        .chosen
+        .as_ref()
+        .is_some_and(|id| plan.theirs.contains(&format!("claude-{id}")))
+    {
+        lines.push(msg!(
+            "workers.plan_theirs_warning",
+            "注意: この会話は、このパスを使っていた別のリポジトリの記録にある。続けると、そのリポジトリの会話の内容がこの作業に入る"
+        ));
+    }
     if plan.candidates_read {
         lines.extend(candidate_lines(plan));
     }
@@ -180,6 +190,28 @@ mod tests {
         );
         let text = plan_lines(&plan(2, Some(id(1)), Vec::new())).join("\n");
         assert!(text.contains("会話の id を持たない"), "{text}");
+    }
+
+    #[test]
+    fn a_conversation_of_another_repository_is_marked_and_opening_it_warns() {
+        // The plan holds two candidates, and the second is another repository's (the fixture).
+        let text = plan_lines(&plan(2, Some(id(1)), Vec::new())).join("\n");
+        let line = |n: usize| {
+            text.lines()
+                .find(|line| line.starts_with(&format!("  {}", id(n))))
+                .unwrap()
+        };
+        assert!(
+            line(2).contains("別のリポジトリ") && !line(1).contains("別のリポジトリ"),
+            "{text}"
+        );
+        assert!(!text.contains("注意:"), "{text}");
+        // Given by hand, it opens with a warning.
+        let text = plan_lines(&plan(2, Some(id(2)), Vec::new())).join("\n");
+        assert!(
+            text.contains("注意:") && text.contains("内容がこの作業に入る"),
+            "{text}"
+        );
     }
 
     #[test]

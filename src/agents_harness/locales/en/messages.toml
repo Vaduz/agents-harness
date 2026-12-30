@@ -13108,3 +13108,11 @@ text = "a conversation of another repository that used this path"
 [recall.import_reused_path]
 source = "2c45510544e1"
 text = "Another repository used this path before. {count} conversations that its records name were not imported. A conversation that no records name cannot be told apart, so it may be among those imported"
+
+[workers.open_theirs_id]
+source = "2901276f1280"
+text = "{id} (a conversation of another repository that used this path)"
+
+[workers.plan_theirs_warning]
+source = "5f4d01b5257d"
+text = "Note: the records of another repository that used this path name this conversation. Continuing it brings the content of that repository's conversation into this work"

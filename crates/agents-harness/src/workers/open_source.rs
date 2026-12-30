@@ -132,7 +132,17 @@ impl Known {
                 ids = found
                     .iter()
                     .take(10)
-                    .map(|candidate| candidate.id.as_str())
+                    .map(|candidate| {
+                        if others.theirs.contains(&format!("claude-{}", candidate.id)) {
+                            msg!(
+                                "workers.open_theirs_id",
+                                "{id}（このパスを使っていた別のリポジトリの会話）",
+                                id = candidate.id
+                            )
+                        } else {
+                            candidate.id.clone()
+                        }
+                    })
                     .collect::<Vec<_>>()
                     .join(", ")
             ));

@@ -7,6 +7,7 @@ use std::path::Path;
 use super::files::under;
 use super::view::view;
 use crate::message::io::dirs::Dirs;
+use crate::records::core::claim::Former;
 
 /// What the records say of the conversations (`claude-<id>`, `codex-<id>`) of the repository at a path.
 #[derive(Clone, Debug, Default)]
@@ -23,9 +24,15 @@ pub struct Others {
 pub fn others(dirs: &Dirs, root: &Path) -> Others {
     let view = view(dirs, root);
     let held = under(dirs, &view.key).conversations();
-    let former = view.claim.iter().flat_map(|claim| &claim.former);
-    let mut theirs: BTreeSet<String> = former.flat_map(|owner| owner.conversations.clone()).collect();
-    let had = !view.standing.usable() || view.claim.as_ref().is_ok_and(|claim| !claim.former.is_empty());
+    // An owner with this clone's id is this clone itself: it set its own records aside, or moved away and came back.
+    let former: Vec<&Former> = view
+        .claim
+        .iter()
+        .flat_map(|claim| &claim.former)
+        .filter(|owner| view.me.id.is_none() || owner.id != view.me.id)
+        .collect();
+    let mut theirs: BTreeSet<String> = former.iter().flat_map(|owner| owner.conversations.clone()).collect();
+    let had = !view.standing.usable() || !former.is_empty();
     let own = if view.standing.usable() {
         held
     } else {
