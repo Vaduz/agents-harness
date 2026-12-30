@@ -16,6 +16,7 @@ mod errors;
 pub mod merge;
 pub mod next;
 pub mod plan;
+mod repair;
 pub mod seeds;
 pub mod stage;
 pub mod version;
@@ -53,6 +54,9 @@ pub fn description() -> String {
 
 --to を付けないとき:
 - 固定のファイル（.config/mise/conf.d/agents-harness.toml）に git の衝突のマーカーがあれば、--check でも何も書かず、ステージもせず、直し方を表示する。--to <tag> は実行でき、固定のファイルを書き直す。
+- 前に配布した一覧のファイル（.agents/harness/harness-pin.toml）に衝突のマーカーがあれば、--check でも何も書かず、ステージもせず、直し方を表示する。
+  --to <tag> は、衝突の両側にある項目だけで記録を書き直す。片側だけの項目のファイルは削除せず、残ったものを表示する。
+  --to <tag> --check は、何を書き直すかを表示して 1 で終わる。
 - 実行中のバージョンが固定したバージョンと違えば、--check でも何も書かない。固定が無いリポジトリでは比較しない。
 
 出力:
@@ -67,7 +71,7 @@ pub fn description() -> String {
 終了コード:
     0  書いた、または差が無い（--check でも）
     1  --check で差がある（core.hooksPath の向け先は数えない）。書けないファイルがある。または理由を表示して終了した（インストールできない、最新の Release を確認できない、prerelease のバージョン、記録を読めないなど）
-    2  引数の誤り、固定のファイルの衝突のマーカー、固定したバージョンと実行中のバージョンの違い、またはハーネスのリポジトリ
+    2  引数の誤り、固定のファイルか記録の衝突のマーカー、固定したバージョンと実行中のバージョンの違い、またはハーネスのリポジトリ
 --to が固定したバージョンの sync に任せたときは、その sync の終了コードを返す。
 
 詳しくは、ハーネスのリポジトリの docs/upgrade.md の「バージョンアップ」を参照。"
@@ -145,6 +149,9 @@ pub fn main(rest: &[String]) -> i32 {
     }
     if to.is_empty() {
         if let Some(code) = version::refuse_conflicted_pin(root) {
+            return code;
+        }
+        if let Some(code) = version::refuse_conflicted_record(root) {
             return code;
         }
         if let Some(code) = version::refuse_other_version(root) {

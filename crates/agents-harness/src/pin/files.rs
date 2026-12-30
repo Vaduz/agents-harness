@@ -52,23 +52,78 @@ pub fn read_version(root: &Path) -> Option<String> {
     Some(fs::read_to_string(path).map_or_default(|text| version_of(&text)))
 }
 
+/// Which of the two files the harness writes holds the conflict marker.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Marked {
+    /// The version pin file (`CONF_D`).
+    Pin,
+    /// The record of the list delivered last time (`PATH`).
+    Record,
+}
+
 /// Whether conf.d has a conflict mark of git (a line that starts with `<<<<<<<` or `>>>>>>>`: a rebase or merge stopped on the pin
 /// line). Such a file is not TOML, so mise fails on it (measured: mise 2026.10.17), and the pin cannot be read (`read_version` is
 /// empty). False if conf.d is absent or cannot be read.
 pub fn has_conflict_mark(root: &Path) -> bool {
-    fs::read_to_string(root.join(CONF_D)).is_ok_and(|text| {
+    file_has_mark(&root.join(CONF_D))
+}
+
+/// Whether the record has a conflict mark of git (as `has_conflict_mark` for conf.d). The list of delivered files cannot
+/// be read then.
+pub fn record_has_conflict_mark(root: &Path) -> bool {
+    file_has_mark(&root.join(PATH))
+}
+
+fn file_has_mark(path: &Path) -> bool {
+    fs::read_to_string(path).is_ok_and(|text| {
         text.lines()
             .any(|line| line.starts_with("<<<<<<<") || line.starts_with(">>>>>>>"))
     })
 }
 
-/// What to do about a pin file with a conflict mark in the clone `root`, for the texts that say so (`sync`, `init`,
+/// The two sides of a text with conflict markers, each as a whole text. The base section of the `diff3` styles belongs to
+/// neither. None if the markers do not pair up.
+///
+/// Inside a base section git can leave the markers of a merge of the bases; those are longer than seven characters, so only
+/// a line of exactly seven `=` ends the section.
+pub fn conflict_sides(text: &str) -> Option<[String; 2]> {
+    #[derive(Clone, Copy, PartialEq)]
+    enum At {
+        Outside,
+        Ours,
+        Base,
+        Theirs,
+    }
+    let mut at = At::Outside;
+    let mut sides = [String::new(), String::new()];
+    for line in text.split_inclusive('\n') {
+        let middle = line.trim_end() == "=======";
+        match at {
+            At::Outside if line.starts_with("<<<<<<<") => at = At::Ours,
+            At::Outside if line.starts_with(">>>>>>>") => return None,
+            At::Outside => sides.iter_mut().for_each(|side| side.push_str(line)),
+            At::Ours if line.starts_with("|||||||") => at = At::Base,
+            At::Ours | At::Base if middle => at = At::Theirs,
+            At::Ours if line.starts_with("<<<<<<<") || line.starts_with(">>>>>>>") => return None,
+            At::Ours => sides[0].push_str(line),
+            At::Base => {}
+            At::Theirs if line.starts_with(">>>>>>>") => at = At::Outside,
+            At::Theirs if line.starts_with("<<<<<<<") => return None,
+            At::Theirs => sides[1].push_str(line),
+        }
+    }
+    (at == At::Outside).then_some(sides)
+}
+
+/// What to do about a file with a conflict mark in the clone `root`, for the texts that say so (`sync`, `init`,
 /// `install`, `template apply`, the items of `doctor`, the start of a session), so that they name the same ways.
 ///
 /// The way depends on the operation in progress, which is read from the git directory. A rebase is looked at first: a
 /// stopped one can also leave `CHERRY_PICK_HEAD`, and `rebase-apply` with the file `applying` is `git am`. With none
-/// (the markers are in a commit, or `git stash pop` left them), only writing the file anew helps.
-pub fn conflict_ways(root: &Path) -> String {
+/// (the markers are in a commit, or `git stash pop` left them), only writing the file anew helps. The record holds no
+/// version, so the tag for it is the pinned one; with the pin file marked as well, the pin file's way repairs both.
+pub fn conflict_ways(root: &Path, marked: Marked) -> String {
+    let marked = if has_conflict_mark(root) { Marked::Pin } else { marked };
     let way = match interrupted(root) {
         Some("rebase") => msg!(
             "pin.way_rebase",
@@ -79,17 +134,28 @@ pub fn conflict_ways(root: &Path) -> String {
             "git {command} の途中なので、git {command} --abort を実行する",
             command = command
         ),
+        None if marked == Marked::Record => msg!(
+            "pin.way_rewrite_record",
+            "{entry} sync --to {tag} を実行して記録を書き直す。記録にはバージョンが無いので、{tag} は固定しているバージョンにする",
+            entry = githooks::ENTRY,
+            tag = read_version(root)
+                .filter(|version| !version.is_empty())
+                .unwrap_or_else(|| "<tag>".to_string())
+        ),
         None => msg!(
             "pin.way_rewrite",
             "{entry} sync --to <tag> を実行してファイルを書き直す。<tag> は、ファイルの衝突のマーカーの間にある 2 つのバージョンのうち新しい方にする",
             entry = githooks::ENTRY
         ),
     };
-    msg!(
-        "pin.conflict_ways",
-        "{way}。バージョンの固定のファイルは guard が編集を止めるので、直接編集しない",
-        way = way
-    )
+    match marked {
+        Marked::Pin => msg!(
+            "pin.conflict_ways",
+            "{way}。バージョンの固定のファイルは guard が編集を止めるので、直接編集しない",
+            way = way
+        ),
+        Marked::Record => way,
+    }
 }
 
 /// The git command whose operation is in progress in `root` (None if none is, or git cannot be read).
@@ -179,6 +245,34 @@ pub fn written_language(record: &toml::Table) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn conflict_sides_are_whole_texts_without_the_base() {
+        let sides = |text: &str| conflict_sides(text).map(|[ours, theirs]| (ours, theirs));
+        let pair = |ours: &str, theirs: &str| Some((ours.to_string(), theirs.to_string()));
+        assert_eq!(sides("a\nb\n"), pair("a\nb\n", "a\nb\n"));
+        assert_eq!(
+            sides("a\n<<<<<<< HEAD\nb\n=======\nc\n>>>>>>> x\nd\n"),
+            pair("a\nb\nd\n", "a\nc\nd\n")
+        );
+        // diff3, with the markers of a merge of the bases inside the base section, and CRLF.
+        assert_eq!(
+            sides(
+                "<<<<<<< HEAD\nb\n||||||| base\n<<<<<<<<< one\no\n=========\np\n>>>>>>>>> two\n=======\nc\n>>>>>>> x\n"
+            ),
+            pair("b\n", "c\n")
+        );
+        assert_eq!(sides("<<<<<<< a\r\nb\r\n=======\r\n>>>>>>> x\r\n"), pair("b\r\n", ""));
+        // Failing examples: markers that do not pair up.
+        for text in [
+            "<<<<<<< a\nb\n",
+            "b\n>>>>>>> x\n",
+            "<<<<<<< a\nb\n=======\nc\n",
+            "<<<<<<< a\nb\n>>>>>>> x\n",
+        ] {
+            assert_eq!(sides(text), None, "{text:?}");
+        }
+    }
 
     #[test]
     fn conf_text_writes_one_line() {

@@ -76,6 +76,7 @@ mise で入れたハーネスの CLI から実行する。mise が要る。ま�
 - 最新の Release を調べられない・入れられない・起動できないときは、実行中のバージョンを固定して続け、理由と、--version <tag> で指定できることを、ステップ 1 と「次にすること」の先頭に表示する（終了コードは変わらない）。
 - 固定するバージョンが実行中のバージョンと違うとき（--version や記録した固定のとき）は seed を適用せず、固定したバージョンで適用するコマンドを「次にすること」に表示する。
 - この clone の固定のファイル（.config/mise/conf.d/agents-harness.toml）に git の衝突のマーカーがあれば、--version や --dry を付けても何も書かず、直し方を表示して終了コード 1 で終わる。
+- 前に配布した一覧のファイル（.agents/harness/harness-pin.toml）に衝突のマーカーがあるときも同じ。
 
 言語（配布する文書・指示文・seed・設定ファイルのコメントの言語。設定の [language] repository）:
 - --language、対象の clone の設定、既定値（en）の順に決める。画面の表示の言語では決めない。
@@ -154,7 +155,15 @@ fn run_init(opts: &Options) -> Result<i32, String> {
             "init.pin_conflict",
             "バージョンの固定のファイル（{conf_d}）に衝突のマーカー（<<<<<<<）があるので、何も書かない。{ways}",
             conf_d = pin::CONF_D,
-            ways = pin::files::conflict_ways(&root)
+            ways = pin::files::conflict_ways(&root, pin::files::Marked::Pin)
+        ));
+    }
+    if pin::files::record_has_conflict_mark(&root) {
+        return Err(msg!(
+            "init.record_conflict",
+            "前に配布した一覧のファイル（{pin_file}）に衝突のマーカー（<<<<<<<）があるので、何も書かない。{ways}",
+            pin_file = pin::PATH,
+            ways = pin::files::conflict_ways(&root, pin::files::Marked::Record)
         ));
     }
     let mut decision = decide(opts, root.clone(), ask_latest)?;

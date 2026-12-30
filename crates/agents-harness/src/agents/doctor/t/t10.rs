@@ -183,7 +183,15 @@ fn check_t10_package() -> Vec<Row> {
         .set("delivered", delivered.map(Vec::len))
         .set("repoCases", CASES_REL)
         .set("repoCasesExists", root.join(CASES_REL).is_file());
-    if delivered.is_none_or(Vec::is_empty) {
+    let marked = pin::files::record_has_conflict_mark(root);
+    if marked {
+        draft.notes.push(msg!(
+            "doctor.t10.record_conflict",
+            "{path} に衝突のマーカー（<<<<<<<）がある。{ways}",
+            path = pin::PATH,
+            ways = pin::files::conflict_ways(root, pin::files::Marked::Record)
+        ));
+    } else if delivered.is_none_or(Vec::is_empty) {
         draft.notes.push(msg!(
             "doctor.t10.no_delivered",
             "{path} に配布した一覧（{key}）が無い。harness sync を実行する",
@@ -235,7 +243,7 @@ fn check_t10_package() -> Vec<Row> {
         // Launch bootstrap directly (sync --check of the binary at the location of the pinned version).
         let bootstrap = root.join(crate::githooks::ENTRY).to_string_lossy().into_owned();
         let out = run(&[bootstrap.as_str(), "sync", "--check"], root);
-        match sync_check_cell(&mut draft, &out, &bootstrap) {
+        match sync_check_cell(&mut draft, &out, &bootstrap, marked) {
             // It did not end in time: `sync_check_cell` has put the condition.
             UNCHECKED => {}
             PASS => draft.conds.put(&SYNC_CHECK_PASSES, "", Outcome::Pass, ""),
@@ -257,7 +265,7 @@ fn check_t10_package() -> Vec<Row> {
 /// The "invocation" cell from `sync --check`: exit 0 passes and any other exit fails (the first lines of the output go to
 /// the evidence and the remediation is added to the notes of `draft`). If it did not end in time, the comparison did not finish, so
 /// the delivered files are not known to differ: the cell is not checked, and its condition is put here.
-fn sync_check_cell(draft: &mut Draft, out: &Ran, bootstrap: &str) -> Verdict {
+fn sync_check_cell(draft: &mut Draft, out: &Ran, bootstrap: &str, marked: bool) -> Verdict {
     if out.timed_out {
         draft.put_timed_out(&SYNC_CHECK_PASSES, "", &format!("{bootstrap} sync --check"));
         return UNCHECKED;
@@ -267,6 +275,9 @@ fn sync_check_cell(draft: &mut Draft, out: &Ran, bootstrap: &str) -> Verdict {
         let both = format!("{}{}", out.stdout, out.stderr);
         let lines: Vec<String> = both.trim().lines().take(8).map(str::to_string).collect();
         draft.evidence.set("syncCheck", lines);
+    }
+    // A record with conflict markers makes `sync` refuse, and the note on the markers says what to do instead.
+    if out.code != 0 && !marked {
         draft.notes.push(msg!(
             "doctor.t10.sync_differs",
             "配布したファイルが固定したバージョンと違う（{bootstrap} sync --check の出力を確認する）。harness sync で一致させる",
@@ -360,20 +371,34 @@ mod tests {
             timed_out,
         };
         let mut draft = Draft::new(DECLS);
-        let cell = sync_check_cell(&mut draft, &ran(127, true), "bootstrap");
+        let cell = sync_check_cell(&mut draft, &ran(127, true), "bootstrap", false);
         assert_eq!(cell, crate::agents::doctor::row::UNCHECKED);
         assert!(draft.notes.is_empty() && draft.evidence.get("syncCheckExit").is_none());
         assert_eq!(draft.evidence.get("timedOut"), Some(&J::Bool(true)));
 
         let mut draft = Draft::new(DECLS);
-        let cell = sync_check_cell(&mut draft, &ran(127, false), "bootstrap");
+        let cell = sync_check_cell(&mut draft, &ran(127, false), "bootstrap", false);
         assert_eq!(cell, FAIL);
         assert_eq!(draft.notes.len(), 1);
         assert_eq!(draft.evidence.get("syncCheckExit"), Some(&J::from(127_i64)));
         assert!(draft.evidence.get("timedOut").is_none());
         assert_eq!(
-            sync_check_cell(&mut Draft::new(DECLS), &ran(0, false), "bootstrap"),
+            sync_check_cell(&mut Draft::new(DECLS), &ran(0, false), "bootstrap", false),
             PASS
         );
+    }
+
+    // With a marked record the failing exit does not add the advice to run `sync`; the pair without the mark is above.
+    #[test]
+    fn a_marked_record_adds_no_advice_to_sync() {
+        let ran = Ran {
+            code: 2,
+            stdout: String::new(),
+            stderr: String::new(),
+            timed_out: false,
+        };
+        let mut draft = Draft::new(DECLS);
+        assert_eq!(sync_check_cell(&mut draft, &ran, "bootstrap", true), FAIL);
+        assert!(draft.notes.is_empty());
     }
 }

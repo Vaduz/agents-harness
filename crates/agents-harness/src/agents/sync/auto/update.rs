@@ -39,7 +39,17 @@ fn pin_conflict_notice(root: &Path) -> String {
         "sync.auto.pin_conflict",
         "バージョンの固定のファイル（{pin}）に衝突のマーカー（<<<<<<<）があり、TOML として読めない（mise もこのファイルを Invalid TOML と警告する）。{ways}。abort で戻したときは Organizer に伝える。終えたら harness version で固定を確認する",
         pin = pin::CONF_D,
-        ways = pin::files::conflict_ways(root)
+        ways = pin::files::conflict_ways(root, pin::files::Marked::Pin)
+    )
+}
+
+/// The notice for a record of delivered files that has a conflict mark.
+fn record_conflict_notice(root: &Path) -> String {
+    msg!(
+        "sync.auto.record_conflict",
+        "前に配布した一覧のファイル（{pin_file}）に衝突のマーカー（<<<<<<<）があるので、自動ではバージョンアップしない。{ways}",
+        pin_file = pin::PATH,
+        ways = pin::files::conflict_ways(root, pin::files::Marked::Record)
     )
 }
 
@@ -60,7 +70,8 @@ fn pin_conflict_notice(root: &Path) -> String {
 /// If the pin on the default branch of origin (fetched first, within a limit) is newer than the pin of this clone, it does not upgrade, stages
 /// nothing, and tells to take origin in (the upgrade would conflict on the pin line when origin is taken in; →
 /// docs/decisions/sync.md#自動のバージョンアップは-origin-の固定がこの-clone-の固定より新しければ上げず取り込むことを知らせる). If the pin file has a conflict mark, it gives the notice of what to do (→
-/// docs/decisions/sync.md#固定のファイルに衝突の印が在っても-bootstrap-は固定したバージョンを起動しguard-は止める規則のまま動く).
+/// docs/decisions/sync.md#固定のファイルに衝突の印が在っても-bootstrap-は固定したバージョンを起動しguard-は止める規則のまま動く). A record of
+/// delivered files with a conflict mark also gets only a notice.
 ///
 /// `deadline` is the time by which the upgrading sync and the commit (including the grace for stopping) must end. The
 /// hook decides it from its own budget.
@@ -70,6 +81,9 @@ pub fn auto_update(root: &Path, deadline: Instant) -> (String, String) {
     }
     if pin::files::has_conflict_mark(root) {
         return both(pin_conflict_notice(root));
+    }
+    if pin::files::record_has_conflict_mark(root) {
+        return both(record_conflict_notice(root));
     }
     if let Some(note) = pending(root) {
         return (note.clone(), note);
@@ -461,6 +475,22 @@ mod tests {
             assert!(context.contains(want), "{want}: {context}");
         }
         assert!(!context.contains("sync --to <tag>"), "{context}");
+    }
+
+    // A record with a conflict mark: only the notice, before mise is asked, and nothing is written. The pin is readable.
+    #[test]
+    fn tells_what_to_do_when_the_record_has_a_conflict_mark() {
+        let repo = Repo::new();
+        assert!(!auto_update(&repo.root, far()).0.contains("衝突のマーカー"));
+        repo.write(
+            pin::PATH,
+            "<<<<<<< HEAD\ndelivered = []\n=======\ndelivered = []\n>>>>>>> side\n",
+        );
+        let (context, message) = auto_update(&repo.root, far());
+        assert_eq!(context, message);
+        for want in [pin::PATH, "衝突のマーカー", "sync --to "] {
+            assert!(context.contains(want), "{want}: {context}");
+        }
     }
 
     /// The notices and the number of commits of `upgrade_unless_origin_is_newer` for the clone `repo` (upgrading from v0.0.1-probe to
