@@ -13,6 +13,7 @@ use std::time::Duration;
 
 use crate::config::value::Value;
 use crate::config::{self, defaults};
+use crate::doc::exemptions;
 use crate::msg;
 use crate::{delivery, languages, process};
 
@@ -36,25 +37,6 @@ pub fn root() -> &'static Path {
 /// `.config/agent-harness.toml` in the repository.
 pub fn settings() -> Vec<(String, Value)> {
     config::section::values("docs", &defaults::defaults("docs"))
-}
-
-/// A table of the config (`[docs.exempt]` etc. key → value). Empty if absent. The order is the order of the TOML
-/// reader.
-pub fn table(values: &[(String, Value)], name: &str) -> Vec<(String, Value)> {
-    match config::typed::get(values, name) {
-        Some(Value::Table(entries)) => entries.clone(),
-        _ => Vec::new(),
-    }
-}
-
-/// The keys of a table only.
-pub fn table_keys(values: &[(String, Value)], name: &str) -> Vec<String> {
-    table(values, name).into_iter().map(|(key, _)| key).collect()
-}
-
-/// Turns a value into the string of Python's `str(value)` (a string stays as it is).
-pub fn value_text(value: &Value) -> String {
-    value.python_str()
 }
 
 /// Tracked files (repository-relative). All of them if `patterns` is empty. A name that is not UTF-8 contains a
@@ -138,7 +120,10 @@ pub fn not_exempt(exempt: &[String], exempt_dirs: &[String]) -> impl Fn(&str) ->
 /// The predicate "this file is not left out by `[docs.exempt]` and `[docs.exempt_dirs]`". Not only the .md files: the
 /// sources whose comments name documents and the ADRs are left out of their checks by the same two tables.
 pub fn not_exempted(values: &[(String, Value)]) -> impl Fn(&str) -> bool + use<> {
-    not_exempt(&table_keys(values, "EXEMPT"), &table_keys(values, "EXEMPT_DIRS"))
+    not_exempt(
+        &exemptions::keys(values, "EXEMPT"),
+        &exemptions::keys(values, "EXEMPT_DIRS"),
+    )
 }
 
 /// The .md files that become check targets (all tracked .md files minus `[docs.exempt]`, `[docs.exempt_dirs]` and the

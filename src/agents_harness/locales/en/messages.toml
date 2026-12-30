@@ -3295,6 +3295,10 @@ text = "[docs] enabled = false, so the documents are not checked"
 source = "3bde0f65ce9c"
 text = "removed directories {places}, removed seeds {seed}, directories of the old layout {retired}, references not checked {skipped}"
 
+[docs.empty_reason]
+source = "97f261fa49e2"
+text = "\"{entry}\" in [docs.{table}] has no reason, so the entry is ignored; write the reason as \"{entry}\" = \"reason\""
+
 [docs.excluded]
 source = "dc0e6ddef985"
 text = ", excluded {count}"
@@ -3424,10 +3428,6 @@ text = "[docs] enabled = false, so the terms are not checked"
 [terms.found]
 source = "940f3beebf3c"
 text = "use \"{used}\" instead of \"{banned}\": {text}"
-
-[terms.empty_reason]
-source = "8c6e42e6c8f1"
-text = "\"{word}\" in [docs.terms_exempt] has no reason, so the entry is ignored and the word is checked"
 
 [terms.no_index]
 source = "dd382f8a7876"

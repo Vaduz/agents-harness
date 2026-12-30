@@ -136,15 +136,15 @@ en_hash = "786a8359e7d4"
 file = "src/agents_harness/docs/documentation.md"
 ja = "文書のチェック"
 en = "the-document-checks"
-ja_hash = "400308bd97e6"
-en_hash = "bc86ef065ad0"
+ja_hash = "5daf52b877a8"
+en_hash = "f0f8520bf7f3"
 
 [[section]]
 file = "src/agents_harness/docs/documentation.md"
 ja = "パスの参照は完全一致で比較する"
 en = "path-references-must-match-exactly"
-ja_hash = "95c5c0d8eb3e"
-en_hash = "5f488038db8e"
+ja_hash = "ddad2e77b879"
+en_hash = "208a5bcc9199"
 
 [[section]]
 file = "src/agents_harness/docs/documentation.md"
@@ -157,8 +157,8 @@ en_hash = "6a267d4e4176"
 file = "src/agents_harness/docs/documentation.md"
 ja = "定期精査で-commit-を止めるのは識別子だけ"
 en = "only-identifiers-block-a-commit-in-the-periodic-review"
-ja_hash = "062e7f2722ef"
-en_hash = "4396579b7ea0"
+ja_hash = "939d8a366fb5"
+en_hash = "0715f53a59a9"
 
 [[section]]
 file = "src/agents_harness/docs/documentation.md"
@@ -248,8 +248,8 @@ en_hash = "2a1050790d2e"
 file = "src/agents_harness/docs/configuration.md"
 ja = "docs-の節"
 en = "the-docs-section"
-ja_hash = "4275c0ae3b12"
-en_hash = "afb3a06bbf3f"
+ja_hash = "d0b952283072"
+en_hash = "517ac7e34805"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"

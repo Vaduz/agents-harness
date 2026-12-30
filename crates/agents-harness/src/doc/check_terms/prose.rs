@@ -7,7 +7,6 @@
 use std::collections::BTreeSet;
 
 use super::list::Term;
-use crate::config::value::Value;
 use crate::doc::check_markup::blank;
 use crate::doc::common;
 use crate::msg;
@@ -37,21 +36,6 @@ pub(super) fn watched_words(terms: &[Term], harness: bool) -> Vec<Watched> {
         }
     }
     out
-}
-
-/// The words declared with a reason (`[docs.terms_exempt]`). One with an empty reason is not regarded as declared.
-/// The second value is the words whose reason is empty.
-pub(super) fn exempt_words(values: &[(String, Value)]) -> (BTreeSet<String>, Vec<String>) {
-    let mut declared = BTreeSet::new();
-    let mut empty = Vec::new();
-    for (word, why) in common::table(values, "TERMS_EXEMPT") {
-        if pytext::strip(&common::value_text(&why)).is_empty() {
-            empty.push(word);
-        } else {
-            declared.insert(word);
-        }
-    }
-    (declared, empty)
 }
 
 /// One finding in a document (`from` is added by the caller).
@@ -180,26 +164,5 @@ mod tests {
         let found = lint_terms("版上げをする。\n", &words(true));
         assert_eq!(found[0].used, "バージョンを上げる");
         assert!(found_message(&found[0]).contains("バージョンを上げる"));
-    }
-
-    /// A word declared with a reason is excluded; one with an empty reason is not.
-    #[test]
-    fn exempt_needs_a_reason() {
-        let table = |entries: &[(&str, &str)]| {
-            vec![(
-                "TERMS_EXEMPT".to_string(),
-                Value::Table(
-                    entries
-                        .iter()
-                        .map(|(word, why)| (word.to_string(), Value::str(why)))
-                        .collect(),
-                ),
-            )]
-        };
-        let (declared, empty) = exempt_words(&table(&[("起こし直", "理由")]));
-        assert!(declared.contains("起こし直") && empty.is_empty());
-        let (declared, empty) = exempt_words(&table(&[("起こし直", "  ")]));
-        assert!(declared.is_empty());
-        assert_eq!(empty, ["起こし直"]);
     }
 }
