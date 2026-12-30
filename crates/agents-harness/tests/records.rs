@@ -454,6 +454,60 @@ fn records_without_a_claim_are_claimed_once_and_forms_that_write_nothing_claim_n
         .has(" 7 ");
 }
 
+// One row for each command that takes the records. Each runs first on records that have no claim, succeeding or refused, and a command after it says nothing more (→ docs/decisions/records.md#claim-するのは-organizer-の-clone-のコマンドと-sessionstart-だけ).
+#[test]
+fn every_command_that_claims_older_records_says_the_line_once() {
+    for (line, code) in [
+        ("tasks list", 0),
+        ("tasks list --json", 0),
+        ("tasks withdraw 7", 0),
+        // Refused after the claim: the clone already has a task, the task is not reported, and a report is a Worker's.
+        ("tasks assign 8 --worker 2 --record-only m-1-bbbbbbbb", 1),
+        ("tasks accept 7", 1),
+        ("tasks reject 7 --reason no --record-only m-1-bbbbbbbb", 1),
+        ("tasks report 7 --summary done", 1),
+        ("recall list --json", 0),
+        ("recall search words --json", 0),
+        ("recall show claude-none", 1),
+        ("recall sweep", 0),
+        ("recall import", 0),
+        ("schedule list --json", 0),
+        ("schedule approve", 0),
+    ] {
+        let world = World::new();
+        let (first, _) = world.repository("p", FIRST);
+        // Records that an earlier version wrote: under the key, with no claim.
+        world.assign(&first, 7).ok();
+        fs::remove_dir_all(world.state().join("repos")).unwrap();
+        fs::remove_dir_all(first.join(".git/agents-harness")).unwrap();
+        let said = world.run(&first, line);
+        assert_eq!(said.code, code, "{line}:\n{}", said.all());
+        assert_eq!(
+            said.err.matches("records set-aside").count(),
+            1,
+            "{line}:\n{}",
+            said.all()
+        );
+        assert!(!said.out.contains("records set-aside"), "{line}:\n{}", said.out);
+        // It comes before the reason the command itself gives for stopping.
+        if let Some(reason) = said.err.find(&format!("{}: ", line.split(' ').next().unwrap())) {
+            assert!(
+                said.err.find("records set-aside").unwrap() < reason,
+                "{line}:\n{}",
+                said.err
+            );
+        }
+        if line.ends_with("--json") {
+            assert!(
+                serde_json::from_str::<Value>(&said.out).is_ok(),
+                "{line}:\n{}",
+                said.out
+            );
+        }
+        world.run(&first, "tasks list").ok().lacks("records set-aside");
+    }
+}
+
 #[test]
 fn a_worker_is_told_to_tell_the_organizer_and_runs_no_records_command() {
     let world = World::new();
@@ -648,7 +702,15 @@ fn the_line_of_the_first_claim_is_shown_to_the_person_once() {
     // Records that an earlier version wrote: under the key, with no claim.
     fs::remove_dir_all(world.state().join("repos")).unwrap();
     fs::remove_dir_all(first.join(".git/agents-harness")).unwrap();
-    assert!(world.session_start_shown(&first).contains("records set-aside"));
+    // One run tells both the agent and the person.
+    let payload = json!({"session_id": SESSION, "cwd": first.display().to_string(), "source": "startup"});
+    let answer: Value = serde_json::from_str(&world.hook("session-start", &first, &payload)).unwrap();
+    for said in [
+        &answer["hookSpecificOutput"]["additionalContext"],
+        &answer["systemMessage"],
+    ] {
+        assert!(said.as_str().unwrap().contains("records set-aside"), "{answer}");
+    }
     assert!(!world.session_start_shown(&first).contains("records set-aside"));
 }
 

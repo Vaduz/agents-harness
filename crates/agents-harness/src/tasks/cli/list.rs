@@ -46,8 +46,7 @@ pub fn list(as_json: bool) -> i32 {
         Err(why) => return stop(&why),
     };
     let here = here();
-    let records = access(&dirs, &here, Use::Read);
-    records.say();
+    let records = access(&dirs, &here, Use::Read).say();
     let (events, skipped) = if records.usable {
         TaskLog::of(&dirs, &here.repo).read()
     } else {

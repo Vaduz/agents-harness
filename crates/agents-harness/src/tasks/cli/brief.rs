@@ -96,8 +96,7 @@ pub fn brief() -> i32 {
         );
         return 0;
     }
-    let records = access(&dirs, &here, Use::Read);
-    records.say();
+    let records = access(&dirs, &here, Use::Read).say();
     if !records.usable {
         return 0;
     }

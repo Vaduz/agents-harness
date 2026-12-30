@@ -20,7 +20,7 @@ use crate::recall::io::errors;
 use crate::recall::io::place::{errors_file, repo_dir};
 use crate::recall::io::settings::{self, Settings};
 use crate::recall::io::sweep::sweep;
-use crate::records::io::access::{Use, access};
+use crate::records::io::access::{Allowed, Use, access};
 
 /// The most bytes a sweep typed by hand reads in all.
 const SWEEP_CAP: u64 = 512 * 1024 * 1024;
@@ -60,9 +60,7 @@ pub fn run(command: &Command) -> i32 {
         Command::Import { check, .. } => Use::writing(*check),
         Command::Search { .. } | Command::Show { .. } | Command::List { .. } => Use::Read,
     };
-    let records = access(&dirs, &here, used);
-    records.say();
-    let (usable, writable) = (records.usable, records.writable);
+    let Allowed { usable, writable } = access(&dirs, &here, used).say();
     match command {
         // What writes into the records stops; what reads goes on and finds none of them.
         Command::Sweep | Command::Import { .. } if !usable => 1,
