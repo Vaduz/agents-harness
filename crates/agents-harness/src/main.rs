@@ -71,6 +71,8 @@ mod role;
 mod rustlex;
 mod rusttests;
 mod schedule;
+#[cfg(test)]
+mod section_names;
 mod session_status;
 mod sha256;
 mod size;
