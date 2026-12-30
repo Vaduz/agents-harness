@@ -31,6 +31,8 @@ pub(crate) fn launch(dir: &Path, place: &Path, args: &[&str], announce: impl FnO
         .env_remove("PYTHONPATH")
         .env("CLAUDE_PROJECT_DIR", dir)
         .env(pin::handover::MARKER_ENV, "1")
+        // The child's output follows this run's, which has said already that the settings cannot be read.
+        .envs(crate::config::notice::child_env())
         .status();
     Launched { exe, status }
 }
