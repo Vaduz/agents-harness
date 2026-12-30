@@ -3,7 +3,7 @@
 use std::thread::sleep;
 use std::time::{Duration, Instant};
 
-use super::screen::{ScreenState, parse_picker, parse_slider, result_after, screen_state};
+use super::screen::{ScreenState, has_switch_dialog, parse_picker, parse_slider, result_after, screen_state};
 use crate::message::io::pane::tmux;
 use crate::msg;
 use crate::process::tmux::Unanswered;
@@ -115,6 +115,11 @@ pub(super) fn stop<T>(reason: String) -> Result<T, String> {
 /// Whether the picker or the scale is on the screen (the screens whose keys are arrows and `s`).
 pub(super) fn picker_or_slider(text: &str) -> bool {
     !closed(text) && (parse_picker(text).is_some() || parse_slider(text).is_some())
+}
+
+/// Whether the confirmation of a model change is open (the screen whose key is `Enter`): a transcript above the input box may quote its title.
+pub(super) fn switch_dialog(text: &str) -> bool {
+    !closed(text) && has_switch_dialog(text)
 }
 
 /// The size of the pane as `<columns>x<rows>`, `?` when tmux does not say.

@@ -271,8 +271,6 @@ git ls-remote --tags origin '<probe>*'
 ```
 
 `gh release view` が `release not found`（終了コード 1）で、`git ls-remote` が何も出さなければ、消えている。どちらかが残るときは、ユーザに報告する。
-immutable の Release に対する `--cleanup-tag` は確認していない（→
-[docs/decisions/release.md / GitHub の immutable releases を有効にし、公開した Release の tag と資産は変えない](./decisions/release.md#github-の-immutable-releases-を有効にし公開した-release-の-tag-と資産は変えない)）。
 
 結果は、リリースの Issue のコメントに残す。
 
