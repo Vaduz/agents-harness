@@ -14,6 +14,7 @@
 //!
 //! - `repo_root` — the root of the target repository, and whether it is the harness repository.
 //! - `load` — reading the settings file once, and the problems found while reading (`warning()`).
+//! - `notice` — the line a subcommand writes when the file cannot be read, and the mark that keeps it to one.
 //! - `paths` — the TOML path of each name in `defaults` (the correspondence table).
 //! - `commented` — the keys that have no line in a settings file (T09 of doctor, and the test of the template seeds).
 //! - `coerce` — returning a value read from TOML to the type of the default.
@@ -32,6 +33,7 @@ pub mod commented;
 pub mod committed;
 pub mod defaults;
 pub mod load;
+pub mod notice;
 pub mod other;
 pub mod paths;
 pub mod repo_root;
