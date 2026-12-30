@@ -833,7 +833,7 @@ What it does not check:
 - Paths that [docs.path_placeholders] lists with a reason as not needing to exist. For script names, [docs.script_placeholders].
 - The files in [docs.exempt] and [docs.exempt_dirs]. They are also left out of the comment and ADR checks.
 - An entry of the tables above with an empty reason does not apply. One line names the table and the entry.
-- References into directories that this repository does not have (tools of a language, seeds it does not use, the old layout). Their number is in the summary line, which comes first.
+- References into directories that this repository does not have (tools of a language, seeds it does not use, the old layout), and references to files that a setting keeps from being distributed (the CI workflow with `[github] workflows = false`). Their number is in the summary line, which comes first.
 - The inside of files distributed by the harness (as targets of references, they count as existing).
 
 With [docs] enabled = false, nothing is checked.

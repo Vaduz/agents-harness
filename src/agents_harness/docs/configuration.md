@@ -156,7 +156,8 @@ seed の適用の記録（`.config/agent-harness-template.toml`）の `declined`
 `[github] workflows` は、ハーネスが管理する CI の workflow（`.github/workflows/harness-checks.yml`）を使うかを選ぶ。
 
 - true（既定）なら、sync がこの workflow を配布する。
-- false なら、sync は配布しない。前に配布した workflow は、次の sync が削除する。項目 GH-token は `disabled` になる。
+- false なら、sync は配布しない。前に配布した workflow は、次の sync が削除する。項目 GH-token は `disabled` になる。`harness docs` は、
+  その workflow を指す参照をチェックしない（→ [ファイルの配置 / 削除したファイルを参照するチェック](./layout.md#削除したファイルを参照するチェック)）。
 - 配布する workflow は github.com 向けである。GitHub Enterprise などのほかの GitHub を使うなら、`workflows = false` にして、workflow を自分で書く。
 - 依存の脆弱性は、workflow でなく、リポジトリの Dependabot alerts と security updates が確認する。項目 GH がその状態を GitHub の API で読み、doctor は変更しない。
 - キー `dependabot`・`audit_runner`・`audit_level` は廃止した。書いてあっても無視するので、削除してよい。

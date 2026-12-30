@@ -219,7 +219,8 @@ The runner does not depend on any language
 
 - When true (the default), sync distributes this workflow.
 - When false, sync does not distribute it, and the next sync deletes one that was distributed before. The item GH-token
-  becomes `disabled`.
+  becomes `disabled`. `harness docs` does not check references to that workflow (→
+  [Where files are / Checks and deleted files](./layout.md#checks-and-deleted-files)).
 - The distributed workflow is for github.com. With another GitHub, such as GitHub Enterprise, set `workflows = false`
   and write your own workflow.
 - The vulnerabilities of dependencies are watched not by a workflow but by the Dependabot alerts and security updates
