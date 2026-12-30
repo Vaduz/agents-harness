@@ -4,6 +4,7 @@ use std::path::{Path, PathBuf};
 
 use crate::clone_place::here_of;
 use crate::msg;
+use crate::records::io::others::{Others, others};
 use crate::tasks::core::event::Kind;
 use crate::tasks::core::state::fold;
 use crate::tasks::io::store::TaskLog;
@@ -20,6 +21,9 @@ pub(super) fn task_of(clone: &Path) -> (String, Vec<String>) {
         return (none, Vec::new());
     };
     let here = here_of(clone);
+    if !crate::records::io::access::usable(&dirs, &here.organizer_root) {
+        return (none, Vec::new());
+    }
     let (events, _) = TaskLog::of(&dirs, &here.repo).read();
     let reported = events
         .iter()
@@ -42,6 +46,11 @@ pub(super) fn task_of(clone: &Path) -> (String, Vec<String>) {
         ),
         None => (none, logged_ids(None, reported.as_deref())),
     }
+}
+
+/// What the records say of the conversations of the repository of the clone at `clone`.
+pub(super) fn others_of(clone: &Path) -> Others {
+    crate::message::io::dirs::current().map_or_default(|dirs| others(&dirs, &here_of(clone).organizer_root))
 }
 
 /// The session records and which of them are running. Read once, for the stop and for the candidates.
@@ -85,11 +94,13 @@ impl Known {
         }
     }
 
-    /// The candidates of the clone and the conversation to open: the transcripts of the clone's project directory, newest first (`given` names one).
+    /// The candidates of the clone and the conversation to open: the transcripts of the clone's project directory, newest first (`given` names one). Where another repository used the path (`others`), only a
+    /// conversation this repository's records name is chosen without being given.
     pub(super) fn resume_choice(
         &self,
         clone_text: &str,
         given: Option<&str>,
+        others: &Others,
     ) -> Result<(Vec<Candidate>, String), String> {
         let has = |id: &str| {
             self.home
@@ -108,7 +119,31 @@ impl Known {
             .filter(|(_, live)| **live)
             .map(|(record, _)| record.session_id.clone())
             .collect();
-        let chosen = choose(&found, given, &has, &running, clone_text)?;
+        let own: Vec<Candidate> = found
+            .iter()
+            .filter(|candidate| !others.had || others.own.contains(&format!("claude-{}", candidate.id)))
+            .cloned()
+            .collect();
+        if given.is_none() && own.is_empty() && !found.is_empty() {
+            return Err(msg!(
+                "workers.open_reused_path",
+                "clone {clone} のパスは、前に別のリポジトリが使っていた。このリポジトリの記録にある会話が候補に無いので、会話を自動では選ばない。--resume <会話の id> で指定するか、--new で開く。候補（新しい順）: {ids}",
+                clone = clone_text,
+                ids = found
+                    .iter()
+                    .take(10)
+                    .map(|candidate| candidate.id.as_str())
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            ));
+        }
+        let chosen = choose(
+            if given.is_none() { &own } else { &found },
+            given,
+            &has,
+            &running,
+            clone_text,
+        )?;
         Ok((found, chosen))
     }
 }
@@ -132,12 +167,41 @@ mod tests {
             "{}\n",
         )
         .unwrap();
-        let chosen = |home: Option<PathBuf>| known_in(home).resume_choice("/w/repo", None).map(|(_, id)| id);
+        let chosen = |home: Option<PathBuf>| {
+            known_in(home)
+                .resume_choice("/w/repo", None, &Others::default())
+                .map(|(_, id)| id)
+        };
         assert_eq!(
             chosen(Some(replaced)).as_deref(),
             Ok("0a1b2c3d-0000-4000-8000-000000000001")
         );
         assert!(chosen(Some(default)).is_err());
         assert!(chosen(None).is_err());
+    }
+
+    #[test]
+    fn a_path_another_repository_used_opens_only_a_conversation_of_its_own_without_an_id() {
+        let scratch = TempDir::new("workers-open-source-").unwrap();
+        let home = scratch.path.join("claude");
+        std::fs::create_dir_all(home.join("projects/-w-repo")).unwrap();
+        let id = "0a1b2c3d-0000-4000-8000-000000000001";
+        std::fs::write(home.join(format!("projects/-w-repo/{id}.jsonl")), "{}\n").unwrap();
+        let chosen = |given: Option<&str>, others: &Others| {
+            known_in(Some(home.clone()))
+                .resume_choice("/w/repo", given, others)
+                .map(|(_, id)| id)
+        };
+        let mut others = Others {
+            had: true,
+            ..Others::default()
+        };
+        others.theirs.insert(format!("claude-{id}"));
+        // Failing: the only candidate is not this repository's. Passing: it is given by hand, or this repository's records name it, or no other repository used the path.
+        assert!(chosen(None, &others).unwrap_err().contains(id));
+        assert_eq!(chosen(Some(id), &others).as_deref(), Ok(id));
+        others.own.insert(format!("claude-{id}"));
+        assert_eq!(chosen(None, &others).as_deref(), Ok(id));
+        assert_eq!(chosen(None, &Others::default()).as_deref(), Ok(id));
     }
 }

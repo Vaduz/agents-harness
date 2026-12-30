@@ -10,7 +10,7 @@ fn list_separator() -> String {
 }
 
 /// A candidate as one line: the id, the name, the last state, when it changed, and whether the transcript is there, with the mark of the one the task log holds.
-pub(super) fn candidate_line(candidate: &Candidate, chosen: Option<&str>, logged: &[String]) -> String {
+pub(super) fn candidate_line(candidate: &Candidate, chosen: Option<&str>, logged: &[String], theirs: bool) -> String {
     let when = crate::clock::local(candidate.updated_ms / 1000, ' ');
     let mut marks = Vec::new();
     if chosen == Some(candidate.id.as_str()) {
@@ -18,6 +18,12 @@ pub(super) fn candidate_line(candidate: &Candidate, chosen: Option<&str>, logged
     }
     if logged.contains(&candidate.id) {
         marks.push(msg!("workers.open_mark_logged", "担当の記録の会話"));
+    }
+    if theirs {
+        marks.push(msg!(
+            "workers.open_mark_theirs",
+            "このパスを使っていた別のリポジトリの会話"
+        ));
     }
     msg!(
         "workers.open_candidate",
@@ -70,7 +76,12 @@ fn candidate_lines(plan: &Plan) -> Vec<String> {
             if index < LISTED || marked {
                 lines.push(format!(
                     "  {}",
-                    candidate_line(candidate, plan.chosen.as_deref(), &plan.logged)
+                    candidate_line(
+                        candidate,
+                        plan.chosen.as_deref(),
+                        &plan.logged,
+                        plan.theirs.contains(&format!("claude-{}", candidate.id))
+                    )
                 ));
             } else {
                 hidden += 1;
@@ -129,6 +140,7 @@ mod tests {
             clone: PathBuf::from("/w/repo2"),
             agent: "claude".into(),
             task: "Issue 1（作業中）".into(),
+            theirs: std::collections::BTreeSet::from([format!("claude-{}", id(2))]),
             placement: Placement::NewWindow { name: "workers".into() },
             source: "設定".into(),
             line: "claude".into(),

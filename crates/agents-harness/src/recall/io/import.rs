@@ -16,6 +16,7 @@ use crate::launch::{CLAUDE, CODEX};
 use crate::message::core::ids::ident;
 use crate::message::io::dirs::{Dirs, ensure_private};
 use crate::recall::core::scope::{is_old, root_of};
+use crate::records::io::others::others;
 use crate::stats::io::transcripts::Transcripts;
 use crate::tempdir::TempDir;
 
@@ -38,6 +39,8 @@ pub struct Side {
     pub subagent: usize,
     pub old: usize,
     pub busy: usize,
+    /// Not taken: the records of another repository that used the path name the session.
+    pub theirs: usize,
     /// Taken: a session that was not in the store, one that had more to say than the store had, and one that had nothing new.
     pub new: usize,
     pub continued: usize,
@@ -57,6 +60,8 @@ pub struct Report {
     pub sides: Vec<(&'static str, Side)>,
     /// How many clones of the repository the records were matched against.
     pub clones: usize,
+    /// Another repository used the path: a session its records do not name cannot be told from this repository's.
+    pub reused_path: bool,
 }
 
 /// The clones of the repository: the Organizer's, and the Worker clones next to it that exist, with their symbolic links resolved.
@@ -142,8 +147,10 @@ pub fn run(
     let target = scratch
         .as_ref()
         .map_or_else(|| real_dir.clone(), |scratch| scratch.path.join("repo"));
+    let others = others(dirs, &here.organizer_root);
     let mut report = Report {
         clones: roots.len(),
+        reused_path: others.had,
         ..Report::default()
     };
     let wanted = |agent: &str| options.agents.is_empty() || options.agents.iter().any(|name| name == agent);
@@ -189,6 +196,10 @@ pub fn run(
                 imported: true,
             };
             let name = ident(agent, &record.session_id);
+            if others.theirs.contains(&name) {
+                side.theirs += 1;
+                continue;
+            }
             let kept = session_file(&real_dir, &name);
             let existed = kept.is_file();
             if let Some(scratch_dir) = scratch.as_ref().map(|_| &target) {

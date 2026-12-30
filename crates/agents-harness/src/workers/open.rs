@@ -13,7 +13,7 @@ use crate::role::WORKER;
 
 use super::files::read_files;
 use super::limits::{Placement, check_add, place, read_limits};
-use super::open_source::{known, task_of};
+use super::open_source::{known, others_of, task_of};
 use super::open_view::show;
 use super::pane_steps::{checked, finish, open_in, require_pin, require_role, worker_flags};
 use super::previous::Candidate;
@@ -40,6 +40,8 @@ pub(super) struct Plan {
     pub(super) found: Vec<Candidate>,
     pub(super) chosen: Option<String>,
     pub(super) logged: Vec<String>,
+    /// Conversations that the records of another repository at this path name.
+    pub(super) theirs: std::collections::BTreeSet<String>,
     pub(super) candidates_read: bool,
 }
 
@@ -73,10 +75,11 @@ fn plan(ctx: &Ctx, number: u32, agent: &str, mode: &Mode) -> Result<Plan, String
     let clone_text = clone.display().to_string();
     let sessions = known();
     sessions.stop_if_live(&clone_text)?;
+    let others = others_of(&clone);
     let (found, chosen, candidates_read) = match mode {
         Mode::New => (Vec::new(), None, false),
         Mode::Resume(given) => {
-            let (found, chosen) = sessions.resume_choice(&clone_text, given.as_deref())?;
+            let (found, chosen) = sessions.resume_choice(&clone_text, given.as_deref(), &others)?;
             (found, Some(chosen), true)
         }
     };
@@ -102,6 +105,7 @@ fn plan(ctx: &Ctx, number: u32, agent: &str, mode: &Mode) -> Result<Plan, String
         found,
         chosen,
         logged,
+        theirs: others.theirs,
         candidates_read,
     })
 }
