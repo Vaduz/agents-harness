@@ -57,7 +57,7 @@ use crate::tmux_server::require_tmux;
 use args::{Mode, read_options};
 use own::{own_plan, status};
 use pinned::not_pinned;
-use route::{Route, check_worker_role, restart_elsewhere, route};
+use route::{Route, restart_elsewhere, route};
 
 pub fn description() -> String {
     msg!(
@@ -218,7 +218,7 @@ fn carry_out(plan: &Plan, checking: bool) -> i32 {
 }
 
 /// The entry of `harness restart`. The steps, in the order they can stop: read the arguments (`read_options`), `--status` (`status`), find the pane and the
-/// agent (`current_pane`, `check_worker_role`, `find_running`), decide where the restart goes (`route`), then either restart another pane
+/// agent (`current_pane`, `find_running`), decide where the restart goes (`route`), then either restart another pane
 /// (`restart_elsewhere`) or build the plan for this pane (`own_plan`) and carry it out (`carry_out`).
 pub fn main(args: &[String]) -> i32 {
     if args.iter().any(|arg| arg == "-h" || arg == "--help") {
@@ -245,10 +245,7 @@ pub fn main(args: &[String]) -> i32 {
     if let Some(problem) = not_pinned(root, "restart", args) {
         return refuse(&problem);
     }
-    let running = match current_pane()
-        .and_then(|pane| check_worker_role(&options).map(|()| pane))
-        .and_then(from_pane)
-    {
+    let running = match current_pane().and_then(from_pane) {
         Ok(running) => running,
         Err(problem) => return refuse(&problem),
     };

@@ -46,14 +46,19 @@ fn gate_text(hold: &Hold) -> String {
     }
 }
 
+/// The values written as arguments, checked. They go through the same check as the settings' (a model is one word; an effort is one of the levels), and the
+/// refusal names the argument. `read_request` calls it too, so that a refused argument ends with 2.
+pub(super) fn given_profile(model: Option<&str>, effort: Option<&str>) -> Result<Profile, String> {
+    checked_profile(
+        (Place::Argument("--model"), model.unwrap_or_default()),
+        (Place::Argument("--effort"), effort.unwrap_or_default()),
+    )
+}
+
 /// The values to set: the arguments, or the profile of the Worker's number when none is given. Err is the reason there is nothing to set or a value is refused.
 pub fn wanted(org_root: &Path, number: u32, model: Option<String>, effort: Option<String>) -> Result<Profile, String> {
     if model.is_some() || effort.is_some() {
-        // The values go through the same check as the settings' (a model is one word; an effort is one of the levels), and the refusal names the argument.
-        return checked_profile(
-            (Place::Argument("--model"), &model.unwrap_or_default()),
-            (Place::Argument("--effort"), &effort.unwrap_or_default()),
-        );
+        return given_profile(model.as_deref(), effort.as_deref());
     }
     let profile = committed_profile(org_root, number)?;
     if profile.is_empty() {

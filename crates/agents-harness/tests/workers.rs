@@ -429,7 +429,7 @@ fn set_refuses_what_the_screen_cannot_take_and_answers_the_confirmation_of_the_h
     // Failing example: a level that the scale does not have.
     let (code, out) = scene.harness("set --worker 2 --effort ultra");
     assert!(
-        code == 1 && out.contains("引数 --effort が ultra になっている"),
+        code == 2 && out.contains("引数 --effort が ultra になっている"),
         "{out}"
     );
     // The refusal names the argument in both languages (the same value in English is the pair of the Japanese sentence).
@@ -440,11 +440,11 @@ fn set_refuses_what_the_screen_cannot_take_and_answers_the_confirmation_of_the_h
         ))
     };
     let (code, out) = en("--worker 2 --effort ultra");
-    assert!(code == 1 && out.contains("the argument --effort is ultra"), "{out}");
+    assert!(code == 2 && out.contains("the argument --effort is ultra"), "{out}");
     let (code, out) = en("--worker 2 --model 'a b' --check");
-    assert!(code == 1 && out.contains("the argument --model is a b"), "{out}");
+    assert!(code == 2 && out.contains("the argument --model is a b"), "{out}");
     let (code, out) = scene.harness("set --worker 2 --model 'a b' --check");
-    assert!(code == 1 && out.contains("引数 --model が a b になっている"), "{out}");
+    assert!(code == 2 && out.contains("引数 --model が a b になっている"), "{out}");
     assert!(!out.contains("[launch]"), "{out}");
     // Failing example: text in the input box stops it before any key, and the keys are not typed into the text. The box emptied is the passing example.
     let before = scene.applied();

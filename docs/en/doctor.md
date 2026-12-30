@@ -377,6 +377,7 @@ Items that look at whether the settings, documents and checkers that the harness
 - State:
   - The difference is a situation of the session's `PATH`, not a defect of the clone, so it passes with a note and does not fail (a commit or Release in that session is not stopped).
   - skipped in the harness repository (commands are handed over to the build under `target/`) and in a clone without a pin.
+  - Also skipped when the pin file has conflict markers; the reason names the markers and the way out.
   - When there is no harness on PATH or its version cannot be read, invocation is not checked and no note is printed.
 - Source: `crates/agents-harness/src/agents/doctor/t/t17.rs`
 

@@ -3,6 +3,7 @@
 use crate::agents::doctor::conditions::words::Arg;
 use std::path::Path;
 
+use crate::agents::doctor::common::install::{env_remediation, harness_install};
 use crate::agents::doctor::conditions::conds::{Conds, Outcome};
 use crate::agents::doctor::conditions::decl::{CellOf, Decl, Exc, Per, Reach as WhenReached, fixed_pass};
 use crate::agents::doctor::row::{NOT_CHECKED, Row, skipped};
@@ -132,22 +133,23 @@ fn read(root: &Path, fixed: &str) -> Reading {
     }
 }
 
-/// T17: whether the `harness` found on `PATH` is the executable of the pinned version. It reads only (it runs `--version` of one executable). It is `skipped` where nothing is
-/// pinned (the harness repository hands a command over to the build under `target/`, and a clone without the harness has nothing to compare with).
+/// T17: whether the `harness` found on `PATH` is the executable of the pinned version. It reads only (it runs `--version` of one executable). It is `skipped` where no
+/// pinned version can be read (the harness repository hands a command over to the build under `target/`, and a clone without the harness has nothing to compare with).
 pub fn check_t17() -> Vec<Row> {
     let origin = here!("check_t17");
     let root = repo_root::root();
     let fixed = pin::files::read_version(root).filter(|fixed| !fixed.is_empty());
     let Some(fixed) = fixed.filter(|_| !repo_root::declares_harness(root)) else {
-        return vec![skipped(
-            "T17",
-            &crate::msg!(
+        // A pin file with conflict markers holds a pin that cannot be read: say so, in the words of the items that need the pinned version.
+        let reason = if pin::files::has_conflict_mark(root) && !repo_root::declares_harness(root) {
+            env_remediation(&harness_install().problems)
+        } else {
+            crate::msg!(
                 "doctor.t17.not_pinned",
                 "バージョンを固定した派生リポジトリではない（ハーネスのリポジトリか、固定が無い）"
-            ),
-            None,
-            origin,
-        )];
+            )
+        };
+        return vec![skipped("T17", &reason, None, origin)];
     };
     let reading = read(root, &fixed);
     let (conds, note) = judge(&reading);
