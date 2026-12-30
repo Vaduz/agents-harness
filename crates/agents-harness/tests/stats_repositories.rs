@@ -168,6 +168,7 @@ impl World {
             .into_iter()
             .flatten()
             .flatten()
+            .filter(|entry| entry.path().join("events.jsonl").exists())
             .map(|entry| entry.file_name().to_string_lossy().to_string())
             .collect()
     }
@@ -262,6 +263,12 @@ fn two_repositories_with_clones_of_the_same_names_are_counted_apart() {
         assert!(row(&out, &format!("claude-{}", seen.id)).contains(&clone), "{out}");
     }
     assert!(out.contains("合計: 30m（2 回）"), "{out}");
+    let page = world.path("all.html");
+    world.stats(&one, &format!("--all --html {}", page.display()));
+    let page = fs::read_to_string(page).unwrap();
+    for clone in ["one/app2", "two/app2"] {
+        assert!(page.contains(&format!("<td>{clone}</td>")), "{clone}\n{page}");
+    }
 }
 
 #[test]
@@ -276,6 +283,26 @@ fn a_worker_clone_that_was_removed_is_still_the_repositorys() {
     assert_eq!(tokens(&out, "#gamma"), "33", "{out}");
     has(&out, &REMOVED);
     lacks(&out, TWO.id);
+    // A directory of that name that is now another repository's clone is not this one's; one that is this repository's is, whatever numbers it accepts.
+    for (origin, counted) in [("second", false), ("first", true)] {
+        let dir = one.with_file_name("app3");
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        git(&dir, &["init", "-q"]);
+        git(
+            &dir,
+            &[
+                "remote",
+                "add",
+                "origin",
+                &format!("https://example.invalid/me/{origin}.git"),
+            ],
+        );
+        write(&dir, ".config/agent-harness.toml", "[launch]\nmax_workers = 1\n");
+        write(&one, ".config/agent-harness.toml", "[launch]\nmax_workers = 1\n");
+        let out = world.stats(&one, "");
+        assert_eq!(out.contains(REMOVED.id), counted, "{origin}: {out}");
+    }
 }
 
 #[test]
@@ -301,6 +328,20 @@ fn the_sessions_from_before_a_move_that_the_records_name_keep_their_tokens_after
     has(&out, &ONE);
     lacks(&out, TWO.id);
     assert_eq!(tokens(&out, "#alpha"), "11", "{out}");
+    // Another repository is cloned where this one was: on the whole machine the conversation the records name stays with the moved clone, under one name.
+    let (again, again2) = world.repository("one", "https://example.invalid/me/second.git");
+    world.tasks(&again, &[("beta", "app2")]);
+    world.session(&again2, &REMOVED);
+    let out = world.stats(&moved, "--all");
+    assert_eq!(row(&out, "#alpha")[1], "moved/app2", "{out}");
+    assert!(
+        row(&out, &format!("claude-{}", ONE.id)).contains(&"moved/app2"),
+        "{out}"
+    );
+    assert!(
+        row(&out, &format!("claude-{}", REMOVED.id)).contains(&"one/app2"),
+        "{out}"
+    );
 }
 
 #[test]

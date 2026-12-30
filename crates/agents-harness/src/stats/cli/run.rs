@@ -12,7 +12,7 @@ use crate::period::span_of;
 use crate::stats::core::html;
 use crate::stats::core::report::{Input, build};
 use crate::stats::core::table;
-use crate::stats::io::repository::{every_one, this_one};
+use crate::stats::io::repository::{every_one, resolve_cwds, this_one};
 use crate::stats::io::transcripts::Transcripts;
 use crate::worker_clone::Place;
 
@@ -56,7 +56,8 @@ pub fn stats(options: &Options) -> i32 {
     };
     let now = now_ms();
     let offset = utc_offset_minutes(now);
-    let log = store::read(&events_root(&dirs), None, None);
+    let mut log = store::read(&events_root(&dirs), None, None);
+    resolve_cwds(&mut log.records);
     let transcripts = Transcripts::of_this_user();
     let tokens = |identifier: &str, from: i64, to: i64| transcripts.tokens(identifier, from, to);
     let mut report = build(&Input {

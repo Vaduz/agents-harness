@@ -108,6 +108,7 @@ watch が、画面に出す文とは別に、構造を持つイベントの記�
 - 限界:
   - 移す前のセッションのうち、記録が名前を持たないもの（会話を保管していない・保管の前に終わった）は、`--all` なしでは数えない。
   - 前にパスを使ったリポジトリが記録を退避していないのに claim を残していない会話は、場所が同じなので区別できない。
+  - Issue のトークンは、セッションが 1 つも見つからず、担当の時間の全部を観測していたときは 0 と出る。移す前のセッションの名前を記録が持たない担当は、「読めない」でなく 0 になりうる。
 - 出どころ: 2026-12-31。Worker が案を作り、Organizer が、移す前の場所を claim から求める案を外し、Issue のトークンをパスで結ばないことを加えて承認した。
 - 確認: 判定表は、同じ名前の clone を持つ 2 つのリポジトリ（それぞれから打った場合と `--all`）・削除した Worker の clone・移して引き継いだ clone・前に別のリポジトリが使ったパスを、数える例と数えない例の対で持つ（`crates/agents-harness/tests/stats_repositories.rs`・`crates/agents-harness/src/stats/core/repository.rs`・`crates/agents-harness/src/stats/core/labels.rs`）。
 

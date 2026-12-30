@@ -4,6 +4,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
 use super::report::{Input, IssueRow, overlap};
+use super::repository::root_among;
 use crate::events::core::timeline::Segment;
 
 /// A row of the Issues with the root of the clone it was held in.
@@ -12,19 +13,15 @@ pub(super) struct Labeled {
     pub row: IssueRow,
 }
 
-/// The root of the clone a session was in: a clone a tasks log knows, else the nearest directory above the cwd that has the session's `clone` as its name.
+/// The root of the clone a session was in: the one of the repository it belongs to, else the nearest directory above the cwd that has the session's `clone` as its name.
 fn root_of(input: &Input, segment: &Segment) -> Option<PathBuf> {
     let name = segment.clone.as_deref()?;
-    input
-        .logs
-        .iter()
-        .find_map(|log| log.repository.root_of(segment))
-        .or_else(|| {
-            Path::new(&segment.cwd)
-                .ancestors()
-                .find(|dir| dir.file_name().is_some_and(|own| own == name))
-        })
-        .map(Path::to_path_buf)
+    root_among(input.logs.iter().map(|log| &log.repository), segment).or_else(|| {
+        Path::new(&segment.cwd)
+            .ancestors()
+            .find(|dir| dir.file_name().is_some_and(|own| own == name))
+            .map(Path::to_path_buf)
+    })
 }
 
 /// The last `parts` names of the path, or the whole path when it has no more.

@@ -1,9 +1,10 @@
 //! What `harness stats` reads to tell the repositories apart: the clones next to an Organizer's clone, its tasks log, and the conversations its records name. Reads only, and claims nothing.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
-use crate::clone_place::{Here, here_of};
+use crate::clone_place::{Here, here_of, kin_clone};
+use crate::events::core::record::{Body, Record};
 use crate::message::io::dirs::Dirs;
 use crate::records::io::files::under;
 use crate::records::io::notice;
@@ -15,7 +16,7 @@ use crate::stats::core::runs::runs_of;
 use crate::tasks::io::store::{TaskLog, repos};
 use crate::worker_clone::{clone_path, clones_parent, repo_name};
 
-/// The roots of the clones: the Organizer's, the Workers' that exist next to it, and those the tasks log names that are gone (a directory that is now another git clone is not one of them).
+/// The roots of the clones: the Organizer's, the Workers' that exist next to it, and those the tasks log names (a directory that is now another repository's clone is not one of them).
 fn clones(organizer_root: &Path, numbers: &[u32], runs: &[IssueRun]) -> Vec<PathBuf> {
     let organizer = repo_name(organizer_root);
     let parent = clones_parent(organizer_root);
@@ -24,7 +25,7 @@ fn clones(organizer_root: &Path, numbers: &[u32], runs: &[IssueRun]) -> Vec<Path
     found.extend(
         runs.iter()
             .map(|run| parent.join(&run.clone))
-            .filter(|dir| !dir.join(".git").exists()),
+            .filter(|dir| !dir.join(".git").exists() || kin_clone(dir, organizer_root)),
     );
     found.into_iter().collect()
 }
@@ -70,4 +71,18 @@ pub fn every_one(dirs: &Dirs) -> Vec<Log> {
             Log { repository, runs }
         })
         .collect()
+}
+
+/// Writes the cwd of each session line with its symbolic links resolved, as the roots of the clones are. A directory that is gone stays as written.
+pub fn resolve_cwds(records: &mut [Record]) {
+    let mut known: BTreeMap<String, String> = BTreeMap::new();
+    for record in records {
+        if let Body::Session(change) = &mut record.body {
+            let resolved = known.entry(change.cwd.clone()).or_insert_with(|| {
+                std::fs::canonicalize(&change.cwd)
+                    .map_or_else(|_| change.cwd.clone(), |path| path.to_string_lossy().to_string())
+            });
+            change.cwd.clone_from(resolved);
+        }
+    }
 }

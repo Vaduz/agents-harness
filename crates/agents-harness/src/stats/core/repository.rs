@@ -63,6 +63,26 @@ impl Repository {
     }
 }
 
+/// The root of the clone a session was in, over every repository of the machine and by the same rule: the repository whose records name the conversation, else the one whose place it is.
+pub fn root_among<'a>(
+    repositories: impl Iterator<Item = &'a Repository> + Clone,
+    segment: &Segment,
+) -> Option<PathBuf> {
+    let name = segment.clone.as_deref()?;
+    let named = segment.session.as_ref().and_then(|session| {
+        repositories
+            .clone()
+            .filter(|repository| repository.own.contains(session))
+            .find_map(|repository| repository.clone_named(name))
+    });
+    named.or_else(|| {
+        repositories.into_iter().find_map(|repository| {
+            let part = repository.part(segment)?;
+            repository.root_of(&part).map(Path::to_path_buf)
+        })
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
