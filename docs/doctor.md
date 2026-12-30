@@ -332,7 +332,7 @@
 - 実体の補足: PATH にある CLI がインストールされている。PATH に無い CLI は対象から外して注に出力する（CI の runner のように一方だけをインストールするマシンを失敗にしない）ので、その CLI の条件は持たない。
 - 状態:
   - インストールしたバージョンが最新の Release より新しいとき（prerelease など）は、観点の結果を変えず、注だけを出力する。
-  - 設定の `[watch] tool_repos` に `<コマンド>=<owner>/<repo>` の形の項目が 1 つも無ければ、claude と codex を点検する。空のときと、すべて書き間違いのときも同じ。
+  - 設定の `[watch] tool_repos` に `<コマンド>=<owner>/<repo>` の形の項目が 1 つも無ければ、claude と codex を点検する。空のときと、すべて書き間違いのときも同じ。除いた項目は、観点の結果を変えず、注に出力する。
   - PATH にある CLI が 1 つも無ければ、3 つとも missing。
   - それ以外は、`--version` を読み取れない CLI があれば defect、無ければ implemented。
   - 設定が `[watch] tools = false` なら disabled。

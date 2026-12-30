@@ -178,7 +178,7 @@ impl TreeRuntime {
         TreeRuntime::new(root.to_path_buf(), log_dir, settings, flags, servers, steps)
     }
 
-    /// Whether the clone group has anything to do: a pull (the setting), or servers to run (`--start`, or the servers of a clone that pulls).
+    /// Whether the clone group has anything to do: a pull (the setting), or servers to run (`--start`, or `[[watch.servers]]`, whether or not the clone pulls).
     pub fn active(&self) -> bool {
         self.settings.pull || !self.servers.is_empty()
     }
@@ -188,7 +188,13 @@ impl TreeRuntime {
     }
 }
 
-/// The clone group of this run, or None when it has nothing to do (the default: `pull` is off and no `--start` was given). Built once per process, from `[watch]` and the
+/// One line for every entry of the clone group that was left out. For a run in which the group has nothing to do, so its reader does not start: nothing else
+/// of the group is shown or started.
+pub fn left_out(values: &[(String, Value)]) -> Vec<String> {
+    settings_of(values).problems
+}
+
+/// The clone group of this run, or None when it has nothing to do (the default: `pull` is off and there is no server). Built once per process, from `[watch]` and the
 /// flags, so the reader, the acting side, and the typed verbs reach the same servers and state.
 pub fn runtime_for(options: &super::args::Options) -> Option<Arc<TreeRuntime>> {
     if let Some(rt) = apply::runtime() {
