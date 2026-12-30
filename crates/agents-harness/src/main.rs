@@ -117,6 +117,7 @@ fn main() {
     // docs/decisions/i18n.md#表示の言語は環境変数設定既定の順で実行ごとに-1-回決める).
     i18n::language::init();
     let args: Vec<String> = std::env::args().skip(1).collect();
+    cli::force_english_before_handover(&args);
     pin::handover::run(&args, marked);
     std::process::exit(cli::run(&args));
 }

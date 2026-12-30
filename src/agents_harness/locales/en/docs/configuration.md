@@ -575,6 +575,8 @@ the reasons and the measured values are in agents-harness's decision record task
 
 The harness's output (the descriptions and results of the CLI, the reasons for a deny, hook notices and the text of
 doctor) has Japanese and English. Text not yet translated is shown in Japanese, so one output can mix two languages.
+What `harness message`, `harness tasks` and `harness watch` print is in English whatever the display language is (for
+the range, see [The language of messages between agents](#the-language-of-messages-between-agents)).
 
 The display language is the first value decided in the following order. The decision is defined in
 crates/agents-harness/src/i18n/language.rs of agents-harness.
@@ -722,11 +724,16 @@ The following are output in English whatever the display language is.
   `list`, `brief`, including the first line of `read` and the table of `list`).
 - The reader of these is an agent, and with only the surrounding text in Japanese while the body is in English (the
   default), one screen would mix two languages. The keys and values of `--json` do not change with the language anyway.
+- What `harness watch` prints (the screen, the list shown by `h`, the questions and results of the operations, the event
+  log and `watch.jsonl`, `--once`, the lines printed without a terminal, and the messages about wrong arguments and
+  settings), and the notice of the handover to the bootstrap that comes before it. A `harness` run by a git hook of the
+  merge of a pull speaks English too. Neither `AGENTS_HARNESS_LANG`, the locale variables nor `[language]` changes this.
+  The environment that the agents, servers and commands started by watch receive does not change (apart from that merge).
 
 The following stay in the display language.
 
-- `--help` of `harness message` and `harness tasks`.
-- The screen of `harness watch` and `harness sessions`.
+- `--help` of `harness message`, `harness tasks` and `harness watch`.
+- `harness sessions`.
 - Hook output other than the notification line above, and the session start notice.
 
 ## The language of replies to the user

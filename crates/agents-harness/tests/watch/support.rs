@@ -91,6 +91,12 @@ pub fn codex_calls(calls: &Path) -> PathBuf {
     calls.with_file_name("codex-calls.txt")
 }
 
+/// Whether `text` has a character of Japanese (kana, kanji, or the full-width marks).
+pub fn has_japanese(text: &str) -> bool {
+    text.chars()
+        .any(|c| matches!(c, '\u{3000}'..='\u{30ff}' | '\u{4e00}'..='\u{9fff}' | '\u{ff00}'..='\u{ff60}'))
+}
+
 pub fn command(root: &Path, args: &[&str], path: &str, home: &Path, lang: &str) -> Command {
     let mut command = Command::new(bin());
     command

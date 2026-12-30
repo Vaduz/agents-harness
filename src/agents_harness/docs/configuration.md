@@ -415,6 +415,7 @@ token は、送り先を限る。
 ## 表示の言語
 
 ハーネスの出力（CLI の説明と結果・deny の理由・フックの知らせ・点検の文）は、日本語と英語を持つ。訳がまだ無い文面は日本語で表示されるので、1 つの出力に 2 つの言語が混ざることがある。
+`harness message`・`harness tasks`・`harness watch` の出力は、表示の言語に依らず英語である（範囲は [エージェントの間のメッセージの言語](#エージェントの間のメッセージの言語)）。
 
 表示の言語は、次の順で最初に決まった値である。決め方の定義は、agents-harness の crates/agents-harness/src/i18n/language.rs にある。
 
@@ -513,11 +514,12 @@ seed を適用するまでの間は、seed の AGENTS.md の目次（前の言�
 - ペインへ入力する通知の 1 行（`[harness message] m-… arrived from …`）と、通知で再開した Claude が受け取る同じ行（フック message-wait）。
 - `harness message` と `harness tasks` のサブコマンドの標準出力と標準エラー出力（`send`・`read`・`list` と、`assign`・`reject`・`accept`・`withdraw`・`report`・`list`・`brief` の結果・断り・引数の誤り。`read` の冒頭の行と `list` の表を含む）。
 - これらを読むのはエージェントで、本文が英語（既定）のときに周りの文だけが日本語だと、1 つの画面に 2 つの言語が混ざるためである。`--json` のキーと値は、もともと言語で変えない。
+- `harness watch` の出力（画面・`h` の一覧・操作の問いと結果・イベントログと `watch.jsonl`・`--once`・ターミナルでないときの行・引数と設定の誤り）と、その前に出る bootstrap への引き継ぎの知らせ。pull の merge で動く git のフックの中の `harness` も英語で出す。`AGENTS_HARNESS_LANG`・ロケールの変数・`[language]` のどれでも変わらない。watch が起動するエージェント・サーバ・コマンドが受け取る環境は変えない（上の merge を除く）。
 
 次のものは、表示の言語のままである。
 
-- `harness message` と `harness tasks` の `--help`。
-- `harness watch` の画面と `harness sessions`。
+- `harness message`・`harness tasks`・`harness watch` の `--help`。
+- `harness sessions`。
 - 上の通知の行を除くフックの出力と、セッションの頭の知らせ。
 
 ## ユーザへの応答の言語
