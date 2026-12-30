@@ -34,8 +34,8 @@ en_hash = "7656ee23f5fb"
 file = "README.ja.md"
 ja = "危険な操作を実行前に止める"
 en = "block-dangerous-operations-before-they-run"
-ja_hash = "ba0dbf822296"
-en_hash = "3ffe80fb3a00"
+ja_hash = "72daedbf0e91"
+en_hash = "69dc16965771"
 
 [[section]]
 file = "README.ja.md"
@@ -174,8 +174,8 @@ en_hash = "7d56be5f774a"
 file = "docs/install.md"
 ja = "新しく作る"
 en = "create-a-new-repository"
-ja_hash = "3ebfbd24ee3a"
-en_hash = "a154827d245d"
+ja_hash = "a31c65c368f1"
+en_hash = "5dcf4aca6982"
 
 [[section]]
 file = "docs/install.md"
@@ -552,8 +552,8 @@ en_hash = "08777e73565c"
 file = "docs/upgrade.md"
 ja = "バージョンの固定のファイルが衝突したとき"
 en = "when-the-version-pin-file-has-conflict-markers"
-ja_hash = "2a8d0a6c8d8f"
-en_hash = "89ba2761e5eb"
+ja_hash = "d6bee441b088"
+en_hash = "5077e3a8fac7"
 
 [[section]]
 file = "docs/upgrade.md"
@@ -573,8 +573,8 @@ en_hash = "1eacd253b8ce"
 file = "docs/upgrade.md"
 ja = "新しく起動した-worker-のペインの-path"
 en = "path-of-a-newly-started-worker-pane"
-ja_hash = "84682cd95664"
-en_hash = "0aa4ed57d8eb"
+ja_hash = "56c1419befeb"
+en_hash = "414a617c4148"
 
 [[section]]
 file = "docs/commands.md"

@@ -25,25 +25,25 @@ lines are not tested enough. What it judges, its options and its exit codes are 
 
 A derived repository sets up the following.
 
-- Write a `bootstrap coverage --always` stage in `[git.pre_commit] steps`. An example is in the distributed
+- Write a `bootstrap coverage --always` step in `[git.pre_commit] steps`. An example is in the distributed
   docs/harness/overview.md. The runner before a commit does not know languages, so nothing is measured unless it is
   written.
-- This stage's measurement also serves as the run of the tests, so do not add another stage that runs the same tests
+- This step's measurement also serves as the run of the tests, so do not add another step that runs the same tests
   (such as `cargo test`). They would run twice.
 - `--always` is there because without it no test runs for a commit that adds no `.rs` line, or in CI, where nothing is
   staged. With it, every commit that is not documents only (`.md` and `.txt`) runs the tests under measurement.
-- A repository that runs its tests in another stage does not add `--always`.
-- With `[coverage] enabled = false` the stage runs no test, so such a repository places a test stage of its own.
-- A commit that changes only `.md` or `.txt` files that a test reads skips this stage. CI, which runs every stage,
+- A repository that runs its tests in another step does not add `--always`.
+- With `[coverage] enabled = false` the step runs no test, so such a repository places a test step of its own.
+- A commit that changes only `.md` or `.txt` files that a test reads skips this step. CI, which runs every step,
   catches it.
-- Place a `bootstrap coverage --install` stage in CI, which installs the tools. An example is in the distributed CI
+- Place a `bootstrap coverage --install` step in CI, which installs the tools. An example is in the distributed CI
   workflow.
-- Without that stage, the coverage stage passes without running a test. C34 of doctor is `partial` only if a tool is
+- Without that step, the coverage step passes without running a test. C34 of doctor is `partial` only if a tool is
   still missing when doctor runs. When mise installs cargo-llvm-cov during the run, CI passes although no test ran.
-  `--strict` makes the stage itself fail.
+  `--strict` makes the step itself fail.
 
-C34 of doctor prints a note, without changing the exit code, for a repository that has the stage without `--always`
-and no stage that runs `cargo test` or `cargo nextest`. It also makes a clone without the tools `partial` and prints
+C34 of doctor prints a note, without changing the exit code, for a repository that has the step without `--always`
+and no step that runs `cargo test` or `cargo nextest`. It also makes a clone without the tools `partial` and prints
 the install command (→
 [Language guard and tools / Machines without the tools](./languages.md#machines-without-the-tools)).
 
@@ -91,7 +91,7 @@ llvm-tools component of rustup, added to the toolchain of the clone.
 - When the tools are missing, it does not print "passed" (→
   [Language guard and tools / Machines without the tools](./languages.md#machines-without-the-tools)).
 - A line saying that something was not measured begins with `— `. The runner of the checks before a commit prints this
-  line even for a stage that passed (→
+  line even for a step that passed (→
   [Output while running and on failure](./checks.md#output-while-running-and-on-failure)), so
   it appears in the output of the hook at the commit.
 - The lines for no changed line, and for too few changed lines to judge, begin with `· `, and the runner does not print
@@ -156,17 +156,17 @@ measures, its options and its exit codes are in `harness size -h`.
 
 A derived repository sets up the following.
 
-- Write a `bootstrap size` stage in `[git.pre_commit] steps`. An example is in the distributed docs/harness/overview.md.
+- Write a `bootstrap size` step in `[git.pre_commit] steps`. An example is in the distributed docs/harness/overview.md.
   The runner before a commit does not know languages, so nothing is measured unless it is written.
-- Put stages that use cargo in the same lane and run them one after the other. The example of the distributed
+- Put steps that use cargo in the same lane and run them one after the other. The example of the distributed
   docs/harness/overview.md puts it in the same lane as `coverage`.
-- CI gets no install stage for code size. The `check` of CI runs the size stage in `steps`, and if the tools are
+- CI gets no install step for code size. The `check` of CI runs the size step in `steps`, and if the tools are
   missing, it prints one line and passes. C35 of doctor prints how to install.
 
-C35 of doctor checks whether the stage is written and whether the tools are there and start.
+C35 of doctor checks whether the step is written and whether the tools are there and start.
 
-- A clone without the tools, and a clone that has a language and no stage, are `partial`. The command that installs, or
-  the stage to add, is printed.
+- A clone without the tools, and a clone that has a language and no step, are `partial`. The command that installs, or
+  the step to add, is printed.
 - How doctor and the checks before a commit differ is in
   [Language guard and tools / Machines without the tools](./languages.md#machines-without-the-tools).
-- A clone whose `[git.pre_commit] steps` is empty does not have the stage checked. C13 says that it is empty.
+- A clone whose `[git.pre_commit] steps` is empty does not have the step checked. C13 says that it is empty.

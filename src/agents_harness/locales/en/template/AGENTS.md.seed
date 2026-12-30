@@ -12,7 +12,7 @@ targets below, and you can jump directly to the section you need (→ [AGENTS.md
 
 ## Agent operating principles
 
-Rules to keep while working. Only the ones that a machine cannot block are here
+Rules to keep while working. The guard stops only some forms of them
 (→ [.agents/harness/docs/agent-rules.md](./.agents/harness/docs/agent-rules.md#agent-operating-principles)).
 
 - [Do not commit changes you did not make](./.agents/harness/docs/agent-rules.md#do-not-commit-changes-you-did-not-make)

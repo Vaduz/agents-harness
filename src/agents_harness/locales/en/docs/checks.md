@@ -181,6 +181,13 @@ How a Node check is registered as a command is in
 [Language guard and tools / Registering a command for a Node check](./languages.md#registering-a-command-for-a-node-check).
 The steps are given a closed standard input, so a step that reads standard input does not hang waiting for EOF.
 
+A commit that git makes without starting `pre-commit` does not go through these checks.
+
+- Measured with git 2.43.0, these are a `merge`, `cherry-pick` or `rebase` without a conflict, `revert`, `am`, and
+  `rebase --continue` after a conflict.
+- `commit`, `commit --amend`, the commit that concludes a merge with a conflict and `cherry-pick --continue` start it.
+- A merge without conflicts was also measured in a throwaway derived repository with the harness's `pre-commit`.
+
 It has only the following 4 mechanisms.
 
 - lane: steps in the same lane run in series in the written order, and different lanes run in parallel. If heavy and
@@ -195,8 +202,7 @@ The narrowing of `docs_only` applies as follows.
 - It reads only the changes going into the commit (the staged paths, `git diff --cached --name-only`). It does not read
   the difference from the upstream (`@{upstream}`), the merge-base, or HEAD.
 - When nothing is staged (after a commit, before a push, after merging `origin/<default branch>`, and so on), and when
-  the changes cannot be obtained, it does not narrow and runs every step. A merge without conflicts does not run the
-  hook before a commit (measured with git 2.43.0).
+  the changes cannot be obtained, it does not narrow and runs every step.
 - So the `harness check` run before a push is never narrower than the one at the commit.
 - A step that needs a narrower range decides it in its own command. The upstream of `git rev-parse @{u}` does not exist
   before the first push of a branch, and after the push it is `origin/<branch>`, not the default branch (measured
@@ -288,9 +294,8 @@ It does not check in the following clones, commits and operations.
 
 - `git commit --no-verify`, a clone where the hook is not set up, and a hook of a `[git.pre_commit] provider` that does
   not call `check pre-commit`.
-- The commits that git makes without starting `pre-commit`. Measured with git 2.43.0, these are a `merge`, `cherry-pick`
-  or `rebase` without a conflict, `revert`, `am`, and `rebase --continue` after a conflict. `commit`, `commit --amend`,
-  the commit that concludes a merge with a conflict and `cherry-pick --continue` are checked.
+- The commits that git makes without starting `pre-commit` (which operations these are is in
+  [Checks before a commit](#checks-before-a-commit)).
 - The `pre-push` hook does not check either.
 
 The range of the diff is as follows.

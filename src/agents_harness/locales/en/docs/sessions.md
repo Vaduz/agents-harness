@@ -132,7 +132,7 @@ variables are expanded in any of session, window, and pane, and do not depend on
 - It starts no agent, so `AGENT_ROLE` is not attached and no role prompt is passed.
 - To do without the dashboard, delete this window from [your own layout](#your-own-layout).
 - The clone group (pull and dev servers) is off by default.
-- In a clone where an agent is running, the clone group is refused even if the settings turn it on.
+- In a clone where an agent is running, a pull is refused even if the settings turn it on.
 - In a clone where only an Organizer is running, writing `[watch] pull_allow_roles = ["organizer"]` allows the pull. If there is a session whose role cannot be read, it is refused whatever is written.
 
 ## Using the session from a browser
@@ -311,8 +311,8 @@ A pane whose argv flags are wrong or missing (a mistake in a line typed by hand,
   - tmux does not answer (including a tmux that cannot be reached, as in a Codex sandbox).
   - The agent found (Claude or Codex) is not under the shell of the `TMUX_PANE` pane, or the pane cannot be read.
 - `restart --status` and the SessionStart notice also check the server and the pane. The SessionStart notice prints nothing when the check does not pass.
-- To fix it, match `TMUX` to the socket of the server that started this session. The harness does not read it as `-S` and go on. Which server to point to is decided by the Organizer and the user. A Worker follows the instruction in the output and asks the Organizer.
-- The check (T16), the SessionStart notice and `harness start` report the same mismatch even before restart is run. The check is a pass with a note and does not change the exit code, and `harness start` reports it and goes on.
+- To fix it, match `TMUX` to the socket of the server that started this session. The harness does not go on by naming a server with `-S` itself. Which server to point to is decided by the Organizer and the user. A Worker follows the instruction in the output and asks the Organizer.
+- The check (T16), the SessionStart notice and `harness start` report the same mismatch even before restart is run. In `harness doctor` the item is a pass with a note and does not change the exit code, and `harness start` reports it and goes on.
 
 ## Confirming a restart
 
@@ -431,25 +431,32 @@ The push flow:
 
 - At the start of a Claude session, the version of the harness is upgraded automatically to the latest Release.
 - The hook at the start of the session in each clone (`session-start-tools`) runs `sync --to <latest>` if the files that the harness rewrites have no uncommitted changes, and commits only the changed files (it does not push).
-- The session that upgraded restarts itself with `src/agents_harness/bin/bootstrap restart --resume` as the notice says, and the Organizer confirms the restart of all Workers (→ [Confirming a restart](#confirming-a-restart); the reason for running it in this form is in [Restarting after an upgrade](#restarting-after-an-upgrade)).
+- When `[harness] auto_update` (default true) is false, the pin is not raised, and this is reported.
+- The notice of no upgrade says that there is a new Release, why it was not applied, and what to do (`harness sync --to <latest>`,
+  a pull, or a pull request).
+- The notice of an upgrade shows the old and new versions and the commit.
+- The session that upgraded is still running the `harness` of the earlier version, so it restarts itself with
+  `src/agents_harness/bin/bootstrap restart --resume` as the notice says, and the Organizer confirms the restart of all Workers (→ [Confirming a restart](#confirming-a-restart); the reason for running it in this form is in [Restarting after an upgrade](#restarting-after-an-upgrade)).
 - The commit goes through the checks before a commit, so in a repository whose checks take long, the start of the first session after a new Release waits for that long.
 - The design is in "最新への自動のバージョンアップ" (automatic upgrade to the latest) in "バージョンアップ" (upgrading) in docs/distribution.md of agents-harness.
 
 When it cannot commit:
 
 - If it cannot commit, the upgrade is put back, including its staging, and the full reason is left in agents-harness-auto-update.log in the git-dir.
-- The same version is not tried at the next session; it is only reported. A new Release is tried again.
+- The upgrade from the same pin to the same latest version is not tried automatically at the next session; it is only reported.
+  It is tried again when the latest version or the pin is different.
 - To upgrade by hand, first bring the repository into a state where the checks before a commit pass, then run `harness sync --to <tag>`.
 - When it cannot be put back (for example, `.git/index.lock` exists), the files are left staged. At the start of the next session, if those files are still uncommitted, it reports it.
 
-When `harness start` starts all panes at the same time, each clone creates a separate upgrade commit with the same contents, and because the histories diverge, `git merge --ff-only` and `git pull --ff-only` fail. In that case rebase onto main. git drops your own commit that duplicates a commit with the same contents already in main.
+When `harness start` starts all panes at the same time, each clone creates a separate upgrade commit with the same contents. They do not conflict on origin, because none is pushed, but the histories diverge, so `git merge --ff-only` and `git pull --ff-only` fail. In that case rebase onto the default branch. git drops your own commit that duplicates a commit with the same contents already in the default branch (confirmed with git 2.43.0).
 
 # Subcommands that run without a confirmation
 
 The auto mode classifier of Claude Code may stop a session from operating itself through tmux, or stop `install` and `sync --to`.
 
 - The rules that allow the subcommands of agents-harness, including restart, are added by sync to `permissions.allow` of `.claude/settings.json`.
-- A rule once added cannot be removed in a later version. Only the rules with the names from before the rename are removed, by sync, which names them.
+- A rule that a later version no longer distributes stays; sync does not remove it (→
+  [Where files are / Files with merged keys](./layout.md#files-with-merged-keys)).
 - The list of the allowed subcommands is defined in `src/agents_harness/wiring/claude-settings.json`, which is bundled with the harness.
 - The rule for `harness workers` is one for the whole subcommand (`harness workers:*`). The reason is in docs/decisions/restart.md of agents-harness, "Worker の数は設定の最小と最大の範囲で harness workers が足し引きする".
 - Subcommands that run commands or code specified by the repository's settings (check and guard-cases) are not in the list, because an agent could write an arbitrary command into the settings and run it without confirmation. Permissions for git operations are not included either.
@@ -490,7 +497,7 @@ The first prompt of Codex:
 ## The trust screens of Codex
 
 - A Codex hook does not run until the user trusts it for each clone. The trust is written in the user's Codex settings, and the harness does not write it.
-- When you upgrade to a version that adds a hook (`message-stop`), Codex asks to trust again with "Hooks need review". Until it is trusted again, the Codex outbox is not delivered and the notices of held messages do not arrive. Only the notice that a `send` to an idle target types arrives.
+- After an upgrade that changes `.agents/hooks.json`, Codex asks to trust again with "Hooks need review". Until it is trusted again, the Codex outbox is not delivered and the notices of held messages do not arrive. Only the notice that a `send` to an idle target types arrives.
 - A Codex that starts a new conversation in a clone that is not trusted stops at two screens before the first prompt: the folder trust (`Trust this folder?`) and the hook trust (`Hooks need review`).
 - `harness workers add --agent codex` and `open`, and the `restart --worker <number>` that an Organizer runs with `--new` or with a `--closed` that restarts the pane, read the pane's screen for up to 45 seconds after starting, and print which screen it stopped at, with the pane id and the name of the screen. When the first prompt ran, they print that it passed. The exit code does not change.
 - The harness does not answer the screens and does not write the trust. For a Worker clone that the harness made, the Organizer answers the screens after it has the user's approval. The procedure is in "Codex trust screens" of the Organizer's role prompt.

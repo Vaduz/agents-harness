@@ -130,7 +130,7 @@ WSL のディストリビューションの起動直後は、起動時の `/tmp`
 - エージェントを起動しないので、`AGENT_ROLE` を付けず、役割プロンプトも渡さない。
 - dashboard を使わないときは、[自前の配置](#自前の配置)からこのウィンドウを削除する。
 - clone グループ（pull と dev サーバ）は既定で無効である。
-- エージェントが動いている clone では、設定で有効にしても clone グループを拒否する。
+- エージェントが動いている clone では、設定で有効にしても pull を拒否する。
 - 動いているのが Organizer だけの clone では、`[watch] pull_allow_roles = ["organizer"]` を書くと pull を許可できる。役割を読めないセッションがあれば、書いても拒否する。
 
 ## ブラウザからの操作
@@ -309,7 +309,7 @@ Worker と数えるペイン:
   - tmux が答えない（Codex の sandbox のように tmux に接続できない場合を含む）。
   - 見つけたエージェント（Claude も Codex も）が、`TMUX_PANE` のペインのシェルの下に居ないか、ペインを読めない。
 - `restart --status` と SessionStart の知らせも、サーバとペインの 2 つを確認する。SessionStart の知らせは、確認に通らなければ何も出さない。
-- 直すには、`TMUX` をこのセッションを起動したサーバのソケットに合わせる。ハーネスは `-S` で読み替えて続けない。どのサーバを指すかは Organizer とユーザが決める。Worker は、出力の指示に従って Organizer に頼む。
+- 直すには、`TMUX` をこのセッションを起動したサーバのソケットに合わせる。ハーネスは、`-S` でサーバを指定し直して続けることはしない。どのサーバを指すかは Organizer とユーザが決める。Worker は、出力の指示に従って Organizer に頼む。
 - 点検（T16）、SessionStart の知らせ、`harness start` は、restart を実行する前にも、同じ食い違いを知らせる。点検は注つきの pass で終了コードを変えず、`harness start` は知らせて続ける。
 
 ## 再起動したことの確認
@@ -429,25 +429,29 @@ push の形:
 
 - Claude のセッションの開始時に、ハーネスのバージョンが最新の Release へ自動でバージョンアップされる。
 - 各 clone のセッションの開始時のフック（`session-start-tools`）は、ハーネスが書き換えるファイルに未 commit の変更が無ければ、`sync --to <最新>` を実行し、変わったファイルだけを commit する（push はしない）。
-- バージョンアップしたセッションは、知らせのとおりに自分で `src/agents_harness/bin/bootstrap restart --resume` を実行し、Organizer は全部の Worker の再起動を確認する（→ [再起動したことの確認](#再起動したことの確認)。この形で実行する理由は [バージョンアップの後の再起動](#バージョンアップの後の再起動)）。
+- `[harness] auto_update`（既定 true）が false なら、固定を上げずに知らせる。
+- 上げないときの知らせは、新しい Release があること、上げない理由、すること（`harness sync --to <最新>`・pull・PR）を示す。
+- 上げたときの知らせは、新旧のバージョンと commit を示す。
+- バージョンアップしたセッションは、前のバージョンの `harness` で動いているので、知らせのとおりに自分で `src/agents_harness/bin/bootstrap restart --resume` を実行し、Organizer は全部の Worker の再起動を確認する（→ [再起動したことの確認](#再起動したことの確認)。この形で実行する理由は [バージョンアップの後の再起動](#バージョンアップの後の再起動)）。
 - commit は commit 前のチェックを通すので、チェックに時間のかかるリポジトリでは、新しい Release の後の最初のセッションの開始がその分待つ。
 - 設計は agents-harness の docs/distribution.md の「バージョンアップ」の「最新への自動のバージョンアップ」にある。
 
 commit できないとき:
 
 - commit できなければ、バージョンアップをステージを含めて元に戻し、理由の全文を git-dir の agents-harness-auto-update.log に残す。
-- 同じバージョンは次のセッションで試さず、知らせるだけにする。新しい Release が出たら、また試す。
+- 同じ固定から同じ最新へのバージョンアップは、次のセッションでは自動で試さず、知らせるだけにする。別の最新か別の固定になれば、また試す。
 - 手動でバージョンアップするときは、commit 前のチェックが通る状態にしてから `harness sync --to <tag>` を実行する。
 - 元に戻せないとき（`.git/index.lock` があるなど）は、ファイルをステージしたまま残す。次のセッションの開始時に、そのファイルがまだ未 commit なら知らせる。
 
-`harness start` が全部のペインを同時に起動すると、各 clone が同じ内容のバージョンアップの commit を別々に作り、履歴が分かれるので、`git merge --ff-only` と `git pull --ff-only` は失敗する。そのときは main に rebase する。先に main に入った同じ内容の commit と重なる自分の commit は、git が取り除く。
+`harness start` が全部のペインを同時に起動すると、各 clone が同じ内容のバージョンアップの commit を別々に作る。push しないので origin では競合しないが、履歴が分かれるので `git merge --ff-only` と `git pull --ff-only` は失敗する。そのときは既定のブランチに rebase する。先に既定のブランチに入った同じ内容の commit と重なる自分の commit は、git が取り除く（git 2.43.0 で確認）。
 
 # 確認なしで実行できるサブコマンド
 
 Claude Code の auto mode の分類器は、セッションが tmux で自分を操作することや、`install` と `sync --to` を止めることがある。
 
 - restart を含む agents-harness のサブコマンドを許可する規則は、sync が `.claude/settings.json` の `permissions.allow` に追加する。
-- 一度追加した規則は、後のバージョンで削除できない。改名前の名前の規則だけは、sync が名前を指定して削除する。
+- 後のバージョンが配布をやめた規則は、sync が削除せず残る（→
+  [ファイルの配置 / 一部のキーをマージするファイル](./layout.md#一部のキーをマージするファイル)）。
 - 許可するサブコマンドの一覧の定義は、ハーネスに同梱した `src/agents_harness/wiring/claude-settings.json` にある。
 - `harness workers` の規則は、サブコマンド全体で 1 つ（`harness workers:*`）である。理由は agents-harness の docs/decisions/restart.md の「Worker の数は設定の最小と最大の範囲で harness workers が足し引きする」にある。
 - リポジトリの設定が指定するコマンドやコードを実行するサブコマンド（check・guard-cases）は、一覧に含めない。エージェントが設定に任意のコマンドを書いて、確認なしに実行できるためである。git の操作の許可も含めない。
@@ -488,7 +492,7 @@ Codex の最初のプロンプト:
 ## Codex の信頼の画面
 
 - Codex のフックは、clone ごとにユーザが信頼するまで動かない。信頼はユーザの Codex の設定に書かれ、ハーネスは書かない。
-- フックを追加するバージョン（`message-stop`）にバージョンアップすると、Codex は「Hooks need review」と信頼し直しを求める。信頼し直すまで、Codex の送り箱は届かず、保留の通知も届かない。届くのは、idle の宛先への `send` が入力する通知だけである。
+- `.agents/hooks.json` が変わるバージョンアップの後は、Codex は「Hooks need review」と信頼し直しを求める。信頼し直すまで、Codex の送り箱は届かず、保留の通知も届かない。届くのは、idle の宛先への `send` が入力する通知だけである。
 - 信頼されていない clone で新しい会話を始める Codex は、最初のプロンプトの前に 2 つの画面で止まる。フォルダの信頼（`Trust this folder?`）と、フックの信頼（`Hooks need review`）である。
 - `harness workers add --agent codex` と `open`、Organizer が実行する `restart --worker <番号>` の `--new` とペインを再起動する `--closed` は、起動の後にペインの画面を最大 45 秒読み、どちらかの画面で止まったことをペイン id と画面の名前と一緒に出力に出す。最初のプロンプトが実行されたときは、通ったと出す。終了コードは変えない。
 - ハーネスは画面に答えず、信頼も書かない。ハーネスが作った Worker の clone では、Organizer が、ユーザの承認を得てから画面に答える。手順は Organizer の役割プロンプトの「Codex の信頼の画面」にある。

@@ -189,6 +189,7 @@ mise settings set github.credential_command 'gh auth token --hostname github.com
    - 変わる行を表示して、確認（Y/n）を受けてから書きます。答えたキーの行だけを書き、ほかの行は変えません。
    - 1 つのキーは、`harness config get <節>.<キー>` で読み、`harness config set <節>.<キー> <値>` で書きます。`--check` を付けると、書かずに変わる行だけを表示します。
    - `.config/agent-harness.toml` を直接編集することもできます。使う値の行だけを書きます。
+   - guard の規則のうち、対象がリポジトリごとに違うもの（投稿・公開・デプロイのスクリプトの確認、DB のファイルの保護など）は、同じファイルの `[guard]` に値を書くまで適用されません。`harness config` の質問には含まれません。
 
    使い方は [docs/commands.md / config](./commands.md#config)（`harness config -h` の出力）にあります。
 

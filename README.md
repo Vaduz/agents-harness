@@ -23,9 +23,19 @@ Agents make far more changes, far faster, than people do. Especially when severa
 
 The guard, a PreToolUse hook of Claude Code and Codex, checks each command and file write of an agent before it runs. It covers the forms of operations that have led to real accidents.
 
+These apply as installed:
+
 - It blocks `git add -A` and `git add .`, which stage everything, and `git commit` without a pathspec, so that another session's changes do not get into the commit.
-- It asks a person to confirm operations that cannot be undone, such as `git push --force`, posting, publishing and deploying.
-- It blocks discarding a database file, `pkill` on the same command line as other commands, and running `npm` or `bunx` directly.
+- It asks a person to confirm `git push --force` and a push that deletes a remote branch.
+- It blocks `pkill` on the same command line as other commands.
+
+The targets of the next rules differ from repository to repository, so they apply once you write values under `[guard]` in the settings file `.config/agent-harness.toml`. Until then, nothing is stopped by them.
+
+- It asks a person to confirm running, with `npm run` or the like, a script named in `irreversible_scripts` (posting, publishing, deploying and so on).
+- It blocks discarding changes to a database file listed in `db_paths` with `git checkout` or `git restore`.
+- It blocks running a command listed in `bare_runners` (such as `npm` or `bunx`) without mise.
+
+Codex has no confirmation screen, so there an operation that asks for confirmation is blocked. The other keys of `[guard]` are in [The `[guard]` and `[advisory]` sections](./src/agents_harness/locales/en/docs/configuration.md#the-guard-and-advisory-sections).
 
 The guard reduces accidents. It cannot stop a deliberate way around it. These are not stopped:
 
@@ -38,7 +48,7 @@ A command written after `timeout` or `xargs` is judged like the bare command.
 
 Claude Code's Read tool cannot read secret files such as `.env` (`.env`, `.envrc` and `.env.local` at the root, and `.env.local` and `.env.*.local` in lower directories). The guard does not do this: `permissions.deny` in Claude Code's settings does. It does not deny `cat .env` through Bash, or a `.env` in a lower directory. Codex has no rule that protects `.env`. Decide where to keep secrets with this in mind.
 
-When a person has checked an operation and allowed it, run it with `AGENT_GUARD_OK=1` in front of the command. It stays in the command, so you can see later that the permission was used.
+Some blocked operations also have legitimate uses, such as `git commit` without a pathspec. When a person has checked such an operation and allowed it, run it with `AGENT_GUARD_OK=1` in front of the command. It stays in the command, so you can see later that the permission was used. Others, such as `git add -A`, stay blocked even with it.
 
 Details: [src/agents_harness/locales/en/docs/hooks.md / Commands the guard does not stop](./src/agents_harness/locales/en/docs/hooks.md#commands-the-guard-does-not-stop).
 

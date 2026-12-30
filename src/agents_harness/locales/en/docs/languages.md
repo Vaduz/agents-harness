@@ -106,8 +106,8 @@ decided by the extensions of the tracked files.
 
 # Versions of CLI tools
 
-The harness bundles no linter and only starts the commands written in the settings, so the versions of the tools are
-decided by a declaration.
+The harness bundles no linter and starts the one that mise installed (the one in PATH when there is none), so the versions of
+the tools are decided by a declaration.
 
 - The declaration of the tools the harness uses is in `.config/mise/conf.d/harness-tools.toml`, and mise reads it from
   there. `sync` distributes it to a derived repository at this path. In the harness repository, the path is a symlink to
@@ -162,7 +162,7 @@ the start of a session.
   later session starts do not wait.
 - The tools of a linter that becomes enabled during a session are installed at the start of the next session.
 - The hook that installs is separate from the hook that reports the state. The latter is expected to end within about
-  ten seconds, while installing can take minutes, so in one hook they would share one timeout.
+  a dozen or so seconds, while installing can take minutes, so in one hook they would share one timeout.
 - The checks before a commit do not install. Installing just before a commit would make the success of the commit
   depend on the state of the network.
 - Installation happens only at the start of a session, in a CI step, and by a manual run.
@@ -197,9 +197,10 @@ The treatment by path is as follows.
   mise does not read the declaration file, for a derived repository without mise, and for a tool that fails when started.
 - A CLI that a machine happens to have (claude and codex, which T15 of doctor looks at) is not a tool declared by the
   repository. Its absence does not make the item `partial`; the CLI is left out of the targets and shown in a note.
-- CI: place a step that installs the tools. Without it, the linter and coverage steps pass without running what has no
-  tool. A step that judges doctor by its exit code fails only if the tool is still missing when doctor runs (mise can
-  install it during the run). Code size is in
+- CI: place a step that installs the tools. Without it, the linter steps pass without running the linters whose tool
+  is missing. A step that judges doctor by its exit code fails only if the tool is still missing when doctor runs (mise can
+  install it during the run). The coverage step is in
+  [Code checks / Test coverage](./code-checks.md#test-coverage), and code size is in
   [Code checks / Code size](./code-checks.md#code-size).
 
 What was run and what was skipped is always printed. Without that output, a pass in a clone without a single tool could

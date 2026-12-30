@@ -171,7 +171,7 @@ Which flow applies is decided as follows.
    - It is accepted only when the branch is pushed, contains the tip of the default branch, and has exactly one OPEN pull
      request.
    - When it is refused, fix what the reason says.
-   - A `report` from inside the Codex sandbox reaches neither GitHub nor fetch, so it cannot confirm the pull request and
+   - A `report` from inside the Codex sandbox cannot reach GitHub and cannot run fetch, so it cannot confirm the pull request and
      the following of the default branch. The body of the report says so, and the Organizer confirms them before the merge.
 9. Do not close the Issue. Merging the pull request and closing the Issue are done by the Organizer; the merge closes the
    Issue through `Fix #<Issue number>`.

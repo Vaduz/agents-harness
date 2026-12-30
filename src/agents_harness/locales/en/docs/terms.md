@@ -155,18 +155,21 @@ Follow the entries below in addition to the words of the list under "Writing sty
 One entry is one word. The head of an entry is the word to use, and the lines below it are the meaning, the words
 not used, the words also checked in derived repositories, and a note. Write a word that is not used as a phrase long
 enough not to be contained in a word of another meaning. The words are Japanese, so the Japanese words are kept as
-they are in inline code, and only the explanations are translated.
+they are in inline code, and only the explanations are translated. When no word is also checked in derived repositories, that
+line holds `無し` ("none").
 
 - `バージョン`
   - Meaning: The version of software. "A pinned version", "pinning a version", "a new version".
   - Not used: `固定した版`・`新しい版`・`版の固定`
   - Also checked in derived repositories: `無し`
-  - Note: The words for a language ("Japanese edition", "English edition"), and for a kind of build ("release build") are kept.
+  - Note: The words for a language, `日本語版` and `英語版` (Japanese edition, English edition), and for a kind of build, `リリース版`
+    (release build), are kept.
 - `バージョンアップ`
   - Meaning: Replacing the version of the harness with a new one. The noun is "バージョンアップ", and the verbs are "バージョンアップする" and "バージョンアップされる".
   - Not used: `版上げ`・`バージョンを上げ`・`バージョンの上げ`・`自動の上げ`
   - Also checked in derived repositories: `版上げ`
-  - Note: Rewriting only the number of the version is written as "advancing the number of the version". The words of other meanings that contain 上げ, such as raising a threshold, are kept.
+  - Note: Rewriting only the number of the version is written as `バージョンの数字を進める` (advancing the number of the version). A
+    `上げ` of another meaning is kept, such as `立ち上げ`, `取り上げ` and `閾値を上げる` (raising a threshold).
 - `再起動`
   - Meaning: Ending the claude or codex of a running pane, or a server, and starting it again in the same conversation. `harness restart`.
   - Not used: `起こし直`・`起き直`
@@ -215,7 +218,7 @@ they are in inline code, and only the explanations are translated.
   - Not used: `旗の組み方`・`旗を`・`旗は`・`旗が`
   - Also checked in derived repositories: `無し`
 - `ステップ`
-  - Meaning: A division of processing. A unit into which a function is divided, or one step of a check.
+  - Meaning: A division of processing. A unit into which a function is divided, or one step of `harness check`.
   - Not used: `段の関数`・`段の並び`・`段目`・`の段で止まる`
   - Also checked in derived repositories: `段の関数`
   - Note: `工程` is not used. The names of sections of a plan ("stage 1") and levels within the same sequence (lowering the level of effort by one) are written as "段階". The depth of a directory is written as "階層".
@@ -264,7 +267,7 @@ they are in inline code, and only the explanations are translated.
   - Also checked in derived repositories: `無し`
   - Note: Tokens that cannot be read (no conversation record, or one that cannot be read) are "読めない", and Codex's waiting is "観測できない"; they are different from this word.
 - `フェーズ`
-  - Meaning: A division at fixed moments of the agents' work, at which the commands of the settings are run. There are four: `worker_add`, `worker_remove`, `task_accept` and `session_start`. The `[[phase.<phase>]]` of the settings and `harness phases`.
+  - Meaning: A fixed moment in the agents' work at which the commands of the settings are run. There are four: `worker_add`, `worker_remove`, `task_accept` and `session_start`. The `[[phase.<phase>]]` of the settings and `harness phases`.
   - Not used: `フェイズ`, `局面`
   - Also checked in derived repositories: `無し`
   - Note: How far a Worker's task has gone (working, reported, done) is written "段階" and is a different thing from a phase.

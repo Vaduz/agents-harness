@@ -23,9 +23,19 @@ agents-harness は、Claude Code や Codex などの AI コーディングエー
 
 guard（Claude Code と Codex の PreToolUse フック）が、エージェントのコマンドとファイルの書き込みを実行前に確認します。実際の事故につながった形の操作を対象にします。
 
+インストールしたままの状態で、次を適用します。
+
 - `git add -A` と `git add .` でのまとめてのステージと、pathspec を付けない `git commit` を止めます。別のセッションの変更を commit に含めないためです。
-- `git push --force` や、投稿・公開・デプロイのような取り消せない操作は、人に確認を求めます。
-- DB ファイルの破棄、ほかのコマンドと同じ行に書いた `pkill`、`npm` や `bunx` の直接の実行を止めます。
+- `git push --force` と、remote の branch を削除する push は、人に確認を求めます。
+- ほかのコマンドと同じ行に書いた `pkill` を止めます。
+
+次の規則は、対象がリポジトリごとに違うので、設定 `.config/agent-harness.toml` の `[guard]` に値を書くと適用します。書くまでは止まりません。
+
+- `irreversible_scripts` に名前を書いたスクリプト（投稿・公開・デプロイなど）を `npm run` などで実行する操作は、人に確認を求めます。
+- `db_paths` に書いた DB のファイルの変更を、`git checkout` や `git restore` で捨てる操作を止めます。
+- `bare_runners` に書いたコマンド（`npm`・`bunx` など）を、mise を通さずに実行する操作を止めます。
+
+Codex には確認の画面がないので、確認を求める操作は、Codex では止めます。`[guard]` のほかのキーは、[`[guard]` と `[advisory]` の節](./src/agents_harness/docs/configuration.md#guard-と-advisory-の節)にあります。
 
 guard は事故を減らすためのもので、意図した回避は防げません。次の操作は止まりません。
 
@@ -38,7 +48,7 @@ guard は事故を減らすためのもので、意図した回避は防げま�
 
 `.env` などの秘密のファイル（ルートの `.env`・`.envrc`・`.env.local`、下の階層の `.env.local`・`.env.*.local`）は、Claude Code の Read ツールでは読めません。これは guard ではなく、Claude Code の設定の `permissions.deny` が拒否します。Bash の `cat .env` と、下の階層の `.env` は拒否されません。Codex には `.env` を保護する規則がありません。秘密の値の保存先は、この範囲を前提にして決めてください。
 
-人が確認して許可した操作は、コマンドの先頭に `AGENT_GUARD_OK=1` を付けて実行します。コマンドに残るので、許可を使ったことが後から分かります。
+止める操作のうち、正当な実行もあるもの（pathspec を付けない `git commit` など）は、人が確認して許可したときに、コマンドの先頭に `AGENT_GUARD_OK=1` を付けて実行します。コマンドに残るので、許可を使ったことが後から分かります。`git add -A` などは、付けても止まります。
 
 詳しくは [src/agents_harness/docs/hooks.md / guard が止めないコマンドの形](./src/agents_harness/docs/hooks.md#guard-が止めないコマンドの形)。
 

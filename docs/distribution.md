@@ -141,13 +141,10 @@ bootstrap は、固定したバージョンの `harness` を起動する POSIX �
 
 `mise install` が失敗した理由は mise が標準エラー出力に出す。その後の扱いは呼び出しごとに違う。
 
-- `hook guard` — PreToolUse に deny を返して終了コード 0 で終わる。deny の理由には、導入のコマンド、そのコマンドを単独で実行する
-  こと、実行した後に止められた操作をやり直すことを書く。Bash・Write・Edit のどれも止める。通すのは次の 2 つだけで、何も出さずに終了コード 0 で終わる。
-  - 導入のコマンドと完全に一致する Bash のコマンド。`.agents/harness/bin/bootstrap install`、その先頭に `./` を付けた形、絶対パス
-    の形の 3 つである。ハーネスのリポジトリでは、`mise exec -- cargo build` と `cargo build` も通す。`&&` や `;` で続けた形は
-    止める。
-  - `AGENT_GUARD_OK=1 ` で始まる Bash のコマンド。人に確認して許可が出たときだけ使う（→
-    [止めるフックと止めないフック / guard を起動できないとき](../src/agents_harness/docs/hooks.md#guard-を起動できないとき)）。
+- `hook guard` — PreToolUse に deny を返して終了コード 0 で終わる。deny の理由の内容と、通すコマンドは
+  [止めるフックと止めないフック / guard を起動できないとき](../src/agents_harness/docs/hooks.md#guard-を起動できないとき)にある。通すコマンドには、
+  何も出さずに終了コード 0 で終わる。ハーネスのリポジトリで通すコマンドは
+  [docs/development.md / ハーネスをビルドできないとき](./development.md#ハーネスをビルドできないとき)にある。
 - ほかのフック — 理由と、導入のコマンドを単独で実行することを 1 行、標準エラー出力に出して、終了コード 0 で終わる。
 - それ以外（ターミナルのコマンド・git のフック・npm の scripts・CI のステップ） — 同じ 1 行を出して、終了コード 1 で終わる。
   - git の pre-commit は commit を止める。
@@ -209,11 +206,10 @@ bootstrap は、`mise where` と `mise install` の両方に `conf.d` のバー�
 [docs/decisions/sync.md / 固定のファイルに衝突の印が在っても bootstrap は固定したバージョンを起動し、guard は止める規則のまま動く](./decisions/sync.md#固定のファイルに衝突の印が在っても-bootstrap-は固定したバージョンを起動しguard-は止める規則のまま動く)）。
 
 - 変数は mise を起動する副シェルの中だけに付け、起動する `harness` には引き継がない。
-- 読むのは最初の固定の行である（rebase では rebase 先の側、merge では自分の側）。
 - guard はこの形でもインストールしない。固定の行のバージョンが入っていなければ deny になる。
-- 起動した guard は通常の規則で止める。固定ファイルへの書き込みは止めたままで、`git rebase --abort`・`git rebase --skip`・
-  `git merge --abort`・`git status` は通る。直し方は
-  [docs/upgrade.md / バージョンの固定のファイルが衝突したとき](./upgrade.md#バージョンの固定のファイルが衝突したとき)。
+- エージェントが実行できるコマンドは
+  [止めるフックと止めないフック / guard を起動できないとき](../src/agents_harness/docs/hooks.md#guard-を起動できないとき)、直し方は
+  [docs/upgrade.md / バージョンの固定のファイルが衝突したとき](./upgrade.md#バージョンの固定のファイルが衝突したとき)にある。
 
 ## 呼び出し元の環境変数
 
@@ -235,12 +231,12 @@ bootstrap は、`mise where` と `mise install` の両方に `conf.d` のバー�
 ## 文面の言語
 
 bootstrap の文面（起動できないときの知らせ・guard の deny・mise をインストールした知らせ・ビルドできないときの知らせ）の言語は、
-実行ファイルを起動できないので bootstrap が決める。順は次のとおり。
+実行ファイルを起動できないので bootstrap の sh が決める。順は実行ファイルと同じである（→
+[設定 / 表示の言語](../src/agents_harness/docs/configuration.md#表示の言語)）。違うのは設定の読み方だけである。
 
-1. `AGENTS_HARNESS_LANG`。`ja` と `en` 以外の値は、未設定として扱う。
-2. `LC_ALL`・`LC_MESSAGES`・`LANG` のうち、最初の空でないもの。その値が `ja` か `en` を指さなければ、残りの変数は見ない。
-3. 設定の `[language] repository`（`init` が書く 1 行の形を読む）。
-4. 既定の `en`。
+- `[language] repository` は、`init` が書く 1 行の形（`[language]` の節の `repository = "ja"` か `"en"`）だけを `sed` で読み、
+  読めない形なら既定の `en` にする。
+- この読み取りをしないと、`ja` の clone で、起動できないときの知らせと guard の deny の文面だけが英語になる。
 
 ## bootstrap と harness の分担
 
@@ -269,7 +265,8 @@ mise の shims か `mise activate` の PATH があれば、clone の中では固
 - ハーネスのリポジトリでは、実行ファイルが `target/` の下に無いときに引き継ぐ。
 - 引数なし・`-` で始まる引数・`help`・`version`・`hook`・`__bundled` は引き継がない。
 - 引き継ぎの無いバージョン（`crates/agents-harness/src/pin/launch_gate.rs` の `HANDOVER_SINCE` より前）を固定した clone には、
-  `workers add` と `restart --new` がペインを開かない。
+  Worker のペインを開くコマンドがペインを開かない（→
+  [セッションの起動と管理 / 起動を止める条件](../src/agents_harness/docs/sessions.md#起動を止める条件)）。
 
 ## bootstrap をパスで呼ぶもの
 
@@ -304,10 +301,8 @@ shims があるとは限らないためである。フックが実行するコ�
 - 一覧に欠けが無いことは、一覧とは別に `crates/agents-harness/src/delivery/required.rs` が宣言する必ず含む種類と比較して確認する
   （→ [docs/decisions/delivery.md / 届けるファイルの一覧の欠けは、一覧とは別に宣言した必ず含む種類と照合して落とす](./decisions/delivery.md#届けるファイルの一覧の欠けは一覧とは別に宣言した必ず含む種類と照合して落とす)）。
   派生リポジトリでは doctor の T10、このリポジトリでは harness-only が実行する。
-- CI の workflow（`.github/workflows/harness-checks.yml`）は、設定の `[github] workflows` が false の clone には配布せず、配布済み
-  なら次の `sync` が消す。
-- 役割プロンプトは、tmux の配置（`.agents/harness/tmuxp.yaml`）がパスで読み、`harness start` が古い clone の判定にも使うので配布する（→
-  [セッションの起動と管理 / 起動を止める条件](../src/agents_harness/docs/sessions.md#起動を止める条件)・
+- CI の workflow と役割プロンプトを配布する条件と理由は
+  [ファイルの配置 / 配布するファイル](../src/agents_harness/docs/layout.md#配布するファイル)にある（決定は
   [docs/decisions/delivery.md / 役割文はハーネスの置き場の下に届ける](./decisions/delivery.md#役割文はハーネスの置き場の下に届ける)）。
 - .agents/harness/package.fragment.json は、派生リポジトリが自分の package.json にコピーする元である。
   - 内容が変わると `sync` の一覧に出るので、派生リポジトリは自分の package.json を合わせる（→
@@ -364,12 +359,13 @@ shims があるとは限らないためである。フックが実行するコ�
   差に数える。
 - 一覧に無いキーと、permissions のほかのキー（ask など）は変えない。
 
-ハーネスが後のバージョンで permissions.allow か permissions.deny から外した項目は、派生リポジトリに残る。和集合は、派生
-リポジトリが追加した項目とハーネスが配布した項目を区別しないためである。消すには手動で消す。
+配布をやめた項目の扱いは
+[ファイルの配置 / 一部のキーをマージするファイル](../src/agents_harness/docs/layout.md#一部のキーをマージするファイル)にある。和集合が残すのは、派生
+リポジトリが追加した項目とハーネスが配布した項目を区別しないためである。
 
 ## sync が取り下げる規則
 
-例外として、前の名前 `agents-harness` の規則と、前の bootstrap のパスの規則は、今配布する設定に無ければ `sync` が完全一致で消し、
+`permissions.allow` の規則のうち、前の名前 `agents-harness` の規則と、前の bootstrap のパスの規則は、今配布する設定に無ければ `sync` が完全一致で消し、
 `--check` はそれを差に数える。一覧の定義は `delivery::retired::RETIRED_ALLOW` にある。配布しなくなったものを許可する規則が残ると、
 後で同じ場所に置かれた別のものが確認なしに実行されるためである（→
 [docs/decisions/delivery.md / 改名前の bootstrap のパスは 1 バージョンだけ転送して取り下げる](./decisions/delivery.md#改名前の-bootstrap-のパスは-1-バージョンだけ転送して取り下げる)）。
@@ -387,15 +383,14 @@ shims があるとは限らないためである。フックが実行するコ�
 `src/agents_harness/bin/bootstrap` になる。どのサブコマンドがどの形を持つかの定義は `src/agents_harness/wiring/claude-settings.json`
 にある。
 
-- 規則はコマンドの文字列の前方一致である。bootstrap を絶対パスで呼ぶ形には適用されないので、リポジトリのルートからの相対パスで
-  呼ぶ。
+- 規則とコマンドを照合する方法と、確認なしで実行できる呼び方は
+  [セッションの起動と管理 / 確認なしで実行できるサブコマンド](../src/agents_harness/docs/sessions.md#確認なしで実行できるサブコマンド)にある。
 - 次は入れない。
-  - `check` と `guard-cases`。設定が指定するコマンドやコードを実行するので、エージェントが設定に任意のコマンドを書き、確認なしに
-    実行できてしまう。
+  - `check` と `guard-cases`。理由は、上のリンク先にある。
+  - git の操作。
   - `hook`。ホストが起動するもので、Bash から実行する必要がない。
   - `start`・`init`・`template`・`git-hooks`。人が実行するか、広い範囲を書く。
   - ハーネスのリポジトリでだけ動くもの。
-  - git の操作。
 - `install` は入れる。`install` は seed も適用するので、書かない条件を持つ（→ [seed](#seed)）。`install` と `sync` がインストールするものの取得元は、
   [取得元の制限](#取得元の制限)で守る。
 - Claude Code の auto mode の分類器がこれらの規則を通すかは、確認していない。
@@ -481,8 +476,8 @@ guard がバージョンを付けて呼ぶ `mise where` は、ネットワーク
 git のフックは、clone の `core.hooksPath` がハーネスの git のフックのディレクトリを指すと実行される。判定は
 `crates/agents-harness/src/githooks.rs` にある。
 
-- 向けるのは、次のすべてが当てはまるときだけである。`core.hooksPath` を書くと、`.git/hooks/` のフックがすべて実行されなくなる
-  （git 2.43.0 で確認）。
+- 向けるのは、次のすべてが当てはまるときだけである。`core.hooksPath` を書くと `.git/hooks/` のフックに何が起きるかは
+  [点検とチェック / git のフックと steps](../src/agents_harness/docs/checks.md#git-のフックと-steps)にある。
   - `core.hooksPath` が未設定である（ハーネスが以前に書いた値は書き直す）。
   - 設定の `[git.pre_commit] provider` が空である（設定が読めなければ向けない）。
   - `.git/hooks/` に、`*.sample` とハーネス自身の pre-commit のほかのフックが無い。
@@ -619,13 +614,16 @@ doctor の T13 は、固定と最新の Release の差を含めて固定を確�
 セッションの開始時の `hook session-start-tools` が、`core.hooksPath` を向けた後、linter のインストールの前に行う（→
 [docs/decisions/sync.md / バージョンはセッションの開始時に最新の Release へ自動でバージョンアップし、届いたファイルだけを commit する](./decisions/sync.md#バージョンはセッションの開始時に最新の-release-へ自動でバージョンアップし届いたファイルだけを-commit-する)）。
 
-- 固定を上げるのは push の形（`[tasks] flow = "push"`）だけである。PR の形（既定）では知らせるだけにし、Organizer が branch で
-  バージョンアップして PR で merge する（→
+- セッションから見たふるまい（上げる条件・`auto_update`・知らせ・戻したときの扱い・複数の clone）は
+  [セッションの起動と管理 / セッションの開始時のバージョンアップ](../src/agents_harness/docs/sessions.md#セッションの開始時のバージョンアップ)にある。この節は、フックの
+  手順、公開から間もない Release の扱い、時間の上限を持つ。
+- 固定を上げるのは push の形（`[tasks] flow = "push"`）だけである（→
   [docs/decisions/sync.md / PR の形ではセッションの開始時に自動ではバージョンアップせず、Organizer が PR で取り込む](./decisions/sync.md#pr-の形ではセッションの開始時に自動ではバージョンアップせずorganizer-が-pr-で取り込む)）。
 - Codex の設定には SessionStart のフックが無いので、Codex のセッションでは行わない。
 - ハーネスのリポジトリ、固定ファイル（`.agents/harness/harness-pin.toml`）の無い clone、`conf.d` に固定の無い clone では、何も
   しない。
-- `[harness] auto_update`（既定 true。定義は `crates/agents-harness/src/config/defaults.rs`）が false なら、固定を上げずに知らせる。
+- 同じマシンの複数の clone が同時にバージョンアップするとき、mise のインストールの排他は mise の lock に任せる（github backend では
+  確認していない）。
 
 ### 手順
 
@@ -644,7 +642,8 @@ doctor の T13 は、固定と最新の Release の差を含めて固定を確�
      [docs/decisions/sync.md / 自動のバージョンアップは origin の固定がこの clone の固定より新しければ上げず、取り込むことを知らせる](./decisions/sync.md#自動のバージョンアップは-origin-の固定がこの-clone-の固定より新しければ上げず取り込むことを知らせる)）。
      origin か、その固定を読めないときは進む。fetch は 20 秒の上限で、ターミナルで入力を求めない。失敗すれば手元の
      `origin/<branch>` を読む。
-7. `auto_update` が false か、git の操作の途中（merge・rebase・cherry-pick・revert・bisect）なら、知らせて終わる。
+7. `[harness] auto_update`（定義は `crates/agents-harness/src/config/defaults.rs`）が false か、git の操作の途中（merge・rebase・
+   cherry-pick・revert・bisect）なら、知らせて終わる。
 8. ハーネスが触るパスに未 commit の変更（staged・unstaged・追跡していないファイル）があれば、知らせて終わる。ハーネスが触るパスは、
    固定ファイルの `delivered`、マージする設定ファイル、固定ファイル、`conf.d` である。ほかのファイルの変更は見ず、commit にも
    入れない。
@@ -682,20 +681,3 @@ commit は clone の git のフック（commit 前のチェック）を通す。
 - 上限に達したら、プロセスグループに SIGTERM を送り、終わらなければ SIGKILL を送る。
 - SIGKILL で止めたときは、止めた git の `index.lock` と一時の index だけを消す。ほかのプロセスの lock は消さない（→
   [docs/decisions/sync.md / 自動のバージョンアップの打ち切りは自分の git の lock だけを消す](./decisions/sync.md#自動のバージョンアップの打ち切りは自分の-git-の-lock-だけを消す)）。
-
-### 知らせ
-
-- 固定を上げたときは、新旧のバージョンと commit を示し、`.agents/harness/bin/bootstrap restart --resume` で再起動することを知らせる。
-  このフックは前のバージョンの `harness` で動いているので、新しいバージョンで動くには再起動が要る。Organizer は全 Worker の
-  再起動を確認する（→ [セッションの起動と管理 / 再起動したことの確認](../src/agents_harness/docs/sessions.md#再起動したことの確認)）。
-- 上げないときは、新しい Release があることと、上げない理由と、すること（`harness sync --to <最新>`・pull・PR）を知らせる。
-  `auto_update` が false でも知らせる。
-
-### 複数の clone
-
-同じマシンの Organizer と Worker を同時に起動すると、各 clone が同時にバージョンアップする。
-
-- mise のインストールの排他は mise の lock に任せる（github backend では確認していない）。
-- 各 clone は同じ中身の commit を別々に作る。push しないので、origin では競合しない。
-- 先に main に入った同じ中身の commit があれば、rebase は自分の commit を飛ばす（git 2.43.0 で確認）。
-  `git merge --ff-only` と `git pull --ff-only` は、履歴が分かれているので止まる。

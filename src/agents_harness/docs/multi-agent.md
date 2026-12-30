@@ -84,7 +84,8 @@ branch が既定のブランチの先頭を含まないと、`harness tasks repo
 2. merge した後の head でチェックを実行し直し、`&&` でつないだ push まで続けて実行する。
 3. もう一度報告する。
 
-merge の後に、チェックが自動で実行されるとは限らない。衝突の無い merge は commit 前のフックを実行しない（git 2.43.0 で、ハーネスの `pre-commit` を置いた使い捨ての派生リポジトリで測った）。merge の後のチェックは Worker が実行する。
+merge の後に、チェックが自動で実行されるとは限らない（衝突の無い merge では commit 前のフックが起動しない。→
+[点検とチェック / commit 前のチェック](./checks.md#commit-前のチェック)）。merge の後のチェックは Worker が実行する。
 push の前は staged が空なので、全部のステップが実行される。チェックの絞り込みは staged だけを読むためである（→
 [点検とチェック / commit 前のチェック](./checks.md#commit-前のチェック)）。
 

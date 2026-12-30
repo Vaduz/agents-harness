@@ -309,8 +309,13 @@ In that case, run the `git add` line shown in "next steps" of `harness sync` or 
 
 ## When the version pin file has conflict markers
 
-Even when the version pin file (.config/mise/conf.d/agents-harness.toml) has conflict markers (`<<<<<<<`), the guard works.
-`git rebase --abort`, `git rebase --skip`, `git merge --abort` and `git status` can be run.
+When the version pin file (.config/mise/conf.d/agents-harness.toml) has conflict markers (`<<<<<<<`) and the version of the pin line
+is installed on the machine, the guard still works, and `git rebase --abort`, `git rebase --skip`, `git merge --abort` and
+`git status` can be run. The version used is that of the first pin line: in a rebase the side rebased onto, in a merge your own side.
+
+When that version is not installed, the guard denies these commands too.
+Install it with the command in [When the pinned version is not installed](#when-the-pinned-version-is-not-installed), then repeat
+the command.
 
 Agents cannot edit the pin file directly.
 If the conflicting commit is an automatic upgrade commit, skip it with `git rebase --skip`, and origin's pin remains.
@@ -365,16 +370,18 @@ If you open a pane with one of these commands while the pin of a Worker clone is
 executable even after you raise the pin.
 
 - `harness workers add`
+- `harness workers open`
 - `harness start`
 - `harness restart --worker <number> --new`
+- `harness restart --worker <number> --closed` that restarts the pane
 
 When the old executable has no `tasks`, the `harness tasks report` in the assignment message fails with an unknown
 subcommand error for `tasks`.
 
-When a clone has a pin older than v2.39.0, these three commands exit without opening a pane. v2.39.0 is the first version that hands over
+When a clone has a pin older than v2.39.0, these commands exit without opening a pane. v2.39.0 is the first version that hands over
 commands run by name.
 
-- `harness workers add` and `harness restart --worker <number> --new` open no pane for that clone, and show the clone, the pin and how to fix it. The same applies to `--check`.
+- `harness workers add`, `harness workers open` and `harness restart --worker <number>` open no pane for that clone, and show the clone, the pin and how to fix it. The same applies to `--check`.
 - `harness start` exits without starting tmux, and shows the clones concerned, their pins and how to fix them. `harness start --check` lists the clones concerned and exits with code 1.
 
 `harness restart --resume` is not stopped by this condition.
