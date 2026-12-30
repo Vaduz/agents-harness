@@ -1,4 +1,4 @@
-//! What "next steps" says about the seeds when they are behind the version that sync has delivered (→
+//! What "next steps" says about the seeds when they are behind the version that sync has distributed (→
 //! docs/decisions/sync.md#seed-が古いときは次にすることと自動のバージョンアップの知らせが-template-apply-を挙げる). Sync never
 //! writes a seed: a seed belongs to the repository. It only reads the plan of `template apply --check`.
 

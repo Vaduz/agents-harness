@@ -428,15 +428,19 @@ do not run `harness tasks accept`.
 3. Commit in this order.
    1. `git switch -c harness-<tag>`
    2. `src/agents_harness/bin/bootstrap sync --to <tag>`
-   3. Read `git diff --cached`.
-   4. `git commit -m "chore: upgrade the harness to <tag>" -- <paths>`. Name the paths that `git diff --cached --name-only`
+   3. If the "next steps" of 2 name `template apply`, run `src/agents_harness/bin/bootstrap template apply`. With seeds
+      (the files that `init` puts once) older than the version, the checks before a commit can fail. Exit code 1 means
+      that some files cannot be applied (step 8).
+   4. Read `git diff --cached`.
+   5. `git commit -m "chore: upgrade the harness to <tag>" -- <paths>`. Name the paths that `git diff --cached --name-only`
       lists. Write the message in the language of the text on GitHub.
 4. Run the check before a push that the notice at the start of the session names, see exit code 0, and then run
    `git push -u origin harness-<tag>` joined with `&&`.
 5. Run `gh pr create --base <default branch> --head harness-<tag> --title '<the commit subject>' --body-file <file>`. In the
    body, write the previous pin, the new pin, and the checks you ran with their results.
 6. Merge.
-   1. With `gh pr diff <number>`, confirm that there is no change other than the distributed files and the pin.
+   1. With `gh pr diff <number>`, confirm that there is no change other than the distributed files, the pin, and the seeds
+      that `template apply` wrote with its record (`.config/agent-harness-template.toml`).
    2. Read the head (40 digits) with `gh pr view <number> --json headRefOid`.
    3. Run `gh pr merge <number> --squash --match-head-commit <the 40 digits of the head> --subject '<title of the pull request>' --body-file <file>`.
       If the setting `[tasks] merge_method` is `merge`, use `--merge`. Handle the remote branch as in step 6 of "Review and merge
@@ -449,6 +453,10 @@ do not run `harness tasks accept`.
    - A check fails.
    - The diff holds an unexpected change.
    - `gh` or the push is stopped.
+
+   When some seeds cannot be applied (`sync` named them, or `template apply` ended with 1), do not correct those files by
+   hand. If the commit and the checks pass, go on to the merge and report the names of the files to the user. If they do
+   not, treat it as a failed check, as above.
 
 A running Worker session stays old even after the pin changes. The check before you assign is step 5 of "Assigning an Issue".
 

@@ -141,7 +141,7 @@ pub fn print_numbered(steps: &[Vec<String>]) {
 /// `staged` is what `stage_in_index()` returned for `paths`: when it succeeded, the first item says how many files are staged;
 /// when it failed, the item gives the reason and the `git add` line for the user to run.
 ///
-/// `seeds` (`seeds::of()`) adds, before the commit, what to do about seeds that are behind the delivered version.
+/// `seeds` (`seeds::of()`) adds, before the commit, what to do about seeds that are behind the distributed version.
 ///
 /// `codex_hooks` adds re-trusting the hooks when the content of the Codex wiring (`CODEX_WIRING`) was rewritten. Codex keeps
 /// a trust hash per hook command in the user's settings and asks for a review at startup when the content changes.

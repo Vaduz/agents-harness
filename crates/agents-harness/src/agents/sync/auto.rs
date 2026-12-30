@@ -101,7 +101,7 @@ fn manual_steps(latest: &str) -> String {
 }
 
 /// What to do first when the files of an upgrade stay staged. The sync of the new version names what is left, such as
-/// seeds that are behind (it prints "next steps" for uncommitted records even when no delivered file differs).
+/// seeds that are behind (it prints "next steps" for uncommitted records even when no distributed file differs).
 fn staged_steps() -> String {
     msg!(
         "sync.auto.staged_steps",
