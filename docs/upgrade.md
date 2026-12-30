@@ -291,11 +291,18 @@ clone はバージョンアップ前の状態になるので、`git pull` でき
 
 ## バージョンの固定のファイルが衝突したとき
 
-バージョンの固定のファイル（.config/mise/conf.d/agents-harness.toml）に衝突のマーカー（`<<<<<<<`）が入っても、guard は動きます。
-`git rebase --abort`・`git rebase --skip`・`git merge --abort`・`git status` は実行できます。
+バージョンの固定のファイル（.config/mise/conf.d/agents-harness.toml）に衝突のマーカー（`<<<<<<<`）が入っても、固定の行のバージョンが
+マシンに入っていれば、guard は動き、`git rebase --abort`・`git rebase --skip`・`git merge --abort`・`git status` は実行できます。
+使うのは最初の固定の行のバージョンです。rebase では rebase 先の側、merge では自分の側になります。
+
+そのバージョンが入っていないと、これらのコマンドも guard が deny します。
+[固定したバージョンが入っていないとき](#固定したバージョンが入っていないとき)のコマンドを実行すると、そのバージョンがインストールされ、
+guard が起動します。固定のファイルに衝突のマーカーがある間、このコマンドは終了コード 1 で終わり、`core.hooksPath` の設定と seed の適用は
+しません。衝突を解消した後に、もう一度実行します。
 
 エージェントは固定のファイルを直接編集できません。
-衝突した commit が自動のバージョンアップの commit なら、`git rebase --skip` でスキップすると、origin の固定が残ります。
+rebase の途中で、衝突した commit が自動のバージョンアップの commit なら、`git rebase --skip` でスキップすると、origin の固定が残ります。
+それ以外の commit なら `git rebase --abort`、merge の途中なら `git merge --abort` を実行します。
 この直し方は、セッションの開始時の知らせと、`harness doctor` の T13 にも出ます。
 
 ## 固定したバージョンが入っていないとき
@@ -342,14 +349,16 @@ deny の理由に出るコマンドを単独で実行してから、止められ
 Worker の clone の固定が古いまま、次のコマンドでペインを開くと、後で固定を上げても、名前 `harness` は古い実行ファイルで動きます。
 
 - `harness workers add`
+- `harness workers open`
 - `harness start`
 - `harness restart --worker <番号> --new`
+- ペインを再起動する `harness restart --worker <番号> --closed`
 
 古い実行ファイルに `tasks` が無いと、割り当ての文にある `harness tasks report` が「知らない下位コマンド: tasks」で失敗します。
 
-固定が v2.39.0 より古い clone があると、この 3 つのコマンドはペインを開かずに終了します。v2.39.0 は、名前で実行したコマンドを引き継ぐ最初のバージョンです。
+固定が v2.39.0 より古い clone があると、これらのコマンドはペインを開かずに終了します。v2.39.0 は、名前で実行したコマンドを引き継ぐ最初のバージョンです。
 
-- `harness workers add` と `harness restart --worker <番号> --new` は、その clone のペインを開かず、clone・固定・直し方を表示します。`--check` も同じです。
+- `harness workers add`・`harness workers open`・`harness restart --worker <番号>` は、その clone のペインを開かず、clone・固定・直し方を表示します。`--check` も同じです。
 - `harness start` は、tmux を起動せずに終了し、該当する clone・固定・直し方を表示します。`harness start --check` は、該当する clone を一覧に表示し、終了コード 1 で終わります。
 
 `harness restart --resume` は、この条件では止まりません。

@@ -34,7 +34,8 @@
 
 - `harness sync` は、配布するファイルを、固定したバージョンと一致させる。
 - 配布するのは、bootstrap・git のフック・ハーネスの文書と skill・役割プロンプト・tmux の配置・ホストのフックの設定・CI の workflow などである。
-- CI の workflow（`.github/workflows/harness-checks.yml`）は、設定の `[github] workflows = false` のリポジトリへは配布しない。
+- CI の workflow（`.github/workflows/harness-checks.yml`）は、設定の `[github] workflows = false` のリポジトリへは配布せず、配布済みなら次の
+  `harness sync` が削除する。
 - 派生リポジトリは、配布されたファイルを編集しない。編集しても、次の sync で戻る。
 - ハーネスが配布をやめたファイルは、sync が派生リポジトリからも削除する。残すと、使わないファイルが増え、文書の参照と点検の項目が
   古いファイルを指し続けるためである。
@@ -79,8 +80,8 @@ skill は役割で 2 つに分かれる。
 - `permissions.allow`・`permissions.deny` — ハーネスの項目を足し、派生リポジトリの項目は残す。
 - `autoMemoryEnabled` — ハーネスの値にする。
 - ハーネスが後で `env`・`permissions.allow`・`permissions.deny` から外した項目は、派生リポジトリに残る。どの項目がハーネスのものだったかを
-  記録していないためである。
-- 以前の名前の許可の規則は例外で、sync が削除する（agents-harness の docs/distribution.md の「sync が取り下げる規則」）。
+  記録していないためである。消すには手動で削除する。
+- 改名前の名前と、以前の bootstrap のパスの許可の規則は例外で、sync が削除する（agents-harness の docs/distribution.md の「sync が取り下げる規則」）。
 
 # 削除したファイルを参照するチェック
 
@@ -216,7 +217,8 @@ harness <サブコマンド>
   読まないので、`.claude/hooks` の symlink は置かない。
 - Codex — フックの設定として読むのは `.codex/hooks.json` だけである。`.codex` は実ディレクトリにし、中に `.agents/hooks.json` への
   symlink（`.codex/hooks.json`）を 1 つだけ置く。
-- `.codex` 自体は symlink にしない。Codex の workspace-write の sandbox を作れない（codex-cli 0.157.1、2026-09-27 の実測）。
+- `.codex` 自体は symlink にしない。Codex の workspace-write の sandbox を作れず、コマンドが 1 つも実行できない（codex-cli 0.157.1、
+  2026-09-27 の実測）。
 - ホスト固有のフックの設定は共有しない。matcher のツール名がホストごとに違う。
 
 `.codex` の中身は hooks.json の symlink 1 つだけで、`.agents/` の下は `.codex/` の下に見えない。Codex は skill を `.agents/skills` から読むので、
@@ -224,6 +226,8 @@ harness <サブコマンド>
 
 Codex は、信頼を与えた clone でだけフックを起動する。
 
+- Codex はフックの信頼を、設定ファイルのパスと内容のハッシュで記録する。設定の内容が変わったら、信頼を与え直す。
+- 非対話の `codex exec` は、信頼の無いフックを確認せずに飛ばす。
 - 派生リポジトリで Codex を非対話（`codex exec`）で使うときは、先に対話の `codex` で、その clone のフックに信頼を与える。
 - 信頼の無い clone では guard が起動せず、止める規則は 1 つも適用されない。
 - 信頼を与えた後の `exec` がフックを起動するかは測っていない（codex-cli 0.157.0、2026-09-27 の実測）。

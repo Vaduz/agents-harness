@@ -104,9 +104,9 @@ following in order.
 2. Run the checks again on the head after the merge, and go on to the push in the same `&&` chain.
 3. Report again.
 
-Checks do not necessarily run automatically after a merge. A merge without conflicts does not run the hook before a
-commit (measured with git 2.43.0 in a throwaway derived repository with the harness's `pre-commit`). The Worker runs
-the checks after a merge.
+Checks do not necessarily run automatically after a merge (a merge without conflicts does not start the hook before a
+commit; → [doctor and checks / Checks before a commit](./checks.md#checks-before-a-commit)). The Worker runs the checks
+after a merge.
 Before a push nothing is staged, so every step runs, because the narrowing of the checks reads only what is staged (→
 [doctor and checks / Checks before a commit](./checks.md#checks-before-a-commit)).
 

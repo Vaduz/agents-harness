@@ -160,12 +160,6 @@ package に入るもの（コマンドとフック・bootstrap・配布する文
 - 表の配列の行のキーも点検の T02 が確認する。T02 のスキャンは配列の中を読まないので、行のキーは `config` の `ROW_KEYS` に別に持つ。これが行のキーの
   定義で、`watch` の読み手も同じ一覧で行を読むので、点検と読み手が食い違わない。綴りの誤りは `watch.servers[2].restart_pathes` の形
   （番号は 1 から）で報告する。
-- 表示の言語のうち、bootstrap の sh の知らせは `[language] repository` を、init が書く形の 1 行（`[language]` の節の `repository = "ja"` か
-  `"en"`）だけを sed で読み、読めない形なら既定の en にする。読まないと、ja の clone で起動できないときの知らせと guard の deny の文面だけが
-  英語になる。TypeScript のチェッカーは `repository` を読まない。実行ファイルのサブコマンドから起動するときは、決めた言語を
-  `AGENTS_HARNESS_LANG` で渡すので、直接起動したときだけ環境と既定値で決まる。
-- `harness message` と `harness tasks` のサブコマンドは、出力の前に表示の言語を英語に固定する（環境と設定の表示の言語は変えない）。
-
 - 記法のチェックの規則の名前の定義は `crates/agents-harness/src/doc/check_markup.rs` の `RULES`、判定の本体は同じ名前のディレクトリ
   `crates/agents-harness/src/doc/check_markup/`。
 - 文書のチェックの 4 つ（`docs`・`markup`・`terms`・`claims`）は、設定の読み方と対象の文書の集合を `crates/agents-harness/src/doc/common.rs` で共有し、
@@ -213,6 +207,9 @@ size は Rust のサブコマンドで、TypeScript のファイルがあると�
 同梱の TypeScript のチェッカーは、どれも設定ファイルを読まない。固有の値（スキャンする範囲・フレームワークのディレクトリ）は
 コマンドライン引数で受ける（引数は `harness exports --help` などで表示する）。設定の読み手を言語ごとに増やすと、設定の定義が 2 つに
 なる。文書のチェックのサブコマンドは設定の `[docs]` を読む。
+
+表示の言語も設定から読まない。実行ファイルのサブコマンドから起動するときは、決めた言語を `AGENTS_HARNESS_LANG` で渡す。
+直接起動したときは、環境と既定値で決まる。
 
 # サブコマンドの規則
 

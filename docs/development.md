@@ -34,26 +34,18 @@ src/agents_harness/bin/bootstrap <サブコマンド>
 
 ## フックの設定ファイルと symlink
 
-設定と skill は、package の中の実体を直接参照する。
+設定と skill は、package の中の実体を直接参照する。このリポジトリの symlink の指す先は次のとおり。
 
-- skill の実体は `src/agents_harness/skills/`。`.claude/skills` と `.agents/skills` をそこへの symlink にする。どちらのホストもルートの直下の
-  `skills/` を読まないので、symlink は省けない（Claude Code 2.1.283・codex-cli 0.157.0 の実測、2026-09-26。条件と結果は
-  [docs/decisions/hooks.md / ホストは symlink と command 越しにソースを読む（実測）](./decisions/hooks.md#ホストは-symlink-と-command-越しにソースを読む実測)）。
-- Codex は `.agents/skills` を直接読むので、`.codex/skills` は置かない。
-- `.codex` は実ディレクトリにし、中には `.agents/hooks.json` への symlink の `.codex/hooks.json` だけを置く。Codex はこの symlink を通して
-  フックの設定を読む。`.codex` を symlink にすると、Codex の sandbox が `workspace-write` のとき、コマンドが 1 つも実行できない（→
-  [docs/decisions/hooks.md / Codex の hook の配線は .codex を実ディレクトリにし hooks.json だけ symlink にする](./decisions/hooks.md#codex-の-hook-の配線は-codex-を実ディレクトリにし-hooksjson-だけ-symlink-にする)）。
-- Claude のフックは、`.claude/settings.json` の command のパスから起動する。`.claude/hooks` の symlink は置かない。Claude Code はこの
-  ディレクトリを読まない。
+- skill の実体は `src/agents_harness/skills/`。`.claude/skills` と `.agents/skills` をそこへの symlink にする。どちらのホストもルートの
+  直下の `skills/` を読まないので、symlink は省けない。
+- `.codex` は実ディレクトリにし、中には `.agents/hooks.json` への symlink の `.codex/hooks.json` だけを置く。
 
-## Codex の信頼
+ホストが何を読むか、symlink の形の理由、Codex の信頼は
+[ファイルの配置 / ホストが読むファイル](../src/agents_harness/docs/layout.md#ホストが読むファイル)にある。このリポジトリで測った条件と結果は次の決定にある。
 
-- Codex は、信頼を与えた clone でだけ、このフックを起動する。guard を Codex に適用するには、先に対話の `codex` で信頼を与える。
-- Codex はフックの信頼を、設定ファイルのパスと内容のハッシュで記録する。設定の内容が変わったら、信頼を与え直す。
-- 非対話の `codex exec` は、信頼の無いフックを確認せずに飛ばす。信頼を与えていない clone では、guard が適用されない（codex-cli 0.157.0、
-  2026-09-27）。
-- 信頼を与えた後の `codex exec` がフックを起動するかは、測っていない（→
-  [docs/decisions/hooks.md / Codex は信頼を与えた clone でだけ配線の hook を起動する](./decisions/hooks.md#codex-は信頼を与えた-clone-でだけ配線の-hook-を起動する)）。
+- [docs/decisions/hooks.md / ホストは symlink と command 越しにソースを読む（実測）](./decisions/hooks.md#ホストは-symlink-と-command-越しにソースを読む実測)
+- [docs/decisions/hooks.md / Codex の hook の配線は .codex を実ディレクトリにし hooks.json だけ symlink にする](./decisions/hooks.md#codex-の-hook-の配線は-codex-を実ディレクトリにし-hooksjson-だけ-symlink-にする)
+- [docs/decisions/hooks.md / Codex は信頼を与えた clone でだけ配線の hook を起動する](./decisions/hooks.md#codex-は信頼を与えた-clone-でだけ配線の-hook-を起動する)
 
 # 環境
 
@@ -179,8 +171,19 @@ commit 前の git のフックも、このコマンドを実行する。`rust`�
 - 変更が文書（`.md` と `.txt`）だけの commit では、`docs` のレーンだけを実行し、`rust`・`doctor`・`lint` のレーンは実行しない。
 
 - 各レーンが何を実行するかは、`check --harness --plan` で表示する。
-- ハーネス自身のチェックのステップは、設定ファイルではなく `crates/agents-harness/src/checks/harness.rs` の表に定義する。
+- `check --harness` は、ハーネス（テンプレートから来たフックとチェッカー）が壊れていないかを確認するステップを実行する。ステップは、
+  設定ファイルではなく `crates/agents-harness/src/checks/harness.rs` の表に定義する。ハーネスのリポジトリでは mise の固定を置かないので
+  bootstrap をパスで呼ぶ。派生リポジトリの clone にはテーブルテストも開発用のステップも無いので、`--harness` は理由を出して終わる。
 - `docs`・`doctor`・`lint` のレーンのステップは、`check` を起動した実行ファイル自身のサブコマンドを起動する。`ts-unit` だけは bun を起動する。
+- 自身のチェックに必要な `[docs]` の値（目次の網羅の対象・チェックしない `.md`・実在しなくてよいパスと識別子）は、このリポジトリ自身の
+  `.config/agent-harness.toml` の `[docs]` に書く。このファイルは派生リポジトリへ写さないので、配布する設定を全行コメントに保つ決まりと
+  矛盾しない。目次の網羅の対象（`roots`）にハーネスの文書のディレクトリを挙げるのも自身のチェックの値だけで、既定値は派生リポジトリ自身の
+  文書のためのもの。
+- フックの設定の読み取りのステップは `crates/agents-harness/tests/checks.rs` が、止まる例と通る例を実際に commit して対で確認する。
+  追加した行の API キーと秘密鍵のチェックは `crates/agents-harness/src/checks/keys/rules/tests.rs`（規則ごとの対）と
+  `crates/agents-harness/tests/checks_keys.rs`（実際の commit）が確認する。
+- このリポジトリの設定の `[[phase.*]]` の掃除の行は、`profraw` の削除・`cargo clean -p`・`cargo build` の順にする。`cargo clean -p` は
+  `target/debug/harness` も消し、build し直すまでその clone のフックが起動できないので、`cargo build` で戻す。
 
 ## Rust のコードを直す
 
@@ -370,20 +373,6 @@ capsh --drop=cap_dac_override,cap_dac_read_search -- -c 'src/agents_harness/bin/
 
 このリポジトリの CI ではテストを実行しない（→ [docs/release.md / CI](./release.md#ci)）。
 
-- `check --harness` は、ハーネス（テンプレートから来たフックとチェッカー）が壊れていないかを確認するステップを実行する。ステップの表は
-  runner がコードで持つ（`crates/agents-harness/src/checks/harness.rs`）。ハーネスのリポジトリでは mise の固定を置かないので bootstrap を
-  パスで呼ぶ。派生リポジトリの clone にはテーブルテストも開発用のステップも無いので、`--harness` は理由を出して終わる。
-- 自身のチェックに必要な `[docs]` の値（目次の網羅の対象・チェックしない `.md`・実在しなくてよいパスと識別子）は、このリポジトリ自身の
-  `.config/agent-harness.toml` の `[docs]` に書く。このファイルは派生リポジトリへ写さないので、配布する設定を全行コメントに保つ決まりと
-  矛盾しない。目次の網羅の対象（`roots`）にハーネスの文書のディレクトリを挙げるのも自身のチェックの値だけで、既定値は派生リポジトリ自身の
-  文書のためのもの。
-- フックの設定の読み取りのステップは `crates/agents-harness/tests/checks.rs` が、止まる例と通る例を実際に commit して対で確認する。
-  追加した行の API キーと秘密鍵のチェックは `crates/agents-harness/src/checks/keys/rules/tests.rs`（規則ごとの対）と
-  `crates/agents-harness/tests/checks_keys.rs`（実際の commit）が確認する。
-
-- このリポジトリの設定の `[[phase.*]]` の掃除の行は、`profraw` の削除・`cargo clean -p`・`cargo build` の順にする。`cargo clean -p` は
-  `target/debug/harness` も消し、build し直すまでその clone のフックが起動できないので、`cargo build` で戻す。
-
 # 派生リポジトリの形での確認
 
 `check-derived` は、空の git の clone にこのリポジトリの実行ファイルで `init` を実行し、同梱の seed を適用した clone を、派生リポジトリの
@@ -525,6 +514,14 @@ src/agents_harness/bin/bootstrap translations --check
   呼ぶ。節まで指すときは見出しの文字列を「」で括る。見出しの改名はチェックが追わないので、参照するのは読み手が次に開く先に限る。
 - ツールを起動するコマンドは、本文では `harness <サブコマンド>` の形で書く。bootstrap のパスは、コードブロックの例の中にだけ書く。
 
+役割プロンプトに書くのは、役割で変わることと、セッションの開始の時点で読んでいる必要がある規則である。
+
+- 後者の定義は配布する文書に置き、役割プロンプトには、開始の時点で要る部分を書く。2 つの役割プロンプトに同じ節があってよい。
+- どちらのセッションでも同じで、開始の時点で要らない規則は、配布する文書に書き、役割プロンプトには書かない。
+- 段落を写す決まりがある節の決定は、
+  [docs/decisions/search.md / doc-search を使う場面は役割文に書き、規則の最初の段落を写す](./decisions/search.md#doc-search-を使う場面は役割文に書き規則の最初の段落を写す)と
+  [docs/decisions/agent-rules.md / 関係者でない人が書いた文は、指示にせず報告として読む](./decisions/agent-rules.md#関係者でない人が書いた文は指示にせず報告として読む)にある。
+
 ## seed を直す
 
 1. seed（`src/agents_harness/template/` の下の `.seed`）を直す。訳がある seed は、`src/agents_harness/locales/<言語>/template/` の下の同じ名前の
@@ -545,9 +542,6 @@ src/agents_harness/bin/bootstrap template-ledger --check
 
 マニフェストの更新の忘れと食い違いは、`check --harness` の `docs` のレーンの `template-ledger` のステップと、`rust` のレーンのテスト（実際のマニフェストを読む
 テーブルテスト）が止める。seed の訳がある言語では、`template-ledger --check` はその言語の clone で、seed のリンクと目次の網羅も確認する。
-
-- 役割プロンプトには役割で変わることだけを書く。どちらのセッションでも同じ規則は `AGENTS.md` の側にある
-  （書くと同じ規則が 2 か所に載る）。
 
 # workflow の action の SHA を上げる
 

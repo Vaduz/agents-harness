@@ -43,7 +43,7 @@ There are 3 ways of dividing them.
 - The distributed files are the bootstrap, the git hooks, the documents and skills of the harness, the role prompts, the tmux
   layout, the hook settings of the hosts, the CI workflow, and so on.
 - The CI workflow (`.github/workflows/harness-checks.yml`) is not distributed to a repository with `[github] workflows = false` in
-  the settings.
+  the settings, and where it has been distributed, the next `harness sync` removes it.
 - A derived repository does not edit the distributed files. If they are edited, they return at the next sync.
 - sync also removes from a derived repository the files that the harness no longer distributes. If they stayed, unused files would
   accumulate, and document references and doctor items would keep pointing to old files.
@@ -99,8 +99,8 @@ by the derived repository would be lost at every update.
 - `permissions.allow` and `permissions.deny`: the entries of the harness are added, and the entries of the derived repository remain.
 - `autoMemoryEnabled`: set to the value of the harness.
 - An entry that the harness later removes from `env`, `permissions.allow`, or `permissions.deny` remains in the derived repository,
-  because which entries belonged to the harness is not recorded.
-- The permission rules of earlier names are an exception: sync removes them ("sync が取り下げる規則" (the rules that sync withdraws)
+  because which entries belonged to the harness is not recorded. Remove it by hand.
+- The permission rules of the earlier names and of the earlier bootstrap path are an exception: sync removes them ("sync が取り下げる規則" (the rules that sync withdraws)
   in docs/distribution.md of agents-harness).
 
 # Checks and deleted files
@@ -262,8 +262,8 @@ Personal settings are not tracked. `.claude/settings.local.json` differs by envi
   `.claude/hooks`, so no `.claude/hooks` symlink is placed.
 - Codex: it reads only `.codex/hooks.json` as its hook settings. `.codex` is a real directory, and only one symlink to
   `.agents/hooks.json` (`.codex/hooks.json`) is placed inside it.
-- Do not make `.codex` itself a symlink. The workspace-write sandbox of Codex cannot be built (codex-cli 0.157.1, measured on
-  2026-09-27).
+- Do not make `.codex` itself a symlink. The workspace-write sandbox of Codex cannot be built, so not a single command can run
+  (codex-cli 0.157.1, measured on 2026-09-27).
 - Host-specific hook settings are not shared, because the tool names in matchers differ by host.
 
 The only content of `.codex` is the one hooks.json symlink, and what is under `.agents/` is not visible under `.codex/`. Codex reads
@@ -271,6 +271,9 @@ skills from `.agents/skills`, so `.codex/skills` is not needed.
 
 Codex starts the hooks only in a clone to which trust has been granted.
 
+- Codex records the trust of a hook by the path and a hash of the contents of the settings file. When the contents change, grant
+  trust again.
+- The non-interactive `codex exec` skips an untrusted hook without asking.
 - When Codex is used non-interactively (`codex exec`) in a derived repository, grant trust to the hooks of that clone with the
   interactive `codex` first.
 - In an untrusted clone the guard does not start, and not a single blocking rule applies.

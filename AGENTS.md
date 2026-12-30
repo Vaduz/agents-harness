@@ -16,7 +16,7 @@
 
 ## エージェント運用の原則
 
-作業中に守る規則。機械では止められないものだけがここにある
+作業中に守る規則。guard が止めるのは、このうちの一部の形だけである
 （→ [src/agents_harness/docs/agent-rules.md](./src/agents_harness/docs/agent-rules.md#エージェント運用の原則)）。
 
 - [自分が変更していないファイルを commit に含めない](./src/agents_harness/docs/agent-rules.md#自分が変更していないファイルを-commit-に含めない)

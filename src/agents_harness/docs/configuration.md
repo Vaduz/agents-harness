@@ -123,7 +123,8 @@ seed の適用の記録（`.config/agent-harness-template.toml`）の `declined`
 
 `[git]` は、git の 6 つの規則をオン / オフする。対象は、全部のステージ、pathspec、force push、`--no-verify`、remote の branch を削除する push と mirror、一時 index である。
 
-`[launch]` のうち、次の 2 つのキーは、ふるまいを [セッションの起動と管理](./sessions.md#セッションの起動と管理) に書いてある。
+`[launch]` のうち、起動の引数とモデルのキーは [セッションの起動と管理 / 起動のフラグとモデル](./sessions.md#起動のフラグとモデル)に、Worker の
+数のキーは [Worker の数](./sessions.md#worker-の数)にある。次の 2 つのキーは、ここで説明する。
 
 - `worker_copy_files` は、Worker のペインを開くときと再起動するときに、Organizer の clone から Worker の clone にコピーする、git が追跡しないファイルの一覧である。パスは clone のルートからの相対で書く。
 - `worker_copy_files` の既定は `.env` で、空の一覧にするとコピーしない。コピー先を git が無視していないファイルは、コピーしない（→
@@ -416,7 +417,7 @@ token は、送り先を限る。
 
 表示の言語は、次の順で最初に決まった値である。決め方の定義は、agents-harness の crates/agents-harness/src/i18n/language.rs にある。
 
-1. `AGENTS_HARNESS_LANG`（`ja` か `en`）。言語を示さない値は、無いものとして次へ進む。
+1. `AGENTS_HARNESS_LANG`（`ja` か `en`。`ja_JP.UTF-8` のような形も読む）。言語を示さない値は、無いものとして次へ進む。
 2. `LC_ALL`・`LC_MESSAGES`・`LANG` のうち、この順で最初に空でないもの 1 つ（`ja_JP.UTF-8` なら ja、`en_US.UTF-8` なら en）。
    `C`・`C.UTF-8`・`POSIX` と、対応していない言語は「指定なし」で、後の変数を見ずに次へ進む（POSIX の慣例）。
 3. `[language] repository`。
