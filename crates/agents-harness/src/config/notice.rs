@@ -1,5 +1,5 @@
 //! The line a subcommand writes before it runs when the settings file is there and cannot be read, and the mark that keeps
-//! the processes started under it from writing it again (→ docs/decisions/config.md#読めない設定ファイルは下位コマンドの入口で標準エラー出力に知らせる).
+//! the processes started under it from writing it again (→ docs/decisions/config.md#読めない設定ファイルはサブコマンドの入口で標準エラー出力に知らせる).
 
 use std::ffi::OsString;
 

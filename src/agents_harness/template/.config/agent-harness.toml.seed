@@ -444,7 +444,7 @@
 # 例: "package.json" = "対象リポジトリのルートの manifest"
 
 # テンプレートを適用したリポジトリにだけあるもの。
-"package.json" = "対象リポジトリのルートの manifest。テンプレートのルートには置かない（置くと [node] enabled = \"auto\" が常に true になる）"
+"package.json" = "対象リポジトリのルートの manifest。このファイルが無いリポジトリでもチェックの結果が変わらないように、ここに書く"
 "SKILL.md" = "skill のファイル名そのものの言及。実体は .agents/skills/<名前>/SKILL.md"
 "CLAUDE.local.md" = "同上（追跡しない個人用の指示。置くと AGENTS.md が読まれなくなる）"
 

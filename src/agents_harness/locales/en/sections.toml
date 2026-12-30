@@ -178,7 +178,7 @@ en_hash = "684c9caf2389"
 file = "src/agents_harness/docs/configuration.md"
 ja = "設定ファイル"
 en = "the-settings-file"
-ja_hash = "4a704d32f1a2"
+ja_hash = "428dca4a08ad"
 en_hash = "83b46e304acb"
 
 [[section]]
@@ -382,7 +382,7 @@ file = "src/agents_harness/docs/checks.md"
 ja = "git-のフックと-steps"
 en = "git-hooks-and-steps"
 ja_hash = "b6d23176c132"
-en_hash = "6466ff67cfd1"
+en_hash = "6401f572b173"
 
 [[section]]
 file = "src/agents_harness/docs/checks.md"
@@ -1445,8 +1445,8 @@ en_hash = "34d1614ad6e5"
 file = "src/agents_harness/template/.config/agent-harness.toml.seed"
 ja = ""
 en = ""
-ja_hash = "1eb03a117328"
-en_hash = "f13c04de6913"
+ja_hash = "03dab02eaedc"
+en_hash = "0b7d5aefaa99"
 
 [[section]]
 file = "src/agents_harness/template/.config/eslint.config.mjs.seed"
