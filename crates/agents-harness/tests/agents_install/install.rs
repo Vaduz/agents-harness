@@ -410,7 +410,7 @@ fn install_sets_nothing_up_while_the_pin_file_has_a_conflict_mark() {
     let done = tree.run(None, &["install"]);
     assert_eq!(done.status.code(), Some(1), "{}", text(&done.stdout));
     assert!(
-        text(&done.stderr).contains("git rebase --abort"),
+        text(&done.stderr).contains("bootstrap sync --to <tag>"),
         "{}",
         text(&done.stderr)
     );

@@ -145,6 +145,8 @@ guard が見るのは、Bash のコマンド行の語と、ファイルを書く
     片側を取る形を含む）は止まったままで、`git rebase --abort`・`git rebase --skip`・`git merge --abort`・`git status` は通る。
   - 入っていなければ、guard はインストールせず、この deny になる。通るのは上の 2 つだけなので、これらの git のコマンドも
     止まる。導入のコマンドを実行すると、guard が起動する。
+  - マーカーが commit に入っていて進行中の操作が無いときは、`.agents/harness/bin/bootstrap sync --to <tag>` でファイルを書き直す
+    （`<tag>` はマーカーの間の 2 つのうち新しい方）。起動した guard は、このコマンドを止めない。
 
 # 固有のテーブルテスト
 

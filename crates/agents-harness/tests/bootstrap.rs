@@ -826,6 +826,10 @@ fn install_after_the_deny_in_a_conflicted_clone_says_the_conflict_and_sets_nothi
         "the version is not installed: {}",
         trail(&done)
     );
+    // Nothing in progress: the printed way writes the file anew.
+    let done = fake.run(&["install"], "");
+    assert!(text(&done.stderr).contains("sync --to <tag>"), "{}", trail(&done));
+    fs::create_dir_all(fake.root.join(".git/rebase-merge")).expect("a stopped rebase");
     let done = fake.run(&["install"], "");
     let said = text(&done.stderr);
     assert_eq!(done.status.code(), Some(1), "{}", trail(&done));
@@ -834,7 +838,6 @@ fn install_after_the_deny_in_a_conflicted_clone_says_the_conflict_and_sets_nothi
         CONF_D,
         "git rebase --skip",
         "git rebase --abort",
-        "git merge --abort",
         &format!("{REL} install"),
     ] {
         assert!(said.contains(part), "install does not say {part}: {}", trail(&done));

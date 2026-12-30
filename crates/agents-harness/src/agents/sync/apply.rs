@@ -14,6 +14,8 @@ use crate::{githooks, msg, pin};
 
 mod record;
 
+pub(super) use record::rewrite_record;
+
 /// Of the parents of the deleted files, delete the directories that became empty, deepest first. Non-empty ones are
 /// left alone.
 fn prune_empty_dirs(root: &Path, removed: &[String]) {

@@ -406,7 +406,8 @@ fn translation_cells(draft: &mut Draft) {
 
 /// The language of the delivered documents (null for the harness repository and for a clone that has not run sync).
 fn delivered_language() -> Option<String> {
-    (!is_harness())
+    // A record with conflict markers says nothing of the language (T10 names the markers).
+    (!is_harness() && !pin::files::record_has_conflict_mark(root()))
         .then(|| pin::files::read(root()))
         .flatten()
         .map(|record| pin::files::written_language(&record).unwrap_or_else(|| Lang::Ja.code().to_string()))

@@ -10,7 +10,7 @@ use crate::process::timed::{run_with_env, run_with_timeout};
 
 use super::TOOL;
 use super::exe::{is_executable, place_executable, which};
-use super::files::read_version;
+use super::files::{has_conflict_mark, read_version};
 use super::version::tag_form;
 
 /// The locations searched when mise is not on PATH (the same order as the bootstrap).
@@ -81,6 +81,23 @@ pub fn last_line(done: &Done) -> String {
     }
 }
 
+/// `run_mise`, with the last resort of the delivered bootstrap: when the call failed, the pin file has a conflict mark and
+/// `spec` names a version, call again without reading the clone's mise settings. mise cannot parse such a conf.d and fails
+/// even with a version named, and `sync --to`, which writes the file anew, asks for the location before it writes (→
+/// docs/decisions/sync.md#固定のファイルに衝突の印が在っても-bootstrap-は固定したバージョンを起動しguard-は止める規則のまま動く).
+/// The answer of the second call is returned, since the first one only says that the file cannot be read.
+fn run_pinned(root: &Path, command: &[&str], spec: &str, timeout: u64) -> Option<Done> {
+    let args: Vec<&str> = command.iter().copied().chain([spec]).collect();
+    let done = run_mise(root, &args, timeout)?;
+    if done.success() || !spec.contains('@') || !has_conflict_mark(root) {
+        return Some(done);
+    }
+    run_with_env(&find_mise()?, &args, root, timeout, &[NO_CONFIG_ENV]).ok()
+}
+
+/// The environment variable and value that keep mise from reading any settings file.
+const NO_CONFIG_ENV: (&str, &str) = ("MISE_NO_CONFIG", "1");
+
 /// How to write the tool passed to mise (the conf.d version if no version is attached).
 pub fn spec(version: &str) -> String {
     if version.is_empty() {
@@ -111,7 +128,7 @@ fn spec_in(root: &Path, version: &str) -> String {
 /// The location of the pinned version (the given version if `version` is passed). Returns Ok(location) or Err(reason it cannot be looked up). If no version is passed,
 /// the conf.d version is specified explicitly when looking up (`spec_in`).
 pub fn where_place(root: &Path, version: &str) -> Result<PathBuf, String> {
-    let Some(done) = run_mise(root, &["where", &spec_in(root, version)], 60) else {
+    let Some(done) = run_pinned(root, &["where"], &spec_in(root, version), 60) else {
         return Err(msg!("pin.no_mise_help", "mise が無い（{help}）", help = mise_help()));
     };
     let place = done
@@ -135,13 +152,8 @@ pub fn install(root: &Path, version: &str) -> Result<(), String> {
 /// `install` with `flags` put before the tool.
 fn install_with(root: &Path, version: &str, flags: &[&str]) -> Result<(), String> {
     let spec = spec_in(root, version);
-    let args: Vec<&str> = ["install"]
-        .iter()
-        .chain(flags)
-        .copied()
-        .chain([spec.as_str()])
-        .collect();
-    let Some(done) = run_mise(root, &args, INSTALL_TIMEOUT) else {
+    let command: Vec<&str> = ["install"].iter().chain(flags).copied().collect();
+    let Some(done) = run_pinned(root, &command, &spec, INSTALL_TIMEOUT) else {
         return Err(msg!(
             "pin.mise_unavailable",
             "mise が無いか起動できない（{help}）",

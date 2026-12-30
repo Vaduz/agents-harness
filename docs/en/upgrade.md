@@ -335,7 +335,44 @@ and the guard starts. While the pin file has conflict markers, the command ends 
 Agents cannot edit the pin file directly.
 During a rebase, if the conflicting commit is an automatic upgrade commit, skip it with `git rebase --skip`, and origin's pin
 remains. For any other commit run `git rebase --abort`, and during a merge run `git merge --abort`.
-The notice at the start of a session and item T13 of `harness doctor` also say how to fix it.
+During a cherry-pick, a revert or `git am`, run its own `--abort`.
+The notice at the start of a session, item T13 of `harness doctor`, and the output of `harness sync` and `harness init` also say
+how to fix it.
+
+While the file has conflict markers, `harness sync` without `--to` writes and stages nothing, with `--check` too, and ends with
+exit code 2. `harness init` writes nothing and ends with exit code 1.
+
+When no operation is in progress, as when the markers are already in a commit, write the file anew with the command below.
+`<tag>` is the newer of the two versions between the markers. If that version is not installed, mise installs it.
+
+```sh
+.agents/harness/bin/bootstrap sync --to <tag>
+```
+
+The rewritten file is staged, so check it and commit.
+
+## When the list of distributed files has conflict markers
+
+When the list of files distributed before (.agents/harness/harness-pin.toml) has conflict markers, `harness sync` without `--to` writes and stages
+nothing, with `--check` too, ends with exit code 2 and prints the way out. `harness init` ends with exit code 1. During a rebase or a merge, the
+way out is the same as for the version pin file.
+
+With no operation in progress, write the record anew with the following command. The record holds no version, so `<tag>` is the pinned version.
+When the version pin file has markers too, one run of [its way out](#when-the-version-pin-file-has-conflict-markers) repairs both.
+
+```sh
+.agents/harness/bin/bootstrap sync --to <tag>
+```
+
+sync deletes files that are on this list, so the rewritten list keeps only the entries that are on both sides of the markers. The file of an entry
+on one side only may be one the harness placed, or one the repository has since made its own, and it is not deleted. Those that are left are listed
+at the end, and `sync` does not delete them later either. If they are not the repository's own, delete them and commit.
+
+If a side cannot be read as TOML, nothing is written and the exit code is 1. Delete .agents/harness/harness-pin.toml and run the same command again:
+it writes the record anew without deleting any file distributed before.
+
+If the pinned version does not have this way out, run `sync --to <a version that has it>`. The pin changes, and the `sync` it hands over to prints
+the conflict in the record and stops with exit code 2, so run the same command once more.
 
 ## When the pinned version is not installed
 
