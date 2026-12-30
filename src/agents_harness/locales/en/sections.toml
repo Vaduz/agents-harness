@@ -1572,7 +1572,7 @@ file = "src/agents_harness/template/docs/harness/overview.md.seed"
 ja = "このリポジトリのエージェント運用"
 en = "agent-operations-in-this-repository"
 ja_hash = "a7a9e00e1830"
-en_hash = "03ff84928332"
+en_hash = "a2918bdaddda"
 
 [[section]]
 file = "src/agents_harness/template/docs/harness/overview.md.seed"
@@ -1620,8 +1620,8 @@ en_hash = "ebe8eb265ed3"
 file = "src/agents_harness/template/docs/harness/overview.md.seed"
 ja = "状態を確認する"
 en = "checking-the-state"
-ja_hash = "60875216b57a"
-en_hash = "9ef7fd463fc1"
+ja_hash = "740254f2126a"
+en_hash = "5ff9bc63c26b"
 
 [[section]]
 file = "src/agents_harness/template/docs/harness/overview.md.seed"
@@ -1648,8 +1648,8 @@ en_hash = "4c7bf3099dc6"
 file = "src/agents_harness/template/docs/harness/overview.md.seed"
 ja = "更新を受け取る"
 en = "receiving-updates"
-ja_hash = "cdbd006041d5"
-en_hash = "a2d8d7850b39"
+ja_hash = "3f8d459fc5c2"
+en_hash = "35e462e67568"
 
 [[section]]
 file = "src/agents_harness/template/docs/harness/overview.md.seed"

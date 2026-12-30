@@ -13,7 +13,7 @@ people who use this repository. It explains the following, in this order.
 
 This document uses these 2 words.
 
-- The harness: what agents-harness delivers, such as the hooks, the checkers, the skills, and the documents for agents.
+- The harness: what agents-harness distributes, such as the hooks, the checkers, the skills, and the documents for agents.
   It consists of one executable, `harness`, and the files placed in the clone. The version this repository pins is
   installed with mise and used.
 - A seed: a file that is placed only the first time and that this repository edits afterwards, such as `README.md`,
@@ -223,7 +223,8 @@ harness version
   whether the files and tools exist, and whether it actually works. An item that needs fixing comes with what to do
   next.
 - `harness sync --check` shows whether the harness files match the pinned version. It writes nothing. The exit code is
-  1 if there is a difference.
+  1 if there is a difference. When the difference comes from an edit of a harness file, `harness sync` without `--to`
+  brings it back to the pinned version.
 - `harness version` shows the pinned version, the installed version, and the running version.
 
 An item of doctor has one of these 6 states. The mark at the start of the line shows it.
@@ -336,7 +337,7 @@ When a new version is out, you are told at the start of a session. The details a
    - Check with `harness template apply --check`, apply with `harness template apply`, and commit. `harness install`
      applies the seeds too.
    - A seed you did not edit is overwritten, and a seed you edited gets the changes with a 3-way merge.
-4. Restart the running sessions. If `.agents/hooks.json` changed, trust the hooks of Codex again.
+4. Restart the running sessions with `harness restart --resume`. If `.agents/hooks.json` changed, trust the hooks of Codex again.
 5. Check with `harness version` and `harness doctor`.
 6. Match the table of contents of `AGENTS.md` to the headings of the harness documents.
    - If it points to a heading that was renamed or removed, `harness docs` fails.

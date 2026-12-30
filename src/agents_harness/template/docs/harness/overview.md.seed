@@ -206,7 +206,8 @@ harness version
 - `harness doctor` は、フック・skill・設定などの項目ごとに、設定されているか、ファイルやツールがあるか、実際に動くかを
   点検します。直す必要がある項目には、次にすることを表示します。
 - `harness sync --check` は、ハーネスのファイルが固定したバージョンと一致しているかを表示します。何も書き込みません。差が
-  あれば終了コード 1 です。
+  あれば終了コード 1 です。ハーネスのファイルを編集して差が出たときは、`--to` を付けない `harness sync` で固定した
+  バージョンに戻します。
 - `harness version` は、固定したバージョン、インストールされたバージョン、実行中のバージョンを表示します。
 
 doctor の項目の状態は次の 6 つです。行の先頭のマーカーが状態を表します。
@@ -315,7 +316,7 @@ Node と bun は、Node を使うときだけ必要です。
    - `harness template apply --check` で内容を確認し、`harness template apply` で適用して、commit します。
      `harness install` も seed を適用します。
    - 編集していない seed は上書きし、編集した seed には変更を 3 方向マージで適用します。
-4. 実行中のセッションを再起動します。`.agents/hooks.json` が変わったときは、Codex のフックを信頼し直します。
+4. 実行中のセッションを `harness restart --resume` で再起動します。`.agents/hooks.json` が変わったときは、Codex のフックを信頼し直します。
 5. `harness version` と `harness doctor` で確認します。
 6. `AGENTS.md` の目次を、ハーネスの文書の見出しに合わせます。
    - 改名や削除をされた見出しを指していると、`harness docs` がエラーにします。
