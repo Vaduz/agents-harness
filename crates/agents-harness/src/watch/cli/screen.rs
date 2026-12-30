@@ -192,7 +192,8 @@ impl Screen {
             | Section::SessionActivity(_)
             | Section::Resources(_)
             | Section::Trend(_)
-            | Section::Tasks(_) => Vec::new(),
+            | Section::Tasks(_)
+            | Section::SettingsFile(_) => Vec::new(),
         };
         match &section {
             Section::Tree(_) => self.seen.tree = true,

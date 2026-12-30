@@ -420,8 +420,9 @@ How a key of the clone group is written depends on the form of its value.
   are written as arrays of prefixes (`restart_paths`, `ignore_paths`), and commands as argv arrays (`start`, `stop`,
   `probe`).
 
-When an entry of the clone group is wrong, the dashboard does not stop: it leaves out only that entry and shows one
-line with the reason. A server entry has the following rules.
+When an entry of the clone group, of `tool_repos` or of `service_pages` is wrong, the dashboard does not stop: it
+leaves out only that entry and shows one line with the reason for each entry it left out, whatever `pull` says. A
+server entry has the following rules.
 
 - Write either `script` or `start`.
 - A server with `start` needs `start`, `stop` and `probe`, each as an array that is not empty. It cannot have
@@ -438,7 +439,8 @@ The event log and the things watched are given by the following keys.
 
 - The event log `watch.jsonl` is placed under `log_dir`. Point `log_dir` to a place git ignores.
 - `tool_repos` and `service_pages` are arrays of `<name>=<value>` strings. An entry that is not in this form is left
-  out, and no reason is shown.
+  out. T15 of `doctor` also shows the entries left out of `tool_repos`. When `tools` or `services` is false, its key
+  is not read and nothing is shown.
 - When no valid entry remains, it is the same as an empty array.
 - When `tool_repos` is empty, claude and codex are watched. The value is the `<owner>/<repo>` whose Releases are
   read.

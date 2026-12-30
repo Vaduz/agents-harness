@@ -6,7 +6,7 @@
 
 use super::blocks::{quota_block, server_block};
 use super::layout::{inner_width, pane_budget};
-use super::lines::{machine_line, repo_lines, ssh_line, version_line};
+use super::lines::{machine_line, repo_lines, settings_file_line, ssh_line, version_line};
 use super::panes::{heading_for, pane_fit, pane_rows};
 use super::services::service_block;
 use super::session_block::session_block;
@@ -37,7 +37,9 @@ const FRAME_MIN_LINES: usize = 4;
 /// since the sections are in the order worth reading.
 fn panel_body(panel: &WatchPanel, canvas: Canvas, view: &WatchView) -> Vec<String> {
     let Canvas { paint, layout, .. } = canvas;
-    let mut top = repo_lines(panel, canvas);
+    // First, so that a short terminal does not cut it.
+    let mut top = settings_file_line(panel, paint);
+    top.extend(repo_lines(panel, canvas));
     top.extend(ssh_line(panel, paint, view));
     top.extend(machine_line(panel, paint));
     let blocks = vec![
@@ -199,7 +201,10 @@ pub fn panel_key(panel: &WatchPanel) -> String {
                 .iter()
                 .map(|v| (&v.name, &v.version, &v.error))
                 .collect::<Vec<_>>(),
-            panel.ssh.as_ref().map(|s| (s.state, s.keys, &s.error)),
+            (
+                panel.ssh.as_ref().map(|s| (s.state, s.keys, &s.error)),
+                &panel.settings_file,
+            ),
         )
     )
 }
@@ -334,6 +339,17 @@ mod tests {
             scroll: scroll.iter().map(|(name, rows)| (name.to_string(), *rows)).collect(),
             focus: focus.map(str::to_string),
         }
+    }
+
+    #[test]
+    fn the_row_of_an_unreadable_settings_file_comes_first_and_is_drawn_only_while_it_is_set() {
+        let mut panel = fixture();
+        // Passing example: a file that was read has no row.
+        assert!(!text(&panel, &layout(120, None)).contains("cannot be read"));
+        // Failing example: the file cannot be read. The row is above the repository, so a short terminal does not cut it.
+        panel.settings_file = Some("cannot be read".to_string());
+        let drawn = text(&panel, &layout(120, Some(12)));
+        assert!(drawn.contains("cannot be read"), "{drawn}");
     }
 
     #[test]

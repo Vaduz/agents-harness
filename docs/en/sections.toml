@@ -307,8 +307,8 @@ en_hash = "a3ec42c8787b"
 file = "docs/dashboard.md"
 ja = "clone-グループ"
 en = "clone-groups"
-ja_hash = "acacb83d512f"
-en_hash = "07598c6a48cf"
+ja_hash = "2cb43f1a0a65"
+en_hash = "7aae395b10d9"
 
 [[section]]
 file = "docs/dashboard.md"
@@ -1049,8 +1049,8 @@ en_hash = "452db3efc1a3"
 file = "docs/doctor.md"
 ja = "t15-エージェント-cliclaudecodexのバージョンの遅れ最新の-release-との差"
 en = "t15-lag-of-the-versions-of-the-agent-clis-claude-and-codex-difference-from-the-latest-release"
-ja_hash = "7ff2d634b934"
-en_hash = "4e3a4959f2c1"
+ja_hash = "039a7d97d5a5"
+en_hash = "bc78d3a14566"
 
 [[section]]
 file = "docs/doctor.md"

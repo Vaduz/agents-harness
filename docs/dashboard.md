@@ -284,7 +284,9 @@ watch を起動した clone について、origin との差、最後に pull し
 
 書けるキーと既定値は、設定のテンプレートにコメントで書いてあります（→ [src/agents_harness/docs/configuration.md / [watch] の節](../src/agents_harness/docs/configuration.md#watch-の節)）。行の中の綴りの誤り（`restart_pathes` など）は、`harness doctor` の T02 が `watch.servers[2].restart_pathes` の形で報告します。
 
-設定の項目に誤りがあると、その項目だけを無視して、理由をイベントログに表示します。ダッシュボードは動き続けます。
+設定の項目に誤りがあると、その項目だけを無視して、理由をイベントログに表示します。ダッシュボードは動き続けます。これは `[watch] tool_repos` と `service_pages` の項目も同じです。
+
+設定ファイルが読めないか TOML として壊れているときは、すべて既定値で動きます。そのことを、イベントログと、画面の一番上の行に表示します。行は watch を終了するまで残ります。設定ファイルは起動時に 1 回だけ読むので、ファイルを直したら `harness watch` を起動し直してください。`--once` は、この理由を実行の前に標準エラー出力へ出し、画面には表示しません。
 
 ## pull を on にする条件と設定場所
 

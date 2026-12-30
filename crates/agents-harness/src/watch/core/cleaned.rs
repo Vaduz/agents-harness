@@ -59,6 +59,7 @@ pub fn section(section: &mut Section) {
                 .map(|(name, pane)| (one_line(&name), pane))
                 .collect();
         }
+        Section::SettingsFile(line) => *line = one_line(line),
         Section::SessionActivity(_) | Section::Resources(_) | Section::Trend(_) => {}
     }
 }

@@ -192,6 +192,7 @@ fn once_json_is_the_panel_with_the_sessions_read_and_the_quota_filled() {
             "servers",
             "services",
             "sessions",
+            "settingsFile",
             "ssh",
             "startedAtMs",
             "tasks",
@@ -696,6 +697,74 @@ fn once_fills_versions_services_and_ssh_and_starts_nothing_but_the_reads() {
     );
     assert_eq!(listing(&root), tree_before, "a file was written in the clone");
     assert_eq!(listing(&home), home_before, "a file was written in HOME");
+}
+
+#[test]
+fn once_says_which_settings_are_not_used() {
+    // Passing example: entries of the right form give no event and no row. Failing examples: an entry of each key that is not `a=b`, a settings file
+    // that is not TOML, and a server entry that is wrong. The clone group has nothing to do throughout.
+    let scratch = Scratch::new("watch-settings-notice");
+    let net = serve_the_net();
+    let config = |tools: &str, pages: &str| {
+        format!("[watch]\nquota = false\ngithub_api = \"{net}\"\ntool_repos = [{tools}]\nservice_pages = [{pages}]\n")
+    };
+    let right = config("\"claude=anthropics/claude-code\"", &format!("\"Fake={net}\""));
+    let FakeClone {
+        root,
+        path,
+        calls,
+        home,
+    } = setup_with(&scratch, &[(CONFIG.to_string(), right)]);
+    machine_fakes(&path, &calls);
+    let read = || {
+        let done = run(&root, &["watch", "--once", "--json"], &path, &home);
+        assert_eq!(done.status.code(), Some(0), "{}", text(&done.stderr));
+        common::json_of(&done)
+    };
+    let said = |panel: &serde_json::Value| -> Vec<String> {
+        panel["events"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|event| event["text"].as_str().unwrap().to_string())
+            .collect()
+    };
+    let panel = read();
+    assert_eq!(said(&panel), Vec::<String>::new());
+    assert!(panel["settingsFile"].is_null());
+
+    fs::write(root.join(CONFIG), config("\"claude\"", "\"broken\"")).unwrap();
+    let panel = read();
+    let lines = said(&panel);
+    assert_eq!(lines.len(), 2, "{lines:?}");
+    assert!(
+        lines[0].contains("\"claude\"") && lines[0].contains("<command>=<owner>/<repo>"),
+        "{lines:?}"
+    );
+    assert!(
+        lines[1].contains("\"broken\"") && lines[1].contains("<name>=<page URL>"),
+        "{lines:?}"
+    );
+    assert!(panel["settingsFile"].is_null());
+
+    // A single run says an unreadable file once, on standard error, and not again in the panel.
+    fs::write(root.join(CONFIG), "[watch\n").unwrap();
+    let done = run(&root, &["watch", "--once", "--json"], &path, &home);
+    assert_eq!(text(&done.stderr).matches(CONFIG).count(), 1, "{}", text(&done.stderr));
+    let panel = common::json_of(&done);
+    assert!(panel["settingsFile"].is_null());
+    assert_eq!(said(&panel), Vec::<String>::new());
+
+    // `pull` is off and no valid server is left: the line is there, and nothing of the clone group is shown or started. Passing example: no server entry.
+    for (servers, expected) in [("[[watch.servers]]\nid = \"web\"\n", 1), ("", 0)] {
+        let tools = "\"claude=anthropics/claude-code\"";
+        fs::write(root.join(CONFIG), config(tools, &format!("\"Fake={net}\"")) + servers).unwrap();
+        let panel = read();
+        assert_eq!(said(&panel).len(), expected, "{servers:?}: {:?}", said(&panel));
+        assert!(panel["repo"].is_null());
+        assert_eq!(panel["servers"], serde_json::json!([]));
+        assert_eq!(panel["access"], serde_json::json!({}));
+    }
 }
 
 #[test]

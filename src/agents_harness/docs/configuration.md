@@ -303,7 +303,8 @@ clone グループのキーは、値の形で書き方が違う。
 - `pull_blocked` の項目は `<接頭辞>=<理由>` の文字列で、最初の `=` より前が接頭辞である。接頭辞と理由の両方が要る。
 - フィールドを持つ項目は、表の配列で書く（`[[watch.after_pull]]`・`[[watch.servers]]`）。条件は接頭辞の配列（`restart_paths`・`ignore_paths`）で、コマンドは argv の配列（`start`・`stop`・`probe`）で書く。
 
-clone グループの項目に誤りがあると、dashboard は停止せず、その項目だけを除いて、理由を 1 行表示する。サーバの項目には、次の規則がある。
+clone グループの項目と、`tool_repos`・`service_pages` の項目に誤りがあると、dashboard は停止せず、その項目だけを除いて、除いた項目ごとに理由を 1 行表示する。
+`pull` の値には関係しない。サーバの項目には、次の規則がある。
 
 - `script` か `start` のどちらか一方を書く。
 - `start` を書くサーバは、`start`・`stop`・`probe` の 3 つを、空でない配列で書く。`build`・`pre_start`・`detached` は書けない。
@@ -316,7 +317,8 @@ clone グループの項目に誤りがあると、dashboard は停止せず、�
 イベントログと監視の対象は、次のキーで指定する。
 
 - イベントログ `watch.jsonl` は、`log_dir` の下に置く。`log_dir` は、git が無視する場所を指定する。
-- `tool_repos` と `service_pages` は、`<名前>=<値>` の文字列の配列である。この形でない項目は、理由を表示せずに除く。
+- `tool_repos` と `service_pages` は、`<名前>=<値>` の文字列の配列である。この形でない項目は除く。`tool_repos` の除いた項目は、`doctor` の T15 も表示する。
+  `tools`・`services` が false のときは、そのキーを読まず、何も表示しない。
 - 有効な項目が 1 つも無いときは、空の配列と同じである。
 - `tool_repos` が空なら、claude と codex を監視する。値は、Release を読む `<owner>/<repo>` である。
 - `service_pages` が空なら、Claude と OpenAI の status ページを監視する。値は summary の URL でなく、ページの最終の URL である。

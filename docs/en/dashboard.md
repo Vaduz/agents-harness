@@ -284,7 +284,9 @@ For the clone where the watch started, the dashboard shows the difference from o
 
 The keys you can write and their default values are written as comments in the template of the settings (→ [src/agents_harness/locales/en/docs/configuration.md / The [watch] section](../../src/agents_harness/locales/en/docs/configuration.md#the-watch-section)). A misspelling inside a row (such as `restart_pathes`) is reported by T02 of `harness doctor` in the form `watch.servers[2].restart_pathes`.
 
-When a settings item is wrong, only that item is ignored, and the reason is shown in the event log. The dashboard keeps running.
+When a settings item is wrong, only that item is ignored, and the reason is shown in the event log. The dashboard keeps running. The same holds for the entries of `[watch] tool_repos` and `service_pages`.
+
+When the settings file cannot be read or is not valid TOML, everything runs on the defaults. The dashboard says so in the event log and in a row at the top of the screen, which stays until the watch ends. The file is read once, at the start, so start `harness watch` again after correcting it. `--once` writes this reason on standard error before it runs and does not repeat it on the screen.
 
 ## When to turn pull on, and where to set it
 

@@ -16,5 +16,6 @@ pub mod schedule_delivery;
 pub mod screen;
 pub mod session_actions;
 pub mod sessions;
+pub mod settings_notice;
 pub mod task_alerts;
 pub mod tree;

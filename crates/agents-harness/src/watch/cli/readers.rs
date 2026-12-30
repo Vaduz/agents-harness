@@ -113,13 +113,26 @@ pub fn all(options: &Options) -> Vec<ReaderSpec> {
     // Trend: the recent events log, for the quota trends and the sessions' past waiting.
     specs.extend(trend(options));
     // Tools, services, ssh.
-    specs.extend(super::machine::readers(&super::machine::settings(), !options.once));
+    let machine = super::machine::settings();
+    specs.extend(super::machine::readers(&machine, !options.once));
     // Quota: the cards and the rows of how each CLI's window is opened. Off when nothing reads the quota.
     if let Ok(settings) = QuotaSettings::load(options, root) {
         specs.extend(quota::reader(options, &settings, root));
     }
-    // Clone: the repository, the servers and their logs (off unless `pull` is on or `--start` was given).
-    specs.extend(super::tree::runtime_for(options).and_then(|rt| super::tree::observer::reader(&rt, options.once)));
+    // Clone: the repository, the servers and their logs (off unless `pull` is on or there is a server).
+    let tree = super::tree::runtime_for(options);
+    // What of the settings is not used: said once. The reader of the clone group says its own lines, so they come from here only when there is none.
+    let mut dropped = machine.problems();
+    if tree.is_none() {
+        dropped.extend(super::tree::left_out(&config::section::values(
+            "watch",
+            &defaults::defaults("watch"),
+        )));
+    }
+    // A single run does not repeat the line of an unreadable file: it has been written on standard error before the run (`config::notice`).
+    let unreadable = (!options.once).then(config::notice::line).flatten();
+    specs.extend(super::settings_notice::reader(unreadable, dropped));
+    specs.extend(tree.and_then(|rt| super::tree::observer::reader(&rt, options.once)));
     specs
 }
 

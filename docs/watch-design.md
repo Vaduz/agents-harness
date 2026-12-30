@@ -132,7 +132,11 @@
 - 値は文字列、数値、真偽値と、その配列と表だけで、条件式や関数は書けない。Rust の実行ファイルは、設定に書かれた式を評価できないためである。
   文字列と配列の表なら、`harness doctor` の T02 がキーの綴りの誤りを行ごとに報告できる。
 - タイムゾーンは、環境変数 `TZ` とマシンの設定から OS が決めるものを使い、設定のキーは持たない。
-- clone のグループの項目に誤りがあるときは、その項目だけを無効にする（`crates/agents-harness/src/watch/cli/tree/settings/`）。
+- clone のグループの項目に誤りがあるときは、その項目だけを無効にする（`crates/agents-harness/src/watch/cli/tree/settings/`）。`tool_repos` と
+  `service_pages` の項目も同じである（`crates/agents-harness/src/watch/cli/machine.rs`）。除いた項目ごとに、起動時に 1 回、理由を
+  イベントログに表示する。clone のグループに実行することが無いときも表示する。
+- 設定ファイルが読めないか壊れているときは、イベントログに加えて、画面の一番上の行に終了まで理由を表示する
+  （`crates/agents-harness/src/watch/cli/settings_notice.rs`）。`--once` は、実行の前に標準エラー出力へ出すので、画面には表示しない。
 - 送信の時刻のキーと、CLI ごとの指定のキーの値が読めないときは、起動せず終了コード 2 で終了する
   （`crates/agents-harness/src/watch/cli/quota.rs`）。時刻の書き方の誤りを、その時刻より前に分かるようにするためである。
 

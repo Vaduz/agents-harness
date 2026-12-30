@@ -19,6 +19,8 @@ use crate::watch::core::trend::{TrendSnapshot, quota::QuotaTrend};
 pub struct WatchPanel {
     pub now_ms: i64,
     pub started_at_ms: i64,
+    /// Set while the settings file cannot be read. None otherwise, and no row is drawn.
+    pub settings_file: Option<String>,
     /// None while the clone group is off.
     pub repo: Option<RepoView>,
     pub last_pull: Option<LastPull>,
@@ -79,6 +81,7 @@ impl WatchPanel {
             quota_sessions: Vec::new(),
             versions: Vec::new(),
             self_version,
+            settings_file: None,
         }
     }
 
@@ -154,6 +157,7 @@ impl WatchPanel {
             "quotaSessions": self.quota_sessions.iter().map(QuotaSessionModeRow::to_json).collect::<Vec<_>>(),
             "versions": self.versions.iter().map(ToolVersionRow::to_json).collect::<Vec<_>>(),
             "selfVersion": self.self_version,
+            "settingsFile": self.settings_file,
         })
     }
 }
@@ -185,6 +189,7 @@ mod tests {
                 "servers",
                 "services",
                 "sessions",
+                "settingsFile",
                 "ssh",
                 "startedAtMs",
                 "tasks",
