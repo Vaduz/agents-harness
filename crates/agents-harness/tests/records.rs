@@ -680,6 +680,19 @@ fn a_wrong_adoption_is_taken_back_and_both_repositories_end_with_their_own() {
     // What B writes afterwards stays.
     world.run(&second, "tasks withdraw 9").ok();
     let log = world.log(&key_r);
+    // Failing: without the set it came from, nothing says which lines it brought, so nothing is taken back and nothing written.
+    let aside = world.state().join("set-aside");
+    let source = world
+        .names("set-aside")
+        .into_iter()
+        .find(|name| name.starts_with(&format!("{key_p}-")) && !name.contains("-before-"))
+        .unwrap();
+    fs::rename(aside.join(&source), aside.join("elsewhere")).unwrap();
+    for form in [format!("records adopt {back} --check"), format!("records adopt {back}")] {
+        world.run(&second, &form).refused().has("取り消せない");
+    }
+    assert_eq!(world.log(&key_r), log);
+    fs::rename(aside.join("elsewhere"), aside.join(&source)).unwrap();
     world
         .run(&second, &format!("records adopt {back} --check"))
         .ok()

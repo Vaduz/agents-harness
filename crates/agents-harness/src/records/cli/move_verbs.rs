@@ -5,13 +5,13 @@ use super::{setup, stop};
 use crate::external_text::one_line;
 use crate::message::io::dirs::Dirs;
 use crate::msg;
-use crate::records::core::matching::Match;
+use crate::records::core::matching::{Match, Reason};
 use crate::records::core::standing::{Standing, Why};
 use crate::records::io::files::under;
 use crate::records::io::moves::{confirm, set_aside, take};
 use crate::records::io::notice::owner_of;
 use crate::records::io::plan::{Plan, Refusal, plan};
-use crate::records::io::undo::{Adoption, adoption, undo};
+use crate::records::io::undo::{Adoption, adoption, source_is_there, undo};
 use crate::records::io::view::View;
 
 fn checked() -> String {
@@ -114,8 +114,8 @@ fn confirm_verb(dirs: &Dirs, view: &View, check: bool) -> i32 {
 /// How the records under the clone's own key, which are not its own, compare with it.
 fn own_match(why: Why) -> String {
     match why {
-        Why::SameOrigin => msg!("records.match_origin", "この clone のものかもしれない（origin が同じ）"),
-        Why::Other => msg!("records.match_no", "一致するものは無い"),
+        Why::SameOrigin => match_text(Match::Possible(Reason::Origin)),
+        Why::Other => match_text(Match::No),
         Why::MovedHere => msg!("records.match_nobody", "持ち主の記録が無い"),
         Why::Unreadable => msg!("records.match_unreadable", "claim を読めない"),
     }
@@ -139,6 +139,14 @@ fn undo_verb(dirs: &Dirs, view: &View, name: &str, record: &Adoption, check: boo
         return stop(&refusal_text(view, name, &Refusal::OwnForeign));
     }
     let source = one_line(&record.source);
+    if !source_is_there(dirs, record) {
+        return stop(&msg!(
+            "records.undo_source_gone",
+            "set-aside/{source} が無いので、{name} の引き継ぎは取り消せない。何も書いていない",
+            source = source,
+            name = one_line(name)
+        ));
+    }
     if check {
         println!(
             "{}",

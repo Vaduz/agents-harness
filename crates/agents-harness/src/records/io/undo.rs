@@ -56,6 +56,11 @@ pub fn adoption(dirs: &Dirs, view: &View, name: &str) -> Option<Adoption> {
     })
 }
 
+/// Whether the set the adoption came from is still there. Without it nothing says which lines it brought.
+pub fn source_is_there(dirs: &Dirs, adoption: &Adoption) -> bool {
+    read_from(dirs, &adoption.source).is_some()
+}
+
 /// Writes the log of `dest` without the lines the log of `source` added to what `before` held.
 fn take_back(dest: &Path, source: &Path, before: &Path) -> Result<(), String> {
     let added = log_text(source);

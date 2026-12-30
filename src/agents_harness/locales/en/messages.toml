@@ -13146,3 +13146,7 @@ text = "takes the adoption {name} back: the lines and {count} conversations that
 [records.undone]
 source = "3f01ac150673"
 text = "took the adoption {name} back. The records are in set-aside/{source} again (harness records adopt {source} in their owner's clone). The logs from before this stay in set-aside/{kept}."
+
+[records.undo_source_gone]
+source = "af0ea1948571"
+text = "set-aside/{source} is not there, so the adoption {name} cannot be taken back. Nothing was written"

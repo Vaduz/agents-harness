@@ -83,6 +83,20 @@ fn claimed_by(world: &World, origin: &str) {
     claims::write(&world.dirs, &world.key, &claim).unwrap();
 }
 
+/// Claims a key that no clone is left at for the Organizer's clone, as a move leaves things.
+fn moved_here(world: &World) {
+    let gone = Claim {
+        owner: Some(Owner {
+            id: clone_id::ensure(&world.organizer),
+            origin: None,
+            root: "/nowhere/app".into(),
+            at: "2026-12-30T00:00:00.000Z".into(),
+        }),
+        former: Vec::new(),
+    };
+    claims::write(&world.dirs, "app-00000000", &gone).unwrap();
+}
+
 #[test]
 fn what_the_watch_asks_claims_nothing_and_answers_for_the_clone_at_the_path() {
     let world = world();
@@ -128,6 +142,17 @@ fn a_report_queued_in_the_sandbox_waits_while_the_records_are_another_repository
     let done = deliver_reports(&world.dirs, Some(&world.worker), "codex-019a", &store);
     assert!(done.recorded.is_empty() && done.dropped.is_empty());
     assert_eq!(entries(&world.dirs.outbox, "codex-019a").len(), 1);
+    // Failing: the clone was moved here and nothing has claimed its empty key. The log has no task yet, and the report must not be dropped for that.
+    let log = world.dirs.beside("tasks").join(&world.key).join("events.jsonl");
+    let held = fs::read_to_string(&log).unwrap();
+    fs::remove_file(&log).unwrap();
+    fs::remove_dir_all(claims::dir(&world.dirs)).unwrap();
+    moved_here(&world);
+    let done = deliver_reports(&world.dirs, Some(&world.worker), "codex-019a", &store);
+    assert!(done.recorded.is_empty() && done.dropped.is_empty());
+    assert_eq!(entries(&world.dirs.outbox, "codex-019a").len(), 1);
+    fs::write(&log, held).unwrap();
+    fs::remove_dir_all(claims::dir(&world.dirs)).unwrap();
     // Passing: once they are this clone's, the record is written and the entry is gone.
     claimed_by(&world, &origin_of(&world.organizer).unwrap());
     let done = deliver_reports(&world.dirs, Some(&world.worker), "codex-019a", &store);
@@ -191,17 +216,7 @@ fn a_moved_clone_is_not_written_for_until_the_organizers_clone_has_claimed_its_e
     // Passing: an empty key of a clone that never moved takes whatever writes first.
     assert!(current(&world.dirs, &world.key, &world.organizer));
     // Failing: the clone's id is claimed at a key that no clone is left at, so it was moved here.
-    let id = clone_id::ensure(&world.organizer);
-    let gone = Claim {
-        owner: Some(Owner {
-            id,
-            origin: None,
-            root: "/nowhere/app".into(),
-            at: "2026-12-30T00:00:00.000Z".into(),
-        }),
-        former: Vec::new(),
-    };
-    claims::write(&world.dirs, "app-00000000", &gone).unwrap();
+    moved_here(&world);
     assert!(!current(&world.dirs, &world.key, &world.organizer));
     let here = |root: &Path| crate::clone_place::here_of(root);
     // A Worker's clone reads but does not write, and claims nothing.

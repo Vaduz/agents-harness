@@ -118,7 +118,8 @@ pub fn access(dirs: &Dirs, here: &Here, used: Use) -> Access {
         .flatten();
     let waits = !organizer && held(&view);
     let mut refusal = notice::foreign(dirs, &view, &here.place);
-    if waits && used == Use::Write {
+    // `--check` is refused as the write would be. Delivering a queued report asks that way, and keeps the report.
+    if waits && used != Use::Read {
         refusal = Some(notice::not_claimed(&view));
     }
     let mut notes = Vec::new();
@@ -130,7 +131,7 @@ pub fn access(dirs: &Dirs, here: &Here, used: Use) -> Access {
         );
     }
     Access {
-        usable: view.standing.usable() && !(waits && used == Use::Write),
+        usable: view.standing.usable() && !(waits && used != Use::Read),
         writable: view.standing.usable() && !waits,
         refusal,
         first,
