@@ -1,5 +1,5 @@
-# The table mapping the translations of delivered documents to the sections of the original (Japanese). **Owned by the harness.** It is bundled into
-# the executable and not delivered to derived repositories. It is not written by hand: the development subcommand translations writes it.
+# The table mapping the translations of distributed documents to the sections of the original (Japanese). **Owned by the harness.** It is bundled into
+# the executable and not distributed to derived repositories. It is not written by hand: the development subcommand translations writes it.
 #
 # One table per heading of a translated file, in the order of the headings in the file. Headings of the original and the translation are paired by position.
 #   file               path of the original (relative to the repository root). The translation is at the same path relative to src/agents_harness/ under this location
@@ -326,7 +326,7 @@ file = "src/agents_harness/docs/checks.md"
 ja = "観点の結果"
 en = "aspect-results"
 ja_hash = "96b2e3217603"
-en_hash = "bade67841708"
+en_hash = "b3811a4ad278"
 
 [[section]]
 file = "src/agents_harness/docs/checks.md"
@@ -465,15 +465,15 @@ en_hash = "614021971736"
 file = "src/agents_harness/docs/multi-agent.md"
 ja = "レビューと受け入れ"
 en = "review-and-acceptance"
-ja_hash = "af96011107af"
-en_hash = "2658c4bdc0e1"
+ja_hash = "5b71e1c4c957"
+en_hash = "c04fe80460e7"
 
 [[section]]
 file = "src/agents_harness/docs/multi-agent.md"
 ja = "worker-ができない操作"
 en = "operations-a-worker-cannot-run"
 ja_hash = "0cdbecdbf5e0"
-en_hash = "2ead5843d08e"
+en_hash = "dc62d9ea9866"
 
 [[section]]
 file = "src/agents_harness/docs/multi-agent.md"
@@ -648,7 +648,7 @@ file = "src/agents_harness/docs/languages.md"
 ja = "packagejson-の断片"
 en = "the-packagejson-fragment"
 ja_hash = "8fbd02bdf230"
-en_hash = "a37eb328d151"
+en_hash = "985c65deed2a"
 
 [[section]]
 file = "src/agents_harness/docs/languages.md"
@@ -662,7 +662,7 @@ file = "src/agents_harness/docs/languages.md"
 ja = "cli-のツールのバージョン"
 en = "versions-of-cli-tools"
 ja_hash = "04ad2348541d"
-en_hash = "60f1037075e8"
+en_hash = "7120b722b47f"
 
 [[section]]
 file = "src/agents_harness/docs/languages.md"
@@ -683,7 +683,7 @@ file = "src/agents_harness/docs/languages.md"
 ja = "ツールが無いマシン"
 en = "machines-without-the-tools"
 ja_hash = "61a576e94ab2"
-en_hash = "53ae606d8e2c"
+en_hash = "8fc751d36e6c"
 
 [[section]]
 file = "src/agents_harness/docs/languages.md"
@@ -787,8 +787,8 @@ en_hash = "a28888d0413d"
 file = "src/agents_harness/prompts/organizer.md"
 ja = "共有資源の持ち主"
 en = "owner-of-shared-resources"
-ja_hash = "c35564e44059"
-en_hash = "071f21481181"
+ja_hash = "d949528fba0b"
+en_hash = "56057e34e9be"
 
 [[section]]
 file = "src/agents_harness/prompts/organizer.md"
@@ -857,8 +857,8 @@ en_hash = "d2271f4a84f3"
 file = "src/agents_harness/prompts/organizer.md"
 ja = "issue-を割り当てる"
 en = "assigning-an-issue"
-ja_hash = "4f9c996b5438"
-en_hash = "a54bff5d4331"
+ja_hash = "f05bd6516a53"
+en_hash = "9214a7a7f5a1"
 
 [[section]]
 file = "src/agents_harness/prompts/organizer.md"
@@ -871,15 +871,15 @@ en_hash = "1ef0fdff609b"
 file = "src/agents_harness/prompts/organizer.md"
 ja = "検収"
 en = "acceptance-check"
-ja_hash = "c92163dc49fb"
-en_hash = "c6e6c473e76d"
+ja_hash = "0f1be0cdc5b0"
+en_hash = "048f559449c7"
 
 [[section]]
 file = "src/agents_harness/prompts/organizer.md"
 ja = "pr-の形のレビューと-merge"
 en = "review-and-merge-in-the-pr-flow"
-ja_hash = "d3f33f2096c2"
-en_hash = "2f72dfd75c53"
+ja_hash = "2c19f914d100"
+en_hash = "9335b3ab9e53"
 
 [[section]]
 file = "src/agents_harness/prompts/organizer.md"
@@ -941,15 +941,15 @@ en_hash = "0d827ad06be3"
 file = "src/agents_harness/prompts/organizer.md"
 ja = "バージョンアップした後と再起動した後"
 en = "after-a-version-upgrade-and-after-a-restart"
-ja_hash = "dd817d708979"
-en_hash = "b3c21621db53"
+ja_hash = "932045ebcde0"
+en_hash = "a05184e0ee33"
 
 [[section]]
 file = "src/agents_harness/prompts/organizer.md"
 ja = "固定したバージョンが古くて止まったとき"
 en = "when-it-stops-because-the-pinned-version-is-old"
-ja_hash = "0cbe5a9cfa25"
-en_hash = "80d3520e5719"
+ja_hash = "3c60b0b9e7a5"
+en_hash = "94a293a01010"
 
 [[section]]
 file = "src/agents_harness/prompts/organizer.md"
@@ -990,8 +990,8 @@ en_hash = "b4d02a554c55"
 file = "src/agents_harness/prompts/organizer.md"
 ja = "代行の限界"
 en = "limits-of-what-you-run-for-a-worker"
-ja_hash = "868b2ab85962"
-en_hash = "b7f7a75e0f2b"
+ja_hash = "71c71f01327b"
+en_hash = "61352d8c7871"
 
 [[section]]
 file = "src/agents_harness/prompts/organizer.md"
@@ -1445,8 +1445,8 @@ en_hash = "34d1614ad6e5"
 file = "src/agents_harness/template/.config/agent-harness.toml.seed"
 ja = ""
 en = ""
-ja_hash = "03dab02eaedc"
-en_hash = "0b7d5aefaa99"
+ja_hash = "96249739bb02"
+en_hash = "12f6adfa80d8"
 
 [[section]]
 file = "src/agents_harness/template/.config/eslint.config.mjs.seed"
@@ -1851,8 +1851,8 @@ en_hash = "ee2a43daedfb"
 file = "src/agents_harness/ci/harness-checks.yml"
 ja = ""
 en = ""
-ja_hash = "bcb9f2e3a711"
-en_hash = "b6f7ff3e4529"
+ja_hash = "a4245180c829"
+en_hash = "8142b548a808"
 
 [[section]]
 file = "src/agents_harness/tmuxp.yaml"
@@ -1915,14 +1915,14 @@ file = "src/agents_harness/docs/sessions.md"
 ja = "clone-の準備"
 en = "preparing-the-clones"
 ja_hash = "5b04ad49145d"
-en_hash = "fdcee353aa8b"
+en_hash = "b2ef7390565e"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"
 ja = "起動を止める条件"
 en = "when-start-stops"
 ja_hash = "a1c930d1c0fa"
-en_hash = "dc0c6dc47cab"
+en_hash = "f620d0c0fd6a"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"
@@ -2027,7 +2027,7 @@ file = "src/agents_harness/docs/sessions.md"
 ja = "セッションの再起動"
 en = "restarting-a-session"
 ja_hash = "97271fbefec1"
-en_hash = "4e508392e083"
+en_hash = "4e2bfd55cbd4"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"
@@ -2146,7 +2146,7 @@ file = "src/agents_harness/docs/code-checks.md"
 ja = "テストのカバレッジ"
 en = "test-coverage"
 ja_hash = "f7af150df6d2"
-en_hash = "a76862fcb562"
+en_hash = "750e881b082b"
 
 [[section]]
 file = "src/agents_harness/docs/code-checks.md"
@@ -2166,5 +2166,5 @@ en_hash = "9d41295b89cb"
 file = "src/agents_harness/docs/code-checks.md"
 ja = "コードの大きさ"
 en = "code-size"
-ja_hash = "0545fcd123e4"
-en_hash = "bc604c4a0c2a"
+ja_hash = "28851e950c44"
+en_hash = "b9fc21fd6825"

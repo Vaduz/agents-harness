@@ -44,7 +44,7 @@ The value of an aspect is one of the following 4.
 There are only 3 reasons for making an aspect not checked.
 
 - It cannot be checked by design: what only the inside of the host can tell, what cannot be seen from the machine (such
-  as whether a secret exists), and the fact that the harness repository is the origin of delivery. Whether Codex loaded
+  as whether a secret exists), and the fact that the harness repository is the origin of distribution. Whether Codex loaded
   its entry point is one of these, because there is no event that records it. The firing of hooks that can be observed is
   held by the child items that start the hook from each host's hook settings.
 - Another aspect of the same item is `fail`, and this aspect cannot be reached (a chain).

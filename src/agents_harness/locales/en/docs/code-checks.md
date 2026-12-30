@@ -25,7 +25,7 @@ lines are not tested enough. What it judges, its options and its exit codes are 
 
 A derived repository sets up the following.
 
-- Write a `bootstrap coverage --always` stage in `[git.pre_commit] steps`. An example is in the delivered
+- Write a `bootstrap coverage --always` stage in `[git.pre_commit] steps`. An example is in the distributed
   docs/harness/overview.md. The runner before a commit does not know languages, so nothing is measured unless it is
   written.
 - This stage's measurement also serves as the run of the tests, so do not add another stage that runs the same tests
@@ -36,7 +36,7 @@ A derived repository sets up the following.
 - With `[coverage] enabled = false` the stage runs no test, so such a repository places a test stage of its own.
 - A commit that changes only `.md` or `.txt` files that a test reads skips this stage. CI, which runs every stage,
   catches it.
-- Place a `bootstrap coverage --install` stage in CI, which installs the tools. An example is in the delivered CI
+- Place a `bootstrap coverage --install` stage in CI, which installs the tools. An example is in the distributed CI
   workflow.
 - Without that stage, the coverage stage passes without running a test. C34 of doctor is `partial` only if a tool is
   still missing when doctor runs. When mise installs cargo-llvm-cov during the run, CI passes although no test ran.
@@ -126,7 +126,8 @@ measures, its options and its exit codes are in `harness size -h`.
 
 - The table of languages is `SIZES` in crates/agents-harness/src/languages/size.rs of agents-harness, and it is not
   copied into documents (→
-  [Writing documents / Do not copy setting values and lists into documents](./documentation.md#do-not-copy-setting-values-and-lists-into-documents)).
+  [Writing documents / Do not copy setting values and lists
+  into documents](./documentation.md#do-not-copy-setting-values-and-lists-into-documents)).
 - The languages for now are Rust and TypeScript, and another language adds a row to the table and a measurer.
 - The default limits and the meaning of the keys are defined in `size()` of
   crates/agents-harness/src/config/defaults.rs of agents-harness. Write the common limits in `[size]` and the limits of
@@ -155,9 +156,9 @@ measures, its options and its exit codes are in `harness size -h`.
 
 A derived repository sets up the following.
 
-- Write a `bootstrap size` stage in `[git.pre_commit] steps`. An example is in the delivered docs/harness/overview.md.
+- Write a `bootstrap size` stage in `[git.pre_commit] steps`. An example is in the distributed docs/harness/overview.md.
   The runner before a commit does not know languages, so nothing is measured unless it is written.
-- Put stages that use cargo in the same lane and run them one after the other. The example of the delivered
+- Put stages that use cargo in the same lane and run them one after the other. The example of the distributed
   docs/harness/overview.md puts it in the same lane as `coverage`.
 - CI gets no install stage for code size. The `check` of CI runs the size stage in `steps`, and if the tools are
   missing, it prints one line and passes. C35 of doctor prints how to install.

@@ -1215,7 +1215,8 @@ fn language_is_decided_for_the_target_tree() {
     assert!(pin_body.contains("\nlanguage = \"en\"\n"), "{pin_body}");
     // The leading comments are also rendered in the target clone's language (en), not in the cwd clone's settings (ja).
     assert!(
-        pin_body.starts_with("# The list of files the harness delivered last time (delivered) and the language of the"),
+        pin_body
+            .starts_with("# The list of files the harness distributed last time (delivered) and the language of the"),
         "the header comment of the pin file is not rendered in the language of the target clone: {pin_body}"
     );
     let conf = fs::read_to_string(fresh.join(CONF_D)).unwrap_or_default();

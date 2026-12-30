@@ -2,7 +2,7 @@
 
 [日本語](../commands.md#コマンドリファレンス)
 
-The list of the harness subcommands with the `-h` output of each. The subcommands are grouped by meaning; the names and the order of the groups are those of `harness -h`. The source of truth of a subcommand's description is the output of `harness <subcommand> -h`, and this document is a copy of it, except that references to the delivered documents point at their English translations. The subcommands for developing the harness are left out; they are in the Japanese document.
+The list of the harness subcommands with the `-h` output of each. The subcommands are grouped by meaning; the names and the order of the groups are those of `harness -h`. The source of truth of a subcommand's description is the output of `harness <subcommand> -h`, and this document is a copy of it, except that references to the distributed documents point at their English translations. The subcommands for developing the harness are left out; they are in the Japanese document.
 
 This document is generated from the `-h` output by `harness commands-doc --write` (it runs only in the harness repository). Do not edit it by hand: to change a description, change the `-h` text and generate the document again. `commands-doc` in the docs lane of `check --harness` stops a mismatch with `-h`.
 
@@ -81,7 +81,7 @@ Subcommands:
     command-forms     checks that the commands written in role prompts and skills exist in the help output
     commands-doc      checks that the command reference matches the help output
     doctor-doc        checks that the conditions in the doctor item documents match what the code declares
-    translations      rewrites the table that maps the translated sections of the delivered documents to the originals
+    translations      rewrites the table that maps the translated sections of the distributed documents to the originals
 
 Arguments are passed to the subcommand as they are. harness <subcommand> --help describes that subcommand.
 ```
@@ -100,12 +100,12 @@ Makes the files and hook settings of a repository with the harness installed mat
     harness sync --to <tag>       change the pinned version to <tag>, then make them match
     harness sync --to [latest]    upgrade to the latest Release
 
-The target is the git working tree of the directory you run it in. The list of delivered files is in harness-delivery.toml, bundled with the harness.
+The target is the git working tree of the directory you run it in. The list of distributed files is in harness-delivery.toml, bundled with the harness.
 
 What is made to match:
-- Harness files: content and executable bit become the bundled version. Paths inside delivered .md files are rewritten so that they open in this repository, and compared after the rewrite.
-- Files delivered before that this version does not deliver: deleted. The list delivered before is in delivered of .agents/harness/harness-pin.toml.
-- Copies of seeds that are no longer delivered: deleted if unedited, listed and not deleted if edited. The same in a repository that has no delivered list.
+- Harness files: content and executable bit become the bundled version. Paths inside distributed .md files are rewritten so that they open in this repository, and compared after the rewrite.
+- Files distributed before that this version does not distribute: deleted. The list distributed before is in delivered of .agents/harness/harness-pin.toml.
+- Copies of seeds that are no longer distributed: deleted if unedited, listed and not deleted if edited. The same in a repository that has no list in delivered.
 - Files in a destination directory that are not on the list: listed, not deleted.
 - Absolute paths, paths that contain .. and paths inside .git: not deleted.
 - Symlinks: created again. If a real file is there, or a parent is a symlink, nothing is written and it is listed.
@@ -126,7 +126,7 @@ Output:
 - After writing, "what was done" and "next steps" are printed.
 
 After writing:
-- The files delivered, rewritten or deleted, and uncommitted version pin files, are staged with git add naming each path. Nothing is committed, and no other change is staged.
+- The files distributed, rewritten or deleted, and uncommitted version pin files, are staged with git add naming each path. Nothing is committed, and no other change is staged.
 - If git add fails, "next steps" shows the git add line to run. The exit code does not change.
 - In a clone with a record of applied seeds, when the seeds are older than this version, "next steps" names template apply before the commit, and lists the seeds that cannot be applied. sync writes no seed.
 
@@ -165,7 +165,7 @@ The version to pin:
 - If the latest Release cannot be looked up, installed or started, the running version is pinned and init goes on. The reason, and that --version <tag> names another version, are printed in step 1 and at the top of "next steps" (the exit code does not change).
 - If the version to pin differs from the running version (with --version or a recorded pin), the seeds are not applied, and "next steps" shows the command that applies them with the pinned version.
 
-The language (of the delivered documents, role prompts, seeds and comments of the settings file; repository of [language] in the settings):
+The language (of the distributed documents, role prompts, seeds and comments of the settings file; repository of [language] in the settings):
 - It is decided in this order: --language, the settings of the target clone, the default (en). The display language does not decide it.
 - An existing settings file is not rewritten. If --language differs from the language of the settings file, init stops without writing anything.
 
@@ -247,7 +247,7 @@ Applies the template seeds bundled in the harness (files placed once at first, w
 
     harness template apply [<unit>...] [--check] [--decline <unit>]... [--overwrite <unit>]... [--resolved <path>]...
 
-Seeds are README, AGENTS.md, the template of the settings file, some skills, CI workflows and so on. They are not the files that sync delivers.
+Seeds are README, AGENTS.md, the template of the settings file, some skills, CI workflows and so on. They are not the files that sync distributes.
 A unit is a group of files that are applied together. It asks no questions. What is applied is the version bundled in the running harness; no network is used.
 The language follows [language] repository in the settings of this clone (a seed without a translation is applied in the original).
 
@@ -824,7 +824,7 @@ What it does not check:
 - The files in [docs.exempt] and [docs.exempt_dirs]. They are also left out of the comment and ADR checks.
 - An entry of the tables above with an empty reason does not apply. One line names the table and the entry.
 - References into directories that this repository does not have (tools of a language, seeds it does not use, the old layout). Their number is in the summary line, which comes first.
-- The inside of files delivered by the harness (as targets of references, they count as existing).
+- The inside of files distributed by the harness (as targets of references, they count as existing).
 
 With [docs] enabled = false, nothing is checked.
 
@@ -856,7 +856,7 @@ Allowed notation:
 Tables, ASCII-art directory trees, bold, italics, icons and the like are not allowed. The inside of code blocks, inline code and frontmatter is not checked.
 
 Targets and exclusions:
-- Without file arguments, the files in [docs.markup_exempt] and [docs.markup_exempt_dirs] and the files delivered by the harness are left out of the tracked .md files. Given files are not left out.
+- Without file arguments, the files in [docs.markup_exempt] and [docs.markup_exempt_dirs] and the files distributed by the harness are left out of the tracked .md files. Given files are not left out.
 - An entry of the exemption tables with an empty reason does not apply. One line names the table and the entry.
 - Add a symbol that is part of the content, such as a unit sign, to [docs] markup_allow_symbols. Only those symbols are allowed.
 - With [docs] enabled = false, nothing is checked.
@@ -887,7 +887,7 @@ Words it looks for:
 - A line of text that contains such a word is a problem. The inside of code blocks, inline code and frontmatter is not read.
 
 Targets:
-- Without file arguments, the files in [docs.exempt], [docs.exempt_dirs] and [docs.terms_exempt_dirs] and the files delivered by the harness are left out of the tracked .md files. Documents left out of the notation check are still checked.
+- Without file arguments, the files in [docs.exempt], [docs.exempt_dirs] and [docs.terms_exempt_dirs] and the files distributed by the harness are left out of the tracked .md files. Documents left out of the notation check are still checked.
 - Given files are not left out.
 - --staged checks the .md files being committed (added, modified, renamed) that are among the targets above, and passes if there are none. To check before a commit, write `harness terms --staged` in [git.pre_commit] steps.
 
@@ -921,7 +921,7 @@ What is listed:
 - Identifiers that are not in the source: words written in backquotes that do not occur once in the source (names left over from a rename or removal). The extensions of the source files are `[docs] identifier_source_extensions`. Declare a word that may stay, such as the name of another product or a constant of the OS, with a reason in `[docs.identifier_placeholders]`. An empty reason is not a declaration. An entry of the exemption tables with an empty reason does not apply either. One line names the table and the entry.
 - Countable claims: lines with a number and a unit, such as "3 tables" or "5 phases", and where they are. The reader counts; the command does not compare numbers. The unit words are `[docs] count_units`; if it is empty, this part is not printed.
 
-Without file arguments, the files excluded by the `[docs.exempt]` and `[docs.claims_exempt]` tables and the files delivered by the harness are not checked. The targets of file paths are checked by `harness docs`.
+Without file arguments, the files excluded by the `[docs.exempt]` and `[docs.claims_exempt]` tables and the files distributed by the harness are not checked. The targets of file paths are checked by `harness docs`.
 With [docs] enabled = false, nothing is checked.
 
 Exit codes:
@@ -943,7 +943,7 @@ Prints the sections of the documents in the order of how often only the code the
 
 What is counted:
 - The commits that changed code a section refers to in backquotes without changing the document of that section. This is not evidence that the text is out of date, but the number of chances for it to become so.
-- The documents are the tracked .md files, except those excluded by the `[docs.exempt]` tables, the files delivered by the harness, and ADRs. Sections are separated by the headings `#` to `###`.
+- The documents are the tracked .md files, except those excluded by the `[docs.exempt]` tables, the files distributed by the harness, and ADRs. Sections are separated by the headings `#` to `###`.
 - The code is the tracked files whose extension is in `[docs] drift_extensions`, except those that start with a prefix of `[docs] drift_exclude`.
 - Read the number, not the rate: when documents are fixed in separate commits, the rate is 100%. A section that refers to more paths ranks higher.
 - With [docs] enabled = false, nothing is checked.
@@ -973,7 +973,7 @@ Prints the sections of the tracked documents that hold the terms of a query, bes
     harness doc-search -- <term>...                   search for a term that starts with `-` (everything after `--` is a term)
 
 What is searched:
-- All tracked .md files (read from the working tree; symlinks are left out). Delivered documents and ADRs are included if they are tracked.
+- All tracked .md files (read from the working tree; symlinks are left out). Distributed documents and ADRs are included if they are tracked.
 - Files that start with a prefix of `[docs] search_exclude` in the settings are left out (default: tmp/).
 - A section runs from a heading (of any depth) to the line before the next heading.
 - A run of letters, digits and `_` is one term, lowercased (scripts that separate words with spaces, such as Latin and Cyrillic). Other characters (kana, kanji, hangul, Thai and so on, and symbols) are cut into pairs of neighbors. A single kana or kanji cannot be searched.

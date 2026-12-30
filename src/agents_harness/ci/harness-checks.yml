@@ -48,7 +48,7 @@ jobs:
       - name: point git hooks
         run: .agents/harness/bin/bootstrap git-hooks
 
-      - name: delivered files match the pinned version
+      - name: distributed files match the pinned version
         run: .agents/harness/bin/bootstrap sync --check
 
       # linter をインストールしてから実行する。インストールしないと、ツールが無い linter は実行されずに成功になる。

@@ -35,7 +35,7 @@ The items are divided into four groups by the first letter of the id. Within a g
 
 ## The T group (consistency of the harness itself)
 
-Items that look at whether the settings, documents and checkers that the harness delivered agree with the harness's own rules. The code is under `crates/agents-harness/src/agents/doctor/t/`, one file per item. Only T04 is returned by the same function as C16 to C19, so it is in `crates/agents-harness/src/agents/doctor/node.rs` (the conditions and the row of T04 are in `crates/agents-harness/src/agents/doctor/node/t04.rs`).
+Items that look at whether the settings, documents and checkers that the harness distributed agree with the harness's own rules. The code is under `crates/agents-harness/src/agents/doctor/t/`, one file per item. Only T04 is returned by the same function as C16 to C19, so it is in `crates/agents-harness/src/agents/doctor/node.rs` (the conditions and the row of T04 are in `crates/agents-harness/src/agents/doctor/node/t04.rs`).
 
 ### T01 directories for work, logs, and settings
 
@@ -176,7 +176,7 @@ Items that look at whether the settings, documents and checkers that the harness
 
 - Placement: severity 3 (medium), parent C21
 - Content: whether the tracked `.md` files use only the six kinds of notation that may be used. The checker (`harness markup`) is applied to the same range inside doctor, to inspect that it runs and what it returns. The checker decides the verdict.
-- What it inspects: the tracked `.md` files except those in `[docs.markup_exempt]` and `[docs.markup_exempt_dirs]` (delivered files are not targets either). The list of targets is the one the checker uses; T06 does not select again. So names that are not ASCII also match the names written in the exemption table, and `targets` in the evidence matches the number of files the checker reads. The time limit for getting the list is 15 seconds, the same as the checker's. configured and installed have nothing to check, because the checker is built into the executable, and always pass.
+- What it inspects: the tracked `.md` files except those in `[docs.markup_exempt]` and `[docs.markup_exempt_dirs]` (distributed files are not targets either). The list of targets is the one the checker uses; T06 does not select again. So names that are not ASCII also match the names written in the exemption table, and `targets` in the evidence matches the number of files the checker reads. The time limit for getting the list is 15 seconds, the same as the checker's. configured and installed have nothing to check, because the checker is built into the executable, and always pass.
 - configured:
   - `configured.fixed` — nothing is checked in this aspect (always pass)
 - installed:
@@ -187,7 +187,7 @@ Items that look at whether the settings, documents and checkers that the harness
   - implemented if pass, defect if fail.
   - disabled if `[docs] enabled = false`.
   - skipped if no tracked `.md` file is left after removing those in the exemption table. The same when `git ls-files` failed and the list is empty.
-  - Delivered files are not removed in this decision. If only delivered files remain, the checker runs and passes with 0 targets.
+  - Distributed files are not removed in this decision. If only distributed files remain, the checker runs and passes with 0 targets.
   - When `git ls-files` times out, it cannot be said that there is no `.md` file, so the item is not skipped and the checker is not run. invocation is not checked and the item is implemented.
 - Next step: to run `harness markup` and fix the notation, and the line that writes a file you do not fix into `[docs.markup_exempt]`. When a file with findings is in a directory, also the line that writes the directory into `[docs.markup_exempt_dirs]`.
 - Source: `crates/agents-harness/src/agents/doctor/t/t06.rs`
@@ -245,18 +245,18 @@ Items that look at whether the settings, documents and checkers that the harness
 ### T10 boundary between the files of the harness and of the derived repository
 
 - Placement: severity 3 (medium), parent none
-- Content: whether the boundary between the files that the harness delivered and the files that the derived repository owns is kept. How it is looked at depends on the form of the clone.
-- What it looks at: depends on the form of the clone. In the harness repository (the source of the delivery) it looks only at whether the list of the boundary (the template manifest) can be read; it does not compare with the delivered files (`template-ledger --check` looks at mismatches between the manifest and the bundle). In a clone of the package form it looks at the list of delivered files in the pin file, the kinds that the delivered files must include (bootstrap among them), whether the pinned version can be started, and the `sync --check` of the delivered bootstrap. When the pinned version cannot be started, or there is no bootstrap, invocation is not checked.
+- Content: whether the boundary between the files that the harness distributed and the files that the derived repository owns is kept. How it is looked at depends on the form of the clone.
+- What it looks at: depends on the form of the clone. In the harness repository (the source of the distribution) it looks only at whether the list of the boundary (the template manifest) can be read; it does not compare with the distributed files (`template-ledger --check` looks at mismatches between the manifest and the bundle). In a clone of the package form it looks at the list of distributed files in the pin file, the kinds that the distributed files must include (bootstrap among them), whether the pinned version can be started, and the `sync --check` of the distributed bootstrap. When the pinned version cannot be started, or there is no bootstrap, invocation is not checked.
 - configured:
   - `harness.ledger.readable` — the list of boundaries (the template manifest) exists and can be read (only in the harness repository)
-  - `pin.delivered` — the pin file (.agents/harness/harness-pin.toml) has the list of delivered files (delivered) (only in derived repositories)
+  - `pin.delivered` — the pin file (.agents/harness/harness-pin.toml) has the list of distributed files (delivered) (only in derived repositories)
 - installed:
   - `harness.installed.fixed` — nothing is checked in this aspect (always pass) (only in the harness repository)
-  - `required.present` — the kinds that the delivered files must contain (the bootstrap is one of them) are in the clone (only in derived repositories)
+  - `required.present` — the kinds that the distributed files must contain (the bootstrap is one of them) are in the clone (only in derived repositories)
   - `install.launchable` — the executable of the pinned version can be launched (only in derived repositories)
 - invocation:
-  - `harness.sync.compared` — the delivered files match the pinned version (only in the harness repository). not checked: the harness repository is the source of delivery, so it is not compared with delivered files
-  - `sync.check_exit_zero` — `sync --check` of the delivered bootstrap ends with exit code 0 (only in derived repositories). not checked: installed is fail (the pinned version cannot be started), so invocation is not checked / <reason> / <process> did not end in 60 seconds, so it is not checked (doctor does not wait for a process longer than 60 seconds)
+  - `harness.sync.compared` — the distributed files match the pinned version (only in the harness repository). not checked: the harness repository is the source of the distribution, so it is not compared with distributed files
+  - `sync.check_exit_zero` — `sync --check` of the distributed bootstrap ends with exit code 0 (only in derived repositories). not checked: installed is fail (the pinned version cannot be started), so invocation is not checked / <reason> / <process> did not end in 60 seconds, so it is not checked (doctor does not wait for a process longer than 60 seconds)
 - State: implemented or defect. In the harness repository invocation is not checked. In the package form, if `sync --check` times out, invocation is not checked (it is not counted as a mismatch).
 - Source: `crates/agents-harness/src/agents/doctor/t/t10.rs`
 
@@ -281,7 +281,7 @@ Items that look at whether the settings, documents and checkers that the harness
 ### T13 lag of the harness version (difference from the latest Release)
 
 - Placement: severity 4 (low), parent none
-- Content: in a clone of the package form, whether the pinned version is the latest Release, whether it is installed, and whether the `harness` called by name starts the pinned version. The harness repository is the source of the delivery and pins no version, so it is skipped.
+- Content: in a clone of the package form, whether the pinned version is the latest Release, whether it is installed, and whether the `harness` called by name starts the pinned version. The harness repository is the source of the distribution and pins no version, so it is skipped.
 - configured:
   - `pinned` — the version of github:Vaduz/agents-harness is pinned in .config/mise/conf.d/agents-harness.toml (only in derived repositories)
   - `latest` — the pinned version is the latest Release (the query includes the Releases hidden by minimum_release_age) (only in derived repositories). not checked: there is no pinned version (pinned fails), so it is not compared with the latest Release / the latest Release is unknown (<reason>) / there is a newer Release <version> hidden by minimum_release_age (published only recently), so the pinned version cannot be said to be the latest
@@ -297,21 +297,21 @@ Items that look at whether the settings, documents and checkers that the harness
 ### T14 execute permission of files started directly
 
 - Placement: severity 4 (low), parent none
-- Content: in the harness repository, whether the shebang of the files started directly agrees with their mode in the git index, and whether `executable` in the list of delivered files matches the mode of the file. In a clone of the package form T10 inspects the execute permission of the delivered files, so it is skipped.
+- Content: in the harness repository, whether the shebang of the files started directly agrees with their mode in the git index, and whether `executable` in the list of distributed files matches the mode of the file. In a clone of the package form T10 inspects the execute permission of the distributed files, so it is skipped.
 - configured:
-  - `ledger.matches` — the executable of the delivery list (harness-delivery.toml) agrees with the mode in the git index (only in the harness repository). not checked: <process> did not end in 60 seconds, so it is not checked (doctor does not wait for a process longer than 60 seconds)
+  - `ledger.matches` — the executable of the list of distributed files (harness-delivery.toml) agrees with the mode in the git index (only in the harness repository). not checked: <process> did not end in 60 seconds, so it is not checked (doctor does not wait for a process longer than 60 seconds)
 - installed:
   - `shebang.matches` — under src/agents_harness/ and tests/, a file with a shebang has the execute permission, and a file with the execute permission has a shebang (only in the harness repository). not checked: <process> did not end in 60 seconds, so it is not checked (doctor does not wait for a process longer than 60 seconds)
 - invocation: no conditions (an aspect that is not checked)
-- Note on configured: the list of delivered files is `src/agents_harness/harness-delivery.toml`.
-  - When the list cannot be read (no file, broken TOML, an entry lacking a field), or nothing is delivered (no `[[deliver]]`), there is nothing to compare with, so configured fails instead of passing. The reason (`ledgerError`) is in the reason of the condition and in the evidence.
+- Note on configured: the list of distributed files is `src/agents_harness/harness-delivery.toml`.
+  - When the list cannot be read (no file, broken TOML, an entry lacking a field), or nothing is distributed (no `[[deliver]]`), there is nothing to compare with, so configured fails instead of passing. The reason (`ledgerError`) is in the reason of the condition and in the evidence.
   - installed does not depend on the list and is judged as usual.
-  - Delivered files that have no mode in the index, and entries that are not regular files (100644 or 100755; symlinks and so on), are not compared.
-  - A file that is in `executable` of the list and is not delivered makes configured fail.
-- Note on invocation: not checked. An execute permission has no behaviour to run and observe (the execute permission of delivered files is inspected by the list of delivered files and by sync --check (T10)).
+  - Distributed files that have no mode in the index, and entries that are not regular files (100644 or 100755; symlinks and so on), are not compared.
+  - A file that is in `executable` of the list and is not distributed makes configured fail.
+- Note on invocation: not checked. An execute permission has no behaviour to run and observe (the execute permission of distributed files is inspected by the list of distributed files and by sync --check (T10)).
 - State:
   - implemented or defect.
-  - When the list of delivered files cannot be read, configured fails and it is a defect (the next step is to fix the form of the list).
+  - When the list of distributed files cannot be read, configured fails and it is a defect (the next step is to fix the form of the list).
   - When the git index cannot be read, configured and installed fail.
   - When `git ls-files -s` times out, every aspect reads the index, so all three are not checked, and it is a defect as a row without a single checked aspect (it becomes neither skipped nor an unreadable index). The reason is in `notCheckedHere` of configured and installed, and there is no next step. T03 reports the same row as having no checked aspect.
 - Source: `crates/agents-harness/src/agents/doctor/t/t14.rs`

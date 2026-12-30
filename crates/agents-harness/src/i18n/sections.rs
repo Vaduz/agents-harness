@@ -29,8 +29,8 @@ use crate::pyjson;
 
 /// The head comment of the mapping table (written by translations).
 const HEADER: &str = "\
-# The table mapping the translations of delivered documents to the sections of the original (Japanese). **Owned by the harness.** It is bundled into
-# the executable and not delivered to derived repositories. It is not written by hand: the development subcommand translations writes it.
+# The table mapping the translations of distributed documents to the sections of the original (Japanese). **Owned by the harness.** It is bundled into
+# the executable and not distributed to derived repositories. It is not written by hand: the development subcommand translations writes it.
 #
 # One table per heading of a translated file, in the order of the headings in the file. Headings of the original and the translation are paired by position.
 #   file               path of the original (relative to the repository root). The translation is at the same path relative to src/agents_harness/ under this location

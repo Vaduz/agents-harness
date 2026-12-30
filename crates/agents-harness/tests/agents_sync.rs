@@ -2050,7 +2050,7 @@ const HEADS: [(&str, &str, &str, &str); 2] = [
     (
         "en",
         "ja",
-        "# The list of files the harness delivered last time (delivered) and the language of the delivered documents \
+        "# The list of files the harness distributed last time (delivered) and the language of the distributed documents \
          (language). Written by sync.\n\
          # The version pin is in .config/mise/conf.d/agents-harness.toml.\n",
         "# Version pin of agents-harness. Only agents-harness's init and sync --to write this file \

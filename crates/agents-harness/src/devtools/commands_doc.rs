@@ -61,7 +61,7 @@ const HEAD: &str = "# コマンドリファレンス
 
 harness のサブコマンドの一覧と、それぞれの `-h` の出力。サブコマンドは意味ごとのグループに分け、グループの名前と順番は `harness -h` と同じ。サブコマンドの説明の定義は `harness <サブコマンド> -h` の出力にあり、この文書はそのコピー。
 
-この文書は `harness commands-doc --write` が `-h` の出力から生成する（ハーネスのリポジトリでだけ実行できる）。手動で直さない。説明を直すときは `-h` の説明を直して生成し直す。`-h` との食い違いは、`check --harness` の docs の lane の `commands-doc` が止める。
+この文書は `harness commands-doc --write` が `-h` の出力から生成する（ハーネスのリポジトリでだけ実行できる）。手動で直さない。説明を直すときは `-h` の説明を直して生成し直す。`-h` との食い違いは、`check --harness` の docs のレーンの `commands-doc` が止める。
 ";
 
 /// The head of the English document.
@@ -69,7 +69,7 @@ const HEAD_EN: &str = "# Command reference
 
 [日本語](../commands.md#コマンドリファレンス)
 
-The list of the harness subcommands with the `-h` output of each. The subcommands are grouped by meaning; the names and the order of the groups are those of `harness -h`. The source of truth of a subcommand's description is the output of `harness <subcommand> -h`, and this document is a copy of it, except that references to the delivered documents point at their English translations. The subcommands for developing the harness are left out; they are in the Japanese document.
+The list of the harness subcommands with the `-h` output of each. The subcommands are grouped by meaning; the names and the order of the groups are those of `harness -h`. The source of truth of a subcommand's description is the output of `harness <subcommand> -h`, and this document is a copy of it, except that references to the distributed documents point at their English translations. The subcommands for developing the harness are left out; they are in the Japanese document.
 
 This document is generated from the `-h` output by `harness commands-doc --write` (it runs only in the harness repository). Do not edit it by hand: to change a description, change the `-h` text and generate the document again. `commands-doc` in the docs lane of `check --harness` stops a mismatch with `-h`.
 ";
