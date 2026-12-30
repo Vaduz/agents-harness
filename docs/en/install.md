@@ -140,7 +140,7 @@ The guard hook before execution does not run it. To install mise by a method of 
 
 # Install the harness CLI
 
-You install it once per machine. The example below specifies v3.0.0. With a version specified, you can also install a
+You install it once per machine. The example below specifies v3.0.1. With a version specified, you can also install a
 Release that is less than 24 hours old. No credentials are needed.
 
 First, in mise's settings, turn off the feature that makes mise send requests to mise-versions.jdx.dev. Recent mise versions
@@ -150,7 +150,7 @@ yourself (`mise use -g`, `mise upgrade` and so on).
 
 ```bash
 mise settings set use_versions_host false
-mise use -g github:Vaduz/agents-harness@3.0.0
+mise use -g github:Vaduz/agents-harness@3.0.1
 ```
 
 GitHub API requests without a token are limited to 60 an hour per IP. When other users or processes on the same IP have used up
