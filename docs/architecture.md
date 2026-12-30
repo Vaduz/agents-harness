@@ -247,7 +247,8 @@ src/agents_harness/bin/bootstrap translations
 
 - 知らないフラグ、引数の不足、余分な引数、読めない形の値は、使い方の誤りになる。何も実行せず、何も書かずに、終了コード 2 で終わる。
 - `start` は引数を `tmuxp load` に渡し、`hook <名前>` は後ろの引数を見ない。
-- パスを引数に取るサブコマンドは、指定されたパスを読み取れないとき、終了コード 1 で終わる。
+- パスを引数に取るサブコマンドは、指定されたパスを読み取れないとき、終了コード 1 で終わる。lint・ts-syntax・docs・terms・claims・markup は、
+  ディレクトリを指すシンボリックリンクとサブモジュールを読まずに除き、指摘にしない（判定は `crates/agents-harness/src/named_paths.rs`）。
 - 終了コード 1 は、指摘、失敗、書き込みの失敗と、`sync --check`・`init --dry`・`template apply --check` の「書くものがある」に使う。
 - 引数が指す対象がハーネスの外に無いか使えないときは、対象の誤りとして終了コード 1 を返す。例: `init` の `--target` の clone が無い。
 - 読み取りか実行だけを行うサブコマンドが受け付けるフラグと引数の数は、`crates/agents-harness/src/args/accepted.rs` の表に書く。同じファイルの単体テストが、

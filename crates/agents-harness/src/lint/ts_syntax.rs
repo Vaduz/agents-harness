@@ -26,6 +26,7 @@ use super::targets::report_unreadable;
 use crate::config;
 use crate::languages;
 use crate::msg;
+use crate::named_paths;
 use crate::pyjson::{self, value::Json};
 
 pub fn description() -> String {
@@ -42,6 +43,8 @@ pub fn description() -> String {
 
 オプション:
     --json  結果を JSON で出力する
+
+指定したパスが、ディレクトリを指すシンボリックリンクかサブモジュールのときは、読まずに除き、指摘にしない。
 
 終了コード:
     0  読めないファイルが無い（bun が無いか起動できない場合も含む）
@@ -76,7 +79,10 @@ fn typescript(name: &str) -> bool {
 /// The `.ts` / `.tsx` files to check. With no paths, they are picked from all tracked files.
 fn targets(root: &Path, given: &[String]) -> Vec<String> {
     if !given.is_empty() {
-        return given.iter().filter(|name| typescript(name)).cloned().collect();
+        return named_paths::with_text(root, given)
+            .into_iter()
+            .filter(|name| typescript(name))
+            .collect();
     }
     languages::tracked_files(root)
         .into_iter()

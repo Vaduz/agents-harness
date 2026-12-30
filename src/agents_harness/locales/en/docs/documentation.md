@@ -273,7 +273,7 @@ The exit code of `harness claims` depends on the flags as follows.
 
 - It stops a commit unless told otherwise; add `--no-gate` when it should not (→ [doctor and checks / When a check blocks a commit](./checks.md#when-a-check-blocks-a-commit)).
 - `--json` is read by machines, so findings leave the exit code at 0, and it reports on stderr that it does not stop anything.
-- A named file that cannot be read ends it with 1, also with `--no-gate` and `--json`.
+- A named file that cannot be read ends it with 1, also with `--no-gate` and `--json`. A symlink to a directory and a submodule are skipped without being read.
 
 The two outputs are read differently.
 

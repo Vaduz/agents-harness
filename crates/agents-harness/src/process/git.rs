@@ -15,7 +15,7 @@ use super::{Done, Failure, text_of};
 use crate::pytext;
 
 /// Time to wait for the questions `git_path` and `operations_in_progress` ask git (seconds).
-const ASK_TIMEOUT: u64 = 60;
+pub const ASK_TIMEOUT: u64 = 60;
 
 /// Whether the environment variable `name` is one of git's (`GIT_*`: `GIT_DIR`, `GIT_INDEX_FILE`, `GIT_WORK_TREE`, ...). **A process started from a git hook has them set**; a child that
 /// works in another repository (a scratch one, a clone it names with `cwd`) must not inherit them, or it operates on the repository the environment points at. `GITHUB_*` is not git's.
