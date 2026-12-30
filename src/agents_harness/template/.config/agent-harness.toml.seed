@@ -445,8 +445,8 @@
 
 # テンプレートを適用したリポジトリにだけあるもの。
 "package.json" = "対象リポジトリのルートの manifest。このファイルが無いリポジトリでもチェックの結果が変わらないように、ここに書く"
-"SKILL.md" = "skill のファイル名そのものの言及。実体は .agents/skills/<名前>/SKILL.md"
-"CLAUDE.local.md" = "同上（追跡しない個人用の指示。置くと AGENTS.md が読まれなくなる）"
+"SKILL.md" = "skill のファイル名だけを書いた言及。ファイルは skill ごとのディレクトリ（.agents/skills/<名前>/SKILL.md など）にある"
+"CLAUDE.local.md" = "追跡しない個人用の指示のファイル。置くと AGENTS.md が読まれなくなることがあるので、置かない"
 
 # このリポジトリが作らないもの。
 ".github/README.md" = "**作らない**ファイル。置くとルートの README.md の代わりに表示される"
