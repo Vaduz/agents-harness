@@ -4497,6 +4497,10 @@ text = "could not set core.hooksPath to {place} (git config failed)"
 source = "6f70248df6c3"
 text = "set core.hooksPath to {place} (this clone only; git hooks run from there)"
 
+[init.pin_conflict]
+source = "ef83b954bdae"
+text = "The version pin file ({conf_d}) has a conflict marker (<<<<<<<), so nothing is written. {ways}"
+
 [init.usage]
 source = "443168750564"
 text = "usage: init [--target <clone>] [--language <ja|en>] [--no-template] [--version <tag>] [--dry]"
@@ -4705,6 +4709,14 @@ text = "The list of files the harness distributed last time ({delivered}) and th
 [pin.conf_header]
 source = "2ec4c0233598"
 text = "Version pin of agents-harness. Only agents-harness's init and sync --to write this file (the guard stops other writes).\nThe package holds the tool name; only the version (tag) is read from here."
+
+[sync.pin_conflict]
+source = "593862677069"
+text = "The version pin file ({conf_d}) has a conflict marker (<<<<<<<), so nothing is written or staged. {ways}"
+
+[sync.pin_marked]
+source = "023e2db0854b"
+text = "conflict markers"
 
 [sync.record_unclosed]
 source = "69f127c2ad60"
@@ -12811,15 +12823,15 @@ text = "the command runs inside an agent session, but no running session is read
 
 [install.pin_conflict]
 source = "caaf2a78b605"
-text = "{dist} {version} is installed and starts. The version pin file ({conf_d}) has a conflict marker (<<<<<<<), so no version to pin is decided, and this clone has not been set up (core.hooksPath and the seeds). {ways}. After resolving it, run {entry} install again"
+text = "{dist} {version} is installed and starts. The version pin file ({conf_d}) has a conflict marker (<<<<<<<), so it is not decided which version is pinned, and this clone has not been set up (core.hooksPath and the seeds). {ways}. After resolving it, run {entry} install again"
 
 [pin.conflict_ways]
-source = "cf0d2e3d8483"
-text = "In the middle of a rebase, run git rebase --skip if the conflicting commit is the automatic version-up commit, and git rebase --abort otherwise. In the middle of a merge, run git merge --abort. Do not edit the pin file directly: guard blocks it"
+source = "c720bbc69f65"
+text = "{way}. Do not edit the pin file directly: guard blocks it"
 
 [template.pin_conflict]
 source = "4a9423d11dec"
-text = "the version pin file ({conf_d}) has a conflict marker (<<<<<<<), so no pinned version is decided, and nothing is written. {ways}"
+text = "the version pin file ({conf_d}) has a conflict marker (<<<<<<<), so it is not decided which version is pinned, and nothing is written. {ways}"
 
 [version.installed_conflict]
 source = "4322dedd29c0"
@@ -12828,3 +12840,15 @@ text = "installed version: not checked, because the pin cannot be read"
 [version.pinned_conflict]
 source = "b871bf472582"
 text = "pinned version: unknown ({conf_d} has a conflict marker (<<<<<<<))"
+
+[pin.way_abort]
+source = "b3b028f31af4"
+text = "git {command} is in progress, so run git {command} --abort"
+
+[pin.way_rebase]
+source = "3e87770091c2"
+text = "In the middle of a rebase, run git rebase --skip if the conflicting commit is the automatic version-up commit, and git rebase --abort otherwise"
+
+[pin.way_rewrite]
+source = "eb385e69b4b6"
+text = "Run {entry} sync --to <tag> to write the file anew, where <tag> is the newer of the two versions between the conflict markers in the file"

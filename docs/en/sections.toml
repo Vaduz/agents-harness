@@ -552,8 +552,8 @@ en_hash = "08777e73565c"
 file = "docs/upgrade.md"
 ja = "バージョンの固定のファイルが衝突したとき"
 en = "when-the-version-pin-file-has-conflict-markers"
-ja_hash = "f6c86882e208"
-en_hash = "d278b27e032d"
+ja_hash = "22dcb1de6f2c"
+en_hash = "86d7a204d943"
 
 [[section]]
 file = "docs/upgrade.md"

@@ -333,7 +333,21 @@ and the guard starts. While the pin file has conflict markers, the command ends 
 Agents cannot edit the pin file directly.
 During a rebase, if the conflicting commit is an automatic upgrade commit, skip it with `git rebase --skip`, and origin's pin
 remains. For any other commit run `git rebase --abort`, and during a merge run `git merge --abort`.
-The notice at the start of a session and item T13 of `harness doctor` also say how to fix it.
+During a cherry-pick, a revert or `git am`, run its own `--abort`.
+The notice at the start of a session, item T13 of `harness doctor`, and the output of `harness sync` and `harness init` also say
+how to fix it.
+
+While the file has conflict markers, `harness sync` without `--to` writes and stages nothing, with `--check` too, and ends with
+exit code 2. `harness init` writes nothing and ends with exit code 1.
+
+When no operation is in progress, as when the markers are already in a commit, write the file anew with the command below.
+`<tag>` is the newer of the two versions between the markers. If that version is not installed, mise installs it.
+
+```sh
+.agents/harness/bin/bootstrap sync --to <tag>
+```
+
+The rewritten file is staged, so check it and commit.
 
 ## When the pinned version is not installed
 

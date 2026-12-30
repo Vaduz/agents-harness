@@ -3,6 +3,7 @@
 use super::support::*;
 use crate::common;
 use crate::common::*;
+use std::fs;
 
 // The harness repository (the [package] name in crates/agents-harness/Cargo.toml is agents-harness) is skipped (it is the
 // source of the delivery), and the evidence has the clone identification, the marker file, and the executable that ran
@@ -40,13 +41,18 @@ fn t13_harness_tree_is_skipped() {
     // Failing example: a pin file with a conflict mark (a rebase stopped on it) is also a defect, and the remediation
     // names the commands that go back (the pin file itself is blocked for the agent).
     let conflicted = Scratch::new("doctor-t13-conflict");
-    let rows = doctor(&git_tree(
+    let tree = git_tree(
         &conflicted,
         &[(
             common::CONF_D,
             "[tools]\n<<<<<<< HEAD\n\"github:Vaduz/agents-harness\" = \"v1.0.0\"\n=======\n\"github:Vaduz/agents-harness\" = \"v1.0.1\"\n>>>>>>> origin/main\n",
         )],
-    ));
+    );
+    // With nothing in progress (the markers are in a commit), the file is written anew.
+    let fix = cell(&doctor(&tree), "T13", "remediation");
+    assert!(fix.contains("sync --to <tag>") && !fix.contains("git rebase"), "{fix}");
+    fs::create_dir_all(tree.join(".git/rebase-merge")).expect("a stopped rebase");
+    let rows = doctor(&tree);
     assert_eq!(cell(&rows, "T13", "configured"), FAIL);
     assert_eq!(state(&rows, "T13"), "defect");
     let fix = cell(&rows, "T13", "remediation");

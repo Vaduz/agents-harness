@@ -314,7 +314,20 @@ guard が起動します。固定のファイルに衝突のマーカーがあ�
 エージェントは固定のファイルを直接編集できません。
 rebase の途中で、衝突した commit が自動のバージョンアップの commit なら、`git rebase --skip` でスキップすると、origin の固定が残ります。
 それ以外の commit なら `git rebase --abort`、merge の途中なら `git merge --abort` を実行します。
-この直し方は、セッションの開始時の知らせと、`harness doctor` の T13 にも出ます。
+cherry-pick・revert・`git am` の途中なら、それぞれの `--abort` を実行します。
+この直し方は、セッションの開始時の知らせ、`harness doctor` の T13、次の `harness sync` と `harness init` の出力にも出ます。
+
+衝突のマーカーがある間、`--to` の無い `harness sync` は、`--check` でも何も書かずステージもせずに終了コード 2 で終わります。
+`harness init` は何も書かずに終了コード 1 で終わります。
+
+マーカーが commit に入っているときのように、進行中の操作が無いときは、次のコマンドでファイルを書き直します。`<tag>` は、マーカーの間に
+ある 2 つのバージョンのうち新しい方です。指定したバージョンがインストールされていなければ、mise がインストールします。
+
+```sh
+.agents/harness/bin/bootstrap sync --to <tag>
+```
+
+書き直したファイルはステージされるので、内容を確認して commit します。
 
 ## 固定したバージョンが入っていないとき
 

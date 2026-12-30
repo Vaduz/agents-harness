@@ -89,7 +89,7 @@ pub fn main(rest: &[String]) -> i32 {
                 dist = pin::DIST,
                 version = running_version(),
                 conf_d = pin::CONF_D,
-                ways = pin::files::conflict_ways(),
+                ways = pin::files::conflict_ways(root),
                 entry = githooks::ENTRY
             )
         );
