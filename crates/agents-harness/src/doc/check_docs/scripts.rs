@@ -9,9 +9,9 @@ use regex::Regex;
 
 use super::{Problem, problem};
 use crate::config::value::Value;
-use crate::doc::common;
+use crate::doc::{common, exemptions};
 use crate::strings::json_strings_only;
-use crate::{languages, msg, pytext};
+use crate::{languages, msg};
 
 /// A run command written in inline code. Takes the name with Python's `\w` (letters, digits, `_`).
 static RUN_SCRIPT: LazyLock<Regex> =
@@ -34,26 +34,19 @@ pub fn check_npm_scripts(targets: &[String], values: &[(String, Value)]) -> Vec<
         Some(serde_json::Value::Object(map)) => map.keys().cloned().collect(),
         other => json_strings_only(other).into_iter().collect(),
     };
-    let allowed = common::table(values, "SCRIPT_PLACEHOLDERS");
+    let allowed = exemptions::pairs(values, "SCRIPT_PLACEHOLDERS");
     let mut problems = Vec::new();
     for rel in targets {
         let Some(body) = common::read_text(&root.join(rel)) else {
             continue;
         };
-        let reasons = allowed.iter().find(|(path, _)| path == rel).map(|(_, reasons)| reasons);
         for (index, line) in body.split('\n').enumerate() {
             for found in RUN_SCRIPT.captures_iter(line) {
                 let name = &found[1];
                 if scripts.contains(name) {
                     continue;
                 }
-                let excused = match reasons {
-                    Some(Value::Table(entries)) => entries
-                        .iter()
-                        .any(|(key, why)| key == name && !pytext::strip(&common::value_text(why)).is_empty()),
-                    _ => false,
-                };
-                if excused {
+                if allowed.iter().any(|(file, script)| file == rel && script == name) {
                     continue;
                 }
                 problems.push(problem(

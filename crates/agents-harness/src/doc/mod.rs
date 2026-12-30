@@ -16,6 +16,7 @@ pub mod common;
 pub mod doc_claims;
 pub mod doc_drift;
 pub mod doc_search;
+pub mod exemptions;
 pub mod link_inventory;
 pub mod link_sweep;
 pub mod report;

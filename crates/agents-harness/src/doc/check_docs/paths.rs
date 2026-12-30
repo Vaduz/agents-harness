@@ -2,6 +2,7 @@
 //! and ⑥ go through).
 
 use crate::doc::check_docs::reason;
+use crate::doc::exemptions;
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::LazyLock;
 
@@ -128,7 +129,7 @@ pub fn judge_paths(
     gone: &[&str],
     tracked: &BTreeSet<String>,
 ) -> (Vec<Problem>, usize) {
-    let placeholders: BTreeSet<String> = common::table_keys(values, "PATH_PLACEHOLDERS").into_iter().collect();
+    let placeholders: BTreeSet<String> = exemptions::keys(values, "PATH_PLACEHOLDERS").into_iter().collect();
     let allow_suffix = config::typed::truthy(values, "ALLOW_SUFFIX_MATCH");
     let mut skipped = 0;
     let resolved: BTreeMap<(&str, &str), String> = found
