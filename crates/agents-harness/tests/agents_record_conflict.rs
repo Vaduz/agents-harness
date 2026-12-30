@@ -65,6 +65,8 @@ fn commit_marked_record(tree: &DerivedTree, style: &str) {
     );
     assert!(!done.status.success(), "the merge did not stop");
     assert!(read(tree, RECORD).contains("<<<<<<<"));
+    // While the merge is stopped, the way out is to leave it.
+    refuses(tree, &["sync"], 2, &[RECORD, "git merge --abort"]);
     commit_all(tree, "markers");
 }
 
@@ -150,6 +152,60 @@ fn a_side_that_cannot_be_read_writes_nothing() {
     );
     refuses(&tree, &["sync", "--to", &running()], 1, &[RECORD]);
     refuses(&tree, &["sync", "--to", &running(), "--check"], 1, &[RECORD]);
+    // The printed way out: with the record deleted, the same command writes it anew.
+    fs::remove_file(tree.root.join(RECORD)).expect("record");
+    write(&tree, CONF_D, &pin_line(&running()));
+    let done = tree.bootstrap(&["sync", "--to", &running()]);
+    assert_eq!(done.status.code(), Some(0), "{}", text(&done.stderr));
+    let done = tree.run(None, &["sync", "--check"]);
+    assert_eq!(done.status.code(), Some(0), "{}", text(&done.stderr));
+}
+
+/// A sync that fails before it writes its record names no file: an entry on one side only may be one it distributes.
+#[test]
+fn a_sync_that_fails_names_no_file() {
+    let Some(mise) = ClosedMise::new("record-conflict-failed") else {
+        eprintln!("no mise, so the conflicted record set is not run");
+        return;
+    };
+    let tree = DerivedTree::init(&mise, &running(), &[], true);
+    commit_marked_record(&tree, "merge");
+    write(&tree, "ours.txt", "the repository's own\n");
+    // A file merged into that cannot be read stops the sync at its plan.
+    write(&tree, ".claude/settings.json", "not JSON\n");
+    let done = tree.bootstrap(&["sync", "--to", &running()]);
+    assert_eq!(done.status.code(), Some(1), "{}", text(&done.stdout));
+    let said = text(&done.stdout);
+    assert!(!said.contains("記録の片側だけにあったファイル"), "{said}");
+}
+
+/// T10 of `doctor` gives the same way for a marked record, not the advice to run `sync`, and C33 does not read a language
+/// from it. The pair is the same clone before the markers.
+#[test]
+fn doctor_names_the_markers_instead_of_advising_sync() {
+    let Some(mise) = ClosedMise::new("record-conflict-doctor") else {
+        eprintln!("no mise, so the conflicted record set is not run");
+        return;
+    };
+    let tree = DerivedTree::init(&mise, &running(), &[], true);
+    let row = |id: &str| -> serde_json::Value {
+        let done = tree.run(None, &["doctor", "--json"]);
+        let rows: Vec<serde_json::Value> = serde_json::from_slice(&done.stdout).expect("doctor JSON");
+        rows.into_iter().find(|row| row["id"] == id).expect("row")
+    };
+    let way = format!("sync --to {}", running());
+    let said = |row: &serde_json::Value| row["remediation"].as_str().unwrap_or_default().to_string();
+    let clean = said(&row("T10"));
+    assert!(!clean.contains("<<<<<<<") && !clean.contains(&way), "{clean}");
+
+    commit_marked_record(&tree, "merge");
+    let marked = said(&row("T10"));
+    assert!(marked.contains("<<<<<<<") && marked.contains(&way), "{marked}");
+    for advice in ["配布した一覧（delivered）が無い", "harness sync で一致させる"] {
+        assert!(!marked.contains(advice), "{advice}: {marked}");
+    }
+    let language = row("C33");
+    assert!(!said(&language).contains("配布し直す"), "{language}");
 }
 
 /// With both files marked, one run of the pin file's way repairs both.

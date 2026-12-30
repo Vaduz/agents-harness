@@ -85,6 +85,12 @@ impl Repair {
         fs::write(&path, &self.text).map_err(|err| crate::reasons::os_error(&err, &path))
     }
 
+    /// Whether the record on disk is no longer the one this repair wrote: the sync wrote its own. It writes the record
+    /// last, so a sync that ended early leaves this one.
+    pub fn replaced(&self, root: &Path) -> bool {
+        fs::read_to_string(root.join(pin::PATH)).is_ok_and(|text| text != self.text)
+    }
+
     /// After the sync: names the one-sided entries whose file is still there and that the new record does not list. A file
     /// that the pinned version delivers again is in the record, and is not named.
     pub fn name_left(&self, root: &Path) {

@@ -185,8 +185,12 @@ pub(super) fn retarget(root: &Path, tag: &str, checking: bool) -> i32 {
         return 1;
     }
     let before = stage::BeforeHandover::read(root);
-    let name_left = || {
-        if let Some(repair) = &repair {
+    // A sync that failed before it wrote its record says nothing of what it distributes, so nothing is named then: the
+    // one-sided entries are in the lines above.
+    let name_left = |code: i32| {
+        if let Some(repair) = &repair
+            && (code == 0 || repair.replaced(root))
+        {
             repair.name_left(root);
         }
     };
@@ -196,12 +200,12 @@ pub(super) fn retarget(root: &Path, tag: &str, checking: bool) -> i32 {
         if code == 0 {
             stage_after_handover(root, &before, repair.is_some());
         }
-        name_left();
+        name_left(code);
         return code;
     }
     println!();
     let code = sync_tree(root, false);
-    name_left();
+    name_left(code);
     code
 }
 
