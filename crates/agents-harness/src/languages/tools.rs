@@ -205,8 +205,18 @@ fn failure_reason(done: &process::Done) -> String {
 fn install_failed(why: impl std::fmt::Display, tools: &[String]) -> String {
     msg!(
         "languages.install_failed",
-        "道具を入れられなかった（{why}）。手で入れる: {install}",
+        "ツールをインストールできなかった（{why}）。手動でインストールする: {install}",
         why = why,
+        install = install_hint(tools)
+    )
+}
+
+/// The line for an install that did not end in time, with the command to run by hand.
+fn install_timed_out(seconds: u64, tools: &[String]) -> String {
+    msg!(
+        "languages.install_timeout",
+        "ツールのインストールが {seconds} 秒で終わらなかった。手動でインストールする: {install}",
+        seconds = seconds,
         install = install_hint(tools)
     )
 }
@@ -224,21 +234,13 @@ pub fn install(root: &Path, tools: &[String], timeout: u64) -> (bool, String) {
     let mut args = vec!["install"];
     args.extend(tools.iter().map(String::as_str));
     match process::timed::run_grouped(&mise, &args, root, timeout) {
-        Err(process::Failure::Timeout) => (
-            false,
-            msg!(
-                "languages.install_timeout",
-                "道具の導入が {seconds} 秒で終わらなかった。手で入れる: {install}",
-                seconds = timeout,
-                install = install_hint(&tools)
-            ),
-        ),
+        Err(process::Failure::Timeout) => (false, install_timed_out(timeout, &tools)),
         Err(process::Failure::Spawn(err)) => (false, install_failed(err, &tools)),
         Ok(done) if done.success() => (
             true,
             msg!(
                 "languages.installed",
-                "linter の道具を入れた: {tools}",
+                "linter のツールをインストールした: {tools}",
                 tools = tools.join(" ")
             ),
         ),
@@ -328,5 +330,14 @@ mod tests {
         assert!(text.contains("pipx is required"), "{text}");
         assert!(text.contains(&install_hint(&tools)), "{text}");
         assert!(!text.contains("timed out"), "{text}");
+    }
+
+    #[test]
+    fn the_install_timeout_names_the_limit_and_the_command_to_run_by_hand() {
+        // Passing example: the limit and the command appear in the line. Failing example: it is not the line of a failed install.
+        let tools = vec!["ruff".to_string()];
+        let text = install_timed_out(7, &tools);
+        assert!(text.contains('7') && text.contains(&install_hint(&tools)), "{text}");
+        assert_ne!(text, install_failed("7", &tools));
     }
 }

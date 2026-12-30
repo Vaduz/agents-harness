@@ -66,7 +66,7 @@ Details: [docs/en/commands.md / check](./docs/en/commands.md#check).
 
 ## Inspect whether the configuration works
 
-`harness doctor` inspects hooks, settings and checkers item by item. It looks at whether the files are there and also whether they work, and exits with code 1 when something is wrong or incomplete, such as a tool that is not installed.
+`harness doctor` inspects hooks, settings and checkers item by item. It looks at whether the files are there and also whether they work. It exits with code 1 when an item is `defect`, or `partial` (only partly in place, which includes a tool that the settings declare and that is not installed). An item with nothing set up (`missing`) does not change the exit code.
 
 Details: [docs/en/doctor.md / doctor items](./docs/en/doctor.md#doctor-items).
 

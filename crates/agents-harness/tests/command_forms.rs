@@ -1,7 +1,7 @@
 //! Decision table for command-forms (→ docs/decisions/docs-checks.md#役割文と-skill-に書いたコマンドの形は--h-の出力と照らし食い違いは-command-forms-が止める).
 //!
 //! In a temporary directory it builds a stand-in for the harness repository (a git clone that holds the crate's Cargo.toml and
-//! role texts and skills) and launches command-forms of the built binary. It holds failing examples and passing examples in
+//! role prompts and skills) and launches command-forms of the built binary. It holds failing examples and passing examples in
 //! pairs (→ src/agents_harness/docs/checks.md#テーブルテストは失敗する例と通る例を持つ). The reading of the forms is checked by the
 //! crate's unit tests (crates/agents-harness/src/devtools/command_forms.rs).
 
@@ -79,7 +79,7 @@ fn usage_errors_and_other_trees_exit_with_2() {
 
 #[test]
 fn the_real_repository_matches() {
-    // The real clone passes: every form written in the role texts and the skills exists in the CLI.
+    // The real clone passes: every form written in the role prompts and the skills exists in the CLI.
     let scratch = Scratch::new("command-forms-real");
     let done = run_in_real_repo(&scratch, &["command-forms"]);
     let (out, _) = expect_exit_with_stderr(&done, 0);

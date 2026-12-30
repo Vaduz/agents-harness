@@ -106,7 +106,7 @@ fn advisory() -> Defaults {
         // place the host names outside it. It is said only when the repository has `tmp/`. false turns it off.
         ("TMP_NOTICE", Value::Bool(true)),
         // Whether SessionStart says, to a session that runs in a tmux pane in a Worker's clone (or in an Organizer's clone with a Worker clone next to it) without a role (no `AGENT_ROLE`
-        // variable, so the role text was not given either), that it has none and how to start it again with one. false turns it off.
+        // variable, so the role prompt was not given either), that it has none and how to start it again with one. false turns it off.
         ("ROLE_NOTICE", Value::Bool(true)),
         // The location of the edit ledger (repository-relative). It must be a gitignored place.
         ("LEDGER_DIR", Value::str("log/agent")),
@@ -639,7 +639,7 @@ fn tasks() -> Defaults {
         // "squash" or "merge". How the Organizer merges a pull request when the flow is "pr": `gh pr merge --squash` (one commit per Issue on the default branch) or `--merge` (a merge commit). Read at assignment and written into the task, as the flow.
         // The default is "squash".
         ("MERGE_METHOD", Value::str("squash")),
-        // The check a Worker runs before it pushes in the PR flow, as an argument list (no shell reads it): the program first. The session-start notice tells a Worker this check, and the role text says "the check the notice names".
+        // The check a Worker runs before it pushes in the PR flow, as an argument list (no shell reads it): the program first. The session-start notice tells a Worker this check, and the role prompt says "the check the notice names".
         // It is read from the settings committed at HEAD of the clone, and is not written into the task. The default is `["harness", "check"]`; a repository that checks another way writes its own list.
         (
             "PUSH_CHECK",

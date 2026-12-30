@@ -444,7 +444,7 @@
 # 例: "package.json" = "対象リポジトリのルートの manifest"
 
 # テンプレートを適用したリポジトリにだけあるもの。
-"package.json" = "対象リポジトリのルートの manifest。テンプレートのルートには置かない（置くと [node] enabled = \"auto\" が常に true になる）"
+"package.json" = "対象リポジトリのルートの manifest。このファイルが無いリポジトリでもチェックの結果が変わらないように、ここに書く"
 "SKILL.md" = "skill のファイル名そのものの言及。実体は .agents/skills/<名前>/SKILL.md"
 "CLAUDE.local.md" = "同上（追跡しない個人用の指示。置くと AGENTS.md が読まれなくなる）"
 
@@ -463,11 +463,11 @@
 
 # 外部の仕様の語。
 "NO_COLOR" = "色を付けない環境変数の慣習（no-color.org）"
-"devDependencies" = "package.json の鍵。ハーネスの説明の文書が Node の手順で挙げる"
-"hooksPath" = "git の設定 core.hooksPath の鍵。ハーネスの説明の文書が git の hook の説明で挙げる"
+"devDependencies" = "package.json のキー。ハーネスの説明の文書が Node の手順で挙げる"
+"hooksPath" = "git の設定 core.hooksPath のキー。ハーネスの説明の文書が git のフックの説明で挙げる"
 
 # ハーネスの package の中の名前（この clone にソースが無い）。
-"notCheckedHere" = "doctor の --json の evidence の鍵。ハーネスの説明の文書が確認しない観点の説明で挙げる"
+"notCheckedHere" = "doctor の --json の evidence のキー。ハーネスの説明の文書が確認しない観点の説明で挙げる"
 
 # 文書の中の例。
 
@@ -486,11 +486,11 @@
 # 記法をチェックしない .md（パスと理由の表）。
 [docs.markup_exempt]
 # 例: "README.md" = "人間向けの文書"
-"README.md" = "人間向けの入口。トークン節約のための記法制限は読み手が違う"
+"README.md" = "人間向けの最初の文書。トークン節約のための記法制限は読み手が違う"
 
 # 記法をチェックしないディレクトリ（末尾が / の接頭辞と理由の表）。
 [docs.markup_exempt_dirs]
-"docs/harness/" = "人間向けのハーネスの説明の置き場。トークン節約のための記法制限は読み手が違う"
+"docs/harness/" = "人間向けのハーネスの説明のディレクトリ。トークン節約のための記法制限は読み手が違う"
 
 # 用語のチェック（harness terms）が探さない語（語と理由の表）。理由が空の行は宣言と数えない。
 # 派生リポジトリが既定で探すのは、同梱の用語の一覧のうち「派生でもチェック」の語だけ。

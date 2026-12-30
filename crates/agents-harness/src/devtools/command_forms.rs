@@ -1,4 +1,4 @@
-//! `command-forms`: checks that the command forms written in backticks in the role texts and the skills (and their English
+//! `command-forms`: checks that the command forms written in backticks in the role prompts and the skills (and their English
 //! translations) exist in the CLI: the subcommand, the verb and the flags. What it compares with is the `-h` output of each
 //! subcommand, the source of truth of the description that the other checks (`help-comments`, `commands-doc`) already read;
 //! no second list of names is kept (→ docs/decisions/docs-checks.md#役割文と-skill-に書いたコマンドの形は--h-の出力と照らし食い違いは-command-forms-が止める).
@@ -169,7 +169,7 @@ pub(super) fn reasons(form: &Form, known: &BTreeSet<&str>, helps: &BTreeMap<Stri
     out
 }
 
-/// The documents read, from the repository root: the role texts and the skills, and their English translations.
+/// The documents read, from the repository root: the role prompts and the skills, and their English translations.
 fn documents(root: &Path) -> Vec<String> {
     let base = "src/agents_harness";
     let mut found = Vec::new();

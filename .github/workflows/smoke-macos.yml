@@ -82,7 +82,7 @@ jobs:
           "$RUNNER_TEMP/smoke/harness" doctor --json > "$RUNNER_TEMP/doctor.json" || code=$?
           echo "doctor の終了コード: $code"
           if [ "$code" -gt 1 ]; then
-            echo "doctor が 0 か 1 で終わらなかった（起動できない・落ちた）" >&2
+            echo "doctor が 0 か 1 で終わらなかった（起動できない・異常終了した）" >&2
             exit 1
           fi
           jq -e 'length > 0' "$RUNNER_TEMP/doctor.json"
