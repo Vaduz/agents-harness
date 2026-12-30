@@ -2096,8 +2096,8 @@ en_hash = "648fb4c3f2f6"
 file = "src/agents_harness/docs/sessions.md"
 ja = "セッションの開始時のバージョンアップ"
 en = "upgrading-at-the-start-of-a-session"
-ja_hash = "413199ecc35b"
-en_hash = "60a5aefa428c"
+ja_hash = "6910176c34a6"
+en_hash = "aed634ef015b"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"

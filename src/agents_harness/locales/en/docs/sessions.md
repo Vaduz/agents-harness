@@ -446,7 +446,7 @@ When it cannot commit:
 - The upgrade from the same pin to the same latest version is not tried automatically at the next session; it is only reported.
   It is tried again when the latest version or the pin is different.
 - To upgrade by hand, run `harness sync --to <tag>`, run `template apply` if "next steps" names it, and then commit. If the checks before the commit fail, correct what they report.
-- When it cannot be put back (for example, `.git/index.lock` exists), the files are left staged. At the start of the next session, if those files are still uncommitted, it reports it. After removing the cause, run `.agents/harness/bin/bootstrap sync` and follow its "next steps".
+- When it cannot be put back (for example, `.git/index.lock` exists), the files are left staged. At the start of the next session, if those files are still uncommitted, it reports it. After removing the cause, run `src/agents_harness/bin/bootstrap sync` and follow its "next steps".
 
 When `harness start` starts all panes at the same time, each clone creates a separate upgrade commit with the same contents. They do not conflict on origin, because none is pushed, but the histories diverge, so `git merge --ff-only` and `git pull --ff-only` fail. In that case rebase onto the default branch. git drops your own commit that duplicates a commit with the same contents already in the default branch (confirmed with git 2.43.0).
 

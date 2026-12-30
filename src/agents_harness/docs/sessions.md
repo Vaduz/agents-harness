@@ -441,7 +441,7 @@ commit できないとき:
 - commit できなければ、バージョンアップをステージを含めて元に戻し、理由の全文を git-dir の agents-harness-auto-update.log に残す。
 - 同じ固定から同じ最新へのバージョンアップは、次のセッションでは自動で試さず、知らせるだけにする。別の最新か別の固定になれば、また試す。
 - 手動でバージョンアップするときは、`harness sync --to <tag>` を実行し、「次にすること」が `template apply` を挙げていれば実行してから commit する。commit 前のチェックが失敗するときは、表示された内容を直す。
-- 元に戻せないとき（`.git/index.lock` があるなど）は、ファイルをステージしたまま残す。次のセッションの開始時に、そのファイルがまだ未 commit なら知らせる。原因を取り除いたら、`.agents/harness/bin/bootstrap sync` を実行して「次にすること」に従う。
+- 元に戻せないとき（`.git/index.lock` があるなど）は、ファイルをステージしたまま残す。次のセッションの開始時に、そのファイルがまだ未 commit なら知らせる。原因を取り除いたら、`src/agents_harness/bin/bootstrap sync` を実行して「次にすること」に従う。
 
 `harness start` が全部のペインを同時に起動すると、各 clone が同じ内容のバージョンアップの commit を別々に作る。push しないので origin では競合しないが、履歴が分かれるので `git merge --ff-only` と `git pull --ff-only` は失敗する。そのときは既定のブランチに rebase する。先に既定のブランチに入った同じ内容の commit と重なる自分の commit は、git が取り除く（git 2.43.0 で確認）。
 
