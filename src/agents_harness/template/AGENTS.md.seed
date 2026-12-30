@@ -100,7 +100,7 @@ README.md と、そこから案内する文書だけで、本ファイルを含�
 
 ## 止めるフックと止めないフック
 
-止める側と止めない側の分け方と、判定を持っていける形に閉じる理由
+止める側と止めない側の分け方と、guard の固有の値を設定に書く理由
 （→ [.agents/harness/docs/hooks.md](./.agents/harness/docs/hooks.md#止めるフックと止めないフック)）。
 
 - [操作を止めるフックは PreToolUse の guard だけ](./.agents/harness/docs/hooks.md#操作を止めるフックは-pretooluse-の-guard-だけ)

@@ -6,10 +6,11 @@
 
 # Background
 
-- There are two places for the permission settings of Claude Code.
+- The places for the permission settings of Claude Code include the following.
   - The settings in the user's Home (settings.json of .claude under Home). It is not tracked, and applies to the
     sessions of every repository on this machine.
   - The project's `.claude/settings.json`. It is tracked, and distributed to clones.
+  - The project's `.claude/settings.local.json`. It is not tracked (it is in `.gitignore`), and applies to that clone only.
 - `harness init` and `harness sync` write the harness's permission rules (`permissions.allow`) and Read denials
   (`permissions.deny`) into the project's `.claude/settings.json`. That file defines the values. A rule of the harness
   that is deleted is added again by the next `harness sync`.
@@ -30,8 +31,10 @@
 - Rejected: adding rules to the settings in the user's Home. No commit is needed, but because it is not tracked,
   another machine does not get the same result, and no record of the change remains. It also applies to sessions that
   have nothing to do with this repository.
+- Rejected: adding rules to `.claude/settings.local.json`. No commit is needed, but because it is not tracked, the rules
+  do not apply to other clones, and no record of the change remains.
 - Rejected: changing the permission mode with launch flags (`[launch]` in the settings) and starting agents without
-  permission checks. Stops at the checks disappear, but only the guard remains to block operations.
+  permission checks. Stops at the checks disappear, but operations without a permission rule run without confirmation too.
 - Review this decision in these cases. When the place of the permission settings of Claude Code, or the way they are
   applied, changes. When the range of the permission rules that the harness distributes changes.
 

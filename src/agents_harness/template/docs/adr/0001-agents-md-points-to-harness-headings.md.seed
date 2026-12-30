@@ -20,8 +20,9 @@
 - `AGENTS.md` の目次は、ハーネスの文書の見出しを直接指す。指すのは `#` の見出しで、`##` 以下は指さない。
 - バージョンアップしたら、同じ変更で seed の更新を適用し、目次を確認する。
   - 追加された見出しは、seed の更新を適用すると目次に入る。
-  - マージできなかったときと、seed の単位 `agents-md` を断っているときは、`git diff -- .agents/harness/docs/` で追加された見出しを確認し、
-    目次に手動で足す。
+  - マージできなかったときと、seed の単位 `agents-md` を断っているときは、`.agents/harness/docs/` の差分で追加された見出しを確認し、
+    目次に手動で足す。`harness sync` は書いた内容をステージするので、commit の前は `git diff --cached -- .agents/harness/docs/`、
+    commit の後は `git show <バージョンアップの commit> -- .agents/harness/docs/` で表示する。
   - 改名か削除をされた見出しへのリンクは、`harness docs` の指摘に従って直す。
 
 # 根拠・却下した案
@@ -38,4 +39,4 @@
 
 - バージョンアップの変更で、`harness docs` が 0 problems で終わる。
 - `harness template apply --check` が終了コード 0 で終わる。
-- `git diff` で `.agents/harness/docs/` に追加された `#` の見出しが、`AGENTS.md` の目次にある。
+- バージョンアップの差分（上の決定のコマンド）で `.agents/harness/docs/` に追加された `#` の見出しが、`AGENTS.md` の目次にある。

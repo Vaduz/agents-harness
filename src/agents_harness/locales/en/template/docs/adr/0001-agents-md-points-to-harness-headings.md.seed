@@ -24,8 +24,10 @@
   headings, and not to `##` and below.
 - After a version upgrade, apply the seed updates and review the table of contents in the same change.
   - An added heading enters the table of contents when the seed updates are applied.
-  - When the merge fails, and when the seed unit `agents-md` is declined, find the added headings with
-    `git diff -- .agents/harness/docs/` and add them to the table of contents by hand.
+  - When the merge fails, and when the seed unit `agents-md` is declined, find the added headings in the diff of
+    `.agents/harness/docs/` and add them to the table of contents by hand. `harness sync` stages what it writes, so
+    show the diff with `git diff --cached -- .agents/harness/docs/` before the commit, and with
+    `git show <upgrade commit> -- .agents/harness/docs/` after it.
   - Fix a link to a renamed or removed heading as `harness docs` reports it.
 
 # Rationale and rejected options
@@ -45,4 +47,5 @@
 
 - In the change of the version upgrade, `harness docs` ends with 0 problems.
 - `harness template apply --check` ends with exit code 0.
-- The `#` headings that `git diff` shows as added in `.agents/harness/docs/` are in the table of contents of `AGENTS.md`.
+- The `#` headings that the diff of the upgrade (the commands in the decision) shows as added in `.agents/harness/docs/` are
+  in the table of contents of `AGENTS.md`.

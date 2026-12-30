@@ -20,7 +20,7 @@ node_modules/
 # Intermediate files of the incremental build of tsc (`incremental: true` of `tsconfig.json`).
 *.tsbuildinfo
 
-# Local settings that Claude Code writes for each session. Not shared.
+# Settings that Claude Code writes for this clone only. Not shared.
 .claude/settings.local.json
 
 # Files that hold secret values. The list has the same file names as those whose Read the permissions.deny of `.claude/settings.json` stops.

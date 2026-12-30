@@ -100,8 +100,8 @@ How to put in the values specific to the repository
 
 ## Blocking and advisory hooks
 
-How the blocking side and the non-blocking side are divided, and why the decisions are confined to a form that can
-be moved as it is
+How the blocking side and the non-blocking side are divided, and why the guard's repository-specific values are
+written in the settings
 (→ [.agents/harness/docs/hooks.md](./.agents/harness/docs/hooks.md#blocking-and-advisory-hooks)).
 
 - [Only the PreToolUse guard blocks](./.agents/harness/docs/hooks.md#only-the-pretooluse-guard-blocks)

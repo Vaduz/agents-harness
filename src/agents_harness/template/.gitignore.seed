@@ -20,7 +20,7 @@ node_modules/
 # tsc の incremental ビルドの中間ファイル（`tsconfig.json` の `incremental: true`）。
 *.tsbuildinfo
 
-# Claude Code がセッションごとに書くローカル設定。共有しない。
+# Claude Code が書く、この clone だけの設定。共有しない。
 .claude/settings.local.json
 
 # 秘密の値を持つファイル。`.claude/settings.json` の permissions.deny が Read を止めるファイルと、同じファイル名を並べる。

@@ -228,7 +228,7 @@ blocked は「clone グループ」に、バージョンアップで tmux の配
 
 ## 止めるフックと止めないフック
 
-止める側と止めない側の分け方と、判定を持っていける形に閉じる理由
+止める側と止めない側の分け方と、guard の固有の値を設定に書く理由
 （→ [src/agents_harness/docs/hooks.md](./src/agents_harness/docs/hooks.md#止めるフックと止めないフック)）。
 
 - [操作を止めるフックは PreToolUse の guard だけ](./src/agents_harness/docs/hooks.md#操作を止めるフックは-pretooluse-の-guard-だけ)
