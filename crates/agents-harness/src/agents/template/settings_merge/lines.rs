@@ -24,6 +24,13 @@ pub(super) struct Item<'a> {
     pub(super) text: &'a str,
 }
 
+impl Item<'_> {
+    /// Whether the line is a comment (a commented heading or key included).
+    pub(super) fn commented(&self) -> bool {
+        self.text.trim_start().starts_with('#')
+    }
+}
+
 /// `key =` at the head of a line: bare, quoted and dotted keys.
 static KEY: LazyLock<Regex> = LazyLock::new(|| {
     let part = r#"(?:"(?:[^"\\]|\\.)*"|'[^']*'|[A-Za-z0-9_-]+)"#;

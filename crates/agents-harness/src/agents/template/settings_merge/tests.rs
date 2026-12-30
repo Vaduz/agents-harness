@@ -2,9 +2,11 @@
 //! the seed with every comment line changed. Passing rows and stopping rows stand in pairs (→
 //! src/agents_harness/docs/checks.md#テーブルテストは失敗する例と通る例を持つ).
 
-use super::lines::items;
+use super::lines::{Item, Slot, items};
 use super::merge;
 use crate::agents::template::merge3::merge_bytes;
+use crate::configure::keys;
+use crate::configure::plan::{Plan, plan};
 
 const SEEDS: &[(&str, &str, &str)] = &[
     (
@@ -476,5 +478,201 @@ fn an_own_row_beside_a_new_row_of_the_template_is_merged() {
         );
         let third = sub(&second, "# new_key = 1\n", "# renamed_key = 1\n");
         stops(lang, &[("a renamed key with a default", ours, third)], base);
+    }
+}
+
+/// `text` after `harness config set <spec> <value>`, or None where that writes nothing.
+fn try_set(text: &str, spec: &str, value: &str) -> Option<String> {
+    let key = keys::resolve(spec).unwrap();
+    let value = values(&format!("x = {value}")).remove("x").unwrap();
+    match plan(text, &key, &value, false) {
+        Ok(Plan::Changed { text, .. }) => Some(text),
+        _ => None,
+    }
+}
+
+/// `text` after a `config set` that writes.
+fn set(text: &str, spec: &str, value: &str) -> String {
+    try_set(text, spec, value).unwrap_or_else(|| panic!("{spec} = {value}"))
+}
+
+/// The seed as a template before it explained each key: no comment between a commented key and the line below it.
+fn keys_next_to_each_other(seed: &str) -> String {
+    let mut after_key = false;
+    items(seed)
+        .unwrap()
+        .iter()
+        .filter(|item| {
+            let note = item.slot.is_none() && item.commented();
+            if !note {
+                after_key = matches!(item.slot, Some(Slot::Key(_))) && item.commented();
+            }
+            !(note && after_key)
+        })
+        .map(|item| item.text)
+        .collect()
+}
+
+/// `text` with `line` added below every commented key.
+fn added_below_the_keys(text: &str, line: &str) -> String {
+    items(text)
+        .unwrap()
+        .iter()
+        .map(|item| match item.slot {
+            Some(Slot::Key(_)) if item.commented() => format!("{}{line}", item.text),
+            _ => item.text.to_string(),
+        })
+        .collect()
+}
+
+/// The next template: every comment changed, and a comment line added below every commented key.
+fn annotated(base: &str) -> String {
+    added_below_the_keys(&reworded(base), "# added\n")
+}
+
+/// Keys whose commented line has the line of another key directly below it in `keys_next_to_each_other`, and values.
+const ADJACENT: &[(&str, &str)] = &[
+    ("tasks.flow", "\"push\""),
+    ("tasks.merge_method", "\"rebase\""),
+    ("git.forbid_add_all", "false"),
+    ("git.require_commit_pathspec", "false"),
+    ("git.forbid_force_push", "false"),
+    ("git.forbid_no_verify", "false"),
+    ("git.forbid_delete_push", "false"),
+    ("guard.db_paths", "[\"a.db\"]"),
+    ("guard.db_owner_hint", "\"ask\""),
+    ("session.rename_once", "false"),
+    ("advisory.format.command", "[\"fmt\"]"),
+];
+
+// What `config set` wrote below a commented key, where the template added a comment line: the written lines stay below
+// the line above them, and the comment stays above the next key.
+#[test]
+fn written_settings_stay_above_an_added_comment() {
+    for (lang, seed, _) in SEEDS {
+        let base = &keys_next_to_each_other(seed);
+        let theirs = added_below_the_keys(base, "# added\n");
+        let ours = set(base, "tasks.flow", "\"push\"");
+        assert_eq!(git_conflicts(&ours, base, &theirs), 1, "{lang}");
+        let out = merged(&ours, base, &theirs).unwrap_or_else(|| panic!("{lang}: not merged"));
+        let (flow, method) = (row(base, "# flow = "), row(base, "# merge_method = "));
+        let wanted = format!("{flow}[tasks]\nflow = \"push\"\n# added\n{method}");
+        assert!(out.contains(&wanted), "{lang}");
+        // A second key of the table is written after the first, not below its own commented line. In either order, both
+        // stand above the added comment.
+        for keys in [[0, 1], [1, 0]] {
+            let ours = keys
+                .iter()
+                .fold(base.clone(), |text, at| set(&text, ADJACENT[*at].0, ADJACENT[*at].1));
+            let out = merged(&ours, base, &theirs).unwrap_or_else(|| panic!("{lang}: {keys:?}"));
+            assert_eq!(values(&out), values(&ours), "{lang}");
+            assert_eq!(out.lines().count(), theirs.lines().count() + 3, "{lang}");
+        }
+    }
+}
+
+// Every key that has a commented line in the seed, one at a time, then several keys together in both orders.
+#[test]
+fn every_written_key_merges_with_comments_added_below_the_keys() {
+    for (lang, seed, _) in SEEDS {
+        let base = &keys_next_to_each_other(seed);
+        let theirs = annotated(base);
+        let commented: Vec<Vec<String>> = items(base)
+            .unwrap()
+            .into_iter()
+            .filter(Item::commented)
+            .filter_map(|item| match item.slot {
+                Some(Slot::Key(path)) => Some(path),
+                _ => None,
+            })
+            .collect();
+        let written: Vec<String> = keys::all()
+            .iter()
+            .map(keys::Key::spec)
+            .filter(|spec| commented.iter().any(|path| path.join(".") == *spec))
+            .collect();
+        assert!(written.len() > 150, "{lang}: {}", written.len());
+        for spec in &written {
+            let ours = ["\"zz\"", "false", "true", "7", "9", "1", "2", "3", "[\"zz\"]"]
+                .iter()
+                .find_map(|value| try_set(base, spec, value))
+                .unwrap_or_else(|| panic!("{lang}: {spec} is not written"));
+            let out = merged(&ours, base, &theirs).unwrap_or_else(|| panic!("{lang}: {spec}"));
+            assert_eq!(values(&out), values(&ours), "{lang}: {spec}");
+        }
+        let mut several: Vec<(&str, &str)> = ADJACENT.to_vec();
+        for _ in 0..2 {
+            let ours = several
+                .iter()
+                .fold(base.clone(), |text, (spec, value)| set(&text, spec, value));
+            let out = merged(&ours, base, &theirs).unwrap_or_else(|| panic!("{lang}: several keys"));
+            assert_eq!(values(&out), values(&ours), "{lang}");
+            several.reverse();
+        }
+    }
+}
+
+#[test]
+fn other_lines_between_the_written_settings_and_the_added_comment_stop() {
+    for (lang, seed, _) in SEEDS {
+        let base = &keys_next_to_each_other(seed);
+        let theirs = added_below_the_keys(base, "# added\n");
+        let ours = set(base, "tasks.flow", "\"push\"");
+        let written = "flow = \"push\"\n";
+        let after = |line: &str| sub(&ours, written, &format!("{written}{line}"));
+        let flow = row(base, "# flow = ");
+        let of_the_template = |line: &str| sub(&theirs, &format!("{flow}# added\n"), &format!("{flow}{line}"));
+        // Passing pair.
+        assert!(merged(&ours, base, &theirs).is_some(), "{lang}");
+        let rows = [
+            (
+                "own comment above the heading",
+                sub(&ours, "[tasks]\n", "# mine\n[tasks]\n"),
+                theirs.clone(),
+            ),
+            ("own comment below the key", after("# mine\n"), theirs.clone()),
+            ("blank line", after("\n"), theirs.clone()),
+            ("own key", after("mine = 1\n"), theirs.clone()),
+            (
+                "a key of another table",
+                after("forbid_add_all = false\n"),
+                theirs.clone(),
+            ),
+            (
+                "a new key of the template",
+                ours.clone(),
+                of_the_template("# added\n# new_key = 1\n"),
+            ),
+            (
+                "the default of the written key changed",
+                ours.clone(),
+                sub(&theirs, flow, "# flow = \"push\"\n"),
+            ),
+            (
+                "the written key renamed",
+                ours.clone(),
+                sub(&theirs, flow, "# workflow = \"pr\"\n"),
+            ),
+        ];
+        stops(lang, &rows, base);
+    }
+}
+
+// The next upgrade of a repository that merged in this way.
+#[test]
+fn a_merged_file_merges_again() {
+    for (lang, seed, _) in SEEDS {
+        let base = &keys_next_to_each_other(seed);
+        let second = added_below_the_keys(base, "# added\n");
+        let ours = set(base, "tasks.flow", "\"push\"");
+        let once = merged(&ours, base, &second).unwrap_or_else(|| panic!("{lang}: not merged"));
+        let third = sub(&second, "# added\n# merge_method", "# added again\n# merge_method");
+        // Passing examples: the base is the version it merged, and an older base with a comment not changed since.
+        for (older, theirs) in [(&second, &third), (&base.clone(), &second)] {
+            let out = merged(&once, older, theirs).unwrap_or_else(|| panic!("{lang}: not merged"));
+            assert_eq!(values(&out), values(&once), "{lang}");
+        }
+        // Failing pair: an older base, and the comment the template added has changed again.
+        stops(lang, &[("an older base", once, third)], base);
     }
 }
