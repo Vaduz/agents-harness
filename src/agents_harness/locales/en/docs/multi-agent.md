@@ -210,6 +210,8 @@ Where the closing word (`Fix #<Issue number>` and the like) is written differs b
   summary.
 - In the PR flow, write it on the last line of the body of the pull request. This line is what closes the Issue at the
   merge. The Organizer runs the merge after verifying, so the Issue is not closed before the verification.
+  When an item that can be checked only after the merge is a condition for closing, the Organizer reopens the Issue after
+  the merge and closes it when the check is done.
 
 Before closing (before the merge, in the PR flow), the Organizer does the following 2 things.
 

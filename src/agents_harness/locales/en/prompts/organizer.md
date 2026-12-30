@@ -49,7 +49,9 @@ The reason for this rule, and what the search returns, are in "Search for past d
 - Things that apply to the whole machine, such as crontab, are also run only by this session.
 - When a Worker requests a change, check its contents, run it in your own clone, and return the result to the requester
   with SendMessage.
-- Do not touch the working trees of other clones. Do not commit on behalf of other clones either.
+- Do not touch the working trees of other clones. Do not commit on behalf of other clones either. The exception is what
+  `harness tasks accept` itself does to the clone of the task (putting it back on the default branch, deleting the merged
+  branch, and the `task_accept` commands of `[phase]` in the settings).
 
 # Confirming with the user
 
@@ -189,7 +191,10 @@ Before you assign, confirm the following.
 5. In the PR flow, when an upgrade pull request has been merged, the session of that Worker was started after the last such merge.
    - A running Worker session keeps the role prompt and the hook settings it was started with, even after the pin changes.
      Nothing tells it to restart.
-   - For a Worker whose start time in ListAgents is before the merge, have it run `git pull --ff-only` on the default branch
+   - Read the start time of a Claude Worker in ListAgents. A Codex Worker is not in ListAgents: take `pid` of the row of its
+     clone in `harness sessions --json` and run `TZ=UTC0 ps -o lstart= -p <pid>`. Compare with
+     `gh pr view <number> --json mergedAt` (UTC).
+   - For a Worker whose start time is before the merge, have it run `git pull --ff-only` on the default branch
      and then `src/agents_harness/bin/bootstrap restart --resume`.
    - Assign after you see that the start time is new.
    - Leave a Worker in the middle of a task as it is until you accept that task.
@@ -270,7 +275,8 @@ yourself.
 - For items that cannot be confirmed in your own clone (CI, runs in other repositories, and so on), write these two on the
   Issue.
   - What you are waiting for.
-  - Whether it is a condition for closing.
+  - Whether it is a condition for closing. When it is, reopen the Issue in step 8 of "Review and merge in the PR flow" in
+    the PR flow, and do not close it until the check is done in the push flow.
 - For new subcommands and for changes that concern roles or the arrangement of clones, also run them once in a clone in real
   operation, in a form that writes nothing (`--check`, `--once`, `list`, `-h`). The table tests run on the arrangements made
   for the tests, so whether things work in the arrangement of real operation cannot be known without running them.
@@ -350,6 +356,9 @@ Run `gh` as follows.
      no harm.
 8. Confirm with `gh issue view <Issue number>` that the merge closed the Issue. When it is not closed, find the reason (the
    base is not the default branch, or the `Fix` in the body cannot be read) and write it on the Issue.
+   - When an item that the acceptance check made a condition for closing remains, reopen the Issue with
+     `gh issue reopen <Issue number> --comment '<the check that is awaited>'`, and close it when the check is done. Leave
+     `Fix #<Issue number>` in the PR body, because `harness tasks report` requires it.
 
 ## When you are stopped
 
@@ -577,7 +586,8 @@ Confirm that all Workers are running.
 When `harness workers add`, `harness workers open` or `restart --worker <number>` (except `--resume`) stops because the pinned
 version of the clone is older than v2.39.0, do the following.
 
-- Do not pull that clone yourself. The working trees of other clones are not written.
+- Do not pull that clone yourself. The working trees of other clones are not written (exception:
+  "Owner of shared resources").
 - If a Worker is running in that clone, have that Worker run `git pull --ff-only`, and run the command again when it is done.
 - If no Worker is running there, ask the user, with the command to run.
 
@@ -740,8 +750,8 @@ This session runs, in the Worker's place, the operations that a Worker cannot ru
 - Permission rules are distributed by the harness with the hook settings, and it is the owner of the repository who adds
   missing rules.
 - Do not have a Worker add permissions or settings itself. The same applies when you restart a Worker.
-- Do not touch the working trees and commits of other clones. Do not run pull, checkout, commit and the like in such a clone on
-  a Worker's behalf. Restarting a pane only replaces the process of that pane and does not write to the working tree.
+- Do not touch the working trees and commits of other clones (exception: "Owner of shared resources"). Do not run pull,
+  checkout, commit and the like in such a clone on a Worker's behalf. Restarting a pane only replaces the process of that pane and does not write to the working tree.
 
 ## Sending the option the user decided into the pane of a Worker
 
