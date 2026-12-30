@@ -30,6 +30,7 @@ use crate::config;
 use crate::delivery;
 use crate::doc::exemptions;
 use crate::msg;
+use crate::named_paths;
 use crate::pytext;
 
 /// The description shown by `<subcommand> --help`.
@@ -55,6 +56,8 @@ pub fn description() -> String {
 - 除外の表の項目は、理由が空なら適用しない。表と項目を 1 行で示す。
 - 単位の記号のように内容の一部である記号は、[docs] markup_allow_symbols に追加する。許可されるのはその記号だけ。
 - [docs] enabled = false なら何もチェックしない。
+
+指定したパスが、ディレクトリを指すシンボリックリンクかサブモジュールのときは、読まずに除き、指摘にしない。
 
 終了コード:
     0  問題が無い
@@ -154,7 +157,7 @@ pub fn collect_targets(targets: &[String]) -> Collected {
     let targets = if targets.is_empty() {
         delivery::tree::not_delivered(listed_targets(&values).unwrap_or_default())
     } else {
-        targets.to_vec()
+        named_paths::with_text(common::root(), targets)
     };
     let root = common::root();
     let mut problems = Vec::new();

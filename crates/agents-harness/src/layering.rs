@@ -10,7 +10,7 @@ use crate::rustlex::{Lexeme, lexeme_at};
 use crate::rusttests::test_mods;
 
 /// The crate-root modules that read the machine (the processes, the environment of this process, tmux, the clock and the time zone), which `core` may not read: it takes what they answer as arguments (→ docs/decisions/architecture.md#エージェントのプロセスと-tmux-の部品は-crate-直下に置く).
-const MACHINE_ROOTS: [&str; 14] = [
+const MACHINE_ROOTS: [&str; 15] = [
     "agent_process",
     "ci",
     "clock",
@@ -19,6 +19,7 @@ const MACHINE_ROOTS: [&str; 14] = [
     "launch_flags",
     "launch_layout",
     "launch_line",
+    "named_paths",
     "own_agent",
     "pane_caller",
     "repo_log",

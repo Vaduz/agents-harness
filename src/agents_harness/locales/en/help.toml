@@ -79,7 +79,7 @@ Exit codes:
 For details, see {ref:src/agents_harness/docs/checks.md#commit-前のチェック}.'''
 
 [claims.help]
-source = "1a0d4f3c7507"
+source = "0040d88f7011"
 text = '''
 Lists the identifiers in the documents that are not in the source, and the countable claims, and ends with exit code 1 if an identifier is not declared.
 
@@ -94,6 +94,8 @@ What is listed:
 
 Without file arguments, the files excluded by the `[docs.exempt]` and `[docs.claims_exempt]` tables and the files distributed by the harness are not checked. The targets of file paths are checked by `harness docs`.
 With [docs] enabled = false, nothing is checked.
+
+A given path that is a symlink to a directory or a submodule is skipped without a finding.
 
 Exit codes:
     0  no undeclared identifier, or --no-gate or --json
@@ -159,7 +161,7 @@ Exit codes (with a registered command, that command's exit code):
     127  bun is missing'''
 
 [docs.help]
-source = "e62302aae180"
+source = "008485ba46ca"
 text = '''
 Checks that the paths, links and headings referred to in documents exist, prints the problems, and ends with exit code 1 if there are any.
 
@@ -190,6 +192,8 @@ What it does not check:
 - The inside of files distributed by the harness (as targets of references, they count as existing).
 
 With [docs] enabled = false, nothing is checked.
+
+A given path that is a symlink to a directory or a submodule is skipped without a finding.
 
 Exit codes:
     0  no problem
@@ -547,7 +551,7 @@ Exit codes:
     2  wrong arguments'''
 
 [lint.help]
-source = "fbb803c30f4d"
+source = "5e21c0baf9cb"
 text = '''
 Runs the linters chosen by the extensions of the tracked files, and ends with exit code 1 if there is a finding.
 
@@ -564,13 +568,15 @@ Options:
     --max-files N   if the number of files handed to the linters is over N in total, run nothing and print the number. 0, or no option, means no limit
     --json          print the result as JSON
 
+A given path that is a symlink to a directory or a submodule is skipped without a finding.
+
 Exit codes:
     0  no finding (also when a tool is missing, and when the limit is exceeded)
     1  a linter reported a finding, could not be started, did not finish in 300 seconds, or a given path cannot be read (nothing is run then)
     2  unknown flag'''
 
 [markup.help]
-source = "2cc0b075a773"
+source = "c5459cebbeda"
 text = '''
 Checks the Markdown notation of documents, prints the notation that is not allowed, and ends with exit code 1 if there is any.
 
@@ -592,6 +598,8 @@ Targets and exclusions:
 - Add a symbol that is part of the content, such as a unit sign, to [docs] markup_allow_symbols. Only those symbols are allowed.
 - With [docs] enabled = false, nothing is checked.
 
+A given path that is a symlink to a directory or a submodule is skipped without a finding.
+
 Exit codes:
     0  no problem
     1  there are problems, or a given file cannot be read
@@ -600,7 +608,7 @@ Exit codes:
 For details, see {ref:src/agents_harness/docs/documentation.md#使ってよい記法}.'''
 
 [terms.help]
-source = "ea41e6375a8c"
+source = "e42f571428a3"
 text = '''
 Checks documents for old terms, shows the word to use for each, and ends with exit code 1 if there is any.
 
@@ -624,6 +632,8 @@ Excluding words and documents:
 - Add documents that keep old words as history to [docs.terms_exempt_dirs] as "directory/ = reason".
 - An entry of the exemption tables with an empty reason does not apply. One line names the table and the entry.
 - With [docs] enabled = false, nothing is checked.
+
+A given path that is a symlink to a directory or a submodule is skipped without a finding.
 
 Exit codes:
     0  no problem
@@ -911,7 +921,7 @@ Exit codes:
 For details, see {ref:src/agents_harness/docs/agent-rules.md#他のセッションの作業ディレクトリを使わない}.'''
 
 [ts_syntax.help]
-source = "be6e55ba050b"
+source = "909ff236a996"
 text = '''
 Checks that the tracked TypeScript files parse, and ends with exit code 1 if a file does not.
 
@@ -924,6 +934,8 @@ What is checked:
 
 Options:
     --json  print the result as JSON
+
+A given path that is a symlink to a directory or a submodule is skipped without a finding.
 
 Exit codes:
     0  every file parses (also when bun is missing or cannot be started)

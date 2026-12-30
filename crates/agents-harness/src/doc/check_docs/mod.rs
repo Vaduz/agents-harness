@@ -37,6 +37,7 @@ use crate::delivery;
 use crate::doc::exemptions;
 use crate::languages;
 use crate::msg;
+use crate::named_paths;
 use crate::pin;
 use crate::pyjson::value::Json;
 
@@ -73,6 +74,8 @@ pub fn description() -> String {
 - ハーネスが配ったファイルの中（参照先としては存在するものとして扱う）。
 
 [docs] enabled = false なら何もチェックしない。
+
+指定したパスが、ディレクトリを指すシンボリックリンクかサブモジュールのときは、読まずに除き、指摘にしない。
 
 終了コード:
     0  問題が無い
@@ -278,7 +281,7 @@ pub fn main(args: &[String]) -> i32 {
     let excluded = exemptions::keys(&values, "EXEMPT").len() + exemptions::keys(&values, "EXEMPT_DIRS").len();
     let narrowed = !targets_given.is_empty();
     let targets = if narrowed {
-        targets_given
+        named_paths::with_text(common::root(), &targets_given)
     } else {
         common::target_docs(&values)
     };

@@ -27,6 +27,7 @@ use crate::config;
 use crate::data;
 use crate::doc::exemptions;
 use crate::msg;
+use crate::named_paths;
 
 /// The path of the list of the terms in the repository (the bundled copy is this path without `data::PACKAGE_PREFIX`).
 const TERMS_PATH: &str = "src/agents_harness/docs/terms.md";
@@ -62,6 +63,8 @@ pub fn description() -> String {
 - 経緯として古い語を含む文書は、[docs.terms_exempt_dirs] に「ディレクトリ/ = 理由」で追加する。
 - 除外の表の項目は、理由が空なら適用しない。表と項目を 1 行で示す。
 - [docs] enabled = false なら何もチェックしない。
+
+指定したパスが、ディレクトリを指すシンボリックリンクかサブモジュールのときは、読まずに除き、指摘にしない。
 
 終了コード:
     0  問題が無い
@@ -119,7 +122,7 @@ fn collect_with(terms: Option<&str>, select: &targets::Select) -> Collected {
     collected.skipped = declared.len() + dirs.len();
     let targets = match select {
         targets::Select::All => targets::terms_targets(&values),
-        targets::Select::Named(named) => named.clone(),
+        targets::Select::Named(named) => named_paths::with_text(root, named),
         targets::Select::Staged => match targets::staged_markdown(root) {
             None => {
                 collected.notes.push(msg!(
