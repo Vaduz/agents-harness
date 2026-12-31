@@ -30,6 +30,11 @@ pub fn stage_label(stage: Stage) -> String {
     }
 }
 
+/// What is said in place of the table of the Issues when the records of the repository are another's (the head says whose).
+pub fn issues_foreign() -> String {
+    msg!("stats.issues_foreign", "  記録の持ち主が別なので、Issue は出さない")
+}
+
 /// What is said in place of the table of the session days when no session was observed.
 pub fn sessions_none() -> String {
     msg!("stats.sessions_none", "  この期間に観測したセッションは無い")

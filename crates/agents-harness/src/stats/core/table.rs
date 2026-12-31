@@ -81,6 +81,13 @@ pub fn head(report: &Report, scope: &str) -> Vec<String> {
             "イベントの記録がまだ無い（watch が書き始めると、ここに始まりの時刻が出る）"
         ),
     });
+    if let Some(sentence) = &report.foreign {
+        lines.push(sentence.clone());
+        lines.push(msg!(
+            "stats.head_foreign",
+            "セッションの表とクォータのトークンには、このリポジトリの場所の、どの記録にも名前の無い会話を数える。別のリポジトリの会話が含まれることがある。"
+        ));
+    }
     if report.skipped_lines > 0 {
         lines.push(msg!(
             "stats.head_skipped",
@@ -100,6 +107,10 @@ fn lines_of(table: Table, indent: &str) -> impl Iterator<Item = String> {
 
 fn issues(report: &Report) -> Vec<String> {
     let mut lines = vec![msg!("stats.issues_title", "Issue ごとの所要")];
+    if report.foreign.is_some() {
+        lines.push(cells::issues_foreign());
+        return lines;
+    }
     let Some(table) = cells::issues(report) else {
         lines.push(msg!("stats.issues_none", "  この期間に担当は無い"));
         return lines;

@@ -18,6 +18,8 @@ pub struct Others {
     pub theirs: BTreeSet<String>,
     /// Conversations the records of this repository name.
     pub own: BTreeSet<String>,
+    /// When the records of another owner last left the key.
+    pub left_ms: Option<i64>,
 }
 
 /// The conversations as the records of the Organizer's clone at `root` tell them.
@@ -33,6 +35,7 @@ pub fn others(dirs: &Dirs, root: &Path) -> Others {
         .collect();
     let mut theirs: BTreeSet<String> = former.iter().flat_map(|owner| owner.conversations.clone()).collect();
     let had = !view.standing.usable() || !former.is_empty();
+    let left_ms = former.iter().filter_map(|owner| crate::iso::parse(&owner.at)).max();
     let own = if view.standing.usable() {
         held
     } else {
@@ -40,5 +43,10 @@ pub fn others(dirs: &Dirs, root: &Path) -> Others {
         BTreeSet::new()
     };
     theirs.retain(|conversation| !own.contains(conversation));
-    Others { had, theirs, own }
+    Others {
+        had,
+        theirs,
+        own,
+        left_ms,
+    }
 }

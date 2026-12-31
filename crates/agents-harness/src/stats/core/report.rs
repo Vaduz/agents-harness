@@ -3,12 +3,12 @@
 //! What cannot be known is said, not turned into 0: time before the log began is **no record**, time in which no writer was there is **not observed**, and tokens whose transcript is missing or empty are **unreadable**.
 //! Codex has no `waiting` state in what the watch reads, so its waiting is **not observable**, and the table says so. The tokens leave out Claude's subagents.
 
-use std::collections::BTreeSet;
-
 mod days;
 mod issues;
 mod quota;
 
+use super::labels::Labels;
+use super::repository::Repository;
 use super::tokens::{Counted, Usage};
 use crate::events::core::record::{Record, State};
 use crate::events::core::timeline::{Segment, lifetimes, segments};
@@ -121,6 +121,14 @@ pub struct Report {
     /// Whether a Codex session was in the report: its waiting is not observable.
     pub codex_present: bool,
     pub quota: Vec<QuotaSeries>,
+    /// The sentence that says the records of the repository are another's, when they are: the Issues are not shown.
+    pub foreign: Option<String>,
+}
+
+/// The tasks of one repository's log.
+pub struct Log {
+    pub repository: Repository,
+    pub runs: Vec<IssueRun>,
 }
 
 /// What the report is made from.
@@ -132,9 +140,10 @@ pub struct Input<'a> {
     pub skipped_lines: usize,
     /// The log, in time order.
     pub records: &'a [Record],
-    /// The clones the report is about. None: the whole machine.
-    pub scope: Option<&'a BTreeSet<String>>,
-    pub runs: Vec<IssueRun>,
+    /// The repository the report is about. None: the whole machine.
+    pub scope: Option<&'a Repository>,
+    /// The tasks logs the Issues are read from.
+    pub logs: Vec<Log>,
     /// The tokens a session used in `[from, to)`: the identifier, from, to. None when its record cannot be read.
     pub tokens: &'a dyn Fn(&str, i64, i64) -> Option<Usage>,
 }
@@ -144,7 +153,7 @@ pub fn day_label(at_ms: i64, offset_minutes: i32) -> String {
     iso::format_date(at_ms + i64::from(offset_minutes) * 60_000)
 }
 
-fn overlap(a_start: i64, a_end: i64, b_start: i64, b_end: i64) -> i64 {
+pub(super) fn overlap(a_start: i64, a_end: i64, b_start: i64, b_end: i64) -> i64 {
     (a_end.min(b_end) - a_start.max(b_start)).max(0)
 }
 
@@ -152,18 +161,22 @@ fn state_index(state: State) -> usize {
     State::ALL.iter().position(|known| *known == state).unwrap_or(0)
 }
 
-fn in_scope(scope: Option<&BTreeSet<String>>, clone: Option<&str>) -> bool {
-    scope.is_none_or(|clones| clone.is_some_and(|clone| clones.contains(clone)))
-}
-
 pub fn build(input: &Input) -> Report {
     let lives = lifetimes(input.records, input.now_ms);
     let all = segments(input.records, &lives);
-    let scoped: Vec<Segment> = all
-        .iter()
-        .filter(|segment| in_scope(input.scope, segment.clone.as_deref()))
-        .cloned()
-        .collect();
+    let mut scoped: Vec<Segment> = match input.scope {
+        Some(repository) => repository.parts(&all),
+        None => all.clone(),
+    };
+    let mut issues = issues::issues(input, &all, &lives);
+    let codex_present = scoped.iter().any(|segment| {
+        segment.agent == "codex" && overlap(segment.start_ms, segment.end_ms, input.span.from_ms, input.span.to_ms) > 0
+    });
+    let quota = quota::quota(input, &scoped, &lives);
+    // The whole machine can hold two clones of one name, which the tables must not show as one.
+    if input.scope.is_none() {
+        Labels::of(input, &scoped, &issues).apply(input, &mut scoped, &mut issues);
+    }
     let (days, day_notes) = days::session_days(input, &scoped, &lives);
     let (waits, wait_total_ms, wait_count) = days::waits(input, &scoped);
     Report {
@@ -172,17 +185,15 @@ pub fn build(input: &Input) -> Report {
         offset_minutes: input.offset_minutes,
         begins_ms: input.begins_ms,
         skipped_lines: input.skipped_lines,
-        issues: issues::issues(input, &all, &lives),
+        issues: issues.into_iter().map(|issue| issue.row).collect(),
         days,
         day_notes,
         waits,
         wait_total_ms,
         wait_count,
-        codex_present: scoped.iter().any(|segment| {
-            segment.agent == "codex"
-                && overlap(segment.start_ms, segment.end_ms, input.span.from_ms, input.span.to_ms) > 0
-        }),
-        quota: quota::quota(input, &scoped, &lives),
+        codex_present,
+        quota,
+        foreign: None,
     }
 }
 
@@ -286,11 +297,25 @@ pub fn sample() -> Report {
         skipped_lines: 0,
         records: &records,
         scope: None,
-        runs: vec![ok, unreadable],
+        logs: vec![log(vec![ok, unreadable])],
         tokens: &tokens,
     };
     made.skipped_lines = 2;
     build(&made)
+}
+
+/// A log of the repository whose clones are under `/w`, for the tests.
+#[cfg(test)]
+fn log(runs: Vec<IssueRun>) -> Log {
+    Log {
+        repository: Repository {
+            clones: ["repo", "repo2", "repo3"]
+                .map(|name| format!("/w/{name}").into())
+                .to_vec(),
+            ..Repository::default()
+        },
+        runs,
+    }
 }
 
 #[cfg(test)]
@@ -342,7 +367,7 @@ mod tests {
     fn input<'a>(
         records: &'a [Record],
         span: Span,
-        scope: Option<&'a BTreeSet<String>>,
+        scope: Option<&'a Repository>,
         tokens: &'a dyn Fn(&str, i64, i64) -> Option<Usage>,
     ) -> Input<'a> {
         Input {
@@ -353,7 +378,7 @@ mod tests {
             skipped_lines: 0,
             records,
             scope,
-            runs: Vec::new(),
+            logs: Vec::new(),
             tokens,
         }
     }
@@ -476,7 +501,10 @@ mod tests {
             change(base, 2, "claude", "repo3", None, Some(State::Busy)),
             stop(base + H),
         ];
-        let scope: BTreeSet<String> = ["repo2".to_string()].into();
+        let scope = Repository {
+            clones: vec!["/w/repo2".into()],
+            ..Repository::default()
+        };
         let report = build(&input(&records, whole_day(), Some(&scope), &no_tokens));
         assert_eq!(
             report.days.iter().map(|row| row.session.as_str()).collect::<Vec<_>>(),
@@ -518,7 +546,13 @@ mod tests {
             })
         };
         let mut made = input(&records, whole_day(), None, &tokens);
-        made.runs = vec![run("656", base + H, Some(base + 3 * H), Some(base + 4 * H), 2)];
+        made.logs = vec![log(vec![run(
+            "656",
+            base + H,
+            Some(base + 3 * H),
+            Some(base + 4 * H),
+            2,
+        )])];
         let report = build(&made);
         let row = &report.issues[0];
         assert_eq!(row.stage, Stage::Accepted);
@@ -551,10 +585,10 @@ mod tests {
             stop(base + 6 * H),
         ];
         let mut made = input(&records, whole_day(), None, &no_tokens);
-        made.runs = vec![
+        made.logs = vec![log(vec![
             run("1", base + 3 * H, None, Some(base + 4 * H), 0),
             run("2", base + H, None, Some(base + H + 30 * MIN), 0),
-        ];
+        ])];
         let report = build(&made);
         assert_eq!(report.issues[0].run.issue, "2");
         assert_eq!(report.issues[0].tokens, Counted::NoRecord);
@@ -566,10 +600,10 @@ mod tests {
         let base = day0();
         let records = [start(base)];
         let mut made = input(&records, whole_day(), None, &no_tokens);
-        made.runs = vec![
+        made.logs = vec![log(vec![
             run("1", base + H, Some(base + 2 * H), None, 0),
             run("2", base + H, None, None, 0),
-        ];
+        ])];
         let report = build(&made);
         assert_eq!(
             report.issues.iter().map(|row| row.stage).collect::<Vec<_>>(),

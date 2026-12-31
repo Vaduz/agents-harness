@@ -55,6 +55,12 @@ fn same_repository(a: (&Path, &Option<String>), b: (&Path, &Option<String>)) -> 
     a.1 == b.1 || names(a.1, b.0) || names(b.1, a.0)
 }
 
+/// A test of whether the git clone in a directory is one of the repository of the clone in `root`, whose `origin` is read once for all the directories asked about.
+pub fn kin_to(root: &Path) -> impl Fn(&Path) -> bool + '_ {
+    let origin = origin_of(root);
+    move |dir| same_repository((dir, &origin_of(dir)), (root, &origin))
+}
+
 /// The largest Worker number the clone in `dir` accepts, from its settings file: `[launch] max_workers`, or the default when it is not written, not an integer, or below 1.
 fn max_workers_of(dir: &Path) -> u32 {
     crate::config::other::written_key_at(dir, "launch", "max_workers")

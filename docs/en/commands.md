@@ -1648,7 +1648,9 @@ Tables:
 
 What is covered:
 - The span is the last 7 days including today by default. --since and --until are local dates, and the day of --until is included.
-- By default, the repository where the command runs.
+- By default, the repository where the command runs. Issues are read from that repository's record of tasks. Sessions are the conversations its records name, and the conversations no record names that ran under its clones. Conversations that the records of another owner name are not counted.
+- Without --all, sessions from before a clone was moved that no record names (the conversation is not saved, or the session ended before it was) are not counted.
+- With --all, when different clones in a table have the same directory name, they are shown with the names of their parent directories.
 
 Options:
     --days <N>                         the last N days
