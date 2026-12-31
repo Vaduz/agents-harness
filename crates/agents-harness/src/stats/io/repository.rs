@@ -3,7 +3,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
-use crate::clone_place::{Here, here_of, kin_clone};
+use crate::clone_place::{Here, here_of, kin_to};
 use crate::events::core::record::{Body, Record};
 use crate::message::io::dirs::Dirs;
 use crate::records::io::files::under;
@@ -22,11 +22,14 @@ fn clones(organizer_root: &Path, numbers: &[u32], runs: &[IssueRun]) -> Vec<Path
     let parent = clones_parent(organizer_root);
     let mut found = BTreeSet::from([organizer_root.to_path_buf()]);
     found.extend(numbers.iter().map(|number| clone_path(parent, &organizer, *number)));
-    found.extend(
-        runs.iter()
-            .map(|run| parent.join(&run.clone))
-            .filter(|dir| !dir.join(".git").exists() || kin_clone(dir, organizer_root)),
-    );
+    // Asking a clone for its `origin` starts git, so each directory of a long log is asked once, and those found above are not asked at all.
+    let named: BTreeSet<PathBuf> = runs
+        .iter()
+        .map(|run| parent.join(&run.clone))
+        .filter(|dir| !found.contains(dir))
+        .collect();
+    let kin = kin_to(organizer_root);
+    found.extend(named.into_iter().filter(|dir| !dir.join(".git").exists() || kin(dir)));
     found.into_iter().collect()
 }
 
