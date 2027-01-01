@@ -1619,7 +1619,8 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //
         //     harness workers list
         //     harness workers add [--agent claude|codex] [--check]
-        //     harness workers remove --worker <number> [--check]
+        //     harness workers add --cloud [--check]
+        //     harness workers remove --worker <number|cloud-number> [--check]
         //     harness workers open --worker <number> --resume [<conversation id>] [--agent claude|codex] [--check]
         //     harness workers open --worker <number> --new [--agent claude|codex] [--check]
         //     harness workers set --worker <number> [--model <name>] [--effort <level>] [--check]
@@ -1633,8 +1634,15 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         // - add and open do not open a pane when the pinned version of the clone is older than v2.39.0.
         // - add, remove, set and open are run in the Organizer's pane. They do not run when the settings file has changes that are not committed.
         //
+        // Cloud Workers (cloud sessions of claude.ai):
+        // - max_cloud_workers (0 by default) in [launch] is the most of them. min_workers and max_workers count the Workers of this machine only.
+        // - add --cloud starts one cloud session (model sonnet) and records it on this machine. Its name has the form cloud-1.
+        // - add --cloud needs a claude.ai sign-in, an origin on GitHub and the PR flow ([tasks] flow).
+        // - remove --worker cloud-1 only removes the record; the session goes on existing. A person opens the address that is printed in the browser and archives or deletes it.
+        // - The assigning, rejecting and accepting of harness tasks, and harness start, do not handle cloud Workers.
+        //
         // Subcommands:
-        //     list     shows the Workers and their number, with the minimum and maximum.
+        //     list     shows the Workers and their number, with the minimum and maximum. Shows the cloud Workers too when there is one or their maximum is 1 or more.
         //     add      prepares the clone of a Worker, makes a pane and starts the Worker.
         //     remove   ends the agent of a Worker and closes its pane. The clone stays.
         //     open     reopens a clone that has no pane. It makes no new clone.
@@ -1660,6 +1668,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         // - `harness restart --closed` applies these settings to the Worker after it has sent `/clear`.
         //
         // Options:
+        //     --cloud      with add, starts a cloud session instead of a pane on this machine
         //     --check      only shows the plan and does nothing (not for list)
         //     -h, --help   prints this description
         //

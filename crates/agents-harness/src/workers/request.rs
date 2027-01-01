@@ -3,6 +3,7 @@
 use crate::launch::{CLAUDE, CODEX};
 use crate::msg;
 
+use super::cloud::records;
 use super::{add, open, previous, set};
 
 /// What the arguments ask for.
@@ -16,6 +17,13 @@ pub(super) enum Request {
     },
     Remove {
         number: u32,
+        check: bool,
+    },
+    AddCloud {
+        check: bool,
+    },
+    RemoveCloud {
+        name: String,
         check: bool,
     },
     Set {
@@ -45,6 +53,8 @@ pub(super) fn read_request(args: &[String]) -> Result<Request, String> {
     };
     let mut check = false;
     let mut agent = CLAUDE.to_string();
+    let mut cloud = false;
+    let mut cloud_name: Option<String> = None;
     let mut number: Option<u32> = None;
     let mut model: Option<String> = None;
     let mut effort: Option<String> = None;
@@ -65,6 +75,7 @@ pub(super) fn read_request(args: &[String]) -> Result<Request, String> {
                 }
             }
             ("open", "--new") => new = true,
+            ("add", "--cloud") => cloud = true,
             ("add" | "open", "--agent") if value.is_some() => {
                 agent = value.cloned().unwrap_or_default();
                 index += 1;
@@ -78,9 +89,9 @@ pub(super) fn read_request(args: &[String]) -> Result<Request, String> {
                 index += 1;
             }
             ("remove" | "set" | "open", "--worker") if value.is_some() => {
-                number = value.and_then(|text| text.parse().ok()).filter(|number| *number >= 1);
-                if number.is_none() {
-                    return Err(msg!("workers.bad_number", "--worker には 1 以上の番号を指定する"));
+                match worker_value(verb, value.map_or("", String::as_str))? {
+                    Named::Clone(given) => number = Some(given),
+                    Named::Cloud(name) => cloud_name = Some(name),
                 }
                 index += 1;
             }
@@ -97,11 +108,8 @@ pub(super) fn read_request(args: &[String]) -> Result<Request, String> {
     }
     match verb.as_str() {
         "list" if !check => Ok(Request::List),
-        "add" if add::AGENTS.contains(&agent.as_str()) => Ok(Request::Add { agent, check }),
-        "add" => Err(msg!("workers.bad_agent", "--agent には claude か codex を指定する")),
-        "remove" => number
-            .map(|number| Request::Remove { number, check })
-            .ok_or_else(|| msg!("workers.need_worker", "remove には --worker <番号> を指定する")),
+        "add" => add_request(agent, cloud, check),
+        "remove" => remove_request(number, cloud_name, check),
         "open" => open_request(number, agent, (resume, resume_id, new), check),
         "set" => {
             let number =
@@ -119,6 +127,58 @@ pub(super) fn read_request(args: &[String]) -> Result<Request, String> {
             "{verb} の指定が正しくない。サブコマンドは list（引数なし）・add・remove・set・open（使い方は harness workers --help）",
             verb = verb
         )),
+    }
+}
+
+/// What `--worker` names: the number of a clone, or a cloud Worker.
+enum Named {
+    Clone(u32),
+    Cloud(String),
+}
+
+/// Reads the value of `--worker`. Only `remove` takes a cloud Worker.
+fn worker_value(verb: &str, text: &str) -> Result<Named, String> {
+    if records::is_name(text) {
+        return match verb {
+            "remove" => Ok(Named::Cloud(text.to_string())),
+            _ => Err(msg!(
+                "workers.cloud_not_for",
+                "{verb} はクラウドの Worker に使えない（ペインが無い）",
+                verb = verb
+            )),
+        };
+    }
+    text.parse()
+        .ok()
+        .filter(|number| *number >= 1)
+        .map(Named::Clone)
+        .ok_or_else(|| msg!("workers.bad_number", "--worker には 1 以上の番号を指定する"))
+}
+
+/// The `add` request: a pane on this machine, or with `--cloud` a cloud session, which only claude has.
+fn add_request(agent: String, cloud: bool, check: bool) -> Result<Request, String> {
+    if cloud && agent != CLAUDE {
+        return Err(msg!(
+            "workers.cloud_agent",
+            "--cloud の Worker は claude だけで、--agent codex は指定できない"
+        ));
+    }
+    if cloud {
+        return Ok(Request::AddCloud { check });
+    }
+    if !add::AGENTS.contains(&agent.as_str()) {
+        return Err(msg!("workers.bad_agent", "--agent には claude か codex を指定する"));
+    }
+    Ok(Request::Add { agent, check })
+}
+
+/// The `remove` request, of the Worker of a clone or of a cloud Worker.
+fn remove_request(number: Option<u32>, cloud_name: Option<String>, check: bool) -> Result<Request, String> {
+    match (number, cloud_name) {
+        (Some(number), None) => Ok(Request::Remove { number, check }),
+        (None, Some(name)) => Ok(Request::RemoveCloud { name, check }),
+        (None, None) => Err(msg!("workers.need_worker", "remove には --worker <番号> を指定する")),
+        (Some(_), Some(_)) => Err(msg!("workers.one_worker", "--worker は 1 つだけ指定する")),
     }
 }
 
@@ -251,6 +311,23 @@ mod tests {
                     check: false,
                 }),
             ),
+            (&["add", "--cloud"], Some(Request::AddCloud { check: false })),
+            (&["add", "--cloud", "--check"], Some(Request::AddCloud { check: true })),
+            (
+                &["remove", "--worker", "cloud-2"],
+                Some(Request::RemoveCloud {
+                    name: "cloud-2".into(),
+                    check: false,
+                }),
+            ),
+            (&["add", "--cloud", "--agent", "codex"], None),
+            (&["list", "--cloud"], None),
+            (&["remove", "--cloud", "--worker", "cloud-1"], None),
+            (&["remove", "--worker", "cloud-"], None),
+            (&["remove", "--worker", "cloud-0"], None),
+            (&["remove", "--worker", "cloud-1", "--worker", "2"], None),
+            (&["set", "--worker", "cloud-1"], None),
+            (&["open", "--worker", "cloud-1", "--new"], None),
             (&["--help"], Some(Request::Help)),
             (&["add", "-h"], Some(Request::Help)),
             // Failing examples.

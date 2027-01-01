@@ -4,13 +4,12 @@
 use std::path::Path;
 
 use crate::cloud_check::core::lines::{self, Run};
+use crate::cloud_check::io::claude::logged_in;
 use crate::cloud_check::io::store::{Request, Store};
 use crate::config::committed;
 use crate::githooks::{ENTRY, HARNESS_ENTRY};
 use crate::message::io::salt::salt;
 use crate::msg;
-use crate::pin::exe::which;
-use crate::process::timed::run_with_env;
 use crate::records::io::access::Use;
 use crate::tasks::cli::session::{Setup, setup};
 use crate::tasks::core::flow::{Flow, obstacle, obstacle_text};
@@ -89,27 +88,6 @@ fn preparation(root: &Path) -> Result<Option<String>, String> {
     Ok(Some(install.to_string()).filter(|command| !command.is_empty()))
 }
 
-/// Whether Claude Code on this machine can send to a cloud session.
-fn claude_login(root: &Path) -> Result<(), String> {
-    let missing = || msg!("cloud_check.no_claude", "claude が PATH に無い");
-    let claude = which("claude").ok_or_else(missing)?;
-    let logged_in = run_with_env(&claude, &["auth", "status"], root, 30, &[])
-        .ok()
-        .and_then(|done| serde_json::from_str::<serde_json::Value>(&done.stdout).ok())
-        .is_some_and(|status| {
-            status.get("loggedIn") == Some(&serde_json::Value::Bool(true))
-                && status.get("authMethod").and_then(serde_json::Value::as_str) == Some("claude.ai")
-        });
-    if logged_in {
-        Ok(())
-    } else {
-        Err(msg!(
-            "cloud_check.no_login",
-            "claude.ai にログインしていない（claude auth status）"
-        ))
-    }
-}
-
 /// The task of `issue`, reported, in the PR flow: the only head that is sent to a cloud session is that of the Organizer's own Worker (the rule that holds for a checkout).
 pub(super) fn reported_task(setup: &Setup, issue: &str) -> Result<Task, String> {
     setup.records(Use::Read)?;
@@ -161,7 +139,7 @@ fn run(issue: &str, also: &[String]) -> Result<String, Stop> {
             "Codex のセッションからは使わない"
         )));
     }
-    claude_login(&root).map_err(Stop::Local)?;
+    logged_in(&root).map_err(Stop::Local)?;
     if let Some(blocked) = obstacle(&ability(&root, true)) {
         return Err(Stop::Local(obstacle_text(&blocked)));
     }

@@ -9772,8 +9772,8 @@ source = "24f9739758fe"
 text = "No pane is opened, because the clone {clone} lacks the role prompt ({role}). The session of that clone or a person runs git pull --ff-only in that clone (this command does not change the working tree of another clone)"
 
 [workers.config_uncommitted]
-source = "885297dd55fd"
-text = "workers uses min_workers and max_workers in [launch], but {changed}. Commit it and run this again"
+source = "5a9f454e6d12"
+text = "workers uses the settings for the number of Workers in [launch], but {changed}. Commit it and run again"
 
 [message.unknown_arg]
 source = "194b15e29fae"
@@ -13375,3 +13375,103 @@ text = "success"
 [cloud_check.failed]
 source = "37d266e0ab12"
 text = "failure"
+
+[workers.cloud_limit_invalid]
+source = "d7557ff49a22"
+text = "[launch] max_cloud_workers ({max}) has to be 0 or more"
+
+[workers.cloud_limit_unreadable]
+source = "9fec338dec05"
+text = "The settings cannot be read, so [launch] max_cloud_workers is not known ({why})"
+
+[workers.cloud_off]
+source = "27cce91344fc"
+text = "[launch] max_cloud_workers is 0 (the default), so no cloud Worker can be added. To use them, set max_cloud_workers to 1 or more in the settings and commit it"
+
+[workers.cloud_at_max]
+source = "ff3b7a7e5934"
+text = "Cannot add, because there are {count} cloud Workers, which is the maximum (max_cloud_workers = {max}). To have more, change max_cloud_workers in the settings and commit it. To have fewer, use harness workers remove --worker <name>"
+
+[workers.cloud_not_for]
+source = "7bbf9d9c1470"
+text = "{verb} cannot be used on a cloud Worker (it has no pane)"
+
+[workers.cloud_agent]
+source = "973611be6bd2"
+text = "A --cloud Worker is claude only, so --agent codex cannot be given"
+
+[workers.one_worker]
+source = "0b0d03e887dd"
+text = "Give --worker only once"
+
+[workers.cloud_record_unreadable]
+source = "5d011801288d"
+text = "The record of the cloud Workers at {path} cannot be read: {why}"
+
+[workers.cloud_forget_failed]
+source = "a6831226ad9e"
+text = "The record of the cloud Worker {name} cannot be removed: {err}"
+
+[workers.cloud_first_text]
+source = "f88bf3ad3639"
+text = "You are a Worker (name {name}) that runs in a cloud session of this repository. Read {role} and follow that role. This session has no record of tasks and no harness message (they are on the Organizer's machine), so do not use harness tasks or harness message. Your assignment arrives as the next message to this session. Until then, change nothing and wait."
+
+[workers.cloud_push_flow]
+source = "e8cd9a69ac1e"
+text = "Cloud Workers work only in the PR flow. The setting [tasks] flow is push"
+
+[workers.cloud_obstacle]
+source = "74679420f402"
+text = "A cloud Worker cannot be used: {why}"
+
+[workers.cloud_without_role]
+source = "1efe71a191c0"
+text = "There is no role prompt ({role}), so no cloud session is started"
+
+[workers.cloud_plan]
+source = "ea0f158d51cc"
+text = "Cloud Worker to add: {name} (claude --cloud, model sonnet)\nFirst message to send: {text}"
+
+[workers.cloud_start_failed]
+source = "e8c7e543261a"
+text = "The cloud session could not be started, so nothing is recorded. If a session was created, a person deletes it in the browser (claude.ai/code). Output of claude:\n{output}"
+
+[workers.cloud_unrecorded]
+source = "de500043be61"
+text = "The cloud session started, but it could not be recorded: {why}. A person opens {address} in the browser and deletes it"
+
+[workers.cloud_added]
+source = "089c32c987dd"
+text = "Added the cloud Worker {name} ({address})."
+
+[workers.cloud_unknown]
+source = "0d1505cc3674"
+text = "There is no record of a cloud Worker {name} (see harness workers list)"
+
+[workers.cloud_plan_remove]
+source = "03e26302b6d9"
+text = "Cloud Worker to remove: {name}. Only the record on this machine is removed; the session itself goes on existing. A person opens {address} in the browser and archives or deletes it."
+
+[workers.cloud_removed]
+source = "e340ceb02da5"
+text = "Removed the record of the cloud Worker {name}."
+
+[workers.cloud_list_limit]
+source = "c05349c0e994"
+text = "maximum {max}"
+
+[workers.cloud_list_head]
+source = "f8aa5852a198"
+text = "Cloud Workers: {count} now ({limit})"
+
+[workers.cloud_list_row]
+source = "90153bc43d2e"
+text = "Worker {name}: cloud session, {address}"
+
+[cloud_check.claude_spawn]
+source = "6bffe564a3f4"
+text = "claude cannot be started: {err}"
+
+[cloud_check.claude_timeout]
+source = "8adfe22482a7"
+text = "claude --cloud did not end within {seconds} seconds, so it was stopped. If a session was created, a person deletes it in the browser (claude.ai/code). Output of claude:\n{output}"
