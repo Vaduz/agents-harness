@@ -377,7 +377,7 @@ databases, settings that affect the whole machine (such as crontab) and outward-
 
 # Records after a clone is moved
 
-The records of tasks, the saved conversations and the requests of set times are kept outside the clones, per path of the Organizer's
+The records of tasks, the saved conversations, the requests of set times and the records of cloud Workers are kept outside the clones, per path of the Organizer's
 clone. Moving a clone, making it again, or cloning another repository at a freed path changes which records belong to which clone.
 The harness checks who owns the records, and does not show or append to records that belong to another. It deletes nothing and moves
 nothing without being asked. When the correspondence changes, a command or SessionStart in the Organizer's clone says so in one line.
@@ -396,6 +396,10 @@ The steps and rules are these.
 - A Worker does not run them. When told that the records cannot be used, it stops that work and tells the Organizer.
 - When another repository uses the path, run `set-aside` in that repository's Organizer clone first, then `adopt` its own records.
   The one that moved then adopts what was set aside.
+- The records of cloud Workers are set aside and adopted with the other records. When both the place that takes them and the
+  records to take have a Worker of the same name with another session, `adopt` refuses and writes nothing. Finish the task of the
+  Worker here (`harness tasks accept` or `withdraw`), run `harness workers remove --worker <name>`, and adopt again. `remove` only
+  forgets the record; the session goes on running until the user ends it in the browser.
 - `adopt` and `--check` show why the records match. Records that nothing matches are also taken when their name is given, so
   run it after the owner has confirmed that they are theirs.
 - A wrong adoption is taken back with `adopt` of the `<key>-before-adopt-<time>` that `adopt` printed. Lines written since stay,

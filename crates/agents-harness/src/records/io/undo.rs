@@ -27,10 +27,12 @@ pub struct Adoption {
     pub source: String,
     /// The names of the conversation files that moved into the key.
     pub added: Vec<String>,
+    /// The names of the files of cloud Workers that were copied into the key.
+    pub clouds: Vec<String>,
 }
 
 pub fn record(dirs: &Dirs, before: &str, adoption: &Adoption) -> Result<(), String> {
-    let value = json!({"source": adoption.source, "added": adoption.added});
+    let value = json!({"source": adoption.source, "added": adoption.added, "clouds": adoption.clouds});
     write_private(
         &aside_dir(dirs).join(before).join(ADOPTION),
         value.to_string().as_bytes(),
@@ -45,14 +47,21 @@ pub fn adoption(dirs: &Dirs, view: &View, name: &str) -> Option<Adoption> {
     }
     let value: Value =
         serde_json::from_str(&fs::read_to_string(aside_dir(dirs).join(name).join(ADOPTION)).ok()?).ok()?;
-    Some(Adoption {
-        source: value.get("source")?.as_str()?.to_string(),
-        added: value
-            .get("added")?
+    let texts = |value: &Value| -> Option<Vec<String>> {
+        value
             .as_array()?
             .iter()
             .map(|entry| entry.as_str().map(str::to_string))
-            .collect::<Option<_>>()?,
+            .collect()
+    };
+    Some(Adoption {
+        source: value.get("source")?.as_str()?.to_string(),
+        added: texts(value.get("added")?)?,
+        // An adoption made before cloud Workers were taken along names none.
+        clouds: match value.get("clouds") {
+            Some(clouds) => texts(clouds)?,
+            None => Vec::new(),
+        },
     })
 }
 
@@ -85,6 +94,13 @@ pub fn undo(dirs: &Dirs, view: &View, name: &str, adoption: &Adoption) -> Result
         if !source.recall.join(conversation).exists() {
             ensure_private(&aside_dir(dirs).join(&adoption.source))?;
             move_file(&dest.recall, &source.recall, conversation)?;
+        }
+    }
+    // Only a record that is still the copy is removed: one made since under the same name is another session's.
+    for file in &adoption.clouds {
+        let (here, copy) = (dest.cloud.join(file), source.cloud.join(file));
+        if fs::read(&here).is_ok_and(|bytes| fs::read(&copy).is_ok_and(|copied| copied == bytes)) {
+            fs::remove_file(&here).map_err(|err| super::moves::failed(&here, &err))?;
         }
     }
     if let Some(origin) = read_from(dirs, &adoption.source) {

@@ -8,14 +8,15 @@ use crate::records::core::standing::Standing;
 use crate::records::io::files::{Counts, under};
 use crate::records::io::sources::{Found, all};
 
-/// The three counts of a set, as every line of the command shows them.
+/// The four counts of a set, as every line of the command shows them.
 pub fn counts_text(counts: Counts) -> String {
     msg!(
         "records.counts",
-        "tasks {tasks} 行・会話 {sessions} 件・schedule {schedule} 行",
+        "tasks {tasks} 行・会話 {sessions} 件・schedule {schedule} 行・クラウドの Worker {cloud} 個",
         tasks = counts.tasks,
         sessions = counts.sessions,
-        schedule = counts.schedule
+        schedule = counts.schedule,
+        cloud = counts.cloud
     )
 }
 

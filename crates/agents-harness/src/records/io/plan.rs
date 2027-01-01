@@ -2,13 +2,14 @@
 
 use std::collections::BTreeMap;
 
-use super::files::{log_text, under};
+use super::files::{cloud_clashes, cloud_files, cloud_name, log_text, under};
 use super::sources::{Found, find};
 use super::view::View;
 use crate::message::io::dirs::Dirs;
 use crate::records::core::matching::Match;
 use crate::records::core::merge::{hidden, merge};
 use crate::records::core::standing::Standing;
+use crate::tasks::core::cloud::is_cloud;
 use crate::tasks::core::event::parse_lines;
 use crate::tasks::core::state::{Phase, Task, fold};
 use crate::worker_clone::clones_parent;
@@ -21,6 +22,8 @@ pub enum Refusal {
     OwnForeign,
     /// Another clone stands where the set's records were kept.
     Stands(String),
+    /// Cloud Workers of these names, each of another session, are recorded both here and in the set.
+    CloudClash(Vec<String>),
 }
 
 #[derive(Debug)]
@@ -30,6 +33,8 @@ pub struct Plan {
     pub hidden: Vec<(Task, String)>,
     /// Unfinished tasks of the set whose clone is not next to this one.
     pub missing: Vec<Task>,
+    /// The cloud Workers of the set whose records come along.
+    pub clouds: Vec<String>,
 }
 
 impl Plan {
@@ -53,6 +58,11 @@ pub fn plan(dirs: &Dirs, view: &View, name: &str) -> Result<Plan, Refusal> {
         let root = found.source.recorded_root().unwrap_or("-").to_string();
         return Err(Refusal::Stands(root));
     }
+    // Judged before anything is written: half of a set is never adopted.
+    let clashes = cloud_clashes(&under(dirs, &view.key).cloud, &found.set.cloud);
+    if !clashes.is_empty() {
+        return Err(Refusal::CloudClash(clashes));
+    }
     let kept = log_text(&under(dirs, &view.key).tasks);
     let added = log_text(&found.set.tasks);
     let (before_kept, before_added) = (tasks_of(&kept), tasks_of(&added));
@@ -61,15 +71,30 @@ pub fn plan(dirs: &Dirs, view: &View, name: &str) -> Result<Plan, Refusal> {
         .into_iter()
         .map(|(task, now)| (task.clone(), now.to_string()))
         .collect();
+    let here = under(dirs, &view.key).cloud;
+    let clouds = cloud_files(&found.set.cloud)
+        .into_iter()
+        .filter(|file| !here.join(file).exists())
+        .filter_map(|file| cloud_name(&file).map(str::to_string))
+        .collect();
     let parent = clones_parent(&view.root);
+    // A cloud Worker has no clone: it is missing when there is no record of it in either place.
+    let there = |name: &str| {
+        if !is_cloud(name) {
+            return parent.join(name).is_dir();
+        }
+        let file = format!("{name}.json");
+        here.join(&file).is_file() || found.set.cloud.join(&file).is_file()
+    };
     let missing = before_added
         .values()
-        .filter(|task| task.phase != Phase::Done && !parent.join(&task.clone).is_dir())
+        .filter(|task| task.phase != Phase::Done && !there(&task.clone))
         .cloned()
         .collect();
     Ok(Plan {
         found,
         hidden: gone,
         missing,
+        clouds,
     })
 }

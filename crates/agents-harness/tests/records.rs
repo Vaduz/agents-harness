@@ -3,6 +3,8 @@
 //!
 //! Every clone is made in the case's own directory, with `HOME`, `XDG_STATE_HOME` and `TMPDIR` there, so the user's `~/.local/state/agents-harness` is never read or written.
 
+#[path = "records/cloud.rs"]
+mod cloud;
 mod common;
 
 use std::fs;

@@ -103,11 +103,12 @@ pub fn moved(found: &Found, place: &Place) -> String {
 pub fn first_claim(view: &View, counts: Counts) -> String {
     msg!(
         "records.first_claim",
-        "{key} の下の記録（tasks {tasks} 行・会話 {sessions} 件・schedule {schedule} 行。clone {root}）を、このリポジトリのものとして持ち主を記録した。違うときは、持ち主の判断で harness records set-aside を実行すると退避できる",
+        "{key} の下の記録（tasks {tasks} 行・会話 {sessions} 件・schedule {schedule} 行・クラウドの Worker {cloud} 個。clone {root}）を、このリポジトリのものとして持ち主を記録した。違うときは、持ち主の判断で harness records set-aside を実行すると退避できる",
         key = view.key,
         tasks = counts.tasks,
         sessions = counts.sessions,
         schedule = counts.schedule,
+        cloud = counts.cloud,
         root = view.root.display()
     )
 }
@@ -116,11 +117,12 @@ pub fn first_claim(view: &View, counts: Counts) -> String {
 pub fn would_claim(view: &View, counts: Counts) -> String {
     msg!(
         "records.would_claim",
-        "{key} の下の持ち主の記録が無い記録（tasks {tasks} 行・会話 {sessions} 件・schedule {schedule} 行。clone {root}）も、このリポジトリのものとして持ち主を記録する。違うときは、先に harness records set-aside を実行する",
+        "{key} の下の持ち主の記録が無い記録（tasks {tasks} 行・会話 {sessions} 件・schedule {schedule} 行・クラウドの Worker {cloud} 個。clone {root}）も、このリポジトリのものとして持ち主を記録する。違うときは、先に harness records set-aside を実行する",
         key = view.key,
         tasks = counts.tasks,
         sessions = counts.sessions,
         schedule = counts.schedule,
+        cloud = counts.cloud,
         root = view.root.display()
     )
 }
