@@ -214,16 +214,24 @@ fn stops_when_the_harness_is_not_the_pinned_version() {
 }
 
 /// Launches restart in a shape where walking up the parents finds no agent (the parent sh ends first, and restart
-/// becomes a child of init or a subreaper).
-fn run_orphaned(scratch: &Scratch, args: &str, env: &[(&str, &str)]) -> (i32, String) {
+/// becomes a child of init or a subreaper). The third value is whether an agent is above it all the same (a subreaper
+/// that is a descendant of the agent), read from `/proc` by a shell that has the same parents as restart, so that the
+/// decision does not depend on what restart says.
+fn run_orphaned(scratch: &Scratch, args: &str, env: &[(&str, &str)]) -> (i32, String, bool) {
     let out = scratch.path.join("orphan-out");
     let code = scratch.path.join("orphan-code");
+    let above = scratch.path.join("orphan-above");
+    // One line per process from the shell upwards: its name, then the first word of its argv.
+    let walk = "p=$$; while [ \"$p\" -gt 1 ]; do printf \"%s %s\\n\" \"$(cat /proc/$p/comm)\" \
+                \"$(tr \"\\000\" \"\\n\" < /proc/$p/cmdline | head -n 1)\"; \
+                p=$(sed -n \"s/^PPid:[[:space:]]*//p\" /proc/$p/status); done";
     let _ = fs::remove_file(&code);
     // Launch it after the outer sh ends (and is reaped by this decision table). If launched earlier, walking up the
     // parents would find the outer sh and the ancestor of this table (the real agent).
     let script = format!(
-        "outer=$$; ( while kill -0 \"$outer\" 2>/dev/null; do sleep 0.05; done; \"$HARNESS\" restart {args} > '{}' 2>&1; \
-         echo $? > '{}' ) &",
+        "outer=$$; ( while kill -0 \"$outer\" 2>/dev/null; do sleep 0.05; done; sh -c '{walk}' > '{}'; \
+         \"$HARNESS\" restart {args} > '{}' 2>&1; echo $? > '{}' ) &",
+        above.display(),
         out.display(),
         code.display()
     );
@@ -247,7 +255,12 @@ fn run_orphaned(scratch: &Scratch, args: &str, env: &[(&str, &str)]) -> (i32, St
         if let Ok(found) = fs::read_to_string(&code)
             && let Ok(found) = found.trim().parse()
         {
-            return (found, fs::read_to_string(&out).unwrap_or_default());
+            let agent = fs::read_to_string(&above).unwrap().lines().any(|line| {
+                line.split(' ')
+                    .take(2)
+                    .any(|word| matches!(word.rsplit('/').next(), Some("claude" | "codex")))
+            });
+            return (found, fs::read_to_string(&out).unwrap_or_default(), agent);
         }
         sleep(Duration::from_millis(50));
     }
@@ -266,16 +279,17 @@ fn sandbox_hint_only_with_codex_thread() {
     ];
     let mut with_thread = pane.to_vec();
     with_thread.push(("CODEX_THREAD_ID", "u-1"));
-    let (code, out) = run_orphaned(&scratch, "--new --check", pane);
-    let (thread_code, thread_out) = run_orphaned(&scratch, "--new --check", &with_thread);
-    if ![&out, &thread_out]
-        .iter()
-        .all(|out| out.contains("親を辿っても claude も codex も無い"))
-    {
+    let (code, out, agent) = run_orphaned(&scratch, "--new --check", pane);
+    let (thread_code, thread_out, thread_agent) = run_orphaned(&scratch, "--new --check", &with_thread);
+    if agent || thread_agent {
         eprintln!(
-            "cannot make it parentless (the subreaper is a descendant of the agent), so the sandbox marker pair is not run: {out}{thread_out}"
+            "cannot make it parentless (the subreaper is a descendant of the agent), so the sandbox marker pair is not run"
         );
         return;
+    }
+    // Both stop for finding no agent, which is the place that adds the reason. A change of that message fails here.
+    for out in [&out, &thread_out] {
+        assert!(out.contains("親プロセスをたどっても claude も codex が無い"), "{out}");
     }
     assert_eq!(code, 1, "{out}");
     assert!(
