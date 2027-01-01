@@ -843,8 +843,8 @@ en_hash = "27b45252683c"
 file = "src/agents_harness/prompts/organizer.md"
 ja = "メッセージが届いたとき"
 en = "when-a-message-arrives"
-ja_hash = "c74b5b6c6c30"
-en_hash = "ac1af4f15ded"
+ja_hash = "304cb1ca185d"
+en_hash = "01fe43bdf81a"
 
 [[section]]
 file = "src/agents_harness/prompts/organizer.md"

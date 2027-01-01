@@ -7,7 +7,7 @@ use std::time::{Duration, Instant};
 
 use super::organizer::{event, organizer_setup};
 use super::session::{Setup, plan, refused};
-use super::take_question::{asked, blocks_of, remember, seen, shown};
+use super::take_question::{asked, blocks_of, is_new, remember, seen, shown};
 use crate::external_text::one_line;
 use crate::iso;
 use crate::msg;
@@ -83,7 +83,7 @@ fn run(setup: &Setup, issue: &str, minutes: u64, check: bool) -> Result<i32, Str
             }
             Some(Ok(report)) if report.kind == Said::Report => return record(setup, &task, &report, check),
             // A question that was shown before is not what is waited for: after the answer, the next block is.
-            Some(Ok(asking)) if minutes == 0 || count > seen(setup, issue, &mark) => {
+            Some(Ok(asking)) if is_new(minutes, count, seen(setup, issue, &mark)) => {
                 if !check {
                     remember(setup, issue, &mark, count)?;
                 }

@@ -34,10 +34,20 @@ fn seen_file(setup: &Setup, issue: &str) -> PathBuf {
 }
 
 pub(super) fn seen(setup: &Setup, issue: &str, mark: &str) -> usize {
-    std::fs::read_to_string(seen_file(setup, issue))
-        .ok()
-        .and_then(|text| text.strip_prefix(mark)?.trim().parse().ok())
+    let text = std::fs::read_to_string(seen_file(setup, issue)).unwrap_or_default();
+    shown_of(&text, mark)
+}
+
+/// The number of blocks of `mark` that were shown, from `<mark> <count>`; 0 for a file of another mark.
+fn shown_of(text: &str, mark: &str) -> usize {
+    text.strip_prefix(mark)
+        .and_then(|rest| rest.trim().parse().ok())
         .unwrap_or(0)
+}
+
+/// Whether a question or a stop is what this call is for: a call that does not wait shows the last one again, a waiting one only one it has not shown.
+pub(super) fn is_new(minutes: u64, count: usize, seen: usize) -> bool {
+    minutes == 0 || count > seen
 }
 
 pub(super) fn remember(setup: &Setup, issue: &str, mark: &str, count: usize) -> Result<(), String> {
@@ -101,4 +111,19 @@ pub(super) fn asked(setup: &Setup, task: &Task, report: &Report) -> i32 {
         );
     }
     ASKED
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_waiting_take_shows_only_a_question_it_has_not_shown() {
+        for (minutes, count, shown, expected) in [(5, 1, 1, false), (5, 2, 1, true), (5, 1, 0, true), (0, 1, 1, true)] {
+            assert_eq!(is_new(minutes, count, shown), expected, "{minutes} {count} {shown}");
+        }
+        assert_eq!(shown_of("cloud-a 2", "cloud-a"), 2);
+        assert_eq!(shown_of("cloud-b 2", "cloud-a"), 0);
+        assert_eq!(shown_of("", "cloud-a"), 0);
+    }
 }
