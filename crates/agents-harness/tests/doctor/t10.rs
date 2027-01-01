@@ -61,7 +61,6 @@ fn t10_reads_the_template_ledger_in_harness_tree() {
 #[test]
 fn t10_derived_tree_without_bootstrap() {
     let Some(mise) = ClosedMise::new("doctor-t10-derived") else {
-        eprintln!("no mise, so the T10 derived-clone set is not run");
         return;
     };
     mise.install(VERSION);

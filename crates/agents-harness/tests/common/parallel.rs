@@ -3,6 +3,7 @@
 use std::any::Any;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::atomic::{AtomicUsize, Ordering};
+use std::thread::{Scope, ScopedJoinHandle};
 
 /// The most threads one table starts. The test executables may run at the same time, and several clones check at once, so a table does not take the whole machine.
 const THREADS: usize = 8;
@@ -24,7 +25,9 @@ pub fn failing_rows<T: Sync>(rows: &[T], check: impl Fn(&T) -> Vec<String> + Syn
         }
     };
     let mut done: Vec<(usize, Vec<String>)> = std::thread::scope(|scope| {
-        let threads: Vec<_> = (0..THREADS.min(rows.len())).map(|_| scope.spawn(taken)).collect();
+        let threads: Vec<_> = (0..THREADS.min(rows.len()))
+            .map(|_| spawn_named(scope, taken))
+            .collect();
         threads
             .into_iter()
             .flat_map(|thread| thread.join().expect("a thread of the table"))
@@ -32,6 +35,19 @@ pub fn failing_rows<T: Sync>(rows: &[T], check: impl Fn(&T) -> Vec<String> + Syn
     });
     done.sort_by_key(|(index, _)| *index);
     done.into_iter().flat_map(|(_, lines)| lines).collect()
+}
+
+/// `scope.spawn` under the name of the thread that calls it, which is the test's: what a thread of a test does not run
+/// is recorded for the test (→ `not_run`).
+pub fn spawn_named<'scope, T: Send + 'scope>(
+    scope: &'scope Scope<'scope, '_>,
+    work: impl FnOnce() -> T + Send + 'scope,
+) -> ScopedJoinHandle<'scope, T> {
+    let name = std::thread::current().name().unwrap_or("?").to_string();
+    std::thread::Builder::new()
+        .name(name)
+        .spawn_scoped(scope, work)
+        .expect("a thread of the test")
 }
 
 /// The text of a panic (`panic!` and the assertion macros give a `String` or a `&str`).

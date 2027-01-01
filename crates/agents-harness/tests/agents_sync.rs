@@ -1746,7 +1746,6 @@ fn to_refuses_a_prerelease() {
     // is resolved disagree). Even with --check, and even if the location exists, it prints the
     // reason and ends with 1, writes nothing to the clone, and does not hand over to the version in the location.
     let Some(mise) = ClosedMise::new("sync-to-prerelease") else {
-        eprintln!("no mise, so the sync --to prerelease set is not run");
         return;
     };
     let tree = Tree::synced("sync-to-prerelease-tree");
@@ -1782,7 +1781,6 @@ fn to_refuses_a_prerelease() {
 #[test]
 fn to_installs_writes_and_hands_over() {
     let Some(mise) = ClosedMise::new("sync-to") else {
-        eprintln!("no mise, so the sync --to set is not run");
         return;
     };
     let tree = Tree::synced("sync-to-tree");
@@ -1881,7 +1879,6 @@ fn to_stages_what_an_older_sync_it_handed_over_to_wrote() {
     // change staged outside, the edit that is not staged, nor the file that is not tracked. A path in the record that exists
     // neither in the working tree nor in the index does not make git add fail.
     let Some(mise) = ClosedMise::new("sync-to-stage-old") else {
-        eprintln!("no mise, so the sync --to set is not run");
         return;
     };
     let tree = pinned_tree_with_work(&mise, "sync-to-stage-old-tree");
@@ -1945,7 +1942,6 @@ fn to_does_not_stage_an_edit_in_a_merge_target_the_sync_it_handed_over_to_did_no
     // of merge targets). Passing example: when the sync handed over to writes the file, it is staged. The limit is that the whole
     // file is staged then, with the user's edit in it, as a sync that merges does by itself.
     let Some(mise) = ClosedMise::new("sync-to-stage-merge") else {
-        eprintln!("no mise, so the sync --to set is not run");
         return;
     };
     let tree = pinned_tree_with_work(&mise, "sync-to-stage-merge-tree");
@@ -1982,7 +1978,6 @@ fn to_leaves_the_staging_to_the_sync_it_handed_over_to_when_that_failed() {
     // was written, and the record may list files that were not), and the exit code stays the child's. Passing example: the
     // same child ending with 0 is staged (the test above).
     let Some(mise) = ClosedMise::new("sync-to-stage-failed") else {
-        eprintln!("no mise, so the sync --to set is not run");
         return;
     };
     let tree = pinned_tree_with_work(&mise, "sync-to-stage-failed-tree");
@@ -1999,7 +1994,6 @@ fn to_hands_the_git_add_line_to_the_user_when_its_own_git_add_fails() {
     // and the reason and the git add line are printed. Passing example: the paths of the line include the file the child
     // rewrote and conf.d.
     let Some(mise) = ClosedMise::new("sync-to-stage-lock") else {
-        eprintln!("no mise, so the sync --to set is not run");
         return;
     };
     let tree = pinned_tree_with_work(&mise, "sync-to-stage-lock-tree");
@@ -2025,7 +2019,6 @@ fn to_says_the_count_once_when_the_sync_it_handed_over_to_staged_by_itself() {
     // by itself. Passing example: the count is said once, by the child, and the parent says nothing more. Failing example (the
     // old child above): the parent says it.
     let Some(mise) = ClosedMise::new("sync-to-stage-new") else {
-        eprintln!("no mise, so the sync --to set is not run");
         return;
     };
     let tree = pinned_tree_with_work(&mise, "sync-to-stage-new-tree");
@@ -2071,7 +2064,6 @@ fn heads_follow_the_repository_language() {
     // --to writes is drawn in the language of the target clone's settings and does not change with the display language.
     // The key lines do not change with the language.
     let Some(mise) = ClosedMise::new("sync-heads") else {
-        eprintln!("no mise, so the set for the language of the header comment is not run");
         return;
     };
     self_install(&mise, "v0.0.1");
@@ -2149,7 +2141,6 @@ fn plain_sync_passes_from_the_pinned_place() {
     // placed in the location directly, the location being a symlink to the built executable, and the location being an sh that hands
     // off to the built executable with exec (the harness-only --package-dir form).
     let Some(mise) = ClosedMise::new("sync-pinned-place") else {
-        eprintln!("no mise, so the set of a plain sync started from the pinned version's install directory is not run");
         return;
     };
     let tree = Tree::synced("sync-pinned-place-tree");
@@ -2201,7 +2192,6 @@ fn to_moves_a_tree_at_the_previous_path_to_bootstrap() {
     // longer builds a clone with the previous path, so it is run here). The previous path's bootstrap disappears
     // from the record, and the rules for the previous path are withdrawn by name.
     let Some(mise) = ClosedMise::new("sync-to-previous-path") else {
-        eprintln!("no mise, so the set of sync --to into a clone with the previous paths is not run");
         return;
     };
     let fresh = Tree::synced("sync-to-previous-path-fresh");
@@ -2340,7 +2330,6 @@ fn to_removes_the_forwarder_at_the_previous_path() {
     // path), the forwarding sh disappears, the 12 of the previous path are withdrawn, and the rules the user
     // added remain.
     let Some(mise) = ClosedMise::new("sync-to-forwarder") else {
-        eprintln!("no mise, so the set of sync --to that removes the forwarding sh is not run");
         return;
     };
     let fresh = Tree::synced("sync-to-forwarder-fresh");
@@ -2426,7 +2415,6 @@ fn to_removes_the_forwarder_at_the_previous_path() {
 #[test]
 fn handover_returns_the_exit_code_after_our_output() {
     let Some(mise) = ClosedMise::new("sync-handover") else {
-        eprintln!("no mise, so the sync --to set is not run");
         return;
     };
     let tree = Tree::synced("sync-handover-tree");
@@ -2451,7 +2439,6 @@ fn handover_returns_the_exit_code_after_our_output() {
 #[test]
 fn handover_target_that_dies_or_cannot_start_is_a_failure() {
     let Some(mise) = ClosedMise::new("sync-handover-dies") else {
-        eprintln!("no mise, so the sync --to set is not run");
         return;
     };
     // Failing example: the handover target is killed by a signal (it has no exit code), so sync --to returns 1, not 0.
@@ -2492,7 +2479,6 @@ fn handover_target_that_dies_or_cannot_start_is_a_failure() {
 #[test]
 fn to_latest_follows_the_newest_release() {
     let Some(mut mise) = ClosedMise::new("sync-latest") else {
-        eprintln!("no mise, so the sync --to latest set is not run");
         return;
     };
     let tree = Tree::synced("sync-latest-tree");
@@ -2548,7 +2534,6 @@ fn to_writes_the_tag_form() {
     // The pair for init is `version_is_written_in_the_tag_form` in tests/agents_init.rs, and the pair for the automatic
     // update is tests/agents_auto_update.rs.
     let Some(mut mise) = ClosedMise::new("sync-tag-form") else {
-        eprintln!("no mise, so the set for the written forms of sync --to is not run");
         return;
     };
     let tree = Tree::synced("sync-tag-form-tree");

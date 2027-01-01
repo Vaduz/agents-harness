@@ -69,8 +69,7 @@ impl Deref for Scene {
 
 impl Scene {
     fn with_settings(label: &str, settings: &str) -> Option<Scene> {
-        if !scene::have_tools(&["tmux", "tmuxp"]) {
-            eprintln!("no tmux or tmuxp, so the real run of workers open ({label}) is not run");
+        if !scene::have_tools(&["tmux", "tmuxp"], &format!("the real run of workers open ({label})")) {
             return None;
         }
         let scratch = Scratch::new(label);

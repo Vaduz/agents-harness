@@ -27,7 +27,6 @@ fn derived_tree_items_go_through_the_bootstrap() {
     const ROUTED: [&str; 7] = ["C04-claude", "C04-codex", "C05", "C09", "C10", "T10", "C07"];
 
     let Some(mise) = ClosedMise::new("doctor-bootstrap") else {
-        eprintln!("no mise, so the set that goes through bootstrap is not run");
         return;
     };
     let tree = probe_tree(&mise);
@@ -89,7 +88,6 @@ fn derived_tree_without_bootstrap_does_not_start_hooks() {
     ];
 
     let Some(mise) = ClosedMise::new("doctor-no-bootstrap") else {
-        eprintln!("no mise, so the set of a clone without bootstrap is not run");
         return;
     };
     let config = "[guard]\nname = \"probe\"\nirreversible_scripts = [\"deploy\"]\n";
@@ -308,7 +306,6 @@ fn assert_rewritten_files_fail(tree: &DerivedTree, cases: &str) {
 #[test]
 fn init_derived_tree_items() {
     let Some(mise) = ClosedMise::new("doctor-init") else {
-        eprintln!("no mise, so the set of an init-ed derived clone is not run");
         return;
     };
     let tree = probe_tree(&mise);
@@ -325,7 +322,6 @@ fn init_derived_tree_items() {
 #[test]
 fn init_derived_tree_without_specific_cases_is_not_set_up() {
     let Some(mise) = ClosedMise::new("doctor-init-nocases") else {
-        eprintln!("no mise, so the set of an init-ed derived clone is not run");
         return;
     };
     // The seed of the decision table as delivered (no case in it).

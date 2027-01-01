@@ -215,6 +215,16 @@ src/agents_harness/bin/bootstrap check --harness
   - 文書の節の名前を書いた文（`<文書> の「節の名前」`、英語は `"name" of <document>`）は、`crates/agents-harness/src/section_names.rs` のテストが、
     その文書に節があることを確認する。文書だけの commit ではこのテストは実行されず、push の前の `check --harness` で実行される（→
     [docs/decisions/docs-checks.md / 文書の節の名前を挙げる文は、その節があることを単体テストで確認する](./decisions/docs-checks.md#文書の節の名前を挙げる文はその節があることを単体テストで確認する)）。
+- 道具やマシンの条件が足りないテストは、失敗にせず、何もせずに通る（一部の場合だけを省くテストもある）。そのテストがあるときは、
+  テストのステップが、足りないものごとに 1 行を、ステップが通っても出力する。終了コードは変わらない。
+  - `<道具> が無いので実行していないテスト: N 件（…）` — 道具が無い。括弧の中は、テストの実行ファイルごとの件数。道具を入れると行が消える。
+  - `この環境では作れないので実行していないテスト（<理由>）: N 件（…）` — 道具は揃っていて、その場合の状況をこのマシンでは作れない
+    （例: mise が bootstrap の探す固定の場所にある）。
+  - テストの名前と、テストごとの理由は、`mise exec -- cargo test --workspace --no-fail-fast -- --nocapture 2>&1 | grep ': not run because'` で出力する。
+    1 つの実行ファイルだけなら `--test <名前>` を付ける。
+  - テストを省くときは、自分で出力せず、`crates/agents-harness/src/not_run.rs` の `tool`・`case`・`have` を呼ぶ（テストは
+    `common::not_run`、`src/` の単体テストは `crate::not_run`）。自分で出力すると `crates/agents-harness/tests/not_run_lines.rs` が失敗する。
+    何も出力せずに戻るテストは、このテストでは見つからない。
 - `rust-fmt` — `cargo fmt --check`。フォーマットの設定はルートの `rustfmt.toml`。違いがあればエラーになるので、commit の前に
   `mise exec -- cargo fmt` を実行する。
 - `rust-clippy` — `cargo clippy --all-targets --quiet -- -D warnings`。警告もエラーにする。

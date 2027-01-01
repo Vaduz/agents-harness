@@ -65,10 +65,7 @@ fn t13_harness_tree_is_skipped() {
 /// T13 for a derived clone whose location is in a closed mise. `latest` is the answer of `mise latest` (empty means
 /// out of reach).
 fn t13_derived(installed: bool, latest: &str, pyproject: Option<&str>) -> Option<Rows> {
-    let Some(mut mise) = ClosedMise::new("doctor-t13") else {
-        eprintln!("no mise, so the T13 derived-clone set is not run");
-        return None;
-    };
+    let mut mise = ClosedMise::new("doctor-t13")?;
     mise.fake_latest(latest);
     if installed {
         mise.install(VERSION);
@@ -126,10 +123,7 @@ fn t13_sees_releases_hidden_by_the_release_age() {
     // Mise latest does not answer a new Release hidden by minimum_release_age. When the pin looks
     // like the latest, run mise latest once more without the filtering, and look at the hidden version.
     let hiding = |visible: &str, including_hidden: &str| -> Option<Rows> {
-        let Some(mut mise) = ClosedMise::new("doctor-t13-hidden") else {
-            eprintln!("no mise, so the T13 hidden-version set is not run");
-            return None;
-        };
+        let mut mise = ClosedMise::new("doctor-t13-hidden")?;
         mise.fake_latest_hiding(visible, including_hidden);
         mise.install(VERSION);
         let tree = DerivedTree::build(&mise, VERSION);

@@ -8,6 +8,12 @@
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
+/// Whether the machine has tmux. Says that `what` is not run if it has not.
+pub fn have_tmux(what: &str) -> bool {
+    let there = Command::new("tmux").arg("-V").output().is_ok();
+    crate::common::not_run::have(&[("tmux", there)], what)
+}
+
 pub struct Tmux {
     /// The socket the server was started on (it may have been moved or removed since).
     pub socket: PathBuf,
@@ -33,12 +39,13 @@ fn tmux(tmpdir: &Path, socket: Option<&Path>, args: &[&str]) -> Option<std::proc
 impl Tmux {
     /// A server on the socket `socket`, or on the default socket under `tmpdir` (`<tmpdir>/tmux-<uid>/default`) when None. None if there is no tmux.
     pub fn start(tmpdir: &Path, socket: Option<&Path>) -> Option<Tmux> {
+        if !have_tmux("a pair with a throwaway tmux server") {
+            return None;
+        }
         let made = tmux(tmpdir, socket, &["new-session", "-d", "-s", "probe", "sleep 600"])?;
         if !made.status.success() {
-            eprintln!(
-                "cannot start a tmux server, so this pair is not run: {}",
-                String::from_utf8_lossy(&made.stderr)
-            );
+            eprintln!("{}", String::from_utf8_lossy(&made.stderr));
+            crate::common::not_run::case("a tmux server does not start", "a pair with a throwaway tmux server");
             return None;
         }
         let pid = tmux(tmpdir, socket, &["display-message", "-p", "#{pid}"])?;

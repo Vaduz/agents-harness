@@ -263,7 +263,10 @@ mod tests {
     #[test]
     fn the_start_ticks_of_this_process_can_be_read_where_there_is_a_proc() {
         let me = std::process::id();
-        if Path::new("/proc/self/stat").is_file() {
+        if crate::not_run::have(
+            &[("/proc", Path::new("/proc/self/stat").is_file())],
+            "the start ticks of this process",
+        ) {
             let ticks = proc_start_ticks(me).expect("starttime");
             assert!(ticks.bytes().all(|byte| byte.is_ascii_digit()));
             assert_eq!(proc_start_ticks(me), Some(ticks));
@@ -275,7 +278,10 @@ mod tests {
 
     #[test]
     fn the_environment_of_a_process_is_read_and_a_missing_process_has_none() {
-        if Path::new("/proc/self/environ").is_file() {
+        if crate::not_run::have(
+            &[("/proc", Path::new("/proc/self/environ").is_file())],
+            "the environment of this process",
+        ) {
             assert!(!proc_environ(std::process::id()).is_empty());
         }
         assert!(proc_environ(u32::MAX - 1).is_empty());
@@ -291,6 +297,7 @@ mod tests {
         use std::os::unix::net::UnixStream;
         use std::process::{Command, Stdio};
         if process::timed::run(Path::new("ss"), &["-V"], Path::new("."), 5).is_err() {
+            crate::not_run::tool("ss", "the peers of a socket");
             return;
         }
         let (mine, theirs) = UnixStream::pair().expect("a socket pair");
@@ -324,6 +331,7 @@ mod tests {
     #[test]
     fn ps_answers_on_this_machine_when_it_is_installed() {
         if process::timed::run(Path::new("ps"), &["-A", "-o", "pid="], Path::new("."), 5).is_err() {
+            crate::not_run::tool("ps", "the answer of ps");
             return;
         }
         let mut reader = PsReader::new();

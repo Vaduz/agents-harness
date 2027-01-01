@@ -38,7 +38,6 @@ fn c31_declaration_must_be_readable() {
 #[test]
 fn c31_unreadable_list_of_installed_tools_is_not_checked_and_not_partial() {
     let Some(mise) = ClosedMise::new("doctor-c31-unreadable") else {
-        eprintln!("no mise, so the C31 set is not run");
         return;
     };
     let clean = CleanTree::new(&mise, CLEAN_CONFIG);

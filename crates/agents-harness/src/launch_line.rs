@@ -579,6 +579,7 @@ mod tests {
     #[test]
     fn the_wait_ends_when_the_lock_is_released_or_the_limit_passes() {
         if crate::pin::exe::which("flock").is_none() {
+            crate::not_run::tool("flock", "the wait for the lock of a conversation");
             return;
         }
         let home = crate::tempdir::TempDir::new("codex-wait").expect("a directory");
@@ -631,6 +632,7 @@ mod tests {
     #[test]
     fn the_wait_reads_the_lock_in_the_codex_home_the_rule_gives() {
         if crate::pin::exe::which("flock").is_none() {
+            crate::not_run::tool("flock", "the wait for the lock of a conversation");
             return;
         }
         // Passing example: with `CODEX_HOME` empty, the lock is looked for under `$HOME/.codex`, as `host_homes` says, so a lock held there is waited for (the sentence is printed). Failing example: a lock held in a directory the rule does

@@ -103,7 +103,7 @@ fn without_bun_each_checker_says_how_to_install_it() {
     // with 127.
     let lab = Lab::new("node-checks-no-bun");
     if Path::new("/usr/bin/bun").exists() || Path::new("/bin/bun").exists() {
-        eprintln!("bun is in /usr/bin or /bin, so the set for a machine without bun is not run");
+        common::not_run::case("bun is in /usr/bin or /bin", "the set for a machine without bun");
         return;
     }
     for (name, _) in CHECKERS {
@@ -487,7 +487,6 @@ fn deps_runs_with_a_real_bun() {
     // Only on machines that have the real bun. deps does not import typescript, so it runs without going out to the
     // network even if node_modules is missing.
     let Some(bun) = real_bun() else {
-        eprintln!("no bun, so the set with the real bun is not run");
         return;
     };
     let lab = Lab::new("node-checks-real");

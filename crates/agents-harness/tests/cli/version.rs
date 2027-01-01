@@ -26,7 +26,6 @@ fn version_in_harness_repo() {
 #[test]
 fn version_in_derived_tree() {
     let Some(mise) = ClosedMise::new("version") else {
-        eprintln!("no mise, so version of the derived clone is not run");
         return;
     };
     let tree = DerivedTree::build(&mise, "v0.0.0");

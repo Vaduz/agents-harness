@@ -215,7 +215,10 @@ mod tests {
 
     #[test]
     fn this_process_is_read_from_the_machine_where_there_is_a_proc() {
-        if std::path::Path::new("/proc/self/stat").is_file() {
+        if crate::not_run::have(
+            &[("/proc", std::path::Path::new("/proc/self/stat").is_file())],
+            "the reading of this process",
+        ) {
             let stat = read(std::process::id()).expect("stat");
             assert!(parse_proc_start_ticks(&stat).is_some());
             assert_eq!(read(u32::MAX - 1), None);

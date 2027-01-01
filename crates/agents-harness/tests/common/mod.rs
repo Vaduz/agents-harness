@@ -37,6 +37,8 @@ pub mod built;
 pub mod bun;
 pub mod hook;
 pub mod live_claude;
+#[path = "../../src/not_run.rs"]
+pub mod not_run;
 pub mod parallel;
 pub mod picker;
 pub mod repo_run;
@@ -200,9 +202,12 @@ pub struct ClosedMise {
 }
 
 impl ClosedMise {
-    /// None if mise is absent (the caller reports that it did not run).
+    /// None if mise is absent, after saying that `label` is not run (`not_run`): the caller only returns.
     pub fn new(label: &str) -> Option<Self> {
-        let mise = find_mise()?;
+        let Some(mise) = find_mise() else {
+            not_run::tool("mise", label);
+            return None;
+        };
         let scratch = Scratch::new(label);
         let base = scratch.path.clone();
         let mut env = Vec::new();

@@ -524,7 +524,8 @@ mod tests {
 
     #[test]
     fn a_session_is_stopped_with_sigterm_and_a_pid_that_is_not_a_session_is_not() {
-        if !ps_works() || !Path::new("/proc/self/stat").is_file() {
+        let machine = [("ps", ps_works()), ("/proc", Path::new("/proc/self/stat").is_file())];
+        if !crate::not_run::have(&machine, "the stop of a session") {
             return;
         }
         let dir = TempDir::new("actions-stop").expect("a directory");
@@ -575,10 +576,15 @@ mod tests {
     impl Server {
         /// None when there is no tmux or no bash (the root shell must be named differently from the `sh` the fake agent runs under, or `restartable_pane` rightly refuses the pane).
         fn start() -> Option<Server> {
-            if !ps_works() || !Path::new("/proc/self/stat").is_file() || !Path::new("/bin/bash").is_file() {
+            let machine = [
+                ("ps", ps_works()),
+                ("/proc", Path::new("/proc/self/stat").is_file()),
+                ("bash", Path::new("/bin/bash").is_file()),
+                ("tmux", Command::new("tmux").arg("-V").output().is_ok()),
+            ];
+            if !crate::not_run::have(&machine, "a real restart in a throwaway tmux server") {
                 return None;
             }
-            Command::new("tmux").arg("-V").output().ok()?;
             let mut dir = TempDir::new("actions-tmux").expect("a directory");
             // tmux gives the panes the resolved path of the socket, which the watchdog compares with its own.
             dir.resolve().expect("a directory");
@@ -729,7 +735,6 @@ while :; do sleep 0.2; done"#,
     #[test]
     fn a_dropped_server_leaves_no_agent_that_does_not_end_on_sighup() {
         let Some(server) = Server::start() else {
-            eprintln!("tmux, bash, ps or /proc is missing, so the drop of the throwaway server was not run");
             return;
         };
         let work = server.dir.path.join("work");
@@ -773,7 +778,6 @@ while :; do sleep 0.2; done"#,
     #[test]
     fn the_restart_of_a_launcher_pane_builds_the_whole_line_and_record_for_fixed_inputs() {
         let Some(server) = Server::start() else {
-            eprintln!("tmux, bash, ps or /proc is missing, so the whole restart of a launcher pane was not run");
             return;
         };
         let tree = git_tree(&server.dir, true);
@@ -811,7 +815,6 @@ while :; do sleep 0.2; done"#,
     #[test]
     fn a_session_started_by_hand_is_restarted_in_its_pane_with_its_conversation_and_the_record_names_the_dashboard() {
         let Some(server) = Server::start() else {
-            eprintln!("tmux, bash, ps or /proc is missing, so the restart of a session started by hand was not run");
             return;
         };
         let work = server.dir.path.join("work").canonicalize().unwrap();
@@ -890,7 +893,6 @@ while :; do sleep 0.2; done"#,
         assert!(gone.steps[0].text.contains("%999"), "{gone:?}");
 
         let Some(server) = Server::start() else {
-            eprintln!("tmux, bash, ps or /proc is missing, so the refusals of a restart were not run");
             return;
         };
         let work = server.dir.path.join("work").canonicalize().unwrap();
@@ -937,7 +939,6 @@ while :; do sleep 0.2; done"#,
     #[test]
     fn a_session_that_is_the_panes_own_process_is_not_restarted_because_the_pane_would_close_with_it() {
         let Some(server) = Server::start() else {
-            eprintln!("tmux, bash, ps or /proc is missing, so the restart of a session that owns its pane was not run");
             return;
         };
         let work = server.dir.path.join("work").canonicalize().unwrap();
@@ -960,7 +961,6 @@ while :; do sleep 0.2; done"#,
     #[test]
     fn a_pane_the_launcher_started_is_restarted_with_its_role_and_its_running_flags() {
         let Some(server) = Server::start() else {
-            eprintln!("tmux, bash, ps or /proc is missing, so the restart of a launcher pane was not run");
             return;
         };
         let tree = git_tree(&server.dir, true);
@@ -995,9 +995,6 @@ while :; do sleep 0.2; done"#,
     #[test]
     fn a_pane_whose_start_command_launches_the_agent_is_not_restarted_and_nothing_is_stopped() {
         let Some(server) = Server::start() else {
-            eprintln!(
-                "tmux, bash, ps or /proc is missing, so the restart of a pane started with the agent's line was not run"
-            );
             return;
         };
         let tree = git_tree(&server.dir, true);
@@ -1028,7 +1025,6 @@ while :; do sleep 0.2; done"#,
     #[test]
     fn a_restart_the_watcher_decides_is_recorded_under_its_own_name_and_a_typed_one_under_the_dashboard() {
         let Some(server) = Server::start() else {
-            eprintln!("tmux, bash, ps or /proc is missing, so the record of an automatic restart was not run");
             return;
         };
         let tree = git_tree(&server.dir, true);

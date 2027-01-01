@@ -88,9 +88,10 @@ impl Site {
             .stderr(Stdio::piped())
             .spawn()
             .ok()?;
-        std::io::Write::write_all(child.stdin.as_mut()?, typed.as_bytes()).ok()?;
+        // Only a `script` that does not start means that it is missing.
+        std::io::Write::write_all(child.stdin.as_mut().expect("stdin"), typed.as_bytes()).expect("the typed answers");
         drop(child.stdin.take());
-        let output = child.wait_with_output().ok()?;
+        let output = child.wait_with_output().expect("cannot wait for script");
         Some((output.status.code().unwrap_or(-1), text(&output.stdout)))
     }
 
@@ -174,7 +175,7 @@ fn an_approval_is_refused_where_the_outputs_are_captured_and_check_writes_nothin
 fn a_person_on_a_terminal_approves_with_yes_only_and_an_edited_request_waits_again() {
     let site = Site::new(ONE);
     let Some((code, out)) = site.run_on_terminal(&["approve"], "no\n") else {
-        eprintln!("no script, so the scenes of approval from a terminal are not run");
+        common::not_run::tool("script", "the scenes of approval from a terminal");
         return;
     };
     // Failing example: anything but yes does not approve, and nothing is written.

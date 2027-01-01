@@ -12,7 +12,7 @@ mod unanswered;
 use std::fs;
 use std::ops::Deref;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::Command;
 use std::thread::sleep;
 use std::time::{Duration, Instant};
 
@@ -59,8 +59,7 @@ impl Scene {
 
     /// `new`, with the choice of whether the watchdog is attached.
     fn build(label: &str, asker_role: &str, stubborn: bool, watched: bool) -> Option<Scene> {
-        if !have_tmux() {
-            eprintln!("no tmux, so the real run of stop ({label}) is not run");
+        if !crate::common::tmux::have_tmux(&format!("the real run of stop ({label})")) {
             return None;
         }
         let scratch = Scratch::new(label);
@@ -183,16 +182,6 @@ impl Scene {
             self.tmux(&["capture-pane", "-p", "-t", "wk:organizer"]).1.trim()
         );
     }
-}
-
-/// Whether the machine has tmux.
-fn have_tmux() -> bool {
-    Command::new("tmux")
-        .arg("-V")
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .status()
-        .is_ok()
 }
 
 fn alive(pid: u32) -> bool {
@@ -383,8 +372,7 @@ fn holders(dir: &Path) -> Vec<String> {
 
 #[test]
 fn leftovers_after_kill() {
-    if Command::new("tmux").arg("-V").output().is_err() {
-        eprintln!("no tmux, so the pair for cleanup when the decision table ends midway is not run");
+    if !crate::common::tmux::have_tmux("the pair for cleanup when the decision table ends midway") {
         return;
     }
     let scratch = Scratch::new("stop-held");
@@ -399,7 +387,7 @@ fn leftovers_after_kill() {
     std::thread::scope(|scope| {
         for (index, (label, watched)) in rows.into_iter().enumerate() {
             let base = scratch.path.as_path();
-            scope.spawn(move || {
+            crate::common::parallel::spawn_named(scope, move || {
                 let file = base.join(format!("held-{index}.dir"));
                 let log = base.join(format!("held-{index}.log"));
                 let filter = watchdog::exact_name(module_path!(), "held_scene");

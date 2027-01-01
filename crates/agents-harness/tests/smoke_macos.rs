@@ -187,7 +187,7 @@ fn the_doctor_step_passes_only_for_exit_codes_0_and_1_with_items() {
     }
     // The list is checked with jq, which the harness does not declare.
     if Command::new("jq").arg("--version").output().is_err() {
-        eprintln!("no jq, so the cases of exit codes 0 and 1 are not run");
+        common::not_run::tool("jq", "the cases of exit codes 0 and 1");
         return;
     }
     for code in [0, 1] {

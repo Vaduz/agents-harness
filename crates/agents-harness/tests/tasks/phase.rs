@@ -95,7 +95,7 @@ fn failing(marker: &Path, required: &str) -> String {
 fn a_failing_command_warns_and_the_next_still_runs_and_only_a_required_one_makes_the_exit_code_1() {
     // The two rows are in worlds of their own and run at the same time.
     std::thread::scope(|scope| {
-        scope.spawn(a_row_that_is_not_required_fails);
+        crate::common::parallel::spawn_named(scope, a_row_that_is_not_required_fails);
         a_required_row_fails();
     });
 }

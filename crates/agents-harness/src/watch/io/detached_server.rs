@@ -748,7 +748,10 @@ mod tests {
             start_ticks: None,
         };
         assert!(!is_ours(&gone, &mut PsReader::new()));
-        if fs::metadata("/proc/self/stat").is_ok() {
+        if crate::not_run::have(
+            &[("/proc", fs::metadata("/proc/self/stat").is_ok())],
+            "the record of this process",
+        ) {
             let me = std::process::id();
             let recorded = PidFile {
                 pid: me,

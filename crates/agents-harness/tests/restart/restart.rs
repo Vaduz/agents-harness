@@ -187,7 +187,6 @@ fn stops_when_the_harness_is_not_the_pinned_version() {
     let args = ["restart", "--resume", "--check"];
     // Failing example: the pinned location holds another version (a pane whose PATH points at an older harness).
     let Some(other) = common::ClosedMise::new("restart-pinned-other") else {
-        eprintln!("no mise, so the pair for restart of a harness that differs from the pinned version is not run");
         return;
     };
     let tree = common::DerivedTree::build(&other, "v9.9.0");
@@ -214,16 +213,24 @@ fn stops_when_the_harness_is_not_the_pinned_version() {
 }
 
 /// Launches restart in a shape where walking up the parents finds no agent (the parent sh ends first, and restart
-/// becomes a child of init or a subreaper).
-fn run_orphaned(scratch: &Scratch, args: &str, env: &[(&str, &str)]) -> (i32, String) {
+/// becomes a child of init or a subreaper). The third value is whether an agent is above it all the same (a subreaper
+/// that is a descendant of the agent), read from `/proc` by a shell that has the same parents as restart, so that the
+/// decision does not depend on what restart says.
+fn run_orphaned(scratch: &Scratch, args: &str, env: &[(&str, &str)]) -> (i32, String, bool) {
     let out = scratch.path.join("orphan-out");
     let code = scratch.path.join("orphan-code");
+    let above = scratch.path.join("orphan-above");
+    // One line per process from the shell upwards: its name, then the first word of its argv.
+    let walk = "p=$$; while [ \"$p\" -gt 1 ]; do printf \"%s %s\\n\" \"$(cat /proc/$p/comm)\" \
+                \"$(tr \"\\000\" \"\\n\" < /proc/$p/cmdline | head -n 1)\"; \
+                p=$(sed -n \"s/^PPid:[[:space:]]*//p\" /proc/$p/status); done";
     let _ = fs::remove_file(&code);
     // Launch it after the outer sh ends (and is reaped by this decision table). If launched earlier, walking up the
     // parents would find the outer sh and the ancestor of this table (the real agent).
     let script = format!(
-        "outer=$$; ( while kill -0 \"$outer\" 2>/dev/null; do sleep 0.05; done; \"$HARNESS\" restart {args} > '{}' 2>&1; \
-         echo $? > '{}' ) &",
+        "outer=$$; ( while kill -0 \"$outer\" 2>/dev/null; do sleep 0.05; done; sh -c '{walk}' > '{}'; \
+         \"$HARNESS\" restart {args} > '{}' 2>&1; echo $? > '{}' ) &",
+        above.display(),
         out.display(),
         code.display()
     );
@@ -247,7 +254,12 @@ fn run_orphaned(scratch: &Scratch, args: &str, env: &[(&str, &str)]) -> (i32, St
         if let Ok(found) = fs::read_to_string(&code)
             && let Ok(found) = found.trim().parse()
         {
-            return (found, fs::read_to_string(&out).unwrap_or_default());
+            let agent = fs::read_to_string(&above).unwrap().lines().any(|line| {
+                line.split(' ')
+                    .take(2)
+                    .any(|word| matches!(word.rsplit('/').next(), Some("claude" | "codex")))
+            });
+            return (found, fs::read_to_string(&out).unwrap_or_default(), agent);
         }
         sleep(Duration::from_millis(50));
     }
@@ -258,6 +270,11 @@ fn run_orphaned(scratch: &Scratch, args: &str, env: &[(&str, &str)]) -> (i32, St
 fn sandbox_hint_only_with_codex_thread() {
     // The marker of a Codex sandbox (the conversation id variable exists but walking up the parents finds nothing). The
     // reason is added only in that case.
+    // Without `/proc`, restart refuses before it looks for the agent.
+    let proc = Path::new("/proc/self/cmdline").is_file();
+    if !common::not_run::have(&[("/proc", proc)], "the sandbox marker pair") {
+        return;
+    }
     let scratch = Scratch::new("restart-orphan");
     let pane: &[(&str, &str)] = &[
         ("TMUX", "/nonexistent,1,0"),
@@ -266,16 +283,18 @@ fn sandbox_hint_only_with_codex_thread() {
     ];
     let mut with_thread = pane.to_vec();
     with_thread.push(("CODEX_THREAD_ID", "u-1"));
-    let (code, out) = run_orphaned(&scratch, "--new --check", pane);
-    let (thread_code, thread_out) = run_orphaned(&scratch, "--new --check", &with_thread);
-    if ![&out, &thread_out]
-        .iter()
-        .all(|out| out.contains("親を辿っても claude も codex も無い"))
-    {
-        eprintln!(
-            "cannot make it parentless (the subreaper is a descendant of the agent), so the sandbox marker pair is not run: {out}{thread_out}"
+    let (code, out, agent) = run_orphaned(&scratch, "--new --check", pane);
+    let (thread_code, thread_out, thread_agent) = run_orphaned(&scratch, "--new --check", &with_thread);
+    if agent || thread_agent {
+        common::not_run::case(
+            "the process cannot be made parentless: an agent is above it",
+            "the sandbox marker pair",
         );
         return;
+    }
+    // Both stop for finding no agent, which is the place that adds the reason. A change of that message fails here.
+    for out in [&out, &thread_out] {
+        assert!(out.contains("親プロセスをたどっても claude も codex が無い"), "{out}");
     }
     assert_eq!(code, 1, "{out}");
     assert!(
@@ -335,7 +354,7 @@ fn restarts_claude_in_the_same_pane() {
     // The --check flow waits longer than the delay to see that nothing restarts, and it does not depend on the flows after it. So it runs at the same time as them, in a pane of its own
     // server (own directory and own socket), and the restart flows run in the pane of `server`.
     std::thread::scope(|scope| {
-        let check = scope.spawn(|| {
+        let check = crate::common::parallel::spawn_named(scope, || {
             let Some(checked) = Server::new("restart-pane-check") else {
                 return;
             };
@@ -1952,8 +1971,7 @@ fn kill_held(base: &Path, index: usize, (label, watched, group): (&str, bool, bo
 
 #[test]
 fn leftovers_after_kill() {
-    if Command::new("tmux").arg("-V").output().is_err() {
-        eprintln!("no tmux, so the pair for cleanup when the decision table ends midway is not run");
+    if !common::tmux::have_tmux("the pair for cleanup when the decision table ends midway") {
         return;
     }
     let scratch = Scratch::new("restart-held");
@@ -1978,7 +1996,7 @@ fn leftovers_after_kill() {
     std::thread::scope(|scope| {
         for (index, row) in rows.into_iter().enumerate() {
             let base = scratch.path.as_path();
-            scope.spawn(move || kill_held(base, index, row));
+            crate::common::parallel::spawn_named(scope, move || kill_held(base, index, row));
         }
     });
 }
@@ -2925,10 +2943,10 @@ fn clear_fails_when_the_screen_stays_open() {
 fn closed_with_clear_says_the_cause_when_the_profile_cannot_be_applied_and_fails_when_the_users_settings_changed() {
     // Each scene has a server of its own, so they are run at the same time.
     std::thread::scope(|scope| {
-        scope.spawn(clear_warns_when_no_picker_is_drawn);
-        scope.spawn(clear_warns_when_the_settings_cannot_give_a_profile);
-        scope.spawn(clear_fails_when_the_users_settings_changed);
-        scope.spawn(clear_fails_when_the_screen_stays_open);
+        crate::common::parallel::spawn_named(scope, clear_warns_when_no_picker_is_drawn);
+        crate::common::parallel::spawn_named(scope, clear_warns_when_the_settings_cannot_give_a_profile);
+        crate::common::parallel::spawn_named(scope, clear_fails_when_the_users_settings_changed);
+        crate::common::parallel::spawn_named(scope, clear_fails_when_the_screen_stays_open);
     });
 }
 
