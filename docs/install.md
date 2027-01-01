@@ -148,7 +148,8 @@ Release もインストールできます。認証情報は要りません。
 環境変数で渡します。次の設定は、自分で実行する mise（`mise use -g`・`mise upgrade` など）に適用されます。
 Claude Code on the web のセッションは例外です。そこでは GitHub の API からハーネスを取得できないので、ハーネスが宣言する
 公開のツール（ハーネス自身と linter など）の名前とバージョンだけを、このサーバに送ります（→
-[docs/distribution.md / クラウドのセッション](./distribution.md#クラウドのセッション)）。
+[docs/distribution.md / クラウドのセッション](./distribution.md#クラウドのセッション)）。クラウドの環境の既定のネットワークの設定では、
+ハーネスを起動できません。ネットワークの設定を Full にするか、同じ節に挙げた host を許可してください。
 
 ```bash
 mise settings set use_versions_host false

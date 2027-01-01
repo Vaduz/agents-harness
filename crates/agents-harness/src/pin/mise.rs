@@ -39,6 +39,16 @@ pub fn in_cloud_session() -> bool {
     is_cloud_session(env::var("CLAUDE_CODE_REMOTE").ok().as_deref())
 }
 
+/// The hosts a cloud session has to allow for the harness and the linter tools to be installed; the default network settings there
+/// have none of them (→ docs/distribution.md#クラウドのセッション). The bootstrap names them too, and a test holds the two equal.
+pub const CLOUD_HOSTS: [&str; 5] = [
+    "mise.run",
+    "mise.jdx.dev",
+    "mise-versions.jdx.dev",
+    "tuf-repo.github.com",
+    "tuf-repo-cdn.sigstore.dev",
+];
+
 /// The environment of a `mise install` that asks the versions host, for a cloud session: api.github.com answers there only for the repositories attached to the
 /// session (→ docs/decisions/sync.md#クラウドのセッションではハーネスが宣言した名前だけを-versions-host-に問い合わせる). Only for a call whose every tool is a name the harness
 /// declares, written with its version: no settings are read, because after an install mise resolves every tool of the settings and would send the other names too.
@@ -268,5 +278,21 @@ mod tests {
         }
         // Passing example: the value that Claude Code on the web sets.
         assert!(is_cloud_session(Some("true")));
+    }
+
+    // The bootstrap cannot read `CLOUD_HOSTS`, so its two notices hold their own copy of the list: the same names, in the same order.
+    #[test]
+    fn the_bootstrap_names_the_same_hosts_to_allow() {
+        let bootstrap = crate::data::text("bin/bootstrap").expect("the shipped bootstrap");
+        let (last, rest) = CLOUD_HOSTS.split_last().expect("hosts");
+        for notice in [
+            format!(
+                "also has to allow {} and {last} in its network settings",
+                rest.join(", ")
+            ),
+            format!("ネットワークの設定で {} も許可する", CLOUD_HOSTS.join("・")),
+        ] {
+            assert!(bootstrap.contains(&notice), "the bootstrap does not say: {notice}");
+        }
     }
 }

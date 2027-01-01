@@ -150,7 +150,9 @@ yourself (`mise use -g`, `mise upgrade` and so on).
 Sessions of Claude Code on the web are the exception. The harness cannot be fetched from the GitHub API there, so the
 names and versions of the public tools the harness declares (the harness itself, linters and so on), and no others, are
 sent to that server (see
-[docs/distribution.md / クラウドのセッション](../distribution.md#クラウドのセッション), in Japanese).
+[docs/distribution.md / クラウドのセッション](../distribution.md#クラウドのセッション), in Japanese). With the default network
+settings of a cloud environment the harness cannot start: set the network access to Full, or allow the hosts listed in
+that section.
 
 ```bash
 mise settings set use_versions_host false

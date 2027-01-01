@@ -202,8 +202,17 @@ fn failure_reason(done: &process::Done) -> String {
         .clone()
 }
 
-/// The line for tools that could not be installed, with the reason and the command to run by hand.
-fn install_failed(why: impl std::fmt::Display, tools: &[String]) -> String {
+/// The line for tools that could not be installed, with the reason and the command to run by hand. In a cloud session it names the
+/// hosts to allow and no command: a plain `mise install` there asks the versions host about every tool the settings declare.
+fn install_failed(why: impl std::fmt::Display, tools: &[String], cloud: bool) -> String {
+    if cloud {
+        return msg!(
+            "languages.install_failed_cloud",
+            "ツールをインストールできなかった（{why}）。クラウドのセッションでは、ネットワークの設定で {hosts} を許可して、新しいセッションを開始する（開始時にもう一度インストールする）",
+            why = why,
+            hosts = pin::mise::CLOUD_HOSTS.join(", ")
+        );
+    }
     msg!(
         "languages.install_failed",
         "ツールをインストールできなかった（{why}）。手動でインストールする: {install}",
@@ -212,8 +221,16 @@ fn install_failed(why: impl std::fmt::Display, tools: &[String]) -> String {
     )
 }
 
-/// The line for an install that did not end in time, with the command to run by hand.
-fn install_timed_out(seconds: u64, tools: &[String]) -> String {
+/// The line for an install that did not end in time, with the command to run by hand (in a cloud session, as `install_failed`).
+fn install_timed_out(seconds: u64, tools: &[String], cloud: bool) -> String {
+    if cloud {
+        return msg!(
+            "languages.install_timeout_cloud",
+            "ツールのインストールが {seconds} 秒で終わらなかった。クラウドのセッションでは、ネットワークの設定で {hosts} を許可して、新しいセッションを開始する（開始時にもう一度インストールする）",
+            seconds = seconds,
+            hosts = pin::mise::CLOUD_HOSTS.join(", ")
+        );
+    }
     msg!(
         "languages.install_timeout",
         "ツールのインストールが {seconds} 秒で終わらなかった。手動でインストールする: {install}",
@@ -335,16 +352,17 @@ pub fn install(root: &Path, tools: &[String], timeout: u64) -> (bool, String) {
         return (false, String::new());
     };
     let started = Instant::now();
+    let cloud = pin::mise::in_cloud_session();
     let mut failed = None;
     // A call that fails does not stop the next one. The first failure is the one reported.
     for call in install_calls(root, &mise, &tools) {
         let args: Vec<&str> = call.args.iter().map(String::as_str).collect();
         let left = timeout.saturating_sub(started.elapsed().as_secs()).max(1);
         let why = match process::timed::run_grouped_with_env(&mise, &args, root, left, call.env) {
-            Err(process::Failure::Timeout) => install_timed_out(timeout, &tools),
-            Err(process::Failure::Spawn(err)) => install_failed(err, &tools),
+            Err(process::Failure::Timeout) => install_timed_out(timeout, &tools, cloud),
+            Err(process::Failure::Spawn(err)) => install_failed(err, &tools, cloud),
             Ok(done) if done.success() => continue,
-            Ok(done) => install_failed(failure_reason(&done), &tools),
+            Ok(done) => install_failed(failure_reason(&done), &tools, cloud),
         };
         failed.get_or_insert(why);
     }
@@ -407,6 +425,24 @@ mod tests {
             .iter()
             .map(|call| (call.args.join(" "), call.env == pin::mise::ASK_HOST_ENV))
             .collect()
+    }
+
+    // Passing example: outside a cloud session both lines give the command to run by hand and no host. Failing example: in a cloud
+    // session they name every host to allow and give no `mise install`, which would send every declared name.
+    #[test]
+    fn a_failed_install_in_a_cloud_session_gives_the_hosts_and_no_command() {
+        let tools = ["ruff".to_string()];
+        for cloud in [true, false] {
+            for line in [
+                install_failed("why", &tools, cloud),
+                install_timed_out(5, &tools, cloud),
+            ] {
+                assert_eq!(line.contains("mise install ruff"), !cloud, "{line}");
+                for host in pin::mise::CLOUD_HOSTS {
+                    assert_eq!(line.contains(host), cloud, "{host}: {line}");
+                }
+            }
+        }
     }
 
     // Passing examples: the harness's tools are asked at the versions host, each with a version (a project's override, else the shipped one), with the backend of a
@@ -487,7 +523,7 @@ mod tests {
     fn the_install_failure_names_the_reason_and_the_command_to_run_by_hand() {
         // Passing example: the reason and the command appear in the line. Failing example: a different reason does not.
         let tools = vec!["ruff".to_string(), "taplo".to_string()];
-        let text = install_failed("pipx is required", &tools);
+        let text = install_failed("pipx is required", &tools, false);
         assert!(text.contains("pipx is required"), "{text}");
         assert!(text.contains(&install_hint(&tools)), "{text}");
         assert!(!text.contains("timed out"), "{text}");
@@ -497,8 +533,8 @@ mod tests {
     fn the_install_timeout_names_the_limit_and_the_command_to_run_by_hand() {
         // Passing example: the limit and the command appear in the line. Failing example: it is not the line of a failed install.
         let tools = vec!["ruff".to_string()];
-        let text = install_timed_out(7, &tools);
+        let text = install_timed_out(7, &tools, false);
         assert!(text.contains('7') && text.contains(&install_hint(&tools)), "{text}");
-        assert_ne!(text, install_failed("7", &tools));
+        assert_ne!(text, install_failed("7", &tools, false));
     }
 }

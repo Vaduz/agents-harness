@@ -4071,6 +4071,14 @@ text = "installing the tools did not finish within {seconds} seconds. Install by
 source = "1060e1ee34a0"
 text = "could not install the tools ({why}). Install by hand: {install}"
 
+[languages.install_failed_cloud]
+source = "b7a16d66c85f"
+text = "could not install the tools ({why}). This is a cloud session: allow {hosts} in its network settings and start a new session, which installs them again"
+
+[languages.install_timeout_cloud]
+source = "35b467199578"
+text = "installing the tools did not finish within {seconds} seconds. This is a cloud session: allow {hosts} in its network settings and start a new session, which installs them again"
+
 [languages.probe_failed]
 source = "d5642a52cff2"
 text = "the command that prints the version of {tool} ended with exit code {code} (the tool is broken). Reinstall the tool: {output}"

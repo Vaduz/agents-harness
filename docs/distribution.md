@@ -232,6 +232,10 @@ bootstrap が 2 つのフックの開始時に clone の git ディレクトリ�
 - `tuf-repo.github.com` — ハーネスの attestation の確認。
 - `tuf-repo-cdn.sigstore.dev` — linter のツールの attestation の確認。拒むと、linter のインストールが失敗する。
 
+linter のツールのインストールが失敗するか時間内に終わらないときの知らせも、クラウドのセッションでは、この 5 つの host の名前と、
+新しいセッションを開始することを出し、`mise install` のコマンドは出さない。エージェントのシェルで打つ `mise install` は versions host に
+問い合わせ、設定のツール全体の名前を送るためである。
+
 1 つずつ拒む proxy の下で、mise 2026.12.22 で確認した（`mise.run` と `mise-versions.jdx.dev` は、取得元そのものなので拒んでいない）。
 
 ## バージョンを明示して取得する
