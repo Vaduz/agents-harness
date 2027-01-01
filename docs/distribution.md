@@ -111,7 +111,8 @@ bootstrap は、固定したバージョンの `harness` を起動する POSIX �
    `target/debug/harness` を使い、手順 7 に進む。ビルドする条件は
    [docs/development.md / 開発用のビルドと bootstrap](./development.md#開発用のビルドと-bootstrap)。
 4. 派生リポジトリで mise が無く、条件が合えば、mise をインストールする（→ [mise の導入](#mise-の導入)）。クラウドのセッションの
-   ハーネスのリポジトリでも、ビルドの前にインストールする（→ [クラウドのセッション](#クラウドのセッション)）。
+   ハーネスのリポジトリでも、ビルドの前にインストールする（→ [クラウドのセッション](#クラウドのセッション)）。クラウドの
+   セッションでは、続けて mise のグローバルの設定で versions host を無効にする（→ [エージェントのシェルの mise](#エージェントのシェルの-mise)）。
 5. `conf.d` の固定の行からバージョンを読み、`mise where github:Vaduz/agents-harness@<バージョン>` でインストール先の
    ディレクトリを取得する（→ [バージョンを明示して取得する](#バージョンを明示して取得する)）。
 6. 取得に失敗すれば、同じバージョンで `mise install` を実行し、`mise where` をやり直す。これも失敗し、固定の行からバージョンを
@@ -207,45 +208,6 @@ attestation の確認は省かない。
 取得するので、クラウドではインストールできない（mise 2026.12.22 で確認）。この扱いはハーネスのリポジトリだけのもので、派生
 リポジトリの同じ名前のファイルは問い合わせない。
 
-### エージェントのシェルの mise
-
-エージェントが自分のシェルで起動する mise も、versions host に問い合わせない。mise の既定は問い合わせる側（`true`）なので、
-bootstrap がクラウドのセッションの mise のグローバルの設定に `use_versions_host = false` を書く（→
-[docs/decisions/sync.md / クラウドのセッションでは mise のグローバルの設定で versions host を無効にする](./decisions/sync.md#クラウドのセッションでは-mise-のグローバルの設定で-versions-host-を無効にする)）。
-
-- 書くのは、CLI と `hook session-start-tools` の呼び出しで、mise を見つけるかインストールした直後、どのインストールよりも前である。
-- `mise settings ls` を `/` で実行して `use_versions_host` の値が出れば、書かない。ユーザか環境の setup script が書いた値は残る。
-- 書けないときは、標準エラー出力に 1 行出して、呼び出しを続ける。
-- 上に挙げたインストールは `MISE_USE_VERSIONS_HOST=true` を付けるので、この設定より優先される。
-- クラウドでないセッションでは書かない。
-
-このため、クラウドのセッションのエージェントのシェルでは、GitHub の API を使うツールを素の `mise install` でインストールできない。
-api.github.com を拒む proxy の下で確認した結果は次のとおりである（mise 2026.12.22、2027-01-01。実際のクラウドのセッションでは
-確認していない）。
-
-- 失敗した — `shellcheck`・`ruff`・`taplo`・`actionlint`・`uv`（aqua backend）、`github:` backend、`bun`、`python`、`rust`。
-  `yamllint` は `uv` が無いので失敗した。
-- 成功した — `node`・`go`・`zig`・`npm:prettier`。
-
-名前を versions host に送ることを受け入れる人は、クラウドの環境の環境変数に `MISE_USE_VERSIONS_HOST=true` を設定する。変数は設定
-ファイルより優先されるので、エージェントのシェルの mise は、リポジトリが宣言するツール全体の名前を送る。ハーネスが起動する mise は
-`false` のままである。1 つの公開のツールの名前だけを送るときは、`MISE_USE_VERSIONS_HOST=true MISE_NO_CONFIG=1 mise install <ツール>@<バージョン>`
-を実行する。
-
-次の場合は、名前が送られる。
-
-- エージェントが自分で mise をインストールし、その後 bootstrap の CLI を呼んでいないとき。
-- リポジトリの mise の設定に `use_versions_host = true` があるとき。グローバルの設定より優先される（mise 2026.12.22 で確認）。
-
-### ハーネスが出すインストールのコマンド
-
-クラウドのセッションでハーネスが出すインストールのコマンド（lint の出力・Stop のフック・`doctor`・カバレッジとコードの大きさの
-案内・bun の案内）は、次の形になる。クラウドでないセッションの文は変わらない。
-
-- ハーネスが宣言するツール — `MISE_USE_VERSIONS_HOST=true MISE_NO_CONFIG=1 mise install <ツール>@<バージョン>`。
-- それ以外のツール — `mise install <ツール>` と、失敗することがあるという注記。名前を送らずにインストールできる形は無い。
-- ハーネス自身 — `.agents/harness/bin/bootstrap install`。
-
 `mise latest` は問い合わせないので、`Vaduz/agents-harness` を付けていないセッションでは最新の Release が分からず、自動の
 バージョンアップは行われない。
 
@@ -276,6 +238,52 @@ linter のツールのインストールが失敗するか時間内に終わら�
 コマンドも同じ host に接続できずに失敗するためである。
 
 1 つずつ拒む proxy の下で、mise 2026.12.22 で確認した（`mise.run` と `mise-versions.jdx.dev` は、取得元そのものなので拒んでいない）。
+
+### エージェントのシェルの mise
+
+エージェントが自分のシェルで起動する mise も、versions host に問い合わせない。mise の既定は問い合わせる側（`true`）なので、
+bootstrap がクラウドのセッションの mise のグローバルの設定に `use_versions_host = false` を書く（→
+[docs/decisions/sync.md / クラウドのセッションでは mise のグローバルの設定で versions host を無効にする](./decisions/sync.md#クラウドのセッションでは-mise-のグローバルの設定で-versions-host-を無効にする)）。
+
+- 書くのは、CLI と `hook session-start-tools` の呼び出しで、mise を見つけるかインストールした直後、どのインストールよりも前である。
+- `mise settings ls` を `/` で実行して `use_versions_host` の値が出れば、書かない。ユーザか環境の setup script が書いた値は残る。
+- 書けないときは、標準エラー出力に 1 行出して、呼び出しを続ける。
+- 上に挙げたインストールは `MISE_USE_VERSIONS_HOST=true` を付けるので、この設定より優先される。
+- 値が書かれた後の呼び出しでは `mise settings ls` の 1 回が増える。所要時間は中央値 5.1 ミリ秒、最大 7.0 ミリ秒だった（mise 2026.12.22、
+  WSL2、30 回、2027-01-01。クラウドのセッションでは測っていない）。guard などの timeout が短いフックでは呼ばない。
+- クラウドでないセッションでは書かない。
+
+このため、クラウドのセッションのエージェントのシェルでは、GitHub の API を使うツールを素の `mise install` でインストールできない。
+api.github.com を拒む proxy の下で確認した結果は次のとおりである（mise 2026.12.22、2027-01-01。実際のクラウドのセッションでは
+確認していない）。
+
+- 失敗した — `shellcheck`・`ruff`・`taplo`・`actionlint`・`uv`（aqua backend）、`github:` backend、`bun`、`python`、`rust`。
+  `yamllint` は `uv` が無いので失敗した。
+- 成功した — `node`・`go`・`zig`・`npm:prettier`。
+
+名前を versions host に送ることを受け入れる人は、クラウドの環境の環境変数に `MISE_USE_VERSIONS_HOST=true` を設定する。変数は設定
+ファイルより優先されるので、エージェントのシェルの mise は、リポジトリが宣言するツール全体の名前を送る。ハーネスが起動する mise は
+`false` のままである。1 つの公開のツールの名前だけを送るときは、`MISE_USE_VERSIONS_HOST=true MISE_NO_CONFIG=1 mise install <ツール>@<バージョン>`
+を実行する。
+
+`[node] install` のコマンド（`hook session-start-remote` が実行する）と、`harness` が起動するほかのコマンドは、versions host が
+`false` の環境を受け継ぐ。コマンドの中で GitHub の API を使うツールをインストールする（`mise install bun && bun install` など）と、
+クラウドのセッションでは失敗する。そのツールがハーネスの宣言にあれば、コマンドに
+`MISE_USE_VERSIONS_HOST=true MISE_NO_CONFIG=1 mise install <ツール>@<バージョン>` の形で書く。
+
+次の場合は、名前が送られる。
+
+- エージェントが自分で mise をインストールし、その後 bootstrap の CLI を呼んでいないとき。
+- リポジトリの mise の設定に `use_versions_host = true` があるとき。グローバルの設定より優先される（mise 2026.12.22 で確認）。
+
+### ハーネスが出すインストールのコマンド
+
+クラウドのセッションでハーネスが出すインストールのコマンド（lint の出力・Stop のフック・`doctor`・カバレッジとコードの大きさの
+案内・bun の案内）は、次の形になる。クラウドでないセッションの文は変わらない。
+
+- ハーネスが宣言するツール — `MISE_USE_VERSIONS_HOST=true MISE_NO_CONFIG=1 mise install <ツール>@<バージョン>`。
+- それ以外のツール — `mise install <ツール>` と、失敗することがあるという注記。GitHub の API を使うツールは、名前を送らずにインストールできる形が無い。
+- ハーネス自身 — `.agents/harness/bin/bootstrap install`。
 
 ## バージョンを明示して取得する
 

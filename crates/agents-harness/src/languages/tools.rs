@@ -308,7 +308,7 @@ mod tests {
     }
 
     // Passing example: outside a cloud session both lines give the command to run by hand and no host. Failing example: in a cloud
-    // session they name every host to allow and give no `mise install`, which would send every declared name.
+    // session they name every host to allow and give no `mise install`, which cannot reach the same hosts.
     #[test]
     fn a_failed_install_in_a_cloud_session_gives_the_hosts_and_no_command() {
         let tools = ["ruff".to_string()];
@@ -331,10 +331,6 @@ mod tests {
         assert_eq!(
             install_targets(&names),
             vec!["actionlint", "shellcheck", "uv", "yamllint"]
-        );
-        assert_eq!(
-            install_hint(&["b".to_string(), "a".to_string(), "a".to_string()]),
-            "mise install a b"
         );
         assert_eq!(install_hint(&[]), "");
     }

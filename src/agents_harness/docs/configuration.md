@@ -156,6 +156,10 @@ seed の適用の記録（`.config/agent-harness-template.toml`）の `declined`
 [言語ガードとツール](./languages.md#言語ガードとツール)・
 [言語ガードとツール / Node のチェックにコマンドを登録する](./languages.md#node-のチェックにコマンドを登録する)）。
 
+クラウドのセッション（環境変数 `CLAUDE_CODE_REMOTE` が `true`）では、`[node] install` のコマンドの中で、GitHub の API を使う mise の
+ツール（`bun`、`github:` のツールなど）をインストールできない。ハーネスは versions host を無効にした環境でコマンドを実行し、
+クラウドのセッションの GitHub の API は、セッションに付けたリポジトリにしか応答しないためである。
+
 `[github] workflows` は、ハーネスが管理する CI の workflow（`.github/workflows/harness-checks.yml`）を使うかを選ぶ。
 
 - true（既定）なら、sync がこの workflow を配布する。

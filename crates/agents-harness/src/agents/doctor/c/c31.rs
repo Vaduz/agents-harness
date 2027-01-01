@@ -57,11 +57,14 @@ fn optional_mise_reason(lang: Lang, _: &str) -> String {
 }
 
 fn not_installed_reason(lang: Lang, tool: &str) -> String {
+    // The command without its note: the note is in the display language, and this line can be in the other. The item's own note
+    // carries both. A placeholder of the generated document (`<tool>`) is no shipped tool, so it keeps the plain command.
+    let (install, _) = crate::languages::tools::install_command(&[tool.to_string()]);
     msg_in!(
         lang,
         "doctor.c31.cond.not_installed",
         "インストールされていない（{install}）",
-        install = crate::languages::tools::install_hint(&[tool.to_string()])
+        install = install
     )
 }
 

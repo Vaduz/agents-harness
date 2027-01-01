@@ -159,7 +159,7 @@ fn command_of(tools: &[String], cloud: bool, listed: impl FnOnce() -> serde_json
     } else {
         msg!(
             "languages.install_cloud_note",
-            "（クラウドのセッションでは {tools} のインストールは失敗することがある。理由と、送ることを受け入れて入れる方法は、ハーネスの docs/install.md）",
+            "（クラウドのセッションでは {tools} のインストールは失敗することがある。ツールの名前を mise-versions.jdx.dev に送るかどうかはユーザが決める。https://github.com/Vaduz/agents-harness/blob/main/docs/install.md）",
             tools = others.join(" ")
         )
     };
@@ -244,6 +244,9 @@ mod tests {
             )
         );
         assert!(note.contains("secret") && !note.contains("yamllint"), "{note}");
+        // Sorted, and each name once.
+        let twice = ["b", "a", "a"].map(str::to_string);
+        assert_eq!(command_of(&twice, false, listed).0, "mise install a b");
         // A shipped tool alone has no note, and no tools means no command.
         assert_eq!(command_of(&tools[..1], true, listed).1, "");
         assert_eq!(command_of(&[], true, listed), (String::new(), String::new()));

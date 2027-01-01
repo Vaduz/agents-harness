@@ -152,8 +152,10 @@ names and versions of the public tools the harness declares (the harness itself,
 sent to that server (see
 [docs/distribution.md / クラウドのセッション](../distribution.md#クラウドのセッション), in Japanese). In such a session the
 harness writes the setting below itself, so you do not run it. Because of that, a plain `mise install` in the shell of the
-session cannot install the tools that use the GitHub API. To install them, and to accept that their names are sent to the
-server, set `MISE_USE_VERSIONS_HOST=true` in the environment variables of the environment. With the default network
+session cannot install the tools that use the GitHub API. Setting `MISE_USE_VERSIONS_HOST=true` in the environment
+variables of the environment makes them install, but then the mise of that shell sends the server the name of every tool
+the repository declares, private ones included. To send the name of one public tool only, run
+`MISE_USE_VERSIONS_HOST=true MISE_NO_CONFIG=1 mise install <tool>@<version>`. With the default network
 settings of a cloud environment the harness cannot start: set the network access to Full, or allow the hosts listed in
 that section.
 

@@ -241,8 +241,8 @@ en_hash = "01bb651ebb0d"
 file = "src/agents_harness/docs/configuration.md"
 ja = "github-と-node-の節"
 en = "the-github-and-node-sections"
-ja_hash = "5124836b7bef"
-en_hash = "ab4f8ce3585c"
+ja_hash = "b77b0adcfba8"
+en_hash = "ec1f3dd7ea45"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"

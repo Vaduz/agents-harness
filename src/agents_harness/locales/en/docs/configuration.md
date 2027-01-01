@@ -218,6 +218,10 @@ The runner does not depend on any language
 [Language guard and tools](./languages.md#language-guard-and-tools),
 [Language guard and tools / Registering a command for a Node check](./languages.md#registering-a-command-for-a-node-check)).
 
+In a cloud session (the environment variable `CLAUDE_CODE_REMOTE` is `true`), the command of `[node] install` cannot install
+a mise tool that uses the GitHub API (`bun`, a `github:` tool and so on). The harness runs the command with the versions
+host off, and the GitHub API of a cloud session answers only for the repositories attached to the session.
+
 `[github] workflows` chooses whether to use the CI workflow that the harness manages
 (`.github/workflows/harness-checks.yml`).
 
