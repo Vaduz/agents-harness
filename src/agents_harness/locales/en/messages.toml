@@ -814,6 +814,18 @@ text = "first 8 characters of the session id"
 source = "6b73471f79ed"
 text = "task"
 
+[session_start_remote.by_hand]
+source = "6dfab1fe59e8"
+text = "[node] install was not completed ({why}). Run it by hand: {install}"
+
+[session_start_remote.cut_off]
+source = "ab408bda056b"
+text = "cut off: it did not finish in {seconds} seconds"
+
+[session_start_remote.failed]
+source = "406f71ef1f8c"
+text = "it ended with exit code {code}"
+
 [session_start_remote.install]
 source = "a0cfeaa0a997"
 text = "Preparing the cloud session: {install}"
@@ -821,6 +833,10 @@ text = "Preparing the cloud session: {install}"
 [session_start_remote.no_bash]
 source = "9b05585829e2"
 text = "cannot start bash: {err}"
+
+[session_start_remote.no_time]
+source = "8d140f973e58"
+text = "not run: no time was left"
 
 [session_start_remote.nothing]
 source = "c42d0201d5cf"

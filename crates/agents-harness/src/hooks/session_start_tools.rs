@@ -24,8 +24,9 @@
 //!
 //! In a cloud session (`CLAUDE_CODE_REMOTE=true`) api.github.com answers only for the attached repositories, so the tools the
 //! harness declares are installed through mise's versions host (`languages::tools::install`). The bootstrap also passes the
-//! seconds it spent, which come off the budget of this hook, and the mark that `session-start` could not reach the harness
-//! in a new container: this hook then gives the context of `session-start` as its own (→
+//! seconds it spent, which come off the budget of this hook, and the marks that `session-start` and `session-start-remote`
+//! could not reach the harness in a new container: this hook then runs `[node] install` for the second within what is left, and
+//! gives the context of the first as its own (→
 //! docs/decisions/hooks.md#クラウドの新しいコンテナで-session-start-が始められなかった分は-session-start-tools-が出す).
 //!
 //! The coverage tools of the languages that are present (cargo-llvm-cov, and the llvm-tools component of the toolchain that the
@@ -72,6 +73,7 @@
 //! `install`, which guard lets through, builds first and then passes to the harness's `install`, and the pointing is
 //! done by the same decision.
 
+use std::ffi::OsString;
 use std::time::{Duration, Instant};
 
 use super::util::{self, Advisory};
@@ -92,17 +94,23 @@ const INSTALL_FLOOR: u64 = 30;
 /// The seconds the bootstrap spent before it launched this hook (set in a cloud session only, where it installs mise and the declared tools and builds). They count
 /// against the timeout of the hook, so they are taken off its budget.
 const BOOTSTRAP_SECONDS_ENV: &str = "AGENTS_HARNESS_BOOTSTRAP_SECONDS";
-/// The mark that `session-start` has not reached the harness (set in a cloud session only; the bootstrap holds the path).
-const MISSED_ENV: &str = "AGENTS_HARNESS_SESSION_START_MISSED";
+/// The start of the paths of the marks that a hook has not reached the harness; the name of the hook ends the path. The
+/// bootstrap holds it, and sets it only in a cloud session whose harness was not there at the start (so that a mark a cached
+/// container keeps is not read as one of this start).
+const MISSED_ENV: &str = "AGENTS_HARNESS_MISSED";
 
 /// The seconds left of `HOOK_BUDGET` after the ones the bootstrap says it spent.
 fn budget_after(spent: Option<&str>) -> u64 {
     HOOK_BUDGET.saturating_sub(spent.and_then(|text| text.parse().ok()).unwrap_or(0))
 }
 
-/// Removes the mark and says whether it was there.
-fn take_mark(mark: Option<std::ffi::OsString>) -> bool {
-    mark.is_some_and(|path| std::fs::remove_file(path).is_ok())
+/// Removes the mark of `hook` and says whether it was there.
+fn take_mark(marks: Option<&OsString>, hook: &str) -> bool {
+    marks.filter(|start| !start.is_empty()).is_some_and(|start| {
+        let mut path = start.clone();
+        path.push(hook);
+        std::fs::remove_file(path).is_ok()
+    })
 }
 
 pub fn main() -> i32 {
@@ -149,6 +157,15 @@ pub fn main() -> i32 {
             messages.extend(coverage::measure::install(&root, spec, budget));
         }
     }
+    // In a new cloud container `session-start-remote` ran before the harness could be launched: do its part, now that the tools are
+    // there, within what is left of the budget.
+    let marks = std::env::var_os(MISSED_ENV);
+    if take_mark(marks.as_ref(), "session-start-remote") {
+        let line = super::session_start_remote::catch_up(&root, total.saturating_sub(started.elapsed().as_secs()));
+        if !line.is_empty() {
+            messages.push(line);
+        }
+    }
     // The dictionary of the document search, where the clone chose Sudachi. It has its own short limit, so that a slow
     // download does not use up the phase's budget.
     messages.extend(sudachi_dict::at_session_start(
@@ -156,8 +173,8 @@ pub fn main() -> i32 {
         total.saturating_sub(started.elapsed().as_secs()),
     ));
     messages.extend(session_phase(&root, total.saturating_sub(started.elapsed().as_secs())));
-    // In a new cloud container `session-start` ran before the harness could be launched: say what it would have said, ahead of the rest.
-    if take_mark(std::env::var_os(MISSED_ENV)) {
+    // The same for `session-start`: say what it would have said, ahead of the rest.
+    if take_mark(marks.as_ref(), "session-start") {
         let (missed, for_person) = super::session_start::at_start(&advisory, &root, &payload);
         context = [missed, context]
             .into_iter()
@@ -206,6 +223,20 @@ mod tests {
         // Failing examples: unset and unreadable values take nothing off.
         assert_eq!(budget_after(None), HOOK_BUDGET);
         assert_eq!(budget_after(Some("-1")), HOOK_BUDGET);
+    }
+
+    #[test]
+    fn a_mark_is_taken_once_for_its_hook() {
+        let base = crate::tempdir::TempDir::new("missed").expect("scratch");
+        let start = base.path.join("missed-").into_os_string();
+        std::fs::write(base.path.join("missed-session-start"), "").expect("mark");
+        // Failing examples: no start of a path, an empty one, and the mark of another hook.
+        assert!(!take_mark(None, "session-start"));
+        assert!(!take_mark(Some(&OsString::new()), "session-start"));
+        assert!(!take_mark(Some(&start), "session-start-remote"));
+        // Passing example: its own mark, once.
+        assert!(take_mark(Some(&start), "session-start"));
+        assert!(!take_mark(Some(&start), "session-start"));
     }
 
     // The bootstrap writes the names of the two variables; this fails when the two sides differ.

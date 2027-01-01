@@ -83,7 +83,7 @@ const BOOTSTRAP: &str = "src/agents_harness/bin/bootstrap";
 const REL: &str = ".agents/harness/bin/bootstrap";
 /// Upper limit of the line count (the design's "around 30 lines"; if exceeded, check whether something that could move
 /// into the package has crept in).
-const MAX_LINES: usize = 54;
+const MAX_LINES: usize = 59;
 /// What follows the install command in every notice, so that a reader does not add anything to it (the guard passes the
 /// exact command only).
 const ON_OWN_EN: &str =
@@ -120,7 +120,7 @@ printf 'pythonpath=%s\n' "${PYTHONPATH-unset}"
 printf 'versionshost=%s\n' "${MISE_USE_VERSIONS_HOST-unset}"
 printf 'noconfig=%s\n' "${MISE_NO_CONFIG-unset}"
 printf 'offline=%s\n' "${MISE_OFFLINE-unset}"
-printf 'missed=%s\n' "${AGENTS_HARNESS_SESSION_START_MISSED-unset}"
+printf 'missed=%s\n' "${AGENTS_HARNESS_MISSED-unset}"
 printf 'spent=%s\n' "${AGENTS_HARNESS_BOOTSTRAP_SECONDS-unset}"
 printf 'cwd=%s\n' "$(pwd)"
 printf 'stdin=%s\n' "$(cat)"
@@ -2320,42 +2320,115 @@ fn a_cloud_session_names_the_hosts_to_allow_when_it_cannot_start_the_harness() {
     }
 }
 
-/// `session-start` cannot wait for an installation: a mark stays while it has not reached the harness, and
-/// `session-start-tools` gets its path. Outside a cloud session neither exists.
+/// `session-start` and `session-start-remote` cannot wait for an installation: a mark stays while one has not reached the
+/// harness, and `session-start-tools` of a start without the harness gets the start of the marks' paths. Outside a cloud
+/// session nothing is written and nothing is passed. A linked worktree (`.git` is a file) works the same way.
 #[test]
-fn a_cloud_session_marks_a_session_start_that_did_not_reach_the_harness() {
-    for (label, extra, want) in [("cloud", remote(), true), ("not cloud", Vec::new(), false)] {
+fn a_cloud_session_marks_the_start_hooks_that_did_not_reach_the_harness() {
+    for (label, extra, cloud, linked) in [
+        ("cloud", remote(), true, false),
+        ("cloud-worktree", remote(), true, true),
+        ("local", Vec::new(), false, false),
+    ] {
         let fake = Fake::new(
-            &format!("remote-mark-{}", u8::from(want)),
+            &format!("remote-mark-{label}"),
             Shape {
                 mode: "fail",
                 ..DERIVED
             },
         );
-        let mark = fake.root.join(".git/agents-harness-session-start-missed");
-        fs::create_dir_all(fake.root.join(".git")).expect("the .git directory");
-        fake.run_with(&["hook", "session-start"], "{}", &fake.root, &extra);
-        assert_eq!(
-            mark.is_file(),
-            want,
-            "{label}: the mark of a session-start that did not start"
+        let gitdir = git_directory(&fake, linked);
+        let mark = |hook: &str| gitdir.join(format!("agents-harness-missed-{hook}"));
+        for hook in ["session-start", "session-start-remote"] {
+            fake.run_with(&["hook", hook], "{}", &fake.root, &extra);
+            assert_eq!(
+                mark(hook).is_file(),
+                cloud,
+                "{label}: the mark of a {hook} that did not start"
+            );
+        }
+        // The harness was not there at this start: session-start-tools gets the marks and the time the bootstrap took.
+        let done = fake.run_with(
+            &["hook", "session-start-tools"],
+            "{}",
+            &fake.root,
+            &[extra.clone(), vec![("MODE", "ok".to_string())]].concat(),
         );
-        // The harness is there now: session-start-tools is told the path, and the time the bootstrap took.
-        fs::write(fake.state.join("installed"), "").expect("installed marker");
+        let out = text(&done.stdout);
+        let told = format!("missed={}\n", gitdir.join("agents-harness-missed-").display());
+        assert_eq!(out.contains(&told), cloud, "{label}: {out:?} {}", trail(&done));
+        assert_eq!(out.contains("spent=unset"), !cloud, "{label}: {out:?}");
+        assert_eq!(
+            mark("session-start").is_file(),
+            cloud,
+            "{label}: the mark is the harness's to remove"
+        );
+        // A start with the harness there (a cached container) passes no marks, whatever a cut-off start left.
         let done = fake.run_with(&["hook", "session-start-tools"], "{}", &fake.root, &extra);
         let out = text(&done.stdout);
-        let told = format!("missed={}\n", mark.display());
-        assert_eq!(out.contains(&told), want, "{label}: {out:?}");
-        assert_eq!(out.contains("spent=unset"), !want, "{label}: {out:?}");
-        assert_eq!(
-            mark.is_file(),
-            want,
-            "{label}: session-start-tools leaves the mark to the harness"
-        );
-        // A session-start that reaches the harness removes it.
-        fake.run_with(&["hook", "session-start"], "{}", &fake.root, &extra);
-        assert!(!mark.is_file(), "{label}: the mark of a session-start that started");
+        assert!(out.contains("missed=unset\n"), "{label}: {out:?}");
+        // A hook that reaches the harness removes its mark.
+        for hook in ["session-start", "session-start-remote"] {
+            fake.run_with(&["hook", hook], "{}", &fake.root, &extra);
+            assert!(!mark(hook).is_file(), "{label}: the mark of a {hook} that started");
+        }
     }
+}
+
+/// Makes the fake clone a git repository, or a linked worktree of one, and returns its git directory.
+fn git_directory(fake: &Fake, linked: bool) -> PathBuf {
+    let git = |dir: &Path, args: &[&str]| {
+        fs::create_dir_all(dir).expect("directory");
+        common::git(dir, args);
+    };
+    if !linked {
+        git(&fake.root, &["init", "-q"]);
+        return fake.root.join(".git").canonicalize().expect(".git");
+    }
+    let main = fake.scratch.path.join("main");
+    git(&main, &["init", "-q"]);
+    git(
+        &main,
+        &[
+            "-c",
+            "user.name=t",
+            "-c",
+            "user.email=t@example.com",
+            "commit",
+            "-q",
+            "--allow-empty",
+            "-m",
+            "x",
+        ],
+    );
+    let gitdir = main.join(".git/worktrees/tree");
+    // A worktree by hand: the fake clone already holds files, so `git worktree add` would refuse it.
+    fs::create_dir_all(&gitdir).expect("the git directory of the worktree");
+    fs::write(gitdir.join("HEAD"), "ref: refs/heads/side\n").expect("HEAD");
+    fs::write(gitdir.join("commondir"), "../..\n").expect("commondir");
+    fs::write(gitdir.join("gitdir"), format!("{}/.git\n", fake.root.display())).expect("gitdir");
+    fs::write(fake.root.join(".git"), format!("gitdir: {}\n", gitdir.display())).expect(".git file");
+    gitdir.canonicalize().expect("the git directory of the worktree")
+}
+
+/// A repository that uses the harness gets none of the harness repository's exception: its `rust-dev.toml` and its own
+/// `harness-tools.toml` are not read, so no call names what they declare.
+#[test]
+fn a_derived_repository_asks_the_host_about_no_name_of_its_own_declarations() {
+    let fake = Fake::new("remote-derived-names", DERIVED);
+    common::write(&fake.root, CONF_D, &format!("[tools]\n\"{TOOL}\" = \"v1.2.3\"\n"));
+    for name in ["rust-dev.toml", "harness-tools.toml"] {
+        common::write(
+            &fake.root,
+            &format!(".config/mise/conf.d/{name}"),
+            "[tools]\n\"github:myorg/secret\" = \"1\"\n",
+        );
+    }
+    for args in [&["hook", "session-start-tools"][..], &["install"][..]] {
+        fake.run_with(args, "{}", &fake.root, &remote());
+    }
+    let asked: Vec<_> = calls(&fake).into_iter().filter(|(_, host, _)| host == "true").collect();
+    assert_eq!(asked, [call(&format!("install {TOOL}@v1.2.3"), "true", "1")]);
 }
 
 #[test]
@@ -2369,8 +2442,10 @@ fn harness_repo_installs_the_declared_tools_before_the_build_in_a_cloud_session(
         .iter()
         .map(|(name, version)| format!("{name}@{}", version.as_str().expect("a plain version")))
         .collect();
+    names.push("pipx:tmuxp@1.0.0".to_string());
     names.sort();
-    let rust = "[tools]\nrust = { version = \"1.0.0\", profile = \"minimal\" }\n";
+    // The table form (rust, with its components) is left to the second install.
+    let rust = "[tools]\nrust = { version = \"1.0.0\", profile = \"minimal\" }\n\"pipx:tmuxp\" = \"1.0.0\"\n";
     for (label, extra, want) in [
         (
             "cloud",

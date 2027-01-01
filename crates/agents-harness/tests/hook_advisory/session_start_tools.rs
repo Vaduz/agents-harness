@@ -208,14 +208,17 @@ fn start_tools_says_what_a_missed_session_start_would_have_said() {
     let scratch = Scratch::new("start-tools-missed");
     let root = git_tree(&scratch, &[("a.txt", "x\n")]);
     fs::create_dir_all(root.join("tmp")).expect("tmp/");
-    let mark = scratch.path.join("missed");
-    let env = vec![("AGENTS_HARNESS_SESSION_START_MISSED", mark.display().to_string())];
+    let mark = scratch.path.join("missed-session-start");
+    let env = vec![(
+        "AGENTS_HARNESS_MISSED",
+        scratch.path.join("missed-").display().to_string(),
+    )];
     let run = || {
         let payload = json!({"cwd": root.display().to_string(), "session_id": SESSION});
         run_hook(&root, "session-start-tools", &payload, &env)
     };
     assert_eq!(text(&run().stdout), "", "no mark");
-    write(&scratch.path, "missed", "");
+    write(&scratch.path, "missed-session-start", "");
     let context = body(&run())["hookSpecificOutput"]["additionalContext"]
         .as_str()
         .unwrap_or_default()
@@ -223,4 +226,41 @@ fn start_tools_says_what_a_missed_session_start_would_have_said() {
     assert!(context.contains("tmp/claude-aaaaaaaa-"), "{context:?}");
     assert!(!mark.exists(), "the mark stayed");
     assert_eq!(text(&run().stdout), "", "said a second time");
+}
+
+/// `session-start-remote` could not start in a new cloud container: `[node] install` is run here, and one line names it
+/// when it did not complete. Failing examples: without the mark it is not run, and a command that completes says nothing.
+#[test]
+fn start_tools_runs_the_node_install_a_missed_session_start_remote_would_have_run() {
+    for (label, install, said) in [
+        ("completes", "echo ran >> ran.log", None),
+        ("fails", "echo ran >> ran.log; exit 3", Some("3")),
+    ] {
+        let scratch = Scratch::new(&format!("start-tools-remote-{label}"));
+        let settings = format!("[node]\ninstall = \"{install}\"\n");
+        let root = git_tree(
+            &scratch,
+            &[
+                ("package.json", "{}\n"),
+                (".config/agent-harness.toml", settings.as_str()),
+            ],
+        );
+        let env = vec![(
+            "AGENTS_HARNESS_MISSED",
+            scratch.path.join("missed-").display().to_string(),
+        )];
+        let runs = || fs::read_to_string(root.join("ran.log")).map_or(0, |log| log.lines().count());
+        start_tools(&root, &env);
+        assert_eq!(runs(), 0, "{label}: run without the mark");
+        write(&scratch.path, "missed-session-start-remote", "");
+        let done = start_tools(&root, &env);
+        assert_eq!(runs(), 1, "{label}: {}", text(&done.stdout));
+        match said {
+            None => assert_eq!(text(&done.stdout), "", "{label}"),
+            Some(code) => {
+                let line = message(&done);
+                assert!(line.contains(code) && line.contains(install), "{label}: {line:?}");
+            }
+        }
+    }
 }
