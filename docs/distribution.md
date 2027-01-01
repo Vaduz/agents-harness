@@ -207,6 +207,45 @@ attestation の確認は省かない。
 取得するので、クラウドではインストールできない（mise 2026.12.22 で確認）。この扱いはハーネスのリポジトリだけのもので、派生
 リポジトリの同じ名前のファイルは問い合わせない。
 
+### エージェントのシェルの mise
+
+エージェントが自分のシェルで起動する mise も、versions host に問い合わせない。mise の既定は問い合わせる側（`true`）なので、
+bootstrap がクラウドのセッションの mise のグローバルの設定に `use_versions_host = false` を書く（→
+[docs/decisions/sync.md / クラウドのセッションでは mise のグローバルの設定で versions host を無効にする](./decisions/sync.md#クラウドのセッションでは-mise-のグローバルの設定で-versions-host-を無効にする)）。
+
+- 書くのは、CLI と `hook session-start-tools` の呼び出しで、mise を見つけるかインストールした直後、どのインストールよりも前である。
+- `mise settings ls` を `/` で実行して `use_versions_host` の値が出れば、書かない。ユーザか環境の setup script が書いた値は残る。
+- 書けないときは、標準エラー出力に 1 行出して、呼び出しを続ける。
+- 上に挙げたインストールは `MISE_USE_VERSIONS_HOST=true` を付けるので、この設定より優先される。
+- クラウドでないセッションでは書かない。
+
+このため、クラウドのセッションのエージェントのシェルでは、GitHub の API を使うツールを素の `mise install` でインストールできない。
+api.github.com を拒む proxy の下で確認した結果は次のとおりである（mise 2026.12.22、2027-01-01。実際のクラウドのセッションでは
+確認していない）。
+
+- 失敗した — `shellcheck`・`ruff`・`taplo`・`actionlint`・`uv`（aqua backend）、`github:` backend、`bun`、`python`、`rust`。
+  `yamllint` は `uv` が無いので失敗した。
+- 成功した — `node`・`go`・`zig`・`npm:prettier`。
+
+名前を versions host に送ることを受け入れる人は、クラウドの環境の環境変数に `MISE_USE_VERSIONS_HOST=true` を設定する。変数は設定
+ファイルより優先されるので、エージェントのシェルの mise は、リポジトリが宣言するツール全体の名前を送る。ハーネスが起動する mise は
+`false` のままである。1 つの公開のツールの名前だけを送るときは、`MISE_USE_VERSIONS_HOST=true MISE_NO_CONFIG=1 mise install <ツール>@<バージョン>`
+を実行する。
+
+次の場合は、名前が送られる。
+
+- エージェントが自分で mise をインストールし、その後 bootstrap の CLI を呼んでいないとき。
+- リポジトリの mise の設定に `use_versions_host = true` があるとき。グローバルの設定より優先される（mise 2026.12.22 で確認）。
+
+### ハーネスが出すインストールのコマンド
+
+クラウドのセッションでハーネスが出すインストールのコマンド（lint の出力・Stop のフック・`doctor`・カバレッジとコードの大きさの
+案内・bun の案内）は、次の形になる。クラウドでないセッションの文は変わらない。
+
+- ハーネスが宣言するツール — `MISE_USE_VERSIONS_HOST=true MISE_NO_CONFIG=1 mise install <ツール>@<バージョン>`。
+- それ以外のツール — `mise install <ツール>` と、失敗することがあるという注記。名前を送らずにインストールできる形は無い。
+- ハーネス自身 — `.agents/harness/bin/bootstrap install`。
+
 `mise latest` は問い合わせないので、`Vaduz/agents-harness` を付けていないセッションでは最新の Release が分からず、自動の
 バージョンアップは行われない。
 
@@ -233,8 +272,8 @@ bootstrap が 2 つのフックの開始時に clone の git ディレクトリ�
 - `tuf-repo-cdn.sigstore.dev` — linter のツールの attestation の確認。拒むと、linter のインストールが失敗する。
 
 linter のツールのインストールが失敗するか時間内に終わらないときの知らせも、クラウドのセッションでは、この 5 つの host の名前と、
-新しいセッションを開始することを出し、`mise install` のコマンドは出さない。エージェントのシェルで打つ `mise install` は versions host に
-問い合わせ、設定のツール全体の名前を送るためである。
+新しいセッションを開始することを出し、`mise install` のコマンドは出さない。失敗の原因がネットワークの設定にあるときは、手動の
+コマンドも同じ host に接続できずに失敗するためである。
 
 1 つずつ拒む proxy の下で、mise 2026.12.22 で確認した（`mise.run` と `mise-versions.jdx.dev` は、取得元そのものなので拒んでいない）。
 
@@ -294,7 +333,8 @@ bootstrap は、`mise where` と `mise install` の両方に `conf.d` のバー�
   - 配布する `.config/mise/conf.d/` のファイルと固定ファイルには `[settings]` を書かない。書くと mise がそのファイルの trust を
     求め、trust していない clone で起動できなくなる（mise 2026.8.10 と 2026.9.17 で確認）。
   - ユーザが手動で実行する mise には、[docs/install.md / ハーネスの CLI を入れる](./install.md#ハーネスの-cli-を入れる)の
-    グローバルの設定が適用される。
+    グローバルの設定が適用される。クラウドのセッションでは、同じ設定を bootstrap が書く（→
+    [クラウドのセッション](#クラウドのセッション)）。
 - `MISE_OFFLINE=1` は、`hook guard` がバージョンを付けて呼ぶ `mise where` にだけ付ける（→
   [バージョンを明示して取得する](#バージョンを明示して取得する)）。起動する `harness` には引き継がず、ほかの呼び出しと `mise install` には
   付けない。付けなくても、ネットワークの無いマシンの `mise install` は待たずに失敗する（mise 2026.10.17 で確認）。

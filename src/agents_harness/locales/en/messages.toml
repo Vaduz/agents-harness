@@ -2113,8 +2113,8 @@ source = "de9f8b6d199c"
 text = "cannot run mise bin-paths ({why})"
 
 [doctor.t13.not_provided]
-source = "e55ba63f474d"
-text = "mise bin-paths in the clone has no {executable} of {tool}. doctor cannot tell the cause (mise does not read conf.d, or what was installed is missing something). If C31 fails on mise reading, follow the next step of C31. If C31 passes, reinstall: mise install --force {spec}"
+source = "bd43647f5e03"
+text = "mise bin-paths in the clone has no {executable} of {tool}. doctor cannot tell the cause (mise does not read conf.d, or what was installed is missing something). If C31 fails on mise reading, follow the next step of C31. If C31 passes, reinstall: {prefix}mise install --force {spec}"
 
 [doctor.t13.other_providers]
 source = "76aed2d3f722"
@@ -2649,8 +2649,8 @@ source = "ae0ad5bf9472"
 text = "add a line to .gitignore that ignores the files in tmp/"
 
 [doctor.c25.not_installed]
-source = "d303330bdc91"
-text = "the declared {runner} is not installed. Run mise install {tool}"
+source = "484295903d5f"
+text = "the declared {runner} is not installed. Run {install}"
 
 [doctor.c25.not_on_path]
 source = "c735c26a4839"
@@ -2725,8 +2725,8 @@ source = "e928cb4edde7"
 text = "cannot read the result of mise ls --current ({why}). Fix mise, then run harness doctor again"
 
 [doctor.c31.not_installed]
-source = "76583e736688"
-text = "declared tools are not installed. Run mise install {tools}"
+source = "d4253bd87f0e"
+text = "declared tools are not installed. Run {install}"
 
 [doctor.unset]
 source = "f0f8e880cec0"
@@ -2934,12 +2934,12 @@ source = "d76870ab6f99"
 text = "mise could not look for the formatter, so whether it exists is not checked ({why})"
 
 [doctor.c08.declared_missing]
-source = "ad9b259bf5c4"
-text = "the tool {declared} declared in mise is not installed. Run mise install"
+source = "d20ddce8a665"
+text = "the tool {declared} declared in mise is not installed. Run {install}"
 
 [doctor.c08.declared_unclear]
-source = "26621abac261"
-text = "the tool {declared} declared in mise is not installed, so the cause of the missing {tool} cannot be told. If {tool} is the executable of that tool, run mise install; otherwise fix the spelling in command"
+source = "5042c954a717"
+text = "the tool {declared} declared in mise is not installed, so the cause of the missing {tool} cannot be told. If {tool} is the executable of that tool, run {install}; otherwise fix the spelling in command"
 
 [doctor.c08.not_on_path]
 source = "f7e0063fcd3f"
@@ -3978,9 +3978,9 @@ source = "9feb3f8ad4f4"
 text = "bun is not available"
 
 [ts_syntax.no_bun_note]
-source = "9d51210eba2f"
-one = "bun is missing, so the TS syntax was not checked ({count} file). Install: mise install bun"
-other = "bun is missing, so the TS syntax was not checked ({count} files). Install: mise install bun"
+source = "e1728192594f"
+one = "bun is missing, so the TS syntax was not checked ({count} file). Install: {install}"
+other = "bun is missing, so the TS syntax was not checked ({count} files). Install: {install}"
 
 [ts_syntax.no_targets]
 source = "1052dbead406"
@@ -4071,6 +4071,10 @@ text = "installing the tools did not finish within {seconds} seconds. Install by
 source = "1060e1ee34a0"
 text = "could not install the tools ({why}). Install by hand: {install}"
 
+[languages.install_cloud_note]
+source = "e1e99cf017bc"
+text = " (in a cloud session the install of {tools} may fail; the reason, and how to install them if you accept the sending, are in the harness's docs/install.md)"
+
 [languages.install_failed_cloud]
 source = "b7a16d66c85f"
 text = "could not install the tools ({why}). This is a cloud session: allow {hosts} in its network settings and start a new session, which installs them again"
@@ -4136,8 +4140,8 @@ source = "56c6821bf9b7"
 text = "the file of the checker of {name} does not exist: {target} (the harness package is broken)"
 
 [node_checks.no_bun]
-source = "9d5a35b38ce2"
-text = "{name} needs bun (install: mise install bun)"
+source = "c1ee7aa02630"
+text = "{name} needs bun (install: {install})"
 
 [node_checks.no_cache_dir]
 source = "6fa61cf48f4f"
@@ -8447,8 +8451,8 @@ source = "a54cf43ad109"
 text = "no tool is declared"
 
 [doctor.c31.cond.not_installed]
-source = "1cf660c5226d"
-text = "not installed (mise install {tool})"
+source = "0ca13e770152"
+text = "not installed ({install})"
 
 [doctor.c31.cond.off_path]
 source = "9aa943bf1ac4"

@@ -146,18 +146,24 @@ pub fn missing_names(missing: &[Missing]) -> Vec<&'static str> {
 /// The command that installs what is missing, as one line for people.
 pub fn install_hint(missing: &[Missing]) -> String {
     let mut hints = Vec::new();
+    let mut notes = String::new();
+    let mut command = |tool: &str| {
+        let (command, note) = tools::install_command(&[tool.to_string()]);
+        notes += &note;
+        command
+    };
     for item in missing {
         hints.push(match item {
-            Missing::Cargo => tools::install_hint(&["rust".to_string()]),
+            Missing::Cargo => command("rust"),
             Missing::Clippy => "rustup component add clippy".to_string(),
-            Missing::Bun => tools::install_hint(&["bun".to_string()]),
+            Missing::Bun => command("bun"),
             Missing::Typescript => msg!(
                 "size.tools.typescript_hint",
                 "package.json の devDependencies に typescript（5 系か 6 系）を追加してインストールする"
             ),
         });
     }
-    hints.join(" && ")
+    hints.join(" && ") + &notes
 }
 
 #[cfg(test)]

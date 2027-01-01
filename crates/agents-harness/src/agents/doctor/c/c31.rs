@@ -60,8 +60,8 @@ fn not_installed_reason(lang: Lang, tool: &str) -> String {
     msg_in!(
         lang,
         "doctor.c31.cond.not_installed",
-        "インストールされていない（mise install {tool}）",
-        tool = tool
+        "インストールされていない（{install}）",
+        install = crate::languages::tools::install_hint(&[tool.to_string()])
     )
 }
 
@@ -494,8 +494,8 @@ fn check_installed(draft: &mut Draft, mise: &Path, tools: &[String]) {
     if !missing.is_empty() {
         draft.notes.push(msg!(
             "doctor.c31.not_installed",
-            "宣言したツールがインストールされていない。mise install {tools} を実行する",
-            tools = missing.join(" ")
+            "宣言したツールがインストールされていない。{install} を実行する",
+            install = crate::languages::tools::install_hint(&missing)
         ));
     }
     for tool in tools {

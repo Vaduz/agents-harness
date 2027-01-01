@@ -165,7 +165,8 @@ tag と Release と資産は release に置く。固定と導入の今の形の�
 - 理由と却下した案: ユーザの判断は、private のリポジトリ名を外に出さないこと。却下した案: 届ける conf.d の `[settings]`（trust を
   求められ、新しい clone で届けた bootstrap が harness を起動できなくなる）。mise を起動する箇所ごとに変数を付ける形（process の頭で
   1 度置けば、bootstrap の export と同じ範囲に効き、付け忘れが無い）。リポジトリの中でユーザが手で打つ mise は、README の
-  グローバルの設定でだけ止まる（ユーザに伝えた）。別の観察: mise 2026.9.17 は、設定・data・cache・HOME をすべて一時ディレクトリに
+  グローバルの設定でだけ止まる（ユーザに伝えた。クラウドのセッションは例外で、bootstrap がこの設定を書く。→
+  [クラウドのセッションでは mise のグローバルの設定で versions host を無効にする](#クラウドのセッションでは-mise-のグローバルの設定で-versions-host-を無効にする)）。別の観察: mise 2026.9.17 は、設定・data・cache・HOME をすべて一時ディレクトリに
   向けても、最初の起動の移行処理でユーザの config.toml を読みに行く（読むだけで、更新時刻と中身は変わらなかった）。
 - 出どころ: 2026-10-01。ユーザの判断。Organizer の承認。
 - 追記（2026-12-29。docs/package.md から移した実測と条件）:
@@ -188,7 +189,8 @@ tag と Release と資産は release に置く。固定と導入の今の形の�
 - 追記（2026-12-29。docs/package.md から移した事実）: 止める形は 3 つ重ね、どれも効く範囲がほかで覆えない。(1) 届けた bootstrap が
   `unset PYTHONPATH` と同じ行で変数を export する（bootstrap 自身の mise where・install と、起動する harness とその子に効く）。(2) harness が
   process の頭で `pin::mise::keep_versions_host_off()` を呼ぶ。(3) `mise use -g` の前にユーザのグローバルの設定を案内する（`mise use -g`・
-  `mise upgrade` と、ユーザがリポジトリの中で手で打つ mise に効くのはこれだけで、ハーネスはユーザの設定を書かない）。ユーザの環境の値
+  `mise upgrade` と、ユーザがリポジトリの中で手で打つ mise に効くのはこれだけで、ハーネスはユーザの設定を書かない。クラウドのセッションは
+  例外）。ユーザの環境の値
   （true）も上書きする。届ける中身が [tools] だけであることは判定表 crates/agents-harness/tests/lib_delivery.rs が見る。
 
 # prerelease のバージョンは固定に使えず、sync と init が拒む
@@ -928,4 +930,21 @@ tag と Release と資産は release に置く。固定と導入の今の形の�
   コマンドの引数をハーネスの名前に限るだけにする（インストールの後の解決で、ほかの名前を送る）。`versions_host_exclude` に
   リポジトリの名前を並べる（除く側の一覧なので、漏れた名前が送られる）。Release のアーカイブを `http:` backend で取得する
   （attestation を確認しない）。
+- 出どころ: 2027-01-01。案は Worker が出した。
+
+# クラウドのセッションでは mise のグローバルの設定で versions host を無効にする
+
+- 症状（実測）: クラウドのセッションでは、ハーネスが mise をインストールした後、エージェントのシェルの `MISE_USE_VERSIONS_HOST` は
+  未設定で、`mise settings get use_versions_host` は `true` だった（2027-01-01、Claude Code 2.1.358、mise 2026.12.22）。隔離した設定で
+  架空の `github:` のツールを宣言したリポジトリでは、`install`・`exec`・`ls`・`ls --current`・`outdated`・`current`・`env`・`where`・`which`・
+  `upgrade --dry-run` のどれも、架空の名前を versions host に送った（`MISE_LOG_FILE_LEVEL=trace` の要求の行）。`latest`・`ls-remote`・`hook-env` は
+  送らなかった。グローバルの設定に `use_versions_host = false` を書くと、確認したコマンドは versions host に接続しなかった。変数
+  `MISE_USE_VERSIONS_HOST=true` は設定より優先され、`MISE_NO_CONFIG=1` はグローバルの設定も読まない。`mise settings ls` はファイルに書かれた
+  値だけを出し、環境変数の値を出さない。
+- 決定: クラウドのセッションでは、bootstrap が mise のグローバルの設定に `use_versions_host = false` を書く。値がすでに書かれていれば
+  変えない。ハーネスが出すインストールのコマンドは、ハーネスが宣言するツールについては、開始時のインストールと同じ形にする。
+  手順は [docs/distribution.md / クラウドのセッション](../distribution.md#クラウドのセッション)にある。
+- 理由と却下した案: 「ハーネスはユーザの設定を書かない」の例外にする。クラウドのコンテナにはユーザが手で設定を書く機会が無く、
+  エージェントの操作なしで private の名前を送らないことが要件である。却下した案: SessionStart のフックの `CLAUDE_ENV_FILE` で変数を
+  渡す（届く範囲を確認していない。設定ファイルは、どのシェルの mise も読み、コンテナの再起動の後も残る）。
 - 出どころ: 2027-01-01。案は Worker が出した。

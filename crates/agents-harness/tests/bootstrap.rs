@@ -83,7 +83,7 @@ const BOOTSTRAP: &str = "src/agents_harness/bin/bootstrap";
 const REL: &str = ".agents/harness/bin/bootstrap";
 /// Upper limit of the line count (the design's "around 30 lines"; if exceeded, check whether something that could move
 /// into the package has crept in).
-const MAX_LINES: usize = 58;
+const MAX_LINES: usize = 60;
 /// What follows the install command in every notice, so that a reader does not add anything to it (the guard passes the
 /// exact command only).
 const ON_OWN_EN: &str =
@@ -103,6 +103,8 @@ echo "${MISE_NO_CONFIG-unset}" >> "$STATE/mise-noconfig.log"
 echo "${MISE_OVERRIDE_CONFIG_FILENAMES-unset} ${MISE_GLOBAL_CONFIG_FILE-unset} ${MISE_SYSTEM_CONFIG_DIR-unset} [${MISE_ENV-unset}] ${MISE_CEILING_PATHS-unset}" >> "$STATE/mise-files.log"
 case "$1" in where|install) [ -z "$MISE_NO_CONFIG" ] && grep -q '^<<<<<<<' .config/mise/conf.d/agents-harness.toml 2>/dev/null && { echo "mise ERROR Invalid TOML in config file" >&2; exit 1; };; esac
 case "$1" in
+settings) if [ "$2" = ls ]; then cat "$STATE/settings" 2>/dev/null; exit 0; fi
+  [ "$SETTINGS" != fail ] && echo "$3  $4 ~/.config/mise/config.toml" >> "$STATE/settings"; exit $? ;;
 where) [ -f "$STATE/installed" ] && echo "$STATE/place" && exit 0; exit 1 ;;
 install) if [ "$MODE" = ok ]; then touch "$STATE/installed"
     [ "$2" != --force ] || { cp "$STATE/recorder" "$STATE/place/harness" && chmod +x "$STATE/place/harness"; }; exit 0; fi; echo "mise ERROR 入れられない" >&2; exit 1 ;;
@@ -2296,6 +2298,64 @@ fn a_cloud_session_asks_the_versions_host_only_to_install_the_pinned_harness() {
     }
 }
 
+/// The two calls that write the setting, as `calls` shows them (run in `/`, so that no clone's settings are read).
+fn settings_calls() -> Vec<(String, String, String)> {
+    vec![
+        call("/ settings ls", "false", "unset"),
+        call("/ settings set use_versions_host false", "false", "unset"),
+    ]
+}
+
+/// In a cloud session the CLI and `hook session-start-tools` turn the versions host off in mise's global settings, in both
+/// shapes of the bootstrap, and keep a value that is already written. Outside a cloud session, and in a hook with a short
+/// timeout, nothing is written. A failing write is said in one line and the call goes on.
+#[test]
+fn a_cloud_session_turns_the_versions_host_off_in_the_global_settings_of_mise() {
+    let written = "use_versions_host  false ~/.config/mise/config.toml";
+    let kept = "use_versions_host  true ~/.config/mise/config.toml";
+    for (shape_name, shape) in [("derived", DERIVED), ("harness", HARNESS)] {
+        for (label, args, extra, before, want) in [
+            ("cli", &["version"][..], remote(), None, Some(written)),
+            (
+                "tools",
+                &["hook", "session-start-tools"][..],
+                remote(),
+                None,
+                Some(written),
+            ),
+            // A value that a person or a setup script wrote stays.
+            ("kept", &["version"][..], remote(), Some(kept), Some(kept)),
+            ("local", &["version"][..], Vec::new(), None, None),
+            ("short", &["hook", "session-start"][..], remote(), None, None),
+            ("guard", &["hook", "guard"][..], remote(), None, None),
+        ] {
+            let name = format!("{shape_name}-{label}");
+            let fake = Fake::new(&format!("remote-setting-{name}"), shape);
+            let file = fake.state.join("settings");
+            if let Some(line) = before {
+                fs::write(&file, format!("{line}\n")).expect("settings");
+            }
+            let done = fake.run_with(args, "{}", &fake.root, &extra);
+            let after = fs::read_to_string(&file).ok();
+            assert_eq!(after.as_deref().map(str::trim_end), want, "{name}: {}", trail(&done));
+        }
+        let fake = Fake::new(&format!("remote-setting-fail-{shape_name}"), shape);
+        let env = [remote(), vec![("SETTINGS", "fail".to_string())]].concat();
+        let done = fake.run_with(&["version"], "", &fake.root, &env);
+        let err = text(&done.stderr);
+        assert_eq!(
+            err.matches("use_versions_host=false").count(),
+            1,
+            "{shape_name}: {err:?}"
+        );
+        assert!(
+            text(&done.stdout).contains("args=version"),
+            "{shape_name}: {}",
+            trail(&done)
+        );
+    }
+}
+
 /// The hosts in the list of docs/distribution.md of what a cloud session has to allow: the names written before the dash of each
 /// item.
 fn documented_cloud_hosts() -> Vec<String> {
@@ -2490,7 +2550,11 @@ fn harness_repo_installs_the_declared_tools_before_the_build_in_a_cloud_session(
         (
             "cloud",
             remote(),
-            vec![call("install", "true", "unset"), call(BUILD_CMD, "false", "unset")],
+            [
+                settings_calls(),
+                vec![call("install", "true", "unset"), call(BUILD_CMD, "false", "unset")],
+            ]
+            .concat(),
         ),
         ("not cloud", Vec::new(), vec![call(BUILD_CMD, "false", "unset")]),
     ] {
@@ -2510,11 +2574,8 @@ fn harness_repo_installs_the_declared_tools_before_the_build_in_a_cloud_session(
             root.parent().expect("parent").display()
         );
         let files = fake.log("mise-files.log");
-        assert_eq!(
-            files.first().map(|line| *line == limited),
-            Some(want.len() == 2),
-            "{label}: {files:?}"
-        );
+        // The declarations are limited for the install only, which comes right before the build.
+        assert_eq!(files.contains(&limited), want.len() > 1, "{label}: {files:?}");
         // A hook with a short timeout neither installs nor builds.
         let short = Fake::new(
             &format!("remote-short-{}", want.len()),

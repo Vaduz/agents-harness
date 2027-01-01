@@ -98,7 +98,16 @@ pub fn harness_install() -> &'static Install {
 
 /// The command that installs the pinned version (typed inside the clone).
 pub fn install_command() -> String {
-    format!("mise install {}", pin::TOOL)
+    install_command_in(pin::mise::in_cloud_session())
+}
+
+/// In a cloud session the bootstrap installs it: a plain `mise install` there cannot fetch it.
+fn install_command_in(cloud: bool) -> String {
+    if cloud {
+        format!("{} install", crate::githooks::ENTRY)
+    } else {
+        format!("mise install {}", pin::TOOL)
+    }
 }
 
 /// The remediation when the pinned version cannot be launched. If conf.d is missing, fix that before installing.
@@ -201,4 +210,17 @@ pub fn run_placed(args: &[&str]) -> Option<Ran> {
     let mut argv = vec![program.as_str()];
     argv.extend_from_slice(args);
     Some(run(&argv, root()))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // Passing example: outside a cloud session mise installs the pin. In a cloud session that command cannot fetch it, and the
+    // bootstrap does.
+    #[test]
+    fn the_command_for_the_pinned_harness_fits_the_kind_of_session() {
+        assert_eq!(install_command_in(false), format!("mise install {}", pin::TOOL));
+        assert_eq!(install_command_in(true), ".agents/harness/bin/bootstrap install");
+    }
 }

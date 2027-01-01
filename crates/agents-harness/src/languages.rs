@@ -16,6 +16,7 @@ use std::path::Path;
 use crate::process;
 
 pub mod coverage;
+mod install;
 pub mod linters;
 pub mod node;
 pub mod size;

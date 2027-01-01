@@ -206,8 +206,9 @@ fn find_bun(name: &str, root: &Path) -> Result<String, Refusal> {
         return Err((
             msg!(
                 "node_checks.no_bun",
-                "{name} には bun が必要（インストールする: mise install bun）",
-                name = name
+                "{name} には bun が必要（インストールする: {install}）",
+                name = name,
+                install = languages::tools::install_hint(&["bun".to_string()])
             ),
             127,
         ));
