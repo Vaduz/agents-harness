@@ -1,5 +1,6 @@
 //! The cloud Workers this machine started, one file each under `<state>/agents-harness/cloud-workers/<repo>/`. The id and the address of a session are kept only here, never in the repository.
 //! Beside them, `root` remembers the Organizer's clone, as the tasks log does, and `clone-id` the id of that clone, so that the watch, which sees the whole machine, can tell whose records they are.
+//! The names of the directory and of these files are `records::io::files`'s, since `harness records` moves them with the other records.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -10,7 +11,7 @@ use crate::clone_place::here_of;
 use crate::message::io::dirs::{self, Dirs, ensure_private};
 use crate::message::io::store::write_private;
 use crate::msg;
-use crate::records::io::clone_id;
+use crate::records::io::files::{CLONE_ID, CLOUD, ROOT, cloud_name, remember_cloud};
 
 pub use crate::tasks::core::cloud::{is_cloud as is_name, name_of, number_of};
 
@@ -21,24 +22,10 @@ pub struct Record {
     pub address: String,
 }
 
-/// The directory of the records of every repository.
-const DIR: &str = "cloud-workers";
-
-/// The file beside the records that holds the path of the Organizer's clone.
-const ROOT: &str = "root";
-
-/// The file beside the records that holds the id of that clone. The claim of a key with nothing but these records is free for another clone to take, so the claim alone cannot say that they are not its own.
-const CLONE_ID: &str = "clone-id";
-
-/// The name of the record a file name stands for, if it is one.
-fn name_in(file: &str) -> Option<&str> {
-    file.strip_suffix(".json").filter(|name| is_name(name))
-}
-
 /// Every repository with a record on this machine: its key, and the names of its Workers in the order of the numbers. Only the names of the files are read, so a record that cannot be read is listed like the
 /// others, and no id or address of a session is loaded. A directory that cannot be read is left out.
 pub fn recorded(dirs: &Dirs) -> Vec<(String, Vec<String>)> {
-    let mut found: Vec<(String, Vec<String>)> = fs::read_dir(dirs.beside(DIR))
+    let mut found: Vec<(String, Vec<String>)> = fs::read_dir(dirs.beside(CLOUD))
         .into_iter()
         .flatten()
         .flatten()
@@ -46,7 +33,7 @@ pub fn recorded(dirs: &Dirs) -> Vec<(String, Vec<String>)> {
             let mut names: Vec<String> = fs::read_dir(repo.path())
                 .ok()?
                 .flatten()
-                .filter_map(|entry| name_in(entry.file_name().to_str()?).map(str::to_string))
+                .filter_map(|entry| cloud_name(entry.file_name().to_str()?).map(str::to_string))
                 .collect();
             names.sort_by_key(|name| number_of(name));
             (!names.is_empty()).then(|| (repo.file_name().to_string_lossy().to_string(), names))
@@ -67,7 +54,7 @@ pub fn clone_id_of(dirs: &Dirs, key: &str) -> Option<String> {
 }
 
 fn remembered(dirs: &Dirs, key: &str, file: &str) -> Option<String> {
-    let text = fs::read_to_string(dirs.beside(DIR).join(key).join(file)).ok()?;
+    let text = fs::read_to_string(dirs.beside(CLOUD).join(key).join(file)).ok()?;
     Some(text.trim().to_string())
 }
 
@@ -86,18 +73,14 @@ impl Records {
     /// The records of the repository of the clone at `root`.
     pub fn of(root: &Path) -> Result<Records, String> {
         Ok(Records {
-            dir: dirs::current()?.beside(DIR).join(here_of(root).repo),
+            dir: dirs::current()?.beside(CLOUD).join(here_of(root).repo),
         })
     }
 
     /// Remembers the Organizer's clone of this repository, and its id where it has one, beside the records.
     pub fn remember(&self, organizer_root: &Path) -> Result<(), String> {
         self.prepare()?;
-        write_private(&self.dir.join(ROOT), organizer_root.to_string_lossy().as_bytes())?;
-        match clone_id::read(organizer_root) {
-            Some(id) => write_private(&self.dir.join(CLONE_ID), id.as_bytes()),
-            None => Ok(()),
-        }
+        remember_cloud(&self.dir, organizer_root)
     }
 
     fn file(&self, name: &str) -> PathBuf {
@@ -125,7 +108,7 @@ impl Records {
             let path = entry
                 .map_err(|err| Self::unreadable(&self.dir, &err.to_string()))?
                 .path();
-            let Some(name) = path.file_name().and_then(|file| file.to_str()).and_then(name_in) else {
+            let Some(name) = path.file_name().and_then(|file| file.to_str()).and_then(cloud_name) else {
                 continue;
             };
             let text = fs::read_to_string(&path).map_err(|err| Self::unreadable(&path, &err.to_string()))?;

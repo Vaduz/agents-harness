@@ -143,7 +143,7 @@ pub fn hinted(dirs: &Dirs, view: &View) -> Vec<Found> {
             if found.source.from.as_deref() == Some(view.key.as_str()) {
                 return false;
             }
-            let only_schedule = found.counts.tasks == 0 && found.counts.sessions == 0;
+            let only_schedule = found.counts.tasks == 0 && found.counts.sessions == 0 && found.counts.cloud == 0;
             match found.matched {
                 Match::Certain => true,
                 Match::Possible(Reason::Copies | Reason::Origin) => !only_schedule,

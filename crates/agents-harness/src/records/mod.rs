@@ -11,7 +11,7 @@ use cli::args::{Request, read_request};
 pub fn description() -> String {
     msg!(
         "records.help",
-        "clone の外に保存した記録（担当・保管した会話・予定）が、どの clone のものかを表示し、移した・作り直したリポジトリの記録を引き継ぐか、退避する。
+        "clone の外に保存した記録（担当・保管した会話・予定・クラウドの Worker）が、どの clone のものかを表示し、移した・作り直したリポジトリの記録を引き継ぐか、退避する。
 
     harness records list
     harness records adopt <名前> [--check]
@@ -25,6 +25,7 @@ pub fn description() -> String {
 持ち主:
 - どれも Organizer の clone で実行する。adopt と set-aside はマシン全体の状態を変えるので、エージェントは、ユーザが同意してから実行する。
 - 記録の持ち主は、clone の git ディレクトリの agents-harness/repository-id と、clone の外の agents-harness/repos/<key>.json で決める。持ち主が別のリポジトリのとき、記録は表示せず、書き足さない。
+- クラウドの Worker の記録は、ここに同じ名前の記録があるときは引き継がず、退避に残す。どの出力にも、セッションの id とアドレスは出さない。
 - adopt は、記録の場所に別の clone があるときは引き継がない。この clone のものと確定できない記録は、予定の承認を引き継がない。
 - adopt と --check は、記録が一致する理由を表示する。一致するものが無い記録も、名前を指定すれば引き継ぐので、持ち主が確認してから実行する。
 - 誤って引き継いだときは、adopt が表示した <key>-before-adopt-<時刻> を adopt すると取り消せる。

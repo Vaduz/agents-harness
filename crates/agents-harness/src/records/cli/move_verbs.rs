@@ -1,6 +1,7 @@
 //! `harness records adopt` and `set-aside`. Each says what it did, or with `--check` what it would do (→ docs/decisions/records.md#記録を移すコマンドは持ち主の判断で-organizer-が実行する).
 
 use super::list::{counts_text, match_text, whose};
+use super::notes::notes;
 use super::{setup, stop};
 use crate::external_text::one_line;
 use crate::message::io::dirs::Dirs;
@@ -8,9 +9,9 @@ use crate::msg;
 use crate::records::core::matching::{Match, Reason};
 use crate::records::core::standing::{Standing, Why};
 use crate::records::io::files::under;
-use crate::records::io::moves::{confirm, set_aside, take};
+use crate::records::io::moves::{Taken, confirm, set_aside, take};
 use crate::records::io::notice::{owner_of, would_claim};
-use crate::records::io::plan::{Plan, Refusal, plan};
+use crate::records::io::plan::{Refusal, plan};
 use crate::records::io::undo::{Adoption, adoption, source_is_there, undo};
 use crate::records::io::view::View;
 
@@ -152,10 +153,11 @@ fn undo_verb(dirs: &Dirs, view: &View, name: &str, record: &Adoption, check: boo
             "{}",
             msg!(
                 "records.check_undo",
-                "{name} の引き継ぎを取り消す。{source} から入った行と会話 {count} 件を {key} から戻し、{source} をもう一度引き継げるようにする。引き継いだ後に書いた行は残る。",
+                "{name} の引き継ぎを取り消す。{source} から入った行と会話 {count} 件・クラウドの Worker {clouds} 個を {key} から戻し、{source} をもう一度引き継げるようにする。引き継いだ後に書いた行は残る。",
                 name = one_line(name),
                 source = source,
                 count = record.added.len(),
+                clouds = record.clouds.len(),
                 key = view.key
             )
         );
@@ -201,41 +203,6 @@ fn refusal_text(view: &View, name: &str, refusal: &Refusal) -> String {
     }
 }
 
-/// What there is to say about the approvals and the tasks of a plan.
-fn notes(plan: &Plan) -> Vec<String> {
-    let mut lines = Vec::new();
-    if plan.found.counts.schedule > 0 {
-        lines.push(if plan.certain() {
-            msg!("records.approvals_taken", "予定の承認も引き継ぐ。")
-        } else {
-            msg!(
-                "records.approvals_left",
-                "この clone のものと確定できないので、予定の承認は引き継がない。依頼は harness schedule approve で承認し直す。"
-            )
-        });
-    }
-    for (task, now) in &plan.hidden {
-        lines.push(msg!(
-            "records.hidden_task",
-            "{clone} の Issue {issue}（{phase}）は、同じ clone に後の割り当て（Issue {now}）があるので、一覧に出ない。",
-            clone = one_line(&task.clone),
-            issue = one_line(&task.issue),
-            phase = task.phase.label(),
-            now = one_line(now)
-        ));
-    }
-    for task in &plan.missing {
-        lines.push(msg!(
-            "records.missing_clone",
-            "{clone} の Issue {issue}（{phase}）の clone は、この clone の隣に無い。",
-            clone = one_line(&task.clone),
-            issue = one_line(&task.issue),
-            phase = task.phase.label()
-        ));
-    }
-    lines
-}
-
 pub fn adopt_verb(name: &str, check: bool) -> i32 {
     let (dirs, _here, view) = match setup() {
         Ok(setup) => setup,
@@ -263,6 +230,7 @@ pub fn adopt_verb(name: &str, check: bool) -> i32 {
     let matched = match_lines(match_text(plan.found.matched), plan.found.matched == Match::No);
     let say_match = || matched.iter().for_each(|line| println!("{line}"));
     // What becomes of the records already under the key comes before what is said of the other set: as part of the plan with `--check`, and on the standard error, like every first claim, once it has happened.
+    let mut kept_in = None;
     let done = if check {
         if view.standing == Standing::Unclaimed {
             println!("{}", would_claim(&view, under(&dirs, &view.key).counts()));
@@ -276,7 +244,8 @@ pub fn adopt_verb(name: &str, check: bool) -> i32 {
         )
     } else {
         match take(&dirs, &view, &plan) {
-            Ok((before, first)) => {
+            Ok(Taken { before, kept_as, first }) => {
+                kept_in = Some(kept_as);
                 if let Some(first) = first {
                     eprintln!("{first}");
                 }
@@ -296,7 +265,7 @@ pub fn adopt_verb(name: &str, check: bool) -> i32 {
         }
     };
     println!("{done}");
-    for line in notes(&plan) {
+    for line in notes(&plan, kept_in.as_deref()) {
         println!("{line}");
     }
     if check {

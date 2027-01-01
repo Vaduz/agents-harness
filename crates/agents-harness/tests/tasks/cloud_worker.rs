@@ -529,3 +529,32 @@ fn watch_shows_a_cloud_worker_without_its_task_where_tasks_are_off() {
     assert_eq!(json[0]["name"], "cloud-1");
     assert!(json[0].get("task").is_none(), "{json}");
 }
+
+// `workers list` needs a pane, so its side of `records` is here (→ docs/decisions/records.md#クラウドの-worker-の記録も移し名前が重なる分は移さない).
+#[test]
+fn workers_list_follows_the_cloud_records_through_set_aside_and_adopt() {
+    let Some(cloud) = Cloud::new("cloud-worker-records") else {
+        return;
+    };
+    cloud.organizer("workers add --cloud", 0);
+    cloud.organizer("tasks assign 712 --worker cloud-1", 0);
+    assert!(cloud.organizer("workers list", 0).contains("cloud-1"));
+    let aside = cloud.organizer("records set-aside", 0);
+    assert!(!aside.contains(SESSION), "{aside}");
+    // Failing: set aside, the Worker and its task are gone from the key.
+    assert!(!cloud.organizer("workers list", 0).contains("cloud-1"));
+    assert!(!cloud.organizer("tasks list", 0).contains("712"));
+    let name = aside
+        .split("set-aside/")
+        .nth(1)
+        .unwrap()
+        .split(|c: char| !(c.is_ascii_alphanumeric() || c == '-' || c == '_' || c == '.'))
+        .next()
+        .unwrap();
+    let adopted = cloud.organizer(&format!("records adopt {name}"), 0);
+    assert!(!adopted.contains(SESSION), "{adopted}");
+    // Passing: adopted, they are back, and the session takes messages.
+    let listed = cloud.organizer("workers list", 0);
+    assert!(listed.contains("cloud-1") && listed.contains("712"), "{listed}");
+    cloud.organizer("workers remove --worker cloud-1 --check", 1);
+}

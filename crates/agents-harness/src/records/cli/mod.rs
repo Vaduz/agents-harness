@@ -3,6 +3,7 @@
 pub mod args;
 pub mod list;
 pub mod move_verbs;
+mod notes;
 
 use crate::clone_place::{Here, here};
 use crate::message::io::dirs::{self, Dirs};
