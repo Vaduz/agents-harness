@@ -5,6 +5,7 @@
 //! reporting. The idle time is counted from the later of two moments: when the session became idle, and when the phase began (the assignment, or the rejection that sent the task back), and not while the message that carries
 //! it is still held for the Worker. The watch never reassigns or restarts: whose task it becomes is the Organizer's to decide, because the clone may hold work that is not committed.
 
+use super::cloud::is_cloud;
 use std::collections::BTreeMap;
 
 use super::event::{AlertKind, By, Event, Kind, Role};
@@ -61,6 +62,8 @@ pub fn due(
         return None;
     }
     match live {
+        // A cloud Worker has no session on this machine to be missed.
+        None if is_cloud(&task.clone) => None,
         None => (gone_ms? >= GONE_SECONDS * 1000 && !task.alerted.contains(&AlertKind::NoSession))
             .then_some(AlertKind::NoSession),
         Some(live) => {

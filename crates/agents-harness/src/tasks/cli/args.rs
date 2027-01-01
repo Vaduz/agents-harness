@@ -1,7 +1,12 @@
 //! The arguments of `harness tasks`.
 
 use crate::msg;
-use crate::tasks::core::forms::{one_line, parse_issue};
+
+mod cloud;
+mod parsed;
+
+use cloud::{report_request, take_request, worker_ref};
+use parsed::{parse, unknown};
 
 /// Where the text of a message comes from besides the one the command writes itself.
 #[derive(Debug, PartialEq, Eq, Clone)]
@@ -21,12 +26,19 @@ pub struct Common {
     pub record_only: Option<String>,
 }
 
+/// The Worker an assignment names: a clone of this machine by its number, or a cloud Worker by its name.
+#[derive(Debug, PartialEq, Eq, Clone)]
+pub enum WorkerRef {
+    Clone(u32),
+    Cloud(String),
+}
+
 #[derive(Debug, PartialEq, Eq)]
 pub enum Request {
     Help,
     Assign {
         issue: String,
-        worker: u32,
+        worker: WorkerRef,
         note: Option<String>,
         common: Common,
     },
@@ -51,134 +63,24 @@ pub enum Request {
         summary: Option<String>,
         common: Common,
     },
+    /// The report a Worker writes in its cloud session (`report --mark`).
+    CloudReport {
+        issue: String,
+        mark: String,
+        kind: crate::tasks::core::cloud::Kind,
+        summary: Option<String>,
+        common: Common,
+    },
+    Take {
+        issue: String,
+        /// How long to wait for something to take in, in minutes.
+        wait: u64,
+        check: bool,
+    },
     List {
         json: bool,
     },
     Brief,
-}
-
-fn unknown(arg: &str, verb: &str) -> String {
-    msg!(
-        "tasks.unknown_arg",
-        "知らない引数: {arg}（使えるフラグは harness tasks {verb} --help）",
-        arg = arg,
-        verb = verb
-    )
-}
-
-fn need_value(flag: &str) -> String {
-    msg!("tasks.need_value", "{flag} には値が要る", flag = flag)
-}
-
-/// The flags and values of one verb, read in the order written: `flags` take no value, `valued` take one; what is neither is a positional.
-struct Parsed {
-    flags: Vec<String>,
-    valued: Vec<(String, String)>,
-    positional: Vec<String>,
-}
-
-fn parse(args: &[String], verb: &str, flags: &[&str], valued: &[&str]) -> Result<Parsed, String> {
-    let mut out = Parsed {
-        flags: Vec::new(),
-        valued: Vec::new(),
-        positional: Vec::new(),
-    };
-    let mut index = 0;
-    while index < args.len() {
-        let arg = args[index].as_str();
-        if flags.contains(&arg) {
-            out.flags.push(arg.to_string());
-        } else if valued.contains(&arg) {
-            let value = args.get(index + 1).ok_or_else(|| need_value(arg))?;
-            out.valued.push((arg.to_string(), value.clone()));
-            index += 1;
-        } else if arg.starts_with("--") {
-            return Err(unknown(arg, verb));
-        } else {
-            out.positional.push(arg.to_string());
-        }
-        index += 1;
-    }
-    Ok(out)
-}
-
-impl Parsed {
-    fn flag(&self, name: &str) -> bool {
-        self.flags.iter().any(|flag| flag == name)
-    }
-
-    fn value(&self, name: &str) -> Option<&str> {
-        self.valued
-            .iter()
-            .rev()
-            .find(|(flag, _)| flag == name)
-            .map(|(_, value)| value.as_str())
-    }
-
-    fn issue(&self, verb: &str, required: bool) -> Result<Option<String>, String> {
-        match self.positional.as_slice() {
-            [] if required => Err(msg!(
-                "tasks.no_issue",
-                "Issue（番号か短い名前）を書く: harness tasks {verb} <Issue>",
-                verb = verb
-            )),
-            [] => Ok(None),
-            [one] => parse_issue(one).map(Some),
-            [_, extra, ..] => Err(unknown(extra, verb)),
-        }
-    }
-
-    fn common(&self) -> Result<Common, String> {
-        let record_only = match self.value("--record-only") {
-            Some(id) if crate::message::core::ids::is_message_id(id) => Some(id.to_string()),
-            Some(id) => {
-                return Err(msg!(
-                    "tasks.record_only_form",
-                    "--record-only の値（{id}）がメッセージの id の形でない",
-                    id = id
-                ));
-            }
-            None => None,
-        };
-        let extra = match (self.value("--body-file"), self.flag("--stdin")) {
-            (Some(_), true) => {
-                return Err(msg!(
-                    "tasks.both_bodies",
-                    "--body-file と --stdin は、どちらか 1 つだけ書く"
-                ));
-            }
-            (Some(path), false) => Extra::File(path.to_string()),
-            (None, true) => Extra::Stdin,
-            (None, false) => Extra::None,
-        };
-        Ok(Common {
-            extra,
-            check: self.flag("--check"),
-            record_only,
-        })
-    }
-
-    /// The value of `--head`: hex of 12 digits or more (the length a report records), in lower case.
-    fn head(&self) -> Result<Option<String>, String> {
-        self.value("--head")
-            .map(|text| {
-                let head = text.to_ascii_lowercase();
-                if head.len() >= 12 && head.chars().all(|ch| ch.is_ascii_hexdigit()) {
-                    Ok(head)
-                } else {
-                    Err(msg!(
-                        "tasks.head_form",
-                        "--head の値（{head}）が commit の形でない（12 桁以上の 16 進数）",
-                        head = text
-                    ))
-                }
-            })
-            .transpose()
-    }
-
-    fn line(&self, flag: &str) -> Result<Option<String>, String> {
-        self.value(flag).map(|text| one_line(flag, text)).transpose()
-    }
 }
 
 /// The verbs that only read and take no Issue: `list` (with `--json`) and `brief`.
@@ -202,7 +104,8 @@ fn valued_of(verb: &str) -> &'static [&'static str] {
     match verb {
         "assign" => &["--worker", "--note", "--body-file", "--record-only"],
         "reject" => &["--reason", "--body-file", "--record-only"],
-        "report" => &["--summary", "--body-file", "--record-only"],
+        "report" => &["--summary", "--body-file", "--record-only", "--mark"],
+        "take" => &["--wait"],
         "withdraw" => &["--reason"],
         "accept" => &["--head"],
         _ => &[],
@@ -241,7 +144,7 @@ pub fn read_request(args: &[String]) -> Result<Request, String> {
     let Some(verb) = args.first().map(String::as_str) else {
         return Err(msg!(
             "tasks.no_verb",
-            "動詞を書く（assign・accept・reject・withdraw・report・list・brief）。使い方は harness tasks --help"
+            "動詞を書く（assign・accept・reject・withdraw・report・take・list・brief）。使い方は harness tasks --help"
         ));
     };
     let rest = &args[1..];
@@ -252,17 +155,7 @@ pub fn read_request(args: &[String]) -> Result<Request, String> {
             let worker = parsed
                 .value("--worker")
                 .ok_or_else(|| msg!("tasks.no_worker", "--worker <番号> を書く"))?;
-            let worker = worker
-                .parse::<u32>()
-                .ok()
-                .filter(|number| *number >= 1)
-                .ok_or_else(|| {
-                    msg!(
-                        "tasks.worker_form",
-                        "--worker の値（{worker}）は 1 以上の整数で書く",
-                        worker = worker
-                    )
-                })?;
+            let worker = worker_ref(worker)?;
             Ok(Request::Assign {
                 issue: parsed.issue(verb, true)?.unwrap_or_default(),
                 worker,
@@ -299,18 +192,12 @@ pub fn read_request(args: &[String]) -> Result<Request, String> {
                 common: parsed.common()?,
             })
         }
-        "report" => {
-            let parsed = parse(rest, verb, &["--check", "--stdin"], valued_of(verb))?;
-            Ok(Request::Report {
-                issue: parsed.issue(verb, false)?,
-                summary: parsed.line("--summary")?,
-                common: parsed.common()?,
-            })
-        }
+        "report" => report_request(verb, rest),
+        "take" => take_request(verb, rest),
         "brief" | "list" => read_view(verb, rest),
         other => Err(msg!(
             "tasks.unknown_verb",
-            "知らない動詞: {verb}（assign・accept・reject・withdraw・report・list・brief）。使い方は harness tasks --help",
+            "知らない動詞: {verb}（assign・accept・reject・withdraw・report・take・list・brief）。使い方は harness tasks --help",
             verb = other
         )),
     }
@@ -338,7 +225,7 @@ mod tests {
             read(&format!("assign {}656 --worker 4", '#')),
             Ok(Request::Assign {
                 issue: "656".into(),
-                worker: 4,
+                worker: WorkerRef::Clone(4),
                 note: None,
                 common: none()
             })
@@ -405,6 +292,40 @@ mod tests {
     }
 
     #[test]
+    fn a_cloud_worker_is_named_and_its_report_carries_the_mark() {
+        let mark = "cloud-0123456789abcdef";
+        // Passing examples.
+        assert!(matches!(
+            read("assign 656 --worker cloud-1"),
+            Ok(Request::Assign { worker: WorkerRef::Cloud(name), .. }) if name == "cloud-1"
+        ));
+        assert!(matches!(
+            read(&format!("report 656 --mark {mark} --question --body-file f")),
+            Ok(Request::CloudReport { .. })
+        ));
+        assert_eq!(
+            read("take 656 --wait 30"),
+            Ok(Request::Take {
+                issue: "656".into(),
+                wait: 30,
+                check: false
+            })
+        );
+        // Failing examples.
+        for line in [
+            "assign 656 --worker cloud-0",
+            "report 656 --question",
+            "report --mark cloud-0123456789abcdef",
+            "report 656 --mark m-1-12345678",
+            "report 656 --mark cloud-0123456789abcdef --question --blocked",
+            "take",
+            "take 656 --wait x",
+        ] {
+            assert!(read(line).is_err(), "{line}");
+        }
+    }
+
+    #[test]
     fn the_mend_for_a_record_that_could_not_be_written_names_the_message() {
         let Ok(Request::Report { common, .. }) = read("report 656 --record-only m-1-12345678") else {
             panic!("not a report");
@@ -416,7 +337,9 @@ mod tests {
     fn help_after_a_verb_is_the_usage_and_never_reaches_a_verb() {
         // Passing: `--help` and `-h` after every verb, and the word `help` as the verb; the same for the check that keeps English off.
         // Failing: a value of a valued flag is a value, not help, and the word `help` after a verb is not help.
-        for verb in ["assign", "accept", "reject", "withdraw", "report", "list", "brief"] {
+        for verb in [
+            "assign", "accept", "reject", "withdraw", "report", "take", "list", "brief",
+        ] {
             for flag in ["--help", "-h"] {
                 let line = format!("{verb} {flag}");
                 assert_eq!(read(&line), Ok(Request::Help), "{line}");
@@ -455,7 +378,7 @@ mod tests {
     fn a_value_of_each_valued_flag_is_not_help_and_a_flag_of_another_verb_is_refused() {
         // Passing: for every flag in the table of a verb, `<verb> <flag> --help` has no help in it (the value is `--help`), and `<verb> <flag> x` reads.
         // Failing: the flag of another verb is refused, so a verb whose table lacks a flag is caught here.
-        for verb in ["assign", "reject", "report", "withdraw", "accept"] {
+        for verb in ["assign", "reject", "report", "withdraw", "accept", "take"] {
             assert!(!valued_of(verb).is_empty(), "{verb}");
             for flag in valued_of(verb) {
                 let words = vec![verb.to_string(), flag.to_string(), "--help".to_string()];

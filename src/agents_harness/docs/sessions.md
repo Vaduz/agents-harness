@@ -206,7 +206,8 @@ Organizer が `harness workers` で Worker の数を決め、必要な数だけ�
 - `add --cloud` が要るのは、claude.ai のログイン・GitHub の origin・PR の形（`[tasks] flow`）である。`--check` は、条件を確認して、何をするかと最初の文を表示するだけで、起動しない。
 - `claude` が失敗したとき、View のアドレスを出さなかったときは、記録せず、`claude` の出力を表示する。
 - 削除は `harness workers remove --worker cloud-1`。このマシンの記録を消すだけで、セッションは残る。セッションの一覧・archive・削除のコマンドは見つかっていないので、人が表示されたアドレスをブラウザで開いて行う。
-- `harness tasks` の割り当て・差し戻し・受け入れ、dashboard の行、`harness start` は、クラウドの Worker を扱わない。`[phase]` の `worker_add` と `worker_remove` は実行しない。
+- 担当は、このマシンの Worker と同じ `harness tasks` のコマンドで扱う（→ [クラウドのセッションの Worker の担当](./multi-agent.md#クラウドのセッションの-worker-の担当)）。終わっていない担当を持つ Worker は、`remove` が止める。`list` は担当も出す。
+- dashboard の行と `harness start` は、クラウドの Worker を扱わない。`[phase]` の `worker_add` と `worker_remove` は実行しない。クラウドの担当の `task_accept` も実行しない。
 
 Worker と数えるペイン:
 

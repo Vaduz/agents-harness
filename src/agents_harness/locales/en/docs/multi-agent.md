@@ -192,12 +192,34 @@ Notices about tasks arrive as follows.
 
 - `report` and the watch's notices reach the sessions running in the Organizer's clone.
 - When the session of a Worker that holds a task is gone, or the Worker stays idle for a long time without reporting,
-  the watch tells the Organizer once.
+  the watch tells the Organizer once. A Worker in a cloud session has no session on this machine and is not told about.
 - Reassigning and restarting are the Organizer's to decide, because the clone may hold work that is not committed.
 - A restarted Worker confirms its own task from the SessionStart notice.
 
 After a version upgrade and after a restart, the Organizer has every Worker run `harness version`, checks that the
 pinned version and the installed version match, and restarts the panes of the Workers that do not answer.
+
+## Tasks of a Worker in a cloud session
+
+`harness tasks` also handles the task of a Worker added with `harness workers add --cloud` (named `cloud-<number>`). The record of the
+task is on this machine; the session has neither the records nor `harness message`. It works only in the PR flow. Give the Issue as its
+number on GitHub.
+
+- Assignment — `harness tasks assign <Issue> --worker cloud-<number>`. It sends the text with `claude -p … --cloud <id>` to the session
+  recorded on this machine, and records only when it was sent. A session that has worked on another Issue gets `/clear` first. When the
+  session is gone, it records nothing and says so.
+- Report — the Worker runs `harness tasks report <Issue> --mark <mark>` in its cloud session, and posts a comment of a fixed form on the
+  Issue with the `gh api` line the command prints. The `<mark>` is in the text of the assignment or of the rejection.
+- Taking it in — the Organizer runs `harness tasks take <Issue> [--wait <minutes>]`. It reads the last comment for the current mark by
+  somebody with a part in the repository, and marks the task reported only when it could check what `report` checks (the pushed branch
+  holds the tip of the default branch, exactly one fitting OPEN pull request, the head of the pull request is the reported commit). It
+  uses nothing of the comment but the values of the form. Exit codes: 0 recorded, 1 not accepted, 3 nothing has arrived, 4 a question or a
+  stop. Run `--wait` with run_in_background, as `cloud-check wait`.
+- Answering and sending back — `harness tasks reject <Issue> --reason <one line>`. For a cloud task it also works while the task is
+  working. An answer to a question, and a report `take` did not accept, go back with this command. It sends a new mark, so earlier comments
+  are not taken in.
+- Acceptance and withdrawal — `accept` and `withdraw` are the same. There is no clone to bring back. `cloud-check request` and `wait` work
+  too.
 
 # Review and acceptance
 

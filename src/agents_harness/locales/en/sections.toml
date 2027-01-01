@@ -458,8 +458,15 @@ en_hash = "9d5e9186b136"
 file = "src/agents_harness/docs/multi-agent.md"
 ja = "割り当てと報告"
 en = "assignment-and-reports"
-ja_hash = "4cb7d7a87800"
-en_hash = "614021971736"
+ja_hash = "f0633ea1f912"
+en_hash = "5cb156197ba3"
+
+[[section]]
+file = "src/agents_harness/docs/multi-agent.md"
+ja = "クラウドのセッションの-worker-の担当"
+en = "tasks-of-a-worker-in-a-cloud-session"
+ja_hash = "49bf88116c9d"
+en_hash = "eb487419d52c"
 
 [[section]]
 file = "src/agents_harness/docs/multi-agent.md"
@@ -934,8 +941,8 @@ en_hash = "9f964f51208f"
 file = "src/agents_harness/prompts/organizer.md"
 ja = "worker-の数"
 en = "the-number-of-workers"
-ja_hash = "17b270171a9b"
-en_hash = "7ff3f038707d"
+ja_hash = "b40982425d20"
+en_hash = "38451cc5f4ae"
 
 [[section]]
 file = "src/agents_harness/prompts/organizer.md"
@@ -1125,6 +1132,13 @@ ja = "merge-の後"
 en = "after-the-merge"
 ja_hash = "f32b7345f077"
 en_hash = "86fdcfe0c696"
+
+[[section]]
+file = "src/agents_harness/prompts/worker.md"
+ja = "クラウドのセッションの-worker"
+en = "a-worker-in-a-cloud-session"
+ja_hash = "770cd9959ec8"
+en_hash = "3ac44b8da38a"
 
 [[section]]
 file = "src/agents_harness/prompts/worker.md"
@@ -2040,8 +2054,8 @@ en_hash = "6a97fcfac925"
 file = "src/agents_harness/docs/sessions.md"
 ja = "worker-の数"
 en = "the-number-of-workers"
-ja_hash = "5f6f33f903c1"
-en_hash = "847545e5ba31"
+ja_hash = "81d2c81a36ee"
+en_hash = "7d635287f947"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"

@@ -12,6 +12,7 @@ mod organizer_clone;
 mod cases {
     mod brief;
     mod cloud_check;
+    mod cloud_worker;
     mod phase;
     mod pr_flow;
     mod round;

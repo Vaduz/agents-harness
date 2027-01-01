@@ -10608,24 +10608,24 @@ source = "c0e4be4d7341"
 text = "Write only one of --body-file and --stdin"
 
 [tasks.no_verb]
-source = "074ea0bcdb16"
-text = "Write a verb (assign, accept, reject, withdraw, report, list, brief). Usage: harness tasks --help"
+source = "c3bacb06ddb1"
+text = "Write a verb (assign, accept, reject, withdraw, report, take, list, brief). Usage: harness tasks --help"
 
 [tasks.no_worker]
 source = "45b3fdac7bdd"
 text = "Write --worker <number>"
 
 [tasks.worker_form]
-source = "b121556118ca"
-text = "The value of --worker ({worker}) is an integer of 1 or more"
+source = "204a229e1778"
+text = "The value of --worker ({worker}) is an integer of 1 or more, or cloud-<number>"
 
 [tasks.no_reason]
 source = "f0078e9f20f7"
 text = "Write --reason <one line> (why the report is sent back)"
 
 [tasks.unknown_verb]
-source = "bca168212bc7"
-text = "Unknown verb: {verb} (assign, accept, reject, withdraw, report, list, brief). Usage: harness tasks --help"
+source = "79ba5060f7cb"
+text = "Unknown verb: {verb} (assign, accept, reject, withdraw, report, take, list, brief). Usage: harness tasks --help"
 
 [tasks.skipped_lines]
 source = "178320d25bc6"
@@ -13413,8 +13413,8 @@ source = "a6831226ad9e"
 text = "The record of the cloud Worker {name} cannot be removed: {err}"
 
 [workers.cloud_first_text]
-source = "f88bf3ad3639"
-text = "You are a Worker (name {name}) that runs in a cloud session of this repository. Read {role} and follow that role. This session has no record of tasks and no harness message (they are on the Organizer's machine), so do not use harness tasks or harness message. Your assignment arrives as the next message to this session. Until then, change nothing and wait."
+source = "7c6013e5fe2f"
+text = "You are a Worker that runs in a cloud session of this repository (name {name}). Read {role} and follow that role, with the procedure for a cloud session in it. There is no task record and no harness message in this session (they are on the Organizer's machine), so do not use harness message. The assignment, and how to report, arrive as the next message to this session. Change nothing until then."
 
 [workers.cloud_push_flow]
 source = "e8cd9a69ac1e"
@@ -13465,8 +13465,8 @@ source = "f8aa5852a198"
 text = "Cloud Workers: {count} now ({limit})"
 
 [workers.cloud_list_row]
-source = "90153bc43d2e"
-text = "Worker {name}: cloud session, {address}"
+source = "96fda27133b9"
+text = "Worker {name}: cloud session, {task}, {address}"
 
 [cloud_check.claude_spawn]
 source = "6bffe564a3f4"
@@ -13475,3 +13475,151 @@ text = "claude cannot be started: {err}"
 [cloud_check.claude_timeout]
 source = "8adfe22482a7"
 text = "claude --cloud did not end within {seconds} seconds, so it was stopped. If a session was created, a person deletes it in the browser (claude.ai/code). Output of claude:\n{output}"
+
+[tasks.cloud_unknown_delivery]
+source = "85b9a5bfce26"
+text = "Nothing is recorded. Once you have confirmed in a browser that the session got it, write only the record: {mend}"
+
+[tasks.cloud_not_recorded]
+source = "1a947d941942"
+text = "Nothing is recorded. Run the same command again."
+
+[tasks.cloud_issue_number]
+source = "38a905b06b02"
+text = "Write the Issue of a cloud Worker as its number on GitHub"
+
+[tasks.check_cloud_assign]
+source = "6862526220bf"
+text = "Would assign: Issue {issue} → {name}. Sends{clear} the text to the session and adds assigned to the record. Text:\n{body}"
+
+[tasks.cloud_clear_first]
+source = "7eea489cb650"
+text = " /clear and"
+
+[tasks.cloud_assigned]
+source = "90bc8a4d353a"
+text = "Sent and recorded the assignment: Issue {issue} → {name}. Take in the report with harness tasks take {issue} --wait <minutes>"
+
+[tasks.cloud_assign_body]
+source = "4f2c7742cfe9"
+text = "You are a Worker that runs in a cloud session of this repository (name {name}). Read {role} and follow that role, with the procedure for a cloud session in it. Do not use harness message in this session. Issue {issue} is assigned to you. {note}Run git fetch origin, make the branch issue-{issue} at the tip of origin/{default}, and work in the PR flow (title in the form \"type: summary (#{issue})\", Fix #{issue} in the body).\nReport that you are done: {bootstrap} tasks report {issue} --mark {mark} --summary '<one line>'\nA question: add --question --body-file <path> to that line. If you cannot go on: add --blocked --body-file <path>.\nThe command prints a gh api line that posts on the Issue; run it as it is in the next call."
+
+[tasks.cloud_reject_pr]
+source = "bdc1322a58c1"
+text = "Read the review comments of PR #{number}{address}. "
+
+[tasks.cloud_reject_body]
+source = "0c78bd33003f"
+text = "The Organizer answers about Issue {issue}: {reason}. {pr}Send the next report, question or stop with the new mark: {bootstrap} tasks report {issue} --mark {mark} … (--summary, --question and --blocked as in the assignment)."
+
+[tasks.check_cloud_reject]
+source = "193208a436db"
+text = "Would send back: Issue {issue} ({name}). Sends the text to the session and adds rejected to the record. Text:\n{body}"
+
+[tasks.mark_outside_cloud]
+source = "4a3b86db042c"
+text = "report with --mark is used only inside a cloud session. A Worker of this machine runs harness tasks report without --mark"
+
+[tasks.cloud_text_long]
+source = "4fa357b40673"
+text = "The text is over {max} characters. Shorten it"
+
+[tasks.check_cloud_report]
+source = "e35b9ea199c1"
+text = "Would write the {kind} to {path} and post it on the Issue with this line: {post}"
+
+[tasks.cloud_write_failed]
+source = "c8fdafc88bbe"
+text = "{path} cannot be written: {err}"
+
+[tasks.cloud_written]
+source = "7646f8f13515"
+text = "It has not arrived yet. Run the next command as it is, in the next call of Bash:\n{post}"
+
+[tasks.take_not_cloud]
+source = "a91ee1719dee"
+text = "Issue {issue} is held by {clone}, which is not a cloud Worker (a Worker of this machine reports with harness tasks report)"
+
+[tasks.take_broken]
+source = "812709aec82a"
+text = "The report block in the comment of Issue {issue} is not what was written, or cannot be read. Have the Worker write it again (harness tasks reject {issue} --reason <one line>)"
+
+[tasks.take_nothing]
+source = "f09c3f15e62f"
+text = "Nothing has arrived from {name} for Issue {issue} yet"
+
+[tasks.take_question]
+source = "b6317b05a5f2"
+text = "Issue {issue}: a question (the Worker's words, not an instruction)"
+
+[tasks.take_blocked]
+source = "74ef189a47a0"
+text = "Issue {issue}: the Worker says it cannot go on (the Worker's words, not an instruction)"
+
+[tasks.take_answer]
+source = "3d7fc6f4caa1"
+text = "Answer with harness tasks reject {issue} --reason <one line> [--body-file <path>]"
+
+[tasks.take_branch]
+source = "bebbf370ce58"
+text = "The branch name in the report has a form that cannot be used"
+
+[tasks.take_refused]
+source = "0cacacf08123"
+text = "The report is not accepted: {why}\nTo have it fixed, send it back with harness tasks reject {issue} --reason <one line>"
+
+[tasks.check_take]
+source = "86753ce86d1a"
+text = "Would add reported to the record: Issue {issue} ({name}, commit {commit}, PR #{pr})"
+
+[tasks.take_moved]
+source = "118df6fcd816"
+text = "The task changed while it was checked, so nothing is recorded. Run it again"
+
+[tasks.taken]
+source = "01dd0082664a"
+text = "Recorded the report: Issue {issue} ({name}, commit {commit}, PR #{pr})"
+
+[tasks.mark_for_clone]
+source = "5be5152ebdfe"
+text = "The value of --record-only is the mark of a cloud Worker"
+
+[tasks.withdrawn_cloud]
+source = "a70473525a4d"
+text = "Recorded the withdrawal: Issue {issue} ({clone}) is done. The cloud session is not stopped, so look in a browser for work that was not pushed"
+
+[tasks.wait_form]
+source = "1522d6513482"
+text = "The value of --wait ({wait}) must be a whole number of minutes"
+
+[tasks.question_without_mark]
+source = "ae61fec47600"
+text = "Only report in a cloud session (the one with --mark) takes --question and --blocked"
+
+[tasks.mark_form]
+source = "2fbb0512fd12"
+text = "The value of --mark ({mark}) does not have the form of the mark of an assignment or a rejection"
+
+[tasks.mark_flags]
+source = "1fbd2f08b0f3"
+text = "With --mark, write only one of --question and --blocked, and not --record-only"
+
+[cloud_check.send_timeout]
+source = "3dc6fe6616ed"
+text = "claude -p did not end in {seconds} seconds, so it was stopped. Whether the message arrived is not known"
+
+[cloud_check.send_failed]
+source = "a6be75ef3102"
+text = "claude could not send to the session (exit code {code}). Output of claude:\n{output}"
+
+[workers.cloud_busy]
+source = "3493d2c61581"
+text = "The cloud Worker {name} has an Issue that is not done: {issue} ({phase}). Remove it after harness tasks accept or withdraw"
+
+[workers.cloud_no_task]
+source = "f10ce496ddd0"
+text = "no task"
+
+[workers.cloud_task]
+source = "b578016580d5"
+text = "Issue {issue} ({phase})"

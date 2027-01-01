@@ -10,8 +10,7 @@ use crate::message::io::dirs::{self, ensure_private};
 use crate::message::io::store::write_private;
 use crate::msg;
 
-/// What the name of a cloud Worker starts with. It is not a number, so it is never read as the number of a clone.
-const PREFIX: &str = "cloud-";
+pub use crate::tasks::core::cloud::{is_cloud as is_name, name_of, number_of};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Record {
@@ -20,22 +19,11 @@ pub struct Record {
     pub address: String,
 }
 
-/// The number of a name (`cloud-2` is 2), or None when `text` is not the name of a cloud Worker.
-fn number_of(text: &str) -> Option<u32> {
-    let digits = text.strip_prefix(PREFIX)?;
-    let number: u32 = digits.parse().ok()?;
-    (number >= 1 && digits == number.to_string()).then_some(number)
-}
-
-pub fn is_name(text: &str) -> bool {
-    number_of(text).is_some()
-}
-
 /// The lowest name no record uses.
 pub fn next_name(records: &[Record]) -> String {
     let used: Vec<u32> = records.iter().filter_map(|record| number_of(&record.name)).collect();
     let number = (1..).find(|number| !used.contains(number)).unwrap_or(1);
-    format!("{PREFIX}{number}")
+    name_of(number)
 }
 
 pub struct Records {
@@ -131,18 +119,6 @@ impl Records {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn a_name_is_not_a_clone_number() {
-        // Passing examples.
-        for name in ["cloud-1", "cloud-12"] {
-            assert!(is_name(name), "{name}");
-        }
-        // Failing examples: a number, no number, zero, a leading zero, a sign, another prefix.
-        for text in ["2", "cloud-", "cloud-0", "cloud-01", "cloud-+1", "Cloud-1", "cloud1"] {
-            assert!(!is_name(text), "{text}");
-        }
-    }
 
     #[test]
     fn the_next_name_is_the_lowest_unused() {

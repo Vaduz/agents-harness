@@ -1846,7 +1846,7 @@ fn a_cloud_worker_is_started_once_recorded_and_forgotten() {
     let (_, list) = scene.harness("list");
     assert!(list.contains("クラウドの Worker: 今 1 個（最大 1）"), "{list}");
     assert!(
-        list.contains("Worker cloud-1: クラウドのセッション・https://claude.ai/code/session_FAKE01"),
+        list.contains("Worker cloud-1: クラウドのセッション・担当なし・https://claude.ai/code/session_FAKE01"),
         "{list}"
     );
     let (code, out) = scene.harness("add --cloud");

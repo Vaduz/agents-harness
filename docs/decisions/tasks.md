@@ -354,3 +354,25 @@ Worker の担当（どの clone がどの Issue を持ち、今どの段階か�
   - 失敗の確認のために、失敗する commit を作る案: Worker はチェックを通ったものだけを push する。失敗の確認は `--also` の失敗するコマンドで行い、commit の違いはテーブルテストで確認する。
 - 確認: `crates/agents-harness/src/cloud_check/core/judge/tests.rs`（別の commit・終了しない実行・0 でない終了コード・無い結果・関係者でない人の comment の対）、`crates/agents-harness/src/cloud_check/core/result/tests.rs`（編集されたブロックと、終わりの印の後の署名の対）、`crates/agents-harness/tests/tasks/cloud_check.rs`（偽の `gh` と `claude` で、`request` から runner と `wait` まで）。
 - 出どころ: 2027-01-01。ユーザの指示（チェックをクラウドで実行する）と、Organizer の測定と決定。
+
+# クラウドの Worker の担当は同じ記録に持ち、報告は Issue の comment から取り込む
+
+- 症状（実測、2027-01-01、1 件の Issue をクラウドの Worker に渡した試行）: `harness tasks` がクラウドの Worker を知らないので、割り当ては手で書いた本文を `claude -p` で送り、担当は記録されず、報告は PR の comment をその場で書いた script で待ち、`accept` が使えないので merge した head と報告した head を比べるものが無かった。
+- 決定:
+  - 担当は、同じ追記だけの記録に持つ。clone の欄は名前 `cloud-<番号>`、番号の欄は 1000 を足した値で、どの clone の番号でもない。メッセージの id の欄には、送るたびに作る `cloud-<16 桁>` の mark を持つ。キーと event は足さないので、前の版の harness は記録を読み飛ばさない。
+  - `assign` と `reject` は、`harness workers add --cloud` がこのマシンのこのリポジトリに記録したセッションにだけ、`claude -p … --cloud <id>` で送る。送れたときだけ記録する。
+  - 報告・質問・停止の連絡は、セッションで `tasks report <Issue> --mark <mark>` が書く comment を、Worker が `gh api` で Issue に投稿する。形は `cloud-check` の印と digest で（→ [PR のチェックはクラウドのセッションで実行し、印と digest の付いた結果を読む](#pr-のチェックはクラウドのセッションで実行し印と-digest-の付いた結果を読む)）、読み書きは `crates/agents-harness/src/marked.rs` の 1 つである。
+  - `tasks take` は、関係者が書いた、今の mark の最後のブロックを読む。報告は `report` と同じ判定（`judge_report`）を、Organizer の clone から見える値で行う。
+  - `reject` は、クラウドの担当では作業中にも使える。質問への返事と、`take` が受け付けなかった報告の返しに使う。
+  - watch は、クラウドの担当に「セッションが無い」の知らせを出さない。
+- `harness tasks:*` は確認なしに実行できる規則で、`assign` と `reject` はこのマシンの外に本文を送る。受け入れる理由: 宛先は記録にあるセッションだけで、引数から id やアドレスを取らない。記録を足せるのは `workers add --cloud` で、設定の `max_cloud_workers`（既定 0）を commit したリポジトリに限る。送り先はユーザ自身の claude.ai のアカウントのセッションで、本文は Organizer がこのマシンの Worker に送るものと同じ範囲である。
+- 理由と却下した案:
+  - 担当の記録に cloud の欄か event を足す案: 前の版の harness は、知らないキーを持つ行を読めない行に数える。
+  - Worker が comment を手で書く案: モデルは本文を書き換えることがあり、どの commit の報告かを機械で確かめられない。digest はコマンドが作る。
+  - harness が comment を投稿する案: 「ハーネスは GitHub を読むだけ」の決定を変える。
+  - 報告を PR の comment にする案: 質問と停止の連絡は、PR を出す前に起きる。
+  - 返事のための新しい動詞を足す案: 記録の event が増えるか、記録の無い送信になる。`reject` は本文を送り、mark を替える。
+  - `take` が `claude -p` の行を表示して手で送る案: 手で送る作業が残り、mark が替わらないので、同じ質問を何度も読む。
+- 確認: `crates/agents-harness/tests/tasks/cloud_worker.rs`（代わりの `claude` と `gh` で、割り当てから受け入れまで。関係者でない人・書き換えられたブロック・head の違う PR・差し戻しの後の古い報告・セッションが無いときの対）、`crates/agents-harness/src/tasks/core/cloud.rs` と `crates/agents-harness/src/marked.rs` の試験。前の版（3.1.0）の `harness tasks list` が、この形の行を含む記録を読めることは、2027-01-02 に手で確認した。実物の `cloud-1` での確認は、受け入れのときに Organizer が行う。
+- 出どころ: 2027-01-01。クラウドの Worker をコマンドから使うというユーザの決定と、上の試行。
+

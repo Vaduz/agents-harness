@@ -46,6 +46,7 @@ mod layering;
 mod lint;
 mod malloc;
 mod markdown;
+mod marked;
 mod message;
 mod mise_env;
 mod named_paths;

@@ -5,6 +5,7 @@ use super::phase::after_finish;
 use super::session::plan;
 use super::session::refused;
 use crate::msg;
+use crate::tasks::core::cloud::is_cloud;
 use crate::tasks::core::event::Kind;
 use crate::tasks::core::flow::Flow;
 use crate::tasks::core::pr::{PrView, refuse_accept};
@@ -77,12 +78,21 @@ pub fn finish(issue: &str, withdraw: Option<Option<String>>, check: bool, head: 
                 clone = task.clone
             )
         } else {
-            msg!(
-                "tasks.withdrawn",
-                "取り下げを記録した: Issue {issue}（{clone}）は終了。割り当て直す前に、clone に作業途中の変更が残っていないかを確認する",
-                issue = issue,
-                clone = task.clone
-            )
+            if is_cloud(&task.clone) {
+                msg!(
+                    "tasks.withdrawn_cloud",
+                    "取り下げを記録した: Issue {issue}（{clone}）は終了。クラウドのセッションは止まらないので、push していない作業があるかをブラウザで確認する",
+                    issue = issue,
+                    clone = task.clone
+                )
+            } else {
+                msg!(
+                    "tasks.withdrawn",
+                    "取り下げを記録した: Issue {issue}（{clone}）は終了。割り当て直す前に、clone に作業途中の変更が残っていないかを確認する",
+                    issue = issue,
+                    clone = task.clone
+                )
+            }
         }
     );
     drop(held);
@@ -129,26 +139,31 @@ fn merged_pr(setup: &super::session::Setup, task: &Task, head: Option<&str>) -> 
 
 /// After the acceptance is recorded: the reset of the Worker's clone, and the word about a branch that is still on `origin` (the harness deletes no branch on GitHub; the Organizer types the line).
 fn reset_after_merge(setup: &super::session::Setup, task: &Task, pr: &PrView) {
+    // A cloud Worker has no clone here to bring back.
     let clone = crate::worker_clone::clone_dir(&setup.here.organizer_root, task.worker);
-    match reset(&clone, &pr.head_oid, task.branch.as_deref()) {
-        Outcome::Done { default, deleted } => println!(
-            "{}",
-            msg!(
-                "tasks.reset_done",
-                "Worker の clone を {default} の先頭に戻した（merge 済みの branch: {branch}）",
-                default = default,
-                branch = deleted.unwrap_or_else(|| "-".to_string())
-            )
-        ),
-        Outcome::Left { why, lines } => {
-            println!(
+    let outcome = (!is_cloud(&task.clone)).then(|| reset(&clone, &pr.head_oid, task.branch.as_deref()));
+    match outcome {
+        None => {}
+        Some(outcome) => match outcome {
+            Outcome::Done { default, deleted } => println!(
                 "{}",
-                msg!("tasks.reset_left", "Worker の clone は戻していない: {why}", why = why)
-            );
-            for line in lines {
-                println!("  {line}");
+                msg!(
+                    "tasks.reset_done",
+                    "Worker の clone を {default} の先頭に戻した（merge 済みの branch: {branch}）",
+                    default = default,
+                    branch = deleted.unwrap_or_else(|| "-".to_string())
+                )
+            ),
+            Outcome::Left { why, lines } => {
+                println!(
+                    "{}",
+                    msg!("tasks.reset_left", "Worker の clone は戻していない: {why}", why = why)
+                );
+                for line in lines {
+                    println!("  {line}");
+                }
             }
-        }
+        },
     }
     if let Some(branch) = task
         .branch

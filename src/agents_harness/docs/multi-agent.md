@@ -156,11 +156,28 @@ GraphQL が使えない環境（Claude Code のクラウドのセッション）
 担当の知らせは次のように届く。
 
 - `report` と watch の知らせは、Organizer の clone で動いているセッションに届く。
-- 担当中の Worker のセッションが無いときと、報告しないまま長く idle のときは、watch が Organizer に 1 回だけ知らせる。
+- 担当中の Worker のセッションが無いときと、報告しないまま長く idle のときは、watch が Organizer に 1 回だけ知らせる。クラウドのセッションの Worker は、このマシンにセッションが無いので、この知らせの対象でない。
 - 担当の付け替えと再起動は、Organizer が判断する。clone に作業途中の変更が残っている可能性があるためである。
 - 再起動した Worker は、SessionStart の知らせで自分の担当を確認する。
 
 バージョンアップした後と再起動した後は、Organizer が Worker 全員に `harness version` を実行させる。固定したバージョンと導入済みのバージョンが一致するかを確認し、答えない Worker のペインを再起動する。
+
+## クラウドのセッションの Worker の担当
+
+`harness workers add --cloud` で追加した Worker（名前は `cloud-<番号>`）の担当も、`harness tasks` が扱う。担当の記録はこのマシンにあり、
+セッションには記録も `harness message` も無い。PR の形だけで使える。Issue は GitHub の番号で指定する。
+
+- 割り当て — `harness tasks assign <Issue> --worker cloud-<番号>`。このマシンに記録したセッションに、`claude -p … --cloud <id>` で本文を送り、
+  送れたときだけ記録する。別の Issue を受け持ったセッションには、先に `/clear` を送る。セッションが無いときは、何も記録せず、そう表示する。
+- 報告 — Worker は、クラウドのセッションで `harness tasks report <Issue> --mark <mark>` を実行し、表示された `gh api` の行で、決まった形の
+  comment を Issue に投稿する。`<mark>` は、割り当てか差し戻しの本文にある。
+- 取り込み — Organizer は `harness tasks take <Issue> [--wait <分>]` を実行する。関係者が書いた、今の mark の最後の comment を読み、
+  `report` と同じ条件（push した branch が既定のブランチの先頭を含む・条件を満たす OPEN の PR がちょうど 1 つ・PR の head が報告の commit）を
+  確認できたときだけ、報告済みにする。comment の中の値のほかは使わない。終了コードは、0 記録した・1 受け付けない・3 まだ届いていない・
+  4 質問か停止の連絡。`--wait` は、`cloud-check wait` と同じく run_in_background で実行する。
+- 返事と差し戻し — `harness tasks reject <Issue> --reason <1 行>`。クラウドの担当は、作業中でも使える。質問への返事と、`take` が受け付けなかった
+  報告の返しも、このコマンドで送る。新しい mark を送るので、前の comment は取り込まれない。
+- 受け入れと取り下げ — `accept` と `withdraw` は同じである。戻す clone は無い。`cloud-check request` と `wait` も使える。
 
 # レビューと受け入れ
 

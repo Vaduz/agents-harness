@@ -10,9 +10,7 @@ use crate::tasks::io::github::{
 
 /// Judges the report of `issue` in the PR flow. Outside the sandbox it fetches the default branch and asks GitHub for the pull request; inside it decides from git alone (nothing can be fetched, and GitHub is not reachable) and the
 /// judgement says what it did not verify. Err is the reason to refuse the report.
-pub(super) fn judge_pr(setup: &Setup, issue: &str) -> Result<Judged, String> {
-    let root = &setup.here.root;
-    let sandboxed = setup.sender.sandboxed;
+pub(super) fn judge_pr(root: &std::path::Path, sandboxed: bool, issue: &str) -> Result<Judged, String> {
     if let Some(blocked) = (!sandboxed).then(|| obstacle(&ability(root, false))).flatten() {
         return Err(obstacle_text(&blocked));
     }
@@ -61,5 +59,5 @@ pub(super) fn judged_for(setup: &Setup, task: &crate::tasks::core::state::Task) 
     if let Some(warning) = flow_warning(&setup.here.root, task.flow) {
         eprintln!("{warning}");
     }
-    judge_pr(setup, &task.issue).map(Some)
+    judge_pr(&setup.here.root, setup.sender.sandboxed, &task.issue).map(Some)
 }
