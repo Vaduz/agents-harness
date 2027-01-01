@@ -295,6 +295,7 @@ doctor の項目 GH-token は、token が渡っているかを確認する。
 
 - 既定は on である。
 - on のときは、watch が、このマシンに Organizer のセッションがあり origin が GitHub のリポジトリを、約 1 分ごとに `gh` で読み、Issue と PR の新しいコメントと review を Organizer へ通知する。
+  Organizer の clone が固定したバージョンが v3.3.0 より前のリポジトリは読まない（その版の guard は、エージェントが書いた文を記録しない）。
 - 通知に、GitHub に人が書いた文は入らない。このマシンのエージェントが書いた分は通知しない。
 - off のときは、GitHub へ何も尋ねない。値は、watch を起動したリポジトリの設定を使う。
 

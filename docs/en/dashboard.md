@@ -168,6 +168,7 @@ The notice about free disk space works as follows.
 The notice about writing on GitHub works as follows.
 
 - It covers each repository that has an Organizer session on this machine and an origin on GitHub. Reading needs `gh` with a login.
+- A repository whose Organizer clone is pinned to a version before v3.3.0 is not read: the guard of that version records nothing of what agents write. A repository without a pin (the harness repository) is read.
 - A notice holds what each one is, the number of the Issue or pull request, the relation of the writer to the repository (`author_association`), and the address. It holds no body, no title and no name of the writer.
 - What an agent on this machine wrote with `gh` is not told. The guard records a digest of the body of each `gh` command it lets through, outside the clones, and the watch compares with it. What is written in a browser or by a cloud session is told. A body the guard cannot read (made by a command substitution, or sent by a script) is told.
 - The comment with the result of `harness cloud-check` is not told: `harness cloud-check wait` waits for it.

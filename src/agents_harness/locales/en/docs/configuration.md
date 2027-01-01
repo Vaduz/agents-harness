@@ -398,6 +398,7 @@ section.
 
 - It is on by default.
 - When on, watch reads with `gh`, about once a minute, each repository that has an Organizer session on this machine and an origin on GitHub, and tells the Organizer about new comments and reviews on Issues and pull requests.
+  A repository whose Organizer clone is pinned to a version before v3.3.0 is not read (the guard of that version records nothing of what agents write).
 - The notice holds no text that somebody wrote on GitHub. What agents on this machine wrote is not told.
 - When off, GitHub is asked nothing. The value is the one of the repository watch was started in.
 

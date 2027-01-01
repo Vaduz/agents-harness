@@ -10,11 +10,23 @@ use std::sync::atomic::{AtomicU64, Ordering};
 pub use crate::github_news::core::written::Record;
 use crate::github_news::core::written::digest;
 use crate::message::io::dirs::Dirs;
+use crate::pin::files::read_version;
+use crate::pin::version::version_key;
 use crate::private_dir::ensure_private;
 
 /// The directory of the records.
 pub fn dir(dirs: &Dirs) -> PathBuf {
     dirs.beside("github-news").join("written")
+}
+
+/// The first release whose guard leaves records.
+pub const RECORDS_SINCE: &str = "v3.3.0";
+
+/// Whether what an agent of the clone at `root` writes is recorded: not when its pin is below `RECORDS_SINCE`. No pin (the harness repository) and a pin that cannot be read are not judged.
+pub fn recorded_by(root: &Path) -> bool {
+    let have = read_version(root).and_then(|pin| version_key(&pin));
+    have.zip(version_key(RECORDS_SINCE))
+        .is_none_or(|(have, since)| have >= since)
 }
 
 /// Writes one record for each of `bodies`, and removes the ones that have expired.

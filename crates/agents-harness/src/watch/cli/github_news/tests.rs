@@ -114,6 +114,27 @@ fn only_a_repository_on_github_with_an_organizer_session_is_asked_about() {
 }
 
 #[test]
+fn a_clone_pinned_before_the_records_is_not_asked_about() {
+    let mut table = Table::new();
+    // (the pin, how many requests). Failing examples: the release before the records. Passing examples: the first release with them, a newer one, no pin.
+    for (name, pin, asked) in [
+        ("old", Some("v3.2.0"), 0),
+        ("first", Some("v3.3.0"), 3),
+        ("newer", Some("v4.0.0"), 3),
+        ("none", None, 3),
+    ] {
+        let root = table.clone_of(name, &format!("https://github.com/o/{name}.git"));
+        if let Some(pin) = pin {
+            let conf = root.join(crate::pin::CONF_D);
+            fs::create_dir_all(conf.parent().unwrap()).unwrap();
+            fs::write(conf, format!("[tools]\n\"{}\" = \"{pin}\"\n", crate::pin::TOOL)).unwrap();
+        }
+        table.at(&root, 0);
+        assert_eq!(table.asked(), asked, "{name}");
+    }
+}
+
+#[test]
 fn a_failure_is_said_once_until_a_read_goes_well() {
     let mut table = Table::new();
     let root = table.clone_of("github", "https://github.com/o/n.git");

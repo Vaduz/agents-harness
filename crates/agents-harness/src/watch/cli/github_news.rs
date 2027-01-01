@@ -1,7 +1,8 @@
 //! The notices about GitHub: new comments and reviews, told to the Organizer of each repository (→ docs/decisions/github-news.md#watch-は-github-の新しいコメントと-review-を-organizer-へ知らせこのマシンのエージェントが書いた分は-guard-の記録で除く).
 //!
 //! The repositories are the ones the scheduled requests find: from the tasks logs and from the clones the sessions work in. Only one with an Organizer session and an origin on GitHub (`github.com`, or the host of
-//! `[watch] github_api`) is read, so a machine with no Organizer asks nothing, and the name of a repository goes to no other host. What is read and what is sent is `github_news`; this decides for which repository and says on the screen what went wrong, once until it goes well again.
+//! `[watch] github_api`) is read, and not one whose clone is pinned before the release that records what its agents write
+//! (`written::recorded_by`). So a machine with no Organizer asks nothing, and the name of a repository goes to no other host. What is read and what is sent is `github_news`; this decides for which repository and says on the screen what went wrong, once until it goes well again.
 //! `harness watch --once` never builds one of these.
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -143,6 +144,10 @@ fn serve(look: &Look, root: &Path, memory: &mut Memory, world: &mut dyn World, e
     let (true, Ok(place)) = (on_github, github_place(origin.as_deref())) else {
         return;
     };
+    // An older clone records nothing, so its Organizer would be told what its own agents wrote.
+    if !written::recorded_by(root) {
+        return;
+    }
     let Some(organizer) = world.organizer(root) else {
         return;
     };
