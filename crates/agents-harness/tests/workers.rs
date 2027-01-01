@@ -26,7 +26,7 @@ use common::{EVENT_LIMIT, Scratch, bin, git, git_as, text, write};
 /// The mock claude. With `MOCK_ASK` set it runs the command in `$MOCK_DIR/cmd` (output to `out`, exit code to `rc`, which appears whole: it is written aside and renamed, so that a reader never sees it empty); otherwise it takes the shape of the real process (argv[0] is
 /// `claude`) and waits, as a Worker does. A Worker first draws `$MOCK_DIR/claude-screen` (the folder confirmation of Claude Code), or its banner when there is no such file.
 const MOCK: &str = r#"#!/bin/bash
-if [ "$1 $2" = "auth status" ]; then echo '{"loggedIn": true, "authMethod": "claude.ai"}'; exit 0; fi
+if [ "$1 $2" = "auth status" ]; then cat "$MOCK_DIR/auth" 2>/dev/null || echo '{"loggedIn": true, "authMethod": "claude.ai"}'; exit 0; fi
 # The start of a cloud session: notes what it was started with and whether it has a terminal, then prints and ends as the test says.
 if [ "$1" = --cloud ]; then
   printf '%s\n' "$@" >> "$MOCK_DIR/cloud-args"
@@ -1746,11 +1746,11 @@ impl Scene {
 }
 
 /// The settings with a maximum of cloud Workers, committed: `workers` does not run on settings that differ from HEAD.
-fn allow_cloud(scene: &Scene, max: u32) {
+fn allow_cloud_with(scene: &Scene, max: u32, more: &str) {
     write(
         &scene.org,
         ".config/agent-harness.toml",
-        &format!("{}max_cloud_workers = {max}\n", launch_settings(1, 2)),
+        &format!("{}max_cloud_workers = {max}\n{more}", launch_settings(1, 2)),
     );
     git_as(
         &scene.org,
@@ -1781,7 +1781,7 @@ fn a_cloud_worker_is_started_once_recorded_and_forgotten() {
     assert!(!list.contains("クラウド"), "{list}");
     assert_eq!(list.lines().next(), before.lines().next(), "{list}");
 
-    allow_cloud(&scene, 1);
+    allow_cloud_with(&scene, 1, "");
     // An origin that is not on GitHub has no pull request, so no session is started.
     let local = scene.scratch.path.join("origin.git").display().to_string();
     git(&scene.org, &["remote", "set-url", "origin", &local]);
@@ -1789,6 +1789,23 @@ fn a_cloud_worker_is_started_once_recorded_and_forgotten() {
     assert_eq!(code, 1, "{out}");
     assert!(out.contains("GitHub"), "{out}");
     scene.on_github();
+    // Signed in, but not to claude.ai.
+    write(
+        &scene.scratch.path,
+        "auth",
+        r#"{"loggedIn": true, "authMethod": "apiKey"}"#,
+    );
+    let (code, out) = scene.harness("add --cloud");
+    assert_eq!(code, 1, "{out}");
+    assert!(out.contains("claude.ai にログインしていない"), "{out}");
+    fs::remove_file(scene.scratch.path.join("auth")).unwrap();
+    // The push flow has no pull request.
+    allow_cloud_with(&scene, 1, "[tasks]\nflow = \"push\"\n");
+    let (code, out) = scene.harness("add --cloud");
+    assert_eq!(code, 1, "{out}");
+    assert!(out.contains("PR の形だけ"), "{out}");
+    assert_eq!(scene.cloud_starts(), 0, "{out}");
+    allow_cloud_with(&scene, 1, "");
     let (code, out) = scene.harness("add --cloud --check");
     assert_eq!(code, 0, "{out}");
     assert!(

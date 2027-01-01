@@ -208,15 +208,6 @@ Organizer が `harness workers` で Worker の数を決め、必要な数だけ�
 - 削除は `harness workers remove --worker cloud-1`。このマシンの記録を消すだけで、セッションは残る。セッションの一覧・archive・削除のコマンドは見つかっていないので、人が表示されたアドレスをブラウザで開いて行う。
 - `harness tasks` の割り当て・差し戻し・受け入れ、dashboard の行、`harness start` は、クラウドの Worker を扱わない。`[phase]` の `worker_add` と `worker_remove` は実行しない。
 
-クラウドのセッションの Worker:
-
-- Worker は、claude.ai のクラウドのセッションでも動かせる。数の上限は `[launch]` の `max_cloud_workers`（既定 0）で、0 のときは 1 つも起動せず、`list` の出力も変わらない。`min_workers` と `max_workers` はこのマシンの Worker だけを数え、クラウドの Worker とは互いに数に入れない。
-- 追加は `harness workers add --cloud`。クラウドのセッションを 1 つ起動し（model は sonnet）、このマシンに記録する。最初の文はハーネスが持つ文で、役割プロンプトを読んで割り当てを待つように指示する。名前は `cloud-1` の形で、clone の番号とは別である。
-- `add --cloud` が要るのは、claude.ai のログイン・GitHub の origin・PR の形（`[tasks] flow`）である。`--check` は、条件を確認して、何をするかと最初の文を表示するだけで、起動しない。
-- `claude` が失敗したとき、View のアドレスを出さなかったときは、記録せず、`claude` の出力を表示する。
-- 削除は `harness workers remove --worker cloud-1`。このマシンの記録を消すだけで、セッションは残る。セッションの一覧・archive・削除のコマンドは見つかっていないので、人が表示されたアドレスをブラウザで開いて行う。
-- `harness tasks` の割り当て・差し戻し・受け入れ、dashboard の行、`harness start` は、クラウドの Worker を扱わない。`[phase]` の `worker_add` と `worker_remove` は実行しない。
-
 Worker と数えるペイン:
 
 - `add` と `start` が付けるペインのオプション `@agents-harness-worker` を持つペイン。エージェントが終了してシェルだけが残ったペインも数える。

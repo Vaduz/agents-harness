@@ -535,11 +535,15 @@ more. With 0, add none.
   no Worker is idle without an Issue. It does not count toward `min_workers` or `max_workers`. A cloud session uses the plan of
   the user.
 - The records of tasks and `harness message` do not reach a cloud session, so `harness tasks assign`, `reject` and `accept`
-  cannot be used. Send the assignment with `claude -p '<body>' --cloud <id> </dev/null`, where `<id>` is the `session_…` of the
-  address that `harness workers list` shows. Write in the body the number of the Issue, and that the work goes out in the PR
+  cannot be used. Send the assignment with `claude -p '<body>' --cloud <id> --output-format json </dev/null`, where `<id>` is the `session_…` of the
+  address that `harness workers list` shows. See from `ok` in the output and from the exit code whether it was sent (a missing
+  session gives `ok:false` and exit code 1). Write in the body the number of the Issue, and that the work goes out in the PR
   flow with a summary of completion as a comment on the Issue. Keep track yourself that the Issue is not given to another
   Worker.
-- One session can take one Issue after another. Before the next one, send `claude -p "/clear" --cloud <id> </dev/null`.
+- One session can take one Issue after another. Before the next one, send `/clear` the same way. After `/clear` the next body
+  is the first input the session sees and the instructions of its start are gone, so begin that body with this: it is a Worker
+  in a cloud session, it reads `src/agents_harness/prompts/worker.md`, and it does not use `harness tasks` or
+  `harness message`.
 - When you are done with a Worker, remove its record with
   `src/agents_harness/bin/bootstrap workers remove --worker cloud-<number>`, and ask the user to archive or delete the session
   in the browser (`remove` prints the address).
