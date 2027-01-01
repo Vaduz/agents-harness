@@ -104,7 +104,7 @@ pub fn run_capped(command: &mut Command, timeout: Duration, max_bytes: usize) ->
 mod tests {
     use super::*;
     use crate::process::test_exec::{self, scratch_with_sleeper, term_default};
-    use crate::test_support::{alive, gone};
+    use crate::test_support::{alive, appears, gone};
     use std::env;
     use std::fs;
     use std::thread;
@@ -227,7 +227,7 @@ mod tests {
             }
             _ => panic!("the child that ended within the limit was stopped"),
         };
-        assert!(alive(&sleeper), "run_group signalled the group of a reaped pid");
+        assert!(appears(&sleeper), "run_group signalled the group of a reaped pid");
         // SAFETY: kill sends one signal to the group this test started.
         unsafe { libc::kill(-pid, libc::SIGKILL) };
         let gone = Instant::now() + crate::test_support::EVENT_LIMIT;

@@ -304,7 +304,7 @@ pub fn spawn_detached(command: &mut Command, log: &Path) -> std::io::Result<u32>
 mod tests {
     use super::*;
     use crate::process::test_exec::{exists, scratch_with_sleeper, term_default};
-    use crate::test_support::{alive, gone};
+    use crate::test_support::{appears, gone};
     use std::env;
     use std::fs;
 
@@ -438,7 +438,7 @@ mod tests {
 
     #[test]
     fn stop_stops_what_the_ended_child_left_in_its_group_and_a_reaped_child_is_not_signalled() {
-        let (_base, sleeper) = scratch_with_sleeper("leftover");
+        let (base, sleeper) = scratch_with_sleeper("leftover");
         // Failing example: the child ends at once and leaves a grandchild in the group. `stop` sees the end (the zombie keeps the pid) and stops the grandchild.
         let (sender, _receiver) = std::sync::mpsc::channel();
         let mut command = Command::new("sh");
@@ -450,36 +450,43 @@ mod tests {
             assert!(Instant::now() < deadline);
             thread::sleep(Duration::from_millis(5));
         }
-        assert!(alive(&sleeper), "the grandchild was not left behind");
+        assert!(appears(&sleeper), "the grandchild was not left behind");
         assert!(
             !streaming.stop(crate::test_support::EVENT_LIMIT),
             "the child had ended; SIGKILL was reported for it"
         );
-        let gone = Instant::now() + crate::test_support::EVENT_LIMIT;
-        while alive(&sleeper) && Instant::now() < gone {
-            thread::sleep(Duration::from_millis(20));
-        }
-        assert!(!alive(&sleeper), "the grandchild left in the group stayed");
+        assert!(gone(&sleeper), "the grandchild left in the group stayed");
         // Passing example: once `try_wait` has reaped the child, `stop` sends nothing (the number may be someone else's), so a grandchild left in the group
-        // keeps running. It is stopped here by hand.
-        let (sender, _receiver) = std::sync::mpsc::channel();
+        // keeps running. A process that got a signal can still be seen for a moment, so it is not looked for: it is asked to answer after `stop`, which a
+        // signalled process cannot do. The grandchild is a subshell (no `exec`) that waits for a line from a pipe and then writes one.
+        let request = base.join("request");
+        assert!(Command::new("mkfifo").arg(&request).status().expect("mkfifo").success());
+        let (sender, receiver) = std::sync::mpsc::channel();
         let mut command = Command::new("sh");
-        command.args(["-c", &format!("\"{}\" 600 & exit 0", sleeper.display())]);
+        command.args(["-c", "(read line < \"$0\"; echo answered) & exit 0"]);
+        command.arg(&request);
+        term_default(&mut command);
         let mut streaming = stream(&mut command, sender).expect("start");
-        let pid = streaming.pid();
         let deadline = Instant::now() + crate::test_support::EVENT_LIMIT;
         while streaming.try_wait().is_none() {
             assert!(Instant::now() < deadline);
             thread::sleep(Duration::from_millis(5));
         }
         assert!(!streaming.stop(Duration::from_millis(200)));
-        assert!(alive(&sleeper), "stop signalled the group of a reaped pid");
-        // SAFETY: kill sends one signal to the group this test started.
-        unsafe { libc::kill(-(pid as i32), libc::SIGKILL) };
-        let gone = Instant::now() + crate::test_support::EVENT_LIMIT;
-        while alive(&sleeper) && Instant::now() < gone {
-            thread::sleep(Duration::from_millis(20));
-        }
+        // Opened for reading too, so that the open does not wait for the other end, and kept open until the answer is there.
+        let mut pipe = fs::OpenOptions::new()
+            .read(true)
+            .write(true)
+            .open(&request)
+            .expect("open the pipe");
+        std::io::Write::write_all(&mut pipe, b"go\n").expect("ask");
+        assert_eq!(
+            receiver
+                .recv_timeout(crate::test_support::EVENT_LIMIT)
+                .map(|line| line.text),
+            Ok("answered".to_string()),
+            "stop signalled the group of a reaped pid, or the grandchild was not started"
+        );
     }
 
     #[test]
@@ -547,11 +554,7 @@ mod tests {
         let mut command = Command::new("sh");
         command.args(["-c", &format!("\"{}\" 600", sleeper.display())]);
         let talk = interactive(&mut command).expect("start");
-        let until = Instant::now() + crate::test_support::EVENT_LIMIT;
-        while !alive(&sleeper) {
-            assert!(Instant::now() < until, "the child did not start");
-            thread::sleep(Duration::from_millis(5));
-        }
+        assert!(appears(&sleeper), "the child did not start");
         talk.finish(Duration::from_millis(200));
         assert!(gone(&sleeper), "the child that does not end stayed");
     }
@@ -616,13 +619,9 @@ mod tests {
         // SAFETY: getpgrp only reads the group of this process.
         let mine = unsafe { libc::getpgrp() };
         assert_ne!(mine, pid as i32);
-        assert!(alive(&sleeper));
+        assert!(appears(&sleeper));
         // SAFETY: kill sends one signal to a process this test started.
         unsafe { libc::kill(pid as i32, libc::SIGKILL) };
-        let gone = Instant::now() + crate::test_support::EVENT_LIMIT;
-        while alive(&sleeper) && Instant::now() < gone {
-            thread::sleep(Duration::from_millis(20));
-        }
-        assert!(!alive(&sleeper));
+        assert!(gone(&sleeper));
     }
 }

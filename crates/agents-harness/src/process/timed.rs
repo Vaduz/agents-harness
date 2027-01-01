@@ -210,7 +210,7 @@ mod tests {
             Err(Failure::Timeout)
         ));
         assert!(
-            crate::test_support::alive(&sleeper),
+            crate::test_support::appears(&sleeper),
             "run_prepared stopped more than the child"
         );
         let _ = Command::new("pkill").arg("-KILL").arg("-f").arg(&sleeper).status();
@@ -252,7 +252,7 @@ mod tests {
             );
             // The holder is left running (a command that ended on its own is not a reason to stop what it started). It is stopped by hand here.
             assert!(
-                crate::test_support::alive(&sleeper),
+                crate::test_support::appears(&sleeper),
                 "grouped={grouped}: the holder was stopped"
             );
             let _ = Command::new("pkill").arg("-KILL").arg("-f").arg(&sleeper).status();

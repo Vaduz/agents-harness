@@ -259,6 +259,49 @@ pub fn gone(marker: &std::path::Path) -> bool {
     !alive(marker)
 }
 
+/// Whether a process that was started as `program` (its first argument is the path) is there, with one look. A shell that only names the path in its script
+/// does not count, and neither does the copy of that shell before its `exec`.
+fn runs(program: &std::path::Path) -> bool {
+    use std::os::unix::ffi::OsStrExt;
+    let program = program.as_os_str().as_bytes();
+    std::fs::read_dir("/proc").unwrap().flatten().any(|entry| {
+        std::fs::read(entry.path().join("cmdline"))
+            .is_ok_and(|bytes| bytes.split(|byte| *byte == 0).next() == Some(program))
+    })
+}
+
+/// Waits up to `EVENT_LIMIT` for a process started as `program` to be there, and returns whether it is. For the first look after a start: `/proc/<pid>/cmdline`
+/// reads empty for a short time while a process is in `exec`, so a single look can miss it. Once seen this way, the process is past its `exec`.
+pub fn appears(program: &std::path::Path) -> bool {
+    let limit = std::time::Instant::now() + EVENT_LIMIT;
+    while !runs(program) && std::time::Instant::now() < limit {
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+    runs(program)
+}
+
+#[test]
+fn a_program_is_seen_by_its_first_argument_only() {
+    let (_base, sleeper) = crate::process::test_exec::scratch_with_sleeper("appears");
+    // Failing example: a shell that has the path as a later argument is found by `alive`, and is not the program.
+    let mut shell = std::process::Command::new("sh")
+        .args(["-c", "read line", "sh"])
+        .arg(&sleeper)
+        .stdin(std::process::Stdio::piped())
+        .spawn()
+        .expect("start");
+    wait_for_command_line(shell.id());
+    assert!(alive(&sleeper));
+    assert!(!runs(&sleeper));
+    let _ = shell.kill();
+    let _ = shell.wait();
+    // Passing example: the program itself.
+    let mut child = std::process::Command::new(&sleeper).arg("600").spawn().expect("start");
+    assert!(appears(&sleeper));
+    let _ = child.kill();
+    let _ = child.wait();
+}
+
 /// A tree of Rust files for the checks that leave out the files holding only tests (size, coverage and the references to
 /// documents), written under `root`. Each child exists twice with the same name and the same content, once where its
 /// parent declares it with `#[cfg(test)] mod name;` and once where it declares it with `mod name;`, so the answer can
