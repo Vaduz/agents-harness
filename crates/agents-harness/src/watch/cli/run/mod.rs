@@ -32,6 +32,7 @@ pub fn description() -> String {
 読むもの:
 - エージェントのセッションと、マシンの資源。
 - クォータ、CLI のバージョン、status ページ、ssh-agent。
+- このマシンに記録があるクラウドのセッションの Worker と、その担当。
 - イベントの記録。
 - clone グループ: watch を起動した clone の git の状態と、dev サーバ。
 

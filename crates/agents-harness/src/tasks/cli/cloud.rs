@@ -132,6 +132,8 @@ fn run_assign(setup: &Setup, issue: &str, name: &str, note: Option<String>, comm
     let log = setup.log.clone();
     let held = log.hold()?;
     held.remember(&setup.here.organizer_root)?;
+    // The records were just judged to be this clone's: saying so of the cloud Worker ones shows them again after an adoption.
+    Records::of(&root)?.remember_unless(common.check, &setup.here.organizer_root)?;
     let tasks = fold(&held.read().0);
     can_assign(&tasks, name, issue).map_err(|refusal| refusal.text())?;
     let flow = committed_setting(&root)?;

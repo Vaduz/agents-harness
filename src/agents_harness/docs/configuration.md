@@ -264,6 +264,7 @@ doctor の項目 GH-token は、token が渡っているかを確認する。
 
 - `tasks` は既定で on である。
 - `tasks` が true なら、担当を持つセッションがあるときに、セッションの表に担当（Issue と段階）の列を表示する。
+- `tasks` が true なら、クラウドの Worker の区画にも担当（Issue と段階、PR の番号、その段階の時間）を表示する。false なら、区画は名前とリポジトリだけになる。
 - `tasks` が true なら、担当中の Worker のセッションが 3 分続けて無いときに、watch がそのリポジトリの Organizer に通知する。
 - `tasks` が true なら、担当中の Worker が、報告しないまま `task_idle_minutes` 分 idle でいるときにも通知する。
 - 通知は、担当の段階ごとに 1 回である。担当の付け替えも、セッションの再起動もしない。

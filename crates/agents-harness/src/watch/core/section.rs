@@ -13,6 +13,7 @@ use super::sessions::resources::ResourceSnapshot;
 use super::trend::TrendSnapshot;
 use super::types::{
     clone::{AccessPane, IncomingView, LastPull, RepoView, WatchServerRow},
+    cloud::CloudWorkerRow,
     event::WatchEvent,
     machine::{ServiceCard, SshAgentCard, ToolVersionRow},
     panel::WatchPanel,
@@ -45,6 +46,8 @@ pub enum Section {
     Resources(Option<ResourceSnapshot>),
     /// Sessions: the task of each session that works in a Worker clone holding one, by pid (`harness tasks`). None when the setting is off.
     Tasks(Option<BTreeMap<u32, TaskCell>>),
+    /// Cloud: the Workers in cloud sessions recorded on this machine, each with its task. Empty where none is recorded.
+    CloudWorkers(Vec<CloudWorkerRow>),
     /// Quota: the usage windows, and how the quota-opening session is set up per CLI.
     Quota {
         cards: Vec<QuotaCard>,
@@ -101,6 +104,7 @@ impl WatchPanel {
             Section::SessionActivity(bars) => self.session_activity = bars,
             Section::Resources(resources) => self.resources = resources,
             Section::Tasks(cells) => self.tasks = cells,
+            Section::CloudWorkers(rows) => self.cloud_workers = rows,
             Section::Quota { cards, sessions } => {
                 self.quotas = cards;
                 self.quota_sessions = sessions;

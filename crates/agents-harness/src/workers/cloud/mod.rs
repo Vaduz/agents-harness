@@ -7,10 +7,12 @@ pub mod records;
 
 use std::path::Path;
 
+use crate::clone_place::here_of;
 use crate::cloud_check::core::lines::view_address;
 use crate::cloud_check::io::claude::{logged_in, quoted, start};
 use crate::launch::role_rel;
 use crate::message::io::dirs;
+use crate::records::io::access::{Use, access};
 use crate::role::WORKER;
 use crate::tasks::core::flow::{Flow, obstacle, obstacle_why};
 use crate::tasks::core::state::{Phase, fold};
@@ -75,6 +77,9 @@ fn run_add(ctx: &Ctx, checking: bool) -> Result<(), String> {
     check_add_cloud(known.len(), max)?;
     let role = role_rel(WORKER, &ctx.root);
     let claude = requirements(ctx, &role)?;
+    // Nothing is started under a key whose records are another repository's. The claim it writes (none under `--check`) gives the clone the id the records remember.
+    let here = here_of(&ctx.root);
+    access(&dirs::current()?, &here, Use::writing(checking)).say_or_refuse()?;
     let name = next_name(&known);
     let text = first_text(&name, &role);
     println!(
@@ -90,7 +95,8 @@ fn run_add(ctx: &Ctx, checking: bool) -> Result<(), String> {
         println!("\n{}", msg!("workers.checked", "--check なので何もしていない。"));
         return Ok(());
     }
-    records.prepare()?;
+    // Before a session is started: the clone the records are of, by which the watch tells records left behind at a path another clone stands at now.
+    records.remember(&here.organizer_root)?;
     let started = start(&claude, &ctx.root, &text, &format!("{}-{name}", ctx.name))?;
     let Some((address, session)) = view_address(&started.output).filter(|_| started.ok) else {
         return Err(msg!(
@@ -237,5 +243,5 @@ pub fn list_lines(root: &Path) -> Vec<String> {
 
 /// The tasks log of the repository of the clone at `root`.
 fn task_log(root: &Path) -> Result<TaskLog, String> {
-    Ok(TaskLog::of(&dirs::current()?, &crate::clone_place::here_of(root).repo))
+    Ok(TaskLog::of(&dirs::current()?, &here_of(root).repo))
 }

@@ -216,15 +216,22 @@ en_hash = "6a6ca190da04"
 file = "docs/dashboard.md"
 ja = "見えるもの"
 en = "what-you-see"
-ja_hash = "720804de5c5b"
-en_hash = "795be81cfd45"
+ja_hash = "20980cd30253"
+en_hash = "f047da64bca8"
 
 [[section]]
 file = "docs/dashboard.md"
 ja = "セッションの行"
 en = "session-rows"
-ja_hash = "5ed0cfbfc0de"
-en_hash = "2ffde6bd0413"
+ja_hash = "c230ef17166d"
+en_hash = "102253b41e7d"
+
+[[section]]
+file = "docs/dashboard.md"
+ja = "クラウドの-worker-の行"
+en = "rows-of-cloud-workers"
+ja_hash = "b4ff01f8e13a"
+en_hash = "440a3cca8d98"
 
 [[section]]
 file = "docs/dashboard.md"
