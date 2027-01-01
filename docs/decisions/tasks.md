@@ -387,7 +387,10 @@ Worker の担当（どの clone がどの Issue を持ち、今どの段階か�
   - 出すのは、このマシンに記録がある全部のリポジトリの分で、名前・リポジトリ・担当の Issue と段階・PR の番号・その段階の時間である。GitHub にも claude.ai にも問い合わせない。
   - 名前は記録のファイル名から読み、記録の中身（セッションの id とアドレス）は読まない。
   - 記録がどの clone のものかは、`workers add --cloud` が記録の横に書く `root`、担当の記録の `root`、claim の順で調べる。担当の列と同じ判定（`records::io::access::current`）に通らない
-    ものと、その path に clone が無いものは出さない。この判定のために、`workers add --cloud` は、セッションを起動する前に claim を書く。
+    ものと、その path に clone が無いものは出さない。
+  - `workers add --cloud` と `tasks assign` は、記録の横に clone の id（`clone-id`）も書き、id の違う clone には出さない。クラウドの Worker の記録しか無い key の claim は、その path の
+    別の clone が取れるので、claim だけでは持ち主を判定できないためである。id を持たせるために、`workers add --cloud` はセッションを起動する前に claim を書き、記録が別の
+    リポジトリのものなら起動しない。
   - 記録が 1 つも無ければ、画面も JSON も、この区画が無かった版と同じにする。
 - 理由と却下した案:
   - セッションの表に行を足す案: 再起動・停止・通知・集計・キーの対象が全部この一覧から決まるので、対象から外す分岐が 1 つずつ要る。分からない列（状態・モデル・CPU など）も

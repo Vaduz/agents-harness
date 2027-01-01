@@ -472,6 +472,13 @@ fn watch_shows_a_cloud_worker_with_its_task_and_nothing_of_its_session() {
     assert!(json[0]["task"].is_null(), "{json}");
     assert!(!all.contains(SESSION) && !all.contains("claude.ai/code"), "{all}");
 
+    // Records that remember another clone's id are not shown, and an assignment, which has judged them to be this clone's, shows them again.
+    fs::write(
+        cloud_records(&cloud).join("clone-id"),
+        "0123456789abcdef0123456789abcdef",
+    )
+    .unwrap();
+    assert!(watched(&cloud).1.is_null());
     cloud.organizer("tasks assign 712 --worker cloud-1", 0);
     let (rows, json, all) = watched(&cloud);
     assert!(rows.contains("712 working"), "{all}");

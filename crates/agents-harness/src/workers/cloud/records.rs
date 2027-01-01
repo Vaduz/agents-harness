@@ -1,5 +1,5 @@
 //! The cloud Workers this machine started, one file each under `<state>/agents-harness/cloud-workers/<repo>/`. The id and the address of a session are kept only here, never in the repository.
-//! Beside them, `root` remembers the Organizer's clone, as the tasks log does, so that the watch, which sees the whole machine, can tell whose records they are.
+//! Beside them, `root` remembers the Organizer's clone, as the tasks log does, and `clone-id` the id of that clone, so that the watch, which sees the whole machine, can tell whose records they are.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -10,6 +10,7 @@ use crate::clone_place::here_of;
 use crate::message::io::dirs::{self, Dirs, ensure_private};
 use crate::message::io::store::write_private;
 use crate::msg;
+use crate::records::io::clone_id;
 
 pub use crate::tasks::core::cloud::{is_cloud as is_name, name_of, number_of};
 
@@ -25,6 +26,9 @@ const DIR: &str = "cloud-workers";
 
 /// The file beside the records that holds the path of the Organizer's clone.
 const ROOT: &str = "root";
+
+/// The file beside the records that holds the id of that clone. The claim of a key with nothing but these records is free for another clone to take, so the claim alone cannot say that they are not its own.
+const CLONE_ID: &str = "clone-id";
 
 /// The name of the record a file name stands for, if it is one.
 fn name_in(file: &str) -> Option<&str> {
@@ -54,8 +58,17 @@ pub fn recorded(dirs: &Dirs) -> Vec<(String, Vec<String>)> {
 
 /// The Organizer's clone the records of `key` remember, if they remember one.
 pub fn clone_of(dirs: &Dirs, key: &str) -> Option<PathBuf> {
-    let text = fs::read_to_string(dirs.beside(DIR).join(key).join(ROOT)).ok()?;
-    Some(PathBuf::from(text.trim()))
+    remembered(dirs, key, ROOT).map(PathBuf::from)
+}
+
+/// The id of that clone, if the records remember one.
+pub fn clone_id_of(dirs: &Dirs, key: &str) -> Option<String> {
+    remembered(dirs, key, CLONE_ID)
+}
+
+fn remembered(dirs: &Dirs, key: &str, file: &str) -> Option<String> {
+    let text = fs::read_to_string(dirs.beside(DIR).join(key).join(file)).ok()?;
+    Some(text.trim().to_string())
 }
 
 /// The lowest name no record uses.
@@ -77,10 +90,14 @@ impl Records {
         })
     }
 
-    /// Remembers the Organizer's clone of this repository beside the records.
+    /// Remembers the Organizer's clone of this repository, and its id where it has one, beside the records.
     pub fn remember(&self, organizer_root: &Path) -> Result<(), String> {
         self.prepare()?;
-        write_private(&self.dir.join(ROOT), organizer_root.to_string_lossy().as_bytes())
+        write_private(&self.dir.join(ROOT), organizer_root.to_string_lossy().as_bytes())?;
+        match clone_id::read(organizer_root) {
+            Some(id) => write_private(&self.dir.join(CLONE_ID), id.as_bytes()),
+            None => Ok(()),
+        }
     }
 
     fn file(&self, name: &str) -> PathBuf {
@@ -136,6 +153,14 @@ impl Records {
             ensure_private(root)?;
         }
         ensure_private(&self.dir)
+    }
+
+    /// `remember` for a command that has a `--check` form, which writes nothing.
+    pub fn remember_unless(&self, checking: bool, organizer_root: &Path) -> Result<(), String> {
+        if checking {
+            return Ok(());
+        }
+        self.remember(organizer_root)
     }
 
     pub fn write(&self, record: &Record) -> Result<(), String> {

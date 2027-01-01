@@ -77,6 +77,9 @@ fn run_add(ctx: &Ctx, checking: bool) -> Result<(), String> {
     check_add_cloud(known.len(), max)?;
     let role = role_rel(WORKER, &ctx.root);
     let claude = requirements(ctx, &role)?;
+    // Nothing is started under a key whose records are another repository's. The claim it writes (none under `--check`) gives the clone the id the records remember.
+    let here = here_of(&ctx.root);
+    access(&dirs::current()?, &here, Use::writing(checking)).say_or_refuse()?;
     let name = next_name(&known);
     let text = first_text(&name, &role);
     println!(
@@ -92,10 +95,8 @@ fn run_add(ctx: &Ctx, checking: bool) -> Result<(), String> {
         println!("\n{}", msg!("workers.checked", "--check なので何もしていない。"));
         return Ok(());
     }
-    // Before a session is started: the clone the records are of, and the claim of its key, by which the watch tells records left behind at a path another repository stands at now.
-    let here = here_of(&ctx.root);
+    // Before a session is started: the clone the records are of, by which the watch tells records left behind at a path another clone stands at now.
     records.remember(&here.organizer_root)?;
-    access(&dirs::current()?, &here, Use::Write).say();
     let started = start(&claude, &ctx.root, &text, &format!("{}-{name}", ctx.name))?;
     let Some((address, session)) = view_address(&started.output).filter(|_| started.ok) else {
         return Err(msg!(

@@ -107,7 +107,7 @@ cloud-2  myrepo  -            -     -
 - Whether the session is busy or idle, its model, context, CPU, memory and activity cannot be known from this machine, so they are not shown. The id and the address of the session appear neither on the screen nor in `--once --json`.
 - A row cannot be selected. There is no operation to restart it, stop it or move to its session, and it is not covered by the notices about sessions or by the record that `harness stats` reads.
 - The cloud Workers of every repository recorded on this machine are shown, not only those of the repository `harness watch` was started in. When the records are no longer those of the clone at that path (a clone was moved or removed, or another repository was cloned at a freed path), they are not shown.
-- A Worker added with a version that did not have this section, and never given an assignment, is not shown until `harness tasks assign` if it cannot be told which clone its record belongs to.
+- A Worker that is not shown (one added with a version that did not have this section and never given an assignment, or one of a clone that took over the records with `harness records adopt`) is shown once `harness tasks assign` gives it an assignment.
 - With `[watch] tasks = false`, only the name and the repository are shown. There is no setting that removes this section alone.
 - With no record, the section is not drawn.
 - `--once` shows the same. In `--once --json` they are in `cloudWorkers`, and with no record that key is absent. The assignment is in `task` of each entry: null when there is none, and absent with `tasks = false`.

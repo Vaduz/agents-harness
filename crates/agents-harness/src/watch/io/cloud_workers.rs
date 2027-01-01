@@ -6,7 +6,7 @@ use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
 use crate::message::io::dirs::Dirs;
-use crate::records::io::{access, claims};
+use crate::records::io::{access, claims, clone_id};
 use crate::tasks::core::state::Phase;
 use crate::tasks::io::store::{TaskLog, tasks_root};
 use crate::tasks::io::watch::TaskWatch;
@@ -18,7 +18,7 @@ use crate::workers::cloud::records;
 const OWNER_TTL: Duration = Duration::from_secs(60);
 
 /// The Organizer's clone of the repository `key`: the one its cloud Worker records remember, else the one its tasks log remembers, else the one its claim names. It is None where that clone is gone, or where
-/// the records under the key are not its own any more (the rule of the tasks of the sessions: `records::io::access::current`). A repository none of the three names is left out, since nobody can say whose it is.
+/// the records under the key are not its own any more (the rule of the tasks of the sessions: `records::io::access::current`), or where the cloud Worker records remember the id of another clone. A repository none of the three names is left out, since nobody can say whose it is.
 fn owner(dirs: &Dirs, key: &str) -> Option<PathBuf> {
     let root = records::clone_of(dirs, key)
         .or_else(|| {
@@ -29,7 +29,8 @@ fn owner(dirs: &Dirs, key: &str) -> Option<PathBuf> {
             let claimed = claims::read(dirs, key).ok()?.owner?;
             Some(PathBuf::from(claimed.root))
         })?;
-    (root.is_absolute() && root.join(".git").exists() && access::current(dirs, key, &root)).then_some(root)
+    let another = records::clone_id_of(dirs, key).is_some_and(|id| clone_id::read(&root).as_ref() != Some(&id));
+    (!another && root.is_absolute() && root.join(".git").exists() && access::current(dirs, key, &root)).then_some(root)
 }
 
 /// What is kept between ticks: the owner of each key (for `OWNER_TTL`) and the followed tasks logs.
@@ -93,6 +94,7 @@ impl CloudReader {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::records::core::claim::{Claim, Owner};
     use crate::tasks::core::event::{Kind, sample};
     use crate::tempdir::TempDir;
     use crate::worker_clone::repo_key;
@@ -167,6 +169,27 @@ mod tests {
         // A finished task is none, pull request and all.
         append(&log, "cloud-1", Kind::Accepted);
         assert_eq!(look(true), [row(CloudTask::Free)]);
+        // The records remember a clone by its id: the one at the path now has it (passing), or has another (failing), even where the claim names the clone at the path and nothing else is recorded.
+        fs::remove_dir_all(tasks_root(&dirs).join(&key)).unwrap();
+        let (mine, other) = ("a".repeat(32), "b".repeat(32));
+        fs::create_dir_all(clone.join(".git/agents-harness")).unwrap();
+        fs::write(clone.join(".git/agents-harness/repository-id"), &mine).unwrap();
+        assert_eq!(clone_id::read(&clone).as_ref(), Some(&mine));
+        let claim = Claim {
+            owner: Some(Owner {
+                id: Some(mine.clone()),
+                origin: None,
+                root: clone.display().to_string(),
+                at: "2026-11-10T03:00:00.000Z".into(),
+            }),
+            former: Vec::new(),
+        };
+        claims::write(&dirs, &key, &claim).unwrap();
+        fs::write(records_dir.join("clone-id"), &mine).unwrap();
+        assert_eq!(look(true), [row(CloudTask::Free)]);
+        fs::write(records_dir.join("clone-id"), &other).unwrap();
+        assert_eq!(look(true), Vec::new());
+        fs::remove_file(records_dir.join("clone-id")).unwrap();
         // Failing example: no record is left.
         fs::remove_file(records_dir.join("cloud-1.json")).unwrap();
         assert_eq!(look(true), Vec::new());
