@@ -2,9 +2,9 @@
 
 use crate::i18n::{self, Lang};
 use crate::{
-    agents, args, checks, config, configure, coverage, data, dev, devtools, doc, hooks, lint, message, msg, msg_in,
-    node_checks, phases, publish_check, recall, records, restart, schedule, size, skill, start, stats, stop, tasks,
-    tmp_clean, watch, workers,
+    agents, args, checks, cloud_check, config, configure, coverage, data, dev, devtools, doc, hooks, lint, message,
+    msg, msg_in, node_checks, phases, publish_check, recall, records, restart, schedule, size, skill, start, stats,
+    stop, tasks, tmp_clean, watch, workers,
 };
 
 /// The kind of destination.
@@ -335,6 +335,17 @@ pub const COMMANDS: &[Command] = &[
             msg!(
                 "cli.command.tasks",
                 "Worker の担当を記録し、割り当て・報告・差し戻しを相手に送る"
+            )
+        },
+    },
+    Command {
+        name: "cloud-check",
+        group: Group::Sessions,
+        kind: Kind::Module,
+        text: || {
+            msg!(
+                "cli.command.cloud_check",
+                "Worker の PR のチェックを Claude Code のクラウドのセッションで実行して、結果を読む"
             )
         },
     },
@@ -1932,6 +1943,33 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //
         // For details, see src/agents_harness/docs/multi-agent.md#割り当てと報告.
         "tasks" => Some((tasks::description, tasks::main)),
+        // harness cloud-check -h
+        // cloud-check — run the checks of a Worker's pull request in a Claude Code cloud session and read the result
+        //
+        // Has the checks of a Worker's pull request run in a Claude Code cloud session, and reads the result that reaches the pull request.
+        //
+        //     harness cloud-check request <Issue> [--also <command>]...
+        //     harness cloud-check session [<id or View address>] [--forget]
+        //     harness cloud-check wait <Issue> [--timeout <minutes>]
+        //     harness cloud-check run --pr <n> --commit <40 hex> --nonce <16 hex> --step <command>...
+        //
+        // Subcommands:
+        // - request (Organizer): checks that the pull request of a reported task may be sent, and prints the commands to send to the cloud session. It starts nothing and writes nothing to GitHub.
+        // - session (Organizer): keeps the id of the cloud session on this machine only. With no argument it shows it, and --forget deletes it.
+        // - wait (Organizer): waits until the result of the run that was asked for reaches the pull request, judges it and shows it. Run it with run_in_background.
+        // - run: the command that request prints, run by the cloud session.
+        //
+        // The commands that run are, in this order, [node] install (when there is one) and [tasks] push_check as committed in the Organizer's clone, and the ones of --also.
+        // It is used only in a repository whose setting [tasks] pr_checks is cloud.
+        //
+        // Exit codes:
+        //     0  success (for wait: every command ended with 0, for the commit that was asked for)
+        //     1  a command failed (wait). For request and session: stopped
+        //     2  a mistake in the arguments
+        //     3  the result of a cloud session cannot be used (also when wait cannot read one). Run the checks on this machine
+        //
+        // For details, see src/agents_harness/docs/multi-agent.md#チェックをクラウドのセッションで実行する.
+        "cloud-check" => Some((cloud_check::description, cloud_check::main)),
         // harness phases -h
         // phases — shows the commands that the settings run at set points
         //

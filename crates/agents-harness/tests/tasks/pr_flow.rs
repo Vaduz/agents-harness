@@ -19,6 +19,7 @@ case "$6 $7" in
   "repos/o/site --silent") ;;
   "repos/o/site/pulls -f") cat "$D/list-${8#head=o:}.json" 2>/dev/null || echo '[]' ;;
   "repos/o/site/pulls/"*) cat "$D/view-${6##*/}.json" ;;
+  "repos/o/site/issues/"*) cat "$D/comments.json" 2>/dev/null || echo '[]' ;;
   *) echo "gh: Not Found (HTTP 404)" >&2; exit 1 ;;
 esac
 "#;
@@ -26,15 +27,15 @@ esac
 const REMOTE_URL: &str = "https://github.com/o/site.git";
 
 /// The world of the PR flow: the Organizer's clone with `[tasks]` committed (so are its Workers' clones), the origin that reads as GitHub's, a fake `gh`, and the two fake agents.
-struct Pr {
-    world: World,
-    organizer: Agent,
-    worker: Agent,
-    site2: PathBuf,
-    bare: PathBuf,
+pub(crate) struct Pr {
+    pub(crate) world: World,
+    pub(crate) organizer: Agent,
+    pub(crate) worker: Agent,
+    pub(crate) site2: PathBuf,
+    pub(crate) bare: PathBuf,
 }
 
-fn pr_world(label: &str, tasks: &str, github: bool) -> Option<Pr> {
+pub(crate) fn pr_world(label: &str, tasks: &str, github: bool) -> Option<Pr> {
     let mut world = World::new(label)?;
     let site = organizer_clone(&world, "site");
     let bare = world.scratch.path.join("remote-site.git");
@@ -67,12 +68,12 @@ fn pr_world(label: &str, tasks: &str, github: bool) -> Option<Pr> {
 }
 
 impl Pr {
-    fn gh_state(&self) -> PathBuf {
+    pub(crate) fn gh_state(&self) -> PathBuf {
         self.world.scratch.path.join("bin/gh-state")
     }
 
     /// What the fake `gh` says of the pull requests of `branch` (and of the number, for the pull request asked by its number).
-    fn say_pr(&self, branch: &str, number: u64, state: &str, head: &str, title: &str, body: &str) {
+    pub(crate) fn say_pr(&self, branch: &str, number: u64, state: &str, head: &str, title: &str, body: &str) {
         let (state, merged_at) = match state {
             "OPEN" => ("open", None),
             "MERGED" => ("closed", Some("2026-12-25T04:42:41Z")),
@@ -80,7 +81,8 @@ impl Pr {
         };
         let one = serde_json::json!({
             "number": number, "state": state, "merged_at": merged_at, "title": title, "body": body,
-            "head": {"sha": head, "ref": branch}, "base": {"ref": "main"}
+            "head": {"sha": head, "ref": branch, "repo": {"full_name": "o/site"}},
+            "base": {"ref": "main", "repo": {"full_name": "o/site"}}
         });
         fs::write(
             self.gh_state().join(format!("list-{branch}.json")),
@@ -90,7 +92,7 @@ impl Pr {
         fs::write(self.gh_state().join(format!("view-{number}.json")), one.to_string()).unwrap();
     }
 
-    fn head(&self) -> String {
+    pub(crate) fn head(&self) -> String {
         let out = git(&self.site2, &["rev-parse", "HEAD"]);
         String::from_utf8(out.stdout).unwrap().trim().to_string()
     }
@@ -106,12 +108,12 @@ impl Pr {
             .join("\n")
     }
 
-    fn asked_of_gh(&self) -> String {
+    pub(crate) fn asked_of_gh(&self) -> String {
         fs::read_to_string(self.gh_state().join("log")).unwrap_or_default()
     }
 
     /// A commit on a branch of the Worker's clone, pushed.
-    fn work_on(&self, branch: &str, file: &str) {
+    pub(crate) fn work_on(&self, branch: &str, file: &str) {
         if git_ok(
             &self.site2,
             &["rev-parse", "--verify", "-q", &format!("refs/heads/{branch}")],
@@ -159,7 +161,7 @@ fn git_ok(dir: &Path, args: &[&str]) -> bool {
     crate::common::git_unchecked(dir, args).status.success()
 }
 
-fn assign(pr: &Pr) {
+pub(crate) fn assign(pr: &Pr) {
     let (code, out) = pr.organizer.run("tasks assign 712 --worker 2");
     assert_eq!(code, 0, "{out}");
     assert!(wait_until(|| pr.worker.received().len() == 1));
@@ -167,8 +169,8 @@ fn assign(pr: &Pr) {
 
 const TITLE: &str = "fix: sample（#712）";
 /// The title of a repository that writes its text on GitHub in English: a report takes it as it takes the Japanese form.
-const ENGLISH_TITLE: &str = "fix: sample (#712)";
-const BODY: &str = "The body.\n\nFix #712\n";
+pub(crate) const ENGLISH_TITLE: &str = "fix: sample (#712)";
+pub(crate) const BODY: &str = "The body.\n\nFix #712\n";
 
 #[test]
 fn an_assignment_in_the_pr_flow_records_the_flow_and_one_that_cannot_make_a_pull_request_is_refused_before_anything_is_sent()

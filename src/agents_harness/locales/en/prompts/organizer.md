@@ -281,6 +281,15 @@ yourself.
 
 - For each item, comment the command you ran and the result on the Issue before closing it. In the PR flow, leave them on the
   pull request too before the merge (step 4 of "Review and merge in the PR flow").
+- In the PR flow, unless `harness cloud-check request <Issue>` (more commands with `--also`) ends with exit code 3, run the
+  checks whose outcome a command decides in a cloud session.
+  - Run the printed commands, and run `harness cloud-check wait <Issue>` with run_in_background.
+  - Only exit code 0 is a success. On 1, send the work back. On 3 there is no valid result: run them on this machine and say so
+    in the inspection comment.
+  - Read the lines of the output about what did not run, and confirm on this machine the results a cloud run cannot give
+    (those that depend on what is only on the user's machine).
+  - The code review, the "how to confirm" items no command decides, and the merge are yours. The procedure is in "Running
+    the checks in a cloud session" of `src/agents_harness/docs/multi-agent.md`.
 - If even one does not match, do not close it (in the PR flow, do not merge). Follow "Sending work back", with the item that did
   not match and the output. Send it back regardless of the grades.
 - For items that cannot be confirmed in your own clone (CI, runs in other repositories, and so on), write these two on the

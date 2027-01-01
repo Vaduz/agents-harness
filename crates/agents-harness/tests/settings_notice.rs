@@ -66,6 +66,7 @@ const TABLE: &[(&str, Row)] = &[
     ("phases", Says),
     ("message", Says),
     ("tasks", Says),
+    ("cloud-check", Says),
     ("schedule", Says),
     ("stats", Says),
     ("recall", Says),

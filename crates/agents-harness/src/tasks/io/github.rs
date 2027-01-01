@@ -213,6 +213,34 @@ pub fn pr_by_number(root: &Path, number: u64) -> Result<PrView, String> {
     view_of(&one).ok_or_else(|| unreadable("gh api"))
 }
 
+/// Whether the head of the pull request `number` is a branch of the repository itself, not of a fork.
+pub fn head_is_own(root: &Path, number: u64) -> Result<bool, String> {
+    let out = api_get(root, &format!("/pulls/{number}"), &[])?;
+    let one: serde_json::Value = serde_json::from_str(&out).map_err(|_| unreadable("gh api"))?;
+    let name = |side: &str| one.get(side)?.get("repo")?.get("full_name")?.as_str();
+    Ok(name("head").is_some() && name("head") == name("base"))
+}
+
+/// The comments of the pull request `number` that changed at or after `since` (an ISO time): (the association of the author, the body).
+pub fn comments_since(root: &Path, number: u64, since: &str) -> Result<Vec<(String, String)>, String> {
+    let since = format!("since={since}");
+    let out = api_get(
+        root,
+        &format!("/issues/{number}/comments"),
+        &["-f", &since, "-F", "per_page=100"],
+    )?;
+    let list: Vec<serde_json::Value> = serde_json::from_str(&out).map_err(|_| unreadable("gh api"))?;
+    list.iter()
+        .map(|one| {
+            let text = |key: &str| one.get(key).and_then(serde_json::Value::as_str).map(str::to_string);
+            Ok((
+                text("author_association").ok_or_else(|| unreadable("gh api"))?,
+                text("body").unwrap_or_default(),
+            ))
+        })
+        .collect()
+}
+
 fn unreadable(what: &str) -> String {
     msg!("tasks.gh_unreadable", "{what} の答えを読めない", what = what)
 }
