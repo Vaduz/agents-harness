@@ -2360,14 +2360,23 @@ fn a_cloud_session_marks_a_session_start_that_did_not_reach_the_harness() {
 
 #[test]
 fn harness_repo_installs_the_declared_tools_before_the_build_in_a_cloud_session() {
-    let tools = "[tools]\n# a comment = \"9\"\nshellcheck = \"0.12\"\n\"github:taiki-e/cargo-llvm-cov\" = \"0.9\"\n";
+    // The real declaration, so that a line the bootstrap's sed does not read fails here.
+    let tools = fs::read_to_string(repo_root().join("src/agents_harness/harness-tools.toml")).expect("declaration");
+    let parsed: toml::Table = tools.parse().expect("TOML");
+    let mut names: Vec<String> = parsed["tools"]
+        .as_table()
+        .expect("[tools]")
+        .iter()
+        .map(|(name, version)| format!("{name}@{}", version.as_str().expect("a plain version")))
+        .collect();
+    names.sort();
     let rust = "[tools]\nrust = { version = \"1.0.0\", profile = \"minimal\" }\n";
     for (label, extra, want) in [
         (
             "cloud",
             remote(),
             vec![
-                call("install shellcheck@0.12 github:taiki-e/cargo-llvm-cov@0.9", "true", "1"),
+                call("install", "true", "1"),
                 call("install", "false", "unset"),
                 call(BUILD_CMD, "false", "unset"),
             ],
@@ -2381,10 +2390,18 @@ fn harness_repo_installs_the_declared_tools_before_the_build_in_a_cloud_session(
                 ..HARNESS
             },
         );
-        common::write(&fake.root, ".config/mise/conf.d/harness-tools.toml", tools);
+        common::write(&fake.root, ".config/mise/conf.d/harness-tools.toml", &tools);
         common::write(&fake.root, ".config/mise/conf.d/rust-dev.toml", rust);
         let done = fake.run_with(&["hook", "session-start-tools"], "{}", &fake.root, &extra);
-        assert_eq!(calls(&fake), want, "{label}: {}", trail(&done));
+        // The first call's tools are compared as a set: the order is the file's.
+        let mut seen = calls(&fake);
+        if let Some((args, _, _)) = seen.iter_mut().find(|(_, host, _)| host == "true") {
+            let mut asked: Vec<&str> = args.split(' ').skip(1).collect();
+            asked.sort_unstable();
+            assert_eq!(asked, names, "{label}");
+            *args = "install".to_string();
+        }
+        assert_eq!(seen, want, "{label}: {}", trail(&done));
         // A hook with a short timeout neither installs nor builds.
         let short = Fake::new(
             &format!("remote-short-{}", want.len()),

@@ -1,8 +1,9 @@
 //! Decision table for the `session-start-tools` hook.
 
-use crate::common::{Scratch, bare_path, fake_bin, git_tree, text, write};
-use crate::{calls, hooks_path, hooks_tree, message, run_hook, start_tools};
+use crate::common::{Scratch, bare_path, fake_bin, git_tree, repo_root, text, write};
+use crate::{SESSION, body, calls, hooks_path, hooks_tree, message, run_hook, start_tools};
 use serde_json::json;
+use std::fs;
 
 #[test]
 fn start_tools_leaves_hooks_path_when_other_hooks_exist() {
@@ -155,4 +156,71 @@ fn start_tools_installs_missing_linter_tools() {
         ),
         ""
     );
+}
+
+/// Passing example: a cloud session installs a linter tool with its version and asks the versions host. Failing example:
+/// outside one, the name alone goes to mise and the host stays off.
+#[test]
+fn start_tools_asks_the_versions_host_for_linter_tools_in_a_cloud_session_only() {
+    let shipped = fs::read_to_string(repo_root().join("src/agents_harness/harness-tools.toml")).expect("declaration");
+    let version = shipped
+        .lines()
+        .find_map(|line| line.strip_prefix("shellcheck = "))
+        .expect("shellcheck is declared")
+        .trim_matches('"');
+    for (label, remote, listed, want) in [
+        (
+            "shipped",
+            Some("true"),
+            "{}",
+            format!("true 1 install shellcheck@{version}"),
+        ),
+        (
+            "override",
+            Some("true"),
+            r#"{"shellcheck":[{"requested_version":"0.10"}]}"#,
+            "true 1 install shellcheck@0.10".to_string(),
+        ),
+        ("local", None, "{}", "false unset install shellcheck".to_string()),
+    ] {
+        let scratch = Scratch::new(&format!("start-tools-cloud-{label}"));
+        let root = git_tree(&scratch, &[("a.sh", "echo\n")]);
+        let bin = root.join(".tools");
+        fake_bin(
+            &bin,
+            "mise",
+            &format!(
+                "[ \"$1\" = which ] && exit 1\n[ \"$1\" = ls ] && echo '{listed}' && exit 0\necho \"$MISE_USE_VERSIONS_HOST ${{MISE_NO_CONFIG-unset}} $*\" >> '{}'",
+                bin.join("calls.log").display()
+            ),
+        );
+        let mut env = vec![("PATH", format!("{}:{}", bin.display(), bare_path(&root)))];
+        env.extend(remote.map(|value| ("CLAUDE_CODE_REMOTE", value.to_string())));
+        start_tools(&root, &env);
+        assert_eq!(calls(&root).last(), Some(&want), "{label}");
+    }
+}
+
+/// `session-start` could not start in a new cloud container: its context is given here, once. Failing example: without
+/// the mark, nothing of it is said.
+#[test]
+fn start_tools_says_what_a_missed_session_start_would_have_said() {
+    let scratch = Scratch::new("start-tools-missed");
+    let root = git_tree(&scratch, &[("a.txt", "x\n")]);
+    fs::create_dir_all(root.join("tmp")).expect("tmp/");
+    let mark = scratch.path.join("missed");
+    let env = vec![("AGENTS_HARNESS_SESSION_START_MISSED", mark.display().to_string())];
+    let run = || {
+        let payload = json!({"cwd": root.display().to_string(), "session_id": SESSION});
+        run_hook(&root, "session-start-tools", &payload, &env)
+    };
+    assert_eq!(text(&run().stdout), "", "no mark");
+    write(&scratch.path, "missed", "");
+    let context = body(&run())["hookSpecificOutput"]["additionalContext"]
+        .as_str()
+        .unwrap_or_default()
+        .to_string();
+    assert!(context.contains("tmp/claude-aaaaaaaa-"), "{context:?}");
+    assert!(!mark.exists(), "the mark stayed");
+    assert_eq!(text(&run().stdout), "", "said a second time");
 }

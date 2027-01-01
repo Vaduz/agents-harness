@@ -19,8 +19,14 @@
 //! the enabled tools are already in mise. The last one does not start an installation, so the second and later session
 //! starts do not wait.
 //!
-//! It does not block. It returns only one line for humans and puts nothing in the model's context (there is no point in
-//! putting the installer's output at the start of every session).
+//! It does not block. For the installation it returns only one line for humans and puts nothing in the model's context (there
+//! is no point in putting the installer's output at the start of every session).
+//!
+//! In a cloud session (`CLAUDE_CODE_REMOTE=true`) api.github.com answers only for the attached repositories, so the tools the
+//! harness declares are installed through mise's versions host (`languages::tools::install`). The bootstrap also passes the
+//! seconds it spent, which come off the budget of this hook, and the mark that `session-start` could not reach the harness
+//! in a new container: this hook then gives the context of `session-start` as its own (→
+//! docs/decisions/hooks.md#クラウドの新しいコンテナで-session-start-が始められなかった分は-session-start-tools-が出す).
 //!
 //! The coverage tools of the languages that are present (cargo-llvm-cov, and the llvm-tools component of the toolchain that the
 //! clone uses; `[coverage] install`) are installed in the same way (→
@@ -200,5 +206,17 @@ mod tests {
         // Failing examples: unset and unreadable values take nothing off.
         assert_eq!(budget_after(None), HOOK_BUDGET);
         assert_eq!(budget_after(Some("-1")), HOOK_BUDGET);
+    }
+
+    // The bootstrap writes the names of the two variables; this fails when the two sides differ.
+    #[test]
+    fn the_bootstrap_sets_the_variables_this_hook_reads() {
+        let bootstrap = crate::data::text("bin/bootstrap").expect("the bundled bootstrap");
+        for name in [BOOTSTRAP_SECONDS_ENV, MISSED_ENV] {
+            assert!(
+                bootstrap.contains(&format!("{name}=")),
+                "the bootstrap does not set {name}"
+            );
+        }
     }
 }
