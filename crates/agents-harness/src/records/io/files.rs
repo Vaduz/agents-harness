@@ -5,6 +5,8 @@ use std::collections::BTreeSet;
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use serde_json::Value;
+
 use crate::message::io::dirs::Dirs;
 use crate::message::io::store::write_private;
 use crate::recall::io::store::{entries, head_of};
@@ -44,6 +46,28 @@ pub fn cloud_files(dir: &Path) -> Vec<String> {
         .collect();
     found.sort_by_key(|file| cloud_name(file).and_then(number_of));
     found
+}
+
+/// The session a record of a cloud Worker names, to compare two records. It is printed nowhere.
+fn session_of(path: &Path) -> Option<String> {
+    let value: Value = serde_json::from_str(&fs::read_to_string(path).ok()?).ok()?;
+    Some(value.get("session")?.as_str()?.to_string())
+}
+
+/// The names both directories have a record of, for different sessions. Records whose session cannot be told are compared whole.
+pub fn cloud_clashes(here: &Path, there: &Path) -> Vec<String> {
+    cloud_files(there)
+        .into_iter()
+        .filter(|file| {
+            let (mine, theirs) = (here.join(file), there.join(file));
+            mine.exists()
+                && match (session_of(&mine), session_of(&theirs)) {
+                    (Some(mine), Some(theirs)) => mine != theirs,
+                    _ => fs::read(mine).ok() != fs::read(theirs).ok(),
+                }
+        })
+        .filter_map(|file| cloud_name(&file).map(str::to_string))
+        .collect()
 }
 
 /// Writes beside the records of cloud Workers in `dir` that they are those of the Organizer's clone at `root`, and its id where it has one.

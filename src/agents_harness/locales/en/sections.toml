@@ -507,8 +507,8 @@ en_hash = "e38d9cf885be"
 file = "src/agents_harness/docs/multi-agent.md"
 ja = "clone-を移したときの記録"
 en = "records-after-a-clone-is-moved"
-ja_hash = "5bac872bbb71"
-en_hash = "7787eb770045"
+ja_hash = "e921ffc85369"
+en_hash = "508d5bcdf594"
 
 [[section]]
 file = "src/agents_harness/docs/multi-agent.md"

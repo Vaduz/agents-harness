@@ -5,7 +5,7 @@ use std::collections::BTreeSet;
 use std::fs;
 use std::path::Path;
 
-use super::files::{CLONE_ID, LOG, ROOT, Set, cloud_files, log_text, remember_cloud, under, within};
+use super::files::{CLONE_ID, LOG, ROOT, Set, cloud_clashes, cloud_files, log_text, remember_cloud, under, within};
 use super::plan::Plan;
 use super::sources::{Origin, aside_dir, read_from, write_from};
 use super::undo::{Adoption, record};
@@ -221,7 +221,7 @@ fn put_in(dirs: &Dirs, view: &View, from: &str, certain: bool) -> Result<String,
         .filter(|entry| !dest.recall.join(&entry.name).exists())
         .map(|entry| entry.name)
         .collect();
-    // A name that is taken keeps the record that is here, and the other stays in its set: no record is written over, and no Worker is renamed, since the lines of the logs name them.
+    // A name that is here already is the same session's (`plan` refuses another's), and its record is not written over.
     let clouds: Vec<String> = cloud_files(&source.cloud)
         .into_iter()
         .filter(|file| !dest.cloud.join(file).exists())
@@ -258,8 +258,6 @@ fn put_in(dirs: &Dirs, view: &View, from: &str, certain: bool) -> Result<String,
 pub struct Taken {
     /// The set under `set-aside/` that takes the adoption back.
     pub before: String,
-    /// The set under `set-aside/` that holds the adopted records now.
-    pub kept_as: String,
     /// The sentence of a first claim, when the records that were already under the key had no claim: the adoption makes them this clone's too.
     pub first: Option<String>,
 }
@@ -274,6 +272,13 @@ pub fn take(dirs: &Dirs, view: &View, plan: &Plan) -> Result<Taken, String> {
     let first = unclaimed.then(|| notice::first_claim(view, under(dirs, &view.key).counts()));
     let from_key = plan.found.source.place != Place::SetAside;
     let _other = from_key.then(|| claims::hold(dirs, name)).transpose()?;
+    // Asked again under the lock, before anything moves: a Worker may have been added since the plan.
+    if !cloud_clashes(&under(dirs, &view.key).cloud, &plan.found.set.cloud).is_empty() {
+        return Err(crate::msg!(
+            "records.cloud_clash_since",
+            "確認の後に、同じ名前のクラウドの Worker の記録がここに作られたので、何も移していない。もう一度実行する"
+        ));
+    }
     let kept_as = if from_key {
         let owner = plan.found.source.owner.clone();
         let conversations = plan.found.set.conversations();
@@ -298,5 +303,5 @@ pub fn take(dirs: &Dirs, view: &View, plan: &Plan) -> Result<Taken, String> {
     own(dirs, view)?;
     // After the claim: only then has a clone that was made again an id to remember.
     remember_clouds(dirs, view)?;
-    Ok(Taken { before, kept_as, first })
+    Ok(Taken { before, first })
 }

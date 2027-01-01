@@ -13020,13 +13020,13 @@ text = "adopt takes the name of a set of records (see harness records list)"
 source = "04ff1362e140"
 text = "the records of these cloud Workers are taken along: {names}."
 
-[records.cloud_left]
-source = "6effa97f995a"
-text = "the record of {name} is not taken (there is a record of the same name here). It stays in {kept}. To take it, take this adoption back, run harness workers remove --worker {name}, and adopt again."
+[records.cloud_clash]
+source = "3362dd31df85"
+text = "here and in the records of {name} there are cloud Workers of the same name with different sessions: {workers}. Nothing was written. In this clone, finish the task of each with harness tasks accept or withdraw, run harness workers remove --worker <name of the Worker>, and adopt again. remove only forgets the record on this machine; the session goes on running until the user ends it in the browser"
 
-[records.cloud_left_task]
-source = "82636ae660fc"
-text = "The task records are merged, so Issue {issue} is shown as the task of the session of {name} here. That session has not received this Issue. Withdraw it with harness tasks withdraw {issue}, or adopt again as above."
+[records.cloud_clash_since]
+source = "f8a5d46435bf"
+text = "a record of a cloud Worker of the same name was made here after the check, so nothing was moved. Run it again"
 
 [records.counts]
 source = "674662e5d6b1"

@@ -194,6 +194,12 @@ fn refusal_text(view: &View, name: &str, refusal: &Refusal) -> String {
             "{key} の下に、この clone のものでない記録がある。先に harness records set-aside を実行する",
             key = view.key
         ),
+        Refusal::CloudClash(names) => msg!(
+            "records.cloud_clash",
+            "{name} の記録と、ここの記録に、同じ名前で別のセッションのクラウドの Worker がある: {workers}。何も書いていない。この clone で、その Worker の担当を harness tasks accept か withdraw で終え、harness workers remove --worker <Worker の名前> を実行してから、もう一度 adopt する。remove はこのマシンの記録を消すだけで、セッションは、ユーザがブラウザで終えるまで動き続ける",
+            name = one_line(name),
+            workers = names.join(", ")
+        ),
         Refusal::Stands(root) => msg!(
             "records.stands",
             "{name} の記録の場所（{root}）に別の clone があるので、引き継がない。その clone のものでないときは、その clone で harness records set-aside を実行し、退避した記録をここで adopt する",
@@ -230,7 +236,6 @@ pub fn adopt_verb(name: &str, check: bool) -> i32 {
     let matched = match_lines(match_text(plan.found.matched), plan.found.matched == Match::No);
     let say_match = || matched.iter().for_each(|line| println!("{line}"));
     // What becomes of the records already under the key comes before what is said of the other set: as part of the plan with `--check`, and on the standard error, like every first claim, once it has happened.
-    let mut kept_in = None;
     let done = if check {
         if view.standing == Standing::Unclaimed {
             println!("{}", would_claim(&view, under(&dirs, &view.key).counts()));
@@ -244,8 +249,7 @@ pub fn adopt_verb(name: &str, check: bool) -> i32 {
         )
     } else {
         match take(&dirs, &view, &plan) {
-            Ok(Taken { before, kept_as, first }) => {
-                kept_in = Some(kept_as);
+            Ok(Taken { before, first }) => {
                 if let Some(first) = first {
                     eprintln!("{first}");
                 }
@@ -265,7 +269,7 @@ pub fn adopt_verb(name: &str, check: bool) -> i32 {
         }
     };
     println!("{done}");
-    for line in notes(&plan, kept_in.as_deref()) {
+    for line in notes(&plan) {
         println!("{line}");
     }
     if check {

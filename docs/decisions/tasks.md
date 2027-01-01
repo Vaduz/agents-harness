@@ -390,7 +390,7 @@ Worker の担当（どの clone がどの Issue を持ち、今どの段階か�
     ものと、その path に clone が無いものは出さない。
   - `workers add --cloud` と `tasks assign` は、記録の横に clone の id（`clone-id`）も書き、id の違う clone には出さない。クラウドの Worker の記録を `records` が扱わなかった版では、
     その記録しか無い key の claim を、その path の別の clone が取れるので、claim だけでは持ち主を判定できないためである（→
-    [docs/decisions/records.md / クラウドの Worker の記録も移し名前が重なる分は移さない](./records.md#クラウドの-worker-の記録も移し名前が重なる分は移さない)）。id を持たせるために、`workers add --cloud` はセッションを起動する前に claim を書き、記録が別の
+    [docs/decisions/records.md / クラウドの Worker の記録も移し名前が重なるときは引き継がない](./records.md#クラウドの-worker-の記録も移し名前が重なるときは引き継がない)）。id を持たせるために、`workers add --cloud` はセッションを起動する前に claim を書き、記録が別の
     リポジトリのものなら起動しない。
   - 記録が 1 つも無ければ、画面も JSON も、この区画が無かった版と同じにする。
 - 理由と却下した案:

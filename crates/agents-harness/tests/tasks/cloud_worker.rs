@@ -530,7 +530,7 @@ fn watch_shows_a_cloud_worker_without_its_task_where_tasks_are_off() {
     assert!(json[0].get("task").is_none(), "{json}");
 }
 
-// `workers list` needs a pane, so its side of `records` is here (→ docs/decisions/records.md#クラウドの-worker-の記録も移し名前が重なる分は移さない).
+// `workers list` needs a pane, so its side of `records` is here (→ docs/decisions/records.md#クラウドの-worker-の記録も移し名前が重なるときは引き継がない).
 #[test]
 fn workers_list_follows_the_cloud_records_through_set_aside_and_adopt() {
     let Some(cloud) = Cloud::new("cloud-worker-records") else {

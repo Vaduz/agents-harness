@@ -1,4 +1,4 @@
-//! The records of cloud Workers under `records adopt`, `set-aside` and their undoing (→ docs/decisions/records.md#クラウドの-worker-の記録も移し名前が重なる分は移さない).
+//! The records of cloud Workers under `records adopt`, `set-aside` and their undoing (→ docs/decisions/records.md#クラウドの-worker-の記録も移し名前が重なるときは引き継がない).
 //! The records are written by hand: the session id and the address are marks that no output of `records` may hold.
 
 use super::*;
@@ -114,56 +114,70 @@ fn a_key_with_only_cloud_records_is_set_aside_and_adopted_like_any_other() {
 }
 
 #[test]
-fn a_cloud_worker_of_the_same_name_keeps_its_place_and_the_other_record_is_kept() {
+fn cloud_workers_of_one_name_and_two_sessions_stop_the_adoption_before_anything_is_written() {
     let world = World::new();
     let (first, _) = world.repository("p", FIRST);
     world.assign(&first, 7).ok();
     let key_p = world.key_of(&first);
     world.cloud(&key_p, &first, "cloud-1", "old");
     world.cloud(&key_p, &first, "cloud-2", "old2");
-    // The old `cloud-1` holds an unfinished task.
-    let log = world.state().join("tasks").join(&key_p).join("events.jsonl");
-    let line = world
-        .log(&key_p)
-        .replace("\"clone\":\"app2\"", "\"clone\":\"cloud-1\"")
-        .replace("\"worker\":2", "\"worker\":1001");
-    fs::write(&log, line).unwrap();
     let (first_now, _) = world.moved("p", "q");
     // A new `cloud-1` at the new place, before the adoption.
     world.run(&first_now, "tasks list").ok();
     world.assign(&first_now, 8).ok();
     let key_q = world.key_of(&first_now);
     world.cloud(&key_q, &first_now, "cloud-1", "new");
-    let new = world.record(&key_q, "cloud-1");
+    let (log, new, old) = (
+        world.log(&key_q),
+        world.record(&key_q, "cloud-1"),
+        world.record(&key_p, "cloud-1"),
+    );
+    // Failing: `--check` and `adopt` give the same answer, and neither writes.
     for line in [
         format!("records adopt {key_p} --check"),
         format!("records adopt {key_p}"),
     ] {
-        let said = world.run(&first_now, &line);
-        silent_about_sessions(said.ok())
-            .has("cloud-1 の記録は引き継がない")
-            .has("ここの cloud-1 のセッション")
-            .lacks("隣に無い");
+        silent_about_sessions(world.run(&first_now, &line).refused())
+            .has("cloud-1")
+            .has("workers remove")
+            .lacks("cloud-2");
+        assert_eq!(world.log(&key_q), log);
+        assert_eq!(world.record(&key_q, "cloud-1"), new);
+        assert_eq!(world.record(&key_q, "cloud-2"), "");
+        assert_eq!(world.record(&key_p, "cloud-1"), old);
     }
-    // Passing: the one that is free moves. Failing: the taken name keeps the record that was there, and the other is kept in its set.
-    assert_eq!(world.record(&key_q, "cloud-1"), new);
-    assert!(world.record(&key_q, "cloud-2").contains("old2"));
-    let kept = world
+    // Passing: with the record here forgotten, as `workers remove` does, all of it is taken.
+    fs::remove_file(world.cloud_dir(&key_q).join("cloud-1.json")).unwrap();
+    silent_about_sessions(world.run(&first_now, &format!("records adopt {key_p}")).ok());
+    assert_eq!(world.record(&key_q, "cloud-1"), old);
+    assert_eq!(world.shown(&first_now), names(&["cloud-1", "cloud-2"]));
+}
+
+#[test]
+fn different_names_and_the_same_session_are_no_clash_and_the_adoption_is_taken_back() {
+    let world = World::new();
+    let (first, _) = world.repository("p", FIRST);
+    world.assign(&first, 7).ok();
+    let key_p = world.key_of(&first);
+    world.cloud(&key_p, &first, "cloud-1", "same");
+    world.cloud(&key_p, &first, "cloud-2", "theirs");
+    let (first_now, _) = world.moved("p", "q");
+    world.run(&first_now, "tasks list").ok();
+    world.assign(&first_now, 8).ok();
+    let key_q = world.key_of(&first_now);
+    world.cloud(&key_q, &first_now, "cloud-1", "same");
+    world.cloud(&key_q, &first_now, "cloud-3", "mine");
+    silent_about_sessions(world.run(&first_now, &format!("records adopt {key_p}")).ok()).has("cloud-2");
+    assert_eq!(world.shown(&first_now), names(&["cloud-1", "cloud-2", "cloud-3"]));
+    let before = world
         .names("set-aside")
         .into_iter()
-        .filter_map(|name| {
-            fs::read_to_string(
-                world
-                    .state()
-                    .join("set-aside")
-                    .join(name)
-                    .join("cloud-workers")
-                    .join("cloud-1.json"),
-            )
-            .ok()
-        })
-        .collect::<Vec<_>>();
-    assert!(kept.iter().any(|record| record.contains("SENTINELold")), "{kept:?}");
+        .find(|name| name.contains("-before-adopt-"))
+        .unwrap();
+    silent_about_sessions(world.run(&first_now, &format!("records adopt {before}")).ok());
+    // What was here stays, and what came along leaves.
+    assert_eq!(world.shown(&first_now), names(&["cloud-1", "cloud-3"]));
+    assert!(world.record(&key_q, "cloud-2").is_empty());
 }
 
 #[test]
