@@ -27,6 +27,7 @@ mod follow;
 mod git_diff;
 mod git_status;
 mod githooks;
+mod github_news;
 mod hooks;
 mod host_homes;
 #[cfg(test)]

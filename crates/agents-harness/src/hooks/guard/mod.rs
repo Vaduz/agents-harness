@@ -63,6 +63,7 @@ use std::io::Read;
 use common::{Decision, Guard, Verdict};
 
 use super::truthy;
+use crate::github_news;
 use crate::pyjson::{self, value::Json};
 use crate::{config, msg};
 
@@ -264,6 +265,24 @@ pub fn decision_of(stdout: &str) -> String {
     }
 }
 
+/// Leaves the digest of what an allowed `gh` command sends, so that the watch does not tell the Organizer what an agent here wrote. It says nothing and denies nothing, and it is not a decision: the
+/// rules above stay free of writing.
+fn record_sent(cwd: &str, payload: &serde_json::Value) {
+    if payload
+        .get("tool_name")
+        .is_some_and(|tool| truthy(tool) && tool != "Bash")
+    {
+        return;
+    }
+    if let Some(command) = payload
+        .get("tool_input")
+        .and_then(|input| input.get("command"))
+        .and_then(serde_json::Value::as_str)
+    {
+        github_news::io::written::record_command(command, cwd, std::env::var("HOME").ok());
+    }
+}
+
 /// `hook guard [agent=<name>]`.
 pub fn main(args: &[String]) -> i32 {
     let mut guard = Guard::load(common::agent_from_args(args));
@@ -276,10 +295,14 @@ pub fn main(args: &[String]) -> i32 {
         .ok()
         .and_then(|text| pyjson::serde_value::loads_value(&text).ok());
     let out = match payload {
-        Some(payload) if payload.is_object() => match evaluate(&mut guard, &payload) {
-            Err(decision) => respond(&decision),
-            Ok(()) => pass_through(),
-        },
+        Some(payload) if payload.is_object() => {
+            if let Err(decision) = evaluate(&mut guard, &payload) {
+                respond(&decision)
+            } else {
+                record_sent(&guard.cwd, &payload);
+                pass_through()
+            }
+        }
         Some(_) => {
             // A payload that is not an object is dropped without giving a decision (the exit code is 1, and the command
             // goes through).

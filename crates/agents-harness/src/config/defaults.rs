@@ -504,6 +504,10 @@ fn watch() -> Defaults {
         // when the `MACHINE` row turns yellow. It tells again when the space has been back over the line and falls under it again, once an hour has passed since the last notice if the space is still under the line then (no more than one notice an hour). The watch remembers this in memory only, so a restart tells again if the
         // space is still low, and two watches on the machine tell twice. It only tells: nothing is deleted. It needs `resources`; with that off nothing is read and nothing is told. `harness watch --once` tells nothing.
         ("DISK", Value::Bool(true)),
+        // If true, the watch reads GitHub about once a minute (conditional requests, with `gh`) for each repository that has an Organizer session on this machine and an origin on GitHub, and tells the Organizer
+        // about new comments on Issues and pull requests, comments on lines, and reviews: what each one is, its number, the relation of its writer, and its address. Nothing that somebody wrote is in the message.
+        // What an agent on this machine wrote is not told. `harness watch --once` asks nothing.
+        ("GITHUB_COMMENTS", Value::Bool(true)),
         // If true, the watch writes the events log: each session's changes of state, the movements of the quota windows, and a sign that the writer is alive, as fields, in month files outside every clone
         // (`${XDG_STATE_HOME:-$HOME/.local/state}/agents-harness/events/`). `harness stats` totals them up. Only one watch on the machine writes at a time, and what it records follows that watch's own settings
         // (a watch that reads no quota writes no quota). Sessions whose process has another `HOME` (the tests' fakes, an isolated measurement) are not written.

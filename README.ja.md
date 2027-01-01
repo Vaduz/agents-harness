@@ -243,6 +243,7 @@ Linux（glibc。WSL2 を含む）と Apple Silicon の macOS で動きます。I
 - `harness start` は、Claude をモデル・effort・Remote Control（claude.ai からの操作）の引数つきで起動します。使用量に影響します（→ [役割ごとのフラグ](./src/agents_harness/docs/sessions.md#役割ごとのフラグ)）。
 - `harness start` は、隣のディレクトリに Worker の clone を 2 つ作り、`.env`（git が無視している場合）をコピーします（→ [`[session]`・`[git]`・`[launch]` の節](./src/agents_harness/docs/configuration.md#sessiongitlaunch-の節)）。
 - `harness start` が開くダッシュボードは、使用量を取得するために Claude Code の認証のトークンを `api.anthropic.com` に送ります。ダッシュボードと `harness doctor` は、最新の Release を `api.github.com` から取得するときに、GitHub のトークン（`GITHUB_TOKEN`、無ければ `gh auth token`）を付けます（→ [外へ出る通信](./docs/dashboard.md#外へ出る通信)）。
+- ダッシュボードは、Organizer があるリポジトリの Issue と PR のコメントと review を、約 1 分ごとに `gh` で読み、新しいものを Organizer へ知らせます（→ [watch がする通知と依頼](./docs/dashboard.md#watch-がする通知と依頼)）。
 - ダッシュボードは、古い `claude` と `codex` を更新し、このリポジトリで古いバージョンのまま 5 分以上アイドルのセッションを再起動します（→ [遅れたセッションの自動の再起動](./docs/dashboard.md#遅れたセッションの自動の再起動)）。
 - セッションの発言と実行したコマンドは、clone の外に保管します（→ [過去のセッションの発言を検索する](#過去のセッションの発言を検索する)）。
 - mise が無いマシンでは、ハーネスの起動用のスクリプトが、mise の公式のインストールスクリプトを取得して実行します（→ [必要なものと動く環境](./docs/install.md#必要なものと動く環境)）。

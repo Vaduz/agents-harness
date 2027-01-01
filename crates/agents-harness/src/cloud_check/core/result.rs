@@ -50,8 +50,11 @@ pub struct RunResult {
     pub steps: Vec<Step>,
 }
 
+/// How the line that starts a result begins, whatever its nonce: the watch tells nobody about a comment with such a line.
+pub const BEGIN: &str = "<!-- harness-cloud-check begin ";
+
 pub fn begin_marker(nonce: &str) -> String {
-    format!("<!-- harness-cloud-check begin {nonce} -->")
+    format!("{BEGIN}{nonce} -->")
 }
 
 fn end_marker_start(nonce: &str) -> String {

@@ -145,7 +145,7 @@ The event record for aggregation is handled as follows.
 
 # Notices and requests that watch sends
 
-`harness watch` sends messages to the Organizer session of a repository about assignments, free disk space, and requests at set times. The notices about assignments and the requests at set times are not limited to the repository where the watch started: each repository on the machine is covered, and each message goes to its own Organizer. All of them only send a message. They run no command, reassign nothing, restart nothing, and delete no file. `harness watch --once` sends none.
+`harness watch` sends messages to the Organizer session of a repository about assignments, free disk space, requests at set times, and new writing on GitHub. The notices about assignments, the requests at set times, and the notices about GitHub are not limited to the repository where the watch started: each repository on the machine is covered, and each message goes to its own Organizer. All of them only send a message. They run no command, reassign nothing, restart nothing, and delete no file. `harness watch --once` sends none.
 
 | Kind | When it is sent | How often | Setting that stops it (`[watch]`) |
 |---|---|---|---|
@@ -153,6 +153,7 @@ The event record for aggregation is handled as follows.
 | A Worker with an assignment is idle | Idle for `task_idle_minutes` (30 by default) minutes without reporting | Once for each stage of the assignment | `task_idle_minutes = 0` or `tasks = false` |
 | Low free disk space | Free space is under 10% of the total | At most one an hour | `disk = false` |
 | Request at a set time | The time written in `[[schedule.items]]` | Once for each time | `schedule = false` |
+| New writing on GitHub | A comment on an Issue or pull request, a comment on a line, or a review has been added (read about once a minute) | Once for each one (what one read finds is one message) | `github_comments = false` |
 
 The idle time of a Worker with an assignment is counted from the later of two moments: when it became idle, and when the stage of the assignment began. While the message that carries the assignment is held, this notice is not sent.
 
@@ -163,6 +164,16 @@ The notice about free disk space works as follows.
 - After one notice, no other is sent until free space returns to 10% or more. If it falls again after that, and is still below when one hour has passed since the previous notice, it is sent.
 - Whether it was sent is kept only in the memory of the watch. A restarted watch sends it again if free space is still low, and two watches on the same machine send two messages.
 - With `[watch] resources = false`, the disk is not read, so there is no notice either.
+
+The notice about writing on GitHub works as follows.
+
+- It covers each repository that has an Organizer session on this machine and an origin on GitHub. Reading needs `gh` with a login.
+- A notice holds what each one is, the number of the Issue or pull request, the relation of the writer to the repository (`author_association`), and the address. It holds no body, no title and no name of the writer.
+- What an agent on this machine wrote with `gh` is not told. The guard records a digest of the body of each `gh` command it lets through, outside the clones, and the watch compares with it. What is written in a browser or by a cloud session is told. A body the guard cannot read (made by a command substitution, or sent by a script) is told.
+- The comment with the result of `harness cloud-check` is not told: `harness cloud-check wait` waits for it.
+- What is there at the first read is not told. What was added while no watch was running is told at the next start, in one message.
+- Notices that are only about people without a relation to the repository are at most 4 an hour. What is beyond goes into the next notice. One notice lists at most 20, and counts the rest.
+- Without `gh`, without a login, or when GitHub refuses or cannot be reached, the event log says why once, and the next attempt keeps a distance (at most 15 minutes). The screen goes on.
 
 Requests at set times work as follows (→ [docs/en/commands.md / schedule](./commands.md#schedule)).
 
@@ -467,6 +478,7 @@ The traffic sent out of the machine, and the limit on how often. A failure does 
 | Codex usage (the local `codex app-server`) | At most once a minute | `quota = false` |
 | Status pages | At most once a minute | `services = false` |
 | The latest Release on GitHub (`api.github.com`) | At most once every 10 minutes | `tools = false` |
+| Comments and reviews of Issues and pull requests on GitHub (`gh api`, the host of origin) | At most once a minute for each repository with an Organizer | `github_comments = false` |
 | CLI updates (`claude update`, `codex update`) | By each running watch, once for each pair of a Release and the version before the update | `tools_auto_update = false` |
 | The send that opens a quota window | See below | Off by default |
 
@@ -476,6 +488,7 @@ The traffic sent out of the machine, and the limit on how often. A failure does 
 - Codex usage is obtained by starting `codex app-server` locally. The watch does not connect to the network.
 - The result of getting the GitHub Release and the wait time are saved in one cache for each user (`agents-harness-<uid>/releases` in the temporary directory), shared with T15 of `harness doctor`.
 - A CLI update only runs a local command, and the watch opens no connection. `--once` does not update.
+- `gh` reads the comments and reviews with its own login. The lists are conditional requests (`If-None-Match`), so an unchanged list does not use the rate limit of GitHub. The reviews of a changed pull request are read each time. Where GitHub sends `X-Poll-Interval`, it is not read more often than that. `--once` does not read.
 
 ## The send that opens a quota window
 

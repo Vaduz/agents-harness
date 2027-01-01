@@ -111,8 +111,8 @@ en_hash = "49605952f2e4"
 file = "README.ja.md"
 ja = "変更されるものと既定のふるまい"
 en = "what-it-changes-and-what-it-does-by-default"
-ja_hash = "5f0f6323f225"
-en_hash = "7472741551ae"
+ja_hash = "8df4586fef88"
+en_hash = "765e9170ed4f"
 
 [[section]]
 file = "README.ja.md"
@@ -251,8 +251,8 @@ en_hash = "2f09bd8fc82b"
 file = "docs/dashboard.md"
 ja = "watch-がする通知と依頼"
 en = "notices-and-requests-that-watch-sends"
-ja_hash = "98c0474a9d32"
-en_hash = "a74d99319199"
+ja_hash = "4004331bba34"
+en_hash = "4196744aa75b"
 
 [[section]]
 file = "docs/dashboard.md"
@@ -405,8 +405,8 @@ en_hash = "20acd000accf"
 file = "docs/dashboard.md"
 ja = "外へ出る通信"
 en = "outbound-traffic"
-ja_hash = "da41d04e28ec"
-en_hash = "c71771b64a24"
+ja_hash = "b894b442153a"
+en_hash = "ae89ce4e6516"
 
 [[section]]
 file = "docs/dashboard.md"

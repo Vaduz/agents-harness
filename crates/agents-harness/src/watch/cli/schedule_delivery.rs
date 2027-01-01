@@ -34,7 +34,7 @@ const EVERY_MS: i64 = 10_000;
 
 /// The repositories found so far (the clone's root → the key and the Organizer's clone, or None for a clone that belongs to none), kept because classifying a clone asks git.
 /// Only the roots that the sessions of the latest pass work in stay (the rest are dropped at the end of `found`), so the table is as large as the number of clones in use, not the number ever seen.
-type Places = BTreeMap<PathBuf, Option<(String, PathBuf)>>;
+pub(super) type Places = BTreeMap<PathBuf, Option<(String, PathBuf)>>;
 
 /// The schedule logs followed so far (the key → the state of the log), kept for the life of the watch, so that a pass reads only what was appended (the state, not the lines).
 type Logs = BTreeMap<String, Follow<BTreeMap<String, ItemState>>>;
@@ -102,7 +102,7 @@ impl ScheduleDelivery {
 }
 
 /// The repositories to look at: (the key, the Organizer's clone), from the tasks logs and from the clones the sessions work in.
-fn found(dirs: &Dirs, cwds: &BTreeSet<String>, places: &Mutex<Places>) -> BTreeMap<String, PathBuf> {
+pub(super) fn found(dirs: &Dirs, cwds: &BTreeSet<String>, places: &Mutex<Places>) -> BTreeMap<String, PathBuf> {
     let mut all: BTreeMap<String, PathBuf> = repos(dirs).into_iter().map(|(key, root, _)| (key, root)).collect();
     let mut seen: BTreeSet<PathBuf> = BTreeSet::new();
     for cwd in cwds {

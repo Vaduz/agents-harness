@@ -226,6 +226,9 @@
 # schedule = true
 # true なら、ディスクの空きが 10% 未満になったときに Organizer へ知らせる（1 時間に 1 通まで）。resources が false なら知らせない。
 # disk = true
+# true なら、GitHub の新しいコメントと review を Organizer へ知らせる（gh で約 1 分ごとに読む）。知らせに書き手の文は
+# 載せない。このマシンのエージェントが書いた分は知らせない。
+# github_comments = true
 # true なら、セッションの状態と quota の変化を、clone の外の月ごとのファイルに記録する（harness stats が集計する）。
 # events = true
 # 月が終わってから、その月のファイルを残す日数。

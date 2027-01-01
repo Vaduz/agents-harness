@@ -259,6 +259,9 @@ worker_on_close = "clear"
 # If true, the Organizer is told when the free space of the disk falls under 10% (at most once an hour). Nothing is
 # told when resources is false.
 # disk = true
+# If true, the Organizer is told about new comments and reviews on GitHub (read about once a minute with gh). The
+# message holds no text anybody wrote, and what agents on this machine wrote is not told.
+# github_comments = true
 # If true, changes of the sessions' states and of the quota are recorded in monthly files outside the clones
 # (harness stats totals them).
 # events = true

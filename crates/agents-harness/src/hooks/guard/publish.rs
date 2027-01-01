@@ -37,6 +37,11 @@ pub struct Plan {
 }
 
 impl Plan {
+    /// What is known of each text the line sends.
+    pub fn sent(&self) -> &[Value] {
+        &self.values
+    }
+
     /// The files to read before deciding.
     pub fn files(&self) -> Vec<FileRef> {
         let mut files: Vec<FileRef> = Vec::new();
@@ -146,18 +151,23 @@ fn send(plan: &mut Plan, walk: &Walk, index: usize, write: gh::Write) {
 
 /// Every string of a JSON text, one on a line (the escapes are decoded).
 fn strings(json: &str) -> String {
-    fn collect(value: &serde_json::Value, out: &mut String) {
+    json_strings(json)
+        .iter()
+        .flat_map(|text| [text.as_str(), "\n"])
+        .collect()
+}
+
+/// Every string of a JSON text.
+pub fn json_strings(json: &str) -> Vec<String> {
+    fn collect(value: &serde_json::Value, out: &mut Vec<String>) {
         match value {
-            serde_json::Value::String(text) => {
-                out.push_str(text);
-                out.push('\n');
-            }
+            serde_json::Value::String(text) => out.push(text.clone()),
             serde_json::Value::Array(items) => items.iter().for_each(|item| collect(item, out)),
             serde_json::Value::Object(map) => map.values().for_each(|item| collect(item, out)),
             _ => {}
         }
     }
-    let mut out = String::new();
+    let mut out = Vec::new();
     if let Ok(value) = serde_json::from_str(json) {
         collect(&value, &mut out);
     }

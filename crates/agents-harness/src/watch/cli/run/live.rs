@@ -14,6 +14,7 @@ use crate::watch::cli::auto_restart::AutoRestart;
 use crate::watch::cli::auto_update::AutoUpdate;
 use crate::watch::cli::disk_alert::DiskAlert;
 use crate::watch::cli::event_recorder::EventRecorder;
+use crate::watch::cli::github_news::GithubNews;
 use crate::watch::cli::machine;
 use crate::watch::cli::quota::QuotaSettings;
 use crate::watch::cli::quota_session::QuotaSession;
@@ -104,6 +105,7 @@ pub(super) fn watch(options: &Options, log_dir: &Path, self_version: Option<Stri
         ),
         schedule: ScheduleDelivery::new(machine::settings().schedule, updates.clone()),
         disk: disk_alert(updates.clone()),
+        github: GithubNews::new(machine::settings().github_comments, updates.clone()),
         events: event_recorder(),
         // The question about an ssh key is asked from the loop, when the ssh card arrives, and only where `ssh-add` can read the keyboard.
         offer: KeyOffer {

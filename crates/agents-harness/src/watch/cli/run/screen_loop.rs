@@ -10,6 +10,7 @@ use crate::watch::cli::auto_update::AutoUpdate;
 use crate::watch::cli::disk_alert::DiskAlert;
 use crate::watch::cli::dispatch::{self, Started};
 use crate::watch::cli::event_recorder::EventRecorder;
+use crate::watch::cli::github_news::GithubNews;
 use crate::watch::cli::quota_session::QuotaSession;
 use crate::watch::cli::schedule_delivery::ScheduleDelivery;
 use crate::watch::cli::screen::Screen;
@@ -64,6 +65,8 @@ pub(super) struct Loop {
     pub(super) schedule: ScheduleDelivery,
     /// The notice that the free space of the disk is low, told to the Organizer of the repository the watch runs in. It sends a message from a thread, like the two above.
     pub(super) disk: DiskAlert,
+    /// New comments and reviews on GitHub, told to the Organizer of each repository. It reads GitHub and sends from a thread, like the three above.
+    pub(super) github: GithubNews,
     /// The events log. It appends a few small lines at a sample and starts no child, so it waits for nothing.
     pub(super) events: EventRecorder,
     /// The send that opens a closed quota window. It runs a child too, under the same rule: one at a time, and a typed verb waits for it.
@@ -277,6 +280,8 @@ impl Loop {
         self.schedule.pass(&self.screen.panel, now_ms, busy);
         let busy = busy || self.schedule.is_running();
         self.disk.pass(&self.screen.panel, now_ms, busy);
+        // It holds nothing else up: a read of GitHub may take long, and it starts no command a verb waits for.
+        self.github.pass(&self.screen.panel, now_ms);
         if let Some(text) = self.events.pass(&self.screen.panel, now_ms) {
             self.screen.say(Mark::Info, text, Some(Tone::Dim), now_ms);
         }
@@ -302,6 +307,7 @@ mod tests {
                 tasks: TaskAlerts::new(false, 30, updates.clone()),
                 schedule: ScheduleDelivery::new(false, updates.clone()),
                 disk: DiskAlert::new(false, PathBuf::new(), updates.clone()),
+                github: GithubNews::new(false, updates.clone()),
                 events: EventRecorder::new(false, 90, None),
                 quota: QuotaSession::new(Vec::new(), PathBuf::new(), updates.clone()),
                 tree: TreeApply::new(None, updates.clone()),
