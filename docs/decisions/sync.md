@@ -937,8 +937,8 @@ tag と Release と資産は release に置く。固定と導入の今の形の�
 - 症状（実測）: クラウドのセッションでは、ハーネスが mise をインストールした後、エージェントのシェルの `MISE_USE_VERSIONS_HOST` は
   未設定で、`mise settings get use_versions_host` は `true` だった（2027-01-01、Claude Code 2.1.358、mise 2026.12.22）。隔離した設定で
   架空の `github:` のツールを宣言したリポジトリでは、`install`・`exec`・`ls`・`ls --current`・`outdated`・`current`・`env`・`where`・`which`・
-  `upgrade --dry-run` のどれも、架空の名前を versions host に送った（`MISE_LOG_FILE_LEVEL=trace` の要求の行）。`latest`・`ls-remote`・`hook-env` は
-  送らなかった。グローバルの設定に `use_versions_host = false` を書くと、確認したコマンドは versions host に接続しなかった。変数
+  `upgrade --dry-run` のどれも、架空の名前を versions host に送った（`MISE_LOG_FILE_LEVEL=trace` の要求の行）。公開のツール（`shellcheck`）を指定した `latest`・`ls-remote` と、`hook-env` は
+  送らなかった（private のツールを指定した `latest`・`ls-remote` は測っていない）。グローバルの設定に `use_versions_host = false` を書くと、確認したコマンドは versions host に接続しなかった。変数
   `MISE_USE_VERSIONS_HOST=true` は設定より優先され、`MISE_NO_CONFIG=1` はグローバルの設定も読まない。`mise settings ls` はファイルに書かれた
   値だけを出し、環境変数の値を出さない。
 - 決定: クラウドのセッションでは、bootstrap が mise のグローバルの設定に `use_versions_host = false` を書く。値がすでに書かれていれば

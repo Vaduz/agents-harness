@@ -4073,7 +4073,7 @@ text = "could not install the tools ({why}). Install by hand: {install}"
 
 [languages.install_cloud_note]
 source = "d3c126d24c4d"
-text = " (in a cloud session the install of {tools} may fail; whether to send the names of tools to mise-versions.jdx.dev is the user's decision: https://github.com/Vaduz/agents-harness/blob/main/docs/install.md)"
+text = " (in a cloud session the install of {tools} may fail; whether to send the names of tools to mise-versions.jdx.dev is the user's decision: https://github.com/Vaduz/agents-harness/blob/main/docs/en/install.md)"
 
 [languages.install_failed_cloud]
 source = "b7a16d66c85f"
