@@ -577,8 +577,10 @@ the reasons and the measured values are in agents-harness's decision record task
   it was assigned with.
 - When the value committed in the Worker's clone differs from the record, `harness tasks brief` and `report` warn.
 - An unknown value in `flow` or `merge_method` is an error.
-- In the PR flow, the guard stops a push from a Worker's clone to the default branch.
-- It does not stop a push to a branch, a push of a tag, or a push from the Organizer's clone. The force push rule does
+- In the PR flow, the guard stops a push to the default branch from a Worker's clone and from a cloud session (the
+  environment variable `CLAUDE_CODE_REMOTE` is `true`).
+- In a cloud session it covers only a clone that has `.config/agent-harness.toml` committed at HEAD.
+- It does not stop a push to a branch, a push of a tag, or a push from the Organizer's clone outside a cloud session. The force push rule does
   not change.
 - `merge_method` is `squash` or `merge`, and the default is `squash`. The Organizer passes it to `gh pr merge`.
 - `push_check` is the check a Worker in the PR flow runs before a push. It is an array of strings whose first is the

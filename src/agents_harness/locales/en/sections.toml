@@ -52,8 +52,8 @@ en_hash = "0f92e88b9411"
 file = "src/agents_harness/docs/hooks.md"
 ja = "agent_guard_ok1-で外せる規則"
 en = "rules-that-agent_guard_ok1-lifts"
-ja_hash = "a1dce076c3ee"
-en_hash = "a29de0928833"
+ja_hash = "c88122728c78"
+en_hash = "18a5a9fdbc4e"
 
 [[section]]
 file = "src/agents_harness/docs/hooks.md"
@@ -269,8 +269,8 @@ en_hash = "6f38e017ec12"
 file = "src/agents_harness/docs/configuration.md"
 ja = "tasks-の節"
 en = "the-tasks-section"
-ja_hash = "e54f7950dfdf"
-en_hash = "b91c9b76bddd"
+ja_hash = "7718a4374f18"
+en_hash = "8e7635235275"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
@@ -1389,22 +1389,29 @@ en_hash = "a6884a8efc43"
 file = "src/agents_harness/template/.agents/skills/fix-issue/SKILL.md.seed"
 ja = "fix-nnn-指示の標準ワークフロー"
 en = "the-standard-workflow-for-a-fix-nnn-instruction"
-ja_hash = "72e3dfd97e1b"
-en_hash = "b24f64a8647c"
+ja_hash = "3128ba7f1558"
+en_hash = "a53a4ed95b5c"
 
 [[section]]
 file = "src/agents_harness/template/.agents/skills/fix-issue/SKILL.md.seed"
 ja = "自分の場合を決める"
 en = "decide-your-case"
-ja_hash = "7575a426a50d"
-en_hash = "b202fd4a9acb"
+ja_hash = "d37e31c32962"
+en_hash = "91a0c36b42ab"
+
+[[section]]
+file = "src/agents_harness/template/.agents/skills/fix-issue/SKILL.md.seed"
+ja = "クラウドのセッションで流れが-pr-の形のとき"
+en = "a-cloud-session-in-the-pr-flow"
+ja_hash = "0a58b7695e8d"
+en_hash = "24ef1f34572b"
 
 [[section]]
 file = "src/agents_harness/template/.agents/skills/fix-issue/SKILL.md.seed"
 ja = "担当が無い-worker-の-clone"
 en = "a-worker-clone-with-no-assignment"
-ja_hash = "1d635fd1aed5"
-en_hash = "65f37cecc4e7"
+ja_hash = "3e515f46bfc5"
+en_hash = "2fbf21ea09f3"
 
 [[section]]
 file = "src/agents_harness/template/.agents/skills/fix-issue/SKILL.md.seed"
@@ -1417,15 +1424,15 @@ en_hash = "1b4a584e602f"
 file = "src/agents_harness/template/.agents/skills/fix-issue/SKILL.md.seed"
 ja = "pr-の形"
 en = "the-pr-flow"
-ja_hash = "077549532f69"
-en_hash = "2ed24aee8108"
+ja_hash = "847ae35191d9"
+en_hash = "5ad905399bbb"
 
 [[section]]
 file = "src/agents_harness/template/.agents/skills/fix-issue/SKILL.md.seed"
 ja = "push-の形"
 en = "the-push-flow"
-ja_hash = "8c80efb09d8d"
-en_hash = "d7a1624d2eeb"
+ja_hash = "b22421be9065"
+en_hash = "e22ac0bae947"
 
 [[section]]
 file = "src/agents_harness/template/.agents/skills/fix-issue/SKILL.md.seed"

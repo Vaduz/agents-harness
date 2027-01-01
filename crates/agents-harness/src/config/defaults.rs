@@ -637,7 +637,7 @@ fn tasks() -> Defaults {
         // "push" or "pr". The flow a Worker works in. "push": the Worker works on the default branch and pushes to it, and the Organizer reads the pushed commits. "pr": the Worker works on a branch, opens a pull request
         // whose body says `Fix #<issue>`, and the Organizer reviews it in the pull request and merges it. The flow is read from the settings committed at HEAD of the clone, and `harness tasks assign` writes the value it read into the task, so a
         // task keeps the flow it was assigned under. In "pr", `harness tasks assign` and `report` stop when a pull request cannot be made (the origin is not on GitHub, `gh` is missing or not logged in), and the guard denies a push
-        // from a Worker's clone to the default branch. The default is "pr" (a repository that works in the push flow writes `flow = "push"`).
+        // from a Worker's clone or a cloud session to the default branch. The default is "pr" (a repository that works in the push flow writes `flow = "push"`).
         ("FLOW", Value::str("pr")),
         // "squash" or "merge". How the Organizer merges a pull request when the flow is "pr": `gh pr merge --squash` (one commit per Issue on the default branch) or `--merge` (a merge commit). Read at assignment and written into the task, as the flow.
         // The default is "squash".

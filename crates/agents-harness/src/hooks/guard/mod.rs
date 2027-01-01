@@ -25,7 +25,7 @@
 //!   index, a commit without a pathspec, a compound with `cd`, `pkill` in the same command, `tmux kill-server` /
 //!   `kill-session` that can reach the user's tmux server, a write to the agent's memory location, a write to the
 //!   version pin, and force push. They are the same form of accident in every
-//!   repository, so they take effect as they are. A push to the default branch from a Worker's clone is stopped too, but only in
+//!   repository, so they take effect as they are. A push to the default branch from a Worker's clone or a cloud session is stopped too, but only in
 //!   the PR flow (`[tasks] flow = "pr"` committed in that clone, or nothing written about the flow, which is the default; where `flow = "push"` is written it never applies).
 //! - Repository-specific (they apply only for the values written in `[guard]`): paid or irreversible commands, limit
 //!   flags, DB paths, the owner of the dev server, and bare runners (`BARE_RUNNERS`). They do not apply while left
@@ -185,7 +185,7 @@ fn evaluate_command(guard: &mut Guard, command: &str) -> Verdict {
             //
             // Each rule inside has its own switch.
             git::check_git_commit(guard, seg)?;
-            // A push to the default branch from a Worker's clone in the PR flow is on the same side: a person may allow one.
+            // A push to the default branch from a Worker's clone or a cloud session in the PR flow is on the same side: a person may allow one.
             push::check_push_to_default(guard, seg)?;
         }
         // A force push is asked about after the denials, in every written form: a force push to the default branch from a

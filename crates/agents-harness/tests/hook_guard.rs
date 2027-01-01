@@ -38,14 +38,20 @@ fn guard_in(lang: &str, root: &Path, args: &[&str], payload: &Value) -> (Option<
 
 /// A form of `guard_in` that passes the payload as a string as it is (for payloads that cannot be written with `json!`).
 fn guard_text(lang: &str, root: &Path, args: &[&str], payload: &str) -> (Option<i32>, String) {
+    guard_env(lang, root, args, payload, &[])
+}
+
+/// A form of `guard_text` that adds the variables `extra` to the environment, which is otherwise cleared.
+fn guard_env(lang: &str, root: &Path, args: &[&str], payload: &str, extra: &[(&str, &str)]) -> (Option<i32>, String) {
     let mut full = vec!["hook", "guard"];
     full.extend_from_slice(args);
-    let env = vec![
+    let mut env = vec![
         ("CLAUDE_PROJECT_DIR", root.display().to_string()),
         ("HOME", root.display().to_string()),
         ("PATH", bare_path(root)),
         (common::LANG_ENV, lang.to_string()),
     ];
+    env.extend(extra.iter().map(|(key, value)| (*key, value.to_string())));
     let done = run_with_stdin(root, &full, &env, payload);
     (done.status.code(), text(&done.stdout))
 }
@@ -120,9 +126,13 @@ fn tree(scratch: &Scratch) -> PathBuf {
 }
 
 fn expect_rows(lang: &str, root: &Path, rows: &[(&str, &str)], args: &[&str]) {
+    expect_rows_env(lang, root, rows, args, &[]);
+}
+
+fn expect_rows_env(lang: &str, root: &Path, rows: &[(&str, &str)], args: &[&str], env: &[(&str, &str)]) {
     let wrong = failing_rows(rows, |(expected, command)| {
         let command = command.replace("{REPO}", &root.display().to_string());
-        let (code, stdout) = guard_in(lang, root, args, &bash(&command));
+        let (code, stdout) = guard_env(lang, root, args, &bash(&command).to_string(), env);
         let actual = if code == Some(0) {
             decision_of(&stdout)
         } else {
@@ -462,13 +472,19 @@ fn commit_without_pathspec_depends_on_the_clone_looked_at() {
     assert_eq!(call(&plain, commit), "allow", "no git directory is found");
 }
 
-/// A clone for the push rule: a git repository with the settings committed (`tasks`), the origin address that reads as GitHub's, and the remote-tracking branch of the default branch (no network is needed to read these).
+/// A clone for the push rule: a git repository with the settings committed (`tasks`; with None, no settings file is committed), the origin address that reads as GitHub's, and the remote-tracking branch of the default branch (no network is needed to read these).
 fn push_clone(scratch: &Scratch, name: &str, tasks: &str) -> PathBuf {
+    push_clone_of(scratch, name, Some(tasks))
+}
+
+fn push_clone_of(scratch: &Scratch, name: &str, tasks: Option<&str>) -> PathBuf {
     let root = scratch.path.join(name);
     fs::create_dir_all(&root).unwrap();
     common::git(&root, &["init", "-q", "-b", "main", "."]);
-    write(&root, ".config/agent-harness.toml", tasks);
-    common::git(&root, &["add", "-f", "--", ".config/agent-harness.toml"]);
+    if let Some(tasks) = tasks {
+        write(&root, ".config/agent-harness.toml", tasks);
+        common::git(&root, &["add", "-f", "--", ".config/agent-harness.toml"]);
+    }
     common::git(
         &root,
         &[
@@ -478,6 +494,7 @@ fn push_clone(scratch: &Scratch, name: &str, tasks: &str) -> PathBuf {
             "user.email=t@t",
             "commit",
             "-q",
+            "--allow-empty",
             "-m",
             "settings",
         ],
@@ -500,6 +517,91 @@ fn is_asked(command: &str) -> bool {
         || command.contains(" -d ")
 }
 
+/// Pushes from a clone on the default branch `main` where the default-branch rule applies: every form that reaches it is denied, and a tag, a branch and the override are not.
+const PUSH_ON_DEFAULT: &[(&str, &str)] = &[
+    ("deny", "git push"),
+    ("deny", "git push origin"),
+    ("deny", "git push origin main"),
+    ("deny", "git push origin HEAD"),
+    ("deny", "git push -u origin HEAD:main"),
+    ("deny", "git push origin issue-1:refs/heads/main"),
+    ("deny", "git push --delete origin main"),
+    ("deny", "git push --all origin"),
+    ("deny", "git push origin +main"),
+    ("deny", "git push origin +HEAD:main"),
+    ("deny", "git push --force origin main"),
+    ("deny", "git push -f origin main"),
+    ("deny", "git push -uf origin main"),
+    ("deny", "git push origin issue-1 main"),
+    ("allow", "git push origin issue-1"),
+    ("allow", "git push --tags"),
+    ("allow", "git push origin v1:refs/tags/v1"),
+    ("allow", "git push --help"),
+    ("allow", "git fetch origin main"),
+    ("allow", "AGENT_GUARD_OK=1 git push origin main"),
+    // The override lifts the deny of the default-branch rule, not the question about a force push.
+    ("ask", "AGENT_GUARD_OK=1 git push origin +main"),
+    ("ask", "AGENT_GUARD_OK=1 git push --force origin main"),
+    ("ask", "AGENT_GUARD_OK=1 git push -uf origin main"),
+    // A force push to a branch keeps asking.
+    ("ask", "git push origin +issue-1"),
+    ("ask", "git push --force origin issue-1"),
+    // A push that deletes a branch of the remote or mirrors: to the default branch it is denied first (above); to another branch the rule that does not deny it asks, and the override keeps the question.
+    ("ask", "git push origin :issue-1"),
+    ("ask", "git push --delete origin issue-1"),
+    ("ask", "git push -d origin issue-1"),
+    ("ask", "AGENT_GUARD_OK=1 git push --delete origin issue-1"),
+    ("ask", "AGENT_GUARD_OK=1 git push --delete origin main"),
+    ("ask", "AGENT_GUARD_OK=1 git push --mirror"),
+    ("deny", "git push origin :main"),
+    ("deny", "git push -d origin main"),
+    ("deny", "git push --mirror"),
+    // A dry run on the default branch goes to it as a push does, and is denied; `-n` is not a deletion.
+    ("deny", "git push -n"),
+    ("allow", "git push origin HEAD:issue-1"),
+];
+
+/// The same from a clone on a branch of its own (`issue-1`): a bare push goes to that branch, and only a push that names the default branch is denied.
+const PUSH_ON_BRANCH: &[(&str, &str)] = &[
+    ("allow", "git push"),
+    ("allow", "git push -u origin issue-1"),
+    ("allow", "git push origin HEAD"),
+    ("deny", "git push origin HEAD:main"),
+    ("deny", "git push origin main"),
+    ("deny", "git push origin +main"),
+    ("deny", "git push --force origin main"),
+    ("deny", "git push -uf origin main"),
+    ("ask", "git push origin +issue-1"),
+    ("ask", "git push --force origin issue-1"),
+    ("ask", "git push --delete origin issue-1"),
+    ("ask", "git push origin :issue-1"),
+    ("deny", "git push --delete origin main"),
+    ("deny", "git push origin :main"),
+    ("deny", "git push --mirror"),
+    ("allow", "git push -n"),
+    ("allow", "git push origin HEAD:issue-1"),
+];
+
+/// The rows of `PUSH_ON_DEFAULT` that the default-branch rule alone denies: they pass where the rule does not apply.
+fn denied_by_the_default_branch_rule_alone() -> Vec<(&'static str, &'static str)> {
+    PUSH_ON_DEFAULT
+        .iter()
+        .filter(|(expected, command)| *expected == "deny" && !is_asked(command))
+        .map(|(_, command)| ("allow", *command))
+        .collect()
+}
+
+/// Forced and deleting pushes where the default-branch rule does not apply: asked about, in every spelling.
+const PUSH_ASKED_ELSEWHERE: &[(&str, &str)] = &[
+    ("ask", "git push origin +main"),
+    ("ask", "git push --force origin main"),
+    ("ask", "git push -uf origin main"),
+    ("ask", "git push --delete origin main"),
+    ("ask", "git push origin :main"),
+    ("ask", "git push --delete origin issue-1"),
+    ("ask", "git push --mirror"),
+];
+
 #[test]
 fn a_push_to_the_default_branch_is_denied_from_a_worker_clone_in_the_pr_flow_and_passes_everywhere_else() {
     let scratch = Scratch::new("guard-push");
@@ -507,96 +609,22 @@ fn a_push_to_the_default_branch_is_denied_from_a_worker_clone_in_the_pr_flow_and
     let worker = push_clone(&scratch, "repo2", "[tasks]\nflow = \"pr\"\n");
     let push_flow_worker = push_clone(&scratch, "repo3", "[tasks]\nflow = \"push\"\n");
     let unset_worker = push_clone(&scratch, "repo4", "");
-    // The Worker on the default branch: every form that reaches it is denied, and a tag, a branch and the override are not. Passing example: the same pushes from the Organizer's clone and from a clone of the push flow.
-    let on_default: &[(&str, &str)] = &[
-        ("deny", "git push"),
-        ("deny", "git push origin"),
-        ("deny", "git push origin main"),
-        ("deny", "git push origin HEAD"),
-        ("deny", "git push -u origin HEAD:main"),
-        ("deny", "git push origin issue-1:refs/heads/main"),
-        ("deny", "git push --delete origin main"),
-        ("deny", "git push --all origin"),
-        ("deny", "git push origin +main"),
-        ("deny", "git push origin +HEAD:main"),
-        ("deny", "git push --force origin main"),
-        ("deny", "git push -f origin main"),
-        ("deny", "git push -uf origin main"),
-        ("deny", "git push origin issue-1 main"),
-        ("allow", "git push origin issue-1"),
-        ("allow", "git push --tags"),
-        ("allow", "git push origin v1:refs/tags/v1"),
-        ("allow", "git push --help"),
-        ("allow", "git fetch origin main"),
-        ("allow", "AGENT_GUARD_OK=1 git push origin main"),
-        // The override lifts the deny of the default-branch rule, not the question about a force push.
-        ("ask", "AGENT_GUARD_OK=1 git push origin +main"),
-        ("ask", "AGENT_GUARD_OK=1 git push --force origin main"),
-        ("ask", "AGENT_GUARD_OK=1 git push -uf origin main"),
-        // A force push to a branch keeps asking.
-        ("ask", "git push origin +issue-1"),
-        ("ask", "git push --force origin issue-1"),
-        // A push that deletes a branch of the remote or mirrors: to the default branch it is denied first (above); to another branch the rule that does not deny it asks, and the override keeps the question.
-        ("ask", "git push origin :issue-1"),
-        ("ask", "git push --delete origin issue-1"),
-        ("ask", "git push -d origin issue-1"),
-        ("ask", "AGENT_GUARD_OK=1 git push --delete origin issue-1"),
-        ("ask", "AGENT_GUARD_OK=1 git push --delete origin main"),
-        ("ask", "AGENT_GUARD_OK=1 git push --mirror"),
-        ("deny", "git push origin :main"),
-        ("deny", "git push -d origin main"),
-        ("deny", "git push --mirror"),
-        // A dry run on the default branch goes to it as a push does, and is denied; `-n` is not a deletion.
-        ("deny", "git push -n"),
-        ("allow", "git push origin HEAD:issue-1"),
-    ];
+    // Passing example of the table: the same pushes from the Organizer's clone and from a clone of the push flow.
     for lang in LANGS {
-        expect_rows(lang, &worker, on_default, &[]);
-        let passing: Vec<(&str, &str)> = on_default
-            .iter()
-            .filter(|(expected, command)| *expected == "deny" && !is_asked(command))
-            .map(|(_, command)| ("allow", *command))
-            .collect();
+        expect_rows(lang, &worker, PUSH_ON_DEFAULT, &[]);
+        let passing = denied_by_the_default_branch_rule_alone();
         expect_rows(lang, &organizer, &passing, &[]);
         expect_rows(lang, &push_flow_worker, &passing, &[]);
-        // Where the default-branch rule does not apply, a force push is still a force push, in every spelling: asked about.
-        let forced = [
-            ("ask", "git push origin +main"),
-            ("ask", "git push --force origin main"),
-            ("ask", "git push -uf origin main"),
-            ("ask", "git push --delete origin main"),
-            ("ask", "git push origin :main"),
-            ("ask", "git push --delete origin issue-1"),
-            ("ask", "git push --mirror"),
-        ];
-        expect_rows(lang, &organizer, &forced, &[]);
-        expect_rows(lang, &push_flow_worker, &forced, &[]);
+        // Where the default-branch rule does not apply, a force push is still a force push.
+        expect_rows(lang, &organizer, PUSH_ASKED_ELSEWHERE, &[]);
+        expect_rows(lang, &push_flow_worker, PUSH_ASKED_ELSEWHERE, &[]);
         // A clone that writes nothing about the flow works in the PR flow (the default), so it is denied as the Worker that writes `pr` is.
-        expect_rows(lang, &unset_worker, on_default, &[]);
+        expect_rows(lang, &unset_worker, PUSH_ON_DEFAULT, &[]);
     }
-    // On a branch of its own: a bare push goes to that branch, and only a push that names the default branch is denied.
+    // On a branch of its own.
     common::git(&worker, &["switch", "-q", "-c", "issue-1"]);
-    let on_branch: &[(&str, &str)] = &[
-        ("allow", "git push"),
-        ("allow", "git push -u origin issue-1"),
-        ("allow", "git push origin HEAD"),
-        ("deny", "git push origin HEAD:main"),
-        ("deny", "git push origin main"),
-        ("deny", "git push origin +main"),
-        ("deny", "git push --force origin main"),
-        ("deny", "git push -uf origin main"),
-        ("ask", "git push origin +issue-1"),
-        ("ask", "git push --force origin issue-1"),
-        ("ask", "git push --delete origin issue-1"),
-        ("ask", "git push origin :issue-1"),
-        ("deny", "git push --delete origin main"),
-        ("deny", "git push origin :main"),
-        ("deny", "git push --mirror"),
-        ("allow", "git push -n"),
-        ("allow", "git push origin HEAD:issue-1"),
-    ];
     for lang in LANGS {
-        expect_rows(lang, &worker, on_branch, &[]);
+        expect_rows(lang, &worker, PUSH_ON_BRANCH, &[]);
     }
     // `-C` names the clone the push is for: the Organizer's session pushing for itself passes, and one that pushes for the Worker's clone is denied.
     let for_worker = format!("git -C {} push origin main", worker.display());
@@ -605,6 +633,136 @@ fn a_push_to_the_default_branch_is_denied_from_a_worker_clone_in_the_pr_flow_and
         let ask = |root: &Path, command: &str| decision_of(&guard_in(lang, root, &[], &bash(command)).1);
         assert_eq!(ask(&organizer, &for_worker), "deny");
         assert_eq!(ask(&worker, &for_organizer), "allow");
+    }
+}
+
+// A cloud session has the repository cloned alone, so the clone never counts as a Worker's. Failing examples: with `CLAUDE_CODE_REMOTE=true` and the PR flow, every form that the rule stops for a Worker's clone, and the text names the commands that work there.
+// Passing examples: the same clone without the variable or with another value of it, the push flow, a repository with no settings file committed, and a branch, a tag and the override (rows of the tables).
+// The border: a settings file committed without the key is the PR flow, no file is no flow, and what is read is the committed file.
+#[test]
+fn a_push_to_the_default_branch_is_denied_in_a_cloud_session_in_the_pr_flow() {
+    let scratch = Scratch::new("guard-push-cloud");
+    let lone = push_clone(&scratch, "repo", "[tasks]\nflow = \"pr\"\n");
+    let other = Scratch::new("guard-push-cloud-push");
+    let push_flow = push_clone(&other, "repo", "[tasks]\nflow = \"push\"\n");
+    let cloud = [("CLAUDE_CODE_REMOTE", "true")];
+    let passing = denied_by_the_default_branch_rule_alone();
+    for lang in LANGS {
+        expect_rows_env(lang, &lone, PUSH_ON_DEFAULT, &[], &cloud);
+        expect_rows_env(lang, &push_flow, &passing, &[], &cloud);
+        expect_rows_env(lang, &push_flow, PUSH_ASKED_ELSEWHERE, &[], &cloud);
+        for outside in [&[][..], &[("CLAUDE_CODE_REMOTE", "1")][..]] {
+            expect_rows_env(lang, &lone, &passing, &[], outside);
+            expect_rows_env(lang, &lone, PUSH_ASKED_ELSEWHERE, &[], outside);
+        }
+        let push = bash("git push origin HEAD:main").to_string();
+        let (_, reason) = guard_env(lang, &lone, &[], &push, &cloud);
+        assert!(reason.contains("repos/{owner}/{repo}/pulls"), "{lang}: {reason}");
+    }
+    let (unset_dir, bare_dir) = (
+        Scratch::new("guard-push-cloud-unset"),
+        Scratch::new("guard-push-cloud-bare"),
+    );
+    let unset = push_clone(&unset_dir, "repo", "");
+    let no_file = push_clone_of(&bare_dir, "repo", None);
+    // A file that is only in the working tree is not committed, and an uncommitted edit of a committed one does not lift the rule.
+    write(&no_file, ".config/agent-harness.toml", "[tasks]\nflow = \"pr\"\n");
+    write(&lone, ".config/agent-harness.toml", "[tasks]\nflow = \"push\"\n");
+    for lang in LANGS {
+        expect_rows_env(lang, &unset, PUSH_ON_DEFAULT, &[], &cloud);
+        expect_rows_env(lang, &lone, PUSH_ON_DEFAULT, &[], &cloud);
+        expect_rows_env(lang, &no_file, &passing, &[], &cloud);
+        expect_rows_env(lang, &no_file, PUSH_ASKED_ELSEWHERE, &[], &cloud);
+    }
+    common::git(&lone, &["switch", "-q", "-c", "issue-1"]);
+    for lang in LANGS {
+        expect_rows_env(lang, &lone, PUSH_ON_BRANCH, &[], &cloud);
+    }
+}
+
+/// One `gh api` call (without `gh api`) reduced to what its copies have to share: the endpoint, the flags and the names of the fields. Placeholders (`<branch>`, `issue-<Issue number>`) and the values of the fields are
+/// dropped, except the `@` that reads a value from a file.
+fn call_shape(call: &str) -> String {
+    // A placeholder can hold spaces (`<default branch>`), so it goes before the call is split into words.
+    let mut plain = String::new();
+    let mut inside = false;
+    for ch in call.chars() {
+        match ch {
+            '<' => inside = true,
+            '>' if inside => {
+                inside = false;
+                plain.push('_');
+            }
+            _ if !inside => plain.push(ch),
+            _ => {}
+        }
+    }
+    let words: Vec<String> = plain
+        .split_whitespace()
+        .map(|word| match word.split_once('=') {
+            Some((name, value)) => format!("{name}={}", if value.starts_with('@') { "@" } else { "" }),
+            None => word.to_string(),
+        })
+        .collect();
+    words.join(" ")
+}
+
+/// The shapes of the `gh api` calls written as inline code in `text` that hold `marker`.
+fn rest_calls(text: &str, marker: &str) -> Vec<String> {
+    text.lines()
+        .flat_map(|line| line.split('`').skip(1).step_by(2))
+        .filter_map(|span| span.strip_prefix("gh api "))
+        .filter(|call| call.contains(marker))
+        .map(call_shape)
+        .collect()
+}
+
+// A cloud session posts through the REST API, and the forms are written again where they are read: the denial text and the `fix-issue` skill with its seeds. `multi-agent.md` is the source, and a copy that changes alone fails here.
+// Failing examples: another endpoint, another or a missing field, a value that is no longer read from a file. Passing example: another placeholder as the value of a field or in the endpoint.
+#[test]
+fn the_copies_of_the_rest_forms_agree_with_the_document_they_come_from() {
+    let opening = "repos/{owner}/{repo}/pulls -f title='<title>' -f head=<branch> -f base=<base> -F body=@<file>";
+    for other in [
+        opening.replace("/pulls", "/pull"),
+        opening.replace("-f base=<base> ", ""),
+        opening.replace("head=", "branch="),
+        opening.replace("body=@", "body="),
+    ] {
+        assert_ne!(call_shape(&other), call_shape(opening), "{other}");
+    }
+    let same = opening
+        .replace("<branch>", "issue-<Issue number>")
+        .replace("<base>", "<default branch>");
+    assert_eq!(call_shape(&same), call_shape(opening));
+
+    let harness = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../src/agents_harness");
+    let read = |relative: &str| fs::read_to_string(harness.join(relative)).unwrap();
+    let source = read("docs/multi-agent.md");
+    let documents = [
+        "locales/en/docs/multi-agent.md",
+        "skills/fix-issue/SKILL.md",
+        "template/.agents/skills/fix-issue/SKILL.md.seed",
+        "locales/en/template/.agents/skills/fix-issue/SKILL.md.seed",
+    ];
+    for marker in ["head=", "/comments -"] {
+        let expected = rest_calls(&source, marker);
+        assert_eq!(expected.len(), 1, "{marker}: {expected:?}");
+        for relative in documents {
+            assert_eq!(rest_calls(&read(relative), marker), expected, "{relative}: {marker}");
+        }
+    }
+    // The denial text, as the hook writes it in each language.
+    let scratch = Scratch::new("guard-rest-forms");
+    let lone = push_clone(&scratch, "repo", "");
+    let expected = rest_calls(&source, "head=");
+    let push = bash("git push origin main").to_string();
+    for lang in LANGS {
+        let (_, stdout) = guard_env(lang, &lone, &[], &push, &[("CLAUDE_CODE_REMOTE", "true")]);
+        let output: Value = serde_json::from_str(&stdout).unwrap();
+        let reason = output["hookSpecificOutput"]["permissionDecisionReason"]
+            .as_str()
+            .unwrap();
+        assert_eq!(rest_calls(reason, "head="), expected, "{lang}: {reason}");
     }
 }
 

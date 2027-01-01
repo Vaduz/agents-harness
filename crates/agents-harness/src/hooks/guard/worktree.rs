@@ -134,7 +134,8 @@ fn sequence(cwd: &str, c_dir: Option<&str>) -> Sequence {
     }
 }
 
-/// What the clone of `git -C <c_dir>` (the cwd of the call without `-C`) says about a push: whether it is a Worker's clone whose committed `[tasks] flow` is `pr`, its branch, and its default branch. Anything that cannot be read leaves the
+/// What the clone of `git -C <c_dir>` (the cwd of the call without `-C`) says about a push: whether pushes to its default branch are stopped (its committed `[tasks] flow` is `pr`, and it is a Worker's clone, or the session is a cloud session
+/// and the clone has the settings file committed: there a repository is cloned alone and so never counts as a Worker's, and one without the file is in no flow), its branch, and its default branch. Anything that cannot be read leaves the
 /// clone unguarded (the guard stops an accident; it is not a boundary).
 fn push_fact(cwd: &str, c_dir: Option<&str>) -> PushFact {
     let target = c_dir
@@ -157,8 +158,10 @@ fn push_fact(cwd: &str, c_dir: Option<&str>) -> PushFact {
     );
     let pr = crate::tasks::io::github::committed_setting(&top)
         .is_ok_and(|setting| setting.flow == crate::tasks::core::flow::Flow::Pr);
+    let cloud = crate::pin::mise::in_cloud_session();
     PushFact {
-        guarded: worker && pr,
+        guarded: pr && (worker || (cloud && crate::config::committed::has_committed_settings(&top))),
+        cloud,
         branch: crate::tasks::io::github::current_branch(&top),
         default_branch: crate::tasks::io::github::default_branch(&top).ok(),
     }

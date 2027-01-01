@@ -94,7 +94,7 @@ guard が見るのは、Bash のコマンド行の語と、ファイルを書く
 - DB の持ち主の記録を書く操作（`db_owner_claiming_scripts`）。
 - パイプラインのコマンド（`pipeline_name_pattern`・`pipeline_path_pattern` で見分ける）のフラグの規則。件数の上限
   （`max_items`）・`--force` のような作り直しのフラグ（`force_flags`）・値を限定するフラグ（`grades_flag`）である。
-- 流れが PR の形（`[tasks] flow = "pr"`）の Worker の clone から、既定のブランチへの `git push`。人が許した push は正当な実行である。
+- 流れが PR の形（`[tasks] flow = "pr"`）のときの、Worker の clone かクラウドのセッション（環境変数 `CLAUDE_CODE_REMOTE` が `true`）から既定のブランチへの `git push`。人が許した push は正当な実行である。
 
 上のもの以外の deny は、人の許可があっても外れない。次のものが当たる。
 
@@ -117,7 +117,7 @@ guard が見るのは、Bash のコマンド行の語と、ファイルを書く
 
 - 不可逆な公開（`irreversible_scripts` に書いたスクリプト）は `ask` である。
 - `git push --force`、remote の branch を削除する push、`git push --mirror` も `ask` で、`AGENT_GUARD_OK=1` を付けても `ask` のままである。
-- 流れが PR の形の Worker の clone から、既定のブランチへの強制の push は `deny` で、`AGENT_GUARD_OK=1` を付けると `ask` になる。
+- 流れが PR の形のときの、Worker の clone かクラウドのセッションから既定のブランチへの強制の push は `deny` で、`AGENT_GUARD_OK=1` を付けると `ask` になる。
 - Codex では、これらは `deny` になる。
 
 # guard を起動できないとき

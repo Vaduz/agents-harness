@@ -115,8 +115,8 @@ It lifts the following.
 - The rules on the flags of pipeline commands, which are told apart by `pipeline_name_pattern` and
   `pipeline_path_pattern`: limits on the number of items (`max_items`), flags that redo work such as `--force`
   (`force_flags`), and flags that restrict a value (`grades_flag`).
-- A `git push` to the default branch from the clone of a Worker whose flow is the PR flow (`[tasks] flow = "pr"`). A push that a
-  person allowed is a legitimate execution.
+- A `git push` to the default branch in the PR flow (`[tasks] flow = "pr"`) from the clone of a Worker or from a cloud
+  session (the environment variable `CLAUDE_CODE_REMOTE` is `true`). A push that a person allowed is a legitimate execution.
 
 Every other deny is not lifted even with a person's permission. They include the following.
 
@@ -141,7 +141,7 @@ For an `ask` decision, `AGENT_GUARD_OK=1` cannot be used; the confirmation promp
 - Irreversible publication (a script named in `irreversible_scripts`) is `ask`.
 - `git push --force`, a push that deletes a branch on the remote, and `git push --mirror` are also `ask`, and stay `ask` even with
   `AGENT_GUARD_OK=1`.
-- A forced push to the default branch from the clone of a Worker in the PR flow is `deny`, and becomes `ask` with
+- A forced push to the default branch in the PR flow from the clone of a Worker or from a cloud session is `deny`, and becomes `ask` with
   `AGENT_GUARD_OK=1`.
 - Under Codex these become `deny`.
 

@@ -239,6 +239,11 @@ linter のツールのインストールが失敗するか時間内に終わら�
 
 1 つずつ拒む proxy の下で、mise 2026.12.22 で確認した（`mise.run` と `mise-versions.jdx.dev` は、取得元そのものなので拒んでいない）。
 
+クラウドのセッションはリポジトリを単独で clone するので、clone の並びからは Worker の clone と判定されない。流れが PR の形の
+リポジトリでは、guard が、クラウドのセッションから既定のブランチへの push を止める。対象は、設定ファイルを HEAD に commit した
+clone である（→
+[docs/decisions/guard.md / クラウドのセッションからの既定のブランチへの push も、流れが PR の形なら止める](./decisions/guard.md#クラウドのセッションからの既定のブランチへの-push-も流れが-pr-の形なら止める)）。
+
 ### エージェントのシェルの mise
 
 エージェントが自分のシェルで起動する mise も、versions host に問い合わせない。mise の既定は問い合わせる側（`true`）なので、
