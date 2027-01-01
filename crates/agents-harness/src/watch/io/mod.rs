@@ -4,6 +4,7 @@
 pub mod access_rows;
 pub mod background_job;
 pub mod built_mark;
+pub mod cloud_workers;
 pub mod command_server;
 pub mod detached_server;
 pub mod file_window;

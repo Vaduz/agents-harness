@@ -69,7 +69,7 @@ Write the settings in `[watch]` of `.config/agent-harness.toml`. The keys and th
 
 # What you see
 
-From the top, the screen shows ssh-agent, the machine, quotas, sessions, service status, CLI versions, and the event log. When you turn on [clone groups](#clone-groups), a `REPO` line is added at the very top, and the rows of the dev servers below the machine. When the settings file cannot be read, the row that says why comes above all of them.
+From the top, the screen shows ssh-agent, the machine, quotas, sessions, [cloud Workers](#rows-of-cloud-workers), service status, CLI versions, and the event log. When you turn on [clone groups](#clone-groups), a `REPO` line is added at the very top, and the rows of the dev servers below the machine. When the settings file cannot be read, the row that says why comes above all of them.
 
 The screen follows the size of the terminal. What does not fit in the height is left out from the bottom. When the size cannot be read, as when the output is piped, it is treated as 30 rows high and 100 columns wide.
 
@@ -91,7 +91,26 @@ The `CPU` and `MEM` columns are the total used by the agent and all processes un
 - A session with 100% CPU or more, or 2 GiB of memory or more, is shown in yellow.
 - A Codex row counts only the processes under its terminal, because Codex commands run under a daemon for each `CODEX_HOME`. While the terminal that first started the daemon is running, its row also includes the work of the other terminals with the same `CODEX_HOME`. After that terminal ends, that work appears in no row. A CPU of 0% on a Codex row does not necessarily mean that no command is running.
 
-The `TASK` column shows the Issue and the stage of the Worker's assignment (`harness tasks`), such as `#<Issue> working` or `#<Issue> reported`. When no session has an assignment, the column is not shown. `[watch] tasks = false` removes this column and the [notices](#notices-and-requests-that-watch-sends) about assignments. When the records are no longer those of the clone at that path (a clone was moved, or another repository was cloned at a freed path), no assignment is shown, and neither the notices about assignments nor the requests at set times are sent (→ [docs/en/commands.md / records](./commands.md#records)).
+The `TASK` column shows the Issue and the stage of the Worker's assignment (`harness tasks`), such as `#<Issue> working` or `#<Issue> reported`. When no session has an assignment, the column is not shown. `[watch] tasks = false` removes this column, the assignments in the [rows of cloud Workers](#rows-of-cloud-workers), and the [notices](#notices-and-requests-that-watch-sends) about assignments. When the records are no longer those of the clone at that path (a clone was moved, or another repository was cloned at a freed path), no assignment is shown, and neither the notices about assignments nor the requests at set times are sent (→ [docs/en/commands.md / records](./commands.md#records)).
+
+## Rows of cloud Workers
+
+A Worker added with `harness workers add --cloud` has no process on this machine, so it has no session row. Each one recorded on this machine is shown in the `CLOUD` section below the sessions.
+
+```text
+CLOUD    REPO    TASK         PR  FOR
+cloud-1  myrepo  #N working   -   12m
+cloud-2  myrepo  -            -     -
+```
+
+- A row shows the name, the repository (the directory name of the Organizer's clone), the Issue and the stage of the assignment, the number of the pull request in the record (`PR`), and how long the assignment has been in this stage (`FOR`). Without an unfinished assignment it shows `-`.
+- Whether the session is busy or idle, its model, context, CPU, memory and activity cannot be known from this machine, so they are not shown. The id and the address of the session appear neither on the screen nor in `--once --json`.
+- A row cannot be selected. There is no operation to restart it, stop it or move to its session, and it is not covered by the notices about sessions or by the record that `harness stats` reads.
+- The cloud Workers of every repository recorded on this machine are shown, not only those of the repository `harness watch` was started in. When the records are no longer those of the clone at that path (a clone was moved or removed, or another repository was cloned at a freed path), they are not shown.
+- A Worker that is not shown (one added with a version that did not have this section and never given an assignment, or one of a clone that took over the records with `harness records adopt`) is shown once `harness tasks assign` gives it an assignment.
+- With `[watch] tasks = false`, only the name and the repository are shown. There is no setting that removes this section alone.
+- With no record, the section is not drawn.
+- `--once` shows the same. In `--once --json` they are in `cloudWorkers`, and with no record that key is absent. The assignment is in `task` of each entry: null when there is none, and absent with `tasks = false`.
 
 ## Machine
 

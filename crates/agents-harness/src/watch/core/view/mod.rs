@@ -8,6 +8,7 @@
 //!   - `layout` — the frame's width and each pane's share, from the terminal's size
 //!   - `blocks` — the tables in the body (servers, quotas)
 //!   - `session_block` — the session table in the body
+//!   - `cloud_block` — the Workers in cloud sessions
 //!   - `services` — the services table and the line under each row
 //!   - `lines` — the single rows in the body (repository, ssh-agent, CLI versions)
 //!   - `panes` — the log panes below (events, access logs)
@@ -18,6 +19,7 @@
 //! This file holds only the vocabulary two or more of those share.
 
 pub mod blocks;
+pub mod cloud_block;
 pub mod layout;
 pub mod lines;
 pub mod outer_lines;

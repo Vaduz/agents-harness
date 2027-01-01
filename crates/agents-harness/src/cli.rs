@@ -1759,6 +1759,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         // What it reads:
         // - The agent sessions, and the resources of the machine.
         // - The quota, the CLI versions, the status pages, and the ssh-agent.
+        // - The Workers in cloud sessions recorded on this machine, and their assignments.
         // - The events log.
         // - The clone group: the git state of the clone the watch was started in, and the dev servers.
         //

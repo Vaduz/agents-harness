@@ -4,7 +4,7 @@
 //! builds one of these types, and the screen and `harness watch --once --json` only read them. Changing a field in a file under it affects all of them.
 //!
 //! JSON form (`to_json`): the keys are the field names in camelCase (`nowMs`, `usedPercent`, …), a value that may be absent is `null`,
-//! and every key is always present. Times are epoch milliseconds, and the meaning of a value does not change with the display language
+//! and every key is always present, except where a section says that a key is left out (`cloudWorkers` with none recorded, and what was not read of one). Times are epoch milliseconds, and the meaning of a value does not change with the display language
 //! (→ docs/decisions/i18n.md#出力の文面は-msg-に移し機械が読む値は言語で変えない). `sessions` being `null` (nobody reads them) and `[]` (read, and none found) are
 //! different. `repo` is `null` while the clone group is off (the default).
 //!
@@ -14,6 +14,7 @@
 //! - `quota`: the quota cards and how the quota-opening session is set up.
 //! - `clone`: the clone group (what came in, the repository, the dev servers and their access logs).
 //! - `session`: one live agent session.
+//! - `cloud`: one Worker in a cloud session, with its task.
 //! - `machine`: the external services, the ssh-agent, and the CLI versions.
 //! - `panel`: every section in one value (`WatchPanel`).
 
@@ -43,6 +44,7 @@ macro_rules! named_enum {
 }
 
 pub mod clone;
+pub mod cloud;
 pub mod event;
 pub mod machine;
 pub mod panel;

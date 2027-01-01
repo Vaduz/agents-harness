@@ -5,12 +5,13 @@
 //! A reader that is off by its setting is left out of the list.
 
 use std::path::Path;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use super::args::Options;
 use super::quota::{self, QuotaSettings};
 use crate::config::{self, defaults, value::Value};
 use crate::watch::core::section::{Section, Update};
+use crate::watch::io::cloud_workers::CloudReader;
 use crate::watch::io::reader::ReaderSpec;
 use crate::watch::io::sessions::SessionsReader;
 
@@ -57,6 +58,23 @@ fn sessions(options: &Options) -> ReaderSpec {
             updates
         }),
     }
+}
+
+/// The cloud Workers reader: the records of the cloud Workers on this machine and the tasks logs of their repositories. It only reads, so `--once` runs it too. It follows the logs with a `TaskWatch` of its
+/// own: the one of the sessions reader forgets the repositories no session works in, and a cloud Worker's repository need have none. With no place to read from there is nothing to read.
+fn cloud_workers(options: &Options) -> Option<ReaderSpec> {
+    let values = config::section::values("watch", &defaults::defaults("watch"));
+    let tasks = config::typed::flag(&values, "TASKS");
+    let dirs = crate::message::io::dirs::current().ok()?;
+    let mut reader = CloudReader::default();
+    Some(ReaderSpec {
+        name: "cloud-workers",
+        interval: Duration::from_secs(options.sample_seconds),
+        read: Box::new(move || {
+            let rows = reader.read(&dirs, tasks, Instant::now());
+            vec![Update::Section(Section::CloudWorkers(rows))]
+        }),
+    })
 }
 
 /// The trend reader: the recent part of the events log, cut down to what the screen draws (the quota trends and the past waiting of the sessions). It only reads, so `--once` runs it too, and it never writes the log (the
@@ -110,6 +128,7 @@ pub fn all(options: &Options) -> Vec<ReaderSpec> {
     let mut specs = Vec::new();
     // Sessions.
     specs.push(sessions(options));
+    specs.extend(cloud_workers(options));
     // Trend: the recent events log, for the quota trends and the sessions' past waiting.
     specs.extend(trend(options));
     // Tools, services, ssh.

@@ -229,6 +229,17 @@ macOS のように `/proc` が無い OS では、Codex の行と、記録の無�
 セッションとマシンの使用量の読み方と理由は
 [docs/decisions/architecture.md / watch はマシンの資源とセッションごとの CPU・メモリの使用量を出す](./decisions/architecture.md#watch-はマシンの資源とセッションごとの-cpuメモリの使用量を出す) にある。
 
+## クラウドのセッションの Worker
+
+クラウドのセッションの Worker は、このマシンにプロセスが無いので、セッションの読み手は扱わない。読み手は
+`crates/agents-harness/src/watch/io/cloud_workers.rs` で、理由は
+[docs/decisions/tasks.md / watch はクラウドの Worker をセッションと別の区画に出し、記録のファイル名と担当の記録だけを読む](./decisions/tasks.md#watch-はクラウドの-worker-をセッションと別の区画に出し記録のファイル名と担当の記録だけを読む)にある。
+
+- 値はセッションの一覧とは別に持つ。再起動、停止、通知、集計用の記録、キーの対象はセッションの一覧から決まるので、クラウドの Worker はどの対象にもならない。
+- 名前は記録のファイル名から読み、中身は読まない。
+- 担当は、そのリポジトリの担当の記録を、セッションの読み手とは別の追い読みで読む。
+- 記録がどの clone のものかの答えは 60 秒使い回す。
+
 # セッションの再起動と停止
 
 画面の `restart` は、`harness restart` と同じ `restart` の module で再起動する。仕組みが 2 つあると、ペインの記録と停止の順が

@@ -255,8 +255,8 @@ en_hash = "517ac7e34805"
 file = "src/agents_harness/docs/configuration.md"
 ja = "watch-の節"
 en = "the-watch-section"
-ja_hash = "d18f8a8855aa"
-en_hash = "51099525af2f"
+ja_hash = "c966e2125e57"
+en_hash = "954eb3e9187f"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
@@ -2054,8 +2054,8 @@ en_hash = "6a97fcfac925"
 file = "src/agents_harness/docs/sessions.md"
 ja = "worker-の数"
 en = "the-number-of-workers"
-ja_hash = "81d2c81a36ee"
-en_hash = "7d635287f947"
+ja_hash = "cee46d87e69b"
+en_hash = "e6141d43f5ed"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"
