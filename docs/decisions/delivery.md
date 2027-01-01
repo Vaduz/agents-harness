@@ -404,13 +404,15 @@ sync の動作とバージョンの固定は sync、seed の当て方は templat
     ある場合は、`minimum_release_age`（既定 24 時間）より新しい版も入る。届ける workflow は `workflow_dispatch` だけで起動し、読むのはそのリポジトリの ref の設定なので、これは退ける理由にしていない。
     存在しない版を指すと、mise の取得で失敗する。v5.8.0 でも、入れた mise が `min_version` を満たさないと `mise ls` が終了コード 1 になり（実行。mise 2026.10.17）、
     action は 0 以外で失敗するので（source）、同じ step が失敗していた。
-    action が読むファイル名の一覧が、mise が読む一覧と一致するかは確認していない。
+    action が読むファイル名の 28 通り（7 つの名前と、接尾辞なし・`.local`・`MISE_ENV` の 2 つ）のうち、mise が読まないのは、`.config/mise` の下の `mise.<MISE_ENV>` の 2 つだけだった（実行。mise 2026.10.17）。
+    届ける workflow は `MISE_ENV` を指定しない。
   - 依存: 増えたのは smol-toml 1.9.1 だけである（source。`dist/licenses.txt` と、action の repository の lockfile の差）。source map に内容がある依存の module は、smol-toml の 7 つが増えただけで、ほかは変わらない（実行）。
     action 自身の `src/` の内容は source map に無いので、bundle を top-level の宣言ごとに分け、名前の接尾辞を除いて比べた。差は、上の 3 ファイルの変更・smol-toml・コメントで説明できる（実行）。
   - smol-toml: bundle に入る parser の source を読んだ。ファイル・ネットワーク・プロセス・`eval` を使わず、`__proto__` の key で prototype を書き換えず、入れ子は 1000 段までである（source）。
+    読んだのは source map が持つ内容で、bundle の宣言と一致することを比べた（実行）。
     公開された npm の advisory は 4 件で、どれも 1.8.0 以下が対象である（実行）。npm の配布物との照合はしていない。
   - 読んでいない差: `upgrade/`・README・CHANGELOG・action の repository の CI とテスト。
   - 上げる理由: action の側が支援するのは最新の Release だけである（source。v5.9.0 の `SECURITY.md`）。読んだ範囲で、token の扱いは変わらず、
-    v5.8.0 で成功していた実行が失敗する経路は、上の確認していないファイル名の一覧を除いて無かった。log の伏せ字の修正と 403 の再試行は、届ける workflow に当たる。
+    届ける workflow の入力では、v5.8.0 で成功していた実行が失敗する経路は無かった。log の伏せ字の修正と 403 の再試行は、届ける workflow に当たる。
     却下した案は v5.8.0 に留める案。上の 2 つの修正が入らず、支援されない版になる。
 - 出どころ: 2026-12-23。Worker が判断し、Organizer が確認した。2026-12-24・2026-12-30・2027-01-01 の追記は Worker が確認した。
