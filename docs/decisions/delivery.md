@@ -347,11 +347,11 @@ sync の動作とバージョンの固定は sync、seed の当て方は templat
   2026-11-02。ユーザが、workflow の action の固定を actions.lock に変えられないかを求めた（Organizer のセッション）。調べた後にユーザが退けた
   （「lockを派生リポの持ち物にしたら更新が追随できなくならないか」「shaだけであれば追随が効くよね」「じゃあshaだけにする」）。
 
-# 届ける workflow の jdx/mise-action は v5.8.0 に上げる
+# 届ける workflow の jdx/mise-action は v5.9.0 に上げる
 
 - 症状（実測）: 2026-12-23、届ける workflow の `jdx/mise-action` は v5.5.0 で、最新の Release は v5.6.2 だった。間の Release には、破壊的変更がある。
   届ける workflow は、この action に `version` を渡さず `install: false` だけを渡し、入れる工程の env に `MISE_GITHUB_TOKEN` を自分で置く。
-- 決定: v5.8.0 に上げる（2026-12-30。根拠は下の 2026-12-30 の追記）。その前は v5.7.0（2026-12-24）で、先に v5.6.2 に上げた（2026-12-23）ときの破壊的変更は、次のとおり判断した。根拠は、v5.5.0 から v5.6.2 の action の source の差と、ハーネスの init で作った試験用の派生リポジトリで
+- 決定: v5.9.0 に上げる（2027-01-01。根拠は下の 2027-01-01 の追記）。その前は v5.8.0（2026-12-30）と v5.7.0（2026-12-24）で、先に v5.6.2 に上げた（2026-12-23）ときの破壊的変更は、次のとおり判断した。根拠は、v5.5.0 から v5.6.2 の action の source の差と、ハーネスの init で作った試験用の派生リポジトリで
   mise 2026.12.15（linux-x64）を手元で実行した結果（分けた HOME、道具は未導入、token 無し。2026-12-23）。
   - `version` を指定しない実行で mise 2025.11.11 より前を断る: 当たらない。指定しないときに選ぶのは最新の側の Release で、cache に古い mise が在れば、断らずに更新する（source）。
   - `mise env` の失敗で工程が落ちる: ハーネスが置くファイルだけなら当たらない。`env --json`・`env --redacted --json`・`env --paths` は、ネットワークを切っても、
@@ -387,4 +387,37 @@ sync の動作とバージョンの固定は sync、seed の当て方は templat
     lru-cache（minify 済みの 1 行）と、`@tufjs/models` の下の minimatch（bundle では minify 版に置き換わった）と `@isaacs/nonrecursive-glob-match` の差は読んでおらず、判断していない。rollup の更新による bundle の構成の差も、全体は読んでいない。
   - 上げる理由: action の側が支援するのは最新の Release だけである（source。v5.8.0 の `SECURITY.md`）。届ける workflow の入力では、読んだ範囲で、token の扱いと cache の保存は変わらず、新しく失敗する経路は無かった（source）。
     却下した案は v5.7.0 に留める案。差の大部分は届ける workflow が使わない `upgrade` のものだが、留めると支援されない版のままになる。
-- 出どころ: 2026-12-23。Worker が判断し、Organizer が確認した。2026-12-24 と 2026-12-30 の追記は Worker が確認した。
+- 追記（2027-01-01。v5.9.0 に上げる）: v5.8.0 と v5.9.0 を比べた。根拠は、action のリリースノート（以下「ノート」）、2 つの tag の source と配る bundle（以下「source」）、
+  このマシンで実行した `git`・`gh api`・比較のスクリプト・`mise`（以下「実行」）。取得した action のコードは実行していない。GitHub の runner でも起動していない。
+  v5.9.0 の公開（2026-12-31 12:59 UTC）から 1 日が経過した後に push した。
+  - 公開された security advisory は無い（実行。`gh api repos/jdx/mise-action/security-advisories` が 0 件）。
+  - 本体の source の変更は、action の repository の index.ts・download-retry.ts・min-version.ts の 3 つで、action の定義ファイルの変更は入力 `min_version` の説明文だけである。入力の既定値は変わらない（source）。
+  - token: `persist_github_token` の既定は false のままで、bundle の `setupGitHubToken`・`takeActionTokens`・`setEnvVars`・`exportMiseEnvironment` は同じで、
+    `persist_github_token` と `MISE_GITHUB_TOKEN` を含む行も同じである。後の工程が受け取るものは変わらない（source と実行）。
+  - log の伏せ字: 復元した cache のディレクトリ名が、`mise ls` の出力を通じて、伏せる指定の値を log に出させることができた。v5.9.0 は `mise ls` の出力を保護する。
+    `mise ls` は `install` が false でも実行するので、この修正は届ける workflow にも当たる。悪用には、その job が復元する cache への書き込みが要る（ノートと source）。
+    cache の復元の出力は v5.8.0 でも保護していた。保存の出力の保護は v5.9.0 で足され、届ける workflow には、次の項の保存をする場合にだけ当たる（source）。
+  - cache の保存: 上の 2026-12-30 の追記の「届ける workflow の action は、v5.7.0 でも v5.8.0 でも mise の cache を保存しない」は誤りである。保存しないのは、
+    `install` の分岐の中で保存する mise の data ディレクトリ全体の cache と、`cache_tasks`（既定は false）の task の cache である。mise の本体の cache は、
+    `install` の分岐の外にある `setupMise` が保存し、`cache` と `cache_save` の既定は true である。これは v5.7.0・v5.8.0・v5.9.0 のどれも同じである（source）。
+    届ける workflow がこの保存をするのは、cache から戻した mise を入れ直したときである。対象は、版の下限（2025.11.11。v5.9.0 では設定の `min_version` も）より古い mise と、
+    版の記録が無く検証に失敗した mise である。そのような cache は、同じリポジトリの別の workflow が保存したものに限られるので、まれである。上げる判断は変わらない。
+  - 403: mise の取得が HTTP 403 を受けると、最大 5 回再試行する。恒久的な 403（github.com を遮る proxy など）では、失敗までに約 1 分かかる（ノートと source）。
+  - `min_version`: action は、mise を入れる前に、作業ディレクトリから workspace までの mise の設定（`conf.d` と include されるファイルは読まない）の `min_version` を読み、
+    入力より新しければそれを使う（source）。ハーネスは `min_version` をどのファイルにも書かない（実行。この repository の検索）。
+    派生リポジトリの設定に `min_version` が無ければ、入れる mise の選び方は変わらない。読めないファイルと版でない値は飛ばす（source）。
+    ある場合は、`minimum_release_age`（既定 24 時間）より新しい版も入る。届ける workflow は `workflow_dispatch` だけで起動し、読むのはそのリポジトリの ref の設定なので、これは退ける理由にしていない。
+    存在しない版を指すと、mise の取得で失敗する。v5.8.0 でも、入れた mise が `min_version` を満たさないと `mise ls` が終了コード 1 になり（実行。mise 2026.10.17）、
+    action は 0 以外で失敗するので（source）、同じ step が失敗していた。
+    action が読むファイル名の 28 通り（7 つの名前と、接尾辞なし・`.local`・`MISE_ENV` の 2 つ）のうち、mise が読まないのは、`.config/mise` の下の `mise.<MISE_ENV>` の 2 つだけだった（実行。mise 2026.10.17）。
+    届ける workflow は `MISE_ENV` を指定しない。
+  - 依存: 増えたのは smol-toml 1.9.1 だけである（source。`dist/licenses.txt` と、action の repository の lockfile の差）。source map に内容がある依存の module は、smol-toml の 7 つが増えただけで、ほかは変わらない（実行）。
+    action 自身の `src/` の内容は source map に無いので、bundle を top-level の宣言ごとに分け、名前の接尾辞を除いて比べた。差は、上の 3 ファイルの変更・smol-toml・コメントで説明できる（実行）。
+  - smol-toml: bundle に入る parser の source を読んだ。ファイル・ネットワーク・プロセス・`eval` を使わず、`__proto__` の key で prototype を書き換えず、入れ子は 1000 段までである（source）。
+    読んだのは source map が持つ内容で、bundle の宣言と一致することを比べた（実行）。
+    公開された npm の advisory は 4 件で、どれも 1.8.0 以下が対象である（実行）。npm の配布物との照合はしていない。
+  - 読んでいない差: `upgrade/`・README・CHANGELOG・action の repository の CI とテスト。
+  - 上げる理由: action の側が支援するのは最新の Release だけである（source。v5.9.0 の `SECURITY.md`）。読んだ範囲で、token の扱いは変わらず、
+    届ける workflow の入力では、v5.8.0 で成功していた実行が失敗する経路は無かった。log の伏せ字の修正と 403 の再試行は、届ける workflow に当たる。
+    却下した案は v5.8.0 に留める案。上の 2 つの修正が入らず、支援されない版になる。
+- 出どころ: 2026-12-23。Worker が判断し、Organizer が確認した。2026-12-24・2026-12-30・2027-01-01 の追記は Worker が確認した。
