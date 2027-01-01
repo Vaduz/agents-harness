@@ -264,8 +264,11 @@ When `request` ends with 1, it has asked for nothing: follow what it prints. Rea
   on your own machine the results a cloud run cannot give.
 - 1: a command failed. Send the work back.
 - 3: there is no valid result. Do not take it as a success: run the checks on this machine and say so in the inspection
-  comment. The same holds when `request` returns 3 (the setting is `local`, Codex, no claude.ai login, an origin that is
-  not GitHub, the push flow).
+  comment.
+
+When `request` returns 3, run the checks on this machine too. Where the setting is `cloud` and the cloud cannot be used
+(Codex, no claude.ai login, an origin that is not GitHub, the push flow), say so in the inspection comment. With `local`,
+write nothing about it.
 
 These stay with the Organizer.
 

@@ -1964,7 +1964,8 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //
         // Exit codes:
         //     0  success (for wait: every command ended with 0, for the commit that was asked for)
-        //     1  a command failed (wait). For request and session: stopped
+        //     1  wait: a command failed. request: it asked for nothing (no session is recorded, the pull request differs from the report,
+        //        and the like), so follow what it prints; it is not a failed command. session: stopped
         //     2  a mistake in the arguments
         //     3  the result of a cloud session cannot be used (also when wait cannot read one). Run the checks on this machine
         //

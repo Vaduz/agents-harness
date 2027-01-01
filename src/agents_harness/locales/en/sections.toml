@@ -472,8 +472,8 @@ en_hash = "d54f60ed6a1d"
 file = "src/agents_harness/docs/multi-agent.md"
 ja = "チェックをクラウドのセッションで実行する"
 en = "running-the-checks-in-a-cloud-session"
-ja_hash = "186d2614d8c7"
-en_hash = "3494aaac1c09"
+ja_hash = "e5517a7cf818"
+en_hash = "1e6fdee9d7b5"
 
 [[section]]
 file = "src/agents_harness/docs/multi-agent.md"
@@ -892,8 +892,8 @@ en_hash = "1ef0fdff609b"
 file = "src/agents_harness/prompts/organizer.md"
 ja = "検収"
 en = "acceptance-check"
-ja_hash = "80f7612e0828"
-en_hash = "3f6123e6e3e3"
+ja_hash = "ade3a807274e"
+en_hash = "f4e8d0c4263a"
 
 [[section]]
 file = "src/agents_harness/prompts/organizer.md"

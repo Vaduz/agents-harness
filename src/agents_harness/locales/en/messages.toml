@@ -13295,9 +13295,9 @@ text = "not logged in to claude.ai (claude auth status)"
 source = "ff05227d0021"
 text = "the pull request of Issue {issue} is not one that can be sent (only an open one whose base is the default branch, whose head is a branch of this repository and is the reported commit)"
 
-[cloud_check.setting_local]
-source = "a8dcf87c3ccb"
-text = "the setting [tasks] pr_checks is local"
+[cloud_check.not_chosen]
+source = "06453519ca60"
+text = "the setting [tasks] pr_checks is local, so run the checks on this machine"
 
 [cloud_check.codex]
 source = "9e4389ffb714"

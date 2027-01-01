@@ -21,6 +21,9 @@ use crate::tasks::io::github::{
 
 /// Why there is no request: the checks run on this machine (3), or the command stops (1).
 enum Stop {
+    /// The repository did not choose the cloud: nothing to note anywhere.
+    NotChosen,
+    /// The cloud was chosen and cannot be used.
     Local(String),
     Refused(String),
 }
@@ -36,6 +39,16 @@ pub fn request(issue: &str, also: &[String]) -> i32 {
         Ok(text) => {
             println!("{text}");
             0
+        }
+        Err(Stop::NotChosen) => {
+            println!(
+                "{}",
+                msg!(
+                    "cloud_check.not_chosen",
+                    "設定 [tasks] pr_checks が local なので、このマシンでチェックを実行する"
+                )
+            );
+            3
         }
         Err(Stop::Local(why)) => {
             println!(
@@ -140,10 +153,7 @@ fn run(issue: &str, also: &[String]) -> Result<String, Stop> {
     let root = setup.here.root.clone();
     let store = super::session::store()?;
     if !in_cloud(&root)? {
-        return Err(Stop::Local(msg!(
-            "cloud_check.setting_local",
-            "設定 [tasks] pr_checks が local"
-        )));
+        return Err(Stop::NotChosen);
     }
     if setup.sender.sandboxed || setup.sender.ident.starts_with("codex-") {
         return Err(Stop::Local(msg!(

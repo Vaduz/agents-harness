@@ -160,12 +160,26 @@ fn a_head_that_is_not_the_reported_one_is_not_sent_and_the_setting_and_login_cho
     run(&pr.organizer, "cloud-check request 712", 1);
     pr.say_pr("issue-712", 5, "CLOSED", &head, ENGLISH_TITLE, BODY);
     run(&pr.organizer, "cloud-check request 712", 1);
+    // Failing: the branch of the pull request is in a fork, then in a repository that is gone.
+    for repo in [
+        serde_json::json!({"full_name": "someone/site"}),
+        serde_json::Value::Null,
+    ] {
+        pr.say_pr("issue-712", 5, "OPEN", &head, ENGLISH_TITLE, BODY);
+        let view = pr.gh_state().join("view-5.json");
+        let mut one: serde_json::Value = serde_json::from_str(&fs::read_to_string(&view).unwrap()).unwrap();
+        one["head"]["repo"] = repo;
+        write_whole(&view, one.to_string());
+        run(&pr.organizer, "cloud-check request 712", 1);
+    }
     pr.say_pr("issue-712", 5, "OPEN", &head, ENGLISH_TITLE, BODY);
     // The Worker's clone does not ask a cloud session for anything.
     run(&pr.worker, "cloud-check request 712", 1);
     // Not logged in to claude.ai: the checks run on this machine (3), and logged in again the request goes through.
     logged_in(&pr, r#"{"loggedIn": true, "authMethod": "api_key"}"#);
-    run(&pr.organizer, "cloud-check request 712", 3);
+    // The cloud was chosen and cannot be used: that is to be noted.
+    let out = run(&pr.organizer, "cloud-check request 712", 3);
+    assert!(out.contains("inspection comment") || out.contains("検収"), "{out}");
     logged_in(&pr, CLAUDE_AI);
     run(&pr.organizer, "cloud-check request 712", 0);
 }
@@ -177,7 +191,9 @@ fn a_repository_that_did_not_choose_the_cloud_runs_the_checks_on_this_machine() 
         return;
     };
     let out = run(&pr.organizer, "cloud-check request 712", 3);
+    // The cloud was not chosen: nothing is to be noted in an acceptance.
     assert!(out.contains("pr_checks"), "{out}");
+    assert!(!out.contains("inspection comment") && !out.contains("検収"), "{out}");
     // A Codex session does not send to a cloud session, whatever the setting says.
     let site = pr.site2.with_file_name("site");
     let codex = pr
