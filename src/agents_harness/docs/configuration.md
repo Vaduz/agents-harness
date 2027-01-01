@@ -167,6 +167,11 @@ seed の適用の記録（`.config/agent-harness-template.toml`）の `declined`
   `MISE_USE_VERSIONS_HOST=true` を設定しても、ハーネスが `false` に上書きするので、このコマンドには届かない。
 - GitHub から取得しないツールを使う。
 
+クラウドのセッションのエージェントのシェルでは、`mise exec -- <コマンド>` が失敗することがある。`mise exec` は宣言があって
+インストールされていないツールを先にインストールし、GitHub から取得するツールを完全なバージョン（`1.0.0`）で宣言していると、
+そのインストールが失敗する。`push_check`・フォーマッタ・linter のコマンドに `mise exec` を書くときは、`mise exec <ツール> -- <コマンド>` の形にするか、
+`MISE_EXEC_AUTO_INSTALL=false` を付ける。
+
 `[github] workflows` は、ハーネスが管理する CI の workflow（`.github/workflows/harness-checks.yml`）を使うかを選ぶ。
 
 - true（既定）なら、sync がこの workflow を配布する。

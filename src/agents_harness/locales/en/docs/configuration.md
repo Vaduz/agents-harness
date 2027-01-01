@@ -230,6 +230,11 @@ ways out, and neither needs a repository attached to the session.
   because the harness overrides it with `false`.
 - Use a tool that does not come from GitHub.
 
+In the shell of the agent of a cloud session, `mise exec -- <command>` can fail. `mise exec` first installs what is declared
+and not installed, and that install fails for a tool from GitHub declared by its full version (`1.0.0`). Where you write
+`mise exec` in `push_check` or in a formatter or linter command, write it as `mise exec <tool> -- <command>`, or add
+`MISE_EXEC_AUTO_INSTALL=false`.
+
 `[github] workflows` chooses whether to use the CI workflow that the harness manages
 (`.github/workflows/harness-checks.yml`).
 

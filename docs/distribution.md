@@ -252,12 +252,12 @@ bootstrap がクラウドのセッションの mise のグローバルの設定�
 - 値が書かれた後の呼び出しは、mise のグローバルの設定ファイル（`config.toml`）にキーがあることを読むだけで、mise を起動しない。
   キーがほかの設定ファイルにあるときは、`mise settings ls` を実行する。`bootstrap version` の所要時間の中央値は、この処理が無い形で
   31.3 ミリ秒、毎回 `mise settings ls` を実行する形で 36.2 ミリ秒、ファイルを先に読む形で 31.7 ミリ秒だった（mise 2026.12.22、WSL2、
-  各 30 回、2027-01-01。クラウドのセッションでは測っていない）。guard などの timeout が短いフックでは読まない。
+  各 30 回、2027-01-01。クラウドのセッションでは `bootstrap version` を測っていない。`mise settings ls` 1 回は 7〜9 ミリ秒だった）。guard などの timeout が短いフックでは読まない。
 - クラウドでないセッションでは書かない。
 
 このため、クラウドのセッションのエージェントのシェルでは、GitHub の API を使うツールを素の `mise install` でインストールできない。
-api.github.com を拒む proxy の下で確認した結果は次のとおりである（mise 2026.12.22、2027-01-01。実際のクラウドのセッションでは
-確認していない）。
+api.github.com を拒む proxy の下で確認した結果は次のとおりである（mise 2026.12.22、2027-01-01。実際のクラウドのセッションで
+確認したのは、このうち `shellcheck` の失敗だけである）。
 
 - 失敗した — `shellcheck`・`ruff`・`taplo`・`actionlint`・`uv`（aqua backend）、`github:` backend、`bun`、`python`、`rust`。
   `yamllint` は `uv` が無いので失敗した。
@@ -272,6 +272,17 @@ api.github.com を拒む proxy の下で確認した結果は次のとおりで�
 - 名前を送ることを受け入れて、コマンドの中で `MISE_USE_VERSIONS_HOST=true` を付ける。
 - GitHub から取得しないツールを使う。
 
+実際のクラウドのセッションでは、次を確認した（Claude Code 2.1.358、mise 2026.12.22、2027-01-01。このリポジトリと、架空の
+`github:` のツールを宣言した使い捨てのリポジトリ）。
+
+- エージェントのシェルで `MISE_USE_VERSIONS_HOST` は未設定、`mise settings get use_versions_host` は `false` だった。
+- 手で実行した `mise install shellcheck@0.10`・`mise install`・`mise exec -- true`・`mise outdated` は、versions host への要求が 0 件だった。
+  `MISE_USE_VERSIONS_HOST=true` を付けた対照では、架空の名前を送った。
+- `MISE_USE_VERSIONS_HOST=true MISE_NO_CONFIG=1 mise install shellcheck@0.10` はインストールでき、架空の名前を送らなかった。
+  `bootstrap lint` が出したコマンドは guard を通り、`uv` と `yamllint` をインストールした。
+- 素の `mise install` の `shellcheck` は、api.github.com の 403 で失敗した。
+- このリポジトリの `mise exec -- bun install`（`tests` で実行）・`check --harness`・`check-derived` は 0 で終わった。
+
 名前を versions host に送ることを受け入れる人は、クラウドの環境の環境変数に `MISE_USE_VERSIONS_HOST=true` を設定する。変数は設定
 ファイルより優先されるので、エージェントのシェルの mise は、リポジトリが宣言するツール全体の名前を送る。ハーネスが起動する mise は
 `false` のままである。1 つの公開のツールの名前だけを送るときは、`MISE_USE_VERSIONS_HOST=true MISE_NO_CONFIG=1 mise install <ツール>@<バージョン>`
@@ -281,6 +292,18 @@ api.github.com を拒む proxy の下で確認した結果は次のとおりで�
 
 - エージェントが自分で mise をインストールし、その後 bootstrap の CLI を呼んでいないとき。
 - リポジトリの mise の設定に `use_versions_host = true` があるとき。グローバルの設定より優先される（mise 2026.12.22 で確認）。
+
+### `mise exec` が失敗するとき
+
+`mise exec -- <コマンド>` は、宣言があってインストールされていないツールを先にインストールする。GitHub から取得するツールを完全な
+バージョン（`1.0.0`）で宣言しているリポジトリでは、このインストールが失敗し、`mise exec` は 1 で終わる。接頭辞（`1.5`）で宣言して
+バージョンを解決できないツールは、警告だけで、コマンドは実行される（上と同じ実際のクラウドのセッションで確認）。`push_check`・
+フォーマッタ・linter のコマンドに `mise exec` を書いたリポジトリに当たる。対処は 2 つある。どちらも終了コード 0 だった。
+
+- 使うツールを指定する（`mise exec ruff -- ruff --version`）。
+- `MISE_EXEC_AUTO_INSTALL=false` を付ける（`MISE_EXEC_AUTO_INSTALL=false mise exec -- ruff --version`）。
+
+ハーネスはこの設定を書かない。
 
 ### ハーネスが出すインストールのコマンド
 

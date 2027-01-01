@@ -948,3 +948,6 @@ tag と Release と資産は release に置く。固定と導入の今の形の�
   エージェントの操作なしで private の名前を送らないことが要件である。却下した案: SessionStart のフックの `CLAUDE_ENV_FILE` で変数を
   渡す（届く範囲を確認していない。設定ファイルは、どのシェルの mise も読み、コンテナの再起動の後も残る）。
 - 出どころ: 2027-01-01。案は Worker が出した。
+- 追記（2027-01-01）: 実際のクラウドのセッション（Claude Code 2.1.358、mise 2026.12.22）で、この設定が書かれ、手で実行した `mise` が
+  versions host に要求を送らないことを確認した。確認した内容と、`mise exec` が失敗する場合は
+  [docs/distribution.md / クラウドのセッション](../distribution.md#クラウドのセッション)にある。
