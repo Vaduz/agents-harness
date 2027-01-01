@@ -5,13 +5,15 @@ use crate::phases::cli::execute::Flow;
 use crate::phases::cli::real::run_phase;
 use crate::phases::core::plan::Context;
 use crate::phases::core::spec::Phase;
+use crate::tasks::core::cloud::is_cloud;
 use crate::tasks::core::state::Task;
 
 /// Runs `task_accept` for the task that was just accepted (`verb` is `accept`; or, with `checking`, says what would run). The task log is not held here: a command may run for minutes, and the log is every other `tasks` verb's lock.
 /// The exit code is 1 only when a row that says `required` failed: the acceptance is already recorded and stays.
 pub fn after_finish(setup: &Setup, task: &Task, verb: &str, checking: bool) -> i32 {
     // A withdrawal has no phase.
-    if verb != "accept" {
+    // A cloud Worker has no clone here for the commands to run in.
+    if verb != "accept" || is_cloud(&task.clone) {
         return 0;
     }
     let context = Context {

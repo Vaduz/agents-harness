@@ -208,7 +208,8 @@ Workers in cloud sessions:
 - `add --cloud` needs a claude.ai sign-in, an origin on GitHub and the PR flow (`[tasks] flow`). `--check` checks these, prints what it would do and the first message, and starts nothing.
 - When `claude` fails or prints no View address, nothing is recorded, and the output of `claude` is printed.
 - Remove one with `harness workers remove --worker cloud-1`. It only removes the record on this machine; the session goes on existing. No command was found that lists, archives or deletes sessions, so a person does that at the printed address in the browser.
-- The assigning, rejecting and accepting of `harness tasks`, the rows of the dashboard and `harness start` do not handle cloud Workers. `worker_add` and `worker_remove` of `[phase]` are not run.
+- Their tasks are handled with the same `harness tasks` commands as those of the Workers of this machine (→ [Tasks of a Worker in a cloud session](./multi-agent.md#tasks-of-a-worker-in-a-cloud-session)). `remove` stops while the Worker has a task that is not finished. `list` also shows the task.
+- The rows of the dashboard and `harness start` do not handle cloud Workers. `worker_add` and `worker_remove` of `[phase]` are not run, and neither is `task_accept` for a task of a cloud Worker.
 
 Panes that count as Workers:
 

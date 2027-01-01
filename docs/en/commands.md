@@ -1279,7 +1279,7 @@ Cloud Workers (cloud sessions of claude.ai):
 - add --cloud starts one cloud session (model sonnet) and records it on this machine. Its name has the form cloud-1.
 - add --cloud needs a claude.ai sign-in, an origin on GitHub and the PR flow ([tasks] flow).
 - remove --worker cloud-1 only removes the record; the session goes on existing. A person opens the address that is printed in the browser and archives or deletes it.
-- The assigning, rejecting and accepting of harness tasks, and harness start, do not handle cloud Workers.
+- Assigning and reporting use harness tasks (harness tasks --help). harness start does not handle cloud Workers.
 
 Subcommands:
     list     shows the Workers and their number, with the minimum and maximum. Shows the cloud Workers too when there is one or their maximum is 1 or more.
@@ -1388,11 +1388,13 @@ tasks — records the Workers' tasks, and sends assignments, reports and rejecti
 
 Records the tasks of the Workers (which clone holds which Issue, and how far it has come), and sends assignments, reports and rejections to the other side.
 
-    harness tasks assign <Issue> --worker <number> [--note <conditions>] [--body-file <path> | --stdin] [--check]
+    harness tasks assign <Issue> --worker <number|cloud-number> [--note <conditions>] [--body-file <path> | --stdin] [--check]
     harness tasks reject <Issue> --reason <one line> [--body-file <path> | --stdin] [--check]
     harness tasks accept <Issue> [--head <commit>] [--check]
     harness tasks withdraw <Issue> [--reason <one line>] [--check]
     harness tasks report [<Issue>] [--summary <one line>] [--body-file <path> | --stdin] [--check]
+    harness tasks report <Issue> --mark <mark> [--question | --blocked] [--summary <one line>] [--body-file <path> | --stdin] [--check]
+    harness tasks take <Issue> [--wait <minutes>] [--check]
     harness tasks list [--json]
     harness tasks brief
 
@@ -1402,6 +1404,7 @@ Subcommands:
 - accept (Organizer): accepts a report and ends the task. Nothing is sent to the Worker.
 - withdraw (Organizer): withdraws a task. Use it before assigning the Issue to another clone. Nothing is sent to the Worker.
 - report (Worker): reports to the Organizer that the task is done. One of --summary, --body-file and --stdin is required.
+- take (Organizer): reads the report, question or stop that a cloud Worker wrote on the Issue. A report is checked and recorded.
 - list: shows the task of each Worker clone and the current state of its session.
 - brief (Worker): shows the messages of the assignment and of the last rejection of this clone's task. Use it in a new session, and after a compaction or a resume.
 
@@ -1412,6 +1415,14 @@ Organizer and Worker:
 What is checked:
 - An assignment is stopped for a clone that holds a task that is not done, and for an Issue that another clone holds.
 - A report is stopped when the clone has changes that are not committed or commits that are on no remote.
+
+A Worker in a cloud session (harness workers add --cloud):
+- assign and reject send the text to the recorded session with claude -p … --cloud <id>. A session that has worked on another Issue gets /clear first. The task has no clone, so it works only in the PR flow.
+- reject also takes a task that is working when take refused its report.
+- A question or a stop is answered with the claude -p line take prints (nothing is recorded, and the mark stays).
+- The text carries a mark. In the cloud session the Worker runs report <Issue> --mark <mark>, and comments on the Issue with the gh api line it prints.
+- take reads the last comment for the current mark by somebody with a part in the repository. A report is checked as report checks one, and recorded. --wait waits until something arrives.
+- Exit codes of take: 0 a report was recorded, 1 stopped, 3 nothing has arrived or it could not be checked, 4 a question or a stop.
 
 A task of the PR flow (setting [tasks] flow = "pr") is checked for the following as well. A task stays in the flow it was assigned under.
 - assign: origin is a GitHub repository, and gh can read it.

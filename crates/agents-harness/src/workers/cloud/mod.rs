@@ -10,9 +10,12 @@ use std::path::Path;
 use crate::cloud_check::core::lines::view_address;
 use crate::cloud_check::io::claude::{logged_in, quoted, start};
 use crate::launch::role_rel;
+use crate::message::io::dirs;
 use crate::role::WORKER;
 use crate::tasks::core::flow::{Flow, obstacle, obstacle_why};
+use crate::tasks::core::state::{Phase, fold};
 use crate::tasks::io::github::{ability, committed_setting};
+use crate::tasks::io::store::TaskLog;
 use crate::{msg, msg_in};
 
 use super::limits::{check_add_cloud, read_cloud_limit};
@@ -33,7 +36,7 @@ fn first_text(name: &str, role: &str) -> String {
     msg_in!(
         lang,
         "workers.cloud_first_text",
-        "あなたは、このリポジトリのクラウドのセッションで動く Worker（名前 {name}）です。{role} を読み、その役割に従います。このセッションには担当の記録と harness message が無い（Organizer のマシンにある）ので、harness tasks と harness message は使いません。割り当ては、このセッションへの次のメッセージで届きます。それまで何も変えずに待ちます。",
+        "あなたは、このリポジトリのクラウドのセッションで動く Worker（名前 {name}）です。{role} を読み、その役割と、その中のクラウドのセッションの手順に従います。このセッションには担当の記録と harness message が無い（Organizer のマシンにある）ので、harness message は使いません。割り当てと報告のしかたは、このセッションへの次のメッセージで届きます。それまで何も変えずに待ちます。",
         name = name,
         role = role
     )
@@ -131,6 +134,10 @@ pub fn remove(ctx: &Ctx, name: &str, checking: bool) -> i32 {
 
 fn run_remove(root: &Path, name: &str, checking: bool) -> Result<(), String> {
     let records = Records::of(root)?;
+    // The log is held over the removal, so that no assignment is written between the look and the removal.
+    let log = task_log(root)?;
+    let held = if checking { None } else { Some(log.hold()?) };
+    let events = held.as_ref().map_or_else(|| log.read().0, |held| held.read().0);
     let record = records
         .all()?
         .into_iter()
@@ -142,6 +149,15 @@ fn run_remove(root: &Path, name: &str, checking: bool) -> Result<(), String> {
                 name = name
             )
         })?;
+    if let Some(task) = fold(&events).get(name).filter(|task| task.phase != Phase::Done) {
+        return Err(msg!(
+            "workers.cloud_busy",
+            "クラウドの Worker {name} は、まだ終わっていない Issue {issue}（{phase}）を持っている。harness tasks accept か withdraw の後に削除する",
+            name = name,
+            issue = task.issue.clone(),
+            phase = task.phase.label()
+        ));
+    }
     println!(
         "{}",
         msg!(
@@ -187,15 +203,39 @@ pub fn list_lines(root: &Path) -> Vec<String> {
         count = records.len(),
         limit = limit
     );
+    let tasks = match task_log(root) {
+        Ok(log) => fold(&log.read().0),
+        Err(problem) => return vec![head, problem],
+    };
     std::iter::once(head)
         .chain(records.iter().map(|record| {
+            let task = tasks
+                .get(&record.name)
+                .filter(|task| task.phase != Phase::Done)
+                .map_or_else(
+                    || msg!("workers.cloud_no_task", "担当なし"),
+                    |task| {
+                        msg!(
+                            "workers.cloud_task",
+                            "Issue {issue}（{phase}）",
+                            issue = task.issue.clone(),
+                            phase = task.phase.label()
+                        )
+                    },
+                );
             let row = msg!(
                 "workers.cloud_list_row",
-                "Worker {name}: クラウドのセッション・{address}",
+                "Worker {name}: クラウドのセッション・{task}・{address}",
                 name = record.name,
+                task = task,
                 address = record.address
             );
             format!("  {row}")
         }))
         .collect()
+}
+
+/// The tasks log of the repository of the clone at `root`.
+fn task_log(root: &Path) -> Result<TaskLog, String> {
+    Ok(TaskLog::of(&dirs::current()?, &crate::clone_place::here_of(root).repo))
 }

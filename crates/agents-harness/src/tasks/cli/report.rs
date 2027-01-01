@@ -25,18 +25,18 @@ use crate::worker_clone::Place;
 use crate::{msg, msg_in};
 
 /// Why the clone cannot be reported yet, or None. Err is a git that cannot be read.
-fn unsaved(setup: &Setup) -> Result<Option<String>, String> {
-    let (changes, unpushed) = clone_state(&setup.here.root)?;
+pub(super) fn unsaved(root: &std::path::Path, name: &str) -> Result<Option<String>, String> {
+    let (changes, unpushed) = clone_state(root)?;
     Ok(clone_hold(&changes, unpushed).map(|hold| match hold {
         Unsaved::Changes => msg!(
             "tasks.report_dirty",
             "clone {clone} に commit していない変更がある。commit して push してから、harness tasks report をもう一度実行する",
-            clone = setup.here.name
+            clone = name
         ),
         Unsaved::Unpushed(count) => msg!(
             "tasks.report_unpushed",
             "clone {clone} に、どの remote にも無い commit が {count} 件ある。push してから、harness tasks report をもう一度実行する",
-            clone = setup.here.name,
+            clone = name,
             count = count
         ),
     }))
@@ -118,7 +118,7 @@ pub fn report(issue: Option<&str>, summary: Option<String>, common: &Common) -> 
         Ok(task) => task.clone(),
         Err(refusal) => return refused(&refusal.text()),
     };
-    match unsaved(&setup) {
+    match unsaved(&setup.here.root, &setup.here.name) {
         Ok(None) => {}
         Ok(Some(why)) => return refused(&why),
         Err(why) => return refused(&why),

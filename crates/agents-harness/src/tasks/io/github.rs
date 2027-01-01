@@ -108,6 +108,38 @@ pub fn follows(root: &Path, default: &str, fetch: bool) -> Result<Follows, Strin
     })
 }
 
+/// What `origin` has for the branch, read from the remote itself; None when it has no such branch.
+pub fn remote_branch_oid(root: &Path, branch: &str) -> Result<Option<String>, String> {
+    let name = format!("refs/heads/{branch}");
+    let done = git_in(root, &["ls-remote", "origin", &name], 30)
+        .filter(crate::process::Done::success)
+        .ok_or_else(|| msg!("tasks.git_unreadable", "git を読めない"))?;
+    Ok(done
+        .stdout
+        .lines()
+        .filter_map(|line| line.split_once('\t'))
+        .find(|(_, found)| *found == name)
+        .map(|(oid, _)| oid.to_string()))
+}
+
+/// Whether `revision` holds the tip of `origin/<default>`, after fetching the default branch and `branch` (which brings the commit here).
+pub fn holds_default(root: &Path, default: &str, branch: &str, revision: &str) -> Result<Follows, String> {
+    let fetched =
+        git_in(root, &["fetch", "--quiet", "origin", default, branch], 60).filter(crate::process::Done::success);
+    if fetched.is_none() {
+        return Err(msg!(
+            "tasks.fetch_failed",
+            "git fetch origin {default} に失敗したので、branch が origin/{default} の先頭を含むかを確認できない。fetch できるようにしてから、もう一度実行する",
+            default = default
+        ));
+    }
+    let tip = format!("refs/remotes/origin/{default}");
+    let holds = git_in(root, &["merge-base", "--is-ancestor", &tip, revision], 10)
+        .ok_or_else(|| msg!("tasks.git_unreadable", "git を読めない"))?
+        .success();
+    Ok(if holds { Follows::Yes } else { Follows::No })
+}
+
 /// `gh <args>` in the clone; its standard output, or the reason it failed.
 fn gh(root: &Path, args: &[&str]) -> Result<String, String> {
     let Some(gh) = which("gh") else {

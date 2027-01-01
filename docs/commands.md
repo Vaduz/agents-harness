@@ -1275,7 +1275,7 @@ Worker のペインを追加・削除・開き直し、動いている Worker �
 - add --cloud は、クラウドのセッションを 1 つ起動して（model は sonnet）、このマシンに記録する。名前は cloud-1 の形。
 - add --cloud は、claude.ai のログイン、GitHub の origin、PR の形（[tasks] flow）が要る。
 - remove --worker cloud-1 は記録を消すだけで、セッションは残る。表示されたアドレスを人がブラウザで開いて、archive するか削除する。
-- harness tasks の割り当て・差し戻し・受け入れと harness start は、クラウドの Worker を扱わない。
+- 割り当てと報告は、harness tasks を使う（harness tasks --help）。harness start は、クラウドの Worker を扱わない。
 
 サブコマンド:
     list     Worker の一覧と数を、最小と最大と一緒に表示する。クラウドの Worker があるか上限が 1 以上なら、それも表示する。
@@ -1384,11 +1384,13 @@ tasks — Worker の担当を記録し、割り当て・報告・差し戻しを
 
 Worker の担当（どの clone がどの Issue を持ち、今どの段階か）を記録し、割り当て・報告・差し戻しを相手に送る。
 
-    harness tasks assign <Issue> --worker <番号> [--note <着手条件>] [--body-file <パス> | --stdin] [--check]
+    harness tasks assign <Issue> --worker <番号|cloud-番号> [--note <着手条件>] [--body-file <パス> | --stdin] [--check]
     harness tasks reject <Issue> --reason <1 行> [--body-file <パス> | --stdin] [--check]
     harness tasks accept <Issue> [--head <commit>] [--check]
     harness tasks withdraw <Issue> [--reason <1 行>] [--check]
     harness tasks report [<Issue>] [--summary <1 行>] [--body-file <パス> | --stdin] [--check]
+    harness tasks report <Issue> --mark <mark> [--question | --blocked] [--summary <1 行>] [--body-file <パス> | --stdin] [--check]
+    harness tasks take <Issue> [--wait <分>] [--check]
     harness tasks list [--json]
     harness tasks brief
 
@@ -1398,6 +1400,7 @@ Worker の担当（どの clone がどの Issue を持ち、今どの段階か�
 - accept（Organizer）: 報告を受け入れ、担当を終了にする。Worker には何も送らない。
 - withdraw（Organizer）: 担当を取り下げる。別の clone に割り当て直す前に使う。Worker には何も送らない。
 - report（Worker）: 完了を Organizer に報告する。--summary・--body-file・--stdin のどれかが要る。
+- take（Organizer）: クラウドの Worker が Issue に書いた報告・質問・停止の連絡を読む。報告は確認して記録する。
 - list: Worker の clone ごとの担当と、そのセッションの今の状態を表示する。
 - brief（Worker）: この clone の担当の、割り当てと直近の差し戻しのメッセージを表示する。新しいセッションや、圧縮・再開の後に使う。
 
@@ -1408,6 +1411,14 @@ Organizer と Worker の区別:
 チェックすること:
 - 終わっていない担当を持つ clone への割り当てと、別の clone が持つ Issue の割り当ては止める。
 - 報告は、clone に commit していない変更か、どの remote にも無い commit があれば止める。
+
+クラウドのセッションの Worker（harness workers add --cloud）:
+- assign と reject は、記録にあるセッションに claude -p … --cloud <id> で本文を送る。別の Issue を受け持ったセッションには、先に /clear を送る。clone を持たない担当なので、PR の形だけで使える。
+- reject は、take が受け付けなかった報告があるときは、作業中の担当にも使える。
+- 質問と停止の連絡への返事は、take が表示する claude -p の行で送る（何も記録せず、mark は変わらない）。
+- 本文は mark を持つ。Worker は、クラウドのセッションで report <Issue> --mark <mark> を実行して、表示された gh api の行で Issue に comment する。
+- take は、関係者が書いた、今の mark の最後の comment を読む。報告は report と同じ条件を確認して記録する。--wait は届くまで待つ。
+- take の終了コード: 0 報告を記録した、1 止めた、3 まだ届いていないか確認できなかった、4 質問か停止の連絡。
 
 PR の形（設定 [tasks] flow = "pr"）の担当は、次もチェックする。担当は、割り当てたときの形のまま進む。
 - assign: origin が GitHub のリポジトリで、gh がそれを読める。

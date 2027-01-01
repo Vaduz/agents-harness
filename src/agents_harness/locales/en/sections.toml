@@ -262,8 +262,8 @@ en_hash = "51099525af2f"
 file = "src/agents_harness/docs/configuration.md"
 ja = "phase-の節"
 en = "the-phase-section"
-ja_hash = "5a5e242f3055"
-en_hash = "fe99fe0a45c5"
+ja_hash = "f617a2bd7442"
+en_hash = "9ab2215769d9"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
@@ -458,8 +458,15 @@ en_hash = "9d5e9186b136"
 file = "src/agents_harness/docs/multi-agent.md"
 ja = "割り当てと報告"
 en = "assignment-and-reports"
-ja_hash = "4cb7d7a87800"
-en_hash = "614021971736"
+ja_hash = "f0633ea1f912"
+en_hash = "5cb156197ba3"
+
+[[section]]
+file = "src/agents_harness/docs/multi-agent.md"
+ja = "クラウドのセッションの-worker-の担当"
+en = "tasks-of-a-worker-in-a-cloud-session"
+ja_hash = "67f0a54d7204"
+en_hash = "650d95e11774"
 
 [[section]]
 file = "src/agents_harness/docs/multi-agent.md"
@@ -836,15 +843,15 @@ en_hash = "27b45252683c"
 file = "src/agents_harness/prompts/organizer.md"
 ja = "メッセージが届いたとき"
 en = "when-a-message-arrives"
-ja_hash = "c74b5b6c6c30"
-en_hash = "ac1af4f15ded"
+ja_hash = "304cb1ca185d"
+en_hash = "01fe43bdf81a"
 
 [[section]]
 file = "src/agents_harness/prompts/organizer.md"
 ja = "worker-からの質問と依頼"
 en = "questions-and-requests-from-workers"
-ja_hash = "c9871da28139"
-en_hash = "2802f7c7b7dc"
+ja_hash = "662470161a58"
+en_hash = "4aa33a7e8399"
 
 [[section]]
 file = "src/agents_harness/prompts/organizer.md"
@@ -934,8 +941,8 @@ en_hash = "9f964f51208f"
 file = "src/agents_harness/prompts/organizer.md"
 ja = "worker-の数"
 en = "the-number-of-workers"
-ja_hash = "17b270171a9b"
-en_hash = "7ff3f038707d"
+ja_hash = "ef6e90c8b69a"
+en_hash = "7f87fafad637"
 
 [[section]]
 file = "src/agents_harness/prompts/organizer.md"
@@ -1125,6 +1132,13 @@ ja = "merge-の後"
 en = "after-the-merge"
 ja_hash = "f32b7345f077"
 en_hash = "86fdcfe0c696"
+
+[[section]]
+file = "src/agents_harness/prompts/worker.md"
+ja = "クラウドのセッションの-worker"
+en = "a-worker-in-a-cloud-session"
+ja_hash = "9472736a9b43"
+en_hash = "8d5e5fa0a6b6"
 
 [[section]]
 file = "src/agents_harness/prompts/worker.md"
@@ -2040,8 +2054,8 @@ en_hash = "6a97fcfac925"
 file = "src/agents_harness/docs/sessions.md"
 ja = "worker-の数"
 en = "the-number-of-workers"
-ja_hash = "5f6f33f903c1"
-en_hash = "847545e5ba31"
+ja_hash = "81d2c81a36ee"
+en_hash = "7d635287f947"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"

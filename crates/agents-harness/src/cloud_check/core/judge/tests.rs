@@ -1,5 +1,6 @@
 use super::*;
 use crate::cloud_check::core::result::{Step, Tree, render};
+use crate::marked::TRUSTED;
 
 const NONCE: &str = "0123456789abcdef";
 

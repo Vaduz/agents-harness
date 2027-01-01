@@ -149,7 +149,7 @@ The event record for aggregation is handled as follows.
 
 | Kind | When it is sent | How often | Setting that stops it (`[watch]`) |
 |---|---|---|---|
-| The session of an assignment is missing | The session of a Worker with an assignment has not been found for 3 minutes in a row | Once for each stage of the assignment | `tasks = false` |
+| The session of an assignment is missing | The session of a Worker with an assignment has not been found for 3 minutes in a row (not a Worker in a cloud session) | Once for each stage of the assignment | `tasks = false` |
 | A Worker with an assignment is idle | Idle for `task_idle_minutes` (30 by default) minutes without reporting | Once for each stage of the assignment | `task_idle_minutes = 0` or `tasks = false` |
 | Low free disk space | Free space is under 10% of the total | At most one an hour | `disk = false` |
 | Request at a set time | The time written in `[[schedule.items]]` | Once for each time | `schedule = false` |

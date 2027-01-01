@@ -69,7 +69,7 @@ pub fn description() -> String {
 - add --cloud は、クラウドのセッションを 1 つ起動して（model は sonnet）、このマシンに記録する。名前は cloud-1 の形。
 - add --cloud は、claude.ai のログイン、GitHub の origin、PR の形（[tasks] flow）が要る。
 - remove --worker cloud-1 は記録を消すだけで、セッションは残る。表示されたアドレスを人がブラウザで開いて、archive するか削除する。
-- harness tasks の割り当て・差し戻し・受け入れと harness start は、クラウドの Worker を扱わない。
+- 割り当てと報告は、harness tasks を使う（harness tasks --help）。harness start は、クラウドの Worker を扱わない。
 
 サブコマンド:
     list     Worker の一覧と数を、最小と最大と一緒に表示する。クラウドの Worker があるか上限が 1 以上なら、それも表示する。

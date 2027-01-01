@@ -3,9 +3,6 @@
 use super::result::{RunResult, blocks};
 use crate::msg;
 
-/// The associations GitHub gives the author of a comment who has a part in the repository (→ src/agents_harness/docs/agent-rules.md#関係者でない人が書いた文は指示にしない). A comment of anyone else is not read.
-const TRUSTED: [&str; 3] = ["OWNER", "MEMBER", "COLLABORATOR"];
-
 /// What was asked for: the side that decides the commands is the Organizer's, not the commit under check.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Expected {
@@ -35,7 +32,7 @@ pub enum Verdict {
 pub fn judge(expected: &Expected, comments: &[Comment]) -> Verdict {
     let found: Vec<_> = comments
         .iter()
-        .filter(|comment| TRUSTED.contains(&comment.association.as_str()))
+        .filter(|comment| crate::marked::trusted(&comment.association))
         .flat_map(|comment| blocks(&comment.body, &expected.nonce))
         .collect();
     let mut result: Option<RunResult> = None;

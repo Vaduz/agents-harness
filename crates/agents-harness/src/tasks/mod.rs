@@ -5,7 +5,7 @@ pub mod core;
 pub mod io;
 
 use crate::msg;
-use cli::args::{Request, read_request};
+use cli::args::{Request, WorkerRef, read_request};
 
 /// The text of `harness tasks --help`.
 pub fn description() -> String {
@@ -13,11 +13,13 @@ pub fn description() -> String {
         "tasks.help",
         "Worker の担当（どの clone がどの Issue を持ち、今どの段階か）を記録し、割り当て・報告・差し戻しを相手に送る。
 
-    harness tasks assign <Issue> --worker <番号> [--note <着手条件>] [--body-file <パス> | --stdin] [--check]
+    harness tasks assign <Issue> --worker <番号|cloud-番号> [--note <着手条件>] [--body-file <パス> | --stdin] [--check]
     harness tasks reject <Issue> --reason <1 行> [--body-file <パス> | --stdin] [--check]
     harness tasks accept <Issue> [--head <commit>] [--check]
     harness tasks withdraw <Issue> [--reason <1 行>] [--check]
     harness tasks report [<Issue>] [--summary <1 行>] [--body-file <パス> | --stdin] [--check]
+    harness tasks report <Issue> --mark <mark> [--question | --blocked] [--summary <1 行>] [--body-file <パス> | --stdin] [--check]
+    harness tasks take <Issue> [--wait <分>] [--check]
     harness tasks list [--json]
     harness tasks brief
 
@@ -27,6 +29,7 @@ pub fn description() -> String {
 - accept（Organizer）: 報告を受け入れ、担当を終了にする。Worker には何も送らない。
 - withdraw（Organizer）: 担当を取り下げる。別の clone に割り当て直す前に使う。Worker には何も送らない。
 - report（Worker）: 完了を Organizer に報告する。--summary・--body-file・--stdin のどれかが要る。
+- take（Organizer）: クラウドの Worker が Issue に書いた報告・質問・停止の連絡を読む。報告は確認して記録する。
 - list: Worker の clone ごとの担当と、そのセッションの今の状態を表示する。
 - brief（Worker）: この clone の担当の、割り当てと直近の差し戻しのメッセージを表示する。新しいセッションや、圧縮・再開の後に使う。
 
@@ -37,6 +40,14 @@ Organizer と Worker の区別:
 チェックすること:
 - 終わっていない担当を持つ clone への割り当てと、別の clone が持つ Issue の割り当ては止める。
 - 報告は、clone に commit していない変更か、どの remote にも無い commit があれば止める。
+
+クラウドのセッションの Worker（harness workers add --cloud）:
+- assign と reject は、記録にあるセッションに claude -p … --cloud <id> で本文を送る。別の Issue を受け持ったセッションには、先に /clear を送る。clone を持たない担当なので、PR の形だけで使える。
+- reject は、take が受け付けなかった報告があるときは、作業中の担当にも使える。
+- 質問と停止の連絡への返事は、take が表示する claude -p の行で送る（何も記録せず、mark は変わらない）。
+- 本文は mark を持つ。Worker は、クラウドのセッションで report <Issue> --mark <mark> を実行して、表示された gh api の行で Issue に comment する。
+- take は、関係者が書いた、今の mark の最後の comment を読む。報告は report と同じ条件を確認して記録する。--wait は届くまで待つ。
+- take の終了コード: 0 報告を記録した、1 止めた、3 まだ届いていないか確認できなかった、4 質問か停止の連絡。
 
 PR の形（設定 [tasks] flow = \"pr\"）の担当は、次もチェックする。担当は、割り当てたときの形のまま進む。
 - assign: origin が GitHub のリポジトリで、gh がそれを読める。
@@ -81,11 +92,22 @@ pub fn main(args: &[String]) -> i32 {
             worker,
             note,
             common,
-        }) => cli::organizer::assign(&issue, worker, note, &common),
-        Ok(Request::Reject { issue, reason, common }) => cli::organizer::reject(&issue, &reason, &common),
+        }) => match worker {
+            WorkerRef::Clone(number) => cli::organizer::assign(&issue, number, note, &common),
+            WorkerRef::Cloud(name) => cli::cloud::assign(&issue, &name, note, &common),
+        },
+        Ok(Request::Reject { issue, reason, common }) => cli::reject::reject(&issue, &reason, &common),
         Ok(Request::Accept { issue, check, head }) => cli::finish::finish(&issue, None, check, head.as_deref()),
         Ok(Request::Withdraw { issue, reason, check }) => cli::finish::finish(&issue, Some(reason), check, None),
         Ok(Request::Report { issue, summary, common }) => cli::report::report(issue.as_deref(), summary, &common),
+        Ok(Request::CloudReport {
+            issue,
+            mark,
+            kind,
+            summary,
+            common,
+        }) => cli::cloud_report::write(&issue, &mark, kind, summary, &common),
+        Ok(Request::Take { issue, wait, check }) => cli::take::take(&issue, wait, check),
         Ok(Request::List { json }) => cli::list::list(json),
         Ok(Request::Brief) => cli::brief::brief(),
         Err(message) => {

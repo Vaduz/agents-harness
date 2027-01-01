@@ -1,7 +1,7 @@
 //! `claude` toward a cloud session: whether this machine can use one, and the start of one.
 
 use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::process::{Command, Stdio};
 use std::time::Duration;
 
 use crate::cloud_check::core::lines::{plain, start_args};
@@ -9,8 +9,11 @@ use crate::msg;
 use crate::pin::exe::which;
 use crate::process::Failure;
 use crate::process::pty::run_on_terminal;
+use crate::process::timed::run_prepared;
 use crate::process::timed::run_with_env;
 
+/// The time the sending of a message to a session may take.
+const SEND_LIMIT: Duration = Duration::from_secs(60);
 /// The time the start of a session may take.
 const START_LIMIT: Duration = Duration::from_secs(180);
 /// The most lines of what `claude` printed that a refusal repeats.
@@ -79,5 +82,59 @@ pub fn start(claude: &Path, root: &Path, text: &str, name: &str) -> Result<Start
             seconds = START_LIMIT.as_secs(),
             output = quoted(&plain(&output))
         )),
+    }
+}
+
+/// Why a message did not reach a session: `claude` said so, or it is not known whether it did.
+pub enum Undelivered {
+    Refused(String),
+    Unknown(String),
+}
+
+/// Sends `text` to the cloud session `session` (`claude -p … --cloud <id>`), which queues it and gives no answer of the session.
+///
+/// # Errors
+/// `claude` answered that it did not deliver it, cannot be started, or did not end in time.
+pub fn send(claude: &Path, root: &Path, session: &str, text: &str) -> Result<(), Undelivered> {
+    let mut command = Command::new(claude);
+    command
+        .args(["-p", text, "--cloud", session, "--output-format", "json"])
+        .current_dir(root)
+        .env_remove("CLAUDECODE")
+        .stdin(Stdio::null());
+    let done = match run_prepared(&mut command, SEND_LIMIT) {
+        Ok(done) => done,
+        Err(Failure::Spawn(err)) => {
+            return Err(Undelivered::Refused(msg!(
+                "cloud_check.claude_spawn",
+                "claude を起動できない: {err}",
+                err = err
+            )));
+        }
+        Err(Failure::Timeout) => {
+            return Err(Undelivered::Unknown(msg!(
+                "cloud_check.send_timeout",
+                "claude -p が {seconds} 秒で終わらないので止めた。メッセージが届いたかは分からない",
+                seconds = SEND_LIMIT.as_secs()
+            )));
+        }
+    };
+    let output = format!(
+        "{}{}",
+        String::from_utf8_lossy(&done.stdout),
+        String::from_utf8_lossy(&done.stderr)
+    );
+    let delivered = serde_json::from_slice::<serde_json::Value>(&done.stdout)
+        .ok()
+        .is_some_and(|answer| answer.get("ok") == Some(&serde_json::Value::Bool(true)));
+    if done.code == Some(0) && delivered {
+        Ok(())
+    } else {
+        Err(Undelivered::Refused(msg!(
+            "cloud_check.send_failed",
+            "claude がセッションに送れなかった（終了コード {code}）。claude の出力:\n{output}",
+            code = done.code.map_or_else(|| "-".to_string(), |code| code.to_string()),
+            output = quoted(&plain(&output))
+        )))
     }
 }

@@ -10,10 +10,12 @@ use crate::message::io::dirs;
 use crate::message::io::peers::{Incomplete, Sessions};
 use crate::msg;
 use crate::records::io::access::{Use, access};
+use crate::tasks::core::cloud::{is_cloud, record_number};
 use crate::tasks::core::flow::Flow;
 use crate::tasks::core::state::{Task, fold};
 use crate::tasks::io::store::TaskLog;
 use crate::worker_clone::{clone_dir, clone_resolved};
+use crate::workers::cloud::records::Records;
 
 /// One row: a Worker clone, its task if it has one, and the session in it.
 struct Row {
@@ -21,6 +23,26 @@ struct Row {
     clone: String,
     task: Option<Task>,
     session: Option<Peer>,
+}
+
+impl Row {
+    /// What `--worker` takes for the row: the number of a clone, or the name of a cloud Worker.
+    fn label(&self) -> String {
+        if is_cloud(&self.clone) {
+            self.clone.clone()
+        } else {
+            self.worker.to_string()
+        }
+    }
+
+    /// What stands in the SESSION column of a cloud Worker, whose session is not on this machine.
+    fn session_cell(&self) -> String {
+        if is_cloud(&self.clone) {
+            "cloud".to_string()
+        } else {
+            cell(self.session.as_ref().map(|peer| peer.ident.as_str()))
+        }
+    }
 }
 
 fn live_in(peers: &[Peer], dir: &std::path::Path) -> Option<Peer> {
@@ -92,6 +114,19 @@ pub fn list(as_json: bool) -> i32 {
             session: None,
         });
     }
+    // A cloud Worker with no task is listed like a clone with none.
+    if let Ok(records) = Records::of(&here.root).and_then(|records| records.all()) {
+        for record in records {
+            if !rows.iter().any(|row| row.clone == record.name) {
+                rows.push(Row {
+                    worker: record_number(&record.name),
+                    clone: record.name,
+                    task: None,
+                    session: None,
+                });
+            }
+        }
+    }
     if as_json {
         let list: Vec<Value> = rows.iter().map(|row| row_json(row, now)).collect();
         println!("{}", Value::Array(list));
@@ -103,7 +138,7 @@ pub fn list(as_json: bool) -> i32 {
 
 fn row_json(row: &Row, now: i64) -> Value {
     let mut value = json!({
-        "worker": row.worker,
+        "worker": if is_cloud(&row.clone) { json!(row.clone) } else { json!(row.worker) },
         "clone": row.clone,
         "issue": row.task.as_ref().map(|task| &task.issue),
         "phase": row.task.as_ref().map(|task| task.phase.as_str()),
@@ -152,12 +187,12 @@ fn table_lines(rows: &[Row], now: i64) -> Vec<String> {
         });
         lines.push(
             [
-                row.worker.to_string(),
+                row.label(),
                 row.clone.clone(),
                 cell(task.map(|task| task.issue.as_str())),
                 task.map_or_else(|| "-".to_string(), |task| task.phase.label()),
                 cell(task.map(|task| task.since.as_str())),
-                cell(row.session.as_ref().map(|peer| peer.ident.as_str())),
+                row.session_cell(),
                 cell(status.as_deref()),
             ]
             .map(|text| external_text::one_line(&text)),

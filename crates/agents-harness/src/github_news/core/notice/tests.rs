@@ -1,5 +1,6 @@
 use super::*;
 use crate::github_news::core::written::digest;
+use crate::tasks::core::cloud::{Kind, Report, render};
 
 fn item(id: u64, association: &'static str, body: &str) -> Item {
     Item {
@@ -48,6 +49,24 @@ fn only_one_of_the_repository_can_hide_a_comment_with_the_mark_of_a_check_result
     assert!(!told(&item(1, "OWNER", &marked), "owner", &mut none));
     assert!(told(&item(1, "NONE", &marked), "owner", &mut none));
     assert!(told(&item(1, "OWNER", &quoted), "owner", &mut none));
+}
+
+// The notice is how the Organizer learns that a cloud Worker wrote: no `take` has to be waiting.
+#[test]
+fn what_a_cloud_worker_writes_about_its_task_is_told() {
+    for kind in [Kind::Report, Kind::Question, Kind::Blocked] {
+        let written = render(&Report {
+            mark: "cloud-0123456789abcdef".into(),
+            issue: "712".into(),
+            kind,
+            commit: "0".repeat(40),
+            branch: "issue-712".into(),
+            summary: "done".into(),
+            text: String::new(),
+        });
+        let mut none = Vec::new();
+        assert!(told(&item(1, "OWNER", &written), "owner", &mut none), "{written}");
+    }
 }
 
 #[test]

@@ -5,8 +5,6 @@
 
 use serde_json::{Value, json};
 
-use crate::sha256;
-
 /// The version of the form. A block of another version is not read.
 pub const FORMAT: u64 = 1;
 
@@ -50,26 +48,11 @@ pub struct RunResult {
     pub steps: Vec<Step>,
 }
 
-/// How the line that starts a result begins, whatever its nonce: the watch tells nobody about a comment with such a line.
+/// The tag of the markers of a result (→ `crate::marked`).
+const TAG: &str = "harness-cloud-check";
+
+/// How the line that starts a result begins, whatever its nonce: the watch tells nobody about a comment with such a line. A test keeps it the same as the marker of `TAG`.
 pub const BEGIN: &str = "<!-- harness-cloud-check begin ";
-
-pub fn begin_marker(nonce: &str) -> String {
-    format!("{BEGIN}{nonce} -->")
-}
-
-fn end_marker_start(nonce: &str) -> String {
-    format!("<!-- harness-cloud-check end {nonce} sha256=")
-}
-
-/// The text between the markers as both sides hash it: no CR, no trailing spaces, no blank line. No string of JSON holds a line break, so the values are not touched.
-fn normalised(lines: &[&str]) -> String {
-    lines
-        .iter()
-        .map(|line| line.trim_end())
-        .filter(|line| !line.is_empty())
-        .collect::<Vec<_>>()
-        .join("\n")
-}
 
 fn tree_json(tree: &Tree) -> Value {
     json!({"head": tree.head, "clean": tree.clean})
@@ -94,14 +77,7 @@ fn to_json(result: &RunResult) -> Value {
 }
 
 fn block(result: &RunResult) -> String {
-    // A line of pretty JSON never starts with three backticks, so no output closes the fence.
-    let body = format!("```json\n{:#}\n```", to_json(result));
-    let digest = sha256::hex(normalised(&body.lines().collect::<Vec<_>>()).as_bytes());
-    format!(
-        "{}\n{body}\n{}{digest} -->\n",
-        begin_marker(&result.nonce),
-        end_marker_start(&result.nonce)
-    )
+    crate::marked::block(TAG, &result.nonce, &to_json(result))
 }
 
 /// The comment of a run. When it would be too long, the ends of the outputs are left out, and the step says so.
@@ -165,40 +141,14 @@ fn from_json(value: &Value) -> Option<RunResult> {
 }
 
 /// A block that starts with the marker of the nonce and cannot be trusted: no end marker, another digest, or a form this version does not read.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Broken;
+pub use crate::marked::Broken;
 
 /// Every block of `nonce` in one comment body.
 pub fn blocks(body: &str, nonce: &str) -> Vec<Result<RunResult, Broken>> {
-    let lines: Vec<&str> = body.lines().collect();
-    let begin = begin_marker(nonce);
-    let end = end_marker_start(nonce);
-    let mut found = Vec::new();
-    let mut at = 0;
-    while at < lines.len() {
-        if lines[at].trim() != begin {
-            at += 1;
-            continue;
-        }
-        let close = (at + 1..lines.len()).find(|&index| lines[index].trim().starts_with(&end));
-        let Some(close) = close else {
-            found.push(Err(Broken));
-            break;
-        };
-        found.push(read_block(&lines[at + 1..close], lines[close].trim(), &end).ok_or(Broken));
-        at = close + 1;
-    }
-    found
-}
-
-fn read_block(inside: &[&str], closing: &str, end: &str) -> Option<RunResult> {
-    let digest = closing.strip_prefix(end)?.strip_suffix("-->")?.trim();
-    let text = normalised(inside);
-    if sha256::hex(text.as_bytes()) != digest {
-        return None;
-    }
-    let json = text.strip_prefix("```json\n")?.strip_suffix("\n```")?;
-    from_json(&serde_json::from_str(json).ok()?)
+    crate::marked::blocks(body, TAG, nonce)
+        .into_iter()
+        .map(|found| found.and_then(|value| from_json(&value).ok_or(Broken)))
+        .collect()
 }
 
 /// The output of a step with what must not be public taken out: the paths of the clone and of the home, the ids and links of cloud sessions, tokens, and terminal colors.
