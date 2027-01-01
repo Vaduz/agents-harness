@@ -941,7 +941,7 @@ en_hash = "9f964f51208f"
 file = "src/agents_harness/prompts/organizer.md"
 ja = "worker-の数"
 en = "the-number-of-workers"
-ja_hash = "826284e18618"
+ja_hash = "d078d6e4d9e6"
 en_hash = "2903df14a3c2"
 
 [[section]]
