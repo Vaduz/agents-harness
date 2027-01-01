@@ -327,7 +327,7 @@ guard の判定・判定表・deny の文面についての決定を、決めた
 
 - 症状（実測）: 2026-12-05、公開済みの v2.50.2・v2.51.0 と v2.51.1 の tag の commit の `harness hook guard` に、コマンドの文字列だけを渡して測った。`git add -A`（deny）・`git commit --no-verify -m x`（deny）・`git push --force`（ask）が、`timeout 60 X`・`timeout -k 5 60 X`・`timeout --signal=KILL 60 X`・`nice X`・`nice -n 10 X`・`stdbuf -oL X`・`ionice -c3 X`・`setsid X`・`chrt -i 0 X`・`taskset -c 0 X`・`flock /tmp/l X`・`watch -n 5 X`・`xargs X` では通った。`nohup`・`time`・`env`・`command`・`exec`・`sudo` の後ろは止まった。工程コマンドの規則・dev サーバの規則・元に戻せない script の確認も同じ分かれ方をした。原因は、先頭の包みを落とす一覧 `PREFIXES` が、オプションも引数も持たない 6 語（`sudo`・`env`・`time`・`nohup`・`command`・`exec`）だけで、`timeout 60` のように引数を取る包みを読めず、区切りの先頭が包みの名前のまま残り、どの規則も先頭のコマンドを見られなかったこと。`mise exec --` の後ろの読みは別の所（`crates/agents-harness/src/hooks/guard/pipeline_read.rs` の `command` と `crates/agents-harness/src/hooks/guard/dev_server.rs` の `read_segment`）にあり、読む包みの範囲も違った。
 - 決定: 包みを読む所を 1 つにする。`crates/agents-harness/src/hooks/guard/wrappers.rs` の `skip` が、包みの名前ごとの書き方（値を取るフラグ・コマンドの前の引数の数）を一覧 `SPECS` で持ち、包みとそのオプションと引数が占める語の数を返す。`crates/agents-harness/src/hooks/guard/common.rs` の `peel`（後の決定が `strip_prefixes` から置き換えた）が、環境変数の代入・`PREFIXES` の語と `skip` を、続く限り交互に落とす（`nohup timeout 60 nice -n 10 env A=1 X`）。`mise exec --` の後ろを読む `pipeline_read::command` と `dev_server::read_segment` も、先頭で同じ `peel`（後の決定が `strip_prefixes` から置き換えた）を通す。規則ごとに包みの読みを足さない。
-  - 読む包み: `timeout`（`-k`・`-s`・`--kill-after`・`--signal` が値を取る。引数は秒数 1 つ）・`nice`・`ionice`・`stdbuf`・`setsid`・`chrt`（引数は優先度 1 つ）・`taskset`（`-c` か `--cpu-list` の値、無ければマスク 1 つ）・`flock`（引数はファイル 1 つ）・`watch`・`xargs`。選んだ基準は、実際の記録に出る頻度（Issue の数。`timeout`・`xargs`・`script`・`taskset`・`setsid`・`flock`）と、Issue の表にある形。
+  - 読む包み: `timeout`（`-k`・`-s`・`--kill-after`・`--signal` が値を取る。引数は秒数 1 つ）・`nice`・`ionice`・`stdbuf`・`setsid`・`chrt`（引数は優先度 1 つ）・`taskset`（`-c` か `--cpu-list` の値、無ければマスク 1 つ）・`flock`（引数はファイル 1 つ）・`watch`・`xargs`（`setpriv` は、後の決定「root のセッションには語で書く setpriv の形を案内し、guard は setpriv を包みとして読む」が足した）。選んだ基準は、実際の記録に出る頻度（Issue の数。`timeout`・`xargs`・`script`・`taskset`・`setsid`・`flock`）と、Issue の表にある形。
   - 一覧に無いフラグは、値を取らないフラグと読む。値を取るのに一覧に無いフラグを読み違えても、先頭に残るのはコマンドでない語で、どの規則にも当たらない。今まで通っていた形が、通るままになるだけで、止める形は増えない。
   - `flock <ファイル> -c '<文字列>'` のようにコマンドを 1 つの文字列で渡す形は、読まない（今までどおり通る）。`script -c '<文字列>'`（`-qfc`・`--command`・`--command=` も）は、`script` がその文字列をシェルで走らせるので、`segments` が文字列を別の区切りとして読む。`bash -c`・`sh -c`・`eval` の中は、今までどおり読まない。
   - `xargs`: 書いてある語だけで判定する。標準入力から足される引数は見えないが、足される引数がコマンドの規則を変えない形（`xargs git add -A`・`xargs git push --force`）は裸と同じに止める。足される引数が、規則の求める引数になりうる形（`git diff --cached --name-only | xargs git commit -F <ファイル> --` の pathspec）は、止めない。そのため `peel` は、`xargs` を落としたとき、足される引数の代わりの語 `<xargs>` を末尾に 1 つ置く。`… | xargs git add` は今までどおり通り、`xargs git add -A` は止まる（今までは通っていた。`GENERIC` の `git ls-files -z | xargs -0 git add -A` の行を、通すから止めるに変えた）。
@@ -350,6 +350,17 @@ guard の判定・判定表・deny の文面についての決定を、決めた
 - 理由と却下した案: `mise exec --` を全部の規則で落とす案は、素の runner の規則が `mise exec -- npm test` を素の `npm test` と区別できなくなり、許している形を止めるので採らない。git の規則だけに `mise exec --` を足す案は、直前の 3 つの修正と同じ形（規則ごとの読み飛ばし）で、次の形でまた漏れるので採らない。
 - 確認: `crates/agents-harness/tests/guard_table/mod.rs` の `GENERIC`（git の各書き方の止める行と、`mise exec -- git status`・`/usr/bin/git log -1`・`git add +x.md`・引用符の中の文字列の通る行の対）と、`crates/agents-harness/src/hooks/guard/push.rs` の `a_force_push_is_asked_about_in_every_form`、`crates/agents-harness/src/hooks/guard/common.rs` の `peel` の単体試験。
 - 出どころ: 2026-12-05 のコード全体の検査。
+
+# root のセッションには語で書く setpriv の形を案内し、guard は setpriv を包みとして読む
+
+- 症状（実測）: root で動くマシンでチェックと `git commit` を実行する形として、文書・クラウドのセッションの Worker の役割文・`harness cloud-check` の runner が、`capsh --drop=… -- -c '<コマンド>'` を使っていた。`capsh` は `--` の後ろを `/bin/bash` に渡すので、コマンドは `bash -c` の文字列になり、guard は読まない。裸では deny になる `git commit -a` と `git push --force origin main` が、この形の中では通った。2027-01-02、クラウドのセッションの Worker が見つけた。クラウドのセッションの PR の形では、既定のブランチへの push を止めるのも guard である。
+- 決定: 案内する形を `setpriv --bounding-set=-dac_override,-dac_read_search --inh-caps=-dac_override,-dac_read_search -- <コマンド>` にする。コマンドは語で書く。`crates/agents-harness/src/hooks/guard/wrappers.rs` の `SPECS` に `setpriv` を足し、後ろのコマンドを他の包みと同じに読む。`harness cloud-check run` の runner も同じ引数を使い、`setpriv` がその引数で `true` を実行できないマシンでは、権限を落とさずに実行して、結果に `root-without-setpriv` と書く。root はプログラムを起動するときに inheritable と bounding の集合から権限を得るので、両方から外す。
+- 理由と却下した案: 語で書くコマンドは、包みを読む 1 か所に足すだけで、全部の規則が単独で書いたときと同じに読む。文字列を読まないという決定は変わらない。
+  - guard が `capsh … -- -c '<文字列>'` の中を読む案は採らない。`bash -c` を読まないという決定に、ハーネスが案内した 1 つの形だけの例外ができ、`capsh` の引数と bash の引数の 2 段を読むことになる。
+  - 2 つのプログラムの有無（2027-01-02 の実測）: `capsh` は、`ubuntu:24.04`・`debian:bookworm-slim`・`alpine:3.20` のコンテナに無く、Ubuntu 24.04 の Linux のマシンとクラウドの環境にはある。`setpriv` は、`alpine:3.20` を含むこの 5 つのすべてにあり、Alpine の BusyBox のものだけが `--bounding-set` を受け付けない。
+- 範囲外: Alpine のようなマシンで root のときの別の形は用意しない。そのままチェックを実行し、失敗したら報告する。`capsh` を使う人の入力は、今までどおり `bash -c` と同じに扱う。
+- 確認: `crates/agents-harness/tests/hook_guard.rs` の `the_guard_reads_the_commands_behind_the_documented_form_for_root` が、`docs/development.md` の行から取った前置きで、止まる形と通る形の対を確認する。runner・`docs/development.md`・2 言語の役割文が同じ引数を持つことは、`crates/agents-harness/src/cloud_check/io/run.rs` の試験が確認する。
+- 出どころ: 2027-01-02。クラウドのセッションの Worker の指摘。形の選択は Worker。
 
 # guard は、commit 前の検査を飛ばす `git commit --no-verify` を止め、remote の branch を消す push と `--mirror` を force push と同じに確認する
 

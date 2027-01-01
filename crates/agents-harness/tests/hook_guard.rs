@@ -680,6 +680,53 @@ fn a_push_to_the_default_branch_is_denied_in_a_cloud_session_in_the_pr_flow() {
     }
 }
 
+/// The words `docs/development.md` writes in front of a command on a machine that runs as root. The runner of `cloud-check` and the Worker's prompts are held to the same words by a test of the runner.
+fn prefix_for_root() -> &'static str {
+    let instructions = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../docs/development.md"));
+    let line = instructions.lines().find(|line| line.starts_with("setpriv "));
+    let (prefix, _) = line
+        .expect("the form in docs/development.md")
+        .split_once(" -- ")
+        .expect("`--` ends the options of setpriv");
+    prefix
+}
+
+/// Commands behind the form for a machine that runs as root, from a cloud session on the default branch in the PR flow.
+const BEHIND_PREFIX_FOR_ROOT: &[(&str, &str)] = &[
+    ("deny", "git add -A"),
+    ("deny", "git commit -m x"),
+    ("deny", "git commit -a -m x"),
+    ("ask", "git push --force origin issue-1"),
+    ("deny", "git push --force"),
+    ("deny", "git push origin HEAD:main"),
+    ("deny", "git push origin main"),
+    ("allow", "git push origin issue-1"),
+    ("allow", "git commit -q -F tmp/m.txt -- a.md"),
+    ("allow", "src/agents_harness/bin/bootstrap check --harness"),
+];
+
+// The guard reads what the documents tell a session that runs as root to write: each command behind the prefix is judged as the bare command is.
+// Failing examples: staging everything, a commit without paths, a force push and a push to the default branch. Passing examples: a commit of a path, the checks, and a push of a branch.
+#[test]
+fn the_guard_reads_the_commands_behind_the_documented_form_for_root() {
+    let scratch = Scratch::new("guard-root-form");
+    let lone = push_clone(&scratch, "repo", "[tasks]\nflow = \"pr\"\n");
+    let rows: Vec<(&str, String)> = BEHIND_PREFIX_FOR_ROOT
+        .iter()
+        .map(|(expected, command)| (*expected, format!("{} -- {command}", prefix_for_root())))
+        .collect();
+    let rows: Vec<(&str, &str)> = rows
+        .iter()
+        .map(|(expected, command)| (*expected, command.as_str()))
+        .collect();
+    for lang in LANGS {
+        expect_rows_env(lang, &lone, &rows, &[], &[("CLAUDE_CODE_REMOTE", "true")]);
+        // The prefix covers its own command only: what is joined after it is read as it is.
+        let joined = format!("{} -- git status && git add -A", prefix_for_root());
+        assert_eq!(decision_of(&guard_in(lang, &lone, &[], &bash(&joined)).1), "deny");
+    }
+}
+
 /// One `gh api` call (without `gh api`) reduced to what its copies have to share: the endpoint, the flags and the names of the fields. Placeholders (`<branch>`, `issue-<Issue number>`) and the values of the fields are
 /// dropped, except the `@` that reads a value from a file.
 fn call_shape(call: &str) -> String {

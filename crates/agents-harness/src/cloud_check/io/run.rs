@@ -1,25 +1,26 @@
 //! The runner's side of the machine: the checkout of the commit and the commands (→ docs/decisions/tasks.md#pr-のチェックはクラウドのセッションで実行し印と-digest-の付いた結果を読む). Only a cloud session runs it.
 
+use std::ffi::OsStr;
 use std::fs::{self, File};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::Instant;
 
 use crate::cloud_check::core::result::{self, Step, Tree};
-use crate::pin::exe::which;
 use crate::process::git::git_in;
 
 /// The same shell as the cloud preparation hook gives `[node] install`, with the two outputs in one stream in the order written.
 const SCRIPT: &str = "set -euo pipefail; eval \"$1\"";
-/// The capabilities that let root pass file permissions; with them, the tests that make an unwritable file fail.
-const DROP: &str = "--drop=cap_dac_override,cap_dac_read_search";
+/// The options of `setpriv` that drop the two capabilities that let root pass file permissions; with them, the tests that make
+/// an unwritable file fail. Root regains what is inheritable or in the bounding set when it starts a program, so both go.
+const DROP: &str = "--bounding-set=-dac_override,-dac_read_search --inh-caps=-dac_override,-dac_read_search";
 
 /// How the commands are run as root.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Root {
     User,
     Dropped,
-    NoCapsh,
+    NoSetpriv,
 }
 
 impl Root {
@@ -27,7 +28,7 @@ impl Root {
         match self {
             Root::User => "not-root",
             Root::Dropped => "dropped",
-            Root::NoCapsh => "root-without-capsh",
+            Root::NoSetpriv => "root-without-setpriv",
         }
     }
 
@@ -35,12 +36,31 @@ impl Root {
         // SAFETY: getuid takes no arguments and cannot fail.
         if unsafe { libc::getuid() } != 0 {
             Root::User
-        } else if which("capsh").is_some() {
+        } else if can_drop("setpriv") {
             Root::Dropped
         } else {
-            Root::NoCapsh
+            Root::NoSetpriv
         }
     }
+}
+
+/// The start of a command that runs without the two capabilities. `program` is `setpriv`; a test gives a stand-in.
+fn setpriv(program: impl AsRef<OsStr>) -> Command {
+    let mut setpriv = Command::new(program);
+    setpriv.args(DROP.split(' ')).arg("--");
+    setpriv
+}
+
+/// Whether this machine runs a command that way. Looking for the program is not enough: the `setpriv` of BusyBox has no
+/// `--bounding-set`.
+fn can_drop(program: impl AsRef<OsStr>) -> bool {
+    setpriv(program)
+        .arg("true")
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status()
+        .is_ok_and(|status| status.success())
 }
 
 /// HEAD and whether the working tree has no change. A git that does not answer gives an empty head and an unclean tree, which no judgement accepts.
@@ -70,9 +90,9 @@ pub fn check_out(root: &Path, pr: u64, commit: &str) {
 pub fn step(root: &Path, command: &str, as_root: Root, path_first: Option<&PathBuf>, scratch: &Path) -> Step {
     let started = Instant::now();
     let mut process = if as_root == Root::Dropped {
-        let mut capsh = Command::new("capsh");
-        capsh.args([DROP, "--"]);
-        capsh
+        let mut process = setpriv("setpriv");
+        process.arg("/bin/bash");
+        process
     } else {
         Command::new("/bin/bash")
     };
@@ -109,12 +129,44 @@ pub fn step(root: &Path, command: &str, as_root: Root, path_first: Option<&PathB
 
 #[cfg(test)]
 mod tests {
-    use super::DROP;
+    use std::fs;
+
+    use super::{DROP, Root, can_drop, step};
+    use crate::process::test_exec::write_exec;
+    use crate::tempdir::TempDir;
+
+    // Failing examples: a `setpriv` that refuses the options (the one of BusyBox does) and one that is not there are not
+    // used. Passing example: one that takes them is started with the options in front of the shell that runs the command.
+    #[test]
+    fn a_step_of_root_runs_through_setpriv_and_one_that_refuses_the_options_is_not_used() {
+        let dir = TempDir::new("agents-harness-cloud-check-setpriv-").expect("temporary directory");
+        let stand_in = dir.path.join("setpriv");
+        write_exec(
+            &stand_in,
+            "#!/bin/sh\necho \"$*\" > \"$(dirname \"$0\")/started\"\nshift 3\nexec \"$@\"\n",
+        );
+        assert!(can_drop(&stand_in));
+        // The stand-in is found by name, in the directory put in front of PATH.
+        let done = step(
+            &dir.path,
+            "exit 3",
+            Root::Dropped,
+            Some(&dir.path),
+            &dir.path.join("output"),
+        );
+        assert_eq!(done.exit, 3);
+        let started = fs::read_to_string(dir.path.join("started")).expect("the stand-in ran");
+        assert!(started.starts_with(&format!("{DROP} -- /bin/bash -c ")), "{started}");
+        write_exec(&stand_in, "#!/bin/sh\nexit 1\n");
+        assert!(!can_drop(&stand_in));
+        assert!(!can_drop(dir.path.join("absent")));
+        assert_eq!(Root::NoSetpriv.word(), "root-without-setpriv");
+    }
 
     #[test]
     fn the_runner_drops_what_the_instructions_for_a_root_machine_drop() {
         let instructions = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../docs/development.md"));
-        assert!(instructions.contains(&format!("capsh {DROP} --")));
+        assert!(instructions.contains(&format!("setpriv {DROP} -- ")));
         for prompt in [
             include_str!(concat!(
                 env!("CARGO_MANIFEST_DIR"),
@@ -125,7 +177,7 @@ mod tests {
                 "/../../src/agents_harness/locales/en/prompts/worker.md"
             )),
         ] {
-            assert!(prompt.contains(&format!("capsh {DROP} --")));
+            assert!(prompt.contains(&format!("setpriv {DROP} -- ")));
         }
     }
 }

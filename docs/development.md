@@ -380,11 +380,15 @@ mise exec -- cargo test --test bootstrap
 ## root で実行するマシンと CI
 
 - root で動くマシン（クラウドのコンテナなど）では、書けないファイルとディレクトリを作るテストが失敗する。root はファイルの権限に関わらず
-  書けるためである。そのマシンでは、権限を無視する capability を外したシェルの中で実行する。
+  書けるためである。そのマシンでは、権限を無視する capability を外してコマンドを実行する。
 - `git commit` も git のフックが同じチェックを実行するので、同じ形で実行する。
+- 下の 1 行の `--` までを、チェックと `git commit` のそれぞれの前に書く。外れるのは直後の 1 つのコマンドだけで、`&&` の後ろには及ばない。
+- コマンドは引用符で 1 つの文字列にせず、語のまま書く。guard は後ろの語を、単独で書いたときと同じに読むためである。
+- `setpriv` は util-linux のもので、Ubuntu と Debian のコンテナに入っている。Alpine の BusyBox の `setpriv` には `--bounding-set` が無い
+  （2027-01-02、`ubuntu:24.04`・`debian:bookworm-slim`・`alpine:3.20` のコンテナでの実測）。
 
 ```bash
-capsh --drop=cap_dac_override,cap_dac_read_search -- -c 'src/agents_harness/bin/bootstrap check --harness'
+setpriv --bounding-set=-dac_override,-dac_read_search --inh-caps=-dac_override,-dac_read_search -- src/agents_harness/bin/bootstrap check --harness
 ```
 
 このリポジトリの CI ではテストを実行しない（→ [docs/release.md / CI](./release.md#ci)）。
