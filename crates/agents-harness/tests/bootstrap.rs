@@ -530,7 +530,7 @@ fn bootstrap_is_short_and_passes_shellcheck() {
     let mode = fs::metadata(&path).expect("bootstrap").permissions().mode();
     assert_ne!(mode & 0o111, 0, "no execute permission");
     let Some(shellcheck) = shellcheck() else {
-        eprintln!("no shellcheck, so shellcheck of bootstrap is not run");
+        common::not_run::tool("shellcheck", "shellcheck of bootstrap");
         return;
     };
     // Passing example: the bootstrap under test produces no findings.
@@ -1096,7 +1096,8 @@ fn stuck_without_mise() {
     // mise is absent. On a machine where mise exists at the fixed location bootstrap searches, this cannot be set up,
     // so it is not run.
     if let Some(path) = system_mise() {
-        eprintln!("{path} exists, so the case without mise is not run");
+        eprintln!("{path} exists");
+        common::not_run::case("mise is in a fixed location", "the case without mise");
         return;
     }
     let fake = Fake::new(
@@ -1120,7 +1121,8 @@ fn stuck_without_mise() {
 #[test]
 fn mise_is_installed_only_for_cli_and_session_start_tools() {
     if let Some(path) = system_mise() {
-        eprintln!("{path} exists, so the mise installation set is not run");
+        eprintln!("{path} exists");
+        common::not_run::case("mise is in a fixed location", "the mise installation set");
         return;
     }
     let auto = Shape {
@@ -1677,7 +1679,6 @@ fn real_mise_with_a_conflicted_pin_still_starts_guard_that_blocks_what_it_blocke
     // skipping the commit, reading the state, editing another file) passes, and what it blocked (`git add -A`, rewriting
     // the pin file, even by taking one side of the conflict) is blocked.
     let Some(mise) = ClosedMise::new("bootstrap-real-conflict") else {
-        eprintln!("no mise, so the set with the real mise is not run");
         return;
     };
     let tree = DerivedTree::build(&mise, VERSION);
@@ -1715,7 +1716,6 @@ fn real_mise_guard_asks_nothing_of_the_network() {
     // without the v: offline, mise does not resolve a v-prefixed version in a tool directory without backend records.
     // Outgoing requests go to a proxy that only counts them.
     let Some(mise) = ClosedMise::new("bootstrap-real-guard-offline") else {
-        eprintln!("no mise, so the set with the real mise is not run");
         return;
     };
     let tree = DerivedTree::build(&mise, VERSION);
@@ -1757,7 +1757,6 @@ fn real_mise_guard_asks_nothing_of_the_network() {
 #[test]
 fn real_mise_starts_the_pinned_version() {
     let Some(mise) = ClosedMise::new("bootstrap-real") else {
-        eprintln!("no mise, so the set with the real mise is not run");
         return;
     };
     // A clone in the derived repository form with the built binary placed in the closed mise's github location, and the
@@ -1836,7 +1835,6 @@ fn real_mise_where_names_the_version_and_stays_inside() {
     // and queries the outside for that tool's version. bootstrap launches where with the conf.d version, so nothing
     // goes outside.
     let Some(mise) = ClosedMise::new("bootstrap-real-pin") else {
-        eprintln!("no mise, so the set of where with a version is not run");
         return;
     };
     let tree = DerivedTree::build(&mise, VERSION);
@@ -1931,7 +1929,6 @@ fn first_session_points_hooks_path_after_a_slow_install() {
     // that session. before the fix only session-start pointed it; it was cut off mid-installation, so it was not pointed
     // until the second session.
     let Some(mise) = ClosedMise::new("bootstrap-first-session") else {
-        eprintln!("no mise, so the first-session set is not run");
         return;
     };
     let tree = DerivedTree::init(&mise, VERSION, &[], true);
@@ -1988,8 +1985,11 @@ fn first_session_points_hooks_path_after_a_slow_install() {
         .collect();
     // As in the wiring, launch the 2 SessionStart hooks in parallel.
     let (start, tools) = std::thread::scope(|scope| {
-        let start = scope.spawn(|| session_hook(&env, &clone, "session-start", SHORT_HOOK));
-        let tools = scope.spawn(|| session_hook(&env, &clone, "session-start-tools", LONG_HOOK));
+        let start =
+            crate::common::parallel::spawn_named(scope, || session_hook(&env, &clone, "session-start", SHORT_HOOK));
+        let tools = crate::common::parallel::spawn_named(scope, || {
+            session_hook(&env, &clone, "session-start-tools", LONG_HOOK)
+        });
         (
             start.join().expect("the session-start thread panicked"),
             tools.join().expect("the session-start-tools thread panicked"),
@@ -2069,13 +2069,11 @@ impl MidSession {
     /// None on a machine that cannot set up the form that starts without mise (reports why).
     fn new() -> Option<MidSession> {
         if let Some(path) = system_mise() {
-            eprintln!("{path} exists, so the set that starts without mise is not run");
+            eprintln!("{path} exists");
+            common::not_run::case("mise is in a fixed location", "the set that starts without mise");
             return None;
         }
-        let Some(mise) = ClosedMise::new("bootstrap-mid-session") else {
-            eprintln!("no mise, so the set where the installation succeeds midway is not run");
-            return None;
-        };
+        let mise = ClosedMise::new("bootstrap-mid-session")?;
         let tree = DerivedTree::init(&mise, VERSION, &[], true);
         // A new clone (core.hooksPath does not come with a clone).
         let clone = mise.scratch.path.join("clone");

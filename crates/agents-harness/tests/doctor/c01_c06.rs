@@ -298,7 +298,6 @@ fn assert_not_installed_conditions(tree: &DerivedTree, mise: &ClosedMise) {
 #[test]
 fn c05_and_c06_conditions_follow_whether_the_hooks_can_be_launched() {
     let Some(mise) = ClosedMise::new("doctor-c05-c06-launch") else {
-        eprintln!("no mise, so the set where the hook cannot be started is not run");
         return;
     };
     let config = "[guard]\nname = \"probe\"\nirreversible_scripts = [\"deploy\"]\n";

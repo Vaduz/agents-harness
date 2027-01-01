@@ -273,8 +273,7 @@ impl Server {
     /// tmux starts default-shell as a login shell, reads ~/.profile and prepends the real directory to PATH; measured
     /// with tmux 3.4 and dash).
     pub fn new(label: &str) -> Option<Server> {
-        if Command::new("tmux").arg("-V").output().is_err() {
-            eprintln!("no tmux, so the pair that really runs restart ({label}) is not run");
+        if !crate::common::tmux::have_tmux(&format!("the pair that really runs restart ({label})")) {
             return None;
         }
         Some(Server::start(Scratch::new(label), true))

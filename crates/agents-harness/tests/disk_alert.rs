@@ -73,8 +73,9 @@ const ROUNDS: usize = 5;
 fn watched(label: &str, fill_kib: u32, config: Option<&str>) -> Option<(World, agent_world::Agent, Watch)> {
     let mut world = World::new(label)?;
     if !can_mount() {
-        eprintln!(
-            "mount namespaces without privileges are not available, so the real run of the disk space notice ({label}) is not run"
+        common::not_run::case(
+            "no mount namespaces without privileges",
+            &format!("the real run of the disk space notice ({label})"),
         );
         return None;
     }
@@ -152,7 +153,7 @@ fn a_watch_on_a_nearly_full_disk_tells_the_organizer_once_and_one_on_a_free_disk
     let screen = free_watch.text();
     // Both at the same time: a watch takes about a second to end.
     std::thread::scope(|scope| {
-        scope.spawn(|| stop(watch));
+        crate::common::parallel::spawn_named(scope, || stop(watch));
         stop(free_watch);
     });
     assert!(told && from_harness.len() == 1, "{from_harness:?}");

@@ -46,9 +46,7 @@ const VERSIONS: [&str; 5] = ["v0.0.1", "v0.0.2", "v0.0.3", "v0.0.4", "v0.0.5"];
 const NEWER: &str = "ハーネスの新しい Release v0.0.2 がある（固定は v0.0.1）。";
 const MANUAL: &str = "harness sync --to v0.0.2 でバージョンアップする";
 
-fn skipped() {
-    eprintln!("no mise, so the auto-upgrade set is not run");
-}
+fn skipped() {}
 
 /// The hook's answer (the notice to the model, the one line to the person, and standard output and standard error
 /// output as they are).

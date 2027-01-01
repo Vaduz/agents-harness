@@ -450,7 +450,6 @@ fn with_formatter(command: &str) -> String {
 #[test]
 fn c08_three_forms_untouched_formatter_broken_and_wiring_removed() {
     let Some(mise) = ClosedMise::new("doctor-c08-forms") else {
-        eprintln!("no mise, so the three forms of C08 are not run");
         return;
     };
     let clean = CleanTree::new(&mise, &with_formatter("[\"/bin/sh\"]"));

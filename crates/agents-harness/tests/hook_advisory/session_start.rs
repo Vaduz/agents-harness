@@ -111,7 +111,6 @@ fn start_lists_dirty_paths_in_english() {
 #[test]
 fn start_tells_when_not_running_from_the_pinned_place() {
     let Some(mise) = ClosedMise::new("start-pin") else {
-        eprintln!("no mise, so the pinned-version notice set is not run");
         return;
     };
     let tree = DerivedTree::build(&mise, "v0.0.0");

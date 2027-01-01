@@ -95,7 +95,6 @@ fn sync_and_init_stop_while_an_operation_is_stopped_on_the_pin() {
     for operation in ["rebase", "merge", "cherry-pick"] {
         let label = format!("pin-conflict-{operation}");
         let Some(mise) = ClosedMise::new(&label) else {
-            eprintln!("no mise, so the conflicted pin set is not run");
             return;
         };
         let tree = DerivedTree::init(&mise, &running(), &[], true);
@@ -117,7 +116,6 @@ fn sync_and_init_stop_while_an_operation_is_stopped_on_the_pin() {
 #[test]
 fn sync_to_writes_the_conflicted_pin_anew_during_a_rebase() {
     let Some(mise) = ClosedMise::new("pin-conflict-to") else {
-        eprintln!("no mise, so the conflicted pin set is not run");
         return;
     };
     let tree = DerivedTree::init(&mise, &running(), &[], true);
@@ -137,7 +135,6 @@ fn sync_to_writes_the_conflicted_pin_anew_during_a_rebase() {
 #[test]
 fn markers_in_a_commit_are_repaired_by_the_printed_command() {
     let Some(mise) = ClosedMise::new("pin-conflict-committed") else {
-        eprintln!("no mise, so the conflicted pin set is not run");
         return;
     };
     let tree = DerivedTree::init(&mise, &running(), &[], true);
@@ -172,7 +169,6 @@ fn markers_in_a_commit_are_repaired_by_the_printed_command() {
 #[test]
 fn sync_check_has_nothing_to_say_after_the_conflicted_commit_is_skipped() {
     let Some(mise) = ClosedMise::new("pin-conflict-skip") else {
-        eprintln!("no mise, so the conflicted pin set is not run");
         return;
     };
     let tree = DerivedTree::init(&mise, &running(), &[], true);

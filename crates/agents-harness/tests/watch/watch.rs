@@ -133,6 +133,7 @@ fn the_fake_tools_do_record_a_call_so_the_table_above_can_fail() {
 fn once_json_carries_the_resources_of_the_machine_where_there_is_a_proc_and_null_when_switched_off() {
     // Linux only: with no `/proc` nothing is read, and `resources` is null whatever the setting says (that is the form the decision table of the reader checks).
     if !std::path::Path::new("/proc/stat").is_file() {
+        crate::common::not_run::tool("/proc", "the resources of the machine");
         return;
     }
     let scratch = Scratch::new("watch-resources-on");
@@ -1289,7 +1290,10 @@ impl Streaming {
 /// Runs `run` on each of `cases` at the same time, each with its own scratch directory and its own watch, and ends when all have ended. A panic in one is raised again here, with its message.
 fn together<T: Copy + Send + Sync>(cases: &[T], run: impl Fn(T) + Sync) {
     std::thread::scope(|scope| {
-        let runs: Vec<_> = cases.iter().map(|case| scope.spawn(|| run(*case))).collect();
+        let runs: Vec<_> = cases
+            .iter()
+            .map(|case| crate::common::parallel::spawn_named(scope, || run(*case)))
+            .collect();
         for run in runs {
             if let Err(panic) = run.join() {
                 std::panic::resume_unwind(panic);

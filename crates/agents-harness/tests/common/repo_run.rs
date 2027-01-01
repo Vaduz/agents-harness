@@ -55,7 +55,10 @@ pub fn package_dir(scratch: &Scratch, name: &str, body: &str) -> PathBuf {
 /// `inputs`. Each run needs its own `Scratch`, because `run_at_repo_root` checks that the directory TMPDIR points to is empty.
 pub fn in_parallel<T: Sync, R: Send>(inputs: &[T], run: impl Fn(&T) -> R + Sync) -> Vec<R> {
     std::thread::scope(|scope| {
-        let handles: Vec<_> = inputs.iter().map(|input| scope.spawn(|| run(input))).collect();
+        let handles: Vec<_> = inputs
+            .iter()
+            .map(|input| crate::common::parallel::spawn_named(scope, || run(input)))
+            .collect();
         handles
             .into_iter()
             .map(|handle| handle.join().unwrap_or_else(|panic| std::panic::resume_unwind(panic)))

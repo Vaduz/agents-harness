@@ -109,7 +109,6 @@ fn c04_does_not_install_the_pinned_version() {
     const LAUNCHED: [&str; 2] = ["C04-claude", "C04-codex"];
 
     let Some(mise) = ClosedMise::new("doctor-c04-no-install") else {
-        eprintln!("no mise, so the set that does not install the pinned version is not run");
         return;
     };
     let tree = DerivedTree::init(&mise, VERSION, &[], false);
@@ -201,7 +200,6 @@ fn c04_does_not_install_the_pinned_version() {
 #[test]
 fn c04_reads_the_previous_name_only_before_the_rename() {
     let Some(mise) = ClosedMise::new("doctor-c04-previous") else {
-        eprintln!("no mise, so the set of wiring under the previous names is not run");
         return;
     };
     let tree = DerivedTree::init(&mise, VERSION, &[], false);
@@ -253,7 +251,6 @@ fn c04_reads_the_previous_name_only_before_the_rename() {
 fn c04_finds_the_guard_block_after_a_block_of_the_derived_repository() {
     const OWN: &str = "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/own.sh";
     let Some(mise) = ClosedMise::new("doctor-c04-own-block") else {
-        eprintln!("no mise, so the set next to the block of a derived repository is not run");
         return;
     };
     let tree = DerivedTree::init(&mise, VERSION, &[], false);

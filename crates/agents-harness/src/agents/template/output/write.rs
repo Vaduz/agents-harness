@@ -558,7 +558,7 @@ mod tests {
         let dst = &dir.path;
         let made = crate::process::git::git_in(dst, &["init", "-q", "--object-format=sha256", "."], 60);
         if !made.is_some_and(|done| done.success()) {
-            eprintln!("this git cannot create a SHA-256 clone, so that set is not run");
+            crate::not_run::case("this git cannot create a SHA-256 clone", "the set with a SHA-256 clone");
             return;
         }
         assert_eq!(keep_objects(dst, &source, &[&rel]), Ok(false));

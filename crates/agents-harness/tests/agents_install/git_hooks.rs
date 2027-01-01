@@ -17,7 +17,6 @@ fn hooks_path(tree: &DerivedTree) -> String {
 #[test]
 fn git_hooks_points_only_when_allowed() {
     let Some(mise) = ClosedMise::new("git-hooks") else {
-        eprintln!("no mise, so the git-hooks set is not run");
         return;
     };
     let tree = DerivedTree::build(&mise, "v0.0.1");
@@ -57,7 +56,6 @@ fn git_hooks_points_only_when_allowed() {
 #[test]
 fn git_hooks_leaves_other_hooks_alone() {
     let Some(mise) = ClosedMise::new("git-hooks-other") else {
-        eprintln!("no mise, so the git-hooks set is not run");
         return;
     };
     let tree = DerivedTree::build(&mise, "v0.0.1");

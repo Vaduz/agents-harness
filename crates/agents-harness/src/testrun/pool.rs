@@ -13,6 +13,7 @@ use std::time::Instant;
 use super::cargo::Test;
 use super::child::{self, Stop};
 use super::report::{self, Counts};
+use crate::not_run;
 
 /// How an executable ended.
 #[derive(Debug, PartialEq, Eq)]
@@ -28,6 +29,8 @@ pub struct Outcome {
     pub seconds: f64,
     pub counts: Counts,
     pub failed_names: Vec<String>,
+    /// What the tests of the executable said they did not run.
+    pub not_run: Vec<not_run::Record>,
 }
 
 impl Outcome {
@@ -51,6 +54,11 @@ struct Running {
     started: Instant,
 }
 
+/// The file of the records of what the executable with the output file `output` did not run.
+fn records_of(output: &Path) -> PathBuf {
+    output.with_extension("not-run")
+}
+
 fn start(test: &Test, output: &Path, threads: usize) -> io::Result<Child> {
     let file = fs::File::create(output)?;
     Command::new(&test.record.executable)
@@ -59,6 +67,7 @@ fn start(test: &Test, output: &Path, threads: usize) -> io::Result<Child> {
         .current_dir(&test.record.cwd)
         .env_clear()
         .envs(test.record.env.iter().map(|(key, value)| (key, value)))
+        .env(not_run::RECORD_ENV, records_of(output))
         .stdin(Stdio::null())
         .stdout(file.try_clone()?)
         .stderr(file)
@@ -82,7 +91,9 @@ fn print(out: &mut dyn Write, outcome: &Outcome, output: &[u8]) {
 fn finished(out: &mut dyn Write, running: Running, end: End) -> Outcome {
     let output = fs::read(&running.output).unwrap_or_default();
     let text = String::from_utf8_lossy(&output);
+    let records = fs::read_to_string(records_of(&running.output)).unwrap_or_default();
     let outcome = Outcome {
+        not_run: records.lines().filter_map(not_run::Record::parse).collect(),
         name: running.name,
         seconds: running.started.elapsed().as_secs_f64(),
         counts: report::counts(&text),
@@ -126,6 +137,7 @@ pub fn run(tests: Vec<Test>, work: &Path, limits: &Limits, out: &mut dyn Write) 
                         seconds: 0.0,
                         counts: Counts::default(),
                         failed_names: Vec::new(),
+                        not_run: Vec::new(),
                     };
                     print(out, &outcome, b"");
                     outcomes.push(outcome);
@@ -258,6 +270,23 @@ mod tests {
         let meeting = "touch in-$$; while [ $(ls in-* | wc -l) -lt 3 ]; do sleep 0.02; done";
         let (outcomes, out) = run_all(tests(3, meeting), &dir, 3, EVENT_LIMIT);
         assert!(outcomes.unwrap().iter().all(Outcome::passed), "{out}");
+    }
+
+    #[test]
+    fn what_an_executable_records_as_not_run_is_in_its_outcome_alone() {
+        let dir = dir();
+        let line = "printf 'tool\\ttmux\\t%s\\n'";
+        let tests = vec![
+            script("says", &dir.path, &format!("{line} a >> \"${}\"", not_run::RECORD_ENV)),
+            // Failing example: one that records nothing has none, although another did.
+            script("silent", &dir.path, "true"),
+        ];
+        let (outcomes, _) = run_all(tests, &dir, 1, EVENT_LIMIT);
+        let outcomes = outcomes.unwrap();
+        let records = |name: &str| &outcomes.iter().find(|outcome| outcome.name == name).unwrap().not_run;
+        assert_eq!(records("says").len(), 1);
+        assert_eq!(records("says")[0].thing, "tmux");
+        assert!(records("silent").is_empty());
     }
 
     #[test]

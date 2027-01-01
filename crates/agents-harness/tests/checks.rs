@@ -959,6 +959,15 @@ fn on_terminal(repo: &Path, args: &str) -> Command {
     command
 }
 
+/// Whether `script`, called as `on_terminal` calls it, gives its command a terminal as standard output.
+fn script_gives_a_terminal() -> bool {
+    Command::new("script")
+        .args(["-qec", "test -t 1 && echo a-terminal", "/dev/null"])
+        .stdin(Stdio::null())
+        .output()
+        .is_ok_and(|done| text(&done.stdout).contains("a-terminal"))
+}
+
 /// The output of `check` on the terminal. None where `script` cannot be started.
 fn run_on_terminal(repo: &Path, args: &str) -> Option<String> {
     let done = on_terminal(repo, args).output().ok()?;
@@ -1035,9 +1044,9 @@ fn on_a_terminal_the_region_is_rewritten_and_off_a_terminal_no_escape_sequence_i
     // The piped run and the -q run share nothing but the clone, in which `check` only appends to the log of the times (this
     // test does not read it), so all three run at the same time.
     let (piped, screen, quiet) = std::thread::scope(|scope| {
-        let piped = scope.spawn(|| text(&run(&repo, &[]).stdout));
-        let screen = scope.spawn(|| run_on_terminal_until_redrawn(&gated));
-        let quiet = scope.spawn(|| run_on_terminal(&repo, "-q"));
+        let piped = crate::common::parallel::spawn_named(scope, || text(&run(&repo, &[]).stdout));
+        let screen = crate::common::parallel::spawn_named(scope, || run_on_terminal_until_redrawn(&gated));
+        let quiet = crate::common::parallel::spawn_named(scope, || run_on_terminal(&repo, "-q"));
         (
             piped.join().expect("the pipe run panicked"),
             screen.join().expect("the terminal run panicked"),
@@ -1050,14 +1059,20 @@ fn on_a_terminal_the_region_is_rewritten_and_off_a_terminal_no_escape_sequence_i
         "{piped:?}"
     );
     // On a terminal: the rows of the lanes are rewritten, and the end lines stay above them as fixed lines.
-    let Some((screen, redrawn)) = screen else {
-        eprintln!("script cannot be started, so the terminal path is not checked");
-        return;
-    };
-    if !screen.contains('\x1b') {
-        eprintln!("script did not behave as a terminal, so the terminal path is not checked: {screen:?}");
+    // Whether `script` gives a terminal is asked of the shell, not read from what the harness drew: a harness that stops
+    // drawing on a terminal has to fail here, not turn the checks off.
+    if !script_gives_a_terminal() {
+        let (what, installed) = (
+            "the checks of the terminal path",
+            Command::new("script").arg("--version").output().is_ok(),
+        );
+        if common::not_run::have(&[("script", installed)], what) {
+            common::not_run::case("`script` does not give a terminal", what);
+        }
         return;
     }
+    let (screen, redrawn) = screen.expect("script cannot be started for the check");
+    assert!(screen.contains('\x1b'), "no escape sequence on a terminal: {screen:?}");
     // The region is drawn again while no stage starts or ends, so that the time of a running step moves.
     assert!(redrawn, "no periodic redraw while `slow` ran: {screen:?}");
     // The row of a running step is asked for without its seconds: which seconds are drawn depends on when the machine

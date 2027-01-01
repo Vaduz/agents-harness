@@ -335,7 +335,10 @@ mod tests {
     impl Server {
         /// None when there is no tmux.
         fn start() -> Option<Server> {
-            Command::new("tmux").arg("-V").output().ok()?;
+            let there = Command::new("tmux").arg("-V").output().is_ok();
+            if !crate::not_run::have(&[("tmux", there)], "the pair with a throwaway tmux server") {
+                return None;
+            }
             Some(Server {
                 dir: TempDir::new("tmux-wrapper").expect("a directory"),
             })
@@ -390,7 +393,6 @@ mod tests {
     #[test]
     fn a_subcommand_that_succeeds_gives_its_output_on_the_server_named_by_the_socket() {
         let Some(server) = Server::start() else {
-            eprintln!("tmux is missing, so the throwaway server was not started");
             return;
         };
         let tmux = server.handle();
@@ -445,7 +447,7 @@ mod tests {
     #[test]
     fn a_label_server_is_reached_by_dash_l() {
         if Command::new("tmux").arg("-V").output().is_err() {
-            eprintln!("tmux is missing, so the throwaway server was not started");
+            crate::not_run::tool("tmux", "the pair with a label server");
             return;
         }
         let label = format!("agents-harness-test-{}", std::process::id());

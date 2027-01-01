@@ -61,7 +61,6 @@ fn guard_command(wiring: &Value) -> String {
 #[test]
 fn wiring_starts_the_rust_guard_through_the_bootstrap() {
     let Some(mise) = ClosedMise::new("wiring") else {
-        eprintln!("no mise, so the wiring set is not run");
         return;
     };
     // Pin the name of the github tool that the current bootstrap looks up (one line of conf.d), and place the

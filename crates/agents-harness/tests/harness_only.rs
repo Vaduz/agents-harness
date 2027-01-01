@@ -72,7 +72,7 @@ fn without_mise_says_so_and_passes() {
         .iter()
         .any(|path| Path::new(path).exists())
     {
-        eprintln!("mise is in /usr/bin or a similar directory, so this example cannot be built");
+        common::not_run::case("mise is in a fixed location", "the example without mise");
         return;
     }
     let scratch = Scratch::new("harness-only-nomise");
@@ -110,7 +110,7 @@ fn launch(package: Option<&(String, String)>) -> Ran {
 #[test]
 fn plain_binary_passes_and_broken_ones_fail() {
     if find_mise().is_none() {
-        eprintln!("no mise, so the harness-only set is not run");
+        common::not_run::tool("mise", "the harness-only set");
         return;
     }
     // Every example builds its own clone and shares nothing with the others, so they are launched at the same time. The
