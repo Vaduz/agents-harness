@@ -5,7 +5,7 @@
 use std::path::{Path, PathBuf};
 
 use super::args::Common;
-use super::cloud_text::{assignment, bootstrap, say_assigned};
+use super::cloud_text::{assignment, bootstrap, say_assigned, say_rejected};
 use super::organizer::{event, organizer_setup};
 use super::session::{Setup, body_with, message_language, not_recorded, plan, refused};
 use super::take::refused_report;
@@ -272,14 +272,6 @@ fn run_reject(setup: &Setup, held: &Held<'_>, task: &Task, reason: &str, common:
     if let Err(why) = held.append(&line) {
         return Ok(not_recorded(common, &mark, &why, &mend.replace("<mark>", &mark)));
     }
-    println!(
-        "{}",
-        msg!(
-            "tasks.rejected",
-            "差し戻しを記録した: Issue {issue}（{clone}）は作業中に戻る",
-            issue = issue,
-            clone = name
-        )
-    );
+    say_rejected(issue, name, common.record_only.is_none());
     Ok(0)
 }

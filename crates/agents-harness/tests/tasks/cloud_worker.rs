@@ -232,7 +232,7 @@ fn a_cloud_worker_goes_from_the_assignment_to_the_acceptance() {
 
     // Sent back: the old report is not the answer to this message.
     let out = cloud.organizer("tasks reject 712 --reason again", 0);
-    assert!(out.contains("Recorded the rejection"), "{out}");
+    assert!(out.contains("Sent and recorded the rejection"), "{out}");
     assert_eq!((cloud.phase(), cloud.sent().len()), ("working".to_string(), 2));
     cloud.organizer("tasks take 712", 3);
     // A question is shown and is not a report; it is answered while the task is working.
@@ -434,7 +434,10 @@ fn a_cloud_report_is_taken_in_and_sent_back_with_a_check_first() {
         "tasks reject 712 --reason again --record-only cloud-0123456789abcdef",
         0,
     );
-    assert!(out.contains("Recorded the rejection") && !out.contains("Sent"), "{out}");
+    assert!(
+        out.contains("Recorded the rejection (nothing was sent)") && !out.contains("Sent and recorded"),
+        "{out}"
+    );
     assert_eq!((cloud.phase(), cloud.sent().len()), ("working".to_string(), 1));
 }
 

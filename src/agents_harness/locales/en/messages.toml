@@ -13548,6 +13548,14 @@ text = "Sent and recorded the assignment: Issue {issue} → {name}"
 source = "2f968f12de0f"
 text = "Recorded the assignment (nothing was sent): Issue {issue} → {name}"
 
+[tasks.cloud_rejected]
+source = "c258385a78d3"
+text = "Sent and recorded the rejection: Issue {issue} ({name}) is working again"
+
+[tasks.cloud_reject_recorded]
+source = "b957cbcf42cf"
+text = "Recorded the rejection (nothing was sent): Issue {issue} ({name}) is working again"
+
 [tasks.cloud_take_in]
 source = "e9a09f0adfa1"
 text = "Take in the report with harness tasks take {issue} --wait <minutes> (--wait is not needed when you can tell that the watch's notices about GitHub reach you)"

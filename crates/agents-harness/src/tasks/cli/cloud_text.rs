@@ -1,4 +1,4 @@
-//! What `harness tasks assign` for a Worker in a cloud session writes: the text sent to the session, and what it says on the screen afterwards.
+//! What `harness tasks assign` and `reject` for a Worker in a cloud session say: the text of an assignment, and what is printed afterwards.
 
 use std::path::Path;
 
@@ -65,4 +65,24 @@ pub fn say_assigned(issue: &str, name: &str, sent: bool) {
             issue = issue
         )
     );
+}
+
+/// What a rejection did: with `--record-only` nothing was sent.
+pub fn say_rejected(issue: &str, name: &str, sent: bool) {
+    let done = if sent {
+        msg!(
+            "tasks.cloud_rejected",
+            "差し戻しを送って記録した: Issue {issue}（{name}）は作業中に戻る",
+            issue = issue,
+            name = name
+        )
+    } else {
+        msg!(
+            "tasks.cloud_reject_recorded",
+            "差し戻しを記録した（本文は送っていない）: Issue {issue}（{name}）は作業中に戻る",
+            issue = issue,
+            name = name
+        )
+    };
+    println!("{done}");
 }
