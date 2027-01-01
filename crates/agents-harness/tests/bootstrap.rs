@@ -2296,30 +2296,71 @@ fn a_cloud_session_asks_the_versions_host_only_to_install_the_pinned_harness() {
     }
 }
 
+/// The hosts in the list of docs/distribution.md of what a cloud session has to allow: the names written before the dash of each
+/// item.
+fn documented_cloud_hosts() -> Vec<String> {
+    let doc = fs::read_to_string(repo_root().join("docs/distribution.md")).expect("cannot read docs/distribution.md");
+    let (_, section) = doc.split_once("\n## クラウドのセッション\n").expect("the section");
+    let (_, after) = section
+        .split_once("次の host を許可する")
+        .expect("the sentence before the list");
+    let mut hosts: Vec<String> = after
+        .lines()
+        .skip_while(|line| !line.starts_with("- "))
+        .take_while(|line| line.starts_with("- "))
+        .flat_map(|line| {
+            let names = line.split(" — ").next().unwrap_or_default();
+            names.split('`').skip(1).step_by(2).map(str::to_string)
+        })
+        .collect();
+    hosts.sort();
+    assert!(!hosts.is_empty(), "no host in the list of the document");
+    hosts
+}
+
+/// The hosts that a notice of the bootstrap names, or none when it has no such sentence.
+fn named_cloud_hosts(said: &str, lang: &str) -> Vec<String> {
+    let (before, after) = if lang == common::LANG_JA {
+        ("ネットワークの設定で ", " も許可する")
+    } else {
+        ("also has to allow ", " in its network settings")
+    };
+    let Some((list, _)) = said.split_once(before).and_then(|(_, rest)| rest.split_once(after)) else {
+        return Vec::new();
+    };
+    let mut hosts: Vec<String> = list
+        .replace(" and ", "・")
+        .replace(", ", "・")
+        .split('・')
+        .map(str::to_string)
+        .collect();
+    hosts.sort();
+    hosts
+}
+
+// Passing example: in a cloud session both notices name the hosts of the document's list, no more and no fewer, in both
+// languages. Failing example: outside a cloud session they name none.
 #[test]
 fn a_cloud_session_names_the_hosts_to_allow_when_it_cannot_start_the_harness() {
-    for (label, extra, want) in [("cloud", remote(), true), ("not cloud", Vec::new(), false)] {
+    for (label, extra, cloud) in [("cloud", remote(), true), ("not cloud", Vec::new(), false)] {
         let fake = Fake::new(
-            &format!("remote-hosts-{}", u8::from(want)),
+            &format!("remote-hosts-{}", u8::from(cloud)),
             Shape {
                 mode: "fail",
                 ..DERIVED
             },
         );
-        let guard = fake.run_with(&["hook", "guard"], &guard_input("git status"), &fake.root, &extra);
-        let cli = fake.run_with(&["version"], "", &fake.root, &extra);
-        for (kind, said) in [("guard", text(&guard.stdout)), ("CLI", text(&cli.stderr))] {
-            for host in [
-                "mise.run",
-                "mise.jdx.dev",
-                "mise-versions.jdx.dev",
-                "tuf-repo.github.com",
-                "tuf-repo-cdn.sigstore.dev",
-            ] {
-                assert_eq!(said.contains(host), want, "{label} {kind} {host}: {said:?}");
+        let want = if cloud { documented_cloud_hosts() } else { Vec::new() };
+        for lang in [common::LANG_JA, "en"] {
+            let mut env = extra.clone();
+            env.push((common::LANG_ENV, lang.to_string()));
+            let guard = fake.run_with(&["hook", "guard"], &guard_input("git status"), &fake.root, &env);
+            let cli = fake.run_with(&["version"], "", &fake.root, &env);
+            for (kind, said) in [("guard", text(&guard.stdout)), ("CLI", text(&cli.stderr))] {
+                assert_eq!(named_cloud_hosts(&said, lang), want, "{label} {lang} {kind}: {said:?}");
             }
+            assert_eq!(decision(&guard), "deny", "{label} {lang}: {}", trail(&guard));
         }
-        assert_eq!(decision(&guard), "deny", "{label}: {}", trail(&guard));
     }
 }
 
