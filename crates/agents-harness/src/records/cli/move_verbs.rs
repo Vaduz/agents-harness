@@ -1,6 +1,7 @@
 //! `harness records adopt` and `set-aside`. Each says what it did, or with `--check` what it would do (→ docs/decisions/records.md#記録を移すコマンドは持ち主の判断で-organizer-が実行する).
 
 use super::list::{counts_text, match_text, whose};
+use super::notes::notes;
 use super::{setup, stop};
 use crate::external_text::one_line;
 use crate::message::io::dirs::Dirs;
@@ -8,9 +9,9 @@ use crate::msg;
 use crate::records::core::matching::{Match, Reason};
 use crate::records::core::standing::{Standing, Why};
 use crate::records::io::files::under;
-use crate::records::io::moves::{confirm, set_aside, take};
+use crate::records::io::moves::{Taken, confirm, set_aside, take};
 use crate::records::io::notice::{owner_of, would_claim};
-use crate::records::io::plan::{Plan, Refusal, plan};
+use crate::records::io::plan::{Refusal, plan};
 use crate::records::io::undo::{Adoption, adoption, source_is_there, undo};
 use crate::records::io::view::View;
 
@@ -152,10 +153,11 @@ fn undo_verb(dirs: &Dirs, view: &View, name: &str, record: &Adoption, check: boo
             "{}",
             msg!(
                 "records.check_undo",
-                "{name} の引き継ぎを取り消す。{source} から入った行と会話 {count} 件を {key} から戻し、{source} をもう一度引き継げるようにする。引き継いだ後に書いた行は残る。",
+                "{name} の引き継ぎを取り消す。{source} から入った行と会話 {count} 件・クラウドの Worker {clouds} 個を {key} から戻し、{source} をもう一度引き継げるようにする。引き継いだ後に書いた行は残る。",
                 name = one_line(name),
                 source = source,
                 count = record.added.len(),
+                clouds = record.clouds.len(),
                 key = view.key
             )
         );
@@ -192,6 +194,12 @@ fn refusal_text(view: &View, name: &str, refusal: &Refusal) -> String {
             "{key} の下に、この clone のものでない記録がある。先に harness records set-aside を実行する",
             key = view.key
         ),
+        Refusal::CloudClash(names) => msg!(
+            "records.cloud_clash",
+            "{name} の記録と、ここの記録に、同じ名前で別のセッションのクラウドの Worker がある: {workers}。何も書いていない。この clone で、その Worker の担当を harness tasks accept か withdraw で終え、harness workers remove --worker <Worker の名前> を実行してから、もう一度 adopt する。remove はこのマシンの記録を消すだけで、セッションは、ユーザがブラウザで終えるまで動き続ける",
+            name = one_line(name),
+            workers = names.join(", ")
+        ),
         Refusal::Stands(root) => msg!(
             "records.stands",
             "{name} の記録の場所（{root}）に別の clone があるので、引き継がない。その clone のものでないときは、その clone で harness records set-aside を実行し、退避した記録をここで adopt する",
@@ -199,41 +207,6 @@ fn refusal_text(view: &View, name: &str, refusal: &Refusal) -> String {
             root = one_line(root)
         ),
     }
-}
-
-/// What there is to say about the approvals and the tasks of a plan.
-fn notes(plan: &Plan) -> Vec<String> {
-    let mut lines = Vec::new();
-    if plan.found.counts.schedule > 0 {
-        lines.push(if plan.certain() {
-            msg!("records.approvals_taken", "予定の承認も引き継ぐ。")
-        } else {
-            msg!(
-                "records.approvals_left",
-                "この clone のものと確定できないので、予定の承認は引き継がない。依頼は harness schedule approve で承認し直す。"
-            )
-        });
-    }
-    for (task, now) in &plan.hidden {
-        lines.push(msg!(
-            "records.hidden_task",
-            "{clone} の Issue {issue}（{phase}）は、同じ clone に後の割り当て（Issue {now}）があるので、一覧に出ない。",
-            clone = one_line(&task.clone),
-            issue = one_line(&task.issue),
-            phase = task.phase.label(),
-            now = one_line(now)
-        ));
-    }
-    for task in &plan.missing {
-        lines.push(msg!(
-            "records.missing_clone",
-            "{clone} の Issue {issue}（{phase}）の clone は、この clone の隣に無い。",
-            clone = one_line(&task.clone),
-            issue = one_line(&task.issue),
-            phase = task.phase.label()
-        ));
-    }
-    lines
 }
 
 pub fn adopt_verb(name: &str, check: bool) -> i32 {
@@ -276,7 +249,7 @@ pub fn adopt_verb(name: &str, check: bool) -> i32 {
         )
     } else {
         match take(&dirs, &view, &plan) {
-            Ok((before, first)) => {
+            Ok(Taken { before, first }) => {
                 if let Some(first) = first {
                     eprintln!("{first}");
                 }

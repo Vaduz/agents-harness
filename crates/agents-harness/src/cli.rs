@@ -367,7 +367,7 @@ pub const COMMANDS: &[Command] = &[
         text: || {
             msg!(
                 "cli.command.records",
-                "移した・作り直したリポジトリの記録（担当・会話・予定）を引き継ぐか、退避する"
+                "移した・作り直したリポジトリの記録（担当・会話・予定・クラウドの Worker）を引き継ぐか、退避する"
             )
         },
     },
@@ -2140,9 +2140,9 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         // For details, see src/agents_harness/docs/configuration.md#recall-の節.
         "recall" => Some((recall::description, recall::main)),
         // harness records -h
-        // records — adopt or set aside the records (tasks, conversations, schedule) of a repository that was moved or made again
+        // records — adopt or set aside the records (tasks, conversations, schedule, cloud Workers) of a repository that was moved or made again
         //
-        // Shows which clone the records kept outside the clones (tasks, saved conversations, schedule) belong to, and adopts or sets aside the records of a repository that was moved or made again.
+        // Shows which clone the records kept outside the clones (tasks, saved conversations, schedule, cloud Workers) belong to, and adopts or sets aside the records of a repository that was moved or made again.
         //
         //     harness records list
         //     harness records adopt <name> [--check]
@@ -2156,6 +2156,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         // Ownership:
         // - Each of them runs in the Organizer's clone. adopt and set-aside change state of the whole machine, so an agent runs them only after the user has agreed.
         // - The owner of the records is decided by agents-harness/repository-id in the clone's git directory and agents-harness/repos/<key>.json outside the clones. When the owner is another repository, the records are not shown and nothing is added to them.
+        // - adopt refuses, and writes nothing, when here and in the records to take there are cloud Workers of the same name with different sessions. No output holds the id or the address of a session.
         // - adopt does not take records when another clone stands where they were kept. Records that are not certainly those of this clone do not bring the approvals of the schedule along.
         // - adopt and --check show why the records match. Records that nothing matches are also taken when their name is given, so run it after the owner has confirmed.
         // - A wrong adoption is taken back with adopt of the <key>-before-adopt-<time> that adopt printed.

@@ -12958,8 +12958,8 @@ source = "b2d820edbe26"
 text = "{path} has a conflict marker (<<<<<<<). {ways}"
 
 [cli.command.records]
-source = "8da864aaffaf"
-text = "adopt or set aside the records (tasks, conversations, schedule) of a repository that was moved or made again"
+source = "d6fb68b2e99f"
+text = "adopt or set aside the records (tasks, conversations, schedule, cloud Workers) of a repository that was moved or made again"
 
 [records.foreign_same_origin]
 source = "60b012852de8"
@@ -12989,12 +12989,12 @@ source = "74992858107d"
 text = "there are records under {name} ({at}) that may be those of this repository. See harness records list"
 
 [records.first_claim]
-source = "9965912155e8"
-text = "took the records under {key} (tasks {tasks} lines, conversations {sessions}, schedule {schedule} lines; clone {root}) as those of this repository. If they are not, the owner of the machine can decide to move them out of the way with harness records set-aside"
+source = "4a7093d46c48"
+text = "took the records under {key} (tasks {tasks} lines, conversations {sessions}, schedule {schedule} lines, cloud Workers {cloud}; clone {root}) as those of this repository. If they are not, the owner of the machine can decide to move them out of the way with harness records set-aside"
 
 [records.would_claim]
-source = "9b0ba486bcd5"
-text = "Would also take the records under {key} that no claim names (tasks {tasks} lines, conversations {sessions}, schedule {schedule} lines; clone {root}) as those of this repository. If they are not, run harness records set-aside first"
+source = "04122c315b56"
+text = "Would also take the records under {key} that no claim names (tasks {tasks} lines, conversations {sessions}, schedule {schedule} lines, cloud Workers {cloud}; clone {root}) as those of this repository. If they are not, run harness records set-aside first"
 
 [records.not_saved]
 source = "852adab2a34a"
@@ -13016,9 +13016,21 @@ text = "unknown verb: {verb} (list, adopt, set-aside; harness records --help)"
 source = "4ee9953e3b55"
 text = "adopt takes the name of a set of records (see harness records list)"
 
+[records.clouds_taken]
+source = "04ff1362e140"
+text = "the records of these cloud Workers are taken along: {names}."
+
+[records.cloud_clash]
+source = "3362dd31df85"
+text = "here and in the records of {name} there are cloud Workers of the same name with different sessions: {workers}. Nothing was written. In this clone, finish the task of each with harness tasks accept or withdraw, run harness workers remove --worker <name of the Worker>, and adopt again. remove only forgets the record on this machine; the session goes on running until the user ends it in the browser"
+
+[records.cloud_clash_since]
+source = "f8a5d46435bf"
+text = "a record of a cloud Worker of the same name was made here after the check, so nothing was moved. Run it again"
+
 [records.counts]
-source = "8c4aa28a2924"
-text = "tasks {tasks} lines, conversations {sessions}, schedule {schedule} lines"
+source = "674662e5d6b1"
+text = "tasks {tasks} lines, conversations {sessions}, schedule {schedule} lines, cloud Workers {cloud}"
 
 [records.standing_free]
 source = "f543e5b18b1e"
@@ -13200,8 +13212,8 @@ source = "8d5e7bcc3811"
 text = "Note: nothing says these records are this repository's. Take them only when the owner has confirmed that they are theirs"
 
 [records.check_undo]
-source = "adde35a2f510"
-text = "takes the adoption {name} back: the lines and {count} conversations that came from {source} leave {key}, and {source} can be adopted again. Lines written since the adoption stay."
+source = "15e420af5519"
+text = "takes the adoption {name} back: the lines, {count} conversations and {clouds} cloud Workers that came from {source} leave {key}, and {source} can be adopted again. Lines written since the adoption stay."
 
 [records.undone]
 source = "3f01ac150673"

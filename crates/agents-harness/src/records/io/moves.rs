@@ -5,7 +5,7 @@ use std::collections::BTreeSet;
 use std::fs;
 use std::path::Path;
 
-use super::files::{LOG, ROOT, Set, log_text, under, within};
+use super::files::{CLONE_ID, LOG, ROOT, Set, cloud_clashes, cloud_files, log_text, remember_cloud, under, within};
 use super::plan::Plan;
 use super::sources::{Origin, aside_dir, read_from, write_from};
 use super::undo::{Adoption, record};
@@ -104,6 +104,11 @@ fn move_out(dirs: &Dirs, key: &str, owner: Option<Owner>) -> Result<String, Stri
     for entry in entries(&from.recall) {
         move_file(&from.recall, &to.recall, &entry.name)?;
     }
+    for file in cloud_files(&from.cloud) {
+        move_file(&from.cloud, &to.cloud, &file)?;
+    }
+    move_file(&from.cloud, &to.cloud, ROOT)?;
+    move_file(&from.cloud, &to.cloud, CLONE_ID)?;
     Ok(name)
 }
 
@@ -145,10 +150,31 @@ pub fn set_aside(dirs: &Dirs, view: &View) -> Result<String, String> {
 /// `records adopt <own key>`: the records under the key are this clone's from now on. Only the claim changes.
 pub fn confirm(dirs: &Dirs, view: &View) -> Result<(), String> {
     let _lock = claims::hold(dirs, &view.key)?;
-    own(dirs, view)
+    own(dirs, view)?;
+    remember_clouds(dirs, view)
 }
 
-/// Copies the logs that are about to be written over into a set of their own, `<key>-<why>-<time>`, and returns its name.
+/// The records of cloud Workers under the key, if there are any, are marked as this clone's: the watch would leave out those that name the id of the clone that stood here before.
+fn remember_clouds(dirs: &Dirs, view: &View) -> Result<(), String> {
+    let dir = under(dirs, &view.key).cloud;
+    if cloud_files(&dir).is_empty() {
+        return Ok(());
+    }
+    remember_cloud(&dir, &view.root)
+}
+
+/// Copies the record `file` of a cloud Worker from `from` into `to`.
+fn copy_cloud(from: &Path, to: &Path, file: &str) -> Result<(), String> {
+    let source = from.join(file);
+    let bytes = fs::read(&source).map_err(|err| failed(&source, &err))?;
+    if let Some(parent) = to.parent() {
+        ensure_private(parent)?;
+    }
+    ensure_private(to)?;
+    write_private(&to.join(file), &bytes)
+}
+
+/// Copies the logs that are about to be written over, and the records of cloud Workers, into a set of their own, `<key>-<why>-<time>`, and returns its name.
 pub(super) fn keep(dirs: &Dirs, key: &str, why: &str, dest: &Set) -> Result<String, String> {
     let name = fresh(dirs, &format!("{key}-{why}"));
     let origin = Origin {
@@ -166,6 +192,9 @@ pub(super) fn keep(dirs: &Dirs, key: &str, why: &str, dest: &Set) -> Result<Stri
             ensure_private(&dir)?;
             write_private(&dir.join(LOG), text.as_bytes())?;
         }
+    }
+    for file in cloud_files(&dest.cloud) {
+        copy_cloud(&dest.cloud, &to.cloud, &file)?;
     }
     Ok(name)
 }
@@ -192,6 +221,11 @@ fn put_in(dirs: &Dirs, view: &View, from: &str, certain: bool) -> Result<String,
         .filter(|entry| !dest.recall.join(&entry.name).exists())
         .map(|entry| entry.name)
         .collect();
+    // A name that is here already is the same session's (`plan` refuses another's), and its record is not written over.
+    let clouds: Vec<String> = cloud_files(&source.cloud)
+        .into_iter()
+        .filter(|file| !dest.cloud.join(file).exists())
+        .collect();
     // Written first: an adoption that stopped part way can be taken back too.
     record(
         dirs,
@@ -199,6 +233,7 @@ fn put_in(dirs: &Dirs, view: &View, from: &str, certain: bool) -> Result<String,
         &Adoption {
             source: from.to_string(),
             added: added.clone(),
+            clouds: clouds.clone(),
         },
     )?;
     join(&dest.tasks, &source.tasks, &|_| true)?;
@@ -213,12 +248,22 @@ fn put_in(dirs: &Dirs, view: &View, from: &str, certain: bool) -> Result<String,
         }
         move_file(&source.recall, &dest.recall, name)?;
     }
+    for file in &clouds {
+        copy_cloud(&source.cloud, &dest.cloud, file)?;
+    }
     Ok(before)
 }
 
-/// `records adopt <name>`: the set of `plan` becomes part of the records of the clone's key. Returns the name of the set under `set-aside/` that takes the adoption back, and the sentence of a first claim when the
-/// records that were already under the key had no claim: the adoption makes them this clone's too.
-pub fn take(dirs: &Dirs, view: &View, plan: &Plan) -> Result<(String, Option<String>), String> {
+/// What `take` did.
+pub struct Taken {
+    /// The set under `set-aside/` that takes the adoption back.
+    pub before: String,
+    /// The sentence of a first claim, when the records that were already under the key had no claim: the adoption makes them this clone's too.
+    pub first: Option<String>,
+}
+
+/// `records adopt <name>`: the set of `plan` becomes part of the records of the clone's key.
+pub fn take(dirs: &Dirs, view: &View, plan: &Plan) -> Result<Taken, String> {
     let name = plan.found.source.name.as_str();
     let _own = claims::hold(dirs, &view.key)?;
     // Read under the lock, as `access` does: another process may have claimed in between. The sentence is made before the other set is merged in, so that it counts the records that were there.
@@ -227,6 +272,13 @@ pub fn take(dirs: &Dirs, view: &View, plan: &Plan) -> Result<(String, Option<Str
     let first = unclaimed.then(|| notice::first_claim(view, under(dirs, &view.key).counts()));
     let from_key = plan.found.source.place != Place::SetAside;
     let _other = from_key.then(|| claims::hold(dirs, name)).transpose()?;
+    // Asked again under the lock, before anything moves: a Worker may have been added since the plan.
+    if !cloud_clashes(&under(dirs, &view.key).cloud, &plan.found.set.cloud).is_empty() {
+        return Err(crate::msg!(
+            "records.cloud_clash_since",
+            "確認の後に、同じ名前のクラウドの Worker の記録がここに作られたので、何も移していない。もう一度実行する"
+        ));
+    }
     let kept_as = if from_key {
         let owner = plan.found.source.owner.clone();
         let conversations = plan.found.set.conversations();
@@ -249,5 +301,7 @@ pub fn take(dirs: &Dirs, view: &View, plan: &Plan) -> Result<(String, Option<Str
         )?;
     }
     own(dirs, view)?;
-    Ok((before, first))
+    // After the claim: only then has a clone that was made again an id to remember.
+    remember_clouds(dirs, view)?;
+    Ok(Taken { before, first })
 }
