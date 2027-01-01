@@ -149,3 +149,10 @@
   guard か `harness tasks` が作者を見て止める案は、この決定では採らない。guard は境界ではなく、報告を読むこと自体は止められないためで、文の規則で足りないと分かったら提案する。
   外からの PR を受け付けるかは、ここでは決めない。
 - 出どころ: 2026-12-26。ユーザの OSS 公開の準備の依頼（書いた人の区別が無いという洗い出し）と、Worker の提案を Organizer が受けた。役割文に入れる次の 3 つは、同じ日にユーザが確認した。指示にするのは持ち主・組織のメンバー・共同作業者の文だけ。関係者でない人の Issue は、ユーザが頼むまで Worker に渡さない。Organizer が自分の判断で merge するのは、自分の Worker の PR だけで、2026-11-25 の merge の指示の範囲を狭める。
+
+# このリポジトリの commit と PR には claude.ai のセッションのリンクを入れない
+
+- 症状（実測）: Claude Code は、クラウドか Remote Control のセッションに、commit の `Claude-Session:` の行と PR の本文のセッションの URL を足すように指示する。このリポジトリには、それを止める設定が無かった。2027-01-01 の Claude Code 2.1.358 の実測では、PR の branch の 3 件の commit に行が付き、PR の本文にはリンクが入った（本文は Worker が依頼を受けて消した）。既定のブランチの squash の commit には無い。Organizer が merge のたびに手で消していた。
+- 決定: このリポジトリの commit のメッセージと PR の本文には、claude.ai のセッションのリンクを入れない。追跡する `.claude/settings.json` に `attribution.sessionUrl` を `false` で書く。`Co-Authored-By` の行は残す。配布する設定と `sync` がマージするキーは変えず、派生リポジトリはそれぞれで決める。
+- 理由と却下した案: 持ち主の決定である。追跡するプロジェクトの設定は、clone の全部と、クラウドのセッションに同じ値が届く（公式の設定の一覧では `attribution.sessionUrl` はどの設定ファイルにも書ける。2027-01-01 に読んだ）。却下した案: Organizer が merge のときに消す（branch の commit と PR の本文には残る）。ユーザか local の設定に書く（clone とクラウドのセッションに届かない）。`attribution` 全体を `false` にする（`Co-Authored-By` の行も消える。同じ一覧によると、2.1.281 より前の Claude Code は `false` を拒み、その設定ファイルの全体を読み飛ばす）。配布する設定に入れる（派生リポジトリが決めることである）。
+- 出どころ: 2027-01-01。ユーザ。
