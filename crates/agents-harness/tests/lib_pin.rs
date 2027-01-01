@@ -410,3 +410,54 @@ fn mise_children_get_versions_host_off() {
     assert_eq!(direct.code(), Some(1));
     assert_eq!(fs::read_to_string(&record).unwrap(), "false\nfalse\ntrue\n");
 }
+
+#[test]
+fn a_cloud_session_installs_a_named_version_through_the_versions_host() {
+    // In a cloud session api.github.com answers only for the attached repositories: the install of a version of the
+    // harness asks the versions host and reads no settings. The fake mise records the two variables with each call.
+    let run = |label: &str, conf: Option<&str>, remote: Option<&str>, call: &str| -> Vec<String> {
+        let scratch = Scratch::new(label);
+        let fakebin = scratch.path.join("bin");
+        fs::create_dir_all(&fakebin).unwrap();
+        let record = scratch.path.join("calls.txt");
+        write_exec(
+            &fakebin.join("mise"),
+            &format!(
+                "#!/bin/sh\necho \"$MISE_USE_VERSIONS_HOST ${{MISE_NO_CONFIG-unset}} $*\" >> '{}'\nexit 1\n",
+                record.display()
+            ),
+        );
+        let tree = git_tree(&scratch, &[("README.md", "# probe\n")]);
+        if let Some(body) = conf {
+            write(&tree, CONF_D, body);
+        }
+        let mut env = vec![("PATH", format!("{}:/usr/bin:/bin", fakebin.display()))];
+        env.extend(remote.map(|value| ("CLAUDE_CODE_REMOTE", value.to_string())));
+        let done = run_isolated(&tree, &["__pin", call], &env);
+        assert!(done.status.success(), "{label}: {}", text(&done.stderr));
+        fs::read_to_string(&record)
+            .unwrap_or_default()
+            .lines()
+            .map(str::to_string)
+            .collect()
+    };
+    let pinned = format!("[tools]\n\"{TOOL}\" = \"v1.2.3\"\n");
+    assert_eq!(
+        run("pin-cloud", Some(&pinned), Some("true"), "install"),
+        [format!("true 1 install {TOOL}@v1.2.3")]
+    );
+    // Failing examples: outside a cloud session, and for a lookup, the host stays off. Without a version mise would
+    // need the settings to resolve one, so the host stays off there too.
+    assert_eq!(
+        run("pin-local", Some(&pinned), None, "install"),
+        [format!("false unset install {TOOL}@v1.2.3")]
+    );
+    assert_eq!(
+        run("pin-cloud-where", Some(&pinned), Some("true"), "where"),
+        [format!("false unset where {TOOL}@v1.2.3")]
+    );
+    assert_eq!(
+        run("pin-cloud-unpinned", None, Some("true"), "install"),
+        [format!("false unset install {TOOL}")]
+    );
+}

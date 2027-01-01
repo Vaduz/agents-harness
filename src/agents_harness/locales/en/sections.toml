@@ -682,8 +682,8 @@ en_hash = "7f26b50d5fde"
 file = "src/agents_harness/docs/languages.md"
 ja = "ツールのインストール"
 en = "installing-the-tools"
-ja_hash = "50888dcc663d"
-en_hash = "d667c27207e4"
+ja_hash = "cc80c6294275"
+en_hash = "54dbb1263910"
 
 [[section]]
 file = "src/agents_harness/docs/languages.md"

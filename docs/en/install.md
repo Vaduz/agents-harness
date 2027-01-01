@@ -147,6 +147,12 @@ First, in mise's settings, turn off the feature that makes mise send requests to
 send the repository name and version to that server before installing a tool hosted on GitHub. For the mise that the harness
 starts, the harness passes the same setting as an environment variable. The setting below applies to the mise you run
 yourself (`mise use -g`, `mise upgrade` and so on).
+Sessions of Claude Code on the web are the exception. The harness cannot be fetched from the GitHub API there, so the
+names and versions of the public tools the harness declares (the harness itself, linters and so on), and no others, are
+sent to that server (see
+[docs/distribution.md / クラウドのセッション](../distribution.md#クラウドのセッション), in Japanese). With the default network
+settings of a cloud environment the harness cannot start: set the network access to Full, or allow the hosts listed in
+that section.
 
 ```bash
 mise settings set use_versions_host false

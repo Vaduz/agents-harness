@@ -901,3 +901,31 @@ tag と Release と資産は release に置く。固定と導入の今の形の�
   - 自動のバージョンアップが、失敗の理由を分けるために、戻す前に新しい版を実行して git-dir の記録に欄を足す: 条件を書いた手順で、どちらの理由でも通る。
 - 確認: 単体テストは、`APPLY_STEP` が出るのは書くファイルがあるときだけであること、成功の知らせがその有無に従うことを対で持つ。結合テスト（`crates/agents-harness/tests/agents_sync.rs`）は、記録の無い・今の版の・古い・適用できないだけの・断った seed の 1 本の流れで `sync` の出力全体を読む。
 - 出どころ: 2026-12-30。Worker が案を出し、Organizer が承認した。
+
+# クラウドのセッションではハーネスが宣言した名前だけを versions host に問い合わせる
+
+- 症状（実測）: Claude Code on the web の新しいセッションでは、`Vaduz/agents-harness` を付けていないと、固定したバージョンを
+  インストールできず、guard がほぼすべてのコマンドを止めた。api.github.com はセッションに付けたリポジトリにしか応答せず、
+  公開のリポジトリも 403 になった（2027-01-01、Claude Code 2.1.358、Ubuntu 24.04.5、mise 2026.12.22）。
+  同じ場所で `MISE_USE_VERSIONS_HOST=false` を付けない `mise install` は 2.3 秒で終わり、GitHub の attestation も確認した。
+  一方、versions host への問い合わせを有効にした `mise install <ツール>` は、インストールに成功した後、clone の mise の設定に
+  ある別のツール（確認用の架空の `github:myorg/secret-tool`）の名前も versions host に送った（このマシンの mise 2026.12.22、
+  隔離した設定、`MISE_DEBUG=1` の要求の行）。失敗するインストールでは送らなかった。`MISE_NO_CONFIG=1` を付けて
+  `<ツール>@<バージョン>` を指定すると、指定したツールだけを問い合わせ、後の `mise where` は clone の設定のままインストール先を
+  解けた。この設定では、インストール済みの uv を yamllint のインストールが見つけないので、2 つを 1 回のコマンドで指定する。
+  測り方は、mise の設定・data・HOME を一時ディレクトリに向け、versions host を有効にして実際のネットワークでインストールし、
+  `MISE_DEBUG=1` の出力の GET の行にある URL を数えた。また、versions host を使わない `mise install` は、`core:rust` の
+  バージョンの一覧を api.github.com（rust-lang/rust の release）から取得し、api.github.com を拒む proxy の下では rust を
+  インストールできなかった（同じ mise）。
+- 決定: 環境変数 `CLAUDE_CODE_REMOTE` が `true` のときだけ、ハーネスが宣言する公開の名前（ハーネスと、同梱の
+  `src/agents_harness/harness-tools.toml` のツール）のインストールを、`MISE_USE_VERSIONS_HOST=true`・`MISE_NO_CONFIG=1`・バージョンの指定で行う。
+  process 全体の `false` と、ほかの mise の呼び出しは変えない。ハーネスのリポジトリだけは、追跡する `.config/mise/conf.d/harness-tools.toml` と
+  `.config/mise/conf.d/rust-dev.toml` の名前も公開の名前として扱い、mise にこの 2 つのファイルだけを読ませて
+  問い合わせる。対象の呼び出しは
+  [docs/distribution.md / クラウドのセッション](../distribution.md#クラウドのセッション)にある。
+- 理由と却下した案: 「mise の versions host への問い合わせを止め、private の名前を送らない」の決定は保つ。却下した案: クラウドの
+  セッション全体で `true` にする（リポジトリが宣言した名前を送り、`[node] install` やリポジトリの mise の呼び出しにも及ぶ）。
+  コマンドの引数をハーネスの名前に限るだけにする（インストールの後の解決で、ほかの名前を送る）。`versions_host_exclude` に
+  リポジトリの名前を並べる（除く側の一覧なので、漏れた名前が送られる）。Release のアーカイブを `http:` backend で取得する
+  （attestation を確認しない）。
+- 出どころ: 2027-01-01。案は Worker が出した。

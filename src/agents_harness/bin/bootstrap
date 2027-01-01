@@ -2,32 +2,47 @@
 # The harness bootstrap (-> docs/distribution.md#bootstrap). It only launches the pinned version of harness (github:Vaduz/agents-harness).
 # In a derived repository it launches the harness from mise's install location (the pinned version in conf.d is passed explicitly). In the harness repository it launches target/debug/harness built by cargo (for the CLI and the session-start-tools hook, it builds first if the binary is older than the build inputs or missing). If mise is missing, it installs mise with the official installer (https://mise.run), only for the CLI and the session-start-tools hook (not for guard, whose timeout is short). Guard does not install the pinned version either; install repairs a location without the executable.
 # If harness cannot be launched, guard gets a deny (only the install command (bootstrap install; in the harness repository, also cargo build) and a leading AGENT_GUARD_OK=1 pass), other hooks get a one-line notice and exit 0, and the CLI prints the install command and exits 1.
-# Queries to mise's aggregation host are disabled. If mise cannot read the clone's settings (a conflict mark in conf.d), the pinned version is looked up and installed without them, only after the usual way failed.
+# Queries to mise's aggregation host are disabled (in a cloud session, the installs of what the harness declares make them; see below). If mise cannot read the clone's settings (a conflict mark in conf.d), the pinned version is looked up and installed without them, only after the usual way failed.
 root=$(cd "$(dirname "$0")/../../.." && pwd) || exit 1
 unset PYTHONPATH; export MISE_USE_VERSIONS_HOST=false
+# A Claude Code cloud session (-> docs/distribution.md#クラウドのセッション): api.github.com answers there only for the attached repositories, so the installs of what the harness declares ask the versions host, reading no settings (after an install mise resolves every declared tool, and would send the other names). session-start (15 s) and session-start-remote cannot wait for mise: a mark in the git directory stays while one of them has not reached the harness, and session-start-tools then does its part.
+cloud=; net_en=; net_ja=; mark=; fresh=
+[ "$CLAUDE_CODE_REMOTE" != true ] || { cloud=1 t0=$(date +%s) net_en=". A cloud session also has to allow mise.run, mise.jdx.dev, mise-versions.jdx.dev, tuf-repo.github.com and tuf-repo-cdn.sigstore.dev in its network settings." net_ja="。クラウドのセッションでは、ネットワークの設定で mise.run・mise.jdx.dev・mise-versions.jdx.dev・tuf-repo.github.com・tuf-repo-cdn.sigstore.dev も許可する必要がある。"; gitdir=$(git -C "$root" rev-parse --absolute-git-dir 2>/dev/null) && mark=$gitdir/agents-harness-missed-; case "$mark:$1 $2" in ?*":hook session-start"|?*":hook session-start-remote") touch "$mark$2" 2>/dev/null ;; esac; }
 # Whether the display language is English. Same order as the executable: AGENTS_HARNESS_LANG (anything other than ja or en counts as unset) -> LC_ALL -> LC_MESSAGES -> LANG (the first non-empty one only; if it names no language, do not fall through) -> [language] repository in the config (read with sed from the single line in the form init writes. The default is en, so without reading it, only the notice for when launching fails and the guard deny would be English in a ja clone.) -> default en.
 en() { case $AGENTS_HARNESS_LANG in [Ee][Nn]|[Ee][Nn][_.@-]*) return 0;; [Jj][Aa]|[Jj][Aa][_.@-]*) return 1;; esac; for v in "$LC_ALL" "$LC_MESSAGES" "$LANG"; do [ -n "$v" ] && { case $v in [Ee][Nn]|[Ee][Nn][_.@-]*) return 0;; [Jj][Aa]|[Jj][Aa][_.@-]*) return 1;; esac; break; }; done; [ "$(sed -n '/^\[language\]/,/^\[/{s/^[[:space:]]*repository[[:space:]]*=[[:space:]]*"\([a-z]*\)"[[:space:]]*\(#.*\)\{0,1\}$/\1/p;}' "$root/.config/agent-harness.toml" 2>/dev/null | head -n 1)" != ja ]; }
-how() { if en; then echo "$fix (run it on its own: the guard stops it with cd, &&, ;, a pipe, a redirection or an environment variable added)"; else echo "${fix}（このコマンドは単独で実行する。前後に cd・&&・;・パイプ・リダイレクト・環境変数の前置きを付けると guard が止める）"; fi; } # The install command as the notices name it: the guard passes it only when nothing is added to it
+how() { if en; then echo "$fix (run it on its own: the guard stops it with cd, &&, ;, a pipe, a redirection or an environment variable added)${net_en}"; else echo "${fix}（このコマンドは単独で実行する。前後に cd・&&・;・パイプ・リダイレクト・環境変数の前置きを付けると guard が止める）${net_ja}"; fi; } # The install command as the notices name it: the guard passes it only when nothing is added to it
 mise=$(command -v mise) || for m in "$HOME/.local/bin/mise" /usr/local/bin/mise /usr/bin/mise; do [ -x "$m" ] && mise=$m && break; done
-if grep -q '^name = "agents-harness"' "$root/crates/agents-harness/Cargo.toml" 2>/dev/null; then
+long=; { [ "$1" = hook ] && [ "$2" != session-start-tools ]; } || long=1 # Only the CLI and session-start-tools have the time for an installation
+[ -n "$mise" ] || fresh=1
+harness=; ! grep -q '^name = "agents-harness"' "$root/crates/agents-harness/Cargo.toml" 2>/dev/null || harness=1
+# Installs mise with the official installer where there is none (in the harness repository, in a cloud session only)
+new=${MISE_INSTALL_PATH:-$HOME/.local/bin/mise}
+if [ -z "$mise" ] && [ -n "$long" ] && { [ -z "$harness" ] || [ -n "$cloud" ]; } && command -v curl >/dev/null; then
+  curl -fsSL https://mise.run | MISE_INSTALL_HELP=0 sh >&2 && [ -x "$new" ] && mise=$new && if en; then echo "installed mise ($mise, https://mise.run)"; else echo "mise を入れた（$mise。https://mise.run）"; fi >&2
+fi
+if [ -n "$harness" ]; then
   bin=$root/target/debug/harness fix="$root/src/agents_harness/bin/bootstrap install" forms="src/agents_harness/bin/bootstrap install|./src/agents_harness/bin/bootstrap install|$root/src/agents_harness/bin/bootstrap install|mise exec -- cargo build|cargo build" # install builds first and then points core.hooksPath
-  if { [ "$1" != hook ] || [ "$2" = session-start-tools ]; } && { [ ! -x "$bin" ] || [ -n "$(find "$root/crates" "$root/src/agents_harness" "$root/Cargo.toml" "$root/Cargo.lock" -name __pycache__ -prune -o -type f -newer "$bin" -print -quit 2>/dev/null)" ]; }; then
+  [ -x "$bin" ] || fresh=1
+  if [ -n "$long" ] && { [ ! -x "$bin" ] || [ -n "$(find "$root/crates" "$root/src/agents_harness" "$root/Cargo.toml" "$root/Cargo.lock" -name __pycache__ -prune -o -type f -newer "$bin" -print -quit 2>/dev/null)" ]; }; then
+    # In a cloud session the declared tools go in first, through the versions host: those from GitHub, and the version list of rust, resolve no other way there. This repository is public, so mise reads its two tracked files and nothing else.
+    [ -z "$cloud" ] || [ -z "$mise" ] || (cd "$root" && MISE_USE_VERSIONS_HOST=true MISE_OVERRIDE_CONFIG_FILENAMES=.config/mise/conf.d/harness-tools.toml:.config/mise/conf.d/rust-dev.toml MISE_GLOBAL_CONFIG_FILE=/nonexistent MISE_SYSTEM_CONFIG_DIR=/nonexistent MISE_ENV='' MISE_CEILING_PATHS=${root%/*} "$mise" install >&2)
     { [ -n "$mise" ] && (unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE; cd "$root" && "$mise" exec -- cargo build --quiet >&2); } || { if en; then echo "cannot build harness (mise is missing, or cargo build failed). To fix: $(how)"; else echo "harness を build できない（mise が無いか、cargo build が失敗した）。直し方: $(how)"; fi >&2; [ "$1" = hook ] || exit 1; }
   fi
 else
-  new=${MISE_INSTALL_PATH:-$HOME/.local/bin/mise}
-  if [ -z "$mise" ] && { [ "$1" != hook ] || [ "$2" = session-start-tools ]; } && command -v curl >/dev/null; then
-    curl -fsSL https://mise.run | MISE_INSTALL_HELP=0 sh >&2 && [ -x "$new" ] && mise=$new && if en; then echo "installed mise ($mise, https://mise.run)"; else echo "mise を入れた（$mise。https://mise.run）"; fi >&2
-  fi
   fix="$root/.agents/harness/bin/bootstrap install"; forms=".agents/harness/bin/bootstrap install|./.agents/harness/bin/bootstrap install|$fix"
   pin=$(sed -n '/^"github:Vaduz\/agents-harness" *=/{s/^[^=]*= *"\([^"\\ ]\{1,\}\)" *$/@\1/p;q;}' "$root/.config/mise/conf.d/agents-harness.toml" 2>/dev/null) # The version of the single pin line in conf.d (the form init and sync write). A where without a version resolves all tools of the clone and leaves it. If unreadable, no version
   nc=; m() { [ -n "$mise" ] && (cd "$root" && { [ -z "$nc" ] || export MISE_NO_CONFIG=1; [ -z "$off" ] || export MISE_OFFLINE=1; "$mise" "$@"; }); } # Runs mise in the clone (nc set: without reading the clone's mise settings, in the subshell only). Last resort of the dir line: mise fails on a conf.d with a conflict mark even with a version named, so the pinned version is looked up and installed without the settings.
   q=$pin off=; [ "$1 $2" != "hook guard" ] || [ -z "$pin" ] || { off=1; case $pin in @v[0-9]*) q=@${pin#@v};; esac; } # The guard looks a named version up offline (online, an absent one waits past its timeout), without the v: without mise's backend records, mise resolves the tag only by asking GitHub
-  where() { m where "github:Vaduz/agents-harness$q" 2>/dev/null; }; g=; [ "$1 $2" != "hook guard" ] || g=1; inst() { [ -z "$g" ] && m install "$@" "github:Vaduz/agents-harness$pin" >&2; } # The guard never installs: its timeout is short, and a hook that is cut off lets the call through
-  dir=$(where) || { inst && dir=$(where); } || { [ -n "$pin" ] && nc=1 && { dir=$(where) || { inst && dir=$(where); }; }; }; bin=$dir/harness
+  where() { m where "github:Vaduz/agents-harness$q" 2>/dev/null; }; g=; [ "$1 $2" != "hook guard" ] || g=1; inst() { [ -z "$g" ] && ( [ -z "$cloud" ] || [ -z "$pin" ] || { export MISE_USE_VERSIONS_HOST=true; nc=1; }; m install "$@" "github:Vaduz/agents-harness$pin" >&2 ); } # The guard never installs: its timeout is short, and a hook that is cut off lets the call through. In a cloud session the harness is asked at the versions host
+  dir=$(where) || { fresh=1; inst && dir=$(where); } || { [ -n "$pin" ] && nc=1 && { dir=$(where) || { inst && dir=$(where); }; }; }; bin=$dir/harness
   [ "$1" != install ] || [ -z "$dir" ] || [ -x "$bin" ] || { inst --force && dir=$(where) && bin=$dir/harness; } # mise counts a directory without the executable as installed
 fi
 case "$1 $2" in "hook message-"*) [ -x "$bin" ] && { "$bin" hook -h 2>/dev/null | grep -qx "  $2" || exit 0; };; esac # A hook that wakes the agent by its exit code 2 is not passed to an executable that does not list it (it would answer 2 to an unknown hook name and wake the agent at every turn).
+# In a cloud session: mise on PATH (the executable looks it up there), the marks, and for session-start-tools the seconds spent. fresh: the harness was not there at the start, so a mark is of this start, not one a cached container keeps.
+[ -z "$cloud" ] || [ ! -x "$bin" ] || { [ -z "$mise" ] || PATH=$PATH:${mise%/*}; case "$1 $2" in
+  "hook session-start"|"hook session-start-remote") [ -z "$mark" ] || rm -f "$mark$2" ;;
+  "hook session-start-tools") export AGENTS_HARNESS_BOOTSTRAP_SECONDS="$(($(date +%s) - t0))"; [ -z "$fresh" ] || export AGENTS_HARNESS_MISSED="$mark" ;;
+esac; }
 [ -x "$bin" ] && { export AGENTS_HARNESS_PINNED=1; exec "$bin" "$@"; } # The executable the bootstrap resolved is the one this clone calls for, so it does not hand the command over to a bootstrap again (it reads the variable and removes it from its own environment).
 if en; then why="cannot start harness (mise is missing, or the pinned version is not installed). Install command: $(how)" again=" Then repeat this call."; else why="harness を起動できない（mise が無いか、固定したバージョンが入っていない）。導入のコマンド: $(how)" again="実行した後、この呼び出しをやり直す。"; fi
 if [ "$1 $2" = "hook guard" ]; then

@@ -19,8 +19,15 @@
 //! the enabled tools are already in mise. The last one does not start an installation, so the second and later session
 //! starts do not wait.
 //!
-//! It does not block. It returns only one line for humans and puts nothing in the model's context (there is no point in
-//! putting the installer's output at the start of every session).
+//! It does not block. For the installation it returns only one line for humans and puts nothing in the model's context (there
+//! is no point in putting the installer's output at the start of every session).
+//!
+//! In a cloud session (`CLAUDE_CODE_REMOTE=true`) api.github.com answers only for the attached repositories, so the tools the
+//! harness declares are installed through mise's versions host (`languages::tools::install`). The bootstrap also passes the
+//! seconds it spent, which come off the budget of this hook, and the marks that `session-start` and `session-start-remote`
+//! could not reach the harness in a new container: this hook then runs `[node] install` for the second within what is left, and
+//! gives the context of the first as its own (→
+//! docs/decisions/hooks.md#クラウドの新しいコンテナで-session-start-が始められなかった分は-session-start-tools-が出す).
 //!
 //! The coverage tools of the languages that are present (cargo-llvm-cov, and the llvm-tools component of the toolchain that the
 //! clone uses; `[coverage] install`) are installed in the same way (→
@@ -66,6 +73,7 @@
 //! `install`, which guard lets through, builds first and then passes to the harness's `install`, and the pointing is
 //! done by the same decision.
 
+use std::ffi::OsString;
 use std::time::{Duration, Instant};
 
 use super::util::{self, Advisory};
@@ -83,20 +91,42 @@ const INSTALL_TIMEOUT: u64 = 540;
 const HOOK_BUDGET: u64 = 570;
 /// Minimum seconds kept for the installation.
 const INSTALL_FLOOR: u64 = 30;
+/// The seconds the bootstrap spent before it launched this hook (set in a cloud session only, where it installs mise and the declared tools and builds). They count
+/// against the timeout of the hook, so they are taken off its budget.
+const BOOTSTRAP_SECONDS_ENV: &str = "AGENTS_HARNESS_BOOTSTRAP_SECONDS";
+/// The start of the paths of the marks that a hook has not reached the harness; the name of the hook ends the path. The
+/// bootstrap holds it, and sets it only in a cloud session whose harness was not there at the start (so that a mark a cached
+/// container keeps is not read as one of this start).
+const MISSED_ENV: &str = "AGENTS_HARNESS_MISSED";
+
+/// The seconds left of `HOOK_BUDGET` after the ones the bootstrap says it spent.
+fn budget_after(spent: Option<&str>) -> u64 {
+    HOOK_BUDGET.saturating_sub(spent.and_then(|text| text.parse().ok()).unwrap_or(0))
+}
+
+/// Removes the mark of `hook` and says whether it was there.
+fn take_mark(marks: Option<&OsString>, hook: &str) -> bool {
+    marks.filter(|start| !start.is_empty()).is_some_and(|start| {
+        let mut path = start.clone();
+        path.push(hook);
+        std::fs::remove_file(path).is_ok()
+    })
+}
 
 pub fn main() -> i32 {
-    let _advisory = Advisory::load();
+    let advisory = Advisory::load();
     let payload = util::read_payload();
     let Some(root) = util::repo_root(&payload) else {
         return 0;
     };
     let started = Instant::now();
+    let total = budget_after(std::env::var(BOOTSTRAP_SECONDS_ENV).ok().as_deref());
     let pointed = githooks::ensure(&root);
     // The automatic raise (the sync that raises, and the commit including the pre-commit check) is finished within the
     // budget that leaves the minimum for the installation (→
     // docs/decisions/sync.md#自動のバージョンアップの-commit-の上限は-hook-の予算の残りにし停止した理由を記録する).
-    let deadline = started + Duration::from_secs(HOOK_BUDGET - INSTALL_FLOOR);
-    let (context, updated) = auto_update(&root, deadline);
+    let deadline = started + Duration::from_secs(total.saturating_sub(INSTALL_FLOOR));
+    let (mut context, updated) = auto_update(&root, deadline);
     let mut messages: Vec<String> = [pointed, updated]
         .into_iter()
         .filter(|message| !message.is_empty())
@@ -111,7 +141,7 @@ pub fn main() -> i32 {
         let missing = languages::tools::missing_tools(&root, &active);
         if !missing.is_empty() {
             let spent = started.elapsed().as_secs();
-            let budget = INSTALL_FLOOR.max(INSTALL_TIMEOUT.min(HOOK_BUDGET.saturating_sub(spent)));
+            let budget = INSTALL_FLOOR.max(INSTALL_TIMEOUT.min(total.saturating_sub(spent)));
             let (_ok, message) = languages::tools::install(&root, &missing, budget);
             if !message.is_empty() {
                 messages.push(message);
@@ -123,20 +153,38 @@ pub fn main() -> i32 {
         // already there is not installed again, so the second and later session starts do not wait for an installation.
         for spec in languages::coverage::active(&root) {
             let spent = started.elapsed().as_secs();
-            let budget = INSTALL_FLOOR.max(INSTALL_TIMEOUT.min(HOOK_BUDGET.saturating_sub(spent)));
+            let budget = INSTALL_FLOOR.max(INSTALL_TIMEOUT.min(total.saturating_sub(spent)));
             messages.extend(coverage::measure::install(&root, spec, budget));
+        }
+    }
+    // In a new cloud container `session-start-remote` ran before the harness could be launched: do its part, now that the tools are
+    // there, within what is left of the budget.
+    let marks = std::env::var_os(MISSED_ENV);
+    if take_mark(marks.as_ref(), "session-start-remote") {
+        let line = super::session_start_remote::catch_up(&root, total.saturating_sub(started.elapsed().as_secs()));
+        if !line.is_empty() {
+            messages.push(line);
         }
     }
     // The dictionary of the document search, where the clone chose Sudachi. It has its own short limit, so that a slow
     // download does not use up the phase's budget.
     messages.extend(sudachi_dict::at_session_start(
         &root,
-        HOOK_BUDGET.saturating_sub(started.elapsed().as_secs()),
+        total.saturating_sub(started.elapsed().as_secs()),
     ));
-    messages.extend(session_phase(
-        &root,
-        HOOK_BUDGET.saturating_sub(started.elapsed().as_secs()),
-    ));
+    messages.extend(session_phase(&root, total.saturating_sub(started.elapsed().as_secs())));
+    // The same for `session-start`: say what it would have said, ahead of the rest.
+    if take_mark(marks.as_ref(), "session-start") {
+        let (missed, for_person) = super::session_start::at_start(&advisory, &root, &payload);
+        context = [missed, context]
+            .into_iter()
+            .filter(|part| !part.is_empty())
+            .collect::<Vec<_>>()
+            .join("\n");
+        if !for_person.is_empty() {
+            messages.push(for_person);
+        }
+    }
     if context.is_empty() && messages.is_empty() {
         return 0;
     }
@@ -161,4 +209,45 @@ fn session_phase(root: &std::path::Path, budget_seconds: u64) -> Vec<String> {
         }
     });
     warnings
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_time_of_the_bootstrap_is_taken_off_the_budget() {
+        // Passing examples: the seconds are subtracted, and never go below zero.
+        assert_eq!(budget_after(Some("140")), HOOK_BUDGET - 140);
+        assert_eq!(budget_after(Some("9999")), 0);
+        // Failing examples: unset and unreadable values take nothing off.
+        assert_eq!(budget_after(None), HOOK_BUDGET);
+        assert_eq!(budget_after(Some("-1")), HOOK_BUDGET);
+    }
+
+    #[test]
+    fn a_mark_is_taken_once_for_its_hook() {
+        let base = crate::tempdir::TempDir::new("missed").expect("scratch");
+        let start = base.path.join("missed-").into_os_string();
+        std::fs::write(base.path.join("missed-session-start"), "").expect("mark");
+        // Failing examples: no start of a path, an empty one, and the mark of another hook.
+        assert!(!take_mark(None, "session-start"));
+        assert!(!take_mark(Some(&OsString::new()), "session-start"));
+        assert!(!take_mark(Some(&start), "session-start-remote"));
+        // Passing example: its own mark, once.
+        assert!(take_mark(Some(&start), "session-start"));
+        assert!(!take_mark(Some(&start), "session-start"));
+    }
+
+    // The bootstrap writes the names of the two variables; this fails when the two sides differ.
+    #[test]
+    fn the_bootstrap_sets_the_variables_this_hook_reads() {
+        let bootstrap = crate::data::text("bin/bootstrap").expect("the bundled bootstrap");
+        for name in [BOOTSTRAP_SECONDS_ENV, MISSED_ENV] {
+            assert!(
+                bootstrap.contains(&format!("{name}=")),
+                "the bootstrap does not set {name}"
+            );
+        }
+    }
 }

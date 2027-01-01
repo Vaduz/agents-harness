@@ -155,7 +155,10 @@ the start of a session.
 
 - The tools to install are named. A `mise install` without options is not used, because it would also install the tools
   in the project's mise settings, which the repository uses for its own purposes.
-- No version is given. With `@<version>`, a project's override of the harness's declaration would not apply.
+- No version is given. With `@<version>`, a project's override of the harness's declaration would not apply. A cloud
+  session (the environment variable `CLAUDE_CODE_REMOTE` is `true`) is the exception: the tools the harness declares are
+  installed without reading the mise settings there, so the version the clone's settings ask for (an override included)
+  is given, and the versions host is asked.
 - For a tool whose backend needs another program, the name of that program is given too. Without it, that one tool is
   not installed and the guidance keeps appearing.
 - The decision is only whether the tools are in mise, so when all of them are, `mise install` is not run. Second and

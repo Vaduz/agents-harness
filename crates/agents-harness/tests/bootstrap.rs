@@ -83,7 +83,7 @@ const BOOTSTRAP: &str = "src/agents_harness/bin/bootstrap";
 const REL: &str = ".agents/harness/bin/bootstrap";
 /// Upper limit of the line count (the design's "around 30 lines"; if exceeded, check whether something that could move
 /// into the package has crept in).
-const MAX_LINES: usize = 43;
+const MAX_LINES: usize = 58;
 /// What follows the install command in every notice, so that a reader does not add anything to it (the guard passes the
 /// exact command only).
 const ON_OWN_EN: &str =
@@ -100,6 +100,7 @@ const FAKE_MISE: &str = r#"#!/bin/sh
 echo "$(pwd) $*" >> "$STATE/mise.log"
 echo "${MISE_USE_VERSIONS_HOST-unset}" >> "$STATE/mise-env.log"
 echo "${MISE_NO_CONFIG-unset}" >> "$STATE/mise-noconfig.log"
+echo "${MISE_OVERRIDE_CONFIG_FILENAMES-unset} ${MISE_GLOBAL_CONFIG_FILE-unset} ${MISE_SYSTEM_CONFIG_DIR-unset} [${MISE_ENV-unset}] ${MISE_CEILING_PATHS-unset}" >> "$STATE/mise-files.log"
 case "$1" in where|install) [ -z "$MISE_NO_CONFIG" ] && grep -q '^<<<<<<<' .config/mise/conf.d/agents-harness.toml 2>/dev/null && { echo "mise ERROR Invalid TOML in config file" >&2; exit 1; };; esac
 case "$1" in
 where) [ -f "$STATE/installed" ] && echo "$STATE/place" && exit 0; exit 1 ;;
@@ -120,6 +121,8 @@ printf 'pythonpath=%s\n' "${PYTHONPATH-unset}"
 printf 'versionshost=%s\n' "${MISE_USE_VERSIONS_HOST-unset}"
 printf 'noconfig=%s\n' "${MISE_NO_CONFIG-unset}"
 printf 'offline=%s\n' "${MISE_OFFLINE-unset}"
+printf 'missed=%s\n' "${AGENTS_HARNESS_MISSED-unset}"
+printf 'spent=%s\n' "${AGENTS_HARNESS_BOOTSTRAP_SECONDS-unset}"
 printf 'cwd=%s\n' "$(pwd)"
 printf 'stdin=%s\n' "$(cat)"
 "#;
@@ -2222,4 +2225,305 @@ fn install_mid_session_points_hooks_path() {
         "the guard after the install does not allow git status: {}",
         trail(&done)
     );
+}
+
+// --- A cloud session (CLAUDE_CODE_REMOTE=true)  --------------------------------------
+//
+// api.github.com answers there only for the attached repositories, so the installs of what the harness declares ask
+// mise's versions host, with no settings read. Each set has its pair without the variable.
+
+/// The environment of a cloud session.
+fn remote() -> Vec<(&'static str, String)> {
+    vec![("CLAUDE_CODE_REMOTE", "true".to_string())]
+}
+
+/// The calls of the fake mise as (arguments, MISE_USE_VERSIONS_HOST, MISE_NO_CONFIG).
+fn calls(fake: &Fake) -> Vec<(String, String, String)> {
+    let prefix = format!("{} ", fake.root.display());
+    fake.mise_log()
+        .iter()
+        .zip(fake.log("mise-env.log"))
+        .zip(fake.log("mise-noconfig.log"))
+        .map(|((line, host), noconfig)| (line.trim_start_matches(&prefix).to_string(), host, noconfig))
+        .collect()
+}
+
+fn call(args: &str, host: &str, noconfig: &str) -> (String, String, String) {
+    (args.to_string(), host.to_string(), noconfig.to_string())
+}
+
+#[test]
+fn a_cloud_session_asks_the_versions_host_only_to_install_the_pinned_harness() {
+    for (label, extra, pinned, host, noconfig) in [
+        ("cloud", remote(), true, "true", "1"),
+        ("not cloud", Vec::new(), true, "false", "unset"),
+        (
+            "another value",
+            vec![("CLAUDE_CODE_REMOTE", "1".to_string())],
+            true,
+            "false",
+            "unset",
+        ),
+        // Without a pin mise would resolve the version from the settings, so the host stays off.
+        ("cloud without a pin", remote(), false, "false", "unset"),
+    ] {
+        let fake = Fake::new(&format!("remote-{}", label.replace(' ', "-")), DERIVED);
+        let spec = if pinned {
+            common::write(&fake.root, CONF_D, &format!("[tools]\n\"{TOOL}\" = \"v1.2.3\"\n"));
+            format!("{TOOL}@v1.2.3")
+        } else {
+            TOOL.to_string()
+        };
+        let done = fake.run_with(&["version"], "", &fake.root, &extra);
+        let seen = calls(&fake);
+        assert!(
+            seen.contains(&call(&format!("install {spec}"), host, noconfig)),
+            "{label}: the install call: {seen:?} {}",
+            trail(&done)
+        );
+        // Every other call keeps the host off, and so does the executable that gets the call.
+        assert!(
+            seen.iter()
+                .filter(|(args, _, _)| !args.starts_with("install "))
+                .all(|(_, host, noconfig)| host == "false" && noconfig == "unset"),
+            "{label}: {seen:?}"
+        );
+        assert!(
+            text(&done.stdout).contains("versionshost=false\nnoconfig=unset"),
+            "{label}: {:?}",
+            text(&done.stdout)
+        );
+    }
+}
+
+/// The hosts in the list of docs/distribution.md of what a cloud session has to allow: the names written before the dash of each
+/// item.
+fn documented_cloud_hosts() -> Vec<String> {
+    let doc = fs::read_to_string(repo_root().join("docs/distribution.md")).expect("cannot read docs/distribution.md");
+    let (_, section) = doc.split_once("\n## クラウドのセッション\n").expect("the section");
+    let (_, after) = section
+        .split_once("次の host を許可する")
+        .expect("the sentence before the list");
+    let mut hosts: Vec<String> = after
+        .lines()
+        .skip_while(|line| !line.starts_with("- "))
+        .take_while(|line| line.starts_with("- "))
+        .flat_map(|line| {
+            let names = line.split(" — ").next().unwrap_or_default();
+            names.split('`').skip(1).step_by(2).map(str::to_string)
+        })
+        .collect();
+    hosts.sort();
+    assert!(!hosts.is_empty(), "no host in the list of the document");
+    hosts
+}
+
+/// The hosts that a notice of the bootstrap names, or none when it has no such sentence.
+fn named_cloud_hosts(said: &str, lang: &str) -> Vec<String> {
+    let (before, after) = if lang == common::LANG_JA {
+        ("ネットワークの設定で ", " も許可する")
+    } else {
+        ("also has to allow ", " in its network settings")
+    };
+    let Some((list, _)) = said.split_once(before).and_then(|(_, rest)| rest.split_once(after)) else {
+        return Vec::new();
+    };
+    let mut hosts: Vec<String> = list
+        .replace(" and ", "・")
+        .replace(", ", "・")
+        .split('・')
+        .map(str::to_string)
+        .collect();
+    hosts.sort();
+    hosts
+}
+
+// Passing example: in a cloud session both notices name the hosts of the document's list, no more and no fewer, in both
+// languages. Failing example: outside a cloud session they name none.
+#[test]
+fn a_cloud_session_names_the_hosts_to_allow_when_it_cannot_start_the_harness() {
+    for (label, extra, cloud) in [("cloud", remote(), true), ("not cloud", Vec::new(), false)] {
+        let fake = Fake::new(
+            &format!("remote-hosts-{}", u8::from(cloud)),
+            Shape {
+                mode: "fail",
+                ..DERIVED
+            },
+        );
+        let want = if cloud { documented_cloud_hosts() } else { Vec::new() };
+        for lang in [common::LANG_JA, "en"] {
+            let mut env = extra.clone();
+            env.push((common::LANG_ENV, lang.to_string()));
+            let guard = fake.run_with(&["hook", "guard"], &guard_input("git status"), &fake.root, &env);
+            let cli = fake.run_with(&["version"], "", &fake.root, &env);
+            for (kind, said) in [("guard", text(&guard.stdout)), ("CLI", text(&cli.stderr))] {
+                assert_eq!(named_cloud_hosts(&said, lang), want, "{label} {lang} {kind}: {said:?}");
+            }
+            assert_eq!(decision(&guard), "deny", "{label} {lang}: {}", trail(&guard));
+        }
+    }
+}
+
+/// `session-start` and `session-start-remote` cannot wait for an installation: a mark stays while one has not reached the
+/// harness, and `session-start-tools` of a start without the harness gets the start of the marks' paths. Outside a cloud
+/// session nothing is written and nothing is passed. A linked worktree (`.git` is a file) works the same way.
+#[test]
+fn a_cloud_session_marks_the_start_hooks_that_did_not_reach_the_harness() {
+    for (label, extra, cloud, linked) in [
+        ("cloud", remote(), true, false),
+        ("cloud-worktree", remote(), true, true),
+        ("local", Vec::new(), false, false),
+    ] {
+        let fake = Fake::new(
+            &format!("remote-mark-{label}"),
+            Shape {
+                mode: "fail",
+                ..DERIVED
+            },
+        );
+        let gitdir = git_directory(&fake, linked);
+        let mark = |hook: &str| gitdir.join(format!("agents-harness-missed-{hook}"));
+        for hook in ["session-start", "session-start-remote"] {
+            fake.run_with(&["hook", hook], "{}", &fake.root, &extra);
+            assert_eq!(
+                mark(hook).is_file(),
+                cloud,
+                "{label}: the mark of a {hook} that did not start"
+            );
+        }
+        // The harness was not there at this start: session-start-tools gets the marks and the time the bootstrap took.
+        let done = fake.run_with(
+            &["hook", "session-start-tools"],
+            "{}",
+            &fake.root,
+            &[extra.clone(), vec![("MODE", "ok".to_string())]].concat(),
+        );
+        let out = text(&done.stdout);
+        let told = format!("missed={}\n", gitdir.join("agents-harness-missed-").display());
+        assert_eq!(out.contains(&told), cloud, "{label}: {out:?} {}", trail(&done));
+        assert_eq!(out.contains("spent=unset"), !cloud, "{label}: {out:?}");
+        assert_eq!(
+            mark("session-start").is_file(),
+            cloud,
+            "{label}: the mark is the harness's to remove"
+        );
+        // A start with the harness there (a cached container) passes no marks, whatever a cut-off start left.
+        let done = fake.run_with(&["hook", "session-start-tools"], "{}", &fake.root, &extra);
+        let out = text(&done.stdout);
+        assert!(out.contains("missed=unset\n"), "{label}: {out:?}");
+        // A hook that reaches the harness removes its mark.
+        for hook in ["session-start", "session-start-remote"] {
+            fake.run_with(&["hook", hook], "{}", &fake.root, &extra);
+            assert!(!mark(hook).is_file(), "{label}: the mark of a {hook} that started");
+        }
+    }
+}
+
+/// Makes the fake clone a git repository, or a linked worktree of one, and returns its git directory.
+fn git_directory(fake: &Fake, linked: bool) -> PathBuf {
+    let git = |dir: &Path, args: &[&str]| {
+        fs::create_dir_all(dir).expect("directory");
+        common::git(dir, args);
+    };
+    if !linked {
+        git(&fake.root, &["init", "-q"]);
+        return fake.root.join(".git").canonicalize().expect(".git");
+    }
+    let main = fake.scratch.path.join("main");
+    git(&main, &["init", "-q"]);
+    git(
+        &main,
+        &[
+            "-c",
+            "user.name=t",
+            "-c",
+            "user.email=t@example.com",
+            "commit",
+            "-q",
+            "--allow-empty",
+            "-m",
+            "x",
+        ],
+    );
+    let gitdir = main.join(".git/worktrees/tree");
+    // A worktree by hand: the fake clone already holds files, so `git worktree add` would refuse it.
+    fs::create_dir_all(&gitdir).expect("the git directory of the worktree");
+    fs::write(gitdir.join("HEAD"), "ref: refs/heads/side\n").expect("HEAD");
+    fs::write(gitdir.join("commondir"), "../..\n").expect("commondir");
+    fs::write(gitdir.join("gitdir"), format!("{}/.git\n", fake.root.display())).expect("gitdir");
+    fs::write(fake.root.join(".git"), format!("gitdir: {}\n", gitdir.display())).expect(".git file");
+    gitdir.canonicalize().expect("the git directory of the worktree")
+}
+
+/// A repository that uses the harness gets none of the harness repository's exception: its `rust-dev.toml` and its own
+/// `harness-tools.toml` are not read, so no call names what they declare.
+#[test]
+fn a_derived_repository_asks_the_host_about_no_name_of_its_own_declarations() {
+    let fake = Fake::new("remote-derived-names", DERIVED);
+    common::write(&fake.root, CONF_D, &format!("[tools]\n\"{TOOL}\" = \"v1.2.3\"\n"));
+    for name in ["rust-dev.toml", "harness-tools.toml"] {
+        common::write(
+            &fake.root,
+            &format!(".config/mise/conf.d/{name}"),
+            "[tools]\n\"github:myorg/secret\" = \"1\"\n",
+        );
+    }
+    for args in [&["hook", "session-start-tools"][..], &["install"][..]] {
+        fake.run_with(args, "{}", &fake.root, &remote());
+    }
+    let asked: Vec<_> = calls(&fake).into_iter().filter(|(_, host, _)| host == "true").collect();
+    assert_eq!(asked, [call(&format!("install {TOOL}@v1.2.3"), "true", "1")]);
+}
+
+#[test]
+fn harness_repo_installs_the_declared_tools_before_the_build_in_a_cloud_session() {
+    // The two tracked declarations of this repository, which is public: mise reads these and nothing else while it asks
+    // the versions host.
+    let declared = [
+        ".config/mise/conf.d/harness-tools.toml",
+        ".config/mise/conf.d/rust-dev.toml",
+    ];
+    for rel in declared {
+        assert!(repo_root().join(rel).is_file(), "{rel} is not in this repository");
+    }
+    for (label, extra, want) in [
+        (
+            "cloud",
+            remote(),
+            vec![call("install", "true", "unset"), call(BUILD_CMD, "false", "unset")],
+        ),
+        ("not cloud", Vec::new(), vec![call(BUILD_CMD, "false", "unset")]),
+    ] {
+        let fake = Fake::new(
+            &format!("remote-tools-{}", want.len()),
+            Shape {
+                built: false,
+                ..HARNESS
+            },
+        );
+        let done = fake.run_with(&["hook", "session-start-tools"], "{}", &fake.root, &extra);
+        assert_eq!(calls(&fake), want, "{label}: {}", trail(&done));
+        let root = fake.root.canonicalize().expect("root");
+        let limited = format!(
+            "{} /nonexistent /nonexistent [] {}",
+            declared.join(":"),
+            root.parent().expect("parent").display()
+        );
+        let files = fake.log("mise-files.log");
+        assert_eq!(
+            files.first().map(|line| *line == limited),
+            Some(want.len() == 2),
+            "{label}: {files:?}"
+        );
+        // A hook with a short timeout neither installs nor builds.
+        let short = Fake::new(
+            &format!("remote-short-{}", want.len()),
+            Shape {
+                built: false,
+                ..HARNESS
+            },
+        );
+        short.run_with(&["hook", "session-start"], "{}", &short.root, &extra);
+        assert!(short.mise_log().is_empty(), "{label}: {:?}", short.mise_log());
+    }
 }

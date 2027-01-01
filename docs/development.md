@@ -71,7 +71,8 @@ cd tests && bun install
 ## 開発用のツールのバージョン
 
 - このリポジトリの mise のツールの宣言は、次の 2 つのファイル。
-  - `.config/mise/conf.d/rust-dev.toml` — rust（3 つの target を含む）・zig・cargo-zigbuild。このリポジトリだけで使う。
+  - `.config/mise/conf.d/rust-dev.toml` — rust（3 つの target を含む）・zig・cargo-zigbuild・tmuxp。このリポジトリだけで使う。
+    tmuxp は、ペインを実際に起動するテストが呼ぶ。
   - `.config/mise/conf.d/harness-tools.toml` — ハーネスが使う CLI ツール（bun など）。
 - rust は rustup ごと、mise の既定のディレクトリ `~/.cargo` と `~/.rustup` に入る。シェルの設定ファイルは書き換えない。
 - `.config/mise/conf.d/rust-dev.toml` には `[env]` を書かない。`[tools]` だけなら `mise trust` が不要になる。
@@ -100,6 +101,11 @@ bootstrap は、次のサブコマンドを起動する前にだけ、必要な�
 
 - `crates/`・`src/agents_harness/` の下の通常のファイル。
 - `Cargo.toml`・`Cargo.lock`。
+
+クラウドのセッションでは、ビルドの前に、mise が無ければインストールし、宣言したツールをインストールする（→
+[docs/distribution.md / クラウドのセッション](./distribution.md#クラウドのセッション)）。このリポジトリのツールは、そこに挙げた host の
+ほかに、`https://sh.rustup.rs`（rust）と `ziglang.org` かその mirror（zig。mirror は実行のたびに変わる）にも接続する（mise 2026.12.22 で確認）。
+ネットワークの設定は Full にする。
 
 ほかのフックはビルドせず、今ある実行ファイルを起動する。ソースを直した直後のフックは、古い実行ファイルで動く。guard のタイムアウトは 10 秒。
 
@@ -211,10 +217,10 @@ src/agents_harness/bin/bootstrap check --harness
   - 文書の節の名前を書いた文（`<文書> の「節の名前」`、英語は `"name" of <document>`）は、`crates/agents-harness/src/section_names.rs` のテストが、
     その文書に節があることを確認する。文書だけの commit ではこのテストは実行されず、push の前の `check --harness` で実行される（→
     [docs/decisions/docs-checks.md / 文書の節の名前を挙げる文は、その節があることを単体テストで確認する](./decisions/docs-checks.md#文書の節の名前を挙げる文はその節があることを単体テストで確認する)）。
-- 道具やマシンの条件が足りないテストは、失敗にせず、何もせずに通る（一部の場合だけを省くテストもある）。そのテストがあるときは、
+- ツールやマシンの条件が足りないテストは、失敗にせず、何もせずに通る（一部の場合だけを省くテストもある）。そのテストがあるときは、
   テストのステップが、足りないものごとに 1 行を、ステップが通っても出力する。終了コードは変わらない。
-  - `<道具> が無いので実行していないテスト: N 件（…）` — 道具が無い。括弧の中は、テストの実行ファイルごとの件数。道具を入れると行が消える。
-  - `この環境では作れないので実行していないテスト（<理由>）: N 件（…）` — 道具は揃っていて、その場合の状況をこのマシンでは作れない
+  - `<ツール> が無いので実行していないテスト: N 件（…）` — ツールが無い。括弧の中は、テストの実行ファイルごとの件数。ツールを入れると行が消える。
+  - `この環境では作れないので実行していないテスト（<理由>）: N 件（…）` — ツールは揃っていて、その場合の状況をこのマシンでは作れない
     （例: mise が bootstrap の探す固定の場所にある）。
   - テストの名前と、テストごとの理由は、`mise exec -- cargo test --workspace --no-fail-fast -- --nocapture 2>&1 | grep ': not run because'` で出力する。
     1 つの実行ファイルだけなら `--test <名前>` を付ける。
