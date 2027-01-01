@@ -83,7 +83,7 @@ const BOOTSTRAP: &str = "src/agents_harness/bin/bootstrap";
 const REL: &str = ".agents/harness/bin/bootstrap";
 /// Upper limit of the line count (the design's "around 30 lines"; if exceeded, check whether something that could move
 /// into the package has crept in).
-const MAX_LINES: usize = 59;
+const MAX_LINES: usize = 58;
 /// What follows the install command in every notice, so that a reader does not add anything to it (the guard passes the
 /// exact command only).
 const ON_OWN_EN: &str =
@@ -100,6 +100,7 @@ const FAKE_MISE: &str = r#"#!/bin/sh
 echo "$(pwd) $*" >> "$STATE/mise.log"
 echo "${MISE_USE_VERSIONS_HOST-unset}" >> "$STATE/mise-env.log"
 echo "${MISE_NO_CONFIG-unset}" >> "$STATE/mise-noconfig.log"
+echo "${MISE_OVERRIDE_CONFIG_FILENAMES-unset} ${MISE_GLOBAL_CONFIG_FILE-unset} ${MISE_CEILING_PATHS-unset}" >> "$STATE/mise-files.log"
 case "$1" in where|install) [ -z "$MISE_NO_CONFIG" ] && grep -q '^<<<<<<<' .config/mise/conf.d/agents-harness.toml 2>/dev/null && { echo "mise ERROR Invalid TOML in config file" >&2; exit 1; };; esac
 case "$1" in
 where) [ -f "$STATE/installed" ] && echo "$STATE/place" && exit 0; exit 1 ;;
@@ -2433,28 +2434,20 @@ fn a_derived_repository_asks_the_host_about_no_name_of_its_own_declarations() {
 
 #[test]
 fn harness_repo_installs_the_declared_tools_before_the_build_in_a_cloud_session() {
-    // The real declaration, so that a line the bootstrap's sed does not read fails here.
-    let tools = fs::read_to_string(repo_root().join("src/agents_harness/harness-tools.toml")).expect("declaration");
-    let parsed: toml::Table = tools.parse().expect("TOML");
-    let mut names: Vec<String> = parsed["tools"]
-        .as_table()
-        .expect("[tools]")
-        .iter()
-        .map(|(name, version)| format!("{name}@{}", version.as_str().expect("a plain version")))
-        .collect();
-    names.push("pipx:tmuxp@1.0.0".to_string());
-    names.sort();
-    // The table form (rust, with its components) is left to the second install.
-    let rust = "[tools]\nrust = { version = \"1.0.0\", profile = \"minimal\" }\n\"pipx:tmuxp\" = \"1.0.0\"\n";
+    // The two tracked declarations of this repository, which is public: mise reads these and nothing else while it asks
+    // the versions host.
+    let declared = [
+        ".config/mise/conf.d/harness-tools.toml",
+        ".config/mise/conf.d/rust-dev.toml",
+    ];
+    for rel in declared {
+        assert!(repo_root().join(rel).is_file(), "{rel} is not in this repository");
+    }
     for (label, extra, want) in [
         (
             "cloud",
             remote(),
-            vec![
-                call("install", "true", "1"),
-                call("install", "false", "unset"),
-                call(BUILD_CMD, "false", "unset"),
-            ],
+            vec![call("install", "true", "unset"), call(BUILD_CMD, "false", "unset")],
         ),
         ("not cloud", Vec::new(), vec![call(BUILD_CMD, "false", "unset")]),
     ] {
@@ -2465,18 +2458,20 @@ fn harness_repo_installs_the_declared_tools_before_the_build_in_a_cloud_session(
                 ..HARNESS
             },
         );
-        common::write(&fake.root, ".config/mise/conf.d/harness-tools.toml", &tools);
-        common::write(&fake.root, ".config/mise/conf.d/rust-dev.toml", rust);
         let done = fake.run_with(&["hook", "session-start-tools"], "{}", &fake.root, &extra);
-        // The first call's tools are compared as a set: the order is the file's.
-        let mut seen = calls(&fake);
-        if let Some((args, _, _)) = seen.iter_mut().find(|(_, host, _)| host == "true") {
-            let mut asked: Vec<&str> = args.split(' ').skip(1).collect();
-            asked.sort_unstable();
-            assert_eq!(asked, names, "{label}");
-            *args = "install".to_string();
-        }
-        assert_eq!(seen, want, "{label}: {}", trail(&done));
+        assert_eq!(calls(&fake), want, "{label}: {}", trail(&done));
+        let root = fake.root.canonicalize().expect("root");
+        let limited = format!(
+            "{} /nonexistent {}",
+            declared.join(":"),
+            root.parent().expect("parent").display()
+        );
+        let files = fake.log("mise-files.log");
+        assert_eq!(
+            files.first().map(|line| *line == limited),
+            Some(want.len() == 2),
+            "{label}: {files:?}"
+        );
         // A hook with a short timeout neither installs nor builds.
         let short = Fake::new(
             &format!("remote-short-{}", want.len()),

@@ -193,19 +193,34 @@ Claude Code on the web のセッション（環境変数 `CLAUDE_CODE_REMOTE` �
 - `hook session-start-tools` の、linter とカバレッジのツールのインストール。対象は実行ファイルに同梱した `src/agents_harness/harness-tools.toml` に
   ある名前だけで、バージョンは clone の mise の設定が求めるもの（無ければ同梱の値）を指定する。ほかの名前は、問い合わせない
   別の `mise install` でインストールする。
-- ハーネスのリポジトリの bootstrap が、ビルドの前に実行するインストール（`.config/mise/conf.d/harness-tools.toml` の行）。
 
 どれも `MISE_NO_CONFIG=1` を付け、ツールをバージョン付きで指定する。mise はインストールの後に設定のツール全体のバージョンを
 解決するので、設定を読ませると、リポジトリだけが宣言した名前も versions host に送るためである（mise 2026.12.22 で確認）。
 attestation の確認は省かない。
 
+ハーネスのリポジトリの bootstrap は、ビルドの前に、追跡する 2 つの宣言（`.config/mise/conf.d/harness-tools.toml` と
+`.config/mise/conf.d/rust-dev.toml`）のツールを、versions host に問い合わせる 1 回の `mise install` でインストールする。このリポジトリは
+公開なので、2 つのファイルの名前は公開の名前である。mise にはこの 2 つだけを読ませる（`MISE_OVERRIDE_CONFIG_FILENAMES`・
+存在しないファイルを指す `MISE_GLOBAL_CONFIG_FILE`・clone の親を指す `MISE_CEILING_PATHS`）。`rust` は component と target の指定を
+持つので、名前を並べる形でなくファイルを読ませる。`rust` のバージョンの一覧は、versions host を使わないと api.github.com から
+取得するので、クラウドではインストールできない（mise 2026.12.22 で確認）。この扱いはハーネスのリポジトリだけのもので、派生
+リポジトリの同じ名前のファイルは問い合わせない。
+
 `mise latest` は問い合わせないので、`Vaduz/agents-harness` を付けていないセッションでは最新の Release が分からず、自動の
 バージョンアップは行われない。
 
-`session-start` の timeout は 15 秒で、インストールもビルドも待てない。クラウドのセッションでは、bootstrap が
-`hook session-start` の開始時に `.git/` の下に印のファイルを置き、`harness` を起動する直前に消す。印が残っていれば、
-`hook session-start-tools` がインストールの後に `session-start` の内容を出して印を消す。bootstrap がかけた秒数も渡し、
-`session-start-tools` は自分の時間の予算から引く。
+`session-start`（timeout 15 秒）と `session-start-remote` は、mise のインストールもビルドも待てない。クラウドのセッションでは、
+bootstrap が 2 つのフックの開始時に clone の git ディレクトリ（linked worktree では、その worktree のもの）に印のファイルを置き、
+`harness` を起動する直前に消す。クラウドでないセッションは何も書かない。`hook session-start-tools` は、開始時に `harness` を
+起動できなかったときだけ印を読み、インストールの後に次のように行って印を消す。
+
+- `session-start-remote` の印があれば、`[node] install` を hook の残り時間の中で実行する。実行していないか、終わらないか、
+  失敗したときは、1 行で知らせて、手動で実行するコマンドを出す。
+- `session-start` の印があれば、`session-start` の内容を自分の出力に加える。
+
+開始時に `harness` を起動できた場合（cache されたコンテナなど）は、残った印を読まないので、同じ内容は 2 回出ない。bootstrap は
+自分がかけた秒数も渡し、`session-start-tools` は自分の時間の予算から引く。クラウドのセッションでは、bootstrap は mise のある
+ディレクトリを `harness` の PATH の後ろに加える。
 
 環境のネットワークの設定が `mise.run` か `mise-versions.jdx.dev` を拒むと、インストールできない。起動できないときの知らせと
 guard の deny は、この 2 つの host の名前を出す。

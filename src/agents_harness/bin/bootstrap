@@ -24,9 +24,8 @@ if [ -n "$harness" ]; then
   bin=$root/target/debug/harness fix="$root/src/agents_harness/bin/bootstrap install" forms="src/agents_harness/bin/bootstrap install|./src/agents_harness/bin/bootstrap install|$root/src/agents_harness/bin/bootstrap install|mise exec -- cargo build|cargo build" # install builds first and then points core.hooksPath
   [ -x "$bin" ] || fresh=1
   if [ -n "$long" ] && { [ ! -x "$bin" ] || [ -n "$(find "$root/crates" "$root/src/agents_harness" "$root/Cargo.toml" "$root/Cargo.lock" -name __pycache__ -prune -o -type f -newer "$bin" -print -quit 2>/dev/null)" ]; }; then
-    # In a cloud session, mise and the declared tools first: those from GitHub resolve only through the versions host there, and cargo build (host off) would fail on them.
-    # shellcheck disable=SC2046
-    [ -z "$cloud" ] || [ -z "$mise" ] || (cd "$root" && { MISE_USE_VERSIONS_HOST=true MISE_NO_CONFIG=1 "$mise" install $(sed -n 's/^"\{0,1\}\([^" =#]*\)"\{0,1\} *= *"\([0-9][0-9A-Za-z.]*\)" *$/\1@\2/p' .config/mise/conf.d/harness-tools.toml .config/mise/conf.d/rust-dev.toml); "$mise" install; } >&2) # This repository is public, so the names in both of its own tracked files may be asked
+    # In a cloud session the declared tools go in first, through the versions host: those from GitHub, and the version list of rust, resolve no other way there. This repository is public, so mise reads its two tracked files and nothing else.
+    [ -z "$cloud" ] || [ -z "$mise" ] || (cd "$root" && MISE_USE_VERSIONS_HOST=true MISE_OVERRIDE_CONFIG_FILENAMES=.config/mise/conf.d/harness-tools.toml:.config/mise/conf.d/rust-dev.toml MISE_GLOBAL_CONFIG_FILE=/nonexistent MISE_CEILING_PATHS=${root%/*} "$mise" install >&2)
     { [ -n "$mise" ] && (unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE; cd "$root" && "$mise" exec -- cargo build --quiet >&2); } || { if en; then echo "cannot build harness (mise is missing, or cargo build failed). To fix: $(how)"; else echo "harness を build できない（mise が無いか、cargo build が失敗した）。直し方: $(how)"; fi >&2; [ "$1" = hook ] || exit 1; }
   fi
 else

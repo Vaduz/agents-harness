@@ -448,11 +448,14 @@ guard の記録（guard.md）が持つ。
 - 症状（実測）: Claude Code on the web の新しいコンテナでは、SessionStart の hook は並行に起動し、`session-start` と
   `session-start-remote` は、`session-start-tools` が mise を入れる約 5.5 秒前に、起動できないという 1 行で終わった（2027-01-01、
   Claude Code 2.1.358）。インストールに成功しても、コンテナの最初のセッションには `session-start` の内容が出ない。
-- 決定: クラウドのセッションでは、bootstrap が `hook session-start` の開始時に `.git/` の下に印のファイルを置き、`harness` を
-  起動する直前に消す。`session-start-tools` は、インストールの後に印があれば `session-start` の内容を自分の出力に加えて印を
-  消す。印のパスは bootstrap だけが持ち、環境変数で `harness` に渡す。
-- 理由と却下した案: 印は `session-start` が `harness` まで届かなかったときだけ残るので、内容が 2 回出ることも欠けることも
-  ない（timeout で打ち切られた場合も残る）。却下した案: `session-start` がインストールを待つ（timeout は 15 秒で、ハーネスの
-  リポジトリはビルドに 2 分かかる）。`session-start-tools` が毎回 `session-start` の内容を出す（2 回出る）。mise が起動時に
-  無かったかで `session-start-tools` が判断する（`session-start` が実際に届いたかは分からない）。
+- 決定: クラウドのセッションでは、bootstrap が `hook session-start` と `hook session-start-remote` の開始時に git ディレクトリに
+  印のファイルを置き、`harness` を起動する直前に消す。`session-start-tools` は、自分の開始時に `harness` を起動できなかった
+  ときだけ、インストールの後に印を読んで消し、`session-start` の内容を自分の出力に加え、`[node] install` を hook の残り時間の
+  中で実行する。印のパスは bootstrap だけが持ち、環境変数で `harness` に渡す。
+- 理由と却下した案: 印は `harness` まで届かなかったフックの分だけが残る。cache されたコンテナに残った印は、開始時に
+  `harness` を起動できる起動では読まないので、内容が 2 回出ない。`session-start` が印を消した後に timeout で打ち切られた
+  場合は、その内容は出ない。却下した案: `session-start` がインストールを待つ（timeout は 15 秒で、ハーネスのリポジトリは
+  ビルドに 1 分以上かかる）。`session-start-tools` が毎回 `session-start` の内容を出す（2 回出る）。mise が起動時に無かったかだけで
+  `session-start-tools` が判断する（`session-start` が実際に届いたかは分からない）。`.git/` の下に固定で書く（linked
+  worktree では `.git` がファイル）。
 - 出どころ: 2027-01-01。案は Worker が出した。
