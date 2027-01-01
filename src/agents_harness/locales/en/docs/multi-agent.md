@@ -258,7 +258,7 @@ The cloud session runs `[node] install` (when there is one) and `[tasks] push_ch
 clone, and the commands of `--also`. The settings of the commit of the pull request are not read. Add to `--also` those of
 the "how to confirm" items of the Issue whose outcome one command line decides.
 
-Read the result by the exit code.
+When `request` ends with 1, it has asked for nothing: follow what it prints. Read the result by the exit code of `wait`.
 
 - 0: every command ended with 0, on the reported commit. Read the lines of the output about what did not run, and confirm
   on your own machine the results a cloud run cannot give.
