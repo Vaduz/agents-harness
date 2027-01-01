@@ -1985,8 +1985,11 @@ fn first_session_points_hooks_path_after_a_slow_install() {
         .collect();
     // As in the wiring, launch the 2 SessionStart hooks in parallel.
     let (start, tools) = std::thread::scope(|scope| {
-        let start = scope.spawn(|| session_hook(&env, &clone, "session-start", SHORT_HOOK));
-        let tools = scope.spawn(|| session_hook(&env, &clone, "session-start-tools", LONG_HOOK));
+        let start =
+            crate::common::parallel::spawn_named(scope, || session_hook(&env, &clone, "session-start", SHORT_HOOK));
+        let tools = crate::common::parallel::spawn_named(scope, || {
+            session_hook(&env, &clone, "session-start-tools", LONG_HOOK)
+        });
         (
             start.join().expect("the session-start thread panicked"),
             tools.join().expect("the session-start-tools thread panicked"),

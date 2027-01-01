@@ -270,6 +270,11 @@ fn run_orphaned(scratch: &Scratch, args: &str, env: &[(&str, &str)]) -> (i32, St
 fn sandbox_hint_only_with_codex_thread() {
     // The marker of a Codex sandbox (the conversation id variable exists but walking up the parents finds nothing). The
     // reason is added only in that case.
+    // Without `/proc`, restart refuses before it looks for the agent.
+    let proc = Path::new("/proc/self/cmdline").is_file();
+    if !common::not_run::have(&[("/proc", proc)], "the sandbox marker pair") {
+        return;
+    }
     let scratch = Scratch::new("restart-orphan");
     let pane: &[(&str, &str)] = &[
         ("TMUX", "/nonexistent,1,0"),
@@ -349,7 +354,7 @@ fn restarts_claude_in_the_same_pane() {
     // The --check flow waits longer than the delay to see that nothing restarts, and it does not depend on the flows after it. So it runs at the same time as them, in a pane of its own
     // server (own directory and own socket), and the restart flows run in the pane of `server`.
     std::thread::scope(|scope| {
-        let check = scope.spawn(|| {
+        let check = crate::common::parallel::spawn_named(scope, || {
             let Some(checked) = Server::new("restart-pane-check") else {
                 return;
             };
@@ -1991,7 +1996,7 @@ fn leftovers_after_kill() {
     std::thread::scope(|scope| {
         for (index, row) in rows.into_iter().enumerate() {
             let base = scratch.path.as_path();
-            scope.spawn(move || kill_held(base, index, row));
+            crate::common::parallel::spawn_named(scope, move || kill_held(base, index, row));
         }
     });
 }
@@ -2938,10 +2943,10 @@ fn clear_fails_when_the_screen_stays_open() {
 fn closed_with_clear_says_the_cause_when_the_profile_cannot_be_applied_and_fails_when_the_users_settings_changed() {
     // Each scene has a server of its own, so they are run at the same time.
     std::thread::scope(|scope| {
-        scope.spawn(clear_warns_when_no_picker_is_drawn);
-        scope.spawn(clear_warns_when_the_settings_cannot_give_a_profile);
-        scope.spawn(clear_fails_when_the_users_settings_changed);
-        scope.spawn(clear_fails_when_the_screen_stays_open);
+        crate::common::parallel::spawn_named(scope, clear_warns_when_no_picker_is_drawn);
+        crate::common::parallel::spawn_named(scope, clear_warns_when_the_settings_cannot_give_a_profile);
+        crate::common::parallel::spawn_named(scope, clear_fails_when_the_users_settings_changed);
+        crate::common::parallel::spawn_named(scope, clear_fails_when_the_screen_stays_open);
     });
 }
 

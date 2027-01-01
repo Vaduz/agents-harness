@@ -202,7 +202,7 @@ pub struct ClosedMise {
 }
 
 impl ClosedMise {
-    /// None if mise is absent (the caller reports that it did not run).
+    /// None if mise is absent, after saying that `label` is not run (`not_run`): the caller only returns.
     pub fn new(label: &str) -> Option<Self> {
         let Some(mise) = find_mise() else {
             not_run::tool("mise", label);

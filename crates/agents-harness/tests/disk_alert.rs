@@ -153,7 +153,7 @@ fn a_watch_on_a_nearly_full_disk_tells_the_organizer_once_and_one_on_a_free_disk
     let screen = free_watch.text();
     // Both at the same time: a watch takes about a second to end.
     std::thread::scope(|scope| {
-        scope.spawn(|| stop(watch));
+        crate::common::parallel::spawn_named(scope, || stop(watch));
         stop(free_watch);
     });
     assert!(told && from_harness.len() == 1, "{from_harness:?}");

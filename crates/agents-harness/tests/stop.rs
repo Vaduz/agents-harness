@@ -387,7 +387,7 @@ fn leftovers_after_kill() {
     std::thread::scope(|scope| {
         for (index, (label, watched)) in rows.into_iter().enumerate() {
             let base = scratch.path.as_path();
-            scope.spawn(move || {
+            crate::common::parallel::spawn_named(scope, move || {
                 let file = base.join(format!("held-{index}.dir"));
                 let log = base.join(format!("held-{index}.log"));
                 let filter = watchdog::exact_name(module_path!(), "held_scene");

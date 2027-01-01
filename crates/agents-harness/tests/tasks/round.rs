@@ -402,7 +402,7 @@ fn world_with_settings(label: &str, config: &str) -> Option<(World, Agent, Agent
 fn the_bodies_of_a_round_are_english_unless_the_repository_writes_ja_for_the_messages() {
     // The two rounds are in worlds of their own and run at the same time.
     std::thread::scope(|scope| {
-        scope.spawn(round_in_english);
+        crate::common::parallel::spawn_named(scope, round_in_english);
         round_in_japanese();
     });
 }

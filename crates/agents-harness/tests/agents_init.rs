@@ -122,7 +122,7 @@ struct Lab {
 }
 
 impl Lab {
-    /// None if mise is absent (the caller reports one line and skips).
+    /// None if mise is absent (`ClosedMise::new` says so).
     fn new(label: &str) -> Option<Lab> {
         let mut mise = ClosedMise::new(label)?;
         // Resolving the latest Release needs a network, so every group sees the running version as the latest unless it
@@ -1429,7 +1429,7 @@ fn seeded_trees_pass_the_document_checks_in_each_language() {
     std::thread::scope(|scope| {
         for (lang, head) in [("ja", "# <プロジェクト名>\n"), ("en", "# (Project name)\n")] {
             let (lab, running) = (&lab, &running);
-            scope.spawn(move || seeded_tree_passes(lab, running, lang, head));
+            crate::common::parallel::spawn_named(scope, move || seeded_tree_passes(lab, running, lang, head));
         }
     });
 

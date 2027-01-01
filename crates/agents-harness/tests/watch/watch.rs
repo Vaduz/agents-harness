@@ -1290,7 +1290,10 @@ impl Streaming {
 /// Runs `run` on each of `cases` at the same time, each with its own scratch directory and its own watch, and ends when all have ended. A panic in one is raised again here, with its message.
 fn together<T: Copy + Send + Sync>(cases: &[T], run: impl Fn(T) + Sync) {
     std::thread::scope(|scope| {
-        let runs: Vec<_> = cases.iter().map(|case| scope.spawn(|| run(*case))).collect();
+        let runs: Vec<_> = cases
+            .iter()
+            .map(|case| crate::common::parallel::spawn_named(scope, || run(*case)))
+            .collect();
         for run in runs {
             if let Err(panic) = run.join() {
                 std::panic::resume_unwind(panic);

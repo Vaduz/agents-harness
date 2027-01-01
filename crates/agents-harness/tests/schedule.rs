@@ -88,9 +88,10 @@ impl Site {
             .stderr(Stdio::piped())
             .spawn()
             .ok()?;
-        std::io::Write::write_all(child.stdin.as_mut()?, typed.as_bytes()).ok()?;
+        // Only a `script` that does not start means that it is missing.
+        std::io::Write::write_all(child.stdin.as_mut().expect("stdin"), typed.as_bytes()).expect("the typed answers");
         drop(child.stdin.take());
-        let output = child.wait_with_output().ok()?;
+        let output = child.wait_with_output().expect("cannot wait for script");
         Some((output.status.code().unwrap_or(-1), text(&output.stdout)))
     }
 

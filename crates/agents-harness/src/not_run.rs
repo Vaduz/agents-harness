@@ -63,17 +63,18 @@ impl Record {
 fn write(kind: Kind, thing: &str, what: &str) {
     use std::io::Write as _;
 
-    match kind {
-        Kind::Tool => eprintln!("{what}: not run because {thing} is missing"),
-        Kind::Case => eprintln!("{what}: not run because this machine cannot set up the case ({thing})"),
-    }
-    let Some(path) = std::env::var_os(RECORD_ENV) else {
-        return;
-    };
     let record = Record {
         kind,
         thing: thing.to_string(),
         test: std::thread::current().name().unwrap_or("?").to_string(),
+    };
+    let test = &record.test;
+    match kind {
+        Kind::Tool => eprintln!("{test}: {what}: not run because {thing} is missing"),
+        Kind::Case => eprintln!("{test}: {what}: not run because this machine cannot set up the case ({thing})"),
+    }
+    let Some(path) = std::env::var_os(RECORD_ENV) else {
+        return;
     };
     // One write of one line to a file opened for appending, so that tests that run side by side do not mix their lines.
     let written = std::fs::OpenOptions::new()

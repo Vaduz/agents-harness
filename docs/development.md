@@ -216,7 +216,7 @@ src/agents_harness/bin/bootstrap check --harness
   - `<道具> が無いので実行していないテスト: N 件（…）` — 道具が無い。括弧の中は、テストの実行ファイルごとの件数。道具を入れると行が消える。
   - `この環境では作れないので実行していないテスト（<理由>）: N 件（…）` — 道具は揃っていて、その場合の状況をこのマシンでは作れない
     （例: mise が bootstrap の探す固定の場所にある）。
-  - テストの名前と、テストごとの理由は、`mise exec -- cargo test --workspace -- --nocapture 2>&1 | grep ': not run because'` で出力する。
+  - テストの名前と、テストごとの理由は、`mise exec -- cargo test --workspace --no-fail-fast -- --nocapture 2>&1 | grep ': not run because'` で出力する。
     1 つの実行ファイルだけなら `--test <名前>` を付ける。
   - テストを省くときは、自分で出力せず、`crates/agents-harness/src/not_run.rs` の `tool`・`case`・`have` を呼ぶ（テストは
     `common::not_run`、`src/` の単体テストは `crate::not_run`）。自分で出力すると `crates/agents-harness/tests/not_run_lines.rs` が失敗する。

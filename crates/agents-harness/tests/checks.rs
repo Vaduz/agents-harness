@@ -1044,9 +1044,9 @@ fn on_a_terminal_the_region_is_rewritten_and_off_a_terminal_no_escape_sequence_i
     // The piped run and the -q run share nothing but the clone, in which `check` only appends to the log of the times (this
     // test does not read it), so all three run at the same time.
     let (piped, screen, quiet) = std::thread::scope(|scope| {
-        let piped = scope.spawn(|| text(&run(&repo, &[]).stdout));
-        let screen = scope.spawn(|| run_on_terminal_until_redrawn(&gated));
-        let quiet = scope.spawn(|| run_on_terminal(&repo, "-q"));
+        let piped = crate::common::parallel::spawn_named(scope, || text(&run(&repo, &[]).stdout));
+        let screen = crate::common::parallel::spawn_named(scope, || run_on_terminal_until_redrawn(&gated));
+        let quiet = crate::common::parallel::spawn_named(scope, || run_on_terminal(&repo, "-q"));
         (
             piped.join().expect("the pipe run panicked"),
             screen.join().expect("the terminal run panicked"),
