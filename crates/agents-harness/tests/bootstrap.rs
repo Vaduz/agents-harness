@@ -2356,6 +2356,28 @@ fn a_cloud_session_turns_the_versions_host_off_in_the_global_settings_of_mise() 
     }
 }
 
+/// A value already in mise's global file is seen without starting mise, which every CLI call would pay for. A commented line is
+/// no value.
+#[test]
+fn a_cloud_session_reads_the_global_file_of_mise_before_asking_mise() {
+    for (label, body, asked) in [
+        ("written", "[settings]\nuse_versions_host = false\n", false),
+        ("another-value", "[settings]\n  use_versions_host=true\n", false),
+        ("commented", "[settings]\n# use_versions_host = false\n", true),
+    ] {
+        let fake = Fake::new(&format!("remote-file-{label}"), DERIVED);
+        common::write(&fake.scratch.path.join("home"), ".config/mise/config.toml", body);
+        let done = fake.run_with(&["version"], "", &fake.root, &remote());
+        let seen = calls(&fake);
+        assert_eq!(
+            seen.iter().any(|(args, _, _)| args.starts_with("/ settings")),
+            asked,
+            "{label}: {seen:?} {}",
+            trail(&done)
+        );
+    }
+}
+
 /// The hosts in the list of docs/distribution.md of what a cloud session has to allow: the names written before the dash of each
 /// item.
 fn documented_cloud_hosts() -> Vec<String> {

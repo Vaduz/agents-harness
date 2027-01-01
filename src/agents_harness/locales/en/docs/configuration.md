@@ -220,7 +220,15 @@ The runner does not depend on any language
 
 In a cloud session (the environment variable `CLAUDE_CODE_REMOTE` is `true`), the command of `[node] install` cannot install
 a mise tool that uses the GitHub API (`bun`, a `github:` tool and so on). The harness runs the command with the versions
-host off, and the GitHub API of a cloud session answers only for the repositories attached to the session.
+host off, and the GitHub API of a cloud session answers only for the repositories attached to the session. There are two
+ways out, and neither needs a repository attached to the session.
+
+- Accept that tool names are sent to mise-versions.jdx.dev, and write `MISE_USE_VERSIONS_HOST=true mise install <tool>` in
+  the command. It sends the name of every tool the repository declares, private ones included. To send the name of one
+  public tool only, write `MISE_USE_VERSIONS_HOST=true MISE_NO_CONFIG=1 mise install <tool>@<version>`. Setting
+  `MISE_USE_VERSIONS_HOST=true` in the environment variables of the cloud environment does not reach this command,
+  because the harness overrides it with `false`.
+- Use a tool that does not come from GitHub.
 
 `[github] workflows` chooses whether to use the CI workflow that the harness manages
 (`.github/workflows/harness-checks.yml`).

@@ -86,7 +86,18 @@ pub fn main() -> i32 {
     };
     let status = shell(root, &install).stdout(stdout).status();
     match status {
-        Ok(status) => status.code().unwrap_or(1),
+        Ok(status) => {
+            if !status.success() {
+                eprintln!(
+                    "{}",
+                    msg!(
+                        "session_start_remote.see_tools",
+                        "[node] install が失敗した。GitHub から取得するツールをインストールできないときは {ref:src/agents_harness/docs/configuration.md#github-と-node-の節}"
+                    )
+                );
+            }
+            status.code().unwrap_or(1)
+        }
         Err(err) => {
             eprintln!(
                 "{}",
@@ -137,7 +148,7 @@ pub fn catch_up(root: &Path, seconds: u64) -> String {
     };
     msg!(
         "session_start_remote.by_hand",
-        "[node] install を終えていない（{why}）。手動で実行する: {install}",
+        "[node] install を終えていない（{why}）。手動で実行する: {install}。GitHub から取得するツールをインストールできないときは {ref:src/agents_harness/docs/configuration.md#github-と-node-の節}",
         why = why,
         install = install
     )

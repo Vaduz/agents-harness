@@ -181,6 +181,25 @@ fn generic_rows() {
 }
 
 #[test]
+fn the_cloud_install_commands_pass_in_a_plain_clone_and_in_one_that_uses_the_harness() {
+    let scratch = Scratch::new("guard-cloud-install");
+    let plain = tree(&scratch);
+    let other = Scratch::new("guard-cloud-install-derived");
+    let derived = tree(&other);
+    write(
+        &derived,
+        common::CONF_D,
+        "[tools]\n\"github:Vaduz/agents-harness\" = \"v3.1.0\"\n",
+    );
+    write(&derived, ".agents/harness/bin/bootstrap", "#!/bin/sh\n");
+    for lang in LANGS {
+        for root in [&plain, &derived] {
+            expect_rows(lang, root, guard_table::CLOUD_INSTALL, &[]);
+        }
+    }
+}
+
+#[test]
 fn file_tool_and_apply_patch_rows() {
     let scratch = Scratch::new("guard-files");
     let root = tree(&scratch);

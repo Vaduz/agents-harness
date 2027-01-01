@@ -5,6 +5,24 @@
 #![allow(dead_code)]
 
 /// (expected, command) — rules that do not depend on the settings (GENERIC_CASES).
+/// The install commands the harness prints in a cloud session (→ docs/distribution.md#クラウドのセッション) pass, and the same
+/// variables in front of a forbidden command do not hide it. Run in a plain clone and in one that uses the harness.
+pub const CLOUD_INSTALL: &[(&str, &str)] = &[
+    (
+        "allow",
+        "MISE_USE_VERSIONS_HOST=true MISE_NO_CONFIG=1 mise install uv@0.14 yamllint@1.38",
+    ),
+    (
+        "allow",
+        "MISE_USE_VERSIONS_HOST=true MISE_NO_CONFIG=1 mise install uv@0.14 && mise install rust",
+    ),
+    (
+        "allow",
+        "MISE_USE_VERSIONS_HOST=true MISE_NO_CONFIG=1 mise install --force github:Vaduz/agents-harness@v3.1.0",
+    ),
+    ("deny", "MISE_USE_VERSIONS_HOST=true MISE_NO_CONFIG=1 git add -A"),
+];
+
 pub const GENERIC: &[(&str, &str)] = &[
     ("deny", "git add -A"),
     ("deny", "git add ."),
@@ -94,21 +112,6 @@ pub const GENERIC: &[(&str, &str)] = &[
     ("allow", "echo 'mise exec -- git add -A'"),
     ("allow", "git commit -m 'mise exec -- git add -A' -- a.md"),
     ("allow", "env -i FOO=1 ls"),
-    // The install commands the harness prints in a cloud session (→ docs/distribution.md#クラウドのセッション) pass, and the
-    // same variables in front of a forbidden command do not hide it.
-    (
-        "allow",
-        "MISE_USE_VERSIONS_HOST=true MISE_NO_CONFIG=1 mise install uv@0.14 yamllint@1.38",
-    ),
-    (
-        "allow",
-        "MISE_USE_VERSIONS_HOST=true MISE_NO_CONFIG=1 mise install uv@0.14 && mise install rust",
-    ),
-    (
-        "allow",
-        "MISE_USE_VERSIONS_HOST=true MISE_NO_CONFIG=1 mise install --force github:Vaduz/agents-harness@v3.1.0",
-    ),
-    ("deny", "MISE_USE_VERSIONS_HOST=true MISE_NO_CONFIG=1 git add -A"),
     ("allow", "mise exec -- echo git add -A"),
     ("ask", "git push --force origin main"),
     ("ask", "git push -f origin main"),

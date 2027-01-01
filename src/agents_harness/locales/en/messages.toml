@@ -814,9 +814,13 @@ text = "first 8 characters of the session id"
 source = "6b73471f79ed"
 text = "task"
 
+[session_start_remote.see_tools]
+source = "dbe44bc09358"
+text = "[node] install failed. If a tool that comes from GitHub cannot be installed, see {ref:src/agents_harness/docs/configuration.md#github-と-node-の節}"
+
 [session_start_remote.by_hand]
-source = "6dfab1fe59e8"
-text = "[node] install was not completed ({why}). Run it by hand: {install}"
+source = "616f333a8988"
+text = "[node] install was not completed ({why}). Run it by hand: {install}. If a tool that comes from GitHub cannot be installed, see {ref:src/agents_harness/docs/configuration.md#github-と-node-の節}"
 
 [session_start_remote.cut_off]
 source = "ab408bda056b"

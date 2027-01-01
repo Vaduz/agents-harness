@@ -158,7 +158,14 @@ seed の適用の記録（`.config/agent-harness-template.toml`）の `declined`
 
 クラウドのセッション（環境変数 `CLAUDE_CODE_REMOTE` が `true`）では、`[node] install` のコマンドの中で、GitHub の API を使う mise の
 ツール（`bun`、`github:` のツールなど）をインストールできない。ハーネスは versions host を無効にした環境でコマンドを実行し、
-クラウドのセッションの GitHub の API は、セッションに付けたリポジトリにしか応答しないためである。
+クラウドのセッションの GitHub の API は、セッションに付けたリポジトリにしか応答しないためである。対処は 2 つあり、どちらも
+リポジトリをセッションに付けなくてよい。
+
+- ツールの名前を mise-versions.jdx.dev に送ることを受け入れて、コマンドの中で `MISE_USE_VERSIONS_HOST=true mise install <ツール>` と
+  書く。private のものを含め、リポジトリが宣言するすべてのツールの名前を送る。1 つの公開のツールの名前だけを送るときは、
+  `MISE_USE_VERSIONS_HOST=true MISE_NO_CONFIG=1 mise install <ツール>@<バージョン>` と書く。クラウドの環境の環境変数に
+  `MISE_USE_VERSIONS_HOST=true` を設定しても、ハーネスが `false` に上書きするので、このコマンドには届かない。
+- GitHub から取得しないツールを使う。
 
 `[github] workflows` は、ハーネスが管理する CI の workflow（`.github/workflows/harness-checks.yml`）を使うかを選ぶ。
 

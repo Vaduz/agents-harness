@@ -246,11 +246,13 @@ bootstrap がクラウドのセッションの mise のグローバルの設定�
 [docs/decisions/sync.md / クラウドのセッションでは mise のグローバルの設定で versions host を無効にする](./decisions/sync.md#クラウドのセッションでは-mise-のグローバルの設定で-versions-host-を無効にする)）。
 
 - 書くのは、CLI と `hook session-start-tools` の呼び出しで、mise を見つけるかインストールした直後、どのインストールよりも前である。
-- `mise settings ls` を `/` で実行して `use_versions_host` の値が出れば、書かない。ユーザか環境の setup script が書いた値は残る。
+- グローバルの設定ファイルか、`/` で実行した `mise settings ls` に `use_versions_host` の値があれば、書かない。ユーザか環境の setup script が書いた値は残る。
 - 書けないときは、標準エラー出力に 1 行出して、呼び出しを続ける。
 - 上に挙げたインストールは `MISE_USE_VERSIONS_HOST=true` を付けるので、この設定より優先される。
-- 値が書かれた後の呼び出しでは `mise settings ls` の 1 回が増える。所要時間は中央値 5.1 ミリ秒、最大 7.0 ミリ秒だった（mise 2026.12.22、
-  WSL2、30 回、2027-01-01。クラウドのセッションでは測っていない）。guard などの timeout が短いフックでは呼ばない。
+- 値が書かれた後の呼び出しは、mise のグローバルの設定ファイル（`config.toml`）にキーがあることを読むだけで、mise を起動しない。
+  キーがほかの設定ファイルにあるときは、`mise settings ls` を実行する。`bootstrap version` の所要時間の中央値は、この処理が無い形で
+  31.3 ミリ秒、毎回 `mise settings ls` を実行する形で 36.2 ミリ秒、ファイルを先に読む形で 31.7 ミリ秒だった（mise 2026.12.22、WSL2、
+  各 30 回、2027-01-01。クラウドのセッションでは測っていない）。guard などの timeout が短いフックでは読まない。
 - クラウドでないセッションでは書かない。
 
 このため、クラウドのセッションのエージェントのシェルでは、GitHub の API を使うツールを素の `mise install` でインストールできない。
@@ -261,15 +263,19 @@ api.github.com を拒む proxy の下で確認した結果は次のとおりで�
   `yamllint` は `uv` が無いので失敗した。
 - 成功した — `node`・`go`・`zig`・`npm:prettier`。
 
+`[node] install` のコマンド（`hook session-start-remote` が実行する）と、`harness` が起動するほかのコマンドは、versions host が
+`false` の環境を受け継ぐ。新しいコンテナの `[node] install` が GitHub から取得するツールを mise でインストールすると失敗するのは、
+この設定を書く前も同じである。環境変数の `MISE_USE_VERSIONS_HOST` は、bootstrap が `false` に上書きするので、`[node] install` には
+届かない。対処は 2 つあり、どちらもリポジトリをセッションに付けなくてよい（→
+[src/agents_harness/docs/configuration.md](../src/agents_harness/docs/configuration.md#github-と-node-の節)）。
+
+- 名前を送ることを受け入れて、コマンドの中で `MISE_USE_VERSIONS_HOST=true` を付ける。
+- GitHub から取得しないツールを使う。
+
 名前を versions host に送ることを受け入れる人は、クラウドの環境の環境変数に `MISE_USE_VERSIONS_HOST=true` を設定する。変数は設定
 ファイルより優先されるので、エージェントのシェルの mise は、リポジトリが宣言するツール全体の名前を送る。ハーネスが起動する mise は
 `false` のままである。1 つの公開のツールの名前だけを送るときは、`MISE_USE_VERSIONS_HOST=true MISE_NO_CONFIG=1 mise install <ツール>@<バージョン>`
 を実行する。
-
-`[node] install` のコマンド（`hook session-start-remote` が実行する）と、`harness` が起動するほかのコマンドは、versions host が
-`false` の環境を受け継ぐ。コマンドの中で GitHub の API を使うツールをインストールする（`mise install bun && bun install` など）と、
-クラウドのセッションでは失敗する。そのツールがハーネスの宣言にあれば、コマンドに
-`MISE_USE_VERSIONS_HOST=true MISE_NO_CONFIG=1 mise install <ツール>@<バージョン>` の形で書く。
 
 次の場合は、名前が送られる。
 
