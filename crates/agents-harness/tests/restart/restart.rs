@@ -187,7 +187,6 @@ fn stops_when_the_harness_is_not_the_pinned_version() {
     let args = ["restart", "--resume", "--check"];
     // Failing example: the pinned location holds another version (a pane whose PATH points at an older harness).
     let Some(other) = common::ClosedMise::new("restart-pinned-other") else {
-        eprintln!("no mise, so the pair for restart of a harness that differs from the pinned version is not run");
         return;
     };
     let tree = common::DerivedTree::build(&other, "v9.9.0");
@@ -282,8 +281,9 @@ fn sandbox_hint_only_with_codex_thread() {
     let (code, out, agent) = run_orphaned(&scratch, "--new --check", pane);
     let (thread_code, thread_out, thread_agent) = run_orphaned(&scratch, "--new --check", &with_thread);
     if agent || thread_agent {
-        eprintln!(
-            "cannot make it parentless (the subreaper is a descendant of the agent), so the sandbox marker pair is not run"
+        common::not_run::case(
+            "the process cannot be made parentless: an agent is above it",
+            "the sandbox marker pair",
         );
         return;
     }
@@ -1966,8 +1966,7 @@ fn kill_held(base: &Path, index: usize, (label, watched, group): (&str, bool, bo
 
 #[test]
 fn leftovers_after_kill() {
-    if Command::new("tmux").arg("-V").output().is_err() {
-        eprintln!("no tmux, so the pair for cleanup when the decision table ends midway is not run");
+    if !common::tmux::have_tmux("the pair for cleanup when the decision table ends midway") {
         return;
     }
     let scratch = Scratch::new("restart-held");

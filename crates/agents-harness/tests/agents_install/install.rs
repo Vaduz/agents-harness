@@ -25,7 +25,6 @@ const WHO: &str = "install-cases";
 #[test]
 fn install_uses_the_placed_version_and_does_not_fetch() {
     let Some(mise) = ClosedMise::new("install") else {
-        eprintln!("no mise, so the install set is not run");
         return;
     };
     let tree = DerivedTree::build(&mise, "v0.0.1");
@@ -64,7 +63,6 @@ fn install_uses_the_placed_version_and_does_not_fetch() {
 #[test]
 fn install_refuses_without_a_pin_and_in_the_harness_repo() {
     let Some(mise) = ClosedMise::new("install-none") else {
-        eprintln!("no mise, so the install set is not run");
         return;
     };
     let tree = DerivedTree::build(&mise, "v0.0.1");
@@ -263,7 +261,6 @@ fn tree_at_running(mise: &ClosedMise, template: bool) -> DerivedTree<'_> {
 #[test]
 fn install_after_init_writes_nothing_and_updates_stale_seeds() {
     let Some(mise) = ClosedMise::new("install-template") else {
-        eprintln!("no mise, so the install set is not run");
         return;
     };
     let bundle = Bundle::read();
@@ -357,7 +354,6 @@ fn install_after_init_writes_nothing_and_updates_stale_seeds() {
 #[test]
 fn install_leaves_a_tree_without_a_record_alone() {
     let Some(mise) = ClosedMise::new("install-no-record") else {
-        eprintln!("no mise, so the install set is not run");
         return;
     };
     let tree = tree_at_running(&mise, false);
@@ -394,7 +390,6 @@ fn install_leaves_a_tree_without_a_record_alone() {
 #[test]
 fn install_sets_nothing_up_while_the_pin_file_has_a_conflict_mark() {
     let Some(mise) = ClosedMise::new("install-conflict") else {
-        eprintln!("no mise, so the install set is not run");
         return;
     };
     let tree = tree_at_running(&mise, true);
@@ -439,7 +434,6 @@ fn install_sets_nothing_up_while_the_pin_file_has_a_conflict_mark() {
 #[test]
 fn install_exits_1_while_a_unit_cannot_be_applied() {
     let Some(mise) = ClosedMise::new("install-error") else {
-        eprintln!("no mise, so the install set is not run");
         return;
     };
     let tree = tree_at_running(&mise, false);
@@ -478,7 +472,6 @@ fn install_exits_1_while_a_unit_cannot_be_applied() {
 #[test]
 fn install_hands_the_template_to_the_pinned_executable() {
     let Some(mise) = ClosedMise::new("install-handover") else {
-        eprintln!("no mise, so the install set is not run");
         return;
     };
     let tree = tree_at_running(&mise, true);
@@ -539,7 +532,6 @@ fn install_hands_the_template_to_the_pinned_executable() {
 #[test]
 fn install_stages_what_the_pinned_executable_applied() {
     let Some(mise) = ClosedMise::new("install-handover-stages") else {
-        eprintln!("no mise, so the install set is not run");
         return;
     };
     let tree = tree_at_running(&mise, true);
@@ -573,7 +565,6 @@ fn install_stages_what_the_pinned_executable_applied() {
 #[test]
 fn install_exits_1_when_the_pinned_executable_fails_to_apply() {
     let Some(mise) = ClosedMise::new("install-handover-fails") else {
-        eprintln!("no mise, so the install set is not run");
         return;
     };
     let tree = tree_at_running(&mise, true);
@@ -619,7 +610,6 @@ fn install_exits_1_when_the_pinned_executable_fails_to_apply() {
 #[test]
 fn install_applies_nothing_when_the_record_cannot_be_read() {
     let Some(mise) = ClosedMise::new("install-broken-record") else {
-        eprintln!("no mise, so the install set is not run");
         return;
     };
     let tree = tree_at_running(&mise, true);
@@ -683,7 +673,6 @@ fn hooks_path(root: &Path) -> String {
 #[test]
 fn install_in_a_cloud_session_says_the_difference_and_writes_nothing() {
     let Some(mise) = ClosedMise::new("install-cloud") else {
-        eprintln!("no mise, so the install set is not run");
         return;
     };
     let tree = tree_at_running(&mise, true);
@@ -741,7 +730,6 @@ const PAST_README: &str = include_str!("../fixtures/seed_past/directories.md.pas
 #[test]
 fn install_in_a_cloud_session_exits_0_and_leaves_no_conflict_result() {
     let Some(mise) = ClosedMise::new("install-cloud-conflict") else {
-        eprintln!("no mise, so the install set is not run");
         return;
     };
     // A seed that conflicts: the record names the past version, and the repository has rewritten the line that the
@@ -807,7 +795,6 @@ fn install_in_a_cloud_session_exits_0_and_leaves_no_conflict_result() {
 #[test]
 fn install_reports_a_file_of_another_version_and_a_merge_over_another_base() {
     let Some(mise) = ClosedMise::new("install-other-version") else {
-        eprintln!("no mise, so the install set is not run");
         return;
     };
     // The record names a version that is neither in the ledger nor readable, so nothing shows that a base is at least

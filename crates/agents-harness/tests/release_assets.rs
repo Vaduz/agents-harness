@@ -754,6 +754,7 @@ fn refusals_write_nothing() {
 #[test]
 fn version_mismatch_removes_assets() {
     if !cfg!(any(target_arch = "x86_64", target_arch = "aarch64")) {
+        common::not_run::case("no target for this architecture", "the run of a version mismatch");
         return;
     }
     let tree = tree(true);

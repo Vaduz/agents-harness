@@ -62,7 +62,7 @@ fn dir_arg(dir: &Path) -> String {
 #[test]
 fn a_bun_that_succeeds_passes_in_each_language() {
     if find_mise().is_none() {
-        eprintln!("no mise, so the check-derived set is not run");
+        common::not_run::tool("mise", "the check-derived set");
         return;
     }
     // The two languages build separate clones and share nothing, so they are launched at the same time.
@@ -92,7 +92,7 @@ fn a_bun_that_succeeds_passes_in_each_language() {
 #[test]
 fn a_bun_that_fails_to_install_fails_only_the_node_stage() {
     if find_mise().is_none() {
-        eprintln!("no mise, so the check-derived set is not run");
+        common::not_run::tool("mise", "the check-derived set");
         return;
     }
     // The two bun scripts build separate clones and share nothing, so they are launched at the same time.
@@ -141,7 +141,7 @@ fn a_bun_that_fails_to_install_fails_only_the_node_stage() {
 #[test]
 fn broken_executables_fail_at_the_stage_they_break() {
     if find_mise().is_none() {
-        eprintln!("no mise, so the check-derived set is not run");
+        common::not_run::tool("mise", "the check-derived set");
         return;
     }
     // The two executables build separate clones and share nothing, so they are launched at the same time.

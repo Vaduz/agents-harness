@@ -122,16 +122,21 @@ pub fn proc_start_ticks(pid: impl std::fmt::Display) -> String {
         .to_string()
 }
 
-/// Whether every tool in `names` answers `--version`.
-pub fn have_tools(names: &[&str]) -> bool {
-    names.iter().all(|name| {
-        Command::new(name)
-            .arg("--version")
-            .stdout(Stdio::null())
-            .stderr(Stdio::null())
-            .status()
-            .is_ok()
-    })
+/// Whether every tool in `names` answers `--version`. Each one that does not is said (`what` is what is then not run).
+pub fn have_tools(names: &[&str], what: &str) -> bool {
+    let found: Vec<(&str, bool)> = names
+        .iter()
+        .map(|name| {
+            let answers = Command::new(name)
+                .arg("--version")
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
+                .status()
+                .is_ok();
+            (*name, answers)
+        })
+        .collect();
+    crate::common::not_run::have(&found, what)
 }
 
 /// The PATH of a scene whose mocks are in `<base>/bin`, with the real PATH after it (tmuxp lives next to the mise shims or in the user's PATH).

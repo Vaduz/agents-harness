@@ -150,7 +150,6 @@ fn version_order_and_spec() {
 #[test]
 fn where_install_latest_and_providers_with_closed_mise() {
     let Some(mise) = ClosedMise::new("pin-mise") else {
-        eprintln!("no mise, so the install-directory set is not run");
         return;
     };
     let tree = DerivedTree::build(&mise, "v0.0.0");
@@ -323,7 +322,6 @@ fn pinned_where_stays_inside_with_closed_mise() {
     // the conf.d version explicitly, so they do not go out. Outgoing requests are directed to a proxy that only counts
     // connections and closes them immediately (nothing goes outside the machine).
     let Some(mise) = ClosedMise::new("pin-online") else {
-        eprintln!("no mise, so the set of where with an explicit version is not run");
         return;
     };
     let tree = DerivedTree::build(&mise, "v0.0.0");

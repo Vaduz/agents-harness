@@ -433,6 +433,7 @@ mod tests {
         // A process of its own holds both files open, and the reader looks at that pid's /proc/<pid>/fd. This test's own process is not used: the tests of this binary run in parallel, and what another one has open in
         // this process at that moment (a rollout it is writing) would be read as ours.
         if !Path::new("/proc/self/fd").is_dir() {
+            crate::not_run::tool("/proc", "the threads a process holds");
             return;
         }
         let mut process = holder(&[&human, &sub]);
@@ -481,6 +482,7 @@ mod tests {
     #[test]
     fn a_terminal_takes_its_thread_from_the_daemon_it_is_connected_to_and_the_daemon_is_not_a_row() {
         if !Path::new("/proc/self/fd").is_dir() {
+            crate::not_run::tool("/proc", "the threads a process holds");
             return;
         }
         let dir = TempDir::new("codex-daemon").expect("a directory");

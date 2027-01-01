@@ -287,7 +287,6 @@ fn a_real_commit_is_judged_on_what_it_adds() {
 #[test]
 fn an_initialised_clone_stops_the_commit_and_passes_once_the_value_is_gone() {
     let Some(mise) = ClosedMise::new("keys-init") else {
-        eprintln!("no mise: the case of an initialised clone was not run");
         return;
     };
     let tree = DerivedTree::init(&mise, env!("CARGO_PKG_VERSION"), &[], true);

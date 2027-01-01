@@ -136,11 +136,13 @@ fn tool_dir(name: &str) -> Option<PathBuf> {
 
 /// Whether the machine has tmux and python3 (the fake ttyd listens with python3). The line says what was not run.
 fn have_tools(label: &str) -> bool {
-    let ok = tool_dir("tmux").is_some() && tool_dir("python3").is_some();
-    if !ok {
-        eprintln!("no tmux or python3, so the real run of start --web ({label}) is not run");
-    }
-    ok
+    crate::common::not_run::have(
+        &[
+            ("tmux", tool_dir("tmux").is_some()),
+            ("python3", tool_dir("python3").is_some()),
+        ],
+        &format!("the real run of start --web ({label})"),
+    )
 }
 
 /// What the fakes share: the scratch directory, the clone, the directory of the fakes, and the port.
@@ -325,7 +327,7 @@ fn without_mise_and_ttyd_it_stops_and_says_how_to_install_mise() {
         .iter()
         .any(|place| Path::new(place).exists())
     {
-        eprintln!("mise is in a fixed location, so the table for a missing mise is not run");
+        crate::common::not_run::case("mise is in a fixed location", "the table for a missing mise");
         return;
     }
     let scene = Scene::new("web-no-mise", false);
@@ -525,7 +527,7 @@ fn a_new_session_is_built_detached_and_the_window_is_added_before_attaching() {
         return;
     }
     let Some(tmuxp) = tool_dir("tmuxp") else {
-        eprintln!("no tmuxp, so the real run of start --web (new session) is not run");
+        crate::common::not_run::tool("tmuxp", "the real run of start --web (new session)");
         return;
     };
     let mut scene = Scene::new("web-new", true);

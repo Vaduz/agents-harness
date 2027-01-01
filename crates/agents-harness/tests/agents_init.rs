@@ -345,16 +345,12 @@ fn staged(tree: &Path) -> Vec<String> {
         .collect()
 }
 
-fn skip(group: &str) {
-    eprintln!("init decision table ({group}): not run because mise is missing (install: https://mise.jdx.dev/)");
-}
-
 // // --- Empty clone  -----------------------------------------------------------------------
 
 #[test]
 fn empty_tree_is_initialized_and_rechecked() {
     let Some(lab) = Lab::new("init-empty") else {
-        return skip("empty clone");
+        return;
     };
     let mut c = Checks::new("empty clone");
     let (files, links) = ledger(&lab.base);
@@ -500,8 +496,9 @@ fn empty_tree_is_initialized_and_rechecked() {
         .iter()
         .any(|path| Path::new(path).exists());
     if elsewhere {
-        eprintln!(
-            "init decision table: mise is in a fixed location, so the check of an environment without mise is only counted"
+        common::not_run::case(
+            "mise is in a fixed location",
+            "the check of an environment without mise (only counted)",
         );
         c.check(true, String::new());
     } else {
@@ -556,7 +553,7 @@ fn empty_tree_is_initialized_and_rechecked() {
 fn hands_over_to_a_different_place() {
     // If the executable at the pinned version's location differs from the running executable, hand over to that sync.
     let Some(lab) = Lab::new("init-redeliver") else {
-        return skip("handover");
+        return;
     };
     let mut c = Checks::new("handover");
     let tree = lab.tree("tree");
@@ -586,7 +583,7 @@ fn hands_over_to_a_different_place() {
 fn own_listing_comes_before_the_handed_over_output() {
     // Even when output goes to a pipe, init's and sync --to's first step appear before the handed-over sync's output.
     let Some(lab) = Lab::new("init-order") else {
-        return skip("output order");
+        return;
     };
     let mut c = Checks::new("output order");
     let echo = "渡し直した sync の出力";
@@ -634,7 +631,7 @@ fn own_listing_comes_before_the_handed_over_output() {
 #[test]
 fn bundled_seeds_are_applied_in_one_run() {
     let Some(lab) = Lab::new("init-template") else {
-        return skip("bundled seeds");
+        return;
     };
     let mut c = Checks::new("bundled seeds");
     let running = common::running();
@@ -871,7 +868,7 @@ fn bundled_seeds_are_applied_in_one_run() {
 #[test]
 fn target_default_and_no_fetching() {
     let Some(lab) = Lab::new("init-defaults") else {
-        return skip("default of --target");
+        return;
     };
     let mut c = Checks::new("default of --target");
     let running = common::running();
@@ -955,7 +952,7 @@ fn target_default_and_no_fetching() {
 fn usage_and_target_errors() {
     // Errors in the arguments stop with 2 and errors in the target clone stop with 1, writing nothing, and print the error text.
     let Some(lab) = Lab::new("init-usage") else {
-        return skip("arguments and target clone");
+        return;
     };
     let tree = lab.tree("tree");
     let sub = tree.join("sub");
@@ -1015,7 +1012,7 @@ fn prerelease_version_is_refused() {
     // current pin, and even when the location exists, it ends with 1, printing the reason and writing nothing, and does
     // not hand over to the version at the location.
     let Some(lab) = Lab::new("init-prerelease") else {
-        return skip("prerelease version");
+        return;
     };
     lab.mise.fake_install("v1.0.0-rc.1", "");
     let tree = lab.tree("tree");
@@ -1067,7 +1064,7 @@ fn version_change_and_hooks_path_are_counted() {
     // The first step's "(now <version>)" note, and --dry of a clone where only core.hooksPath has come off. Unlike
     // sync --check, init's --check also counts re-pointing core.hooksPath as a difference.
     let Some(lab) = Lab::new("init-recheck") else {
-        return skip("rewriting the pin and core.hooksPath");
+        return;
     };
     let tree = lab.tree("tree");
     let done = lab.run(&tree, &["init", "--no-template", "--version", V1], &[]);
@@ -1146,7 +1143,7 @@ fn language_is_decided_for_the_target_tree() {
     // the default, and the same language is passed to the settings template, the delivered files, and the seeds. It is
     // not decided by the cwd clone's settings.
     let Some(lab) = Lab::new("init-language") else {
-        return skip("language of the repository");
+        return;
     };
     // Passing example: with --language ja (a non-default language), the language line of the template, the leading
     // comment, and the language of the delivered documents (language in the pin file) become ja.
@@ -1425,7 +1422,7 @@ fn seeded_trees_pass_the_document_checks_in_each_language() {
     // real document checks (existence of references, notation, periodic review) and doctor. It checks that the seed's
     // table of contents and the README's links reach the headings of the documents delivered in that language.
     let Some(lab) = Lab::new("init-seeded-languages") else {
-        return skip("seeds per language");
+        return;
     };
     let running = common::running();
     // The two languages are independent trees, so they are built and checked at the same time.
@@ -1489,7 +1486,7 @@ fn version_is_written_in_the_tag_form() {
     // `--version` has a v and of the current pin's written form. The pair of sync --to and the
     // automatic update is `to_writes_the_tag_form` in tests/agents_sync.rs and tests/agents_auto_update.rs.
     let Some(lab) = Lab::new("init-tag-form") else {
-        return skip("written form of the pin");
+        return;
     };
     let texts = pin_texts(&lab.base);
     let tree = lab.tree("tree");
@@ -1535,7 +1532,7 @@ fn failing_handover_makes_init_fail() {
     // It reports the exit code of the handed-over sync, and if it is not 0, init also ends with 1 (what was written
     // stays). The pair for the 0 case is `hands_over_to_a_different_place`.
     let Some(lab) = Lab::new("init-handover-code") else {
-        return skip("exit code of running it again");
+        return;
     };
     let tree = lab.tree("tree");
     let script = lab.base.join("failing.sh");
@@ -1560,7 +1557,7 @@ fn a_seed_write_that_stops_says_what_to_do_and_keeps_the_rest() {
     // delivered files and the seeds placed before), writes no record, and says what to type again. The pair is
     // `bundled_seeds_are_applied_in_one_run`, where every seed is written and the record is made.
     let Some(lab) = Lab::new("init-seed-stopped") else {
-        return skip("a seed write stops");
+        return;
     };
     let tree = lab.tree("tree");
     fs::write(tree.join("docs"), "ファイル\n").unwrap();
@@ -1583,7 +1580,7 @@ fn a_seed_write_that_stops_says_what_to_do_and_keeps_the_rest() {
 #[test]
 fn derived_tree_init_builds_a_committed_tree() {
     let Some(mise) = ClosedMise::new("init-derived") else {
-        return skip("DerivedTree::init");
+        return;
     };
     let tree = DerivedTree::init(&mise, V1, &[("README.md", "# 派生の clone\n")], true);
     let placed = mise.place(V1).join("harness");
@@ -1636,7 +1633,7 @@ fn derived_tree_init_builds_a_committed_tree() {
 fn init_stages_what_it_placed_and_nothing_else() {
     // Staging is done by init itself, with the paths named (never `-A`), and never commits.
     let Some(lab) = Lab::new("init-stages") else {
-        return skip("what init stages");
+        return;
     };
     // Passing example: a staged change that init did not make stays as it was, an edit that is not staged stays unstaged, and
     // nothing is committed.
@@ -1731,7 +1728,7 @@ fn init_stages_what_it_placed_and_nothing_else() {
 #[test]
 fn init_reports_the_documents_that_do_not_pass_and_changes_no_setting() {
     let Some(lab) = Lab::new("init-documents") else {
-        return skip("what init says about the documents");
+        return;
     };
     let placed_line = "- [このリポジトリのディレクトリ](./docs/directories.md#このリポジトリのディレクトリ)";
     let head = "このリポジトリの文書に指摘がある";
@@ -1851,7 +1848,7 @@ fn run_on_terminal(lab: &Lab, cwd: &Path, args: &[&str], answers: &str) -> Optio
 #[test]
 fn check_is_renamed_to_dry_and_dry_shows_every_stage_without_writing() {
     let Some(lab) = Lab::new("init-dry") else {
-        return skip("--dry");
+        return;
     };
     let tree = lab.tree("tree");
     commit_all(&tree, EXISTING, "前からある clone");
@@ -1898,7 +1895,7 @@ fn check_is_renamed_to_dry_and_dry_shows_every_stage_without_writing() {
 #[test]
 fn without_a_terminal_files_with_no_base_are_skipped_without_asking() {
     let Some(lab) = Lab::new("init-no-terminal") else {
-        return skip("skip when not a terminal");
+        return;
     };
     let tree = lab.tree("tree");
     commit_all(&tree, EXISTING, "前からある clone");
@@ -1930,14 +1927,14 @@ fn without_a_terminal_files_with_no_base_are_skipped_without_asking() {
 #[test]
 fn on_a_terminal_each_file_with_no_base_is_overwritten_merged_or_skipped_as_chosen() {
     let Some(lab) = Lab::new("init-terminal") else {
-        return skip("choosing at a terminal");
+        return;
     };
     let tree = lab.tree("tree");
     commit_all(&tree, EXISTING, "前からある clone");
     // The files are asked in the order of the units: AGENTS.md, CLAUDE.md, .gitignore (README.md is not asked, because
     // the readme unit leaves a clone that has a README alone). An answer that is not understood ("x") is asked again.
     let Some((code, said)) = run_on_terminal(&lab, &tree, &["init", "--language", "ja"], "o\nm\nx\nm\n") else {
-        eprintln!("init decision table (choosing at a terminal): not run because script is missing");
+        common::not_run::tool("script", "init decision table (choosing at a terminal)");
         return;
     };
     assert_eq!(code, Some(1), "{said}");
@@ -1995,7 +1992,7 @@ fn on_a_terminal_each_file_with_no_base_is_overwritten_merged_or_skipped_as_chos
 #[test]
 fn on_a_terminal_the_end_of_input_skips_the_rest_and_an_existing_orig_is_never_overwritten() {
     let Some(lab) = Lab::new("init-terminal-eof") else {
-        return skip("when the terminal input runs out");
+        return;
     };
     let tree = lab.tree("tree");
     commit_all(&tree, EXISTING, "前からある clone");
@@ -2003,7 +2000,7 @@ fn on_a_terminal_the_end_of_input_skips_the_rest_and_an_existing_orig_is_never_o
     // Failing example: with an `.orig` already there, the copy gets a dated name and the earlier one is untouched. The
     // answers end with Ctrl-D (the end of the terminal's input), so the files after the first are skipped.
     let Some((_, said)) = run_on_terminal(&lab, &tree, &["init", "--language", "ja"], "o\n\u{4}") else {
-        eprintln!("init decision table (when the terminal input runs out): not run because script is missing");
+        common::not_run::tool("script", "init decision table (when the terminal input runs out)");
         return;
     };
     assert_eq!(fs::read_to_string(tree.join("AGENTS.md.orig")).unwrap(), "前の写し\n");

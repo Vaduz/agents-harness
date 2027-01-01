@@ -84,7 +84,6 @@ const GIT_RS: &str = "crates/agents-harness/src/hooks/guard/git.rs";
 #[test]
 fn t08_derived_tree_reads_the_place_binary() {
     let Some(mise) = ClosedMise::new("doctor-t08-derived") else {
-        eprintln!("no mise, so the T08 derived-clone set is not run");
         return;
     };
     mise.install(VERSION);

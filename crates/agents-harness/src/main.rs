@@ -49,6 +49,7 @@ mod message;
 mod mise_env;
 mod named_paths;
 mod node_checks;
+mod not_run;
 mod own_agent;
 mod pane_caller;
 mod pane_listing;

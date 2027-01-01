@@ -8106,6 +8106,18 @@ text = "✗ {name} ({how}, {seconds} s)"
 source = "22ae6f58ddc4"
 text = "✗ {name} ({how})"
 
+[testrun.list_separator]
+source = "2a21905f43e5"
+text = ", "
+
+[testrun.not_run_tool]
+source = "fdda7009811f"
+text = "not run because {tool} is missing: {count} tests ({executables})"
+
+[testrun.not_run_case]
+source = "bd8acf6d1753"
+text = "not run because this machine cannot set up the case ({why}): {count} tests ({executables})"
+
 [testrun.totals]
 source = "ce4b17e6dd82"
 text = "{executables} test executables: {passed} passed, {failed} failed, {ignored} ignored"

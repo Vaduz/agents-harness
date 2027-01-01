@@ -78,12 +78,6 @@ impl Lab {
     }
 }
 
-fn skip(case: &str) {
-    eprintln!(
-        "init decision table for the latest Release ({case}): not run because mise is missing (install: https://mise.jdx.dev/)"
-    );
-}
-
 /// The first item of "next steps" (the numbered head `  1. ` and the lines indented under it), or empty. "Next steps" is
 /// the last stage of init, so it is looked for from the end.
 fn first_next_step(stdout: &str) -> String {
@@ -105,7 +99,7 @@ fn args_of(root: &Path, extra: &[&str]) -> Vec<String> {
 #[test]
 fn a_newer_latest_release_than_the_running_version_is_pinned_and_handed_over_to() {
     let Some(lab) = Lab::new("init-latest-handover", LATEST) else {
-        return skip("running it again");
+        return;
     };
     lab.script(LATEST, 0);
     let before = snapshot(&lab.tree);
@@ -123,7 +117,7 @@ fn a_newer_latest_release_than_the_running_version_is_pinned_and_handed_over_to(
 #[test]
 fn the_other_arguments_go_to_the_executable_of_the_latest_release_and_its_exit_code_comes_back() {
     let Some(lab) = Lab::new("init-latest-args", LATEST) else {
-        return skip("arguments and exit codes");
+        return;
     };
     lab.script(LATEST, 3);
     let done = lab.init(&["--language", "ja", "--no-template"]);
@@ -141,7 +135,7 @@ fn the_other_arguments_go_to_the_executable_of_the_latest_release_and_its_exit_c
 #[test]
 fn dry_shows_the_latest_release_without_installing_or_handing_over() {
     let Some(lab) = Lab::new("init-latest-dry", NOT_INSTALLED) else {
-        return skip("--dry");
+        return;
     };
     let before = snapshot(&lab.tree);
     let done = lab.init(&["--dry", "--language", "ja"]);
@@ -165,7 +159,7 @@ fn dry_shows_the_latest_release_without_installing_or_handing_over() {
 #[test]
 fn the_latest_release_equal_to_the_running_version_is_pinned_with_its_seeds() {
     let Some(lab) = Lab::new("init-latest-same", &running()) else {
-        return skip("same as the running version");
+        return;
     };
     let done = lab.init(&["--language", "ja"]);
     // Passing example: the latest Release is the running version, so init does not hand over, pins it and applies the seeds,
@@ -184,7 +178,7 @@ const OLDER: &str = "v0.0.1";
 #[test]
 fn a_latest_release_older_than_the_running_version_does_not_lower_the_pin() {
     let Some(lab) = Lab::new("init-latest-older", OLDER) else {
-        return skip("latest is older than the running version");
+        return;
     };
     lab.script(OLDER, 0);
     let done = lab.init(&["--language", "ja"]);
@@ -212,7 +206,7 @@ fn a_latest_release_older_than_the_running_version_does_not_lower_the_pin() {
 #[test]
 fn an_unknown_latest_release_pins_the_running_version_and_says_why_in_the_next_steps() {
     let Some(lab) = Lab::new("init-latest-unknown", "") else {
-        return skip("latest is unknown");
+        return;
     };
     let done = lab.init(&["--language", "ja"]);
     let said = text(&done.stdout);
@@ -236,7 +230,7 @@ fn an_unknown_latest_release_pins_the_running_version_and_says_why_in_the_next_s
 #[test]
 fn a_latest_release_that_cannot_be_installed_or_started_is_not_used() {
     let Some(lab) = Lab::new("init-latest-uninstallable", NOT_INSTALLED) else {
-        return skip("cannot be installed or started");
+        return;
     };
     // Failing example: a latest Release that cannot be installed (not in the closed mise) is not pinned; the running version is
     // pinned, with the reason, and nothing was started.
@@ -266,7 +260,7 @@ fn the_version_given_and_the_pin_in_the_clone_are_used_without_asking_for_the_la
     // The wrapper mise answers a prerelease as the latest Release, which init refuses: if init asked, it would stop. So a run
     // that passes shows that it did not ask.
     let Some(lab) = Lab::new("init-latest-given", "v9.0.0-rc.1") else {
-        return skip("--version and the pin of the clone");
+        return;
     };
     let script = lab.script(LATEST, 0);
     drop(script);

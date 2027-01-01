@@ -133,6 +133,7 @@ fn the_fake_tools_do_record_a_call_so_the_table_above_can_fail() {
 fn once_json_carries_the_resources_of_the_machine_where_there_is_a_proc_and_null_when_switched_off() {
     // Linux only: with no `/proc` nothing is read, and `resources` is null whatever the setting says (that is the form the decision table of the reader checks).
     if !std::path::Path::new("/proc/stat").is_file() {
+        crate::common::not_run::tool("/proc", "the resources of the machine");
         return;
     }
     let scratch = Scratch::new("watch-resources-on");

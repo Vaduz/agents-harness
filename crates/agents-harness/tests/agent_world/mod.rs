@@ -223,8 +223,7 @@ pub struct World {
 impl World {
     /// None (with a note) when there is no tmux.
     pub fn new(label: &str) -> Option<World> {
-        if Command::new("tmux").arg("-V").output().is_err() {
-            eprintln!("no tmux, so the pair that really runs harness message ({label}) is not run");
+        if !crate::common::tmux::have_tmux(&format!("the pair that really runs harness message ({label})")) {
             return None;
         }
         let scratch = Scratch::new(label);

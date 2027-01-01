@@ -73,17 +73,9 @@ fn running(pid: u32) -> bool {
     fs::read_to_string(format!("/proc/{pid}/stat")).is_ok_and(|stat| !stat.contains(") Z "))
 }
 
-fn have_tmux() -> bool {
-    let there = Command::new("tmux").arg("-V").output().is_ok();
-    if !there {
-        eprintln!("no tmux, so the pairs of what a pane leaves behind are not run");
-    }
-    there
-}
-
 #[test]
 fn kill_server_alone_leaves_a_mock_that_does_not_end_on_sighup() {
-    if !have_tmux() {
+    if !common::tmux::have_tmux("the pairs of what a pane leaves behind") {
         return;
     }
     let scratch = Scratch::new("leftovers-plain");
@@ -102,7 +94,7 @@ fn kill_server_alone_leaves_a_mock_that_does_not_end_on_sighup() {
 
 #[test]
 fn the_watchdog_ends_what_its_panes_left_and_nothing_of_another_server() {
-    if !have_tmux() {
+    if !common::tmux::have_tmux("the pairs of what a pane leaves behind") {
         return;
     }
     let (own, other) = (Scratch::new("leftovers-own"), Scratch::new("leftovers-other"));

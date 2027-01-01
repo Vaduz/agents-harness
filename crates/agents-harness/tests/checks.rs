@@ -1062,7 +1062,13 @@ fn on_a_terminal_the_region_is_rewritten_and_off_a_terminal_no_escape_sequence_i
     // Whether `script` gives a terminal is asked of the shell, not read from what the harness drew: a harness that stops
     // drawing on a terminal has to fail here, not turn the checks off.
     if !script_gives_a_terminal() {
-        eprintln!("script does not give a terminal, so the terminal path is not checked");
+        let (what, installed) = (
+            "the checks of the terminal path",
+            Command::new("script").arg("--version").output().is_ok(),
+        );
+        if common::not_run::have(&[("script", installed)], what) {
+            common::not_run::case("`script` does not give a terminal", what);
+        }
         return;
     }
     let (screen, redrawn) = screen.expect("script cannot be started for the check");

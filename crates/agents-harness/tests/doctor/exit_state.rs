@@ -15,7 +15,6 @@ fn states_of(rows: &Rows) -> std::collections::BTreeSet<String> {
 #[test]
 fn exit_code_is_1_only_for_a_defect_or_a_partial_item() {
     let Some(mise) = ClosedMise::new("doctor-exit-code") else {
-        eprintln!("no mise, so the exit code set is not run");
         return;
     };
     let clean = CleanTree::new(&mise, CLEAN_CONFIG);
@@ -60,7 +59,6 @@ fn exit_code_is_1_only_for_a_defect_or_a_partial_item() {
 #[test]
 fn skipped_rows_are_shown_only_with_v_and_json_has_every_item() {
     let Some(mise) = ClosedMise::new("doctor-verbose") else {
-        eprintln!("no mise, so the -v set is not run");
         return;
     };
     let clean = CleanTree::new(&mise, CLEAN_CONFIG);

@@ -174,7 +174,7 @@ fn an_approval_is_refused_where_the_outputs_are_captured_and_check_writes_nothin
 fn a_person_on_a_terminal_approves_with_yes_only_and_an_edited_request_waits_again() {
     let site = Site::new(ONE);
     let Some((code, out)) = site.run_on_terminal(&["approve"], "no\n") else {
-        eprintln!("no script, so the scenes of approval from a terminal are not run");
+        common::not_run::tool("script", "the scenes of approval from a terminal");
         return;
     };
     // Failing example: anything but yes does not approve, and nothing is written.

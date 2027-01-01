@@ -73,8 +73,9 @@ const ROUNDS: usize = 5;
 fn watched(label: &str, fill_kib: u32, config: Option<&str>) -> Option<(World, agent_world::Agent, Watch)> {
     let mut world = World::new(label)?;
     if !can_mount() {
-        eprintln!(
-            "mount namespaces without privileges are not available, so the real run of the disk space notice ({label}) is not run"
+        common::not_run::case(
+            "no mount namespaces without privileges",
+            &format!("the real run of the disk space notice ({label})"),
         );
         return None;
     }

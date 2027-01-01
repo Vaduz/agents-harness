@@ -103,8 +103,7 @@ impl Scene {
 
     /// `new` with the `.gitignore` that the Workers' clones get from origin.
     fn with_gitignore(label: &str, layout: &str, settings: &str, gitignore: &str) -> Option<Scene> {
-        if !scene::have_tools(&["tmux", "tmuxp"]) {
-            eprintln!("no tmux or tmuxp, so the real run of workers ({label}) is not run");
+        if !scene::have_tools(&["tmux", "tmuxp"], &format!("the real run of workers ({label})")) {
             return None;
         }
         let scratch = Scratch::new(label);
@@ -586,9 +585,9 @@ fn set_sends_nothing_more_when_the_picker_goes_away() {
 fn set_closes_the_screen_on_every_way_out_and_says_when_it_cannot() {
     // Each way out waits out the limits of the product for a screen, and each has a scene of its own, so they are run at the same time.
     std::thread::scope(|scope| {
-        scope.spawn(set_closes_a_screen_that_does_not_take_s);
-        scope.spawn(set_says_that_a_screen_that_ignores_escape_is_open);
-        scope.spawn(set_sends_nothing_more_when_the_picker_goes_away);
+        common::parallel::spawn_named(scope, set_closes_a_screen_that_does_not_take_s);
+        common::parallel::spawn_named(scope, set_says_that_a_screen_that_ignores_escape_is_open);
+        common::parallel::spawn_named(scope, set_sends_nothing_more_when_the_picker_goes_away);
     });
 }
 

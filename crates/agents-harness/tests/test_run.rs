@@ -69,8 +69,12 @@ const SEEN: &str = r#"
 fn seen() {
     let mut rows: Vec<String> = std::env::vars()
         // The harness sets MISE_USE_VERSIONS_HOST for itself and every child, as in the check that runs these tests today. The two LLVM names come from
-        // the coverage runtime when the harness that runs the tests is itself being measured.
-        .filter(|(key, _)| !key.contains("LLVM_PROFILE") && !["MISE_USE_VERSIONS_HOST", "_"].contains(&key.as_str()))
+        // the coverage runtime when the harness that runs the tests is itself being measured. AGENTS_HARNESS_NOT_RUN is what the runner adds for the
+        // records of skipped tests (`not_run`).
+        .filter(|(key, _)| {
+            !key.contains("LLVM_PROFILE")
+                && !["MISE_USE_VERSIONS_HOST", "AGENTS_HARNESS_NOT_RUN", "_"].contains(&key.as_str())
+        })
         .map(|(key, value)| format!("{key}={value}"))
         .collect();
     rows.sort();

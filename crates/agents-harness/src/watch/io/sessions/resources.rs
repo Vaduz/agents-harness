@@ -184,6 +184,7 @@ mod tests {
     #[test]
     fn the_disk_is_read_from_the_given_path_and_only_the_disk_goes_where_it_cannot_be_read() {
         if !Path::new("/proc/self/stat").is_file() {
+            crate::not_run::tool("/proc", "the use of resources");
             return;
         }
         let here = std::env::temp_dir();
@@ -206,6 +207,7 @@ mod tests {
     #[test]
     fn a_child_burning_a_core_shows_in_the_use_of_the_process_it_runs_under_and_not_in_another() {
         if !Path::new("/proc/self/stat").is_file() {
+            crate::not_run::tool("/proc", "the use of resources");
             return;
         }
         // The shell leads a process group of its own, so that the whole group can be killed at the end: killing the shell alone leaves the busy loop it started running on its own.
@@ -263,6 +265,7 @@ mod tests {
     #[test]
     fn a_pid_that_cannot_be_read_is_a_session_with_no_processes_and_no_cpu() {
         if !Path::new("/proc/self/stat").is_file() {
+            crate::not_run::tool("/proc", "the use of resources");
             return;
         }
         let gone = u32::MAX - 1;

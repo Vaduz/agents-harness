@@ -89,7 +89,6 @@ fn one_sided_files_stay_and_are_named_by_the_printed_command() {
     for (committed, untracked, style) in [("ours.txt", "theirs.txt", "merge"), ("theirs.txt", "ours.txt", "diff3")] {
         let label = format!("record-conflict-{style}");
         let Some(mise) = ClosedMise::new(&label) else {
-            eprintln!("no mise, so the conflicted record set is not run");
             return;
         };
         let tree = DerivedTree::init(&mise, &running(), &[], true);
@@ -139,7 +138,6 @@ fn one_sided_files_stay_and_are_named_by_the_printed_command() {
 #[test]
 fn a_side_that_cannot_be_read_writes_nothing() {
     let Some(mise) = ClosedMise::new("record-conflict-unreadable") else {
-        eprintln!("no mise, so the conflicted record set is not run");
         return;
     };
     let tree = DerivedTree::init(&mise, &running(), &[], true);
@@ -165,7 +163,6 @@ fn a_side_that_cannot_be_read_writes_nothing() {
 #[test]
 fn a_sync_that_fails_names_no_file() {
     let Some(mise) = ClosedMise::new("record-conflict-failed") else {
-        eprintln!("no mise, so the conflicted record set is not run");
         return;
     };
     let tree = DerivedTree::init(&mise, &running(), &[], true);
@@ -184,7 +181,6 @@ fn a_sync_that_fails_names_no_file() {
 #[test]
 fn doctor_names_the_markers_instead_of_advising_sync() {
     let Some(mise) = ClosedMise::new("record-conflict-doctor") else {
-        eprintln!("no mise, so the conflicted record set is not run");
         return;
     };
     let tree = DerivedTree::init(&mise, &running(), &[], true);
@@ -212,7 +208,6 @@ fn doctor_names_the_markers_instead_of_advising_sync() {
 #[test]
 fn one_run_repairs_both_files() {
     let Some(mise) = ClosedMise::new("record-conflict-both") else {
-        eprintln!("no mise, so the conflicted record set is not run");
         return;
     };
     let tree = DerivedTree::init(&mise, &running(), &[], true);
