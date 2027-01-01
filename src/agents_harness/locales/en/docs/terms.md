@@ -282,7 +282,7 @@ line holds `無し` ("none").
   - Also checked in derived repositories: `push 方式`・`push フロー`
   - Note: The key `flow` of the settings and its value `push` do not change.
 - `記録の持ち主`
-  - Meaning: The Organizer's clone that the records kept outside the clones (tasks, saved conversations, requests of set times) belong to. The harness writes it in `agents-harness/repos/<key>.json` (the claim).
+  - Meaning: The Organizer's clone that the records kept outside the clones (tasks, saved conversations, requests of set times, cloud Workers) belong to. The harness writes it in `agents-harness/repos/<key>.json` (the claim).
   - Not used: `記録の所有者`
   - Also checked in derived repositories: `無し`
 - `記録を引き継ぐ`

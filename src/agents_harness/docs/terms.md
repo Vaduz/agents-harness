@@ -273,7 +273,7 @@
   - 派生でもチェック: `push 方式`・`push フロー`
   - 備考: 設定のキー `flow` と値 `push` は変えない。
 - `記録の持ち主`
-  - 意味: clone の外の記録（担当・保管した会話・決まった時刻の依頼）が属する Organizer の clone。ハーネスは `agents-harness/repos/<key>.json`（claim）に書く。
+  - 意味: clone の外の記録（担当・保管した会話・決まった時刻の依頼・クラウドの Worker）が属する Organizer の clone。ハーネスは `agents-harness/repos/<key>.json`（claim）に書く。
   - 使わない: `記録の所有者`
   - 派生でもチェック: `無し`
 - `記録を引き継ぐ`

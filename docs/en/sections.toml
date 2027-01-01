@@ -230,8 +230,8 @@ en_hash = "102253b41e7d"
 file = "docs/dashboard.md"
 ja = "クラウドの-worker-の行"
 en = "rows-of-cloud-workers"
-ja_hash = "98342ff2f48d"
-en_hash = "0f78ce705d5f"
+ja_hash = "1cdc325be72a"
+en_hash = "7ef51508945f"
 
 [[section]]
 file = "docs/dashboard.md"

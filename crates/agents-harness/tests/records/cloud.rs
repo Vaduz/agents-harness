@@ -261,3 +261,46 @@ fn an_adoption_recorded_without_cloud_workers_is_still_taken_back() {
         .ok()
         .has("取り消した");
 }
+
+// The way out the refusal gives: the merged log goes by time and name, so a later, finished task of the name hides the unfinished one of the set. The output says so.
+#[test]
+fn a_task_hidden_by_a_later_one_of_the_same_cloud_worker_is_named() {
+    let world = World::new();
+    let (first, _) = world.repository("p", FIRST);
+    world.assign(&first, 7).ok();
+    let key_p = world.key_of(&first);
+    world.cloud(&key_p, &first, "cloud-1", "old");
+    let as_cloud = |key: &str| {
+        let line = world
+            .log(key)
+            .replace("\"clone\":\"app2\"", "\"clone\":\"cloud-1\"")
+            .replace("\"worker\":2", "\"worker\":1001");
+        fs::write(world.state().join("tasks").join(key).join("events.jsonl"), line).unwrap();
+    };
+    as_cloud(&key_p);
+    let (first_now, _) = world.moved("p", "q");
+    // The new `cloud-1` had Issue 8, which was withdrawn, and was removed.
+    world.run(&first_now, "tasks list").ok();
+    world.assign(&first_now, 8).ok();
+    world.run(&first_now, "tasks withdraw 8").ok();
+    as_cloud(&world.key_of(&first_now));
+    silent_about_sessions(world.run(&first_now, &format!("records adopt {key_p}")).ok())
+        .has("cloud-1 の Issue 7")
+        .has("一覧に出ない");
+}
+
+// A version that did not handle these records adopted the rest and left them at the former place.
+#[test]
+fn cloud_records_left_at_the_former_place_are_adopted_afterwards() {
+    let world = World::new();
+    let (first, _) = world.repository("p", FIRST);
+    world.assign(&first, 7).ok();
+    let key_p = world.key_of(&first);
+    let (first_now, _) = world.moved("p", "q");
+    world.run(&first_now, &format!("records adopt {key_p}")).ok();
+    world.cloud(&key_p, &first, "cloud-1", "a");
+    assert_eq!(world.shown(&first_now), names(&[]));
+    silent_about_sessions(world.run(&first_now, "records list").ok()).has(&key_p);
+    silent_about_sessions(world.run(&first_now, &format!("records adopt {key_p}")).ok()).has("cloud-1");
+    assert_eq!(world.shown(&first_now), names(&["cloud-1"]));
+}

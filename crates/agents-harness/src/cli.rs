@@ -367,7 +367,7 @@ pub const COMMANDS: &[Command] = &[
         text: || {
             msg!(
                 "cli.command.records",
-                "移した・作り直したリポジトリの記録（担当・会話・予定）を引き継ぐか、退避する"
+                "移した・作り直したリポジトリの記録（担当・会話・予定・クラウドの Worker）を引き継ぐか、退避する"
             )
         },
     },
@@ -2140,7 +2140,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         // For details, see src/agents_harness/docs/configuration.md#recall-の節.
         "recall" => Some((recall::description, recall::main)),
         // harness records -h
-        // records — adopt or set aside the records (tasks, conversations, schedule) of a repository that was moved or made again
+        // records — adopt or set aside the records (tasks, conversations, schedule, cloud Workers) of a repository that was moved or made again
         //
         // Shows which clone the records kept outside the clones (tasks, saved conversations, schedule, cloud Workers) belong to, and adopts or sets aside the records of a repository that was moved or made again.
         //

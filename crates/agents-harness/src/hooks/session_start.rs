@@ -236,7 +236,7 @@ fn join(first: &str, second: &str) -> String {
     }
 }
 
-/// What is said about the records of this repository (tasks, saved conversations, schedule): they are not its own, or older ones were taken as its own, or its own are at another key. In the Organizer's clone this also claims them
+/// What is said about the records of this repository (tasks, saved conversations, schedule, cloud Workers): they are not its own, or older ones were taken as its own, or its own are at another key. In the Organizer's clone this also claims them
 /// (→ docs/decisions/records.md#claim-するのは-organizer-の-clone-のコマンドと-sessionstart-だけ). Returns what goes into the context, and what is shown to the person as well: the line of a first claim, which is said
 /// only once.
 fn records_note(root: &Path) -> (String, String) {

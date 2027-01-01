@@ -1,5 +1,5 @@
 //! The records on disk as one set: the tasks log, the saved conversations, the schedule log and the cloud Workers, under a key or set aside. The records of a cloud Worker are counted and moved by the names of
-//! their files and are never read as records, so no id or address of a session reaches an output.
+//! their files. Only the clash check of `adopt` reads one, to compare the session it names; no id or address of a session is printed.
 
 use std::collections::BTreeSet;
 use std::fs;

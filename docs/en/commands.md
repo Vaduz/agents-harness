@@ -60,7 +60,7 @@ Subcommands:
     tasks             records the Workers' tasks, and sends assignments, reports and rejections
     cloud-check       run the checks of a Worker's pull request in a Claude Code cloud session and read the result
     recall            searches the saved messages and commands of sessions
-    records           adopt or set aside the records (tasks, conversations, schedule) of a repository that was moved or made again
+    records           adopt or set aside the records (tasks, conversations, schedule, cloud Workers) of a repository that was moved or made again
     phases            shows the commands that the settings run at set points
     schedule          lists and approves the requests sent to the Organizer at set times
     stats             tallies the watch and task records into tables and an HTML file
@@ -1557,7 +1557,7 @@ For details, see src/agents_harness/locales/en/docs/configuration.md#the-recall-
 ### records
 
 ```text
-records — adopt or set aside the records (tasks, conversations, schedule) of a repository that was moved or made again
+records — adopt or set aside the records (tasks, conversations, schedule, cloud Workers) of a repository that was moved or made again
 
 Shows which clone the records kept outside the clones (tasks, saved conversations, schedule, cloud Workers) belong to, and adopts or sets aside the records of a repository that was moved or made again.
 

@@ -12958,8 +12958,8 @@ source = "b2d820edbe26"
 text = "{path} has a conflict marker (<<<<<<<). {ways}"
 
 [cli.command.records]
-source = "8da864aaffaf"
-text = "adopt or set aside the records (tasks, conversations, schedule) of a repository that was moved or made again"
+source = "d6fb68b2e99f"
+text = "adopt or set aside the records (tasks, conversations, schedule, cloud Workers) of a repository that was moved or made again"
 
 [records.foreign_same_origin]
 source = "60b012852de8"

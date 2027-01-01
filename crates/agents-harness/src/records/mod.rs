@@ -1,4 +1,4 @@
-//! `harness records`: whose the records outside the clones are (tasks, saved conversations, schedule), and how they follow a repository that was moved (→ docs/decisions/records.md#記録の持ち主は-clone-の-git-ディレクトリの-id-と-claim-で決める).
+//! `harness records`: whose the records outside the clones are (tasks, saved conversations, schedule, cloud Workers), and how they follow a repository that was moved (→ docs/decisions/records.md#記録の持ち主は-clone-の-git-ディレクトリの-id-と-claim-で決める).
 
 pub mod cli;
 pub mod core;
