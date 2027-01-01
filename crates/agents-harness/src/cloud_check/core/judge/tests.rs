@@ -127,3 +127,18 @@ fn a_missing_untrusted_edited_or_doubled_result_is_not_a_success() {
     second.steps[0].seconds = 9;
     assert!(invalid(&judge(&expected(), &[posted(&good()), posted(&second)])));
 }
+
+#[test]
+fn the_trusted_associations_are_those_of_the_rule_the_agents_follow() {
+    let rules = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../src/agents_harness/docs/agent-rules.md"
+    ));
+    let line = rules
+        .lines()
+        .find(|line| line.starts_with("- 関係者は、GitHub の `author_association` が"))
+        .expect("the line of the rule");
+    // The words in backticks after the name of the field.
+    let named: Vec<&str> = line.split('`').skip(3).step_by(2).collect();
+    assert_eq!(named, TRUSTED);
+}

@@ -106,3 +106,14 @@ pub fn step(root: &Path, command: &str, as_root: Root, path_first: Option<&PathB
         tail: if exit == 0 { Vec::new() } else { result::tail(&output) },
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::DROP;
+
+    #[test]
+    fn the_runner_drops_what_the_instructions_for_a_root_machine_drop() {
+        let instructions = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../docs/development.md"));
+        assert!(instructions.contains(&format!("capsh {DROP} --")));
+    }
+}
