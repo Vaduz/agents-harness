@@ -215,6 +215,10 @@ number on GitHub.
   holds the tip of the default branch, exactly one fitting OPEN pull request, the head of the pull request is the reported commit). It
   uses nothing of the comment but the values of the form. Exit codes: 0 recorded, 1 not accepted, 3 nothing has arrived or git or GitHub could
   not be asked, 4 a question or a stop. Run `--wait` with run_in_background, as `cloud-check wait`.
+- How to wait — after an assignment, a rejection or an answer to a question, run it with `--wait`. Leave `--wait` out only when you can
+  tell that the watch's notices about GitHub reach the Organizer (the conditions are at `github_comments` in
+  [Settings / The [watch] section](./configuration.md#the-watch-section)), and run `take` when a notice arrives. You can tell when
+  you have received one in this session and nothing says that the watch has stopped. When you cannot tell, keep `--wait`.
 - Answering a question — when `take` finds a question or a stop, it shows the text quoted and prints the `claude -p … --cloud <id>` line
   that sends an answer. Replace the part in `<>` with the answer and run it. Nothing is recorded, and the mark stays. `--wait` does not wait
   for a question it has already shown.

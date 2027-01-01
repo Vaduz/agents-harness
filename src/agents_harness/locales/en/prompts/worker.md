@@ -212,6 +212,13 @@ tasks, taking over a working directory of the clone).
   prints as it is, in the next call. Do not write the comment by hand and do not edit it.
 - For a question add `--question`, and when you cannot go on `--blocked`, with the text in `--body-file`. After posting it, end your turn
   and wait for the answer. After an answer the mark is the same, and you make the next report with it. A rejection has a new mark; use that one after it.
+- The session may run as root. Root writes whatever the file permissions say, so tests that make a file unwritable fail. Run `id -u`
+  before your first run of the checks, and when it prints 0, run the checks and `git commit` (its git hook runs the checks) as
+  `capsh --drop=cap_dac_override,cap_dac_read_search -- -c '<command>'`.
+  - Put only the checks and `git commit` inside the quotes. The guard does not read inside them, so write `git push` and the like outside,
+    joined with `&&`.
+  - Give `git commit` the paths, and pass the message with `-F <file>`.
+  - Where there is no `capsh`, run the command as it is, and when the checks fail because of root, report with `--blocked`.
 - The machine can be taken away, so push your work.
 - Do not write the id or the address of the session in a commit, a pull request, a comment or a file.
 

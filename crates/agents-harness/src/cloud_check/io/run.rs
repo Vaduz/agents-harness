@@ -115,5 +115,17 @@ mod tests {
     fn the_runner_drops_what_the_instructions_for_a_root_machine_drop() {
         let instructions = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../docs/development.md"));
         assert!(instructions.contains(&format!("capsh {DROP} --")));
+        for prompt in [
+            include_str!(concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/../../src/agents_harness/prompts/worker.md"
+            )),
+            include_str!(concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/../../src/agents_harness/locales/en/prompts/worker.md"
+            )),
+        ] {
+            assert!(prompt.contains(&format!("capsh {DROP} --")));
+        }
     }
 }

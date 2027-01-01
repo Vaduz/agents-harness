@@ -179,7 +179,8 @@ fn a_cloud_worker_goes_from_the_assignment_to_the_acceptance() {
     };
     cloud.organizer("workers add --cloud", 0);
     assert_eq!(cloud.phase(), "-");
-    cloud.organizer("tasks assign 712 --worker cloud-1", 0);
+    let out = cloud.organizer("tasks assign 712 --worker cloud-1", 0);
+    assert!(out.contains("Sent and recorded the assignment"), "{out}");
     assert_eq!(cloud.phase(), "working");
     let sent = cloud.sent();
     assert_eq!(sent.len(), 1, "no /clear for a session that has had no Issue: {sent:?}");
@@ -230,7 +231,8 @@ fn a_cloud_worker_goes_from_the_assignment_to_the_acceptance() {
     assert!(cloud.organizer("cloud-check request 712", 3).contains("local"));
 
     // Sent back: the old report is not the answer to this message.
-    cloud.organizer("tasks reject 712 --reason again", 0);
+    let out = cloud.organizer("tasks reject 712 --reason again", 0);
+    assert!(out.contains("Sent and recorded the rejection"), "{out}");
     assert_eq!((cloud.phase(), cloud.sent().len()), ("working".to_string(), 2));
     cloud.organizer("tasks take 712", 3);
     // A question is shown and is not a report; it is answered while the task is working.
@@ -373,7 +375,11 @@ fn check_and_record_only_of_a_cloud_worker_write_only_what_they_say() {
         0,
     );
     assert!(events(&cloud.pr.world).is_empty());
-    cloud.organizer(&format!("tasks assign 712 --worker cloud-1 --record-only {mark}"), 0);
+    let out = cloud.organizer(&format!("tasks assign 712 --worker cloud-1 --record-only {mark}"), 0);
+    assert!(
+        out.contains("Recorded the assignment (nothing was sent)") && !out.contains("Sent and recorded"),
+        "{out}"
+    );
     assert!(cloud.sent().is_empty() && events(&cloud.pr.world).len() == 1);
     cloud.organizer("tasks take 712 --check", 3);
     cloud.organizer("tasks take 713", 1);
@@ -424,9 +430,13 @@ fn a_cloud_report_is_taken_in_and_sent_back_with_a_check_first() {
         "tasks reject 712 --reason again --record-only cloud-0123456789abcdef --check",
         0,
     );
-    cloud.organizer(
+    let out = cloud.organizer(
         "tasks reject 712 --reason again --record-only cloud-0123456789abcdef",
         0,
+    );
+    assert!(
+        out.contains("Recorded the rejection (nothing was sent)") && !out.contains("Sent and recorded"),
+        "{out}"
     );
     assert_eq!((cloud.phase(), cloud.sent().len()), ("working".to_string(), 1));
 }

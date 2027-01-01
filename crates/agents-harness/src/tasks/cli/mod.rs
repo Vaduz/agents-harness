@@ -4,6 +4,7 @@ pub mod args;
 pub mod brief;
 pub mod cloud;
 pub mod cloud_report;
+mod cloud_text;
 pub mod finish;
 pub mod list;
 pub mod organizer;

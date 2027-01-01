@@ -5,31 +5,20 @@
 use std::path::{Path, PathBuf};
 
 use super::args::Common;
+use super::cloud_text::{assignment, bootstrap, say_assigned, say_rejected};
 use super::organizer::{event, organizer_setup};
 use super::session::{Setup, body_with, message_language, not_recorded, plan, refused};
 use super::take::refused_report;
 use crate::cloud_check::io::claude::{Undelivered, logged_in, send};
-use crate::githooks::{ENTRY, HARNESS_ENTRY};
-use crate::launch::role_rel;
 use crate::message::io::salt::salt;
-use crate::role::WORKER;
 use crate::tasks::core::cloud::{is_mark, mark as new_mark, record_number};
 use crate::tasks::core::event::Kind;
 use crate::tasks::core::flow::{Flow, obstacle, obstacle_text};
 use crate::tasks::core::state::{Phase, Task, can_assign, fold};
-use crate::tasks::io::github::{ability, committed_setting, default_branch, origin_url};
+use crate::tasks::io::github::{ability, committed_setting, origin_url};
 use crate::tasks::io::store::Held;
 use crate::workers::cloud::records::{Record, Records};
 use crate::{msg, msg_in};
-
-/// The command a cloud session runs the harness by, from the root of its clone.
-fn bootstrap(root: &Path) -> &'static str {
-    if crate::config::repo_root::declares_harness(root) {
-        HARNESS_ENTRY
-    } else {
-        ENTRY
-    }
-}
 
 /// The value of `--record-only` for a cloud Worker: a report only answers a mark.
 fn recorded_mark(given: &str) -> Result<String, String> {
@@ -200,37 +189,8 @@ fn run_assign(setup: &Setup, issue: &str, name: &str, note: Option<String>, comm
     if let Err(why) = held.append(&line) {
         return Ok(not_recorded(common, &mark, &why, &mend.replace("<mark>", &mark)));
     }
-    println!(
-        "{}",
-        msg!(
-            "tasks.cloud_assigned",
-            "割り当てを送って記録した: Issue {issue} → {name}。報告は harness tasks take {issue} --wait <分> で取り込む",
-            issue = issue,
-            name = name
-        )
-    );
+    say_assigned(issue, name, common.record_only.is_none());
     Ok(0)
-}
-
-/// The text of an assignment. It carries everything the session needs, since `/clear` removes what it was told before.
-fn assignment(root: &Path, issue: &str, name: &str, note: Option<&str>, mark: &str) -> Result<String, String> {
-    let default = default_branch(root)?;
-    let lang = message_language();
-    let note = note.map_or(String::new(), |note| {
-        msg_in!(lang, "tasks.assign_note", "着手条件: {note}。", note = note)
-    });
-    Ok(msg_in!(
-        lang,
-        "tasks.cloud_assign_body",
-        "あなたは、このリポジトリのクラウドのセッションで動く Worker（名前 {name}）です。最初に git fetch origin を実行し、origin/{default} の先頭に branch issue-{issue} を作って切り替えます。その後で {role} を読み、その役割と、その中のクラウドのセッションの手順に従います。このセッションでは harness message を使いません。Issue {issue} を割り当てます。{note}PR の形で進めます（title は「type: 要約（#{issue}）」の形、本文に Fix #{issue}）。\n完了の報告: {bootstrap} tasks report {issue} --mark {mark} --summary '<1 行>'\n質問: 上の行に --question --body-file <パス> を付ける。先に進めないとき: --blocked --body-file <パス> を付ける。\nこのコマンドは Issue に投稿する gh api の行を表示するので、次の呼び出しでそのまま実行します。",
-        name = name,
-        role = role_rel(WORKER, root),
-        issue = issue,
-        note = note,
-        default = default,
-        bootstrap = bootstrap(root),
-        mark = mark
-    ))
 }
 
 /// `harness tasks reject` for a task of a cloud Worker: a report is sent back, one that was taken in or one that `take` refused. The text carries a new mark, so that what was written before it is not taken in.
@@ -312,14 +272,6 @@ fn run_reject(setup: &Setup, held: &Held<'_>, task: &Task, reason: &str, common:
     if let Err(why) = held.append(&line) {
         return Ok(not_recorded(common, &mark, &why, &mend.replace("<mark>", &mark)));
     }
-    println!(
-        "{}",
-        msg!(
-            "tasks.rejected",
-            "差し戻しを記録した: Issue {issue}（{clone}）は作業中に戻る",
-            issue = issue,
-            clone = name
-        )
-    );
+    say_rejected(issue, name, common.record_only.is_none());
     Ok(0)
 }
