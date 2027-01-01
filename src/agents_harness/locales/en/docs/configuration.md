@@ -357,6 +357,8 @@ The activity bar of a session appears together with the sessions display.
 - `tasks` is on by default.
 - When `tasks` is true and a session has an assignment, the session table shows the assignment column (Issue and
   phase).
+- When `tasks` is true, the section of cloud Workers shows their assignments too (Issue and phase, the number of the
+  pull request, and the time in the phase). When false, the section has only the names and the repositories.
 - When `tasks` is true and the session of a Worker with an assignment is missing for 3 minutes in a row, watch
   notifies the Organizer of that repository.
 - When `tasks` is true, watch also notifies when a Worker with an assignment stays idle for `task_idle_minutes`

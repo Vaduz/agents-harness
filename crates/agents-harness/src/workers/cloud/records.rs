@@ -1,4 +1,5 @@
 //! The cloud Workers this machine started, one file each under `<state>/agents-harness/cloud-workers/<repo>/`. The id and the address of a session are kept only here, never in the repository.
+//! Beside them, `root` remembers the Organizer's clone, as the tasks log does, so that the watch, which sees the whole machine, can tell whose records they are.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -6,7 +7,7 @@ use std::path::{Path, PathBuf};
 use serde_json::{Value, json};
 
 use crate::clone_place::here_of;
-use crate::message::io::dirs::{self, ensure_private};
+use crate::message::io::dirs::{self, Dirs, ensure_private};
 use crate::message::io::store::write_private;
 use crate::msg;
 
@@ -17,6 +18,44 @@ pub struct Record {
     pub name: String,
     pub session: String,
     pub address: String,
+}
+
+/// The directory of the records of every repository.
+const DIR: &str = "cloud-workers";
+
+/// The file beside the records that holds the path of the Organizer's clone.
+const ROOT: &str = "root";
+
+/// The name of the record a file name stands for, if it is one.
+fn name_in(file: &str) -> Option<&str> {
+    file.strip_suffix(".json").filter(|name| is_name(name))
+}
+
+/// Every repository with a record on this machine: its key, and the names of its Workers in the order of the numbers. Only the names of the files are read, so a record that cannot be read is listed like the
+/// others, and no id or address of a session is loaded. A directory that cannot be read is left out.
+pub fn recorded(dirs: &Dirs) -> Vec<(String, Vec<String>)> {
+    let mut found: Vec<(String, Vec<String>)> = fs::read_dir(dirs.beside(DIR))
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter_map(|repo| {
+            let mut names: Vec<String> = fs::read_dir(repo.path())
+                .ok()?
+                .flatten()
+                .filter_map(|entry| name_in(entry.file_name().to_str()?).map(str::to_string))
+                .collect();
+            names.sort_by_key(|name| number_of(name));
+            (!names.is_empty()).then(|| (repo.file_name().to_string_lossy().to_string(), names))
+        })
+        .collect();
+    found.sort();
+    found
+}
+
+/// The Organizer's clone the records of `key` remember, if they remember one.
+pub fn clone_of(dirs: &Dirs, key: &str) -> Option<PathBuf> {
+    let text = fs::read_to_string(dirs.beside(DIR).join(key).join(ROOT)).ok()?;
+    Some(PathBuf::from(text.trim()))
 }
 
 /// The lowest name no record uses.
@@ -34,8 +73,14 @@ impl Records {
     /// The records of the repository of the clone at `root`.
     pub fn of(root: &Path) -> Result<Records, String> {
         Ok(Records {
-            dir: dirs::current()?.beside("cloud-workers").join(here_of(root).repo),
+            dir: dirs::current()?.beside(DIR).join(here_of(root).repo),
         })
+    }
+
+    /// Remembers the Organizer's clone of this repository beside the records.
+    pub fn remember(&self, organizer_root: &Path) -> Result<(), String> {
+        self.prepare()?;
+        write_private(&self.dir.join(ROOT), organizer_root.to_string_lossy().as_bytes())
     }
 
     fn file(&self, name: &str) -> PathBuf {
@@ -63,12 +108,7 @@ impl Records {
             let path = entry
                 .map_err(|err| Self::unreadable(&self.dir, &err.to_string()))?
                 .path();
-            let Some(name) = path
-                .file_name()
-                .and_then(|file| file.to_str())
-                .and_then(|file| file.strip_suffix(".json"))
-                .filter(|name| is_name(name))
-            else {
+            let Some(name) = path.file_name().and_then(|file| file.to_str()).and_then(name_in) else {
                 continue;
             };
             let text = fs::read_to_string(&path).map_err(|err| Self::unreadable(&path, &err.to_string()))?;

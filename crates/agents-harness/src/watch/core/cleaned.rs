@@ -6,6 +6,7 @@
 use super::section::Section;
 use super::types::{
     clone::{AccessPane, AccessRow, IncomingCommit, IncomingView, RepoView, WatchServerRow},
+    cloud::{CloudTask, CloudWorkerRow},
     event::WatchEvent,
     machine::{ServiceCard, SshAgentCard, ToolVersionRow},
     quota::{QuotaCard, QuotaSessionModeRow, QuotaSessionSend, QuotaWindowView},
@@ -41,6 +42,7 @@ pub fn section(section: &mut Section) {
     match section {
         Section::Sessions(rows) => rows.iter_mut().for_each(session),
         Section::Tasks(cells) => cells.iter_mut().flat_map(|cells| cells.values_mut()).for_each(task),
+        Section::CloudWorkers(rows) => rows.iter_mut().for_each(cloud_worker),
         Section::Quota { cards, sessions } => {
             cards.iter_mut().for_each(quota);
             sessions.iter_mut().for_each(quota_session);
@@ -61,6 +63,20 @@ pub fn section(section: &mut Section) {
         }
         Section::SettingsFile(line) => *line = one_line(line),
         Section::SessionActivity(_) | Section::Resources(_) | Section::Trend(_) => {}
+    }
+}
+
+fn cloud_worker(row: &mut CloudWorkerRow) {
+    let CloudWorkerRow { name, repo, task } = row;
+    texts([name, repo]);
+    match task {
+        CloudTask::Held {
+            issue,
+            phase: _,
+            pr: _,
+            since_ms: _,
+        } => text(issue),
+        CloudTask::Unread | CloudTask::Free => {}
     }
 }
 

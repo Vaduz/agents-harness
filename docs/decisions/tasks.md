@@ -378,3 +378,23 @@ Worker の担当（どの clone がどの Issue を持ち、今どの段階か�
 - 確認: `crates/agents-harness/tests/tasks/cloud_worker.rs`（代わりの `claude` と `gh` で、割り当てから受け入れまで。関係者でない人・書き換えられたブロック・head の違う PR・差し戻しの後の古い報告・セッションが無いときの対）、`crates/agents-harness/src/tasks/core/cloud.rs` と `crates/agents-harness/src/marked.rs` の試験。前の版（3.1.0）の `harness tasks list` が、この形の行を含む記録を読めることは、2027-01-02 に手で確認した。実物の `cloud-1` での確認は、受け入れのときに Organizer が行う。
 - 出どころ: 2027-01-01。クラウドの Worker をコマンドから使うというユーザの決定と、上の試行。
 
+# watch はクラウドの Worker をセッションと別の区画に出し、記録のファイル名と担当の記録だけを読む
+
+- 症状（実測、2027-01-02、main の d2fa4b1）: `cloud-1` が Issue を担当し、`harness tasks list` はその行を出すが、`harness watch --once` には `cloud-1` も Issue も出ない。
+  画面のセッションの表は、このマシンの Claude と Codex のプロセスから作るためである。
+- 決定:
+  - クラウドの Worker は、セッションの一覧にも、pid を鍵にする担当の値にも入れず、別の値（`cloudWorkers`）にして、セッションの表の下の区画に出す。行は選択できない。
+  - 出すのは、このマシンに記録がある全部のリポジトリの分で、名前・リポジトリ・担当の Issue と段階・PR の番号・その段階の時間である。GitHub にも claude.ai にも問い合わせない。
+  - 名前は記録のファイル名から読み、記録の中身（セッションの id とアドレス）は読まない。
+  - 記録がどの clone のものかは、`workers add --cloud` が記録の横に書く `root`、担当の記録の `root`、claim の順で調べる。担当の列と同じ判定（`records::io::access::current`）に通らない
+    ものと、その path に clone が無いものは出さない。この判定のために、`workers add --cloud` は、セッションを起動する前に claim を書く。
+  - 記録が 1 つも無ければ、画面も JSON も、この区画が無かった版と同じにする。
+- 理由と却下した案:
+  - セッションの表に行を足す案: 再起動・停止・通知・集計・キーの対象が全部この一覧から決まるので、対象から外す分岐が 1 つずつ要る。分からない列（状態・モデル・CPU など）も
+    空にして並ぶ。
+  - 記録を読んで名前を得る案: 読めない記録があると一覧が失敗する（`workers add` の上限の判定は、その向きでよい）。id とアドレスが画面の値に入る経路もできる。
+  - claude.ai からセッションの状態を読む案: 読むコマンドが見つかっていない（→ [docs/decisions/restart.md / クラウドの Worker は workers add --cloud がセッションを起動してこのマシンに記録する](./restart.md#クラウドの-worker-は-workers-add---cloud-がセッションを起動してこのマシンに記録する)）。
+  - 区画を消す設定のキーを足す案: 記録が無ければ何も出ないので、足さない。
+- 確認: `crates/agents-harness/src/watch/core/view/cloud_block.rs` と `crates/agents-harness/src/watch/io/cloud_workers.rs` の試験、
+  `crates/agents-harness/tests/tasks/cloud_worker.rs`（代わりの `claude` で追加した Worker の `watch --once` と `--once --json`。読めない記録と、claim が別の clone を指す場合の対）。
+- 出どころ: 2027-01-01。クラウドの Worker も dashboard に、名前・Issue・段階・PR・時間と一緒に出すというユーザの決定。

@@ -207,7 +207,7 @@ Organizer が `harness workers` で Worker の数を決め、必要な数だけ�
 - `claude` が失敗したとき、View のアドレスを出さなかったときは、記録せず、`claude` の出力を表示する。
 - 削除は `harness workers remove --worker cloud-1`。このマシンの記録を消すだけで、セッションは残る。セッションの一覧・archive・削除のコマンドは見つかっていないので、人が表示されたアドレスをブラウザで開いて行う。
 - 担当は、このマシンの Worker と同じ `harness tasks` のコマンドで扱う（→ [クラウドのセッションの Worker の担当](./multi-agent.md#クラウドのセッションの-worker-の担当)）。終わっていない担当を持つ Worker は、`remove` が止める。`list` は担当も出す。
-- dashboard の行と `harness start` は、クラウドの Worker を扱わない。`[phase]` の `worker_add` と `worker_remove` は実行しない。クラウドの担当の `task_accept` も実行しない。
+- `harness start` は、クラウドの Worker を扱わない。dashboard は、セッションの行とは別の区画に、名前・リポジトリ・担当を表示する。dashboard からの操作は無い。`[phase]` の `worker_add` と `worker_remove` は実行しない。クラウドの担当の `task_accept` も実行しない。
 
 Worker と数えるペイン:
 

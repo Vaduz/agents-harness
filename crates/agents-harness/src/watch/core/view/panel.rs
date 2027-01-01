@@ -5,6 +5,7 @@
 //! plus the event log.
 
 use super::blocks::{quota_block, server_block};
+use super::cloud_block::cloud_block;
 use super::layout::{inner_width, pane_budget};
 use super::lines::{machine_line, repo_lines, settings_file_line, ssh_line, version_line};
 use super::panes::{heading_for, pane_fit, pane_rows};
@@ -47,6 +48,8 @@ fn panel_body(panel: &WatchPanel, canvas: Canvas, view: &WatchView) -> Vec<Strin
         server_block(panel, paint, view),
         quota_block(panel, canvas),
         session_block(panel, canvas, view),
+        // Below the sessions, so that a short terminal does not push a session out for a row of this one.
+        cloud_block(panel, paint),
         service_block(panel, canvas, view),
         // On a short terminal the bottom goes first, and this is what can go.
         version_line(panel, paint, view),
@@ -204,6 +207,12 @@ pub fn panel_key(panel: &WatchPanel) -> String {
             (
                 panel.ssh.as_ref().map(|s| (s.state, s.keys, &s.error)),
                 &panel.settings_file,
+                // How long a task has been in its phase moves with the clock, so it is not part of the key.
+                panel
+                    .cloud_workers
+                    .iter()
+                    .map(|row| (&row.name, &row.repo, row.task.timeless()))
+                    .collect::<Vec<_>>(),
             ),
         )
     )

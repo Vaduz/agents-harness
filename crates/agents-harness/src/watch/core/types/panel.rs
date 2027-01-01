@@ -5,6 +5,7 @@ use std::collections::BTreeMap;
 use serde_json::{Value, json};
 
 use super::clone::{AccessPane, IncomingView, LastPull, RepoView, WatchServerRow};
+use super::cloud::CloudWorkerRow;
 use super::event::WatchEvent;
 use super::machine::{ServiceCard, SshAgentCard, ToolVersionRow};
 use super::quota::{QuotaCard, QuotaSessionModeRow, QuotaWindowView};
@@ -48,6 +49,8 @@ pub struct WatchPanel {
     pub resources: Option<ResourceSnapshot>,
     /// The task of each session that works in a Worker clone holding one, by pid (`harness tasks`). None until read; empty where no session has a task.
     pub tasks: Option<std::collections::BTreeMap<u32, TaskCell>>,
+    /// The Workers in cloud sessions recorded on this machine. They have no process here, so they are not in `sessions`, and nothing that acts on a session reaches them.
+    pub cloud_workers: Vec<CloudWorkerRow>,
     pub services: Vec<ServiceCard>,
     /// How the quota-opening session is set up per CLI, drawn under the matching service row.
     pub quota_sessions: Vec<QuotaSessionModeRow>,
@@ -77,6 +80,7 @@ impl WatchPanel {
             session_activity: BTreeMap::new(),
             resources: None,
             tasks: None,
+            cloud_workers: Vec::new(),
             services: Vec::new(),
             quota_sessions: Vec::new(),
             versions: Vec::new(),
@@ -119,7 +123,7 @@ impl WatchPanel {
             .iter()
             .map(|(server, pane)| (server.clone(), pane.to_json()))
             .collect();
-        json!({
+        let mut whole = json!({
             "nowMs": self.now_ms,
             "startedAtMs": self.started_at_ms,
             "repo": self.repo.as_ref().map(RepoView::to_json),
@@ -157,7 +161,12 @@ impl WatchPanel {
             "quotaSessions": self.quota_sessions.iter().map(QuotaSessionModeRow::to_json).collect::<Vec<_>>(),
             "versions": self.versions.iter().map(ToolVersionRow::to_json).collect::<Vec<_>>(),
             "selfVersion": self.self_version,
-        })
+        });
+        // Left out with none recorded: a machine that has no cloud Worker gets the same output as one from before them.
+        if !self.cloud_workers.is_empty() {
+            whole["cloudWorkers"] = self.cloud_workers.iter().map(|row| row.to_json(self.now_ms)).collect();
+        }
+        whole
     }
 }
 

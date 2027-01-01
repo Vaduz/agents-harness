@@ -494,7 +494,7 @@ fn watch() -> Defaults {
         // a dev server) as two columns of the session table. 100% is one core, as `top` shows it. It reads `/proc` of the sessions' processes once per sample (a few dozen small files) and nothing else; where there is no `/proc`
         // (macOS) nothing is shown. `harness watch --once` reads twice, 0.5 seconds apart, to have a difference to show, so it takes that much longer.
         ("RESOURCES", Value::Bool(true)),
-        // If true, the session table shows each Worker's task (`harness tasks`: the Issue its clone holds and the phase) in a column, and the watch tells the Organizer of the repository, once per phase, when the session of a task is gone
+        // If true, the session table shows each Worker's task (`harness tasks`: the Issue its clone holds and the phase) in a column, the rows of the cloud Workers show theirs, and the watch tells the Organizer of the repository, once per phase, when the session of a task is gone
         // (for three minutes without a break) or when its Worker stays idle for `TASK_IDLE_MINUTES` without reporting. It never reassigns or restarts. A repository with no tasks has no column and no notice.
         ("TASKS", Value::Bool(true)),
         // How many minutes a Worker with a task that is not reported may stay idle before the watch tells the Organizer. 0 turns this notice off (the notice for a missing session stays).

@@ -193,6 +193,7 @@ impl Screen {
             | Section::Resources(_)
             | Section::Trend(_)
             | Section::Tasks(_)
+            | Section::CloudWorkers(_)
             | Section::SettingsFile(_) => Vec::new(),
         };
         match &section {

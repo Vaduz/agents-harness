@@ -430,3 +430,95 @@ fn a_cloud_report_is_taken_in_and_sent_back_with_a_check_first() {
     );
     assert_eq!((cloud.phase(), cloud.sent().len()), ("working".to_string(), 1));
 }
+
+const WATCHED: &str = "[launch]\nmax_cloud_workers = 1\n\n[watch]\ntools = false\nservices = false\nssh_agent = false\nquota = false\ntrend = false\n";
+
+/// What `watch` says of a cloud Worker: the rows of the screen that name it, and `cloudWorkers` of the JSON.
+fn watched(cloud: &Cloud) -> (String, serde_json::Value, String) {
+    let screen = cloud.organizer("watch --once", 0);
+    let json = cloud.organizer("watch --once --json", 0);
+    let parsed: serde_json::Value = serde_json::from_str(&json[json.find('{').unwrap()..]).unwrap();
+    let rows: Vec<&str> = screen.lines().filter(|line| line.contains("cloud-")).collect();
+    (
+        rows.join("\n"),
+        parsed["cloudWorkers"].clone(),
+        format!("{screen}{json}"),
+    )
+}
+
+/// The one directory of cloud Worker records of the world.
+fn cloud_records(cloud: &Cloud) -> PathBuf {
+    let root = cloud.pr.world.state.join("agents-harness/cloud-workers");
+    fs::read_dir(root).unwrap().next().unwrap().unwrap().path()
+}
+
+/// `watch` shows the cloud Workers of the machine with their tasks and without the id or the address of a session. A record that cannot be read hides nothing, and records left at a path where another clone
+/// stands now are not shown.
+#[test]
+fn watch_shows_a_cloud_worker_with_its_task_and_nothing_of_its_session() {
+    let Some(cloud) = Cloud::with("cloud-worker-watched", WATCHED) else {
+        return;
+    };
+    let (rows, json, _) = watched(&cloud);
+    assert!(rows.is_empty() && json.is_null(), "{rows} {json}");
+
+    cloud.organizer("workers add --cloud", 0);
+    let (rows, json, all) = watched(&cloud);
+    assert!(rows.contains("cloud-1") && rows.contains("site"), "{all}");
+    assert_eq!(
+        (json[0]["name"].as_str(), json[0]["repo"].as_str()),
+        (Some("cloud-1"), Some("site"))
+    );
+    assert!(json[0]["task"].is_null(), "{json}");
+    assert!(!all.contains(SESSION) && !all.contains("claude.ai/code"), "{all}");
+
+    cloud.organizer("tasks assign 712 --worker cloud-1", 0);
+    let (rows, json, all) = watched(&cloud);
+    assert!(rows.contains("712 working"), "{all}");
+    assert_eq!(json[0]["task"]["issue"], "712");
+    assert_eq!(json[0]["task"]["phase"], "working");
+    assert!(
+        json[0]["task"]["pr"].is_null() && json[0]["task"]["phaseSeconds"].is_u64(),
+        "{json}"
+    );
+    assert!(!all.contains(SESSION) && !all.contains("claude.ai/code"), "{all}");
+
+    // A record that cannot be read does not end the watch, and neither it nor the others go.
+    let dir = cloud_records(&cloud);
+    fs::write(dir.join("cloud-1.json"), format!("not JSON {SESSION}")).unwrap();
+    fs::write(dir.join("cloud-2.json"), "{}").unwrap();
+    let (rows, json, all) = watched(&cloud);
+    assert!(rows.contains("712 working") && rows.contains("cloud-2"), "{all}");
+    assert_eq!(json.as_array().map(Vec::len), Some(2), "{json}");
+    assert!(!all.contains(SESSION), "{all}");
+
+    // Records that no file of the records remembers the clone of are found through the tasks log.
+    fs::remove_file(dir.join("root")).unwrap();
+    assert_eq!(watched(&cloud).1.as_array().map(Vec::len), Some(2));
+
+    // Another clone holds the key now: the claim names an id that the clone at the path does not have.
+    let claim = dir
+        .parent()
+        .unwrap()
+        .with_file_name("repos")
+        .join(format!("{}.json", dir.file_name().unwrap().to_str().unwrap()));
+    let mut owned: serde_json::Value = serde_json::from_str(&fs::read_to_string(&claim).unwrap()).unwrap();
+    owned["owner"]["id"] = "0123456789abcdef0123456789abcdef".into();
+    fs::write(&claim, owned.to_string()).unwrap();
+    let (rows, json, all) = watched(&cloud);
+    assert!(rows.is_empty() && json.is_null(), "{all}");
+}
+
+#[test]
+fn watch_shows_a_cloud_worker_without_its_task_where_tasks_are_off() {
+    let settings = format!("{WATCHED}tasks = false\n");
+    let Some(cloud) = Cloud::with("cloud-worker-watched-off", &settings) else {
+        return;
+    };
+    cloud.organizer("workers add --cloud", 0);
+    cloud.organizer("tasks assign 712 --worker cloud-1", 0);
+    let (rows, json, all) = watched(&cloud);
+    assert!(rows.contains("cloud-1") && !rows.contains("712"), "{all}");
+    assert_eq!(json[0]["name"], "cloud-1");
+    assert!(json[0].get("task").is_none(), "{json}");
+}
