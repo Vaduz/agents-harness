@@ -1,6 +1,6 @@
 //! The result of one run in a cloud session, as the comment on the pull request holds it (→ docs/decisions/tasks.md#pr-のチェックはクラウドのセッションで実行し印と-digest-の付いた結果を読む).
 //!
-//! The runner writes it and `wait` reads it. Between the two stands a model that posts the file, and it has been seen to append a footer and blank lines of its own: so the result sits between two markers with the digest of what
+//! The runner writes it and `wait` reads it. Between the two stands a cloud session that posts the file, and a footer and blank lines have been seen to be added, whether or not its model edited the file: so the result sits between two markers with the digest of what
 //! is between them, what is outside is not read, and what is inside is compared after line ends, trailing spaces and blank lines are taken out. No disk, no process.
 
 use serde_json::{Value, json};
