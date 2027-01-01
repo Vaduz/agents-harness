@@ -201,7 +201,8 @@ attestation の確認は省かない。
 ハーネスのリポジトリの bootstrap は、ビルドの前に、追跡する 2 つの宣言（`.config/mise/conf.d/harness-tools.toml` と
 `.config/mise/conf.d/rust-dev.toml`）のツールを、versions host に問い合わせる 1 回の `mise install` でインストールする。このリポジトリは
 公開なので、2 つのファイルの名前は公開の名前である。mise にはこの 2 つだけを読ませる（`MISE_OVERRIDE_CONFIG_FILENAMES`・
-存在しないファイルを指す `MISE_GLOBAL_CONFIG_FILE`・clone の親を指す `MISE_CEILING_PATHS`）。`rust` は component と target の指定を
+存在しないパスを指す `MISE_GLOBAL_CONFIG_FILE` と `MISE_SYSTEM_CONFIG_DIR`・空の `MISE_ENV`・clone の親を指す
+`MISE_CEILING_PATHS`）。`rust` は component と target の指定を
 持つので、名前を並べる形でなくファイルを読ませる。`rust` のバージョンの一覧は、versions host を使わないと api.github.com から
 取得するので、クラウドではインストールできない（mise 2026.12.22 で確認）。この扱いはハーネスのリポジトリだけのもので、派生
 リポジトリの同じ名前のファイルは問い合わせない。
@@ -222,8 +223,16 @@ bootstrap が 2 つのフックの開始時に clone の git ディレクトリ�
 自分がかけた秒数も渡し、`session-start-tools` は自分の時間の予算から引く。クラウドのセッションでは、bootstrap は mise のある
 ディレクトリを `harness` の PATH の後ろに加える。
 
-環境のネットワークの設定が `mise.run` か `mise-versions.jdx.dev` を拒むと、インストールできない。起動できないときの知らせと
-guard の deny は、この 2 つの host の名前を出す。
+クラウドの環境のネットワークの設定は、次の host を許可する必要がある。既定の許可の一覧（Limited で package manager を許可した形）には
+どれも無い（公式の文書 https://code.claude.com/docs/en/cloud-environments.md の domain の一覧を 2027-01-01 に確認）。起動できないときの
+知らせと guard の deny は、この 5 つの host の名前を出す。
+
+- `mise.run` と `mise.jdx.dev` — mise のインストール。
+- `mise-versions.jdx.dev` — versions host。
+- `tuf-repo.github.com` — ハーネスの attestation の確認。
+- `tuf-repo-cdn.sigstore.dev` — linter のツールの attestation の確認。拒むと、linter のインストールが失敗する。
+
+1 つずつ拒む proxy の下で、mise 2026.12.22 で確認した（`mise.run` と `mise-versions.jdx.dev` は、取得元そのものなので拒んでいない）。
 
 ## バージョンを明示して取得する
 

@@ -103,7 +103,9 @@ bootstrap は、次のサブコマンドを起動する前にだけ、必要な�
 - `Cargo.toml`・`Cargo.lock`。
 
 クラウドのセッションでは、ビルドの前に、mise が無ければインストールし、宣言したツールをインストールする（→
-[docs/distribution.md / クラウドのセッション](./distribution.md#クラウドのセッション)）。
+[docs/distribution.md / クラウドのセッション](./distribution.md#クラウドのセッション)）。このリポジトリのツールは、そこに挙げた host の
+ほかに、`https://sh.rustup.rs`（rust）と `ziglang.org` かその mirror（zig。mirror は実行のたびに変わる）にも接続する（mise 2026.12.22 で確認）。
+ネットワークの設定は Full にする。
 
 ほかのフックはビルドせず、今ある実行ファイルを起動する。ソースを直した直後のフックは、古い実行ファイルで動く。guard のタイムアウトは 10 秒。
 

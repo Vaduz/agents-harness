@@ -100,7 +100,7 @@ const FAKE_MISE: &str = r#"#!/bin/sh
 echo "$(pwd) $*" >> "$STATE/mise.log"
 echo "${MISE_USE_VERSIONS_HOST-unset}" >> "$STATE/mise-env.log"
 echo "${MISE_NO_CONFIG-unset}" >> "$STATE/mise-noconfig.log"
-echo "${MISE_OVERRIDE_CONFIG_FILENAMES-unset} ${MISE_GLOBAL_CONFIG_FILE-unset} ${MISE_CEILING_PATHS-unset}" >> "$STATE/mise-files.log"
+echo "${MISE_OVERRIDE_CONFIG_FILENAMES-unset} ${MISE_GLOBAL_CONFIG_FILE-unset} ${MISE_SYSTEM_CONFIG_DIR-unset} [${MISE_ENV-unset}] ${MISE_CEILING_PATHS-unset}" >> "$STATE/mise-files.log"
 case "$1" in where|install) [ -z "$MISE_NO_CONFIG" ] && grep -q '^<<<<<<<' .config/mise/conf.d/agents-harness.toml 2>/dev/null && { echo "mise ERROR Invalid TOML in config file" >&2; exit 1; };; esac
 case "$1" in
 where) [ -f "$STATE/installed" ] && echo "$STATE/place" && exit 0; exit 1 ;;
@@ -2309,11 +2309,15 @@ fn a_cloud_session_names_the_hosts_to_allow_when_it_cannot_start_the_harness() {
         let guard = fake.run_with(&["hook", "guard"], &guard_input("git status"), &fake.root, &extra);
         let cli = fake.run_with(&["version"], "", &fake.root, &extra);
         for (kind, said) in [("guard", text(&guard.stdout)), ("CLI", text(&cli.stderr))] {
-            assert_eq!(
-                said.contains("mise.run") && said.contains("mise-versions.jdx.dev"),
-                want,
-                "{label} {kind}: {said:?}"
-            );
+            for host in [
+                "mise.run",
+                "mise.jdx.dev",
+                "mise-versions.jdx.dev",
+                "tuf-repo.github.com",
+                "tuf-repo-cdn.sigstore.dev",
+            ] {
+                assert_eq!(said.contains(host), want, "{label} {kind} {host}: {said:?}");
+            }
         }
         assert_eq!(decision(&guard), "deny", "{label}: {}", trail(&guard));
     }
@@ -2460,7 +2464,7 @@ fn harness_repo_installs_the_declared_tools_before_the_build_in_a_cloud_session(
         assert_eq!(calls(&fake), want, "{label}: {}", trail(&done));
         let root = fake.root.canonicalize().expect("root");
         let limited = format!(
-            "{} /nonexistent {}",
+            "{} /nonexistent /nonexistent [] {}",
             declared.join(":"),
             root.parent().expect("parent").display()
         );
