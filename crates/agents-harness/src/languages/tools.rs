@@ -167,7 +167,7 @@ fn ansi() -> &'static Regex {
     RE.get_or_init(|| Regex::new(r"\x1b\[[0-9;]*m").unwrap())
 }
 
-/// One line giving the reason an install failed. Returns the first ERROR line, not the last line. The last line tends to be guidance such as
+/// One line giving the reason an install failed. Returns the first ERROR line (but see `cause_after_retries`), not the last line. The last line tends to be guidance such as
 /// "run with --verbose", and what happened does not remain (measured: when CI failed because the pipx backend binary was missing, the reason line was swallowed by the guidance).
 /// Terminal coloring (mixed into the installer's output) is dropped, because mixed into the reason line it cannot be read.
 fn failure_reason(done: &process::Done) -> String {
@@ -184,11 +184,41 @@ fn failure_reason(done: &process::Done) -> String {
     let Some(last) = lines.last() else {
         return format!("exit {}", done.code.map_or("None".to_string(), |code| code.to_string()));
     };
-    lines
+    let retried = lines
         .iter()
-        .find(|line| line.contains("ERROR") || line.contains("error"))
+        .any(|line| is_warning(line) && line.contains("retrying in"));
+    retried
+        .then(|| cause_after_retries(&lines))
+        .flatten()
+        .or_else(|| lines.iter().find(|line| names_an_error(line)))
         .unwrap_or(last)
         .clone()
+}
+
+fn is_warning(line: &str) -> bool {
+    line.starts_with("mise WARN")
+}
+
+fn names_an_error(line: &str) -> bool {
+    line.contains("ERROR") || line.contains("error")
+}
+
+/// The reason line when mise retried an attempt: the warnings about the attempts contain the word `error` and come first, so the
+/// first such line would read as a passing problem. With several tools, mise gives the cause on one line per tool, without `mise`
+/// in front, after an ERROR line that only names them; with one tool, the ERROR line has the cause (measured: mise 2026.12.23,
+/// 2027-01-01, every `CONNECT` answered with 403). `None` when every line is a warning.
+fn cause_after_retries(lines: &[String]) -> Option<&String> {
+    let kept: Vec<&String> = lines.iter().filter(|line| !is_warning(line)).collect();
+    let of_first_tool = kept
+        .iter()
+        .position(|line| line.starts_with("mise ERROR Failed to install tools:"))
+        .and_then(|at| kept.get(at + 1))
+        .filter(|line| !line.starts_with("mise "));
+    of_first_tool
+        .or_else(|| kept.iter().find(|line| line.starts_with("mise ERROR")))
+        .or_else(|| kept.iter().find(|line| names_an_error(line)))
+        .or_else(|| kept.last())
+        .copied()
 }
 
 /// The line for tools that could not be installed, with the reason and the command to run by hand. In a cloud session it names the
@@ -345,6 +375,44 @@ mod tests {
         assert_eq!(failure_reason(&out), "mise ERROR pipx is required");
         assert_eq!(failure_reason(&done("one\ntwo\n", "", 1)), "two");
         assert_eq!(failure_reason(&done("", "", 3)), "exit 3");
+    }
+
+    // The lines are shortened from `mise install` with every CONNECT refused. Failing examples: the warning about a retried
+    // attempt, another warning, the progress line and the summary that only names the tools. Passing examples: the line of the
+    // first tool, and the one `mise ERROR` line that mise prints instead when a single tool was asked for.
+    #[test]
+    fn failure_reason_passes_over_the_warnings_of_retried_attempts() {
+        let retried = "mise WARN  HTTP GET https://api.github.com/repos/astral-sh/ruff/releases?per_page=100 attempt 1 \
+                       failed after 13.4ms (transient): error sending request; retrying in 172.246623ms\n";
+        let tail = "mise ERROR Version: 2026.10.17 linux-x64 (2026-10-21)\n\
+                    mise ERROR Run with --verbose or MISE_VERBOSE=1 for more information\n";
+        let cause = "error sending request: client error (Connect): tunnel error: unsuccessful";
+
+        let several = format!(
+            "{retried}\
+             mise WARN  Remote versions cannot be fetched for astral-sh/ruff: {cause}\n\
+             mise ✗ ruff@0.17        18.2s · failed: error sending request\n\
+             mise ERROR Failed to install tools: aqua:astral-sh/ruff@0.17, aqua:koalaman/shellcheck@0.10\n\n\
+             aqua:astral-sh/ruff@0.17: {cause}\n\n\
+             aqua:koalaman/shellcheck@0.10: {cause}\n{tail}"
+        );
+        assert_eq!(
+            failure_reason(&done("", &several, 1)),
+            format!("aqua:astral-sh/ruff@0.17: {cause}")
+        );
+
+        let single = format!(
+            "{retried}\
+             mise ✗ shellcheck@0.10  15.7s · failed: error sending request\n\
+             mise ERROR Failed to install aqua:koalaman/shellcheck@0.10: {cause}\n{tail}"
+        );
+        assert_eq!(
+            failure_reason(&done("", &single, 1)),
+            format!("mise ERROR Failed to install aqua:koalaman/shellcheck@0.10: {cause}")
+        );
+
+        // Nothing but the warnings: there is no other line to give.
+        assert_eq!(failure_reason(&done("", retried, 1)), retried.trim());
     }
 
     #[test]
