@@ -396,7 +396,12 @@ sync の動作とバージョンの固定は sync、seed の当て方は templat
     `persist_github_token` と `MISE_GITHUB_TOKEN` を含む行も同じである。後の工程が受け取るものは変わらない（source と実行）。
   - log の伏せ字: 復元した cache のディレクトリ名が、`mise ls` の出力を通じて、伏せる指定の値を log に出させることができた。v5.9.0 は `mise ls` の出力を保護する。
     `mise ls` は `install` が false でも実行するので、この修正は届ける workflow にも当たる。悪用には、その job が復元する cache への書き込みが要る（ノートと source）。
-    cache の保存の側の修正は、届ける workflow が cache を保存しないので当たらない。復元の側は v5.8.0 でも保護していた（source）。
+    cache の復元の出力は v5.8.0 でも保護していた。保存の出力の保護は v5.9.0 で足され、届ける workflow には、次の項の保存をする場合にだけ当たる（source）。
+  - cache の保存: 上の 2026-12-30 の追記の「届ける workflow の action は、v5.7.0 でも v5.8.0 でも mise の cache を保存しない」は誤りである。保存しないのは、
+    `install` の分岐の中で保存する mise の data ディレクトリ全体の cache と、`cache_tasks`（既定は false）の task の cache である。mise の本体の cache は、
+    `install` の分岐の外にある `setupMise` が保存し、`cache` と `cache_save` の既定は true である。これは v5.7.0・v5.8.0・v5.9.0 のどれも同じである（source）。
+    届ける workflow がこの保存をするのは、cache から戻した mise を入れ直したときである。対象は、版の下限（2025.11.11。v5.9.0 では設定の `min_version` も）より古い mise と、
+    版の記録が無く検証に失敗した mise である。そのような cache は、同じリポジトリの別の workflow が保存したものに限られるので、まれである。上げる判断は変わらない。
   - 403: mise の取得が HTTP 403 を受けると、最大 5 回再試行する。恒久的な 403（github.com を遮る proxy など）では、失敗までに約 1 分かかる（ノートと source）。
   - `min_version`: action は、mise を入れる前に、作業ディレクトリから workspace までの mise の設定（`conf.d` と include されるファイルは読まない）の `min_version` を読み、
     入力より新しければそれを使う（source）。ハーネスは `min_version` をどのファイルにも書かない（実行。この repository の検索）。

@@ -612,6 +612,8 @@ git ls-remote https://github.com/<owner>/<repo> "refs/tags/<tag>" "refs/tags/<ta
 ```
 
 3. 上げるときは、原文と訳の同じ行を、同じ SHA と同じ tag に書き換える。SHA は手動で書き写さず、上の `git ls-remote` の出力から貼り付ける。
+   - 書き換えた後に `src/agents_harness/bin/bootstrap translations` を実行して、訳の対応表（`src/agents_harness/locales/<言語>/sections.toml`）を書き直し、
+     対応表も commit に含める。書き直さないと、commit が止まる。
 4. 書いた SHA が commit の object かを確認する。commit でなければ 404 になる。
 
 ```bash
