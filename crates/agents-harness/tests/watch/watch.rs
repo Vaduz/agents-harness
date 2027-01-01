@@ -644,7 +644,8 @@ fn machine_fakes(path: &str, calls: &Path) {
 fn once_fills_versions_services_and_ssh_and_starts_nothing_but_the_reads() {
     // Passing example: with the sections on (their defaults), `--once --json` has the installed and newest versions, the status card, and the ssh state.
     // Failing examples, in the same run: claude is behind its newest release (1.0.0 against 2.0.0) with auto-update on, the ssh-agent has no key, and
-    // `open` is available, and the calls show that none of `update`, a bare `ssh-add`, and `open` was started. Only `--version` and `ssh-add -l` were.
+    // `open` is available, and the calls show that none of `update`, a bare `ssh-add`, and `open` was started. Only `--version`, `ssh-add -l` and the token the
+    // newest releases are read with (`gh auth token`) were: no `gh api`, so nothing new is asked of GitHub.
     let scratch = Scratch::new("watch-machine");
     let net = serve_the_net();
     let config = format!("[watch]\nquota = false\ngithub_api = \"{net}\"\nservice_pages = [\"Fake={net}\"]\n");
@@ -684,7 +685,7 @@ fn once_fills_versions_services_and_ssh_and_starts_nothing_but_the_reads() {
     lines.sort_unstable();
     assert_eq!(
         lines,
-        ["claude --version", "codex --version", "ssh-add -l"],
+        ["claude --version", "codex --version", "gh auth token", "ssh-add -l"],
         "{recorded}"
     );
     // The plain form reads the same things.
@@ -692,9 +693,10 @@ fn once_fills_versions_services_and_ssh_and_starts_nothing_but_the_reads() {
     assert_eq!(plain.status.code(), Some(0), "{}", text(&plain.stderr));
     let recorded = fs::read_to_string(&calls).unwrap_or_default();
     assert!(
-        recorded.lines().all(
-            |line| matches!(line, "claude --version" | "codex --version" | "ssh-add -l") || line.starts_with(PANE_READ)
-        ),
+        recorded.lines().all(|line| matches!(
+            line,
+            "claude --version" | "codex --version" | "gh auth token" | "ssh-add -l"
+        ) || line.starts_with(PANE_READ)),
         "{recorded}"
     );
     assert_eq!(listing(&root), tree_before, "a file was written in the clone");

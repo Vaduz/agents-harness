@@ -261,6 +261,22 @@ manual = ["Worker の clone で開発用のビルドの `harness watch` を短�
 gaps = "watch を起動した clone のファイルシステムだけを見るので、TMPDIR などの別のファイルシステムの空きは通知しない。通知を受けるのは watch を起動したリポジトリの Organizer だけである。watch を 2 つ実行すると 2 回通知し、再起動すると、空きが少ないままならもう一度通知する。WSL2 では仮想ディスクの値を見るので、Windows のドライブが先に一杯になることは検出しない。mount namespace を作れない環境では、統合テストは何も確認せずに成功する。"
 
 [[feature]]
+id = "github-news"
+name = "GitHub の新しいコメントと review の通知（watch）"
+prevents = "Issue と PR に書かれたコメントと review に、Organizer が自分で見るまで気付かない。"
+requires = []
+optional = ["gh", "tmux"]
+network = true
+files = ["crates/agents-harness/src/github_news/", "crates/agents-harness/src/watch/cli/github_news.rs"]
+template_files = []
+config = ["[watch] github_comments"]
+hosts = []
+doctor = []
+cases = ["crates/agents-harness/src/github_news/io/tests.rs"]
+manual = ["`gh` にログインしたマシンで `harness watch` を動かし、このマシンの Organizer が書いたコメントは通知されず、ブラウザで持ち主が書いたコメントは 2 分以内に通知されることを確認する"]
+gaps = "テストは `gh` の代わりの script を使い、実物の GitHub の応答は確認しない。本文の無い承認の review は、このマシンのエージェントが出した分でも通知する。Codex の PreToolUse のフックが sandbox の外で状態を書けることは確認していない（書けないときは通知する）。guard が読めない本文と、`gh` 以外で送った本文は、このマシンのエージェントが書いた分でも通知する。Organizer の clone が固定したバージョンが v3.3.0 より前のリポジトリは読まない。"
+
+[[feature]]
 id = "config-file"
 name = "1 つの設定ファイル"
 prevents = "リポジトリ固有の値が複数の場所に分かれて食い違う。キーの綴り間違いにも気付かず、既定値のまま動く。"

@@ -6,6 +6,7 @@ pub mod auto_update;
 pub mod disk_alert;
 pub mod dispatch;
 pub mod event_recorder;
+pub mod github_news;
 pub mod machine;
 pub mod organizer;
 pub mod quota;

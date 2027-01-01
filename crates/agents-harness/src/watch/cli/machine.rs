@@ -39,6 +39,8 @@ pub struct MachineSettings {
     pub schedule: bool,
     /// Whether the watch tells the Organizer of the repository it runs in that the free space of the disk is low (`watch::cli::disk_alert`). It needs the resources, so it is on only when `[watch] resources` is on too.
     pub disk: bool,
+    /// Whether the watch tells the Organizer of a repository about new comments and reviews on GitHub (`watch::cli::github_news`).
+    pub github_comments: bool,
     /// Whether the watch writes the events log (`watch::cli::event_recorder`), and how many days a month file is kept after the month ends.
     pub events: bool,
     pub events_keep_days: u64,
@@ -164,6 +166,7 @@ pub fn settings_of(values: &[(String, Value)]) -> MachineSettings {
         },
         schedule: config::typed::flag(values, "SCHEDULE"),
         disk: config::typed::flag(values, "DISK") && config::typed::flag(values, "RESOURCES"),
+        github_comments: config::typed::flag(values, "GITHUB_COMMENTS"),
         events: config::typed::flag(values, "EVENTS"),
         events_keep_days: match config::typed::get(values, "EVENTS_KEEP_DAYS") {
             Some(Value::Int(days)) if *days >= 1 => *days as u64,

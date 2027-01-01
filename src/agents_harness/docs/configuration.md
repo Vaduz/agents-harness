@@ -246,7 +246,7 @@ doctor の項目 GH-token は、token が渡っているかを確認する。
 - `tools_auto_update` は既定で on である。インストール済みの CLI が最新の Release より古いと、watch が `claude update` か `codex update` を実行する。
 - `sessions_auto_restart` は既定で on である。watch を起動したリポジトリの idle のセッションが、インストール済みの CLI より古いバージョンで動いていると、watch が再起動する。
 - `tools = false` のときは、バージョンを読まないので、CLI の更新もセッションの再起動もしない。
-- `harness watch --once` は、画面を 1 回出力して終了する。メッセージの送信（依頼・担当とディスクの通知・quota のウィンドウを開ける送信）、CLI の更新、セッションの再起動、merge、サーバの起動をせず、イベントも記録しない。
+- `harness watch --once` は、画面を 1 回出力して終了する。メッセージの送信（依頼・担当とディスクと GitHub の通知・quota のウィンドウを開ける送信）、CLI の更新、セッションの再起動、merge、サーバの起動をせず、イベントも記録しない。
 
 セッションの活動のバーは、sessions の表示と一緒に出る。
 
@@ -290,6 +290,14 @@ doctor の項目 GH-token は、token が渡っているかを確認する。
 - 通知は、下回ったときに 1 回である。空きが 10% 以上に戻ってまた下回った場合も、通知は 1 時間に 1 通までである。
 - 通知するだけで、何も削除しない。
 - `resources = false` のときは空きを読まないので、通知も無い。
+
+`github_comments` は、GitHub の書き込みの通知を切り替える。
+
+- 既定は on である。
+- on のときは、watch が、このマシンに Organizer のセッションがあり origin が GitHub のリポジトリを、約 1 分ごとに `gh` で読み、Issue と PR の新しいコメントと review を Organizer へ通知する。
+  Organizer の clone が固定したバージョンが v3.3.0 より前のリポジトリは読まない（その版の guard は、エージェントが書いた文を記録しない）。
+- 通知に、GitHub に人が書いた文は入らない。このマシンのエージェントが書いた分は通知しない。
+- off のときは、GitHub へ何も尋ねない。値は、watch を起動したリポジトリの設定を使う。
 
 `events` と `events_keep_days` は、watch が書くイベントの記録を設定する。
 

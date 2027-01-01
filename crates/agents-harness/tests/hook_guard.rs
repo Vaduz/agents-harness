@@ -986,3 +986,31 @@ fn a_refusal_of_a_command_with_several_parts_says_that_none_of_them_ran() {
         assert!(!text.contains(denied[index].1), "{lang}: {text}");
     }
 }
+
+// An allowed `gh` write leaves one record of its body for the watch, outside the clone. Passing examples: the record, with nothing said. Failing examples: a denied command and one that only reads leave none; a state directory that cannot be written
+// denies nothing and prints nothing.
+#[test]
+fn an_allowed_gh_write_leaves_a_record_and_a_state_that_cannot_be_written_changes_nothing() {
+    let scratch = Scratch::new("guard-written");
+    let root = git_tree(&scratch, &[]);
+    write(&root, ".config/agent-harness.toml", "");
+    let state = scratch.path.join("state");
+    let records = || fs::read_dir(state.join("agents-harness/github-news/written")).map_or(0, Iterator::count);
+    let run = |command: &str, state: &Path| {
+        let payload = bash(command).to_string();
+        let state = state.display().to_string();
+        guard_env(common::LANG_JA, &root, &[], &payload, &[("XDG_STATE_HOME", &state)])
+    };
+    assert_eq!(run("gh issue view 1", &state), (Some(0), String::new()));
+    let (_, denied) = run("git add -A && gh issue comment 1 --body hello", &state);
+    assert_eq!(decision_of(&denied), "deny", "{denied}");
+    assert_eq!(records(), 0);
+    assert_eq!(run("gh issue comment 1 --body hello", &state), (Some(0), String::new()));
+    assert_eq!(records(), 1);
+    let blocked = scratch.path.join("blocked");
+    fs::write(&blocked, "").unwrap();
+    assert_eq!(
+        run("gh issue comment 1 --body hello", &blocked),
+        (Some(0), String::new())
+    );
+}

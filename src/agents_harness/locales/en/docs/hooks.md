@@ -16,6 +16,7 @@ or dependencies that are not installed).
 # Only the PreToolUse guard blocks
 
 - Among the agent's hooks, only the PreToolUse guard holds blocking decisions.
+- The guard records, outside the clones, a digest of the body of each `gh` write it lets through. The notice of watch about writing on GitHub reads it to leave out what agents on this machine wrote. The record is not part of a decision: when it cannot be written, nothing is denied and nothing is printed.
 - The git hooks are separate: the checks before a commit and the check for names that must not be published stop commits and pushes.
 - The PreToolUse hook of Codex does not handle `ask`, so under Codex the guard turns an `ask` decision into `deny`.
 - When the refused command has two or more parts, the reason also says that none of them ran. For a confirmation of Claude, it says

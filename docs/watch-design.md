@@ -44,6 +44,9 @@
 - `[watch] log_dir` の `servers/<id>.built`。サーバのビルド元の commit を持つ。`--dry-run` でも書かない。
 - `[watch] log_dir` のアクセスログの状態ファイル。どこまで読んだかを持つ。
 
+操作する処理の GitHub の書き込みの通知は、`${XDG_STATE_HOME:-~/.local/state}/agents-harness/github-news/` に、origin ごとの読んだ位置を
+書き、除くのに使った guard の記録を消す。`--once` はこの処理を呼ばない。
+
 ## 操作する処理の順
 
 画面のループは、操作する処理を `on_own` で次の順に呼ぶ。
@@ -55,10 +58,11 @@
 5. 担当についての通知
 6. 決まった時刻の依頼の送信
 7. ディスクの空きの通知
-8. 集計用のイベントの記録
+8. GitHub の書き込みの通知
+9. 集計用のイベントの記録
 
 1 から 4 の処理と、画面で実行した操作は、同時に 1 つだけ実行する。ほかが実行中のときは、後の回で実行する。5 から 7 の処理も、これらが
-実行中のときは後の回で実行し、6 は 5 の、7 は 5 と 6 の終了も待つ。
+実行中のときは後の回で実行し、6 は 5 の、7 は 5 と 6 の終了も待つ。8 は GitHub の応答を待つので、ほかの処理を待たず、ほかの処理も 8 を待たない（自分が実行中のときだけ後の回にする）。
 
 ## 変更する場所
 
@@ -118,6 +122,7 @@
   - [docs/decisions/tasks.md / watch は担当のセッションが無いときと、報告しないまま idle が続くときに Organizer へ 1 回だけ知らせる](./decisions/tasks.md#watch-は担当のセッションが無いときと報告しないまま-idle-が続くときに-organizer-へ-1-回だけ知らせる)
   - [docs/decisions/architecture.md / watch はディスクの空きが少ないことを Organizer へ 1 回だけ知らせる](./decisions/architecture.md#watch-はディスクの空きが少ないことを-organizer-へ-1-回だけ知らせる)
   - [docs/decisions/schedule.md / 決まった時刻の依頼は承認した定義だけを Organizer へ文として届ける](./decisions/schedule.md#決まった時刻の依頼は承認した定義だけを-organizer-へ文として届ける)
+  - [docs/decisions/github-news.md / watch は GitHub の新しいコメントと review を Organizer へ知らせ、このマシンのエージェントが書いた分は guard の記録で除く](./decisions/github-news.md#watch-は-github-の新しいコメントと-review-を-organizer-へ知らせこのマシンのエージェントが書いた分は-guard-の記録で除く)
 - 集計用のイベントの記録は `crates/agents-harness/src/watch/cli/event_recorder.rs` が書く
   （→ [docs/decisions/events.md / watch は構造を持つイベントの記録を clone の外に月ごとのファイルで書く](./decisions/events.md#watch-は構造を持つイベントの記録を-clone-の外に月ごとのファイルで書く)）。
 - quota の推移と、アクティビティバーの過去の待ちは、この記録から読む
@@ -423,6 +428,8 @@ module の循環は、共有する部分をどの module にも依存しない m
 - GitHub の Release — `crates/agents-harness/src/watch/io/tool_versions/mod.rs` の `TTL_MS`。
 - CLI の更新 — 繰り返さない条件は `crates/agents-harness/src/watch/core/tools.rs` にあり、
   `crates/agents-harness/src/watch/cli/auto_update.rs` が実行する。
+- GitHub のコメントと review の読み取り — 間隔と失敗の後の間隔は `crates/agents-harness/src/github_news/io/poll.rs` にある。どのリポジトリを読むかは
+  `crates/agents-harness/src/watch/cli/github_news.rs` が決める。
 - ウィンドウを開ける送信 — 再試行の値は `crates/agents-harness/src/watch/core/quota/session.rs`、指定した時刻の判定は
   `crates/agents-harness/src/watch/core/quota/schedule.rs` にあり、`crates/agents-harness/src/watch/cli/quota_session/` が送る。
 - `--once` が送らないものは [書き込みと --once](#書き込みと---once) にある。

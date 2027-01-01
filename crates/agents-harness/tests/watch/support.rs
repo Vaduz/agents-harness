@@ -8,7 +8,7 @@ use std::process::{Command, Output, Stdio};
 
 pub const CONFIG: &str = ".config/agent-harness.toml";
 
-pub const TOOLS: [&str; 7] = ["git", "claude", "curl", "ssh-add", "tmux", "mise", "open"];
+pub const TOOLS: [&str; 8] = ["git", "gh", "claude", "curl", "ssh-add", "tmux", "mise", "open"];
 
 /// The switches of the machine sections (tools, services, ssh) set to off. The skeleton tests below are about the loop, the log, and the arguments, not about
 /// what a section reads; with a section on, `watch` would ask api.github.com and the status pages, which a decision table must not do. `setup` puts these
