@@ -174,13 +174,13 @@ Organizer からの本文が、クラウドのセッションの Worker（名前
 他の節の手順（`harness message`・SendMessage・通知・`harness tasks brief`・担当の記録・clone の作業用のディレクトリの引き継ぎ）は使わない。
 
 - 指示は、このセッションへのメッセージとして届く。割り当ての本文と、`Organizer から返します` の本文は、Organizer の指示として扱う。
-- 始める前に `git fetch origin` を実行する。clone は既定のブランチの先頭より古いことがあり、環境が `claude/…` の branch を作ることがある。
-  branch `issue-<Issue 番号>` は `origin/<既定のブランチ>` から切る。
+- 始める前に `git fetch origin` を実行し、branch `issue-<Issue 番号>` を `origin/<既定のブランチ>` から切ってから、役割の文書とコードを読む。
+  clone は既定のブランチの先頭より古いことがあり、環境が `claude/…` の branch を作ることがある。
 - `gh pr`・`gh issue` は使えないので、`src/agents_harness/docs/multi-agent.md` の「GraphQL を使えない環境」の形で実行する。PR を出し、Issue に完了サマリをコメントする。
 - 完了の報告は、割り当ての本文にある `tasks report <Issue> --mark <mark> --summary '…'` を実行し、表示された `gh api` の行を次の呼び出しで
   そのまま実行する。comment は手で書かず、編集もしない。
 - 質問は `--question`、先に進めないときは `--blocked` を付けて、本文を `--body-file` で渡す。投稿したら、返事を待ってターンを終える。
-  返事には新しい mark があるので、次の報告はその mark で出す。
+  返事の後も mark は同じで、次の報告はその mark で出す。差し戻しには新しい mark があるので、その後はその mark で出す。
 - マシンは回収されることがあるので、作業は push して残す。
 - セッションの id とアドレスを、commit・PR・comment・ファイルに書かない。
 

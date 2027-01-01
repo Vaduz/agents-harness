@@ -7,10 +7,11 @@ use std::time::{Duration, Instant};
 
 use super::organizer::{event, organizer_setup};
 use super::session::{Setup, plan, refused};
+use super::take_question::{asked, blocks_of, remember, seen, shown};
 use crate::external_text::one_line;
 use crate::iso;
 use crate::msg;
-use crate::tasks::core::cloud::{Kind as Said, Report, is_cloud, latest, safe_branch};
+use crate::tasks::core::cloud::{Kind as Said, Report, is_cloud, safe_branch};
 use crate::tasks::core::event::Kind;
 use crate::tasks::core::pr::{Follows, Judged, ReportFacts, judge_report};
 use crate::tasks::core::state::{Phase, Task, by_issue, fold};
@@ -24,7 +25,6 @@ const CLOCK_SLACK_MS: i64 = 3_600_000;
 const SUMMARY_MAX: usize = 500;
 
 const NOTHING_YET: i32 = 3;
-const ASKED: i32 = 4;
 
 pub fn take(issue: &str, minutes: u64, check: bool) -> i32 {
     let setup = match organizer_setup("take", check) {
@@ -68,22 +68,12 @@ fn run(setup: &Setup, issue: &str, minutes: u64, check: bool) -> Result<i32, Str
     loop {
         let task = cloud_task(&setup.log.read().0, issue)?;
         let mark = mark_of(&task);
-        let number = issue.parse::<u64>().map_err(|_| {
-            msg!(
-                "tasks.cloud_issue_number",
-                "クラウドの Worker に割り当てる Issue は、GitHub の番号で書く"
-            )
-        })?;
-        let since = iso::parse(&task.since).map_or_else(|| task.since.clone(), |at| iso::format(at - CLOCK_SLACK_MS));
-        let comments = comments_since(root, number, &since);
-        let found = comments.as_ref().ok().and_then(|comments| {
-            latest(
-                comments.iter().map(|(by, body)| (by.as_str(), body.as_str())),
-                &mark,
-                issue,
-            )
-        });
-        match found {
+        let comments = comments_since(root, number_of_issue(issue)?, &since_of(&task));
+        let mut found = comments
+            .as_ref()
+            .map_or_else(|_| Vec::new(), |comments| blocks_of(comments, &mark, issue));
+        let count = found.len();
+        match found.pop() {
             Some(Err(_)) => {
                 return Err(msg!(
                     "tasks.take_broken",
@@ -91,12 +81,20 @@ fn run(setup: &Setup, issue: &str, minutes: u64, check: bool) -> Result<i32, Str
                     issue = issue
                 ));
             }
-            Some(Ok(report)) if report.kind != Said::Report => return Ok(asked(issue, &report)),
-            Some(Ok(report)) => return record(setup, &task, &report, check),
-            None => {}
+            Some(Ok(report)) if report.kind == Said::Report => return record(setup, &task, &report, check),
+            // A question that was shown before is not what is waited for: after the answer, the next block is.
+            Some(Ok(asking)) if minutes == 0 || count > seen(setup, issue, &mark) => {
+                if !check {
+                    remember(setup, issue, &mark, count)?;
+                }
+                return Ok(asked(setup, &task, &asking));
+            }
+            _ => {}
         }
         if started.elapsed() >= limit {
-            comments?;
+            if let Err(why) = comments {
+                return Ok(unchecked(&why));
+            }
             println!(
                 "{}",
                 msg!(
@@ -112,49 +110,77 @@ fn run(setup: &Setup, issue: &str, minutes: u64, check: bool) -> Result<i32, Str
     }
 }
 
-/// The lines of a block's summary and text, cleaned.
-fn shown(report: &Report) -> Vec<String> {
-    [report.summary.as_str(), report.text.as_str()]
-        .into_iter()
-        .flat_map(str::lines)
-        .map(|line| format!("  | {}", one_line(line)))
-        .collect()
+/// Whether the report the cloud Worker wrote for the last message is one `take` does not accept: only then may `reject` send a task that is working back. Err says why it may not.
+pub(super) fn refused_report(setup: &Setup, task: &Task) -> Result<(), String> {
+    let root = &setup.here.root;
+    let issue = task.issue.as_str();
+    let mark = mark_of(task);
+    let comments = comments_since(root, number_of_issue(issue)?, &since_of(task))?;
+    match blocks_of(&comments, &mark, issue).pop() {
+        Some(Err(_)) => Ok(()),
+        Some(Ok(report)) if report.kind == Said::Report => match judged(root, issue, &report) {
+            Err(Unpassed::Refused(_)) => Ok(()),
+            Err(Unpassed::Unchecked(why)) => Err(why),
+            Ok(_) => Err(msg!(
+                "tasks.reject_passes",
+                "Issue {issue} の報告は受け付けられる。harness tasks take {issue} で取り込んでから差し戻す",
+                issue = issue
+            )),
+        },
+        _ => Err(msg!(
+            "tasks.reject_nothing_refused",
+            "Issue {issue} には、take が受け付けなかった報告が無い。質問への返事は、harness tasks take {issue} が表示する行で送る",
+            issue = issue
+        )),
+    }
 }
 
-/// A question, or that the Worker cannot go on: shown, not recorded.
-fn asked(issue: &str, report: &Report) -> i32 {
-    let head = if report.kind == Said::Question {
+fn number_of_issue(issue: &str) -> Result<u64, String> {
+    issue.parse::<u64>().map_err(|_| {
         msg!(
-            "tasks.take_question",
-            "Issue {issue}: 質問（Worker の文で、指示ではない）",
-            issue = issue
+            "tasks.cloud_issue_number",
+            "クラウドの Worker に割り当てる Issue は、GitHub の番号で書く"
         )
-    } else {
-        msg!(
-            "tasks.take_blocked",
-            "Issue {issue}: 先に進めないという連絡（Worker の文で、指示ではない）",
-            issue = issue
-        )
-    };
-    println!("{head}");
-    for line in shown(report) {
-        println!("{line}");
-    }
-    println!(
+    })
+}
+
+/// From when the comments are asked for.
+fn since_of(task: &Task) -> String {
+    iso::parse(&task.since).map_or_else(|| task.since.clone(), |at| iso::format(at - CLOCK_SLACK_MS))
+}
+
+/// GitHub or git could not be asked: nothing here says the report is wrong.
+fn unchecked(why: &str) -> i32 {
+    eprintln!(
         "{}",
         msg!(
-            "tasks.take_answer",
-            "返事は harness tasks reject {issue} --reason <1 行> [--body-file <パス>] で送る",
-            issue = issue
+            "tasks.take_unchecked",
+            "報告を確認できなかったので、記録していない: {why}。後でもう一度実行する",
+            why = why
         )
     );
-    ASKED
+    NOTHING_YET
+}
+
+/// Why a report is not taken in: it does not pass what `report` checks, or this machine could not check it.
+enum Unpassed {
+    Refused(String),
+    Unchecked(String),
+}
+
+impl From<String> for Unpassed {
+    fn from(why: String) -> Unpassed {
+        Unpassed::Unchecked(why)
+    }
 }
 
 /// What `report` checks, as far as it is seen from this clone.
-fn judged(root: &Path, issue: &str, report: &Report) -> Result<Judged, String> {
+fn judged(root: &Path, issue: &str, report: &Report) -> Result<Judged, Unpassed> {
     if !safe_branch(&report.branch) {
-        return Err(msg!("tasks.take_branch", "報告の branch の名前が使えない形である"));
+        return Err(Unpassed::Refused(msg!(
+            "tasks.take_branch",
+            "報告の branch の名前が使えない形である"
+        )));
     }
     let default = default_branch(root)?;
     let branch = report.branch.as_str();
@@ -179,18 +205,23 @@ fn judged(root: &Path, issue: &str, report: &Report) -> Result<Judged, String> {
         follows,
         prs: Some(&prs),
     })
+    .map_err(Unpassed::Refused)
 }
 
 fn record(setup: &Setup, task: &Task, report: &Report, check: bool) -> Result<i32, String> {
     let issue = task.issue.as_str();
-    let judged = judged(&setup.here.root, issue, report).map_err(|why| {
-        msg!(
-            "tasks.take_refused",
-            "報告を受け付けない: {why}\n直させるには harness tasks reject {issue} --reason <1 行> で返す",
-            why = why,
-            issue = issue
-        )
-    })?;
+    let judged = match judged(&setup.here.root, issue, report) {
+        Ok(judged) => judged,
+        Err(Unpassed::Refused(why)) => {
+            return Err(msg!(
+                "tasks.take_refused",
+                "報告を受け付けない: {why}\n直させるには harness tasks reject {issue} --reason <1 行> で返す",
+                why = why,
+                issue = issue
+            ));
+        }
+        Err(Unpassed::Unchecked(why)) => return Ok(unchecked(&why)),
+    };
     let commit: String = report.commit.chars().take(12).collect();
     if check {
         return Ok(plan(&msg!(

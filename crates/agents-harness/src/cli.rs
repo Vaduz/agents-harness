@@ -1928,10 +1928,11 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //
         // A Worker in a cloud session (harness workers add --cloud):
         // - assign and reject send the text to the recorded session with claude -p … --cloud <id>. A session that has worked on another Issue gets /clear first. The task has no clone, so it works only in the PR flow.
-        // - reject also takes a task that is working (to answer a question, or to send back a report that take did not accept).
+        // - reject also takes a task that is working when take refused its report.
+        // - A question or a stop is answered with the claude -p line take prints (nothing is recorded, and the mark stays).
         // - The text carries a mark. In the cloud session the Worker runs report <Issue> --mark <mark>, and comments on the Issue with the gh api line it prints.
         // - take reads the last comment for the current mark by somebody with a part in the repository. A report is checked as report checks one, and recorded. --wait waits until something arrives.
-        // - Exit codes of take: 0 a report was recorded, 1 stopped, 3 nothing has arrived, 4 a question or a stop.
+        // - Exit codes of take: 0 a report was recorded, 1 stopped, 3 nothing has arrived or it could not be checked, 4 a question or a stop.
         //
         // A task of the PR flow (setting [tasks] flow = "pr") is checked for the following as well. A task stays in the flow it was assigned under.
         // - assign: origin is a GitHub repository, and gh can read it.

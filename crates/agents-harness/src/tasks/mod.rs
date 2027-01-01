@@ -43,10 +43,11 @@ Organizer と Worker の区別:
 
 クラウドのセッションの Worker（harness workers add --cloud）:
 - assign と reject は、記録にあるセッションに claude -p … --cloud <id> で本文を送る。別の Issue を受け持ったセッションには、先に /clear を送る。clone を持たない担当なので、PR の形だけで使える。
-- reject は、作業中の担当にも使える（質問への返事と、take が受け付けなかった報告の返し）。
+- reject は、take が受け付けなかった報告があるときは、作業中の担当にも使える。
+- 質問と停止の連絡への返事は、take が表示する claude -p の行で送る（何も記録せず、mark は変わらない）。
 - 本文は mark を持つ。Worker は、クラウドのセッションで report <Issue> --mark <mark> を実行して、表示された gh api の行で Issue に comment する。
 - take は、関係者が書いた、今の mark の最後の comment を読む。報告は report と同じ条件を確認して記録する。--wait は届くまで待つ。
-- take の終了コード: 0 報告を記録した、1 止めた、3 まだ届いていない、4 質問か停止の連絡。
+- take の終了コード: 0 報告を記録した、1 止めた、3 まだ届いていないか確認できなかった、4 質問か停止の連絡。
 
 PR の形（設定 [tasks] flow = \"pr\"）の担当は、次もチェックする。担当は、割り当てたときの形のまま進む。
 - assign: origin が GitHub のリポジトリで、gh がそれを読める。

@@ -8,11 +8,12 @@ use super::report_content::empty_refusal;
 use super::report_pr::judge_pr;
 use super::session::{extra_text, join_body, plan, refused};
 use crate::clone_place::here;
+use crate::cloud_check::core::result::redact;
 use crate::msg;
 use crate::process::git::git_in;
 use crate::tasks::core::cloud::{Kind, Report, TEXT_MAX, render};
 use crate::tasks::core::flow::Flow;
-use crate::tasks::io::github::{committed_setting, current_branch};
+use crate::tasks::io::github::committed_setting;
 
 /// The file of the comment.
 fn out_path(mark: &str) -> String {
@@ -58,7 +59,8 @@ fn run(issue: &str, mark: &str, kind: Kind, summary: Option<String>, common: &Co
         }
         judge_pr(root, false, issue)?.branch
     } else {
-        current_branch(root).unwrap_or_default()
+        // Not read for a question or a stop, and a branch the environment made is not posted.
+        String::new()
     };
     let commit = git_in(root, &["rev-parse", "HEAD"], 20)
         .filter(crate::process::Done::success)
@@ -78,14 +80,18 @@ fn run(issue: &str, mark: &str, kind: Kind, summary: Option<String>, common: &Co
             max = TEXT_MAX
         ));
     }
+    // The comment is public: what names the session, a token or a path of this machine is taken out of what the model wrote.
+    let home = std::env::var("HOME").unwrap_or_default();
+    let clone = root.display().to_string();
+    let public = |written: &str| redact(written, &clone, &home);
     let report = Report {
         mark: mark.to_string(),
         issue: issue.to_string(),
         kind,
         commit,
         branch,
-        summary: summary.unwrap_or_default(),
-        text,
+        summary: public(&summary.unwrap_or_default()),
+        text: public(&text),
     };
     let path = out_path(mark);
     let post = format!("gh api repos/{{owner}}/{{repo}}/issues/{issue}/comments -F body=@{path}");

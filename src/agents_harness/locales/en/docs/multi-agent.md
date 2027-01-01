@@ -213,11 +213,13 @@ number on GitHub.
 - Taking it in — the Organizer runs `harness tasks take <Issue> [--wait <minutes>]`. It reads the last comment for the current mark by
   somebody with a part in the repository, and marks the task reported only when it could check what `report` checks (the pushed branch
   holds the tip of the default branch, exactly one fitting OPEN pull request, the head of the pull request is the reported commit). It
-  uses nothing of the comment but the values of the form. Exit codes: 0 recorded, 1 not accepted, 3 nothing has arrived, 4 a question or a
-  stop. Run `--wait` with run_in_background, as `cloud-check wait`.
-- Answering and sending back — `harness tasks reject <Issue> --reason <one line>`. For a cloud task it also works while the task is
-  working. An answer to a question, and a report `take` did not accept, go back with this command. It sends a new mark, so earlier comments
-  are not taken in.
+  uses nothing of the comment but the values of the form. Exit codes: 0 recorded, 1 not accepted, 3 nothing has arrived or git or GitHub could
+  not be asked, 4 a question or a stop. Run `--wait` with run_in_background, as `cloud-check wait`.
+- Answering a question — when `take` finds a question or a stop, it shows the text quoted and prints the `claude -p … --cloud <id>` line
+  that sends an answer. Replace the part in `<>` with the answer and run it. Nothing is recorded, and the mark stays. `--wait` does not wait
+  for a question it has already shown.
+- Sending back — `harness tasks reject <Issue> --reason <one line>`. It takes a reported task, and a working task whose report for the current
+  mark `take` refused. It sends a new mark, so earlier comments are not taken in.
 - Acceptance and withdrawal — `accept` and `withdraw` are the same. There is no clone to bring back. `cloud-check request` and `wait` work
   too.
 

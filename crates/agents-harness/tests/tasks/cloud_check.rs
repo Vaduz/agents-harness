@@ -42,21 +42,21 @@ fn reported(label: &str, settings: &str) -> Option<(Pr, String)> {
     Some((pr, head))
 }
 
-fn run(agent: &Agent, args: &str, code: i32) -> String {
+pub(crate) fn run(agent: &Agent, args: &str, code: i32) -> String {
     let (got, out) = agent.run(args);
     assert_eq!(got, code, "{args}: {out}");
     out
 }
 
 /// The request the Organizer's side keeps for Issue 712.
-fn kept(pr: &Pr) -> serde_json::Value {
+pub(crate) fn kept(pr: &Pr) -> serde_json::Value {
     let root = pr.world.state.join("agents-harness/cloud-check");
     let repo = fs::read_dir(root).unwrap().flatten().next().unwrap().path();
     serde_json::from_str(&fs::read_to_string(repo.join("issue-712.json")).unwrap()).unwrap()
 }
 
 /// The runner, typed in a clone that stands for the one of the cloud session, with the commands the request kept. Returns the output and the result file it wrote.
-fn in_the_cloud(pr: &Pr, remote: bool) -> (Output, Option<String>) {
+pub(crate) fn in_the_cloud(pr: &Pr, remote: bool) -> (Output, Option<String>) {
     let kept = kept(pr);
     let cloud = pr.world.scratch.path.join("cloud");
     if !cloud.exists() {
@@ -83,7 +83,7 @@ fn in_the_cloud(pr: &Pr, remote: bool) -> (Output, Option<String>) {
 }
 
 /// What the fake `gh` gives as the comments of the pull request.
-fn comment(pr: &Pr, association: &str, body: &str) {
+pub(crate) fn comment(pr: &Pr, association: &str, body: &str) {
     let comments = serde_json::json!([{"author_association": association, "body": body}]);
     fs::write(pr.gh_state().join("comments.json"), comments.to_string()).unwrap();
 }

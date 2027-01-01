@@ -78,7 +78,7 @@ pub fn reject(issue: &str, reason: &str, common: &Common) -> i32 {
         Err(why) => return refused(&why),
     };
     let tasks = fold(&held.read().0);
-    // A cloud Worker is answered in this way while it is working too: there is no `harness message` to it.
+    // A cloud Worker is sent back while working too, when `take` refused its report (`crates/agents-harness/src/tasks/cli/cloud.rs`).
     match by_issue(&tasks, issue, &[Phase::Working, Phase::Reported]) {
         Ok(task) if is_cloud(&task.clone) => return super::cloud::reject(&setup, &held, task, reason, common),
         _ => {}

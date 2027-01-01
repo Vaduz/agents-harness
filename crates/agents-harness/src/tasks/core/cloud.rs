@@ -112,19 +112,19 @@ fn read(value: &Value, mark: &str, issue: &str) -> Option<Report> {
     (report.mark == mark && report.issue == issue && commit).then_some(report)
 }
 
-/// The last block that answers the message `mark` about `issue`, among the comments (the association of the author, the body) oldest first. Only a comment of somebody with a part in the repository is read. A block that was changed or cannot be read
-/// is Err when it is the last one: a later comment takes the place of an earlier one.
-pub fn latest<'a>(
+/// The blocks that answer the message `mark` about `issue`, among the comments (the association of the author, the body) oldest first; the last one is what the Worker says now. Only a comment of somebody with a part in the repository is read.
+/// A block that was changed or cannot be read is Err.
+pub fn answers<'a>(
     comments: impl IntoIterator<Item = (&'a str, &'a str)>,
     mark: &str,
     issue: &str,
-) -> Option<Result<Report, Broken>> {
+) -> Vec<Result<Report, Broken>> {
     comments
         .into_iter()
         .filter(|(association, _)| marked::trusted(association))
         .flat_map(|(_, body)| marked::blocks(body, TAG, mark))
         .map(|found| found.and_then(|value| read(&value, mark, issue).ok_or(Broken)))
-        .last()
+        .collect()
 }
 
 /// Whether `branch` may be given to git as a branch name: it was read from a comment.
@@ -156,11 +156,12 @@ mod tests {
     }
 
     fn found(comments: &[(&str, String)]) -> Option<Result<Report, Broken>> {
-        latest(
+        answers(
             comments.iter().map(|(association, body)| (*association, body.as_str())),
             MARK,
             "712",
         )
+        .pop()
     }
 
     #[test]

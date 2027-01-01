@@ -363,7 +363,8 @@ Worker の担当（どの clone がどの Issue を持ち、今どの段階か�
   - `assign` と `reject` は、`harness workers add --cloud` がこのマシンのこのリポジトリに記録したセッションにだけ、`claude -p … --cloud <id>` で送る。送れたときだけ記録する。
   - 報告・質問・停止の連絡は、セッションで `tasks report <Issue> --mark <mark>` が書く comment を、Worker が `gh api` で Issue に投稿する。形は `cloud-check` の印と digest で（→ [PR のチェックはクラウドのセッションで実行し、印と digest の付いた結果を読む](#pr-のチェックはクラウドのセッションで実行し印と-digest-の付いた結果を読む)）、読み書きは `crates/agents-harness/src/marked.rs` の 1 つである。
   - `tasks take` は、関係者が書いた、今の mark の最後のブロックを読む。報告は `report` と同じ判定（`judge_report`）を、Organizer の clone から見える値で行う。
-  - `reject` は、クラウドの担当では作業中にも使える。質問への返事と、`take` が受け付けなかった報告の返しに使う。
+  - 質問と停止の連絡への返事は、`take` が本文を引用して表示し、`claude -p … --cloud <id>` の行を出す。記録せず、mark は変えない。表示したブロックの数をこのマシンに持ち、`--wait` は次のブロックを待つ。
+  - `reject` は、クラウドの担当では、`take` が今の mark の報告を受け付けなかったときに限り、作業中にも使える。判定は `take` と同じで、記録の種類は足さない。
   - watch は、クラウドの担当に「セッションが無い」の知らせを出さない。
 - `harness tasks:*` は確認なしに実行できる規則で、`assign` と `reject` はこのマシンの外に本文を送る。受け入れる理由: 宛先は記録にあるセッションだけで、引数から id やアドレスを取らない。記録を足せるのは `workers add --cloud` で、設定の `max_cloud_workers`（既定 0）を commit したリポジトリに限る。送り先はユーザ自身の claude.ai のアカウントのセッションで、本文は Organizer がこのマシンの Worker に送るものと同じ範囲である。
 - 理由と却下した案:
@@ -371,8 +372,9 @@ Worker の担当（どの clone がどの Issue を持ち、今どの段階か�
   - Worker が comment を手で書く案: モデルは本文を書き換えることがあり、どの commit の報告かを機械で確かめられない。digest はコマンドが作る。
   - harness が comment を投稿する案: 「ハーネスは GitHub を読むだけ」の決定を変える。
   - 報告を PR の comment にする案: 質問と停止の連絡は、PR を出す前に起きる。
-  - 返事のための新しい動詞を足す案: 記録の event が増えるか、記録の無い送信になる。`reject` は本文を送り、mark を替える。
-  - `take` が `claude -p` の行を表示して手で送る案: 手で送る作業が残り、mark が替わらないので、同じ質問を何度も読む。
+  - 質問への返事を `reject` で送る案: `stats` は `rejected` を 1 件ずつ差し戻しに数え、`tasks list` は理由を差し戻しの理由として出すので、質問が Worker の誤りに数えられる。
+  - `harness message send --to worker:cloud-<n>` で返事を送る案: 返事にはこの形が自然だが、この変更では作らない。試行で質問は無かったので、必要になったときに Issue にする。
+  - 返事のための新しい動詞を足す案: 記録の event が増えるか、記録の無い送信になる。
 - 確認: `crates/agents-harness/tests/tasks/cloud_worker.rs`（代わりの `claude` と `gh` で、割り当てから受け入れまで。関係者でない人・書き換えられたブロック・head の違う PR・差し戻しの後の古い報告・セッションが無いときの対）、`crates/agents-harness/src/tasks/core/cloud.rs` と `crates/agents-harness/src/marked.rs` の試験。前の版（3.1.0）の `harness tasks list` が、この形の行を含む記録を読めることは、2027-01-02 に手で確認した。実物の `cloud-1` での確認は、受け入れのときに Organizer が行う。
 - 出どころ: 2027-01-01。クラウドの Worker をコマンドから使うというユーザの決定と、上の試行。
 

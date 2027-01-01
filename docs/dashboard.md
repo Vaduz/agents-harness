@@ -149,7 +149,7 @@ watch は 2 種類の記録を残します。
 
 | 種類 | 送るとき | 回数 | 止める設定（`[watch]`） |
 |---|---|---|---|
-| 担当のセッションが無い | 担当中の Worker のセッションが、3 分続けて見つからない | 担当の段階ごとに 1 回 | `tasks = false` |
+| 担当のセッションが無い | 担当中の Worker のセッションが、3 分続けて見つからない（クラウドのセッションの Worker は対象でない） | 担当の段階ごとに 1 回 | `tasks = false` |
 | 担当の Worker が idle | 報告しないまま `task_idle_minutes`（既定 30）分 idle | 担当の段階ごとに 1 回 | `task_idle_minutes = 0` か `tasks = false` |
 | ディスクの空きが少ない | 空きが全体の 10% 未満 | 1 時間に 1 通まで | `disk = false` |
 | 決まった時刻の依頼 | `[[schedule.items]]` に書いた時刻 | 時刻ごとに 1 回 | `schedule = false` |

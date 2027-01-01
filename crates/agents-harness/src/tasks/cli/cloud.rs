@@ -7,15 +7,16 @@ use std::path::{Path, PathBuf};
 use super::args::Common;
 use super::organizer::{event, organizer_setup};
 use super::session::{Setup, body_with, message_language, not_recorded, plan, refused};
+use super::take::refused_report;
 use crate::cloud_check::io::claude::{Undelivered, logged_in, send};
 use crate::githooks::{ENTRY, HARNESS_ENTRY};
 use crate::launch::role_rel;
 use crate::message::io::salt::salt;
 use crate::role::WORKER;
-use crate::tasks::core::cloud::{mark as new_mark, record_number};
+use crate::tasks::core::cloud::{is_mark, mark as new_mark, record_number};
 use crate::tasks::core::event::Kind;
 use crate::tasks::core::flow::{Flow, obstacle, obstacle_text};
-use crate::tasks::core::state::{Task, can_assign, fold};
+use crate::tasks::core::state::{Phase, Task, can_assign, fold};
 use crate::tasks::io::github::{ability, committed_setting, default_branch, origin_url};
 use crate::tasks::io::store::Held;
 use crate::workers::cloud::records::{Record, Records};
@@ -27,6 +28,18 @@ fn bootstrap(root: &Path) -> &'static str {
         HARNESS_ENTRY
     } else {
         ENTRY
+    }
+}
+
+/// The value of `--record-only` for a cloud Worker: a report only answers a mark.
+fn recorded_mark(given: &str) -> Result<String, String> {
+    if is_mark(given) {
+        Ok(given.to_string())
+    } else {
+        Err(msg!(
+            "tasks.mark_required",
+            "クラウドの Worker の担当の --record-only には、送った本文の mark（cloud-<16 桁>）を指定する"
+        ))
     }
 }
 
@@ -55,6 +68,18 @@ fn deliver(claude: &Path, root: &Path, record: &Record, texts: &[&str], mend: &s
     for (index, text) in texts.iter().enumerate() {
         match send(claude, root, &record.session, text) {
             Ok(()) => {}
+            // What was sent before stays sent: `/clear` has emptied the conversation.
+            Err(Undelivered::Refused(why)) if index > 0 => {
+                super::session::stop(&why);
+                eprintln!(
+                    "{}",
+                    msg!(
+                        "tasks.cloud_cleared_only",
+                        "セッションの会話は /clear で空にしたが、本文は送れなかった。何も記録していない。同じコマンドをもう一度実行する。"
+                    )
+                );
+                return Err(1);
+            }
             Err(Undelivered::Refused(why)) => return Err(refused(&why)),
             Err(Undelivered::Unknown(why)) => {
                 super::session::stop(&why);
@@ -123,7 +148,7 @@ fn run_assign(setup: &Setup, issue: &str, name: &str, note: Option<String>, comm
         note.as_ref().map_or(String::new(), |note| format!(" --note '{note}'"))
     );
     let mark = if let Some(given) = common.record_only.as_deref() {
-        given.to_string()
+        recorded_mark(given)?
     } else {
         let (record, claude) = session_of(&root, name)?;
         let mark = new_mark(salt(), salt());
@@ -195,7 +220,7 @@ fn assignment(root: &Path, issue: &str, name: &str, note: Option<&str>, mark: &s
     Ok(msg_in!(
         lang,
         "tasks.cloud_assign_body",
-        "あなたは、このリポジトリのクラウドのセッションで動く Worker（名前 {name}）です。{role} を読み、その役割と、その中のクラウドのセッションの手順に従います。このセッションでは harness message を使いません。Issue {issue} を割り当てます。{note}git fetch origin を実行してから、origin/{default} の先頭に branch issue-{issue} を作って作業し、PR の形で進めます（title は「type: 要約（#{issue}）」の形、本文に Fix #{issue}）。\n完了の報告: {bootstrap} tasks report {issue} --mark {mark} --summary '<1 行>'\n質問: 上の行に --question --body-file <パス> を付ける。先に進めないとき: --blocked --body-file <パス> を付ける。\nこのコマンドは Issue に投稿する gh api の行を表示するので、次の呼び出しでそのまま実行します。",
+        "あなたは、このリポジトリのクラウドのセッションで動く Worker（名前 {name}）です。最初に git fetch origin を実行し、origin/{default} の先頭に branch issue-{issue} を作って切り替えます。その後で {role} を読み、その役割と、その中のクラウドのセッションの手順に従います。このセッションでは harness message を使いません。Issue {issue} を割り当てます。{note}PR の形で進めます（title は「type: 要約（#{issue}）」の形、本文に Fix #{issue}）。\n完了の報告: {bootstrap} tasks report {issue} --mark {mark} --summary '<1 行>'\n質問: 上の行に --question --body-file <パス> を付ける。先に進めないとき: --blocked --body-file <パス> を付ける。\nこのコマンドは Issue に投稿する gh api の行を表示するので、次の呼び出しでそのまま実行します。",
         name = name,
         role = role_rel(WORKER, root),
         issue = issue,
@@ -206,7 +231,7 @@ fn assignment(root: &Path, issue: &str, name: &str, note: Option<&str>, mark: &s
     ))
 }
 
-/// `harness tasks reject` for a task of a cloud Worker: a report is sent back, or a question is answered. The text carries a new mark, so that what was written before it is not taken in.
+/// `harness tasks reject` for a task of a cloud Worker: a report is sent back, one that was taken in or one that `take` refused. The text carries a new mark, so that what was written before it is not taken in.
 pub fn reject(setup: &Setup, held: &Held<'_>, task: &Task, reason: &str, common: &Common) -> i32 {
     match run_reject(setup, held, task, reason, common) {
         Ok(code) => code,
@@ -218,8 +243,12 @@ fn run_reject(setup: &Setup, held: &Held<'_>, task: &Task, reason: &str, common:
     let root = setup.here.root.clone();
     let (issue, name) = (task.issue.as_str(), task.clone.as_str());
     let mend = format!("harness tasks reject {issue} --reason '{reason}' --record-only <mark>");
+    // A task that is working is sent back only for a report that `take` refused: it is not a general way to write to a Worker.
+    if task.phase == Phase::Working && common.record_only.is_none() {
+        refused_report(setup, task)?;
+    }
     let mark = if let Some(given) = common.record_only.as_deref() {
-        given.to_string()
+        recorded_mark(given)?
     } else {
         let (record, claude) = session_of(&root, name)?;
         let mark = new_mark(salt(), salt());

@@ -251,8 +251,8 @@ en_hash = "2f09bd8fc82b"
 file = "docs/dashboard.md"
 ja = "watch-がする通知と依頼"
 en = "notices-and-requests-that-watch-sends"
-ja_hash = "98c0474a9d32"
-en_hash = "a74d99319199"
+ja_hash = "af55362f21b9"
+en_hash = "a2ecd1c76ac4"
 
 [[section]]
 file = "docs/dashboard.md"

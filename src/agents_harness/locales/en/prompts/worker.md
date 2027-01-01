@@ -204,14 +204,14 @@ tasks, taking over a working directory of the clone).
 
 - Instructions arrive as messages to this session. The text of an assignment, and a text in which the Organizer answers, are instructions
   of the Organizer.
-- Run `git fetch origin` before you start. The clone can be behind the tip of the default branch, and the environment may make a
-  `claude/…` branch. Make the branch `issue-<Issue number>` from `origin/<default branch>`.
+- Before you start, run `git fetch origin` and make the branch `issue-<Issue number>` from `origin/<default branch>`, and read the role
+  and the code after that. The clone can be behind the tip of the default branch, and the environment may make a `claude/…` branch.
 - `gh pr` and `gh issue` do not work, so use the forms of "Environments without GraphQL" of `src/agents_harness/docs/multi-agent.md`.
   Open the PR and comment the summary of completion on the Issue.
 - To report that you are done, run the `tasks report <Issue> --mark <mark> --summary '…'` of the assignment, and run the `gh api` line it
   prints as it is, in the next call. Do not write the comment by hand and do not edit it.
 - For a question add `--question`, and when you cannot go on `--blocked`, with the text in `--body-file`. After posting it, end your turn
-  and wait for the answer. The answer has a new mark; make the next report with that one.
+  and wait for the answer. After an answer the mark is the same, and you make the next report with it. A rejection has a new mark; use that one after it.
 - The machine can be taken away, so push your work.
 - Do not write the id or the address of the session in a commit, a pull request, a comment or a file.
 

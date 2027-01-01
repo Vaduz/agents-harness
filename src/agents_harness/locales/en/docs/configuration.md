@@ -517,7 +517,7 @@ decision record phases.
 - `worker_remove` runs after `workers remove` has closed the pane, in the clone of the removed Worker. The clone
   stays on disk.
 - A Worker in a cloud session (`workers add --cloud` and its `remove`) has no clone on this machine, so `worker_add` and
-  `worker_remove` are not run.
+  `worker_remove` are not run. `task_accept` of its task is not run either.
 - `task_accept` runs after `tasks accept` has recorded the acceptance, in the clone of the Worker that had the
   assignment.
 - `session_start` runs at the end of the session start hook of Claude (`session-start-tools`), in the clone of that

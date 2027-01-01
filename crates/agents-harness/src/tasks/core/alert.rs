@@ -190,6 +190,22 @@ mod tests {
     }
 
     #[test]
+    fn a_cloud_worker_is_not_told_about_as_a_session_that_is_gone() {
+        let wait = Wait {
+            since_seconds: None,
+            held: false,
+        };
+        let gone = Some(GONE_SECONDS * 1000);
+        let local = task(Phase::Working, &[]);
+        let cloud = Task {
+            clone: "cloud-1".into(),
+            ..local.clone()
+        };
+        assert_eq!(due(&local, None, gone, 60, wait), Some(AlertKind::NoSession));
+        assert_eq!(due(&cloud, None, gone, 60, wait), None);
+    }
+
+    #[test]
     fn a_session_that_is_gone_is_told_after_the_gap_and_only_once_per_phase() {
         let working = task(Phase::Working, &[]);
         let told = task(Phase::Working, &[AlertKind::NoSession]);
