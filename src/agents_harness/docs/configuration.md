@@ -421,6 +421,8 @@ token は、送り先を限る。
 - `merge_method` は `squash` か `merge` で、既定は `squash` である。Organizer が `gh pr merge` に指定する。
 - `push_check` は、PR の形の Worker が push の前に実行するチェックである。先頭をプログラム名にした文字列の配列で書く。書かないときの値は、設定ファイルのコメントの行にある。
 - `push_check` は、clone の HEAD に commit した設定から読み、担当の記録には書かない。
+- `pr_checks` は、merge の前の PR のチェックを実行する場所で、`local` か `cloud` である。既定は `local`。`cloud` のときは、Organizer が `harness cloud-check` を使う（→ [複数のエージェントで作業する / チェックをクラウドのセッションで実行する](./multi-agent.md#チェックをクラウドのセッションで実行する)）。値は Organizer の clone の HEAD に commit した設定から読む。
+- `pr_checks = "cloud"` のときは、クラウドのセッションでハーネスが起動できる環境が要る。新しいコンテナに無い依存のインストールは、`[node] install` に書く。`cloud-check` は、commit を checkout した後、`push_check` の前にこれを実行する。
 - `push_check` の値が読み取れないときは、セッションの頭の知らせが理由を伝え、Worker に Organizer へ確認させる。
 - 役割のあるセッションには、セッションの頭の知らせが、このリポジトリの流れと、PR の形では Worker が push の前に実行するチェックを伝える。役割プロンプトはこの知らせを参照し、既定の値を書かない。
 

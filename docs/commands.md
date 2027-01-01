@@ -58,6 +58,7 @@ harness のサブコマンドの一覧と、それぞれの `-h` の出力。サ
     workers           Worker のペインを追加・削除・開き直し、Worker のモデルと effort を変える
     message           Claude と Codex のセッションの間でメッセージを送る
     tasks             Worker の担当を記録し、割り当て・報告・差し戻しを相手に送る
+    cloud-check       Worker の PR のチェックを Claude Code のクラウドのセッションで実行して、結果を読む
     recall            保管したセッションの発言と、実行したコマンドを探す
     records           移した・作り直したリポジトリの記録（担当・会話・予定）を引き継ぐか、退避する
     phases            設定に書いた、決まった時点で実行するコマンドを表示する
@@ -1427,6 +1428,36 @@ Issue は番号（先頭の # は付けてもよい）か、GitHub を使わな�
     2  引数の誤り
 
 詳しくは src/agents_harness/docs/multi-agent.md#割り当てと報告 を参照。
+```
+
+### cloud-check
+
+```text
+cloud-check — Worker の PR のチェックを Claude Code のクラウドのセッションで実行して、結果を読む
+
+Worker の PR のチェックを、Claude Code のクラウドのセッションで実行し、PR に届いた結果を読む。
+
+    harness cloud-check request <Issue> [--also <コマンド>]...
+    harness cloud-check session [<id か View のアドレス>] [--forget]
+    harness cloud-check wait <Issue> [--timeout <分>]
+    harness cloud-check run --pr <番号> --commit <40 桁> --nonce <16 桁> --step <コマンド>...
+
+サブコマンド:
+- request（Organizer）: 報告済みの担当の PR を送れるかを確認し、クラウドのセッションへ送るコマンドを表示する。何も起動せず、GitHub にも書かない。
+- session（Organizer）: クラウドのセッションの id を、このマシンにだけ記録する。引数が無ければ表示し、--forget で消す。
+- wait（Organizer）: 依頼した実行の結果が PR に届くまで待ち、判定して表示する。run_in_background で実行する。
+- run: request が表示するコマンドで、クラウドのセッションが実行する。
+
+実行するコマンドは、Organizer の clone に commit した [node] install（あれば）、[tasks] push_check、--also の順である。
+設定 [tasks] pr_checks が cloud のリポジトリでだけ使える。
+
+終了コード:
+    0  成功（wait は、全部のコマンドが終了コード 0 で、依頼した commit のものだった）
+    1  wait: コマンドが失敗した。request: 依頼を作っていない（セッションが記録されていない・PR が報告と違う など）ので、出力の指示に従う。コマンドの失敗ではない。session: 止めた
+    2  引数の誤り
+    3  クラウドのセッションの結果を使えない（wait が結果を読めないときを含む）。このマシンでチェックを実行する
+
+詳しくは src/agents_harness/docs/multi-agent.md#チェックをクラウドのセッションで実行する を参照。
 ```
 
 ### recall

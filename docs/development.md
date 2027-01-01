@@ -389,6 +389,20 @@ capsh --drop=cap_dac_override,cap_dac_read_search -- -c 'src/agents_harness/bin/
 
 このリポジトリの CI ではテストを実行しない（→ [docs/release.md / CI](./release.md#ci)）。
 
+## このリポジトリの PR をクラウドのセッションで確認する
+
+このリポジトリは `[tasks] pr_checks = "cloud"` である。手順は
+[複数のエージェントで作業する / チェックをクラウドのセッションで実行する](../src/agents_harness/docs/multi-agent.md#チェックをクラウドのセッションで実行する)にある。
+このリポジトリの確認の項目は次のようにする。
+
+- `check-derived` は、`--also 'src/agents_harness/bin/bootstrap check-derived'` と
+  `--also 'src/agents_harness/bin/bootstrap check-derived --language en'` で足す。
+- 公開してはいけない名前の一覧との比較は、一覧がユーザのマシンにしか無いので、クラウドでは行われない。Organizer が、PR の head を checkout して
+  `src/agents_harness/bin/bootstrap private-names` を実行する。
+- `ss` を使うテストは、`ss` が無いコンテナでは実行されず、出力の「実行しなかった」の行に出る。PR が watch のソケットの相手の読み取りを変えるときは、
+  このマシンで実行する。
+- runner は、既定のブランチから build した `harness cloud-check run` である。runner 自体を変える PR の確認では、runner は変更前のものである。
+
 # 派生リポジトリの形での確認
 
 `check-derived` は、空の git の clone にこのリポジトリの実行ファイルで `init` を実行し、同梱の seed を適用した clone を、派生リポジトリの

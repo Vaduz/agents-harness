@@ -219,7 +219,8 @@ Before closing (before the merge, in the PR flow), the Organizer does the follow
    review" of the Organizer's role prompt. The Worker also reads its own diff from the same viewpoints before
    reporting.
 2. Acceptance check: run the "how to confirm" items of the Issue one by one in the Organizer's own clone, and comment
-   the results on the Issue.
+   the results on the Issue. When the setting `[tasks] pr_checks` is `cloud`, the checks that are commands run in a cloud
+   session (→ [Running the checks in a cloud session](#running-the-checks-in-a-cloud-session)).
 
 Only rerunning the table tests and the checks misses changes outside the scope and the confirmation items that the
 checks do not include.
@@ -237,6 +238,55 @@ The acceptance check and the confirmations also follow these rules.
   When the default branch moved ahead after the report, it asks with `reject` to merge it again.
 - A check succeeds even with 0 targets. Do not judge "something that should fail succeeded" as "fixed" (→
   [Table tests hold failing and passing examples](./checks.md#table-tests-hold-failing-and-passing-examples)).
+
+## Running the checks in a cloud session
+
+In a repository with the setting `[tasks] pr_checks = "cloud"`, the Organizer runs the checks before the merge of a task
+in the PR flow in a Claude Code cloud session instead of its own clone. Unwritten, it is `local`, and they run in its own
+clone. The usage is in `harness cloud-check --help`.
+
+The order is as follows.
+
+1. Run `harness cloud-check request <Issue> [--also '<command>']...`. It checks the pull request of the reported task and
+   prints the command to send to the cloud session. It starts nothing and writes nothing to GitHub.
+2. Run the printed command. While there is no session yet, `request` prints the command that makes one and
+   `harness cloud-check session <the address of the View line>`.
+3. Run `harness cloud-check wait <Issue>` with run_in_background. It ends when the result reaches the comments of the pull
+   request, so do not poll.
+
+The cloud session runs `[node] install` (when there is one) and `[tasks] push_check` as committed in the Organizer's
+clone, and the commands of `--also`. The settings of the commit of the pull request are not read. Add to `--also` those of
+the "how to confirm" items of the Issue whose outcome one command line decides.
+
+When `request` ends with 1, it has asked for nothing: follow what it prints. Read the result by the exit code of `wait`.
+
+- 0: every command ended with 0, on the reported commit. Read the lines of the output about what did not run, and confirm
+  on your own machine the results a cloud run cannot give.
+- 1: a command failed. Send the work back.
+- 3: there is no valid result. Do not take it as a success: run the checks on this machine and say so in the inspection
+  comment.
+
+When `request` returns 3, run the checks on this machine too. Where the setting is `cloud` and the cloud cannot be used
+(Codex, no claude.ai login, an origin that is not GitHub, the push flow), say so in the inspection comment. With `local`,
+write nothing about it.
+
+These stay with the Organizer.
+
+- The code review, the "how to confirm" items whose outcome one command line does not decide, and the merge.
+- The results a cloud run cannot give: those that depend on what is only on the user's machine (lists, tools,
+  credentials).
+
+The following rules apply.
+
+- Only the pull request of your own Worker, with a head equal to the reported commit, is sent. `request` checks this. It
+  is the rule for a pull request that may be checked out.
+- Ask for one run at a time, and read the result of `wait` before you send the next. The session works in one clone.
+- A cloud session does not apply the `permissions.allow` of `.claude/settings.json`, and it does apply the guard.
+- The comment of the result can be read by anyone in a public repository. It holds mostly commands and exit codes, and the
+  end of an output only for a command that failed. Write no path of the user's home and no private name in `--also`.
+- The cloud session has to run in an environment where the harness can start (→
+  [Settings / The [tasks] section](./configuration.md#the-tasks-section)). What it uses counts against the user's
+  plan.
 
 # Operations a Worker cannot run
 

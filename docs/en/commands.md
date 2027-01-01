@@ -58,6 +58,7 @@ Subcommands:
     workers           adds, removes and reopens Worker panes, and changes the model and effort of a Worker
     message           sends messages between Claude and Codex sessions
     tasks             records the Workers' tasks, and sends assignments, reports and rejections
+    cloud-check       run the checks of a Worker's pull request in a Claude Code cloud session and read the result
     recall            searches the saved messages and commands of sessions
     records           adopt or set aside the records (tasks, conversations, schedule) of a repository that was moved or made again
     phases            shows the commands that the settings run at set points
@@ -1431,6 +1432,37 @@ Exit codes:
     2  a mistake in the arguments
 
 For details, see src/agents_harness/locales/en/docs/multi-agent.md#assignment-and-reports.
+```
+
+### cloud-check
+
+```text
+cloud-check — run the checks of a Worker's pull request in a Claude Code cloud session and read the result
+
+Has the checks of a Worker's pull request run in a Claude Code cloud session, and reads the result that reaches the pull request.
+
+    harness cloud-check request <Issue> [--also <command>]...
+    harness cloud-check session [<id or View address>] [--forget]
+    harness cloud-check wait <Issue> [--timeout <minutes>]
+    harness cloud-check run --pr <n> --commit <40 hex> --nonce <16 hex> --step <command>...
+
+Subcommands:
+- request (Organizer): checks that the pull request of a reported task may be sent, and prints the commands to send to the cloud session. It starts nothing and writes nothing to GitHub.
+- session (Organizer): keeps the id of the cloud session on this machine only. With no argument it shows it, and --forget deletes it.
+- wait (Organizer): waits until the result of the run that was asked for reaches the pull request, judges it and shows it. Run it with run_in_background.
+- run: the command that request prints, run by the cloud session.
+
+The commands that run are, in this order, [node] install (when there is one) and [tasks] push_check as committed in the Organizer's clone, and the ones of --also.
+It is used only in a repository whose setting [tasks] pr_checks is cloud.
+
+Exit codes:
+    0  success (for wait: every command ended with 0, for the commit that was asked for)
+    1  wait: a command failed. request: it asked for nothing (no session is recorded, the pull request differs from the report,
+       and the like), so follow what it prints; it is not a failed command. session: stopped
+    2  a mistake in the arguments
+    3  the result of a cloud session cannot be used (also when wait cannot read one). Run the checks on this machine
+
+For details, see src/agents_harness/locales/en/docs/multi-agent.md#running-the-checks-in-a-cloud-session.
 ```
 
 ### recall

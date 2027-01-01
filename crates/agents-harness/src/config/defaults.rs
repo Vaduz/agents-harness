@@ -631,6 +631,9 @@ fn phase() -> Defaults {
 /// How the Workers and the Organizer hand the work over: the flow (a pull request, or a push to the default branch) and the way a pull request is merged (`crates/agents-harness/src/tasks/`; → docs/decisions/tasks.md#worker-の作業の流れは設定で選びpr-の形では-gh-を-organizer-が直接打つ).
 fn tasks() -> Defaults {
     vec![
+        // "local" or "cloud". Where the checks of a Worker's pull request are run before the merge. "local": the Organizer runs them on this machine. "cloud": `harness cloud-check` has them run in a Claude Code cloud session
+        // (`[node] install` when there is one, then PUSH_CHECK, then the commands named with --also) and reads the result from the pull request. It is read from the settings committed at HEAD of the Organizer's clone. The default is "local".
+        ("PR_CHECKS", Value::str("local")),
         // "push" or "pr". The flow a Worker works in. "push": the Worker works on the default branch and pushes to it, and the Organizer reads the pushed commits. "pr": the Worker works on a branch, opens a pull request
         // whose body says `Fix #<issue>`, and the Organizer reviews it in the pull request and merges it. The flow is read from the settings committed at HEAD of the clone, and `harness tasks assign` writes the value it read into the task, so a
         // task keeps the flow it was assigned under. In "pr", `harness tasks assign` and `report` stop when a pull request cannot be made (the origin is not on GitHub, `gh` is missing or not logged in), and the guard denies a push

@@ -269,8 +269,8 @@ en_hash = "6f38e017ec12"
 file = "src/agents_harness/docs/configuration.md"
 ja = "tasks-の節"
 en = "the-tasks-section"
-ja_hash = "2355025cf2db"
-en_hash = "e49ee83d5bff"
+ja_hash = "e54f7950dfdf"
+en_hash = "b91c9b76bddd"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
@@ -465,8 +465,15 @@ en_hash = "614021971736"
 file = "src/agents_harness/docs/multi-agent.md"
 ja = "レビューと受け入れ"
 en = "review-and-acceptance"
-ja_hash = "5b71e1c4c957"
-en_hash = "c04fe80460e7"
+ja_hash = "db4d54648da1"
+en_hash = "d54f60ed6a1d"
+
+[[section]]
+file = "src/agents_harness/docs/multi-agent.md"
+ja = "チェックをクラウドのセッションで実行する"
+en = "running-the-checks-in-a-cloud-session"
+ja_hash = "e5517a7cf818"
+en_hash = "1e6fdee9d7b5"
 
 [[section]]
 file = "src/agents_harness/docs/multi-agent.md"
@@ -885,8 +892,8 @@ en_hash = "1ef0fdff609b"
 file = "src/agents_harness/prompts/organizer.md"
 ja = "検収"
 en = "acceptance-check"
-ja_hash = "0f1be0cdc5b0"
-en_hash = "048f559449c7"
+ja_hash = "ade3a807274e"
+en_hash = "f4e8d0c4263a"
 
 [[section]]
 file = "src/agents_harness/prompts/organizer.md"
@@ -1459,8 +1466,8 @@ en_hash = "34d1614ad6e5"
 file = "src/agents_harness/template/.config/agent-harness.toml.seed"
 ja = ""
 en = ""
-ja_hash = "96249739bb02"
-en_hash = "12f6adfa80d8"
+ja_hash = "562ca52349a6"
+en_hash = "2fa5a5473bed"
 
 [[section]]
 file = "src/agents_harness/template/.config/eslint.config.mjs.seed"
