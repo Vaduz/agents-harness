@@ -335,8 +335,8 @@ The display of the state of the machine and the update of the CLIs work with not
 - `sessions_auto_restart` is on by default. When an idle session of the repository that watch was started in runs a
   version older than the installed CLI, watch restarts it.
 - With `tools = false`, no version is read, so no CLI is updated and no session is restarted.
-- `harness watch --once` prints the screen once and exits. It sends no messages (requests, the notices about assignments
-  and disk space, the send that opens a quota window), updates no CLI, restarts no session, merges nothing, starts no
+- `harness watch --once` prints the screen once and exits. It sends no messages (requests, the notices about assignments,
+  disk space and GitHub, the send that opens a quota window), updates no CLI, restarts no session, merges nothing, starts no
   server and records no events.
 
 The activity bar of a session appears together with the sessions display.
@@ -393,6 +393,14 @@ section.
   notice is sent per hour.
 - It only notifies and deletes nothing.
 - With `resources = false`, the free space is not read, so there is no notice.
+
+`github_comments` switches the notice about writing on GitHub.
+
+- It is on by default.
+- When on, watch reads with `gh`, about once a minute, each repository that has an Organizer session on this machine and an origin on GitHub, and tells the Organizer about new comments and reviews on Issues and pull requests.
+  A repository whose Organizer clone is pinned to a version before v3.3.0 is not read (the guard of that version records nothing of what agents write).
+- The notice holds no text that somebody wrote on GitHub. What agents on this machine wrote is not told.
+- When off, GitHub is asked nothing. The value is the one of the repository watch was started in.
 
 `events` and `events_keep_days` configure the event record that watch writes.
 

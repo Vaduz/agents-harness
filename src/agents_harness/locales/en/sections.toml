@@ -24,8 +24,8 @@ en_hash = "b70222f36bb9"
 file = "src/agents_harness/docs/hooks.md"
 ja = "操作を止めるフックは-pretooluse-の-guard-だけ"
 en = "only-the-pretooluse-guard-blocks"
-ja_hash = "5121a8657d20"
-en_hash = "3ec7e3f8ad5c"
+ja_hash = "9dae210f7fcd"
+en_hash = "72457457cfc6"
 
 [[section]]
 file = "src/agents_harness/docs/hooks.md"
@@ -255,8 +255,8 @@ en_hash = "517ac7e34805"
 file = "src/agents_harness/docs/configuration.md"
 ja = "watch-の節"
 en = "the-watch-section"
-ja_hash = "170c135d193c"
-en_hash = "ddd25d9c793b"
+ja_hash = "d18f8a8855aa"
+en_hash = "51099525af2f"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
@@ -843,8 +843,8 @@ en_hash = "27b45252683c"
 file = "src/agents_harness/prompts/organizer.md"
 ja = "メッセージが届いたとき"
 en = "when-a-message-arrives"
-ja_hash = "68f55af20411"
-en_hash = "b87fc4dbce5e"
+ja_hash = "c74b5b6c6c30"
+en_hash = "ac1af4f15ded"
 
 [[section]]
 file = "src/agents_harness/prompts/organizer.md"
@@ -1487,8 +1487,8 @@ en_hash = "34d1614ad6e5"
 file = "src/agents_harness/template/.config/agent-harness.toml.seed"
 ja = ""
 en = ""
-ja_hash = "81a02166413b"
-en_hash = "d2ab89c82137"
+ja_hash = "3d8830999c4f"
+en_hash = "87b89927d0ec"
 
 [[section]]
 file = "src/agents_harness/template/.config/eslint.config.mjs.seed"

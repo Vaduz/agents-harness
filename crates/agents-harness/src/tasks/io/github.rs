@@ -184,14 +184,14 @@ fn api_get(root: &Path, path: &str, extra: &[&str]) -> Result<String, String> {
 
 /// Where a repository is on GitHub. The host is passed to `gh api`, which otherwise asks its default host and not the host of `origin`.
 #[derive(Debug, PartialEq, Eq)]
-struct Place {
-    host: String,
-    owner: String,
-    name: String,
+pub struct Place {
+    pub host: String,
+    pub owner: String,
+    pub name: String,
 }
 
 /// The place an `origin` address names, Err when it is not `<host>/<owner>/<name>`.
-fn github_place(origin: Option<&str>) -> Result<Place, String> {
+pub fn github_place(origin: Option<&str>) -> Result<Place, String> {
     let comparable = origin.map_or_default(crate::worker_clone::comparable);
     match comparable.split('/').collect::<Vec<_>>()[..] {
         [host, owner, name] if ![host, owner, name].contains(&"") => Ok(Place {

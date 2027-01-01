@@ -58,6 +58,10 @@ text = "Delivery of requests at fixed times (schedule)"
 source = "9a7a94a7bc8c"
 text = "Notice of low free disk space (watch)"
 
+[github-news]
+source = "3b1820a116de"
+text = "Notice of new comments and reviews on GitHub (watch)"
+
 [config-file]
 source = "41a122d4aaf1"
 text = "One settings file"

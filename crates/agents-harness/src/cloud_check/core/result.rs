@@ -51,6 +51,9 @@ pub struct RunResult {
 /// The tag of the markers of a result (→ `crate::marked`).
 const TAG: &str = "harness-cloud-check";
 
+/// How the line that starts a result begins, whatever its nonce: the watch tells nobody about a comment with such a line. A test keeps it the same as the marker of `TAG`.
+pub const BEGIN: &str = "<!-- harness-cloud-check begin ";
+
 fn tree_json(tree: &Tree) -> Value {
     json!({"head": tree.head, "clean": tree.clean})
 }

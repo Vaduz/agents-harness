@@ -91,3 +91,10 @@ fn only_the_lines_about_what_did_not_run_and_the_end_are_kept() {
     assert_eq!(kept.len(), TAIL_LINES + 1);
     assert_eq!(kept[0], "(5 earlier lines left out)");
 }
+
+#[test]
+fn the_line_the_watch_leaves_out_is_the_marker_of_a_result() {
+    assert!(crate::marked::begin_marker(super::TAG, "n").starts_with(super::BEGIN));
+    // A block of another tag is told.
+    assert!(!crate::marked::begin_marker("harness-cloud-report", "n").starts_with(super::BEGIN));
+}
