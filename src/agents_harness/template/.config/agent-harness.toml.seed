@@ -161,6 +161,8 @@
 # この範囲で増減する（→ .agents/harness/docs/sessions.md#worker-の数）。
 # min_workers = 2
 # max_workers = 4
+# クラウドのセッションで動かす Worker の数の上限（harness workers add --cloud）。上の 2 つとは別に数える。0 は起動しない。
+# max_cloud_workers = 0
 # Worker のペインを開くときと再起動するときに、Organizer の clone から Worker の clone にコピーする、git が追跡しないファイル
 # （clone のルートからの相対）。git が無視していないコピー先にはコピーしない。[] ならコピーしない。
 # worker_copy_files = [".env"]

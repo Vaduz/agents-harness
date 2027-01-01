@@ -67,14 +67,33 @@ pub fn prompt(lang: Lang, run: &str, post: &str) -> String {
     )
 }
 
+/// The arguments of `claude` that start a cloud session with its first message.
+pub fn start_args<'a>(text: &'a str, name: &'a str) -> [&'a str; 6] {
+    ["--cloud", text, "--name", name, "--model", "sonnet"]
+}
+
 /// The command that starts a session once. It needs a terminal, which `script` gives; the first message asks for nothing, so that no command of a run goes through the quoting of two shells.
 pub fn start_command(name: &str) -> String {
-    let claude = format!(
-        "claude --cloud {} --name {} --model sonnet",
-        quote("Wait for the next message. Do nothing else."),
-        quote(name)
-    );
-    format!("env -u CLAUDECODE script -qec {} /dev/null </dev/null", quote(&claude))
+    let mut args = vec!["claude".to_string()];
+    args.extend(start_args("Wait for the next message. Do nothing else.", name).map(str::to_string));
+    format!(
+        "env -u CLAUDECODE script -qec {} /dev/null </dev/null",
+        quote(&join(&args))
+    )
+}
+
+/// `text` without the control sequences a program writes to a terminal.
+pub fn plain(text: &str) -> String {
+    let sequences = regex::Regex::new(r"\x1b\[[0-?]*[ -/]*[@-~]|\r").expect("regex");
+    sequences.replace_all(text, "").into_owned()
+}
+
+/// The View address of the session in what `claude --cloud` printed, and its id.
+pub fn view_address(output: &str) -> Option<(String, String)> {
+    let found = regex::Regex::new(r"https://claude\.ai/code/session_[A-Za-z0-9]+").expect("regex");
+    let address = found.find(&plain(output))?.as_str().to_string();
+    let id = session_id(&address)?;
+    Some((address, id))
 }
 
 pub fn send_command(prompt: &str, session: &str) -> String {
@@ -132,6 +151,24 @@ mod tests {
         assert_eq!(words[2], prompt);
         assert_eq!(words[4], "session_abc123");
         assert!(crate::pyshlex::split(&start_command("cloud-check-site")).is_ok());
+    }
+
+    #[test]
+    fn the_view_address_is_read_through_what_a_terminal_writes() {
+        // Passing example: colour codes, a carriage return and a query around the address.
+        let output =
+            "Created cloud session: x\r\nView: \x1b[34mhttps://claude.ai/code/session_01Ab\x1b[0m?from=cli\r\n";
+        assert_eq!(
+            view_address(output),
+            Some((
+                "https://claude.ai/code/session_01Ab".to_string(),
+                "session_01Ab".to_string()
+            ))
+        );
+        // Failing examples: nothing printed, an id with no address, the address of the sign-in.
+        assert_eq!(view_address(""), None);
+        assert_eq!(view_address("claude --teleport session_01Ab"), None);
+        assert_eq!(view_address("open https://claude.ai/code"), None);
     }
 
     #[test]

@@ -533,6 +533,27 @@ When it stops, do the following.
 - When unsure, see what it would do with `--check` before you run it.
 - When it stops because the pinned version is old, follow "When it stops because the pinned version is old".
 
+Workers in cloud sessions are used only in a repository whose `[launch]` setting `max_cloud_workers` (0 by default) is 1 or
+more. With 0, add none.
+
+- Add one with `src/agents_harness/bin/bootstrap workers add --cloud` when conditions 1 and 2 of adding a local Worker hold and
+  no Worker is idle without an Issue. It does not count toward `min_workers` or `max_workers`. A cloud session uses the plan of
+  the user.
+- The records of tasks and `harness message` do not reach a cloud session, so `harness tasks assign`, `reject` and `accept`
+  cannot be used. Send the assignment with `claude -p '<body>' --cloud <id> --output-format json </dev/null`, where `<id>` is the `session_…` of the
+  address that `harness workers list` shows. See from `ok` in the output and from the exit code whether it was sent (a missing
+  session gives `ok:false` and exit code 1). Write in the body the number of the Issue, and that the work goes out in the PR
+  flow with a summary of completion as a comment on the Issue. Keep track yourself that the Issue is not given to another
+  Worker.
+- One session can take one Issue after another. Before the next one, send `/clear` the same way. After `/clear` the next body
+  is the first input the session sees and the instructions of its start are gone, so begin that body with this: it is a Worker
+  in a cloud session, it reads `src/agents_harness/prompts/worker.md`, and it does not use `harness tasks` or
+  `harness message`.
+- When you are done with a Worker, remove its record with
+  `src/agents_harness/bin/bootstrap workers remove --worker cloud-<number>`, and ask the user to archive or delete the session
+  in the browser (`remove` prints the address).
+- Also ask the user to delete it when a start failed and the output says a session may have been created.
+
 # The model and effort of a Worker
 
 - `worker_odd_*` and `worker_even_*` in `[launch]` of the settings decide the model and effort (the profile) of the

@@ -201,6 +201,15 @@ The Organizer decides the number of Workers with `harness workers` and runs only
   - The settings differ from HEAD.
 - `list` can be run by a side that is not an Organizer.
 
+Workers in cloud sessions:
+
+- A Worker can also run in a cloud session of claude.ai. `[launch] max_cloud_workers` (0 by default) is the most of them; with 0 none is started and the output of `list` does not change. `min_workers` and `max_workers` count the Workers of this machine only, and neither kind counts toward the other.
+- Add one with `harness workers add --cloud`. It starts one cloud session (model sonnet) and records it on this machine. The first message is a sentence the harness holds, which tells the session to read the role prompt and wait for an assignment. The name has the form `cloud-1`, apart from the numbers of the clones.
+- `add --cloud` needs a claude.ai sign-in, an origin on GitHub and the PR flow (`[tasks] flow`). `--check` checks these, prints what it would do and the first message, and starts nothing.
+- When `claude` fails or prints no View address, nothing is recorded, and the output of `claude` is printed.
+- Remove one with `harness workers remove --worker cloud-1`. It only removes the record on this machine; the session goes on existing. No command was found that lists, archives or deletes sessions, so a person does that at the printed address in the browser.
+- The assigning, rejecting and accepting of `harness tasks`, the rows of the dashboard and `harness start` do not handle cloud Workers. `worker_add` and `worker_remove` of `[phase]` are not run.
+
 Panes that count as Workers:
 
 - Panes that carry the pane option `@agents-harness-worker`, which `add` and `start` set. A pane whose agent ended and left only a shell counts too.

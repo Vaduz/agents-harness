@@ -1255,7 +1255,8 @@ Worker のペインを追加・削除・開き直し、動いている Worker �
 
     harness workers list
     harness workers add [--agent claude|codex] [--check]
-    harness workers remove --worker <番号> [--check]
+    harness workers add --cloud [--check]
+    harness workers remove --worker <番号|cloud-番号> [--check]
     harness workers open --worker <番号> --resume [<会話の id>] [--agent claude|codex] [--check]
     harness workers open --worker <番号> --new [--agent claude|codex] [--check]
     harness workers set --worker <番号> [--model <名前>] [--effort <段階>] [--check]
@@ -1269,8 +1270,15 @@ Worker のペインを追加・削除・開き直し、動いている Worker �
 - add と open は、clone の固定したバージョンが v2.39.0 より古ければ、ペインを開かない。
 - add・remove・set・open は、Organizer のペインから実行する。設定のファイルに commit していない変更があれば実行しない。
 
+クラウドの Worker（claude.ai のクラウドのセッション）:
+- `[launch]` の max_cloud_workers（既定 0）が数の上限。min_workers と max_workers は、このマシンの Worker だけを数える。
+- add --cloud は、クラウドのセッションを 1 つ起動して（model は sonnet）、このマシンに記録する。名前は cloud-1 の形。
+- add --cloud は、claude.ai のログイン、GitHub の origin、PR の形（[tasks] flow）が要る。
+- remove --worker cloud-1 は記録を消すだけで、セッションは残る。表示されたアドレスを人がブラウザで開いて、archive するか削除する。
+- harness tasks の割り当て・差し戻し・受け入れと harness start は、クラウドの Worker を扱わない。
+
 サブコマンド:
-    list     Worker の一覧と数を、最小と最大と一緒に表示する。
+    list     Worker の一覧と数を、最小と最大と一緒に表示する。クラウドの Worker があるか上限が 1 以上なら、それも表示する。
     add      Worker の clone を用意し、ペインを作って Worker を起動する。
     remove   Worker のエージェントを終了させて、ペインを閉じる。clone は残す。
     open     ペインの無い clone を開き直す。新しい clone は作らない。
@@ -1296,6 +1304,7 @@ set の値:
 - `harness restart --closed` は、`/clear` を送った後に、この設定の値を Worker に適用する。
 
 オプション:
+    --cloud      add で、このマシンのペインでなくクラウドのセッションを起動する
     --check      予定を表示するだけで何もしない（list には使えない）
     -h, --help   この説明を表示する
 

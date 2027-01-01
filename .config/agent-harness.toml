@@ -184,6 +184,8 @@ worker_even_effort = "medium"
 # min_workers = 2
 # Here: up to 8 Workers (the user's instruction). One window holds at most 4; from the fifth they go in the next window.
 max_workers = 8
+# The most Workers that run in cloud sessions (harness workers add --cloud), counted apart from the two above. 0 starts none.
+# max_cloud_workers = 0
 # Files that git does not track (relative to the clone root), copied from the Organizer's clone to the Worker's clone
 # when a Worker's pane is opened or restarted. Nothing is copied to a place that git does not ignore. [] copies none.
 # worker_copy_files = [".env"]

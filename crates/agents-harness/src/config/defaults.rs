@@ -411,6 +411,9 @@ fn launch() -> Defaults {
         // number that `harness workers add` does not go above (the maximum). 1 <= min_workers <= max_workers.
         ("MIN_WORKERS", Value::Int(2)),
         ("MAX_WORKERS", Value::Int(4)),
+        // The number of Workers that may run in cloud sessions (`harness workers add --cloud`). Counted apart from the two above, which are of this
+        // machine. 0 or more; 0 starts none.
+        ("MAX_CLOUD_WORKERS", Value::Int(0)),
         // The untracked settings files (relative to the root of the clone) that are copied from the Organizer's clone into a Worker's clone when `harness start`,
         // `harness workers add`, or an Organizer's `harness restart --worker` opens or restarts the Worker's pane. A file whose destination git does not ignore is not copied.
         // An empty list turns it off.

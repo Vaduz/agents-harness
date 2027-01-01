@@ -56,6 +56,49 @@ pub fn read_limits() -> Result<Limits, String> {
     limits_from(&values)
 }
 
+/// The maximum number of cloud Workers from the values of `[launch]`: 0 or more.
+pub fn cloud_limit_from(values: &[(String, config::value::Value)]) -> Result<usize, String> {
+    let max = config::typed::int(values, "MAX_CLOUD_WORKERS");
+    usize::try_from(max).map_err(|_| {
+        msg!(
+            "workers.cloud_limit_invalid",
+            "[launch] の max_cloud_workers（{max}）は 0 以上にする",
+            max = max
+        )
+    })
+}
+
+/// Reads `[launch] max_cloud_workers`, as `read_limits` reads the other two.
+pub fn read_cloud_limit() -> Result<usize, String> {
+    let values = config::section::values_strict("launch", &defaults::defaults("launch")).map_err(|why| {
+        msg!(
+            "workers.cloud_limit_unreadable",
+            "設定を読めないので、[launch] の max_cloud_workers が分からない（{why}）",
+            why = why
+        )
+    })?;
+    cloud_limit_from(&values)
+}
+
+/// The reason to stop if one more cloud Worker would exceed the maximum. `count` is the number of cloud Workers recorded now.
+pub fn check_add_cloud(count: usize, max: usize) -> Result<(), String> {
+    if max == 0 {
+        return Err(msg!(
+            "workers.cloud_off",
+            "[launch] の max_cloud_workers が 0（既定）なので、クラウドの Worker は追加できない。使うときは、設定の max_cloud_workers を 1 以上にして commit する"
+        ));
+    }
+    if count >= max {
+        return Err(msg!(
+            "workers.cloud_at_max",
+            "クラウドの Worker は今 {count} 個で、最大（max_cloud_workers = {max}）に達しているので、追加できない。増やすときは、設定の max_cloud_workers を変えて commit する。減らすときは harness workers remove --worker <名前> を使う",
+            count = count,
+            max = max
+        ));
+    }
+    Ok(())
+}
+
 /// The reason to stop if one more Worker would exceed the maximum. `count` is the number of Workers now.
 pub fn check_add(count: usize, limits: Limits) -> Result<(), String> {
     if count >= limits.max {
@@ -176,6 +219,21 @@ mod tests {
             assert_eq!(judge_limits(*min, *max).is_ok(), *ok, "{min} {max}");
         }
         assert_eq!(judge_limits(1, 8), Ok(Limits { min: 1, max: 8 }));
+    }
+
+    #[test]
+    fn a_cloud_worker_is_added_only_below_its_own_maximum() {
+        // (recorded, maximum, stops)
+        let rows: &[(usize, usize, bool)] = &[(0, 0, true), (0, 1, false), (1, 1, true), (1, 2, false), (3, 2, true)];
+        for (count, max, stops) in rows {
+            assert_eq!(check_add_cloud(*count, *max).is_err(), *stops, "{count} {max}");
+        }
+        assert!(check_add_cloud(1, 1).unwrap_err().contains("max_cloud_workers"));
+        // The value of the setting: 0 or more passes, below 0 does not.
+        let value = |max| vec![("MAX_CLOUD_WORKERS".to_string(), config::value::Value::Int(max))];
+        assert_eq!(cloud_limit_from(&value(0)), Ok(0));
+        assert_eq!(cloud_limit_from(&value(3)), Ok(3));
+        assert!(cloud_limit_from(&value(-1)).is_err());
     }
 
     #[test]

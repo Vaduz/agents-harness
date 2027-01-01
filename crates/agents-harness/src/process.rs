@@ -29,6 +29,7 @@ pub mod background;
 pub mod gh;
 pub mod git;
 pub mod group;
+pub mod pty;
 #[cfg(test)]
 pub(crate) mod test_exec;
 pub mod timed;
