@@ -7,7 +7,8 @@
 - 症状（実測）:
   - Organizer は、GitHub のコメントと review を、自分で見たときか、自分で作った 1 分ごとの確認の script を実行したときにしか知らなかった。2027-01-01 には、GitHub にしか書けないクラウドのセッションの Worker の報告と、担当の記録の無いクラウドのチェックの結果のために、script が 2 つ要った。
   - 2027-01-01 のこのリポジトリでは、Organizer・このマシンの Worker・クラウドのセッション・持ち主のコメントは、`user.login`・`type`（`User`）・`author_association`（`OWNER`）が同じで、`performed_via_github_app` は null だった。GitHub の値では書き手を分けられない。
-  - `gh api --include` は、304 の応答でも終了コード 1 で終わり、標準出力に状態の行を出す（gh 2.103）。`If-None-Match` を付けた 304 は、`X-RateLimit-Used` を増やさなかった。
+  - review を出すと PR の `updated_at` が進む。2027-01-01 に公開のリポジトリ（cli/cli）の開いている PR 7 件を読むだけで比べると、7 件とも `updated_at` は最新の review の `submitted_at` 以後で、review が最後の活動だった 1 件では 1 秒後だった。
+  - `gh api --include` は、304 の応答でも終了コード 1 で終わり、標準出力に状態の行を出す（gh 2.108.0、2027-01-01）。`If-None-Match` を付けた 304 は、`X-RateLimit-Used` を増やさなかった。
 - 決定:
   - 知らせる手段（ユーザの決定）。watch が GitHub を読み、`harness message` のメッセージで Organizer へ送る。
   - 本文に、GitHub に人が書いた文（本文・title・login）を入れない。種類・番号・`author_association`・番号から組み立てたアドレスだけを入れる。
@@ -16,7 +17,7 @@
   - 除かないもの。guard が読めない本文（コマンドの置換で作る文、script が送る文）は知らせる。ブラウザとクラウドのセッションの書き込みには記録が無いので、特別な扱いなしに知らせる。
   - `harness cloud-check` の結果の印の行を持つコメントは、書き手が関係者のときだけ知らせない。本文の無い `COMMENTED` の review は、行へのコメントの入れ物なので知らせない。
   - 読み方。Issue と PR のコメントと、PR の行へのコメントは、リポジトリ全体の一覧を条件付きの request で読む。review にはリポジトリ全体の一覧が無いので、PR の一覧を `updated` の順に条件付きで読み、変わった PR の review を読む。`X-Poll-Interval` があれば、その間隔より短くしない。
-  - 状態は origin ごとにマシンに 1 つ持ち、lock の下で読んで送り、送れたときだけ進める。最初の読み取りでは何も知らせない。
+  - 状態は origin ごとにマシンに 1 つ持ち、lock の下で読んで送り、送れたときだけ進める。origin のホストが `github.com` か `[watch] github_api` のホストのリポジトリだけを読む。最初の読み取りでは何も知らせない。
   - 関係者（`OWNER`・`MEMBER`・`COLLABORATOR`）でない人の書き込みだけのメッセージは、1 時間に 4 通までにする。超えた分は持っておき、次のメッセージに入れる。1 通に並べる行は 20 までで、残りは件数を書く。
 - 理由と却下した案:
   - 却下した案: PostToolUse のフックで、コマンドの出力に出るコメントのアドレスを記録する（Codex の配線に PostToolUse が無い。`gh pr review --comment` と `gh issue reopen --comment` はアドレスを出すものに数えられていない。出力を別の場所へ向けると失う。記録の前に watch がコメントを読むことがある。読むコマンドの出力にもほかの人のアドレスが出るので、書くコマンドかどうかをもう一度判定する必要がある）。

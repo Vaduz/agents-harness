@@ -274,7 +274,7 @@ hosts = []
 doctor = []
 cases = ["crates/agents-harness/src/github_news/io/tests.rs"]
 manual = ["`gh` にログインしたマシンで `harness watch` を動かし、このマシンの Organizer が書いたコメントは通知されず、ブラウザで持ち主が書いたコメントは 2 分以内に通知されることを確認する"]
-gaps = "テストは `gh` の代わりの script を使い、実物の GitHub の応答は確認しない。review が PR の更新日時を進めることは、書き込まずには確認していない。guard が読めない本文と、`gh` 以外で送った本文は、このマシンのエージェントが書いた分でも通知する。"
+gaps = "テストは `gh` の代わりの script を使い、実物の GitHub の応答は確認しない。本文の無い承認の review は、このマシンのエージェントが出した分でも通知する。Codex の PreToolUse のフックが sandbox の外で状態を書けることは確認していない（書けないときは通知する）。guard が読めない本文と、`gh` 以外で送った本文は、このマシンのエージェントが書いた分でも通知する。"
 
 [[feature]]
 id = "config-file"

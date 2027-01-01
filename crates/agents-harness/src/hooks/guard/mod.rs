@@ -54,6 +54,7 @@ pub mod pipeline_read;
 pub mod protected;
 pub mod publish;
 pub mod push;
+pub mod sent;
 pub mod tmux_server;
 pub mod worktree;
 pub mod wrappers;
@@ -63,7 +64,6 @@ use std::io::Read;
 use common::{Decision, Guard, Verdict};
 
 use super::truthy;
-use crate::github_news;
 use crate::pyjson::{self, value::Json};
 use crate::{config, msg};
 
@@ -279,7 +279,7 @@ fn record_sent(cwd: &str, payload: &serde_json::Value) {
         .and_then(|input| input.get("command"))
         .and_then(serde_json::Value::as_str)
     {
-        github_news::io::written::record_command(command, cwd, std::env::var("HOME").ok());
+        sent::record_command(command, cwd, std::env::var("HOME").ok());
     }
 }
 

@@ -44,6 +44,9 @@
 - `[watch] log_dir` の `servers/<id>.built`。サーバのビルド元の commit を持つ。`--dry-run` でも書かない。
 - `[watch] log_dir` のアクセスログの状態ファイル。どこまで読んだかを持つ。
 
+操作する処理の GitHub の書き込みの通知は、`${XDG_STATE_HOME:-~/.local/state}/agents-harness/github-news/` に、origin ごとの読んだ位置を
+書き、除くのに使った guard の記録を消す。`--once` はこの処理を呼ばない。
+
 ## 操作する処理の順
 
 画面のループは、操作する処理を `on_own` で次の順に呼ぶ。

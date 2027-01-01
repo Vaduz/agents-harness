@@ -15,29 +15,38 @@ pub struct Cursor {
     pub floor: String,
     /// The newest change that has been read.
     pub watermark: String,
-    /// The ids read, the oldest first.
-    pub seen: Vec<u64>,
+    /// The ids read and when each was made, the oldest first.
+    pub seen: Vec<(u64, String)>,
+    /// The newest time of an id that was dropped from `seen`: nothing made up to it is new.
+    pub dropped: String,
 }
 
 impl Cursor {
     /// Whether `item` has not been read before. An edit of an old one is not new.
     pub fn is_new(&self, item: &Item) -> bool {
-        item.created >= self.floor && !self.seen.contains(&item.id)
+        item.created >= self.floor && item.created > self.dropped && !self.knows(item.id)
+    }
+
+    fn knows(&self, id: u64) -> bool {
+        self.seen.iter().any(|(seen, _)| *seen == id)
     }
 
     pub fn see(&mut self, item: &Item) {
-        if !self.seen.contains(&item.id) {
-            self.seen.push(item.id);
+        if !self.knows(item.id) && item.created > self.dropped {
+            let at = self.seen.partition_point(|(_, created)| *created <= item.created);
+            self.seen.insert(at, (item.id, item.created.clone()));
         }
         if item.updated > self.watermark {
             self.watermark.clone_from(&item.updated);
         }
         let over = self.seen.len().saturating_sub(SEEN);
-        self.seen.drain(..over);
+        if let Some((_, created)) = self.seen.drain(..over).next_back() {
+            self.dropped = created;
+        }
     }
 
     fn to_json(&self) -> Value {
-        json!({"etag": self.etag, "floor": self.floor, "watermark": self.watermark, "seen": self.seen})
+        json!({"etag": self.etag, "floor": self.floor, "watermark": self.watermark, "seen": self.seen, "dropped": self.dropped})
     }
 
     fn of(value: &Value) -> Cursor {
@@ -46,7 +55,13 @@ impl Cursor {
             etag: value["etag"].as_str().map(str::to_string),
             floor: text("floor"),
             watermark: text("watermark"),
-            seen: numbers(&value["seen"]),
+            seen: value["seen"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter_map(|one| Some((one[0].as_u64()?, one[1].as_str()?.to_string())))
+                .collect(),
+            dropped: text("dropped"),
         }
     }
 }
@@ -127,6 +142,31 @@ impl State {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::github_news::core::item::Source;
+
+    #[test]
+    fn an_old_comment_that_is_edited_after_its_id_was_dropped_is_not_new() {
+        let item = |id: u64| Item {
+            source: Source::Comments,
+            id,
+            number: 1,
+            pull: false,
+            association: "NONE",
+            login: String::new(),
+            body: String::new(),
+            created: format!("2027-01-01T{:02}:{:02}:{:02}Z", id / 3600, id / 60 % 60, id % 60),
+            updated: String::new(),
+            only_commented: false,
+        };
+        let mut cursor = Cursor::default();
+        for id in 1..=SEEN as u64 + 1 {
+            cursor.see(&item(id));
+        }
+        assert_eq!(cursor.seen.len(), SEEN);
+        // Failing: the dropped one, read again with a new time of change. Passing: one made after it.
+        assert!(!cursor.is_new(&item(1)));
+        assert!(cursor.is_new(&item(SEEN as u64 + 2)));
+    }
 
     #[test]
     fn a_state_is_read_back_as_it_was_written_and_a_broken_file_is_no_state() {
@@ -143,7 +183,8 @@ mod tests {
             etag: Some("W/\"x\"".into()),
             floor: "2027-01-01T00:00:00Z".into(),
             watermark: "2027-01-02T00:00:00Z".into(),
-            seen: vec![7, 8],
+            seen: vec![(7, "2027-01-01T00:00:00Z".into())],
+            dropped: "2026-12-31T00:00:00Z".into(),
         };
         assert_eq!(State::of(&state.to_json()), Some(state));
         assert_eq!(State::of("{"), None);

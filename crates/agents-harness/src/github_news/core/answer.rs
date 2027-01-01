@@ -54,7 +54,7 @@ mod tests {
                 body: "[1]\n".into()
             }
         );
-        // As measured on gh 2.103: a 304 has headers only.
+        // As measured on gh 2.108.0: a 304 has headers only.
         assert_eq!(parse("HTTP/2.0 304 Not Modified\r\n\r\n").unwrap().status, 304);
         assert_eq!(parse("error connecting to api.github.com"), None);
         assert_eq!(parse(""), None);

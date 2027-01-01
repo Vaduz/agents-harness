@@ -245,7 +245,17 @@ impl Target {
     }
 }
 
-/// Reads the repository when it is due, and hands `send` the message about what is new. `login` keeps the account of `gh` between calls. Ok(Some) with the number of lines of a message that went.
+/// What one call did.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Outcome {
+    /// It is not due yet, or another watch reads the repository: nothing is known of how a read would go.
+    NotRead,
+    Read {
+        sent: bool,
+    },
+}
+
+/// Reads the repository when it is due, and hands `send` the message about what is new. `login` keeps the account of `gh` between calls.
 /// Err is the reason a read or the sending failed: the next attempt keeps its distance.
 pub fn run(
     target: &Target,
@@ -253,13 +263,13 @@ pub fn run(
     now_ms: i64,
     login: &mut Option<String>,
     send: &mut dyn FnMut(String) -> Result<(), String>,
-) -> Result<bool, String> {
+) -> Result<Outcome, String> {
     let Some(_held) = store.hold() else {
-        return Ok(false);
+        return Ok(Outcome::NotRead);
     };
     let kept = store.load();
     if now_ms < kept.next_ms {
-        return Ok(false);
+        return Ok(Outcome::NotRead);
     }
     match attempt(target, &kept, now_ms, login, send) {
         Ok((state, used, sent)) => {
@@ -267,7 +277,7 @@ pub fn run(
             for record in used {
                 written::remove(&target.written, &record);
             }
-            Ok(sent)
+            Ok(Outcome::Read { sent })
         }
         Err(why) => {
             let mut state = kept;
