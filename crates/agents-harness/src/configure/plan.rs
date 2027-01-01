@@ -67,11 +67,17 @@ pub fn effective(table: &toml::Table, key: &Key) -> Value {
 }
 
 /// Checks the rules the settings themselves cannot state, as the launcher judges them: the numbers of Workers (`1 <= min_workers <=
-/// max_workers`, as `harness start` and `harness workers` judge them) and the port of `harness start --web` (1 to 65535). It looks at the
+/// max_workers`, as `harness start` and `harness workers` judge them), the number of cloud Workers (0 or more) and the port of `harness start --web` (1 to 65535). It looks at the
 /// text that would be written.
 fn accept(text: &str, key: &Key) -> Result<(), String> {
     let spec = key.spec();
-    if !["launch.min_workers", "launch.max_workers", "launch.web_port"].contains(&spec.as_str()) {
+    let checked = [
+        "launch.min_workers",
+        "launch.max_workers",
+        "launch.max_cloud_workers",
+        "launch.web_port",
+    ];
+    if !checked.contains(&spec.as_str()) {
         return Ok(());
     }
     let table: toml::Table = text.parse().map_err(|err| crate::reasons::toml_error(&err, text))?;
@@ -84,6 +90,9 @@ fn accept(text: &str, key: &Key) -> Result<(), String> {
     if spec == "launch.web_port" {
         let port = crate::config::typed::int(&values, "WEB_PORT");
         return crate::start::web::port_from(port).map(|_| ());
+    }
+    if spec == "launch.max_cloud_workers" {
+        return crate::workers::limits::cloud_limit_from(&values).map(|_| ());
     }
     crate::workers::limits::limits_from(&values).map(|_| ())
 }

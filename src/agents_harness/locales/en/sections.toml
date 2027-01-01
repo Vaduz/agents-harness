@@ -262,8 +262,8 @@ en_hash = "ddd25d9c793b"
 file = "src/agents_harness/docs/configuration.md"
 ja = "phase-の節"
 en = "the-phase-section"
-ja_hash = "c1436b48cd3f"
-en_hash = "6f38e017ec12"
+ja_hash = "5a5e242f3055"
+en_hash = "fe99fe0a45c5"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
@@ -934,8 +934,8 @@ en_hash = "9f964f51208f"
 file = "src/agents_harness/prompts/organizer.md"
 ja = "worker-の数"
 en = "the-number-of-workers"
-ja_hash = "69138f266e25"
-en_hash = "34592369e330"
+ja_hash = "17b270171a9b"
+en_hash = "7ff3f038707d"
 
 [[section]]
 file = "src/agents_harness/prompts/organizer.md"
@@ -1473,8 +1473,8 @@ en_hash = "34d1614ad6e5"
 file = "src/agents_harness/template/.config/agent-harness.toml.seed"
 ja = ""
 en = ""
-ja_hash = "562ca52349a6"
-en_hash = "2fa5a5473bed"
+ja_hash = "81a02166413b"
+en_hash = "d2ab89c82137"
 
 [[section]]
 file = "src/agents_harness/template/.config/eslint.config.mjs.seed"
@@ -2040,8 +2040,8 @@ en_hash = "6a97fcfac925"
 file = "src/agents_harness/docs/sessions.md"
 ja = "worker-の数"
 en = "the-number-of-workers"
-ja_hash = "982faa6bcc49"
-en_hash = "9a7b167ec547"
+ja_hash = "5f6f33f903c1"
+en_hash = "847545e5ba31"
 
 [[section]]
 file = "src/agents_harness/docs/sessions.md"

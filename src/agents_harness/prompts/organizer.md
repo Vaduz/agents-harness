@@ -452,6 +452,21 @@ Worker だけを開き、担当の途中の clone は開かない。次の順で
 - 迷うときは、実行する前に `--check` で、何をするかを確認する。
 - 固定したバージョンが古くて止まったときは、「固定したバージョンが古くて止まったとき」に従う。
 
+クラウドのセッションの Worker は、設定の `[launch]` の `max_cloud_workers`（既定 0）が 1 以上のリポジトリだけで使う。0 のときは追加しない。
+
+- 追加は、ローカルの追加の 1 と 2 を満たし、idle で担当の Issue が無い Worker がいないときに、
+  `src/agents_harness/bin/bootstrap workers add --cloud` を実行する。`min_workers` と `max_workers` の数には含まれない。
+  クラウドのセッションはユーザのプランを使う。
+- 担当の記録と `harness message` はクラウドのセッションに届かないので、`harness tasks assign`・`reject`・`accept` は使えない。
+  割り当ては、`claude -p '<本文>' --cloud <id> --output-format json </dev/null` で送る。`<id>` は `harness workers list` が出すアドレスの
+  `session_…` である。送れたかは、出力の `ok` と終了コードで確認する（無いセッションは `ok:false` と終了コード 1）。
+  本文には、Issue の番号と、PR の形で出して Issue に完了サマリをコメントすることを書く。渡した Issue を別の Worker に渡さないことは、自分で管理する。
+- 1 つのセッションは Issue を順に受け持てる。次の Issue の前に、同じ形で `/clear` を送る。`/clear` の後は次の本文がセッションの最初の入力に
+  なり、起動の時の指示は残らないので、本文の先頭に、クラウドのセッションの Worker であること、`src/agents_harness/prompts/worker.md` を読むこと、`harness tasks` と `harness message` を使わないことを書く。
+- 使い終わった Worker は `src/agents_harness/bin/bootstrap workers remove --worker cloud-<番号>` で記録を消し、セッションをブラウザで
+  archive するか削除するようにユーザへ依頼する（アドレスは `remove` が出す）。
+- 起動に失敗して、セッションが作られた可能性があると出たときも、ユーザへ削除を依頼する。
+
 # Worker のモデルと effort
 
 - 設定の `[launch]` の `worker_odd_*` と `worker_even_*` が、番号が奇数の Worker と偶数の Worker のモデルと effort（プロファイル）を決める。

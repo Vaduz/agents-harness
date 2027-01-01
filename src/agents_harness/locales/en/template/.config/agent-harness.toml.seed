@@ -179,6 +179,8 @@
 # remove of harness workers stay in this range (→ .agents/harness/docs/sessions.md#the-number-of-workers).
 # min_workers = 2
 # max_workers = 4
+# The most Workers that run in cloud sessions (harness workers add --cloud), counted apart from the two above. 0 starts none.
+# max_cloud_workers = 0
 # Files that git does not track (relative to the clone root), copied from the Organizer's clone to the Worker's clone
 # when a Worker's pane is opened or restarted. Nothing is copied to a place that git does not ignore. [] copies none.
 # worker_copy_files = [".env"]

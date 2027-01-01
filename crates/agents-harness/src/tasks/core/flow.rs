@@ -183,9 +183,9 @@ pub fn obstacle(ability: &Ability) -> Option<Obstacle> {
     }
 }
 
-/// The sentence that says why no pull request can be made and how to work in the push flow instead.
-pub fn obstacle_text(obstacle: &Obstacle) -> String {
-    let why = match obstacle {
+/// Why no pull request can be made.
+pub fn obstacle_why(obstacle: &Obstacle) -> String {
+    match obstacle {
         Obstacle::OriginNotGithub(Some(url)) => msg!(
             "tasks.pr_origin_not_github",
             "origin（{url}）が GitHub のリポジトリでない",
@@ -198,11 +198,15 @@ pub fn obstacle_text(obstacle: &Obstacle) -> String {
             "gh で origin のリポジトリを読めない（ログインしていないか、権限が無いか、GitHub に届かない。{why}）",
             why = why
         ),
-    };
+    }
+}
+
+/// The sentence that says why no pull request can be made and how to work in the push flow instead.
+pub fn obstacle_text(obstacle: &Obstacle) -> String {
     msg!(
         "tasks.pr_cannot",
         "PR の形では動けない: {why}。既定のブランチへ push する形で動かすなら、設定 .config/agent-harness.toml の [tasks] に flow = \"push\" と書く",
-        why = why
+        why = obstacle_why(obstacle)
     )
 }
 

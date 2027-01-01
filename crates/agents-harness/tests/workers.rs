@@ -26,6 +26,14 @@ use common::{EVENT_LIMIT, Scratch, bin, git, git_as, text, write};
 /// The mock claude. With `MOCK_ASK` set it runs the command in `$MOCK_DIR/cmd` (output to `out`, exit code to `rc`, which appears whole: it is written aside and renamed, so that a reader never sees it empty); otherwise it takes the shape of the real process (argv[0] is
 /// `claude`) and waits, as a Worker does. A Worker first draws `$MOCK_DIR/claude-screen` (the folder confirmation of Claude Code), or its banner when there is no such file.
 const MOCK: &str = r#"#!/bin/bash
+if [ "$1 $2" = "auth status" ]; then cat "$MOCK_DIR/auth" 2>/dev/null || echo '{"loggedIn": true, "authMethod": "claude.ai"}'; exit 0; fi
+# The start of a cloud session: notes what it was started with and whether it has a terminal, then prints and ends as the test says.
+if [ "$1" = --cloud ]; then
+  printf '%s\n' "$@" >> "$MOCK_DIR/cloud-args"
+  [ -t 0 ] && [ -t 1 ] && echo terminal >> "$MOCK_DIR/cloud-tty"
+  cat "$MOCK_DIR/cloud-out"
+  exit "$(cat "$MOCK_DIR/cloud-rc")"
+fi
 if [ -n "$MOCK_ASK" ]; then
   while true; do
     if [ -f "$MOCK_DIR/cmd" ]; then
@@ -1707,4 +1715,165 @@ fn a_required_row_that_fails_keeps_the_pane_from_opening_and_one_that_is_not_req
     assert_eq!(code, 0, "{out}");
     assert!(out.contains("mark が失敗した: 終了コード 3"), "{out}");
     assert_eq!(numbers(&scene.workers()), ["2", "3"]);
+}
+
+/// What `claude --cloud` prints when it made a session: fake values.
+const CLOUD_PRINTS: &str = "Created cloud session: wk-cloud\nView: https://claude.ai/code/session_FAKE01?from=cli\nResume with: claude --teleport session_FAKE01\n";
+
+impl Scene {
+    /// Makes the clone one that a cloud Worker can be added to: an origin on GitHub, which the mock of `gh` reads.
+    fn on_github(&self) {
+        common::write_exec(&self.scratch.path.join("bin/gh"), "#!/bin/sh\nexit 0\n");
+        git(
+            &self.org,
+            &["remote", "set-url", "origin", "https://github.com/example/demo.git"],
+        );
+    }
+
+    fn cloud_answers(&self, printed: &str, code: i32) {
+        write(&self.scratch.path, "cloud-out", printed);
+        write(&self.scratch.path, "cloud-rc", &code.to_string());
+    }
+
+    /// How many sessions the mock was asked to start.
+    fn cloud_starts(&self) -> usize {
+        fs::read_to_string(self.scratch.path.join("cloud-args"))
+            .unwrap_or_default()
+            .lines()
+            .filter(|line| *line == "--cloud")
+            .count()
+    }
+}
+
+/// The settings with a maximum of cloud Workers, committed: `workers` does not run on settings that differ from HEAD.
+fn allow_cloud_with(scene: &Scene, max: u32, more: &str) {
+    write(
+        &scene.org,
+        ".config/agent-harness.toml",
+        &format!("{}max_cloud_workers = {max}\n{more}", launch_settings(1, 2)),
+    );
+    git_as(
+        &scene.org,
+        "probe",
+        &["commit", "-q", "-m", "cloud", "--", ".config/agent-harness.toml"],
+    );
+}
+
+// Cloud Workers are counted apart from the Workers of this machine: at the maximum of one kind the other is still added. Failing and passing examples in pairs:
+// no setting ⇔ a maximum of 1, a second add ⇔ an add after remove, a `claude` that fails or prints no address ⇔ one that prints it.
+#[test]
+fn a_cloud_worker_is_started_once_recorded_and_forgotten() {
+    let Some(scene) = Scene::new("workers-cloud", LAYOUT, &launch_settings(1, 2)) else {
+        return;
+    };
+    scene.cloud_answers(CLOUD_PRINTS, 0);
+    // `start` makes the clone of Worker 2 from origin, so origin becomes one on GitHub only after it.
+    let (code, out) = scene.start();
+    assert_eq!(code, 0, "{out}");
+    scene.on_github();
+    let (_, before) = scene.list_until("Worker 2:");
+
+    // Without the setting: the reason and exit code 1, and the list is as before.
+    let (code, out) = scene.harness("add --cloud --check");
+    assert_eq!(code, 1, "{out}");
+    assert!(out.contains("max_cloud_workers が 0"), "{out}");
+    let (_, list) = scene.harness("list");
+    assert!(!list.contains("クラウド"), "{list}");
+    assert_eq!(list.lines().next(), before.lines().next(), "{list}");
+
+    allow_cloud_with(&scene, 1, "");
+    // An origin that is not on GitHub has no pull request, so no session is started.
+    let local = scene.scratch.path.join("origin.git").display().to_string();
+    git(&scene.org, &["remote", "set-url", "origin", &local]);
+    let (code, out) = scene.harness("add --cloud --check");
+    assert_eq!(code, 1, "{out}");
+    assert!(out.contains("GitHub"), "{out}");
+    scene.on_github();
+    // Signed in, but not to claude.ai.
+    write(
+        &scene.scratch.path,
+        "auth",
+        r#"{"loggedIn": true, "authMethod": "apiKey"}"#,
+    );
+    let (code, out) = scene.harness("add --cloud");
+    assert_eq!(code, 1, "{out}");
+    assert!(out.contains("claude.ai にログインしていない"), "{out}");
+    fs::remove_file(scene.scratch.path.join("auth")).unwrap();
+    // The push flow has no pull request.
+    allow_cloud_with(&scene, 1, "[tasks]\nflow = \"push\"\n");
+    let (code, out) = scene.harness("add --cloud");
+    assert_eq!(code, 1, "{out}");
+    assert!(out.contains("PR の形だけ"), "{out}");
+    assert_eq!(scene.cloud_starts(), 0, "{out}");
+    allow_cloud_with(&scene, 1, "");
+    let (code, out) = scene.harness("add --cloud --check");
+    assert_eq!(code, 0, "{out}");
+    assert!(
+        out.contains("cloud-1") && out.contains(".agents/harness/prompts/worker.md"),
+        "{out}"
+    );
+    assert_eq!(scene.cloud_starts(), 0, "{out}");
+
+    // `claude` that fails, and one that prints no address: nothing is recorded, and what it printed is said.
+    for (printed, rc) in [(CLOUD_PRINTS, 1), ("Something else happened\n", 0)] {
+        scene.cloud_answers(printed, rc);
+        let (code, out) = scene.harness("add --cloud");
+        assert_eq!(code, 1, "{out}");
+        assert!(out.contains(printed.lines().next().unwrap()), "{out}");
+        assert!(!scene.harness("list").1.contains("Worker cloud-1"));
+    }
+
+    // The machine has its maximum of Workers (2), which does not count here.
+    git(&scene.org, &["remote", "set-url", "origin", &local]);
+    let (code, out) = scene.harness("add");
+    assert_eq!(code, 0, "{out}");
+    scene.on_github();
+    scene.cloud_answers(CLOUD_PRINTS, 0);
+    let (code, out) = scene.harness("add --cloud");
+    assert_eq!(code, 0, "{out}");
+    assert!(out.contains("https://claude.ai/code/session_FAKE01"), "{out}");
+    assert_eq!(scene.cloud_starts(), 3, "{out}");
+    let args = fs::read_to_string(scene.scratch.path.join("cloud-args")).unwrap();
+    assert!(args.contains("--name\nwk-cloud-1\n--model\nsonnet\n"), "{args}");
+    assert_eq!(
+        fs::read_to_string(scene.scratch.path.join("cloud-tty"))
+            .unwrap()
+            .lines()
+            .count(),
+        3
+    );
+
+    let (_, list) = scene.harness("list");
+    assert!(list.contains("クラウドの Worker: 今 1 個（最大 1）"), "{list}");
+    assert!(
+        list.contains("Worker cloud-1: クラウドのセッション・https://claude.ai/code/session_FAKE01"),
+        "{list}"
+    );
+    let (code, out) = scene.harness("add --cloud");
+    assert_eq!(code, 1, "{out}");
+    assert!(out.contains("max_cloud_workers = 1"), "{out}");
+    assert_eq!(scene.cloud_starts(), 3, "{out}");
+
+    let (code, out) = scene.harness("remove --worker cloud-1 --check");
+    assert_eq!(code, 0, "{out}");
+    assert!(scene.harness("list").1.contains("Worker cloud-1"));
+    let (code, out) = scene.harness("remove --worker cloud-1");
+    assert_eq!(code, 0, "{out}");
+    assert!(
+        out.contains("セッションそのものは残る") && out.contains("session_FAKE01"),
+        "{out}"
+    );
+    assert!(!scene.harness("list").1.contains("Worker cloud-1"));
+    let (code, out) = scene.harness("remove --worker cloud-1");
+    assert_eq!(code, 1, "{out}");
+
+    // With the cloud Worker added again, the maximum of the machine is judged from its panes alone.
+    let (code, out) = scene.harness("add --cloud");
+    assert_eq!(code, 0, "{out}");
+    scene.all_are("idle");
+    let (code, out) = scene.harness("remove --worker 3");
+    assert_eq!(code, 0, "{out}");
+    git(&scene.org, &["remote", "set-url", "origin", &local]);
+    let (code, out) = scene.harness("add --check");
+    assert_eq!(code, 0, "{out}");
 }

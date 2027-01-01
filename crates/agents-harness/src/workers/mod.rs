@@ -9,6 +9,7 @@
 //! `spawn` opens one pane (also used by `start`), `add` and `remove` are the two operations (`open` opens a clone that is there; `pane_steps` is what `add` and `open` share), and this module holds the arguments, the context they share, and `list`.
 
 pub mod add;
+pub mod cloud;
 pub mod files;
 pub mod limits;
 pub mod open;
@@ -48,7 +49,8 @@ pub fn description() -> String {
 
     harness workers list
     harness workers add [--agent claude|codex] [--check]
-    harness workers remove --worker <番号> [--check]
+    harness workers add --cloud [--check]
+    harness workers remove --worker <番号|cloud-番号> [--check]
     harness workers open --worker <番号> --resume [<会話の id>] [--agent claude|codex] [--check]
     harness workers open --worker <番号> --new [--agent claude|codex] [--check]
     harness workers set --worker <番号> [--model <名前>] [--effort <段階>] [--check]
@@ -62,8 +64,15 @@ pub fn description() -> String {
 - add と open は、clone の固定したバージョンが v2.39.0 より古ければ、ペインを開かない。
 - add・remove・set・open は、Organizer のペインから実行する。設定のファイルに commit していない変更があれば実行しない。
 
+クラウドの Worker（claude.ai のクラウドのセッション）:
+- `[launch]` の max_cloud_workers（既定 0）が数の上限。min_workers と max_workers は、このマシンの Worker だけを数える。
+- add --cloud は、クラウドのセッションを 1 つ起動して（model は sonnet）、このマシンに記録する。名前は cloud-1 の形。
+- add --cloud は、claude.ai のログイン、GitHub の origin、PR の形（[tasks] flow）が要る。
+- remove --worker cloud-1 は記録を消すだけで、セッションは残る。表示されたアドレスを人がブラウザで開いて、archive するか削除する。
+- harness tasks の割り当て・差し戻し・受け入れと harness start は、クラウドの Worker を扱わない。
+
 サブコマンド:
-    list     Worker の一覧と数を、最小と最大と一緒に表示する。
+    list     Worker の一覧と数を、最小と最大と一緒に表示する。クラウドの Worker があるか上限が 1 以上なら、それも表示する。
     add      Worker の clone を用意し、ペインを作って Worker を起動する。
     remove   Worker のエージェントを終了させて、ペインを閉じる。clone は残す。
     open     ペインの無い clone を開き直す。新しい clone は作らない。
@@ -89,6 +98,7 @@ set の値:
 - `harness restart --closed` は、`/clear` を送った後に、この設定の値を Worker に適用する。
 
 オプション:
+    --cloud      add で、このマシンのペインでなくクラウドのセッションを起動する
     --check      予定を表示するだけで何もしない（list には使えない）
     -h, --help   この説明を表示する
 
@@ -142,7 +152,7 @@ fn context(args: &[String], organizer_only: bool) -> Result<Ctx, String> {
         if let Some(changed) = config_changed(root) {
             return Err(msg!(
                 "workers.config_uncommitted",
-                "workers は [launch] の min_workers と max_workers を使うが、{changed}。commit してから実行し直す",
+                "workers は [launch] の Worker の数の設定を使うが、{changed}。commit してから実行し直す",
                 changed = changed
             ));
         }
@@ -222,6 +232,9 @@ fn list(ctx: &Ctx) -> i32 {
             println!("    {line}");
         }
     }
+    for line in cloud::list_lines(&ctx.root) {
+        println!("{line}");
+    }
     0
 }
 
@@ -246,6 +259,8 @@ pub fn main(args: &[String]) -> i32 {
         Request::List | Request::Help => list(&ctx),
         Request::Add { agent, check } => add::add(&ctx, &agent, check),
         Request::Remove { number, check } => remove::remove(&ctx, number, check),
+        Request::AddCloud { check } => cloud::add(&ctx, check),
+        Request::RemoveCloud { name, check } => cloud::remove(&ctx, &name, check),
         Request::Open {
             number,
             agent,
