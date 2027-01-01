@@ -38,8 +38,8 @@ en_hash = "287881c5cb48"
 file = "src/agents_harness/docs/hooks.md"
 ja = "guard-が止めないコマンドの形"
 en = "commands-the-guard-does-not-stop"
-ja_hash = "ae705a522176"
-en_hash = "dabcbc30afee"
+ja_hash = "b2908be9ee79"
+en_hash = "1743b00c332b"
 
 [[section]]
 file = "src/agents_harness/docs/hooks.md"
@@ -1137,8 +1137,8 @@ en_hash = "86fdcfe0c696"
 file = "src/agents_harness/prompts/worker.md"
 ja = "クラウドのセッションの-worker"
 en = "a-worker-in-a-cloud-session"
-ja_hash = "7e3b11781bbd"
-en_hash = "106e4caea212"
+ja_hash = "f777805e5eca"
+en_hash = "77243bbbd00e"
 
 [[section]]
 file = "src/agents_harness/prompts/worker.md"

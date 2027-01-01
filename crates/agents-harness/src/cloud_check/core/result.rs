@@ -42,7 +42,7 @@ pub struct RunResult {
     pub commit: String,
     pub before: Tree,
     pub after: Tree,
-    /// `not-root`, `dropped` (the two capabilities that let root pass file permissions were dropped) or `root-without-capsh`.
+    /// `not-root`, `dropped` (the two capabilities that let root pass file permissions were dropped) or `root-without-setpriv`.
     pub root: String,
     /// Empty when the commit could not be checked out cleanly: nothing ran.
     pub steps: Vec<Step>,

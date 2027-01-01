@@ -338,7 +338,7 @@ Worker の担当（どの clone がどの Issue を持ち、今どの段階か�
   - 設定 `[tasks] pr_checks` が `cloud` のリポジトリでは、Organizer が `harness cloud-check` でクラウドのセッションに実行させる。既定は `local`。
   - `request` は、担当と PR を確認して、送るコマンドを表示するだけで、`claude` を起動せず、GitHub に書かない。起動と送信は、Organizer が表示されたコマンドで行う。分類器とユーザに見える形にするためである。
   - 実行するコマンドは、Organizer の clone に commit した `[node] install`（あれば）・`[tasks] push_check`・`--also` の順で、PR の commit の設定を読まない。PR が自分のチェックを弱くできないようにする。
-  - クラウドでは 1 番目の呼び出しが runner を実行する。既定のブランチを detach で checkout してから build した runner が、PR の head を fetch して、その commit を checkout する。commit を切り替えるので、runner は `CLAUDE_CODE_REMOTE=true` の外では実行を断る。root で `capsh` があれば `cap_dac_override` と `cap_dac_read_search` を落として実行し、どうしたかを結果に書く。
+  - クラウドでは 1 番目の呼び出しが runner を実行する。既定のブランチを detach で checkout してから build した runner が、PR の head を fetch して、その commit を checkout する。commit を切り替えるので、runner は `CLAUDE_CODE_REMOTE=true` の外では実行を断る。root では、`setpriv` で `cap_dac_override` と `cap_dac_read_search` を落とせるときは落として実行し、どうしたかを結果に書く。
   - 2 番目の呼び出しが、runner の書いたファイルを `gh api` で PR の comment にする。ハーネスは GitHub を読むだけのままで、書き込みは見える形の `gh api` の行である。
   - 結果は、開始と終了の印に挟んだ JSON と、その間の digest である。`wait` は印の外を読まず、行末の空白・CR・空行を除いてから digest を比べる。JSON の文字列は改行を持たないので、値は変わらない。
   - 成功は、書いた人が関係者（`OWNER`・`MEMBER`・`COLLABORATOR`）で、nonce と commit が一致し、前後の作業ツリーに変更が無く、HEAD が commit のままで、コマンドの並びが依頼と同じで、終了コードが全部 0 の場合だけである。違う内容の結果が 2 つあるものは成功にしない。判定は 1 つの関数に置く。

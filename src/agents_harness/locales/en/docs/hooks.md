@@ -51,9 +51,10 @@ The forms that are not blocked are the following.
 
 - Forms wrapped in another command.
   - The inside of the arguments of `bash -c '<string>'`, `sh -c`, and `eval` is not read. `bash -c 'git add -A'` passes.
+  - `capsh … -- -c '<string>'` passes too. `capsh` hands what follows `--` to bash, so it is the same as `bash -c`.
   - A body passed through standard input (`bash <<'EOF'`) is read as separate lines and blocked.
-  - A command written after a wrapper command (`timeout 60`, `nice`, `xargs` and the like) is read as if it were written alone and
-    blocked.
+  - A command written after a wrapper command (`timeout 60`, `nice`, `setpriv … --`, `xargs` and the like) is read as if it were
+    written alone and blocked.
   - `mise exec --`, a prefix (including `env -i`), and `git` written as a path are also read as if written alone.
   - The range of wrappers that are read and the reasons are in "guard は、包みのコマンドの後ろに書いたコマンドも、裸のコマンドと同じに読む"
     of docs/decisions/guard.md in agents-harness.
