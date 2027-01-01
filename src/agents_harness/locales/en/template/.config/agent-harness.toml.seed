@@ -342,6 +342,9 @@
 
 # How work passes between Worker and Organizer (→ .agents/harness/docs/configuration.md#the-tasks-section).
 # [tasks]
+# Where the checks of a pull request are run before the merge. "local": the Organizer runs them on this machine. "cloud":
+# harness cloud-check has a Claude Code cloud session run them, and the result is read from the pull request.
+# pr_checks = "local"
 # "pr": the Worker works on a branch and opens a PR, and the Organizer reviews and merges it. "push": the Worker pushes
 # to the default branch. The value committed at HEAD is read.
 # flow = "pr"

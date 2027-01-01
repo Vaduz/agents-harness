@@ -12,6 +12,7 @@ mod cli;
 mod clock;
 mod clone_place;
 mod clone_prepare;
+mod cloud_check;
 mod config;
 mod configure;
 mod coverage;

@@ -879,6 +879,13 @@ en_hash = "e3b0c44298fc"
 
 [[section]]
 file = "docs/commands.md"
+ja = "cloud-check"
+en = "cloud-check"
+ja_hash = "e3b0c44298fc"
+en_hash = "e3b0c44298fc"
+
+[[section]]
+file = "docs/commands.md"
 ja = "recall"
 en = "recall"
 ja_hash = "e3b0c44298fc"

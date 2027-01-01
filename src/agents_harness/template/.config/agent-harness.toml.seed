@@ -302,6 +302,8 @@
 
 # Worker と Organizer が作業を受け渡す流れ（→ .agents/harness/docs/configuration.md#tasks-の節）。
 # [tasks]
+# merge の前の PR のチェックをどこで実行するか。"local" は Organizer がこのマシンで実行する。"cloud" は harness cloud-check で Claude Code のクラウドのセッションに実行させ、結果を PR から読む。
+# pr_checks = "local"
 # "pr" は Worker が branch で作業して PR を出し、Organizer がレビューして merge する。"push" は既定のブランチに push する。
 # HEAD に commit した値を読む。
 # flow = "pr"

@@ -13198,3 +13198,168 @@ text = "took the adoption {name} back. The records are in set-aside/{source} aga
 [records.undo_source_gone]
 source = "af0ea1948571"
 text = "set-aside/{source} is not there, so the adoption {name} cannot be taken back. Nothing was written"
+
+[cli.command.cloud_check]
+source = "b65b9fefaf42"
+text = "run the checks of a Worker's pull request in a Claude Code cloud session and read the result"
+
+[cloud_check.prompt]
+source = "98dc091638a4"
+text = """Run the checks of a pull request. Run the two commands below with the Bash tool, one call each, exactly as written. Change nothing else, fix nothing, and write nothing to GitHub except the second command.
+1. Run it with run_in_background true.
+{run}
+2. Run it after the first command has ended (whatever its exit code).
+{post}"""
+
+[cloud_check.invalid_edited]
+source = "41da449c8348"
+text = "the result block is not as it was written (no end marker, another digest, or a form that cannot be read)"
+
+[cloud_check.invalid_two]
+source = "3037a563d36d"
+text = "there are two results of the same run with different contents"
+
+[cloud_check.invalid_commit]
+source = "5fac525ddcd4"
+text = "the result is not of the commit that was asked for (asked {asked}, result {got}, HEAD at the run {head})"
+
+[cloud_check.invalid_dirty_before]
+source = "d242331d9ede"
+text = "the working tree had changes before the run"
+
+[cloud_check.invalid_steps]
+source = "5c29369ee26f"
+text = "the commands of the result are not the ones that were asked for"
+
+[cloud_check.invalid_after]
+source = "bdf7128ca914"
+text = "after the run HEAD differs, or the working tree has changes"
+
+[cloud_check.flag_needed]
+source = "b551a6e266ba"
+text = "write {flag} <value> (for the usage, see harness cloud-check --help)"
+
+[cloud_check.no_issue]
+source = "495d77d4ada6"
+text = "write one Issue number"
+
+[cloud_check.no_verb]
+source = "0bb6d17881d6"
+text = "write a subcommand (request, session, wait or run). For the usage, see harness cloud-check --help"
+
+[cloud_check.run_form]
+source = "e0ab670d26e7"
+text = "write --commit as 40 and --nonce as 16 hexadecimal digits, and --step at least once"
+
+[cloud_check.not_organizer]
+source = "3015763ac045"
+text = "run request, session and wait of harness cloud-check in the Organizer's clone. This is {clone}"
+
+[cloud_check.session_forgotten]
+source = "3e41af7e5e0a"
+text = "forgot the cloud session"
+
+[cloud_check.session_none]
+source = "193e931565da"
+text = "no cloud session is kept"
+
+[cloud_check.session_form]
+source = "98e896815d12"
+text = "give the id of the session (session_...) or the address of the View line"
+
+[cloud_check.session_kept]
+source = "f64b2bdb62a2"
+text = "kept the cloud session on this machine"
+
+[cloud_check.forget_failed]
+source = "989b4b022655"
+text = "cannot delete the file of the session id: {err}"
+
+[cloud_check.local]
+source = "d4528d61f1bb"
+text = "run the checks on this machine (why no cloud session is used: {why}). Say so in the inspection comment"
+
+[cloud_check.setting_invalid]
+source = "e52c63817079"
+text = "the value of the setting [tasks] pr_checks is \"local\" or \"cloud\""
+
+[cloud_check.no_claude]
+source = "82ff6ddfa39b"
+text = "claude is not on PATH"
+
+[cloud_check.no_login]
+source = "e8605d828e3c"
+text = "not logged in to claude.ai (claude auth status)"
+
+[cloud_check.pr_differs]
+source = "ff05227d0021"
+text = "the pull request of Issue {issue} is not one that can be sent (only an open one whose base is the default branch, whose head is a branch of this repository and is the reported commit)"
+
+[cloud_check.not_chosen]
+source = "06453519ca60"
+text = "the setting [tasks] pr_checks is local, so run the checks on this machine"
+
+[cloud_check.codex]
+source = "9e4389ffb714"
+text = "not used from a Codex session"
+
+[cloud_check.push_flow]
+source = "86d0f68265e7"
+text = "the task is in the push flow and has no pull request"
+
+[cloud_check.start_first]
+source = "3e1b618be57f"
+text = """no cloud session is kept. Do this in order:
+1. {start}
+2. harness cloud-check session <the address of the View line that 1 printed>
+3. harness cloud-check request {issue} again"""
+
+[cloud_check.request_printed]
+source = "d8ffd1b24b2d"
+text = """check {commit} of PR #{pr} with these commands:
+{steps}
+
+Do this in order:
+1. {send}
+2. harness cloud-check wait {issue} (with run_in_background)
+When 1 fails with Session not found, run harness cloud-check session --forget and then request again."""
+
+[cloud_check.run_only_cloud]
+source = "587809a58c31"
+text = "harness cloud-check run runs only in a cloud session (CLAUDE_CODE_REMOTE=true), because it switches the checkout to another commit"
+
+[cloud_check.write_failed]
+source = "8fe0e9b37202"
+text = "cannot write the result file {path}: {err}"
+
+[cloud_check.no_result]
+source = "a7495a7f82f6"
+text = "no valid result ({why}). Do not take it as a success, and run the checks on this machine"
+
+[cloud_check.no_request]
+source = "7fefc0311dad"
+text = "there is no request for Issue {issue}. Run harness cloud-check request {issue} first"
+
+[cloud_check.report_moved]
+source = "6ace421fb4db"
+text = "another commit was reported after the request"
+
+[cloud_check.timed_out]
+source = "7520cbee2e56"
+text = "no result reached the pull request within {minutes} minutes"
+
+[cloud_check.step]
+source = "12f8374bd487"
+text = "exit code {exit} ({seconds} s): {command}"
+
+[cloud_check.result_of]
+source = "a18062ed8df8"
+text = "commit {commit} of PR #{pr} (root: {root})"
+
+[cloud_check.passed]
+source = "053461ce86d2"
+text = "success"
+
+[cloud_check.failed]
+source = "37d266e0ab12"
+text = "failure"

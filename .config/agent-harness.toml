@@ -383,6 +383,10 @@ timeout_seconds = 900
 
 # How work passes between Worker and Organizer (→ src/agents_harness/locales/en/docs/configuration.md#the-tasks-section).
 [tasks]
+# Where the checks of a pull request are run before the merge. "local": the Organizer runs them on this machine. "cloud":
+# harness cloud-check has a Claude Code cloud session run them, and the result is read from the pull request.
+# Here: in a cloud session, so that this machine is not used twice for the same checks.
+pr_checks = "cloud"
 # "pr": the Worker works on a branch and opens a PR, and the Organizer reviews and merges it. "push": the Worker pushes
 # to the default branch. The value committed at HEAD is read.
 flow = "pr"
@@ -400,7 +404,7 @@ push_check = ["src/agents_harness/bin/bootstrap", "check", "--harness"]
 
 # Whether to use the Node tools (the TypeScript checkers and the templates of .config/)
 # (→ src/agents_harness/locales/en/docs/configuration.md#the-github-and-node-sections).
-# [node]
+[node]
 # "auto" (decided by whether package.json exists), true or false.
 # enabled = "auto"
 # "auto" (decided by the lockfile), "bun", "npm" or "pnpm".
@@ -408,7 +412,9 @@ push_check = ["src/agents_harness/bin/bootstrap", "check", "--harness"]
 # The bundled checks to run (exports, cycles, mocks, deps). They run without arguments.
 # checks = []
 # The command that installs dependencies (used in preparing cloud sessions). While empty, nothing is done.
-# install = ""
+# Here: the node_modules of the tests, which a new container lacks and a pull request may change. harness cloud-check
+# Here: runs it after the checkout; with no package.json at the root, the start hook of a cloud session does not.
+install = "cd tests && mise exec -- bun install --frozen-lockfile"
 
 # Checks run by your own command. The keys are exports, cycles, mocks and deps, and the values are shell commands.
 # A registered command counts as run without being written in checks.

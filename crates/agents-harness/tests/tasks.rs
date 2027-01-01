@@ -11,6 +11,7 @@ mod organizer_clone;
 #[path = "tasks"]
 mod cases {
     mod brief;
+    mod cloud_check;
     mod phase;
     mod pr_flow;
     mod round;

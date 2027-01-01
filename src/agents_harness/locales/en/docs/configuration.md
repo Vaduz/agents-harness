@@ -568,6 +568,13 @@ the reasons and the measured values are in agents-harness's decision record task
   program name. The value used when it is not written is in the commented line of the settings file.
 - `push_check` is read from the settings committed at the HEAD of the clone, and is not written into the record of the
   assignment.
+- `pr_checks` is where the checks of a pull request are run before the merge, `local` or `cloud`. The default is `local`.
+  With `cloud`, the Organizer uses `harness cloud-check` (→
+  [Working with multiple agents / Running the checks in a cloud session](./multi-agent.md#running-the-checks-in-a-cloud-session)).
+  The value is read from the settings committed at the HEAD of the Organizer's clone.
+- `pr_checks = "cloud"` needs an environment where the harness can start in a cloud session. Write in `[node] install` the
+  installation of what a new container lacks; `cloud-check` runs it after it has checked out the commit and before
+  `push_check`.
 - When the value of `push_check` cannot be read, the session start notice tells the reason and has the Worker ask the
   Organizer.
 - A session with a role is told by the session start notice the flow of this repository and, in the PR flow, the check
