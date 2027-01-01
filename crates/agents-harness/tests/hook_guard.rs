@@ -680,6 +680,92 @@ fn a_push_to_the_default_branch_is_denied_in_a_cloud_session_in_the_pr_flow() {
     }
 }
 
+/// One `gh api` call (without `gh api`) reduced to what its copies have to share: the endpoint, the flags and the names of the fields. Placeholders (`<branch>`, `issue-<Issue number>`) and the values of the fields are
+/// dropped, except the `@` that reads a value from a file.
+fn call_shape(call: &str) -> String {
+    // A placeholder can hold spaces (`<default branch>`), so it goes before the call is split into words.
+    let mut plain = String::new();
+    let mut inside = false;
+    for ch in call.chars() {
+        match ch {
+            '<' => inside = true,
+            '>' if inside => {
+                inside = false;
+                plain.push('_');
+            }
+            _ if !inside => plain.push(ch),
+            _ => {}
+        }
+    }
+    let words: Vec<String> = plain
+        .split_whitespace()
+        .map(|word| match word.split_once('=') {
+            Some((name, value)) => format!("{name}={}", if value.starts_with('@') { "@" } else { "" }),
+            None => word.to_string(),
+        })
+        .collect();
+    words.join(" ")
+}
+
+/// The shapes of the `gh api` calls written as inline code in `text` that hold `marker`.
+fn rest_calls(text: &str, marker: &str) -> Vec<String> {
+    text.lines()
+        .flat_map(|line| line.split('`').skip(1).step_by(2))
+        .filter_map(|span| span.strip_prefix("gh api "))
+        .filter(|call| call.contains(marker))
+        .map(call_shape)
+        .collect()
+}
+
+// A cloud session posts through the REST API, and the forms are written again where they are read: the denial text and the `fix-issue` skill with its seeds. `multi-agent.md` is the source, and a copy that changes alone fails here.
+// Failing examples: another endpoint, another or a missing field, a value that is no longer read from a file. Passing example: another placeholder as the value of a field or in the endpoint.
+#[test]
+fn the_copies_of_the_rest_forms_agree_with_the_document_they_come_from() {
+    let opening = "repos/{owner}/{repo}/pulls -f title='<title>' -f head=<branch> -f base=<base> -F body=@<file>";
+    for other in [
+        opening.replace("/pulls", "/pull"),
+        opening.replace("-f base=<base> ", ""),
+        opening.replace("head=", "branch="),
+        opening.replace("body=@", "body="),
+    ] {
+        assert_ne!(call_shape(&other), call_shape(opening), "{other}");
+    }
+    let same = opening
+        .replace("<branch>", "issue-<Issue number>")
+        .replace("<base>", "<default branch>");
+    assert_eq!(call_shape(&same), call_shape(opening));
+
+    let harness = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../src/agents_harness");
+    let read = |relative: &str| fs::read_to_string(harness.join(relative)).unwrap();
+    let source = read("docs/multi-agent.md");
+    let documents = [
+        "locales/en/docs/multi-agent.md",
+        "skills/fix-issue/SKILL.md",
+        "template/.agents/skills/fix-issue/SKILL.md.seed",
+        "locales/en/template/.agents/skills/fix-issue/SKILL.md.seed",
+    ];
+    for marker in ["head=", "/comments -"] {
+        let expected = rest_calls(&source, marker);
+        assert_eq!(expected.len(), 1, "{marker}: {expected:?}");
+        for relative in documents {
+            assert_eq!(rest_calls(&read(relative), marker), expected, "{relative}: {marker}");
+        }
+    }
+    // The denial text, as the hook writes it in each language.
+    let scratch = Scratch::new("guard-rest-forms");
+    let lone = push_clone(&scratch, "repo", "");
+    let expected = rest_calls(&source, "head=");
+    let push = bash("git push origin main").to_string();
+    for lang in LANGS {
+        let (_, stdout) = guard_env(lang, &lone, &[], &push, &[("CLAUDE_CODE_REMOTE", "true")]);
+        let output: Value = serde_json::from_str(&stdout).unwrap();
+        let reason = output["hookSpecificOutput"]["permissionDecisionReason"]
+            .as_str()
+            .unwrap();
+        assert_eq!(rest_calls(reason, "head="), expected, "{lang}: {reason}");
+    }
+}
+
 // Also decides payloads that serde_json cannot read but Python's json.load reads. Rows that match and rows that
 // do not match are kept in pairs. The contract of silently passing payloads that cannot be read (empty stdin, `[]`) is
 // checked by answers_are_the_python_json.

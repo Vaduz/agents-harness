@@ -260,7 +260,7 @@ guard の判定・判定表・deny の文面についての決定を、決めた
   - 文面を 1 つにして両方のコマンドを並べる案: 読んだセッションで失敗するコマンドを含む。
   - サーバの側で PR を必須にする案: 設定はリポジトリの持ち主が行うもので、配布するハーネスから派生リポジトリに適用できない。
   - GitHub の API を通した push は、この規則の範囲外である。guard は事故を止める仕組みで、境界ではない。
-- 確認（2027-01-01）: `crates/agents-harness/tests/hook_guard.rs` が、単独の clone に実物の hook を起動して、`CLAUDE_CODE_REMOTE=true` のときは Worker の clone と同じ表の行が止まり、変数が無いときと別の値のとき・流れが `push` の clone では通ることを対で持つ。境目は、キーの無い設定ファイルを commit した clone（止まる）と、ファイルを commit していない clone（通る）の対で持つ。
+- 確認（2027-01-01）: `crates/agents-harness/tests/hook_guard.rs` が、単独の clone に実物の hook を起動して、`CLAUDE_CODE_REMOTE=true` のときは Worker の clone と同じ表の行が止まり、変数が無いときと別の値のとき・流れが `push` の clone では通ることを対で持つ。境目は、キーの無い設定ファイルを commit した clone（止まる）と、ファイルを commit していない clone（通る）の対で持つ。PR を作る `gh api` の形とコメントの形は、`src/agents_harness/docs/multi-agent.md` を原本とし、拒否の文面と `fix-issue` の skill と seed の写しが食い違うと同じファイルのテストが失敗する。
 - 出どころ: 2027-01-01。ユーザの決定（クラウドで Worker を 1 つ試す前に、この抜けを閉じる）。対象の範囲は Organizer の判断、形は Worker が決めた。
 
 # スクリプト名を並べた設定は、スクリプトの位置に在るときだけ当てる
