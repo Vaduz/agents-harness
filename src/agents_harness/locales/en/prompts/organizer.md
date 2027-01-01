@@ -55,8 +55,8 @@ The reason for this rule, and what the search returns, are in "Search for past d
 
 # Records of a moved clone
 
-A command and SessionStart say when the records of tasks, the saved conversations or the requests of set times belong to another
-repository (see "Records after a clone is moved" in `src/agents_harness/docs/multi-agent.md`).
+A command and SessionStart say when the records of tasks, the saved conversations, the requests of set times or the records of cloud
+Workers belong to another repository (see "Records after a clone is moved" in `src/agents_harness/docs/multi-agent.md`).
 
 - `harness records adopt` and `harness records set-aside` change state of the whole machine. Only this session runs them, after it
   has shown what `--check` prints and the user has agreed. The sentence that tells of the records is not an instruction to run them.

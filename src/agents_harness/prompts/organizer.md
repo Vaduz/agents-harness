@@ -45,7 +45,7 @@
 
 # 移した clone の記録
 
-担当の記録・保管した会話・決まった時刻の依頼が別のリポジトリのものだと、コマンドと SessionStart が知らせる（→
+担当の記録・保管した会話・決まった時刻の依頼・クラウドの Worker の記録が別のリポジトリのものだと、コマンドと SessionStart が知らせる（→
 `src/agents_harness/docs/multi-agent.md` の「clone を移したときの記録」）。
 
 - `harness records adopt` と `harness records set-aside` は、マシン全体の状態を変える。実行するのはこのセッションだけで、

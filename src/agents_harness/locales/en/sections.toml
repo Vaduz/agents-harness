@@ -815,8 +815,8 @@ en_hash = "56057e34e9be"
 file = "src/agents_harness/prompts/organizer.md"
 ja = "移した-clone-の記録"
 en = "records-of-a-moved-clone"
-ja_hash = "7b5467adf132"
-en_hash = "a71796ff50e0"
+ja_hash = "2579a487e12d"
+en_hash = "5896834117c3"
 
 [[section]]
 file = "src/agents_harness/prompts/organizer.md"
