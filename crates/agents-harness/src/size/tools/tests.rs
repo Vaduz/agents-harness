@@ -37,10 +37,15 @@ fn a_language_needs_a_tool_only_for_the_items_that_use_one() {
 fn the_install_hint_joins_one_command_for_each_missing_thing() {
     assert_eq!(install_hint(&[]), "");
     assert_eq!(install_hint(&[Missing::Clippy]), "rustup component add clippy");
-    assert_eq!(install_hint(&[Missing::Bun]), "mise install bun");
+    // The command for a tool depends on the kind of session (`languages::install` holds both forms); a note goes after the
+    // joined commands, never between them.
+    let of = |tool: &str| crate::languages::tools::install_command(&[tool.to_string()]);
+    let (bun, note) = of("bun");
+    assert_eq!(install_hint(&[Missing::Bun]), bun + &note);
+    let (rust, note) = of("rust");
     assert_eq!(
         install_hint(&[Missing::Cargo, Missing::Clippy]),
-        "mise install rust && rustup component add clippy"
+        format!("{rust} && rustup component add clippy{note}")
     );
     assert!(install_hint(&[Missing::Typescript]).contains("devDependencies"));
 }

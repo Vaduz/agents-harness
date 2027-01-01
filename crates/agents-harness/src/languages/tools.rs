@@ -11,8 +11,10 @@ use std::time::Instant;
 use regex::Regex;
 
 use super::RUN_TIMEOUT;
-use super::linters::{LINTERS, linter};
-use crate::{data, msg, pin, process, pytext};
+use super::install::install_calls;
+pub use super::install::{install_command, install_hint};
+use super::linters::linter;
+use crate::{msg, pin, process, pytext};
 
 /// The time to wait for installing tools (seconds).
 pub const INSTALL_TIMEOUT: u64 = 540;
@@ -127,19 +129,6 @@ pub fn install_targets(names: &[String]) -> Vec<String> {
     tools.into_iter().collect()
 }
 
-/// The command that installs the tools (the one line shown in the guidance). It takes tool names. A caller that has only linter names
-/// passes them through `install_targets` first (the callees and backend binary are listed together).
-pub fn install_hint(tools: &[String]) -> String {
-    let names: BTreeSet<&String> = tools.iter().collect();
-    if names.is_empty() {
-        return String::new();
-    }
-    format!(
-        "mise install {}",
-        names.into_iter().cloned().collect::<Vec<_>>().join(" ")
-    )
-}
-
 /// What a tool answered when asked its version: it started, it failed (the sentence says how), or it was cut off (that is not a
 /// fault of the tool).
 #[derive(Debug, PartialEq, Eq)]
@@ -203,7 +192,7 @@ fn failure_reason(done: &process::Done) -> String {
 }
 
 /// The line for tools that could not be installed, with the reason and the command to run by hand. In a cloud session it names the
-/// hosts to allow and no command: a plain `mise install` there asks the versions host about every tool the settings declare.
+/// hosts to allow and no command: when the network settings are the cause, a command run by hand cannot reach the same hosts.
 fn install_failed(why: impl std::fmt::Display, tools: &[String], cloud: bool) -> String {
     if cloud {
         return msg!(
@@ -237,108 +226,6 @@ fn install_timed_out(seconds: u64, tools: &[String], cloud: bool) -> String {
         seconds = seconds,
         install = install_hint(tools)
     )
-}
-
-/// One `mise install`: its arguments and the environment added for it.
-struct Call {
-    args: Vec<String>,
-    env: &'static [(&'static str, &'static str)],
-}
-
-/// The tools of the harness's own declaration (`src/agents_harness/harness-tools.toml` bundled in the executable, not the copy in the clone, which the repository can edit): name to
-/// version. These names are public, so a cloud session may ask the versions host about them.
-fn shipped_tools() -> Vec<(String, String)> {
-    let Some(table) = data::text("harness-tools.toml").and_then(|text| text.parse::<toml::Table>().ok()) else {
-        return Vec::new();
-    };
-    let Some(tools) = table.get("tools").and_then(toml::Value::as_table) else {
-        return Vec::new();
-    };
-    tools
-        .iter()
-        .filter_map(|(name, version)| Some((name.clone(), version.as_str()?.to_string())))
-        .collect()
-}
-
-/// Whether `text` has the form of a version. Anything else a repository wrote (a path, a ref) does not go into a call that asks the versions host.
-fn is_version(text: &str) -> bool {
-    text == "latest"
-        || (text
-            .strip_prefix('v')
-            .unwrap_or(text)
-            .starts_with(|c: char| c.is_ascii_digit())
-            && text.chars().all(|c| c.is_ascii_alphanumeric() || ".+-_".contains(c)))
-}
-
-/// The versions the clone's settings ask for, of `tool`, in the answer of `mise ls --current --json`.
-fn requested(listed: &serde_json::Value, tool: &str) -> Vec<String> {
-    listed
-        .get(tool)
-        .and_then(serde_json::Value::as_array)
-        .into_iter()
-        .flatten()
-        .filter_map(|entry| entry.get("requested_version")?.as_str())
-        .filter(|version| is_version(version))
-        .map(str::to_string)
-        .collect()
-}
-
-/// The calls for `tools` in a cloud session. `listed` is what the clone's settings ask for and `shipped` what the harness declares. The harness's tools go first, in one
-/// call that asks the versions host and reads no settings (`pin::mise::ASK_HOST_ENV`), each with its version: a project's override, else the shipped one. The backend a
-/// linter needs is named with it, installed or not, because that call does not see an installed one. Any other tool is installed as outside a cloud session.
-fn cloud_calls(tools: &[String], shipped: &[(String, String)], listed: &serde_json::Value) -> Vec<Call> {
-    let declared = |name: &str| shipped.iter().find(|(tool, _)| tool == name);
-    let mut wanted: BTreeSet<&str> = tools.iter().map(String::as_str).collect();
-    let backends: Vec<&str> = LINTERS
-        .iter()
-        .filter(|row| wanted.contains(row.tool))
-        .flat_map(|row| row.requires.iter().copied())
-        .collect();
-    wanted.extend(backends);
-    let mut asked = vec!["install".to_string()];
-    let mut others = vec!["install".to_string()];
-    for tool in wanted {
-        let Some((_, shipped_version)) = declared(tool) else {
-            others.push(tool.to_string());
-            continue;
-        };
-        let mut versions = requested(listed, tool);
-        if versions.is_empty() {
-            versions.push(shipped_version.clone());
-        }
-        asked.extend(versions.iter().map(|version| format!("{tool}@{version}")));
-    }
-    [
-        Call {
-            args: asked,
-            env: &pin::mise::ASK_HOST_ENV,
-        },
-        Call { args: others, env: &[] },
-    ]
-    .into_iter()
-    .filter(|call| call.args.len() > 1)
-    .collect()
-}
-
-/// The calls that install `tools` in this session.
-fn install_calls(root: &Path, mise: &Path, tools: &[String]) -> Vec<Call> {
-    if !pin::mise::in_cloud_session() {
-        let mut args = vec!["install".to_string()];
-        args.extend(tools.iter().cloned());
-        return vec![Call { args, env: &[] }];
-    }
-    // Offline: nothing is asked, so no name leaves the machine. Settings mise cannot read give no answer, and the shipped versions are used.
-    let listed = process::timed::run_with_env(
-        mise,
-        &["ls", "--current", "--json"],
-        root,
-        RUN_TIMEOUT,
-        &[("MISE_OFFLINE", "1")],
-    )
-    .ok()
-    .and_then(|done| serde_json::from_str(&done.stdout).ok())
-    .unwrap_or_default();
-    cloud_calls(tools, &shipped_tools(), &listed)
 }
 
 /// Installs the given tools. Returns (whether installed, one line to return to people). It takes tool names.
@@ -420,15 +307,8 @@ mod tests {
         assert_eq!(ask("/bin/sh", "sleep 30", 1), Answer::CutOff);
     }
 
-    fn shapes(calls: &[Call]) -> Vec<(String, bool)> {
-        calls
-            .iter()
-            .map(|call| (call.args.join(" "), call.env == pin::mise::ASK_HOST_ENV))
-            .collect()
-    }
-
     // Passing example: outside a cloud session both lines give the command to run by hand and no host. Failing example: in a cloud
-    // session they name every host to allow and give no `mise install`, which would send every declared name.
+    // session they name every host to allow and give no `mise install`, which cannot reach the same hosts.
     #[test]
     fn a_failed_install_in_a_cloud_session_gives_the_hosts_and_no_command() {
         let tools = ["ruff".to_string()];
@@ -445,57 +325,12 @@ mod tests {
         }
     }
 
-    // Passing examples: the harness's tools are asked at the versions host, each with a version (a project's override, else the shipped one), with the backend of a
-    // linter. Failing examples: a name only the repository declares is never in a call that asks the host, and a value that is not a version does not go into one.
-    #[test]
-    fn a_cloud_session_asks_the_host_about_the_shipped_names_only() {
-        let shipped: Vec<(String, String)> = [("ruff", "0.17"), ("uv", "0.14"), ("yamllint", "1.38")]
-            .map(|(name, version)| (name.to_string(), version.to_string()))
-            .to_vec();
-        let listed = serde_json::json!({
-            "ruff": [{"requested_version": "0.10"}],
-            "uv": [{"requested_version": "path:/somewhere"}],
-            "github:myorg/secret": [{"requested_version": "1"}],
-        });
-        let tools = ["yamllint", "ruff", "github:myorg/secret"].map(str::to_string);
-        assert_eq!(
-            shapes(&cloud_calls(&tools, &shipped, &listed)),
-            [
-                ("install ruff@0.10 uv@0.14 yamllint@1.38".to_string(), true),
-                ("install github:myorg/secret".to_string(), false),
-            ]
-        );
-        assert_eq!(
-            shapes(&cloud_calls(&["github:myorg/secret".to_string()], &shipped, &listed)),
-            [("install github:myorg/secret".to_string(), false)]
-        );
-        assert!(cloud_calls(&[], &shipped, &listed).is_empty());
-    }
-
-    // The bundled declaration has every tool a linter installs, with a version.
-    #[test]
-    fn every_linter_tool_is_in_the_shipped_declaration() {
-        let shipped = shipped_tools();
-        for name in install_targets(&LINTERS.iter().map(|row| row.name.to_string()).collect::<Vec<_>>()) {
-            assert!(
-                shipped
-                    .iter()
-                    .any(|(tool, version)| *tool == name && is_version(version)),
-                "{name} has no version in src/agents_harness/harness-tools.toml"
-            );
-        }
-    }
-
     #[test]
     fn install_targets_include_requires_and_uses() {
         let names = vec!["actionlint".to_string(), "yamllint".to_string()];
         assert_eq!(
             install_targets(&names),
             vec!["actionlint", "shellcheck", "uv", "yamllint"]
-        );
-        assert_eq!(
-            install_hint(&["b".to_string(), "a".to_string(), "a".to_string()]),
-            "mise install a b"
         );
         assert_eq!(install_hint(&[]), "");
     }

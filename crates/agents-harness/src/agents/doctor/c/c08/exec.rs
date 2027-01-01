@@ -140,6 +140,15 @@ pub(super) fn is_shim(path: &str) -> bool {
         .is_some_and(|name| name == "shims")
 }
 
+/// The command that installs the declared tools `names`: a bare `mise install`, and in a cloud session the one that names them.
+fn declared_install(names: &[String]) -> String {
+    if crate::pin::mise::in_cloud_session() {
+        crate::languages::tools::install_hint(names)
+    } else {
+        "mise install".to_string()
+    }
+}
+
 /// The sentence for a formatter that was not found, and the verdict. `through_mise` is whether the command is `mise exec`,
 /// the only form whose declaration can be proved broken (fail); a declared tool that is not installed, and a bare name that
 /// nothing declares (a name that is not installed or a misspelled one, which cannot be told apart), are missing: the user
@@ -150,17 +159,19 @@ fn absent(tool: &str, absence: Absence, through_mise: bool, evidence: J) -> Foun
             Why::Missing("declared_not_installed", names.join(", ")),
             msg!(
                 "doctor.c08.declared_missing",
-                "mise に宣言したツール {declared} がインストールされていない。mise install を実行する",
-                declared = names.join(", ")
+                "mise に宣言したツール {declared} がインストールされていない。{install} を実行する",
+                declared = names.join(", "),
+                install = declared_install(&names)
             ),
         ),
         Absence::Unclear(names) => (
             Why::Missing("declared_unclear", names.join(", ")),
             msg!(
                 "doctor.c08.declared_unclear",
-                "mise に宣言したツール {declared} がインストールされていないので、{tool} が無い原因を判別できない。{tool} がそのツールの実行ファイルなら mise install を実行し、そうでなければ command の綴りを直す",
+                "mise に宣言したツール {declared} がインストールされていないので、{tool} が無い原因を判別できない。{tool} がそのツールの実行ファイルなら {install} を実行し、そうでなければ command の綴りを直す",
                 declared = names.join(", "),
-                tool = tool
+                tool = tool,
+                install = declared_install(&names)
             ),
         ),
         Absence::Broken if through_mise => {

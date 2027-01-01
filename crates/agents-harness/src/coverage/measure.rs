@@ -231,17 +231,17 @@ mod tests {
             .iter()
             .find(|spec| spec.name == "rust")
             .unwrap();
-        assert_eq!(
-            install_hint(spec, &[Missing::Tool]),
-            "mise install github:taiki-e/cargo-llvm-cov"
-        );
+        // The command for the tool depends on the kind of session (`languages::install` holds both forms).
+        let tool = languages::tools::install_hint(&["github:taiki-e/cargo-llvm-cov".to_string()]);
+        assert!(tool.contains("github:taiki-e/cargo-llvm-cov"), "{tool}");
+        assert_eq!(install_hint(spec, &[Missing::Tool]), tool);
         assert_eq!(
             install_hint(spec, &[Missing::Component]),
             "rustup component add llvm-tools"
         );
         assert_eq!(
             install_hint(spec, &[Missing::Tool, Missing::Component]),
-            "mise install github:taiki-e/cargo-llvm-cov && rustup component add llvm-tools"
+            format!("{tool} && rustup component add llvm-tools")
         );
         assert_eq!(install_hint(spec, &[]), "");
         assert_eq!(

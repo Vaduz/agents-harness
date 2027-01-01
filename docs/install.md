@@ -148,7 +148,12 @@ Release もインストールできます。認証情報は要りません。
 環境変数で渡します。次の設定は、自分で実行する mise（`mise use -g`・`mise upgrade` など）に適用されます。
 Claude Code on the web のセッションは例外です。そこでは GitHub の API からハーネスを取得できないので、ハーネスが宣言する
 公開のツール（ハーネス自身と linter など）の名前とバージョンだけを、このサーバに送ります（→
-[docs/distribution.md / クラウドのセッション](./distribution.md#クラウドのセッション)）。クラウドの環境の既定のネットワークの設定では、
+[docs/distribution.md / クラウドのセッション](./distribution.md#クラウドのセッション)）。次の設定は、そのセッションではハーネスが書くので、
+手で実行する必要はありません。このため、そのセッションのシェルでは、GitHub の API を使うツールを素の `mise install` でインストール
+できません。環境の環境変数に `MISE_USE_VERSIONS_HOST=true` を設定するとインストールできますが、そのシェルの mise は、private の
+ものを含め、リポジトリが宣言するすべてのツールの名前をサーバに送ります。公開のツール 1 つの名前だけを送るときは、
+`MISE_USE_VERSIONS_HOST=true MISE_NO_CONFIG=1 mise install <ツール>@<バージョン>` を実行します。
+クラウドの環境の既定のネットワークの設定では、
 ハーネスを起動できません。ネットワークの設定を Full にするか、同じ節に挙げた host を許可してください。
 
 ```bash

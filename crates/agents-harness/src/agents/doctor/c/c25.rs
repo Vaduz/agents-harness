@@ -304,9 +304,9 @@ fn not_found_problem(runner: &str, in_mise: &Declared) -> String {
     match in_mise {
         Declared::NotInstalled => msg!(
             "doctor.c25.not_installed",
-            "宣言した {runner} がインストールされていない。mise install {tool} を実行する",
+            "宣言した {runner} がインストールされていない。{install} を実行する",
             runner = runner,
-            tool = tool
+            install = crate::languages::tools::install_hint(&[tool.to_string()])
         ),
         Declared::Installed => msg!(
             "doctor.c25.not_on_path",

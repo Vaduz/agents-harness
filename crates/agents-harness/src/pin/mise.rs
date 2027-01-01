@@ -54,6 +54,16 @@ pub const CLOUD_HOSTS: [&str; 5] = [
 /// declares, written with its version: no settings are read, because after an install mise resolves every tool of the settings and would send the other names too.
 pub const ASK_HOST_ENV: [(&str, &str); 2] = [("MISE_USE_VERSIONS_HOST", "true"), NO_CONFIG_ENV];
 
+/// `ASK_HOST_ENV` as it is written before a command a person runs, in a cloud session; empty outside one. Only for a command
+/// that names public tools of the harness with their versions.
+pub fn ask_host_prefix(cloud: bool) -> String {
+    let mut prefix = String::new();
+    for (name, value) in ASK_HOST_ENV.iter().filter(|_| cloud) {
+        prefix.extend([*name, "=", *value, " "]);
+    }
+    prefix
+}
+
 /// Puts `VERSIONS_HOST_ENV` in the environment of this process and its children (including mise) (→ docs/decisions/sync.md#mise-の-versions-host-への問い合わせを止めprivate-の名前を送らない).
 ///
 /// A newer mise (measured with 2026.9.17) asks the aggregation host for the repository name and tag (also of a private repository) before installing a github-backend tool.

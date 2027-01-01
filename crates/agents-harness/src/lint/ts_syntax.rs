@@ -194,8 +194,9 @@ pub fn main(args: &[String]) -> i32 {
                 "— {}",
                 msg!(
                     "ts_syntax.no_bun_note",
-                    "bun が無いので、TS の構文をチェックしていない（対象 {count} ファイル）。インストールする: mise install bun",
-                    count = names.len()
+                    "bun が無いので、TS の構文をチェックしていない（対象 {count} ファイル）。インストールする: {install}",
+                    count = names.len(),
+                    install = languages::tools::install_hint(&["bun".to_string()])
                 )
             );
         }

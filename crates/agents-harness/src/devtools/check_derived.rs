@@ -177,9 +177,9 @@ fn require_tools(bun: &str, mise: Option<PathBuf>) -> Result<PathBuf, String> {
     match mise {
         Some(mise) if lacking.is_empty() => Ok(mise),
         _ => Err(format!(
-            "check-derived: 実行していない（{} が無い。インストール: mise install {}）",
+            "check-derived: 実行していない（{} が無い。インストール: {}）",
             lacking.join("・"),
-            lacking.join(" ")
+            crate::languages::tools::install_hint(&lacking.iter().map(ToString::to_string).collect::<Vec<_>>())
         )),
     }
 }
@@ -316,13 +316,23 @@ mod tests {
             Ok(PathBuf::from("/bin/mise"))
         );
         // Failing example: each missing tool is named, and the install command lists the same names.
+        // The command depends on the kind of session (`languages::install` holds both forms).
+        let of = |tools: &[&str]| {
+            crate::languages::tools::install_hint(&tools.iter().map(ToString::to_string).collect::<Vec<_>>())
+        };
         assert_eq!(
             require_tools("", Some(PathBuf::from("/bin/mise"))),
-            Err("check-derived: 実行していない（bun が無い。インストール: mise install bun）".to_string())
+            Err(format!(
+                "check-derived: 実行していない（bun が無い。インストール: {}）",
+                of(&["bun"])
+            ))
         );
         assert_eq!(
             require_tools("", None),
-            Err("check-derived: 実行していない（bun・mise が無い。インストール: mise install bun mise）".to_string())
+            Err(format!(
+                "check-derived: 実行していない（bun・mise が無い。インストール: {}）",
+                of(&["bun", "mise"])
+            ))
         );
     }
 }

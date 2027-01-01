@@ -453,7 +453,8 @@ fn invocation_note(others: &[&PathBuf], pinned: &str) -> String {
     if others.is_empty() {
         msg!(
             "doctor.t13.not_provided",
-            "clone の中の mise bin-paths に {tool} の {executable} が無い。doctor は原因を区別できない（mise が conf.d を読んでいないか、インストールした内容が欠けている）。C31 が mise の読み込みで fail なら、C31 の次にすることに従う。C31 が pass なら、mise install --force {spec} でインストールし直す",
+            "clone の中の mise bin-paths に {tool} の {executable} が無い。doctor は原因を区別できない（mise が conf.d を読んでいないか、インストールした内容が欠けている）。C31 が mise の読み込みで fail なら、C31 の次にすることに従う。C31 が pass なら、{prefix}mise install --force {spec} でインストールし直す",
+            prefix = pin::mise::ask_host_prefix(pin::mise::in_cloud_session()),
             tool = pin::TOOL,
             executable = data::EXECUTABLE,
             spec = pin::mise::spec(pinned)
