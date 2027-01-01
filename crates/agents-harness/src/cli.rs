@@ -1932,7 +1932,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         // - reject also takes a task that is working when take refused its report.
         // - A question or a stop is answered with the claude -p line take prints (nothing is recorded, and the mark stays).
         // - The text carries a mark. In the cloud session the Worker runs report <Issue> --mark <mark>, and comments on the Issue with the gh api line it prints.
-        // - take reads the last comment for the current mark by somebody with a part in the repository. A report is checked as report checks one, and recorded. --wait waits until something arrives.
+        // - take reads the last comment for the current mark by somebody with a part in the repository. A report is checked as report checks one, and recorded. --wait waits until something arrives. Give it unless you can tell that the watch's notices about GitHub reach you.
         // - Exit codes of take: 0 a report was recorded, 1 stopped, 3 nothing has arrived or it could not be checked, 4 a question or a stop.
         //
         // A task of the PR flow (setting [tasks] flow = "pr") is checked for the following as well. A task stays in the flow it was assigned under.

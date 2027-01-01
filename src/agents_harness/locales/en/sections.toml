@@ -465,8 +465,8 @@ en_hash = "5cb156197ba3"
 file = "src/agents_harness/docs/multi-agent.md"
 ja = "クラウドのセッションの-worker-の担当"
 en = "tasks-of-a-worker-in-a-cloud-session"
-ja_hash = "67f0a54d7204"
-en_hash = "650d95e11774"
+ja_hash = "0ace7e98f469"
+en_hash = "9b07b9ef9e3d"
 
 [[section]]
 file = "src/agents_harness/docs/multi-agent.md"
@@ -843,8 +843,8 @@ en_hash = "27b45252683c"
 file = "src/agents_harness/prompts/organizer.md"
 ja = "メッセージが届いたとき"
 en = "when-a-message-arrives"
-ja_hash = "304cb1ca185d"
-en_hash = "01fe43bdf81a"
+ja_hash = "07bd31bc594c"
+en_hash = "349b308e11a0"
 
 [[section]]
 file = "src/agents_harness/prompts/organizer.md"
@@ -941,8 +941,8 @@ en_hash = "9f964f51208f"
 file = "src/agents_harness/prompts/organizer.md"
 ja = "worker-の数"
 en = "the-number-of-workers"
-ja_hash = "ef6e90c8b69a"
-en_hash = "7f87fafad637"
+ja_hash = "826284e18618"
+en_hash = "2903df14a3c2"
 
 [[section]]
 file = "src/agents_harness/prompts/organizer.md"
@@ -1137,8 +1137,8 @@ en_hash = "86fdcfe0c696"
 file = "src/agents_harness/prompts/worker.md"
 ja = "クラウドのセッションの-worker"
 en = "a-worker-in-a-cloud-session"
-ja_hash = "9472736a9b43"
-en_hash = "8d5e5fa0a6b6"
+ja_hash = "7e3b11781bbd"
+en_hash = "106e4caea212"
 
 [[section]]
 file = "src/agents_harness/prompts/worker.md"

@@ -104,7 +104,7 @@ pub(super) fn asked(setup: &Setup, task: &Task, report: &Report) -> i32 {
             "{}\n{}",
             msg!(
                 "tasks.take_answer",
-                "返事は、<> の部分を書き換えて次を実行する（何も記録しない。その後は harness tasks take {issue} --wait <分>）:",
+                "返事は、<> の部分を書き換えて次を実行する（何も記録しない。その後は harness tasks take {issue} --wait <分>。watch の GitHub の知らせが届くと分かるときは --wait は要らない）:",
                 issue = issue
             ),
             send_command(&answer, &record.session)

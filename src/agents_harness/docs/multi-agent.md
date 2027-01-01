@@ -175,6 +175,9 @@ GraphQL が使えない環境（Claude Code のクラウドのセッション）
   `report` と同じ条件（push した branch が既定のブランチの先頭を含む・条件を満たす OPEN の PR がちょうど 1 つ・PR の head が報告の commit）を
   確認できたときだけ、報告済みにする。comment の中の値のほかは使わない。終了コードは、0 記録した・1 受け付けない・3 まだ届いていないか、git か GitHub に問えず確認できなかった・
   4 質問か停止の連絡。`--wait` は、`cloud-check wait` と同じく run_in_background で実行する。
+- 待ち方 — 割り当て・差し戻し・質問への返事の後は、`--wait` を付けて実行する。watch の GitHub の知らせ（届く条件は
+  [設定 / [watch] の節](./configuration.md#watch-の節)の `github_comments`）が Organizer に届くと分かるときだけ省き、知らせを受けて `take` を実行する。
+  このセッションで知らせを受け取っていて、watch が止まった事情が無いときが、分かるときに当たる。判断できないときは省かない。
 - 質問への返事 — `take` は、質問か停止の連絡を見つけると、本文を引用して表示し、返事を送る `claude -p … --cloud <id>` の行を表示する。
   `<>` の部分を返事に書き換えて実行する。何も記録せず、mark は変わらない。表示した質問は、`--wait` では待つ対象にしない。
 - 差し戻し — `harness tasks reject <Issue> --reason <1 行>`。報告済みの担当と、`take` が今の mark の報告を受け付けなかった作業中の担当に使える。

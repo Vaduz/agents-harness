@@ -274,6 +274,10 @@ fn a_rejection_recorded_only_is_not_written_with_check() {
     };
     let (code, out) = organizer.run("tasks assign 656 --worker 2");
     assert_eq!(code, 0, "{out}");
+    assert!(
+        out.contains("sent: ") && out.contains("Recorded the assignment"),
+        "{out}"
+    );
     let clone = world.scratch.path.join("clones/site2");
     commit(&clone, "work");
     crate::common::git(&clone, &["push", "-q", "origin", "main"]);
@@ -288,8 +292,18 @@ fn a_rejection_recorded_only_is_not_written_with_check() {
     // Passing: the same command without `--check` adds it, and nothing is sent.
     let (code, out) = organizer.run(reject);
     assert_eq!(code, 0, "{out}");
+    assert!(
+        out.contains("Recorded the rejection") && !out.contains("sent: "),
+        "{out}"
+    );
     assert_eq!(names(&world), ["assigned", "reported", "rejected"]);
     assert_eq!(worker2.received().len(), 1);
+    let (code, out) = organizer.run("tasks assign 657 --worker 3 --record-only m-19a2c3d4e5f-0a1b2c3e");
+    assert_eq!(code, 0, "{out}");
+    assert!(
+        out.contains("Recorded the assignment") && !out.contains("Sent"),
+        "{out}"
+    );
 }
 
 #[test]
@@ -303,6 +317,10 @@ fn a_report_that_is_sent_back_goes_round_again_and_ends_in_an_accept_and_a_withd
     // Sent back with a reason: the Worker is told, and the task is working again. Accepting what is not reported is refused.
     let (code, out) = organizer.run("tasks reject 656 --reason 判定表が足りない");
     assert_eq!(code, 0, "{out}");
+    assert!(
+        out.contains("sent: ") && out.contains("Recorded the rejection"),
+        "{out}"
+    );
     assert!(wait_until(|| worker2.received().len() == 2), "{:?}", worker2.received());
     let (code, list) = organizer.run("tasks list --json");
     assert_eq!(code, 0, "{list}");

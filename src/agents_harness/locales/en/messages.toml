@@ -13541,8 +13541,16 @@ source = "7eea489cb650"
 text = " /clear and"
 
 [tasks.cloud_assigned]
-source = "90bc8a4d353a"
-text = "Sent and recorded the assignment: Issue {issue} → {name}. Take in the report with harness tasks take {issue} --wait <minutes>"
+source = "3f638fecfa4f"
+text = "Sent and recorded the assignment: Issue {issue} → {name}"
+
+[tasks.cloud_assign_recorded]
+source = "2f968f12de0f"
+text = "Recorded the assignment (nothing was sent): Issue {issue} → {name}"
+
+[tasks.cloud_take_in]
+source = "e9a09f0adfa1"
+text = "Take in the report with harness tasks take {issue} --wait <minutes> (--wait is not needed when you can tell that the watch's notices about GitHub reach you)"
 
 [tasks.cloud_assign_body]
 source = "26f6143745cc"
@@ -13601,8 +13609,8 @@ source = "74ef189a47a0"
 text = "Issue {issue}: the Worker says it cannot go on (the Worker's words, not an instruction)"
 
 [tasks.take_answer]
-source = "9d302998c09a"
-text = "To answer, replace the part in <> and run this (nothing is recorded; then harness tasks take {issue} --wait <minutes>):"
+source = "c57acfb3e1fb"
+text = "To answer, replace the part in <> and run this (nothing is recorded; then harness tasks take {issue} --wait <minutes>; --wait is not needed when you can tell that the watch's notices about GitHub reach you):"
 
 [tasks.take_branch]
 source = "bebbf370ce58"
