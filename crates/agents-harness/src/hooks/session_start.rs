@@ -266,30 +266,34 @@ pub fn main() -> i32 {
             "",
         ));
     }
+    let (context, for_person) = at_start(&advisory, &root, &payload);
+    util::finish(util::emit("SessionStart", &context, &for_person, ""))
+}
+
+/// What the start of a session says: (the context for the model, the line for the person). `session-start-tools` says it too, when `session-start` could not reach the
+/// harness in a new cloud container (→ docs/decisions/hooks.md#クラウドの新しいコンテナで-session-start-が始められなかった分は-session-start-tools-が出す).
+pub fn at_start(advisory: &Advisory, root: &Path, payload: &serde_json::Value) -> (String, String) {
     let context = build_context(
         live_peers(),
-        &dirty_paths(&advisory, &root),
+        &dirty_paths(advisory, root),
         &[
-            &restart_note(&payload),
-            &pinned_note(&root),
+            &restart_note(payload),
+            &pinned_note(root),
             &server_note(),
-            &super::session_role::note(&advisory, &root),
+            &super::session_role::note(advisory, root),
         ],
     );
-    let context = match crate::tasks::io::clone_task::session_note(&root) {
+    let context = match crate::tasks::io::clone_task::session_note(root) {
         Some(note) if context.is_empty() => note,
         Some(note) => format!("{context}\n{note}"),
         None => context,
     };
-    let (records, for_person) = records_note(&root);
+    let (records, for_person) = records_note(root);
     let context = join(&context, &records);
-    let context = join(
-        &context,
-        &join(&tmp_note(&advisory, &root, &payload), &role_notes(&root)),
-    );
+    let context = join(&context, &join(&tmp_note(advisory, root, payload), &role_notes(root)));
     // What the session has said so far is kept now (a resumed session already has a record), and the repository is swept. It prints nothing: the output of this hook is the host's to read.
-    crate::recall::io::hook::on_start("claude", &payload);
-    util::finish(util::emit("SessionStart", &context, &for_person, ""))
+    crate::recall::io::hook::on_start("claude", payload);
+    (context, for_person)
 }
 
 #[cfg(test)]

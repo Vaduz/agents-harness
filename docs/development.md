@@ -71,7 +71,8 @@ cd tests && bun install
 ## 開発用のツールのバージョン
 
 - このリポジトリの mise のツールの宣言は、次の 2 つのファイル。
-  - `.config/mise/conf.d/rust-dev.toml` — rust（3 つの target を含む）・zig・cargo-zigbuild。このリポジトリだけで使う。
+  - `.config/mise/conf.d/rust-dev.toml` — rust（3 つの target を含む）・zig・cargo-zigbuild・tmuxp。このリポジトリだけで使う。
+    tmuxp は、ペインを実際に起動するテストが呼ぶ。
   - `.config/mise/conf.d/harness-tools.toml` — ハーネスが使う CLI ツール（bun など）。
 - rust は rustup ごと、mise の既定のディレクトリ `~/.cargo` と `~/.rustup` に入る。シェルの設定ファイルは書き換えない。
 - `.config/mise/conf.d/rust-dev.toml` には `[env]` を書かない。`[tools]` だけなら `mise trust` が不要になる。
@@ -100,6 +101,9 @@ bootstrap は、次のサブコマンドを起動する前にだけ、必要な�
 
 - `crates/`・`src/agents_harness/` の下の通常のファイル。
 - `Cargo.toml`・`Cargo.lock`。
+
+クラウドのセッションでは、ビルドの前に、mise が無ければインストールし、宣言したツールをインストールする（→
+[docs/distribution.md / クラウドのセッション](./distribution.md#クラウドのセッション)）。
 
 ほかのフックはビルドせず、今ある実行ファイルを起動する。ソースを直した直後のフックは、古い実行ファイルで動く。guard のタイムアウトは 10 秒。
 

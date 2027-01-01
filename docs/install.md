@@ -146,6 +146,9 @@ Release もインストールできます。認証情報は要りません。
 先に、mise が mise-versions.jdx.dev にリクエストを送る機能を、mise の設定で無効にします。新しい mise は、GitHub にあるツールを
 インストールする前に、リポジトリの名前とバージョンをこのサーバに送るためです。ハーネスが起動する mise には、ハーネスが同じ設定を
 環境変数で渡します。次の設定は、自分で実行する mise（`mise use -g`・`mise upgrade` など）に適用されます。
+Claude Code on the web のセッションは例外です。そこでは GitHub の API からハーネスを取得できないので、ハーネスが宣言する
+公開のツール（ハーネス自身と linter など）の名前とバージョンだけを、このサーバに送ります（→
+[docs/distribution.md / クラウドのセッション](./distribution.md#クラウドのセッション)）。
 
 ```bash
 mise settings set use_versions_host false

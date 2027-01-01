@@ -119,6 +119,7 @@ package の名前・ソースのディレクトリ・TypeScript のチェッカ�
 - [バージョンの固定](./docs/distribution.md#バージョンの固定)
 - [取得元の制限](./docs/distribution.md#取得元の制限)
 - [bootstrap](./docs/distribution.md#bootstrap)
+- [クラウドのセッション](./docs/distribution.md#クラウドのセッション)
 - [サブコマンドの実行方法](./docs/distribution.md#サブコマンドの実行方法)
 - [派生リポジトリが持つもの](./docs/distribution.md#派生リポジトリが持つもの)
 - [.claude/settings.json でマージするキー](./docs/distribution.md#claudesettingsjson-でマージするキー)

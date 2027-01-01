@@ -29,6 +29,21 @@ pub const LATEST_TIMEOUT: u64 = 10;
 /// The environment variable and value that stop queries to mise's aggregation host (mise-versions.jdx.dev) (mise's setting use_versions_host → docs/decisions/sync.md#mise-の-versions-host-への問い合わせを止めprivate-の名前を送らない).
 const VERSIONS_HOST_ENV: (&str, &str) = ("MISE_USE_VERSIONS_HOST", "false");
 
+/// Whether the value of the environment variable CLAUDE_CODE_REMOTE marks a cloud session (Claude Code on the web).
+pub fn is_cloud_session(value: Option<&str>) -> bool {
+    value == Some("true")
+}
+
+/// Whether this process runs in a cloud session.
+pub fn in_cloud_session() -> bool {
+    is_cloud_session(env::var("CLAUDE_CODE_REMOTE").ok().as_deref())
+}
+
+/// The environment of a `mise install` that asks the versions host, for a cloud session: api.github.com answers there only for the repositories attached to the
+/// session (→ docs/decisions/sync.md#クラウドのセッションではハーネスが宣言した名前だけを-versions-host-に問い合わせる). Only for a call whose every tool is a name the harness
+/// declares, written with its version: no settings are read, because after an install mise resolves every tool of the settings and would send the other names too.
+pub const ASK_HOST_ENV: [(&str, &str); 2] = [("MISE_USE_VERSIONS_HOST", "true"), NO_CONFIG_ENV];
+
 /// Puts `VERSIONS_HOST_ENV` in the environment of this process and its children (including mise) (→ docs/decisions/sync.md#mise-の-versions-host-への問い合わせを止めprivate-の名前を送らない).
 ///
 /// A newer mise (measured with 2026.9.17) asks the aggregation host for the repository name and tag (also of a private repository) before installing a github-backend tool.
@@ -153,7 +168,14 @@ pub fn install(root: &Path, version: &str) -> Result<(), String> {
 fn install_with(root: &Path, version: &str, flags: &[&str]) -> Result<(), String> {
     let spec = spec_in(root, version);
     let command: Vec<&str> = ["install"].iter().chain(flags).copied().collect();
-    let Some(done) = run_pinned(root, &command, &spec, INSTALL_TIMEOUT) else {
+    // In a cloud session the harness (a public name) is asked at the versions host. Without a version the host stays off: mise would need the settings to resolve one.
+    let done = if in_cloud_session() && spec.contains('@') {
+        let args: Vec<&str> = command.iter().copied().chain([spec.as_str()]).collect();
+        find_mise().and_then(|mise| run_with_env(&mise, &args, root, INSTALL_TIMEOUT, &ASK_HOST_ENV).ok())
+    } else {
+        run_pinned(root, &command, &spec, INSTALL_TIMEOUT)
+    };
+    let Some(done) = done else {
         return Err(msg!(
             "pin.mise_unavailable",
             "mise が無いか起動できない（{help}）",
@@ -232,4 +254,19 @@ pub fn providers(root: &Path) -> Result<Vec<PathBuf>, String> {
         .map(PathBuf::from)
         .filter(|path| path.join(data::EXECUTABLE).exists())
         .collect())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_cloud_session_is_the_value_true_only() {
+        // Failing examples: unset and other values are not a cloud session.
+        for value in [None, Some(""), Some("false"), Some("0"), Some("1")] {
+            assert!(!is_cloud_session(value), "read {value:?} as a cloud session");
+        }
+        // Passing example: the value that Claude Code on the web sets.
+        assert!(is_cloud_session(Some("true")));
+    }
 }

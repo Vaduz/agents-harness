@@ -83,20 +83,36 @@ const INSTALL_TIMEOUT: u64 = 540;
 const HOOK_BUDGET: u64 = 570;
 /// Minimum seconds kept for the installation.
 const INSTALL_FLOOR: u64 = 30;
+/// The seconds the bootstrap spent before it launched this hook (set in a cloud session only, where it installs mise and the declared tools and builds). They count
+/// against the timeout of the hook, so they are taken off its budget.
+const BOOTSTRAP_SECONDS_ENV: &str = "AGENTS_HARNESS_BOOTSTRAP_SECONDS";
+/// The mark that `session-start` has not reached the harness (set in a cloud session only; the bootstrap holds the path).
+const MISSED_ENV: &str = "AGENTS_HARNESS_SESSION_START_MISSED";
+
+/// The seconds left of `HOOK_BUDGET` after the ones the bootstrap says it spent.
+fn budget_after(spent: Option<&str>) -> u64 {
+    HOOK_BUDGET.saturating_sub(spent.and_then(|text| text.parse().ok()).unwrap_or(0))
+}
+
+/// Removes the mark and says whether it was there.
+fn take_mark(mark: Option<std::ffi::OsString>) -> bool {
+    mark.is_some_and(|path| std::fs::remove_file(path).is_ok())
+}
 
 pub fn main() -> i32 {
-    let _advisory = Advisory::load();
+    let advisory = Advisory::load();
     let payload = util::read_payload();
     let Some(root) = util::repo_root(&payload) else {
         return 0;
     };
     let started = Instant::now();
+    let total = budget_after(std::env::var(BOOTSTRAP_SECONDS_ENV).ok().as_deref());
     let pointed = githooks::ensure(&root);
     // The automatic raise (the sync that raises, and the commit including the pre-commit check) is finished within the
     // budget that leaves the minimum for the installation (→
     // docs/decisions/sync.md#自動のバージョンアップの-commit-の上限は-hook-の予算の残りにし停止した理由を記録する).
-    let deadline = started + Duration::from_secs(HOOK_BUDGET - INSTALL_FLOOR);
-    let (context, updated) = auto_update(&root, deadline);
+    let deadline = started + Duration::from_secs(total.saturating_sub(INSTALL_FLOOR));
+    let (mut context, updated) = auto_update(&root, deadline);
     let mut messages: Vec<String> = [pointed, updated]
         .into_iter()
         .filter(|message| !message.is_empty())
@@ -111,7 +127,7 @@ pub fn main() -> i32 {
         let missing = languages::tools::missing_tools(&root, &active);
         if !missing.is_empty() {
             let spent = started.elapsed().as_secs();
-            let budget = INSTALL_FLOOR.max(INSTALL_TIMEOUT.min(HOOK_BUDGET.saturating_sub(spent)));
+            let budget = INSTALL_FLOOR.max(INSTALL_TIMEOUT.min(total.saturating_sub(spent)));
             let (_ok, message) = languages::tools::install(&root, &missing, budget);
             if !message.is_empty() {
                 messages.push(message);
@@ -123,7 +139,7 @@ pub fn main() -> i32 {
         // already there is not installed again, so the second and later session starts do not wait for an installation.
         for spec in languages::coverage::active(&root) {
             let spent = started.elapsed().as_secs();
-            let budget = INSTALL_FLOOR.max(INSTALL_TIMEOUT.min(HOOK_BUDGET.saturating_sub(spent)));
+            let budget = INSTALL_FLOOR.max(INSTALL_TIMEOUT.min(total.saturating_sub(spent)));
             messages.extend(coverage::measure::install(&root, spec, budget));
         }
     }
@@ -131,12 +147,21 @@ pub fn main() -> i32 {
     // download does not use up the phase's budget.
     messages.extend(sudachi_dict::at_session_start(
         &root,
-        HOOK_BUDGET.saturating_sub(started.elapsed().as_secs()),
+        total.saturating_sub(started.elapsed().as_secs()),
     ));
-    messages.extend(session_phase(
-        &root,
-        HOOK_BUDGET.saturating_sub(started.elapsed().as_secs()),
-    ));
+    messages.extend(session_phase(&root, total.saturating_sub(started.elapsed().as_secs())));
+    // In a new cloud container `session-start` ran before the harness could be launched: say what it would have said, ahead of the rest.
+    if take_mark(std::env::var_os(MISSED_ENV)) {
+        let (missed, for_person) = super::session_start::at_start(&advisory, &root, &payload);
+        context = [missed, context]
+            .into_iter()
+            .filter(|part| !part.is_empty())
+            .collect::<Vec<_>>()
+            .join("\n");
+        if !for_person.is_empty() {
+            messages.push(for_person);
+        }
+    }
     if context.is_empty() && messages.is_empty() {
         return 0;
     }
@@ -161,4 +186,19 @@ fn session_phase(root: &std::path::Path, budget_seconds: u64) -> Vec<String> {
         }
     });
     warnings
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_time_of_the_bootstrap_is_taken_off_the_budget() {
+        // Passing examples: the seconds are subtracted, and never go below zero.
+        assert_eq!(budget_after(Some("140")), HOOK_BUDGET - 140);
+        assert_eq!(budget_after(Some("9999")), 0);
+        // Failing examples: unset and unreadable values take nothing off.
+        assert_eq!(budget_after(None), HOOK_BUDGET);
+        assert_eq!(budget_after(Some("-1")), HOOK_BUDGET);
+    }
 }

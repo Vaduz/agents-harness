@@ -1,6 +1,5 @@
 //! `install`.
 
-use std::env;
 use std::path::Path;
 
 use crate::agents::pinned;
@@ -10,7 +9,6 @@ use crate::agents::template::plan::{Options, Plan};
 use crate::agents::template::ready::ready;
 use crate::agents::template::source::running_version;
 use crate::delivery::template_ledger::record::RECORD;
-use crate::hooks::session_start_remote::is_cloud_session;
 use crate::languages::tools;
 use crate::{config, githooks, msg, pin, sudachi_dict};
 
@@ -153,12 +151,7 @@ pub fn main(rest: &[String]) -> i32 {
     // A dictionary that cannot be installed does not keep the template from being applied.
     let dictionary = sudachi_dict::at_install(root, tools::INSTALL_TIMEOUT);
     let dst = root.canonicalize().unwrap_or_else(|_| root.to_path_buf());
-    let applied = apply_template(
-        &dst,
-        &place,
-        crate::ci::in_environment(),
-        is_cloud_session(env::var("CLAUDE_CODE_REMOTE").ok().as_deref()),
-    );
+    let applied = apply_template(&dst, &place, crate::ci::in_environment(), pin::mise::in_cloud_session());
     if applied == 0 { i32::from(!dictionary) } else { applied }
 }
 
@@ -322,20 +315,5 @@ fn hand_over(dst: &Path, place: &Path) -> i32 {
             );
             0
         }
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_cloud_session_is_the_value_true_only() {
-        // Failing examples: unset and other values are not a cloud session.
-        for value in [None, Some(""), Some("false"), Some("0"), Some("1")] {
-            assert!(!is_cloud_session(value), "read {value:?} as a cloud session");
-        }
-        // Passing example: the value that Claude Code on the web sets.
-        assert!(is_cloud_session(Some("true")));
     }
 }

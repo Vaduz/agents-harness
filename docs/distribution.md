@@ -110,7 +110,8 @@ bootstrap は、固定したバージョンの `harness` を起動する POSIX �
 3. ハーネスのリポジトリ（`crates/agents-harness/Cargo.toml` に `name = "agents-harness"` の行がある）では、
    `target/debug/harness` を使い、手順 7 に進む。ビルドする条件は
    [docs/development.md / 開発用のビルドと bootstrap](./development.md#開発用のビルドと-bootstrap)。
-4. 派生リポジトリで mise が無く、条件が合えば、mise をインストールする（→ [mise の導入](#mise-の導入)）。
+4. 派生リポジトリで mise が無く、条件が合えば、mise をインストールする（→ [mise の導入](#mise-の導入)）。クラウドのセッションの
+   ハーネスのリポジトリでも、ビルドの前にインストールする（→ [クラウドのセッション](#クラウドのセッション)）。
 5. `conf.d` の固定の行からバージョンを読み、`mise where github:Vaduz/agents-harness@<バージョン>` でインストール先の
    ディレクトリを取得する（→ [バージョンを明示して取得する](#バージョンを明示して取得する)）。
 6. 取得に失敗すれば、同じバージョンで `mise install` を実行し、`mise where` をやり直す。これも失敗し、固定の行からバージョンを
@@ -176,8 +177,38 @@ Codex の sandbox にはネットワークが無いので、そこでも同じ�
 guard とほかの短いフックは mise をインストールしない。固定したバージョンの `mise install` は、mise があれば `hook guard` を除く
 どの呼び出しでも行う。通常は、セッションの開始時の `session-start-tools` が先にインストールする。
 
-クラウドのセッションのフック（`session-start-remote`）は mise をインストールせず、`[node] install` のコマンドを実行する。クラウドの
-セッションで bootstrap が mise と固定したバージョンをインストールできるかは、確認していない。
+クラウドのセッションのフック（`session-start-remote`）は mise をインストールせず、`[node] install` のコマンドを実行する。
+
+## クラウドのセッション
+
+Claude Code on the web のセッション（環境変数 `CLAUDE_CODE_REMOTE` が `true`）では、api.github.com はセッションに付けた
+リポジトリにしか応答せず、公開のリポジトリも 403 になる（Claude Code 2.1.358、mise 2026.12.22、2027-01-01 に確認）。
+`MISE_USE_VERSIONS_HOST=false` の mise は GitHub からツールを取得できないので、次のインストールだけは mise の versions host に
+問い合わせる（`true`。→
+[docs/decisions/sync.md / クラウドのセッションではハーネスが宣言した名前だけを versions host に問い合わせる](./decisions/sync.md#クラウドのセッションではハーネスが宣言した名前だけを-versions-host-に問い合わせる)）。
+クラウドでないセッションのふるまいは変わらない。
+
+- bootstrap の、固定したバージョンの `mise install`。固定の行からバージョンを読めないときは問い合わせない。
+- `harness` の、バージョンを付けたハーネスのインストール（`harness install`・`sync --to`）。
+- `hook session-start-tools` の、linter とカバレッジのツールのインストール。対象は実行ファイルに同梱した `src/agents_harness/harness-tools.toml` に
+  ある名前だけで、バージョンは clone の mise の設定が求めるもの（無ければ同梱の値）を指定する。ほかの名前は、問い合わせない
+  別の `mise install` でインストールする。
+- ハーネスのリポジトリの bootstrap が、ビルドの前に実行するインストール（`.config/mise/conf.d/harness-tools.toml` の行）。
+
+どれも `MISE_NO_CONFIG=1` を付け、ツールをバージョン付きで指定する。mise はインストールの後に設定のツール全体のバージョンを
+解決するので、設定を読ませると、リポジトリだけが宣言した名前も versions host に送るためである（mise 2026.12.22 で確認）。
+attestation の確認は省かない。
+
+`mise latest` は問い合わせないので、`Vaduz/agents-harness` を付けていないセッションでは最新の Release が分からず、自動の
+バージョンアップは行われない。
+
+`session-start` の timeout は 15 秒で、インストールもビルドも待てない。クラウドのセッションでは、bootstrap が
+`hook session-start` の開始時に `.git/` の下に印のファイルを置き、`harness` を起動する直前に消す。印が残っていれば、
+`hook session-start-tools` がインストールの後に `session-start` の内容を出して印を消す。bootstrap がかけた秒数も渡し、
+`session-start-tools` は自分の時間の予算から引く。
+
+環境のネットワークの設定が `mise.run` か `mise-versions.jdx.dev` を拒むと、インストールできない。起動できないときの知らせと
+guard の deny は、この 2 つの host の名前を出す。
 
 ## バージョンを明示して取得する
 
@@ -230,6 +261,8 @@ bootstrap は、`mise where` と `mise install` の両方に `conf.d` のバー�
 - `MISE_USE_VERSIONS_HOST=false` を bootstrap と `harness` が設定し、mise の versions host（mise-versions.jdx.dev）にツールの名前を
   送らない（→
   [docs/decisions/sync.md / mise の versions host への問い合わせを止め、private の名前を送らない](./decisions/sync.md#mise-の-versions-host-への問い合わせを止めprivate-の名前を送らない)）。
+  - クラウドのセッションでは、ハーネスが宣言した名前のインストールだけを `true` にする（→
+    [クラウドのセッション](#クラウドのセッション)）。
   - 配布する `.config/mise/conf.d/` のファイルと固定ファイルには `[settings]` を書かない。書くと mise がそのファイルの trust を
     求め、trust していない clone で起動できなくなる（mise 2026.8.10 と 2026.9.17 で確認）。
   - ユーザが手動で実行する mise には、[docs/install.md / ハーネスの CLI を入れる](./install.md#ハーネスの-cli-を入れる)の

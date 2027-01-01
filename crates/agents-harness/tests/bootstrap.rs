@@ -83,7 +83,7 @@ const BOOTSTRAP: &str = "src/agents_harness/bin/bootstrap";
 const REL: &str = ".agents/harness/bin/bootstrap";
 /// Upper limit of the line count (the design's "around 30 lines"; if exceeded, check whether something that could move
 /// into the package has crept in).
-const MAX_LINES: usize = 43;
+const MAX_LINES: usize = 54;
 /// What follows the install command in every notice, so that a reader does not add anything to it (the guard passes the
 /// exact command only).
 const ON_OWN_EN: &str =
@@ -120,6 +120,8 @@ printf 'pythonpath=%s\n' "${PYTHONPATH-unset}"
 printf 'versionshost=%s\n' "${MISE_USE_VERSIONS_HOST-unset}"
 printf 'noconfig=%s\n' "${MISE_NO_CONFIG-unset}"
 printf 'offline=%s\n' "${MISE_OFFLINE-unset}"
+printf 'missed=%s\n' "${AGENTS_HARNESS_SESSION_START_MISSED-unset}"
+printf 'spent=%s\n' "${AGENTS_HARNESS_BOOTSTRAP_SECONDS-unset}"
 printf 'cwd=%s\n' "$(pwd)"
 printf 'stdin=%s\n' "$(cat)"
 "#;
@@ -2224,4 +2226,174 @@ fn install_mid_session_points_hooks_path() {
         "the guard after the install does not allow git status: {}",
         trail(&done)
     );
+}
+
+// --- A cloud session (CLAUDE_CODE_REMOTE=true)  --------------------------------------
+//
+// api.github.com answers there only for the attached repositories, so the installs of what the harness declares ask
+// mise's versions host, with no settings read. Each set has its pair without the variable.
+
+/// The environment of a cloud session.
+fn remote() -> Vec<(&'static str, String)> {
+    vec![("CLAUDE_CODE_REMOTE", "true".to_string())]
+}
+
+/// The calls of the fake mise as (arguments, MISE_USE_VERSIONS_HOST, MISE_NO_CONFIG).
+fn calls(fake: &Fake) -> Vec<(String, String, String)> {
+    let prefix = format!("{} ", fake.root.display());
+    fake.mise_log()
+        .iter()
+        .zip(fake.log("mise-env.log"))
+        .zip(fake.log("mise-noconfig.log"))
+        .map(|((line, host), noconfig)| (line.trim_start_matches(&prefix).to_string(), host, noconfig))
+        .collect()
+}
+
+fn call(args: &str, host: &str, noconfig: &str) -> (String, String, String) {
+    (args.to_string(), host.to_string(), noconfig.to_string())
+}
+
+#[test]
+fn a_cloud_session_asks_the_versions_host_only_to_install_the_pinned_harness() {
+    for (label, extra, pinned, host, noconfig) in [
+        ("cloud", remote(), true, "true", "1"),
+        ("not cloud", Vec::new(), true, "false", "unset"),
+        (
+            "another value",
+            vec![("CLAUDE_CODE_REMOTE", "1".to_string())],
+            true,
+            "false",
+            "unset",
+        ),
+        // Without a pin mise would resolve the version from the settings, so the host stays off.
+        ("cloud without a pin", remote(), false, "false", "unset"),
+    ] {
+        let fake = Fake::new(&format!("remote-{}", label.replace(' ', "-")), DERIVED);
+        let spec = if pinned {
+            common::write(&fake.root, CONF_D, &format!("[tools]\n\"{TOOL}\" = \"v1.2.3\"\n"));
+            format!("{TOOL}@v1.2.3")
+        } else {
+            TOOL.to_string()
+        };
+        let done = fake.run_with(&["version"], "", &fake.root, &extra);
+        let seen = calls(&fake);
+        assert!(
+            seen.contains(&call(&format!("install {spec}"), host, noconfig)),
+            "{label}: the install call: {seen:?} {}",
+            trail(&done)
+        );
+        // Every other call keeps the host off, and so does the executable that gets the call.
+        assert!(
+            seen.iter()
+                .filter(|(args, _, _)| !args.starts_with("install "))
+                .all(|(_, host, noconfig)| host == "false" && noconfig == "unset"),
+            "{label}: {seen:?}"
+        );
+        assert!(
+            text(&done.stdout).contains("versionshost=false\nnoconfig=unset"),
+            "{label}: {:?}",
+            text(&done.stdout)
+        );
+    }
+}
+
+#[test]
+fn a_cloud_session_names_the_hosts_to_allow_when_it_cannot_start_the_harness() {
+    for (label, extra, want) in [("cloud", remote(), true), ("not cloud", Vec::new(), false)] {
+        let fake = Fake::new(
+            &format!("remote-hosts-{}", u8::from(want)),
+            Shape {
+                mode: "fail",
+                ..DERIVED
+            },
+        );
+        let guard = fake.run_with(&["hook", "guard"], &guard_input("git status"), &fake.root, &extra);
+        let cli = fake.run_with(&["version"], "", &fake.root, &extra);
+        for (kind, said) in [("guard", text(&guard.stdout)), ("CLI", text(&cli.stderr))] {
+            assert_eq!(
+                said.contains("mise.run") && said.contains("mise-versions.jdx.dev"),
+                want,
+                "{label} {kind}: {said:?}"
+            );
+        }
+        assert_eq!(decision(&guard), "deny", "{label}: {}", trail(&guard));
+    }
+}
+
+/// `session-start` cannot wait for an installation: a mark stays while it has not reached the harness, and
+/// `session-start-tools` gets its path. Outside a cloud session neither exists.
+#[test]
+fn a_cloud_session_marks_a_session_start_that_did_not_reach_the_harness() {
+    for (label, extra, want) in [("cloud", remote(), true), ("not cloud", Vec::new(), false)] {
+        let fake = Fake::new(
+            &format!("remote-mark-{}", u8::from(want)),
+            Shape {
+                mode: "fail",
+                ..DERIVED
+            },
+        );
+        let mark = fake.root.join(".git/agents-harness-session-start-missed");
+        fs::create_dir_all(fake.root.join(".git")).expect("the .git directory");
+        fake.run_with(&["hook", "session-start"], "{}", &fake.root, &extra);
+        assert_eq!(
+            mark.is_file(),
+            want,
+            "{label}: the mark of a session-start that did not start"
+        );
+        // The harness is there now: session-start-tools is told the path, and the time the bootstrap took.
+        fs::write(fake.state.join("installed"), "").expect("installed marker");
+        let done = fake.run_with(&["hook", "session-start-tools"], "{}", &fake.root, &extra);
+        let out = text(&done.stdout);
+        let told = format!("missed={}\n", mark.display());
+        assert_eq!(out.contains(&told), want, "{label}: {out:?}");
+        assert_eq!(out.contains("spent=unset"), !want, "{label}: {out:?}");
+        assert_eq!(
+            mark.is_file(),
+            want,
+            "{label}: session-start-tools leaves the mark to the harness"
+        );
+        // A session-start that reaches the harness removes it.
+        fake.run_with(&["hook", "session-start"], "{}", &fake.root, &extra);
+        assert!(!mark.is_file(), "{label}: the mark of a session-start that started");
+    }
+}
+
+#[test]
+fn harness_repo_installs_the_declared_tools_before_the_build_in_a_cloud_session() {
+    let tools = "[tools]\n# a comment = \"9\"\nshellcheck = \"0.12\"\n\"github:taiki-e/cargo-llvm-cov\" = \"0.9\"\n";
+    let rust = "[tools]\nrust = { version = \"1.0.0\", profile = \"minimal\" }\n";
+    for (label, extra, want) in [
+        (
+            "cloud",
+            remote(),
+            vec![
+                call("install shellcheck@0.12 github:taiki-e/cargo-llvm-cov@0.9", "true", "1"),
+                call("install", "false", "unset"),
+                call(BUILD_CMD, "false", "unset"),
+            ],
+        ),
+        ("not cloud", Vec::new(), vec![call(BUILD_CMD, "false", "unset")]),
+    ] {
+        let fake = Fake::new(
+            &format!("remote-tools-{}", want.len()),
+            Shape {
+                built: false,
+                ..HARNESS
+            },
+        );
+        common::write(&fake.root, ".config/mise/conf.d/harness-tools.toml", tools);
+        common::write(&fake.root, ".config/mise/conf.d/rust-dev.toml", rust);
+        let done = fake.run_with(&["hook", "session-start-tools"], "{}", &fake.root, &extra);
+        assert_eq!(calls(&fake), want, "{label}: {}", trail(&done));
+        // A hook with a short timeout neither installs nor builds.
+        let short = Fake::new(
+            &format!("remote-short-{}", want.len()),
+            Shape {
+                built: false,
+                ..HARNESS
+            },
+        );
+        short.run_with(&["hook", "session-start"], "{}", &short.root, &extra);
+        assert!(short.mise_log().is_empty(), "{label}: {:?}", short.mise_log());
+    }
 }

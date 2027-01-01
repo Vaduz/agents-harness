@@ -442,3 +442,17 @@ guard の記録（guard.md）が持つ。
   判断し始めると、どのフックが何を拒否しうるかが読めなくなる。整形器やチェックのツールをフックに直接書く形。言語とツールに依存し、テンプレートに
   ならない。
 - 出どころ: 配布する文書の hooks.md から移した（2026-12-30）。
+
+# クラウドの新しいコンテナで session-start が始められなかった分は session-start-tools が出す
+
+- 症状（実測）: Claude Code on the web の新しいコンテナでは、SessionStart の hook は並行に起動し、`session-start` と
+  `session-start-remote` は、`session-start-tools` が mise を入れる約 5.5 秒前に、起動できないという 1 行で終わった（2027-01-01、
+  Claude Code 2.1.358）。インストールに成功しても、コンテナの最初のセッションには `session-start` の内容が出ない。
+- 決定: クラウドのセッションでは、bootstrap が `hook session-start` の開始時に `.git/` の下に印のファイルを置き、`harness` を
+  起動する直前に消す。`session-start-tools` は、インストールの後に印があれば `session-start` の内容を自分の出力に加えて印を
+  消す。印のパスは bootstrap だけが持ち、環境変数で `harness` に渡す。
+- 理由と却下した案: 印は `session-start` が `harness` まで届かなかったときだけ残るので、内容が 2 回出ることも欠けることも
+  ない（timeout で打ち切られた場合も残る）。却下した案: `session-start` がインストールを待つ（timeout は 15 秒で、ハーネスの
+  リポジトリはビルドに 2 分かかる）。`session-start-tools` が毎回 `session-start` の内容を出す（2 回出る）。mise が起動時に
+  無かったかで `session-start-tools` が判断する（`session-start` が実際に届いたかは分からない）。
+- 出どころ: 2027-01-01。案は Worker が出した。

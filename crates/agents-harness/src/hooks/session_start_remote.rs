@@ -15,21 +15,15 @@
 //! every time in derived repositories
 //! (→ src/agents_harness/docs/layout.md#一部のキーをマージするファイル).
 
-use std::env;
 use std::os::fd::AsFd;
 use std::process::{Command, Stdio};
 
 use crate::config::{self, value::Value};
+use crate::pin::mise::in_cloud_session;
 use crate::{languages, msg};
 
-/// Whether the value of the environment variable CLAUDE_CODE_REMOTE marks a cloud session (Claude Code on the web).
-/// `install` uses it too (→ docs/decisions/template.md#install-はテンプレートの判定をフラグなしで起動するがci-では-seed-を書かない).
-pub fn is_cloud_session(value: Option<&str>) -> bool {
-    value == Some("true")
-}
-
 pub fn main() -> i32 {
-    if !is_cloud_session(env::var("CLAUDE_CODE_REMOTE").ok().as_deref()) {
+    if !in_cloud_session() {
         return 0;
     }
     let root = config::repo_root::root();
