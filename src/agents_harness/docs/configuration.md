@@ -421,8 +421,9 @@ token は、送り先を限る。
 - `harness tasks assign` は読んだ流れを担当の記録に書く。担当は、割り当てたときの流れのまま進む。
 - Worker の clone が commit した値が記録と違うと、`harness tasks brief` と `report` が警告する。
 - `flow` と `merge_method` に知らない値を書くと、エラーになる。
-- PR の形では、guard が、Worker の clone から既定のブランチへの push を止める。
-- branch への push・tag の push・Organizer の clone からの push は止めない。force push の規則は変わらない。
+- PR の形では、guard が、Worker の clone とクラウドのセッション（環境変数 `CLAUDE_CODE_REMOTE` が `true`）から既定のブランチへの push を止める。
+- クラウドのセッションで止めるのは、`.config/agent-harness.toml` を HEAD に commit した clone だけである。
+- branch への push・tag の push・クラウドでないセッションの Organizer の clone からの push は止めない。force push の規則は変わらない。
 - `merge_method` は `squash` か `merge` で、既定は `squash` である。Organizer が `gh pr merge` に指定する。
 - `push_check` は、PR の形の Worker が push の前に実行するチェックである。先頭をプログラム名にした文字列の配列で書く。書かないときの値は、設定ファイルのコメントの行にある。
 - `push_check` は、clone の HEAD に commit した設定から読み、担当の記録には書かない。

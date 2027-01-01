@@ -1,5 +1,5 @@
-//! Decisions about `git push`: a push to the default branch from a Worker's clone, a force push, and a push that deletes a remote
-//! branch or mirrors.
+//! Decisions about `git push`: a push to the default branch from a Worker's clone or a cloud session, a force push, and a push that
+//! deletes a remote branch or mirrors.
 //!
 //! The command line is read through `git_subcommand` (which `peel` feeds), so a push written behind `mise exec --`, a path or
 //! `env -i` is judged as the bare form is.
@@ -61,8 +61,8 @@ pub(super) fn pushes_to_default(args: &[String], current: Option<&str>, default:
     false
 }
 
-/// Blocks a push to the default branch from a Worker's clone whose flow is the PR flow (`[tasks] flow = "pr"`): in that flow the work reaches the default branch through a pull request that the Organizer merges. The facts are read by
-/// `worktree::read()` (the same reading of "a Worker's clone" as `harness tasks`, from the settings the clone has committed). It is lifted by the override, as a commit without a pathspec is: a push the person allows is a legitimate one.
+/// Blocks a push to the default branch in the PR flow (`[tasks] flow = "pr"`) from a Worker's clone or from a cloud session: in that flow the work reaches the default branch through a pull request that is reviewed and merged. The facts are read by
+/// `worktree::read()` (the same reading of "a Worker's clone" as `harness tasks`, from the settings the clone has committed). A cloud session has its own text, because `gh pr create` fails there. It is lifted by the override, as a commit without a pathspec is: a push the person allows is a legitimate one.
 pub fn check_push_to_default(guard: &Guard, seg: &[String]) -> Verdict {
     let (sub, args) = git_subcommand(seg);
     if sub != "push" || is_help(seg) {
@@ -76,6 +76,16 @@ pub fn check_push_to_default(guard: &Guard, seg: &[String]) -> Verdict {
     };
     if !pushes_to_default(&args, fact.branch.as_deref(), default) {
         return Ok(());
+    }
+    if fact.cloud {
+        return guard.deny(msg!(
+            "guard.git.push_default_cloud",
+            "このクラウドのセッション（環境変数 CLAUDE_CODE_REMOTE=true）では、流れが PR の形（設定 [tasks] flow = \"pr\"）のリポジトリの既定のブランチへの push は禁止（作業は branch と PR を経て、レビューする人が merge する）。\
+             既定のブランチに居るときは、先に `git switch -c <branch>` を実行する。\
+             `git push -u origin <branch>` で branch を push し、`gh api repos/{{owner}}/{{repo}}/pulls -f title='<title>' -f head=<branch> -f base=<既定のブランチ> -F body=@<ファイル>` で PR を出す（クラウドのセッションでは GraphQL を使えないので、`gh pr create` は失敗する）{doc}。\
+             作業の流れを変えるかどうかは、ユーザが決める。",
+            doc = guard.doc("git")
+        ));
     }
     guard.deny(msg!(
         "guard.git.push_default",
@@ -262,6 +272,7 @@ mod tests {
     fn fact(guarded: bool, branch: Option<&str>, default: Option<&str>) -> PushFact {
         PushFact {
             guarded,
+            cloud: false,
             branch: branch.map(str::to_string),
             default_branch: default.map(str::to_string),
         }
@@ -304,6 +315,20 @@ mod tests {
             .set_push(Some("/other".to_string()), fact(true, Some("issue-1"), Some("main")));
         assert!(!deny(&keyed, "git push origin main"));
         assert!(deny(&keyed, "git -C /other push origin main"));
+    }
+
+    // The denial names the commands that work where it is read. Failing example: a Worker's clone is told `gh pr create`. Passing example: a cloud session, where that command fails, is told the REST form.
+    #[test]
+    fn a_cloud_session_is_told_to_open_the_pull_request_through_the_rest_api() {
+        let reason = |cloud: bool| {
+            let guarded = pushing(Some(PushFact {
+                cloud,
+                ..fact(true, Some("issue-1"), Some("main"))
+            }));
+            format!("{:?}", check_push_to_default(&guarded, &seg("git push origin main")))
+        };
+        assert!(reason(false).contains("gh pr create") && !reason(false).contains("gh api"));
+        assert!(reason(true).contains("gh api repos/{owner}/{repo}/pulls"));
     }
 
     // A force push is asked about in every form git takes, and only for `git push`. Failing: each way of writing the force.

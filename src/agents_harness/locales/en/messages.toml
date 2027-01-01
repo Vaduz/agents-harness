@@ -210,6 +210,10 @@ text = "This tmux kill-server / kill-session names the socket of the user's tmux
 source = "df772f761b86"
 text = "This clone is a Worker's clone in the PR flow (setting [tasks] flow = \"pr\"), so a push to the default branch is forbidden (the work goes through a branch and a PR that the Organizer merges). If you are on the default branch, run `git switch -c <branch>` first. Push the branch with `git push -u origin <branch>` and open a PR with `gh pr create`{doc}. The user decides whether to change the flow."
 
+[guard.git.push_default_cloud]
+source = "17236f0783a2"
+text = "In this cloud session (the environment variable CLAUDE_CODE_REMOTE=true), a push to the default branch of a repository in the PR flow (setting [tasks] flow = \"pr\") is forbidden (the work goes through a branch and a PR that a reviewer merges). If you are on the default branch, run `git switch -c <branch>` first. Push the branch with `git push -u origin <branch>` and open a PR with `gh api repos/{{owner}}/{{repo}}/pulls -f title='<title>' -f head=<branch> -f base=<default branch> -F body=@<file>` (`gh pr create` fails in a cloud session, where GraphQL cannot be used){doc}. The user decides whether to change the flow."
+
 [handover.build]
 source = "593e75a7e0fc"
 text = "This harness ({running}, {built}) is not the development build of this clone, so the command is handed over to {entry}. The executable run by name is not the development build; run it in the form {entry} <subcommand> and this notice stops."

@@ -233,7 +233,7 @@ guard の判定・判定表・deny の文面についての決定を、決めた
 # 流れが PR の形の Worker の clone から、既定のブランチへの push を止める
 
 - 症状: `[tasks] flow = "pr"` の流れでは、Worker の成果は、branch への push と、Organizer が merge する PR を通って既定のブランチに届く。既定のブランチへの push を見る規則は無く（`git push` に当たるのは force push を確認する規則だけ）、サーバの側でも止められない（このリポジトリは private で、branch protection と rulesets の API が 403 を返す）。Worker が既定のブランチへ直接 push すると、レビューを通らずに入る。
-- 決定: guard に、既定のブランチへの push を止める規則を足す。止めるのは、Worker の clone（`harness tasks` と同じ読み手で決める）で、その clone が commit した設定の `[tasks] flow` が `pr` のときだけ。止める形は、refspec の行き先が既定のブランチになる push: 名前だけ・`<src>:<dst>`・`HEAD` と `HEAD:<dst>`・`refs/heads/<dst>`・先頭の `+`・削除（`--delete` と `:<dst>`）・`--all`・`--mirror`・refspec が無くて既定のブランチに居る素の `git push`。branch への push・tag の push（`--tags`・`refs/tags/...`・`tag <名前>`）・Organizer の clone からの push・流れが `push` の clone からの push は止めない。
+- 決定: guard に、既定のブランチへの push を止める規則を足す。止めるのは、Worker の clone（`harness tasks` と同じ読み手で決める）で、その clone が commit した設定の `[tasks] flow` が `pr` のときだけ（クラウドのセッションは、[クラウドのセッションの規則](#クラウドのセッションからの既定のブランチへの-push-も流れが-pr-の形なら止める)が別に止める）。止める形は、refspec の行き先が既定のブランチになる push: 名前だけ・`<src>:<dst>`・`HEAD` と `HEAD:<dst>`・`refs/heads/<dst>`・先頭の `+`・削除（`--delete` と `:<dst>`）・`--all`・`--mirror`・refspec が無くて既定のブランチに居る素の `git push`。branch への push・tag の push（`--tags`・`refs/tags/...`・`tag <名前>`）・Organizer の clone からの push・流れが `push` の clone からの push は止めない。
   - 事実は、既存の作業ツリーの事実を読む module（`crates/agents-harness/src/hooks/guard/worktree.rs`）が、`git push` の区切りのときだけ、判定の前に 1 回読む。`git -C <dir>` があればその clone、無ければ呼び出しの cwd の clone を、`-C` のディレクトリを鍵に持つ。判定の関数は I/O を持たない。事実の型は `crates/agents-harness/src/hooks/guard/common.rs` に置く。
   - 読めない事実（役割・流れ・既定のブランチ）があれば止めない側に倒す。guard は事故を止める仕組みで、境界ではない。既定のブランチは `origin/HEAD`、無ければ `origin/main` か `origin/master` から決める。
   - 判定は deny（Codex も同じ）。PR の形の Worker が、自分の判断で既定のブランチへ push する正当な場面は無いので、確認でなく止める（人が許した push だけが、次の項の抜け道で通る）。文面は、PR を作る手順（branch を push して `gh pr create`）を言う（→ [guard の拒否の文は、次に実行するコマンドか、判断する人を書く](#guard-の拒否の文は次に実行するコマンドか判断する人を書く)）。ブランチの名前は文面に書かず「既定のブランチ」と書く。
@@ -247,6 +247,21 @@ guard の判定・判定表・deny の文面についての決定を、決めた
   - 抜け道の無い規則にする案: 人が許した例外の push を止められなくなる。pathspec の無い commit と同じ側に置く。
 - 確認（2026-11-25）: 判定の関数の単体試験が、落ちる例（上の形の全部）と落ちない例（branch・tag・help・別の branch・既定のブランチを決められない・事実を読んでいない・`-C` の鍵が違う）を対で持つ。`crates/agents-harness/tests/hook_guard.rs` が、実物の hook に、Worker の clone と Organizer の clone と流れが `push` の clone の同じ入力を渡して、止まる例と通る例を持つ。
 - 出どころ: 2026-11-25。ユーザの決定（Worker の作業の流れを設定で選べるようにし、PR の形のとき既定のブランチへの直接 push を guard で止める）。決定の全体は [tasks.md](./tasks.md#worker-の作業の流れは設定で選びpr-の形では-gh-を-organizer-が直接打つ)。
+
+# クラウドのセッションからの既定のブランチへの push も、流れが PR の形なら止める
+
+- 症状（実測）: 2027-01-01、このリポジトリの実物のクラウドのセッション（commit 3b6e982、Claude Code 2.1.358。判定だけを調べ、push はしていない）で、`git push origin HEAD:main` に対して `hook guard` は何も出力せず終了コード 0 だった。クラウドのセッションはリポジトリを単独で clone するので、clone の並びから決める役割では Worker の clone と判定されず、[流れが PR の形の Worker の clone の規則](#流れが-pr-の形の-worker-の-clone-から既定のブランチへの-push-を止める)が当たらない。同じ日の確認で、セッションの credential には push の権限があり、このリポジトリの `main` の ruleset は削除と fast-forward でない push だけを禁じ、クラウドの GitHub の proxy は push 先の branch を制限しない（https://code.claude.com/docs/en/cloud-environments.md の「GitHub proxy」）。PR とレビューを経ずに commit が既定のブランチに入る。
+- 決定: 環境変数 `CLAUDE_CODE_REMOTE` が `true` のセッションでは、HEAD に設定ファイル `.config/agent-harness.toml` を commit した clone で、commit した `[tasks] flow` が `push` でないとき（キーが無いファイルは、ほかの場所と同じく PR の形）、既定のブランチへの push を、Worker の clone と同じ形で止める。ファイルを commit していないリポジトリはどの流れでもないので、止めない。Worker の clone の規則は変えない。止める書き方・抜け道 `AGENT_GUARD_OK=1`・force push の扱いは、Worker の clone と同じである。
+  - 環境変数は、clone の事実を読む module（`crates/agents-harness/src/hooks/guard/worktree.rs`）が読み、判定の関数は I/O を持たない。
+  - 拒否の文面は別に持つ。クラウドのセッションでは `gh pr create` が失敗するので、`gh api` で PR を作る形を書く。
+- 理由と却下した案:
+  - 流れが `push` と書かれていない clone の全部を止める案: 「書かないときは PR の形」の読み方をそのまま当てると、ハーネスを使わない別のリポジトリ（セッションに付けた別のリポジトリ・使い捨ての clone）の `main` への push も止まる。
+  - クラウドのセッションに Worker の役割を与える案: 役割は担当の記録と報告の形も決める。push を止めるのに要るのは、クラウドかどうかの 1 つの事実だけである。
+  - 文面を 1 つにして両方のコマンドを並べる案: 読んだセッションで失敗するコマンドを含む。
+  - サーバの側で PR を必須にする案: 設定はリポジトリの持ち主が行うもので、配布するハーネスから派生リポジトリに適用できない。
+  - GitHub の API を通した push は、この規則の範囲外である。guard は事故を止める仕組みで、境界ではない。
+- 確認（2027-01-01）: `crates/agents-harness/tests/hook_guard.rs` が、単独の clone に実物の hook を起動して、`CLAUDE_CODE_REMOTE=true` のときは Worker の clone と同じ表の行が止まり、変数が無いときと別の値のとき・流れが `push` の clone では通ることを対で持つ。境目は、キーの無い設定ファイルを commit した clone（止まる）と、ファイルを commit していない clone（通る）の対で持つ。
+- 出どころ: 2027-01-01。ユーザの決定（クラウドで Worker を 1 つ試す前に、この抜けを閉じる）。対象の範囲は Organizer の判断、形は Worker が決めた。
 
 # スクリプト名を並べた設定は、スクリプトの位置に在るときだけ当てる
 

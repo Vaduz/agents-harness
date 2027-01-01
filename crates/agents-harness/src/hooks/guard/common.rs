@@ -93,8 +93,10 @@ pub enum OwnerMarker {
 /// What the clone a `git push` runs in says about where a push may go (the PR flow, `[tasks] flow`): whether pushes to the default branch are stopped there, and the two names the decision compares.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct PushFact {
-    /// The clone is a Worker's and its committed `[tasks] flow` is `pr`.
+    /// The clone's committed `[tasks] flow` is `pr`, and the clone is a Worker's, or the session is a cloud session and the settings file is committed in the clone.
     pub guarded: bool,
+    /// The session is a cloud session (`CLAUDE_CODE_REMOTE=true`): the denial names the commands that work there.
+    pub cloud: bool,
     /// The branch HEAD is on, None for a detached HEAD.
     pub branch: Option<String>,
     /// The default branch, None when it could not be told (then nothing is stopped).

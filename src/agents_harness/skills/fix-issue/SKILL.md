@@ -1,6 +1,6 @@
 ---
 name: fix-issue
-description: "ユーザから `Fix #<Issue番号>` または同等の短い指示（「#<Issue番号> 直して」「Issue <Issue番号> 対応して」等）を受けたときの標準ワークフロー。調査・実装・検証・remote への反映（Organizer が居て担当が PR の形なら branch の push と PR、それ以外は既定のブランチへの push）・Issue への完了サマリのコメントまでを続けて実行する手順と、Issue を閉じてはいけない条件を定める。閉じる語を書く場所は、流れで違う。Organizer が居るときは、閉じずに Organizer へ報告する。GitHub を使うリポジトリで意味を持つ。"
+description: "ユーザから `Fix #<Issue番号>` または同等の短い指示（「#<Issue番号> 直して」「Issue <Issue番号> 対応して」等）を受けたときの標準ワークフロー。調査・実装・検証・remote への反映（Organizer が居て担当が PR の形なら branch の push と PR、それ以外は既定のブランチへの push。クラウドのセッションで流れが PR の形のときは branch の push と PR）・Issue への完了サマリのコメントまでを続けて実行する手順と、Issue を閉じてはいけない条件を定める。閉じる語を書く場所は、流れで違う。Organizer が居るときは、閉じずに Organizer へ報告する。GitHub を使うリポジトリで意味を持つ。"
 ---
 
 # Fix #NNN 指示の標準ワークフロー
@@ -18,8 +18,17 @@ description: "ユーザから `Fix #<Issue番号>` または同等の短い指�
    - この Issue の担当を表示する — Organizer が居る。流れは担当の流れで、PR の形の担当には、その行が表示される。行が無ければ push の形。
    - 別の Issue の担当を表示する — ユーザの指示が担当と食い違う。どちらも進めず、Organizer へ転送して順番を決めてもらう。
    - Worker の clone で、担当が無い — 下の「担当が無い Worker の clone」に従う。
-   - Worker の clone でない（役割の無いセッション） — Organizer は関与しない（clone が 1 つのリポジトリなど）。設定の値に依らず、push の形で進める。
+   - Worker の clone でない（役割の無いセッション） — Organizer は関与しない（clone が 1 つのリポジトリなど）。設定の値に依らず、push の形で進める。ただし、クラウドのセッション（Claude Code on the web）で設定の流れが PR の形のときは、下の「クラウドのセッションで流れが PR の形のとき」に従う。
 3. セッションの冒頭の知らせが示す流れ（設定 `[tasks] flow`。書かないときは PR の形）と担当の流れが違うときは、自分で決めず Organizer へ送る。
+
+## クラウドのセッションで流れが PR の形のとき
+
+guard が既定のブランチへの push を止めるので、push の形で進めない。「調査から commit まで」は PR の形として進め（branch を切る）、次を実行する。
+
+1. 「PR の形」の 1 番と 2 番（既定のブランチの反映、チェックと branch の push）。
+2. PR を `gh api repos/{owner}/{repo}/pulls -f title='<title>' -f head=issue-<Issue番号> -f base=<既定のブランチ> -F body=@<ファイル>` で出す（`gh pr create` は GraphQL が使えないので失敗する）。title と本文の書き方は「PR の形」の 3 番と同じ。
+3. Issue に完了サマリを `gh api repos/{owner}/{repo}/issues/<Issue番号>/comments -F body=@<ファイル>` でコメントする（項目は「完了サマリの項目」）。
+4. ユーザに PR のアドレスを伝える。PR は merge せず、Issue も閉じない。
 
 ## 担当が無い Worker の clone
 
@@ -30,7 +39,7 @@ description: "ユーザから `Fix #<Issue番号>` または同等の短い指�
 - Organizer のセッションが動いていないためにメッセージを送れないときは、着手せず、push の形にも切り替えない。ユーザに伝えて、進め方を聞く。
 - ユーザが Organizer は居ないと答えたときは、Organizer が居ないものとして扱う。
 
-決めた場合に応じて、「PR の形」か「push の形」の 1 つを読む。PR の形になるのは、Organizer が居て、担当が PR の形のときだけである。
+決めた場合に応じて、「PR の形」か「push の形」の 1 つを読む。PR の形になるのは、Organizer が居て、担当が PR の形のときだけである。クラウドのセッションで流れが PR の形のときは、この 2 つを直接は読まず、下の節に従う。
 
 # 調査から commit まで
 
@@ -63,7 +72,7 @@ description: "ユーザから `Fix #<Issue番号>` または同等の短い指�
 
 # PR の形
 
-Organizer が居て、担当が PR の形のときの手順である。
+Organizer が居て、担当が PR の形のときの手順である。クラウドのセッションで流れが PR の形のときは、「クラウドのセッションで流れが PR の形のとき」が指定する番号だけを使う。
 
 1. 既定のブランチが進んでいたら、`git fetch origin` の後に `git merge origin/<既定のブランチ>` で merge する。rebase しない。force push しない。
 2. チェックと push を `&&` でつないで実行する。push は `git push -u origin issue-<Issue番号>` である。
@@ -88,7 +97,7 @@ Organizer が居て、担当が PR の形のときの手順である。
 
 # push の形
 
-Organizer が居ないとき、または Organizer が居て担当が push の形のときの手順である。
+Organizer が居ないとき（クラウドのセッションで流れが PR の形のときを除く）、または Organizer が居て担当が push の形のときの手順である。
 
 1. 既定のブランチが進んでいたら、`git fetch origin` の後に、その変更を rebase か merge で反映する。どちらを使うかは、追跡しているファイルの未 commit の変更（ステージしたものを含む）の有無で決まる。
    - 無いとき — `git rebase origin/<既定のブランチ>`。

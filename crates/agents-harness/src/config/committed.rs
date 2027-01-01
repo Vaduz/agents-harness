@@ -44,6 +44,11 @@ pub fn section_at(root: &Path, section: &str) -> Result<toml::Table, String> {
     section_of_text(&text, section, &format!("HEAD:{CONFIG_REL}"))
 }
 
+/// Whether `CONFIG_REL` is committed at `HEAD` of the clone `root`. A clone that cannot be read has none.
+pub fn has_committed_settings(root: &Path) -> bool {
+    committed_text(root).is_ok_and(|text| text.is_some())
+}
+
 /// The text of `CONFIG_REL` at `HEAD` of the clone `root`; None when nothing is committed (the file is not at `HEAD`, or the repository has no commit yet).
 fn committed_text(root: &Path) -> Result<Option<String>, String> {
     let root_text = root.display().to_string();

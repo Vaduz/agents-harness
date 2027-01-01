@@ -1,6 +1,6 @@
 ---
 name: fix-issue
-description: "The standard workflow when the user gives `Fix #<Issue number>` or an equivalent short instruction (\"fix #<Issue number>\", \"handle Issue <Issue number>\", and so on). Defines the procedure that runs, without a break, investigation, implementation, verification, reflecting the change on the remote (a push of a branch and a pull request when an Organizer is present and the task is in the PR flow, a push to the default branch otherwise) and a completion summary comment on the Issue, and the conditions under which the Issue must not be closed. Where the closing word is written differs by flow. When an Organizer is present, report to the Organizer without closing. Meaningful in repositories that use GitHub."
+description: "The standard workflow when the user gives `Fix #<Issue number>` or an equivalent short instruction (\"fix #<Issue number>\", \"handle Issue <Issue number>\", and so on). Defines the procedure that runs, without a break, investigation, implementation, verification, reflecting the change on the remote (a push of a branch and a pull request when an Organizer is present and the task is in the PR flow, a push to the default branch otherwise; a push of a branch and a pull request in a cloud session in the PR flow) and a completion summary comment on the Issue, and the conditions under which the Issue must not be closed. Where the closing word is written differs by flow. When an Organizer is present, report to the Organizer without closing. Meaningful in repositories that use GitHub."
 ---
 
 # The standard workflow for a Fix #NNN instruction
@@ -25,9 +25,20 @@ Decide once, before the work.
      neither; forward it to the Organizer and have the order decided.
    - A Worker clone with no assignment: follow "A Worker clone with no assignment" below.
    - Not a Worker clone (in a session without a role): no Organizer takes part (a repository with one clone, for
-     example). Proceed in the push flow, whatever the value of the setting.
+     example). Proceed in the push flow, whatever the value of the setting. In a cloud session (Claude Code on the web)
+     whose setting is the PR flow, follow "A cloud session in the PR flow" below instead.
 3. When the flow that the notice at the start of the session shows (the setting `[tasks] flow`; the PR flow when not
    written) differs from the flow of the assignment, do not decide by yourself; send it to the Organizer.
+
+## A cloud session in the PR flow
+
+The guard stops a push to the default branch, so do not proceed in the push flow. Go through "From investigation to commit"
+as in the PR flow (cut the branch), and then do the following.
+
+1. Steps 1 and 2 of "The PR flow" (take in the default branch; run the checks and push the branch).
+2. Open the pull request with `gh api repos/{owner}/{repo}/pulls -f title='<title>' -f head=issue-<Issue number> -f base=<default branch> -F body=@<file>` (`gh pr create` fails, because GraphQL cannot be used). Write the title and the body as step 3 of "The PR flow" says.
+3. Comment the completion summary on the Issue with `gh api repos/{owner}/{repo}/issues/<Issue number>/comments -F body=@<file>` (the items are in the section on the completion summary).
+4. Tell the user the address of the pull request. Do not merge the pull request, and do not close the Issue.
 
 ## A Worker clone with no assignment
 
@@ -40,7 +51,8 @@ Decide once, before the work.
 - When the user answers that there is no Organizer, treat it as no Organizer being present.
 
 Then read one of "The PR flow" and "The push flow", according to the case. The PR flow applies only when an Organizer is
-present and the assignment is in the PR flow.
+present and the assignment is in the PR flow. In a cloud session in the PR flow, do not read those two directly; follow the
+section above.
 
 # From investigation to commit
 
@@ -82,7 +94,8 @@ The procedure is the same in every case.
 
 # The PR flow
 
-The procedure when an Organizer is present and the assignment is in the PR flow.
+The procedure when an Organizer is present and the assignment is in the PR flow. A cloud session in the PR flow uses only the
+steps that "A cloud session in the PR flow" names.
 
 1. If the default branch has moved ahead, merge it with `git fetch origin` and then `git merge origin/<default branch>`.
    Do not rebase. Do not force push.
@@ -116,7 +129,8 @@ The procedure when an Organizer is present and the assignment is in the PR flow.
 
 # The push flow
 
-The procedure when no Organizer is present, or when an Organizer is present and the assignment is in the push flow.
+The procedure when no Organizer is present (except in a cloud session in the PR flow), or when an Organizer is present and
+the assignment is in the push flow.
 
 1. If the default branch has moved ahead, apply its changes by rebase or merge after `git fetch origin`. Which one depends
    on whether tracked files have uncommitted changes (staged ones included).

@@ -189,6 +189,11 @@ Claude Code on the web のセッション（環境変数 `CLAUDE_CODE_REMOTE` �
 [docs/decisions/sync.md / クラウドのセッションではハーネスが宣言した名前だけを versions host に問い合わせる](./decisions/sync.md#クラウドのセッションではハーネスが宣言した名前だけを-versions-host-に問い合わせる)）。
 クラウドでないセッションのふるまいは変わらない。
 
+クラウドのセッションはリポジトリを単独で clone するので、clone の並びからは Worker の clone と判定されない。流れが PR の形の
+リポジトリでは、guard が、クラウドのセッションから既定のブランチへの push を止める。対象は、設定ファイルを HEAD に commit した
+clone である（→
+[docs/decisions/guard.md / クラウドのセッションからの既定のブランチへの push も、流れが PR の形なら止める](./decisions/guard.md#クラウドのセッションからの既定のブランチへの-push-も流れが-pr-の形なら止める)）。
+
 - bootstrap の、固定したバージョンの `mise install`。固定の行からバージョンを読めないときは問い合わせない。
 - `harness` の、バージョンを付けたハーネスのインストール（`harness install`・`sync --to`）。
 - `hook session-start-tools` の、linter とカバレッジのツールのインストール。対象は実行ファイルに同梱した `src/agents_harness/harness-tools.toml` に
