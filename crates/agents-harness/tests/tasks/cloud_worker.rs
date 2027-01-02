@@ -580,11 +580,12 @@ fn workers_list_follows_the_cloud_records_through_set_aside_and_adopt() {
     cloud.organizer("workers remove --worker cloud-1 --check", 1);
 }
 
-/// A repository with other values shows those, in the text `--check` prints and in the text sent: the languages, and a check of its own. A check that cannot be read is said, and not left out.
+/// A repository with other values shows those, in the text `--check` prints and in the text sent: the languages, and a check of its own. `github` and `worker_reply` that are not written follow the repository. A check that cannot
+/// be read is said, and not left out.
 #[test]
 fn the_assignment_names_the_values_of_the_repository() {
-    const OTHER: &str = "[launch]\nmax_cloud_workers = 1\n\n[language]\nrepository = \"ja\"\nmessage = \"en\"\nworker_reply = \"en\"\ngithub = \"en\"\n\n[tasks]\npush_check = [\"make\", \"check all\"]\n";
-    const BROKEN: &str = "[launch]\nmax_cloud_workers = 1\n\n[tasks]\npush_check = []\n";
+    const OTHER: &str = "[launch]\nmax_cloud_workers = 1\n\n[language]\nrepository = \"ja\"\nmessage = \"en\"\nworker_reply = \"ja\"\ngithub = \"en\"\n\n[tasks]\npush_check = [\"make\", \"check all\"]\n";
+    const UNWRITTEN: &str = "[launch]\nmax_cloud_workers = 1\n\n[language]\nrepository = \"ja\"\nmessage = \"en\"\n\n[tasks]\npush_check = []\n";
     let Some(cloud) = Cloud::with("cloud-worker-values", OTHER) else {
         return;
     };
@@ -592,23 +593,31 @@ fn the_assignment_names_the_values_of_the_repository() {
     let planned = cloud.organizer("tasks assign 712 --worker cloud-1 --check", 0);
     cloud.organizer("tasks assign 712 --worker cloud-1", 0);
     for text in [planned, cloud.sent().remove(0)] {
-        assert!(
-            text.contains("in English (en)") && text.contains("documents in Japanese (ja)"),
-            "{text}"
-        );
-        assert!(
-            text.contains("make 'check all'") && !text.contains("bootstrap check."),
-            "{text}"
-        );
+        for part in [
+            "summary and body of tasks report too) in English (en)",
+            "replies to the user in Japanese (ja)",
+            "comments of pull requests in English (en)",
+            "documents in Japanese (ja)",
+            "make 'check all'",
+        ] {
+            assert!(text.contains(part), "{part}: {text}");
+        }
+        assert!(!text.contains("bootstrap check."), "{text}");
     }
-    let Some(cloud) = Cloud::with("cloud-worker-no-check", BROKEN) else {
+    let Some(cloud) = Cloud::with("cloud-worker-unwritten", UNWRITTEN) else {
         return;
     };
     cloud.organizer("workers add --cloud", 0);
     cloud.organizer("tasks assign 712 --worker cloud-1", 0);
     let text = cloud.sent().remove(0);
-    assert!(
-        text.contains("--question") && text.contains("cannot be read") && !text.contains("Check before a push (["),
-        "{text}"
-    );
+    for part in [
+        "summary and body of tasks report too) in English (en)",
+        "replies to the user in Japanese (ja)",
+        "comments of pull requests in Japanese (ja)",
+        "--question",
+        "cannot be read",
+    ] {
+        assert!(text.contains(part), "{part}: {text}");
+    }
+    assert!(!text.contains("Check before a push (["), "{text}");
 }
