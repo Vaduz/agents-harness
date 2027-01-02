@@ -81,7 +81,7 @@ pub fn assignment(root: &Path, issue: &str, name: &str, note: Option<&str>, mark
     let body = msg_in!(
         lang,
         "tasks.cloud_assign_body",
-        "あなたは、このリポジトリのクラウドのセッションで動く Worker（名前 {name}）です。最初に git fetch origin を実行し（clone が shallow で 2 分を超えることがあるので、時間の上限を長くするか background で実行し、終了コード 0 を待ちます）、origin/{default} の先頭に branch issue-{issue} を作って切り替えます。その後で {role} を読み、その役割と、その中のクラウドのセッションの手順に従います。このセッションでは harness message を使いません。Issue {issue} を割り当てます。{note}PR の形で進めます（title は「type: 要約（#{issue}）」の形、本文に Fix #{issue}）。\n完了の報告: {bootstrap} tasks report {issue} --mark {mark} --summary '<1 行>'\n質問: 上の行に --question --body-file <パス> を付ける。先に進めないとき: --blocked --body-file <パス> を付ける。\nこのコマンドは Issue に投稿する gh api の行を表示するので、次の呼び出しでそのまま実行します。",
+        "あなたは、このリポジトリのクラウドのセッションで動く Worker（名前 {name}）です。最初に git fetch origin {default} を実行し、終了コード 0 を待ちます（取得するのは既定のブランチだけです）。続けて、origin/{default} の先頭に branch issue-{issue} を作って切り替えます。その後で {role} を読み、その役割と、その中のクラウドのセッションの手順に従います。このセッションでは harness message を使いません。Issue {issue} を割り当てます。{note}PR の形で進めます（title は「type: 要約（#{issue}）」の形、本文に Fix #{issue}）。\n完了の報告: {bootstrap} tasks report {issue} --mark {mark} --summary '<1 行>'\n質問: 上の行に --question --body-file <パス> を付ける。先に進めないとき: --blocked --body-file <パス> を付ける。\nこのコマンドは Issue に投稿する gh api の行を表示するので、次の呼び出しでそのまま実行します。",
         name = name,
         role = role_rel(WORKER, root),
         issue = issue,

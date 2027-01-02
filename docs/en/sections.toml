@@ -538,8 +538,8 @@ en_hash = "e1a8676aac9d"
 file = "docs/upgrade.md"
 ja = "自動のバージョンアップがされないとき"
 en = "when-the-automatic-upgrade-does-not-happen"
-ja_hash = "6baa86abfd92"
-en_hash = "b73b505b7b59"
+ja_hash = "33118fc534d2"
+en_hash = "b75db1b6ebed"
 
 [[section]]
 file = "docs/upgrade.md"

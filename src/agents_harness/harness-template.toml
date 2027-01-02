@@ -200,6 +200,7 @@ blobs = [
 
 [history.ja]
 ".agents/skills/doc-maintenance/SKILL.md" = [
+  "801df535d8526e6395ee5e434cabde65f4a4104d",
   "5f20efa17a817a952a240a97e0bfed9f046f293a",
   "be2830b2c419c0116aaf0af2c10af425d708fd1b",
   "dfb0128e691c15654629bf0a85abc08c3a239a23",
@@ -232,6 +233,7 @@ blobs = [
   "6b566a8fc42d5d519bac533551e29fa88776f35f",
 ]
 ".agents/skills/fix-issue/SKILL.md" = [
+  "59572782a4fd22b3177cbc58484ab7df47d7d9a5",
   "57d0201744cf3005a302d087adeaa73af66f203c",
   "ee23b919b1808bf40e8793f8dd0bcc55c87271bb",
   "bf2e91dd912ca7d4f903f8511dba8cdbb35158bb",
@@ -767,6 +769,7 @@ blobs = [
 
 [history.en]
 ".agents/skills/doc-maintenance/SKILL.md" = [
+  "f53ff8a9a5093c4081fa2793242493a3b376d996",
   "267f37f5130f5c75ce57736a5fdfcb829b18ded8",
   "055d5da35e5b70ac65401193116c9cc39c1b665e",
   "d1175aef37ef94246948434b451750b2fc442ac1",
@@ -776,6 +779,7 @@ blobs = [
   "8de4adb46f050453971c3d31b25b5441e1de97a1",
 ]
 ".agents/skills/fix-issue/SKILL.md" = [
+  "a1b54f50fd5ecc65d9e37a03fd5e4af4759ef757",
   "aa0d11a97bbc7912bcfc6aa4f6b6c4c56d282881",
   "d5e5b8631c56acd4dc56520006caf5e9672aef1f",
   "fc9250a66087c6474f8a4d22900ce3ecb8913c42",

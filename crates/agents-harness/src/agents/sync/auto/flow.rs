@@ -40,7 +40,7 @@ impl Upgrade<'_> {
         if let Some((branch, theirs)) = newer {
             return both(msg!(
                 "sync.auto.pr_origin_newer",
-                "{head}。origin の {branch} の固定は {theirs} で、この clone の固定より新しい。PR の形ではここでバージョンアップしない。{branch} に居れば git pull --ff-only を実行する。Issue の branch で作業中なら、何もせず、次の担当の始めに {branch} を pull して受け取る",
+                "{head}。origin の {branch} の固定は {theirs} で、この clone の固定より新しい。PR の形ではここでバージョンアップしない。{branch} に居れば git pull --ff-only origin {branch} を実行する。Issue の branch で作業中なら、何もせず、次の担当の始めに {branch} を pull して受け取る",
                 head = self.head,
                 branch = branch,
                 theirs = theirs
@@ -172,7 +172,7 @@ mod tests {
             assert_eq!(
                 run(&repo, enabled, &never),
                 format!(
-                    "{HEAD}origin の main の固定は v0.0.2-probe で、この clone の固定より新しい。PR の形ではここでバージョンアップしない。main に居れば git pull --ff-only を実行する。\
+                    "{HEAD}origin の main の固定は v0.0.2-probe で、この clone の固定より新しい。PR の形ではここでバージョンアップしない。main に居れば git pull --ff-only origin main を実行する。\
                      Issue の branch で作業中なら、何もせず、次の担当の始めに main を pull して受け取る"
                 )
             );

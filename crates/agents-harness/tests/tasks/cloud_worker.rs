@@ -46,8 +46,8 @@ fi
     dir
 }
 
-struct Cloud {
-    pr: Pr,
+pub(crate) struct Cloud {
+    pub(crate) pr: Pr,
     state: PathBuf,
 }
 
@@ -56,7 +56,7 @@ impl Cloud {
         Cloud::with(label, SETTINGS)
     }
 
-    fn with(label: &str, settings: &str) -> Option<Cloud> {
+    pub(crate) fn with(label: &str, settings: &str) -> Option<Cloud> {
         let pr = pr_world(label, settings, true)?;
         let state = fake_cloud(&pr);
         let site = pr.site2.with_file_name("site");
@@ -74,7 +74,7 @@ impl Cloud {
         out
     }
 
-    fn organizer(&self, args: &str, code: i32) -> String {
+    pub(crate) fn organizer(&self, args: &str, code: i32) -> String {
         self.run(&self.pr.organizer, args, code)
     }
 
@@ -197,7 +197,7 @@ fn a_cloud_worker_goes_from_the_assignment_to_the_acceptance() {
         "Check before a push ([tasks] push_check): .agents/harness/bin/bootstrap check.",
         "Pushing the branch issue-712",
         "read \".agents/harness/bin/bootstrap <command>\"",
-        "2 minutes",
+        "git fetch origin main and wait for exit code 0",
     ] {
         assert!(sent[0].contains(part), "{part}: {sent:?}");
     }
@@ -210,7 +210,7 @@ fn a_cloud_worker_goes_from_the_assignment_to_the_acceptance() {
     // Nothing yet: 3, not a success.
     cloud.organizer("tasks take 712", 3);
     // The branch is made from the fetched default branch before the role is read: the clone of a session can be behind.
-    let order: Vec<usize> = ["git fetch origin", "worker.md"]
+    let order: Vec<usize> = ["git fetch origin main", "worker.md"]
         .map(|part| sent[0].find(part).unwrap())
         .to_vec();
     assert!(order[0] < order[1], "{sent:?}");

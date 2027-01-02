@@ -1116,8 +1116,8 @@ en_hash = "6e4dcaf075e0"
 file = "src/agents_harness/prompts/worker.md"
 ja = "pr-の形の手順"
 en = "procedure-in-the-pr-flow"
-ja_hash = "f36949f35c30"
-en_hash = "876c6e15a015"
+ja_hash = "ff28c099bfab"
+en_hash = "ae7b7e289603"
 
 [[section]]
 file = "src/agents_harness/prompts/worker.md"
@@ -1137,8 +1137,8 @@ en_hash = "86fdcfe0c696"
 file = "src/agents_harness/prompts/worker.md"
 ja = "クラウドのセッションの-worker"
 en = "a-worker-in-a-cloud-session"
-ja_hash = "ae7e571c207e"
-en_hash = "dc6d83c57ed9"
+ja_hash = "efb1fa7f02d4"
+en_hash = "e461ba1a6ea8"
 
 [[section]]
 file = "src/agents_harness/prompts/worker.md"
@@ -1396,8 +1396,8 @@ en_hash = "c32f1682da28"
 file = "src/agents_harness/template/.agents/skills/doc-maintenance/SKILL.md.seed"
 ja = "adr"
 en = "adr"
-ja_hash = "184b0716ceb7"
-en_hash = "a6884a8efc43"
+ja_hash = "fce94dc4dfbd"
+en_hash = "bbe9e1fc35ee"
 
 [[section]]
 file = "src/agents_harness/template/.agents/skills/fix-issue/SKILL.md.seed"
@@ -1431,22 +1431,22 @@ en_hash = "2fbf21ea09f3"
 file = "src/agents_harness/template/.agents/skills/fix-issue/SKILL.md.seed"
 ja = "調査から-commit-まで"
 en = "from-investigation-to-commit"
-ja_hash = "f4577dc2ba38"
-en_hash = "1b4a584e602f"
+ja_hash = "5249b964cb9b"
+en_hash = "4b59498a4525"
 
 [[section]]
 file = "src/agents_harness/template/.agents/skills/fix-issue/SKILL.md.seed"
 ja = "pr-の形"
 en = "the-pr-flow"
-ja_hash = "847ae35191d9"
-en_hash = "5ad905399bbb"
+ja_hash = "54975d53dcd8"
+en_hash = "33c927229b23"
 
 [[section]]
 file = "src/agents_harness/template/.agents/skills/fix-issue/SKILL.md.seed"
 ja = "push-の形"
 en = "the-push-flow"
-ja_hash = "b22421be9065"
-en_hash = "e22ac0bae947"
+ja_hash = "09cfd8e6f3e7"
+en_hash = "a789b78b1f19"
 
 [[section]]
 file = "src/agents_harness/template/.agents/skills/fix-issue/SKILL.md.seed"

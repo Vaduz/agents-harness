@@ -34,7 +34,7 @@ pub fn description() -> String {
     harness adr-next --release 0005                  使わなかった番号を返す
 
 番号の決め方:
-- ディスクにある ADR、予約、origin の既定の branch（最後に取得した remote-tracking の ref）にある ADR の、最大の番号の次。通信はしないので、古ければ先に `git fetch` する。
+- ディスクにある ADR、予約、origin の既定の branch（最後に取得した remote-tracking の ref）にある ADR の、最大の番号の次。通信はしないので、古ければ先に `git fetch origin <既定のブランチ>` を実行する。
 - 予約は、OS の一時ディレクトリに置く。同じ origin と同じ最初の commit を持つ clone は、同じ予約を見る。`TMPDIR` が違うセッションの予約は見えない。
 - 予約は削除しない。使わなかった番号は `--release` で返すか、欠番のままにする。
 - 番号の重複は `harness docs` がエラーにする。
