@@ -80,7 +80,7 @@ fn start_remote_with(root: &Path, install: &str) -> (i32, String, String) {
 /// Failing examples: an install that does not complete is one line in the context of the agent and for the person, with
 /// the command to run by hand; a failing step stops the rest (set -e), and a failure in the middle of a pipe counts
 /// (pipefail). Passing example: an install that ends with 0 prints nothing on standard output. The hook exits 0 in both,
-/// so the host reads the line whatever the code of the command was (2 would make it ignore the output).
+/// whatever the code of the command was.
 #[test]
 fn start_remote_tells_the_agent_of_an_install_that_did_not_complete() {
     let scratch = Scratch::new("start-remote-fail");
