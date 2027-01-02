@@ -325,7 +325,9 @@ build に関する決定を残す。手順の本文は `docs/development.md`・`
     作る道具）も同じ置き場に入る。
   - `TMUX_TMPDIR`・`CODEX_HOME`: 替える（決定のとおり）。
   - `XDG_RUNTIME_DIR`: `harness` の session-start の hook が、他のセッションの数を `$XDG_RUNTIME_DIR/cc-socks/*.sock` に接続して数える。
-    無いと `/run/user/<uid>/cc-socks` を読むので、隔離した環境でも、実運用のセッションの socket に接続して数える（読むだけで、書かない）。
+    この決定の時点では、変数が無いと `/run/user/<uid>/cc-socks` を読み、隔離した環境でも実運用のセッションの socket に接続して数えていた
+    （読むだけで、書かない）。今の数え方は
+    [hooks.md / XDG_RUNTIME_DIR が無いときのセッションの数は、Claude の記録のソケットに接続して数える](./hooks.md#xdg_runtime_dir-が無いときのセッションの数はclaude-の記録のソケットに接続して数える)。
     替える（下の「追補（`XDG_RUNTIME_DIR`）」）。
   - `CARGO_HOME`・`NODE_PATH`・`LLVM_*`: 開発の道具が読む変数で、隔離した測定では使わない。`GITHUB_TOKEN`: 渡さない（隔離した環境から
     GitHub へ書かない）。`PATH`・`TERM`: 渡す。
@@ -345,7 +347,7 @@ build に関する決定を残す。手順の本文は `docs/development.md`・`
   測った条件は 2027-01-03、Claude Code 2.1.358、tmux 3.4、WSL2、認証を渡さない形で、隔離した Claude を 2 つ起動した。代わりの API に
   `ListAgents` の `tool_use` を返させて一覧を読んだ（`SendMessage` は実行していない）。
   - 変数を渡さないとき: Claude のソケットは `$TMPDIR/cc-socks/<pid>.sock` にできた（`sessions/<pid>.json` の `messagingSocketPath` と
-    `ss -xlp`）。`hook session-start` が読むディレクトリとは別で、ユーザのセッションを数え、隔離したセッションは数えない。
+    `ss -xlp`）。この時点の `hook session-start` が読むディレクトリとは別で、ユーザのセッションを数え、隔離したセッションは数えなかった。
   - `$SOCK/run` を渡したとき: Claude のソケットは `$SOCK/run/cc-socks/` にできた。`hook session-start` は「このセッションを含めて 2 個」と出した。
   - どちらでも、隔離した Claude の `ListAgents` には隔離したもう 1 つのセッションだけが出て、ユーザのセッションの `ListAgents` に隔離した
     セッションは出ず、`/run/user/<uid>/cc-socks` のファイルの名前・inode・更新時刻は前後で同じだった。

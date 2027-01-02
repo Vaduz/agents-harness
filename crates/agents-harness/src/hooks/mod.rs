@@ -9,6 +9,7 @@ pub mod guard;
 pub mod install_record;
 pub mod instructions_loaded;
 pub mod literals;
+pub mod live_peers;
 pub mod message_note;
 pub mod post_format;
 pub mod session_role;

@@ -63,10 +63,11 @@ restart・watch・sessions・message などの測定で、実物の Claude と C
 `XDG_RUNTIME_DIR` を、tmux のソケットと同じ短いディレクトリの下（`$SOCK/run`）にして渡す。`ISO` のディレクトリの下にはしない。ソケットのパスには
 長さの上限がある。
 
-`harness hook session-start` は、ほかのセッションの数を `$XDG_RUNTIME_DIR/cc-socks` のソケットに接続して数え、変数が無いと
-`/run/user/<uid>/cc-socks` を読む。渡さないと、隔離した環境でもユーザのセッションに接続して数える。Claude は、変数があると
-`$XDG_RUNTIME_DIR/cc-socks` に自分のソケットを作る（→
-[docs/decisions/devtools.md / 実物のエージェントを測るときは HOME と CODEX_HOME と tmux のサーバを分ける](./decisions/devtools.md#実物のエージェントを測るときは-home-と-codex_home-と-tmux-のサーバを分ける)）。
+Claude は、変数があると `$XDG_RUNTIME_DIR/cc-socks` に、無いと `$TMPDIR/cc-socks` に自分のソケットを作る。渡さないと、ソケットが `ISO` の下に
+できる。`harness hook session-start` は、変数があるとそのディレクトリのソケットに接続して数え、無いと `HOME` の下の Claude の記録が指すソケットに
+接続する。どちらでも、隔離した環境のセッションだけを数える（→
+[docs/decisions/devtools.md / 実物のエージェントを測るときは HOME と CODEX_HOME と tmux のサーバを分ける](./decisions/devtools.md#実物のエージェントを測るときは-home-と-codex_home-と-tmux-のサーバを分ける)・
+[docs/decisions/hooks.md / XDG_RUNTIME_DIR が無いときのセッションの数は、Claude の記録のソケットに接続して数える](./decisions/hooks.md#xdg_runtime_dir-が無いときのセッションの数はclaude-の記録のソケットに接続して数える)）。
 
 # 準備
 

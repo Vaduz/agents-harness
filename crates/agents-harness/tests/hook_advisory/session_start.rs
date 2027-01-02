@@ -59,6 +59,36 @@ fn start_lists_dirty_paths_and_peers() {
     );
 }
 
+// Without `XDG_RUNTIME_DIR` (an empty one is not given), the sessions are the ones the records of the Claude home name.
+// The sockets of `runtime/cc-socks` are not looked for.
+#[test]
+fn start_counts_the_sessions_of_the_records_without_a_runtime_directory() {
+    let scratch = Scratch::new("start-records");
+    let root = git_tree(&scratch, &[("a.txt", "a\n")]);
+    // `run_hook` gives the directory of the clone's parent as `HOME`.
+    let home = root.parent().unwrap();
+    let sessions = home.join(".claude/sessions");
+    fs::create_dir_all(&sessions).unwrap();
+    let sockets = home.join("s");
+    fs::create_dir_all(&sockets).unwrap();
+    let mut listening = Vec::new();
+    for name in ["1", "2"] {
+        let socket = sockets.join(format!("{name}.sock"));
+        listening.push(UnixListener::bind(&socket).unwrap());
+        let record = serde_json::json!({
+            "pid": std::process::id(),
+            "sessionId": name,
+            "messagingSocketPath": socket.to_str(),
+        });
+        fs::write(sessions.join(format!("{name}.json")), record.to_string()).unwrap();
+    }
+    let got = context(&start(&root, &[("XDG_RUNTIME_DIR", String::new())]));
+    assert!(
+        got.contains("このマシンで Claude Code のセッションが 2 個動いている（このセッションを含む）。"),
+        "{got}"
+    );
+}
+
 // The setting that hides untracked files from `git status` does not hide them from the notice, and a clean tree with that
 // setting gets none.
 #[test]
