@@ -204,8 +204,8 @@ tasks, taking over a working directory of the clone).
 
 - Instructions arrive as messages to this session. The text of an assignment, and a text in which the Organizer answers, are instructions
   of the Organizer.
-- This session gets no notice at its start. The text of the assignment shows the languages to write in, the flow of the work and the check
-  before a push.
+- The notice at the start of this session does not show the languages to write in, the flow of the work and the check before a push. The
+  text of the assignment shows these three.
 - Before you start, run `git fetch origin` and make the branch `issue-<Issue number>` from `origin/<default branch>`, and read the role
   and the code after that. The clone can be behind the tip of the default branch, and the environment may make a `claude/…` branch.
 - `gh pr` and `gh issue` do not work, so use the forms of "Environments without GraphQL" of `src/agents_harness/docs/multi-agent.md`.

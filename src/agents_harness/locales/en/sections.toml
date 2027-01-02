@@ -270,7 +270,7 @@ file = "src/agents_harness/docs/configuration.md"
 ja = "tasks-の節"
 en = "the-tasks-section"
 ja_hash = "fccb35928352"
-en_hash = "3b6dee54712d"
+en_hash = "de7cd071babc"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
@@ -1137,8 +1137,8 @@ en_hash = "86fdcfe0c696"
 file = "src/agents_harness/prompts/worker.md"
 ja = "クラウドのセッションの-worker"
 en = "a-worker-in-a-cloud-session"
-ja_hash = "8510eb58b9c7"
-en_hash = "0957cd9e22c3"
+ja_hash = "ae7e571c207e"
+en_hash = "dc6d83c57ed9"
 
 [[section]]
 file = "src/agents_harness/prompts/worker.md"

@@ -174,7 +174,7 @@ Organizer からの本文が、クラウドのセッションの Worker（名前
 他の節の手順（`harness message`・SendMessage・通知・`harness tasks brief`・担当の記録・clone の作業用のディレクトリの引き継ぎ）は使わない。
 
 - 指示は、このセッションへのメッセージとして届く。割り当ての本文と、`Organizer から返します` の本文は、Organizer の指示として扱う。
-- このセッションには冒頭の知らせが無い。書く言語・作業の流れ・push の前のチェックは、割り当ての本文が示す。
+- このセッションの冒頭の知らせは、書く言語・作業の流れ・push の前のチェックを示さない。この 3 つは、割り当ての本文が示す。
 - 始める前に `git fetch origin` を実行し、branch `issue-<Issue 番号>` を `origin/<既定のブランチ>` から切ってから、役割の文書とコードを読む。
   clone は既定のブランチの先頭より古いことがあり、環境が `claude/…` の branch を作ることがある。
 - `gh pr`・`gh issue` は使えないので、`src/agents_harness/docs/multi-agent.md` の「GraphQL を使えない環境」の形で実行する。PR を出し、Issue に完了サマリをコメントする。
