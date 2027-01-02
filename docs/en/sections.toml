@@ -70,14 +70,14 @@ file = "README.ja.md"
 ja = "複数のエージェントに作業を分担させる"
 en = "share-work-among-several-agents"
 ja_hash = "cc55edf2399b"
-en_hash = "a7deca66fe18"
+en_hash = "ed5ffa250009"
 
 [[section]]
 file = "README.ja.md"
 ja = "worker-とチェックをクラウドのセッションで実行する"
 en = "run-workers-and-checks-in-cloud-sessions"
-ja_hash = "128d369c7d32"
-en_hash = "dd25e13190c7"
+ja_hash = "191413f2c308"
+en_hash = "478abd43f1e6"
 
 [[section]]
 file = "README.ja.md"
@@ -118,8 +118,8 @@ en_hash = "49605952f2e4"
 file = "README.ja.md"
 ja = "変更されるものと既定のふるまい"
 en = "what-it-changes-and-what-it-does-by-default"
-ja_hash = "66a18f2f8da9"
-en_hash = "449c5b5f92af"
+ja_hash = "a3e583ebef86"
+en_hash = "febcdf9b7048"
 
 [[section]]
 file = "README.ja.md"

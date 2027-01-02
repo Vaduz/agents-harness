@@ -142,14 +142,14 @@ sequenceDiagram
 
 ## Worker とチェックをクラウドのセッションで実行する
 
-ハーネスを入れたリポジトリを Claude Code のクラウドのセッション（claude.ai）で開くと、ハーネスの設定を書かなくてもハーネスが起動します。固定したバージョンと linter をインストールし、設定に `[node] install` があれば実行します。
+ハーネスを入れたリポジトリを Claude Code のクラウドのセッション（claude.ai）で開くと、ハーネスの設定を書かなくてもハーネスが起動します。固定したバージョンと linter をインストールし、設定に `[node] install` があれば実行します。ただし、クラウドの環境の既定のネットワークの設定では起動できないので、ネットワークの設定の変更が必要です（→ [docs/install.md / ハーネスの CLI を入れる](./docs/install.md#ハーネスの-cli-を入れる)）。
 
 次の 2 つは、設定を書くまで無効です。クラウドで実行するのは、その Worker か、そのチェックだけです。Organizer と tmux はユーザのマシンに残ります。
 
 - Pull Request のチェック — `[tasks] pr_checks = "cloud"` を書くと、Organizer は `harness cloud-check` で、merge の前のチェックをクラウドのセッションに実行させます。Organizer は Claude Code である必要があります。コードレビューと merge は Organizer が行います。結果は Pull Request のコメントになるので、公開のリポジトリでは誰でも読めます（→ [チェックをクラウドのセッションで実行する](./src/agents_harness/docs/multi-agent.md#チェックをクラウドのセッションで実行する)）。
 - Worker — `[launch] max_cloud_workers`（既定 0）を 1 以上にすると、`harness workers add --cloud` で、クラウドのセッションの Worker（model は sonnet）を追加できます。担当は `harness tasks` で扱い、報告と質問は Issue のコメントで受け取ります（→ [Worker の数](./src/agents_harness/docs/sessions.md#worker-の数)）。
 
-どちらにも、claude.ai のログイン、GitHub の origin、Pull Request の形が必要で、利用分はユーザのプランから引かれます。クラウドの環境の既定のネットワークの設定ではハーネスを起動できないので、ネットワークの設定の変更も必要です（→ [docs/distribution.md / クラウドのセッション](./docs/distribution.md#クラウドのセッション)）。
+どちらにも、claude.ai のログイン、GitHub の origin、Pull Request の形が必要で、利用分はユーザのプランから引かれます。
 
 ## ブラウザから tmux を操作する
 
@@ -264,7 +264,7 @@ Linux（glibc。WSL2 を含む）と Apple Silicon の macOS で動きます。I
 - `harness start` が開くダッシュボードは、使用量を取得するために Claude Code の認証のトークンを `api.anthropic.com` に送ります。ダッシュボードと `harness doctor` は、最新の Release を `api.github.com` から取得するときに、GitHub のトークン（`GITHUB_TOKEN`、無ければ `gh auth token`）を付けます（→ [外へ出る通信](./docs/dashboard.md#外へ出る通信)）。
 - ダッシュボードは、Organizer があるリポジトリの Issue と PR のコメントと review を、約 1 分ごとに `gh` で読み、新しいものを Organizer へ知らせます（→ [watch がする通知と依頼](./docs/dashboard.md#watch-がする通知と依頼)）。
 - ダッシュボードは、古い `claude` と `codex` を更新し、このリポジトリで古いバージョンのまま 5 分以上アイドルのセッションを再起動します（→ [遅れたセッションの自動の再起動](./docs/dashboard.md#遅れたセッションの自動の再起動)）。
-- クラウドのセッションでは、ハーネスの設定を書かなくてもハーネスが起動し、ハーネスが宣言する公開のツールの名前とバージョンを `mise-versions.jdx.dev` に送ります（→ [Worker とチェックをクラウドのセッションで実行する](#worker-とチェックをクラウドのセッションで実行する)）。
+- ネットワークの設定を変えたクラウドの環境のセッションでは、ハーネスの設定を書かなくてもハーネスが起動し、ハーネスが宣言する公開のツールの名前とバージョンを `mise-versions.jdx.dev` に送ります（→ [Worker とチェックをクラウドのセッションで実行する](#worker-とチェックをクラウドのセッションで実行する)）。
 - セッションの発言と実行したコマンドは、clone の外に保管します（→ [過去のセッションの発言を検索する](#過去のセッションの発言を検索する)）。
 - mise が無いマシンでは、ハーネスの起動用のスクリプトが、mise の公式のインストールスクリプトを取得して実行します（→ [必要なものと動く環境](./docs/install.md#必要なものと動く環境)）。
 

@@ -106,7 +106,7 @@ flowchart TB
     c2["clone: myrepo2<br/>Worker 2 (claude or codex)"]
     c3["clone: myrepo3<br/>Worker 3 (claude or codex)"]
   end
-  subgraph cloud["The cloud of claude.ai (only when set)"]
+  subgraph cloud["claude.ai cloud (only if you set it up)"]
     c4["cloud session<br/>Worker cloud-1 (claude)"]
   end
   hn["What the harness puts in each clone<br/>guard, hooks<br/>doctor, documents"]
@@ -142,14 +142,14 @@ Details: [src/agents_harness/locales/en/docs/multi-agent.md / Work flows](./src/
 
 ## Run Workers and checks in cloud sessions
 
-When a repository that uses the harness is opened in a Claude Code cloud session (claude.ai), the harness starts without any harness setting. It installs the pinned version and the linters, and runs `[node] install` if the settings have it.
+When a repository that uses the harness is opened in a Claude Code cloud session (claude.ai), the harness starts without any harness setting. It installs the pinned version and the linters, and runs `[node] install` if the settings have it. It cannot start with the default network settings of a cloud environment, though, so you need to change them ([docs/en/install.md / Install the harness CLI](./docs/en/install.md#install-the-harness-cli)).
 
 The next two are off until you set them. Only that Worker, or those checks, run in the cloud. The Organizer and tmux stay on your machine.
 
 - Checks of Pull Requests: with `[tasks] pr_checks = "cloud"`, the Organizer uses `harness cloud-check` to have the checks before a merge run in a cloud session. The Organizer has to be Claude Code. Code review and the merge stay with the Organizer. The result is a comment on the Pull Request, so anyone can read it in a public repository ([Running the checks in a cloud session](./src/agents_harness/locales/en/docs/multi-agent.md#running-the-checks-in-a-cloud-session)).
 - Workers: with `[launch] max_cloud_workers` (0 by default) set to 1 or more, `harness workers add --cloud` adds a Worker in a cloud session (model sonnet). `harness tasks` handles its assignments, and its reports and questions arrive as comments on the Issue ([The number of Workers](./src/agents_harness/locales/en/docs/sessions.md#the-number-of-workers)).
 
-Both need a claude.ai sign-in, a GitHub origin and the Pull Request flow, and use your plan. The harness cannot start with the default network settings of a cloud environment, so you also need to change them ([docs/distribution.md / クラウドのセッション](./docs/distribution.md#クラウドのセッション), in Japanese).
+Both need a claude.ai sign-in, a GitHub origin and the Pull Request flow, and use your plan.
 
 ## Operate tmux from a browser
 
@@ -264,7 +264,7 @@ Details: [docs/en/install.md / Installing the harness](./docs/en/install.md#inst
 - The dashboard that `harness start` opens sends Claude Code's authentication token to `api.anthropic.com` to read your usage. When the dashboard and `harness doctor` get the latest Release from `api.github.com`, they attach a GitHub token (`GITHUB_TOKEN`, or `gh auth token`) ([Outbound traffic](./docs/en/dashboard.md#outbound-traffic)).
 - The dashboard reads with `gh`, about once a minute, the comments and reviews on Issues and pull requests of each repository that has an Organizer, and tells the Organizer what is new ([Notices and requests that watch sends](./docs/en/dashboard.md#notices-and-requests-that-watch-sends)).
 - The dashboard updates an old `claude` or `codex`, and restarts sessions of this repository that run an old version and have been idle for 5 minutes ([Automatic restart of sessions that are behind](./docs/en/dashboard.md#automatic-restart-of-sessions-that-are-behind)).
-- In a cloud session the harness starts without any harness setting, and sends the names and versions of the public tools that the harness declares to `mise-versions.jdx.dev` ([Run Workers and checks in cloud sessions](#run-workers-and-checks-in-cloud-sessions)).
+- In a session of a cloud environment whose network settings you have changed, the harness starts without any harness setting, and sends the names and versions of the public tools that the harness declares to `mise-versions.jdx.dev` ([Run Workers and checks in cloud sessions](#run-workers-and-checks-in-cloud-sessions)).
 - What is said in sessions and the commands that run are kept outside the clone ([Search what was said in past sessions](#search-what-was-said-in-past-sessions)).
 - On a machine without mise, the harness's start script downloads and runs mise's official install script ([Requirements and supported environments](./docs/en/install.md#requirements-and-supported-environments)).
 
