@@ -656,7 +656,7 @@ Items that inspect whether the settings of the agents are in effect: hooks, guar
 ### C10 checking only the files you edited when you finish
 
 - Placement: severity 2 (high), parent C09
-- Content: whether the check at the end of a session (the Stop hook) takes only the files that session edited, and does not check the same content twice.
+- Content: whether the check at the end of a turn (the Stop hook) takes only the files that session edited, and does not check the same content twice.
 - configured:
   - `configured.fixed` — nothing is checked in this aspect (always pass). missing: <reason>
 - installed:

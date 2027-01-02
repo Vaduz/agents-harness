@@ -34,15 +34,15 @@ en_hash = "7656ee23f5fb"
 file = "README.ja.md"
 ja = "危険な操作を実行前に止める"
 en = "block-dangerous-operations-before-they-run"
-ja_hash = "262f1905085b"
-en_hash = "0dda37e4d298"
+ja_hash = "df92bee8441f"
+en_hash = "2dd6dfe80f4e"
 
 [[section]]
 file = "README.ja.md"
 ja = "整形と-lint-を自動で実行する"
 en = "format-and-lint-automatically"
-ja_hash = "83032c3cc6e6"
-en_hash = "6f5875cc7326"
+ja_hash = "20ec6eed49e5"
+en_hash = "b96bc784e7af"
 
 [[section]]
 file = "README.ja.md"
@@ -69,8 +69,15 @@ en_hash = "929453e2bfe2"
 file = "README.ja.md"
 ja = "複数のエージェントに作業を分担させる"
 en = "share-work-among-several-agents"
-ja_hash = "b4c2a068485f"
-en_hash = "5e3995a43b72"
+ja_hash = "cc55edf2399b"
+en_hash = "ed5ffa250009"
+
+[[section]]
+file = "README.ja.md"
+ja = "worker-とチェックをクラウドのセッションで実行する"
+en = "run-workers-and-checks-in-cloud-sessions"
+ja_hash = "191413f2c308"
+en_hash = "478abd43f1e6"
 
 [[section]]
 file = "README.ja.md"
@@ -83,15 +90,15 @@ en_hash = "26e17e50c797"
 file = "README.ja.md"
 ja = "状況を-1-画面で見る"
 en = "see-everything-on-one-screen"
-ja_hash = "6ed2b96d4d61"
-en_hash = "b3962230e9d7"
+ja_hash = "19bcada29436"
+en_hash = "4d9ce6fe7000"
 
 [[section]]
 file = "README.ja.md"
 ja = "新しいバージョンを受け取る"
 en = "receive-new-versions"
-ja_hash = "ba2fc224ac3c"
-en_hash = "2c53c8714c6e"
+ja_hash = "f5b82423568f"
+en_hash = "bf0c680c7e72"
 
 [[section]]
 file = "README.ja.md"
@@ -111,8 +118,8 @@ en_hash = "49605952f2e4"
 file = "README.ja.md"
 ja = "変更されるものと既定のふるまい"
 en = "what-it-changes-and-what-it-does-by-default"
-ja_hash = "8df4586fef88"
-en_hash = "765e9170ed4f"
+ja_hash = "a3e583ebef86"
+en_hash = "febcdf9b7048"
 
 [[section]]
 file = "README.ja.md"
@@ -127,13 +134,6 @@ ja = "困ったとき"
 en = "when-something-goes-wrong"
 ja_hash = "8c5104335714"
 en_hash = "989e133c8f67"
-
-[[section]]
-file = "README.ja.md"
-ja = "ライセンス"
-en = "license"
-ja_hash = "3876bf97911f"
-en_hash = "bfb2b9320b11"
 
 [[section]]
 file = "docs/install.md"
@@ -153,8 +153,8 @@ en_hash = "5d8277e58d67"
 file = "docs/install.md"
 ja = "init-後のファイル構成と役割"
 en = "the-files-and-their-roles-after-init"
-ja_hash = "020c8eb3b7cc"
-en_hash = "2627f5f4a910"
+ja_hash = "7be38d02b085"
+en_hash = "09f048b1f704"
 
 [[section]]
 file = "docs/install.md"
@@ -1182,8 +1182,8 @@ en_hash = "3fd5f70eeb65"
 file = "docs/doctor.md"
 ja = "c10-終了時に自分が編集したファイルだけをチェックする"
 en = "c10-checking-only-the-files-you-edited-when-you-finish"
-ja_hash = "b09cea443b77"
-en_hash = "f2952ec3de4e"
+ja_hash = "fd948cc44cae"
+en_hash = "56399561ec7b"
 
 [[section]]
 file = "docs/doctor.md"

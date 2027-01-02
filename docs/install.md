@@ -93,7 +93,7 @@
 | `.agents/harness/tmuxp.yaml` | Organizer とダッシュボードの tmux の配置です。`harness start` が読みます。Worker のペインは、設定の `[launch] min_workers` の数だけ `harness start` が開きます。リポジトリに `.config/tmuxp.yaml` があれば、そちらを読みます | ハーネス |
 | `.agents/skills/_template/`・`doc-link-audit/`・`tmp-workspace/` | skill のテンプレート、文書間のリンクの監査、一時ファイルの置き方の skill です。エージェントが必要なときに読みます | ハーネス |
 | `.agents/skills/doc-maintenance/`・`fix-issue/` | 文書を書くときと直すとき、Issue を直すときの skill です。入れたリポジトリが、自分のチェックやステップに合わせて編集します | seed |
-| `.claude/settings.json` | Claude Code のフックの設定です。実行前の guard、編集直後の整形、セッションの開始と終了の処理を、bootstrap で起動します。sync は、ハーネスが管理するキー（`hooks`・`env`・`autoMemoryEnabled`・`permissions.allow`・`permissions.deny`）だけを更新し、ほかのキーは変えません。この設定は、Claude Code の自動メモリと次のプロンプトの候補の表示を無効にします。権限の規則も追加し、一部の `harness` のサブコマンドの実行を許可して、`.env` などの秘密のファイルの読み取りを拒否します | ハーネス |
+| `.claude/settings.json` | Claude Code のフックの設定です。実行前の guard、編集直後の整形、セッションの開始時とターンの終わりの処理を、bootstrap で起動します。sync は、ハーネスが管理するキー（`hooks`・`env`・`autoMemoryEnabled`・`permissions.allow`・`permissions.deny`）だけを更新し、ほかのキーは変えません。この設定は、Claude Code の自動メモリと次のプロンプトの候補の表示を無効にします。権限の規則も追加し、一部の `harness` のサブコマンドの実行を許可して、`.env` などの秘密のファイルの読み取りを拒否します | ハーネス |
 | `.claude/skills`・`.codex/hooks.json` | Claude Code と Codex に `.agents/` の中身を読ませるためのシンボリックリンクです | ハーネス |
 | `.config/agent-harness.toml` | このリポジトリ固有の値を書く設定です。フック・チェッカー・`harness` のコマンドが読みます。`[language]` の `repository` 以外の行はコメントで、既定値を示します。`harness config` で書けます | seed |
 | `.config/agent-harness-cases.toml` | このリポジトリ固有の guard のテーブルテストです。`harness guard-cases` が読みます | seed |

@@ -28,6 +28,7 @@ These are the main rules that apply as installed:
 - It blocks `git add -A` and `git add .`, which stage everything, and `git commit` without a pathspec, so that another session's changes do not get into the commit.
 - It asks a person to confirm `git push --force` and a push that deletes a remote branch.
 - It blocks `pkill` on the same command line as other commands.
+- In the Pull Request flow (the default), it blocks a `git push` to the default branch from a Worker's clone and from a cloud session. A push from the Organizer's clone on your machine is not blocked.
 
 The targets of the next rules differ from repository to repository, so they apply once you write values under `[guard]` in the settings file `.config/agent-harness.toml`. Until then, nothing is stopped by them.
 
@@ -54,11 +55,11 @@ Details: [src/agents_harness/locales/en/docs/hooks.md / Commands the guard does 
 
 ## Format and lint automatically
 
-These run by themselves and do not stop the agent's work.
+Hooks of Claude Code run these by themselves, without stopping the agent's work. They do not run in Codex sessions.
 
 - A file is formatted right after it is edited.
-- When a session ends, only the files that session edited are checked. Other sessions' edits are left alone.
-- When a session starts, you are told how many other sessions are running on the machine and what is not committed.
+- Each time the agent finishes a response, only the files its session edited are checked. Other sessions' edits are left alone.
+- When a session starts, the agent is told how many other sessions are running on the machine and what is not committed.
 - Shell, Python, YAML, TOML and GitHub workflow files are checked with a linter chosen by the file extension. Missing tools are installed with mise.
 
 Details: [src/agents_harness/locales/en/docs/hooks.md / Blocking and advisory hooks](./src/agents_harness/locales/en/docs/hooks.md#blocking-and-advisory-hooks).
@@ -105,11 +106,16 @@ flowchart TB
     c2["clone: myrepo2<br/>Worker 2 (claude or codex)"]
     c3["clone: myrepo3<br/>Worker 3 (claude or codex)"]
   end
+  subgraph cloud["claude.ai cloud (only if you set it up)"]
+    c4["cloud session<br/>Worker cloud-1 (claude)"]
+  end
   hn["What the harness puts in each clone<br/>guard, hooks<br/>doctor, documents"]
   c1 <-->|"create Issues<br/>review and merge PRs"| origin
   c2 <-->|"push branches<br/>open PRs"| origin
   c3 <-->|"push branches<br/>open PRs"| origin
+  c4 <-->|"push branches<br/>open PRs"| origin
   hn -.-> machine
+  hn -.-> cloud
 ```
 
 You talk to the Organizer. A Worker's question also goes to the Organizer, who decides whether you need to be asked.
@@ -134,6 +140,17 @@ This is the default, the Pull Request flow. You can also choose to have Workers 
 
 Details: [src/agents_harness/locales/en/docs/multi-agent.md / Work flows](./src/agents_harness/locales/en/docs/multi-agent.md#work-flows).
 
+## Run Workers and checks in cloud sessions
+
+When a repository that uses the harness is opened in a Claude Code cloud session (claude.ai), the harness starts without any harness setting. It installs the pinned version and the linters, and runs `[node] install` if the settings have it. It cannot start with the default network settings of a cloud environment, though, so you need to change them ([docs/en/install.md / Install the harness CLI](./docs/en/install.md#install-the-harness-cli)).
+
+The next two are off until you set them. Only that Worker, or those checks, run in the cloud. The Organizer and tmux stay on your machine.
+
+- Checks of Pull Requests: with `[tasks] pr_checks = "cloud"`, the Organizer uses `harness cloud-check` to have the checks before a merge run in a cloud session. The Organizer has to be Claude Code. Code review and the merge stay with the Organizer. The result is a comment on the Pull Request, so anyone can read it in a public repository ([Running the checks in a cloud session](./src/agents_harness/locales/en/docs/multi-agent.md#running-the-checks-in-a-cloud-session)).
+- Workers: with `[launch] max_cloud_workers` (0 by default) set to 1 or more, `harness workers add --cloud` adds a Worker in a cloud session (model sonnet). `harness tasks` handles its assignments, and its reports and questions arrive as comments on the Issue ([The number of Workers](./src/agents_harness/locales/en/docs/sessions.md#the-number-of-workers)).
+
+Both need a claude.ai sign-in, a GitHub origin and the Pull Request flow, and use your plan.
+
 ## Operate tmux from a browser
 
 You can operate Claude panes from claude.ai/code or a phone through Remote Control. With `harness start --web` you can operate the whole tmux session from a browser, Codex panes and the dashboard included.
@@ -145,6 +162,8 @@ Details: [docs/en/dashboard.md / Operating the tmux session from a browser](./do
 ## See everything on one screen
 
 `harness watch` shows the agent sessions on this machine, usage quotas, CLI versions, service status and ssh-agent on one screen. So you notice before a quota runs out. You can also restart panes and development servers from the screen.
+
+Workers in cloud sessions are listed in a section of their own, with name, repository and assignment. For each repository that has an Organizer session on this machine, the dashboard also tells the Organizer about new comments and reviews on GitHub Issues and Pull Requests. This notice is on by default; `[watch] github_comments = false` turns it off.
 
 This is an example of the screen. The names, plans and values are made up, and part of the event log is left out. The screen and the event log are in English whatever the display language is.
 
@@ -193,7 +212,7 @@ A repository that uses the harness pins its version. When a new Release is out, 
 
 - In the default Pull Request flow, nothing is rewritten at session start. The Organizer (or you, in a repository without one) upgrades on a branch and brings it in with a Pull Request.
 - In the push flow, the harness upgrades by itself and commits only the files that changed.
-- For files your repository edits after they are placed (seeds), such as the README, `AGENTS.md` and the configuration template, you can merge a new version's changes and keep your own.
+- For files your repository edits after they are placed (seeds), such as `AGENTS.md` and the configuration file, you can merge a new version's changes and keep your own.
 
 Details: [docs/en/upgrade.md / Upgrading](./docs/en/upgrade.md#upgrading).
 
@@ -245,6 +264,7 @@ Details: [docs/en/install.md / Installing the harness](./docs/en/install.md#inst
 - The dashboard that `harness start` opens sends Claude Code's authentication token to `api.anthropic.com` to read your usage. When the dashboard and `harness doctor` get the latest Release from `api.github.com`, they attach a GitHub token (`GITHUB_TOKEN`, or `gh auth token`) ([Outbound traffic](./docs/en/dashboard.md#outbound-traffic)).
 - The dashboard reads with `gh`, about once a minute, the comments and reviews on Issues and pull requests of each repository that has an Organizer, and tells the Organizer what is new ([Notices and requests that watch sends](./docs/en/dashboard.md#notices-and-requests-that-watch-sends)).
 - The dashboard updates an old `claude` or `codex`, and restarts sessions of this repository that run an old version and have been idle for 5 minutes ([Automatic restart of sessions that are behind](./docs/en/dashboard.md#automatic-restart-of-sessions-that-are-behind)).
+- In a session of a cloud environment whose network settings you have changed, the harness starts without any harness setting, and sends the names and versions of the public tools that the harness declares to `mise-versions.jdx.dev` ([Run Workers and checks in cloud sessions](#run-workers-and-checks-in-cloud-sessions)).
 - What is said in sessions and the commands that run are kept outside the clone ([Search what was said in past sessions](#search-what-was-said-in-past-sessions)).
 - On a machine without mise, the harness's start script downloads and runs mise's official install script ([Requirements and supported environments](./docs/en/install.md#requirements-and-supported-environments)).
 
@@ -262,7 +282,3 @@ Apart from the documents listed here and under "When something goes wrong", the 
 # When something goes wrong
 
 Report bugs, make proposals and ask questions in [GitHub Issues](https://github.com/Vaduz/agents-harness/issues), choosing a template. For now, Pull Requests from people who are not collaborators are not accepted ([CONTRIBUTING.md / Contributing](./CONTRIBUTING.md#contributing)). Do not report a vulnerability in an Issue; report it privately ([SECURITY.md / Reporting a vulnerability](./SECURITY.md#reporting-a-vulnerability)).
-
-# License
-
-Apache-2.0 ([LICENSE](./LICENSE)). The archive of each Release contains the license (LICENSE) and the notices of the bundled third-party components (THIRD-PARTY-LICENSES.txt and RUST-STD-COPYRIGHT.html).
