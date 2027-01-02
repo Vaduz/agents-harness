@@ -10,6 +10,7 @@ use crate::phases::core::guard::{Seen, guard_of, judge};
 use crate::phases::core::plan::{Context, TAIL_LINES, stops, tail};
 use crate::phases::core::spec::{Row, Settings};
 use crate::phases::io::run::Ran;
+use crate::pyshlex;
 
 /// What the operation does next.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -19,11 +20,13 @@ pub enum Flow {
     Stop,
 }
 
-/// How serious a line is: `Info` goes to standard output, `Warn` to standard error.
+/// How serious a line is: `Info` goes to standard output, `Warn` to standard error. `ByHand` is not printed: it follows the
+/// warning of a row that failed and holds its command line, for a caller that tells an agent what to run by hand.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Level {
     Info,
     Warn,
+    ByHand,
 }
 
 /// What `execute` needs from outside, so a table can give it values.
@@ -198,6 +201,11 @@ fn run_rows(context: &Context, rows: &[Row], world: &mut dyn World, say: &mut dy
             continue;
         }
         show(say, Level::Warn, failure_text(phase, row, &ran, kept.as_deref()));
+        let words: Vec<&str> = std::iter::once(&row.command)
+            .chain(&row.args)
+            .map(String::as_str)
+            .collect();
+        show(say, Level::ByHand, pyshlex::join(&words));
         if stops(row.required, &ran.ended) {
             show(
                 say,

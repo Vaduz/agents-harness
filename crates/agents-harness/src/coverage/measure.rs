@@ -160,10 +160,10 @@ fn component_failed(spec: &Coverage, why: &str) -> String {
     )
 }
 
-/// Installs what is missing for `spec`, and returns one line for each thing tried. The tool goes through mise by its
+/// Installs what is missing for `spec`, and returns one line for each thing tried (`Err` for one that failed). The tool goes through mise by its
 /// declared name (no version, like the linters); the component goes through rustup of the toolchain the clone uses,
 /// which adds a component to that toolchain.
-pub fn install(root: &Path, spec: &Coverage, timeout: u64) -> Vec<String> {
+pub fn install(root: &Path, spec: &Coverage, timeout: u64) -> Vec<Result<String, String>> {
     let mut lines = Vec::new();
     let missing = missing(root, spec);
     let tool_declared_absent =
@@ -171,13 +171,13 @@ pub fn install(root: &Path, spec: &Coverage, timeout: u64) -> Vec<String> {
     if tool_declared_absent && pin::exe::which("mise").is_some() {
         let (ok, message) = languages::tools::install(root, &[spec.mise_tool.to_string()], timeout);
         if ok {
-            lines.push(msg!(
+            lines.push(Ok(msg!(
                 "coverage.installed",
                 "カバレッジのツールをインストールした: {tools}",
                 tools = spec.mise_tool
-            ));
+            )));
         } else if !message.is_empty() {
-            lines.push(message);
+            lines.push(Err(message));
         }
     }
     if missing.contains(&Missing::Component) {
@@ -186,22 +186,22 @@ pub fn install(root: &Path, spec: &Coverage, timeout: u64) -> Vec<String> {
             .current_dir(root)
             .stdin(Stdio::null());
         match process::timed::run_prepared(&mut add, std::time::Duration::from_secs(timeout)) {
-            Ok(raw) if raw.code == Some(0) => lines.push(msg!(
+            Ok(raw) if raw.code == Some(0) => lines.push(Ok(msg!(
                 "coverage.component_installed",
                 "toolchain に component を追加した: {component}（rustup component add）",
                 component = spec.component
-            )),
-            Ok(raw) => lines.push(component_failed(
+            ))),
+            Ok(raw) => lines.push(Err(component_failed(
                 spec,
                 String::from_utf8_lossy(&raw.stderr).lines().last().unwrap_or("").trim(),
-            )),
-            Err(_) => lines.push(component_failed(
+            ))),
+            Err(_) => lines.push(Err(component_failed(
                 spec,
                 &msg!(
                     "coverage.rustup_failed",
                     "rustup を起動できないか、制限時間内に終わらない"
                 ),
-            )),
+            ))),
         }
     }
     lines

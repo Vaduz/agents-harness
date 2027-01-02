@@ -818,10 +818,6 @@ text = "first 8 characters of the session id"
 source = "6b73471f79ed"
 text = "task"
 
-[session_start_remote.see_tools]
-source = "dbe44bc09358"
-text = "[node] install failed. If a tool that comes from GitHub cannot be installed, see {ref:src/agents_harness/docs/configuration.md#github-と-node-の節}"
-
 [session_start_remote.by_hand]
 source = "616f333a8988"
 text = "[node] install was not completed ({why}). Run it by hand: {install}. If a tool that comes from GitHub cannot be installed, see {ref:src/agents_harness/docs/configuration.md#github-と-node-の節}"
@@ -849,6 +845,10 @@ text = "not run: no time was left"
 [session_start_remote.nothing]
 source = "c42d0201d5cf"
 text = "[node] install is empty (or node is disabled), so nothing is prepared for the cloud session"
+
+[session_start_tools.by_hand]
+source = "329710a3e0ef"
+text = "{failed}. Run it by hand: {command}"
 
 [session_stop.failed]
 source = "eab2a78522fd"

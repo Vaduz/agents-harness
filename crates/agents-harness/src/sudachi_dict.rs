@@ -131,9 +131,9 @@ fn installed_line() -> String {
 }
 
 /// The step of the SessionStart hook: installs the dictionary when the clone chose Sudachi and does not have it, within
-/// its own limit and what is left of the hook's budget. After a failure it does not try for a day. The line is for the
-/// person; None when there is nothing to say.
-pub fn at_session_start(root: &Path, left: u64) -> Option<String> {
+/// its own limit and what is left of the hook's budget. After a failure it does not try for a day. The line says what
+/// happened (`Err` for a failure); None when there is nothing to say.
+pub fn at_session_start(root: &Path, left: u64) -> Option<Result<String, String>> {
     if choice() != Choice::Sudachi || left == 0 || pin::mise::find_mise().is_none() {
         return None;
     }
@@ -147,13 +147,13 @@ pub fn at_session_start(root: &Path, left: u64) -> Option<String> {
     let outcome = install(root, HOOK_TIMEOUT.min(left));
     remember(mark.as_deref(), outcome.is_err());
     Some(match outcome {
-        Ok(()) => installed_line(),
-        Err(why) => msg!(
+        Ok(()) => Ok(installed_line()),
+        Err(why) => Err(msg!(
             "sudachi_dict.hook_failed",
             "文書の検索の Sudachi の辞書を入れられない: {why}（{hours} 時間は自動で試さない。手動でインストールする: harness install）",
             why = why,
             hours = BACKOFF.as_secs() / 3600
-        ),
+        )),
     })
 }
 
