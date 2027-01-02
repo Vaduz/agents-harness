@@ -1175,15 +1175,15 @@ en_hash = "b5b62bde30bb"
 file = "docs/doctor.md"
 ja = "c09-セッションごとの編集の記録"
 en = "c09-record-of-edits-per-session"
-ja_hash = "63f125bf98ae"
-en_hash = "3fd5f70eeb65"
+ja_hash = "202d1a3c884f"
+en_hash = "894492e0fa3f"
 
 [[section]]
 file = "docs/doctor.md"
-ja = "c10-終了時に自分が編集したファイルだけをチェックする"
-en = "c10-checking-only-the-files-you-edited-when-you-finish"
-ja_hash = "fd948cc44cae"
-en_hash = "56399561ec7b"
+ja = "c10-ターンの終わりに自分が編集したファイルだけをチェックする"
+en = "c10-checking-only-the-files-you-edited-when-a-turn-ends"
+ja_hash = "5607cb8baf77"
+en_hash = "0ddf2dd6cf07"
 
 [[section]]
 file = "docs/doctor.md"

@@ -286,7 +286,7 @@ pub const ITEMS: &[Item] = &[
             msg_in!(
                 lang,
                 "doctor.item.c10",
-                "終了時に自分が編集したファイルだけをチェックする"
+                "ターンの終わりに自分が編集したファイルだけをチェックする"
             )
         },
         "src/agents_harness/docs/configuration.md#guard-と-advisory-の節",

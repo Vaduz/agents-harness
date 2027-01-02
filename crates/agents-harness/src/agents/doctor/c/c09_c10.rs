@@ -1,4 +1,4 @@
-//! C09 and C10: the per-session ledger and the check at the end.
+//! C09 and C10: the per-session ledger and the check at the end of a turn.
 //!
 //! The two items are returned by one function, because they launch hooks in the same temporary repository. This file has the sentence of the
 //! condition that both declare, the rows for a clone that cannot start hooks, and the entry. The children are split by what changes together:
