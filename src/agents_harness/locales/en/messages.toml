@@ -3396,8 +3396,8 @@ source = "105f04a2a0a8"
 text = "it had not ended"
 
 [install_record.not_restored]
-source = "a642429768f9"
-text = "Cannot give back the environment that [node] install wrote at the start of this session ({err}). Run it by hand: {install}"
+source = "9fafacff9523"
+text = "Cannot give back to the shell of this conversation the environment that [node] install wrote at the start of the session ({err}). Set the PATH entries and variables you need in each command. The command of the start: {install}"
 
 [markup.allowed]
 source = "466c4eb3f10e"

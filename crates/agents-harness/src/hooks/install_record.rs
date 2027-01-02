@@ -51,10 +51,13 @@ fn append(path: &Path, text: &str) -> std::io::Result<()> {
     Ok(())
 }
 
-/// Removes the record, so that `/clear` does not give back what an earlier start prepared.
+/// Removes the record, so that `/clear` does not give back what an earlier start prepared, and the file that a hook the host
+/// cut off left behind.
 pub fn forget(root: &Path) {
-    if let Some(record) = in_git_dir(root, RECORD) {
-        let _ = fs::remove_file(record);
+    for name in [RECORD, WRITTEN] {
+        if let Some(path) = in_git_dir(root, name) {
+            let _ = fs::remove_file(path);
+        }
     }
 }
 
@@ -122,7 +125,7 @@ impl Capture {
     }
 }
 
-/// Appends what the start kept to the environment file of the conversation after `/clear`. Returns the line for the agent
+/// Appends what the start kept to the environment file of the conversation after `/clear`. Returns the lines for the agent
 /// and the person, and nothing when the command had completed and its environment is back, or when there is none.
 pub fn replay(root: &Path) -> String {
     let record = in_git_dir(root, RECORD)
@@ -140,29 +143,30 @@ pub fn replay(root: &Path) -> String {
         );
     };
     let text = |key: &str| record.get(key).and_then(Value::as_str).unwrap_or_default();
-    let (install, env) = (text("command"), text("env"));
+    let (install, env, why) = (text("command"), text("env"), text("why"));
+    let mut lines = Vec::new();
     if !env.is_empty() {
         let restored = match env_file() {
             Some(path) => append(Path::new(&path), env).map_err(|err| err.to_string()),
             None => Err(msg!("install_record.no_env_file", "CLAUDE_ENV_FILE が設定されていない")),
         };
         if let Err(err) = restored {
-            return msg!(
+            // A run by hand cannot put lines into the shell of the agent, so the command is named only to show what it set.
+            lines.push(msg!(
                 "install_record.not_restored",
-                "[node] install がセッションの開始で書いた環境を戻せない（{err}）。手動で実行する: {install}",
+                "[node] install がセッションの開始で書いた環境を、この会話のシェルに戻せない（{err}）。必要な PATH と変数は各コマンドで設定する。開始時のコマンド: {install}",
                 err = err,
                 install = install
-            );
+            ));
         }
     }
-    let why = text("why");
-    if why.is_empty() {
-        return String::new();
+    if !why.is_empty() {
+        lines.push(msg!(
+            "install_record.not_completed",
+            "このセッションの開始の時点で [node] install は完了していなかった（{why}）。その後に実行していなければ、手動で実行する: {install}",
+            why = why,
+            install = install
+        ));
     }
-    msg!(
-        "install_record.not_completed",
-        "このセッションの開始の時点で [node] install は完了していなかった（{why}）。その後に実行していなければ、手動で実行する: {install}",
-        why = why,
-        install = install
-    )
+    lines.join("\n")
 }

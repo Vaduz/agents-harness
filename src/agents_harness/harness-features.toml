@@ -137,7 +137,11 @@ prevents = "Claude Code on the web の clone に依存パッケージがイン�
 requires = ["bash"]
 optional = []
 network = true
-files = ["crates/agents-harness/src/hooks/session_start_remote.rs", ".claude/settings.json"]
+files = [
+  "crates/agents-harness/src/hooks/session_start_remote.rs",
+  "crates/agents-harness/src/hooks/install_record.rs",
+  ".claude/settings.json",
+]
 template_files = []
 config = ["[node] install", "[node] enabled"]
 hosts = ["cloud"]

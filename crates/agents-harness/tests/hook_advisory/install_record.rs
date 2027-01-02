@@ -257,4 +257,29 @@ fn clear_says_that_the_environment_was_not_given_back_and_keeps_its_other_senten
     let line = context(&body);
     assert!(line.contains("戻せない") && line.contains("tmp/claude-"), "{line:?}");
     assert!(!line.contains("secret-value"), "{line:?}");
+    assert!(!line.contains("完了していなかった"), "{line:?}");
+
+    // A command that had also not completed: both are said.
+    configure(&root, "cat token >> \"$CLAUDE_ENV_FILE\"; exit 3");
+    start(&root, &scratch.path.join("failed.sh"));
+    let body = clear(&root, &after);
+    let line = context(&body);
+    assert!(
+        line.contains("戻せない") && line.contains("完了していなかった"),
+        "{line:?}"
+    );
+    assert!(!line.contains("secret-value"), "{line:?}");
+}
+
+/// A file that a hook the host cut off left behind is removed by the next start, also by one whose settings have no command.
+#[test]
+fn a_start_removes_the_file_that_a_cut_off_run_left() {
+    for (label, install) in [("command", "true"), ("none", "")] {
+        let scratch = Scratch::new(&format!("record-leftover-{label}"));
+        let root = clone_with(&scratch, install);
+        let left = root.join(".git/agents-harness-node-install.env");
+        fs::write(&left, "export TOKEN=secret-value\n").unwrap();
+        start(&root, &scratch.path.join("start.sh"));
+        assert!(!left.exists(), "{label}");
+    }
 }
