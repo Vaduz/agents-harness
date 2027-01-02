@@ -360,6 +360,14 @@ command = "bash"
 args = [".config/cloud-packages.sh"]
 timeout_seconds = 300
 
+# Here: the dependencies of the TypeScript tests in a cloud container, by the command of [node] install, which the
+# Here: start hook of a cloud session does not run here (→ docs/development.md#クラウドのセッションで入れるテストの依存).
+[[phase.session_start]]
+label = "cloud-test-deps"
+command = "bash"
+args = [".config/cloud-test-deps.sh"]
+timeout_seconds = 120
+
 # Here: cleanup of this repository, the same 3 rows in task_accept and worker_remove. The first deletes the *.profraw files of
 # Here: coverage runs. The second deletes the build products of the agents-harness crate, target/debug/harness included, so the
 # Here: hooks of that clone cannot start until the third rebuilds. The third is not required: the next build makes it again.
@@ -427,7 +435,8 @@ push_check = ["src/agents_harness/bin/bootstrap", "check", "--harness"]
 # checks = []
 # The command that installs dependencies (used in preparing cloud sessions). While empty, nothing is done.
 # Here: the node_modules of the tests, which a new container lacks and a pull request may change. harness cloud-check
-# Here: runs it after the checkout; with no package.json at the root, the start hook of a cloud session does not.
+# Here: runs it after the checkout. With no package.json at the root, hook session-start-remote does not run it, so the
+# Here: cloud-test-deps row of [[phase.session_start]] does.
 install = "cd tests && mise exec -- bun install --frozen-lockfile"
 
 # Checks run by your own command. The keys are exports, cycles, mocks and deps, and the values are shell commands.
