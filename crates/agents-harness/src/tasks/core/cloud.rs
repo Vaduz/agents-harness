@@ -137,6 +137,27 @@ pub fn safe_branch(branch: &str) -> bool {
         && branch.chars().all(|ch| ch.is_alphanumeric() || "-_./#".contains(ch))
 }
 
+/// What the record of a cloud Worker's session says of the Issues given before it: a name is used again once its record is removed, and the log keeps the tasks under it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Earlier {
+    /// It cannot be told what the session has been given: a record of an earlier version, or something has been sent to it.
+    Unknown,
+    /// The log had no task under the name when the session was started, and nothing has been sent to it since.
+    Nothing,
+    /// The mark of the last assignment an earlier session of the name was given, and nothing has been sent to this one since.
+    Task(String),
+}
+
+/// Whether the session gets `/clear` before the assignment of `issue`: it does when it has worked on another Issue, or when that cannot be known. `last` is the Issue and the mark of the last assignment the log
+/// has under the Worker's name.
+pub fn clear_first(last: Option<(&str, Option<&str>)>, issue: &str, earlier: &Earlier) -> bool {
+    match last {
+        None => *earlier == Earlier::Unknown,
+        Some((held, _)) if held == issue => false,
+        Some((_, mark)) => !matches!(earlier, Earlier::Task(before) if mark == Some(before.as_str())),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -162,6 +183,34 @@ mod tests {
             "712",
         )
         .pop()
+    }
+
+    #[test]
+    fn clear_is_sent_unless_the_session_has_worked_on_no_other_issue() {
+        let before = "cloud-1111111111111111";
+        let own = Some("cloud-2222222222222222");
+        let earlier = Earlier::Task(before.to_string());
+        // Failing (no `/clear`): nothing under the name, the same Issue again, and a task that is still the earlier session's.
+        for (last, record) in [
+            (None, Earlier::Nothing),
+            (None, earlier.clone()),
+            (Some(("713", own)), Earlier::Unknown),
+            (Some(("713", own)), Earlier::Nothing),
+            (Some(("712", Some(before))), earlier.clone()),
+        ] {
+            assert!(!clear_first(last, "713", &record), "{last:?} {record:?}");
+        }
+        // Passing: a task of this session, a record that cannot tell, and a log line without a mark.
+        for (last, record) in [
+            (None, Earlier::Unknown),
+            (Some(("712", own)), earlier.clone()),
+            (Some(("712", own)), Earlier::Nothing),
+            (Some(("712", own)), Earlier::Unknown),
+            (Some(("712", None)), earlier),
+            (Some(("712", None)), Earlier::Unknown),
+        ] {
+            assert!(clear_first(last, "713", &record), "{last:?} {record:?}");
+        }
     }
 
     #[test]
