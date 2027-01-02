@@ -121,7 +121,9 @@ fn a_failure_is_named_and_what_it_left_is_installed_again() {
     let (code, output, calls) = failing.run(Some("true"));
     assert_eq!((code, calls.len()), (Some(1), 1), "{output}");
     assert!(output.contains("error: no server"), "{output}");
-    assert!(output.contains("入れられなかった（終了コード 7"), "{output}");
+    // It comes after what the command wrote, so that the end of the output, which the warning shows, holds it.
+    let said = output.find("入れられなかった（終了コード 7").expect("the failure");
+    assert!(said > output.find("error: no server").expect("the error"), "{output}");
     // The directory the failed install left does not count as installed.
     assert!(failing.root.join("tests/node_modules").is_dir());
     let (_, output, calls) = failing.run(Some("true"));

@@ -15,9 +15,10 @@ if [ -d tests/node_modules ] && [ ! -e "$unfinished" ]; then
   exit 0
 fi
 
+# A failure is said on standard error: the warning of the phase shows the end of the output, standard error last.
 install=$(sed -n '/^\[node\]/,/^\[/s/^install *= *"\(.*\)" *$/\1/p' .config/agent-harness.toml)
 if [ -z "$install" ]; then
-  echo "cloud-test-deps: .config/agent-harness.toml から [node] install を読めないので、テストの依存を入れていない"
+  echo "cloud-test-deps: .config/agent-harness.toml から [node] install を読めないので、テストの依存を入れていない" >&2
   exit 1
 fi
 
@@ -29,7 +30,7 @@ echo "cloud-test-deps: テストの依存を入れる: $install"
 timeout -k 10 "$limit" bash -c 'set -euo pipefail; eval "$1"' cloud-test-deps "$install" </dev/null
 code=$?
 if [ "$code" -ne 0 ] || [ ! -d tests/node_modules ]; then
-  echo "cloud-test-deps: テストの依存を入れられなかった（終了コード ${code}。124 と 137 は ${limit} 秒での打ち切り）。TypeScript のテストは実行されない。手動で実行する: $install"
+  echo "cloud-test-deps: テストの依存を入れられなかった（終了コード ${code}。124 と 137 は ${limit} 秒での打ち切り）。TypeScript のテストは実行されない。手動で実行する: $install" >&2
   exit 1
 fi
 rm -f "$unfinished"
