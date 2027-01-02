@@ -1162,7 +1162,7 @@ fn ported(name: &str) -> Option<(Describe, Main)> {
         //     harness adr-next --release 0005               return a number that was not used
         //
         // How the number is chosen:
-        // - The number after the largest of the ADRs on disk, the reservations, and the ADRs on the default branch of origin (the remote-tracking ref fetched last). Nothing is sent over the network, so run `git fetch` first if the ref is old.
+        // - The number after the largest of the ADRs on disk, the reservations, and the ADRs on the default branch of origin (the remote-tracking ref fetched last). Nothing is sent over the network, so run `git fetch origin <default branch>` first if the ref is old.
         // - Reservations are kept in the temporary directory of the OS. Clones with the same origin and the same first commit see the same reservations. A session with another `TMPDIR` does not see them.
         // - Reservations are not deleted. Return an unused number with `--release`, or leave the gap.
         // - `harness docs` reports a number used twice as an error.

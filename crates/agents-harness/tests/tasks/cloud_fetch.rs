@@ -20,6 +20,13 @@ fn told_fetch(language: &str) -> Option<Vec<String>> {
     cloud.organizer("workers add --cloud", 0);
     let text = cloud.organizer("tasks assign 712 --worker cloud-1 --check", 0);
     assert!(text.contains("origin/trunk") && !text.contains("origin main"), "{text}");
+    // The text is in the language asked for, so the two languages are two texts.
+    let phrase = if language == "ja" {
+        "終了コード 0 を待ちます"
+    } else {
+        "wait for exit code 0"
+    };
+    assert!(text.contains(phrase), "{text}");
     let at = text.find("git fetch origin ").unwrap_or_else(|| panic!("{text}"));
     // The command ends where the sentence goes on: at a space.
     Some(text[at..].split(' ').take(4).map(str::to_string).collect())

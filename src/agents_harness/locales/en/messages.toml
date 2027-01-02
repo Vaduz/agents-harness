@@ -4832,8 +4832,8 @@ source = "3824ca6d41c5"
 text = "{head}. The setting [tasks] cannot be read ({why}), so the flow of work is unknown and it does not upgrade automatically. Do not run sync --to here; tell the Organizer (the owner, in a repository without one)"
 
 [sync.auto.pr_origin_newer]
-source = "d16e3fe7569d"
-text = "{head}. The pin of {branch} on origin is {theirs}, newer than the pin of this clone. In the PR flow it does not upgrade here. If you are on {branch}, run git pull --ff-only. If you are working on an Issue's branch, do nothing; you receive it by pulling {branch} at the start of your next task"
+source = "f84eabcf1b26"
+text = "{head}. The pin of {branch} on origin is {theirs}, newer than the pin of this clone. In the PR flow it does not upgrade here. If you are on {branch}, run git pull --ff-only origin {branch}. If you are working on an Issue's branch, do nothing; you receive it by pulling {branch} at the start of your next task"
 
 [sync.auto.pr_flow]
 source = "11aea2238b42"
