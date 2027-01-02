@@ -246,6 +246,10 @@ mod tests {
         // build is not re-bundled by just git add
         // (→ docs/decisions/devtools.md#同梱ファイルの変更は-git-の-index-も見て-build-を回し直す). Not checked on a machine without git.
         let Some(index) = git_index() else {
+            crate::not_run::case(
+                "git names no index for this source tree",
+                "the rerun condition of the build",
+            );
             return;
         };
         require_pinned_layout();

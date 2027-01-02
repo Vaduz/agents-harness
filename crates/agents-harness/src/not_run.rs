@@ -87,6 +87,11 @@ fn write(kind: Kind, thing: &str, what: &str) {
     }
 }
 
+/// Why a case that takes the right to read away from a file cannot be set up. The one text for all of them, so that
+/// `check --harness` counts them in one line.
+#[cfg(test)]
+pub const READS_ANY_MODE: &str = "this user reads whatever the mode (root)";
+
 /// Says that `what` is not run because `tool` is missing.
 #[cfg(test)]
 pub fn tool(tool: &str, what: &str) {

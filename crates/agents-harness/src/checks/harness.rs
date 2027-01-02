@@ -11,23 +11,27 @@
 use std::path::Path;
 
 use super::steps::Step;
-use crate::{coverage, languages, pin, pyshlex};
+use crate::coverage::{self, measure::Missing};
+use crate::languages::{self, coverage::Coverage};
+use crate::{pin, pyshlex};
 
 /// A marker for launching cargo only in a clone that has the crate (the harness repository).
 const RUST_CRATE: &str = "crates/agents-harness/Cargo.toml";
 /// The id of the test stage when the coverage tools are present.
 const COVERAGE_STEP: &str = "rust-coverage";
-/// The one line the rust stage outputs on a machine without mise (do not turn red on a machine without the tools).
-const NO_MISE: &str = "echo 'mise が無いので、Rust のテストとチェックは実行していない'";
+/// The one line the rust stage outputs on a machine without mise (do not turn red on a machine without the tools). It
+/// begins with `— `, as the other two below do: the stage passes, and the list at the end of the run holds only such lines
+/// of a stage that passed.
+const NO_MISE: &str = "echo '— mise が無いので、Rust のテストとチェックは実行していない'";
 /// The location of the dependencies of the TypeScript decision tables. `bun install` of tests/package.json creates it,
 /// and its postinstall makes the root's node_modules a symlink to it (because the .ts files of src/agents_harness that
 /// the decision tables import look up typescript there).
 const TS_DEPS: &str = "tests/node_modules";
 /// The one line the bun stage outputs in a clone that has not installed the decision tables' dependencies. Installing
 /// needs `bun install` and a network, so the stage does not install.
-const NO_TS_DEPS: &str = "echo 'tests/node_modules が無いので、TypeScript のテストは実行していない（インストールする: cd tests && bun install）'";
+const NO_TS_DEPS: &str = "echo '— tests/node_modules が無いので、TypeScript のテストは実行していない（インストールする: cd tests && bun install）'";
 /// The one line the bun stage outputs on a machine without bun.
-const NO_BUN: &str = "echo 'bun が無いので、TypeScript のテストは実行していない'";
+const NO_BUN: &str = "echo '— bun が無いので、TypeScript のテストは実行していない'";
 
 /// The form of a stage's command.
 enum Cmd {
@@ -149,13 +153,33 @@ const TABLE: &[Entry] = &[
     entry("ts-unit", Cmd::Bun("test ./tests"), "lint"),
 ];
 
-/// Whether the single measured stage can replace the Rust test stages here: the language's coverage is on and its tools are
-/// present (→ src/agents_harness/docs/code-checks.md#カバレッジのツールと実行). The test stages run again when the tools are
-/// absent, so a machine that cannot measure still runs every test.
-fn coverage_ready(root: &Path) -> bool {
-    languages::coverage::active(root)
+/// How the Rust tests run.
+enum Measure {
+    /// Under measurement: the `rust-coverage` stage, which also judges the changed lines.
+    Measured,
+    /// Without measurement, as there is none to make: the coverage of Rust is off, or this clone has no Rust.
+    Off,
+    /// Without measurement, as a tool of it is missing. The test stage says so in the line held here: the tests run, and
+    /// the changed lines are not judged.
+    ToolMissing(String),
+}
+
+/// `found` is the coverage of Rust when it is on here, with what is missing to measure it (→
+/// src/agents_harness/docs/code-checks.md#カバレッジのツールと実行). The test stages run again when the tools are absent, so a
+/// machine that cannot measure still runs every test.
+fn measure_of(found: Option<(&Coverage, Vec<Missing>)>) -> Measure {
+    match found {
+        None => Measure::Off,
+        Some((_, missing)) if missing.is_empty() => Measure::Measured,
+        Some((spec, missing)) => Measure::ToolMissing(coverage::not_measured(spec, &missing)),
+    }
+}
+
+fn measure(root: &Path) -> Measure {
+    let rust = languages::coverage::active(root)
         .into_iter()
-        .any(|spec| spec.name == "rust" && coverage::measure::missing(root, spec).is_empty())
+        .find(|spec| spec.name == "rust");
+    measure_of(rust.map(|spec| (spec, coverage::measure::missing(root, spec))))
 }
 
 /// A stage of the harness's own checks. A stage of a subcommand launches the executable that is running now.
@@ -165,22 +189,22 @@ pub fn steps(root: &Path) -> Vec<Step> {
         .map_or_else(|| "harness".to_string(), |path| path.to_string_lossy().into_owned());
     let (bun, _) = languages::tools::resolve(root, "bun");
     let mise = pin::mise::find_mise();
-    let coverage = mise.is_some() && coverage_ready(root);
+    // Without mise no Rust test runs at all, which the stage says itself.
+    let measure = if mise.is_some() { measure(root) } else { Measure::Off };
     render(
         &exe,
         mise.as_deref(),
         Some(bun.as_str()).filter(|bun| !bun.is_empty()),
-        coverage,
+        &measure,
     )
 }
 
 /// Turns the table into stages (`exe` is the executable that the subcommand stages launch, `mise` is the mise that the
-/// rust stage launches, `bun` is the bun that the bun stage launches, and `coverage` makes the test stage the
-/// `rust-coverage` stage, which runs the tests under measurement and judges the changed lines).
+/// rust stage launches, `bun` is the bun that the bun stage launches, and `measure` says how the Rust tests run).
 ///
 /// The `rust-coverage` stage is started with the git variables (`git_env`): it reads `git diff --cached`, which must name
 /// the index of the commit being made. It drops them itself for the run it starts.
-fn render(exe: &str, mise: Option<&Path>, bun: Option<&str>, coverage: bool) -> Vec<Step> {
+fn render(exe: &str, mise: Option<&Path>, bun: Option<&str>, measure: &Measure) -> Vec<Step> {
     let own = pyshlex::quote(exe);
     let rust = |cmd: &str| match mise {
         Some(mise) => format!(
@@ -199,13 +223,21 @@ fn render(exe: &str, mise: Option<&Path>, bun: Option<&str>, coverage: bool) -> 
     TABLE
         .iter()
         .map(|entry| {
-            let measured = coverage && matches!(entry.cmd, Cmd::Tests);
+            let measured = matches!(measure, Measure::Measured) && matches!(entry.cmd, Cmd::Tests);
             Step {
                 id: if measured { COVERAGE_STEP } else { entry.id }.to_string(),
                 cmd: match entry.cmd {
                     Cmd::Rust(cmd) => rust(cmd),
                     Cmd::Tests if measured => format!("[ ! -f {RUST_CRATE} ] || {own} coverage --always --parallel"),
-                    Cmd::Tests => rust(&format!("{own} __test-run")),
+                    Cmd::Tests => match (mise, measure) {
+                        // The line comes first, and the exit code of the group is the one of the tests.
+                        (Some(mise), Measure::ToolMissing(line)) => format!(
+                            "[ ! -f {RUST_CRATE} ] || {{ echo {}; {} exec -- {own} __test-run; }}",
+                            pyshlex::quote(&format!("— {line}")),
+                            pyshlex::quote(&mise.to_string_lossy())
+                        ),
+                        _ => rust(&format!("{own} __test-run")),
+                    },
                     Cmd::Own(name) => format!("{own} {name}"),
                     Cmd::Dev(name) => format!("[ ! -f {RUST_CRATE} ] || {own} {name}"),
                     Cmd::Bun(cmd) => bun(cmd),
@@ -221,11 +253,15 @@ fn render(exe: &str, mise: Option<&Path>, bun: Option<&str>, coverage: bool) -> 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::checks::row::Row;
+    use crate::cloud_check::core::result;
+    use crate::process::test_exec::write_exec;
+    use crate::tempdir::TempDir;
 
     const EXE: &str = "/opt/x y/harness";
 
     fn rows(mise: Option<&Path>) -> Vec<Step> {
-        render(EXE, mise, None, false)
+        render(EXE, mise, None, &Measure::Off)
     }
 
     fn find<'a>(steps: &'a [Step], id: &str) -> &'a Step {
@@ -285,8 +321,8 @@ mod tests {
     #[test]
     fn the_coverage_tools_change_the_test_stage_and_only_it() {
         let mise = Some(Path::new("/home/a b/.local/bin/mise"));
-        let plain = render(EXE, mise, None, false);
-        let measured = render(EXE, mise, None, true);
+        let plain = render(EXE, mise, None, &Measure::Off);
+        let measured = render(EXE, mise, None, &Measure::Measured);
         let test = find(&plain, "rust-test");
         assert_eq!(
             test.cmd,
@@ -393,7 +429,7 @@ mod tests {
 
     #[test]
     fn bun_steps_need_the_test_dependencies() {
-        let steps = render(EXE, None, Some("/home/a b/.local/bin/bun"), false);
+        let steps = render(EXE, None, Some("/home/a b/.local/bin/bun"), &Measure::Off);
         assert_eq!(
             find(&steps, "ts-unit").cmd,
             format!(
@@ -402,5 +438,87 @@ mod tests {
         );
         // On a machine without bun, it outputs one line saying it was not run and exits with 0.
         assert_eq!(find(&rows(None), "ts-unit").cmd, NO_BUN);
+    }
+
+    /// Runs the command of a stage as `check` does, in `dir`. Gives the exit code and the lines that the two lists take from
+    /// it: the one at the end of `check --harness`, and the one `cloud-check` reads from that list.
+    fn listed(dir: &Path, step: &Step) -> (i32, Vec<String>) {
+        let done = std::process::Command::new("/bin/sh")
+            .args(["-c", &step.cmd])
+            .current_dir(dir)
+            .output()
+            .expect("sh");
+        let code = done.status.code().expect("an exit code");
+        let output = String::from_utf8_lossy(&done.stdout).into_owned();
+        let row = Row::ran(step, code, 0.0, output);
+        let list = row.notices();
+        assert_eq!(result::not_run(&list.join("\n")), list);
+        (code, list)
+    }
+
+    /// A clone that has the crate and the TypeScript dependencies, a mise and a bun that print an ordinary line, and an
+    /// executable for the stages that launch this one.
+    fn clone_with_tools() -> TempDir {
+        let dir = TempDir::new("agents-harness-check-stages-").expect("temporary directory");
+        std::fs::create_dir_all(dir.path.join("crates/agents-harness")).expect("crate directory");
+        std::fs::write(dir.path.join(RUST_CRATE), "").expect("manifest");
+        std::fs::create_dir_all(dir.path.join(TS_DEPS)).expect("dependencies");
+        for name in ["mise", "bun", "harness"] {
+            write_exec(&dir.path.join(name), "#!/bin/sh\necho ran\n");
+        }
+        dir
+    }
+
+    // Decision table: a stage that did not run adds its line to the list, and a stage that ran adds nothing.
+    #[test]
+    fn a_stage_that_did_not_run_is_in_the_list_and_one_that_ran_is_not() {
+        let dir = clone_with_tools();
+        let (exe, mise, bun) = (dir.path.join("harness"), dir.path.join("mise"), dir.path.join("bun"));
+        let (exe, bun) = (exe.to_str().expect("path"), bun.to_str().expect("path"));
+        let with_tools = render(exe, Some(&mise), Some(bun), &Measure::Off);
+        let without = render(exe, None, None, &Measure::Off);
+        let stages = ["rust-test", "rust-fmt", "rust-clippy", "ts-unit"];
+        // Passing examples: every tool is there.
+        for id in stages {
+            assert_eq!(listed(&dir.path, find(&with_tools, id)), (0, Vec::new()), "{id}");
+        }
+        // Failing examples: no mise, no bun.
+        for id in stages {
+            let (code, list) = listed(&dir.path, find(&without, id));
+            assert_eq!((code, list.len()), (0, 1), "{id}: {list:?}");
+            let missing = if id == "ts-unit" { "bun " } else { "mise " };
+            assert!(list[0].contains(id) && list[0].contains(missing), "{list:?}");
+        }
+        // Failing example: bun is there, and the dependencies of the TypeScript tests are not.
+        std::fs::remove_dir(dir.path.join(TS_DEPS)).expect("dependencies");
+        let (code, list) = listed(&dir.path, find(&with_tools, "ts-unit"));
+        assert_eq!((code, list.len()), (0, 1), "{list:?}");
+        assert!(list[0].contains(TS_DEPS), "{list:?}");
+    }
+
+    // Decision table: the tests that run without measurement because a tool of it is missing say so, with the exit code of
+    // the tests; a clone without the crate says nothing; and no tool missing or no coverage to make adds nothing.
+    #[test]
+    fn tests_that_run_without_measurement_for_a_missing_tool_say_so() {
+        let spec = &languages::coverage::COVERAGES[0];
+        assert!(matches!(measure_of(None), Measure::Off));
+        assert!(matches!(measure_of(Some((spec, Vec::new()))), Measure::Measured));
+        let measure = measure_of(Some((spec, vec![Missing::Tool])));
+        assert!(matches!(&measure, Measure::ToolMissing(line) if line.contains(spec.tool)));
+
+        let dir = clone_with_tools();
+        let (exe, mise) = (dir.path.join("harness"), dir.path.join("mise"));
+        let steps = render(exe.to_str().expect("path"), Some(&mise), None, &measure);
+        let test = find(&steps, "rust-test");
+        assert!(!test.git_env);
+        let (code, list) = listed(&dir.path, test);
+        assert_eq!((code, list.len()), (0, 1), "{list:?}");
+        assert!(list[0].contains(spec.tool), "{list:?}");
+        // Tests that fail still fail.
+        write_exec(&mise, "#!/bin/sh\nexit 3\n");
+        assert_eq!(listed(&dir.path, test).0, 3);
+        // A clone without the crate runs no test and says nothing about one.
+        std::fs::remove_file(dir.path.join(RUST_CRATE)).expect("manifest");
+        assert_eq!(listed(&dir.path, test), (0, Vec::new()));
     }
 }

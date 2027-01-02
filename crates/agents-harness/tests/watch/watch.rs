@@ -56,6 +56,12 @@ fn sigign_masks(seen: &Path) -> Vec<u64> {
         .collect()
 }
 
+#[cfg(not(target_os = "linux"))]
+#[test]
+fn once_ignores_sigpipe_is_looked_at_only_on_linux() {
+    crate::common::not_run::case("not Linux", "the SIGPIPE of watch --once");
+}
+
 #[cfg(target_os = "linux")]
 #[test]
 fn once_ignores_sigpipe_so_a_codex_that_ended_first_is_an_error_and_not_the_end() {
