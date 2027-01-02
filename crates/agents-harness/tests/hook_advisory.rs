@@ -9,7 +9,8 @@
 //! git settings are not read.
 //!
 //! The cases are in the files under tests/hook_advisory/, one file for each hook: `session_stop`, `post_format`,
-//! `instructions_loaded`, `session_start`, `session_start_tools` and `session_start_remote`. The helpers that several files share, and
+//! `instructions_loaded`, `session_start`, `session_start_tools` and `session_start_remote`, and `install_record` for what
+//! the two cloud hooks keep for `session-start` after `/clear`. The helpers that several files share, and
 //! the cases that run two hooks in one scene, are in this file. Cargo builds the test executable `hook_advisory` from this
 //! file alone, so the files below are modules of it, not executables of their own.
 
@@ -24,6 +25,7 @@ use std::process::Output;
 // The files are under tests/hook_advisory/ (a `mod` in this file would look for them in tests/).
 #[path = "hook_advisory"]
 mod cases {
+    mod install_record;
     mod instructions_loaded;
     mod post_format;
     mod session_role;

@@ -232,7 +232,9 @@ number on GitHub.
   delivered settings do not hold the key, so each repository decides. The official documents do not say whether the setting reaches a
   footer that the platform adds when it makes a pull request (read on 2027-01-02). Pull requests of cloud sessions of a repository that
   committed the setting carried a footer with a link without a session id (`https://claude.ai/code`), seen on pull requests of 2027-01-01
-  and 02. No comparison without the setting was made.
+  and 02. In a repository without the setting, the body of one pull request got a footer with the full address of the session. The
+  footer of comments that the same session posted with `gh api` had no id (report of a derived repository, Claude Code 2.1.358,
+  2027-01-03). This is one observation and does not confirm that the setting changes the footer.
 
 # Review and acceptance
 
