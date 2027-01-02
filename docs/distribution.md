@@ -225,8 +225,8 @@ bootstrap が 2 つのフックの開始時に clone の git ディレクトリ�
 [docs/decisions/hooks.md / クラウドのセッションの開始で準備できなかった分はエージェントにも伝える](./decisions/hooks.md#クラウドのセッションの開始で準備できなかった分はエージェントにも伝える)）。
 
 - `[node] install` は、`session-start-remote` が実行しても `session-start-tools` が実行しても、同じ 1 行（理由と、手動で実行する
-  コマンド）を出す。`session-start-remote` は、フックの timeout（600 秒）より短い 570 秒で打ち切り、コマンドが失敗しても終了コード 0 で
-  終わる。
+  コマンド）を出す。`session-start-remote` は、フックの timeout（600 秒）より短い 570 秒から bootstrap がかけた秒数を引いた時間で
+  打ち切り、コマンドが失敗しても終了コード 0 で終わる。
 - `session-start-tools` は、linter とカバレッジのツールと文書の検索の辞書の失敗の行と、`[[phase.session_start]]` の警告の 1 行目を
   入れる。失敗した行には、そのコマンドを手動で実行するコマンドとして付ける。コマンドの出力は入れない。
 - うまくいった開始は、文脈に何も加えない。クラウドでないセッションの出力は変わらない。
@@ -234,7 +234,7 @@ bootstrap が 2 つのフックの開始時に clone の git ディレクトリ�
   知る。
 
 開始時に `harness` を起動できた場合（cache されたコンテナなど）は、残った印を読まないので、同じ内容は 2 回出ない。bootstrap は
-自分がかけた秒数も渡し、`session-start-tools` は自分の時間の予算から引く。クラウドのセッションでは、bootstrap は mise のある
+自分がかけた秒数も渡し、`session-start-tools` と `session-start-remote` は自分の時間の予算から引く。クラウドのセッションでは、bootstrap は mise のある
 ディレクトリを `harness` の PATH の後ろに加える。
 
 クラウドの環境のネットワークの設定は、次の host を許可する必要がある。既定の許可の一覧（Limited で package manager を許可した形）には

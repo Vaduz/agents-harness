@@ -95,15 +95,16 @@ const INSTALL_TIMEOUT: u64 = 540;
 const HOOK_BUDGET: u64 = 570;
 /// Minimum seconds kept for the installation.
 const INSTALL_FLOOR: u64 = 30;
-/// The seconds the bootstrap spent before it launched this hook (set in a cloud session only, where it installs mise and the declared tools and builds). They count
-/// against the timeout of the hook, so they are taken off its budget.
+/// The seconds the bootstrap spent before it launched this hook or `session-start-remote` (set in a cloud session only, where it
+/// installs mise and the declared tools and builds). They count against the timeout of the hook, so they are taken off its budget.
 const BOOTSTRAP_SECONDS_ENV: &str = "AGENTS_HARNESS_BOOTSTRAP_SECONDS";
 /// The start of the paths of the marks that a hook has not reached the harness; the name of the hook ends the path. The
 /// bootstrap holds it, and sets it only in a cloud session whose harness was not there at the start (so that a mark a cached
 /// container keeps is not read as one of this start).
 const MISSED_ENV: &str = "AGENTS_HARNESS_MISSED";
 
-/// The seconds left of `HOOK_BUDGET` after the ones the bootstrap says it spent.
+/// The seconds left of `HOOK_BUDGET` after the ones the bootstrap says it spent. `session-start-remote`, which has the same
+/// timeout in the wiring, takes its limit from here too.
 fn budget_after(spent: Option<&str>) -> u64 {
     HOOK_BUDGET.saturating_sub(spent.and_then(|text| text.parse().ok()).unwrap_or(0))
 }
@@ -117,6 +118,11 @@ fn take_mark(marks: Option<&OsString>, hook: &str) -> bool {
     })
 }
 
+/// The seconds this hook or `session-start-remote` has for its work, after what the bootstrap spent.
+pub(super) fn hook_budget() -> u64 {
+    budget_after(std::env::var(BOOTSTRAP_SECONDS_ENV).ok().as_deref())
+}
+
 pub fn main() -> i32 {
     let advisory = Advisory::load();
     let payload = util::read_payload();
@@ -124,7 +130,7 @@ pub fn main() -> i32 {
         return 0;
     };
     let started = Instant::now();
-    let total = budget_after(std::env::var(BOOTSTRAP_SECONDS_ENV).ok().as_deref());
+    let total = hook_budget();
     let pointed = githooks::ensure(&root);
     // The automatic raise (the sync that raises, and the commit including the pre-commit check) is finished within the
     // budget that leaves the minimum for the installation (→
@@ -281,6 +287,31 @@ mod tests {
         // Passing example: its own mark, once.
         assert!(take_mark(Some(&start), "session-start"));
         assert!(!take_mark(Some(&start), "session-start"));
+    }
+
+    // Passing example: the budget stays under the timeout of both wirings, since a hook the host cuts off tells nothing.
+    // Failing example: a wiring that names neither hook would leave nothing to compare.
+    #[test]
+    fn the_budget_ends_before_the_host_cuts_a_start_hook_off() {
+        let wiring = crate::data::text("wiring/claude-settings.json").expect("the bundled wiring");
+        let wiring: serde_json::Value = serde_json::from_str(wiring).expect("json");
+        for name in ["session-start-tools", "session-start-remote"] {
+            let timeout = wiring["hooks"]["SessionStart"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .flat_map(|block| block["hooks"].as_array().into_iter().flatten())
+                .find(|hook| {
+                    hook["command"]
+                        .as_str()
+                        .is_some_and(|line| line.ends_with(&format!(" {name}")))
+                })
+                .and_then(|hook| hook["timeout"].as_u64());
+            assert!(
+                timeout.is_some_and(|timeout| HOOK_BUDGET + 30 <= timeout),
+                "{name}: {timeout:?}"
+            );
+        }
     }
 
     // The bootstrap writes the names of the two variables; this fails when the two sides differ.

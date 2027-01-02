@@ -1,7 +1,7 @@
 //! Decision table for the `session-start-remote` hook.
 
 use crate::common::{self, Scratch, bare_path, git_tree, text, write};
-use crate::run_hook;
+use crate::{context, run_hook};
 use serde_json::json;
 use std::path::Path;
 
@@ -113,32 +113,31 @@ fn start_remote_tells_the_agent_of_an_install_that_did_not_complete() {
     assert_eq!((status, out.as_str()), (0, ""), "{err}");
 }
 
-/// The limit of this hook stays under the timeout of the wiring: a hook the host cuts off tells nothing.
+/// What the bootstrap spent comes off the limit of the command. Failing example: nothing left, so the command is not run
+/// and the line says so. Passing example: with the time left, the same command runs and nothing is said.
 #[test]
-fn start_remote_cuts_the_install_off_before_the_host_cuts_the_hook_off() {
-    let wiring = std::fs::read_to_string(common::repo_root().join("src/agents_harness/wiring/claude-settings.json"))
-        .expect("wiring");
-    let wiring: serde_json::Value = serde_json::from_str(&wiring).expect("json");
-    let timeout = wiring["hooks"]["SessionStart"]
-        .as_array()
-        .into_iter()
-        .flatten()
-        .flat_map(|block| block["hooks"].as_array().into_iter().flatten())
-        .find(|hook| {
-            hook["command"]
-                .as_str()
-                .is_some_and(|line| line.ends_with(" session-start-remote"))
-        })
-        .and_then(|hook| hook["timeout"].as_u64());
-    let source =
-        std::fs::read_to_string(common::repo_root().join("crates/agents-harness/src/hooks/session_start_remote.rs"))
-            .expect("source");
-    let limit = source
-        .lines()
-        .find_map(|line| line.strip_prefix("const INSTALL_TIMEOUT: u64 = "))
-        .and_then(|rest| rest.trim_end_matches(';').parse::<u64>().ok());
-    assert!(
-        limit.zip(timeout).is_some_and(|(limit, timeout)| limit + 30 <= timeout),
-        "{limit:?} {timeout:?}"
+fn start_remote_takes_the_time_of_the_bootstrap_off_the_limit_of_the_install() {
+    let scratch = Scratch::new("start-remote-spent");
+    let root = git_tree(&scratch, &[]);
+    write(
+        &root,
+        ".config/agent-harness.toml",
+        "[node]\nenabled = true\ninstall = \"echo ran >&2\"\n",
     );
+    let payload = json!({"cwd": root.display().to_string()});
+    for (spent, runs) in [("565", false), ("100", true)] {
+        let env = vec![
+            ("CLAUDE_CODE_REMOTE", "true".to_string()),
+            ("AGENTS_HARNESS_BOOTSTRAP_SECONDS", spent.to_string()),
+        ];
+        let done = run_hook(&root, "session-start-remote", &payload, &env);
+        let (line, err) = (context(&done), text(&done.stderr));
+        assert_eq!(err.lines().any(|line| line == "ran"), runs, "{spent}: {err}");
+        assert_eq!(
+            line.contains("時間が残っていないので実行していない"),
+            !runs,
+            "{spent}: {line}"
+        );
+        assert_eq!(line.is_empty(), runs, "{spent}: {line}");
+    }
 }

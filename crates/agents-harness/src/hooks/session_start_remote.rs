@@ -32,9 +32,6 @@ use crate::{languages, msg};
 
 /// The seconds under which `install_within` does not start the command.
 const LEAST_SECONDS: u64 = 10;
-/// The seconds this hook gives the command: under the timeout of the wiring (600 s), which discards the output of a hook
-/// it cuts off.
-const INSTALL_TIMEOUT: u64 = 570;
 
 /// The `[node] install` command of this clone. Empty when there is none or node is disabled.
 fn install_command(root: &Path) -> String {
@@ -73,7 +70,8 @@ pub fn main() -> i32 {
         );
         return 0;
     }
-    let line = install_within(root, INSTALL_TIMEOUT);
+    // Under the timeout of the wiring, which discards the output of a hook it cuts off; what the bootstrap spent counts too.
+    let line = install_within(root, super::session_start_tools::hook_budget());
     if line.is_empty() {
         return 0;
     }
