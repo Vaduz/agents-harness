@@ -167,8 +167,8 @@ en_hash = "5128a49992c7"
 file = "docs/install.md"
 ja = "ハーネスの-cli-を入れる"
 en = "install-the-harness-cli"
-ja_hash = "6847a0380f31"
-en_hash = "5847c15c37d4"
+ja_hash = "bc9ce8c29194"
+en_hash = "61d0e34a322c"
 
 [[section]]
 file = "docs/install.md"
