@@ -51,6 +51,10 @@
 //! are what was true when the session started (a dirty tree after a compaction is mostly the session's own work, so its sentence would be wrong), and the collection of
 //! the conversation record keeps to `startup|resume`.
 //!
+//! In a cloud session, `clear` also writes back to the environment file of the new conversation what `[node] install` had
+//! written to it at the start of the session, and says so when the command had not completed then (→
+//! `crates/agents-harness/src/hooks/install_record.rs`).
+//!
 //! When there is nothing, it stays silent.
 //!
 //! This hook does not point the git hook location (core.hooksPath) of a new clone. That is done by
@@ -66,6 +70,7 @@ use std::os::unix::net::UnixStream;
 use std::path::{Path, PathBuf};
 
 use super::util::{self, Advisory};
+use crate::pin::mise::in_cloud_session;
 use crate::restart::record;
 use crate::tmux_server;
 use crate::{config, git_status, githooks, msg, pin, process};
@@ -258,13 +263,17 @@ pub fn main() -> i32 {
         return 0;
     };
     // After a compaction, and after `/clear` (a new conversation in the same process), only the sentence about the working files and the notes for a session with a role are given again (the reason is in the header).
-    if matches!(util::text(&payload, "source").as_str(), "compact" | "clear") {
-        return util::finish(util::emit(
-            "SessionStart",
-            &join(&tmp_note(&advisory, &root, &payload), &role_notes(&root)),
-            "",
-            "",
-        ));
+    let source = util::text(&payload, "source");
+    if matches!(source.as_str(), "compact" | "clear") {
+        // The conversation after `/clear` has an empty environment file: a cloud session gets back what `[node] install` wrote
+        // at its start. After a compaction the shell keeps what it had.
+        let prepared = if source == "clear" && in_cloud_session() {
+            super::install_record::replay(&root)
+        } else {
+            String::new()
+        };
+        let notes = join(&tmp_note(&advisory, &root, &payload), &role_notes(&root));
+        return util::finish(util::emit("SessionStart", &join(&notes, &prepared), &prepared, ""));
     }
     let (context, for_person) = at_start(&advisory, &root, &payload);
     util::finish(util::emit("SessionStart", &context, &for_person, ""))

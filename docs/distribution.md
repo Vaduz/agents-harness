@@ -227,6 +227,10 @@ bootstrap が 2 つのフックの開始時に clone の git ディレクトリ�
 - `[node] install` は、`session-start-remote` が実行しても `session-start-tools` が実行しても、同じ 1 行（理由と、手動で実行する
   コマンド）を出す。`session-start-remote` は、フックの timeout（600 秒）より短い 570 秒から bootstrap がかけた秒数を引いた時間で
   打ち切り、コマンドが失敗しても終了コード 0 で終わる。
+- `[node] install` には、`CLAUDE_ENV_FILE` として専用のファイルを渡し、内容をフックの環境ファイルに追記して、結果と一緒に記録する。
+  `/clear` の後の会話は環境ファイルが空になるので、`session-start` が記録の行を追記し、開始の時点で終わっていなかったときは知らせる。
+  コマンドは実行し直さない。`[[phase.session_start]]` の行が書いた環境は戻さない（→
+  [docs/decisions/hooks.md / クラウドの /clear の後はセッションの開始で [node] install が書いた環境を戻す](./decisions/hooks.md#クラウドの-clear-の後はセッションの開始で-node-install-が書いた環境を戻す)）。
 - `session-start-tools` は、linter とカバレッジのツールと文書の検索の辞書の失敗の行と、`[[phase.session_start]]` の警告の 1 行目を
   入れる。失敗した行には、そのコマンドを手動で実行するコマンドとして付ける。コマンドの出力は入れない。
 - うまくいった開始は、文脈に何も加えない。クラウドでないセッションの出力は変わらない。

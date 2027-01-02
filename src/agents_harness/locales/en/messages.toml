@@ -3375,6 +3375,30 @@ text = "{path} does not define {name}, and no other tracked file does. It was re
 source = "8a0345499515"
 text = "{path} does not define {name}. It is defined in {places}: correct the file name in this mention"
 
+[install_record.no_env_file]
+source = "fc898487456a"
+text = "CLAUDE_ENV_FILE is not set"
+
+[install_record.none]
+source = "ca08fec2d6bd"
+text = "There is no record that the start of this session ran [node] install. If it has not been run, run it by hand: {install}"
+
+[install_record.not_appended]
+source = "0201bd07937b"
+text = "Cannot append the environment that [node] install wrote to the environment file of the hook: {err}"
+
+[install_record.not_completed]
+source = "277e9f388b5f"
+text = "[node] install had not completed when this session started ({why}). If it has not been run since, run it by hand: {install}"
+
+[install_record.not_ended]
+source = "105f04a2a0a8"
+text = "it had not ended"
+
+[install_record.not_restored]
+source = "9fafacff9523"
+text = "Cannot give back to the shell of this conversation the environment that [node] install wrote at the start of the session ({err}). Set the PATH entries and variables you need in each command. The command of the start: {install}"
+
 [markup.allowed]
 source = "466c4eb3f10e"
 text = "headings (# / ## / ###), lists, numbered lists, inline code, code blocks and links"
