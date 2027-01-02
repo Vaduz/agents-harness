@@ -326,7 +326,7 @@ build に関する決定を残す。手順の本文は `docs/development.md`・`
   - `TMUX_TMPDIR`・`CODEX_HOME`: 替える（決定のとおり）。
   - `XDG_RUNTIME_DIR`: `harness` の session-start の hook が、他のセッションの数を `$XDG_RUNTIME_DIR/cc-socks/*.sock` に接続して数える。
     無いと `/run/user/<uid>/cc-socks` を読むので、隔離した環境でも、実運用のセッションの socket に接続して数える（読むだけで、書かない）。
-    隔離した Claude 自身が socket を登録する場所は測っていない。替えない。
+    替える（下の「追補（`XDG_RUNTIME_DIR`）」）。
   - `CARGO_HOME`・`NODE_PATH`・`LLVM_*`: 開発の道具が読む変数で、隔離した測定では使わない。`GITHUB_TOKEN`: 渡さない（隔離した環境から
     GitHub へ書かない）。`PATH`・`TERM`: 渡す。
   測った条件（2026-11-11、dev ビルド、tmux は使わず、環境を `env -i` で組み、`CODEX_THREAD_ID` と `CLAUDE_CODE_SESSION_ID` を与えて sandbox の中の
@@ -339,6 +339,24 @@ build に関する決定を残す。手順の本文は `docs/development.md`・`
   `$ISO/tmp/agents-harness-<uid>/outbox/` の下にでき、実運用の送り箱の一覧は増えなかった。`TMPDIR` を渡さないと、同じディレクトリへの
   書き込みは `Read-only file system` で断られた。sandbox は、`TMPDIR` の変数が指すディレクトリを書ける範囲に入れる。`TMPDIR` を渡した形でも、
   `$HOME`（作業するディレクトリと `TMPDIR` の外）への書き込みは断られた。
+- 追補（`XDG_RUNTIME_DIR`）: 上の追補（`TMPDIR`）の時点では、隔離した Claude がソケットを作る場所を測っておらず、替えていなかった。
+  隔離した環境で `hook session-start` が、ユーザのセッションを含めて 5 個と数えた。`XDG_RUNTIME_DIR` を `$SOCK/run`（モード 700）に
+  替える。手順では、片付けで、隔離したソケットがこのディレクトリにあり、同じ名前がユーザのディレクトリに無いことを確認する。
+  測った条件は 2027-01-03、Claude Code 2.1.358、tmux 3.4、WSL2、認証を渡さない形で、隔離した Claude を 2 つ起動した。代わりの API に
+  `ListAgents` の `tool_use` を返させて一覧を読んだ（`SendMessage` は実行していない）。
+  - 変数を渡さないとき: Claude のソケットは `$TMPDIR/cc-socks/<pid>.sock` にできた（`sessions/<pid>.json` の `messagingSocketPath` と
+    `ss -xlp`）。`hook session-start` が読むディレクトリとは別で、ユーザのセッションを数え、隔離したセッションは数えない。
+  - `$SOCK/run` を渡したとき: Claude のソケットは `$SOCK/run/cc-socks/` にできた。`hook session-start` は「このセッションを含めて 2 個」と出した。
+  - どちらでも、隔離した Claude の `ListAgents` には隔離したもう 1 つのセッションだけが出て、ユーザのセッションの `ListAgents` に隔離した
+    セッションは出ず、`/run/user/<uid>/cc-socks` のファイルの名前・inode・更新時刻は前後で同じだった。
+  - `harness sessions` と `harness watch` は `HOME` の下の記録と tmux を読み、`harness message` は同じ一覧から宛先を解決する。
+    ソケットのディレクトリを読むのは `hook session-start` だけである（コードを読んで確認した）。
+  - Codex: 手順では認証を渡す方式でだけ起動するので、応答する Codex のソケットは測っていない。同じ日に codex-cli 0.180.0 を認証なしで
+    起動し、サインインの選択の画面の時点では、隔離した `HOME` と `CODEX_HOME` にソケットは無く、`ss -xlp` にも Codex の行が無かった。
+  - 同じ環境で、隔離した 1 つ目のセッションから 2 つ目への `harness message send` は、2 つ目のペインに通知の行が入力された。
+  - 測っていないもの: token を渡す方式の `ListAgents`。ユーザのアカウントの token なので、ソケットでない経路のセッション（クラウドと
+    Remote Control）が出るかは分からない。
+  - 却下した案: `$ISO` の下のディレクトリを渡す案（ソケットのパスの長さの上限）。
 - 追補（手順の文書から移した点）:
   - tmux の socket のパスが 107 バイトを超えると接続できない（`File name too long`）。このため socket は、`TMPDIR` とは別の短いディレクトリ
     （`/tmp` の下）に置く。

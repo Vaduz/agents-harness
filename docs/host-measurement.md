@@ -28,7 +28,7 @@ restart・watch・sessions・message などの測定で、実物の Claude と C
 # 隔離する対象
 
 下の `iso` という関数が、隔離した環境でコマンドを実行する。`iso` は `env -i` で環境変数を全部外してから、必要なものだけを渡す。
-`TMUX`・`AGENT_ROLE`・`CLAUDE_*`・`CODEX_*` が測定のセッションに入るのを防ぐためである。隔離するのは次の 5 つ。
+`TMUX`・`AGENT_ROLE`・`CLAUDE_*`・`CODEX_*` が測定のセッションに入るのを防ぐためである。隔離するのは次の 6 つ。
 
 ## HOME と CODEX_HOME
 
@@ -58,6 +58,16 @@ restart・watch・sessions・message などの測定で、実物の Claude と C
 `TMUX_TMPDIR` を短いディレクトリにして、隔離した tmux のサーバをそこに作る。`harness sessions` も同じ `TMUX_TMPDIR` で、そのサーバのペインを読む。
 ソケットのパスが長すぎると接続できないので、scratchpad の下でなく、`/tmp` の直下の短いディレクトリにする。`TMPDIR` のディレクトリとは別にする。
 
+## XDG_RUNTIME_DIR
+
+`XDG_RUNTIME_DIR` を、tmux のソケットと同じ短いディレクトリの下（`$SOCK/run`）にして渡す。`ISO` のディレクトリの下にはしない。ソケットのパスには
+長さの上限がある。
+
+`harness hook session-start` は、ほかのセッションの数を `$XDG_RUNTIME_DIR/cc-socks` のソケットに接続して数え、変数が無いと
+`/run/user/<uid>/cc-socks` を読む。渡さないと、隔離した環境でもユーザのセッションに接続して数える。Claude は、変数があると
+`$XDG_RUNTIME_DIR/cc-socks` に自分のソケットを作る（→
+[docs/decisions/devtools.md / 実物のエージェントを測るときは HOME と CODEX_HOME と tmux のサーバを分ける](./decisions/devtools.md#実物のエージェントを測るときは-home-と-codex_home-と-tmux-のサーバを分ける)）。
+
 # 準備
 
 両方の方式で、最初に実行する。認証のファイルは読まない。
@@ -78,8 +88,8 @@ restart・watch・sessions・message などの測定で、実物の Claude と C
 ISO=/path/to/scratchpad/isolated               # HOME と CODEX_HOME を置くディレクトリ（絶対パス）
 SOCK=$(mktemp -d /tmp/isolated-tmux.XXXXXX)    # tmux のソケットのディレクトリ
 ISO_SOCK="$SOCK/tmux-$(id -u)/default"         # TMUX_TMPDIR=$SOCK のサーバのソケット。-S で指定する
-mkdir -p "$ISO/home" "$ISO/codex" "$ISO/tmp" "$ISO/work" "$SOCK/tmux-$(id -u)"
-chmod 700 "$ISO" "$SOCK/tmux-$(id -u)"
+mkdir -p "$ISO/home" "$ISO/codex" "$ISO/tmp" "$ISO/work" "$SOCK/tmux-$(id -u)" "$SOCK/run"   # run は XDG_RUNTIME_DIR
+chmod 700 "$ISO" "$SOCK/tmux-$(id -u)" "$SOCK/run"
 git -C "$ISO/work" init -q                     # Codex は git の clone でだけ、信頼の確認を出す
 
 # 測定の前の、ユーザの設定のハッシュと、実運用の送り箱の一覧。片付けで比較する
@@ -159,7 +169,7 @@ jq -n --arg work "$ISO/work" '{hasCompletedOnboarding: true, theme: "dark", proj
   > "$ISO/home/.claude.json"
 
 iso() { env -i PATH="$PATH" TERM=xterm-256color HOME="$ISO/home" CODEX_HOME="$ISO/codex" TMPDIR="$ISO/tmp" \
-  TMUX_TMPDIR="$SOCK" ANTHROPIC_BASE_URL="http://127.0.0.1:$(cat "$ISO/port")" ANTHROPIC_AUTH_TOKEN=stand-in \
+  TMUX_TMPDIR="$SOCK" XDG_RUNTIME_DIR="$SOCK/run" ANTHROPIC_BASE_URL="http://127.0.0.1:$(cat "$ISO/port")" ANTHROPIC_AUTH_TOKEN=stand-in \
   CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 "$@"; }
 
 { typeset -p ISO SOCK ISO_SOCK BEFORE OUTBOX_BEFORE API_PID; typeset -f iso; } > "$ISO/env.sh"
@@ -195,7 +205,7 @@ ISO_TOKEN=$(jq -r .claudeAiOauth.accessToken ~/.claude/.credentials.json)
 AUTH_BEFORE=$(sha256sum ~/.codex/auth.json)
 
 iso() { env -i PATH="$PATH" TERM=xterm-256color HOME="$ISO/home" CODEX_HOME="$ISO/codex" TMPDIR="$ISO/tmp" \
-  TMUX_TMPDIR="$SOCK" CLAUDE_CODE_OAUTH_TOKEN="$ISO_TOKEN" "$@"; }
+  TMUX_TMPDIR="$SOCK" XDG_RUNTIME_DIR="$SOCK/run" CLAUDE_CODE_OAUTH_TOKEN="$ISO_TOKEN" "$@"; }
 
 iso tmux -S "$ISO_SOCK" new-session -d -s m -x 180 -y 50 -c "$ISO/work" sh
 
@@ -273,6 +283,8 @@ diff <(echo "$OUTBOX_BEFORE") <(ls /tmp/agents-harness-$(id -u)/outbox 2>&1)
 ls "$ISO/tmp/agents-harness-$(id -u)/outbox"
 grep -c "$ISO" ~/.claude.json ~/.codex/config.toml ~/.claude/history.jsonl ~/.codex/history.jsonl
 grep -rl "$ISO" ~/.codex/sessions | head -1
+ls "$SOCK/run/cc-socks"
+ls "$SOCK/run/cc-socks" | while read -r s; do [ ! -e "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/cc-socks/$s" ] || echo "ユーザのディレクトリにある: $s"; done
 ```
 
 期待する出力は次のとおり。2 行目は、token を渡す方式だけで出る。
@@ -282,6 +294,9 @@ grep -rl "$ISO" ~/.codex/sessions | head -1
 - `ls` は、隔離した Codex のメッセージを出す。Codex を起動していないときは、ディレクトリが無いというエラーになる。
 - `grep -c` は全部 0。
 - `grep -rl` は何も出ない。
+- `ls "$SOCK/run/cc-socks"` は、動いている隔離した Claude の数だけ `<pid>.sock` を出す。最後の行は何も出ない。Claude が動いているのに `ls` に
+  ソケットが無いときは、ソケットが別のディレクトリに作られている。ユーザのディレクトリのファイルは、ユーザのセッションの開始と終了で
+  増減するので、一覧を前後で比較しない。
 
 これと違うときは、ユーザの設定に書き込みがあった可能性がある。ユーザのファイルは自分で直さず、違いをユーザに報告する。
 `ISO` のディレクトリは削除せずに残し、下の tmux のサーバとプロセスの終了だけを行う。ユーザのほかのセッションも
@@ -357,7 +372,9 @@ pgrep -f "^<ISO の絶対パス>/codex/packages/"
 - token を渡す方式では、初回の確認（テーマ・信頼）が出る。Claude の auto mode の案内は、どちらの方式でも出ることがある。
 - Claude の認証のファイルが無いので、`harness watch` の Claude のクォータは `cannot read credentials` になる。token を渡す方式では、
   Codex のクォータは隔離した `auth.json` で読める。
-- 隔離したセッションは ListAgents に出ない。`harness message` の宛先にも出ない（宛先は `harness sessions` と同じ一覧から解決する）。
+- 認証情報を渡さない方式では、隔離した Claude の ListAgents には隔離したセッションだけが出る。token を渡す方式の一覧は測っていない。
+  ユーザのアカウントのクラウドと Remote Control のセッションが出ても、`SendMessage` を送らない。
+- 隔離したセッションは、ユーザの環境の ListAgents に出ない。`harness message` の宛先にも出ない（宛先は `harness sessions` と同じ一覧から解決する）。
 - ユーザの環境で `harness sessions` を実行しても、隔離したセッションの行は出ない（`HOME` が違う行を除くため）。`/proc` の無い macOS では
   `HOME` を読めないので出る（→
   [docs/decisions/events.md / セッションの一覧は、プロセスの HOME が違う走査の行を除き、分からないものは載せる](./decisions/events.md#セッションの一覧はプロセスの-home-が違う走査の行を除き分からないものは載せる)）。
