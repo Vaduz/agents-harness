@@ -174,6 +174,7 @@ Organizer からの本文が、クラウドのセッションの Worker（名前
 他の節の手順（`harness message`・SendMessage・通知・`harness tasks brief`・担当の記録・clone の作業用のディレクトリの引き継ぎ）は使わない。
 
 - 指示は、このセッションへのメッセージとして届く。割り当ての本文と、`Organizer から返します` の本文は、Organizer の指示として扱う。
+- このセッションには冒頭の知らせが無い。書く言語・作業の流れ・push の前のチェックは、割り当ての本文が示す。
 - 始める前に `git fetch origin` を実行し、branch `issue-<Issue 番号>` を `origin/<既定のブランチ>` から切ってから、役割の文書とコードを読む。
   clone は既定のブランチの先頭より古いことがあり、環境が `claude/…` の branch を作ることがある。
 - `gh pr`・`gh issue` は使えないので、`src/agents_harness/docs/multi-agent.md` の「GraphQL を使えない環境」の形で実行する。PR を出し、Issue に完了サマリをコメントする。
@@ -191,7 +192,9 @@ Organizer からの本文が、クラウドのセッションの Worker（名前
   - この行が権限を外すのは、直後の 1 つのコマンドだけである。`&&` でつなぐときは、チェックと `git commit` のそれぞれの前に書く。
   - `<コマンド>` は引用符で 1 つの文字列にせず、`bash -c` にも渡さない。guard は引用符の中の文字列を読まない。
   - `setpriv` が無いか、このオプションを受け付けないときは、そのまま実行し、root が原因でチェックが失敗するときは `--blocked` で報告する。
-- マシンは回収されることがあるので、作業は push して残す。
+- マシンは回収されることがあるので、push の前のチェックが通った commit は push して残す。
+- チェックが終わる前に push しない。background で実行したときも、終了を待ってからターンを終える。platform の Stop フックが先に push を
+  求めても、チェックの終了コード 0 を確認してから push する。
 - セッションの id とアドレスを、commit・PR・comment・ファイルに書かない。
 
 # 報告の前に自分で見ること

@@ -606,7 +606,7 @@ the reasons and the measured values are in agents-harness's decision record task
 - `pr_checks = "cloud"` needs an environment where the harness can start in a cloud session. Write in `[node] install` the
   installation of what a new container lacks; `cloud-check` runs it after it has checked out the commit and before
   `push_check`.
-- When the value of `push_check` cannot be read, the session start notice tells the reason and has the Worker ask the
+- When the value of `push_check` cannot be read, the session start notice (for a cloud Worker, the text of the assignment) tells the reason and has the Worker ask the
   Organizer.
 - A session with a role is told by the session start notice the flow of this repository and, in the PR flow, the check
   a Worker runs before a push. The role prompts refer to that notice and do not write the default value.

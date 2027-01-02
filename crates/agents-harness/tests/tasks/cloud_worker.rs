@@ -188,6 +188,16 @@ fn a_cloud_worker_goes_from_the_assignment_to_the_acceptance() {
         sent[0].contains(BODY.trim().lines().last().unwrap()) && sent[0].contains("tasks report 712 --mark"),
         "{sent:?}"
     );
+    // What a session of this machine is told at its start is in the text, and so are the sentences the role cannot say. With no values written, these are the defaults.
+    for part in [
+        "Languages to write in",
+        "Check before a push ([tasks] push_check): .agents/harness/bin/bootstrap check.",
+        "Pushing the branch issue-712",
+        "read \".agents/harness/bin/bootstrap <command>\"",
+        "2 minutes",
+    ] {
+        assert!(sent[0].contains(part), "{part}: {sent:?}");
+    }
     assert_eq!(events(&cloud.pr.world)[0]["worker"], 1001);
     // The Issue cannot go to a Worker of this machine, and the Worker takes no second Issue.
     cloud.organizer("tasks assign 712 --worker 2", 1);
@@ -278,6 +288,7 @@ fn a_cloud_worker_goes_from_the_assignment_to_the_acceptance() {
     cloud.organizer("tasks assign 713 --worker cloud-1", 0);
     let sent = cloud.sent();
     assert_eq!(sent[sent.len() - 2], "/clear", "{sent:?}");
+    assert!(sent[sent.len() - 1].contains("Check before a push"), "{sent:?}");
     // `reject` of a session that is gone records nothing either; a withdrawn task lets the Worker be removed.
     fs::write(cloud.state.join("gone"), "").unwrap();
     let lines = events(&cloud.pr.world).len();
@@ -567,4 +578,37 @@ fn workers_list_follows_the_cloud_records_through_set_aside_and_adopt() {
     let listed = cloud.organizer("workers list", 0);
     assert!(listed.contains("cloud-1") && listed.contains("712"), "{listed}");
     cloud.organizer("workers remove --worker cloud-1 --check", 1);
+}
+
+/// A repository with other values shows those, in the text `--check` prints and in the text sent: the languages, and a check of its own. A check that cannot be read is said, and not left out.
+#[test]
+fn the_assignment_names_the_values_of_the_repository() {
+    const OTHER: &str = "[launch]\nmax_cloud_workers = 1\n\n[language]\nrepository = \"ja\"\nmessage = \"en\"\nworker_reply = \"en\"\ngithub = \"en\"\n\n[tasks]\npush_check = [\"make\", \"check all\"]\n";
+    const BROKEN: &str = "[launch]\nmax_cloud_workers = 1\n\n[tasks]\npush_check = []\n";
+    let Some(cloud) = Cloud::with("cloud-worker-values", OTHER) else {
+        return;
+    };
+    cloud.organizer("workers add --cloud", 0);
+    let planned = cloud.organizer("tasks assign 712 --worker cloud-1 --check", 0);
+    cloud.organizer("tasks assign 712 --worker cloud-1", 0);
+    for text in [planned, cloud.sent().remove(0)] {
+        assert!(
+            text.contains("in English (en)") && text.contains("documents in Japanese (ja)"),
+            "{text}"
+        );
+        assert!(
+            text.contains("make 'check all'") && !text.contains("bootstrap check."),
+            "{text}"
+        );
+    }
+    let Some(cloud) = Cloud::with("cloud-worker-no-check", BROKEN) else {
+        return;
+    };
+    cloud.organizer("workers add --cloud", 0);
+    cloud.organizer("tasks assign 712 --worker cloud-1", 0);
+    let text = cloud.sent().remove(0);
+    assert!(
+        text.contains("--question") && text.contains("cannot be read") && !text.contains("Check before a push (["),
+        "{text}"
+    );
 }
