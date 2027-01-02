@@ -119,8 +119,16 @@ fn only_this_repository_runs_the_script() {
             .get("phase")
             .and_then(|phase| phase.get("session_start"))
             .and_then(toml::Value::as_array)
-            .is_some_and(|rows| rows.iter().any(|row| row["args"][0].as_str() == Some(SCRIPT)))
+            .and_then(|rows| rows.iter().find(|row| row["args"][0].as_str() == Some(SCRIPT)).cloned())
     };
-    assert!(runs(".config/agent-harness.toml"));
-    assert!(!runs("src/agents_harness/template/.config/agent-harness.toml.seed"));
+    assert!(runs("src/agents_harness/template/.config/agent-harness.toml.seed").is_none());
+    let row = runs(".config/agent-harness.toml").expect("the row of the script");
+    // The row outlives both steps of the script: each gets its limit and then 10 seconds before it is killed.
+    let script = fs::read_to_string(repo_root().join(SCRIPT)).expect(SCRIPT);
+    let limit: i64 = script
+        .split_once("CLOUD_PACKAGES_LIMIT:-")
+        .and_then(|(_, rest)| rest.split_once('}'))
+        .and_then(|(value, _)| value.parse().ok())
+        .expect("the default limit");
+    assert!(row["timeout_seconds"].as_integer().expect("timeout_seconds") > 2 * (limit + 10));
 }
