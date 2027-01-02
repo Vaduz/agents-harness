@@ -11,7 +11,7 @@ use super::session::{Setup, body_with, message_language, not_recorded, plan, ref
 use super::take::refused_report;
 use crate::cloud_check::io::claude::{Undelivered, logged_in, send};
 use crate::message::io::salt::salt;
-use crate::tasks::core::cloud::{is_mark, mark as new_mark, record_number};
+use crate::tasks::core::cloud::{clear_first, is_mark, mark as new_mark, record_number};
 use crate::tasks::core::event::Kind;
 use crate::tasks::core::flow::{Flow, obstacle, obstacle_text};
 use crate::tasks::core::state::{Phase, Task, can_assign, fold};
@@ -52,8 +52,24 @@ fn session_of(root: &Path, name: &str) -> Result<(Record, PathBuf), String> {
     Ok((record, claude))
 }
 
-/// Sends the texts to the session in order. Err is the exit code the command ends with; `mend` is the command that writes only the record, for a send whose outcome is not known.
-fn deliver(claude: &Path, root: &Path, record: &Record, texts: &[&str], mend: &str) -> Result<(), i32> {
+/// A send that ended the command.
+struct Stopped {
+    code: i32,
+    /// `claude` did not say that it did not deliver the text the record is about.
+    may_have_arrived: bool,
+}
+
+impl Stopped {
+    fn refused(code: i32) -> Stopped {
+        Stopped {
+            code,
+            may_have_arrived: false,
+        }
+    }
+}
+
+/// Sends the texts to the session in order. Err says how the command ends; `mend` is the command that writes only the record, for a send whose outcome is not known.
+fn deliver(claude: &Path, root: &Path, record: &Record, texts: &[&str], mend: &str) -> Result<(), Stopped> {
     for (index, text) in texts.iter().enumerate() {
         match send(claude, root, &record.session, text) {
             Ok(()) => {}
@@ -67,9 +83,9 @@ fn deliver(claude: &Path, root: &Path, record: &Record, texts: &[&str], mend: &s
                         "セッションの会話は /clear で空にしたが、本文は送れなかった。何も記録していない。同じコマンドをもう一度実行する。"
                     )
                 );
-                return Err(1);
+                return Err(Stopped::refused(1));
             }
-            Err(Undelivered::Refused(why)) => return Err(refused(&why)),
+            Err(Undelivered::Refused(why)) => return Err(Stopped::refused(refused(&why))),
             Err(Undelivered::Unknown(why)) => {
                 super::session::stop(&why);
                 // Only the last text is the one the record is about.
@@ -91,7 +107,10 @@ fn deliver(claude: &Path, root: &Path, record: &Record, texts: &[&str], mend: &s
                         )
                     );
                 }
-                return Err(1);
+                return Err(Stopped {
+                    code: 1,
+                    may_have_arrived: index + 1 == texts.len(),
+                });
             }
         }
     }
@@ -132,8 +151,6 @@ fn run_assign(setup: &Setup, issue: &str, name: &str, note: Option<String>, comm
             "クラウドの Worker は PR の形だけで使える。設定 [tasks] flow が push である"
         ));
     }
-    // A session that has worked on another Issue starts this one with an empty conversation.
-    let clear = tasks.get(name).is_some_and(|task| task.issue != issue);
     let mend = format!(
         "harness tasks assign {issue} --worker {name}{} --record-only <mark>",
         note.as_ref().map_or(String::new(), |note| format!(" --note '{note}'"))
@@ -142,6 +159,11 @@ fn run_assign(setup: &Setup, issue: &str, name: &str, note: Option<String>, comm
         recorded_mark(given)?
     } else {
         let (record, claude) = session_of(&root, name)?;
+        // A session that has worked on another Issue starts this one with an empty conversation.
+        let last = tasks
+            .get(name)
+            .map(|task| (task.issue.as_str(), task.assigned_message.as_deref()));
+        let clear = clear_first(last, issue, record.earlier.as_deref());
         let mark = new_mark(salt(), salt());
         let body = body_with(&assignment(&root, issue, name, note.as_deref(), &mark)?, common)?;
         if common.check {
@@ -160,8 +182,20 @@ fn run_assign(setup: &Setup, issue: &str, name: &str, note: Option<String>, comm
         }
         let mend = mend.replace("<mark>", &mark);
         let texts: Vec<&str> = clear.then_some("/clear").into_iter().chain([body.as_str()]).collect();
-        if let Err(code) = deliver(&claude, &root, &record, &texts, &mend) {
-            return Ok(code);
+        // From here the session may have been given an Issue, so its record stops saying that it has not. Written before the send: a command that is stopped in the middle leaves `/clear` for the next one.
+        let records = Records::of(&root)?;
+        if record.earlier.is_some() {
+            records.write(&Record {
+                earlier: None,
+                ..record.clone()
+            })?;
+        }
+        if let Err(stopped) = deliver(&claude, &root, &record, &texts, &mend) {
+            // Nothing arrived: the record goes back. One that cannot be written back only costs a `/clear`.
+            if !stopped.may_have_arrived && record.earlier.is_some() {
+                let _ = records.write(&record);
+            }
+            return Ok(stopped.code);
         }
         mark
     };
@@ -246,8 +280,8 @@ fn run_reject(setup: &Setup, held: &Held<'_>, task: &Task, reason: &str, common:
                 body = body
             )));
         }
-        if let Err(code) = deliver(&claude, &root, &record, &[&body], &mend.replace("<mark>", &mark)) {
-            return Ok(code);
+        if let Err(stopped) = deliver(&claude, &root, &record, &[&body], &mend.replace("<mark>", &mark)) {
+            return Ok(stopped.code);
         }
         mark
     };

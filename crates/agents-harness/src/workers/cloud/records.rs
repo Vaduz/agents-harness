@@ -20,6 +20,9 @@ pub struct Record {
     pub name: String,
     pub session: String,
     pub address: String,
+    /// The mark of the last assignment an earlier session of this name was given, as the tasks log had it when this session was started. While the log's task still carries it, this session has been given no Issue.
+    /// None: there was no earlier one, or that is not known (a record of an earlier version), or something has since been sent to this session.
+    pub earlier: Option<String>,
 }
 
 /// Every repository with a record on this machine: its key, and the names of its Workers in the order of the numbers. Only the names of the files are read, so a record that cannot be read is listed like the
@@ -124,6 +127,8 @@ impl Records {
                 name: name.to_string(),
                 session: field("session")?,
                 address: field("address")?,
+                // Left out or unreadable: `/clear` is sent, so the record is still read.
+                earlier: value.get("earlier").and_then(Value::as_str).map(str::to_string),
             });
         }
         records.sort_by_key(|record| number_of(&record.name));
@@ -148,7 +153,11 @@ impl Records {
 
     pub fn write(&self, record: &Record) -> Result<(), String> {
         self.prepare()?;
-        let text = json!({ "session": record.session, "address": record.address }).to_string();
+        let mut value = json!({ "session": record.session, "address": record.address });
+        if let Some(mark) = &record.earlier {
+            value["earlier"] = json!(mark);
+        }
+        let text = value.to_string();
         write_private(&self.file(&record.name), text.as_bytes())
     }
 
@@ -174,6 +183,7 @@ mod tests {
             name: name.to_string(),
             session: String::new(),
             address: String::new(),
+            earlier: None,
         };
         assert_eq!(next_name(&[]), "cloud-1");
         assert_eq!(next_name(&[record("cloud-1"), record("cloud-3")]), "cloud-2");

@@ -81,6 +81,11 @@ fn run_add(ctx: &Ctx, checking: bool) -> Result<(), String> {
     let here = here_of(&ctx.root);
     access(&dirs::current()?, &here, Use::writing(checking)).say_or_refuse()?;
     let name = next_name(&known);
+    // Read before a session is started. Only a finished task is surely an earlier session's: `remove` refuses the others.
+    let earlier = fold(&task_log(&ctx.root)?.read().0)
+        .remove(&name)
+        .filter(|task| task.phase == Phase::Done)
+        .and_then(|task| task.assigned_message);
     let text = first_text(&name, &role);
     println!(
         "{}",
@@ -109,6 +114,7 @@ fn run_add(ctx: &Ctx, checking: bool) -> Result<(), String> {
         name: name.clone(),
         session,
         address: address.clone(),
+        earlier,
     };
     records.write(&record).map_err(|why| {
         msg!(

@@ -137,6 +137,12 @@ pub fn safe_branch(branch: &str) -> bool {
         && branch.chars().all(|ch| ch.is_alphanumeric() || "-_./#".contains(ch))
 }
 
+/// Whether the session of a cloud Worker gets `/clear` before the assignment of `issue`: it does when it has worked on another Issue, or when that cannot be known. `last` is the Issue and the mark of the
+/// last assignment the log has under the Worker's name; `earlier` is the mark the session's record holds for an earlier session of that name (a name is used again).
+pub fn clear_first(last: Option<(&str, Option<&str>)>, issue: &str, earlier: Option<&str>) -> bool {
+    last.is_some_and(|(held, mark)| held != issue && (earlier.is_none() || mark != earlier))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -162,6 +168,29 @@ mod tests {
             "712",
         )
         .pop()
+    }
+
+    #[test]
+    fn clear_is_sent_unless_the_session_has_worked_on_no_other_issue() {
+        let earlier = Some("cloud-1111111111111111");
+        let own = Some("cloud-2222222222222222");
+        // Failing (no `/clear`): no task under the name, the same Issue again, and a task that is still the earlier session's.
+        for (last, issue, record) in [
+            (None, "713", None),
+            (Some(("713", own)), "713", None),
+            (Some(("712", earlier)), "713", earlier),
+        ] {
+            assert!(!clear_first(last, issue, record), "{last:?} {issue} {record:?}");
+        }
+        // Passing: the session's own task, a record that says nothing, and a log line without a mark.
+        for (last, record) in [
+            (("712", own), earlier),
+            (("712", own), None),
+            (("712", None), earlier),
+            (("712", None), None),
+        ] {
+            assert!(clear_first(Some(last), "713", record), "{last:?} {record:?}");
+        }
     }
 
     #[test]

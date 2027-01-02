@@ -386,6 +386,21 @@ Worker の担当（どの clone がどの Issue を持ち、今どの段階か�
 - 確認: `crates/agents-harness/tests/tasks/cloud_worker.rs`（既定の値と、書いた値、読めない値の対）。実物のクラウドのセッションでは確認していない。
 - 出どころ: 2027-01-02。派生リポジトリの報告。
 
+# クラウドの Worker の /clear は、そのセッション自身が別の Issue を受け持ったときに送る
+
+- 症状（派生リポジトリの報告、2027-01-03、v3.3.1）: `workers remove` の後の `workers add --cloud` は同じ名前 `cloud-<番号>` を使う。担当の記録は名前で引くので、何も受け持っていない新しいセッションへの最初の `assign` が `/clear` を先に送った。
+- 決定:
+  - `workers add --cloud` は、その名前で終わった担当が記録にあれば、その割り当ての mark を、クラウドの Worker の記録の `earlier` に書く。
+  - `assign` が `/clear` を送らないのは、その名前の担当が無いとき、同じ Issue のとき、担当の mark が `earlier` と同じとき（前のセッションの担当のままである）だけである。
+  - このセッションに `assign` の本文を送る前に `earlier` を消す。`claude` が届けていないと答えたときは戻す。届いたかが分からないときは、次の Issue の前に `/clear` を送る。
+  - `earlier` が無い記録（前の版が書いた記録）と、mark の無い記録の行では、`/clear` を送る。余分な `/clear` はセッションが読み直すだけで、足りない `/clear` は別の Issue の会話が残る。
+- 理由と却下した案:
+  - 記録の行にセッションの id を持つ案: id とアドレスは、このマシンのクラウドの Worker の記録の外に書かない。
+  - 時刻を比べる案: 時計が戻ると、`/clear` が足りない向きに誤る。
+  - セッションが受け持った Issue を `assign` のたびに記録に書く案: 前の版の `assign` はそれを書かないので、記録が古いまま残る。mark の比較は、前の版が割り当てた後も `/clear` を送る。
+- 確認: `crates/agents-harness/tests/tasks/cloud_worker.rs`（同じ名前で起動し直したセッションと、同じセッションの 2 件目の Issue の対、送れなかった後のやり直し、`earlier` の無い記録と mark の無い行）と、`crates/agents-harness/src/tasks/core/cloud.rs` の判定表。前の版（3.3.1）の `harness tasks list` と `harness workers list` が、この形の記録を読めることは、2027-01-03 に代わりの `claude` で手で確認した。実物のクラウドのセッションでは確認していない。
+- 出どころ: 2027-01-03。派生リポジトリの報告。
+
 # watch はクラウドの Worker をセッションと別の区画に出し、記録のファイル名と担当の記録だけを読む
 
 - 症状（実測、2027-01-02、main の d2fa4b1）: `cloud-1` が Issue を担当し、`harness tasks list` はその行を出すが、`harness watch --once` には `cloud-1` も Issue も出ない。
