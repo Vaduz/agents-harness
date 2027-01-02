@@ -115,7 +115,7 @@ src/agents_harness/bin/bootstrap drift
 
 ADR の番号は、ディレクトリを見て決めない。同時に動いている別のセッションが、同じ番号を取ることがある。
 
-1. `git fetch` する。
+1. `git fetch origin <既定のブランチ>` を実行する。
 2. 次のコマンドで番号を予約する。
 
 ```bash

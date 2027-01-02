@@ -58,7 +58,7 @@ guard が既定のブランチへの push を止めるので、push の形で進
 2. この clone で作業する。clone ごとに 1 エージェントなら、worktree は切らない。
 3. 既存の未 commit の変更には触れない。他のセッションの作業の可能性がある（→
    [.agents/harness/docs/agent-rules.md / エージェント運用の原則](../../harness/docs/agent-rules.md#エージェント運用の原則)）。
-4. PR の形では、`git pull --ff-only` で既定のブランチを最新にしてから、branch `issue-<Issue番号>` を切る。push の形では branch を切らず、既定のブランチで作業する。
+4. PR の形では、`git pull --ff-only origin <既定のブランチ>` で既定のブランチを最新にしてから、branch `issue-<Issue番号>` を切る。push の形では branch を切らず、既定のブランチで作業する。
 5. 関連するコードと既存のテストを調査し、Issue の範囲に限定して実装する。新しく書いた内容と食い違う既存の文書の直しは、範囲に含める。
 6. 過去の決定や規則が関係しそうなら、`harness doc-search <語>...` で文書の節を探して読む。
 7. 変更の内容に応じてテストを追加・更新し、チェックを実行する。
@@ -74,7 +74,7 @@ guard が既定のブランチへの push を止めるので、push の形で進
 
 Organizer が居て、担当が PR の形のときの手順である。クラウドのセッションで流れが PR の形のときは、「クラウドのセッションで流れが PR の形のとき」が指定する番号だけを使う。
 
-1. 既定のブランチが進んでいたら、`git fetch origin` の後に `git merge origin/<既定のブランチ>` で merge する。rebase しない。force push しない。
+1. 既定のブランチが進んでいたら、`git fetch origin <既定のブランチ>` の後に `git merge origin/<既定のブランチ>` で merge する。rebase しない。force push しない。
 2. チェックと push を `&&` でつないで実行する。push は `git push -u origin issue-<Issue番号>` である。
    - merge した後に実行するチェックも、この 1 回である。
    - 実行するチェックは、セッションの冒頭の知らせが指定するもの（設定 `[tasks] push_check`）。知らせを受けていないときは、役割プロンプトが指定するもの、それも無ければ「調査から commit まで」の 7 番のもの。
@@ -99,7 +99,7 @@ Organizer が居て、担当が PR の形のときの手順である。クラウ
 
 Organizer が居ないとき（クラウドのセッションで流れが PR の形のときを除く）、または Organizer が居て担当が push の形のときの手順である。
 
-1. 既定のブランチが進んでいたら、`git fetch origin` の後に、その変更を rebase か merge で反映する。どちらを使うかは、追跡しているファイルの未 commit の変更（ステージしたものを含む）の有無で決まる。
+1. 既定のブランチが進んでいたら、`git fetch origin <既定のブランチ>` の後に、その変更を rebase か merge で反映する。どちらを使うかは、追跡しているファイルの未 commit の変更（ステージしたものを含む）の有無で決まる。
    - 無いとき — `git rebase origin/<既定のブランチ>`。
    - あるとき — `git rebase` は拒否されるので、`git merge --no-autostash origin/<既定のブランチ>`。`git stash` と破棄はしない。merge も拒否されたら、中止してユーザに聞く（Organizer が居るときは Organizer に聞く）。
 2. チェックと push を `&&` でつないで実行し、終了コードが 0 のときだけ push されるようにする。

@@ -128,12 +128,12 @@ Which flow applies is decided as follows.
 
 # Procedure in the PR flow
 
-1. Bring the default branch up to date with `git pull --ff-only`.
+1. Bring the default branch up to date with `git pull --ff-only origin <default branch>`.
 2. Create the branch `issue-<Issue number>` and work there. Do not touch existing uncommitted changes.
 3. Commit only the paths you touched, listed explicitly.
    - In the commit messages and the title of the pull request, write the Issue number after the sentence, in the form
      `(#<Issue number>)`.
-4. If the default branch has moved ahead, merge it with `git fetch origin` and then `git merge origin/<default branch>`. Do
+4. If the default branch has moved ahead, merge it with `git fetch origin <default branch>` and then `git merge origin/<default branch>`. Do
    not rebase.
 5. Run the checks before a push, confirm the exit code 0, and then push the branch
    (`git push -u origin issue-<Issue number>`).
@@ -206,8 +206,13 @@ tasks, taking over a working directory of the clone).
   of the Organizer.
 - The notice at the start of this session does not show the languages to write in, the flow of the work and the check before a push. The
   text of the assignment shows these three.
-- Before you start, run `git fetch origin` and make the branch `issue-<Issue number>` from `origin/<default branch>`, and read the role
-  and the code after that. The clone can be behind the tip of the default branch, and the environment may make a `claude/…` branch.
+- Before you start, run `git fetch origin <default branch>` and make the branch `issue-<Issue number>` from `origin/<default branch>`,
+  and read the role and the code after that. The clone can be behind the tip of the default branch, and the environment may make a
+  `claude/…` branch. This preparation takes the place of steps 1 and 2 of the steps for the PR flow.
+- Do not run `git fetch` or `git pull` without a branch name. A cloud clone is shallow, and such a command also downloads the history
+  of other branches and can take minutes.
+- When you are in the middle of the work and your branch that you pushed to origin is not in the clone (the machine was replaced), run
+  `git fetch origin issue-<Issue number>` and continue with `git switch -c issue-<Issue number> FETCH_HEAD`.
 - `gh pr` and `gh issue` do not work, so use the forms of "Environments without GraphQL" of `src/agents_harness/docs/multi-agent.md`.
   Open the PR and comment the summary of completion on the Issue.
 - To report that you are done, run the `tasks report <Issue> --mark <mark> --summary '…'` of the assignment, and run the `gh api` line it
