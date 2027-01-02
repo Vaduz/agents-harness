@@ -232,8 +232,38 @@ ways out, and neither needs a repository attached to the session.
 
 In the shell of the agent of a cloud session, `mise exec -- <command>` can fail. `mise exec` first installs what is declared
 and not installed, and that install fails for a tool from GitHub declared by its full version (`1.0.0`). Where you write
-`mise exec` in `push_check` or in a formatter or linter command, write it as `mise exec <tool> -- <command>`, or add
-`MISE_EXEC_AUTO_INSTALL=false`.
+`mise exec` in `push_check`, in a formatter or linter command, or in a command that starts an MCP server, write it as
+`mise exec <tool> -- <command>`, or add `MISE_EXEC_AUTO_INSTALL=false`.
+
+- An MCP server can start before the hooks of the session start have installed the tools. In a container restored from a
+  cache, `mise exec -- <server>` first tried to install another declared tool that was missing, ended with a 403, and the
+  server was unavailable for the whole session (connection log of a derived repository, Claude Code 2.1.358, 2027-01-03).
+- In a container that does not have mise yet, the `mise` command is not found, which these two forms do not solve.
+
+Each Bash command of the agent of a cloud session first runs the lines that the `[node] install` command wrote to
+`CLAUDE_ENV_FILE` (a feature of the host; confirmed with Claude Code 2.1.358 on 2027-01-03). Write to this file to add to
+the PATH or to set environment variables. You can rely on the following.
+
+- The hooks of the start of a cloud session (`startup` and `resume`) run the command.
+- The conversation after `/clear` gets the lines written at the start too. The command is not run again and the lines are
+  given back as they were written, so the values in them are those of the start. After a compaction of the conversation the
+  environment of the shell stays.
+- When the command fails, the lines written before the failure still apply. The conversation after `/clear` is told that
+  the command had not completed when the session started, with the command to run by hand.
+
+Write the command in this form.
+
+- The file given to the command is a file of its own that is empty at every start. Do not read earlier lines from it. What
+  is used is what has been written when the command ends.
+- After `resume`, both the lines of the earlier start and the new ones can run. Write lines that give the same result when
+  they run twice.
+- The shell of the agent has no `CLAUDE_ENV_FILE`. So that a run by hand does not fail, append to
+  `"${CLAUDE_ENV_FILE:-/dev/null}"`. The lines of a run by hand do not reach later commands.
+- A record of the lines stays in the git directory of the clone, readable by its owner only, to give them back after
+  `/clear`.
+
+Lines that a `[[phase.session_start]]` row writes to `CLAUDE_ENV_FILE` do not reach the conversation after `/clear`, in a
+cloud session or on this machine (→ [The `[phase]` section](#the-phase-section)).
 
 `[github] workflows` chooses whether to use the CI workflow that the harness manages
 (`.github/workflows/harness-checks.yml`).
@@ -533,6 +563,9 @@ decision record phases.
 - `session_start` runs at the end of the session start hook of Claude (`session-start-tools`), in the clone of that
   session. Codex does not run it, because it has no SessionStart hook set up.
 - There is no phase before `tasks assign` or `restart`.
+- Lines that a `session_start` command writes to `CLAUDE_ENV_FILE` do not reach the conversation after `/clear`. Write the
+  environment that a cloud session needs after `/clear` in `[node] install` (→
+  [The `[github]` and `[node]` sections](#the-github-and-node-sections)).
 
 The condition for running is set for each phase.
 
