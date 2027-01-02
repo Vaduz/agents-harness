@@ -140,7 +140,7 @@ mise が PATH にも既定のインストール先にも無いマシンで、入
 
 # ハーネスの CLI を入れる
 
-インストールはマシンごとに 1 回です。次の例は v3.2.0 を指定しています。バージョンを指定すると、公開から 24 時間以内の
+インストールはマシンごとに 1 回です。次の例は v3.3.0 を指定しています。バージョンを指定すると、公開から 24 時間以内の
 Release もインストールできます。認証情報は要りません。
 
 先に、mise が mise-versions.jdx.dev にリクエストを送る機能を、mise の設定で無効にします。新しい mise は、GitHub にあるツールを
@@ -158,7 +158,7 @@ Claude Code on the web のセッションは例外です。そこでは GitHub �
 
 ```bash
 mise settings set use_versions_host false
-mise use -g github:Vaduz/agents-harness@3.2.0
+mise use -g github:Vaduz/agents-harness@3.3.0
 ```
 
 トークンを使わない GitHub の API の呼び出しは、IP ごとに 1 時間に 60 回までです。同じ IP のほかのユーザやプロセスが上限を使い切り、
