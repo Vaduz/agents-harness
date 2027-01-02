@@ -12,6 +12,7 @@ use crate::message::io::dirs::{self, Dirs, ensure_private};
 use crate::message::io::store::write_private;
 use crate::msg;
 use crate::records::io::files::{CLONE_ID, CLOUD, ROOT, cloud_name, remember_cloud};
+use crate::tasks::core::cloud::Earlier;
 
 pub use crate::tasks::core::cloud::{is_cloud as is_name, name_of, number_of};
 
@@ -20,6 +21,7 @@ pub struct Record {
     pub name: String,
     pub session: String,
     pub address: String,
+    pub earlier: Earlier,
 }
 
 /// Every repository with a record on this machine: its key, and the names of its Workers in the order of the numbers. Only the names of the files are read, so a record that cannot be read is listed like the
@@ -124,6 +126,12 @@ impl Records {
                 name: name.to_string(),
                 session: field("session")?,
                 address: field("address")?,
+                // Left out or not understood is "cannot tell", which sends `/clear`: the record is still read.
+                earlier: match value.get("earlier") {
+                    Some(Value::Null) => Earlier::Nothing,
+                    Some(Value::String(mark)) => Earlier::Task(mark.clone()),
+                    _ => Earlier::Unknown,
+                },
             });
         }
         records.sort_by_key(|record| number_of(&record.name));
@@ -148,7 +156,13 @@ impl Records {
 
     pub fn write(&self, record: &Record) -> Result<(), String> {
         self.prepare()?;
-        let text = json!({ "session": record.session, "address": record.address }).to_string();
+        let mut value = json!({ "session": record.session, "address": record.address });
+        match &record.earlier {
+            Earlier::Unknown => {}
+            Earlier::Nothing => value["earlier"] = Value::Null,
+            Earlier::Task(mark) => value["earlier"] = json!(mark),
+        }
+        let text = value.to_string();
         write_private(&self.file(&record.name), text.as_bytes())
     }
 
@@ -174,6 +188,7 @@ mod tests {
             name: name.to_string(),
             session: String::new(),
             address: String::new(),
+            earlier: Earlier::Unknown,
         };
         assert_eq!(next_name(&[]), "cloud-1");
         assert_eq!(next_name(&[record("cloud-1"), record("cloud-3")]), "cloud-2");
