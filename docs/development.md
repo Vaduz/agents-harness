@@ -36,6 +36,22 @@
 - `[phase] session_start` はセッションの開始と再開で実行される。この設定を足す前から動いているコンテナには `ss` が入らないので、
   `harness cloud-check` が使うセッションがそうであれば、`harness cloud-check session --forget` の後に依頼し直す。
 
+## クラウドのセッションで入れるテストの依存
+
+クラウドのセッションのコンテナには `tests/node_modules` が無く、無いと `check --harness` の `ts-unit` が TypeScript のテストを
+実行しない。`[[phase.session_start]]` の `cloud-test-deps` の行が `.config/cloud-test-deps.sh` を実行し、`tests/node_modules` が無ければ
+`[node] install` のコマンドを実行する。
+
+- クラウドのセッションでなければ、何もしない。`tests/node_modules` があるときも何もしない。
+- コマンドは、スクリプトが設定の `[node] install` を読んで実行するので、書く場所は 1 つである。読めないときは失敗する。
+- 失敗するか打ち切られたインストールは `tests/node_modules` の一部を残すことがあるので、git ディレクトリの
+  `cloud-test-deps.unfinished` が残っている間は、次の開始と再開でもう一度実行する。
+- 失敗したとき・実行されないときの扱いと、出力の記録は、上の [クラウドのセッションで入れる OS のパッケージ](#クラウドのセッションで入れる-os-のパッケージ)
+  と同じである。この行は iproute2 の行の後に実行し、片方の失敗はもう片方に影響しない。
+- `hook session-start-remote` は `[node] install` を実行しない。このリポジトリはルートに `package.json` が無く、Node を
+  使わないと判定するためである。`[node] enabled = true` にする案は、doctor の項目と Node のチェックの対象が変わるので採らない。
+- `harness cloud-check` の `[node] install` は残す。PR が `tests/package.json` か lockfile を変えることがあるためである。
+
 ## このリポジトリでのサブコマンドの実行
 
 このリポジトリでは、人もセッションも、サブコマンドを bootstrap のパスで実行する。
