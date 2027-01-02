@@ -28,6 +28,7 @@ guard（Claude Code と Codex の PreToolUse フック）が、エージェン�
 - `git add -A` と `git add .` でのまとめてのステージと、pathspec を付けない `git commit` を止めます。別のセッションの変更を commit に含めないためです。
 - `git push --force` と、remote の branch を削除する push は、人に確認を求めます。
 - ほかのコマンドと同じ行に書いた `pkill` を止めます。
+- 作業の流れが Pull Request の形（既定）のとき、Worker の clone とクラウドのセッションから既定のブランチへの `git push` を止めます。このマシンの Organizer の clone からの push は止めません。
 
 次の規則は、対象がリポジトリごとに違うので、設定 `.config/agent-harness.toml` の `[guard]` に値を書くと適用します。書くまでは止まりません。
 
@@ -54,11 +55,11 @@ guard は事故を減らすためのもので、意図した回避は防げま�
 
 ## 整形と lint を自動で実行する
 
-次の処理は、エージェントの作業を止めずに自動で実行します。
+Claude Code のフックが、次の処理を、エージェントの作業を止めずに自動で実行します。Codex のセッションでは実行しません。
 
 - ファイルを編集した直後に整形します。
-- セッションの終了時に、そのセッションが編集したファイルだけをチェックします。ほかのセッションの編集は対象にしません。
-- セッションの開始時に、同じマシンで動いているほかのセッションの数と、commit していない変更を知らせます。
+- エージェントが応答を終えるたびに、そのセッションが編集したファイルだけをチェックします。ほかのセッションの編集は対象にしません。
+- セッションの開始時に、同じマシンで動いているほかのセッションの数と、commit していない変更をエージェントに知らせます。
 - シェル・Python・YAML・TOML・GitHub のワークフローは、拡張子に応じたリンターでチェックします。不足しているツールは mise でインストールします。
 
 詳しくは [src/agents_harness/docs/hooks.md / 止めるフックと止めないフック](./src/agents_harness/docs/hooks.md#止めるフックと止めないフック)。
@@ -105,11 +106,16 @@ flowchart TB
     c2["clone: myrepo2<br/>Worker 2（claude または codex）"]
     c3["clone: myrepo3<br/>Worker 3（claude または codex）"]
   end
+  subgraph cloud["claude.ai のクラウド（設定したときだけ）"]
+    c4["クラウドのセッション<br/>Worker cloud-1（claude）"]
+  end
   hn["ハーネスが各 clone に配布するもの<br/>guard・フック<br/>doctor・文書"]
   c1 <-->|"Issue を作る<br/>PR をレビューして merge"| origin
   c2 <-->|"branch を push する<br/>PR を出す"| origin
   c3 <-->|"branch を push する<br/>PR を出す"| origin
+  c4 <-->|"branch を push する<br/>PR を出す"| origin
   hn -.-> machine
+  hn -.-> cloud
 ```
 
 ユーザが話す相手は Organizer です。Worker の質問も Organizer に届き、ユーザへの確認が要るかは Organizer が決めます。
@@ -134,6 +140,17 @@ sequenceDiagram
 
 詳しくは [src/agents_harness/docs/multi-agent.md / 作業の流れ](./src/agents_harness/docs/multi-agent.md#作業の流れ)。
 
+## Worker とチェックをクラウドのセッションで実行する
+
+ハーネスを入れたリポジトリを Claude Code のクラウドのセッション（claude.ai）で開くと、ハーネスの設定を書かなくてもハーネスが起動します。固定したバージョンと linter をインストールし、設定に `[node] install` があれば実行します。
+
+次の 2 つは、設定を書くまで無効です。クラウドで実行するのは、その Worker か、そのチェックだけです。Organizer と tmux はユーザのマシンに残ります。
+
+- Pull Request のチェック — `[tasks] pr_checks = "cloud"` を書くと、Organizer は `harness cloud-check` で、merge の前のチェックをクラウドのセッションに実行させます。Organizer は Claude Code である必要があります。コードレビューと merge は Organizer が行います。結果は Pull Request のコメントになるので、公開のリポジトリでは誰でも読めます（→ [チェックをクラウドのセッションで実行する](./src/agents_harness/docs/multi-agent.md#チェックをクラウドのセッションで実行する)）。
+- Worker — `[launch] max_cloud_workers`（既定 0）を 1 以上にすると、`harness workers add --cloud` で、クラウドのセッションの Worker（model は sonnet）を追加できます。担当は `harness tasks` で扱い、報告と質問は Issue のコメントで受け取ります（→ [Worker の数](./src/agents_harness/docs/sessions.md#worker-の数)）。
+
+どちらにも、claude.ai のログイン、GitHub の origin、Pull Request の形が必要で、利用分はユーザのプランから引かれます。クラウドの環境の既定のネットワークの設定ではハーネスを起動できないので、ネットワークの設定の変更も必要です（→ [docs/distribution.md / クラウドのセッション](./docs/distribution.md#クラウドのセッション)）。
+
 ## ブラウザから tmux を操作する
 
 Claude のペインは Remote Control で claude.ai/code やスマートフォンから操作できます。`harness start --web` を使うと、Codex のペインやダッシュボードも含めて、tmux のセッション全体をブラウザから操作できます。
@@ -145,6 +162,8 @@ Claude のペインは Remote Control で claude.ai/code やスマートフォ�
 ## 状況を 1 画面で見る
 
 `harness watch` は、このマシンのエージェントのセッション、使用量のクォータ、CLI のバージョン、サービスのステータス、ssh-agent を 1 つの画面に表示します。クォータを使い切る前に気付けます。ペインや開発サーバの再起動も、この画面から実行できます。
+
+クラウドのセッションの Worker は、別の区画に名前・リポジトリ・担当を表示します。また、このマシンに Organizer のセッションがあるリポジトリでは、GitHub の Issue と Pull Request の新しいコメントと review を Organizer に知らせます。この通知は既定で有効で、`[watch] github_comments = false` で止まります。
 
 次は画面の例です。名前・プラン・値は架空で、イベントログは一部を省いています。画面とイベントログは、表示の言語の設定に依らず英語です。
 
@@ -193,7 +212,7 @@ Claude のペインは Remote Control で claude.ai/code やスマートフォ�
 
 - 既定の Pull Request の形では、セッションの開始時には何も書き換えません。Organizer（いないリポジトリではユーザ）が branch でバージョンアップし、Pull Request で反映します。
 - push の形では、自動でバージョンアップして、変わったファイルだけを commit します。
-- README・`AGENTS.md`・設定のテンプレートのように、導入後にリポジトリが編集するファイル（seed）は、編集した内容を残して新しいバージョンの変更をマージできます。
+- `AGENTS.md`・設定ファイルのように、導入後にリポジトリが編集するファイル（seed）は、編集した内容を残して新しいバージョンの変更をマージできます。
 
 詳しくは [docs/upgrade.md / バージョンアップ](./docs/upgrade.md#バージョンアップ)。
 
@@ -245,6 +264,7 @@ Linux（glibc。WSL2 を含む）と Apple Silicon の macOS で動きます。I
 - `harness start` が開くダッシュボードは、使用量を取得するために Claude Code の認証のトークンを `api.anthropic.com` に送ります。ダッシュボードと `harness doctor` は、最新の Release を `api.github.com` から取得するときに、GitHub のトークン（`GITHUB_TOKEN`、無ければ `gh auth token`）を付けます（→ [外へ出る通信](./docs/dashboard.md#外へ出る通信)）。
 - ダッシュボードは、Organizer があるリポジトリの Issue と PR のコメントと review を、約 1 分ごとに `gh` で読み、新しいものを Organizer へ知らせます（→ [watch がする通知と依頼](./docs/dashboard.md#watch-がする通知と依頼)）。
 - ダッシュボードは、古い `claude` と `codex` を更新し、このリポジトリで古いバージョンのまま 5 分以上アイドルのセッションを再起動します（→ [遅れたセッションの自動の再起動](./docs/dashboard.md#遅れたセッションの自動の再起動)）。
+- クラウドのセッションでは、ハーネスの設定を書かなくてもハーネスが起動し、ハーネスが宣言する公開のツールの名前とバージョンを `mise-versions.jdx.dev` に送ります（→ [Worker とチェックをクラウドのセッションで実行する](#worker-とチェックをクラウドのセッションで実行する)）。
 - セッションの発言と実行したコマンドは、clone の外に保管します（→ [過去のセッションの発言を検索する](#過去のセッションの発言を検索する)）。
 - mise が無いマシンでは、ハーネスの起動用のスクリプトが、mise の公式のインストールスクリプトを取得して実行します（→ [必要なものと動く環境](./docs/install.md#必要なものと動く環境)）。
 
@@ -262,7 +282,3 @@ Linux（glibc。WSL2 を含む）と Apple Silicon の macOS で動きます。I
 # 困ったとき
 
 不具合の報告・提案・質問は、[GitHub の Issues](https://github.com/Vaduz/agents-harness/issues) でテンプレートを選んで書いてください。当面は、共同作業者でない人の Pull Request を受け付けません（→ [CONTRIBUTING.md / Contributing](./CONTRIBUTING.md#contributing)）。脆弱性は Issue に書かず、非公開で知らせてください（→ [SECURITY.md / Reporting a vulnerability](./SECURITY.md#reporting-a-vulnerability)）。
-
-# ライセンス
-
-Apache-2.0 です（[LICENSE](./LICENSE)）。各 Release のアーカイブには、ライセンス（LICENSE）と、同梱している第三者のコンポーネントの表示（THIRD-PARTY-LICENSES.txt・RUST-STD-COPYRIGHT.html）が含まれます。
