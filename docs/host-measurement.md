@@ -294,7 +294,8 @@ ls "$SOCK/run/cc-socks" | while read -r s; do [ ! -e "${XDG_RUNTIME_DIR:-/run/us
 - `ls` は、隔離した Codex のメッセージを出す。Codex を起動していないときは、ディレクトリが無いというエラーになる。
 - `grep -c` は全部 0。
 - `grep -rl` は何も出ない。
-- `ls "$SOCK/run/cc-socks"` は、動いている隔離した Claude の数だけ `<pid>.sock` を出す。最後の行は何も出ない。Claude が動いているのに `ls` に
+- `ls "$SOCK/run/cc-socks"` は、動いている隔離した Claude の数だけ `<pid>.sock` を出す。最後の行は何も出ない。Claude を起動していないときは、
+  この 2 行はディレクトリが無いというエラーになる。Claude が動いているのに `ls` に
   ソケットが無いときは、ソケットが別のディレクトリに作られている。ユーザのディレクトリのファイルは、ユーザのセッションの開始と終了で
   増減するので、一覧を前後で比較しない。
 

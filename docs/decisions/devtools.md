@@ -340,7 +340,7 @@ build に関する決定を残す。手順の本文は `docs/development.md`・`
   書き込みは `Read-only file system` で断られた。sandbox は、`TMPDIR` の変数が指すディレクトリを書ける範囲に入れる。`TMPDIR` を渡した形でも、
   `$HOME`（作業するディレクトリと `TMPDIR` の外）への書き込みは断られた。
 - 追補（`XDG_RUNTIME_DIR`）: 上の追補（`TMPDIR`）の時点では、隔離した Claude がソケットを作る場所を測っておらず、替えていなかった。
-  隔離した環境で `hook session-start` が、ユーザのセッションを含めて 5 個と数えた。`XDG_RUNTIME_DIR` を `$SOCK/run`（モード 700）に
+  隔離した環境の `hook session-start` は、ユーザのセッションを 5 個と数えた（下の「変数を渡さないとき」）。`XDG_RUNTIME_DIR` を `$SOCK/run`（モード 700）に
   替える。手順では、片付けで、隔離したソケットがこのディレクトリにあり、同じ名前がユーザのディレクトリに無いことを確認する。
   測った条件は 2027-01-03、Claude Code 2.1.358、tmux 3.4、WSL2、認証を渡さない形で、隔離した Claude を 2 つ起動した。代わりの API に
   `ListAgents` の `tool_use` を返させて一覧を読んだ（`SendMessage` は実行していない）。
