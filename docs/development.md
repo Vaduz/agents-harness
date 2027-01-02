@@ -38,7 +38,7 @@
 ## クラウドのセッションで入れるテストの依存
 
 クラウドのセッションのコンテナには `tests/node_modules` が無く、無いと `check --harness` の `ts-unit` が TypeScript のテストを
-実行しない。`[[phase.session_start]]` の 2 つ目の行が `.config/cloud-test-deps.sh` を実行し、`tests/node_modules` が無ければ
+実行しない。`[[phase.session_start]]` の `cloud-test-deps` の行が `.config/cloud-test-deps.sh` を実行し、`tests/node_modules` が無ければ
 `[node] install` のコマンドを実行する。
 
 - クラウドのセッションでなければ、何もしない。`tests/node_modules` があるときも何もしない。
