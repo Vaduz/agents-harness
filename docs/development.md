@@ -16,6 +16,25 @@
 このリポジトリでも、派生リポジトリと同じフックと guard が動く。設定は `.claude/settings.json`（Claude）と `.agents/hooks.json`（Codex）に
 ある。どちらも `src/agents_harness/bin/bootstrap` を起動し、bootstrap は cargo がビルドした `target/debug/harness` を起動する。
 
+## クラウドのセッションで入れる OS のパッケージ
+
+クラウドのセッションのコンテナには `ss`（iproute2）が無いことがあり、無いと watch の `ss` を使うテストが実行されない。
+設定 `.config/agent-harness.toml` の `[[phase.session_start]]`（→
+[設定 / [phase] の節](../src/agents_harness/docs/configuration.md#phase-の節)）が `.config/cloud-packages.sh` を実行し、`ss` が無ければ
+`apt-get` で iproute2 を入れる。
+
+- クラウドのセッション（環境変数 `CLAUDE_CODE_REMOTE` が `true`）でなければ、何もしない。`ss` があるときも何もしない。
+- 失敗すると、セッションの開始の警告に理由が出る。`[phase] session_start` はツールの準備の後に実行されるので、それらには影響しない。
+- clone にほかのセッションがあるときと、フックの時間を使い切ったときは実行されず、警告が 1 行出る。クラウドでないマシンでも同じである。
+- 出力の全文は、`[phase]` の記録のファイルに残る。
+- この設定はこのリポジトリのもので、派生リポジトリへ配布しない。派生リポジトリには `ss` を使うテストが無い。
+- `[node] install` には書かない。その値は、`node_modules` を入れるコマンドとして人にも表示し、`harness cloud-check` も実行する。
+- `.claude/settings.json` の hooks にも足さない。このリポジトリの hooks は配布する配線と同じであることを、テストが確認する。
+- `harness cloud-check` の手順にも足せない。root は `dac_override` を外すと `apt-get update` が
+  `/var/lib/apt/lists/partial/` を読めずに失敗する（Ubuntu 24.04、apt 2.8.4、クラウドのセッション、2027-01-02 に確認）。
+- `[phase] session_start` はセッションの開始と再開で実行される。この設定を足す前から動いているコンテナには `ss` が入らないので、
+  `harness cloud-check` が使うセッションがそうであれば、`harness cloud-check session --forget` の後に依頼し直す。
+
 ## このリポジトリでのサブコマンドの実行
 
 このリポジトリでは、人もセッションも、サブコマンドを bootstrap のパスで実行する。
@@ -407,8 +426,9 @@ setpriv --bounding-set=-dac_override,-dac_read_search --inh-caps=-dac_override,-
   `--also 'src/agents_harness/bin/bootstrap check-derived --language en'` で足す。
 - 公開してはいけない名前の一覧との比較は、一覧がユーザのマシンにしか無いので、クラウドでは行われない。Organizer が、PR の head を checkout して
   `src/agents_harness/bin/bootstrap private-names` を実行する。
-- `ss` を使うテストは、`ss` が無いコンテナでは実行されず、出力の「実行しなかった」の行に出る。PR が watch のソケットの相手の読み取りを変えるときは、
-  このマシンで実行する。
+- `ss` を使うテストは、`ss` が無いコンテナでは実行されず、出力の「実行しなかった」の行に出る（コンテナには開始時に `ss` を入れる。→
+  [クラウドのセッションで入れる OS のパッケージ](#クラウドのセッションで入れる-os-のパッケージ)）。この行が出て、PR が watch のソケットの
+  相手の読み取りを変えるときは、このマシンで実行する。
 - runner は、既定のブランチから build した `harness cloud-check run` である。runner 自体を変える PR の確認では、runner は変更前のものである。
 
 # 派生リポジトリの形での確認

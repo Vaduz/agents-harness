@@ -352,6 +352,14 @@ worker_on_close = "clear"
 # not run them.
 # session_start = []
 
+# Here: ss (iproute2) for the tests in a cloud container, which may lack it. It does nothing on other machines
+# Here: (→ docs/development.md#クラウドのセッションで入れる-os-のパッケージ).
+[[phase.session_start]]
+label = "cloud-packages"
+command = "bash"
+args = [".config/cloud-packages.sh"]
+timeout_seconds = 300
+
 # Here: cleanup of this repository, the same 3 rows in task_accept and worker_remove. The first deletes the *.profraw files of
 # Here: coverage runs. The second deletes the build products of the agents-harness crate, target/debug/harness included, so the
 # Here: hooks of that clone cannot start until the third rebuilds. The third is not required: the next build makes it again.
