@@ -1,4 +1,4 @@
-//! C23: the check of the documents at the end of a session.
+//! C23: the ADR numbers.
 
 use crate::agents::doctor::conditions::words::Arg;
 use std::path::Path;
