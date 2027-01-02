@@ -117,6 +117,14 @@ fn a_command_that_fails_warns_and_the_rest_run_and_only_a_required_one_stops_the
     assert!(warning.1.contains("first が失敗した: 終了コード 3"));
     assert!(warning.1.contains("out 30") && warning.1.contains("out 11") && !warning.1.contains("out 10\n"));
     assert!(warning.1.contains("出力の全文: /state/phases/x.log"));
+    // The command of the failed row follows its warning, once; a row that goes well gives none.
+    assert_eq!(
+        said.iter()
+            .filter(|(level, _)| *level == Level::ByHand)
+            .map(|(_, text)| text.as_str())
+            .collect::<Vec<_>>(),
+        ["a"]
+    );
     // Failing example: the same failure of a required row stops, and the rows after it do not run.
     let mut world = Fake::with(&THREE.replace("label = \"first\"", "label = \"first\"\nrequired = true"));
     world.ends = vec![("first", Ended::TimedOut(5))];

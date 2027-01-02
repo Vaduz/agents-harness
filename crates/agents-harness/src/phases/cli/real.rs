@@ -43,6 +43,7 @@ pub fn run_phase(context: &Context, checking: bool) -> Flow {
     run_with(context, checking, &mut |level, text| match level {
         Level::Info => println!("{text}"),
         Level::Warn => eprintln!("{text}"),
+        Level::ByHand => {}
     })
 }
 

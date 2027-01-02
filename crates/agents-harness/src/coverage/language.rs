@@ -43,7 +43,7 @@ pub(super) fn run_language(root: &Path, spec: &Coverage, options: &Options, scop
     // Installing comes first: a CI that only installs the tools (`--install` with no staged change) must get them.
     if options.install && options.lcov.is_none() && languages::coverage::install_enabled() {
         for line in measure::install(root, spec, languages::tools::INSTALL_TIMEOUT) {
-            println!("{line}");
+            println!("{}", line.unwrap_or_else(|failed| failed));
         }
     }
     let Some((mut changed, unstaged)) = staged_changes(root, spec) else {

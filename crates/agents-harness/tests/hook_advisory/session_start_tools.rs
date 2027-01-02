@@ -1,7 +1,7 @@
 //! Decision table for the `session-start-tools` hook.
 
 use crate::common::{Scratch, bare_path, fake_bin, git_tree, repo_root, text, write};
-use crate::{SESSION, body, calls, hooks_path, hooks_tree, message, run_hook, start_tools};
+use crate::{SESSION, body, calls, context, hooks_path, hooks_tree, message, run_hook, start_tools};
 use serde_json::json;
 use std::fs;
 
@@ -262,5 +262,118 @@ fn start_tools_runs_the_node_install_a_missed_session_start_remote_would_have_ru
                 assert!(line.contains(code) && line.contains(install), "{label}: {line:?}");
             }
         }
+    }
+}
+
+fn cloud(env: &mut Vec<(&'static str, String)>, on: bool) {
+    if on {
+        env.push(("CLAUDE_CODE_REMOTE", "true".to_string()));
+    }
+}
+
+/// A cloud session gets the line of a `[node] install` that did not complete in the context too, and an install that
+/// completed adds nothing. Failing example for the context: outside a cloud session the output has the line for the
+/// person and nothing else, as before.
+#[test]
+fn start_tools_tells_the_agent_of_a_cloud_session_only_of_the_node_install_that_did_not_complete() {
+    for (label, on, install, failed) in [
+        ("cloud-fails", true, "exit 3", true),
+        ("cloud-completes", true, "true", false),
+        ("local-fails", false, "exit 3", true),
+    ] {
+        let scratch = Scratch::new(&format!("start-tools-agent-{label}"));
+        let settings = format!("[node]\ninstall = \"{install}\"\n");
+        let root = git_tree(
+            &scratch,
+            &[
+                ("package.json", "{}\n"),
+                (".config/agent-harness.toml", settings.as_str()),
+            ],
+        );
+        let mut env = vec![(
+            "AGENTS_HARNESS_MISSED",
+            scratch.path.join("missed-").display().to_string(),
+        )];
+        cloud(&mut env, on);
+        write(&scratch.path, "missed-session-start-remote", "");
+        let done = start_tools(&root, &env);
+        if !failed {
+            assert_eq!(text(&done.stdout), "", "{label}");
+            continue;
+        }
+        let line = message(&done);
+        assert!(line.contains("手動で実行する: exit 3"), "{label}: {line:?}");
+        if on {
+            assert_eq!(context(&done), line, "{label}");
+        } else {
+            assert_eq!(body(&done), json!({"systemMessage": line}), "{label}");
+        }
+    }
+}
+
+/// The same for a linter tool: in a cloud session the failure is in the context, and an installation that worked is not.
+#[test]
+fn start_tools_tells_the_agent_of_a_cloud_session_only_of_the_tools_that_were_not_installed() {
+    for (label, on, works) in [
+        ("cloud-fails", true, false),
+        ("cloud-installs", true, true),
+        ("local-fails", false, false),
+    ] {
+        let scratch = Scratch::new(&format!("start-tools-agent-linter-{label}"));
+        let root = git_tree(&scratch, &[("a.sh", "echo\n"), (".config/agent-harness.toml", "")]);
+        let bin = root.join(".tools");
+        let install = if works {
+            "exit 0"
+        } else {
+            "echo 'mise ERROR 403' >&2; exit 1"
+        };
+        fake_bin(
+            &bin,
+            "mise",
+            &format!("case \"$1\" in\nwhich) exit 1;;\nls) echo '{{}}';;\ninstall) {install};;\nesac"),
+        );
+        let mut env = vec![("PATH", format!("{}:{}", bin.display(), bare_path(&root)))];
+        cloud(&mut env, on);
+        let done = start_tools(&root, &env);
+        let line = message(&done);
+        match (on, works) {
+            (_, true) => {
+                assert!(line.contains("インストールした: shellcheck"), "{label}: {line:?}");
+                assert_eq!(body(&done), json!({"systemMessage": line}), "{label}");
+            }
+            (true, false) => {
+                assert!(line.contains("mise ERROR 403"), "{label}: {line:?}");
+                assert_eq!(context(&done), line, "{label}");
+            }
+            (false, false) => {
+                assert!(line.contains("mise ERROR 403"), "{label}: {line:?}");
+                assert_eq!(body(&done), json!({"systemMessage": line}), "{label}");
+            }
+        }
+    }
+}
+
+/// The same for the dictionary of the document search.
+#[test]
+fn start_tools_tells_the_agent_of_a_cloud_session_only_of_a_dictionary_that_was_not_installed() {
+    for (label, on, works) in [
+        ("cloud-fails", true, false),
+        ("cloud-installs", true, true),
+        ("local-fails", false, false),
+    ] {
+        let scratch = Scratch::new(&format!("start-dictionary-agent-{label}"));
+        let root = git_tree(&scratch, &[("a.txt", "x\n")]);
+        let mut env = dictionary_mise(&root, works);
+        cloud(&mut env, on);
+        write(
+            &root,
+            ".config/agent-harness.toml",
+            "[docs]\nsearch_tokenizer = \"sudachi\"\n",
+        );
+        let payload = json!({"cwd": root.display().to_string()});
+        let done = run_hook(&root, "session-start-tools", &payload, &env);
+        let want = if on && !works { message(&done) } else { String::new() };
+        assert!(!message(&done).is_empty(), "{label}");
+        assert_eq!(context(&done), want, "{label}");
     }
 }

@@ -20,7 +20,10 @@
 //! starts do not wait.
 //!
 //! It does not block. For the installation it returns only one line for humans and puts nothing in the model's context (there
-//! is no point in putting the installer's output at the start of every session).
+//! is no point in putting the installer's output at the start of every session). The exception is a cloud session, whose
+//! person does not watch it: what the start could not prepare (a tool, the command of `[node] install`, a row of the phase)
+//! also goes into the context, one line each and with the command to run by hand where there is one. A start that goes
+//! well adds nothing (→ docs/decisions/hooks.md#クラウドのセッションの開始で準備できなかった分はエージェントにも伝える).
 //!
 //! In a cloud session (`CLAUDE_CODE_REMOTE=true`) api.github.com answers only for the attached repositories, so the tools the
 //! harness declares are installed through mise's versions host (`languages::tools::install`). The bootstrap also passes the
@@ -82,7 +85,8 @@ use crate::phases::cli::execute::Level;
 use crate::phases::cli::real::run_with;
 use crate::phases::core::plan::Context;
 use crate::phases::core::spec::Phase;
-use crate::{coverage, githooks, languages, sudachi_dict};
+use crate::pin::mise::in_cloud_session;
+use crate::{coverage, githooks, languages, msg, sudachi_dict};
 
 /// Seconds allowed for the installation (shorter than the timeout of the wiring).
 const INSTALL_TIMEOUT: u64 = 540;
@@ -91,15 +95,16 @@ const INSTALL_TIMEOUT: u64 = 540;
 const HOOK_BUDGET: u64 = 570;
 /// Minimum seconds kept for the installation.
 const INSTALL_FLOOR: u64 = 30;
-/// The seconds the bootstrap spent before it launched this hook (set in a cloud session only, where it installs mise and the declared tools and builds). They count
-/// against the timeout of the hook, so they are taken off its budget.
+/// The seconds the bootstrap spent before it launched this hook or `session-start-remote` (set in a cloud session only, where it
+/// installs mise and the declared tools and builds). They count against the timeout of the hook, so they are taken off its budget.
 const BOOTSTRAP_SECONDS_ENV: &str = "AGENTS_HARNESS_BOOTSTRAP_SECONDS";
 /// The start of the paths of the marks that a hook has not reached the harness; the name of the hook ends the path. The
 /// bootstrap holds it, and sets it only in a cloud session whose harness was not there at the start (so that a mark a cached
 /// container keeps is not read as one of this start).
 const MISSED_ENV: &str = "AGENTS_HARNESS_MISSED";
 
-/// The seconds left of `HOOK_BUDGET` after the ones the bootstrap says it spent.
+/// The seconds left of `HOOK_BUDGET` after the ones the bootstrap says it spent. `session-start-remote`, which has the same
+/// timeout in the wiring, takes its limit from here too.
 fn budget_after(spent: Option<&str>) -> u64 {
     HOOK_BUDGET.saturating_sub(spent.and_then(|text| text.parse().ok()).unwrap_or(0))
 }
@@ -113,6 +118,11 @@ fn take_mark(marks: Option<&OsString>, hook: &str) -> bool {
     })
 }
 
+/// The seconds this hook or `session-start-remote` has for its work, after what the bootstrap spent.
+pub(super) fn hook_budget() -> u64 {
+    budget_after(std::env::var(BOOTSTRAP_SECONDS_ENV).ok().as_deref())
+}
+
 pub fn main() -> i32 {
     let advisory = Advisory::load();
     let payload = util::read_payload();
@@ -120,7 +130,7 @@ pub fn main() -> i32 {
         return 0;
     };
     let started = Instant::now();
-    let total = budget_after(std::env::var(BOOTSTRAP_SECONDS_ENV).ok().as_deref());
+    let total = hook_budget();
     let pointed = githooks::ensure(&root);
     // The automatic raise (the sync that raises, and the commit including the pre-commit check) is finished within the
     // budget that leaves the minimum for the installation (→
@@ -131,6 +141,8 @@ pub fn main() -> i32 {
         .into_iter()
         .filter(|message| !message.is_empty())
         .collect();
+    // What the start could not prepare. Each is also in `messages`, for the person; in a cloud session the agent gets these too.
+    let mut failures: Vec<String> = Vec::new();
     if languages::linters::install_enabled() {
         // What needs reinstalling is "a tool not in mise". Even if it is on PATH, it is installed unless it is the
         // declared version.
@@ -142,8 +154,11 @@ pub fn main() -> i32 {
         if !missing.is_empty() {
             let spent = started.elapsed().as_secs();
             let budget = INSTALL_FLOOR.max(INSTALL_TIMEOUT.min(total.saturating_sub(spent)));
-            let (_ok, message) = languages::tools::install(&root, &missing, budget);
+            let (ok, message) = languages::tools::install(&root, &missing, budget);
             if !message.is_empty() {
+                if !ok {
+                    failures.push(message.clone());
+                }
                 messages.push(message);
             }
         }
@@ -154,36 +169,39 @@ pub fn main() -> i32 {
         for spec in languages::coverage::active(&root) {
             let spent = started.elapsed().as_secs();
             let budget = INSTALL_FLOOR.max(INSTALL_TIMEOUT.min(total.saturating_sub(spent)));
-            messages.extend(coverage::measure::install(&root, spec, budget));
+            for line in coverage::measure::install(&root, spec, budget) {
+                note(line, &mut messages, &mut failures);
+            }
         }
     }
     // In a new cloud container `session-start-remote` ran before the harness could be launched: do its part, now that the tools are
     // there, within what is left of the budget.
     let marks = std::env::var_os(MISSED_ENV);
     if take_mark(marks.as_ref(), "session-start-remote") {
-        let line = super::session_start_remote::catch_up(&root, total.saturating_sub(started.elapsed().as_secs()));
+        let left = total.saturating_sub(started.elapsed().as_secs());
+        let line = super::session_start_remote::install_within(&root, left);
         if !line.is_empty() {
-            messages.push(line);
+            note(Err(line), &mut messages, &mut failures);
         }
     }
     // The dictionary of the document search, where the clone chose Sudachi. It has its own short limit, so that a slow
     // download does not use up the phase's budget.
-    messages.extend(sudachi_dict::at_session_start(
-        &root,
-        total.saturating_sub(started.elapsed().as_secs()),
-    ));
-    messages.extend(session_phase(&root, total.saturating_sub(started.elapsed().as_secs())));
+    if let Some(line) = sudachi_dict::at_session_start(&root, total.saturating_sub(started.elapsed().as_secs())) {
+        note(line, &mut messages, &mut failures);
+    }
+    let (warnings, not_run) = session_phase(&root, total.saturating_sub(started.elapsed().as_secs()));
+    messages.extend(warnings);
+    failures.extend(not_run);
     // The same for `session-start`: say what it would have said, ahead of the rest.
     if take_mark(marks.as_ref(), "session-start") {
         let (missed, for_person) = super::session_start::at_start(&advisory, &root, &payload);
-        context = [missed, context]
-            .into_iter()
-            .filter(|part| !part.is_empty())
-            .collect::<Vec<_>>()
-            .join("\n");
+        context = lines([missed, context]);
         if !for_person.is_empty() {
             messages.push(for_person);
         }
+    }
+    if in_cloud_session() {
+        context = lines(std::iter::once(context).chain(failures));
     }
     if context.is_empty() && messages.is_empty() {
         return 0;
@@ -191,9 +209,28 @@ pub fn main() -> i32 {
     util::finish(util::emit("SessionStart", &context, &messages.join("\n"), ""))
 }
 
+/// The parts that say something, one after another.
+fn lines(parts: impl IntoIterator<Item = String>) -> String {
+    parts
+        .into_iter()
+        .filter(|part| !part.is_empty())
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
+/// Keeps the line of one preparation for the person, and a failed one also for `failures`.
+fn note(line: Result<String, String>, messages: &mut Vec<String>, failures: &mut Vec<String>) {
+    if let Err(failed) = &line {
+        failures.push(failed.clone());
+    }
+    messages.push(line.unwrap_or_else(|failed| failed));
+}
+
 /// The `session_start` phase, last, within what is left of the budget of the hook: the commands the settings at HEAD of this clone name, run in this clone. What is returned is the warnings only (a command that fails, a
-/// session beside this one, a mistake in the settings); a start that goes well says nothing (→ docs/decisions/phases.md#決まった時点フェーズに回すコマンドを設定に書き確認なしで回す).
-fn session_phase(root: &std::path::Path, budget_seconds: u64) -> Vec<String> {
+/// session beside this one, a mistake in the settings); a start that goes well says nothing (→ docs/decisions/phases.md#決まった時点フェーズに回すコマンドを設定に書き確認なしで回す). They come twice:
+/// whole for the person, and for the agent the first line of each, without the output, and with the command of a row that
+/// failed.
+fn session_phase(root: &std::path::Path, budget_seconds: u64) -> (Vec<String>, Vec<String>) {
     let context = Context {
         phase: Phase::SessionStart,
         clone: root.to_path_buf(),
@@ -203,12 +240,25 @@ fn session_phase(root: &std::path::Path, budget_seconds: u64) -> Vec<String> {
         budget_seconds: Some(budget_seconds),
     };
     let mut warnings = Vec::new();
-    run_with(&context, false, &mut |level, text| {
-        if level == Level::Warn {
+    let mut short: Vec<String> = Vec::new();
+    run_with(&context, false, &mut |level, text| match level {
+        Level::Info => {}
+        Level::Warn => {
+            short.push(text.lines().next().unwrap_or_default().to_string());
             warnings.push(text);
         }
+        Level::ByHand => {
+            if let Some(failed) = short.last_mut() {
+                *failed = msg!(
+                    "session_start_tools.by_hand",
+                    "{failed}。手動で実行する: {command}",
+                    failed = failed,
+                    command = text
+                );
+            }
+        }
     });
-    warnings
+    (warnings, short)
 }
 
 #[cfg(test)]
@@ -237,6 +287,31 @@ mod tests {
         // Passing example: its own mark, once.
         assert!(take_mark(Some(&start), "session-start"));
         assert!(!take_mark(Some(&start), "session-start"));
+    }
+
+    // Passing example: the budget stays under the timeout of both wirings, since a hook the host cuts off tells nothing.
+    // Failing example: a wiring that names neither hook would leave nothing to compare.
+    #[test]
+    fn the_budget_ends_before_the_host_cuts_a_start_hook_off() {
+        let wiring = crate::data::text("wiring/claude-settings.json").expect("the bundled wiring");
+        let wiring: serde_json::Value = serde_json::from_str(wiring).expect("json");
+        for name in ["session-start-tools", "session-start-remote"] {
+            let timeout = wiring["hooks"]["SessionStart"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .flat_map(|block| block["hooks"].as_array().into_iter().flatten())
+                .find(|hook| {
+                    hook["command"]
+                        .as_str()
+                        .is_some_and(|line| line.ends_with(&format!(" {name}")))
+                })
+                .and_then(|hook| hook["timeout"].as_u64());
+            assert!(
+                timeout.is_some_and(|timeout| HOOK_BUDGET + 30 <= timeout),
+                "{name}: {timeout:?}"
+            );
+        }
     }
 
     // The bootstrap writes the names of the two variables; this fails when the two sides differ.

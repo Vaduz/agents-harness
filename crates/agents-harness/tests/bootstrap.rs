@@ -2493,10 +2493,13 @@ fn a_cloud_session_marks_the_start_hooks_that_did_not_reach_the_harness() {
         let done = fake.run_with(&["hook", "session-start-tools"], "{}", &fake.root, &extra);
         let out = text(&done.stdout);
         assert!(out.contains("missed=unset\n"), "{label}: {out:?}");
-        // A hook that reaches the harness removes its mark.
-        for hook in ["session-start", "session-start-remote"] {
-            fake.run_with(&["hook", hook], "{}", &fake.root, &extra);
+        // A hook that reaches the harness removes its mark. `session-start-remote` also gets the time the bootstrap took, and
+        // `session-start`, which installs nothing, does not.
+        for (hook, timed) in [("session-start", false), ("session-start-remote", cloud)] {
+            let done = fake.run_with(&["hook", hook], "{}", &fake.root, &extra);
+            let out = text(&done.stdout);
             assert!(!mark(hook).is_file(), "{label}: the mark of a {hook} that started");
+            assert_eq!(!out.contains("spent=unset"), timed, "{label}: {hook}: {out:?}");
         }
     }
 }

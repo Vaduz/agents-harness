@@ -1,7 +1,7 @@
 //! Decision table for the `session-start-remote` hook.
 
 use crate::common::{self, Scratch, bare_path, git_tree, text, write};
-use crate::run_hook;
+use crate::{context, run_hook};
 use serde_json::json;
 use std::path::Path;
 
@@ -49,9 +49,9 @@ fn start_remote_runs_the_node_install_only_in_the_cloud() {
 /// pairs that launch the hook sometimes failed), and `output_with_input` returns the child's exit code and output (a
 /// passing example).
 ///
-/// Launches `hook session-start-remote` as the cloud does and returns (exit code, standard error). Unlike `run_hook` it does
-/// not require the exit code to be 0.
-fn start_remote_with(root: &Path, install: &str) -> (i32, String) {
+/// Launches `hook session-start-remote` as the cloud does and returns (exit code, standard output, standard error). The
+/// PATH has the system's commands, which `run_hook` does not give.
+fn start_remote_with(root: &Path, install: &str) -> (i32, String, String) {
     write(
         root,
         ".config/agent-harness.toml",
@@ -74,25 +74,70 @@ fn start_remote_with(root: &Path, install: &str) -> (i32, String) {
         &mut command,
         json!({"cwd": root.display().to_string()}).to_string().as_bytes(),
     );
-    (done.status.code().unwrap_or(-1), text(&done.stderr))
+    (done.status.code().unwrap_or(-1), text(&done.stdout), text(&done.stderr))
 }
 
+/// Failing examples: an install that does not complete is one line in the context of the agent and for the person, with
+/// the command to run by hand; a failing step stops the rest (set -e), and a failure in the middle of a pipe counts
+/// (pipefail). Passing example: an install that ends with 0 prints nothing on standard output. The hook exits 0 in both,
+/// whatever the code of the command was.
 #[test]
-fn start_remote_passes_the_failure_of_the_install_on() {
-    // Failing examples: the exit code of the install is the hook's exit code, a failing step stops the rest (set -e), and a
-    // failure in the middle of a pipe counts (pipefail).
+fn start_remote_tells_the_agent_of_an_install_that_did_not_complete() {
     let scratch = Scratch::new("start-remote-fail");
     let root = git_tree(&scratch, &[]);
-    let (code, err) = start_remote_with(&root, "exit 7");
-    assert_eq!(code, 7, "{err}");
-    let (code, err) = start_remote_with(&root, "false; echo reached >&2");
-    assert!(
-        code != 0 && !err.lines().any(|line| line == "reached"),
-        "set -e is not in effect: {code} {err}"
+    for (install, code) in [
+        ("exit 7", "7"),
+        ("exit 2", "2"),
+        ("false; echo reached >&2", "1"),
+        ("false | cat", "1"),
+    ] {
+        let (status, out, err) = start_remote_with(&root, install);
+        assert_eq!(status, 0, "{install}: {err}");
+        assert!(
+            !err.lines().any(|line| line == "reached"),
+            "set -e is not in effect: {err}"
+        );
+        let body: serde_json::Value =
+            serde_json::from_str(&out).unwrap_or_else(|why| panic!("{install}: {why}: {out}"));
+        let context = body["hookSpecificOutput"]["additionalContext"]
+            .as_str()
+            .unwrap_or_default();
+        assert!(
+            context.contains(&format!("終了コード {code} で終わった"))
+                && context.contains(&format!("手動で実行する: {install}")),
+            "{install}: {context:?}"
+        );
+        assert_eq!(body["systemMessage"].as_str(), Some(context), "{install}");
+    }
+    let (status, out, err) = start_remote_with(&root, "true | cat");
+    assert_eq!((status, out.as_str()), (0, ""), "{err}");
+}
+
+/// What the bootstrap spent comes off the limit of the command. Failing example: nothing left, so the command is not run
+/// and the line says so. Passing example: with the time left, the same command runs and nothing is said.
+#[test]
+fn start_remote_takes_the_time_of_the_bootstrap_off_the_limit_of_the_install() {
+    let scratch = Scratch::new("start-remote-spent");
+    let root = git_tree(&scratch, &[]);
+    write(
+        &root,
+        ".config/agent-harness.toml",
+        "[node]\nenabled = true\ninstall = \"echo ran >&2\"\n",
     );
-    let (code, err) = start_remote_with(&root, "false | cat");
-    assert!(code != 0, "pipefail is not in effect: {code} {err}");
-    // Passing example: an install that ends with 0 gives 0.
-    let (code, err) = start_remote_with(&root, "true | cat");
-    assert_eq!(code, 0, "{err}");
+    let payload = json!({"cwd": root.display().to_string()});
+    for (spent, runs) in [("565", false), ("100", true)] {
+        let env = vec![
+            ("CLAUDE_CODE_REMOTE", "true".to_string()),
+            ("AGENTS_HARNESS_BOOTSTRAP_SECONDS", spent.to_string()),
+        ];
+        let done = run_hook(&root, "session-start-remote", &payload, &env);
+        let (line, err) = (context(&done), text(&done.stderr));
+        assert_eq!(err.lines().any(|line| line == "ran"), runs, "{spent}: {err}");
+        assert_eq!(
+            line.contains("時間が残っていないので実行していない"),
+            !runs,
+            "{spent}: {line}"
+        );
+        assert_eq!(line.is_empty(), runs, "{spent}: {line}");
+    }
 }

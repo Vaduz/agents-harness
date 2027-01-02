@@ -40,9 +40,9 @@ else
   [ "$1" != install ] || [ -z "$dir" ] || [ -x "$bin" ] || { inst --force && dir=$(where) && bin=$dir/harness; } # mise counts a directory without the executable as installed
 fi
 case "$1 $2" in "hook message-"*) [ -x "$bin" ] && { "$bin" hook -h 2>/dev/null | grep -qx "  $2" || exit 0; };; esac # A hook that wakes the agent by its exit code 2 is not passed to an executable that does not list it (it would answer 2 to an unknown hook name and wake the agent at every turn).
-# In a cloud session: mise on PATH (the executable looks it up there), the marks, and for session-start-tools the seconds spent. fresh: the harness was not there at the start, so a mark is of this start, not one a cached container keeps.
+# In a cloud session: mise on PATH (the executable looks it up there), the marks, and for the two start hooks that run installs the seconds spent. fresh: the harness was not there at the start, so a mark is of this start, not one a cached container keeps.
 [ -z "$cloud" ] || [ ! -x "$bin" ] || { [ -z "$mise" ] || PATH=$PATH:${mise%/*}; case "$1 $2" in
-  "hook session-start"|"hook session-start-remote") [ -z "$mark" ] || rm -f "$mark$2" ;;
+  "hook session-start"|"hook session-start-remote") [ "$2" = session-start ] || export AGENTS_HARNESS_BOOTSTRAP_SECONDS="$(($(date +%s) - t0))"; [ -z "$mark" ] || rm -f "$mark$2" ;;
   "hook session-start-tools") export AGENTS_HARNESS_BOOTSTRAP_SECONDS="$(($(date +%s) - t0))"; [ -z "$fresh" ] || export AGENTS_HARNESS_MISSED="$mark" ;;
 esac; }
 [ -x "$bin" ] && { export AGENTS_HARNESS_PINNED=1; exec "$bin" "$@"; } # The executable the bootstrap resolved is the one this clone calls for, so it does not hand the command over to a bootstrap again (it reads the variable and removes it from its own environment).
