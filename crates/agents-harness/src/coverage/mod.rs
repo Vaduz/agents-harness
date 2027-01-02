@@ -23,3 +23,11 @@ mod report;
 pub mod run;
 pub mod scope;
 mod stale;
+
+/// The line that says that the changed lines of `spec` are not judged because of `missing`, for a run whose tests run
+/// without the measurement.
+pub fn not_measured(spec: &crate::languages::coverage::Coverage, missing: &[measure::Missing]) -> String {
+    let names = measure::missing_names(spec, missing);
+    let install = measure::install_hint(spec, missing);
+    launch::missing_line(spec.name, &names, &install, false)
+}

@@ -110,7 +110,7 @@ pub(super) fn measure_report(
 }
 
 /// The line for missing tools.
-fn missing_line(language: &str, names: &str, install: &str, tests_expected: bool) -> String {
+pub(super) fn missing_line(language: &str, names: &str, install: &str, tests_expected: bool) -> String {
     if tests_expected {
         msg!(
             "coverage.tool_missing_no_tests",

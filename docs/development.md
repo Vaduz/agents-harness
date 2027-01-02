@@ -248,7 +248,7 @@ src/agents_harness/bin/bootstrap check --harness
   テストを追加しても、ステップの表は直さない。
   - カバレッジの計測ツールがあるマシンでは `rust-coverage` のステップになり、テストを通っていない変えた行があると commit を止める（→
     [コードのチェック / テストのカバレッジ](../src/agents_harness/docs/code-checks.md#テストのカバレッジ)）。
-  - 計測ツールが無いマシンでは `rust-test` のステップになる。
+  - 計測ツールが無いマシンでは `rust-test` のステップになり、テストは実行して、変えた行を判定していないことを 1 行出力する。
   - 文書の節の名前を書いた文（`<文書> の「節の名前」`、英語は `"name" of <document>`）は、`crates/agents-harness/src/section_names.rs` のテストが、
     その文書に節があることを確認する。文書だけの commit ではこのテストは実行されず、push の前の `check --harness` で実行される（→
     [docs/decisions/docs-checks.md / 文書の節の名前を挙げる文は、その節があることを単体テストで確認する](./decisions/docs-checks.md#文書の節の名前を挙げる文はその節があることを単体テストで確認する)）。
@@ -278,6 +278,10 @@ src/agents_harness/bin/bootstrap check --harness
 リポジトリの `check --harness` のためのもので、派生リポジトリは指定しない。
 
 mise が無いマシンでは、`rust` のレーンは実行していないことを出力し、エラーにしない。
+
+ツールが無くて実行しないステップと、テストを省くステップは、行頭が `— ` の行でそれを出力する。終了コードが 0 でも、この行は
+`check --harness` の最後の一覧と、`harness cloud-check` の結果に出る（→
+[点検とチェック / 実行中と失敗の出力](../src/agents_harness/docs/checks.md#実行中と失敗の出力)）。ステップを追加するときも、同じ形で出力する。
 
 ## Rust のテスト
 

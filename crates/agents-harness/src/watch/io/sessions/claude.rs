@@ -463,7 +463,8 @@ mod tests {
         fs::set_permissions(&good, fs::Permissions::from_mode(0o000)).unwrap();
         let mut cache = RecordCache::default();
         if fs::read_to_string(&good).is_ok() {
-            return; // a user that reads whatever the mode (root) cannot show this.
+            crate::not_run::case(crate::not_run::READS_ANY_MODE, "a record that cannot be read");
+            return;
         }
         // Failing example: the read fails, so there is no row for now.
         assert!(cache.read(&dir.path).is_empty());

@@ -366,7 +366,8 @@ fn a_sessions_directory_that_cannot_be_listed_is_said_and_nothing_is_called_dead
     fs::create_dir_all(&records).unwrap();
     fs::set_permissions(&records, fs::Permissions::from_mode(0o000)).unwrap();
     if fs::read_dir(&records).is_ok() {
-        return; // a user that reads whatever the mode (root) cannot show this.
+        common::not_run::case(common::not_run::READS_ANY_MODE, "a directory that cannot be listed");
+        return;
     }
     let out = text(&run(&scratch, &cwd).stdout);
     fs::set_permissions(&records, fs::Permissions::from_mode(0o700)).unwrap();
