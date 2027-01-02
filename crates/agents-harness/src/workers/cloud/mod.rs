@@ -14,6 +14,7 @@ use crate::launch::role_rel;
 use crate::message::io::dirs;
 use crate::records::io::access::{Use, access};
 use crate::role::WORKER;
+use crate::tasks::core::cloud::Earlier;
 use crate::tasks::core::flow::{Flow, obstacle, obstacle_why};
 use crate::tasks::core::state::{Phase, fold};
 use crate::tasks::io::github::{ability, committed_setting};
@@ -82,10 +83,11 @@ fn run_add(ctx: &Ctx, checking: bool) -> Result<(), String> {
     access(&dirs::current()?, &here, Use::writing(checking)).say_or_refuse()?;
     let name = next_name(&known);
     // Read before a session is started. Only a finished task is surely an earlier session's: `remove` refuses the others.
-    let earlier = fold(&task_log(&ctx.root)?.read().0)
-        .remove(&name)
-        .filter(|task| task.phase == Phase::Done)
-        .and_then(|task| task.assigned_message);
+    let earlier = match fold(&task_log(&ctx.root)?.read().0).remove(&name) {
+        None => Earlier::Nothing,
+        Some(task) if task.phase == Phase::Done => task.assigned_message.map_or(Earlier::Unknown, Earlier::Task),
+        Some(_) => Earlier::Unknown,
+    };
     let text = first_text(&name, &role);
     println!(
         "{}",

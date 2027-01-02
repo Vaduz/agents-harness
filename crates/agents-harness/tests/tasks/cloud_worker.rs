@@ -22,6 +22,8 @@ fn fake_cloud(pr: &Pr) -> PathBuf {
     let script = fs::read_to_string(&claude).unwrap();
     let (shebang, rest) = script.split_once('\n').unwrap();
     let d = dir.display();
+    let records = pr.world.state.join("agents-harness/cloud-workers");
+    let records = records.display();
     write_whole(
         &claude,
         format!(
@@ -32,6 +34,7 @@ if [ "$1" = -p ] && [ "$3" = --cloud ]; then
   [ -e {d}/gone ] && {{ echo '{{"ok":false}}'; exit 1; }}
   [ -e {d}/clear-only ] && [ "$2" != /clear ] && {{ echo '{{"ok":false}}'; exit 1; }}
   n=$(ls {d} | grep -c '^sent-')
+  cat {records}/*/cloud-1.json > {d}/record-$n
   printf '%s' "$2" > {d}/sent-$n
   echo '{{"ok":true}}'
   exit 0
@@ -643,6 +646,11 @@ fn a_new_session_under_a_used_name_gets_no_clear_before_its_first_issue() {
     let sent = cloud.sent();
     assert_eq!(sent.len(), 2, "{sent:?}");
     assert!(sent[1] != "/clear" && sent[1].contains("713"), "{sent:?}");
+    // While a text is being sent the record no longer says that the session has had nothing: a command stopped there, or one that cannot tell whether it arrived, leaves `/clear` for the next.
+    for n in 0..2 {
+        let during = fs::read_to_string(cloud.state.join(format!("record-{n}"))).unwrap();
+        assert!(during.contains(SESSION) && !during.contains("earlier"), "{during}");
+    }
 
     cloud.organizer("tasks withdraw 713", 0);
     let planned = cloud.organizer("tasks assign 714 --worker cloud-1 --check", 0);
@@ -650,6 +658,38 @@ fn a_new_session_under_a_used_name_gets_no_clear_before_its_first_issue() {
     cloud.organizer("tasks assign 714 --worker cloud-1", 0);
     let sent = cloud.sent();
     assert_eq!((sent.len(), sent[2].as_str()), (4, "/clear"), "{sent:?}");
+}
+
+/// A name no task was recorded under: a refused send leaves the record saying so, and a record that says nothing (v3.3.1) gets `/clear`.
+#[test]
+fn a_first_session_gets_clear_only_where_its_record_cannot_tell() {
+    for (label, strip_record, texts) in [("cloud-worker-first", false, 1), ("cloud-worker-first-old", true, 2)] {
+        let Some(cloud) = Cloud::new(label) else {
+            return;
+        };
+        cloud.organizer("workers add --cloud", 0);
+        if strip_record {
+            strip_earlier(&cloud);
+        }
+        fs::write(cloud.state.join("gone"), "").unwrap();
+        cloud.organizer("tasks assign 712 --worker cloud-1", 1);
+        fs::remove_file(cloud.state.join("gone")).unwrap();
+        cloud.organizer("tasks assign 712 --worker cloud-1", 0);
+        let sent = cloud.sent();
+        assert_eq!(
+            (sent.len(), sent[0] == "/clear"),
+            (texts, strip_record),
+            "{label}: {sent:?}"
+        );
+    }
+}
+
+/// Makes the record of `cloud-1` what v3.3.1 wrote.
+fn strip_earlier(cloud: &Cloud) {
+    let file = cloud_records(cloud).join("cloud-1.json");
+    let mut record: serde_json::Value = serde_json::from_str(&fs::read_to_string(&file).unwrap()).unwrap();
+    assert!(record.as_object_mut().unwrap().remove("earlier").is_some(), "{record}");
+    fs::write(&file, record.to_string()).unwrap();
 }
 
 /// A record written by v3.3.1 does not say which assignments are an earlier session's, and neither does a log line without a mark: `/clear` is sent.
@@ -665,10 +705,7 @@ fn clear_is_sent_where_the_record_or_the_log_cannot_tell() {
         cloud.organizer("workers remove --worker cloud-1", 0);
         cloud.organizer("workers add --cloud", 0);
         if strip_record {
-            let file = cloud_records(&cloud).join("cloud-1.json");
-            let mut record: serde_json::Value = serde_json::from_str(&fs::read_to_string(&file).unwrap()).unwrap();
-            assert!(record.as_object_mut().unwrap().remove("earlier").is_some(), "{record}");
-            fs::write(&file, record.to_string()).unwrap();
+            strip_earlier(&cloud);
         } else {
             let log = crate::organizer_clone::log_file(&cloud.pr.world).unwrap();
             let lines: Vec<String> = events(&cloud.pr.world)

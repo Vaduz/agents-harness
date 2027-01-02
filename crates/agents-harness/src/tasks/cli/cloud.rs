@@ -11,7 +11,7 @@ use super::session::{Setup, body_with, message_language, not_recorded, plan, ref
 use super::take::refused_report;
 use crate::cloud_check::io::claude::{Undelivered, logged_in, send};
 use crate::message::io::salt::salt;
-use crate::tasks::core::cloud::{clear_first, is_mark, mark as new_mark, record_number};
+use crate::tasks::core::cloud::{Earlier, clear_first, is_mark, mark as new_mark, record_number};
 use crate::tasks::core::event::Kind;
 use crate::tasks::core::flow::{Flow, obstacle, obstacle_text};
 use crate::tasks::core::state::{Phase, Task, can_assign, fold};
@@ -163,7 +163,7 @@ fn run_assign(setup: &Setup, issue: &str, name: &str, note: Option<String>, comm
         let last = tasks
             .get(name)
             .map(|task| (task.issue.as_str(), task.assigned_message.as_deref()));
-        let clear = clear_first(last, issue, record.earlier.as_deref());
+        let clear = clear_first(last, issue, &record.earlier);
         let mark = new_mark(salt(), salt());
         let body = body_with(&assignment(&root, issue, name, note.as_deref(), &mark)?, common)?;
         if common.check {
@@ -184,15 +184,16 @@ fn run_assign(setup: &Setup, issue: &str, name: &str, note: Option<String>, comm
         let texts: Vec<&str> = clear.then_some("/clear").into_iter().chain([body.as_str()]).collect();
         // From here the session may have been given an Issue, so its record stops saying that it has not. Written before the send: a command that is stopped in the middle leaves `/clear` for the next one.
         let records = Records::of(&root)?;
-        if record.earlier.is_some() {
+        let told = record.earlier != Earlier::Unknown;
+        if told {
             records.write(&Record {
-                earlier: None,
+                earlier: Earlier::Unknown,
                 ..record.clone()
             })?;
         }
         if let Err(stopped) = deliver(&claude, &root, &record, &texts, &mend) {
             // Nothing arrived: the record goes back. One that cannot be written back only costs a `/clear`.
-            if !stopped.may_have_arrived && record.earlier.is_some() {
+            if !stopped.may_have_arrived && told {
                 let _ = records.write(&record);
             }
             return Ok(stopped.code);
