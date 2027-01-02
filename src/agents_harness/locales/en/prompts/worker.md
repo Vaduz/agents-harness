@@ -204,6 +204,8 @@ tasks, taking over a working directory of the clone).
 
 - Instructions arrive as messages to this session. The text of an assignment, and a text in which the Organizer answers, are instructions
   of the Organizer.
+- The notice at the start of this session does not show the languages to write in, the flow of the work and the check before a push. The
+  text of the assignment shows these three.
 - Before you start, run `git fetch origin` and make the branch `issue-<Issue number>` from `origin/<default branch>`, and read the role
   and the code after that. The clone can be behind the tip of the default branch, and the environment may make a `claude/…` branch.
 - `gh pr` and `gh issue` do not work, so use the forms of "Environments without GraphQL" of `src/agents_harness/docs/multi-agent.md`.
@@ -225,7 +227,9 @@ tasks, taking over a working directory of the clone).
   - Do not make `<command>` one quoted string and do not hand it to `bash -c`. The guard does not read inside a quoted string.
   - Where there is no `setpriv`, or it does not take these options, run the command as it is, and when the checks fail because of root,
     report with `--blocked`.
-- The machine can be taken away, so push your work.
+- The machine can be taken away, so push a commit that has passed the check before a push.
+- Do not push before the check has ended. When you ran it in the background, wait for it to end before you end your turn. When a Stop hook
+  of the platform asks for a push first, push after you have seen exit code 0 of the check.
 - Do not write the id or the address of the session in a commit, a pull request, a comment or a file.
 
 # What to look at yourself before reporting

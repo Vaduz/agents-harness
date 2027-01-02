@@ -378,6 +378,14 @@ Worker の担当（どの clone がどの Issue を持ち、今どの段階か�
 - 確認: `crates/agents-harness/tests/tasks/cloud_worker.rs`（代わりの `claude` と `gh` で、割り当てから受け入れまで。関係者でない人・書き換えられたブロック・head の違う PR・差し戻しの後の古い報告・セッションが無いときの対）、`crates/agents-harness/src/tasks/core/cloud.rs` と `crates/agents-harness/src/marked.rs` の試験。前の版（3.1.0）の `harness tasks list` が、この形の行を含む記録を読めることは、2027-01-02 に手で確認した。実物の `cloud-1` での確認は、受け入れのときに Organizer が行う。
 - 出どころ: 2027-01-01。クラウドの Worker をコマンドから使うというユーザの決定と、上の試行。
 
+# クラウドの Worker がセッションの冒頭で受け取る値は割り当ての本文に書く
+
+- 症状（派生リポジトリの報告、2027-01-02、v3.3.0）: クラウドのセッションの冒頭の知らせは言語・流れ・チェックを示さず（`AGENT_ROLE` が無い）、Organizer が言語とチェックを手で書いた。Worker は `issue-<N>` への push の前に止まって質問し、`harness` は PATH に無く（終了コード 127）、platform の Stop フックはチェックの終了前の push を求め、最初の `git fetch` は 120 秒を超えた。
+- 決定: 割り当ての本文に、書く言語・push の前のチェック（先頭の `harness` は bootstrap のパスにする）・`issue-<N>` への push の許可・bootstrap のパス・fetch の時間を書く。Stop フックへの対応は、`src/agents_harness/prompts/worker.md` のクラウドの節に書く。`attribution.sessionUrl` は文書で案内するだけで、配布する設定には入れない。
+- 理由と却下した案: 本文は `/clear` の後の割り当てにも毎回届く。却下した案: SessionStart で `CLAUDE_CODE_REMOTE` を役割の代わりに使う（クラウドのセッションは Worker とは限らない。`/clear` の後に Organizer の送る本文より前の知らせが残る保証も、この変更では測っていない）。冒頭の知らせの文をそのまま本文に入れる（`harness message` と SendMessage を挙げ、クラウドの手順と食い違う）。
+- 確認: `crates/agents-harness/tests/tasks/cloud_worker.rs`（既定の値と、書いた値、読めない値の対）。実物のクラウドのセッションでは確認していない。
+- 出どころ: 2027-01-02。派生リポジトリの報告。
+
 # watch はクラウドの Worker をセッションと別の区画に出し、記録のファイル名と担当の記録だけを読む
 
 - 症状（実測、2027-01-02、main の d2fa4b1）: `cloud-1` が Issue を担当し、`harness tasks list` はその行を出すが、`harness watch --once` には `cloud-1` も Issue も出ない。

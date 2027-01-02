@@ -169,6 +169,7 @@ GraphQL が使えない環境（Claude Code のクラウドのセッション）
 
 - 割り当て — `harness tasks assign <Issue> --worker cloud-<番号>`。このマシンに記録したセッションに、`claude -p … --cloud <id>` で本文を送り、
   送れたときだけ記録する。別の Issue を受け持ったセッションには、先に `/clear` を送る。セッションが無いときは、何も記録せず、そう表示する。
+  本文は、書く言語・PR の形・push の前のチェック・`issue-<Issue 番号>` への push の許可・bootstrap のパスを含む。Organizer が書き足さない。
 - 報告 — Worker は、クラウドのセッションで `harness tasks report <Issue> --mark <mark>` を実行し、表示された `gh api` の行で、決まった形の
   comment を Issue に投稿する。`<mark>` は、割り当てか差し戻しの本文にある。
 - 取り込み — Organizer は `harness tasks take <Issue> [--wait <分>]` を実行する。関係者が書いた、今の mark の最後の comment を読み、
@@ -183,6 +184,11 @@ GraphQL が使えない環境（Claude Code のクラウドのセッション）
 - 差し戻し — `harness tasks reject <Issue> --reason <1 行>`。報告済みの担当と、`take` が今の mark の報告を受け付けなかった作業中の担当に使える。
   新しい mark を送るので、前の comment は取り込まれない。
 - 受け入れと取り下げ — `accept` と `withdraw` は同じである。戻す clone は無い。`cloud-check request` と `wait` も使える。
+- セッションへのリンク — クラウドと Remote Control のセッションは、commit と PR の本文に claude.ai のセッションのアドレスを入れることがある。
+  入れないリポジトリは、追跡する `.claude/settings.json` に `"attribution": {"sessionUrl": false}` を書く。配布する設定には入れないので、
+  リポジトリごとに決める。この設定が、platform が PR の作成の時に足す footer に及ぶことは、公式の文書に記述が無い（2027-01-02 に読んだ）。
+  この設定を commit したリポジトリのクラウドのセッションの PR には、セッションの id を含まないリンク（`https://claude.ai/code`）の footer が
+  付いていた（2027-01-01 から 02 の PR で観測した。設定が無い場合との比較はしていない）。
 
 # レビューと受け入れ
 

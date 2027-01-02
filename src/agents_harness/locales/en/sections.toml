@@ -269,8 +269,8 @@ en_hash = "9ab2215769d9"
 file = "src/agents_harness/docs/configuration.md"
 ja = "tasks-の節"
 en = "the-tasks-section"
-ja_hash = "7718a4374f18"
-en_hash = "8e7635235275"
+ja_hash = "fccb35928352"
+en_hash = "de7cd071babc"
 
 [[section]]
 file = "src/agents_harness/docs/configuration.md"
@@ -465,8 +465,8 @@ en_hash = "5cb156197ba3"
 file = "src/agents_harness/docs/multi-agent.md"
 ja = "クラウドのセッションの-worker-の担当"
 en = "tasks-of-a-worker-in-a-cloud-session"
-ja_hash = "0ace7e98f469"
-en_hash = "9b07b9ef9e3d"
+ja_hash = "f3c80a272d69"
+en_hash = "7bdb56f27d85"
 
 [[section]]
 file = "src/agents_harness/docs/multi-agent.md"
@@ -1137,8 +1137,8 @@ en_hash = "86fdcfe0c696"
 file = "src/agents_harness/prompts/worker.md"
 ja = "クラウドのセッションの-worker"
 en = "a-worker-in-a-cloud-session"
-ja_hash = "f777805e5eca"
-en_hash = "77243bbbd00e"
+ja_hash = "ae7e571c207e"
+en_hash = "dc6d83c57ed9"
 
 [[section]]
 file = "src/agents_harness/prompts/worker.md"

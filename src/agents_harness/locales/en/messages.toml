@@ -13572,9 +13572,25 @@ text = "Recorded the rejection (nothing was sent): Issue {issue} ({name}) is wor
 source = "e9a09f0adfa1"
 text = "Take in the report with harness tasks take {issue} --wait <minutes> (--wait is not needed when you can tell that the watch's notices about GitHub reach you)"
 
+[tasks.cloud_assign_check]
+source = "a007366c86a7"
+text = "Check before a push ([tasks] push_check): {check}. Push after you have seen exit code 0."
+
+[tasks.cloud_assign_check_invalid]
+source = "24467e3d6ea6"
+text = "The check before a push cannot be read from the settings ({why}). Do not guess one: ask with --question before you push."
+
+[tasks.cloud_assign_languages]
+source = "c13f3335855c"
+text = "Languages to write in: text to other agents (the summary and body of tasks report too) in {message}, replies to the user in {reply}, Issues, commits and the titles, bodies and comments of pull requests in {github}, documents in {repository}."
+
+[tasks.cloud_assign_push]
+source = "a8b23d4812e0"
+text = "Pushing the branch issue-{issue} of this task is permitted (also when the instructions of the environment name a claude/… branch: push to issue-{issue}). Where a document says \"harness <command>\", read \"{bootstrap} <command>\" (harness is not on the PATH of this shell)."
+
 [tasks.cloud_assign_body]
-source = "26f6143745cc"
-text = "You are a Worker that runs in a cloud session of this repository (name {name}). First run git fetch origin, make the branch issue-{issue} at the tip of origin/{default} and switch to it. After that read {role} and follow that role, with the procedure for a cloud session in it. Do not use harness message in this session. Issue {issue} is assigned to you. {note}Work in the PR flow (title in the form \"type: summary (#{issue})\", Fix #{issue} in the body).\nReport that you are done: {bootstrap} tasks report {issue} --mark {mark} --summary '<one line>'\nA question: add --question --body-file <path> to that line. If you cannot go on: add --blocked --body-file <path>.\nThe command prints a gh api line that posts on the Issue; run it as it is in the next call."
+source = "9617b22c66de"
+text = "You are a Worker that runs in a cloud session of this repository (name {name}). First run git fetch origin (the clone is shallow and this can take more than 2 minutes: give it a longer time limit or run it in the background, and wait for exit code 0), make the branch issue-{issue} at the tip of origin/{default} and switch to it. After that read {role} and follow that role, with the procedure for a cloud session in it. Do not use harness message in this session. Issue {issue} is assigned to you. {note}Work in the PR flow (title in the form \"type: summary (#{issue})\", Fix #{issue} in the body).\nReport that you are done: {bootstrap} tasks report {issue} --mark {mark} --summary '<one line>'\nA question: add --question --body-file <path> to that line. If you cannot go on: add --blocked --body-file <path>.\nThe command prints a gh api line that posts on the Issue; run it as it is in the next call."
 
 [tasks.cloud_reject_pr]
 source = "bdc1322a58c1"
