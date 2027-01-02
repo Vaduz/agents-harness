@@ -245,6 +245,12 @@ mod tests {
         )));
     }
 
+    #[test]
+    #[cfg(not(target_os = "linux"))]
+    fn the_home_of_a_real_process_is_read_only_on_linux() {
+        crate::not_run::case("not Linux", "the HOME of a real process");
+    }
+
     /// Real processes: `sleep` run under another `HOME`, under the same one, and a reader that has no `HOME`.
     #[test]
     #[cfg(target_os = "linux")]

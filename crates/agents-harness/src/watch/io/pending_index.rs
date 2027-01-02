@@ -175,7 +175,8 @@ mod tests {
         age(&path);
         fs::set_permissions(&path, fs::Permissions::from_mode(0o000)).unwrap();
         if fs::read_to_string(&path).is_ok() {
-            return; // a user that reads whatever the mode (root).
+            crate::not_run::case(crate::not_run::READS_ANY_MODE, "a message that cannot be read");
+            return;
         }
         let mut index = PendingIndex::default();
         // Failing example: the read fails, and the count is low for this look only.

@@ -42,9 +42,12 @@ impl Tmux {
         if !have_tmux("a pair with a throwaway tmux server") {
             return None;
         }
-        let made = tmux(tmpdir, socket, &["new-session", "-d", "-s", "probe", "sleep 600"])?;
-        if !made.status.success() {
-            eprintln!("{}", String::from_utf8_lossy(&made.stderr));
+        let made = tmux(tmpdir, socket, &["new-session", "-d", "-s", "probe", "sleep 600"]);
+        if !made.as_ref().is_some_and(|made| made.status.success()) {
+            // None: tmux is on the PATH of this run and not on the one given to it here.
+            if let Some(made) = made {
+                eprintln!("{}", String::from_utf8_lossy(&made.stderr));
+            }
             crate::common::not_run::case("a tmux server does not start", "a pair with a throwaway tmux server");
             return None;
         }
