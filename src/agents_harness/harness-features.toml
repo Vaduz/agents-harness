@@ -84,7 +84,7 @@ gaps = "Bash のコマンドで書いたファイルは、整形も記録もし�
 
 [[feature]]
 id = "session-stop"
-name = "終了時に自分が編集したファイルだけをチェックする（Stop）"
+name = "ターンの終わりに自分が編集したファイルだけをチェックする（Stop）"
 prevents = "自分の編集のチェック漏れに commit の前まで気付かないか、ほかのセッションが編集中のファイルの問題を自分の失敗として受け取る。"
 requires = ["git"]
 optional = ["mise"]

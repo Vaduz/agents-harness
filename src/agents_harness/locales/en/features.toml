@@ -15,7 +15,7 @@ source = "41e0df85147b"
 text = "Automatic formatting and the record of edits right after an edit (PostToolUse)"
 
 [session-stop]
-source = "ad75b2a9e77c"
+source = "4803d076705f"
 text = "Checks at the end of a turn of only the files the session edited (Stop)"
 
 [session-start]

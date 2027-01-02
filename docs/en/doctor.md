@@ -637,7 +637,7 @@ Items that inspect whether the settings of the agents are in effect: hooks, guar
 ### C09 record of edits per session
 
 - Placement: severity 2 (high), parent none
-- Content: whether the record of the paths of edited files is separate for each session, so that no edit of another session mixes in. When several agents work in one clone, the check at the end needs this to take only the files its own session edited.
+- Content: whether the record of the paths of edited files is separate for each session, so that no edit of another session mixes in. When several agents work in one clone, the check at the end of a turn needs this to take only the files its own session edited.
 - configured:
   - `configured.fixed` — nothing is checked in this aspect (always pass). missing: <reason>
 - installed:
@@ -653,7 +653,7 @@ Items that inspect whether the settings of the agents are in effect: hooks, guar
   - When `post-format` or git of the temporary repository times out, it is not known whether all the records were written. With no record, installed and invocation are not checked; with a record, invocation is not checked. Mixed records already found fail.
 - Source: `crates/agents-harness/src/agents/doctor/c/c09_c10.rs` (returned by the same function as C10); the conditions and the row are in `crates/agents-harness/src/agents/doctor/c/c09_c10/c09.rs`
 
-### C10 checking only the files you edited when you finish
+### C10 checking only the files you edited when a turn ends
 
 - Placement: severity 2 (high), parent C09
 - Content: whether the check at the end of a turn (the Stop hook) takes only the files that session edited, and does not check the same content twice.
@@ -662,7 +662,7 @@ Items that inspect whether the settings of the agents are in effect: hooks, guar
 - installed:
   - `hook.launchable` — there is an executable that can run the hooks (in the harness repository, the one running doctor; in a repository that uses the harness, the one of the pinned version). missing: <reason>
 - invocation:
-  - `stop.own_edits_only` — the paths given to the check at the end of a session (Stop) are only the files that session edited. missing: <reason>. not checked: <process> did not end in 60 seconds, so it is not checked (doctor does not wait for a process longer than 60 seconds) / installed is fail (the pinned version cannot be started), so invocation is not checked
+  - `stop.own_edits_only` — the paths given to the check at the end of a turn (Stop) are only the files that session edited. missing: <reason>. not checked: <process> did not end in 60 seconds, so it is not checked (doctor does not wait for a process longer than 60 seconds) / installed is fail (the pinned version cannot be started), so invocation is not checked
   - `stop.second_skipped` — a second Stop run right after does nothing. missing: <reason>. not checked: <process> did not end in 60 seconds, so it is not checked (doctor does not wait for a process longer than 60 seconds) / installed is fail (the pinned version cannot be started), so invocation is not checked
 - How invocation is checked: `session-stop` of one session is started in the temporary repository of C09. The paths given to the checker must be only the edits of that session, and a second start right after must do nothing. Tools that only record their arguments stand in for the formatter and the checker.
 - State:

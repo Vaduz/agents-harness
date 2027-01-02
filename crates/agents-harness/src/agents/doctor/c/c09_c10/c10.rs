@@ -1,4 +1,4 @@
-//! C10: the check at the end. The Stop of a session checks only its own edit, and a second Stop does nothing.
+//! C10: the check at the end of a turn. The Stop of a session checks only its own edit, and a second Stop does nothing.
 
 use crate::agents::doctor::c::launch::{env_problem_row, not_started_row};
 use crate::agents::doctor::common::draft::Draft;
@@ -19,7 +19,7 @@ static STOP_OWN: Decl = Decl {
         msg_in!(
             lang,
             "doctor.c10.cond.own_edits_only",
-            "セッションの終了時のチェック（Stop）に渡されるファイルのパスが、そのセッション自身が編集したファイルだけである"
+            "ターンの終わりのチェック（Stop）に渡されるファイルのパスが、そのセッション自身が編集したファイルだけである"
         )
     },
     exceptions: &[NO_BOOTSTRAP, PROCESS_TIMED_OUT, INSTALL_PROBLEM],
@@ -113,7 +113,7 @@ pub(super) fn c10_row(new_calls: &[Vec<String>], skipped_second: bool, timed_out
     }
     let wrong = draft.conds.has("invocation", Outcome::Fail);
     draft.row("C10", origin).remediation(if wrong {
-        msg!("doctor.c10.not_own", "終了時のチェック（Stop）が、そのセッションが編集したファイルだけを対象にしていないか、2 回目も実行している。ハーネスを入れたリポジトリでは、まず harness sync --check を実行し、差があれば harness sync を実行する。差が無ければハーネスの不具合なので、`harness doctor --json` の C10 の evidence を添えてハーネスのリポジトリに報告する")
+        msg!("doctor.c10.not_own", "ターンの終わりのチェック（Stop）が、そのセッションが編集したファイルだけを対象にしていないか、2 回目も実行している。ハーネスを入れたリポジトリでは、まず harness sync --check を実行し、差があれば harness sync を実行する。差が無ければハーネスの不具合なので、`harness doctor --json` の C10 の evidence を添えてハーネスのリポジトリに報告する")
     } else {
         String::new()
     })

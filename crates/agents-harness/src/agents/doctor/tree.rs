@@ -5,7 +5,7 @@ pub type Node = (&'static str, Option<&'static str>, u8);
 
 /// The severity levels run from 1 (the heaviest) to 4, and the output for people shows them by the words `severity_word()`
 /// gives (required, high, medium, low). The meaning of each level is this description. 1: what, if lost, leaves accidents unstopped, or what other items rest on (the wiring and verdicts of guard, the runner before a commit, the working directory, the
-/// loading of the settings). 2: the formatting and ledger after an edit, the check at the end, linters, the Node checkers,
+/// loading of the settings). 2: the formatting and ledger after an edit, the check at the end of a turn, linters, the Node checkers,
 /// the regression check of guard, and the contents of the check plan. 3: the shared instructions, skills, document
 /// checks, ADRs, the installation of tools, language, the boundary, and doctor itself. 4: what does not stop work even
 /// if left unfixed (version lags, execute permissions, logs, the GitHub side).

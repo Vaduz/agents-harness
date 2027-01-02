@@ -1547,8 +1547,8 @@ source = "52d223e25984"
 text = "record of edits per session"
 
 [doctor.item.c10]
-source = "e45c9e9a5080"
-text = "checking only the files you edited when you finish"
+source = "825b1f62265a"
+text = "checking only the files you edited when a turn ends"
 
 [doctor.item.c11]
 source = "33528456ec04"
@@ -2970,8 +2970,8 @@ source = "7fac284fa3df"
 text = "the records of edits are not separated correctly per session. In a repository that uses the harness, first run harness sync --check, and run harness sync if there is a difference. With no difference, it is a fault of the harness: report it to the harness repository with the evidence of C09 in `harness doctor --json`"
 
 [doctor.c10.not_own]
-source = "fd27b90dfe8b"
-text = "the check at the end of a session (Stop) is not limited to the files the session edited, or runs again the second time. In a repository that uses the harness, first run harness sync --check, and run harness sync if there is a difference. With no difference, it is a fault of the harness: report it to the harness repository with the evidence of C10 in `harness doctor --json`"
+source = "1a2e086eefb4"
+text = "the check at the end of a turn (Stop) is not limited to the files the session edited, or runs again the second time. In a repository that uses the harness, first run harness sync --check, and run harness sync if there is a difference. With no difference, it is a fault of the harness: report it to the harness repository with the evidence of C10 in `harness doctor --json`"
 
 [doctor.c11.unreadable]
 source = "8a9b01bf535a"
@@ -8664,8 +8664,8 @@ source = "d8a06539a532"
 text = "each record holds only the edits of its own session (no edit of another session)"
 
 [doctor.c10.cond.own_edits_only]
-source = "65c8f242727a"
-text = "the paths given to the check at the end of a session (Stop) are only the files that session edited"
+source = "f5a04f733e18"
+text = "the paths given to the check at the end of a turn (Stop) are only the files that session edited"
 
 [doctor.c10.cond.second_skipped]
 source = "812c3649b813"
