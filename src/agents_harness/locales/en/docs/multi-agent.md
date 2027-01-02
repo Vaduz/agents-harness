@@ -207,7 +207,8 @@ number on GitHub.
 
 - Assignment — `harness tasks assign <Issue> --worker cloud-<number>`. It sends the text with `claude -p … --cloud <id>` to the session
   recorded on this machine, and records only when it was sent. A session that has worked on another Issue gets `/clear` first. When the
-  session is gone, it records nothing and says so.
+  session is gone, it records nothing and says so. The text holds the languages to write in, the PR flow, the check before a push, the
+  permission to push `issue-<Issue number>` and the path of bootstrap. The Organizer adds none of them.
 - Report — the Worker runs `harness tasks report <Issue> --mark <mark>` in its cloud session, and posts a comment of a fixed form on the
   Issue with the `gh api` line the command prints. The `<mark>` is in the text of the assignment or of the rejection.
 - Taking it in — the Organizer runs `harness tasks take <Issue> [--wait <minutes>]`. It reads the last comment for the current mark by
@@ -226,6 +227,12 @@ number on GitHub.
   mark `take` refused. It sends a new mark, so earlier comments are not taken in.
 - Acceptance and withdrawal — `accept` and `withdraw` are the same. There is no clone to bring back. `cloud-check request` and `wait` work
   too.
+- The link to the session — cloud and Remote Control sessions may put the address of the claude.ai session into commits and pull request
+  bodies. A repository that does not want it writes `"attribution": {"sessionUrl": false}` in its tracked `.claude/settings.json`. The
+  delivered settings do not hold the key, so each repository decides. The official documents do not say whether the setting reaches a
+  footer that the platform adds when it makes a pull request (read on 2027-01-02). Pull requests of cloud sessions of a repository that
+  committed the setting carried a footer with a link without a session id (`https://claude.ai/code`), seen on pull requests of 2027-01-01
+  and 02. No comparison without the setting was made.
 
 # Review and acceptance
 
