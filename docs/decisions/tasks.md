@@ -381,7 +381,7 @@ Worker の担当（どの clone がどの Issue を持ち、今どの段階か�
 # クラウドの Worker がセッションの冒頭で受け取る値は割り当ての本文に書く
 
 - 症状（派生リポジトリの報告、2027-01-02、v3.3.0）: クラウドのセッションの冒頭の知らせは言語・流れ・チェックを示さず（`AGENT_ROLE` が無い）、Organizer が言語とチェックを手で書いた。Worker は `issue-<N>` への push の前に止まって質問し、`harness` は PATH に無く（終了コード 127）、platform の Stop フックはチェックの終了前の push を求め、最初の `git fetch` は 120 秒を超えた。
-- 決定: 割り当ての本文に、書く言語・push の前のチェック（先頭の `harness` は bootstrap のパスにする）・`issue-<N>` への push の許可・bootstrap のパス・fetch の時間を書く。Stop フックへの対応は、`src/agents_harness/prompts/worker.md` のクラウドの節に書く。`attribution.sessionUrl` は文書で案内するだけで、配布する設定には入れない。
+- 決定: 割り当ての本文に、書く言語・push の前のチェック（先頭の `harness` は bootstrap のパスにする）・`issue-<N>` への push の許可・bootstrap のパス・fetch で終了コードを待つことを書く。Stop フックへの対応は、`src/agents_harness/prompts/worker.md` のクラウドの節に書く。`attribution.sessionUrl` は文書で案内するだけで、配布する設定には入れない。
 - 理由と却下した案: 本文は `/clear` の後の割り当てにも毎回届く。却下した案: SessionStart で `CLAUDE_CODE_REMOTE` を役割の代わりに使う（クラウドのセッションは Worker とは限らない。`/clear` の後に Organizer の送る本文より前の知らせが残る保証も、この変更では測っていない）。冒頭の知らせの文をそのまま本文に入れる（`harness message` と SendMessage を挙げ、クラウドの手順と食い違う）。
 - 確認: `crates/agents-harness/tests/tasks/cloud_worker.rs`（既定の値と、書いた値、読めない値の対）。実物のクラウドのセッションでは確認していない。
 - 出どころ: 2027-01-02。派生リポジトリの報告。
@@ -425,3 +425,16 @@ Worker の担当（どの clone がどの Issue を持ち、今どの段階か�
 - 確認: `crates/agents-harness/src/watch/core/view/cloud_block.rs` と `crates/agents-harness/src/watch/io/cloud_workers.rs` の試験、
   `crates/agents-harness/tests/tasks/cloud_worker.rs`（代わりの `claude` で追加した Worker の `watch --once` と `--once --json`。読めない記録と、claim が別の clone を指す場合の対）。
 - 出どころ: 2027-01-01。クラウドの Worker も dashboard に、名前・Issue・段階・PR・時間と一緒に出すというユーザの決定。
+
+# クラウドの Worker は既定のブランチだけを fetch する
+
+- 症状（派生リポジトリの報告と実測、2027-01-03）: 実物のクラウドのセッションの shallow の clone（100 commit、`.git` 312 MB）で、`git fetch --no-tags origin main` は 0.5 秒、
+  続けて実行した `git fetch --no-tags origin` は 3 分 16 秒かかり、`.git` は 560 MB になった。ほかの 5 つの branch（既定のブランチより 505〜5036 commit 後ろ）を取得し、
+  shallow の境界より前の履歴も取得したためである。
+- 決定: クラウドの Worker が従う文（割り当ての本文・役割プロンプト・`fix-issue` と `doc-maintenance` の skill）の `git fetch` と `git pull` は、ブランチ名を指定する。
+  クラウドの節には、マシンが置き換わった後に自分の `issue-<N>` を取得する手順を書く。merge を受け入れた後の `git fetch --prune origin` は、削除した branch を反映するためのものなので変えない。
+- 理由と却下した案: Worker が使うのは既定のブランチと自分の branch だけである。却下した案: fetch の時間の上限を長くする（不要な取得が残る）。clone の refspec を書き換える
+  （以後の自分の branch の取得と、このマシンの Worker の手順にも影響する）。
+- 確認: `crates/agents-harness/tests/tasks/cloud_fetch.rs`（既定のブランチが `main` でないリポジトリの shallow の clone で、本文の fetch を実行する）。実物のクラウドの
+  セッションでは、merge の後に Organizer が確認する。
+- 出どころ: 2027-01-03。派生リポジトリの報告。

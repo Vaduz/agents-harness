@@ -72,7 +72,7 @@ The procedure is the same in every case.
 2. Work in this clone. With one agent per clone, create no worktree.
 3. Do not touch existing uncommitted changes. They may be the work of another session (→
    [.agents/harness/docs/agent-rules.md / Agent operating principles](../../harness/docs/agent-rules.md#agent-operating-principles)).
-4. In the PR flow, bring the default branch up to date with `git pull --ff-only`, and then create the branch
+4. In the PR flow, bring the default branch up to date with `git pull --ff-only origin <default branch>`, and then create the branch
    `issue-<Issue number>`. In the push flow, create no branch and work on the default branch.
 5. Investigate the related code and existing tests, and implement only within the scope of the Issue. Fixing existing
    documents that contradict newly written text is part of the scope.
@@ -97,7 +97,7 @@ The procedure is the same in every case.
 The procedure when an Organizer is present and the assignment is in the PR flow. A cloud session in the PR flow uses only the
 steps that "A cloud session in the PR flow" names.
 
-1. If the default branch has moved ahead, merge it with `git fetch origin` and then `git merge origin/<default branch>`.
+1. If the default branch has moved ahead, merge it with `git fetch origin <default branch>` and then `git merge origin/<default branch>`.
    Do not rebase. Do not force push.
 2. Run the checks and the push joined with `&&`. The push is `git push -u origin issue-<Issue number>`.
    - This is also the one run of the checks after a merge.
@@ -132,7 +132,7 @@ steps that "A cloud session in the PR flow" names.
 The procedure when no Organizer is present (except in a cloud session in the PR flow), or when an Organizer is present and
 the assignment is in the push flow.
 
-1. If the default branch has moved ahead, apply its changes by rebase or merge after `git fetch origin`. Which one depends
+1. If the default branch has moved ahead, apply its changes by rebase or merge after `git fetch origin <default branch>`. Which one depends
    on whether tracked files have uncommitted changes (staged ones included).
    - None: `git rebase origin/<default branch>`.
    - Some: `git rebase` refuses, so `git merge --no-autostash origin/<default branch>`. Do not `git stash` or discard them.

@@ -129,7 +129,7 @@ Choose where to record a decision as follows.
 Do not decide an ADR number by looking at the directory. Another session running at the same time may take the same
 number.
 
-1. Run `git fetch`.
+1. Run `git fetch origin <default branch>`.
 2. Reserve a number with the following command.
 
 ```bash

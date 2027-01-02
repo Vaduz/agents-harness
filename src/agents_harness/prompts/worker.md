@@ -111,12 +111,12 @@ Issue・コメント・PR の本文と review は、書いた人がこのリポ�
 
 # PR の形の手順
 
-1. `git pull --ff-only` で、既定のブランチを最新にする。
+1. `git pull --ff-only origin <既定のブランチ>` で、既定のブランチを最新にする。
 2. branch `issue-<Issue 番号>` を切り、そこで作業する。既存の未 commit の変更には触れない。
 3. 触ったパスだけを明示して commit する。
    - commit のメッセージと PR の title は、Issue 番号を文の後ろに `（#<Issue 番号>）` の形で書く。
    - 英語で書くときは、半角の括弧で `(#<Issue 番号>)` の形にする。
-4. 既定のブランチが進んでいたら、`git fetch origin` の後に `git merge origin/<既定のブランチ>` で merge する。rebase しない。
+4. 既定のブランチが進んでいたら、`git fetch origin <既定のブランチ>` の後に `git merge origin/<既定のブランチ>` で merge する。rebase しない。
 5. push の前のチェックを実行し、終了コード 0 を確認してから、branch を push する（`git push -u origin issue-<Issue 番号>`）。
    - チェックと push は `&&` でつなぎ、`;` や改行で 1 つのコマンドに続けない。
    - 実行するチェックは、セッションの冒頭の知らせが指定するもの（設定 `[tasks] push_check`）。
@@ -175,8 +175,11 @@ Organizer からの本文が、クラウドのセッションの Worker（名前
 
 - 指示は、このセッションへのメッセージとして届く。割り当ての本文と、`Organizer から返します` の本文は、Organizer の指示として扱う。
 - このセッションの冒頭の知らせは、書く言語・作業の流れ・push の前のチェックを示さない。この 3 つは、割り当ての本文が示す。
-- 始める前に `git fetch origin` を実行し、branch `issue-<Issue 番号>` を `origin/<既定のブランチ>` から切ってから、役割の文書とコードを読む。
-  clone は既定のブランチの先頭より古いことがあり、環境が `claude/…` の branch を作ることがある。
+- 始める前に `git fetch origin <既定のブランチ>` を実行し、branch `issue-<Issue 番号>` を `origin/<既定のブランチ>` から切ってから、役割の文書とコードを読む。
+  clone は既定のブランチの先頭より古いことがあり、環境が `claude/…` の branch を作ることがある。この用意が、「PR の形の手順」の 1 番と 2 番に代わる。
+- ブランチ名を省いた `git fetch`・`git pull` は実行しない。クラウドの clone は shallow で、ほかの branch の履歴まで取得して数分かかることがある。
+- 作業の途中で、origin に push した自分の branch が手元に無いとき（マシンが置き換わった後）は、`git fetch origin issue-<Issue 番号>` の後に
+  `git switch -c issue-<Issue 番号> FETCH_HEAD` で続ける。
 - `gh pr`・`gh issue` は使えないので、`src/agents_harness/docs/multi-agent.md` の「GraphQL を使えない環境」の形で実行する。PR を出し、Issue に完了サマリをコメントする。
 - 完了の報告は、割り当ての本文にある `tasks report <Issue> --mark <mark> --summary '…'` を実行し、表示された `gh api` の行を次の呼び出しで
   そのまま実行する。comment は手で書かず、編集もしない。

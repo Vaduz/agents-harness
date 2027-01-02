@@ -292,7 +292,7 @@ In the push flow, the harness also only tells you and does not upgrade in these 
 - The pin on origin's default branch is newer than the pin of that clone.
 - In an earlier session, the automatic upgrade to the same version could not be committed.
 
-When origin's pin is newer, run `git pull --ff-only` as the message says.
+When origin's pin is newer, take it in with the command that the message shows.
 Just before upgrading, the harness runs `git fetch` on origin's default branch and checks it.
 This `git fetch` does not ask for input in the terminal and times out after 20 seconds. If it cannot fetch, it reads the
 local `origin/<branch>`.
