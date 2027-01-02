@@ -9,8 +9,9 @@
 //!
 //! It outputs only the following.
 //!
-//! - The number of other live sessions. It actually connects to $XDG_RUNTIME_DIR/cc-socks/*.sock and counts (the
-//!   sockets of sessions that died remain, so counting the files alone would give a false number).
+//! - The number of other live sessions. It actually connects to their sockets and counts (the sockets of sessions that
+//!   died remain, so counting the files alone would give a false number). Which sockets are tried is in
+//!   `crates/agents-harness/src/hooks/live_peers.rs`.
 //! - The dirty state of the working tree. Generated files that are always rewritten are dropped with `[advisory]
 //!   noise_prefixes` in `.config/agent-harness.toml`. Without that, the same lines would appear every time and people
 //!   would get into the habit of skipping them (when the setting is empty, everything is counted).
@@ -66,9 +67,9 @@
 
 use crate::records::io::access::{Use, access};
 use std::env;
-use std::os::unix::net::UnixStream;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
+use super::live_peers;
 use super::util::{self, Advisory};
 use crate::pin::mise::in_cloud_session;
 use crate::restart::record;
@@ -76,35 +77,6 @@ use crate::tmux_server;
 use crate::{config, git_status, githooks, msg, pin, process};
 
 const MAX_LISTED: usize = 12;
-
-unsafe extern "C" {
-    fn getuid() -> u32;
-}
-
-/// Connects to the UNIX sockets of other sessions and counts only those that respond.
-fn live_peers() -> usize {
-    let runtime = env::var("XDG_RUNTIME_DIR")
-        .ok()
-        .filter(|dir| !dir.is_empty())
-        .unwrap_or_else(|| {
-            // SAFETY: getuid takes no arguments and cannot fail.
-            format!("/run/user/{}", unsafe { getuid() })
-        });
-    let socks = Path::new(&runtime).join("cc-socks");
-    let Ok(entries) = socks.read_dir() else { return 0 };
-    let mut paths: Vec<PathBuf> = entries
-        .flatten()
-        .map(|entry| entry.path())
-        // As with Python's glob (`*.sock`), names that start with a dot are not counted.
-        .filter(|path| {
-            path.file_name()
-                .is_some_and(|name| !name.to_string_lossy().starts_with('.'))
-                && path.extension().is_some_and(|ext| ext == "sock")
-        })
-        .collect();
-    paths.sort();
-    paths.iter().filter(|path| UnixStream::connect(path).is_ok()).count()
-}
 
 /// Returns the dirty paths from git status, dropping the places that are always dirty (`[advisory] noise_prefixes`).
 fn dirty_paths(advisory: &Advisory, root: &Path) -> Vec<String> {
@@ -283,7 +255,7 @@ pub fn main() -> i32 {
 /// harness in a new cloud container (→ docs/decisions/hooks.md#クラウドの新しいコンテナで-session-start-が始められなかった分は-session-start-tools-が出す).
 pub fn at_start(advisory: &Advisory, root: &Path, payload: &serde_json::Value) -> (String, String) {
     let context = build_context(
-        live_peers(),
+        live_peers::count(),
         &dirty_paths(advisory, root),
         &[
             &restart_note(payload),

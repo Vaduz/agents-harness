@@ -31,6 +31,8 @@ pub struct AgentSessionRecord {
     pub proc_start: Option<String>,
     /// The tmux pane the CLI says it runs in, as `<session name>:<window id>.<pane id>`. Older files and sessions outside tmux do not have it.
     pub tmux: Option<String>,
+    /// The socket the session takes messages on, by its full path. Older files do not have it.
+    pub messaging_socket: Option<String>,
 }
 
 fn text(value: Option<&Value>) -> Option<String> {
@@ -89,6 +91,7 @@ pub fn parse_agent_session(raw: &str) -> Option<AgentSessionRecord> {
         version: text(object.get("version")),
         proc_start: ticks(object.get("procStart")),
         tmux: text(object.get("tmux")),
+        messaging_socket: text(object.get("messagingSocketPath")),
     })
 }
 
@@ -317,6 +320,7 @@ mod tests {
             version: Some("2.1.172".to_string()),
             proc_start: Some("1354".to_string()),
             tmux: None,
+            messaging_socket: None,
         };
         change(&mut record);
         record

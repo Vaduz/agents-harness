@@ -535,3 +535,36 @@ guard の記録（guard.md）が持つ。
     （32 スレッドで load average が約 46 のときの値で、ばらつきが大きい）。
   - どの値も `harness` を直接起動したもので、実際の配線が通る bootstrap の時間を含まない。
 - 出どころ: 2027-01-03。派生リポジトリの報告。形は Worker が出し、Organizer が認めた。
+
+# XDG_RUNTIME_DIR が無いときのセッションの数は、Claude の記録のソケットに接続して数える
+
+- 症状（実測）: `hook session-start` は、ほかのセッションの数を `$XDG_RUNTIME_DIR/cc-socks/*.sock` に接続して数え、変数が無いと
+  `/run/user/<uid>/cc-socks` を読んでいた。Claude Code 2.1.358 は、変数が無いと `$TMPDIR/cc-socks` にソケットを作るので、ほかのセッションが
+  動いていても数が 0 になり、知らせが出なかった。変数を渡さない隔離した環境では、隔離したセッションでなく、ユーザのセッションを 5 個と数えた。
+- 決定:
+  - 変数がある場合は、今までどおりそのディレクトリのソケットに接続して数える。
+  - 変数が無い（空の）場合は、Claude のホーム（`$CLAUDE_CONFIG_DIR`、無ければ `$HOME/.claude`）の `sessions/*.json` の `messagingSocketPath` に
+    接続して数える。数えるのは、記録を書いたプロセスが今もその pid で動いている記録だけである（pid へのシグナル 0 と、`/proc` があれば
+    `procStart`）。終了したセッションの記録は残り、その path に後から応答するものは、そのセッションではない。同じ path は 1 回だけ数える。
+    `ps` は実行しない。開始の hook は速く終える必要があり、ソケットの応答がもう 1 つの証拠になる。
+  - 別のユーザと、別の `HOME` のセッションは数えない（記録が Claude のホームの下にあるため）。ソケットには接続して閉じるだけで、何も送らない。
+    記録が読めないときは、何も出さず、失敗にしない。
+- 測定: 2027-01-03、Claude Code 2.1.358、Linux（WSL2）、
+  [docs/host-measurement.md](../host-measurement.md#実物の-claude-と-codex-を測る) の認証を渡さない方式。開発用の build の
+  `hook session-start` を SessionStart に配線し、隔離した Claude を 3 つ順に起動した。
+  - SessionStart のフックが動く時点で、そのセッション自身の記録には `messagingSocketPath` があり、ソケットは応答した。このため、
+    `CLAUDE_CODE_MESSAGING_SOCKET`（そのセッション自身のソケット）は読まない。
+  - 変数を渡さないとき、知らせは 1 つ目で無し、2 つ目で 2 個、3 つ目で 3 個。同じ入力で起動した 3.1.0 は、どれもユーザのセッションの 5 個。
+  - 変数を渡したとき、知らせは 3.1.0 と同じ（無し・2 個・3 個）。
+  - macOS は測っていない（測るマシンが無い）。Claude Code 2.1.358 の Linux の実行ファイルには `/private/tmp/cc-socks` を含む path の
+    パターンがあるが、macOS でソケットを作る場所と、記録に `messagingSocketPath` を書くかは確認していない。この決定はソケットの
+    ディレクトリに依らず、記録の項目だけに依る。
+- 理由と却下した案:
+  - 記録の項目は文書の無い取り決めで、バージョンで変わりうる（送信に使う案を却下した理由 →
+    [message.md / Claude と Codex のメッセージは harness が中継し、通知の 1 行だけをペインへ打つ](./message.md#claude-と-codex-のメッセージは-harness-が中継し通知の-1-行だけをペインへ打つ)）。ここでは接続するだけで、
+    項目が無くなったときは知らせが 1 行出なくなるだけなので、使う。
+  - `$TMPDIR/cc-socks` を組み立てる案: Claude が選ぶ場所は、`XDG_RUNTIME_DIR` と `TMPDIR` のほかの変数と OS でも変わり、`/tmp` の下は別の
+    `HOME` のセッションと共有する。
+  - `/run/user/<uid>/cc-socks` も合わせて読む案: 別の `HOME` のセッションを数える。
+  - 変数がある場合も記録から数える案: 数が今までと変わる。変数を持たずに起動したセッションは、変数があるセッションの数に入らない。
+- 出どころ: 2027-01-03。隔離した測定の Worker が提案し、Organizer が割り当てた。形は Worker が測って決めた。

@@ -75,6 +75,7 @@ pub fn session_record() -> crate::watch::core::sessions::claude::AgentSessionRec
         version: None,
         proc_start: None,
         tmux: None,
+        messaging_socket: None,
     }
 }
 

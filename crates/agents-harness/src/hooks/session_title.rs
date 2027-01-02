@@ -2,7 +2,7 @@
 //! src/agents_harness/docs/hooks.md#操作を止めるフックは-pretooluse-の-guard-だけ).
 //!
 //! When `hookSpecificOutput.sessionTitle` is returned, Claude Code appends `custom-title` to the transcript and at the
-//! same time replaces the registered name in `$XDG_RUNTIME_DIR/cc-socks` (the name that ListAgents lists and that
+//! same time replaces the registered name of the session (the name that ListAgents lists and that
 //! SendMessage uses as the destination). The default name is the working tree name plus a serial number (a form like
 //! `myrepo-43`), and even with three sessions running side by side it is not clear which is which (the serial number
 //! changes at every launch and does not connect to the name in the conversation log either).
